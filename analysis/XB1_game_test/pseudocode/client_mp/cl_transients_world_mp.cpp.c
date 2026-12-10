@@ -18,57 +18,57 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __thiscall
 bitarray_base<bitarray<1536>_>::copyBitArray
-          (bitarray_base<bitarray<1536>_> *this,bitarray_base<bitarray<1536>_> *param_1)
+          (bitarray_base<bitarray<1536>_> *this,bitarray_base<bitarray<1536>_> *otherBitSet)
 
 {
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  *(undefined4 *)(this + 4) = *(undefined4 *)(param_1 + 4);
-  *(undefined4 *)(this + 8) = *(undefined4 *)(param_1 + 8);
-  *(undefined4 *)(this + 0xc) = *(undefined4 *)(param_1 + 0xc);
-  *(undefined4 *)(this + 0x10) = *(undefined4 *)(param_1 + 0x10);
-  *(undefined4 *)(this + 0x14) = *(undefined4 *)(param_1 + 0x14);
-  *(undefined4 *)(this + 0x18) = *(undefined4 *)(param_1 + 0x18);
-  *(undefined4 *)(this + 0x1c) = *(undefined4 *)(param_1 + 0x1c);
-  *(undefined4 *)(this + 0x20) = *(undefined4 *)(param_1 + 0x20);
-  *(undefined4 *)(this + 0x24) = *(undefined4 *)(param_1 + 0x24);
-  *(undefined4 *)(this + 0x28) = *(undefined4 *)(param_1 + 0x28);
-  *(undefined4 *)(this + 0x2c) = *(undefined4 *)(param_1 + 0x2c);
-  *(undefined4 *)(this + 0x30) = *(undefined4 *)(param_1 + 0x30);
-  *(undefined4 *)(this + 0x34) = *(undefined4 *)(param_1 + 0x34);
-  *(undefined4 *)(this + 0x38) = *(undefined4 *)(param_1 + 0x38);
-  *(undefined4 *)(this + 0x3c) = *(undefined4 *)(param_1 + 0x3c);
-  *(undefined4 *)(this + 0x40) = *(undefined4 *)(param_1 + 0x40);
-  *(undefined4 *)(this + 0x44) = *(undefined4 *)(param_1 + 0x44);
-  *(undefined4 *)(this + 0x48) = *(undefined4 *)(param_1 + 0x48);
-  *(undefined4 *)(this + 0x4c) = *(undefined4 *)(param_1 + 0x4c);
-  *(undefined4 *)(this + 0x50) = *(undefined4 *)(param_1 + 0x50);
-  *(undefined4 *)(this + 0x54) = *(undefined4 *)(param_1 + 0x54);
-  *(undefined4 *)(this + 0x58) = *(undefined4 *)(param_1 + 0x58);
-  *(undefined4 *)(this + 0x5c) = *(undefined4 *)(param_1 + 0x5c);
-  *(undefined4 *)(this + 0x60) = *(undefined4 *)(param_1 + 0x60);
-  *(undefined4 *)(this + 100) = *(undefined4 *)(param_1 + 100);
-  *(undefined4 *)(this + 0x68) = *(undefined4 *)(param_1 + 0x68);
-  *(undefined4 *)(this + 0x6c) = *(undefined4 *)(param_1 + 0x6c);
-  *(undefined4 *)(this + 0x70) = *(undefined4 *)(param_1 + 0x70);
-  *(undefined4 *)(this + 0x74) = *(undefined4 *)(param_1 + 0x74);
-  *(undefined4 *)(this + 0x78) = *(undefined4 *)(param_1 + 0x78);
-  *(undefined4 *)(this + 0x7c) = *(undefined4 *)(param_1 + 0x7c);
-  *(undefined4 *)(this + 0x80) = *(undefined4 *)(param_1 + 0x80);
-  *(undefined4 *)(this + 0x84) = *(undefined4 *)(param_1 + 0x84);
-  *(undefined4 *)(this + 0x88) = *(undefined4 *)(param_1 + 0x88);
-  *(undefined4 *)(this + 0x8c) = *(undefined4 *)(param_1 + 0x8c);
-  *(undefined4 *)(this + 0x90) = *(undefined4 *)(param_1 + 0x90);
-  *(undefined4 *)(this + 0x94) = *(undefined4 *)(param_1 + 0x94);
-  *(undefined4 *)(this + 0x98) = *(undefined4 *)(param_1 + 0x98);
-  *(undefined4 *)(this + 0x9c) = *(undefined4 *)(param_1 + 0x9c);
-  *(undefined4 *)(this + 0xa0) = *(undefined4 *)(param_1 + 0xa0);
-  *(undefined4 *)(this + 0xa4) = *(undefined4 *)(param_1 + 0xa4);
-  *(undefined4 *)(this + 0xa8) = *(undefined4 *)(param_1 + 0xa8);
-  *(undefined4 *)(this + 0xac) = *(undefined4 *)(param_1 + 0xac);
-  *(undefined4 *)(this + 0xb0) = *(undefined4 *)(param_1 + 0xb0);
-  *(undefined4 *)(this + 0xb4) = *(undefined4 *)(param_1 + 0xb4);
-  *(undefined4 *)(this + 0xb8) = *(undefined4 *)(param_1 + 0xb8);
-  *(undefined4 *)(this + 0xbc) = *(undefined4 *)(param_1 + 0xbc);
+  *(undefined4 *)this = *(undefined4 *)otherBitSet;
+  *(undefined4 *)(this + 4) = *(undefined4 *)(otherBitSet + 4);
+  *(undefined4 *)(this + 8) = *(undefined4 *)(otherBitSet + 8);
+  *(undefined4 *)(this + 0xc) = *(undefined4 *)(otherBitSet + 0xc);
+  *(undefined4 *)(this + 0x10) = *(undefined4 *)(otherBitSet + 0x10);
+  *(undefined4 *)(this + 0x14) = *(undefined4 *)(otherBitSet + 0x14);
+  *(undefined4 *)(this + 0x18) = *(undefined4 *)(otherBitSet + 0x18);
+  *(undefined4 *)(this + 0x1c) = *(undefined4 *)(otherBitSet + 0x1c);
+  *(undefined4 *)(this + 0x20) = *(undefined4 *)(otherBitSet + 0x20);
+  *(undefined4 *)(this + 0x24) = *(undefined4 *)(otherBitSet + 0x24);
+  *(undefined4 *)(this + 0x28) = *(undefined4 *)(otherBitSet + 0x28);
+  *(undefined4 *)(this + 0x2c) = *(undefined4 *)(otherBitSet + 0x2c);
+  *(undefined4 *)(this + 0x30) = *(undefined4 *)(otherBitSet + 0x30);
+  *(undefined4 *)(this + 0x34) = *(undefined4 *)(otherBitSet + 0x34);
+  *(undefined4 *)(this + 0x38) = *(undefined4 *)(otherBitSet + 0x38);
+  *(undefined4 *)(this + 0x3c) = *(undefined4 *)(otherBitSet + 0x3c);
+  *(undefined4 *)(this + 0x40) = *(undefined4 *)(otherBitSet + 0x40);
+  *(undefined4 *)(this + 0x44) = *(undefined4 *)(otherBitSet + 0x44);
+  *(undefined4 *)(this + 0x48) = *(undefined4 *)(otherBitSet + 0x48);
+  *(undefined4 *)(this + 0x4c) = *(undefined4 *)(otherBitSet + 0x4c);
+  *(undefined4 *)(this + 0x50) = *(undefined4 *)(otherBitSet + 0x50);
+  *(undefined4 *)(this + 0x54) = *(undefined4 *)(otherBitSet + 0x54);
+  *(undefined4 *)(this + 0x58) = *(undefined4 *)(otherBitSet + 0x58);
+  *(undefined4 *)(this + 0x5c) = *(undefined4 *)(otherBitSet + 0x5c);
+  *(undefined4 *)(this + 0x60) = *(undefined4 *)(otherBitSet + 0x60);
+  *(undefined4 *)(this + 100) = *(undefined4 *)(otherBitSet + 100);
+  *(undefined4 *)(this + 0x68) = *(undefined4 *)(otherBitSet + 0x68);
+  *(undefined4 *)(this + 0x6c) = *(undefined4 *)(otherBitSet + 0x6c);
+  *(undefined4 *)(this + 0x70) = *(undefined4 *)(otherBitSet + 0x70);
+  *(undefined4 *)(this + 0x74) = *(undefined4 *)(otherBitSet + 0x74);
+  *(undefined4 *)(this + 0x78) = *(undefined4 *)(otherBitSet + 0x78);
+  *(undefined4 *)(this + 0x7c) = *(undefined4 *)(otherBitSet + 0x7c);
+  *(undefined4 *)(this + 0x80) = *(undefined4 *)(otherBitSet + 0x80);
+  *(undefined4 *)(this + 0x84) = *(undefined4 *)(otherBitSet + 0x84);
+  *(undefined4 *)(this + 0x88) = *(undefined4 *)(otherBitSet + 0x88);
+  *(undefined4 *)(this + 0x8c) = *(undefined4 *)(otherBitSet + 0x8c);
+  *(undefined4 *)(this + 0x90) = *(undefined4 *)(otherBitSet + 0x90);
+  *(undefined4 *)(this + 0x94) = *(undefined4 *)(otherBitSet + 0x94);
+  *(undefined4 *)(this + 0x98) = *(undefined4 *)(otherBitSet + 0x98);
+  *(undefined4 *)(this + 0x9c) = *(undefined4 *)(otherBitSet + 0x9c);
+  *(undefined4 *)(this + 0xa0) = *(undefined4 *)(otherBitSet + 0xa0);
+  *(undefined4 *)(this + 0xa4) = *(undefined4 *)(otherBitSet + 0xa4);
+  *(undefined4 *)(this + 0xa8) = *(undefined4 *)(otherBitSet + 0xa8);
+  *(undefined4 *)(this + 0xac) = *(undefined4 *)(otherBitSet + 0xac);
+  *(undefined4 *)(this + 0xb0) = *(undefined4 *)(otherBitSet + 0xb0);
+  *(undefined4 *)(this + 0xb4) = *(undefined4 *)(otherBitSet + 0xb4);
+  *(undefined4 *)(this + 0xb8) = *(undefined4 *)(otherBitSet + 0xb8);
+  *(undefined4 *)(this + 0xbc) = *(undefined4 *)(otherBitSet + 0xbc);
   return;
 }
 
@@ -77,7 +77,7 @@ bitarray_base<bitarray<1536>_>::copyBitArray
 
 void __thiscall
 bitarray_base<bitarray<1536>_>::orAllBits
-          (bitarray_base<bitarray<1536>_> *this,bitarray_base<bitarray<1536>_> *param_1)
+          (bitarray_base<bitarray<1536>_> *this,bitarray_base<bitarray<1536>_> *otherBitSet)
 
 {
   undefined1 auVar1 [16];
@@ -86,8 +86,8 @@ bitarray_base<bitarray<1536>_>::orAllBits
   longlong lVar4;
   longlong lVar5;
   
-  if ((this <= param_1 + 0xbc) && (param_1 <= this + 0xbc)) {
-    lVar4 = (longlong)param_1 - (longlong)this;
+  if ((this <= otherBitSet + 0xbc) && (otherBitSet <= this + 0xbc)) {
+    lVar4 = (longlong)otherBitSet - (longlong)this;
     lVar5 = 0x30;
     do {
       *(uint *)this = *(uint *)this | *(uint *)(this + lVar4);
@@ -97,7 +97,7 @@ bitarray_base<bitarray<1536>_>::orAllBits
     return;
   }
   pbVar3 = this + 0x10;
-  lVar5 = (longlong)param_1 - (longlong)this;
+  lVar5 = (longlong)otherBitSet - (longlong)this;
   lVar4 = 3;
   do {
     auVar2 = vpor_avx(*(undefined1 (*) [16])(pbVar3 + lVar5 + -0x10),
@@ -124,80 +124,79 @@ bitarray_base<bitarray<1536>_>::orAllBits
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ScreenPlacement * __cdecl ScrPlace_GetActivePlacement(LocalClientNum_t param_1)
+ScreenPlacement * __cdecl ScrPlace_GetActivePlacement(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int line;
+  char *fmt;
   
   if (activeScreenPlacementMode == SCRMODE_FULL) {
     return &scrPlaceFull;
   }
   if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
     if (activeScreenPlacementMode == SCRMODE_INVALID) {
-      iVar1 = 0x7f;
-      pcVar2 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+      line = 0x7f;
+      fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
     }
     else {
-      iVar1 = 0x82;
-      pcVar2 = "Unsupported activeScreenPlacementMode";
+      line = 0x82;
+      fmt = "Unsupported activeScreenPlacementMode";
     }
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar1,
-                       ASSERT_TYPE_ASSERT,"",pcVar2);
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                       ASSERT_TYPE_ASSERT,"",fmt);
   }
-  return scrPlaceViewDisplay + (int)param_1;
+  return scrPlaceViewDisplay + (int)localClientNum;
 }
 
 
 // 14046D960  testBit  (qcommon/bitarray.h:256)
 
 bool __thiscall
-bitarray_base<bitarray<1536>_>::testBit(bitarray_base<bitarray<1536>_> *this,uint param_1)
+bitarray_base<bitarray<1536>_>::testBit(bitarray_base<bitarray<1536>_> *this,uint pos)
 
 {
-  if (0x5ff < param_1) {
+  if (0x5ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & 0x80000000U >> ((byte)param_1 & 0x1f))
-         != 0;
+  return (*(uint *)(this + (ulonglong)(pos >> 5) * 4) & 0x80000000U >> ((byte)pos & 0x1f)) != 0;
 }
 
 
 // 14046D9F0  testBit  (qcommon/bitarray.h:256)
 
 bool __thiscall
-bitarray_base<bitarray_dynamic>::testBit(bitarray_base<bitarray_dynamic> *this,uint param_1)
+bitarray_base<bitarray_dynamic>::testBit(bitarray_base<bitarray_dynamic> *this,uint pos)
 
 {
-  if (*(uint *)(this + 0xc) <= param_1) {
+  if (*(uint *)(this + 0xc) <= pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(*(longlong *)this + (ulonglong)(param_1 >> 5) * 4) &
-         0x80000000U >> ((byte)param_1 & 0x1f)) != 0;
+  return (*(uint *)(*(longlong *)this + (ulonglong)(pos >> 5) * 4) &
+         0x80000000U >> ((byte)pos & 0x1f)) != 0;
 }
 
 
 // 14046D8B0  setBit  (qcommon/bitarray.h:262)
 
 void __thiscall
-bitarray_base<bitarray<1536>_>::setBit(bitarray_base<bitarray<1536>_> *this,uint param_1)
+bitarray_base<bitarray<1536>_>::setBit(bitarray_base<bitarray<1536>_> *this,uint pos)
 
 {
-  if (0x5ff < param_1) {
+  if (0x5ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -205,43 +204,43 @@ bitarray_base<bitarray<1536>_>::setBit(bitarray_base<bitarray<1536>_> *this,uint
 // 14046D7F0  resetBit  (qcommon/bitarray.h:289)
 
 void __thiscall
-bitarray_base<bitarray<1536>_>::resetBit(bitarray_base<bitarray<1536>_> *this,uint param_1)
+bitarray_base<bitarray<1536>_>::resetBit(bitarray_base<bitarray<1536>_> *this,uint pos)
 
 {
-  if (0x5ff < param_1) {
+  if (0x5ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) & ~(0x80000000U >> ((byte)pos & 0x1f));
   return;
 }
 
 
 // 1404559E0  float_to_integral_cast<int,float>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:410)
 
-int __cdecl float_to_integral_cast<int,float>(float param_1)
+int __cdecl float_to_integral_cast<int,float>(float val)
 
 {
   bool bVar1;
   bool bVar2;
   
-  if ((param_1 < -16777216.0) || (16777216.0 < param_1)) {
+  if ((val < -16777216.0) || (16777216.0 < val)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if ((param_1 < -2.1474836e+09) || (2.1474836e+09 < param_1)) {
+  if ((val < -2.1474836e+09) || (2.1474836e+09 < val)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
   if ((bVar1) && (bVar2)) {
-    return (int)param_1;
+    return (int)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x1b5,
@@ -254,13 +253,13 @@ int __cdecl float_to_integral_cast<int,float>(float param_1)
 
 ushort __thiscall
 InterleavedPriorities::GetPriority
-          (InterleavedPriorities *this,ulong64 param_1,ushort param_2,bool param_3)
+          (InterleavedPriorities *this,ulong64 tileIndex,ushort lod1Index,bool insideLod0Cell)
 
 {
   dvar_t *pdVar1;
   ushort uVar2;
   
-  if (0x14 < (uint)param_1) {
+  if (0x14 < (uint)tileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x1b1,ASSERT_TYPE_ASSERT,
@@ -269,9 +268,9 @@ InterleavedPriorities::GetPriority
                        "tileIndex doesn\'t index ARRAY_COUNT( CL_TRANSIENT_WORLD_INTERLEAVED_PRIORITIES )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 < 4) {
+  if (lod1Index < 4) {
     uVar2 = truncate_cast<unsigned_short,unsigned_int>
-                      (CL_TRANSIENT_WORLD_INTERLEAVED_PRIORITIES[param_1] - (uint)param_2);
+                      (CL_TRANSIENT_WORLD_INTERLEAVED_PRIORITIES[tileIndex] - (uint)lod1Index);
     pdVar1 = DCONST_DVARBOOL_cl_transientWorldSpilloverPriorities;
     if (DCONST_DVARBOOL_cl_transientWorldSpilloverPriorities == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -279,8 +278,8 @@ InterleavedPriorities::GetPriority
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldSpilloverPriorities);
-    if (((pdVar1->current).enabled != false) && (param_3)) {
-      if (param_2 != 0) {
+    if (((pdVar1->current).enabled != false) && (insideLod0Cell)) {
+      if (lod1Index != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                            ,0x1b8,ASSERT_TYPE_ASSERT,"(lod1Index == 0)","%s");
@@ -306,17 +305,17 @@ InterleavedPriorities::GetPriority
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 ushort __thiscall
-InterleavedPriorities::Insert(InterleavedPriorities *this,uint param_1,bool param_2)
+InterleavedPriorities::Insert(InterleavedPriorities *this,uint trIndex,bool insideCell)
 
 {
   ushort uVar1;
   
-  if (param_1 == 0) {
+  if (trIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x1cc,ASSERT_TYPE_ASSERT,"(trIndex != TRANSIENT_ZONE_ALWAYSLOADED)","%s");
   }
-  if (0x5ff < param_1) {
+  if (0x5ff < trIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x1ce,ASSERT_TYPE_ASSERT,
@@ -325,9 +324,9 @@ InterleavedPriorities::Insert(InterleavedPriorities *this,uint param_1,bool para
                        "trIndex doesn\'t index ARRAY_COUNT( s_transientsWorldMP.transientLODIndex )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_transientsWorldMP.transientLODIndex[param_1] == '\0') {
+  if (s_transientsWorldMP.transientLODIndex[trIndex] == '\0') {
     if (this->nextEmptyTileIndex < 0x15) {
-      uVar1 = GetPriority(this,(ulonglong)this->nextEmptyTileIndex,0,param_2);
+      uVar1 = GetPriority(this,(ulonglong)this->nextEmptyTileIndex,0,insideCell);
       this->nextEmptyTileIndex = this->nextEmptyTileIndex + 1;
       return uVar1;
     }
@@ -425,7 +424,7 @@ float __cdecl CL_TransientsWorldMP_GetFacingDistAdd(void)
 // global DCONST_DVARBOOL_cl_transientWorldVisibleRadiusOverride 150bcba20 HighGlobal dvar_t * (8)
 // global DVARBOOL_cl_transientWorldVisibleFacingCircleSweep 150bcba58 HighGlobal dvar_t * (8)
 
-float __cdecl CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(uint param_1)
+float __cdecl CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(uint level)
 
 {
   dvar_t *pdVar1;
@@ -434,7 +433,7 @@ float __cdecl CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(uint param_1)
   float fVar4;
   
   pdVar1 = DCONST_DVARBOOL_cl_transientWorldVisibleRadiusOverride;
-  if (1 < param_1) {
+  if (1 < level) {
     return 3.4028235e+38;
   }
   if (DCONST_DVARBOOL_cl_transientWorldVisibleRadiusOverride == (dvar_t *)0x0) {
@@ -445,29 +444,29 @@ float __cdecl CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(uint param_1)
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldVisibleRadiusOverride);
   pdVar2 = DVARBOOL_cl_transientWorldVisibleFacingCircleSweep;
   if ((pdVar1->current).enabled == false) {
-    if (4 < param_1) {
+    if (4 < level) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                          ,0x262,ASSERT_TYPE_ASSERT,
                          "(unsigned)( level ) < (unsigned)( ( sizeof( *array_counter( comWorld.trVisRadii ) ) + 0 ) )"
                          ,"level doesn\'t index comWorld.trVisRadii\n\t%i not in [0, %i)");
     }
-    fVar4 = comWorld.trVisRadii[param_1];
+    fVar4 = comWorld.trVisRadii[level];
   }
   else {
-    if (TRANSIENTWORLDMP_VISIBLE_RADIUS_DVARS[param_1] == (dvar_t **)0x0) {
+    if (TRANSIENTWORLDMP_VISIBLE_RADIUS_DVARS[level] == (dvar_t **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                          ,0x259,ASSERT_TYPE_ASSERT,"(TRANSIENTWORLDMP_VISIBLE_RADIUS_DVARS[level])",
                          "%s");
     }
-    if (*TRANSIENTWORLDMP_VISIBLE_RADIUS_DVARS[param_1] == (dvar_t *)0x0) {
+    if (*TRANSIENTWORLDMP_VISIBLE_RADIUS_DVARS[level] == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                          ,0x25a,ASSERT_TYPE_ASSERT,"(*TRANSIENTWORLDMP_VISIBLE_RADIUS_DVARS[level])"
                          ,"%s");
     }
-    fVar4 = ((*TRANSIENTWORLDMP_VISIBLE_RADIUS_DVARS[param_1])->current).value;
+    fVar4 = ((*TRANSIENTWORLDMP_VISIBLE_RADIUS_DVARS[level])->current).value;
   }
   if (DVARBOOL_cl_transientWorldVisibleFacingCircleSweep == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -491,7 +490,7 @@ float __cdecl CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(uint param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl CL_TransientsWorldMP_GetVisibilityRadius(uint param_1,vec3_t *param_2)
+float __cdecl CL_TransientsWorldMP_GetVisibilityRadius(uint level,vec3_t *streamPos)
 
 {
   dvar_t *pdVar1;
@@ -502,12 +501,12 @@ float __cdecl CL_TransientsWorldMP_GetVisibilityRadius(uint param_1,vec3_t *para
   float fVar6;
   undefined1 auVar7 [64];
   
-  fVar3 = CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(param_1);
+  fVar3 = CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(level);
   pdVar1 = DCONST_DVARFLT_cl_transientWorldVisibleLOD1BoostInAirZStart;
-  if (param_1 != 1) {
+  if (level != 1) {
     return fVar3 * s_transientsWorldMP.radiusMultiplier;
   }
-  fVar6 = param_2->v[2];
+  fVar6 = streamPos->v[2];
   if (DCONST_DVARFLT_cl_transientWorldVisibleLOD1BoostInAirZStart == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -588,7 +587,7 @@ float __cdecl CL_TransientsWorldMP_GetVisibilityRadius(uint param_1,vec3_t *para
 // global DVARFLT_cl_transientWorldVisibleHintLOD0Addition 150bcbc78 HighGlobal dvar_t * (8)
 
 void __cdecl
-CL_TransientsWorldMP_GetWorldStreamParamsInternal(WorldStreamParameters *param_1,vec3_t *param_2)
+CL_TransientsWorldMP_GetWorldStreamParamsInternal(WorldStreamParameters *params,vec3_t *streamPos)
 
 {
   float fVar1;
@@ -605,7 +604,7 @@ CL_TransientsWorldMP_GetWorldStreamParamsInternal(WorldStreamParameters *param_1
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldVisibleZMultiplierLvl0);
-  param_1->visZMultipliers[0] = (float)(pdVar3->current).integer;
+  params->visZMultipliers[0] = (float)(pdVar3->current).integer;
   pdVar3 = DCONST_DVARFLT_cl_transientWorldVisibleZMultiplierLvl1;
   if (DCONST_DVARFLT_cl_transientWorldVisibleZMultiplierLvl1 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -613,7 +612,7 @@ CL_TransientsWorldMP_GetWorldStreamParamsInternal(WorldStreamParameters *param_1
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldVisibleZMultiplierLvl1);
-  param_1->visZMultipliers[1] = (float)(pdVar3->current).integer;
+  params->visZMultipliers[1] = (float)(pdVar3->current).integer;
   pdVar3 = DCONST_DVARFLT_cl_transientWorldVisibleHintLvl0;
   if (DCONST_DVARFLT_cl_transientWorldVisibleHintLvl0 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -624,8 +623,8 @@ CL_TransientsWorldMP_GetWorldStreamParamsInternal(WorldStreamParameters *param_1
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
   auVar6 = ZEXT1664(auVar5);
-  auVar5 = vmaxss_avx(ZEXT416((uint)(param_1->visRadius[0] - (pdVar3->current).value)),auVar5);
-  param_1->visHintRadius[0] = auVar5._0_4_;
+  auVar5 = vmaxss_avx(ZEXT416((uint)(params->visRadius[0] - (pdVar3->current).value)),auVar5);
+  params->visHintRadius[0] = auVar5._0_4_;
   pdVar3 = DCONST_DVARFLT_cl_transientWorldVisibleHintLvl1;
   if (DCONST_DVARFLT_cl_transientWorldVisibleHintLvl1 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -633,12 +632,12 @@ CL_TransientsWorldMP_GetWorldStreamParamsInternal(WorldStreamParameters *param_1
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldVisibleHintLvl1);
-  fVar4 = param_1->visRadius[1];
-  fVar1 = param_1->visRadius[0];
+  fVar4 = params->visRadius[1];
+  fVar1 = params->visRadius[0];
   auVar5 = vmaxss_avx(ZEXT416((uint)(fVar4 - (pdVar3->current).value)),auVar6._0_16_);
-  param_1->visHintRadius[1] = auVar5._0_4_;
-  param_1->visRadiusSqs[1] = fVar4 * fVar4;
-  param_1->visRadiusSqs[0] = fVar1 * fVar1;
+  params->visHintRadius[1] = auVar5._0_4_;
+  params->visRadiusSqs[1] = fVar4 * fVar4;
+  params->visRadiusSqs[0] = fVar1 * fVar1;
   pdVar3 = DVARFLT_cl_transientWorldVisibleHintLOD0Addition;
   if (DVARFLT_cl_transientWorldVisibleHintLOD0Addition == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -648,19 +647,19 @@ CL_TransientsWorldMP_GetWorldStreamParamsInternal(WorldStreamParameters *param_1
   Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldVisibleHintLOD0Addition);
   fVar4 = auVar6._0_4_;
   if ((pdVar3->current).value != fVar4) {
-    fVar4 = (pdVar3->current).value + param_1->visRadius[0];
+    fVar4 = (pdVar3->current).value + params->visRadius[0];
     fVar4 = fVar4 * fVar4;
   }
-  param_1->lod0HintRadiusSq = fVar4;
-  fVar4 = param_1->visHintRadius[0];
-  param_1->visHintRadiusSqs[1] = param_1->visHintRadius[1] * param_1->visHintRadius[1];
-  auVar2 = vminss_avx(ZEXT416((uint)param_1->visZMultipliers[1]),
-                      ZEXT416((uint)param_1->visZMultipliers[0]));
-  param_1->visHintRadiusSqs[0] = fVar4 * fVar4;
-  auVar5 = vmaxss_avx(ZEXT416((uint)param_1->visRadius[0]),ZEXT416((uint)param_1->visRadius[1]));
+  params->lod0HintRadiusSq = fVar4;
+  fVar4 = params->visHintRadius[0];
+  params->visHintRadiusSqs[1] = params->visHintRadius[1] * params->visHintRadius[1];
+  auVar2 = vminss_avx(ZEXT416((uint)params->visZMultipliers[1]),
+                      ZEXT416((uint)params->visZMultipliers[0]));
+  params->visHintRadiusSqs[0] = fVar4 * fVar4;
+  auVar5 = vmaxss_avx(ZEXT416((uint)params->visRadius[0]),ZEXT416((uint)params->visRadius[1]));
   fVar4 = auVar5._0_4_ / auVar2._0_4_;
-  param_1->visRadiusMaxSq = fVar4 * fVar4;
-  param_1->visRadiusMax = fVar4;
+  params->visRadiusMaxSq = fVar4 * fVar4;
+  params->visRadiusMax = fVar4;
   return;
 }
 
@@ -669,41 +668,41 @@ CL_TransientsWorldMP_GetWorldStreamParamsInternal(WorldStreamParameters *param_1
 
 ushort __cdecl
 CL_TransientsWorldMP_GetTransientIndex
-          (TransientWorldGridTileMap *param_1,uint param_2,uint param_3,uint param_4)
+          (TransientWorldGridTileMap *tileMap,uint gridX,uint gridY,uint lod)
 
 {
   uint uVar1;
   
-  if (param_1->gridCountX <= param_2) {
+  if (tileMap->gridCountX <= gridX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x306,ASSERT_TYPE_ASSERT,
                        "(unsigned)( gridX ) < (unsigned)( tileMap.gridCountX )",
                        "gridX doesn\'t index tileMap.gridCountX\n\t%i not in [0, %i)");
   }
-  if (param_1->gridCountY <= param_3) {
+  if (tileMap->gridCountY <= gridY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x307,ASSERT_TYPE_ASSERT,
                        "(unsigned)( gridY ) < (unsigned)( tileMap.gridCountY )",
                        "gridY doesn\'t index tileMap.gridCountY\n\t%i not in [0, %i)");
   }
-  if (param_1->lodCount <= param_4) {
+  if (tileMap->lodCount <= lod) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x308,ASSERT_TYPE_ASSERT,
                        "(unsigned)( lod ) < (unsigned)( tileMap.lodCount )",
                        "lod doesn\'t index tileMap.lodCount\n\t%i not in [0, %i)");
   }
-  uVar1 = (param_3 * param_1->gridCountX + param_2) * param_1->lodCount + param_4;
-  if (param_1->indexCount <= uVar1) {
+  uVar1 = (gridY * tileMap->gridCountX + gridX) * tileMap->lodCount + lod;
+  if (tileMap->indexCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x30b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( spaceIndex ) < (unsigned)( tileMap.indexCount )",
                        "spaceIndex doesn\'t index tileMap.indexCount\n\t%i not in [0, %i)");
   }
-  return param_1->spaceToTransientIndex[uVar1];
+  return tileMap->spaceToTransientIndex[uVar1];
 }
 
 
@@ -716,29 +715,28 @@ CL_TransientsWorldMP_GetTransientIndex
 
 int __cdecl
 CL_TransientsWorldMP_GridContainsPos
-          (vec3_t *param_1,TransientWorldGridTileMap *param_2,uint param_3,uint param_4,uint param_5
-          )
+          (vec3_t *pos,TransientWorldGridTileMap *tileMap,uint gridX,uint gridY,uint lod)
 
 {
   Bounds *pBVar1;
   uint uVar2;
   
-  if (param_2->gridCountX <= param_3) {
+  if (tileMap->gridCountX <= gridX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x311,ASSERT_TYPE_ASSERT,
                        "(unsigned)( gridX ) < (unsigned)( tileMap.gridCountX )",
                        "gridX doesn\'t index tileMap.gridCountX\n\t%i not in [0, %i)");
   }
-  if (param_2->gridCountY <= param_4) {
+  if (tileMap->gridCountY <= gridY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x312,ASSERT_TYPE_ASSERT,
                        "(unsigned)( gridY ) < (unsigned)( tileMap.gridCountY )",
                        "gridY doesn\'t index tileMap.gridCountY\n\t%i not in [0, %i)");
   }
-  uVar2 = (param_4 * param_2->gridCountX + param_3) * param_2->lodCount + param_5;
-  if (param_2->indexCount <= uVar2) {
+  uVar2 = (gridY * tileMap->gridCountX + gridX) * tileMap->lodCount + lod;
+  if (tileMap->indexCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x315,ASSERT_TYPE_ASSERT,
@@ -746,7 +744,7 @@ CL_TransientsWorldMP_GridContainsPos
                        "spaceIndex doesn\'t index tileMap.indexCount\n\t%i not in [0, %i)");
   }
   if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <=
-      (uint)param_2->spaceToTransientIndex[uVar2]) {
+      (uint)tileMap->spaceToTransientIndex[uVar2]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x317,ASSERT_TYPE_ASSERT,
@@ -754,15 +752,15 @@ CL_TransientsWorldMP_GridContainsPos
                        ,"%s");
   }
   pBVar1 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds +
-           param_2->spaceToTransientIndex[uVar2];
+           tileMap->spaceToTransientIndex[uVar2];
   if (pBVar1 == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x1fe,
                        ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
   uVar2 = 0;
-  if (ABS(param_1->v[0] - (pBVar1->midPoint).v[0]) < (pBVar1->halfSize).v[0]) {
-    uVar2 = (uint)(ABS(param_1->v[1] - (pBVar1->midPoint).v[1]) < (pBVar1->halfSize).v[1]);
+  if (ABS(pos->v[0] - (pBVar1->midPoint).v[0]) < (pBVar1->halfSize).v[0]) {
+    uVar2 = (uint)(ABS(pos->v[1] - (pBVar1->midPoint).v[1]) < (pBVar1->halfSize).v[1]);
   }
   return uVar2;
 }
@@ -777,32 +775,32 @@ CL_TransientsWorldMP_GridContainsPos
 
 Bounds * __cdecl
 CL_TransientsWorldMP_GetTileBounds
-          (TransientWorldGridTileMap *param_1,uint param_2,uint param_3,uint param_4)
+          (TransientWorldGridTileMap *tileMap,uint gridX,uint gridY,uint lod)
 
 {
-  if (param_1->gridCountX <= param_2) {
+  if (tileMap->gridCountX <= gridX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x31d,ASSERT_TYPE_ASSERT,
                        "(unsigned)( gridX ) < (unsigned)( tileMap.gridCountX )",
                        "gridX doesn\'t index tileMap.gridCountX\n\t%i not in [0, %i)");
   }
-  if (param_1->gridCountY <= param_3) {
+  if (tileMap->gridCountY <= gridY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x31e,ASSERT_TYPE_ASSERT,
                        "(unsigned)( gridY ) < (unsigned)( tileMap.gridCountY )",
                        "gridY doesn\'t index tileMap.gridCountY\n\t%i not in [0, %i)");
   }
-  if (param_1->lodCount <= param_4) {
+  if (tileMap->lodCount <= lod) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,799,ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( tileMap.lodCount )",
                        "lod doesn\'t index tileMap.lodCount\n\t%i not in [0, %i)");
   }
   if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <=
-      (uint)param_1->spaceToTransientIndex
-            [(param_3 * param_1->gridCountX + param_2) * param_1->lodCount + param_4]) {
+      (uint)tileMap->spaceToTransientIndex
+            [(gridY * tileMap->gridCountX + gridX) * tileMap->lodCount + lod]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x323,ASSERT_TYPE_ASSERT,
@@ -810,26 +808,26 @@ CL_TransientsWorldMP_GetTileBounds
                        ,"%s");
   }
   return (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds +
-         param_1->spaceToTransientIndex
-         [(param_3 * param_1->gridCountX + param_2) * param_1->lodCount + param_4];
+         tileMap->spaceToTransientIndex
+         [(gridY * tileMap->gridCountX + gridX) * tileMap->lodCount + lod];
 }
 
 
 // 14046D310  LinearRamp  (client_mp/cl_transients_world_mp.cpp:812)
 
-float __cdecl LinearRamp(float param_1,float param_2,float param_3)
+float __cdecl LinearRamp(float value,float rampStart,float rampEnd)
 
 {
   float fVar1;
   
-  if (param_3 < param_2) {
+  if (rampEnd < rampStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x32d,ASSERT_TYPE_ASSERT,"(rampStart <= rampEnd)","%s");
   }
-  if (param_2 < param_1) {
-    if (param_1 < param_3) {
-      fVar1 = (param_1 - param_2) / (param_3 - param_2);
+  if (rampStart < value) {
+    if (value < rampEnd) {
+      fVar1 = (value - rampStart) / (rampEnd - rampStart);
     }
     else {
       fVar1 = 1.0;
@@ -844,19 +842,19 @@ float __cdecl LinearRamp(float param_1,float param_2,float param_3)
 
 // 14046D3E0  LinearRampSq  (client_mp/cl_transients_world_mp.cpp:830)
 
-float __cdecl LinearRampSq(float param_1,float param_2,float param_3)
+float __cdecl LinearRampSq(float valueSq,float rampStart,float rampEnd)
 
 {
   float fVar1;
   
-  if (param_3 < param_2) {
+  if (rampEnd < rampStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x33f,ASSERT_TYPE_ASSERT,"(rampStart <= rampEnd)","%s");
   }
-  if (param_2 * param_2 < param_1) {
-    if (param_1 < param_3 * param_3) {
-      fVar1 = (SQRT(param_1) - param_2) / (param_3 - param_2);
+  if (rampStart * rampStart < valueSq) {
+    if (valueSq < rampEnd * rampEnd) {
+      fVar1 = (SQRT(valueSq) - rampStart) / (rampEnd - rampStart);
     }
     else {
       fVar1 = 1.0;
@@ -884,7 +882,8 @@ float __cdecl LinearRampSq(float param_1,float param_2,float param_3)
 // global DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirMultiplierStart 150bcbb18 HighGlobal dvar_t * (8)
 
 float __cdecl
-CL_TransientsWorldMP_CalcViewDotBoostInAir(float param_1,float param_2,float param_3,float param_4)
+CL_TransientsWorldMP_CalcViewDotBoostInAir
+          (float viewZPos,float viewZDir,float distSqXY,float viewDot)
 
 {
   dvar_t *pdVar1;
@@ -907,7 +906,7 @@ CL_TransientsWorldMP_CalcViewDotBoostInAir(float param_1,float param_2,float par
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirZStart);
   pdVar2 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirDotEnd;
   fVar4 = 0.0;
-  if ((pdVar1->current).value < param_1) {
+  if ((pdVar1->current).value < viewZPos) {
     if (DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirDotEnd == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -922,7 +921,7 @@ CL_TransientsWorldMP_CalcViewDotBoostInAir(float param_1,float param_2,float par
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirDotStart);
-    auVar8._0_4_ = LinearRamp(param_4,(pdVar1->current).value,fVar3);
+    auVar8._0_4_ = LinearRamp(viewDot,(pdVar1->current).value,fVar3);
     pdVar1 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirNearDistEnd;
     auVar8._4_60_ = extraout_var;
     auVar8 = ZEXT1664(auVar8._0_16_);
@@ -941,7 +940,7 @@ CL_TransientsWorldMP_CalcViewDotBoostInAir(float param_1,float param_2,float par
     }
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirNearDistStart);
-    fVar3 = LinearRampSq(param_3,(pdVar2->current).value,fVar3);
+    fVar3 = LinearRampSq(distSqXY,(pdVar2->current).value,fVar3);
     pdVar1 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirFarDistEnd;
     auVar9 = ZEXT464(0x3f800000);
     auVar7 = ZEXT464((uint)(1.0 - fVar3));
@@ -960,7 +959,7 @@ CL_TransientsWorldMP_CalcViewDotBoostInAir(float param_1,float param_2,float par
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirFarDistStart)
     ;
-    fVar3 = LinearRampSq(param_3,(pdVar2->current).value,fVar3);
+    fVar3 = LinearRampSq(distSqXY,(pdVar2->current).value,fVar3);
     pdVar1 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirZEnd;
     auVar5 = vmaxss_avx(auVar7._0_16_,auVar8._0_16_);
     fVar3 = (auVar9._0_4_ - fVar3) * auVar5._0_4_;
@@ -997,7 +996,7 @@ CL_TransientsWorldMP_CalcViewDotBoostInAir(float param_1,float param_2,float par
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirZStart);
       pdVar2 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirZEnd;
-      auVar8 = ZEXT464((uint)(param_1 - (pdVar1->current).value));
+      auVar8 = ZEXT464((uint)(viewZPos - (pdVar1->current).value));
       if (DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirZEnd == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1034,7 +1033,7 @@ CL_TransientsWorldMP_CalcViewDotBoostInAir(float param_1,float param_2,float par
       {
         Dvar_CheckFrontendServerThread
                   (DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirMultiplierStartViewZ);
-        fVar4 = LinearRamp(param_2,(pdVar1->current).value,fVar4);
+        fVar4 = LinearRamp(viewZDir,(pdVar1->current).value,fVar4);
         pdVar1 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirMultiplierFinish;
         if (DCONST_DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirMultiplierFinish == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1082,9 +1081,10 @@ CL_TransientsWorldMP_CalcViewDotBoostInAir(float param_1,float param_2,float par
 
 float __cdecl
 CL_TransientsWorldMP_CalcLoadPriorityDistance
-          (WorldStreamPosition *param_1,float param_2,float param_3,uint param_4,Bounds *param_5,
-          float param_6,bool param_7,bool param_8,bool param_9,float param_10,float param_11,
-          float param_12,float param_13,bool param_14)
+          (WorldStreamPosition *worldStreamPos,float distSqXY,float distZ,uint lod,Bounds *bounds,
+          float cellSize,bool useZoomedDistances,bool isStreamingHint,bool lod0Missing,float viewDot
+          ,float cellExteriorAddition,float lod0VisRadiusSq,float lod1FalloffDistSq,
+          bool lod1BoostBRMethod)
 
 {
   undefined1 auVar1 [16];
@@ -1092,28 +1092,28 @@ CL_TransientsWorldMP_CalcLoadPriorityDistance
   dvar_t *pdVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  undefined1 auVar7 [64];
-  float fVar8;
+  float rampEnd;
+  undefined1 auVar6 [64];
+  float fVar7;
   
   fVar5 = 0.0;
-  if ((param_2 == 0.0) && (param_3 == 0.0)) {
-    if (param_4 == 0) {
-      fVar5 = (param_5->midPoint).v[0] - (param_1->pos).v[0];
-      fVar4 = (param_5->midPoint).v[1] - (param_1->pos).v[1];
+  if ((distSqXY == 0.0) && (distZ == 0.0)) {
+    if (lod == 0) {
+      fVar5 = (bounds->midPoint).v[0] - (worldStreamPos->pos).v[0];
+      fVar4 = (bounds->midPoint).v[1] - (worldStreamPos->pos).v[1];
       return fVar4 * fVar4 + fVar5 * fVar5;
     }
-    if ((!param_8) && (!param_9)) {
+    if ((!isStreamingHint) && (!lod0Missing)) {
       fVar4 = Dvar_GetFloat_Internal_DebugName
                         (DCONST_DVARFLT_cl_transientWorldOnTopOfHighLODFactor,
                          "cl_transientWorldOnTopOfHighLODFactor");
-      param_2 = param_2 + fVar4 * param_6 * fVar4 * param_6;
+      distSqXY = distSqXY + fVar4 * cellSize * fVar4 * cellSize;
     }
   }
   pdVar3 = DVARFLT_cl_transientWorldLoadZLOD0AdjustEndZ;
-  auVar7 = ZEXT464((uint)param_11);
-  if (param_4 == 0) {
-    fVar4 = (param_1->pos).v[2];
+  auVar6 = ZEXT464((uint)cellExteriorAddition);
+  if (lod == 0) {
+    fVar4 = (worldStreamPos->pos).v[2];
     if (DVARFLT_cl_transientWorldLoadZLOD0AdjustEndZ == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1121,17 +1121,17 @@ CL_TransientsWorldMP_CalcLoadPriorityDistance
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldLoadZLOD0AdjustEndZ);
     pdVar2 = DVARFLT_cl_transientWorldLoadZLOD0AdjustStartZ;
-    fVar8 = (pdVar3->current).value;
+    fVar7 = (pdVar3->current).value;
     if (DVARFLT_cl_transientWorldLoadZLOD0AdjustStartZ == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldLoadZLOD0AdjustStartZ);
-    fVar4 = LinearRamp(fVar4,(pdVar2->current).value,fVar8);
+    fVar4 = LinearRamp(fVar4,(pdVar2->current).value,fVar7);
     pdVar3 = DVARFLT_cl_transientWorldLoadZLOD0AdjustEndDist;
     if (fVar5 < fVar4) {
-      fVar8 = SQRT(param_3 * param_3 + param_2);
+      fVar7 = SQRT(distZ * distZ + distSqXY);
       if (DVARFLT_cl_transientWorldLoadZLOD0AdjustEndDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1140,7 +1140,7 @@ CL_TransientsWorldMP_CalcLoadPriorityDistance
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldLoadZLOD0AdjustEndDist);
       pdVar2 = DVARFLT_cl_transientWorldLoadZLOD0AdjustStartDist;
-      fVar6 = (pdVar3->current).value;
+      rampEnd = (pdVar3->current).value;
       if (DVARFLT_cl_transientWorldLoadZLOD0AdjustStartDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1148,49 +1148,50 @@ CL_TransientsWorldMP_CalcLoadPriorityDistance
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldLoadZLOD0AdjustStartDist);
-      fVar8 = LinearRamp(fVar8,(pdVar2->current).value,fVar6);
-      if (fVar5 < fVar8) {
+      fVar7 = LinearRamp(fVar7,(pdVar2->current).value,rampEnd);
+      if (fVar5 < fVar7) {
         fVar5 = Dvar_GetFloat_Internal_DebugName
                           (DVARFLT_cl_transientWorldLoadZLOD0AdjustMaxAddition,
                            "cl_transientWorldLoadZLOD0AdjustMaxAddition");
-        auVar7 = ZEXT464((uint)(fVar5 * fVar5 * fVar4 * fVar8 + auVar7._0_4_));
+        auVar6 = ZEXT464((uint)(fVar5 * fVar5 * fVar4 * fVar7 + auVar6._0_4_));
       }
     }
-    fVar5 = auVar7._0_4_;
-    if (((!param_7) || (param_2 <= param_12)) ||
-       (param_1->zoomLODDist[0] * param_1->zoomLODDist[0] <= param_2)) goto LAB_1404576ee;
+    fVar5 = auVar6._0_4_;
+    if (((!useZoomedDistances) || (distSqXY <= lod0VisRadiusSq)) ||
+       (worldStreamPos->zoomLODDist[0] * worldStreamPos->zoomLODDist[0] <= distSqXY))
+    goto LAB_1404576ee;
 LAB_1404576cf:
     fVar4 = Dvar_GetFloat_Internal_DebugName
                       (DVARFLT_cl_transientWorldLoadXYMultiplierZoomLOD,
                        "cl_transientWorldLoadXYMultiplierZoomLOD");
-    fVar5 = auVar7._0_4_;
-    fVar4 = fVar4 * (param_2 - param_12);
+    fVar5 = auVar6._0_4_;
+    fVar4 = fVar4 * (distSqXY - lod0VisRadiusSq);
   }
   else {
-    if (param_4 != 1) {
+    if (lod != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                          ,0x3f5,ASSERT_TYPE_ASSERT,"","Bad LOD %d");
     }
-    if (((!param_7) && (!param_8)) &&
+    if (((!useZoomedDistances) && (!isStreamingHint)) &&
        (fVar4 = CL_TransientsWorldMP_CalcViewDotBoostInAir
-                          ((param_1->pos).v[2],(param_1->viewDir3D).v[2],param_2,param_10),
-       fVar5 < fVar4)) {
-      if (param_14) {
+                          ((worldStreamPos->pos).v[2],(worldStreamPos->viewDir3D).v[2],distSqXY,
+                           viewDot), fVar5 < fVar4)) {
+      if (lod1BoostBRMethod) {
         fVar5 = Dvar_GetFloat_Internal_DebugName
                           (DVARFLT_cl_transientWorldLoadXYLOD1BoostInAirBRDistance,
                            "cl_transientWorldLoadXYLOD1BoostInAirBRDistance");
-        auVar1 = vminss_avx(ZEXT416((uint)(fVar5 * fVar5 * fVar4)),auVar7._0_16_);
-        auVar7 = ZEXT464((uint)(auVar7._0_4_ - auVar1._0_4_));
+        auVar1 = vminss_avx(ZEXT416((uint)(fVar5 * fVar5 * fVar4)),auVar6._0_16_);
+        auVar6 = ZEXT464((uint)(auVar6._0_4_ - auVar1._0_4_));
       }
       else {
-        param_2 = param_2 * (1.0 - fVar4);
-        param_3 = param_3 * (1.0 - fVar4);
+        distSqXY = distSqXY * (1.0 - fVar4);
+        distZ = distZ * (1.0 - fVar4);
       }
     }
     pdVar3 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1FalloffMultiplier;
-    if (param_13 < param_2) {
-      fVar5 = param_2 - param_13;
+    if (lod1FalloffDistSq < distSqXY) {
+      fVar5 = distSqXY - lod1FalloffDistSq;
       if (DCONST_DVARFLT_cl_transientWorldLoadXYLOD1FalloffMultiplier == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1198,29 +1199,30 @@ LAB_1404576cf:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldLoadXYLOD1FalloffMultiplier);
-      auVar7 = ZEXT464((uint)(auVar7._0_4_ + fVar5 * (pdVar3->current).value));
+      auVar6 = ZEXT464((uint)(auVar6._0_4_ + fVar5 * (pdVar3->current).value));
     }
     pdVar3 = DCONST_DVARFLT_cl_transientWorldLoadXYMultiplierAddLOD1;
-    fVar5 = auVar7._0_4_;
-    if (param_7) {
-      if (param_2 <= param_12) goto LAB_1404576ee;
-      if ((param_1->zoomLODDist[0] * param_1->zoomLODDist[0] < param_2) &&
-         (param_2 < param_1->zoomLODDist[1] * param_1->zoomLODDist[1])) goto LAB_1404576cf;
+    fVar5 = auVar6._0_4_;
+    if (useZoomedDistances) {
+      if (distSqXY <= lod0VisRadiusSq) goto LAB_1404576ee;
+      if ((worldStreamPos->zoomLODDist[0] * worldStreamPos->zoomLODDist[0] < distSqXY) &&
+         (distSqXY < worldStreamPos->zoomLODDist[1] * worldStreamPos->zoomLODDist[1]))
+      goto LAB_1404576cf;
     }
-    if (param_2 <= param_12) goto LAB_1404576ee;
-    fVar4 = param_2 - param_12;
+    if (distSqXY <= lod0VisRadiusSq) goto LAB_1404576ee;
+    fVar4 = distSqXY - lod0VisRadiusSq;
     if (DCONST_DVARFLT_cl_transientWorldLoadXYMultiplierAddLOD1 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldLoadXYMultiplierAddLOD1);
-    fVar5 = auVar7._0_4_;
+    fVar5 = auVar6._0_4_;
     fVar4 = fVar4 * (pdVar3->current).value;
   }
-  param_2 = fVar4 + param_12;
+  distSqXY = fVar4 + lod0VisRadiusSq;
 LAB_1404576ee:
-  return param_3 * param_3 + param_2 + fVar5;
+  return distZ * distZ + distSqXY + fVar5;
 }
 
 
@@ -1230,7 +1232,7 @@ LAB_1404576ee:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_TransientsWorldMP_GetVisibilityCenterPos(WorldStreamPosition *param_1,vec3_t *param_2)
+CL_TransientsWorldMP_GetVisibilityCenterPos(WorldStreamPosition *worldPos,vec3_t *outCenter)
 
 {
   dvar_t *pdVar1;
@@ -1239,7 +1241,7 @@ CL_TransientsWorldMP_GetVisibilityCenterPos(WorldStreamPosition *param_1,vec3_t 
   float local_14 [3];
   
   pdVar1 = DVARBOOL_cl_transientWorldVisibleFacingCircleSweep;
-  if (param_1->mainCamera != false) {
+  if (worldPos->mainCamera != false) {
     if (DVARBOOL_cl_transientWorldVisibleFacingCircleSweep == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1247,18 +1249,18 @@ CL_TransientsWorldMP_GetVisibilityCenterPos(WorldStreamPosition *param_1,vec3_t 
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cl_transientWorldVisibleFacingCircleSweep);
     if ((pdVar1->current).enabled != false) {
-      FastSinCos((param_1->angles).v[1] * 0.017453292,local_14,&local_18);
+      FastSinCos((worldPos->angles).v[1] * 0.017453292,local_14,&local_18);
       fVar2 = CL_TransientsWorldMP_GetFacingDistAdd();
-      param_2->v[0] = fVar2 * local_18 + (param_1->pos).v[0];
-      fVar2 = fVar2 * local_14[0] + (param_1->pos).v[1];
+      outCenter->v[0] = fVar2 * local_18 + (worldPos->pos).v[0];
+      fVar2 = fVar2 * local_14[0] + (worldPos->pos).v[1];
       goto LAB_14046088a;
     }
   }
-  param_2->v[0] = (param_1->pos).v[0];
-  fVar2 = (param_1->pos).v[1];
+  outCenter->v[0] = (worldPos->pos).v[0];
+  fVar2 = (worldPos->pos).v[1];
 LAB_14046088a:
-  param_2->v[1] = fVar2;
-  param_2->v[2] = (param_1->pos).v[2];
+  outCenter->v[1] = fVar2;
+  outCenter->v[2] = (worldPos->pos).v[2];
   return;
 }
 
@@ -1272,7 +1274,8 @@ LAB_14046088a:
 
 bool __cdecl
 CL_TransientsWorldMP_AddVelocityHintPos_Internal
-          (WorldStreamPosition *param_1,WorldStreamPosition *param_2,vec3_t *param_3,bool param_4)
+          (WorldStreamPosition *playerPos,WorldStreamPosition *outHintPos,vec3_t *velocity,
+          bool mainCamera)
 
 {
   undefined1 auVar1 [16];
@@ -1307,9 +1310,9 @@ CL_TransientsWorldMP_AddVelocityHintPos_Internal
   undefined4 local_60;
   
   pdVar2 = DVARFLT_cl_transientWorldStreamLookAheadTime;
-  fVar9 = param_3->v[2];
-  fVar7 = param_3->v[0];
-  fVar8 = param_3->v[1];
+  fVar9 = velocity->v[2];
+  fVar7 = velocity->v[0];
+  fVar8 = velocity->v[1];
   if (DVARFLT_cl_transientWorldStreamLookAheadTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1362,37 +1365,37 @@ CL_TransientsWorldMP_AddVelocityHintPos_Internal
       fVar9 = fVar9 * fVar5;
     }
     memset(&local_f8,0,0x9c);
-    *(undefined8 *)&param_2->pos = local_f8;
-    *(undefined8 *)((longlong)&param_2->pos + 8) = uStack_f0;
-    *(undefined8 *)((longlong)&param_2->angles + 4) = uStack_e8;
-    param_2->viewDir = vStack_e0;
-    *(undefined8 *)&param_2->viewDir3D = local_d8;
-    *(undefined8 *)((longlong)&param_2->viewDir3D + 8) = uStack_d0;
-    param_2->fovCurrent = (float)(undefined4)uStack_c8;
-    param_2->fovLerpTarget = (float)uStack_c8._4_4_;
-    *(undefined8 *)param_2->zoomLODDist = uStack_c0;
-    *(undefined8 *)param_2->frustumPlanes = local_b8;
-    *(undefined8 *)((longlong)param_2->frustumPlanes + 8) = uStack_b0;
-    *(undefined8 *)(param_2->frustumPlanes + 1) = uStack_a8;
-    *(undefined8 *)((longlong)param_2->frustumPlanes + 0x18) = uStack_a0;
-    *(undefined8 *)(param_2->frustumPlanes + 2) = local_98;
-    *(undefined8 *)((longlong)param_2->frustumPlanes + 0x28) = uStack_90;
-    *(undefined8 *)(param_2->frustumPlanes + 3) = uStack_88;
-    *(undefined8 *)((longlong)param_2->frustumPlanes + 0x38) = uStack_80;
-    *(undefined8 *)(param_2->frustumPlanes + 4) = local_78;
-    *(undefined8 *)((longlong)param_2->frustumPlanes + 0x48) = uStack_70;
-    param_2->loadDistLimitSq = (float)(undefined4)local_68;
-    param_2->streamRender = (bool)local_68._4_1_;
-    param_2->mainCamera = (bool)local_68._5_1_;
-    param_2->nextCamera = (bool)local_68._6_1_;
-    param_2->zoomVisibility = (bool)local_68._7_1_;
-    param_2->zoomLoad = (bool)(undefined1)local_60;
-    param_2->fallingHint = (bool)local_60._1_1_;
-    *(undefined2 *)&param_2->field_0x9a = local_60._2_2_;
-    (param_2->pos).v[0] = fVar7 + (param_1->pos).v[0];
-    (param_2->pos).v[1] = fVar8 + (param_1->pos).v[1];
-    (param_2->pos).v[2] = fVar9 + (param_1->pos).v[2];
-    param_2->loadDistLimitSq = param_1->loadDistLimitSq;
+    *(undefined8 *)&outHintPos->pos = local_f8;
+    *(undefined8 *)((longlong)&outHintPos->pos + 8) = uStack_f0;
+    *(undefined8 *)((longlong)&outHintPos->angles + 4) = uStack_e8;
+    outHintPos->viewDir = vStack_e0;
+    *(undefined8 *)&outHintPos->viewDir3D = local_d8;
+    *(undefined8 *)((longlong)&outHintPos->viewDir3D + 8) = uStack_d0;
+    outHintPos->fovCurrent = (float)(undefined4)uStack_c8;
+    outHintPos->fovLerpTarget = (float)uStack_c8._4_4_;
+    *(undefined8 *)outHintPos->zoomLODDist = uStack_c0;
+    *(undefined8 *)outHintPos->frustumPlanes = local_b8;
+    *(undefined8 *)((longlong)outHintPos->frustumPlanes + 8) = uStack_b0;
+    *(undefined8 *)(outHintPos->frustumPlanes + 1) = uStack_a8;
+    *(undefined8 *)((longlong)outHintPos->frustumPlanes + 0x18) = uStack_a0;
+    *(undefined8 *)(outHintPos->frustumPlanes + 2) = local_98;
+    *(undefined8 *)((longlong)outHintPos->frustumPlanes + 0x28) = uStack_90;
+    *(undefined8 *)(outHintPos->frustumPlanes + 3) = uStack_88;
+    *(undefined8 *)((longlong)outHintPos->frustumPlanes + 0x38) = uStack_80;
+    *(undefined8 *)(outHintPos->frustumPlanes + 4) = local_78;
+    *(undefined8 *)((longlong)outHintPos->frustumPlanes + 0x48) = uStack_70;
+    outHintPos->loadDistLimitSq = (float)(undefined4)local_68;
+    outHintPos->streamRender = (bool)local_68._4_1_;
+    outHintPos->mainCamera = (bool)local_68._5_1_;
+    outHintPos->nextCamera = (bool)local_68._6_1_;
+    outHintPos->zoomVisibility = (bool)local_68._7_1_;
+    outHintPos->zoomLoad = (bool)(undefined1)local_60;
+    outHintPos->fallingHint = (bool)local_60._1_1_;
+    *(undefined2 *)&outHintPos->field_0x9a = local_60._2_2_;
+    (outHintPos->pos).v[0] = fVar7 + (playerPos->pos).v[0];
+    (outHintPos->pos).v[1] = fVar8 + (playerPos->pos).v[1];
+    (outHintPos->pos).v[2] = fVar9 + (playerPos->pos).v[2];
+    outHintPos->loadDistLimitSq = playerPos->loadDistLimitSq;
     bVar4 = true;
   }
   return bVar4;
@@ -1407,7 +1410,7 @@ CL_TransientsWorldMP_AddVelocityHintPos_Internal
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort * __cdecl CL_TransientsWorldMP_GetHighLODLookups(uint param_1)
+ushort * __cdecl CL_TransientsWorldMP_GetHighLODLookups(uint baseTransientIndex)
 
 {
   uint uVar1;
@@ -1417,7 +1420,7 @@ ushort * __cdecl CL_TransientsWorldMP_GetHighLODLookups(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x457,ASSERT_TYPE_ASSERT,"(s_transientsWorldMP.worldGridInfo)","%s");
   }
-  uVar1 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount * param_1;
+  uVar1 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount * baseTransientIndex;
   if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookupCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -1454,34 +1457,35 @@ ushort * __cdecl CL_TransientsWorldMP_GetHighLODLookups(uint param_1)
 
 void __cdecl
 CL_TransientsWorldMP_UpdateLocalClientVisibilityPos
-          (LocalClientNum_t param_1,bitarray<1536> *param_2,bitarray<1536> *param_3,
-          WorldStreamPosition *param_4,float *param_5)
+          (LocalClientNum_t localClient,bitarray<1536> *visibleBitArray,
+          bitarray<1536> *visibleHintBitArray,WorldStreamPosition *streamPos,
+          float *distanceSqToStreamPos)
 
 {
-  vec4_t *pvVar1;
-  uint *puVar2;
-  Bounds *pBVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
-  dvar_t *pdVar6;
-  bitarray_base<bitarray<1536>_> *pbVar7;
-  longlong lVar8;
+  vec4_t *planes;
+  uint *puVar1;
+  Bounds *pBVar2;
+  float fVar3;
+  undefined1 auVar4 [16];
+  dvar_t *pdVar5;
+  bitarray_base<bitarray<1536>_> *pbVar6;
+  longlong lVar7;
+  bool bVar8;
   bool bVar9;
-  bool bVar10;
-  vec4_t *pvVar11;
-  ushort *puVar12;
+  vec4_t *pvVar10;
+  ushort *puVar11;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  float *pfVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  int iVar18;
-  uint uVar19;
+  float *pfVar14;
+  uint uVar15;
+  ulonglong uVar16;
+  int iVar17;
+  uint uVar18;
+  float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
-  undefined1 auVar24 [64];
+  undefined1 auVar23 [64];
   undefined1 auStackY_24f8 [32];
   undefined8 local_24a0;
   float *local_2498;
@@ -1505,36 +1509,36 @@ CL_TransientsWorldMP_UpdateLocalClientVisibilityPos
   local_48 = 0x14046a287;
   local_f8 = 0xfffffffffffffffe;
   local_118 = __security_cookie ^ (ulonglong)auStackY_24f8;
-  local_2498 = param_5;
-  local_2490 = &param_4->pos;
-  local_2488 = (bitarray_base<bitarray<1536>_> *)param_2;
-  local_2480 = (bitarray_base<bitarray<1536>_> *)param_3;
+  local_2498 = distanceSqToStreamPos;
+  local_2490 = &streamPos->pos;
+  local_2488 = (bitarray_base<bitarray<1536>_> *)visibleBitArray;
+  local_2480 = (bitarray_base<bitarray<1536>_> *)visibleHintBitArray;
   Sys_ProfBeginNamedEvent(0xffffffff,"CL_TransientsWorldMP_UpdateLocalClientVisibilityPos");
-  CL_TransientsWorldMP_GetVisibilityCenterPos(param_4,&local_2448);
+  CL_TransientsWorldMP_GetVisibilityCenterPos(streamPos,&local_2448);
   local_2438.visRadius[0] = CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(0);
   local_2438.visRadius[0] = local_2438.visRadius[0] * s_transientsWorldMP.radiusMultiplier;
-  local_2438.visRadius[1] = CL_TransientsWorldMP_GetVisibilityRadius(1,&param_4->pos);
-  CL_TransientsWorldMP_GetWorldStreamParamsInternal(&local_2438,&param_4->pos);
+  local_2438.visRadius[1] = CL_TransientsWorldMP_GetVisibilityRadius(1,&streamPos->pos);
+  CL_TransientsWorldMP_GetWorldStreamParamsInternal(&local_2438,&streamPos->pos);
   if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridSpatial != (SpatialPartition_Tree *)0x0
      ) {
-    if (param_4->zoomVisibility != false) {
-      fVar20 = param_4->zoomLODDist[0] * param_4->zoomLODDist[0];
-      fVar22 = param_4->zoomLODDist[1] * param_4->zoomLODDist[1];
-      local_24a0 = (ushort *)CONCAT44(fVar22,fVar20);
-      auVar5 = vmaxss_avx(ZEXT416((uint)fVar22),ZEXT416((uint)fVar20));
-      auVar24 = ZEXT1664(auVar5);
+    if (streamPos->zoomVisibility != false) {
+      fVar19 = streamPos->zoomLODDist[0] * streamPos->zoomLODDist[0];
+      fVar21 = streamPos->zoomLODDist[1] * streamPos->zoomLODDist[1];
+      local_24a0 = (ushort *)CONCAT44(fVar21,fVar19);
+      auVar4 = vmaxss_avx(ZEXT416((uint)fVar21),ZEXT416((uint)fVar19));
+      auVar23 = ZEXT1664(auVar4);
       local_1320._192_8_ = 0;
       local_1320._200_4_ = 0;
       local_1320._208_8_ = 0;
       local_1248 = (byte *)0x0;
-      pvVar1 = param_4->frustumPlanes;
+      planes = streamPos->frustumPlanes;
       SpatialPartition_Tree_FrustumIterator::Init
                 ((SpatialPartition_Tree_FrustumIterator *)local_1320,
-                 (s_transientsWorldMP.worldGridInfo)->transientWorldGridSpatial,pvVar1,5);
-      bVar9 = SpatialPartition_Tree_FrustumIterator::Advance
+                 (s_transientsWorldMP.worldGridInfo)->transientWorldGridSpatial,planes,5);
+      bVar8 = SpatialPartition_Tree_FrustumIterator::Advance
                         ((SpatialPartition_Tree_FrustumIterator *)local_1320);
-      if (bVar9) {
-        uVar19 = 0x7fffffff;
+      if (bVar8) {
+        uVar18 = 0x7fffffff;
         do {
           if (local_1320._208_8_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1558,7 +1562,7 @@ CL_TransientsWorldMP_UpdateLocalClientVisibilityPos
                                  ,0x15,ASSERT_TYPE_ASSERT,
                                  "(m_leafIndex < m_currentNode->childCount)","%s");
             }
-            uVar13 = *(uint *)(local_1248 + (local_1320._192_8_ & 0xffffffff) * 4 + 4);
+            uVar12 = *(uint *)(local_1248 + (local_1320._192_8_ & 0xffffffff) * 4 + 4);
           }
           else {
             if (*(uint *)(local_1320._208_8_ + 0x14) <= (uint)local_1320._200_4_) {
@@ -1567,15 +1571,15 @@ CL_TransientsWorldMP_UpdateLocalClientVisibilityPos
                                  ,0x1a,ASSERT_TYPE_ASSERT,
                                  "(m_alwaysIndex < m_spatialTree->alwaysListLength)","%s");
             }
-            uVar13 = *(uint *)(*(longlong *)(local_1320._208_8_ + 8) +
+            uVar12 = *(uint *)(*(longlong *)(local_1320._208_8_ + 8) +
                               (ulonglong)(uint)local_1320._200_4_ * 4);
           }
-          if (uVar13 == 0) {
+          if (uVar12 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                ,0x475,ASSERT_TYPE_ASSERT,"(baseTransientIndex > 0)","%s");
           }
-          if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <= uVar13) {
+          if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <= uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                ,0x476,ASSERT_TYPE_ASSERT,
@@ -1584,80 +1588,80 @@ CL_TransientsWorldMP_UpdateLocalClientVisibilityPos
                                "baseTransientIndex doesn\'t index s_transientsWorldMP.worldGridInfo->transientWorldGridBoundsCount\n\t%i not in [0, %i)"
                               );
           }
-          pBVar3 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds;
-          iVar18 = 0;
-          pvVar11 = pvVar1;
+          pBVar2 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds;
+          iVar17 = 0;
+          pvVar10 = planes;
           do {
-            if (pBVar3[uVar13].midPoint.v[0] * pvVar11->v[0] + pvVar11->v[3] +
-                pBVar3[uVar13].halfSize.v[0] * (float)((uint)pvVar11->v[0] & uVar19) +
-                pBVar3[uVar13].midPoint.v[1] * pvVar11->v[1] +
-                (float)((uint)pvVar11->v[1] & uVar19) * pBVar3[uVar13].halfSize.v[1] +
-                pBVar3[uVar13].midPoint.v[2] * pvVar11->v[2] +
-                (float)((uint)pvVar11->v[2] & uVar19) * pBVar3[uVar13].halfSize.v[2] <= 0.0)
+            if (pBVar2[uVar12].midPoint.v[0] * pvVar10->v[0] + pvVar10->v[3] +
+                pBVar2[uVar12].halfSize.v[0] * (float)((uint)pvVar10->v[0] & uVar18) +
+                pBVar2[uVar12].midPoint.v[1] * pvVar10->v[1] +
+                (float)((uint)pvVar10->v[1] & uVar18) * pBVar2[uVar12].halfSize.v[1] +
+                pBVar2[uVar12].midPoint.v[2] * pvVar10->v[2] +
+                (float)((uint)pvVar10->v[2] & uVar18) * pBVar2[uVar12].halfSize.v[2] <= 0.0)
             goto LAB_14046a89c;
-            iVar18 = iVar18 + 1;
-            pvVar11 = pvVar11 + 1;
-          } while (iVar18 < 5);
-          local_2460.v[0] = pBVar3[uVar13].midPoint.v[0] - pBVar3[uVar13].halfSize.v[0];
-          local_2460.v[1] = pBVar3[uVar13].midPoint.v[1] - pBVar3[uVar13].halfSize.v[1];
-          local_2460.v[2] = pBVar3[uVar13].midPoint.v[2] - pBVar3[uVar13].halfSize.v[2];
-          local_2454.v[0] = pBVar3[uVar13].midPoint.v[0] + pBVar3[uVar13].halfSize.v[0];
-          local_2454.v[1] = pBVar3[uVar13].halfSize.v[1] + pBVar3[uVar13].midPoint.v[1];
-          local_2454.v[2] = pBVar3[uVar13].halfSize.v[2] + pBVar3[uVar13].midPoint.v[2];
-          PointToClosestAABBPoint(&local_2460,&local_2454,&param_4->pos,&local_2470);
-          fVar20 = local_2470.v[0] * local_2470.v[0] + local_2470.v[1] * local_2470.v[1] +
+            iVar17 = iVar17 + 1;
+            pvVar10 = pvVar10 + 1;
+          } while (iVar17 < 5);
+          local_2460.v[0] = pBVar2[uVar12].midPoint.v[0] - pBVar2[uVar12].halfSize.v[0];
+          local_2460.v[1] = pBVar2[uVar12].midPoint.v[1] - pBVar2[uVar12].halfSize.v[1];
+          local_2460.v[2] = pBVar2[uVar12].midPoint.v[2] - pBVar2[uVar12].halfSize.v[2];
+          local_2454.v[0] = pBVar2[uVar12].midPoint.v[0] + pBVar2[uVar12].halfSize.v[0];
+          local_2454.v[1] = pBVar2[uVar12].halfSize.v[1] + pBVar2[uVar12].midPoint.v[1];
+          local_2454.v[2] = pBVar2[uVar12].halfSize.v[2] + pBVar2[uVar12].midPoint.v[2];
+          PointToClosestAABBPoint(&local_2460,&local_2454,&streamPos->pos,&local_2470);
+          fVar19 = local_2470.v[0] * local_2470.v[0] + local_2470.v[1] * local_2470.v[1] +
                    local_2470.v[2] * local_2470.v[2];
-          if (fVar20 <= auVar24._0_4_) {
-            puVar12 = CL_TransientsWorldMP_GetHighLODLookups(uVar13);
+          if (fVar19 <= auVar23._0_4_) {
+            puVar11 = CL_TransientsWorldMP_GetHighLODLookups(uVar12);
             bitarray_base<bitarray<1536>_>::setBit
                       ((bitarray_base<bitarray<1536>_> *)
-                       (s_transientsWorldMP.zoomTransients + (int)param_1),uVar13);
+                       (s_transientsWorldMP.zoomTransients + (int)localClient),uVar12);
             bitarray_base<bitarray<1536>_>::setBit
                       ((bitarray_base<bitarray<1536>_> *)
-                       (s_transientsWorldMP.zoomTransients + (int)param_1),(uint)*puVar12);
-            uVar16 = 0;
-            pfVar15 = (float *)&local_24a0;
+                       (s_transientsWorldMP.zoomTransients + (int)localClient),(uint)*puVar11);
+            uVar15 = 0;
+            pfVar14 = (float *)&local_24a0;
 LAB_14046a78b:
-            uVar14 = uVar13;
-            if (uVar16 != 0) {
-              uVar14 = (uint)puVar12[uVar16 - 1];
+            uVar13 = uVar12;
+            if (uVar15 != 0) {
+              uVar13 = (uint)puVar11[uVar15 - 1];
             }
-            if (uVar14 == 0) goto LAB_14046a849;
-            bVar9 = bitarray_base<bitarray<1536>_>::testBit(local_2488,uVar14);
-            param_4 = (WorldStreamPosition *)local_2490;
-            if (!bVar9) {
-              if (0x5ff < uVar14) {
+            if (uVar13 == 0) goto LAB_14046a849;
+            bVar8 = bitarray_base<bitarray<1536>_>::testBit(local_2488,uVar13);
+            streamPos = (WorldStreamPosition *)local_2490;
+            if (!bVar8) {
+              if (0x5ff < uVar13) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              if ((((s_transientsWorldMP.loaded.array[uVar14 >> 5] &
-                    0x80000000U >> ((byte)uVar14 & 0x1f)) == 0) ||
+              if ((((s_transientsWorldMP.loaded.array[uVar13 >> 5] &
+                    0x80000000U >> ((byte)uVar13 & 0x1f)) == 0) ||
                   (((s_transientsWorldMP.ignoreTransientSkip == false &&
-                    (uVar14 < ((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount))
-                   && (bVar9 = bitarray_base<bitarray_dynamic>::testBit
+                    (uVar13 < ((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount))
+                   && (bVar8 = bitarray_base<bitarray_dynamic>::testBit
                                          ((bitarray_base<bitarray_dynamic> *)
                                           &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading
-                                          ,uVar14), bVar9)))) ||
-                 (pbVar7 = local_2488, *pfVar15 < fVar20)) goto LAB_14046a849;
-              bitarray_base<bitarray<1536>_>::setBit(local_2488,uVar14);
-              param_4 = (WorldStreamPosition *)local_2490;
-              while (uVar13 = uVar16 + 1, local_2490 = &param_4->pos, uVar13 < 3) {
-                uVar17 = (ulonglong)uVar16;
-                uVar16 = uVar13;
-                if (puVar12[uVar17] != 0) {
-                  bitarray_base<bitarray<1536>_>::resetBit(pbVar7,(uint)puVar12[uVar17]);
-                  param_4 = (WorldStreamPosition *)local_2490;
+                                          ,uVar13), bVar8)))) ||
+                 (pbVar6 = local_2488, *pfVar14 < fVar19)) goto LAB_14046a849;
+              bitarray_base<bitarray<1536>_>::setBit(local_2488,uVar13);
+              streamPos = (WorldStreamPosition *)local_2490;
+              while (uVar12 = uVar15 + 1, local_2490 = &streamPos->pos, uVar12 < 3) {
+                uVar16 = (ulonglong)uVar15;
+                uVar15 = uVar12;
+                if (puVar11[uVar16] != 0) {
+                  bitarray_base<bitarray<1536>_>::resetBit(pbVar6,(uint)puVar11[uVar16]);
+                  streamPos = (WorldStreamPosition *)local_2490;
                 }
               }
             }
           }
 LAB_14046a89c:
-          bVar9 = SpatialPartition_Tree_FrustumIterator::Advance
+          bVar8 = SpatialPartition_Tree_FrustumIterator::Advance
                             ((SpatialPartition_Tree_FrustumIterator *)local_1320);
-          param_5 = local_2498;
-        } while (bVar9);
+          distanceSqToStreamPos = local_2498;
+        } while (bVar8);
       }
     }
     local_2400._192_8_ = 0;
@@ -1668,15 +1672,15 @@ LAB_14046a89c:
               ((SpatialPartition_Tree_SphereIterator *)local_2400,
                (s_transientsWorldMP.worldGridInfo)->transientWorldGridSpatial,&local_2448,
                local_2438.visRadiusMax);
-    bVar9 = SpatialPartition_Tree_SphereIterator::Advance
+    bVar8 = SpatialPartition_Tree_SphereIterator::Advance
                       ((SpatialPartition_Tree_SphereIterator *)local_2400);
-    fVar20 = local_2438.lod0HintRadiusSq;
-    fVar22 = local_2438.visRadiusMaxSq;
-    lVar8 = (longlong)(int)param_1;
-    if (bVar9) {
+    fVar19 = local_2438.lod0HintRadiusSq;
+    fVar21 = local_2438.visRadiusMaxSq;
+    lVar7 = (longlong)(int)localClient;
+    if (bVar8) {
       do {
-        local_2478 = lVar8;
-        lVar8 = local_2478;
+        local_2478 = lVar7;
+        lVar7 = local_2478;
         if (local_2400._208_8_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_tree.h"
@@ -1699,7 +1703,7 @@ LAB_14046a89c:
                                ,0x15,ASSERT_TYPE_ASSERT,"(m_leafIndex < m_currentNode->childCount)",
                                "%s");
           }
-          uVar19 = *(uint *)(local_2328 + (local_2400._192_8_ & 0xffffffff) * 4 + 4);
+          uVar18 = *(uint *)(local_2328 + (local_2400._192_8_ & 0xffffffff) * 4 + 4);
         }
         else {
           if (*(uint *)(local_2400._208_8_ + 0x14) <= (uint)local_2400._200_4_) {
@@ -1708,15 +1712,15 @@ LAB_14046a89c:
                                ,0x1a,ASSERT_TYPE_ASSERT,
                                "(m_alwaysIndex < m_spatialTree->alwaysListLength)","%s");
           }
-          uVar19 = *(uint *)(*(longlong *)(local_2400._208_8_ + 8) +
+          uVar18 = *(uint *)(*(longlong *)(local_2400._208_8_ + 8) +
                             (ulonglong)(uint)local_2400._200_4_ * 4);
         }
-        if (uVar19 == 0) {
+        if (uVar18 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                              ,0x4b9,ASSERT_TYPE_ASSERT,"(baseTransientIndex > 0)","%s");
         }
-        if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <= uVar19) {
+        if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <= uVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                              ,0x4ba,ASSERT_TYPE_ASSERT,
@@ -1725,60 +1729,60 @@ LAB_14046a89c:
                              "baseTransientIndex doesn\'t index s_transientsWorldMP.worldGridInfo->transientWorldGridBoundsCount\n\t%i not in [0, %i)"
                             );
         }
-        pBVar3 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds;
-        local_2460.v[0] = pBVar3[uVar19].midPoint.v[0] - pBVar3[uVar19].halfSize.v[0];
-        local_2460.v[1] = pBVar3[uVar19].midPoint.v[1] - pBVar3[uVar19].halfSize.v[1];
-        local_2460.v[2] = pBVar3[uVar19].midPoint.v[2] - pBVar3[uVar19].halfSize.v[2];
-        local_2454.v[0] = pBVar3[uVar19].midPoint.v[0] + pBVar3[uVar19].halfSize.v[0];
-        local_2454.v[1] = pBVar3[uVar19].halfSize.v[1] + pBVar3[uVar19].midPoint.v[1];
-        local_2454.v[2] = pBVar3[uVar19].halfSize.v[2] + pBVar3[uVar19].midPoint.v[2];
+        pBVar2 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds;
+        local_2460.v[0] = pBVar2[uVar18].midPoint.v[0] - pBVar2[uVar18].halfSize.v[0];
+        local_2460.v[1] = pBVar2[uVar18].midPoint.v[1] - pBVar2[uVar18].halfSize.v[1];
+        local_2460.v[2] = pBVar2[uVar18].midPoint.v[2] - pBVar2[uVar18].halfSize.v[2];
+        local_2454.v[0] = pBVar2[uVar18].midPoint.v[0] + pBVar2[uVar18].halfSize.v[0];
+        local_2454.v[1] = pBVar2[uVar18].halfSize.v[1] + pBVar2[uVar18].midPoint.v[1];
+        local_2454.v[2] = pBVar2[uVar18].halfSize.v[2] + pBVar2[uVar18].midPoint.v[2];
         PointToClosestAABBPoint(&local_2460,&local_2454,&local_2448,&local_2470);
-        if (*(char *)((longlong)param_4 + 0x99) != '\0') {
-          if (0x5ff < uVar19) {
+        if (*(char *)((longlong)streamPos + 0x99) != '\0') {
+          if (0x5ff < uVar18) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          uVar13 = 0x80000000 >> ((byte)uVar19 & 0x1f);
-          uVar17 = (ulonglong)(uVar19 >> 5);
-          param_5 = local_2498;
-          if ((*(uint *)(lVar8 * 0xc0 + 0x148d222e0 + uVar17 * 4) & uVar13) == 0) {
-            if (0x5ff < uVar19) {
+          uVar12 = 0x80000000 >> ((byte)uVar18 & 0x1f);
+          uVar16 = (ulonglong)(uVar18 >> 5);
+          distanceSqToStreamPos = local_2498;
+          if ((*(uint *)(lVar7 * 0xc0 + 0x148d222e0 + uVar16 * 4) & uVar12) == 0) {
+            if (0x5ff < uVar18) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if ((*(uint *)(lVar8 * 0xc0 + 0x148d22460 + uVar17 * 4) & uVar13) == 0)
+            if ((*(uint *)(lVar7 * 0xc0 + 0x148d22460 + uVar16 * 4) & uVar12) == 0)
             goto LAB_14046acfe;
           }
           local_2470.v[2] = 0.0;
-          if (0x5ff < uVar19) {
+          if (0x5ff < uVar18) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar2 = s_transientsWorldMP.fallingHinted.array + uVar17;
-          *puVar2 = *puVar2 | uVar13;
+          puVar1 = s_transientsWorldMP.fallingHinted.array + uVar16;
+          *puVar1 = *puVar1 | uVar12;
         }
 LAB_14046acfe:
-        fVar23 = 0.0;
-        fVar21 = local_2470.v[1] * local_2470.v[1] + local_2470.v[0] * local_2470.v[0];
-        fVar4 = local_2470.v[2] * local_2470.v[2] + fVar21;
-        if (param_5 != (float *)0x0) {
-          auVar5 = vminss_avx(ZEXT416((uint)param_5[uVar19]),ZEXT416((uint)fVar4));
-          param_5[uVar19] = auVar5._0_4_;
+        fVar22 = 0.0;
+        fVar20 = local_2470.v[1] * local_2470.v[1] + local_2470.v[0] * local_2470.v[0];
+        fVar3 = local_2470.v[2] * local_2470.v[2] + fVar20;
+        if (distanceSqToStreamPos != (float *)0x0) {
+          auVar4 = vminss_avx(ZEXT416((uint)distanceSqToStreamPos[uVar18]),ZEXT416((uint)fVar3));
+          distanceSqToStreamPos[uVar18] = auVar4._0_4_;
         }
-        if (fVar4 <= fVar22) {
-          puVar12 = CL_TransientsWorldMP_GetHighLODLookups(uVar19);
-          bVar9 = false;
-          uVar17 = 0;
-          pfVar15 = local_2438.visRadiusSqs;
-          local_24a0 = puVar12;
+        if (fVar3 <= fVar21) {
+          puVar11 = CL_TransientsWorldMP_GetHighLODLookups(uVar18);
+          bVar8 = false;
+          uVar16 = 0;
+          pfVar14 = local_2438.visRadiusSqs;
+          local_24a0 = puVar11;
 LAB_14046ad59:
-          pdVar6 = DCONST_DVARINT_cl_transientWorldLimitVisibleLOD;
+          pdVar5 = DCONST_DVARINT_cl_transientWorldLimitVisibleLOD;
           if (DCONST_DVARINT_cl_transientWorldLimitVisibleLOD == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1786,40 +1790,40 @@ LAB_14046ad59:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldLimitVisibleLOD);
-          uVar13 = (uint)uVar17;
-          if ((int)uVar13 < (pdVar6->current).integer) goto LAB_14046b097;
-          uVar16 = uVar19;
-          if (uVar13 != 0) {
-            uVar16 = (uint)puVar12[uVar13 - 1];
+          uVar12 = (uint)uVar16;
+          if ((int)uVar12 < (pdVar5->current).integer) goto LAB_14046b097;
+          uVar15 = uVar18;
+          if (uVar12 != 0) {
+            uVar15 = (uint)puVar11[uVar12 - 1];
           }
-          if (uVar16 == 0) goto LAB_14046b097;
-          if (0x5ff < uVar16) {
+          if (uVar15 == 0) goto LAB_14046b097;
+          if (0x5ff < uVar15) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          uVar14 = 0x80000000 >> ((byte)uVar16 & 0x1f);
-          param_5 = local_2498;
-          if ((*(uint *)(local_2488 + (ulonglong)(uVar16 >> 5) * 4) & uVar14) == 0) {
-            if (0x5ff < uVar16) {
+          uVar13 = 0x80000000 >> ((byte)uVar15 & 0x1f);
+          distanceSqToStreamPos = local_2498;
+          if ((*(uint *)(local_2488 + (ulonglong)(uVar15 >> 5) * 4) & uVar13) == 0) {
+            if (0x5ff < uVar15) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if (((s_transientsWorldMP.loaded.array[uVar16 >> 5] & uVar14) == 0) ||
+            if (((s_transientsWorldMP.loaded.array[uVar15 >> 5] & uVar13) == 0) ||
                (((s_transientsWorldMP.ignoreTransientSkip == false &&
-                 (uVar16 < ((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount)) &&
-                (bVar10 = bitarray_base<bitarray_dynamic>::testBit
-                                    ((bitarray_base<bitarray_dynamic> *)
-                                     &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,
-                                     uVar16), bVar10)))) {
-              puVar12 = local_24a0;
-              if (((!bVar9) && (*(char *)((longlong)local_2490 + 0x95) != '\0')) &&
+                 (uVar15 < ((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount)) &&
+                (bVar9 = bitarray_base<bitarray_dynamic>::testBit
+                                   ((bitarray_base<bitarray_dynamic> *)
+                                    &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,
+                                    uVar15), bVar9)))) {
+              puVar11 = local_24a0;
+              if (((!bVar8) && (*(char *)((longlong)local_2490 + 0x95) != '\0')) &&
                  ((*(char *)((longlong)local_2490 + 0x94) != '\0' &&
-                  (fVar23 <= local_2490[0xc].v[0])))) {
-                if (1 < uVar13) {
+                  (fVar22 <= local_2490[0xc].v[0])))) {
+                if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                      ,0x52f,ASSERT_TYPE_ASSERT,
@@ -1828,10 +1832,10 @@ LAB_14046ad59:
                                      "tryLod doesn\'t index ARRAY_COUNT( params.visZMultipliers )\n\t%i not in [0, %i)"
                                     );
                 }
-                fVar4 = ((WorldStreamParameters *)(pfVar15 + -4))->visZMultipliers[0] *
+                fVar3 = ((WorldStreamParameters *)(pfVar14 + -4))->visZMultipliers[0] *
                         local_2470.v[2];
-                fVar4 = fVar4 * fVar4 + fVar21;
-                if (1 < uVar13) {
+                fVar3 = fVar3 * fVar3 + fVar20;
+                if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                      ,0x533,ASSERT_TYPE_ASSERT,
@@ -1840,19 +1844,19 @@ LAB_14046ad59:
                                      "tryLod doesn\'t index ARRAY_COUNT( params.visRadiusSqs )\n\t%i not in [0, %i)"
                                     );
                 }
-                if ((fVar4 <= *pfVar15) &&
-                   ((local_2490[0xc].v[0] == fVar23 || (fVar4 <= local_2490[0xc].v[0])))) {
+                if ((fVar3 <= *pfVar14) &&
+                   ((local_2490[0xc].v[0] == fVar22 || (fVar3 <= local_2490[0xc].v[0])))) {
                   bitarray_base<bitarray<1536>_>::setBit
                             ((bitarray_base<bitarray<1536>_> *)
-                             &s_transientsWorldMP.wantVisibleButNotLoaded,uVar16);
-                  bVar9 = true;
-                  puVar12 = local_24a0;
+                             &s_transientsWorldMP.wantVisibleButNotLoaded,uVar15);
+                  bVar8 = true;
+                  puVar11 = local_24a0;
                 }
               }
               goto LAB_14046b097;
             }
-            puVar12 = local_24a0;
-            if (1 < uVar13) {
+            puVar11 = local_24a0;
+            if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                  ,0x4f7,ASSERT_TYPE_ASSERT,
@@ -1861,9 +1865,9 @@ LAB_14046ad59:
                                  "tryLod doesn\'t index ARRAY_COUNT( params.visZMultipliers )\n\t%i not in [0, %i)"
                                 );
             }
-            fVar4 = ((WorldStreamParameters *)(pfVar15 + -4))->visZMultipliers[0] * local_2470.v[2];
-            fVar4 = fVar4 * fVar4 + fVar21;
-            if (1 < uVar13) {
+            fVar3 = ((WorldStreamParameters *)(pfVar14 + -4))->visZMultipliers[0] * local_2470.v[2];
+            fVar3 = fVar3 * fVar3 + fVar20;
+            if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                  ,0x4fb,ASSERT_TYPE_ASSERT,
@@ -1872,15 +1876,15 @@ LAB_14046ad59:
                                  "tryLod doesn\'t index ARRAY_COUNT( params.visRadiusSqs )\n\t%i not in [0, %i)"
                                 );
             }
-            if (*pfVar15 < fVar4) {
-              if ((((*(char *)((longlong)local_2490 + 0x95) != '\0') && (uVar13 == 0)) &&
-                  (fVar20 != fVar23)) && (fVar4 <= fVar20)) {
-                bitarray_base<bitarray<1536>_>::setBit(local_2480,uVar19);
-                puVar12 = local_24a0;
+            if (*pfVar14 < fVar3) {
+              if ((((*(char *)((longlong)local_2490 + 0x95) != '\0') && (uVar12 == 0)) &&
+                  (fVar19 != fVar22)) && (fVar3 <= fVar19)) {
+                bitarray_base<bitarray<1536>_>::setBit(local_2480,uVar18);
+                puVar11 = local_24a0;
               }
               goto LAB_14046b097;
             }
-            if (1 < uVar13) {
+            if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                  ,0x502,ASSERT_TYPE_ASSERT,
@@ -1889,8 +1893,8 @@ LAB_14046ad59:
                                  "tryLod doesn\'t index ARRAY_COUNT( params.visHintRadiusSqs )\n\t%i not in [0, %i)"
                                 );
             }
-            if ((local_2438.visHintRadiusSqs[uVar17] <= fVar4) && (uVar13 + 1 < 3)) {
-              if (1 < uVar13) {
+            if ((local_2438.visHintRadiusSqs[uVar16] <= fVar3) && (uVar12 + 1 < 3)) {
+              if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                    ,0x507,ASSERT_TYPE_ASSERT,
@@ -1899,16 +1903,16 @@ LAB_14046ad59:
                                    "tryLod doesn\'t index STREAMINGINFO_WORLD_LOD_COUNT - 1\n\t%i not in [0, %i)"
                                   );
               }
-              if (local_24a0[uVar17] != 0) {
-                bitarray_base<bitarray<1536>_>::setBit(local_2480,(uint)local_24a0[uVar17]);
+              if (local_24a0[uVar16] != 0) {
+                bitarray_base<bitarray<1536>_>::setBit(local_2480,(uint)local_24a0[uVar16]);
               }
             }
-            pbVar7 = local_2488;
-            bitarray_base<bitarray<1536>_>::setBit(local_2488,uVar16);
-            param_5 = local_2498;
-            while (uVar19 = uVar13 + 1, local_2498 = param_5, uVar19 < 3) {
-              uVar17 = (ulonglong)uVar13;
-              if (1 < uVar13) {
+            pbVar6 = local_2488;
+            bitarray_base<bitarray<1536>_>::setBit(local_2488,uVar15);
+            distanceSqToStreamPos = local_2498;
+            while (uVar18 = uVar12 + 1, local_2498 = distanceSqToStreamPos, uVar18 < 3) {
+              uVar16 = (ulonglong)uVar12;
+              if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                    ,0x514,ASSERT_TYPE_ASSERT,
@@ -1917,35 +1921,35 @@ LAB_14046ad59:
                                    "highLod - 1 doesn\'t index STREAMINGINFO_WORLD_LOD_COUNT - 1\n\t%i not in [0, %i)"
                                   );
               }
-              uVar13 = uVar19;
-              if (puVar12[uVar17] != 0) {
-                bitarray_base<bitarray<1536>_>::resetBit(pbVar7,(uint)puVar12[uVar17]);
-                param_5 = local_2498;
+              uVar12 = uVar18;
+              if (puVar11[uVar16] != 0) {
+                bitarray_base<bitarray<1536>_>::resetBit(pbVar6,(uint)puVar11[uVar16]);
+                distanceSqToStreamPos = local_2498;
               }
             }
           }
         }
 LAB_14046b1dd:
-        bVar9 = SpatialPartition_Tree_SphereIterator::Advance
+        bVar8 = SpatialPartition_Tree_SphereIterator::Advance
                           ((SpatialPartition_Tree_SphereIterator *)local_2400);
-        param_4 = (WorldStreamPosition *)local_2490;
-        lVar8 = local_2478;
-      } while (bVar9);
+        streamPos = (WorldStreamPosition *)local_2490;
+        lVar7 = local_2478;
+      } while (bVar8);
     }
   }
   Sys_ProfEndNamedEvent();
   return;
 LAB_14046a849:
-  uVar16 = uVar16 + 1;
-  pfVar15 = pfVar15 + 1;
-  param_4 = (WorldStreamPosition *)local_2490;
-  if (1 < uVar16) goto LAB_14046a89c;
+  uVar15 = uVar15 + 1;
+  pfVar14 = pfVar14 + 1;
+  streamPos = (WorldStreamPosition *)local_2490;
+  if (1 < uVar15) goto LAB_14046a89c;
   goto LAB_14046a78b;
 LAB_14046b097:
-  uVar17 = (ulonglong)(uVar13 + 1);
-  pfVar15 = pfVar15 + 1;
-  param_5 = local_2498;
-  if (1 < uVar13 + 1) goto LAB_14046b1dd;
+  uVar16 = (ulonglong)(uVar12 + 1);
+  pfVar14 = pfVar14 + 1;
+  distanceSqToStreamPos = local_2498;
+  if (1 < uVar12 + 1) goto LAB_14046b1dd;
   goto LAB_14046ad59;
 }
 
@@ -1989,7 +1993,7 @@ LAB_14046b097:
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_UpdateLocalClientVisibility(LocalClientNum_t param_1)
+void __cdecl CL_TransientsWorldMP_UpdateLocalClientVisibility(LocalClientNum_t localClient)
 
 {
   bitarray_base<bitarray<1536>_> *this;
@@ -2073,10 +2077,11 @@ void __cdecl CL_TransientsWorldMP_UpdateLocalClientVisibility(LocalClientNum_t p
   local_48 = in_ZMM7._0_16_;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_1b78;
   Sys_ProfBeginNamedEvent(0xffffffff,"CL_TransientsWorldMP_UpdateLocalClientVisibility");
-  this = (bitarray_base<bitarray<1536>_> *)(s_transientsWorldMP.visibleTarget + (int)param_1);
-  this_00 = (bitarray_base<bitarray<1536>_> *)(s_transientsWorldMP.visibleCurrent + (int)param_1);
-  this_01 = (bitarray_base<bitarray<1536>_> *)(s_transientsWorldMP.visibleHint + (int)param_1);
-  _Dst = s_transientsWorldMP.switchDelayStarted + (int)param_1;
+  this = (bitarray_base<bitarray<1536>_> *)(s_transientsWorldMP.visibleTarget + (int)localClient);
+  this_00 = (bitarray_base<bitarray<1536>_> *)
+            (s_transientsWorldMP.visibleCurrent + (int)localClient);
+  this_01 = (bitarray_base<bitarray<1536>_> *)(s_transientsWorldMP.visibleHint + (int)localClient);
+  _Dst = s_transientsWorldMP.switchDelayStarted + (int)localClient;
   bitarray_base<bitarray<1536>_>::copyBitArray
             (this,(bitarray_base<bitarray<1536>_> *)&s_transientsWorldMP.transientsHighestLOD);
   *(uint *)this = *(uint *)this | 0x80000000;
@@ -2094,54 +2099,54 @@ void __cdecl CL_TransientsWorldMP_UpdateLocalClientVisibility(LocalClientNum_t p
     lVar22 = lVar22 + -1;
     pbVar19 = pbVar19 + 0x40;
   } while (lVar22 != 0);
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[1] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[2] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[3] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[4] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[5] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[6] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[7] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[8] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[9] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[10] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0xb] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0xc] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0xd] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0xe] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0xf] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x10] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x11] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x12] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x13] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x14] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x15] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x16] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x17] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x18] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x19] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x1a] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x1b] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x1c] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x1d] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x1e] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x1f] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x20] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x21] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x22] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x23] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x24] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x25] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x26] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x27] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x28] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x29] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x2a] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x2b] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x2c] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x2d] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x2e] = 0;
-  s_transientsWorldMP.zoomTransients[(int)param_1].array[0x2f] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[1] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[2] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[3] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[4] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[5] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[6] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[7] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[8] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[9] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[10] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0xb] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0xc] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0xd] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0xe] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0xf] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x10] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x11] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x12] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x13] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x14] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x15] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x16] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x17] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x18] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x19] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x1a] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x1b] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x1c] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x1d] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x1e] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x1f] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x20] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x21] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x22] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x23] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x24] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x25] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x26] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x27] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x28] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x29] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x2a] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x2b] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x2c] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x2d] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x2e] = 0;
+  s_transientsWorldMP.zoomTransients[(int)localClient].array[0x2f] = 0;
   lVar22 = 3;
   pbVar17 = &s_transientsWorldMP.fallingHinted;
   do {
@@ -2187,7 +2192,7 @@ void __cdecl CL_TransientsWorldMP_UpdateLocalClientVisibility(LocalClientNum_t p
     if (s_transientsWorldMP.numStreamPositions != 0) {
       do {
         pdVar9 = DVARBOOL_cl_transientWorldHintPredictedStreamPositions;
-        if (s_transientsWorldMP.streamPositions[uVar14].localClientIndex == param_1) {
+        if (s_transientsWorldMP.streamPositions[uVar14].localClientIndex == localClient) {
           if (s_transientsWorldMP.streamPositions[uVar14].streamRender == false) {
             if (DVARBOOL_cl_transientWorldHintPredictedStreamPositions == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2275,11 +2280,11 @@ void __cdecl CL_TransientsWorldMP_UpdateLocalClientVisibility(LocalClientNum_t p
                                   );
               }
               CL_TransientsWorldMP_UpdateLocalClientVisibilityPos
-                        (param_1,(bitarray<1536> *)local_1a48,&local_1988,
+                        (localClient,(bitarray<1536> *)local_1a48,&local_1988,
                          s_transientsWorldMP.streamPositions + uVar14,(float *)0x0);
               if (((bitarray_base<bitarray<1536>_> *)&local_198c < this_01) ||
-                 (s_transientsWorldMP.visibleHint[(int)param_1].array + 0x2f < local_1a48)) {
-                puVar20 = s_transientsWorldMP.visibleHint[(int)param_1].array + 4;
+                 (s_transientsWorldMP.visibleHint[(int)localClient].array + 0x2f < local_1a48)) {
+                puVar20 = s_transientsWorldMP.visibleHint[(int)localClient].array + 4;
                 lVar22 = 3;
                 do {
                   auVar4 = vpor_avx(*(undefined1 (*) [16])
@@ -2319,7 +2324,7 @@ void __cdecl CL_TransientsWorldMP_UpdateLocalClientVisibility(LocalClientNum_t p
           else {
             bVar32 = bVar32 | s_transientsWorldMP.streamPositions[uVar14].zoomVisibility;
             CL_TransientsWorldMP_UpdateLocalClientVisibilityPos
-                      (param_1,(bitarray<1536> *)this,(bitarray<1536> *)this_01,
+                      (localClient,(bitarray<1536> *)this,(bitarray<1536> *)this_01,
                        s_transientsWorldMP.streamPositions + uVar14,local_18c8);
           }
         }
@@ -2749,7 +2754,7 @@ LAB_140469519:
                                        "%s >= %s\n\t%i, %i");
                   }
                 }
-                s_transientsWorldMP.switchDelayTarget[(int)param_1].data[uVar23] = iVar28;
+                s_transientsWorldMP.switchDelayTarget[(int)localClient].data[uVar23] = iVar28;
                 if ((bVar2 != false) && ((uVar34 & uVar33) == 0)) goto LAB_140469923;
                 if (iVar28 == 0) {
                   _Dst->data[uVar23] = 0;
@@ -2879,11 +2884,11 @@ LAB_140469923:
       } while (local_1b1c < uVar13);
     }
     pbVar19 = (bitarray_base<bitarray<1536>_> *)
-              (s_transientsWorldMP.visibleHint[(int)param_1].array + 0x2f);
+              (s_transientsWorldMP.visibleHint[(int)localClient].array + 0x2f);
     if (((bitarray_base<bitarray<1536>_> *)
-         (s_transientsWorldMP.visibleCurrent[(int)param_1].array + 0x2f) < this_01) ||
+         (s_transientsWorldMP.visibleCurrent[(int)localClient].array + 0x2f) < this_01) ||
        (pbVar19 < this_00)) {
-      puVar20 = s_transientsWorldMP.visibleHint[(int)param_1].array + 4;
+      puVar20 = s_transientsWorldMP.visibleHint[(int)localClient].array + 4;
       lVar22 = (longlong)this_00 - (longlong)this_01;
       lVar31 = 3;
       do {
@@ -2916,9 +2921,9 @@ LAB_140469923:
     lVar31 = 0x30;
     lVar22 = 3;
     if (((bitarray_base<bitarray<1536>_> *)
-         (s_transientsWorldMP.visibleTarget[(int)param_1].array + 0x2f) < this_01) ||
+         (s_transientsWorldMP.visibleTarget[(int)localClient].array + 0x2f) < this_01) ||
        (pbVar19 < this)) {
-      puVar20 = s_transientsWorldMP.visibleHint[(int)param_1].array + 4;
+      puVar20 = s_transientsWorldMP.visibleHint[(int)localClient].array + 4;
       lVar31 = (longlong)this - (longlong)this_01;
       do {
         auVar4 = vpor_avx(*(undefined1 (*) [16])(lVar31 + -0x10 + (longlong)puVar20),
@@ -2956,7 +2961,7 @@ LAB_140469923:
   *(uint *)this = *(uint *)this | 0x80000000;
   *(uint *)this_01 = *(uint *)this_01 | 0x80000000;
   CL_TransientsWorld_SetVisibilityBitArray
-            (param_1,(bitarray<1536> *)this_00,(bitarray<1536> *)this_01);
+            (localClient,(bitarray<1536> *)this_00,(bitarray<1536> *)this_01);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -3152,7 +3157,7 @@ void __cdecl CL_TransientsWorldMP_UpdateAllVisibility(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __cdecl CL_TransientsWorldMP_GetGridTransientMPIndex(uint param_1)
+ushort __cdecl CL_TransientsWorldMP_GetGridTransientMPIndex(uint worldMapIndex)
 
 {
   if (s_transientsWorldMP.worldGridInfo == (TransientInfo *)0x0) {
@@ -3160,7 +3165,7 @@ ushort __cdecl CL_TransientsWorldMP_GetGridTransientMPIndex(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x700,ASSERT_TYPE_ASSERT,"(s_transientsWorldMP.worldGridInfo)","%s");
   }
-  if (0x5ff < param_1) {
+  if (0x5ff < worldMapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x701,ASSERT_TYPE_ASSERT,
@@ -3169,7 +3174,7 @@ ushort __cdecl CL_TransientsWorldMP_GetGridTransientMPIndex(uint param_1)
                        "worldMapIndex doesn\'t index ARRAY_COUNT( s_transientsWorldMP.transientToMPIndexMapping )\n\t%i not in [0, %i)"
                       );
   }
-  return s_transientsWorldMP.transientToMPIndexMapping[param_1];
+  return s_transientsWorldMP.transientToMPIndexMapping[worldMapIndex];
 }
 
 
@@ -3178,43 +3183,43 @@ ushort __cdecl CL_TransientsWorldMP_GetGridTransientMPIndex(uint param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_LoadIndex(uint param_1,uint param_2)
+void __cdecl CL_TransientsWorldMP_LoadIndex(uint worldIndex,uint priority)
 
 {
   uint *puVar1;
-  ushort uVar2;
-  uint uVar3;
+  ushort fileIndex;
+  uint uVar2;
   
-  uVar2 = CL_TransientsWorldMP_GetGridTransientMPIndex(param_1);
-  if (uVar2 == 0) {
+  fileIndex = CL_TransientsWorldMP_GetGridTransientMPIndex(worldIndex);
+  if (fileIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x710,ASSERT_TYPE_ASSERT,"(mpIndex != MPINDEX_ALWAYSLOADED)","%s");
   }
-  if (0x5ff < param_1) {
+  if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar3 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  puVar1 = s_transientsWorldMP.requested.array + (param_1 >> 5);
-  if ((*puVar1 & uVar3) == 0) {
+  uVar2 = 0x80000000 >> ((byte)worldIndex & 0x1f);
+  puVar1 = s_transientsWorldMP.requested.array + (worldIndex >> 5);
+  if ((*puVar1 & uVar2) == 0) {
     s_transientsWorldMP.requestedCount = s_transientsWorldMP.requestedCount + 1;
-    if (0x5ff < param_1) {
+    if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    *puVar1 = *puVar1 | uVar3;
-    CL_TransientsMP_LoadByFileIndex(uVar2,param_2);
-    TransientCostCalc_Load(&s_transientsWorldMP.worldCost,param_1);
+    *puVar1 = *puVar1 | uVar2;
+    CL_TransientsMP_LoadByFileIndex(fileIndex,priority);
+    TransientCostCalc_Load(&s_transientsWorldMP.worldCost,worldIndex);
   }
   else {
-    CL_TransientsMP_SetLoadPriorityByFileIndex(uVar2,param_2);
+    CL_TransientsMP_SetLoadPriorityByFileIndex(fileIndex,priority);
   }
-  if (0x5ff < param_1) {
+  if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x722,ASSERT_TYPE_ASSERT,
@@ -3223,7 +3228,7 @@ void __cdecl CL_TransientsWorldMP_LoadIndex(uint param_1,uint param_2)
                        "worldIndex doesn\'t index ARRAY_COUNT( s_transientsWorldMP.lastTrPriority )\n\t%i not in [0, %i)"
                       );
   }
-  s_transientsWorldMP.lastTrPriority[param_1] = param_2;
+  s_transientsWorldMP.lastTrPriority[worldIndex] = priority;
   return;
 }
 
@@ -3233,83 +3238,83 @@ void __cdecl CL_TransientsWorldMP_LoadIndex(uint param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_UnloadIndex(uint param_1)
+void __cdecl CL_TransientsWorldMP_UnloadIndex(uint worldIndex)
 
 {
   uint uVar1;
-  ushort uVar2;
-  uint *puVar3;
-  LocalClientNum_t LVar4;
-  uint uVar5;
+  ushort fileIndex;
+  uint *puVar2;
+  LocalClientNum_t localClientNum;
+  uint uVar3;
   
-  uVar2 = CL_TransientsWorldMP_GetGridTransientMPIndex(param_1);
-  if (uVar2 == 0) {
+  fileIndex = CL_TransientsWorldMP_GetGridTransientMPIndex(worldIndex);
+  if (fileIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x72b,ASSERT_TYPE_ASSERT,"(mpIndex != MPINDEX_ALWAYSLOADED)","%s");
   }
-  if (0x5ff < param_1) {
+  if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar1 = param_1 >> 5;
-  uVar5 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  if ((s_transientsWorldMP.requested.array[uVar1] & uVar5) != 0) {
+  uVar1 = worldIndex >> 5;
+  uVar3 = 0x80000000 >> ((byte)worldIndex & 0x1f);
+  if ((s_transientsWorldMP.requested.array[uVar1] & uVar3) != 0) {
     if (s_transientsWorldMP.requestedCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                          ,0x72f,ASSERT_TYPE_ASSERT,"(s_transientsWorldMP.requestedCount > 0)","%s");
     }
     s_transientsWorldMP.requestedCount = s_transientsWorldMP.requestedCount - 1;
-    if (0x5ff < param_1) {
+    if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    uVar5 = ~uVar5;
-    puVar3 = s_transientsWorldMP.requested.array + uVar1;
-    *puVar3 = *puVar3 & uVar5;
-    CL_TransientsMP_UnloadByFileIndex(uVar2);
-    if (0x5ff < param_1) {
+    uVar3 = ~uVar3;
+    puVar2 = s_transientsWorldMP.requested.array + uVar1;
+    *puVar2 = *puVar2 & uVar3;
+    CL_TransientsMP_UnloadByFileIndex(fileIndex);
+    if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    puVar3 = s_transientsWorldMP.loaded.array + uVar1;
-    *puVar3 = *puVar3 & uVar5;
-    TransientCostCalc_Unload(&s_transientsWorldMP.worldCost,param_1);
-    LVar4 = LOCAL_CLIENT_0;
-    puVar3 = s_transientsWorldMP.visibleTarget[0].array + uVar1;
+    puVar2 = s_transientsWorldMP.loaded.array + uVar1;
+    *puVar2 = *puVar2 & uVar3;
+    TransientCostCalc_Unload(&s_transientsWorldMP.worldCost,worldIndex);
+    localClientNum = LOCAL_CLIENT_0;
+    puVar2 = s_transientsWorldMP.visibleTarget[0].array + uVar1;
     do {
-      CL_TransientsWorld_SetVisibility(LVar4,param_1,false);
-      if (0x5ff < param_1) {
+      CL_TransientsWorld_SetVisibility(localClientNum,worldIndex,false);
+      if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      puVar3[-0x60] = puVar3[-0x60] & uVar5;
-      if (0x5ff < param_1) {
+      puVar2[-0x60] = puVar2[-0x60] & uVar3;
+      if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      *puVar3 = *puVar3 & uVar5;
-      if (0x5ff < param_1) {
+      *puVar2 = *puVar2 & uVar3;
+      if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      puVar3[0x60] = puVar3[0x60] & uVar5;
-      LVar4 = LVar4 + LOCAL_CLIENT_1;
-      puVar3 = puVar3 + 0x30;
-    } while (LVar4 < LOCAL_CLIENT_COUNT);
+      puVar2[0x60] = puVar2[0x60] & uVar3;
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      puVar2 = puVar2 + 0x30;
+    } while (localClientNum < LOCAL_CLIENT_COUNT);
   }
   return;
 }
@@ -3677,7 +3682,7 @@ void __cdecl CL_TransientsWorldMP_PostLoadUpdateAllowWorldLoading(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_RegisterGridStreamingInfo(char *param_1,TransientInfo *param_2)
+void __cdecl CL_TransientsWorldMP_RegisterGridStreamingInfo(char *name,TransientInfo *transientInfo)
 
 {
   bool bVar1;
@@ -3693,12 +3698,12 @@ void __cdecl CL_TransientsWorldMP_RegisterGridStreamingInfo(char *param_1,Transi
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7a4,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7a5,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2 == (TransientInfo *)0x0) {
+  if (transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7a6,ASSERT_TYPE_ASSERT,"(transientInfo)","%s");
@@ -3709,28 +3714,28 @@ void __cdecl CL_TransientsWorldMP_RegisterGridStreamingInfo(char *param_1,Transi
                        ,0x7a8,ASSERT_TYPE_ASSERT,"(s_transientsWorldMP.worldGridInfo == nullptr)",
                        "%s");
   }
-  s_transientsWorldMP.worldGridInfo = param_2;
-  s_transientsWorldMP.mapName = param_1;
+  s_transientsWorldMP.worldGridInfo = transientInfo;
+  s_transientsWorldMP.mapName = name;
   if (s_transientsWorldMP.isLowFlaggingMap != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7ac,ASSERT_TYPE_ASSERT,"(s_transientsWorldMP.isLowFlaggingMap == false)",
                        "%s");
   }
-  s_transientsWorldMP.isLowFlaggingMap = (bool)(param_2->transientInfoFlags >> 1 & 1);
+  s_transientsWorldMP.isLowFlaggingMap = (bool)(transientInfo->transientInfoFlags >> 1 & 1);
   if (s_transientsWorldMP.isBRMap != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7af,ASSERT_TYPE_ASSERT,"(s_transientsWorldMP.isBRMap == false)","%s");
   }
-  s_transientsWorldMP.isBRMap = (bool)(param_2->transientInfoFlags >> 2 & 1);
+  s_transientsWorldMP.isBRMap = (bool)(transientInfo->transientInfoFlags >> 2 & 1);
   if (s_transientsWorldMP.isAlwaysloadedTRWorldMap != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7b2,ASSERT_TYPE_ASSERT,
                        "(s_transientsWorldMP.isAlwaysloadedTRWorldMap == false)","%s");
   }
-  s_transientsWorldMP.isAlwaysloadedTRWorldMap = (bool)(param_2->transientInfoFlags >> 3 & 1);
+  s_transientsWorldMP.isAlwaysloadedTRWorldMap = (bool)(transientInfo->transientInfoFlags >> 3 & 1);
   if (s_transientsWorldMP.systemEnabled != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -3743,7 +3748,7 @@ void __cdecl CL_TransientsWorldMP_RegisterGridStreamingInfo(char *param_1,Transi
   s_transientsWorldMP.preloadingBackToFE = false;
   s_transientsWorldMP.lobbyToGameStart = false;
   s_transientsWorldMP.lobbyPreloadStopped = false;
-  TransientCostCalc_Init(&s_transientsWorldMP.worldCost,&param_2->transientCosts);
+  TransientCostCalc_Init(&s_transientsWorldMP.worldCost,&transientInfo->transientCosts);
   lVar6 = 3;
   lVar3 = 3;
   pbVar2 = &s_transientsWorldMP.transientsHighestLOD;
@@ -4019,7 +4024,7 @@ void __cdecl CL_TransientsWorldMP_RegisterGridStreamingInfo(char *param_1,Transi
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientInfo *param_2)
+CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *name,TransientInfo *transientInfo)
 
 {
   uint uVar1;
@@ -4029,11 +4034,11 @@ CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientI
   ushort uVar5;
   ushort uVar6;
   uint uVar7;
+  uint worldMapIndex;
+  uint worldMapIndex_00;
   uint uVar8;
-  uint uVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  longlong lVar12;
+  ulonglong uVar9;
+  longlong lVar10;
   
   bVar4 = Sys_IsDatabaseThread();
   if (!bVar4) {
@@ -4041,23 +4046,23 @@ CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientI
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7ee,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7ef,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2 == (TransientInfo *)0x0) {
+  if (transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7f0,ASSERT_TYPE_ASSERT,"(transientInfo)","%s");
   }
-  if (s_transientsWorldMP.worldGridInfo != param_2) {
+  if (s_transientsWorldMP.worldGridInfo != transientInfo) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7f2,ASSERT_TYPE_ASSERT,
                        "(s_transientsWorldMP.worldGridInfo == transientInfo)","%s");
   }
-  if (s_transientsWorldMP.mapName != param_1) {
+  if (s_transientsWorldMP.mapName != name) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x7f3,ASSERT_TYPE_ASSERT,"(s_transientsWorldMP.mapName == name)","%s");
@@ -4084,19 +4089,19 @@ CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientI
     }
     uVar7 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookupCount / 2;
     if (uVar7 != 0) {
-      uVar11 = 0;
       uVar9 = 0;
+      worldMapIndex_00 = 0;
       do {
-        uVar1 = uVar9 + 1;
+        uVar1 = worldMapIndex_00 + 1;
         uVar5 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookup[uVar1 * 2 - 1];
-        if (0x5ff < uVar9) {
+        if (0x5ff < worldMapIndex_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar2 = s_transientsWorldMP.transientsBaseLOD.array + (uVar11 >> 5);
-        *puVar2 = *puVar2 | 0x80000000U >> ((byte)uVar9 & 0x1f);
+        puVar2 = s_transientsWorldMP.transientsBaseLOD.array + (uVar9 >> 5);
+        *puVar2 = *puVar2 | 0x80000000U >> ((byte)worldMapIndex_00 & 0x1f);
         if (0x5ff < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
@@ -4105,9 +4110,10 @@ CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientI
         }
         puVar2 = s_transientsWorldMP.transientsHighestLOD.array + (uVar5 >> 5);
         *puVar2 = *puVar2 | 0x80000000U >> ((byte)uVar5 & 0x1f);
-        s_transientsWorldMP.transientLODIndex[uVar11] = '\0';
-        if (uVar9 != 0) {
-          if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <= uVar9) {
+        s_transientsWorldMP.transientLODIndex[uVar9] = '\0';
+        if (worldMapIndex_00 != 0) {
+          if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <= worldMapIndex_00
+             ) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                ,0x809,ASSERT_TYPE_ASSERT,
@@ -4116,20 +4122,21 @@ CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientI
                                "entryIndex doesn\'t index s_transientsWorldMP.worldGridInfo->transientWorldGridBoundsCount\n\t%i not in [0, %i)"
                               );
           }
-          uVar5 = CL_TransientsWorldMP_GetGridTransientMPIndex(uVar9);
+          uVar5 = CL_TransientsWorldMP_GetGridTransientMPIndex(worldMapIndex_00);
           if (uVar5 != 0) {
-            uVar10 = uVar1;
+            uVar8 = uVar1;
             if (uVar1 < s_transientsWorldMP.fileBackedTransientMax) {
-              uVar10 = s_transientsWorldMP.fileBackedTransientMax;
+              uVar8 = s_transientsWorldMP.fileBackedTransientMax;
             }
-            s_transientsWorldMP.fileBackedTransientMax = uVar10;
+            s_transientsWorldMP.fileBackedTransientMax = uVar8;
             if (((s_transientsWorldMP.ignoreTransientSkip != false) ||
-                (((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount <= uVar9)) ||
+                (((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount <=
+                 worldMapIndex_00)) ||
                (bVar4 = bitarray_base<bitarray_dynamic>::testBit
                                   ((bitarray_base<bitarray_dynamic> *)
-                                   &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,uVar9)
-               , !bVar4)) {
-              uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
+                                   &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,
+                                   worldMapIndex_00), !bVar4)) {
+              uVar5 = truncate_cast<unsigned_short,unsigned_int>(worldMapIndex_00);
               s_transientsWorldMP.priorityOrder[s_transientsWorldMP.fileBackedTransientCount] =
                    uVar5;
               s_transientsWorldMP.fileBackedTransientCount =
@@ -4137,14 +4144,15 @@ CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientI
               s_transientsWorldMP.lodFileCount[0] = s_transientsWorldMP.lodFileCount[0] + 1;
             }
           }
-          lVar12 = 1;
-          uVar10 = 1;
+          lVar10 = 1;
+          uVar8 = 1;
           do {
             uVar5 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookup
-                    [uVar9 * 2 + -1 + uVar10];
+                    [worldMapIndex_00 * 2 + -1 + uVar8];
             if (uVar5 != 0) {
-              uVar8 = (uint)uVar5;
-              if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <= uVar8) {
+              worldMapIndex = (uint)uVar5;
+              if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <=
+                  worldMapIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                    ,0x81e,ASSERT_TYPE_ASSERT,
@@ -4153,21 +4161,21 @@ CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientI
                                    "highLODTransient doesn\'t index s_transientsWorldMP.worldGridInfo->transientWorldGridBoundsCount\n\t%i not in [0, %i)"
                                   );
               }
-              if (0xff < uVar10) {
+              if (0xff < uVar8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              s_transientsWorldMP.transientLODIndex[uVar5] = (uchar)uVar10;
-              if (0xffff < uVar9) {
+              s_transientsWorldMP.transientLODIndex[uVar5] = (uchar)uVar8;
+              if (0xffff < worldMapIndex_00) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              s_transientsWorldMP.baseLODIndex[uVar5] = (ushort)uVar9;
-              uVar6 = CL_TransientsWorldMP_GetGridTransientMPIndex(uVar8);
+              s_transientsWorldMP.baseLODIndex[uVar5] = (ushort)worldMapIndex_00;
+              uVar6 = CL_TransientsWorldMP_GetGridTransientMPIndex(worldMapIndex);
               if (uVar6 != 0) {
                 uVar3 = uVar5 + 1;
                 if (uVar5 + 1 < s_transientsWorldMP.fileBackedTransientMax) {
@@ -4175,17 +4183,18 @@ CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientI
                 }
                 s_transientsWorldMP.fileBackedTransientMax = uVar3;
                 if (((s_transientsWorldMP.ignoreTransientSkip != false) ||
-                    (((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount <= uVar8))
-                   || (bVar4 = bitarray_base<bitarray_dynamic>::testBit
-                                         ((bitarray_base<bitarray_dynamic> *)
-                                          &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading
-                                          ,uVar8), !bVar4)) {
+                    (((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount <=
+                     worldMapIndex)) ||
+                   (bVar4 = bitarray_base<bitarray_dynamic>::testBit
+                                      ((bitarray_base<bitarray_dynamic> *)
+                                       &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,
+                                       worldMapIndex), !bVar4)) {
                   uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar5);
                   s_transientsWorldMP.priorityOrder[s_transientsWorldMP.fileBackedTransientCount] =
                        uVar5;
                   s_transientsWorldMP.fileBackedTransientCount =
                        s_transientsWorldMP.fileBackedTransientCount + 1;
-                  if (2 < uVar10) {
+                  if (2 < uVar8) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                        ,0x82b,ASSERT_TYPE_ASSERT,
@@ -4194,17 +4203,17 @@ CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientI
                                        "highLODNum + 1 doesn\'t index s_transientsWorldMP.lodFileCount\n\t%i not in [0, %i)"
                                       );
                   }
-                  s_transientsWorldMP.lodFileCount[uVar10] =
-                       s_transientsWorldMP.lodFileCount[uVar10] + 1;
+                  s_transientsWorldMP.lodFileCount[uVar8] =
+                       s_transientsWorldMP.lodFileCount[uVar8] + 1;
                 }
               }
             }
-            uVar10 = uVar10 + 1;
-            lVar12 = lVar12 + -1;
-          } while (lVar12 != 0);
+            uVar8 = uVar8 + 1;
+            lVar10 = lVar10 + -1;
+          } while (lVar10 != 0);
         }
-        uVar11 = uVar11 + 1;
-        uVar9 = uVar1;
+        uVar9 = uVar9 + 1;
+        worldMapIndex_00 = uVar1;
       } while (uVar1 < uVar7);
     }
   }
@@ -4239,7 +4248,7 @@ CL_TransientsWorldMP_RegisterGridStreamingInfoPostFiles(char *param_1,TransientI
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_UnregisterGridStreamingInfo(TransientInfo *param_1)
+void __cdecl CL_TransientsWorldMP_UnregisterGridStreamingInfo(TransientInfo *transientInfo)
 
 {
   bool bVar1;
@@ -4250,12 +4259,12 @@ void __cdecl CL_TransientsWorldMP_UnregisterGridStreamingInfo(TransientInfo *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x83d,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (TransientInfo *)0x0) {
+  if (transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x83e,ASSERT_TYPE_ASSERT,"(transientInfo)","%s");
   }
-  if (s_transientsWorldMP.worldGridInfo != param_1) {
+  if (s_transientsWorldMP.worldGridInfo != transientInfo) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x840,ASSERT_TYPE_ASSERT,
@@ -4297,7 +4306,7 @@ void __cdecl CL_TransientsWorldMP_UnregisterGridStreamingInfo(TransientInfo *par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_RegisterFileIndex(ushort param_1,char *param_2)
+void __cdecl CL_TransientsWorldMP_RegisterFileIndex(ushort mpSystemFileIndex,char *name)
 
 {
   bool bVar1;
@@ -4313,12 +4322,12 @@ void __cdecl CL_TransientsWorldMP_RegisterFileIndex(ushort param_1,char *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x85d,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x85e,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_1 == 0xffff) {
+  if (mpSystemFileIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x85f,ASSERT_TYPE_ASSERT,"(mpSystemFileIndex != 0xffff)","%s");
@@ -4341,7 +4350,7 @@ void __cdecl CL_TransientsWorldMP_RegisterFileIndex(ushort param_1,char *param_2
   } while (s_transientsWorldMP.mapName[uVar4] != '\0');
   do {
     lVar3 = lVar3 + 1;
-  } while (param_2[lVar3] != '\0');
+  } while (name[lVar3] != '\0');
   if ((uint)lVar3 <= (int)uVar5 + 2U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -4349,7 +4358,7 @@ void __cdecl CL_TransientsWorldMP_RegisterFileIndex(ushort param_1,char *param_2
                        "( ( I_strlen( name ) > ( mapNameLen + CHARS_AFTER_MAPNAME ) ) )",
                        "( name ) = %s");
   }
-  iVar2 = sscanf_s(param_2 + (uVar4 & 0xffffffff) + 1,"%05u_tr");
+  iVar2 = sscanf_s(name + (uVar4 & 0xffffffff) + 1,"%05u_tr");
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -4372,7 +4381,7 @@ void __cdecl CL_TransientsWorldMP_RegisterFileIndex(ushort param_1,char *param_2
                        "(s_transientsWorldMP.transientToMPIndexMapping[savedTransientIndex] == MPINDEX_ALWAYSLOADED)"
                        ,"%s");
   }
-  s_transientsWorldMP.transientToMPIndexMapping[local_res8] = param_1;
+  s_transientsWorldMP.transientToMPIndexMapping[local_res8] = mpSystemFileIndex;
   return;
 }
 
@@ -4501,7 +4510,7 @@ float __cdecl CL_TransientsWorldMP_GetWorldTileBudgetMultiplier(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-long64 __cdecl CL_TransientsWorldMP_GetMemoryMaxMB(WorldStreamingQuality param_1)
+long64 __cdecl CL_TransientsWorldMP_GetMemoryMaxMB(WorldStreamingQuality qualityLevel)
 
 {
   dvar_t *pdVar1;
@@ -4511,7 +4520,7 @@ long64 __cdecl CL_TransientsWorldMP_GetMemoryMaxMB(WorldStreamingQuality param_1
   
   pdVar1 = DVARVEC2_cl_transientWorldMemoryMaxMB;
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (1 < (int)param_1) {
+  if (1 < (int)qualityLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x8ca,ASSERT_TYPE_ASSERT,"(qualityLevel < 2)","%s");
@@ -4524,14 +4533,14 @@ long64 __cdecl CL_TransientsWorldMP_GetMemoryMaxMB(WorldStreamingQuality param_1
   Dvar_CheckFrontendServerThread(DVARVEC2_cl_transientWorldMemoryMaxMB);
   local_18[0] = (float)(pdVar1->current).integer;
   local_18[1] = (float)*(undefined4 *)((longlong)&pdVar1->current + 4);
-  if (WORLD_STREAM_QUALITY_HIGH < param_1) {
+  if (WORLD_STREAM_QUALITY_HIGH < qualityLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (longlong)local_18[(int)param_1] << 0x14;
+  return (longlong)local_18[(int)qualityLevel] << 0x14;
 }
 
 
@@ -4822,7 +4831,7 @@ ulong64 __cdecl CL_TransientsWorldMP_GetXB3BudgetBytes(void)
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-XModel * __cdecl CL_TransientsWorldMP_FindProxyModel(uint param_1)
+XModel * __cdecl CL_TransientsWorldMP_FindProxyModel(uint transientIndex)
 
 {
   ushort *puVar1;
@@ -4835,25 +4844,25 @@ XModel * __cdecl CL_TransientsWorldMP_FindProxyModel(uint param_1)
   if (rgp.world == (GfxWorld *)0x0) {
     return (XModel *)0x0;
   }
-  puVar1 = s_transientsWorldMP.debugProxyModelIndex + param_1;
+  puVar1 = s_transientsWorldMP.debugProxyModelIndex + transientIndex;
   uVar3 = *puVar1;
   if (uVar3 != 0xffff) goto LAB_14045f22e;
-  if (param_1 != 0) {
-    if (0x5ff < param_1) {
+  if (transientIndex != 0) {
+    if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    uVar5 = 0x80000000 >> ((byte)param_1 & 0x1f);
-    if ((s_transientsWorldMP.loaded.array[param_1 >> 5] & uVar5) == 0) {
-      if (0x5ff < param_1) {
+    uVar5 = 0x80000000 >> ((byte)transientIndex & 0x1f);
+    if ((s_transientsWorldMP.loaded.array[transientIndex >> 5] & uVar5) == 0) {
+      if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((s_transientsWorldMP.transientsHighestLOD.array[param_1 >> 5] & uVar5) == 0)
+      if ((s_transientsWorldMP.transientsHighestLOD.array[transientIndex >> 5] & uVar5) == 0)
       goto LAB_14045f224;
     }
     uVar5 = 0;
@@ -4871,8 +4880,8 @@ XModel * __cdecl CL_TransientsWorldMP_FindProxyModel(uint param_1)
                            "collection.firstInstance doesn\'t index rgp.world->smodels.instanceCount\n\t%i not in [0, %i)"
                           );
       }
-      if ((pGVar2->smodels).modelStaticIndirection[pGVar4->firstInstance].worldTransient == param_1)
-      {
+      if ((pGVar2->smodels).modelStaticIndirection[pGVar4->firstInstance].worldTransient ==
+          transientIndex) {
         if ((pGVar2->smodels).modelCount <= (uint)pGVar4->smodelIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -5100,53 +5109,53 @@ void __cdecl CL_TransientsWorldMP_UpdateLoadAndUnloadDecisions(void)
 {
   undefined8 uVar1;
   bool bVar2;
-  float fVar3;
+  float cellExteriorAddition;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  WorldStreamOrderSort WVar6;
-  bool bVar7;
-  ushort uVar8;
-  uint uVar9;
-  float *pfVar10;
-  ulong64 uVar11;
-  ulong64 uVar12;
-  ulong64 uVar13;
-  char *pcVar14;
-  longlong lVar15;
-  longlong lVar16;
-  uint uVar17;
-  vec3_t *pvVar18;
-  uint *puVar19;
-  float *pfVar20;
-  ulonglong uVar21;
-  int iVar22;
-  uint uVar23;
-  uint uVar24;
-  uint uVar25;
+  WorldStreamOrderSort _Pred;
+  bool bVar5;
+  ushort uVar6;
+  uint lod;
+  float *pfVar7;
+  ulong64 uVar8;
+  ulong64 uVar9;
+  ulong64 uVar10;
+  char *pcVar11;
+  longlong lVar12;
+  longlong lVar13;
+  uint uVar14;
+  vec3_t *pvVar15;
+  uint *puVar16;
+  float *pfVar17;
+  ulonglong uVar18;
+  int iVar19;
+  uint uVar20;
+  uint uVar21;
+  uint uVar22;
+  ulonglong uVar23;
+  vec3_t *pvVar24;
+  ulonglong uVar25;
   ulonglong uVar26;
-  vec3_t *pvVar27;
-  ulonglong uVar28;
-  ulonglong uVar29;
-  uint uVar30;
-  ushort *puVar31;
-  bool bVar32;
-  float fVar33;
-  float fVar34;
-  float fVar35;
+  uint uVar27;
+  ushort *puVar28;
+  bool bVar29;
+  float fVar30;
+  float fVar31;
+  float fVar32;
   undefined1 extraout_var [60];
-  undefined1 auVar36 [16];
-  undefined1 auVar37 [16];
-  undefined1 auVar38 [64];
-  float fVar39;
-  uint uVar40;
-  uint uVar41;
-  uint uVar42;
+  undefined1 auVar33 [16];
+  undefined1 auVar34 [16];
+  undefined1 auVar35 [64];
+  float fVar36;
+  uint uVar37;
+  uint uVar38;
+  uint uVar39;
+  undefined1 auVar40 [64];
+  float fVar41;
+  undefined1 auVar42 [64];
+  float cellSize;
   undefined1 auVar43 [64];
-  float fVar44;
-  undefined1 auVar45 [64];
-  float fVar46;
-  undefined1 auVar47 [64];
-  uint uVar48;
+  uint uVar44;
   undefined1 auStackY_478 [32];
   bool local_408;
   int local_404;
@@ -5216,24 +5225,24 @@ void __cdecl CL_TransientsWorldMP_UpdateLoadAndUnloadDecisions(void)
   local_3e0.nextLod1SubTileIndex = 0;
   local_3e0.nextFarIndex = 0xb56;
   local_3e0.spilloverIndex = 0;
-  WVar6 = (WorldStreamOrderSort)CL_TransientsMP_IsLoadModeInFrontend();
+  _Pred = (WorldStreamOrderSort)CL_TransientsMP_IsLoadModeInFrontend();
   CL_TransientsWorldMP_UpdatePageBudget();
-  fVar44 = 0.0;
+  fVar41 = 0.0;
   if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount == 0) {
-    fVar46 = 0.0;
+    cellSize = 0.0;
   }
   else {
-    fVar46 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps->cellSize;
+    cellSize = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps->cellSize;
   }
-  uVar29 = (ulonglong)s_transientsWorldMP.numStreamPositions;
+  uVar26 = (ulonglong)s_transientsWorldMP.numStreamPositions;
   local_400 = s_transientsWorldMP.numStreamPositions;
   local_3b8 = &s_transientsWorldMP.streamPositions[0].pos;
   if (s_transientsWorldMP.numStreamPositions == 0) {
-    uVar29 = (ulonglong)s_transientsWorldMP.lobbyStreamPosCount;
+    uVar26 = (ulonglong)s_transientsWorldMP.lobbyStreamPosCount;
     local_400 = s_transientsWorldMP.lobbyStreamPosCount;
     if (s_transientsWorldMP.lobbyStreamPosCount == 0) {
       memset(&local_388,0,0x9c);
-      pdVar4 = DCONST_DVARVEC3_cl_transientWorldLoadDefaultPos;
+      pdVar3 = DCONST_DVARVEC3_cl_transientWorldLoadDefaultPos;
       local_2b8._0_8_ = local_388;
       local_2b8._8_8_ = uStack_380;
       uStack_2a8 = uStack_378;
@@ -5261,153 +5270,153 @@ void __cdecl CL_TransientsWorldMP_UpdateLoadAndUnloadDecisions(void)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARVEC3_cl_transientWorldLoadDefaultPos);
-      local_2b8._0_8_ = (pdVar4->current).integer64;
-      local_2b8._8_4_ = *(undefined4 *)((longlong)&pdVar4->current + 8);
-      uVar29 = 1;
+      local_2b8._0_8_ = (pdVar3->current).integer64;
+      local_2b8._8_4_ = *(undefined4 *)((longlong)&pdVar3->current + 8);
+      uVar26 = 1;
       local_400 = 1;
       local_3b8 = (vec3_t *)local_2b8;
     }
     else {
-      pvVar18 = local_218;
-      pvVar27 = s_transientsWorldMP.lobbyStreamPos;
-      uVar26 = (ulonglong)s_transientsWorldMP.lobbyStreamPosCount;
+      pvVar15 = local_218;
+      pvVar24 = s_transientsWorldMP.lobbyStreamPos;
+      uVar23 = (ulonglong)s_transientsWorldMP.lobbyStreamPosCount;
       do {
         memset(&local_388,0,0x9c);
-        *(float *)pvVar18 = (float)(undefined4)local_388;
-        *(undefined4 *)((longlong)pvVar18 + 4) = local_388._4_4_;
-        *(undefined8 *)&(pvVar18->_s_1).z = uStack_380;
-        *(undefined8 *)(pvVar18->v + 4) = uStack_378;
-        *(undefined8 *)(pvVar18->v + 6) = uStack_370;
-        *(undefined8 *)(pvVar18->v + 8) = local_368;
-        *(undefined8 *)(pvVar18->v + 10) = uStack_360;
-        *(undefined8 *)(pvVar18->v + 0xc) = uStack_358;
-        *(undefined8 *)(pvVar18->v + 0xe) = uStack_350;
-        *(undefined8 *)(pvVar18->v + 0x10) = local_348;
-        *(undefined8 *)(pvVar18->v + 0x12) = uStack_340;
-        *(undefined8 *)(pvVar18->v + 0x14) = uStack_338;
-        *(undefined8 *)(pvVar18->v + 0x16) = uStack_330;
-        *(undefined8 *)(pvVar18->v + 0x18) = local_328;
-        *(undefined8 *)(pvVar18->v + 0x1a) = uStack_320;
-        *(undefined8 *)(pvVar18->v + 0x1c) = uStack_318;
-        *(undefined8 *)(pvVar18->v + 0x1e) = uStack_310;
-        *(undefined8 *)(pvVar18->v + 0x20) = local_308;
-        *(undefined8 *)(pvVar18->v + 0x22) = uStack_300;
-        *(undefined8 *)(pvVar18->v + 0x24) = local_2f8;
-        pvVar18->v[0x26] = local_2f0;
-        uVar1 = *(undefined8 *)pvVar27;
-        *(float *)pvVar18 = (float)(int)uVar1;
-        *(int *)((longlong)pvVar18 + 4) = (int)((ulonglong)uVar1 >> 0x20);
-        (pvVar18->_s_1).z = *(float *)((longlong)pvVar27 + 8);
-        pvVar27 = pvVar27 + 1;
-        pvVar18 = pvVar18 + 0xd;
-        uVar26 = uVar26 - 1;
-      } while (uVar26 != 0);
+        *(float *)pvVar15 = (float)(undefined4)local_388;
+        *(undefined4 *)((longlong)pvVar15 + 4) = local_388._4_4_;
+        *(undefined8 *)&(pvVar15->_s_1).z = uStack_380;
+        *(undefined8 *)(pvVar15->v + 4) = uStack_378;
+        *(undefined8 *)(pvVar15->v + 6) = uStack_370;
+        *(undefined8 *)(pvVar15->v + 8) = local_368;
+        *(undefined8 *)(pvVar15->v + 10) = uStack_360;
+        *(undefined8 *)(pvVar15->v + 0xc) = uStack_358;
+        *(undefined8 *)(pvVar15->v + 0xe) = uStack_350;
+        *(undefined8 *)(pvVar15->v + 0x10) = local_348;
+        *(undefined8 *)(pvVar15->v + 0x12) = uStack_340;
+        *(undefined8 *)(pvVar15->v + 0x14) = uStack_338;
+        *(undefined8 *)(pvVar15->v + 0x16) = uStack_330;
+        *(undefined8 *)(pvVar15->v + 0x18) = local_328;
+        *(undefined8 *)(pvVar15->v + 0x1a) = uStack_320;
+        *(undefined8 *)(pvVar15->v + 0x1c) = uStack_318;
+        *(undefined8 *)(pvVar15->v + 0x1e) = uStack_310;
+        *(undefined8 *)(pvVar15->v + 0x20) = local_308;
+        *(undefined8 *)(pvVar15->v + 0x22) = uStack_300;
+        *(undefined8 *)(pvVar15->v + 0x24) = local_2f8;
+        pvVar15->v[0x26] = local_2f0;
+        uVar1 = *(undefined8 *)pvVar24;
+        *(float *)pvVar15 = (float)(int)uVar1;
+        *(int *)((longlong)pvVar15 + 4) = (int)((ulonglong)uVar1 >> 0x20);
+        (pvVar15->_s_1).z = *(float *)((longlong)pvVar24 + 8);
+        pvVar24 = pvVar24 + 1;
+        pvVar15 = pvVar15 + 0xd;
+        uVar23 = uVar23 - 1;
+      } while (uVar23 != 0);
       local_3b8 = local_218;
     }
   }
-  pdVar4 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1FalloffBegin;
+  pdVar3 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1FalloffBegin;
   if ((s_transientsWorldMP.isBRMap == false) ||
-     (pdVar4 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1FalloffBeginBR,
-     pdVar5 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1FalloffBeginBRLobby,
+     (pdVar3 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1FalloffBeginBR,
+     pdVar4 = DCONST_DVARFLT_cl_transientWorldLoadXYLOD1FalloffBeginBRLobby,
      s_transientsWorldMP.inLobbyState == false)) {
-    pdVar5 = pdVar4;
+    pdVar4 = pdVar3;
   }
-  if (pdVar5 == (dvar_t *)0x0) {
+  if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar5);
-  s_transientsWorldMP.lod1FalloffBeginSq = (pdVar5->current).value * (pdVar5->current).value;
-  lVar15 = 0x60;
-  lVar16 = 0x60;
-  pfVar10 = s_transientsWorldMP.priorityDistXY;
+  Dvar_CheckFrontendServerThread(pdVar4);
+  s_transientsWorldMP.lod1FalloffBeginSq = (pdVar4->current).value * (pdVar4->current).value;
+  lVar12 = 0x60;
+  lVar13 = 0x60;
+  pfVar7 = s_transientsWorldMP.priorityDistXY;
   do {
-    pfVar10[0] = 3.4028235e+38;
-    pfVar10[1] = 3.4028235e+38;
-    pfVar10[2] = 3.4028235e+38;
-    pfVar10[3] = 3.4028235e+38;
-    pfVar10[4] = 3.4028235e+38;
-    pfVar10[5] = 3.4028235e+38;
-    pfVar10[6] = 3.4028235e+38;
-    pfVar10[7] = 3.4028235e+38;
-    pfVar10[8] = 3.4028235e+38;
-    pfVar10[9] = 3.4028235e+38;
-    pfVar10[10] = 3.4028235e+38;
-    pfVar10[0xb] = 3.4028235e+38;
-    pfVar10[0xc] = 3.4028235e+38;
-    pfVar10[0xd] = 3.4028235e+38;
-    pfVar10[0xe] = 3.4028235e+38;
-    pfVar10[0xf] = 3.4028235e+38;
-    lVar16 = lVar16 + -1;
-    pfVar10 = pfVar10 + 0x10;
-  } while (lVar16 != 0);
-  pfVar20 = s_transientsWorldMP.priorityDistZ;
+    pfVar7[0] = 3.4028235e+38;
+    pfVar7[1] = 3.4028235e+38;
+    pfVar7[2] = 3.4028235e+38;
+    pfVar7[3] = 3.4028235e+38;
+    pfVar7[4] = 3.4028235e+38;
+    pfVar7[5] = 3.4028235e+38;
+    pfVar7[6] = 3.4028235e+38;
+    pfVar7[7] = 3.4028235e+38;
+    pfVar7[8] = 3.4028235e+38;
+    pfVar7[9] = 3.4028235e+38;
+    pfVar7[10] = 3.4028235e+38;
+    pfVar7[0xb] = 3.4028235e+38;
+    pfVar7[0xc] = 3.4028235e+38;
+    pfVar7[0xd] = 3.4028235e+38;
+    pfVar7[0xe] = 3.4028235e+38;
+    pfVar7[0xf] = 3.4028235e+38;
+    lVar13 = lVar13 + -1;
+    pfVar7 = pfVar7 + 0x10;
+  } while (lVar13 != 0);
+  pfVar17 = s_transientsWorldMP.priorityDistZ;
   local_3c8 = s_transientsWorldMP.priorityDistZ;
-  lVar16 = 0x60;
-  pfVar10 = s_transientsWorldMP.priorityDistZ;
+  lVar13 = 0x60;
+  pfVar7 = s_transientsWorldMP.priorityDistZ;
   do {
-    pfVar10[0] = 3.4028235e+38;
-    pfVar10[1] = 3.4028235e+38;
-    pfVar10[2] = 3.4028235e+38;
-    pfVar10[3] = 3.4028235e+38;
-    pfVar10[4] = 3.4028235e+38;
-    pfVar10[5] = 3.4028235e+38;
-    pfVar10[6] = 3.4028235e+38;
-    pfVar10[7] = 3.4028235e+38;
-    pfVar10[8] = 3.4028235e+38;
-    pfVar10[9] = 3.4028235e+38;
-    pfVar10[10] = 3.4028235e+38;
-    pfVar10[0xb] = 3.4028235e+38;
-    pfVar10[0xc] = 3.4028235e+38;
-    pfVar10[0xd] = 3.4028235e+38;
-    pfVar10[0xe] = 3.4028235e+38;
-    pfVar10[0xf] = 3.4028235e+38;
-    lVar16 = lVar16 + -1;
-    pfVar10 = pfVar10 + 0x10;
-  } while (lVar16 != 0);
-  pfVar10 = s_transientsWorldMP.priorityViewDot;
+    pfVar7[0] = 3.4028235e+38;
+    pfVar7[1] = 3.4028235e+38;
+    pfVar7[2] = 3.4028235e+38;
+    pfVar7[3] = 3.4028235e+38;
+    pfVar7[4] = 3.4028235e+38;
+    pfVar7[5] = 3.4028235e+38;
+    pfVar7[6] = 3.4028235e+38;
+    pfVar7[7] = 3.4028235e+38;
+    pfVar7[8] = 3.4028235e+38;
+    pfVar7[9] = 3.4028235e+38;
+    pfVar7[10] = 3.4028235e+38;
+    pfVar7[0xb] = 3.4028235e+38;
+    pfVar7[0xc] = 3.4028235e+38;
+    pfVar7[0xd] = 3.4028235e+38;
+    pfVar7[0xe] = 3.4028235e+38;
+    pfVar7[0xf] = 3.4028235e+38;
+    lVar13 = lVar13 + -1;
+    pfVar7 = pfVar7 + 0x10;
+  } while (lVar13 != 0);
+  pfVar7 = s_transientsWorldMP.priorityViewDot;
   do {
-    pfVar10[0] = 0.0;
-    pfVar10[1] = 0.0;
-    pfVar10[2] = 0.0;
-    pfVar10[3] = 0.0;
-    pfVar10[4] = 0.0;
-    pfVar10[5] = 0.0;
-    pfVar10[6] = 0.0;
-    pfVar10[7] = 0.0;
-    pfVar10[8] = 0.0;
-    pfVar10[9] = 0.0;
-    pfVar10[10] = 0.0;
-    pfVar10[0xb] = 0.0;
-    pfVar10[0xc] = 0.0;
-    pfVar10[0xd] = 0.0;
-    pfVar10[0xe] = 0.0;
-    pfVar10[0xf] = 0.0;
-    lVar15 = lVar15 + -1;
-    pfVar10 = pfVar10 + 0x10;
-  } while (lVar15 != 0);
-  fVar3 = fVar46 * fVar46 * 4.0;
-  fVar34 = fVar3;
-  fVar33 = CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(0);
-  fVar33 = fVar33 * fVar33;
+    pfVar7[0] = 0.0;
+    pfVar7[1] = 0.0;
+    pfVar7[2] = 0.0;
+    pfVar7[3] = 0.0;
+    pfVar7[4] = 0.0;
+    pfVar7[5] = 0.0;
+    pfVar7[6] = 0.0;
+    pfVar7[7] = 0.0;
+    pfVar7[8] = 0.0;
+    pfVar7[9] = 0.0;
+    pfVar7[10] = 0.0;
+    pfVar7[0xb] = 0.0;
+    pfVar7[0xc] = 0.0;
+    pfVar7[0xd] = 0.0;
+    pfVar7[0xe] = 0.0;
+    pfVar7[0xf] = 0.0;
+    lVar12 = lVar12 + -1;
+    pfVar7 = pfVar7 + 0x10;
+  } while (lVar12 != 0);
+  cellExteriorAddition = cellSize * cellSize * 4.0;
+  fVar31 = cellExteriorAddition;
+  fVar30 = CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(0);
+  fVar30 = fVar30 * fVar30;
   Sys_ProfBeginNamedEvent(0xffffffff,"TransientWorldPopulatePriorityList");
-  uVar17 = s_transientsWorldMP.fileBackedTransientMax;
+  uVar14 = s_transientsWorldMP.fileBackedTransientMax;
   local_3f4 = 0;
   if (s_transientsWorldMP.fileBackedTransientMax != 0) {
     local_3d0 = 0;
     local_3e8 = s_transientsWorldMP.transientLODIndex;
     local_3a8 = s_transientsWorldMP.baseLODIndex;
     local_3b0 = ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds->halfSize).v + 2;
-    uVar24 = 0x7fffffff;
-    uVar48 = 0;
-    uVar25 = 0;
-    uVar30 = 0;
-    auVar47 = ZEXT464(0x3f800000);
+    uVar21 = 0x7fffffff;
+    uVar44 = 0;
+    uVar22 = 0;
+    uVar27 = 0;
+    auVar43 = ZEXT464(0x3f800000);
     do {
-      iVar22 = 0;
-      uVar9 = (uint)*local_3e8;
-      auVar45 = ZEXT464(0x7f7fffff);
+      iVar19 = 0;
+      lod = (uint)*local_3e8;
+      auVar42 = ZEXT464(0x7f7fffff);
       local_398 = (Bounds *)(local_3b0 + -5);
       local_2d8.v[0] = (local_398->midPoint).v[0] - local_3b0[-2];
       local_2d8.v[1] = local_3b0[-4] - local_3b0[-1];
@@ -5416,59 +5425,59 @@ void __cdecl CL_TransientsWorldMP_UpdateLoadAndUnloadDecisions(void)
       local_2cc.v[1] = local_3b0[-4] + local_3b0[-1];
       local_2cc.v[2] = local_3b0[-3] + *local_3b0;
       local_408 = false;
-      if (uVar9 != 0) {
-        uVar8 = *local_3a8;
-        if (uVar8 == 0) {
+      if (lod != 0) {
+        uVar6 = *local_3a8;
+        if (uVar6 == 0) {
           local_408 = true;
         }
         else {
-          if (0x5ff < uVar8) {
+          if (0x5ff < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          uVar23 = 0x80000000 >> ((byte)uVar8 & 0x1f);
+          uVar20 = 0x80000000 >> ((byte)uVar6 & 0x1f);
           local_408 = true;
-          if (((s_transientsWorldMP.loaded.array[uVar8 >> 5] & uVar23) != 0) &&
+          if (((s_transientsWorldMP.loaded.array[uVar6 >> 5] & uVar20) != 0) &&
              (local_408 = true, 0 < cl_maxLocalClients)) {
-            puVar19 = s_transientsWorldMP.visibleCurrent[0].array + (uVar8 >> 5);
+            puVar16 = s_transientsWorldMP.visibleCurrent[0].array + (uVar6 >> 5);
             do {
-              if (0x5ff < uVar8) {
+              if (0x5ff < uVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              pfVar20 = local_3c8;
-              if ((*puVar19 & uVar23) != 0) {
+              pfVar17 = local_3c8;
+              if ((*puVar16 & uVar20) != 0) {
                 local_408 = false;
                 goto LAB_1404668de;
               }
-              iVar22 = iVar22 + 1;
-              puVar19 = puVar19 + 0x30;
-            } while (iVar22 < cl_maxLocalClients);
+              iVar19 = iVar19 + 1;
+              puVar16 = puVar16 + 0x30;
+            } while (iVar19 < cl_maxLocalClients);
             local_408 = true;
           }
         }
       }
 LAB_1404668de:
-      if ((int)uVar29 != 0) {
-        uVar23 = local_3f4 & 0x1f;
-        pfVar10 = local_3b8->v + 0x24;
-        local_3c0 = uVar23;
+      if ((int)uVar26 != 0) {
+        uVar20 = local_3f4 & 0x1f;
+        pfVar7 = local_3b8->v + 0x24;
+        local_3c0 = uVar20;
         do {
-          PointToClosestAABBPoint(&local_2d8,&local_2cc,(vec3_t *)(pfVar10 + -0x24),&local_2e8);
-          pdVar4 = DVARFLT_cl_transientWorldBRPlaneZThreshold;
-          fVar34 = local_2e8.v[1] * local_2e8.v[1] + local_2e8.v[0] * local_2e8.v[0];
-          auVar43 = ZEXT464((uint)fVar34);
-          uVar40 = 0;
-          uVar41 = 0;
-          uVar42 = 0;
-          if ((*pfVar10 == fVar44) || (local_2e8.v[2] * local_2e8.v[2] + fVar34 <= *pfVar10)) {
-            bVar32 = false;
-            if (*(bool *)(pfVar10 + 2) != false) {
-              if (1 < (uint)pfVar10[-0x19]) {
+          PointToClosestAABBPoint(&local_2d8,&local_2cc,(vec3_t *)(pfVar7 + -0x24),&local_2e8);
+          pdVar3 = DVARFLT_cl_transientWorldBRPlaneZThreshold;
+          fVar31 = local_2e8.v[1] * local_2e8.v[1] + local_2e8.v[0] * local_2e8.v[0];
+          auVar40 = ZEXT464((uint)fVar31);
+          uVar37 = 0;
+          uVar38 = 0;
+          uVar39 = 0;
+          if ((*pfVar7 == fVar41) || (local_2e8.v[2] * local_2e8.v[2] + fVar31 <= *pfVar7)) {
+            bVar29 = false;
+            if (*(bool *)(pfVar7 + 2) != false) {
+              if (1 < (uint)pfVar7[-0x19]) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                    ,0xa6b,ASSERT_TYPE_ASSERT,
@@ -5483,23 +5492,23 @@ LAB_1404668de:
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              bVar32 = (*(uint *)((longlong)(int)pfVar10[-0x19] * 0xc0 + 0x148d229a0 +
-                                 (local_3d0 >> 5) * 4) & 0x80000000U >> ((byte)uVar23 & 0x1f)) != 0;
+              bVar29 = (*(uint *)((longlong)(int)pfVar7[-0x19] * 0xc0 + 0x148d229a0 +
+                                 (local_3d0 >> 5) * 4) & 0x80000000U >> ((byte)uVar20 & 0x1f)) != 0;
             }
-            fVar34 = fVar44;
-            if (uVar9 == 1) {
-              auVar37 = ZEXT416((uint)SQRT(local_2e8.v[1] * local_2e8.v[1] +
+            fVar31 = fVar41;
+            if (lod == 1) {
+              auVar34 = ZEXT416((uint)SQRT(local_2e8.v[1] * local_2e8.v[1] +
                                            local_2e8.v[0] * local_2e8.v[0]));
-              auVar36 = vcmpss_avx(auVar37,ZEXT416(0x80000000),2);
-              auVar36 = vblendvps_avx(auVar37,auVar47._0_16_,auVar36);
-              fVar34 = auVar47._0_4_ / auVar36._0_4_;
-              fVar34 = fVar34 * local_2e8.v[1] * pfVar10[-0x1d] +
-                       fVar34 * local_2e8.v[0] * ((vec2_t *)(pfVar10 + -0x1e))->v[0];
+              auVar33 = vcmpss_avx(auVar34,ZEXT416(0x80000000),2);
+              auVar33 = vblendvps_avx(auVar34,auVar43._0_16_,auVar33);
+              fVar31 = auVar43._0_4_ / auVar33._0_4_;
+              fVar31 = fVar31 * local_2e8.v[1] * pfVar7[-0x1d] +
+                       fVar31 * local_2e8.v[0] * ((vec2_t *)(pfVar7 + -0x1e))->v[0];
             }
-            bVar2 = *(bool *)((longlong)pfVar10 + 5);
-            fVar39 = local_2e8.v[2];
+            bVar2 = *(bool *)((longlong)pfVar7 + 5);
+            fVar36 = local_2e8.v[2];
             if (s_transientsWorldMP.isBRMap == false) {
-              bVar7 = false;
+              bVar5 = false;
             }
             else {
               if (DVARFLT_cl_transientWorldBRPlaneZThreshold == (dvar_t *)0x0) {
@@ -5509,12 +5518,12 @@ LAB_1404668de:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldBRPlaneZThreshold);
-              bVar7 = (pdVar4->current).value <= pfVar10[-0x22];
+              bVar5 = (pdVar3->current).value <= pfVar7[-0x22];
             }
-            pdVar4 = DVARBOOL_cl_transientWorldLoadXYLOD1FalloffPlaneEnabled;
-            auVar38 = ZEXT464((uint)s_transientsWorldMP.lod1FalloffBeginSq);
-            auVar36 = ZEXT416((uint)s_transientsWorldMP.lod1FalloffBeginSq);
-            if (bVar32 == false) {
+            pdVar3 = DVARBOOL_cl_transientWorldLoadXYLOD1FalloffPlaneEnabled;
+            auVar35 = ZEXT464((uint)s_transientsWorldMP.lod1FalloffBeginSq);
+            auVar33 = ZEXT416((uint)s_transientsWorldMP.lod1FalloffBeginSq);
+            if (bVar29 == false) {
               if (DVARBOOL_cl_transientWorldLoadXYLOD1FalloffPlaneEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5523,8 +5532,8 @@ LAB_1404668de:
               }
               Dvar_CheckFrontendServerThread
                         (DVARBOOL_cl_transientWorldLoadXYLOD1FalloffPlaneEnabled);
-              pdVar5 = DVARFLT_cl_transientWorldLoadXYLOD1FalloffBeginBRPlane;
-              if (((pdVar4->current).enabled != false) && (bVar7)) {
+              pdVar4 = DVARFLT_cl_transientWorldLoadXYLOD1FalloffBeginBRPlane;
+              if (((pdVar3->current).enabled != false) && (bVar5)) {
                 if (DVARFLT_cl_transientWorldLoadXYLOD1FalloffBeginBRPlane == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0
@@ -5533,18 +5542,18 @@ LAB_1404668de:
                 }
                 Dvar_CheckFrontendServerThread
                           (DVARFLT_cl_transientWorldLoadXYLOD1FalloffBeginBRPlane);
-                auVar36 = auVar38._0_16_;
-                fVar35 = (pdVar5->current).value;
+                auVar33 = auVar35._0_16_;
+                fVar32 = (pdVar4->current).value;
                 goto LAB_140466bd6;
               }
             }
             else {
-              fVar35 = pfVar10[-0x15];
+              fVar32 = pfVar7[-0x15];
 LAB_140466bd6:
-              auVar36 = vmaxss_avx(ZEXT416((uint)(fVar35 * fVar35)),auVar36);
-              auVar38 = ZEXT1664(auVar36);
+              auVar33 = vmaxss_avx(ZEXT416((uint)(fVar32 * fVar32)),auVar33);
+              auVar35 = ZEXT1664(auVar33);
             }
-            pdVar4 = DVARBOOL_cl_transientWorldLoadXYLOD1BoostInAirBRMethodEnabled;
+            pdVar3 = DVARBOOL_cl_transientWorldLoadXYLOD1BoostInAirBRMethodEnabled;
             if (DVARBOOL_cl_transientWorldLoadXYLOD1BoostInAirBRMethodEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5553,94 +5562,94 @@ LAB_140466bd6:
             }
             Dvar_CheckFrontendServerThread
                       (DVARBOOL_cl_transientWorldLoadXYLOD1BoostInAirBRMethodEnabled);
-            if (((pdVar4->current).enabled == false) || (!bVar7)) {
-              bVar7 = false;
+            if (((pdVar3->current).enabled == false) || (!bVar5)) {
+              bVar5 = false;
             }
             else {
-              bVar7 = true;
+              bVar5 = true;
             }
-            auVar38._0_4_ =
+            auVar35._0_4_ =
                  CL_TransientsWorldMP_CalcLoadPriorityDistance
-                           ((WorldStreamPosition *)(pfVar10 + -0x24),auVar43._0_4_,fVar39,uVar9,
-                            local_398,fVar46,bVar32,bVar2 == false,local_408,fVar34,fVar3,fVar33,
-                            auVar38._0_4_,bVar7);
-            auVar38._4_60_ = extraout_var;
-            auVar36 = vminss_avx(auVar38._0_16_,auVar45._0_16_);
-            auVar45 = ZEXT1664(auVar36);
-            auVar36._0_4_ = SQRT(auVar43._0_4_);
-            auVar36._4_12_ = auVar43._4_12_;
-            auVar36 = vminss_avx(auVar36,ZEXT416((uint)local_3c8[-0x600]));
-            local_3c8[-0x600] = auVar36._0_4_;
-            auVar37._0_4_ = (uint)fVar39 & uVar24;
-            auVar37._4_4_ = uVar40 & uVar48;
-            auVar37._8_4_ = uVar41 & uVar25;
-            auVar37._12_4_ = uVar42 & uVar30;
-            auVar36 = vminss_avx(auVar37,ZEXT416((uint)*local_3c8));
-            *local_3c8 = auVar36._0_4_;
-            local_3c8[0x600] = fVar34;
-            pfVar20 = local_3c8;
-            uVar23 = local_3c0;
+                           ((WorldStreamPosition *)(pfVar7 + -0x24),auVar40._0_4_,fVar36,lod,
+                            local_398,cellSize,bVar29,bVar2 == false,local_408,fVar31,
+                            cellExteriorAddition,fVar30,auVar35._0_4_,bVar5);
+            auVar35._4_60_ = extraout_var;
+            auVar33 = vminss_avx(auVar35._0_16_,auVar42._0_16_);
+            auVar42 = ZEXT1664(auVar33);
+            auVar33._0_4_ = SQRT(auVar40._0_4_);
+            auVar33._4_12_ = auVar40._4_12_;
+            auVar33 = vminss_avx(auVar33,ZEXT416((uint)local_3c8[-0x600]));
+            local_3c8[-0x600] = auVar33._0_4_;
+            auVar34._0_4_ = (uint)fVar36 & uVar21;
+            auVar34._4_4_ = uVar37 & uVar44;
+            auVar34._8_4_ = uVar38 & uVar22;
+            auVar34._12_4_ = uVar39 & uVar27;
+            auVar33 = vminss_avx(auVar34,ZEXT416((uint)*local_3c8));
+            *local_3c8 = auVar33._0_4_;
+            local_3c8[0x600] = fVar31;
+            pfVar17 = local_3c8;
+            uVar20 = local_3c0;
           }
-          pfVar10 = pfVar10 + 0x27;
-          uVar29 = uVar29 - 1;
-        } while (uVar29 != 0);
-        uVar29 = (ulonglong)local_400;
+          pfVar7 = pfVar7 + 0x27;
+          uVar26 = uVar26 - 1;
+        } while (uVar26 != 0);
+        uVar26 = (ulonglong)local_400;
       }
-      ((WorldStreamDistance *)(pfVar20 + -0x198a))->loadDistanceSq = auVar45._0_4_;
+      ((WorldStreamDistance *)(pfVar17 + -0x198a))->loadDistanceSq = auVar42._0_4_;
       local_3f4 = local_3f4 + 1;
       local_3d0 = local_3d0 + 1;
       local_3e8 = local_3e8 + 1;
       local_3b0 = local_3b0 + 6;
       local_3a8 = local_3a8 + 1;
-      pfVar20 = pfVar20 + 1;
-      fVar34 = fVar3;
-      local_3c8 = pfVar20;
-    } while (local_3f4 < uVar17);
+      pfVar17 = pfVar17 + 1;
+      fVar31 = cellExteriorAddition;
+      local_3c8 = pfVar17;
+    } while (local_3f4 < uVar14);
   }
-  uVar28 = 0;
+  uVar25 = 0;
   Sys_ProfEndNamedEvent();
-  puVar31 = s_transientsWorldMP.transientToMPIndexMapping;
-  uVar29 = uVar28;
-  uVar26 = uVar28;
+  puVar28 = s_transientsWorldMP.transientToMPIndexMapping;
+  uVar26 = uVar25;
+  uVar23 = uVar25;
   do {
-    uVar17 = (uint)uVar28;
-    if (*puVar31 == 0) {
-      if (0x5ff < uVar17) {
+    uVar14 = (uint)uVar25;
+    if (*puVar28 == 0) {
+      if (0x5ff < uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      uVar24 = 0x80000000 >> ((byte)uVar28 & 0x1f);
-      uVar28 = uVar26 >> 5;
-      puVar19 = s_transientsWorldMP.loaded.array + uVar28;
-      *puVar19 = *puVar19 | uVar24;
-      if (0x5ff < uVar17) {
+      uVar21 = 0x80000000 >> ((byte)uVar25 & 0x1f);
+      uVar25 = uVar23 >> 5;
+      puVar16 = s_transientsWorldMP.loaded.array + uVar25;
+      *puVar16 = *puVar16 | uVar21;
+      if (0x5ff < uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      s_transientsWorldMP.requested.array[uVar28] =
-           s_transientsWorldMP.requested.array[uVar28] | uVar24;
+      s_transientsWorldMP.requested.array[uVar25] =
+           s_transientsWorldMP.requested.array[uVar25] | uVar21;
     }
     else {
-      if (0x5ff < uVar17) {
+      if (0x5ff < uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((s_transientsWorldMP.requested.array[uVar26 >> 5] & 0x80000000U >> ((byte)uVar28 & 0x1f))
+      if ((s_transientsWorldMP.requested.array[uVar23 >> 5] & 0x80000000U >> ((byte)uVar25 & 0x1f))
           != 0) {
-        uVar29 = (ulonglong)((int)uVar29 + 1);
+        uVar26 = (ulonglong)((int)uVar26 + 1);
       }
     }
-    uVar28 = (ulonglong)(uVar17 + 1);
-    uVar26 = uVar26 + 1;
-    puVar31 = puVar31 + 1;
-  } while (uVar17 + 1 < 0x600);
-  if ((uint)uVar29 != s_transientsWorldMP.requestedCount) {
+    uVar25 = (ulonglong)(uVar14 + 1);
+    uVar23 = uVar23 + 1;
+    puVar28 = puVar28 + 1;
+  } while (uVar14 + 1 < 0x600);
+  if ((uint)uVar26 != s_transientsWorldMP.requestedCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0xab2,ASSERT_TYPE_ASSERT,
@@ -5651,17 +5660,17 @@ LAB_140466bd6:
   std::_Sort_unchecked<unsigned_short_*,WorldStreamOrderSort>
             (s_transientsWorldMP.priorityOrder,
              s_transientsWorldMP.priorityOrder + s_transientsWorldMP.fileBackedTransientCount,
-             (ulonglong)s_transientsWorldMP.fileBackedTransientCount,WVar6);
+             (ulonglong)s_transientsWorldMP.fileBackedTransientCount,_Pred);
   Sys_ProfEndNamedEvent();
-  uVar17 = s_transientsWorldMP.fileBackedTransientCount;
+  uVar14 = s_transientsWorldMP.fileBackedTransientCount;
   if (s_transientsWorldMP.fileBackedTransientCount != 0) {
     Sys_ProfBeginNamedEvent(0xffffffff,"TransientWorldIssueLoadAndUnloads");
-    uVar11 = CL_TransientsWorldMP_GetBudgetBytes();
-    uVar24 = uVar17;
-    while (uVar24 = uVar24 - 1, uVar24 < uVar17) {
-      uVar12 = TransientCostCalc_GetCurCost(&s_transientsWorldMP.worldCost,(bool)WVar6);
-      if (uVar12 <= uVar11) break;
-      if (0x5ff < uVar24) {
+    uVar8 = CL_TransientsWorldMP_GetBudgetBytes();
+    uVar21 = uVar14;
+    while (uVar21 = uVar21 - 1, uVar21 < uVar14) {
+      uVar9 = TransientCostCalc_GetCurCost(&s_transientsWorldMP.worldCost,(bool)_Pred);
+      if (uVar9 <= uVar8) break;
+      if (0x5ff < uVar21) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                            ,0xacc,ASSERT_TYPE_ASSERT,
@@ -5670,8 +5679,8 @@ LAB_140466bd6:
                            "i doesn\'t index s_transientsWorldMP.priorityOrder\n\t%i not in [0, %i)"
                           );
       }
-      uVar8 = s_transientsWorldMP.priorityOrder[uVar24];
-      if (2 < s_transientsWorldMP.transientLODIndex[uVar8]) {
+      uVar6 = s_transientsWorldMP.priorityOrder[uVar21];
+      if (2 < s_transientsWorldMP.transientLODIndex[uVar6]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                            ,0xace,ASSERT_TYPE_ASSERT,
@@ -5680,31 +5689,31 @@ LAB_140466bd6:
                            "s_transientsWorldMP.transientLODIndex[freeWorldIndex] doesn\'t index STREAMINGINFO_WORLD_LOD_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      if (0x5ff < uVar8) {
+      if (0x5ff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((s_transientsWorldMP.requested.array[uVar8 >> 5] & 0x80000000U >> ((byte)uVar8 & 0x1f)) !=
+      if ((s_transientsWorldMP.requested.array[uVar6 >> 5] & 0x80000000U >> ((byte)uVar6 & 0x1f)) !=
           0) {
-        CL_TransientsWorldMP_UnloadIndex((uint)uVar8);
+        CL_TransientsWorldMP_UnloadIndex((uint)uVar6);
       }
     }
-    lVar15 = 0;
-    uVar24 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookupCount;
-    uVar48 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount;
+    lVar12 = 0;
+    uVar21 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookupCount;
+    uVar44 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount;
     if ((s_transientsWorldMP.inLobbyState == false) ||
-       (bVar32 = true, s_transientsWorldMP.isBRMap == false)) {
-      bVar32 = false;
+       (bVar29 = true, s_transientsWorldMP.isBRMap == false)) {
+      bVar29 = false;
     }
     memset(s_transientsWorldMP.lastTrPriority,0,0x1800);
     if ((s_transientsWorldMP.preloadingBackToFE == false) &&
-       (lVar16 = (longlong)(int)(uVar17 - 1), -1 < (int)(uVar17 - 1))) {
+       (lVar13 = (longlong)(int)(uVar14 - 1), -1 < (int)(uVar14 - 1))) {
       do {
-        pdVar4 = DCONST_DVARBOOL_cl_transientWorldLoadDistEnabled;
-        uVar8 = s_transientsWorldMP.priorityOrder[lVar15];
-        bVar2 = s_transientsWorldMP.priorityList[uVar8].loadDistanceSq < fVar34;
+        pdVar3 = DCONST_DVARBOOL_cl_transientWorldLoadDistEnabled;
+        uVar6 = s_transientsWorldMP.priorityOrder[lVar12];
+        bVar2 = s_transientsWorldMP.priorityList[uVar6].loadDistanceSq < fVar31;
         if (DCONST_DVARBOOL_cl_transientWorldLoadDistEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5712,90 +5721,90 @@ LAB_140466bd6:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldLoadDistEnabled);
-        uVar25 = (uint)uVar8;
-        uVar17 = (uint)uVar8;
-        if (((pdVar4->current).enabled == false) ||
-           (s_transientsWorldMP.priorityList[uVar8].loadDistanceSq < 3.4028235e+38)) {
+        uVar22 = (uint)uVar6;
+        uVar14 = (uint)uVar6;
+        if (((pdVar3->current).enabled == false) ||
+           (s_transientsWorldMP.priorityList[uVar6].loadDistanceSq < 3.4028235e+38)) {
 LAB_1404674aa:
-          if (0x5ff < uVar25) {
+          if (0x5ff < uVar22) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((s_transientsWorldMP.requested.array[uVar8 >> 5] & 0x80000000U >> ((byte)uVar8 & 0x1f)
+          if ((s_transientsWorldMP.requested.array[uVar6 >> 5] & 0x80000000U >> ((byte)uVar6 & 0x1f)
               ) == 0) {
-            uVar12 = TransientCostCalc_GetCurCost(&s_transientsWorldMP.worldCost,(bool)WVar6);
-            uVar13 = TransientCostCalc_GetCostToLoad
-                               (&s_transientsWorldMP.worldCost,uVar17,(bool)WVar6);
-            if (((uVar11 < uVar13 + uVar12) || (0x3ff < s_transientsWorldMP.requestedCount)) ||
-               ((uVar25 < uVar24 / uVar48 && (bVar32)))) {
-              for (; lVar15 < lVar16; lVar16 = lVar16 + -1) {
-                uVar8 = s_transientsWorldMP.priorityOrder[lVar16];
-                if (0x5ff < uVar8) {
+            uVar9 = TransientCostCalc_GetCurCost(&s_transientsWorldMP.worldCost,(bool)_Pred);
+            uVar10 = TransientCostCalc_GetCostToLoad
+                               (&s_transientsWorldMP.worldCost,uVar14,(bool)_Pred);
+            if (((uVar8 < uVar10 + uVar9) || (0x3ff < s_transientsWorldMP.requestedCount)) ||
+               ((uVar22 < uVar21 / uVar44 && (bVar29)))) {
+              for (; lVar12 < lVar13; lVar13 = lVar13 + -1) {
+                uVar6 = s_transientsWorldMP.priorityOrder[lVar13];
+                if (0x5ff < uVar6) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x101,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
-                if ((s_transientsWorldMP.requested.array[uVar8 >> 5] &
-                    0x80000000U >> ((byte)uVar8 & 0x1f)) != 0) {
-                  CL_TransientsWorldMP_UnloadIndex((uint)uVar8);
+                if ((s_transientsWorldMP.requested.array[uVar6 >> 5] &
+                    0x80000000U >> ((byte)uVar6 & 0x1f)) != 0) {
+                  CL_TransientsWorldMP_UnloadIndex((uint)uVar6);
                   goto LAB_1404672c4;
                 }
               }
               goto LAB_1404672c1;
             }
           }
-          uVar8 = InterleavedPriorities::Insert(&local_3e0,uVar25,bVar2);
-          CL_TransientsWorldMP_LoadIndex(uVar17,(uint)uVar8);
+          uVar6 = InterleavedPriorities::Insert(&local_3e0,uVar22,bVar2);
+          CL_TransientsWorldMP_LoadIndex(uVar14,(uint)uVar6);
         }
         else {
-          if (0x5ff < uVar8) {
+          if (0x5ff < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          uVar30 = 0x80000000 >> ((byte)uVar8 & 0x1f);
-          if ((s_transientsWorldMP.loaded.array[uVar8 >> 5] & uVar30) != 0) goto LAB_1404674aa;
-          if (0x5ff < uVar17) {
+          uVar27 = 0x80000000 >> ((byte)uVar6 & 0x1f);
+          if ((s_transientsWorldMP.loaded.array[uVar6 >> 5] & uVar27) != 0) goto LAB_1404674aa;
+          if (0x5ff < uVar14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((s_transientsWorldMP.requested.array[uVar8 >> 5] & uVar30) != 0) {
-            CL_TransientsWorldMP_UnloadIndex(uVar25);
+          if ((s_transientsWorldMP.requested.array[uVar6 >> 5] & uVar27) != 0) {
+            CL_TransientsWorldMP_UnloadIndex(uVar22);
           }
         }
 LAB_1404672c1:
-        lVar15 = lVar15 + 1;
+        lVar12 = lVar12 + 1;
 LAB_1404672c4:
-      } while (lVar15 <= lVar16);
+      } while (lVar12 <= lVar13);
     }
     Sys_ProfEndNamedEvent();
   }
-  pdVar4 = DCONST_DVARINT_cl_transientWorldBudgetLod0Memory;
-  uVar21 = 0;
-  puVar19 = s_transientsWorldMP.lastTrPriority;
-  uVar29 = uVar21;
-  uVar26 = uVar21;
-  uVar28 = uVar21;
+  pdVar3 = DCONST_DVARINT_cl_transientWorldBudgetLod0Memory;
+  uVar18 = 0;
+  puVar16 = s_transientsWorldMP.lastTrPriority;
+  uVar26 = uVar18;
+  uVar23 = uVar18;
+  uVar25 = uVar18;
   do {
-    uVar17 = (uint)uVar21;
-    iVar22 = local_404;
-    if (0xb56 < *puVar19) {
-      if (0x5ff < uVar17) {
+    uVar14 = (uint)uVar18;
+    iVar19 = local_404;
+    if (0xb56 < *puVar16) {
+      if (0x5ff < uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      uVar24 = 0x80000000 >> ((byte)uVar21 & 0x1f);
-      if ((s_transientsWorldMP.requested.array[uVar21 >> 5] & uVar24) == 0) {
-        if (((((WorldStreamDistance *)(puVar19 + -0xd89))->loadDistanceSq < 3.4028235e+38) &&
-            (uVar17 != 0)) && (s_transientsWorldMP.worldGridInfo != (TransientInfo *)0x0)) {
+      uVar21 = 0x80000000 >> ((byte)uVar18 & 0x1f);
+      if ((s_transientsWorldMP.requested.array[uVar18 >> 5] & uVar21) == 0) {
+        if (((((WorldStreamDistance *)(puVar16 + -0xd89))->loadDistanceSq < 3.4028235e+38) &&
+            (uVar14 != 0)) && (s_transientsWorldMP.worldGridInfo != (TransientInfo *)0x0)) {
           if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -5803,14 +5812,14 @@ LAB_1404672c4:
                                "(s_transientsWorldMP.worldGridInfo->transientWorldGridHighLodCount)"
                                ,"%s");
           }
-          if (uVar17 < (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookupCount /
+          if (uVar14 < (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookupCount /
                        (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount) {
-            iVar22 = local_404 + 1;
+            iVar19 = local_404 + 1;
           }
         }
       }
       else {
-        if (0x5ff < uVar17) {
+        if (0x5ff < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                              ,0xb3d,ASSERT_TYPE_ASSERT,
@@ -5819,20 +5828,20 @@ LAB_1404672c4:
                              "i doesn\'t index ARRAY_COUNT( s_transientsWorldMP.lastTrPriority )\n\t%i not in [0, %i)"
                             );
         }
-        if (0x1389 < *puVar19) {
-          uVar28 = (ulonglong)((int)uVar28 + 1);
-          if (0x5ff < uVar17) {
+        if (0x1389 < *puVar16) {
+          uVar25 = (ulonglong)((int)uVar25 + 1);
+          if (0x5ff < uVar14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((s_transientsWorldMP.loaded.array[uVar21 >> 5] & uVar24) != 0) {
-            uVar26 = (ulonglong)((int)uVar26 + 1);
+          if ((s_transientsWorldMP.loaded.array[uVar18 >> 5] & uVar21) != 0) {
+            uVar23 = (ulonglong)((int)uVar23 + 1);
           }
         }
-        if ((uVar17 == 0) || (s_transientsWorldMP.worldGridInfo == (TransientInfo *)0x0)) {
-          bVar32 = false;
+        if ((uVar14 == 0) || (s_transientsWorldMP.worldGridInfo == (TransientInfo *)0x0)) {
+          bVar29 = false;
         }
         else {
           if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount == 0) {
@@ -5842,40 +5851,40 @@ LAB_1404672c4:
                                "(s_transientsWorldMP.worldGridInfo->transientWorldGridHighLodCount)"
                                ,"%s");
           }
-          bVar32 = uVar17 < (s_transientsWorldMP.worldGridInfo)->
+          bVar29 = uVar14 < (s_transientsWorldMP.worldGridInfo)->
                             transientWorldGridHighLodLookupCount /
                             (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount;
         }
-        uVar24 = (uint)uVar29 + 1;
-        if (!bVar32) {
-          uVar24 = (uint)uVar29;
+        uVar21 = (uint)uVar26 + 1;
+        if (!bVar29) {
+          uVar21 = (uint)uVar26;
         }
-        uVar29 = (ulonglong)uVar24;
-        iVar22 = local_404 + 1;
-        if (!bVar32) {
-          iVar22 = local_404;
+        uVar26 = (ulonglong)uVar21;
+        iVar19 = local_404 + 1;
+        if (!bVar29) {
+          iVar19 = local_404;
         }
       }
     }
-    local_404 = iVar22;
-    uVar21 = (ulonglong)(uVar17 + 1);
-    puVar19 = puVar19 + 1;
-  } while (uVar17 + 1 < 0x600);
+    local_404 = iVar19;
+    uVar18 = (ulonglong)(uVar14 + 1);
+    puVar16 = puVar16 + 1;
+  } while (uVar14 + 1 < 0x600);
   if (DCONST_DVARINT_cl_transientWorldBudgetLod0Memory == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldBudgetLod0Memory);
-  pdVar5 = DCONST_DVARINT_cl_transientWorldBudgetLod0Memory;
-  if ((int)uVar29 < (pdVar4->current).integer) {
+  pdVar4 = DCONST_DVARINT_cl_transientWorldBudgetLod0Memory;
+  if ((int)uVar26 < (pdVar3->current).integer) {
     if (DCONST_DVARINT_cl_transientWorldBudgetLod0Memory == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldBudgetLod0Memory);
-    if ((pdVar5->current).integer <= local_404) {
+    if ((pdVar4->current).integer <= local_404) {
       if ((s_transientsWorldMP.worldGridInfo != (TransientInfo *)0x0) &&
          (s_transientsWorldMP.isAlwaysloadedTRWorldMap == false)) {
         if (DCONST_DVARINT_cl_transientWorldOverrideTileBudgetMB == (dvar_t *)0x0) {
@@ -5893,17 +5902,17 @@ LAB_1404672c4:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldBudgetLod0Memory);
-      pcVar14 = va(
+      pcVar11 = va(
                   "LOD0 tiles we\'d want are too large, we can only load %d. %d target. %d total wanted. %zumb tilemem."
                   );
-      StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_TRWORLD_MEMORY,0xa6,pcVar14,local_404);
+      StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_TRWORLD_MEMORY,0xa6,pcVar11,local_404);
     }
   }
-  if ((uint)uVar26 < (uint)uVar28) {
-    pcVar14 = va(
+  if ((uint)uVar23 < (uint)uVar25) {
+    pcVar11 = va(
                 "High priority tiles around the player are struggling to load in time, %u loaded, %u target, %u loading."
                 );
-    StatMon_Warning(STATMON_CLASS_WARNING,STATMON_TYPE_TRWORLD_LOADED,0xa6,pcVar14,(uint)uVar26);
+    StatMon_Warning(STATMON_CLASS_WARNING,STATMON_TYPE_TRWORLD_LOADED,0xa6,pcVar11,(uint)uVar23);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -6075,42 +6084,41 @@ LAB_140466006:
 
 void __cdecl
 std::_Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,WorldStreamOrderSort>
-          (ushort *param_1,long64 param_2,long64 param_3,ushort *param_4,
-          WorldStreamOrderSort param_5)
+          (ushort *_First,long64 _Hole,long64 _Bottom,ushort *_Val,WorldStreamOrderSort _Pred)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   
-  lVar2 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar2 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar2) {
     lVar1 = lVar3 * 2 + 1;
-    if (s_transientsWorldMP.priorityList[param_1[lVar3 * 2 + 1]].loadDistanceSq <=
-        s_transientsWorldMP.priorityList[param_1[lVar3 * 2 + 2]].loadDistanceSq) {
+    if (s_transientsWorldMP.priorityList[_First[lVar3 * 2 + 1]].loadDistanceSq <=
+        s_transientsWorldMP.priorityList[_First[lVar3 * 2 + 2]].loadDistanceSq) {
       lVar1 = lVar3 * 2 + 2;
     }
-    param_1[lVar3] = param_1[lVar1];
+    _First[lVar3] = _First[lVar1];
     lVar3 = lVar1;
   }
-  if ((lVar3 == lVar2) && ((param_3 & 1U) == 0)) {
-    param_1[lVar3] = param_1[param_3 + -1];
-    lVar3 = param_3 + -1;
+  if ((lVar3 == lVar2) && ((_Bottom & 1U) == 0)) {
+    _First[lVar3] = _First[_Bottom + -1];
+    lVar3 = _Bottom + -1;
   }
-  if (param_2 < lVar3) {
+  if (_Hole < lVar3) {
     do {
       lVar2 = lVar3 + -1 >> 1;
-      if (s_transientsWorldMP.priorityList[*param_4].loadDistanceSq <=
-          s_transientsWorldMP.priorityList[param_1[lVar2]].loadDistanceSq) goto LAB_140455196;
-      param_1[lVar3] = param_1[lVar2];
+      if (s_transientsWorldMP.priorityList[*_Val].loadDistanceSq <=
+          s_transientsWorldMP.priorityList[_First[lVar2]].loadDistanceSq) goto LAB_140455196;
+      _First[lVar3] = _First[lVar2];
       lVar3 = lVar2;
-    } while (param_2 < lVar2);
-    param_1[lVar2] = *param_4;
+    } while (_Hole < lVar2);
+    _First[lVar2] = *_Val;
   }
   else {
 LAB_140455196:
-    param_1[lVar3] = *param_4;
+    _First[lVar3] = *_Val;
   }
   return;
 }
@@ -6122,42 +6130,42 @@ LAB_140455196:
 
 void __cdecl
 std::_Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,WorldTransientPriorityGraphOrder>
-          (uint *param_1,long64 param_2,long64 param_3,uint *param_4,
-          WorldTransientPriorityGraphOrder param_5)
+          (uint *_First,long64 _Hole,long64 _Bottom,uint *_Val,
+          WorldTransientPriorityGraphOrder _Pred)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   
-  lVar2 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar2 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar2) {
     lVar1 = lVar3 * 2 + 1;
-    if (s_transientsWorldMP.priorityDistXY[param_1[lVar3 * 2 + 1]] <=
-        s_transientsWorldMP.priorityDistXY[param_1[lVar3 * 2 + 2]]) {
+    if (s_transientsWorldMP.priorityDistXY[_First[lVar3 * 2 + 1]] <=
+        s_transientsWorldMP.priorityDistXY[_First[lVar3 * 2 + 2]]) {
       lVar1 = lVar3 * 2 + 2;
     }
-    param_1[lVar3] = param_1[lVar1];
+    _First[lVar3] = _First[lVar1];
     lVar3 = lVar1;
   }
-  if ((lVar3 == lVar2) && ((param_3 & 1U) == 0)) {
-    param_1[lVar3] = param_1[param_3 + -1];
-    lVar3 = param_3 + -1;
+  if ((lVar3 == lVar2) && ((_Bottom & 1U) == 0)) {
+    _First[lVar3] = _First[_Bottom + -1];
+    lVar3 = _Bottom + -1;
   }
-  if (param_2 < lVar3) {
+  if (_Hole < lVar3) {
     do {
       lVar2 = lVar3 + -1 >> 1;
-      if (s_transientsWorldMP.priorityDistXY[*param_4] <=
-          s_transientsWorldMP.priorityDistXY[param_1[lVar2]]) goto LAB_1404552ab;
-      param_1[lVar3] = param_1[lVar2];
+      if (s_transientsWorldMP.priorityDistXY[*_Val] <=
+          s_transientsWorldMP.priorityDistXY[_First[lVar2]]) goto LAB_1404552ab;
+      _First[lVar3] = _First[lVar2];
       lVar3 = lVar2;
-    } while (param_2 < lVar2);
-    param_1[lVar2] = *param_4;
+    } while (_Hole < lVar2);
+    _First[lVar2] = *_Val;
   }
   else {
 LAB_1404552ab:
-    param_1[lVar3] = *param_4;
+    _First[lVar3] = *_Val;
   }
   return;
 }
@@ -6329,10 +6337,10 @@ void __cdecl CL_TransientsWorldMP_ProcessFastfiles(void)
 {
   uint *puVar1;
   bool bVar2;
-  ushort uVar3;
+  ushort fileIndex;
+  uint worldMapIndex;
+  ulonglong uVar3;
   uint uVar4;
-  ulonglong uVar5;
-  uint uVar6;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -6355,41 +6363,41 @@ void __cdecl CL_TransientsWorldMP_ProcessFastfiles(void)
     if ((r_lockPvs->current).enabled == false) {
       CL_TransientsWorldMP_UpdateLoadAndUnloadDecisions();
       Sys_ProfBeginNamedEvent(0xffffffff,"CL_TransientsWorldMP_CheckForLoadCompletion");
-      uVar4 = 0;
-      uVar5 = 0;
+      worldMapIndex = 0;
+      uVar3 = 0;
       do {
-        uVar6 = 0x80000000 >> ((byte)uVar4 & 0x1f);
-        puVar1 = s_transientsWorldMP.loaded.array + (uVar5 >> 5);
-        if ((*puVar1 & uVar6) == 0) {
-          if (0x5ff < uVar4) {
+        uVar4 = 0x80000000 >> ((byte)worldMapIndex & 0x1f);
+        puVar1 = s_transientsWorldMP.loaded.array + (uVar3 >> 5);
+        if ((*puVar1 & uVar4) == 0) {
+          if (0x5ff < worldMapIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((s_transientsWorldMP.requested.array[uVar5 >> 5] & uVar6) != 0) {
-            uVar3 = CL_TransientsWorldMP_GetGridTransientMPIndex(uVar4);
-            if (uVar3 == 0) {
+          if ((s_transientsWorldMP.requested.array[uVar3 >> 5] & uVar4) != 0) {
+            fileIndex = CL_TransientsWorldMP_GetGridTransientMPIndex(worldMapIndex);
+            if (fileIndex == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                  ,0xb76,ASSERT_TYPE_ASSERT,"(mpIndex != MPINDEX_ALWAYSLOADED)","%s")
               ;
             }
-            bVar2 = CL_TransientsMP_IsLoadedByFileIndex(uVar3);
+            bVar2 = CL_TransientsMP_IsLoadedByFileIndex(fileIndex);
             if (bVar2) {
-              if (0x5ff < uVar4) {
+              if (0x5ff < worldMapIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "%s < %s\n\t%u, %u");
               }
-              *puVar1 = *puVar1 | uVar6;
+              *puVar1 = *puVar1 | uVar4;
             }
           }
         }
-        uVar4 = uVar4 + 1;
-        uVar5 = uVar5 + 1;
-      } while (uVar4 < 0x600);
+        worldMapIndex = worldMapIndex + 1;
+        uVar3 = uVar3 + 1;
+      } while (worldMapIndex < 0x600);
       Sys_ProfEndNamedEvent();
       if (s_transientsWorldMP.numStreamPositions != 0) {
         CL_TransientsWorldMP_UpdateAllVisibility();
@@ -6416,7 +6424,7 @@ void __cdecl CL_TransientsWorldMP_ProcessFastfiles(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_ResetGridStreaming(bool param_1)
+void __cdecl CL_TransientsWorldMP_ResetGridStreaming(bool useSplitscreenRadius)
 
 {
   dvar_t *pdVar1;
@@ -6438,7 +6446,7 @@ void __cdecl CL_TransientsWorldMP_ResetGridStreaming(bool param_1)
        (s_transientsWorldMP.finishedLoading != false)))))) {
     s_transientsWorldMP.numStreamPositions = 0;
     s_transientsWorldMP.radiusMultiplier = 1.0;
-    if (param_1) {
+    if (useSplitscreenRadius) {
       if (DCONST_DVARFLT_cl_transientWorldVisibleSplit2Multiplier == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6484,8 +6492,8 @@ void __cdecl CL_TransientsWorldMP_ResetGridStreaming(bool param_1)
 
 void __cdecl
 CL_TransientsWorldMP_GetFrustumPlanes
-          (cg_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,float param_5,float param_6,
-          vec4_t *param_7)
+          (cg_t *cgameGlob,vec3_t *currentPos,vec3_t *forwardDir,float farDistance,float fovXPadding
+          ,float fovYPadding,vec4_t *frustumPlanes)
 
 {
   vec4_t vVar1;
@@ -6508,28 +6516,28 @@ CL_TransientsWorldMP_GetFrustumPlanes
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_1b8;
-  R_SetCameraForView(&(param_1->refdef).view,(GfxCamera *)&local_168._s_1);
+  R_SetCameraForView(&(cgameGlob->refdef).view,(GfxCamera *)&local_168._s_1);
   fVar4 = atanf(local_138);
-  local_138 = tanf((fVar4 * 57.295776 + param_5) * 0.017453292);
+  local_138 = tanf((fVar4 * 57.295776 + fovXPadding) * 0.017453292);
   fVar4 = atanf(local_134);
-  local_134 = tanf((fVar4 * 57.295776 + param_6) * 0.017453292);
+  local_134 = tanf((fVar4 * 57.295776 + fovYPadding) * 0.017453292);
   MatrixForViewerOrthogonal(&local_168,&local_15c,&local_b8);
   InfinitePerspectiveMatrix(local_138,local_134,local_120,&local_f8);
   MatrixMultiply44Aligned(&local_b8,&local_f8,&local_78);
   R_FrustumClipPlanes((GfxMatrix *)&local_78._s_1,STANDARD_FRUSTUM_SIDE_PLANES,4,
-                      (DpvsPlane *)&param_7->_s_1);
+                      (DpvsPlane *)&frustumPlanes->_s_1);
   uVar5 = 0x80000000;
-  local_178.v[0] = param_4 * param_3->v[0] + param_2->v[0];
-  local_178.v[1] = param_4 * param_3->v[1] + param_2->v[1];
-  local_178.v[2] = param_4 * param_3->v[2] + param_2->v[2];
-  local_188.v[0] = -param_3->v[0];
-  local_188.v[2] = -param_3->v[2];
-  local_188.v[1] = -param_3->v[1];
+  local_178.v[0] = farDistance * forwardDir->v[0] + currentPos->v[0];
+  local_178.v[1] = farDistance * forwardDir->v[1] + currentPos->v[1];
+  local_178.v[2] = farDistance * forwardDir->v[2] + currentPos->v[2];
+  local_188.v[0] = -forwardDir->v[0];
+  local_188.v[2] = -forwardDir->v[2];
+  local_188.v[1] = -forwardDir->v[1];
   pvVar3 = PlaneFromPoint(&local_198,&local_178,&local_188);
   vVar1 = *pvVar3;
   auVar2 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
-  param_7[4] = vVar1;
-  *(uint *)((longlong)param_7 + 0x4c) = auVar2._0_4_ ^ uVar5;
+  frustumPlanes[4] = vVar1;
+  *(uint *)((longlong)frustumPlanes + 0x4c) = auVar2._0_4_ ^ uVar5;
   return;
 }
 
@@ -6577,25 +6585,26 @@ CL_TransientsWorldMP_GetFrustumPlanes
 
 void __cdecl
 CL_TransientsWorldMP_FillGridStreamingPosViewInfo
-          (LocalClientNum_t param_1,bool param_2,bool param_3,WorldStreamPosition *param_4)
+          (LocalClientNum_t localClientNum,bool streamRender,bool mainCamera,
+          WorldStreamPosition *worldStreamPos)
 
 {
-  BgWeaponMap *pBVar1;
-  undefined1 auVar2 [16];
+  BgWeaponMap *weaponMap;
+  undefined1 auVar1 [16];
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  ClientFov *pCVar5;
-  cg_t *pcVar6;
-  cg_t *pcVar7;
-  Weapon *pWVar8;
-  CgHandler *pCVar9;
-  bool bVar10;
+  ClientFov *pCVar4;
+  cg_t *pcVar5;
+  cg_t *cgameGlob;
+  Weapon *r_weapon;
+  CgHandler *handler;
+  bool isAlternate;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
-  playerState_s *ppVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
+  playerState_s *ps;
+  float fVar6;
+  float fVar7;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [16];
   undefined1 auStackY_d8 [32];
   float local_98;
   float local_94;
@@ -6603,162 +6612,160 @@ CL_TransientsWorldMP_FillGridStreamingPosViewInfo
   vec3_t local_80;
   undefined8 local_70;
   ulonglong local_60;
-  undefined1 auVar16 [64];
+  undefined1 auVar10 [64];
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (((cg_t::ms_allocatedCount <= (int)param_1) || (!param_2)) || (!param_3)) {
-    param_4->fovCurrent = 0.0;
-    param_4->fovLerpTarget = 0.0;
-    param_4->zoomVisibility = false;
-    param_4->zoomLoad = false;
-    param_4->viewDir = (vec2_t)0x0;
-    *(undefined8 *)&param_4->viewDir3D = 0;
-    (param_4->viewDir3D).v[2] = 0.0;
+  if (((cg_t::ms_allocatedCount <= (int)localClientNum) || (!streamRender)) || (!mainCamera)) {
+    worldStreamPos->fovCurrent = 0.0;
+    worldStreamPos->fovLerpTarget = 0.0;
+    worldStreamPos->zoomVisibility = false;
+    worldStreamPos->zoomLoad = false;
+    worldStreamPos->viewDir = (vec2_t)0x0;
+    *(undefined8 *)&worldStreamPos->viewDir3D = 0;
+    (worldStreamPos->viewDir3D).v[2] = 0.0;
     return;
   }
-  pCVar5 = CG_GetViewFovBySpace(&local_90,param_1,CG_FovSpace_Scene,true);
-  local_70._0_4_ = pCVar5->finalFov;
-  local_70._4_4_ = pCVar5->baseFov;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  ppVar11 = &pcVar6->predictedPlayerState;
-  if (ppVar11 == (playerState_s *)0x0) {
+  pCVar4 = CG_GetViewFovBySpace(&local_90,localClientNum,CG_FovSpace_Scene,true);
+  local_70._0_4_ = pCVar4->finalFov;
+  local_70._4_4_ = pCVar4->baseFov;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar5->predictedPlayerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0xc86,ASSERT_TYPE_ASSERT,"(predictedPlayerState)","%s");
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar1 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  bVar3 = BG_IsUsingOffhandGestureWeaponADSSupport(pBVar1,ppVar11);
-  if (bVar3) {
-    pWVar8 = BG_GetOffhandGestureWeapon(pBVar1,ppVar11);
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  bVar2 = BG_IsUsingOffhandGestureWeaponADSSupport(weaponMap,ps);
+  if (bVar2) {
+    r_weapon = BG_GetOffhandGestureWeapon(weaponMap,ps);
   }
   else {
-    pWVar8 = BG_GetCurrentWeaponForPlayer(pBVar1,ppVar11);
+    r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
   }
-  if (ppVar11 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
     this = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)0x728;
 LAB_14045ebc9:
-    if ((ppVar11 == (playerState_s *)0x0) ||
-       (((bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                  ::TestFlagInternal(this,ACTIVE,0x11), !bVar4 &&
-         ((ppVar11 == (playerState_s *)0x0 ||
-          (bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                   ::TestFlagInternal(this,ACTIVE,0x1b), !bVar4)))) || (bVar3))))
+    if ((ps == (playerState_s *)0x0) ||
+       (((bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                  ::TestFlagInternal(this,ACTIVE,0x11), !bVar3 &&
+         ((ps == (playerState_s *)0x0 ||
+          (bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                   ::TestFlagInternal(this,ACTIVE,0x1b), !bVar3)))) || (bVar2))))
     goto LAB_14045ebae;
-    bVar4 = true;
+    bVar3 = true;
   }
   else {
-    this = &(pcVar6->predictedPlayerState).weapCommon.weapFlags;
-    bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+    this = &(pcVar5->predictedPlayerState).weapCommon.weapFlags;
+    bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
             ::TestFlagInternal(this,ACTIVE,0x22);
-    if (!bVar4) goto LAB_14045ebc9;
+    if (!bVar3) goto LAB_14045ebc9;
 LAB_14045ebae:
-    bVar10 = false;
-    bVar4 = false;
-    if (bVar3) {
-      fVar12 = BG_GetOffhandAdsFrac(ppVar11);
+    isAlternate = false;
+    bVar3 = false;
+    if (bVar2) {
+      fVar6 = BG_GetOffhandAdsFrac(ps);
       goto LAB_14045ec0e;
     }
   }
-  bVar10 = bVar4;
-  fVar12 = (pcVar7->weaponPosFracAnimData).correctedWeaponPosFrac;
+  isAlternate = bVar3;
+  fVar6 = (cgameGlob->weaponPosFracAnimData).correctedWeaponPosFrac;
 LAB_14045ec0e:
-  BG_GetADSZoomInFracs(pBVar1,ppVar11,pWVar8,bVar10,false,&local_98,&local_94);
+  BG_GetADSZoomInFracs(weaponMap,ps,r_weapon,isAlternate,false,&local_98,&local_94);
   if ((local_98 == 0.0) && (local_94 == 0.0)) {
+    bVar2 = true;
     bVar3 = true;
-    bVar4 = true;
   }
   else {
-    fVar12 = CG_GetWeaponZoom(pcVar7,pWVar8,fVar12,CG_FovSpace_Scene);
-    fVar13 = Dvar_GetFloat_Internal_DebugName
-                       (DVARFLT_cl_transientWorldZoomCutoffLoad,"cl_transientWorldZoomCutoffLoad");
-    bVar3 = fVar13 <= fVar12;
-    fVar13 = Dvar_GetFloat_Internal_DebugName
-                       (DVARFLT_cl_transientWorldZoomCutoffVisibility,
-                        "cl_transientWorldZoomCutoffVisibility");
-    bVar4 = fVar13 <= fVar12;
+    fVar6 = CG_GetWeaponZoom(cgameGlob,r_weapon,fVar6,CG_FovSpace_Scene);
+    fVar7 = Dvar_GetFloat_Internal_DebugName
+                      (DVARFLT_cl_transientWorldZoomCutoffLoad,"cl_transientWorldZoomCutoffLoad");
+    bVar2 = fVar7 <= fVar6;
+    fVar7 = Dvar_GetFloat_Internal_DebugName
+                      (DVARFLT_cl_transientWorldZoomCutoffVisibility,
+                       "cl_transientWorldZoomCutoffVisibility");
+    bVar3 = fVar7 <= fVar6;
   }
-  AngleVectors(&param_4->angles,&local_80,(vec3_t *)0x0,(vec3_t *)0x0);
-  pCVar9 = CgHandler::getHandler(param_1);
-  fVar12 = BG_ADSZoomFov((BgHandler *)pCVar9,ppVar11,pWVar8,bVar10);
-  param_4->fovCurrent = (float)local_70;
-  param_4->fovLerpTarget = fVar12;
-  if ((!bVar4) ||
-     (fVar13 = Dvar_GetFloat_Internal_DebugName
-                         (DVARFLT_cl_transientWorldZoomVisibilityFovCutoff,
-                          "cl_transientWorldZoomVisibilityFovCutoff"), fVar13 < fVar12)) {
-    bVar4 = false;
-  }
-  else {
-    bVar4 = true;
-  }
-  param_4->zoomVisibility = bVar4;
+  AngleVectors(&worldStreamPos->angles,&local_80,(vec3_t *)0x0,(vec3_t *)0x0);
+  handler = CgHandler::getHandler(localClientNum);
+  fVar6 = BG_ADSZoomFov((BgHandler *)handler,ps,r_weapon,isAlternate);
+  worldStreamPos->fovCurrent = (float)local_70;
+  worldStreamPos->fovLerpTarget = fVar6;
   if ((!bVar3) ||
-     (fVar13 = Dvar_GetFloat_Internal_DebugName
-                         (DVARFLT_cl_transientWorldZoomLoadFovCutoff,
-                          "cl_transientWorldZoomLoadFovCutoff"), fVar13 < fVar12)) {
+     (fVar7 = Dvar_GetFloat_Internal_DebugName
+                        (DVARFLT_cl_transientWorldZoomVisibilityFovCutoff,
+                         "cl_transientWorldZoomVisibilityFovCutoff"), fVar7 < fVar6)) {
     bVar3 = false;
   }
   else {
     bVar3 = true;
   }
-  auVar16 = ZEXT464(0x3f800000);
-  auVar15 = auVar16._0_16_;
-  param_4->zoomLoad = bVar3;
-  if (param_4->zoomVisibility != false) {
-    bVar3 = Dvar_GetBool_Internal_DebugName
+  worldStreamPos->zoomVisibility = bVar3;
+  if ((!bVar2) ||
+     (fVar7 = Dvar_GetFloat_Internal_DebugName
+                        (DVARFLT_cl_transientWorldZoomLoadFovCutoff,
+                         "cl_transientWorldZoomLoadFovCutoff"), fVar7 < fVar6)) {
+    bVar2 = false;
+  }
+  else {
+    bVar2 = true;
+  }
+  auVar10 = ZEXT464(0x3f800000);
+  auVar9 = auVar10._0_16_;
+  worldStreamPos->zoomLoad = bVar2;
+  if (worldStreamPos->zoomVisibility != false) {
+    bVar2 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_cl_transientWorldZoomFixedDist,"cl_transientWorldZoomFixedDist");
-    if (bVar3) {
-      fVar12 = Dvar_GetFloat_Internal_DebugName
-                         (DVARFLT_cl_transientWorldZoomLOD0FixedDist,
-                          "cl_transientWorldZoomLOD0FixedDist");
-      param_4->zoomLODDist[0] = fVar12;
-      fVar12 = Dvar_GetFloat_Internal_DebugName
-                         (DVARFLT_cl_transientWorldZoomLOD1FixedDist,
-                          "cl_transientWorldZoomLOD1FixedDist");
+    if (bVar2) {
+      fVar6 = Dvar_GetFloat_Internal_DebugName
+                        (DVARFLT_cl_transientWorldZoomLOD0FixedDist,
+                         "cl_transientWorldZoomLOD0FixedDist");
+      worldStreamPos->zoomLODDist[0] = fVar6;
+      fVar6 = Dvar_GetFloat_Internal_DebugName
+                        (DVARFLT_cl_transientWorldZoomLOD1FixedDist,
+                         "cl_transientWorldZoomLOD1FixedDist");
     }
     else {
-      fVar13 = I_fclamp(fVar12,auVar16._0_4_,180.0);
-      fVar13 = 60.0 / fVar13;
-      fVar12 = Dvar_GetFloat_Internal_DebugName
-                         (DVARFLT_cl_transientWorldZoomLOD0Dist,"cl_transientWorldZoomLOD0Dist");
-      param_4->zoomLODDist[0] = fVar12 * fVar13;
-      fVar12 = Dvar_GetFloat_Internal_DebugName
-                         (DVARFLT_cl_transientWorldZoomLOD1Dist,"cl_transientWorldZoomLOD1Dist");
-      fVar12 = fVar12 * fVar13;
+      fVar7 = I_fclamp(fVar6,auVar10._0_4_,180.0);
+      fVar7 = 60.0 / fVar7;
+      fVar6 = Dvar_GetFloat_Internal_DebugName
+                        (DVARFLT_cl_transientWorldZoomLOD0Dist,"cl_transientWorldZoomLOD0Dist");
+      worldStreamPos->zoomLODDist[0] = fVar6 * fVar7;
+      fVar6 = Dvar_GetFloat_Internal_DebugName
+                        (DVARFLT_cl_transientWorldZoomLOD1Dist,"cl_transientWorldZoomLOD1Dist");
+      fVar6 = fVar6 * fVar7;
     }
-    param_4->zoomLODDist[1] = fVar12;
-    fVar12 = Dvar_GetFloat_Internal_DebugName
-                       (DVARFLT_cl_transientWorldZoomFovYPadding,"cl_transientWorldZoomFovYPadding")
-    ;
-    fVar13 = Dvar_GetFloat_Internal_DebugName
-                       (DVARFLT_cl_transientWorldZoomFovXPadding,"cl_transientWorldZoomFovXPadding")
-    ;
+    worldStreamPos->zoomLODDist[1] = fVar6;
+    fVar6 = Dvar_GetFloat_Internal_DebugName
+                      (DVARFLT_cl_transientWorldZoomFovYPadding,"cl_transientWorldZoomFovYPadding");
+    fVar7 = Dvar_GetFloat_Internal_DebugName
+                      (DVARFLT_cl_transientWorldZoomFovXPadding,"cl_transientWorldZoomFovXPadding");
     CL_TransientsWorldMP_GetFrustumPlanes
-              (pcVar7,&param_4->pos,&local_80,param_4->zoomLODDist[1],fVar13,fVar12,
-               param_4->frustumPlanes);
-    auVar15 = auVar16._0_16_;
+              (cgameGlob,&worldStreamPos->pos,&local_80,worldStreamPos->zoomLODDist[1],fVar7,fVar6,
+               worldStreamPos->frustumPlanes);
+    auVar9 = auVar10._0_16_;
   }
-  *(ulonglong *)&param_4->viewDir3D = CONCAT44(local_80.v[1],local_80.v[0]);
-  auVar14 = ZEXT416((uint)SQRT(local_80.v[0] * local_80.v[0] + local_80.v[1] * local_80.v[1]));
-  auVar2 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar14,auVar15,auVar2);
-  fVar12 = auVar15._0_4_ / auVar2._0_4_;
-  (param_4->viewDir3D).v[2] = local_80.v[2];
-  (param_4->viewDir).v[1] = local_80.v[1] * fVar12;
-  (param_4->viewDir).v[0] = local_80.v[0] * fVar12;
+  *(ulonglong *)&worldStreamPos->viewDir3D = CONCAT44(local_80.v[1],local_80.v[0]);
+  auVar8 = ZEXT416((uint)SQRT(local_80.v[0] * local_80.v[0] + local_80.v[1] * local_80.v[1]));
+  auVar1 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar8,auVar9,auVar1);
+  fVar6 = auVar9._0_4_ / auVar1._0_4_;
+  (worldStreamPos->viewDir3D).v[2] = local_80.v[2];
+  (worldStreamPos->viewDir).v[1] = local_80.v[1] * fVar6;
+  (worldStreamPos->viewDir).v[0] = local_80.v[0] * fVar6;
   return;
 }
 
@@ -6768,7 +6775,7 @@ LAB_14045ec0e:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_TransientsWorldMP_IsZoomLoadActive(LocalClientNum_t param_1)
+bool __cdecl CL_TransientsWorldMP_IsZoomLoadActive(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -6783,7 +6790,7 @@ bool __cdecl CL_TransientsWorldMP_IsZoomLoadActive(LocalClientNum_t param_1)
   uVar1 = 0;
   if (s_transientsWorldMP.numStreamPositions != 0) {
     do {
-      if ((s_transientsWorldMP.streamPositions[uVar1].localClientIndex == param_1) &&
+      if ((s_transientsWorldMP.streamPositions[uVar1].localClientIndex == localClientNum) &&
          (s_transientsWorldMP.streamPositions[uVar1].zoomLoad != false)) {
         return true;
       }
@@ -6804,8 +6811,8 @@ bool __cdecl CL_TransientsWorldMP_IsZoomLoadActive(LocalClientNum_t param_1)
 
 uint __cdecl
 CL_TransientsWorldMP_AddGridStreamingPosInternal
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,bool param_4,vec3_t *param_5,
-          bool param_6,bool param_7,float param_8)
+          (LocalClientNum_t localClientNum,vec3_t *pos,vec3_t *angles,bool streamRender,
+          vec3_t *velocity,bool mainCamera,bool nextCamera,float loadDist)
 
 {
   float fVar1;
@@ -6817,8 +6824,8 @@ CL_TransientsWorldMP_AddGridStreamingPosInternal
   ulonglong uVar7;
   ulonglong uVar8;
   longlong lVar9;
-  WorldStreamPosition *pWVar10;
-  undefined1 auVar11 [16];
+  WorldStreamPosition *worldStreamPos;
+  undefined1 auVar10 [16];
   
   uVar4 = s_transientsWorldMP.numStreamPositions;
   if (0xd < s_transientsWorldMP.numStreamPositions) {
@@ -6830,7 +6837,7 @@ CL_TransientsWorldMP_AddGridStreamingPosInternal
                        "s_transientsWorldMP.numStreamPositions doesn\'t index ARRAY_COUNT( s_transientsWorldMP.streamPositions )\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_6) && (param_7)) {
+  if ((mainCamera) && (nextCamera)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0xce6,ASSERT_TYPE_ASSERT,
@@ -6838,32 +6845,33 @@ CL_TransientsWorldMP_AddGridStreamingPosInternal
                        "Can\'t have both \'main\' and \'next\' cameras set");
   }
   uVar8 = (ulonglong)s_transientsWorldMP.numStreamPositions;
-  auVar11._0_4_ = -(param_8 * param_8);
-  auVar11._4_4_ = 0x80000000;
-  auVar11._8_4_ = 0x80000000;
-  auVar11._12_4_ = 0x80000000;
+  auVar10._0_4_ = -(loadDist * loadDist);
+  auVar10._4_4_ = 0x80000000;
+  auVar10._8_4_ = 0x80000000;
+  auVar10._12_4_ = 0x80000000;
   s_transientsWorldMP.numStreamPositions = s_transientsWorldMP.numStreamPositions + 1;
   lVar9 = uVar8 * 0x9c;
-  pWVar10 = s_transientsWorldMP.streamPositions + uVar8;
-  *(undefined8 *)&pWVar10->pos = *(undefined8 *)param_2;
-  s_transientsWorldMP.streamPositions[uVar8].pos.v[2] = param_2->v[2];
-  *(undefined8 *)&s_transientsWorldMP.streamPositions[uVar8].angles = *(undefined8 *)param_3;
-  fVar1 = param_3->v[2];
-  auVar3 = vcmpss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)param_8),2);
-  auVar3 = vblendvps_avx(auVar11,ZEXT416((uint)(param_8 * param_8)),auVar3);
+  worldStreamPos = s_transientsWorldMP.streamPositions + uVar8;
+  *(undefined8 *)&worldStreamPos->pos = *(undefined8 *)pos;
+  s_transientsWorldMP.streamPositions[uVar8].pos.v[2] = pos->v[2];
+  *(undefined8 *)&s_transientsWorldMP.streamPositions[uVar8].angles = *(undefined8 *)angles;
+  fVar1 = angles->v[2];
+  auVar3 = vcmpss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)loadDist),2);
+  auVar3 = vblendvps_avx(auVar10,ZEXT416((uint)(loadDist * loadDist)),auVar3);
   s_transientsWorldMP.streamPositions[uVar8].loadDistLimitSq = auVar3._0_4_;
   s_transientsWorldMP.streamPositions[uVar8].angles.v[2] = fVar1;
-  *(bool *)(lVar9 + 0x148d21964) = param_4;
-  *(bool *)(lVar9 + 0x148d21965) = param_6;
-  *(bool *)(lVar9 + 0x148d21966) = param_7;
-  s_transientsWorldMP.streamPositions[uVar8].localClientIndex = param_1;
+  *(bool *)(lVar9 + 0x148d21964) = streamRender;
+  *(bool *)(lVar9 + 0x148d21965) = mainCamera;
+  *(bool *)(lVar9 + 0x148d21966) = nextCamera;
+  s_transientsWorldMP.streamPositions[uVar8].localClientIndex = localClientNum;
   s_transientsWorldMP.streamPositions[uVar8].fallingHint = false;
-  CL_TransientsWorldMP_FillGridStreamingPosViewInfo(param_1,param_4,param_6,pWVar10);
+  CL_TransientsWorldMP_FillGridStreamingPosViewInfo
+            (localClientNum,streamRender,mainCamera,worldStreamPos);
   pdVar5 = DVARBOOL_cl_transientWorldStreamLookAheadEnabled;
-  if ((param_1 == LOCAL_CLIENT_0) && (param_6)) {
-    s_transientsWorldMP.lastVelocityClient0.v[0] = param_5->v[0];
-    s_transientsWorldMP.lastVelocityClient0.v[1] = param_5->v[1];
-    s_transientsWorldMP.lastVelocityClient0.v[2] = param_5->v[2];
+  if ((localClientNum == LOCAL_CLIENT_0) && (mainCamera)) {
+    s_transientsWorldMP.lastVelocityClient0.v[0] = velocity->v[0];
+    s_transientsWorldMP.lastVelocityClient0.v[1] = velocity->v[1];
+    s_transientsWorldMP.lastVelocityClient0.v[2] = velocity->v[2];
   }
   uVar7 = (ulonglong)s_transientsWorldMP.numStreamPositions;
   if (0xd < s_transientsWorldMP.numStreamPositions) {
@@ -6897,7 +6905,8 @@ CL_TransientsWorldMP_AddGridStreamingPosInternal
           return uVar4;
         }
         bVar6 = CL_TransientsWorldMP_AddVelocityHintPos_Internal
-                          (pWVar10,s_transientsWorldMP.streamPositions + uVar7,param_5,false);
+                          (worldStreamPos,s_transientsWorldMP.streamPositions + uVar7,velocity,false
+                          );
       }
       else {
         if (bVar6 != false) {
@@ -6913,7 +6922,8 @@ CL_TransientsWorldMP_AddGridStreamingPosInternal
           return uVar4;
         }
         bVar6 = CL_TransientsWorldMP_AddVelocityHintPos_Internal
-                          (pWVar10,s_transientsWorldMP.streamPositions + uVar7,param_5,true);
+                          (worldStreamPos,s_transientsWorldMP.streamPositions + uVar7,velocity,true)
+        ;
       }
       if (bVar6) {
         s_transientsWorldMP.numStreamPositions = s_transientsWorldMP.numStreamPositions + 1;
@@ -6937,25 +6947,25 @@ CL_TransientsWorldMP_AddGridStreamingPosInternal
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientNum_t param_1)
+void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientNum_t localClientNum)
 
 {
   WorldStreamPosition *pWVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
   bool bVar4;
-  BgWorldStreamingViewType BVar5;
-  BgWorldStreamingViewMode BVar6;
+  BgWorldStreamingViewType type;
+  BgWorldStreamingViewMode BVar5;
+  uint uVar6;
+  vec3_t *velocity;
+  vec3_t *angles;
+  vec3_t *pos;
   uint uVar7;
-  vec3_t *pvVar8;
-  vec3_t *pvVar9;
-  vec3_t *pvVar10;
-  uint uVar11;
-  bool *pbVar12;
-  StreamManualViewType SVar13;
-  ulonglong uVar14;
-  float fVar15;
-  float fVar16;
+  bool *pbVar8;
+  StreamManualViewType type_00;
+  ulonglong uVar9;
+  float loadDist;
+  float fVar10;
   ulonglong local_res10;
   undefined8 local_f8;
   undefined8 uStack_f0;
@@ -6992,13 +7002,13 @@ void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientN
      ((s_transientsWorldMP.listenServerStall == false &&
       (s_transientsWorldMP.finishedLoading != false)))) {
     local_res10 = 0;
-    fVar16 = 0.0;
+    fVar10 = 0.0;
     do {
-      SVar13 = (StreamManualViewType)local_res10;
-      fVar15 = fVar16;
-      bVar4 = CL_StreamViews_IsManualViewSet(SVar13,param_1);
+      type_00 = (StreamManualViewType)local_res10;
+      loadDist = fVar10;
+      bVar4 = CL_StreamViews_IsManualViewSet(type_00,localClientNum);
       pdVar2 = DCONST_DVARBOOL_cl_transientWorldIgnoreStreamHints;
-      fVar16 = fVar15;
+      fVar10 = loadDist;
       if (bVar4) {
         if (DCONST_DVARBOOL_cl_transientWorldIgnoreStreamHints == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7008,8 +7018,8 @@ void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientN
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldIgnoreStreamHints);
         pdVar3 = DCONST_DVARBOOL_cl_transientWorldLoadDistEnabled;
-        fVar16 = fVar15;
-        if (((pdVar2->current).enabled == false) || (SVar13 == CLIENT_CAMERA)) {
+        fVar10 = loadDist;
+        if (((pdVar2->current).enabled == false) || (type_00 == CLIENT_CAMERA)) {
           if (DCONST_DVARBOOL_cl_transientWorldLoadDistEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7018,8 +7028,8 @@ void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientN
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldLoadDistEnabled);
           if ((pdVar3->current).enabled != false) {
-            BVar5 = CG_WorldStreaming_ConvertManualViewTypeToViewType(SVar13);
-            fVar15 = CG_WorldStreaming_GetLoadDist(param_1,BVar5);
+            type = CG_WorldStreaming_ConvertManualViewTypeToViewType(type_00);
+            loadDist = CG_WorldStreaming_GetLoadDist(localClientNum,type);
             pdVar2 = DCONST_DVARFLT_cl_transientWorldLoadDistForceValue;
             if (DCONST_DVARFLT_cl_transientWorldLoadDistForceValue == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7029,7 +7039,7 @@ void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientN
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldLoadDistForceValue);
             pdVar3 = DCONST_DVARFLT_cl_transientWorldLoadDistForceValue;
-            if (fVar16 != (pdVar2->current).value) {
+            if (fVar10 != (pdVar2->current).value) {
               if (DCONST_DVARFLT_cl_transientWorldLoadDistForceValue == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -7037,19 +7047,19 @@ void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientN
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldLoadDistForceValue);
-              fVar15 = (float)(pdVar3->current).integer;
+              loadDist = (float)(pdVar3->current).integer;
             }
           }
-          pvVar8 = CL_StreamViews_GetManualViewVelocity(SVar13,param_1);
-          bVar4 = CL_StreamViews_GetManualViewStreamRender(SVar13,param_1);
-          pvVar9 = CL_StreamViews_GetManualViewAngles(SVar13,param_1);
-          pvVar10 = CL_StreamViews_GetManualViewOrigin(SVar13,param_1);
-          uVar7 = CL_TransientsWorldMP_AddGridStreamingPosInternal
-                            (param_1,pvVar10,pvVar9,bVar4,pvVar8,SVar13 == CLIENT_CAMERA,
-                             SVar13 == SERVER_CODE,fVar15);
-          BVar6 = CL_StreamViews_GetManualViewMode(SVar13,param_1);
+          velocity = CL_StreamViews_GetManualViewVelocity(type_00,localClientNum);
+          bVar4 = CL_StreamViews_GetManualViewStreamRender(type_00,localClientNum);
+          angles = CL_StreamViews_GetManualViewAngles(type_00,localClientNum);
+          pos = CL_StreamViews_GetManualViewOrigin(type_00,localClientNum);
+          uVar6 = CL_TransientsWorldMP_AddGridStreamingPosInternal
+                            (localClientNum,pos,angles,bVar4,velocity,type_00 == CLIENT_CAMERA,
+                             type_00 == SERVER_CODE,loadDist);
+          BVar5 = CL_StreamViews_GetManualViewMode(type_00,localClientNum);
           pdVar2 = DVARBOOL_cl_transientWorldFallingHintEnabled;
-          if ((SVar13 != CLIENT_CAMERA) && (BVar6 == PARACHUTE_FALL)) {
+          if ((type_00 != CLIENT_CAMERA) && (BVar5 == PARACHUTE_FALL)) {
             if (DVARBOOL_cl_transientWorldFallingHintEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7058,25 +7068,25 @@ void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientN
             }
             Dvar_CheckFrontendServerThread(DVARBOOL_cl_transientWorldFallingHintEnabled);
             if ((pdVar2->current).enabled != false) {
-              uVar14 = 0;
+              uVar9 = 0;
               if (s_transientsWorldMP.numStreamPositions != 0) {
-                pbVar12 = &s_transientsWorldMP.streamPositions[0].streamRender;
-                uVar11 = s_transientsWorldMP.numStreamPositions;
+                pbVar8 = &s_transientsWorldMP.streamPositions[0].streamRender;
+                uVar7 = s_transientsWorldMP.numStreamPositions;
                 do {
-                  if ((*(LocalClientNum_t *)(pbVar12 + -0x68) ==
-                       s_transientsWorldMP.streamPositions[uVar7].localClientIndex) &&
-                     (*pbVar12 != false)) {
-                    if (uVar14 == uVar7) {
+                  if ((*(LocalClientNum_t *)(pbVar8 + -0x68) ==
+                       s_transientsWorldMP.streamPositions[uVar6].localClientIndex) &&
+                     (*pbVar8 != false)) {
+                    if (uVar9 == uVar6) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                          ,0xd42,ASSERT_TYPE_ASSERT,"(baseIndex != index)","%s");
                     }
-                    pbVar12[5] = true;
-                    uVar11 = s_transientsWorldMP.numStreamPositions;
+                    pbVar8[5] = true;
+                    uVar7 = s_transientsWorldMP.numStreamPositions;
                   }
-                  uVar14 = uVar14 + 1;
-                  pbVar12 = pbVar12 + 0x9c;
-                } while (uVar14 < uVar11);
+                  uVar9 = uVar9 + 1;
+                  pbVar8 = pbVar8 + 0x9c;
+                } while (uVar9 < uVar7);
               }
             }
           }
@@ -7092,7 +7102,7 @@ void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientN
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldDebugHintPosActive);
     if ((pdVar2->current).enabled != false) {
-      uVar14 = (ulonglong)s_transientsWorldMP.numStreamPositions;
+      uVar9 = (ulonglong)s_transientsWorldMP.numStreamPositions;
       if (0xd < s_transientsWorldMP.numStreamPositions) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -7104,39 +7114,38 @@ void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientN
       }
       memset(&local_f8,0,0x9c);
       pdVar2 = DCONST_DVARVEC3_cl_transientWorldDebugHintPos;
-      *(undefined8 *)&s_transientsWorldMP.streamPositions[uVar14].pos = local_f8;
-      *(undefined8 *)((longlong)&s_transientsWorldMP.streamPositions[uVar14].pos + 8) = uStack_f0;
-      *(undefined8 *)((longlong)&s_transientsWorldMP.streamPositions[uVar14].angles + 4) = uStack_e8
-      ;
-      s_transientsWorldMP.streamPositions[uVar14].viewDir = vStack_e0;
-      *(undefined8 *)&s_transientsWorldMP.streamPositions[uVar14].viewDir3D = local_d8;
-      *(undefined8 *)((longlong)&s_transientsWorldMP.streamPositions[uVar14].viewDir3D + 8) =
+      *(undefined8 *)&s_transientsWorldMP.streamPositions[uVar9].pos = local_f8;
+      *(undefined8 *)((longlong)&s_transientsWorldMP.streamPositions[uVar9].pos + 8) = uStack_f0;
+      *(undefined8 *)((longlong)&s_transientsWorldMP.streamPositions[uVar9].angles + 4) = uStack_e8;
+      s_transientsWorldMP.streamPositions[uVar9].viewDir = vStack_e0;
+      *(undefined8 *)&s_transientsWorldMP.streamPositions[uVar9].viewDir3D = local_d8;
+      *(undefined8 *)((longlong)&s_transientsWorldMP.streamPositions[uVar9].viewDir3D + 8) =
            uStack_d0;
-      s_transientsWorldMP.streamPositions[uVar14].fovCurrent = (float)(undefined4)uStack_c8;
-      s_transientsWorldMP.streamPositions[uVar14].fovLerpTarget = (float)uStack_c8._4_4_;
-      *(undefined8 *)s_transientsWorldMP.streamPositions[uVar14].zoomLODDist = uStack_c0;
-      *(undefined8 *)s_transientsWorldMP.streamPositions[uVar14].frustumPlanes = local_b8;
-      *(undefined8 *)((longlong)s_transientsWorldMP.streamPositions[uVar14].frustumPlanes + 8) =
+      s_transientsWorldMP.streamPositions[uVar9].fovCurrent = (float)(undefined4)uStack_c8;
+      s_transientsWorldMP.streamPositions[uVar9].fovLerpTarget = (float)uStack_c8._4_4_;
+      *(undefined8 *)s_transientsWorldMP.streamPositions[uVar9].zoomLODDist = uStack_c0;
+      *(undefined8 *)s_transientsWorldMP.streamPositions[uVar9].frustumPlanes = local_b8;
+      *(undefined8 *)((longlong)s_transientsWorldMP.streamPositions[uVar9].frustumPlanes + 8) =
            uStack_b0;
-      *(undefined8 *)(s_transientsWorldMP.streamPositions[uVar14].frustumPlanes + 1) = uStack_a8;
-      *(undefined8 *)((longlong)s_transientsWorldMP.streamPositions[uVar14].frustumPlanes + 0x18) =
+      *(undefined8 *)(s_transientsWorldMP.streamPositions[uVar9].frustumPlanes + 1) = uStack_a8;
+      *(undefined8 *)((longlong)s_transientsWorldMP.streamPositions[uVar9].frustumPlanes + 0x18) =
            uStack_a0;
-      *(undefined8 *)(s_transientsWorldMP.streamPositions[uVar14].frustumPlanes + 2) = local_98;
-      *(undefined8 *)((longlong)s_transientsWorldMP.streamPositions[uVar14].frustumPlanes + 0x28) =
+      *(undefined8 *)(s_transientsWorldMP.streamPositions[uVar9].frustumPlanes + 2) = local_98;
+      *(undefined8 *)((longlong)s_transientsWorldMP.streamPositions[uVar9].frustumPlanes + 0x28) =
            uStack_90;
-      *(undefined8 *)(s_transientsWorldMP.streamPositions[uVar14].frustumPlanes + 3) = uStack_88;
-      *(undefined8 *)((longlong)s_transientsWorldMP.streamPositions[uVar14].frustumPlanes + 0x38) =
+      *(undefined8 *)(s_transientsWorldMP.streamPositions[uVar9].frustumPlanes + 3) = uStack_88;
+      *(undefined8 *)((longlong)s_transientsWorldMP.streamPositions[uVar9].frustumPlanes + 0x38) =
            uStack_80;
-      *(undefined8 *)(s_transientsWorldMP.streamPositions[uVar14].frustumPlanes + 4) = local_78;
-      *(undefined8 *)((longlong)s_transientsWorldMP.streamPositions[uVar14].frustumPlanes + 0x48) =
+      *(undefined8 *)(s_transientsWorldMP.streamPositions[uVar9].frustumPlanes + 4) = local_78;
+      *(undefined8 *)((longlong)s_transientsWorldMP.streamPositions[uVar9].frustumPlanes + 0x48) =
            uStack_70;
-      pWVar1 = s_transientsWorldMP.streamPositions + uVar14;
+      pWVar1 = s_transientsWorldMP.streamPositions + uVar9;
       pWVar1->loadDistLimitSq = (float)(undefined4)local_68;
       pWVar1->streamRender = (bool)local_68._4_1_;
       pWVar1->mainCamera = (bool)local_68._5_1_;
       pWVar1->nextCamera = (bool)local_68._6_1_;
       pWVar1->zoomVisibility = (bool)local_68._7_1_;
-      pWVar1 = s_transientsWorldMP.streamPositions + uVar14;
+      pWVar1 = s_transientsWorldMP.streamPositions + uVar9;
       pWVar1->zoomLoad = (bool)(undefined1)local_60;
       pWVar1->fallingHint = (bool)local_60._1_1_;
       *(undefined2 *)&pWVar1->field_0x9a = local_60._2_2_;
@@ -7147,10 +7156,10 @@ void __cdecl CL_TransientsWorldMP_SetGridStreamingClientStreamViews(LocalClientN
                           );
       }
       Dvar_CheckFrontendServerThread(pdVar2);
-      s_transientsWorldMP.streamPositions[uVar14].pos.v[0] = (float)(pdVar2->current).integer;
-      s_transientsWorldMP.streamPositions[uVar14].pos.v[1] =
+      s_transientsWorldMP.streamPositions[uVar9].pos.v[0] = (float)(pdVar2->current).integer;
+      s_transientsWorldMP.streamPositions[uVar9].pos.v[1] =
            *(float *)((longlong)&pdVar2->current + 4);
-      s_transientsWorldMP.streamPositions[uVar14].pos.v[2] =
+      s_transientsWorldMP.streamPositions[uVar9].pos.v[2] =
            *(float *)((longlong)&pdVar2->current + 8);
       s_transientsWorldMP.numStreamPositions = s_transientsWorldMP.numStreamPositions + 1;
     }
@@ -7189,7 +7198,7 @@ bool __cdecl CL_TransientsWorldMP_HasLobbyStreamPositions(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_AddLobbyStreamPositions(vec3_t *param_1)
+void __cdecl CL_TransientsWorldMP_AddLobbyStreamPositions(vec3_t *pos)
 
 {
   ulonglong uVar1;
@@ -7204,8 +7213,8 @@ void __cdecl CL_TransientsWorldMP_AddLobbyStreamPositions(vec3_t *param_1)
                        "s_transientsWorldMP.lobbyStreamPosCount doesn\'t index ARRAY_COUNT( s_transientsWorldMP.lobbyStreamPos )\n\t%i not in [0, %i)"
                       );
   }
-  *(undefined8 *)(s_transientsWorldMP.lobbyStreamPos + uVar1) = *(undefined8 *)param_1;
-  *(float *)((longlong)s_transientsWorldMP.lobbyStreamPos + uVar1 * 0xc + 8) = param_1->v[2];
+  *(undefined8 *)(s_transientsWorldMP.lobbyStreamPos + uVar1) = *(undefined8 *)pos;
+  *(float *)((longlong)s_transientsWorldMP.lobbyStreamPos + uVar1 * 0xc + 8) = pos->v[2];
   s_transientsWorldMP.lobbyStreamPosCount = s_transientsWorldMP.lobbyStreamPosCount + 1;
   return;
 }
@@ -7217,7 +7226,7 @@ void __cdecl CL_TransientsWorldMP_AddLobbyStreamPositions(vec3_t *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl CL_TransientsWorldMP_GetLobbyStreamPositions(vec3_t *param_1,uint param_2)
+uint __cdecl CL_TransientsWorldMP_GetLobbyStreamPositions(vec3_t *outPos,uint outPosSize)
 
 {
   longlong lVar1;
@@ -7227,26 +7236,26 @@ uint __cdecl CL_TransientsWorldMP_GetLobbyStreamPositions(vec3_t *param_1,uint p
   pdVar2 = DCONST_DVARVEC3_cl_transientWorldLoadDefaultPos;
   if (s_transientsWorldMP.lobbyStreamPosCount != 0) {
     uVar3 = 0;
-    if (param_2 != 0) {
-      lVar1 = -(longlong)param_1;
+    if (outPosSize != 0) {
+      lVar1 = -(longlong)outPos;
       do {
         if (s_transientsWorldMP.lobbyStreamPosCount <= uVar3) {
           return uVar3;
         }
-        *(undefined8 *)param_1 = *(undefined8 *)(lVar1 + 0x148d3b44c + (longlong)param_1);
+        *(undefined8 *)outPos = *(undefined8 *)(lVar1 + 0x148d3b44c + (longlong)outPos);
         uVar3 = uVar3 + 1;
-        param_1->v[2] = *(float *)(lVar1 + 0x148d3b454 + (longlong)param_1);
-        param_1 = param_1 + 1;
-      } while (uVar3 < param_2);
+        outPos->v[2] = *(float *)(lVar1 + 0x148d3b454 + (longlong)outPos);
+        outPos = outPos + 1;
+      } while (uVar3 < outPosSize);
     }
     return 0;
   }
-  if (param_2 != 0) {
+  if (outPosSize != 0) {
     if (DCONST_DVARVEC3_cl_transientWorldLoadDefaultPos != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARVEC3_cl_transientWorldLoadDefaultPos);
-      param_1->v[0] = (float)(pdVar2->current).integer;
-      param_1->v[1] = *(float *)((longlong)&pdVar2->current + 4);
-      param_1->v[2] = *(float *)((longlong)&pdVar2->current + 8);
+      outPos->v[0] = (float)(pdVar2->current).integer;
+      outPos->v[1] = *(float *)((longlong)&pdVar2->current + 4);
+      outPos->v[2] = *(float *)((longlong)&pdVar2->current + 8);
       return 1;
     }
                     /* WARNING: Subroutine does not return */
@@ -7277,7 +7286,7 @@ uint __cdecl CL_TransientsWorldMP_GetLobbyStreamPositions(vec3_t *param_1,uint p
 
 bool __cdecl
 CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
-          (LocalClientNum_t param_1,vec3_t *param_2)
+          (LocalClientNum_t localClientNum,vec3_t *visPos)
 
 {
   int iVar1;
@@ -7291,11 +7300,11 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
   uint uVar9;
   uint uVar10;
   uint uVar11;
-  uint uVar12;
-  float *pfVar13;
+  uint baseTransientIndex;
+  float *pfVar12;
+  float fVar13;
   float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_1228 [32];
   vec3_t local_11d8;
   vec3_t local_11c8;
@@ -7311,9 +7320,9 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0xdb3,ASSERT_TYPE_ASSERT,"(CL_TransientsWorldMP_IsActive())","%s");
   }
-  fVar14 = CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(0);
-  fVar14 = fVar14 * s_transientsWorldMP.radiusMultiplier;
-  fVar15 = CL_TransientsWorldMP_GetVisibilityRadius(1,param_2);
+  fVar13 = CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(0);
+  fVar13 = fVar13 * s_transientsWorldMP.radiusMultiplier;
+  fVar14 = CL_TransientsWorldMP_GetVisibilityRadius(1,visPos);
   pdVar4 = DCONST_DVARFLT_cl_transientWorldStreamSyncRadiusMulLv0;
   if (DCONST_DVARFLT_cl_transientWorldStreamSyncRadiusMulLv0 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7322,19 +7331,19 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldStreamSyncRadiusMulLv0);
   pdVar5 = DCONST_DVARFLT_cl_transientWorldStreamSyncRadiusMulLv1;
-  local_11b0.visRadius[0] = fVar14 * (pdVar4->current).value;
-  auVar16 = ZEXT464((uint)local_11b0.visRadius[0]);
+  local_11b0.visRadius[0] = fVar13 * (pdVar4->current).value;
+  auVar15 = ZEXT464((uint)local_11b0.visRadius[0]);
   if (DCONST_DVARFLT_cl_transientWorldStreamSyncRadiusMulLv1 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldStreamSyncRadiusMulLv1);
-  auVar3 = vmaxss_avx(ZEXT416((uint)(fVar15 * (pdVar5->current).value)),auVar16._0_16_);
+  auVar3 = vmaxss_avx(ZEXT416((uint)(fVar14 * (pdVar5->current).value)),auVar15._0_16_);
   local_11b0.visRadius[1] = auVar3._0_4_;
-  CL_TransientsWorldMP_GetWorldStreamParamsInternal(&local_11b0,param_2);
+  CL_TransientsWorldMP_GetWorldStreamParamsInternal(&local_11b0,visPos);
   pdVar4 = DCONST_DVARINT_cl_transientWorldOverlayStreamSyncTimeout;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0xdb8,ASSERT_TYPE_ASSERT,
@@ -7351,25 +7360,27 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldOverlayStreamSyncTimeout);
   iVar1 = (pdVar4->current).integer;
   iVar7 = Sys_Milliseconds();
-  *&s_transientsWorldMP.streamSyncDraw[(int)param_1].params.visZMultipliers =
+  *&s_transientsWorldMP.streamSyncDraw[(int)localClientNum].params.visZMultipliers =
        local_11b0.visZMultipliers;
-  *(ulonglong *)s_transientsWorldMP.streamSyncDraw[(int)param_1].params.visRadius =
+  *(ulonglong *)s_transientsWorldMP.streamSyncDraw[(int)localClientNum].params.visRadius =
        CONCAT44(local_11b0.visRadius[1],local_11b0.visRadius[0]);
-  *&s_transientsWorldMP.streamSyncDraw[(int)param_1].params.visRadiusSqs = local_11b0.visRadiusSqs;
-  s_transientsWorldMP.streamSyncDraw[(int)param_1].params.lod0HintRadiusSq =
+  *&s_transientsWorldMP.streamSyncDraw[(int)localClientNum].params.visRadiusSqs =
+       local_11b0.visRadiusSqs;
+  s_transientsWorldMP.streamSyncDraw[(int)localClientNum].params.lod0HintRadiusSq =
        local_11b0.lod0HintRadiusSq;
-  s_transientsWorldMP.streamSyncDraw[(int)param_1].params.visHintRadius[0] =
+  s_transientsWorldMP.streamSyncDraw[(int)localClientNum].params.visHintRadius[0] =
        local_11b0.visHintRadius[0];
-  *(undefined8 *)(s_transientsWorldMP.streamSyncDraw[(int)param_1].params.visHintRadius + 1) =
-       local_11b0._32_8_;
-  *(ulonglong *)(s_transientsWorldMP.streamSyncDraw[(int)param_1].params.visHintRadiusSqs + 1) =
+  *(undefined8 *)(s_transientsWorldMP.streamSyncDraw[(int)localClientNum].params.visHintRadius + 1)
+       = local_11b0._32_8_;
+  *(ulonglong *)
+   (s_transientsWorldMP.streamSyncDraw[(int)localClientNum].params.visHintRadiusSqs + 1) =
        CONCAT44(local_11b0.visRadiusMax,local_11b0.visHintRadiusSqs[1]);
-  s_transientsWorldMP.streamSyncDraw[(int)param_1].requestEndTime = iVar7 + iVar1;
-  s_transientsWorldMP.streamSyncDraw[(int)param_1].params.visRadiusMaxSq = local_11b0.visRadiusMaxSq
-  ;
-  s_transientsWorldMP.streamSyncDraw[(int)param_1].pos.v[0] = param_2->v[0];
-  s_transientsWorldMP.streamSyncDraw[(int)param_1].pos.v[1] = param_2->v[1];
-  s_transientsWorldMP.streamSyncDraw[(int)param_1].pos.v[2] = param_2->v[2];
+  s_transientsWorldMP.streamSyncDraw[(int)localClientNum].requestEndTime = iVar7 + iVar1;
+  s_transientsWorldMP.streamSyncDraw[(int)localClientNum].params.visRadiusMaxSq =
+       local_11b0.visRadiusMaxSq;
+  s_transientsWorldMP.streamSyncDraw[(int)localClientNum].pos.v[0] = visPos->v[0];
+  s_transientsWorldMP.streamSyncDraw[(int)localClientNum].pos.v[1] = visPos->v[1];
+  s_transientsWorldMP.streamSyncDraw[(int)localClientNum].pos.v[2] = visPos->v[2];
   if (s_transientsWorldMP.worldGridInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -7389,11 +7400,11 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
   local_1088 = (byte *)0x0;
   SpatialPartition_Tree_SphereIterator::Init
             ((SpatialPartition_Tree_SphereIterator *)local_1160,
-             (s_transientsWorldMP.worldGridInfo)->transientWorldGridSpatial,param_2,
+             (s_transientsWorldMP.worldGridInfo)->transientWorldGridSpatial,visPos,
              local_11b0.visRadiusMax);
   bVar6 = SpatialPartition_Tree_SphereIterator::Advance
                     ((SpatialPartition_Tree_SphereIterator *)local_1160);
-  fVar14 = local_11b0.visRadiusMaxSq;
+  fVar13 = local_11b0.visRadiusMaxSq;
   if (bVar6) {
     do {
       if (local_1160._208_8_ == 0) {
@@ -7418,7 +7429,7 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
                              ,0x15,ASSERT_TYPE_ASSERT,"(m_leafIndex < m_currentNode->childCount)",
                              "%s");
         }
-        uVar12 = *(uint *)(local_1088 + (local_1160._192_8_ & 0xffffffff) * 4 + 4);
+        baseTransientIndex = *(uint *)(local_1088 + (local_1160._192_8_ & 0xffffffff) * 4 + 4);
       }
       else {
         if (*(uint *)(local_1160._208_8_ + 0x14) <= (uint)local_1160._200_4_) {
@@ -7427,15 +7438,17 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
                              ,0x1a,ASSERT_TYPE_ASSERT,
                              "(m_alwaysIndex < m_spatialTree->alwaysListLength)","%s");
         }
-        uVar12 = *(uint *)(*(longlong *)(local_1160._208_8_ + 8) +
-                          (ulonglong)(uint)local_1160._200_4_ * 4);
+        baseTransientIndex =
+             *(uint *)(*(longlong *)(local_1160._208_8_ + 8) +
+                      (ulonglong)(uint)local_1160._200_4_ * 4);
       }
-      if (uVar12 == 0) {
+      if (baseTransientIndex == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                            ,0xdc8,ASSERT_TYPE_ASSERT,"(baseTransientIndex > 0)","%s");
       }
-      if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <= uVar12) {
+      if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount <= baseTransientIndex)
+      {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                            ,0xdc9,ASSERT_TYPE_ASSERT,
@@ -7445,18 +7458,24 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
                           );
       }
       pBVar2 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds;
-      local_11c8.v[0] = pBVar2[uVar12].midPoint.v[0] - pBVar2[uVar12].halfSize.v[0];
-      local_11c8.v[1] = pBVar2[uVar12].midPoint.v[1] - pBVar2[uVar12].halfSize.v[1];
-      local_11c8.v[2] = pBVar2[uVar12].midPoint.v[2] - pBVar2[uVar12].halfSize.v[2];
-      local_11bc.v[0] = pBVar2[uVar12].midPoint.v[0] + pBVar2[uVar12].halfSize.v[0];
-      local_11bc.v[1] = pBVar2[uVar12].halfSize.v[1] + pBVar2[uVar12].midPoint.v[1];
-      local_11bc.v[2] = pBVar2[uVar12].halfSize.v[2] + pBVar2[uVar12].midPoint.v[2];
-      PointToClosestAABBPoint(&local_11c8,&local_11bc,param_2,&local_11d8);
-      fVar15 = local_11d8.v[0] * local_11d8.v[0] + local_11d8.v[1] * local_11d8.v[1] +
+      local_11c8.v[0] =
+           pBVar2[baseTransientIndex].midPoint.v[0] - pBVar2[baseTransientIndex].halfSize.v[0];
+      local_11c8.v[1] =
+           pBVar2[baseTransientIndex].midPoint.v[1] - pBVar2[baseTransientIndex].halfSize.v[1];
+      local_11c8.v[2] =
+           pBVar2[baseTransientIndex].midPoint.v[2] - pBVar2[baseTransientIndex].halfSize.v[2];
+      local_11bc.v[0] =
+           pBVar2[baseTransientIndex].midPoint.v[0] + pBVar2[baseTransientIndex].halfSize.v[0];
+      local_11bc.v[1] =
+           pBVar2[baseTransientIndex].halfSize.v[1] + pBVar2[baseTransientIndex].midPoint.v[1];
+      local_11bc.v[2] =
+           pBVar2[baseTransientIndex].halfSize.v[2] + pBVar2[baseTransientIndex].midPoint.v[2];
+      PointToClosestAABBPoint(&local_11c8,&local_11bc,visPos,&local_11d8);
+      fVar14 = local_11d8.v[0] * local_11d8.v[0] + local_11d8.v[1] * local_11d8.v[1] +
                local_11d8.v[2] * local_11d8.v[2];
-      if (fVar15 <= fVar14) {
-        puVar8 = CL_TransientsWorldMP_GetHighLODLookups(uVar12);
-        pfVar13 = local_11b0.visRadiusSqs;
+      if (fVar14 <= fVar13) {
+        puVar8 = CL_TransientsWorldMP_GetHighLODLookups(baseTransientIndex);
+        pfVar12 = local_11b0.visRadiusSqs;
         uVar11 = 0;
         do {
           pdVar4 = DCONST_DVARINT_cl_transientWorldLimitVisibleLOD;
@@ -7467,8 +7486,8 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldLimitVisibleLOD);
-          if (((pdVar4->current).integer <= (int)uVar11) && (fVar15 <= *pfVar13)) {
-            uVar9 = uVar12;
+          if (((pdVar4->current).integer <= (int)uVar11) && (fVar14 <= *pfVar12)) {
+            uVar9 = baseTransientIndex;
             if (uVar11 != 0) {
               uVar9 = (uint)puVar8[uVar11 - 1];
             }
@@ -7493,7 +7512,7 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
             }
           }
           uVar11 = uVar11 + 1;
-          pfVar13 = pfVar13 + 1;
+          pfVar12 = pfVar12 + 1;
         } while (uVar11 < 2);
       }
       bVar6 = SpatialPartition_Tree_SphereIterator::Advance
@@ -7510,7 +7529,8 @@ CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-CL_TransientsWorldMP_HasGridStreamingCompletedForPosition(LocalClientNum_t param_1,vec3_t *param_2)
+CL_TransientsWorldMP_HasGridStreamingCompletedForPosition
+          (LocalClientNum_t localClientNum,vec3_t *pos)
 
 {
   bool bVar1;
@@ -7521,7 +7541,7 @@ CL_TransientsWorldMP_HasGridStreamingCompletedForPosition(LocalClientNum_t param
                        ,0xde5,ASSERT_TYPE_ASSERT,"(CL_TransientsWorldMP_IsActive())","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"CL_TransientsWorldMP_HasGridStreamingCompletedForPosition");
-  bVar1 = CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded(param_1,param_2);
+  bVar1 = CL_TransientsWorldMP_AreAllRequestedZonesNearPositionLoaded(localClientNum,pos);
   Sys_ProfEndNamedEvent();
   return bVar1;
 }
@@ -7537,10 +7557,10 @@ void __cdecl CL_TransientsWorldMP_OnFrontendPreload(void)
 
 {
   bool bVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  ushort *puVar5;
+  uint worldIndex;
+  ulonglong uVar2;
+  uint uVar3;
+  ushort *puVar4;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -7561,34 +7581,34 @@ void __cdecl CL_TransientsWorldMP_OnFrontendPreload(void)
        (s_transientsWorldMP.lobbyPreloadStopped == false)) &&
       ((s_transientsWorldMP.listenServerStall == false &&
        (s_transientsWorldMP.finishedLoading != false)))))) {
+    worldIndex = 0;
     uVar2 = 0;
-    uVar3 = 0;
-    puVar5 = s_transientsWorldMP.transientToMPIndexMapping;
+    puVar4 = s_transientsWorldMP.transientToMPIndexMapping;
     do {
-      if (*puVar5 != 0) {
-        if (0x5ff < uVar2) {
+      if (*puVar4 != 0) {
+        if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        uVar4 = 0x80000000 >> ((byte)uVar2 & 0x1f);
-        if ((s_transientsWorldMP.requested.array[uVar3 >> 5] & uVar4) != 0) {
-          if (0x5ff < uVar2) {
+        uVar3 = 0x80000000 >> ((byte)worldIndex & 0x1f);
+        if ((s_transientsWorldMP.requested.array[uVar2 >> 5] & uVar3) != 0) {
+          if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((s_transientsWorldMP.loaded.array[uVar3 >> 5] & uVar4) == 0) {
-            CL_TransientsWorldMP_UnloadIndex(uVar2);
+          if ((s_transientsWorldMP.loaded.array[uVar2 >> 5] & uVar3) == 0) {
+            CL_TransientsWorldMP_UnloadIndex(worldIndex);
           }
         }
       }
+      worldIndex = worldIndex + 1;
       uVar2 = uVar2 + 1;
-      uVar3 = uVar3 + 1;
-      puVar5 = puVar5 + 1;
-    } while (uVar2 < 0x600);
+      puVar4 = puVar4 + 1;
+    } while (worldIndex < 0x600);
     s_transientsWorldMP.preloadingBackToFE = true;
     CL_TransientsWorldMP_ProcessFastfiles();
   }
@@ -7606,9 +7626,9 @@ void __cdecl CL_TransientsWorldMP_CancelInFlightLoads(void)
 {
   bool bVar1;
   ulonglong uVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  uint uVar5;
+  uint worldIndex;
+  ulonglong uVar3;
+  uint uVar4;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -7616,27 +7636,27 @@ void __cdecl CL_TransientsWorldMP_CancelInFlightLoads(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0xe0d,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
+  worldIndex = 0;
   uVar3 = 0;
-  uVar4 = 0;
   do {
-    uVar2 = uVar4 >> 5;
-    uVar5 = 0x80000000 >> ((byte)uVar3 & 0x1f);
-    if ((s_transientsWorldMP.loaded.array[uVar2] & uVar5) == 0) {
-      if (0x5ff < uVar3) {
+    uVar2 = uVar3 >> 5;
+    uVar4 = 0x80000000 >> ((byte)worldIndex & 0x1f);
+    if ((s_transientsWorldMP.loaded.array[uVar2] & uVar4) == 0) {
+      if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((s_transientsWorldMP.requested.array[uVar2] & uVar5) != 0) {
-        CL_TransientsWorldMP_UnloadIndex(uVar3);
-        if (0x5ff < uVar3) {
+      if ((s_transientsWorldMP.requested.array[uVar2] & uVar4) != 0) {
+        CL_TransientsWorldMP_UnloadIndex(worldIndex);
+        if (0x5ff < worldIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((s_transientsWorldMP.requested.array[uVar2] & uVar5) != 0) {
+        if ((s_transientsWorldMP.requested.array[uVar2] & uVar4) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                              ,0xe15,ASSERT_TYPE_ASSERT,
@@ -7644,9 +7664,9 @@ void __cdecl CL_TransientsWorldMP_CancelInFlightLoads(void)
         }
       }
     }
+    worldIndex = worldIndex + 1;
     uVar3 = uVar3 + 1;
-    uVar4 = uVar4 + 1;
-    if (0x5ff < uVar3) {
+    if (0x5ff < worldIndex) {
       return;
     }
   } while( true );
@@ -7995,44 +8015,45 @@ void __cdecl CL_TransientsWorldMP_ErrorCleanup(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_TransientsWorldMP_AnyTilesVisibleAtLOD(LocalClientNum_t param_1,uint param_2)
+bool __cdecl
+CL_TransientsWorldMP_AnyTilesVisibleAtLOD(LocalClientNum_t localClientNum,uint lodLevel)
 
 {
   uint uVar1;
   ushort *puVar2;
+  uint baseTransientIndex;
   uint uVar3;
-  uint uVar4;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0xebc,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 < 2) {
-    uVar3 = 1;
+  if (lodLevel < 2) {
+    baseTransientIndex = 1;
     uVar1 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookupCount /
             (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount;
     if (1 < uVar1) {
       do {
-        puVar2 = CL_TransientsWorldMP_GetHighLODLookups(uVar3);
-        uVar4 = uVar3;
-        if (param_2 != 0) {
-          uVar4 = (uint)puVar2[param_2 - 1];
+        puVar2 = CL_TransientsWorldMP_GetHighLODLookups(baseTransientIndex);
+        uVar3 = baseTransientIndex;
+        if (lodLevel != 0) {
+          uVar3 = (uint)puVar2[lodLevel - 1];
         }
-        if (0x5ff < uVar4) {
+        if (0x5ff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((*(uint *)((longlong)(int)param_1 * 0xc0 + 0x148d222e0 + (ulonglong)(uVar4 >> 5) * 4) &
-            0x80000000U >> ((byte)uVar4 & 0x1f)) != 0) {
+        if ((*(uint *)((longlong)(int)localClientNum * 0xc0 + 0x148d222e0 +
+                      (ulonglong)(uVar3 >> 5) * 4) & 0x80000000U >> ((byte)uVar3 & 0x1f)) != 0) {
           return true;
         }
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < uVar1);
+        baseTransientIndex = baseTransientIndex + 1;
+      } while (baseTransientIndex < uVar1);
     }
     return false;
   }
@@ -8052,10 +8073,10 @@ bool __cdecl CL_TransientsWorldMP_AnyTilesVisibleAtLOD(LocalClientNum_t param_1,
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_TransientsWorldMP_IsLOD0(uint param_1)
+bool __cdecl CL_TransientsWorldMP_IsLOD0(uint transientIndex)
 
 {
-  if ((param_1 != 0) && (s_transientsWorldMP.worldGridInfo != (TransientInfo *)0x0)) {
+  if ((transientIndex != 0) && (s_transientsWorldMP.worldGridInfo != (TransientInfo *)0x0)) {
     if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -8063,8 +8084,9 @@ bool __cdecl CL_TransientsWorldMP_IsLOD0(uint param_1)
                          "(s_transientsWorldMP.worldGridInfo->transientWorldGridHighLodCount)","%s")
       ;
     }
-    return param_1 < (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookupCount /
-                     (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount;
+    return transientIndex <
+           (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodLookupCount /
+           (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount;
   }
   return false;
 }
@@ -8074,10 +8096,10 @@ bool __cdecl CL_TransientsWorldMP_IsLOD0(uint param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl CL_TransientsWorldMP_GetLODFileCount(uint param_1)
+uint __cdecl CL_TransientsWorldMP_GetLODFileCount(uint lodLevel)
 
 {
-  if (2 < param_1) {
+  if (2 < lodLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0xeeb,ASSERT_TYPE_ASSERT,
@@ -8086,7 +8108,7 @@ uint __cdecl CL_TransientsWorldMP_GetLODFileCount(uint param_1)
                        "lodLevel doesn\'t index ARRAY_COUNT( s_transientsWorldMP.lodFileCount )\n\t%i not in [0, %i)"
                       );
   }
-  return (uint)s_transientsWorldMP.lodFileCount[param_1];
+  return (uint)s_transientsWorldMP.lodFileCount[lodLevel];
 }
 
 
@@ -8171,29 +8193,29 @@ CL_TransientsWorldMP_TransientChangedVisibleIterator::Advance
 
 void __cdecl
 std::_Med3_unchecked<unsigned_short_*,WorldStreamOrderSort>
-          (ushort *param_1,ushort *param_2,ushort *param_3,WorldStreamOrderSort param_4)
+          (ushort *_First,ushort *_Mid,ushort *_Last,WorldStreamOrderSort _Pred)
 
 {
   ushort uVar1;
   ulonglong uVar2;
   
-  uVar1 = *param_2;
+  uVar1 = *_Mid;
   uVar2 = (ulonglong)uVar1;
   if (s_transientsWorldMP.priorityList[uVar2].loadDistanceSq <
-      s_transientsWorldMP.priorityList[*param_1].loadDistanceSq) {
-    *param_2 = *param_1;
-    *param_1 = uVar1;
-    uVar2 = (ulonglong)*param_2;
+      s_transientsWorldMP.priorityList[*_First].loadDistanceSq) {
+    *_Mid = *_First;
+    *_First = uVar1;
+    uVar2 = (ulonglong)*_Mid;
   }
-  uVar1 = *param_3;
+  uVar1 = *_Last;
   if (s_transientsWorldMP.priorityList[uVar1].loadDistanceSq <
       s_transientsWorldMP.priorityList[uVar2].loadDistanceSq) {
-    *param_3 = (ushort)uVar2;
-    *param_2 = uVar1;
+    *_Last = (ushort)uVar2;
+    *_Mid = uVar1;
     if (s_transientsWorldMP.priorityList[uVar1].loadDistanceSq <
-        s_transientsWorldMP.priorityList[*param_1].loadDistanceSq) {
-      *param_2 = *param_1;
-      *param_1 = uVar1;
+        s_transientsWorldMP.priorityList[*_First].loadDistanceSq) {
+      *_Mid = *_First;
+      *_First = uVar1;
     }
   }
   return;
@@ -8206,26 +8228,26 @@ std::_Med3_unchecked<unsigned_short_*,WorldStreamOrderSort>
 
 void __cdecl
 std::_Med3_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
-          (uint *param_1,uint *param_2,uint *param_3,WorldTransientPriorityGraphOrder param_4)
+          (uint *_First,uint *_Mid,uint *_Last,WorldTransientPriorityGraphOrder _Pred)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = *param_2;
+  uVar1 = *_Mid;
   uVar2 = (ulonglong)uVar1;
-  if (s_transientsWorldMP.priorityDistXY[uVar2] < s_transientsWorldMP.priorityDistXY[*param_1]) {
-    *param_2 = *param_1;
-    *param_1 = uVar1;
-    uVar2 = (ulonglong)*param_2;
+  if (s_transientsWorldMP.priorityDistXY[uVar2] < s_transientsWorldMP.priorityDistXY[*_First]) {
+    *_Mid = *_First;
+    *_First = uVar1;
+    uVar2 = (ulonglong)*_Mid;
   }
-  uVar1 = *param_3;
+  uVar1 = *_Last;
   if (s_transientsWorldMP.priorityDistXY[uVar1] < s_transientsWorldMP.priorityDistXY[uVar2]) {
-    *param_3 = (uint)uVar2;
-    *param_2 = uVar1;
-    if (s_transientsWorldMP.priorityDistXY[uVar1] < s_transientsWorldMP.priorityDistXY[*param_1]) {
-      *param_2 = *param_1;
-      *param_1 = uVar1;
+    *_Last = (uint)uVar2;
+    *_Mid = uVar1;
+    if (s_transientsWorldMP.priorityDistXY[uVar1] < s_transientsWorldMP.priorityDistXY[*_First]) {
+      *_Mid = *_First;
+      *_First = uVar1;
     }
   }
   return;
@@ -8278,35 +8300,34 @@ std::_Partition_by_median_guess_unchecked<unsigned_short_*,WorldStreamOrderSort>
   ushort *puVar7;
   ushort *puVar8;
   ushort *puVar9;
+  ushort *_Mid;
   ushort *puVar10;
-  ushort *puVar11;
   
-  puVar10 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 2);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 2);
   lVar4 = (longlong)param_2 + (-2 - (longlong)param_1) >> 1;
   if (lVar4 < 0x29) {
-    _Med3_unchecked<unsigned_short_*,WorldStreamOrderSort>(param_1,puVar10,param_2 + -1,param_3);
+    _Med3_unchecked<unsigned_short_*,WorldStreamOrderSort>(param_1,_Mid,param_2 + -1,param_3);
   }
   else {
     lVar4 = lVar4 + 1 >> 3;
     _Med3_unchecked<unsigned_short_*,WorldStreamOrderSort>
               (param_1,param_1 + lVar4,param_1 + lVar4 * 2,param_3);
-    _Med3_unchecked<unsigned_short_*,WorldStreamOrderSort>
-              (puVar10 + -lVar4,puVar10,puVar10 + lVar4,param_3);
+    _Med3_unchecked<unsigned_short_*,WorldStreamOrderSort>(_Mid + -lVar4,_Mid,_Mid + lVar4,param_3);
     _Med3_unchecked<unsigned_short_*,WorldStreamOrderSort>
               (param_2 + lVar4 * -2 + -1,param_2 + (-1 - lVar4),param_2 + -1,param_3);
     _Med3_unchecked<unsigned_short_*,WorldStreamOrderSort>
-              (param_1 + lVar4,puVar10,param_2 + (-1 - lVar4),param_3);
+              (param_1 + lVar4,_Mid,param_2 + (-1 - lVar4),param_3);
   }
-  puVar7 = puVar10 + 1;
-  for (; param_1 < puVar10; puVar10 = puVar10 + -1) {
-    fVar1 = s_transientsWorldMP.priorityList[puVar10[-1]].loadDistanceSq;
-    fVar2 = s_transientsWorldMP.priorityList[*puVar10].loadDistanceSq;
+  puVar7 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    fVar1 = s_transientsWorldMP.priorityList[_Mid[-1]].loadDistanceSq;
+    fVar2 = s_transientsWorldMP.priorityList[*_Mid].loadDistanceSq;
     if ((fVar1 < fVar2) || (fVar2 < fVar1)) break;
   }
   puVar8 = puVar7;
-  puVar11 = puVar10;
+  puVar10 = _Mid;
   if (puVar7 < param_2) {
-    fVar1 = s_transientsWorldMP.priorityList[*puVar10].loadDistanceSq;
+    fVar1 = s_transientsWorldMP.priorityList[*_Mid].loadDistanceSq;
     do {
       fVar2 = s_transientsWorldMP.priorityList[*puVar7].loadDistanceSq;
       puVar8 = puVar7;
@@ -8316,13 +8337,13 @@ std::_Partition_by_median_guess_unchecked<unsigned_short_*,WorldStreamOrderSort>
     } while (puVar7 < param_2);
   }
 LAB_140454875:
-  puVar6 = puVar10;
+  puVar6 = _Mid;
   puVar9 = puVar8;
   if (puVar8 < param_2) {
     if (7 < ((longlong)param_2 + (1 - (longlong)puVar8) & 0xfffffffffffffffeU)) {
       puVar5 = puVar8 + 2;
       do {
-        fVar1 = s_transientsWorldMP.priorityList[*puVar11].loadDistanceSq;
+        fVar1 = s_transientsWorldMP.priorityList[*puVar10].loadDistanceSq;
         fVar2 = s_transientsWorldMP.priorityList[*puVar8].loadDistanceSq;
         if (fVar2 <= fVar1) {
           puVar9 = puVar8;
@@ -8336,7 +8357,7 @@ LAB_140454875:
         }
         puVar9 = puVar5 + -1;
         fVar1 = s_transientsWorldMP.priorityList[puVar5[-1]].loadDistanceSq;
-        fVar2 = s_transientsWorldMP.priorityList[*puVar11].loadDistanceSq;
+        fVar2 = s_transientsWorldMP.priorityList[*puVar10].loadDistanceSq;
         if (fVar1 <= fVar2) {
           if (fVar1 < fVar2) goto joined_r0x0001404549fd;
           if (puVar7 != puVar9) {
@@ -8346,7 +8367,7 @@ LAB_140454875:
           }
           puVar7 = puVar7 + 1;
         }
-        fVar1 = s_transientsWorldMP.priorityList[*puVar11].loadDistanceSq;
+        fVar1 = s_transientsWorldMP.priorityList[*puVar10].loadDistanceSq;
         fVar2 = s_transientsWorldMP.priorityList[*puVar5].loadDistanceSq;
         if (fVar2 <= fVar1) {
           puVar9 = puVar5;
@@ -8360,7 +8381,7 @@ LAB_140454875:
         }
         puVar9 = puVar5 + 1;
         fVar1 = s_transientsWorldMP.priorityList[puVar5[1]].loadDistanceSq;
-        fVar2 = s_transientsWorldMP.priorityList[*puVar11].loadDistanceSq;
+        fVar2 = s_transientsWorldMP.priorityList[*puVar10].loadDistanceSq;
         if (fVar1 <= fVar2) {
           if (fVar1 < fVar2) goto joined_r0x0001404549fd;
           if (puVar7 != puVar9) {
@@ -8375,7 +8396,7 @@ LAB_140454875:
       } while (puVar8 < param_2 + -3);
     }
     for (; puVar9 = puVar8, puVar8 < param_2; puVar8 = puVar8 + 1) {
-      fVar1 = s_transientsWorldMP.priorityList[*puVar11].loadDistanceSq;
+      fVar1 = s_transientsWorldMP.priorityList[*puVar10].loadDistanceSq;
       fVar2 = s_transientsWorldMP.priorityList[*puVar8].loadDistanceSq;
       if (fVar2 <= fVar1) {
         if (fVar2 < fVar1) break;
@@ -8390,59 +8411,59 @@ LAB_140454875:
   }
 joined_r0x0001404549fd:
   do {
-    if (puVar10 <= param_1) break;
+    if (_Mid <= param_1) break;
     puVar6 = puVar6 + -1;
     fVar1 = s_transientsWorldMP.priorityList[*puVar6].loadDistanceSq;
-    fVar2 = s_transientsWorldMP.priorityList[*puVar11].loadDistanceSq;
+    fVar2 = s_transientsWorldMP.priorityList[*puVar10].loadDistanceSq;
     if (fVar2 <= fVar1) {
       if (fVar2 < fVar1) break;
-      puVar11 = puVar11 + -1;
-      if (puVar11 != puVar6) {
-        uVar3 = *puVar11;
-        *puVar11 = *puVar6;
+      puVar10 = puVar10 + -1;
+      if (puVar10 != puVar6) {
+        uVar3 = *puVar10;
+        *puVar10 = *puVar6;
         *puVar6 = uVar3;
       }
     }
-    puVar10 = puVar10 + -1;
+    _Mid = _Mid + -1;
   } while( true );
-  if (puVar10 == param_1) {
+  if (_Mid == param_1) {
     if (puVar9 == param_2) {
-      __return_storage_ptr__->first = puVar11;
+      __return_storage_ptr__->first = puVar10;
       __return_storage_ptr__->second = puVar7;
       return __return_storage_ptr__;
     }
     if (puVar7 != puVar9) {
-      uVar3 = *puVar11;
-      *puVar11 = *puVar7;
+      uVar3 = *puVar10;
+      *puVar10 = *puVar7;
       *puVar7 = uVar3;
     }
     puVar7 = puVar7 + 1;
-    uVar3 = *puVar11;
-    *puVar11 = *puVar9;
+    uVar3 = *puVar10;
+    *puVar10 = *puVar9;
     *puVar9 = uVar3;
     puVar8 = puVar9 + 1;
-    puVar11 = puVar11 + 1;
+    puVar10 = puVar10 + 1;
   }
   else {
-    puVar10 = puVar10 + -1;
+    _Mid = _Mid + -1;
     if (puVar9 == param_2) {
-      puVar11 = puVar11 + -1;
-      if (puVar10 != puVar11) {
-        uVar3 = *puVar10;
-        *puVar10 = *puVar11;
-        *puVar11 = uVar3;
+      puVar10 = puVar10 + -1;
+      if (_Mid != puVar10) {
+        uVar3 = *_Mid;
+        *_Mid = *puVar10;
+        *puVar10 = uVar3;
       }
       puVar8 = puVar7 + -1;
       puVar7 = puVar7 + -1;
-      uVar3 = *puVar11;
-      *puVar11 = *puVar8;
+      uVar3 = *puVar10;
+      *puVar10 = *puVar8;
       *puVar7 = uVar3;
       puVar8 = puVar9;
     }
     else {
       uVar3 = *puVar9;
-      *puVar9 = *puVar10;
-      *puVar10 = uVar3;
+      *puVar9 = *_Mid;
+      *_Mid = uVar3;
       puVar8 = puVar9 + 1;
     }
   }
@@ -8467,57 +8488,56 @@ std::_Partition_by_median_guess_unchecked<unsigned_int_*,WorldTransientPriorityG
   uint *puVar5;
   uint *puVar6;
   uint *puVar7;
+  uint *_Mid;
   uint *puVar8;
-  uint *puVar9;
   
-  puVar8 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
   lVar2 = (longlong)param_2 + (-4 - (longlong)param_1) >> 2;
   if (lVar2 < 0x29) {
     _Med3_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
-              (param_1,puVar8,param_2 + -1,param_3);
+              (param_1,_Mid,param_2 + -1,param_3);
   }
   else {
     lVar2 = lVar2 + 1 >> 3;
     _Med3_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
               (param_1,param_1 + lVar2,param_1 + lVar2 * 2,param_3);
     _Med3_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
-              (puVar8 + -lVar2,puVar8,puVar8 + lVar2,param_3);
+              (_Mid + -lVar2,_Mid,_Mid + lVar2,param_3);
     _Med3_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
               (param_2 + lVar2 * -2 + -1,param_2 + (-1 - lVar2),param_2 + -1,param_3);
     _Med3_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
-              (param_1 + lVar2,puVar8,param_2 + (-1 - lVar2),param_3);
+              (param_1 + lVar2,_Mid,param_2 + (-1 - lVar2),param_3);
   }
-  puVar5 = puVar8 + 1;
-  for (; param_1 < puVar8; puVar8 = puVar8 + -1) {
-    if ((s_transientsWorldMP.priorityDistXY[puVar8[-1]] <
-         s_transientsWorldMP.priorityDistXY[*puVar8]) ||
-       (s_transientsWorldMP.priorityDistXY[*puVar8] < s_transientsWorldMP.priorityDistXY[puVar8[-1]]
-       )) break;
+  puVar5 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    if ((s_transientsWorldMP.priorityDistXY[_Mid[-1]] < s_transientsWorldMP.priorityDistXY[*_Mid])
+       || (s_transientsWorldMP.priorityDistXY[*_Mid] < s_transientsWorldMP.priorityDistXY[_Mid[-1]])
+       ) break;
   }
   puVar6 = puVar5;
-  puVar9 = puVar8;
+  puVar8 = _Mid;
   if (puVar5 < param_2) {
     do {
       puVar6 = puVar5;
-      if ((s_transientsWorldMP.priorityDistXY[*puVar5] < s_transientsWorldMP.priorityDistXY[*puVar8]
-          ) || (s_transientsWorldMP.priorityDistXY[*puVar8] <
-                s_transientsWorldMP.priorityDistXY[*puVar5])) break;
+      if ((s_transientsWorldMP.priorityDistXY[*puVar5] < s_transientsWorldMP.priorityDistXY[*_Mid])
+         || (s_transientsWorldMP.priorityDistXY[*_Mid] < s_transientsWorldMP.priorityDistXY[*puVar5]
+            )) break;
       puVar5 = puVar5 + 1;
       puVar6 = puVar5;
     } while (puVar5 < param_2);
   }
 LAB_140454d76:
-  puVar4 = puVar8;
+  puVar4 = _Mid;
   puVar7 = puVar6;
   if (puVar6 < param_2) {
     if (0xf < ((longlong)param_2 + (3 - (longlong)puVar6) & 0xfffffffffffffffcU)) {
       puVar3 = puVar6 + 2;
       do {
         if (s_transientsWorldMP.priorityDistXY[*puVar6] <=
-            s_transientsWorldMP.priorityDistXY[*puVar9]) {
+            s_transientsWorldMP.priorityDistXY[*puVar8]) {
           puVar7 = puVar6;
           if (s_transientsWorldMP.priorityDistXY[*puVar6] <
-              s_transientsWorldMP.priorityDistXY[*puVar9]) goto joined_r0x000140454ee6;
+              s_transientsWorldMP.priorityDistXY[*puVar8]) goto joined_r0x000140454ee6;
           if (puVar5 != puVar6) {
             uVar1 = *puVar5;
             *puVar5 = *puVar6;
@@ -8527,9 +8547,9 @@ LAB_140454d76:
         }
         puVar7 = puVar3 + -1;
         if (s_transientsWorldMP.priorityDistXY[puVar3[-1]] <=
-            s_transientsWorldMP.priorityDistXY[*puVar9]) {
+            s_transientsWorldMP.priorityDistXY[*puVar8]) {
           if (s_transientsWorldMP.priorityDistXY[puVar3[-1]] <
-              s_transientsWorldMP.priorityDistXY[*puVar9]) goto joined_r0x000140454ee6;
+              s_transientsWorldMP.priorityDistXY[*puVar8]) goto joined_r0x000140454ee6;
           if (puVar5 != puVar7) {
             uVar1 = *puVar5;
             *puVar5 = puVar3[-1];
@@ -8538,10 +8558,10 @@ LAB_140454d76:
           puVar5 = puVar5 + 1;
         }
         if (s_transientsWorldMP.priorityDistXY[*puVar3] <=
-            s_transientsWorldMP.priorityDistXY[*puVar9]) {
+            s_transientsWorldMP.priorityDistXY[*puVar8]) {
           puVar7 = puVar3;
           if (s_transientsWorldMP.priorityDistXY[*puVar3] <
-              s_transientsWorldMP.priorityDistXY[*puVar9]) goto joined_r0x000140454ee6;
+              s_transientsWorldMP.priorityDistXY[*puVar8]) goto joined_r0x000140454ee6;
           if (puVar5 != puVar3) {
             uVar1 = *puVar5;
             *puVar5 = *puVar3;
@@ -8551,9 +8571,9 @@ LAB_140454d76:
         }
         puVar7 = puVar3 + 1;
         if (s_transientsWorldMP.priorityDistXY[puVar3[1]] <=
-            s_transientsWorldMP.priorityDistXY[*puVar9]) {
+            s_transientsWorldMP.priorityDistXY[*puVar8]) {
           if (s_transientsWorldMP.priorityDistXY[puVar3[1]] <
-              s_transientsWorldMP.priorityDistXY[*puVar9]) goto joined_r0x000140454ee6;
+              s_transientsWorldMP.priorityDistXY[*puVar8]) goto joined_r0x000140454ee6;
           if (puVar5 != puVar7) {
             uVar1 = *puVar5;
             *puVar5 = puVar3[1];
@@ -8566,10 +8586,10 @@ LAB_140454d76:
       } while (puVar6 < param_2 + -3);
     }
     for (; puVar7 = puVar6, puVar6 < param_2; puVar6 = puVar6 + 1) {
-      if (s_transientsWorldMP.priorityDistXY[*puVar6] <= s_transientsWorldMP.priorityDistXY[*puVar9]
+      if (s_transientsWorldMP.priorityDistXY[*puVar6] <= s_transientsWorldMP.priorityDistXY[*puVar8]
          ) {
         if (s_transientsWorldMP.priorityDistXY[*puVar6] <
-            s_transientsWorldMP.priorityDistXY[*puVar9]) break;
+            s_transientsWorldMP.priorityDistXY[*puVar8]) break;
         if (puVar5 != puVar6) {
           uVar1 = *puVar5;
           *puVar5 = *puVar6;
@@ -8581,59 +8601,59 @@ LAB_140454d76:
   }
 joined_r0x000140454ee6:
   do {
-    if (puVar8 <= param_1) break;
+    if (_Mid <= param_1) break;
     puVar4 = puVar4 + -1;
-    if (s_transientsWorldMP.priorityDistXY[*puVar9] <= s_transientsWorldMP.priorityDistXY[*puVar4])
+    if (s_transientsWorldMP.priorityDistXY[*puVar8] <= s_transientsWorldMP.priorityDistXY[*puVar4])
     {
-      if (s_transientsWorldMP.priorityDistXY[*puVar9] < s_transientsWorldMP.priorityDistXY[*puVar4])
+      if (s_transientsWorldMP.priorityDistXY[*puVar8] < s_transientsWorldMP.priorityDistXY[*puVar4])
       break;
-      puVar9 = puVar9 + -1;
-      if (puVar9 != puVar4) {
-        uVar1 = *puVar9;
-        *puVar9 = *puVar4;
+      puVar8 = puVar8 + -1;
+      if (puVar8 != puVar4) {
+        uVar1 = *puVar8;
+        *puVar8 = *puVar4;
         *puVar4 = uVar1;
       }
     }
-    puVar8 = puVar8 + -1;
+    _Mid = _Mid + -1;
   } while( true );
-  if (puVar8 == param_1) {
+  if (_Mid == param_1) {
     if (puVar7 == param_2) {
-      __return_storage_ptr__->first = puVar9;
+      __return_storage_ptr__->first = puVar8;
       __return_storage_ptr__->second = puVar5;
       return __return_storage_ptr__;
     }
     if (puVar5 != puVar7) {
-      uVar1 = *puVar9;
-      *puVar9 = *puVar5;
+      uVar1 = *puVar8;
+      *puVar8 = *puVar5;
       *puVar5 = uVar1;
     }
-    uVar1 = *puVar9;
+    uVar1 = *puVar8;
     puVar5 = puVar5 + 1;
-    *puVar9 = *puVar7;
+    *puVar8 = *puVar7;
     *puVar7 = uVar1;
     puVar6 = puVar7 + 1;
-    puVar9 = puVar9 + 1;
+    puVar8 = puVar8 + 1;
   }
   else {
-    puVar8 = puVar8 + -1;
+    _Mid = _Mid + -1;
     if (puVar7 == param_2) {
-      puVar9 = puVar9 + -1;
-      if (puVar8 != puVar9) {
-        uVar1 = *puVar8;
-        *puVar8 = *puVar9;
-        *puVar9 = uVar1;
+      puVar8 = puVar8 + -1;
+      if (_Mid != puVar8) {
+        uVar1 = *_Mid;
+        *_Mid = *puVar8;
+        *puVar8 = uVar1;
       }
       puVar6 = puVar5 + -1;
       puVar5 = puVar5 + -1;
-      uVar1 = *puVar9;
-      *puVar9 = *puVar6;
+      uVar1 = *puVar8;
+      *puVar8 = *puVar6;
       *puVar5 = uVar1;
       puVar6 = puVar7;
     }
     else {
       uVar1 = *puVar7;
-      *puVar7 = *puVar8;
-      *puVar8 = uVar1;
+      *puVar7 = *_Mid;
+      *_Mid = uVar1;
       puVar6 = puVar7 + 1;
     }
   }
@@ -8651,7 +8671,7 @@ joined_r0x000140454ee6:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CellState __cdecl CL_TransientsWorldMP_GetCellState(uint param_1)
+CellState __cdecl CL_TransientsWorldMP_GetCellState(uint transientIndex)
 
 {
   uint uVar1;
@@ -8663,34 +8683,34 @@ CellState __cdecl CL_TransientsWorldMP_GetCellState(uint param_1)
   uint uVar7;
   uint *puVar8;
   
-  if (param_1 == 0) {
+  if (transientIndex == 0) {
     return Missing;
   }
   if (((!s_transientsWorldMP.ignoreTransientSkip) &&
-      (param_1 < ((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount)) &&
+      (transientIndex < ((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount)) &&
      (bVar2 = bitarray_base<bitarray_dynamic>::testBit
                         ((bitarray_base<bitarray_dynamic> *)
-                         &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,param_1), bVar2)
-     ) {
+                         &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,transientIndex),
+     bVar2)) {
     return Missing;
   }
-  if (0x5ff < param_1) {
+  if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar1 = param_1 >> 5;
-  uVar7 = 0x80000000 >> ((byte)param_1 & 0x1f);
+  uVar1 = transientIndex >> 5;
+  uVar7 = 0x80000000 >> ((byte)transientIndex & 0x1f);
   if ((s_transientsWorldMP.missingModelTransients.array[uVar1] & uVar7) == 0) {
-    if (0x5ff < param_1) {
+    if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
     if ((s_transientsWorldMP.requested.array[uVar1] & uVar7) == 0) {
-      if (0x5ff < param_1) {
+      if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -8705,19 +8725,20 @@ CellState __cdecl CL_TransientsWorldMP_GetCellState(uint param_1)
       puVar8 = s_transientsWorldMP.visibleCurrent[0].array + uVar1;
       uVar5 = uVar6;
       do {
-        if (0x5ff < param_1) {
+        if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
         if ((*puVar8 & uVar7) != 0) {
-          if ((((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount <= param_1) ||
+          if ((((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount <=
+               transientIndex) ||
              (bVar2 = bitarray_base<bitarray_dynamic>::testBit
                                 ((bitarray_base<bitarray_dynamic> *)
-                                 &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,param_1)
-             , !bVar2)) {
-            if (0x5ff < param_1) {
+                                 &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,
+                                 transientIndex), !bVar2)) {
+            if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -8726,7 +8747,7 @@ CellState __cdecl CL_TransientsWorldMP_GetCellState(uint param_1)
             if ((s_transientsWorldMP.fallingHinted.array[uVar1] & uVar7) != 0) {
               return VisibleFalling;
             }
-            bVar2 = Stream_TransientZoneStreamingQualitySufficient(param_1);
+            bVar2 = Stream_TransientZoneStreamingQualitySufficient(transientIndex);
             return VisibleBadQuality - bVar2;
           }
           goto LAB_14045f7e8;
@@ -8734,7 +8755,7 @@ CellState __cdecl CL_TransientsWorldMP_GetCellState(uint param_1)
         uVar5 = uVar5 + 1;
         puVar8 = puVar8 + 0x30;
       } while (uVar5 < 2);
-      if (0x5ff < param_1) {
+      if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -8743,7 +8764,7 @@ CellState __cdecl CL_TransientsWorldMP_GetCellState(uint param_1)
       if ((s_transientsWorldMP.loaded.array[uVar1] & uVar7) != 0) {
         puVar8 = s_transientsWorldMP.visibleHint[0].array + uVar1;
         while( true ) {
-          if (0x5ff < param_1) {
+          if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -8752,7 +8773,7 @@ CellState __cdecl CL_TransientsWorldMP_GetCellState(uint param_1)
           if ((puVar8[-0x60] & uVar7) != 0) {
             return WantVisiblity;
           }
-          if (0x5ff < param_1) {
+          if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -8765,10 +8786,10 @@ CellState __cdecl CL_TransientsWorldMP_GetCellState(uint param_1)
             return Loaded;
           }
         }
-        bVar2 = Stream_TransientZoneStreamingQualitySufficient(param_1);
+        bVar2 = Stream_TransientZoneStreamingQualitySufficient(transientIndex);
         return bVar2 + Hinted;
       }
-      if (0x5ff < param_1) {
+      if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -8796,7 +8817,7 @@ LAB_14045f7e8:
 
 void __cdecl
 std::_Sort_unchecked<unsigned_short_*,WorldStreamOrderSort>
-          (ushort *param_1,ushort *param_2,long64 param_3,WorldStreamOrderSort param_4)
+          (ushort *_First,ushort *_Last,long64 _Ideal,WorldStreamOrderSort _Pred)
 
 {
   float fVar1;
@@ -8815,20 +8836,20 @@ std::_Sort_unchecked<unsigned_short_*,WorldStreamOrderSort>
   ushort local_res8 [4];
   pair<unsigned_short_*,unsigned_short_*> local_38;
   
-  lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar4 = (longlong)_Last - (longlong)_First;
   do {
     lVar4 = lVar4 >> 1;
     if (lVar4 < 0x21) {
 LAB_1404553b5:
-      if (((1 < lVar4) && (param_1 != param_2)) && (puVar9 = param_1 + 1, puVar9 != param_2)) {
+      if (((1 < lVar4) && (_First != _Last)) && (puVar9 = _First + 1, puVar9 != _Last)) {
         _Size = 2;
         puVar8 = puVar9;
         do {
           uVar2 = *puVar8;
           fVar1 = s_transientsWorldMP.priorityList[uVar2].loadDistanceSq;
-          if (s_transientsWorldMP.priorityList[*param_1].loadDistanceSq <= fVar1) {
-            uVar11 = (ulonglong)*(ushort *)((longlong)param_1 + (_Size - 2));
-            puVar3 = (ushort *)((longlong)param_1 + (_Size - 2));
+          if (s_transientsWorldMP.priorityList[*_First].loadDistanceSq <= fVar1) {
+            uVar11 = (ulonglong)*(ushort *)((longlong)_First + (_Size - 2));
+            puVar3 = (ushort *)((longlong)_First + (_Size - 2));
             puVar6 = puVar8;
             puVar7 = puVar8;
             if (fVar1 < s_transientsWorldMP.priorityList[uVar11].loadDistanceSq) {
@@ -8844,86 +8865,84 @@ LAB_1404553b5:
             *puVar7 = uVar2;
           }
           else {
-            memmove(puVar9,param_1,_Size);
-            *param_1 = uVar2;
+            memmove(puVar9,_First,_Size);
+            *_First = uVar2;
           }
           puVar8 = puVar8 + 1;
           _Size = _Size + 2;
-        } while (puVar8 != param_2);
+        } while (puVar8 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar4) {
-        uVar11 = (longlong)param_2 - (longlong)param_1 >> 1;
-        lVar4 = (longlong)param_2 - (longlong)param_1 >> 2;
+        uVar11 = (longlong)_Last - (longlong)_First >> 1;
+        lVar4 = (longlong)_Last - (longlong)_First >> 2;
         if (0 < lVar4) {
           lVar12 = (longlong)(uVar11 - 1) >> 1;
           do {
-            uVar2 = param_1[lVar4 + -1];
+            uVar2 = _First[lVar4 + -1];
             lVar4 = lVar4 + -1;
             lVar10 = lVar4;
             while (lVar10 < lVar12) {
               lVar5 = lVar10 * 2 + 1;
-              if (s_transientsWorldMP.priorityList[param_1[lVar10 * 2 + 1]].loadDistanceSq <=
-                  s_transientsWorldMP.priorityList[param_1[lVar10 * 2 + 2]].loadDistanceSq) {
+              if (s_transientsWorldMP.priorityList[_First[lVar10 * 2 + 1]].loadDistanceSq <=
+                  s_transientsWorldMP.priorityList[_First[lVar10 * 2 + 2]].loadDistanceSq) {
                 lVar5 = lVar10 * 2 + 2;
               }
-              param_1[lVar10] = param_1[lVar5];
+              _First[lVar10] = _First[lVar5];
               lVar10 = lVar5;
             }
             if ((lVar10 == lVar12) && ((uVar11 & 1) == 0)) {
-              param_1[lVar10] = param_1[uVar11 - 1];
+              _First[lVar10] = _First[uVar11 - 1];
               lVar10 = uVar11 - 1;
             }
             if (lVar4 < lVar10) {
               do {
                 lVar5 = lVar10 + -1 >> 1;
                 if (s_transientsWorldMP.priorityList[uVar2].loadDistanceSq <=
-                    s_transientsWorldMP.priorityList[param_1[lVar5]].loadDistanceSq) break;
-                param_1[lVar10] = param_1[lVar5];
+                    s_transientsWorldMP.priorityList[_First[lVar5]].loadDistanceSq) break;
+                _First[lVar10] = _First[lVar5];
                 lVar10 = lVar5;
               } while (lVar4 < lVar5);
             }
-            param_1[lVar10] = uVar2;
+            _First[lVar10] = uVar2;
           } while (0 < lVar4);
         }
         if ((longlong)uVar11 < 2) {
           return;
         }
-        puVar9 = param_2 + -1;
+        puVar9 = _Last + -1;
         do {
           if (1 < (longlong)uVar11) {
             local_res8[0] = *puVar9;
-            *puVar9 = *param_1;
+            *puVar9 = *_First;
             _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,WorldStreamOrderSort>
-                      (param_1,0,(longlong)puVar9 - (longlong)param_1 >> 1,local_res8,param_4);
+                      (_First,0,(longlong)puVar9 - (longlong)_First >> 1,local_res8,_Pred);
           }
           puVar9 = puVar9 + -1;
-          uVar11 = (2 - (longlong)param_1) + (longlong)puVar9 >> 1;
+          uVar11 = (2 - (longlong)_First) + (longlong)puVar9 >> 1;
         } while (1 < (longlong)uVar11);
         return;
       }
       goto LAB_1404553b5;
     }
     _Partition_by_median_guess_unchecked<unsigned_short_*,WorldStreamOrderSort>
-              (&local_38,param_1,param_2,param_4);
+              (&local_38,_First,_Last,_Pred);
     puVar8 = local_38.second;
     puVar9 = local_38.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_38.first - (longlong)param_1 & 0xfffffffffffffffeU) <
-        (longlong)((longlong)param_2 - (longlong)local_38.second & 0xfffffffffffffffeU)) {
-      _Sort_unchecked<unsigned_short_*,WorldStreamOrderSort>(param_1,local_38.first,param_3,param_4)
-      ;
-      param_1 = puVar8;
-      puVar9 = param_2;
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_38.first - (longlong)_First & 0xfffffffffffffffeU) <
+        (longlong)((longlong)_Last - (longlong)local_38.second & 0xfffffffffffffffeU)) {
+      _Sort_unchecked<unsigned_short_*,WorldStreamOrderSort>(_First,local_38.first,_Ideal,_Pred);
+      _First = puVar8;
+      puVar9 = _Last;
     }
     else {
-      _Sort_unchecked<unsigned_short_*,WorldStreamOrderSort>
-                (local_38.second,param_2,param_3,param_4);
+      _Sort_unchecked<unsigned_short_*,WorldStreamOrderSort>(local_38.second,_Last,_Ideal,_Pred);
     }
-    lVar4 = (longlong)puVar9 - (longlong)param_1;
-    param_2 = puVar9;
+    lVar4 = (longlong)puVar9 - (longlong)_First;
+    _Last = puVar9;
   } while( true );
 }
 
@@ -8934,7 +8953,7 @@ LAB_1404553b5:
 
 void __cdecl
 std::_Sort_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
-          (uint *param_1,uint *param_2,long64 param_3,WorldTransientPriorityGraphOrder param_4)
+          (uint *_First,uint *_Last,long64 _Ideal,WorldTransientPriorityGraphOrder _Pred)
 
 {
   longlong lVar1;
@@ -8952,20 +8971,20 @@ std::_Sort_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
   uint local_res8 [2];
   pair<unsigned_int_*,unsigned_int_*> local_38;
   
-  lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar4 = (longlong)_Last - (longlong)_First;
   do {
     lVar4 = lVar4 >> 2;
     if (lVar4 < 0x21) {
 LAB_140455737:
-      if (((1 < lVar4) && (param_1 != param_2)) && (puVar9 = param_1 + 1, puVar9 != param_2)) {
+      if (((1 < lVar4) && (_First != _Last)) && (puVar9 = _First + 1, puVar9 != _Last)) {
         _Size = 4;
         puVar8 = puVar9;
         do {
           uVar2 = *puVar8;
-          if (s_transientsWorldMP.priorityDistXY[*param_1] <=
+          if (s_transientsWorldMP.priorityDistXY[*_First] <=
               s_transientsWorldMP.priorityDistXY[uVar2]) {
-            uVar10 = (ulonglong)*(uint *)((longlong)param_1 + (_Size - 4));
-            puVar3 = (uint *)((longlong)param_1 + (_Size - 4));
+            uVar10 = (ulonglong)*(uint *)((longlong)_First + (_Size - 4));
+            puVar3 = (uint *)((longlong)_First + (_Size - 4));
             puVar6 = puVar8;
             puVar7 = puVar8;
             if (s_transientsWorldMP.priorityDistXY[uVar2] <
@@ -8982,84 +9001,84 @@ LAB_140455737:
             *puVar7 = uVar2;
           }
           else {
-            memmove(puVar9,param_1,_Size);
-            *param_1 = uVar2;
+            memmove(puVar9,_First,_Size);
+            *_First = uVar2;
           }
           puVar8 = puVar8 + 1;
           _Size = _Size + 4;
-        } while (puVar8 != param_2);
+        } while (puVar8 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar4) {
-        uVar10 = (longlong)param_2 - (longlong)param_1 >> 2;
-        lVar4 = (longlong)param_2 - (longlong)param_1 >> 3;
+        uVar10 = (longlong)_Last - (longlong)_First >> 2;
+        lVar4 = (longlong)_Last - (longlong)_First >> 3;
         if (0 < lVar4) {
           lVar11 = (longlong)(uVar10 - 1) >> 1;
           do {
-            uVar2 = param_1[lVar4 + -1];
+            uVar2 = _First[lVar4 + -1];
             lVar4 = lVar4 + -1;
             lVar1 = lVar4;
             while (lVar1 < lVar11) {
               lVar5 = lVar1 * 2 + 1;
-              if (s_transientsWorldMP.priorityDistXY[param_1[lVar1 * 2 + 1]] <=
-                  s_transientsWorldMP.priorityDistXY[param_1[lVar1 * 2 + 2]]) {
+              if (s_transientsWorldMP.priorityDistXY[_First[lVar1 * 2 + 1]] <=
+                  s_transientsWorldMP.priorityDistXY[_First[lVar1 * 2 + 2]]) {
                 lVar5 = lVar1 * 2 + 2;
               }
-              param_1[lVar1] = param_1[lVar5];
+              _First[lVar1] = _First[lVar5];
               lVar1 = lVar5;
             }
             if ((lVar1 == lVar11) && ((uVar10 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar10 - 1];
+              _First[lVar1] = _First[uVar10 - 1];
               lVar1 = uVar10 - 1;
             }
             while (lVar4 < lVar1) {
               lVar5 = lVar1 + -1 >> 1;
               if (s_transientsWorldMP.priorityDistXY[uVar2] <=
-                  s_transientsWorldMP.priorityDistXY[param_1[lVar5]]) break;
-              param_1[lVar1] = param_1[lVar5];
+                  s_transientsWorldMP.priorityDistXY[_First[lVar5]]) break;
+              _First[lVar1] = _First[lVar5];
               lVar1 = lVar5;
             }
-            param_1[lVar1] = uVar2;
+            _First[lVar1] = uVar2;
           } while (0 < lVar4);
         }
         if ((longlong)uVar10 < 2) {
           return;
         }
-        puVar9 = param_2 + -1;
+        puVar9 = _Last + -1;
         do {
           if (1 < (longlong)uVar10) {
             local_res8[0] = *puVar9;
-            *puVar9 = *param_1;
+            *puVar9 = *_First;
             _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,WorldTransientPriorityGraphOrder>
-                      (param_1,0,(longlong)puVar9 - (longlong)param_1 >> 2,local_res8,param_4);
+                      (_First,0,(longlong)puVar9 - (longlong)_First >> 2,local_res8,_Pred);
           }
           puVar9 = puVar9 + -1;
-          uVar10 = (4 - (longlong)param_1) + (longlong)puVar9 >> 2;
+          uVar10 = (4 - (longlong)_First) + (longlong)puVar9 >> 2;
         } while (1 < (longlong)uVar10);
         return;
       }
       goto LAB_140455737;
     }
     _Partition_by_median_guess_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
-              (&local_38,param_1,param_2,param_4);
+              (&local_38,_First,_Last,_Pred);
     puVar8 = local_38.second;
     puVar9 = local_38.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_38.first - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)local_38.second & 0xfffffffffffffffcU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_38.first - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)local_38.second & 0xfffffffffffffffcU)) {
       _Sort_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
-                (param_1,local_38.first,param_3,param_4);
-      param_1 = puVar8;
-      puVar9 = param_2;
+                (_First,local_38.first,_Ideal,_Pred);
+      _First = puVar8;
+      puVar9 = _Last;
     }
     else {
       _Sort_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
-                (local_38.second,param_2,param_3,param_4);
+                (local_38.second,_Last,_Ideal,_Pred);
     }
-    lVar4 = (longlong)puVar9 - (longlong)param_1;
-    param_2 = puVar9;
+    lVar4 = (longlong)puVar9 - (longlong)_First;
+    _Last = puVar9;
   } while( true );
 }
 
@@ -9098,7 +9117,7 @@ ClipMode __cdecl CL_TransientsWorldMP_GetOverlayClipMode(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_TransientsWorldMP_ShouldDrawCellIndexLabel(ushort param_1)
+bool __cdecl CL_TransientsWorldMP_ShouldDrawCellIndexLabel(ushort transientIndex)
 
 {
   dvar_t *pdVar1;
@@ -9113,17 +9132,18 @@ bool __cdecl CL_TransientsWorldMP_ShouldDrawCellIndexLabel(ushort param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cl_transientWorldOverlayTransientIndex);
-  if (((pdVar1->current).enabled == false) || (param_1 == 0)) {
+  if (((pdVar1->current).enabled == false) || (transientIndex == 0)) {
 LAB_140464db9:
     bVar2 = false;
   }
   else {
     if (s_transientsWorldMP.ignoreTransientSkip == false) {
-      if ((uint)param_1 < ((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount) {
+      if ((uint)transientIndex <
+          ((s_transientsWorldMP.worldGridInfo)->transientSkipLoading).bitCount) {
         bVar2 = bitarray_base<bitarray_dynamic>::testBit
                           ((bitarray_base<bitarray_dynamic> *)
-                           &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,(uint)param_1)
-        ;
+                           &(s_transientsWorldMP.worldGridInfo)->transientSkipLoading,
+                           (uint)transientIndex);
         if (bVar2) goto LAB_140464db9;
       }
     }
@@ -9145,13 +9165,13 @@ LAB_140464db9:
         if (bVar2) {
           bVar2 = bitarray_base<bitarray<1536>_>::testBit
                             ((bitarray_base<bitarray<1536>_> *)&s_transientsWorldMP.requested,
-                             (uint)param_1);
+                             (uint)transientIndex);
           if (bVar2) {
             uVar4 = 0;
             do {
               bVar2 = bitarray_base<bitarray<1536>_>::testBit
                                 ((bitarray_base<bitarray<1536>_> *)
-                                 (s_transientsWorldMP.visibleCurrent + uVar4),(uint)param_1);
+                                 (s_transientsWorldMP.visibleCurrent + uVar4),(uint)transientIndex);
               if (bVar2) goto LAB_140464dd0;
               uVar3 = (int)uVar4 + 1;
               uVar4 = (ulonglong)uVar3;
@@ -9175,7 +9195,8 @@ LAB_140464dd0:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl DB_TransientsWorldMP_GetCellDelayRemaining(uint param_1,uint param_2,int *param_3)
+int __cdecl
+DB_TransientsWorldMP_GetCellDelayRemaining(uint clientNum,uint baseTransient,int *outLodNumber)
 
 {
   longlong lVar1;
@@ -9189,7 +9210,7 @@ int __cdecl DB_TransientsWorldMP_GetCellDelayRemaining(uint param_1,uint param_2
   uint uVar9;
   ulonglong uVar10;
   
-  if (1 < param_1) {
+  if (1 < clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0xfe3,ASSERT_TYPE_ASSERT,
@@ -9198,12 +9219,12 @@ int __cdecl DB_TransientsWorldMP_GetCellDelayRemaining(uint param_1,uint param_2
                        "clientNum doesn\'t index s_transientsWorldMP.switchDelayStarted\n\t%i not in [0, %i)"
                       );
   }
-  *param_3 = -1;
-  lVar5 = (ulonglong)param_1 * 0x1800;
+  *outLodNumber = -1;
+  lVar5 = (ulonglong)clientNum * 0x1800;
   iVar8 = 0;
   lVar1 = lVar5 + 0x148d3844c;
   lVar5 = lVar5 + 0x148d22b20;
-  if (0x5ff < param_2) {
+  if (0x5ff < baseTransient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0xfee,ASSERT_TYPE_ASSERT,
@@ -9213,15 +9234,15 @@ int __cdecl DB_TransientsWorldMP_GetCellDelayRemaining(uint param_1,uint param_2
                       );
   }
   bVar3 = bitarray_base<bitarray<1536>_>::testBit
-                    ((bitarray_base<bitarray<1536>_> *)(s_transientsWorldMP.visibleTarget + param_1)
-                     ,param_2);
+                    ((bitarray_base<bitarray<1536>_> *)
+                     (s_transientsWorldMP.visibleTarget + clientNum),baseTransient);
   if (bVar3) {
-    *param_3 = 0;
-    iVar7 = *(int *)(lVar5 + (ulonglong)param_2 * 4);
-    iVar8 = *(int *)(lVar1 + (ulonglong)param_2 * 4);
+    *outLodNumber = 0;
+    iVar7 = *(int *)(lVar5 + (ulonglong)baseTransient * 4);
+    iVar8 = *(int *)(lVar1 + (ulonglong)baseTransient * 4);
   }
   else {
-    puVar6 = CL_TransientsWorldMP_GetHighLODLookups(param_2);
+    puVar6 = CL_TransientsWorldMP_GetHighLODLookups(baseTransient);
     uVar10 = 0;
     iVar7 = 0;
     if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount != 0) {
@@ -9238,9 +9259,9 @@ int __cdecl DB_TransientsWorldMP_GetCellDelayRemaining(uint param_1,uint param_2
                               );
           }
           if ((*(uint *)((bitarray_base<bitarray<1536>_> *)
-                         (s_transientsWorldMP.visibleTarget + param_1) + (ulonglong)(uVar2 >> 5) * 4
-                        ) & 0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
-            *param_3 = (int)uVar10 + 1;
+                         (s_transientsWorldMP.visibleTarget + clientNum) +
+                        (ulonglong)(uVar2 >> 5) * 4) & 0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
+            *outLodNumber = (int)uVar10 + 1;
             iVar8 = *(int *)(lVar1 + (ulonglong)uVar2 * 4);
             iVar7 = *(int *)(lVar5 + (ulonglong)uVar2 * 4);
             break;
@@ -9251,7 +9272,7 @@ int __cdecl DB_TransientsWorldMP_GetCellDelayRemaining(uint param_1,uint param_2
         iVar7 = 0;
       } while (uVar9 < (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount);
     }
-    if (*param_3 < 0) {
+    if (*outLodNumber < 0) {
       return 0;
     }
   }
@@ -9285,7 +9306,8 @@ int __cdecl DB_TransientsWorldMP_GetCellDelayRemaining(uint param_1,uint param_2
 
 void __cdecl
 CL_TransientsWorldMP_DrawCell
-          (CL_DebugMapOverlay *param_1,uint param_2,uint param_3,uint param_4,uint param_5)
+          (CL_DebugMapOverlay *context,uint gridX,uint gridY,uint tileMapIndex,
+          uint numRequestedTiles)
 
 {
   uint uVar1;
@@ -9294,30 +9316,30 @@ CL_TransientsWorldMP_DrawCell
   dvar_t *pdVar4;
   ushort uVar5;
   bool bVar6;
-  ushort uVar7;
-  ClipMode CVar8;
-  CellState CVar9;
-  int iVar10;
-  ushort *puVar11;
-  vec4_t *pvVar12;
-  vec3_t *pvVar13;
-  uint uVar14;
-  uint uVar15;
-  TransientWorldGridTileMap *pTVar16;
-  vec2_t *pvVar17;
-  uint uVar18;
+  ushort transientIndex;
+  ClipMode clipMode;
+  CellState CVar7;
+  int iVar8;
+  ushort *puVar9;
+  vec4_t *color;
+  vec3_t *minPos2D;
+  uint uVar10;
+  uint uVar11;
+  TransientWorldGridTileMap *tileMap;
+  vec2_t *maxPos2D;
+  uint lod;
+  undefined1 auVar12 [16];
+  float fVar13;
+  float fVar14;
+  float fVar15;
+  float fVar16;
+  float fVar17;
+  float fVar18;
   undefined1 auVar19 [16];
-  float fVar20;
-  float fVar21;
+  undefined1 auVar20 [64];
+  undefined1 auVar21 [64];
   float fVar22;
   float fVar23;
-  float fVar24;
-  float fVar25;
-  undefined1 auVar26 [16];
-  undefined1 auVar27 [64];
-  undefined1 auVar28 [64];
-  float fVar29;
-  float fVar30;
   undefined1 auStackY_1d8 [32];
   ushort local_194;
   uint local_190;
@@ -9342,11 +9364,11 @@ CL_TransientsWorldMP_DrawCell
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_190 = param_4;
-  local_18c = param_3;
-  local_188 = param_2;
-  local_180 = param_1;
-  if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount <= param_4) {
+  local_190 = tileMapIndex;
+  local_18c = gridY;
+  local_188 = gridX;
+  local_180 = context;
+  if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount <= tileMapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x1024,ASSERT_TYPE_ASSERT,
@@ -9355,21 +9377,21 @@ CL_TransientsWorldMP_DrawCell
                        "tileMapIndex doesn\'t index s_transientsWorldMP.worldGridInfo->transientWorldGridTileMapCount\n\t%i not in [0, %i)"
                       );
   }
-  pTVar16 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps + param_4;
-  local_178 = pTVar16;
-  CVar8 = CL_TransientsWorldMP_GetOverlayClipMode();
-  fVar23 = pTVar16->cellSize;
-  local_130.v[0] = (float)param_2 * fVar23 + pTVar16->minX;
-  local_130.v[1] = (float)param_3 * fVar23 + pTVar16->minY;
-  auVar28 = ZEXT1264(ZEXT812(0));
-  local_148._4_4_ = fVar23 + local_130.v[1];
-  local_148._0_4_ = fVar23 + local_130.v[0];
+  tileMap = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps + tileMapIndex;
+  local_178 = tileMap;
+  clipMode = CL_TransientsWorldMP_GetOverlayClipMode();
+  fVar16 = tileMap->cellSize;
+  local_130.v[0] = (float)gridX * fVar16 + tileMap->minX;
+  local_130.v[1] = (float)gridY * fVar16 + tileMap->minY;
+  auVar21 = ZEXT1264(ZEXT812(0));
+  local_148._4_4_ = fVar16 + local_130.v[1];
+  local_148._0_4_ = fVar16 + local_130.v[0];
   local_148._8_4_ = 0.0;
   local_130.v[2] = 0.0;
-  CL_DebugMapOverlay::TransformBox(param_1,&local_130,(vec3_t *)local_148,&local_150,&local_138);
+  CL_DebugMapOverlay::TransformBox(context,&local_130,(vec3_t *)local_148,&local_150,&local_138);
   pdVar3 = DCONST_DVARINT_cl_transientWorldOverlayLodCount;
-  fVar23 = local_138.v[0] - local_150.v[0];
-  fVar30 = local_138.v[1] - local_150.v[1];
+  fVar16 = local_138.v[0] - local_150.v[0];
+  fVar23 = local_138.v[1] - local_150.v[1];
   if (DCONST_DVARINT_cl_transientWorldOverlayLodCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -9377,21 +9399,21 @@ CL_TransientsWorldMP_DrawCell
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldOverlayLodCount);
   uVar1 = (pdVar3->current).unsignedInt;
-  if ((int)pTVar16->lodCount < (int)(pdVar3->current).unsignedInt) {
-    uVar1 = pTVar16->lodCount;
+  if ((int)tileMap->lodCount < (int)(pdVar3->current).unsignedInt) {
+    uVar1 = tileMap->lodCount;
   }
   bVar2 = false;
   local_194 = 0;
-  uVar18 = 0;
-  fVar29 = 0.5 / (float)uVar1;
+  lod = 0;
+  fVar22 = 0.5 / (float)uVar1;
   if (uVar1 != 0) {
-    auVar27 = ZEXT464(0x3f800000);
-    fVar25 = 0.75;
+    auVar20 = ZEXT464(0x3f800000);
+    fVar18 = 0.75;
     do {
-      uVar7 = CL_TransientsWorldMP_GetTransientIndex(pTVar16,local_188,local_18c,uVar18);
-      uVar5 = uVar7;
-      if ((((uVar18 == 0) || (uVar5 = local_194, uVar18 != 2)) && (local_194 = uVar5, !bVar2)) &&
-         (bVar6 = CL_TransientsWorldMP_ShouldDrawCellIndexLabel(uVar7), bVar6)) {
+      transientIndex = CL_TransientsWorldMP_GetTransientIndex(tileMap,local_188,local_18c,lod);
+      uVar5 = transientIndex;
+      if ((((lod == 0) || (uVar5 = local_194, lod != 2)) && (local_194 = uVar5, !bVar2)) &&
+         (bVar6 = CL_TransientsWorldMP_ShouldDrawCellIndexLabel(transientIndex), bVar6)) {
         bVar2 = true;
       }
       pdVar3 = DVARBOOL_cl_transientWorldOverlayPriorityColors;
@@ -9413,90 +9435,90 @@ CL_TransientsWorldMP_DrawCell
         Dvar_CheckFrontendServerThread
                   (DCONST_DVARBOOL_cl_transientWorldOverlayPriorityColorsRequested);
         if ((pdVar4->current).enabled != false) goto LAB_140458b4d;
-        CVar9 = CL_TransientsWorldMP_GetCellState((uint)uVar7);
-        _local_160 = CELL_STATE_COLORS[CVar9];
-        auVar26 = vshufps_avx((undefined1  [16])_local_160,(undefined1  [16])_local_160,0xff);
+        CVar7 = CL_TransientsWorldMP_GetCellState((uint)transientIndex);
+        _local_160 = CELL_STATE_COLORS[CVar7];
+        auVar19 = vshufps_avx((undefined1  [16])_local_160,(undefined1  [16])_local_160,0xff);
 LAB_140458cec:
-        fVar20 = auVar26._0_4_;
+        fVar13 = auVar19._0_4_;
         if (1 < (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount) {
-          uVar15 = local_190;
+          uVar11 = local_190;
           if (1 < (int)local_190) {
-            uVar15 = 1;
+            uVar11 = 1;
           }
-          if ((int)uVar15 < 0) {
-            uVar15 = 0;
+          if ((int)uVar11 < 0) {
+            uVar11 = 0;
           }
-          fVar20 = fVar20 * OVERLAPPED_TILEMAP_ALPHAS[(int)uVar15];
-          fStack_154 = fVar20;
+          fVar13 = fVar13 * OVERLAPPED_TILEMAP_ALPHAS[(int)uVar11];
+          fStack_154 = fVar13;
         }
-        if (fVar20 != auVar28._0_4_) {
-          fVar20 = (float)uVar18;
-          local_168._0_4_ = fVar20 * fVar23 * fVar29 + local_150.v[0];
-          local_168._4_4_ = fVar30 * fVar29 * fVar20 + local_150.v[1];
-          fVar20 = auVar27._0_4_ - fVar20 * fVar29;
-          local_170._4_4_ = fVar20 * fVar30 + local_150.v[1];
-          local_170._0_4_ = fVar20 * fVar23 + local_150.v[0];
-          if (uVar18 + 1 < uVar1) {
-            fVar21 = (float)(uVar18 + 1);
+        if (fVar13 != auVar21._0_4_) {
+          fVar13 = (float)lod;
+          local_168._0_4_ = fVar13 * fVar16 * fVar22 + local_150.v[0];
+          local_168._4_4_ = fVar23 * fVar22 * fVar13 + local_150.v[1];
+          fVar13 = auVar20._0_4_ - fVar13 * fVar22;
+          local_170._4_4_ = fVar13 * fVar23 + local_150.v[1];
+          local_170._0_4_ = fVar13 * fVar16 + local_150.v[0];
+          if (lod + 1 < uVar1) {
+            fVar14 = (float)(lod + 1);
             local_148._0_8_ = CONCAT44(local_168._4_4_,local_168._0_4_);
-            fVar20 = fVar21 * fVar23 * fVar29 + local_150.v[0];
-            fVar22 = fVar21 * fVar30 * fVar29 + local_150.v[1];
-            fVar24 = auVar27._0_4_ - fVar21 * fVar29;
-            fVar21 = fVar24 * fVar30 + local_150.v[1];
-            fVar24 = fVar24 * fVar23 + local_150.v[0];
-            local_120.v[0] = fVar20;
+            fVar13 = fVar14 * fVar16 * fVar22 + local_150.v[0];
+            fVar15 = fVar14 * fVar23 * fVar22 + local_150.v[1];
+            fVar17 = auVar20._0_4_ - fVar14 * fVar22;
+            fVar14 = fVar17 * fVar23 + local_150.v[1];
+            fVar17 = fVar17 * fVar16 + local_150.v[0];
+            local_120.v[0] = fVar13;
             local_120.v[1] = (float)local_170._4_4_;
             CL_DebugMapOverlay::DrawFilledRect2D
-                      (param_1,(vec2_t *)local_148,&local_120,(vec4_t *)local_160,CVar8);
+                      (context,(vec2_t *)local_148,&local_120,(vec4_t *)local_160,clipMode);
             local_148._0_8_ = local_170;
             local_118.v[1] = (float)local_168._4_4_;
-            local_118.v[0] = fVar24;
+            local_118.v[0] = fVar17;
             CL_DebugMapOverlay::DrawFilledRect2D
-                      (param_1,&local_118,(vec2_t *)local_148,(vec4_t *)local_160,CVar8);
+                      (context,&local_118,(vec2_t *)local_148,(vec4_t *)local_160,clipMode);
             local_108.v[1] = (float)local_168._4_4_;
-            local_110.v[0] = fVar24;
-            local_110.v[1] = fVar22;
-            local_108.v[0] = fVar20;
+            local_110.v[0] = fVar17;
+            local_110.v[1] = fVar15;
+            local_108.v[0] = fVar13;
             CL_DebugMapOverlay::DrawFilledRect2D
-                      (param_1,&local_108,&local_110,(vec4_t *)local_160,CVar8);
+                      (context,&local_108,&local_110,(vec4_t *)local_160,clipMode);
             local_100.v[1] = (float)local_170._4_4_;
-            pvVar17 = &local_100;
-            pvVar13 = &local_130;
-            local_130.v[0] = fVar20;
-            local_130.v[1] = fVar21;
-            local_100.v[0] = fVar24;
+            maxPos2D = &local_100;
+            minPos2D = &local_130;
+            local_130.v[0] = fVar13;
+            local_130.v[1] = fVar14;
+            local_100.v[0] = fVar17;
           }
           else {
-            pvVar17 = (vec2_t *)local_170;
-            pvVar13 = (vec3_t *)local_168;
+            maxPos2D = (vec2_t *)local_170;
+            minPos2D = (vec3_t *)local_168;
           }
           CL_DebugMapOverlay::DrawFilledRect2D
-                    (param_1,(vec2_t *)pvVar13,pvVar17,(vec4_t *)local_160,CVar8);
+                    (context,(vec2_t *)minPos2D,maxPos2D,(vec4_t *)local_160,clipMode);
         }
       }
       else {
 LAB_140458b4d:
         pdVar3 = DCONST_DVARBOOL_cl_transientWorldOverlayPriorityColorsRequested;
-        if ((uVar18 != 2) && (uVar7 != 0)) {
+        if ((lod != 2) && (transientIndex != 0)) {
           bVar6 = false;
-          uVar14 = 0;
-          uVar15 = s_transientsWorldMP.fileBackedTransientCount;
+          uVar10 = 0;
+          uVar11 = s_transientsWorldMP.fileBackedTransientCount;
           if (s_transientsWorldMP.fileBackedTransientCount != 0) {
             do {
-              if (s_transientsWorldMP.priorityOrder[uVar14] == uVar7) {
-                if (0x5ff < uVar7) {
+              if (s_transientsWorldMP.priorityOrder[uVar10] == transientIndex) {
+                if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x101,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
-                bVar6 = (s_transientsWorldMP.requested.array[uVar7 >> 5] &
-                        0x80000000U >> ((byte)uVar7 & 0x1f)) != 0;
-                uVar15 = uVar14;
+                bVar6 = (s_transientsWorldMP.requested.array[transientIndex >> 5] &
+                        0x80000000U >> ((byte)transientIndex & 0x1f)) != 0;
+                uVar11 = uVar10;
                 break;
               }
-              uVar14 = uVar14 + 1;
-            } while (uVar14 < s_transientsWorldMP.fileBackedTransientCount);
+              uVar10 = uVar10 + 1;
+            } while (uVar10 < s_transientsWorldMP.fileBackedTransientCount);
           }
           if (DCONST_DVARBOOL_cl_transientWorldOverlayPriorityColorsRequested == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -9506,41 +9528,41 @@ LAB_140458b4d:
           }
           Dvar_CheckFrontendServerThread
                     (DCONST_DVARBOOL_cl_transientWorldOverlayPriorityColorsRequested);
-          uVar14 = s_transientsWorldMP.fileBackedTransientCount;
+          uVar10 = s_transientsWorldMP.fileBackedTransientCount;
           if ((pdVar3->current).enabled != false) {
-            uVar14 = param_5;
+            uVar10 = numRequestedTiles;
           }
-          if ((int)uVar14 < 1) {
-            uVar14 = 1;
+          if ((int)uVar10 < 1) {
+            uVar10 = 1;
           }
-          auVar19._0_4_ = (float)uVar15 / (float)(int)uVar14;
-          auVar19._4_8_ = SUB128(ZEXT812(0),4);
-          auVar19._12_4_ = 0;
-          auVar19 = vmaxss_avx(auVar19,auVar28._0_16_);
-          auVar26 = auVar27._0_16_;
-          auVar19 = vminss_avx(auVar19,auVar26);
-          local_160._0_4_ = auVar27._0_4_ - auVar19._0_4_;
+          auVar12._0_4_ = (float)uVar11 / (float)(int)uVar10;
+          auVar12._4_8_ = SUB128(ZEXT812(0),4);
+          auVar12._12_4_ = 0;
+          auVar12 = vmaxss_avx(auVar12,auVar21._0_16_);
+          auVar19 = auVar20._0_16_;
+          auVar12 = vminss_avx(auVar12,auVar19);
+          local_160._0_4_ = auVar20._0_4_ - auVar12._0_4_;
           if ((bVar6) || ((pdVar3->current).enabled == false)) {
             local_160._4_4_ = local_160._0_4_;
             fStack_158 = (float)local_160._0_4_;
           }
           else {
-            local_160._4_4_ = auVar28._0_4_;
-            local_160._0_4_ = (float)local_160._0_4_ * fVar25 + 0.25;
-            fStack_158 = (float)auVar28._0_4_;
+            local_160._4_4_ = auVar21._0_4_;
+            local_160._0_4_ = (float)local_160._0_4_ * fVar18 + 0.25;
+            fStack_158 = (float)auVar21._0_4_;
           }
-          fStack_154 = auVar27._0_4_;
-          param_1 = local_180;
+          fStack_154 = auVar20._0_4_;
+          context = local_180;
           goto LAB_140458cec;
         }
       }
       pdVar3 = DCONST_DVARBOOL_cl_transientWorldOverlayDrawCellNumbers;
-      uVar18 = uVar18 + 1;
-      pTVar16 = local_178;
-    } while (uVar18 < uVar1);
+      lod = lod + 1;
+      tileMap = local_178;
+    } while (lod < uVar1);
     if ((bVar2) && (local_194 != 0)) {
-      fVar29 = 0.5;
-      fVar23 = ABS(fVar23) * 0.0125;
+      fVar22 = 0.5;
+      fVar16 = ABS(fVar16) * 0.0125;
       local_168._0_4_ = (local_138.v[0] + local_150.v[0]) * 0.5;
       local_168._4_4_ = (local_138.v[1] + local_150.v[1]) * 0.5;
       if (DCONST_DVARBOOL_cl_transientWorldOverlayDrawCellNumbers == (dvar_t *)0x0) {
@@ -9551,7 +9573,7 @@ LAB_140458b4d:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldOverlayDrawCellNumbers);
       pdVar4 = DCONST_DVARBOOL_cl_transientWorldOverlayDrawDelayValues;
-      fVar25 = 0.33333334;
+      fVar18 = 0.33333334;
       if ((pdVar3->current).enabled == false) {
         if (DCONST_DVARBOOL_cl_transientWorldOverlayDrawDelayValues == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -9561,7 +9583,7 @@ LAB_140458b4d:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldOverlayDrawDelayValues);
         if ((pdVar4->current).enabled != false) {
-          iVar10 = DB_TransientsWorldMP_GetCellDelayRemaining(0,(uint)local_194,(int *)&local_190);
+          iVar8 = DB_TransientsWorldMP_GetCellDelayRemaining(0,(uint)local_194,(int *)&local_190);
           pdVar3 = DCONST_DVARBOOL_cl_transientWorldDebugDelay;
           if (DCONST_DVARBOOL_cl_transientWorldDebugDelay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -9571,30 +9593,30 @@ LAB_140458b4d:
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldDebugDelay);
           if ((pdVar3->current).enabled == false) {
-            if ((-1 < (int)local_190) && (iVar10 != 0)) {
+            if ((-1 < (int)local_190) && (iVar8 != 0)) {
               CL_DebugMapOverlay::DrawTextf2D
-                        (param_1,(vec2_t *)local_168,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,fVar23,
-                         &colorWhite,CVar8,"%.1f");
+                        (context,(vec2_t *)local_168,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,fVar16,
+                         &colorWhite,clipMode,"%.1f");
             }
           }
           else {
-            puVar11 = CL_TransientsWorldMP_GetHighLODLookups((uint)local_194);
-            if (puVar11 == (ushort *)0x0) {
+            puVar9 = CL_TransientsWorldMP_GetHighLODLookups((uint)local_194);
+            if (puVar9 == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                  ,0x10ad,ASSERT_TYPE_ASSERT,"(highLodLookups)","%s");
             }
-            fVar20 = fVar30 * fVar25;
-            local_170._4_4_ = (float)local_168._4_4_ - fVar20;
+            fVar13 = fVar23 * fVar18;
+            local_170._4_4_ = (float)local_168._4_4_ - fVar13;
             local_170._0_4_ = local_168._0_4_;
-            pvVar12 = &colorYellow;
-            fVar29 = fVar23 * fVar29;
-            if (iVar10 != 0) {
-              pvVar12 = &colorRed;
+            color = &colorYellow;
+            fVar22 = fVar16 * fVar22;
+            if (iVar8 != 0) {
+              color = &colorRed;
             }
             CL_DebugMapOverlay::DrawTextf2D
-                      (param_1,(vec2_t *)local_170,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,fVar29,
-                       pvVar12,CVar8,"%.1f");
+                      (context,(vec2_t *)local_170,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,fVar22,
+                       color,clipMode,"%.1f");
             if (0x5ff < local_194) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -9606,10 +9628,10 @@ LAB_140458b4d:
             }
             local_148._0_8_ = CONCAT44(local_168._4_4_,local_168._0_4_);
             CL_DebugMapOverlay::DrawTextf2D
-                      (param_1,(vec2_t *)local_148,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,fVar29,
-                       &colorWhite,CVar8,"%.1f");
-            if (*puVar11 != 0) {
-              if (0x5ff < *puVar11) {
+                      (context,(vec2_t *)local_148,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,fVar22,
+                       &colorWhite,clipMode,"%.1f");
+            if (*puVar9 != 0) {
+              if (0x5ff < *puVar9) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                    ,0x10c0,ASSERT_TYPE_ASSERT,
@@ -9618,22 +9640,22 @@ LAB_140458b4d:
                                    "lod1Index doesn\'t index delayTargetArray.data\n\t%i not in [0, %i)"
                                   );
               }
-              local_170._4_4_ = fVar20 + (float)local_168._4_4_;
+              local_170._4_4_ = fVar13 + (float)local_168._4_4_;
               local_170._0_4_ = local_168._0_4_;
               CL_DebugMapOverlay::DrawTextf2D
-                        (param_1,(vec2_t *)local_170,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,fVar29,
-                         &colorWhite,CVar8,"%.1f");
+                        (context,(vec2_t *)local_170,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,fVar22,
+                         &colorWhite,clipMode,"%.1f");
             }
           }
         }
       }
       else {
         CL_DebugMapOverlay::DrawTextf2D
-                  (param_1,(vec2_t *)local_168,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,fVar23,
-                   &colorWhite,CVar8,"%u");
+                  (context,(vec2_t *)local_168,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,fVar16,
+                   &colorWhite,clipMode,"%u");
       }
       pdVar3 = DCONST_DVARBOOL_cl_transientWorldOverlayDrawZBoundsTopValue;
-      if (0.3 < fVar23) {
+      if (0.3 < fVar16) {
         if (DCONST_DVARBOOL_cl_transientWorldOverlayDrawZBoundsTopValue == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -9643,11 +9665,11 @@ LAB_140458b4d:
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldOverlayDrawZBoundsTopValue);
         if ((pdVar3->current).enabled != false) {
           CL_TransientsWorldMP_GetTileBounds(local_178,local_188,local_18c,0);
-          local_170._4_4_ = fVar30 * -0.33333334 + (float)local_168._4_4_;
+          local_170._4_4_ = fVar23 * -0.33333334 + (float)local_168._4_4_;
           local_170._0_4_ = local_168._0_4_;
           CL_DebugMapOverlay::DrawTextf2D
-                    (param_1,(vec2_t *)local_170,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,
-                     fVar23 * fVar25,&colorOrange,CVar8,"z=%.0f");
+                    (context,(vec2_t *)local_170,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,
+                     fVar16 * fVar18,&colorOrange,clipMode,"z=%.0f");
         }
         pdVar3 = DCONST_DVARBOOL_cl_transientWorldOverlayDrawLOD1Indices;
         if (DCONST_DVARBOOL_cl_transientWorldOverlayDrawLOD1Indices == (dvar_t *)0x0) {
@@ -9658,12 +9680,12 @@ LAB_140458b4d:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldOverlayDrawLOD1Indices);
         if ((pdVar3->current).enabled != false) {
-          local_170._4_4_ = fVar30 * fVar25 + (float)local_168._4_4_;
+          local_170._4_4_ = fVar23 * fVar18 + (float)local_168._4_4_;
           local_170._0_4_ = local_168._0_4_;
           CL_TransientsWorldMP_GetHighLODLookups((uint)local_194);
           CL_DebugMapOverlay::DrawTextf2D
-                    (param_1,(vec2_t *)local_170,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,
-                     fVar23 * fVar25,&colorBlue,CVar8,"L1:%u");
+                    (context,(vec2_t *)local_170,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,
+                     fVar16 * fVar18,&colorBlue,clipMode,"L1:%u");
         }
       }
     }
@@ -9684,26 +9706,26 @@ LAB_140458b4d:
 
 void __cdecl
 CL_TransientsWorldMP_DrawCellOutline
-          (CL_DebugMapOverlay *param_1,uint param_2,uint param_3,uint param_4,bool param_5)
+          (CL_DebugMapOverlay *context,uint gridX,uint gridY,uint tileMapIndex,bool insideCell)
 
 {
-  TransientWorldGridTileMap *pTVar1;
-  float fVar2;
-  ushort uVar3;
-  dvar_t *pdVar4;
-  undefined4 uVar5;
-  bool bVar6;
-  ushort uVar7;
-  float fVar8;
-  CellState CVar9;
-  ushort *puVar10;
-  undefined8 *puVar11;
-  uint *puVar12;
-  uint uVar13;
+  TransientWorldGridTileMap *tileMap;
+  float fVar1;
+  ushort uVar2;
+  dvar_t *pdVar3;
+  undefined4 clipMode;
+  bool bVar4;
+  ushort uVar5;
+  float clipMode_00;
+  CellState CVar6;
+  ushort *puVar7;
+  undefined8 *puVar8;
+  uint *puVar9;
+  uint uVar10;
+  uint uVar11;
+  uint uVar12;
+  byte bVar13;
   uint uVar14;
-  uint uVar15;
-  byte bVar16;
-  uint uVar17;
   undefined1 auStackY_148 [32];
   byte local_108;
   uint local_100;
@@ -9727,8 +9749,8 @@ CL_TransientsWorldMP_DrawCellOutline
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_148;
-  local_e0.v[0] = (float)param_2;
-  if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount <= param_4) {
+  local_e0.v[0] = (float)gridX;
+  if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount <= tileMapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x10eb,ASSERT_TYPE_ASSERT,
@@ -9737,29 +9759,30 @@ CL_TransientsWorldMP_DrawCellOutline
                        "tileMapIndex doesn\'t index s_transientsWorldMP.worldGridInfo->transientWorldGridTileMapCount\n\t%i not in [0, %i)"
                       );
   }
-  pTVar1 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps + param_4;
-  fVar8 = (float)CL_TransientsWorldMP_GetOverlayClipMode();
-  pdVar4 = DVARBOOL_cl_transientWorldOverlayBounds;
-  local_d8._0_4_ = fVar8;
+  tileMap = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps + tileMapIndex;
+  clipMode_00 = (float)CL_TransientsWorldMP_GetOverlayClipMode();
+  pdVar3 = DVARBOOL_cl_transientWorldOverlayBounds;
+  local_d8._0_4_ = clipMode_00;
   if (DVARBOOL_cl_transientWorldOverlayBounds == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cl_transientWorldOverlayBounds);
-  if ((pdVar4->current).enabled == false) {
-    fVar2 = pTVar1->cellSize;
-    local_c0._0_4_ = (float)param_2 * fVar2 + pTVar1->minX;
-    local_c0._4_4_ = (float)param_3 * fVar2 + pTVar1->minY;
-    auStack_b8 = (undefined1  [8])((ulonglong)(uint)(fVar2 + (float)local_c0._0_4_) << 0x20);
+  if ((pdVar3->current).enabled == false) {
+    fVar1 = tileMap->cellSize;
+    local_c0._0_4_ = (float)gridX * fVar1 + tileMap->minX;
+    local_c0._4_4_ = (float)gridY * fVar1 + tileMap->minY;
+    auStack_b8 = (undefined1  [8])((ulonglong)(uint)(fVar1 + (float)local_c0._0_4_) << 0x20);
     fStack_ac = 0.0;
-    fStack_b0 = fVar2 + (float)local_c0._4_4_;
+    fStack_b0 = fVar1 + (float)local_c0._4_4_;
     CL_DebugMapOverlay::DrawExtBox
-              (param_1,(ExtentBounds *)local_c0,0,&CL_DebugMapOverlay::WHITE_COLOR,(ClipMode)fVar8);
-    if (param_5) {
+              (context,(ExtentBounds *)local_c0,0,&CL_DebugMapOverlay::WHITE_COLOR,
+               (ClipMode)clipMode_00);
+    if (insideCell) {
       CL_DebugMapOverlay::DrawExtBox
-                (param_1,(ExtentBounds *)local_c0,-1,&CL_DebugMapOverlay::WHITE_COLOR,
-                 (ClipMode)fVar8);
+                (context,(ExtentBounds *)local_c0,-1,&CL_DebugMapOverlay::WHITE_COLOR,
+                 (ClipMode)clipMode_00);
     }
   }
   else {
@@ -9775,78 +9798,78 @@ CL_TransientsWorldMP_DrawCellOutline
     uStack_98 = 0x3f8000003f4ccccd;
     local_70 = 0;
     uStack_68 = 0x3f8000003f4ccccd;
-    local_e8 = (vec2_t)CL_TransientsWorldMP_GetTileBounds(pTVar1,param_2,param_3,0);
-    bVar16 = 0;
-    uVar15 = 0;
+    local_e8 = (vec2_t)CL_TransientsWorldMP_GetTileBounds(tileMap,gridX,gridY,0);
+    bVar13 = 0;
+    uVar12 = 0;
     local_108 = 0;
-    uVar13 = 0;
-    if (pTVar1->lodCount != 0) {
+    uVar10 = 0;
+    if (tileMap->lodCount != 0) {
       do {
-        uVar7 = CL_TransientsWorldMP_GetTransientIndex(pTVar1,param_2,param_3,uVar13);
-        bVar6 = CL_TransientsWorldMP_ShouldDrawCellIndexLabel(uVar7);
-        bVar16 = bVar16 | bVar6;
-        CVar9 = CL_TransientsWorldMP_GetCellState((uint)uVar7);
-        local_108 = bVar16;
-        if ((CVar9 - Visible & 0xfffffffd) == 0) break;
-        uVar13 = uVar13 + 1;
-      } while (uVar13 < pTVar1->lodCount);
+        uVar5 = CL_TransientsWorldMP_GetTransientIndex(tileMap,gridX,gridY,uVar10);
+        bVar4 = CL_TransientsWorldMP_ShouldDrawCellIndexLabel(uVar5);
+        bVar13 = bVar13 | bVar4;
+        CVar6 = CL_TransientsWorldMP_GetCellState((uint)uVar5);
+        local_108 = bVar13;
+        if ((CVar6 - Visible & 0xfffffffd) == 0) break;
+        uVar10 = uVar10 + 1;
+      } while (uVar10 < tileMap->lodCount);
     }
-    if (param_5) {
+    if (insideCell) {
       local_d0._0_8_ = 0x3f8000003f800000;
       local_d0._8_8_ = 0x3f8000003f800000;
     }
     else {
-      uVar7 = CL_TransientsWorldMP_GetTransientIndex(pTVar1,param_2,param_3,0);
+      uVar5 = CL_TransientsWorldMP_GetTransientIndex(tileMap,gridX,gridY,0);
       local_100 = 2;
-      puVar10 = CL_TransientsWorldMP_GetHighLODLookups((uint)uVar7);
-      param_2 = (uint)local_e0.v[0];
-      uVar17 = 0;
-      uVar13 = local_100;
-      if (pTVar1->lodCount != 0) {
+      puVar7 = CL_TransientsWorldMP_GetHighLODLookups((uint)uVar5);
+      gridX = (uint)local_e0.v[0];
+      uVar14 = 0;
+      uVar10 = local_100;
+      if (tileMap->lodCount != 0) {
         do {
-          uVar3 = uVar7;
-          if (uVar17 != 0) {
-            uVar3 = puVar10[uVar17 - 1];
+          uVar2 = uVar5;
+          if (uVar14 != 0) {
+            uVar2 = puVar7[uVar14 - 1];
           }
-          if (uVar3 != 0) {
-            uVar14 = 0;
-            puVar12 = s_transientsWorldMP.visibleCurrent[0].array + (uVar3 >> 5);
+          if (uVar2 != 0) {
+            uVar11 = 0;
+            puVar9 = s_transientsWorldMP.visibleCurrent[0].array + (uVar2 >> 5);
             do {
-              if (0x5ff < uVar3) {
+              if (0x5ff < uVar2) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              uVar13 = uVar17;
-              if ((*puVar12 & 0x80000000U >> ((byte)uVar3 & 0x1f)) != 0) goto LAB_140459b67;
-              uVar14 = uVar14 + 1;
-              puVar12 = puVar12 + 0x30;
-            } while (uVar14 < 2);
+              uVar10 = uVar14;
+              if ((*puVar9 & 0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) goto LAB_140459b67;
+              uVar11 = uVar11 + 1;
+              puVar9 = puVar9 + 0x30;
+            } while (uVar11 < 2);
           }
-          uVar17 = uVar17 + 1;
-          uVar13 = local_100;
-        } while (uVar17 < pTVar1->lodCount);
+          uVar14 = uVar14 + 1;
+          uVar10 = local_100;
+        } while (uVar14 < tileMap->lodCount);
       }
 LAB_140459b67:
-      local_100 = uVar13;
-      uVar7 = CL_TransientsWorldMP_GetTransientIndex(pTVar1,(uint)local_e0.v[0],param_3,local_100);
-      bVar6 = false;
-      puVar12 = s_transientsWorldMP.zoomTransients[0].array + (uVar7 >> 5);
+      local_100 = uVar10;
+      uVar5 = CL_TransientsWorldMP_GetTransientIndex(tileMap,(uint)local_e0.v[0],gridY,local_100);
+      bVar4 = false;
+      puVar9 = s_transientsWorldMP.zoomTransients[0].array + (uVar5 >> 5);
       do {
-        if (0x5ff < uVar7) {
+        if (0x5ff < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((*puVar12 & 0x80000000U >> ((byte)uVar7 & 0x1f)) != 0) {
-          bVar6 = true;
+        if ((*puVar9 & 0x80000000U >> ((byte)uVar5 & 0x1f)) != 0) {
+          bVar4 = true;
           break;
         }
-        uVar15 = uVar15 + 1;
-        puVar12 = puVar12 + 0x30;
-      } while (uVar15 < 2);
+        uVar12 = uVar12 + 1;
+        puVar9 = puVar9 + 0x30;
+      } while (uVar12 < 2);
       if (2 < local_100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -9856,17 +9879,17 @@ LAB_140459b67:
                            "firstVisibleLod doesn\'t index ARRAY_COUNT( BOUNDS_LOD_COLOR )\n\t%i not in [0, %i)"
                           );
       }
-      puVar11 = (undefined8 *)local_c0;
-      if (bVar6) {
-        puVar11 = &local_90;
+      puVar8 = (undefined8 *)local_c0;
+      if (bVar4) {
+        puVar8 = &local_90;
       }
-      local_d0._0_8_ = puVar11[(ulonglong)local_100 * 2];
-      local_d0._8_8_ = (puVar11 + (ulonglong)local_100 * 2)[1];
+      local_d0._0_8_ = puVar8[(ulonglong)local_100 * 2];
+      local_d0._8_8_ = (puVar8 + (ulonglong)local_100 * 2)[1];
     }
-    uVar5 = local_d8.v[0];
-    CL_DebugMapOverlay::DrawBox(param_1,(Bounds *)local_e8,0,&local_d0,(ClipMode)local_d8.v[0]);
-    uVar7 = CL_TransientsWorldMP_GetTransientIndex(pTVar1,param_2,param_3,0);
-    if ((local_108 != 0) && (uVar7 != 2)) {
+    clipMode = local_d8.v[0];
+    CL_DebugMapOverlay::DrawBox(context,(Bounds *)local_e8,0,&local_d0,(ClipMode)local_d8.v[0]);
+    uVar5 = CL_TransientsWorldMP_GetTransientIndex(tileMap,gridX,gridY,0);
+    if ((local_108 != 0) && (uVar5 != 2)) {
       local_c0._4_4_ = *(float *)((longlong)local_e8 + 4) - *(float *)((longlong)local_e8 + 0x10);
       local_c0._0_4_ = *(float *)local_e8 - ((vec3_t *)((longlong)local_e8 + 0xc))->v[0];
       auStack_b8._4_4_ = *(float *)local_e8 + ((vec3_t *)((longlong)local_e8 + 0xc))->v[0];
@@ -9874,12 +9897,12 @@ LAB_140459b67:
       fStack_ac = *(float *)((longlong)local_e8 + 8) + *(float *)((longlong)local_e8 + 0x14);
       fStack_b0 = *(float *)((longlong)local_e8 + 4) + *(float *)((longlong)local_e8 + 0x10);
       CL_DebugMapOverlay::TransformBox
-                (param_1,(vec3_t *)local_c0,(vec3_t *)(auStack_b8 + 4),&local_d8,&local_e8);
+                (context,(vec3_t *)local_c0,(vec3_t *)(auStack_b8 + 4),&local_d8,&local_e8);
       local_e0.v[0] = (local_e8.v[0] + local_d8.v[0]) * 0.5;
       local_e0.v[1] = (local_e8.v[1] + local_d8.v[1]) * 0.5;
       CL_DebugMapOverlay::DrawTextf2D
-                (param_1,&local_e0,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,
-                 ABS(local_e8.v[0] - local_d8.v[0]) * 0.0125,&local_d0,uVar5,"%u");
+                (context,&local_e0,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,
+                 ABS(local_e8.v[0] - local_d8.v[0]) * 0.0125,&local_d0,clipMode,"%u");
     }
   }
   return;
@@ -9897,7 +9920,7 @@ LAB_140459b67:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *param_1,WorldStreamPosition *param_2)
+CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *context,WorldStreamPosition *worldStreamPos)
 
 {
   LocalClientNum_t LVar1;
@@ -9909,7 +9932,7 @@ CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *param_1,WorldStreamPositi
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
+  float degrees;
   undefined1 auStackY_298 [32];
   vec3_t local_258;
   vec3_t local_248;
@@ -9960,7 +9983,7 @@ CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *param_1,WorldStreamPositi
   local_128._8_8_ = 0x3f8000003e428f5c;
   local_118._0_8_ = 0x3ee666663f800000;
   local_118._8_8_ = 0x3f8000003db851ec;
-  if (LOCAL_CLIENT_1 < param_2->localClientIndex) {
+  if (LOCAL_CLIENT_1 < worldStreamPos->localClientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x1192,ASSERT_TYPE_ASSERT,
@@ -9969,7 +9992,7 @@ CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *param_1,WorldStreamPositi
                        "worldStreamPos.localClientIndex doesn\'t index ARRAY_COUNT( FOV_COLOR )\n\t%i not in [0, %i)"
                       );
   }
-  if (LOCAL_CLIENT_1 < param_2->localClientIndex) {
+  if (LOCAL_CLIENT_1 < worldStreamPos->localClientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x1193,ASSERT_TYPE_ASSERT,
@@ -9978,9 +10001,9 @@ CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *param_1,WorldStreamPositi
                        "worldStreamPos.localClientIndex doesn\'t index ARRAY_COUNT( FOV_TARGET_COLOR )\n\t%i not in [0, %i)"
                       );
   }
-  LVar1 = param_2->localClientIndex;
+  LVar1 = worldStreamPos->localClientIndex;
   fVar5 = 0.5;
-  fVar8 = param_2->fovLerpTarget * 0.5;
+  fVar8 = worldStreamPos->fovLerpTarget * 0.5;
   if (DVARFLT_cg_fov == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -10005,21 +10028,21 @@ CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *param_1,WorldStreamPositi
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldZoomCutoffVisibility);
   fVar4 = fVar4 - fVar7 * (pdVar3->current).value;
-  fVar5 = fVar5 * param_2->fovCurrent;
-  AngleVectors(&param_2->angles,&local_258,&local_f8,&local_248);
+  fVar5 = fVar5 * worldStreamPos->fovCurrent;
+  AngleVectors(&worldStreamPos->angles,&local_258,&local_f8,&local_248);
   uVar6 = 0x80000000;
   RotatePointAroundVector(&local_238,&local_248,&local_258,-fVar5);
   RotatePointAroundVector(&local_228,&local_248,&local_258,fVar5);
-  fVar10 = (float)((uint)fVar8 ^ uVar6);
-  RotatePointAroundVector(&local_218,&local_248,&local_258,fVar10);
+  degrees = (float)((uint)fVar8 ^ uVar6);
+  RotatePointAroundVector(&local_218,&local_248,&local_258,degrees);
   RotatePointAroundVector(&local_208,&local_248,&local_258,fVar8);
   RotatePointAroundVector(&local_1f8,&local_248,&local_258,(float)((uint)fVar9 ^ uVar6));
   RotatePointAroundVector(&local_1e8,&local_248,&local_258,fVar9);
   RotatePointAroundVector(&local_1d8,&local_248,&local_258,(float)((uint)fVar4 ^ uVar6));
   RotatePointAroundVector(&local_1c8,&local_248,&local_258,fVar4);
-  fVar5 = (param_2->pos).v[0];
-  fVar4 = (param_2->pos).v[1];
-  fVar7 = (param_2->pos).v[2];
+  fVar5 = (worldStreamPos->pos).v[0];
+  fVar4 = (worldStreamPos->pos).v[1];
+  fVar7 = (worldStreamPos->pos).v[2];
   local_178.v[0] = local_258.v[0] * 999999.0 + fVar5;
   local_178.v[1] = local_258.v[1] * 999999.0 + fVar4;
   local_178.v[2] = local_258.v[2] * 999999.0 + fVar7;
@@ -10049,15 +10072,19 @@ CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *param_1,WorldStreamPositi
   local_1c8.v[2] = local_1c8.v[2] * 999999.0 + fVar7;
   local_108._0_8_ = 0x3f19999a3f19999a;
   local_108._8_8_ = 0x3f19999a3f19999a;
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_178,&local_108,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_238,&local_e8 + (int)LVar1,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_228,&local_e8 + (int)LVar1,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_218,&local_c8 + (int)LVar1,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_208,&local_c8 + (int)LVar1,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_1f8,&local_128,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_1e8,&local_128,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_1d8,&local_118,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_1c8,&local_118,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&worldStreamPos->pos,&local_178,&local_108,Unclipped);
+  CL_DebugMapOverlay::DrawLine
+            (context,&worldStreamPos->pos,&local_238,&local_e8 + (int)LVar1,Unclipped);
+  CL_DebugMapOverlay::DrawLine
+            (context,&worldStreamPos->pos,&local_228,&local_e8 + (int)LVar1,Unclipped);
+  CL_DebugMapOverlay::DrawLine
+            (context,&worldStreamPos->pos,&local_218,&local_c8 + (int)LVar1,Unclipped);
+  CL_DebugMapOverlay::DrawLine
+            (context,&worldStreamPos->pos,&local_208,&local_c8 + (int)LVar1,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&worldStreamPos->pos,&local_1f8,&local_128,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&worldStreamPos->pos,&local_1e8,&local_128,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&worldStreamPos->pos,&local_1d8,&local_118,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&worldStreamPos->pos,&local_1c8,&local_118,Unclipped);
   pdVar3 = DVARFLT_cl_transientWorldZoomFovXPadding;
   if (DVARFLT_cl_transientWorldZoomFovXPadding == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -10066,18 +10093,18 @@ CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *param_1,WorldStreamPositi
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldZoomFovXPadding);
   fVar5 = (pdVar3->current).value;
-  RotatePointAroundVector(&local_168,&local_248,&local_258,fVar10 - fVar5);
+  RotatePointAroundVector(&local_168,&local_248,&local_258,degrees - fVar5);
   RotatePointAroundVector(&local_158,&local_248,&local_258,fVar8 + fVar5);
-  fVar8 = param_2->zoomLODDist[0];
-  fVar5 = (param_2->pos).v[0];
-  fVar4 = (param_2->pos).v[1];
-  fVar7 = (param_2->pos).v[2];
+  fVar8 = worldStreamPos->zoomLODDist[0];
+  fVar5 = (worldStreamPos->pos).v[0];
+  fVar4 = (worldStreamPos->pos).v[1];
+  fVar7 = (worldStreamPos->pos).v[2];
   local_1b8.v[0] = fVar8 * local_168.v[0] + fVar5;
   local_1b8.v[1] = fVar8 * local_168.v[1] + fVar4;
   local_1b8.v[2] = fVar8 * local_168.v[2] + fVar7;
   local_1a8.v[0] = fVar8 * local_158.v[0] + fVar5;
   local_1a8.v[1] = fVar8 * local_158.v[1] + fVar4;
-  fVar9 = param_2->zoomLODDist[1];
+  fVar9 = worldStreamPos->zoomLODDist[1];
   local_1a8.v[2] = fVar8 * local_158.v[2] + fVar7;
   local_188.v[0] = fVar9 * local_168.v[0] + fVar5;
   local_188.v[1] = fVar9 * local_168.v[1] + fVar4;
@@ -10085,12 +10112,12 @@ CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *param_1,WorldStreamPositi
   local_198.v[0] = fVar9 * local_158.v[0] + fVar5;
   local_198.v[1] = fVar9 * local_158.v[1] + fVar4;
   local_198.v[2] = fVar9 * local_158.v[2] + fVar7;
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_1b8,&local_148,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&param_2->pos,&local_1a8,&local_148,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&local_1b8,&local_1a8,&local_148,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&local_1b8,&local_188,&local_138,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&local_1a8,&local_198,&local_138,Unclipped);
-  CL_DebugMapOverlay::DrawLine(param_1,&local_188,&local_198,&local_138,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&worldStreamPos->pos,&local_1b8,&local_148,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&worldStreamPos->pos,&local_1a8,&local_148,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&local_1b8,&local_1a8,&local_148,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&local_1b8,&local_188,&local_138,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&local_1a8,&local_198,&local_138,Unclipped);
+  CL_DebugMapOverlay::DrawLine(context,&local_188,&local_198,&local_138,Unclipped);
   return;
 }
 
@@ -10126,7 +10153,7 @@ CL_TransientsWorldMP_DrawPlayerFOV(CL_DebugMapOverlay *param_1,WorldStreamPositi
 
 void __cdecl
 CL_TransientsWorldMP_DrawStreamingPos
-          (CL_DebugMapOverlay *param_1,vec4_t *param_2,WorldStreamPosition *param_3)
+          (CL_DebugMapOverlay *context,vec4_t *color,WorldStreamPosition *streamPos)
 
 {
   float fVar1;
@@ -10134,20 +10161,20 @@ CL_TransientsWorldMP_DrawStreamingPos
   dvar_t *pdVar3;
   dvar_t *pdVar4;
   Bounds *pBVar5;
+  uint gridX;
   uint uVar6;
-  uint uVar7;
-  TransientWorldGridTileMap *pTVar8;
-  longlong lVar9;
-  float *pfVar10;
-  float fVar11;
-  float fVar12;
+  TransientWorldGridTileMap *tileMap;
+  longlong lVar7;
+  float *pfVar8;
+  float fVar9;
+  float fVar10;
   undefined1 in_ZMM7 [64];
+  undefined1 auVar11 [64];
+  float fVar12;
   undefined1 auVar13 [64];
-  float fVar14;
+  uint uVar14;
   undefined1 auVar15 [64];
-  uint uVar16;
-  undefined1 auVar17 [64];
-  float fVar18;
+  float fVar16;
   undefined1 auStackY_168 [32];
   float local_128;
   int local_124;
@@ -10164,7 +10191,7 @@ CL_TransientsWorldMP_DrawStreamingPos
   
   pdVar3 = DCONST_DVARFLT_cl_transientWorldVisibleZMultiplierLvl0;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_120 = param_2;
+  local_120 = color;
   if (DCONST_DVARFLT_cl_transientWorldVisibleZMultiplierLvl0 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -10183,38 +10210,38 @@ CL_TransientsWorldMP_DrawStreamingPos
   local_110 = (ulonglong)(s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount;
   if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount != 0) {
     local_58 = in_ZMM7._0_16_;
-    uVar16 = 0x7fffffff;
-    auVar17 = ZEXT464(0x41200000);
+    uVar14 = 0x7fffffff;
+    auVar15 = ZEXT464(0x41200000);
     local_118 = 0;
-    auVar15 = ZEXT1264(ZEXT812(0));
-    fVar11 = 3.4028235e+38;
+    auVar13 = ZEXT1264(ZEXT812(0));
+    fVar9 = 3.4028235e+38;
     do {
-      lVar9 = local_118;
-      pTVar8 = (TransientWorldGridTileMap *)
-               ((longlong)
-                &(s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps->
-                 spaceToTransientIndex + local_118);
-      fVar18 = fVar11;
-      if (pTVar8->indexCount != 0) {
-        if (param_3->mainCamera == false) {
-          local_e8.v[0] = (float)auVar15._0_4_;
+      lVar7 = local_118;
+      tileMap = (TransientWorldGridTileMap *)
+                ((longlong)
+                 &(s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps->
+                  spaceToTransientIndex + local_118);
+      fVar16 = fVar9;
+      if (tileMap->indexCount != 0) {
+        if (streamPos->mainCamera == false) {
+          local_e8.v[0] = (float)auVar13._0_4_;
           local_e8.v[1] = local_e8.v[0];
           local_e8.v[2] = local_e8.v[0];
           CL_DebugMapOverlay::DrawImage
-                    (param_1,&param_3->pos,&local_e8,auVar17._0_4_,param_2,Unclipped,
+                    (context,&streamPos->pos,&local_e8,auVar15._0_4_,color,Unclipped,
                      cgMedia.objectiveMaterials[0]);
         }
         else {
-          CL_TransientsWorldMP_GetVisibilityCenterPos(param_3,&local_108);
-          uVar7 = 0;
-          auVar13 = ZEXT1664(auVar15._0_16_);
-          fVar18 = fVar11;
-          if (pTVar8->gridCountY != 0) {
+          CL_TransientsWorldMP_GetVisibilityCenterPos(streamPos,&local_108);
+          uVar6 = 0;
+          auVar11 = ZEXT1664(auVar13._0_16_);
+          fVar16 = fVar9;
+          if (tileMap->gridCountY != 0) {
             do {
-              uVar6 = 0;
-              if (pTVar8->gridCountX != 0) {
+              gridX = 0;
+              if (tileMap->gridCountX != 0) {
                 do {
-                  pBVar5 = CL_TransientsWorldMP_GetTileBounds(pTVar8,uVar6,uVar7,0);
+                  pBVar5 = CL_TransientsWorldMP_GetTileBounds(tileMap,gridX,uVar6,0);
                   local_d8.v[0] = (pBVar5->midPoint).v[0] - (pBVar5->halfSize).v[0];
                   local_d8.v[1] = (pBVar5->midPoint).v[1] - (pBVar5->halfSize).v[1];
                   local_d8.v[2] = (pBVar5->midPoint).v[2] - (pBVar5->halfSize).v[2];
@@ -10222,38 +10249,38 @@ CL_TransientsWorldMP_DrawStreamingPos
                   local_cc.v[1] = (pBVar5->halfSize).v[1] + (pBVar5->midPoint).v[1];
                   local_cc.v[2] = (pBVar5->halfSize).v[2] + (pBVar5->midPoint).v[2];
                   PointToClosestAABBPoint(&local_d8,&local_cc,&local_108,&local_f8);
-                  fVar12 = local_f8.v[1] * local_f8.v[1] + local_f8.v[0] * local_f8.v[0];
-                  if (fVar12 <= fVar11) {
-                    auVar2 = vmaxss_avx(ZEXT416((uint)local_f8.v[2] & uVar16),auVar13._0_16_);
-                    auVar13 = ZEXT1664(auVar2);
-                    fVar11 = fVar12;
+                  fVar10 = local_f8.v[1] * local_f8.v[1] + local_f8.v[0] * local_f8.v[0];
+                  if (fVar10 <= fVar9) {
+                    auVar2 = vmaxss_avx(ZEXT416((uint)local_f8.v[2] & uVar14),auVar11._0_16_);
+                    auVar11 = ZEXT1664(auVar2);
+                    fVar9 = fVar10;
                   }
-                  uVar6 = uVar6 + 1;
-                } while (uVar6 < pTVar8->gridCountX);
+                  gridX = gridX + 1;
+                } while (gridX < tileMap->gridCountX);
               }
-              uVar7 = uVar7 + 1;
-            } while (uVar7 < pTVar8->gridCountY);
+              uVar6 = uVar6 + 1;
+            } while (uVar6 < tileMap->gridCountY);
           }
-          uVar7 = 0;
-          pfVar10 = &local_128;
+          uVar6 = 0;
+          pfVar8 = &local_128;
           do {
-            if (pTVar8->level != 0) {
+            if (tileMap->level != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                                  ,0x1212,ASSERT_TYPE_ASSERT,"(tileMap.level == 0)","%s");
             }
-            fVar11 = CL_TransientsWorldMP_GetVisibilityRadius(uVar7,&param_3->pos);
-            fVar14 = auVar13._0_4_ * *pfVar10;
-            fVar12 = fVar11 * fVar11;
-            fVar14 = fVar14 * fVar14;
-            if (((param_3->loadDistLimitSq == auVar15._0_4_) || (fVar12 < param_3->loadDistLimitSq))
-               && (fVar14 < fVar12)) {
-              fVar12 = SQRT(fVar12 - fVar14);
+            fVar9 = CL_TransientsWorldMP_GetVisibilityRadius(uVar6,&streamPos->pos);
+            fVar12 = auVar11._0_4_ * *pfVar8;
+            fVar10 = fVar9 * fVar9;
+            fVar12 = fVar12 * fVar12;
+            if (((streamPos->loadDistLimitSq == auVar13._0_4_) ||
+                (fVar10 < streamPos->loadDistLimitSq)) && (fVar12 < fVar10)) {
+              fVar10 = SQRT(fVar10 - fVar12);
               CL_DebugMapOverlay::DrawCircle
-                        (param_1,&local_108,fVar12,&CL_DebugMapOverlay::WHITE_COLOR,Unclipped);
+                        (context,&local_108,fVar10,&CL_DebugMapOverlay::WHITE_COLOR,Unclipped);
               pdVar4 = DCONST_DVARFLT_cl_transientWorldVisibleHintLvl1;
               pdVar3 = DCONST_DVARFLT_cl_transientWorldVisibleHintLvl0;
-              if (uVar7 == 0) {
+              if (uVar6 == 0) {
                 if (DCONST_DVARFLT_cl_transientWorldVisibleHintLvl0 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0
@@ -10262,9 +10289,9 @@ CL_TransientsWorldMP_DrawStreamingPos
                 }
                 Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldVisibleHintLvl0);
                 fVar1 = (pdVar3->current).value;
-                if ((fVar1 != auVar15._0_4_) && (fVar1 < fVar12)) {
+                if ((fVar1 != auVar13._0_4_) && (fVar1 < fVar10)) {
                   CL_DebugMapOverlay::DrawCircle
-                            (param_1,&local_108,fVar12 - fVar1,&colorBlue,Unclipped);
+                            (context,&local_108,fVar10 - fVar1,&colorBlue,Unclipped);
                 }
                 pdVar3 = DVARFLT_cl_transientWorldVisibleHintLOD0Addition;
                 if (DVARFLT_cl_transientWorldVisibleHintLOD0Addition == (dvar_t *)0x0) {
@@ -10274,14 +10301,14 @@ CL_TransientsWorldMP_DrawStreamingPos
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldVisibleHintLOD0Addition);
-                fVar11 = fVar11 + (pdVar3->current).value;
-                fVar12 = SQRT(fVar11 * fVar11 - fVar14);
-                if (fVar12 != auVar15._0_4_) {
+                fVar9 = fVar9 + (pdVar3->current).value;
+                fVar10 = SQRT(fVar9 * fVar9 - fVar12);
+                if (fVar10 != auVar13._0_4_) {
 LAB_14045e65f:
-                  CL_DebugMapOverlay::DrawCircle(param_1,&local_108,fVar12,&colorBlue,Unclipped);
+                  CL_DebugMapOverlay::DrawCircle(context,&local_108,fVar10,&colorBlue,Unclipped);
                 }
               }
-              else if (uVar7 == 1) {
+              else if (uVar6 == 1) {
                 if (DCONST_DVARFLT_cl_transientWorldVisibleHintLvl1 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0
@@ -10289,29 +10316,29 @@ LAB_14045e65f:
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldVisibleHintLvl1);
-                fVar11 = (pdVar4->current).value;
-                if ((fVar11 != auVar15._0_4_) && (fVar11 < fVar12)) {
-                  fVar12 = fVar12 - fVar11;
+                fVar9 = (pdVar4->current).value;
+                if ((fVar9 != auVar13._0_4_) && (fVar9 < fVar10)) {
+                  fVar10 = fVar10 - fVar9;
                   goto LAB_14045e65f;
                 }
               }
             }
-            lVar9 = local_118;
-            uVar7 = uVar7 + 1;
-            pfVar10 = pfVar10 + 1;
-          } while (uVar7 < 2);
-          param_2 = local_120;
-          if (param_3->loadDistLimitSq != auVar15._0_4_) {
+            lVar7 = local_118;
+            uVar6 = uVar6 + 1;
+            pfVar8 = pfVar8 + 1;
+          } while (uVar6 < 2);
+          color = local_120;
+          if (streamPos->loadDistLimitSq != auVar13._0_4_) {
             CL_DebugMapOverlay::DrawCircle
-                      (param_1,&local_108,SQRT((float)((uint)param_3->loadDistLimitSq & uVar16)),
+                      (context,&local_108,SQRT((float)((uint)streamPos->loadDistLimitSq & uVar14)),
                        &colorRed,Unclipped);
-            param_2 = local_120;
+            color = local_120;
           }
         }
       }
-      local_118 = lVar9 + 0x28;
+      local_118 = lVar7 + 0x28;
       local_110 = local_110 - 1;
-      fVar11 = fVar18;
+      fVar9 = fVar16;
     } while (local_110 != 0);
   }
   return;
@@ -10326,7 +10353,7 @@ LAB_14045e65f:
 
 void __cdecl
 CL_TransientsWorldMP_DrawLegend
-          (CL_DebugMapOverlay *param_1,float param_2,float param_3,vec4_t *param_4,char *param_5)
+          (CL_DebugMapOverlay *context,float xoffset,float yoffset,vec4_t *color,char *label)
 
 {
   dvar_t *pdVar1;
@@ -10345,18 +10372,18 @@ CL_TransientsWorldMP_DrawLegend
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARVEC2_cl_transientWorldOverlayOffset);
-  local_68.v[0] = param_2 + (pdVar1->current).value;
-  fVar3 = param_3 + *(float *)((longlong)&pdVar1->current + 4);
+  local_68.v[0] = xoffset + (pdVar1->current).value;
+  fVar3 = yoffset + *(float *)((longlong)&pdVar1->current + 4);
   local_60.v[1] = fVar3 + 10.0;
   fVar2 = local_68.v[0] + 10.0;
   local_68.v[1] = fVar3;
   local_60.v[0] = fVar2;
-  CL_DebugMapOverlay::DrawFilledRect2D(param_1,&local_68,&local_60,param_4,Unclipped);
+  CL_DebugMapOverlay::DrawFilledRect2D(context,&local_68,&local_60,color,Unclipped);
   local_68.v[0] = fVar2 + 2.0;
   local_68.v[1] = fVar3 + 8.0;
   CL_DebugMapOverlay::DrawText2D
-            (param_1,&local_68,&CL_DebugMapOverlay::TEXT_ANCHOR_BOTTOMLEFT,0.15,&colorWhite,
-             Unclipped,param_5);
+            (context,&local_68,&CL_DebugMapOverlay::TEXT_ANCHOR_BOTTOMLEFT,0.15,&colorWhite,
+             Unclipped,label);
   return;
 }
 
@@ -10383,40 +10410,40 @@ CL_TransientsWorldMP_DrawLegend
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_UpdateStreamProgress(bool param_1)
+void __cdecl CL_TransientsWorldMP_UpdateStreamProgress(bool printProgress)
 
 {
   ushort uVar1;
   Material **ppMVar2;
   Material *pMVar3;
-  GfxImage *pGVar4;
+  GfxImage *image;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  ushort *puVar7;
-  XModel *pXVar8;
-  byte bVar9;
+  ushort *puVar6;
+  XModel *pXVar7;
+  byte bVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  uchar (*pauVar12) [2];
-  uint uVar13;
-  ulonglong uVar15;
+  uchar (*pauVar11) [2];
+  uint uVar12;
+  ulonglong uVar14;
   uint local_res18;
   uint local_res20;
   uint local_94;
   ulonglong local_80;
-  ulonglong uVar14;
+  ulonglong uVar13;
   
   local_res20 = 1;
   local_80 = 1;
   do {
     if ((s_transientsWorldMP.transientsBaseLOD.array[local_80 >> 5] &
         0x80000000U >> ((byte)local_res20 & 0x1f)) != 0) {
-      uVar10 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount + 1;
-      puVar7 = CL_TransientsWorldMP_GetHighLODLookups(local_res20);
+      uVar9 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridHighLodCount + 1;
+      puVar6 = CL_TransientsWorldMP_GetHighLODLookups(local_res20);
       local_res18 = 1;
-      if (1 < uVar10) {
+      if (1 < uVar9) {
         do {
-          uVar1 = *puVar7;
+          uVar1 = *puVar6;
           if (uVar1 == 0) {
 LAB_14046c6ef:
             if (s_transientsWorldMP.streamProgressStartTime[uVar1] != 0) {
@@ -10426,103 +10453,103 @@ LAB_14046c6ef:
             }
           }
           else {
-            uVar13 = (uint)uVar1;
-            if (0x5ff < uVar13) {
+            uVar12 = (uint)uVar1;
+            if (0x5ff < uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            uVar11 = 0x80000000 >> ((byte)uVar1 & 0x1f);
-            if ((s_transientsWorldMP.loaded.array[uVar1 >> 5] & uVar11) == 0) goto LAB_14046c6ef;
-            if (0x5ff < uVar13) {
+            uVar10 = 0x80000000 >> ((byte)uVar1 & 0x1f);
+            if ((s_transientsWorldMP.loaded.array[uVar1 >> 5] & uVar10) == 0) goto LAB_14046c6ef;
+            if (0x5ff < uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if ((s_transientsWorldMP.visibleHint[0].array[uVar1 >> 5] & uVar11) == 0)
+            if ((s_transientsWorldMP.visibleHint[0].array[uVar1 >> 5] & uVar10) == 0)
             goto LAB_14046c6ef;
             if (s_transientsWorldMP.streamProgressStartTime[uVar1] == 0) {
-              uVar15 = rdtsc();
+              uVar14 = rdtsc();
               s_transientsWorldMP.streamProgressStartTime[uVar1] =
-                   CONCAT44((int)((ulonglong)puVar7 >> 0x20),(int)uVar15) |
-                   uVar15 & 0xffffffff00000000;
+                   CONCAT44((int)((ulonglong)puVar6 >> 0x20),(int)uVar14) |
+                   uVar14 & 0xffffffff00000000;
               s_transientsWorldMP.streamProgressStartFrame[uVar1] =
                    s_transientsWorldMP.streamProgressCurrentFrame;
             }
-            pXVar8 = CL_TransientsWorldMP_FindProxyModel(uVar13);
-            if (pXVar8 != (XModel *)0x0) {
-              ppMVar2 = pXVar8->materialHandles;
-              uVar15 = 0;
+            pXVar7 = CL_TransientsWorldMP_FindProxyModel(uVar12);
+            if (pXVar7 != (XModel *)0x0) {
+              ppMVar2 = pXVar7->materialHandles;
+              uVar14 = 0;
               local_94 = 0;
-              if (pXVar8->numsurfs != 0) {
+              if (pXVar7->numsurfs != 0) {
                 do {
-                  uVar14 = 0;
-                  pMVar3 = ppMVar2[uVar15];
+                  uVar13 = 0;
+                  pMVar3 = ppMVar2[uVar14];
                   if (pMVar3 != (Material *)0x0) {
-                    pauVar12 = s_transientsWorldMP.streamProgressTextureState + uVar1;
-                    uVar15 = uVar14;
+                    pauVar11 = s_transientsWorldMP.streamProgressTextureState + uVar1;
+                    uVar14 = uVar13;
                     do {
-                      if (((uint)uVar14 < (uint)pMVar3->textureCount) &&
-                         (pGVar4 = *(GfxImage **)((longlong)&pMVar3->textureTable->image + uVar15),
-                         pGVar4 != (GfxImage *)0x0)) {
-                        iVar5 = Stream_Debug_CalcWantedBytesForImage(pGVar4);
-                        iVar6 = Stream_Debug_CalcBytesLoadedForImage
+                      if (((uint)uVar13 < (uint)pMVar3->textureCount) &&
+                         (image = *(GfxImage **)((longlong)&pMVar3->textureTable->image + uVar14),
+                         image != (GfxImage *)0x0)) {
+                        iVar4 = Stream_Debug_CalcWantedBytesForImage(image);
+                        iVar5 = Stream_Debug_CalcBytesLoadedForImage
                                           (*(GfxImage **)
-                                            ((longlong)&pMVar3->textureTable->image + uVar15));
-                        if (0 < iVar5) {
-                          bVar9 = (*pauVar12)[0];
-                          if ((bVar9 & 1) == 0) {
-                            if (param_1) {
+                                            ((longlong)&pMVar3->textureTable->image + uVar14));
+                        if (0 < iVar4) {
+                          bVar8 = (*pauVar11)[0];
+                          if ((bVar8 & 1) == 0) {
+                            if (printProgress) {
                               rdtsc();
                               Sys_Printf(
                                         "Transient %u lod %u (%u) %s wanted data after %.3f ms (%d frames)\n"
                                         );
-                              bVar9 = (*pauVar12)[0];
+                              bVar8 = (*pauVar11)[0];
                             }
-                            bVar9 = bVar9 | 1;
-                            (*pauVar12)[0] = bVar9;
+                            bVar8 = bVar8 | 1;
+                            (*pauVar11)[0] = bVar8;
                           }
-                          if (iVar6 == iVar5) {
-                            if ((bVar9 & 4) == 0) {
-                              if (param_1) {
+                          if (iVar5 == iVar4) {
+                            if ((bVar8 & 4) == 0) {
+                              if (printProgress) {
                                 rdtsc();
                                 Sys_Printf(
                                           "Transient %u lod %u (%u) %s completed data after %.3f ms (%d frames)\n"
                                           );
-                                bVar9 = (*pauVar12)[0];
+                                bVar8 = (*pauVar11)[0];
                               }
-                              (*pauVar12)[0] = bVar9 | 6;
+                              (*pauVar11)[0] = bVar8 | 6;
                             }
                           }
-                          else if ((0 < iVar6) && ((bVar9 & 2) == 0)) {
-                            if (param_1) {
+                          else if ((0 < iVar5) && ((bVar8 & 2) == 0)) {
+                            if (printProgress) {
                               rdtsc();
                               Sys_Printf(
                                         "Transient %u lod %u (%u) %s got some data after %.3f ms (%d frames)\n"
                                         );
-                              bVar9 = (*pauVar12)[0];
+                              bVar8 = (*pauVar11)[0];
                             }
-                            (*pauVar12)[0] = bVar9 | 2;
+                            (*pauVar11)[0] = bVar8 | 2;
                           }
                         }
                       }
-                      uVar13 = (uint)uVar14 + 1;
-                      uVar14 = (ulonglong)uVar13;
-                      uVar15 = uVar15 + 0x10;
-                      pauVar12 = (uchar (*) [2])(*pauVar12 + 1);
-                    } while (uVar13 < 2);
+                      uVar12 = (uint)uVar13 + 1;
+                      uVar13 = (ulonglong)uVar12;
+                      uVar14 = uVar14 + 0x10;
+                      pauVar11 = (uchar (*) [2])(*pauVar11 + 1);
+                    } while (uVar12 < 2);
                   }
                   local_94 = local_94 + 1;
-                  uVar15 = (ulonglong)local_94;
-                } while (local_94 < pXVar8->numsurfs);
+                  uVar14 = (ulonglong)local_94;
+                } while (local_94 < pXVar7->numsurfs);
               }
             }
           }
-          puVar7 = puVar7 + 1;
+          puVar6 = puVar6 + 1;
           local_res18 = local_res18 + 1;
-        } while (local_res18 < uVar10);
+        } while (local_res18 < uVar9);
       }
     }
     local_res20 = local_res20 + 1;
@@ -10543,7 +10570,8 @@ LAB_14046c6ef:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 float __cdecl
-CL_TransientsWorldMP_GetPriorityGraphValueY(uint param_1,TransientWorldPriorityGraphType param_2)
+CL_TransientsWorldMP_GetPriorityGraphValueY
+          (uint transientIndex,TransientWorldPriorityGraphType graphType)
 
 {
   ulong64 uVar1;
@@ -10551,14 +10579,14 @@ CL_TransientsWorldMP_GetPriorityGraphValueY(uint param_1,TransientWorldPriorityG
   ushort *puVar3;
   float fVar4;
   
-  switch(param_2) {
+  switch(graphType) {
   case TRANSIENT_WORLD_PRIORITY_GRAPH_LOAD_DISTANCE:
-    return SQRT(s_transientsWorldMP.priorityList[param_1].loadDistanceSq);
+    return SQRT(s_transientsWorldMP.priorityList[transientIndex].loadDistanceSq);
   case TRANSIENT_WORLD_PRIORITY_GRAPH_LOAD_ORDER:
     uVar2 = 0;
     puVar3 = s_transientsWorldMP.priorityOrder;
     do {
-      if (*puVar3 == param_1) {
+      if (*puVar3 == transientIndex) {
         return (float)uVar2;
       }
       uVar2 = uVar2 + 1;
@@ -10566,17 +10594,18 @@ CL_TransientsWorldMP_GetPriorityGraphValueY(uint param_1,TransientWorldPriorityG
     } while (uVar2 < 0x600);
     return 0.0;
   case TRANSIENT_WORLD_PRIORITY_GRAPH_ZDIST:
-    return s_transientsWorldMP.priorityDistZ[param_1];
+    return s_transientsWorldMP.priorityDistZ[transientIndex];
   case TRANSIENT_WORLD_PRIORITY_GRAPH_ZTOP:
-    if (param_1 < (s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount) {
-      return (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds[param_1].halfSize.v[2] +
-             (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds[param_1].midPoint.v[2];
+    if (transientIndex < (s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount) {
+      return (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds[transientIndex].halfSize.
+             v[2] + (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds[transientIndex].
+                    midPoint.v[2];
     }
     break;
   case TRANSIENT_WORLD_PRIORITY_GRAPH_VIEW_DOT:
-    return s_transientsWorldMP.priorityViewDot[param_1];
+    return s_transientsWorldMP.priorityViewDot[transientIndex];
   case TRANSIENT_WORLD_PRIORITY_GRAPH_BOOST_IN_AIR:
-    if ((s_transientsWorldMP.transientLODIndex[param_1] == '\x01') &&
+    if ((s_transientsWorldMP.transientLODIndex[transientIndex] == '\x01') &&
        (uVar2 = 0, s_transientsWorldMP.numStreamPositions != 0)) {
       do {
         if ((s_transientsWorldMP.streamPositions[uVar2].localClientIndex == LOCAL_CLIENT_0) &&
@@ -10584,9 +10613,9 @@ CL_TransientsWorldMP_GetPriorityGraphValueY(uint param_1,TransientWorldPriorityG
           fVar4 = CL_TransientsWorldMP_CalcViewDotBoostInAir
                             (s_transientsWorldMP.streamPositions[uVar2].pos.v[2],
                              s_transientsWorldMP.streamPositions[uVar2].viewDir3D.v[2],
-                             s_transientsWorldMP.priorityDistXY[param_1] *
-                             s_transientsWorldMP.priorityDistXY[param_1],
-                             s_transientsWorldMP.priorityViewDot[param_1]);
+                             s_transientsWorldMP.priorityDistXY[transientIndex] *
+                             s_transientsWorldMP.priorityDistXY[transientIndex],
+                             s_transientsWorldMP.priorityViewDot[transientIndex]);
           return fVar4;
         }
         uVar2 = uVar2 + 1;
@@ -10594,7 +10623,7 @@ CL_TransientsWorldMP_GetPriorityGraphValueY(uint param_1,TransientWorldPriorityG
     }
     break;
   case TRANSIENT_WORLD_PRIORITY_GRAPH_MEMORY:
-    uVar1 = TransientCostCalc_GetCostToLoad(&s_transientsWorldMP.worldCost,param_1,false);
+    uVar1 = TransientCostCalc_GetCostToLoad(&s_transientsWorldMP.worldCost,transientIndex,false);
     if (-1 < (longlong)uVar1) {
       return (float)(longlong)uVar1;
     }
@@ -10655,48 +10684,48 @@ CL_TransientsWorldMP_GetPriorityGraphValueY(uint param_1,TransientWorldPriorityG
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_DrawPriorityGraph(LocalClientNum_t param_1)
+void __cdecl CL_TransientsWorldMP_DrawPriorityGraph(LocalClientNum_t screenLocalClient)
 
 {
   byte bVar1;
   uint uVar2;
-  TransientWorldPriorityGraphType TVar3;
-  Bounds *pBVar4;
+  TransientWorldPriorityGraphType graphType;
+  Bounds *pBVar3;
+  bool bVar4;
   bool bVar5;
   bool bVar6;
   bool bVar7;
-  bool bVar8;
+  dvar_t *pdVar8;
   dvar_t *pdVar9;
-  dvar_t *pdVar10;
-  cg_t *pcVar11;
-  CellState CVar12;
-  ScreenPlacement *pSVar13;
-  char *pcVar14;
-  float *pfVar15;
-  longlong lVar16;
-  int iVar17;
-  uint *puVar18;
-  uint uVar19;
-  uchar *puVar20;
-  longlong lVar21;
-  uint *puVar22;
-  uint uVar23;
-  ulonglong uVar24;
-  vec4_t *pvVar25;
-  longlong lVar26;
-  uint *puVar27;
-  float fVar28;
-  float fVar29;
+  cg_t *cgameGlob;
+  CellState CVar10;
+  ScreenPlacement *scrPlace;
+  char *pcVar11;
+  float *pfVar12;
+  longlong lVar13;
+  int iVar14;
+  uint *puVar15;
+  uint uVar16;
+  uchar *puVar17;
+  longlong lVar18;
+  uint *puVar19;
+  uint uVar20;
+  ulonglong uVar21;
+  vec4_t *pvVar22;
+  longlong lVar23;
+  uint *puVar24;
+  float fVar25;
+  float fVar26;
   undefined1 extraout_var [60];
-  float fVar30;
-  undefined1 auVar31 [16];
+  float fVar27;
+  undefined1 auVar28 [16];
+  undefined1 auVar30 [64];
+  float fVar31;
+  float fVar32;
   undefined1 auVar33 [64];
   float fVar34;
   float fVar35;
-  undefined1 auVar36 [64];
-  float fVar37;
-  float fVar38;
-  float fVar39;
+  float fovXPadding;
   undefined1 auStackY_33b8 [32];
   WorldTransientPriorityGraphOrder local_3368;
   uint local_3364;
@@ -10738,74 +10767,74 @@ void __cdecl CL_TransientsWorldMP_DrawPriorityGraph(LocalClientNum_t param_1)
   uint local_31d8 [3072];
   char local_1d8 [256];
   ulonglong local_d8;
-  undefined1 auVar32 [64];
+  undefined1 auVar29 [64];
   
   local_3320 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_33b8;
-  pSVar13 = ScrPlace_GetActivePlacement(param_1);
-  if (pSVar13 == (ScreenPlacement *)0x0) {
+  scrPlace = ScrPlace_GetActivePlacement(screenLocalClient);
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x1377,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
   CL_DebugMapOverlay::CL_DebugMapOverlay(&local_3280);
-  pdVar9 = DCONST_DVARVEC2_cl_transientWorldPriorityScreenOffset;
+  pdVar8 = DCONST_DVARVEC2_cl_transientWorldPriorityScreenOffset;
   if (DCONST_DVARVEC2_cl_transientWorldPriorityScreenOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d7,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARVEC2_cl_transientWorldPriorityScreenOffset);
-  pdVar10 = DCONST_DVARVEC2_cl_transientWorldPriorityScreenSize;
-  local_3310.v[0] = (pdVar9->current).value;
-  local_3310.v[1] = *(float *)((longlong)&pdVar9->current + 4);
+  pdVar9 = DCONST_DVARVEC2_cl_transientWorldPriorityScreenSize;
+  local_3310.v[0] = (pdVar8->current).value;
+  local_3310.v[1] = *(float *)((longlong)&pdVar8->current + 4);
   if (DCONST_DVARVEC2_cl_transientWorldPriorityScreenSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d7,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARVEC2_cl_transientWorldPriorityScreenSize);
-  fVar30 = (pdVar10->current).value;
-  fVar34 = *(float *)((longlong)&pdVar10->current + 4);
-  local_32a0.v[0] = fVar30 + local_3310.v[0];
-  local_32a0.v[1] = fVar34 + local_3310.v[1];
+  fVar27 = (pdVar9->current).value;
+  fVar31 = *(float *)((longlong)&pdVar9->current + 4);
+  local_32a0.v[0] = fVar27 + local_3310.v[0];
+  local_32a0.v[1] = fVar31 + local_3310.v[1];
   local_3248._0_8_ = 0;
   local_3248._8_8_ = 0x3f80000000000000;
-  fVar38 = 1.0;
+  fVar35 = 1.0;
   local_3238 = 0x3f800000;
   local_3234 = 0x3f800000;
-  local_3340 = fVar30;
-  local_333c = fVar34;
-  CL_DebugMapOverlay::Init(&local_3280,pSVar13,&local_3310,&local_32a0,(Bounds *)&local_3248._s_1);
+  local_3340 = fVar27;
+  local_333c = fVar31;
+  CL_DebugMapOverlay::Init(&local_3280,scrPlace,&local_3310,&local_32a0,(Bounds *)&local_3248._s_1);
   local_3308.v[0] = local_3310.v[0];
-  local_3308.v[1] = fVar34 + local_3310.v[1];
-  local_3300.v[0] = fVar30 + local_3310.v[0];
+  local_3308.v[1] = fVar31 + local_3310.v[1];
+  local_3300.v[0] = fVar27 + local_3310.v[0];
   local_3300.v[1] = local_3308.v[1];
   CL_DebugMapOverlay::DrawLine2D(&local_3280,&local_3310,&local_3308,&colorWhite,Unclipped);
   CL_DebugMapOverlay::DrawLine2D(&local_3280,&local_3308,&local_3300,&colorWhite,Unclipped);
-  pdVar9 = DCONST_DVARFLT_cl_transientWorldPriorityGraphXMin;
+  pdVar8 = DCONST_DVARFLT_cl_transientWorldPriorityGraphXMin;
   if (DCONST_DVARFLT_cl_transientWorldPriorityGraphXMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldPriorityGraphXMin);
-  pdVar10 = DCONST_DVARFLT_cl_transientWorldPriorityGraphXMax;
-  fVar30 = (pdVar9->current).value;
+  pdVar9 = DCONST_DVARFLT_cl_transientWorldPriorityGraphXMax;
+  fVar27 = (pdVar8->current).value;
   if (DCONST_DVARFLT_cl_transientWorldPriorityGraphXMax == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  fVar34 = fVar30;
+  fVar31 = fVar27;
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldPriorityGraphXMax);
-  pdVar9 = DCONST_DVARINT_cl_transientWorldPriorityGraphLod;
-  fVar35 = 1.1920929e-07;
-  auVar31 = vmaxss_avx(ZEXT416((pdVar10->current).unsignedInt),
-                       ZEXT416((uint)(fVar34 + 1.1920929e-07)));
-  auVar36 = ZEXT1664(auVar31);
-  local_3348 = auVar31._0_4_;
-  uVar23 = 0;
+  pdVar8 = DCONST_DVARINT_cl_transientWorldPriorityGraphLod;
+  fVar32 = 1.1920929e-07;
+  auVar28 = vmaxss_avx(ZEXT416((pdVar9->current).unsignedInt),
+                       ZEXT416((uint)(fVar31 + 1.1920929e-07)));
+  auVar33 = ZEXT1664(auVar28);
+  local_3348 = auVar28._0_4_;
+  uVar20 = 0;
   local_3350[0] = 0;
   local_3350[1] = 0;
   if (DCONST_DVARINT_cl_transientWorldPriorityGraphLod == (dvar_t *)0x0) {
@@ -10814,84 +10843,84 @@ void __cdecl CL_TransientsWorldMP_DrawPriorityGraph(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldPriorityGraphLod);
-  uVar19 = (pdVar9->current).integer;
-  lVar16 = 3;
-  pcVar14 = local_1d8;
+  uVar16 = (pdVar8->current).integer;
+  lVar13 = 3;
+  pcVar11 = local_1d8;
   do {
-    pcVar14[0] = '\0';
-    pcVar14[1] = '\0';
-    pcVar14[2] = '\0';
-    pcVar14[3] = '\0';
-    pcVar14[4] = '\0';
-    pcVar14[5] = '\0';
-    pcVar14[6] = '\0';
-    pcVar14[7] = '\0';
-    pcVar14[8] = '\0';
-    pcVar14[9] = '\0';
-    pcVar14[10] = '\0';
-    pcVar14[0xb] = '\0';
-    pcVar14[0xc] = '\0';
-    pcVar14[0xd] = '\0';
-    pcVar14[0xe] = '\0';
-    pcVar14[0xf] = '\0';
-    pcVar14[0x10] = '\0';
-    pcVar14[0x11] = '\0';
-    pcVar14[0x12] = '\0';
-    pcVar14[0x13] = '\0';
-    pcVar14[0x14] = '\0';
-    pcVar14[0x15] = '\0';
-    pcVar14[0x16] = '\0';
-    pcVar14[0x17] = '\0';
-    pcVar14[0x18] = '\0';
-    pcVar14[0x19] = '\0';
-    pcVar14[0x1a] = '\0';
-    pcVar14[0x1b] = '\0';
-    pcVar14[0x1c] = '\0';
-    pcVar14[0x1d] = '\0';
-    pcVar14[0x1e] = '\0';
-    pcVar14[0x1f] = '\0';
-    pcVar14[0x20] = '\0';
-    pcVar14[0x21] = '\0';
-    pcVar14[0x22] = '\0';
-    pcVar14[0x23] = '\0';
-    pcVar14[0x24] = '\0';
-    pcVar14[0x25] = '\0';
-    pcVar14[0x26] = '\0';
-    pcVar14[0x27] = '\0';
-    pcVar14[0x28] = '\0';
-    pcVar14[0x29] = '\0';
-    pcVar14[0x2a] = '\0';
-    pcVar14[0x2b] = '\0';
-    pcVar14[0x2c] = '\0';
-    pcVar14[0x2d] = '\0';
-    pcVar14[0x2e] = '\0';
-    pcVar14[0x2f] = '\0';
-    pcVar14[0x30] = '\0';
-    pcVar14[0x31] = '\0';
-    pcVar14[0x32] = '\0';
-    pcVar14[0x33] = '\0';
-    pcVar14[0x34] = '\0';
-    pcVar14[0x35] = '\0';
-    pcVar14[0x36] = '\0';
-    pcVar14[0x37] = '\0';
-    pcVar14[0x38] = '\0';
-    pcVar14[0x39] = '\0';
-    pcVar14[0x3a] = '\0';
-    pcVar14[0x3b] = '\0';
-    pcVar14[0x3c] = '\0';
-    pcVar14[0x3d] = '\0';
-    pcVar14[0x3e] = '\0';
-    pcVar14[0x3f] = '\0';
-    lVar16 = lVar16 + -1;
-    pcVar14 = pcVar14 + 0x40;
-  } while (lVar16 != 0);
-  puVar20 = s_transientsWorldMP.transientLODIndex;
-  pfVar15 = s_transientsWorldMP.priorityDistXY;
-  lVar16 = 2;
+    pcVar11[0] = '\0';
+    pcVar11[1] = '\0';
+    pcVar11[2] = '\0';
+    pcVar11[3] = '\0';
+    pcVar11[4] = '\0';
+    pcVar11[5] = '\0';
+    pcVar11[6] = '\0';
+    pcVar11[7] = '\0';
+    pcVar11[8] = '\0';
+    pcVar11[9] = '\0';
+    pcVar11[10] = '\0';
+    pcVar11[0xb] = '\0';
+    pcVar11[0xc] = '\0';
+    pcVar11[0xd] = '\0';
+    pcVar11[0xe] = '\0';
+    pcVar11[0xf] = '\0';
+    pcVar11[0x10] = '\0';
+    pcVar11[0x11] = '\0';
+    pcVar11[0x12] = '\0';
+    pcVar11[0x13] = '\0';
+    pcVar11[0x14] = '\0';
+    pcVar11[0x15] = '\0';
+    pcVar11[0x16] = '\0';
+    pcVar11[0x17] = '\0';
+    pcVar11[0x18] = '\0';
+    pcVar11[0x19] = '\0';
+    pcVar11[0x1a] = '\0';
+    pcVar11[0x1b] = '\0';
+    pcVar11[0x1c] = '\0';
+    pcVar11[0x1d] = '\0';
+    pcVar11[0x1e] = '\0';
+    pcVar11[0x1f] = '\0';
+    pcVar11[0x20] = '\0';
+    pcVar11[0x21] = '\0';
+    pcVar11[0x22] = '\0';
+    pcVar11[0x23] = '\0';
+    pcVar11[0x24] = '\0';
+    pcVar11[0x25] = '\0';
+    pcVar11[0x26] = '\0';
+    pcVar11[0x27] = '\0';
+    pcVar11[0x28] = '\0';
+    pcVar11[0x29] = '\0';
+    pcVar11[0x2a] = '\0';
+    pcVar11[0x2b] = '\0';
+    pcVar11[0x2c] = '\0';
+    pcVar11[0x2d] = '\0';
+    pcVar11[0x2e] = '\0';
+    pcVar11[0x2f] = '\0';
+    pcVar11[0x30] = '\0';
+    pcVar11[0x31] = '\0';
+    pcVar11[0x32] = '\0';
+    pcVar11[0x33] = '\0';
+    pcVar11[0x34] = '\0';
+    pcVar11[0x35] = '\0';
+    pcVar11[0x36] = '\0';
+    pcVar11[0x37] = '\0';
+    pcVar11[0x38] = '\0';
+    pcVar11[0x39] = '\0';
+    pcVar11[0x3a] = '\0';
+    pcVar11[0x3b] = '\0';
+    pcVar11[0x3c] = '\0';
+    pcVar11[0x3d] = '\0';
+    pcVar11[0x3e] = '\0';
+    pcVar11[0x3f] = '\0';
+    lVar13 = lVar13 + -1;
+    pcVar11 = pcVar11 + 0x40;
+  } while (lVar13 != 0);
+  puVar17 = s_transientsWorldMP.transientLODIndex;
+  pfVar12 = s_transientsWorldMP.priorityDistXY;
+  lVar13 = 2;
   do {
-    if (*pfVar15 <= auVar36._0_4_) {
-      bVar1 = *puVar20;
-      uVar24 = (ulonglong)bVar1;
+    if (*pfVar12 <= auVar33._0_4_) {
+      bVar1 = *puVar17;
+      uVar21 = (ulonglong)bVar1;
       if (1 < bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
@@ -10899,125 +10928,125 @@ void __cdecl CL_TransientsWorldMP_DrawPriorityGraph(LocalClientNum_t param_1)
                            "(unsigned)( lod ) < (unsigned)( CL_TRANSIENT_WORLD_LOD_LEVELS )",
                            "lod doesn\'t index CL_TRANSIENT_WORLD_LOD_LEVELS\n\t%i not in [0, %i)");
       }
-      if ((bVar1 == uVar19) || (uVar19 == 2)) {
-        uVar2 = local_3350[uVar24];
-        local_31d8[uVar24 * 0x600 + (ulonglong)uVar2] = uVar23;
-        local_3350[uVar24] = uVar2 + 1;
+      if ((bVar1 == uVar16) || (uVar16 == 2)) {
+        uVar2 = local_3350[uVar21];
+        local_31d8[uVar21 * 0x600 + (ulonglong)uVar2] = uVar20;
+        local_3350[uVar21] = uVar2 + 1;
       }
     }
-    uVar23 = uVar23 + 1;
-    pfVar15 = pfVar15 + 1;
-    puVar20 = puVar20 + 1;
-  } while (uVar23 < 0x600);
-  lVar21 = 0;
-  puVar27 = local_3350;
-  puVar22 = local_31d8;
-  lVar26 = lVar16;
+    uVar20 = uVar20 + 1;
+    pfVar12 = pfVar12 + 1;
+    puVar17 = puVar17 + 1;
+  } while (uVar20 < 0x600);
+  lVar18 = 0;
+  puVar24 = local_3350;
+  puVar19 = local_31d8;
+  lVar23 = lVar13;
   do {
     std::_Sort_unchecked<unsigned_int_*,WorldTransientPriorityGraphOrder>
-              (puVar22,local_31d8 + (ulonglong)*puVar27 + lVar21,
-               (longlong)(local_31d8 + (ulonglong)*puVar27 + lVar21) - (longlong)puVar22 >> 2,
+              (puVar19,local_31d8 + (ulonglong)*puVar24 + lVar18,
+               (longlong)(local_31d8 + (ulonglong)*puVar24 + lVar18) - (longlong)puVar19 >> 2,
                local_3368);
-    pdVar9 = DCONST_DVARINT_cl_transientWorldPriorityGraph;
-    lVar21 = lVar21 + 0x600;
-    puVar22 = puVar22 + 0x600;
-    puVar27 = puVar27 + 1;
-    lVar26 = lVar26 + -1;
-  } while (lVar26 != 0);
+    pdVar8 = DCONST_DVARINT_cl_transientWorldPriorityGraph;
+    lVar18 = lVar18 + 0x600;
+    puVar19 = puVar19 + 0x600;
+    puVar24 = puVar24 + 1;
+    lVar23 = lVar23 + -1;
+  } while (lVar23 != 0);
   if (DCONST_DVARINT_cl_transientWorldPriorityGraph == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldPriorityGraph);
-  pdVar10 = DCONST_DVARFLT_cl_transientWorldPriorityGraphYMin;
-  TVar3 = (pdVar9->current).unsignedInt;
+  pdVar9 = DCONST_DVARFLT_cl_transientWorldPriorityGraphYMin;
+  graphType = (pdVar8->current).unsignedInt;
   if (DCONST_DVARFLT_cl_transientWorldPriorityGraphYMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldPriorityGraphYMin);
-  pdVar9 = DCONST_DVARFLT_cl_transientWorldPriorityGraphYMax;
-  local_335c = (pdVar10->current).unsignedInt;
-  auVar36 = ZEXT464(local_335c);
+  pdVar8 = DCONST_DVARFLT_cl_transientWorldPriorityGraphYMax;
+  local_335c = (pdVar9->current).unsignedInt;
+  auVar33 = ZEXT464(local_335c);
   if (DCONST_DVARFLT_cl_transientWorldPriorityGraphYMax == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_transientWorldPriorityGraphYMax);
-  fVar37 = (pdVar9->current).value;
-  auVar32 = ZEXT464((uint)fVar37);
-  auVar31 = ZEXT416((uint)fVar37);
-  fVar39 = 0.0;
-  if (fVar37 == 0.0) {
-    puVar27 = local_31d8;
-    puVar22 = local_3350;
+  fVar34 = (pdVar8->current).value;
+  auVar29 = ZEXT464((uint)fVar34);
+  auVar28 = ZEXT416((uint)fVar34);
+  fovXPadding = 0.0;
+  if (fVar34 == 0.0) {
+    puVar24 = local_31d8;
+    puVar19 = local_3350;
     do {
-      if (*puVar22 != 0) {
-        uVar24 = (ulonglong)*puVar22;
-        puVar18 = puVar27;
+      if (*puVar19 != 0) {
+        uVar21 = (ulonglong)*puVar19;
+        puVar15 = puVar24;
         do {
-          auVar33._0_4_ = CL_TransientsWorldMP_GetPriorityGraphValueY(*puVar18,TVar3);
-          auVar33._4_60_ = extraout_var;
-          auVar31 = vmaxss_avx(auVar33._0_16_,auVar32._0_16_);
-          auVar32 = ZEXT1664(auVar31);
-          auVar31 = vminss_avx(auVar33._0_16_,auVar36._0_16_);
-          auVar36 = ZEXT1664(auVar31);
-          puVar18 = puVar18 + 1;
-          uVar24 = uVar24 - 1;
-        } while (uVar24 != 0);
-        local_335c = auVar31._0_4_;
+          auVar30._0_4_ = CL_TransientsWorldMP_GetPriorityGraphValueY(*puVar15,graphType);
+          auVar30._4_60_ = extraout_var;
+          auVar28 = vmaxss_avx(auVar30._0_16_,auVar29._0_16_);
+          auVar29 = ZEXT1664(auVar28);
+          auVar28 = vminss_avx(auVar30._0_16_,auVar33._0_16_);
+          auVar33 = ZEXT1664(auVar28);
+          puVar15 = puVar15 + 1;
+          uVar21 = uVar21 - 1;
+        } while (uVar21 != 0);
+        local_335c = auVar28._0_4_;
       }
-      auVar31 = auVar32._0_16_;
-      puVar22 = puVar22 + 1;
-      puVar27 = puVar27 + 0x600;
-      lVar16 = lVar16 + -1;
-    } while (lVar16 != 0);
+      auVar28 = auVar29._0_16_;
+      puVar19 = puVar19 + 1;
+      puVar24 = puVar24 + 0x600;
+      lVar13 = lVar13 + -1;
+    } while (lVar13 != 0);
   }
-  auVar31 = vmaxss_avx(ZEXT416((uint)(auVar36._0_4_ + fVar35)),auVar31);
-  local_3344 = auVar31._0_4_;
-  auVar32 = ZEXT464(0x3e4ccccd);
-  local_3318.v[0] = fVar39;
-  local_3318.v[1] = fVar38;
+  auVar28 = vmaxss_avx(ZEXT416((uint)(auVar33._0_4_ + fVar32)),auVar28);
+  local_3344 = auVar28._0_4_;
+  auVar29 = ZEXT464(0x3e4ccccd);
+  local_3318.v[0] = fovXPadding;
+  local_3318.v[1] = fVar35;
   CL_DebugMapOverlay::DrawTextf2D
             (&local_3280,&local_3310,&local_3318,0.2,&colorWhite,Unclipped,"%s (%.0f)");
   local_3318.v[0] = 0.5;
-  local_3318.v[1] = fVar39;
+  local_3318.v[1] = fovXPadding;
   CL_DebugMapOverlay::DrawTextf2D
-            (&local_3280,&local_3300,&local_3318,auVar32._0_4_,&colorWhite,Unclipped,"DistXY (%.0f)"
+            (&local_3280,&local_3300,&local_3318,auVar29._0_4_,&colorWhite,Unclipped,"DistXY (%.0f)"
             );
-  if (fVar34 != fVar39) {
-    local_3318.v[0] = fVar39;
-    local_3318.v[1] = fVar39;
+  if (fVar31 != fovXPadding) {
+    local_3318.v[0] = fovXPadding;
+    local_3318.v[1] = fovXPadding;
     CL_DebugMapOverlay::DrawTextf2D
-              (&local_3280,&local_3308,&local_3318,auVar32._0_4_,&colorWhite,Unclipped,"%.0f");
+              (&local_3280,&local_3308,&local_3318,auVar29._0_4_,&colorWhite,Unclipped,"%.0f");
   }
-  if (auVar36._0_4_ != fVar39) {
-    local_3318.v[0] = fVar38;
-    local_3318.v[1] = fVar38;
+  if (auVar33._0_4_ != fovXPadding) {
+    local_3318.v[0] = fVar35;
+    local_3318.v[1] = fVar35;
     CL_DebugMapOverlay::DrawTextf2D
-              (&local_3280,&local_3308,&local_3318,auVar32._0_4_,&colorWhite,Unclipped,"%.0f");
+              (&local_3280,&local_3308,&local_3318,auVar29._0_4_,&colorWhite,Unclipped,"%.0f");
   }
-  pdVar9 = DCONST_DVARBOOL_cl_transientWorldPriorityGraphHighlightInFrustum;
-  bVar8 = false;
+  pdVar8 = DCONST_DVARBOOL_cl_transientWorldPriorityGraphHighlightInFrustum;
+  bVar7 = false;
   if (DCONST_DVARBOOL_cl_transientWorldPriorityGraphHighlightInFrustum == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldPriorityGraphHighlightInFrustum);
-  if (((pdVar9->current).enabled != false) &&
-     (uVar24 = 0, s_transientsWorldMP.numStreamPositions != 0)) {
-    auVar33 = ZEXT464(0x4e6e6b28);
-    uVar23 = s_transientsWorldMP.numStreamPositions;
-    iVar17 = cg_t::ms_allocatedCount;
+  if (((pdVar8->current).enabled != false) &&
+     (uVar21 = 0, s_transientsWorldMP.numStreamPositions != 0)) {
+    auVar30 = ZEXT464(0x4e6e6b28);
+    uVar20 = s_transientsWorldMP.numStreamPositions;
+    iVar14 = cg_t::ms_allocatedCount;
     do {
-      pcVar11 = cg_t::ms_cgArray[0];
-      if (((s_transientsWorldMP.streamPositions[uVar24].localClientIndex == LOCAL_CLIENT_0) &&
-          (s_transientsWorldMP.streamPositions[uVar24].streamRender != false)) && (0 < iVar17)) {
-        if (iVar17 == 0) {
+      cgameGlob = cg_t::ms_cgArray[0];
+      if (((s_transientsWorldMP.streamPositions[uVar21].localClientIndex == LOCAL_CLIENT_0) &&
+          (s_transientsWorldMP.streamPositions[uVar21].streamRender != false)) && (0 < iVar14)) {
+        if (iVar14 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                              ASSERT_TYPE_ASSERT,
@@ -11040,101 +11069,101 @@ void __cdecl CL_TransientsWorldMP_DrawPriorityGraph(LocalClientNum_t param_1)
                              "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                             );
         }
-        AngleVectors(&s_transientsWorldMP.streamPositions[uVar24].angles,&local_32f8,(vec3_t *)0x0,
+        AngleVectors(&s_transientsWorldMP.streamPositions[uVar21].angles,&local_32f8,(vec3_t *)0x0,
                      (vec3_t *)0x0);
         CL_TransientsWorldMP_GetFrustumPlanes
-                  (pcVar11,&s_transientsWorldMP.streamPositions[uVar24].pos,&local_32f8,
-                   auVar33._0_4_,fVar39,fVar39,(vec4_t *)local_3228);
-        bVar8 = true;
-        uVar23 = s_transientsWorldMP.numStreamPositions;
-        iVar17 = cg_t::ms_allocatedCount;
+                  (cgameGlob,&s_transientsWorldMP.streamPositions[uVar21].pos,&local_32f8,
+                   auVar30._0_4_,fovXPadding,fovXPadding,(vec4_t *)local_3228);
+        bVar7 = true;
+        uVar20 = s_transientsWorldMP.numStreamPositions;
+        iVar14 = cg_t::ms_allocatedCount;
       }
-      uVar19 = (int)uVar24 + 1;
-      uVar24 = (ulonglong)uVar19;
-    } while (uVar19 < uVar23);
+      uVar16 = (int)uVar21 + 1;
+      uVar21 = (ulonglong)uVar16;
+    } while (uVar16 < uVar20);
   }
-  pdVar9 = DCONST_DVARINT_cl_transientWorldPriorityGraphLabels;
+  pdVar8 = DCONST_DVARINT_cl_transientWorldPriorityGraphLabels;
   if (DCONST_DVARINT_cl_transientWorldPriorityGraphLabels == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldPriorityGraphLabels);
-  local_3338 = (pdVar9->current).integer;
+  local_3338 = (pdVar8->current).integer;
   local_3360 = 0;
-  fVar35 = 2.0;
-  fVar37 = 4.0;
+  fVar32 = 2.0;
+  fVar34 = 4.0;
   do {
     local_3364 = 0;
     local_32f8._0_8_ = local_31d8;
     local_3328 = local_3350;
     do {
       local_32a8 = (vec2_t)0x0;
-      bVar5 = false;
-      uVar23 = *local_3328;
-      if (uVar23 != 0) {
-        local_3330 = (ulonglong)uVar23;
-        puVar27 = (uint *)local_32f8._0_8_;
-        bVar7 = false;
+      bVar4 = false;
+      uVar20 = *local_3328;
+      if (uVar20 != 0) {
+        local_3330 = (ulonglong)uVar20;
+        puVar24 = (uint *)local_32f8._0_8_;
+        bVar6 = false;
         do {
-          uVar23 = *puVar27;
-          bVar6 = bVar7;
-          if (uVar23 != 0) {
-            fVar29 = s_transientsWorldMP.priorityDistXY[uVar23];
-            fVar28 = CL_TransientsWorldMP_GetPriorityGraphValueY(uVar23,TVar3);
-            fVar29 = (fVar29 - fVar34) / (local_3348 - fVar34);
-            fVar28 = (fVar28 - auVar36._0_4_) / (local_3344 - auVar36._0_4_);
-            if (((fVar29 < fVar39) || (fVar38 < fVar29)) || ((fVar28 < fVar39 || (fVar38 < fVar28)))
-               ) {
-              bVar6 = false;
+          uVar20 = *puVar24;
+          bVar5 = bVar6;
+          if (uVar20 != 0) {
+            fVar26 = s_transientsWorldMP.priorityDistXY[uVar20];
+            fVar25 = CL_TransientsWorldMP_GetPriorityGraphValueY(uVar20,graphType);
+            fVar26 = (fVar26 - fVar31) / (local_3348 - fVar31);
+            fVar25 = (fVar25 - auVar33._0_4_) / (local_3344 - auVar33._0_4_);
+            if (((fVar26 < fovXPadding) || (fVar35 < fVar26)) ||
+               ((fVar25 < fovXPadding || (fVar35 < fVar25)))) {
+              bVar5 = false;
             }
             else {
-              bVar6 = true;
+              bVar5 = true;
             }
-            local_3318.v[0] = fVar29 * local_3340 + local_3308.v[0];
-            local_3318.v[1] = local_3308.v[1] - fVar28 * local_333c;
+            local_3318.v[0] = fVar26 * local_3340 + local_3308.v[0];
+            local_3318.v[1] = local_3308.v[1] - fVar25 * local_333c;
             if (local_3360 == 0) {
-              if (bVar6) {
-                CVar12 = CL_TransientsWorldMP_GetCellState(uVar23);
-                pvVar25 = CELL_STATE_COLORS + CVar12;
-                local_3298.v[0] = fVar35 + local_3318.v[0];
-                local_3298.v[1] = fVar35 + local_3318.v[1];
-                local_3290.v[0] = local_3318.v[0] - fVar35;
-                local_3290.v[1] = local_3318.v[1] - fVar35;
+              if (bVar5) {
+                CVar10 = CL_TransientsWorldMP_GetCellState(uVar20);
+                pvVar22 = CELL_STATE_COLORS + CVar10;
+                local_3298.v[0] = fVar32 + local_3318.v[0];
+                local_3298.v[1] = fVar32 + local_3318.v[1];
+                local_3290.v[0] = local_3318.v[0] - fVar32;
+                local_3290.v[1] = local_3318.v[1] - fVar32;
                 CL_DebugMapOverlay::DrawRect2D
-                          (&local_3280,&local_3290,&local_3298,pvVar25,Unclipped);
+                          (&local_3280,&local_3290,&local_3298,pvVar22,Unclipped);
                 if (local_3364 == 0) {
-                  local_32e8.v[1] = local_3318.v[1] - fVar37;
+                  local_32e8.v[1] = local_3318.v[1] - fVar34;
                 }
                 else {
-                  local_32e8.v[1] = local_3318.v[1] + fVar37;
+                  local_32e8.v[1] = local_3318.v[1] + fVar34;
                 }
-                local_3288.v[0] = fVar38 + local_3318.v[0];
-                local_32e8.v[0] = local_3318.v[0] - fVar38;
+                local_3288.v[0] = fVar35 + local_3318.v[0];
+                local_32e8.v[0] = local_3318.v[0] - fVar35;
                 local_3288.v[1] = local_32e8.v[1];
                 CL_DebugMapOverlay::DrawLine2D
-                          (&local_3280,&local_32e8,&local_3288,pvVar25,Unclipped);
-                if ((bVar8) &&
-                   (uVar23 < (s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount)) {
-                  pBVar4 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds;
-                  iVar17 = 0;
-                  pfVar15 = local_3224;
+                          (&local_3280,&local_32e8,&local_3288,pvVar22,Unclipped);
+                if ((bVar7) &&
+                   (uVar20 < (s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount)) {
+                  pBVar3 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds;
+                  iVar14 = 0;
+                  pfVar12 = local_3224;
                   do {
-                    if (pBVar4[uVar23].midPoint.v[0] * pfVar15[-1] + pfVar15[2] +
-                        pBVar4[uVar23].halfSize.v[0] * ABS(pfVar15[-1]) +
-                        pBVar4[uVar23].midPoint.v[1] * *pfVar15 +
-                        ABS(*pfVar15) * pBVar4[uVar23].halfSize.v[1] +
-                        pBVar4[uVar23].midPoint.v[2] * pfVar15[1] +
-                        ABS(pfVar15[1]) * pBVar4[uVar23].halfSize.v[2] <= fVar39)
+                    if (pBVar3[uVar20].midPoint.v[0] * pfVar12[-1] + pfVar12[2] +
+                        pBVar3[uVar20].halfSize.v[0] * ABS(pfVar12[-1]) +
+                        pBVar3[uVar20].midPoint.v[1] * *pfVar12 +
+                        ABS(*pfVar12) * pBVar3[uVar20].halfSize.v[1] +
+                        pBVar3[uVar20].midPoint.v[2] * pfVar12[1] +
+                        ABS(pfVar12[1]) * pBVar3[uVar20].halfSize.v[2] <= fovXPadding)
                     goto LAB_14045bc7b;
-                    iVar17 = iVar17 + 1;
-                    pfVar15 = pfVar15 + 4;
-                  } while (iVar17 < 5);
-                  if (CVar12 == Unloaded) {
-                    pvVar25 = &colorBlack;
+                    iVar14 = iVar14 + 1;
+                    pfVar12 = pfVar12 + 4;
+                  } while (iVar14 < 5);
+                  if (CVar10 == Unloaded) {
+                    pvVar22 = &colorBlack;
                   }
-                  local_3248._0_8_ = *(undefined8 *)pvVar25;
-                  local_3248._8_8_ = *(undefined8 *)(pvVar25->v + 2);
+                  local_3248._0_8_ = *(undefined8 *)pvVar22;
+                  local_3248._8_8_ = *(undefined8 *)(pvVar22->v + 2);
                   local_32e0.v[0] = local_3318.v[0] + 3.0;
                   local_32e0.v[1] = local_3318.v[1] + 3.0;
                   local_32d8.v[0] = local_3318.v[0] - 3.0;
@@ -11142,39 +11171,39 @@ void __cdecl CL_TransientsWorldMP_DrawPriorityGraph(LocalClientNum_t param_1)
                   CL_DebugMapOverlay::DrawRect2D
                             (&local_3280,&local_32d8,&local_32e0,&local_3248,Unclipped);
 LAB_14045bc7b:
-                  auVar32 = ZEXT464(0x3e4ccccd);
-                  auVar36 = ZEXT464(local_335c);
-                  fVar37 = 4.0;
-                  fVar35 = 2.0;
-                  fVar34 = fVar30;
+                  auVar29 = ZEXT464(0x3e4ccccd);
+                  auVar33 = ZEXT464(local_335c);
+                  fVar34 = 4.0;
+                  fVar32 = 2.0;
+                  fVar31 = fVar27;
                 }
               }
             }
             else {
-              if ((bVar5) && ((bVar7 || (bVar6)))) {
+              if ((bVar4) && ((bVar6 || (bVar5)))) {
                 CL_DebugMapOverlay::DrawLine2D
                           (&local_3280,&local_32a8,&local_3318,LOD_LINE_COLORS + local_3364,
                            Unclipped);
               }
-              if (bVar6) {
-                local_32d0.v[0] = local_3318.v[0] + fVar38;
-                local_32c8.v[0] = local_3318.v[0] - fVar38;
-                pvVar25 = LOD_LINE_COLORS + local_3364;
+              if (bVar5) {
+                local_32d0.v[0] = local_3318.v[0] + fVar35;
+                local_32c8.v[0] = local_3318.v[0] - fVar35;
+                pvVar22 = LOD_LINE_COLORS + local_3364;
                 local_32d0.v[1] = local_3318.v[1];
                 local_32c8.v[1] = local_3318.v[1];
                 CL_DebugMapOverlay::DrawLine2D
-                          (&local_3280,&local_32c8,&local_32d0,pvVar25,Unclipped);
+                          (&local_3280,&local_32c8,&local_32d0,pvVar22,Unclipped);
                 local_32c0.v[0] = local_3318.v[0];
-                local_32c0.v[1] = fVar38 + local_3318.v[1];
+                local_32c0.v[1] = fVar35 + local_3318.v[1];
                 local_32b8.v[0] = local_3318.v[0];
-                local_32b8.v[1] = local_3318.v[1] - fVar38;
+                local_32b8.v[1] = local_3318.v[1] - fVar35;
                 CL_DebugMapOverlay::DrawLine2D
-                          (&local_3280,&local_32b8,&local_32c0,pvVar25,Unclipped);
+                          (&local_3280,&local_32b8,&local_32c0,pvVar22,Unclipped);
                 if (local_3338 == 1) {
                   Com_sprintf(local_1d8,0x100,"%u");
                 }
                 else if (local_3338 == 2) {
-                  if (TVar3 == TRANSIENT_WORLD_PRIORITY_GRAPH_MEMORY) {
+                  if (graphType == TRANSIENT_WORLD_PRIORITY_GRAPH_MEMORY) {
                     Com_sprintf(local_1d8,0x100,"%.3f MB");
                   }
                   else {
@@ -11182,7 +11211,7 @@ LAB_14045bc7b:
                   }
                 }
                 else if (local_3338 == 3) {
-                  if (TVar3 == TRANSIENT_WORLD_PRIORITY_GRAPH_MEMORY) {
+                  if (graphType == TRANSIENT_WORLD_PRIORITY_GRAPH_MEMORY) {
                     Com_sprintf(local_1d8,0x100,"%u: %.3f MB");
                   }
                   else {
@@ -11191,7 +11220,7 @@ LAB_14045bc7b:
                 }
                 else {
                   if (local_3338 != 4) goto LAB_14045bca7;
-                  if (TVar3 == TRANSIENT_WORLD_PRIORITY_GRAPH_MEMORY) {
+                  if (graphType == TRANSIENT_WORLD_PRIORITY_GRAPH_MEMORY) {
                     Com_sprintf(local_1d8,0x100,"(%.1f: %.3f MB)");
                   }
                   else {
@@ -11199,10 +11228,10 @@ LAB_14045bc7b:
                   }
                 }
                 if (local_1d8[0] != '\0') {
-                  local_32b0.v[0] = fVar39;
-                  local_32b0.v[1] = fVar38;
+                  local_32b0.v[0] = fovXPadding;
+                  local_32b0.v[1] = fVar35;
                   CL_DebugMapOverlay::DrawText2D
-                            (&local_3280,&local_3318,&local_32b0,auVar32._0_4_,pvVar25,Unclipped,
+                            (&local_3280,&local_3318,&local_32b0,auVar29._0_4_,pvVar22,Unclipped,
                              local_1d8);
                 }
               }
@@ -11210,11 +11239,11 @@ LAB_14045bc7b:
 LAB_14045bca7:
             local_32a8.v[1] = local_3318.v[1];
             local_32a8.v[0] = local_3318.v[0];
-            bVar5 = true;
+            bVar4 = true;
           }
-          puVar27 = puVar27 + 1;
+          puVar24 = puVar24 + 1;
           local_3330 = local_3330 - 1;
-          bVar7 = bVar6;
+          bVar6 = bVar5;
         } while (local_3330 != 0);
       }
       local_3364 = local_3364 + 1;
@@ -11244,23 +11273,23 @@ void __cdecl CL_TransientsWorldMP_DrawBounds(void)
 
 {
   CellState CVar1;
-  uint uVar2;
-  longlong lVar3;
-  ulonglong uVar4;
+  uint transientIndex;
+  longlong lVar2;
+  ulonglong uVar3;
   undefined1 auStackY_88 [32];
   vec3_t local_48;
   vec4_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar2 = 0;
-  uVar4 = 0;
-  lVar3 = 0;
+  transientIndex = 0;
+  uVar3 = 0;
+  lVar2 = 0;
   do {
-    if (((s_transientsWorldMP.transientsHighestLOD.array[uVar4 >> 5] &
-         0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) &&
-       (uVar2 < (s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount)) {
-      CVar1 = CL_TransientsWorldMP_GetCellState(uVar2);
+    if (((s_transientsWorldMP.transientsHighestLOD.array[uVar3 >> 5] &
+         0x80000000U >> ((byte)transientIndex & 0x1f)) == 0) &&
+       (transientIndex < (s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount)) {
+      CVar1 = CL_TransientsWorldMP_GetCellState(transientIndex);
       local_38._0_8_ = *(undefined8 *)(CELL_STATE_COLORS + CVar1);
       local_38._8_8_ = *(undefined8 *)((longlong)CELL_STATE_COLORS + (ulonglong)CVar1 * 0x10 + 8);
       local_48._0_8_ = 0;
@@ -11268,13 +11297,13 @@ void __cdecl CL_TransientsWorldMP_DrawBounds(void)
       CG_DebugBox(&local_48,
                   (Bounds *)
                   ((longlong)
-                   &(s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds->midPoint + lVar3)
+                   &(s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds->midPoint + lVar2)
                   ,0.0,&local_38,0,1);
     }
-    uVar2 = uVar2 + 1;
-    uVar4 = uVar4 + 1;
-    lVar3 = lVar3 + 0x18;
-  } while (uVar2 < 0x600);
+    transientIndex = transientIndex + 1;
+    uVar3 = uVar3 + 1;
+    lVar2 = lVar2 + 0x18;
+  } while (transientIndex < 0x600);
   return;
 }
 
@@ -11334,7 +11363,7 @@ void __cdecl CL_TransientsWorldMP_DrawBounds(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_DrawScreenOverlay(LocalClientNum_t param_1)
+void __cdecl CL_TransientsWorldMP_DrawScreenOverlay(LocalClientNum_t screenLocalClient)
 
 {
   RefdefView *pRVar1;
@@ -11347,34 +11376,34 @@ void __cdecl CL_TransientsWorldMP_DrawScreenOverlay(LocalClientNum_t param_1)
   ushort uVar8;
   uint uVar9;
   int iVar10;
-  ScreenPlacement *pSVar11;
-  cg_t *pcVar12;
-  ushort *puVar13;
-  XModel *pXVar14;
-  char *pcVar15;
-  char *pcVar16;
-  float fVar17;
-  longlong lVar18;
-  TransientInfo *pTVar19;
-  uint uVar20;
-  uint uVar21;
-  float *pfVar22;
-  TransientWorldGridTileMap *pTVar23;
-  RefdefViewOrg *pRVar24;
-  undefined8 *puVar25;
+  ScreenPlacement *scrPlace;
+  cg_t *pcVar11;
+  ushort *puVar12;
+  XModel *pXVar13;
+  char *pcVar14;
+  char *label;
+  float fVar15;
+  longlong lVar16;
+  TransientInfo *pTVar17;
+  uint uVar18;
+  uint uVar19;
+  float *pfVar20;
+  TransientWorldGridTileMap *pTVar21;
+  RefdefViewOrg *pRVar22;
+  undefined8 *puVar23;
+  ulonglong uVar24;
+  vec4_t *color;
+  uint uVar25;
   ulonglong uVar26;
-  vec4_t *pvVar27;
-  uint uVar28;
-  ulonglong uVar29;
-  vec2_t vVar30;
-  float fVar31;
+  vec2_t vVar27;
+  float fVar28;
   undefined1 extraout_var [60];
+  float fVar29;
+  undefined1 auVar30 [64];
+  undefined1 auVar31 [64];
   float fVar32;
-  undefined1 auVar33 [64];
+  float fVar33;
   undefined1 auVar34 [64];
-  float fVar35;
-  float fVar36;
-  undefined1 auVar37 [64];
   undefined1 auStackY_41a8 [32];
   uint local_4168;
   undefined8 local_4158;
@@ -11401,19 +11430,19 @@ void __cdecl CL_TransientsWorldMP_DrawScreenOverlay(LocalClientNum_t param_1)
   uStack_d0 = 0x3f8000003f800000;
   local_40e0._0_8_ = 0;
   local_40e0._8_8_ = 0x3f80000000000000;
-  pSVar11 = ScrPlace_GetActivePlacement(param_1);
-  if (pSVar11 == (ScreenPlacement *)0x0) {
+  scrPlace = ScrPlace_GetActivePlacement(screenLocalClient);
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                        ,0x1442,ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  fVar35 = -15.0;
-  uVar28 = 0;
+  fVar32 = -15.0;
+  uVar25 = 0;
   local_4168 = 0;
-  uVar26 = 0;
+  uVar24 = 0;
   if (s_transientsWorldMP.fileBackedTransientCount != 0) {
     do {
-      uVar8 = s_transientsWorldMP.priorityOrder[uVar26];
+      uVar8 = s_transientsWorldMP.priorityOrder[uVar24];
       if (uVar8 != 0) {
         if (0x5ff < uVar8) {
                     /* WARNING: Subroutine does not return */
@@ -11423,61 +11452,61 @@ void __cdecl CL_TransientsWorldMP_DrawScreenOverlay(LocalClientNum_t param_1)
         }
         if ((s_transientsWorldMP.requested.array[uVar8 >> 5] & 0x80000000U >> ((byte)uVar8 & 0x1f))
             != 0) {
-          uVar28 = uVar28 + 1;
+          uVar25 = uVar25 + 1;
         }
       }
-      uVar20 = (int)uVar26 + 1;
-      uVar26 = (ulonglong)uVar20;
-      local_4168 = uVar28;
-    } while (uVar20 < s_transientsWorldMP.fileBackedTransientCount);
+      uVar18 = (int)uVar24 + 1;
+      uVar24 = (ulonglong)uVar18;
+      local_4168 = uVar25;
+    } while (uVar18 < s_transientsWorldMP.fileBackedTransientCount);
   }
   bVar7 = false;
-  fVar17 = 0.0;
+  fVar15 = 0.0;
   local_4148._0_12_ = ZEXT812(0);
   auVar6 = local_4148._0_12_;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < screenLocalClient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((int)param_1 < cg_t::ms_allocatedCount) {
-    pcVar12 = CG_GetLocalClientGlobals(param_1);
-    pRVar1 = &(pcVar12->refdef).view;
+  if ((int)screenLocalClient < cg_t::ms_allocatedCount) {
+    pcVar11 = CG_GetLocalClientGlobals(screenLocalClient);
+    pRVar1 = &(pcVar11->refdef).view;
     if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                          ASSERT_TYPE_ASSERT,"(refdefView)","%s");
     }
-    uVar28 = (pcVar12->refdef).view.refdefViewOrg_aab;
-    pRVar24 = &(pcVar12->refdef).view.org;
-    if (pRVar24 == (RefdefViewOrg *)0x0) {
+    uVar25 = (pcVar11->refdef).view.refdefViewOrg_aab;
+    pRVar22 = &(pcVar11->refdef).view.org;
+    if (pRVar22 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                          ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
     }
-    uVar20 = (uint)pRVar24 ^ uVar28;
+    uVar18 = (uint)pRVar22 ^ uVar25;
     iVar10 = (int)pRVar1;
-    uVar9 = iVar10 + 0xcU ^ uVar28;
-    local_4158._4_4_ = (uVar9 + 2) * uVar9 ^ (uint)(pcVar12->refdef).view.org.org.v[1];
-    local_4158._0_4_ = (uVar20 + 2) * uVar20 ^ (uint)(pRVar24->org).v[0];
-    vVar30 = local_4158;
-    local_4138.v[0] = (float)(iVar10 + 0x10U ^ uVar28);
-    fVar17 = (float)(((int)local_4138.v[0] + 2) * (int)local_4138.v[0] ^
-                    (uint)(pcVar12->refdef).view.org.org.v[2]);
-    local_4148._8_4_ = fVar17;
+    uVar9 = iVar10 + 0xcU ^ uVar25;
+    local_4158._4_4_ = (uVar9 + 2) * uVar9 ^ (uint)(pcVar11->refdef).view.org.org.v[1];
+    local_4158._0_4_ = (uVar18 + 2) * uVar18 ^ (uint)(pRVar22->org).v[0];
+    vVar27 = local_4158;
+    local_4138.v[0] = (float)(iVar10 + 0x10U ^ uVar25);
+    fVar15 = (float)(((int)local_4138.v[0] + 2) * (int)local_4138.v[0] ^
+                    (uint)(pcVar11->refdef).view.org.org.v[2]);
+    local_4148._8_4_ = fVar15;
     local_4148._0_8_ = local_4158;
     bVar7 = true;
-    puVar25 = &local_4158;
-    for (lVar18 = 0xc; lVar18 != 0; lVar18 = lVar18 + -1) {
-      *(undefined1 *)puVar25 = 0;
-      puVar25 = (undefined8 *)((longlong)puVar25 + 1);
+    puVar23 = &local_4158;
+    for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
+      *(undefined1 *)puVar23 = 0;
+      puVar23 = (undefined8 *)((longlong)puVar23 + 1);
     }
   }
   else {
     local_4148._0_8_ = 0;
-    vVar30 = (vec2_t)local_4148._0_8_;
+    vVar27 = (vec2_t)local_4148._0_8_;
     local_4148._0_12_ = auVar6;
   }
   CL_DebugMapOverlay::CL_DebugMapOverlay(&local_4130);
@@ -11489,39 +11518,39 @@ void __cdecl CL_TransientsWorldMP_DrawScreenOverlay(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldOverlayZoom);
   pdVar5 = DVARVEC2_cl_transientWorldOverlayOffset;
-  auVar37 = ZEXT1264(ZEXT812(0));
+  auVar34 = ZEXT1264(ZEXT812(0));
   if (((pdVar4->current).value == 0.0) || (!bVar7)) {
     if (s_transientsWorldMP.worldGridInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                          ,0xf2f,ASSERT_TYPE_ASSERT,"(s_transientsWorldMP.worldGridInfo)","%s");
     }
-    pTVar23 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps;
-    fVar17 = (float)pTVar23->gridCountX * pTVar23->cellSize;
-    fVar32 = (float)pTVar23->gridCountY * pTVar23->cellSize;
-    auVar2 = vmaxss_avx(ZEXT416((uint)fVar32),ZEXT416((uint)fVar17));
+    pTVar21 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps;
+    fVar15 = (float)pTVar21->gridCountX * pTVar21->cellSize;
+    fVar29 = (float)pTVar21->gridCountY * pTVar21->cellSize;
+    auVar2 = vmaxss_avx(ZEXT416((uint)fVar29),ZEXT416((uint)fVar15));
     if (auVar2._0_4_ <= 100000.0) {
-      auVar33 = ZEXT464(0x3b449ba6);
+      auVar30 = ZEXT464(0x3b449ba6);
     }
     else {
-      auVar33 = ZEXT464((uint)(300.0 / auVar2._0_4_));
+      auVar30 = ZEXT464((uint)(300.0 / auVar2._0_4_));
     }
-    fVar36 = pTVar23->minX;
-    fVar31 = pTVar23->minY;
-    local_c8._0_4_ = pTVar23->minX;
-    local_c8._4_4_ = pTVar23->minY;
-    fVar17 = fVar36 + fVar17;
-    local_c0 = (ulonglong)(uint)fVar17 << 0x20;
-    fVar32 = fVar32 + fVar31;
-    local_b8 = (ulonglong)(uint)fVar32;
-    local_40f8._0_4_ = (fVar36 + fVar17) * 0.5;
-    local_40f8._4_4_ = (fVar31 + fVar32) * 0.5;
+    fVar33 = pTVar21->minX;
+    fVar28 = pTVar21->minY;
+    local_c8._0_4_ = pTVar21->minX;
+    local_c8._4_4_ = pTVar21->minY;
+    fVar15 = fVar33 + fVar15;
+    local_c0 = (ulonglong)(uint)fVar15 << 0x20;
+    fVar29 = fVar29 + fVar28;
+    local_b8 = (ulonglong)(uint)fVar29;
+    local_40f8._0_4_ = (fVar33 + fVar15) * 0.5;
+    local_40f8._4_4_ = (fVar28 + fVar29) * 0.5;
     local_40f8._8_4_ = 0.0;
-    auVar2 = vmaxss_avx(ZEXT416((uint)(fVar17 - (float)local_40f8._0_4_)),
-                        ZEXT416((uint)((float)local_40f8._0_4_ - fVar36)));
+    auVar2 = vmaxss_avx(ZEXT416((uint)(fVar15 - (float)local_40f8._0_4_)),
+                        ZEXT416((uint)((float)local_40f8._0_4_ - fVar33)));
     local_40ec.v[0] = (float)auVar2._0_4_;
-    auVar2 = vmaxss_avx(ZEXT416((uint)(fVar32 - (float)local_40f8._4_4_)),
-                        ZEXT416((uint)((float)local_40f8._4_4_ - fVar31)));
+    auVar2 = vmaxss_avx(ZEXT416((uint)(fVar29 - (float)local_40f8._4_4_)),
+                        ZEXT416((uint)((float)local_40f8._4_4_ - fVar28)));
     local_40ec.v[1] = (float)auVar2._0_4_;
     local_40ec.v[2] = 0.0;
     if (DVARVEC2_cl_transientWorldOverlayOffset == (dvar_t *)0x0) {
@@ -11532,20 +11561,20 @@ void __cdecl CL_TransientsWorldMP_DrawScreenOverlay(LocalClientNum_t param_1)
     Dvar_CheckFrontendServerThread(DVARVEC2_cl_transientWorldOverlayOffset);
     local_4158 = (vec2_t)(pdVar5->current).integer64;
     CL_DebugMapOverlay::InitFromScale
-              (&local_4130,pSVar11,(vec2_t *)&local_4158,auVar33._0_4_,(Bounds *)local_40f8);
+              (&local_4130,scrPlace,(vec2_t *)&local_4158,auVar30._0_4_,(Bounds *)local_40f8);
   }
   else {
-    pTVar23 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps;
-    fVar32 = (float)pTVar23->gridCountX * 0.5 * pTVar23->cellSize;
-    fVar36 = (float)pTVar23->gridCountY * 0.5 * pTVar23->cellSize;
-    auVar33._0_4_ = CL_TransientsWorldMP_GetVisibilityRadius(1,(vec3_t *)local_4148);
-    auVar33._4_60_ = extraout_var;
-    auVar33 = ZEXT1664(auVar33._0_16_);
-    fVar31 = CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(0);
+    pTVar21 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps;
+    fVar29 = (float)pTVar21->gridCountX * 0.5 * pTVar21->cellSize;
+    fVar33 = (float)pTVar21->gridCountY * 0.5 * pTVar21->cellSize;
+    auVar30._0_4_ = CL_TransientsWorldMP_GetVisibilityRadius(1,(vec3_t *)local_4148);
+    auVar30._4_60_ = extraout_var;
+    auVar30 = ZEXT1664(auVar30._0_16_);
+    fVar28 = CL_TransientsWorldMP_GetVisibilityRadiusWithoutPos(0);
     pdVar4 = DVARFLT_cl_transientWorldOverlayZoom;
-    auVar2 = vmaxss_avx(auVar33._0_16_,
-                        ZEXT416((uint)(fVar31 * s_transientsWorldMP.radiusMultiplier)));
-    auVar33 = ZEXT1664(auVar2);
+    auVar2 = vmaxss_avx(auVar30._0_16_,
+                        ZEXT416((uint)(fVar28 * s_transientsWorldMP.radiusMultiplier)));
+    auVar30 = ZEXT1664(auVar2);
     if (DVARFLT_cl_transientWorldOverlayZoom == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -11554,12 +11583,12 @@ void __cdecl CL_TransientsWorldMP_DrawScreenOverlay(LocalClientNum_t param_1)
     Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldOverlayZoom);
     pdVar5 = DVARVEC2_cl_transientWorldOverlayOffset;
     fVar3 = 1.0 - (pdVar4->current).value;
-    fVar31 = (pdVar4->current).value * auVar33._0_4_;
-    local_40ec.v[0] = fVar32 * fVar3 + fVar31;
-    local_40ec.v[1] = fVar3 * fVar36 + fVar31;
-    local_40ec.v[2] = (float)auVar37._0_4_;
-    local_40f8._0_8_ = vVar30;
-    local_40f8._8_4_ = fVar17;
+    fVar28 = (pdVar4->current).value * auVar30._0_4_;
+    local_40ec.v[0] = fVar29 * fVar3 + fVar28;
+    local_40ec.v[1] = fVar3 * fVar33 + fVar28;
+    local_40ec.v[2] = (float)auVar34._0_4_;
+    local_40f8._0_8_ = vVar27;
+    local_40f8._8_4_ = fVar15;
     if (DVARVEC2_cl_transientWorldOverlayOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d7,
@@ -11577,73 +11606,73 @@ void __cdecl CL_TransientsWorldMP_DrawScreenOverlay(LocalClientNum_t param_1)
     local_4138.v[0] = (float)(pdVar4->current).integer;
     local_4138.v[1] = *(float *)((longlong)&pdVar4->current + 4);
     CL_DebugMapOverlay::Init
-              (&local_4130,pSVar11,(vec2_t *)&local_4158,&local_4138,(Bounds *)local_40f8);
+              (&local_4130,scrPlace,(vec2_t *)&local_4158,&local_4138,(Bounds *)local_40f8);
   }
   local_c8 = 0;
   local_c0 = 0;
   local_b8 = 0;
   local_b0 = 0;
-  uVar26 = 0;
-  auVar33 = ZEXT464(0x41200000);
+  uVar24 = 0;
+  auVar30 = ZEXT464(0x41200000);
   if (!bVar7) goto LAB_14045d106;
   if ((s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount == 0) {
 LAB_14045cbba:
     local_c8 = local_c8 & 0xffffffffffff0000;
-    uVar26 = 1;
+    uVar24 = 1;
   }
   else {
-    lVar18 = 0;
-    uVar29 = (ulonglong)(s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount;
-    pTVar19 = s_transientsWorldMP.worldGridInfo;
+    lVar16 = 0;
+    uVar26 = (ulonglong)(s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount;
+    pTVar17 = s_transientsWorldMP.worldGridInfo;
     do {
-      pTVar23 = (TransientWorldGridTileMap *)
-                ((longlong)&pTVar19->transientWorldGridTileMaps->spaceToTransientIndex + lVar18);
-      if (((pTVar23->indexCount != 0) && (pTVar23->lodCount != 0)) &&
-         (uVar28 = 0, pTVar23->gridCountY != 0)) {
+      pTVar21 = (TransientWorldGridTileMap *)
+                ((longlong)&pTVar17->transientWorldGridTileMaps->spaceToTransientIndex + lVar16);
+      if (((pTVar21->indexCount != 0) && (pTVar21->lodCount != 0)) &&
+         (uVar25 = 0, pTVar21->gridCountY != 0)) {
         do {
-          uVar20 = 0;
-          if (pTVar23->gridCountX != 0) {
+          uVar18 = 0;
+          if (pTVar21->gridCountX != 0) {
             do {
               iVar10 = CL_TransientsWorldMP_GridContainsPos
-                                 ((vec3_t *)local_4148,pTVar23,uVar20,uVar28,0);
-              if ((iVar10 != 0) && (uVar26 < 0x10)) {
-                uVar8 = CL_TransientsWorldMP_GetTransientIndex(pTVar23,uVar20,uVar28,0);
-                *(ushort *)((longlong)&local_c8 + uVar26 * 2) = uVar8;
-                uVar26 = uVar26 + 1;
+                                 ((vec3_t *)local_4148,pTVar21,uVar18,uVar25,0);
+              if ((iVar10 != 0) && (uVar24 < 0x10)) {
+                uVar8 = CL_TransientsWorldMP_GetTransientIndex(pTVar21,uVar18,uVar25,0);
+                *(ushort *)((longlong)&local_c8 + uVar24 * 2) = uVar8;
+                uVar24 = uVar24 + 1;
               }
-              uVar20 = uVar20 + 1;
-            } while (uVar20 < pTVar23->gridCountX);
+              uVar18 = uVar18 + 1;
+            } while (uVar18 < pTVar21->gridCountX);
           }
-          uVar28 = uVar28 + 1;
-          pTVar19 = s_transientsWorldMP.worldGridInfo;
-        } while (uVar28 < pTVar23->gridCountY);
+          uVar25 = uVar25 + 1;
+          pTVar17 = s_transientsWorldMP.worldGridInfo;
+        } while (uVar25 < pTVar21->gridCountY);
       }
-      lVar18 = lVar18 + 0x28;
-      uVar29 = uVar29 - 1;
-    } while (uVar29 != 0);
-    if (uVar26 == 0) goto LAB_14045cbba;
+      lVar16 = lVar16 + 0x28;
+      uVar26 = uVar26 - 1;
+    } while (uVar26 != 0);
+    if (uVar24 == 0) goto LAB_14045cbba;
   }
   memset(&local_40c8,0,0x400);
   Core_strcpy((char *)&local_40c8,0x400,"Current model(s): ");
-  uVar29 = 0;
+  uVar26 = 0;
   uVar8 = 0;
-  if (uVar26 != 0) {
+  if (uVar24 != 0) {
     do {
-      puVar13 = CL_TransientsWorldMP_GetHighLODLookups
-                          ((uint)*(ushort *)((longlong)&local_c8 + uVar29 * 2));
-      pXVar14 = CL_TransientsWorldMP_FindProxyModel((uint)*puVar13);
-      if (pXVar14 != (XModel *)0x0) {
+      puVar12 = CL_TransientsWorldMP_GetHighLODLookups
+                          ((uint)*(ushort *)((longlong)&local_c8 + uVar26 * 2));
+      pXVar13 = CL_TransientsWorldMP_FindProxyModel((uint)*puVar12);
+      if (pXVar13 != (XModel *)0x0) {
         if (uVar8 != 0) {
           I_strcat_truncate((char *)&local_40c8,0x400,", ");
         }
-        I_strcat_truncate((char *)&local_40c8,0x400,pXVar14->name);
+        I_strcat_truncate((char *)&local_40c8,0x400,pXVar13->name);
       }
       uVar8 = uVar8 + 1;
-      uVar29 = (ulonglong)uVar8;
-    } while (uVar29 < uVar26);
+      uVar26 = (ulonglong)uVar8;
+    } while (uVar26 < uVar24);
   }
   pdVar4 = DVARVEC2_cl_transientWorldOverlayOffset;
-  uVar29 = 0;
+  uVar26 = 0;
   if (DVARVEC2_cl_transientWorldOverlayOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d7,
@@ -11652,32 +11681,32 @@ LAB_14045cbba:
   Dvar_CheckFrontendServerThread(DVARVEC2_cl_transientWorldOverlayOffset);
   local_4138.v[0] = (pdVar4->current).value;
   local_4138.v[1] = *(float *)((longlong)&pdVar4->current + 4) - 15.0;
-  local_4158._0_4_ = auVar33._0_4_ + local_4138.v[0];
-  fVar32 = 2.0;
-  fVar35 = (float)(undefined4)local_4158 + 2.0;
-  fVar36 = 8.0;
-  fVar17 = local_4138.v[1] + 8.0;
-  local_4158._4_4_ = local_4138.v[1] + auVar33._0_4_;
+  local_4158._0_4_ = auVar30._0_4_ + local_4138.v[0];
+  fVar29 = 2.0;
+  fVar32 = (float)(undefined4)local_4158 + 2.0;
+  fVar33 = 8.0;
+  fVar15 = local_4138.v[1] + 8.0;
+  local_4158._4_4_ = local_4138.v[1] + auVar30._0_4_;
   CL_DebugMapOverlay::DrawFilledRect2D
             (&local_4130,&local_4138,(vec2_t *)&local_4158,&WORLDMP_INVIS_COLOR,Unclipped);
-  local_4158._4_4_ = fVar17;
-  local_4158._0_4_ = fVar35;
+  local_4158._4_4_ = fVar15;
+  local_4158._0_4_ = fVar32;
   CL_DebugMapOverlay::DrawText2D
             (&local_4130,(vec2_t *)&local_4158,&CL_DebugMapOverlay::TEXT_ANCHOR_BOTTOMLEFT,0.15,
              &colorWhite,Unclipped,(char *)&local_40c8);
   Core_strcpy((char *)&local_40c8,0x400,"Current zone(s): ");
   uVar8 = 0;
-  if (uVar26 != 0) {
+  if (uVar24 != 0) {
     do {
       if (uVar8 != 0) {
         I_strcat_truncate((char *)&local_40c8,0x400,", ");
       }
       I_strcat_truncate((char *)&local_40c8,0x400,
                         (s_transientsWorldMP.worldGridInfo)->transientFiles
-                        [*(ushort *)((longlong)&local_c8 + uVar29 * 2)].name);
+                        [*(ushort *)((longlong)&local_c8 + uVar26 * 2)].name);
       uVar8 = uVar8 + 1;
-      uVar29 = (ulonglong)uVar8;
-    } while (uVar29 < uVar26);
+      uVar26 = (ulonglong)uVar8;
+    } while (uVar26 < uVar24);
   }
   pdVar4 = DVARVEC2_cl_transientWorldOverlayOffset;
   if (DVARVEC2_cl_transientWorldOverlayOffset == (dvar_t *)0x0) {
@@ -11688,19 +11717,19 @@ LAB_14045cbba:
   Dvar_CheckFrontendServerThread(DVARVEC2_cl_transientWorldOverlayOffset);
   local_4138.v[0] = (pdVar4->current).value;
   local_4138.v[1] = *(float *)((longlong)&pdVar4->current + 4) - 25.0;
-  local_4158._0_4_ = auVar33._0_4_ + local_4138.v[0];
-  fVar35 = (float)(undefined4)local_4158 + fVar32;
-  fVar17 = local_4138.v[1] + fVar36;
-  local_4158._4_4_ = local_4138.v[1] + auVar33._0_4_;
+  local_4158._0_4_ = auVar30._0_4_ + local_4138.v[0];
+  fVar32 = (float)(undefined4)local_4158 + fVar29;
+  fVar15 = local_4138.v[1] + fVar33;
+  local_4158._4_4_ = local_4138.v[1] + auVar30._0_4_;
   CL_DebugMapOverlay::DrawFilledRect2D
             (&local_4130,&local_4138,(vec2_t *)&local_4158,&WORLDMP_INVIS_COLOR,Unclipped);
-  local_4158._4_4_ = fVar17;
-  local_4158._0_4_ = fVar35;
+  local_4158._4_4_ = fVar15;
+  local_4158._0_4_ = fVar32;
   CL_DebugMapOverlay::DrawText2D
             (&local_4130,(vec2_t *)&local_4158,&CL_DebugMapOverlay::TEXT_ANCHOR_BOTTOMLEFT,0.15,
              &colorWhite,Unclipped,(char *)&local_40c8);
   pdVar4 = DVARBOOL_cl_transientWorldStreamLookAheadEnabled;
-  fVar35 = -35.0;
+  fVar32 = -35.0;
   if (DVARBOOL_cl_transientWorldStreamLookAheadEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -11709,7 +11738,7 @@ LAB_14045cbba:
   Dvar_CheckFrontendServerThread(DVARBOOL_cl_transientWorldStreamLookAheadEnabled);
   pdVar5 = DVARFLT_cl_transientWorldStreamLookAheadMaxDist;
   if ((pdVar4->current).enabled != false) {
-    fVar35 = SQRT(s_transientsWorldMP.lastVelocityClient0.v[0] *
+    fVar32 = SQRT(s_transientsWorldMP.lastVelocityClient0.v[0] *
                   s_transientsWorldMP.lastVelocityClient0.v[0] +
                   s_transientsWorldMP.lastVelocityClient0.v[1] *
                   s_transientsWorldMP.lastVelocityClient0.v[1] +
@@ -11722,14 +11751,14 @@ LAB_14045cbba:
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldStreamLookAheadMaxDist);
     pdVar4 = DVARFLT_cl_transientWorldStreamLookAheadTime;
-    auVar34 = ZEXT464((pdVar5->current).unsignedInt);
+    auVar31 = ZEXT464((pdVar5->current).unsignedInt);
     if (DVARFLT_cl_transientWorldStreamLookAheadTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cl_transientWorldStreamLookAheadTime);
-    vminss_avx(ZEXT416((uint)((pdVar4->current).value * fVar35)),auVar34._0_16_);
+    vminss_avx(ZEXT416((uint)((pdVar4->current).value * fVar32)),auVar31._0_16_);
     Com_sprintf<1024>((char (*) [1024])&local_40c8,
                       "LookAhead Vel=%.0f Time=%.2f Lookahead=%.0f Cap=%.0f Result=%.0f");
     pdVar4 = DVARVEC2_cl_transientWorldOverlayOffset;
@@ -11741,32 +11770,32 @@ LAB_14045cbba:
     Dvar_CheckFrontendServerThread(DVARVEC2_cl_transientWorldOverlayOffset);
     local_4138.v[0] = (pdVar4->current).value;
     local_4138.v[1] = *(float *)((longlong)&pdVar4->current + 4) - 35.0;
-    local_4158._0_4_ = auVar33._0_4_ + local_4138.v[0];
-    fVar32 = (float)(undefined4)local_4158 + fVar32;
-    fVar36 = local_4138.v[1] + fVar36;
-    local_4158._4_4_ = local_4138.v[1] + auVar33._0_4_;
+    local_4158._0_4_ = auVar30._0_4_ + local_4138.v[0];
+    fVar29 = (float)(undefined4)local_4158 + fVar29;
+    fVar33 = local_4138.v[1] + fVar33;
+    local_4158._4_4_ = local_4138.v[1] + auVar30._0_4_;
     CL_DebugMapOverlay::DrawFilledRect2D
               (&local_4130,&local_4138,(vec2_t *)&local_4158,&WORLDMP_INVIS_COLOR,Unclipped);
-    local_4158._4_4_ = fVar36;
-    local_4158._0_4_ = fVar32;
+    local_4158._4_4_ = fVar33;
+    local_4158._0_4_ = fVar29;
     CL_DebugMapOverlay::DrawText2D
               (&local_4130,(vec2_t *)&local_4158,&CL_DebugMapOverlay::TEXT_ANCHOR_BOTTOMLEFT,0.15,
                &colorWhite,Unclipped,(char *)&local_40c8);
-    fVar35 = -45.0;
+    fVar32 = -45.0;
   }
 LAB_14045d106:
-  uVar20 = 0;
-  uVar28 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount;
-  if (uVar28 != 0) {
+  uVar18 = 0;
+  uVar25 = (s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMapCount;
+  if (uVar25 != 0) {
     local_4158 = (vec2_t)0x0;
     do {
-      vVar30 = local_4158;
+      vVar27 = local_4158;
       pdVar4 = DVARBOOL_cl_transientWorldOverlayBounds;
-      pTVar23 = (TransientWorldGridTileMap *)
+      pTVar21 = (TransientWorldGridTileMap *)
                 ((longlong)
                  &(s_transientsWorldMP.worldGridInfo)->transientWorldGridTileMaps->
                   spaceToTransientIndex + (longlong)local_4158);
-      if (pTVar23->indexCount != 0) {
+      if (pTVar21->indexCount != 0) {
         if (DVARBOOL_cl_transientWorldOverlayBounds == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -11775,92 +11804,92 @@ LAB_14045d106:
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_cl_transientWorldOverlayBounds);
         uVar9 = 0;
-        if (((pdVar4->current).enabled == false) && (pTVar23->gridCountY != 0)) {
+        if (((pdVar4->current).enabled == false) && (pTVar21->gridCountY != 0)) {
           do {
-            uVar21 = 0;
-            if (pTVar23->gridCountX != 0) {
+            uVar19 = 0;
+            if (pTVar21->gridCountX != 0) {
               do {
-                uVar8 = CL_TransientsWorldMP_GetTransientIndex(pTVar23,uVar21,uVar9,0);
+                uVar8 = CL_TransientsWorldMP_GetTransientIndex(pTVar21,uVar19,uVar9,0);
                 if (uVar8 != 0) {
-                  CL_TransientsWorldMP_DrawCell(&local_4130,uVar21,uVar9,uVar20,local_4168);
+                  CL_TransientsWorldMP_DrawCell(&local_4130,uVar19,uVar9,uVar18,local_4168);
                 }
-                uVar21 = uVar21 + 1;
-              } while (uVar21 < pTVar23->gridCountX);
+                uVar19 = uVar19 + 1;
+              } while (uVar19 < pTVar21->gridCountX);
             }
             uVar9 = uVar9 + 1;
-            vVar30 = local_4158;
-          } while (uVar9 < pTVar23->gridCountY);
+            vVar27 = local_4158;
+          } while (uVar9 < pTVar21->gridCountY);
         }
         uVar9 = 0;
-        if (pTVar23->gridCountY != 0) {
+        if (pTVar21->gridCountY != 0) {
           do {
-            uVar21 = 0;
-            if (pTVar23->gridCountX != 0) {
+            uVar19 = 0;
+            if (pTVar21->gridCountX != 0) {
               do {
-                uVar8 = CL_TransientsWorldMP_GetTransientIndex(pTVar23,uVar21,uVar9,0);
+                uVar8 = CL_TransientsWorldMP_GetTransientIndex(pTVar21,uVar19,uVar9,0);
                 if (uVar8 != 0) {
                   bVar7 = false;
-                  uVar29 = 0;
-                  if (uVar26 != 0) {
+                  uVar26 = 0;
+                  if (uVar24 != 0) {
                     do {
-                      if (*(ushort *)((longlong)&local_c8 + uVar29 * 2) == uVar8) {
+                      if (*(ushort *)((longlong)&local_c8 + uVar26 * 2) == uVar8) {
                         bVar7 = true;
                         break;
                       }
-                      uVar29 = uVar29 + 1;
-                    } while (uVar29 < uVar26);
+                      uVar26 = uVar26 + 1;
+                    } while (uVar26 < uVar24);
                   }
-                  CL_TransientsWorldMP_DrawCellOutline(&local_4130,uVar21,uVar9,uVar20,bVar7);
+                  CL_TransientsWorldMP_DrawCellOutline(&local_4130,uVar19,uVar9,uVar18,bVar7);
                 }
-                uVar21 = uVar21 + 1;
-              } while (uVar21 < pTVar23->gridCountX);
+                uVar19 = uVar19 + 1;
+              } while (uVar19 < pTVar21->gridCountX);
             }
             uVar9 = uVar9 + 1;
-          } while (uVar9 < pTVar23->gridCountY);
+          } while (uVar9 < pTVar21->gridCountY);
         }
       }
-      uVar20 = uVar20 + 1;
-      local_4158 = vVar30.v + 0x28;
-    } while (uVar20 < uVar28);
+      uVar18 = uVar18 + 1;
+      local_4158 = vVar27.v + 0x28;
+    } while (uVar18 < uVar25);
   }
   local_4148 = (undefined1  [16])CELL_STATE_COLORS[0xc];
   CL_TransientsWorldMP_DrawLegend
-            (&local_4130,auVar37._0_4_,fVar35,(vec4_t *)local_4148,"Visible Falling Hint");
+            (&local_4130,auVar34._0_4_,fVar32,(vec4_t *)local_4148,"Visible Falling Hint");
   local_4148 = (undefined1  [16])CELL_STATE_COLORS[7];
-  fVar17 = 85.0;
+  fVar15 = 85.0;
   CL_TransientsWorldMP_DrawLegend
-            (&local_4130,85.0,fVar35,(vec4_t *)local_4148,"Want visibility, no mem for tile");
-  fVar32 = -10.0;
-  fVar35 = fVar35 + -10.0;
+            (&local_4130,85.0,fVar32,(vec4_t *)local_4148,"Want visibility, no mem for tile");
+  fVar29 = -10.0;
+  fVar32 = fVar32 + -10.0;
   local_4148 = (undefined1  [16])CELL_STATE_COLORS[10];
   CL_TransientsWorldMP_DrawLegend
-            (&local_4130,auVar37._0_4_,fVar35,(vec4_t *)local_4148,"Visible Bad Quality");
+            (&local_4130,auVar34._0_4_,fVar32,(vec4_t *)local_4148,"Visible Bad Quality");
   local_4148 = (undefined1  [16])CELL_STATE_COLORS[6];
   CL_TransientsWorldMP_DrawLegend
-            (&local_4130,fVar17,fVar35,(vec4_t *)local_4148,"Want visibility, tile not loaded yet");
-  fVar35 = fVar35 + fVar32;
+            (&local_4130,fVar15,fVar32,(vec4_t *)local_4148,"Want visibility, tile not loaded yet");
+  fVar32 = fVar32 + fVar29;
   local_4148 = (undefined1  [16])CELL_STATE_COLORS[9];
   CL_TransientsWorldMP_DrawLegend
-            (&local_4130,auVar37._0_4_,fVar35,(vec4_t *)local_4148,"Visible Good Quality");
+            (&local_4130,auVar34._0_4_,fVar32,(vec4_t *)local_4148,"Visible Good Quality");
   local_4148 = (undefined1  [16])CELL_STATE_COLORS[8];
   CL_TransientsWorldMP_DrawLegend
-            (&local_4130,fVar17,fVar35,(vec4_t *)local_4148,
+            (&local_4130,fVar15,fVar32,(vec4_t *)local_4148,
              "Want visibility, waiting for quality bar or timeout");
-  fVar35 = fVar35 + fVar32;
+  fVar32 = fVar32 + fVar29;
   local_4148 = (undefined1  [16])CELL_STATE_COLORS[3];
-  CL_TransientsWorldMP_DrawLegend(&local_4130,auVar37._0_4_,fVar35,(vec4_t *)local_4148,"Loaded");
+  CL_TransientsWorldMP_DrawLegend(&local_4130,auVar34._0_4_,fVar32,(vec4_t *)local_4148,"Loaded");
   local_4148 = (undefined1  [16])CELL_STATE_COLORS[4];
   CL_TransientsWorldMP_DrawLegend
-            (&local_4130,fVar17,fVar35,(vec4_t *)local_4148,
+            (&local_4130,fVar15,fVar32,(vec4_t *)local_4148,
              "Hinted, not wanting visibility yet. Bad Quality.");
-  fVar35 = fVar35 + fVar32;
+  fVar32 = fVar32 + fVar29;
   local_4148 = (undefined1  [16])CELL_STATE_COLORS[2];
-  CL_TransientsWorldMP_DrawLegend(&local_4130,auVar37._0_4_,fVar35,(vec4_t *)local_4148,"Loading");
+  CL_TransientsWorldMP_DrawLegend(&local_4130,auVar34._0_4_,fVar32,(vec4_t *)local_4148,"Loading");
   local_4148 = (undefined1  [16])CELL_STATE_COLORS[5];
   CL_TransientsWorldMP_DrawLegend
-            (&local_4130,fVar17,fVar35,(vec4_t *)local_4148,
+            (&local_4130,fVar15,fVar32,(vec4_t *)local_4148,
              "Hinted, not wanting visibility yet. Good Quality.");
-  fVar35 = fVar35 + fVar32;
+  fVar32 = fVar32 + fVar29;
   bVar7 = CL_TransientsMP_IsLoadModeInFrontend();
   TransientCostCalc_GetCurCost(&s_transientsWorldMP.worldCost,bVar7);
   if ((s_transientsWorldMP.worldGridInfo != (TransientInfo *)0x0) &&
@@ -11872,25 +11901,25 @@ LAB_14045d106:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldOverrideTileBudgetMB);
   }
-  pcVar15 = va("%zu / %zu mb worldtilemem used");
-  CL_TransientsWorldMP_DrawLegend(&local_4130,auVar37._0_4_,fVar35,&WORLDMP_INVIS_COLOR,pcVar15);
-  auVar34 = ZEXT464((uint)(fVar35 + fVar32));
-  uVar28 = MemBudget_Poll_FramesSinceLastUpdate();
-  if (uVar28 < 0x3d) {
+  pcVar14 = va("%zu / %zu mb worldtilemem used");
+  CL_TransientsWorldMP_DrawLegend(&local_4130,auVar34._0_4_,fVar32,&WORLDMP_INVIS_COLOR,pcVar14);
+  auVar31 = ZEXT464((uint)(fVar32 + fVar29));
+  uVar25 = MemBudget_Poll_FramesSinceLastUpdate();
+  if (uVar25 < 0x3d) {
     MemBudget_Poll_GetLastUpdateForHUD(&local_40c8);
-    pcVar15 = va("%zu mb streamer slop");
+    pcVar14 = va("%zu mb streamer slop");
   }
   else {
-    pcVar15 = "? streamer slop";
+    pcVar14 = "? streamer slop";
   }
   CL_TransientsWorldMP_DrawLegend
-            (&local_4130,auVar37._0_4_,auVar34._0_4_,&WORLDMP_INVIS_COLOR,pcVar15);
-  auVar34 = ZEXT464((uint)(auVar34._0_4_ + fVar32));
-  uVar20 = 0;
-  uVar28 = 0;
+            (&local_4130,auVar34._0_4_,auVar31._0_4_,&WORLDMP_INVIS_COLOR,pcVar14);
+  auVar31 = ZEXT464((uint)(auVar31._0_4_ + fVar29));
+  uVar18 = 0;
+  uVar25 = 0;
   if (s_transientsWorldMP.numStreamPositions != 0) {
     do {
-      if (0xd < uVar28) {
+      if (0xd < uVar25) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                            ,0x1522,ASSERT_TYPE_ASSERT,
@@ -11899,8 +11928,8 @@ LAB_14045d106:
                            "i doesn\'t index ARRAY_COUNT( s_transientsWorldMP.streamPositions )\n\t%i not in [0, %i)"
                           );
       }
-      if (s_transientsWorldMP.streamPositions[uVar28].mainCamera != false) {
-        if (1 < uVar20) {
+      if (s_transientsWorldMP.streamPositions[uVar25].mainCamera != false) {
+        if (1 < uVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                              ,0x1525,ASSERT_TYPE_ASSERT,
@@ -11910,33 +11939,33 @@ LAB_14045d106:
                             );
         }
         CL_DebugMapOverlay::DrawArrow
-                  (&local_4130,&s_transientsWorldMP.streamPositions[uVar28].pos,
-                   &s_transientsWorldMP.streamPositions[uVar28].angles,auVar33._0_4_,
-                   &local_e8 + uVar20,Unclipped);
-        if (s_transientsWorldMP.streamPositions[uVar28].zoomLoad != false) {
+                  (&local_4130,&s_transientsWorldMP.streamPositions[uVar25].pos,
+                   &s_transientsWorldMP.streamPositions[uVar25].angles,auVar30._0_4_,
+                   &local_e8 + uVar18,Unclipped);
+        if (s_transientsWorldMP.streamPositions[uVar25].zoomLoad != false) {
           CL_TransientsWorldMP_DrawPlayerFOV
                     (&local_4130,
-                     (WorldStreamPosition *)&s_transientsWorldMP.streamPositions[uVar28].pos._s_1);
-          pcVar15 = va(
+                     (WorldStreamPosition *)&s_transientsWorldMP.streamPositions[uVar25].pos._s_1);
+          pcVar14 = va(
                       "FOV: %.2f, Distance0: %.2f, Distance1: %.2f, ZoomVisibility: %s, ZoomLoad: %s"
                       );
           CL_TransientsWorldMP_DrawLegend
-                    (&local_4130,auVar37._0_4_,auVar34._0_4_,&WORLDMP_INVIS_COLOR,pcVar15);
-          auVar34 = ZEXT464((uint)(auVar34._0_4_ + fVar32));
+                    (&local_4130,auVar34._0_4_,auVar31._0_4_,&WORLDMP_INVIS_COLOR,pcVar14);
+          auVar31 = ZEXT464((uint)(auVar31._0_4_ + fVar29));
         }
-        uVar20 = uVar20 + 1;
+        uVar18 = uVar18 + 1;
       }
-      uVar28 = uVar28 + 1;
-    } while (uVar28 < s_transientsWorldMP.numStreamPositions);
+      uVar25 = uVar25 + 1;
+    } while (uVar25 < s_transientsWorldMP.numStreamPositions);
   }
-  uVar26 = 0;
+  uVar24 = 0;
   if (s_transientsWorldMP.numStreamPositions != 0) {
     do {
       CL_TransientsWorldMP_DrawStreamingPos
-                (&local_4130,&local_40e0,s_transientsWorldMP.streamPositions + uVar26);
-      uVar28 = (int)uVar26 + 1;
-      uVar26 = (ulonglong)uVar28;
-    } while (uVar28 < s_transientsWorldMP.numStreamPositions);
+                (&local_4130,&local_40e0,s_transientsWorldMP.streamPositions + uVar24);
+      uVar25 = (int)uVar24 + 1;
+      uVar24 = (ulonglong)uVar25;
+    } while (uVar25 < s_transientsWorldMP.numStreamPositions);
   }
   pdVar4 = DCONST_DVARBOOL_cl_transientWorldOverlayStreamSync;
   if (DCONST_DVARBOOL_cl_transientWorldOverlayStreamSync == (dvar_t *)0x0) {
@@ -11946,7 +11975,7 @@ LAB_14045d106:
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldOverlayStreamSync);
   if ((pdVar4->current).enabled != false) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < screenLocalClient) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_world_mp.cpp"
                          ,0x124d,ASSERT_TYPE_ASSERT,
@@ -11956,16 +11985,16 @@ LAB_14045d106:
                         );
     }
     iVar10 = Sys_Milliseconds();
-    if (iVar10 < s_transientsWorldMP.streamSyncDraw[(int)param_1].requestEndTime) {
-      uVar28 = 0;
-      pfVar22 = s_transientsWorldMP.streamSyncDraw[(int)param_1].params.visRadius;
+    if (iVar10 < s_transientsWorldMP.streamSyncDraw[(int)screenLocalClient].requestEndTime) {
+      uVar25 = 0;
+      pfVar20 = s_transientsWorldMP.streamSyncDraw[(int)screenLocalClient].params.visRadius;
       do {
         CL_DebugMapOverlay::DrawCircle
-                  (&local_4130,&s_transientsWorldMP.streamSyncDraw[(int)param_1].pos,*pfVar22,
-                   &colorRed,Unclipped);
-        uVar28 = uVar28 + 1;
-        pfVar22 = pfVar22 + 1;
-      } while (uVar28 < 2);
+                  (&local_4130,&s_transientsWorldMP.streamSyncDraw[(int)screenLocalClient].pos,
+                   *pfVar20,&colorRed,Unclipped);
+        uVar25 = uVar25 + 1;
+        pfVar20 = pfVar20 + 1;
+      } while (uVar25 < 2);
     }
   }
   pdVar4 = DVARBOOL_cl_transientWorldOverlayPriorityList;
@@ -11973,12 +12002,12 @@ LAB_14045d106:
     Dvar_CheckFrontendServerThread(DVARBOOL_cl_transientWorldOverlayPriorityList);
     if ((pdVar4->current).enabled != false) {
       iVar10 = 0;
-      puVar13 = s_transientsWorldMP.priorityOrder;
-      lVar18 = 200;
-      auVar33 = ZEXT464(0x437a0000);
-      fVar35 = 7.5;
+      puVar12 = s_transientsWorldMP.priorityOrder;
+      lVar16 = 200;
+      auVar30 = ZEXT464(0x437a0000);
+      fVar32 = 7.5;
       do {
-        uVar8 = *puVar13;
+        uVar8 = *puVar12;
         if (0x5ff < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -11987,8 +12016,8 @@ LAB_14045d106:
         }
         if ((s_transientsWorldMP.requested.array[uVar8 >> 5] & 0x80000000U >> ((byte)uVar8 & 0x1f))
             != 0) {
-          uVar28 = s_transientsWorldMP.lastTrPriority[uVar8];
-          pcVar15 = va("%d (LOD%u) %.3f Pri=%u");
+          uVar25 = s_transientsWorldMP.lastTrPriority[uVar8];
+          pcVar14 = va("%d (LOD%u) %.3f Pri=%u");
           pdVar4 = DCONST_DVARBOOL_cl_transientWorldOverlayPriorityListSkipLod1;
           if (DCONST_DVARBOOL_cl_transientWorldOverlayPriorityListSkipLod1 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -12001,31 +12030,30 @@ LAB_14045d106:
           if (((pdVar4->current).enabled == false) ||
              (s_transientsWorldMP.transientLODIndex[uVar8] == '\0')) {
             if (iVar10 != 0) {
-              pcVar16 = va("%u LOD1 tiles");
+              label = va("%u LOD1 tiles");
               CL_TransientsWorldMP_DrawLegend
-                        (&local_4130,auVar33._0_4_,auVar37._0_4_,&WORLDMP_INVIS_COLOR,pcVar16);
-              auVar37 = ZEXT464((uint)(auVar37._0_4_ + fVar35));
+                        (&local_4130,auVar30._0_4_,auVar34._0_4_,&WORLDMP_INVIS_COLOR,label);
+              auVar34 = ZEXT464((uint)(auVar34._0_4_ + fVar32));
               iVar10 = 0;
             }
-            pvVar27 = &WORLDMP_INVIS_COLOR;
-            if (uVar28 - 0x1758 < 6) {
-              pvVar27 = &colorRed;
+            color = &WORLDMP_INVIS_COLOR;
+            if (uVar25 - 0x1758 < 6) {
+              color = &colorRed;
             }
-            CL_TransientsWorldMP_DrawLegend(&local_4130,auVar33._0_4_,auVar37._0_4_,pvVar27,pcVar15)
-            ;
-            auVar37 = ZEXT464((uint)(auVar37._0_4_ + fVar35));
+            CL_TransientsWorldMP_DrawLegend(&local_4130,auVar30._0_4_,auVar34._0_4_,color,pcVar14);
+            auVar34 = ZEXT464((uint)(auVar34._0_4_ + fVar32));
           }
           else {
             iVar10 = iVar10 + 1;
           }
         }
-        puVar13 = puVar13 + 1;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
+        puVar12 = puVar12 + 1;
+        lVar16 = lVar16 + -1;
+      } while (lVar16 != 0);
       if (iVar10 != 0) {
-        pcVar15 = va("%u LOD1 tiles");
+        pcVar14 = va("%u LOD1 tiles");
         CL_TransientsWorldMP_DrawLegend
-                  (&local_4130,auVar33._0_4_,auVar37._0_4_,&WORLDMP_INVIS_COLOR,pcVar15);
+                  (&local_4130,auVar30._0_4_,auVar34._0_4_,&WORLDMP_INVIS_COLOR,pcVar14);
       }
     }
     CL_DebugMapOverlay::~CL_DebugMapOverlay(&local_4130);
@@ -12052,15 +12080,15 @@ LAB_14045d106:
 /* WARNING: Removing unreachable block (ram,0x00014045a3f7) */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_TransientsWorldMP_DrawOverlay(LocalClientNum_t param_1)
+void __cdecl CL_TransientsWorldMP_DrawOverlay(LocalClientNum_t screenLocalClient)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   CellState CVar3;
-  uint uVar4;
-  longlong lVar5;
-  ulonglong uVar6;
+  uint transientIndex;
+  longlong lVar4;
+  ulonglong uVar5;
   undefined1 auStackY_88 [32];
   vec3_t local_48;
   vec4_t local_38;
@@ -12094,7 +12122,7 @@ void __cdecl CL_TransientsWorldMP_DrawOverlay(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cl_transientWorldOverlay);
     if ((pdVar1->current).enabled != false) {
-      CL_TransientsWorldMP_DrawScreenOverlay(param_1);
+      CL_TransientsWorldMP_DrawScreenOverlay(screenLocalClient);
     }
     pdVar1 = DCONST_DVARINT_cl_transientWorldPriorityGraph;
     if (DCONST_DVARINT_cl_transientWorldPriorityGraph == (dvar_t *)0x0) {
@@ -12104,7 +12132,7 @@ void __cdecl CL_TransientsWorldMP_DrawOverlay(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_transientWorldPriorityGraph);
     if ((pdVar1->current).integer != 0) {
-      CL_TransientsWorldMP_DrawPriorityGraph(param_1);
+      CL_TransientsWorldMP_DrawPriorityGraph(screenLocalClient);
     }
     pdVar1 = DCONST_DVARBOOL_cl_transientWorldDrawBounds;
     if (DCONST_DVARBOOL_cl_transientWorldDrawBounds == (dvar_t *)0x0) {
@@ -12114,14 +12142,14 @@ void __cdecl CL_TransientsWorldMP_DrawOverlay(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_transientWorldDrawBounds);
     if ((pdVar1->current).enabled != false) {
-      uVar4 = 0;
-      uVar6 = 0;
-      lVar5 = 0;
+      transientIndex = 0;
+      uVar5 = 0;
+      lVar4 = 0;
       do {
-        if (((s_transientsWorldMP.transientsHighestLOD.array[uVar6 >> 5] &
-             0x80000000U >> ((byte)uVar4 & 0x1f)) == 0) &&
-           (uVar4 < (s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount)) {
-          CVar3 = CL_TransientsWorldMP_GetCellState(uVar4);
+        if (((s_transientsWorldMP.transientsHighestLOD.array[uVar5 >> 5] &
+             0x80000000U >> ((byte)transientIndex & 0x1f)) == 0) &&
+           (transientIndex < (s_transientsWorldMP.worldGridInfo)->transientWorldGridBoundsCount)) {
+          CVar3 = CL_TransientsWorldMP_GetCellState(transientIndex);
           local_38._0_8_ = *(undefined8 *)(CELL_STATE_COLORS + CVar3);
           local_38._8_8_ =
                *(undefined8 *)((longlong)CELL_STATE_COLORS + (ulonglong)CVar3 * 0x10 + 8);
@@ -12131,12 +12159,12 @@ void __cdecl CL_TransientsWorldMP_DrawOverlay(LocalClientNum_t param_1)
                       (Bounds *)
                       ((longlong)
                        &(s_transientsWorldMP.worldGridInfo)->transientWorldGridBounds->midPoint +
-                      lVar5),0.0,&local_38,0,1);
+                      lVar4),0.0,&local_38,0,1);
         }
-        uVar4 = uVar4 + 1;
-        uVar6 = uVar6 + 1;
-        lVar5 = lVar5 + 0x18;
-      } while (uVar4 < 0x600);
+        transientIndex = transientIndex + 1;
+        uVar5 = uVar5 + 1;
+        lVar4 = lVar4 + 0x18;
+      } while (transientIndex < 0x600);
     }
   }
   return;

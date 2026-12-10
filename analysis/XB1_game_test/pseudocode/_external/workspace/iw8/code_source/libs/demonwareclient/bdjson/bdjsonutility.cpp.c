@@ -2,19 +2,19 @@
 
 // 14357EB40  skipSeparator  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:22)
 
-char * __cdecl bdJSONUtility::skipSeparator(char *param_1,char param_2)
+char * __cdecl bdJSONUtility::skipSeparator(char *start,char separator)
 
 {
   byte *pbVar1;
   
-  if (param_1 != (char *)0x0) {
-    while (((byte)*param_1 < 0x21 && ((0x100002600U >> ((longlong)*param_1 & 0x3fU) & 1) != 0))) {
-      param_1 = param_1 + 1;
+  if (start != (char *)0x0) {
+    while (((byte)*start < 0x21 && ((0x100002600U >> ((longlong)*start & 0x3fU) & 1) != 0))) {
+      start = start + 1;
     }
   }
-  pbVar1 = (byte *)(param_1 + 1);
-  if (*param_1 != param_2) {
-    pbVar1 = (byte *)param_1;
+  pbVar1 = (byte *)(start + 1);
+  if (*start != separator) {
+    pbVar1 = (byte *)start;
   }
   return (char *)pbVar1;
 }
@@ -22,331 +22,331 @@ char * __cdecl bdJSONUtility::skipSeparator(char *param_1,char param_2)
 
 // 14357EBA0  skipString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:32)
 
-char * __cdecl bdJSONUtility::skipString(char *param_1)
+char * __cdecl bdJSONUtility::skipString(char *start)
 
 {
   byte bVar1;
   
-  if (param_1 != (char *)0x0) {
-    while (((byte)*param_1 < 0x21 && ((0x100002600U >> ((longlong)*param_1 & 0x3fU) & 1) != 0))) {
-      param_1 = param_1 + 1;
+  if (start != (char *)0x0) {
+    while (((byte)*start < 0x21 && ((0x100002600U >> ((longlong)*start & 0x3fU) & 1) != 0))) {
+      start = start + 1;
     }
   }
-  bVar1 = *param_1;
+  bVar1 = *start;
   if (bVar1 == 0x22) {
-    bVar1 = param_1[1];
-    param_1 = param_1 + 1;
+    bVar1 = start[1];
+    start = start + 1;
   }
   if (bVar1 == 0) {
-    return (char *)(byte *)param_1;
+    return (char *)(byte *)start;
   }
   do {
     if (bVar1 == 0x5c) {
-      param_1 = param_1 + 1;
+      start = start + 1;
     }
     else if (bVar1 == 0x22) {
-      return (char *)(byte *)(param_1 + 1);
+      return (char *)(byte *)(start + 1);
     }
-    bVar1 = param_1[1];
-    param_1 = param_1 + 1;
+    bVar1 = start[1];
+    start = start + 1;
   } while (bVar1 != 0);
-  return param_1;
+  return start;
 }
 
 
 // 14357E520  skipArray  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:57)
 
-char * __cdecl bdJSONUtility::skipArray(char *param_1,uint *param_2)
+char * __cdecl bdJSONUtility::skipArray(char *start,uint *count)
 
 {
   byte *pbVar1;
-  byte *pbVar2;
-  byte bVar3;
+  byte *start_00;
+  byte bVar2;
   
-  if (param_1 != (char *)0x0) {
-    while (((byte)*param_1 < 0x21 && ((0x100002600U >> ((longlong)*param_1 & 0x3fU) & 1) != 0))) {
-      param_1 = param_1 + 1;
+  if (start != (char *)0x0) {
+    while (((byte)*start < 0x21 && ((0x100002600U >> ((longlong)*start & 0x3fU) & 1) != 0))) {
+      start = start + 1;
     }
   }
-  if (*param_1 == 0x5b) {
-    param_1 = param_1 + 1;
-    if (param_2 != (uint *)0x0) {
-      *param_2 = 0;
+  if (*start == 0x5b) {
+    start = start + 1;
+    if (count != (uint *)0x0) {
+      *count = 0;
     }
-    bVar3 = *param_1;
-    if (bVar3 != 0) {
+    bVar2 = *start;
+    if (bVar2 != 0) {
       do {
-        if (bVar3 == 0x22) {
-          bVar3 = 0x22;
-          while ((bVar3 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar3 & 0x3fU) & 1) != 0))) {
-            bVar3 = param_1[1];
-            param_1 = param_1 + 1;
+        if (bVar2 == 0x22) {
+          bVar2 = 0x22;
+          while ((bVar2 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar2 & 0x3fU) & 1) != 0))) {
+            bVar2 = start[1];
+            start = start + 1;
           }
-          bVar3 = *param_1;
-          pbVar2 = (byte *)param_1;
-          if (bVar3 == 0x22) {
-            bVar3 = param_1[1];
-            pbVar2 = (byte *)(param_1 + 1);
+          bVar2 = *start;
+          start_00 = (byte *)start;
+          if (bVar2 == 0x22) {
+            bVar2 = start[1];
+            start_00 = (byte *)(start + 1);
           }
-          while (bVar3 != 0) {
-            if (bVar3 == 0x5c) {
-              pbVar2 = pbVar2 + 1;
+          while (bVar2 != 0) {
+            if (bVar2 == 0x5c) {
+              start_00 = start_00 + 1;
             }
-            else if (bVar3 == 0x22) {
-              pbVar2 = pbVar2 + 1;
+            else if (bVar2 == 0x22) {
+              start_00 = start_00 + 1;
               break;
             }
-            bVar3 = pbVar2[1];
-            pbVar2 = pbVar2 + 1;
+            bVar2 = start_00[1];
+            start_00 = start_00 + 1;
           }
         }
-        else if (bVar3 == 0x5b) {
-          pbVar2 = (byte *)skipArray(param_1,(uint *)0x0);
+        else if (bVar2 == 0x5b) {
+          start_00 = (byte *)skipArray(start,(uint *)0x0);
         }
         else {
-          pbVar2 = (byte *)param_1;
-          if (bVar3 == 0x7b) {
-            while ((bVar3 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar3 & 0x3fU) & 1) != 0))) {
-              bVar3 = pbVar2[1];
-              pbVar2 = pbVar2 + 1;
+          start_00 = (byte *)start;
+          if (bVar2 == 0x7b) {
+            while ((bVar2 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar2 & 0x3fU) & 1) != 0))) {
+              bVar2 = start_00[1];
+              start_00 = start_00 + 1;
             }
-            if (*pbVar2 == 0x7b) {
-              pbVar1 = pbVar2 + 1;
-              pbVar2 = pbVar2 + 1;
-              bVar3 = *pbVar1;
-              while (bVar3 != 0) {
-                if (bVar3 == 0x22) {
-                  while ((bVar3 < 0x21 &&
-                         ((0x100002600U >> ((longlong)(char)bVar3 & 0x3fU) & 1) != 0))) {
-                    bVar3 = pbVar2[1];
-                    pbVar2 = pbVar2 + 1;
+            if (*start_00 == 0x7b) {
+              pbVar1 = start_00 + 1;
+              start_00 = start_00 + 1;
+              bVar2 = *pbVar1;
+              while (bVar2 != 0) {
+                if (bVar2 == 0x22) {
+                  while ((bVar2 < 0x21 &&
+                         ((0x100002600U >> ((longlong)(char)bVar2 & 0x3fU) & 1) != 0))) {
+                    bVar2 = start_00[1];
+                    start_00 = start_00 + 1;
                   }
-                  bVar3 = *pbVar2;
-                  if (bVar3 == 0x22) {
-                    bVar3 = pbVar2[1];
-                    pbVar2 = pbVar2 + 1;
+                  bVar2 = *start_00;
+                  if (bVar2 == 0x22) {
+                    bVar2 = start_00[1];
+                    start_00 = start_00 + 1;
                   }
-                  while (bVar3 != 0) {
-                    if (bVar3 == 0x5c) {
-                      pbVar2 = pbVar2 + 1;
+                  while (bVar2 != 0) {
+                    if (bVar2 == 0x5c) {
+                      start_00 = start_00 + 1;
                     }
-                    else if (bVar3 == 0x22) {
-                      pbVar2 = pbVar2 + 1;
+                    else if (bVar2 == 0x22) {
+                      start_00 = start_00 + 1;
                       break;
                     }
-                    bVar3 = pbVar2[1];
-                    pbVar2 = pbVar2 + 1;
+                    bVar2 = start_00[1];
+                    start_00 = start_00 + 1;
                   }
                 }
-                else if (bVar3 == 0x5b) {
-                  pbVar2 = (byte *)skipArray((char *)pbVar2,(uint *)0x0);
+                else if (bVar2 == 0x5b) {
+                  start_00 = (byte *)skipArray((char *)start_00,(uint *)0x0);
                 }
-                else if (bVar3 == 0x7b) {
-                  pbVar2 = (byte *)skipObject((char *)pbVar2,(uint *)0x0);
+                else if (bVar2 == 0x7b) {
+                  start_00 = (byte *)skipObject((char *)start_00,(uint *)0x0);
                 }
                 else {
-                  pbVar2 = pbVar2 + 1;
-                  if (bVar3 == 0x7d) break;
+                  start_00 = start_00 + 1;
+                  if (bVar2 == 0x7d) break;
                 }
-                bVar3 = *pbVar2;
+                bVar2 = *start_00;
               }
             }
           }
           else {
-            pbVar2 = (byte *)(param_1 + 1);
-            if (bVar3 == 0x5d) {
-              if (param_2 == (uint *)0x0) {
-                return (char *)pbVar2;
+            start_00 = (byte *)(start + 1);
+            if (bVar2 == 0x5d) {
+              if (count == (uint *)0x0) {
+                return (char *)start_00;
               }
-              if (param_1[-1] == 0x5b) {
-                return (char *)pbVar2;
+              if (start[-1] == 0x5b) {
+                return (char *)start_00;
               }
-              *param_2 = *param_2 + 1;
-              return (char *)pbVar2;
+              *count = *count + 1;
+              return (char *)start_00;
             }
-            if ((bVar3 == 0x2c) && (param_2 != (uint *)0x0)) {
-              *param_2 = *param_2 + 1;
+            if ((bVar2 == 0x2c) && (count != (uint *)0x0)) {
+              *count = *count + 1;
             }
           }
         }
-        bVar3 = *pbVar2;
-        param_1 = (char *)pbVar2;
-        if (bVar3 == 0) {
-          return (char *)pbVar2;
+        bVar2 = *start_00;
+        start = (char *)start_00;
+        if (bVar2 == 0) {
+          return (char *)start_00;
         }
       } while( true );
     }
   }
-  return param_1;
+  return start;
 }
 
 
 // 14357E9C0  skipObject  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:109)
 
-char * __cdecl bdJSONUtility::skipObject(char *param_1,uint *param_2)
+char * __cdecl bdJSONUtility::skipObject(char *start,uint *count)
 
 {
   byte bVar1;
   
-  if (param_1 != (char *)0x0) {
-    while (((byte)*param_1 < 0x21 && ((0x100002600U >> ((longlong)*param_1 & 0x3fU) & 1) != 0))) {
-      param_1 = param_1 + 1;
+  if (start != (char *)0x0) {
+    while (((byte)*start < 0x21 && ((0x100002600U >> ((longlong)*start & 0x3fU) & 1) != 0))) {
+      start = start + 1;
     }
   }
-  if (*param_1 == 0x7b) {
-    param_1 = param_1 + 1;
-    if (param_2 != (uint *)0x0) {
-      *param_2 = 0;
+  if (*start == 0x7b) {
+    start = start + 1;
+    if (count != (uint *)0x0) {
+      *count = 0;
     }
-    bVar1 = *param_1;
+    bVar1 = *start;
     if (bVar1 != 0) {
       do {
         if (bVar1 == 0x22) {
           while ((bVar1 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar1 & 0x3fU) & 1) != 0))) {
-            bVar1 = param_1[1];
-            param_1 = param_1 + 1;
+            bVar1 = start[1];
+            start = start + 1;
           }
-          bVar1 = *param_1;
+          bVar1 = *start;
           if (bVar1 == 0x22) {
-            bVar1 = param_1[1];
-            param_1 = param_1 + 1;
+            bVar1 = start[1];
+            start = start + 1;
           }
           while (bVar1 != 0) {
             if (bVar1 == 0x5c) {
-              param_1 = param_1 + 1;
+              start = start + 1;
             }
             else if (bVar1 == 0x22) goto LAB_14357eaaf;
-            bVar1 = param_1[1];
-            param_1 = param_1 + 1;
+            bVar1 = start[1];
+            start = start + 1;
           }
         }
         else if (bVar1 == 0x5b) {
-          param_1 = skipArray(param_1,(uint *)0x0);
+          start = skipArray(start,(uint *)0x0);
         }
         else if (bVar1 == 0x7b) {
-          param_1 = skipObject(param_1,(uint *)0x0);
+          start = skipObject(start,(uint *)0x0);
         }
         else {
           if (bVar1 == 0x7d) {
-            return param_1 + 1;
+            return start + 1;
           }
-          if ((bVar1 == 0x3a) && (param_2 != (uint *)0x0)) {
-            *param_2 = *param_2 + 1;
+          if ((bVar1 == 0x3a) && (count != (uint *)0x0)) {
+            *count = *count + 1;
           }
 LAB_14357eaaf:
-          param_1 = param_1 + 1;
+          start = start + 1;
         }
-        bVar1 = *param_1;
+        bVar1 = *start;
         if (bVar1 == 0) {
-          return param_1;
+          return start;
         }
       } while( true );
     }
   }
-  return param_1;
+  return start;
 }
 
 
 // 14357E7B0  skipLiteral  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:156)
 
-char * __cdecl bdJSONUtility::skipLiteral(char *param_1)
+char * __cdecl bdJSONUtility::skipLiteral(char *start)
 
 {
   int iVar1;
   
-  iVar1 = *(int *)param_1;
+  iVar1 = *(int *)start;
   if ((iVar1 == 0x65757274) || (iVar1 == 0x6c6c756e)) {
-    return param_1 + 4;
+    return start + 4;
   }
-  if ((iVar1 == 0x736c6166) && (param_1[4] == 'e')) {
-    return param_1 + 5;
+  if ((iVar1 == 0x736c6166) && (start[4] == 'e')) {
+    return start + 5;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONUtility",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonutility.cpp",
                "bdJSONUtility::skipLiteral",0xa9,"Error: Encounterd invalid JSON literal[%s]");
-  return param_1;
+  return start;
 }
 
 
 // 14357E880  skipNumber  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:176)
 
-char * __cdecl bdJSONUtility::skipNumber(char *param_1,bool *param_2)
+char * __cdecl bdJSONUtility::skipNumber(char *start,bool *isFloatingPoint)
 
 {
   char *pcVar1;
   char cVar2;
   
-  cVar2 = *param_1;
+  cVar2 = *start;
   if (cVar2 == '-') {
-    cVar2 = param_1[1];
-    param_1 = param_1 + 1;
+    cVar2 = start[1];
+    start = start + 1;
   }
   if (cVar2 == '0') {
-    cVar2 = param_1[1];
-    param_1 = param_1 + 1;
+    cVar2 = start[1];
+    start = start + 1;
   }
   else if (('0' < cVar2) && (cVar2 < ':')) {
-    cVar2 = param_1[1];
-    while ((param_1 = param_1 + 1, '/' < cVar2 && (cVar2 < ':'))) {
-      cVar2 = param_1[1];
+    cVar2 = start[1];
+    while ((start = start + 1, '/' < cVar2 && (cVar2 < ':'))) {
+      cVar2 = start[1];
     }
   }
   if (cVar2 == '.') {
-    if (param_2 != (bool *)0x0) {
-      *param_2 = true;
+    if (isFloatingPoint != (bool *)0x0) {
+      *isFloatingPoint = true;
     }
-    cVar2 = param_1[1];
-    while ((param_1 = param_1 + 1, '/' < cVar2 && (cVar2 < ':'))) {
-      cVar2 = param_1[1];
+    cVar2 = start[1];
+    while ((start = start + 1, '/' < cVar2 && (cVar2 < ':'))) {
+      cVar2 = start[1];
     }
   }
   else {
-    if (param_2 == (bool *)0x0) goto LAB_14357e93f;
-    *param_2 = false;
+    if (isFloatingPoint == (bool *)0x0) goto LAB_14357e93f;
+    *isFloatingPoint = false;
   }
-  cVar2 = *param_1;
+  cVar2 = *start;
 LAB_14357e93f:
   if ((cVar2 + 0xbbU & 0xdf) == 0) {
-    cVar2 = param_1[1];
-    if ((cVar2 == '+') || (pcVar1 = param_1 + 1, cVar2 == '-')) {
-      cVar2 = param_1[2];
-      pcVar1 = param_1 + 2;
+    cVar2 = start[1];
+    if ((cVar2 == '+') || (pcVar1 = start + 1, cVar2 == '-')) {
+      cVar2 = start[2];
+      pcVar1 = start + 2;
     }
-    while ((param_1 = pcVar1, '/' < cVar2 && (cVar2 < ':'))) {
-      pcVar1 = param_1 + 1;
-      cVar2 = param_1[1];
+    while ((start = pcVar1, '/' < cVar2 && (cVar2 < ':'))) {
+      pcVar1 = start + 1;
+      cVar2 = start[1];
     }
   }
-  return param_1;
+  return start;
 }
 
 
 // 14357EC40  skipValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:237)
 
-char * __cdecl bdJSONUtility::skipValue(char *param_1,bool param_2)
+char * __cdecl bdJSONUtility::skipValue(char *start,bool logErrors)
 
 {
   int iVar1;
   char *pcVar2;
-  uint uVar3;
-  char *pcVar4;
+  uint line;
+  char *format;
   
-  if (param_1 != (char *)0x0) {
-    while (((byte)*param_1 < 0x21 && ((0x100002600U >> ((longlong)*param_1 & 0x3fU) & 1) != 0))) {
-      param_1 = param_1 + 1;
+  if (start != (char *)0x0) {
+    while (((byte)*start < 0x21 && ((0x100002600U >> ((longlong)*start & 0x3fU) & 1) != 0))) {
+      start = start + 1;
     }
   }
-  switch(*param_1) {
+  switch(*start) {
   case '\"':
-    pcVar2 = skipString(param_1);
+    pcVar2 = skipString(start);
     return pcVar2;
   default:
-    if (!param_2) {
-      return (char *)(byte *)param_1;
+    if (!logErrors) {
+      return (char *)(byte *)start;
     }
-    pcVar4 = "Error: Invalid JSON [%s]";
+    format = "Error: Invalid JSON [%s]";
     pcVar2 = "bdJSONUtility::skipValue";
-    uVar3 = 0x105;
+    line = 0x105;
     break;
   case '-':
   case '0':
@@ -359,39 +359,41 @@ char * __cdecl bdJSONUtility::skipValue(char *param_1,bool param_2)
   case '7':
   case '8':
   case '9':
-    pcVar2 = skipNumber(param_1,(bool *)0x0);
+    pcVar2 = skipNumber(start,(bool *)0x0);
     return pcVar2;
   case '[':
-    pcVar2 = skipArray(param_1,(uint *)0x0);
+    pcVar2 = skipArray(start,(uint *)0x0);
     return pcVar2;
   case 'f':
   case 'n':
   case 't':
-    iVar1 = *(int *)param_1;
+    iVar1 = *(int *)start;
     if ((iVar1 == 0x65757274) || (iVar1 == 0x6c6c756e)) {
-      return (char *)(byte *)(param_1 + 4);
+      return (char *)(byte *)(start + 4);
     }
-    if ((iVar1 == 0x736c6166) && (param_1[4] == 'e')) {
-      return (char *)(byte *)(param_1 + 5);
+    if ((iVar1 == 0x736c6166) && (start[4] == 'e')) {
+      return (char *)(byte *)(start + 5);
     }
-    pcVar4 = "Error: Encounterd invalid JSON literal[%s]";
+    format = "Error: Encounterd invalid JSON literal[%s]";
     pcVar2 = "bdJSONUtility::skipLiteral";
-    uVar3 = 0xa9;
+    line = 0xa9;
     break;
   case '{':
-    pcVar2 = skipObject(param_1,(uint *)0x0);
+    pcVar2 = skipObject(start,(uint *)0x0);
     return pcVar2;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONUtility",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonutility.cpp",
-               pcVar2,uVar3,pcVar4);
-  return (char *)(byte *)param_1;
+               pcVar2,line,format);
+  return (char *)(byte *)start;
 }
 
 
 // 14357DAC0  escapeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:273)
 
-int __cdecl bdJSONUtility::escapeString(char *param_1,char *param_2,uint param_3,bool param_4)
+int __cdecl
+bdJSONUtility::escapeString
+          (char *input,char *outBuffer,uint outBufferSz,bool invalidUTF8ReplacePolicy)
 
 {
   byte bVar1;
@@ -403,44 +405,44 @@ int __cdecl bdJSONUtility::escapeString(char *param_1,char *param_2,uint param_3
   bdJSONCodePoint bVar7;
   ulonglong uVar8;
   char *pcVar9;
-  uint uVar10;
+  uint destLen;
+  int iVar10;
   int iVar11;
-  int iVar12;
-  char *pcVar13;
-  longlong lVar14;
+  char *pcVar12;
+  longlong lVar13;
   char cStackX_c;
-  longlong lVar15;
+  longlong lVar14;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(input != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  lVar14 = -1;
+  lVar13 = -1;
   do {
-    lVar15 = lVar14;
-    lVar14 = lVar15 + 1;
-  } while (param_1[lVar14] != '\0');
+    lVar14 = lVar13;
+    lVar13 = lVar14 + 1;
+  } while (input[lVar13] != '\0');
   pcVar6 = (char *)0x0;
-  iVar11 = 0;
+  iVar10 = 0;
   bVar3 = true;
-  uVar5 = (uint)lVar14;
+  uVar5 = (uint)lVar13;
   pcVar9 = pcVar6;
-  pcVar13 = pcVar6;
+  pcVar12 = pcVar6;
   if (uVar5 != 0) {
     do {
-      iVar12 = (int)pcVar13;
-      bVar1 = pcVar13[(longlong)param_1];
-      iVar11 = (int)pcVar9;
+      iVar11 = (int)pcVar12;
+      bVar1 = pcVar12[(longlong)input];
+      iVar10 = (int)pcVar9;
       if ((byte)(bVar1 - 0x20) < 0x60) {
         if ((bVar1 == 0x22) || (bVar1 == 0x5c)) {
-          pcVar9 = (char *)(ulonglong)(iVar11 + 1);
+          pcVar9 = (char *)(ulonglong)(iVar10 + 1);
         }
       }
       else if (((bVar1 == 0xb) || ((char)bVar1 < '\b')) || ('\r' < (char)bVar1)) {
         if (bVar1 < 0x20) {
-          pcVar9 = (char *)(ulonglong)(iVar11 + 5);
+          pcVar9 = (char *)(ulonglong)(iVar10 + 5);
         }
         else if (0x7f < bVar1) {
-          bVar7 = getCodePointFromUTF8(pcVar13 + (longlong)param_1);
+          bVar7 = getCodePointFromUTF8(pcVar12 + (longlong)input);
           if (bVar7.m_valid == false) {
             bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONUtility",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonutility.cpp"
@@ -454,42 +456,42 @@ int __cdecl bdJSONUtility::escapeString(char *param_1,char *param_2,uint param_3
           else {
             iVar4 = 0xc;
           }
-          pcVar9 = (char *)(ulonglong)(uint)(iVar11 + (iVar4 - bVar7.m_numRead));
-          iVar12 = iVar12 + -1 + (int)bVar7.m_numRead;
+          pcVar9 = (char *)(ulonglong)(uint)(iVar10 + (iVar4 - bVar7.m_numRead));
+          iVar11 = iVar11 + -1 + (int)bVar7.m_numRead;
         }
       }
       else {
-        pcVar9 = (char *)(ulonglong)(iVar11 + 1);
+        pcVar9 = (char *)(ulonglong)(iVar10 + 1);
       }
-      iVar11 = (int)pcVar9;
-      pcVar13 = (char *)(ulonglong)(iVar12 + 1U);
-    } while (iVar12 + 1U < uVar5);
+      iVar10 = (int)pcVar9;
+      pcVar12 = (char *)(ulonglong)(iVar11 + 1U);
+    } while (iVar11 + 1U < uVar5);
   }
   if (bVar3) {
-    uVar10 = iVar11 + uVar5;
-    param_4 = false;
+    destLen = iVar10 + uVar5;
+    invalidUTF8ReplacePolicy = false;
   }
   else {
-    if (!param_4) {
+    if (!invalidUTF8ReplacePolicy) {
       return -1;
     }
     bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONUtility",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonutility.cpp"
                  ,"bdJSONUtility::escapeString",0x151,"Replacing Invalid UTF8 with Base64");
-    uVar10 = (((int)lVar15 + 3U) / 3) * 4 + 0xf;
+    destLen = (((int)lVar14 + 3U) / 3) * 4 + 0xf;
   }
-  if (((param_2 != (char *)0x0) && (param_3 != 0)) && (uVar10 < param_3)) {
-    if (param_4 == false) {
-      if (iVar11 == 0) {
-        uVar5 = bdSnprintf(param_2,(longlong)(int)uVar10 + 1,"%s");
+  if (((outBuffer != (char *)0x0) && (outBufferSz != 0)) && (destLen < outBufferSz)) {
+    if (invalidUTF8ReplacePolicy == false) {
+      if (iVar10 == 0) {
+        uVar5 = bdSnprintf(outBuffer,(longlong)(int)destLen + 1,"%s");
       }
       else {
-        param_2[(int)uVar10] = '\0';
-        pcVar9 = param_2;
+        outBuffer[(int)destLen] = '\0';
+        pcVar9 = outBuffer;
         if (uVar5 != 0) {
           do {
-            iVar11 = (int)pcVar6;
-            pcVar6 = pcVar6 + (longlong)param_1;
+            iVar10 = (int)pcVar6;
+            pcVar6 = pcVar6 + (longlong)input;
             cVar2 = *pcVar6;
             if ((cVar2 == '\"') || (cVar2 == '\\')) {
               *pcVar9 = '\\';
@@ -522,13 +524,13 @@ LAB_14357dec2:
                     if (bVar7.m_codePoint < 0x10000) {
                       bdSnprintf(pcVar9,7,"\\u%04x");
                       pcVar9 = pcVar9 + 6;
-                      iVar11 = iVar11 + -1 + (int)cStackX_c;
+                      iVar10 = iVar10 + -1 + (int)cStackX_c;
                     }
                     else {
                       bdSnprintf(pcVar9,7,"\\u%04x");
                       bdSnprintf(pcVar9 + 6,7,"\\u%04x");
                       pcVar9 = pcVar9 + 0xc;
-                      iVar11 = iVar11 + -1 + (int)cStackX_c;
+                      iVar10 = iVar10 + -1 + (int)cStackX_c;
                     }
                     goto LAB_14357dec6;
                   }
@@ -541,16 +543,16 @@ LAB_14357dec2:
               pcVar9 = pcVar9 + 1;
             }
 LAB_14357dec6:
-            pcVar6 = (char *)(ulonglong)(iVar11 + 1U);
-          } while (iVar11 + 1U < uVar5);
+            pcVar6 = (char *)(ulonglong)(iVar10 + 1U);
+          } while (iVar10 + 1U < uVar5);
         }
-        uVar5 = (int)pcVar9 - (int)param_2;
+        uVar5 = (int)pcVar9 - (int)outBuffer;
       }
     }
     else {
-      if (uVar10 != 0) {
-        uVar8 = (ulonglong)uVar10;
-        pcVar6 = bdMemory::allocate((ulonglong)uVar10);
+      if (destLen != 0) {
+        uVar8 = (ulonglong)destLen;
+        pcVar6 = bdMemory::allocate((ulonglong)destLen);
         pcVar9 = pcVar6;
         do {
           *pcVar9 = '\0';
@@ -558,53 +560,53 @@ LAB_14357dec6:
           uVar8 = uVar8 - 1;
         } while (uVar8 != 0);
       }
-      bdHandleAssert(uVar10 != 0,"rangeCheck(i)",
+      bdHandleAssert(destLen != 0,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<char>::operator []",0x50,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      bdBase64::encode((uchar *)param_1,uVar5,pcVar6,uVar10);
-      bdHandleAssert(uVar10 != 0,"rangeCheck(i)",
+      bdBase64::encode((uchar *)input,uVar5,pcVar6,destLen);
+      bdHandleAssert(destLen != 0,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<char>::operator []",0x50,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      uVar5 = bdSnprintf(param_2,(longlong)(int)uVar10 + 1,"invalid-utf-8: %s");
+      uVar5 = bdSnprintf(outBuffer,(longlong)(int)destLen + 1,"invalid-utf-8: %s");
       bdMemory::deallocate(pcVar6);
     }
-    bdHandleAssert(uVar5 == uVar10,"(bytesWritten == resultSize)",
+    bdHandleAssert(uVar5 == destLen,"(bytesWritten == resultSize)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonutility.cpp"
                    ,"bdJSONUtility::escapeString",0x1ad,
                    "Number of bytes written[%d] does not match the expected number of bytes[%d]");
-    if (uVar5 != uVar10) {
-      uVar10 = 0xffffffff;
+    if (uVar5 != destLen) {
+      destLen = 0xffffffff;
     }
   }
-  return uVar10;
+  return destLen;
 }
 
 
 // 14357DA20  deescapeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:443)
 
-int __cdecl bdJSONUtility::deescapeString(char *param_1,char *param_2,uint param_3)
+int __cdecl bdJSONUtility::deescapeString(char *input,char *outBuffer,uint outBufferSz)
 
 {
   int iVar1;
   longlong lVar2;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(input != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   lVar2 = -1;
   do {
     lVar2 = lVar2 + 1;
-  } while (param_1[lVar2] != '\0');
-  iVar1 = deescapeString(param_1,(uint)lVar2,param_2,param_3);
+  } while (input[lVar2] != '\0');
+  iVar1 = deescapeString(input,(uint)lVar2,outBuffer,outBufferSz);
   return iVar1;
 }
 
 
 // 14357D6B0  deescapeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:452)
 
-int __cdecl bdJSONUtility::deescapeString(char *param_1,uint param_2,char *param_3,uint param_4)
+int __cdecl bdJSONUtility::deescapeString(char *input,uint inputSz,char *outBuffer,uint outBufferSz)
 
 {
   bdJSONCodePoint bVar1;
@@ -621,23 +623,23 @@ int __cdecl bdJSONUtility::deescapeString(char *param_1,uint param_2,char *param
   iVar6 = 0;
   uVar3 = uVar8;
   uVar5 = uVar8;
-  if (param_2 != 0) {
+  if (inputSz != 0) {
     do {
       uVar7 = (uint)uVar3;
       uVar2 = uVar7;
-      if (param_1[uVar3] == '\\') {
+      if (input[uVar3] == '\\') {
         uVar4 = (int)uVar5 + 1;
         uVar5 = (ulonglong)uVar4;
         uVar2 = uVar7 + 1;
-        if (param_1[uVar2] == 'u') {
-          if (param_2 < uVar7 + 5) {
+        if (input[uVar2] == 'u') {
+          if (inputSz < uVar7 + 5) {
             bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONUtility",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonutility.cpp"
                          ,"bdJSONUtility::deescapeString",0x1d8,
                          "Invalid JSON escaped Unicode CodePoint - Truncated");
             return -1;
           }
-          bVar1 = getCodePointFromJSON(param_1 + (uVar7 + 2));
+          bVar1 = getCodePointFromJSON(input + (uVar7 + 2));
           if (bVar1.m_valid == false) {
             return -1;
           }
@@ -651,77 +653,77 @@ int __cdecl bdJSONUtility::deescapeString(char *param_1,uint param_2,char *param
       }
       iVar6 = (int)uVar5;
       uVar3 = (ulonglong)(uVar2 + 1);
-    } while (uVar2 + 1 < param_2);
+    } while (uVar2 + 1 < inputSz);
   }
-  uVar2 = param_2 - iVar6;
-  if (((param_3 != (char *)0x0) && (param_4 != 0)) && (uVar2 < param_4)) {
+  uVar2 = inputSz - iVar6;
+  if (((outBuffer != (char *)0x0) && (outBufferSz != 0)) && (uVar2 < outBufferSz)) {
     _Size = (size_t)(int)uVar2;
     if (iVar6 == 0) {
-      memcpy(param_3,param_1,_Size);
-      param_3[_Size] = '\0';
+      memcpy(outBuffer,input,_Size);
+      outBuffer[_Size] = '\0';
     }
     else {
-      param_3[_Size] = '\0';
-      if (param_2 != 0) {
+      outBuffer[_Size] = '\0';
+      if (inputSz != 0) {
         do {
-          if (param_1[uVar8] == 0x5c) {
+          if (input[uVar8] == 0x5c) {
             iVar6 = (int)uVar8;
             uVar7 = iVar6 + 1;
             uVar8 = (ulonglong)uVar7;
-            switch(param_1[uVar8]) {
+            switch(input[uVar8]) {
             case 'b':
-              *param_3 = 8;
+              *outBuffer = 8;
               break;
             default:
-              *param_3 = param_1[uVar8];
+              *outBuffer = input[uVar8];
               break;
             case 'f':
-              *param_3 = 0xc;
+              *outBuffer = 0xc;
               break;
             case 'n':
-              *param_3 = 10;
+              *outBuffer = 10;
               break;
             case 'r':
-              *param_3 = 0xd;
+              *outBuffer = 0xd;
               break;
             case 't':
-              *param_3 = 9;
+              *outBuffer = 9;
               break;
             case 'u':
-              bVar1 = getCodePointFromJSON(param_1 + (iVar6 + 2));
+              bVar1 = getCodePointFromJSON(input + (iVar6 + 2));
               uVar4 = bVar1.m_codePoint;
               if (uVar4 < 0x80) {
-                *param_3 = (byte)bVar1.m_codePoint;
+                *outBuffer = (byte)bVar1.m_codePoint;
                 uVar8 = (ulonglong)(uVar7 + (int)bVar1.m_numRead);
               }
               else {
                 if (uVar4 < 0x800) {
-                  *param_3 = (byte)((ulonglong)bVar1 >> 6) & 0x1f | 0xc0;
-                  param_3 = param_3 + 1;
+                  *outBuffer = (byte)((ulonglong)bVar1 >> 6) & 0x1f | 0xc0;
+                  outBuffer = outBuffer + 1;
                 }
                 else if (uVar4 < 0x10000) {
-                  *param_3 = (byte)(uVar4 >> 0xc) & 0xf | 0xe0;
-                  param_3[1] = (byte)((ulonglong)bVar1 >> 6) & 0x3f | 0x80;
-                  param_3 = param_3 + 2;
+                  *outBuffer = (byte)(uVar4 >> 0xc) & 0xf | 0xe0;
+                  outBuffer[1] = (byte)((ulonglong)bVar1 >> 6) & 0x3f | 0x80;
+                  outBuffer = outBuffer + 2;
                 }
                 else {
-                  *param_3 = (byte)(uVar4 >> 0x12) & 7 | 0xf0;
-                  param_3[1] = (byte)((ulonglong)bVar1 >> 0xc) & 0x3f | 0x80;
-                  param_3[2] = (byte)((ulonglong)bVar1 >> 6) & 0x3f | 0x80;
-                  param_3 = param_3 + 3;
+                  *outBuffer = (byte)(uVar4 >> 0x12) & 7 | 0xf0;
+                  outBuffer[1] = (byte)((ulonglong)bVar1 >> 0xc) & 0x3f | 0x80;
+                  outBuffer[2] = (byte)((ulonglong)bVar1 >> 6) & 0x3f | 0x80;
+                  outBuffer = outBuffer + 3;
                 }
-                *param_3 = (byte)bVar1.m_codePoint & 0x3f | 0x80;
+                *outBuffer = (byte)bVar1.m_codePoint & 0x3f | 0x80;
                 uVar8 = (ulonglong)(uVar7 + (int)bVar1.m_numRead);
               }
             }
           }
           else {
-            *param_3 = param_1[uVar8];
+            *outBuffer = input[uVar8];
           }
           uVar7 = (int)uVar8 + 1;
           uVar8 = (ulonglong)uVar7;
-          param_3 = param_3 + 1;
-        } while (uVar7 < param_2);
+          outBuffer = outBuffer + 1;
+        } while (uVar7 < inputSz);
       }
     }
   }
@@ -734,7 +736,7 @@ int __cdecl bdJSONUtility::deescapeString(char *param_1,uint param_2,char *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdJSONCodePoint __cdecl bdJSONUtility::getCodePointFromJSON(char *param_1)
+bdJSONCodePoint __cdecl bdJSONUtility::getCodePointFromJSON(char *ptr)
 
 {
   bdJSONCodePoint bVar1;
@@ -751,7 +753,7 @@ bdJSONCodePoint __cdecl bdJSONUtility::getCodePointFromJSON(char *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_18 = *(undefined4 *)param_1;
+  local_18 = *(undefined4 *)ptr;
   cStack_24 = '\0';
   uStack_23 = 0;
   local_14[0] = '\0';
@@ -771,7 +773,7 @@ bdJSONCodePoint __cdecl bdJSONUtility::getCodePointFromJSON(char *param_1)
   uStack_23 = 4;
   uStack_22 = 1;
   if ((local_28 & 0xfc00) == 0xd800) {
-    if ((param_1[4] != '\\') || (param_1[5] != 'u')) {
+    if ((ptr[4] != '\\') || (ptr[5] != 'u')) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONUtility",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonutility.cpp"
                    ,"bdJSONUtility::getCodePointFromJSON",0x272,
@@ -779,7 +781,7 @@ bdJSONCodePoint __cdecl bdJSONUtility::getCodePointFromJSON(char *param_1)
       uStack_22 = 0;
       goto LAB_14357e292;
     }
-    local_18 = *(undefined4 *)(param_1 + 6);
+    local_18 = *(undefined4 *)(ptr + 6);
     uVar2 = strtol((char *)&local_18,&local_20,0x10);
     if ((local_20 != local_14) || ((uVar2 & 0xfc00) != 0xdc00)) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONUtility",
@@ -816,7 +818,7 @@ LAB_14357e292:
 
 // 14357E340  getCodePointFromUTF8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonutility.cpp:658)
 
-bdJSONCodePoint __cdecl bdJSONUtility::getCodePointFromUTF8(char *param_1)
+bdJSONCodePoint __cdecl bdJSONUtility::getCodePointFromUTF8(char *ptr)
 
 {
   byte bVar1;
@@ -826,7 +828,7 @@ bdJSONCodePoint __cdecl bdJSONUtility::getCodePointFromUTF8(char *param_1)
   uint uVar5;
   bdJSONCodePoint local_res8;
   
-  bVar1 = *param_1;
+  bVar1 = *ptr;
   if (bVar1 < 0x80) {
     local_res8.m_numReprBytes = '\x01';
     local_res8.m_numRead = '\x01';
@@ -836,17 +838,17 @@ bdJSONCodePoint __cdecl bdJSONUtility::getCodePointFromUTF8(char *param_1)
     return local_res8;
   }
   if ((bVar1 & 0xe0) == 0xc0) {
-    if ((param_1[1] & 0xc0U) != 0x80) goto LAB_14357e46c;
+    if ((ptr[1] & 0xc0U) != 0x80) goto LAB_14357e46c;
     uVar5 = bVar1 & 0x1f;
     local_res8.m_codePoint = 0;
     local_res8.m_numReprBytes = '\x02';
     local_res8.m_numRead = '\x02';
     local_res8.m_valid = false;
     local_res8._7_1_ = 0;
-    uVar3 = (uint)(byte)param_1[1];
+    uVar3 = (uint)(byte)ptr[1];
   }
   else if ((bVar1 & 0xf0) == 0xe0) {
-    if (((param_1[1] & 0xc0U) != 0x80) || ((param_1[2] & 0xc0U) != 0x80)) {
+    if (((ptr[1] & 0xc0U) != 0x80) || ((ptr[2] & 0xc0U) != 0x80)) {
 LAB_14357e46c:
       bdLogMessage(BD_LOG_WARNING,"warn/","bdJSON/bdJSONUtility",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdjson\\bdjsonutility.cpp"
@@ -859,24 +861,24 @@ LAB_14357e46c:
       bVar4._7_1_ = 0;
       return bVar4;
     }
-    uVar5 = (bVar1 & 0xf) << 6 | (byte)param_1[1] & 0x3f;
+    uVar5 = (bVar1 & 0xf) << 6 | (byte)ptr[1] & 0x3f;
     local_res8.m_codePoint = 0;
     local_res8.m_numReprBytes = '\x03';
     local_res8.m_numRead = '\x03';
     local_res8.m_valid = false;
     local_res8._7_1_ = 0;
-    uVar3 = (uint)(byte)param_1[2];
+    uVar3 = (uint)(byte)ptr[2];
   }
   else {
-    if (((((bVar1 & 0xf8) != 0xf0) || ((param_1[1] & 0xc0U) != 0x80)) ||
-        ((param_1[2] & 0xc0U) != 0x80)) || ((param_1[3] & 0xc0U) != 0x80)) goto LAB_14357e46c;
+    if (((((bVar1 & 0xf8) != 0xf0) || ((ptr[1] & 0xc0U) != 0x80)) || ((ptr[2] & 0xc0U) != 0x80)) ||
+       ((ptr[3] & 0xc0U) != 0x80)) goto LAB_14357e46c;
     local_res8.m_codePoint = 0;
     local_res8.m_numReprBytes = '\x04';
     local_res8.m_numRead = '\x04';
     local_res8.m_valid = false;
     local_res8._7_1_ = 0;
-    uVar5 = ((bVar1 & 7) << 6 | (byte)param_1[1] & 0x3f) << 6 | (byte)param_1[2] & 0x3f;
-    uVar3 = (uint)(byte)param_1[3];
+    uVar5 = ((bVar1 & 7) << 6 | (byte)ptr[1] & 0x3f) << 6 | (byte)ptr[2] & 0x3f;
+    uVar3 = (uint)(byte)ptr[3];
   }
   local_res8.m_valid = true;
   uVar2 = local_res8._4_3_;

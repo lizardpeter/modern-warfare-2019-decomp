@@ -7,7 +7,7 @@
 
 uint __cdecl
 R_StableSortSurfs_All<GfxSortStDrawSurfsInterface,GfxStDrawSurf>
-          (GfxStDrawSurf *param_1,uint param_2,GfxStDrawSurf *param_3)
+          (GfxStDrawSurf *src,uint count,GfxStDrawSurf *dst)
 
 {
   GfxStDrawSurf *pGVar1;
@@ -37,17 +37,17 @@ R_StableSortSurfs_All<GfxSortStDrawSurfsInterface,GfxStDrawSurf>
   ulonglong uVar16;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_488;
-  if (param_1 == (GfxStDrawSurf *)0x0) {
+  if (src == (GfxStDrawSurf *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sortsurfs.h",0x20,
                        ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  if (param_3 == (GfxStDrawSurf *)0x0) {
+  if (dst == (GfxStDrawSurf *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sortsurfs.h",0x21,
                        ASSERT_TYPE_ASSERT,"(dst)","%s");
   }
-  if (param_2 == 0) {
+  if (count == 0) {
     return 0;
   }
   uVar18 = 0;
@@ -55,9 +55,9 @@ R_StableSortSurfs_All<GfxSortStDrawSurfsInterface,GfxStDrawSurf>
   local_458 = 0;
   uVar15 = uVar18;
   uVar17 = uVar18;
-  pGVar21 = param_1;
+  pGVar21 = src;
   uVar16 = uVar18;
-  if (param_2 != 0) {
+  if (count != 0) {
     do {
       if (pGVar21 == (GfxStDrawSurf *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -111,7 +111,7 @@ LAB_140ae35e3:
       uVar12 = (uint)uVar17 + 1;
       uVar17 = (ulonglong)uVar12;
       pGVar21 = pGVar21 + 1;
-    } while (uVar12 < param_2);
+    } while (uVar12 < count);
     uVar15 = uVar18;
     if ((uint)uVar16 != 0) {
       do {
@@ -119,7 +119,7 @@ LAB_140ae35e3:
         uVar12 = auStack_438[uVar15 * 2];
         uVar17 = uVar18;
         do {
-          pGVar21 = param_1 + uVar10;
+          pGVar21 = src + uVar10;
           if (pGVar21 == (GfxStDrawSurf *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_drawsurf.cpp",
@@ -137,13 +137,13 @@ LAB_140ae35e3:
             uVar9 = pGVar21->tileDataIndex;
             uVar6 = *(undefined8 *)&pGVar21->surfaceIndex;
             uVar18 = (ulonglong)((int)uVar17 + 1);
-            pGVar1 = param_3 + uVar17;
+            pGVar1 = dst + uVar17;
             pGVar1->drawGroup = pGVar21->drawGroup;
             *(undefined4 *)&pGVar1->field_0x4 = uVar7;
             pGVar1->indexBuffer = pIVar3;
             pGVar1->vertexBuffer = pIVar4;
             pGVar1->layerMaskBuffer = pIVar5;
-            pGVar21 = param_3 + uVar17;
+            pGVar21 = dst + uVar17;
             pGVar21->baseIndex = uVar20;
             pGVar21->vertexCount = uVar2;
             pGVar21->triCount = uVar8;
@@ -157,7 +157,7 @@ LAB_140ae35e3:
         local_458 = local_458 + 1;
         uVar15 = (ulonglong)local_458;
       } while (local_458 != (uint)uVar16);
-      if ((uint)uVar18 == param_2) {
+      if ((uint)uVar18 == count) {
         return (uint)uVar18;
       }
                     /* WARNING: Subroutine does not return */
@@ -199,19 +199,19 @@ LAB_140ae35e3:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_ST_EmitDrawSurfs(GfxViewInfo *param_1)
+void __cdecl R_ST_EmitDrawSurfs(GfxViewInfo *viewInfo)
 
 {
-  long lVar1;
-  uint uVar2;
-  GfxStDrawSurf *pGVar3;
+  long count;
+  uint uVar1;
+  GfxStDrawSurf *dst;
   
-  lVar1 = scene.superTerrainSurfCount;
-  pGVar3 = frontEndDataOut->superTerrainSurfs;
-  param_1->drawList[3].superTerrainSurfList.surfs = pGVar3;
-  uVar2 = R_StableSortSurfs_All<GfxSortStDrawSurfsInterface,GfxStDrawSurf>
-                    (scene.superTerrainSurfs,lVar1,pGVar3);
-  param_1->drawList[3].superTerrainSurfList.count = uVar2;
+  count = scene.superTerrainSurfCount;
+  dst = frontEndDataOut->superTerrainSurfs;
+  viewInfo->drawList[3].superTerrainSurfList.surfs = dst;
+  uVar1 = R_StableSortSurfs_All<GfxSortStDrawSurfsInterface,GfxStDrawSurf>
+                    (scene.superTerrainSurfs,count,dst);
+  viewInfo->drawList[3].superTerrainSurfList.count = uVar1;
   return;
 }
 
@@ -243,18 +243,20 @@ void __cdecl R_ST_EmitDrawSurfs(GfxViewInfo *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_ST_EmitSunShadowDrawSurfs(GfxViewInfo *param_1,uint param_2)
+void __cdecl R_ST_EmitSunShadowDrawSurfs(GfxViewInfo *viewInfo,uint partitionIndex)
 
 {
   GfxStDrawSurf (*paGVar1) [512];
   uint uVar2;
   
-  uVar2 = scene.superTerrainSunShadowSurfCount[param_2];
+  uVar2 = scene.superTerrainSunShadowSurfCount[partitionIndex];
   paGVar1 = frontEndDataOut->superTerrainSunShadowSurfs;
-  param_1->drawList[(longlong)(int)param_2 + 0x18].superTerrainSurfList.surfs = paGVar1[param_2];
+  viewInfo->drawList[(longlong)(int)partitionIndex + 0x18].superTerrainSurfList.surfs =
+       paGVar1[partitionIndex];
   uVar2 = R_StableSortSurfs_All<GfxSortStDrawSurfsInterface,GfxStDrawSurf>
-                    (scene.superTerrainSurfsSunShadow[param_2],uVar2,paGVar1[param_2]);
-  param_1->drawList[(longlong)(int)param_2 + 0x18].superTerrainSurfList.count = uVar2;
+                    (scene.superTerrainSurfsSunShadow[partitionIndex],uVar2,paGVar1[partitionIndex])
+  ;
+  viewInfo->drawList[(longlong)(int)partitionIndex + 0x18].superTerrainSurfList.count = uVar2;
   return;
 }
 
@@ -280,33 +282,35 @@ void __cdecl R_ST_EmitSunShadowDrawSurfs(GfxViewInfo *param_1,uint param_2)
 
 void __cdecl
 R_ST_EmitSunShadowCacheDrawSurfs
-          (GfxViewInfo *param_1,GfxSunShadow *param_2,uint param_3,uint param_4,
-          GfxStDrawSurf *param_5,uint param_6)
+          (GfxViewInfo *viewInfo,GfxSunShadow *sunShadow,uint partitionIndex,uint cellIndex,
+          GfxStDrawSurf *sourceSurfs,uint sourceSurfCount)
 
 {
-  GfxStDrawSurf *pGVar1;
-  bool bVar2;
-  uint uVar3;
-  longlong lVar4;
+  GfxStDrawSurf *dst;
+  bool bVar1;
+  uint uVar2;
+  longlong lVar3;
   
-  if (param_2 == (GfxSunShadow *)0x0) {
+  if (sunShadow == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x178,
                        ASSERT_TYPE_ASSERT,"(sunShadow)","%s");
   }
-  bVar2 = R_IsCachedSunShadowPartition(param_2,param_3);
-  if (!bVar2) {
+  bVar1 = R_IsCachedSunShadowPartition(sunShadow,partitionIndex);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x179,
                        ASSERT_TYPE_ASSERT,
                        "(R_IsCachedSunShadowPartition( sunShadow, partitionIndex ))","%s");
   }
-  lVar4 = (longlong)(int)(param_4 + (param_3 - param_2->firstCachedSunShadowPartition) * 10);
-  pGVar1 = frontEndDataOut->superTerrainCachedSunShadowSurfs
-           [param_3 - rg.firstCachedSunShadowPartition][param_4];
-  param_1->drawList[lVar4 + 0x2d].superTerrainSurfList.surfs = pGVar1;
-  uVar3 = R_StableSortSurfs_All<GfxSortStDrawSurfsInterface,GfxStDrawSurf>(param_5,param_6,pGVar1);
-  param_1->drawList[lVar4 + 0x2d].superTerrainSurfList.count = uVar3;
+  lVar3 = (longlong)
+          (int)(cellIndex + (partitionIndex - sunShadow->firstCachedSunShadowPartition) * 10);
+  dst = frontEndDataOut->superTerrainCachedSunShadowSurfs
+        [partitionIndex - rg.firstCachedSunShadowPartition][cellIndex];
+  viewInfo->drawList[lVar3 + 0x2d].superTerrainSurfList.surfs = dst;
+  uVar2 = R_StableSortSurfs_All<GfxSortStDrawSurfsInterface,GfxStDrawSurf>
+                    (sourceSurfs,sourceSurfCount,dst);
+  viewInfo->drawList[lVar3 + 0x2d].superTerrainSurfList.count = uVar2;
   return;
 }
 

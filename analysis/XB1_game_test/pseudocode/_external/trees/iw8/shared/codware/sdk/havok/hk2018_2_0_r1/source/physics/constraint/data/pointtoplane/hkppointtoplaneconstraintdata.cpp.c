@@ -40,8 +40,8 @@ hkpPointToPlaneConstraintData::hkpPointToPlaneConstraintData(hkpPointToPlaneCons
 
 void __thiscall
 hkpPointToPlaneConstraintData::setInWorldSpace
-          (hkpPointToPlaneConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3,hkVector4f *param_4)
+          (hkpPointToPlaneConstraintData *this,hkTransformf *bodyATransform,
+          hkTransformf *bodyBTransform,hkVector4f *pivotW,hkVector4f *planeNormalW)
 
 {
   __m128 *this_00;
@@ -61,9 +61,9 @@ hkpPointToPlaneConstraintData::setInWorldSpace
   undefined1 auVar11 [16];
   
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformA.m_translation,param_1,param_3);
+            (&(this->m_atoms).m_transforms.m_transformA.m_translation,bodyATransform,pivotW);
   hkVector4f::setTransformedInversePos
-            (&(this->m_atoms).m_transforms.m_transformB.m_translation,param_2,param_3);
+            (&(this->m_atoms).m_transforms.m_transformB.m_translation,bodyBTransform,pivotW);
   *(__m128 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation = g_vectorfConstants[0x20];
   *(__m128 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 =
        g_vectorfConstants[0x21];
@@ -73,7 +73,8 @@ hkpPointToPlaneConstraintData::setInWorldSpace
   this_00 = (__m128 *)
             (&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
             (ulonglong)bVar2 * 0x10);
-  hkVector4f::setRotatedInverseDir((hkVector4f *)this_00,(hkMatrix3Impl<float> *)param_2,param_4);
+  hkVector4f::setRotatedInverseDir
+            ((hkVector4f *)this_00,(hkMatrix3Impl<float> *)bodyBTransform,planeNormalW);
   hVar1.m_quad = *this_00;
   auVar4 = vpslldq_avx((undefined1  [16])hVar1.m_quad,4);
   auVar10 = vpsrldq_avx(auVar4,4);
@@ -145,8 +146,8 @@ hkpPointToPlaneConstraintData::setInWorldSpace
 
 void __thiscall
 hkpPointToPlaneConstraintData::setInBodySpace
-          (hkpPointToPlaneConstraintData *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkVector4f *param_3)
+          (hkpPointToPlaneConstraintData *this,hkVector4f *pivotA,hkVector4f *pivotB,
+          hkVector4f *planeNormalB)
 
 {
   __m128 _Var1;
@@ -165,13 +166,13 @@ hkpPointToPlaneConstraintData::setInBodySpace
   float fVar15;
   undefined1 auVar12 [16];
   
-  uVar3 = (param_1->m_quad).m128_u64[1];
+  uVar3 = (pivotA->m_quad).m128_u64[1];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-       (param_1->m_quad).m128_u64[0];
+       (pivotA->m_quad).m128_u64[0];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar3;
-  uVar3 = (param_2->m_quad).m128_u64[1];
+  uVar3 = (pivotB->m_quad).m128_u64[1];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-       (param_2->m_quad).m128_u64[0];
+       (pivotB->m_quad).m128_u64[0];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar3;
   *(__m128 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation = g_vectorfConstants[0x20];
   *(__m128 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 =
@@ -179,7 +180,7 @@ hkpPointToPlaneConstraintData::setInBodySpace
   *(__m128 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
        g_vectorfConstants[0x22];
   bVar2 = (this->m_atoms).m_lin.m_axisIndex;
-  _Var1 = param_3->m_quad;
+  _Var1 = planeNormalB->m_quad;
   auVar5 = vpslldq_avx((undefined1  [16])_Var1,4);
   auVar10 = vpsrldq_avx(auVar5,4);
   auVar9 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
@@ -251,10 +252,10 @@ hkpPointToPlaneConstraintData::setInBodySpace
 
 void __thiscall
 hkpPointToPlaneConstraintData::getConstraintInfo
-          (hkpPointToPlaneConstraintData *this,ConstraintInfo *param_1)
+          (hkpPointToPlaneConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xa0,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xa0,infoOut);
   return;
 }
 
@@ -263,11 +264,11 @@ hkpPointToPlaneConstraintData::getConstraintInfo
 
 void __thiscall
 hkpPointToPlaneConstraintData::getRuntimeInfo
-          (hkpPointToPlaneConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpPointToPlaneConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = (uint)(param_1.m_bool != '\0');
-  param_2->m_sizeOfExternalRuntime = -(uint)(param_1.m_bool != '\0') & 8;
+  infoOut->m_numSolverResults = (uint)(wantRuntime.m_bool != '\0');
+  infoOut->m_sizeOfExternalRuntime = -(uint)(wantRuntime.m_bool != '\0') & 8;
   return;
 }
 
@@ -311,8 +312,8 @@ int __thiscall hkpPointToPlaneConstraintData::getType(hkpPointToPlaneConstraintD
 
 void __thiscall
 hkpPointToPlaneConstraintData::getAppliedLinearImpulse
-          (hkpPointToPlaneConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpPointToPlaneConstraintData *this,hkTransformf *worldFromBodyA,
+          hkTransformf *worldFromBodyB,hkpConstraintRuntime *runtimeIn,hkVector4f *impulseOut)
 
 {
   float fVar1;
@@ -327,17 +328,17 @@ hkpPointToPlaneConstraintData::getAppliedLinearImpulse
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
   hkMatrix3Impl<float>::setMul
-            ((hkMatrix3Impl<float> *)local_48,(hkMatrix3Impl<float> *)param_2,
+            ((hkMatrix3Impl<float> *)local_48,(hkMatrix3Impl<float> *)worldFromBodyB,
              (hkMatrix3Impl<float> *)&(this->m_atoms).m_transforms.m_transformB);
   uVar5 = (ulonglong)(this->m_atoms).m_lin.m_axisIndex;
-  fVar1 = *(float *)param_3;
+  fVar1 = *(float *)runtimeIn;
   fVar2 = *(float *)(local_48 + uVar5 * 0x10 + 4);
   fVar3 = afStack_40[uVar5 * 4];
   fVar4 = afStack_40[uVar5 * 4 + 1];
-  (param_4->m_quad).m128_f32[0] = fVar1 * *(float *)(local_48 + uVar5 * 0x10);
-  (param_4->m_quad).m128_f32[1] = fVar1 * fVar2;
-  (param_4->m_quad).m128_f32[2] = fVar1 * fVar3;
-  (param_4->m_quad).m128_f32[3] = fVar1 * fVar4;
+  (impulseOut->m_quad).m128_f32[0] = fVar1 * *(float *)(local_48 + uVar5 * 0x10);
+  (impulseOut->m_quad).m128_f32[1] = fVar1 * fVar2;
+  (impulseOut->m_quad).m128_f32[2] = fVar1 * fVar3;
+  (impulseOut->m_quad).m128_f32[3] = fVar1 * fVar4;
   return;
 }
 
@@ -346,8 +347,8 @@ hkpPointToPlaneConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpPointToPlaneConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpPointToPlaneConstraintData *this,hkpConstraintRuntime *param_1,
-          AppliedImpulses *param_2)
+          (hkpPointToPlaneConstraintData *this,hkpConstraintRuntime *runtime,
+          AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -356,12 +357,12 @@ hkpPointToPlaneConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_lin,(hkpSolverResults *)param_1,param_2,
+            ((hkpConstraintAtom *)&(this->m_atoms).m_lin,(hkpSolverResults *)runtime,impulseOut,
              local_res10,local_res8);
   return;
 }

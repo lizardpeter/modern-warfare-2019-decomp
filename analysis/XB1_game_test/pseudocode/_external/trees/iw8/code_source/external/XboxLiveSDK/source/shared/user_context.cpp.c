@@ -23,16 +23,16 @@ caller_context_type __thiscall xbox::services::user_context::caller_context_type
 
 void __thiscall
 xbox::services::user_context::set_caller_context_type
-          (user_context *this,caller_context_type param_1)
+          (user_context *this,caller_context_type context)
 
 {
-  this->m_callerContextType = param_1;
-  if (param_1 == multiplayer_manager) {
+  this->m_callerContextType = context;
+  if (context == multiplayer_manager) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&this->m_callerContext,L"MultiplayerManager",0x12);
     return;
   }
-  if (param_1 == social_manager) {
+  if (context == social_manager) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&this->m_callerContext,L"SocialManager",0xd);
     return;
@@ -72,8 +72,8 @@ xbox::services::user_context_auth_result::user_context_auth_result(user_context_
 user_context_auth_result * __thiscall
 xbox::services::user_context_auth_result::user_context_auth_result
           (user_context_auth_result *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *token,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *signature)
 
 {
   void *pvVar1;
@@ -86,31 +86,31 @@ xbox::services::user_context_auth_result::user_context_auth_result
   
   *(undefined8 *)&(this->m_token).field_0x10 = 0;
   *(undefined8 *)&(this->m_token).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_token = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&token->field_0x8;
+  uVar4 = *(undefined8 *)&token->field_0x10;
+  uVar5 = *(undefined8 *)&token->field_0x18;
+  *(undefined8 *)&this->m_token = *(undefined8 *)token;
   *(undefined8 *)&(this->m_token).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_token).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_token).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&token->field_0x10 = 0;
+  *(undefined8 *)&token->field_0x18 = 7;
+  *(undefined2 *)token = 0;
   *(undefined8 *)&(this->m_signature).field_0x10 = 0;
   *(undefined8 *)&(this->m_signature).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_signature = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&signature->field_0x8;
+  uVar4 = *(undefined8 *)&signature->field_0x10;
+  uVar5 = *(undefined8 *)&signature->field_0x18;
+  *(undefined8 *)&this->m_signature = *(undefined8 *)signature;
   *(undefined8 *)&(this->m_signature).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_signature).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_signature).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  *(undefined8 *)&signature->field_0x10 = 0;
+  *(undefined8 *)&signature->field_0x18 = 7;
+  *(undefined2 *)signature = 0;
+  if (7 < *(ulonglong *)&token->field_0x18) {
+    pvVar1 = *(void **)token;
+    lVar2 = *(ulonglong *)&token->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -120,12 +120,12 @@ xbox::services::user_context_auth_result::user_context_auth_result
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&token->field_0x10 = 0;
+  *(undefined8 *)&token->field_0x18 = 7;
+  *(undefined2 *)token = 0;
+  if (7 < *(ulonglong *)&signature->field_0x18) {
+    pvVar1 = *(void **)signature;
+    lVar2 = *(ulonglong *)&signature->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -139,9 +139,9 @@ LAB_143227af5:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&signature->field_0x10 = 0;
+  *(undefined8 *)&signature->field_0x18 = 7;
+  *(undefined2 *)signature = 0;
   return this;
 }
 

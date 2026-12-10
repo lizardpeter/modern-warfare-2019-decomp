@@ -33,22 +33,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ScriptableBg_ExitState(ScriptableEventParams *param_1)
+void __cdecl ScriptableBg_ExitState(ScriptableEventParams *eventParams)
 
 {
   ScriptableEventCallbackTable *pSVar1;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x34,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  if (param_1->partDef == (ScriptablePartDef *)0x0) {
+  if (eventParams->partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x35,ASSERT_TYPE_ASSERT,"( eventParams->partDef )","%s");
   }
-  pSVar1 = param_1->callbacks;
+  pSVar1 = eventParams->callbacks;
   if (pSVar1 == (ScriptableEventCallbackTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
@@ -61,7 +61,7 @@ void __cdecl ScriptableBg_ExitState(ScriptableEventParams *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001414ded79. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*pSVar1->shutdownEventsCallback)(param_1);
+  (*pSVar1->shutdownEventsCallback)(eventParams);
   return;
 }
 
@@ -85,22 +85,22 @@ void __cdecl ScriptableBg_ExitState(ScriptableEventParams *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ScriptableBg_EnterState(ScriptableEventParams *param_1,bool param_2)
+void __cdecl ScriptableBg_EnterState(ScriptableEventParams *eventParams,bool onTime)
 
 {
   ScriptableEventCallbackTable *pSVar1;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x45,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  if (param_1->partDef == (ScriptablePartDef *)0x0) {
+  if (eventParams->partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x46,ASSERT_TYPE_ASSERT,"( eventParams->partDef )","%s");
   }
-  pSVar1 = param_1->callbacks;
+  pSVar1 = eventParams->callbacks;
   if (pSVar1 == (ScriptableEventCallbackTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
@@ -113,7 +113,7 @@ void __cdecl ScriptableBg_EnterState(ScriptableEventParams *param_1,bool param_2
   }
                     /* WARNING: Could not recover jumptable at 0x0001414de9fa. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*pSVar1->runEventsCallback)(param_1,param_2);
+  (*pSVar1->runEventsCallback)(eventParams,onTime);
   return;
 }
 
@@ -137,23 +137,24 @@ void __cdecl ScriptableBg_EnterState(ScriptableEventParams *param_1,bool param_2
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ScriptableBg_ChangePartState(ScriptableEventParams *param_1,uint param_2,bool param_3)
+void __cdecl
+ScriptableBg_ChangePartState(ScriptableEventParams *eventParams,uint newState,bool onTime)
 
 {
   ScriptableEventCallbackTable *pSVar1;
   uint uVar2;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x56,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  if (param_1->partDef == (ScriptablePartDef *)0x0) {
+  if (eventParams->partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x57,ASSERT_TYPE_ASSERT,"( eventParams->partDef )","%s");
   }
-  pSVar1 = param_1->callbacks;
+  pSVar1 = eventParams->callbacks;
   if (pSVar1 == (ScriptableEventCallbackTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
@@ -164,26 +165,26 @@ void __cdecl ScriptableBg_ChangePartState(ScriptableEventParams *param_1,uint pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x5e,ASSERT_TYPE_ASSERT,"( callbacks->getStateCallback )","%s");
   }
-  uVar2 = (*pSVar1->getStateCallback)(param_1);
-  if (param_2 != uVar2) {
+  uVar2 = (*pSVar1->getStateCallback)(eventParams);
+  if (newState != uVar2) {
     if (pSVar1->shutdownEventsCallback == (_func___cdecl_void_ScriptableEventParams_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                          0x66,ASSERT_TYPE_ASSERT,"( callbacks->shutdownEventsCallback )","%s");
     }
-    (*pSVar1->shutdownEventsCallback)(param_1);
+    (*pSVar1->shutdownEventsCallback)(eventParams);
     if (pSVar1->setStateCallback == (_func___cdecl_void_ScriptableEventParams_ptr_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                          0x6a,ASSERT_TYPE_ASSERT,"( callbacks->setStateCallback )","%s");
     }
-    (*pSVar1->setStateCallback)(param_1,param_2);
+    (*pSVar1->setStateCallback)(eventParams,newState);
     if (pSVar1->runEventsCallback == (_func___cdecl_void_ScriptableEventParams_ptr_bool *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                          0x6e,ASSERT_TYPE_ASSERT,"( callbacks->runEventsCallback )","%s");
     }
-    (*pSVar1->runEventsCallback)(param_1,param_3);
+    (*pSVar1->runEventsCallback)(eventParams,onTime);
   }
   return;
 }
@@ -209,22 +210,22 @@ void __cdecl ScriptableBg_ChangePartState(ScriptableEventParams *param_1,uint pa
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableBg_ExecutePartChange(ScriptableEventParams *param_1,uint param_2,bool param_3)
+ScriptableBg_ExecutePartChange(ScriptableEventParams *eventParams,uint newState,bool onTime)
 
 {
   ScriptableEventCallbackTable *pSVar1;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x77,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  if (param_1->partDef == (ScriptablePartDef *)0x0) {
+  if (eventParams->partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x78,ASSERT_TYPE_ASSERT,"( eventParams->partDef )","%s");
   }
-  pSVar1 = param_1->callbacks;
+  pSVar1 = eventParams->callbacks;
   if (pSVar1 == (ScriptableEventCallbackTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
@@ -235,13 +236,13 @@ ScriptableBg_ExecutePartChange(ScriptableEventParams *param_1,uint param_2,bool 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x7f,ASSERT_TYPE_ASSERT,"( callbacks->shutdownEventsCallback )","%s");
   }
-  (*pSVar1->shutdownEventsCallback)(param_1);
+  (*pSVar1->shutdownEventsCallback)(eventParams);
   if (pSVar1->setStateCallback == (_func___cdecl_void_ScriptableEventParams_ptr_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x83,ASSERT_TYPE_ASSERT,"( callbacks->setStateCallback )","%s");
   }
-  (*pSVar1->setStateCallback)(param_1,param_2);
+  (*pSVar1->setStateCallback)(eventParams,newState);
   if (pSVar1->runEventsCallback == (_func___cdecl_void_ScriptableEventParams_ptr_bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
@@ -249,7 +250,7 @@ ScriptableBg_ExecutePartChange(ScriptableEventParams *param_1,uint param_2,bool 
   }
                     /* WARNING: Could not recover jumptable at 0x0001414debf7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*pSVar1->runEventsCallback)(param_1,param_3);
+  (*pSVar1->runEventsCallback)(eventParams,onTime);
   return;
 }
 
@@ -273,25 +274,25 @@ ScriptableBg_ExecutePartChange(ScriptableEventParams *param_1,uint param_2,bool 
 
 int __cdecl
 ScriptableBg_GetPartFromName_Internal
-          (ScriptablePartDef *param_1,scr_string_t param_2,ScriptablePartDef **param_3)
+          (ScriptablePartDef *def,scr_string_t partName,ScriptablePartDef **partDef)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (param_1->scrName == param_2) {
-    *param_3 = param_1;
+  if (def->scrName == partName) {
+    *partDef = def;
     return 1;
   }
   uVar2 = 0;
-  if (param_1->numChildParts != 0) {
+  if (def->numChildParts != 0) {
     do {
-      iVar1 = ScriptableBg_GetPartFromName_Internal(param_1->childParts + uVar2,param_2,param_3);
+      iVar1 = ScriptableBg_GetPartFromName_Internal(def->childParts + uVar2,partName,partDef);
       if (iVar1 != 0) {
         return 1;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_1->numChildParts);
+    } while (uVar2 < def->numChildParts);
   }
   return 0;
 }
@@ -314,18 +315,18 @@ ScriptableBg_GetPartFromName_Internal
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-ScriptableDef * __cdecl ScriptableBg_GetScriptableDef(int param_1,DObj *param_2)
+ScriptableDef * __cdecl ScriptableBg_GetScriptableDef(int eType,DObj *obj)
 
 {
   ScriptableDef *pSVar1;
   ScriptableDef *pSVar2;
   
   pSVar2 = (ScriptableDef *)0x0;
-  if (((param_2 != (DObj *)0x0) && (param_2->numModels != '\0')) &&
-     (pSVar1 = (*param_2->models)->scriptableMoverDef, pSVar1 != (ScriptableDef *)0x0)) {
+  if (((obj != (DObj *)0x0) && (obj->numModels != '\0')) &&
+     (pSVar1 = (*obj->models)->scriptableMoverDef, pSVar1 != (ScriptableDef *)0x0)) {
     pSVar2 = pSVar1;
   }
-  if ((((param_1 - 2U & 0xffffffef) == 0) && (pSVar2 != (ScriptableDef *)0x0)) &&
+  if ((((eType - 2U & 0xffffffef) == 0) && (pSVar2 != (ScriptableDef *)0x0)) &&
      (pSVar2->nextScriptableDef != (ScriptableDef *)0x0)) {
     pSVar2 = pSVar2->nextScriptableDef;
   }
@@ -355,15 +356,15 @@ ScriptableDef * __cdecl ScriptableBg_GetScriptableDef(int param_1,DObj *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 ScriptableDef * __cdecl
-ScriptableBg_GetScriptableDefFromIndex(uint param_1,ScriptableContext param_2)
+ScriptableBg_GetScriptableDefFromIndex(uint scriptableIndex,ScriptableContext context)
 
 {
   LocalClientNum_t LVar1;
   
-  if (param_2 != SBL_CONTEXT_SERVER) {
-    LVar1 = ScriptableCl_ContextToLocalClient(param_2);
+  if (context != SBL_CONTEXT_SERVER) {
+    LVar1 = ScriptableCl_ContextToLocalClient(context);
     ScriptableCommon_AssertCountsInitialized();
-    if (g_scriptableWorldCounts.totalInstanceCount <= param_1) {
+    if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
       ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -388,7 +389,7 @@ ScriptableBg_GetScriptableDefFromIndex(uint param_1,ScriptableContext param_2)
                          ,0x73,ASSERT_TYPE_ASSERT,
                          "(g_scriptableCl_instanceContexts[localClientNum])","%s");
     }
-    return g_scriptableCl_instanceContexts[(int)LVar1][param_1].commonContext.def;
+    return g_scriptableCl_instanceContexts[(int)LVar1][scriptableIndex].commonContext.def;
   }
   if (g_scriptableSv_instanceContexts == (ScriptableInstanceServerContext *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -396,7 +397,7 @@ ScriptableBg_GetScriptableDefFromIndex(uint param_1,ScriptableContext param_2)
                        ,0x51,ASSERT_TYPE_ASSERT,"( g_scriptableSv_instanceContexts )","%s");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.serverInstanceCount <= param_1) {
+  if (g_scriptableWorldCounts.serverInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -406,7 +407,7 @@ ScriptableBg_GetScriptableDefFromIndex(uint param_1,ScriptableContext param_2)
                        "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  return *(ScriptableDef **)&g_scriptableSv_instanceContexts[param_1].commonContext;
+  return *(ScriptableDef **)&g_scriptableSv_instanceContexts[scriptableIndex].commonContext;
 }
 
 
@@ -429,7 +430,8 @@ ScriptableBg_GetScriptableDefFromIndex(uint param_1,ScriptableContext param_2)
 
 void __cdecl
 ScriptableBg_GetPartFromName
-          (ScriptableDef *param_1,scr_string_t param_2,uint *param_3,ScriptablePartDef **param_4)
+          (ScriptableDef *def,scr_string_t partName,uint *out_partIdx,
+          ScriptablePartDef **out_partDef)
 
 {
   int iVar1;
@@ -439,53 +441,54 @@ ScriptableBg_GetPartFromName
   uint uVar5;
   ulonglong uVar6;
   
-  if (param_1 == (ScriptableDef *)0x0) {
+  if (def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0xd8,ASSERT_TYPE_ASSERT,"( def )","%s");
   }
-  if (param_2 == 0) {
+  if (partName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0xd9,ASSERT_TYPE_ASSERT,
                        "( partName != ( static_cast< scr_string_t >( 0 ) ) )","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (out_partIdx == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0xda,ASSERT_TYPE_ASSERT,"( out_partIdx )","%s");
   }
-  if (param_4 == (ScriptablePartDef **)0x0) {
+  if (out_partDef == (ScriptablePartDef **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0xdb,ASSERT_TYPE_ASSERT,"( out_partDef )","%s");
   }
   uVar6 = 0;
-  if (param_1->numParts != 0) {
+  if (def->numParts != 0) {
     do {
       uVar5 = (uint)uVar6;
-      pSVar4 = param_1->parts + uVar6;
-      if (pSVar4->scrName == param_2) {
-        *param_4 = pSVar4;
+      pSVar4 = def->parts + uVar6;
+      if (pSVar4->scrName == partName) {
+        *out_partDef = pSVar4;
 LAB_1414df626:
-        *param_3 = uVar5;
+        *out_partIdx = uVar5;
         return;
       }
       uVar3 = 0;
       if (pSVar4->numChildParts != 0) {
         do {
           iVar2 = (int)uVar3;
-          iVar1 = ScriptableBg_GetPartFromName_Internal(pSVar4->childParts + uVar3,param_2,param_4);
+          iVar1 = ScriptableBg_GetPartFromName_Internal
+                            (pSVar4->childParts + uVar3,partName,out_partDef);
           uVar5 = (uint)uVar6;
           if (iVar1 != 0) goto LAB_1414df626;
           uVar3 = (ulonglong)(iVar2 + 1U);
         } while (iVar2 + 1U < pSVar4->numChildParts);
       }
       uVar6 = (ulonglong)(uVar5 + 1);
-    } while (uVar5 + 1 < param_1->numParts);
+    } while (uVar5 + 1 < def->numParts);
   }
-  *param_3 = 0;
-  *param_4 = (ScriptablePartDef *)0x0;
+  *out_partIdx = 0;
+  *out_partDef = (ScriptablePartDef *)0x0;
   return;
 }
 
@@ -509,8 +512,8 @@ LAB_1414df626:
 
 void __cdecl
 ScriptableBg_GetStateFromName
-          (ScriptablePartDef *param_1,scr_string_t param_2,uint *param_3,
-          ScriptableStateDef **param_4)
+          (ScriptablePartDef *partDef,scr_string_t stateName,uint *stateIdx,
+          ScriptableStateDef **stateDef)
 
 {
   char *pcVar1;
@@ -524,38 +527,38 @@ ScriptableBg_GetStateFromName
   uint uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (ScriptablePartDef *)0x0) {
+  if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0xf4,ASSERT_TYPE_ASSERT,"( partDef )","%s");
   }
-  if (param_2 == 0) {
+  if (stateName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0xf5,ASSERT_TYPE_ASSERT,
                        "( stateName != ( static_cast< scr_string_t >( 0 ) ) )","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (stateIdx == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0xf6,ASSERT_TYPE_ASSERT,"( stateIdx )","%s");
   }
-  if (param_4 == (ScriptableStateDef **)0x0) {
+  if (stateDef == (ScriptableStateDef **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0xf7,ASSERT_TYPE_ASSERT,"( stateDef )","%s");
   }
   uVar9 = 0;
-  if (param_1->numStates != 0) {
+  if (partDef->numStates != 0) {
     do {
-      pSVar5 = param_1->states + uVar9;
+      pSVar5 = partDef->states + uVar9;
       SVar3 = pSVar5->type;
       if (SVar3 == Scriptable_StateType_Health) {
         sVar4 = (pSVar5->data).health.scrScript_id;
 LAB_1414dfaf6:
-        if (sVar4 == param_2) {
-          *param_3 = (uint)uVar9;
-          *param_4 = pSVar5;
+        if (sVar4 == stateName) {
+          *stateIdx = (uint)uVar9;
+          *stateDef = pSVar5;
           return;
         }
       }
@@ -565,11 +568,11 @@ LAB_1414dfaf6:
       }
       uVar8 = (uint)uVar9 + 1;
       uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < param_1->numStates);
+    } while (uVar8 < partDef->numStates);
   }
-  _Str = SL_ConvertToString(param_2);
+  _Str = SL_ConvertToString(stateName);
   uVar8 = atoi(_Str);
-  *param_3 = uVar8;
+  *stateIdx = uVar8;
   if (uVar8 == 0) {
     pcVar6 = "0";
     if (_Str == (char *)0x0) {
@@ -587,13 +590,13 @@ LAB_1414dfaf6:
       lVar7 = lVar7 + -1;
     } while (*pcVar1 != '\0');
   }
-  if (*param_3 < param_1->numStates) {
-    *param_4 = param_1->states + *param_3;
+  if (*stateIdx < partDef->numStates) {
+    *stateDef = partDef->states + *stateIdx;
   }
   else {
 LAB_1414dfba6:
-    *param_3 = 0;
-    *param_4 = (ScriptableStateDef *)0x0;
+    *stateIdx = 0;
+    *stateDef = (ScriptableStateDef *)0x0;
   }
   return;
 }
@@ -618,32 +621,32 @@ LAB_1414dfba6:
 
 void __cdecl
 ScriptableBg_ChooseAnimationStartTimeAndRate
-          (ScriptableEventAnimationDef *param_1,uint *param_2,float *param_3,float *param_4)
+          (ScriptableEventAnimationDef *animation,uint *holdrand,float *outStartTime,float *outRate)
 
 {
-  float fVar1;
-  float fVar2;
+  float min;
+  float min_00;
   
-  if (param_3 == (float *)0x0) {
+  if (outStartTime == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x142,ASSERT_TYPE_ASSERT,"(outStartTime)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (outRate == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x143,ASSERT_TYPE_ASSERT,"(outRate)","%s");
   }
-  fVar1 = param_1->startTimeMin;
-  if (fVar1 < param_1->startTimeMax) {
-    fVar1 = BG_flrand(fVar1,param_1->startTimeMax,param_2);
+  min = animation->startTimeMin;
+  if (min < animation->startTimeMax) {
+    min = BG_flrand(min,animation->startTimeMax,holdrand);
   }
-  fVar2 = param_1->playbackRateMin;
-  if (fVar2 < param_1->playbackRateMax) {
-    fVar2 = BG_flrand(fVar2,param_1->playbackRateMax,param_2);
+  min_00 = animation->playbackRateMin;
+  if (min_00 < animation->playbackRateMax) {
+    min_00 = BG_flrand(min_00,animation->playbackRateMax,holdrand);
   }
-  *param_3 = fVar1;
-  *param_4 = fVar2;
+  *outStartTime = min;
+  *outRate = min_00;
   return;
 }
 
@@ -667,73 +670,73 @@ ScriptableBg_ChooseAnimationStartTimeAndRate
 
 void __cdecl
 ScriptableBg_FindAnimationsForEvents
-          (int param_1,ScriptableEventDef *param_2,uint param_3,char *param_4)
+          (int animUser,ScriptableEventDef *eventDefs,uint numEvents,char *animTreeName)
 
 {
   int iVar1;
   longlong lVar2;
-  ScriptableEventDef *pSVar3;
-  uint *puVar4;
-  uint uVar5;
+  ScriptableEventDef *eventDefs_00;
+  uint *puVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  float numEvents_00;
   ulonglong uVar6;
-  float fVar7;
-  ulonglong uVar8;
   
-  if (param_3 != 0) {
-    puVar4 = &(param_2->data).animation.eventAtEndCount;
-    uVar8 = (ulonglong)param_3;
+  if (numEvents != 0) {
+    puVar3 = &(eventDefs->data).animation.eventAtEndCount;
+    uVar6 = (ulonglong)numEvents;
     do {
-      iVar1 = puVar4[-0xd];
+      iVar1 = puVar3[-0xd];
       if (iVar1 == 2) {
-        uVar5 = puVar4[-8];
+        uVar4 = puVar3[-8];
 LAB_1414df23a:
         ScriptableBg_FindAnimationsForEvents
-                  (param_1,*(ScriptableEventDef **)(puVar4 + -7),uVar5,param_4);
-        pSVar3 = *(ScriptableEventDef **)(puVar4 + -3);
-        fVar7 = (float)puVar4[-5];
+                  (animUser,*(ScriptableEventDef **)(puVar3 + -7),uVar4,animTreeName);
+        eventDefs_00 = *(ScriptableEventDef **)(puVar3 + -3);
+        numEvents_00 = (float)puVar3[-5];
 LAB_1414df250:
-        ScriptableBg_FindAnimationsForEvents(param_1,pSVar3,(uint)fVar7,param_4);
+        ScriptableBg_FindAnimationsForEvents(animUser,eventDefs_00,(uint)numEvents_00,animTreeName);
       }
       else {
         if (iVar1 == 6) {
-          if (*(XAnimParts **)(puVar4 + -9) != (XAnimParts *)0x0) {
-            Scr_FindAnim(param_4,(*(XAnimParts **)(puVar4 + -9))->name,
-                         (scr_anim_t *)(puVar4 + (longlong)param_1 * 2 + 5),param_1);
+          if (*(XAnimParts **)(puVar3 + -9) != (XAnimParts *)0x0) {
+            Scr_FindAnim(animTreeName,(*(XAnimParts **)(puVar3 + -9))->name,
+                         (scr_anim_t *)(puVar3 + (longlong)animUser * 2 + 5),animUser);
           }
-          fVar7 = (float)*puVar4;
-          pSVar3 = *(ScriptableEventDef **)(puVar4 + 1);
+          numEvents_00 = (float)*puVar3;
+          eventDefs_00 = *(ScriptableEventDef **)(puVar3 + 1);
           goto LAB_1414df250;
         }
         if (iVar1 == 9) {
-          uVar6 = 0;
-          if (puVar4[-9] != 0) {
+          uVar5 = 0;
+          if (puVar3[-9] != 0) {
             do {
-              lVar2 = uVar6 * 0x20 + *(longlong *)(puVar4 + -7);
+              lVar2 = uVar5 * 0x20 + *(longlong *)(puVar3 + -7);
               ScriptableBg_FindAnimationsForEvents
-                        (param_1,*(ScriptableEventDef **)(lVar2 + 0x18),*(uint *)(lVar2 + 0x14),
-                         param_4);
-              uVar5 = (int)uVar6 + 1;
-              uVar6 = (ulonglong)uVar5;
-            } while (uVar5 < puVar4[-9]);
+                        (animUser,*(ScriptableEventDef **)(lVar2 + 0x18),*(uint *)(lVar2 + 0x14),
+                         animTreeName);
+              uVar4 = (int)uVar5 + 1;
+              uVar5 = (ulonglong)uVar4;
+            } while (uVar4 < puVar3[-9]);
           }
         }
         else {
           if (iVar1 == 0x18) {
-            uVar5 = puVar4[-9];
+            uVar4 = puVar3[-9];
             goto LAB_1414df23a;
           }
           if (iVar1 == 0x19) {
             ScriptableBg_FindAnimationsForEvents
-                      (param_1,*(ScriptableEventDef **)(puVar4 + -5),puVar4[-7],param_4);
-            fVar7 = (float)puVar4[-3];
-            pSVar3 = *(ScriptableEventDef **)(puVar4 + -1);
+                      (animUser,*(ScriptableEventDef **)(puVar3 + -5),puVar3[-7],animTreeName);
+            numEvents_00 = (float)puVar3[-3];
+            eventDefs_00 = *(ScriptableEventDef **)(puVar3 + -1);
             goto LAB_1414df250;
           }
         }
       }
-      puVar4 = puVar4 + 0x2c;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      puVar3 = puVar3 + 0x2c;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
   return;
 }
@@ -757,87 +760,87 @@ LAB_1414df250:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-ScriptableBg_FindAnimationsForPart(int param_1,ScriptablePartDef *param_2,char *param_3)
+ScriptableBg_FindAnimationsForPart(int animUser,ScriptablePartDef *part,char *animTreeName)
 
 {
   int iVar1;
   longlong lVar2;
-  ScriptableEventDef *pSVar3;
-  uint *puVar4;
+  ScriptableEventDef *eventDefs;
+  uint *puVar3;
+  uint uVar4;
+  float numEvents;
   uint uVar5;
-  float fVar6;
+  ulonglong uVar6;
   uint uVar7;
-  ulonglong uVar8;
-  uint uVar9;
   
-  uVar9 = 0;
   uVar7 = 0;
-  if (param_2->numStates != 0) {
+  uVar5 = 0;
+  if (part->numStates != 0) {
     do {
-      uVar5 = param_2->states[uVar7].base.numEvents;
-      if (uVar5 != 0) {
-        puVar4 = &((param_2->states[uVar7].base.events)->data).animation.eventAtEndCount;
-        uVar8 = (ulonglong)uVar5;
+      uVar4 = part->states[uVar5].base.numEvents;
+      if (uVar4 != 0) {
+        puVar3 = &((part->states[uVar5].base.events)->data).animation.eventAtEndCount;
+        uVar6 = (ulonglong)uVar4;
         do {
-          iVar1 = puVar4[-0xd];
+          iVar1 = puVar3[-0xd];
           if (iVar1 == 2) {
-            uVar5 = puVar4[-8];
+            uVar4 = puVar3[-8];
 LAB_1414df3cb:
             ScriptableBg_FindAnimationsForEvents
-                      (param_1,*(ScriptableEventDef **)(puVar4 + -7),uVar5,param_3);
-            pSVar3 = *(ScriptableEventDef **)(puVar4 + -3);
-            fVar6 = (float)puVar4[-5];
+                      (animUser,*(ScriptableEventDef **)(puVar3 + -7),uVar4,animTreeName);
+            eventDefs = *(ScriptableEventDef **)(puVar3 + -3);
+            numEvents = (float)puVar3[-5];
 LAB_1414df3e1:
-            ScriptableBg_FindAnimationsForEvents(param_1,pSVar3,(uint)fVar6,param_3);
+            ScriptableBg_FindAnimationsForEvents(animUser,eventDefs,(uint)numEvents,animTreeName);
           }
           else {
             if (iVar1 == 6) {
-              if (*(XAnimParts **)(puVar4 + -9) != (XAnimParts *)0x0) {
-                Scr_FindAnim(param_3,(*(XAnimParts **)(puVar4 + -9))->name,
-                             (scr_anim_t *)(puVar4 + (longlong)param_1 * 2 + 5),param_1);
+              if (*(XAnimParts **)(puVar3 + -9) != (XAnimParts *)0x0) {
+                Scr_FindAnim(animTreeName,(*(XAnimParts **)(puVar3 + -9))->name,
+                             (scr_anim_t *)(puVar3 + (longlong)animUser * 2 + 5),animUser);
               }
-              fVar6 = (float)*puVar4;
-              pSVar3 = *(ScriptableEventDef **)(puVar4 + 1);
+              numEvents = (float)*puVar3;
+              eventDefs = *(ScriptableEventDef **)(puVar3 + 1);
               goto LAB_1414df3e1;
             }
             if (iVar1 == 9) {
-              uVar5 = 0;
-              if (puVar4[-9] != 0) {
+              uVar4 = 0;
+              if (puVar3[-9] != 0) {
                 do {
-                  lVar2 = (ulonglong)uVar5 * 0x20 + *(longlong *)(puVar4 + -7);
+                  lVar2 = (ulonglong)uVar4 * 0x20 + *(longlong *)(puVar3 + -7);
                   ScriptableBg_FindAnimationsForEvents
-                            (param_1,*(ScriptableEventDef **)(lVar2 + 0x18),*(uint *)(lVar2 + 0x14),
-                             param_3);
-                  uVar5 = uVar5 + 1;
-                } while (uVar5 < puVar4[-9]);
+                            (animUser,*(ScriptableEventDef **)(lVar2 + 0x18),*(uint *)(lVar2 + 0x14)
+                             ,animTreeName);
+                  uVar4 = uVar4 + 1;
+                } while (uVar4 < puVar3[-9]);
               }
             }
             else {
               if (iVar1 == 0x18) {
-                uVar5 = puVar4[-9];
+                uVar4 = puVar3[-9];
                 goto LAB_1414df3cb;
               }
               if (iVar1 == 0x19) {
                 ScriptableBg_FindAnimationsForEvents
-                          (param_1,*(ScriptableEventDef **)(puVar4 + -5),puVar4[-7],param_3);
-                fVar6 = (float)puVar4[-3];
-                pSVar3 = *(ScriptableEventDef **)(puVar4 + -1);
+                          (animUser,*(ScriptableEventDef **)(puVar3 + -5),puVar3[-7],animTreeName);
+                numEvents = (float)puVar3[-3];
+                eventDefs = *(ScriptableEventDef **)(puVar3 + -1);
                 goto LAB_1414df3e1;
               }
             }
           }
-          puVar4 = puVar4 + 0x2c;
-          uVar8 = uVar8 - 1;
-        } while (uVar8 != 0);
+          puVar3 = puVar3 + 0x2c;
+          uVar6 = uVar6 - 1;
+        } while (uVar6 != 0);
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < param_2->numStates);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < part->numStates);
   }
-  if (param_2->numChildParts != 0) {
+  if (part->numChildParts != 0) {
     do {
-      ScriptableBg_FindAnimationsForPart(param_1,param_2->childParts + uVar9,param_3);
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < param_2->numChildParts);
+      ScriptableBg_FindAnimationsForPart(animUser,part->childParts + uVar7,animTreeName);
+      uVar7 = uVar7 + 1;
+    } while (uVar7 < part->numChildParts);
   }
   return;
 }
@@ -861,45 +864,46 @@ LAB_1414df3e1:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl ScriptableBg_FindAnimations(int param_1)
+void __cdecl ScriptableBg_FindAnimations(int animUser)
 
 {
   longlong lVar1;
   bool bVar2;
-  char *pcVar3;
-  uint uVar4;
-  fixed_vector<ScriptableDef_*,1024,0> *pfVar5;
+  char *atrName;
+  uint uVar3;
+  fixed_vector<ScriptableDef_*,1024,0> *pfVar4;
   uint local_res8 [2];
   
-  if (1 < (uint)param_1) {
+  if (1 < (uint)animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x1c1,ASSERT_TYPE_ASSERT,
                        "(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
                        "animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  pfVar5 = &g_scriptableDefVector;
+  pfVar4 = &g_scriptableDefVector;
   if ((g_scriptableDefVector._8192_8_ & 0x1fffffffffffffff) != 0) {
     do {
-      if (*(longlong *)pfVar5 == 0) {
+      if (*(longlong *)pfVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_load_query.h"
                            ,0x134,ASSERT_TYPE_ASSERT,"(def)","%s");
       }
-      if ((*(uint *)(*(longlong *)pfVar5 + 0x10) >> 5 & 1) != 0) {
-        lVar1 = *(longlong *)pfVar5;
-        pcVar3 = SL_ConvertToString(*(scr_string_t *)(lVar1 + 0x44));
-        if (pcVar3 != (char *)0x0) {
-          bVar2 = NetConstStrings_GetAtrIndex(pcVar3,local_res8);
+      if ((*(uint *)(*(longlong *)pfVar4 + 0x10) >> 5 & 1) != 0) {
+        lVar1 = *(longlong *)pfVar4;
+        atrName = SL_ConvertToString(*(scr_string_t *)(lVar1 + 0x44));
+        if (atrName != (char *)0x0) {
+          bVar2 = NetConstStrings_GetAtrIndex(atrName,local_res8);
           if (bVar2) {
-            uVar4 = 0;
+            uVar3 = 0;
             if (*(int *)(lVar1 + 0x14) != 0) {
               do {
                 ScriptableBg_FindAnimationsForPart
-                          (param_1,(ScriptablePartDef *)
-                                   ((ulonglong)uVar4 * 0x68 + *(longlong *)(lVar1 + 0x18)),pcVar3);
-                uVar4 = uVar4 + 1;
-              } while (uVar4 < *(uint *)(lVar1 + 0x14));
+                          (animUser,(ScriptablePartDef *)
+                                    ((ulonglong)uVar3 * 0x68 + *(longlong *)(lVar1 + 0x18)),atrName)
+                ;
+                uVar3 = uVar3 + 1;
+              } while (uVar3 < *(uint *)(lVar1 + 0x14));
             }
           }
           else {
@@ -909,8 +913,8 @@ void __cdecl ScriptableBg_FindAnimations(int param_1)
           }
         }
       }
-      pfVar5 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar5->field_0x8;
-    } while (pfVar5 != (fixed_vector<ScriptableDef_*,1024,0> *)
+      pfVar4 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar4->field_0x8;
+    } while (pfVar4 != (fixed_vector<ScriptableDef_*,1024,0> *)
                        (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8));
   }
   return;
@@ -927,27 +931,27 @@ void __cdecl ScriptableBg_FindAnimations(int param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScriptableBg_FindAnimationTrees(int param_1)
+void __cdecl ScriptableBg_FindAnimationTrees(int animUser)
 
 {
   longlong lVar1;
-  scrContext_t *psVar2;
-  char *pcVar3;
-  scr_animtree_t sVar4;
-  fixed_vector<ScriptableDef_*,1024,0> *pfVar5;
+  scrContext_t *scrContext;
+  char *filename;
+  scr_animtree_t sVar2;
+  fixed_vector<ScriptableDef_*,1024,0> *pfVar3;
   
-  if (1 < (uint)param_1) {
+  if (1 < (uint)animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x1d0,ASSERT_TYPE_ASSERT,
                        "(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
                        "animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  psVar2 = ScriptContext_GetFromAnimUser(param_1);
-  pfVar5 = &g_scriptableDefVector;
+  scrContext = ScriptContext_GetFromAnimUser(animUser);
+  pfVar3 = &g_scriptableDefVector;
   if ((g_scriptableDefVector._8192_8_ & 0x1fffffffffffffff) != 0) {
     do {
-      lVar1 = *(longlong *)pfVar5;
+      lVar1 = *(longlong *)pfVar3;
       if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_load_query.h"
@@ -958,21 +962,21 @@ void __cdecl ScriptableBg_FindAnimationTrees(int param_1)
           Com_PrintWarning(0x1d,
                            "ScriptableBg_FindAnimationTrees: ScriptableDef \'%s\' has no anim tree - animations will not play\n"
                           );
-          *(undefined8 *)(lVar1 + 0x48 + (longlong)param_1 * 8) = 0;
+          *(undefined8 *)(lVar1 + 0x48 + (longlong)animUser * 8) = 0;
         }
         else {
-          pcVar3 = SL_ConvertToString(*(scr_string_t *)(lVar1 + 0x44));
-          sVar4 = Scr_FindAnimTree(psVar2,pcVar3);
-          if (sVar4.anims == (XAnim_s *)0x0) {
+          filename = SL_ConvertToString(*(scr_string_t *)(lVar1 + 0x44));
+          sVar2 = Scr_FindAnimTree(scrContext,filename);
+          if (sVar2.anims == (XAnim_s *)0x0) {
             Com_PrintWarning(0x1d,
                              "ScriptableBg_FindAnimationTrees: ScriptableDef \'%s\': Could not find anim tree \'%s\', animations will not play.\n"
                             );
           }
-          *(XAnim_s **)(lVar1 + 0x48 + (longlong)param_1 * 8) = sVar4.anims;
+          *(XAnim_s **)(lVar1 + 0x48 + (longlong)animUser * 8) = sVar2.anims;
         }
       }
-      pfVar5 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar5->field_0x8;
-    } while (pfVar5 != (fixed_vector<ScriptableDef_*,1024,0> *)
+      pfVar3 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar3->field_0x8;
+    } while (pfVar3 != (fixed_vector<ScriptableDef_*,1024,0> *)
                        (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8));
   }
   return;
@@ -986,8 +990,8 @@ void __cdecl ScriptableBg_FindAnimationTrees(int param_1)
 
 void __cdecl
 ScriptableBg_LerpCalcEndPoints
-          (vec3_t *param_1,vec3_t *param_2,ScriptableEventMoveDef *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (vec3_t *originInitial,vec3_t *anglesInitial,ScriptableEventMoveDef *moveDef,
+          vec3_t *out_endOrigin,vec3_t *out_endAngles)
 
 {
   vec3_t *pvVar1;
@@ -1002,51 +1006,51 @@ ScriptableBg_LerpCalcEndPoints
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pvVar1 = &param_3->originOffset;
+  pvVar1 = &moveDef->originOffset;
   fVar6 = 0.0;
-  if (((pvVar1->v[0] == 0.0) && ((param_3->originOffset).v[1] == 0.0)) &&
-     ((param_3->originOffset).v[2] == 0.0)) {
-    param_4->v[0] = param_1->v[0];
-    param_4->v[1] = param_1->v[1];
-    fVar5 = param_1->v[2];
+  if (((pvVar1->v[0] == 0.0) && ((moveDef->originOffset).v[1] == 0.0)) &&
+     ((moveDef->originOffset).v[2] == 0.0)) {
+    out_endOrigin->v[0] = originInitial->v[0];
+    out_endOrigin->v[1] = originInitial->v[1];
+    fVar5 = originInitial->v[2];
   }
   else {
     fVar6 = 0.0;
-    AnglesToAxis(param_2,&local_98);
+    AnglesToAxis(anglesInitial,&local_98);
     if (pvVar1 == (vec3_t *)local_70) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                          ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
     }
-    fVar5 = (param_3->originOffset).v[1];
-    fVar2 = (param_3->originOffset).v[2];
+    fVar5 = (moveDef->originOffset).v[1];
+    fVar2 = (moveDef->originOffset).v[2];
     fVar3 = pvVar1->v[0];
-    param_4->v[0] =
+    out_endOrigin->v[0] =
          fVar3 * (float)local_98._0_4_ + fVar5 * (float)local_98._12_4_ +
-         fVar2 * (float)local_98._24_4_ + param_1->v[0];
-    param_4->v[1] =
+         fVar2 * (float)local_98._24_4_ + originInitial->v[0];
+    out_endOrigin->v[1] =
          fVar3 * (float)local_98._4_4_ + fVar5 * (float)local_98._16_4_ +
-         fVar2 * (float)local_98._28_4_ + param_1->v[1];
+         fVar2 * (float)local_98._28_4_ + originInitial->v[1];
     fVar5 = fVar3 * (float)local_98._8_4_ + fVar5 * (float)local_98._20_4_ +
-            fVar2 * (float)local_98._32_4_ + param_1->v[2];
+            fVar2 * (float)local_98._32_4_ + originInitial->v[2];
   }
-  param_4->v[2] = fVar5;
-  if ((((param_3->angleOffset).v[0] == fVar6) && (fVar6 == (param_3->angleOffset).v[1])) &&
-     (fVar6 == (param_3->angleOffset).v[2])) {
+  out_endOrigin->v[2] = fVar5;
+  if ((((moveDef->angleOffset).v[0] == fVar6) && (fVar6 == (moveDef->angleOffset).v[1])) &&
+     (fVar6 == (moveDef->angleOffset).v[2])) {
     bVar4 = false;
   }
   else {
     bVar4 = true;
   }
   if (bVar4) {
-    param_5->v[0] = param_2->v[0] + (param_3->angleOffset).v[0];
-    param_5->v[1] = (param_3->angleOffset).v[1] + param_2->v[1];
-    param_5->v[2] = (param_3->angleOffset).v[2] + param_2->v[2];
+    out_endAngles->v[0] = anglesInitial->v[0] + (moveDef->angleOffset).v[0];
+    out_endAngles->v[1] = (moveDef->angleOffset).v[1] + anglesInitial->v[1];
+    out_endAngles->v[2] = (moveDef->angleOffset).v[2] + anglesInitial->v[2];
   }
   else {
-    param_5->v[0] = param_2->v[0];
-    param_5->v[1] = param_2->v[1];
-    param_5->v[2] = param_2->v[2];
+    out_endAngles->v[0] = anglesInitial->v[0];
+    out_endAngles->v[1] = anglesInitial->v[1];
+    out_endAngles->v[2] = anglesInitial->v[2];
   }
   return;
 }
@@ -1060,8 +1064,8 @@ ScriptableBg_LerpCalcEndPoints
 
 bool __cdecl
 ScriptableBg_LerpVector
-          (vec3_t *param_1,vec3_t *param_2,int param_3,int param_4,float param_5,float param_6,
-          float param_7,vec3_t *param_8)
+          (vec3_t *begin,vec3_t *end,int beginLerpTime,int currTime,float fTotalTimeSec,
+          float fAccelTimeSec,float fDecelTimeSec,vec3_t *out_result)
 
 {
   undefined1 auVar1 [16];
@@ -1070,91 +1074,90 @@ ScriptableBg_LerpVector
   undefined4 uVar4;
   undefined4 uVar5;
   undefined4 uVar6;
+  int atTime;
+  int max;
   int iVar7;
   int iVar8;
-  int iVar9;
-  int iVar10;
+  float fVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
   undefined1 auStackY_158 [32];
   trajectory_t_secure local_120;
   vec3_t local_f8;
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_158;
-  fVar11 = 0.0;
-  if (param_5 <= 0.0) {
+  fVar9 = 0.0;
+  if (fTotalTimeSec <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x20d,ASSERT_TYPE_ASSERT,"(fTotalTimeSec > 0.0f)","%s");
   }
-  if (((param_2->v[0] == param_1->v[0]) && (param_2->v[1] == param_1->v[1])) &&
-     (param_2->v[2] == param_1->v[2])) {
-    param_8->v[0] = param_2->v[0];
-    param_8->v[1] = param_2->v[1];
-    param_8->v[2] = param_2->v[2];
+  if (((end->v[0] == begin->v[0]) && (end->v[1] == begin->v[1])) && (end->v[2] == begin->v[2])) {
+    out_result->v[0] = end->v[0];
+    out_result->v[1] = end->v[1];
+    out_result->v[2] = end->v[2];
     return false;
   }
-  if ((param_6 <= 0.0) && (param_7 <= 0.0)) {
-    fVar11 = I_fclamp(((float)(param_4 - param_3) * 0.001) / param_5,0.0,1.0);
-    param_8->v[0] = (param_2->v[0] - param_1->v[0]) * fVar11 + param_1->v[0];
-    param_8->v[1] = (param_2->v[1] - param_1->v[1]) * fVar11 + param_1->v[1];
-    param_8->v[2] = (param_2->v[2] - param_1->v[2]) * fVar11 + param_1->v[2];
+  if ((fAccelTimeSec <= 0.0) && (fDecelTimeSec <= 0.0)) {
+    fVar9 = I_fclamp(((float)(currTime - beginLerpTime) * 0.001) / fTotalTimeSec,0.0,1.0);
+    out_result->v[0] = (end->v[0] - begin->v[0]) * fVar9 + begin->v[0];
+    out_result->v[1] = (end->v[1] - begin->v[1]) * fVar9 + begin->v[1];
+    out_result->v[2] = (end->v[2] - begin->v[2]) * fVar9 + begin->v[2];
     return true;
   }
-  iVar10 = (int)(param_7 * 1000.0);
-  iVar8 = param_3 - (int)(param_5 * -1000.0);
-  iVar9 = (int)(param_6 * 1000.0);
-  iVar7 = I_clamp(param_4,param_3,iVar8);
-  if (iVar9 < 0) {
+  iVar8 = (int)(fDecelTimeSec * 1000.0);
+  max = beginLerpTime - (int)(fTotalTimeSec * -1000.0);
+  iVar7 = (int)(fAccelTimeSec * 1000.0);
+  atTime = I_clamp(currTime,beginLerpTime,max);
+  if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x21c,ASSERT_TYPE_ASSERT,"( ( accelLerpTime >= 0 ) )",
                        "( accelLerpTime ) = %i");
   }
-  if (-1 < iVar10) {
-    if (iVar8 - param_3 < iVar9 + iVar10) {
+  if (-1 < iVar8) {
+    if (max - beginLerpTime < iVar7 + iVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                          0x21e,ASSERT_TYPE_ASSERT,
                          "((accelLerpTime + decelLerpTime) <= (endLerpTime - beginLerpTime))","%s");
     }
-    fVar13 = param_2->v[0] - param_1->v[0];
-    fVar2 = param_2->v[1] - param_1->v[1];
-    fVar3 = param_2->v[2] - param_1->v[2];
-    fVar14 = SQRT(fVar2 * fVar2 + fVar13 * fVar13 + fVar3 * fVar3);
-    if (fVar11 < fVar14) {
-      fVar12 = (param_5 * 2.0 - param_6) - param_7;
-      if (fVar12 == fVar11) {
+    fVar11 = end->v[0] - begin->v[0];
+    fVar2 = end->v[1] - begin->v[1];
+    fVar3 = end->v[2] - begin->v[2];
+    fVar12 = SQRT(fVar2 * fVar2 + fVar11 * fVar11 + fVar3 * fVar3);
+    if (fVar9 < fVar12) {
+      fVar10 = (fTotalTimeSec * 2.0 - fAccelTimeSec) - fDecelTimeSec;
+      if (fVar10 == fVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp"
                            ,0x226,ASSERT_TYPE_ASSERT,"(fSpeedQuotient)","%s");
       }
-      local_120.trBase.v[1] = param_1->v[1];
-      local_120.trBase.v[2] = param_1->v[2];
-      fVar12 = (fVar14 * 2.0) / fVar12;
-      auVar1 = vcmpss_avx(ZEXT416((uint)fVar14),ZEXT416(0x80000000),2);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar14),SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      local_120.trBase.v[1] = begin->v[1];
+      local_120.trBase.v[2] = begin->v[2];
+      fVar10 = (fVar12 * 2.0) / fVar10;
+      auVar1 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar12),SUB6416(ZEXT464(0x3f800000),0),auVar1);
       local_120.trType = TR_ACCELERATE;
       local_120._1_3_ = 0;
-      fVar14 = 1.0 / auVar1._0_4_;
-      fVar11 = fVar13 * fVar14 * fVar12;
-      local_120.trBase.v[0] = param_1->v[0];
-      fVar13 = fVar3 * fVar14 * fVar12;
-      fVar12 = fVar2 * fVar14 * fVar12;
-      local_120.trTime = param_3;
-      local_120.trDuration = iVar9;
-      local_120.trDelta.v[0] = fVar11;
-      local_120.trDelta.v[1] = fVar12;
-      local_120.trDelta.v[2] = fVar13;
-      if (iVar9 <= iVar7 - param_3) {
+      fVar12 = 1.0 / auVar1._0_4_;
+      fVar9 = fVar11 * fVar12 * fVar10;
+      local_120.trBase.v[0] = begin->v[0];
+      fVar11 = fVar3 * fVar12 * fVar10;
+      fVar10 = fVar2 * fVar12 * fVar10;
+      local_120.trTime = beginLerpTime;
+      local_120.trDuration = iVar7;
+      local_120.trDelta.v[0] = fVar9;
+      local_120.trDelta.v[1] = fVar10;
+      local_120.trDelta.v[2] = fVar11;
+      if (iVar7 <= atTime - beginLerpTime) {
         uVar4 = local_120.trBase.v[0];
         uVar5 = local_120.trBase.v[1];
         uVar6 = local_120.trBase.v[2];
-        if (0 < iVar9) {
-          BgTrajectory::LegacyEvaluateTrajectory(&local_120,param_3 + iVar9,&local_f8);
+        if (0 < iVar7) {
+          BgTrajectory::LegacyEvaluateTrajectory(&local_120,beginLerpTime + iVar7,&local_f8);
           uVar4 = local_f8.v[0];
           uVar5 = local_f8.v[1];
           uVar6 = local_f8.v[2];
@@ -1162,33 +1165,33 @@ ScriptableBg_LerpVector
         local_f8.v[2] = (float)uVar6;
         local_f8.v[1] = (float)uVar5;
         local_f8.v[0] = (float)uVar4;
-        if (iVar10 < iVar8 - iVar7) {
+        if (iVar8 < max - atTime) {
           local_120.trType = TR_LINEAR;
           local_120._1_3_ = 0;
-          local_120.trDuration = ((iVar8 - param_3) - iVar9) - iVar10;
-          local_120.trTime = param_3 + iVar9;
+          local_120.trDuration = ((max - beginLerpTime) - iVar7) - iVar8;
+          local_120.trTime = beginLerpTime + iVar7;
           local_120.trBase.v[0] = local_f8.v[0];
           local_120.trBase.v[1] = local_f8.v[1];
           local_120.trBase.v[2] = local_f8.v[2];
-          BgTrajectory::LegacyEvaluateTrajectory(&local_120,iVar7,param_8);
+          BgTrajectory::LegacyEvaluateTrajectory(&local_120,atTime,out_result);
           return true;
         }
-        if (iVar10 < 1) {
-          param_8->v[0] = param_2->v[0];
-          param_8->v[1] = param_2->v[1];
-          param_8->v[2] = param_2->v[2];
+        if (iVar8 < 1) {
+          out_result->v[0] = end->v[0];
+          out_result->v[1] = end->v[1];
+          out_result->v[2] = end->v[2];
           return true;
         }
-        fVar2 = (param_5 - param_6) - param_7;
-        local_120.trBase.v[0] = fVar11 * fVar2 + local_f8.v[0];
-        local_120.trBase.v[1] = fVar12 * fVar2 + local_f8.v[1];
-        local_120.trBase.v[2] = fVar13 * fVar2 + local_f8.v[2];
-        local_120.trTime = iVar8 - iVar10;
+        fVar2 = (fTotalTimeSec - fAccelTimeSec) - fDecelTimeSec;
+        local_120.trBase.v[0] = fVar9 * fVar2 + local_f8.v[0];
+        local_120.trBase.v[1] = fVar10 * fVar2 + local_f8.v[1];
+        local_120.trBase.v[2] = fVar11 * fVar2 + local_f8.v[2];
+        local_120.trTime = max - iVar8;
         local_120.trType = TR_DECELERATE;
         local_120._1_3_ = 0;
-        local_120.trDuration = iVar10;
+        local_120.trDuration = iVar8;
       }
-      BgTrajectory::LegacyEvaluateTrajectory(&local_120,iVar7,param_8);
+      BgTrajectory::LegacyEvaluateTrajectory(&local_120,atTime,out_result);
       return true;
     }
                     /* WARNING: Subroutine does not return */
@@ -1206,8 +1209,9 @@ ScriptableBg_LerpVector
 
 void __cdecl
 ScriptableBg_SetupAntilagCommand
-          (BgAntiLagLerpMoverCmd *param_1,uint param_2,Bounds *param_3,uint param_4,vec3_t *param_5,
-          vec3_t *param_6,vec3_t *param_7,vec3_t *param_8,ScriptableEventMoveDef *param_9)
+          (BgAntiLagLerpMoverCmd *out_cmd,uint userId,Bounds *bounds,uint startTime,
+          vec3_t *startOrigin,vec3_t *startAngles,vec3_t *endOrigin,vec3_t *endAngles,
+          ScriptableEventMoveDef *moveDef)
 
 {
   float fVar1;
@@ -1219,43 +1223,43 @@ ScriptableBg_SetupAntilagCommand
   float fVar7;
   undefined8 uVar8;
   
-  fVar7 = (param_3->halfSize).v[0] + (param_3->midPoint).v[0];
-  fVar1 = param_7->v[1];
-  fVar2 = param_5->v[1];
-  fVar3 = param_7->v[2];
-  fVar4 = param_5->v[2];
-  fVar5 = param_7->v[0];
-  fVar6 = param_5->v[0];
-  param_1->userId = param_2;
-  uVar8 = *(undefined8 *)((longlong)&param_3->midPoint + 8);
-  *(undefined8 *)&(param_1->bounds).midPoint = *(undefined8 *)&param_3->midPoint;
-  *(undefined8 *)((longlong)&(param_1->bounds).midPoint + 8) = uVar8;
-  *(undefined8 *)((longlong)&(param_1->bounds).halfSize + 4) =
-       *(undefined8 *)((longlong)&param_3->halfSize + 4);
-  param_1->startTime = param_4;
-  (param_1->startOrigin).v[0] = param_5->v[0];
-  (param_1->startOrigin).v[1] = param_5->v[1];
-  (param_1->startOrigin).v[2] = param_5->v[2];
-  (param_1->startAngles).v[0] = param_6->v[0];
-  (param_1->startAngles).v[1] = param_6->v[1];
-  (param_1->startAngles).v[2] = param_6->v[2];
-  param_1->endTime = param_4 - (int)(param_9->seconds * -1000.0);
-  (param_1->endOrigin).v[0] = param_7->v[0];
-  (param_1->endOrigin).v[1] = param_7->v[1];
-  (param_1->endOrigin).v[2] = param_7->v[2];
-  (param_1->endAngles).v[0] = param_8->v[0];
-  (param_1->endAngles).v[1] = param_8->v[1];
-  (param_1->endAngles).v[2] = param_8->v[2];
-  param_1->seconds = param_9->seconds;
-  param_1->secondsAccel = param_9->secondsAccel;
-  param_1->secondsDecel = param_9->secondsDecel;
-  (param_1->origin).v[0] = param_5->v[0];
-  (param_1->origin).v[1] = param_5->v[1];
-  (param_1->origin).v[2] = param_5->v[2];
-  param_1->radius =
+  fVar7 = (bounds->halfSize).v[0] + (bounds->midPoint).v[0];
+  fVar1 = endOrigin->v[1];
+  fVar2 = startOrigin->v[1];
+  fVar3 = endOrigin->v[2];
+  fVar4 = startOrigin->v[2];
+  fVar5 = endOrigin->v[0];
+  fVar6 = startOrigin->v[0];
+  out_cmd->userId = userId;
+  uVar8 = *(undefined8 *)((longlong)&bounds->midPoint + 8);
+  *(undefined8 *)&(out_cmd->bounds).midPoint = *(undefined8 *)&bounds->midPoint;
+  *(undefined8 *)((longlong)&(out_cmd->bounds).midPoint + 8) = uVar8;
+  *(undefined8 *)((longlong)&(out_cmd->bounds).halfSize + 4) =
+       *(undefined8 *)((longlong)&bounds->halfSize + 4);
+  out_cmd->startTime = startTime;
+  (out_cmd->startOrigin).v[0] = startOrigin->v[0];
+  (out_cmd->startOrigin).v[1] = startOrigin->v[1];
+  (out_cmd->startOrigin).v[2] = startOrigin->v[2];
+  (out_cmd->startAngles).v[0] = startAngles->v[0];
+  (out_cmd->startAngles).v[1] = startAngles->v[1];
+  (out_cmd->startAngles).v[2] = startAngles->v[2];
+  out_cmd->endTime = startTime - (int)(moveDef->seconds * -1000.0);
+  (out_cmd->endOrigin).v[0] = endOrigin->v[0];
+  (out_cmd->endOrigin).v[1] = endOrigin->v[1];
+  (out_cmd->endOrigin).v[2] = endOrigin->v[2];
+  (out_cmd->endAngles).v[0] = endAngles->v[0];
+  (out_cmd->endAngles).v[1] = endAngles->v[1];
+  (out_cmd->endAngles).v[2] = endAngles->v[2];
+  out_cmd->seconds = moveDef->seconds;
+  out_cmd->secondsAccel = moveDef->secondsAccel;
+  out_cmd->secondsDecel = moveDef->secondsDecel;
+  (out_cmd->origin).v[0] = startOrigin->v[0];
+  (out_cmd->origin).v[1] = startOrigin->v[1];
+  (out_cmd->origin).v[2] = startOrigin->v[2];
+  out_cmd->radius =
        SQRT((fVar1 - fVar2) * (fVar1 - fVar2) + (fVar5 - fVar6) * (fVar5 - fVar6) +
             (fVar3 - fVar4) * (fVar3 - fVar4)) + SQRT(fVar7 * fVar7 * 2.0);
-  param_1->height = (param_3->halfSize).v[2] + (param_3->midPoint).v[2];
+  out_cmd->height = (bounds->halfSize).v[2] + (bounds->midPoint).v[2];
   return;
 }
 
@@ -1264,7 +1268,7 @@ ScriptableBg_SetupAntilagCommand
 // global DCONST_DVARFLT_bg_maxLootDropHeight 14bb31d98 HighGlobal dvar_t * (8)
 // global DCONST_DVARFLT_bg_maxLootDropDistanceXY 14bb31d90 HighGlobal dvar_t * (8)
 
-ushort __cdecl ScriptableBg_GravityArcEncodePayload(vec3_t *param_1,vec3_t *param_2)
+ushort __cdecl ScriptableBg_GravityArcEncodePayload(vec3_t *begin,vec3_t *end)
 
 {
   dvar_t *pdVar1;
@@ -1275,11 +1279,11 @@ ushort __cdecl ScriptableBg_GravityArcEncodePayload(vec3_t *param_1,vec3_t *para
   float fVar6;
   
   pdVar2 = DCONST_DVARFLT_bg_maxLootDropHeight;
-  if (param_1->v[2] < param_2->v[2]) {
+  if (begin->v[2] < end->v[2]) {
     Com_PrintError(0x1d,"ScriptableBg_GravityArcEncodePayload: begin point is below end point.\n");
     return 0;
   }
-  fVar5 = ABS(param_1->v[2] - param_2->v[2]);
+  fVar5 = ABS(begin->v[2] - end->v[2]);
   if (DCONST_DVARFLT_bg_maxLootDropHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1291,8 +1295,8 @@ ushort __cdecl ScriptableBg_GravityArcEncodePayload(vec3_t *param_1,vec3_t *para
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
   auVar3 = vroundss_avx(auVar3,ZEXT416((uint)((255.0 / (pdVar2->current).value) * fVar5)),1);
-  fVar5 = SQRT((param_2->v[1] - param_1->v[1]) * (param_2->v[1] - param_1->v[1]) +
-               (param_2->v[0] - param_1->v[0]) * (param_2->v[0] - param_1->v[0]));
+  fVar5 = SQRT((end->v[1] - begin->v[1]) * (end->v[1] - begin->v[1]) +
+               (end->v[0] - begin->v[0]) * (end->v[0] - begin->v[0]));
   if (DCONST_DVARFLT_bg_maxLootDropDistanceXY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1309,15 +1313,15 @@ ushort __cdecl ScriptableBg_GravityArcEncodePayload(vec3_t *param_1,vec3_t *para
 // 1414E0230  ScriptableBg_GravityArcCalcDelta  (scriptable/scriptable_game_bg.cpp:695)
 
 void __cdecl
-ScriptableBg_GravityArcCalcDelta(vec3_t *param_1,int param_2,float param_3,vec3_t *param_4)
+ScriptableBg_GravityArcCalcDelta(vec3_t *velocity,int durationMS,float gravity,vec3_t *out_result)
 
 {
   float fVar1;
   
-  fVar1 = (float)param_2 * 0.001;
-  param_4->v[0] = fVar1 * param_1->v[0];
-  param_4->v[1] = fVar1 * param_1->v[1];
-  param_4->v[2] = (param_3 * 0.5 * fVar1 + param_1->v[2]) * fVar1;
+  fVar1 = (float)durationMS * 0.001;
+  out_result->v[0] = fVar1 * velocity->v[0];
+  out_result->v[1] = fVar1 * velocity->v[1];
+  out_result->v[2] = (gravity * 0.5 * fVar1 + velocity->v[2]) * fVar1;
   return;
 }
 
@@ -1326,27 +1330,27 @@ ScriptableBg_GravityArcCalcDelta(vec3_t *param_1,int param_2,float param_3,vec3_
 
 void __cdecl
 ScriptableBg_GravityArcSetDefaultData
-          (vec3_t *param_1,vec3_t *param_2,ScriptableGravityArcRuntimeData *param_3)
+          (vec3_t *originInitial,vec3_t *anglesInitial,ScriptableGravityArcRuntimeData *arcData)
 
 {
   Com_PrintError(0x1d,
                  "ScriptableBg_GravityArcSetDefaultData: failed to solve for time with given parameters, so defaulting to no motion.\n"
                 );
-  (param_3->startOrigin).v[0] = param_1->v[0];
-  (param_3->startOrigin).v[1] = param_1->v[1];
-  (param_3->startOrigin).v[2] = param_1->v[2];
-  (param_3->startAngles).v[0] = param_2->v[0];
-  (param_3->startAngles).v[1] = param_2->v[1];
-  (param_3->startAngles).v[2] = param_2->v[2];
-  (param_3->endOrigin).v[0] = param_1->v[0];
-  (param_3->endOrigin).v[1] = param_1->v[1];
-  (param_3->endOrigin).v[2] = param_1->v[2];
-  (param_3->endAngles).v[0] = param_2->v[0];
-  (param_3->endAngles).v[1] = param_2->v[1];
-  (param_3->endAngles).v[2] = param_2->v[2];
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)((longlong)&param_3->velocity + 8) = 0;
-  (param_3->velocity).v[1] = 0.0;
+  (arcData->startOrigin).v[0] = originInitial->v[0];
+  (arcData->startOrigin).v[1] = originInitial->v[1];
+  (arcData->startOrigin).v[2] = originInitial->v[2];
+  (arcData->startAngles).v[0] = anglesInitial->v[0];
+  (arcData->startAngles).v[1] = anglesInitial->v[1];
+  (arcData->startAngles).v[2] = anglesInitial->v[2];
+  (arcData->endOrigin).v[0] = originInitial->v[0];
+  (arcData->endOrigin).v[1] = originInitial->v[1];
+  (arcData->endOrigin).v[2] = originInitial->v[2];
+  (arcData->endAngles).v[0] = anglesInitial->v[0];
+  (arcData->endAngles).v[1] = anglesInitial->v[1];
+  (arcData->endAngles).v[2] = anglesInitial->v[2];
+  *(undefined8 *)arcData = 0;
+  *(undefined8 *)((longlong)&arcData->velocity + 8) = 0;
+  (arcData->velocity).v[1] = 0.0;
   return;
 }
 
@@ -1375,8 +1379,8 @@ ScriptableBg_GravityArcSetDefaultData
 
 void __cdecl
 ScriptableBg_GravityArcCalcData
-          (ScriptableEventGravityArcDef *param_1,ushort param_2,vec3_t *param_3,vec3_t *param_4,
-          ScriptableGravityArcRuntimeData *param_5)
+          (ScriptableEventGravityArcDef *moveDef,ushort payload,vec3_t *originInitial,
+          vec3_t *anglesInitial,ScriptableGravityArcRuntimeData *arcData)
 
 {
   dvar_t *pdVar1;
@@ -1397,7 +1401,7 @@ ScriptableBg_GravityArcCalcData
   
   pdVar1 = DCONST_DVARFLT_bg_maxLootDropDistanceXY;
   local_98 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_2 == 0) {
+  if (payload == 0) {
     auVar11 = ZEXT464(0x42200000);
     auVar8 = ZEXT464(0x42480000);
   }
@@ -1413,7 +1417,7 @@ ScriptableBg_GravityArcCalcData
     auVar10._0_12_ = ZEXT812(0);
     auVar10._12_4_ = 0;
     auVar10 = vroundss_avx(auVar10,ZEXT416((uint)((pdVar1->current).value * 0.003921569 *
-                                                 (float)(param_2 >> 8))),1);
+                                                 (float)(payload >> 8))),1);
     auVar11 = ZEXT1664(auVar10);
     if (DCONST_DVARFLT_bg_maxLootDropHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1424,10 +1428,10 @@ ScriptableBg_GravityArcCalcData
     auVar7._0_12_ = ZEXT812(0);
     auVar7._12_4_ = 0;
     auVar10 = vroundss_avx(auVar7,ZEXT416((uint)(fVar6 * (pdVar2->current).value *
-                                                (float)(param_2 & 0xff))),1);
+                                                (float)(payload & 0xff))),1);
     auVar8 = ZEXT1664(auVar10);
   }
-  auVar9 = ZEXT464((uint)param_1->upwardVelocity);
+  auVar9 = ZEXT464((uint)moveDef->upwardVelocity);
   bVar3 = Com_GameMode_SupportsFeature(GRAVITY_CHANGE_ALLOWED);
   pdVar1 = DVARFLT_bg_gravity;
   fVar6 = auVar9._0_4_;
@@ -1444,7 +1448,7 @@ ScriptableBg_GravityArcCalcData
   else {
     fVar5 = 800.0;
   }
-  fVar12 = -(fVar5 * param_1->gravityScale);
+  fVar12 = -(fVar5 * moveDef->gravityScale);
   fVar5 = fVar6 * fVar6 - auVar8._0_4_ * 2.0 * fVar12;
   if (0.0 < fVar5) {
     fVar4 = 1.0;
@@ -1453,52 +1457,52 @@ ScriptableBg_GravityArcCalcData
                          ZEXT416((uint)((fVar5 - fVar6) * (1.0 / fVar12))));
     auVar9 = ZEXT1664(auVar10);
     if (0.0 < auVar10._0_4_) {
-      YawVectors(param_4->v[1] + param_1->yawOffsetForXYDirection,&local_a8,(vec3_t *)0x0);
+      YawVectors(anglesInitial->v[1] + moveDef->yawOffsetForXYDirection,&local_a8,(vec3_t *)0x0);
       fVar6 = auVar11._0_4_ * local_a8.v[0];
       fVar5 = auVar11._0_4_ * local_a8.v[1];
-      if (param_1->endAtInitialPose == false) {
-        (param_5->startOrigin).v[0] = param_3->v[0];
-        (param_5->startOrigin).v[1] = param_3->v[1];
-        (param_5->startOrigin).v[2] = param_3->v[2];
-        (param_5->startAngles).v[0] = param_4->v[0];
-        (param_5->startAngles).v[1] = param_4->v[1];
-        (param_5->startAngles).v[2] = param_4->v[2];
-        (param_5->endOrigin).v[0] = fVar6 + (param_5->startOrigin).v[0];
-        (param_5->endOrigin).v[1] = fVar5 + (param_5->startOrigin).v[1];
-        (param_5->endOrigin).v[2] = (param_5->startOrigin).v[2] - auVar8._0_4_;
-        (param_5->endAngles).v[0] = (param_1->angleOffset).v[0] + (param_5->startAngles).v[0];
-        (param_5->endAngles).v[1] = (param_1->angleOffset).v[1] + (param_5->startAngles).v[1];
-        (param_5->endAngles).v[2] = (param_1->angleOffset).v[2] + (param_5->startAngles).v[2];
+      if (moveDef->endAtInitialPose == false) {
+        (arcData->startOrigin).v[0] = originInitial->v[0];
+        (arcData->startOrigin).v[1] = originInitial->v[1];
+        (arcData->startOrigin).v[2] = originInitial->v[2];
+        (arcData->startAngles).v[0] = anglesInitial->v[0];
+        (arcData->startAngles).v[1] = anglesInitial->v[1];
+        (arcData->startAngles).v[2] = anglesInitial->v[2];
+        (arcData->endOrigin).v[0] = fVar6 + (arcData->startOrigin).v[0];
+        (arcData->endOrigin).v[1] = fVar5 + (arcData->startOrigin).v[1];
+        (arcData->endOrigin).v[2] = (arcData->startOrigin).v[2] - auVar8._0_4_;
+        (arcData->endAngles).v[0] = (moveDef->angleOffset).v[0] + (arcData->startAngles).v[0];
+        (arcData->endAngles).v[1] = (moveDef->angleOffset).v[1] + (arcData->startAngles).v[1];
+        (arcData->endAngles).v[2] = (moveDef->angleOffset).v[2] + (arcData->startAngles).v[2];
       }
       else {
-        (param_5->endOrigin).v[0] = param_3->v[0];
-        (param_5->endOrigin).v[1] = param_3->v[1];
-        (param_5->endOrigin).v[2] = param_3->v[2];
-        (param_5->endAngles).v[0] = param_4->v[0];
-        (param_5->endAngles).v[1] = param_4->v[1];
-        (param_5->endAngles).v[2] = param_4->v[2];
-        (param_5->startOrigin).v[0] = (param_5->endOrigin).v[0] - fVar6;
-        (param_5->startOrigin).v[1] = (param_5->endOrigin).v[1] - fVar5;
-        (param_5->startOrigin).v[2] = auVar8._0_4_ + (param_5->endOrigin).v[2];
-        (param_5->startAngles).v[0] = (param_5->endAngles).v[0] - (param_1->angleOffset).v[0];
-        (param_5->startAngles).v[1] = (param_5->endAngles).v[1] - (param_1->angleOffset).v[1];
-        (param_5->startAngles).v[2] = (param_5->endAngles).v[2] - (param_1->angleOffset).v[2];
+        (arcData->endOrigin).v[0] = originInitial->v[0];
+        (arcData->endOrigin).v[1] = originInitial->v[1];
+        (arcData->endOrigin).v[2] = originInitial->v[2];
+        (arcData->endAngles).v[0] = anglesInitial->v[0];
+        (arcData->endAngles).v[1] = anglesInitial->v[1];
+        (arcData->endAngles).v[2] = anglesInitial->v[2];
+        (arcData->startOrigin).v[0] = (arcData->endOrigin).v[0] - fVar6;
+        (arcData->startOrigin).v[1] = (arcData->endOrigin).v[1] - fVar5;
+        (arcData->startOrigin).v[2] = auVar8._0_4_ + (arcData->endOrigin).v[2];
+        (arcData->startAngles).v[0] = (arcData->endAngles).v[0] - (moveDef->angleOffset).v[0];
+        (arcData->startAngles).v[1] = (arcData->endAngles).v[1] - (moveDef->angleOffset).v[1];
+        (arcData->startAngles).v[2] = (arcData->endAngles).v[2] - (moveDef->angleOffset).v[2];
       }
-      if (param_1->randomSpin != false) {
-        (param_5->startAngles).v[0] = (float)((int)((param_5->startOrigin).v[0] * 20.0) % 0x168);
-        (param_5->startAngles).v[1] = (float)((int)((param_5->startOrigin).v[1] * 20.0) % 0x168);
-        (param_5->startAngles).v[2] = 0.0;
+      if (moveDef->randomSpin != false) {
+        (arcData->startAngles).v[0] = (float)((int)((arcData->startOrigin).v[0] * 20.0) % 0x168);
+        (arcData->startAngles).v[1] = (float)((int)((arcData->startOrigin).v[1] * 20.0) % 0x168);
+        (arcData->startAngles).v[2] = 0.0;
       }
       fVar4 = fVar4 / auVar9._0_4_;
-      (param_5->velocity).v[1] = fVar5 * fVar4;
-      param_5->gravity = fVar12;
-      (param_5->velocity).v[0] = fVar6 * fVar4;
-      param_5->durationMS = (int)(auVar9._0_4_ * 1000.0);
-      (param_5->velocity).v[2] = param_1->upwardVelocity;
+      (arcData->velocity).v[1] = fVar5 * fVar4;
+      arcData->gravity = fVar12;
+      (arcData->velocity).v[0] = fVar6 * fVar4;
+      arcData->durationMS = (int)(auVar9._0_4_ * 1000.0);
+      (arcData->velocity).v[2] = moveDef->upwardVelocity;
       return;
     }
   }
-  ScriptableBg_GravityArcSetDefaultData(param_3,param_4,param_5);
+  ScriptableBg_GravityArcSetDefaultData(originInitial,anglesInitial,arcData);
   return;
 }
 
@@ -1509,25 +1513,25 @@ ScriptableBg_GravityArcCalcData
 
 void __cdecl
 ScriptableBg_PhysicsSetPose
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,vec4_t *param_4,
-          Scriptable_PhysicsSetPoseCmd param_5)
+          (Physics_WorldId physicsWorld,uint physicsInstance,vec3_t *origin,vec4_t *quat,
+          Scriptable_PhysicsSetPoseCmd setcmd)
 
 {
-  if (param_1 == PHYSICS_WORLD_ID_INVALID) {
+  if (physicsWorld == PHYSICS_WORLD_ID_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        800,ASSERT_TYPE_ASSERT,"(physicsWorld != PHYSICS_WORLD_ID_INVALID)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (physicsInstance == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x321,ASSERT_TYPE_ASSERT,"(physicsInstance != 0xFFFFFFFF)","%s");
   }
-  if (param_5 == WARP) {
-    Physics_WarpInstanceTo(param_1,param_2,param_3,param_4,true);
+  if (setcmd == WARP) {
+    Physics_WarpInstanceTo(physicsWorld,physicsInstance,origin,quat,true);
   }
   else {
-    Physics_AddDeferredKeyframeInstance(param_1,param_2,param_3,param_4);
+    Physics_AddDeferredKeyframeInstance(physicsWorld,physicsInstance,origin,quat);
   }
   return;
 }
@@ -1542,7 +1546,7 @@ ScriptableBg_PhysicsSetPose
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl ScriptableBg_PhysicsClearVelocity(Physics_WorldId param_1,uint param_2)
+void __cdecl ScriptableBg_PhysicsClearVelocity(Physics_WorldId physicsWorld,uint physicsInstance)
 
 {
   uint uVar1;
@@ -1557,17 +1561,17 @@ void __cdecl ScriptableBg_PhysicsClearVelocity(Physics_WorldId param_1,uint para
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == PHYSICS_WORLD_ID_INVALID) {
+  if (physicsWorld == PHYSICS_WORLD_ID_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x330,ASSERT_TYPE_ASSERT,"(physicsWorld != PHYSICS_WORLD_ID_INVALID)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (physicsInstance == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x331,ASSERT_TYPE_ASSERT,"(physicsInstance != 0xFFFFFFFF)","%s");
   }
-  uVar1 = Physics_GetNumRigidBodys(param_1,param_2);
+  uVar1 = Physics_GetNumRigidBodys(physicsWorld,physicsInstance);
   uVar3 = 0;
   if (uVar1 != 0) {
     fVar4 = 0.0;
@@ -1579,7 +1583,7 @@ void __cdecl ScriptableBg_PhysicsClearVelocity(Physics_WorldId param_1,uint para
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < physicsWorld) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6a,ASSERT_TYPE_ASSERT,
@@ -1587,14 +1591,15 @@ void __cdecl ScriptableBg_PhysicsClearVelocity(Physics_WorldId param_1,uint para
                            ,"%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                           );
       }
-      if (param_2 == 0xffffffff) {
+      if (physicsInstance == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (physicsWorld - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)
+         ) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6c,ASSERT_TYPE_ASSERT,
@@ -1603,7 +1608,8 @@ void __cdecl ScriptableBg_PhysicsClearVelocity(Physics_WorldId param_1,uint para
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (physicsWorld < PHYSICS_WORLD_ID_CLIENT0_FIRST)
+         ) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6d,ASSERT_TYPE_ASSERT,
@@ -1612,7 +1618,7 @@ void __cdecl ScriptableBg_PhysicsClearVelocity(Physics_WorldId param_1,uint para
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_78,param_1,param_2);
+      hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_78,physicsWorld,physicsInstance);
       local_70.v[0] = fVar4;
       local_70.v[1] = fVar4;
       local_70.v[2] = fVar4;
@@ -1620,8 +1626,8 @@ void __cdecl ScriptableBg_PhysicsClearVelocity(Physics_WorldId param_1,uint para
       local_60.v[1] = fVar4;
       local_60.v[2] = fVar4;
       Physics_SetRigidBodyLinAngVel
-                (param_1,*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex),&local_60,&local_70)
-      ;
+                (physicsWorld,*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex),&local_60,
+                 &local_70);
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
@@ -1646,17 +1652,17 @@ void __cdecl ScriptableBg_PhysicsClearVelocity(Physics_WorldId param_1,uint para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl ScriptableBg_ValidateStandaloneDef(ScriptableDef *param_1)
+bool __cdecl ScriptableBg_ValidateStandaloneDef(ScriptableDef *def)
 
 {
   uint uVar1;
   
-  if (param_1 == (ScriptableDef *)0x0) {
+  if (def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.cpp",
                        0x33e,ASSERT_TYPE_ASSERT,"(def != nullptr)","%s");
   }
-  uVar1 = param_1->flags;
+  uVar1 = def->flags;
   if ((uVar1 >> 1 & 1) == 0) {
     Com_PrintError(0x1d,"ScriptableBg_ValidateStandaloneDef: %s does not have a server instance.\n")
     ;

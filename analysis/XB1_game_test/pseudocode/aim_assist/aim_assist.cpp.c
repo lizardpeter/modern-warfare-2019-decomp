@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,24 +107,24 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
 
 // 140F91440  operator[]  (<external>/workspace/iw8/shared/codware/core/core_vec_types.h:15)
 
-float * __thiscall vec2_t::operator[](vec2_t *this,int param_1)
+float * __thiscall vec2_t::operator[](vec2_t *this,int idx)
 
 {
-  if (1 < (uint)param_1) {
+  if (1 < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x10,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (float *)(this + (longlong)param_1 * 4);
+  return (float *)(this + (longlong)idx * 4);
 }
 
 
@@ -152,49 +152,50 @@ float * __thiscall vec2_t::operator[](vec2_t *this,int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl CG_GetPlayerViewOrigin(LocalClientNum_t param_1,playerState_s *param_2,vec3_t *param_3)
+void __cdecl
+CG_GetPlayerViewOrigin(LocalClientNum_t localClientNum,playerState_s *ps,vec3_t *outOrigin)
 
 {
   bool bVar1;
   int iVar2;
-  centity_t *pcVar3;
-  DObj *pDVar4;
-  CgHandler *pCVar5;
-  BgWeaponMap *pBVar6;
+  centity_t *pose;
+  DObj *obj;
+  CgHandler *handler;
+  BgWeaponMap *weaponMap;
   
-  bVar1 = CG_Weapons_GetVehicleViewOrigin(param_1,param_2,param_3);
+  bVar1 = CG_Weapons_GetVehicleViewOrigin(localClientNum,ps,outOrigin);
   if (!bVar1) {
-    if (param_2 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x868,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar1 = BG_IsTurretActiveFlags(&param_2->eFlags);
+    bVar1 = BG_IsTurretActiveFlags(&ps->eFlags);
     if (bVar1) {
-      if (param_2->viewlocked == PLAYERVIEWLOCK_NONE) {
+      if (ps->viewlocked == PLAYERVIEWLOCK_NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_inline.h",0x1d,
                            ASSERT_TYPE_ASSERT,"(ps->viewlocked)","%s");
       }
-      if (param_2->viewlocked_entNum == 0x7ff) {
+      if (ps->viewlocked_entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons_inline.h",0x20,
                            ASSERT_TYPE_ASSERT,"(entityNum != ENTITYNUM_NONE)","%s");
       }
-      pcVar3 = CG_GetEntity(param_1,(int)param_2->viewlocked_entNum);
-      pDVar4 = Com_GetClientDObj((int)(pcVar3->nextState).number,param_1);
-      if (pDVar4 == (DObj *)0x0) {
+      pose = CG_GetEntity(localClientNum,(int)ps->viewlocked_entNum);
+      obj = Com_GetClientDObj((int)(pose->nextState).number,localClientNum);
+      if (obj == (DObj *)0x0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ef1430);
       }
-      iVar2 = CG_DObjGetWorldTagPos(&pcVar3->pose,pDVar4,scr_const.tag_player,param_3);
+      iVar2 = CG_DObjGetWorldTagPos(&pose->pose,obj,scr_const.tag_player,outOrigin);
       if (iVar2 == 0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ef14a0);
       }
     }
     else {
-      pCVar5 = CgHandler::getHandler(param_1);
-      pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      BG_GetPlayerEyePosition(pBVar6,param_2,param_3,(BgHandler *)pCVar5);
+      handler = CgHandler::getHandler(localClientNum);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      BG_GetPlayerEyePosition(weaponMap,ps,outOrigin,(BgHandler *)handler);
     }
   }
   return;
@@ -236,28 +237,29 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 int __cdecl
-BG_GetEntityWorldTagPosition(BgHandler *param_1,int param_2,scr_string_t param_3,vec3_t *param_4)
+BG_GetEntityWorldTagPosition
+          (BgHandler *bgHandler,int entIndex,scr_string_t tagName,vec3_t *outPosition)
 
 {
   char cVar1;
   int iVar2;
-  centity_t *pcVar3;
-  DObj *pDVar4;
+  centity_t *pose;
+  DObj *obj;
   
-  cVar1 = (**(code **)((longlong)*param_1 + 0x1b8))();
+  cVar1 = (**(code **)((longlong)*bgHandler + 0x1b8))();
   if (cVar1 == '\0') {
-    iVar2 = GHandler::GetEntityWorldTagPosition((GHandler *)param_1,param_2,param_3,param_4);
+    iVar2 = GHandler::GetEntityWorldTagPosition((GHandler *)bgHandler,entIndex,tagName,outPosition);
   }
   else {
-    pcVar3 = CG_GetEntity(*(LocalClientNum_t *)(param_1 + 1),param_2);
-    if (pcVar3 != (centity_t *)0x0) {
-      if (((pcVar3->flags & 1) != 0) &&
-         (pDVar4 = Com_GetClientDObj((int)(pcVar3->nextState).number,
-                                     *(LocalClientNum_t *)(param_1 + 1)), pDVar4 != (DObj *)0x0)) {
-        iVar2 = CG_DObjGetWorldTagPos(&pcVar3->pose,pDVar4,param_3,param_4);
+    pose = CG_GetEntity(*(LocalClientNum_t *)(bgHandler + 1),entIndex);
+    if (pose != (centity_t *)0x0) {
+      if (((pose->flags & 1) != 0) &&
+         (obj = Com_GetClientDObj((int)(pose->nextState).number,*(LocalClientNum_t *)(bgHandler + 1)
+                                 ), obj != (DObj *)0x0)) {
+        iVar2 = CG_DObjGetWorldTagPos(&pose->pose,obj,tagName,outPosition);
         return iVar2;
       }
-      CG_GetPoseOrigin(&pcVar3->pose,param_4);
+      CG_GetPoseOrigin(&pose->pose,outPosition);
     }
     iVar2 = 0;
   }
@@ -279,8 +281,8 @@ BG_GetEntityWorldTagPosition(BgHandler *param_1,int param_2,scr_string_t param_3
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __cdecl
-BG_CalcMeleeAimPos(BgHandler *param_1,playerState_s *param_2,BgWeaponMap *param_3,int param_4,
-                  vec3_t *param_5)
+BG_CalcMeleeAimPos(BgHandler *handler,playerState_s *ps,BgWeaponMap *weaponMap,int entIndex,
+                  vec3_t *outAimPos)
 
 {
   bool bVar1;
@@ -289,54 +291,53 @@ BG_CalcMeleeAimPos(BgHandler *param_1,playerState_s *param_2,BgWeaponMap *param_
   bool bVar4;
   int iVar5;
   centity_t *pcVar6;
-  entityState_t *peVar7;
+  entityState_t *es;
   
-  if ((param_2 == (playerState_s *)0x0) || (bVar1 = BG_IsPlayerZeroG(param_2), !bVar1)) {
+  if ((ps == (playerState_s *)0x0) || (bVar1 = BG_IsPlayerZeroG(ps), !bVar1)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if ((param_2 == (playerState_s *)0x0) || (bVar2 = BG_IsThirdPersonMode(param_3,param_2), !bVar2))
-  {
+  if ((ps == (playerState_s *)0x0) || (bVar2 = BG_IsThirdPersonMode(weaponMap,ps), !bVar2)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  cVar3 = (**(code **)((longlong)*param_1 + 0x1b8))(param_1);
+  cVar3 = (**(code **)((longlong)*handler + 0x1b8))(handler);
   if (cVar3 == '\0') {
-    peVar7 = GHandler::GetEntityState((GHandler *)param_1,param_4);
+    es = GHandler::GetEntityState((GHandler *)handler,entIndex);
   }
   else {
-    pcVar6 = CG_GetEntity(*(LocalClientNum_t *)(param_1 + 1),param_4);
+    pcVar6 = CG_GetEntity(*(LocalClientNum_t *)(handler + 1),entIndex);
     if (pcVar6 == (centity_t *)0x0) {
-      peVar7 = (entityState_t *)0x0;
+      es = (entityState_t *)0x0;
     }
     else {
-      peVar7 = &pcVar6->nextState;
+      es = &pcVar6->nextState;
     }
   }
-  if (peVar7 != (entityState_t *)0x0) {
+  if (es != (entityState_t *)0x0) {
     bVar4 = Com_GameMode_SupportsFeature(CHARACTER_MULTIPLAYER);
     if (bVar4) {
-      bVar4 = BG_IsCharacterEntity(peVar7);
+      bVar4 = BG_IsCharacterEntity(es);
       if ((bVar4) ||
-         ((peVar7->eType < ET_PHYSICS_CHILD && ((0x240004U >> (peVar7->eType & 0x1f) & 1) != 0)))) {
+         ((es->eType < ET_PHYSICS_CHILD && ((0x240004U >> (es->eType & 0x1f) & 1) != 0)))) {
 LAB_140f9fe69:
         if (((!bVar1) ||
-            (iVar5 = BG_GetEntityWorldTagPosition(param_1,param_4,scr_const.j_spinelower,param_5),
-            iVar5 == 0)) &&
+            (iVar5 = BG_GetEntityWorldTagPosition(handler,entIndex,scr_const.j_spinelower,outAimPos)
+            , iVar5 == 0)) &&
            ((bVar2 || (iVar5 = BG_GetEntityWorldTagPosition
-                                         (param_1,param_4,scr_const.j_neck,param_5), iVar5 == 0))))
-        {
-          iVar5 = BG_GetEntityWorldTagPosition(param_1,param_4,scr_const.j_spine4,param_5);
+                                         (handler,entIndex,scr_const.j_neck,outAimPos), iVar5 == 0))
+           )) {
+          iVar5 = BG_GetEntityWorldTagPosition(handler,entIndex,scr_const.j_spine4,outAimPos);
           return iVar5;
         }
         return 1;
       }
     }
-    else if (peVar7->eType == ET_ACTOR) goto LAB_140f9fe69;
+    else if (es->eType == ET_ACTOR) goto LAB_140f9fe69;
   }
   return 0;
 }
@@ -360,10 +361,10 @@ void __cdecl AimAssist_FreeClientMemory(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-AimAssistGlobals * __cdecl AimAssist_GetClientGlobals(LocalClientNum_t param_1)
+AimAssistGlobals * __cdecl AimAssist_GetClientGlobals(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cg_maxLocalClients <= param_1) {
+  if ((uint)cg_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x77,
                        ASSERT_TYPE_ASSERT,
@@ -376,7 +377,7 @@ AimAssistGlobals * __cdecl AimAssist_GetClientGlobals(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(aaGlobArray)",
                        "%s\n\tTrying to access unallocated aaGlobArray for localClientNum %i");
   }
-  return aaGlobArray + (int)param_1;
+  return aaGlobArray + (int)localClientNum;
 }
 
 
@@ -393,7 +394,8 @@ AimAssistGlobals * __cdecl AimAssist_GetClientGlobals(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl AimAssist_ApplyViewConeResistance(LocalClientNum_t param_1,int param_2,float param_3)
+float __cdecl
+AimAssist_ApplyViewConeResistance(LocalClientNum_t localClientNum,int axis,float input)
 
 {
   char cVar1;
@@ -402,21 +404,21 @@ float __cdecl AimAssist_ApplyViewConeResistance(LocalClientNum_t param_1,int par
   dvar_t *pdVar4;
   bool bVar5;
   ClActiveClient *pCVar6;
-  playerState_s *ppVar7;
+  playerState_s *ps;
+  float *pfVar7;
   float *pfVar8;
-  float *pfVar9;
   vec2_t *this;
+  float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  uint uVar15;
-  float fVar16;
+  uint uVar14;
+  float fVar15;
+  undefined1 auVar16 [16];
   undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
-  float fVar20;
-  undefined1 auVar19 [64];
+  float fVar19;
+  undefined1 auVar18 [64];
   
   bVar5 = Com_GameMode_SupportsFeature(VIEW_CONE_RESISTANCE);
   if (!bVar5) {
@@ -426,8 +428,8 @@ float __cdecl AimAssist_ApplyViewConeResistance(LocalClientNum_t param_1,int par
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_CONE_RESISTANCE ))"
                        ,"%s");
   }
-  pCVar6 = ClActiveClient::GetClient(param_1);
-  ppVar7 = (playerState_s *)(**(code **)(pCVar6->_padding_ + 8))(pCVar6);
+  pCVar6 = ClActiveClient::GetClient(localClientNum);
+  ps = (playerState_s *)(**(code **)(pCVar6->_padding_ + 8))(pCVar6);
   pdVar2 = DCONST_DVARMPFLT_player_view_pitch_up;
   if (DCONST_DVARMPFLT_player_view_pitch_up == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -436,7 +438,7 @@ float __cdecl AimAssist_ApplyViewConeResistance(LocalClientNum_t param_1,int par
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_player_view_pitch_up);
   pdVar3 = DCONST_DVARMPFLT_player_view_pitch_down;
-  fVar10 = (float)(pdVar2->current).integer;
+  fVar9 = (float)(pdVar2->current).integer;
   if (DCONST_DVARMPFLT_player_view_pitch_down == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -445,8 +447,8 @@ float __cdecl AimAssist_ApplyViewConeResistance(LocalClientNum_t param_1,int par
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_player_view_pitch_down);
   pdVar4 = DVARBOOL_aim_resist_yaw_enabled;
   pdVar2 = DVARBOOL_aim_resist_pitch_enabled;
-  fVar12 = (float)(pdVar3->current).integer;
-  if (param_2 == 0) {
+  fVar11 = (float)(pdVar3->current).integer;
+  if (axis == 0) {
     if (DVARBOOL_aim_resist_pitch_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -456,8 +458,8 @@ float __cdecl AimAssist_ApplyViewConeResistance(LocalClientNum_t param_1,int par
     cVar1 = (pdVar2->current).enabled;
   }
   else {
-    if (param_2 != 1) {
-      return param_3;
+    if (axis != 1) {
+      return input;
     }
     if (DVARBOOL_aim_resist_yaw_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -467,76 +469,76 @@ float __cdecl AimAssist_ApplyViewConeResistance(LocalClientNum_t param_1,int par
     Dvar_CheckFrontendServerThread(DVARBOOL_aim_resist_yaw_enabled);
     cVar1 = (pdVar4->current).enabled;
   }
-  if (((cVar1 != '\0') && (bVar5 = PM_ViewRangeLimited(ppVar7), bVar5)) &&
-     (pfVar8 = vec2_t::operator[]((vec2_t *)&(ppVar7->viewAngleClampRange)._s_1,param_2),
-     *pfVar8 < 180.0)) {
-    fVar13 = 0.0;
-    if (param_3 <= 0.0) {
-      pfVar8 = vec2_t::operator[]((vec2_t *)&(ppVar7->viewAngleClampBase)._s_1,param_2);
-      pfVar9 = vec2_t::operator[]((vec2_t *)&(ppVar7->viewAngleClampRange)._s_1,param_2);
-      fVar16 = 0.0027777778;
-      fVar20 = 0.5;
-      fVar14 = 360.0;
-      uVar15 = 0x80000000;
-      fVar11 = (*pfVar8 - *pfVar9) * 0.0027777778;
-      auVar18._0_12_ = ZEXT812(0);
-      auVar18._12_4_ = 0;
-      auVar19 = ZEXT1664(auVar18);
-      auVar18 = vroundss_avx(auVar18,ZEXT416((uint)(fVar11 + 0.5)),1);
-      fVar11 = (fVar11 - auVar18._0_4_) * 360.0;
-      if ((param_2 == 0) && ((fVar12 < fVar11 || (fVar11 < -fVar10)))) {
-        fVar11 = -fVar10;
-      }
-      pfVar8 = vec3_t::operator[]((vec3_t *)&(ppVar7->viewangles)._s_1,param_2);
-      this = (vec2_t *)&ppVar7->viewAngleResistMax;
-      fVar10 = (*pfVar8 - fVar11) * fVar16;
-    }
-    else {
-      pfVar8 = vec2_t::operator[]((vec2_t *)&(ppVar7->viewAngleClampRange)._s_1,param_2);
-      pfVar9 = vec2_t::operator[]((vec2_t *)&(ppVar7->viewAngleClampBase)._s_1,param_2);
-      fVar16 = 0.0027777778;
-      fVar20 = 0.5;
-      fVar14 = 360.0;
-      uVar15 = 0x80000000;
-      fVar11 = (*pfVar8 + *pfVar9) * 0.0027777778;
+  if (((cVar1 != '\0') && (bVar5 = PM_ViewRangeLimited(ps), bVar5)) &&
+     (pfVar7 = vec2_t::operator[]((vec2_t *)&(ps->viewAngleClampRange)._s_1,axis), *pfVar7 < 180.0))
+  {
+    fVar12 = 0.0;
+    if (input <= 0.0) {
+      pfVar7 = vec2_t::operator[]((vec2_t *)&(ps->viewAngleClampBase)._s_1,axis);
+      pfVar8 = vec2_t::operator[]((vec2_t *)&(ps->viewAngleClampRange)._s_1,axis);
+      fVar15 = 0.0027777778;
+      fVar19 = 0.5;
+      fVar13 = 360.0;
+      uVar14 = 0x80000000;
+      fVar10 = (*pfVar7 - *pfVar8) * 0.0027777778;
       auVar17._0_12_ = ZEXT812(0);
       auVar17._12_4_ = 0;
-      auVar19 = ZEXT1664(auVar17);
-      auVar18 = vroundss_avx(auVar17,ZEXT416((uint)(fVar11 + 0.5)),1);
-      fVar11 = (fVar11 - auVar18._0_4_) * 360.0;
-      if ((param_2 == 0) && ((fVar12 < fVar11 || (fVar11 < -fVar10)))) {
-        fVar11 = fVar12;
+      auVar18 = ZEXT1664(auVar17);
+      auVar17 = vroundss_avx(auVar17,ZEXT416((uint)(fVar10 + 0.5)),1);
+      fVar10 = (fVar10 - auVar17._0_4_) * 360.0;
+      if ((axis == 0) && ((fVar11 < fVar10 || (fVar10 < -fVar9)))) {
+        fVar10 = -fVar9;
       }
-      pfVar8 = vec3_t::operator[]((vec3_t *)&(ppVar7->viewangles)._s_1,param_2);
-      this = (vec2_t *)&ppVar7->viewAngleResistMin;
-      fVar10 = (fVar11 - *pfVar8) * fVar16;
+      pfVar7 = vec3_t::operator[]((vec3_t *)&(ps->viewangles)._s_1,axis);
+      this = (vec2_t *)&ps->viewAngleResistMax;
+      fVar9 = (*pfVar7 - fVar10) * fVar15;
     }
-    pfVar8 = vec2_t::operator[](this,param_2);
-    auVar18 = vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar10 + fVar20)),1);
-    auVar17 = vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar16 * *pfVar8 + fVar20)),1);
-    fVar10 = (fVar10 - auVar18._0_4_) * fVar14;
-    fVar12 = (fVar16 * *pfVar8 - auVar17._0_4_) * fVar14;
-    if (fVar10 < fVar13) {
-      fVar10 = AngleNormalize360(fVar10 + fVar14);
+    else {
+      pfVar7 = vec2_t::operator[]((vec2_t *)&(ps->viewAngleClampRange)._s_1,axis);
+      pfVar8 = vec2_t::operator[]((vec2_t *)&(ps->viewAngleClampBase)._s_1,axis);
+      fVar15 = 0.0027777778;
+      fVar19 = 0.5;
+      fVar13 = 360.0;
+      uVar14 = 0x80000000;
+      fVar10 = (*pfVar7 + *pfVar8) * 0.0027777778;
+      auVar16._0_12_ = ZEXT812(0);
+      auVar16._12_4_ = 0;
+      auVar18 = ZEXT1664(auVar16);
+      auVar17 = vroundss_avx(auVar16,ZEXT416((uint)(fVar10 + 0.5)),1);
+      fVar10 = (fVar10 - auVar17._0_4_) * 360.0;
+      if ((axis == 0) && ((fVar11 < fVar10 || (fVar10 < -fVar9)))) {
+        fVar10 = fVar11;
+      }
+      pfVar7 = vec3_t::operator[]((vec3_t *)&(ps->viewangles)._s_1,axis);
+      this = (vec2_t *)&ps->viewAngleResistMin;
+      fVar9 = (fVar10 - *pfVar7) * fVar15;
     }
-    if ((fVar10 < fVar12) &&
-       ((fVar11 = Dvar_GetFloat_Internal_DebugName
+    pfVar7 = vec2_t::operator[](this,axis);
+    auVar17 = vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar9 + fVar19)),1);
+    auVar16 = vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar15 * *pfVar7 + fVar19)),1);
+    fVar9 = (fVar9 - auVar17._0_4_) * fVar13;
+    fVar11 = (fVar15 * *pfVar7 - auVar16._0_4_) * fVar13;
+    if (fVar9 < fVar12) {
+      fVar9 = AngleNormalize360(fVar9 + fVar13);
+    }
+    if ((fVar9 < fVar11) &&
+       ((fVar10 = Dvar_GetFloat_Internal_DebugName
                             (DVARFLT_aim_resist_view_threshold,"aim_resist_view_threshold"),
-        param_3 < (float)((uint)fVar11 ^ uVar15) ||
-        (fVar11 = Dvar_GetFloat_Internal_DebugName
+        input < (float)((uint)fVar10 ^ uVar14) ||
+        (fVar10 = Dvar_GetFloat_Internal_DebugName
                             (DVARFLT_aim_resist_view_threshold,"aim_resist_view_threshold"),
-        fVar11 < param_3)))) {
-      if (fVar12 <= fVar13) {
+        fVar10 < input)))) {
+      if (fVar11 <= fVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xc4,
                            ASSERT_TYPE_ASSERT,"(resist > 0.0f)",
                            "%s\n\tBad value for resistance angle %f\n");
       }
-      fVar10 = I_fclamp(fVar10 / fVar12,0.0,1.0);
-      param_3 = fVar10 * param_3;
+      fVar9 = I_fclamp(fVar9 / fVar11,0.0,1.0);
+      input = fVar9 * input;
     }
   }
-  return param_3;
+  return input;
 }
 
 
@@ -581,30 +583,30 @@ void __thiscall secure_uint32_3_t::secureInt32_3_Reset(secure_uint32_3_t *this)
 
 float __cdecl
 AimAssist_GetClipWidthFromVirtualWidth
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,float param_3)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,float virtualWidth)
 
 {
   AimAssistGlobals *pAVar1;
   
-  if (param_2 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  pAVar1 = AimAssist_GetClientGlobals(param_1);
+  pAVar1 = AimAssist_GetClientGlobals(localClientNum);
   if (pAVar1->screenWidth == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"(aaGlob->screenWidth != 0.0f)","%s");
   }
-  return (param_3 * cg_hudSplitscreenScale * (param_2->scaleVirtualToReal).v[0]) /
+  return (virtualWidth * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[0]) /
          pAVar1->screenWidth;
 }
 
 
 // 140FA0660  secureInt32_3_Get  (anticheat/security_obfuscation_integer.h:218)
 
-void __thiscall secure_uint32_3_t::secureInt32_3_Get(secure_uint32_3_t *this,SecureVec3 *param_1)
+void __thiscall secure_uint32_3_t::secureInt32_3_Get(secure_uint32_3_t *this,SecureVec3 *outData)
 
 {
   uint uVar1;
@@ -615,11 +617,11 @@ void __thiscall secure_uint32_3_t::secureInt32_3_Get(secure_uint32_3_t *this,Sec
                        ,0xdd,ASSERT_TYPE_ASSERT,"(initialized)","%s");
   }
   uVar1 = this->secureInt32_3_aab ^ (uint)this;
-  (param_1->field0_0x0)._s_0.x = (float)((uVar1 + 2) * uVar1 ^ this->data[0]);
+  (outData->field0_0x0)._s_0.x = (float)((uVar1 + 2) * uVar1 ^ this->data[0]);
   uVar1 = this->secureInt32_3_aab ^ (uint)(this->data + 1);
-  (param_1->field0_0x0)._s_0.y = (float)((uVar1 + 2) * uVar1 ^ this->data[1]);
+  (outData->field0_0x0)._s_0.y = (float)((uVar1 + 2) * uVar1 ^ this->data[1]);
   uVar1 = this->secureInt32_3_aab ^ (uint)(this->data + 2);
-  (param_1->field0_0x0)._s_0.z = (float)((uVar1 + 2) * uVar1 ^ this->data[2]);
+  (outData->field0_0x0)._s_0.z = (float)((uVar1 + 2) * uVar1 ^ this->data[2]);
   return;
 }
 
@@ -631,23 +633,23 @@ void __thiscall secure_uint32_3_t::secureInt32_3_Get(secure_uint32_3_t *this,Sec
 
 float __cdecl
 AimAssist_GetClipHeightFromVirtualHeight
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,float param_3)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,float virtualHeight)
 
 {
   AimAssistGlobals *pAVar1;
   
-  if (param_2 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  pAVar1 = AimAssist_GetClientGlobals(param_1);
+  pAVar1 = AimAssist_GetClientGlobals(localClientNum);
   if (pAVar1->screenHeight == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"(aaGlob->screenHeight != 0.0f)","%s");
   }
-  return (param_3 * cg_hudSplitscreenScale * (param_2->scaleVirtualToReal).v[1]) /
+  return (virtualHeight * cg_hudSplitscreenScale * (scrPlace->scaleVirtualToReal).v[1]) /
          pAVar1->screenHeight;
 }
 
@@ -670,26 +672,26 @@ AimAssist_GetClipHeightFromVirtualHeight
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
+void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  AimAssistGlobals *pAVar3;
-  ScreenPlacement *pSVar4;
-  float fVar5;
+  AimAssistGlobals *r_weapon;
+  ScreenPlacement *scrPlace;
+  float fVar3;
   
-  pAVar3 = AimAssist_GetClientGlobals(param_1);
+  r_weapon = AimAssist_GetClientGlobals(localClientNum);
   pdVar1 = DCONST_DVARFLT_aim_slowdown_region_width;
-  pSVar4 = scrPlaceViewDisplay + (int)param_1;
+  scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   if (DCONST_DVARFLT_aim_slowdown_region_width == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_region_width);
-  fVar5 = AimAssist_GetClipWidthFromVirtualWidth(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.slowdownRegionWidth = fVar5;
+  fVar3 = AimAssist_GetClipWidthFromVirtualWidth(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.slowdownRegionWidth = fVar3;
   pdVar1 = DCONST_DVARMPFLT_aim_slowdown_region_height;
   if (DCONST_DVARMPFLT_aim_slowdown_region_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -697,8 +699,8 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_aim_slowdown_region_height);
-  fVar5 = AimAssist_GetClipHeightFromVirtualHeight(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.slowdownRegionHeight = fVar5;
+  fVar3 = AimAssist_GetClipHeightFromVirtualHeight(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.slowdownRegionHeight = fVar3;
   pdVar1 = DCONST_DVARFLT_aim_autoaim_region_width;
   if (DCONST_DVARFLT_aim_autoaim_region_width == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -706,8 +708,8 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_autoaim_region_width);
-  fVar5 = AimAssist_GetClipWidthFromVirtualWidth(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.autoAimRegionWidth = fVar5 * pAVar3->fovScaleInv;
+  fVar3 = AimAssist_GetClipWidthFromVirtualWidth(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.autoAimRegionWidth = fVar3 * r_weapon->fovScaleInv;
   pdVar1 = DCONST_DVARFLT_aim_autoaim_region_height;
   if (DCONST_DVARFLT_aim_autoaim_region_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -715,18 +717,18 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_autoaim_region_height);
-  fVar5 = AimAssist_GetClipHeightFromVirtualHeight(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.autoAimRegionHeight = fVar5 * pAVar3->fovScaleInv;
+  fVar3 = AimAssist_GetClipHeightFromVirtualHeight(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.autoAimRegionHeight = fVar3 * r_weapon->fovScaleInv;
   bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(pAVar3->ps).sharedPS.weapFlags,ACTIVE,0x11);
-  fVar5 = BG_GetMeleeAutoAimWidth((Weapon *)pAVar3,bVar2);
-  fVar5 = AimAssist_GetClipWidthFromVirtualWidth(param_1,pSVar4,fVar5);
-  (pAVar3->aaSharedGlob).tweakables.autoMeleeRegionWidth = fVar5 * pAVar3->fovScaleInv;
+          ::TestFlagInternal(&(r_weapon->ps).sharedPS.weapFlags,ACTIVE,0x11);
+  fVar3 = BG_GetMeleeAutoAimWidth((Weapon *)r_weapon,bVar2);
+  fVar3 = AimAssist_GetClipWidthFromVirtualWidth(localClientNum,scrPlace,fVar3);
+  (r_weapon->aaSharedGlob).tweakables.autoMeleeRegionWidth = fVar3 * r_weapon->fovScaleInv;
   bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(pAVar3->ps).sharedPS.weapFlags,ACTIVE,0x11);
-  fVar5 = BG_GetMeleeAutoAimHeight((Weapon *)pAVar3,bVar2);
-  fVar5 = AimAssist_GetClipHeightFromVirtualHeight(param_1,pSVar4,fVar5);
-  (pAVar3->aaSharedGlob).tweakables.autoMeleeRegionHeight = fVar5 * pAVar3->fovScaleInv;
+          ::TestFlagInternal(&(r_weapon->ps).sharedPS.weapFlags,ACTIVE,0x11);
+  fVar3 = BG_GetMeleeAutoAimHeight((Weapon *)r_weapon,bVar2);
+  fVar3 = AimAssist_GetClipHeightFromVirtualHeight(localClientNum,scrPlace,fVar3);
+  (r_weapon->aaSharedGlob).tweakables.autoMeleeRegionHeight = fVar3 * r_weapon->fovScaleInv;
   pdVar1 = DCONST_DVARMPINT_scripted_melee_width;
   if (DCONST_DVARMPINT_scripted_melee_width == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -734,8 +736,9 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPINT_scripted_melee_width);
-  fVar5 = AimAssist_GetClipWidthFromVirtualWidth(param_1,pSVar4,(float)(pdVar1->current).integer);
-  (pAVar3->aaSharedGlob).tweakables.scriptedMeleeRegionWidth = fVar5 * pAVar3->fovScaleInv;
+  fVar3 = AimAssist_GetClipWidthFromVirtualWidth
+                    (localClientNum,scrPlace,(float)(pdVar1->current).integer);
+  (r_weapon->aaSharedGlob).tweakables.scriptedMeleeRegionWidth = fVar3 * r_weapon->fovScaleInv;
   pdVar1 = DCONST_DVARMPINT_scripted_melee_height;
   if (DCONST_DVARMPINT_scripted_melee_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -743,8 +746,9 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPINT_scripted_melee_height);
-  fVar5 = AimAssist_GetClipHeightFromVirtualHeight(param_1,pSVar4,(float)(pdVar1->current).integer);
-  (pAVar3->aaSharedGlob).tweakables.scriptedMeleeRegionHeight = fVar5 * pAVar3->fovScaleInv;
+  fVar3 = AimAssist_GetClipHeightFromVirtualHeight
+                    (localClientNum,scrPlace,(float)(pdVar1->current).integer);
+  (r_weapon->aaSharedGlob).tweakables.scriptedMeleeRegionHeight = fVar3 * r_weapon->fovScaleInv;
   pdVar1 = DVARFLT_aim_lockon_region_width;
   if (DVARFLT_aim_lockon_region_width == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -752,8 +756,8 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_aim_lockon_region_width);
-  fVar5 = AimAssist_GetClipWidthFromVirtualWidth(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.lockOnRegionWidth = fVar5;
+  fVar3 = AimAssist_GetClipWidthFromVirtualWidth(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.lockOnRegionWidth = fVar3;
   pdVar1 = DVARFLT_aim_lockon_region_height;
   if (DVARFLT_aim_lockon_region_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -761,8 +765,8 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_aim_lockon_region_height);
-  fVar5 = AimAssist_GetClipHeightFromVirtualHeight(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.lockOnRegionHeight = fVar5;
+  fVar3 = AimAssist_GetClipHeightFromVirtualHeight(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.lockOnRegionHeight = fVar3;
   pdVar1 = DCONST_DVARFLT_mount_aim_lockon_region_width;
   if (DCONST_DVARFLT_mount_aim_lockon_region_width == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -770,8 +774,8 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_aim_lockon_region_width);
-  fVar5 = AimAssist_GetClipWidthFromVirtualWidth(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.mountLockOnRegionWidth = fVar5;
+  fVar3 = AimAssist_GetClipWidthFromVirtualWidth(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.mountLockOnRegionWidth = fVar3;
   pdVar1 = DCONST_DVARFLT_mount_aim_lockon_region_height;
   if (DCONST_DVARFLT_mount_aim_lockon_region_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -779,8 +783,8 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_aim_lockon_region_height);
-  fVar5 = AimAssist_GetClipHeightFromVirtualHeight(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.mountLockOnRegionHeight = fVar5;
+  fVar3 = AimAssist_GetClipHeightFromVirtualHeight(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.mountLockOnRegionHeight = fVar3;
   pdVar1 = DCONST_DVARFLT_aim_slowdown_far_region_width;
   if (DCONST_DVARFLT_aim_slowdown_far_region_width == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -788,8 +792,8 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_far_region_width);
-  fVar5 = AimAssist_GetClipWidthFromVirtualWidth(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.slowdownAdvancedFarRegionWidth = fVar5;
+  fVar3 = AimAssist_GetClipWidthFromVirtualWidth(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.slowdownAdvancedFarRegionWidth = fVar3;
   pdVar1 = DCONST_DVARFLT_aim_slowdown_far_region_height;
   if (DCONST_DVARFLT_aim_slowdown_far_region_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -797,8 +801,8 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_far_region_height);
-  fVar5 = AimAssist_GetClipHeightFromVirtualHeight(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.slowdownAdvancedFarRegionHeight = fVar5;
+  fVar3 = AimAssist_GetClipHeightFromVirtualHeight(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.slowdownAdvancedFarRegionHeight = fVar3;
   pdVar1 = DCONST_DVARFLT_aim_advanced_slowdown_region_width;
   if (DCONST_DVARFLT_aim_advanced_slowdown_region_width == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -806,8 +810,8 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_advanced_slowdown_region_width);
-  fVar5 = AimAssist_GetClipWidthFromVirtualWidth(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.slowdownAdvancedRegionWidth = fVar5;
+  fVar3 = AimAssist_GetClipWidthFromVirtualWidth(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.slowdownAdvancedRegionWidth = fVar3;
   pdVar1 = DCONST_DVARFLT_aim_advanced_slowdown_region_height;
   if (DCONST_DVARFLT_aim_advanced_slowdown_region_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -815,8 +819,8 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_advanced_slowdown_region_height);
-  fVar5 = AimAssist_GetClipHeightFromVirtualHeight(param_1,pSVar4,(pdVar1->current).value);
-  (pAVar3->aaSharedGlob).tweakables.slowdownAdvancedRegionHeight = fVar5;
+  fVar3 = AimAssist_GetClipHeightFromVirtualHeight(localClientNum,scrPlace,(pdVar1->current).value);
+  (r_weapon->aaSharedGlob).tweakables.slowdownAdvancedRegionHeight = fVar3;
   return;
 }
 
@@ -848,71 +852,71 @@ void __cdecl AimAssist_UpdateTweakables(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl AimAssist_IsTurretWeaponWithDisabledAds(cg_t *param_1)
+bool __cdecl AimAssist_IsTurretWeaponWithDisabledAds(cg_t *cgameGlob)
 
 {
   short sVar1;
-  LocalClientNum_t LVar2;
-  char cVar3;
+  LocalClientNum_t _localClientNum;
+  char cVar2;
   CgHandler *this;
-  centity_t *pcVar4;
-  entityState_t *peVar5;
-  Weapon *pWVar6;
-  WeaponDef *pWVar7;
-  uint uVar8;
-  short *psVar9;
+  centity_t *pcVar3;
+  entityState_t *peVar4;
+  Weapon *r_weapon;
+  WeaponDef *pWVar5;
+  uint uVar6;
+  short *psVar7;
   short local_res8 [4];
   
-  LVar2 = param_1->localClientNum;
-  this = CgHandler::getHandler(LVar2);
+  _localClientNum = cgameGlob->localClientNum;
+  this = CgHandler::getHandler(_localClientNum);
   if (this == (CgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x124,
                        ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  psVar9 = local_res8;
-  local_res8[0] = (param_1->predictedPlayerState).remoteControlEnt;
-  local_res8[1] = (param_1->predictedPlayerState).viewlocked_entNum;
-  uVar8 = 0;
+  psVar7 = local_res8;
+  local_res8[0] = (cgameGlob->predictedPlayerState).remoteControlEnt;
+  local_res8[1] = (cgameGlob->predictedPlayerState).viewlocked_entNum;
+  uVar6 = 0;
   do {
-    sVar1 = *psVar9;
+    sVar1 = *psVar7;
     if (sVar1 != 0x7ff) {
-      cVar3 = (**(code **)(this->_padding_ + 0x1b8))(this);
-      if (cVar3 == '\0') {
-        peVar5 = GHandler::GetEntityState((GHandler *)this,(int)sVar1);
+      cVar2 = (**(code **)(this->_padding_ + 0x1b8))(this);
+      if (cVar2 == '\0') {
+        peVar4 = GHandler::GetEntityState((GHandler *)this,(int)sVar1);
       }
       else {
-        pcVar4 = CG_GetEntity(this->m_localClientNum,(int)sVar1);
-        if (pcVar4 == (centity_t *)0x0) {
-          peVar5 = (entityState_t *)0x0;
+        pcVar3 = CG_GetEntity(this->m_localClientNum,(int)sVar1);
+        if (pcVar3 == (centity_t *)0x0) {
+          peVar4 = (entityState_t *)0x0;
         }
         else {
-          peVar5 = &pcVar4->nextState;
+          peVar4 = &pcVar3->nextState;
         }
       }
-      if (peVar5 == (entityState_t *)0x0) {
+      if (peVar4 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x134,
                            ASSERT_TYPE_ASSERT,"(turretEntityState)","%s");
       }
-      if (peVar5->eType == ET_TURRET) {
-        if (CgWeaponMap::ms_instance[(int)LVar2] == (CgWeaponMap *)0x0) {
+      if (peVar4->eType == ET_TURRET) {
+        if (CgWeaponMap::ms_instance[(int)_localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                              ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
         }
-        if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)LVar2] == (BgWeaponMap *)0x0) {
+        if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)_localClientNum] == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
                              0x13d,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        pWVar6 = BgWeaponMap::GetWeapon
-                           ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)LVar2],
-                            (BgWeaponHandle)(peVar5->weaponHandle).m_mapEntryId);
-        if (pWVar6->weaponIdx != 0) {
-          pWVar7 = BG_WeaponDef(pWVar6,false);
-          if ((pWVar7 != (WeaponDef *)0x0) && (pWVar7->weapClass == WEAPCLASS_TURRET)) {
-            return pWVar7->turretADSEnabled == false;
+        r_weapon = BgWeaponMap::GetWeapon
+                             ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)_localClientNum],
+                              (BgWeaponHandle)(peVar4->weaponHandle).m_mapEntryId);
+        if (r_weapon->weaponIdx != 0) {
+          pWVar5 = BG_WeaponDef(r_weapon,false);
+          if ((pWVar5 != (WeaponDef *)0x0) && (pWVar5->weapClass == WEAPCLASS_TURRET)) {
+            return pWVar5->turretADSEnabled == false;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
@@ -922,9 +926,9 @@ bool __cdecl AimAssist_IsTurretWeaponWithDisabledAds(cg_t *param_1)
         }
       }
     }
-    uVar8 = uVar8 + 1;
-    psVar9 = psVar9 + 1;
-    if (1 < uVar8) {
+    uVar6 = uVar6 + 1;
+    psVar7 = psVar7 + 1;
+    if (1 < uVar6) {
       return false;
     }
   } while( true );
@@ -958,43 +962,43 @@ bool __cdecl AimAssist_IsTurretWeaponWithDisabledAds(cg_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AimAssist_UpdateAdsLerp(AimInput *param_1,cg_t *param_2)
+void __cdecl AimAssist_UpdateAdsLerp(AimInput *input,cg_t *cgameGlob)
 
 {
   bool bVar1;
   AimAssistGlobals *pAVar2;
   float fVar3;
   
-  if (param_1 == (AimInput *)0x0) {
+  if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_2 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pAVar2 = AimAssist_GetClientGlobals(param_1->localClientNum);
-  if (CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (CgWeaponMap *)0x0) {
+  pAVar2 = AimAssist_GetClientGlobals(input->localClientNum);
+  if (CgWeaponMap::ms_instance[(int)input->localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
   fVar3 = BG_GetWeaponOrOffhandAdsFrac
-                    ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum],
-                     &param_2->predictedPlayerState);
+                    ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)input->localClientNum],
+                     &cgameGlob->predictedPlayerState);
   pAVar2->adsLerp = fVar3;
   bVar1 = BG_IsTurretActiveFlags(&(pAVar2->ps).eFlags);
   if (bVar1) {
-    bVar1 = AimAssist_IsTurretWeaponWithDisabledAds(param_2);
+    bVar1 = AimAssist_IsTurretWeaponWithDisabledAds(cgameGlob);
     if (bVar1) {
       pAVar2->adsLerp = 0.0;
       return;
     }
-    if (((uint)param_1->buttons >> 9 & 1) != 0) goto LAB_140f9c2ee;
+    if (((uint)input->buttons >> 9 & 1) != 0) goto LAB_140f9c2ee;
   }
-  bVar1 = CG_PlayerUsingScopedTurret(param_1->localClientNum);
+  bVar1 = CG_PlayerUsingScopedTurret(input->localClientNum);
   if (!bVar1) {
     return;
   }
@@ -1025,9 +1029,9 @@ void __cdecl AimAssist_InitDevGui(void)
   uchar *puVar3;
   int iVar4;
   uint uVar5;
-  DevGraph *pDVar6;
-  GraphFloat *pGVar7;
-  longlong lVar8;
+  DevGraph *devguiGraph;
+  GraphFloat *graph;
+  longlong lVar6;
   undefined1 auStack_b8 [32];
   char local_98 [128];
   ulonglong local_18;
@@ -1041,14 +1045,14 @@ void __cdecl AimAssist_InitDevGui(void)
       Com_PrintError(1,"Cbuf_InsertText overflowed\n");
     }
     else {
-      lVar8 = (longlong)(s_cmd_superUser_textArray[0].cmdsize + -1);
+      lVar6 = (longlong)(s_cmd_superUser_textArray[0].cmdsize + -1);
       if (-1 < s_cmd_superUser_textArray[0].cmdsize + -1) {
         do {
-          lVar2 = iVar1 + lVar8;
-          puVar3 = s_cmd_superUser_textArray[0].data + lVar8;
-          lVar8 = lVar8 + -1;
+          lVar2 = iVar1 + lVar6;
+          puVar3 = s_cmd_superUser_textArray[0].data + lVar6;
+          lVar6 = lVar6 + -1;
           s_cmd_superUser_textArray[0].data[lVar2] = *puVar3;
-        } while (-1 < lVar8);
+        } while (-1 < lVar6);
       }
       memcpy(s_cmd_superUser_textArray[0].data,"exec devgui_aimassist\n",(longlong)iVar4);
       s_cmd_superUser_textArray[0].data[(longlong)iVar1 + -1] = '\n';
@@ -1056,14 +1060,14 @@ void __cdecl AimAssist_InitDevGui(void)
     }
     Sys_LeaveCriticalSection(CRITSECT_CBUF);
     uVar5 = 0;
-    pGVar7 = aaInputGraph;
-    pDVar6 = aaInputDevGraph;
+    graph = aaInputGraph;
+    devguiGraph = aaInputDevGraph;
     do {
       Com_sprintf(local_98,0x80,"Aim Assist/Input Graph:1/Graph %d");
-      GraphFloat_CreateDevGui(pGVar7,pDVar6,local_98);
+      GraphFloat_CreateDevGui(graph,devguiGraph,local_98);
       uVar5 = uVar5 + 1;
-      pDVar6 = pDVar6 + 1;
-      pGVar7 = pGVar7 + 1;
+      devguiGraph = devguiGraph + 1;
+      graph = graph + 1;
     } while (uVar5 < 4);
   }
   return;
@@ -1083,7 +1087,7 @@ void __cdecl AimAssist_InitDevGui(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AimAssist_Init(LocalClientNum_t param_1)
+void __cdecl AimAssist_Init(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -1092,32 +1096,32 @@ void __cdecl AimAssist_Init(LocalClientNum_t param_1)
   int iVar4;
   AimAssistGlobals *_Dst;
   uint uVar5;
-  GraphFloat *pGVar6;
-  GraphFloat *pGVar7;
-  uint uVar8;
-  DevGraph *pDVar9;
-  longlong lVar10;
-  float fVar11;
+  GraphFloat *graph;
+  GraphFloat *graph_00;
+  uint uVar6;
+  DevGraph *devguiGraph;
+  longlong lVar7;
+  float scale;
   undefined1 auStack_148 [32];
   char local_128 [128];
   char local_a8 [128];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
-  _Dst = AimAssist_GetClientGlobals(param_1);
+  _Dst = AimAssist_GetClientGlobals(localClientNum);
   memset(_Dst,0,0xe20);
   secure_uint32_3_t::secureInt32_3_Reset(&_Dst->viewOrigin);
-  fVar11 = 1.0;
+  scale = 1.0;
   uVar5 = 0;
-  pGVar7 = aaInputGraph;
-  uVar8 = 0;
-  pGVar6 = aaInputGraph;
+  graph_00 = aaInputGraph;
+  uVar6 = 0;
+  graph = aaInputGraph;
   do {
     Com_sprintf(local_128,0x80,"aim_assist/view_input_%d.graph");
-    GraphFloat_Load(pGVar6,local_128,fVar11);
-    uVar8 = uVar8 + 1;
-    pGVar6 = pGVar6 + 1;
-  } while (uVar8 < 4);
+    GraphFloat_Load(graph,local_128,scale);
+    uVar6 = uVar6 + 1;
+    graph = graph + 1;
+  } while (uVar6 < 4);
   aaInputGraphValid = true;
   Sys_EnterCriticalSection(CRITSECT_CBUF);
   iVar4 = truncate_cast<int,unsigned___int64>(0x16);
@@ -1126,27 +1130,27 @@ void __cdecl AimAssist_Init(LocalClientNum_t param_1)
     Com_PrintError(1,"Cbuf_InsertText overflowed\n");
   }
   else {
-    lVar10 = (longlong)(s_cmd_superUser_textArray[0].cmdsize + -1);
+    lVar7 = (longlong)(s_cmd_superUser_textArray[0].cmdsize + -1);
     if (-1 < s_cmd_superUser_textArray[0].cmdsize + -1) {
       do {
-        lVar2 = iVar1 + lVar10;
-        puVar3 = s_cmd_superUser_textArray[0].data + lVar10;
-        lVar10 = lVar10 + -1;
+        lVar2 = iVar1 + lVar7;
+        puVar3 = s_cmd_superUser_textArray[0].data + lVar7;
+        lVar7 = lVar7 + -1;
         s_cmd_superUser_textArray[0].data[lVar2] = *puVar3;
-      } while (-1 < lVar10);
+      } while (-1 < lVar7);
     }
     memcpy(s_cmd_superUser_textArray[0].data,"exec devgui_aimassist\n",(longlong)iVar4);
     s_cmd_superUser_textArray[0].data[(longlong)iVar1 + -1] = '\n';
     s_cmd_superUser_textArray[0].cmdsize = s_cmd_superUser_textArray[0].cmdsize + iVar1;
   }
   Sys_LeaveCriticalSection(CRITSECT_CBUF);
-  pDVar9 = aaInputDevGraph;
+  devguiGraph = aaInputDevGraph;
   do {
     Com_sprintf(local_a8,0x80,"Aim Assist/Input Graph:1/Graph %d");
-    GraphFloat_CreateDevGui(pGVar7,pDVar9,local_a8);
+    GraphFloat_CreateDevGui(graph_00,devguiGraph,local_a8);
     uVar5 = uVar5 + 1;
-    pDVar9 = pDVar9 + 1;
-    pGVar7 = pGVar7 + 1;
+    devguiGraph = devguiGraph + 1;
+    graph_00 = graph_00 + 1;
   } while (uVar5 < 4);
   return;
 }
@@ -1154,22 +1158,22 @@ void __cdecl AimAssist_Init(LocalClientNum_t param_1)
 
 // 140FA0570  MemFile_ArchiveData  (universal/memfile.h:396)
 
-void __cdecl MemFile_ArchiveData(MemoryFile *param_1,int param_2,void *param_3)
+void __cdecl MemFile_ArchiveData(MemoryFile *memFile,int bytes,void *data)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18d,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
+  if (memFile->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18e,
                        ASSERT_TYPE_ASSERT,"(memFile->archiveProc)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000140fa0629. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->archiveProc)(param_1,(longlong)param_2,param_3);
+  (*memFile->archiveProc)(memFile,(longlong)bytes,data);
   return;
 }
 
@@ -1182,32 +1186,32 @@ void __cdecl MemFile_ArchiveData(MemoryFile *param_1,int param_2,void *param_3)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl AimAssist_Setup(LocalClientNum_t param_1,playerState_s *param_2,int param_3)
+void __cdecl AimAssist_Setup(LocalClientNum_t localClientNum,playerState_s *ps,int maxTargetCount)
 
 {
   AimAssistGlobals *_Dst;
-  CgHandler *pCVar1;
+  CgHandler *handler;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  _Dst = AimAssist_GetClientGlobals(param_1);
+  _Dst = AimAssist_GetClientGlobals(localClientNum);
   memset(_Dst,0,0xe20);
   secure_uint32_3_t::secureInt32_3_Reset(&_Dst->viewOrigin);
   _Dst->initialized = true;
   CGMovingPlatformAimAssist::Init(&_Dst->moverData);
   _Dst->fovTurnRateScale = 1.0;
   _Dst->fovScaleInv = 1.0;
-  _Dst->screenWidth = scrPlaceViewDisplay[(int)param_1].realViewportSize.v[0];
-  _Dst->screenHeight = scrPlaceViewDisplay[(int)param_1].realViewportSize.v[1];
+  _Dst->screenWidth = scrPlaceViewDisplay[(int)localClientNum].realViewportSize.v[0];
+  _Dst->screenHeight = scrPlaceViewDisplay[(int)localClientNum].realViewportSize.v[1];
   _Dst->autoAimTargetEnt = 0x7ff;
   _Dst->lockOnTargetEnt = 0x7ff;
-  pCVar1 = CgHandler::getHandler(param_1);
-  WorldUpReferenceFrame::Init(&_Dst->refFrame,param_2,(BgHandler *)pCVar1);
-  _Dst->maxTargetCount = param_3;
-  AimAssist_BackupPlayerState(param_1,param_2,&param_2->velocity);
+  handler = CgHandler::getHandler(localClientNum);
+  WorldUpReferenceFrame::Init(&_Dst->refFrame,ps,(BgHandler *)handler);
+  _Dst->maxTargetCount = maxTargetCount;
+  AimAssist_BackupPlayerState(localClientNum,ps,&ps->velocity);
   return;
 }
 
@@ -1240,141 +1244,141 @@ void __cdecl AimAssist_Setup(LocalClientNum_t param_1,playerState_s *param_2,int
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-AimAssist_BackupPlayerState(LocalClientNum_t param_1,playerState_s *param_2,vec3_t *param_3)
+AimAssist_BackupPlayerState
+          (LocalClientNum_t localClientNum,playerState_s *ps,vec3_t *playerVelocity)
 
 {
-  BgWeaponMap *pBVar1;
+  BgWeaponMap *weaponMap;
+  undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
-  undefined8 uVar4;
+  ushort uVar4;
   ushort uVar5;
   ushort uVar6;
-  ushort uVar7;
+  uchar uVar7;
   uchar uVar8;
   uchar uVar9;
-  uchar uVar10;
-  bool bVar11;
-  uint uVar12;
-  int iVar13;
-  cg_t *pcVar14;
-  AimAssistGlobals *pAVar15;
-  CgHandler *pCVar16;
-  Weapon *pWVar17;
-  centity_t *pcVar18;
-  bool bVar19;
-  float fVar20;
+  bool bVar10;
+  uint uVar11;
+  int iVar12;
+  cg_t *pcVar13;
+  AimAssistGlobals *weapon;
+  CgHandler *handler;
+  Weapon *pWVar14;
+  centity_t *pcVar15;
+  bool bVar16;
+  float fVar17;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x1ca,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pcVar14 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar13 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar1 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  pAVar15 = AimAssist_GetClientGlobals(param_1);
-  if ((param_2->vehicleState).entity == 0x7ff) {
-    (pAVar15->ps).velocity.v[0] = param_3->v[0];
-    (pAVar15->ps).velocity.v[1] = param_3->v[1];
-    fVar20 = param_3->v[2];
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  weapon = AimAssist_GetClientGlobals(localClientNum);
+  if ((ps->vehicleState).entity == 0x7ff) {
+    (weapon->ps).velocity.v[0] = playerVelocity->v[0];
+    (weapon->ps).velocity.v[1] = playerVelocity->v[1];
+    fVar17 = playerVelocity->v[2];
   }
   else {
-    (pAVar15->ps).velocity.v[0] = (param_2->vehicleState).velocity.v[0];
-    (pAVar15->ps).velocity.v[1] = (param_2->vehicleState).velocity.v[1];
-    fVar20 = (param_2->vehicleState).velocity.v[2];
+    (weapon->ps).velocity.v[0] = (ps->vehicleState).velocity.v[0];
+    (weapon->ps).velocity.v[1] = (ps->vehicleState).velocity.v[1];
+    fVar17 = (ps->vehicleState).velocity.v[2];
   }
-  (pAVar15->ps).velocity.v[2] = fVar20;
-  (pAVar15->ps).eFlags.m_flags[0] = (param_2->eFlags).m_flags[0];
-  (pAVar15->ps).linkFlags.m_flags[0] = (param_2->linkFlags).m_flags[0];
-  *(undefined8 *)(pAVar15->ps).sharedPS.pm_flags.m_flags =
-       *(undefined8 *)(param_2->pm_flags).m_flags;
-  *(undefined8 *)(pAVar15->ps).sharedPS.weapFlags.m_flags =
-       *(undefined8 *)(param_2->weapCommon).weapFlags.m_flags;
-  (pAVar15->ps).sharedPS.weaponState = param_2->weapState[0].weaponState;
-  (pAVar15->ps).sharedPS.meleeCount = param_2->weapState[0].meleeHitCount;
-  (pAVar15->ps).sharedPS.meleeChargeEnt = (int)param_2->meleeChargeEnt;
-  (pAVar15->ps).fWeaponPosFrac = (param_2->weapCommon).fWeaponPosFrac;
-  bVar11 = BG_IsInAir(param_2,false);
-  (pAVar15->ps).isInAir = bVar11;
-  (pAVar15->ps).slideEndTimeMs = (param_2->slideState).slideEndTime;
-  (pAVar15->ps).jumpTimeMs = (param_2->jumpState).jumpTime;
-  (pAVar15->ps).commandTimeMs = param_2->serverTime;
-  (pAVar15->ps).mountFraction = (param_2->mountState).mountFraction;
-  (pAVar15->ps).mountStartTimeMs = (param_2->mountState).startTime;
-  (pAVar15->ps).mountEndTimeMs = (param_2->mountState).endTime;
-  pCVar16 = CgHandler::getHandler(param_1);
-  WorldUpReferenceFrame::Init(&pAVar15->refFrame,param_2,(BgHandler *)pCVar16);
-  CGMovingPlatformAimAssist::UpdateDataFromPS(&pAVar15->moverData,param_1,param_2);
-  bVar11 = Com_GameMode_SupportsFeature(ENTITY_AIM_ASSIST_REF);
-  bVar19 = false;
-  if (bVar11) {
-    (pAVar15->ps).groundTiltRefAngles.v[0] = (param_2->groundTiltAngles).v[0];
-    (pAVar15->ps).groundTiltRefAngles.v[1] = (param_2->groundTiltAngles).v[1];
-    fVar20 = (param_2->groundTiltAngles).v[2];
+  (weapon->ps).velocity.v[2] = fVar17;
+  (weapon->ps).eFlags.m_flags[0] = (ps->eFlags).m_flags[0];
+  (weapon->ps).linkFlags.m_flags[0] = (ps->linkFlags).m_flags[0];
+  *(undefined8 *)(weapon->ps).sharedPS.pm_flags.m_flags = *(undefined8 *)(ps->pm_flags).m_flags;
+  *(undefined8 *)(weapon->ps).sharedPS.weapFlags.m_flags =
+       *(undefined8 *)(ps->weapCommon).weapFlags.m_flags;
+  (weapon->ps).sharedPS.weaponState = ps->weapState[0].weaponState;
+  (weapon->ps).sharedPS.meleeCount = ps->weapState[0].meleeHitCount;
+  (weapon->ps).sharedPS.meleeChargeEnt = (int)ps->meleeChargeEnt;
+  (weapon->ps).fWeaponPosFrac = (ps->weapCommon).fWeaponPosFrac;
+  bVar10 = BG_IsInAir(ps,false);
+  (weapon->ps).isInAir = bVar10;
+  (weapon->ps).slideEndTimeMs = (ps->slideState).slideEndTime;
+  (weapon->ps).jumpTimeMs = (ps->jumpState).jumpTime;
+  (weapon->ps).commandTimeMs = ps->serverTime;
+  (weapon->ps).mountFraction = (ps->mountState).mountFraction;
+  (weapon->ps).mountStartTimeMs = (ps->mountState).startTime;
+  (weapon->ps).mountEndTimeMs = (ps->mountState).endTime;
+  handler = CgHandler::getHandler(localClientNum);
+  WorldUpReferenceFrame::Init(&weapon->refFrame,ps,(BgHandler *)handler);
+  CGMovingPlatformAimAssist::UpdateDataFromPS(&weapon->moverData,localClientNum,ps);
+  bVar10 = Com_GameMode_SupportsFeature(ENTITY_AIM_ASSIST_REF);
+  bVar16 = false;
+  if (bVar10) {
+    (weapon->ps).groundTiltRefAngles.v[0] = (ps->groundTiltAngles).v[0];
+    (weapon->ps).groundTiltRefAngles.v[1] = (ps->groundTiltAngles).v[1];
+    fVar17 = (ps->groundTiltAngles).v[2];
   }
   else {
-    *(undefined8 *)&(pAVar15->ps).groundTiltRefAngles = 0;
-    fVar20 = 0.0;
+    *(undefined8 *)&(weapon->ps).groundTiltRefAngles = 0;
+    fVar17 = 0.0;
   }
-  (pAVar15->ps).groundTiltRefAngles.v[2] = fVar20;
-  bVar11 = BG_IsTurretActiveFlags(&param_2->eFlags);
-  if (bVar11) {
+  (weapon->ps).groundTiltRefAngles.v[2] = fVar17;
+  bVar10 = BG_IsTurretActiveFlags(&ps->eFlags);
+  if (bVar10) {
 LAB_140f955c0:
-    if (param_2->viewlocked_entNum == 0x7ff) {
+    if (ps->viewlocked_entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x202,
                          ASSERT_TYPE_ASSERT,"(ps->viewlocked_entNum != ENTITYNUM_NONE)","%s");
     }
-    if (0x7ff < (ushort)param_2->viewlocked_entNum) {
+    if (0x7ff < (ushort)ps->viewlocked_entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x203,
                          ASSERT_TYPE_ASSERT,
                          "( ( (ps->viewlocked_entNum >= 0) && (ps->viewlocked_entNum < ( 2048 )) ) )"
                          ,"( ps->viewlocked_entNum ) = %i");
     }
-    pcVar18 = CG_GetEntity(param_1,(int)param_2->viewlocked_entNum);
-    if ((pcVar18->flags & 1) == 0) goto LAB_140f95688;
-    pWVar17 = BG_GetWeaponForEntity(pBVar1,&pcVar18->nextState);
+    pcVar15 = CG_GetEntity(localClientNum,(int)ps->viewlocked_entNum);
+    if ((pcVar15->flags & 1) == 0) goto LAB_140f95688;
+    pWVar14 = BG_GetWeaponForEntity(weaponMap,&pcVar15->nextState);
   }
   else {
-    bVar11 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-             ::TestFlagInternal(&param_2->eFlags,ACTIVE,0xb);
-    if (bVar11) goto LAB_140f955c0;
-    pWVar17 = BG_GetViewmodelWeapon(pBVar1,param_2);
+    bVar10 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+             ::TestFlagInternal(&ps->eFlags,ACTIVE,0xb);
+    if (bVar10) goto LAB_140f955c0;
+    pWVar14 = BG_GetViewmodelWeapon(weaponMap,ps);
   }
-  uVar5 = pWVar17->stickerIndices[0];
-  uVar6 = pWVar17->stickerIndices[1];
-  uVar7 = pWVar17->stickerIndices[2];
-  uVar2 = *(undefined8 *)(pWVar17->stickerIndices + 3);
-  uVar3 = *(undefined8 *)(pWVar17->weaponAttachments + 2);
-  uVar4 = *(undefined8 *)(pWVar17->weaponAttachments + 10);
-  (pAVar15->ps).sharedPS.weapon.weaponIdx = pWVar17->weaponIdx;
-  (pAVar15->ps).sharedPS.weapon.stickerIndices[0] = uVar5;
-  (pAVar15->ps).sharedPS.weapon.stickerIndices[1] = uVar6;
-  (pAVar15->ps).sharedPS.weapon.stickerIndices[2] = uVar7;
-  *(undefined8 *)((pAVar15->ps).sharedPS.weapon.stickerIndices + 3) = uVar2;
-  *(undefined8 *)((pAVar15->ps).sharedPS.weapon.weaponAttachments + 2) = uVar3;
-  *(undefined8 *)((pAVar15->ps).sharedPS.weapon.weaponAttachments + 10) = uVar4;
-  uVar2 = *(undefined8 *)(pWVar17->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((pAVar15->ps).sharedPS.weapon.attachmentVariationIndices + 5) =
-       *(undefined8 *)(pWVar17->attachmentVariationIndices + 5);
-  *(undefined8 *)((pAVar15->ps).sharedPS.weapon.attachmentVariationIndices + 0xd) = uVar2;
-  *(undefined8 *)((pAVar15->ps).sharedPS.weapon.attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(pWVar17->attachmentVariationIndices + 0x15);
-  uVar8 = pWVar17->weaponLootId;
-  uVar9 = pWVar17->scopeVariation;
-  uVar10 = pWVar17->visualAttachmentHighAddr;
-  (pAVar15->ps).sharedPS.weapon.weaponCamo = pWVar17->weaponCamo;
-  (pAVar15->ps).sharedPS.weapon.weaponLootId = uVar8;
-  (pAVar15->ps).sharedPS.weapon.scopeVariation = uVar9;
-  (pAVar15->ps).sharedPS.weapon.visualAttachmentHighAddr = uVar10;
+  uVar4 = pWVar14->stickerIndices[0];
+  uVar5 = pWVar14->stickerIndices[1];
+  uVar6 = pWVar14->stickerIndices[2];
+  uVar1 = *(undefined8 *)(pWVar14->stickerIndices + 3);
+  uVar2 = *(undefined8 *)(pWVar14->weaponAttachments + 2);
+  uVar3 = *(undefined8 *)(pWVar14->weaponAttachments + 10);
+  (weapon->ps).sharedPS.weapon.weaponIdx = pWVar14->weaponIdx;
+  (weapon->ps).sharedPS.weapon.stickerIndices[0] = uVar4;
+  (weapon->ps).sharedPS.weapon.stickerIndices[1] = uVar5;
+  (weapon->ps).sharedPS.weapon.stickerIndices[2] = uVar6;
+  *(undefined8 *)((weapon->ps).sharedPS.weapon.stickerIndices + 3) = uVar1;
+  *(undefined8 *)((weapon->ps).sharedPS.weapon.weaponAttachments + 2) = uVar2;
+  *(undefined8 *)((weapon->ps).sharedPS.weapon.weaponAttachments + 10) = uVar3;
+  uVar1 = *(undefined8 *)(pWVar14->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((weapon->ps).sharedPS.weapon.attachmentVariationIndices + 5) =
+       *(undefined8 *)(pWVar14->attachmentVariationIndices + 5);
+  *(undefined8 *)((weapon->ps).sharedPS.weapon.attachmentVariationIndices + 0xd) = uVar1;
+  *(undefined8 *)((weapon->ps).sharedPS.weapon.attachmentVariationIndices + 0x15) =
+       *(undefined8 *)(pWVar14->attachmentVariationIndices + 0x15);
+  uVar7 = pWVar14->weaponLootId;
+  uVar8 = pWVar14->scopeVariation;
+  uVar9 = pWVar14->visualAttachmentHighAddr;
+  (weapon->ps).sharedPS.weapon.weaponCamo = pWVar14->weaponCamo;
+  (weapon->ps).sharedPS.weapon.weaponLootId = uVar7;
+  (weapon->ps).sharedPS.weapon.scopeVariation = uVar8;
+  (weapon->ps).sharedPS.weapon.visualAttachmentHighAddr = uVar9;
 LAB_140f95688:
-  uVar12 = BG_GetNumWeapons();
-  if (uVar12 <= (pAVar15->ps).sharedPS.weapon.weaponIdx) {
+  uVar11 = BG_GetNumWeapons();
+  if (uVar11 <= (weapon->ps).sharedPS.weapon.weaponIdx) {
     BG_GetNumWeapons();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x20f,
@@ -1384,31 +1388,31 @@ LAB_140f95688:
                        "aaGlob->ps.sharedPS.weapon.weaponIdx doesn\'t index BG_GetNumWeapons()\n\t%i not in [0, %i)"
                       );
   }
-  bVar11 = BG_UsingAlternate(param_2);
-  iVar13 = BG_WeaponAmmo(pBVar1,param_2,(Weapon *)pAVar15,bVar11);
-  if ((iVar13 < 1) && (param_2->throwbackGrenadeTimeLeft < 1)) {
-    bVar11 = false;
+  bVar10 = BG_UsingAlternate(ps);
+  iVar12 = BG_WeaponAmmo(weaponMap,ps,(Weapon *)weapon,bVar10);
+  if ((iVar12 < 1) && (ps->throwbackGrenadeTimeLeft < 1)) {
+    bVar10 = false;
   }
   else {
-    bVar11 = true;
+    bVar10 = true;
   }
-  (pAVar15->ps).hasAmmo = bVar11;
-  bVar11 = BG_Skydive_IsSkydiving(param_2);
-  if (!bVar11) {
-    bVar11 = BG_Ladder_IsDualWieldingAllowed(param_2);
-    if (bVar11) {
-      bVar19 = (param_2->weapCommon).lastWeaponHand == WEAPON_HAND_LEFT;
+  (weapon->ps).hasAmmo = bVar10;
+  bVar10 = BG_Skydive_IsSkydiving(ps);
+  if (!bVar10) {
+    bVar10 = BG_Ladder_IsDualWieldingAllowed(ps);
+    if (bVar10) {
+      bVar16 = (ps->weapCommon).lastWeaponHand == WEAPON_HAND_LEFT;
     }
   }
-  (pAVar15->ps).isDualWielding = bVar19;
-  bVar11 = BG_IsUsingOffhandGestureWeapon(param_2);
-  (pAVar15->ps).isUsingOffhand = bVar11;
-  bVar11 = BG_IsThirdPersonMode(pBVar1,param_2);
-  if ((bVar11) || (pcVar14->renderingThirdPerson != 0)) {
-    (pAVar15->ps).sharedPS.isThirdPerson = true;
+  (weapon->ps).isDualWielding = bVar16;
+  bVar10 = BG_IsUsingOffhandGestureWeapon(ps);
+  (weapon->ps).isUsingOffhand = bVar10;
+  bVar10 = BG_IsThirdPersonMode(weaponMap,ps);
+  if ((bVar10) || (pcVar13->renderingThirdPerson != 0)) {
+    (weapon->ps).sharedPS.isThirdPerson = true;
   }
   else {
-    (pAVar15->ps).sharedPS.isThirdPerson = false;
+    (weapon->ps).sharedPS.isThirdPerson = false;
   }
   return;
 }
@@ -1418,19 +1422,19 @@ LAB_140f95688:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AimAssist_ArchiveState(LocalClientNum_t param_1,MemoryFile *param_2)
+void __cdecl AimAssist_ArchiveState(LocalClientNum_t localClientNum,MemoryFile *memFile)
 
 {
   bool bVar1;
   AimAssistGlobals *pAVar2;
   
-  pAVar2 = AimAssist_GetClientGlobals(param_1);
-  MemFile_ArchiveData(param_2,8,&(pAVar2->aaSharedGlob).prevButtons);
+  pAVar2 = AimAssist_GetClientGlobals(localClientNum);
+  MemFile_ArchiveData(memFile,8,&(pAVar2->aaSharedGlob).prevButtons);
   bVar1 = Com_GameMode_SupportsFeature(VIEW_SLOW_AIM);
   if (bVar1) {
-    MemFile_ArchiveData(param_2,1,&pAVar2->slowAimEnabled);
-    MemFile_ArchiveFloat(param_2,&pAVar2->slowAimPitchScale);
-    MemFile_ArchiveFloat(param_2,&pAVar2->slowAimYawScale);
+    MemFile_ArchiveData(memFile,1,&pAVar2->slowAimEnabled);
+    MemFile_ArchiveFloat(memFile,&pAVar2->slowAimPitchScale);
+    MemFile_ArchiveFloat(memFile,&pAVar2->slowAimYawScale);
   }
   return;
 }
@@ -1444,7 +1448,8 @@ void __cdecl AimAssist_ArchiveState(LocalClientNum_t param_1,MemoryFile *param_2
 
 void __cdecl
 AimAssist_CreateScreenMatrix
-          (LocalClientNum_t param_1,AimAssistGlobals *param_2,float param_3,float param_4)
+          (LocalClientNum_t localClientNum,AimAssistGlobals *aaGlob,float tanHalfFovX,
+          float tanHalfFovY)
 
 {
   uint *puVar1;
@@ -1462,32 +1467,32 @@ AimAssist_CreateScreenMatrix
   
   local_118 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == (AimAssistGlobals *)0x0) {
+  if (aaGlob == (AimAssistGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,"(aaGlob)","%s");
   }
-  param_2->screenWidth = scrPlaceViewDisplay[(int)param_1].realViewportSize.v[0];
-  param_2->screenHeight = scrPlaceViewDisplay[(int)param_1].realViewportSize.v[1];
-  if ((param_2->viewOrigin).initialized == false) {
+  aaGlob->screenWidth = scrPlaceViewDisplay[(int)localClientNum].realViewportSize.v[0];
+  aaGlob->screenHeight = scrPlaceViewDisplay[(int)localClientNum].realViewportSize.v[1];
+  if ((aaGlob->viewOrigin).initialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                        ,0xdd,ASSERT_TYPE_ASSERT,"(initialized)","%s");
   }
-  uVar4 = (param_2->viewOrigin).secureInt32_3_aab;
-  uVar2 = uVar4 ^ (uint)&param_2->viewOrigin;
-  local_128.v[0] = (float)((param_2->viewOrigin).data[0] ^ (uVar2 + 2) * uVar2);
-  puVar1 = (param_2->viewOrigin).data + 1;
+  uVar4 = (aaGlob->viewOrigin).secureInt32_3_aab;
+  uVar2 = uVar4 ^ (uint)&aaGlob->viewOrigin;
+  local_128.v[0] = (float)((aaGlob->viewOrigin).data[0] ^ (uVar2 + 2) * uVar2);
+  puVar1 = (aaGlob->viewOrigin).data + 1;
   uVar2 = uVar4 ^ (uint)puVar1;
   local_128.v[1] = (float)(*puVar1 ^ (uVar2 + 2) * uVar2);
-  puVar1 = (param_2->viewOrigin).data + 2;
+  puVar1 = (aaGlob->viewOrigin).data + 2;
   uVar4 = uVar4 ^ (uint)puVar1;
   local_128.v[2] = (float)((uVar4 + 2) * uVar4 ^ *puVar1);
-  MatrixForViewerOrthogonal(&local_128,&param_2->viewAxis,&local_c8);
-  InfinitePerspectiveMatrix(param_3,param_4,1.0,&local_108);
+  MatrixForViewerOrthogonal(&local_128,&aaGlob->viewAxis,&local_c8);
+  InfinitePerspectiveMatrix(tanHalfFovX,tanHalfFovY,1.0,&local_108);
   MatrixMultiply44Aligned(&local_c8,&local_108,&local_88);
-  MatrixTranspose44Aligned(&local_88,&param_2->screenMtx);
-  MatrixInverse44Aligned(&param_2->screenMtx,&param_2->invScreenMtx);
+  MatrixTranspose44Aligned(&local_88,&aaGlob->screenMtx);
+  MatrixInverse44Aligned(&aaGlob->screenMtx,&aaGlob->invScreenMtx);
   pvVar5 = &local_128;
   for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)pvVar5 = 0;
@@ -1499,8 +1504,7 @@ AimAssist_CreateScreenMatrix
 
 // 140F9EBD0  AimAssist_XfmWorldPointToClipSpace  (aim_assist/aim_assist.cpp:607)
 
-bool __cdecl
-AimAssist_XfmWorldPointToClipSpace(AimAssistGlobals *param_1,vec3_t *param_2,vec3_t *param_3)
+bool __cdecl AimAssist_XfmWorldPointToClipSpace(AimAssistGlobals *aaGlob,vec3_t *in,vec3_t *out)
 
 {
   float fVar1;
@@ -1516,30 +1520,29 @@ AimAssist_XfmWorldPointToClipSpace(AimAssistGlobals *param_1,vec3_t *param_2,vec
   float fVar11;
   float fVar12;
   
-  if (param_1 != (AimAssistGlobals *)0x0) {
-    fVar1 = param_2->v[0];
-    fVar2 = param_2->v[1];
-    fVar3 = param_2->v[2];
-    fVar12 = fVar2 * *(float *)((longlong)&param_1->screenMtx + 0x34) +
-             fVar1 * *(float *)((longlong)&param_1->screenMtx + 0x30) +
-             fVar3 * *(float *)((longlong)&param_1->screenMtx + 0x38) +
-             *(float *)((longlong)&param_1->screenMtx + 0x3c);
+  if (aaGlob != (AimAssistGlobals *)0x0) {
+    fVar1 = in->v[0];
+    fVar2 = in->v[1];
+    fVar3 = in->v[2];
+    fVar12 = fVar2 * *(float *)((longlong)&aaGlob->screenMtx + 0x34) +
+             fVar1 * *(float *)((longlong)&aaGlob->screenMtx + 0x30) +
+             fVar3 * *(float *)((longlong)&aaGlob->screenMtx + 0x38) +
+             *(float *)((longlong)&aaGlob->screenMtx + 0x3c);
     if (0.0 < fVar12) {
-      fVar4 = *(float *)((longlong)&param_1->screenMtx + 0x14);
-      fVar5 = *(float *)((longlong)&param_1->screenMtx + 0x10);
-      fVar6 = *(float *)((longlong)&param_1->screenMtx + 0x18);
-      fVar7 = *(float *)((longlong)&param_1->screenMtx + 0x1c);
-      fVar8 = *(float *)((longlong)&param_1->screenMtx + 0x20);
-      fVar9 = *(float *)((longlong)&param_1->screenMtx + 0x24);
-      fVar10 = *(float *)((longlong)&param_1->screenMtx + 0x28);
-      fVar11 = *(float *)((longlong)&param_1->screenMtx + 0x2c);
-      param_3->v[0] =
-           (fVar2 * *(float *)((longlong)&param_1->screenMtx + 4) +
-            fVar1 * *(float *)&param_1->screenMtx +
-            fVar3 * *(float *)((longlong)&param_1->screenMtx + 8) +
-           *(float *)((longlong)&param_1->screenMtx + 0xc)) / fVar12;
-      param_3->v[1] = -((fVar2 * fVar4 + fVar1 * fVar5 + fVar3 * fVar6 + fVar7) / fVar12);
-      param_3->v[2] = (fVar1 * fVar8 + fVar2 * fVar9 + fVar3 * fVar10 + fVar11) / fVar12;
+      fVar4 = *(float *)((longlong)&aaGlob->screenMtx + 0x14);
+      fVar5 = *(float *)((longlong)&aaGlob->screenMtx + 0x10);
+      fVar6 = *(float *)((longlong)&aaGlob->screenMtx + 0x18);
+      fVar7 = *(float *)((longlong)&aaGlob->screenMtx + 0x1c);
+      fVar8 = *(float *)((longlong)&aaGlob->screenMtx + 0x20);
+      fVar9 = *(float *)((longlong)&aaGlob->screenMtx + 0x24);
+      fVar10 = *(float *)((longlong)&aaGlob->screenMtx + 0x28);
+      fVar11 = *(float *)((longlong)&aaGlob->screenMtx + 0x2c);
+      out->v[0] = (fVar2 * *(float *)((longlong)&aaGlob->screenMtx + 4) +
+                   fVar1 * *(float *)&aaGlob->screenMtx +
+                   fVar3 * *(float *)((longlong)&aaGlob->screenMtx + 8) +
+                  *(float *)((longlong)&aaGlob->screenMtx + 0xc)) / fVar12;
+      out->v[1] = -((fVar2 * fVar4 + fVar1 * fVar5 + fVar3 * fVar6 + fVar7) / fVar12);
+      out->v[2] = (fVar1 * fVar8 + fVar2 * fVar9 + fVar3 * fVar10 + fVar11) / fVar12;
     }
     return 0.0 < fVar12;
   }
@@ -1556,8 +1559,7 @@ AimAssist_XfmWorldPointToClipSpace(AimAssistGlobals *param_1,vec3_t *param_2,vec
 
 bool __cdecl
 AimAssist_ConvertToClipBounds
-          (AimAssistGlobals *param_1,Bounds *param_2,tmat43_t<vec3_t> *param_3,ExtentBounds *param_4
-          )
+          (AimAssistGlobals *aaGlob,Bounds *bounds,tmat43_t<vec3_t> *mtx,ExtentBounds *clipBounds)
 
 {
   uint uVar1;
@@ -1569,11 +1571,11 @@ AimAssist_ConvertToClipBounds
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   uint uVar9;
-  float fVar10;
+  float max;
+  undefined4 uVar10;
   undefined4 uVar11;
   undefined4 uVar12;
-  undefined4 uVar13;
-  float fVar14;
+  float min;
   undefined1 auStackY_c8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -1581,84 +1583,84 @@ AimAssist_ConvertToClipBounds
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  if (param_4 != (ExtentBounds *)0x0) {
+  if (clipBounds != (ExtentBounds *)0x0) {
     uVar9 = 0x80000000;
+    uVar10 = 0;
     uVar11 = 0;
     uVar12 = 0;
-    uVar13 = 0;
-    (param_4->mins).v[0] = 3.4028235e+38;
-    (param_4->mins).v[1] = 3.4028235e+38;
+    (clipBounds->mins).v[0] = 3.4028235e+38;
+    (clipBounds->mins).v[1] = 3.4028235e+38;
     uVar4 = 0;
-    (param_4->mins).v[2] = 3.4028235e+38;
-    (param_4->maxs).v[0] = -3.4028235e+38;
-    (param_4->maxs).v[1] = -3.4028235e+38;
-    (param_4->maxs).v[2] = -3.4028235e+38;
+    (clipBounds->mins).v[2] = 3.4028235e+38;
+    (clipBounds->maxs).v[0] = -3.4028235e+38;
+    (clipBounds->maxs).v[1] = -3.4028235e+38;
+    (clipBounds->maxs).v[2] = -3.4028235e+38;
     do {
-      auVar6._0_4_ = *(uint *)&param_2->halfSize ^ uVar9;
-      auVar6._4_4_ = uVar11;
-      auVar6._8_4_ = uVar12;
-      auVar6._12_4_ = uVar13;
+      auVar6._0_4_ = *(uint *)&bounds->halfSize ^ uVar9;
+      auVar6._4_4_ = uVar10;
+      auVar6._8_4_ = uVar11;
+      auVar6._12_4_ = uVar12;
       auVar2 = vpcmpeqd_avx(ZEXT416(uVar4 & 1),SUB6416(ZEXT464(0),0));
-      auVar2 = vblendvps_avx(ZEXT416(*(uint *)&param_2->halfSize),auVar6,auVar2);
-      local_98.v[0] = auVar2._0_4_ + (param_2->midPoint).v[0];
-      uVar1 = *(uint *)((longlong)&param_2->halfSize + 4);
+      auVar2 = vblendvps_avx(ZEXT416(*(uint *)&bounds->halfSize),auVar6,auVar2);
+      local_98.v[0] = auVar2._0_4_ + (bounds->midPoint).v[0];
+      uVar1 = *(uint *)((longlong)&bounds->halfSize + 4);
       auVar7._0_4_ = uVar1 ^ uVar9;
-      auVar7._4_4_ = uVar11;
-      auVar7._8_4_ = uVar12;
-      auVar7._12_4_ = uVar13;
+      auVar7._4_4_ = uVar10;
+      auVar7._8_4_ = uVar11;
+      auVar7._12_4_ = uVar12;
       auVar2 = vpcmpeqd_avx(ZEXT416(uVar4 & 2),ZEXT416(0));
       auVar2 = vblendvps_avx(ZEXT416(uVar1),auVar7,auVar2);
-      local_98.v[1] = auVar2._0_4_ + (param_2->midPoint).v[1];
-      uVar1 = *(uint *)((longlong)&param_2->halfSize + 8);
+      local_98.v[1] = auVar2._0_4_ + (bounds->midPoint).v[1];
+      uVar1 = *(uint *)((longlong)&bounds->halfSize + 8);
       auVar2 = vpcmpeqd_avx(ZEXT416(uVar4 & 4),ZEXT416(0));
       auVar8._0_4_ = uVar1 ^ uVar9;
-      auVar8._4_4_ = uVar11;
-      auVar8._8_4_ = uVar12;
-      auVar8._12_4_ = uVar13;
+      auVar8._4_4_ = uVar10;
+      auVar8._8_4_ = uVar11;
+      auVar8._12_4_ = uVar12;
       auVar2 = vblendvps_avx(ZEXT416(uVar1),auVar8,auVar2);
-      local_98.v[2] = auVar2._0_4_ + (param_2->midPoint).v[2];
-      MatrixTransformVector43(&local_98,param_3,&local_78);
-      bVar3 = AimAssist_XfmWorldPointToClipSpace(param_1,&local_78,&local_88);
+      local_98.v[2] = auVar2._0_4_ + (bounds->midPoint).v[2];
+      MatrixTransformVector43(&local_98,mtx,&local_78);
+      bVar3 = AimAssist_XfmWorldPointToClipSpace(aaGlob,&local_78,&local_88);
       if (bVar3) {
-        auVar2 = vminss_avx(ZEXT416((uint)(param_4->mins).v[0]),ZEXT416((uint)local_88.v[0]));
-        (param_4->mins).v[0] = auVar2._0_4_;
-        auVar2 = vmaxss_avx(ZEXT416((uint)(param_4->maxs).v[0]),ZEXT416((uint)local_88.v[0]));
-        (param_4->maxs).v[0] = auVar2._0_4_;
-        auVar2 = vminss_avx(ZEXT416((uint)(param_4->mins).v[1]),ZEXT416((uint)local_88.v[1]));
-        (param_4->mins).v[1] = auVar2._0_4_;
-        auVar2 = vmaxss_avx(ZEXT416((uint)(param_4->maxs).v[1]),ZEXT416((uint)local_88.v[1]));
-        (param_4->maxs).v[1] = auVar2._0_4_;
-        auVar2 = vminss_avx(ZEXT416((uint)(param_4->mins).v[2]),ZEXT416((uint)local_88.v[2]));
-        (param_4->mins).v[2] = auVar2._0_4_;
-        auVar2 = vmaxss_avx(ZEXT416((uint)(param_4->maxs).v[2]),ZEXT416((uint)local_88.v[2]));
-        (param_4->maxs).v[2] = auVar2._0_4_;
+        auVar2 = vminss_avx(ZEXT416((uint)(clipBounds->mins).v[0]),ZEXT416((uint)local_88.v[0]));
+        (clipBounds->mins).v[0] = auVar2._0_4_;
+        auVar2 = vmaxss_avx(ZEXT416((uint)(clipBounds->maxs).v[0]),ZEXT416((uint)local_88.v[0]));
+        (clipBounds->maxs).v[0] = auVar2._0_4_;
+        auVar2 = vminss_avx(ZEXT416((uint)(clipBounds->mins).v[1]),ZEXT416((uint)local_88.v[1]));
+        (clipBounds->mins).v[1] = auVar2._0_4_;
+        auVar2 = vmaxss_avx(ZEXT416((uint)(clipBounds->maxs).v[1]),ZEXT416((uint)local_88.v[1]));
+        (clipBounds->maxs).v[1] = auVar2._0_4_;
+        auVar2 = vminss_avx(ZEXT416((uint)(clipBounds->mins).v[2]),ZEXT416((uint)local_88.v[2]));
+        (clipBounds->mins).v[2] = auVar2._0_4_;
+        auVar2 = vmaxss_avx(ZEXT416((uint)(clipBounds->maxs).v[2]),ZEXT416((uint)local_88.v[2]));
+        (clipBounds->maxs).v[2] = auVar2._0_4_;
       }
       uVar4 = uVar4 + 1;
     } while ((int)uVar4 < 8);
-    fVar5 = (param_4->mins).v[0];
-    if (fVar5 < (param_4->maxs).v[0]) {
-      if ((param_4->mins).v[1] < (param_4->maxs).v[1]) {
-        if (((((param_4->mins).v[2] < (param_4->maxs).v[2]) && (fVar10 = 1.0, fVar5 <= 1.0)) &&
-            ((param_4->mins).v[1] <= 1.0)) &&
-           ((((param_4->mins).v[2] <= 1.0 && (fVar14 = -1.0, -1.0 <= (param_4->maxs).v[0])) &&
-            ((-1.0 <= (param_4->maxs).v[1] && (0.0 <= (param_4->maxs).v[2])))))) {
+    fVar5 = (clipBounds->mins).v[0];
+    if (fVar5 < (clipBounds->maxs).v[0]) {
+      if ((clipBounds->mins).v[1] < (clipBounds->maxs).v[1]) {
+        if (((((clipBounds->mins).v[2] < (clipBounds->maxs).v[2]) && (max = 1.0, fVar5 <= 1.0)) &&
+            ((clipBounds->mins).v[1] <= 1.0)) &&
+           ((((clipBounds->mins).v[2] <= 1.0 && (min = -1.0, -1.0 <= (clipBounds->maxs).v[0])) &&
+            ((-1.0 <= (clipBounds->maxs).v[1] && (0.0 <= (clipBounds->maxs).v[2])))))) {
           fVar5 = I_fclamp(fVar5,-1.0,1.0);
-          (param_4->mins).v[0] = fVar5;
-          fVar5 = I_fclamp((param_4->mins).v[1],fVar14,fVar10);
-          (param_4->mins).v[1] = fVar5;
-          fVar5 = I_fclamp((param_4->mins).v[2],0.0,fVar10);
-          (param_4->mins).v[2] = fVar5;
-          fVar5 = I_fclamp((param_4->maxs).v[0],fVar14,fVar10);
-          (param_4->maxs).v[0] = fVar5;
-          fVar5 = I_fclamp((param_4->maxs).v[1],fVar14,fVar10);
-          (param_4->maxs).v[1] = fVar5;
-          fVar5 = I_fclamp((param_4->maxs).v[2],0.0,fVar10);
-          (param_4->maxs).v[2] = fVar5;
+          (clipBounds->mins).v[0] = fVar5;
+          fVar5 = I_fclamp((clipBounds->mins).v[1],min,max);
+          (clipBounds->mins).v[1] = fVar5;
+          fVar5 = I_fclamp((clipBounds->mins).v[2],0.0,max);
+          (clipBounds->mins).v[2] = fVar5;
+          fVar5 = I_fclamp((clipBounds->maxs).v[0],min,max);
+          (clipBounds->maxs).v[0] = fVar5;
+          fVar5 = I_fclamp((clipBounds->maxs).v[1],min,max);
+          (clipBounds->maxs).v[1] = fVar5;
+          fVar5 = I_fclamp((clipBounds->maxs).v[2],0.0,max);
+          (clipBounds->maxs).v[2] = fVar5;
           return true;
         }
       }
@@ -1675,7 +1677,7 @@ AimAssist_ConvertToClipBounds
 // global DCONST_DVARMPFLT_aim_aimAssistRangeScale 15114ed48 HighGlobal dvar_t * (8)
 
 float __cdecl
-AimAssist_GetAimAssistRange(AimAssistGlobals *param_1,Weapon *param_2,bool param_3,float param_4)
+AimAssist_GetAimAssistRange(AimAssistGlobals *aaGlob,Weapon *weapon,bool isAlternate,float adsLerp)
 
 {
   undefined1 auVar1 [16];
@@ -1688,19 +1690,19 @@ AimAssist_GetAimAssistRange(AimAssistGlobals *param_1,Weapon *param_2,bool param
   float local_48 [16];
   
   fVar5 = 1.0;
-  if ((param_4 < 0.0) || (1.0 < param_4)) {
+  if ((adsLerp < 0.0) || (1.0 < adsLerp)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x2a7,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( adsLerp ) && ( adsLerp ) <= ( 1.0f )",
                        "adsLerp not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  BG_AimAssistRange(param_2,param_3,local_res20,local_48);
-  auVar6 = ZEXT464((uint)((fVar5 - param_4) * local_res20[0] + param_4 * local_48[0]));
+  BG_AimAssistRange(weapon,isAlternate,local_res20,local_48);
+  auVar6 = ZEXT464((uint)((fVar5 - adsLerp) * local_res20[0] + adsLerp * local_48[0]));
   bVar3 = Com_GameMode_SupportsFeature(WEAPONS_MULTIPLAYER);
   if (bVar3) {
-    wVar4 = BG_GetWeaponClass(param_2,param_3);
+    wVar4 = BG_GetWeaponClass(weapon,isAlternate);
     if (wVar4 == WEAPCLASS_SNIPER) {
-      auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x3a83126f),0),ZEXT416((uint)ABS(param_4 - fVar5)),2);
+      auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x3a83126f),0),ZEXT416((uint)ABS(adsLerp - fVar5)),2);
       auVar1 = vblendvps_avx(ZEXT416((uint)local_48[0]),ZEXT416((uint)local_res20[0]),auVar1);
       auVar6 = ZEXT1664(auVar1);
     }
@@ -1719,7 +1721,7 @@ AimAssist_GetAimAssistRange(AimAssistGlobals *param_1,Weapon *param_2,bool param
 // 140F9A090  AimAssist_GetAutoAimRange  (aim_assist/aim_assist.cpp:705)
 // global DVARFLT_aim_autoAimRangeScale 15114f108 HighGlobal dvar_t * (8)
 
-float __cdecl AimAssist_GetAutoAimRange(Weapon *param_1,bool param_2)
+float __cdecl AimAssist_GetAutoAimRange(Weapon *weapon,bool isAlternate)
 
 {
   dvar_t *pdVar1;
@@ -1734,7 +1736,7 @@ float __cdecl AimAssist_GetAutoAimRange(Weapon *param_1,bool param_2)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_aim_autoAimRangeScale);
   fVar3 = (pdVar1->current).value;
-  fVar2 = BG_AutoAimRange(param_1,param_2);
+  fVar2 = BG_AutoAimRange(weapon,isAlternate);
   return fVar2 * fVar3;
 }
 
@@ -1744,7 +1746,7 @@ float __cdecl AimAssist_GetAutoAimRange(Weapon *param_1,bool param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl AimAssist_UsingAdvancedSlowdown(LocalClientNum_t param_1)
+bool __cdecl AimAssist_UsingAdvancedSlowdown(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -1758,7 +1760,7 @@ bool __cdecl AimAssist_UsingAdvancedSlowdown(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_advanced_slowdown_enabled);
   if ((pdVar1->current).enabled == false) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
     iVar2 = GamerProfile_GetAimAssistType(iVar2);
     if (iVar2 != 2) {
       return false;
@@ -1773,7 +1775,7 @@ bool __cdecl AimAssist_UsingAdvancedSlowdown(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl AimAssist_UsingEnhancedSlowdown(LocalClientNum_t param_1)
+bool __cdecl AimAssist_UsingEnhancedSlowdown(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -1787,7 +1789,7 @@ bool __cdecl AimAssist_UsingEnhancedSlowdown(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_enhanced_slowdown_enabled);
   if ((pdVar1->current).enabled == false) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
     iVar2 = GamerProfile_GetAimAssistType(iVar2);
     if (iVar2 != 3) {
       return false;
@@ -1802,7 +1804,8 @@ bool __cdecl AimAssist_UsingEnhancedSlowdown(LocalClientNum_t param_1)
 
 int __cdecl
 AimAssist_CompareTargets
-          (AimScreenTarget *param_1,AimScreenTarget *param_2,float param_3,float param_4)
+          (AimScreenTarget *screenTargetA,AimScreenTarget *screenTargetB,float distClosePropTest,
+          float crosshairDistClosePropTest)
 
 {
   float fVar1;
@@ -1819,18 +1822,18 @@ AimAssist_CompareTargets
   float fVar12;
   
   pdVar5 = DCONST_DVARFLT_aim_slowdown_prioritization_non_character_neg;
-  if (param_1 == (AimScreenTarget *)0x0) {
+  if (screenTargetA == (AimScreenTarget *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x2e8,
                        ASSERT_TYPE_ASSERT,"(screenTargetA)","%s");
   }
-  if (param_2 == (AimScreenTarget *)0x0) {
+  if (screenTargetB == (AimScreenTarget *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x2e9,
                        ASSERT_TYPE_ASSERT,"(screenTargetB)","%s");
   }
-  fVar12 = param_2->distSqr;
-  fVar1 = param_1->distSqr;
+  fVar12 = screenTargetB->distSqr;
+  fVar1 = screenTargetA->distSqr;
   auVar4 = vmaxss_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar12));
   fVar10 = 0.0;
   if (auVar4._0_4_ <= 0.0) {
@@ -1839,8 +1842,8 @@ AimAssist_CompareTargets
   else {
     fVar11 = ABS(fVar1 - fVar12) / auVar4._0_4_;
   }
-  fVar2 = param_2->crosshairDistSqr;
-  fVar3 = param_1->crosshairDistSqr;
+  fVar2 = screenTargetB->crosshairDistSqr;
+  fVar3 = screenTargetA->crosshairDistSqr;
   auVar4 = vmaxss_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar2));
   if (auVar4._0_4_ <= 0.0) {
     fVar9 = 0.0;
@@ -1848,8 +1851,8 @@ AimAssist_CompareTargets
   else {
     fVar9 = ABS(fVar3 - fVar2) / auVar4._0_4_;
   }
-  if (param_3 <= fVar11) {
-    if (param_4 <= fVar9) {
+  if (distClosePropTest <= fVar11) {
+    if (crosshairDistClosePropTest <= fVar9) {
       bVar8 = fVar3 == fVar2;
       bVar7 = false;
       if (fVar3 < fVar2) {
@@ -1866,7 +1869,7 @@ AimAssist_CompareTargets
   }
   else {
     fVar12 = 0.0;
-    if (param_2->isCharacter == 0) {
+    if (screenTargetB->isCharacter == 0) {
       if (DCONST_DVARFLT_aim_slowdown_prioritization_non_character_neg == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1878,7 +1881,7 @@ AimAssist_CompareTargets
       fVar12 = (pdVar5->current).value;
     }
     pdVar5 = DCONST_DVARFLT_aim_slowdown_prioritization_non_character_neg;
-    if (param_1->isCharacter == 0) {
+    if (screenTargetA->isCharacter == 0) {
       if (DCONST_DVARFLT_aim_slowdown_prioritization_non_character_neg == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1888,8 +1891,8 @@ AimAssist_CompareTargets
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_prioritization_non_character_neg);
       fVar10 = (pdVar5->current).value;
     }
-    fVar10 = fVar10 + param_1->crosshairDistSqr;
-    fVar1 = fVar12 + param_2->crosshairDistSqr;
+    fVar10 = fVar10 + screenTargetA->crosshairDistSqr;
+    fVar1 = fVar12 + screenTargetB->crosshairDistSqr;
     if (fVar10 < fVar1) {
       return 1;
     }
@@ -1911,7 +1914,7 @@ AimAssist_CompareTargets
 // global DCONST_DVARFLT_aim_slowdown_prioritization_dist_prop 15114edd8 HighGlobal dvar_t * (8)
 // global DCONST_DVARMPFLT_aim_slowdown_prioritization_crosshair_dist_prop 15114ede8 HighGlobal dvar_t * (8)
 
-void __cdecl AimAssist_AddToTargetList(AimAssistGlobals *param_1,AimScreenTarget *param_2)
+void __cdecl AimAssist_AddToTargetList(AimAssistGlobals *aaGlob,AimScreenTarget *screenTarget)
 
 {
   int *piVar1;
@@ -1933,17 +1936,17 @@ void __cdecl AimAssist_AddToTargetList(AimAssistGlobals *param_1,AimScreenTarget
   float fVar16;
   
   pdVar8 = DCONST_DVARFLT_aim_slowdown_prioritization_dist_prop;
-  if (param_1 == (AimAssistGlobals *)0x0) {
+  if (aaGlob == (AimAssistGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x32e,
                        ASSERT_TYPE_ASSERT,"(aaGlob)","%s");
   }
-  if (param_2 == (AimScreenTarget *)0x0) {
+  if (screenTarget == (AimScreenTarget *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x32f,
                        ASSERT_TYPE_ASSERT,"(screenTarget)","%s");
   }
-  if (0x20 < (uint)param_1->maxTargetCount) {
+  if (0x20 < (uint)aaGlob->maxTargetCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x332,
                        ASSERT_TYPE_ASSERT,
@@ -1971,15 +1974,15 @@ void __cdecl AimAssist_AddToTargetList(AimAssistGlobals *param_1,AimScreenTarget
       if (DCONST_DVARMPFLT_aim_slowdown_prioritization_crosshair_dist_prop != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread
                   (DCONST_DVARMPFLT_aim_slowdown_prioritization_crosshair_dist_prop);
-        iVar12 = (param_1->aaSharedGlob).screenTargetCount;
+        iVar12 = (aaGlob->aaSharedGlob).screenTargetCount;
         iVar13 = 0;
         fVar14 = (fVar14 + (pdVar9->current).value) * (fVar16 + fVar14) - fVar14;
         if (0 < iVar12) {
           do {
             iVar10 = (iVar12 + iVar13) / 2;
             iVar11 = AimAssist_CompareTargets
-                               (param_2,(param_1->aaSharedGlob).screenTargets + iVar10,fVar15,fVar14
-                               );
+                               (screenTarget,(aaGlob->aaSharedGlob).screenTargets + iVar10,fVar15,
+                                fVar14);
             if (iVar11 < 1) {
               iVar13 = iVar10 + 1;
               iVar10 = iVar12;
@@ -1987,39 +1990,39 @@ void __cdecl AimAssist_AddToTargetList(AimAssistGlobals *param_1,AimScreenTarget
             iVar12 = iVar10;
           } while (iVar13 < iVar12);
         }
-        if (iVar13 < param_1->maxTargetCount) {
-          iVar12 = (param_1->aaSharedGlob).screenTargetCount;
-          if (iVar12 == param_1->maxTargetCount) {
+        if (iVar13 < aaGlob->maxTargetCount) {
+          iVar12 = (aaGlob->aaSharedGlob).screenTargetCount;
+          if (iVar12 == aaGlob->maxTargetCount) {
             iVar12 = iVar12 + -1;
-            (param_1->aaSharedGlob).screenTargetCount = iVar12;
+            (aaGlob->aaSharedGlob).screenTargetCount = iVar12;
           }
-          _Src = (param_1->aaSharedGlob).screenTargets + iVar13;
-          memmove((param_1->aaSharedGlob).screenTargets + (iVar13 + 1),_Src,
+          _Src = (aaGlob->aaSharedGlob).screenTargets + iVar13;
+          memmove((aaGlob->aaSharedGlob).screenTargets + (iVar13 + 1),_Src,
                   (longlong)(iVar12 - iVar13) * 0x48);
-          uVar2 = *(undefined8 *)((longlong)&param_2->clipMins + 4);
-          uVar3 = *(undefined8 *)((longlong)&param_2->clipMaxs + 4);
-          uVar4 = *(undefined8 *)((longlong)&param_2->aimPos + 4);
-          *(undefined8 *)_Src = *(undefined8 *)param_2;
+          uVar2 = *(undefined8 *)((longlong)&screenTarget->clipMins + 4);
+          uVar3 = *(undefined8 *)((longlong)&screenTarget->clipMaxs + 4);
+          uVar4 = *(undefined8 *)((longlong)&screenTarget->aimPos + 4);
+          *(undefined8 *)_Src = *(undefined8 *)screenTarget;
           *(undefined8 *)((longlong)&_Src->clipMins + 4) = uVar2;
           *(undefined8 *)((longlong)&_Src->clipMaxs + 4) = uVar3;
           *(undefined8 *)((longlong)&_Src->aimPos + 4) = uVar4;
-          uVar2 = *(undefined8 *)((longlong)&param_2->velocity + 8);
-          fVar15 = param_2->previousHeight;
-          fVar14 = param_2->distSqr;
-          fVar16 = param_2->crosshairDistSqr;
-          AVar5 = param_2->flags;
-          uVar6 = *(undefined3 *)&param_2->field_0x3d;
-          *(undefined8 *)&_Src->velocity = *(undefined8 *)&param_2->velocity;
+          uVar2 = *(undefined8 *)((longlong)&screenTarget->velocity + 8);
+          fVar15 = screenTarget->previousHeight;
+          fVar14 = screenTarget->distSqr;
+          fVar16 = screenTarget->crosshairDistSqr;
+          AVar5 = screenTarget->flags;
+          uVar6 = *(undefined3 *)&screenTarget->field_0x3d;
+          *(undefined8 *)&_Src->velocity = *(undefined8 *)&screenTarget->velocity;
           *(undefined8 *)((longlong)&_Src->velocity + 8) = uVar2;
           _Src->previousHeight = fVar15;
           _Src->distSqr = fVar14;
           _Src->crosshairDistSqr = fVar16;
           _Src->flags = AVar5;
           *(undefined3 *)&_Src->field_0x3d = uVar6;
-          sVar7 = param_2->tag;
-          _Src->isCharacter = param_2->isCharacter;
+          sVar7 = screenTarget->tag;
+          _Src->isCharacter = screenTarget->isCharacter;
           _Src->tag = sVar7;
-          piVar1 = &(param_1->aaSharedGlob).screenTargetCount;
+          piVar1 = &(aaGlob->aaSharedGlob).screenTargetCount;
           *piVar1 = *piVar1 + 1;
         }
         return;
@@ -2059,25 +2062,25 @@ void __cdecl AimAssist_AddToTargetList(AimAssistGlobals *param_1,AimScreenTarget
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 int __cdecl
-AimAssist_GetTagPos(LocalClientNum_t param_1,centity_t *param_2,scr_string_t param_3,vec3_t *param_4
-                   )
+AimAssist_GetTagPos(LocalClientNum_t localClientNum,centity_t *cent,scr_string_t tagName,
+                   vec3_t *outPos)
 
 {
   int iVar1;
-  DObj *pDVar2;
+  DObj *obj;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x356,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  pDVar2 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if (pDVar2 != (DObj *)0x0) {
-    iVar1 = CG_DObjGetWorldTagPos(&param_2->pose,pDVar2,param_3,param_4);
+  obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if (obj != (DObj *)0x0) {
+    iVar1 = CG_DObjGetWorldTagPos(&cent->pose,obj,tagName,outPos);
     if (iVar1 != 0) {
       return 1;
     }
-    SL_ConvertToString(param_3);
+    SL_ConvertToString(tagName);
     Com_Printf(0x12,"AimAssist_GetTagPos: Cannot find tag [%s] on entity %i.\n");
   }
   return 0;
@@ -2114,23 +2117,23 @@ AimAssist_GetTagPos(LocalClientNum_t param_1,centity_t *param_2,scr_string_t par
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 bool __cdecl
-AimAssist_IsTargetVisible(LocalClientNum_t param_1,centity_t *param_2,scr_string_t param_3)
+AimAssist_IsTargetVisible(LocalClientNum_t localClientNum,centity_t *targetEnt,scr_string_t visBone)
 
 {
   RefdefView *pRVar1;
-  Physics_WorldId PVar2;
-  bool bVar3;
-  int iVar4;
+  Physics_WorldId worldId;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  DObj *pDVar7;
-  cg_t *pcVar8;
+  DObj *obj;
+  cg_t *pcVar6;
   HavokPhysics_CollisionQueryResult *this;
-  hkMemoryAllocator *phVar9;
-  longlong lVar10;
-  RefdefViewOrg *pRVar11;
-  vec3_t *pvVar12;
-  float fVar13;
+  hkMemoryAllocator *phVar7;
+  longlong lVar8;
+  RefdefViewOrg *pRVar9;
+  vec3_t *pvVar10;
+  float fVar11;
   vec3_t local_b8;
   vec3_t local_a8;
   undefined1 local_98 [16];
@@ -2145,66 +2148,66 @@ AimAssist_IsTargetVisible(LocalClientNum_t param_1,centity_t *param_2,scr_string
   
   local_38 = 0xfffffffffffffffe;
   Profile_Begin(0x2b);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x370,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (targetEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x371,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  if (param_3 == 0) {
+  if (visBone == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x373,
                        ASSERT_TYPE_ASSERT,"(visBone != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  pDVar7 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if (pDVar7 == (DObj *)0x0) {
+  obj = Com_GetClientDObj((int)(targetEnt->nextState).number,localClientNum);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x377,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  iVar4 = CG_DObjGetWorldTagPos(&param_2->pose,pDVar7,param_3,&local_a8);
-  if (iVar4 == 0) {
+  iVar3 = CG_DObjGetWorldTagPos(&targetEnt->pose,obj,visBone,&local_a8);
+  if (iVar3 == 0) {
     Profile_EndInternal((double *)0x0);
-    bVar3 = false;
+    bVar2 = false;
   }
   else {
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    pRVar1 = &(pcVar8->refdef).view;
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+    pRVar1 = &(pcVar6->refdef).view;
     if (pRVar1 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                          ASSERT_TYPE_ASSERT,"(refdefView)","%s");
     }
-    uVar6 = (pcVar8->refdef).view.refdefViewOrg_aab;
-    pRVar11 = &(pcVar8->refdef).view.org;
-    if (pRVar11 == (RefdefViewOrg *)0x0) {
+    uVar5 = (pcVar6->refdef).view.refdefViewOrg_aab;
+    pRVar9 = &(pcVar6->refdef).view.org;
+    if (pRVar9 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                          ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
     }
-    uVar5 = (uint)pRVar11 ^ uVar6;
-    local_b8.v[0] = (float)((uVar5 + 2) * uVar5 ^ (uint)(pRVar11->org).v[0]);
-    iVar4 = (int)pRVar1;
-    uVar5 = iVar4 + 0xcU ^ uVar6;
-    local_b8.v[1] = (float)((uVar5 + 2) * uVar5 ^ (uint)(pcVar8->refdef).view.org.org.v[1]);
-    uVar6 = iVar4 + 0x10U ^ uVar6;
-    local_b8.v[2] = (float)((uint)(pcVar8->refdef).view.org.org.v[2] ^ (uVar6 + 2) * uVar6);
-    iVar4 = (pcVar8->predictedPlayerState).vehicleState.entity;
-    if (iVar4 == 0x7ff) {
-      iVar4 = (pcVar8->predictedPlayerState).clientNum;
+    uVar4 = (uint)pRVar9 ^ uVar5;
+    local_b8.v[0] = (float)((uVar4 + 2) * uVar4 ^ (uint)(pRVar9->org).v[0]);
+    iVar3 = (int)pRVar1;
+    uVar4 = iVar3 + 0xcU ^ uVar5;
+    local_b8.v[1] = (float)((uVar4 + 2) * uVar4 ^ (uint)(pcVar6->refdef).view.org.org.v[1]);
+    uVar5 = iVar3 + 0x10U ^ uVar5;
+    local_b8.v[2] = (float)((uint)(pcVar6->refdef).view.org.org.v[2] ^ (uVar5 + 2) * uVar5);
+    iVar3 = (pcVar6->predictedPlayerState).vehicleState.entity;
+    if (iVar3 == 0x7ff) {
+      iVar3 = (pcVar6->predictedPlayerState).clientNum;
     }
     HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_98,2,0);
     HavokPhysics_IgnoreBodies::SetIgnoreEntity
-              ((HavokPhysics_IgnoreBodies *)local_98,0,(int)(param_2->nextState).number,true,true,
+              ((HavokPhysics_IgnoreBodies *)local_98,0,(int)(targetEnt->nextState).number,true,true,
                false,true,true);
     HavokPhysics_IgnoreBodies::SetIgnoreEntity
-              ((HavokPhysics_IgnoreBodies *)local_98,1,iVar4,true,true,false,true,true);
+              ((HavokPhysics_IgnoreBodies *)local_98,1,iVar3,true,true,false,true,true);
     local_67 = true;
     local_60.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
     local_60.collisionBuffer = 0.0;
@@ -2214,49 +2217,49 @@ AimAssist_IsTargetVisible(LocalClientNum_t param_1,centity_t *param_2,scr_string
     local_60.disableBackFacingTriangleHits = true;
     local_60.contents = 0x808903;
     local_60.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_98;
-    PVar2 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-    this = PhysicsQuery_GetAnyResult(PVar2);
+    worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+    this = PhysicsQuery_GetAnyResult(worldId);
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x395,
                          ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    Physics_Raycast(PVar2,&local_b8,&local_a8,&local_60,this);
-    bVar3 = HavokPhysics_CollisionQueryResult::HasHit(this);
-    if (bVar3) {
+    Physics_Raycast(worldId,&local_b8,&local_a8,&local_60,this);
+    bVar2 = HavokPhysics_CollisionQueryResult::HasHit(this);
+    if (bVar2) {
       Profile_EndInternal((double *)0x0);
-      bVar3 = false;
+      bVar2 = false;
     }
     else {
-      fVar13 = FX_GetClientVisibility(param_1,&local_b8,&local_a8);
-      bVar3 = 0.0001 <= fVar13;
+      fVar11 = FX_GetClientVisibility(localClientNum,&local_b8,&local_a8);
+      bVar2 = 0.0001 <= fVar11;
       Profile_EndInternal((double *)0x0);
     }
-    phVar9 = hkMemHeapAllocator();
+    phVar7 = hkMemHeapAllocator();
     local_78 = 0;
     if (-1 < (int)local_74) {
-      hkMemoryAllocator::bufFree2(phVar9,local_80,4,local_74 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar7,local_80,4,local_74 & 0x3fffffff);
     }
     local_80 = (void *)0x0;
     local_74 = 0x80000000;
-    phVar9 = hkMemHeapAllocator();
+    phVar7 = hkMemHeapAllocator();
     local_88 = 0;
     if (-1 < (int)local_84) {
-      hkMemoryAllocator::bufFree2(phVar9,(void *)local_98._8_8_,8,local_84 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar7,(void *)local_98._8_8_,8,local_84 & 0x3fffffff);
     }
   }
-  pvVar12 = &local_a8;
-  for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-    *(undefined1 *)pvVar12 = 0;
-    pvVar12 = (vec3_t *)((longlong)pvVar12 + 1);
+  pvVar10 = &local_a8;
+  for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+    *(undefined1 *)pvVar10 = 0;
+    pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
   }
-  pvVar12 = &local_b8;
-  for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-    *(undefined1 *)pvVar12 = 0;
-    pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+  pvVar10 = &local_b8;
+  for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+    *(undefined1 *)pvVar10 = 0;
+    pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -2288,23 +2291,23 @@ AimAssist_IsTargetVisible(LocalClientNum_t param_1,centity_t *param_2,scr_string
 
 bool __cdecl
 AimAssist_GetTargetTagBounds
-          (LocalClientNum_t param_1,centity_t *param_2,XModel *param_3,uchar param_4,Bounds *param_5
-          )
+          (LocalClientNum_t localClientNum,centity_t *targetEnt,XModel *model,
+          uchar aimAssistBoneIndex,Bounds *outBox)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
-  scr_string_t sVar4;
-  int iVar5;
-  DObj *pDVar6;
-  vec4_t *pvVar7;
-  longlong lVar8;
-  XBoneInfo *pXVar9;
-  vec3_t *pvVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
+  scr_string_t name;
+  int iVar4;
+  DObj *obj;
+  vec4_t *quat;
+  longlong lVar5;
+  XBoneInfo *pXVar6;
+  vec3_t *pvVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
   undefined1 auStackY_158 [32];
   byte local_128;
   byte local_127 [7];
@@ -2315,74 +2318,74 @@ AimAssist_GetTargetTagBounds
   
   local_110 = 0xfffffffffffffffe;
   local_e0[0].bounds.halfSize._4_8_ = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == (centity_t *)0x0) {
+  if (targetEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x3ac,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  if (param_5 == (Bounds *)0x0) {
+  if (outBox == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x3ad,
                        ASSERT_TYPE_ASSERT,"(outBox)","%s");
   }
-  sVar4 = param_3->aimAssistBones[param_4];
-  *(undefined8 *)&param_5->midPoint = 0;
-  (param_5->midPoint).v[2] = 0.0;
-  (param_5->halfSize).v[0] = -3.4028235e+38;
-  (param_5->halfSize).v[1] = -3.4028235e+38;
-  (param_5->halfSize).v[2] = -3.4028235e+38;
-  pDVar6 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if (pDVar6 != (DObj *)0x0) {
+  name = model->aimAssistBones[aimAssistBoneIndex];
+  *(undefined8 *)&outBox->midPoint = 0;
+  (outBox->midPoint).v[2] = 0.0;
+  (outBox->halfSize).v[0] = -3.4028235e+38;
+  (outBox->halfSize).v[1] = -3.4028235e+38;
+  (outBox->halfSize).v[2] = -3.4028235e+38;
+  obj = Com_GetClientDObj((int)(targetEnt->nextState).number,localClientNum);
+  if (obj != (DObj *)0x0) {
     local_127[0] = 0xfe;
-    iVar5 = XModelGetBoneIndex(param_3,sVar4,0,local_127);
-    if (iVar5 != 0) {
+    iVar4 = XModelGetBoneIndex(model,name,0,local_127);
+    if (iVar4 != 0) {
       local_128 = 0xfe;
-      DObjGetModelBoneIndex(pDVar6,param_3->name,sVar4,&local_128);
-      pvVar7 = &CG_DObjGetLocalBoneMatrix(&param_2->pose,pDVar6,(uint)local_128)->quat;
-      if (pvVar7 == (vec4_t *)0x0) {
+      DObjGetModelBoneIndex(obj,model->name,name,&local_128);
+      quat = &CG_DObjGetLocalBoneMatrix(&targetEnt->pose,obj,(uint)local_128)->quat;
+      if (quat == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x3c0,
                            ASSERT_TYPE_ASSERT,"(mat)","%s");
       }
-      fVar13 = (g_activeRefDef->viewOffset).v[0] + pvVar7[1].v[0];
-      fVar12 = (g_activeRefDef->viewOffset).v[1] + *(float *)((longlong)pvVar7 + 0x14);
-      fVar11 = (g_activeRefDef->viewOffset).v[2] + *(float *)((longlong)pvVar7 + 0x18);
-      CG_GetPoseOrigin(&param_2->pose,&local_120);
-      fVar13 = fVar13 - local_120.v[0];
-      fVar12 = fVar12 - local_120.v[1];
-      fVar11 = fVar11 - local_120.v[2];
-      QuatToAxis(pvVar7,&local_108);
-      pXVar9 = param_3->boneInfo + local_127[0];
-      if ((XBoneInfo *)param_5 != pXVar9) {
-        if (pXVar9 != local_e0) {
-          fVar1 = (pXVar9->bounds).midPoint.v[1];
-          fVar2 = (pXVar9->bounds).midPoint.v[0];
-          fVar3 = (pXVar9->bounds).midPoint.v[2];
-          (param_5->midPoint).v[0] =
+      fVar10 = (g_activeRefDef->viewOffset).v[0] + quat[1].v[0];
+      fVar9 = (g_activeRefDef->viewOffset).v[1] + *(float *)((longlong)quat + 0x14);
+      fVar8 = (g_activeRefDef->viewOffset).v[2] + *(float *)((longlong)quat + 0x18);
+      CG_GetPoseOrigin(&targetEnt->pose,&local_120);
+      fVar10 = fVar10 - local_120.v[0];
+      fVar9 = fVar9 - local_120.v[1];
+      fVar8 = fVar8 - local_120.v[2];
+      QuatToAxis(quat,&local_108);
+      pXVar6 = model->boneInfo + local_127[0];
+      if ((XBoneInfo *)outBox != pXVar6) {
+        if (pXVar6 != local_e0) {
+          fVar1 = (pXVar6->bounds).midPoint.v[1];
+          fVar2 = (pXVar6->bounds).midPoint.v[0];
+          fVar3 = (pXVar6->bounds).midPoint.v[2];
+          (outBox->midPoint).v[0] =
                fVar2 * (float)local_108._0_4_ + fVar1 * (float)local_108._12_4_ +
-               fVar3 * (float)local_108._24_4_ + fVar13;
-          (param_5->midPoint).v[1] =
+               fVar3 * (float)local_108._24_4_ + fVar10;
+          (outBox->midPoint).v[1] =
                fVar2 * (float)local_108._4_4_ + fVar1 * (float)local_108._16_4_ +
-               fVar3 * (float)local_108._28_4_ + fVar12;
-          (param_5->midPoint).v[2] =
+               fVar3 * (float)local_108._28_4_ + fVar9;
+          (outBox->midPoint).v[2] =
                fVar2 * (float)local_108._8_4_ + fVar1 * (float)local_108._20_4_ +
-               fVar3 * (float)local_108._32_4_ + fVar11;
-          (param_5->halfSize).v[0] =
-               ABS((float)local_108._12_4_) * (pXVar9->bounds).halfSize.v[1] +
-               ABS((float)local_108._0_4_) * (pXVar9->bounds).halfSize.v[0] +
-               ABS((float)local_108._24_4_) * (pXVar9->bounds).halfSize.v[2];
-          (param_5->halfSize).v[1] =
-               ABS((float)local_108._16_4_) * (pXVar9->bounds).halfSize.v[1] +
-               ABS((float)local_108._4_4_) * (pXVar9->bounds).halfSize.v[0] +
-               ABS((float)local_108._28_4_) * (pXVar9->bounds).halfSize.v[2];
-          (param_5->halfSize).v[2] =
-               ABS((float)local_108._20_4_) * (pXVar9->bounds).halfSize.v[1] +
-               ABS((float)local_108._8_4_) * (pXVar9->bounds).halfSize.v[0] +
-               ABS((float)local_108._32_4_) * (pXVar9->bounds).halfSize.v[2];
-          pvVar10 = &local_120;
-          for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-            *(undefined1 *)pvVar10 = 0;
-            pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+               fVar3 * (float)local_108._32_4_ + fVar8;
+          (outBox->halfSize).v[0] =
+               ABS((float)local_108._12_4_) * (pXVar6->bounds).halfSize.v[1] +
+               ABS((float)local_108._0_4_) * (pXVar6->bounds).halfSize.v[0] +
+               ABS((float)local_108._24_4_) * (pXVar6->bounds).halfSize.v[2];
+          (outBox->halfSize).v[1] =
+               ABS((float)local_108._16_4_) * (pXVar6->bounds).halfSize.v[1] +
+               ABS((float)local_108._4_4_) * (pXVar6->bounds).halfSize.v[0] +
+               ABS((float)local_108._28_4_) * (pXVar6->bounds).halfSize.v[2];
+          (outBox->halfSize).v[2] =
+               ABS((float)local_108._20_4_) * (pXVar6->bounds).halfSize.v[1] +
+               ABS((float)local_108._8_4_) * (pXVar6->bounds).halfSize.v[0] +
+               ABS((float)local_108._32_4_) * (pXVar6->bounds).halfSize.v[2];
+          pvVar7 = &local_120;
+          for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+            *(undefined1 *)pvVar7 = 0;
+            pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
           }
           return true;
         }
@@ -2401,16 +2404,16 @@ AimAssist_GetTargetTagBounds
 
 // 140F914C0  AimAssistCalcPointCacheCompare  (aim_assist/aim_assist.cpp:986)
 
-int __cdecl AimAssistCalcPointCacheCompare(void *param_1,void *param_2)
+int __cdecl AimAssistCalcPointCacheCompare(void *c1,void *c2)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = *(float *)((longlong)param_1 + 0xc) * *(float *)((longlong)param_1 + 0xc) +
-          *(float *)((longlong)param_1 + 0x10) * *(float *)((longlong)param_1 + 0x10);
-  fVar2 = *(float *)((longlong)param_2 + 0xc) * *(float *)((longlong)param_2 + 0xc) +
-          *(float *)((longlong)param_2 + 0x10) * *(float *)((longlong)param_2 + 0x10);
+  fVar1 = *(float *)((longlong)c1 + 0xc) * *(float *)((longlong)c1 + 0xc) +
+          *(float *)((longlong)c1 + 0x10) * *(float *)((longlong)c1 + 0x10);
+  fVar2 = *(float *)((longlong)c2 + 0xc) * *(float *)((longlong)c2 + 0xc) +
+          *(float *)((longlong)c2 + 0x10) * *(float *)((longlong)c2 + 0x10);
   if (fVar1 < fVar2) {
     return -1;
   }
@@ -2421,7 +2424,7 @@ int __cdecl AimAssistCalcPointCacheCompare(void *param_1,void *param_2)
 // 140F9A2F0  AimAssist_GetBoundsFromTarget  (aim_assist/aim_assist.cpp:1001)
 // global DCONST_DVARMPFLT_aim_boundsOffsetScale 15114ef50 HighGlobal dvar_t * (8)
 
-float __cdecl AimAssist_GetBoundsFromTarget(AimTarget *param_1,Bounds *param_2)
+float __cdecl AimAssist_GetBoundsFromTarget(AimTarget *target,Bounds *outBounds)
 
 {
   float fVar1;
@@ -2430,21 +2433,21 @@ float __cdecl AimAssist_GetBoundsFromTarget(AimTarget *param_1,Bounds *param_2)
   dvar_t *pdVar4;
   float fVar5;
   
-  if (param_1 == (AimTarget *)0x0) {
+  if (target == (AimTarget *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x3ea,
                        ASSERT_TYPE_ASSERT,"(target)","%s");
   }
-  if (param_2 == (Bounds *)0x0) {
+  if (outBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x3eb,
                        ASSERT_TYPE_ASSERT,"(outBounds)","%s");
   }
-  uVar3 = *(undefined8 *)((longlong)&(param_1->box).midPoint + 8);
-  *(undefined8 *)&param_2->midPoint = *(undefined8 *)&(param_1->box).midPoint;
-  *(undefined8 *)((longlong)&param_2->midPoint + 8) = uVar3;
-  *(undefined8 *)((longlong)&param_2->halfSize + 4) =
-       *(undefined8 *)((longlong)&(param_1->box).halfSize + 4);
+  uVar3 = *(undefined8 *)((longlong)&(target->box).midPoint + 8);
+  *(undefined8 *)&outBounds->midPoint = *(undefined8 *)&(target->box).midPoint;
+  *(undefined8 *)((longlong)&outBounds->midPoint + 8) = uVar3;
+  *(undefined8 *)((longlong)&outBounds->halfSize + 4) =
+       *(undefined8 *)((longlong)&(target->box).halfSize + 4);
   pdVar4 = DCONST_DVARMPFLT_aim_boundsOffsetScale;
   fVar5 = 0.0;
   if (DCONST_DVARMPFLT_aim_boundsOffsetScale == (dvar_t *)0x0) {
@@ -2455,10 +2458,10 @@ float __cdecl AimAssist_GetBoundsFromTarget(AimTarget *param_1,Bounds *param_2)
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_aim_boundsOffsetScale);
   fVar1 = (pdVar4->current).value;
   if (0.001 < fVar1) {
-    fVar2 = (param_2->halfSize).v[2];
-    (param_2->halfSize).v[2] = fVar1 * fVar2;
-    (param_2->midPoint).v[2] = fVar1 * (param_2->midPoint).v[2];
-    fVar1 = fVar2 * 2.0 - (param_2->halfSize).v[2] * 2.0;
+    fVar2 = (outBounds->halfSize).v[2];
+    (outBounds->halfSize).v[2] = fVar1 * fVar2;
+    (outBounds->midPoint).v[2] = fVar1 * (outBounds->midPoint).v[2];
+    fVar1 = fVar2 * 2.0 - (outBounds->halfSize).v[2] * 2.0;
     if (fVar1 < fVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x3fe,
@@ -2504,27 +2507,28 @@ float __cdecl AimAssist_GetBoundsFromTarget(AimTarget *param_1,Bounds *param_2)
 
 int __cdecl
 AimAssist_CalcAimPos
-          (LocalClientNum_t param_1,AimAssistGlobals *param_2,centity_t *param_3,AimTarget *param_4,
-          tmat43_t<vec3_t> *param_5,vec3_t *param_6,vec3_t *param_7,scr_string_t *param_8)
+          (LocalClientNum_t localClientNum,AimAssistGlobals *aaGlob,centity_t *targetEnt,
+          AimTarget *target,tmat43_t<vec3_t> *entMtx,vec3_t *outAimPos,vec3_t *outAimScreenPos,
+          scr_string_t *tag)
 
 {
   undefined1 *puVar1;
-  XModel *pXVar2;
-  float fVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  undefined8 uVar6;
-  cg_t *pcVar7;
-  ulonglong uVar8;
-  longlong lVar9;
-  byte bVar10;
-  uint uVar11;
-  scr_string_t sVar12;
-  scr_string_t *psVar13;
-  vec3_t *pvVar14;
+  XModel *model;
+  float fVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  undefined8 uVar5;
+  cg_t *pcVar6;
+  ulonglong uVar7;
+  longlong lVar8;
+  byte aimAssistBoneIndex;
+  uint uVar9;
+  scr_string_t tagName;
+  scr_string_t *psVar10;
+  vec3_t *pvVar11;
   ulonglong _NumOfElements;
-  float fVar15;
-  float fVar16;
+  float fVar12;
+  float fVar13;
   undefined1 auStackY_288 [32];
   uint local_244;
   vec3_t local_240;
@@ -2549,144 +2553,145 @@ AimAssist_CalcAimPos
   
   local_208 = 0xfffffffffffffffe;
   local_88 = __security_cookie ^ (ulonglong)auStackY_288;
-  local_1e8._0_8_ = param_5;
-  local_220 = param_6;
-  local_218 = param_7;
-  local_230 = param_8;
-  local_210 = param_2;
-  if (param_3 == (centity_t *)0x0) {
+  local_1e8._0_8_ = entMtx;
+  local_220 = outAimPos;
+  local_218 = outAimScreenPos;
+  local_230 = tag;
+  local_210 = aaGlob;
+  if (targetEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x409,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  if (param_4 == (AimTarget *)0x0) {
+  if (target == (AimTarget *)0x0) {
     return 0;
   }
-  AimAssist_GetBoundsFromTarget(param_4,(Bounds *)&local_200._s_1);
-  bVar5 = BG_IsCharacterEntity(&param_3->nextState);
-  if (!bVar5) {
-    puVar1 = &(param_3->nextState).lerp.apos.field_0xc;
+  AimAssist_GetBoundsFromTarget(target,(Bounds *)&local_200._s_1);
+  bVar4 = BG_IsCharacterEntity(&targetEnt->nextState);
+  if (!bVar4) {
+    puVar1 = &(targetEnt->nextState).lerp.apos.field_0xc;
     local_1e8._0_8_ = *(undefined8 *)puVar1;
-    local_1e8.v[2] = (float)*(undefined4 *)&(param_3->nextState).lerp.apos.field_0x14;
+    local_1e8.v[2] = (float)*(undefined4 *)&(targetEnt->nextState).lerp.apos.field_0x14;
     if ((*(float *)puVar1 != 0.0) || (local_1e8.v[2] != 0.0)) {
       AnglesToAxis(&local_1e8,(tmat33_t<vec3_t> *)local_1d8);
-      fVar15 = local_200.v[2] * (float)local_1d8._24_4_;
-      fVar16 = local_200.v[0] * (float)local_1d8._4_4_;
-      fVar3 = local_200.v[2] * (float)local_1d8._28_4_;
+      fVar12 = local_200.v[2] * (float)local_1d8._24_4_;
+      fVar13 = local_200.v[0] * (float)local_1d8._4_4_;
+      fVar2 = local_200.v[2] * (float)local_1d8._28_4_;
       local_200.v[2] =
            local_200.v[1] * (float)local_1d8._20_4_ + local_200.v[0] * (float)local_1d8._8_4_ +
            local_200.v[2] * (float)local_1d8._32_4_;
       local_200.v[0] =
            local_200.v[1] * (float)local_1d8._12_4_ + local_200.v[0] * (float)local_1d8._0_4_ +
-           fVar15;
-      local_200.v[1] = local_200.v[1] * (float)local_1d8._16_4_ + fVar16 + fVar3;
+           fVar12;
+      local_200.v[1] = local_200.v[1] * (float)local_1d8._16_4_ + fVar13 + fVar2;
     }
-    CG_GetPoseOrigin(&param_3->pose,&local_240);
-    param_6->v[0] = local_200.v[0] + local_240.v[0];
-    param_6->v[1] = local_200.v[1] + local_240.v[1];
-    param_6->v[2] = local_200.v[2] + local_240.v[2];
-    AimAssist_XfmWorldPointToClipSpace(param_2,param_6,param_7);
+    CG_GetPoseOrigin(&targetEnt->pose,&local_240);
+    outAimPos->v[0] = local_200.v[0] + local_240.v[0];
+    outAimPos->v[1] = local_200.v[1] + local_240.v[1];
+    outAimPos->v[2] = local_200.v[2] + local_240.v[2];
+    AimAssist_XfmWorldPointToClipSpace(aaGlob,outAimPos,outAimScreenPos);
     *local_230 = 0;
-    pvVar14 = &local_240;
-    for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-      *(undefined1 *)pvVar14 = 0;
-      pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
+    pvVar11 = &local_240;
+    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+      *(undefined1 *)pvVar11 = 0;
+      pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
     }
     return 1;
   }
-  uVar8 = 0;
-  uVar6 = Com_GetClientDObj((int)(param_3->nextState).number,param_1);
-  pdVar4 = DCONST_DVARFLT_aim_autoaim_bone_dist_ratio;
-  fVar15 = SQRT(param_4->worldDistSqr);
-  fVar16 = SQRT((ABS(local_200.v[1]) + local_1f0) * (ABS(local_200.v[1]) + local_1f0) +
+  uVar7 = 0;
+  uVar5 = Com_GetClientDObj((int)(targetEnt->nextState).number,localClientNum);
+  pdVar3 = DCONST_DVARFLT_aim_autoaim_bone_dist_ratio;
+  fVar12 = SQRT(target->worldDistSqr);
+  fVar13 = SQRT((ABS(local_200.v[1]) + local_1f0) * (ABS(local_200.v[1]) + local_1f0) +
                 (ABS(local_200.v[0]) + local_1f4) * (ABS(local_200.v[0]) + local_1f4) +
                 (ABS(local_200.v[2]) + local_1ec) * (ABS(local_200.v[2]) + local_1ec));
-  local_240._0_8_ = uVar6;
+  local_240._0_8_ = uVar5;
   if (DCONST_DVARFLT_aim_autoaim_bone_dist_ratio == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_autoaim_bone_dist_ratio);
-  if ((pdVar4->current).value < fVar16 / fVar15) {
-    _NumOfElements = uVar8;
-    if (((DObj *)uVar6 != (DObj *)0x0) &&
-       (local_244 = 0, _NumOfElements = 0, ((DObj *)uVar6)->numModels != '\0')) {
+  if ((pdVar3->current).value < fVar13 / fVar12) {
+    _NumOfElements = uVar7;
+    if (((DObj *)uVar5 != (DObj *)0x0) &&
+       (local_244 = 0, _NumOfElements = 0, ((DObj *)uVar5)->numModels != '\0')) {
       local_228 = 0;
-      _NumOfElements = uVar8;
+      _NumOfElements = uVar7;
       do {
-        pXVar2 = *(XModel **)(local_228 + (longlong)((DObj *)uVar6)->models);
-        bVar10 = 0;
-        uVar11 = (uint)uVar8;
-        if (pXVar2->numAimAssistBones != '\0') {
+        model = *(XModel **)(local_228 + (longlong)((DObj *)uVar5)->models);
+        aimAssistBoneIndex = 0;
+        uVar9 = (uint)uVar7;
+        if (model->numAimAssistBones != '\0') {
           do {
-            if (((((uint)_NumOfElements < 10) && (pXVar2->aimAssistBones[bVar10] != 0)) &&
-                (bVar5 = AimAssist_GetTargetTagBounds
-                                   (param_1,param_3,pXVar2,bVar10,(Bounds *)&local_200._s_1), bVar5)
-                ) && (bVar5 = AimAssist_ConvertToClipBounds
-                                        (param_2,(Bounds *)&local_200._s_1,
-                                         (tmat43_t<vec3_t> *)local_1e8._0_8_,
-                                         (ExtentBounds *)local_1d8), bVar5)) {
-              AimAssist_GetTagPos(param_1,param_3,pXVar2->aimAssistBones[bVar10],
-                                  (vec3_t *)(local_1a8 + _NumOfElements * 0x1c));
-              param_2 = local_210;
+            if (((((uint)_NumOfElements < 10) && (model->aimAssistBones[aimAssistBoneIndex] != 0))
+                && (bVar4 = AimAssist_GetTargetTagBounds
+                                      (localClientNum,targetEnt,model,aimAssistBoneIndex,
+                                       (Bounds *)&local_200._s_1), bVar4)) &&
+               (bVar4 = AimAssist_ConvertToClipBounds
+                                  (aaGlob,(Bounds *)&local_200._s_1,
+                                   (tmat43_t<vec3_t> *)local_1e8._0_8_,(ExtentBounds *)local_1d8),
+               bVar4)) {
+              AimAssist_GetTagPos(localClientNum,targetEnt,model->aimAssistBones[aimAssistBoneIndex]
+                                  ,(vec3_t *)(local_1a8 + _NumOfElements * 0x1c));
+              aaGlob = local_210;
               AimAssist_XfmWorldPointToClipSpace
                         (local_210,(vec3_t *)(local_1a8 + _NumOfElements * 0x1c),
                          (vec3_t *)(auStack_19c + _NumOfElements * 0x1c));
-              local_190[_NumOfElements * 7] = pXVar2->aimAssistBones[bVar10];
+              local_190[_NumOfElements * 7] = model->aimAssistBones[aimAssistBoneIndex];
               _NumOfElements = (ulonglong)((uint)_NumOfElements + 1);
             }
-            bVar10 = bVar10 + 1;
-            uVar6 = local_240._0_8_;
-            uVar11 = local_244;
-          } while (bVar10 < pXVar2->numAimAssistBones);
+            aimAssistBoneIndex = aimAssistBoneIndex + 1;
+            uVar5 = local_240._0_8_;
+            uVar9 = local_244;
+          } while (aimAssistBoneIndex < model->numAimAssistBones);
         }
-        local_244 = uVar11 + 1;
-        uVar8 = (ulonglong)local_244;
+        local_244 = uVar9 + 1;
+        uVar7 = (ulonglong)local_244;
         local_228 = local_228 + 8;
-      } while ((int)local_244 < (int)(uint)((DObj *)uVar6)->numModels);
+      } while ((int)local_244 < (int)(uint)((DObj *)uVar5)->numModels);
     }
-    uVar8 = 0;
+    uVar7 = 0;
     qsort(local_1a8,_NumOfElements,0x1c,AimAssistCalcPointCacheCompare);
     if ((uint)_NumOfElements != 0) {
-      psVar13 = local_190;
+      psVar10 = local_190;
       do {
-        bVar5 = AimAssist_IsTargetVisible(param_1,param_3,*psVar13);
-        if (bVar5) {
-          lVar9 = uVar8 * 0x1c;
-          local_220->v[0] = *(float *)(local_1a8 + lVar9);
-          local_220->v[1] = *(float *)(local_1a8 + lVar9 + 4);
-          local_220->v[2] = (&fStack_1a0)[uVar8 * 7];
-          local_218->v[0] = *(float *)(auStack_19c + lVar9);
-          local_218->v[1] = *(float *)(auStack_19c + lVar9 + 4);
-          local_218->v[2] = (&fStack_194)[uVar8 * 7];
-          *local_230 = local_190[uVar8 * 7];
+        bVar4 = AimAssist_IsTargetVisible(localClientNum,targetEnt,*psVar10);
+        if (bVar4) {
+          lVar8 = uVar7 * 0x1c;
+          local_220->v[0] = *(float *)(local_1a8 + lVar8);
+          local_220->v[1] = *(float *)(local_1a8 + lVar8 + 4);
+          local_220->v[2] = (&fStack_1a0)[uVar7 * 7];
+          local_218->v[0] = *(float *)(auStack_19c + lVar8);
+          local_218->v[1] = *(float *)(auStack_19c + lVar8 + 4);
+          local_218->v[2] = (&fStack_194)[uVar7 * 7];
+          *local_230 = local_190[uVar7 * 7];
           return 1;
         }
-        uVar11 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar11;
-        psVar13 = psVar13 + 7;
-      } while (uVar11 < (uint)_NumOfElements);
+        uVar9 = (int)uVar7 + 1;
+        uVar7 = (ulonglong)uVar9;
+        psVar10 = psVar10 + 7;
+      } while (uVar9 < (uint)_NumOfElements);
     }
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  uVar11 = BG_GetPerkNetworkPriorityIndex(0x3d);
-  if (-1 < (int)uVar11) {
-    if (0x3f < uVar11) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  uVar9 = BG_GetPerkNetworkPriorityIndex(0x3d);
+  if (-1 < (int)uVar9) {
+    if (0x3f < uVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    sVar12 = scr_const.j_neck;
-    if (((pcVar7->predictedPlayerState).perks.array[uVar11 >> 5] &
-        0x80000000U >> ((byte)uVar11 & 0x1f)) != 0) goto LAB_140f96149;
+    tagName = scr_const.j_neck;
+    if (((pcVar6->predictedPlayerState).perks.array[uVar9 >> 5] &
+        0x80000000U >> ((byte)uVar9 & 0x1f)) != 0) goto LAB_140f96149;
   }
-  sVar12 = scr_const.j_spine4;
+  tagName = scr_const.j_spine4;
 LAB_140f96149:
-  AimAssist_GetTagPos(param_1,param_3,sVar12,local_220);
+  AimAssist_GetTagPos(localClientNum,targetEnt,tagName,local_220);
   AimAssist_XfmWorldPointToClipSpace(local_210,local_220,local_218);
-  *local_230 = sVar12;
+  *local_230 = tagName;
   return 1;
 }
 
@@ -2714,13 +2719,13 @@ LAB_140f96149:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl AimAssist_EntityInClipBounds(LocalClientNum_t param_1,centity_t *param_2)
+bool __cdecl AimAssist_EntityInClipBounds(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   bool bVar1;
   int iVar2;
-  AimAssistGlobals *pAVar3;
-  DObj *pDVar4;
+  AimAssistGlobals *aaGlob;
+  DObj *obj;
   undefined1 auStack_a8 [32];
   vec3_t local_88;
   undefined4 local_7c;
@@ -2731,14 +2736,14 @@ bool __cdecl AimAssist_EntityInClipBounds(LocalClientNum_t param_1,centity_t *pa
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  pAVar3 = AimAssist_GetClientGlobals(param_1);
-  if (((pAVar3->initialized != false) && ((param_2->flags & 1) != 0)) &&
-     (bVar1 = BG_IsCharacterEntity(&param_2->nextState), bVar1)) {
-    AnglesToAxis(&(param_2->pose).angles,(tmat33_t<vec3_t> *)local_58);
-    CG_GetPoseOrigin(&param_2->pose,(vec3_t *)(local_58 + 0x24));
-    pDVar4 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-    if ((pDVar4 != (DObj *)0x0) &&
-       (iVar2 = CG_DObjGetWorldTagPos(&param_2->pose,pDVar4,scr_const.aim_highest_bone,local_70),
+  aaGlob = AimAssist_GetClientGlobals(localClientNum);
+  if (((aaGlob->initialized != false) && ((cent->flags & 1) != 0)) &&
+     (bVar1 = BG_IsCharacterEntity(&cent->nextState), bVar1)) {
+    AnglesToAxis(&(cent->pose).angles,(tmat33_t<vec3_t> *)local_58);
+    CG_GetPoseOrigin(&cent->pose,(vec3_t *)(local_58 + 0x24));
+    obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+    if ((obj != (DObj *)0x0) &&
+       (iVar2 = CG_DObjGetWorldTagPos(&cent->pose,obj,scr_const.aim_highest_bone,local_70),
        iVar2 != 0)) {
       local_88.v[0] = 0.0;
       local_88.v[1] = 0.0;
@@ -2747,7 +2752,7 @@ bool __cdecl AimAssist_EntityInClipBounds(LocalClientNum_t param_1,centity_t *pa
       local_78 = 0x41200000;
       local_74 = local_88.v[2];
       bVar1 = AimAssist_ConvertToClipBounds
-                        (pAVar3,(Bounds *)&local_88._s_1,(tmat43_t<vec3_t> *)local_58,
+                        (aaGlob,(Bounds *)&local_88._s_1,(tmat43_t<vec3_t> *)local_58,
                          (ExtentBounds *)&local_70[0]._s_1);
       if (bVar1) {
         return true;
@@ -2805,43 +2810,43 @@ bool __cdecl AimAssist_EntityInClipBounds(LocalClientNum_t param_1,centity_t *pa
 
 void __cdecl
 AimAssist_UpdateScreenTargets
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,float param_5,
-          float param_6)
+          (LocalClientNum_t localClientNum,vec3_t *eyeOrg,vec3_t *viewOrg,vec3_t *viewAngles,
+          float tanHalfFovX,float tanHalfFovY)
 
 {
   uint *puVar1;
-  centity_t *pcVar2;
-  AimTargetFlags AVar3;
-  entityType_s eVar4;
-  int iVar5;
-  undefined1 auVar6 [16];
+  centity_t *screenTargetEnt;
+  AimTargetFlags AVar2;
+  entityType_s eVar3;
+  int iVar4;
+  undefined1 auVar5 [16];
+  dvar_t *pdVar6;
   dvar_t *pdVar7;
-  dvar_t *pdVar8;
+  bool bVar8;
   bool bVar9;
-  bool bVar10;
-  char cVar11;
-  bool bVar12;
-  uint uVar13;
-  int iVar14;
-  AimAssistGlobals *pAVar15;
-  CgGlobalsSP *pCVar16;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var17;
-  AimScreenTarget *pAVar18;
-  characterInfo_t *pcVar19;
+  char cVar10;
+  bool bVar11;
+  uint uVar12;
+  int iVar13;
+  AimAssistGlobals *aaGlob;
+  CgGlobalsSP *pCVar14;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var15;
+  AimScreenTarget *pAVar16;
+  characterInfo_t *pcVar17;
   HavokPhysics_CollisionQueryResult *this;
-  hkMemoryAllocator *phVar20;
-  longlong lVar21;
-  float *pfVar22;
-  vec4_t *pvVar23;
-  Physics_WorldId PVar24;
-  uint uVar25;
-  undefined8 *puVar26;
-  ulonglong uVar27;
-  undefined8 uVar28;
-  AimTarget *pAVar29;
-  float fVar30;
-  float fVar31;
-  double dVar32;
+  hkMemoryAllocator *phVar18;
+  longlong lVar19;
+  float *pfVar20;
+  vec4_t *color;
+  Physics_WorldId worldId;
+  uint uVar21;
+  undefined8 *puVar22;
+  ulonglong uVar23;
+  undefined8 ps;
+  AimTarget *target;
+  float fVar24;
+  float fVar25;
+  double dVar26;
   undefined1 auStackY_318 [32];
   float local_2d4;
   float local_2d0;
@@ -2880,123 +2885,123 @@ AimAssist_UpdateScreenTargets
   local_270 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_318;
   Profile_Begin(0x2e);
-  pAVar15 = AimAssist_GetClientGlobals(param_1);
-  if (pAVar15->initialized == false) goto LAB_140f9dc34;
-  pCVar16 = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
-  pdVar7 = DVARBOOL_scripted_melee_debug;
-  local_278 = pCVar16;
-  if (pCVar16 == (CgGlobalsSP *)0x0) {
+  aaGlob = AimAssist_GetClientGlobals(localClientNum);
+  if (aaGlob->initialized == false) goto LAB_140f9dc34;
+  pCVar14 = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
+  pdVar6 = DVARBOOL_scripted_melee_debug;
+  local_278 = pCVar14;
+  if (pCVar14 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x4c9,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  uVar28 = &pCVar16->field_0x8;
-  _local_258 = uVar28;
+  ps = &pCVar14->field_0x8;
+  _local_258 = ps;
   if (DVARBOOL_scripted_melee_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_scripted_melee_debug);
-  pdVar8 = DCONST_DVARBOOL_melee_debug;
-  if ((pdVar7->current).enabled == false) {
+  pdVar7 = DCONST_DVARBOOL_melee_debug;
+  if ((pdVar6->current).enabled == false) {
     if (DCONST_DVARBOOL_melee_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_melee_debug);
-    bVar10 = false;
-    if ((pdVar8->current).enabled != false) goto LAB_140f9ce2b;
+    bVar9 = false;
+    if ((pdVar7->current).enabled != false) goto LAB_140f9ce2b;
   }
   else {
 LAB_140f9ce2b:
-    bVar10 = true;
+    bVar9 = true;
   }
-  (pAVar15->aaSharedGlob).eyeOrigin.v[0] = param_2->v[0];
-  (pAVar15->aaSharedGlob).eyeOrigin.v[1] = param_2->v[1];
-  (pAVar15->aaSharedGlob).eyeOrigin.v[2] = param_2->v[2];
-  local_2c8 = *(longlong *)param_3;
-  local_2c0 = param_3->v[2];
-  if ((pAVar15->viewOrigin).initialized == false) {
+  (aaGlob->aaSharedGlob).eyeOrigin.v[0] = eyeOrg->v[0];
+  (aaGlob->aaSharedGlob).eyeOrigin.v[1] = eyeOrg->v[1];
+  (aaGlob->aaSharedGlob).eyeOrigin.v[2] = eyeOrg->v[2];
+  local_2c8 = *(longlong *)viewOrg;
+  local_2c0 = viewOrg->v[2];
+  if ((aaGlob->viewOrigin).initialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                        ,0xba,ASSERT_TYPE_ASSERT,"(initialized)","%s");
   }
-  puVar1 = &(pAVar15->viewOrigin).secureInt32_3_aab;
-  *puVar1 = *puVar1 + (pAVar15->viewOrigin).secureInt32_3_set_aab;
-  uVar25 = (uint)&pAVar15->viewOrigin;
-  uVar13 = (pAVar15->viewOrigin).secureInt32_3_aab ^ uVar25;
-  (pAVar15->viewOrigin).data[0] = (uint)local_2c8 ^ (uVar13 + 2) * uVar13;
-  uVar13 = uVar25 + 4 ^ (pAVar15->viewOrigin).secureInt32_3_aab;
+  puVar1 = &(aaGlob->viewOrigin).secureInt32_3_aab;
+  *puVar1 = *puVar1 + (aaGlob->viewOrigin).secureInt32_3_set_aab;
+  uVar21 = (uint)&aaGlob->viewOrigin;
+  uVar12 = (aaGlob->viewOrigin).secureInt32_3_aab ^ uVar21;
+  (aaGlob->viewOrigin).data[0] = (uint)local_2c8 ^ (uVar12 + 2) * uVar12;
+  uVar12 = uVar21 + 4 ^ (aaGlob->viewOrigin).secureInt32_3_aab;
   local_2c8._4_4_ = (uint)((ulonglong)local_2c8 >> 0x20);
-  (pAVar15->viewOrigin).data[1] = local_2c8._4_4_ ^ (uVar13 + 2) * uVar13;
-  local_2d4 = (float)(uVar25 + 8 ^ (pAVar15->viewOrigin).secureInt32_3_aab);
-  (pAVar15->viewOrigin).data[2] = (uint)local_2c0 ^ ((int)local_2d4 + 2U) * (int)local_2d4;
-  puVar26 = &local_2c8;
-  for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
-    *(undefined1 *)puVar26 = 0;
-    puVar26 = (undefined8 *)((longlong)puVar26 + 1);
+  (aaGlob->viewOrigin).data[1] = local_2c8._4_4_ ^ (uVar12 + 2) * uVar12;
+  local_2d4 = (float)(uVar21 + 8 ^ (aaGlob->viewOrigin).secureInt32_3_aab);
+  (aaGlob->viewOrigin).data[2] = (uint)local_2c0 ^ ((int)local_2d4 + 2U) * (int)local_2d4;
+  puVar22 = &local_2c8;
+  for (lVar19 = 0xc; lVar19 != 0; lVar19 = lVar19 + -1) {
+    *(undefined1 *)puVar22 = 0;
+    puVar22 = (undefined8 *)((longlong)puVar22 + 1);
   }
-  (pAVar15->origin).v[0] = ((vec3_t *)&pCVar16->field_0x38)->v[0];
-  (pAVar15->origin).v[1] = *(float *)&pCVar16->field_0x3c;
-  (pAVar15->origin).v[2] = *(float *)&pCVar16->field_0x40;
-  (pAVar15->aaSharedGlob).viewAngles.v[0] = param_4->v[0];
-  (pAVar15->aaSharedGlob).viewAngles.v[1] = param_4->v[1];
-  (pAVar15->aaSharedGlob).viewAngles.v[2] = param_4->v[2];
-  AnglesToAxis(param_4,&pAVar15->viewAxis);
-  fVar30 = CG_View_GetFovDvarValue(param_1);
-  pdVar7 = DVARFLT_cg_fovScale;
+  (aaGlob->origin).v[0] = ((vec3_t *)&pCVar14->field_0x38)->v[0];
+  (aaGlob->origin).v[1] = *(float *)&pCVar14->field_0x3c;
+  (aaGlob->origin).v[2] = *(float *)&pCVar14->field_0x40;
+  (aaGlob->aaSharedGlob).viewAngles.v[0] = viewAngles->v[0];
+  (aaGlob->aaSharedGlob).viewAngles.v[1] = viewAngles->v[1];
+  (aaGlob->aaSharedGlob).viewAngles.v[2] = viewAngles->v[2];
+  AnglesToAxis(viewAngles,&aaGlob->viewAxis);
+  fVar24 = CG_View_GetFovDvarValue(localClientNum);
+  pdVar6 = DVARFLT_cg_fovScale;
   if (DVARFLT_cg_fovScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_fovScale);
-  fVar31 = tanf((pdVar7->current).value * 0.567232);
-  pAVar15->fovTurnRateScale = (1.3333334 / fVar31) * param_6;
-  fVar30 = tanf(fVar30 * 0.008726646);
-  fVar31 = 0.0;
-  if (fVar30 * 0.75 == 0.0) {
+  fVar25 = tanf((pdVar6->current).value * 0.567232);
+  aaGlob->fovTurnRateScale = (1.3333334 / fVar25) * tanHalfFovY;
+  fVar24 = tanf(fVar24 * 0.008726646);
+  fVar25 = 0.0;
+  if (fVar24 * 0.75 == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x242,
                        ASSERT_TYPE_ASSERT,"( ( tanHalfBaseFovY != 0.0f ) )",
                        "( tanHalfBaseFovY ) = %g");
   }
-  pAVar15->fovScaleInv = (fVar30 * 0.75) / param_6;
-  AimAssist_CreateScreenMatrix(param_1,pAVar15,param_5,param_6);
-  if (0x20 < (pAVar15->aaSharedGlob).screenTargetCount) {
+  aaGlob->fovScaleInv = (fVar24 * 0.75) / tanHalfFovY;
+  AimAssist_CreateScreenMatrix(localClientNum,aaGlob,tanHalfFovX,tanHalfFovY);
+  if (0x20 < (aaGlob->aaSharedGlob).screenTargetCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x4df,
                        ASSERT_TYPE_ASSERT,"(aaGlob->aaSharedGlob.screenTargetCount <= 32)","%s");
   }
-  lVar21 = 0;
-  uVar13 = (pAVar15->aaSharedGlob).screenTargetCount;
-  uVar25 = 0;
-  if (0 < (int)uVar13) {
-    pfVar22 = &(pAVar15->aaSharedGlob).screenTargets[0].currentHeight;
-    uVar27 = (ulonglong)uVar13;
+  lVar19 = 0;
+  uVar12 = (aaGlob->aaSharedGlob).screenTargetCount;
+  uVar21 = 0;
+  if (0 < (int)uVar12) {
+    pfVar20 = &(aaGlob->aaSharedGlob).screenTargets[0].currentHeight;
+    uVar23 = (ulonglong)uVar12;
     do {
-      *(int *)((longlong)aiStack_178 + lVar21) = ((AimScreenTarget *)(pfVar22 + -0xb))->entIndex;
-      *(float *)((longlong)afStack_f8 + lVar21) = *pfVar22;
-      pfVar22 = pfVar22 + 0x12;
-      lVar21 = lVar21 + 4;
-      uVar27 = uVar27 - 1;
-      uVar25 = uVar13;
-    } while (uVar27 != 0);
+      *(int *)((longlong)aiStack_178 + lVar19) = ((AimScreenTarget *)(pfVar20 + -0xb))->entIndex;
+      *(float *)((longlong)afStack_f8 + lVar19) = *pfVar20;
+      pfVar20 = pfVar20 + 0x12;
+      lVar19 = lVar19 + 4;
+      uVar23 = uVar23 - 1;
+      uVar21 = uVar12;
+    } while (uVar23 != 0);
   }
-  (pAVar15->aaSharedGlob).screenTargetCount = 0;
-  AimTarget_GetClientTargetList(param_1,&local_280,&local_2cc);
-  bVar12 = 0 < local_2cc;
-  if (bVar12) {
-    CG_GetPlayerViewOrigin(param_1,(playerState_s *)uVar28,&local_268);
+  (aaGlob->aaSharedGlob).screenTargetCount = 0;
+  AimTarget_GetClientTargetList(localClientNum,&local_280,&local_2cc);
+  bVar11 = 0 < local_2cc;
+  if (bVar11) {
+    CG_GetPlayerViewOrigin(localClientNum,(playerState_s *)ps,&local_268);
   }
   local_2d0 = 0.0;
   if (0 < local_2cc) {
     local_2c8 = 0;
-    dVar32 = 0.000244140625;
+    dVar26 = 0.000244140625;
     do {
-      pAVar29 = (AimTarget *)((longlong)&local_280->entIndex + local_2c8);
+      target = (AimTarget *)((longlong)&local_280->entIndex + local_2c8);
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -3004,92 +3009,95 @@ LAB_140f9ce2b:
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < (uint)pAVar29->entIndex) {
+      if (0x7ff < (uint)target->entIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      pcVar2 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + pAVar29->entIndex;
-      AVar3 = pAVar29->flags;
-      if ((pcVar2->flags & 1) != 0) {
-        AnglesToAxis(&(pcVar2->pose).angles,(tmat33_t<vec3_t> *)local_1c0);
-        if ((pcVar2->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+      screenTargetEnt =
+           CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities + target->entIndex;
+      AVar2 = target->flags;
+      if ((screenTargetEnt->flags & 1) != 0) {
+        AnglesToAxis(&(screenTargetEnt->pose).angles,(tmat33_t<vec3_t> *)local_1c0);
+        if ((screenTargetEnt->pose).origin.Get_origin ==
+            (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                              ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
         }
-        p_Var17 = ObfuscateGetFunctionPointer_origin((pcVar2->pose).origin.Get_origin,&pcVar2->pose)
-        ;
-        (*p_Var17)((vec4_t *)&(pcVar2->pose).origin.origin,(vec3_t *)(local_1c0 + 0x24));
-        if ((pcVar2->pose).isPosePrecise != '\0') {
-          auVar6 = vcvtdq2pd_avx(ZEXT416((uint)local_1c0._36_4_));
-          local_1c0._36_4_ = (undefined4)(auVar6._0_8_ * dVar32);
-          auVar6 = vcvtdq2pd_avx(ZEXT416((uint)local_1c0._40_4_));
-          local_1c0._40_4_ = (undefined4)(auVar6._0_8_ * dVar32);
-          auVar6 = vcvtdq2pd_avx(ZEXT416((uint)local_1c0._44_4_));
-          local_1c0._44_4_ = (undefined4)(auVar6._0_8_ * dVar32);
+        p_Var15 = ObfuscateGetFunctionPointer_origin
+                            ((screenTargetEnt->pose).origin.Get_origin,&screenTargetEnt->pose);
+        (*p_Var15)((vec4_t *)&(screenTargetEnt->pose).origin.origin,(vec3_t *)(local_1c0 + 0x24));
+        if ((screenTargetEnt->pose).isPosePrecise != '\0') {
+          auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_1c0._36_4_));
+          local_1c0._36_4_ = (undefined4)(auVar5._0_8_ * dVar26);
+          auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_1c0._40_4_));
+          local_1c0._40_4_ = (undefined4)(auVar5._0_8_ * dVar26);
+          auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_1c0._44_4_));
+          local_1c0._44_4_ = (undefined4)(auVar5._0_8_ * dVar26);
         }
-        fVar30 = AimAssist_GetBoundsFromTarget(pAVar29,(Bounds *)local_1f8);
-        if (fVar30 != fVar31) {
+        fVar24 = AimAssist_GetBoundsFromTarget(target,(Bounds *)local_1f8);
+        if (fVar24 != fVar25) {
           WorldUpReferenceFrame::AddUpContribution
-                    (&pAVar15->refFrame,fVar30,(vec3_t *)(local_1c0 + 0x24));
+                    (&aaGlob->refFrame,fVar24,(vec3_t *)(local_1c0 + 0x24));
         }
-        bVar9 = AimAssist_ConvertToClipBounds
-                          (pAVar15,(Bounds *)local_1f8,(tmat43_t<vec3_t> *)local_1c0,
+        bVar8 = AimAssist_ConvertToClipBounds
+                          (aaGlob,(Bounds *)local_1f8,(tmat43_t<vec3_t> *)local_1c0,
                            (ExtentBounds *)&local_190._s_1);
-        if (bVar9) {
-          local_248.entIndex = pAVar29->entIndex;
+        if (bVar8) {
+          local_248.entIndex = target->entIndex;
           local_248.clipMins.v[0] = local_190.v[0];
           local_248.clipMins.v[1] = local_190.v[1];
           local_248.currentHeight = (float)local_1f8._20_4_;
           local_248.previousHeight = (float)local_1f8._20_4_;
-          lVar21 = 0;
-          if (0 < (longlong)(int)uVar25) {
+          lVar19 = 0;
+          if (0 < (longlong)(int)uVar21) {
             do {
-              if (aiStack_178[lVar21] == local_248.entIndex) {
-                local_248.previousHeight = afStack_f8[lVar21];
+              if (aiStack_178[lVar19] == local_248.entIndex) {
+                local_248.previousHeight = afStack_f8[lVar19];
                 break;
               }
-              lVar21 = lVar21 + 1;
-            } while (lVar21 < (int)uVar25);
+              lVar19 = lVar19 + 1;
+            } while (lVar19 < (int)uVar21);
           }
           local_248.clipMaxs.v[0] = local_184;
           local_248.clipMaxs.v[1] = local_180;
-          iVar14 = CGMovingPlatformAimAssist::UpdateScreenTargetVelocity
-                             (&pAVar15->moverData,pcVar2,(int)local_2d0,&local_248);
-          if (iVar14 == 0) {
-            local_248.velocity.v[0] = (pAVar29->velocity).v[0];
-            local_248.velocity.v[1] = (pAVar29->velocity).v[1];
-            local_248.velocity.v[2] = (pAVar29->velocity).v[2];
+          iVar13 = CGMovingPlatformAimAssist::UpdateScreenTargetVelocity
+                             (&aaGlob->moverData,screenTargetEnt,(int)local_2d0,&local_248);
+          if (iVar13 == 0) {
+            local_248.velocity.v[0] = (target->velocity).v[0];
+            local_248.velocity.v[1] = (target->velocity).v[1];
+            local_248.velocity.v[2] = (target->velocity).v[2];
           }
-          iVar14 = AimAssist_CalcAimPos
-                             (param_1,pAVar15,pcVar2,pAVar29,(tmat43_t<vec3_t> *)local_1c0,
-                              &local_248.aimPos,&local_1d0,(scr_string_t *)&local_2d4);
-          if (iVar14 == 0) {
-            if ((bVar10) && ((AVar3 & MELEE) != NONE)) {
+          iVar13 = AimAssist_CalcAimPos
+                             (localClientNum,aaGlob,screenTargetEnt,target,
+                              (tmat43_t<vec3_t> *)local_1c0,&local_248.aimPos,&local_1d0,
+                              (scr_string_t *)&local_2d4);
+          if (iVar13 == 0) {
+            if ((bVar9) && ((AVar2 & MELEE) != NONE)) {
               CG_DebugStarWithText
-                        (&(pAVar29->box).midPoint,&colorRed,&colorRed,"CalcAimPos failed",
+                        (&(target->box).midPoint,&colorRed,&colorRed,"CalcAimPos failed",
                          debugFontSize,0);
             }
           }
           else {
-            if (!bVar12) {
+            if (!bVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
                                  0x549,ASSERT_TYPE_ASSERT,"(playerViewOriginValid)","%s");
@@ -3102,96 +3110,95 @@ LAB_140f9ce2b:
                    (local_248.aimPos.v[0] - local_268.v[0]) +
                  (local_248.aimPos.v[2] - local_268.v[2]) * (local_248.aimPos.v[2] - local_268.v[2])
             ;
-            if (pcVar2 == (centity_t *)0xfffffffffffffe70) {
+            if (screenTargetEnt == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                                  ASSERT_TYPE_ASSERT,"(es)","%s");
             }
-            eVar4 = (pcVar2->nextState).eType;
-            if (((eVar4 - ET_PLAYER & 0xffed) == 0) && (eVar4 != ET_ITEM)) {
+            eVar3 = (screenTargetEnt->nextState).eType;
+            if (((eVar3 - ET_PLAYER & 0xffed) == 0) && (eVar3 != ET_ITEM)) {
               local_248.isCharacter = 1;
             }
             else {
               local_248.isCharacter = 0;
             }
             local_248.tag = (scr_string_t)local_2d4;
-            local_248.flags = pAVar29->flags;
-            if ((bVar10) && ((AVar3 & MELEE) != NONE)) {
+            local_248.flags = target->flags;
+            if ((bVar9) && ((AVar2 & MELEE) != NONE)) {
               CG_DebugStar(&local_248.aimPos,&colorGreen,0,0);
             }
-            AimAssist_AddToTargetList(pAVar15,&local_248);
+            AimAssist_AddToTargetList(aaGlob,&local_248);
           }
         }
-        else if ((bVar10) && ((AVar3 & MELEE) != NONE)) {
+        else if ((bVar9) && ((AVar2 & MELEE) != NONE)) {
           CG_DebugStarWithText
-                    (&(pAVar29->box).midPoint,&colorRed,&colorRed,"ClipBounds failed",debugFontSize,
-                     0);
+                    (&(target->box).midPoint,&colorRed,&colorRed,"ClipBounds failed",debugFontSize,0
+                    );
         }
       }
       local_2d0 = (float)((int)local_2d0 + 1);
       local_2c8 = local_2c8 + 0x30;
-      uVar28 = _local_258;
+      ps = _local_258;
     } while ((int)local_2d0 < local_2cc);
   }
-  pdVar7 = DCONST_DVARBOOL_mount_aim_lockon;
+  pdVar6 = DCONST_DVARBOOL_mount_aim_lockon;
   if (DCONST_DVARBOOL_mount_aim_lockon == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_aim_lockon);
-  iVar14 = (((playerState_s *)uVar28)->mountState).endTime;
-  iVar5 = (((playerState_s *)uVar28)->mountState).startTime;
-  if (iVar14 < iVar5) {
-    iVar14 = iVar5;
+  iVar13 = (((playerState_s *)ps)->mountState).endTime;
+  iVar4 = (((playerState_s *)ps)->mountState).startTime;
+  if (iVar13 < iVar4) {
+    iVar13 = iVar4;
   }
-  if (((pdVar7->current).enabled != false) && (pAVar15->mountLockOnTime < iVar14)) {
-    if (!bVar12) {
-      CG_GetPlayerViewOrigin(param_1,(playerState_s *)uVar28,&local_268);
+  if (((pdVar6->current).enabled != false) && (aaGlob->mountLockOnTime < iVar13)) {
+    if (!bVar11) {
+      CG_GetPlayerViewOrigin(localClientNum,(playerState_s *)ps,&local_268);
     }
-    pAVar15->mountLockOnValid = false;
-    pAVar15->mountLockOnTime = iVar14;
-    (pAVar15->mountLockOnPrevEyePoint).v[0] = local_268.v[0];
-    (pAVar15->mountLockOnPrevEyePoint).v[1] = local_268.v[1];
-    (pAVar15->mountLockOnPrevEyePoint).v[2] = local_268.v[2];
-    (pAVar15->mountLockOnPrevEyeOffset).v[0] =
-         local_268.v[0] - (((playerState_s *)uVar28)->origin).v[0];
-    (pAVar15->mountLockOnPrevEyeOffset).v[1] =
-         (pAVar15->mountLockOnPrevEyePoint).v[1] - (((playerState_s *)uVar28)->origin).v[1];
-    (pAVar15->mountLockOnPrevEyeOffset).v[2] =
-         (pAVar15->mountLockOnPrevEyePoint).v[2] - (((playerState_s *)uVar28)->origin).v[2];
-    pdVar7 = DCONST_DVARFLT_mount_aim_lockon_range;
+    aaGlob->mountLockOnValid = false;
+    aaGlob->mountLockOnTime = iVar13;
+    (aaGlob->mountLockOnPrevEyePoint).v[0] = local_268.v[0];
+    (aaGlob->mountLockOnPrevEyePoint).v[1] = local_268.v[1];
+    (aaGlob->mountLockOnPrevEyePoint).v[2] = local_268.v[2];
+    (aaGlob->mountLockOnPrevEyeOffset).v[0] = local_268.v[0] - (((playerState_s *)ps)->origin).v[0];
+    (aaGlob->mountLockOnPrevEyeOffset).v[1] =
+         (aaGlob->mountLockOnPrevEyePoint).v[1] - (((playerState_s *)ps)->origin).v[1];
+    (aaGlob->mountLockOnPrevEyeOffset).v[2] =
+         (aaGlob->mountLockOnPrevEyePoint).v[2] - (((playerState_s *)ps)->origin).v[2];
+    pdVar6 = DCONST_DVARFLT_mount_aim_lockon_range;
     if (DCONST_DVARFLT_mount_aim_lockon_range == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_aim_lockon_range);
-    fVar30 = (pdVar7->current).value;
-    pAVar18 = AimAssist_GetBestTarget
-                        (&pAVar15->aaSharedGlob,AIM_ASSIST,fVar30,
-                         (pAVar15->aaSharedGlob).tweakables.mountLockOnRegionWidth,
-                         (pAVar15->aaSharedGlob).tweakables.mountLockOnRegionHeight);
-    bVar10 = false;
-    if (pAVar18 == (AimScreenTarget *)0x0) {
-      if (pAVar15->mountLockOnValid == false) {
+    fVar24 = (pdVar6->current).value;
+    pAVar16 = AimAssist_GetBestTarget
+                        (&aaGlob->aaSharedGlob,AIM_ASSIST,fVar24,
+                         (aaGlob->aaSharedGlob).tweakables.mountLockOnRegionWidth,
+                         (aaGlob->aaSharedGlob).tweakables.mountLockOnRegionHeight);
+    bVar9 = false;
+    if (pAVar16 == (AimScreenTarget *)0x0) {
+      if (aaGlob->mountLockOnValid == false) {
         HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
                   ((HavokPhysics_IgnoreBodies *)local_2b8,1,0);
         HavokPhysics_IgnoreBodies::SetIgnoreEntity
-                  ((HavokPhysics_IgnoreBodies *)local_2b8,0,((playerState_s *)uVar28)->clientNum,
-                   true,true,false,true,true);
-        pCVar16 = local_278;
+                  ((HavokPhysics_IgnoreBodies *)local_2b8,0,((playerState_s *)ps)->clientNum,true,
+                   true,false,true,true);
+        pCVar14 = local_278;
         local_287 = true;
-        uVar13 = ((playerState_s *)uVar28)->clientNum;
-        cVar11 = (**(code **)(*(longlong *)local_278 + 0x48))(local_278,uVar13);
-        if (cVar11 != '\0') {
-          cVar11 = (**(code **)(*(longlong *)pCVar16 + 0x50))(pCVar16);
-          if (cVar11 == '\0') {
-            pcVar19 = CgGlobalsSP::GetCharacterInfo(pCVar16,uVar13);
+        uVar12 = ((playerState_s *)ps)->clientNum;
+        cVar10 = (**(code **)(*(longlong *)local_278 + 0x48))(local_278,uVar12);
+        if (cVar10 != '\0') {
+          cVar10 = (**(code **)(*(longlong *)pCVar14 + 0x50))(pCVar14);
+          if (cVar10 == '\0') {
+            pcVar17 = CgGlobalsSP::GetCharacterInfo(pCVar14,uVar12);
           }
           else {
-            if (*(uint *)(pCVar16->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-                uVar13) {
+            if (*(uint *)(pCVar14->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+                uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                  ,0x13,ASSERT_TYPE_ASSERT,
@@ -3200,15 +3207,15 @@ LAB_140f9ce2b:
                                  "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                                 );
             }
-            pcVar19 = (characterInfo_t *)
-                      ((longlong)(int)uVar13 * 0x39c8 +
+            pcVar17 = (characterInfo_t *)
+                      ((longlong)(int)uVar12 * 0x39c8 +
                       *(longlong *)
-                       (pCVar16->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+                       (pCVar14->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
           }
-          if (pcVar19 != (characterInfo_t *)0x0) {
-            local_28c._0_1_ = pcVar19->team;
-            local_28c._1_1_ = pcVar19->field_0xd;
-            local_28c._2_2_ = pcVar19->_padding_;
+          if (pcVar17 != (characterInfo_t *)0x0) {
+            local_28c._0_1_ = pcVar17->team;
+            local_28c._1_1_ = pcVar17->field_0xd;
+            local_28c._2_2_ = pcVar17->_padding_;
           }
         }
         local_1f8._16_4_ = 1.4013e-45;
@@ -3218,67 +3225,67 @@ LAB_140f9ce2b:
         local_1d8._1_1_ = true;
         local_1f8._0_4_ = 2.87126e-42;
         local_1f8._8_8_ = local_2b8;
-        PVar24 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-        local_1f8._20_4_ = fVar31;
-        this = PhysicsQuery_GetClosestResult(PVar24);
+        worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+        local_1f8._20_4_ = fVar25;
+        this = PhysicsQuery_GetClosestResult(worldId);
         if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
                              0x58e,ASSERT_TYPE_ASSERT,"(result)","%s");
         }
         HavokPhysics_CollisionQueryResult::Reset(this,true);
-        fStack_254 = fVar30 * *(float *)((longlong)&pAVar15->viewAxis + 4) + local_268.v[1];
-        local_258 = fVar30 * *(float *)&pAVar15->viewAxis + local_268.v[0];
-        local_250 = fVar30 * *(float *)((longlong)&pAVar15->viewAxis + 8) + local_268.v[2];
-        Physics_Raycast(PVar24,&local_268,(vec3_t *)&local_258,
+        fStack_254 = fVar24 * *(float *)((longlong)&aaGlob->viewAxis + 4) + local_268.v[1];
+        local_258 = fVar24 * *(float *)&aaGlob->viewAxis + local_268.v[0];
+        local_250 = fVar24 * *(float *)((longlong)&aaGlob->viewAxis + 8) + local_268.v[2];
+        Physics_Raycast(worldId,&local_268,(vec3_t *)&local_258,
                         (Physics_RaycastExtendedData *)local_1f8,this);
-        bVar12 = HavokPhysics_CollisionQueryResult::HasHit(this);
-        if (bVar12) {
-          HavokPhysics_CollisionQueryResult::GetRaycastHitPosition
-                    (this,0,&pAVar15->mountLockOnPoint);
-          pAVar15->mountLockOnValid = true;
+        bVar11 = HavokPhysics_CollisionQueryResult::HasHit(this);
+        if (bVar11) {
+          HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this,0,&aaGlob->mountLockOnPoint)
+          ;
+          aaGlob->mountLockOnValid = true;
         }
-        phVar20 = hkMemHeapAllocator();
+        phVar18 = hkMemHeapAllocator();
         local_298 = 0;
         if (-1 < (int)local_294) {
-          hkMemoryAllocator::bufFree2(phVar20,local_2a0,4,local_294 & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar18,local_2a0,4,local_294 & 0x3fffffff);
         }
         local_2a0 = (void *)0x0;
         local_294 = 0x80000000;
-        phVar20 = hkMemHeapAllocator();
+        phVar18 = hkMemHeapAllocator();
         local_2a8 = 0;
         if (-1 < (int)local_2a4) {
-          hkMemoryAllocator::bufFree2(phVar20,(void *)local_2b8._8_8_,8,local_2a4 & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar18,(void *)local_2b8._8_8_,8,local_2a4 & 0x3fffffff);
         }
         local_2a4 = 0x80000000;
       }
     }
     else {
-      bVar10 = IntersectLinePlane(&local_268,(pAVar15->viewAxis).m,&pAVar18->aimPos,
-                                  (pAVar15->viewAxis).m,&pAVar15->mountLockOnPoint);
-      if (!bVar10) {
+      bVar9 = IntersectLinePlane(&local_268,(aaGlob->viewAxis).m,&pAVar16->aimPos,
+                                 (aaGlob->viewAxis).m,&aaGlob->mountLockOnPoint);
+      if (!bVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x576,
                            ASSERT_TYPE_ASSERT,"(foundIntersection)","%s");
       }
-      bVar10 = true;
-      pAVar15->mountLockOnValid = true;
+      bVar9 = true;
+      aaGlob->mountLockOnValid = true;
     }
-    if (pAVar15->mountLockOnValid != false) {
-      bVar12 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-               ::TestFlagInternal(&(pAVar15->ps).sharedPS.weapFlags,ACTIVE,0x11);
+    if (aaGlob->mountLockOnValid != false) {
+      bVar11 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+               ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
       BG_GetMountEdgeToEyeDistance
-                ((((playerState_s *)uVar28)->mountState).surface.type,(Weapon *)pAVar15,bVar12,
-                 &local_2d4,&local_2d0);
-      pdVar7 = DCONST_DVARFLT_mount_aim_lockon_range_min_beyond_edge;
-      fVar30 = *(float *)((longlong)&pAVar15->viewAxis + 4);
-      fVar31 = *(float *)((longlong)&pAVar15->viewAxis + 8);
-      fVar30 = (fVar30 * (pAVar15->mountLockOnPoint).v[1] +
-                *(float *)&pAVar15->viewAxis * (pAVar15->mountLockOnPoint).v[0] +
-               fVar31 * (pAVar15->mountLockOnPoint).v[2]) -
-               (fVar30 * (((playerState_s *)uVar28)->mountState).eyePoint.v[1] +
-                *(float *)&pAVar15->viewAxis * (((playerState_s *)uVar28)->mountState).eyePoint.v[0]
-               + fVar31 * (((playerState_s *)uVar28)->mountState).eyePoint.v[2]);
+                ((((playerState_s *)ps)->mountState).surface.type,(Weapon *)aaGlob,bVar11,&local_2d4
+                 ,&local_2d0);
+      pdVar6 = DCONST_DVARFLT_mount_aim_lockon_range_min_beyond_edge;
+      fVar24 = *(float *)((longlong)&aaGlob->viewAxis + 4);
+      fVar25 = *(float *)((longlong)&aaGlob->viewAxis + 8);
+      fVar24 = (fVar24 * (aaGlob->mountLockOnPoint).v[1] +
+                *(float *)&aaGlob->viewAxis * (aaGlob->mountLockOnPoint).v[0] +
+               fVar25 * (aaGlob->mountLockOnPoint).v[2]) -
+               (fVar24 * (((playerState_s *)ps)->mountState).eyePoint.v[1] +
+                *(float *)&aaGlob->viewAxis * (((playerState_s *)ps)->mountState).eyePoint.v[0] +
+               fVar25 * (((playerState_s *)ps)->mountState).eyePoint.v[2]);
       if (DCONST_DVARFLT_mount_aim_lockon_range_min_beyond_edge == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3286,8 +3293,8 @@ LAB_140f9ce2b:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_aim_lockon_range_min_beyond_edge);
-      pdVar8 = DCONST_DVARBOOL_mount_aim_debug;
-      if (local_2d4 + (pdVar7->current).value <= fVar30) {
+      pdVar7 = DCONST_DVARBOOL_mount_aim_debug;
+      if (local_2d4 + (pdVar6->current).value <= fVar24) {
         if (DCONST_DVARBOOL_mount_aim_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3295,16 +3302,16 @@ LAB_140f9ce2b:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_aim_debug);
-        if ((pdVar8->current).enabled != false) {
-          pvVar23 = &colorGreen;
-          if (bVar10) {
-            pvVar23 = &colorRed;
+        if ((pdVar7->current).enabled != false) {
+          color = &colorGreen;
+          if (bVar9) {
+            color = &colorRed;
           }
-          CG_DebugStar(&pAVar15->mountLockOnPoint,pvVar23,0,frameCount);
+          CG_DebugStar(&aaGlob->mountLockOnPoint,color,0,frameCount);
         }
       }
       else {
-        pAVar15->mountLockOnValid = false;
+        aaGlob->mountLockOnValid = false;
       }
     }
   }
@@ -3318,12 +3325,12 @@ LAB_140f9dc34:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl AimAssist_GetScreenTargetCount(LocalClientNum_t param_1)
+int __cdecl AimAssist_GetScreenTargetCount(LocalClientNum_t localClientNum)
 
 {
   AimAssistGlobals *pAVar1;
   
-  pAVar1 = AimAssist_GetClientGlobals(param_1);
+  pAVar1 = AimAssist_GetClientGlobals(localClientNum);
   return (pAVar1->aaSharedGlob).screenTargetCount;
 }
 
@@ -3332,13 +3339,13 @@ int __cdecl AimAssist_GetScreenTargetCount(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl AimAssist_GetScreenTargetEntity(LocalClientNum_t param_1,int param_2)
+int __cdecl AimAssist_GetScreenTargetEntity(LocalClientNum_t localClientNum,int targetIndex)
 
 {
   AimAssistGlobals *pAVar1;
   
-  pAVar1 = AimAssist_GetClientGlobals(param_1);
-  if ((uint)(pAVar1->aaSharedGlob).screenTargetCount <= (uint)param_2) {
+  pAVar1 = AimAssist_GetClientGlobals(localClientNum);
+  if ((uint)(pAVar1->aaSharedGlob).screenTargetCount <= (uint)targetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x5c3,
                        ASSERT_TYPE_ASSERT,
@@ -3347,7 +3354,7 @@ int __cdecl AimAssist_GetScreenTargetEntity(LocalClientNum_t param_1,int param_2
                        "targetIndex doesn\'t index aaGlob->aaSharedGlob.screenTargetCount\n\t%i not in [0, %i)"
                       );
   }
-  return (pAVar1->aaSharedGlob).screenTargets[param_2].entIndex;
+  return (pAVar1->aaSharedGlob).screenTargets[targetIndex].entIndex;
 }
 
 
@@ -3355,16 +3362,16 @@ int __cdecl AimAssist_GetScreenTargetEntity(LocalClientNum_t param_1,int param_2
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AimAssist_ClearEntityReference(LocalClientNum_t param_1,int param_2)
+void __cdecl AimAssist_ClearEntityReference(LocalClientNum_t localClientNum,int entIndex)
 
 {
   AimAssistGlobals *pAVar1;
   
-  pAVar1 = AimAssist_GetClientGlobals(param_1);
-  if (pAVar1->autoAimTargetEnt == param_2) {
+  pAVar1 = AimAssist_GetClientGlobals(localClientNum);
+  if (pAVar1->autoAimTargetEnt == entIndex) {
     pAVar1->autoAimTargetEnt = 0x7ff;
   }
-  if (pAVar1->lockOnTargetEnt == param_2) {
+  if (pAVar1->lockOnTargetEnt == entIndex) {
     pAVar1->lockOnTargetEnt = 0x7ff;
   }
   return;
@@ -3375,30 +3382,30 @@ void __cdecl AimAssist_ClearEntityReference(LocalClientNum_t param_1,int param_2
 
 AimScreenTarget * __cdecl
 AimAssist_GetPrevOrBestTarget
-          (AimAssistGlobals *param_1,AimTargetFlags param_2,float param_3,float param_4,
-          float param_5,int param_6)
+          (AimAssistGlobals *aaGlob,AimTargetFlags flags,float range,float regionWidth,
+          float regionHeight,int prevTargetEnt)
 
 {
   bool bVar1;
   bool bVar2;
   AimScreenTarget *pAVar3;
   
-  if (param_1 == (AimAssistGlobals *)0x0) {
+  if (aaGlob == (AimAssistGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x5db,
                        ASSERT_TYPE_ASSERT,"(aaGlob)","%s");
   }
-  if (0.0 <= param_3) {
-    pAVar3 = AimAssist_GetTargetFromEntity(&param_1->aaSharedGlob,param_6);
-    if (((pAVar3 != (AimScreenTarget *)0x0) && (pAVar3->distSqr < param_3 * param_3)) &&
-       ((pAVar3->flags & param_2) != NONE)) {
-      if ((param_4 < (pAVar3->clipMins).v[0]) || ((pAVar3->clipMaxs).v[0] < -param_4)) {
+  if (0.0 <= range) {
+    pAVar3 = AimAssist_GetTargetFromEntity(&aaGlob->aaSharedGlob,prevTargetEnt);
+    if (((pAVar3 != (AimScreenTarget *)0x0) && (pAVar3->distSqr < range * range)) &&
+       ((pAVar3->flags & flags) != NONE)) {
+      if ((regionWidth < (pAVar3->clipMins).v[0]) || ((pAVar3->clipMaxs).v[0] < -regionWidth)) {
         bVar1 = false;
       }
       else {
         bVar1 = true;
       }
-      if ((param_5 < (pAVar3->clipMins).v[1]) || ((pAVar3->clipMaxs).v[1] < -param_5)) {
+      if ((regionHeight < (pAVar3->clipMins).v[1]) || ((pAVar3->clipMaxs).v[1] < -regionHeight)) {
         bVar2 = false;
       }
       else {
@@ -3408,7 +3415,7 @@ AimAssist_GetPrevOrBestTarget
         return pAVar3;
       }
     }
-    pAVar3 = AimAssist_GetBestTarget(&param_1->aaSharedGlob,param_2,param_3,param_4,param_5);
+    pAVar3 = AimAssist_GetBestTarget(&aaGlob->aaSharedGlob,flags,range,regionWidth,regionHeight);
     return pAVar3;
   }
                     /* WARNING: Subroutine does not return */
@@ -3424,7 +3431,7 @@ AimAssist_GetPrevOrBestTarget
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AimAssist_CalcAdjustedAxis(AimInput *param_1,float *param_2,float *param_3)
+void __cdecl AimAssist_CalcAdjustedAxis(AimInput *input,float *pitchAxis,float *yawAxis)
 
 {
   dvar_t *pdVar1;
@@ -3435,32 +3442,32 @@ void __cdecl AimAssist_CalcAdjustedAxis(AimInput *param_1,float *param_2,float *
   float fVar6;
   
   pdVar1 = DCONST_DVARBOOL_aim_input_graph_enabled;
-  if (param_1 == (AimInput *)0x0) {
+  if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x5f6,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (pitchAxis == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x5f7,
                        ASSERT_TYPE_ASSERT,"(pitchAxis)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (yawAxis == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x5f8,
                        ASSERT_TYPE_ASSERT,"(yawAxis)","%s");
   }
   if (DCONST_DVARBOOL_aim_input_graph_enabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_input_graph_enabled);
-    fVar4 = param_1->pitchAxis;
+    fVar4 = input->pitchAxis;
     fVar6 = 1.0;
     if ((pdVar1->current).enabled == false) {
-      *param_2 = fVar4;
-      *param_3 = param_1->yawAxis;
+      *pitchAxis = fVar4;
+      *yawAxis = input->yawAxis;
     }
     else {
-      fVar4 = I_fclamp(SQRT(param_1->yawAxis * param_1->yawAxis + fVar4 * fVar4),0.0,1.0);
-      iVar3 = CL_Mgr_GetControllerFromClient(param_1->localClientNum);
+      fVar4 = I_fclamp(SQRT(input->yawAxis * input->yawAxis + fVar4 * fVar4),0.0,1.0);
+      iVar3 = CL_Mgr_GetControllerFromClient(input->localClientNum);
       iVar3 = GamerProfile_GetAimResponseCurveType(iVar3);
       if (3 < iVar3 - 1U) {
                     /* WARNING: Subroutine does not return */
@@ -3471,8 +3478,8 @@ void __cdecl AimAssist_CalcAdjustedAxis(AimInput *param_1,float *param_2,float *
                           );
       }
       fVar4 = GraphFloat_GetValue(aaInputGraph + (int)(iVar3 - 1U),fVar4);
-      *param_2 = fVar4 * param_1->pitchAxis;
-      *param_3 = fVar4 * param_1->yawAxis;
+      *pitchAxis = fVar4 * input->pitchAxis;
+      *yawAxis = fVar4 * input->yawAxis;
       pdVar1 = DCONST_DVARBOOL_aim_input_graph_debug;
       if (DCONST_DVARBOOL_aim_input_graph_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3494,8 +3501,8 @@ void __cdecl AimAssist_CalcAdjustedAxis(AimInput *param_1,float *param_2,float *
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_scale_view_axis);
     if ((pdVar1->current).enabled != false) {
-      fVar4 = ABS(*param_3);
-      fVar5 = ABS(*param_2);
+      fVar4 = ABS(*yawAxis);
+      fVar5 = ABS(*pitchAxis);
       if (fVar6 < fVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x620,
@@ -3507,18 +3514,18 @@ void __cdecl AimAssist_CalcAdjustedAxis(AimInput *param_1,float *param_2,float *
                            ASSERT_TYPE_ASSERT,"(absYawAxis <= 1.0f)","%s");
       }
       if (fVar5 <= fVar4) {
-        *param_2 = (fVar6 - (fVar4 - fVar5)) * *param_2;
+        *pitchAxis = (fVar6 - (fVar4 - fVar5)) * *pitchAxis;
       }
       else {
-        *param_3 = (fVar6 - (fVar5 - fVar4)) * *param_3;
+        *yawAxis = (fVar6 - (fVar5 - fVar4)) * *yawAxis;
       }
     }
     bVar2 = Com_GameMode_SupportsFeature(VIEW_CONE_RESISTANCE);
     if (bVar2) {
-      fVar4 = AimAssist_ApplyViewConeResistance(param_1->localClientNum,0,*param_2);
-      *param_2 = fVar4;
-      fVar4 = AimAssist_ApplyViewConeResistance(param_1->localClientNum,1,*param_3);
-      *param_3 = fVar4;
+      fVar4 = AimAssist_ApplyViewConeResistance(input->localClientNum,0,*pitchAxis);
+      *pitchAxis = fVar4;
+      fVar4 = AimAssist_ApplyViewConeResistance(input->localClientNum,1,*yawAxis);
+      *yawAxis = fVar4;
     }
     return;
   }
@@ -3530,21 +3537,21 @@ void __cdecl AimAssist_CalcAdjustedAxis(AimInput *param_1,float *param_2,float *
 
 // 140F9B620  AimAssist_IsPlayerUsingOffhand  (aim_assist/aim_assist.cpp:1591)
 
-bool __cdecl AimAssist_IsPlayerUsingOffhand(AimAssistPlayerState *param_1)
+bool __cdecl AimAssist_IsPlayerUsingOffhand(AimAssistPlayerState *ps)
 
 {
   bool bVar1;
   weapClass_t wVar2;
   
-  if (param_1 == (AimAssistPlayerState *)0x0) {
+  if (ps == (AimAssistPlayerState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x638,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(param_1->sharedPS).weapFlags,ACTIVE,1);
-  if ((bVar1) && ((param_1->sharedPS).weapon.weaponIdx != 0)) {
-    wVar2 = BG_GetWeaponClass((Weapon *)param_1,false);
+          ::TestFlagInternal(&(ps->sharedPS).weapFlags,ACTIVE,1);
+  if ((bVar1) && ((ps->sharedPS).weapon.weaponIdx != 0)) {
+    wVar2 = BG_GetWeaponClass((Weapon *)ps,false);
     if (wVar2 != WEAPCLASS_THROWINGKNIFE) {
       return true;
     }
@@ -3557,25 +3564,27 @@ bool __cdecl AimAssist_IsPlayerUsingOffhand(AimAssistPlayerState *param_1)
 // global DVARVEC2_aim_slowdown_slide_scale 15114f218 HighGlobal dvar_t * (8)
 // global DVARVEC2_aim_lockon_slide_scale 15114f228 HighGlobal dvar_t * (8)
 
-void __cdecl AimAssist_CalcMovementScale(AimAssistGlobals *param_1,vec2_t *param_2,vec2_t *param_3)
+void __cdecl
+AimAssist_CalcMovementScale
+          (AimAssistGlobals *aaGlob,vec2_t *outSlowDownScale,vec2_t *outLockOnScale)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   float fVar3;
-  float fVar4;
+  float max;
   
-  if (param_1 == (AimAssistGlobals *)0x0) {
+  if (aaGlob == (AimAssistGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x677,
                        ASSERT_TYPE_ASSERT,"(aaGlob)","%s");
   }
-  param_2->v[0] = 1.0;
-  param_2->v[1] = 1.0;
-  param_3->v[0] = 1.0;
-  param_3->v[1] = 1.0;
+  outSlowDownScale->v[0] = 1.0;
+  outSlowDownScale->v[1] = 1.0;
+  outLockOnScale->v[0] = 1.0;
+  outLockOnScale->v[1] = 1.0;
   bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(param_1->ps).sharedPS.pm_flags,ACTIVE,0x1d);
+          TestFlagInternal(&(aaGlob->ps).sharedPS.pm_flags,ACTIVE,0x1d);
   pdVar1 = DVARVEC2_aim_slowdown_slide_scale;
   if (bVar2) {
     if (DVARVEC2_aim_slowdown_slide_scale == (dvar_t *)0x0) {
@@ -3584,8 +3593,8 @@ void __cdecl AimAssist_CalcMovementScale(AimAssistGlobals *param_1,vec2_t *param
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARVEC2_aim_slowdown_slide_scale);
-    param_2->v[0] = (float)(pdVar1->current).integer;
-    param_2->v[1] = *(float *)((longlong)&pdVar1->current + 4);
+    outSlowDownScale->v[0] = (float)(pdVar1->current).integer;
+    outSlowDownScale->v[1] = *(float *)((longlong)&pdVar1->current + 4);
     pdVar1 = DVARVEC2_aim_lockon_slide_scale;
     if (DVARVEC2_aim_lockon_slide_scale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3593,39 +3602,39 @@ void __cdecl AimAssist_CalcMovementScale(AimAssistGlobals *param_1,vec2_t *param
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARVEC2_aim_lockon_slide_scale);
-    param_3->v[0] = (float)(pdVar1->current).integer;
-    param_3->v[1] = *(float *)((longlong)&pdVar1->current + 4);
+    outLockOnScale->v[0] = (float)(pdVar1->current).integer;
+    outLockOnScale->v[1] = *(float *)((longlong)&pdVar1->current + 4);
   }
-  fVar4 = 1.0;
-  fVar3 = I_fclamp(param_2->v[0],0.0,1.0);
-  param_2->v[0] = fVar3;
-  fVar3 = I_fclamp(param_2->v[1],0.0,fVar4);
-  param_2->v[1] = fVar3;
-  fVar3 = I_fclamp(param_3->v[0],0.0,fVar4);
-  param_3->v[0] = fVar3;
-  fVar3 = I_fclamp(param_3->v[1],0.0,fVar4);
-  param_3->v[1] = fVar3;
+  max = 1.0;
+  fVar3 = I_fclamp(outSlowDownScale->v[0],0.0,1.0);
+  outSlowDownScale->v[0] = fVar3;
+  fVar3 = I_fclamp(outSlowDownScale->v[1],0.0,max);
+  outSlowDownScale->v[1] = fVar3;
+  fVar3 = I_fclamp(outLockOnScale->v[0],0.0,max);
+  outLockOnScale->v[0] = fVar3;
+  fVar3 = I_fclamp(outLockOnScale->v[1],0.0,max);
+  outLockOnScale->v[1] = fVar3;
   return;
 }
 
 
 // 140F9BEB0  AimAssist_ResetSlowdownScale  (aim_assist/aim_assist.cpp:1716)
 
-void __cdecl AimAssist_ResetSlowdownScale(float *param_1,float *param_2)
+void __cdecl AimAssist_ResetSlowdownScale(float *pitchScale,float *yawScale)
 
 {
-  if (param_1 == (float *)0x0) {
+  if (pitchScale == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x6b5,
                        ASSERT_TYPE_ASSERT,"(pitchScale)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (yawScale == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x6b6,
                        ASSERT_TYPE_ASSERT,"(yawScale)","%s");
   }
-  *param_1 = 1.0;
-  *param_2 = 1.0;
+  *pitchScale = 1.0;
+  *yawScale = 1.0;
   return;
 }
 
@@ -3643,20 +3652,20 @@ void __cdecl AimAssist_ResetSlowdownScale(float *param_1,float *param_2)
 
 bool __cdecl
 AimAssist_CalcSlowdown_ForRegion
-          (AimInput *param_1,float param_2,float param_3,float *param_4,float *param_5,
-          AimScreenTarget **param_6,float *param_7)
+          (AimInput *input,float regionWidth,float regionHeight,float *pitchScale,float *yawScale,
+          AimScreenTarget **outScreenTarget,float *outAimAssistRange)
 
 {
   bool bVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
   bool bVar4;
-  int iVar5;
-  AimAssistGlobals *pAVar6;
-  GamerSettingState *pGVar7;
-  AimScreenTarget *pAVar8;
-  float fVar9;
-  float fVar10;
+  int controllerIndex;
+  AimAssistGlobals *aaGlob;
+  GamerSettingState *pGVar5;
+  AimScreenTarget *pAVar6;
+  float fVar7;
+  float fVar8;
   undefined1 auStackY_d8 [32];
   float local_98;
   float local_94;
@@ -3665,39 +3674,39 @@ AimAssist_CalcSlowdown_ForRegion
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (AimInput *)0x0) {
+  if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x6c3,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (pitchScale == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x6c4,
                        ASSERT_TYPE_ASSERT,"(pitchScale)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (yawScale == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x6c5,
                        ASSERT_TYPE_ASSERT,"(yawScale)","%s");
   }
-  if (param_7 == (float *)0x0) {
+  if (outAimAssistRange == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x6c6,
                        ASSERT_TYPE_ASSERT,"(outAimAssistRange)","%s");
   }
-  if (param_6 == (AimScreenTarget **)0x0) {
+  if (outScreenTarget == (AimScreenTarget **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x6c7,
                        ASSERT_TYPE_ASSERT,"(outScreenTarget)","%s");
   }
-  pAVar6 = AimAssist_GetClientGlobals(param_1->localClientNum);
-  AimAssist_ResetSlowdownScale(param_4,param_5);
+  aaGlob = AimAssist_GetClientGlobals(input->localClientNum);
+  AimAssist_ResetSlowdownScale(pitchScale,yawScale);
   pdVar2 = DCONST_DVARBOOL_aim_slowdown_enabled;
-  if (pAVar6->slowAimEnabled != false) {
+  if (aaGlob->slowAimEnabled != false) {
     bVar4 = Com_GameMode_SupportsFeature(VIEW_SLOW_AIM);
     if (bVar4) {
-      *param_4 = pAVar6->slowAimPitchScale;
-      *param_5 = pAVar6->slowAimYawScale;
+      *pitchScale = aaGlob->slowAimPitchScale;
+      *yawScale = aaGlob->slowAimYawScale;
       return false;
     }
                     /* WARNING: Subroutine does not return */
@@ -3712,30 +3721,31 @@ AimAssist_CalcSlowdown_ForRegion
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_slowdown_enabled);
-  if (((((pdVar2->current).enabled != false) && (((pAVar6->ps).linkFlags.m_flags[0] >> 2 & 1) == 0))
-      && (1 < (pAVar6->ps).sharedPS.weaponState - 0x25U)) &&
-     ((pAVar6->ps).sharedPS.weapon.weaponIdx != 0)) {
-    bVar4 = BG_IsTurretActiveFlags(&(pAVar6->ps).eFlags);
+  if (((((pdVar2->current).enabled != false) && (((aaGlob->ps).linkFlags.m_flags[0] >> 2 & 1) == 0))
+      && (1 < (aaGlob->ps).sharedPS.weaponState - 0x25U)) &&
+     ((aaGlob->ps).sharedPS.weapon.weaponIdx != 0)) {
+    bVar4 = BG_IsTurretActiveFlags(&(aaGlob->ps).eFlags);
     if ((bVar4) ||
        (bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(pAVar6->ps).eFlags,ACTIVE,0xb), bVar4)) {
+                ::TestFlagInternal(&(aaGlob->ps).eFlags,ACTIVE,0xb), bVar4)) {
 LAB_140f9697e:
-      if ((pAVar6->ps).sharedPS.weapon.weaponIdx == 0) {
+      if ((aaGlob->ps).sharedPS.weapon.weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x6d9,
                            ASSERT_TYPE_ASSERT,"(aaGlob->ps.sharedPS.weapon.weaponIdx != 0)","%s");
       }
-      fVar9 = pAVar6->adsLerp;
+      fVar7 = aaGlob->adsLerp;
       bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(pAVar6->ps).sharedPS.weapFlags,ACTIVE,0x11);
-      fVar9 = AimAssist_GetAimAssistRange(pAVar6,(Weapon *)pAVar6,bVar4,fVar9);
-      *param_7 = fVar9;
-      pAVar8 = AimAssist_GetBestTarget(&pAVar6->aaSharedGlob,AIM_ASSIST,fVar9,param_2,param_3);
-      *param_6 = pAVar8;
+              ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
+      fVar7 = AimAssist_GetAimAssistRange(aaGlob,(Weapon *)aaGlob,bVar4,fVar7);
+      *outAimAssistRange = fVar7;
+      pAVar6 = AimAssist_GetBestTarget
+                         (&aaGlob->aaSharedGlob,AIM_ASSIST,fVar7,regionWidth,regionHeight);
+      *outScreenTarget = pAVar6;
       pdVar2 = DCONST_DVARFLT_aim_slowdown_box_reduction_range_max;
-      fVar9 = 1.0;
-      if (pAVar8 == (AimScreenTarget *)0x0) {
-        pAVar6->boxRangeScale = 1.0;
+      fVar7 = 1.0;
+      if (pAVar6 == (AimScreenTarget *)0x0) {
+        aaGlob->boxRangeScale = 1.0;
       }
       else {
         if (DCONST_DVARFLT_aim_slowdown_box_reduction_range_max == (dvar_t *)0x0) {
@@ -3746,7 +3756,7 @@ LAB_140f9697e:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_box_reduction_range_max);
         pdVar3 = DCONST_DVARFLT_aim_slowdown_box_reduction_range_min;
-        fVar10 = (pdVar2->current).value;
+        fVar8 = (pdVar2->current).value;
         if (DCONST_DVARFLT_aim_slowdown_box_reduction_range_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3754,7 +3764,7 @@ LAB_140f9697e:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_box_reduction_range_min);
-        fVar10 = ApplyLinearMap(SQRT((*param_6)->distSqr),(pdVar3->current).value,fVar10);
+        fVar8 = ApplyLinearMap(SQRT((*outScreenTarget)->distSqr),(pdVar3->current).value,fVar8);
         pdVar2 = DCONST_DVARFLT_aim_slowdown_box_reduction_max_percent;
         if (DCONST_DVARFLT_aim_slowdown_box_reduction_max_percent == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3763,18 +3773,18 @@ LAB_140f9697e:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_box_reduction_max_percent);
-        fVar10 = fVar9 - fVar10 * (pdVar2->current).value;
-        pAVar6->boxRangeScale = fVar10;
-        pAVar8 = *param_6;
-        if ((fVar10 * param_2 < (pAVar8->clipMins).v[0]) ||
-           ((pAVar8->clipMaxs).v[0] < -(fVar10 * param_2))) {
+        fVar8 = fVar7 - fVar8 * (pdVar2->current).value;
+        aaGlob->boxRangeScale = fVar8;
+        pAVar6 = *outScreenTarget;
+        if ((fVar8 * regionWidth < (pAVar6->clipMins).v[0]) ||
+           ((pAVar6->clipMaxs).v[0] < -(fVar8 * regionWidth))) {
           bVar4 = false;
         }
         else {
           bVar4 = true;
         }
-        if ((fVar10 * param_3 < (pAVar8->clipMins).v[1]) ||
-           ((pAVar8->clipMaxs).v[1] < -(fVar10 * param_3))) {
+        if ((fVar8 * regionHeight < (pAVar6->clipMins).v[1]) ||
+           ((pAVar6->clipMaxs).v[1] < -(fVar8 * regionHeight))) {
           bVar1 = false;
         }
         else {
@@ -3782,19 +3792,19 @@ LAB_140f9697e:
         }
         if ((bVar4) && (bVar1)) {
           bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                  ::TestFlagInternal(&(pAVar6->ps).sharedPS.weapFlags,ACTIVE,0x11);
-          BG_AimAssistSlowdown((Weapon *)pAVar6,bVar4,&local_98,&local_94,local_88.v,local_90.v);
-          *param_4 = (fVar9 - pAVar6->adsLerp) * local_98 + pAVar6->adsLerp * local_94;
-          *param_5 = (fVar9 - pAVar6->adsLerp) * local_88.v[0] + pAVar6->adsLerp * local_90.v[0];
+                  ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
+          BG_AimAssistSlowdown((Weapon *)aaGlob,bVar4,&local_98,&local_94,local_88.v,local_90.v);
+          *pitchScale = (fVar7 - aaGlob->adsLerp) * local_98 + aaGlob->adsLerp * local_94;
+          *yawScale = (fVar7 - aaGlob->adsLerp) * local_88.v[0] + aaGlob->adsLerp * local_90.v[0];
         }
       }
-      bVar4 = AimAssist_IsPlayerUsingOffhand(&pAVar6->ps);
+      bVar4 = AimAssist_IsPlayerUsingOffhand(&aaGlob->ps);
       if (bVar4) {
-        *param_4 = 1.0;
+        *pitchScale = 1.0;
       }
-      AimAssist_CalcMovementScale(pAVar6,&local_90,&local_88);
-      *param_4 = (*param_4 - fVar9) * local_90.v[0] + fVar9;
-      *param_5 = (*param_5 - fVar9) * local_90.v[1] + fVar9;
+      AimAssist_CalcMovementScale(aaGlob,&local_90,&local_88);
+      *pitchScale = (*pitchScale - fVar7) * local_90.v[0] + fVar7;
+      *yawScale = (*yawScale - fVar7) * local_90.v[1] + fVar7;
       pdVar2 = DCONST_DVARBOOL_aim_slowdown_debug;
       if (DCONST_DVARBOOL_aim_slowdown_debug != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_slowdown_debug);
@@ -3809,10 +3819,10 @@ LAB_140f9697e:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    if ((pAVar6->ps).hasAmmo != false) {
-      iVar5 = CL_Mgr_GetControllerFromClient(param_1->localClientNum);
-      pGVar7 = GamerProfile_GetProfileSettings(iVar5);
-      if ((pGVar7->config).targetAssist != false) goto LAB_140f9697e;
+    if ((aaGlob->ps).hasAmmo != false) {
+      controllerIndex = CL_Mgr_GetControllerFromClient(input->localClientNum);
+      pGVar5 = GamerProfile_GetProfileSettings(controllerIndex);
+      if ((pGVar5->config).targetAssist != false) goto LAB_140f9697e;
     }
   }
   return false;
@@ -3840,46 +3850,46 @@ LAB_140f9697e:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *param_1,float *param_2,float *param_3)
+void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *input,float *pitchScale,float *yawScale)
 
 {
   vec2_t vVar1;
   vec2_t vVar2;
   dvar_t *pdVar3;
   bool bVar4;
-  AimAssistGlobals *pAVar5;
-  AimScreenTarget *pAVar6;
-  dvar_t *pdVar7;
-  float fVar8;
+  AimAssistGlobals *aaGlob;
+  AimScreenTarget *pAVar5;
+  dvar_t *pdVar6;
+  float fVar7;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
+  float fVar13;
   float fVar14;
-  float fVar15;
+  uint uVar15;
   uint uVar16;
   uint uVar17;
   uint uVar18;
-  uint uVar19;
-  undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [64];
-  uint uVar23;
-  float fVar24;
+  undefined1 auVar19 [64];
+  float fVar20;
+  undefined1 auVar21 [64];
+  uint uVar22;
+  float fVar23;
+  uint uVar24;
   uint uVar25;
   uint uVar26;
-  uint uVar27;
-  float fVar28;
-  undefined1 auVar29 [64];
-  float fVar30;
-  undefined1 auVar31 [16];
+  float fVar27;
+  undefined1 auVar28 [64];
+  float fVar29;
+  undefined1 auVar30 [16];
+  float fVar32;
   float fVar33;
-  float fVar34;
+  undefined1 auVar34 [64];
   undefined1 auVar35 [64];
   undefined1 auVar36 [64];
   undefined1 auVar37 [64];
-  undefined1 auVar38 [64];
   undefined1 auStackY_178 [32];
   undefined8 local_138;
   float local_130;
@@ -3889,46 +3899,46 @@ void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *param_1,float *param_2,flo
   vec3_t local_118;
   tmat33_t<vec3_t> local_108;
   ulonglong local_e0;
-  undefined1 auVar32 [64];
+  undefined1 auVar31 [64];
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (AimInput *)0x0) {
+  if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x729,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (pitchScale == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x72a,
                        ASSERT_TYPE_ASSERT,"(pitchScale)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (yawScale == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x72b,
                        ASSERT_TYPE_ASSERT,"(yawScale)","%s");
   }
-  AimAssist_ResetSlowdownScale(param_2,param_3);
-  pAVar5 = AimAssist_GetClientGlobals(param_1->localClientNum);
-  auVar20 = ZEXT1264(ZEXT812(0));
+  AimAssist_ResetSlowdownScale(pitchScale,yawScale);
+  aaGlob = AimAssist_GetClientGlobals(input->localClientNum);
+  auVar19 = ZEXT1264(ZEXT812(0));
   local_138 = (vec2_t)0x0;
-  pAVar5->corner1 = (vec2_t)0x0;
-  pAVar5->corner2 = (vec2_t)0x0;
-  pAVar5->perpInput = (vec2_t)0x0;
-  pAVar5->input = (vec2_t)0x0;
-  pAVar5->usingNearMissSlowdown = false;
+  aaGlob->corner1 = (vec2_t)0x0;
+  aaGlob->corner2 = (vec2_t)0x0;
+  aaGlob->perpInput = (vec2_t)0x0;
+  aaGlob->input = (vec2_t)0x0;
+  aaGlob->usingNearMissSlowdown = false;
   local_130 = 0.0;
   bVar4 = AimAssist_CalcSlowdown_ForRegion
-                    (param_1,(pAVar5->aaSharedGlob).tweakables.slowdownAdvancedFarRegionWidth,
-                     (pAVar5->aaSharedGlob).tweakables.slowdownAdvancedFarRegionHeight,param_2,
-                     param_3,(AimScreenTarget **)&local_138,&local_130);
+                    (input,(aaGlob->aaSharedGlob).tweakables.slowdownAdvancedFarRegionWidth,
+                     (aaGlob->aaSharedGlob).tweakables.slowdownAdvancedFarRegionHeight,pitchScale,
+                     yawScale,(AimScreenTarget **)&local_138,&local_130);
   vVar1 = local_138;
   pdVar3 = DCONST_DVARFLT_aim_slowdown_far_assist_max_range_factor;
   if (!bVar4) {
     return;
   }
-  auVar22 = ZEXT464(0x3f800000);
+  auVar21 = ZEXT464(0x3f800000);
   if (local_138 == (vec2_t)0x0) {
-    AimAssist_ResetSlowdownScale(param_2,param_3);
+    AimAssist_ResetSlowdownScale(pitchScale,yawScale);
   }
   else {
     if (DCONST_DVARFLT_aim_slowdown_far_assist_max_range_factor == (dvar_t *)0x0) {
@@ -3937,56 +3947,56 @@ void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *param_1,float *param_2,flo
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_far_assist_max_range_factor);
-    pdVar7 = DCONST_DVARFLT_aim_slowdown_far_assist_min_range_factor;
-    fVar14 = local_130 * (pdVar3->current).value;
+    pdVar6 = DCONST_DVARFLT_aim_slowdown_far_assist_min_range_factor;
+    fVar13 = local_130 * (pdVar3->current).value;
     if (DCONST_DVARFLT_aim_slowdown_far_assist_min_range_factor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    fVar8 = local_130;
+    fVar7 = local_130;
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_far_assist_min_range_factor);
-    fVar8 = ApplyLinearMap(SQRT(*(float *)((longlong)vVar1 + 0x34)),fVar8 * (pdVar7->current).value,
-                           fVar14);
-    fVar14 = auVar22._0_4_ - fVar8;
-    *param_2 = fVar8 * *param_2 + fVar14;
-    *param_3 = fVar8 * *param_3 + fVar14;
+    fVar7 = ApplyLinearMap(SQRT(*(float *)((longlong)vVar1 + 0x34)),fVar7 * (pdVar6->current).value,
+                           fVar13);
+    fVar13 = auVar21._0_4_ - fVar7;
+    *pitchScale = fVar7 * *pitchScale + fVar13;
+    *yawScale = fVar7 * *yawScale + fVar13;
   }
-  if ((pAVar5->ps).sharedPS.weapon.weaponIdx == 0) {
+  if ((aaGlob->ps).sharedPS.weapon.weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x754,
                        ASSERT_TYPE_ASSERT,"(aaGlob->ps.sharedPS.weapon.weaponIdx != 0)","%s");
   }
-  fVar14 = pAVar5->adsLerp;
+  fVar13 = aaGlob->adsLerp;
   bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(pAVar5->ps).sharedPS.weapFlags,ACTIVE,0x11);
-  fVar8 = AimAssist_GetAimAssistRange(pAVar5,(Weapon *)pAVar5,bVar4,fVar14);
-  pAVar6 = AimAssist_GetBestTarget
-                     (&pAVar5->aaSharedGlob,AIM_ASSIST,fVar8,
-                      (pAVar5->aaSharedGlob).tweakables.slowdownAdvancedRegionWidth,
-                      (pAVar5->aaSharedGlob).tweakables.slowdownAdvancedRegionHeight);
+          ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
+  fVar7 = AimAssist_GetAimAssistRange(aaGlob,(Weapon *)aaGlob,bVar4,fVar13);
+  pAVar5 = AimAssist_GetBestTarget
+                     (&aaGlob->aaSharedGlob,AIM_ASSIST,fVar7,
+                      (aaGlob->aaSharedGlob).tweakables.slowdownAdvancedRegionWidth,
+                      (aaGlob->aaSharedGlob).tweakables.slowdownAdvancedRegionHeight);
   pdVar3 = DCONST_DVARFLT_aim_slowdown_blend_rate;
-  uVar23 = 0x80000000;
+  uVar22 = 0x80000000;
+  uVar24 = 0;
   uVar25 = 0;
   uVar26 = 0;
-  uVar27 = 0;
-  fVar14 = param_1->pitchAxis;
-  auVar38 = ZEXT464((uint)fVar14);
-  local_120.v[0] = -param_1->yawAxis;
-  auVar36 = ZEXT464((uint)local_120.v[0]);
-  fVar33 = -fVar14;
-  local_138 = (vec2_t)(CONCAT44(local_138._4_4_,fVar14) ^ 0x80000000);
-  if (pAVar6 != (AimScreenTarget *)0x0) {
+  fVar13 = input->pitchAxis;
+  auVar37 = ZEXT464((uint)fVar13);
+  local_120.v[0] = -input->yawAxis;
+  auVar35 = ZEXT464((uint)local_120.v[0]);
+  fVar32 = -fVar13;
+  local_138 = (vec2_t)(CONCAT44(local_138._4_4_,fVar13) ^ 0x80000000);
+  if (pAVar5 != (AimScreenTarget *)0x0) {
     if (DCONST_DVARFLT_aim_slowdown_blend_rate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_blend_rate);
-    fVar14 = (pdVar3->current).value * param_1->deltaTime + pAVar5->slowDownFrac;
-    pAVar5->slowDownFrac = fVar14;
-    fVar14 = I_fclamp(fVar14,0.0,auVar22._0_4_);
-    pAVar5->slowDownFrac = fVar14;
+    fVar13 = (pdVar3->current).value * input->deltaTime + aaGlob->slowDownFrac;
+    aaGlob->slowDownFrac = fVar13;
+    fVar13 = I_fclamp(fVar13,0.0,auVar21._0_4_);
+    aaGlob->slowDownFrac = fVar13;
     pdVar3 = DCONST_DVARFLT_aim_slowdown_standard_smoothing_percent_step;
     if (DCONST_DVARFLT_aim_slowdown_standard_smoothing_percent_step == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3994,22 +4004,21 @@ void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *param_1,float *param_2,flo
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_standard_smoothing_percent_step);
-    uVar16 = 0x7fffffff;
+    uVar15 = 0x7fffffff;
+    uVar16 = 0;
     uVar17 = 0;
     uVar18 = 0;
-    uVar19 = 0;
-    auVar31 = vmaxss_avx(ZEXT416((uint)ABS(param_1->yawAxis)),ZEXT416((uint)ABS(param_1->pitchAxis))
-                        );
-    auVar31 = vmaxss_avx(auVar31,ZEXT416((pdVar3->current).unsignedInt));
-    auVar31 = vmaxss_avx(ZEXT416((uint)(auVar31._0_4_ + pAVar5->slowDownFrac)),auVar20._0_16_);
-    auVar31 = vminss_avx(auVar31,auVar22._0_16_);
-    auVar35 = ZEXT1664(auVar31);
+    auVar30 = vmaxss_avx(ZEXT416((uint)ABS(input->yawAxis)),ZEXT416((uint)ABS(input->pitchAxis)));
+    auVar30 = vmaxss_avx(auVar30,ZEXT416((pdVar3->current).unsignedInt));
+    auVar30 = vmaxss_avx(ZEXT416((uint)(auVar30._0_4_ + aaGlob->slowDownFrac)),auVar19._0_16_);
+    auVar30 = vminss_avx(auVar30,auVar21._0_16_);
+    auVar34 = ZEXT1664(auVar30);
     WorldUpReferenceFrame::RemoveReferenceFrameFromVector
-              (&pAVar5->refFrame,&pAVar6->velocity,&local_118);
+              (&aaGlob->refFrame,&pAVar5->velocity,&local_118);
     WorldUpReferenceFrame::RemoveReferenceFrameFromAxis
-              (&pAVar5->refFrame,&pAVar5->viewAxis,&local_108);
+              (&aaGlob->refFrame,&aaGlob->viewAxis,&local_108);
     pdVar3 = DCONST_DVARFLT_aim_slowdown_target_motion_horiz_speed_max;
-    fVar14 = (float)local_108._12_4_ * local_118.v[0] + (float)local_108._16_4_ * local_118.v[1] +
+    fVar13 = (float)local_108._12_4_ * local_118.v[0] + (float)local_108._16_4_ * local_118.v[1] +
              (float)local_108._20_4_ * local_118.v[2];
     if (DCONST_DVARFLT_aim_slowdown_target_motion_horiz_speed_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4017,22 +4026,22 @@ void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *param_1,float *param_2,flo
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_target_motion_horiz_speed_max);
-    fVar14 = I_fclamp(fVar14 / (pdVar3->current).value,-1.0,auVar22._0_4_);
+    fVar13 = I_fclamp(fVar13 / (pdVar3->current).value,-1.0,auVar21._0_4_);
     pdVar3 = DCONST_DVARFLT_aim_slowdown_target_motion_sweet_spot_offset_x;
-    fVar14 = (float)((uint)fVar14 ^ uVar23);
-    auVar29 = ZEXT464((uint)((pAVar6->clipMaxs).v[0] - (pAVar6->clipMins).v[0]));
-    auVar37 = ZEXT464((uint)((pAVar6->clipMaxs).v[1] - (pAVar6->clipMins).v[1]));
-    fVar8 = (float)((uint)fVar14 & uVar16);
-    local_128 = (vec2_t)CONCAT44(local_128._4_4_,fVar14);
+    fVar13 = (float)((uint)fVar13 ^ uVar22);
+    auVar28 = ZEXT464((uint)((pAVar5->clipMaxs).v[0] - (pAVar5->clipMins).v[0]));
+    auVar36 = ZEXT464((uint)((pAVar5->clipMaxs).v[1] - (pAVar5->clipMins).v[1]));
+    fVar7 = (float)((uint)fVar13 & uVar15);
+    local_128 = (vec2_t)CONCAT44(local_128._4_4_,fVar13);
     if (DCONST_DVARFLT_aim_slowdown_target_motion_sweet_spot_offset_x != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_target_motion_sweet_spot_offset_x);
-      pdVar7 = DCONST_DVARFLT_aim_slowdown_controller_sweet_spot_offset_x;
-      fVar14 = auVar29._0_4_ * fVar14 * (pdVar3->current).value;
-      auVar32 = ZEXT464((uint)fVar14);
-      auVar31 = ZEXT416((uint)fVar14);
-      if (auVar36._0_4_ == auVar20._0_4_) {
-        auVar13._0_12_ = ZEXT812(0);
-        auVar13._12_4_ = 0;
+      pdVar6 = DCONST_DVARFLT_aim_slowdown_controller_sweet_spot_offset_x;
+      fVar13 = auVar28._0_4_ * fVar13 * (pdVar3->current).value;
+      auVar31 = ZEXT464((uint)fVar13);
+      auVar30 = ZEXT416((uint)fVar13);
+      if (auVar35._0_4_ == auVar19._0_4_) {
+        auVar12._0_12_ = ZEXT812(0);
+        auVar12._12_4_ = 0;
       }
       else {
         if (DCONST_DVARFLT_aim_slowdown_controller_sweet_spot_offset_x == (dvar_t *)0x0) {
@@ -4042,30 +4051,30 @@ void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *param_1,float *param_2,flo
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_controller_sweet_spot_offset_x);
-        auVar31 = auVar32._0_16_;
-        auVar10._0_4_ = auVar29._0_4_ ^ uVar23;
-        auVar10._4_4_ = auVar29._4_4_ ^ uVar25;
-        auVar10._8_4_ = auVar29._8_4_ ^ uVar26;
-        auVar10._12_4_ = auVar29._12_4_ ^ uVar27;
-        auVar13 = vcmpss_avx(auVar20._0_16_,auVar36._0_16_,2);
-        auVar13 = vblendvps_avx(auVar10,auVar29._0_16_,auVar13);
-        auVar13 = ZEXT416((uint)(auVar13._0_4_ * (pdVar7->current).value));
+        auVar30 = auVar31._0_16_;
+        auVar9._0_4_ = auVar28._0_4_ ^ uVar22;
+        auVar9._4_4_ = auVar28._4_4_ ^ uVar24;
+        auVar9._8_4_ = auVar28._8_4_ ^ uVar25;
+        auVar9._12_4_ = auVar28._12_4_ ^ uVar26;
+        auVar12 = vcmpss_avx(auVar19._0_16_,auVar35._0_16_,2);
+        auVar12 = vblendvps_avx(auVar9,auVar28._0_16_,auVar12);
+        auVar12 = ZEXT416((uint)(auVar12._0_4_ * (pdVar6->current).value));
       }
       pdVar3 = DCONST_DVARFLT_aim_slowdown_controller_sweet_spot_offset_y;
-      auVar9._0_4_ = auVar13._0_4_ & uVar16;
-      auVar9._4_4_ = 0;
-      auVar9._8_4_ = auVar13._8_4_ & uVar18;
-      auVar9._12_4_ = auVar13._12_4_ & uVar19;
-      auVar11._0_4_ = auVar31._0_4_ & uVar16;
-      auVar11._4_4_ = auVar31._4_4_ & uVar17;
-      auVar11._8_4_ = auVar31._8_4_ & uVar18;
-      auVar11._12_4_ = auVar31._12_4_ & uVar19;
-      auVar36 = ZEXT464(0x80000000);
-      auVar10 = vcmpss_avx(auVar9,auVar11,1);
-      auVar31 = vblendvps_avx(auVar13,auVar31,auVar10);
-      local_130 = auVar31._0_4_;
-      if (auVar38._0_4_ == -0.0) {
-        fVar14 = 0.0;
+      auVar8._0_4_ = auVar12._0_4_ & uVar15;
+      auVar8._4_4_ = 0;
+      auVar8._8_4_ = auVar12._8_4_ & uVar17;
+      auVar8._12_4_ = auVar12._12_4_ & uVar18;
+      auVar10._0_4_ = auVar30._0_4_ & uVar15;
+      auVar10._4_4_ = auVar30._4_4_ & uVar16;
+      auVar10._8_4_ = auVar30._8_4_ & uVar17;
+      auVar10._12_4_ = auVar30._12_4_ & uVar18;
+      auVar35 = ZEXT464(0x80000000);
+      auVar9 = vcmpss_avx(auVar8,auVar10,1);
+      auVar30 = vblendvps_avx(auVar12,auVar30,auVar9);
+      local_130 = auVar30._0_4_;
+      if (auVar37._0_4_ == -0.0) {
+        fVar13 = 0.0;
       }
       else {
         if (DCONST_DVARFLT_aim_slowdown_controller_sweet_spot_offset_y == (dvar_t *)0x0) {
@@ -4075,24 +4084,24 @@ void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *param_1,float *param_2,flo
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_controller_sweet_spot_offset_y);
-        auVar12._0_4_ = auVar37._0_4_ ^ uVar23;
-        auVar12._4_4_ = auVar37._4_4_ ^ uVar25;
-        auVar12._8_4_ = auVar37._8_4_ ^ uVar26;
-        auVar12._12_4_ = auVar37._12_4_ ^ uVar27;
-        auVar31 = vcmpss_avx(auVar38._0_16_,auVar36._0_16_,2);
-        auVar31 = vblendvps_avx(auVar12,auVar37._0_16_,auVar31);
-        fVar14 = auVar31._0_4_ * (pdVar3->current).value;
+        auVar11._0_4_ = auVar36._0_4_ ^ uVar22;
+        auVar11._4_4_ = auVar36._4_4_ ^ uVar24;
+        auVar11._8_4_ = auVar36._8_4_ ^ uVar25;
+        auVar11._12_4_ = auVar36._12_4_ ^ uVar26;
+        auVar30 = vcmpss_avx(auVar37._0_16_,auVar35._0_16_,2);
+        auVar30 = vblendvps_avx(auVar11,auVar36._0_16_,auVar30);
+        fVar13 = auVar30._0_4_ * (pdVar3->current).value;
       }
       pdVar3 = DCONST_DVARFLT_aim_slowdown_max_factor_yaw;
-      fVar30 = ((pAVar6->clipMins).v[0] + (pAVar6->clipMaxs).v[0]) * 0.5;
-      fVar33 = fVar30 + local_130;
-      fVar15 = ((pAVar6->clipMins).v[1] + (pAVar6->clipMaxs).v[1]) * -0.5;
-      fVar14 = fVar15 + fVar14;
-      local_130 = (float)((uint)fVar14 ^ uVar23);
-      auVar36 = ZEXT1264(ZEXT812(0));
-      fVar24 = 0.0;
-      if ((auVar20._0_4_ < (float)((uint)fVar33 ^ uVar23) * (float)(undefined4)local_128) ||
-         ((fVar8 <= 0.001 && (auVar20._0_4_ < (float)((uint)fVar33 ^ uVar23) * local_120.v[0])))) {
+      fVar29 = ((pAVar5->clipMins).v[0] + (pAVar5->clipMaxs).v[0]) * 0.5;
+      fVar32 = fVar29 + local_130;
+      fVar14 = ((pAVar5->clipMins).v[1] + (pAVar5->clipMaxs).v[1]) * -0.5;
+      fVar13 = fVar14 + fVar13;
+      local_130 = (float)((uint)fVar13 ^ uVar22);
+      auVar35 = ZEXT1264(ZEXT812(0));
+      fVar23 = 0.0;
+      if ((auVar19._0_4_ < (float)((uint)fVar32 ^ uVar22) * (float)(undefined4)local_128) ||
+         ((fVar7 <= 0.001 && (auVar19._0_4_ < (float)((uint)fVar32 ^ uVar22) * local_120.v[0])))) {
         if (DCONST_DVARFLT_aim_slowdown_max_factor_yaw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4100,19 +4109,19 @@ void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *param_1,float *param_2,flo
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_max_factor_yaw);
-        fVar8 = auVar22._0_4_ - auVar35._0_4_ * (pdVar3->current).value;
-        auVar36 = ZEXT1664(auVar22._0_16_);
+        fVar7 = auVar21._0_4_ - auVar34._0_4_ * (pdVar3->current).value;
+        auVar35 = ZEXT1664(auVar21._0_16_);
       }
       else {
-        fVar8 = Dvar_GetFloat_Internal_DebugName
+        fVar7 = Dvar_GetFloat_Internal_DebugName
                           (DCONST_DVARFLT_aim_slowdown_standard_slowdown_yaw,
                            "aim_slowdown_standard_slowdown_yaw");
-        fVar8 = auVar22._0_4_ - fVar8 * auVar35._0_4_;
+        fVar7 = auVar21._0_4_ - fVar7 * auVar34._0_4_;
       }
-      pdVar7 = DCONST_DVARFLT_aim_slowdown_standard_slowdown_pitch;
+      pdVar6 = DCONST_DVARFLT_aim_slowdown_standard_slowdown_pitch;
       pdVar3 = DCONST_DVARFLT_aim_slowdown_max_factor_pitch;
-      auVar38 = ZEXT464((uint)fVar8);
-      if (local_130 * (float)(undefined4)local_138 <= auVar20._0_4_) {
+      auVar37 = ZEXT464((uint)fVar7);
+      if (local_130 * (float)(undefined4)local_138 <= auVar19._0_4_) {
         if (DCONST_DVARFLT_aim_slowdown_standard_slowdown_pitch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4120,11 +4129,11 @@ void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *param_1,float *param_2,flo
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_standard_slowdown_pitch);
-        auVar31 = auVar38._0_16_;
-        fVar21 = auVar22._0_4_;
-        fVar34 = auVar35._0_4_;
-        fVar28 = auVar36._0_4_;
-        fVar8 = auVar20._0_4_;
+        auVar30 = auVar37._0_16_;
+        fVar20 = auVar21._0_4_;
+        fVar33 = auVar34._0_4_;
+        fVar27 = auVar35._0_4_;
+        fVar7 = auVar19._0_4_;
       }
       else {
         if (DCONST_DVARFLT_aim_slowdown_max_factor_pitch == (dvar_t *)0x0) {
@@ -4134,128 +4143,128 @@ void __cdecl AimAssist_AdvancedCalcSlowdown(AimInput *param_1,float *param_2,flo
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_slowdown_max_factor_pitch);
-        auVar31 = auVar38._0_16_;
-        fVar21 = auVar22._0_4_;
-        fVar34 = auVar35._0_4_;
-        fVar28 = auVar36._0_4_;
-        fVar8 = auVar20._0_4_;
-        pdVar7 = pdVar3;
-        fVar24 = fVar21;
+        auVar30 = auVar37._0_16_;
+        fVar20 = auVar21._0_4_;
+        fVar33 = auVar34._0_4_;
+        fVar27 = auVar35._0_4_;
+        fVar7 = auVar19._0_4_;
+        pdVar6 = pdVar3;
+        fVar23 = fVar20;
       }
-      auVar13 = vminss_avx(ZEXT416((uint)*param_2),
-                           ZEXT416((uint)(fVar21 - fVar34 * (pdVar7->current).value)));
-      *param_2 = auVar13._0_4_;
-      auVar31 = vminss_avx(auVar31,ZEXT416((uint)*param_3));
-      *param_3 = auVar31._0_4_;
-      pAVar5->sweetSpotX = fVar33;
-      pAVar5->sweetSpotY = fVar14;
-      pAVar5->centerTargetX = fVar30;
-      pAVar5->centerTargetY = fVar15;
-      pAVar5->usingMaxX = fVar28 != fVar8;
-      pAVar5->usingMaxY = fVar24 != fVar8;
-      pAVar5->corner1 = (vec2_t)0x0;
-      pAVar5->corner2 = (vec2_t)0x0;
+      auVar12 = vminss_avx(ZEXT416((uint)*pitchScale),
+                           ZEXT416((uint)(fVar20 - fVar33 * (pdVar6->current).value)));
+      *pitchScale = auVar12._0_4_;
+      auVar30 = vminss_avx(auVar30,ZEXT416((uint)*yawScale));
+      *yawScale = auVar30._0_4_;
+      aaGlob->sweetSpotX = fVar32;
+      aaGlob->sweetSpotY = fVar13;
+      aaGlob->centerTargetX = fVar29;
+      aaGlob->centerTargetY = fVar14;
+      aaGlob->usingMaxX = fVar27 != fVar7;
+      aaGlob->usingMaxY = fVar23 != fVar7;
+      aaGlob->corner1 = (vec2_t)0x0;
+      aaGlob->corner2 = (vec2_t)0x0;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  bVar4 = AimAssist_UsingEnhancedSlowdown(param_1->localClientNum);
+  bVar4 = AimAssist_UsingEnhancedSlowdown(input->localClientNum);
   if (!bVar4) {
-    pAVar5->slowDownFrac = 0.0;
-    pAVar5->sweetSpotX = 0.0;
-    pAVar5->sweetSpotY = 0.0;
-    pAVar5->centerTargetX = 0.0;
-    pAVar5->centerTargetY = 0.0;
-    pAVar5->usingMaxX = false;
-    pAVar5->usingMaxY = false;
-    pAVar5->corner1 = (vec2_t)0x0;
-    pAVar5->corner2 = (vec2_t)0x0;
-    pAVar5->perpInput = (vec2_t)0x0;
-    pAVar5->input = (vec2_t)0x0;
-    pAVar5->usingNearMissSlowdown = false;
+    aaGlob->slowDownFrac = 0.0;
+    aaGlob->sweetSpotX = 0.0;
+    aaGlob->sweetSpotY = 0.0;
+    aaGlob->centerTargetX = 0.0;
+    aaGlob->centerTargetY = 0.0;
+    aaGlob->usingMaxX = false;
+    aaGlob->usingMaxY = false;
+    aaGlob->corner1 = (vec2_t)0x0;
+    aaGlob->corner2 = (vec2_t)0x0;
+    aaGlob->perpInput = (vec2_t)0x0;
+    aaGlob->input = (vec2_t)0x0;
+    aaGlob->usingNearMissSlowdown = false;
     return;
   }
-  pAVar6 = AimAssist_GetBestTarget
-                     (&pAVar5->aaSharedGlob,AIM_ASSIST,fVar8,
-                      (pAVar5->aaSharedGlob).tweakables.slowdownRegionWidth,
-                      (pAVar5->aaSharedGlob).tweakables.slowdownRegionHeight);
-  if (pAVar6 == (AimScreenTarget *)0x0) {
+  pAVar5 = AimAssist_GetBestTarget
+                     (&aaGlob->aaSharedGlob,AIM_ASSIST,fVar7,
+                      (aaGlob->aaSharedGlob).tweakables.slowdownRegionWidth,
+                      (aaGlob->aaSharedGlob).tweakables.slowdownRegionHeight);
+  if (pAVar5 == (AimScreenTarget *)0x0) {
     return;
   }
-  fVar14 = (pAVar6->clipMins).v[0] + (pAVar6->clipMaxs).v[0];
-  fVar8 = fVar14 * 0.5;
-  fVar30 = ((pAVar6->clipMaxs).v[1] + (pAVar6->clipMins).v[1]) * 0.5;
-  fVar15 = (float)((uint)fVar30 ^ uVar23);
-  auVar13 = ZEXT416((uint)SQRT(fVar14 * fVar14 * 0.25 + fVar15 * fVar15));
-  auVar31 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-  auVar31 = vblendvps_avx(auVar13,auVar22._0_16_,auVar31);
-  fVar14 = auVar22._0_4_ / auVar31._0_4_;
-  local_130 = auVar36._0_4_;
-  auVar13 = ZEXT416((uint)SQRT(fVar33 * fVar33 + local_130 * local_130));
-  auVar31 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-  auVar31 = vblendvps_avx(auVar13,auVar22._0_16_,auVar31);
-  fStack_12c = auVar22._0_4_ / auVar31._0_4_;
+  fVar13 = (pAVar5->clipMins).v[0] + (pAVar5->clipMaxs).v[0];
+  fVar7 = fVar13 * 0.5;
+  fVar29 = ((pAVar5->clipMaxs).v[1] + (pAVar5->clipMins).v[1]) * 0.5;
+  fVar14 = (float)((uint)fVar29 ^ uVar22);
+  auVar12 = ZEXT416((uint)SQRT(fVar13 * fVar13 * 0.25 + fVar14 * fVar14));
+  auVar30 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
+  auVar30 = vblendvps_avx(auVar12,auVar21._0_16_,auVar30);
+  fVar13 = auVar21._0_4_ / auVar30._0_4_;
+  local_130 = auVar35._0_4_;
+  auVar12 = ZEXT416((uint)SQRT(fVar32 * fVar32 + local_130 * local_130));
+  auVar30 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
+  auVar30 = vblendvps_avx(auVar12,auVar21._0_16_,auVar30);
+  fStack_12c = auVar21._0_4_ / auVar30._0_4_;
   local_130 = fStack_12c * local_130;
-  fStack_12c = fStack_12c * fVar33;
-  fVar14 = fVar14 * fVar8 * local_130 + fVar14 * fVar15 * fStack_12c;
-  fVar15 = Dvar_GetFloat_Internal_DebugName
+  fStack_12c = fStack_12c * fVar32;
+  fVar13 = fVar13 * fVar7 * local_130 + fVar13 * fVar14 * fStack_12c;
+  fVar14 = Dvar_GetFloat_Internal_DebugName
                      (DCONST_DVARFLT_aim_slowdown_near_miss_deflection_dot,
                       "aim_slowdown_near_miss_deflection_dot");
-  if (fVar14 <= fVar15) {
+  if (fVar13 <= fVar14) {
     return;
   }
-  fVar14 = auVar20._0_4_;
-  if (fVar14 < fVar8) {
-    if (fVar30 >= fVar14) goto LAB_140f91e26;
+  fVar13 = auVar19._0_4_;
+  if (fVar13 < fVar7) {
+    if (fVar29 >= fVar13) goto LAB_140f91e26;
   }
-  else if (fVar30 < fVar14) {
+  else if (fVar29 < fVar13) {
 LAB_140f91e26:
     bVar4 = true;
     goto LAB_140f91df7;
   }
   bVar4 = false;
 LAB_140f91df7:
-  fVar14 = (pAVar6->clipMaxs).v[1];
-  local_120.v[1] = (float)((uint)(pAVar6->clipMins).v[1] ^ uVar23);
+  fVar13 = (pAVar5->clipMaxs).v[1];
+  local_120.v[1] = (float)((uint)(pAVar5->clipMins).v[1] ^ uVar22);
   if (bVar4) {
-    local_120.v[0] = (pAVar6->clipMaxs).v[0];
-    local_138._0_4_ = (pAVar6->clipMins).v[0];
+    local_120.v[0] = (pAVar5->clipMaxs).v[0];
+    local_138._0_4_ = (pAVar5->clipMins).v[0];
   }
   else {
-    local_120.v[0] = (pAVar6->clipMins).v[0];
-    local_138._0_4_ = (pAVar6->clipMaxs).v[0];
+    local_120.v[0] = (pAVar5->clipMins).v[0];
+    local_138._0_4_ = (pAVar5->clipMaxs).v[0];
   }
   vVar2.v[1] = local_120.v[1];
   vVar2.v[0] = local_120.v[0];
-  pAVar5->corner1 = vVar2;
-  local_138._4_4_ = (uint)fVar14 ^ uVar23;
-  (pAVar5->corner2)._s_1 = (vec2_t_s_1)local_138;
+  aaGlob->corner1 = vVar2;
+  local_138._4_4_ = (uint)fVar13 ^ uVar22;
+  (aaGlob->corner2)._s_1 = (vec2_t_s_1)local_138;
   Vec2NormalizeFast(&local_120);
   Vec2NormalizeFast((vec2_t *)&local_138);
-  local_128._0_4_ = (uint)fVar33 ^ uVar23;
-  local_128._4_4_ = auVar36._0_4_;
-  pAVar5->perpInput = local_128;
+  local_128._0_4_ = (uint)fVar32 ^ uVar22;
+  local_128._4_4_ = auVar35._0_4_;
+  aaGlob->perpInput = local_128;
   vVar1.v[1] = fStack_12c;
   vVar1.v[0] = local_130;
-  bVar4 = auVar20._0_4_ <
+  bVar4 = auVar19._0_4_ <
           ((float)(undefined4)local_128 * (float)(undefined4)local_138 +
           (float)local_128._4_4_ * (float)local_138._4_4_) *
           ((float)(undefined4)local_128 * local_120.v[0] + (float)local_128._4_4_ * local_120.v[1]);
-  pAVar5->input = vVar1;
-  pAVar5->usingNearMissSlowdown = bVar4;
+  aaGlob->input = vVar1;
+  aaGlob->usingNearMissSlowdown = bVar4;
   if (bVar4) {
-    fVar14 = Dvar_GetFloat_Internal_DebugName
+    fVar13 = Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_aim_slowdown_max_factor_near_miss_pitch,
                         "aim_slowdown_max_factor_near_miss_pitch");
-    auVar31 = vminss_avx(ZEXT416((uint)*param_2),ZEXT416((uint)(auVar22._0_4_ - fVar14)));
-    *param_2 = auVar31._0_4_;
-    fVar14 = Dvar_GetFloat_Internal_DebugName
+    auVar30 = vminss_avx(ZEXT416((uint)*pitchScale),ZEXT416((uint)(auVar21._0_4_ - fVar13)));
+    *pitchScale = auVar30._0_4_;
+    fVar13 = Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_aim_slowdown_max_factor_near_miss_yaw,
                         "aim_slowdown_max_factor_near_miss_yaw");
-    auVar31 = vminss_avx(ZEXT416((uint)(auVar22._0_4_ - fVar14)),ZEXT416((uint)*param_3));
-    *param_3 = auVar31._0_4_;
+    auVar30 = vminss_avx(ZEXT416((uint)(auVar21._0_4_ - fVar13)),ZEXT416((uint)*yawScale));
+    *yawScale = auVar30._0_4_;
   }
   return;
 }
@@ -4296,7 +4305,7 @@ LAB_140f91df7:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AimAssist_ApplyTurnRates(AimInput *param_1,AimOutput *param_2)
+void __cdecl AimAssist_ApplyTurnRates(AimInput *input,AimOutput *output)
 
 {
   float fVar1;
@@ -4333,26 +4342,26 @@ void __cdecl AimAssist_ApplyTurnRates(AimInput *param_1,AimOutput *param_2)
   float local_f4;
   AimScreenTarget *local_f0 [22];
   
-  if (param_1 == (AimInput *)0x0) {
+  if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x837,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_2 == (AimOutput *)0x0) {
+  if (output == (AimOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x838,
                        ASSERT_TYPE_ASSERT,"(output)","%s");
   }
-  pAVar7 = AimAssist_GetClientGlobals(param_1->localClientNum);
-  iVar6 = CL_Mgr_GetControllerFromClient(param_1->localClientNum);
+  pAVar7 = AimAssist_GetClientGlobals(input->localClientNum);
+  iVar6 = CL_Mgr_GetControllerFromClient(input->localClientNum);
   pGVar8 = GamerProfile_GetProfileSettings(iVar6);
   fVar18 = (pGVar8->config).viewVertSensitivity;
-  iVar6 = CL_Mgr_GetControllerFromClient(param_1->localClientNum);
+  iVar6 = CL_Mgr_GetControllerFromClient(input->localClientNum);
   pGVar8 = GamerProfile_GetProfileSettings(iVar6);
   auVar13 = ZEXT1264(ZEXT812(0));
   fVar22 = (pGVar8->config).viewHorzSensitivity;
   local_108 = 0.0;
-  bVar5 = CL_Input_UseHighLowZoomSensitivity(param_1->localClientNum,&local_108);
+  bVar5 = CL_Input_UseHighLowZoomSensitivity(input->localClientNum,&local_108);
   if (bVar5) {
     fVar18 = fVar18 * local_108;
     fVar22 = fVar22 * local_108;
@@ -4365,20 +4374,20 @@ void __cdecl AimAssist_ApplyTurnRates(AimInput *param_1,AimOutput *param_2)
     auVar21 = ZEXT1664(auVar19._0_16_);
     goto LAB_140f94488;
   }
-  AimAssist_CalcAdjustedAxis(param_1,&local_104,&local_100);
-  bVar5 = AimAssist_UsingAdvancedSlowdown(param_1->localClientNum);
+  AimAssist_CalcAdjustedAxis(input,&local_104,&local_100);
+  bVar5 = AimAssist_UsingAdvancedSlowdown(input->localClientNum);
   if (bVar5) {
 LAB_140f94462:
-    AimAssist_AdvancedCalcSlowdown(param_1,local_res18,local_res20);
+    AimAssist_AdvancedCalcSlowdown(input,local_res18,local_res20);
   }
   else {
-    bVar5 = AimAssist_UsingEnhancedSlowdown(param_1->localClientNum);
+    bVar5 = AimAssist_UsingEnhancedSlowdown(input->localClientNum);
     if (bVar5) goto LAB_140f94462;
-    pAVar9 = AimAssist_GetClientGlobals(param_1->localClientNum);
+    pAVar9 = AimAssist_GetClientGlobals(input->localClientNum);
     local_f0[0] = (AimScreenTarget *)0x0;
     local_fc = auVar13._0_4_;
     AimAssist_CalcSlowdown_ForRegion
-              (param_1,(pAVar9->aaSharedGlob).tweakables.slowdownRegionWidth,
+              (input,(pAVar9->aaSharedGlob).tweakables.slowdownRegionWidth,
                (pAVar9->aaSharedGlob).tweakables.slowdownRegionHeight,local_res18,local_res20,
                local_f0,&local_fc);
   }
@@ -4393,11 +4402,11 @@ LAB_140f94488:
   auVar2 = vcmpss_avx(auVar13._0_16_,auVar17._0_16_,2);
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar19._0_16_,auVar2);
   local_f4 = auVar2._0_4_;
-  pcVar10 = CG_GetLocalClientGlobals(param_1->localClientNum);
+  pcVar10 = CG_GetLocalClientGlobals(input->localClientNum);
   bVar5 = BG_Skydive_IsSkydiving(&pcVar10->predictedPlayerState);
   pdVar3 = DCONST_DVARFLT_aim_turnrate_pitch_ads;
   if (bVar5) {
-    CG_Skydive_GetTurnRates(param_1->localClientNum,local_res8,local_res10);
+    CG_Skydive_GetTurnRates(input->localClientNum,local_res8,local_res10);
     fVar16 = auVar17._0_4_;
     fVar14 = auVar15._0_4_;
   }
@@ -4438,7 +4447,7 @@ LAB_140f94488:
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_turnrate_yaw);
     fVar16 = auVar17._0_4_;
     fVar14 = auVar15._0_4_;
-    fVar1 = param_1->pitchMax;
+    fVar1 = input->pitchMax;
     local_res10[0] =
          ((auVar19._0_4_ - fVar11) * (pdVar4->current).value + fVar11 * fVar12) *
          auVar21._0_4_ * pAVar7->fovTurnRateScale * fVar22;
@@ -4447,7 +4456,7 @@ LAB_140f94488:
       auVar2 = vblendvps_avx(ZEXT416((uint)local_res8[0]),ZEXT416((uint)fVar1),auVar2);
       local_res8[0] = auVar2._0_4_;
     }
-    fVar11 = param_1->yawMax;
+    fVar11 = input->yawMax;
     if (fVar11 != auVar13._0_4_) {
       auVar2 = vcmpss_avx(ZEXT416((uint)fVar11),ZEXT416((uint)local_res10[0]),1);
       auVar2 = vblendvps_avx(ZEXT416((uint)local_res10[0]),ZEXT416((uint)fVar11),auVar2);
@@ -4486,12 +4495,12 @@ LAB_140f94488:
     fVar22 = fVar22 * (pdVar3->current).value;
     auVar13 = ZEXT464((uint)fVar22);
     if (pAVar7->pitchDelta < fVar11) {
-      fVar11 = LinearTrack(fVar11,pAVar7->pitchDelta,fVar18,param_1->deltaTime);
+      fVar11 = LinearTrack(fVar11,pAVar7->pitchDelta,fVar18,input->deltaTime);
       fVar22 = auVar13._0_4_;
     }
     pAVar7->pitchDelta = fVar11;
     if (pAVar7->yawDelta < fVar12) {
-      fVar12 = LinearTrack(fVar12,pAVar7->yawDelta,fVar22,param_1->deltaTime);
+      fVar12 = LinearTrack(fVar12,pAVar7->yawDelta,fVar22,input->deltaTime);
     }
     pAVar7->yawDelta = fVar12;
     pdVar3 = DCONST_DVARBOOL_aim_accel_turnrate_debug;
@@ -4507,8 +4516,8 @@ LAB_140f94488:
     }
     fVar11 = pAVar7->pitchDelta;
   }
-  param_2->pitch = fVar11 * param_1->deltaTime * local_f8 + param_2->pitch;
-  param_2->yaw = param_1->deltaTime * pAVar7->yawDelta * local_f4 + param_2->yaw;
+  output->pitch = fVar11 * input->deltaTime * local_f8 + output->pitch;
+  output->yaw = input->deltaTime * pAVar7->yawDelta * local_f4 + output->yaw;
   pdVar3 = DCONST_DVARBOOL_cl_inputVelocityLogging;
   if (DCONST_DVARBOOL_cl_inputVelocityLogging == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4521,7 +4530,7 @@ LAB_140f94488:
     Com_Printf(0x11,"AA(G) time:    %.4f\n");
     Com_Printf(0x11,"AA(G) yawRate: %.4f\n");
     Com_Printf(0x11,"AA(G) yawDelt: %.4f\n");
-    AngleNormalize360(param_2->yaw);
+    AngleNormalize360(output->yaw);
     Com_Printf(0x11,"AA(G) yaw:     %.4f\n");
   }
   return;
@@ -4530,23 +4539,23 @@ LAB_140f94488:
 
 // 140F96F30  AimAssist_ClearAutoAimTarget  (aim_assist/aim_assist.cpp:2263)
 
-void __cdecl AimAssist_ClearAutoAimTarget(AimAssistGlobals *param_1)
+void __cdecl AimAssist_ClearAutoAimTarget(AimAssistGlobals *aaGlob)
 
 {
-  if (param_1 == (AimAssistGlobals *)0x0) {
+  if (aaGlob == (AimAssistGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x8d8,
                        ASSERT_TYPE_ASSERT,"(aaGlob)","%s");
   }
-  param_1->autoAimTargetEnt = 0x7ff;
-  param_1->autoAimPitch = 0.0;
-  param_1->autoAimPitchTarget = 0.0;
-  param_1->autoAimYaw = 0.0;
-  param_1->autoAimActive = false;
-  WorldUpReferenceFrame::GetAngles(&param_1->refFrame,&param_1->autoAimWorldUpAtTargetSetTime);
-  param_1->autoAimYawTarget = 0.0;
-  param_1->autoAimDeltaPitch = 0.0;
-  param_1->autoAimDeltaYaw = 0.0;
+  aaGlob->autoAimTargetEnt = 0x7ff;
+  aaGlob->autoAimPitch = 0.0;
+  aaGlob->autoAimPitchTarget = 0.0;
+  aaGlob->autoAimYaw = 0.0;
+  aaGlob->autoAimActive = false;
+  WorldUpReferenceFrame::GetAngles(&aaGlob->refFrame,&aaGlob->autoAimWorldUpAtTargetSetTime);
+  aaGlob->autoAimYawTarget = 0.0;
+  aaGlob->autoAimDeltaPitch = 0.0;
+  aaGlob->autoAimDeltaYaw = 0.0;
   return;
 }
 
@@ -4556,23 +4565,23 @@ void __cdecl AimAssist_ClearAutoAimTarget(AimAssistGlobals *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl AimAssist_UpdateAutoAimTarget(AimAssistGlobals *param_1)
+bool __cdecl AimAssist_UpdateAutoAimTarget(AimAssistGlobals *aaGlob)
 
 {
   uint *puVar1;
-  vec3_t *pvVar2;
-  undefined1 auVar3 [16];
+  vec3_t *angles;
+  undefined1 auVar2 [16];
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  bool bVar7;
-  uint uVar8;
-  AimScreenTarget *pAVar9;
-  longlong lVar10;
-  uint uVar11;
-  float *pfVar12;
-  undefined1 auVar13 [16];
-  float fVar14;
+  bool bVar6;
+  uint uVar7;
+  AimScreenTarget *pAVar8;
+  longlong lVar9;
+  uint uVar10;
+  float *pfVar11;
+  undefined1 auVar12 [16];
+  float fVar13;
   undefined1 auStackY_128 [32];
   float local_f0;
   float local_ec;
@@ -4586,82 +4595,82 @@ bool __cdecl AimAssist_UpdateAutoAimTarget(AimAssistGlobals *param_1)
   
   local_e0 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (AimAssistGlobals *)0x0) {
+  if (aaGlob == (AimAssistGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x8ef,
                        ASSERT_TYPE_ASSERT,"(aaGlob)","%s");
   }
-  if (param_1->autoAimActive == false) {
+  if (aaGlob->autoAimActive == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x8f0,
                        ASSERT_TYPE_ASSERT,"(aaGlob->autoAimActive)","%s");
   }
-  pAVar9 = AimAssist_GetTargetFromEntity(&param_1->aaSharedGlob,param_1->autoAimTargetEnt);
-  bVar7 = false;
-  if (pAVar9 != (AimScreenTarget *)0x0) {
-    if ((param_1->viewOrigin).initialized == false) {
+  pAVar8 = AimAssist_GetTargetFromEntity(&aaGlob->aaSharedGlob,aaGlob->autoAimTargetEnt);
+  bVar6 = false;
+  if (pAVar8 != (AimScreenTarget *)0x0) {
+    if ((aaGlob->viewOrigin).initialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                          ,0xdd,ASSERT_TYPE_ASSERT,"(initialized)","%s");
     }
-    uVar11 = (param_1->viewOrigin).secureInt32_3_aab;
-    uVar8 = uVar11 ^ (uint)&param_1->viewOrigin;
-    local_f0 = (float)((param_1->viewOrigin).data[0] ^ (uVar8 + 2) * uVar8);
-    puVar1 = (param_1->viewOrigin).data + 1;
-    uVar8 = uVar11 ^ (uint)puVar1;
-    local_ec = (float)(*puVar1 ^ (uVar8 + 2) * uVar8);
-    puVar1 = (param_1->viewOrigin).data + 2;
-    uVar11 = uVar11 ^ (uint)puVar1;
-    local_e8 = (float)(*puVar1 ^ (uVar11 + 2) * uVar11);
-    fVar4 = (pAVar9->aimPos).v[0] - local_f0;
-    fVar5 = (pAVar9->aimPos).v[1] - local_ec;
-    fVar6 = (pAVar9->aimPos).v[2] - local_e8;
-    auVar13 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6));
-    auVar3 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-    auVar3 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-    fVar14 = 1.0 / auVar3._0_4_;
-    local_d8.v[0] = fVar4 * fVar14;
-    local_d8.v[1] = fVar5 * fVar14;
-    local_d8.v[2] = fVar6 * fVar14;
-    bVar7 = Com_GameMode_SupportsFeature(ENTITY_AIM_ASSIST_REF);
-    if (bVar7) {
-      bVar7 = Com_GameMode_SupportsFeature(ENTITY_AIM_ASSIST_REF);
-      if (!bVar7) {
+    uVar10 = (aaGlob->viewOrigin).secureInt32_3_aab;
+    uVar7 = uVar10 ^ (uint)&aaGlob->viewOrigin;
+    local_f0 = (float)((aaGlob->viewOrigin).data[0] ^ (uVar7 + 2) * uVar7);
+    puVar1 = (aaGlob->viewOrigin).data + 1;
+    uVar7 = uVar10 ^ (uint)puVar1;
+    local_ec = (float)(*puVar1 ^ (uVar7 + 2) * uVar7);
+    puVar1 = (aaGlob->viewOrigin).data + 2;
+    uVar10 = uVar10 ^ (uint)puVar1;
+    local_e8 = (float)(*puVar1 ^ (uVar10 + 2) * uVar10);
+    fVar3 = (pAVar8->aimPos).v[0] - local_f0;
+    fVar4 = (pAVar8->aimPos).v[1] - local_ec;
+    fVar5 = (pAVar8->aimPos).v[2] - local_e8;
+    auVar12 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5));
+    auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
+    auVar2 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+    fVar13 = 1.0 / auVar2._0_4_;
+    local_d8.v[0] = fVar3 * fVar13;
+    local_d8.v[1] = fVar4 * fVar13;
+    local_d8.v[2] = fVar5 * fVar13;
+    bVar6 = Com_GameMode_SupportsFeature(ENTITY_AIM_ASSIST_REF);
+    if (bVar6) {
+      bVar6 = Com_GameMode_SupportsFeature(ENTITY_AIM_ASSIST_REF);
+      if (!bVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x8c8,
                            ASSERT_TYPE_ASSERT,
                            "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_AIM_ASSIST_REF ))"
                            ,"%s");
       }
-      pvVar2 = &(param_1->ps).groundTiltRefAngles;
-      if (((pvVar2->v[0] != 0.0) || ((param_1->ps).groundTiltRefAngles.v[1] != 0.0)) ||
-         ((param_1->ps).groundTiltRefAngles.v[2] != 0.0)) {
-        AnglesToAxis(pvVar2,&local_90);
+      angles = &(aaGlob->ps).groundTiltRefAngles;
+      if (((angles->v[0] != 0.0) || ((aaGlob->ps).groundTiltRefAngles.v[1] != 0.0)) ||
+         ((aaGlob->ps).groundTiltRefAngles.v[2] != 0.0)) {
+        AnglesToAxis(angles,&local_90);
         MatrixTranspose(&local_90,&local_c8);
-        fVar4 = local_d8.v[0] * (float)local_c8._4_4_;
-        fVar5 = local_d8.v[1] * (float)local_c8._20_4_;
-        fVar6 = local_d8.v[0] * (float)local_c8._8_4_;
+        fVar3 = local_d8.v[0] * (float)local_c8._4_4_;
+        fVar4 = local_d8.v[1] * (float)local_c8._20_4_;
+        fVar5 = local_d8.v[0] * (float)local_c8._8_4_;
         local_d8.v[0] =
              local_d8.v[1] * (float)local_c8._12_4_ + local_d8.v[0] * (float)local_c8._0_4_ +
              local_d8.v[2] * (float)local_c8._24_4_;
         local_d8.v[1] =
-             local_d8.v[1] * (float)local_c8._16_4_ + fVar4 + local_d8.v[2] * (float)local_c8._28_4_
+             local_d8.v[1] * (float)local_c8._16_4_ + fVar3 + local_d8.v[2] * (float)local_c8._28_4_
         ;
-        local_d8.v[2] = fVar6 + fVar5 + local_d8.v[2] * (float)local_c8._32_4_;
+        local_d8.v[2] = fVar5 + fVar4 + local_d8.v[2] * (float)local_c8._32_4_;
       }
     }
-    WorldUpReferenceFrame::RemoveReferenceFrameFromVector(&param_1->refFrame,&local_d8);
+    WorldUpReferenceFrame::RemoveReferenceFrameFromVector(&aaGlob->refFrame,&local_d8);
     vectoangles(&local_d8,&local_a0);
-    param_1->autoAimPitchTarget = local_a0.v[0];
-    param_1->autoAimYawTarget = local_a0.v[1];
-    pfVar12 = &local_f0;
-    for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-      *(undefined1 *)pfVar12 = 0;
-      pfVar12 = (float *)((longlong)pfVar12 + 1);
+    aaGlob->autoAimPitchTarget = local_a0.v[0];
+    aaGlob->autoAimYawTarget = local_a0.v[1];
+    pfVar11 = &local_f0;
+    for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+      *(undefined1 *)pfVar11 = 0;
+      pfVar11 = (float *)((longlong)pfVar11 + 1);
     }
-    bVar7 = true;
+    bVar6 = true;
   }
-  return bVar7;
+  return bVar6;
 }
 
 
@@ -4697,7 +4706,7 @@ bool __cdecl AimAssist_UpdateAutoAimTarget(AimAssistGlobals *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AimAssist_ApplyAutoAim(AimInput *param_1,AimOutput *param_2)
+void __cdecl AimAssist_ApplyAutoAim(AimInput *input,AimOutput *output)
 
 {
   undefined1 auVar1 [16];
@@ -4705,22 +4714,22 @@ void __cdecl AimAssist_ApplyAutoAim(AimInput *param_1,AimOutput *param_2)
   bool bVar3;
   int iVar4;
   weapType_t wVar5;
-  AimAssistGlobals *pAVar6;
-  GamerSettingState *pGVar7;
-  AimScreenTarget *pAVar8;
-  cg_t *pcVar9;
-  playerState_s *ppVar10;
-  char cVar11;
+  AimAssistGlobals *aaGlob;
+  GamerSettingState *pGVar6;
+  AimScreenTarget *pAVar7;
+  cg_t *pcVar8;
+  playerState_s *ps;
+  char cVar9;
+  float fVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [16];
+  float fVar16;
   undefined1 auVar17 [16];
-  float fVar18;
-  undefined1 auVar19 [16];
-  float fVar21;
-  float fVar22;
+  float fVar19;
+  float fVar20;
   undefined1 auStackY_1b8 [32];
   vec3_t local_178;
   vec3_t local_168;
@@ -4732,32 +4741,32 @@ void __cdecl AimAssist_ApplyAutoAim(AimInput *param_1,AimOutput *param_2)
   tmat33_t<vec3_t> local_f8;
   tmat33_t<vec3_t> local_d0;
   ulonglong local_a8;
-  undefined1 auVar20 [64];
+  undefined1 auVar18 [64];
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_1 == (AimInput *)0x0) {
+  if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x943,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_2 == (AimOutput *)0x0) {
+  if (output == (AimOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0x944,
                        ASSERT_TYPE_ASSERT,"(output)","%s");
   }
-  pAVar6 = AimAssist_GetClientGlobals(param_1->localClientNum);
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1->localClientNum);
-  pGVar7 = GamerProfile_GetProfileSettings(iVar4);
-  cVar11 = '\0';
-  if (((pAVar6->ps).linkFlags.m_flags[0] >> 2 & 1) == 0) {
-    cVar11 = (pGVar7->config).autoAim;
+  aaGlob = AimAssist_GetClientGlobals(input->localClientNum);
+  iVar4 = CL_Mgr_GetControllerFromClient(input->localClientNum);
+  pGVar6 = GamerProfile_GetProfileSettings(iVar4);
+  cVar9 = '\0';
+  if (((aaGlob->ps).linkFlags.m_flags[0] >> 2 & 1) == 0) {
+    cVar9 = (pGVar6->config).autoAim;
   }
   bVar3 = Com_GameMode_SupportsFeature(AUTOAIM);
   pdVar2 = DCONST_DVARBOOL_aim_autoaim_enabled;
   if (!bVar3) {
 LAB_140f930e4:
-    AimAssist_ClearAutoAimTarget(pAVar6);
-    pAVar6->autoAimPressed = 0;
+    AimAssist_ClearAutoAimTarget(aaGlob);
+    aaGlob->autoAimPressed = 0;
     return;
   }
   if (DCONST_DVARBOOL_aim_autoaim_enabled == (dvar_t *)0x0) {
@@ -4766,55 +4775,55 @@ LAB_140f930e4:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_autoaim_enabled);
-  if ((((((pdVar2->current).enabled == false) || (((uint)param_1->buttons >> 9 & 1) == 0)) ||
-       ((pAVar6->ps).isDualWielding != false)) ||
-      ((cVar11 == '\0' || ((pAVar6->ps).sharedPS.weapon.weaponIdx == 0)))) ||
-     ((pAVar6->ps).isUsingOffhand != false)) goto LAB_140f930e4;
+  if ((((((pdVar2->current).enabled == false) || (((uint)input->buttons >> 9 & 1) == 0)) ||
+       ((aaGlob->ps).isDualWielding != false)) ||
+      ((cVar9 == '\0' || ((aaGlob->ps).sharedPS.weapon.weaponIdx == 0)))) ||
+     ((aaGlob->ps).isUsingOffhand != false)) goto LAB_140f930e4;
   bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(pAVar6->ps).sharedPS.weapFlags,ACTIVE,0x11);
-  wVar5 = BG_GetWeaponType((Weapon *)pAVar6,bVar3);
+          ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
+  wVar5 = BG_GetWeaponType((Weapon *)aaGlob,bVar3);
   if (wVar5 == WEAPTYPE_RIOTSHIELD) goto LAB_140f930e4;
-  WorldUpReferenceFrame::GetAngles(&pAVar6->refFrame,&local_178);
-  fVar18 = 0.0027777778;
-  fVar21 = 0.5;
-  fVar22 = 360.0;
-  auVar19._0_12_ = ZEXT812(0);
-  auVar19._12_4_ = 0;
-  auVar20 = ZEXT1664(auVar19);
-  auVar1 = vroundss_avx(auVar19,ZEXT416((uint)(local_178.v[0] * 0.0027777778 + 0.5)),1);
+  WorldUpReferenceFrame::GetAngles(&aaGlob->refFrame,&local_178);
+  fVar16 = 0.0027777778;
+  fVar19 = 0.5;
+  fVar20 = 360.0;
+  auVar17._0_12_ = ZEXT812(0);
+  auVar17._12_4_ = 0;
+  auVar18 = ZEXT1664(auVar17);
+  auVar1 = vroundss_avx(auVar17,ZEXT416((uint)(local_178.v[0] * 0.0027777778 + 0.5)),1);
   local_178.v[0] = (local_178.v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
-  auVar1 = vroundss_avx(auVar19,ZEXT416((uint)(local_178.v[1] * 0.0027777778 + 0.5)),1);
+  auVar1 = vroundss_avx(auVar17,ZEXT416((uint)(local_178.v[1] * 0.0027777778 + 0.5)),1);
   local_178.v[1] = (local_178.v[1] * 0.0027777778 - auVar1._0_4_) * 360.0;
-  auVar1 = vroundss_avx(auVar19,ZEXT416((uint)(local_178.v[2] * 0.0027777778 + 0.5)),1);
+  auVar1 = vroundss_avx(auVar17,ZEXT416((uint)(local_178.v[2] * 0.0027777778 + 0.5)),1);
   local_178.v[2] = (local_178.v[2] * 0.0027777778 - auVar1._0_4_) * 360.0;
-  fVar12 = (pAVar6->autoAimWorldUpAtTargetSetTime).v[0] * 0.0027777778;
-  auVar1 = vroundss_avx(auVar19,ZEXT416((uint)(fVar12 + 0.5)),1);
-  local_158 = (fVar12 - auVar1._0_4_) * 360.0;
-  fVar12 = (pAVar6->autoAimWorldUpAtTargetSetTime).v[1] * 0.0027777778;
-  auVar1 = vroundss_avx(auVar19,ZEXT416((uint)(fVar12 + 0.5)),1);
-  fVar13 = (pAVar6->autoAimWorldUpAtTargetSetTime).v[2] * 0.0027777778;
-  auVar19 = vroundss_avx(auVar19,ZEXT416((uint)(fVar13 + 0.5)),1);
-  local_154 = (fVar12 - auVar1._0_4_) * 360.0;
-  local_150 = (fVar13 - auVar19._0_4_) * 360.0;
+  fVar10 = (aaGlob->autoAimWorldUpAtTargetSetTime).v[0] * 0.0027777778;
+  auVar1 = vroundss_avx(auVar17,ZEXT416((uint)(fVar10 + 0.5)),1);
+  local_158 = (fVar10 - auVar1._0_4_) * 360.0;
+  fVar10 = (aaGlob->autoAimWorldUpAtTargetSetTime).v[1] * 0.0027777778;
+  auVar1 = vroundss_avx(auVar17,ZEXT416((uint)(fVar10 + 0.5)),1);
+  fVar11 = (aaGlob->autoAimWorldUpAtTargetSetTime).v[2] * 0.0027777778;
+  auVar17 = vroundss_avx(auVar17,ZEXT416((uint)(fVar11 + 0.5)),1);
+  local_154 = (fVar10 - auVar1._0_4_) * 360.0;
+  local_150 = (fVar11 - auVar17._0_4_) * 360.0;
   bVar3 = VecNCompareCustomEpsilon(&local_158,local_178.v,0.001,3);
-  if (((pAVar6->autoAimPressed == 0) && (((uint)param_1->buttons >> 9 & 1) != 0)) ||
+  if (((aaGlob->autoAimPressed == 0) && (((uint)input->buttons >> 9 & 1) != 0)) ||
      ((iVar4 = CGMovingPlatformAimAssist::HadAutoAimTimeout
-                         (&pAVar6->moverData,pAVar6->autoAimPressed), iVar4 != 0 || (!bVar3)))) {
-    iVar4 = (pAVar6->ps).sharedPS.weaponState;
+                         (&aaGlob->moverData,aaGlob->autoAimPressed), iVar4 != 0 || (!bVar3)))) {
+    iVar4 = (aaGlob->ps).sharedPS.weaponState;
     if ((3 < iVar4 - 0x12U) && (iVar4 != 0x4e)) {
       bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(pAVar6->ps).sharedPS.weapFlags,ACTIVE,0x11);
-      fVar12 = AimAssist_GetAutoAimRange((Weapon *)pAVar6,bVar3);
-      pAVar8 = AimAssist_GetBestTarget
-                         (&pAVar6->aaSharedGlob,AIM_ASSIST,fVar12,
-                          (pAVar6->aaSharedGlob).tweakables.autoAimRegionWidth,
-                          (pAVar6->aaSharedGlob).tweakables.autoAimRegionHeight);
-      if ((pAVar8 != (AimScreenTarget *)0x0) &&
-         ((pAVar6->autoAimNextPressTime < (pAVar6->ps).commandTimeMs &&
-          ((pAVar6->autoAimPressed == 0 || (pAVar8->entIndex == pAVar6->autoAimTargetEnt)))))) {
+              ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
+      fVar10 = AimAssist_GetAutoAimRange((Weapon *)aaGlob,bVar3);
+      pAVar7 = AimAssist_GetBestTarget
+                         (&aaGlob->aaSharedGlob,AIM_ASSIST,fVar10,
+                          (aaGlob->aaSharedGlob).tweakables.autoAimRegionWidth,
+                          (aaGlob->aaSharedGlob).tweakables.autoAimRegionHeight);
+      if ((pAVar7 != (AimScreenTarget *)0x0) &&
+         ((aaGlob->autoAimNextPressTime < (aaGlob->ps).commandTimeMs &&
+          ((aaGlob->autoAimPressed == 0 || (pAVar7->entIndex == aaGlob->autoAimTargetEnt)))))) {
         iVar4 = Dvar_GetInt_Internal_DebugName(DCONST_DVARINT_aim_autoaim_delay,"aim_autoaim_delay")
         ;
-        pAVar6->autoAimNextPressTime = iVar4 + (pAVar6->ps).commandTimeMs;
+        aaGlob->autoAimNextPressTime = iVar4 + (aaGlob->ps).commandTimeMs;
         bVar3 = Com_GameMode_SupportsFeature(AUTOAIM);
         if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -4823,16 +4832,16 @@ LAB_140f930e4:
                              "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::AUTOAIM ))","%s")
           ;
         }
-        AimAssist_ClearAutoAimTarget(pAVar6);
-        pAVar6->autoAimTargetEnt = pAVar8->entIndex;
-        pAVar6->autoAimActive = true;
-        local_168.v[0] = (pAVar6->aaSharedGlob).viewAngles.v[0];
-        local_168.v[1] = (pAVar6->aaSharedGlob).viewAngles.v[1];
-        local_168.v[2] = (pAVar6->aaSharedGlob).viewAngles.v[2];
-        WorldUpReferenceFrame::RemoveReferenceFrameFromAngles(&pAVar6->refFrame,&local_168);
-        if ((((pAVar6->ps).groundTiltRefAngles.v[0] != 0.0) ||
-            ((pAVar6->ps).groundTiltRefAngles.v[1] != 0.0)) ||
-           ((pAVar6->ps).groundTiltRefAngles.v[2] != 0.0)) {
+        AimAssist_ClearAutoAimTarget(aaGlob);
+        aaGlob->autoAimTargetEnt = pAVar7->entIndex;
+        aaGlob->autoAimActive = true;
+        local_168.v[0] = (aaGlob->aaSharedGlob).viewAngles.v[0];
+        local_168.v[1] = (aaGlob->aaSharedGlob).viewAngles.v[1];
+        local_168.v[2] = (aaGlob->aaSharedGlob).viewAngles.v[2];
+        WorldUpReferenceFrame::RemoveReferenceFrameFromAngles(&aaGlob->refFrame,&local_168);
+        if ((((aaGlob->ps).groundTiltRefAngles.v[0] != 0.0) ||
+            ((aaGlob->ps).groundTiltRefAngles.v[1] != 0.0)) ||
+           ((aaGlob->ps).groundTiltRefAngles.v[2] != 0.0)) {
           bVar3 = Com_GameMode_SupportsFeature(ENTITY_AIM_ASSIST_REF);
           if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -4841,76 +4850,76 @@ LAB_140f930e4:
                                "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_AIM_ASSIST_REF ))"
                                ,"%s");
           }
-          AnglesToAxis(&(pAVar6->ps).groundTiltRefAngles,&local_148);
+          AnglesToAxis(&(aaGlob->ps).groundTiltRefAngles,&local_148);
           MatrixTranspose(&local_148,&local_120);
           AnglesToAxis(&local_168,&local_f8);
           MatrixMultiply(&local_f8,&local_120,&local_d0);
           AxisToAngles(&local_d0,&local_168);
         }
-        pAVar6->autoAimPitch = local_168.v[0];
-        pAVar6->autoAimYaw = local_168.v[1];
-        WorldUpReferenceFrame::GetAngles(&pAVar6->refFrame,&pAVar6->autoAimWorldUpAtTargetSetTime);
-        AimAssist_UpdateAutoAimTarget(pAVar6);
+        aaGlob->autoAimPitch = local_168.v[0];
+        aaGlob->autoAimYaw = local_168.v[1];
+        WorldUpReferenceFrame::GetAngles(&aaGlob->refFrame,&aaGlob->autoAimWorldUpAtTargetSetTime);
+        AimAssist_UpdateAutoAimTarget(aaGlob);
       }
     }
-    if (pAVar6->autoAimPressed == 0) {
-      pAVar6->autoAimPressed = (pAVar6->moverData).m_commandTime;
+    if (aaGlob->autoAimPressed == 0) {
+      aaGlob->autoAimPressed = (aaGlob->moverData).m_commandTime;
     }
   }
-  if (pAVar6->autoAimActive == false) {
+  if (aaGlob->autoAimActive == false) {
     return;
   }
-  bVar3 = BG_IsTurretActiveFlags(&(pAVar6->ps).eFlags);
-  if ((!bVar3) && (pAVar6->adsLerp < 1.0)) {
-    bVar3 = AimAssist_UpdateAutoAimTarget(pAVar6);
+  bVar3 = BG_IsTurretActiveFlags(&(aaGlob->ps).eFlags);
+  if ((!bVar3) && (aaGlob->adsLerp < 1.0)) {
+    bVar3 = AimAssist_UpdateAutoAimTarget(aaGlob);
     if (!bVar3) goto LAB_140f9308d;
-    pcVar9 = CG_GetLocalClientGlobals(param_1->localClientNum);
-    ppVar10 = &pcVar9->predictedPlayerState;
-    if (ppVar10 == (playerState_s *)0x0) {
+    pcVar8 = CG_GetLocalClientGlobals(input->localClientNum);
+    ps = &pcVar8->predictedPlayerState;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa2d,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar3 = BG_IsPlayerZeroG(ppVar10);
-    if ((bVar3) && (bVar3 = BG_IsPlayerZeroGWalking(ppVar10), !bVar3)) {
-      pAVar6->autoAimPitchTarget = pAVar6->autoAimDeltaPitch + pAVar6->autoAimPitchTarget;
-      pAVar6->autoAimYawTarget = pAVar6->autoAimDeltaYaw + pAVar6->autoAimYawTarget;
+    bVar3 = BG_IsPlayerZeroG(ps);
+    if ((bVar3) && (bVar3 = BG_IsPlayerZeroGWalking(ps), !bVar3)) {
+      aaGlob->autoAimPitchTarget = aaGlob->autoAimDeltaPitch + aaGlob->autoAimPitchTarget;
+      aaGlob->autoAimYawTarget = aaGlob->autoAimDeltaYaw + aaGlob->autoAimYawTarget;
     }
   }
-  fVar12 = param_1->deltaTime;
-  fVar13 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_aim_autoaim_lerp,"aim_autoaim_lerp");
-  fVar14 = DiffTrackAngle(pAVar6->autoAimPitchTarget,pAVar6->autoAimPitch,fVar13,fVar12);
-  fVar12 = param_1->deltaTime;
-  fVar13 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_aim_autoaim_lerp,"aim_autoaim_lerp");
-  fVar15 = DiffTrackAngle(pAVar6->autoAimYawTarget,pAVar6->autoAimYaw,fVar13,fVar12);
-  fVar13 = (fVar14 - pAVar6->autoAimPitch) * fVar18;
-  pAVar6->autoAimPitch = fVar14;
-  auVar16._4_8_ = SUB128(ZEXT812(0),4);
-  auVar16._0_4_ = fVar13 + fVar21;
-  auVar16._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar20._0_16_,auVar16,1);
-  fVar12 = pAVar6->autoAimYaw;
-  pAVar6->autoAimYaw = fVar15;
-  fVar18 = (fVar15 - fVar12) * fVar18;
-  fVar12 = (fVar13 - auVar1._0_4_) * fVar22;
+  fVar10 = input->deltaTime;
+  fVar11 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_aim_autoaim_lerp,"aim_autoaim_lerp");
+  fVar12 = DiffTrackAngle(aaGlob->autoAimPitchTarget,aaGlob->autoAimPitch,fVar11,fVar10);
+  fVar10 = input->deltaTime;
+  fVar11 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_aim_autoaim_lerp,"aim_autoaim_lerp");
+  fVar13 = DiffTrackAngle(aaGlob->autoAimYawTarget,aaGlob->autoAimYaw,fVar11,fVar10);
+  fVar11 = (fVar12 - aaGlob->autoAimPitch) * fVar16;
+  aaGlob->autoAimPitch = fVar12;
+  auVar14._4_8_ = SUB128(ZEXT812(0),4);
+  auVar14._0_4_ = fVar11 + fVar19;
+  auVar14._12_4_ = 0;
+  auVar1 = vroundss_avx(auVar18._0_16_,auVar14,1);
+  fVar10 = aaGlob->autoAimYaw;
+  aaGlob->autoAimYaw = fVar13;
+  fVar16 = (fVar13 - fVar10) * fVar16;
+  fVar10 = (fVar11 - auVar1._0_4_) * fVar20;
   auVar1._8_8_ = 0;
   auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-  auVar17._4_12_ = SUB1612(auVar1 << 0x40,4);
-  auVar17._0_4_ = fVar18 + fVar21;
-  auVar1 = vroundss_avx(auVar20._0_16_,auVar17,1);
-  fVar22 = (fVar18 - auVar1._0_4_) * fVar22;
-  pAVar6->autoAimDeltaPitch = fVar12 + pAVar6->autoAimDeltaPitch;
-  pAVar6->autoAimDeltaYaw = fVar22 + pAVar6->autoAimDeltaYaw;
-  param_2->pitch = fVar12 + param_2->pitch;
-  param_2->yaw = fVar22 + param_2->yaw;
-  if (0.001 <= ABS(fVar12)) {
+  auVar15._4_12_ = SUB1612(auVar1 << 0x40,4);
+  auVar15._0_4_ = fVar16 + fVar19;
+  auVar1 = vroundss_avx(auVar18._0_16_,auVar15,1);
+  fVar20 = (fVar16 - auVar1._0_4_) * fVar20;
+  aaGlob->autoAimDeltaPitch = fVar10 + aaGlob->autoAimDeltaPitch;
+  aaGlob->autoAimDeltaYaw = fVar20 + aaGlob->autoAimDeltaYaw;
+  output->pitch = fVar10 + output->pitch;
+  output->yaw = fVar20 + output->yaw;
+  if (0.001 <= ABS(fVar10)) {
     return;
   }
-  if (0.001 < ABS(fVar22)) {
+  if (0.001 < ABS(fVar20)) {
     return;
   }
 LAB_140f9308d:
-  AimAssist_ClearAutoAimTarget(pAVar6);
+  AimAssist_ClearAutoAimTarget(aaGlob);
   return;
 }
 
@@ -4922,7 +4931,7 @@ LAB_140f9308d:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AimAssist_ApplyMountLockOn(AimInput *param_1,AimOutput *param_2)
+void __cdecl AimAssist_ApplyMountLockOn(AimInput *input,AimOutput *output)
 
 {
   undefined1 auVar1 [16];
@@ -4954,13 +4963,13 @@ void __cdecl AimAssist_ApplyMountLockOn(AimInput *param_1,AimOutput *param_2)
   
   local_d0 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_128;
-  iVar5 = CL_Mgr_GetControllerFromClient(param_1->localClientNum);
+  iVar5 = CL_Mgr_GetControllerFromClient(input->localClientNum);
   pGVar6 = GamerProfile_GetProfileSettings(iVar5);
   if ((pGVar6->config).targetAssist != false) {
-    pCVar7 = ClActiveClient::GetClient(param_1->localClientNum);
+    pCVar7 = ClActiveClient::GetClient(input->localClientNum);
     iVar5 = (**(code **)(pCVar7->_padding_ + 0x78))(pCVar7);
     if (iVar5 == 0) {
-      pAVar8 = AimAssist_GetClientGlobals(param_1->localClientNum);
+      pAVar8 = AimAssist_GetClientGlobals(input->localClientNum);
       pdVar4 = DCONST_DVARBOOL_mount_aim_lockon;
       if (DCONST_DVARBOOL_mount_aim_lockon == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5020,9 +5029,9 @@ void __cdecl AimAssist_ApplyMountLockOn(AimInput *param_1,AimOutput *param_2)
         auVar11._0_12_ = ZEXT812(0);
         auVar11._12_4_ = 0;
         auVar1 = vroundss_avx(auVar11,ZEXT416((uint)(local_a8.v[0] * 0.0027777778 + 0.5)),1);
-        param_2->pitch = (local_a8.v[0] * 0.0027777778 - auVar1._0_4_) * 360.0 + param_2->pitch;
+        output->pitch = (local_a8.v[0] * 0.0027777778 - auVar1._0_4_) * 360.0 + output->pitch;
         auVar1 = vroundss_avx(auVar11,ZEXT416((uint)(local_a8.v[1] * 0.0027777778 + 0.5)),1);
-        param_2->yaw = (local_a8.v[1] * 0.0027777778 - auVar1._0_4_) * 360.0 + param_2->yaw;
+        output->yaw = (local_a8.v[1] * 0.0027777778 - auVar1._0_4_) * 360.0 + output->yaw;
         (pAVar8->mountLockOnPrevEyePoint).v[0] = (float)uVar16;
         (pAVar8->mountLockOnPrevEyePoint).v[1] = (float)uVar15;
         (pAVar8->mountLockOnPrevEyePoint).v[2] = (float)uVar14;
@@ -5083,29 +5092,29 @@ void __cdecl AimAssist_ApplyMountLockOn(AimInput *param_1,AimOutput *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AimAssist_ApplyLockOn(AimInput *param_1,AimOutput *param_2)
+void __cdecl AimAssist_ApplyLockOn(AimInput *input,AimOutput *output)
 
 {
-  int iVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  int iVar4;
-  AimAssistGlobals *pAVar5;
-  GamerSettingState *pGVar6;
-  ClActiveClient *pCVar7;
-  cg_t *pcVar8;
-  AimScreenTarget *pAVar9;
-  dvar_t *pdVar10;
-  char *pcVar11;
-  float fVar12;
+  int prevTargetEnt;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  int iVar3;
+  AimAssistGlobals *aaGlob;
+  GamerSettingState *pGVar4;
+  ClActiveClient *pCVar5;
+  cg_t *pcVar6;
+  AimScreenTarget *pAVar7;
+  dvar_t *pdVar8;
+  char *dvarName;
+  float fVar9;
+  float fVar10;
+  undefined1 auVar11 [64];
+  undefined1 auVar12 [16];
   float fVar13;
-  undefined1 auVar14 [64];
-  undefined1 auVar15 [16];
+  uint uVar14;
+  undefined1 auVar15 [64];
   float fVar16;
-  uint uVar17;
-  undefined1 auVar18 [64];
-  float fVar19;
-  float fVar20;
+  float fVar17;
   undefined1 auStackY_1c8 [32];
   float local_188;
   float local_184;
@@ -5121,19 +5130,19 @@ void __cdecl AimAssist_ApplyLockOn(AimInput *param_1,AimOutput *param_2)
   undefined1 extraout_var [60];
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  if (param_1 == (AimInput *)0x0) {
+  if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xa17,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_2 != (AimOutput *)0x0) {
-    pAVar5 = AimAssist_GetClientGlobals(param_1->localClientNum);
-    iVar1 = pAVar5->lockOnTargetEnt;
-    pAVar5->lockOnTargetEnt = 0x7ff;
-    iVar4 = CL_Mgr_GetControllerFromClient(param_1->localClientNum);
-    pGVar6 = GamerProfile_GetProfileSettings(iVar4);
-    pdVar10 = DCONST_DVARBOOL_aim_lockon_enabled;
-    if ((pGVar6->config).targetAssist != false) {
+  if (output != (AimOutput *)0x0) {
+    aaGlob = AimAssist_GetClientGlobals(input->localClientNum);
+    prevTargetEnt = aaGlob->lockOnTargetEnt;
+    aaGlob->lockOnTargetEnt = 0x7ff;
+    iVar3 = CL_Mgr_GetControllerFromClient(input->localClientNum);
+    pGVar4 = GamerProfile_GetProfileSettings(iVar3);
+    pdVar8 = DCONST_DVARBOOL_aim_lockon_enabled;
+    if ((pGVar4->config).targetAssist != false) {
       if (DCONST_DVARBOOL_aim_lockon_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5141,171 +5150,171 @@ void __cdecl AimAssist_ApplyLockOn(AimInput *param_1,AimOutput *param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_lockon_enabled);
-      if ((((pdVar10->current).enabled != false) &&
-          (bVar3 = AimAssist_IsPlayerUsingOffhand(&pAVar5->ps), !bVar3)) &&
-         (((pAVar5->ps).linkFlags.m_flags[0] >> 2 & 1) == 0)) {
-        if (pAVar5->autoAimActive == false) {
-          if ((pAVar5->ps).sharedPS.meleeChargeEnt == 0x7ff) {
-            uVar17 = 0x7fffffff;
-            fVar16 = ABS(param_1->pitchAxis);
-            fVar12 = Dvar_GetFloat_Internal_DebugName
-                               (DVARFLT_aim_lockon_deflection,"aim_lockon_deflection");
-            if (fVar16 < fVar12) {
-              fVar16 = (float)((uint)param_1->yawAxis & uVar17);
-              fVar12 = Dvar_GetFloat_Internal_DebugName
-                                 (DVARFLT_aim_lockon_deflection,"aim_lockon_deflection");
-              if (fVar16 < fVar12) {
-                fVar16 = (float)((uint)param_1->rightAxis & uVar17);
-                fVar12 = Dvar_GetFloat_Internal_DebugName
-                                   (DVARFLT_aim_lockon_deflection,"aim_lockon_deflection");
-                if (fVar16 < fVar12) {
+      if ((((pdVar8->current).enabled != false) &&
+          (bVar2 = AimAssist_IsPlayerUsingOffhand(&aaGlob->ps), !bVar2)) &&
+         (((aaGlob->ps).linkFlags.m_flags[0] >> 2 & 1) == 0)) {
+        if (aaGlob->autoAimActive == false) {
+          if ((aaGlob->ps).sharedPS.meleeChargeEnt == 0x7ff) {
+            uVar14 = 0x7fffffff;
+            fVar13 = ABS(input->pitchAxis);
+            fVar9 = Dvar_GetFloat_Internal_DebugName
+                              (DVARFLT_aim_lockon_deflection,"aim_lockon_deflection");
+            if (fVar13 < fVar9) {
+              fVar13 = (float)((uint)input->yawAxis & uVar14);
+              fVar9 = Dvar_GetFloat_Internal_DebugName
+                                (DVARFLT_aim_lockon_deflection,"aim_lockon_deflection");
+              if (fVar13 < fVar9) {
+                fVar13 = (float)((uint)input->rightAxis & uVar14);
+                fVar9 = Dvar_GetFloat_Internal_DebugName
+                                  (DVARFLT_aim_lockon_deflection,"aim_lockon_deflection");
+                if (fVar13 < fVar9) {
                   return;
                 }
               }
             }
-            pCVar7 = ClActiveClient::GetClient(param_1->localClientNum);
-            iVar4 = (**(code **)(pCVar7->_padding_ + 0x78))(pCVar7);
-            if (iVar4 == 0) {
-              pcVar8 = CG_GetLocalClientGlobals(param_1->localClientNum);
-              if (pcVar8 == (cg_t *)0xfffffffffffffff8) {
+            pCVar5 = ClActiveClient::GetClient(input->localClientNum);
+            iVar3 = (**(code **)(pCVar5->_padding_ + 0x78))(pCVar5);
+            if (iVar3 == 0) {
+              pcVar6 = CG_GetLocalClientGlobals(input->localClientNum);
+              if (pcVar6 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x979,
                                    ASSERT_TYPE_ASSERT,"(ps)","%s");
               }
-              bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                      ::TestFlagInternal(&(pcVar8->predictedPlayerState).otherFlags,ACTIVE,0x20);
-              if (((!bVar3) && ((pcVar8->predictedPlayerState).skydivePlayerState.state != FreeFall)
-                  ) && ((pAVar5->ps).sharedPS.weapon.weaponIdx != 0)) {
-                fVar12 = pAVar5->adsLerp;
-                bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                        ::TestFlagInternal(&(pAVar5->ps).sharedPS.weapFlags,ACTIVE,0x11);
-                fVar12 = AimAssist_GetAimAssistRange(pAVar5,(Weapon *)pAVar5,bVar3,fVar12);
-                pAVar9 = AimAssist_GetPrevOrBestTarget
-                                   (pAVar5,AIM_ASSIST,fVar12,
-                                    (pAVar5->aaSharedGlob).tweakables.lockOnRegionWidth,
-                                    (pAVar5->aaSharedGlob).tweakables.lockOnRegionHeight,iVar1);
-                if ((pAVar9 != (AimScreenTarget *)0x0) && (fVar12 = 0.0, 0.0 < pAVar9->distSqr)) {
-                  fVar16 = Dvar_GetFloat_Internal_DebugName
+              bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                      ::TestFlagInternal(&(pcVar6->predictedPlayerState).otherFlags,ACTIVE,0x20);
+              if (((!bVar2) && ((pcVar6->predictedPlayerState).skydivePlayerState.state != FreeFall)
+                  ) && ((aaGlob->ps).sharedPS.weapon.weaponIdx != 0)) {
+                fVar9 = aaGlob->adsLerp;
+                bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                        ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
+                fVar9 = AimAssist_GetAimAssistRange(aaGlob,(Weapon *)aaGlob,bVar2,fVar9);
+                pAVar7 = AimAssist_GetPrevOrBestTarget
+                                   (aaGlob,AIM_ASSIST,fVar9,
+                                    (aaGlob->aaSharedGlob).tweakables.lockOnRegionWidth,
+                                    (aaGlob->aaSharedGlob).tweakables.lockOnRegionHeight,
+                                    prevTargetEnt);
+                if ((pAVar7 != (AimScreenTarget *)0x0) && (fVar9 = 0.0, 0.0 < pAVar7->distSqr)) {
+                  fVar13 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_aim_slowdown_box_reduction_range_max,
                                       "aim_slowdown_box_reduction_range_max");
-                  fVar13 = Dvar_GetFloat_Internal_DebugName
+                  fVar10 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_aim_slowdown_box_reduction_range_min,
                                       "aim_slowdown_box_reduction_range_min");
-                  fVar16 = ApplyLinearMap(SQRT(pAVar9->distSqr),fVar13,fVar16);
-                  fVar13 = Dvar_GetFloat_Internal_DebugName
+                  fVar13 = ApplyLinearMap(SQRT(pAVar7->distSqr),fVar10,fVar13);
+                  fVar10 = Dvar_GetFloat_Internal_DebugName
                                      (DCONST_DVARFLT_aim_slowdown_box_reduction_max_percent,
                                       "aim_slowdown_box_reduction_max_percent");
-                  fVar20 = 1.0;
-                  fVar16 = 1.0 - fVar13 * fVar16;
-                  bVar3 = AimAssist_DoBoundsIntersectCenterBox
-                                    (&pAVar9->clipMins,&pAVar9->clipMaxs,
-                                     fVar16 * (pAVar5->aaSharedGlob).tweakables.lockOnRegionWidth,
-                                     fVar16 * (pAVar5->aaSharedGlob).tweakables.lockOnRegionHeight);
-                  if (bVar3) {
-                    AimAssist_CalcMovementScale(pAVar5,&local_180,&local_178);
-                    pAVar5->lockOnTargetEnt = pAVar9->entIndex;
-                    local_180.v[0] = SQRT(pAVar9->distSqr) * 3.1415927;
-                    if (local_180.v[0] <= fVar12) {
+                  fVar17 = 1.0;
+                  fVar13 = 1.0 - fVar10 * fVar13;
+                  bVar2 = AimAssist_DoBoundsIntersectCenterBox
+                                    (&pAVar7->clipMins,&pAVar7->clipMaxs,
+                                     fVar13 * (aaGlob->aaSharedGlob).tweakables.lockOnRegionWidth,
+                                     fVar13 * (aaGlob->aaSharedGlob).tweakables.lockOnRegionHeight);
+                  if (bVar2) {
+                    AimAssist_CalcMovementScale(aaGlob,&local_180,&local_178);
+                    aaGlob->lockOnTargetEnt = pAVar7->entIndex;
+                    local_180.v[0] = SQRT(pAVar7->distSqr) * 3.1415927;
+                    if (local_180.v[0] <= fVar9) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp"
                                          ,0xa83,ASSERT_TYPE_ASSERT,"(arcLength > 0.0f)","%s");
                     }
                     WorldUpReferenceFrame::RemoveReferenceFrameFromAxis
-                              (&pAVar5->refFrame,&pAVar5->viewAxis,&local_140);
+                              (&aaGlob->refFrame,&aaGlob->viewAxis,&local_140);
                     WorldUpReferenceFrame::RemoveReferenceFrameFromVector
-                              (&pAVar5->refFrame,&(pAVar5->ps).velocity,&local_150);
+                              (&aaGlob->refFrame,&(aaGlob->ps).velocity,&local_150);
                     WorldUpReferenceFrame::RemoveReferenceFrameFromVector
-                              (&pAVar5->refFrame,&pAVar9->velocity,&local_160);
-                    bVar3 = AimAssist_UsingAdvancedSlowdown(param_1->localClientNum);
-                    if ((bVar3) ||
-                       (bVar3 = AimAssist_UsingEnhancedSlowdown(param_1->localClientNum), bVar3)) {
-                      fVar12 = param_1->yawAxis;
+                              (&aaGlob->refFrame,&pAVar7->velocity,&local_160);
+                    bVar2 = AimAssist_UsingAdvancedSlowdown(input->localClientNum);
+                    if ((bVar2) ||
+                       (bVar2 = AimAssist_UsingEnhancedSlowdown(input->localClientNum), bVar2)) {
+                      fVar9 = input->yawAxis;
                       WorldUpReferenceFrame::RemoveReferenceFrameFromVector
-                                (&pAVar5->refFrame,&pAVar9->velocity,&local_170);
+                                (&aaGlob->refFrame,&pAVar7->velocity,&local_170);
                       WorldUpReferenceFrame::RemoveReferenceFrameFromAxis
-                                (&pAVar5->refFrame,&pAVar5->viewAxis,&local_108);
+                                (&aaGlob->refFrame,&aaGlob->viewAxis,&local_108);
                       if (-0.0 <= ((float)local_108._12_4_ * local_170.v[0] +
                                    (float)local_108._16_4_ * local_170.v[1] +
-                                  (float)local_108._20_4_ * local_170.v[2]) * fVar12) {
+                                  (float)local_108._20_4_ * local_170.v[2]) * fVar9) {
                         return;
                       }
                     }
-                    fVar20 = fVar20 / local_180.v[0];
-                    fVar12 = local_160.v[0] * (float)local_140._24_4_ +
-                             local_160.v[1] * (float)local_140._28_4_ +
-                             local_160.v[2] * (float)local_140._32_4_;
-                    fVar16 = local_150.v[0] * (float)local_140._24_4_ +
+                    fVar17 = fVar17 / local_180.v[0];
+                    fVar9 = local_160.v[0] * (float)local_140._24_4_ +
+                            local_160.v[1] * (float)local_140._28_4_ +
+                            local_160.v[2] * (float)local_140._32_4_;
+                    fVar13 = local_150.v[0] * (float)local_140._24_4_ +
                              local_150.v[1] * (float)local_140._28_4_ +
                              local_150.v[2] * (float)local_140._32_4_;
-                    fVar19 = 180.0;
+                    fVar16 = 180.0;
                     local_184 = ((local_160.v[0] * (float)local_140._12_4_ +
                                   local_160.v[1] * (float)local_140._16_4_ +
                                  local_160.v[2] * (float)local_140._20_4_) -
                                 (local_150.v[0] * (float)local_140._12_4_ +
                                  local_150.v[1] * (float)local_140._16_4_ +
-                                local_150.v[2] * (float)local_140._20_4_)) * fVar20 * 180.0;
+                                local_150.v[2] * (float)local_140._20_4_)) * fVar17 * 180.0;
                     CGMovingPlatformAimAssist::AdjustYawForMoverVelocity
-                              (&pAVar5->moverData,&local_184);
-                    bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                            ::TestFlagInternal(&(pAVar5->ps).sharedPS.weapFlags,ACTIVE,0x11);
-                    fVar13 = BG_AimAssistLockonStrength((Weapon *)pAVar5,bVar3);
-                    local_184 = fVar13 * local_184 * local_178.v[1];
-                    fVar13 = Dvar_GetFloat_Internal_DebugName
+                              (&aaGlob->moverData,&local_184);
+                    bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                            ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
+                    fVar10 = BG_AimAssistLockonStrength((Weapon *)aaGlob,bVar2);
+                    local_184 = fVar10 * local_184 * local_178.v[1];
+                    fVar10 = Dvar_GetFloat_Internal_DebugName
                                        (DCONST_DVARMPFLT_aim_lockon_strength_mult,
                                         "aim_lockon_strength_mult");
-                    local_184 = fVar13 * local_184;
-                    local_188 = (fVar12 - fVar16) * fVar20 * fVar19;
+                    local_184 = fVar10 * local_184;
+                    local_188 = (fVar9 - fVar13) * fVar17 * fVar16;
                     CGMovingPlatformAimAssist::AdjustPitchForMoverVelocity
-                              (&pAVar5->moverData,&local_188);
-                    bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                            ::TestFlagInternal(&(pAVar5->ps).sharedPS.weapFlags,ACTIVE,0x11);
-                    fVar12 = BG_AimAssistLockonStrength((Weapon *)pAVar5,bVar3);
-                    local_188 = fVar12 * local_188 * local_178.v[0];
-                    fVar12 = Dvar_GetFloat_Internal_DebugName
-                                       (DCONST_DVARMPFLT_aim_lockon_strength_pitch_mult,
-                                        "aim_lockon_strength_pitch_mult");
-                    local_188 = fVar12 * local_188;
-                    fVar13 = pAVar9->currentHeight - pAVar9->previousHeight;
-                    AxisToAngles(&pAVar5->viewAxis,&local_118);
-                    fVar12 = local_118.v[0] * 0.017453292;
-                    fVar16 = Dvar_GetFloat_Internal_DebugName
+                              (&aaGlob->moverData,&local_188);
+                    bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                            ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
+                    fVar9 = BG_AimAssistLockonStrength((Weapon *)aaGlob,bVar2);
+                    local_188 = fVar9 * local_188 * local_178.v[0];
+                    fVar9 = Dvar_GetFloat_Internal_DebugName
+                                      (DCONST_DVARMPFLT_aim_lockon_strength_pitch_mult,
+                                       "aim_lockon_strength_pitch_mult");
+                    local_188 = fVar9 * local_188;
+                    fVar10 = pAVar7->currentHeight - pAVar7->previousHeight;
+                    AxisToAngles(&aaGlob->viewAxis,&local_118);
+                    fVar9 = local_118.v[0] * 0.017453292;
+                    fVar13 = Dvar_GetFloat_Internal_DebugName
                                        (DCONST_DVARFLT_aim_lockon_height_change_strength,
                                         "aim_lockon_height_change_strength");
-                    fVar12 = cosf(fVar12);
-                    fVar16 = fVar16 * fVar12 * fVar13 * fVar20 * fVar19;
-                    auVar18 = ZEXT1264(ZEXT812(0));
+                    fVar9 = cosf(fVar9);
+                    fVar13 = fVar13 * fVar9 * fVar10 * fVar17 * fVar16;
+                    auVar15 = ZEXT1264(ZEXT812(0));
                     if (local_188 <= 0.0) {
-                      pcVar11 = "aim_lockon_max_pitch_speed_down";
-                      pdVar10 = DCONST_DVARMPFLT_aim_lockon_max_pitch_speed_down;
+                      dvarName = "aim_lockon_max_pitch_speed_down";
+                      pdVar8 = DCONST_DVARMPFLT_aim_lockon_max_pitch_speed_down;
                     }
                     else {
-                      pcVar11 = "aim_lockon_max_pitch_speed_up";
-                      pdVar10 = DCONST_DVARFLT_aim_lockon_max_pitch_speed_up;
+                      dvarName = "aim_lockon_max_pitch_speed_up";
+                      pdVar8 = DCONST_DVARFLT_aim_lockon_max_pitch_speed_up;
                     }
-                    auVar14._0_4_ = Dvar_GetFloat_Internal_DebugName(pdVar10,pcVar11);
-                    auVar14._4_60_ = extraout_var;
-                    uVar17 = 0x7fffffff;
-                    if (auVar14._0_4_ < ABS(local_188)) {
-                      auVar15._0_8_ =
-                           CONCAT44(extraout_var._0_4_,auVar14._0_4_) ^ 0x8000000080000000;
-                      auVar15._8_4_ = extraout_var._4_4_ ^ 0x80000000;
-                      auVar15._12_4_ = extraout_var._8_4_ ^ 0x80000000;
-                      auVar2 = vcmpss_avx(auVar18._0_16_,ZEXT416((uint)local_188),2);
-                      auVar2 = vblendvps_avx(auVar15,auVar14._0_16_,auVar2);
-                      local_188 = auVar2._0_4_;
+                    auVar11._0_4_ = Dvar_GetFloat_Internal_DebugName(pdVar8,dvarName);
+                    auVar11._4_60_ = extraout_var;
+                    uVar14 = 0x7fffffff;
+                    if (auVar11._0_4_ < ABS(local_188)) {
+                      auVar12._0_8_ =
+                           CONCAT44(extraout_var._0_4_,auVar11._0_4_) ^ 0x8000000080000000;
+                      auVar12._8_4_ = extraout_var._4_4_ ^ 0x80000000;
+                      auVar12._12_4_ = extraout_var._8_4_ ^ 0x80000000;
+                      auVar1 = vcmpss_avx(auVar15._0_16_,ZEXT416((uint)local_188),2);
+                      auVar1 = vblendvps_avx(auVar12,auVar11._0_16_,auVar1);
+                      local_188 = auVar1._0_4_;
                     }
-                    fVar12 = Dvar_GetFloat_Internal_DebugName
-                                       (DCONST_DVARFLT_aim_lockon_max_yaw_speed,
-                                        "aim_lockon_max_yaw_speed");
-                    if (fVar12 < (float)((uint)local_184 & uVar17)) {
-                      auVar2 = vcmpss_avx(auVar18._0_16_,ZEXT416((uint)local_184),2);
-                      auVar2 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),
-                                             SUB6416(ZEXT464(0x3f800000),0),auVar2);
-                      local_184 = auVar2._0_4_ * fVar12;
+                    fVar9 = Dvar_GetFloat_Internal_DebugName
+                                      (DCONST_DVARFLT_aim_lockon_max_yaw_speed,
+                                       "aim_lockon_max_yaw_speed");
+                    if (fVar9 < (float)((uint)local_184 & uVar14)) {
+                      auVar1 = vcmpss_avx(auVar15._0_16_,ZEXT416((uint)local_184),2);
+                      auVar1 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),
+                                             SUB6416(ZEXT464(0x3f800000),0),auVar1);
+                      local_184 = auVar1._0_4_ * fVar9;
                     }
-                    param_2->yaw = local_184 * param_1->deltaTimeScaled + param_2->yaw;
-                    param_2->pitch =
-                         (param_2->pitch - local_188 * param_1->deltaTimeScaled) - fVar16;
+                    output->yaw = local_184 * input->deltaTimeScaled + output->yaw;
+                    output->pitch = (output->pitch - local_188 * input->deltaTimeScaled) - fVar13;
                   }
                 }
               }
@@ -5313,8 +5322,8 @@ void __cdecl AimAssist_ApplyLockOn(AimInput *param_1,AimOutput *param_2)
           }
         }
         else {
-          bVar3 = Com_GameMode_SupportsFeature(AUTOAIM);
-          if (!bVar3) {
+          bVar2 = Com_GameMode_SupportsFeature(AUTOAIM);
+          if (!bVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
                                0xa39,ASSERT_TYPE_ASSERT,
@@ -5359,41 +5368,42 @@ void __cdecl AimAssist_ApplyLockOn(AimInput *param_1,AimOutput *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AimAssist_UpdateGamePadInput(AimInput *param_1,AimOutput *param_2)
+void __cdecl AimAssist_UpdateGamePadInput(AimInput *input,AimOutput *output)
 
 {
-  int iVar1;
-  cg_t *pcVar2;
-  AimAssistGlobals *pAVar3;
-  BgWeaponMap *pBVar4;
-  CgHandler *pCVar5;
+  int gameTime;
+  cg_t *cgameGlob;
+  AimAssistGlobals *aaSharedPS;
+  BgWeaponMap *weaponMap;
+  CgHandler *pmoveHandler;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1->localClientNum);
+  cgameGlob = CG_GetLocalClientGlobals(input->localClientNum);
   Profile_Begin(0x2c);
-  if (param_2 == (AimOutput *)0x0) {
+  if (output == (AimOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xae5,
                        ASSERT_TYPE_ASSERT,"(output)","%s");
   }
-  param_2->pitch = param_1->pitch;
-  param_2->yaw = param_1->yaw;
-  param_2->meleeChargeEnt = param_1->meleeChargeEnt;
-  pAVar3 = AimAssist_GetClientGlobals(param_1->localClientNum);
-  if (pAVar3->initialized != false) {
-    AimAssist_UpdateTweakables(param_1->localClientNum);
-    AimAssist_UpdateAdsLerp(param_1,pcVar2);
-    AimAssist_ApplyTurnRates(param_1,param_2);
-    AimAssist_ApplyAutoAim(param_1,param_2);
-    iVar1 = pcVar2->time;
-    pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1->localClientNum);
-    pCVar5 = CgHandler::getHandler(pcVar2->localClientNum);
+  output->pitch = input->pitch;
+  output->yaw = input->yaw;
+  output->meleeChargeEnt = input->meleeChargeEnt;
+  aaSharedPS = AimAssist_GetClientGlobals(input->localClientNum);
+  if (aaSharedPS->initialized != false) {
+    AimAssist_UpdateTweakables(input->localClientNum);
+    AimAssist_UpdateAdsLerp(input,cgameGlob);
+    AimAssist_ApplyTurnRates(input,output);
+    AimAssist_ApplyAutoAim(input,output);
+    gameTime = cgameGlob->time;
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(input->localClientNum);
+    pmoveHandler = CgHandler::getHandler(cgameGlob->localClientNum);
     BG_AimAssist_ApplyAutoMelee
-              ((BgHandler *)pCVar5,param_1,param_2,pBVar4,&pcVar2->predictedPlayerState,
-               &pAVar3->aaSharedGlob,(AimAssistSharedPlayerState *)pAVar3,&pAVar3->refFrame,iVar1);
-    AimAssist_ApplyLockOn(param_1,param_2);
-    AimAssist_ApplyMountLockOn(param_1,param_2);
-    AimAssist_UpdateScriptedMeleeTarget(&pAVar3->aaSharedGlob,param_2);
-    (pAVar3->aaSharedGlob).prevButtons = param_1->buttons;
+              ((BgHandler *)pmoveHandler,input,output,weaponMap,&cgameGlob->predictedPlayerState,
+               &aaSharedPS->aaSharedGlob,(AimAssistSharedPlayerState *)aaSharedPS,
+               &aaSharedPS->refFrame,gameTime);
+    AimAssist_ApplyLockOn(input,output);
+    AimAssist_ApplyMountLockOn(input,output);
+    AimAssist_UpdateScriptedMeleeTarget(&aaSharedPS->aaSharedGlob,output);
+    (aaSharedPS->aaSharedGlob).prevButtons = input->buttons;
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -5404,13 +5414,13 @@ void __cdecl AimAssist_UpdateGamePadInput(AimInput *param_1,AimOutput *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AimAssist_UpdateMouseRaw(LocalClientNum_t param_1,float *param_2,float *param_3)
+void __cdecl AimAssist_UpdateMouseRaw(LocalClientNum_t localClientNum,float *mx,float *my)
 
 {
   bool bVar1;
   AimAssistGlobals *pAVar2;
   
-  pAVar2 = AimAssist_GetClientGlobals(param_1);
+  pAVar2 = AimAssist_GetClientGlobals(localClientNum);
   if ((pAVar2->initialized != false) && (pAVar2->slowAimEnabled != false)) {
     bVar1 = Com_GameMode_SupportsFeature(VIEW_SLOW_AIM);
     if (!bVar1) {
@@ -5420,8 +5430,8 @@ void __cdecl AimAssist_UpdateMouseRaw(LocalClientNum_t param_1,float *param_2,fl
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_SLOW_AIM ))",
                          "%s");
     }
-    *param_2 = pAVar2->slowAimYawScale * *param_2;
-    *param_3 = pAVar2->slowAimPitchScale * *param_3;
+    *mx = pAVar2->slowAimYawScale * *mx;
+    *my = pAVar2->slowAimPitchScale * *my;
   }
   return;
 }
@@ -5454,38 +5464,39 @@ void __cdecl AimAssist_UpdateMouseRaw(LocalClientNum_t param_1,float *param_2,fl
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AimAssist_UpdateMouseInput(AimInput *param_1,AimOutput *param_2)
+void __cdecl AimAssist_UpdateMouseInput(AimInput *input,AimOutput *output)
 
 {
-  int iVar1;
-  cg_t *pcVar2;
-  AimAssistGlobals *pAVar3;
-  BgWeaponMap *pBVar4;
-  CgHandler *pCVar5;
+  int gameTime;
+  cg_t *cgameGlob;
+  AimAssistGlobals *aaSharedPS;
+  BgWeaponMap *weaponMap;
+  CgHandler *pmoveHandler;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1->localClientNum);
+  cgameGlob = CG_GetLocalClientGlobals(input->localClientNum);
   Profile_Begin(0x2d);
-  if (param_2 == (AimOutput *)0x0) {
+  if (output == (AimOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xb1c,
                        ASSERT_TYPE_ASSERT,"(output)","%s");
   }
-  param_2->pitch = param_1->pitch;
-  param_2->yaw = param_1->yaw;
-  param_2->meleeChargeEnt = param_1->meleeChargeEnt;
-  pAVar3 = AimAssist_GetClientGlobals(param_1->localClientNum);
-  if (pAVar3->initialized != false) {
-    AimAssist_UpdateTweakables(param_1->localClientNum);
-    AimAssist_UpdateAdsLerp(param_1,pcVar2);
-    iVar1 = pcVar2->time;
-    pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1->localClientNum);
-    pCVar5 = CgHandler::getHandler(pcVar2->localClientNum);
+  output->pitch = input->pitch;
+  output->yaw = input->yaw;
+  output->meleeChargeEnt = input->meleeChargeEnt;
+  aaSharedPS = AimAssist_GetClientGlobals(input->localClientNum);
+  if (aaSharedPS->initialized != false) {
+    AimAssist_UpdateTweakables(input->localClientNum);
+    AimAssist_UpdateAdsLerp(input,cgameGlob);
+    gameTime = cgameGlob->time;
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(input->localClientNum);
+    pmoveHandler = CgHandler::getHandler(cgameGlob->localClientNum);
     BG_AimAssist_ApplyAutoMelee
-              ((BgHandler *)pCVar5,param_1,param_2,pBVar4,&pcVar2->predictedPlayerState,
-               &pAVar3->aaSharedGlob,(AimAssistSharedPlayerState *)pAVar3,&pAVar3->refFrame,iVar1);
-    AimAssist_ApplyMountLockOn(param_1,param_2);
-    AimAssist_UpdateScriptedMeleeTarget(&pAVar3->aaSharedGlob,param_2);
-    (pAVar3->aaSharedGlob).prevButtons = param_1->buttons;
+              ((BgHandler *)pmoveHandler,input,output,weaponMap,&cgameGlob->predictedPlayerState,
+               &aaSharedPS->aaSharedGlob,(AimAssistSharedPlayerState *)aaSharedPS,
+               &aaSharedPS->refFrame,gameTime);
+    AimAssist_ApplyMountLockOn(input,output);
+    AimAssist_UpdateScriptedMeleeTarget(&aaSharedPS->aaSharedGlob,output);
+    (aaSharedPS->aaSharedGlob).prevButtons = input->buttons;
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -5496,12 +5507,12 @@ void __cdecl AimAssist_UpdateMouseInput(AimInput *param_1,AimOutput *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl AimAssist_IsMeleeLockOnActive(LocalClientNum_t param_1)
+bool __cdecl AimAssist_IsMeleeLockOnActive(LocalClientNum_t localClientNum)
 
 {
   AimAssistGlobals *pAVar1;
   
-  pAVar1 = AimAssist_GetClientGlobals(param_1);
+  pAVar1 = AimAssist_GetClientGlobals(localClientNum);
   if (pAVar1->initialized == false) {
     return false;
   }
@@ -5513,7 +5524,8 @@ bool __cdecl AimAssist_IsMeleeLockOnActive(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AimAssist_SetSlowAim(LocalClientNum_t param_1,float param_2,float param_3)
+void __cdecl
+AimAssist_SetSlowAim(LocalClientNum_t localClientNum,float slowAimPitchScale,float slowAimYawScale)
 
 {
   bool bVar1;
@@ -5527,9 +5539,9 @@ void __cdecl AimAssist_SetSlowAim(LocalClientNum_t param_1,float param_2,float p
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_SLOW_AIM ))","%s")
     ;
   }
-  pAVar2 = AimAssist_GetClientGlobals(param_1);
-  pAVar2->slowAimPitchScale = param_2;
-  pAVar2->slowAimYawScale = param_3;
+  pAVar2 = AimAssist_GetClientGlobals(localClientNum);
+  pAVar2->slowAimPitchScale = slowAimPitchScale;
+  pAVar2->slowAimYawScale = slowAimYawScale;
   pAVar2->slowAimEnabled = true;
   return;
 }
@@ -5539,7 +5551,7 @@ void __cdecl AimAssist_SetSlowAim(LocalClientNum_t param_1,float param_2,float p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl AimAssist_ClearSlowAim(LocalClientNum_t param_1)
+void __cdecl AimAssist_ClearSlowAim(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -5553,7 +5565,7 @@ void __cdecl AimAssist_ClearSlowAim(LocalClientNum_t param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_SLOW_AIM ))","%s")
     ;
   }
-  pAVar2 = AimAssist_GetClientGlobals(param_1);
+  pAVar2 = AimAssist_GetClientGlobals(localClientNum);
   pAVar2->slowAimEnabled = false;
   pAVar2->slowAimPitchScale = 0.0;
   pAVar2->slowAimYawScale = 0.0;
@@ -5581,24 +5593,25 @@ void __cdecl AimAssist_ClearSlowAim(LocalClientNum_t param_1)
 
 void __cdecl
 AimAssist_DrawCenterBox
-          (AimAssistGlobals *param_1,float param_2,float param_3,float param_4,float param_5,
-          vec4_t *param_6)
+          (AimAssistGlobals *aaGlob,float verticalOffset,float horizOffset,float clipHalfWidth,
+          float clipHalfHeight,vec4_t *color)
 
 {
   float fVar1;
   float fVar2;
   
-  if (param_1 == (AimAssistGlobals *)0x0) {
+  if (aaGlob == (AimAssistGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xb62,
                        ASSERT_TYPE_ASSERT,"(aaGlob)","%s");
   }
-  fVar1 = param_1->screenWidth;
-  fVar2 = param_1->screenHeight;
+  fVar1 = aaGlob->screenWidth;
+  fVar2 = aaGlob->screenHeight;
   CL_DrawStretchPicPhysical
-            (((fVar1 - fVar1 * param_4) + fVar1 * param_3) * 0.5,
-             (fVar2 - fVar2 * param_5) * 0.5 - fVar2 * param_2 * 0.5,fVar1 * param_4,fVar2 * param_5
-             ,0.0,0.0,1.0,1.0,param_6,cgMedia.whiteMaterial);
+            (((fVar1 - fVar1 * clipHalfWidth) + fVar1 * horizOffset) * 0.5,
+             (fVar2 - fVar2 * clipHalfHeight) * 0.5 - fVar2 * verticalOffset * 0.5,
+             fVar1 * clipHalfWidth,fVar2 * clipHalfHeight,0.0,0.0,1.0,1.0,color,
+             cgMedia.whiteMaterial);
   return;
 }
 
@@ -5640,56 +5653,56 @@ AimAssist_DrawCenterBox
 
 void __cdecl
 AimAssist_DrawTargets
-          (LocalClientNum_t param_1,playerState_s *param_2,vec4_t *param_3,vec4_t *param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,vec4_t *color,vec4_t *highlightColor)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
   bool bVar4;
-  AimAssistGlobals *pAVar5;
-  BgWeaponMap *pBVar6;
-  ScreenPlacement *pSVar7;
-  char *pcVar8;
-  undefined1 *puVar9;
-  AimTargetFlags AVar10;
-  int iVar11;
+  AimAssistGlobals *aaGlob;
+  BgWeaponMap *weaponMap;
+  ScreenPlacement *scrPlace;
+  char *pcVar5;
+  undefined1 *puVar6;
+  AimTargetFlags flags;
+  int iVar7;
+  float range;
+  float fVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
+  float x;
   float fVar15;
   float fVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
   undefined1 auStackY_178 [32];
   AimScreenTarget *local_110;
   vec4_t local_f0;
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xb7f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pAVar5 = AimAssist_GetClientGlobals(param_1);
-  if ((pAVar5->ps).sharedPS.weapon.weaponIdx == 0) {
+  aaGlob = AimAssist_GetClientGlobals(localClientNum);
+  if ((aaGlob->ps).sharedPS.weapon.weaponIdx == 0) {
     return;
   }
-  fVar13 = pAVar5->adsLerp;
+  fVar8 = aaGlob->adsLerp;
   bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(pAVar5->ps).sharedPS.weapFlags,ACTIVE,0x11);
-  fVar12 = AimAssist_GetAimAssistRange(pAVar5,(Weapon *)pAVar5,bVar3,fVar13);
+          ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
+  range = AimAssist_GetAimAssistRange(aaGlob,(Weapon *)aaGlob,bVar3,fVar8);
   bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(pAVar5->ps).sharedPS.weapFlags,ACTIVE,0x11);
-  fVar13 = AimAssist_GetAutoAimRange((Weapon *)pAVar5,bVar3);
-  pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-  fVar14 = BG_GetMeleeRange(pBVar6,param_2,true);
-  pSVar7 = ScrPlace_GetActivePlacement(param_1);
+          ::TestFlagInternal(&(aaGlob->ps).sharedPS.weapFlags,ACTIVE,0x11);
+  fVar8 = AimAssist_GetAutoAimRange((Weapon *)aaGlob,bVar3);
+  weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+  fVar9 = BG_GetMeleeRange(weaponMap,ps,true);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
   pdVar1 = DVARBOOL_scripted_melee_debug;
   if (DVARBOOL_scripted_melee_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5712,8 +5725,8 @@ AimAssist_DrawTargets
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_scripted_melee_range);
   pdVar2 = DCONST_DVARBOOL_aim_autoaim_debug;
-  fVar17 = (pdVar1->current).value;
-  AVar10 = NONE;
+  fVar12 = (pdVar1->current).value;
+  flags = NONE;
   local_110 = (AimScreenTarget *)0x0;
   if (DCONST_DVARBOOL_aim_autoaim_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5722,12 +5735,12 @@ AimAssist_DrawTargets
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_autoaim_debug);
   pdVar1 = DCONST_DVARBOOL_melee_debug;
-  fVar22 = fVar17;
+  fVar16 = fVar12;
   if ((pdVar2->current).enabled == false) {
     if (bVar3) {
-      fVar15 = (pAVar5->aaSharedGlob).tweakables.scriptedMeleeRegionHeight;
-      fVar18 = (pAVar5->aaSharedGlob).tweakables.scriptedMeleeRegionWidth;
-      AVar10 = MELEE;
+      fVar10 = (aaGlob->aaSharedGlob).tweakables.scriptedMeleeRegionHeight;
+      fVar13 = (aaGlob->aaSharedGlob).tweakables.scriptedMeleeRegionWidth;
+      flags = MELEE;
     }
     else {
       if (DCONST_DVARBOOL_melee_debug == (dvar_t *)0x0) {
@@ -5737,49 +5750,49 @@ AimAssist_DrawTargets
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_melee_debug);
-      fVar17 = fVar13;
-      fVar13 = fVar17;
+      fVar12 = fVar8;
+      fVar8 = fVar12;
       if ((pdVar1->current).enabled == false) {
         bVar4 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_aim_lockon_debug,"aim_lockon_debug")
         ;
         if (bVar4) {
-          AVar10 = AIM_ASSIST;
+          flags = AIM_ASSIST;
           local_110 = AimAssist_GetPrevOrBestTarget
-                                (pAVar5,AIM_ASSIST,fVar12,
-                                 (pAVar5->aaSharedGlob).tweakables.lockOnRegionWidth,
-                                 (pAVar5->aaSharedGlob).tweakables.lockOnRegionHeight,
-                                 pAVar5->lockOnTargetEnt);
+                                (aaGlob,AIM_ASSIST,range,
+                                 (aaGlob->aaSharedGlob).tweakables.lockOnRegionWidth,
+                                 (aaGlob->aaSharedGlob).tweakables.lockOnRegionHeight,
+                                 aaGlob->lockOnTargetEnt);
           goto LAB_140f992ec;
         }
         bVar4 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_mount_aim_debug,"mount_aim_debug");
         if (!bVar4) goto LAB_140f992ec;
-        fVar15 = (pAVar5->aaSharedGlob).tweakables.mountLockOnRegionHeight;
-        fVar18 = (pAVar5->aaSharedGlob).tweakables.mountLockOnRegionWidth;
+        fVar10 = (aaGlob->aaSharedGlob).tweakables.mountLockOnRegionHeight;
+        fVar13 = (aaGlob->aaSharedGlob).tweakables.mountLockOnRegionWidth;
         goto LAB_140f992c6;
       }
-      fVar15 = (pAVar5->aaSharedGlob).tweakables.autoMeleeRegionHeight;
-      fVar18 = (pAVar5->aaSharedGlob).tweakables.autoMeleeRegionWidth;
-      AVar10 = MELEE;
+      fVar10 = (aaGlob->aaSharedGlob).tweakables.autoMeleeRegionHeight;
+      fVar13 = (aaGlob->aaSharedGlob).tweakables.autoMeleeRegionWidth;
+      flags = MELEE;
     }
   }
   else {
-    fVar15 = (pAVar5->aaSharedGlob).tweakables.autoAimRegionHeight;
-    fVar18 = (pAVar5->aaSharedGlob).tweakables.autoAimRegionWidth;
+    fVar10 = (aaGlob->aaSharedGlob).tweakables.autoAimRegionHeight;
+    fVar13 = (aaGlob->aaSharedGlob).tweakables.autoAimRegionWidth;
 LAB_140f992c6:
-    fVar17 = fVar13;
-    AVar10 = AIM_ASSIST;
-    fVar13 = fVar17;
+    fVar12 = fVar8;
+    flags = AIM_ASSIST;
+    fVar8 = fVar12;
   }
-  local_110 = AimAssist_GetBestTarget(&pAVar5->aaSharedGlob,AVar10,fVar17,fVar18,fVar15);
+  local_110 = AimAssist_GetBestTarget(&aaGlob->aaSharedGlob,flags,fVar12,fVar13,fVar10);
 LAB_140f992ec:
-  iVar11 = 0;
-  if (0 < (pAVar5->aaSharedGlob).screenTargetCount) {
-    puVar9 = (undefined1 *)((longlong)&(pAVar5->aaSharedGlob).screenTargets[0].velocity + 8);
-    fVar17 = 1.0;
-    fVar15 = 0.5;
+  iVar7 = 0;
+  if (0 < (aaGlob->aaSharedGlob).screenTargetCount) {
+    puVar6 = (undefined1 *)((longlong)&(aaGlob->aaSharedGlob).screenTargets[0].velocity + 8);
+    fVar12 = 1.0;
+    fVar10 = 0.5;
     do {
       pdVar1 = DCONST_DVARBOOL_aim_autoaim_debug;
-      if ((puVar9[0x14] & AVar10) != NONE) {
+      if ((puVar6[0x14] & flags) != NONE) {
         if (DCONST_DVARBOOL_aim_autoaim_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5788,8 +5801,8 @@ LAB_140f992ec:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_autoaim_debug);
         pdVar2 = DCONST_DVARBOOL_melee_debug;
-        if ((((pdVar1->current).enabled == false) || (*(float *)(puVar9 + 0xc) <= fVar13 * fVar13))
-           && ((!bVar3 || (*(float *)(puVar9 + 0xc) <= fVar22 * fVar22)))) {
+        if ((((pdVar1->current).enabled == false) || (*(float *)(puVar6 + 0xc) <= fVar8 * fVar8)) &&
+           ((!bVar3 || (*(float *)(puVar6 + 0xc) <= fVar16 * fVar16)))) {
           if (DCONST_DVARBOOL_melee_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5798,8 +5811,7 @@ LAB_140f992ec:
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_melee_debug);
           pdVar1 = DCONST_DVARBOOL_aim_slowdown_debug;
-          if (((pdVar2->current).enabled == false) || (*(float *)(puVar9 + 0xc) <= fVar14 * fVar14))
-          {
+          if (((pdVar2->current).enabled == false) || (*(float *)(puVar6 + 0xc) <= fVar9 * fVar9)) {
             if (DCONST_DVARBOOL_aim_slowdown_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5808,8 +5820,8 @@ LAB_140f992ec:
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_slowdown_debug);
             pdVar2 = DCONST_DVARBOOL_aim_lockon_debug;
-            fVar18 = fVar12 * fVar12;
-            if (((pdVar1->current).enabled == false) || (*(float *)(puVar9 + 0xc) <= fVar18)) {
+            fVar13 = range * range;
+            if (((pdVar1->current).enabled == false) || (*(float *)(puVar6 + 0xc) <= fVar13)) {
               if (DCONST_DVARBOOL_aim_lockon_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5818,7 +5830,7 @@ LAB_140f992ec:
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_lockon_debug);
               pdVar1 = DCONST_DVARBOOL_mount_aim_debug;
-              if (((pdVar2->current).enabled == false) || (*(float *)(puVar9 + 0xc) <= fVar18)) {
+              if (((pdVar2->current).enabled == false) || (*(float *)(puVar6 + 0xc) <= fVar13)) {
                 if (DCONST_DVARBOOL_mount_aim_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4
@@ -5826,52 +5838,52 @@ LAB_140f992ec:
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_aim_debug);
-                if (((pdVar1->current).enabled == false) || (*(float *)(puVar9 + 0xc) <= fVar18)) {
-                  fVar18 = fVar15 * pAVar5->screenWidth;
-                  fVar21 = fVar15 * pAVar5->screenHeight;
-                  fVar20 = (fVar17 + ((vec2_t *)(puVar9 + -0x24))->v[0]) * fVar18;
-                  fVar19 = (fVar17 + *(float *)(puVar9 + -0x20)) * fVar21;
-                  fVar18 = (fVar17 + ((vec2_t *)(puVar9 + -0x1c))->v[0]) * fVar18 - fVar20;
-                  fVar21 = (fVar17 + *(float *)(puVar9 + -0x18)) * fVar21 - fVar19;
-                  fVar16 = CG_View_GetCrosshairVerticalOffset(param_1,param_2);
-                  fVar19 = fVar19 - fVar16 * pAVar5->screenHeight * fVar15;
-                  if (local_110 == (AimScreenTarget *)(puVar9 + -0x28)) {
-                    local_f0._0_8_ = *(undefined8 *)param_4;
-                    local_f0._8_8_ = *(undefined8 *)(param_4->v + 2);
+                if (((pdVar1->current).enabled == false) || (*(float *)(puVar6 + 0xc) <= fVar13)) {
+                  fVar13 = fVar10 * aaGlob->screenWidth;
+                  fVar15 = fVar10 * aaGlob->screenHeight;
+                  x = (fVar12 + ((vec2_t *)(puVar6 + -0x24))->v[0]) * fVar13;
+                  fVar14 = (fVar12 + *(float *)(puVar6 + -0x20)) * fVar15;
+                  fVar13 = (fVar12 + ((vec2_t *)(puVar6 + -0x1c))->v[0]) * fVar13 - x;
+                  fVar15 = (fVar12 + *(float *)(puVar6 + -0x18)) * fVar15 - fVar14;
+                  fVar11 = CG_View_GetCrosshairVerticalOffset(localClientNum,ps);
+                  fVar14 = fVar14 - fVar11 * aaGlob->screenHeight * fVar10;
+                  if (local_110 == (AimScreenTarget *)(puVar6 + -0x28)) {
+                    local_f0._0_8_ = *(undefined8 *)highlightColor;
+                    local_f0._8_8_ = *(undefined8 *)(highlightColor->v + 2);
                   }
                   else {
-                    local_f0._0_8_ = *(undefined8 *)param_3;
-                    local_f0._8_8_ = *(undefined8 *)(param_3->v + 2);
+                    local_f0._0_8_ = *(undefined8 *)color;
+                    local_f0._8_8_ = *(undefined8 *)(color->v + 2);
                   }
                   CL_DrawStretchPicPhysical
-                            (fVar20,fVar19,fVar18,fVar21,0.0,0.0,fVar17,fVar17,&local_f0,
+                            (x,fVar14,fVar13,fVar15,0.0,0.0,fVar12,fVar12,&local_f0,
                              cgMedia.whiteMaterial);
-                  pcVar8 = va("Pri: %i");
-                  CL_DrawText(pSVar7,pcVar8,0x7fffffff,cls.smallDevFont,fVar20,fVar19,5,5,fVar17,
-                              fVar17,&colorYellow,0);
-                  fVar18 = 10.0;
-                  fVar19 = fVar19 - 10.0;
-                  pcVar8 = va("Ent: %i");
-                  CL_DrawText(pSVar7,pcVar8,0x7fffffff,cls.smallDevFont,fVar20,fVar19,5,5,fVar17,
-                              fVar17,&colorYellow,0);
-                  fVar19 = fVar19 - fVar18;
-                  pcVar8 = va("Dist: %.2f (%.1f,%.1f,%.1f)");
-                  CL_DrawText(pSVar7,pcVar8,0x7fffffff,cls.smallDevFont,fVar20,fVar19,5,5,fVar17,
-                              fVar17,&colorWhite,0);
-                  fVar19 = fVar19 - fVar18;
-                  pcVar8 = va("Speed: %.2f");
-                  CL_DrawText(pSVar7,pcVar8,0x7fffffff,cls.smallDevFont,fVar20,fVar19,5,5,fVar17,
-                              fVar17,&colorWhite,0);
-                  fVar19 = fVar19 - fVar18;
-                  pcVar8 = va("XHairDist: %.4f");
-                  CL_DrawText(pSVar7,pcVar8,0x7fffffff,cls.smallDevFont,fVar20,fVar19,5,5,fVar17,
-                              fVar17,&colorWhite,0);
-                  pcVar8 = "Not Character";
-                  if (*(int *)(puVar9 + 0x18) != 0) {
-                    pcVar8 = "Character";
+                  pcVar5 = va("Pri: %i");
+                  CL_DrawText(scrPlace,pcVar5,0x7fffffff,cls.smallDevFont,x,fVar14,5,5,fVar12,fVar12
+                              ,&colorYellow,0);
+                  fVar13 = 10.0;
+                  fVar14 = fVar14 - 10.0;
+                  pcVar5 = va("Ent: %i");
+                  CL_DrawText(scrPlace,pcVar5,0x7fffffff,cls.smallDevFont,x,fVar14,5,5,fVar12,fVar12
+                              ,&colorYellow,0);
+                  fVar14 = fVar14 - fVar13;
+                  pcVar5 = va("Dist: %.2f (%.1f,%.1f,%.1f)");
+                  CL_DrawText(scrPlace,pcVar5,0x7fffffff,cls.smallDevFont,x,fVar14,5,5,fVar12,fVar12
+                              ,&colorWhite,0);
+                  fVar14 = fVar14 - fVar13;
+                  pcVar5 = va("Speed: %.2f");
+                  CL_DrawText(scrPlace,pcVar5,0x7fffffff,cls.smallDevFont,x,fVar14,5,5,fVar12,fVar12
+                              ,&colorWhite,0);
+                  fVar14 = fVar14 - fVar13;
+                  pcVar5 = va("XHairDist: %.4f");
+                  CL_DrawText(scrPlace,pcVar5,0x7fffffff,cls.smallDevFont,x,fVar14,5,5,fVar12,fVar12
+                              ,&colorWhite,0);
+                  pcVar5 = "Not Character";
+                  if (*(int *)(puVar6 + 0x18) != 0) {
+                    pcVar5 = "Character";
                   }
-                  CL_DrawText(pSVar7,pcVar8,0x7fffffff,cls.smallDevFont,fVar20,fVar19 - fVar18,5,5,
-                              fVar17,fVar17,&colorWhite,0);
+                  CL_DrawText(scrPlace,pcVar5,0x7fffffff,cls.smallDevFont,x,fVar14 - fVar13,5,5,
+                              fVar12,fVar12,&colorWhite,0);
                   pdVar1 = DCONST_DVARBOOL_aim_autoaim_debug;
                   if (DCONST_DVARBOOL_aim_autoaim_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5881,7 +5893,7 @@ LAB_140f992ec:
                   }
                   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_autoaim_debug);
                   if ((pdVar1->current).enabled != false) {
-                    CL_AddDebugStar((vec3_t *)(puVar9 + -0x14),&colorRed,0,0,0);
+                    CL_AddDebugStar((vec3_t *)(puVar6 + -0x14),&colorRed,0,0,0);
                   }
                 }
               }
@@ -5889,9 +5901,9 @@ LAB_140f992ec:
           }
         }
       }
-      iVar11 = iVar11 + 1;
-      puVar9 = puVar9 + 0x48;
-    } while (iVar11 < (pAVar5->aaSharedGlob).screenTargetCount);
+      iVar7 = iVar7 + 1;
+      puVar6 = puVar6 + 0x48;
+    } while (iVar7 < (aaGlob->aaSharedGlob).screenTargetCount);
   }
   return;
 }
@@ -5941,39 +5953,39 @@ LAB_140f992ec:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl AimAssist_DrawDebugOverlay(LocalClientNum_t param_1)
+void __cdecl AimAssist_DrawDebugOverlay(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  ushort uVar2;
-  short sVar3;
-  longlong lVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  int iVar7;
-  weapAnimFiles_t wVar8;
-  AimAssistGlobals *pAVar9;
-  cg_t *pcVar10;
-  vec4_t *pvVar11;
-  ScreenPlacement *pSVar12;
-  GfxFont *pGVar13;
-  BgWeaponMap *pBVar14;
-  CgHandler *pCVar15;
-  centity_t *pcVar16;
-  Weapon *pWVar17;
-  longlong lVar18;
-  longlong lVar19;
-  undefined1 *puVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
-  uint uVar30;
+  playerState_s *ps;
+  ushort uVar1;
+  short sVar2;
+  longlong lVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
+  int iVar6;
+  weapAnimFiles_t animIndex;
+  AimAssistGlobals *aaGlob;
+  cg_t *pcVar7;
+  vec4_t *pvVar8;
+  ScreenPlacement *pSVar9;
+  GfxFont *pGVar10;
+  BgWeaponMap *pBVar11;
+  CgHandler *pCVar12;
+  centity_t *pcVar13;
+  Weapon *r_weapon;
+  longlong lVar14;
+  longlong lVar15;
+  undefined1 *puVar16;
+  float verticalOffset;
+  float fVar17;
+  float fVar18;
+  float clipHalfWidth;
+  float fVar19;
+  float fVar20;
+  float s1;
+  float x;
+  float y;
+  uint uVar21;
   undefined1 auStackY_19c8 [32];
   undefined1 local_1940 [8];
   float fStack_1938;
@@ -5993,119 +6005,119 @@ void __cdecl AimAssist_DrawDebugOverlay(LocalClientNum_t param_1)
   local_1900._8_8_ = 0x3e80000000000000;
   local_1920._0_8_ = 0x3f80000000000000;
   local_1920._8_8_ = 0x3e8000003f800000;
-  pAVar9 = AimAssist_GetClientGlobals(param_1);
-  if (pAVar9->initialized != false) {
-    pcVar10 = CG_GetLocalClientGlobals(param_1);
-    ppVar1 = &pcVar10->predictedPlayerState;
-    fVar21 = CG_View_GetCrosshairVerticalOffset(param_1,ppVar1);
-    pdVar5 = DCONST_DVARBOOL_aim_slowdown_debug;
+  aaGlob = AimAssist_GetClientGlobals(localClientNum);
+  if (aaGlob->initialized != false) {
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+    ps = &pcVar7->predictedPlayerState;
+    verticalOffset = CG_View_GetCrosshairVerticalOffset(localClientNum,ps);
+    pdVar4 = DCONST_DVARBOOL_aim_slowdown_debug;
     if (DCONST_DVARBOOL_aim_slowdown_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_slowdown_debug);
-    uVar30 = 0x80000000;
-    fVar27 = 0.0;
-    if ((pdVar5->current).enabled != false) {
-      AimAssist_DrawTargets(param_1,ppVar1,&local_1910,&local_1920);
+    uVar21 = 0x80000000;
+    s1 = 0.0;
+    if ((pdVar4->current).enabled != false) {
+      AimAssist_DrawTargets(localClientNum,ps,&local_1910,&local_1920);
       AimAssist_DrawCenterBox
-                (pAVar9,fVar21,0.0,
-                 pAVar9->boxRangeScale * (pAVar9->aaSharedGlob).tweakables.slowdownRegionWidth,
-                 pAVar9->boxRangeScale * (pAVar9->aaSharedGlob).tweakables.slowdownRegionHeight,
+                (aaGlob,verticalOffset,0.0,
+                 aaGlob->boxRangeScale * (aaGlob->aaSharedGlob).tweakables.slowdownRegionWidth,
+                 aaGlob->boxRangeScale * (aaGlob->aaSharedGlob).tweakables.slowdownRegionHeight,
                  &local_1900);
-      bVar6 = AimAssist_UsingAdvancedSlowdown(param_1);
-      if (bVar6) {
+      bVar5 = AimAssist_UsingAdvancedSlowdown(localClientNum);
+      if (bVar5) {
         local_1930._0_8_ = 0x3f8000003f800000;
         local_1930._8_8_ = 0x3e80000000000000;
         local_1940 = (undefined1  [8])0x3f8000003f800000;
         _fStack_1938 = 0x3e8000003f800000;
         AimAssist_DrawCenterBox
-                  (pAVar9,fVar21,0.0,
-                   (pAVar9->aaSharedGlob).tweakables.slowdownAdvancedFarRegionWidth,
-                   (pAVar9->aaSharedGlob).tweakables.slowdownAdvancedFarRegionHeight,&local_1930);
-        pvVar11 = (vec4_t *)local_1940;
-        if (pAVar9->usingMaxX != false) {
-          pvVar11 = &colorYellow;
+                  (aaGlob,verticalOffset,0.0,
+                   (aaGlob->aaSharedGlob).tweakables.slowdownAdvancedFarRegionWidth,
+                   (aaGlob->aaSharedGlob).tweakables.slowdownAdvancedFarRegionHeight,&local_1930);
+        pvVar8 = (vec4_t *)local_1940;
+        if (aaGlob->usingMaxX != false) {
+          pvVar8 = &colorYellow;
         }
         AimAssist_DrawCenterBox
-                  (pAVar9,pAVar9->centerTargetY,pAVar9->sweetSpotX,
-                   SWEET_SPOT_SCALE_WIDTH * (pAVar9->aaSharedGlob).tweakables.slowdownRegionWidth,
-                   SWEET_SPOT_SCALE_LENGTH * (pAVar9->aaSharedGlob).tweakables.slowdownRegionHeight,
-                   pvVar11);
-        pvVar11 = (vec4_t *)local_1940;
-        if (pAVar9->usingMaxY != false) {
-          pvVar11 = &colorYellow;
+                  (aaGlob,aaGlob->centerTargetY,aaGlob->sweetSpotX,
+                   SWEET_SPOT_SCALE_WIDTH * (aaGlob->aaSharedGlob).tweakables.slowdownRegionWidth,
+                   SWEET_SPOT_SCALE_LENGTH * (aaGlob->aaSharedGlob).tweakables.slowdownRegionHeight,
+                   pvVar8);
+        pvVar8 = (vec4_t *)local_1940;
+        if (aaGlob->usingMaxY != false) {
+          pvVar8 = &colorYellow;
         }
         AimAssist_DrawCenterBox
-                  (pAVar9,pAVar9->sweetSpotY,pAVar9->centerTargetX,
-                   SWEET_SPOT_SCALE_LENGTH * (pAVar9->aaSharedGlob).tweakables.slowdownRegionWidth,
-                   SWEET_SPOT_SCALE_WIDTH * (pAVar9->aaSharedGlob).tweakables.slowdownRegionHeight,
-                   pvVar11);
+                  (aaGlob,aaGlob->sweetSpotY,aaGlob->centerTargetX,
+                   SWEET_SPOT_SCALE_LENGTH * (aaGlob->aaSharedGlob).tweakables.slowdownRegionWidth,
+                   SWEET_SPOT_SCALE_WIDTH * (aaGlob->aaSharedGlob).tweakables.slowdownRegionHeight,
+                   pvVar8);
       }
-      bVar6 = AimAssist_UsingEnhancedSlowdown(param_1);
-      if (bVar6) {
-        fVar25 = (pAVar9->corner1).v[1];
-        fVar26 = (pAVar9->corner1).v[0];
-        fVar23 = 0.0001;
-        if (0.0001 < fVar26 * fVar26 + fVar25 * fVar25) {
+      bVar5 = AimAssist_UsingEnhancedSlowdown(localClientNum);
+      if (bVar5) {
+        fVar19 = (aaGlob->corner1).v[1];
+        fVar20 = (aaGlob->corner1).v[0];
+        fVar18 = 0.0001;
+        if (0.0001 < fVar20 * fVar20 + fVar19 * fVar19) {
           local_1940 = (undefined1  [8])0x3f800000;
           _fStack_1938 = 0x3f40000000000000;
           local_1930._0_8_ = 0x3f8000003f800000;
           local_1930._8_8_ = 0x3f4000003f800000;
-          fVar22 = atan2f((float)((uint)(pAVar9->input).v[0] ^ uVar30),
-                          (float)((uint)(pAVar9->input).v[1] ^ uVar30));
-          fVar22 = fVar22 * 57.295776;
-          fVar28 = scrPlaceViewDisplay[(int)param_1].realViewportSize.v[0] * 0.5;
-          fVar29 = scrPlaceViewDisplay[(int)param_1].realViewportSize.v[1] * 0.5;
-          fVar24 = 0.01;
-          AimAssist_DrawCenterBox(pAVar9,fVar25,fVar26,0.01,0.01,(vec4_t *)local_1940);
+          fVar17 = atan2f((float)((uint)(aaGlob->input).v[0] ^ uVar21),
+                          (float)((uint)(aaGlob->input).v[1] ^ uVar21));
+          fVar17 = fVar17 * 57.295776;
+          x = scrPlaceViewDisplay[(int)localClientNum].realViewportSize.v[0] * 0.5;
+          y = scrPlaceViewDisplay[(int)localClientNum].realViewportSize.v[1] * 0.5;
+          clipHalfWidth = 0.01;
+          AimAssist_DrawCenterBox(aaGlob,fVar19,fVar20,0.01,0.01,(vec4_t *)local_1940);
           AimAssist_DrawCenterBox
-                    (pAVar9,(pAVar9->corner2).v[1],(pAVar9->corner2).v[0],fVar24,fVar24,
-                     (vec4_t *)local_1940);
-          if (fVar23 < (pAVar9->input).v[0] * (pAVar9->input).v[0] +
-                       (pAVar9->input).v[1] * (pAVar9->input).v[1]) {
-            pvVar11 = (vec4_t *)local_1940;
-            if (pAVar9->usingNearMissSlowdown == false) {
-              pvVar11 = &local_1930;
+                    (aaGlob,(aaGlob->corner2).v[1],(aaGlob->corner2).v[0],clipHalfWidth,
+                     clipHalfWidth,(vec4_t *)local_1940);
+          if (fVar18 < (aaGlob->input).v[0] * (aaGlob->input).v[0] +
+                       (aaGlob->input).v[1] * (aaGlob->input).v[1]) {
+            pvVar8 = (vec4_t *)local_1940;
+            if (aaGlob->usingNearMissSlowdown == false) {
+              pvVar8 = &local_1930;
             }
             CL_DrawStretchPicPhysicalRotateXY
-                      (fVar28,fVar29,5.0,300.0,fVar27,fVar27,1.0,1.0,fVar22,true,pvVar11,
-                       cgMedia.whiteMaterial);
+                      (x,y,5.0,300.0,s1,s1,1.0,1.0,fVar17,true,pvVar8,cgMedia.whiteMaterial);
           }
         }
       }
     }
-    pdVar5 = DCONST_DVARBOOL_aim_autoaim_debug;
+    pdVar4 = DCONST_DVARBOOL_aim_autoaim_debug;
     if (DCONST_DVARBOOL_aim_autoaim_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_autoaim_debug);
-    if ((pdVar5->current).enabled != false) {
-      AimAssist_DrawTargets(param_1,ppVar1,&local_1910,&local_1920);
+    if ((pdVar4->current).enabled != false) {
+      AimAssist_DrawTargets(localClientNum,ps,&local_1910,&local_1920);
       AimAssist_DrawCenterBox
-                (pAVar9,fVar21,0.0,(pAVar9->aaSharedGlob).tweakables.autoAimRegionWidth,
-                 (pAVar9->aaSharedGlob).tweakables.autoAimRegionHeight,&local_1900);
+                (aaGlob,verticalOffset,0.0,(aaGlob->aaSharedGlob).tweakables.autoAimRegionWidth,
+                 (aaGlob->aaSharedGlob).tweakables.autoAimRegionHeight,&local_1900);
     }
-    pdVar5 = DVARBOOL_scripted_melee_debug;
+    pdVar4 = DVARBOOL_scripted_melee_debug;
     if (DVARBOOL_scripted_melee_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_scripted_melee_debug);
-    fVar25 = 0.2;
-    fVar26 = 20.0;
-    if (((pdVar5->current).enabled != false) &&
-       (bVar6 = Com_GameMode_SupportsFeature(SCRIPTED_MELEE), bVar6)) {
-      AimAssist_DrawTargets(param_1,ppVar1,&local_1910,&local_1920);
+    fVar19 = 0.2;
+    fVar20 = 20.0;
+    if (((pdVar4->current).enabled != false) &&
+       (bVar5 = Com_GameMode_SupportsFeature(SCRIPTED_MELEE), bVar5)) {
+      AimAssist_DrawTargets(localClientNum,ps,&local_1910,&local_1920);
       AimAssist_DrawCenterBox
-                (pAVar9,fVar21,0.0,(pAVar9->aaSharedGlob).tweakables.scriptedMeleeRegionWidth,
-                 (pAVar9->aaSharedGlob).tweakables.scriptedMeleeRegionHeight,&local_1900);
+                (aaGlob,verticalOffset,0.0,
+                 (aaGlob->aaSharedGlob).tweakables.scriptedMeleeRegionWidth,
+                 (aaGlob->aaSharedGlob).tweakables.scriptedMeleeRegionHeight,&local_1900);
       memset(local_18d8,0,0x1800);
-      AimAssist_UpdateScriptedMeleeTarget(&pAVar9->aaSharedGlob,(AimOutput *)local_1940);
+      AimAssist_UpdateScriptedMeleeTarget(&aaGlob->aaSharedGlob,(AimOutput *)local_1940);
       if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",
@@ -6113,13 +6125,13 @@ void __cdecl AimAssist_DrawDebugOverlay(LocalClientNum_t param_1)
                            "%s\n\tThis function must be used in a SP-only context");
       }
       GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-      TestFlagInternal(&(pcVar10->predictedPlayerState).otherFlags,ACTIVE,0x2f);
-      lVar18 = -1;
+      TestFlagInternal(&(pcVar7->predictedPlayerState).otherFlags,ACTIVE,0x2f);
+      lVar14 = -1;
       do {
-        lVar19 = lVar18 + 1;
-        lVar4 = lVar18 + 1;
-        lVar18 = lVar19;
-      } while (local_18d8[lVar4] != '\0');
+        lVar15 = lVar14 + 1;
+        lVar3 = lVar14 + 1;
+        lVar14 = lVar15;
+      } while (local_18d8[lVar3] != '\0');
       if (DCONST_DVARMPFLT_scripted_melee_range == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6141,32 +6153,32 @@ void __cdecl AimAssist_DrawDebugOverlay(LocalClientNum_t param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPINT_scripted_melee_width);
-      iVar7 = (int)lVar19;
-      Com_sprintf(local_18d8 + iVar7,(longlong)(0x1800 - iVar7),
+      iVar6 = (int)lVar15;
+      Com_sprintf(local_18d8 + iVar6,(longlong)(0x1800 - iVar6),
                   "^7Scripted Melee W|H|R: ^5%i, %i, %.1f\n^7Scripted Melee Target: ^5%i\n^7Scripted Melee Override Set: ^5%s\n"
                  );
-      pSVar12 = ScrPlace_GetActivePlacement(param_1);
-      pGVar13 = UI_GetFontHandle(pSVar12,6,fVar25);
-      UI_DrawText(pSVar12,local_18d8,0x1800,pGVar13,fVar27,fVar26,1,1,fVar25,&colorWhite,3);
+      pSVar9 = ScrPlace_GetActivePlacement(localClientNum);
+      pGVar10 = UI_GetFontHandle(pSVar9,6,fVar19);
+      UI_DrawText(pSVar9,local_18d8,0x1800,pGVar10,s1,fVar20,1,1,fVar19,&colorWhite,3);
     }
-    pdVar5 = DCONST_DVARBOOL_melee_debug;
+    pdVar4 = DCONST_DVARBOOL_melee_debug;
     if (DCONST_DVARBOOL_melee_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_melee_debug);
-    if ((pdVar5->current).enabled != false) {
-      if ((pAVar9->ps).sharedPS.isThirdPerson == false) {
-        AimAssist_DrawTargets(param_1,ppVar1,&local_1910,&local_1920);
+    if ((pdVar4->current).enabled != false) {
+      if ((aaGlob->ps).sharedPS.isThirdPerson == false) {
+        AimAssist_DrawTargets(localClientNum,ps,&local_1910,&local_1920);
         AimAssist_DrawCenterBox
-                  (pAVar9,fVar21,fVar27,(pAVar9->aaSharedGlob).tweakables.autoMeleeRegionWidth,
-                   (pAVar9->aaSharedGlob).tweakables.autoMeleeRegionHeight,&local_1900);
+                  (aaGlob,verticalOffset,s1,(aaGlob->aaSharedGlob).tweakables.autoMeleeRegionWidth,
+                   (aaGlob->aaSharedGlob).tweakables.autoMeleeRegionHeight,&local_1900);
       }
       else {
-        pBVar14 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        fVar23 = BG_GetMeleeRange(pBVar14,ppVar1,true);
-        pdVar5 = DCONST_DVARFLT_aim_automelee_thirdPersonAngle;
+        pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        fVar18 = BG_GetMeleeRange(pBVar11,ps,true);
+        pdVar4 = DCONST_DVARFLT_aim_automelee_thirdPersonAngle;
         if (DCONST_DVARFLT_aim_automelee_thirdPersonAngle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6174,26 +6186,26 @@ void __cdecl AimAssist_DrawDebugOverlay(LocalClientNum_t param_1)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_automelee_thirdPersonAngle);
-        if (90.0 <= (pdVar5->current).value) {
+        if (90.0 <= (pdVar4->current).value) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
                              0xc78,ASSERT_TYPE_ASSERT,"(meleeAngle < 90.0f)","%s");
         }
-        fVar22 = tanf((pdVar5->current).value * 0.017453292);
-        fVar22 = fVar22 * fVar23;
-        pCVar15 = CgHandler::getHandler(param_1);
+        fVar17 = tanf((pdVar4->current).value * 0.017453292);
+        fVar17 = fVar17 * fVar18;
+        pCVar12 = CgHandler::getHandler(localClientNum);
         BG_GetThirdPersonMeleeCone
-                  ((BgHandler *)pCVar15,ppVar1,(vec3_t *)local_1940,&local_1930.xyz,(vec3_t *)0x0,
+                  ((BgHandler *)pCVar12,ps,(vec3_t *)local_1940,&local_1930.xyz,(vec3_t *)0x0,
                    (vec3_t *)0x0);
-        local_1940._4_4_ = fVar23 * local_1930.v[1] + (float)local_1940._4_4_;
-        local_1940._0_4_ = fVar23 * local_1930.v[0] + (float)local_1940._0_4_;
-        fStack_1938 = fVar23 * local_1930.v[2] + fStack_1938;
-        local_1930.v[1] = (float)((uint)local_1930.v[1] ^ uVar30);
-        local_1930.v[0] = (float)((uint)local_1930.v[0] ^ uVar30);
-        local_1930.v[2] = (float)((uint)local_1930.v[2] ^ uVar30);
-        CG_DebugCone((vec3_t *)local_1940,&local_1930.xyz,fVar22,fVar23,&colorGreen,1,0);
+        local_1940._4_4_ = fVar18 * local_1930.v[1] + (float)local_1940._4_4_;
+        local_1940._0_4_ = fVar18 * local_1930.v[0] + (float)local_1940._0_4_;
+        fStack_1938 = fVar18 * local_1930.v[2] + fStack_1938;
+        local_1930.v[1] = (float)((uint)local_1930.v[1] ^ uVar21);
+        local_1930.v[0] = (float)((uint)local_1930.v[0] ^ uVar21);
+        local_1930.v[2] = (float)((uint)local_1930.v[2] ^ uVar21);
+        CG_DebugCone((vec3_t *)local_1940,&local_1930.xyz,fVar17,fVar18,&colorGreen,1,0);
       }
-      pdVar5 = DCONST_DVARBOOL_melee_debug;
+      pdVar4 = DCONST_DVARBOOL_melee_debug;
       if (DCONST_DVARBOOL_melee_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6201,86 +6213,86 @@ void __cdecl AimAssist_DrawDebugOverlay(LocalClientNum_t param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_melee_debug);
-      if ((pdVar5->current).enabled != false) {
-        uVar2 = (pcVar10->predictedPlayerState).meleeChargeEnt;
-        if ((-1 < (short)uVar2) && (uVar2 < 0x7ff)) {
-          pcVar16 = CG_GetEntity(param_1,(int)(short)uVar2);
-          if (pcVar16 == (centity_t *)0x0) {
+      if ((pdVar4->current).enabled != false) {
+        uVar1 = (pcVar7->predictedPlayerState).meleeChargeEnt;
+        if ((-1 < (short)uVar1) && (uVar1 < 0x7ff)) {
+          pcVar13 = CG_GetEntity(localClientNum,(int)(short)uVar1);
+          if (pcVar13 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
                                0xc8d,ASSERT_TYPE_ASSERT,"(targetCent)","%s");
           }
-          iVar7 = BG_IsRagdollTrajectory(&(pcVar16->nextState).lerp.pos);
-          if (iVar7 == 0) {
-            sVar3 = (pcVar10->predictedPlayerState).meleeChargeEnt;
-            pBVar14 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-            pCVar15 = CgHandler::getHandler(param_1);
-            iVar7 = BG_CalcMeleeAimPos((BgHandler *)pCVar15,ppVar1,pBVar14,(int)sVar3,local_18f0);
-            if (iVar7 != 0) {
-              secure_uint32_3_t::secureInt32_3_Get(&pAVar9->viewOrigin,(SecureVec3 *)local_1940);
+          iVar6 = BG_IsRagdollTrajectory(&(pcVar13->nextState).lerp.pos);
+          if (iVar6 == 0) {
+            sVar2 = (pcVar7->predictedPlayerState).meleeChargeEnt;
+            pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+            pCVar12 = CgHandler::getHandler(localClientNum);
+            iVar6 = BG_CalcMeleeAimPos((BgHandler *)pCVar12,ps,pBVar11,(int)sVar2,local_18f0);
+            if (iVar6 != 0) {
+              secure_uint32_3_t::secureInt32_3_Get(&aaGlob->viewOrigin,(SecureVec3 *)local_1940);
               CL_AddDebugLine((vec3_t *)local_1940,local_18f0,&colorLtBlue,0,800,0);
-              puVar20 = local_1940;
-              for (lVar18 = 0xc; lVar18 != 0; lVar18 = lVar18 + -1) {
-                *puVar20 = 0;
-                puVar20 = puVar20 + 1;
+              puVar16 = local_1940;
+              for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
+                *puVar16 = 0;
+                puVar16 = puVar16 + 1;
               }
             }
           }
         }
       }
       memset(local_18d8,0,0x1800);
-      pCVar15 = CgHandler::getHandler(param_1);
-      pBVar14 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      uVar30 = (pcVar10->predictedPlayerState).weapState[0].weapAnim;
-      pWVar17 = BG_GetCurrentWeaponForPlayer(pBVar14,ppVar1);
-      bVar6 = BG_UsingAlternate(ppVar1);
-      wVar8 = BG_MapWeaponAnimStateToAnimIndex
-                        (pBVar14,ppVar1,uVar30 & 0xffffff7f,false,pWVar17,bVar6,WEAPON_HAND_DEFAULT,
-                         (BgHandler *)pCVar15);
-      BG_IsMeleeAnimHit(wVar8);
-      lVar18 = -1;
+      pCVar12 = CgHandler::getHandler(localClientNum);
+      pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      uVar21 = (pcVar7->predictedPlayerState).weapState[0].weapAnim;
+      r_weapon = BG_GetCurrentWeaponForPlayer(pBVar11,ps);
+      bVar5 = BG_UsingAlternate(ps);
+      animIndex = BG_MapWeaponAnimStateToAnimIndex
+                            (pBVar11,ps,uVar21 & 0xffffff7f,false,r_weapon,bVar5,WEAPON_HAND_DEFAULT
+                             ,(BgHandler *)pCVar12);
+      BG_IsMeleeAnimHit(animIndex);
+      lVar14 = -1;
       do {
-        lVar19 = lVar18 + 1;
-        lVar4 = lVar18 + 1;
-        lVar18 = lVar19;
-      } while (local_18d8[lVar4] != '\0');
-      if ((pAVar9->ps).sharedPS.weaponState != 0x17) {
+        lVar15 = lVar14 + 1;
+        lVar3 = lVar14 + 1;
+        lVar14 = lVar15;
+      } while (local_18d8[lVar3] != '\0');
+      if ((aaGlob->ps).sharedPS.weaponState != 0x17) {
         va("%i");
-        BG_IsMeleeAnim(wVar8);
+        BG_IsMeleeAnim(animIndex);
       }
-      iVar7 = (int)lVar19;
-      Com_sprintf(local_18d8 + iVar7,(longlong)(0x1800 - iVar7),
+      iVar6 = (int)lVar15;
+      Com_sprintf(local_18d8 + iVar6,(longlong)(0x1800 - iVar6),
                   "^7PS Weapon State: ^5%s %s\n^7PS Melee Count: ^5%s\n^7PS Charge Target: ^5%i\n^7PS Charge Queued: ^5%i\n^7PS Charge Dist: ^5%i\n^7Melee State: ^5%s\n^7Melee Initial P,Y: ^5%.2f, %.2f\n^7Melee P,Y: ^5%.2f, %.2f\n"
                  );
-      pSVar12 = ScrPlace_GetActivePlacement(param_1);
-      pGVar13 = UI_GetFontHandle(pSVar12,6,fVar25);
-      UI_DrawText(pSVar12,local_18d8,0x1800,pGVar13,fVar27,fVar26,1,1,fVar25,&colorWhite,3);
+      pSVar9 = ScrPlace_GetActivePlacement(localClientNum);
+      pGVar10 = UI_GetFontHandle(pSVar9,6,fVar19);
+      UI_DrawText(pSVar9,local_18d8,0x1800,pGVar10,s1,fVar20,1,1,fVar19,&colorWhite,3);
     }
-    pdVar5 = DCONST_DVARBOOL_aim_lockon_debug;
+    pdVar4 = DCONST_DVARBOOL_aim_lockon_debug;
     if (DCONST_DVARBOOL_aim_lockon_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_aim_lockon_debug);
-    if ((pdVar5->current).enabled != false) {
-      AimAssist_DrawTargets(param_1,ppVar1,&local_1910,&local_1920);
+    if ((pdVar4->current).enabled != false) {
+      AimAssist_DrawTargets(localClientNum,ps,&local_1910,&local_1920);
       AimAssist_DrawCenterBox
-                (pAVar9,fVar21,fVar27,(pAVar9->aaSharedGlob).tweakables.lockOnRegionWidth,
-                 (pAVar9->aaSharedGlob).tweakables.lockOnRegionHeight,&local_1900);
+                (aaGlob,verticalOffset,s1,(aaGlob->aaSharedGlob).tweakables.lockOnRegionWidth,
+                 (aaGlob->aaSharedGlob).tweakables.lockOnRegionHeight,&local_1900);
     }
-    pdVar5 = DCONST_DVARBOOL_mount_aim_debug;
+    pdVar4 = DCONST_DVARBOOL_mount_aim_debug;
     if (DCONST_DVARBOOL_mount_aim_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_aim_debug);
-    if ((pdVar5->current).enabled != false) {
-      AimAssist_DrawTargets(param_1,ppVar1,&local_1910,&local_1920);
+    if ((pdVar4->current).enabled != false) {
+      AimAssist_DrawTargets(localClientNum,ps,&local_1910,&local_1920);
       AimAssist_DrawCenterBox
-                (pAVar9,fVar21,fVar27,(pAVar9->aaSharedGlob).tweakables.mountLockOnRegionWidth,
-                 (pAVar9->aaSharedGlob).tweakables.mountLockOnRegionHeight,&local_1900);
+                (aaGlob,verticalOffset,s1,(aaGlob->aaSharedGlob).tweakables.mountLockOnRegionWidth,
+                 (aaGlob->aaSharedGlob).tweakables.mountLockOnRegionHeight,&local_1900);
     }
   }
   return;
@@ -6297,7 +6309,7 @@ void __cdecl AimAssist_DrawDebugOverlay(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl AimAssist_UpdateAimAssistPlayerState(LocalClientNum_t param_1,playerState_s *param_2)
+void __cdecl AimAssist_UpdateAimAssistPlayerState(LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
   undefined1 auStack_48 [32];
@@ -6305,8 +6317,8 @@ void __cdecl AimAssist_UpdateAimAssistPlayerState(LocalClientNum_t param_1,playe
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  CGMovingPlatformAimAssist::CalculateLinearVelocity(param_1,param_2,&local_28);
-  AimAssist_BackupPlayerState(param_1,param_2,&local_28);
+  CGMovingPlatformAimAssist::CalculateLinearVelocity(localClientNum,ps,&local_28);
+  AimAssist_BackupPlayerState(localClientNum,ps,&local_28);
   return;
 }
 
@@ -6315,12 +6327,12 @@ void __cdecl AimAssist_UpdateAimAssistPlayerState(LocalClientNum_t param_1,playe
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-AimAssistSharedGlobals * __cdecl AimAssist_GetSharedGlobals(LocalClientNum_t param_1)
+AimAssistSharedGlobals * __cdecl AimAssist_GetSharedGlobals(LocalClientNum_t localClientNum)
 
 {
   AimAssistGlobals *pAVar1;
   
-  pAVar1 = AimAssist_GetClientGlobals(param_1);
+  pAVar1 = AimAssist_GetClientGlobals(localClientNum);
   return &pAVar1->aaSharedGlob;
 }
 
@@ -6330,12 +6342,12 @@ AimAssistSharedGlobals * __cdecl AimAssist_GetSharedGlobals(LocalClientNum_t par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CGMovingPlatformAimAssist * __cdecl
-AimAssist_GetMovingPlatformDataFromClient(LocalClientNum_t param_1)
+AimAssist_GetMovingPlatformDataFromClient(LocalClientNum_t localClientNum)
 
 {
   AimAssistGlobals *pAVar1;
   
-  pAVar1 = AimAssist_GetClientGlobals(param_1);
+  pAVar1 = AimAssist_GetClientGlobals(localClientNum);
   if (pAVar1 == (AimAssistGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xcf0,
@@ -6348,19 +6360,20 @@ AimAssist_GetMovingPlatformDataFromClient(LocalClientNum_t param_1)
 // 140F97A70  AimAssist_DoBoundsIntersectCenterBox  (aim_assist/aim_assist.cpp:3325)
 
 bool __cdecl
-AimAssist_DoBoundsIntersectCenterBox(vec2_t *param_1,vec2_t *param_2,float param_3,float param_4)
+AimAssist_DoBoundsIntersectCenterBox
+          (vec2_t *clipMins,vec2_t *clipMaxs,float clipHalfWidth,float clipHalfHeight)
 
 {
   bool bVar1;
   bool bVar2;
   
-  if ((param_3 < param_1->v[0]) || (param_2->v[0] < -param_3)) {
+  if ((clipHalfWidth < clipMins->v[0]) || (clipMaxs->v[0] < -clipHalfWidth)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if ((param_4 < param_1->v[1]) || (param_2->v[1] < -param_4)) {
+  if ((clipHalfHeight < clipMins->v[1]) || (clipMaxs->v[1] < -clipHalfHeight)) {
     bVar2 = false;
   }
   else {
@@ -6375,27 +6388,28 @@ AimAssist_DoBoundsIntersectCenterBox(vec2_t *param_1,vec2_t *param_2,float param
 
 // 140F9AC00  AimAssist_GetTargetFromEntity  (aim_assist/aim_assist.cpp:3337)
 
-AimScreenTarget * __cdecl AimAssist_GetTargetFromEntity(AimAssistSharedGlobals *param_1,int param_2)
+AimScreenTarget * __cdecl
+AimAssist_GetTargetFromEntity(AimAssistSharedGlobals *aaSharedGlob,int entIndex)
 
 {
   AimScreenTarget *pAVar1;
   longlong lVar2;
   
-  if (param_1 == (AimAssistSharedGlobals *)0x0) {
+  if (aaSharedGlob == (AimAssistSharedGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd0d,
                        ASSERT_TYPE_ASSERT,"(aaSharedGlob)","%s");
   }
-  if ((param_2 != 0x7ff) && (0 < (longlong)param_1->screenTargetCount)) {
+  if ((entIndex != 0x7ff) && (0 < (longlong)aaSharedGlob->screenTargetCount)) {
     lVar2 = 0;
-    pAVar1 = param_1->screenTargets;
+    pAVar1 = aaSharedGlob->screenTargets;
     do {
-      if (pAVar1->entIndex == param_2) {
+      if (pAVar1->entIndex == entIndex) {
         return pAVar1;
       }
       lVar2 = lVar2 + 1;
       pAVar1 = pAVar1 + 1;
-    } while (lVar2 < param_1->screenTargetCount);
+    } while (lVar2 < aaSharedGlob->screenTargetCount);
   }
   return (AimScreenTarget *)0x0;
 }
@@ -6405,8 +6419,8 @@ AimScreenTarget * __cdecl AimAssist_GetTargetFromEntity(AimAssistSharedGlobals *
 
 AimScreenTarget * __cdecl
 AimAssist_GetBestTarget
-          (AimAssistSharedGlobals *param_1,AimTargetFlags param_2,float param_3,float param_4,
-          float param_5)
+          (AimAssistSharedGlobals *aaSharedGlob,AimTargetFlags flags,float range,float regionWidth,
+          float regionHeight)
 
 {
   bool bVar1;
@@ -6414,25 +6428,24 @@ AimAssist_GetBestTarget
   float *pfVar3;
   longlong lVar4;
   
-  if (param_1 == (AimAssistSharedGlobals *)0x0) {
+  if (aaSharedGlob == (AimAssistSharedGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd23,
                        ASSERT_TYPE_ASSERT,"(aaSharedGlob)","%s");
   }
-  if (0.0 <= param_3) {
-    if (0 < (longlong)param_1->screenTargetCount) {
+  if (0.0 <= range) {
+    if (0 < (longlong)aaSharedGlob->screenTargetCount) {
       lVar4 = 0;
-      pfVar3 = param_1->screenTargets[0].clipMaxs.v + 1;
+      pfVar3 = aaSharedGlob->screenTargets[0].clipMaxs.v + 1;
       do {
-        if (((*(AimTargetFlags *)(pfVar3 + 0xb) & param_2) != NONE) &&
-           (pfVar3[9] <= param_3 * param_3)) {
-          if ((param_4 < pfVar3[-3]) || (pfVar3[-1] < -param_4)) {
+        if (((*(AimTargetFlags *)(pfVar3 + 0xb) & flags) != NONE) && (pfVar3[9] <= range * range)) {
+          if ((regionWidth < pfVar3[-3]) || (pfVar3[-1] < -regionWidth)) {
             bVar1 = false;
           }
           else {
             bVar1 = true;
           }
-          if ((param_5 < pfVar3[-2]) || (*pfVar3 < -param_5)) {
+          if ((regionHeight < pfVar3[-2]) || (*pfVar3 < -regionHeight)) {
             bVar2 = false;
           }
           else {
@@ -6444,7 +6457,7 @@ AimAssist_GetBestTarget
         }
         lVar4 = lVar4 + 1;
         pfVar3 = pfVar3 + 0x12;
-      } while (lVar4 < param_1->screenTargetCount);
+      } while (lVar4 < aaSharedGlob->screenTargetCount);
     }
     return (AimScreenTarget *)0x0;
   }
@@ -6456,19 +6469,19 @@ AimAssist_GetBestTarget
 
 // 140F9FD10  BG_AimAssist_ClearAutoMeleeState  (aim_assist/aim_assist.cpp:3400)
 
-void __cdecl BG_AimAssist_ClearAutoMeleeState(AimAssistSharedGlobals *param_1)
+void __cdecl BG_AimAssist_ClearAutoMeleeState(AimAssistSharedGlobals *aaSharedGlob)
 
 {
-  if (param_1 == (AimAssistSharedGlobals *)0x0) {
+  if (aaSharedGlob == (AimAssistSharedGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd49,
                        ASSERT_TYPE_ASSERT,"(aaSharedGlob)","%s");
   }
-  param_1->autoMeleeState = AIM_MELEE_STATE_OFF;
-  param_1->autoMeleeInitialPitch = 0.0;
-  param_1->autoMeleePitch = 0.0;
-  param_1->autoMeleeYaw = 0.0;
-  param_1->autoMeleeInitialYaw = 0.0;
+  aaSharedGlob->autoMeleeState = AIM_MELEE_STATE_OFF;
+  aaSharedGlob->autoMeleeInitialPitch = 0.0;
+  aaSharedGlob->autoMeleePitch = 0.0;
+  aaSharedGlob->autoMeleeYaw = 0.0;
+  aaSharedGlob->autoMeleeInitialYaw = 0.0;
   return;
 }
 
@@ -6498,86 +6511,86 @@ void __cdecl BG_AimAssist_ClearAutoMeleeState(AimAssistSharedGlobals *param_1)
 
 int __cdecl
 BG_AimAssist_CanSelectMeleeTarget
-          (AimInput *param_1,BgWeaponMap *param_2,playerState_s *param_3,
-          AimAssistSharedGlobals *param_4,AimAssistSharedPlayerState *param_5)
+          (AimInput *input,BgWeaponMap *weaponMap,playerState_s *ps,
+          AimAssistSharedGlobals *aaSharedGlob,AimAssistSharedPlayerState *aaSharedPS)
 
 {
+  bool isAlternate;
   bool bVar1;
-  bool bVar2;
-  Weapon *pWVar3;
-  WeaponDef *pWVar4;
+  Weapon *pWVar2;
+  WeaponDef *pWVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
   undefined1 auStackY_a8 [32];
   Weapon local_78;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (AimInput *)0x0) {
+  if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd57,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_4 == (AimAssistSharedGlobals *)0x0) {
+  if (aaSharedGlob == (AimAssistSharedGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd58,
                        ASSERT_TYPE_ASSERT,"(aaSharedGlob)","%s");
   }
-  if (param_5 == (AimAssistSharedPlayerState *)0x0) {
+  if (aaSharedPS == (AimAssistSharedPlayerState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd59,
                        ASSERT_TYPE_ASSERT,"(aaSharedPS)","%s");
   }
-  if (param_3 != (playerState_s *)0x0) {
-    pWVar3 = BG_GetCurrentWeaponForPlayer(param_2,param_3);
-    local_78.weaponIdx = pWVar3->weaponIdx;
-    local_78.stickerIndices[0] = pWVar3->stickerIndices[0];
-    local_78.stickerIndices[1] = pWVar3->stickerIndices[1];
-    local_78.stickerIndices[2] = pWVar3->stickerIndices[2];
-    local_78._8_8_ = *(undefined8 *)(pWVar3->stickerIndices + 3);
-    local_78.weaponAttachments._2_8_ = *(undefined8 *)(pWVar3->weaponAttachments + 2);
-    local_78._24_8_ = *(undefined8 *)(pWVar3->weaponAttachments + 10);
+  if (ps != (playerState_s *)0x0) {
+    pWVar2 = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+    local_78.weaponIdx = pWVar2->weaponIdx;
+    local_78.stickerIndices[0] = pWVar2->stickerIndices[0];
+    local_78.stickerIndices[1] = pWVar2->stickerIndices[1];
+    local_78.stickerIndices[2] = pWVar2->stickerIndices[2];
+    local_78._8_8_ = *(undefined8 *)(pWVar2->stickerIndices + 3);
+    local_78.weaponAttachments._2_8_ = *(undefined8 *)(pWVar2->weaponAttachments + 2);
+    local_78._24_8_ = *(undefined8 *)(pWVar2->weaponAttachments + 10);
     local_78.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar3->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar2->attachmentVariationIndices + 5);
     local_78.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar3->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar2->attachmentVariationIndices + 0xd);
     local_78.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar3->attachmentVariationIndices + 0x15);
-    local_78.weaponCamo = pWVar3->weaponCamo;
-    local_78.weaponLootId = pWVar3->weaponLootId;
-    local_78.scopeVariation = pWVar3->scopeVariation;
-    local_78.visualAttachmentHighAddr = pWVar3->visualAttachmentHighAddr;
-    bVar1 = BG_UsingAlternate(param_3);
-    uVar6 = 1;
-    if (((param_4->prevButtons & 4) == 0) && ((param_1->buttons & 4) != 0)) {
-      uVar5 = 1;
+         *(undefined8 *)(pWVar2->attachmentVariationIndices + 0x15);
+    local_78.weaponCamo = pWVar2->weaponCamo;
+    local_78.weaponLootId = pWVar2->weaponLootId;
+    local_78.scopeVariation = pWVar2->scopeVariation;
+    local_78.visualAttachmentHighAddr = pWVar2->visualAttachmentHighAddr;
+    isAlternate = BG_UsingAlternate(ps);
+    uVar5 = 1;
+    if (((aaSharedGlob->prevButtons & 4) == 0) && ((input->buttons & 4) != 0)) {
+      uVar4 = 1;
     }
     else {
-      uVar5 = 0;
+      uVar4 = 0;
     }
     if (local_78.weaponIdx == 0) {
-      return uVar5;
+      return uVar4;
     }
-    bVar2 = BG_IsAimDownSight(&local_78,bVar1);
-    if (bVar2) {
-      return uVar5;
+    bVar1 = BG_IsAimDownSight(&local_78,isAlternate);
+    if (bVar1) {
+      return uVar4;
     }
-    if ((!bVar1) || (bVar2 = BG_IsThrowingAxe(&local_78), !bVar2)) {
-      pWVar4 = BG_WeaponDef(&local_78,bVar1);
-      if (pWVar4 == (WeaponDef *)0x0) {
+    if ((!isAlternate) || (bVar1 = BG_IsThrowingAxe(&local_78), !bVar1)) {
+      pWVar3 = BG_WeaponDef(&local_78,isAlternate);
+      if (pWVar3 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x586,
                            ASSERT_TYPE_ASSERT,"(weapDef)","%s");
       }
-      if (pWVar4->supportsAlternateMelee == false) {
-        return uVar5;
+      if (pWVar3->supportsAlternateMelee == false) {
+        return uVar4;
       }
     }
-    if ((((uint)param_4->prevButtons >> 0x11 & 1) != 0) ||
-       (((uint)param_1->buttons >> 0x11 & 1) == 0)) {
-      uVar6 = 0;
+    if ((((uint)aaSharedGlob->prevButtons >> 0x11 & 1) != 0) ||
+       (((uint)input->buttons >> 0x11 & 1) == 0)) {
+      uVar5 = 0;
     }
-    return uVar5 | uVar6;
+    return uVar4 | uVar5;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd5a,
@@ -6598,9 +6611,9 @@ BG_AimAssist_CanSelectMeleeTarget
 
 void __cdecl
 BG_AimAssist_ApplyAutoMeleeLockOn
-          (playerState_s *param_1,BgHandler *param_2,BgWeaponMap *param_3,AimInput *param_4,
-          AimOutput *param_5,AimAssistSharedGlobals *param_6,AimAssistSharedPlayerState *param_7,
-          WorldUpReferenceFrame *param_8)
+          (playerState_s *ps,BgHandler *pmoveHandler,BgWeaponMap *weaponMap,AimInput *input,
+          AimOutput *output,AimAssistSharedGlobals *aaSharedGlob,
+          AimAssistSharedPlayerState *aaSharedPS,WorldUpReferenceFrame *refFrame)
 
 {
   undefined1 auVar1 [16];
@@ -6610,16 +6623,16 @@ BG_AimAssist_ApplyAutoMeleeLockOn
   bool bVar5;
   int iVar6;
   float fVar7;
+  float angle1;
   float fVar8;
-  float fVar9;
+  undefined1 auVar9 [64];
   undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
+  undefined1 auVar14 [64];
   undefined1 auVar15 [64];
   undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
   undefined1 auStackY_138 [32];
   vec3_t local_f8;
   vec3_t local_e8;
@@ -6630,33 +6643,33 @@ BG_AimAssist_ApplyAutoMeleeLockOn
   undefined1 extraout_var_00 [60];
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd97,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_8 == (WorldUpReferenceFrame *)0x0) {
+  if (refFrame == (WorldUpReferenceFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd98,
                        ASSERT_TYPE_ASSERT,"(refFrame)","%s");
   }
-  if (param_7 == (AimAssistSharedPlayerState *)0x0) {
+  if (aaSharedPS == (AimAssistSharedPlayerState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd99,
                        ASSERT_TYPE_ASSERT,"(aaSharedPS)","%s");
   }
-  if (param_6 == (AimAssistSharedGlobals *)0x0) {
+  if (aaSharedGlob == (AimAssistSharedGlobals *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd9a,
                        ASSERT_TYPE_ASSERT,"(aaSharedGlob)","%s");
   }
-  if (param_4 == (AimInput *)0x0) {
+  if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xd9b,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if ((-1 < param_7->meleeChargeEnt) && ((uint)param_7->meleeChargeEnt < 0x7ff)) {
-    iVar6 = BG_CalcMeleeAimPos(param_2,param_1,param_3,param_7->meleeChargeEnt,&local_d8);
+  if ((-1 < aaSharedPS->meleeChargeEnt) && ((uint)aaSharedPS->meleeChargeEnt < 0x7ff)) {
+    iVar6 = BG_CalcMeleeAimPos(pmoveHandler,ps,weaponMap,aaSharedPS->meleeChargeEnt,&local_d8);
     pdVar4 = DCONST_DVARBOOL_melee_debug;
     if (iVar6 != 0) {
       if (DCONST_DVARBOOL_melee_debug == (dvar_t *)0x0) {
@@ -6669,75 +6682,75 @@ BG_AimAssist_ApplyAutoMeleeLockOn
       if ((pdVar4->current).enabled != false) {
         CG_DebugSphere(&local_d8,2.0,&colorLtBlue,0,0);
       }
-      if (param_6->autoMeleeState != AIM_MELEE_STATE_UPDATING) {
-        local_f8.v[0] = (param_6->viewAngles).v[0];
-        local_f8.v[1] = (param_6->viewAngles).v[1];
-        local_f8.v[2] = (param_6->viewAngles).v[2];
-        WorldUpReferenceFrame::RemoveReferenceFrameFromAngles(param_8,&local_f8);
-        param_6->autoMeleePitch = local_f8.v[0];
-        param_6->autoMeleeYaw = local_f8.v[1];
-        param_6->autoMeleeInitialPitch = local_f8.v[0];
-        param_6->autoMeleeInitialYaw = local_f8.v[1];
-        param_6->autoMeleeState = AIM_MELEE_STATE_UPDATING;
+      if (aaSharedGlob->autoMeleeState != AIM_MELEE_STATE_UPDATING) {
+        local_f8.v[0] = (aaSharedGlob->viewAngles).v[0];
+        local_f8.v[1] = (aaSharedGlob->viewAngles).v[1];
+        local_f8.v[2] = (aaSharedGlob->viewAngles).v[2];
+        WorldUpReferenceFrame::RemoveReferenceFrameFromAngles(refFrame,&local_f8);
+        aaSharedGlob->autoMeleePitch = local_f8.v[0];
+        aaSharedGlob->autoMeleeYaw = local_f8.v[1];
+        aaSharedGlob->autoMeleeInitialPitch = local_f8.v[0];
+        aaSharedGlob->autoMeleeInitialYaw = local_f8.v[1];
+        aaSharedGlob->autoMeleeState = AIM_MELEE_STATE_UPDATING;
       }
-      local_c8.v[0] = local_d8.v[0] - (param_6->eyeOrigin).v[0];
-      local_c8.v[1] = local_d8.v[1] - (param_6->eyeOrigin).v[1];
-      local_c8.v[2] = local_d8.v[2] - (param_6->eyeOrigin).v[2];
+      local_c8.v[0] = local_d8.v[0] - (aaSharedGlob->eyeOrigin).v[0];
+      local_c8.v[1] = local_d8.v[1] - (aaSharedGlob->eyeOrigin).v[1];
+      local_c8.v[2] = local_d8.v[2] - (aaSharedGlob->eyeOrigin).v[2];
       vectoangles(&local_c8,&local_e8);
-      WorldUpReferenceFrame::RemoveReferenceFrameFromAngles(param_8,&local_e8);
-      if (param_7->isThirdPerson != false) {
+      WorldUpReferenceFrame::RemoveReferenceFrameFromAngles(refFrame,&local_e8);
+      if (aaSharedPS->isThirdPerson != false) {
         local_e8.v[0] = local_e8.v[0] + -15.0;
       }
       bVar5 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&param_7->weapFlags,ACTIVE,0x11);
-      fVar7 = BG_GetMeleeAutoAimLerp(&param_7->weapon,bVar5);
-      fVar8 = DiffTrackAngle(local_e8.v[0],param_6->autoMeleePitch,fVar7,param_4->deltaTime);
-      fVar7 = DiffTrackAngle(local_e8.v[1],param_6->autoMeleeYaw,fVar7,param_4->deltaTime);
+              ::TestFlagInternal(&aaSharedPS->weapFlags,ACTIVE,0x11);
+      fVar7 = BG_GetMeleeAutoAimLerp(&aaSharedPS->weapon,bVar5);
+      angle1 = DiffTrackAngle(local_e8.v[0],aaSharedGlob->autoMeleePitch,fVar7,input->deltaTime);
+      fVar7 = DiffTrackAngle(local_e8.v[1],aaSharedGlob->autoMeleeYaw,fVar7,input->deltaTime);
       bVar5 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&param_7->weapFlags,ACTIVE,0x11);
-      fVar9 = BG_GetMeleeAutoAimMaxPitchMovement(&param_7->weapon,bVar5);
-      auVar16 = ZEXT464(0x3f800000);
-      auVar17 = ZEXT464(0xbf800000);
-      auVar15 = ZEXT1264(ZEXT812(0));
-      if (0.0 < fVar9) {
-        auVar10._0_4_ = AngleDelta(fVar8,param_6->autoMeleeInitialPitch);
-        auVar10._4_60_ = extraout_var;
-        if (fVar9 < ABS(auVar10._0_4_)) {
-          auVar14 = vcmpss_avx(auVar15._0_16_,auVar10._0_16_,2);
-          auVar14 = vblendvps_avx(auVar17._0_16_,auVar16._0_16_,auVar14);
-          fVar8 = auVar14._0_4_ * fVar9 + param_6->autoMeleeInitialPitch;
+              ::TestFlagInternal(&aaSharedPS->weapFlags,ACTIVE,0x11);
+      fVar8 = BG_GetMeleeAutoAimMaxPitchMovement(&aaSharedPS->weapon,bVar5);
+      auVar15 = ZEXT464(0x3f800000);
+      auVar16 = ZEXT464(0xbf800000);
+      auVar14 = ZEXT1264(ZEXT812(0));
+      if (0.0 < fVar8) {
+        auVar9._0_4_ = AngleDelta(angle1,aaSharedGlob->autoMeleeInitialPitch);
+        auVar9._4_60_ = extraout_var;
+        if (fVar8 < ABS(auVar9._0_4_)) {
+          auVar13 = vcmpss_avx(auVar14._0_16_,auVar9._0_16_,2);
+          auVar13 = vblendvps_avx(auVar16._0_16_,auVar15._0_16_,auVar13);
+          angle1 = auVar13._0_4_ * fVar8 + aaSharedGlob->autoMeleeInitialPitch;
         }
       }
       bVar5 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&param_7->weapFlags,ACTIVE,0x11);
-      fVar9 = BG_GetMeleeAutoAimMaxYawMovement(&param_7->weapon,bVar5);
-      auVar14 = auVar15._0_16_;
-      if (auVar15._0_4_ < fVar9) {
-        auVar11._0_4_ = AngleDelta(fVar7,param_6->autoMeleeInitialYaw);
-        auVar14 = auVar15._0_16_;
-        auVar11._4_60_ = extraout_var_00;
-        if (fVar9 < ABS(auVar11._0_4_)) {
-          auVar1 = vcmpss_avx(auVar14,auVar11._0_16_,2);
-          auVar1 = vblendvps_avx(auVar17._0_16_,auVar16._0_16_,auVar1);
-          fVar7 = auVar1._0_4_ * fVar9 + param_6->autoMeleeInitialYaw;
+              ::TestFlagInternal(&aaSharedPS->weapFlags,ACTIVE,0x11);
+      fVar8 = BG_GetMeleeAutoAimMaxYawMovement(&aaSharedPS->weapon,bVar5);
+      auVar13 = auVar14._0_16_;
+      if (auVar14._0_4_ < fVar8) {
+        auVar10._0_4_ = AngleDelta(fVar7,aaSharedGlob->autoMeleeInitialYaw);
+        auVar13 = auVar14._0_16_;
+        auVar10._4_60_ = extraout_var_00;
+        if (fVar8 < ABS(auVar10._0_4_)) {
+          auVar1 = vcmpss_avx(auVar13,auVar10._0_16_,2);
+          auVar1 = vblendvps_avx(auVar16._0_16_,auVar15._0_16_,auVar1);
+          fVar7 = auVar1._0_4_ * fVar8 + aaSharedGlob->autoMeleeInitialYaw;
         }
       }
-      fVar9 = (fVar8 - param_6->autoMeleePitch) * 0.0027777778;
-      fVar2 = (fVar7 - param_6->autoMeleeYaw) * 0.0027777778;
+      fVar8 = (angle1 - aaSharedGlob->autoMeleePitch) * 0.0027777778;
+      fVar2 = (fVar7 - aaSharedGlob->autoMeleeYaw) * 0.0027777778;
       auVar1._8_8_ = 0;
       auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar12._4_12_ = SUB1612(auVar1 << 0x40,4);
-      auVar12._0_4_ = fVar9 + 0.5;
-      auVar1 = vroundss_avx(auVar14,auVar12,1);
-      param_5->pitch = (fVar9 - auVar1._0_4_) * 360.0 + param_5->pitch;
+      auVar11._4_12_ = SUB1612(auVar1 << 0x40,4);
+      auVar11._0_4_ = fVar8 + 0.5;
+      auVar1 = vroundss_avx(auVar13,auVar11,1);
+      output->pitch = (fVar8 - auVar1._0_4_) * 360.0 + output->pitch;
       auVar3._8_8_ = 0;
       auVar3._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar13._4_12_ = SUB1612(auVar3 << 0x40,4);
-      auVar13._0_4_ = fVar2 + 0.5;
-      auVar14 = vroundss_avx(auVar14,auVar13,1);
-      param_5->yaw = (fVar2 - auVar14._0_4_) * 360.0 + param_5->yaw;
-      param_6->autoMeleePitch = fVar8;
-      param_6->autoMeleeYaw = fVar7;
+      auVar12._4_12_ = SUB1612(auVar3 << 0x40,4);
+      auVar12._0_4_ = fVar2 + 0.5;
+      auVar13 = vroundss_avx(auVar13,auVar12,1);
+      output->yaw = (fVar2 - auVar13._0_4_) * 360.0 + output->yaw;
+      aaSharedGlob->autoMeleePitch = angle1;
+      aaSharedGlob->autoMeleeYaw = fVar7;
     }
     return;
   }
@@ -6761,9 +6774,9 @@ BG_AimAssist_ApplyAutoMeleeLockOn
 
 void __cdecl
 BG_AimAssist_ApplyAutoMelee
-          (BgHandler *param_1,AimInput *param_2,AimOutput *param_3,BgWeaponMap *param_4,
-          playerState_s *param_5,AimAssistSharedGlobals *param_6,AimAssistSharedPlayerState *param_7
-          ,WorldUpReferenceFrame *param_8,int param_9)
+          (BgHandler *pmoveHandler,AimInput *input,AimOutput *output,BgWeaponMap *weaponMap,
+          playerState_s *ps,AimAssistSharedGlobals *aaSharedGlob,
+          AimAssistSharedPlayerState *aaSharedPS,WorldUpReferenceFrame *refFrame,int gameTime)
 
 {
   bool bVar1;
@@ -6771,26 +6784,26 @@ BG_AimAssist_ApplyAutoMelee
   int iVar3;
   AimScreenTarget *pAVar4;
   entityState_t *peVar5;
-  float fVar6;
+  float range;
   
-  if (param_8 == (WorldUpReferenceFrame *)0x0) {
+  if (refFrame == (WorldUpReferenceFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xde9,
                        ASSERT_TYPE_ASSERT,"(refFrame)","%s");
   }
-  if (param_2 == (AimInput *)0x0) {
+  if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xdea,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_3 == (AimOutput *)0x0) {
+  if (output == (AimOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",0xdeb,
                        ASSERT_TYPE_ASSERT,"(output)","%s");
   }
-  if (param_5->pm_type == 0) {
+  if (ps->pm_type == 0) {
     bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&param_5->otherFlags,GameModeFlagValues::ms_mpValue,0x38);
+            TestFlagInternal(&ps->otherFlags,GameModeFlagValues::ms_mpValue,0x38);
     if (bVar1) {
       bVar1 = Com_GameMode_SupportsFeature(MELEE_EXECUTION);
       if (!bVar1) {
@@ -6801,33 +6814,33 @@ BG_AimAssist_ApplyAutoMelee
                            ,"%s");
       }
     }
-    else if (((param_7->weapon).weaponIdx != 0) && (1 < param_7->weaponState - 0x25U)) {
-      iVar2 = BG_AimAssist_CanSelectMeleeTarget(param_2,param_4,param_5,param_6,param_7);
+    else if (((aaSharedPS->weapon).weaponIdx != 0) && (1 < aaSharedPS->weaponState - 0x25U)) {
+      iVar2 = BG_AimAssist_CanSelectMeleeTarget(input,weaponMap,ps,aaSharedGlob,aaSharedPS);
       if (iVar2 != 0) {
-        if (param_8 == (WorldUpReferenceFrame *)0x0) {
+        if (refFrame == (WorldUpReferenceFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
                              0xd7e,ASSERT_TYPE_ASSERT,"(refFrame)","%s");
         }
-        if (param_2 == (AimInput *)0x0) {
+        if (input == (AimInput *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
                              0xd7f,ASSERT_TYPE_ASSERT,"(input)","%s");
         }
-        if (param_3 == (AimOutput *)0x0) {
+        if (output == (AimOutput *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
                              0xd80,ASSERT_TYPE_ASSERT,"(output)","%s");
         }
-        fVar6 = BG_GetMeleeRange(param_4,param_5,true);
+        range = BG_GetMeleeRange(weaponMap,ps,true);
         pAVar4 = AimAssist_GetBestTarget
-                           (param_6,MELEE,fVar6,(param_6->tweakables).autoMeleeRegionWidth,
-                            (param_6->tweakables).autoMeleeRegionHeight);
+                           (aaSharedGlob,MELEE,range,(aaSharedGlob->tweakables).autoMeleeRegionWidth
+                            ,(aaSharedGlob->tweakables).autoMeleeRegionHeight);
         if (pAVar4 == (AimScreenTarget *)0x0) {
           return;
         }
         if ((uint)pAVar4->entIndex < 0x7fe) {
-          param_3->meleeChargeEnt = (ushort)pAVar4->entIndex;
+          output->meleeChargeEnt = (ushort)pAVar4->entIndex;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -6839,44 +6852,44 @@ BG_AimAssist_ApplyAutoMelee
                           );
       }
       bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(param_5->weapCommon).weapFlags,ACTIVE,0x22);
-      if ((bVar1) &&
-         ((iVar2 = param_5->weapState[0].weaponState, iVar2 - 7U < 6 || (iVar2 == 0x32)))) {
+              ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x22);
+      if ((bVar1) && ((iVar2 = ps->weapState[0].weaponState, iVar2 - 7U < 6 || (iVar2 == 0x32)))) {
         bVar1 = true;
       }
       else {
         bVar1 = false;
       }
-      if ((((param_7->weaponState != 0x18) && (param_5->weapState[0].weaponState - 0x16U < 3)) ||
-          (bVar1)) && ((-1 < param_7->meleeChargeEnt && ((uint)param_7->meleeChargeEnt < 0x7ff)))) {
-        if (param_4 == (BgWeaponMap *)0x0) {
+      if ((((aaSharedPS->weaponState != 0x18) && (ps->weapState[0].weaponState - 0x16U < 3)) ||
+          (bVar1)) &&
+         ((-1 < aaSharedPS->meleeChargeEnt && ((uint)aaSharedPS->meleeChargeEnt < 0x7ff)))) {
+        if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_assist.cpp",
                              0xe1e,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        iVar2 = BG_MeleeChargeShouldLockView(param_4,param_5,param_1);
-        if (2 < param_7->weaponState - 0x16U) {
+        iVar2 = BG_MeleeChargeShouldLockView(weaponMap,ps,pmoveHandler);
+        if (2 < aaSharedPS->weaponState - 0x16U) {
 LAB_140f9f22a:
           if (iVar2 == 0) {
             return;
           }
-          bVar1 = BG_IsThirdPersonMode(param_4,param_5);
+          bVar1 = BG_IsThirdPersonMode(weaponMap,ps);
           if (bVar1) {
             return;
           }
           BG_AimAssist_ApplyAutoMeleeLockOn
-                    (param_5,param_1,param_4,param_2,param_3,param_6,param_7,param_8);
+                    (ps,pmoveHandler,weaponMap,input,output,aaSharedGlob,aaSharedPS,refFrame);
           return;
         }
         if (iVar2 != 0) {
-          peVar5 = BG_GetEntityState(param_1,param_7->meleeChargeEnt);
+          peVar5 = BG_GetEntityState(pmoveHandler,aaSharedPS->meleeChargeEnt);
           iVar3 = BG_IsRagdollTrajectory(&(peVar5->lerp).pos);
           if (iVar3 == 0) goto LAB_140f9f22a;
         }
       }
     }
   }
-  BG_AimAssist_ClearAutoMeleeState(param_6);
+  BG_AimAssist_ClearAutoMeleeState(aaSharedGlob);
   return;
 }
 
@@ -6884,28 +6897,30 @@ LAB_140f9f22a:
 // 140F9E070  AimAssist_UpdateScriptedMeleeTarget  (aim_assist/aim_assist.cpp:3642)
 // global DCONST_DVARMPFLT_scripted_melee_range 14bb31370 HighGlobal dvar_t * (8)
 
-void __cdecl AimAssist_UpdateScriptedMeleeTarget(AimAssistSharedGlobals *param_1,AimOutput *param_2)
+void __cdecl
+AimAssist_UpdateScriptedMeleeTarget(AimAssistSharedGlobals *aaSharedGlob,AimOutput *output)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   AimScreenTarget *pAVar3;
-  float fVar4;
-  float fVar5;
+  float regionHeight;
+  float regionWidth;
   
-  param_2->scriptedMeleeTarget = 0x7ff;
+  output->scriptedMeleeTarget = 0x7ff;
   bVar2 = Com_GameMode_SupportsFeature(SCRIPTED_MELEE);
   pdVar1 = DCONST_DVARMPFLT_scripted_melee_range;
   if (bVar2) {
-    fVar4 = (param_1->tweakables).scriptedMeleeRegionHeight;
-    fVar5 = (param_1->tweakables).scriptedMeleeRegionWidth;
+    regionHeight = (aaSharedGlob->tweakables).scriptedMeleeRegionHeight;
+    regionWidth = (aaSharedGlob->tweakables).scriptedMeleeRegionWidth;
     if (DCONST_DVARMPFLT_scripted_melee_range == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_scripted_melee_range);
-    pAVar3 = AimAssist_GetBestTarget(param_1,MELEE,(pdVar1->current).value,fVar5,fVar4);
+    pAVar3 = AimAssist_GetBestTarget
+                       (aaSharedGlob,MELEE,(pdVar1->current).value,regionWidth,regionHeight);
     if (pAVar3 != (AimScreenTarget *)0x0) {
       if (0x7fd < (uint)pAVar3->entIndex) {
                     /* WARNING: Subroutine does not return */
@@ -6921,7 +6936,7 @@ void __cdecl AimAssist_UpdateScriptedMeleeTarget(AimAssistSharedGlobals *param_1
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      param_2->scriptedMeleeTarget = (short)pAVar3->entIndex;
+      output->scriptedMeleeTarget = (short)pAVar3->entIndex;
     }
   }
   return;

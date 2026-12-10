@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141D4B5F0  PerturbationPoint  (cgame/cg_shellshock.cpp:179)
 
-void __cdecl PerturbationPoint(vec2_t *param_1,vec2_t *param_2,float param_3)
+void __cdecl PerturbationPoint(vec2_t *prev,vec2_t *out,float mindist)
 
 {
   float fVar1;
@@ -27,15 +27,15 @@ void __cdecl PerturbationPoint(vec2_t *param_1,vec2_t *param_2,float param_3)
   float local_34 [11];
   
   fVar4 = 3.1415927;
-  fVar3 = param_3 * param_3;
+  fVar3 = mindist * mindist;
   do {
     fVar1 = I_crandom();
     FastSinCos(fVar1 * fVar4,local_34,&local_38);
     fVar2 = I_random();
-    param_2->v[0] = fVar2 * local_38;
-    param_2->v[1] = fVar2 * local_34[0];
-    fVar1 = fVar2 * local_38 - param_1->v[0];
-    fVar2 = fVar2 * local_34[0] - param_1->v[1];
+    out->v[0] = fVar2 * local_38;
+    out->v[1] = fVar2 * local_34[0];
+    fVar1 = fVar2 * local_38 - prev->v[0];
+    fVar2 = fVar2 * local_34[0] - prev->v[1];
   } while (fVar2 * fVar2 + fVar1 * fVar1 < fVar3);
   return;
 }
@@ -122,7 +122,7 @@ void __cdecl CG_PrintPerturbationPoints(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_PerturbCamera(cg_t *param_1)
+void __cdecl CG_PerturbCamera(cg_t *cgameGlob)
 
 {
   undefined1 auVar1 [16];
@@ -136,9 +136,9 @@ void __cdecl CG_PerturbCamera(cg_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_88._4_4_ = (param_1->shellshock).viewDelta.v[0];
-  if (((float)local_88._4_4_ != 0.0) || ((param_1->shellshock).viewDelta.v[1] != 0.0)) {
-    local_88._8_4_ = (param_1->shellshock).viewDelta.v[1];
+  local_88._4_4_ = (cgameGlob->shellshock).viewDelta.v[0];
+  if (((float)local_88._4_4_ != 0.0) || ((cgameGlob->shellshock).viewDelta.v[1] != 0.0)) {
+    local_88._8_4_ = (cgameGlob->shellshock).viewDelta.v[1];
     local_70.v[0] = 0.0;
     local_70.v[1] = 0.0;
     auVar4 = ZEXT464(0x3f800000);
@@ -161,8 +161,8 @@ void __cdecl CG_PerturbCamera(cg_t *param_1)
     local_88._20_4_ = (float)local_88._20_4_ * fVar2;
     local_88._16_4_ = (float)local_88._16_4_ * fVar2;
     Vec3Cross((vec3_t *)local_88,(vec3_t *)(local_88 + 0xc),&local_70);
-    AxisCopy(&(param_1->refdef).view.axis,&local_60);
-    MatrixMultiply((tmat33_t<vec3_t> *)local_88,&local_60,&(param_1->refdef).view.axis);
+    AxisCopy(&(cgameGlob->refdef).view.axis,&local_60);
+    MatrixMultiply((tmat33_t<vec3_t> *)local_88,&local_60,&(cgameGlob->refdef).view.axis);
   }
   return;
 }
@@ -172,13 +172,13 @@ void __cdecl CG_PerturbCamera(cg_t *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Shellshock_SaveScreenToBuffer(LocalClientNum_t param_1)
+void __cdecl CG_Shellshock_SaveScreenToBuffer(LocalClientNum_t localClientNum)
 
 {
   ClientViewParams *pCVar1;
   
-  pCVar1 = CG_GetLocalClientViewParams(param_1);
-  R_AddCmdSaveScreenSection(pCVar1->x,pCVar1->y,pCVar1->width,pCVar1->height,param_1);
+  pCVar1 = CG_GetLocalClientViewParams(localClientNum);
+  R_AddCmdSaveScreenSection(pCVar1->x,pCVar1->y,pCVar1->width,pCVar1->height,localClientNum);
   return;
 }
 
@@ -210,7 +210,7 @@ void __cdecl CG_Shellshock_SaveScreenToBuffer(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CG_GetShellShockBlendTime(LocalClientNum_t param_1)
+int __cdecl CG_GetShellShockBlendTime(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -224,7 +224,7 @@ int __cdecl CG_GetShellShockBlendTime(LocalClientNum_t param_1)
   uint uVar9;
   uint uVar10;
   
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
   iVar1 = (pcVar8->shellshock).startTime;
   if (((iVar1 != 0) && (iVar2 = (pcVar8->shellshock).duration, 0 < iVar2)) &&
      (uVar9 = (iVar2 - pcVar8->time) + iVar1, 0 < (int)uVar9)) {
@@ -272,29 +272,30 @@ int __cdecl CG_GetShellShockBlendTime(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawShellShockSavedScreenBlendBlurred(LocalClientNum_t param_1,int param_2)
+void __cdecl
+CG_DrawShellShockSavedScreenBlendBlurred(LocalClientNum_t localClientNum,int screenBlendTime)
 
 {
   cg_t *pcVar1;
   ClientViewParams *pCVar2;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  if (param_2 < 1) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (screenBlendTime < 1) {
     (pcVar1->shellshock).wantSavedScreen = 0;
     (pcVar1->shellshock).hasSavedScreen = 0;
     return;
   }
   if ((pcVar1->shellshock).hasSavedScreen != 0) {
-    pCVar2 = CG_GetLocalClientViewParams(param_1);
+    pCVar2 = CG_GetLocalClientViewParams(localClientNum);
     R_AddCmdBlendSavedScreenShockBlurred
-              (param_2,pCVar2->x,pCVar2->y,pCVar2->width,pCVar2->height,param_1);
+              (screenBlendTime,pCVar2->x,pCVar2->y,pCVar2->width,pCVar2->height,localClientNum);
   }
   if ((pcVar1->shellshock).hasScissor != 0) {
     (pcVar1->shellshock).wantSavedScreen = 1;
     return;
   }
-  pCVar2 = CG_GetLocalClientViewParams(param_1);
-  R_AddCmdSaveScreenSection(pCVar2->x,pCVar2->y,pCVar2->width,pCVar2->height,param_1);
+  pCVar2 = CG_GetLocalClientViewParams(localClientNum);
+  R_AddCmdSaveScreenSection(pCVar2->x,pCVar2->y,pCVar2->width,pCVar2->height,localClientNum);
   (pcVar1->shellshock).hasSavedScreen = 1;
   return;
 }
@@ -327,7 +328,7 @@ void __cdecl CG_DrawShellShockSavedScreenBlendBlurred(LocalClientNum_t param_1,i
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawShellShockSavedScreenBlendFlashed(LocalClientNum_t param_1)
+void __cdecl CG_DrawShellShockSavedScreenBlendFlashed(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -338,14 +339,14 @@ void __cdecl CG_DrawShellShockSavedScreenBlendFlashed(LocalClientNum_t param_1)
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
+  float percent;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   iVar3 = (pcVar4->shellshock).startTime;
   psVar2 = (pcVar4->shellshock).parms;
   if (((iVar3 != 0) && (iVar1 = (pcVar4->shellshock).duration, 0 < iVar1)) &&
      (iVar3 = (iVar1 - pcVar4->time) + iVar3, 0 < iVar3)) {
-    fVar9 = 1.0;
+    percent = 1.0;
     fVar8 = (float)(psVar2->screenBlend).flashWhiteFadeTime;
     fVar6 = (float)iVar3;
     fVar7 = (float)(psVar2->screenBlend).flashShotFadeTime;
@@ -356,13 +357,13 @@ void __cdecl CG_DrawShellShockSavedScreenBlendFlashed(LocalClientNum_t param_1)
       fVar8 = fVar6 / fVar8;
     }
     if (fVar6 < fVar7) {
-      fVar9 = fVar6 / fVar7;
+      percent = fVar6 / fVar7;
     }
     fVar6 = BG_ShellshockBlendSmooth(fVar8);
-    fVar7 = BG_ShellshockBlendSmooth(fVar9);
+    fVar7 = BG_ShellshockBlendSmooth(percent);
     if ((pcVar4->shellshock).hasSavedScreen == 0) {
       if ((pcVar4->shellshock).hasScissor == 0) {
-        CG_Shellshock_SaveScreenToBuffer(param_1);
+        CG_Shellshock_SaveScreenToBuffer(localClientNum);
         (pcVar4->shellshock).hasSavedScreen = 1;
       }
       else {
@@ -371,9 +372,9 @@ void __cdecl CG_DrawShellShockSavedScreenBlendFlashed(LocalClientNum_t param_1)
     }
     else {
       CG_Draw_EndSceneCmds();
-      pCVar5 = CG_GetLocalClientViewParams(param_1);
+      pCVar5 = CG_GetLocalClientViewParams(localClientNum);
       R_AddCmdBlendSavedScreenShockFlashed
-                (fVar6,fVar7,pCVar5->x,pCVar5->y,pCVar5->width,pCVar5->height,param_1);
+                (fVar6,fVar7,pCVar5->x,pCVar5->y,pCVar5->width,pCVar5->height,localClientNum);
     }
     return;
   }
@@ -410,7 +411,7 @@ void __cdecl CG_DrawShellShockSavedScreenBlendFlashed(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawShellShockSavedScreenBlendPhoto(LocalClientNum_t param_1)
+void __cdecl CG_DrawShellShockSavedScreenBlendPhoto(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -420,7 +421,7 @@ void __cdecl CG_DrawShellShockSavedScreenBlendPhoto(LocalClientNum_t param_1)
   float fVar5;
   float fVar6;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   iVar4 = (pcVar2->shellshock).startTime;
   if (((iVar4 == 0) || (iVar1 = (pcVar2->shellshock).duration, iVar1 < 1)) ||
      (iVar4 = (iVar1 - pcVar2->nextSnap->serverTime) + iVar4, iVar4 < 1)) {
@@ -439,16 +440,16 @@ void __cdecl CG_DrawShellShockSavedScreenBlendPhoto(LocalClientNum_t param_1)
   fVar5 = BG_ShellshockBlendSmooth(fVar6);
   if ((pcVar2->shellshock).hasSavedScreen != 0) {
     CG_Draw_EndSceneCmds();
-    pCVar3 = CG_GetLocalClientViewParams(param_1);
+    pCVar3 = CG_GetLocalClientViewParams(localClientNum);
     R_AddCmdBlendSavedScreenShockPhoto
-              (fVar5,pCVar3->x,pCVar3->y,pCVar3->width,pCVar3->height,param_1);
+              (fVar5,pCVar3->x,pCVar3->y,pCVar3->width,pCVar3->height,localClientNum);
     return;
   }
   if ((pcVar2->shellshock).hasScissor != 0) {
     (pcVar2->shellshock).wantSavedScreen = 1;
     return;
   }
-  CG_Shellshock_SaveScreenToBuffer(param_1);
+  CG_Shellshock_SaveScreenToBuffer(localClientNum);
   (pcVar2->shellshock).hasSavedScreen = 1;
   return;
 }
@@ -481,16 +482,16 @@ void __cdecl CG_DrawShellShockSavedScreenBlendPhoto(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl EndShellShockSound(LocalClientNum_t param_1)
+void __cdecl EndShellShockSound(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  CG_ClearAudioOverride(param_1,CTAUD_OVERRIDE_SHELLSHOCK,0.0);
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  CG_ClearAudioOverride(localClientNum,CTAUD_OVERRIDE_SHELLSHOCK,0.0);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar1->shellshock).loopEndTime != 0) {
     (pcVar1->shellshock).loopEndTime = 0;
-    SND_PlaySoundAlias("shellshock_end_abort",param_1,0x7ff,&vec3_origin,0,SASYS_CGAME);
+    SND_PlaySoundAlias("shellshock_end_abort",localClientNum,0x7ff,&vec3_origin,0,SASYS_CGAME);
   }
   return;
 }
@@ -524,93 +525,95 @@ void __cdecl EndShellShockSound(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-UpdateShellShockSound(LocalClientNum_t param_1,shellshock_parms_t *param_2,int param_3,int param_4)
+UpdateShellShockSound
+          (LocalClientNum_t localClientNum,shellshock_parms_t *parms,int time,int duration)
 
 {
   bool bVar1;
   int iVar2;
-  SndAliasList *pSVar3;
-  SndAliasList *pSVar4;
-  cg_t *pcVar5;
+  SndAliasList *aliasList1;
+  SndAliasList *aliasList0;
+  cg_t *pcVar3;
+  int iVar4;
+  char *pcVar5;
   int iVar6;
-  char *pcVar7;
-  int iVar8;
-  float fVar9;
-  float fVar10;
+  float volumeScale;
+  float lerp;
   
-  if (param_2 == (shellshock_parms_t *)0x0) {
+  if (parms == (shellshock_parms_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shellshock.cpp",0x202,
                        ASSERT_TYPE_ASSERT,"(parms)","%s");
   }
-  if (-1 < param_3) {
-    if (param_4 < 0) {
+  if (-1 < time) {
+    if (duration < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shellshock.cpp",0x204,
                          ASSERT_TYPE_ASSERT,"(duration >= 0)","%s");
     }
-    if ((param_2->sound).affect == false) {
-      EndShellShockSound(param_1);
+    if ((parms->sound).affect == false) {
+      EndShellShockSound(localClientNum);
     }
     else {
-      iVar8 = ((param_2->sound).modEndDelay - param_3) + (param_2->sound).fadeOutTime + param_4;
-      fVar10 = 0.0;
-      if (((param_2->sound).fadeInTime <= param_3) ||
-         (bVar1 = CG_IsOverrideSet(param_1,CTAUD_OVERRIDE_SHELLSHOCK), bVar1)) {
-        if ((iVar8 <= (param_2->sound).fadeOutTime) ||
-           (bVar1 = CG_IsOverrideSet(param_1,CTAUD_OVERRIDE_SHELLSHOCK), bVar1)) {
-          if (((-1 < iVar8) && (iVar8 < (param_2->sound).fadeOutTime)) &&
-             (bVar1 = CG_IsOverrideSet(param_1,CTAUD_OVERRIDE_SHELLSHOCK), bVar1)) {
-            CG_ClearAudioOverride(param_1,CTAUD_OVERRIDE_SHELLSHOCK,(float)iVar8 * 0.001);
+      iVar6 = ((parms->sound).modEndDelay - time) + (parms->sound).fadeOutTime + duration;
+      lerp = 0.0;
+      if (((parms->sound).fadeInTime <= time) ||
+         (bVar1 = CG_IsOverrideSet(localClientNum,CTAUD_OVERRIDE_SHELLSHOCK), bVar1)) {
+        if ((iVar6 <= (parms->sound).fadeOutTime) ||
+           (bVar1 = CG_IsOverrideSet(localClientNum,CTAUD_OVERRIDE_SHELLSHOCK), bVar1)) {
+          if (((-1 < iVar6) && (iVar6 < (parms->sound).fadeOutTime)) &&
+             (bVar1 = CG_IsOverrideSet(localClientNum,CTAUD_OVERRIDE_SHELLSHOCK), bVar1)) {
+            CG_ClearAudioOverride(localClientNum,CTAUD_OVERRIDE_SHELLSHOCK,(float)iVar6 * 0.001);
           }
         }
         else {
-          pcVar7 = (param_2->sound).audioZone;
-          if (*pcVar7 != '\0') {
-            CG_SetAudioOverride(param_1,pcVar7,CTAUD_OVERRIDE_SHELLSHOCK,0.0,0x7ff);
+          pcVar5 = (parms->sound).audioZone;
+          if (*pcVar5 != '\0') {
+            CG_SetAudioOverride(localClientNum,pcVar5,CTAUD_OVERRIDE_SHELLSHOCK,0.0,0x7ff);
           }
         }
       }
       else {
-        pcVar7 = (param_2->sound).audioZone;
-        if (*pcVar7 != '\0') {
-          CG_SetAudioOverride(param_1,pcVar7,CTAUD_OVERRIDE_SHELLSHOCK,
-                              (float)((param_2->sound).fadeInTime - param_3) * 0.001,0x7ff);
+        pcVar5 = (parms->sound).audioZone;
+        if (*pcVar5 != '\0') {
+          CG_SetAudioOverride(localClientNum,pcVar5,CTAUD_OVERRIDE_SHELLSHOCK,
+                              (float)((parms->sound).fadeInTime - time) * 0.001,0x7ff);
         }
       }
-      iVar8 = (param_2->sound).loopFadeTime;
-      iVar2 = (iVar8 - param_3) + (param_2->sound).loopEndDelay + param_4;
+      iVar6 = (parms->sound).loopFadeTime;
+      iVar2 = (iVar6 - time) + (parms->sound).loopEndDelay + duration;
       if (0 < iVar2) {
-        fVar9 = 1.0;
-        if ((iVar8 != 0) && (iVar2 <= iVar8)) {
-          fVar10 = 1.0 - (float)iVar2 / (float)iVar8;
+        volumeScale = 1.0;
+        if ((iVar6 != 0) && (iVar2 <= iVar6)) {
+          lerp = 1.0 - (float)iVar2 / (float)iVar6;
         }
-        pSVar3 = SND_FindAlias((param_2->sound).loopSilent);
-        pSVar4 = SND_FindAlias((param_2->sound).loop);
+        aliasList1 = SND_FindAlias((parms->sound).loopSilent);
+        aliasList0 = SND_FindAlias((parms->sound).loop);
         SND_PlayBlendedSoundAlias
-                  (pSVar4,pSVar3,fVar10,param_1,0x7ff,fVar9,fVar9,&vec3_origin,0,SASYS_CGAME);
+                  (aliasList0,aliasList1,lerp,localClientNum,0x7ff,volumeScale,volumeScale,
+                   &vec3_origin,0,SASYS_CGAME);
       }
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
-      iVar8 = pcVar5->time;
-      iVar2 = (pcVar5->shellshock).loopEndTime;
-      iVar6 = (iVar8 - param_3) + (param_2->sound).loopEndDelay + param_4;
-      if (iVar8 < iVar6) {
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+      iVar6 = pcVar3->time;
+      iVar2 = (pcVar3->shellshock).loopEndTime;
+      iVar4 = (iVar6 - time) + (parms->sound).loopEndDelay + duration;
+      if (iVar6 < iVar4) {
         if (iVar2 == 0) {
           return;
         }
-        pcVar7 = (param_2->sound).endAbort;
-        iVar8 = 0;
-        (pcVar5->shellshock).loopEndTime = 0;
+        pcVar5 = (parms->sound).endAbort;
+        iVar6 = 0;
+        (pcVar3->shellshock).loopEndTime = 0;
       }
       else {
-        if (iVar6 == iVar2) {
+        if (iVar4 == iVar2) {
           return;
         }
-        iVar8 = iVar8 - iVar6;
-        (pcVar5->shellshock).loopEndTime = iVar6;
-        pcVar7 = (param_2->sound).end;
+        iVar6 = iVar6 - iVar4;
+        (pcVar3->shellshock).loopEndTime = iVar4;
+        pcVar5 = (parms->sound).end;
       }
-      SND_PlaySoundAlias(pcVar7,param_1,0x7ff,&vec3_origin,iVar8,SASYS_CGAME);
+      SND_PlaySoundAlias(pcVar5,localClientNum,0x7ff,&vec3_origin,iVar6,SASYS_CGAME);
     }
     return;
   }
@@ -648,7 +651,8 @@ UpdateShellShockSound(LocalClientNum_t param_1,shellshock_parms_t *param_2,int p
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-UpdateShellShockCamera(LocalClientNum_t param_1,shellshock_parms_t *param_2,int param_3,int param_4)
+UpdateShellShockCamera
+          (LocalClientNum_t localClientNum,shellshock_parms_t *parms,int time,int duration)
 
 {
   float fVar1;
@@ -665,33 +669,33 @@ UpdateShellShockCamera(LocalClientNum_t param_1,shellshock_parms_t *param_2,int 
   float fVar12;
   float fVar13;
   
-  iVar9 = param_4 - param_3;
+  iVar9 = duration - time;
   if (iVar9 < 1) {
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
     (pcVar7->shellshock).viewDelta = (vec2_t)0x0;
   }
   else {
-    pCVar8 = ClActiveClient::GetClient(param_1);
+    pCVar8 = ClActiveClient::GetClient(localClientNum);
     iVar6 = (**(code **)(pCVar8->_padding_ + 0x78))(pCVar8);
     if (iVar6 != 2) {
-      if (param_2 == (shellshock_parms_t *)0x0) {
+      if (parms == (shellshock_parms_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shellshock.cpp",0x28a,
                            ASSERT_TYPE_ASSERT,"(parms)","%s");
       }
-      iVar6 = (param_2->view).fadeTime;
+      iVar6 = (parms->view).fadeTime;
       fVar11 = 1.0;
       if (iVar9 < iVar6) {
         fVar11 = (float)iVar9 / (float)iVar6;
       }
-      fVar13 = (3.0 - fVar11 * 2.0) * fVar11 * fVar11 * (param_2->view).kickRadius;
-      auVar2 = vcvtdq2ps_avx(ZEXT416((uint)param_3));
-      fVar12 = auVar2._0_4_ * (param_2->view).kickRate;
+      fVar13 = (3.0 - fVar11 * 2.0) * fVar11 * fVar11 * (parms->view).kickRadius;
+      auVar2 = vcvtdq2ps_avx(ZEXT416((uint)time));
+      fVar12 = auVar2._0_4_ * (parms->view).kickRate;
       auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)fVar12),1);
       auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar3._0_4_));
-      uVar10 = (ulonglong)(param_4 * 0x3d + (int)auVar3._0_4_ & 0x7f);
+      uVar10 = (ulonglong)(duration * 0x3d + (int)auVar3._0_4_ & 0x7f);
       fVar12 = fVar12 - auVar2._0_4_;
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
+      pcVar7 = CG_GetLocalClientGlobals(localClientNum);
       fVar11 = cg_perturbations[uVar10 + 1].v[0];
       fVar1 = cg_perturbations[uVar10].v[0];
       fVar4 = ((cg_perturbations[uVar10 + 3].v[0] - cg_perturbations[uVar10 + 2].v[0]) + fVar11) -
@@ -741,33 +745,34 @@ UpdateShellShockCamera(LocalClientNum_t param_1,shellshock_parms_t *param_2,int 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_UpdateShellShock(LocalClientNum_t param_1,shellshock_parms_t *param_2,int param_3,int param_4)
+CG_UpdateShellShock(LocalClientNum_t localClientNum,shellshock_parms_t *parms,int start,int duration
+                   )
 
 {
   int iVar1;
   int iVar2;
   cg_t *pcVar3;
-  int iVar4;
+  int time;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  iVar4 = pcVar3->time - param_3;
-  if ((param_3 == 0) || (iVar4 < 0)) {
-    CG_ClearAudioOverride(param_1,CTAUD_OVERRIDE_SHELLSHOCK,0.0);
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  time = pcVar3->time - start;
+  if ((start == 0) || (time < 0)) {
+    CG_ClearAudioOverride(localClientNum,CTAUD_OVERRIDE_SHELLSHOCK,0.0);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     if ((pcVar3->shellshock).loopEndTime != 0) {
       (pcVar3->shellshock).loopEndTime = 0;
-      SND_PlaySoundAlias("shellshock_end_abort",param_1,0x7ff,&vec3_origin,0,SASYS_CGAME);
+      SND_PlaySoundAlias("shellshock_end_abort",localClientNum,0x7ff,&vec3_origin,0,SASYS_CGAME);
     }
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     (pcVar3->shellshock).sensitivity = 1.0;
     (pcVar3->shellshock).lookControlActive = false;
-    CL_CapTurnRate(param_1,TURNRATECAPTYPE_SHELLSHOCK,0.0,0.0);
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    CL_CapTurnRate(localClientNum,TURNRATECAPTYPE_SHELLSHOCK,0.0,0.0);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     (pcVar3->shellshock).viewDelta = (vec2_t)0x0;
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     if ((pcVar3->cvsData).transitory.thermalVisionActive != false) {
       return;
     }
@@ -775,59 +780,59 @@ CG_UpdateShellShock(LocalClientNum_t param_1,shellshock_parms_t *param_2,int par
     (pcVar3->shellshock).hasSavedScreen = 0;
     return;
   }
-  UpdateShellShockSound(param_1,param_2,iVar4,param_4);
-  if (param_2 == (shellshock_parms_t *)0x0) {
+  UpdateShellShockSound(localClientNum,parms,time,duration);
+  if (parms == (shellshock_parms_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shellshock.cpp",0x247,
                        ASSERT_TYPE_ASSERT,"(parms)","%s");
   }
-  if (param_4 < 0) {
+  if (duration < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shellshock.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(duration >= 0)","%s");
   }
-  if ((param_2->lookControl).affect == false) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+  if ((parms->lookControl).affect == false) {
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    fVar4 = 0.0;
     fVar5 = 0.0;
-    fVar6 = 0.0;
     (pcVar3->shellshock).sensitivity = 1.0;
     (pcVar3->shellshock).lookControlActive = false;
   }
   else {
-    iVar1 = (param_2->lookControl).fadeTime;
-    iVar2 = param_4 - iVar4;
-    fVar6 = 1.0;
+    iVar1 = (parms->lookControl).fadeTime;
+    iVar2 = duration - time;
+    fVar5 = 1.0;
     if (iVar2 < iVar1) {
       if (iVar2 < 1) {
-        pcVar3 = CG_GetLocalClientGlobals(param_1);
+        pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+        fVar4 = 0.0;
         fVar5 = 0.0;
-        fVar6 = 0.0;
         (pcVar3->shellshock).sensitivity = 1.0;
         (pcVar3->shellshock).lookControlActive = false;
         goto LAB_141d4b3f0;
       }
-      fVar7 = (float)iVar2 / (float)iVar1;
+      fVar6 = (float)iVar2 / (float)iVar1;
     }
     else {
-      fVar7 = 1.0;
+      fVar6 = 1.0;
     }
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     (pcVar3->shellshock).lookControlActive = true;
-    fVar5 = (param_2->lookControl).mouseSensitivity;
-    if (fVar7 == fVar6) {
-      (pcVar3->shellshock).sensitivity = fVar5;
-      fVar5 = (param_2->lookControl).maxPitchSpeed;
-      fVar6 = (param_2->lookControl).maxYawSpeed;
+    fVar4 = (parms->lookControl).mouseSensitivity;
+    if (fVar6 == fVar5) {
+      (pcVar3->shellshock).sensitivity = fVar4;
+      fVar4 = (parms->lookControl).maxPitchSpeed;
+      fVar5 = (parms->lookControl).maxYawSpeed;
     }
     else {
-      (pcVar3->shellshock).sensitivity = (fVar5 - fVar6) * fVar7 + fVar6;
-      fVar5 = (fVar6 / fVar7) * (param_2->lookControl).maxPitchSpeed;
-      fVar6 = (fVar6 / fVar7) * (param_2->lookControl).maxYawSpeed;
+      (pcVar3->shellshock).sensitivity = (fVar4 - fVar5) * fVar6 + fVar5;
+      fVar4 = (fVar5 / fVar6) * (parms->lookControl).maxPitchSpeed;
+      fVar5 = (fVar5 / fVar6) * (parms->lookControl).maxYawSpeed;
     }
   }
 LAB_141d4b3f0:
-  CL_CapTurnRate(param_1,TURNRATECAPTYPE_SHELLSHOCK,fVar5,fVar6);
-  UpdateShellShockCamera(param_1,param_2,iVar4,param_4);
+  CL_CapTurnRate(localClientNum,TURNRATECAPTYPE_SHELLSHOCK,fVar4,fVar5);
+  UpdateShellShockCamera(localClientNum,parms,time,duration);
   return;
 }
 
@@ -859,18 +864,18 @@ LAB_141d4b3f0:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_StartShellShock(cg_t *param_1,shellshock_parms_t *param_2,int param_3,int param_4)
+void __cdecl CG_StartShellShock(cg_t *cgameGlob,shellshock_parms_t *parms,int start,int duration)
 
 {
   int iVar1;
   
-  (param_1->shellshock).parms = param_2;
-  (param_1->shellshock).startTime = param_3;
+  (cgameGlob->shellshock).parms = parms;
+  (cgameGlob->shellshock).startTime = start;
   iVar1 = 999999;
-  if (param_4 < 0xffff) {
-    iVar1 = param_4;
+  if (duration < 0xffff) {
+    iVar1 = duration;
   }
-  (param_1->shellshock).duration = iVar1;
+  (cgameGlob->shellshock).duration = iVar1;
   return;
 }
 
@@ -902,13 +907,13 @@ void __cdecl CG_StartShellShock(cg_t *param_1,shellshock_parms_t *param_2,int pa
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CG_GetFlashbangedRemainingTime(LocalClientNum_t param_1)
+int __cdecl CG_GetFlashbangedRemainingTime(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   iVar1 = ((pcVar2->shellshock).startTime - pcVar2->time) + (pcVar2->shellshock).duration;
   if ((iVar1 < 1) ||
      ((((pcVar2->shellshock).parms)->screenBlend).type != SHELLSHOCK_VIEWTYPE_FLASHED)) {
@@ -945,30 +950,30 @@ int __cdecl CG_GetFlashbangedRemainingTime(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ArchiveShellShock(LocalClientNum_t param_1,MemoryFile *param_2)
+void __cdecl CG_ArchiveShellShock(LocalClientNum_t localClientNum,MemoryFile *memFile)
 
 {
   cg_t *pcVar1;
   
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shellshock.cpp",0x2dc,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  if (param_2 == (MemoryFile *)0x0) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18d,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_2->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
+  if (memFile->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18e,
                        ASSERT_TYPE_ASSERT,"(memFile->archiveProc)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000141d4a8f4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_2->archiveProc)(param_2,4,&(pcVar1->shellshock).loopEndTime);
+  (*memFile->archiveProc)(memFile,4,&(pcVar1->shellshock).loopEndTime);
   return;
 }
 

@@ -3,27 +3,28 @@
 // 142D9D560  hclScratchBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/buffer/scratchbuffer/hclscratchbuffer.cpp:15)
 
 hclScratchBuffer * __thiscall
-hclScratchBuffer::hclScratchBuffer(hclScratchBuffer *this,hclScratchBufferDefinition *param_1)
+hclScratchBuffer::hclScratchBuffer
+          (hclScratchBuffer *this,hclScratchBufferDefinition *bufferDefinition)
 
 {
   undefined4 uVar1;
   
   hclBuffer::hclBuffer((hclBuffer *)this);
-  this->m_definition = param_1;
+  this->m_definition = bufferDefinition;
   *(undefined ***)this = vftable;
-  hkReferencedObject::addReference((hkReferencedObject *)param_1);
-  uVar1 = (undefined4)param_1->_padding_;
+  hkReferencedObject::addReference((hkReferencedObject *)bufferDefinition);
+  uVar1 = (undefined4)bufferDefinition->_padding_;
   *(undefined8 *)&this->field_0x18 = 0;
   *(undefined4 *)&this->field_0x20 = uVar1;
   this->field_0x24 = 0x10;
   *(undefined4 *)&this->field_0x28 = 1;
-  if ((param_1->m_storeNormals).m_bool != '\0') {
+  if ((bufferDefinition->m_storeNormals).m_bool != '\0') {
     *(undefined4 *)&this->field_0x48 = uVar1;
     *(undefined8 *)&this->field_0x40 = 0;
     this->field_0x4c = 0x10;
     *(undefined4 *)&this->field_0x50 = 1;
   }
-  if ((param_1->m_storeTangentsAndBiTangents).m_bool != '\0') {
+  if ((bufferDefinition->m_storeTangentsAndBiTangents).m_bool != '\0') {
     *(undefined4 *)&this->field_0x60 = uVar1;
     *(undefined8 *)&this->field_0x58 = 0;
     this->field_0x64 = 0x10;
@@ -33,10 +34,10 @@ hclScratchBuffer::hclScratchBuffer(hclScratchBuffer *this,hclScratchBufferDefini
     this->field_0x7c = 0x10;
     *(undefined4 *)&this->field_0x80 = 1;
   }
-  if (*(int *)((longlong)&param_1->_padding_ + 4) != 0) {
-    *(undefined8 *)&this->field_0x30 = *(undefined8 *)&param_1->m_triangleIndices;
+  if (*(int *)((longlong)&bufferDefinition->_padding_ + 4) != 0) {
+    *(undefined8 *)&this->field_0x30 = *(undefined8 *)&bufferDefinition->m_triangleIndices;
     this->field_0x3c = 6;
-    *(undefined4 *)&this->field_0x38 = *(undefined4 *)((longlong)&param_1->_padding_ + 4);
+    *(undefined4 *)&this->field_0x38 = *(undefined4 *)((longlong)&bufferDefinition->_padding_ + 4);
     this->field_0x3d = 1;
     return this;
   }
@@ -48,14 +49,14 @@ hclScratchBuffer::hclScratchBuffer(hclScratchBuffer *this,hclScratchBufferDefini
 
 // 142D9D800  notifyBeginAccess  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/buffer/hclbuffer.h:39)
 
-hkResult __thiscall hclBuffer::notifyBeginAccess(hclBuffer *this,hclBufferUsage *param_1)
+hkResult __thiscall hclBuffer::notifyBeginAccess(hclBuffer *this,hclBufferUsage *bufferUsage)
 
 {
-  param_1->m_perComponentFlags[0] = '\0';
-  param_1->m_perComponentFlags[1] = '\0';
-  param_1->m_perComponentFlags[2] = '\0';
-  param_1->m_perComponentFlags[3] = '\0';
-  return (hkResult)(int)param_1;
+  bufferUsage->m_perComponentFlags[0] = '\0';
+  bufferUsage->m_perComponentFlags[1] = '\0';
+  bufferUsage->m_perComponentFlags[2] = '\0';
+  bufferUsage->m_perComponentFlags[3] = '\0';
+  return (hkResult)(int)bufferUsage;
 }
 
 
@@ -111,7 +112,7 @@ uint __thiscall hclScratchBuffer::_getRuntimeBufferSize(hclScratchBuffer *this)
 
 // 142D9D790  _prepareRuntimeBuffers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/buffer/scratchbuffer/hclscratchbuffer.cpp:80)
 
-void * __thiscall hclScratchBuffer::_prepareRuntimeBuffers(hclScratchBuffer *this,void *param_1)
+void * __thiscall hclScratchBuffer::_prepareRuntimeBuffers(hclScratchBuffer *this,void *buffer)
 
 {
   hclScratchBufferDefinition *phVar1;
@@ -120,9 +121,9 @@ void * __thiscall hclScratchBuffer::_prepareRuntimeBuffers(hclScratchBuffer *thi
   
   phVar1 = this->m_definition;
   lVar3 = phVar1->_padding_;
-  *(void **)&this->field_0x18 = param_1;
+  *(void **)&this->field_0x18 = buffer;
   lVar3 = (longlong)(int)((int)lVar3 * 0x10 + 0x7fU & 0xffffff80);
-  pvVar2 = (void *)((longlong)param_1 + lVar3);
+  pvVar2 = (void *)((longlong)buffer + lVar3);
   if ((phVar1->m_storeNormals).m_bool != '\0') {
     *(void **)&this->field_0x40 = pvVar2;
     pvVar2 = (void *)((longlong)pvVar2 + lVar3);

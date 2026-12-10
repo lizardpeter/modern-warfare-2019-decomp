@@ -4,143 +4,143 @@
 
 hkDefaultCompoundMeshShape * __thiscall
 hkDefaultCompoundMeshShape::hkDefaultCompoundMeshShape
-          (hkDefaultCompoundMeshShape *this,hkMeshShape **param_1,hkMatrix4Impl<float> *param_2,
-          int param_3)
+          (hkDefaultCompoundMeshShape *this,hkMeshShape **shapes,hkMatrix4Impl<float> *transforms,
+          int numShapes)
 
 {
-  hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *phVar1;
-  hkArray<hkDefaultCompoundMeshShape::MeshSection,hkContainerHeapAllocator> *phVar2;
-  int *piVar3;
-  undefined8 *puVar4;
+  hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *array;
+  hkArray<hkDefaultCompoundMeshShape::MeshSection,hkContainerHeapAllocator> *array_00;
+  int *piVar1;
+  undefined8 *puVar2;
   hkReferencedObject *this_00;
-  uint uVar5;
-  undefined8 uVar6;
-  int iVar7;
-  hkMemoryAllocator *phVar8;
-  undefined8 *puVar9;
+  uint numElem;
+  undefined8 uVar3;
+  int iVar4;
+  hkMemoryAllocator *phVar5;
+  undefined8 *puVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  int iVar9;
   uint uVar10;
-  ulonglong uVar11;
-  int iVar12;
-  uint uVar13;
-  longlong lVar14;
-  longlong lVar15;
-  ulonglong uVar16;
+  longlong lVar11;
+  longlong lVar12;
+  ulonglong uVar13;
   
-  uVar11 = 0;
-  lVar14 = (longlong)param_3;
+  uVar8 = 0;
+  lVar11 = (longlong)numShapes;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  phVar1 = &this->m_defaultChildTransforms;
-  phVar2 = &this->m_sections;
+  array = &this->m_defaultChildTransforms;
+  array_00 = &this->m_sections;
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&this->m_shapes = 0;
   *(undefined4 *)&(this->m_shapes).field_0x8 = 0;
   *(undefined4 *)&(this->m_shapes).field_0xc = 0x80000000;
-  *(undefined8 *)phVar1 = 0;
+  *(undefined8 *)array = 0;
   *(undefined4 *)&(this->m_defaultChildTransforms).field_0x8 = 0;
   *(undefined4 *)&(this->m_defaultChildTransforms).field_0xc = 0x80000000;
-  *(undefined8 *)phVar2 = 0;
+  *(undefined8 *)array_00 = 0;
   *(undefined4 *)&(this->m_sections).field_0x8 = 0;
   *(undefined4 *)&(this->m_sections).field_0xc = 0x80000000;
-  phVar8 = hkMemHeapAllocator();
-  uVar10 = *(uint *)&(this->m_shapes).field_0xc & 0x3fffffff;
-  if ((int)uVar10 < param_3) {
-    uVar10 = uVar10 * 2;
-    if (0x3ffffffe < uVar10) {
-      uVar10 = 0x3ffffffe;
+  phVar5 = hkMemHeapAllocator();
+  uVar7 = *(uint *)&(this->m_shapes).field_0xc & 0x3fffffff;
+  if ((int)uVar7 < numShapes) {
+    uVar7 = uVar7 * 2;
+    if (0x3ffffffe < uVar7) {
+      uVar7 = 0x3ffffffe;
     }
-    uVar13 = param_3;
-    if (param_3 < (int)uVar10) {
-      uVar13 = uVar10;
+    uVar10 = numShapes;
+    if (numShapes < (int)uVar7) {
+      uVar10 = uVar7;
     }
-    hkArrayUtil::_reserve(phVar8,&this->m_shapes,uVar13,8);
+    hkArrayUtil::_reserve(phVar5,&this->m_shapes,uVar10,8);
   }
-  *(int *)&(this->m_shapes).field_0x8 = param_3;
-  uVar16 = uVar11;
-  if (0 < param_3) {
+  *(int *)&(this->m_shapes).field_0x8 = numShapes;
+  uVar13 = uVar8;
+  if (0 < numShapes) {
     do {
-      this_00 = *(hkReferencedObject **)(uVar16 + (longlong)param_1);
+      this_00 = *(hkReferencedObject **)(uVar13 + (longlong)shapes);
       if (this_00 != (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference(this_00);
-        iVar7 = (**(code **)(this_00->_padding_ + 0x18))(this_00);
-        iVar12 = 0;
-        if (0 < iVar7) {
+        iVar4 = (**(code **)(this_00->_padding_ + 0x18))(this_00);
+        iVar9 = 0;
+        if (0 < iVar4) {
           do {
-            phVar8 = hkMemHeapAllocator();
-            uVar10 = *(uint *)&(this->m_sections).field_0x8;
-            if (uVar10 == (*(uint *)&(this->m_sections).field_0xc & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar8,phVar2,8);
-              uVar10 = *(uint *)&(this->m_sections).field_0x8;
+            phVar5 = hkMemHeapAllocator();
+            uVar7 = *(uint *)&(this->m_sections).field_0x8;
+            if (uVar7 == (*(uint *)&(this->m_sections).field_0xc & 0x3fffffff)) {
+              hkArrayUtil::_reserveMore(phVar5,array_00,8);
+              uVar7 = *(uint *)&(this->m_sections).field_0x8;
             }
-            piVar3 = (int *)(*(longlong *)phVar2 + (longlong)(int)uVar10 * 8);
-            *(uint *)&(this->m_sections).field_0x8 = uVar10 + 1;
-            piVar3[1] = iVar12;
-            iVar12 = iVar12 + 1;
-            *piVar3 = (int)uVar11;
-          } while (iVar12 < iVar7);
+            piVar1 = (int *)(*(longlong *)array_00 + (longlong)(int)uVar7 * 8);
+            *(uint *)&(this->m_sections).field_0x8 = uVar7 + 1;
+            piVar1[1] = iVar9;
+            iVar9 = iVar9 + 1;
+            *piVar1 = (int)uVar8;
+          } while (iVar9 < iVar4);
         }
       }
-      uVar10 = (int)uVar11 + 1;
-      uVar11 = (ulonglong)uVar10;
-      *(hkReferencedObject **)(uVar16 + *(longlong *)&this->m_shapes) = this_00;
-      uVar16 = uVar16 + 8;
-    } while ((int)uVar10 < param_3);
+      uVar7 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+      *(hkReferencedObject **)(uVar13 + *(longlong *)&this->m_shapes) = this_00;
+      uVar13 = uVar13 + 8;
+    } while ((int)uVar7 < numShapes);
   }
-  if (param_2 != (hkMatrix4Impl<float> *)0x0) {
-    phVar8 = hkMemHeapAllocator();
-    uVar10 = *(uint *)&(this->m_defaultChildTransforms).field_0xc & 0x3fffffff;
-    if ((int)uVar10 < param_3) {
-      uVar10 = uVar10 * 2;
-      if (0x3ffffffe < uVar10) {
-        uVar10 = 0x3ffffffe;
+  if (transforms != (hkMatrix4Impl<float> *)0x0) {
+    phVar5 = hkMemHeapAllocator();
+    uVar7 = *(uint *)&(this->m_defaultChildTransforms).field_0xc & 0x3fffffff;
+    if ((int)uVar7 < numShapes) {
+      uVar7 = uVar7 * 2;
+      if (0x3ffffffe < uVar7) {
+        uVar7 = 0x3ffffffe;
       }
-      uVar13 = param_3;
-      if (param_3 < (int)uVar10) {
-        uVar13 = uVar10;
+      uVar10 = numShapes;
+      if (numShapes < (int)uVar7) {
+        uVar10 = uVar7;
       }
-      hkArrayUtil::_reserve(phVar8,phVar1,uVar13,0x40);
+      hkArrayUtil::_reserve(phVar5,array,uVar10,0x40);
     }
-    phVar8 = hkMemHeapAllocator();
-    iVar7 = *(int *)&(this->m_defaultChildTransforms).field_0x8;
-    uVar10 = *(uint *)&(this->m_defaultChildTransforms).field_0xc & 0x3fffffff;
-    uVar13 = iVar7 + param_3;
-    if ((int)uVar10 < (int)uVar13) {
-      uVar10 = uVar10 * 2;
-      if (0x3ffffffe < uVar10) {
-        uVar10 = 0x3ffffffe;
+    phVar5 = hkMemHeapAllocator();
+    iVar4 = *(int *)&(this->m_defaultChildTransforms).field_0x8;
+    uVar7 = *(uint *)&(this->m_defaultChildTransforms).field_0xc & 0x3fffffff;
+    uVar10 = iVar4 + numShapes;
+    if ((int)uVar7 < (int)uVar10) {
+      uVar7 = uVar7 * 2;
+      if (0x3ffffffe < uVar7) {
+        uVar7 = 0x3ffffffe;
       }
-      uVar5 = uVar13;
-      if ((int)uVar13 < (int)uVar10) {
-        uVar5 = uVar10;
+      numElem = uVar10;
+      if ((int)uVar10 < (int)uVar7) {
+        numElem = uVar7;
       }
-      hkArrayUtil::_reserve(phVar8,phVar1,uVar5,0x40);
+      hkArrayUtil::_reserve(phVar5,array,numElem,0x40);
     }
-    hkMemUtil::memMove((void *)(lVar14 * 0x40 + (longlong)*(void **)phVar1),*(void **)phVar1,
-                       (longlong)iVar7 << 6);
-    if (0 < param_3) {
-      puVar9 = (undefined8 *)(*(longlong *)phVar1 + 0x10);
-      lVar15 = (longlong)param_2 - *(longlong *)phVar1;
+    hkMemUtil::memMove((void *)(lVar11 * 0x40 + (longlong)*(void **)array),*(void **)array,
+                       (longlong)iVar4 << 6);
+    if (0 < numShapes) {
+      puVar6 = (undefined8 *)(*(longlong *)array + 0x10);
+      lVar12 = (longlong)transforms - *(longlong *)array;
       do {
-        puVar4 = (undefined8 *)((longlong)puVar9 + lVar15 + -0x10);
-        uVar6 = puVar4[1];
-        puVar9[-2] = *puVar4;
-        puVar9[-1] = uVar6;
-        uVar6 = ((undefined8 *)((longlong)puVar9 + lVar15))[1];
-        *puVar9 = *(undefined8 *)((longlong)puVar9 + lVar15);
-        puVar9[1] = uVar6;
-        puVar4 = (undefined8 *)((longlong)puVar9 + lVar15 + 0x10);
-        uVar6 = puVar4[1];
-        puVar9[2] = *puVar4;
-        puVar9[3] = uVar6;
-        puVar4 = (undefined8 *)((longlong)puVar9 + lVar15 + 0x20);
-        uVar6 = puVar4[1];
-        puVar9[4] = *puVar4;
-        puVar9[5] = uVar6;
-        puVar9 = puVar9 + 8;
-        lVar14 = lVar14 + -1;
-      } while (lVar14 != 0);
+        puVar2 = (undefined8 *)((longlong)puVar6 + lVar12 + -0x10);
+        uVar3 = puVar2[1];
+        puVar6[-2] = *puVar2;
+        puVar6[-1] = uVar3;
+        uVar3 = ((undefined8 *)((longlong)puVar6 + lVar12))[1];
+        *puVar6 = *(undefined8 *)((longlong)puVar6 + lVar12);
+        puVar6[1] = uVar3;
+        puVar2 = (undefined8 *)((longlong)puVar6 + lVar12 + 0x10);
+        uVar3 = puVar2[1];
+        puVar6[2] = *puVar2;
+        puVar6[3] = uVar3;
+        puVar2 = (undefined8 *)((longlong)puVar6 + lVar12 + 0x20);
+        uVar3 = puVar2[1];
+        puVar6[4] = *puVar2;
+        puVar6[5] = uVar3;
+        puVar6 = puVar6 + 8;
+        lVar11 = lVar11 + -1;
+      } while (lVar11 != 0);
     }
-    *(uint *)&(this->m_defaultChildTransforms).field_0x8 = uVar13;
+    *(uint *)&(this->m_defaultChildTransforms).field_0x8 = uVar10;
   }
   return this;
 }
@@ -213,19 +213,20 @@ int __thiscall hkDefaultCompoundMeshShape::getNumSections(hkDefaultCompoundMeshS
 
 void __thiscall
 hkDefaultCompoundMeshShape::lockSection
-          (hkDefaultCompoundMeshShape *this,int param_1,uchar param_2,hkMeshSection *param_3)
+          (hkDefaultCompoundMeshShape *this,int sectionIndex,uchar accessFlags,
+          hkMeshSection *sectionOut)
 
 {
   int *piVar1;
   longlong *plVar2;
   
-  piVar1 = (int *)(*(longlong *)&this->m_sections + (longlong)param_1 * 8);
+  piVar1 = (int *)(*(longlong *)&this->m_sections + (longlong)sectionIndex * 8);
   plVar2 = *(longlong **)
             (*(longlong *)&this->m_shapes +
-            (longlong)*(int *)(*(longlong *)&this->m_sections + (longlong)param_1 * 8) * 8);
+            (longlong)*(int *)(*(longlong *)&this->m_sections + (longlong)sectionIndex * 8) * 8);
   (**(code **)(*plVar2 + 0x20))(plVar2,piVar1[1]);
-  param_3->m_transformIndex = *piVar1;
-  param_3->m_sectionIndex = param_1;
+  sectionOut->m_transformIndex = *piVar1;
+  sectionOut->m_sectionIndex = sectionIndex;
   return;
 }
 
@@ -233,7 +234,8 @@ hkDefaultCompoundMeshShape::lockSection
 // 142DF4FA0  unlockSection  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/default/hkdefaultcompoundmeshshape.cpp:83)
 
 void __thiscall
-hkDefaultCompoundMeshShape::unlockSection(hkDefaultCompoundMeshShape *this,hkMeshSection *param_1)
+hkDefaultCompoundMeshShape::unlockSection
+          (hkDefaultCompoundMeshShape *this,hkMeshSection *lockedSection)
 
 {
   int *piVar1;
@@ -250,23 +252,23 @@ hkDefaultCompoundMeshShape::unlockSection(hkDefaultCompoundMeshShape *this,hkMes
   hkMeshBoneIndexMapping *local_18;
   int local_10;
   
-  piVar1 = (int *)(*(longlong *)&this->m_sections + (longlong)param_1->m_sectionIndex * 8);
-  local_28 = (hkReferencedObject *)(param_1->m_vertexBuffer).m_ptr;
+  piVar1 = (int *)(*(longlong *)&this->m_sections + (longlong)lockedSection->m_sectionIndex * 8);
+  local_28 = (hkReferencedObject *)(lockedSection->m_vertexBuffer).m_ptr;
   plVar2 = *(longlong **)(*(longlong *)&this->m_shapes + (longlong)*piVar1 * 8);
-  local_48[0] = (param_1->m_primitiveType).m_storage;
-  local_44 = param_1->m_numPrimitives;
-  local_40 = param_1->m_numIndices;
-  local_3c = param_1->m_vertexStartIndex;
-  local_34 = (param_1->m_indexType).m_storage;
-  local_30 = param_1->m_indices;
+  local_48[0] = (lockedSection->m_primitiveType).m_storage;
+  local_44 = lockedSection->m_numPrimitives;
+  local_40 = lockedSection->m_numIndices;
+  local_3c = lockedSection->m_vertexStartIndex;
+  local_34 = (lockedSection->m_indexType).m_storage;
+  local_30 = lockedSection->m_indices;
   if (local_28 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(local_28);
   }
-  local_20 = (hkReferencedObject *)(param_1->m_material).m_ptr;
+  local_20 = (hkReferencedObject *)(lockedSection->m_material).m_ptr;
   if (local_20 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(local_20);
   }
-  local_18 = param_1->m_boneMatrixMap;
+  local_18 = lockedSection->m_boneMatrixMap;
   local_38 = 0xffffffff;
   local_10 = piVar1[1];
   (**(code **)(*plVar2 + 0x28))(plVar2,local_48);
@@ -283,7 +285,7 @@ hkDefaultCompoundMeshShape::unlockSection(hkDefaultCompoundMeshShape *this,hkMes
 // 142DF4D30  hasIndexTransforms  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/default/hkdefaultcompoundmeshshape.cpp:95)
 
 hkBool __cdecl
-hkDefaultCompoundMeshShape::hasIndexTransforms(hkMeshSectionCinfo *param_1,int param_2)
+hkDefaultCompoundMeshShape::hasIndexTransforms(hkMeshSectionCinfo *sections,int numSections)
 
 {
   longlong lVar1;
@@ -291,20 +293,20 @@ hkDefaultCompoundMeshShape::hasIndexTransforms(hkMeshSectionCinfo *param_1,int p
   longlong lVar2;
   int in_R8D;
   
-  lVar2 = CONCAT44(in_register_00000014,param_2);
+  lVar2 = CONCAT44(in_register_00000014,numSections);
   lVar1 = (longlong)in_R8D * 0x40 + lVar2;
   if (0 < in_R8D) {
     while( true ) {
       if (lVar2 == lVar1) {
-        *(undefined1 *)&(param_1->m_vertexBuffer).m_ptr = 1;
-        return (hkBool)(char)param_1;
+        *(undefined1 *)&(sections->m_vertexBuffer).m_ptr = 1;
+        return (hkBool)(char)sections;
       }
       if (*(int *)(lVar2 + 0x3c) < 0) break;
       lVar2 = lVar2 + 0x40;
     }
   }
-  *(undefined1 *)&(param_1->m_vertexBuffer).m_ptr = 0;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)&(sections->m_vertexBuffer).m_ptr = 0;
+  return (hkBool)(char)sections;
 }
 
 
@@ -314,8 +316,8 @@ hkDefaultCompoundMeshShape::hasIndexTransforms(hkMeshSectionCinfo *param_1,int p
 
 void __cdecl
 hkDefaultCompoundMeshShape::createTransformIndexedShapeList
-          (hkMeshSystem *param_1,hkMeshSectionCinfo *param_2,int param_3,
-          hkArray<hkMeshShape_const_*,hkContainerHeapAllocator> *param_4)
+          (hkMeshSystem *meshSystem,hkMeshSectionCinfo *sectionsIn,int numSections,
+          hkArray<hkMeshShape_const_*,hkContainerHeapAllocator> *shapesOut)
 
 {
   undefined8 *puVar1;
@@ -323,29 +325,29 @@ hkDefaultCompoundMeshShape::createTransformIndexedShapeList
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  void *pvVar6;
-  int iVar7;
-  hkMemoryRouter *phVar8;
-  longlong *plVar9;
-  hkMemoryAllocator *phVar10;
-  undefined4 *puVar11;
-  undefined2 *puVar12;
-  undefined8 uVar13;
+  void *p;
+  int iVar6;
+  hkMemoryRouter *phVar7;
+  longlong *plVar8;
+  hkMemoryAllocator *phVar9;
+  undefined4 *puVar10;
+  undefined2 *puVar11;
+  undefined8 uVar12;
   hkMemoryAllocator *this;
-  uint uVar14;
-  undefined1 (*pauVar15) [16];
-  hkMeshSectionCinfo *phVar16;
-  uint uVar17;
-  int iVar18;
-  longlong *plVar19;
-  uint *puVar20;
-  longlong lVar21;
-  undefined8 *puVar22;
-  uint uVar23;
+  uint uVar13;
+  undefined1 (*pauVar14) [16];
+  hkMeshSectionCinfo *phVar15;
+  uint uVar16;
+  int iVar17;
+  longlong *plVar18;
+  uint *puVar19;
+  longlong lVar20;
+  undefined8 *puVar21;
+  uint uVar22;
+  ulonglong uVar23;
   ulonglong uVar24;
-  ulonglong uVar25;
-  longlong lVar26;
-  undefined1 auVar27 [16];
+  longlong lVar25;
+  undefined1 auVar26 [16];
   void *local_a8;
   uint local_a0;
   uint local_9c;
@@ -360,350 +362,351 @@ hkDefaultCompoundMeshShape::createTransformIndexedShapeList
   longlong *local_60;
   ulonglong local_58;
   longlong *local_50;
-  undefined1 auVar28 [64];
+  undefined1 auVar27 [64];
   
-  auVar27._8_8_ = 0;
-  auVar27._0_8_ = param_2;
-  auVar27 = vpunpcklqdq_avx(auVar27,auVar27);
-  auVar28 = ZEXT1664(auVar27);
-  if (param_3 == 0) {
-    *(undefined4 *)&param_4->field_0x8 = 0;
+  auVar26._8_8_ = 0;
+  auVar26._0_8_ = sectionsIn;
+  auVar26 = vpunpcklqdq_avx(auVar26,auVar26);
+  auVar27 = ZEXT1664(auVar26);
+  if (numSections == 0) {
+    *(undefined4 *)&shapesOut->field_0x8 = 0;
     return;
   }
-  phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  auVar27 = auVar28._0_16_;
-  if (phVar8 == (hkMemoryRouter *)0x0) {
-    phVar8 = hkMemoryRouter::s_fallbackRouter;
+  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  auVar26 = auVar27._0_16_;
+  if (phVar7 == (hkMemoryRouter *)0x0) {
+    phVar7 = hkMemoryRouter::s_fallbackRouter;
   }
-  local_84 = param_3 * 8 + 0x7fU & 0xffffff80;
-  plVar9 = (phVar8->m_stack).m_cur;
-  if (((phVar8->m_stack).m_slabSize < (int)local_84) ||
-     ((phVar8->m_stack).m_end < (void *)((longlong)(int)local_84 + (longlong)plVar9))) {
-    local_80 = plVar9;
-    plVar9 = hkLifoAllocator::allocateFromNewSlab(&phVar8->m_stack,local_84);
-    auVar27 = auVar28._0_16_;
+  local_84 = numSections * 8 + 0x7fU & 0xffffff80;
+  plVar8 = (phVar7->m_stack).m_cur;
+  if (((phVar7->m_stack).m_slabSize < (int)local_84) ||
+     ((phVar7->m_stack).m_end < (void *)((longlong)(int)local_84 + (longlong)plVar8))) {
+    local_80 = plVar8;
+    plVar8 = hkLifoAllocator::allocateFromNewSlab(&phVar7->m_stack,local_84);
+    auVar26 = auVar27._0_16_;
   }
   else {
-    (phVar8->m_stack).m_cur = (void *)((longlong)(int)local_84 + (longlong)plVar9);
+    (phVar7->m_stack).m_cur = (void *)((longlong)(int)local_84 + (longlong)plVar8);
   }
-  uVar23 = 0;
-  if (0 < param_3) {
-    if (7 < (uint)param_3) {
-      uVar14 = param_3 & 0x80000007;
-      if ((int)uVar14 < 0) {
-        uVar14 = (uVar14 - 1 | 0xfffffff8) + 1;
+  uVar22 = 0;
+  if (0 < numSections) {
+    if (7 < (uint)numSections) {
+      uVar13 = numSections & 0x80000007;
+      if ((int)uVar13 < 0) {
+        uVar13 = (uVar13 - 1 | 0xfffffff8) + 1;
       }
-      pauVar15 = (undefined1 (*) [16])(plVar9 + 4);
-      uVar17 = 4;
-      uVar24 = 0;
+      pauVar14 = (undefined1 (*) [16])(plVar8 + 4);
+      uVar16 = 4;
+      uVar23 = 0;
       do {
-        auVar5 = vpshufd_avx(ZEXT416((uint)uVar24),0);
+        auVar5 = vpshufd_avx(ZEXT416((uint)uVar23),0);
         auVar4._4_4_ = auVar5._4_4_ + 1;
         auVar4._0_4_ = auVar5._0_4_;
         auVar4._8_4_ = auVar5._8_4_;
         auVar4._12_4_ = auVar5._12_4_;
         auVar4 = vpmovsxdq_avx(auVar4);
         auVar4 = vpsllq_avx(auVar4,ZEXT416(6));
-        auVar4 = vpaddq_avx(auVar4,auVar27);
-        pauVar15[-2] = auVar4;
-        auVar4 = vpshufd_avx(ZEXT416(uVar17 - 2),0);
+        auVar4 = vpaddq_avx(auVar4,auVar26);
+        pauVar14[-2] = auVar4;
+        auVar4 = vpshufd_avx(ZEXT416(uVar16 - 2),0);
         auVar5._4_4_ = auVar4._4_4_ + 1;
         auVar5._0_4_ = auVar4._0_4_;
         auVar5._8_4_ = auVar4._8_4_;
         auVar5._12_4_ = auVar4._12_4_;
         auVar4 = vpmovsxdq_avx(auVar5);
         auVar4 = vpsllq_avx(auVar4,ZEXT416(6));
-        auVar4 = vpaddq_avx(auVar4,auVar27);
-        pauVar15[-1] = auVar4;
-        auVar4 = vpshufd_avx(ZEXT416(uVar17),0);
+        auVar4 = vpaddq_avx(auVar4,auVar26);
+        pauVar14[-1] = auVar4;
+        auVar4 = vpshufd_avx(ZEXT416(uVar16),0);
         auVar2._4_4_ = auVar4._4_4_ + 1;
         auVar2._0_4_ = auVar4._0_4_;
         auVar2._8_4_ = auVar4._8_4_;
         auVar2._12_4_ = auVar4._12_4_;
         auVar4 = vpmovsxdq_avx(auVar2);
         auVar4 = vpsllq_avx(auVar4,ZEXT416(6));
-        auVar4 = vpaddq_avx(auVar4,auVar27);
-        *pauVar15 = auVar4;
-        uVar23 = (uint)uVar24 + 8;
-        uVar24 = (ulonglong)uVar23;
-        auVar4 = vpshufd_avx(ZEXT416(uVar17 + 2),0);
+        auVar4 = vpaddq_avx(auVar4,auVar26);
+        *pauVar14 = auVar4;
+        uVar22 = (uint)uVar23 + 8;
+        uVar23 = (ulonglong)uVar22;
+        auVar4 = vpshufd_avx(ZEXT416(uVar16 + 2),0);
         auVar3._4_4_ = auVar4._4_4_ + 1;
         auVar3._0_4_ = auVar4._0_4_;
         auVar3._8_4_ = auVar4._8_4_;
         auVar3._12_4_ = auVar4._12_4_;
         auVar4 = vpmovsxdq_avx(auVar3);
         auVar4 = vpsllq_avx(auVar4,ZEXT416(6));
-        auVar4 = vpaddq_avx(auVar4,auVar27);
-        uVar17 = uVar17 + 8;
-        pauVar15[1] = auVar4;
-        pauVar15 = pauVar15 + 4;
-      } while ((int)uVar23 < (int)(param_3 - uVar14));
+        auVar4 = vpaddq_avx(auVar4,auVar26);
+        uVar16 = uVar16 + 8;
+        pauVar14[1] = auVar4;
+        pauVar14 = pauVar14 + 4;
+      } while ((int)uVar22 < (int)(numSections - uVar13));
     }
-    if ((int)uVar23 < param_3) {
-      plVar19 = plVar9 + (int)uVar23;
-      phVar16 = param_2 + (int)uVar23;
-      uVar24 = (ulonglong)(param_3 - uVar23);
+    if ((int)uVar22 < numSections) {
+      plVar18 = plVar8 + (int)uVar22;
+      phVar15 = sectionsIn + (int)uVar22;
+      uVar23 = (ulonglong)(numSections - uVar22);
       do {
-        *plVar19 = (longlong)phVar16;
-        plVar19 = plVar19 + 1;
-        phVar16 = phVar16 + 1;
-        uVar24 = uVar24 - 1;
-      } while (uVar24 != 0);
+        *plVar18 = (longlong)phVar15;
+        plVar18 = plVar18 + 1;
+        phVar15 = phVar15 + 1;
+        uVar23 = uVar23 - 1;
+      } while (uVar23 != 0);
     }
   }
-  uVar14 = *(int *)(plVar9[(longlong)param_3 + -1] + 0x3c) + 1;
-  local_80 = plVar9;
-  phVar10 = hkMemHeapAllocator();
-  uVar23 = *(uint *)&param_4->field_0xc & 0x3fffffff;
-  if ((int)uVar23 < (int)uVar14) {
-    uVar23 = uVar23 * 2;
-    if (0x3ffffffe < uVar23) {
-      uVar23 = 0x3ffffffe;
+  uVar13 = *(int *)(plVar8[(longlong)numSections + -1] + 0x3c) + 1;
+  local_80 = plVar8;
+  phVar9 = hkMemHeapAllocator();
+  uVar22 = *(uint *)&shapesOut->field_0xc & 0x3fffffff;
+  if ((int)uVar22 < (int)uVar13) {
+    uVar22 = uVar22 * 2;
+    if (0x3ffffffe < uVar22) {
+      uVar22 = 0x3ffffffe;
     }
-    uVar17 = uVar14;
-    if ((int)uVar14 < (int)uVar23) {
-      uVar17 = uVar23;
+    uVar16 = uVar13;
+    if ((int)uVar13 < (int)uVar22) {
+      uVar16 = uVar22;
     }
-    hkArrayUtil::_reserve(phVar10,param_4,uVar17,8);
+    hkArrayUtil::_reserve(phVar9,shapesOut,uVar16,8);
   }
-  *(uint *)&param_4->field_0x8 = uVar14;
-  hkString::memSet(*(void **)param_4,0,uVar14 * 8);
+  *(uint *)&shapesOut->field_0x8 = uVar13;
+  hkString::memSet(*(void **)shapesOut,0,uVar13 * 8);
   local_a0 = 0;
-  local_90 = param_3;
-  phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar8 == (hkMemoryRouter *)0x0) {
-    phVar8 = hkMemoryRouter::s_fallbackRouter;
+  local_90 = numSections;
+  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar7 == (hkMemoryRouter *)0x0) {
+    phVar7 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar23 = param_3 * 0x40 + 0x7fU & 0xffffff80;
-  local_a8 = (phVar8->m_stack).m_cur;
-  if (((phVar8->m_stack).m_slabSize < (int)uVar23) ||
-     ((phVar8->m_stack).m_end < (void *)((longlong)(int)uVar23 + (longlong)local_a8))) {
-    local_a8 = hkLifoAllocator::allocateFromNewSlab(&phVar8->m_stack,uVar23);
+  uVar22 = numSections * 0x40 + 0x7fU & 0xffffff80;
+  local_a8 = (phVar7->m_stack).m_cur;
+  if (((phVar7->m_stack).m_slabSize < (int)uVar22) ||
+     ((phVar7->m_stack).m_end < (void *)((longlong)(int)uVar22 + (longlong)local_a8))) {
+    local_a8 = hkLifoAllocator::allocateFromNewSlab(&phVar7->m_stack,uVar22);
   }
   else {
-    (phVar8->m_stack).m_cur = (void *)((longlong)(int)uVar23 + (longlong)local_a8);
+    (phVar7->m_stack).m_cur = (void *)((longlong)(int)uVar22 + (longlong)local_a8);
   }
-  local_9c = param_3 | 0x80000000;
-  local_50 = plVar9 + param_3;
+  local_9c = numSections | 0x80000000;
+  local_50 = plVar8 + numSections;
   local_98 = local_a8;
-  local_60 = plVar9;
-  if (plVar9 < local_50) {
+  local_60 = plVar8;
+  if (plVar8 < local_50) {
     do {
-      local_88 = *(int *)(*plVar9 + 0x3c);
-      plVar19 = plVar9;
+      local_88 = *(int *)(*plVar8 + 0x3c);
+      plVar18 = plVar8;
       do {
-        plVar19 = plVar19 + 1;
-        if (local_50 <= plVar19) break;
-      } while (*(int *)(*plVar19 + 0x3c) == local_88);
-      uVar24 = (longlong)plVar19 - (longlong)plVar9 >> 3;
-      local_68 = plVar19;
-      local_60 = plVar9;
-      local_58 = uVar24;
-      phVar10 = hkMemHeapAllocator();
-      uVar23 = (uint)uVar24;
-      if ((int)(local_9c & 0x3fffffff) < (int)uVar23) {
-        uVar14 = (local_9c & 0x3fffffff) * 2;
-        if (0x3ffffffe < uVar14) {
-          uVar14 = 0x3ffffffe;
+        plVar18 = plVar18 + 1;
+        if (local_50 <= plVar18) break;
+      } while (*(int *)(*plVar18 + 0x3c) == local_88);
+      uVar23 = (longlong)plVar18 - (longlong)plVar8 >> 3;
+      local_68 = plVar18;
+      local_60 = plVar8;
+      local_58 = uVar23;
+      phVar9 = hkMemHeapAllocator();
+      uVar22 = (uint)uVar23;
+      if ((int)(local_9c & 0x3fffffff) < (int)uVar22) {
+        uVar13 = (local_9c & 0x3fffffff) * 2;
+        if (0x3ffffffe < uVar13) {
+          uVar13 = 0x3ffffffe;
         }
-        uVar17 = uVar23;
-        if ((int)uVar23 < (int)uVar14) {
-          uVar17 = uVar14;
+        uVar16 = uVar22;
+        if ((int)uVar22 < (int)uVar13) {
+          uVar16 = uVar13;
         }
-        hkArrayUtil::_reserve(phVar10,&local_a8,uVar17,0x40);
+        hkArrayUtil::_reserve(phVar9,&local_a8,uVar16,0x40);
       }
-      local_70 = (longlong)(int)uVar23;
-      iVar7 = (local_a0 - uVar23) + -1;
-      lVar21 = (longlong)iVar7;
-      if (-1 < iVar7) {
-        puVar20 = (uint *)((longlong)local_a8 + lVar21 * 0x40 + 0x1c + local_70 * 0x40);
+      local_70 = (longlong)(int)uVar22;
+      iVar6 = (local_a0 - uVar22) + -1;
+      lVar20 = (longlong)iVar6;
+      if (-1 < iVar6) {
+        puVar19 = (uint *)((longlong)local_a8 + lVar20 * 0x40 + 0x1c + local_70 * 0x40);
         do {
-          phVar10 = hkMemHeapAllocator();
-          puVar20[-1] = 0;
-          if (-1 < (int)*puVar20) {
-            hkMemoryAllocator::bufFree2(phVar10,*(void **)(puVar20 + -3),2,*puVar20 & 0x3fffffff);
+          phVar9 = hkMemHeapAllocator();
+          puVar19[-1] = 0;
+          if (-1 < (int)*puVar19) {
+            hkMemoryAllocator::bufFree2(phVar9,*(void **)(puVar19 + -3),2,*puVar19 & 0x3fffffff);
           }
-          puVar20[-3] = 0;
-          puVar20[-2] = 0;
-          *puVar20 = 0x80000000;
-          if (*(hkReferencedObject **)(puVar20 + -5) != (hkReferencedObject *)0x0) {
-            hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar20 + -5));
+          puVar19[-3] = 0;
+          puVar19[-2] = 0;
+          *puVar19 = 0x80000000;
+          if (*(hkReferencedObject **)(puVar19 + -5) != (hkReferencedObject *)0x0) {
+            hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar19 + -5));
           }
-          if (*(hkReferencedObject **)(puVar20 + -7) != (hkReferencedObject *)0x0) {
-            hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar20 + -7));
+          if (*(hkReferencedObject **)(puVar19 + -7) != (hkReferencedObject *)0x0) {
+            hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar19 + -7));
           }
-          puVar20 = puVar20 + -0x10;
-          lVar21 = lVar21 + -1;
-        } while (-1 < lVar21);
+          puVar19 = puVar19 + -0x10;
+          lVar20 = lVar20 + -1;
+        } while (-1 < lVar20);
       }
-      lVar21 = (longlong)(int)(uVar23 - local_a0);
-      if (0 < (int)(uVar23 - local_a0)) {
-        puVar11 = (undefined4 *)((longlong)local_a8 + (longlong)(int)local_a0 * 0x40 + 0x1c);
+      lVar20 = (longlong)(int)(uVar22 - local_a0);
+      if (0 < (int)(uVar22 - local_a0)) {
+        puVar10 = (undefined4 *)((longlong)local_a8 + (longlong)(int)local_a0 * 0x40 + 0x1c);
         do {
-          if ((undefined8 *)(puVar11 + -7) != (undefined8 *)0x0) {
-            *(undefined8 *)(puVar11 + -7) = 0;
-            *(undefined8 *)(puVar11 + -5) = 0;
-            *(undefined8 *)(puVar11 + -3) = 0;
-            puVar11[-1] = 0;
-            *puVar11 = 0x80000000;
-            puVar11[2] = 0;
-            *(undefined8 *)(puVar11 + 5) = 0;
+          if ((undefined8 *)(puVar10 + -7) != (undefined8 *)0x0) {
+            *(undefined8 *)(puVar10 + -7) = 0;
+            *(undefined8 *)(puVar10 + -5) = 0;
+            *(undefined8 *)(puVar10 + -3) = 0;
+            puVar10[-1] = 0;
+            *puVar10 = 0x80000000;
+            puVar10[2] = 0;
+            *(undefined8 *)(puVar10 + 5) = 0;
           }
-          puVar11 = puVar11 + 0x10;
-          lVar21 = lVar21 + -1;
-        } while (lVar21 != 0);
+          puVar10 = puVar10 + 0x10;
+          lVar20 = lVar20 + -1;
+        } while (lVar20 != 0);
       }
       local_78 = 0;
-      uVar25 = 0;
-      local_a0 = uVar23;
+      uVar24 = 0;
+      local_a0 = uVar22;
       if (0 < local_70) {
         do {
-          puVar1 = (undefined8 *)plVar9[local_78];
-          puVar22 = (undefined8 *)((longlong)local_a8 + uVar25);
+          puVar1 = (undefined8 *)plVar8[local_78];
+          puVar21 = (undefined8 *)((longlong)local_a8 + uVar24);
           if ((hkReferencedObject *)*puVar1 != (hkReferencedObject *)0x0) {
             hkReferencedObject::addReference((hkReferencedObject *)*puVar1);
           }
-          if ((hkReferencedObject *)*puVar22 != (hkReferencedObject *)0x0) {
-            hkReferencedObject::removeReference((hkReferencedObject *)*puVar22);
+          if ((hkReferencedObject *)*puVar21 != (hkReferencedObject *)0x0) {
+            hkReferencedObject::removeReference((hkReferencedObject *)*puVar21);
           }
-          *puVar22 = *puVar1;
+          *puVar21 = *puVar1;
           if ((hkReferencedObject *)puVar1[1] != (hkReferencedObject *)0x0) {
             hkReferencedObject::addReference((hkReferencedObject *)puVar1[1]);
           }
-          if ((hkReferencedObject *)puVar22[1] != (hkReferencedObject *)0x0) {
-            hkReferencedObject::removeReference((hkReferencedObject *)puVar22[1]);
+          if ((hkReferencedObject *)puVar21[1] != (hkReferencedObject *)0x0) {
+            hkReferencedObject::removeReference((hkReferencedObject *)puVar21[1]);
           }
-          puVar22[1] = puVar1[1];
-          *(undefined4 *)(puVar22 + 3) = 0;
-          iVar7 = *(int *)(puVar1 + 3);
-          lVar26 = (longlong)iVar7;
-          lVar21 = puVar1[2];
-          phVar10 = hkMemHeapAllocator();
-          iVar18 = *(int *)(puVar22 + 3);
-          uVar23 = *(uint *)((longlong)puVar22 + 0x1c) & 0x3fffffff;
-          uVar14 = iVar18 + iVar7;
-          if ((int)uVar23 < (int)uVar14) {
-            uVar23 = uVar23 * 2;
-            if (0x3ffffffe < uVar23) {
-              uVar23 = 0x3ffffffe;
+          puVar21[1] = puVar1[1];
+          *(undefined4 *)(puVar21 + 3) = 0;
+          iVar6 = *(int *)(puVar1 + 3);
+          lVar25 = (longlong)iVar6;
+          lVar20 = puVar1[2];
+          phVar9 = hkMemHeapAllocator();
+          iVar17 = *(int *)(puVar21 + 3);
+          uVar22 = *(uint *)((longlong)puVar21 + 0x1c) & 0x3fffffff;
+          uVar13 = iVar17 + iVar6;
+          if ((int)uVar22 < (int)uVar13) {
+            uVar22 = uVar22 * 2;
+            if (0x3ffffffe < uVar22) {
+              uVar22 = 0x3ffffffe;
             }
-            uVar17 = uVar14;
-            if ((int)uVar14 < (int)uVar23) {
-              uVar17 = uVar23;
+            uVar16 = uVar13;
+            if ((int)uVar13 < (int)uVar22) {
+              uVar16 = uVar22;
             }
-            hkArrayUtil::_reserve(phVar10,puVar22 + 2,uVar17,2);
-            iVar18 = *(int *)(puVar22 + 3);
+            hkArrayUtil::_reserve(phVar9,puVar21 + 2,uVar16,2);
+            iVar17 = *(int *)(puVar21 + 3);
           }
-          puVar12 = (undefined2 *)(puVar22[2] + (longlong)iVar18 * 2);
-          if (0 < iVar7) {
-            lVar21 = lVar21 - (longlong)puVar12;
+          puVar11 = (undefined2 *)(puVar21[2] + (longlong)iVar17 * 2);
+          if (0 < iVar6) {
+            lVar20 = lVar20 - (longlong)puVar11;
             do {
-              *puVar12 = *(undefined2 *)(lVar21 + (longlong)puVar12);
-              puVar12 = puVar12 + 1;
-              lVar26 = lVar26 + -1;
-            } while (lVar26 != 0);
+              *puVar11 = *(undefined2 *)(lVar20 + (longlong)puVar11);
+              puVar11 = puVar11 + 1;
+              lVar25 = lVar25 + -1;
+            } while (lVar25 != 0);
           }
-          *(uint *)(puVar22 + 3) = uVar14;
-          *(undefined1 *)(puVar22 + 4) = *(undefined1 *)(puVar1 + 4);
-          *(undefined4 *)((longlong)puVar22 + 0x24) = *(undefined4 *)((longlong)puVar1 + 0x24);
-          *(undefined1 *)(puVar22 + 5) = *(undefined1 *)(puVar1 + 5);
-          puVar22[6] = puVar1[6];
-          *(undefined4 *)(puVar22 + 7) = *(undefined4 *)(puVar1 + 7);
-          *(undefined4 *)((longlong)puVar22 + 0x3c) = *(undefined4 *)((longlong)puVar1 + 0x3c);
-          *(undefined4 *)(uVar25 + 0x3c + (longlong)local_a8) = 0xffffffff;
+          *(uint *)(puVar21 + 3) = uVar13;
+          *(undefined1 *)(puVar21 + 4) = *(undefined1 *)(puVar1 + 4);
+          *(undefined4 *)((longlong)puVar21 + 0x24) = *(undefined4 *)((longlong)puVar1 + 0x24);
+          *(undefined1 *)(puVar21 + 5) = *(undefined1 *)(puVar1 + 5);
+          puVar21[6] = puVar1[6];
+          *(undefined4 *)(puVar21 + 7) = *(undefined4 *)(puVar1 + 7);
+          *(undefined4 *)((longlong)puVar21 + 0x3c) = *(undefined4 *)((longlong)puVar1 + 0x3c);
+          *(undefined4 *)(uVar24 + 0x3c + (longlong)local_a8) = 0xffffffff;
           local_78 = local_78 + 1;
-          plVar19 = local_68;
-          uVar25 = uVar25 + 0x40;
-          uVar24 = local_58;
-          plVar9 = local_60;
+          plVar18 = local_68;
+          uVar24 = uVar24 + 0x40;
+          uVar23 = local_58;
+          plVar8 = local_60;
         } while (local_78 < local_70);
       }
-      uVar13 = (**(code **)(*(longlong *)param_1 + 0x20))(param_1,local_a8,uVar24 & 0xffffffff);
-      *(undefined8 *)(*(longlong *)param_4 + (longlong)local_88 * 8) = uVar13;
-      plVar9 = plVar19;
-    } while (plVar19 < local_50);
-    local_60 = plVar19;
+      uVar12 = (**(code **)(*(longlong *)meshSystem + 0x20))
+                         (meshSystem,local_a8,uVar23 & 0xffffffff);
+      *(undefined8 *)(*(longlong *)shapesOut + (longlong)local_88 * 8) = uVar12;
+      plVar8 = plVar18;
+    } while (plVar18 < local_50);
+    local_60 = plVar18;
     if (local_98 != local_a8) goto LAB_142df484c;
   }
-  lVar21 = (longlong)(int)(local_a0 - 1);
+  lVar20 = (longlong)(int)(local_a0 - 1);
   if (-1 < (int)(local_a0 - 1)) {
-    puVar20 = (uint *)(lVar21 * 0x40 + 0x1c + (longlong)local_a8);
+    puVar19 = (uint *)(lVar20 * 0x40 + 0x1c + (longlong)local_a8);
     do {
-      phVar10 = hkMemHeapAllocator();
-      puVar20[-1] = 0;
-      if (-1 < (int)*puVar20) {
-        hkMemoryAllocator::bufFree2(phVar10,*(void **)(puVar20 + -3),2,*puVar20 & 0x3fffffff);
+      phVar9 = hkMemHeapAllocator();
+      puVar19[-1] = 0;
+      if (-1 < (int)*puVar19) {
+        hkMemoryAllocator::bufFree2(phVar9,*(void **)(puVar19 + -3),2,*puVar19 & 0x3fffffff);
       }
-      puVar20[-3] = 0;
-      puVar20[-2] = 0;
-      *puVar20 = 0x80000000;
-      if (*(hkReferencedObject **)(puVar20 + -5) != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar20 + -5));
+      puVar19[-3] = 0;
+      puVar19[-2] = 0;
+      *puVar19 = 0x80000000;
+      if (*(hkReferencedObject **)(puVar19 + -5) != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar19 + -5));
       }
-      if (*(hkReferencedObject **)(puVar20 + -7) != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar20 + -7));
+      if (*(hkReferencedObject **)(puVar19 + -7) != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar19 + -7));
       }
-      puVar20 = puVar20 + -0x10;
-      lVar21 = lVar21 + -1;
-    } while (-1 < lVar21);
+      puVar19 = puVar19 + -0x10;
+      lVar20 = lVar20 + -1;
+    } while (-1 < lVar20);
   }
   local_a0 = 0;
 LAB_142df484c:
-  iVar7 = local_90;
-  pvVar6 = local_98;
-  phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar8 == (hkMemoryRouter *)0x0) {
-    phVar8 = hkMemoryRouter::s_fallbackRouter;
+  iVar6 = local_90;
+  p = local_98;
+  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar7 == (hkMemoryRouter *)0x0) {
+    phVar7 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar23 = iVar7 * 0x40 + 0x7fU & 0xffffff80;
-  if ((((phVar8->m_stack).m_slabSize < (int)uVar23) ||
-      ((void *)((longlong)(int)uVar23 + (longlong)pvVar6) != (phVar8->m_stack).m_cur)) ||
-     ((phVar8->m_stack).m_firstNonLifoEnd == pvVar6)) {
-    hkLifoAllocator::slowBlockFree(&phVar8->m_stack,pvVar6,uVar23);
+  uVar22 = iVar6 * 0x40 + 0x7fU & 0xffffff80;
+  if ((((phVar7->m_stack).m_slabSize < (int)uVar22) ||
+      ((void *)((longlong)(int)uVar22 + (longlong)p) != (phVar7->m_stack).m_cur)) ||
+     ((phVar7->m_stack).m_firstNonLifoEnd == p)) {
+    hkLifoAllocator::slowBlockFree(&phVar7->m_stack,p,uVar22);
   }
   else {
-    (phVar8->m_stack).m_cur = pvVar6;
+    (phVar7->m_stack).m_cur = p;
   }
-  phVar10 = hkMemHeapAllocator();
-  lVar21 = (longlong)(int)(local_a0 - 1);
+  phVar9 = hkMemHeapAllocator();
+  lVar20 = (longlong)(int)(local_a0 - 1);
   if (-1 < (int)(local_a0 - 1)) {
-    puVar20 = (uint *)(lVar21 * 0x40 + 0x1c + (longlong)local_a8);
+    puVar19 = (uint *)(lVar20 * 0x40 + 0x1c + (longlong)local_a8);
     do {
       this = hkMemHeapAllocator();
-      puVar20[-1] = 0;
-      if (-1 < (int)*puVar20) {
-        hkMemoryAllocator::bufFree2(this,*(void **)(puVar20 + -3),2,*puVar20 & 0x3fffffff);
+      puVar19[-1] = 0;
+      if (-1 < (int)*puVar19) {
+        hkMemoryAllocator::bufFree2(this,*(void **)(puVar19 + -3),2,*puVar19 & 0x3fffffff);
       }
-      puVar20[-3] = 0;
-      puVar20[-2] = 0;
-      *puVar20 = 0x80000000;
-      if (*(hkReferencedObject **)(puVar20 + -5) != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar20 + -5));
+      puVar19[-3] = 0;
+      puVar19[-2] = 0;
+      *puVar19 = 0x80000000;
+      if (*(hkReferencedObject **)(puVar19 + -5) != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar19 + -5));
       }
-      if (*(hkReferencedObject **)(puVar20 + -7) != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar20 + -7));
+      if (*(hkReferencedObject **)(puVar19 + -7) != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar19 + -7));
       }
-      puVar20 = puVar20 + -0x10;
-      lVar21 = lVar21 + -1;
-    } while (-1 < lVar21);
+      puVar19 = puVar19 + -0x10;
+      lVar20 = lVar20 + -1;
+    } while (-1 < lVar20);
   }
   local_a0 = 0;
   if (-1 < (int)local_9c) {
-    hkMemoryAllocator::bufFree2(phVar10,local_a8,0x40,local_9c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar9,local_a8,0x40,local_9c & 0x3fffffff);
   }
   local_a8 = (void *)0x0;
   local_9c = 0x80000000;
-  phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar8 == (hkMemoryRouter *)0x0) {
-    phVar8 = hkMemoryRouter::s_fallbackRouter;
+  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar7 == (hkMemoryRouter *)0x0) {
+    phVar7 = hkMemoryRouter::s_fallbackRouter;
   }
-  if ((((phVar8->m_stack).m_slabSize < (int)local_84) ||
-      ((void *)((longlong)local_80 + (longlong)(int)local_84) != (phVar8->m_stack).m_cur)) ||
-     ((phVar8->m_stack).m_firstNonLifoEnd == local_80)) {
-    hkLifoAllocator::slowBlockFree(&phVar8->m_stack,local_80,local_84);
+  if ((((phVar7->m_stack).m_slabSize < (int)local_84) ||
+      ((void *)((longlong)local_80 + (longlong)(int)local_84) != (phVar7->m_stack).m_cur)) ||
+     ((phVar7->m_stack).m_firstNonLifoEnd == local_80)) {
+    hkLifoAllocator::slowBlockFree(&phVar7->m_stack,local_80,local_84);
   }
   else {
-    (phVar8->m_stack).m_cur = local_80;
+    (phVar7->m_stack).m_cur = local_80;
   }
   return;
 }
@@ -715,101 +718,101 @@ LAB_142df484c:
 
 hkDefaultCompoundMeshShape * __cdecl
 hkDefaultCompoundMeshShape::createTransformIndexedShape
-          (hkMeshSystem *param_1,hkMeshSectionCinfo *param_2,int param_3)
+          (hkMeshSystem *meshSystem,hkMeshSectionCinfo *sectionsIn,int numSections)
 
 {
   hkReferencedObject *this;
-  hkMeshShape **pphVar1;
-  int iVar2;
-  hkMemoryRouter *phVar3;
+  hkMeshShape **p;
+  int iVar1;
+  hkMemoryRouter *phVar2;
+  hkDefaultCompoundMeshShape *phVar3;
   hkDefaultCompoundMeshShape *phVar4;
-  hkDefaultCompoundMeshShape *phVar5;
   hkMemoryAllocator *this_00;
-  int iVar6;
-  hkDefaultCompoundMeshShape *phVar7;
-  uint uVar8;
+  int iVar5;
+  hkDefaultCompoundMeshShape *phVar6;
+  uint uVar7;
   hkMeshShape **local_28;
   int local_20;
   uint local_1c;
   hkMeshShape **local_18;
   int local_10;
   
-  phVar7 = (hkDefaultCompoundMeshShape *)0x0;
+  phVar6 = (hkDefaultCompoundMeshShape *)0x0;
   local_28 = (hkMeshShape **)0x0;
   local_20 = 0;
-  local_10 = param_3;
-  if (param_3 == 0) {
+  local_10 = numSections;
+  if (numSections == 0) {
     local_18 = (hkMeshShape **)0x0;
   }
   else {
-    phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar8 = param_3 * 8 + 0x7fU & 0xffffff80;
-    local_18 = (phVar3->m_stack).m_cur;
-    if (((phVar3->m_stack).m_slabSize < (int)uVar8) ||
-       ((phVar3->m_stack).m_end < (void *)((longlong)(int)uVar8 + (longlong)local_18))) {
-      local_18 = hkLifoAllocator::allocateFromNewSlab(&phVar3->m_stack,uVar8);
+    uVar7 = numSections * 8 + 0x7fU & 0xffffff80;
+    local_18 = (phVar2->m_stack).m_cur;
+    if (((phVar2->m_stack).m_slabSize < (int)uVar7) ||
+       ((phVar2->m_stack).m_end < (void *)((longlong)(int)uVar7 + (longlong)local_18))) {
+      local_18 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar7);
     }
     else {
-      (phVar3->m_stack).m_cur = (void *)((longlong)(int)uVar8 + (longlong)local_18);
+      (phVar2->m_stack).m_cur = (void *)((longlong)(int)uVar7 + (longlong)local_18);
     }
   }
-  local_1c = param_3 | 0x80000000;
+  local_1c = numSections | 0x80000000;
   local_28 = local_18;
   createTransformIndexedShapeList
-            (param_1,param_2,param_3,
+            (meshSystem,sectionsIn,numSections,
              (hkArray<hkMeshShape_const_*,hkContainerHeapAllocator> *)&local_28);
-  phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar3 == (hkMemoryRouter *)0x0) {
-    phVar3 = hkMemoryRouter::s_fallbackRouter;
+  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar2 == (hkMemoryRouter *)0x0) {
+    phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar4 = (hkDefaultCompoundMeshShape *)
-           (**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x48);
-  phVar5 = phVar7;
-  if (phVar4 != (hkDefaultCompoundMeshShape *)0x0) {
-    phVar5 = hkDefaultCompoundMeshShape(phVar4,local_28,(hkMatrix4Impl<float> *)0x0,local_20);
+  phVar3 = (hkDefaultCompoundMeshShape *)
+           (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x48);
+  phVar4 = phVar6;
+  if (phVar3 != (hkDefaultCompoundMeshShape *)0x0) {
+    phVar4 = hkDefaultCompoundMeshShape(phVar3,local_28,(hkMatrix4Impl<float> *)0x0,local_20);
   }
-  phVar4 = phVar7;
-  iVar6 = local_20;
+  phVar3 = phVar6;
+  iVar5 = local_20;
   if (0 < local_20) {
     do {
-      this = *(hkReferencedObject **)((longlong)&phVar4->_padding_ + (longlong)local_28);
+      this = *(hkReferencedObject **)((longlong)&phVar3->_padding_ + (longlong)local_28);
       if (this != (hkReferencedObject *)0x0) {
         hkReferencedObject::removeReference(this);
-        iVar6 = local_20;
+        iVar5 = local_20;
       }
-      uVar8 = (int)phVar7 + 1;
-      phVar7 = (hkDefaultCompoundMeshShape *)(ulonglong)uVar8;
-      phVar4 = (hkDefaultCompoundMeshShape *)&phVar4->_padding_;
-    } while ((int)uVar8 < iVar6);
+      uVar7 = (int)phVar6 + 1;
+      phVar6 = (hkDefaultCompoundMeshShape *)(ulonglong)uVar7;
+      phVar3 = (hkDefaultCompoundMeshShape *)&phVar3->_padding_;
+    } while ((int)uVar7 < iVar5);
   }
-  iVar2 = local_10;
-  pphVar1 = local_18;
-  local_20 = iVar6;
+  iVar1 = local_10;
+  p = local_18;
+  local_20 = iVar5;
   if (local_18 == local_28) {
     local_20 = 0;
   }
-  phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar3 == (hkMemoryRouter *)0x0) {
-    phVar3 = hkMemoryRouter::s_fallbackRouter;
+  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar2 == (hkMemoryRouter *)0x0) {
+    phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar8 = iVar2 * 8 + 0x7fU & 0xffffff80;
-  if ((((phVar3->m_stack).m_slabSize < (int)uVar8) ||
-      ((void *)((longlong)(int)uVar8 + (longlong)pphVar1) != (phVar3->m_stack).m_cur)) ||
-     ((phVar3->m_stack).m_firstNonLifoEnd == pphVar1)) {
-    hkLifoAllocator::slowBlockFree(&phVar3->m_stack,pphVar1,uVar8);
+  uVar7 = iVar1 * 8 + 0x7fU & 0xffffff80;
+  if ((((phVar2->m_stack).m_slabSize < (int)uVar7) ||
+      ((void *)((longlong)(int)uVar7 + (longlong)p) != (phVar2->m_stack).m_cur)) ||
+     ((phVar2->m_stack).m_firstNonLifoEnd == p)) {
+    hkLifoAllocator::slowBlockFree(&phVar2->m_stack,p,uVar7);
   }
   else {
-    (phVar3->m_stack).m_cur = pphVar1;
+    (phVar2->m_stack).m_cur = p;
   }
   this_00 = hkMemHeapAllocator();
   local_20 = 0;
   if (-1 < (int)local_1c) {
     hkMemoryAllocator::bufFree2(this_00,local_28,8,local_1c & 0x3fffffff);
   }
-  return phVar5;
+  return phVar4;
 }
 
 
@@ -819,25 +822,26 @@ hkDefaultCompoundMeshShape::createTransformIndexedShape
 
 hkDefaultCompoundMeshBody * __thiscall
 hkDefaultCompoundMeshBody::hkDefaultCompoundMeshBody
-          (hkDefaultCompoundMeshBody *this,hkMeshSystem *param_1,hkDefaultCompoundMeshShape *param_2
-          ,hkMatrix4Impl<float> *param_3,hkIndexedTransformSetCinfo *param_4)
+          (hkDefaultCompoundMeshBody *this,hkMeshSystem *meshSystem,
+          hkDefaultCompoundMeshShape *shape,hkMatrix4Impl<float> *transform,
+          hkIndexedTransformSetCinfo *transformSetCinfo)
 
 {
-  int iVar1;
-  uint uVar2;
-  longlong lVar3;
-  uint uVar4;
-  ulong64 uVar5;
-  hkMemoryRouter *phVar6;
-  hkIndexedTransformSet *phVar7;
-  hkIndexedTransformSet *phVar8;
-  hkMemoryAllocator *phVar9;
-  undefined8 uVar10;
-  uint uVar11;
-  hkIndexedTransformSet *phVar12;
+  int numMatrices;
+  uint uVar1;
+  longlong lVar2;
+  uint numElem;
+  ulong64 uVar3;
+  hkMemoryRouter *phVar4;
+  hkIndexedTransformSet *phVar5;
+  hkIndexedTransformSet *phVar6;
+  hkMemoryAllocator *mem;
+  undefined8 uVar7;
+  uint uVar8;
+  hkIndexedTransformSet *phVar9;
   hkIndexedTransformSetCinfo local_68;
   
-  phVar12 = (hkIndexedTransformSet *)0x0;
+  phVar9 = (hkIndexedTransformSet *)0x0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
   *(undefined ***)this = vftable;
@@ -845,101 +849,101 @@ hkDefaultCompoundMeshBody::hkDefaultCompoundMeshBody
   *(undefined4 *)&(this->m_bodies).field_0x8 = 0;
   *(undefined4 *)&(this->m_bodies).field_0xc = 0x80000000;
   (this->m_transformSet).m_ptr = (hkIndexedTransformSet *)0x0;
-  uVar5 = (param_3->m_col0).m_quad.m128_u64[1];
-  (this->m_transform).m_col0.m_quad.m128_u64[0] = (param_3->m_col0).m_quad.m128_u64[0];
-  (this->m_transform).m_col0.m_quad.m128_u64[1] = uVar5;
-  uVar5 = (param_3->m_col1).m_quad.m128_u64[1];
-  (this->m_transform).m_col1.m_quad.m128_u64[0] = (param_3->m_col1).m_quad.m128_u64[0];
-  (this->m_transform).m_col1.m_quad.m128_u64[1] = uVar5;
-  uVar5 = (param_3->m_col2).m_quad.m128_u64[1];
-  (this->m_transform).m_col2.m_quad.m128_u64[0] = (param_3->m_col2).m_quad.m128_u64[0];
-  (this->m_transform).m_col2.m_quad.m128_u64[1] = uVar5;
-  uVar5 = (param_3->m_col3).m_quad.m128_u64[1];
-  (this->m_transform).m_col3.m_quad.m128_u64[0] = (param_3->m_col3).m_quad.m128_u64[0];
-  (this->m_transform).m_col3.m_quad.m128_u64[1] = uVar5;
-  if (param_4 == (hkIndexedTransformSetCinfo *)0x0) {
-    if (*(int *)&(param_2->m_defaultChildTransforms).field_0x8 != 0) {
+  uVar3 = (transform->m_col0).m_quad.m128_u64[1];
+  (this->m_transform).m_col0.m_quad.m128_u64[0] = (transform->m_col0).m_quad.m128_u64[0];
+  (this->m_transform).m_col0.m_quad.m128_u64[1] = uVar3;
+  uVar3 = (transform->m_col1).m_quad.m128_u64[1];
+  (this->m_transform).m_col1.m_quad.m128_u64[0] = (transform->m_col1).m_quad.m128_u64[0];
+  (this->m_transform).m_col1.m_quad.m128_u64[1] = uVar3;
+  uVar3 = (transform->m_col2).m_quad.m128_u64[1];
+  (this->m_transform).m_col2.m_quad.m128_u64[0] = (transform->m_col2).m_quad.m128_u64[0];
+  (this->m_transform).m_col2.m_quad.m128_u64[1] = uVar3;
+  uVar3 = (transform->m_col3).m_quad.m128_u64[1];
+  (this->m_transform).m_col3.m_quad.m128_u64[0] = (transform->m_col3).m_quad.m128_u64[0];
+  (this->m_transform).m_col3.m_quad.m128_u64[1] = uVar3;
+  if (transformSetCinfo == (hkIndexedTransformSetCinfo *)0x0) {
+    if (*(int *)&(shape->m_defaultChildTransforms).field_0x8 != 0) {
       hkIndexedTransformSetCinfo::hkIndexedTransformSetCinfo(&local_68);
-      local_68.m_matrices = *(hkMatrix4Impl<float> **)&param_2->m_defaultChildTransforms;
-      local_68.m_numMatrices = *(int *)&(param_2->m_defaultChildTransforms).field_0x8;
+      local_68.m_matrices = *(hkMatrix4Impl<float> **)&shape->m_defaultChildTransforms;
+      local_68.m_numMatrices = *(int *)&(shape->m_defaultChildTransforms).field_0x8;
       local_68.m_inverseMatrices = (hkMatrix4Impl<float> *)0x0;
       local_68.m_allTransformsAreAffine.m_bool = '\0';
-      phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar6 == (hkMemoryRouter *)0x0) {
-        phVar6 = hkMemoryRouter::s_fallbackRouter;
+      phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar4 == (hkMemoryRouter *)0x0) {
+        phVar4 = hkMemoryRouter::s_fallbackRouter;
       }
-      phVar7 = (hkIndexedTransformSet *)
-               (**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x70);
-      phVar8 = phVar12;
-      if (phVar7 != (hkIndexedTransformSet *)0x0) {
-        phVar8 = hkIndexedTransformSet::hkIndexedTransformSet(phVar7,&local_68);
+      phVar5 = (hkIndexedTransformSet *)
+               (**(code **)((longlong)*phVar4->m_heap + 8))(phVar4->m_heap,0x70);
+      phVar6 = phVar9;
+      if (phVar5 != (hkIndexedTransformSet *)0x0) {
+        phVar6 = hkIndexedTransformSet::hkIndexedTransformSet(phVar5,&local_68);
       }
-      if (phVar8 != (hkIndexedTransformSet *)0x0) {
-        hkReferencedObject::addReference((hkReferencedObject *)phVar8);
+      if (phVar6 != (hkIndexedTransformSet *)0x0) {
+        hkReferencedObject::addReference((hkReferencedObject *)phVar6);
       }
-      phVar7 = (this->m_transformSet).m_ptr;
-      if (phVar7 != (hkIndexedTransformSet *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar7);
+      phVar5 = (this->m_transformSet).m_ptr;
+      if (phVar5 != (hkIndexedTransformSet *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar5);
       }
-      (this->m_transformSet).m_ptr = phVar8;
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar8);
+      (this->m_transformSet).m_ptr = phVar6;
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar6);
     }
   }
   else {
-    phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar6 == (hkMemoryRouter *)0x0) {
-      phVar6 = hkMemoryRouter::s_fallbackRouter;
+    phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar4 == (hkMemoryRouter *)0x0) {
+      phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar7 = (hkIndexedTransformSet *)(**(code **)((longlong)*phVar6->m_heap + 8))();
-    phVar8 = phVar12;
-    if (phVar7 != (hkIndexedTransformSet *)0x0) {
-      phVar8 = hkIndexedTransformSet::hkIndexedTransformSet(phVar7,param_4);
+    phVar5 = (hkIndexedTransformSet *)(**(code **)((longlong)*phVar4->m_heap + 8))();
+    phVar6 = phVar9;
+    if (phVar5 != (hkIndexedTransformSet *)0x0) {
+      phVar6 = hkIndexedTransformSet::hkIndexedTransformSet(phVar5,transformSetCinfo);
     }
-    if (phVar8 != (hkIndexedTransformSet *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)phVar8);
+    if (phVar6 != (hkIndexedTransformSet *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)phVar6);
     }
-    phVar7 = (this->m_transformSet).m_ptr;
-    if (phVar7 != (hkIndexedTransformSet *)0x0) {
-      hkReferencedObject::removeReference((hkReferencedObject *)phVar7);
+    phVar5 = (this->m_transformSet).m_ptr;
+    if (phVar5 != (hkIndexedTransformSet *)0x0) {
+      hkReferencedObject::removeReference((hkReferencedObject *)phVar5);
     }
-    (this->m_transformSet).m_ptr = phVar8;
-    hkReferencedObject::removeReference((hkReferencedObject *)phVar8);
-    iVar1 = *(int *)&(param_2->m_defaultChildTransforms).field_0x8;
-    if (iVar1 == param_4->m_numMatrices) {
+    (this->m_transformSet).m_ptr = phVar6;
+    hkReferencedObject::removeReference((hkReferencedObject *)phVar6);
+    numMatrices = *(int *)&(shape->m_defaultChildTransforms).field_0x8;
+    if (numMatrices == transformSetCinfo->m_numMatrices) {
       hkIndexedTransformSet::setMatrices
                 ((this->m_transformSet).m_ptr,0,
-                 *(hkMatrix4Impl<float> **)&param_2->m_defaultChildTransforms,iVar1);
+                 *(hkMatrix4Impl<float> **)&shape->m_defaultChildTransforms,numMatrices);
     }
   }
-  this->m_shape = param_2;
-  hkReferencedObject::addReference((hkReferencedObject *)param_2);
-  uVar2 = *(uint *)&(param_2->m_shapes).field_0x8;
-  phVar9 = hkMemHeapAllocator();
-  uVar11 = *(uint *)&(this->m_bodies).field_0xc & 0x3fffffff;
-  if ((int)uVar11 < (int)uVar2) {
-    uVar11 = uVar11 * 2;
-    if (0x3ffffffe < uVar11) {
-      uVar11 = 0x3ffffffe;
+  this->m_shape = shape;
+  hkReferencedObject::addReference((hkReferencedObject *)shape);
+  uVar1 = *(uint *)&(shape->m_shapes).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_bodies).field_0xc & 0x3fffffff;
+  if ((int)uVar8 < (int)uVar1) {
+    uVar8 = uVar8 * 2;
+    if (0x3ffffffe < uVar8) {
+      uVar8 = 0x3ffffffe;
     }
-    uVar4 = uVar2;
-    if ((int)uVar2 < (int)uVar11) {
-      uVar4 = uVar11;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar8) {
+      numElem = uVar8;
     }
-    hkArrayUtil::_reserve(phVar9,&this->m_bodies,uVar4,8);
+    hkArrayUtil::_reserve(mem,&this->m_bodies,numElem,8);
   }
-  *(uint *)&(this->m_bodies).field_0x8 = uVar2;
-  if (0 < (int)uVar2) {
+  *(uint *)&(this->m_bodies).field_0x8 = uVar1;
+  if (0 < (int)uVar1) {
     do {
-      lVar3 = *(longlong *)(*(longlong *)&param_2->m_shapes + (longlong)phVar12 * 8);
-      if (lVar3 == 0) {
-        *(undefined8 *)(*(longlong *)&this->m_bodies + (longlong)phVar12 * 8) = 0;
+      lVar2 = *(longlong *)(*(longlong *)&shape->m_shapes + (longlong)phVar9 * 8);
+      if (lVar2 == 0) {
+        *(undefined8 *)(*(longlong *)&this->m_bodies + (longlong)phVar9 * 8) = 0;
       }
       else {
-        uVar10 = (**(code **)(*(longlong *)param_1 + 0x38))(param_1,lVar3,param_3,0);
-        *(undefined8 *)(*(longlong *)&this->m_bodies + (longlong)phVar12 * 8) = uVar10;
+        uVar7 = (**(code **)(*(longlong *)meshSystem + 0x38))(meshSystem,lVar2,transform,0);
+        *(undefined8 *)(*(longlong *)&this->m_bodies + (longlong)phVar9 * 8) = uVar7;
       }
-      phVar12 = (hkIndexedTransformSet *)((longlong)&phVar12->_padding_ + 1);
-    } while ((longlong)phVar12 < (longlong)(int)uVar2);
+      phVar9 = (hkIndexedTransformSet *)((longlong)&phVar9->_padding_ + 1);
+    } while ((longlong)phVar9 < (longlong)(int)uVar1);
   }
   this->m_transformIsDirty = '\x01';
   this->m_transformSetUpdated = '\x01';
@@ -1006,22 +1010,22 @@ hkMeshShape * __thiscall hkDefaultCompoundMeshBody::getMeshShape(hkDefaultCompou
 
 void __thiscall
 hkDefaultCompoundMeshBody::setTransform
-          (hkDefaultCompoundMeshBody *this,hkMatrix4Impl<float> *param_1)
+          (hkDefaultCompoundMeshBody *this,hkMatrix4Impl<float> *transform)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_col0).m_quad.m128_u64[1];
-  (this->m_transform).m_col0.m_quad.m128_u64[0] = (param_1->m_col0).m_quad.m128_u64[0];
+  uVar1 = (transform->m_col0).m_quad.m128_u64[1];
+  (this->m_transform).m_col0.m_quad.m128_u64[0] = (transform->m_col0).m_quad.m128_u64[0];
   (this->m_transform).m_col0.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_col1).m_quad.m128_u64[1];
-  (this->m_transform).m_col1.m_quad.m128_u64[0] = (param_1->m_col1).m_quad.m128_u64[0];
+  uVar1 = (transform->m_col1).m_quad.m128_u64[1];
+  (this->m_transform).m_col1.m_quad.m128_u64[0] = (transform->m_col1).m_quad.m128_u64[0];
   (this->m_transform).m_col1.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_col2).m_quad.m128_u64[1];
-  (this->m_transform).m_col2.m_quad.m128_u64[0] = (param_1->m_col2).m_quad.m128_u64[0];
+  uVar1 = (transform->m_col2).m_quad.m128_u64[1];
+  (this->m_transform).m_col2.m_quad.m128_u64[0] = (transform->m_col2).m_quad.m128_u64[0];
   (this->m_transform).m_col2.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_col3).m_quad.m128_u64[1];
-  (this->m_transform).m_col3.m_quad.m128_u64[0] = (param_1->m_col3).m_quad.m128_u64[0];
+  uVar1 = (transform->m_col3).m_quad.m128_u64[1];
+  (this->m_transform).m_col3.m_quad.m128_u64[0] = (transform->m_col3).m_quad.m128_u64[0];
   (this->m_transform).m_col3.m_quad.m128_u64[1] = uVar1;
   (this->m_transformIsDirty).m_bool = '\x01';
   return;
@@ -1032,23 +1036,23 @@ hkDefaultCompoundMeshBody::setTransform
 
 void __thiscall
 hkDefaultCompoundMeshBody::getTransform
-          (hkDefaultCompoundMeshBody *this,hkMatrix4Impl<float> *param_1)
+          (hkDefaultCompoundMeshBody *this,hkMatrix4Impl<float> *transform)
 
 {
   ulong64 uVar1;
   
   uVar1 = (this->m_transform).m_col0.m_quad.m128_u64[1];
-  (param_1->m_col0).m_quad.m128_u64[0] = (this->m_transform).m_col0.m_quad.m128_u64[0];
-  (param_1->m_col0).m_quad.m128_u64[1] = uVar1;
+  (transform->m_col0).m_quad.m128_u64[0] = (this->m_transform).m_col0.m_quad.m128_u64[0];
+  (transform->m_col0).m_quad.m128_u64[1] = uVar1;
   uVar1 = (this->m_transform).m_col1.m_quad.m128_u64[1];
-  (param_1->m_col1).m_quad.m128_u64[0] = (this->m_transform).m_col1.m_quad.m128_u64[0];
-  (param_1->m_col1).m_quad.m128_u64[1] = uVar1;
+  (transform->m_col1).m_quad.m128_u64[0] = (this->m_transform).m_col1.m_quad.m128_u64[0];
+  (transform->m_col1).m_quad.m128_u64[1] = uVar1;
   uVar1 = (this->m_transform).m_col2.m_quad.m128_u64[1];
-  (param_1->m_col2).m_quad.m128_u64[0] = (this->m_transform).m_col2.m_quad.m128_u64[0];
-  (param_1->m_col2).m_quad.m128_u64[1] = uVar1;
+  (transform->m_col2).m_quad.m128_u64[0] = (this->m_transform).m_col2.m_quad.m128_u64[0];
+  (transform->m_col2).m_quad.m128_u64[1] = uVar1;
   uVar1 = (this->m_transform).m_col3.m_quad.m128_u64[1];
-  (param_1->m_col3).m_quad.m128_u64[0] = (this->m_transform).m_col3.m_quad.m128_u64[0];
-  (param_1->m_col3).m_quad.m128_u64[1] = uVar1;
+  (transform->m_col3).m_quad.m128_u64[0] = (this->m_transform).m_col3.m_quad.m128_u64[0];
+  (transform->m_col3).m_quad.m128_u64[1] = uVar1;
   return;
 }
 
@@ -1056,7 +1060,7 @@ hkDefaultCompoundMeshBody::getTransform
 // 142DF4EB0  setPickingData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/default/hkdefaultcompoundmeshshape.cpp:282)
 
 hkResult __thiscall
-hkDefaultCompoundMeshBody::setPickingData(hkDefaultCompoundMeshBody *this,int param_1,void *param_2)
+hkDefaultCompoundMeshBody::setPickingData(hkDefaultCompoundMeshBody *this,int id,void *data)
 
 {
   longlong *plVar1;
@@ -1071,23 +1075,23 @@ hkDefaultCompoundMeshBody::setPickingData(hkDefaultCompoundMeshBody *this,int pa
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->m_bodies + lVar2 * 8);
       if ((plVar1 != (longlong *)0x0) &&
-         ((**(code **)(*plVar1 + 0x78))(plVar1,local_res8,(ulonglong)param_2 & 0xffffffff),
+         ((**(code **)(*plVar1 + 0x78))(plVar1,local_res8,(ulonglong)data & 0xffffffff),
          local_res8[0] < 0)) {
-        *(int *)CONCAT44(in_register_00000014,param_1) = local_res8[0];
-        return (hkResult)param_1;
+        *(int *)CONCAT44(in_register_00000014,id) = local_res8[0];
+        return (hkResult)id;
       }
       lVar2 = lVar2 + 1;
     } while (lVar2 < lVar3);
   }
-  *(int *)CONCAT44(in_register_00000014,param_1) = 0;
-  return (hkResult)param_1;
+  *(int *)CONCAT44(in_register_00000014,id) = 0;
+  return (hkResult)id;
 }
 
 
 // 142DF4D00  getVertexBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/default/hkdefaultcompoundmeshshape.cpp:300)
 
 hkMeshVertexBuffer * __thiscall
-hkDefaultCompoundMeshBody::getVertexBuffer(hkDefaultCompoundMeshBody *this,int param_1)
+hkDefaultCompoundMeshBody::getVertexBuffer(hkDefaultCompoundMeshBody *this,int sectionIndex)
 
 {
   longlong lVar1;
@@ -1096,11 +1100,13 @@ hkDefaultCompoundMeshBody::getVertexBuffer(hkDefaultCompoundMeshBody *this,int p
   
   lVar1 = *(longlong *)&this->m_shape->m_sections;
   plVar2 = *(longlong **)
-            (*(longlong *)&this->m_bodies + (longlong)*(int *)(lVar1 + (longlong)param_1 * 8) * 8);
+            (*(longlong *)&this->m_bodies +
+            (longlong)*(int *)(lVar1 + (longlong)sectionIndex * 8) * 8);
                     /* WARNING: Could not recover jumptable at 0x000142df4d22. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   phVar3 = (hkMeshVertexBuffer *)
-           (**(code **)(*plVar2 + 0x30))(plVar2,*(undefined4 *)(lVar1 + (longlong)param_1 * 8 + 4));
+           (**(code **)(*plVar2 + 0x30))
+                     (plVar2,*(undefined4 *)(lVar1 + (longlong)sectionIndex * 8 + 4));
   return phVar3;
 }
 
@@ -1117,43 +1123,43 @@ void __thiscall hkDefaultCompoundMeshBody::completeUpdate(hkDefaultCompoundMeshB
   hkMemoryRouter *phVar3;
   hkMemoryAllocator *this_00;
   hkIndexedTransformSet *this_01;
-  uint uVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  uint uVar7;
-  longlong lVar8;
-  ulonglong uVar9;
-  void *pvVar10;
+  uint numBytes;
+  ulonglong uVar4;
+  longlong lVar5;
+  uint uVar6;
+  longlong lVar7;
+  ulonglong uVar8;
+  void *pvVar9;
   void *local_38;
   undefined4 local_30;
   uint local_2c;
   void *local_28;
   uint local_20;
   
-  uVar7 = *(uint *)&(this->m_bodies).field_0x8;
-  lVar8 = (longlong)(int)uVar7;
+  uVar6 = *(uint *)&(this->m_bodies).field_0x8;
+  lVar7 = (longlong)(int)uVar6;
   this_01 = (this->m_transformSet).m_ptr;
   if (this_01 == (hkIndexedTransformSet *)0x0) {
-    if (0 < (int)uVar7) {
-      lVar6 = 0;
+    if (0 < (int)uVar6) {
+      lVar5 = 0;
       do {
-        plVar2 = *(longlong **)(*(longlong *)&this->m_bodies + lVar6 * 8);
+        plVar2 = *(longlong **)(*(longlong *)&this->m_bodies + lVar5 * 8);
         if (plVar2 != (longlong *)0x0) {
           (**(code **)(*plVar2 + 0x28))(plVar2,&this->m_transform);
           (**(code **)(*plVar2 + 0x88))(plVar2);
         }
-        lVar6 = lVar6 + 1;
-      } while (lVar6 < lVar8);
+        lVar5 = lVar5 + 1;
+      } while (lVar5 < lVar7);
     }
     (this->m_transformIsDirty).m_bool = '\0';
   }
   else if (((this->m_transformIsDirty).m_bool != '\0') ||
           ((this->m_transformSetUpdated).m_bool != '\0')) {
-    uVar5 = 0;
+    uVar4 = 0;
     local_38 = (void *)0x0;
     local_30 = 0;
-    local_20 = uVar7;
-    if (uVar7 == 0) {
+    local_20 = uVar6;
+    if (uVar6 == 0) {
       local_38 = (void *)0x0;
     }
     else {
@@ -1161,38 +1167,38 @@ void __thiscall hkDefaultCompoundMeshBody::completeUpdate(hkDefaultCompoundMeshB
       if (phVar3 == (hkMemoryRouter *)0x0) {
         phVar3 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar4 = uVar7 * 0x40 + 0x7f & 0xffffff80;
+      numBytes = uVar6 * 0x40 + 0x7f & 0xffffff80;
       pvVar1 = (phVar3->m_stack).m_cur;
-      pvVar10 = (void *)((longlong)(int)uVar4 + (longlong)pvVar1);
-      if (((phVar3->m_stack).m_slabSize < (int)uVar4) || ((phVar3->m_stack).m_end < pvVar10)) {
-        local_38 = hkLifoAllocator::allocateFromNewSlab(&phVar3->m_stack,uVar4);
+      pvVar9 = (void *)((longlong)(int)numBytes + (longlong)pvVar1);
+      if (((phVar3->m_stack).m_slabSize < (int)numBytes) || ((phVar3->m_stack).m_end < pvVar9)) {
+        local_38 = hkLifoAllocator::allocateFromNewSlab(&phVar3->m_stack,numBytes);
         this_01 = (this->m_transformSet).m_ptr;
       }
       else {
-        (phVar3->m_stack).m_cur = pvVar10;
+        (phVar3->m_stack).m_cur = pvVar9;
         this_01 = (this->m_transformSet).m_ptr;
         local_38 = pvVar1;
       }
     }
-    local_2c = uVar7 | 0x80000000;
+    local_2c = uVar6 | 0x80000000;
     local_28 = local_38;
     hkIndexedTransformSet::calculateMatrices
               (this_01,&this->m_transform,
                (hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_38);
-    uVar9 = uVar5;
-    if (0 < lVar8) {
+    uVar8 = uVar4;
+    if (0 < lVar7) {
       do {
-        plVar2 = *(longlong **)(*(longlong *)&this->m_bodies + uVar9 * 8);
+        plVar2 = *(longlong **)(*(longlong *)&this->m_bodies + uVar8 * 8);
         if (plVar2 != (longlong *)0x0) {
           (**(code **)(*plVar2 + 0x28))
-                    (plVar2,(void *)((longlong)(int)uVar5 * 0x40 + (longlong)local_38));
+                    (plVar2,(void *)((longlong)(int)uVar4 * 0x40 + (longlong)local_38));
           (**(code **)(*plVar2 + 0x88))(plVar2);
         }
-        uVar5 = (ulonglong)((int)uVar5 + 1);
-        uVar9 = uVar9 + 1;
-      } while ((longlong)uVar9 < lVar8);
+        uVar4 = (ulonglong)((int)uVar4 + 1);
+        uVar8 = uVar8 + 1;
+      } while ((longlong)uVar8 < lVar7);
     }
-    uVar7 = local_20;
+    uVar6 = local_20;
     pvVar1 = local_28;
     this->m_transformIsDirty = '\0';
     this->m_transformSetUpdated = '\0';
@@ -1203,11 +1209,11 @@ void __thiscall hkDefaultCompoundMeshBody::completeUpdate(hkDefaultCompoundMeshB
     if (phVar3 == (hkMemoryRouter *)0x0) {
       phVar3 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar7 = uVar7 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar3->m_stack).m_slabSize < (int)uVar7) ||
-        ((void *)((longlong)(int)uVar7 + (longlong)pvVar1) != (phVar3->m_stack).m_cur)) ||
+    uVar6 = uVar6 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar3->m_stack).m_slabSize < (int)uVar6) ||
+        ((void *)((longlong)(int)uVar6 + (longlong)pvVar1) != (phVar3->m_stack).m_cur)) ||
        ((phVar3->m_stack).m_firstNonLifoEnd == pvVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar3->m_stack,pvVar1,uVar7);
+      hkLifoAllocator::slowBlockFree(&phVar3->m_stack,pvVar1,uVar6);
     }
     else {
       (phVar3->m_stack).m_cur = pvVar1;
@@ -1229,7 +1235,7 @@ void __thiscall hkDefaultCompoundMeshBody::completeUpdate(hkDefaultCompoundMeshB
 
 void __thiscall
 hkDefaultCompoundMeshBody::completeUpdate
-          (hkDefaultCompoundMeshBody *this,hkMatrix4Impl<float> *param_1)
+          (hkDefaultCompoundMeshBody *this,hkMatrix4Impl<float> *transform)
 
 {
   void *pvVar1;
@@ -1237,41 +1243,41 @@ hkDefaultCompoundMeshBody::completeUpdate
   hkMemoryRouter *phVar3;
   hkMemoryAllocator *this_00;
   hkIndexedTransformSet *this_01;
-  uint uVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  uint uVar7;
-  longlong lVar8;
-  ulonglong uVar9;
-  void *pvVar10;
+  uint numBytes;
+  ulonglong uVar4;
+  longlong lVar5;
+  uint uVar6;
+  longlong lVar7;
+  ulonglong uVar8;
+  void *pvVar9;
   void *local_28;
   undefined4 local_20;
   uint local_1c;
   void *local_18;
   uint local_10;
   
-  uVar7 = *(uint *)&(this->m_bodies).field_0x8;
-  lVar8 = (longlong)(int)uVar7;
+  uVar6 = *(uint *)&(this->m_bodies).field_0x8;
+  lVar7 = (longlong)(int)uVar6;
   this_01 = (this->m_transformSet).m_ptr;
   if (this_01 == (hkIndexedTransformSet *)0x0) {
-    if (0 < (int)uVar7) {
-      lVar6 = 0;
+    if (0 < (int)uVar6) {
+      lVar5 = 0;
       do {
-        plVar2 = *(longlong **)(*(longlong *)&this->m_bodies + lVar6 * 8);
+        plVar2 = *(longlong **)(*(longlong *)&this->m_bodies + lVar5 * 8);
         if (plVar2 != (longlong *)0x0) {
-          (**(code **)(*plVar2 + 0x80))(plVar2,param_1);
+          (**(code **)(*plVar2 + 0x80))(plVar2,transform);
         }
-        lVar6 = lVar6 + 1;
-      } while (lVar6 < lVar8);
+        lVar5 = lVar5 + 1;
+      } while (lVar5 < lVar7);
     }
     (this->m_transformIsDirty).m_bool = '\0';
   }
   else {
-    uVar5 = 0;
+    uVar4 = 0;
     local_28 = (void *)0x0;
     local_20 = 0;
-    local_10 = uVar7;
-    if (uVar7 == 0) {
+    local_10 = uVar6;
+    if (uVar6 == 0) {
       local_28 = (void *)0x0;
     }
     else {
@@ -1279,36 +1285,37 @@ hkDefaultCompoundMeshBody::completeUpdate
       if (phVar3 == (hkMemoryRouter *)0x0) {
         phVar3 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar4 = uVar7 * 0x40 + 0x7f & 0xffffff80;
+      numBytes = uVar6 * 0x40 + 0x7f & 0xffffff80;
       pvVar1 = (phVar3->m_stack).m_cur;
-      pvVar10 = (void *)((longlong)(int)uVar4 + (longlong)pvVar1);
-      if (((phVar3->m_stack).m_slabSize < (int)uVar4) || ((phVar3->m_stack).m_end < pvVar10)) {
-        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar3->m_stack,uVar4);
+      pvVar9 = (void *)((longlong)(int)numBytes + (longlong)pvVar1);
+      if (((phVar3->m_stack).m_slabSize < (int)numBytes) || ((phVar3->m_stack).m_end < pvVar9)) {
+        local_28 = hkLifoAllocator::allocateFromNewSlab(&phVar3->m_stack,numBytes);
         this_01 = (this->m_transformSet).m_ptr;
       }
       else {
-        (phVar3->m_stack).m_cur = pvVar10;
+        (phVar3->m_stack).m_cur = pvVar9;
         this_01 = (this->m_transformSet).m_ptr;
         local_28 = pvVar1;
       }
     }
-    local_1c = uVar7 | 0x80000000;
+    local_1c = uVar6 | 0x80000000;
     local_18 = local_28;
     hkIndexedTransformSet::calculateMatrices
-              (this_01,param_1,(hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_28);
-    uVar9 = uVar5;
-    if (0 < lVar8) {
+              (this_01,transform,(hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_28
+              );
+    uVar8 = uVar4;
+    if (0 < lVar7) {
       do {
-        plVar2 = *(longlong **)(*(longlong *)&this->m_bodies + uVar9 * 8);
+        plVar2 = *(longlong **)(*(longlong *)&this->m_bodies + uVar8 * 8);
         if (plVar2 != (longlong *)0x0) {
           (**(code **)(*plVar2 + 0x80))
-                    (plVar2,(void *)((longlong)(int)uVar5 * 0x40 + (longlong)local_28));
+                    (plVar2,(void *)((longlong)(int)uVar4 * 0x40 + (longlong)local_28));
         }
-        uVar5 = (ulonglong)((int)uVar5 + 1);
-        uVar9 = uVar9 + 1;
-      } while ((longlong)uVar9 < lVar8);
+        uVar4 = (ulonglong)((int)uVar4 + 1);
+        uVar8 = uVar8 + 1;
+      } while ((longlong)uVar8 < lVar7);
     }
-    uVar7 = local_10;
+    uVar6 = local_10;
     pvVar1 = local_18;
     if (local_18 == local_28) {
       local_20 = 0;
@@ -1318,11 +1325,11 @@ hkDefaultCompoundMeshBody::completeUpdate
     if (phVar3 == (hkMemoryRouter *)0x0) {
       phVar3 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar7 = uVar7 * 0x40 + 0x7f & 0xffffff80;
-    if ((((phVar3->m_stack).m_slabSize < (int)uVar7) ||
-        ((void *)((longlong)(int)uVar7 + (longlong)pvVar1) != (phVar3->m_stack).m_cur)) ||
+    uVar6 = uVar6 * 0x40 + 0x7f & 0xffffff80;
+    if ((((phVar3->m_stack).m_slabSize < (int)uVar6) ||
+        ((void *)((longlong)(int)uVar6 + (longlong)pvVar1) != (phVar3->m_stack).m_cur)) ||
        ((phVar3->m_stack).m_firstNonLifoEnd == pvVar1)) {
-      hkLifoAllocator::slowBlockFree(&phVar3->m_stack,pvVar1,uVar7);
+      hkLifoAllocator::slowBlockFree(&phVar3->m_stack,pvVar1,uVar6);
     }
     else {
       (phVar3->m_stack).m_cur = pvVar1;
@@ -1342,14 +1349,15 @@ hkDefaultCompoundMeshBody::completeUpdate
 
 void __thiscall
 hkDefaultCompoundMeshBody::setIndexedTransforms
-          (hkDefaultCompoundMeshBody *this,int param_1,hkMatrix4Impl<float> *param_2,int param_3)
+          (hkDefaultCompoundMeshBody *this,int startIndex,hkMatrix4Impl<float> *matrices,
+          int numMatrices)
 
 {
   hkIndexedTransformSet *this_00;
   
   this_00 = (this->m_transformSet).m_ptr;
   if (this_00 != (hkIndexedTransformSet *)0x0) {
-    hkIndexedTransformSet::setMatrices(this_00,param_1,param_2,param_3);
+    hkIndexedTransformSet::setMatrices(this_00,startIndex,matrices,numMatrices);
     (this->m_transformSetUpdated).m_bool = '\x01';
   }
   return;
@@ -1359,7 +1367,7 @@ hkDefaultCompoundMeshBody::setIndexedTransforms
 // 142DF3A70  addToSystem  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/default/hkdefaultcompoundmeshshape.cpp:393)
 
 void __thiscall
-hkDefaultCompoundMeshBody::addToSystem(hkDefaultCompoundMeshBody *this,hkMeshSystem *param_1)
+hkDefaultCompoundMeshBody::addToSystem(hkDefaultCompoundMeshBody *this,hkMeshSystem *meshSystem)
 
 {
   longlong lVar1;
@@ -1371,7 +1379,7 @@ hkDefaultCompoundMeshBody::addToSystem(hkDefaultCompoundMeshBody *this,hkMeshSys
     lVar1 = 0;
     do {
       if (*(longlong *)(*(longlong *)&this->m_bodies + lVar1 * 8) != 0) {
-        (**(code **)(*(longlong *)param_1 + 0x70))(param_1);
+        (**(code **)(*(longlong *)meshSystem + 0x70))(meshSystem);
       }
       lVar1 = lVar1 + 1;
     } while (lVar1 < lVar2);
@@ -1383,7 +1391,8 @@ hkDefaultCompoundMeshBody::addToSystem(hkDefaultCompoundMeshBody *this,hkMeshSys
 // 142DF4DE0  removeFromSystem  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/default/hkdefaultcompoundmeshshape.cpp:408)
 
 void __thiscall
-hkDefaultCompoundMeshBody::removeFromSystem(hkDefaultCompoundMeshBody *this,hkMeshSystem *param_1)
+hkDefaultCompoundMeshBody::removeFromSystem
+          (hkDefaultCompoundMeshBody *this,hkMeshSystem *meshSystem)
 
 {
   longlong lVar1;
@@ -1394,7 +1403,7 @@ hkDefaultCompoundMeshBody::removeFromSystem(hkDefaultCompoundMeshBody *this,hkMe
     lVar1 = 0;
     do {
       if (*(longlong *)(*(longlong *)&this->m_bodies + lVar1 * 8) != 0) {
-        (**(code **)(*(longlong *)param_1 + 0x78))(param_1);
+        (**(code **)(*(longlong *)meshSystem + 0x78))(meshSystem);
       }
       lVar1 = lVar1 + 1;
     } while (lVar1 < lVar2);
@@ -1407,14 +1416,15 @@ hkDefaultCompoundMeshBody::removeFromSystem(hkDefaultCompoundMeshBody *this,hkMe
 
 void __thiscall
 hkDefaultCompoundMeshBody::setIndexedInverseTransforms
-          (hkDefaultCompoundMeshBody *this,int param_1,hkMatrix4Impl<float> *param_2,int param_3)
+          (hkDefaultCompoundMeshBody *this,int startIndex,hkMatrix4Impl<float> *matrices,
+          int numMatrices)
 
 {
   hkIndexedTransformSet *this_00;
   
   this_00 = (this->m_transformSet).m_ptr;
   if (this_00 != (hkIndexedTransformSet *)0x0) {
-    hkIndexedTransformSet::setInverseMatrices(this_00,param_1,param_2,param_3);
+    hkIndexedTransformSet::setInverseMatrices(this_00,startIndex,matrices,numMatrices);
     (this->m_transformSetUpdated).m_bool = '\x01';
   }
   return;
@@ -1430,43 +1440,43 @@ void __thiscall hkDefaultCompoundMeshBody::ensureInverseTransforms(hkDefaultComp
   uint uVar1;
   int iVar2;
   hkIndexedTransformSet *phVar3;
-  uint uVar4;
-  int iVar5;
-  hkMemoryAllocator *phVar6;
-  __m128 *p_Var7;
-  uint uVar8;
-  longlong lVar9;
+  uint numElem;
+  int iVar4;
+  hkMemoryAllocator *mem;
+  __m128 *p_Var5;
+  uint uVar6;
+  longlong lVar7;
   
   phVar3 = (this->m_transformSet).m_ptr;
   if ((phVar3 != (hkIndexedTransformSet *)0x0) &&
      (uVar1 = *(uint *)&(phVar3->m_matrices).field_0x8,
      *(uint *)&(phVar3->m_inverseMatrices).field_0x8 != uVar1)) {
-    phVar6 = hkMemHeapAllocator();
-    uVar8 = *(uint *)&(phVar3->m_inverseMatrices).field_0xc & 0x3fffffff;
-    if ((int)uVar8 < (int)uVar1) {
-      uVar8 = uVar8 * 2;
-      if (0x3ffffffe < uVar8) {
-        uVar8 = 0x3ffffffe;
+    mem = hkMemHeapAllocator();
+    uVar6 = *(uint *)&(phVar3->m_inverseMatrices).field_0xc & 0x3fffffff;
+    if ((int)uVar6 < (int)uVar1) {
+      uVar6 = uVar6 * 2;
+      if (0x3ffffffe < uVar6) {
+        uVar6 = 0x3ffffffe;
       }
-      uVar4 = uVar1;
-      if ((int)uVar1 < (int)uVar8) {
-        uVar4 = uVar8;
+      numElem = uVar1;
+      if ((int)uVar1 < (int)uVar6) {
+        numElem = uVar6;
       }
-      hkArrayUtil::_reserve(phVar6,&phVar3->m_inverseMatrices,uVar4,0x40);
+      hkArrayUtil::_reserve(mem,&phVar3->m_inverseMatrices,numElem,0x40);
     }
     iVar2 = *(int *)&(phVar3->m_inverseMatrices).field_0x8;
-    iVar5 = uVar1 - iVar2;
-    lVar9 = (longlong)iVar5;
-    if (0 < iVar5) {
-      p_Var7 = (__m128 *)((longlong)iVar2 * 0x40 + *(longlong *)&phVar3->m_inverseMatrices + 0x20);
+    iVar4 = uVar1 - iVar2;
+    lVar7 = (longlong)iVar4;
+    if (0 < iVar4) {
+      p_Var5 = (__m128 *)((longlong)iVar2 * 0x40 + *(longlong *)&phVar3->m_inverseMatrices + 0x20);
       do {
-        p_Var7[-2] = g_vectorfConstants[0x20];
-        p_Var7[-1] = g_vectorfConstants[0x21];
-        *p_Var7 = g_vectorfConstants[0x22];
-        p_Var7[1] = g_vectorfConstants[0x23];
-        lVar9 = lVar9 + -1;
-        p_Var7 = p_Var7 + 4;
-      } while (lVar9 != 0);
+        p_Var5[-2] = g_vectorfConstants[0x20];
+        p_Var5[-1] = g_vectorfConstants[0x21];
+        *p_Var5 = g_vectorfConstants[0x22];
+        p_Var5[1] = g_vectorfConstants[0x23];
+        lVar7 = lVar7 + -1;
+        p_Var5 = p_Var5 + 4;
+      } while (lVar7 != 0);
     }
     *(uint *)&(phVar3->m_inverseMatrices).field_0x8 = uVar1;
   }

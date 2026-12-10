@@ -24,28 +24,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 RadialMenuOptions * __cdecl
-LUI_LUIElement_AllocateCustomElementData<RadialMenuOptions>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<RadialMenuOptions>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   RadialMenuOptions *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x100);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x100);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x100);
   return _Dst;
 }
@@ -61,15 +61,15 @@ LUI_LUIElement_AllocateCustomElementData<RadialMenuOptions>(LUIElement *param_1,
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 RadialMenuOptions * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<RadialMenuOptions>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<RadialMenuOptions>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -82,25 +82,25 @@ LUI_LUIElement_RetrieveCustomElementData<RadialMenuOptions>(LUIElement *param_1,
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-RadialMenuOptions * __cdecl LUIElement_RadialMenu_GetData(LUIElement *param_1,lua_State *param_2)
+RadialMenuOptions * __cdecl LUIElement_RadialMenu_GetData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1 == (LUIElement *)0x0) {
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                        ,0x68,ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_2 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                        ,0x69,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -134,8 +134,8 @@ RadialMenuOptions * __cdecl LUIElement_RadialMenu_GetData(LUIElement *param_1,lu
 
 void __cdecl
 LUIElement_RadialMenu_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   LUIElement *pLVar1;
@@ -159,9 +159,9 @@ LUIElement_RadialMenu_Layout
   float local_94 [27];
   
   auVar16._4_60_ = in_register_00001284;
-  auVar16._0_4_ = param_3;
+  auVar16._0_4_ = unitScale;
   auVar16 = ZEXT1664(auVar16._0_16_);
-  pRVar5 = LUIElement_RadialMenu_GetData(param_2,param_5);
+  pRVar5 = LUIElement_RadialMenu_GetData(element,luaVM);
   if (pRVar5 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
@@ -169,8 +169,8 @@ LUIElement_RadialMenu_Layout
   }
   bVar4 = Com_FrontEnd_IsInFrontEnd();
   if ((!bVar4) &&
-     (pcVar6 = CG_GetLocalClientGlobals(param_1), pdVar3 = DVARINT_cg_radialMenu_deactivationDelay,
-     pRVar5->deactivateTime != -1)) {
+     (pcVar6 = CG_GetLocalClientGlobals(localClientNum),
+     pdVar3 = DVARINT_cg_radialMenu_deactivationDelay, pRVar5->deactivateTime != -1)) {
     if (pRVar5->selectedItem != -1) {
       if (DVARINT_cg_radialMenu_deactivationDelay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -181,7 +181,7 @@ LUIElement_RadialMenu_Layout
       Dvar_CheckFrontendServerThread(DVARINT_cg_radialMenu_deactivationDelay);
       if (pcVar6->time <= (pdVar3->current).integer + pRVar5->deactivateTime) goto LAB_140b4e737;
     }
-    CL_Keys_RemoveCatcher(param_1,-0x101);
+    CL_Keys_RemoveCatcher(localClientNum,-0x101);
     pRVar5->deactivateTime = -1;
   }
 LAB_140b4e737:
@@ -225,7 +225,7 @@ LAB_140b4e737:
     if (pRVar5->drawCircleInCode == false) {
       (pRVar5->arrow->currentAnimationState).zRot = -pRVar5->arrowRotation;
     }
-    LUIElement_DefaultLayout(param_1,param_2,fVar10,param_4,param_5);
+    LUIElement_DefaultLayout(localClientNum,element,fVar10,deltaTime,luaVM);
   }
   return;
 }
@@ -235,17 +235,17 @@ LAB_140b4e737:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-clientUIActive_t * __cdecl CL_GetLocalClientUIGlobals(LocalClientNum_t param_1)
+clientUIActive_t * __cdecl CL_GetLocalClientUIGlobals(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return clientUIActives + (int)param_1;
+  return clientUIActives + (int)localClientNum;
 }
 
 
@@ -260,30 +260,30 @@ clientUIActive_t * __cdecl CL_GetLocalClientUIGlobals(LocalClientNum_t param_1)
 
 void __cdecl
 LUIElement_RadialMenu_SelectionChanged
-          (LUIElement *param_1,RadialMenuOptions *param_2,lua_State *param_3,int param_4)
+          (LUIElement *radialMenu,RadialMenuOptions *radialMenuData,lua_State *luaVM,int index)
 
 {
   bool bVar1;
-  int iVar2;
+  int errorCode;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_3);
+  bVar1 = LUI_ElementHasWeakTableEntry(radialMenu,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                        ,0xb9,ASSERT_TYPE_ASSERT,
                        "(LUI_ElementHasWeakTableEntry( radialMenu, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_3);
-  lua_getfield(param_3,-1,"_functionRefs");
-  lua_rawgeti(param_3,-1,param_2->selectionChangedFunction);
-  lua_remove(param_3,-2);
-  lua_remove(param_3,-2);
-  lua_pushnumber(param_3,(double)param_4);
-  iVar2 = LuaShared_PCall(param_3,1,0);
-  if (iVar2 != 0) {
+  LUI_PutElementOnTopOfStack(radialMenu,luaVM);
+  lua_getfield(luaVM,-1,"_functionRefs");
+  lua_rawgeti(luaVM,-1,radialMenuData->selectionChangedFunction);
+  lua_remove(luaVM,-2);
+  lua_remove(luaVM,-2);
+  lua_pushnumber(luaVM,(double)index);
+  errorCode = LuaShared_PCall(luaVM,1,0);
+  if (errorCode != 0) {
     LUI_ReportError("Error while trying to run the selectionChanged function on a radial menu.\n",
-                    param_3);
-    LUI_HandleLuaError(iVar2);
+                    luaVM);
+    LUI_HandleLuaError(errorCode);
   }
   return;
 }
@@ -332,47 +332,47 @@ LUIElement_RadialMenu_SelectionChanged
 
 void __cdecl
 LUIElement_RadialMenu_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
-  GfxImage *pGVar1;
-  float fVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
-  float fVar5;
-  float fVar6;
-  bool bVar7;
-  ScreenPlacement *pSVar8;
-  dvar_t *pdVar9;
-  bool bVar10;
-  LocalClientNum_t LVar11;
-  int iVar12;
-  int iVar13;
-  RadialMenuOptions *pRVar14;
-  clientUIActive_t *pcVar15;
-  cg_t *pcVar16;
-  RumbleInfo *pRVar17;
-  int iVar18;
-  vec2_t *pvVar19;
+  GfxImage *material;
+  float centerX;
+  float centerY;
+  undefined1 auVar1 [16];
+  float maskWidth;
+  float maskHeight;
+  bool bVar2;
+  ScreenPlacement *pSVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
+  LocalClientNum_t localClientNum_00;
+  int iVar6;
+  int iVar7;
+  RadialMenuOptions *radialMenuData;
+  clientUIActive_t *pcVar8;
+  cg_t *pcVar9;
+  RumbleInfo *rumble;
+  int index;
+  vec2_t *viewportSize;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
+  float maskCenterX;
+  float fVar16;
+  float maskCenterY;
+  float fVar17;
+  float fVar18;
+  float fVar19;
+  float uMin;
   float fVar20;
   float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
-  float fVar30;
-  float fVar31;
-  float fVar32;
-  float fVar33;
-  float fVar34;
-  undefined1 auVar35 [64];
+  undefined1 auVar22 [64];
   undefined1 auStackY_308 [32];
-  char *pcVar36;
+  char *fmt;
   int local_254;
   vec2_t_s_1 local_240;
   vec2_t_s_1 local_238;
@@ -381,97 +381,98 @@ LUIElement_RadialMenu_Render
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_308;
-  pRVar14 = LUIElement_RadialMenu_GetData(param_2,param_8);
-  if (pRVar14 == (RadialMenuOptions *)0x0) {
+  radialMenuData = LUIElement_RadialMenu_GetData(element,luaVM);
+  if (radialMenuData == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                        ,0xf0,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
-  if (pRVar14->radialMenuActive == false) {
+  if (radialMenuData->radialMenuActive == false) {
     return;
   }
-  iVar13 = pRVar14->numItems;
+  iVar7 = radialMenuData->numItems;
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar8 = &scrPlaceFull;
+    pSVar3 = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar13 = 0x7f;
-        pcVar36 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        iVar7 = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar13 = 0x82;
-        pcVar36 = "Unsupported activeScreenPlacementMode";
+        iVar7 = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar13,
-                         ASSERT_TYPE_ASSERT,"",pcVar36);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar7,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar8 = scrPlaceViewDisplay + (int)param_1;
+    pSVar3 = scrPlaceViewDisplay + (int)localClientNum;
   }
-  pvVar19 = &pSVar8->realViewportSize;
-  fVar5 = param_2->right - param_2->left;
-  fVar6 = param_2->bottom - param_2->top;
-  fVar2 = fVar5 * 0.5 + param_2->left;
-  fVar31 = param_3->bottom - param_3->top;
-  fVar3 = fVar6 * 0.5 + param_2->top;
-  fVar30 = fVar6 / ((float)pRVar14->imgLargeCircleOutline->height * 0.0009259259 * fVar31);
-  fVar32 = 0.0;
+  viewportSize = &pSVar3->realViewportSize;
+  maskWidth = element->right - element->left;
+  maskHeight = element->bottom - element->top;
+  centerX = maskWidth * 0.5 + element->left;
+  fVar19 = root->bottom - root->top;
+  centerY = maskHeight * 0.5 + element->top;
+  fVar18 = maskHeight /
+           ((float)radialMenuData->imgLargeCircleOutline->height * 0.0009259259 * fVar19);
+  uMin = 0.0;
   local_240.x = 0.0;
   local_240.y = 0.0;
-  fVar22 = fVar31;
-  fVar24 = fVar2;
-  fVar34 = fVar3;
-  fVar29 = fVar5;
-  fVar23 = fVar30;
-  fVar27 = fVar6;
-  LVar11 = CL_Mgr_GetClientFromController(pRVar14->controllerIndex);
-  pcVar15 = CL_GetLocalClientUIGlobals(LVar11);
+  fVar12 = fVar19;
+  fVar14 = centerX;
+  fVar21 = centerY;
+  fVar17 = maskWidth;
+  fVar13 = fVar18;
+  fVar16 = maskHeight;
+  localClientNum_00 = CL_Mgr_GetClientFromController(radialMenuData->controllerIndex);
+  pcVar8 = CL_GetLocalClientUIGlobals(localClientNum_00);
   local_254 = 1;
-  if (pcVar15->lastInputType == GAMEPAD) {
-    local_240.x = CL_GamepadPhysicalAxisValue(LVar11,GPAD_PHYSAXIS_RSTICK_X);
-    local_240.y = CL_GamepadPhysicalAxisValue(LVar11,GPAD_PHYSAXIS_RSTICK_Y);
-    if (pRVar14->useBothThumbsticks != false) {
-      fVar20 = CL_GamepadPhysicalAxisValue(LVar11,GPAD_PHYSAXIS_LSTICK_X);
-      fVar21 = CL_GamepadPhysicalAxisValue(LVar11,GPAD_PHYSAXIS_LSTICK_Y);
-      local_240.y = fVar21 + local_240.y;
-      local_240.x = fVar20 + local_240.x;
+  if (pcVar8->lastInputType == GAMEPAD) {
+    local_240.x = CL_GamepadPhysicalAxisValue(localClientNum_00,GPAD_PHYSAXIS_RSTICK_X);
+    local_240.y = CL_GamepadPhysicalAxisValue(localClientNum_00,GPAD_PHYSAXIS_RSTICK_Y);
+    if (radialMenuData->useBothThumbsticks != false) {
+      fVar10 = CL_GamepadPhysicalAxisValue(localClientNum_00,GPAD_PHYSAXIS_LSTICK_X);
+      fVar11 = CL_GamepadPhysicalAxisValue(localClientNum_00,GPAD_PHYSAXIS_LSTICK_Y);
+      local_240.y = fVar11 + local_240.y;
+      local_240.x = fVar10 + local_240.x;
     }
   }
-  auVar35 = ZEXT464(0x3f800000);
-  if (pcVar15->lastInputType - KEYBOARD_MOUSE < 2) {
-    LUI_CoD_GetRootSpaceMousePosition(pRVar14->controllerIndex,&local_238.x,&local_238.y);
-    fVar33 = fVar34 - local_238.y;
-    fVar25 = local_238.x - fVar24;
-    fVar20 = fVar33 * fVar33 + fVar25 * fVar25;
-    fVar21 = fVar22 * pRVar14->radialMenuSmallRadius * fVar23;
-    if ((pRVar14->disableInfiniteOuterRadius == false) ||
-       (fVar23 = fVar22 * pRVar14->radialMenuBigRadius * fVar23, fVar20 < fVar23 * fVar23)) {
-      bVar10 = true;
+  auVar22 = ZEXT464(0x3f800000);
+  if (pcVar8->lastInputType - KEYBOARD_MOUSE < 2) {
+    LUI_CoD_GetRootSpaceMousePosition(radialMenuData->controllerIndex,&local_238.x,&local_238.y);
+    fVar20 = fVar21 - local_238.y;
+    fVar15 = local_238.x - fVar14;
+    fVar10 = fVar20 * fVar20 + fVar15 * fVar15;
+    fVar11 = fVar12 * radialMenuData->radialMenuSmallRadius * fVar13;
+    if ((radialMenuData->disableInfiniteOuterRadius == false) ||
+       (fVar13 = fVar12 * radialMenuData->radialMenuBigRadius * fVar13, fVar10 < fVar13 * fVar13)) {
+      bVar5 = true;
     }
     else {
-      bVar10 = false;
+      bVar5 = false;
     }
-    bVar7 = false;
-    if (fVar21 * fVar21 < fVar20) {
-      bVar7 = bVar10;
+    bVar2 = false;
+    if (fVar11 * fVar11 < fVar10) {
+      bVar2 = bVar5;
     }
-    if (bVar7) {
-      auVar4 = vcmpss_avx(ZEXT416((uint)SQRT(fVar20)),ZEXT416(0x80000000),2);
-      auVar4 = vblendvps_avx(ZEXT416((uint)SQRT(fVar20)),auVar35._0_16_,auVar4);
-      fVar23 = auVar35._0_4_ / auVar4._0_4_;
-      local_240.y = fVar33 * fVar23;
-      local_240.x = fVar25 * fVar23;
-      pRVar14->isMouseInside = true;
+    if (bVar2) {
+      auVar1 = vcmpss_avx(ZEXT416((uint)SQRT(fVar10)),ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(ZEXT416((uint)SQRT(fVar10)),auVar22._0_16_,auVar1);
+      fVar13 = auVar22._0_4_ / auVar1._0_4_;
+      local_240.y = fVar20 * fVar13;
+      local_240.x = fVar15 * fVar13;
+      radialMenuData->isMouseInside = true;
     }
     else {
-      pRVar14->isMouseInside = false;
+      radialMenuData->isMouseInside = false;
     }
   }
-  if (pRVar14->allowNavigation == false) {
-    local_238.y = fVar32;
-    local_238.x = fVar32;
+  if (radialMenuData->allowNavigation == false) {
+    local_238.y = uMin;
+    local_238.x = uMin;
     local_240 = local_238;
   }
   local_228.pixelGrid.blockWidth = '\x02';
@@ -479,17 +480,17 @@ LUIElement_RadialMenu_Render
   local_228.pixelGrid.gutterWidth = '\x01';
   local_228.pixelGrid.gutterHeight = '\x01';
   local_228.pixelGrid.contrast = 0xff;
-  if (pRVar14->drawCircleInCode != false) {
+  if (radialMenuData->drawCircleInCode != false) {
     local_238.x = 1.0;
     local_238.y = 1.0;
     uStack_230 = 0x3f8000003f800000;
-    LUI_Render_PushBlur(auVar35._0_4_);
-    fVar23 = auVar35._0_4_;
+    LUI_Render_PushBlur(auVar22._0_4_);
+    fVar13 = auVar22._0_4_;
     LUI_Render_DrawQuadRotated
-              (param_1,param_2,fVar24,fVar34,fVar29,fVar27,fVar32,fVar32,fVar23,fVar23,fVar32,fVar23
-               ,fVar23,fVar23,fVar23,pRVar14->imgLargeCircle,param_8);
+              (localClientNum,element,fVar14,fVar21,fVar17,fVar16,uMin,uMin,fVar13,fVar13,uMin,
+               fVar13,fVar13,fVar13,fVar13,radialMenuData->imgLargeCircle,luaVM);
     LUI_Render_PopBlur();
-    pdVar9 = DCONST_DVARVEC4_cg_radialMenu_color_bg_blur_darkening;
+    pdVar4 = DCONST_DVARVEC4_cg_radialMenu_color_bg_blur_darkening;
     if (DCONST_DVARVEC4_cg_radialMenu_color_bg_blur_darkening == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -497,11 +498,11 @@ LUIElement_RadialMenu_Render
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_cg_radialMenu_color_bg_blur_darkening);
     LUI_Render_DrawQuadRotated
-              (param_1,param_2,fVar24,fVar34,fVar29,fVar27,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_
-               ,fVar32,(pdVar9->current).value,*(float *)((longlong)&pdVar9->current + 4),
-               *(float *)((longlong)&pdVar9->current + 8),
-               *(float *)((longlong)&pdVar9->current + 0xc),pRVar14->imgSmallCircle,param_8);
-    pdVar9 = DCONST_DVARVEC4_cg_radialMenu_color_bg_outline_blur_darkening;
+              (localClientNum,element,fVar14,fVar21,fVar17,fVar16,uMin,uMin,auVar22._0_4_,
+               auVar22._0_4_,uMin,(pdVar4->current).value,*(float *)((longlong)&pdVar4->current + 4)
+               ,*(float *)((longlong)&pdVar4->current + 8),
+               *(float *)((longlong)&pdVar4->current + 0xc),radialMenuData->imgSmallCircle,luaVM);
+    pdVar4 = DCONST_DVARVEC4_cg_radialMenu_color_bg_outline_blur_darkening;
     if (DCONST_DVARVEC4_cg_radialMenu_color_bg_outline_blur_darkening == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -509,148 +510,151 @@ LUIElement_RadialMenu_Render
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_cg_radialMenu_color_bg_outline_blur_darkening);
     LUI_Render_DrawQuadRotated
-              (param_1,param_2,fVar24,fVar34,fVar29,fVar27,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_
-               ,fVar32,(pdVar9->current).value,*(float *)((longlong)&pdVar9->current + 4),
-               *(float *)((longlong)&pdVar9->current + 8),
-               *(float *)((longlong)&pdVar9->current + 0xc),pRVar14->imgLargeCircleOutline,param_8);
-    pdVar9 = DCONST_DVARVEC4_cg_radialMenu_color_bg_pixel_grid;
+              (localClientNum,element,fVar14,fVar21,fVar17,fVar16,uMin,uMin,auVar22._0_4_,
+               auVar22._0_4_,uMin,(pdVar4->current).value,*(float *)((longlong)&pdVar4->current + 4)
+               ,*(float *)((longlong)&pdVar4->current + 8),
+               *(float *)((longlong)&pdVar4->current + 0xc),radialMenuData->imgLargeCircleOutline,
+               luaVM);
+    pdVar4 = DCONST_DVARVEC4_cg_radialMenu_color_bg_pixel_grid;
     if (DCONST_DVARVEC4_cg_radialMenu_color_bg_pixel_grid == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_cg_radialMenu_color_bg_pixel_grid);
-    fVar23 = (pdVar9->current).value;
-    fVar22 = *(float *)((longlong)&pdVar9->current + 4);
-    fVar20 = *(float *)((longlong)&pdVar9->current + 8);
-    fVar21 = *(float *)((longlong)&pdVar9->current + 0xc);
-    LUI_Render_PushPixelGrid(param_1,&local_228);
-    fVar24 = fVar2;
-    fVar34 = fVar3;
+    fVar13 = (pdVar4->current).value;
+    fVar12 = *(float *)((longlong)&pdVar4->current + 4);
+    fVar10 = *(float *)((longlong)&pdVar4->current + 8);
+    fVar11 = *(float *)((longlong)&pdVar4->current + 0xc);
+    LUI_Render_PushPixelGrid(localClientNum,&local_228);
+    fVar14 = centerX;
+    fVar21 = centerY;
     LUI_Render_DrawQuadRotated
-              (param_1,param_2,fVar2,fVar3,fVar29,fVar27,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_,
-               fVar32,fVar23,fVar22,fVar20,fVar21,pRVar14->imgSmallCircle,param_8);
-    LUI_Render_PopPixelGrid(param_1);
+              (localClientNum,element,centerX,centerY,fVar17,fVar16,uMin,uMin,auVar22._0_4_,
+               auVar22._0_4_,uMin,fVar13,fVar12,fVar10,fVar11,radialMenuData->imgSmallCircle,luaVM);
+    LUI_Render_PopPixelGrid(localClientNum);
   }
-  iVar18 = 0;
+  index = 0;
   if ((0.2 <= ABS(local_240.x)) || (0.2 <= ABS(local_240.y))) {
-    if ((pRVar14->keepSelectionWhileInDeadZone != false) &&
-       (pRVar14->autoDisableKeepDeadZoneSelection != false)) {
-      pRVar14->keepSelectionWhileInDeadZone = false;
+    if ((radialMenuData->keepSelectionWhileInDeadZone != false) &&
+       (radialMenuData->autoDisableKeepDeadZoneSelection != false)) {
+      radialMenuData->keepSelectionWhileInDeadZone = false;
     }
     goto LAB_140b4f21a;
   }
-  if (pRVar14->keepSelectionWhileInDeadZone != false) {
-    if (pRVar14->lastSelectedItem != -1) {
-      local_240 = (pRVar14->lastGamepadOffset)._s_1;
+  if (radialMenuData->keepSelectionWhileInDeadZone != false) {
+    if (radialMenuData->lastSelectedItem != -1) {
+      local_240 = (radialMenuData->lastGamepadOffset)._s_1;
     }
     goto LAB_140b4f21a;
   }
-  bVar10 = Com_FrontEnd_IsInFrontEnd();
-  if ((!bVar10) && (pcVar16 = CG_GetLocalClientGlobals(param_1), pcVar16 != (cg_t *)0x0)) {
-    if (pRVar14->selectedItem == -1) {
-      if (pRVar14->selectionHoldTime == -1) goto LAB_140b4f1e7;
+  bVar5 = Com_FrontEnd_IsInFrontEnd();
+  if ((!bVar5) && (pcVar9 = CG_GetLocalClientGlobals(localClientNum), pcVar9 != (cg_t *)0x0)) {
+    if (radialMenuData->selectedItem == -1) {
+      if (radialMenuData->selectionHoldTime == -1) goto LAB_140b4f1e7;
     }
-    else if (pRVar14->selectionHoldTime == -1) {
-      local_240 = (pRVar14->lastGamepadOffset)._s_1;
-      pRVar14->selectionHoldTime = pcVar16->time;
+    else if (radialMenuData->selectionHoldTime == -1) {
+      local_240 = (radialMenuData->lastGamepadOffset)._s_1;
+      radialMenuData->selectionHoldTime = pcVar9->time;
       goto LAB_140b4f21a;
     }
-    iVar12 = Dvar_GetInt_Internal_DebugName
-                       (DVARINT_cg_radialMenu_selectionHold,"cg_radialMenu_selectionHold");
-    if (iVar12 + pRVar14->selectionHoldTime < pcVar16->time) {
-      pRVar14->selectionHoldTime = -1;
-      if (pRVar14->selectedItem != -1) {
-        LUIElement_RadialMenu_SelectionChanged(param_2,pRVar14,param_8,-1);
+    iVar6 = Dvar_GetInt_Internal_DebugName
+                      (DVARINT_cg_radialMenu_selectionHold,"cg_radialMenu_selectionHold");
+    if (iVar6 + radialMenuData->selectionHoldTime < pcVar9->time) {
+      radialMenuData->selectionHoldTime = -1;
+      if (radialMenuData->selectedItem != -1) {
+        LUIElement_RadialMenu_SelectionChanged(element,radialMenuData,luaVM,-1);
       }
-      pRVar14->selectedItem = -1;
+      radialMenuData->selectedItem = -1;
       return;
     }
   }
 LAB_140b4f1e7:
-  if (pRVar14->selectedItem == -1) {
+  if (radialMenuData->selectedItem == -1) {
     return;
   }
-  local_240 = (pRVar14->lastGamepadOffset)._s_1;
+  local_240 = (radialMenuData->lastGamepadOffset)._s_1;
 LAB_140b4f21a:
-  fVar23 = atan2f(local_240.y,local_240.x);
-  fVar22 = AngleNormalize360(fVar23 * 57.295776);
-  fVar23 = 0.0;
-  fVar29 = 0.0;
-  if (0 < iVar13) {
+  fVar13 = atan2f(local_240.y,local_240.x);
+  fVar12 = AngleNormalize360(fVar13 * 57.295776);
+  fVar13 = 0.0;
+  fVar17 = 0.0;
+  if (0 < iVar7) {
     do {
-      fVar29 = (float)iVar18 * pRVar14->itemAngle + 270.0;
-      fVar23 = (float)((int)(fVar29 - pRVar14->halfItemAngle) % 0x168);
-      fVar29 = (float)((int)(pRVar14->halfItemAngle + fVar29) % 0x168);
-      if (((fVar29 < fVar23) && ((fVar23 <= fVar22 || (fVar22 <= fVar29)))) ||
-         ((fVar23 <= fVar22 && (fVar22 <= fVar29)))) break;
-      iVar18 = iVar18 + 1;
-    } while (iVar18 < iVar13);
+      fVar17 = (float)index * radialMenuData->itemAngle + 270.0;
+      fVar13 = (float)((int)(fVar17 - radialMenuData->halfItemAngle) % 0x168);
+      fVar17 = (float)((int)(radialMenuData->halfItemAngle + fVar17) % 0x168);
+      if (((fVar17 < fVar13) && ((fVar13 <= fVar12 || (fVar12 <= fVar17)))) ||
+         ((fVar13 <= fVar12 && (fVar12 <= fVar17)))) break;
+      index = index + 1;
+    } while (index < iVar7);
   }
-  if (pRVar14->selectionStyleFunction != -2) {
-    bVar10 = LUI_ElementHasWeakTableEntry(param_2,param_8);
-    if (!bVar10) {
+  if (radialMenuData->selectionStyleFunction != -2) {
+    bVar5 = LUI_ElementHasWeakTableEntry(element,luaVM);
+    if (!bVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                          ,0xd0,ASSERT_TYPE_ASSERT,
                          "(LUI_ElementHasWeakTableEntry( radialMenu, luaVM ))","%s");
     }
-    LUI_PutElementOnTopOfStack(param_2,param_8);
-    lua_getfield(param_8,-1,"_functionRefs");
-    lua_rawgeti(param_8,-1,pRVar14->selectionStyleFunction);
-    lua_remove(param_8,-2);
-    lua_remove(param_8,-2);
-    lua_pushnumber(param_8,(double)iVar18);
-    iVar13 = LuaShared_PCall(param_8,1,1);
-    if (iVar13 == 0) {
-      iVar13 = lua_isnumber(param_8,-1);
-      if (iVar13 == 0) {
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    lua_getfield(luaVM,-1,"_functionRefs");
+    lua_rawgeti(luaVM,-1,radialMenuData->selectionStyleFunction);
+    lua_remove(luaVM,-2);
+    lua_remove(luaVM,-2);
+    lua_pushnumber(luaVM,(double)index);
+    iVar7 = LuaShared_PCall(luaVM,1,1);
+    if (iVar7 == 0) {
+      iVar7 = lua_isnumber(luaVM,-1);
+      if (iVar7 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_8,"%s");
+        luaL_error(luaVM,"%s");
       }
-      local_254 = lua_tointeger32(param_8,-1);
-      lua_settop(param_8,-2);
+      local_254 = lua_tointeger32(luaVM,-1);
+      lua_settop(luaVM,-2);
     }
     else {
       LUI_ReportError("Error while trying to run the selectionStyle function on a radial menu.\n",
-                      param_8);
-      LUI_HandleLuaError(iVar13);
+                      luaVM);
+      LUI_HandleLuaError(iVar7);
     }
   }
-  if (pRVar14->selectedItem != iVar18) {
-    LUIElement_RadialMenu_SelectionChanged(param_2,pRVar14,param_8,iVar18);
-    bVar10 = Com_FrontEnd_IsInFrontEnd();
-    if (!bVar10) {
-      local_238 = (vec2_t_s_1)CG_GetLocalClientGlobals(param_1);
-      pRVar17 = Rumble_GetRumbleByName("ui_haptic");
-      if (*(int *)((longlong)local_238 + 0x65ec) - pRVar14->timeOfLastRumble < pRVar17->duration) {
-        iVar13 = pRVar14->numItemsRumbled;
+  if (radialMenuData->selectedItem != index) {
+    LUIElement_RadialMenu_SelectionChanged(element,radialMenuData,luaVM,index);
+    bVar5 = Com_FrontEnd_IsInFrontEnd();
+    if (!bVar5) {
+      local_238 = (vec2_t_s_1)CG_GetLocalClientGlobals(localClientNum);
+      rumble = Rumble_GetRumbleByName("ui_haptic");
+      if (*(int *)((longlong)local_238 + 0x65ec) - radialMenuData->timeOfLastRumble <
+          rumble->duration) {
+        iVar7 = radialMenuData->numItemsRumbled;
       }
       else {
-        iVar13 = 0;
+        iVar7 = 0;
       }
-      pRVar14->numItemsRumbled = iVar13 + 1;
-      pRVar14->timeOfLastRumble = *(int *)((longlong)local_238 + 0x65ec);
-      CG_Rumble_PlayOnClientScaledWithUpdate(param_1,pRVar17,auVar35._0_4_ / (float)(iVar13 + 1));
+      radialMenuData->numItemsRumbled = iVar7 + 1;
+      radialMenuData->timeOfLastRumble = *(int *)((longlong)local_238 + 0x65ec);
+      CG_Rumble_PlayOnClientScaledWithUpdate
+                (localClientNum,rumble,auVar22._0_4_ / (float)(iVar7 + 1));
     }
   }
-  fVar23 = fVar23 + 180.0;
-  pRVar14->selectedItem = iVar18;
-  pRVar14->lastSelectedItem = iVar18;
-  (pRVar14->lastGamepadOffset)._s_1 = local_240;
-  if (pRVar14->drawCircleInCode == false) {
-    pRVar14->arrowRotation = 90.0 - fVar22;
+  fVar13 = fVar13 + 180.0;
+  radialMenuData->selectedItem = index;
+  radialMenuData->lastSelectedItem = index;
+  (radialMenuData->lastGamepadOffset)._s_1 = local_240;
+  if (radialMenuData->drawCircleInCode == false) {
+    radialMenuData->arrowRotation = 90.0 - fVar12;
   }
   else {
-    fVar33 = auVar35._0_4_;
-    fVar20 = fVar5;
-    fVar21 = fVar23;
-    LUI_Render_PushMask(param_1,fVar24,fVar34,fVar5,fVar27,fVar23,fVar33,fVar32,true,fVar32,fVar32,
-                        fVar33,fVar33,pvVar19,pRVar14->imgLargeCircleHalfMask);
-    fVar33 = auVar35._0_4_;
-    LUI_Render_PushMask(param_1,fVar24,fVar34,fVar20,fVar27,fVar29,fVar33,fVar32,true,fVar32,fVar32,
-                        fVar33,fVar33,pvVar19,pRVar14->imgLargeCircleHalfMask);
-    pdVar9 = DCONST_DVARVEC4_cg_radialMenu_color_masked_foreground;
+    fVar20 = auVar22._0_4_;
+    fVar10 = maskWidth;
+    fVar11 = fVar13;
+    LUI_Render_PushMask(localClientNum,fVar14,fVar21,maskWidth,fVar16,fVar13,fVar20,uMin,true,uMin,
+                        uMin,fVar20,fVar20,viewportSize,radialMenuData->imgLargeCircleHalfMask);
+    fVar20 = auVar22._0_4_;
+    LUI_Render_PushMask(localClientNum,fVar14,fVar21,fVar10,fVar16,fVar17,fVar20,uMin,true,uMin,uMin
+                        ,fVar20,fVar20,viewportSize,radialMenuData->imgLargeCircleHalfMask);
+    pdVar4 = DCONST_DVARVEC4_cg_radialMenu_color_masked_foreground;
     if (DCONST_DVARVEC4_cg_radialMenu_color_masked_foreground == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -658,62 +662,65 @@ LAB_140b4f21a:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_cg_radialMenu_color_masked_foreground);
     LUI_Render_DrawQuadRotated
-              (param_1,param_2,fVar24,fVar34,fVar20,fVar27,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_
-               ,fVar32,(pdVar9->current).value,*(float *)((longlong)&pdVar9->current + 4),
-               *(float *)((longlong)&pdVar9->current + 8),
-               *(float *)((longlong)&pdVar9->current + 0xc),pRVar14->imgSmallCircle,param_8);
-    pdVar9 = DCONST_DVARVEC4_cg_radialMenu_color_outline_circles;
+              (localClientNum,element,fVar14,fVar21,fVar10,fVar16,uMin,uMin,auVar22._0_4_,
+               auVar22._0_4_,uMin,(pdVar4->current).value,*(float *)((longlong)&pdVar4->current + 4)
+               ,*(float *)((longlong)&pdVar4->current + 8),
+               *(float *)((longlong)&pdVar4->current + 0xc),radialMenuData->imgSmallCircle,luaVM);
+    pdVar4 = DCONST_DVARVEC4_cg_radialMenu_color_outline_circles;
     if (DCONST_DVARVEC4_cg_radialMenu_color_outline_circles == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_cg_radialMenu_color_outline_circles);
-    fVar24 = (pdVar9->current).value;
-    fVar34 = *(float *)((longlong)&pdVar9->current + 4);
-    fVar20 = *(float *)((longlong)&pdVar9->current + 8);
-    fVar33 = *(float *)((longlong)&pdVar9->current + 0xc);
-    if (pRVar14->useOuterCircleOutline != false) {
+    fVar14 = (pdVar4->current).value;
+    fVar21 = *(float *)((longlong)&pdVar4->current + 4);
+    fVar10 = *(float *)((longlong)&pdVar4->current + 8);
+    fVar20 = *(float *)((longlong)&pdVar4->current + 0xc);
+    if (radialMenuData->useOuterCircleOutline != false) {
       LUI_Render_DrawQuadRotated
-                (param_1,param_2,fVar2,fVar3,fVar5,fVar27,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_,
-                 fVar32,fVar24,fVar34,fVar20,fVar33,pRVar14->imgLargeCircleOutline,param_8);
+                (localClientNum,element,centerX,centerY,maskWidth,fVar16,uMin,uMin,auVar22._0_4_,
+                 auVar22._0_4_,uMin,fVar14,fVar21,fVar10,fVar20,
+                 radialMenuData->imgLargeCircleOutline,luaVM);
     }
     LUI_Render_DrawQuadRotated
-              (param_1,param_2,fVar2,fVar3,fVar5,fVar27,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_,
-               fVar32,fVar24,fVar34,fVar20,fVar33,pRVar14->imgSmallCircleOutline,param_8);
-    pdVar9 = DCONST_DVARVEC4_cg_radialMenu_color_select_pixel_grid_glow;
+              (localClientNum,element,centerX,centerY,maskWidth,fVar16,uMin,uMin,auVar22._0_4_,
+               auVar22._0_4_,uMin,fVar14,fVar21,fVar10,fVar20,radialMenuData->imgSmallCircleOutline,
+               luaVM);
+    pdVar4 = DCONST_DVARVEC4_cg_radialMenu_color_select_pixel_grid_glow;
     if ((local_254 != 1) &&
-       (pdVar9 = DCONST_DVARVEC4_cg_radialMenu_color_select_pixel_grid_plain, local_254 != 0)) {
+       (pdVar4 = DCONST_DVARVEC4_cg_radialMenu_color_select_pixel_grid_plain, local_254 != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                          ,0x207,ASSERT_TYPE_ASSERT,"","Unknown selection style.");
     }
-    if (pdVar9 == (dvar_t *)0x0) {
+    if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    Dvar_CheckFrontendServerThread(pdVar9);
-    fVar24 = (pdVar9->current).value;
-    fVar34 = *(float *)((longlong)&pdVar9->current + 4);
-    fVar20 = *(float *)((longlong)&pdVar9->current + 8);
-    fVar33 = *(float *)((longlong)&pdVar9->current + 0xc);
-    LUI_Render_PushPixelGrid(param_1,&local_228);
-    fVar25 = fVar5;
-    fVar26 = fVar2;
-    fVar28 = fVar3;
+    Dvar_CheckFrontendServerThread(pdVar4);
+    fVar14 = (pdVar4->current).value;
+    fVar21 = *(float *)((longlong)&pdVar4->current + 4);
+    fVar10 = *(float *)((longlong)&pdVar4->current + 8);
+    fVar20 = *(float *)((longlong)&pdVar4->current + 0xc);
+    LUI_Render_PushPixelGrid(localClientNum,&local_228);
+    fVar15 = maskWidth;
+    maskCenterX = centerX;
+    maskCenterY = centerY;
     LUI_Render_DrawQuadRotated
-              (param_1,param_2,fVar2,fVar3,fVar5,fVar27,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_,
-               fVar32,fVar24,fVar34,fVar20,fVar33,pRVar14->imgSmallCircle,param_8);
-    LUI_Render_PopPixelGrid(param_1);
-    LUI_Render_PopMask(param_1);
-    LUI_Render_PopMask(param_1);
-    fVar24 = 90.0;
+              (localClientNum,element,centerX,centerY,maskWidth,fVar16,uMin,uMin,auVar22._0_4_,
+               auVar22._0_4_,uMin,fVar14,fVar21,fVar10,fVar20,radialMenuData->imgSmallCircle,luaVM);
+    LUI_Render_PopPixelGrid(localClientNum);
+    LUI_Render_PopMask(localClientNum);
+    LUI_Render_PopMask(localClientNum);
+    fVar14 = 90.0;
     if (local_254 == 1) {
-      fVar34 = auVar35._0_4_;
-      LUI_Render_PushMask(param_1,fVar26,fVar28,fVar25,fVar6,fVar32,fVar34,fVar32,true,fVar32,fVar32
-                          ,fVar34,fVar34,pvVar19,pRVar14->imgSmallCircleFullMask);
-      pdVar9 = DCONST_DVARVEC4_cg_radialMenu_color_edge_glow_lines;
+      fVar21 = auVar22._0_4_;
+      LUI_Render_PushMask(localClientNum,maskCenterX,maskCenterY,fVar15,maskHeight,uMin,fVar21,uMin,
+                          true,uMin,uMin,fVar21,fVar21,viewportSize,
+                          radialMenuData->imgSmallCircleFullMask);
+      pdVar4 = DCONST_DVARVEC4_cg_radialMenu_color_edge_glow_lines;
       if (DCONST_DVARVEC4_cg_radialMenu_color_edge_glow_lines == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -721,25 +728,27 @@ LAB_140b4f21a:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_cg_radialMenu_color_edge_glow_lines);
-      fVar34 = *(float *)((longlong)&pdVar9->current + 0xc);
-      fVar27 = *(float *)((longlong)&pdVar9->current + 8);
-      fVar20 = *(float *)((longlong)&pdVar9->current + 4);
-      fVar33 = (pdVar9->current).value;
-      fVar25 = fVar6;
+      fVar21 = *(float *)((longlong)&pdVar4->current + 0xc);
+      fVar16 = *(float *)((longlong)&pdVar4->current + 8);
+      fVar10 = *(float *)((longlong)&pdVar4->current + 4);
+      fVar20 = (pdVar4->current).value;
+      fVar15 = maskHeight;
       LUI_Render_DrawQuadRotated
-                (param_1,param_2,fVar2,fVar3,fVar5,fVar6,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_,
-                 -fVar21 - fVar24,fVar33,fVar20,fVar27,fVar34,pRVar14->imgEdgeBlur,param_8);
-      fVar26 = fVar2;
-      fVar28 = fVar3;
+                (localClientNum,element,centerX,centerY,maskWidth,maskHeight,uMin,uMin,auVar22._0_4_
+                 ,auVar22._0_4_,-fVar11 - fVar14,fVar20,fVar10,fVar16,fVar21,
+                 radialMenuData->imgEdgeBlur,luaVM);
+      maskCenterX = centerX;
+      maskCenterY = centerY;
       LUI_Render_DrawQuadRotated
-                (param_1,param_2,fVar2,fVar3,fVar5,fVar25,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_,
-                 fVar24 - fVar29,fVar33,fVar20,fVar27,fVar34,pRVar14->imgEdgeBlur,param_8);
-      LUI_Render_PopMask(param_1);
+                (localClientNum,element,centerX,centerY,maskWidth,fVar15,uMin,uMin,auVar22._0_4_,
+                 auVar22._0_4_,fVar14 - fVar17,fVar20,fVar10,fVar16,fVar21,
+                 radialMenuData->imgEdgeBlur,luaVM);
+      LUI_Render_PopMask(localClientNum);
     }
-    pdVar9 = DCONST_DVARVEC4_cg_radialMenu_color_expanded_selection;
-    if (((pcVar15->lastInputType - KEYBOARD_MOUSE < 2) &&
-        (pRVar14->disableInfiniteOuterRadius == false)) &&
-       (pRVar14->imgExpandedSelection != (GfxImage *)0x0)) {
+    pdVar4 = DCONST_DVARVEC4_cg_radialMenu_color_expanded_selection;
+    if (((pcVar8->lastInputType - KEYBOARD_MOUSE < 2) &&
+        (radialMenuData->disableInfiniteOuterRadius == false)) &&
+       (radialMenuData->imgExpandedSelection != (GfxImage *)0x0)) {
       if (DCONST_DVARVEC4_cg_radialMenu_color_expanded_selection == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -747,25 +756,25 @@ LAB_140b4f21a:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_cg_radialMenu_color_expanded_selection);
-      fVar30 = fVar31 * pRVar14->radialMenuBigRadius * fVar30;
-      fVar31 = (pdVar9->current).value;
-      fVar34 = *(float *)((longlong)&pdVar9->current + 4);
-      fVar29 = *(float *)((longlong)&pdVar9->current + 8);
-      fVar27 = *(float *)((longlong)&pdVar9->current + 0xc);
-      pGVar1 = pRVar14->imgExpandedSelection;
-      fVar20 = (float)pGVar1->width;
-      fVar21 = cosf(1.5707964 - 3.1415927 / (float)pRVar14->numItems);
-      fVar21 = (fVar21 * fVar30 * 2.0) / (fVar20 - 327.0);
-      fVar20 = fVar20 * fVar21;
-      fVar26 = fVar2;
-      fVar28 = fVar3;
+      fVar18 = fVar19 * radialMenuData->radialMenuBigRadius * fVar18;
+      fVar19 = (pdVar4->current).value;
+      fVar21 = *(float *)((longlong)&pdVar4->current + 4);
+      fVar17 = *(float *)((longlong)&pdVar4->current + 8);
+      fVar16 = *(float *)((longlong)&pdVar4->current + 0xc);
+      material = radialMenuData->imgExpandedSelection;
+      fVar10 = (float)material->width;
+      fVar11 = cosf(1.5707964 - 3.1415927 / (float)radialMenuData->numItems);
+      fVar11 = (fVar11 * fVar18 * 2.0) / (fVar10 - 327.0);
+      fVar10 = fVar10 * fVar11;
+      maskCenterX = centerX;
+      maskCenterY = centerY;
       LUI_Render_DrawQuadRotatedRelativeToPoint
-                (param_1,param_2,fVar2,fVar3,fVar2,((fVar3 - fVar20 * 0.5) - fVar30) + fVar21 * 50.0
-                 ,fVar20,fVar20,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_,
-                 -fVar23 - (fVar24 + pRVar14->halfItemAngle),fVar31,fVar34,fVar29,fVar27,pGVar1,
-                 param_8);
+                (localClientNum,element,centerX,centerY,centerX,
+                 ((centerY - fVar10 * 0.5) - fVar18) + fVar11 * 50.0,fVar10,fVar10,uMin,uMin,
+                 auVar22._0_4_,auVar22._0_4_,-fVar13 - (fVar14 + radialMenuData->halfItemAngle),
+                 fVar19,fVar21,fVar17,fVar16,material,luaVM);
     }
-    pdVar9 = DCONST_DVARVEC4_cg_radialMenu_color_selection_arrow;
+    pdVar4 = DCONST_DVARVEC4_cg_radialMenu_color_selection_arrow;
     if (DCONST_DVARVEC4_cg_radialMenu_color_selection_arrow == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -773,10 +782,11 @@ LAB_140b4f21a:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_cg_radialMenu_color_selection_arrow);
     LUI_Render_DrawQuadRotated
-              (param_1,param_2,fVar26,fVar28,fVar5,fVar6,fVar32,fVar32,auVar35._0_4_,auVar35._0_4_,
-               fVar24 - fVar22,(pdVar9->current).value,*(float *)((longlong)&pdVar9->current + 4),
-               *(float *)((longlong)&pdVar9->current + 8),
-               *(float *)((longlong)&pdVar9->current + 0xc),pRVar14->imgSelectionArrow,param_8);
+              (localClientNum,element,maskCenterX,maskCenterY,maskWidth,maskHeight,uMin,uMin,
+               auVar22._0_4_,auVar22._0_4_,fVar14 - fVar12,(pdVar4->current).value,
+               *(float *)((longlong)&pdVar4->current + 4),*(float *)((longlong)&pdVar4->current + 8)
+               ,*(float *)((longlong)&pdVar4->current + 0xc),radialMenuData->imgSelectionArrow,luaVM
+              );
   }
   return;
 }
@@ -784,18 +794,18 @@ LAB_140b4f21a:
 
 // 140B4CEB0  LUIElement_RadialMenu_SetActive  (lui/lui_customelement_radialmenu.cpp:580)
 
-int __cdecl LUIElement_RadialMenu_SetActive(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_SetActive(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_RadialMenu_SetActive_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_RadialMenu_SetActive_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -830,7 +840,7 @@ int __cdecl LUIElement_RadialMenu_SetActive(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_SetActive_impl(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_SetActive_impl(lua_State *luaVM)
 
 {
   float fVar1;
@@ -842,59 +852,57 @@ int __cdecl LUIElement_RadialMenu_SetActive_impl(lua_State *param_1)
   LocalClientNum_t LVar7;
   int iVar8;
   LUIElement *pLVar9;
-  RadialMenuOptions *pRVar10;
-  clientUIActive_t *pcVar11;
-  cg_t *pcVar12;
+  RadialMenuOptions *radialMenuData;
+  clientUIActive_t *pcVar10;
+  cg_t *pcVar11;
   
-  iVar6 = lua_gettop(param_1);
-  if ((((iVar6 != 2) || (iVar6 = lua_isuserdata(param_1,1), iVar6 == 0)) ||
-      (iVar6 = lua_type(param_1,2), iVar6 != 1)) &&
-     (((iVar6 = lua_gettop(param_1), iVar6 != 3 || (iVar6 = lua_isuserdata(param_1,1), iVar6 == 0))
-      || ((iVar6 = lua_type(param_1,2), iVar6 != 1 || (iVar6 = lua_type(param_1,3), iVar6 != 1))))))
-  {
+  iVar6 = lua_gettop(luaVM);
+  if ((((iVar6 != 2) || (iVar6 = lua_isuserdata(luaVM,1), iVar6 == 0)) ||
+      (iVar6 = lua_type(luaVM,2), iVar6 != 1)) &&
+     (((iVar6 = lua_gettop(luaVM), iVar6 != 3 || (iVar6 = lua_isuserdata(luaVM,1), iVar6 == 0)) ||
+      ((iVar6 = lua_type(luaVM,2), iVar6 != 1 || (iVar6 = lua_type(luaVM,3), iVar6 != 1)))))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:SetActive( false, [true] )");
+    luaL_error(luaVM,"USAGE: element:SetActive( false, [true] )");
   }
-  iVar6 = lua_gettop(param_1);
-  if ((((iVar6 == 2) && (iVar6 = lua_isuserdata(param_1,1), iVar6 != 0)) &&
-      (iVar6 = lua_type(param_1,2), iVar6 == 1)) ||
-     ((((iVar6 = lua_gettop(param_1), iVar6 == 3 && (iVar6 = lua_isuserdata(param_1,1), iVar6 != 0))
-       && (iVar6 = lua_type(param_1,2), iVar6 == 1)) && (iVar6 = lua_type(param_1,3), iVar6 == 1))))
-  {
-    pLVar9 = LUI_ToElement(param_1,1);
-    pRVar10 = LUIElement_RadialMenu_GetData(pLVar9,param_1);
-    if (pRVar10 == (RadialMenuOptions *)0x0) {
+  iVar6 = lua_gettop(luaVM);
+  if ((((iVar6 == 2) && (iVar6 = lua_isuserdata(luaVM,1), iVar6 != 0)) &&
+      (iVar6 = lua_type(luaVM,2), iVar6 == 1)) ||
+     ((((iVar6 = lua_gettop(luaVM), iVar6 == 3 && (iVar6 = lua_isuserdata(luaVM,1), iVar6 != 0)) &&
+       (iVar6 = lua_type(luaVM,2), iVar6 == 1)) && (iVar6 = lua_type(luaVM,3), iVar6 == 1)))) {
+    pLVar9 = LUI_ToElement(luaVM,1);
+    radialMenuData = LUIElement_RadialMenu_GetData(pLVar9,luaVM);
+    if (radialMenuData == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                          ,0x24d,ASSERT_TYPE_ASSERT,"(options)","%s");
     }
-    iVar6 = pRVar10->controllerIndex;
+    iVar6 = radialMenuData->controllerIndex;
     LVar7 = CL_Mgr_GetClientFromController(iVar6);
-    pcVar11 = CL_GetLocalClientUIGlobals(LVar7);
-    iVar8 = lua_toboolean(param_1,2);
-    pRVar10->radialMenuActive = 0 < iVar8;
+    pcVar10 = CL_GetLocalClientUIGlobals(LVar7);
+    iVar8 = lua_toboolean(luaVM,2);
+    radialMenuData->radialMenuActive = 0 < iVar8;
     if (iVar8 < 1) {
-      iVar6 = lua_gettop(param_1);
-      if ((iVar6 == 3) && (iVar6 = lua_toboolean(param_1,3), 0 < iVar6)) {
+      iVar6 = lua_gettop(luaVM);
+      if ((iVar6 == 3) && (iVar6 = lua_toboolean(luaVM,3), 0 < iVar6)) {
         CL_Keys_RemoveCatcher(LVar7,-0x101);
-        pRVar10->deactivateTime = -1;
+        radialMenuData->deactivateTime = -1;
       }
       else {
         bVar5 = Com_FrontEnd_IsInFrontEnd();
         if (!bVar5) {
-          pcVar12 = CG_GetLocalClientGlobals(LVar7);
-          pRVar10->deactivateTime = pcVar12->time;
+          pcVar11 = CG_GetLocalClientGlobals(LVar7);
+          radialMenuData->deactivateTime = pcVar11->time;
         }
       }
     }
     else {
       CL_Keys_AddCatcher(LVar7,0x100);
-      if ((pRVar10->allowMouseRecenterOnActivate != false) &&
-         (pcVar11->lastInputType - KEYBOARD_MOUSE < 2)) {
-        pRVar10->selectedItem = -1;
-        LUIElement_RadialMenu_SelectionChanged(pLVar9,pRVar10,param_1,-1);
+      if ((radialMenuData->allowMouseRecenterOnActivate != false) &&
+         (pcVar10->lastInputType - KEYBOARD_MOUSE < 2)) {
+        radialMenuData->selectedItem = -1;
+        LUIElement_RadialMenu_SelectionChanged(pLVar9,radialMenuData,luaVM,-1);
         IN_CenterMouse(iVar6);
-        pLVar9 = LUI_CoD_GetCurrentRoot(param_1);
+        pLVar9 = LUI_CoD_GetCurrentRoot(luaVM);
         fVar1 = pLVar9->right;
         fVar2 = pLVar9->left;
         fVar3 = pLVar9->bottom;
@@ -917,49 +925,49 @@ int __cdecl LUIElement_RadialMenu_SetActive_impl(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_IsActive(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_IsActive(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
-  int iVar4;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_140b4cf39:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:IsActive()");
+    luaL_error(luaVM,"USAGE: element:IsActive()");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_140b4cf39;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      pLVar2 = LUI_ToElement(param_1,1);
-      pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-      if (pRVar3 == (RadialMenuOptions *)0x0) {
+      element = LUI_ToElement(luaVM,1);
+      pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+      if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                            ,0x292,ASSERT_TYPE_ASSERT,"(options)","%s");
       }
-      lua_pushboolean(param_1,(uint)pRVar3->radialMenuActive);
+      lua_pushboolean(luaVM,(uint)pRVar2->radialMenuActive);
       goto LAB_140b4cfd4;
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_140b4cfd4:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -972,42 +980,42 @@ LAB_140b4cfd4:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_SetDisableInfiniteOuterRadius(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_SetDisableInfiniteOuterRadius(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-              if (pRVar3 == (RadialMenuOptions *)0x0) {
+              element = LUI_ToElement(luaVM,1);
+              pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+              if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                                    ,0x2a7,ASSERT_TYPE_ASSERT,"(options)","%s");
               }
-              iVar1 = lua_toboolean(param_1,2);
-              pRVar3->disableInfiniteOuterRadius = 0 < iVar1;
+              iVar1 = lua_toboolean(luaVM,2);
+              pRVar2->disableInfiniteOuterRadius = 0 < iVar1;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -1016,24 +1024,24 @@ int __cdecl LUIElement_RadialMenu_SetDisableInfiniteOuterRadius(lua_State *param
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetDisableInfiniteOuterRadius( false )");
+  luaL_error(luaVM,"USAGE: element:SetDisableInfiniteOuterRadius( false )");
 }
 
 
 // 140B4D1C0  LUIElement_RadialMenu_SetKeepSelectionWhileInDeadZone  (lui/lui_customelement_radialmenu.cpp:688)
 
-int __cdecl LUIElement_RadialMenu_SetKeepSelectionWhileInDeadZone(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_SetKeepSelectionWhileInDeadZone(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_RadialMenu_SetKeepSelectionWhileInDeadZone_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_RadialMenu_SetKeepSelectionWhileInDeadZone_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1050,69 +1058,69 @@ int __cdecl LUIElement_RadialMenu_SetKeepSelectionWhileInDeadZone(lua_State *par
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_SetKeepSelectionWhileInDeadZone_impl(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_SetKeepSelectionWhileInDeadZone_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 == 0) goto LAB_140b50814;
-    iVar1 = lua_type(param_1,2);
+    iVar1 = lua_type(luaVM,2);
     if (iVar1 != 1) goto LAB_140b50814;
   }
   else {
 LAB_140b50814:
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 3) {
 LAB_140b50852:
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,
+      luaL_error(luaVM,
                  "USAGE: element:SetKeepSelectionWhileInDeadZone( keepSelectionWhileInDeadZone, [autoDisableKeepDeadZoneSelection] )"
                 );
     }
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 == 0) goto LAB_140b50852;
-    iVar1 = lua_type(param_1,2);
+    iVar1 = lua_type(luaVM,2);
     if (iVar1 != 1) goto LAB_140b50852;
-    iVar1 = lua_type(param_1,3);
+    iVar1 = lua_type(luaVM,3);
     if (iVar1 != 1) goto LAB_140b50852;
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) goto LAB_140b508dd;
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_type(param_1,3);
+        iVar1 = lua_type(luaVM,3);
         if (iVar1 == 1) {
 LAB_140b508dd:
-          pLVar2 = LUI_ToElement(param_1,1);
-          pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-          if (pRVar3 == (RadialMenuOptions *)0x0) {
+          element = LUI_ToElement(luaVM,1);
+          pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+          if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                                ,0x2ba,ASSERT_TYPE_ASSERT,"(options)","%s");
           }
-          iVar1 = lua_toboolean(param_1,2);
-          pRVar3->keepSelectionWhileInDeadZone = 0 < iVar1;
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_toboolean(luaVM,2);
+          pRVar2->keepSelectionWhileInDeadZone = 0 < iVar1;
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_type(param_1,3);
+            iVar1 = lua_type(luaVM,3);
             if (iVar1 == 1) {
-              iVar1 = lua_toboolean(param_1,3);
-              pRVar3->autoDisableKeepDeadZoneSelection = 0 < iVar1;
+              iVar1 = lua_toboolean(luaVM,3);
+              pRVar2->autoDisableKeepDeadZoneSelection = 0 < iVar1;
             }
           }
           return 0;
@@ -1133,42 +1141,42 @@ LAB_140b508dd:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_SetUseBothThumbsticks(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_SetUseBothThumbsticks(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-              if (pRVar3 == (RadialMenuOptions *)0x0) {
+              element = LUI_ToElement(luaVM,1);
+              pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+              if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                                    ,0x2d5,ASSERT_TYPE_ASSERT,"(options)","%s");
               }
-              iVar1 = lua_toboolean(param_1,2);
-              pRVar3->useBothThumbsticks = 0 < iVar1;
+              iVar1 = lua_toboolean(luaVM,2);
+              pRVar2->useBothThumbsticks = 0 < iVar1;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -1177,7 +1185,7 @@ int __cdecl LUIElement_RadialMenu_SetUseBothThumbsticks(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetUseBothThumbsticks( true )");
+  luaL_error(luaVM,"USAGE: element:SetUseBothThumbsticks( true )");
 }
 
 
@@ -1190,42 +1198,42 @@ int __cdecl LUIElement_RadialMenu_SetUseBothThumbsticks(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_SetAllowNavigation(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_SetAllowNavigation(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-              if (pRVar3 == (RadialMenuOptions *)0x0) {
+              element = LUI_ToElement(luaVM,1);
+              pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+              if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                                    ,0x2e9,ASSERT_TYPE_ASSERT,"(options)","%s");
               }
-              iVar1 = lua_toboolean(param_1,2);
-              pRVar3->allowNavigation = 0 < iVar1;
+              iVar1 = lua_toboolean(luaVM,2);
+              pRVar2->allowNavigation = 0 < iVar1;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -1234,7 +1242,7 @@ int __cdecl LUIElement_RadialMenu_SetAllowNavigation(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetAllowNavigation( true )");
+  luaL_error(luaVM,"USAGE: element:SetAllowNavigation( true )");
 }
 
 
@@ -1247,42 +1255,42 @@ int __cdecl LUIElement_RadialMenu_SetAllowNavigation(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_SetAllowMouseRecenterOnActivate(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_SetAllowMouseRecenterOnActivate(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-              if (pRVar3 == (RadialMenuOptions *)0x0) {
+              element = LUI_ToElement(luaVM,1);
+              pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+              if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                                    ,0x2fd,ASSERT_TYPE_ASSERT,"(options)","%s");
               }
-              iVar1 = lua_toboolean(param_1,2);
-              pRVar3->allowMouseRecenterOnActivate = 0 < iVar1;
+              iVar1 = lua_toboolean(luaVM,2);
+              pRVar2->allowMouseRecenterOnActivate = 0 < iVar1;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -1291,7 +1299,7 @@ int __cdecl LUIElement_RadialMenu_SetAllowMouseRecenterOnActivate(lua_State *par
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetAllowMouseRecenterOnActivate( false )");
+  luaL_error(luaVM,"USAGE: element:SetAllowMouseRecenterOnActivate( false )");
 }
 
 
@@ -1304,51 +1312,51 @@ int __cdecl LUIElement_RadialMenu_SetAllowMouseRecenterOnActivate(lua_State *par
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_UseSpecificItemIfPossible(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_UseSpecificItemIfPossible(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  LUIElement *pLVar3;
-  RadialMenuOptions *pRVar4;
+  int errorCode;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
   
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0)) ||
-     (iVar1 = lua_isnumber(param_1,2), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+     (iVar1 = lua_isnumber(luaVM,2), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:UseSpecificItemIfPossible( 2 )");
+    luaL_error(luaVM,"USAGE: element:UseSpecificItemIfPossible( 2 )");
   }
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 == 2) && (iVar1 = lua_isuserdata(param_1,1), iVar1 != 0)) &&
-     (iVar1 = lua_isnumber(param_1,2), iVar1 != 0)) {
-    pLVar3 = LUI_ToElement(param_1,1);
-    iVar1 = lua_tointeger32(param_1,2);
-    pRVar4 = LUIElement_RadialMenu_GetData(pLVar3,param_1);
-    if (pRVar4 == (RadialMenuOptions *)0x0) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 == 2) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) &&
+     (iVar1 = lua_isnumber(luaVM,2), iVar1 != 0)) {
+    element = LUI_ToElement(luaVM,1);
+    iVar1 = lua_tointeger32(luaVM,2);
+    pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+    if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                          ,0x312,ASSERT_TYPE_ASSERT,"(options)","%s");
     }
-    if ((-1 < iVar1) && (iVar1 < pRVar4->numItems)) {
-      LUI_PutElementOnTopOfStack(pRVar4->items[iVar1],param_1);
-      lua_getfield(param_1,-1,"widgetAction");
-      lua_remove(param_1,-2);
-      iVar2 = LuaShared_PCall(param_1,0,0);
-      if (iVar2 != 0) {
+    if ((-1 < iVar1) && (iVar1 < pRVar2->numItems)) {
+      LUI_PutElementOnTopOfStack(pRVar2->items[iVar1],luaVM);
+      lua_getfield(luaVM,-1,"widgetAction");
+      lua_remove(luaVM,-2);
+      errorCode = LuaShared_PCall(luaVM,0,0);
+      if (errorCode != 0) {
         LUI_ReportError("Error while trying to run the widgetAction function on a radial menu widget.\n"
-                        ,param_1);
-        LUI_HandleLuaError(iVar2);
+                        ,luaVM);
+        LUI_HandleLuaError(errorCode);
       }
-      pRVar4->lastUsedItem = iVar1;
+      pRVar2->lastUsedItem = iVar1;
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1363,60 +1371,60 @@ int __cdecl LUIElement_RadialMenu_UseSpecificItemIfPossible(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_UseItemIfPossible(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_UseItemIfPossible(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
-  int iVar4;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0)) ||
-     (iVar1 = lua_type(param_1,2), iVar1 != 1)) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+     (iVar1 = lua_type(luaVM,2), iVar1 != 1)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:UseItemIfPossible( useLastSelectedItem )");
+    luaL_error(luaVM,"USAGE: element:UseItemIfPossible( useLastSelectedItem )");
   }
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 == 2) && (iVar1 = lua_isuserdata(param_1,1), iVar1 != 0)) &&
-     (iVar1 = lua_type(param_1,2), iVar1 == 1)) {
-    pLVar2 = LUI_ToElement(param_1,1);
-    iVar1 = lua_toboolean(param_1,2);
-    pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-    if (pRVar3 == (RadialMenuOptions *)0x0) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 == 2) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) &&
+     (iVar1 = lua_type(luaVM,2), iVar1 == 1)) {
+    element = LUI_ToElement(luaVM,1);
+    iVar1 = lua_toboolean(luaVM,2);
+    pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+    if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                          ,0x337,ASSERT_TYPE_ASSERT,"(options)","%s");
     }
-    iVar4 = pRVar3->selectedItem;
+    iVar3 = pRVar2->selectedItem;
     if (iVar1 < 1) {
-      if (iVar4 == -1) goto LAB_140b4da05;
+      if (iVar3 == -1) goto LAB_140b4da05;
     }
     else {
-      iVar4 = pRVar3->lastSelectedItem;
-      if (iVar4 == -1) {
-        iVar4 = 0;
+      iVar3 = pRVar2->lastSelectedItem;
+      if (iVar3 == -1) {
+        iVar3 = 0;
       }
     }
-    LUI_PutElementOnTopOfStack(pRVar3->items[iVar4],param_1);
-    lua_getfield(param_1,-1,"widgetAction");
-    lua_remove(param_1,-2);
-    iVar1 = LuaShared_PCall(param_1,0,0);
+    LUI_PutElementOnTopOfStack(pRVar2->items[iVar3],luaVM);
+    lua_getfield(luaVM,-1,"widgetAction");
+    lua_remove(luaVM,-2);
+    iVar1 = LuaShared_PCall(luaVM,0,0);
     if (iVar1 != 0) {
       LUI_ReportError("Error while trying to run the widgetAction function on a radial menu widget.\n"
-                      ,param_1);
+                      ,luaVM);
       LUI_HandleLuaError(iVar1);
     }
-    pRVar3->lastUsedItem = iVar4;
+    pRVar2->lastUsedItem = iVar3;
   }
 LAB_140b4da05:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1431,49 +1439,49 @@ LAB_140b4da05:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_GetBigRadius(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_GetBigRadius(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
-  int iVar4;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_140b4dad9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Usage: radialMenu:GetBigRadius()");
+    luaL_error(luaVM,"Usage: radialMenu:GetBigRadius()");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_140b4dad9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      pLVar2 = LUI_ToElement(param_1,1);
-      pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-      if (pRVar3 == (RadialMenuOptions *)0x0) {
+      element = LUI_ToElement(luaVM,1);
+      pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+      if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                            ,0x364,ASSERT_TYPE_ASSERT,"(options)","%s");
       }
-      lua_pushnumber(param_1,(double)pRVar3->radialMenuBigRadius);
+      lua_pushnumber(luaVM,(double)pRVar2->radialMenuBigRadius);
       goto LAB_140b4db7d;
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_140b4db7d:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -1486,49 +1494,49 @@ LAB_140b4db7d:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_IsMouseInside(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_IsMouseInside(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
-  int iVar4;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_140b4dc29:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Usage: radialMenu:IsMouseInside()");
+    luaL_error(luaVM,"Usage: radialMenu:IsMouseInside()");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_140b4dc29;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      pLVar2 = LUI_ToElement(param_1,1);
-      pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-      if (pRVar3 == (RadialMenuOptions *)0x0) {
+      element = LUI_ToElement(luaVM,1);
+      pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+      if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                            ,0x377,ASSERT_TYPE_ASSERT,"(options)","%s");
       }
-      lua_pushboolean(param_1,(uint)pRVar3->isMouseInside);
+      lua_pushboolean(luaVM,(uint)pRVar2->isMouseInside);
       goto LAB_140b4dcc4;
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_140b4dcc4:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -1541,52 +1549,52 @@ LAB_140b4dcc4:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_SetSelection(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_SetSelection(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
+  LUIElement *element;
+  RadialMenuOptions *radialMenuData;
   float local_res10 [2];
   float local_res18 [4];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-              if (pRVar3 == (RadialMenuOptions *)0x0) {
+              element = LUI_ToElement(luaVM,1);
+              radialMenuData = LUIElement_RadialMenu_GetData(element,luaVM);
+              if (radialMenuData == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                                    ,0x389,ASSERT_TYPE_ASSERT,"(options)","%s");
               }
-              iVar1 = lua_tointeger32(param_1,2);
-              pRVar3->selectedItem = iVar1;
-              pRVar3->lastSelectedItem = iVar1;
+              iVar1 = lua_tointeger32(luaVM,2);
+              radialMenuData->selectedItem = iVar1;
+              radialMenuData->lastSelectedItem = iVar1;
               if (iVar1 != -1) {
-                FastSinCos((float)((int)((float)iVar1 * pRVar3->itemAngle + 270.0) % 0x168) *
-                           0.017453292,local_res18,local_res10);
-                (pRVar3->lastGamepadOffset).v[0] = local_res10[0];
-                (pRVar3->lastGamepadOffset).v[1] = local_res18[0];
+                FastSinCos((float)((int)((float)iVar1 * radialMenuData->itemAngle + 270.0) % 0x168)
+                           * 0.017453292,local_res18,local_res10);
+                (radialMenuData->lastGamepadOffset).v[0] = local_res10[0];
+                (radialMenuData->lastGamepadOffset).v[1] = local_res18[0];
               }
-              LUIElement_RadialMenu_SelectionChanged(pLVar2,pRVar3,param_1,iVar1);
+              LUIElement_RadialMenu_SelectionChanged(element,radialMenuData,luaVM,iVar1);
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -1595,7 +1603,7 @@ int __cdecl LUIElement_RadialMenu_SetSelection(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetSelection( index )");
+  luaL_error(luaVM,"USAGE: element:SetSelection( index )");
 }
 
 
@@ -1608,49 +1616,49 @@ int __cdecl LUIElement_RadialMenu_SetSelection(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RadialMenu_GetLastUsedItem(lua_State *param_1)
+int __cdecl LUIElement_RadialMenu_GetLastUsedItem(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RadialMenuOptions *pRVar3;
-  int iVar4;
+  LUIElement *element;
+  RadialMenuOptions *pRVar2;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_140b4dfa9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:GetLastUsedItem()");
+    luaL_error(luaVM,"USAGE: element:GetLastUsedItem()");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_140b4dfa9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      pLVar2 = LUI_ToElement(param_1,1);
-      pRVar3 = LUIElement_RadialMenu_GetData(pLVar2,param_1);
-      if (pRVar3 == (RadialMenuOptions *)0x0) {
+      element = LUI_ToElement(luaVM,1);
+      pRVar2 = LUIElement_RadialMenu_GetData(element,luaVM);
+      if (pRVar2 == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                            ,0x3ad,ASSERT_TYPE_ASSERT,"(options)","%s");
       }
-      lua_pushnumber(param_1,(double)pRVar3->lastUsedItem);
+      lua_pushnumber(luaVM,(double)pRVar2->lastUsedItem);
       goto LAB_140b4e04d;
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_140b4e04d:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -1665,51 +1673,51 @@ LAB_140b4e04d:
 
 LUIElement * __cdecl
 LUIElement_RadialMenu_CreateItem
-          (LUIElement *param_1,RadialMenuOptions *param_2,lua_State *param_3,int param_4)
+          (LUIElement *radialMenu,RadialMenuOptions *radialMenuData,lua_State *luaVM,int index)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *child;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_3);
+  bVar1 = LUI_ElementHasWeakTableEntry(radialMenu,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                        ,0x3ce,ASSERT_TYPE_ASSERT,
                        "(LUI_ElementHasWeakTableEntry( radialMenu, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_3);
-  lua_getfield(param_3,-1,"_functionRefs");
-  if (param_4 == -1) {
-    iVar2 = param_2->buildArrowFunction;
+  LUI_PutElementOnTopOfStack(radialMenu,luaVM);
+  lua_getfield(luaVM,-1,"_functionRefs");
+  if (index == -1) {
+    iVar2 = radialMenuData->buildArrowFunction;
   }
   else {
-    iVar2 = param_2->buildChildFunction;
+    iVar2 = radialMenuData->buildChildFunction;
   }
-  lua_rawgeti(param_3,-1,iVar2);
-  lua_remove(param_3,-2);
-  lua_remove(param_3,-2);
-  if (-1 < param_4) {
-    lua_pushnumber(param_3,(double)param_4);
+  lua_rawgeti(luaVM,-1,iVar2);
+  lua_remove(luaVM,-2);
+  lua_remove(luaVM,-2);
+  if (-1 < index) {
+    lua_pushnumber(luaVM,(double)index);
   }
-  iVar2 = LuaShared_PCall(param_3,(uint)((uint)param_4 < 0x80000000),1);
+  iVar2 = LuaShared_PCall(luaVM,(uint)((uint)index < 0x80000000),1);
   if (iVar2 == 0) {
-    iVar2 = lua_isuserdata(param_3,-1);
+    iVar2 = lua_isuserdata(luaVM,-1);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_3,"%s");
+      luaL_error(luaVM,"%s");
     }
-    pLVar3 = LUI_ToElement(param_3,-1);
-    lua_settop(param_3,-2);
-    LUI_LUIElement_AddElement(param_1,pLVar3,param_3);
+    child = LUI_ToElement(luaVM,-1);
+    lua_settop(luaVM,-2);
+    LUI_LUIElement_AddElement(radialMenu,child,luaVM);
   }
   else {
-    LUI_ReportError("Error while creating UI radial menu content.\n",param_3);
+    LUI_ReportError("Error while creating UI radial menu content.\n",luaVM);
     LUI_HandleLuaError(iVar2);
-    pLVar3 = (LUIElement *)0x0;
+    child = (LUIElement *)0x0;
   }
-  return pLVar3;
+  return child;
 }
 
 
@@ -1728,18 +1736,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupRadialMenu__(void
 
 // 140B50A10  LUI_LuaCall_LUIElement_SetupRadialMenu  (lui/lui_customelement_radialmenu.cpp:1020)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupRadialMenu(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupRadialMenu(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupRadialMenu_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupRadialMenu_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1758,248 +1766,248 @@ int __cdecl LUI_LuaCall_LUIElement_SetupRadialMenu(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupRadialMenu_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupRadialMenu_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   LUIElement *pLVar4;
-  RadialMenuOptions *_Dst;
+  RadialMenuOptions *radialMenuData;
   long64 lVar5;
   GfxImage *pGVar6;
   LUIElement *pLVar7;
-  char *pcVar8;
-  int iVar9;
-  LUIElement **ppLVar10;
-  float fVar11;
+  char *imageName;
+  int index;
+  LUIElement **ppLVar8;
+  float fVar9;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
+  pLVar4 = LUI_ToElement(luaVM,1);
   pLVar4->usageFlags = pLVar4->usageFlags | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
   pLVar4->layoutFunction = LUIElement_RadialMenu_Layout;
   pLVar4->renderFunction = LUIElement_RadialMenu_Render;
-  LUI_LUIElement_RegisterMethods(pLVar4,param_1,s_radialMenuMethods);
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  LUI_LUIElement_RegisterMethods(pLVar4,luaVM,s_radialMenuMethods);
+  bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar4,param_1);
-  _Dst = lua_newuserdata(param_1,0x100);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
+  LUI_PutElementOnTopOfStack(pLVar4,luaVM);
+  radialMenuData = lua_newuserdata(luaVM,0x100);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
   if (pLVar4->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar4->customElementData = _Dst;
-  memset(_Dst,0,0x100);
-  if (_Dst == (RadialMenuOptions *)0x0) {
+  pLVar4->customElementData = radialMenuData;
+  memset(radialMenuData,0,0x100);
+  if (radialMenuData == (RadialMenuOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                        ,0x40f,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
-  memset(_Dst,0,0x100);
-  lua_pushlstring(param_1,"_functionRefs",0xd);
-  lua_createtable(param_1,0,2);
-  lua_settable(param_1,1);
-  lua_getfield(param_1,1,"_functionRefs");
-  lua_getfield(param_1,2,"buildChild");
-  iVar2 = lua_type(param_1,-1);
+  memset(radialMenuData,0,0x100);
+  lua_pushlstring(luaVM,"_functionRefs",0xd);
+  lua_createtable(luaVM,0,2);
+  lua_settable(luaVM,1);
+  lua_getfield(luaVM,1,"_functionRefs");
+  lua_getfield(luaVM,2,"buildChild");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 6) {
-    iVar2 = luaL_ref(param_1,-2);
-    _Dst->buildChildFunction = iVar2;
+    iVar2 = luaL_ref(luaVM,-2);
+    radialMenuData->buildChildFunction = iVar2;
   }
   else {
-    _Dst->buildChildFunction = -2;
-    lua_settop(param_1,-2);
+    radialMenuData->buildChildFunction = -2;
+    lua_settop(luaVM,-2);
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,1,"_functionRefs");
-  lua_getfield(param_1,2,"buildArrow");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,1,"_functionRefs");
+  lua_getfield(luaVM,2,"buildArrow");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 6) {
-    iVar2 = luaL_ref(param_1,-2);
-    _Dst->buildArrowFunction = iVar2;
+    iVar2 = luaL_ref(luaVM,-2);
+    radialMenuData->buildArrowFunction = iVar2;
   }
   else {
-    _Dst->buildArrowFunction = -2;
-    lua_settop(param_1,-2);
+    radialMenuData->buildArrowFunction = -2;
+    lua_settop(luaVM,-2);
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,1,"_functionRefs");
-  lua_getfield(param_1,2,"selectionChanged");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,1,"_functionRefs");
+  lua_getfield(luaVM,2,"selectionChanged");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 6) {
-    iVar2 = luaL_ref(param_1,-2);
-    _Dst->selectionChangedFunction = iVar2;
+    iVar2 = luaL_ref(luaVM,-2);
+    radialMenuData->selectionChangedFunction = iVar2;
   }
   else {
-    _Dst->selectionChangedFunction = -2;
-    lua_settop(param_1,-2);
+    radialMenuData->selectionChangedFunction = -2;
+    lua_settop(luaVM,-2);
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,1,"_functionRefs");
-  lua_getfield(param_1,2,"selectionStyle");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,1,"_functionRefs");
+  lua_getfield(luaVM,2,"selectionStyle");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 6) {
-    iVar2 = luaL_ref(param_1,-2);
-    _Dst->selectionStyleFunction = iVar2;
+    iVar2 = luaL_ref(luaVM,-2);
+    radialMenuData->selectionStyleFunction = iVar2;
   }
   else {
-    _Dst->selectionStyleFunction = -2;
-    lua_settop(param_1,-2);
+    radialMenuData->selectionStyleFunction = -2;
+    lua_settop(luaVM,-2);
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"numItems");
-  iVar2 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"numItems");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
-    _Dst->numItems = defaultNumItems;
+    radialMenuData->numItems = defaultNumItems;
   }
   else {
-    uVar3 = lua_tointeger32(param_1,-1);
-    _Dst->numItems = uVar3;
+    uVar3 = lua_tointeger32(luaVM,-1);
+    radialMenuData->numItems = uVar3;
     if (((int)uVar3 < 1) || ((uVar3 & 1) != 0)) {
       Com_PrintError(0xd,"The radial menu number of items must be a positive, even number!");
     }
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"itemDistanceFromCenter");
-  iVar2 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"itemDistanceFromCenter");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
-    _Dst->itemDistanceFromCenter = defaultIconDistanceFromCenter;
+    radialMenuData->itemDistanceFromCenter = defaultIconDistanceFromCenter;
   }
   else {
-    fVar11 = lui_tonumber32(param_1,-1);
-    _Dst->itemDistanceFromCenter = fVar11;
-    if (fVar11 <= 0.0) {
+    fVar9 = lui_tonumber32(luaVM,-1);
+    radialMenuData->itemDistanceFromCenter = fVar9;
+    if (fVar9 <= 0.0) {
       Com_PrintError(0xd,"The radial menu item distance from center should be a positive number!");
     }
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"keepSelectionWhileInDeadZone");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"keepSelectionWhileInDeadZone");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
-  _Dst->keepSelectionWhileInDeadZone = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"useOuterCircleOutline");
-  iVar2 = lua_type(param_1,-1);
+  radialMenuData->keepSelectionWhileInDeadZone = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"useOuterCircleOutline");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = true;
   }
-  _Dst->useOuterCircleOutline = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"drawCircleInCode");
-  iVar2 = lua_type(param_1,-1);
+  radialMenuData->useOuterCircleOutline = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"drawCircleInCode");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = true;
   }
-  _Dst->drawCircleInCode = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"controllerIndex");
-  iVar2 = lua_isnumber(param_1,-1);
-  iVar9 = 0;
+  radialMenuData->drawCircleInCode = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"controllerIndex");
+  iVar2 = lua_isnumber(luaVM,-1);
+  index = 0;
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_radialmenu.cpp"
                        ,0x49a,ASSERT_TYPE_ASSERT,"","Radial menu expects a controller index");
   }
-  lVar5 = lua_tointeger(param_1,-1);
-  _Dst->controllerIndex = (int)lVar5;
-  fVar11 = 360.0 / (float)_Dst->numItems;
-  _Dst->selectedItem = -1;
-  _Dst->lastSelectedItem = -1;
-  _Dst->halfItemAngle = fVar11 * 0.5;
-  _Dst->itemAngle = fVar11;
-  _Dst->lastUsedItem = 0;
-  _Dst->deactivateTime = -1;
-  _Dst->selectionHoldTime = -1;
-  _Dst->disableInfiniteOuterRadius = false;
-  _Dst->allowMouseRecenterOnActivate = false;
-  _Dst->autoDisableKeepDeadZoneSelection = false;
-  _Dst->allowNavigation = true;
-  _Dst->numItemsRumbled = 0;
-  _Dst->timeOfLastRumble = 0;
-  _Dst->radialMenuBigRadius = 0.22870371;
-  _Dst->radialMenuSmallRadius = 0.11851852;
+  lVar5 = lua_tointeger(luaVM,-1);
+  radialMenuData->controllerIndex = (int)lVar5;
+  fVar9 = 360.0 / (float)radialMenuData->numItems;
+  radialMenuData->selectedItem = -1;
+  radialMenuData->lastSelectedItem = -1;
+  radialMenuData->halfItemAngle = fVar9 * 0.5;
+  radialMenuData->itemAngle = fVar9;
+  radialMenuData->lastUsedItem = 0;
+  radialMenuData->deactivateTime = -1;
+  radialMenuData->selectionHoldTime = -1;
+  radialMenuData->disableInfiniteOuterRadius = false;
+  radialMenuData->allowMouseRecenterOnActivate = false;
+  radialMenuData->autoDisableKeepDeadZoneSelection = false;
+  radialMenuData->allowNavigation = true;
+  radialMenuData->numItemsRumbled = 0;
+  radialMenuData->timeOfLastRumble = 0;
+  radialMenuData->radialMenuBigRadius = 0.22870371;
+  radialMenuData->radialMenuSmallRadius = 0.11851852;
   pGVar6 = Image_Register("radial_base",IMAGE_TRACK_HUD);
-  _Dst->imgSmallCircle = pGVar6;
+  radialMenuData->imgSmallCircle = pGVar6;
   pGVar6 = Image_Register("radial_select_line",IMAGE_TRACK_HUD);
-  _Dst->imgSmallCircleOutline = pGVar6;
+  radialMenuData->imgSmallCircleOutline = pGVar6;
   pGVar6 = Image_Register("radial_base_mask",IMAGE_TRACK_HUD);
-  _Dst->imgSmallCircleFullMask = pGVar6;
+  radialMenuData->imgSmallCircleFullMask = pGVar6;
   pGVar6 = Image_Register("radial_expanded",IMAGE_TRACK_HUD);
-  _Dst->imgLargeCircle = pGVar6;
+  radialMenuData->imgLargeCircle = pGVar6;
   pGVar6 = Image_Register("radial_expanded_fill",IMAGE_TRACK_HUD);
-  _Dst->imgLargeCircleOutline = pGVar6;
+  radialMenuData->imgLargeCircleOutline = pGVar6;
   pGVar6 = Image_Register("radial_expanded_mask_half",IMAGE_TRACK_HUD);
-  _Dst->imgLargeCircleHalfMask = pGVar6;
+  radialMenuData->imgLargeCircleHalfMask = pGVar6;
   pGVar6 = Image_Register("radial_select_arrow",IMAGE_TRACK_HUD);
-  _Dst->imgSelectionArrow = pGVar6;
+  radialMenuData->imgSelectionArrow = pGVar6;
   pGVar6 = Image_Register("radial_select_edge_blur",IMAGE_TRACK_HUD);
-  _Dst->imgEdgeBlur = pGVar6;
-  _Dst->imgExpandedSelection = (GfxImage *)0x0;
-  if (_Dst->numItems == 4) {
-    pcVar8 = "radial_expanded_kbm_4";
+  radialMenuData->imgEdgeBlur = pGVar6;
+  radialMenuData->imgExpandedSelection = (GfxImage *)0x0;
+  if (radialMenuData->numItems == 4) {
+    imageName = "radial_expanded_kbm_4";
   }
   else {
-    if (_Dst->numItems != 8) goto LAB_140b51188;
-    pcVar8 = "radial_expanded_kbm_8";
+    if (radialMenuData->numItems != 8) goto LAB_140b51188;
+    imageName = "radial_expanded_kbm_8";
   }
-  pGVar6 = Image_Register(pcVar8,IMAGE_TRACK_HUD);
-  _Dst->imgExpandedSelection = pGVar6;
+  pGVar6 = Image_Register(imageName,IMAGE_TRACK_HUD);
+  radialMenuData->imgExpandedSelection = pGVar6;
 LAB_140b51188:
-  pGVar6 = _Dst->imgExpandedSelection;
+  pGVar6 = radialMenuData->imgExpandedSelection;
   if (pGVar6 == (GfxImage *)0x0) {
-    fVar11 = 1.0;
+    fVar9 = 1.0;
   }
   else {
-    fVar11 = (float)pGVar6->width / (float)pGVar6->height;
+    fVar9 = (float)pGVar6->width / (float)pGVar6->height;
   }
-  _Dst->expandedSelectionImgSize = fVar11;
-  if (0 < _Dst->numItems) {
-    ppLVar10 = _Dst->items;
+  radialMenuData->expandedSelectionImgSize = fVar9;
+  if (0 < radialMenuData->numItems) {
+    ppLVar8 = radialMenuData->items;
     do {
-      pLVar7 = LUIElement_RadialMenu_CreateItem(pLVar4,_Dst,param_1,iVar9);
-      *ppLVar10 = pLVar7;
-      ppLVar10 = ppLVar10 + 1;
-      iVar9 = iVar9 + 1;
-    } while (iVar9 < _Dst->numItems);
+      pLVar7 = LUIElement_RadialMenu_CreateItem(pLVar4,radialMenuData,luaVM,index);
+      *ppLVar8 = pLVar7;
+      ppLVar8 = ppLVar8 + 1;
+      index = index + 1;
+    } while (index < radialMenuData->numItems);
   }
-  if (_Dst->drawCircleInCode == false) {
-    pLVar4 = LUIElement_RadialMenu_CreateItem(pLVar4,_Dst,param_1,-1);
-    _Dst->arrow = pLVar4;
+  if (radialMenuData->drawCircleInCode == false) {
+    pLVar4 = LUIElement_RadialMenu_CreateItem(pLVar4,radialMenuData,luaVM,-1);
+    radialMenuData->arrow = pLVar4;
   }
   return 0;
 }

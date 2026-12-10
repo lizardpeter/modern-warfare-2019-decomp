@@ -2,7 +2,7 @@
 
 // 14352AAC0  silk_sum_sqr_shift  (<external>/trees/iw8/code_source/external/opus/1.3/silk/sum_sqr_shift.c:42)
 
-void __cdecl silk_sum_sqr_shift(int *param_1,int *param_2,short *param_3,int param_4)
+void __cdecl silk_sum_sqr_shift(int *energy,int *shift,short *x,int len)
 
 {
   short *psVar1;
@@ -17,13 +17,13 @@ void __cdecl silk_sum_sqr_shift(int *param_1,int *param_2,short *param_3,int par
   int iVar10;
   int iVar11;
   
-  if (param_4 == 0) {
+  if (len == 0) {
     iVar9 = 0x20;
   }
   else {
     iVar9 = 0x1f;
-    if (param_4 != 0) {
-      for (; (uint)param_4 >> iVar9 == 0; iVar9 = iVar9 + -1) {
+    if (len != 0) {
+      for (; (uint)len >> iVar9 == 0; iVar9 = iVar9 + -1) {
       }
     }
     iVar9 = 0x1f - iVar9;
@@ -31,12 +31,12 @@ void __cdecl silk_sum_sqr_shift(int *param_1,int *param_2,short *param_3,int par
   iVar8 = 0;
   iVar10 = 0;
   bVar4 = (byte)(0x1f - iVar9);
-  uVar6 = param_4;
-  if (0 < param_4 + -1) {
-    uVar3 = (param_4 - 2U >> 1) + 1;
+  uVar6 = len;
+  if (0 < len + -1) {
+    uVar3 = (len - 2U >> 1) + 1;
     uVar5 = (ulonglong)uVar3;
     iVar10 = uVar3 * 2;
-    psVar7 = param_3;
+    psVar7 = x;
     do {
       psVar1 = psVar7 + 1;
       sVar2 = *psVar7;
@@ -46,8 +46,8 @@ void __cdecl silk_sum_sqr_shift(int *param_1,int *param_2,short *param_3,int par
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  if (iVar10 < param_4) {
-    uVar6 = uVar6 + ((uint)((int)param_3[iVar10] * (int)param_3[iVar10]) >> (bVar4 & 0x1f));
+  if (iVar10 < len) {
+    uVar6 = uVar6 + ((uint)((int)x[iVar10] * (int)x[iVar10]) >> (bVar4 & 0x1f));
   }
   if (uVar6 == 0) {
     iVar10 = 0x20;
@@ -65,11 +65,11 @@ void __cdecl silk_sum_sqr_shift(int *param_1,int *param_2,short *param_3,int par
   if (iVar9 < 0) {
     iVar9 = 0;
   }
-  if (0 < param_4 + -1) {
-    uVar6 = (param_4 - 2U >> 1) + 1;
+  if (0 < len + -1) {
+    uVar6 = (len - 2U >> 1) + 1;
     uVar5 = (ulonglong)uVar6;
     iVar11 = uVar6 * 2;
-    psVar7 = param_3;
+    psVar7 = x;
     do {
       psVar1 = psVar7 + 1;
       sVar2 = *psVar7;
@@ -79,11 +79,11 @@ void __cdecl silk_sum_sqr_shift(int *param_1,int *param_2,short *param_3,int par
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  if (iVar11 < param_4) {
-    iVar8 = iVar8 + ((uint)((int)param_3[iVar11] * (int)param_3[iVar11]) >> ((byte)iVar9 & 0x1f));
+  if (iVar11 < len) {
+    iVar8 = iVar8 + ((uint)((int)x[iVar11] * (int)x[iVar11]) >> ((byte)iVar9 & 0x1f));
   }
-  *param_2 = iVar9;
-  *param_1 = iVar8;
+  *shift = iVar9;
+  *energy = iVar8;
   return;
 }
 

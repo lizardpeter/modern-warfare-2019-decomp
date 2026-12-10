@@ -2,37 +2,37 @@
 
 // 140996700  WriteCurrencyData  (dlog/dlog_event_telemetry_loot.cpp:11)
 
-bool __thiscall DLogEvent_Loot::WriteCurrencyData(DLogEvent_Loot *this,DLogContext *param_1)
+bool __thiscall DLogEvent_Loot::WriteCurrencyData(DLogEvent_Loot *this,DLogContext *context)
 
 {
   bool bVar1;
   int iVar2;
   Online_Commerce *pOVar3;
-  long64 lVar4;
-  long64 lVar5;
-  long64 lVar6;
+  long64 value;
+  long64 value_00;
+  long64 value_01;
   
   pOVar3 = Online_Commerce::GetInstance();
   iVar2 = DLogEvent_Base::GetControllerIndex((DLogEvent_Base *)this);
-  lVar4 = Online_Commerce::GetCurrencyAmount(pOVar3,iVar2,0x14);
+  value = Online_Commerce::GetCurrencyAmount(pOVar3,iVar2,0x14);
   pOVar3 = Online_Commerce::GetInstance();
   iVar2 = DLogEvent_Base::GetControllerIndex((DLogEvent_Base *)this);
-  lVar5 = Online_Commerce::GetCurrencyAmount(pOVar3,iVar2,0xb);
+  value_00 = Online_Commerce::GetCurrencyAmount(pOVar3,iVar2,0xb);
   pOVar3 = Online_Commerce::GetInstance();
   iVar2 = DLogEvent_Base::GetControllerIndex((DLogEvent_Base *)this);
-  lVar6 = Online_Commerce::GetCurrencyAmount(pOVar3,iVar2,0xc);
+  value_01 = Online_Commerce::GetCurrencyAmount(pOVar3,iVar2,0xc);
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginRow(param_1,"currency_header");
-    if ((((bVar1) && (bVar1 = DLog_Int64(param_1,"balance_cod_points",lVar4), bVar1)) &&
-        (bVar1 = DLog_Int64(param_1,"balance_keys",lVar5), bVar1)) &&
-       ((bVar1 = DLog_Int64(param_1,"balance_salvage",lVar6), bVar1 &&
-        (bVar1 = DLog_EndRow(param_1), bVar1)))) {
+    bVar1 = DLog_BeginRow(context,"currency_header");
+    if ((((bVar1) && (bVar1 = DLog_Int64(context,"balance_cod_points",value), bVar1)) &&
+        (bVar1 = DLog_Int64(context,"balance_keys",value_00), bVar1)) &&
+       ((bVar1 = DLog_Int64(context,"balance_salvage",value_01), bVar1 &&
+        (bVar1 = DLog_EndRow(context), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -41,11 +41,11 @@ bool __thiscall DLogEvent_Loot::WriteCurrencyData(DLogEvent_Loot *this,DLogConte
 // 1409966E0  SetItemData  (dlog/dlog_event_telemetry_loot.cpp:30)
 
 void __thiscall
-DlogEvent_Loot_RedeemDrop::SetItemData(DlogEvent_Loot_RedeemDrop *this,uint *param_1,uchar param_2)
+DlogEvent_Loot_RedeemDrop::SetItemData(DlogEvent_Loot_RedeemDrop *this,uint *itemIDs,uchar numItems)
 
 {
-  this->num_items = param_2;
-  memcpy(this->item_ids,param_1,(ulonglong)param_2 << 2);
+  this->num_items = numItems;
+  memcpy(this->item_ids,itemIDs,(ulonglong)numItems << 2);
   return;
 }
 
@@ -67,66 +67,66 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140996A90  WriteEvent  (dlog/dlog_event_telemetry_loot.cpp:37)
 
 bool __thiscall
-DlogEvent_Loot_RedeemDrop::WriteEvent(DlogEvent_Loot_RedeemDrop *this,DLogContext *param_1)
+DlogEvent_Loot_RedeemDrop::WriteEvent(DlogEvent_Loot_RedeemDrop *this,DLogContext *context)
 
 {
-  uint uVar1;
-  bool bVar2;
-  uint *puVar3;
-  int iVar4;
+  uint value;
+  bool bVar1;
+  uint *puVar2;
+  int iVar3;
   
-  bVar2 = DLog_IsActive();
-  if (bVar2) {
-    bVar2 = DLog_BeginEvent(param_1,"dlog_event_redeem_loot_drop");
-    param_1->autoEndEvent = true;
-    if ((bVar2) &&
-       (bVar2 = DLogEvent_Loot::WriteCurrencyData((DLogEvent_Loot *)this,param_1), bVar2)) {
-      bVar2 = true;
+  bVar1 = DLog_IsActive();
+  if (bVar1) {
+    bVar1 = DLog_BeginEvent(context,"dlog_event_redeem_loot_drop");
+    context->autoEndEvent = true;
+    if ((bVar1) &&
+       (bVar1 = DLogEvent_Loot::WriteCurrencyData((DLogEvent_Loot *)this,context), bVar1)) {
+      bVar1 = true;
       goto LAB_140996ab8;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
-  bVar2 = false;
+  bVar1 = false;
 LAB_140996ab8:
-  iVar4 = 0;
+  iVar3 = 0;
   if (this->num_items != '\0') {
-    puVar3 = this->item_ids;
+    puVar2 = this->item_ids;
     do {
-      if (bVar2 == false) {
+      if (bVar1 == false) {
 LAB_140996ae4:
-        bVar2 = false;
+        bVar1 = false;
       }
       else {
-        uVar1 = *puVar3;
-        bVar2 = DLog_IsActive();
-        if (!bVar2) {
-          param_1->error = DLOG_ERROR_NOT_ACTIVE;
+        value = *puVar2;
+        bVar1 = DLog_IsActive();
+        if (!bVar1) {
+          context->error = DLOG_ERROR_NOT_ACTIVE;
           goto LAB_140996ae4;
         }
-        bVar2 = DLog_BeginRow(param_1,"loot_items");
-        if ((((!bVar2) || (bVar2 = DLog_UInt32(param_1,"item_id",uVar1), !bVar2)) ||
-            (bVar2 = DLog_UInt32(param_1,"quantity",1), !bVar2)) ||
-           (bVar2 = DLog_EndRow(param_1), !bVar2)) goto LAB_140996ae4;
-        bVar2 = true;
+        bVar1 = DLog_BeginRow(context,"loot_items");
+        if ((((!bVar1) || (bVar1 = DLog_UInt32(context,"item_id",value), !bVar1)) ||
+            (bVar1 = DLog_UInt32(context,"quantity",1), !bVar1)) ||
+           (bVar1 = DLog_EndRow(context), !bVar1)) goto LAB_140996ae4;
+        bVar1 = true;
       }
-      iVar4 = iVar4 + 1;
-      puVar3 = puVar3 + 1;
-    } while (iVar4 < (int)(uint)this->num_items);
+      iVar3 = iVar3 + 1;
+      puVar2 = puVar2 + 1;
+    } while (iVar3 < (int)(uint)this->num_items);
   }
-  return bVar2;
+  return bVar1;
 }
 
 
 // 1409966C0  SetItemData  (dlog/dlog_event_telemetry_loot.cpp:54)
 
 void __thiscall
-DlogEvent_Loot_ItemCraft::SetItemData(DlogEvent_Loot_ItemCraft *this,uint param_1,uint param_2)
+DlogEvent_Loot_ItemCraft::SetItemData(DlogEvent_Loot_ItemCraft *this,uint itemID,uint itemQuantity)
 
 {
-  this->item_id = param_1;
-  this->quantity = param_2;
+  this->item_id = itemID;
+  this->quantity = itemQuantity;
   return;
 }
 
@@ -134,48 +134,48 @@ DlogEvent_Loot_ItemCraft::SetItemData(DlogEvent_Loot_ItemCraft *this,uint param_
 // 140996870  WriteEvent  (dlog/dlog_event_telemetry_loot.cpp:61)
 
 bool __thiscall
-DlogEvent_Loot_ItemCraft::WriteEvent(DlogEvent_Loot_ItemCraft *this,DLogContext *param_1)
+DlogEvent_Loot_ItemCraft::WriteEvent(DlogEvent_Loot_ItemCraft *this,DLogContext *context)
 
 {
-  uint uVar1;
-  uint uVar2;
-  bool bVar3;
+  uint value;
+  uint value_00;
+  bool bVar1;
   
-  bVar3 = DLog_IsActive();
-  if (bVar3) {
-    bVar3 = DLog_BeginEvent(param_1,"dlog_event_item_craft");
-    param_1->autoEndEvent = true;
-    if (!bVar3) {
+  bVar1 = DLog_IsActive();
+  if (bVar1) {
+    bVar1 = DLog_BeginEvent(context,"dlog_event_item_craft");
+    context->autoEndEvent = true;
+    if (!bVar1) {
       return false;
     }
-    uVar1 = this->quantity;
-    uVar2 = this->item_id;
-    bVar3 = DLog_IsActive();
-    if (bVar3) {
-      bVar3 = DLog_BeginRow(param_1,"loot_item");
-      if (!bVar3) {
+    value = this->quantity;
+    value_00 = this->item_id;
+    bVar1 = DLog_IsActive();
+    if (bVar1) {
+      bVar1 = DLog_BeginRow(context,"loot_item");
+      if (!bVar1) {
         return false;
       }
-      bVar3 = DLog_UInt32(param_1,"item_id",uVar2);
-      if (!bVar3) {
+      bVar1 = DLog_UInt32(context,"item_id",value_00);
+      if (!bVar1) {
         return false;
       }
-      bVar3 = DLog_UInt32(param_1,"quantity",uVar1);
-      if (!bVar3) {
+      bVar1 = DLog_UInt32(context,"quantity",value);
+      if (!bVar1) {
         return false;
       }
-      bVar3 = DLog_EndRow(param_1);
-      if (!bVar3) {
+      bVar1 = DLog_EndRow(context);
+      if (!bVar1) {
         return false;
       }
-      bVar3 = DLogEvent_Loot::WriteCurrencyData((DLogEvent_Loot *)this,param_1);
-      if (!bVar3) {
+      bVar1 = DLogEvent_Loot::WriteCurrencyData((DLogEvent_Loot *)this,context);
+      if (!bVar1) {
         return false;
       }
       return true;
     }
   }
-  param_1->error = DLOG_ERROR_NOT_ACTIVE;
+  context->error = DLOG_ERROR_NOT_ACTIVE;
   return false;
 }
 
@@ -184,11 +184,11 @@ DlogEvent_Loot_ItemCraft::WriteEvent(DlogEvent_Loot_ItemCraft *this,DLogContext 
 
 void __thiscall
 DlogEvent_Loot_ItemDismantle::SetItemData
-          (DlogEvent_Loot_ItemDismantle *this,uint param_1,uint param_2)
+          (DlogEvent_Loot_ItemDismantle *this,uint itemID,uint itemQuantity)
 
 {
-  this->item_id = param_1;
-  this->quantity = param_2;
+  this->item_id = itemID;
+  this->quantity = itemQuantity;
   return;
 }
 
@@ -196,60 +196,60 @@ DlogEvent_Loot_ItemDismantle::SetItemData
 // 140996980  WriteEvent  (dlog/dlog_event_telemetry_loot.cpp:81)
 
 bool __thiscall
-DlogEvent_Loot_ItemDismantle::WriteEvent(DlogEvent_Loot_ItemDismantle *this,DLogContext *param_1)
+DlogEvent_Loot_ItemDismantle::WriteEvent(DlogEvent_Loot_ItemDismantle *this,DLogContext *context)
 
 {
-  uint uVar1;
-  uint uVar2;
-  bool bVar3;
+  uint value;
+  uint value_00;
+  bool bVar1;
   
-  bVar3 = DLog_IsActive();
-  if (bVar3) {
-    bVar3 = DLog_BeginEvent(param_1,"dlog_event_item_dismantle");
-    param_1->autoEndEvent = true;
-    if (!bVar3) {
+  bVar1 = DLog_IsActive();
+  if (bVar1) {
+    bVar1 = DLog_BeginEvent(context,"dlog_event_item_dismantle");
+    context->autoEndEvent = true;
+    if (!bVar1) {
       return false;
     }
-    uVar1 = this->quantity;
-    uVar2 = this->item_id;
-    bVar3 = DLog_IsActive();
-    if (bVar3) {
-      bVar3 = DLog_BeginRow(param_1,"loot_item");
-      if (!bVar3) {
+    value = this->quantity;
+    value_00 = this->item_id;
+    bVar1 = DLog_IsActive();
+    if (bVar1) {
+      bVar1 = DLog_BeginRow(context,"loot_item");
+      if (!bVar1) {
         return false;
       }
-      bVar3 = DLog_UInt32(param_1,"item_id",uVar2);
-      if (!bVar3) {
+      bVar1 = DLog_UInt32(context,"item_id",value_00);
+      if (!bVar1) {
         return false;
       }
-      bVar3 = DLog_UInt32(param_1,"quantity",uVar1);
-      if (!bVar3) {
+      bVar1 = DLog_UInt32(context,"quantity",value);
+      if (!bVar1) {
         return false;
       }
-      bVar3 = DLog_EndRow(param_1);
-      if (!bVar3) {
+      bVar1 = DLog_EndRow(context);
+      if (!bVar1) {
         return false;
       }
-      bVar3 = DLogEvent_Loot::WriteCurrencyData((DLogEvent_Loot *)this,param_1);
-      if (!bVar3) {
+      bVar1 = DLogEvent_Loot::WriteCurrencyData((DLogEvent_Loot *)this,context);
+      if (!bVar1) {
         return false;
       }
       return true;
     }
   }
-  param_1->error = DLOG_ERROR_NOT_ACTIVE;
+  context->error = DLOG_ERROR_NOT_ACTIVE;
   return false;
 }
 
 
 // 140996430  DLog_Columns<__int64>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:536)
 
-bool __cdecl DLog_Columns<__int64>(DLogContext *param_1,char *param_2,long64 param_3)
+bool __cdecl DLog_Columns<__int64>(DLogContext *context,char *name,long64 value)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int64(param_1,param_2,param_3);
+  bVar1 = DLog_Int64(context,name,value);
   return bVar1;
 }
 
@@ -258,14 +258,14 @@ bool __cdecl DLog_Columns<__int64>(DLogContext *param_1,char *param_2,long64 par
 
 bool __cdecl
 DLog_Columns<__int64,char_const_*,__int64>
-          (DLogContext *param_1,char *param_2,long64 param_3,char *param_4,long64 param_5)
+          (DLogContext *context,char *name,long64 value,char *<args_0>,long64 <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int64(param_1,param_2,param_3);
+  bVar1 = DLog_Int64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int64(param_1,param_4,param_5);
+    bVar1 = DLog_Int64(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -278,17 +278,17 @@ DLog_Columns<__int64,char_const_*,__int64>
 
 bool __cdecl
 DLog_Columns<__int64,char_const_*,__int64,char_const_*,__int64>
-          (DLogContext *param_1,char *param_2,long64 param_3,char *param_4,long64 param_5,
-          char *param_6,long64 param_7)
+          (DLogContext *context,char *name,long64 value,char *<args_0>,long64 <args_1>,
+          char *<args_2>,long64 <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int64(param_1,param_2,param_3);
+  bVar1 = DLog_Int64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int64(param_1,param_4,param_5);
+    bVar1 = DLog_Int64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int64(param_1,param_6,param_7);
+      bVar1 = DLog_Int64(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -302,22 +302,23 @@ DLog_Columns<__int64,char_const_*,__int64,char_const_*,__int64>
 
 bool __cdecl
 DLog_Row<char_const_*,unsigned_int,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,uint param_4,char *param_5,uint param_6)
+          (DLogContext *context,char *name,char *<args_0>,uint <args_1>,char *<args_2>,uint <args_3>
+          )
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginRow(param_1,param_2);
-    if ((((bVar1) && (bVar1 = DLog_UInt32(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_UInt32(param_1,param_5,param_6), bVar1)) &&
-       (bVar1 = DLog_EndRow(param_1), bVar1)) {
+    bVar1 = DLog_BeginRow(context,name);
+    if ((((bVar1) && (bVar1 = DLog_UInt32(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_UInt32(context,<args_2>,<args_3>), bVar1)) &&
+       (bVar1 = DLog_EndRow(context), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -327,24 +328,24 @@ DLog_Row<char_const_*,unsigned_int,char_const_*,unsigned_int>
 
 bool __cdecl
 DLog_Row<char_const_*,__int64,char_const_*,__int64,char_const_*,__int64>
-          (DLogContext *param_1,char *param_2,char *param_3,long64 param_4,char *param_5,
-          long64 param_6,char *param_7,long64 param_8)
+          (DLogContext *context,char *name,char *<args_0>,long64 <args_1>,char *<args_2>,
+          long64 <args_3>,char *<args_4>,long64 <args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginRow(param_1,param_2);
-    if ((((bVar1) && (bVar1 = DLog_Int64(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_Int64(param_1,param_5,param_6), bVar1)) &&
-       ((bVar1 = DLog_Int64(param_1,param_7,param_8), bVar1 && (bVar1 = DLog_EndRow(param_1), bVar1)
-        ))) {
+    bVar1 = DLog_BeginRow(context,name);
+    if ((((bVar1) && (bVar1 = DLog_Int64(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_Int64(context,<args_2>,<args_3>), bVar1)) &&
+       ((bVar1 = DLog_Int64(context,<args_4>,<args_5>), bVar1 &&
+        (bVar1 = DLog_EndRow(context), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

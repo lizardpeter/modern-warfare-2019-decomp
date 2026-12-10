@@ -28,12 +28,12 @@ void __cdecl SD_MixInit(void)
 
 {
   uint uVar1;
-  snd_rv_state_simd *psVar2;
-  snd_quad_five_tap_delay_state *psVar3;
-  longlong lVar4;
-  longlong lVar5;
-  float (*pafVar6) [131072];
-  uint *puVar7;
+  snd_rv_state_simd *state;
+  snd_quad_five_tap_delay_state *state_00;
+  longlong lVar2;
+  longlong lVar3;
+  float (*delayLine) [131072];
+  uint *puVar4;
   undefined1 auStack_a8 [32];
   snd_quad_five_tap_delay_params local_88;
   ulonglong local_18;
@@ -49,28 +49,28 @@ void __cdecl SD_MixInit(void)
   sd_mix_master_dynamics_state::sd_mix_master_dynamics_state(&g_sd.mixMasterState.dynDialogue);
   sd_mix_master_dynamics_state::sd_mix_master_dynamics_state(&g_sd.mixMasterState.dynSfx);
   sd_mix_master_dynamics_state::sd_mix_master_dynamics_state(&g_sd.mixMasterState.dynMain);
-  lVar4 = 4;
-  psVar2 = g_sd.radverb;
-  lVar5 = 4;
-  pafVar6 = g_sd.radverbDelayLine;
+  lVar2 = 4;
+  state = g_sd.radverb;
+  lVar3 = 4;
+  delayLine = g_sd.radverbDelayLine;
   do {
-    SND_RvInit(psVar2,*pafVar6);
-    pafVar6 = pafVar6 + 1;
-    psVar2 = psVar2 + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    SND_RvInit(state,*delayLine);
+    delayLine = delayLine + 1;
+    state = state + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   SND_DelayParamsDefault(&local_88);
   uVar1 = SND_Hash(&local_88,100);
-  puVar7 = g_sd.quadDelayParamHash;
-  psVar3 = g_sd.quadDelay;
+  puVar4 = g_sd.quadDelayParamHash;
+  state_00 = g_sd.quadDelay;
   do {
-    SND_FiveTapDelayInit(psVar3);
-    SND_FiveTapDelaySetParams(psVar3,&local_88);
-    psVar3 = psVar3 + 1;
-    *puVar7 = uVar1;
-    puVar7 = puVar7 + 1;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    SND_FiveTapDelayInit(state_00);
+    SND_FiveTapDelaySetParams(state_00,&local_88);
+    state_00 = state_00 + 1;
+    *puVar4 = uVar1;
+    puVar4 = puVar4 + 1;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   g_sd.buffersSubmitted = 0;
   g_sd.autoSimClock = 0;
   return;
@@ -141,11 +141,11 @@ sd_mix_master_param * __cdecl SD_MixParamAllocate(void)
 /* WARNING: Removing unreachable block (ram,0x0001426f4056) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_MixParamFree(sd_mix_master_param *param_1)
+void __cdecl SD_MixParamFree(sd_mix_master_param *param)
 
 {
-  if (param_1->state == SD_MIX_PARAM_ALLOCATED) {
-    param_1->state = SD_MIX_PARAM_FREE;
+  if (param->state == SD_MIX_PARAM_ALLOCATED) {
+    param->state = SD_MIX_PARAM_FREE;
     LOCK();
     g_sd.mixParamInUse = g_sd.mixParamInUse + -1;
     UNLOCK();
@@ -163,26 +163,26 @@ void __cdecl SD_MixParamFree(sd_mix_master_param *param_1)
 /* WARNING: Removing unreachable block (ram,0x0001426f412a) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_MixSetParam(sd_mix_master_param *param_1)
+void __cdecl SD_MixSetParam(sd_mix_master_param *param)
 
 {
-  sd_mix_master_param *psVar1;
-  bool bVar2;
+  sd_mix_master_param *param_00;
+  bool bVar1;
   
-  if (param_1 != (sd_mix_master_param *)0x0) {
+  if (param != (sd_mix_master_param *)0x0) {
     Sys_ProfBeginNamedEvent(0xff00,"SD_MixSetParam");
-    psVar1 = g_sd.mixParamNew;
-    if (param_1->state != SD_MIX_PARAM_ALLOCATED) {
+    param_00 = g_sd.mixParamNew;
+    if (param->state != SD_MIX_PARAM_ALLOCATED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mixer.cpp",0x71,
                          ASSERT_TYPE_ASSERT,"(param->state == SD_MIX_PARAM_ALLOCATED)","%s");
     }
     LOCK();
     UNLOCK();
-    bVar2 = g_sd.mixParamNew != (sd_mix_master_param *)0x0;
-    g_sd.mixParamNew = param_1;
-    if (bVar2) {
-      SD_MixParamFree(psVar1);
+    bVar1 = g_sd.mixParamNew != (sd_mix_master_param *)0x0;
+    g_sd.mixParamNew = param;
+    if (bVar1) {
+      SD_MixParamFree(param_00);
     }
     Sys_ProfEndNamedEvent();
   }
@@ -228,7 +228,7 @@ void __cdecl SD_MixUpdateParam(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_VoiceStarvePrint(uint param_1,sd_voice *param_2)
+void __cdecl SD_VoiceStarvePrint(uint voiceCount,sd_voice *voicePool)
 
 {
   sd_decoder *psVar1;
@@ -239,8 +239,8 @@ void __cdecl SD_VoiceStarvePrint(uint param_1,sd_voice *param_2)
   uint uVar6;
   
   bVar2 = Com_ErrorEntered();
-  if ((!bVar2) && (uVar6 = 0, param_1 != 0)) {
-    puVar4 = &param_2->starvedThisFrame;
+  if ((!bVar2) && (uVar6 = 0, voiceCount != 0)) {
+    puVar4 = &voicePool->starvedThisFrame;
     ppsVar5 = g_sd.voiceParam;
     do {
       if (((sd_voice *)(puVar4 + -0x83))->state != SD_VOICE_FREE) {
@@ -278,7 +278,7 @@ LAB_1426f440d:
       uVar6 = uVar6 + 1;
       puVar4 = puVar4 + 0x10a;
       ppsVar5 = ppsVar5 + 1;
-    } while (uVar6 < param_1);
+    } while (uVar6 < voiceCount);
   }
   return;
 }

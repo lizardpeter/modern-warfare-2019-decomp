@@ -63,19 +63,19 @@ bool __cdecl DB_FetchKey(void)
 // global s_filenameHash 14916a3d8 HighGlobal uint (4)
 // global s_aesKey 14916a3b8 HighGlobal undefined8 (8)
 
-bool __cdecl DB_KeyFetch_HandleResponse(uchar *param_1,int param_2)
+bool __cdecl DB_KeyFetch_HandleResponse(uchar *recvBuff,int bytesReceived)
 
 {
-  if (param_2 != 0x28) {
+  if (bytesReceived != 0x28) {
     Com_PrintError(10,"%s: %i bytes received, expected %lu\n");
     return false;
   }
-  if (*(int *)param_1 == -0x2152053e) {
-    if (*(uint *)(param_1 + 4) == s_filenameHash) {
-      s_aesKey._0_8_ = *(undefined8 *)(param_1 + 8);
-      s_aesKey._8_8_ = *(undefined8 *)(param_1 + 0x10);
-      s_aesKey._16_8_ = *(undefined8 *)(param_1 + 0x18);
-      s_aesKey._24_8_ = *(undefined8 *)(param_1 + 0x20);
+  if (*(int *)recvBuff == -0x2152053e) {
+    if (*(uint *)(recvBuff + 4) == s_filenameHash) {
+      s_aesKey._0_8_ = *(undefined8 *)(recvBuff + 8);
+      s_aesKey._8_8_ = *(undefined8 *)(recvBuff + 0x10);
+      s_aesKey._16_8_ = *(undefined8 *)(recvBuff + 0x18);
+      s_aesKey._24_8_ = *(undefined8 *)(recvBuff + 0x20);
       return true;
     }
     Com_PrintWarning(10,"%s: Received filename hash %u, expected %u\n");
@@ -91,10 +91,10 @@ bool __cdecl DB_KeyFetch_HandleResponse(uchar *param_1,int param_2)
 // global s_aesKey 14916a3b8 HighGlobal uchar (1)
 // global s_filenameHash register:00000000 HighGlobal uint (4)
 
-void __cdecl DB_KeyFetch_ResetState(char *param_1)
+void __cdecl DB_KeyFetch_ResetState(char *filename)
 
 {
-  ulong64 uVar1;
+  ulong64 len;
   
   s_keyFetchState = KEY_FETCH_INIT;
   s_aesKey[0] = '\0';
@@ -105,7 +105,7 @@ void __cdecl DB_KeyFetch_ResetState(char *param_1)
   s_aesKey[5] = '\0';
   s_aesKey[6] = '\0';
   s_aesKey[7] = '\0';
-  uVar1 = 0xffffffffffffffff;
+  len = 0xffffffffffffffff;
   s_aesKey[8] = '\0';
   s_aesKey[9] = '\0';
   s_aesKey[10] = '\0';
@@ -131,9 +131,9 @@ void __cdecl DB_KeyFetch_ResetState(char *param_1)
   s_aesKey[0x1e] = '\0';
   s_aesKey[0x1f] = '\0';
   do {
-    uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
-  s_filenameHash = CoD_XXH32(param_1,uVar1,0);
+    len = len + 1;
+  } while (filename[len] != '\0');
+  s_filenameHash = CoD_XXH32(filename,len,0);
   if (s_filenameHash == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_encryption.cpp",0x110,
@@ -195,7 +195,7 @@ int __cdecl DB_KeyFetch_TimeStamp(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-keyFetchRecvResult_e __cdecl DB_KeyFetch_RecvFrom(uchar *param_1,int param_2,int *param_3)
+keyFetchRecvResult_e __cdecl DB_KeyFetch_RecvFrom(uchar *recvBuff,int buffSize,int *bytesReceived)
 
 {
   int iVar1;
@@ -211,8 +211,8 @@ keyFetchRecvResult_e __cdecl DB_KeyFetch_RecvFrom(uchar *param_1,int param_2,int
     local_30 = local_28;
     local_28[0] = 0x10;
     local_38 = local_20;
-    iVar1 = Ordinal_17(s_keySocket,param_1,param_2,0);
-    *param_3 = iVar1;
+    iVar1 = Ordinal_17(s_keySocket,recvBuff,buffSize,0);
+    *bytesReceived = iVar1;
     if (iVar1 != -1) {
       return KEYFETCH_RECV_OK;
     }
@@ -464,14 +464,14 @@ LAB_140a28e99:
 // global s_filenameHash register:00000000 HighGlobal uint (4)
 // global s_aesKey 14916a3b8 HighGlobal undefined8 (8)
 
-bool __cdecl DB_GetKey(char *param_1,uchar (*param_2) [32])
+bool __cdecl DB_GetKey(char *filename,uchar (*outKey) [32])
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   undefined8 uVar4;
-  ulong64 uVar5;
+  ulong64 len;
   
   s_keyFetchState = KEY_FETCH_INIT;
   s_aesKey[0] = '\0';
@@ -490,7 +490,7 @@ bool __cdecl DB_GetKey(char *param_1,uchar (*param_2) [32])
   s_aesKey[0xd] = '\0';
   s_aesKey[0xe] = '\0';
   s_aesKey[0xf] = '\0';
-  uVar5 = 0xffffffffffffffff;
+  len = 0xffffffffffffffff;
   s_aesKey[0x10] = '\0';
   s_aesKey[0x11] = '\0';
   s_aesKey[0x12] = '\0';
@@ -508,9 +508,9 @@ bool __cdecl DB_GetKey(char *param_1,uchar (*param_2) [32])
   s_aesKey[0x1e] = '\0';
   s_aesKey[0x1f] = '\0';
   do {
-    uVar5 = uVar5 + 1;
-  } while (param_1[uVar5] != '\0');
-  s_filenameHash = CoD_XXH32(param_1,uVar5,0);
+    len = len + 1;
+  } while (filename[len] != '\0');
+  s_filenameHash = CoD_XXH32(filename,len,0);
   if (s_filenameHash != 0) {
     DB_KeyFetch_Frame();
     uVar1 = s_aesKey._0_8_;
@@ -523,11 +523,11 @@ bool __cdecl DB_GetKey(char *param_1,uchar (*param_2) [32])
       s_aesKey._16_8_ = uVar3;
       s_aesKey._24_8_ = uVar4;
       if (s_keyFetchState == KEY_FETCH_OK) {
-        if (param_2 != (uchar (*) [32])0x0) {
-          *(undefined8 *)*param_2 = uVar1;
-          *(undefined8 *)(*param_2 + 8) = uVar2;
-          *(undefined8 *)(*param_2 + 0x10) = uVar3;
-          *(undefined8 *)(*param_2 + 0x18) = uVar4;
+        if (outKey != (uchar (*) [32])0x0) {
+          *(undefined8 *)*outKey = uVar1;
+          *(undefined8 *)(*outKey + 8) = uVar2;
+          *(undefined8 *)(*outKey + 0x10) = uVar3;
+          *(undefined8 *)(*outKey + 0x18) = uVar4;
         }
         return true;
       }
@@ -588,7 +588,7 @@ bool __cdecl DB_GetKey(char *param_1,uchar (*param_2) [32])
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl DB_SetupCTRWithKey(symmetric_CTR *param_1,long64 param_2,uchar *param_3,uchar *param_4)
+int __cdecl DB_SetupCTRWithKey(symmetric_CTR *ctr,long64 numBlocks,uchar *iv,uchar *key)
 
 {
   int iVar1;
@@ -610,14 +610,14 @@ int __cdecl DB_SetupCTRWithKey(symmetric_CTR *param_1,long64 param_2,uchar *para
       iVar1 = -1;
     }
     else {
-      local_48 = *(longlong *)param_3;
-      uStack_40 = *(undefined8 *)(param_3 + 8);
-      if ((0 < param_2) && (local_48 = local_48 + param_2, local_48 == -1)) {
+      local_48 = *(longlong *)iv;
+      uStack_40 = *(undefined8 *)(iv + 8);
+      if ((0 < numBlocks) && (local_48 = local_48 + numBlocks, local_48 == -1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_encryption.cpp",0x28e
                            ,ASSERT_TYPE_ASSERT,"(*salt < 0xffffffffffffffffui64)","%s");
       }
-      iVar1 = ctr_start(iVar1,(uchar *)&local_48,param_4,0x20,0,0,param_1);
+      iVar1 = ctr_start(iVar1,(uchar *)&local_48,key,0x20,0,0,ctr);
       if (iVar1 == 0) {
         iVar1 = 0;
       }
@@ -632,19 +632,19 @@ int __cdecl DB_SetupCTRWithKey(symmetric_CTR *param_1,long64 param_2,uchar *para
 
 // 140A28540  DB_Decrypt  (database/db_encryption.cpp:672)
 
-bool __cdecl DB_Decrypt(uchar *param_1,ulong param_2,symmetric_CTR *param_3)
+bool __cdecl DB_Decrypt(uchar *ciphertext,ulong cipherTextSize,symmetric_CTR *ctr)
 
 {
-  int iVar1;
+  int err;
   
-  if (param_2 == 0) {
+  if (cipherTextSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_encryption.cpp",0x2a1,
                        ASSERT_TYPE_ASSERT,"(0 < cipherTextSize)","%s");
   }
-  iVar1 = ctr_decrypt(param_1,param_1,param_2,param_3);
-  if (iVar1 != 0) {
-    error_to_string(iVar1);
+  err = ctr_decrypt(ciphertext,ciphertext,cipherTextSize,ctr);
+  if (err != 0) {
+    error_to_string(err);
     Com_PrintError(10,"Could not decrypt: %s.\n");
     return false;
   }
@@ -658,47 +658,47 @@ bool __cdecl DB_Decrypt(uchar *param_1,ulong param_2,symmetric_CTR *param_3)
 // global s_filenameHash register:00000000 HighGlobal uint (4)
 // global s_aesKey 14916a3c0 HighGlobal undefined8 (8)
 
-void __cdecl DB_DecryptFileInit(DBFile *param_1,EncryptionHeader *param_2)
+void __cdecl DB_DecryptFileInit(DBFile *file,EncryptionHeader *encHeader)
 
 {
   uchar *puVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   undefined8 uVar4;
-  ulong64 uVar5;
-  uchar *puVar6;
-  longlong lVar7;
+  ulong64 len;
+  uchar *puVar5;
+  longlong lVar6;
   
-  if (param_1 == (DBFile *)0x0) {
+  if (file == (DBFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_encryption.cpp",0x2ba,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
-  puVar1 = (param_1->encryption).privateKey;
-  lVar7 = 0x20;
-  puVar6 = puVar1;
+  puVar1 = (file->encryption).privateKey;
+  lVar6 = 0x20;
+  puVar5 = puVar1;
   do {
-    if (*puVar6 != '\0') {
+    if (*puVar5 != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_encryption.cpp",0x2c0,
                          ASSERT_TYPE_ASSERT,"(!file->encryption.privateKey[i])","%s");
     }
-    puVar6 = puVar6 + 1;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
-  puVar6 = (param_1->encryption).header.IV;
-  lVar7 = 0x10;
+    puVar5 = puVar5 + 1;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
+  puVar5 = (file->encryption).header.IV;
+  lVar6 = 0x10;
   do {
-    if (*puVar6 != '\0') {
+    if (*puVar5 != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_encryption.cpp",0x2c4,
                          ASSERT_TYPE_ASSERT,"(!file->encryption.header.IV[i])","%s");
     }
-    puVar6 = puVar6 + 1;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
-  (param_1->encryption).header.isEncrypted = param_2->isEncrypted;
-  if (param_2->isEncrypted != 0) {
+    puVar5 = puVar5 + 1;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
+  (file->encryption).header.isEncrypted = encHeader->isEncrypted;
+  if (encHeader->isEncrypted != 0) {
     s_keyFetchState = KEY_FETCH_INIT;
     s_aesKey[0] = '\0';
     s_aesKey[1] = '\0';
@@ -708,7 +708,7 @@ void __cdecl DB_DecryptFileInit(DBFile *param_1,EncryptionHeader *param_2)
     s_aesKey[5] = '\0';
     s_aesKey[6] = '\0';
     s_aesKey[7] = '\0';
-    uVar5 = 0xffffffffffffffff;
+    len = 0xffffffffffffffff;
     s_aesKey[8] = '\0';
     s_aesKey[9] = '\0';
     s_aesKey[10] = '\0';
@@ -734,9 +734,9 @@ void __cdecl DB_DecryptFileInit(DBFile *param_1,EncryptionHeader *param_2)
     s_aesKey[0x1e] = '\0';
     s_aesKey[0x1f] = '\0';
     do {
-      uVar5 = uVar5 + 1;
-    } while (param_1->name[uVar5] != '\0');
-    s_filenameHash = CoD_XXH32(param_1,uVar5,0);
+      len = len + 1;
+    } while (file->name[len] != '\0');
+    s_filenameHash = CoD_XXH32(file,len,0);
     if (s_filenameHash == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_encryption.cpp",0x110,
@@ -760,14 +760,14 @@ void __cdecl DB_DecryptFileInit(DBFile *param_1,EncryptionHeader *param_2)
     }
     if (puVar1 != (uchar *)0x0) {
       *(undefined8 *)puVar1 = s_aesKey._0_8_;
-      *(undefined8 *)((param_1->encryption).privateKey + 8) = uVar2;
-      *(undefined8 *)((param_1->encryption).privateKey + 0x10) = uVar3;
-      *(undefined8 *)((param_1->encryption).privateKey + 0x18) = uVar4;
+      *(undefined8 *)((file->encryption).privateKey + 8) = uVar2;
+      *(undefined8 *)((file->encryption).privateKey + 0x10) = uVar3;
+      *(undefined8 *)((file->encryption).privateKey + 0x18) = uVar4;
     }
 LAB_140a287e1:
-    uVar2 = *(undefined8 *)(param_2->IV + 8);
-    *(undefined8 *)(param_1->encryption).header.IV = *(undefined8 *)param_2->IV;
-    *(undefined8 *)((param_1->encryption).header.IV + 8) = uVar2;
+    uVar2 = *(undefined8 *)(encHeader->IV + 8);
+    *(undefined8 *)(file->encryption).header.IV = *(undefined8 *)encHeader->IV;
+    *(undefined8 *)((file->encryption).header.IV + 8) = uVar2;
   }
   return;
 }

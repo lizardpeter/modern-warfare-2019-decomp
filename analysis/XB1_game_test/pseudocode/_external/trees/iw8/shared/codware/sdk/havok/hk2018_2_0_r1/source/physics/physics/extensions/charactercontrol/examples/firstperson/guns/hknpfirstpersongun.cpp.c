@@ -77,7 +77,7 @@ char * __thiscall hknpFirstPersonGun::getName(hknpFirstPersonGun *this)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpFirstPersonGun::quitGun(hknpFirstPersonGun *this,hknpWorld *param_1)
+void __thiscall hknpFirstPersonGun::quitGun(hknpFirstPersonGun *this,hknpWorld *world)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb8513. Too many branches */
@@ -101,8 +101,8 @@ void __thiscall hknpFirstPersonGun::quitGun(hknpFirstPersonGun *this,hknpWorld *
 
 hkResult __cdecl
 hknpFirstPersonGun::sweepSphere
-          (hknpWorld *param_1,hkVector4f *param_2,float param_3,hkVector4f *param_4,
-          SweepSphereOut *param_5,uint param_6)
+          (hknpWorld *npWorld,hkVector4f *sweepStart,float radius,hkVector4f *sweepEnd,
+          SweepSphereOut *out,uint collisionFilterInfo)
 
 {
   undefined1 *puVar1;
@@ -176,15 +176,15 @@ hknpFirstPersonGun::sweepSphere
   iVar7 = 0;
   local_f0 = (hknpSphereShape *)0x0;
   local_240 = hknpSphereShape::hknpSphereShape
-                        (local_d8,(hkVector4f *)(g_vectorfConstants + 5),param_3);
+                        (local_d8,(hkVector4f *)(g_vectorfConstants + 5),radius);
   auVar9 = ___xmm_7f7fffee7f7fffee7f7fffee7f7fffee;
   fVar11 = 3.40282e+38;
   *(undefined2 *)&local_240->field_0x10 = 0;
-  local_238 = param_2->m_quad;
+  local_238 = sweepStart->m_quad;
   local_200 = 0;
   local_204 = 0;
   local_208 = 0x3a83126f;
-  auVar4 = vsubps_avx((undefined1  [16])param_4->m_quad,(undefined1  [16])local_238);
+  auVar4 = vsubps_avx((undefined1  [16])sweepEnd->m_quad,(undefined1  [16])local_238);
   auVar4 = vblendps_avx(auVar4,(undefined1  [16])g_vectorfConstants[6],8);
   local_1e8._0_12_ = ZEXT812(0);
   local_1e8._12_4_ = 0;
@@ -201,7 +201,7 @@ hknpFirstPersonGun::sweepSphere
   auVar8._12_4_ = auVar3._12_4_ * local_228._12_4_;
   auVar4 = vcmpps_avx(local_228,local_1e8,0);
   auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar8);
-  puVar1 = &param_1->field_0x20;
+  puVar1 = &npWorld->field_0x20;
   auVar10._0_4_ = auVar8._0_4_ * auVar3._0_4_;
   auVar10._4_4_ = auVar8._4_4_ * auVar3._4_4_;
   auVar10._8_4_ = auVar8._8_4_ * auVar3._8_4_;
@@ -222,7 +222,7 @@ hknpFirstPersonGun::sweepSphere
   local_260 = (**(code **)(*(longlong *)puVar1 + 0x10))(puVar1);
   local_268 = (**(code **)(*(longlong *)puVar1 + 0x18))(puVar1);
   uVar6 = 0xffffffff;
-  local_254 = param_6;
+  local_254 = collisionFilterInfo;
   local_1c8 = (hkBaseObject)hknpClosestHitCollector::vftable;
   local_1c0 = 0;
   local_1bc = 0;
@@ -250,17 +250,17 @@ hknpFirstPersonGun::sweepSphere
   local_178 = fVar11;
   (**(code **)(*(longlong *)puVar1 + 0x148))(puVar1,&local_268,&local_128,&local_1c8);
   if (local_1bc == 0) {
-    (param_5->m_body).m_serialAndIndex = 0xffffff;
+    (out->m_body).m_serialAndIndex = 0xffffff;
     iVar7 = -0x7ffbfe00;
-    uVar5 = (param_4->m_quad).m128_u64[1];
-    (param_5->m_contactPoint).m_position.m_quad.m128_u64[0] = (param_4->m_quad).m128_u64[0];
-    (param_5->m_contactPoint).m_position.m_quad.m128_u64[1] = uVar5;
-    (param_5->m_contactPoint).m_separatingNormal.m_quad = g_vectorfConstants[5];
+    uVar5 = (sweepEnd->m_quad).m128_u64[1];
+    (out->m_contactPoint).m_position.m_quad.m128_u64[0] = (sweepEnd->m_quad).m128_u64[0];
+    (out->m_contactPoint).m_position.m_quad.m128_u64[1] = uVar5;
+    (out->m_contactPoint).m_separatingNormal.m_quad = g_vectorfConstants[5];
   }
   else {
     auVar3 = vdpps_avx(local_228,local_228,0x7f);
-    (param_5->m_contactPoint).m_position.m_quad.m128_u64[0] = local_198._0_8_;
-    (param_5->m_contactPoint).m_position.m_quad.m128_u64[1] = local_198._8_8_;
+    (out->m_contactPoint).m_position.m_quad.m128_u64[0] = local_198._0_8_;
+    (out->m_contactPoint).m_position.m_quad.m128_u64[1] = local_198._8_8_;
     auVar4 = vrsqrtps_avx(auVar3);
     fVar11 = auVar4._0_4_;
     auVar9._0_4_ = fVar11 * auVar3._0_4_ * fVar11;
@@ -269,16 +269,16 @@ hknpFirstPersonGun::sweepSphere
     auVar9._12_4_ = auVar4._12_4_ * auVar3._12_4_ * auVar4._12_4_;
     auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar9);
     auVar4 = vcmpps_avx(auVar3,auVar12._0_16_,2);
-    auVar4 = vinsertps_avx((undefined1  [16])(param_5->m_contactPoint).m_separatingNormal.m_quad,
+    auVar4 = vinsertps_avx((undefined1  [16])(out->m_contactPoint).m_separatingNormal.m_quad,
                            ZEXT416((uint)((float)(~auVar4._0_4_ &
                                                  (uint)(auVar8._0_4_ * fVar11 * (float)0x3f000000 *
                                                        auVar3._0_4_)) * local_178)),0x30);
     _Var2 = (__m128)vblendps_avx(local_188,auVar4,8);
-    (param_5->m_contactPoint).m_separatingNormal.m_quad = _Var2;
-    (param_5->m_body).m_serialAndIndex = local_150;
+    (out->m_contactPoint).m_separatingNormal.m_quad = _Var2;
+    (out->m_body).m_serialAndIndex = local_150;
     uVar6 = (uint)local_14c;
   }
-  (param_5->m_shapeKey).m_value = uVar6;
+  (out->m_shapeKey).m_value = uVar6;
   local_1c8 = (hkBaseObject)hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject(&local_1c8);
   local_f8 = hknpShapeBuffer::vftable;
@@ -295,8 +295,8 @@ hknpFirstPersonGun::sweepSphere
 
 void __cdecl
 hknpFirstPersonGun::calcVelocityToTarget
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,float param_4,
-          hkVector4f *param_5)
+          (hkVector4f *position,hkVector4f *target,hkVector4f *gravity,float speed,
+          hkVector4f *velocity)
 
 {
   float fVar1;
@@ -313,7 +313,7 @@ hknpFirstPersonGun::calcVelocityToTarget
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   
-  auVar5 = vsubps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])param_1->m_quad);
+  auVar5 = vsubps_avx((undefined1  [16])target->m_quad,(undefined1  [16])position->m_quad);
   auVar7 = vdpps_avx(auVar5,auVar5,0x7f);
   auVar6 = vrsqrtps_avx(auVar7);
   fVar1 = auVar6._0_4_;
@@ -337,13 +337,13 @@ hknpFirstPersonGun::calcVelocityToTarget
   auVar12._12_4_ =
        (float)(~auVar6._12_4_ & (uint)(auVar8._12_4_ * fVar4 * (float)0x3f000000 * auVar7._12_4_));
   if (auVar12._0_4_ <= (float)g_vectorfConstants[0x26]._0_4_) {
-    *(undefined1 (*) [16])(param_5->m_quad).m128_f32 = auVar5;
+    *(undefined1 (*) [16])(velocity->m_quad).m128_f32 = auVar5;
   }
   else {
-    auVar11._4_4_ = param_4;
-    auVar11._0_4_ = param_4;
-    auVar11._8_4_ = param_4;
-    auVar11._12_4_ = param_4;
+    auVar11._4_4_ = speed;
+    auVar11._0_4_ = speed;
+    auVar11._8_4_ = speed;
+    auVar11._12_4_ = speed;
     auVar6 = vrcpps_avx(auVar11);
     auVar7._0_4_ = auVar6._0_4_ * auVar12._0_4_;
     auVar7._4_4_ = auVar6._4_4_ * auVar12._4_4_;
@@ -351,13 +351,13 @@ hknpFirstPersonGun::calcVelocityToTarget
     auVar7._12_4_ = auVar6._12_4_ * auVar12._12_4_;
     auVar6 = vsubps_avx(auVar13,auVar7);
     auVar10._0_4_ =
-         auVar6._0_4_ * g_vectorfConstants[0x15].m128_f32[0] * (param_3->m_quad).m128_f32[0];
+         auVar6._0_4_ * g_vectorfConstants[0x15].m128_f32[0] * (gravity->m_quad).m128_f32[0];
     auVar10._4_4_ =
-         auVar6._4_4_ * g_vectorfConstants[0x15].m128_f32[1] * (param_3->m_quad).m128_f32[1];
+         auVar6._4_4_ * g_vectorfConstants[0x15].m128_f32[1] * (gravity->m_quad).m128_f32[1];
     auVar10._8_4_ =
-         auVar6._8_4_ * g_vectorfConstants[0x15].m128_f32[2] * (param_3->m_quad).m128_f32[2];
+         auVar6._8_4_ * g_vectorfConstants[0x15].m128_f32[2] * (gravity->m_quad).m128_f32[2];
     auVar10._12_4_ =
-         auVar6._12_4_ * g_vectorfConstants[0x15].m128_f32[3] * (param_3->m_quad).m128_f32[3];
+         auVar6._12_4_ * g_vectorfConstants[0x15].m128_f32[3] * (gravity->m_quad).m128_f32[3];
     auVar7 = vdpps_avx(auVar10,auVar10,0x7f);
     auVar6 = vrsqrtps_avx(auVar7);
     fVar1 = auVar6._0_4_;
@@ -376,18 +376,18 @@ hknpFirstPersonGun::calcVelocityToTarget
     auVar9._8_4_ = ~auVar6._8_4_ & (uint)(auVar8._8_4_ * fVar3 * (float)0x3f000000 * auVar7._8_4_);
     auVar9._12_4_ =
          ~auVar6._12_4_ & (uint)(auVar8._12_4_ * fVar4 * (float)0x3f000000 * auVar7._12_4_);
-    if (param_4 < auVar9._0_4_) {
+    if (speed < auVar9._0_4_) {
       auVar6 = vrcpps_avx(auVar9);
-      auVar10._0_4_ = auVar6._0_4_ * param_4 * auVar10._0_4_;
-      auVar10._4_4_ = auVar6._4_4_ * param_4 * auVar10._4_4_;
-      auVar10._8_4_ = auVar6._8_4_ * param_4 * auVar10._8_4_;
-      auVar10._12_4_ = auVar6._12_4_ * param_4 * auVar10._12_4_;
+      auVar10._0_4_ = auVar6._0_4_ * speed * auVar10._0_4_;
+      auVar10._4_4_ = auVar6._4_4_ * speed * auVar10._4_4_;
+      auVar10._8_4_ = auVar6._8_4_ * speed * auVar10._8_4_;
+      auVar10._12_4_ = auVar6._12_4_ * speed * auVar10._12_4_;
     }
     auVar6 = vrcpps_avx(auVar12);
-    (param_5->m_quad).m128_f32[0] = auVar6._0_4_ * param_4 * auVar5._0_4_ + auVar10._0_4_;
-    (param_5->m_quad).m128_f32[1] = auVar6._4_4_ * param_4 * auVar5._4_4_ + auVar10._4_4_;
-    (param_5->m_quad).m128_f32[2] = auVar6._8_4_ * param_4 * auVar5._8_4_ + auVar10._8_4_;
-    (param_5->m_quad).m128_f32[3] = auVar6._12_4_ * param_4 * auVar5._12_4_ + auVar10._12_4_;
+    (velocity->m_quad).m128_f32[0] = auVar6._0_4_ * speed * auVar5._0_4_ + auVar10._0_4_;
+    (velocity->m_quad).m128_f32[1] = auVar6._4_4_ * speed * auVar5._4_4_ + auVar10._4_4_;
+    (velocity->m_quad).m128_f32[2] = auVar6._8_4_ * speed * auVar5._8_4_ + auVar10._8_4_;
+    (velocity->m_quad).m128_f32[3] = auVar6._12_4_ * speed * auVar5._12_4_ + auVar10._12_4_;
   }
   return;
 }

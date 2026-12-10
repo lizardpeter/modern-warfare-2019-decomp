@@ -28,14 +28,14 @@ void __cdecl `dynamic_initializer_for_'hkError::singletonEntry__(void)
 
 /* WARNING: Enum "Message": Some values do not have unique names */
 
-hkResult __cdecl hkSingletonUtil::initWith<hkError,hkDefaultError>(hkRefPtr<hkError> *param_1)
+hkResult __cdecl hkSingletonUtil::initWith<hkError,hkDefaultError>(hkRefPtr<hkError> *ptr)
 
 {
   hkDefaultError *this;
   hkMemoryRouter *phVar1;
   hkDefaultError *phVar2;
   
-  if (param_1->m_ptr == (hkError *)0x0) {
+  if (ptr->m_ptr == (hkError *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -48,12 +48,12 @@ hkResult __cdecl hkSingletonUtil::initWith<hkError,hkDefaultError>(hkRefPtr<hkEr
       phVar2 = hkDefaultError::hkDefaultError
                          (phVar2,(_func___cdecl_void_char_ptr_void_ptr *)0x0,(void *)0x0);
     }
-    this = (hkDefaultError *)param_1->m_ptr;
+    this = (hkDefaultError *)ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkDefaultError *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = (hkError *)phVar2;
+      ptr->m_ptr = (hkError *)phVar2;
     }
     return (hkResult)0;
   }
@@ -63,21 +63,20 @@ hkResult __cdecl hkSingletonUtil::initWith<hkError,hkDefaultError>(hkRefPtr<hkEr
 
 // 142B16CF0  hkErrStream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/error/hkerror.cpp:17)
 
-hkErrStream * __thiscall hkErrStream::hkErrStream(hkErrStream *this,void *param_1,int param_2)
+hkErrStream * __thiscall hkErrStream::hkErrStream(hkErrStream *this,void *buf,int bufSize)
 
 {
   hkBufferedStreamWriter *this_00;
   hkBufferedStreamWriter *phVar1;
   
   hkOstream::hkOstream((hkOstream *)this,(hkStreamWriter *)0x0);
-  phVar1 = (hkBufferedStreamWriter *)((longlong)param_2 + -0x40 + (longlong)param_1);
+  phVar1 = (hkBufferedStreamWriter *)((longlong)bufSize + -0x40 + (longlong)buf);
   *(undefined ***)this = vftable;
   if (phVar1 == (hkBufferedStreamWriter *)0x0) {
     phVar1 = (hkBufferedStreamWriter *)0x0;
   }
   else {
-    phVar1 = hkBufferedStreamWriter::hkBufferedStreamWriter
-                       (phVar1,param_1,param_2 + -0x40,(hkBool)0x1);
+    phVar1 = hkBufferedStreamWriter::hkBufferedStreamWriter(phVar1,buf,bufSize + -0x40,(hkBool)0x1);
   }
   this_00 = *(hkBufferedStreamWriter **)&this->field_0x18;
   if (phVar1 != this_00) {
@@ -107,7 +106,7 @@ void __thiscall hkErrStream::~hkErrStream(hkErrStream *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkErrorMessage(char *param_1)
+void __cdecl hkErrorMessage(char *c)
 
 {
   code *pcVar1;
@@ -119,7 +118,7 @@ void __cdecl hkErrorMessage(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_258;
   hkErrStream::hkErrStream((hkErrStream *)&local_238,local_218,0x200);
-  hkOstream::operator<<(&local_238,param_1);
+  hkOstream::operator<<(&local_238,c);
   iVar2 = hkErrorFwd::messageError(0x2636fe25,local_218,"System\\Error\\hkError.cpp",0x21);
   if (iVar2 != 0) {
     pcVar1 = (code *)swi(3);
@@ -133,22 +132,22 @@ void __cdecl hkErrorMessage(char *param_1)
 
 // 142B16C90  quit<hkError>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hkError>(hkRefPtr<hkError> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hkError>(hkRefPtr<hkError> *ptr)
 
 {
   hkReferencedObject *this;
   hkReferencedObject *this_00;
   
-  this = (hkReferencedObject *)param_1->m_ptr;
+  this = (hkReferencedObject *)ptr->m_ptr;
   this_00 = (hkReferencedObject *)0x0;
   if (this != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(this);
-    this_00 = (hkReferencedObject *)param_1->m_ptr;
+    this_00 = (hkReferencedObject *)ptr->m_ptr;
   }
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  param_1->m_ptr = (hkError *)0x0;
+  ptr->m_ptr = (hkError *)0x0;
   if (this != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this);
   }

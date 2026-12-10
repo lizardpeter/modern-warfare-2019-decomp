@@ -35,28 +35,28 @@
 
 void __cdecl
 LUIOnEntityElementSpawnerMP::UpdateFiltersForPlayerThermalSettings
-          (LocalClientNum_t param_1,CgGlobalsMP *param_2,centity_t *param_3,bool param_4)
+          (LocalClientNum_t localClientNum,CgGlobalsMP *cgameGlob,centity_t *entity,bool isFriendly)
 
 {
-  longlong *plVar1;
-  BgWeaponMap *pBVar2;
-  undefined1 auVar3 [16];
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  bool bVar7;
-  uint uVar8;
-  Weapon *pWVar9;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var10;
-  longlong lVar11;
-  uint uVar12;
-  WeaponAttachment **ppWVar13;
+  longlong *ps;
+  BgWeaponMap *weaponMap;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  bool bVar5;
+  uint uVar6;
+  Weapon *r_weapon;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var7;
+  longlong lVar8;
+  uint uVar9;
+  WeaponAttachment **ppWVar10;
   longlong *this;
-  vec3_t *pvVar14;
+  vec3_t *pvVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
   float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
   undefined1 auStackY_1d8 [32];
   vec3_t local_198;
   undefined8 local_188;
@@ -64,20 +64,20 @@ LUIOnEntityElementSpawnerMP::UpdateFiltersForPlayerThermalSettings
   WeaponAttachment *local_178 [30];
   ulonglong local_88;
   
-  pdVar5 = DCONST_DVARMPBOOL_thermalVisionLuiUse;
+  pdVar3 = DCONST_DVARMPBOOL_thermalVisionLuiUse;
   local_188 = 0xfffffffffffffffe;
   local_88 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_2 == (CgGlobalsMP *)0x0) {
+  if (cgameGlob == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0x15,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0x16,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if ((param_3->flags & 1) == 0) {
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0x17,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
@@ -88,116 +88,116 @@ LUIOnEntityElementSpawnerMP::UpdateFiltersForPlayerThermalSettings
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_thermalVisionLuiUse);
-  pdVar4 = DVARBOOL_thermalVisionLuiDebugAlwaysActive;
-  if ((pdVar5->current).enabled == false) {
+  pdVar2 = DVARBOOL_thermalVisionLuiDebugAlwaysActive;
+  if ((pdVar3->current).enabled == false) {
     return;
   }
-  plVar1 = &param_2->_padding_;
+  ps = &cgameGlob->_padding_;
   if (DVARBOOL_thermalVisionLuiDebugAlwaysActive == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_thermalVisionLuiDebugAlwaysActive);
-  bVar7 = (pdVar4->current).enabled;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  bVar5 = (pdVar2->current).enabled;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar2 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  fVar15 = BG_WeaponADSFractionAffectedByReload(pBVar2,(playerState_s *)plVar1);
-  if (fVar15 <= 0.5) goto LAB_14264f0f9;
-  pWVar9 = BG_GetCurrentWeaponForPlayer(pBVar2,(playerState_s *)plVar1);
-  if (plVar1 == (longlong *)0x0) {
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  fVar12 = BG_WeaponADSFractionAffectedByReload(weaponMap,(playerState_s *)ps);
+  if (fVar12 <= 0.5) goto LAB_14264f0f9;
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,(playerState_s *)ps);
+  if (ps == (longlong *)0x0) {
     this = (longlong *)0x728;
 LAB_14264f2c6:
-    if ((plVar1 == (longlong *)0x0) ||
-       ((bVar6 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                 ::TestFlagInternal(this,ACTIVE,0x11), !bVar6 &&
-        ((plVar1 == (longlong *)0x0 ||
-         (bVar6 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                  ::TestFlagInternal(this,ACTIVE,0x1b), !bVar6)))))) goto LAB_14264f07f;
-    bVar6 = true;
+    if ((ps == (longlong *)0x0) ||
+       ((bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                 ::TestFlagInternal(this,ACTIVE,0x11), !bVar4 &&
+        ((ps == (longlong *)0x0 ||
+         (bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                  ::TestFlagInternal(this,ACTIVE,0x1b), !bVar4)))))) goto LAB_14264f07f;
+    bVar4 = true;
   }
   else {
-    this = &param_2->_padding_;
-    bVar6 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+    this = &cgameGlob->_padding_;
+    bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
             ::TestFlagInternal(this,ACTIVE,0x22);
-    if (!bVar6) goto LAB_14264f2c6;
+    if (!bVar4) goto LAB_14264f2c6;
 LAB_14264f07f:
-    bVar6 = false;
+    bVar4 = false;
   }
-  uVar8 = BG_GetWeaponAttachments(pWVar9,bVar6,local_178);
-  uVar12 = 0;
-  if (uVar8 != 0) {
-    ppWVar13 = local_178;
+  uVar6 = BG_GetWeaponAttachments(r_weapon,bVar4,local_178);
+  uVar9 = 0;
+  if (uVar6 != 0) {
+    ppWVar10 = local_178;
     do {
-      if (*ppWVar13 == (WeaponAttachment *)0x0) {
+      if (*ppWVar10 == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                            ,0x34,ASSERT_TYPE_ASSERT,"(attachments[attachmentIndex])","%s");
       }
-      if ((*ppWVar13)->internalName == scr_const.vrlscope) goto LAB_14264f118;
-      uVar12 = uVar12 + 1;
-      ppWVar13 = ppWVar13 + 1;
-    } while (uVar12 < uVar8);
+      if ((*ppWVar10)->internalName == scr_const.vrlscope) goto LAB_14264f118;
+      uVar9 = uVar9 + 1;
+      ppWVar10 = ppWVar10 + 1;
+    } while (uVar9 < uVar6);
   }
 LAB_14264f0f9:
-  if ((bVar7 != false) ||
-     (bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal((void *)((longlong)&param_2->_padding_ + 4),ACTIVE,4), bVar7)) {
+  if ((bVar5 != false) ||
+     (bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal((void *)((longlong)&cgameGlob->_padding_ + 4),ACTIVE,4), bVar5)) {
 LAB_14264f118:
-    bVar7 = CG_GetPerks(*(LocalClientNum_t *)((longlong)&param_2->_padding_ + 4),
-                        (int)(param_3->nextState).number,&local_180);
-    if ((bVar7) && ((!param_4 && (uVar8 = BG_GetPerkNetworkPriorityIndex(0x31), -1 < (int)uVar8))))
-    {
-      if (0x3f < uVar8) {
+    bVar5 = CG_GetPerks(*(LocalClientNum_t *)((longlong)&cgameGlob->_padding_ + 4),
+                        (int)(entity->nextState).number,&local_180);
+    if ((bVar5) &&
+       ((!isFriendly && (uVar6 = BG_GetPerkNetworkPriorityIndex(0x31), -1 < (int)uVar6)))) {
+      if (0x3f < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((local_180.array[uVar8 >> 5] & 0x80000000U >> ((byte)uVar8 & 0x1f)) != 0) {
+      if ((local_180.array[uVar6 >> 5] & 0x80000000U >> ((byte)uVar6 & 0x1f)) != 0) {
         return;
       }
     }
-    pdVar5 = DCONST_DVARFLT_thermalVisionLuiDefaultDistance;
+    pdVar3 = DCONST_DVARFLT_thermalVisionLuiDefaultDistance;
     if (DCONST_DVARFLT_thermalVisionLuiDefaultDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_thermalVisionLuiDefaultDistance);
-    fVar15 = (pdVar5->current).value;
-    fVar16 = *(float *)&param_2->_padding_;
-    fVar17 = *(float *)((longlong)&param_2->_padding_ + 4);
-    fVar18 = *(float *)&param_2->_padding_;
-    if ((param_3->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+    fVar12 = (pdVar3->current).value;
+    fVar13 = *(float *)&cgameGlob->_padding_;
+    fVar14 = *(float *)((longlong)&cgameGlob->_padding_ + 4);
+    fVar15 = *(float *)&cgameGlob->_padding_;
+    if ((entity->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                          ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
     }
-    p_Var10 = ObfuscateGetFunctionPointer_origin((param_3->pose).origin.Get_origin,&param_3->pose);
-    (*p_Var10)((vec4_t *)&(param_3->pose).origin.origin,&local_198);
-    if ((param_3->pose).isPosePrecise != '\0') {
-      auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_198.v[0]));
-      local_198.v[0] = (float)(auVar3._0_8_ * 0.000244140625);
-      auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_198.v[1]));
-      local_198.v[1] = (float)(auVar3._0_8_ * 0.000244140625);
-      auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_198.v[2]));
-      local_198.v[2] = (float)(auVar3._0_8_ * 0.000244140625);
+    p_Var7 = ObfuscateGetFunctionPointer_origin((entity->pose).origin.Get_origin,&entity->pose);
+    (*p_Var7)((vec4_t *)&(entity->pose).origin.origin,&local_198);
+    if ((entity->pose).isPosePrecise != '\0') {
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_198.v[0]));
+      local_198.v[0] = (float)(auVar1._0_8_ * 0.000244140625);
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_198.v[1]));
+      local_198.v[1] = (float)(auVar1._0_8_ * 0.000244140625);
+      auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_198.v[2]));
+      local_198.v[2] = (float)(auVar1._0_8_ * 0.000244140625);
     }
-    if ((local_198.v[1] - fVar17) * (local_198.v[1] - fVar17) +
-        (local_198.v[0] - fVar16) * (local_198.v[0] - fVar16) +
-        (local_198.v[2] - fVar18) * (local_198.v[2] - fVar18) <= fVar15 * fVar15) {
+    if ((local_198.v[1] - fVar14) * (local_198.v[1] - fVar14) +
+        (local_198.v[0] - fVar13) * (local_198.v[0] - fVar13) +
+        (local_198.v[2] - fVar15) * (local_198.v[2] - fVar15) <= fVar12 * fVar12) {
       LUIOnEntityElementSpawner::InsertFilteredEntity
-                (THERMAL_VISION_DEFAULT,(int)(param_3->nextState).number);
+                (THERMAL_VISION_DEFAULT,(int)(entity->nextState).number);
     }
-    pvVar14 = &local_198;
-    for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-      *(undefined1 *)pvVar14 = 0;
-      pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
+    pvVar11 = &local_198;
+    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+      *(undefined1 *)pvVar11 = 0;
+      pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
     }
   }
   return;
@@ -241,67 +241,69 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-LUIOnEntityElementSpawnerMP::UpdateFiltersForPlayer(LocalClientNum_t param_1,int param_2)
+LUIOnEntityElementSpawnerMP::UpdateFiltersForPlayer(LocalClientNum_t localClientNum,int entityNum)
 
 {
-  undefined1 uVar1;
-  undefined1 uVar2;
-  int iVar3;
-  bool bVar4;
-  bool bVar5;
-  centity_t *pcVar6;
-  CgGlobalsMP *pCVar7;
+  undefined1 otherEntityTeam;
+  undefined1 playerTeam;
+  int characterIndex;
+  bool isFriendly;
+  bool bVar1;
+  centity_t *entity;
+  CgGlobalsMP *cgameGlob;
   CgStatic *this;
-  characterInfo_t *pcVar8;
-  characterInfo_t *pcVar9;
-  EntityFilter EVar10;
+  characterInfo_t *pcVar2;
+  characterInfo_t *pcVar3;
+  EntityFilter filter;
   
-  pcVar6 = CG_GetEntity(param_1,param_2);
-  pCVar7 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  this = CgStatic::GetLocalClientStatics(param_1);
-  if ((pcVar6->flags & 1) == 0) {
+  entity = CG_GetEntity(localClientNum,entityNum);
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  this = CgStatic::GetLocalClientStatics(localClientNum);
+  if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0x67,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((pcVar6->nextState).eType != ET_PLAYER) {
+  if ((entity->nextState).eType != ET_PLAYER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0x68,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_PLAYER)","%s");
   }
-  iVar3 = (pcVar6->nextState).clientNum;
-  pcVar8 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar7->_padding_ + 4));
-  pcVar9 = CgStatic::GetCharacterInfo(this,iVar3);
-  if (pcVar8 == (characterInfo_t *)0x0) {
+  characterIndex = (entity->nextState).clientNum;
+  pcVar2 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&cgameGlob->_padding_ + 4));
+  pcVar3 = CgStatic::GetCharacterInfo(this,characterIndex);
+  if (pcVar2 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0x77,ASSERT_TYPE_ASSERT,"(myCharacterInfo)","%s");
   }
-  if (pcVar9 == (characterInfo_t *)0x0) {
+  if (pcVar3 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0x78,ASSERT_TYPE_ASSERT,"(entityCharacterInfo)","%s");
   }
-  uVar1 = pcVar9->team;
-  uVar2 = pcVar8->team;
-  bVar4 = Com_Teams_OnSameTeam((playerState_s *)&pCVar7->_padding_,uVar2,&pcVar6->nextState,uVar1);
-  LUIOnEntityElementSpawner::InsertFilteredEntity(CHARACTER,param_2);
-  LUIOnEntityElementSpawner::InsertFilteredEntity(CLIENT,param_2);
-  if ((int)pCVar7->_padding_ == iVar3) {
-    LUIOnEntityElementSpawner::InsertFilteredEntity(UNDER_CROSSHAIR,param_2);
+  otherEntityTeam = pcVar3->team;
+  playerTeam = pcVar2->team;
+  isFriendly = Com_Teams_OnSameTeam
+                         ((playerState_s *)&cgameGlob->_padding_,playerTeam,&entity->nextState,
+                          otherEntityTeam);
+  LUIOnEntityElementSpawner::InsertFilteredEntity(CHARACTER,entityNum);
+  LUIOnEntityElementSpawner::InsertFilteredEntity(CLIENT,entityNum);
+  if ((int)cgameGlob->_padding_ == characterIndex) {
+    LUIOnEntityElementSpawner::InsertFilteredEntity(UNDER_CROSSHAIR,entityNum);
   }
-  if (pcVar8 == pcVar9) {
-    EVar10 = SELF;
+  if (pcVar2 == pcVar3) {
+    filter = SELF;
   }
   else {
-    EVar10 = ENEMY - bVar4;
+    filter = ENEMY - isFriendly;
   }
-  LUIOnEntityElementSpawner::InsertFilteredEntity(EVar10,param_2);
-  bVar5 = BG_HasPerk(&pcVar9->perks,0x2a);
-  if (!bVar5) {
-    LUIOnEntityElementSpawner::InsertFilteredEntity(FLYING_TARGET,param_2);
+  LUIOnEntityElementSpawner::InsertFilteredEntity(filter,entityNum);
+  bVar1 = BG_HasPerk(&pcVar3->perks,0x2a);
+  if (!bVar1) {
+    LUIOnEntityElementSpawner::InsertFilteredEntity(FLYING_TARGET,entityNum);
   }
-  UpdateFiltersForPlayerThermalSettings(param_1,pCVar7,pcVar6,bVar4);
+  UpdateFiltersForPlayerThermalSettings(localClientNum,cgameGlob,entity,isFriendly);
   return;
 }
 
@@ -329,58 +331,59 @@ LUIOnEntityElementSpawnerMP::UpdateFiltersForPlayer(LocalClientNum_t param_1,int
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-LUIOnEntityElementSpawnerMP::UpdateFiltersForAgent(LocalClientNum_t param_1,int param_2)
+LUIOnEntityElementSpawnerMP::UpdateFiltersForAgent(LocalClientNum_t localClientNum,int entityNum)
 
 {
-  undefined1 uVar1;
-  undefined1 uVar2;
-  bool bVar3;
-  CgGlobalsMP *pCVar4;
+  undefined1 otherEntityTeam;
+  undefined1 playerTeam;
+  bool bVar1;
+  CgGlobalsMP *pCVar2;
   CgStatic *this;
-  centity_t *pcVar5;
-  characterInfo_t *pcVar6;
-  characterInfo_t *pcVar7;
-  EntityFilter EVar8;
+  centity_t *pcVar3;
+  characterInfo_t *pcVar4;
+  characterInfo_t *pcVar5;
+  EntityFilter filter;
   
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  this = CgStatic::GetLocalClientStatics(param_1);
-  pcVar5 = CG_GetEntity(param_1,param_2);
-  if ((pcVar5->flags & 1) == 0) {
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  this = CgStatic::GetLocalClientStatics(localClientNum);
+  pcVar3 = CG_GetEntity(localClientNum,entityNum);
+  if ((pcVar3->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0xa2,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((pcVar5->nextState).eType != ET_AGENT) {
+  if ((pcVar3->nextState).eType != ET_AGENT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0xa3,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_AGENT)","%s");
   }
-  pcVar6 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar4->_padding_ + 4));
-  pcVar7 = CgStatic::GetCharacterInfo(this,param_2);
-  if (pcVar6 == (characterInfo_t *)0x0) {
+  pcVar4 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar2->_padding_ + 4));
+  pcVar5 = CgStatic::GetCharacterInfo(this,entityNum);
+  if (pcVar4 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0xaa,ASSERT_TYPE_ASSERT,"(myCharacterInfo)","%s");
   }
-  if (pcVar7 == (characterInfo_t *)0x0) {
+  if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0xab,ASSERT_TYPE_ASSERT,"(entityCharacterInfo)","%s");
   }
-  if (pcVar6 != pcVar7) {
-    uVar1 = pcVar7->team;
-    uVar2 = pcVar6->team;
-    bVar3 = Com_Teams_OnSameTeam((playerState_s *)&pCVar4->_padding_,uVar2,&pcVar5->nextState,uVar1)
-    ;
-    LUIOnEntityElementSpawner::InsertFilteredEntity(CHARACTER,param_2);
-    if ((int)pCVar4->_padding_ == param_2) {
-      LUIOnEntityElementSpawner::InsertFilteredEntity(UNDER_CROSSHAIR,param_2);
+  if (pcVar4 != pcVar5) {
+    otherEntityTeam = pcVar5->team;
+    playerTeam = pcVar4->team;
+    bVar1 = Com_Teams_OnSameTeam
+                      ((playerState_s *)&pCVar2->_padding_,playerTeam,&pcVar3->nextState,
+                       otherEntityTeam);
+    LUIOnEntityElementSpawner::InsertFilteredEntity(CHARACTER,entityNum);
+    if ((int)pCVar2->_padding_ == entityNum) {
+      LUIOnEntityElementSpawner::InsertFilteredEntity(UNDER_CROSSHAIR,entityNum);
     }
-    EVar8 = FRIENDLY;
-    if (!bVar3) {
-      EVar8 = ENEMY;
+    filter = FRIENDLY;
+    if (!bVar1) {
+      filter = ENEMY;
     }
-    LUIOnEntityElementSpawner::InsertFilteredEntity(EVar8,param_2);
+    LUIOnEntityElementSpawner::InsertFilteredEntity(filter,entityNum);
   }
   return;
 }
@@ -409,59 +412,61 @@ LUIOnEntityElementSpawnerMP::UpdateFiltersForAgent(LocalClientNum_t param_1,int 
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-LUIOnEntityElementSpawnerMP::UpdateFiltersForScriptMover(LocalClientNum_t param_1,int param_2)
+LUIOnEntityElementSpawnerMP::UpdateFiltersForScriptMover
+          (LocalClientNum_t localClientNum,int entityNum)
 
 {
-  undefined1 uVar1;
-  undefined1 uVar2;
-  int iVar3;
-  bool bVar4;
-  centity_t *pcVar5;
-  CgGlobalsMP *pCVar6;
+  undefined1 otherEntityTeam;
+  undefined1 playerTeam;
+  int iVar1;
+  bool bVar2;
+  centity_t *pcVar3;
+  CgGlobalsMP *pCVar4;
   CgStatic *this;
-  characterInfo_t *pcVar7;
-  characterInfo_t *pcVar8;
-  EntityFilter EVar9;
+  characterInfo_t *pcVar5;
+  characterInfo_t *pcVar6;
+  EntityFilter filter;
   
-  pcVar5 = CG_GetEntity(param_1,param_2);
-  pCVar6 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  this = CgStatic::GetLocalClientStatics(param_1);
-  if ((pcVar5->flags & 1) == 0) {
+  pcVar3 = CG_GetEntity(localClientNum,entityNum);
+  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  this = CgStatic::GetLocalClientStatics(localClientNum);
+  if ((pcVar3->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0xcc,ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
   }
-  if ((pcVar5->nextState).eType != ET_SCRIPTMOVER) {
+  if ((pcVar3->nextState).eType != ET_SCRIPTMOVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                        ,0xcd,ASSERT_TYPE_ASSERT,"(entity->nextState.eType == ET_SCRIPTMOVER)","%s");
   }
-  if ((pcVar5->nextState).clientNum != 0) {
-    bVar4 = CG_Entity_IsNoDraw(param_1,&pcVar5->nextState,(playerState_s *)0x0);
-    if (!bVar4) {
-      iVar3 = (pcVar5->nextState).clientNum;
-      LUIOnEntityElementSpawner::InsertFilteredEntity(DOG_TAGS,param_2);
-      pcVar7 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar6->_padding_ + 4));
-      pcVar8 = CgStatic::GetCharacterInfo(this,iVar3 + -1);
-      if (pcVar7 == (characterInfo_t *)0x0) {
+  if ((pcVar3->nextState).clientNum != 0) {
+    bVar2 = CG_Entity_IsNoDraw(localClientNum,&pcVar3->nextState,(playerState_s *)0x0);
+    if (!bVar2) {
+      iVar1 = (pcVar3->nextState).clientNum;
+      LUIOnEntityElementSpawner::InsertFilteredEntity(DOG_TAGS,entityNum);
+      pcVar5 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar4->_padding_ + 4));
+      pcVar6 = CgStatic::GetCharacterInfo(this,iVar1 + -1);
+      if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                            ,0xdf,ASSERT_TYPE_ASSERT,"(myCharacterInfo)","%s");
       }
-      if (pcVar8 == (characterInfo_t *)0x0) {
+      if (pcVar6 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_customelement_onentityspawner_mp.cpp"
                            ,0xe0,ASSERT_TYPE_ASSERT,"(dogtagOwnerCharacterInfo)","%s");
       }
-      uVar1 = pcVar8->team;
-      uVar2 = pcVar7->team;
-      bVar4 = Com_Teams_OnSameTeam
-                        ((playerState_s *)&pCVar6->_padding_,uVar2,&pcVar5->nextState,uVar1);
-      EVar9 = FRIENDLY;
-      if (!bVar4) {
-        EVar9 = ENEMY;
+      otherEntityTeam = pcVar6->team;
+      playerTeam = pcVar5->team;
+      bVar2 = Com_Teams_OnSameTeam
+                        ((playerState_s *)&pCVar4->_padding_,playerTeam,&pcVar3->nextState,
+                         otherEntityTeam);
+      filter = FRIENDLY;
+      if (!bVar2) {
+        filter = ENEMY;
       }
-      LUIOnEntityElementSpawner::InsertFilteredEntity(EVar9,param_2);
+      LUIOnEntityElementSpawner::InsertFilteredEntity(filter,entityNum);
     }
   }
   return;

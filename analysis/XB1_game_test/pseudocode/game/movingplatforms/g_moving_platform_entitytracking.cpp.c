@@ -23,12 +23,12 @@
 
 int __thiscall
 GMovingPlatformEntityTracking::UpdatePlatformTrackingState
-          (GMovingPlatformEntityTracking *this,gentity_s *param_1,int param_2)
+          (GMovingPlatformEntityTracking *this,gentity_s *ent,int linkToPlatform)
 
 {
   float fVar1;
   int iVar2;
-  gentity_s *pgVar3;
+  gentity_s *parent;
   undefined1 auStackY_d8 [32];
   trace_t local_a8;
   vec3_t local_48;
@@ -36,40 +36,39 @@ GMovingPlatformEntityTracking::UpdatePlatformTrackingState
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1->tagInfo == (EntityTagInfo *)0x0) {
-    local_48.v[0] = (param_1->r).currentOrigin.v[0];
-    local_48.v[1] = (param_1->r).currentOrigin.v[1];
-    fVar1 = (param_1->r).currentOrigin.v[2];
+  if (ent->tagInfo == (EntityTagInfo *)0x0) {
+    local_48.v[0] = (ent->r).currentOrigin.v[0];
+    local_48.v[1] = (ent->r).currentOrigin.v[1];
+    fVar1 = (ent->r).currentOrigin.v[2];
     local_38.v[2] = fVar1 - 200.0;
     local_48.v[2] = fVar1 + 1.0;
     local_38.v[0] = local_48.v[0];
     local_38.v[1] = local_48.v[1];
-    G_Main_LocationalTrace
-              (&local_a8,&local_48,&local_38,(int)(param_1->s).number,0x2001,(uchar *)0x0);
+    G_Main_LocationalTrace(&local_a8,&local_48,&local_38,(int)(ent->s).number,0x2001,(uchar *)0x0);
     iVar2 = GMovingPlatforms::TraceHitMovingPlatform(&local_a8);
     if (iVar2 != 0) {
-      pgVar3 = g_entities + local_a8.hitId;
-      if (((param_1->s).eType == ET_MISSILE) &&
-         (((pgVar3->s).staticState.vehiclePlayer.playerIndex & 4) != 0)) {
-        EntHandle::setEnt(&(param_1->movingPlatformTrack).m_trackEnt,(gentity_s *)0x0);
+      parent = g_entities + local_a8.hitId;
+      if (((ent->s).eType == ET_MISSILE) &&
+         (((parent->s).staticState.vehiclePlayer.playerIndex & 4) != 0)) {
+        EntHandle::setEnt(&(ent->movingPlatformTrack).m_trackEnt,(gentity_s *)0x0);
         return 0;
       }
-      if (param_2 != 0) {
-        (param_1->r).currentOrigin.v[0] =
+      if (linkToPlatform != 0) {
+        (ent->r).currentOrigin.v[0] =
              (local_38.v[0] - local_48.v[0]) * local_a8.fraction + local_48.v[0];
-        (param_1->r).currentOrigin.v[1] =
+        (ent->r).currentOrigin.v[1] =
              (local_38.v[1] - local_48.v[1]) * local_a8.fraction + local_48.v[1];
-        (param_1->r).currentOrigin.v[2] =
+        (ent->r).currentOrigin.v[2] =
              (local_38.v[2] - local_48.v[2]) * local_a8.fraction + local_48.v[2];
-        Trajectory_SetTrBase(&(param_1->s).lerp.pos,&(param_1->r).currentOrigin);
-        G_EntLinkTo(param_1,pgVar3,0,0,(char *)0x0);
-        pgVar3 = (gentity_s *)0x0;
+        Trajectory_SetTrBase(&(ent->s).lerp.pos,&(ent->r).currentOrigin);
+        G_EntLinkTo(ent,parent,0,0,(char *)0x0);
+        parent = (gentity_s *)0x0;
       }
-      EntHandle::setEnt(&(param_1->movingPlatformTrack).m_trackEnt,pgVar3);
+      EntHandle::setEnt(&(ent->movingPlatformTrack).m_trackEnt,parent);
       return 1;
     }
     if (local_a8.fraction < 1.0) {
-      EntHandle::setEnt(&(param_1->movingPlatformTrack).m_trackEnt,(gentity_s *)0x0);
+      EntHandle::setEnt(&(ent->movingPlatformTrack).m_trackEnt,(gentity_s *)0x0);
     }
   }
   return 0;
@@ -121,57 +120,58 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __thiscall
 GMovingPlatformEntityTracking::GetTrackingDelta
-          (GMovingPlatformEntityTracking *this,gentity_s *param_1,vec3_t *param_2,vec3_t *param_3)
+          (GMovingPlatformEntityTracking *this,gentity_s *platform,vec3_t *outPlatformDelta,
+          vec3_t *outPlatformADelta)
 
 {
   entityType_s eVar1;
   Vehicle *pVVar2;
   float fVar3;
   
-  *(undefined8 *)param_2 = 0;
-  param_2->v[2] = 0.0;
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
-  eVar1 = (param_1->s).eType;
+  *(undefined8 *)outPlatformDelta = 0;
+  outPlatformDelta->v[2] = 0.0;
+  *(undefined8 *)outPlatformADelta = 0;
+  outPlatformADelta->v[2] = 0.0;
+  eVar1 = (platform->s).eType;
   if (eVar1 == ET_PLAYER) {
-    SL_ConvertToString(param_1->targetname);
+    SL_ConvertToString(platform->targetname);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                        ,0x56,ASSERT_TYPE_ASSERT,"",
                        "tracking parent\'s platform no longer supported %s");
   }
   if (eVar1 == ET_SCRIPTMOVER) {
-    param_2->v[0] = (param_1->moverInfo).m_deltaOrigin.v[0];
-    param_2->v[1] = (param_1->moverInfo).m_deltaOrigin.v[1];
-    param_2->v[2] = (param_1->moverInfo).m_deltaOrigin.v[2];
-    param_3->v[0] = (param_1->moverInfo).m_deltaAngles.v[0];
-    param_3->v[1] = (param_1->moverInfo).m_deltaAngles.v[1];
-    param_3->v[2] = (param_1->moverInfo).m_deltaAngles.v[2];
+    outPlatformDelta->v[0] = (platform->moverInfo).m_deltaOrigin.v[0];
+    outPlatformDelta->v[1] = (platform->moverInfo).m_deltaOrigin.v[1];
+    outPlatformDelta->v[2] = (platform->moverInfo).m_deltaOrigin.v[2];
+    outPlatformADelta->v[0] = (platform->moverInfo).m_deltaAngles.v[0];
+    outPlatformADelta->v[1] = (platform->moverInfo).m_deltaAngles.v[1];
+    outPlatformADelta->v[2] = (platform->moverInfo).m_deltaAngles.v[2];
     return 1;
   }
   if (eVar1 != ET_VEHICLE) {
     return 0;
   }
-  if (level.frameDuration == 0) {
+  if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  fVar3 = (float)level.frameDuration;
-  if (param_1->vehicle == (Vehicle *)0x0) {
+  fVar3 = (float)::level.frameDuration;
+  if (platform->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                        ,0x61,ASSERT_TYPE_ASSERT,"(platform->vehicle)","%s");
   }
-  pVVar2 = param_1->vehicle;
-  param_2->v[0] = fVar3 * (pVVar2->phys).vel.v[0] * 0.001;
-  param_2->v[1] = fVar3 * (pVVar2->phys).vel.v[1] * 0.001;
-  param_2->v[2] = fVar3 * (pVVar2->phys).vel.v[2] * 0.001;
-  pVVar2 = param_1->vehicle;
-  param_3->v[0] = fVar3 * (pVVar2->phys).rotVel.v[0] * 0.001;
-  param_3->v[1] = fVar3 * (pVVar2->phys).rotVel.v[1] * 0.001;
-  param_3->v[2] = fVar3 * (pVVar2->phys).rotVel.v[2] * 0.001;
+  pVVar2 = platform->vehicle;
+  outPlatformDelta->v[0] = fVar3 * (pVVar2->phys).vel.v[0] * 0.001;
+  outPlatformDelta->v[1] = fVar3 * (pVVar2->phys).vel.v[1] * 0.001;
+  outPlatformDelta->v[2] = fVar3 * (pVVar2->phys).vel.v[2] * 0.001;
+  pVVar2 = platform->vehicle;
+  outPlatformADelta->v[0] = fVar3 * (pVVar2->phys).rotVel.v[0] * 0.001;
+  outPlatformADelta->v[1] = fVar3 * (pVVar2->phys).rotVel.v[1] * 0.001;
+  outPlatformADelta->v[2] = fVar3 * (pVVar2->phys).rotVel.v[2] * 0.001;
   return 1;
 }
 
@@ -235,28 +235,28 @@ GMovingPlatformEntityTracking::GetTrackingDelta
 
 int __thiscall
 GMovingPlatformEntityTracking::UpdatePlatformTracking
-          (GMovingPlatformEntityTracking *this,gentity_s *param_1)
+          (GMovingPlatformEntityTracking *this,gentity_s *ent)
 
 {
-  trajectory_t_secure *ptVar1;
+  trajectory_t_secure *tr;
   GMovingPlatformEntityTracking *this_00;
-  entityType_s eVar2;
-  uint uVar3;
-  Vehicle *pVVar4;
-  gentity_s *pgVar5;
+  entityType_s eVar1;
+  uint uVar2;
+  Vehicle *pVVar3;
+  gentity_s *pgVar4;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  ushort uVar8;
-  int iVar9;
-  GWeaponMap *pGVar10;
-  Weapon *pWVar11;
-  WeaponDef *pWVar12;
-  ulonglong uVar13;
-  longlong lVar14;
-  vec3_t *pvVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
+  ushort uVar7;
+  int iVar8;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  WeaponDef *pWVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  vec3_t *pvVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
   undefined1 auStackY_168 [32];
   vec3_t local_128;
   undefined8 local_118;
@@ -269,10 +269,10 @@ GMovingPlatformEntityTracking::UpdatePlatformTracking
   
   local_118 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_168;
-  this_00 = &param_1->movingPlatformTrack;
-  uVar8 = (this_00->m_trackEnt).number;
-  if (uVar8 != 0) {
-    if (0x7ff < uVar8 - 1) {
+  this_00 = &ent->movingPlatformTrack;
+  uVar7 = (this_00->m_trackEnt).number;
+  if (uVar7 != 0) {
+    if (0x7ff < uVar7 - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -283,52 +283,52 @@ GMovingPlatformEntityTracking::UpdatePlatformTracking
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar14 = (ulonglong)uVar8 - 1;
-    if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
+    lVar11 = (ulonglong)uVar7 - 1;
+    if (g_entities[lVar11].r.isInUse != g_entityIsInUse[lVar11]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar14] == '\0') {
+    if (g_entityIsInUse[lVar11] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
     if ((this_00->m_trackEnt).number != 0) {
-      if (param_1->tagInfo == (EntityTagInfo *)0x0) {
-        ptVar1 = &(param_1->s).lerp.pos;
-        bVar6 = BgTrajectory::IsTrackingTrajectory(ptVar1);
-        if (bVar6) {
+      if (ent->tagInfo == (EntityTagInfo *)0x0) {
+        tr = &(ent->s).lerp.pos;
+        bVar5 = BgTrajectory::IsTrackingTrajectory(tr);
+        if (bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                              ,0x89,ASSERT_TYPE_ASSERT,
                              "(!BgTrajectory::IsTrackingTrajectory( &ent->s.lerp.pos ))","%s");
         }
-        bVar6 = BgTrajectory::IsTrackingTrajectory((trajectory_t_secure *)&(param_1->s).lerp.apos);
-        if (bVar6) {
+        bVar5 = BgTrajectory::IsTrackingTrajectory((trajectory_t_secure *)&(ent->s).lerp.apos);
+        if (bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                              ,0x8a,ASSERT_TYPE_ASSERT,
                              "(!BgTrajectory::IsTrackingTrajectory( &ent->s.lerp.apos ))","%s");
         }
-        if ((param_1->s).eType == ET_MISSILE) {
-          pGVar10 = GWeaponMap::GetInstance();
-          pWVar11 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar10,&param_1->s);
-          pWVar12 = BG_WeaponDef(pWVar11,(param_1->s).inAltWeaponMode);
-          if (pWVar12 == (WeaponDef *)0x0) {
+        if ((ent->s).eType == ET_MISSILE) {
+          weaponMap = GWeaponMap::GetInstance();
+          r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&ent->s);
+          pWVar9 = BG_WeaponDef(r_weapon,(ent->s).inAltWeaponMode);
+          if (pWVar9 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                                ,0x90,ASSERT_TYPE_ASSERT,"(weapDef)","%s");
           }
-          bVar6 = pWVar12->weapClass == WEAPCLASS_ROCKETLAUNCHER;
+          bVar5 = pWVar9->weapClass == WEAPCLASS_ROCKETLAUNCHER;
         }
         else {
-          bVar6 = false;
+          bVar5 = false;
         }
-        pgVar5 = g_entities;
+        pgVar4 = g_entities;
         if (0x7fe < (this_00->m_trackEnt).number - 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xdf,
@@ -336,8 +336,8 @@ GMovingPlatformEntityTracking::UpdatePlatformTracking
                              "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                              "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
         }
-        uVar8 = (this_00->m_trackEnt).number;
-        if (0x7ff < uVar8 - 1) {
+        uVar7 = (this_00->m_trackEnt).number;
+        if (0x7ff < uVar7 - 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -348,125 +348,124 @@ GMovingPlatformEntityTracking::UpdatePlatformTracking
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        lVar14 = (ulonglong)uVar8 - 1;
-        if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
+        lVar11 = (ulonglong)uVar7 - 1;
+        if (g_entities[lVar11].r.isInUse != g_entityIsInUse[lVar11]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar14] == '\0') {
+        if (g_entityIsInUse[lVar11] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe0,
                              ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                              "%s\n\t( number - 1 ) = %i");
         }
-        uVar13 = (ulonglong)(this_00->m_trackEnt).number;
+        uVar10 = (ulonglong)(this_00->m_trackEnt).number;
         local_100.v[0] = 0.0;
         local_100.v[1] = 0.0;
         local_100.v[2] = 0.0;
         local_f0.v[0] = 0.0;
         local_f0.v[1] = 0.0;
         local_f0.v[2] = 0.0;
-        eVar2 = g_entities[uVar13 - 1].s.eType;
-        fVar17 = 0.001;
-        if (eVar2 == ET_PLAYER) {
-          SL_ConvertToString(g_entities[uVar13 - 1].targetname);
+        eVar1 = g_entities[uVar10 - 1].s.eType;
+        fVar14 = 0.001;
+        if (eVar1 == ET_PLAYER) {
+          SL_ConvertToString(g_entities[uVar10 - 1].targetname);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                              ,0x56,ASSERT_TYPE_ASSERT,"",
                              "tracking parent\'s platform no longer supported %s");
         }
-        if (eVar2 == ET_SCRIPTMOVER) {
-          local_100.v[0] = g_entities[uVar13 - 1].moverInfo.m_deltaOrigin.v[0];
-          local_100.v[1] = g_entities[uVar13 - 1].moverInfo.m_deltaOrigin.v[1];
-          local_100.v[2] = g_entities[uVar13 - 1].moverInfo.m_deltaOrigin.v[2];
-          local_f0.v[0] = g_entities[uVar13 - 1].moverInfo.m_deltaAngles.v[0];
-          local_f0.v[1] = g_entities[uVar13 - 1].moverInfo.m_deltaAngles.v[1];
-          local_f0.v[2] = g_entities[uVar13 - 1].moverInfo.m_deltaAngles.v[2];
+        if (eVar1 == ET_SCRIPTMOVER) {
+          local_100.v[0] = g_entities[uVar10 - 1].moverInfo.m_deltaOrigin.v[0];
+          local_100.v[1] = g_entities[uVar10 - 1].moverInfo.m_deltaOrigin.v[1];
+          local_100.v[2] = g_entities[uVar10 - 1].moverInfo.m_deltaOrigin.v[2];
+          local_f0.v[0] = g_entities[uVar10 - 1].moverInfo.m_deltaAngles.v[0];
+          local_f0.v[1] = g_entities[uVar10 - 1].moverInfo.m_deltaAngles.v[1];
+          local_f0.v[2] = g_entities[uVar10 - 1].moverInfo.m_deltaAngles.v[2];
         }
         else {
-          if (eVar2 != ET_VEHICLE) {
+          if (eVar1 != ET_VEHICLE) {
             return 0;
           }
-          if (level.frameDuration == 0) {
+          if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                                ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                                "%s\n\tAccessing frame duration before it\'s been set");
           }
-          fVar18 = (float)level.frameDuration;
-          if (g_entities[uVar13 - 1].vehicle == (Vehicle *)0x0) {
+          fVar15 = (float)::level.frameDuration;
+          if (g_entities[uVar10 - 1].vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                                ,0x61,ASSERT_TYPE_ASSERT,"(platform->vehicle)","%s");
           }
-          pVVar4 = g_entities[uVar13 - 1].vehicle;
-          local_100.v[0] = fVar18 * (pVVar4->phys).vel.v[0] * 0.001;
-          local_100.v[1] = fVar18 * (pVVar4->phys).vel.v[1] * 0.001;
-          local_100.v[2] = fVar18 * (pVVar4->phys).vel.v[2] * 0.001;
-          pVVar4 = g_entities[uVar13 - 1].vehicle;
-          local_f0.v[0] = fVar18 * (pVVar4->phys).rotVel.v[0] * 0.001;
-          local_f0.v[1] = fVar18 * (pVVar4->phys).rotVel.v[1] * 0.001;
-          local_f0.v[2] = fVar18 * (pVVar4->phys).rotVel.v[2] * 0.001;
+          pVVar3 = g_entities[uVar10 - 1].vehicle;
+          local_100.v[0] = fVar15 * (pVVar3->phys).vel.v[0] * 0.001;
+          local_100.v[1] = fVar15 * (pVVar3->phys).vel.v[1] * 0.001;
+          local_100.v[2] = fVar15 * (pVVar3->phys).vel.v[2] * 0.001;
+          pVVar3 = g_entities[uVar10 - 1].vehicle;
+          local_f0.v[0] = fVar15 * (pVVar3->phys).rotVel.v[0] * 0.001;
+          local_f0.v[1] = fVar15 * (pVVar3->phys).rotVel.v[1] * 0.001;
+          local_f0.v[2] = fVar15 * (pVVar3->phys).rotVel.v[2] * 0.001;
         }
-        if (g_entities[uVar13 - 1].s.eType == ET_PLAYER) {
-          SL_ConvertToString(g_entities[uVar13 - 1].targetname);
+        if (g_entities[uVar10 - 1].s.eType == ET_PLAYER) {
+          SL_ConvertToString(g_entities[uVar10 - 1].targetname);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                              ,0x9e,ASSERT_TYPE_ASSERT,"",
                              "tracking parent\'s platform no longer supported %s");
         }
-        bVar7 = VecNCompareCustomEpsilon(local_100.v,ZERO_VEC.v,0.001,3);
-        if ((bVar7) && (bVar7 = VecNCompareCustomEpsilon(local_f0.v,ZERO_VEC.v,fVar17,3), bVar7)) {
+        bVar6 = VecNCompareCustomEpsilon(local_100.v,ZERO_VEC.v,0.001,3);
+        if ((bVar6) && (bVar6 = VecNCompareCustomEpsilon(local_f0.v,ZERO_VEC.v,fVar14,3), bVar6)) {
           return 0;
         }
-        pvVar15 = &(param_1->r).currentOrigin;
-        local_e0[0]._0_4_ = pvVar15->v[0];
-        local_e0[0]._4_4_ = (param_1->r).currentOrigin.v[1];
-        local_e0[0]._8_4_ = (param_1->r).currentOrigin.v[2];
-        if (bVar6) {
-          pvVar15->v[0] = (float)local_e0[0]._0_4_ + local_100.v[0];
-          (param_1->r).currentOrigin.v[1] = local_100.v[1] + (param_1->r).currentOrigin.v[1];
-          (param_1->r).currentOrigin.v[2] = local_100.v[2] + (param_1->r).currentOrigin.v[2];
+        pvVar12 = &(ent->r).currentOrigin;
+        local_e0[0]._0_4_ = pvVar12->v[0];
+        local_e0[0]._4_4_ = (ent->r).currentOrigin.v[1];
+        local_e0[0]._8_4_ = (ent->r).currentOrigin.v[2];
+        if (bVar5) {
+          pvVar12->v[0] = (float)local_e0[0]._0_4_ + local_100.v[0];
+          (ent->r).currentOrigin.v[1] = local_100.v[1] + (ent->r).currentOrigin.v[1];
+          (ent->r).currentOrigin.v[2] = local_100.v[2] + (ent->r).currentOrigin.v[2];
         }
         else {
           BGMovingPlatforms::UpdatePoint
-                    (pvVar15,&pgVar5[uVar13 - 1].r.currentOrigin,&pgVar5[uVar13 - 1].r.currentAngles
+                    (pvVar12,&pgVar4[uVar10 - 1].r.currentOrigin,&pgVar4[uVar10 - 1].r.currentAngles
                      ,&local_f0,&local_100);
         }
-        G_Main_TraceCapsule(&local_c8,local_e0,pvVar15,&bounds_origin,(int)(param_1->s).number,
-                            0x2001);
-        fVar17 = 1.0;
-        if ((1.0 <= local_c8.fraction) || (uVar8 = Trace_GetEntityHitId(&local_c8), uVar8 != 0x7fe))
+        G_Main_TraceCapsule(&local_c8,local_e0,pvVar12,&bounds_origin,(int)(ent->s).number,0x2001);
+        fVar14 = 1.0;
+        if ((1.0 <= local_c8.fraction) || (uVar7 = Trace_GetEntityHitId(&local_c8), uVar7 != 0x7fe))
         {
-          local_110._0_8_ = *(undefined8 *)pvVar15;
-          local_110.v[2] = (param_1->r).currentOrigin.v[2] - 10.0;
-          G_Main_TraceCapsule(&local_c8,pvVar15,&local_110,&bounds_origin,(int)(param_1->s).number,
+          local_110._0_8_ = *(undefined8 *)pvVar12;
+          local_110.v[2] = (ent->r).currentOrigin.v[2] - 10.0;
+          G_Main_TraceCapsule(&local_c8,pvVar12,&local_110,&bounds_origin,(int)(ent->s).number,
                               0x2001);
-          if (fVar17 <= local_c8.fraction) {
+          if (fVar14 <= local_c8.fraction) {
 LAB_140d5c905:
-            fVar17 = pvVar15->v[0] - (float)local_e0[0]._0_4_;
-            fVar18 = (param_1->r).currentOrigin.v[1] - (float)local_e0[0]._4_4_;
-            fVar16 = (param_1->r).currentOrigin.v[2] - (float)local_e0[0]._8_4_;
-            if (ptVar1 == (trajectory_t_secure *)0x0) {
+            fVar14 = pvVar12->v[0] - (float)local_e0[0]._0_4_;
+            fVar15 = (ent->r).currentOrigin.v[1] - (float)local_e0[0]._4_4_;
+            fVar13 = (ent->r).currentOrigin.v[2] - (float)local_e0[0]._8_4_;
+            if (tr == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h"
                                  ,0x6b,ASSERT_TYPE_ASSERT,"(traj)","%s");
             }
-            if (*(int *)ptVar1 == 4) {
+            if (*(int *)tr == 4) {
               local_110._0_8_ = &local_128;
-              uVar3 = *(uint *)((longlong)&(param_1->s).lerp.pos.trBase + 4);
-              local_128.v[2] =
-                   (float)((uint)(param_1->s).lerp.pos.trBase.v[2] ^ uVar3 ^ s_trbase_aab_Z);
-              local_128.v[1] =
-                   (float)(uVar3 ^ (uint)(param_1->s).lerp.pos.trBase.v[0] ^ s_trbase_aab_Y);
-              local_128.v[0] = (float)(~s_trbase_aab_X ^ (uint)(param_1->s).lerp.pos.trBase.v[0]);
-              pvVar15 = &local_110;
-              for (lVar14 = 8; lVar14 != 0; lVar14 = lVar14 + -1) {
-                *(undefined1 *)pvVar15 = 0;
-                pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+              uVar2 = *(uint *)((longlong)&(ent->s).lerp.pos.trBase + 4);
+              local_128.v[2] = (float)((uint)(ent->s).lerp.pos.trBase.v[2] ^ uVar2 ^ s_trbase_aab_Z)
+              ;
+              local_128.v[1] = (float)(uVar2 ^ (uint)(ent->s).lerp.pos.trBase.v[0] ^ s_trbase_aab_Y)
+              ;
+              local_128.v[0] = (float)(~s_trbase_aab_X ^ (uint)(ent->s).lerp.pos.trBase.v[0]);
+              pvVar12 = &local_110;
+              for (lVar11 = 8; lVar11 != 0; lVar11 = lVar11 + -1) {
+                *(undefined1 *)pvVar12 = 0;
+                pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
               }
               local_110.v[0] = local_128.v[0];
               if (((((uint)local_128.v[0] & 0x7f800000) == 0x7f800000) ||
@@ -482,47 +481,47 @@ LAB_140d5c905:
               }
             }
             else {
-              local_128.v[0] = (param_1->s).lerp.pos.trBase.v[0];
-              local_128.v[1] = (param_1->s).lerp.pos.trBase.v[1];
-              local_128.v[2] = (param_1->s).lerp.pos.trBase.v[2];
+              local_128.v[0] = (ent->s).lerp.pos.trBase.v[0];
+              local_128.v[1] = (ent->s).lerp.pos.trBase.v[1];
+              local_128.v[2] = (ent->s).lerp.pos.trBase.v[2];
             }
-            local_128.v[0] = local_128.v[0] + fVar17;
-            local_128.v[1] = local_128.v[1] + fVar18;
-            local_128.v[2] = local_128.v[2] + fVar16;
-            Trajectory_SetTrBase(ptVar1,&local_128);
-            pvVar15 = &local_128;
-            for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-              *(undefined1 *)pvVar15 = 0;
-              pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+            local_128.v[0] = local_128.v[0] + fVar14;
+            local_128.v[1] = local_128.v[1] + fVar15;
+            local_128.v[2] = local_128.v[2] + fVar13;
+            Trajectory_SetTrBase(tr,&local_128);
+            pvVar12 = &local_128;
+            for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+              *(undefined1 *)pvVar12 = 0;
+              pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
             }
             return 1;
           }
-          uVar8 = Trace_GetEntityHitId(&local_c8);
-          if (uVar8 != 0x7fe) {
-            iVar9 = BGMovingPlatforms::IsMovingPlatform((uint)uVar8);
-            if (((iVar9 != 0) && ((uint)uVar8 != (int)pgVar5[uVar13 - 1].s.number)) &&
-               (iVar9 = G_IsEntityInUse((uint)uVar8), iVar9 != 0)) {
-              EntHandle::setEnt(&this_00->m_trackEnt,g_entities + uVar8);
+          uVar7 = Trace_GetEntityHitId(&local_c8);
+          if (uVar7 != 0x7fe) {
+            iVar8 = BGMovingPlatforms::IsMovingPlatform((uint)uVar7);
+            if (((iVar8 != 0) && ((uint)uVar7 != (int)pgVar4[uVar10 - 1].s.number)) &&
+               (iVar8 = G_IsEntityInUse((uint)uVar7), iVar8 != 0)) {
+              EntHandle::setEnt(&this_00->m_trackEnt,g_entities + uVar7);
             }
             goto LAB_140d5c905;
           }
-          fVar17 = (local_110.v[0] - pvVar15->v[0]) * local_c8.fraction + pvVar15->v[0];
-          fVar18 = (local_110.v[1] - (param_1->r).currentOrigin.v[1]) * local_c8.fraction +
-                   (param_1->r).currentOrigin.v[1];
-          fVar16 = (local_110.v[2] - (param_1->r).currentOrigin.v[2]) * local_c8.fraction +
-                   (param_1->r).currentOrigin.v[2];
+          fVar14 = (local_110.v[0] - pvVar12->v[0]) * local_c8.fraction + pvVar12->v[0];
+          fVar15 = (local_110.v[1] - (ent->r).currentOrigin.v[1]) * local_c8.fraction +
+                   (ent->r).currentOrigin.v[1];
+          fVar13 = (local_110.v[2] - (ent->r).currentOrigin.v[2]) * local_c8.fraction +
+                   (ent->r).currentOrigin.v[2];
         }
         else {
-          fVar17 = (pvVar15->v[0] - (float)local_e0[0]._0_4_) * local_c8.fraction +
+          fVar14 = (pvVar12->v[0] - (float)local_e0[0]._0_4_) * local_c8.fraction +
                    (float)local_e0[0]._0_4_;
-          fVar18 = ((param_1->r).currentOrigin.v[1] - (float)local_e0[0]._4_4_) * local_c8.fraction
-                   + (float)local_e0[0]._4_4_;
-          fVar16 = ((param_1->r).currentOrigin.v[2] - (float)local_e0[0]._8_4_) * local_c8.fraction
-                   + (float)local_e0[0]._8_4_;
+          fVar15 = ((ent->r).currentOrigin.v[1] - (float)local_e0[0]._4_4_) * local_c8.fraction +
+                   (float)local_e0[0]._4_4_;
+          fVar13 = ((ent->r).currentOrigin.v[2] - (float)local_e0[0]._8_4_) * local_c8.fraction +
+                   (float)local_e0[0]._8_4_;
         }
-        pvVar15->v[0] = fVar17;
-        (param_1->r).currentOrigin.v[1] = fVar18;
-        (param_1->r).currentOrigin.v[2] = fVar16;
+        pvVar12->v[0] = fVar14;
+        (ent->r).currentOrigin.v[1] = fVar15;
+        (ent->r).currentOrigin.v[2] = fVar13;
       }
       EntHandle::setEnt(&this_00->m_trackEnt,(gentity_s *)0x0);
     }
@@ -551,32 +550,33 @@ LAB_140d5c905:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __thiscall
-GMovingPlatformEntityTracking::DropItem(GMovingPlatformEntityTracking *this,int param_1)
+GMovingPlatformEntityTracking::DropItem(GMovingPlatformEntityTracking *this,int moverEntityId)
 
 {
   Vehicle *pVVar1;
   bool bVar2;
   int iVar3;
-  gentity_s *pgVar4;
+  gentity_s *ent;
   
-  if (((param_1 == 0x7ff) || (iVar3 = BGMovingPlatforms::IsMovingPlatform(param_1), iVar3 == 0)) ||
-     (iVar3 = G_IsEntityInUse(param_1), iVar3 == 0)) {
+  if (((moverEntityId == 0x7ff) ||
+      (iVar3 = BGMovingPlatforms::IsMovingPlatform(moverEntityId), iVar3 == 0)) ||
+     (iVar3 = G_IsEntityInUse(moverEntityId), iVar3 == 0)) {
     return 0;
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)moverEntityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
                        "entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
   if (g_entities != (gentity_s *)0x0) {
-    pgVar4 = g_entities + param_1;
-    pVVar1 = pgVar4->vehicle;
+    ent = g_entities + moverEntityId;
+    pVVar1 = ent->vehicle;
     if ((pVVar1 != (Vehicle *)0x0) &&
        (bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle), bVar2)) {
       return 0;
     }
-    EntHandle::setEnt(&this->m_trackEnt,pgVar4);
+    EntHandle::setEnt(&this->m_trackEnt,ent);
     return 1;
   }
                     /* WARNING: Subroutine does not return */
@@ -605,37 +605,37 @@ GMovingPlatformEntityTracking::DropItem(GMovingPlatformEntityTracking *this,int 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __thiscall
-GMovingPlatformEntityTracking::DropItem(GMovingPlatformEntityTracking *this,playerState_s *param_1)
+GMovingPlatformEntityTracking::DropItem(GMovingPlatformEntityTracking *this,playerState_s *ps)
 
 {
-  uint uVar1;
-  Vehicle *pVVar2;
-  bool bVar3;
-  int iVar4;
-  gentity_s *pgVar5;
+  uint entityNum;
+  Vehicle *pVVar1;
+  bool bVar2;
+  int iVar3;
+  gentity_s *ent;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
     return 0;
   }
-  uVar1 = (param_1->movingPlatforms).m_movingPlatformEntity;
-  if (((uVar1 == 0x7ff) || (iVar4 = BGMovingPlatforms::IsMovingPlatform(uVar1), iVar4 == 0)) ||
-     (iVar4 = G_IsEntityInUse(uVar1), iVar4 == 0)) {
+  entityNum = (ps->movingPlatforms).m_movingPlatformEntity;
+  if (((entityNum == 0x7ff) || (iVar3 = BGMovingPlatforms::IsMovingPlatform(entityNum), iVar3 == 0))
+     || (iVar3 = G_IsEntityInUse(entityNum), iVar3 == 0)) {
     return 0;
   }
-  if (0x7ff < uVar1) {
+  if (0x7ff < entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
                        "entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
   if (g_entities != (gentity_s *)0x0) {
-    pgVar5 = g_entities + (int)uVar1;
-    pVVar2 = pgVar5->vehicle;
-    if ((pVVar2 != (Vehicle *)0x0) &&
-       (bVar3 = BGVehicles::PhysicsIsValid(pVVar2->physicsVehicle), bVar3)) {
+    ent = g_entities + (int)entityNum;
+    pVVar1 = ent->vehicle;
+    if ((pVVar1 != (Vehicle *)0x0) &&
+       (bVar2 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle), bVar2)) {
       return 0;
     }
-    EntHandle::setEnt(&this->m_trackEnt,pgVar5);
+    EntHandle::setEnt(&this->m_trackEnt,ent);
     return 1;
   }
                     /* WARNING: Subroutine does not return */
@@ -678,43 +678,43 @@ GMovingPlatformEntityTracking::DropItem(GMovingPlatformEntityTracking *this,play
 
 void __thiscall
 GMovingPlatformEntityTracking::InitPlatformTracking
-          (GMovingPlatformEntityTracking *this,gentity_s *param_1,gentity_s *param_2)
+          (GMovingPlatformEntityTracking *this,gentity_s *ent,gentity_s *parent)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  playerState_s *ppVar4;
-  GWeaponMap *pGVar5;
-  Weapon *pWVar6;
-  WeaponDef *pWVar7;
-  GMovingPlatforms *pGVar8;
-  gentity_s *pgVar9;
+  playerState_s *ps;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  WeaponDef *pWVar4;
+  GMovingPlatforms *pGVar5;
+  gentity_s *ent_00;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                        ,0x10c,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_2 != (gentity_s *)0x0) {
-    ppVar4 = G_GetEntityPlayerState(param_2);
+  if (parent != (gentity_s *)0x0) {
+    ps = G_GetEntityPlayerState(parent);
     if (GMovingPlatforms::ms_instance == (GMovingPlatforms *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                          ,0xbd,ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
     }
-    if (ppVar4 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
       (**(code **)(GMovingPlatforms::ms_instance->_padding_ + 0x30))
-                (GMovingPlatforms::ms_instance,param_1,param_2);
+                (GMovingPlatforms::ms_instance,ent,parent);
     }
     else {
       bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&ppVar4->otherFlags,ACTIVE,0xd);
+              ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xd);
       bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&ppVar4->otherFlags,ACTIVE,1);
-      iVar3 = BGMovingPlatforms::IsOnMovingPlatform(ppVar4);
+              ::TestFlagInternal(&ps->otherFlags,ACTIVE,1);
+      iVar3 = BGMovingPlatforms::IsOnMovingPlatform(ps);
       if (((iVar3 != 0) && (!bVar1)) && (!bVar2)) {
-        if (0x7ff < (uint)(ppVar4->movingPlatforms).m_movingPlatformEntity) {
+        if (0x7ff < (uint)(ps->movingPlatforms).m_movingPlatformEntity) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                              ,0x11f,ASSERT_TYPE_ASSERT,
@@ -723,24 +723,24 @@ GMovingPlatformEntityTracking::InitPlatformTracking
                              "ps->movingPlatforms.GetMoverEntityID() doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                             );
         }
-        pgVar9 = g_entities + (ppVar4->movingPlatforms).m_movingPlatformEntity;
-        if ((((param_1->s).eType != ET_MISSILE) ||
-            (((pgVar9->s).staticState.vehiclePlayer.playerIndex & 4) == 0)) &&
-           (EntHandle::setEnt(&(param_1->movingPlatformTrack).m_trackEnt,pgVar9),
-           pgVar9 != (gentity_s *)0x0)) {
-          pGVar5 = GWeaponMap::GetInstance();
-          pWVar6 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar5,&param_1->s);
-          pWVar7 = BG_WeaponDef(pWVar6,(param_1->s).inAltWeaponMode);
-          if (pWVar7 == (WeaponDef *)0x0) {
+        ent_00 = g_entities + (ps->movingPlatforms).m_movingPlatformEntity;
+        if ((((ent->s).eType != ET_MISSILE) ||
+            (((ent_00->s).staticState.vehiclePlayer.playerIndex & 4) == 0)) &&
+           (EntHandle::setEnt(&(ent->movingPlatformTrack).m_trackEnt,ent_00),
+           ent_00 != (gentity_s *)0x0)) {
+          weaponMap = GWeaponMap::GetInstance();
+          r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&ent->s);
+          pWVar4 = BG_WeaponDef(r_weapon,(ent->s).inAltWeaponMode);
+          if (pWVar4 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platform_entitytracking.cpp"
                                ,0x13b,ASSERT_TYPE_ASSERT,"(weapDef)","%s");
           }
-          if (pWVar7->isRollingGrenade != false) {
-            pGVar8 = GMovingPlatforms::GetMovingPlatforms();
-            iVar3 = (**(code **)(pGVar8->_padding_ + 0x38))(pGVar8,pgVar9);
+          if (pWVar4->isRollingGrenade != false) {
+            pGVar5 = GMovingPlatforms::GetMovingPlatforms();
+            iVar3 = (**(code **)(pGVar5->_padding_ + 0x38))(pGVar5,ent_00);
             if (iVar3 != 0) {
-              G_Utils_AddEvent(param_1,0x72,0);
+              G_Utils_AddEvent(ent,0x72,0);
             }
           }
         }
@@ -770,18 +770,18 @@ GMovingPlatformEntityTracking::InitPlatformTracking
 
 int __thiscall
 GMovingPlatformEntityTracking::ForceSetPlatformToTrack
-          (GMovingPlatformEntityTracking *this,gentity_s *param_1)
+          (GMovingPlatformEntityTracking *this,gentity_s *ent)
 
 {
   bool bVar1;
   
-  if (param_1->vehicle != (Vehicle *)0x0) {
-    bVar1 = BGVehicles::PhysicsIsValid(param_1->vehicle->physicsVehicle);
+  if (ent->vehicle != (Vehicle *)0x0) {
+    bVar1 = BGVehicles::PhysicsIsValid(ent->vehicle->physicsVehicle);
     if (bVar1) {
       return 0;
     }
   }
-  EntHandle::setEnt(&this->m_trackEnt,param_1);
+  EntHandle::setEnt(&this->m_trackEnt,ent);
   return 1;
 }
 

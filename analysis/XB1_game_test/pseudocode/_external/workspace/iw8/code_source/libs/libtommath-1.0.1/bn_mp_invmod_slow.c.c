@@ -2,14 +2,14 @@
 
 // 1437BC580  mp_invmod_slow  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_invmod_slow.c:20)
 
-int __cdecl mp_invmod_slow(mp_int *param_1,mp_int *param_2,mp_int *param_3)
+int __cdecl mp_invmod_slow(mp_int *a,mp_int *b,mp_int *c)
 
 {
   int iVar1;
-  mp_int *pmVar2;
-  mp_int *pmVar3;
-  mp_int *pmVar4;
-  bool bVar5;
+  mp_int *a_00;
+  mp_int *b_00;
+  mp_int *c_00;
+  bool bVar2;
   mp_int local_c8;
   mp_int local_b0;
   mp_int local_98;
@@ -19,15 +19,15 @@ int __cdecl mp_invmod_slow(mp_int *param_1,mp_int *param_2,mp_int *param_3)
   mp_int local_38;
   mp_int local_20;
   
-  if ((param_2->sign == 1) || (param_2->used == 0)) {
+  if ((b->sign == 1) || (b->used == 0)) {
     return -3;
   }
   iVar1 = mp_init_multi(&local_20);
   if (iVar1 != 0) {
     return iVar1;
   }
-  iVar1 = mp_mod(param_1,param_2,&local_20);
-  if ((iVar1 == 0) && (iVar1 = mp_copy(param_2,&local_38), iVar1 == 0)) {
+  iVar1 = mp_mod(a,b,&local_20);
+  if ((iVar1 == 0) && (iVar1 = mp_copy(b,&local_38), iVar1 == 0)) {
     if ((local_20.used < 1) ||
        ((((*local_20.dp & 1) != 0 || (local_38.used < 1)) || ((*local_38.dp & 1) != 0)))) {
       iVar1 = mp_copy(&local_20,&local_68);
@@ -35,8 +35,8 @@ int __cdecl mp_invmod_slow(mp_int *param_1,mp_int *param_2,mp_int *param_3)
         mp_set(&local_98,1);
         mp_set(&local_b0,1);
         do {
-          bVar5 = local_68.used == 0;
-          while ((bVar5 || local_68.used < 0 || ((*local_68.dp & 1) != 0))) {
+          bVar2 = local_68.used == 0;
+          while ((bVar2 || local_68.used < 0 || ((*local_68.dp & 1) != 0))) {
             while ((0 < local_80.used && ((*local_80.dp & 1) == 0))) {
               iVar1 = mp_div_2(&local_80,&local_80);
               if (((iVar1 != 0) ||
@@ -52,21 +52,21 @@ int __cdecl mp_invmod_slow(mp_int *param_1,mp_int *param_2,mp_int *param_3)
               iVar1 = mp_sub(&local_80,&local_68,&local_80);
               if ((iVar1 != 0) || (iVar1 = mp_sub(&local_c8,&local_98,&local_c8), iVar1 != 0))
               goto LAB_1437bc966;
-              pmVar4 = &local_b0;
-              pmVar3 = &local_50;
-              pmVar2 = &local_b0;
+              c_00 = &local_b0;
+              b_00 = &local_50;
+              a_00 = &local_b0;
             }
             else {
               iVar1 = mp_sub(&local_68,&local_80,&local_68);
               if ((iVar1 != 0) || (iVar1 = mp_sub(&local_98,&local_c8,&local_98), iVar1 != 0))
               goto LAB_1437bc966;
-              pmVar4 = &local_50;
-              pmVar3 = &local_b0;
-              pmVar2 = &local_50;
+              c_00 = &local_50;
+              b_00 = &local_b0;
+              a_00 = &local_50;
             }
-            iVar1 = mp_sub(pmVar2,pmVar3,pmVar4);
+            iVar1 = mp_sub(a_00,b_00,c_00);
             if (iVar1 != 0) goto LAB_1437bc966;
-            bVar5 = false;
+            bVar2 = false;
             if (local_68.used == 0) {
               iVar1 = mp_cmp_d(&local_80,1);
               if (iVar1 != 0) goto LAB_1437bc64f;
@@ -92,18 +92,18 @@ LAB_1437bc64f:
   goto LAB_1437bc966;
 joined_r0x0001437bc8f0:
   if (iVar1 != -1) goto LAB_1437bc91b;
-  iVar1 = mp_add(&local_c8,param_2,&local_c8);
+  iVar1 = mp_add(&local_c8,b,&local_c8);
   if (iVar1 != 0) goto LAB_1437bc966;
   iVar1 = mp_cmp_d(&local_c8,0);
   goto joined_r0x0001437bc8f0;
 LAB_1437bc91b:
-  iVar1 = mp_cmp_mag(&local_c8,param_2);
+  iVar1 = mp_cmp_mag(&local_c8,b);
   while (iVar1 != -1) {
-    iVar1 = mp_sub(&local_c8,param_2,&local_c8);
+    iVar1 = mp_sub(&local_c8,b,&local_c8);
     if (iVar1 != 0) goto LAB_1437bc966;
-    iVar1 = mp_cmp_mag(&local_c8,param_2);
+    iVar1 = mp_cmp_mag(&local_c8,b);
   }
-  mp_exch(&local_c8,param_3);
+  mp_exch(&local_c8,c);
   iVar1 = 0;
 LAB_1437bc966:
   mp_clear_multi(&local_20);

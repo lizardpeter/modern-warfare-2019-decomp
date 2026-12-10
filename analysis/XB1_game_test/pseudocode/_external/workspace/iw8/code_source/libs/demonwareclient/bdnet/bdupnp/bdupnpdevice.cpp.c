@@ -39,8 +39,8 @@ void __thiscall bdUPnPDevice::~bdUPnPDevice(bdUPnPDevice *this)
 // 143728020  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdupnp/bdupnpdevice.cpp:43)
 
 bool __thiscall
-bdUPnPDevice::init(bdUPnPDevice *this,bdUPnPConfig *param_1,bdArray<bdSockAddr> *param_2,
-                  bdAddr *param_3,char *param_4,uint param_5,ushort param_6)
+bdUPnPDevice::init(bdUPnPDevice *this,bdUPnPConfig *config,bdArray<bdSockAddr> *localAddrs,
+                  bdAddr *deviceAddress,char *fetchLocation,uint fetchLocationLength,ushort port)
 
 {
   undefined8 uVar1;
@@ -58,102 +58,103 @@ bdUPnPDevice::init(bdUPnPDevice *this,bdUPnPConfig *param_1,bdArray<bdSockAddr> 
   bool bVar13;
   
   if (this->m_state == BD_UPNP_DEVICE_UNINITIALISED) {
-    lVar2 = (param_3->m_address).inUn.m_sockaddrStorage.__ss_align;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x10);
-    uVar3 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x18);
-    *(undefined8 *)&(this->m_deviceAddr).m_address.inUn = *(undefined8 *)&(param_3->m_address).inUn;
+    lVar2 = (deviceAddress->m_address).inUn.m_sockaddrStorage.__ss_align;
+    uVar1 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x10);
+    uVar3 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x18);
+    *(undefined8 *)&(this->m_deviceAddr).m_address.inUn =
+         *(undefined8 *)&(deviceAddress->m_address).inUn;
     (this->m_deviceAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar2;
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x10) = uVar1;
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x18) = uVar3;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x28);
-    uVar3 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x30);
-    uVar4 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x38);
+    uVar1 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x28);
+    uVar3 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x30);
+    uVar4 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x38);
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x20) =
-         *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x20);
+         *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x20);
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x28) = uVar1;
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x30) = uVar3;
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x38) = uVar4;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x48);
-    uVar3 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x50);
-    uVar4 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x58);
+    uVar1 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x48);
+    uVar3 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x50);
+    uVar4 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x58);
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x40) =
-         *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x40);
+         *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x40);
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x48) = uVar1;
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x50) = uVar3;
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x58) = uVar4;
-    uVar1 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x68);
-    uVar3 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x70);
-    uVar4 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x78);
+    uVar1 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x68);
+    uVar3 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x70);
+    uVar4 = *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x78);
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x60) =
-         *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x60);
+         *(undefined8 *)((longlong)&(deviceAddress->m_address).inUn + 0x60);
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x68) = uVar1;
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x70) = uVar3;
     *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x78) = uVar4;
-    uVar5 = (param_3->m_relayRoute).m_relayRoutingID;
-    uVar6 = *(undefined4 *)&(param_3->m_relayRoute).field_0xc;
-    (this->m_deviceAddr).m_relayRoute.m_relayID = (param_3->m_relayRoute).m_relayID;
+    uVar5 = (deviceAddress->m_relayRoute).m_relayRoutingID;
+    uVar6 = *(undefined4 *)&(deviceAddress->m_relayRoute).field_0xc;
+    (this->m_deviceAddr).m_relayRoute.m_relayID = (deviceAddress->m_relayRoute).m_relayID;
     (this->m_deviceAddr).m_relayRoute.m_relayRoutingID = uVar5;
     *(undefined4 *)&(this->m_deviceAddr).m_relayRoute.field_0xc = uVar6;
-    uVar6 = *(undefined4 *)&param_3->field_0x94;
-    (this->m_deviceAddr).m_type = param_3->m_type;
+    uVar6 = *(undefined4 *)&deviceAddress->field_0x94;
+    (this->m_deviceAddr).m_type = deviceAddress->m_type;
     *(undefined4 *)&(this->m_deviceAddr).field_0x94 = uVar6;
-    this->m_gamePort = param_6;
-    this->m_externalPort = param_6;
-    fVar7 = param_1->m_responseTimeout;
-    fVar8 = param_1->m_connectTimeout;
-    bVar9 = param_1->m_runMode;
-    (this->m_config).m_discoveryTimeout = param_1->m_discoveryTimeout;
+    this->m_gamePort = port;
+    this->m_externalPort = port;
+    fVar7 = config->m_responseTimeout;
+    fVar8 = config->m_connectTimeout;
+    bVar9 = config->m_runMode;
+    (this->m_config).m_discoveryTimeout = config->m_discoveryTimeout;
     (this->m_config).m_responseTimeout = fVar7;
     (this->m_config).m_connectTimeout = fVar8;
     (this->m_config).m_runMode = bVar9;
-    uVar5 = param_1->m_mappingRetries;
-    bVar10 = param_1->m_portSelectionMode;
-    uVar11 = param_1->m_portPoolSize;
-    (this->m_config).m_discoveryRetries = param_1->m_discoveryRetries;
+    uVar5 = config->m_mappingRetries;
+    bVar10 = config->m_portSelectionMode;
+    uVar11 = config->m_portPoolSize;
+    (this->m_config).m_discoveryRetries = config->m_discoveryRetries;
     (this->m_config).m_mappingRetries = uVar5;
     (this->m_config).m_portSelectionMode = bVar10;
     (this->m_config).m_portPoolSize = uVar11;
-    uVar12 = *(undefined7 *)&param_1->field_0x21;
-    uVar1 = *(undefined8 *)&(param_1->m_gatewayAddr).inUn;
-    (this->m_config).m_disabled = param_1->m_disabled;
+    uVar12 = *(undefined7 *)&config->field_0x21;
+    uVar1 = *(undefined8 *)&(config->m_gatewayAddr).inUn;
+    (this->m_config).m_disabled = config->m_disabled;
     *(undefined7 *)&(this->m_config).field_0x21 = uVar12;
     *(undefined8 *)&(this->m_config).m_gatewayAddr.inUn = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x10);
+    uVar1 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x10);
     (this->m_config).m_gatewayAddr.inUn.m_sockaddrStorage.__ss_align =
-         (param_1->m_gatewayAddr).inUn.m_sockaddrStorage.__ss_align;
+         (config->m_gatewayAddr).inUn.m_sockaddrStorage.__ss_align;
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x10) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x20);
+    uVar1 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x20);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x18) =
-         *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x18);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x18);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x20) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x30);
+    uVar1 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x30);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x28) =
-         *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x28);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x28);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x30) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x40);
+    uVar1 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x40);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x38) =
-         *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x38);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x38);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x40) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x50);
+    uVar1 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x50);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x48) =
-         *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x48);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x48);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x50) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x60);
+    uVar1 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x60);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x58) =
-         *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x58);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x58);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x60) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x70);
+    uVar1 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x70);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x68) =
-         *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x68);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x68);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x70) = uVar1;
-    uVar1 = *(undefined8 *)((longlong)&(param_1->m_gatewayAddr).inUn + 0x78);
-    bVar13 = param_1->m_onlyUseGateway;
-    uVar12 = *(undefined7 *)&param_1->field_0xa9;
-    this->m_localAddrs = param_2;
+    uVar1 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x78);
+    bVar13 = config->m_onlyUseGateway;
+    uVar12 = *(undefined7 *)&config->field_0xa9;
+    this->m_localAddrs = localAddrs;
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x78) = uVar1;
     (this->m_config).m_onlyUseGateway = bVar13;
     *(undefined7 *)&(this->m_config).field_0xa9 = uVar12;
-    bdSnprintf(this->m_fetchLocation,(ulonglong)(param_5 + 1),param_4);
+    bdSnprintf(this->m_fetchLocation,(ulonglong)(fetchLocationLength + 1),fetchLocation);
     this->m_state = BD_UPNP_DEVICE_INITIALISED;
     this->m_portStatus = BD_UPNP_PORT_STATUS_UNKNOWN;
     this->m_shutdownRequested = false;
@@ -594,7 +595,8 @@ switchD_1437292b4_caseD_f:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdUPnPDevice::startShutdown(bdUPnPDevice *this,bdUPnPDeviceShutdownType param_1)
+void __thiscall
+bdUPnPDevice::startShutdown(bdUPnPDevice *this,bdUPnPDeviceShutdownType shutdownType)
 
 {
   longlong lVar1;
@@ -619,7 +621,7 @@ void __thiscall bdUPnPDevice::startShutdown(bdUPnPDevice *this,bdUPnPDeviceShutd
   ulonglong uStack_18;
   
   if (this->m_state != BD_UPNP_DEVICE_UNINITIALISED) {
-    if (param_1 == BD_UPNP_DEVICE_SHUTDOWN_IMMEDIATE) {
+    if (shutdownType == BD_UPNP_DEVICE_SHUTDOWN_IMMEDIATE) {
       uStack_18 = __security_cookie ^ (ulonglong)auStack_e8;
       this->m_state = BD_UPNP_DEVICE_UNINITIALISED;
       this->m_shutdownRequested = false;
@@ -793,7 +795,7 @@ void __thiscall bdUPnPDevice::startShutdown(bdUPnPDevice *this,bdUPnPDeviceShutd
       this->m_mappingAttempts = 0;
       return;
     }
-    if ((param_1 == BD_UPNP_DEVICE_SHUTDOWN_ELEGANT) &&
+    if ((shutdownType == BD_UPNP_DEVICE_SHUTDOWN_ELEGANT) &&
        (3 < this->m_state - BD_UPNP_DEVICE_SENDING_UNMAPPING_REQ)) {
       this->m_shutdownType = BD_UPNP_DEVICE_SHUTDOWN_ELEGANT;
       this->m_shutdownRequested = true;
@@ -1052,7 +1054,7 @@ bool __thiscall bdUPnPDevice::connectToDevice(bdUPnPDevice *this)
   bool bVar1;
   ushort uVar2;
   bdSocketStatusCode bVar3;
-  bdAddr *pbVar4;
+  bdAddr *addr;
   bdAddr local_a8;
   
   bVar1 = bdStreamSocket::create(&this->m_streamSocket,false);
@@ -1061,8 +1063,8 @@ bool __thiscall bdUPnPDevice::connectToDevice(bdUPnPDevice *this)
     if (uVar2 == 0) {
       bdSockAddr::setPort(&(this->m_deviceAddr).m_address,0x50);
     }
-    pbVar4 = bdAddr::bdAddr(&local_a8,&this->m_deviceAddr);
-    bVar3 = bdStreamSocket::connect(&this->m_streamSocket,pbVar4);
+    addr = bdAddr::bdAddr(&local_a8,&this->m_deviceAddr);
+    bVar3 = bdStreamSocket::connect(&this->m_streamSocket,addr);
     if ((bVar3 == BD_NET_SUCCESS) || (bVar3 == BD_NET_WOULD_BLOCK)) {
       bdStopwatch::reset(&this->m_connectTimer);
       bdStopwatch::start(&this->m_connectTimer);
@@ -1144,35 +1146,35 @@ void __thiscall bdUPnPDevice::setupReceive(bdUPnPDevice *this)
 
 // 14372A110  pumpSendRequest  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdupnp/bdupnpdevice.cpp:510)
 
-bool __thiscall bdUPnPDevice::pumpSendRequest(bdUPnPDevice *this,bool *param_1)
+bool __thiscall bdUPnPDevice::pumpSendRequest(bdUPnPDevice *this,bool *isComplete)
 
 {
   bool bVar1;
   int iVar2;
   longlong lVar3;
   float fVar4;
-  uint uVar5;
-  char *pcVar6;
+  uint line;
+  char *pcVar5;
   
-  *param_1 = false;
+  *isComplete = false;
   bVar1 = bdStreamSocket::isConnected(&this->m_streamSocket);
   if (bVar1) {
-    pcVar6 = this->m_requestBuffer;
-    bdHandleAssert(pcVar6 != (char *)0x0,"s != BD_NULL",
+    pcVar5 = this->m_requestBuffer;
+    bdHandleAssert(pcVar5 != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (pcVar6[lVar3] != '\0');
+    } while (pcVar5[lVar3] != '\0');
     bdHandleAssert((uint)lVar3 == this->m_requestSize,"requestLen == m_requestSize",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnpdevice.cpp"
                    ,"bdUPnPDevice::pumpSendRequest",0x206,"Corrupted Buffer");
-    iVar2 = bdStreamSocket::send(&this->m_streamSocket,pcVar6,this->m_requestSize);
+    iVar2 = bdStreamSocket::send(&this->m_streamSocket,pcVar5,this->m_requestSize);
     if (iVar2 < 1) {
       if (iVar2 != -2) {
-        pcVar6 = "Error sending to UPnP Device";
-        uVar5 = 0x20f;
+        pcVar5 = "Error sending to UPnP Device";
+        line = 0x20f;
         goto LAB_14372a293;
       }
     }
@@ -1181,18 +1183,18 @@ bool __thiscall bdUPnPDevice::pumpSendRequest(bdUPnPDevice *this,bool *param_1)
       memset(this->m_readBuffer,0,0x1800);
       bdStopwatch::reset(&this->m_responseTimer);
       bdStopwatch::start(&this->m_responseTimer);
-      *param_1 = true;
+      *isComplete = true;
     }
   }
   else {
     fVar4 = bdStopwatch::getElapsedTimeInSeconds(&this->m_connectTimer);
     if ((this->m_config).m_connectTimeout < fVar4) {
-      pcVar6 = "Timed out while connecting to UPnP device";
-      uVar5 = 0x216;
+      pcVar5 = "Timed out while connecting to UPnP device";
+      line = 0x216;
 LAB_14372a293:
       bdLogMessage(BD_LOG_WARNING,"warn/","bdnet/upnpdevice",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnpdevice.cpp"
-                   ,"bdUPnPDevice::pumpSendRequest",uVar5,pcVar6);
+                   ,"bdUPnPDevice::pumpSendRequest",line,pcVar5);
       (**(code **)((this->m_streamSocket)._padding_ + 8))(&this->m_streamSocket);
       return false;
     }
@@ -1332,7 +1334,7 @@ bool __thiscall bdUPnPDevice::confirmHttpSuccess(bdUPnPDevice *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdUPnPDevice::extractUPnPError(bdUPnPDevice *this,int *param_1)
+bool __thiscall bdUPnPDevice::extractUPnPError(bdUPnPDevice *this,int *errorCode)
 
 {
   uint uVar1;
@@ -1376,7 +1378,7 @@ bool __thiscall bdUPnPDevice::extractUPnPError(bdUPnPDevice *this,int *param_1)
           }
           memcpy(local_18,pcVar4,(ulonglong)uVar1);
           iVar3 = atoi(local_18);
-          *param_1 = iVar3;
+          *errorCode = iVar3;
           return true;
         }
       }
@@ -1407,7 +1409,7 @@ bool __thiscall bdUPnPDevice::checkForFinishedSoapResponse(bdUPnPDevice *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdUPnPDevice::genUPnPCommand(bdUPnPDevice *this,char *param_1,char *param_2)
+void __thiscall bdUPnPDevice::genUPnPCommand(bdUPnPDevice *this,char *command,char *arguments)
 
 {
   uint uVar1;
@@ -1435,17 +1437,16 @@ void __thiscall bdUPnPDevice::genUPnPCommand(bdUPnPDevice *this,char *param_1,ch
 // 143727790  extractTag  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdupnp/bdupnpdevice.cpp:714)
 
 bool __thiscall
-bdUPnPDevice::extractTag
-          (bdUPnPDevice *this,char *param_1,char *param_2,char **param_3,uint *param_4)
+bdUPnPDevice::extractTag(bdUPnPDevice *this,char *tag,char *buffer,char **value,uint *valueLen)
 
 {
   uint uVar1;
   char *pcVar2;
   char *pcVar3;
   
-  *param_3 = (char *)0x0;
-  *param_4 = 0;
-  pcVar2 = strstr(param_2,param_1);
+  *value = (char *)0x0;
+  *valueLen = 0;
+  pcVar2 = strstr(buffer,tag);
   if (pcVar2 == (char *)0x0) {
     return false;
   }
@@ -1461,8 +1462,8 @@ bdUPnPDevice::extractTag
     else {
       uVar1 = (int)pcVar3 - (int)pcVar2;
       if (uVar1 != 0) {
-        *param_3 = pcVar2;
-        *param_4 = uVar1;
+        *value = pcVar2;
+        *valueLen = uVar1;
         return true;
       }
     }
@@ -1645,7 +1646,7 @@ LAB_143728518:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdUPnPDevice::extractURLBase(bdUPnPDevice *this,char **param_1,uint *param_2)
+bool __thiscall bdUPnPDevice::extractURLBase(bdUPnPDevice *this,char **baseLoc,uint *baseLen)
 
 {
   uint uVar1;
@@ -1662,8 +1663,8 @@ bool __thiscall bdUPnPDevice::extractURLBase(bdUPnPDevice *this,char **param_1,u
   longlong lVar5;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  *param_1 = (char *)0x0;
-  *param_2 = 0;
+  *baseLoc = (char *)0x0;
+  *baseLen = 0;
   builtin_strncpy(local_68,"<URLBase",9);
   pcVar2 = strstr(this->m_readBuffer,local_68);
   if ((pcVar2 != (char *)0x0) && (pcVar2 = strstr(pcVar2,">"), pcVar2 != (char *)0x0)) {
@@ -1702,8 +1703,8 @@ bool __thiscall bdUPnPDevice::extractURLBase(bdUPnPDevice *this,char **param_1,u
         pcVar3 = pcVar3 + lVar4;
         pcVar6 = strstr(pcVar3,"/");
         if (pcVar6 < pcVar2) {
-          *param_1 = pcVar6;
-          *param_2 = (int)pcVar2 - (int)pcVar6;
+          *baseLoc = pcVar6;
+          *baseLen = (int)pcVar2 - (int)pcVar6;
           pcVar2 = pcVar6;
         }
         uVar1 = (int)pcVar2 - (int)pcVar3;
@@ -1736,19 +1737,19 @@ bool __thiscall bdUPnPDevice::extractURLBase(bdUPnPDevice *this,char **param_1,u
 
 // 1437276B0  extractServiceType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdupnp/bdupnpdevice.cpp:924)
 
-bool __thiscall bdUPnPDevice::extractServiceType(bdUPnPDevice *this,bool *param_1)
+bool __thiscall bdUPnPDevice::extractServiceType(bdUPnPDevice *this,bool *serviceType)
 
 {
   char *pcVar1;
   
   pcVar1 = strstr(this->m_readBuffer,"WANIPConnection:1");
   if (pcVar1 != (char *)0x0) {
-    *param_1 = true;
+    *serviceType = true;
     return true;
   }
   pcVar1 = strstr(this->m_readBuffer,"WANPPPConnection:1");
   if (pcVar1 != (char *)0x0) {
-    *param_1 = false;
+    *serviceType = false;
     return true;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdnet/upnpdevice",
@@ -1763,7 +1764,8 @@ bool __thiscall bdUPnPDevice::extractServiceType(bdUPnPDevice *this,bool *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdUPnPDevice::extractControlURL(bdUPnPDevice *this,char **param_1,uint *param_2)
+bool __thiscall
+bdUPnPDevice::extractControlURL(bdUPnPDevice *this,char **controlLoc,uint *controlLen)
 
 {
   uint uVar1;
@@ -1778,8 +1780,8 @@ bool __thiscall bdUPnPDevice::extractControlURL(bdUPnPDevice *this,char **param_
   longlong lVar4;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  *param_1 = (char *)0x0;
-  *param_2 = 0;
+  *controlLoc = (char *)0x0;
+  *controlLen = 0;
   pcVar5 = "WANIPConnection:1";
   if (this->m_isIp == false) {
     pcVar5 = "WANPPPConnection:1";
@@ -1823,8 +1825,8 @@ bool __thiscall bdUPnPDevice::extractControlURL(bdUPnPDevice *this,char **param_
             }
             uVar1 = (int)pcVar6 - (int)pcVar5;
           }
-          *param_1 = pcVar5;
-          *param_2 = uVar1;
+          *controlLoc = pcVar5;
+          *controlLen = uVar1;
           return true;
         }
       }
@@ -1840,16 +1842,16 @@ bool __thiscall bdUPnPDevice::extractControlURL(bdUPnPDevice *this,char **param_
 // 1437273E0  extractField  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdupnp/bdupnpdevice.cpp:1022)
 
 bool __thiscall
-bdUPnPDevice::extractField(bdUPnPDevice *this,char **param_1,uint *param_2,char *param_3)
+bdUPnPDevice::extractField(bdUPnPDevice *this,char **fieldLoc,uint *fieldLen,char *fieldTag)
 
 {
   uint uVar1;
   char *pcVar2;
   char *pcVar3;
   
-  *param_1 = (char *)0x0;
-  *param_2 = 0;
-  pcVar2 = strstr(this->m_readBuffer,param_3);
+  *fieldLoc = (char *)0x0;
+  *fieldLen = 0;
+  pcVar2 = strstr(this->m_readBuffer,fieldTag);
   if ((pcVar2 != (char *)0x0) && (pcVar2 = strstr(pcVar2,">"), pcVar2 != (char *)0x0)) {
     pcVar2 = pcVar2 + 1;
     pcVar3 = strstr(pcVar2,"</");
@@ -1861,8 +1863,8 @@ bdUPnPDevice::extractField(bdUPnPDevice *this,char **param_1,uint *param_2,char 
     else {
       uVar1 = (int)pcVar3 - (int)pcVar2;
       if (uVar1 != 0) {
-        *param_1 = pcVar2;
-        *param_2 = uVar1;
+        *fieldLoc = pcVar2;
+        *fieldLen = uVar1;
         return true;
       }
     }
@@ -2005,7 +2007,7 @@ LAB_1437288fc:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdUPnPDevice::extractExternalAddress(bdUPnPDevice *this,bdSockAddr *param_1)
+bool __thiscall bdUPnPDevice::extractExternalAddress(bdUPnPDevice *this,bdSockAddr *externalAddress)
 
 {
   ulonglong uVar1;
@@ -2029,34 +2031,34 @@ bool __thiscall bdUPnPDevice::extractExternalAddress(bdUPnPDevice *this,bdSockAd
   lVar2 = (pbVar7->inUn).m_sockaddrStorage.__ss_align;
   uVar3 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x10);
   uVar4 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x18);
-  *(undefined8 *)&param_1->inUn = *(undefined8 *)&pbVar7->inUn;
-  (param_1->inUn).m_sockaddrStorage.__ss_align = lVar2;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x10) = uVar3;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x18) = uVar4;
+  *(undefined8 *)&externalAddress->inUn = *(undefined8 *)&pbVar7->inUn;
+  (externalAddress->inUn).m_sockaddrStorage.__ss_align = lVar2;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x10) = uVar3;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x18) = uVar4;
   uVar3 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x28);
   uVar4 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x30);
   uVar5 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x38);
-  *(undefined8 *)((longlong)&param_1->inUn + 0x20) = *(undefined8 *)((longlong)&pbVar7->inUn + 0x20)
-  ;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x28) = uVar3;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x30) = uVar4;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x38) = uVar5;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x20) =
+       *(undefined8 *)((longlong)&pbVar7->inUn + 0x20);
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x28) = uVar3;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x30) = uVar4;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x38) = uVar5;
   uVar3 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x48);
   uVar4 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x50);
   uVar5 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x58);
-  *(undefined8 *)((longlong)&param_1->inUn + 0x40) = *(undefined8 *)((longlong)&pbVar7->inUn + 0x40)
-  ;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x48) = uVar3;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x50) = uVar4;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x58) = uVar5;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x40) =
+       *(undefined8 *)((longlong)&pbVar7->inUn + 0x40);
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x48) = uVar3;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x50) = uVar4;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x58) = uVar5;
   uVar3 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x68);
   uVar4 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x70);
   uVar5 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x78);
-  *(undefined8 *)((longlong)&param_1->inUn + 0x60) = *(undefined8 *)((longlong)&pbVar7->inUn + 0x60)
-  ;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x68) = uVar3;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x70) = uVar4;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x78) = uVar5;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x60) =
+       *(undefined8 *)((longlong)&pbVar7->inUn + 0x60);
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x68) = uVar3;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x70) = uVar4;
+  *(undefined8 *)((longlong)&externalAddress->inUn + 0x78) = uVar5;
   builtin_strncpy(local_58,"<NewExternalIPAddress",0x16);
   pcVar8 = strstr(this->m_readBuffer,local_58);
   if ((pcVar8 != (char *)0x0) && (pcVar8 = strstr(pcVar8,">"), pcVar8 != (char *)0x0)) {
@@ -2088,7 +2090,7 @@ bool __thiscall bdUPnPDevice::extractExternalAddress(bdUPnPDevice *this,bdSockAd
           memcpy(local_40,pcVar8,_Size);
           local_40[_Size] = '\0';
         }
-        bdSockAddr::set(param_1,local_40);
+        bdSockAddr::set(externalAddress,local_40);
         bdLogMessage(BD_LOG_INFO,"info/","bdnet/upnpdevice",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnpdevice.cpp"
                      ,"bdUPnPDevice::extractExternalAddress",0x442,
@@ -2131,7 +2133,7 @@ void __thiscall bdUPnPDevice::prepareGetMappingsRequest(bdUPnPDevice *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdUPnPDevice::parseGetMappingsResponse(bdUPnPDevice *this,bool *param_1,bool *param_2)
+bdUPnPDevice::parseGetMappingsResponse(bdUPnPDevice *this,bool *mappingExists,bool *mappingIsMine)
 
 {
   ulonglong uVar1;
@@ -2158,17 +2160,17 @@ bdUPnPDevice::parseGetMappingsResponse(bdUPnPDevice *this,bool *param_1,bool *pa
   pcVar9 = (char *)0x0;
   local_78[0x10] = 'n';
   local_78[0x11] = 't';
-  *param_1 = false;
+  *mappingExists = false;
   local_78[0x12] = 0;
-  *param_2 = false;
+  *mappingIsMine = false;
   builtin_strncpy(local_78,"<NewInternalClie",0x10);
   iVar10 = 0;
   pcVar5 = strstr(this->m_readBuffer,"200 OK");
-  *param_1 = pcVar5 != (char *)0x0;
+  *mappingExists = pcVar5 != (char *)0x0;
   pcVar6 = pcVar9;
   if (pcVar5 == (char *)0x0) {
 LAB_143728b1e:
-    if (*param_1 != false) {
+    if (*mappingExists != false) {
       bdSockAddr::bdSockAddr((bdSockAddr *)&local_178.m_sockaddrStorage);
       bVar11 = false;
       pbVar7 = bdSockAddr::bdSockAddr(&local_f8);
@@ -2214,7 +2216,7 @@ LAB_143728b1e:
       }
       if (this->m_localAddrs->m_size != 0) {
         do {
-          if (*param_2 != false) {
+          if (*mappingIsMine != false) {
             return bVar11;
           }
           bdSockAddr::bdSockAddr((bdSockAddr *)&local_1f8.m_sockaddrStorage);
@@ -2244,13 +2246,13 @@ LAB_143728b1e:
           bVar4 = bdSockAddr::compare((bdSockAddr *)&local_1f8.m_sockaddrStorage,
                                       (bdSockAddr *)&local_178.m_sockaddrStorage,false);
           if (bVar4) {
-            *param_2 = true;
+            *mappingIsMine = true;
           }
           uVar8 = (uint)pcVar9 + 1;
           pcVar9 = (char *)(ulonglong)uVar8;
         } while (uVar8 < this->m_localAddrs->m_size);
       }
-      if (*param_2 != false) {
+      if (*mappingIsMine != false) {
         return bVar11;
       }
       bdSockAddr::toString((bdSockAddr *)&local_178.m_sockaddrStorage,local_60,0x16);
@@ -2276,7 +2278,7 @@ LAB_143728b1e:
         if (iVar10 != 0) goto LAB_143728b1e;
       }
     }
-    *param_1 = false;
+    *mappingExists = false;
   }
   return true;
 }
@@ -2288,7 +2290,7 @@ LAB_143728b1e:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdUPnPDevice::extractMappingOwner(bdUPnPDevice *this,bdSockAddr *param_1,char *param_2,uint param_3)
+bdUPnPDevice::extractMappingOwner(bdUPnPDevice *this,bdSockAddr *owner,char *addrLoc,uint addrLen)
 
 {
   ulonglong uVar1;
@@ -2309,54 +2311,51 @@ bdUPnPDevice::extractMappingOwner(bdUPnPDevice *this,bdSockAddr *param_1,char *p
   lVar2 = (pbVar7->inUn).m_sockaddrStorage.__ss_align;
   uVar3 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x10);
   uVar4 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x18);
-  *(undefined8 *)&param_1->inUn = *(undefined8 *)&pbVar7->inUn;
-  (param_1->inUn).m_sockaddrStorage.__ss_align = lVar2;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x10) = uVar3;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x18) = uVar4;
+  *(undefined8 *)&owner->inUn = *(undefined8 *)&pbVar7->inUn;
+  (owner->inUn).m_sockaddrStorage.__ss_align = lVar2;
+  *(undefined8 *)((longlong)&owner->inUn + 0x10) = uVar3;
+  *(undefined8 *)((longlong)&owner->inUn + 0x18) = uVar4;
   uVar3 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x28);
   uVar4 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x30);
   uVar5 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x38);
-  *(undefined8 *)((longlong)&param_1->inUn + 0x20) = *(undefined8 *)((longlong)&pbVar7->inUn + 0x20)
-  ;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x28) = uVar3;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x30) = uVar4;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x38) = uVar5;
+  *(undefined8 *)((longlong)&owner->inUn + 0x20) = *(undefined8 *)((longlong)&pbVar7->inUn + 0x20);
+  *(undefined8 *)((longlong)&owner->inUn + 0x28) = uVar3;
+  *(undefined8 *)((longlong)&owner->inUn + 0x30) = uVar4;
+  *(undefined8 *)((longlong)&owner->inUn + 0x38) = uVar5;
   uVar3 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x48);
   uVar4 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x50);
   uVar5 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x58);
-  *(undefined8 *)((longlong)&param_1->inUn + 0x40) = *(undefined8 *)((longlong)&pbVar7->inUn + 0x40)
-  ;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x48) = uVar3;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x50) = uVar4;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x58) = uVar5;
+  *(undefined8 *)((longlong)&owner->inUn + 0x40) = *(undefined8 *)((longlong)&pbVar7->inUn + 0x40);
+  *(undefined8 *)((longlong)&owner->inUn + 0x48) = uVar3;
+  *(undefined8 *)((longlong)&owner->inUn + 0x50) = uVar4;
+  *(undefined8 *)((longlong)&owner->inUn + 0x58) = uVar5;
   uVar3 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x68);
   uVar4 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x70);
   uVar5 = *(undefined8 *)((longlong)&pbVar7->inUn + 0x78);
-  *(undefined8 *)((longlong)&param_1->inUn + 0x60) = *(undefined8 *)((longlong)&pbVar7->inUn + 0x60)
-  ;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x68) = uVar3;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x70) = uVar4;
-  *(undefined8 *)((longlong)&param_1->inUn + 0x78) = uVar5;
-  if (param_3 - 1 < 0x15) {
-    bdHandleAssert(param_2 != (char *)0x0,"s != BD_NULL",
+  *(undefined8 *)((longlong)&owner->inUn + 0x60) = *(undefined8 *)((longlong)&pbVar7->inUn + 0x60);
+  *(undefined8 *)((longlong)&owner->inUn + 0x68) = uVar3;
+  *(undefined8 *)((longlong)&owner->inUn + 0x70) = uVar4;
+  *(undefined8 *)((longlong)&owner->inUn + 0x78) = uVar5;
+  if (addrLen - 1 < 0x15) {
+    bdHandleAssert(addrLoc != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
     _Size = 0xffffffffffffffff;
     do {
       _Size = _Size + 1;
-    } while (param_2[_Size] != '\0');
-    if ((ulonglong)(param_3 + 1) != 0) {
-      uVar1 = (ulonglong)(param_3 + 1) - 1;
+    } while (addrLoc[_Size] != '\0');
+    if ((ulonglong)(addrLen + 1) != 0) {
+      uVar1 = (ulonglong)(addrLen + 1) - 1;
       if (uVar1 <= _Size) {
         _Size = uVar1;
       }
-      memcpy(local_38,param_2,_Size);
+      memcpy(local_38,addrLoc,_Size);
       local_38[_Size] = '\0';
     }
     bdSockAddr::bdSockAddr(&local_b8,local_38);
     bVar6 = bdSockAddr::isValid(&local_b8);
     if (bVar6) {
-      bdSockAddr::set(param_1,&local_b8);
+      bdSockAddr::set(owner,&local_b8);
       return true;
     }
   }

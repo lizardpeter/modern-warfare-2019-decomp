@@ -4,17 +4,17 @@
 
 hknpPrepareConstraintsTask * __thiscall
 hknpPrepareConstraintsTask::hknpPrepareConstraintsTask
-          (hknpPrepareConstraintsTask *this,hknpWorldEx *param_1,SortedConstraintStates *param_2,
-          ConstraintStateGroups *param_3)
+          (hknpPrepareConstraintsTask *this,hknpWorldEx *world,
+          SortedConstraintStates *constraintStates,ConstraintStateGroups *activeConstraintGroups)
 
 {
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x20 = vftable_for_hkTask_;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
-  this->m_world = param_1;
-  this->m_constraintStates = param_2;
-  this->m_activeConstraintGroups = param_3;
+  this->m_world = world;
+  this->m_constraintStates = constraintStates;
+  this->m_activeConstraintGroups = activeConstraintGroups;
   return this;
 }
 
@@ -22,16 +22,16 @@ hknpPrepareConstraintsTask::hknpPrepareConstraintsTask
 // 143039560  process  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/multithreaded/hknpconstraintsetuptask.cpp:32)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-void __thiscall hknpPrepareConstraintsTask::process(hknpPrepareConstraintsTask *this,Input *param_1)
+void __thiscall hknpPrepareConstraintsTask::process(hknpPrepareConstraintsTask *this,Input *input)
 
 {
-  hknpWorldEx *phVar1;
-  longlong lVar2;
-  hknpConstraint *phVar3;
+  hknpWorldEx *world;
+  longlong lVar1;
+  hknpConstraint *constraints;
   hkMonitorStream *this_00;
-  int iVar4;
+  int iVar2;
   
-  this_00 = param_1->m_monitorStream;
+  this_00 = input->m_monitorStream;
   if (this_00 == (hkMonitorStream *)0x0) {
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 == (hkMonitorStream *)0x0) goto LAB_1430395b9;
@@ -39,22 +39,22 @@ void __thiscall hknpPrepareConstraintsTask::process(hknpPrepareConstraintsTask *
   hkMonitorStream::timerBegin(this_00,"TtConstraints");
   hkMonitorStream::timerBeginList(this_00,"LtPrepareConstraints","StGather");
 LAB_1430395b9:
-  phVar1 = *(hknpWorldEx **)&this->field_0x10;
-  lVar2 = *(longlong *)&phVar1->field_0x4a8;
-  phVar3 = *(hknpConstraint **)(lVar2 + 8);
-  iVar4 = 0x7fffffff;
-  if (*(int *)(lVar2 + 0x20) != -1) {
-    iVar4 = *(int *)(lVar2 + 0x20);
+  world = *(hknpWorldEx **)&this->field_0x10;
+  lVar1 = *(longlong *)&world->field_0x4a8;
+  constraints = *(hknpConstraint **)(lVar1 + 8);
+  iVar2 = 0x7fffffff;
+  if (*(int *)(lVar1 + 0x20) != -1) {
+    iVar2 = *(int *)(lVar1 + 0x20);
   }
   hknpConstraintAtomSolverSetup::SortedConstraintStates::init
-            (*(SortedConstraintStates **)&this->field_0x18,phVar1,phVar3,iVar4 + 1);
+            (*(SortedConstraintStates **)&this->field_0x18,world,constraints,iVar2 + 1);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerSplitList(this_00,"StGroup");
   }
   hknpConstraintAtomSolverSetup::ConstraintStateGroups::init
-            (*(ConstraintStateGroups **)&this->field_0x20,phVar1,
+            (*(ConstraintStateGroups **)&this->field_0x20,world,
              *(SortedConstraintStates **)&this->field_0x18,0,
-             (*(SortedConstraintStates **)&this->field_0x18)->m_numActive + -1,phVar3);
+             (*(SortedConstraintStates **)&this->field_0x18)->m_numActive + -1,constraints);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::addValue
               (this_00,"MiNumConstraints",(float)*(int *)(*(longlong *)&this->field_0x18 + 8));
@@ -78,18 +78,19 @@ char * __thiscall hknpPrepareConstraintsTask::getName(hknpPrepareConstraintsTask
 
 hknpBuildConstraintJacobiansTask * __thiscall
 hknpBuildConstraintJacobiansTask::hknpBuildConstraintJacobiansTask
-          (hknpBuildConstraintJacobiansTask *this,InputType param_1,hknpSimulationContext *param_2,
-          hknpMultithreadedSimulation *param_3,ConstraintStateGroups *param_4)
+          (hknpBuildConstraintJacobiansTask *this,InputType inputType,
+          hknpSimulationContext *simulationContext,hknpMultithreadedSimulation *simulation,
+          ConstraintStateGroups *constraintGroups)
 
 {
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x20 = vftable_for_hkTask_;
-  this->m_constraintGroups = param_4;
+  this->m_constraintGroups = constraintGroups;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
-  this->m_inputType = param_1;
-  this->m_simulation = param_3;
-  this->m_simulationContext = param_2;
+  this->m_inputType = inputType;
+  this->m_simulation = simulation;
+  this->m_simulationContext = simulationContext;
   this->m_currentGroupIndex = 0;
   return this;
 }
@@ -99,7 +100,7 @@ hknpBuildConstraintJacobiansTask::hknpBuildConstraintJacobiansTask
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 void __thiscall
-hknpBuildConstraintJacobiansTask::process(hknpBuildConstraintJacobiansTask *this,Input *param_1)
+hknpBuildConstraintJacobiansTask::process(hknpBuildConstraintJacobiansTask *this,Input *input)
 
 {
   InputType *pIVar1;
@@ -107,22 +108,22 @@ hknpBuildConstraintJacobiansTask::process(hknpBuildConstraintJacobiansTask *this
   longlong *plVar3;
   longlong lVar4;
   hknpSimulationContext *this_00;
-  hknpWorldEx *phVar5;
-  longlong lVar6;
-  hknpConstraint *phVar7;
-  hknpConstraintGroup *phVar8;
+  hknpWorldEx *world;
+  longlong lVar5;
+  hknpConstraint *constraints;
+  hknpConstraintGroup *constraintGroups;
   hkMonitorStream *this_01;
-  hknpSimulationThreadContext *phVar9;
-  longlong lVar10;
-  hknpCdPairStream *phVar11;
-  InputType IVar12;
-  hknpCdPairStream *phVar13;
+  hknpSimulationThreadContext *tl;
+  longlong lVar6;
+  hknpCdPairStream *activePairStream;
+  InputType IVar7;
+  hknpCdPairStream *phVar8;
   
   lVar2 = *(longlong *)&this->field_0x18;
   plVar3 = *(longlong **)&this->field_0x28;
   lVar4 = *(longlong *)(lVar2 + 0x10);
   if (((int)plVar3[1] != 0) && ((int)this->m_inputType < (int)plVar3[1])) {
-    this_01 = param_1->m_monitorStream;
+    this_01 = input->m_monitorStream;
     if ((this_01 != (hkMonitorStream *)0x0) ||
        (this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID),
        this_01 != (hkMonitorStream *)0x0)) {
@@ -130,50 +131,49 @@ hknpBuildConstraintJacobiansTask::process(hknpBuildConstraintJacobiansTask *this
       hkMonitorStream::timerBegin(this_01,"TtBuildConstraintJacobians");
     }
     this_00 = *(hknpSimulationContext **)&this->field_0x20;
-    phVar9 = hknpSimulationContext::allocateThreadContext(this_00);
-    phVar5 = phVar9->m_world;
-    lVar6 = *(longlong *)&phVar5->field_0x4a8;
-    phVar13 = (hknpCdPairStream *)((longlong)phVar9->m_index * 0x500 + *(longlong *)(lVar4 + 0x1a0))
-    ;
-    phVar7 = *(hknpConstraint **)(lVar6 + 8);
-    phVar8 = *(hknpConstraintGroup **)(lVar6 + 0x38);
+    tl = hknpSimulationContext::allocateThreadContext(this_00);
+    world = tl->m_world;
+    lVar5 = *(longlong *)&world->field_0x4a8;
+    phVar8 = (hknpCdPairStream *)((longlong)tl->m_index * 0x500 + *(longlong *)(lVar4 + 0x1a0));
+    constraints = *(hknpConstraint **)(lVar5 + 8);
+    constraintGroups = *(hknpConstraintGroup **)(lVar5 + 0x38);
     LOCK();
     pIVar1 = &this->m_inputType;
-    IVar12 = *pIVar1;
+    IVar7 = *pIVar1;
     *pIVar1 = *pIVar1 + ACTIVATED_CONSTRAINTS;
     UNLOCK();
-    if ((int)IVar12 < (int)plVar3[1]) {
+    if ((int)IVar7 < (int)plVar3[1]) {
       do {
         if (this_01 != (hkMonitorStream *)0x0) {
           hkMonitorStream::timerBegin(this_01,"TtSubTask");
         }
-        lVar6 = *plVar3;
-        lVar10 = (longlong)(int)IVar12;
-        phVar11 = phVar13;
-        if (phVar9->m_world->field_0x8d8 == '\0') {
-          phVar11 = (hknpCdPairStream *)0x0;
+        lVar5 = *plVar3;
+        lVar6 = (longlong)(int)IVar7;
+        activePairStream = phVar8;
+        if (tl->m_world->field_0x8d8 == '\0') {
+          activePairStream = (hknpCdPairStream *)0x0;
         }
         hknpConstraintAtomSolverSetup::buildJacobiansMt
-                  (phVar9,phVar5,phVar7,phVar8,
+                  (tl,world,constraints,constraintGroups,
                    (hkArray<hknpConstraintAtomSolverSetup::ConstraintState,hkContainerHeapAllocator>
-                    *)(lVar2 + 0x150),*(int *)(lVar6 + lVar10 * 0xc),
-                   *(int *)(lVar6 + 4 + lVar10 * 0xc),(hknpCsAtomJacGrid *)(lVar4 + 0x70),
-                   (hkBlockStream *)(phVar13 + 3),phVar11);
+                    *)(lVar2 + 0x150),*(int *)(lVar5 + lVar6 * 0xc),
+                   *(int *)(lVar5 + 4 + lVar6 * 0xc),(hknpCsAtomJacGrid *)(lVar4 + 0x70),
+                   (hkBlockStream *)(phVar8 + 3),activePairStream);
         if (this_01 != (hkMonitorStream *)0x0) {
           hkMonitorStream::timerEnd(this_01,"Et");
           hkMonitorStream::addValue
                     (this_01,"MiNumConstraints",
-                     (float)((*(int *)(lVar6 + 4 + lVar10 * 0xc) - *(int *)(lVar6 + lVar10 * 0xc)) +
-                            1));
+                     (float)((*(int *)(lVar5 + 4 + lVar6 * 0xc) - *(int *)(lVar5 + lVar6 * 0xc)) + 1
+                            ));
         }
         LOCK();
         pIVar1 = &this->m_inputType;
-        IVar12 = *pIVar1;
+        IVar7 = *pIVar1;
         *pIVar1 = *pIVar1 + ACTIVATED_CONSTRAINTS;
         UNLOCK();
-      } while ((int)IVar12 < (int)plVar3[1]);
+      } while ((int)IVar7 < (int)plVar3[1]);
     }
-    hknpSimulationContext::freeThreadContext(this_00,phVar9);
+    hknpSimulationContext::freeThreadContext(this_00,tl);
     if (this_01 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEnd(this_01,"Et");
       hkMonitorStream::timerEnd(this_01,"Et");

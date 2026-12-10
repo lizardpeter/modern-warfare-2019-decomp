@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgAntiLagSP * __thiscall CgAntiLagSP::CgAntiLagSP(CgAntiLagSP *this,int param_1)
+CgAntiLagSP * __thiscall CgAntiLagSP::CgAntiLagSP(CgAntiLagSP *this,int localClientNum)
 
 {
   BgAntiLagEntityHistory *pBVar1;
@@ -14,7 +14,7 @@ CgAntiLagSP * __thiscall CgAntiLagSP::CgAntiLagSP(CgAntiLagSP *this,int param_1)
   longlong lVar5;
   longlong lVar6;
   
-  CgAntiLag::CgAntiLag((CgAntiLag *)this,param_1);
+  CgAntiLag::CgAntiLag((CgAntiLag *)this,localClientNum);
   this->_padding_ = (longlong)&_vftable_;
   pCVar2 = this->m_antiLagHistoryFrames;
   lVar5 = 0x3c;
@@ -56,18 +56,18 @@ CgAntiLagSP * __thiscall CgAntiLagSP::CgAntiLagSP(CgAntiLagSP *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgAntiLagSP::Allocate(HunkUser *param_1,int param_2)
+void __cdecl CgAntiLagSP::Allocate(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgAntiLagSP *this;
   CgAntiLagSP *pCVar1;
   CgAntiLag **ppCVar2;
-  int iVar3;
+  int localClientNum;
   
   this = Mem_HunkUser_AllocInternal
-                   (param_1,(longlong)(param_2 * 0x4082b8),8,"CgAntiLag::AllocateMemory");
-  iVar3 = 0;
-  if (0 < param_2) {
+                   (hunkUser,(longlong)(maxLocalClients * 0x4082b8),8,"CgAntiLag::AllocateMemory");
+  localClientNum = 0;
+  if (0 < maxLocalClients) {
     ppCVar2 = CgAntiLag::ms_instance;
     do {
       if (*ppCVar2 != (CgAntiLag *)0x0) {
@@ -75,15 +75,15 @@ void __cdecl CgAntiLagSP::Allocate(HunkUser *param_1,int param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_antilag.h",0x6b,
                            ASSERT_TYPE_ASSERT,"(!ms_instance[index])","%s");
       }
-      pCVar1 = CgAntiLagSP(this,iVar3);
+      pCVar1 = CgAntiLagSP(this,localClientNum);
       *ppCVar2 = (CgAntiLag *)pCVar1;
-      iVar3 = iVar3 + 1;
+      localClientNum = localClientNum + 1;
       ppCVar2 = ppCVar2 + 1;
       this = this + 1;
-    } while (iVar3 < param_2);
+    } while (localClientNum < maxLocalClients);
   }
   CgAntiLag::ms_allocatedType = SP;
-  CgAntiLag::ms_allocatedCount = param_2;
+  CgAntiLag::ms_allocatedCount = maxLocalClients;
   return;
 }
 
@@ -143,19 +143,19 @@ void __cdecl CgAntiLagSP::Free(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgAntiLagSP::Clear(LocalClientNum_t param_1)
+void __cdecl CgAntiLagSP::Clear(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)CgAntiLag::ms_allocatedCount <= param_1) {
+  if ((uint)CgAntiLag::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_antilag.h",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  (**(code **)CgAntiLag::ms_instance[(int)param_1]->_padding_)();
-  memset(CgAntiLag::ms_instance[(int)param_1],0,0x4082b8);
-  CgAntiLagSP((CgAntiLagSP *)CgAntiLag::ms_instance[(int)param_1],param_1);
+  (**(code **)CgAntiLag::ms_instance[(int)localClientNum]->_padding_)();
+  memset(CgAntiLag::ms_instance[(int)localClientNum],0,0x4082b8);
+  CgAntiLagSP((CgAntiLagSP *)CgAntiLag::ms_instance[(int)localClientNum],localClientNum);
   return;
 }
 
@@ -166,7 +166,7 @@ void __cdecl CgAntiLagSP::Clear(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgAntiLag::AllocateMemory<CgAntiLagSP>(HunkUser *param_1,int param_2)
+void __cdecl CgAntiLag::AllocateMemory<CgAntiLagSP>(HunkUser *hunkUser,int maxLocalClients)
 
 {
   CgAntiLag *this;
@@ -181,9 +181,9 @@ void __cdecl CgAntiLag::AllocateMemory<CgAntiLagSP>(HunkUser *param_1,int param_
   ulonglong uVar3;
   
   this = Mem_HunkUser_AllocInternal
-                   (param_1,(longlong)(param_2 * 0x4082b8),8,"CgAntiLag::AllocateMemory");
+                   (hunkUser,(longlong)(maxLocalClients * 0x4082b8),8,"CgAntiLag::AllocateMemory");
   uVar6 = 0;
-  if (0 < param_2) {
+  if (0 < maxLocalClients) {
     ppCVar7 = ms_instance;
     uVar8 = uVar6;
     do {
@@ -230,10 +230,10 @@ void __cdecl CgAntiLag::AllocateMemory<CgAntiLagSP>(HunkUser *param_1,int param_
       uVar8 = (ulonglong)uVar2;
       this = (CgAntiLag *)&this[0x1b].m_rewindSceneInst.entityBackup.m_data[0x4af].field_0x2c;
       ppCVar7 = ppCVar7 + 1;
-    } while ((int)uVar2 < param_2);
+    } while ((int)uVar2 < maxLocalClients);
   }
   ms_allocatedType = SP;
-  ms_allocatedCount = param_2;
+  ms_allocatedCount = maxLocalClients;
   return;
 }
 
@@ -279,19 +279,19 @@ void __cdecl CgAntiLag::FreeMemory<CgAntiLagSP>(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgAntiLag::ClearMemory<CgAntiLagSP>(LocalClientNum_t param_1)
+void __cdecl CgAntiLag::ClearMemory<CgAntiLagSP>(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_antilag.h",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  (**(code **)ms_instance[(int)param_1]->_padding_)();
-  memset(ms_instance[(int)param_1],0,0x4082b8);
-  CgAntiLagSP::CgAntiLagSP((CgAntiLagSP *)ms_instance[(int)param_1],param_1);
+  (**(code **)ms_instance[(int)localClientNum]->_padding_)();
+  memset(ms_instance[(int)localClientNum],0,0x4082b8);
+  CgAntiLagSP::CgAntiLagSP((CgAntiLagSP *)ms_instance[(int)localClientNum],localClientNum);
   return;
 }
 
@@ -300,8 +300,8 @@ void __cdecl CgAntiLag::ClearMemory<CgAntiLagSP>(LocalClientNum_t param_1)
 
 void __thiscall
 BgAntiLag::ConnectDataCommon<CgAntiLagFrameHistorySP,BgAntiLagRewindScene>
-          (BgAntiLag *this,CgAntiLagFrameHistorySP *param_1,uint param_2,
-          BgAntiLagRewindScene *param_3)
+          (BgAntiLag *this,CgAntiLagFrameHistorySP *history,uint historyCount,
+          BgAntiLagRewindScene *rewind)
 
 {
   CgAntiLagFrameHistorySP *_Dst;
@@ -313,22 +313,22 @@ BgAntiLag::ConnectDataCommon<CgAntiLagFrameHistorySP,BgAntiLagRewindScene>
   uint uVar6;
   ulonglong uVar7;
   
-  if (param_2 < 0xc9) {
+  if (historyCount < 0xc9) {
     uVar7 = 0;
     this->m_sceneAntiLagRefCount = 0;
     this->m_sceneAntiLagContext = 0;
     this->m_sceneAntiLagTime = 0;
-    this->m_antiLagHistorySize = param_2;
-    if (param_2 != 0) {
+    this->m_antiLagHistorySize = historyCount;
+    if (historyCount != 0) {
       do {
-        _Dst = param_1 + uVar7;
+        _Dst = history + uVar7;
         memset(_Dst,0,0x10950);
         this->m_antiLagHistory[uVar7] = (BgAntiLagFrameHistory *)_Dst;
         pBVar3 = _Dst->m_entDataList;
         lVar5 = 300;
         lVar4 = 0;
         do {
-          lVar1 = (uVar7 * 0x10950 - (longlong)_Dst) + 0x3c + (longlong)param_1 + (longlong)pBVar3;
+          lVar1 = (uVar7 * 0x10950 - (longlong)_Dst) + 0x3c + (longlong)history + (longlong)pBVar3;
           *(BgAntiLagEntityHistory **)
            ((longlong)(this->m_antiLagHistory[uVar7]->entityDataStandard).m_data + lVar4) = pBVar3;
           pBVar3 = pBVar3 + 2;
@@ -344,7 +344,7 @@ BgAntiLag::ConnectDataCommon<CgAntiLagFrameHistorySP,BgAntiLagRewindScene>
         ((*ppBVar2)->entityDataStandard).m_maxSize = 600;
       } while (uVar6 < this->m_antiLagHistorySize);
     }
-    this->m_rewindScene = param_3;
+    this->m_rewindScene = rewind;
     return;
   }
                     /* WARNING: Subroutine does not return */

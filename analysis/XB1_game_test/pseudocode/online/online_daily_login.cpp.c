@@ -72,7 +72,7 @@ void __thiscall Online_Dailylogin::OnUnregistered(Online_Dailylogin *this)
 
 // 140BDA5A0  OutputCurrentState  (online/online_daily_login.cpp:67)
 
-void __thiscall Online_Dailylogin::OutputCurrentState(Online_Dailylogin *this,int param_1)
+void __thiscall Online_Dailylogin::OutputCurrentState(Online_Dailylogin *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"Online_Dailylogin DUMP START controllerIndex %d\n");
@@ -134,7 +134,7 @@ void __thiscall Online_Dailylogin::Frame(Online_Dailylogin *this)
 // global DVARINT_online_challenge_jitter_time 150a51870 HighGlobal dvar_t * (8)
 // global DVARBOOL_online_challenge_upload_login 150a51738 HighGlobal dvar_t * (8)
 
-void __thiscall Online_Dailylogin::ControllerFrame(Online_Dailylogin *this,int param_1)
+void __thiscall Online_Dailylogin::ControllerFrame(Online_Dailylogin *this,int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -143,9 +143,9 @@ void __thiscall Online_Dailylogin::ControllerFrame(Online_Dailylogin *this,int p
   ulong64 uVar4;
   XUID local_res18 [2];
   
-  if (s_fenceDependenciesMet[param_1] != false) {
+  if (s_fenceDependenciesMet[controllerIndex] != false) {
     uVar4 = 0;
-    if (this->m_pendingCallToFetchDailyReward[param_1] == false) {
+    if (this->m_pendingCallToFetchDailyReward[controllerIndex] == false) {
       Live_GetXuid((int)local_res18);
       pdVar1 = DVARINT_online_challenge_jitter_time;
       if (DVARINT_online_challenge_jitter_time == (dvar_t *)0x0) {
@@ -163,8 +163,8 @@ void __thiscall Online_Dailylogin::ControllerFrame(Online_Dailylogin *this,int p
     uVar3 = LiveStorage_GetUTC();
     pdVar1 = DVARBOOL_online_challenge_upload_login;
     iVar2 = (int)((-0x5cc80080 - iVar2) + uVar3) / 0x15180;
-    if ((this->m_dailyRewardDay[param_1] < iVar2) ||
-       (this->m_pendingCallToFetchDailyReward[param_1] != false)) {
+    if ((this->m_dailyRewardDay[controllerIndex] < iVar2) ||
+       (this->m_pendingCallToFetchDailyReward[controllerIndex] != false)) {
       if (DVARBOOL_online_challenge_upload_login == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -173,10 +173,10 @@ void __thiscall Online_Dailylogin::ControllerFrame(Online_Dailylogin *this,int p
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_upload_login);
       if ((pdVar1->current).enabled != false) {
-        RequestDailyLoginResponse(this,param_1);
+        RequestDailyLoginResponse(this,controllerIndex);
       }
     }
-    this->m_dailyRewardDay[param_1] = iVar2;
+    this->m_dailyRewardDay[controllerIndex] = iVar2;
   }
   return;
 }
@@ -184,47 +184,49 @@ void __thiscall Online_Dailylogin::ControllerFrame(Online_Dailylogin *this,int p
 
 // 140BDA660  Fence_OnlineDailyLoginDependenciesUpdated  (online/online_daily_login.cpp:138)
 
-void __cdecl Fence_OnlineDailyLoginDependenciesUpdated(int param_1,bool param_2)
+void __cdecl Fence_OnlineDailyLoginDependenciesUpdated(int controllerIndex,bool value)
 
 {
-  s_fenceDependenciesMet[param_1] = param_2;
+  s_fenceDependenciesMet[controllerIndex] = value;
   return;
 }
 
 
 // 140BDA730  OnDailyLoginBonusTaskFailure  (online/online_daily_login.cpp:144)
 
-void __thiscall Online_Dailylogin::OnDailyLoginBonusTaskFailure(Online_Dailylogin *this,int param_1)
+void __thiscall
+Online_Dailylogin::OnDailyLoginBonusTaskFailure(Online_Dailylogin *this,int controllerIndex)
 
 {
-  this->m_fenceShouldPass[param_1] = true;
+  this->m_fenceShouldPass[controllerIndex] = true;
   return;
 }
 
 
 // 140BDA6A0  GetShouldPassFence  (online/online_daily_login.cpp:150)
 
-bool __thiscall Online_Dailylogin::GetShouldPassFence(Online_Dailylogin *this,int param_1)
+bool __thiscall Online_Dailylogin::GetShouldPassFence(Online_Dailylogin *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_daily_login.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_fenceShouldPass[param_1];
+  return this->m_fenceShouldPass[controllerIndex];
 }
 
 
 // 140BDA520  OnSignedIn  (online/online_daily_login.cpp:158)
 
 void __thiscall
-Online_Dailylogin::OnSignedIn(Online_Dailylogin *this,int param_1,GenericSignInState param_2)
+Online_Dailylogin::OnSignedIn
+          (Online_Dailylogin *this,int controllerIndex,GenericSignInState signinState)
 
 {
-  if (param_2 == SignedInToDemonWare) {
-    this->m_pendingCallToFetchDailyReward[param_1] = true;
+  if (signinState == SignedInToDemonWare) {
+    this->m_pendingCallToFetchDailyReward[controllerIndex] = true;
   }
   return;
 }
@@ -233,7 +235,8 @@ Online_Dailylogin::OnSignedIn(Online_Dailylogin *this,int param_1,GenericSignInS
 // 140BDA540  OnSignedOut  (online/online_daily_login.cpp:167)
 
 void __thiscall
-Online_Dailylogin::OnSignedOut(Online_Dailylogin *this,int param_1,GenericSignOutState param_2)
+Online_Dailylogin::OnSignedOut
+          (Online_Dailylogin *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -242,7 +245,7 @@ Online_Dailylogin::OnSignedOut(Online_Dailylogin *this,int param_1,GenericSignOu
 
 // 140BDA550  OnDisconnect  (online/online_daily_login.cpp:173)
 
-void __thiscall Online_Dailylogin::OnDisconnect(Online_Dailylogin *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_Dailylogin::OnDisconnect(Online_Dailylogin *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -255,27 +258,27 @@ void __thiscall Online_Dailylogin::OnDisconnect(Online_Dailylogin *this,ONLINE_D
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnReportDailyLoginComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnReportDailyLoginComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  if (taskState == TASKSTATE_SUCCESS) {
+    bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"reportEvents complete %d (%zu)-(%d).\n");
-    Online_Dailylogin::s_instance.m_fenceShouldPass[param_1->m_controllerIndex] = true;
+    Online_Dailylogin::s_instance.m_fenceShouldPass[pTask->m_controllerIndex] = true;
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  else if (taskState - TASKSTATE_ERROR < 2) {
+    bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"reportEvents - Error(%d) Transaction ID(%zu)-(%d)\n");
-    plVar1 = LUI_luaVM;
-    Online_Dailylogin::s_instance.m_fenceShouldPass[param_1->m_controllerIndex] = true;
-    LVar3 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-    bVar2 = LUI_BeginEvent(LVar3,"reward_error",plVar1);
-    if (bVar2) {
+    luaVM = LUI_luaVM;
+    Online_Dailylogin::s_instance.m_fenceShouldPass[pTask->m_controllerIndex] = true;
+    localClient = CL_Mgr_GetClientFromController(pTask->m_controllerIndex);
+    bVar1 = LUI_BeginEvent(localClient,"reward_error",luaVM);
+    if (bVar1) {
       LUI_EndEvent(LUI_luaVM);
       return;
     }
@@ -293,7 +296,8 @@ void __cdecl OnReportDailyLoginComplete(GenericTask *param_1,eTaskManagerTaskSta
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Dailylogin::RequestDailyLoginResponse(Online_Dailylogin *this,int param_1)
+void __thiscall
+Online_Dailylogin::RequestDailyLoginResponse(Online_Dailylogin *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -338,7 +342,7 @@ void __thiscall Online_Dailylogin::RequestDailyLoginResponse(Online_Dailylogin *
   uStack_40 = 0x140bda88e;
   local_1480 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1528;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_daily_login.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -356,7 +360,7 @@ void __thiscall Online_Dailylogin::RequestDailyLoginResponse(Online_Dailylogin *
   local_14ac = 0;
   local_1498.m_localTaskId = 0;
   local_1498.m_task = (GenericTask *)0x0;
-  DVar7 = dwGetLogOnStatus(param_1);
+  DVar7 = dwGetLogOnStatus(controllerIndex);
   if (DVar7 != DW_LIVE_CONNECTED) goto LAB_140bdad51;
   uVar8 = LiveStorage_GetUTC();
   bdAchievementEvent::bdAchievementEvent
@@ -386,11 +390,11 @@ void __thiscall Online_Dailylogin::RequestDailyLoginResponse(Online_Dailylogin *
   local_14a0 = (bdAchievementEvent *)local_1478;
   pDVar9 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar9);
-  pcVar10 = va("%u");
+  pcVar10 = ::va("%u");
   bdReportEventsRequest::bdReportEventsRequest
             ((bdReportEventsRequest *)local_1158,pcVar10,1,&local_14a0,(char *)0x0);
   pDVar9 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetAchievementEngine(pDVar9,param_1);
+  this_00 = DWServicesAccess::GetAchievementEngine(pDVar9,controllerIndex);
   bVar11 = DWAchievementEngine::reportEvents(this_00,(bdReportEventsRequest *)&local_14a8);
   if (bVar11.m_ptr != (bdRemoteTask *)(local_14e8 + 0x20)) {
     if ((bdRemoteTask *)local_14e8._32_8_ != (bdRemoteTask *)0x0) {
@@ -425,10 +429,10 @@ void __thiscall Online_Dailylogin::RequestDailyLoginResponse(Online_Dailylogin *
     pcVar10 = "reportEvents() failed for controllerIndex %d\n";
 LAB_140bdab9a:
     Com_PrintError(0x19,pcVar10);
-    s_instance.m_fenceShouldPass[param_1] = true;
+    s_instance.m_fenceShouldPass[controllerIndex] = true;
   }
   else {
-    local_14e8._0_4_ = param_1;
+    local_14e8._0_4_ = controllerIndex;
     local_14c0 = OnReportDailyLoginComplete;
     this_01 = TaskManager::GetInstance();
     bVar6 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_14e8,&local_1498);
@@ -437,8 +441,8 @@ LAB_140bdab9a:
       goto LAB_140bdab9a;
     }
     Com_Printf(0x19,"reportEvents() - CreateTask created task id %d controllerIndex %d!\n");
-    if (this->m_pendingCallToFetchDailyReward[param_1] != false) {
-      this->m_pendingCallToFetchDailyReward[param_1] = false;
+    if (this->m_pendingCallToFetchDailyReward[controllerIndex] != false) {
+      this->m_pendingCallToFetchDailyReward[controllerIndex] = false;
     }
   }
   pvVar12 = memchr(local_80,0,0x1a);
@@ -525,7 +529,7 @@ LAB_140bdad51:
 
 bool __thiscall
 Online_Dailylogin::UpdateReward
-          (Online_Dailylogin *this,int param_1,bdJSONDeserializer *param_2,bool param_3)
+          (Online_Dailylogin *this,int controllerIndex,bdJSONDeserializer *json,bool complete)
 
 {
   char *pcVar1;
@@ -533,8 +537,8 @@ Online_Dailylogin::UpdateReward
   bool bVar3;
   int iVar4;
   longlong lVar5;
-  uint uVar6;
-  longlong lVar7;
+  uint index;
+  longlong lVar6;
   undefined1 auStack_128 [32];
   bdJSONDeserializer local_108;
   bdJSONDeserializer local_e8;
@@ -548,20 +552,20 @@ Online_Dailylogin::UpdateReward
   local_a8 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_128;
   bdJSONDeserializer::bdJSONDeserializer(&local_e8);
-  bVar3 = bdJSONDeserializer::hasKey(param_2,"triggers");
-  if (((bVar3) && (bVar3 = bdJSONDeserializer::getArray(param_2,"triggers",&local_e8), bVar3)) &&
-     (uVar6 = 0, local_e8.m_count != 0)) {
+  bVar3 = bdJSONDeserializer::hasKey(json,"triggers");
+  if (((bVar3) && (bVar3 = bdJSONDeserializer::getArray(json,"triggers",&local_e8), bVar3)) &&
+     (index = 0, local_e8.m_count != 0)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_108);
-      bdJSONDeserializer::getElementByIndex(&local_e8,uVar6,&local_108);
+      bdJSONDeserializer::getElementByIndex(&local_e8,index,&local_108);
       bdJSONDeserializer::getString(&local_108,"type",local_60,0x20);
       lVar5 = 0;
-      lVar7 = 0x7fffffff;
+      lVar6 = 0x7fffffff;
       while( true ) {
         cVar2 = local_60[lVar5];
         pcVar1 = "GRANT_PRODUCT" + lVar5;
         lVar5 = lVar5 + 1;
-        if (lVar7 == 0) break;
+        if (lVar6 == 0) break;
         if (cVar2 != *pcVar1) {
           iVar4 = 1;
           if (cVar2 < *pcVar1) {
@@ -569,7 +573,7 @@ Online_Dailylogin::UpdateReward
           }
           goto LAB_140bdb041;
         }
-        lVar7 = lVar7 + -1;
+        lVar6 = lVar6 + -1;
         if (cVar2 == '\0') break;
       }
       iVar4 = 0;
@@ -578,9 +582,9 @@ LAB_140bdb041:
         bVar3 = bdJSONDeserializer::hasKey(&local_108,"productID");
         if ((bVar3) &&
            (bVar3 = bdJSONDeserializer::getInt32
-                              (&local_108,"productID",&this->m_dailyLoginReward[param_1].lootID),
-           bVar3)) {
-          this->m_dailyLoginReward[param_1].isNew = true;
+                              (&local_108,"productID",
+                               &this->m_dailyLoginReward[controllerIndex].lootID), bVar3)) {
+          this->m_dailyLoginReward[controllerIndex].isNew = true;
         }
         bdJSONDeserializer::bdJSONDeserializer(&local_80);
         bVar3 = bdJSONDeserializer::getObject(&local_108,"inventory",&local_80);
@@ -592,10 +596,11 @@ LAB_140bdb041:
             bVar3 = bdJSONDeserializer::getElementByIndex(&local_a0,0,&local_c8);
             if (bVar3) {
               bdJSONDeserializer::getInt32
-                        (&local_c8,"currency_id",&this->m_dailyLoginReward[param_1].currencyID);
+                        (&local_c8,"currency_id",
+                         &this->m_dailyLoginReward[controllerIndex].currencyID);
               bdJSONDeserializer::getInt32
-                        (&local_c8,"balance_delta",&this->m_dailyLoginReward[param_1].currencyAmount
-                        );
+                        (&local_c8,"balance_delta",
+                         &this->m_dailyLoginReward[controllerIndex].currencyAmount);
             }
             bdJSONDeserializer::~bdJSONDeserializer(&local_c8);
           }
@@ -604,8 +609,8 @@ LAB_140bdb041:
         bdJSONDeserializer::~bdJSONDeserializer(&local_80);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_108);
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < local_e8.m_count);
+      index = index + 1;
+    } while (index < local_e8.m_count);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_e8);
   return true;
@@ -615,25 +620,25 @@ LAB_140bdb041:
 // 140BDA090  LUI_CoD_LuaCall_GetDailyLoginReward  (online/online_daily_login.cpp:326)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetDailyLoginReward(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetDailyLoginReward(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DailyLogin.GetReward( <controller> )\n");
+    luaL_error(luaVM,"USAGE: DailyLogin.GetReward( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DailyLogin.GetReward( <controller> )\n");
+    luaL_error(luaVM,"USAGE: DailyLogin.GetReward( <controller> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
+  dVar2 = lua_tonumber(luaVM,1);
   iVar1 = (int)dVar2;
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   LUI_SetTableBool("IsNew",false,LUI_luaVM);
   LUI_SetTableInt("LootID",(longlong)Online_Dailylogin::s_instance.m_dailyLoginReward[iVar1].lootID,
                   LUI_luaVM);
@@ -643,11 +648,11 @@ int __cdecl LUI_CoD_LuaCall_GetDailyLoginReward(lua_State *param_1)
   LUI_SetTableInt("CurrencyAmount",
                   (longlong)Online_Dailylogin::s_instance.m_dailyLoginReward[iVar1].currencyAmount,
                   LUI_luaVM);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -657,29 +662,29 @@ int __cdecl LUI_CoD_LuaCall_GetDailyLoginReward(lua_State *param_1)
 
 // 140BDA1E0  LUI_CoD_LuaCall_SetDailyLoginSeen  (online/online_daily_login.cpp:358)
 
-int __cdecl LUI_CoD_LuaCall_SetDailyLoginSeen(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetDailyLoginSeen(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DailyLogin.SetHasBeenSeen( <controller> )\n");
+    luaL_error(luaVM,"USAGE: DailyLogin.SetHasBeenSeen( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DailyLogin.SetHasBeenSeen( <controller> )\n");
+    luaL_error(luaVM,"USAGE: DailyLogin.SetHasBeenSeen( <controller> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
+  dVar2 = lua_tonumber(luaVM,1);
   Online_Dailylogin::s_instance.m_dailyLoginReward[(int)dVar2].isNew = false;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -689,11 +694,11 @@ int __cdecl LUI_CoD_LuaCall_SetDailyLoginSeen(lua_State *param_1)
 
 // 140BDA560  RegisterLuaFunctions  (online/online_daily_login.cpp:385)
 
-void __thiscall Online_Dailylogin::RegisterLuaFunctions(Online_Dailylogin *this,lua_State *param_1)
+void __thiscall Online_Dailylogin::RegisterLuaFunctions(Online_Dailylogin *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"DailyLogin",DailyLogin_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"DailyLogin",DailyLogin_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

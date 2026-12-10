@@ -18,20 +18,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl HavokPhysics_IgnoreBodies::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl HavokPhysics_IgnoreBodies::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   undefined8 in_R9;
   undefined8 uVar2;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     uVar2 = 0xfffffffffffffffe;
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,0x38,in_R9,uVar2);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,0x38,in_R9,uVar2);
   }
   return;
 }
@@ -57,10 +57,10 @@ void __cdecl PhysicsQuery_Shutdown(void)
 
 // 140EE6410  GetTraceShapeBuffers  (physics/private/core/physicsquery.cpp:82)
 
-char * __cdecl GetTraceShapeBuffers(int param_1)
+char * __cdecl GetTraceShapeBuffers(int entryId)
 
 {
-  if (0xdf < (uint)param_1) {
+  if (0xdf < (uint)entryId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x53,ASSERT_TYPE_ASSERT,
@@ -69,7 +69,7 @@ char * __cdecl GetTraceShapeBuffers(int param_1)
                        "entryId doesn\'t index (PHYSICS_MAX_SUPPORTED_NUM_THREADS * PHYSICS_WORLD_ID_COUNT)\n\t%i not in [0, %i)"
                       );
   }
-  return s_PhysicsQuery_LegacyTraceShapeBuffers[param_1];
+  return s_PhysicsQuery_LegacyTraceShapeBuffers[entryId];
 }
 
 
@@ -77,10 +77,10 @@ char * __cdecl GetTraceShapeBuffers(int param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl PhysicsQuery_IsWorldInitialized(Physics_WorldId param_1)
+bool __cdecl PhysicsQuery_IsWorldInitialized(Physics_WorldId worldId)
 
 {
-  return s_PhysicsQuery_WorldInitialized[(int)param_1];
+  return s_PhysicsQuery_WorldInitialized[(int)worldId];
 }
 
 
@@ -88,10 +88,10 @@ bool __cdecl PhysicsQuery_IsWorldInitialized(Physics_WorldId param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-HavokPhysics_IgnoreBodies * __cdecl PhysicsQuery_GetIgnoreBodies(int param_1)
+HavokPhysics_IgnoreBodies * __cdecl PhysicsQuery_GetIgnoreBodies(int entryId)
 
 {
-  if (0xdf < (uint)param_1) {
+  if (0xdf < (uint)entryId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x61,ASSERT_TYPE_ASSERT,
@@ -100,7 +100,7 @@ HavokPhysics_IgnoreBodies * __cdecl PhysicsQuery_GetIgnoreBodies(int param_1)
                        "entryId doesn\'t index (PHYSICS_MAX_SUPPORTED_NUM_THREADS * PHYSICS_WORLD_ID_COUNT)\n\t%i not in [0, %i)"
                       );
   }
-  return s_PhysicsQuery_LegacyIgnoreBodies[param_1];
+  return s_PhysicsQuery_LegacyIgnoreBodies[entryId];
 }
 
 
@@ -110,25 +110,25 @@ HavokPhysics_IgnoreBodies * __cdecl PhysicsQuery_GetIgnoreBodies(int param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 HavokPhysics_CollisionQueryResult * __cdecl
-PhysicsQuery_GetResultContainer(PhysicsQueryResultType param_1,int param_2)
+PhysicsQuery_GetResultContainer(PhysicsQueryResultType type,int entryId)
 
 {
-  if (param_1 < 0xe0) {
-    switch(param_1) {
+  if (type < 0xe0) {
+    switch(type) {
     case PQ_TYPE_ANY:
-      return s_PhysicsQuery_AnyQueryResults[param_2];
+      return s_PhysicsQuery_AnyQueryResults[entryId];
     case PQ_TYPE_CLOSEST:
-      return s_PhysicsQuery_ClosestQueryResults[param_2];
+      return s_PhysicsQuery_ClosestQueryResults[entryId];
     case PQ_TYPE_ALL:
-      return s_PhysicsQuery_AllQueryResults[param_2];
+      return s_PhysicsQuery_AllQueryResults[entryId];
     case PQ_TYPE_LEGACY:
-      return s_PhysicsQuery_LegacyQueryResults[param_2];
+      return s_PhysicsQuery_LegacyQueryResults[entryId];
     case PQ_TYPE_LEGACYANY:
-      return s_PhysicsQuery_LegacyQueryAnyResults[param_2];
+      return s_PhysicsQuery_LegacyQueryAnyResults[entryId];
     case PQ_TYPE_LEGACYALL:
-      return s_PhysicsQuery_LegacyQueryAllResults[param_2];
+      return s_PhysicsQuery_LegacyQueryAllResults[entryId];
     case PQ_TYPE_LEGACYTRACE:
-      return s_PhysicsQuery_LegacyTraceResults[param_2];
+      return s_PhysicsQuery_LegacyTraceResults[entryId];
     default:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
@@ -153,7 +153,7 @@ PhysicsQuery_GetResultContainer(PhysicsQueryResultType param_1,int param_2)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
+void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId worldId)
 
 {
   HavokPhysics_CollisionQueryResult *pHVar1;
@@ -164,7 +164,7 @@ void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
   longlong lVar5;
   longlong lVar6;
   
-  lVar6 = (longlong)(int)param_1;
+  lVar6 = (longlong)(int)worldId;
   if (s_PhysicsQuery_WorldInitialized[lVar6] != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
@@ -181,7 +181,7 @@ void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
       ;
     }
     pHVar1 = Physics_AllocateCollisionQueryResult
-                       (param_1,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
+                       (worldId,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
     *(HavokPhysics_CollisionQueryResult **)((longlong)s_PhysicsQuery_AnyQueryResults + lVar6) =
          pHVar1;
     if (*(longlong *)((longlong)s_PhysicsQuery_ClosestQueryResults + lVar6) != 0) {
@@ -191,7 +191,7 @@ void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
                          "%s");
     }
     pHVar1 = Physics_AllocateCollisionQueryResult
-                       (param_1,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST);
+                       (worldId,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST);
     *(HavokPhysics_CollisionQueryResult **)((longlong)s_PhysicsQuery_ClosestQueryResults + lVar6) =
          pHVar1;
     if (*(longlong *)((longlong)s_PhysicsQuery_AllQueryResults + lVar6) != 0) {
@@ -201,7 +201,7 @@ void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
       ;
     }
     pHVar1 = Physics_AllocateCollisionQueryResult
-                       (param_1,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ALL);
+                       (worldId,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ALL);
     *(HavokPhysics_CollisionQueryResult **)((longlong)s_PhysicsQuery_AllQueryResults + lVar6) =
          pHVar1;
     if (*(longlong *)((longlong)s_PhysicsQuery_LegacyQueryAnyResults + lVar6) != 0) {
@@ -211,7 +211,7 @@ void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
                          ,"%s");
     }
     pHVar1 = Physics_AllocateCollisionQueryResult
-                       (param_1,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
+                       (worldId,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY);
     *(HavokPhysics_CollisionQueryResult **)((longlong)s_PhysicsQuery_LegacyQueryAnyResults + lVar6)
          = pHVar1;
     if (pHVar1 == (HavokPhysics_CollisionQueryResult *)0x0) {
@@ -227,7 +227,7 @@ void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
                          "%s");
     }
     pHVar1 = Physics_AllocateCollisionQueryResult
-                       (param_1,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST);
+                       (worldId,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST);
     *(HavokPhysics_CollisionQueryResult **)((longlong)s_PhysicsQuery_LegacyQueryResults + lVar6) =
          pHVar1;
     if (pHVar1 == (HavokPhysics_CollisionQueryResult *)0x0) {
@@ -238,7 +238,7 @@ void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
     }
     if (*(longlong *)((longlong)s_PhysicsQuery_LegacyQueryAllResults + lVar6) != 0) break;
     pHVar1 = Physics_AllocateCollisionQueryResult
-                       (param_1,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ALL);
+                       (worldId,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ALL);
     *(HavokPhysics_CollisionQueryResult **)((longlong)s_PhysicsQuery_LegacyQueryAllResults + lVar6)
          = pHVar1;
     if (pHVar1 == (HavokPhysics_CollisionQueryResult *)0x0) {
@@ -254,7 +254,7 @@ void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
                          "%s");
     }
     pHVar1 = Physics_AllocateCollisionQueryResult
-                       (param_1,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST);
+                       (worldId,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST);
     *(HavokPhysics_CollisionQueryResult **)((longlong)s_PhysicsQuery_LegacyTraceResults + lVar6) =
          pHVar1;
     if (pHVar1 == (HavokPhysics_CollisionQueryResult *)0x0) {
@@ -269,7 +269,7 @@ void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
                          ,0x9c,ASSERT_TYPE_ASSERT,
                          "(!s_PhysicsQuery_BroadphaseTraceResults[entryId])","%s");
     }
-    pHVar2 = Physics_AllocateBroadphaseCollisionQueryResult(param_1);
+    pHVar2 = Physics_AllocateBroadphaseCollisionQueryResult(worldId);
     *(HavokPhysics_BroadphaseCollisionQueryResult **)
      ((longlong)s_PhysicsQuery_BroadphaseTraceResults + lVar6) = pHVar2;
     if (pHVar2 == (HavokPhysics_BroadphaseCollisionQueryResult *)0x0) {
@@ -321,7 +321,7 @@ void __cdecl PhysicsQuery_InitForWorld(Physics_WorldId param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __cdecl PhysicsQuery_ShutdownForWorld(Physics_WorldId param_1)
+void __cdecl PhysicsQuery_ShutdownForWorld(Physics_WorldId worldId)
 
 {
   HavokPhysics_IgnoreBodies *this;
@@ -330,7 +330,7 @@ void __cdecl PhysicsQuery_ShutdownForWorld(Physics_WorldId param_1)
   longlong lVar3;
   longlong lVar4;
   
-  uVar2 = (ulonglong)(int)param_1;
+  uVar2 = (ulonglong)(int)worldId;
   if (s_PhysicsQuery_WorldInitialized[uVar2] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
@@ -452,12 +452,12 @@ void __cdecl PhysicsQuery_ShutdownForWorld(Physics_WorldId param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetAnyResult(Physics_WorldId param_1)
+HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetAnyResult(Physics_WorldId worldId)
 
 {
   uint uVar1;
   
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xdb,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
@@ -470,7 +470,7 @@ HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetAnyResult(Physics_Wo
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  return s_PhysicsQuery_AnyQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  return s_PhysicsQuery_AnyQueryResults[(int)(uVar1 + worldId * 0x1c)];
 }
 
 
@@ -479,12 +479,12 @@ HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetAnyResult(Physics_Wo
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetClosestResult(Physics_WorldId param_1)
+HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetClosestResult(Physics_WorldId worldId)
 
 {
   uint uVar1;
   
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xe8,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
@@ -497,7 +497,7 @@ HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetClosestResult(Physic
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  return s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  return s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
 }
 
 
@@ -506,12 +506,12 @@ HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetClosestResult(Physic
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetAllResult(Physics_WorldId param_1)
+HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetAllResult(Physics_WorldId worldId)
 
 {
   uint uVar1;
   
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xf5,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
@@ -524,110 +524,110 @@ HavokPhysics_CollisionQueryResult * __cdecl PhysicsQuery_GetAllResult(Physics_Wo
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  return s_PhysicsQuery_AllQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  return s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
 }
 
 
 // 140F03760  PhysicsQuery_ResetAABBQueryHit  (physics/private/core/physicsquery.cpp:256)
 
-void __cdecl PhysicsQuery_ResetAABBQueryHit(PhysicsQuery_AABBQueryHit *param_1)
+void __cdecl PhysicsQuery_ResetAABBQueryHit(PhysicsQuery_AABBQueryHit *hit)
 
 {
-  if (param_1 == (PhysicsQuery_AABBQueryHit *)0x0) {
+  if (hit == (PhysicsQuery_AABBQueryHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x101,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  param_1->isValid = false;
-  param_1->surfaceFlags = 0;
-  param_1->contents = 0;
-  param_1->material = 0;
-  param_1->ref = 0;
+  hit->isValid = false;
+  hit->surfaceFlags = 0;
+  hit->contents = 0;
+  hit->material = 0;
+  hit->ref = 0;
   return;
 }
 
 
 // 140F03840  PhysicsQuery_ResetRaycastHit  (physics/private/core/physicsquery.cpp:269)
 
-void __cdecl PhysicsQuery_ResetRaycastHit(PhysicsQuery_RaycastHit *param_1)
+void __cdecl PhysicsQuery_ResetRaycastHit(PhysicsQuery_RaycastHit *hit)
 
 {
-  if (param_1 == (PhysicsQuery_RaycastHit *)0x0) {
+  if (hit == (PhysicsQuery_RaycastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x10e,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  param_1->isValid = false;
-  *(undefined8 *)&param_1->fraction = 0x3f800000;
-  *(undefined8 *)((longlong)&param_1->position + 4) = 0;
-  *(undefined8 *)&param_1->normal = 0;
-  *(undefined8 *)((longlong)&param_1->normal + 8) = 0;
-  param_1->contents = 0;
-  param_1->material = 0;
-  param_1->ref = 0;
+  hit->isValid = false;
+  *(undefined8 *)&hit->fraction = 0x3f800000;
+  *(undefined8 *)((longlong)&hit->position + 4) = 0;
+  *(undefined8 *)&hit->normal = 0;
+  *(undefined8 *)((longlong)&hit->normal + 8) = 0;
+  hit->contents = 0;
+  hit->material = 0;
+  hit->ref = 0;
   return;
 }
 
 
 // 140F038D0  PhysicsQuery_ResetShapecastHit  (physics/private/core/physicsquery.cpp:285)
 
-void __cdecl PhysicsQuery_ResetShapecastHit(PhysicsQuery_ShapecastHit *param_1)
+void __cdecl PhysicsQuery_ResetShapecastHit(PhysicsQuery_ShapecastHit *hit)
 
 {
-  if (param_1 == (PhysicsQuery_ShapecastHit *)0x0) {
+  if (hit == (PhysicsQuery_ShapecastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x11e,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  param_1->isValid = false;
-  *(undefined8 *)&param_1->fraction = 0x3f800000;
-  *(undefined8 *)((longlong)&param_1->contactPosition + 4) = 0;
-  *(undefined8 *)&param_1->shapePosition = 0;
-  *(undefined8 *)((longlong)&param_1->shapePosition + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->hitContactNormal + 4) = 0;
-  *(undefined8 *)&param_1->queryContactNormal = 0;
-  *(undefined8 *)((longlong)&param_1->queryContactNormal + 8) = 0;
-  param_1->contents = 0;
-  param_1->material = 0;
-  param_1->ref = 0;
+  hit->isValid = false;
+  *(undefined8 *)&hit->fraction = 0x3f800000;
+  *(undefined8 *)((longlong)&hit->contactPosition + 4) = 0;
+  *(undefined8 *)&hit->shapePosition = 0;
+  *(undefined8 *)((longlong)&hit->shapePosition + 8) = 0;
+  *(undefined8 *)((longlong)&hit->hitContactNormal + 4) = 0;
+  *(undefined8 *)&hit->queryContactNormal = 0;
+  *(undefined8 *)((longlong)&hit->queryContactNormal + 8) = 0;
+  hit->contents = 0;
+  hit->material = 0;
+  hit->ref = 0;
   return;
 }
 
 
 // 140F03810  PhysicsQuery_ResetQueryPointHit  (physics/private/core/physicsquery.cpp:302)
 
-void __cdecl PhysicsQuery_ResetQueryPointHit(PhysicsQuery_QueryPointHit *param_1)
+void __cdecl PhysicsQuery_ResetQueryPointHit(PhysicsQuery_QueryPointHit *hit)
 
 {
-  param_1->isValid = false;
-  *(undefined8 *)&param_1->hitPosition = 0;
-  *(undefined8 *)((longlong)&param_1->hitPosition + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->queryPosition + 4) = 0;
-  *(undefined8 *)&param_1->separatingNormal = 0;
-  *(undefined8 *)((longlong)&param_1->separatingNormal + 8) = 0;
-  param_1->surfaceFlags = 0;
-  param_1->contents = 0;
-  param_1->material = 0;
-  param_1->ref = 0;
+  hit->isValid = false;
+  *(undefined8 *)&hit->hitPosition = 0;
+  *(undefined8 *)((longlong)&hit->hitPosition + 8) = 0;
+  *(undefined8 *)((longlong)&hit->queryPosition + 4) = 0;
+  *(undefined8 *)&hit->separatingNormal = 0;
+  *(undefined8 *)((longlong)&hit->separatingNormal + 8) = 0;
+  hit->surfaceFlags = 0;
+  hit->contents = 0;
+  hit->material = 0;
+  hit->ref = 0;
   return;
 }
 
 
 // 140F037E0  PhysicsQuery_ResetGetClosestPointsHit  (physics/private/core/physicsquery.cpp:316)
 
-void __cdecl PhysicsQuery_ResetGetClosestPointsHit(PhysicsQuery_GetClosestPointsHit *param_1)
+void __cdecl PhysicsQuery_ResetGetClosestPointsHit(PhysicsQuery_GetClosestPointsHit *hit)
 
 {
-  param_1->isValid = false;
-  *(undefined8 *)&param_1->hitPosition = 0;
-  *(undefined8 *)((longlong)&param_1->hitPosition + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->queryPosition + 4) = 0;
-  *(undefined8 *)&param_1->separatingNormal = 0;
-  *(undefined8 *)((longlong)&param_1->separatingNormal + 8) = 0;
-  param_1->surfaceFlags = 0;
-  param_1->contents = 0;
-  param_1->material = 0;
-  param_1->ref = 0;
+  hit->isValid = false;
+  *(undefined8 *)&hit->hitPosition = 0;
+  *(undefined8 *)((longlong)&hit->hitPosition + 8) = 0;
+  *(undefined8 *)((longlong)&hit->queryPosition + 4) = 0;
+  *(undefined8 *)&hit->separatingNormal = 0;
+  *(undefined8 *)((longlong)&hit->separatingNormal + 8) = 0;
+  hit->surfaceFlags = 0;
+  hit->contents = 0;
+  hit->material = 0;
+  hit->ref = 0;
   return;
 }
 
@@ -635,27 +635,27 @@ void __cdecl PhysicsQuery_ResetGetClosestPointsHit(PhysicsQuery_GetClosestPoints
 // 140EE6DD0  PhysicsQuery_CopyRayToShapeHit  (physics/private/core/physicsquery.cpp:331)
 
 void __cdecl
-PhysicsQuery_CopyRayToShapeHit(PhysicsQuery_RaycastHit *param_1,PhysicsQuery_ShapecastHit *param_2)
+PhysicsQuery_CopyRayToShapeHit(PhysicsQuery_RaycastHit *rayHit,PhysicsQuery_ShapecastHit *shapeHit)
 
 {
-  param_2->isValid = param_1->isValid;
-  param_2->fraction = param_1->fraction;
-  (param_2->contactPosition).v[0] = (param_1->position).v[0];
-  (param_2->contactPosition).v[1] = (param_1->position).v[1];
-  (param_2->contactPosition).v[2] = (param_1->position).v[2];
-  (param_2->shapePosition).v[0] = (param_1->position).v[0];
-  (param_2->shapePosition).v[1] = (param_1->position).v[1];
-  (param_2->shapePosition).v[2] = (param_1->position).v[2];
-  (param_2->hitContactNormal).v[0] = (param_1->normal).v[0];
-  (param_2->hitContactNormal).v[1] = (param_1->normal).v[1];
-  (param_2->hitContactNormal).v[2] = (param_1->normal).v[2];
-  (param_2->queryContactNormal).v[0] = -(param_1->normal).v[0];
-  (param_2->queryContactNormal).v[1] = -(param_1->normal).v[1];
-  (param_2->queryContactNormal).v[2] = -(param_1->normal).v[2];
-  param_2->surfaceFlags = param_1->surfaceFlags;
-  param_2->contents = param_1->contents;
-  param_2->material = param_1->material;
-  param_2->ref = param_1->ref;
+  shapeHit->isValid = rayHit->isValid;
+  shapeHit->fraction = rayHit->fraction;
+  (shapeHit->contactPosition).v[0] = (rayHit->position).v[0];
+  (shapeHit->contactPosition).v[1] = (rayHit->position).v[1];
+  (shapeHit->contactPosition).v[2] = (rayHit->position).v[2];
+  (shapeHit->shapePosition).v[0] = (rayHit->position).v[0];
+  (shapeHit->shapePosition).v[1] = (rayHit->position).v[1];
+  (shapeHit->shapePosition).v[2] = (rayHit->position).v[2];
+  (shapeHit->hitContactNormal).v[0] = (rayHit->normal).v[0];
+  (shapeHit->hitContactNormal).v[1] = (rayHit->normal).v[1];
+  (shapeHit->hitContactNormal).v[2] = (rayHit->normal).v[2];
+  (shapeHit->queryContactNormal).v[0] = -(rayHit->normal).v[0];
+  (shapeHit->queryContactNormal).v[1] = -(rayHit->normal).v[1];
+  (shapeHit->queryContactNormal).v[2] = -(rayHit->normal).v[2];
+  shapeHit->surfaceFlags = rayHit->surfaceFlags;
+  shapeHit->contents = rayHit->contents;
+  shapeHit->material = rayHit->material;
+  shapeHit->ref = rayHit->ref;
   return;
 }
 
@@ -667,8 +667,7 @@ PhysicsQuery_CopyRayToShapeHit(PhysicsQuery_RaycastHit *param_1,PhysicsQuery_Sha
 
 void __cdecl
 PhysicsQuery_ExtractHitData
-          (HavokPhysics_CollisionQueryResult *param_1,uint param_2,
-          PhysicsQuery_AABBQueryHit *param_3)
+          (HavokPhysics_CollisionQueryResult *result,uint index,PhysicsQuery_AABBQueryHit *hit)
 
 {
   bool bVar1;
@@ -676,29 +675,28 @@ PhysicsQuery_ExtractHitData
   uint uVar3;
   int iVar4;
   
-  if (param_1 == (HavokPhysics_CollisionQueryResult *)0x0) {
+  if (result == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x15b,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
-  if (param_3 != (PhysicsQuery_AABBQueryHit *)0x0) {
-    bVar1 = HavokPhysics_CollisionQueryResult::HasHit(param_1);
-    if ((bVar1) && (uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(param_1), param_2 < uVar3)
-       ) {
-      param_3->isValid = true;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitSurfFlags(param_1,param_2);
-      param_3->surfaceFlags = uVar3;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitContents(param_1,param_2);
-      param_3->contents = uVar3;
-      uVar2 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitMaterialId(param_1,param_2);
-      param_3->material = uVar2;
-      iVar4 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitRef(param_1,param_2);
-      param_3->ref = iVar4;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitBodyId(param_1,param_2);
-      param_3->bodyId = uVar3;
+  if (hit != (PhysicsQuery_AABBQueryHit *)0x0) {
+    bVar1 = HavokPhysics_CollisionQueryResult::HasHit(result);
+    if ((bVar1) && (uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(result), index < uVar3)) {
+      hit->isValid = true;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitSurfFlags(result,index);
+      hit->surfaceFlags = uVar3;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitContents(result,index);
+      hit->contents = uVar3;
+      uVar2 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitMaterialId(result,index);
+      hit->material = uVar2;
+      iVar4 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitRef(result,index);
+      hit->ref = iVar4;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitBodyId(result,index);
+      hit->bodyId = uVar3;
       return;
     }
-    param_3->isValid = false;
+    hit->isValid = false;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -714,8 +712,8 @@ PhysicsQuery_ExtractHitData
 
 void __cdecl
 PhysicsQuery_ExtractHitData
-          (vec3_t *param_1,vec3_t *param_2,HavokPhysics_CollisionQueryResult *param_3,uint param_4,
-          PhysicsQuery_RaycastHit *param_5)
+          (vec3_t *start,vec3_t *end,HavokPhysics_CollisionQueryResult *result,uint index,
+          PhysicsQuery_RaycastHit *hit)
 
 {
   bool bVar1;
@@ -724,46 +722,45 @@ PhysicsQuery_ExtractHitData
   int iVar4;
   float fVar5;
   
-  if (((((uint)param_1->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_1->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_1->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x16c,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_2->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_2->v[2] & 0x7f800000) != 0x7f800000)) {
-    if (param_3 == (HavokPhysics_CollisionQueryResult *)0x0) {
+  if (((((uint)end->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)end->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)end->v[2] & 0x7f800000) != 0x7f800000)) {
+    if (result == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x16e,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
-    if (param_5 != (PhysicsQuery_RaycastHit *)0x0) {
-      bVar1 = HavokPhysics_CollisionQueryResult::HasHit(param_3);
-      if ((bVar1) &&
-         (uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(param_3), param_4 < uVar3)) {
-        param_5->isValid = true;
-        fVar5 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(param_3,param_4);
-        param_5->fraction = fVar5;
-        HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(param_3,param_4,&param_5->position)
-        ;
-        HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(param_3,param_4,&param_5->normal);
-        uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitSurfFlags(param_3,param_4);
-        param_5->surfaceFlags = uVar3;
-        uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitContents(param_3,param_4);
-        param_5->contents = uVar3;
-        uVar2 = HavokPhysics_CollisionQueryResult::GetRaycastHitMaterialId(param_3,param_4);
-        param_5->material = uVar2;
-        iVar4 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(param_3,param_4);
-        param_5->ref = iVar4;
-        uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId(param_3,param_4);
-        param_5->bodyId = uVar3;
+    if (hit != (PhysicsQuery_RaycastHit *)0x0) {
+      bVar1 = HavokPhysics_CollisionQueryResult::HasHit(result);
+      if ((bVar1) && (uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(result), index < uVar3))
+      {
+        hit->isValid = true;
+        fVar5 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(result,index);
+        hit->fraction = fVar5;
+        HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(result,index,&hit->position);
+        HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(result,index,&hit->normal);
+        uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitSurfFlags(result,index);
+        hit->surfaceFlags = uVar3;
+        uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitContents(result,index);
+        hit->contents = uVar3;
+        uVar2 = HavokPhysics_CollisionQueryResult::GetRaycastHitMaterialId(result,index);
+        hit->material = uVar2;
+        iVar4 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(result,index);
+        hit->ref = iVar4;
+        uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId(result,index);
+        hit->bodyId = uVar3;
         return;
       }
-      param_5->isValid = false;
+      hit->isValid = false;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -785,8 +782,8 @@ PhysicsQuery_ExtractHitData
 
 void __cdecl
 PhysicsQuery_ExtractHitData
-          (vec3_t *param_1,vec3_t *param_2,HavokPhysics_CollisionQueryResult *param_3,uint param_4,
-          PhysicsQuery_ShapecastHit *param_5)
+          (vec3_t *start,vec3_t *end,HavokPhysics_CollisionQueryResult *result,uint index,
+          PhysicsQuery_ShapecastHit *hit)
 
 {
   bool bVar1;
@@ -795,53 +792,53 @@ PhysicsQuery_ExtractHitData
   int iVar4;
   float fVar5;
   
-  if (((((uint)param_1->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_1->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_1->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x183,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_2->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_2->v[2] & 0x7f800000) != 0x7f800000)) {
-    if (param_3 == (HavokPhysics_CollisionQueryResult *)0x0) {
+  if (((((uint)end->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)end->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)end->v[2] & 0x7f800000) != 0x7f800000)) {
+    if (result == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x185,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
-    if (param_5 != (PhysicsQuery_ShapecastHit *)0x0) {
-      bVar1 = HavokPhysics_CollisionQueryResult::HasHit(param_3);
-      if ((bVar1) &&
-         (uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(param_3), param_4 < uVar3)) {
-        param_5->isValid = true;
-        fVar5 = HavokPhysics_CollisionQueryResult::GetShapecastHitFraction(param_3,param_4);
-        param_5->fraction = fVar5;
+    if (hit != (PhysicsQuery_ShapecastHit *)0x0) {
+      bVar1 = HavokPhysics_CollisionQueryResult::HasHit(result);
+      if ((bVar1) && (uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(result), index < uVar3))
+      {
+        hit->isValid = true;
+        fVar5 = HavokPhysics_CollisionQueryResult::GetShapecastHitFraction(result,index);
+        hit->fraction = fVar5;
         HavokPhysics_CollisionQueryResult::GetShapecastHitContactPosition
-                  (param_3,param_4,&param_5->contactPosition);
-        fVar5 = param_5->fraction;
-        (param_5->shapePosition).v[0] = (param_2->v[0] - param_1->v[0]) * fVar5 + param_1->v[0];
-        (param_5->shapePosition).v[1] = (param_2->v[1] - param_1->v[1]) * fVar5 + param_1->v[1];
-        (param_5->shapePosition).v[2] = (param_2->v[2] - param_1->v[2]) * fVar5 + param_1->v[2];
+                  (result,index,&hit->contactPosition);
+        fVar5 = hit->fraction;
+        (hit->shapePosition).v[0] = (end->v[0] - start->v[0]) * fVar5 + start->v[0];
+        (hit->shapePosition).v[1] = (end->v[1] - start->v[1]) * fVar5 + start->v[1];
+        (hit->shapePosition).v[2] = (end->v[2] - start->v[2]) * fVar5 + start->v[2];
         HavokPhysics_CollisionQueryResult::GetShapecastHitHitContactNormal
-                  (param_3,param_4,&param_5->hitContactNormal);
+                  (result,index,&hit->hitContactNormal);
         HavokPhysics_CollisionQueryResult::GetShapecastHitQueryContactNormal
-                  (param_3,param_4,&param_5->queryContactNormal);
-        uVar3 = HavokPhysics_CollisionQueryResult::GetShapecastHitHitSurfFlags(param_3,param_4);
-        param_5->surfaceFlags = uVar3;
-        uVar3 = HavokPhysics_CollisionQueryResult::GetShapecastHitHitContents(param_3,param_4);
-        param_5->contents = uVar3;
-        uVar2 = HavokPhysics_CollisionQueryResult::GetShapecastHitHitMaterialId(param_3,param_4);
-        param_5->material = uVar2;
-        iVar4 = HavokPhysics_CollisionQueryResult::GetShapecastHitRef(param_3,param_4);
-        param_5->ref = iVar4;
-        uVar3 = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId(param_3,param_4);
-        param_5->bodyId = uVar3;
+                  (result,index,&hit->queryContactNormal);
+        uVar3 = HavokPhysics_CollisionQueryResult::GetShapecastHitHitSurfFlags(result,index);
+        hit->surfaceFlags = uVar3;
+        uVar3 = HavokPhysics_CollisionQueryResult::GetShapecastHitHitContents(result,index);
+        hit->contents = uVar3;
+        uVar2 = HavokPhysics_CollisionQueryResult::GetShapecastHitHitMaterialId(result,index);
+        hit->material = uVar2;
+        iVar4 = HavokPhysics_CollisionQueryResult::GetShapecastHitRef(result,index);
+        hit->ref = iVar4;
+        uVar3 = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId(result,index);
+        hit->bodyId = uVar3;
         return;
       }
-      param_5->isValid = false;
+      hit->isValid = false;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -863,8 +860,8 @@ PhysicsQuery_ExtractHitData
 
 void __cdecl
 PhysicsQuery_ExtractHitData
-          (vec3_t *param_1,float param_2,HavokPhysics_CollisionQueryResult *param_3,uint param_4,
-          PhysicsQuery_QueryPointHit *param_5)
+          (vec3_t *point,float radius,HavokPhysics_CollisionQueryResult *result,uint index,
+          PhysicsQuery_QueryPointHit *hit)
 
 {
   bool bVar1;
@@ -873,48 +870,47 @@ PhysicsQuery_ExtractHitData
   int iVar4;
   float fVar5;
   
-  if (((((uint)param_1->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_1->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_1->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)point->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)point->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)point->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x19c,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (param_3 == (HavokPhysics_CollisionQueryResult *)0x0) {
+  if (result == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x19d,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
-  if (param_5 != (PhysicsQuery_QueryPointHit *)0x0) {
-    bVar1 = HavokPhysics_CollisionQueryResult::HasHit(param_3);
-    if ((bVar1) && (uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(param_3), param_4 < uVar3)
-       ) {
-      param_5->isValid = true;
+  if (hit != (PhysicsQuery_QueryPointHit *)0x0) {
+    bVar1 = HavokPhysics_CollisionQueryResult::HasHit(result);
+    if ((bVar1) && (uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(result), index < uVar3)) {
+      hit->isValid = true;
       HavokPhysics_CollisionQueryResult::GetClosestPointHitHitPosition
-                (param_3,param_4,&param_5->hitPosition);
+                (result,index,&hit->hitPosition);
       HavokPhysics_CollisionQueryResult::GetClosestPointHitQueryPosition
-                (param_3,param_4,&param_5->queryPosition);
+                (result,index,&hit->queryPosition);
       HavokPhysics_CollisionQueryResult::GetClosestPointHitSeparatingNormal
-                (param_3,param_4,&param_5->separatingNormal);
-      fVar5 = HavokPhysics_CollisionQueryResult::GetClosestPointHitDistance(param_3,param_4);
-      param_5->distance = fVar5;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitSurfFlags(param_3,param_4);
-      param_5->surfaceFlags = uVar3;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitContents(param_3,param_4);
-      param_5->contents = uVar3;
-      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitMaterialId(param_3,param_4);
-      param_5->material = uVar2;
-      iVar4 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef(param_3,param_4);
-      param_5->ref = iVar4;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(param_3,param_4);
-      param_5->bodyId = uVar3;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitShapeKey(param_3,param_4);
-      param_5->shapeKey = uVar3;
+                (result,index,&hit->separatingNormal);
+      fVar5 = HavokPhysics_CollisionQueryResult::GetClosestPointHitDistance(result,index);
+      hit->distance = fVar5;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitSurfFlags(result,index);
+      hit->surfaceFlags = uVar3;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitContents(result,index);
+      hit->contents = uVar3;
+      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitMaterialId(result,index);
+      hit->material = uVar2;
+      iVar4 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef(result,index);
+      hit->ref = iVar4;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(result,index);
+      hit->bodyId = uVar3;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitShapeKey(result,index);
+      hit->shapeKey = uVar3;
       return;
     }
-    param_5->isValid = false;
+    hit->isValid = false;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -930,8 +926,8 @@ PhysicsQuery_ExtractHitData
 
 void __cdecl
 PhysicsQuery_ExtractHitData
-          (vec3_t *param_1,float param_2,HavokPhysics_CollisionQueryResult *param_3,uint param_4,
-          PhysicsQuery_GetClosestPointsHit *param_5)
+          (vec3_t *point,float radius,HavokPhysics_CollisionQueryResult *result,uint index,
+          PhysicsQuery_GetClosestPointsHit *hit)
 
 {
   bool bVar1;
@@ -940,46 +936,45 @@ PhysicsQuery_ExtractHitData
   int iVar4;
   float fVar5;
   
-  if (((((uint)param_1->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_1->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_1->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)point->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)point->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)point->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1b4,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (param_3 == (HavokPhysics_CollisionQueryResult *)0x0) {
+  if (result == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1b5,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
-  if (param_5 != (PhysicsQuery_GetClosestPointsHit *)0x0) {
-    bVar1 = HavokPhysics_CollisionQueryResult::HasHit(param_3);
-    if ((bVar1) && (uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(param_3), param_4 < uVar3)
-       ) {
-      param_5->isValid = true;
+  if (hit != (PhysicsQuery_GetClosestPointsHit *)0x0) {
+    bVar1 = HavokPhysics_CollisionQueryResult::HasHit(result);
+    if ((bVar1) && (uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(result), index < uVar3)) {
+      hit->isValid = true;
       HavokPhysics_CollisionQueryResult::GetClosestPointHitHitPosition
-                (param_3,param_4,&param_5->hitPosition);
+                (result,index,&hit->hitPosition);
       HavokPhysics_CollisionQueryResult::GetClosestPointHitQueryPosition
-                (param_3,param_4,&param_5->queryPosition);
+                (result,index,&hit->queryPosition);
       HavokPhysics_CollisionQueryResult::GetClosestPointHitSeparatingNormal
-                (param_3,param_4,&param_5->separatingNormal);
-      fVar5 = HavokPhysics_CollisionQueryResult::GetClosestPointHitDistance(param_3,param_4);
-      param_5->distance = fVar5;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitSurfFlags(param_3,param_4);
-      param_5->surfaceFlags = uVar3;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitContents(param_3,param_4);
-      param_5->contents = uVar3;
-      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitMaterialId(param_3,param_4);
-      param_5->material = uVar2;
-      iVar4 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef(param_3,param_4);
-      param_5->ref = iVar4;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(param_3,param_4);
-      param_5->bodyId = uVar3;
+                (result,index,&hit->separatingNormal);
+      fVar5 = HavokPhysics_CollisionQueryResult::GetClosestPointHitDistance(result,index);
+      hit->distance = fVar5;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitSurfFlags(result,index);
+      hit->surfaceFlags = uVar3;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitContents(result,index);
+      hit->contents = uVar3;
+      uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitMaterialId(result,index);
+      hit->material = uVar2;
+      iVar4 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef(result,index);
+      hit->ref = iVar4;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitBodyId(result,index);
+      hit->bodyId = uVar3;
       return;
     }
-    param_5->isValid = false;
+    hit->isValid = false;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -990,108 +985,108 @@ PhysicsQuery_ExtractHitData
 
 // 140EE8100  PhysicsQuery_GetRef  (physics/private/core/physicsquery.cpp:458)
 
-int __cdecl PhysicsQuery_GetRef(PhysicsQuery_AABBQueryHit *param_1)
+int __cdecl PhysicsQuery_GetRef(PhysicsQuery_AABBQueryHit *hit)
 
 {
-  if (param_1 == (PhysicsQuery_AABBQueryHit *)0x0) {
+  if (hit == (PhysicsQuery_AABBQueryHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1cb,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  if (param_1->isValid == false) {
+  if (hit->isValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1ce,ASSERT_TYPE_ASSERT,"(hit->isValid)","%s");
   }
-  return param_1->ref;
+  return hit->ref;
 }
 
 
 // 140EE8340  PhysicsQuery_GetRef  (physics/private/core/physicsquery.cpp:471)
 
-int __cdecl PhysicsQuery_GetRef(PhysicsQuery_RaycastHit *param_1)
+int __cdecl PhysicsQuery_GetRef(PhysicsQuery_RaycastHit *hit)
 
 {
-  if (param_1 == (PhysicsQuery_RaycastHit *)0x0) {
+  if (hit == (PhysicsQuery_RaycastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1d8,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  if (param_1->isValid == false) {
+  if (hit->isValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1db,ASSERT_TYPE_ASSERT,"(hit->isValid)","%s");
   }
-  return param_1->ref;
+  return hit->ref;
 }
 
 
 // 140EE8400  PhysicsQuery_GetRef  (physics/private/core/physicsquery.cpp:484)
 
-int __cdecl PhysicsQuery_GetRef(PhysicsQuery_ShapecastHit *param_1)
+int __cdecl PhysicsQuery_GetRef(PhysicsQuery_ShapecastHit *hit)
 
 {
-  if (param_1 == (PhysicsQuery_ShapecastHit *)0x0) {
+  if (hit == (PhysicsQuery_ShapecastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1e5,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  if (param_1->isValid == false) {
+  if (hit->isValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1e8,ASSERT_TYPE_ASSERT,"(hit->isValid)","%s");
   }
-  return param_1->ref;
+  return hit->ref;
 }
 
 
 // 140EE8280  PhysicsQuery_GetRef  (physics/private/core/physicsquery.cpp:497)
 
-int __cdecl PhysicsQuery_GetRef(PhysicsQuery_QueryPointHit *param_1)
+int __cdecl PhysicsQuery_GetRef(PhysicsQuery_QueryPointHit *hit)
 
 {
-  if (param_1 == (PhysicsQuery_QueryPointHit *)0x0) {
+  if (hit == (PhysicsQuery_QueryPointHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1f2,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  if (param_1->isValid == false) {
+  if (hit->isValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1f5,ASSERT_TYPE_ASSERT,"(hit->isValid)","%s");
   }
-  return param_1->ref;
+  return hit->ref;
 }
 
 
 // 140EE81C0  PhysicsQuery_GetRef  (physics/private/core/physicsquery.cpp:510)
 
-int __cdecl PhysicsQuery_GetRef(PhysicsQuery_GetClosestPointsHit *param_1)
+int __cdecl PhysicsQuery_GetRef(PhysicsQuery_GetClosestPointsHit *hit)
 
 {
-  if (param_1 == (PhysicsQuery_GetClosestPointsHit *)0x0) {
+  if (hit == (PhysicsQuery_GetClosestPointsHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1ff,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  if (param_1->isValid == false) {
+  if (hit->isValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x202,ASSERT_TYPE_ASSERT,"(hit->isValid)","%s");
   }
-  return param_1->ref;
+  return hit->ref;
 }
 
 
 // 140EE8660  PhysicsQuery_GetSVHitId  (physics/private/core/physicsquery.cpp:523)
 
-int __cdecl PhysicsQuery_GetSVHitId(int param_1)
+int __cdecl PhysicsQuery_GetSVHitId(int ref)
 
 {
   ushort uVar1;
   Physics_RefSystem PVar2;
   
-  PVar2 = Physics_GetRefSystem(param_1);
+  PVar2 = Physics_GetRefSystem(ref);
   if (PVar2 == Physics_RefSystem_WorldGeo) {
     return 0x7fe;
   }
@@ -1100,19 +1095,19 @@ int __cdecl PhysicsQuery_GetSVHitId(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x224,ASSERT_TYPE_ASSERT,"","Unsupported RefSystem");
   }
-  uVar1 = Physics_GetRefId(param_1);
+  uVar1 = Physics_GetRefId(ref);
   return (int)uVar1;
 }
 
 
 // 140EE7CC0  PhysicsQuery_GetCLHitCategory  (physics/private/core/physicsquery.cpp:554)
 
-PhysicsQuery_CLHitCategory __cdecl PhysicsQuery_GetCLHitCategory(int param_1)
+PhysicsQuery_CLHitCategory __cdecl PhysicsQuery_GetCLHitCategory(int ref)
 
 {
   Physics_RefSystem PVar1;
   
-  PVar1 = Physics_GetRefSystem(param_1);
+  PVar1 = Physics_GetRefSystem(ref);
   switch(PVar1) {
   case Physics_RefSystem_WorldGeo:
   case Physics_RefSystem_CEntities:
@@ -1142,7 +1137,7 @@ PhysicsQuery_CLHitCategory __cdecl PhysicsQuery_GetCLHitCategory(int param_1)
 
 // 140EE7DD0  PhysicsQuery_GetCLHitId  (physics/private/core/physicsquery.cpp:627)
 
-int __cdecl PhysicsQuery_GetCLHitId(int param_1)
+int __cdecl PhysicsQuery_GetCLHitId(int ref)
 
 {
   byte bVar1;
@@ -1150,13 +1145,13 @@ int __cdecl PhysicsQuery_GetCLHitId(int param_1)
   ushort uVar3;
   Physics_RefSystem PVar4;
   
-  PVar4 = Physics_GetRefSystem(param_1);
+  PVar4 = Physics_GetRefSystem(ref);
   switch(PVar4) {
   case Physics_RefSystem_WorldGeo:
     return 0x7fe;
   case Physics_RefSystem_DynEnts:
-    bVar1 = Physics_GetRefSubSystem(param_1);
-    uVar3 = Physics_GetRefId(param_1);
+    bVar1 = Physics_GetRefSubSystem(ref);
+    uVar3 = Physics_GetRefId(ref);
     return (uint)uVar3 | (bVar1 & 1) << 0x10;
   default:
                     /* WARNING: Subroutine does not return */
@@ -1165,12 +1160,12 @@ int __cdecl PhysicsQuery_GetCLHitId(int param_1)
   case Physics_RefSystem_CEntities:
   case Physics_RefSystem_CCharacterProxies:
   case Physics_RefSystem_CModels:
-    uVar3 = Physics_GetRefId(param_1);
+    uVar3 = Physics_GetRefId(ref);
     return (int)uVar3;
   case Physics_RefSystem_Ragdoll:
   case Physics_RefSystem_Particles:
-    uVar2 = Physics_GetRefSubSystem(param_1);
-    uVar3 = Physics_GetRefId(param_1);
+    uVar2 = Physics_GetRefSubSystem(ref);
+    uVar3 = Physics_GetRefId(ref);
     return (uint)CONCAT12(uVar2,uVar3);
   }
 }
@@ -1196,40 +1191,40 @@ int __cdecl PhysicsQuery_GetCLHitId(int param_1)
 
 void __cdecl
 PhysicsQuery_AddEntityToIgnoreList
-          (Physics_WorldId param_1,gentity_s *param_2,HavokPhysics_IgnoreBodies *param_3)
+          (Physics_WorldId worldId,gentity_s *ent,HavokPhysics_IgnoreBodies *ignoreBodies)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2c9,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2ca,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2cb,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_3 == (HavokPhysics_IgnoreBodies *)0x0) {
+  if (ignoreBodies == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2cc,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_2);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2cf,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
-  PhysicsQuery_AddPhysicsObjectToIgnoreList(param_1,(PhysicsObject *)pGVar1,param_3);
+  PhysicsQuery_AddPhysicsObjectToIgnoreList(worldId,(PhysicsObject *)physObj,ignoreBodies);
   return;
 }
 
@@ -1240,18 +1235,18 @@ PhysicsQuery_AddEntityToIgnoreList
 
 void __cdecl
 PhysicsQuery_AddEntityChainToIgnoreList
-          (int param_1,HavokPhysics_IgnoreBodies *param_2,bool param_3,bool param_4,bool param_5,
-          bool param_6,bool param_7)
+          (int svEntNum,HavokPhysics_IgnoreBodies *ignoreBodies,bool self,bool children,bool parent,
+          bool siblings,bool linked)
 
 {
-  if (param_2 == (HavokPhysics_IgnoreBodies *)0x0) {
+  if (ignoreBodies == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
   }
-  if (-1 < param_1) {
+  if (-1 < svEntNum) {
     HavokPhysics_IgnoreBodies::AddIgnoreEntity
-              (param_2,param_1,param_3,param_4,param_5,param_6,param_7);
+              (ignoreBodies,svEntNum,self,children,parent,siblings,linked);
   }
   return;
 }
@@ -1269,46 +1264,46 @@ PhysicsQuery_AddEntityChainToIgnoreList
 
 void __cdecl
 PhysicsQuery_AddEntityToIgnoreList
-          (Physics_WorldId param_1,centity_t *param_2,LocalClientNum_t param_3,
-          HavokPhysics_IgnoreBodies *param_4)
+          (Physics_WorldId worldId,centity_t *ent,LocalClientNum_t localClientNum,
+          HavokPhysics_IgnoreBodies *ignoreBodies)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2e5,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2e6,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2e7,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2e8,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  if (param_4 == (HavokPhysics_IgnoreBodies *)0x0) {
+  if (ignoreBodies == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2e9,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_3);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2ec,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
-  PhysicsQuery_AddPhysicsObjectToIgnoreList(param_1,(PhysicsObject *)pCVar1,param_4);
+  PhysicsQuery_AddPhysicsObjectToIgnoreList(worldId,(PhysicsObject *)physObj,ignoreBodies);
   return;
 }
 
@@ -1320,33 +1315,33 @@ PhysicsQuery_AddEntityToIgnoreList
 
 void __cdecl
 PhysicsQuery_AddPhysicsObjectToIgnoreList
-          (Physics_WorldId param_1,PhysicsObject *param_2,HavokPhysics_IgnoreBodies *param_3)
+          (Physics_WorldId worldId,PhysicsObject *physObj,HavokPhysics_IgnoreBodies *ignoreBodies)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2f7,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2f8,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2f9,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
-  if (param_3 == (HavokPhysics_IgnoreBodies *)0x0) {
+  if (ignoreBodies == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2fa,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
   }
   PhysicsQuery_AddPhysicsInstanceToIgnoreList
-            (param_1,param_2->physicsInstances[(int)param_1],param_3);
+            (worldId,physObj->physicsInstances[(int)worldId],ignoreBodies);
   return;
 }
 
@@ -1361,7 +1356,7 @@ PhysicsQuery_AddPhysicsObjectToIgnoreList
 
 void __cdecl
 PhysicsQuery_AddPhysicsInstanceToIgnoreList
-          (Physics_WorldId param_1,uint param_2,HavokPhysics_IgnoreBodies *param_3)
+          (Physics_WorldId worldId,uint instanceId,HavokPhysics_IgnoreBodies *ignoreBodies)
 
 {
   uint uVar1;
@@ -1370,25 +1365,25 @@ PhysicsQuery_AddPhysicsInstanceToIgnoreList
   int iVar3;
   undefined1 local_res8 [8];
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x306,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x307,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (HavokPhysics_IgnoreBodies *)0x0) {
+  if (ignoreBodies == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x308,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
   }
-  if (param_2 != 0xffffffff) {
-    uVar1 = Physics_GetNumRigidBodys(param_1,param_2);
+  if (instanceId != 0xffffffff) {
+    uVar1 = Physics_GetNumRigidBodys(worldId,instanceId);
     iVar3 = 0;
     if (0 < (int)uVar1) {
       do {
@@ -1399,7 +1394,7 @@ PhysicsQuery_AddPhysicsInstanceToIgnoreList
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -1408,7 +1403,7 @@ PhysicsQuery_AddPhysicsInstanceToIgnoreList
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -1417,7 +1412,7 @@ PhysicsQuery_AddPhysicsInstanceToIgnoreList
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -1426,9 +1421,9 @@ PhysicsQuery_AddPhysicsInstanceToIgnoreList
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,param_1,param_2);
+        hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,worldId,instanceId);
         HavokPhysics_IgnoreBodies::AddIgnoreBody
-                  (param_3,*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex));
+                  (ignoreBodies,*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex));
         iVar3 = iVar3 + 1;
       } while (iVar3 < (int)uVar1);
     }
@@ -1445,50 +1440,50 @@ PhysicsQuery_AddPhysicsInstanceToIgnoreList
 
 bool __cdecl
 PhysicsQuery_ImmediateAABBQuerySightCheck
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,
-          Physics_AABBQueryExtendedData *param_4)
+          (Physics_WorldId worldId,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   bool bVar1;
   uint uVar2;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x322,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x323,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)min->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)min->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)min->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x324,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( min )[0] ) && !IS_NAN( ( min )[1] ) && !IS_NAN( ( min )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)max->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)max->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)max->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x325,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( max )[0] ) && !IS_NAN( ( max )[1] ) && !IS_NAN( ( max )[2] ) )"
                        ,"%s");
   }
-  if (param_4 == (Physics_AABBQueryExtendedData *)0x0) {
+  if (extendedData == (Physics_AABBQueryExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x326,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_4->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x327,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
@@ -1501,14 +1496,14 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar2 = Physics_GetThreadId();
-  this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x32e,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_AABBQuery(param_1,param_2,param_3,param_4,this);
+  Physics_AABBQuery(worldId,min,max,extendedData,this);
   bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
   return !bVar1;
 }
@@ -1522,54 +1517,54 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
 
 void __cdecl
 PhysicsQuery_ImmediateAABBQueryClosest
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,
-          Physics_AABBQueryExtendedData *param_4,PhysicsQuery_AABBQueryHit *param_5)
+          (Physics_WorldId worldId,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData,PhysicsQuery_AABBQueryHit *hit)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   uint uVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x341,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x342,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)min->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)min->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)min->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x343,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( min )[0] ) && !IS_NAN( ( min )[1] ) && !IS_NAN( ( min )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)max->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)max->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)max->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x344,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( max )[0] ) && !IS_NAN( ( max )[1] ) && !IS_NAN( ( max )[2] ) )"
                        ,"%s");
   }
-  if (param_4 == (Physics_AABBQueryExtendedData *)0x0) {
+  if (extendedData == (Physics_AABBQueryExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x345,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_4->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x346,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_5 == (PhysicsQuery_AABBQueryHit *)0x0) {
+  if (hit == (PhysicsQuery_AABBQueryHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x347,ASSERT_TYPE_ASSERT,"(hit)","%s");
@@ -1582,15 +1577,15 @@ PhysicsQuery_ImmediateAABBQueryClosest
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x34e,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_AABBQuery(param_1,param_2,param_3,param_4,this);
-  PhysicsQuery_ExtractHitData(this,0,param_5);
+  Physics_AABBQuery(worldId,min,max,extendedData,this);
+  PhysicsQuery_ExtractHitData(this,0,hit);
   return;
 }
 
@@ -1603,66 +1598,66 @@ PhysicsQuery_ImmediateAABBQueryClosest
 
 void __cdecl
 PhysicsQuery_ImmediateAABBQueryAll
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,
-          Physics_AABBQueryExtendedData *param_4,PhysicsQuery_AABBQueryHit *param_5,int param_6,
-          int *param_7)
+          (Physics_WorldId worldId,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData,PhysicsQuery_AABBQueryHit *hits,int maxNumHits
+          ,int *hitsFound)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   uint uVar1;
-  uint uVar2;
+  uint index;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x35f,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x360,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)min->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)min->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)min->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x361,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( min )[0] ) && !IS_NAN( ( min )[1] ) && !IS_NAN( ( min )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)max->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)max->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)max->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x362,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( max )[0] ) && !IS_NAN( ( max )[1] ) && !IS_NAN( ( max )[2] ) )"
                        ,"%s");
   }
-  if (param_4 == (Physics_AABBQueryExtendedData *)0x0) {
+  if (extendedData == (Physics_AABBQueryExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x363,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_4->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x364,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_5 == (PhysicsQuery_AABBQueryHit *)0x0) {
+  if (hits == (PhysicsQuery_AABBQueryHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x365,ASSERT_TYPE_ASSERT,"(hits)","%s");
   }
-  if (param_6 < 1) {
+  if (maxNumHits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x366,ASSERT_TYPE_ASSERT,"(maxNumHits > 0)","%s");
   }
-  if (param_7 == (int *)0x0) {
+  if (hitsFound == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x367,ASSERT_TYPE_ASSERT,"(hitsFound)","%s");
@@ -1675,25 +1670,25 @@ PhysicsQuery_ImmediateAABBQueryAll
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x36e,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_AABBQuery(param_1,param_2,param_3,param_4,this);
+  Physics_AABBQuery(worldId,min,max,extendedData,this);
   uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-  if (param_6 < (int)uVar1) {
-    uVar1 = param_6;
+  if (maxNumHits < (int)uVar1) {
+    uVar1 = maxNumHits;
   }
-  uVar2 = 0;
-  *param_7 = uVar1;
+  index = 0;
+  *hitsFound = uVar1;
   if (0 < (int)uVar1) {
     do {
-      PhysicsQuery_ExtractHitData(this,uVar2,param_5 + (int)uVar2);
-      uVar2 = uVar2 + 1;
-    } while ((int)uVar2 < *param_7);
+      PhysicsQuery_ExtractHitData(this,index,hits + (int)index);
+      index = index + 1;
+    } while ((int)index < *hitsFound);
   }
   return;
 }
@@ -1719,38 +1714,38 @@ PhysicsQuery_ImmediateAABBQueryAll
 
 bool __cdecl
 PhysicsQuery_ImmediateAABBQuerySightCheck
-          (Physics_WorldId param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_AABBQueryExtendedData *param_5)
+          (Physics_WorldId worldId,gentity_s *ent,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData)
 
 {
   bool bVar1;
-  G_PhysicsObject *pGVar2;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x382,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,899,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,900,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar2 = G_PhysicsObject_Get(param_2);
-  if (pGVar2 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x387,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateAABBQuerySightCheck
-                    (param_1,(PhysicsObject *)pGVar2,param_3,param_4,param_5);
+                    (worldId,(PhysicsObject *)physObj,min,max,extendedData);
   return bVar1;
 }
 
@@ -1767,43 +1762,43 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
 
 bool __cdecl
 PhysicsQuery_ImmediateAABBQuerySightCheck
-          (Physics_WorldId param_1,centity_t *param_2,LocalClientNum_t param_3,vec3_t *param_4,
-          vec3_t *param_5,Physics_AABBQueryExtendedData *param_6)
+          (Physics_WorldId worldId,centity_t *ent,LocalClientNum_t localClientNum,vec3_t *min,
+          vec3_t *max,Physics_AABBQueryExtendedData *extendedData)
 
 {
   bool bVar1;
-  CG_PhysicsObject *pCVar2;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x393,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x394,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x395,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x396,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar2 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_3);
-  if (pCVar2 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x399,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateAABBQuerySightCheck
-                    (param_1,(PhysicsObject *)pCVar2,param_4,param_5,param_6);
+                    (worldId,(PhysicsObject *)physObj,min,max,extendedData);
   return bVar1;
 }
 
@@ -1815,31 +1810,31 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
 
 bool __cdecl
 PhysicsQuery_ImmediateAABBQuerySightCheck
-          (Physics_WorldId param_1,PhysicsObject *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_AABBQueryExtendedData *param_5)
+          (Physics_WorldId worldId,PhysicsObject *physObj,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData)
 
 {
   bool bVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3a5,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3a6,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3a7,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateAABBQuerySightCheck
-                    (param_1,param_2->physicsInstances[(int)param_1],param_3,param_4,param_5);
+                    (worldId,physObj->physicsInstances[(int)worldId],min,max,extendedData);
   return bVar1;
 }
 
@@ -1855,8 +1850,8 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
 
 bool __cdecl
 PhysicsQuery_ImmediateAABBQuerySightCheck
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_AABBQueryExtendedData *param_5)
+          (Physics_WorldId worldId,uint instanceId,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -1867,49 +1862,49 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
   int iVar4;
   float local_res8 [2];
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3b8,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3b9,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  local_res8[0] = param_3->v[0];
+  local_res8[0] = min->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_3->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_3->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = min->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = min->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3ba,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( min )[0] ) && !IS_NAN( ( min )[1] ) && !IS_NAN( ( min )[2] ) )"
                        ,"%s");
   }
-  local_res8[0] = param_4->v[0];
+  local_res8[0] = max->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_4->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_4->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = max->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = max->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3bb,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( max )[0] ) && !IS_NAN( ( max )[1] ) && !IS_NAN( ( max )[2] ) )"
                        ,"%s");
   }
-  if (param_5 == (Physics_AABBQueryExtendedData *)0x0) {
+  if (extendedData == (Physics_AABBQueryExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3bc,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_5->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3bd,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
     bVar1 = false;
   }
   else {
@@ -1921,14 +1916,14 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar2 = Physics_GetThreadId();
-    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x3ca,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_2);
+    uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
     iVar4 = 0;
     if (0 < (int)uVar2) {
       do {
@@ -1941,7 +1936,7 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -1950,7 +1945,7 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -1959,7 +1954,7 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -1968,9 +1963,9 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,param_1,param_2);
-        Physics_AABBQuery(param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_3,
-                          param_4,param_5,this);
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,worldId,instanceId);
+        Physics_AABBQuery(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),min,max,
+                          extendedData,this);
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)uVar2);
     }
@@ -2001,37 +1996,36 @@ PhysicsQuery_ImmediateAABBQuerySightCheck
 
 void __cdecl
 PhysicsQuery_ImmediateAABBQueryClosest
-          (Physics_WorldId param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_AABBQueryExtendedData *param_5,PhysicsQuery_AABBQueryHit *param_6)
+          (Physics_WorldId worldId,gentity_s *ent,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData,PhysicsQuery_AABBQueryHit *hit)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3e4,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3e5,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3e6,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_2);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3e9,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
-  PhysicsQuery_ImmediateAABBQueryClosest
-            (param_1,(PhysicsObject *)pGVar1,param_3,param_4,param_5,param_6);
+  PhysicsQuery_ImmediateAABBQueryClosest(worldId,(PhysicsObject *)physObj,min,max,extendedData,hit);
   return;
 }
 
@@ -2048,42 +2042,41 @@ PhysicsQuery_ImmediateAABBQueryClosest
 
 void __cdecl
 PhysicsQuery_ImmediateAABBQueryClosest
-          (Physics_WorldId param_1,centity_t *param_2,LocalClientNum_t param_3,vec3_t *param_4,
-          vec3_t *param_5,Physics_AABBQueryExtendedData *param_6,PhysicsQuery_AABBQueryHit *param_7)
+          (Physics_WorldId worldId,centity_t *ent,LocalClientNum_t localClientNum,vec3_t *min,
+          vec3_t *max,Physics_AABBQueryExtendedData *extendedData,PhysicsQuery_AABBQueryHit *hit)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3f5,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3f6,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3f7,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3f8,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_3);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x3fb,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
-  PhysicsQuery_ImmediateAABBQueryClosest
-            (param_1,(PhysicsObject *)pCVar1,param_4,param_5,param_6,param_7);
+  PhysicsQuery_ImmediateAABBQueryClosest(worldId,(PhysicsObject *)physObj,min,max,extendedData,hit);
   return;
 }
 
@@ -2095,29 +2088,29 @@ PhysicsQuery_ImmediateAABBQueryClosest
 
 void __cdecl
 PhysicsQuery_ImmediateAABBQueryClosest
-          (Physics_WorldId param_1,PhysicsObject *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_AABBQueryExtendedData *param_5,PhysicsQuery_AABBQueryHit *param_6)
+          (Physics_WorldId worldId,PhysicsObject *physObj,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData,PhysicsQuery_AABBQueryHit *hit)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x407,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x408,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x409,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateAABBQueryClosest
-            (param_1,param_2->physicsInstances[(int)param_1],param_3,param_4,param_5,param_6);
+            (worldId,physObj->physicsInstances[(int)worldId],min,max,extendedData,hit);
   return;
 }
 
@@ -2133,8 +2126,8 @@ PhysicsQuery_ImmediateAABBQueryClosest
 
 void __cdecl
 PhysicsQuery_ImmediateAABBQueryClosest
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_AABBQueryExtendedData *param_5,PhysicsQuery_AABBQueryHit *param_6)
+          (Physics_WorldId worldId,uint instanceId,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData,PhysicsQuery_AABBQueryHit *hit)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -2145,53 +2138,53 @@ PhysicsQuery_ImmediateAABBQueryClosest
   int iVar4;
   uint local_res10 [2];
   
-  local_res10[0] = param_2;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res10[0] = instanceId;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x418,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x419,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)min->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)min->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)min->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x41a,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( min )[0] ) && !IS_NAN( ( min )[1] ) && !IS_NAN( ( min )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)max->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)max->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)max->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x41b,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( max )[0] ) && !IS_NAN( ( max )[1] ) && !IS_NAN( ( max )[2] ) )"
                        ,"%s");
   }
-  if (param_5 == (Physics_AABBQueryExtendedData *)0x0) {
+  if (extendedData == (Physics_AABBQueryExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x41c,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_5->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x41d,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_6 == (PhysicsQuery_AABBQueryHit *)0x0) {
+  if (hit == (PhysicsQuery_AABBQueryHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x41e,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  if (param_2 != 0xffffffff) {
+  if (instanceId != 0xffffffff) {
     uVar1 = Physics_GetThreadId();
     if (0x1b < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2200,14 +2193,14 @@ PhysicsQuery_ImmediateAABBQueryClosest
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar1 = Physics_GetThreadId();
-    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x42a,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_2);
+    uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
     uVar1 = local_res10[0];
     iVar4 = 0;
     if (0 < (int)uVar2) {
@@ -2219,7 +2212,7 @@ PhysicsQuery_ImmediateAABBQueryClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -2228,7 +2221,7 @@ PhysicsQuery_ImmediateAABBQueryClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -2237,7 +2230,7 @@ PhysicsQuery_ImmediateAABBQueryClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -2246,13 +2239,13 @@ PhysicsQuery_ImmediateAABBQueryClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,param_1,uVar1);
-        Physics_AABBQuery(param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_3,
-                          param_4,param_5,this);
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,worldId,uVar1);
+        Physics_AABBQuery(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),min,max,
+                          extendedData,this);
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)uVar2);
     }
-    PhysicsQuery_ExtractHitData(this,0,param_6);
+    PhysicsQuery_ExtractHitData(this,0,hit);
   }
   return;
 }
@@ -2278,38 +2271,38 @@ PhysicsQuery_ImmediateAABBQueryClosest
 
 void __cdecl
 PhysicsQuery_ImmediateAABBQueryAll
-          (Physics_WorldId param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_AABBQueryExtendedData *param_5,PhysicsQuery_AABBQueryHit *param_6,int param_7,
-          int *param_8)
+          (Physics_WorldId worldId,gentity_s *ent,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData,PhysicsQuery_AABBQueryHit *hits,int maxNumHits
+          ,int *hitsFound)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x441,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x442,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x443,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_2);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x446,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateAABBQueryAll
-            (param_1,(PhysicsObject *)pGVar1,param_3,param_4,param_5,param_6,param_7,param_8);
+            (worldId,(PhysicsObject *)physObj,min,max,extendedData,hits,maxNumHits,hitsFound);
   return;
 }
 
@@ -2326,43 +2319,43 @@ PhysicsQuery_ImmediateAABBQueryAll
 
 void __cdecl
 PhysicsQuery_ImmediateAABBQueryAll
-          (Physics_WorldId param_1,centity_t *param_2,LocalClientNum_t param_3,vec3_t *param_4,
-          vec3_t *param_5,Physics_AABBQueryExtendedData *param_6,PhysicsQuery_AABBQueryHit *param_7,
-          int param_8,int *param_9)
+          (Physics_WorldId worldId,centity_t *ent,LocalClientNum_t localClientNum,vec3_t *min,
+          vec3_t *max,Physics_AABBQueryExtendedData *extendedData,PhysicsQuery_AABBQueryHit *hits,
+          int maxNumHits,int *hitsFound)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x452,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x453,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x454,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x455,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_3);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x458,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateAABBQueryAll
-            (param_1,(PhysicsObject *)pCVar1,param_4,param_5,param_6,param_7,param_8,param_9);
+            (worldId,(PhysicsObject *)physObj,min,max,extendedData,hits,maxNumHits,hitsFound);
   return;
 }
 
@@ -2374,31 +2367,31 @@ PhysicsQuery_ImmediateAABBQueryAll
 
 void __cdecl
 PhysicsQuery_ImmediateAABBQueryAll
-          (Physics_WorldId param_1,PhysicsObject *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_AABBQueryExtendedData *param_5,PhysicsQuery_AABBQueryHit *param_6,int param_7,
-          int *param_8)
+          (Physics_WorldId worldId,PhysicsObject *physObj,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData,PhysicsQuery_AABBQueryHit *hits,int maxNumHits
+          ,int *hitsFound)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x464,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x465,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x466,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateAABBQueryAll
-            (param_1,param_2->physicsInstances[(int)param_1],param_3,param_4,param_5,param_6,param_7
-             ,param_8);
+            (worldId,physObj->physicsInstances[(int)worldId],min,max,extendedData,hits,maxNumHits,
+             hitsFound);
   return;
 }
 
@@ -2414,99 +2407,99 @@ PhysicsQuery_ImmediateAABBQueryAll
 
 void __cdecl
 PhysicsQuery_ImmediateAABBQueryAll
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_AABBQueryExtendedData *param_5,PhysicsQuery_AABBQueryHit *param_6,int param_7,
-          int *param_8)
+          (Physics_WorldId worldId,uint instanceId,vec3_t *min,vec3_t *max,
+          Physics_AABBQueryExtendedData *extendedData,PhysicsQuery_AABBQueryHit *hits,int maxNumHits
+          ,int *hitsFound)
 
 {
   HavokPhysics_CollisionQueryResult *this;
-  vec3_t *pvVar1;
-  vec3_t *pvVar2;
-  uint uVar3;
-  uint uVar4;
-  hknpBodyId hVar5;
+  vec3_t *min_00;
+  vec3_t *max_00;
+  uint uVar1;
+  uint uVar2;
+  hknpBodyId hVar3;
   undefined4 extraout_var;
-  int iVar6;
+  int iVar4;
   uint local_res10 [2];
   vec3_t *local_res18;
   vec3_t *local_res20;
   
-  local_res10[0] = param_2;
-  local_res18 = param_3;
-  local_res20 = param_4;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res10[0] = instanceId;
+  local_res18 = min;
+  local_res20 = max;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x476,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x477,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)min->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)min->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)min->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x478,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( min )[0] ) && !IS_NAN( ( min )[1] ) && !IS_NAN( ( min )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)max->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)max->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)max->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x479,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( max )[0] ) && !IS_NAN( ( max )[1] ) && !IS_NAN( ( max )[2] ) )"
                        ,"%s");
   }
-  if (param_5 == (Physics_AABBQueryExtendedData *)0x0) {
+  if (extendedData == (Physics_AABBQueryExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x47a,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_5->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x47b,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_6 == (PhysicsQuery_AABBQueryHit *)0x0) {
+  if (hits == (PhysicsQuery_AABBQueryHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x47c,ASSERT_TYPE_ASSERT,"(hits)","%s");
   }
-  if (0 < param_7) {
-    if (param_8 == (int *)0x0) {
+  if (0 < maxNumHits) {
+    if (hitsFound == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x47e,ASSERT_TYPE_ASSERT,"(hitsFound)","%s");
     }
-    if (param_2 != 0xffffffff) {
-      uVar3 = Physics_GetThreadId();
-      if (0x1b < uVar3) {
+    if (instanceId != 0xffffffff) {
+      uVar1 = Physics_GetThreadId();
+      if (0x1b < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0x485,ASSERT_TYPE_ASSERT,
                            "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
       }
-      uVar3 = Physics_GetThreadId();
-      this = s_PhysicsQuery_AllQueryResults[(int)(uVar3 + param_1 * 0x1c)];
+      uVar1 = Physics_GetThreadId();
+      this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
       if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0x48a,ASSERT_TYPE_ASSERT,"(result)","%s");
       }
       HavokPhysics_CollisionQueryResult::Reset(this,true);
-      uVar4 = Physics_GetNumRigidBodys(param_1,param_2);
-      pvVar2 = local_res20;
-      pvVar1 = local_res18;
-      uVar3 = local_res10[0];
-      iVar6 = 0;
-      if (0 < (int)uVar4) {
+      uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
+      max_00 = local_res20;
+      min_00 = local_res18;
+      uVar1 = local_res10[0];
+      iVar4 = 0;
+      if (0 < (int)uVar2) {
         do {
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -2515,7 +2508,7 @@ PhysicsQuery_ImmediateAABBQueryAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x6a,ASSERT_TYPE_ASSERT,
@@ -2524,7 +2517,7 @@ PhysicsQuery_ImmediateAABBQueryAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                               );
           }
-          if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
+          if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2534,7 +2527,7 @@ PhysicsQuery_ImmediateAABBQueryAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                               );
           }
-          if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST))
+          if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2544,23 +2537,23 @@ PhysicsQuery_ImmediateAABBQueryAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,param_1,uVar3);
-          Physics_AABBQuery(param_1,*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex),pvVar1,
-                            pvVar2,param_5,this);
-          iVar6 = iVar6 + 1;
-        } while (iVar6 < (int)uVar4);
+          hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,worldId,uVar1);
+          Physics_AABBQuery(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),min_00,
+                            max_00,extendedData,this);
+          iVar4 = iVar4 + 1;
+        } while (iVar4 < (int)uVar2);
       }
-      uVar4 = 0;
-      uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-      if (param_7 < (int)uVar3) {
-        uVar3 = param_7;
+      uVar2 = 0;
+      uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
+      if (maxNumHits < (int)uVar1) {
+        uVar1 = maxNumHits;
       }
-      *param_8 = uVar3;
-      if (0 < (int)uVar3) {
+      *hitsFound = uVar1;
+      if (0 < (int)uVar1) {
         do {
-          PhysicsQuery_ExtractHitData(this,uVar4,param_6 + (int)uVar4);
-          uVar4 = uVar4 + 1;
-        } while ((int)uVar4 < *param_8);
+          PhysicsQuery_ExtractHitData(this,uVar2,hits + (int)uVar2);
+          uVar2 = uVar2 + 1;
+        } while ((int)uVar2 < *hitsFound);
       }
     }
     return;
@@ -2579,50 +2572,50 @@ PhysicsQuery_ImmediateAABBQueryAll
 
 bool __cdecl
 PhysicsQuery_ImmediateRaycastSightCheck
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,
-          Physics_RaycastExtendedData *param_4)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   bool bVar1;
   uint uVar2;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4a6,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4a7,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4a8,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)end->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)end->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)end->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4a9,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  if (param_4 == (Physics_RaycastExtendedData *)0x0) {
+  if (extendedData == (Physics_RaycastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4aa,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_4->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4ab,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
@@ -2635,14 +2628,14 @@ PhysicsQuery_ImmediateRaycastSightCheck
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar2 = Physics_GetThreadId();
-  this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4b2,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_Raycast(param_1,param_2,param_3,param_4,this);
+  Physics_Raycast(worldId,start,end,extendedData,this);
   bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
   return !bVar1;
 }
@@ -2656,54 +2649,54 @@ PhysicsQuery_ImmediateRaycastSightCheck
 
 void __cdecl
 PhysicsQuery_ImmediateRaycastClosest
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,
-          Physics_RaycastExtendedData *param_4,PhysicsQuery_RaycastHit *param_5)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData,PhysicsQuery_RaycastHit *hit)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   uint uVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4c5,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4c6,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4c7,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)end->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)end->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)end->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4c8,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  if (param_4 == (Physics_RaycastExtendedData *)0x0) {
+  if (extendedData == (Physics_RaycastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4c9,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_4->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4ca,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_5 == (PhysicsQuery_RaycastHit *)0x0) {
+  if (hit == (PhysicsQuery_RaycastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4cb,ASSERT_TYPE_ASSERT,"(hit)","%s");
@@ -2716,15 +2709,15 @@ PhysicsQuery_ImmediateRaycastClosest
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4d2,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_Raycast(param_1,param_2,param_3,param_4,this);
-  PhysicsQuery_ExtractHitData(param_2,param_3,this,0,param_5);
+  Physics_Raycast(worldId,start,end,extendedData,this);
+  PhysicsQuery_ExtractHitData(start,end,this,0,hit);
   return;
 }
 
@@ -2737,66 +2730,66 @@ PhysicsQuery_ImmediateRaycastClosest
 
 void __cdecl
 PhysicsQuery_ImmediateRaycastAll
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,
-          Physics_RaycastExtendedData *param_4,PhysicsQuery_RaycastHit *param_5,int param_6,
-          int *param_7)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData,PhysicsQuery_RaycastHit *hits,int maxNumHits,
+          int *hitsFound)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   uint uVar1;
-  uint uVar2;
+  uint index;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4e3,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4e4,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4e5,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)end->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)end->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)end->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4e6,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  if (param_4 == (Physics_RaycastExtendedData *)0x0) {
+  if (extendedData == (Physics_RaycastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4e7,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_4->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4e8,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_5 == (PhysicsQuery_RaycastHit *)0x0) {
+  if (hits == (PhysicsQuery_RaycastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4e9,ASSERT_TYPE_ASSERT,"(hits)","%s");
   }
-  if (param_6 < 1) {
+  if (maxNumHits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4ea,ASSERT_TYPE_ASSERT,"(maxNumHits > 0)","%s");
   }
-  if (param_7 == (int *)0x0) {
+  if (hitsFound == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4eb,ASSERT_TYPE_ASSERT,"(hitsFound)","%s");
@@ -2809,25 +2802,25 @@ PhysicsQuery_ImmediateRaycastAll
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x4f2,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_Raycast(param_1,param_2,param_3,param_4,this);
+  Physics_Raycast(worldId,start,end,extendedData,this);
   uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-  if (param_6 < (int)uVar1) {
-    uVar1 = param_6;
+  if (maxNumHits < (int)uVar1) {
+    uVar1 = maxNumHits;
   }
-  uVar2 = 0;
-  *param_7 = uVar1;
+  index = 0;
+  *hitsFound = uVar1;
   if (0 < (int)uVar1) {
     do {
-      PhysicsQuery_ExtractHitData(param_2,param_3,this,uVar2,param_5 + (int)uVar2);
-      uVar2 = uVar2 + 1;
-    } while ((int)uVar2 < *param_7);
+      PhysicsQuery_ExtractHitData(start,end,this,index,hits + (int)index);
+      index = index + 1;
+    } while ((int)index < *hitsFound);
   }
   return;
 }
@@ -2853,38 +2846,38 @@ PhysicsQuery_ImmediateRaycastAll
 
 bool __cdecl
 PhysicsQuery_ImmediateRaycastSightCheck
-          (Physics_WorldId param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_RaycastExtendedData *param_5)
+          (Physics_WorldId worldId,gentity_s *ent,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData)
 
 {
   bool bVar1;
-  G_PhysicsObject *pGVar2;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x506,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x507,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x508,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar2 = G_PhysicsObject_Get(param_2);
-  if (pGVar2 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x50b,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateRaycastSightCheck
-                    (param_1,(PhysicsObject *)pGVar2,param_3,param_4,param_5);
+                    (worldId,(PhysicsObject *)physObj,start,end,extendedData);
   return bVar1;
 }
 
@@ -2901,43 +2894,43 @@ PhysicsQuery_ImmediateRaycastSightCheck
 
 bool __cdecl
 PhysicsQuery_ImmediateRaycastSightCheck
-          (Physics_WorldId param_1,centity_t *param_2,LocalClientNum_t param_3,vec3_t *param_4,
-          vec3_t *param_5,Physics_RaycastExtendedData *param_6)
+          (Physics_WorldId worldId,centity_t *ent,LocalClientNum_t localClientNum,vec3_t *start,
+          vec3_t *end,Physics_RaycastExtendedData *extendedData)
 
 {
   bool bVar1;
-  CG_PhysicsObject *pCVar2;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x517,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x518,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x519,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x51a,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar2 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_3);
-  if (pCVar2 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x51d,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateRaycastSightCheck
-                    (param_1,(PhysicsObject *)pCVar2,param_4,param_5,param_6);
+                    (worldId,(PhysicsObject *)physObj,start,end,extendedData);
   return bVar1;
 }
 
@@ -2949,31 +2942,31 @@ PhysicsQuery_ImmediateRaycastSightCheck
 
 bool __cdecl
 PhysicsQuery_ImmediateRaycastSightCheck
-          (Physics_WorldId param_1,PhysicsObject *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_RaycastExtendedData *param_5)
+          (Physics_WorldId worldId,PhysicsObject *physObj,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData)
 
 {
   bool bVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x529,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x52a,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x52b,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateRaycastSightCheck
-                    (param_1,param_2->physicsInstances[(int)param_1],param_3,param_4,param_5);
+                    (worldId,physObj->physicsInstances[(int)worldId],start,end,extendedData);
   return bVar1;
 }
 
@@ -2989,8 +2982,8 @@ PhysicsQuery_ImmediateRaycastSightCheck
 
 bool __cdecl
 PhysicsQuery_ImmediateRaycastSightCheck
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_RaycastExtendedData *param_5)
+          (Physics_WorldId worldId,uint instanceId,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -3001,49 +2994,49 @@ PhysicsQuery_ImmediateRaycastSightCheck
   int iVar4;
   float local_res8 [2];
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x53c,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x53d,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  local_res8[0] = param_3->v[0];
+  local_res8[0] = start->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_3->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_3->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = start->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = start->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x53e,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  local_res8[0] = param_4->v[0];
+  local_res8[0] = end->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_4->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_4->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = end->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = end->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x53f,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  if (param_5 == (Physics_RaycastExtendedData *)0x0) {
+  if (extendedData == (Physics_RaycastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x540,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_5->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x541,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
     bVar1 = false;
   }
   else {
@@ -3055,14 +3048,14 @@ PhysicsQuery_ImmediateRaycastSightCheck
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar2 = Physics_GetThreadId();
-    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x54e,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_2);
+    uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
     iVar4 = 0;
     if (0 < (int)uVar2) {
       do {
@@ -3075,7 +3068,7 @@ PhysicsQuery_ImmediateRaycastSightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -3084,7 +3077,7 @@ PhysicsQuery_ImmediateRaycastSightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -3093,7 +3086,7 @@ PhysicsQuery_ImmediateRaycastSightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -3102,9 +3095,9 @@ PhysicsQuery_ImmediateRaycastSightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,param_1,param_2);
-        Physics_Raycast(param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_3,
-                        param_4,param_5,this);
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,worldId,instanceId);
+        Physics_Raycast(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),start,end,
+                        extendedData,this);
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)uVar2);
     }
@@ -3135,37 +3128,36 @@ PhysicsQuery_ImmediateRaycastSightCheck
 
 void __cdecl
 PhysicsQuery_ImmediateRaycastClosest
-          (Physics_WorldId param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_RaycastExtendedData *param_5,PhysicsQuery_RaycastHit *param_6)
+          (Physics_WorldId worldId,gentity_s *ent,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData,PhysicsQuery_RaycastHit *hit)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x568,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x569,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x56a,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_2);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x56d,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
-  PhysicsQuery_ImmediateRaycastClosest
-            (param_1,(PhysicsObject *)pGVar1,param_3,param_4,param_5,param_6);
+  PhysicsQuery_ImmediateRaycastClosest(worldId,(PhysicsObject *)physObj,start,end,extendedData,hit);
   return;
 }
 
@@ -3182,42 +3174,41 @@ PhysicsQuery_ImmediateRaycastClosest
 
 void __cdecl
 PhysicsQuery_ImmediateRaycastClosest
-          (Physics_WorldId param_1,centity_t *param_2,LocalClientNum_t param_3,vec3_t *param_4,
-          vec3_t *param_5,Physics_RaycastExtendedData *param_6,PhysicsQuery_RaycastHit *param_7)
+          (Physics_WorldId worldId,centity_t *ent,LocalClientNum_t localClientNum,vec3_t *start,
+          vec3_t *end,Physics_RaycastExtendedData *extendedData,PhysicsQuery_RaycastHit *hit)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x579,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x57a,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x57b,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x57c,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_3);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x57f,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
-  PhysicsQuery_ImmediateRaycastClosest
-            (param_1,(PhysicsObject *)pCVar1,param_4,param_5,param_6,param_7);
+  PhysicsQuery_ImmediateRaycastClosest(worldId,(PhysicsObject *)physObj,start,end,extendedData,hit);
   return;
 }
 
@@ -3229,29 +3220,29 @@ PhysicsQuery_ImmediateRaycastClosest
 
 void __cdecl
 PhysicsQuery_ImmediateRaycastClosest
-          (Physics_WorldId param_1,PhysicsObject *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_RaycastExtendedData *param_5,PhysicsQuery_RaycastHit *param_6)
+          (Physics_WorldId worldId,PhysicsObject *physObj,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData,PhysicsQuery_RaycastHit *hit)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x58b,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x58c,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x58d,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateRaycastClosest
-            (param_1,param_2->physicsInstances[(int)param_1],param_3,param_4,param_5,param_6);
+            (worldId,physObj->physicsInstances[(int)worldId],start,end,extendedData,hit);
   return;
 }
 
@@ -3267,8 +3258,8 @@ PhysicsQuery_ImmediateRaycastClosest
 
 void __cdecl
 PhysicsQuery_ImmediateRaycastClosest
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_RaycastExtendedData *param_5,PhysicsQuery_RaycastHit *param_6)
+          (Physics_WorldId worldId,uint instanceId,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData,PhysicsQuery_RaycastHit *hit)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -3279,53 +3270,53 @@ PhysicsQuery_ImmediateRaycastClosest
   int iVar4;
   uint local_res10 [2];
   
-  local_res10[0] = param_2;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res10[0] = instanceId;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x59c,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x59d,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x59e,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)end->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)end->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)end->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x59f,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  if (param_5 == (Physics_RaycastExtendedData *)0x0) {
+  if (extendedData == (Physics_RaycastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5a0,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_5->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5a1,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_6 == (PhysicsQuery_RaycastHit *)0x0) {
+  if (hit == (PhysicsQuery_RaycastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5a2,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  if (param_2 != 0xffffffff) {
+  if (instanceId != 0xffffffff) {
     uVar1 = Physics_GetThreadId();
     if (0x1b < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3334,14 +3325,14 @@ PhysicsQuery_ImmediateRaycastClosest
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar1 = Physics_GetThreadId();
-    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x5af,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_2);
+    uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
     uVar1 = local_res10[0];
     iVar4 = 0;
     if (0 < (int)uVar2) {
@@ -3353,7 +3344,7 @@ PhysicsQuery_ImmediateRaycastClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -3362,7 +3353,7 @@ PhysicsQuery_ImmediateRaycastClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -3371,7 +3362,7 @@ PhysicsQuery_ImmediateRaycastClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -3380,13 +3371,13 @@ PhysicsQuery_ImmediateRaycastClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,param_1,uVar1);
-        Physics_Raycast(param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_3,
-                        param_4,param_5,this);
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,worldId,uVar1);
+        Physics_Raycast(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),start,end,
+                        extendedData,this);
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)uVar2);
     }
-    PhysicsQuery_ExtractHitData(param_3,param_4,this,0,param_6);
+    PhysicsQuery_ExtractHitData(start,end,this,0,hit);
   }
   return;
 }
@@ -3412,38 +3403,38 @@ PhysicsQuery_ImmediateRaycastClosest
 
 void __cdecl
 PhysicsQuery_ImmediateRaycastAll
-          (Physics_WorldId param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_RaycastExtendedData *param_5,PhysicsQuery_RaycastHit *param_6,int param_7,
-          int *param_8)
+          (Physics_WorldId worldId,gentity_s *ent,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData,PhysicsQuery_RaycastHit *hits,int maxNumHits,
+          int *hitsFound)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5c6,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5c7,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5c8,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_2);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5cb,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateRaycastAll
-            (param_1,(PhysicsObject *)pGVar1,param_3,param_4,param_5,param_6,param_7,param_8);
+            (worldId,(PhysicsObject *)physObj,start,end,extendedData,hits,maxNumHits,hitsFound);
   return;
 }
 
@@ -3460,43 +3451,43 @@ PhysicsQuery_ImmediateRaycastAll
 
 void __cdecl
 PhysicsQuery_ImmediateRaycastAll
-          (Physics_WorldId param_1,centity_t *param_2,LocalClientNum_t param_3,vec3_t *param_4,
-          vec3_t *param_5,Physics_RaycastExtendedData *param_6,PhysicsQuery_RaycastHit *param_7,
-          int param_8,int *param_9)
+          (Physics_WorldId worldId,centity_t *ent,LocalClientNum_t localClientNum,vec3_t *start,
+          vec3_t *end,Physics_RaycastExtendedData *extendedData,PhysicsQuery_RaycastHit *hits,
+          int maxNumHits,int *hitsFound)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5d7,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5d8,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5d9,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5da,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_3);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5dd,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateRaycastAll
-            (param_1,(PhysicsObject *)pCVar1,param_4,param_5,param_6,param_7,param_8,param_9);
+            (worldId,(PhysicsObject *)physObj,start,end,extendedData,hits,maxNumHits,hitsFound);
   return;
 }
 
@@ -3508,31 +3499,31 @@ PhysicsQuery_ImmediateRaycastAll
 
 void __cdecl
 PhysicsQuery_ImmediateRaycastAll
-          (Physics_WorldId param_1,PhysicsObject *param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_RaycastExtendedData *param_5,PhysicsQuery_RaycastHit *param_6,int param_7,
-          int *param_8)
+          (Physics_WorldId worldId,PhysicsObject *physObj,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData,PhysicsQuery_RaycastHit *hits,int maxNumHits,
+          int *hitsFound)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5e9,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5ea,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5eb,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateRaycastAll
-            (param_1,param_2->physicsInstances[(int)param_1],param_3,param_4,param_5,param_6,param_7
-             ,param_8);
+            (worldId,physObj->physicsInstances[(int)worldId],start,end,extendedData,hits,maxNumHits,
+             hitsFound);
   return;
 }
 
@@ -3548,9 +3539,9 @@ PhysicsQuery_ImmediateRaycastAll
 
 void __cdecl
 PhysicsQuery_ImmediateRaycastAll
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,vec3_t *param_4,
-          Physics_RaycastExtendedData *param_5,PhysicsQuery_RaycastHit *param_6,int param_7,
-          int *param_8)
+          (Physics_WorldId worldId,uint instanceId,vec3_t *start,vec3_t *end,
+          Physics_RaycastExtendedData *extendedData,PhysicsQuery_RaycastHit *hits,int maxNumHits,
+          int *hitsFound)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -3561,59 +3552,59 @@ PhysicsQuery_ImmediateRaycastAll
   int iVar4;
   uint local_res10 [2];
   
-  local_res10[0] = param_2;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res10[0] = instanceId;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5fb,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5fc,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5fd,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)end->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)end->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)end->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5fe,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  if (param_5 == (Physics_RaycastExtendedData *)0x0) {
+  if (extendedData == (Physics_RaycastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x5ff,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_5->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x600,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_6 == (PhysicsQuery_RaycastHit *)0x0) {
+  if (hits == (PhysicsQuery_RaycastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x601,ASSERT_TYPE_ASSERT,"(hits)","%s");
   }
-  if (0 < param_7) {
-    if (param_8 == (int *)0x0) {
+  if (0 < maxNumHits) {
+    if (hitsFound == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x603,ASSERT_TYPE_ASSERT,"(hitsFound)","%s");
     }
-    if (param_2 != 0xffffffff) {
+    if (instanceId != 0xffffffff) {
       uVar1 = Physics_GetThreadId();
       if (0x1b < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3622,14 +3613,14 @@ PhysicsQuery_ImmediateRaycastAll
                            "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
       }
       uVar1 = Physics_GetThreadId();
-      this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+      this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
       if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0x610,ASSERT_TYPE_ASSERT,"(result)","%s");
       }
       HavokPhysics_CollisionQueryResult::Reset(this,true);
-      uVar2 = Physics_GetNumRigidBodys(param_1,param_2);
+      uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
       uVar1 = local_res10[0];
       iVar4 = 0;
       if (0 < (int)uVar2) {
@@ -3641,7 +3632,7 @@ PhysicsQuery_ImmediateRaycastAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x6a,ASSERT_TYPE_ASSERT,
@@ -3650,7 +3641,7 @@ PhysicsQuery_ImmediateRaycastAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                               );
           }
-          if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
+          if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3660,7 +3651,7 @@ PhysicsQuery_ImmediateRaycastAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                               );
           }
-          if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST))
+          if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -3670,23 +3661,23 @@ PhysicsQuery_ImmediateRaycastAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,param_1,uVar1);
-          Physics_Raycast(param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_3,
-                          param_4,param_5,this);
+          hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,worldId,uVar1);
+          Physics_Raycast(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),start,end,
+                          extendedData,this);
           iVar4 = iVar4 + 1;
         } while (iVar4 < (int)uVar2);
       }
       uVar2 = 0;
       uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-      if (param_7 < (int)uVar1) {
-        uVar1 = param_7;
+      if (maxNumHits < (int)uVar1) {
+        uVar1 = maxNumHits;
       }
-      *param_8 = uVar1;
+      *hitsFound = uVar1;
       if (0 < (int)uVar1) {
         do {
-          PhysicsQuery_ExtractHitData(param_3,param_4,this,uVar2,param_6 + (int)uVar2);
+          PhysicsQuery_ExtractHitData(start,end,this,uVar2,hits + (int)uVar2);
           uVar2 = uVar2 + 1;
-        } while ((int)uVar2 < *param_8);
+        } while ((int)uVar2 < *hitsFound);
       }
     }
     return;
@@ -3705,65 +3696,65 @@ PhysicsQuery_ImmediateRaycastAll
 
 bool __cdecl
 PhysicsQuery_ImmediateShapecastSightCheck
-          (Physics_WorldId param_1,hknpShape *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec4_t *param_5,Physics_ShapecastExtendedData *param_6)
+          (Physics_WorldId worldId,hknpShape *shape,vec3_t *start,vec3_t *end,vec4_t *rotation,
+          Physics_ShapecastExtendedData *extendedData)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   bool bVar1;
   uint uVar2;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x62c,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x62d,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x62e,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x62f,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)end->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)end->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)end->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x630,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-     ((((uint)param_5->v[2] & 0x7f800000) == 0x7f800000 ||
-      (((uint)param_5->v[3] & 0x7f800000) == 0x7f800000)))) {
+  if (((((uint)rotation->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)rotation->v[1] & 0x7f800000) == 0x7f800000)) ||
+     ((((uint)rotation->v[2] & 0x7f800000) == 0x7f800000 ||
+      (((uint)rotation->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x631,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                        ,"%s");
   }
-  if (param_6 == (Physics_ShapecastExtendedData *)0x0) {
+  if (extendedData == (Physics_ShapecastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x632,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_6->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x633,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
@@ -3776,14 +3767,14 @@ PhysicsQuery_ImmediateShapecastSightCheck
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar2 = Physics_GetThreadId();
-  this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x63a,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_Shapecast(param_1,param_2,param_3,param_4,param_5,param_6,this,
+  Physics_Shapecast(worldId,shape,start,end,rotation,extendedData,this,
                     (HavokPhysics_CollisionQueryResult *)0x0);
   bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
   return !bVar1;
@@ -3798,69 +3789,69 @@ PhysicsQuery_ImmediateShapecastSightCheck
 
 void __cdecl
 PhysicsQuery_ImmediateShapecastClosest
-          (Physics_WorldId param_1,hknpShape *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec4_t *param_5,Physics_ShapecastExtendedData *param_6,PhysicsQuery_ShapecastHit *param_7)
+          (Physics_WorldId worldId,hknpShape *shape,vec3_t *start,vec3_t *end,vec4_t *rotation,
+          Physics_ShapecastExtendedData *extendedData,PhysicsQuery_ShapecastHit *hit)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   uint uVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x64c,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x64d,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x64e,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x64f,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)end->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)end->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)end->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x650,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-     ((((uint)param_5->v[2] & 0x7f800000) == 0x7f800000 ||
-      (((uint)param_5->v[3] & 0x7f800000) == 0x7f800000)))) {
+  if (((((uint)rotation->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)rotation->v[1] & 0x7f800000) == 0x7f800000)) ||
+     ((((uint)rotation->v[2] & 0x7f800000) == 0x7f800000 ||
+      (((uint)rotation->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x651,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                        ,"%s");
   }
-  if (param_6 == (Physics_ShapecastExtendedData *)0x0) {
+  if (extendedData == (Physics_ShapecastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x652,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_6->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x653,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_7 == (PhysicsQuery_ShapecastHit *)0x0) {
+  if (hit == (PhysicsQuery_ShapecastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x654,ASSERT_TYPE_ASSERT,"(hit)","%s");
@@ -3873,16 +3864,16 @@ PhysicsQuery_ImmediateShapecastClosest
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x65b,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_Shapecast(param_1,param_2,param_3,param_4,param_5,param_6,this,
+  Physics_Shapecast(worldId,shape,start,end,rotation,extendedData,this,
                     (HavokPhysics_CollisionQueryResult *)0x0);
-  PhysicsQuery_ExtractHitData(param_3,param_4,this,0,param_7);
+  PhysicsQuery_ExtractHitData(start,end,this,0,hit);
   return;
 }
 
@@ -3895,81 +3886,81 @@ PhysicsQuery_ImmediateShapecastClosest
 
 void __cdecl
 PhysicsQuery_ImmediateShapecastAll
-          (Physics_WorldId param_1,hknpShape *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec4_t *param_5,Physics_ShapecastExtendedData *param_6,PhysicsQuery_ShapecastHit *param_7,
-          int param_8,int *param_9)
+          (Physics_WorldId worldId,hknpShape *shape,vec3_t *start,vec3_t *end,vec4_t *rotation,
+          Physics_ShapecastExtendedData *extendedData,PhysicsQuery_ShapecastHit *hits,int maxNumHits
+          ,int *hitsFound)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   uint uVar1;
-  uint uVar2;
+  uint index;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x66b,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x66c,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x66d,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x66e,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)end->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)end->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)end->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x66f,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-     ((((uint)param_5->v[2] & 0x7f800000) == 0x7f800000 ||
-      (((uint)param_5->v[3] & 0x7f800000) == 0x7f800000)))) {
+  if (((((uint)rotation->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)rotation->v[1] & 0x7f800000) == 0x7f800000)) ||
+     ((((uint)rotation->v[2] & 0x7f800000) == 0x7f800000 ||
+      (((uint)rotation->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x670,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                        ,"%s");
   }
-  if (param_6 == (Physics_ShapecastExtendedData *)0x0) {
+  if (extendedData == (Physics_ShapecastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x671,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_6->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x672,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_7 == (PhysicsQuery_ShapecastHit *)0x0) {
+  if (hits == (PhysicsQuery_ShapecastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x673,ASSERT_TYPE_ASSERT,"(hits)","%s");
   }
-  if (param_8 < 1) {
+  if (maxNumHits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x674,ASSERT_TYPE_ASSERT,"(maxNumHits > 0)","%s");
   }
-  if (param_9 == (int *)0x0) {
+  if (hitsFound == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x675,ASSERT_TYPE_ASSERT,"(hitsFound)","%s");
@@ -3982,26 +3973,26 @@ PhysicsQuery_ImmediateShapecastAll
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x67c,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  uVar2 = 0;
-  Physics_Shapecast(param_1,param_2,param_3,param_4,param_5,param_6,this,
+  index = 0;
+  Physics_Shapecast(worldId,shape,start,end,rotation,extendedData,this,
                     (HavokPhysics_CollisionQueryResult *)0x0);
   uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-  if (param_8 < (int)uVar1) {
-    uVar1 = param_8;
+  if (maxNumHits < (int)uVar1) {
+    uVar1 = maxNumHits;
   }
-  *param_9 = uVar1;
+  *hitsFound = uVar1;
   if (0 < (int)uVar1) {
     do {
-      PhysicsQuery_ExtractHitData(param_3,param_4,this,uVar2,param_7 + (int)uVar2);
-      uVar2 = uVar2 + 1;
-    } while ((int)uVar2 < *param_9);
+      PhysicsQuery_ExtractHitData(start,end,this,index,hits + (int)index);
+      index = index + 1;
+    } while ((int)index < *hitsFound);
   }
   return;
 }
@@ -4027,38 +4018,38 @@ PhysicsQuery_ImmediateShapecastAll
 
 bool __cdecl
 PhysicsQuery_ImmediateShapecastSightCheck
-          (Physics_WorldId param_1,hknpShape *param_2,gentity_s *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec4_t *param_6,Physics_ShapecastExtendedData *param_7)
+          (Physics_WorldId worldId,hknpShape *shape,gentity_s *ent,vec3_t *start,vec3_t *end,
+          vec4_t *rotation,Physics_ShapecastExtendedData *extendedData)
 
 {
   bool bVar1;
-  G_PhysicsObject *pGVar2;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x690,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x691,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x692,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar2 = G_PhysicsObject_Get(param_3);
-  if (pGVar2 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x695,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateShapecastSightCheck
-                    (param_1,param_2,(PhysicsObject *)pGVar2,param_4,param_5,param_6,param_7);
+                    (worldId,shape,(PhysicsObject *)physObj,start,end,rotation,extendedData);
   return bVar1;
 }
 
@@ -4075,43 +4066,43 @@ PhysicsQuery_ImmediateShapecastSightCheck
 
 bool __cdecl
 PhysicsQuery_ImmediateShapecastSightCheck
-          (Physics_WorldId param_1,hknpShape *param_2,centity_t *param_3,LocalClientNum_t param_4,
-          vec3_t *param_5,vec3_t *param_6,vec4_t *param_7,Physics_ShapecastExtendedData *param_8)
+          (Physics_WorldId worldId,hknpShape *shape,centity_t *ent,LocalClientNum_t localClientNum,
+          vec3_t *start,vec3_t *end,vec4_t *rotation,Physics_ShapecastExtendedData *extendedData)
 
 {
   bool bVar1;
-  CG_PhysicsObject *pCVar2;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6a1,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6a2,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6a3,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_3->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6a4,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar2 = CG_PhysicsObject_Get((int)(param_3->nextState).number,param_4);
-  if (pCVar2 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6a7,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateShapecastSightCheck
-                    (param_1,param_2,(PhysicsObject *)pCVar2,param_5,param_6,param_7,param_8);
+                    (worldId,shape,(PhysicsObject *)physObj,start,end,rotation,extendedData);
   return bVar1;
 }
 
@@ -4123,32 +4114,32 @@ PhysicsQuery_ImmediateShapecastSightCheck
 
 bool __cdecl
 PhysicsQuery_ImmediateShapecastSightCheck
-          (Physics_WorldId param_1,hknpShape *param_2,PhysicsObject *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec4_t *param_6,Physics_ShapecastExtendedData *param_7)
+          (Physics_WorldId worldId,hknpShape *shape,PhysicsObject *physObj,vec3_t *start,vec3_t *end
+          ,vec4_t *rotation,Physics_ShapecastExtendedData *extendedData)
 
 {
   bool bVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6b3,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6b4,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6b5,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateShapecastSightCheck
-                    (param_1,param_2,param_3->physicsInstances[(int)param_1],param_4,param_5,param_6
-                     ,param_7);
+                    (worldId,shape,physObj->physicsInstances[(int)worldId],start,end,rotation,
+                     extendedData);
   return bVar1;
 }
 
@@ -4164,8 +4155,8 @@ PhysicsQuery_ImmediateShapecastSightCheck
 
 bool __cdecl
 PhysicsQuery_ImmediateShapecastSightCheck
-          (Physics_WorldId param_1,hknpShape *param_2,uint param_3,vec3_t *param_4,vec3_t *param_5,
-          vec4_t *param_6,Physics_ShapecastExtendedData *param_7)
+          (Physics_WorldId worldId,hknpShape *shape,uint instanceId,vec3_t *start,vec3_t *end,
+          vec4_t *rotation,Physics_ShapecastExtendedData *extendedData)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -4178,67 +4169,67 @@ PhysicsQuery_ImmediateShapecastSightCheck
   hknpShape *local_res10;
   uint local_res18;
   
-  local_res10 = param_2;
-  local_res18 = param_3;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res10 = shape;
+  local_res18 = instanceId;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6c6,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6c7,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  local_res8[0] = param_4->v[0];
+  local_res8[0] = start->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_4->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_4->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = start->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = start->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6c8,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  local_res8[0] = param_5->v[0];
+  local_res8[0] = end->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_5->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_5->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = end->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = end->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6c9,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  local_res8[0] = param_6->v[0];
+  local_res8[0] = rotation->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_6->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     ((local_res8[0] = param_6->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000 ||
-      (local_res8[0] = param_6->v[3], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)))) {
+      (local_res8[0] = rotation->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     ((local_res8[0] = rotation->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000 ||
+      (local_res8[0] = rotation->v[3], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6ca,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                        ,"%s");
   }
-  if (param_7 == (Physics_ShapecastExtendedData *)0x0) {
+  if (extendedData == (Physics_ShapecastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6cb,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_7->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6cc,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6cd,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (param_3 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
     bVar1 = false;
   }
   else {
@@ -4250,14 +4241,14 @@ PhysicsQuery_ImmediateShapecastSightCheck
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar2 = Physics_GetThreadId();
-    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x6da,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_3);
+    uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
     iVar4 = 0;
     if (0 < (int)uVar2) {
       do {
@@ -4270,7 +4261,7 @@ PhysicsQuery_ImmediateShapecastSightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -4279,7 +4270,7 @@ PhysicsQuery_ImmediateShapecastSightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -4288,7 +4279,7 @@ PhysicsQuery_ImmediateShapecastSightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -4297,9 +4288,9 @@ PhysicsQuery_ImmediateShapecastSightCheck
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,param_1,local_res18);
-        Physics_Shapecast(param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),local_res10
-                          ,param_4,param_5,param_6,param_7,this,
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,worldId,local_res18);
+        Physics_Shapecast(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),local_res10
+                          ,start,end,rotation,extendedData,this,
                           (HavokPhysics_CollisionQueryResult *)0x0);
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)uVar2);
@@ -4331,38 +4322,38 @@ PhysicsQuery_ImmediateShapecastSightCheck
 
 void __cdecl
 PhysicsQuery_ImmediateShapecastClosest
-          (Physics_WorldId param_1,hknpShape *param_2,gentity_s *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec4_t *param_6,Physics_ShapecastExtendedData *param_7,
-          PhysicsQuery_ShapecastHit *param_8)
+          (Physics_WorldId worldId,hknpShape *shape,gentity_s *ent,vec3_t *start,vec3_t *end,
+          vec4_t *rotation,Physics_ShapecastExtendedData *extendedData,
+          PhysicsQuery_ShapecastHit *hit)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6f4,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6f5,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6f6,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_3);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x6f9,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateShapecastClosest
-            (param_1,param_2,(PhysicsObject *)pGVar1,param_4,param_5,param_6,param_7,param_8);
+            (worldId,shape,(PhysicsObject *)physObj,start,end,rotation,extendedData,hit);
   return;
 }
 
@@ -4379,43 +4370,43 @@ PhysicsQuery_ImmediateShapecastClosest
 
 void __cdecl
 PhysicsQuery_ImmediateShapecastClosest
-          (Physics_WorldId param_1,hknpShape *param_2,centity_t *param_3,LocalClientNum_t param_4,
-          vec3_t *param_5,vec3_t *param_6,vec4_t *param_7,Physics_ShapecastExtendedData *param_8,
-          PhysicsQuery_ShapecastHit *param_9)
+          (Physics_WorldId worldId,hknpShape *shape,centity_t *ent,LocalClientNum_t localClientNum,
+          vec3_t *start,vec3_t *end,vec4_t *rotation,Physics_ShapecastExtendedData *extendedData,
+          PhysicsQuery_ShapecastHit *hit)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x705,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x706,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x707,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_3->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x708,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_3->nextState).number,param_4);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x70b,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateShapecastClosest
-            (param_1,param_2,(PhysicsObject *)pCVar1,param_5,param_6,param_7,param_8,param_9);
+            (worldId,shape,(PhysicsObject *)physObj,start,end,rotation,extendedData,hit);
   return;
 }
 
@@ -4427,31 +4418,31 @@ PhysicsQuery_ImmediateShapecastClosest
 
 void __cdecl
 PhysicsQuery_ImmediateShapecastClosest
-          (Physics_WorldId param_1,hknpShape *param_2,PhysicsObject *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec4_t *param_6,Physics_ShapecastExtendedData *param_7,
-          PhysicsQuery_ShapecastHit *param_8)
+          (Physics_WorldId worldId,hknpShape *shape,PhysicsObject *physObj,vec3_t *start,vec3_t *end
+          ,vec4_t *rotation,Physics_ShapecastExtendedData *extendedData,
+          PhysicsQuery_ShapecastHit *hit)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x717,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x718,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x719,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateShapecastClosest
-            (param_1,param_2,param_3->physicsInstances[(int)param_1],param_4,param_5,param_6,param_7
-             ,param_8);
+            (worldId,shape,physObj->physicsInstances[(int)worldId],start,end,rotation,extendedData,
+             hit);
   return;
 }
 
@@ -4467,8 +4458,9 @@ PhysicsQuery_ImmediateShapecastClosest
 
 void __cdecl
 PhysicsQuery_ImmediateShapecastClosest
-          (Physics_WorldId param_1,hknpShape *param_2,uint param_3,vec3_t *param_4,vec3_t *param_5,
-          vec4_t *param_6,Physics_ShapecastExtendedData *param_7,PhysicsQuery_ShapecastHit *param_8)
+          (Physics_WorldId worldId,hknpShape *shape,uint instanceId,vec3_t *start,vec3_t *end,
+          vec4_t *rotation,Physics_ShapecastExtendedData *extendedData,
+          PhysicsQuery_ShapecastHit *hit)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -4480,72 +4472,72 @@ PhysicsQuery_ImmediateShapecastClosest
   hknpShape *local_res10;
   uint local_res18;
   
-  local_res10 = param_2;
-  local_res18 = param_3;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res10 = shape;
+  local_res18 = instanceId;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x728,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x729,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  local_res8[0] = param_4->v[0];
+  local_res8[0] = start->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_4->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_4->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = start->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = start->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x72a,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  local_res8[0] = param_5->v[0];
+  local_res8[0] = end->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_5->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_5->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = end->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = end->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x72b,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  local_res8[0] = param_6->v[0];
+  local_res8[0] = rotation->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_6->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     ((local_res8[0] = param_6->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000 ||
-      (local_res8[0] = param_6->v[3], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)))) {
+      (local_res8[0] = rotation->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     ((local_res8[0] = rotation->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000 ||
+      (local_res8[0] = rotation->v[3], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x72c,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                        ,"%s");
   }
-  if (param_7 == (Physics_ShapecastExtendedData *)0x0) {
+  if (extendedData == (Physics_ShapecastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x72d,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_7->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x72e,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_8 == (PhysicsQuery_ShapecastHit *)0x0) {
+  if (hit == (PhysicsQuery_ShapecastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x72f,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x730,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (param_3 != 0xffffffff) {
+  if (instanceId != 0xffffffff) {
     uVar1 = Physics_GetThreadId();
     if (0x1b < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -4554,14 +4546,14 @@ PhysicsQuery_ImmediateShapecastClosest
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar1 = Physics_GetThreadId();
-    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x73d,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar1 = Physics_GetNumRigidBodys(param_1,param_3);
+    uVar1 = Physics_GetNumRigidBodys(worldId,instanceId);
     iVar3 = 0;
     if (0 < (int)uVar1) {
       do {
@@ -4572,7 +4564,7 @@ PhysicsQuery_ImmediateShapecastClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -4581,7 +4573,7 @@ PhysicsQuery_ImmediateShapecastClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -4590,7 +4582,7 @@ PhysicsQuery_ImmediateShapecastClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -4599,14 +4591,14 @@ PhysicsQuery_ImmediateShapecastClosest
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,param_1,local_res18);
-        Physics_Shapecast(param_1,*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex),local_res10
-                          ,param_4,param_5,param_6,param_7,this,
+        hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,worldId,local_res18);
+        Physics_Shapecast(worldId,*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex),local_res10
+                          ,start,end,rotation,extendedData,this,
                           (HavokPhysics_CollisionQueryResult *)0x0);
         iVar3 = iVar3 + 1;
       } while (iVar3 < (int)uVar1);
     }
-    PhysicsQuery_ExtractHitData(param_4,param_5,this,0,param_8);
+    PhysicsQuery_ExtractHitData(start,end,this,0,hit);
   }
   return;
 }
@@ -4632,39 +4624,39 @@ PhysicsQuery_ImmediateShapecastClosest
 
 void __cdecl
 PhysicsQuery_ImmediateShapecastAll
-          (Physics_WorldId param_1,hknpShape *param_2,gentity_s *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec4_t *param_6,Physics_ShapecastExtendedData *param_7,
-          PhysicsQuery_ShapecastHit *param_8,int param_9,int *param_10)
+          (Physics_WorldId worldId,hknpShape *shape,gentity_s *ent,vec3_t *start,vec3_t *end,
+          vec4_t *rotation,Physics_ShapecastExtendedData *extendedData,
+          PhysicsQuery_ShapecastHit *hits,int maxNumHits,int *hitsFound)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x754,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x755,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x756,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_3);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x759,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateShapecastAll
-            (param_1,param_2,(PhysicsObject *)pGVar1,param_4,param_5,param_6,param_7,param_8,param_9
-             ,param_10);
+            (worldId,shape,(PhysicsObject *)physObj,start,end,rotation,extendedData,hits,maxNumHits,
+             hitsFound);
   return;
 }
 
@@ -4681,44 +4673,44 @@ PhysicsQuery_ImmediateShapecastAll
 
 void __cdecl
 PhysicsQuery_ImmediateShapecastAll
-          (Physics_WorldId param_1,hknpShape *param_2,centity_t *param_3,LocalClientNum_t param_4,
-          vec3_t *param_5,vec3_t *param_6,vec4_t *param_7,Physics_ShapecastExtendedData *param_8,
-          PhysicsQuery_ShapecastHit *param_9,int param_10,int *param_11)
+          (Physics_WorldId worldId,hknpShape *shape,centity_t *ent,LocalClientNum_t localClientNum,
+          vec3_t *start,vec3_t *end,vec4_t *rotation,Physics_ShapecastExtendedData *extendedData,
+          PhysicsQuery_ShapecastHit *hits,int maxNumHits,int *hitsFound)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x765,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x766,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x767,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_3->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x768,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_3->nextState).number,param_4);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x76b,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateShapecastAll
-            (param_1,param_2,(PhysicsObject *)pCVar1,param_5,param_6,param_7,param_8,param_9,
-             param_10,param_11);
+            (worldId,shape,(PhysicsObject *)physObj,start,end,rotation,extendedData,hits,maxNumHits,
+             hitsFound);
   return;
 }
 
@@ -4730,31 +4722,31 @@ PhysicsQuery_ImmediateShapecastAll
 
 void __cdecl
 PhysicsQuery_ImmediateShapecastAll
-          (Physics_WorldId param_1,hknpShape *param_2,PhysicsObject *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec4_t *param_6,Physics_ShapecastExtendedData *param_7,
-          PhysicsQuery_ShapecastHit *param_8,int param_9,int *param_10)
+          (Physics_WorldId worldId,hknpShape *shape,PhysicsObject *physObj,vec3_t *start,vec3_t *end
+          ,vec4_t *rotation,Physics_ShapecastExtendedData *extendedData,
+          PhysicsQuery_ShapecastHit *hits,int maxNumHits,int *hitsFound)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x777,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x778,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x779,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateShapecastAll
-            (param_1,param_2,param_3->physicsInstances[(int)param_1],param_4,param_5,param_6,param_7
-             ,param_8,param_9,param_10);
+            (worldId,shape,physObj->physicsInstances[(int)worldId],start,end,rotation,extendedData,
+             hits,maxNumHits,hitsFound);
   return;
 }
 
@@ -4770,9 +4762,9 @@ PhysicsQuery_ImmediateShapecastAll
 
 void __cdecl
 PhysicsQuery_ImmediateShapecastAll
-          (Physics_WorldId param_1,hknpShape *param_2,uint param_3,vec3_t *param_4,vec3_t *param_5,
-          vec4_t *param_6,Physics_ShapecastExtendedData *param_7,PhysicsQuery_ShapecastHit *param_8,
-          int param_9,int *param_10)
+          (Physics_WorldId worldId,hknpShape *shape,uint instanceId,vec3_t *start,vec3_t *end,
+          vec4_t *rotation,Physics_ShapecastExtendedData *extendedData,
+          PhysicsQuery_ShapecastHit *hits,int maxNumHits,int *hitsFound)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -4780,78 +4772,78 @@ PhysicsQuery_ImmediateShapecastAll
   uint uVar2;
   hknpBodyId hVar3;
   undefined4 extraout_var;
-  uint uVar4;
+  uint index;
   int local_res8;
   uint local_res18 [2];
   
-  local_res18[0] = param_3;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res18[0] = instanceId;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x789,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x78a,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)start->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)start->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)start->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x78b,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( start )[0] ) && !IS_NAN( ( start )[1] ) && !IS_NAN( ( start )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_5->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)end->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)end->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)end->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x78c,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( end )[0] ) && !IS_NAN( ( end )[1] ) && !IS_NAN( ( end )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_6->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_6->v[1] & 0x7f800000) == 0x7f800000)) ||
-     ((((uint)param_6->v[2] & 0x7f800000) == 0x7f800000 ||
-      (((uint)param_6->v[3] & 0x7f800000) == 0x7f800000)))) {
+  if (((((uint)rotation->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)rotation->v[1] & 0x7f800000) == 0x7f800000)) ||
+     ((((uint)rotation->v[2] & 0x7f800000) == 0x7f800000 ||
+      (((uint)rotation->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x78d,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                        ,"%s");
   }
-  if (param_7 == (Physics_ShapecastExtendedData *)0x0) {
+  if (extendedData == (Physics_ShapecastExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x78e,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_7->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x78f,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_8 == (PhysicsQuery_ShapecastHit *)0x0) {
+  if (hits == (PhysicsQuery_ShapecastHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x790,ASSERT_TYPE_ASSERT,"(hits)","%s");
   }
-  if (param_9 < 1) {
+  if (maxNumHits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x791,ASSERT_TYPE_ASSERT,"(maxNumHits > 0)","%s");
   }
-  if (param_10 == (int *)0x0) {
+  if (hitsFound == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x792,ASSERT_TYPE_ASSERT,"(hitsFound)","%s");
   }
-  if (param_2 != (hknpShape *)0x0) {
-    if (param_3 != 0xffffffff) {
+  if (shape != (hknpShape *)0x0) {
+    if (instanceId != 0xffffffff) {
       uVar1 = Physics_GetThreadId();
       if (0x1b < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -4860,16 +4852,16 @@ PhysicsQuery_ImmediateShapecastAll
                            "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
       }
       uVar1 = Physics_GetThreadId();
-      this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+      this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
       if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0x7a0,ASSERT_TYPE_ASSERT,"(result)","%s");
       }
       HavokPhysics_CollisionQueryResult::Reset(this,true);
-      uVar2 = Physics_GetNumRigidBodys(param_1,local_res18[0]);
+      uVar2 = Physics_GetNumRigidBodys(worldId,local_res18[0]);
       uVar1 = local_res18[0];
-      uVar4 = 0;
+      index = 0;
       local_res8 = 0;
       if (0 < (int)uVar2) {
         do {
@@ -4880,7 +4872,7 @@ PhysicsQuery_ImmediateShapecastAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x6a,ASSERT_TYPE_ASSERT,
@@ -4889,7 +4881,7 @@ PhysicsQuery_ImmediateShapecastAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                               );
           }
-          if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
+          if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -4899,7 +4891,7 @@ PhysicsQuery_ImmediateShapecastAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                               );
           }
-          if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST))
+          if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -4909,23 +4901,23 @@ PhysicsQuery_ImmediateShapecastAll
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res18,param_1,uVar1);
-          Physics_Shapecast(param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_2,
-                            param_4,param_5,param_6,param_7,this,
+          hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res18,worldId,uVar1);
+          Physics_Shapecast(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),shape,
+                            start,end,rotation,extendedData,this,
                             (HavokPhysics_CollisionQueryResult *)0x0);
           local_res8 = local_res8 + 1;
         } while (local_res8 < (int)uVar2);
       }
       uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-      if (param_9 < (int)uVar1) {
-        uVar1 = param_9;
+      if (maxNumHits < (int)uVar1) {
+        uVar1 = maxNumHits;
       }
-      *param_10 = uVar1;
+      *hitsFound = uVar1;
       if (0 < (int)uVar1) {
         do {
-          PhysicsQuery_ExtractHitData(param_4,param_5,this,uVar4,param_8 + (int)uVar4);
-          uVar4 = uVar4 + 1;
-        } while ((int)uVar4 < *param_10);
+          PhysicsQuery_ExtractHitData(start,end,this,index,hits + (int)index);
+          index = index + 1;
+        } while ((int)index < *hitsFound);
       }
     }
     return;
@@ -4944,41 +4936,41 @@ PhysicsQuery_ImmediateShapecastAll
 
 bool __cdecl
 PhysicsQuery_ImmediateQueryPointFree
-          (Physics_WorldId param_1,vec3_t *param_2,float param_3,
-          Physics_QueryPointExtendedData *param_4)
+          (Physics_WorldId worldId,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   bool bVar1;
   uint uVar2;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7bc,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7bd,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)point->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)point->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)point->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7be,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (param_4 == (Physics_QueryPointExtendedData *)0x0) {
+  if (extendedData == (Physics_QueryPointExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7bf,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_4->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7c0,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
@@ -4991,14 +4983,14 @@ PhysicsQuery_ImmediateQueryPointFree
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar2 = Physics_GetThreadId();
-  this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7c7,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_QueryPoint(param_1,param_2,param_3,param_4,this);
+  Physics_QueryPoint(worldId,point,radius,extendedData,this);
   bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
   return !bVar1;
 }
@@ -5012,45 +5004,45 @@ PhysicsQuery_ImmediateQueryPointFree
 
 void __cdecl
 PhysicsQuery_ImmediateQueryPointWorst
-          (Physics_WorldId param_1,vec3_t *param_2,float param_3,
-          Physics_QueryPointExtendedData *param_4,PhysicsQuery_QueryPointHit *param_5)
+          (Physics_WorldId worldId,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData,PhysicsQuery_QueryPointHit *hit)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   uint uVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7da,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7db,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)point->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)point->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)point->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7dc,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (param_4 == (Physics_QueryPointExtendedData *)0x0) {
+  if (extendedData == (Physics_QueryPointExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7dd,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_4->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7de,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_5 == (PhysicsQuery_QueryPointHit *)0x0) {
+  if (hit == (PhysicsQuery_QueryPointHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7df,ASSERT_TYPE_ASSERT,"(hit)","%s");
@@ -5063,15 +5055,15 @@ PhysicsQuery_ImmediateQueryPointWorst
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7e6,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_QueryPoint(param_1,param_2,param_3,param_4,this);
-  PhysicsQuery_ExtractHitData(param_2,param_3,this,0,param_5);
+  Physics_QueryPoint(worldId,point,radius,extendedData,this);
+  PhysicsQuery_ExtractHitData(point,radius,this,0,hit);
   return;
 }
 
@@ -5084,57 +5076,57 @@ PhysicsQuery_ImmediateQueryPointWorst
 
 void __cdecl
 PhysicsQuery_ImmediateQueryPointAll
-          (Physics_WorldId param_1,vec3_t *param_2,float param_3,
-          Physics_QueryPointExtendedData *param_4,PhysicsQuery_QueryPointHit *param_5,int param_6,
-          int *param_7)
+          (Physics_WorldId worldId,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData,PhysicsQuery_QueryPointHit *hits,
+          int maxNumHits,int *hitsFound)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   uint uVar1;
-  uint uVar2;
+  uint index;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7f7,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7f8,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)point->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)point->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)point->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7f9,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (param_4 == (Physics_QueryPointExtendedData *)0x0) {
+  if (extendedData == (Physics_QueryPointExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7fa,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_4->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7fb,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_5 == (PhysicsQuery_QueryPointHit *)0x0) {
+  if (hits == (PhysicsQuery_QueryPointHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7fc,ASSERT_TYPE_ASSERT,"(hits)","%s");
   }
-  if (param_6 < 1) {
+  if (maxNumHits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7fd,ASSERT_TYPE_ASSERT,"(maxNumHits > 0)","%s");
   }
-  if (param_7 == (int *)0x0) {
+  if (hitsFound == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x7fe,ASSERT_TYPE_ASSERT,"(hitsFound)","%s");
@@ -5147,25 +5139,25 @@ PhysicsQuery_ImmediateQueryPointAll
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x805,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_QueryPoint(param_1,param_2,param_3,param_4,this);
+  Physics_QueryPoint(worldId,point,radius,extendedData,this);
   uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-  if (param_6 < (int)uVar1) {
-    uVar1 = param_6;
+  if (maxNumHits < (int)uVar1) {
+    uVar1 = maxNumHits;
   }
-  uVar2 = 0;
-  *param_7 = uVar1;
+  index = 0;
+  *hitsFound = uVar1;
   if (0 < (int)uVar1) {
     do {
-      PhysicsQuery_ExtractHitData(param_2,param_3,this,uVar2,param_5 + (int)uVar2);
-      uVar2 = uVar2 + 1;
-    } while ((int)uVar2 < *param_7);
+      PhysicsQuery_ExtractHitData(point,radius,this,index,hits + (int)index);
+      index = index + 1;
+    } while ((int)index < *hitsFound);
   }
   return;
 }
@@ -5191,38 +5183,38 @@ PhysicsQuery_ImmediateQueryPointAll
 
 bool __cdecl
 PhysicsQuery_ImmediateQueryPointFree
-          (Physics_WorldId param_1,gentity_s *param_2,vec3_t *param_3,float param_4,
-          Physics_QueryPointExtendedData *param_5)
+          (Physics_WorldId worldId,gentity_s *ent,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData)
 
 {
   bool bVar1;
-  G_PhysicsObject *pGVar2;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x819,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x81a,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x81b,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar2 = G_PhysicsObject_Get(param_2);
-  if (pGVar2 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x81e,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateQueryPointFree
-                    (param_1,(PhysicsObject *)pGVar2,param_3,param_4,param_5);
+                    (worldId,(PhysicsObject *)physObj,point,radius,extendedData);
   return bVar1;
 }
 
@@ -5239,43 +5231,43 @@ PhysicsQuery_ImmediateQueryPointFree
 
 bool __cdecl
 PhysicsQuery_ImmediateQueryPointFree
-          (Physics_WorldId param_1,centity_t *param_2,LocalClientNum_t param_3,vec3_t *param_4,
-          float param_5,Physics_QueryPointExtendedData *param_6)
+          (Physics_WorldId worldId,centity_t *ent,LocalClientNum_t localClientNum,vec3_t *point,
+          float radius,Physics_QueryPointExtendedData *extendedData)
 
 {
   bool bVar1;
-  CG_PhysicsObject *pCVar2;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x82a,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x82b,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x82c,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x82d,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar2 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_3);
-  if (pCVar2 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x830,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateQueryPointFree
-                    (param_1,(PhysicsObject *)pCVar2,param_4,param_5,param_6);
+                    (worldId,(PhysicsObject *)physObj,point,radius,extendedData);
   return bVar1;
 }
 
@@ -5287,31 +5279,31 @@ PhysicsQuery_ImmediateQueryPointFree
 
 bool __cdecl
 PhysicsQuery_ImmediateQueryPointFree
-          (Physics_WorldId param_1,PhysicsObject *param_2,vec3_t *param_3,float param_4,
-          Physics_QueryPointExtendedData *param_5)
+          (Physics_WorldId worldId,PhysicsObject *physObj,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData)
 
 {
   bool bVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x83c,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x83d,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x83e,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateQueryPointFree
-                    (param_1,param_2->physicsInstances[(int)param_1],param_3,param_4,param_5);
+                    (worldId,physObj->physicsInstances[(int)worldId],point,radius,extendedData);
   return bVar1;
 }
 
@@ -5327,8 +5319,8 @@ PhysicsQuery_ImmediateQueryPointFree
 
 bool __cdecl
 PhysicsQuery_ImmediateQueryPointFree
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,float param_4,
-          Physics_QueryPointExtendedData *param_5)
+          (Physics_WorldId worldId,uint instanceId,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -5339,39 +5331,39 @@ PhysicsQuery_ImmediateQueryPointFree
   int iVar4;
   float local_res8 [2];
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x84f,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x850,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  local_res8[0] = param_3->v[0];
+  local_res8[0] = point->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_3->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_3->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = point->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = point->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x851,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (param_5 == (Physics_QueryPointExtendedData *)0x0) {
+  if (extendedData == (Physics_QueryPointExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x852,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_5->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x853,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
     bVar1 = false;
   }
   else {
@@ -5383,14 +5375,14 @@ PhysicsQuery_ImmediateQueryPointFree
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar2 = Physics_GetThreadId();
-    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x860,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_2);
+    uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
     iVar4 = 0;
     if (0 < (int)uVar2) {
       do {
@@ -5403,7 +5395,7 @@ PhysicsQuery_ImmediateQueryPointFree
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -5412,7 +5404,7 @@ PhysicsQuery_ImmediateQueryPointFree
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -5421,7 +5413,7 @@ PhysicsQuery_ImmediateQueryPointFree
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -5430,9 +5422,9 @@ PhysicsQuery_ImmediateQueryPointFree
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,param_1,param_2);
-        Physics_QueryPoint(param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_3,
-                           param_4,param_5,this);
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,worldId,instanceId);
+        Physics_QueryPoint(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),point,
+                           radius,extendedData,this);
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)uVar2);
     }
@@ -5463,37 +5455,37 @@ PhysicsQuery_ImmediateQueryPointFree
 
 void __cdecl
 PhysicsQuery_ImmediateQueryPointWorst
-          (Physics_WorldId param_1,gentity_s *param_2,vec3_t *param_3,float param_4,
-          Physics_QueryPointExtendedData *param_5,PhysicsQuery_QueryPointHit *param_6)
+          (Physics_WorldId worldId,gentity_s *ent,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData,PhysicsQuery_QueryPointHit *hit)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x87a,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x87b,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x87c,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_2);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x87f,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateQueryPointWorst
-            (param_1,(PhysicsObject *)pGVar1,param_3,param_4,param_5,param_6);
+            (worldId,(PhysicsObject *)physObj,point,radius,extendedData,hit);
   return;
 }
 
@@ -5510,42 +5502,42 @@ PhysicsQuery_ImmediateQueryPointWorst
 
 void __cdecl
 PhysicsQuery_ImmediateQueryPointWorst
-          (Physics_WorldId param_1,centity_t *param_2,LocalClientNum_t param_3,vec3_t *param_4,
-          float param_5,Physics_QueryPointExtendedData *param_6,PhysicsQuery_QueryPointHit *param_7)
+          (Physics_WorldId worldId,centity_t *ent,LocalClientNum_t localClientNum,vec3_t *point,
+          float radius,Physics_QueryPointExtendedData *extendedData,PhysicsQuery_QueryPointHit *hit)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x88b,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x88c,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x88d,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x88e,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_3);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x891,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateQueryPointWorst
-            (param_1,(PhysicsObject *)pCVar1,param_4,param_5,param_6,param_7);
+            (worldId,(PhysicsObject *)physObj,point,radius,extendedData,hit);
   return;
 }
 
@@ -5557,29 +5549,29 @@ PhysicsQuery_ImmediateQueryPointWorst
 
 void __cdecl
 PhysicsQuery_ImmediateQueryPointWorst
-          (Physics_WorldId param_1,PhysicsObject *param_2,vec3_t *param_3,float param_4,
-          Physics_QueryPointExtendedData *param_5,PhysicsQuery_QueryPointHit *param_6)
+          (Physics_WorldId worldId,PhysicsObject *physObj,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData,PhysicsQuery_QueryPointHit *hit)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x89d,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x89e,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x89f,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateQueryPointWorst
-            (param_1,param_2->physicsInstances[(int)param_1],param_3,param_4,param_5,param_6);
+            (worldId,physObj->physicsInstances[(int)worldId],point,radius,extendedData,hit);
   return;
 }
 
@@ -5595,8 +5587,8 @@ PhysicsQuery_ImmediateQueryPointWorst
 
 void __cdecl
 PhysicsQuery_ImmediateQueryPointWorst
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,float param_4,
-          Physics_QueryPointExtendedData *param_5,PhysicsQuery_QueryPointHit *param_6)
+          (Physics_WorldId worldId,uint instanceId,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData,PhysicsQuery_QueryPointHit *hit)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -5606,44 +5598,44 @@ PhysicsQuery_ImmediateQueryPointWorst
   int iVar3;
   float local_res8 [2];
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8ae,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8af,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  local_res8[0] = param_3->v[0];
+  local_res8[0] = point->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_3->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_3->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = point->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = point->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8b0,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (param_5 == (Physics_QueryPointExtendedData *)0x0) {
+  if (extendedData == (Physics_QueryPointExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8b1,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_5->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8b2,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_6 == (PhysicsQuery_QueryPointHit *)0x0) {
+  if (hit == (PhysicsQuery_QueryPointHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8b3,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  if (param_2 != 0xffffffff) {
+  if (instanceId != 0xffffffff) {
     uVar1 = Physics_GetThreadId();
     if (0x1b < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5652,14 +5644,14 @@ PhysicsQuery_ImmediateQueryPointWorst
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar1 = Physics_GetThreadId();
-    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x8c0,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar1 = Physics_GetNumRigidBodys(param_1,param_2);
+    uVar1 = Physics_GetNumRigidBodys(worldId,instanceId);
     iVar3 = 0;
     if (0 < (int)uVar1) {
       do {
@@ -5670,7 +5662,7 @@ PhysicsQuery_ImmediateQueryPointWorst
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -5679,7 +5671,7 @@ PhysicsQuery_ImmediateQueryPointWorst
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -5688,7 +5680,7 @@ PhysicsQuery_ImmediateQueryPointWorst
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -5697,13 +5689,13 @@ PhysicsQuery_ImmediateQueryPointWorst
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,param_1,param_2);
-        Physics_QueryPoint(param_1,*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex),param_3,
-                           param_4,param_5,this);
+        hVar2 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,worldId,instanceId);
+        Physics_QueryPoint(worldId,*(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex),point,
+                           radius,extendedData,this);
         iVar3 = iVar3 + 1;
       } while (iVar3 < (int)uVar1);
     }
-    PhysicsQuery_ExtractHitData(param_3,param_4,this,0,param_6);
+    PhysicsQuery_ExtractHitData(point,radius,this,0,hit);
   }
   return;
 }
@@ -5729,38 +5721,38 @@ PhysicsQuery_ImmediateQueryPointWorst
 
 void __cdecl
 PhysicsQuery_ImmediateQueryPointAll
-          (Physics_WorldId param_1,gentity_s *param_2,vec3_t *param_3,float param_4,
-          Physics_QueryPointExtendedData *param_5,PhysicsQuery_QueryPointHit *param_6,int param_7,
-          int *param_8)
+          (Physics_WorldId worldId,gentity_s *ent,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData,PhysicsQuery_QueryPointHit *hits,
+          int maxNumHits,int *hitsFound)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8d7,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8d8,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8d9,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_2);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8dc,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateQueryPointAll
-            (param_1,(PhysicsObject *)pGVar1,param_3,param_4,param_5,param_6,param_7,param_8);
+            (worldId,(PhysicsObject *)physObj,point,radius,extendedData,hits,maxNumHits,hitsFound);
   return;
 }
 
@@ -5777,43 +5769,43 @@ PhysicsQuery_ImmediateQueryPointAll
 
 void __cdecl
 PhysicsQuery_ImmediateQueryPointAll
-          (Physics_WorldId param_1,centity_t *param_2,LocalClientNum_t param_3,vec3_t *param_4,
-          float param_5,Physics_QueryPointExtendedData *param_6,PhysicsQuery_QueryPointHit *param_7,
-          int param_8,int *param_9)
+          (Physics_WorldId worldId,centity_t *ent,LocalClientNum_t localClientNum,vec3_t *point,
+          float radius,Physics_QueryPointExtendedData *extendedData,PhysicsQuery_QueryPointHit *hits
+          ,int maxNumHits,int *hitsFound)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8e8,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8e9,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8ea,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8eb,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_2->nextState).number,param_3);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8ee,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateQueryPointAll
-            (param_1,(PhysicsObject *)pCVar1,param_4,param_5,param_6,param_7,param_8,param_9);
+            (worldId,(PhysicsObject *)physObj,point,radius,extendedData,hits,maxNumHits,hitsFound);
   return;
 }
 
@@ -5825,31 +5817,31 @@ PhysicsQuery_ImmediateQueryPointAll
 
 void __cdecl
 PhysicsQuery_ImmediateQueryPointAll
-          (Physics_WorldId param_1,PhysicsObject *param_2,vec3_t *param_3,float param_4,
-          Physics_QueryPointExtendedData *param_5,PhysicsQuery_QueryPointHit *param_6,int param_7,
-          int *param_8)
+          (Physics_WorldId worldId,PhysicsObject *physObj,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData,PhysicsQuery_QueryPointHit *hits,
+          int maxNumHits,int *hitsFound)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8fa,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8fb,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x8fc,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateQueryPointAll
-            (param_1,param_2->physicsInstances[(int)param_1],param_3,param_4,param_5,param_6,param_7
-             ,param_8);
+            (worldId,physObj->physicsInstances[(int)worldId],point,radius,extendedData,hits,
+             maxNumHits,hitsFound);
   return;
 }
 
@@ -5865,9 +5857,9 @@ PhysicsQuery_ImmediateQueryPointAll
 
 void __cdecl
 PhysicsQuery_ImmediateQueryPointAll
-          (Physics_WorldId param_1,uint param_2,vec3_t *param_3,float param_4,
-          Physics_QueryPointExtendedData *param_5,PhysicsQuery_QueryPointHit *param_6,int param_7,
-          int *param_8)
+          (Physics_WorldId worldId,uint instanceId,vec3_t *point,float radius,
+          Physics_QueryPointExtendedData *extendedData,PhysicsQuery_QueryPointHit *hits,
+          int maxNumHits,int *hitsFound)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -5878,54 +5870,54 @@ PhysicsQuery_ImmediateQueryPointAll
   int iVar4;
   uint local_res10 [2];
   
-  local_res10[0] = param_2;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res10[0] = instanceId;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x90c,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x90d,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)point->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)point->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)point->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x90e,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (param_5 == (Physics_QueryPointExtendedData *)0x0) {
+  if (extendedData == (Physics_QueryPointExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x90f,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_5->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x910,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_6 == (PhysicsQuery_QueryPointHit *)0x0) {
+  if (hits == (PhysicsQuery_QueryPointHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x911,ASSERT_TYPE_ASSERT,"(hits)","%s");
   }
-  if (param_7 < 1) {
+  if (maxNumHits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x912,ASSERT_TYPE_ASSERT,"(maxNumHits > 0)","%s");
   }
-  if (param_8 == (int *)0x0) {
+  if (hitsFound == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x913,ASSERT_TYPE_ASSERT,"(hitsFound)","%s");
   }
-  if (param_2 != 0xffffffff) {
+  if (instanceId != 0xffffffff) {
     uVar1 = Physics_GetThreadId();
     if (0x1b < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5934,14 +5926,14 @@ PhysicsQuery_ImmediateQueryPointAll
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar1 = Physics_GetThreadId();
-    this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x920,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_2);
+    uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
     uVar1 = local_res10[0];
     iVar4 = 0;
     if (0 < (int)uVar2) {
@@ -5953,7 +5945,7 @@ PhysicsQuery_ImmediateQueryPointAll
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -5962,7 +5954,7 @@ PhysicsQuery_ImmediateQueryPointAll
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -5971,7 +5963,7 @@ PhysicsQuery_ImmediateQueryPointAll
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -5980,23 +5972,23 @@ PhysicsQuery_ImmediateQueryPointAll
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,param_1,uVar1);
-        Physics_QueryPoint(param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_3,
-                           param_4,param_5,this);
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res10,worldId,uVar1);
+        Physics_QueryPoint(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),point,
+                           radius,extendedData,this);
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)uVar2);
     }
     uVar2 = 0;
     uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-    if (param_7 < (int)uVar1) {
-      uVar1 = param_7;
+    if (maxNumHits < (int)uVar1) {
+      uVar1 = maxNumHits;
     }
-    *param_8 = uVar1;
+    *hitsFound = uVar1;
     if (0 < (int)uVar1) {
       do {
-        PhysicsQuery_ExtractHitData(param_3,param_4,this,uVar2,param_6 + (int)uVar2);
+        PhysicsQuery_ExtractHitData(point,radius,this,uVar2,hits + (int)uVar2);
         uVar2 = uVar2 + 1;
-      } while ((int)uVar2 < *param_8);
+      } while ((int)uVar2 < *hitsFound);
     }
   }
   return;
@@ -6011,50 +6003,50 @@ PhysicsQuery_ImmediateQueryPointAll
 
 bool __cdecl
 PhysicsQuery_ImmediateGetClosestPointsFree
-          (Physics_WorldId param_1,hknpShape *param_2,vec3_t *param_3,vec4_t *param_4,float param_5,
-          Physics_GetClosestPointsExtendedData *param_6)
+          (Physics_WorldId worldId,hknpShape *shape,vec3_t *point,vec4_t *rotation,float radius,
+          Physics_GetClosestPointsExtendedData *extendedData)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   bool bVar1;
   uint uVar2;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x93c,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x93d,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x93e,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_3->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_3->v[2] & 0x7f800000) != 0x7f800000)) {
-    if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-       ((((uint)param_4->v[2] & 0x7f800000) == 0x7f800000 ||
-        (((uint)param_4->v[3] & 0x7f800000) == 0x7f800000)))) {
+  if (((((uint)point->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)point->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)point->v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)rotation->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)rotation->v[1] & 0x7f800000) == 0x7f800000)) ||
+       ((((uint)rotation->v[2] & 0x7f800000) == 0x7f800000 ||
+        (((uint)rotation->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x940,ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                          ,"%s");
     }
-    if (param_6 == (Physics_GetClosestPointsExtendedData *)0x0) {
+    if (extendedData == (Physics_GetClosestPointsExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x941,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
     }
-    if (param_6->contents == 0) {
+    if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x942,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
@@ -6067,14 +6059,14 @@ PhysicsQuery_ImmediateGetClosestPointsFree
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar2 = Physics_GetThreadId();
-    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x949,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    Physics_GetClosestPoints(param_1,param_2,param_3,param_4,param_5,param_6,this);
+    Physics_GetClosestPoints(worldId,shape,point,rotation,radius,extendedData,this);
     bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
     return !bVar1;
   }
@@ -6094,54 +6086,54 @@ PhysicsQuery_ImmediateGetClosestPointsFree
 
 void __cdecl
 PhysicsQuery_ImmediateGetClosestPointsWorst
-          (Physics_WorldId param_1,hknpShape *param_2,vec3_t *param_3,vec4_t *param_4,float param_5,
-          Physics_GetClosestPointsExtendedData *param_6,PhysicsQuery_GetClosestPointsHit *param_7)
+          (Physics_WorldId worldId,hknpShape *shape,vec3_t *point,vec4_t *rotation,float radius,
+          Physics_GetClosestPointsExtendedData *extendedData,PhysicsQuery_GetClosestPointsHit *hit)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   uint uVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x95c,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x95d,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x95e,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_3->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_3->v[2] & 0x7f800000) != 0x7f800000)) {
-    if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-       ((((uint)param_4->v[2] & 0x7f800000) == 0x7f800000 ||
-        (((uint)param_4->v[3] & 0x7f800000) == 0x7f800000)))) {
+  if (((((uint)point->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)point->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)point->v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)rotation->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)rotation->v[1] & 0x7f800000) == 0x7f800000)) ||
+       ((((uint)rotation->v[2] & 0x7f800000) == 0x7f800000 ||
+        (((uint)rotation->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x960,ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                          ,"%s");
     }
-    if (param_6 == (Physics_GetClosestPointsExtendedData *)0x0) {
+    if (extendedData == (Physics_GetClosestPointsExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x961,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
     }
-    if (param_6->contents == 0) {
+    if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x962,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
     }
-    if (param_7 == (PhysicsQuery_GetClosestPointsHit *)0x0) {
+    if (hit == (PhysicsQuery_GetClosestPointsHit *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x963,ASSERT_TYPE_ASSERT,"(hit)","%s");
@@ -6154,15 +6146,15 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar1 = Physics_GetThreadId();
-    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x96a,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    Physics_GetClosestPoints(param_1,param_2,param_3,param_4,param_5,param_6,this);
-    PhysicsQuery_ExtractHitData(param_3,param_5,this,0,param_7);
+    Physics_GetClosestPoints(worldId,shape,point,rotation,radius,extendedData,this);
+    PhysicsQuery_ExtractHitData(point,radius,this,0,hit);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -6181,72 +6173,72 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
 
 void __cdecl
 PhysicsQuery_ImmediateGetClosestPointsAll
-          (Physics_WorldId param_1,hknpShape *param_2,vec3_t *param_3,vec4_t *param_4,float param_5,
-          Physics_GetClosestPointsExtendedData *param_6,PhysicsQuery_GetClosestPointsHit *param_7,
-          int param_8,int *param_9)
+          (Physics_WorldId worldId,hknpShape *shape,vec3_t *point,vec4_t *rotation,float radius,
+          Physics_GetClosestPointsExtendedData *extendedData,PhysicsQuery_GetClosestPointsHit *hits,
+          int maxNumHits,int *hitsFound)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   uint uVar1;
-  uint uVar2;
+  uint index;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x97b,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x97c,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x97d,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)point->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)point->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)point->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x97e,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     ((((uint)param_4->v[2] & 0x7f800000) == 0x7f800000 ||
-      (((uint)param_4->v[3] & 0x7f800000) == 0x7f800000)))) {
+  if (((((uint)rotation->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)rotation->v[1] & 0x7f800000) == 0x7f800000)) ||
+     ((((uint)rotation->v[2] & 0x7f800000) == 0x7f800000 ||
+      (((uint)rotation->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x97f,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                        ,"%s");
   }
-  if (param_6 == (Physics_GetClosestPointsExtendedData *)0x0) {
+  if (extendedData == (Physics_GetClosestPointsExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x980,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_6->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x981,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_7 == (PhysicsQuery_GetClosestPointsHit *)0x0) {
+  if (hits == (PhysicsQuery_GetClosestPointsHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x982,ASSERT_TYPE_ASSERT,"(hits)","%s");
   }
-  if (param_8 < 1) {
+  if (maxNumHits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x983,ASSERT_TYPE_ASSERT,"(maxNumHits > 0)","%s");
   }
-  if (param_9 == (int *)0x0) {
+  if (hitsFound == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x984,ASSERT_TYPE_ASSERT,"(hitsFound)","%s");
@@ -6259,25 +6251,25 @@ PhysicsQuery_ImmediateGetClosestPointsAll
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x98b,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_GetClosestPoints(param_1,param_2,param_3,param_4,param_5,param_6,this);
+  Physics_GetClosestPoints(worldId,shape,point,rotation,radius,extendedData,this);
   uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-  if (param_8 < (int)uVar1) {
-    uVar1 = param_8;
+  if (maxNumHits < (int)uVar1) {
+    uVar1 = maxNumHits;
   }
-  uVar2 = 0;
-  *param_9 = uVar1;
+  index = 0;
+  *hitsFound = uVar1;
   if (0 < (int)uVar1) {
     do {
-      PhysicsQuery_ExtractHitData(param_3,param_5,this,uVar2,param_7 + (int)uVar2);
-      uVar2 = uVar2 + 1;
-    } while ((int)uVar2 < *param_9);
+      PhysicsQuery_ExtractHitData(point,radius,this,index,hits + (int)index);
+      index = index + 1;
+    } while ((int)index < *hitsFound);
   }
   return;
 }
@@ -6303,38 +6295,38 @@ PhysicsQuery_ImmediateGetClosestPointsAll
 
 bool __cdecl
 PhysicsQuery_ImmediateGetClosestPointsFree
-          (Physics_WorldId param_1,hknpShape *param_2,gentity_s *param_3,vec3_t *param_4,
-          vec4_t *param_5,float param_6,Physics_GetClosestPointsExtendedData *param_7)
+          (Physics_WorldId worldId,hknpShape *shape,gentity_s *ent,vec3_t *point,vec4_t *rotation,
+          float radius,Physics_GetClosestPointsExtendedData *extendedData)
 
 {
   bool bVar1;
-  G_PhysicsObject *pGVar2;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x99f,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9a0,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9a1,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar2 = G_PhysicsObject_Get(param_3);
-  if (pGVar2 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9a4,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateGetClosestPointsFree
-                    (param_1,param_2,(PhysicsObject *)pGVar2,param_4,param_5,param_6,param_7);
+                    (worldId,shape,(PhysicsObject *)physObj,point,rotation,radius,extendedData);
   return bVar1;
 }
 
@@ -6351,44 +6343,44 @@ PhysicsQuery_ImmediateGetClosestPointsFree
 
 bool __cdecl
 PhysicsQuery_ImmediateGetClosestPointsFree
-          (Physics_WorldId param_1,hknpShape *param_2,centity_t *param_3,LocalClientNum_t param_4,
-          vec3_t *param_5,vec4_t *param_6,float param_7,
-          Physics_GetClosestPointsExtendedData *param_8)
+          (Physics_WorldId worldId,hknpShape *shape,centity_t *ent,LocalClientNum_t localClientNum,
+          vec3_t *point,vec4_t *rotation,float radius,
+          Physics_GetClosestPointsExtendedData *extendedData)
 
 {
   bool bVar1;
-  CG_PhysicsObject *pCVar2;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9b0,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9b1,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9b2,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_3->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9b3,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar2 = CG_PhysicsObject_Get((int)(param_3->nextState).number,param_4);
-  if (pCVar2 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9b6,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateGetClosestPointsFree
-                    (param_1,param_2,(PhysicsObject *)pCVar2,param_5,param_6,param_7,param_8);
+                    (worldId,shape,(PhysicsObject *)physObj,point,rotation,radius,extendedData);
   return bVar1;
 }
 
@@ -6400,32 +6392,32 @@ PhysicsQuery_ImmediateGetClosestPointsFree
 
 bool __cdecl
 PhysicsQuery_ImmediateGetClosestPointsFree
-          (Physics_WorldId param_1,hknpShape *param_2,PhysicsObject *param_3,vec3_t *param_4,
-          vec4_t *param_5,float param_6,Physics_GetClosestPointsExtendedData *param_7)
+          (Physics_WorldId worldId,hknpShape *shape,PhysicsObject *physObj,vec3_t *point,
+          vec4_t *rotation,float radius,Physics_GetClosestPointsExtendedData *extendedData)
 
 {
   bool bVar1;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9c2,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9c3,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9c4,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   bVar1 = PhysicsQuery_ImmediateGetClosestPointsFree
-                    (param_1,param_2,param_3->physicsInstances[(int)param_1],param_4,param_5,param_6
-                     ,param_7);
+                    (worldId,shape,physObj->physicsInstances[(int)worldId],point,rotation,radius,
+                     extendedData);
   return bVar1;
 }
 
@@ -6441,8 +6433,8 @@ PhysicsQuery_ImmediateGetClosestPointsFree
 
 bool __cdecl
 PhysicsQuery_ImmediateGetClosestPointsFree
-          (Physics_WorldId param_1,hknpShape *param_2,uint param_3,vec3_t *param_4,vec4_t *param_5,
-          float param_6,Physics_GetClosestPointsExtendedData *param_7)
+          (Physics_WorldId worldId,hknpShape *shape,uint instanceId,vec3_t *point,vec4_t *rotation,
+          float radius,Physics_GetClosestPointsExtendedData *extendedData)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -6454,56 +6446,56 @@ PhysicsQuery_ImmediateGetClosestPointsFree
   float local_res8 [2];
   hknpShape *local_res10;
   
-  local_res10 = param_2;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res10 = shape;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9d5,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9d6,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9d7,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  local_res8[0] = param_4->v[0];
+  local_res8[0] = point->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_4->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_res8[0] = param_4->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_res8[0] = point->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_res8[0] = point->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9d8,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  local_res8[0] = param_5->v[0];
+  local_res8[0] = rotation->v[0];
   if (((((uint)local_res8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_res8[0] = param_5->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
-     ((local_res8[0] = param_5->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000 ||
-      (local_res8[0] = param_5->v[3], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)))) {
+      (local_res8[0] = rotation->v[1], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)) ||
+     ((local_res8[0] = rotation->v[2], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000 ||
+      (local_res8[0] = rotation->v[3], ((uint)local_res8[0] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9d9,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                        ,"%s");
   }
-  if (param_7 == (Physics_GetClosestPointsExtendedData *)0x0) {
+  if (extendedData == (Physics_GetClosestPointsExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9da,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_7->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x9db,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_3 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
     bVar1 = false;
   }
   else {
@@ -6515,14 +6507,14 @@ PhysicsQuery_ImmediateGetClosestPointsFree
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar2 = Physics_GetThreadId();
-    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_AnyQueryResults[(int)(uVar2 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x9e8,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_3);
+    uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
     iVar4 = 0;
     if (0 < (int)uVar2) {
       do {
@@ -6535,7 +6527,7 @@ PhysicsQuery_ImmediateGetClosestPointsFree
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -6544,7 +6536,7 @@ PhysicsQuery_ImmediateGetClosestPointsFree
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -6553,7 +6545,7 @@ PhysicsQuery_ImmediateGetClosestPointsFree
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -6562,10 +6554,10 @@ PhysicsQuery_ImmediateGetClosestPointsFree
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,param_1,param_3);
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,worldId,instanceId);
         Physics_GetClosestPoints
-                  (param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),local_res10,
-                   param_4,param_5,param_6,param_7,this);
+                  (worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),local_res10,point,
+                   rotation,radius,extendedData,this);
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)uVar2);
     }
@@ -6596,38 +6588,38 @@ PhysicsQuery_ImmediateGetClosestPointsFree
 
 void __cdecl
 PhysicsQuery_ImmediateGetClosestPointsWorst
-          (Physics_WorldId param_1,hknpShape *param_2,gentity_s *param_3,vec3_t *param_4,
-          vec4_t *param_5,float param_6,Physics_GetClosestPointsExtendedData *param_7,
-          PhysicsQuery_GetClosestPointsHit *param_8)
+          (Physics_WorldId worldId,hknpShape *shape,gentity_s *ent,vec3_t *point,vec4_t *rotation,
+          float radius,Physics_GetClosestPointsExtendedData *extendedData,
+          PhysicsQuery_GetClosestPointsHit *hit)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa02,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa03,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa04,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_3);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa07,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateGetClosestPointsWorst
-            (param_1,param_2,(PhysicsObject *)pGVar1,param_4,param_5,param_6,param_7,param_8);
+            (worldId,shape,(PhysicsObject *)physObj,point,rotation,radius,extendedData,hit);
   return;
 }
 
@@ -6644,43 +6636,43 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
 
 void __cdecl
 PhysicsQuery_ImmediateGetClosestPointsWorst
-          (Physics_WorldId param_1,hknpShape *param_2,centity_t *param_3,LocalClientNum_t param_4,
-          vec3_t *param_5,vec4_t *param_6,float param_7,
-          Physics_GetClosestPointsExtendedData *param_8,PhysicsQuery_GetClosestPointsHit *param_9)
+          (Physics_WorldId worldId,hknpShape *shape,centity_t *ent,LocalClientNum_t localClientNum,
+          vec3_t *point,vec4_t *rotation,float radius,
+          Physics_GetClosestPointsExtendedData *extendedData,PhysicsQuery_GetClosestPointsHit *hit)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa13,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa14,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa15,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_3->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa16,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_3->nextState).number,param_4);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa19,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateGetClosestPointsWorst
-            (param_1,param_2,(PhysicsObject *)pCVar1,param_5,param_6,param_7,param_8,param_9);
+            (worldId,shape,(PhysicsObject *)physObj,point,rotation,radius,extendedData,hit);
   return;
 }
 
@@ -6692,31 +6684,31 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
 
 void __cdecl
 PhysicsQuery_ImmediateGetClosestPointsWorst
-          (Physics_WorldId param_1,hknpShape *param_2,PhysicsObject *param_3,vec3_t *param_4,
-          vec4_t *param_5,float param_6,Physics_GetClosestPointsExtendedData *param_7,
-          PhysicsQuery_GetClosestPointsHit *param_8)
+          (Physics_WorldId worldId,hknpShape *shape,PhysicsObject *physObj,vec3_t *point,
+          vec4_t *rotation,float radius,Physics_GetClosestPointsExtendedData *extendedData,
+          PhysicsQuery_GetClosestPointsHit *hit)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa25,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa26,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa27,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateGetClosestPointsWorst
-            (param_1,param_2,param_3->physicsInstances[(int)param_1],param_4,param_5,param_6,param_7
-             ,param_8);
+            (worldId,shape,physObj->physicsInstances[(int)worldId],point,rotation,radius,
+             extendedData,hit);
   return;
 }
 
@@ -6732,9 +6724,9 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
 
 void __cdecl
 PhysicsQuery_ImmediateGetClosestPointsWorst
-          (Physics_WorldId param_1,hknpShape *param_2,uint param_3,vec3_t *param_4,vec4_t *param_5,
-          float param_6,Physics_GetClosestPointsExtendedData *param_7,
-          PhysicsQuery_GetClosestPointsHit *param_8)
+          (Physics_WorldId worldId,hknpShape *shape,uint instanceId,vec3_t *point,vec4_t *rotation,
+          float radius,Physics_GetClosestPointsExtendedData *extendedData,
+          PhysicsQuery_GetClosestPointsHit *hit)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -6745,59 +6737,59 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
   int iVar4;
   uint local_res18 [2];
   
-  local_res18[0] = param_3;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res18[0] = instanceId;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa36,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa37,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa38,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)point->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)point->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)point->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa39,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-     ((((uint)param_5->v[2] & 0x7f800000) == 0x7f800000 ||
-      (((uint)param_5->v[3] & 0x7f800000) == 0x7f800000)))) {
+  if (((((uint)rotation->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)rotation->v[1] & 0x7f800000) == 0x7f800000)) ||
+     ((((uint)rotation->v[2] & 0x7f800000) == 0x7f800000 ||
+      (((uint)rotation->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa3a,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                        ,"%s");
   }
-  if (param_7 == (Physics_GetClosestPointsExtendedData *)0x0) {
+  if (extendedData == (Physics_GetClosestPointsExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa3b,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_7->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa3c,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_8 == (PhysicsQuery_GetClosestPointsHit *)0x0) {
+  if (hit == (PhysicsQuery_GetClosestPointsHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa3d,ASSERT_TYPE_ASSERT,"(hit)","%s");
   }
-  if (param_3 != 0xffffffff) {
+  if (instanceId != 0xffffffff) {
     uVar1 = Physics_GetThreadId();
     if (0x1b < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -6806,14 +6798,14 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar1 = Physics_GetThreadId();
-    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_ClosestQueryResults[(int)(uVar1 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0xa4a,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_3);
+    uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
     uVar1 = local_res18[0];
     iVar4 = 0;
     if (0 < (int)uVar2) {
@@ -6825,7 +6817,7 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -6834,7 +6826,7 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -6843,7 +6835,7 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -6852,14 +6844,14 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res18,param_1,uVar1);
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res18,worldId,uVar1);
         Physics_GetClosestPoints
-                  (param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_2,param_4,
-                   param_5,param_6,param_7,this);
+                  (worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),shape,point,
+                   rotation,radius,extendedData,this);
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)uVar2);
     }
-    PhysicsQuery_ExtractHitData(param_4,param_6,this,0,param_8);
+    PhysicsQuery_ExtractHitData(point,radius,this,0,hit);
   }
   return;
 }
@@ -6885,39 +6877,39 @@ PhysicsQuery_ImmediateGetClosestPointsWorst
 
 void __cdecl
 PhysicsQuery_ImmediateGetClosestPointsAll
-          (Physics_WorldId param_1,hknpShape *param_2,gentity_s *param_3,vec3_t *param_4,
-          vec4_t *param_5,float param_6,Physics_GetClosestPointsExtendedData *param_7,
-          PhysicsQuery_GetClosestPointsHit *param_8,int param_9,int *param_10)
+          (Physics_WorldId worldId,hknpShape *shape,gentity_s *ent,vec3_t *point,vec4_t *rotation,
+          float radius,Physics_GetClosestPointsExtendedData *extendedData,
+          PhysicsQuery_GetClosestPointsHit *hits,int maxNumHits,int *hitsFound)
 
 {
-  G_PhysicsObject *pGVar1;
+  G_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa61,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa62,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa63,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar1 = G_PhysicsObject_Get(param_3);
-  if (pGVar1 == (G_PhysicsObject *)0x0) {
+  physObj = G_PhysicsObject_Get(ent);
+  if (physObj == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa66,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateGetClosestPointsAll
-            (param_1,param_2,(PhysicsObject *)pGVar1,param_4,param_5,param_6,param_7,param_8,param_9
-             ,param_10);
+            (worldId,shape,(PhysicsObject *)physObj,point,rotation,radius,extendedData,hits,
+             maxNumHits,hitsFound);
   return;
 }
 
@@ -6934,45 +6926,45 @@ PhysicsQuery_ImmediateGetClosestPointsAll
 
 void __cdecl
 PhysicsQuery_ImmediateGetClosestPointsAll
-          (Physics_WorldId param_1,hknpShape *param_2,centity_t *param_3,LocalClientNum_t param_4,
-          vec3_t *param_5,vec4_t *param_6,float param_7,
-          Physics_GetClosestPointsExtendedData *param_8,PhysicsQuery_GetClosestPointsHit *param_9,
-          int param_10,int *param_11)
+          (Physics_WorldId worldId,hknpShape *shape,centity_t *ent,LocalClientNum_t localClientNum,
+          vec3_t *point,vec4_t *rotation,float radius,
+          Physics_GetClosestPointsExtendedData *extendedData,PhysicsQuery_GetClosestPointsHit *hits,
+          int maxNumHits,int *hitsFound)
 
 {
-  CG_PhysicsObject *pCVar1;
+  CG_PhysicsObject *physObj;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa72,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa73,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (ent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa74,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_3->flags & 1) == 0) {
+  if ((ent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa75,ASSERT_TYPE_ASSERT,"(CENextValid( ent ))","%s");
   }
-  pCVar1 = CG_PhysicsObject_Get((int)(param_3->nextState).number,param_4);
-  if (pCVar1 == (CG_PhysicsObject *)0x0) {
+  physObj = CG_PhysicsObject_Get((int)(ent->nextState).number,localClientNum);
+  if (physObj == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa78,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateGetClosestPointsAll
-            (param_1,param_2,(PhysicsObject *)pCVar1,param_5,param_6,param_7,param_8,param_9,
-             param_10,param_11);
+            (worldId,shape,(PhysicsObject *)physObj,point,rotation,radius,extendedData,hits,
+             maxNumHits,hitsFound);
   return;
 }
 
@@ -6984,31 +6976,31 @@ PhysicsQuery_ImmediateGetClosestPointsAll
 
 void __cdecl
 PhysicsQuery_ImmediateGetClosestPointsAll
-          (Physics_WorldId param_1,hknpShape *param_2,PhysicsObject *param_3,vec3_t *param_4,
-          vec4_t *param_5,float param_6,Physics_GetClosestPointsExtendedData *param_7,
-          PhysicsQuery_GetClosestPointsHit *param_8,int param_9,int *param_10)
+          (Physics_WorldId worldId,hknpShape *shape,PhysicsObject *physObj,vec3_t *point,
+          vec4_t *rotation,float radius,Physics_GetClosestPointsExtendedData *extendedData,
+          PhysicsQuery_GetClosestPointsHit *hits,int maxNumHits,int *hitsFound)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa84,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa85,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (PhysicsObject *)0x0) {
+  if (physObj == (PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa86,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
   PhysicsQuery_ImmediateGetClosestPointsAll
-            (param_1,param_2,param_3->physicsInstances[(int)param_1],param_4,param_5,param_6,param_7
-             ,param_8,param_9,param_10);
+            (worldId,shape,physObj->physicsInstances[(int)worldId],point,rotation,radius,
+             extendedData,hits,maxNumHits,hitsFound);
   return;
 }
 
@@ -7018,25 +7010,25 @@ PhysicsQuery_ImmediateGetClosestPointsAll
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-BgHandler * __cdecl PhysicsQuery_GetHandlerFromWorldId(Physics_WorldId param_1)
+BgHandler * __cdecl PhysicsQuery_GetHandlerFromWorldId(Physics_WorldId worldId)
 
 {
-  LocalClientNum_t LVar1;
-  CgHandler *pCVar2;
+  LocalClientNum_t _localClientNum;
+  CgHandler *pCVar1;
   
-  if (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST) {
-    pCVar2 = (CgHandler *)GHandler::getHandler();
+  if (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST) {
+    pCVar1 = (CgHandler *)GHandler::getHandler();
   }
   else {
-    LVar1 = Physics_GetLocalClientForWorld(param_1);
-    pCVar2 = CgHandler::getHandler(LVar1);
+    _localClientNum = Physics_GetLocalClientForWorld(worldId);
+    pCVar1 = CgHandler::getHandler(_localClientNum);
   }
-  if (pCVar2 == (CgHandler *)0x0) {
+  if (pCVar1 == (CgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xa9f,ASSERT_TYPE_ASSERT,"(bgHandler)","%s");
   }
-  return (BgHandler *)pCVar2;
+  return (BgHandler *)pCVar1;
 }
 
 
@@ -7052,60 +7044,61 @@ BgHandler * __cdecl PhysicsQuery_GetHandlerFromWorldId(Physics_WorldId param_1)
 
 bool __cdecl
 PhysicsQuery_LegacyTraceCreateShape
-          (Physics_WorldId param_1,playerState_s *param_2,Bounds *param_3,int param_4,char *param_5,
-          bool param_6,hknpShape **param_7,hknpShape **param_8,hknpShape **param_9,
-          PhysicsQuery_ContextSettings *param_10)
+          (Physics_WorldId worldId,playerState_s *ps,Bounds *bounds,int locational,
+          char *shapeBuffers,bool vehicleTrace,hknpShape **shape,hknpShape **nonBrushShape,
+          hknpShape **paddedShape,PhysicsQuery_ContextSettings *contextSettings)
 
 {
   bool bVar1;
   hknpShape *phVar2;
-  int iVar3;
-  char *pcVar4;
-  float fVar5;
-  float fVar6;
+  int line;
+  char *expr;
+  float radius;
+  float halfHeight;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   vec3_t vStack_6c;
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_7 == (hknpShape **)0x0) {
+  if (shape == (hknpShape **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xaa6,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (param_8 == (hknpShape **)0x0) {
+  if (nonBrushShape == (hknpShape **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xaa7,ASSERT_TYPE_ASSERT,"(nonBrushShape)","%s");
   }
-  if (param_9 == (hknpShape **)0x0) {
+  if (paddedShape == (hknpShape **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xaa8,ASSERT_TYPE_ASSERT,"(paddedShape)","%s");
   }
-  if (param_3 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xaa9,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  if (param_4 != 0) {
+  if (locational != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xaab,ASSERT_TYPE_ASSERT,"(locational == qfalse)",
                        "%s\n\tCan\'t do locational shape traces - only locational ray-traces");
   }
   Sys_ProfBeginNamedEvent(0xffff6347,"PhysicsQuery_LegacyTraceCreateShape");
-  fVar5 = (param_3->halfSize).v[0];
-  fVar6 = (param_3->halfSize).v[2];
-  *param_7 = (hknpShape *)0x0;
-  *param_8 = (hknpShape *)0x0;
-  *param_9 = (hknpShape *)0x0;
-  if (((param_10 != (PhysicsQuery_ContextSettings *)0x0) && ((param_10->m_flags & 0x20) != 0)) ||
-     (param_6)) {
+  radius = (bounds->halfSize).v[0];
+  halfHeight = (bounds->halfSize).v[2];
+  *shape = (hknpShape *)0x0;
+  *nonBrushShape = (hknpShape *)0x0;
+  *paddedShape = (hknpShape *)0x0;
+  if (((contextSettings != (PhysicsQuery_ContextSettings *)0x0) &&
+      ((contextSettings->m_flags & 0x20) != 0)) || (vehicleTrace)) {
     phVar2 = Physics_CreateShapeCapsuleUpAxis
-                       (param_1,&param_3->midPoint,fVar6 - fVar5,fVar5,param_5,0x1b0,Temporary);
-    *param_7 = phVar2;
+                       (worldId,&bounds->midPoint,halfHeight - radius,radius,shapeBuffers,0x1b0,
+                        Temporary);
+    *shape = phVar2;
     if (phVar2 != (hknpShape *)0x0) {
       Sys_ProfEndNamedEvent();
       return false;
@@ -7114,16 +7107,19 @@ PhysicsQuery_LegacyTraceCreateShape
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xaca,ASSERT_TYPE_ASSERT,"(*shape)","%s");
   }
-  if (((param_10 == (PhysicsQuery_ContextSettings *)0x0) || ((param_10->m_flags & 2) == 0)) &&
-     ((bVar1 = BG_UsingNewPlayerCollision(), bVar1 && (param_2 != (playerState_s *)0x0)))) {
-    if ((param_10 == (PhysicsQuery_ContextSettings *)0x0) || ((param_10->m_flags & 1) == 0)) {
-      local_78._0_8_ = *(undefined8 *)&param_3->midPoint;
-      unique0x100002f2 = *(undefined8 *)((longlong)&param_3->midPoint + 8);
-      vStack_6c._4_8_ = *(undefined8 *)((longlong)&param_3->halfSize + 4);
+  if (((contextSettings == (PhysicsQuery_ContextSettings *)0x0) ||
+      ((contextSettings->m_flags & 2) == 0)) &&
+     ((bVar1 = BG_UsingNewPlayerCollision(), bVar1 && (ps != (playerState_s *)0x0)))) {
+    if ((contextSettings == (PhysicsQuery_ContextSettings *)0x0) ||
+       ((contextSettings->m_flags & 1) == 0)) {
+      local_78._0_8_ = *(undefined8 *)&bounds->midPoint;
+      unique0x100002f2 = *(undefined8 *)((longlong)&bounds->midPoint + 8);
+      vStack_6c._4_8_ = *(undefined8 *)((longlong)&bounds->halfSize + 4);
       BG_PlayerCollision_AdjustCapsuleBoundsForStickSystem((Bounds *)&local_78._s_1);
       phVar2 = Physics_CreateShapeCapsuleUpAxis
-                         (param_1,&local_78,vStack_6c.v[2],vStack_6c.v[0],param_5,0x1b0,Temporary);
-      *param_7 = phVar2;
+                         (worldId,&local_78,vStack_6c.v[2],vStack_6c.v[0],shapeBuffers,0x1b0,
+                          Temporary);
+      *shape = phVar2;
       if (phVar2 != (hknpShape *)0x0) {
         Sys_ProfEndNamedEvent();
         return false;
@@ -7132,39 +7128,41 @@ PhysicsQuery_LegacyTraceCreateShape
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0xae6,ASSERT_TYPE_ASSERT,"(*shape)","%s");
     }
-    phVar2 = Physics_CreateShapeCylinder(&param_3->midPoint,fVar6,fVar5,0x10,true);
-    *param_7 = phVar2;
+    phVar2 = Physics_CreateShapeCylinder(&bounds->midPoint,halfHeight,radius,0x10,true);
+    *shape = phVar2;
     if (phVar2 == (hknpShape *)0x0) {
-      iVar3 = 0xada;
-      pcVar4 = "(*shape)";
+      line = 0xada;
+      expr = "(*shape)";
       goto LAB_140f0020d;
     }
   }
   else {
     phVar2 = Physics_CreateShapeCapsuleUpAxis
-                       (param_1,&param_3->midPoint,fVar6 - fVar5,fVar5,param_5,0x1b0,Temporary);
-    *param_8 = phVar2;
-    phVar2 = Physics_CreateShapeCylinder(&param_3->midPoint,fVar6,fVar5,0x10,true);
-    *param_7 = phVar2;
-    phVar2 = Physics_CreateShapeCylinder(&param_3->midPoint,fVar6 + 0.125,fVar5 + 0.125,0x10,true);
-    *param_9 = phVar2;
-    if (*param_8 == (hknpShape *)0x0) {
+                       (worldId,&bounds->midPoint,halfHeight - radius,radius,shapeBuffers,0x1b0,
+                        Temporary);
+    *nonBrushShape = phVar2;
+    phVar2 = Physics_CreateShapeCylinder(&bounds->midPoint,halfHeight,radius,0x10,true);
+    *shape = phVar2;
+    phVar2 = Physics_CreateShapeCylinder
+                       (&bounds->midPoint,halfHeight + 0.125,radius + 0.125,0x10,true);
+    *paddedShape = phVar2;
+    if (*nonBrushShape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0xaf1,ASSERT_TYPE_ASSERT,"(*nonBrushShape)","%s");
     }
-    if (*param_7 == (hknpShape *)0x0) {
+    if (*shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0xaf2,ASSERT_TYPE_ASSERT,"(*shape)","%s");
     }
-    if (*param_9 == (hknpShape *)0x0) {
-      iVar3 = 0xaf3;
-      pcVar4 = "(*paddedShape)";
+    if (*paddedShape == (hknpShape *)0x0) {
+      line = 0xaf3;
+      expr = "(*paddedShape)";
 LAB_140f0020d:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
-                         ,iVar3,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+                         ,line,ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
   Sys_ProfEndNamedEvent();
@@ -7178,31 +7176,32 @@ LAB_140f0020d:
 
 void __cdecl
 PhysicsQuery_LegacyTraceReleaseShapes
-          (Physics_WorldId param_1,bool param_2,hknpShape **param_3,hknpShape **param_4)
+          (Physics_WorldId worldId,bool baseShapeNeedsRelease,hknpShape **shape,
+          hknpShape **paddedShape)
 
 {
-  bool bVar1;
-  uint uVar2;
+  bool finalReference;
+  uint threadId;
   
-  if (param_3 == (hknpShape **)0x0) {
+  if (shape == (hknpShape **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xafc,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (param_4 == (hknpShape **)0x0) {
+  if (paddedShape == (hknpShape **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xafd,ASSERT_TYPE_ASSERT,"(paddedShape)","%s");
   }
-  uVar2 = Physics_GetThreadId();
-  bVar1 = Physics_IsShapeCacheDisabled(uVar2);
-  if (*param_4 != (hknpShape *)0x0) {
-    Physics_ReleaseShape(param_1,*param_4,bVar1);
-    *param_4 = (hknpShape *)0x0;
+  threadId = Physics_GetThreadId();
+  finalReference = Physics_IsShapeCacheDisabled(threadId);
+  if (*paddedShape != (hknpShape *)0x0) {
+    Physics_ReleaseShape(worldId,*paddedShape,finalReference);
+    *paddedShape = (hknpShape *)0x0;
   }
-  if ((*param_3 != (hknpShape *)0x0) && (param_2)) {
-    Physics_ReleaseShape(param_1,*param_3,bVar1);
-    *param_3 = (hknpShape *)0x0;
+  if ((*shape != (hknpShape *)0x0) && (baseShapeNeedsRelease)) {
+    Physics_ReleaseShape(worldId,*shape,finalReference);
+    *shape = (hknpShape *)0x0;
   }
   return;
 }
@@ -7215,19 +7214,19 @@ PhysicsQuery_LegacyTraceReleaseShapes
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl PhysicsQuery_MoverUpAnglesToQuat(playerState_s *param_1,vec4_t *param_2)
+bool __cdecl PhysicsQuery_MoverUpAnglesToQuat(playerState_s *ps,vec4_t *outQuat)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb12,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = BGMovingPlatformPS::IsNewRockingMoverCollisionEnabled();
   if (bVar1) {
-    AnglesToQuat(&(param_1->movingPlatforms).m_moverUpAngles,param_2);
+    AnglesToQuat(&(ps->movingPlatforms).m_moverUpAngles,outQuat);
     return true;
   }
   return false;
@@ -7246,7 +7245,7 @@ bool __cdecl PhysicsQuery_MoverUpAnglesToQuat(playerState_s *param_1,vec4_t *par
 
 void __cdecl
 PhysicsQuery_LegacyTraceBuildTraceQuat
-          (Physics_WorldId param_1,playerState_s *param_2,vec4_t *param_3,bool param_4)
+          (Physics_WorldId worldId,playerState_s *ps,vec4_t *outQuat,bool vehicleTrace)
 
 {
   bool bVar1;
@@ -7258,41 +7257,40 @@ PhysicsQuery_LegacyTraceBuildTraceQuat
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_78;
-  if ((param_2 != (playerState_s *)0x0) && (!param_4)) {
-    bVar1 = PhysicsQuery_MoverUpAnglesToQuat(param_2,param_3);
+  if ((ps != (playerState_s *)0x0) && (!vehicleTrace)) {
+    bVar1 = PhysicsQuery_MoverUpAnglesToQuat(ps,outQuat);
     if (bVar1) {
       return;
     }
-    iVar2 = WorldUpReferenceFrame::HasValidWorldUpInPs(param_2);
+    iVar2 = WorldUpReferenceFrame::HasValidWorldUpInPs(ps);
     if (iVar2 != 0) {
-      pBVar3 = PhysicsQuery_GetHandlerFromWorldId(param_1);
-      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_48,param_2,pBVar3);
-      param_3->v[0] = 0.0;
-      param_3->v[1] = 0.0;
-      param_3->v[2] = 0.0;
-      param_3->v[3] = 1.0;
-      WorldUpReferenceFrame::ApplyReferenceFrameToQuat(&local_48,param_3);
+      pBVar3 = PhysicsQuery_GetHandlerFromWorldId(worldId);
+      WorldUpReferenceFrame::WorldUpReferenceFrame(&local_48,ps,pBVar3);
+      outQuat->v[0] = 0.0;
+      outQuat->v[1] = 0.0;
+      outQuat->v[2] = 0.0;
+      outQuat->v[3] = 1.0;
+      WorldUpReferenceFrame::ApplyReferenceFrameToQuat(&local_48,outQuat);
       return;
     }
     bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&param_2->otherFlags,ACTIVE,0xe);
-    if ((bVar1) && (iVar2 = BGMovingPlatforms::IsOnMovingPlatform(param_2), iVar2 != 0)) {
-      pBVar3 = PhysicsQuery_GetHandlerFromWorldId(param_1);
-      (**(code **)((longlong)*pBVar3 + 0x10))
-                (pBVar3,(param_2->movingPlatforms).m_movingPlatformEntity);
+            TestFlagInternal(&ps->otherFlags,ACTIVE,0xe);
+    if ((bVar1) && (iVar2 = BGMovingPlatforms::IsOnMovingPlatform(ps), iVar2 != 0)) {
+      pBVar3 = PhysicsQuery_GetHandlerFromWorldId(worldId);
+      (**(code **)((longlong)*pBVar3 + 0x10))(pBVar3,(ps->movingPlatforms).m_movingPlatformEntity);
       bVar1 = Com_GameMode_SupportsFeature(PLAYER_FIX_SCRIPTMOVER_TRACE_ORIENTATION);
       if (bVar1) {
-        BGMovingPlatforms::GetBestPlatformUp(param_2,&local_58,(vec3_t *)0x0,param_3);
+        BGMovingPlatforms::GetBestPlatformUp(ps,&local_58,(vec3_t *)0x0,outQuat);
         return;
       }
-      AnglesToQuat(&local_58,param_3);
+      AnglesToQuat(&local_58,outQuat);
       return;
     }
   }
-  param_3->v[0] = 0.0;
-  param_3->v[1] = 0.0;
-  param_3->v[2] = 0.0;
-  param_3->v[3] = 1.0;
+  outQuat->v[0] = 0.0;
+  outQuat->v[1] = 0.0;
+  outQuat->v[2] = 0.0;
+  outQuat->v[3] = 1.0;
   return;
 }
 
@@ -7306,32 +7304,34 @@ PhysicsQuery_LegacyTraceBuildTraceQuat
 
 void __cdecl
 PhysicsQuery_LegacyTraceProcessAllSolid
-          (Physics_WorldId param_1,trace_t *param_2,vec4_t *param_3,int param_4,int param_5,
-          hknpShape *param_6,Physics_QueryPhaseSelection param_7,hknpShape *param_8,vec3_t *param_9)
+          (Physics_WorldId worldId,trace_t *results,vec4_t *quat,int legacyEntryId,int contentMask,
+          hknpShape *nonBrushShape,Physics_QueryPhaseSelection phaseSelection,hknpShape *shape,
+          vec3_t *end)
 
 {
-  HavokPhysics_CollisionQueryResult *pHVar1;
-  bool bVar2;
-  uint uVar3;
-  float fVar4;
+  HavokPhysics_CollisionQueryResult *result;
+  bool bVar1;
+  uint bodyId;
+  float maxDistance;
   Physics_GetClosestPointsExtendedData local_58;
   
-  if (param_2->startsolid != false) {
+  if (results->startsolid != false) {
     local_58.simplify = false;
     local_58.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
-    fVar4 = 0.0;
+    maxDistance = 0.0;
     local_58.collisionBuffer = 0.0;
-    local_58.contents = param_5;
-    local_58.nonBrushShape = param_6;
-    local_58.phaseSelection = param_7;
-    HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[param_4],true);
-    pHVar1 = s_PhysicsQuery_LegacyQueryResults[param_4];
-    uVar3 = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId
-                      (s_PhysicsQuery_LegacyTraceResults[param_4],0);
-    Physics_GetClosestPoints(param_1,uVar3,param_8,param_9,param_3,fVar4,&local_58,pHVar1);
-    bVar2 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyQueryResults[param_4]);
-    if (bVar2) {
-      param_2->allsolid = true;
+    local_58.contents = contentMask;
+    local_58.nonBrushShape = nonBrushShape;
+    local_58.phaseSelection = phaseSelection;
+    HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[legacyEntryId],true);
+    result = s_PhysicsQuery_LegacyQueryResults[legacyEntryId];
+    bodyId = HavokPhysics_CollisionQueryResult::GetShapecastHitBodyId
+                       (s_PhysicsQuery_LegacyTraceResults[legacyEntryId],0);
+    Physics_GetClosestPoints(worldId,bodyId,shape,end,quat,maxDistance,&local_58,result);
+    bVar1 = HavokPhysics_CollisionQueryResult::HasHit
+                      (s_PhysicsQuery_LegacyQueryResults[legacyEntryId]);
+    if (bVar1) {
+      results->allsolid = true;
     }
   }
   return;
@@ -7349,9 +7349,9 @@ PhysicsQuery_LegacyTraceProcessAllSolid
 
 void __cdecl
 PhysicsQuery_ImmediateGetClosestPointsAll
-          (Physics_WorldId param_1,hknpShape *param_2,uint param_3,vec3_t *param_4,vec4_t *param_5,
-          float param_6,Physics_GetClosestPointsExtendedData *param_7,
-          PhysicsQuery_GetClosestPointsHit *param_8,int param_9,int *param_10)
+          (Physics_WorldId worldId,hknpShape *shape,uint instanceId,vec3_t *point,vec4_t *rotation,
+          float radius,Physics_GetClosestPointsExtendedData *extendedData,
+          PhysicsQuery_GetClosestPointsHit *hits,int maxNumHits,int *hitsFound)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -7362,69 +7362,69 @@ PhysicsQuery_ImmediateGetClosestPointsAll
   int iVar4;
   uint local_res18 [2];
   
-  local_res18[0] = param_3;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  local_res18[0] = instanceId;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb70,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb71,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (hknpShape *)0x0) {
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb72,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)point->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)point->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)point->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb73,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( point )[0] ) && !IS_NAN( ( point )[1] ) && !IS_NAN( ( point )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-     ((((uint)param_5->v[2] & 0x7f800000) == 0x7f800000 ||
-      (((uint)param_5->v[3] & 0x7f800000) == 0x7f800000)))) {
+  if (((((uint)rotation->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)rotation->v[1] & 0x7f800000) == 0x7f800000)) ||
+     ((((uint)rotation->v[2] & 0x7f800000) == 0x7f800000 ||
+      (((uint)rotation->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb74,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( rotation )[0] ) && !IS_NAN( ( rotation )[1] ) && !IS_NAN( ( rotation )[2] ) && !IS_NAN( ( rotation )[3] ) )"
                        ,"%s");
   }
-  if (param_7 == (Physics_GetClosestPointsExtendedData *)0x0) {
+  if (extendedData == (Physics_GetClosestPointsExtendedData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb75,ASSERT_TYPE_ASSERT,"(extendedData)","%s");
   }
-  if (param_7->contents == 0) {
+  if (extendedData->contents == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb76,ASSERT_TYPE_ASSERT,"(extendedData->contents != 0)","%s");
   }
-  if (param_8 == (PhysicsQuery_GetClosestPointsHit *)0x0) {
+  if (hits == (PhysicsQuery_GetClosestPointsHit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb77,ASSERT_TYPE_ASSERT,"(hits)","%s");
   }
-  if (param_9 < 1) {
+  if (maxNumHits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb78,ASSERT_TYPE_ASSERT,"(maxNumHits > 0)","%s");
   }
-  if (param_10 == (int *)0x0) {
+  if (hitsFound == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb79,ASSERT_TYPE_ASSERT,"(hitsFound)","%s");
   }
-  if (param_3 != 0xffffffff) {
+  if (instanceId != 0xffffffff) {
     uVar1 = Physics_GetThreadId();
     if (0x1b < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -7433,14 +7433,14 @@ PhysicsQuery_ImmediateGetClosestPointsAll
                          "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
     }
     uVar1 = Physics_GetThreadId();
-    this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + param_1 * 0x1c)];
+    this = s_PhysicsQuery_AllQueryResults[(int)(uVar1 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0xb86,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_3);
+    uVar2 = Physics_GetNumRigidBodys(worldId,instanceId);
     uVar1 = local_res18[0];
     iVar4 = 0;
     if (0 < (int)uVar2) {
@@ -7452,7 +7452,7 @@ PhysicsQuery_ImmediateGetClosestPointsAll
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -7461,7 +7461,7 @@ PhysicsQuery_ImmediateGetClosestPointsAll
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -7470,7 +7470,7 @@ PhysicsQuery_ImmediateGetClosestPointsAll
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -7479,24 +7479,24 @@ PhysicsQuery_ImmediateGetClosestPointsAll
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res18,param_1,uVar1);
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res18,worldId,uVar1);
         Physics_GetClosestPoints
-                  (param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_2,param_4,
-                   param_5,param_6,param_7,this);
+                  (worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),shape,point,
+                   rotation,radius,extendedData,this);
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)uVar2);
     }
     uVar2 = 0;
     uVar1 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-    if (param_9 < (int)uVar1) {
-      uVar1 = param_9;
+    if (maxNumHits < (int)uVar1) {
+      uVar1 = maxNumHits;
     }
-    *param_10 = uVar1;
+    *hitsFound = uVar1;
     if (0 < (int)uVar1) {
       do {
-        PhysicsQuery_ExtractHitData(param_4,param_6,this,uVar2,param_8 + (int)uVar2);
+        PhysicsQuery_ExtractHitData(point,radius,this,uVar2,hits + (int)uVar2);
         uVar2 = uVar2 + 1;
-      } while ((int)uVar2 < *param_10);
+      } while ((int)uVar2 < *hitsFound);
     }
   }
   return;
@@ -7509,12 +7509,12 @@ PhysicsQuery_ImmediateGetClosestPointsAll
 
 void __cdecl
 PhysicsQuery_TriggerAABBBroadphaseQuery
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,int param_4,
-          PhysicsQuery_Collected<unsigned_short> *param_5,
-          PhysicsQuery_Collected<unsigned_int> *param_6)
+          (Physics_WorldId worldId,vec3_t *aabbMin,vec3_t *aabbMax,int contents,
+          PhysicsQuery_Collected<unsigned_short> *collectedEnts,
+          PhysicsQuery_Collected<unsigned_int> *collectedScriptables)
 
 {
-  if ((param_4 & 0x40440008U) != param_4) {
+  if ((contents & 0x40440008U) != contents) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xb9e,ASSERT_TYPE_ASSERT,
@@ -7522,9 +7522,11 @@ PhysicsQuery_TriggerAABBBroadphaseQuery
     ;
   }
   PhysicsQuery_ImmediateAABBBroadphaseQuery
-            (param_1,param_2,param_3,param_4,0,(int *)0x0,param_5,param_6,false);
+            (worldId,aabbMin,aabbMax,contents,0,(int *)0x0,collectedEnts,collectedScriptables,false)
+  ;
   G_Trigger_MathTriggerAABBQuery
-            (param_2,param_3,param_4,param_5->countMax,&param_5->count,param_5->ids);
+            (aabbMin,aabbMax,contents,collectedEnts->countMax,&collectedEnts->count,
+             collectedEnts->ids);
   return;
 }
 
@@ -7543,30 +7545,31 @@ PhysicsQuery_TriggerAABBBroadphaseQuery
 
 void __cdecl
 PhysicsQuery_LegacyTraceSkipEntities_Internal
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,int param_8,int param_9,int param_10,uchar *param_11,
-          Physics_QueryPhaseSelection param_12,int param_13,bool param_14)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int skipEntityCount,int skipChildren,int contentMask,int locational,
+          uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection,int ignoreRefs,
+          bool detectInsideRaycasts)
 
 {
   HavokPhysics_CollisionQueryResult *this;
-  Bounds *pBVar1;
-  int *piVar2;
-  Physics_QueryPhaseSelection PVar3;
-  bool bVar4;
-  bool bVar5;
-  uint uVar6;
-  undefined4 uVar7;
-  uint uVar8;
-  int iVar9;
-  int iVar10;
+  Bounds *shape;
+  int *piVar1;
+  Physics_QueryPhaseSelection phaseSelection_00;
+  bool bVar2;
+  bool finalReference;
+  uint uVar3;
+  undefined4 uVar4;
+  uint uVar5;
+  int iVar6;
+  int iVar7;
   hkMonitorStream *this_00;
-  int iVar11;
-  hknpShape *phVar12;
-  longlong lVar13;
-  uchar *puVar14;
-  int iVar15;
-  float fVar16;
-  float fVar17;
+  int iVar8;
+  hknpShape *phVar9;
+  longlong lVar10;
+  uchar *puVar11;
+  int iVar12;
+  float fVar13;
+  float maxDistance;
   hknpShape *local_d8;
   Physics_QueryPointExtendedData local_d0;
   undefined1 local_b0 [16];
@@ -7587,248 +7590,245 @@ PhysicsQuery_LegacyTraceSkipEntities_Internal
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtLegacyQuery: PhysicsQuery_LegacyTrace");
   }
-  iVar15 = param_7;
+  iVar12 = skipEntityCount;
   local_60 = this_00;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xbad,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xbae,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (trace_t *)0x0) {
+  if (results == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xbaf,ASSERT_TYPE_ASSERT,"(results)","%s");
   }
-  if (param_5 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xbb0,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  phVar12 = (hknpShape *)(longlong)param_7;
-  if ((param_6 == (int *)0x0) && (param_7 != 0)) {
+  phVar9 = (hknpShape *)(longlong)skipEntityCount;
+  if ((skipEntities == (int *)0x0) && (skipEntityCount != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xbb1,ASSERT_TYPE_ASSERT,"(skipEntities || skipEntityCount == 0)","%s");
   }
-  uVar6 = Physics_GetThreadId();
-  if (0x1b < uVar6) {
+  uVar3 = Physics_GetThreadId();
+  if (0x1b < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xbb3,ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  uVar6 = Physics_GetThreadId();
-  iVar11 = uVar6 + param_1 * 0x1c;
-  param_7 = iVar11;
-  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar11]);
-  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[iVar11],true);
-  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar11],true);
-  HavokPhysics_IgnoreBodies::SetIgnoreRefs(s_PhysicsQuery_LegacyIgnoreBodies[iVar11],param_13);
-  piVar2 = param_6;
-  lVar13 = 0;
+  uVar3 = Physics_GetThreadId();
+  iVar8 = uVar3 + worldId * 0x1c;
+  skipEntityCount = iVar8;
+  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar8]);
+  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[iVar8],true);
+  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar8],true);
+  HavokPhysics_IgnoreBodies::SetIgnoreRefs(s_PhysicsQuery_LegacyIgnoreBodies[iVar8],ignoreRefs);
+  piVar1 = skipEntities;
+  lVar10 = 0;
   local_70 = (Physics_DetailHitData *)0x0;
-  local_d8 = phVar12;
-  if (0 < iVar15) {
+  local_d8 = phVar9;
+  if (0 < iVar12) {
     do {
-      if (s_PhysicsQuery_LegacyIgnoreBodies[iVar11] == (HavokPhysics_IgnoreBodies *)0x0) {
+      if (s_PhysicsQuery_LegacyIgnoreBodies[iVar8] == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
       }
-      if (-1 < piVar2[lVar13]) {
+      if (-1 < piVar1[lVar10]) {
         HavokPhysics_IgnoreBodies::AddIgnoreEntity
-                  (s_PhysicsQuery_LegacyIgnoreBodies[iVar11],piVar2[lVar13],true,param_8 == 1,false,
-                   true,false);
-        phVar12 = local_d8;
+                  (s_PhysicsQuery_LegacyIgnoreBodies[iVar8],piVar1[lVar10],true,skipChildren == 1,
+                   false,true,false);
+        phVar9 = local_d8;
       }
-      lVar13 = lVar13 + 1;
+      lVar10 = lVar10 + 1;
       this_00 = local_78;
-    } while (lVar13 < (longlong)phVar12);
+    } while (lVar10 < (longlong)phVar9);
   }
-  puVar14 = param_11;
-  fVar17 = 0.0;
-  if (((param_5->halfSize).v[2] == 0.0) || ((param_5->halfSize).v[0] == 0.0)) {
-    if ((param_4->v[0] == param_3->v[0]) &&
-       ((param_4->v[1] == param_3->v[1] && (param_4->v[2] == param_3->v[2])))) {
+  puVar11 = priorityMap;
+  maxDistance = 0.0;
+  if (((bounds->halfSize).v[2] == 0.0) || ((bounds->halfSize).v[0] == 0.0)) {
+    if ((end->v[0] == start->v[0]) && ((end->v[1] == start->v[1] && (end->v[2] == start->v[2])))) {
       local_d0.simplify = false;
       local_d0.collisionBuffer = 0.0;
-      if ((param_10 == 0) || (param_11 == (uchar *)0x0)) {
+      if ((locational == 0) || (priorityMap == (uchar *)0x0)) {
         local_d0.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
-        local_d0.contents = param_9;
+        local_d0.contents = contentMask;
       }
       else {
         local_d0.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
-        local_d0.contents = param_9 & 0xfdffbfff;
+        local_d0.contents = contentMask & 0xfdffbfff;
       }
-      local_d0.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-      local_d0.phaseSelection = param_12;
-      Physics_QueryPoint(param_1,param_3,0.0,&local_d0,s_PhysicsQuery_LegacyQueryResults[iVar11]);
-      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar11],param_2);
+      local_d0.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar8];
+      local_d0.phaseSelection = phaseSelection;
+      Physics_QueryPoint(worldId,start,0.0,&local_d0,s_PhysicsQuery_LegacyQueryResults[iVar8]);
+      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar8],results);
     }
     else {
-      if ((param_10 != 0) && (param_11 != (uchar *)0x0)) {
-        Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar11],param_11);
+      if ((locational != 0) && (priorityMap != (uchar *)0x0)) {
+        Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar8],priorityMap);
       }
-      uVar6 = param_9;
+      uVar3 = contentMask;
       local_90 = (hknpShape *)CONCAT62(local_90._2_6_,0x100);
-      local_b0._0_4_ = param_9;
-      local_b0._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-      if ((param_10 == 0) ||
-         (local_a0 = (HavokPhysics_IgnoreBodies *)((ulonglong)(uint)fVar17 << 0x20),
-         puVar14 == (uchar *)0x0)) {
-        local_a0 = (HavokPhysics_IgnoreBodies *)CONCAT44(fVar17,1);
+      local_b0._0_4_ = contentMask;
+      local_b0._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar8];
+      if ((locational == 0) ||
+         (local_a0 = (HavokPhysics_IgnoreBodies *)((ulonglong)(uint)maxDistance << 0x20),
+         puVar11 == (uchar *)0x0)) {
+        local_a0 = (HavokPhysics_IgnoreBodies *)CONCAT44(maxDistance,1);
       }
-      uVar7 = 1;
-      if (param_14 != false) {
-        uVar7 = 2;
+      uVar4 = 1;
+      if (detectInsideRaycasts != false) {
+        uVar4 = 2;
       }
-      local_98 = (hknpShape *)CONCAT44(uVar7,param_12);
-      Physics_Raycast(param_1,param_3,param_4,(Physics_RaycastExtendedData *)local_b0,
-                      s_PhysicsQuery_LegacyTraceResults[iVar11]);
-      if ((param_10 != 0) && (puVar14 != (uchar *)0x0)) {
+      local_98 = (hknpShape *)CONCAT44(uVar4,phaseSelection);
+      Physics_Raycast(worldId,start,end,(Physics_RaycastExtendedData *)local_b0,
+                      s_PhysicsQuery_LegacyTraceResults[iVar8]);
+      if ((locational != 0) && (puVar11 != (uchar *)0x0)) {
         local_d0.simplify = false;
-        local_d0.contents = uVar6 & 0x2004000;
-        local_d0.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-        iVar15 = 0;
+        local_d0.contents = uVar3 & 0x2004000;
+        local_d0.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar8];
+        iVar12 = 0;
         local_d0.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
-        local_d0.phaseSelection = param_12;
-        local_d0.collisionBuffer = fVar17;
-        HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryAllResults[iVar11],true);
-        Physics_QueryPoint(param_1,param_3,0.0,&local_d0,
-                           s_PhysicsQuery_LegacyQueryAllResults[iVar11]);
-        uVar8 = HavokPhysics_CollisionQueryResult::GetNumHits
-                          (s_PhysicsQuery_LegacyQueryAllResults[iVar11]);
-        uVar6 = param_9;
-        if (0 < (int)uVar8) {
+        local_d0.phaseSelection = phaseSelection;
+        local_d0.collisionBuffer = maxDistance;
+        HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryAllResults[iVar8],true);
+        Physics_QueryPoint(worldId,start,0.0,&local_d0,s_PhysicsQuery_LegacyQueryAllResults[iVar8]);
+        uVar5 = HavokPhysics_CollisionQueryResult::GetNumHits
+                          (s_PhysicsQuery_LegacyQueryAllResults[iVar8]);
+        uVar3 = contentMask;
+        if (0 < (int)uVar5) {
           do {
-            bVar4 = HavokPhysics_CollisionQueryResult::HasHit
-                              (s_PhysicsQuery_LegacyTraceResults[iVar11]);
-            if (bVar4) {
-              this = s_PhysicsQuery_LegacyTraceResults[iVar11];
-              iVar9 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef
-                                (s_PhysicsQuery_LegacyQueryAllResults[iVar11],iVar15);
-              iVar10 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(this,0);
-              if (iVar10 != iVar9) goto LAB_140f02d24;
+            bVar2 = HavokPhysics_CollisionQueryResult::HasHit
+                              (s_PhysicsQuery_LegacyTraceResults[iVar8]);
+            if (bVar2) {
+              this = s_PhysicsQuery_LegacyTraceResults[iVar8];
+              iVar6 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef
+                                (s_PhysicsQuery_LegacyQueryAllResults[iVar8],iVar12);
+              iVar7 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(this,0);
+              if (iVar7 != iVar6) goto LAB_140f02d24;
             }
             else {
 LAB_140f02d24:
               HavokPhysics_CollisionQueryResult::AddQueryPointHitAsRaycastHit
-                        (s_PhysicsQuery_LegacyTraceResults[iVar11],param_1,
-                         s_PhysicsQuery_LegacyQueryAllResults[iVar11],iVar15,param_3,param_4,
+                        (s_PhysicsQuery_LegacyTraceResults[iVar8],worldId,
+                         s_PhysicsQuery_LegacyQueryAllResults[iVar8],iVar12,start,end,
                          (Physics_RaycastExtendedData *)local_b0);
             }
-            iVar15 = iVar15 + 1;
+            iVar12 = iVar12 + 1;
             this_00 = local_78;
-            puVar14 = param_11;
-            uVar6 = param_9;
-          } while (iVar15 < (int)uVar8);
+            puVar11 = priorityMap;
+            uVar3 = contentMask;
+          } while (iVar12 < (int)uVar5);
         }
       }
-      bVar4 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyTraceResults[iVar11]);
-      if ((bVar4) &&
-         (fVar16 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
-                             (s_PhysicsQuery_LegacyTraceResults[iVar11],0), fVar16 <= fVar17)) {
+      bVar2 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyTraceResults[iVar8]);
+      if ((bVar2) &&
+         (fVar13 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
+                             (s_PhysicsQuery_LegacyTraceResults[iVar8],0), fVar13 <= maxDistance)) {
         local_d0.simplify = false;
         local_d0.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
-        if ((param_10 == 0) || (puVar14 == (uchar *)0x0)) {
+        if ((locational == 0) || (puVar11 == (uchar *)0x0)) {
           local_d0.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
         }
         else {
-          uVar6 = uVar6 & 0xfdffbfff;
+          uVar3 = uVar3 & 0xfdffbfff;
           local_d0.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
         }
-        local_d0.phaseSelection = param_12;
-        local_d0.contents = uVar6;
-        local_d0.collisionBuffer = fVar17;
-        uVar6 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
-                          (s_PhysicsQuery_LegacyTraceResults[iVar11],0);
-        if ((uVar6 & 0xffffff) == 0xffffff) {
+        local_d0.phaseSelection = phaseSelection;
+        local_d0.contents = uVar3;
+        local_d0.collisionBuffer = maxDistance;
+        uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
+                          (s_PhysicsQuery_LegacyTraceResults[iVar8],0);
+        if ((uVar3 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                              ,0xc54,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( hitBodyId ))",
                              "%s");
         }
-        Physics_QueryPoint(param_1,uVar6,param_3,fVar17,&local_d0,
-                           s_PhysicsQuery_LegacyQueryResults[iVar11]);
+        Physics_QueryPoint(worldId,uVar3,start,maxDistance,&local_d0,
+                           s_PhysicsQuery_LegacyQueryResults[iVar8]);
       }
-      if ((param_10 != 0) && (puVar14 != (uchar *)0x0)) {
-        local_70 = Physics_GetDetailHitData(s_PhysicsQuery_LegacyTraceResults[iVar11],0,0);
+      if ((locational != 0) && (puVar11 != (uchar *)0x0)) {
+        local_70 = Physics_GetDetailHitData(s_PhysicsQuery_LegacyTraceResults[iVar8],0,0);
       }
       Physics_ConvertRayQueryResultToLegacyTrace
-                (s_PhysicsQuery_LegacyTraceResults[iVar11],s_PhysicsQuery_LegacyQueryResults[iVar11]
-                 ,local_70,param_2);
+                (s_PhysicsQuery_LegacyTraceResults[iVar8],s_PhysicsQuery_LegacyQueryResults[iVar8],
+                 local_70,results);
     }
   }
   else {
-    bVar4 = PhysicsQuery_LegacyTraceCreateShape
-                      (param_1,(playerState_s *)0x0,param_5,0,
-                       s_PhysicsQuery_LegacyTraceShapeBuffers[iVar11],false,(hknpShape **)&param_5,
-                       (hknpShape **)&param_6,&local_d8,(PhysicsQuery_ContextSettings *)0x0);
-    PVar3 = param_12;
-    iVar15 = param_9;
-    piVar2 = param_6;
-    pBVar1 = param_5;
-    if (((param_4->v[0] == param_3->v[0]) && (param_4->v[1] == param_3->v[1])) &&
-       (param_4->v[2] == param_3->v[2])) {
+    bVar2 = PhysicsQuery_LegacyTraceCreateShape
+                      (worldId,(playerState_s *)0x0,bounds,0,
+                       s_PhysicsQuery_LegacyTraceShapeBuffers[iVar8],false,(hknpShape **)&bounds,
+                       (hknpShape **)&skipEntities,&local_d8,(PhysicsQuery_ContextSettings *)0x0);
+    phaseSelection_00 = phaseSelection;
+    iVar12 = contentMask;
+    piVar1 = skipEntities;
+    shape = bounds;
+    if (((end->v[0] == start->v[0]) && (end->v[1] == start->v[1])) && (end->v[2] == start->v[2])) {
       local_b0._4_4_ = local_b0._4_4_ & 0xffffff00;
-      local_a0 = (HavokPhysics_IgnoreBodies *)CONCAT44(local_a0._4_4_,fVar17);
-      if (param_10 != 0) {
+      local_a0 = (HavokPhysics_IgnoreBodies *)CONCAT44(local_a0._4_4_,maxDistance);
+      if (locational != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0xbd2,ASSERT_TYPE_ASSERT,"(locational == qfalse)",
                            "%s\n\tCan\'t do locational shape traces - only locational ray-traces");
       }
-      local_b0._0_4_ = param_9;
-      local_b0._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-      local_98 = (hknpShape *)param_6;
-      local_90 = (hknpShape *)CONCAT44(local_90._4_4_,param_12);
+      local_b0._0_4_ = contentMask;
+      local_b0._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar8];
+      local_98 = (hknpShape *)skipEntities;
+      local_90 = (hknpShape *)CONCAT44(local_90._4_4_,phaseSelection);
       Physics_GetClosestPoints
-                (param_1,(hknpShape *)param_5,param_3,&quat_identity,fVar17,
+                (worldId,(hknpShape *)bounds,start,&quat_identity,maxDistance,
                  (Physics_GetClosestPointsExtendedData *)local_b0,
-                 s_PhysicsQuery_LegacyQueryResults[iVar11]);
-      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar11],param_2);
+                 s_PhysicsQuery_LegacyQueryResults[iVar8]);
+      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar8],results);
     }
     else {
       local_b0._8_5_ = 0x3c83126f;
       local_7c = false;
-      local_b0._4_4_ = fVar17;
-      if (param_10 != 0) {
+      local_b0._4_4_ = maxDistance;
+      if (locational != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0xbe3,ASSERT_TYPE_ASSERT,"(locational == qfalse)",
                            "%s\n\tCan\'t do locational shape traces - only locational ray-traces");
       }
-      local_b0._0_4_ = param_9;
-      local_a0 = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
+      local_b0._0_4_ = contentMask;
+      local_a0 = s_PhysicsQuery_LegacyIgnoreBodies[iVar8];
       local_98 = (hknpShape *)CONCAT44(local_98._4_4_,0x3e000000);
-      local_90 = (hknpShape *)param_6;
+      local_90 = (hknpShape *)skipEntities;
       local_88 = local_d8;
-      local_80 = param_12;
-      Physics_Shapecast(param_1,(hknpShape *)param_5,param_3,param_4,&quat_identity,
+      local_80 = phaseSelection;
+      Physics_Shapecast(worldId,(hknpShape *)bounds,start,end,&quat_identity,
                         (Physics_ShapecastExtendedData *)local_b0,
-                        s_PhysicsQuery_LegacyTraceResults[iVar11],
-                        s_PhysicsQuery_LegacyQueryResults[iVar11]);
+                        s_PhysicsQuery_LegacyTraceResults[iVar8],
+                        s_PhysicsQuery_LegacyQueryResults[iVar8]);
       Physics_ConvertShapeQueryResultToLegacyTrace
-                (s_PhysicsQuery_LegacyTraceResults[iVar11],s_PhysicsQuery_LegacyQueryResults[iVar11]
-                 ,param_2);
+                (s_PhysicsQuery_LegacyTraceResults[iVar8],s_PhysicsQuery_LegacyQueryResults[iVar8],
+                 results);
       PhysicsQuery_LegacyTraceProcessAllSolid
-                (param_1,param_2,&quat_identity,param_7,iVar15,(hknpShape *)piVar2,PVar3,
-                 (hknpShape *)pBVar1,param_4);
+                (worldId,results,&quat_identity,skipEntityCount,iVar12,(hknpShape *)piVar1,
+                 phaseSelection_00,(hknpShape *)shape,end);
     }
-    uVar6 = Physics_GetThreadId();
-    bVar5 = Physics_IsShapeCacheDisabled(uVar6);
+    uVar3 = Physics_GetThreadId();
+    finalReference = Physics_IsShapeCacheDisabled(uVar3);
     if (local_d8 != (hknpShape *)0x0) {
-      Physics_ReleaseShape(param_1,local_d8,bVar5);
+      Physics_ReleaseShape(worldId,local_d8,finalReference);
     }
-    if ((pBVar1 != (Bounds *)0x0) && (bVar4)) {
-      Physics_ReleaseShape(param_1,(hknpShape *)pBVar1,bVar5);
+    if ((shape != (Bounds *)0x0) && (bVar2)) {
+      Physics_ReleaseShape(worldId,(hknpShape *)shape,finalReference);
     }
   }
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -7845,14 +7845,14 @@ LAB_140f02d24:
 
 void __cdecl
 PhysicsQuery_LegacyTraceSkipEntities
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,int param_8,int param_9,int param_10,uchar *param_11,
-          Physics_QueryPhaseSelection param_12,int param_13)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int skipEntityCount,int skipChildren,int contentMask,int locational,
+          uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection,int ignoreRefs)
 
 {
   PhysicsQuery_LegacyTraceSkipEntities_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-             param_11,param_12,param_13,false);
+            (worldId,results,start,end,bounds,skipEntities,skipEntityCount,skipChildren,contentMask,
+             locational,priorityMap,phaseSelection,ignoreRefs,false);
   return;
 }
 
@@ -7864,14 +7864,14 @@ PhysicsQuery_LegacyTraceSkipEntities
 
 void __cdecl
 PhysicsQuery_LegacyBulletTrace
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,int param_8,int param_9,int param_10,uchar *param_11,
-          Physics_QueryPhaseSelection param_12)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int skipEntityCount,int skipChildren,int contentMask,int locational,
+          uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection)
 
 {
   PhysicsQuery_LegacyTraceSkipEntities_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-             param_11,param_12,0,true);
+            (worldId,results,start,end,bounds,skipEntities,skipEntityCount,skipChildren,contentMask,
+             locational,priorityMap,phaseSelection,0,true);
   return;
 }
 
@@ -7892,29 +7892,30 @@ PhysicsQuery_LegacyBulletTrace
 
 void __cdecl
 PhysicsQuery_LegacyTraceSkipEntitiesRotated
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          Bounds *param_6,int *param_7,int param_8,int param_9,int param_10,int param_11,
-          uchar *param_12,Physics_QueryPhaseSelection param_13,int param_14)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,vec3_t *angles,
+          Bounds *bounds,int *skipEntities,int skipEntityCount,int skipChildren,int contentMask,
+          int locational,uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection,
+          int ignoreRefs)
 
 {
   HavokPhysics_CollisionQueryResult *this;
-  hknpShape *phVar1;
-  hknpShape *phVar2;
-  Physics_WorldId PVar3;
-  int *piVar4;
-  bool bVar5;
-  bool bVar6;
-  uint uVar7;
-  int iVar8;
-  int iVar9;
+  hknpShape *shape;
+  hknpShape *nonBrushShape;
+  Physics_WorldId PVar1;
+  int *piVar2;
+  bool bVar3;
+  bool finalReference;
+  uint uVar4;
+  int iVar5;
+  int iVar6;
   hknpShape *this_00;
-  Physics_DetailHitData *pPVar10;
-  int iVar11;
-  longlong lVar12;
-  int iVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
+  Physics_DetailHitData *detailHitData;
+  int iVar7;
+  longlong lVar8;
+  int hitId;
+  float fVar9;
+  float fVar10;
+  float maxDistance;
   undefined1 auStackY_1a8 [32];
   hknpShape *local_150;
   int local_148;
@@ -7942,14 +7943,14 @@ PhysicsQuery_LegacyTraceSkipEntitiesRotated
   
   local_a8 = 0xfffffffffffffffe;
   local_88 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_b0 = param_5;
-  local_c8 = param_6;
-  local_c0 = param_7;
-  local_150 = (hknpShape *)param_12;
-  local_140 = param_2;
-  local_118 = param_4;
-  local_108 = param_1;
-  local_b8 = param_3;
+  local_b0 = angles;
+  local_c8 = bounds;
+  local_c0 = skipEntities;
+  local_150 = (hknpShape *)priorityMap;
+  local_140 = results;
+  local_118 = end;
+  local_108 = worldId;
+  local_b8 = start;
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_110 = this_00;
   if (this_00 != (hknpShape *)0x0) {
@@ -7957,14 +7958,14 @@ PhysicsQuery_LegacyTraceSkipEntitiesRotated
               ((hkMonitorStream *)this_00,"TtLegacyQuery: PhysicsQuery_LegacyTrace");
   }
   local_a0 = this_00;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xc91,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xc92,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
@@ -7974,225 +7975,222 @@ PhysicsQuery_LegacyTraceSkipEntitiesRotated
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xc93,ASSERT_TYPE_ASSERT,"(results)","%s");
   }
-  if (param_6 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xc94,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  if (param_7 == (int *)0x0) {
+  if (skipEntities == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xc95,ASSERT_TYPE_ASSERT,"(skipEntities)","%s");
   }
-  uVar7 = Physics_GetThreadId();
-  if (0x1b < uVar7) {
+  uVar4 = Physics_GetThreadId();
+  if (0x1b < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xc97,ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  uVar7 = Physics_GetThreadId();
-  iVar11 = uVar7 + param_1 * 0x1c;
-  local_148 = iVar11;
-  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar11]);
-  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[iVar11],true);
-  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar11],true);
-  HavokPhysics_IgnoreBodies::SetIgnoreRefs(s_PhysicsQuery_LegacyIgnoreBodies[iVar11],param_14);
-  piVar4 = local_c0;
-  lVar12 = 0;
-  if (0 < param_8) {
+  uVar4 = Physics_GetThreadId();
+  iVar7 = uVar4 + worldId * 0x1c;
+  local_148 = iVar7;
+  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar7]);
+  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[iVar7],true);
+  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar7],true);
+  HavokPhysics_IgnoreBodies::SetIgnoreRefs(s_PhysicsQuery_LegacyIgnoreBodies[iVar7],ignoreRefs);
+  piVar2 = local_c0;
+  lVar8 = 0;
+  if (0 < skipEntityCount) {
     do {
-      if (s_PhysicsQuery_LegacyIgnoreBodies[iVar11] == (HavokPhysics_IgnoreBodies *)0x0) {
+      if (s_PhysicsQuery_LegacyIgnoreBodies[iVar7] == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
       }
-      if (-1 < piVar4[lVar12]) {
+      if (-1 < piVar2[lVar8]) {
         HavokPhysics_IgnoreBodies::AddIgnoreEntity
-                  (s_PhysicsQuery_LegacyIgnoreBodies[iVar11],piVar4[lVar12],true,param_9 == 1,false,
-                   true,false);
+                  (s_PhysicsQuery_LegacyIgnoreBodies[iVar7],piVar2[lVar8],true,skipChildren == 1,
+                   false,true,false);
       }
-      lVar12 = lVar12 + 1;
+      lVar8 = lVar8 + 1;
       this_00 = local_110;
-      param_4 = local_118;
-      param_3 = local_b8;
-      param_12 = (uchar *)local_150;
-      param_1 = local_108;
-    } while (lVar12 < param_8);
+      end = local_118;
+      start = local_b8;
+      priorityMap = (uchar *)local_150;
+      worldId = local_108;
+    } while (lVar8 < skipEntityCount);
   }
-  fVar14 = (local_c8->halfSize).v[0];
-  fVar15 = (local_c8->halfSize).v[2];
+  fVar9 = (local_c8->halfSize).v[0];
+  fVar10 = (local_c8->halfSize).v[2];
   AnglesToQuat(local_b0,&local_98);
-  fVar16 = 0.0;
-  if ((fVar15 == 0.0) || (fVar14 == 0.0)) {
-    if ((param_4->v[0] == param_3->v[0]) &&
-       ((param_4->v[1] == param_3->v[1] && (param_4->v[2] == param_3->v[2])))) {
+  maxDistance = 0.0;
+  if ((fVar10 == 0.0) || (fVar9 == 0.0)) {
+    if ((end->v[0] == start->v[0]) && ((end->v[1] == start->v[1] && (end->v[2] == start->v[2])))) {
       local_138.simplify = false;
       local_138.collisionBuffer = 0.0;
-      if ((param_11 == 0) || ((hknpShape *)param_12 == (hknpShape *)0x0)) {
+      if ((locational == 0) || ((hknpShape *)priorityMap == (hknpShape *)0x0)) {
         local_138.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
       }
       else {
-        param_10 = param_10 & 0xfdffbfff;
+        contentMask = contentMask & 0xfdffbfff;
         local_138.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
       }
-      local_138.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-      local_138.phaseSelection = param_13;
-      local_138.contents = param_10;
-      Physics_QueryPoint(param_1,param_3,0.0,&local_138,s_PhysicsQuery_LegacyQueryResults[iVar11]);
-      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar11],local_140)
-      ;
+      local_138.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar7];
+      local_138.phaseSelection = phaseSelection;
+      local_138.contents = contentMask;
+      Physics_QueryPoint(worldId,start,0.0,&local_138,s_PhysicsQuery_LegacyQueryResults[iVar7]);
+      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar7],local_140);
     }
     else {
-      if ((param_11 != 0) && (local_150 != (hknpShape *)0x0)) {
-        Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar11],(uchar *)local_150);
+      if ((locational != 0) && (local_150 != (hknpShape *)0x0)) {
+        Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar7],(uchar *)local_150);
       }
       local_e0 = (hknpShape *)CONCAT62(local_e0._2_6_,0x100);
-      local_100._0_4_ = param_10;
-      local_100._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-      if ((param_11 == 0) ||
-         (local_f0 = (HavokPhysics_IgnoreBodies *)((ulonglong)(uint)fVar16 << 0x20),
+      local_100._0_4_ = contentMask;
+      local_100._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar7];
+      if ((locational == 0) ||
+         (local_f0 = (HavokPhysics_IgnoreBodies *)((ulonglong)(uint)maxDistance << 0x20),
          local_150 == (hknpShape *)0x0)) {
-        local_f0 = (HavokPhysics_IgnoreBodies *)CONCAT44(fVar16,1);
+        local_f0 = (HavokPhysics_IgnoreBodies *)CONCAT44(maxDistance,1);
       }
-      local_e8 = (hknpShape *)CONCAT44(1,param_13);
-      Physics_Raycast(param_1,param_3,param_4,(Physics_RaycastExtendedData *)local_100,
-                      s_PhysicsQuery_LegacyTraceResults[iVar11]);
-      if ((param_11 != 0) && (local_150 != (hknpShape *)0x0)) {
+      local_e8 = (hknpShape *)CONCAT44(1,phaseSelection);
+      Physics_Raycast(worldId,start,end,(Physics_RaycastExtendedData *)local_100,
+                      s_PhysicsQuery_LegacyTraceResults[iVar7]);
+      if ((locational != 0) && (local_150 != (hknpShape *)0x0)) {
         local_138.simplify = false;
-        local_138.contents = param_10 & 0x2004000;
-        local_138.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-        iVar13 = 0;
+        local_138.contents = contentMask & 0x2004000;
+        local_138.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar7];
+        hitId = 0;
         local_138.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
-        local_138.phaseSelection = param_13;
-        local_138.collisionBuffer = fVar16;
-        HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryAllResults[iVar11],true);
-        Physics_QueryPoint(param_1,param_3,0.0,&local_138,
-                           s_PhysicsQuery_LegacyQueryAllResults[iVar11]);
-        uVar7 = HavokPhysics_CollisionQueryResult::GetNumHits
-                          (s_PhysicsQuery_LegacyQueryAllResults[iVar11]);
-        if (0 < (int)uVar7) {
+        local_138.phaseSelection = phaseSelection;
+        local_138.collisionBuffer = maxDistance;
+        HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryAllResults[iVar7],true);
+        Physics_QueryPoint(worldId,start,0.0,&local_138,s_PhysicsQuery_LegacyQueryAllResults[iVar7])
+        ;
+        uVar4 = HavokPhysics_CollisionQueryResult::GetNumHits
+                          (s_PhysicsQuery_LegacyQueryAllResults[iVar7]);
+        if (0 < (int)uVar4) {
           do {
-            bVar5 = HavokPhysics_CollisionQueryResult::HasHit
-                              (s_PhysicsQuery_LegacyTraceResults[iVar11]);
-            if (bVar5) {
-              this = s_PhysicsQuery_LegacyTraceResults[iVar11];
-              iVar8 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef
-                                (s_PhysicsQuery_LegacyQueryAllResults[iVar11],iVar13);
-              iVar9 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(this,0);
-              param_4 = local_118;
-              if (iVar9 != iVar8) goto LAB_140f0202e;
+            bVar3 = HavokPhysics_CollisionQueryResult::HasHit
+                              (s_PhysicsQuery_LegacyTraceResults[iVar7]);
+            if (bVar3) {
+              this = s_PhysicsQuery_LegacyTraceResults[iVar7];
+              iVar5 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef
+                                (s_PhysicsQuery_LegacyQueryAllResults[iVar7],hitId);
+              iVar6 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(this,0);
+              end = local_118;
+              if (iVar6 != iVar5) goto LAB_140f0202e;
             }
             else {
 LAB_140f0202e:
               HavokPhysics_CollisionQueryResult::AddQueryPointHitAsRaycastHit
-                        (s_PhysicsQuery_LegacyTraceResults[iVar11],param_1,
-                         s_PhysicsQuery_LegacyQueryAllResults[iVar11],iVar13,param_3,param_4,
+                        (s_PhysicsQuery_LegacyTraceResults[iVar7],worldId,
+                         s_PhysicsQuery_LegacyQueryAllResults[iVar7],hitId,start,end,
                          (Physics_RaycastExtendedData *)local_100);
             }
-            iVar13 = iVar13 + 1;
+            hitId = hitId + 1;
             this_00 = local_110;
-          } while (iVar13 < (int)uVar7);
+          } while (hitId < (int)uVar4);
         }
       }
-      bVar5 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyTraceResults[iVar11]);
-      if ((bVar5) &&
-         (fVar14 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
-                             (s_PhysicsQuery_LegacyTraceResults[iVar11],0), fVar14 <= fVar16)) {
+      bVar3 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyTraceResults[iVar7]);
+      if ((bVar3) &&
+         (fVar9 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
+                            (s_PhysicsQuery_LegacyTraceResults[iVar7],0), fVar9 <= maxDistance)) {
         local_138.simplify = false;
         local_138.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
-        if ((param_11 == 0) || (local_150 == (hknpShape *)0x0)) {
+        if ((locational == 0) || (local_150 == (hknpShape *)0x0)) {
           local_138.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
         }
         else {
-          param_10 = param_10 & 0xfdffbfff;
+          contentMask = contentMask & 0xfdffbfff;
           local_138.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
         }
-        local_138.phaseSelection = param_13;
-        local_138.contents = param_10;
-        local_138.collisionBuffer = fVar16;
-        uVar7 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
-                          (s_PhysicsQuery_LegacyTraceResults[iVar11],0);
-        if ((uVar7 & 0xffffff) == 0xffffff) {
+        local_138.phaseSelection = phaseSelection;
+        local_138.contents = contentMask;
+        local_138.collisionBuffer = maxDistance;
+        uVar4 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
+                          (s_PhysicsQuery_LegacyTraceResults[iVar7],0);
+        if ((uVar4 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                              ,0xd37,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( hitBodyId ))",
                              "%s");
         }
-        Physics_QueryPoint(param_1,uVar7,param_3,fVar16,&local_138,
-                           s_PhysicsQuery_LegacyQueryResults[iVar11]);
+        Physics_QueryPoint(worldId,uVar4,start,maxDistance,&local_138,
+                           s_PhysicsQuery_LegacyQueryResults[iVar7]);
       }
-      pPVar10 = (Physics_DetailHitData *)0x0;
-      if ((param_11 != 0) && (local_150 != (hknpShape *)0x0)) {
-        pPVar10 = Physics_GetDetailHitData(s_PhysicsQuery_LegacyTraceResults[iVar11],0,0);
+      detailHitData = (Physics_DetailHitData *)0x0;
+      if ((locational != 0) && (local_150 != (hknpShape *)0x0)) {
+        detailHitData = Physics_GetDetailHitData(s_PhysicsQuery_LegacyTraceResults[iVar7],0,0);
       }
       Physics_ConvertRayQueryResultToLegacyTrace
-                (s_PhysicsQuery_LegacyTraceResults[iVar11],s_PhysicsQuery_LegacyQueryResults[iVar11]
-                 ,pPVar10,local_140);
+                (s_PhysicsQuery_LegacyTraceResults[iVar7],s_PhysicsQuery_LegacyQueryResults[iVar7],
+                 detailHitData,local_140);
     }
   }
   else {
-    bVar5 = PhysicsQuery_LegacyTraceCreateShape
-                      (param_1,(playerState_s *)0x0,local_c8,0,
-                       s_PhysicsQuery_LegacyTraceShapeBuffers[iVar11],false,(hknpShape **)&local_108
-                       ,&local_150,&local_110,(PhysicsQuery_ContextSettings *)0x0);
-    PVar3 = local_108;
-    phVar2 = local_150;
-    if (((param_4->v[0] == param_3->v[0]) && (param_4->v[1] == param_3->v[1])) &&
-       (param_4->v[2] == param_3->v[2])) {
+    bVar3 = PhysicsQuery_LegacyTraceCreateShape
+                      (worldId,(playerState_s *)0x0,local_c8,0,
+                       s_PhysicsQuery_LegacyTraceShapeBuffers[iVar7],false,(hknpShape **)&local_108,
+                       &local_150,&local_110,(PhysicsQuery_ContextSettings *)0x0);
+    PVar1 = local_108;
+    nonBrushShape = local_150;
+    if (((end->v[0] == start->v[0]) && (end->v[1] == start->v[1])) && (end->v[2] == start->v[2])) {
       local_100._4_4_ = local_100._4_4_ & 0xffffff00;
-      local_f0 = (HavokPhysics_IgnoreBodies *)CONCAT44(local_f0._4_4_,fVar16);
-      if (param_11 != 0) {
+      local_f0 = (HavokPhysics_IgnoreBodies *)CONCAT44(local_f0._4_4_,maxDistance);
+      if (locational != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0xcb9,ASSERT_TYPE_ASSERT,"(locational == qfalse)",
                            "%s\n\tCan\'t do locational shape traces - only locational ray-traces");
       }
-      local_100._0_4_ = param_10;
-      local_100._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
+      local_100._0_4_ = contentMask;
+      local_100._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar7];
       local_e8 = local_150;
-      local_e0 = (hknpShape *)CONCAT44(local_e0._4_4_,param_13);
+      local_e0 = (hknpShape *)CONCAT44(local_e0._4_4_,phaseSelection);
       Physics_GetClosestPoints
-                (param_1,(hknpShape *)CONCAT44(uStack_104,local_108),param_3,&local_98,fVar16,
+                (worldId,(hknpShape *)CONCAT44(uStack_104,local_108),start,&local_98,maxDistance,
                  (Physics_GetClosestPointsExtendedData *)local_100,
-                 s_PhysicsQuery_LegacyQueryResults[iVar11]);
-      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar11],local_140)
-      ;
+                 s_PhysicsQuery_LegacyQueryResults[iVar7]);
+      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar7],local_140);
     }
     else {
       local_100._8_5_ = 0x3c83126f;
       local_cc = false;
-      local_100._4_4_ = fVar16;
-      if (param_11 != 0) {
+      local_100._4_4_ = maxDistance;
+      if (locational != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0xcca,ASSERT_TYPE_ASSERT,"(locational == qfalse)",
                            "%s\n\tCan\'t do locational shape traces - only locational ray-traces");
       }
-      local_100._0_4_ = param_10;
-      local_f0 = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
+      local_100._0_4_ = contentMask;
+      local_f0 = s_PhysicsQuery_LegacyIgnoreBodies[iVar7];
       local_e8 = (hknpShape *)CONCAT44(local_e8._4_4_,0x3e000000);
       local_e0 = local_150;
       local_d8 = local_110;
-      local_d0 = param_13;
-      phVar1 = (hknpShape *)CONCAT44(uStack_104,local_108);
-      Physics_Shapecast(param_1,phVar1,param_3,local_118,&local_98,
+      local_d0 = phaseSelection;
+      shape = (hknpShape *)CONCAT44(uStack_104,local_108);
+      Physics_Shapecast(worldId,shape,start,local_118,&local_98,
                         (Physics_ShapecastExtendedData *)local_100,
-                        s_PhysicsQuery_LegacyTraceResults[iVar11],
-                        s_PhysicsQuery_LegacyQueryResults[iVar11]);
+                        s_PhysicsQuery_LegacyTraceResults[iVar7],
+                        s_PhysicsQuery_LegacyQueryResults[iVar7]);
       Physics_ConvertShapeQueryResultToLegacyTrace
-                (s_PhysicsQuery_LegacyTraceResults[iVar11],s_PhysicsQuery_LegacyQueryResults[iVar11]
-                 ,local_140);
+                (s_PhysicsQuery_LegacyTraceResults[iVar7],s_PhysicsQuery_LegacyQueryResults[iVar7],
+                 local_140);
       PhysicsQuery_LegacyTraceProcessAllSolid
-                (param_1,local_140,&local_98,local_148,param_10,phVar2,param_13,phVar1,local_118);
+                (worldId,local_140,&local_98,local_148,contentMask,nonBrushShape,phaseSelection,
+                 shape,local_118);
     }
-    uVar7 = Physics_GetThreadId();
-    bVar6 = Physics_IsShapeCacheDisabled(uVar7);
+    uVar4 = Physics_GetThreadId();
+    finalReference = Physics_IsShapeCacheDisabled(uVar4);
     if (local_110 != (hknpShape *)0x0) {
-      Physics_ReleaseShape(param_1,local_110,bVar6);
+      Physics_ReleaseShape(worldId,local_110,finalReference);
     }
-    if (((hknpShape *)CONCAT44(uStack_104,PVar3) != (hknpShape *)0x0) && (bVar5)) {
-      Physics_ReleaseShape(param_1,(hknpShape *)CONCAT44(uStack_104,PVar3),bVar6);
+    if (((hknpShape *)CONCAT44(uStack_104,PVar1) != (hknpShape *)0x0) && (bVar3)) {
+      Physics_ReleaseShape(worldId,(hknpShape *)CONCAT44(uStack_104,PVar1),finalReference);
     }
   }
   if (this_00 != (hknpShape *)0x0) {
@@ -8209,14 +8207,14 @@ LAB_140f0202e:
 
 void __cdecl
 PhysicsQuery_LegacyTraceSkipEntities
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,int param_8,int param_9,int param_10,uchar *param_11,
-          Physics_QueryPhaseSelection param_12)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int skipEntityCount,int skipChildren,int contentMask,int locational,
+          uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection)
 
 {
   PhysicsQuery_LegacyTraceSkipEntities_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-             param_11,param_12,0,false);
+            (worldId,results,start,end,bounds,skipEntities,skipEntityCount,skipChildren,contentMask,
+             locational,priorityMap,phaseSelection,0,false);
   return;
 }
 
@@ -8228,14 +8226,14 @@ PhysicsQuery_LegacyTraceSkipEntities
 
 void __cdecl
 PhysicsQuery_LegacyTrace
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int param_6,int param_7,int param_8,int param_9,uchar *param_10,
-          Physics_QueryPhaseSelection param_11,int param_12)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int skipEntity,int skipChildren,int contentMask,int locational,uchar *priorityMap,
+          Physics_QueryPhaseSelection phaseSelection,int ignoreRefs)
 
 {
   PhysicsQuery_LegacyTraceSkipEntities_Internal
-            (param_1,param_2,param_3,param_4,param_5,&param_6,1,param_7,param_8,param_9,param_10,
-             param_11,param_12,false);
+            (worldId,results,start,end,bounds,&skipEntity,1,skipChildren,contentMask,locational,
+             priorityMap,phaseSelection,ignoreRefs,false);
   return;
 }
 
@@ -8247,14 +8245,14 @@ PhysicsQuery_LegacyTrace
 
 void __cdecl
 PhysicsQuery_LegacyTrace
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int param_6,int param_7,int param_8,int param_9,uchar *param_10,
-          Physics_QueryPhaseSelection param_11)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int skipEntity,int skipChildren,int contentMask,int locational,uchar *priorityMap,
+          Physics_QueryPhaseSelection phaseSelection)
 
 {
   PhysicsQuery_LegacyTraceSkipEntities_Internal
-            (param_1,param_2,param_3,param_4,param_5,&param_6,1,param_7,param_8,param_9,param_10,
-             param_11,0,false);
+            (worldId,results,start,end,bounds,&skipEntity,1,skipChildren,contentMask,locational,
+             priorityMap,phaseSelection,0,false);
   return;
 }
 
@@ -8266,14 +8264,14 @@ PhysicsQuery_LegacyTrace
 
 void __cdecl
 PhysicsQuery_LegacyTrace
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,int param_8,int param_9,int param_10,uchar *param_11,
-          Physics_QueryPhaseSelection param_12)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int skipEntityCount,int skipChildren,int contentMask,int locational,
+          uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection)
 
 {
   PhysicsQuery_LegacyTraceSkipEntities_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-             param_11,param_12,0,false);
+            (worldId,results,start,end,bounds,skipEntities,skipEntityCount,skipChildren,contentMask,
+             locational,priorityMap,phaseSelection,0,false);
   return;
 }
 
@@ -8285,14 +8283,14 @@ PhysicsQuery_LegacyTrace
 
 void __cdecl
 PhysicsQuery_LegacyTraceSkipEntitiesRotated
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          Bounds *param_6,int *param_7,int param_8,int param_9,int param_10,int param_11,
-          uchar *param_12,Physics_QueryPhaseSelection param_13)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,vec3_t *angles,
+          Bounds *bounds,int *skipEntities,int skipEntityCount,int skipChildren,int contentMask,
+          int locational,uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection)
 
 {
   PhysicsQuery_LegacyTraceSkipEntitiesRotated
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-             param_11,param_12,param_13,0);
+            (worldId,results,start,end,angles,bounds,skipEntities,skipEntityCount,skipChildren,
+             contentMask,locational,priorityMap,phaseSelection,0);
   return;
 }
 
@@ -8304,14 +8302,14 @@ PhysicsQuery_LegacyTraceSkipEntitiesRotated
 
 void __cdecl
 PhysicsQuery_LegacyTraceRotated
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          Bounds *param_6,int param_7,int param_8,int param_9,int param_10,uchar *param_11,
-          Physics_QueryPhaseSelection param_12,int param_13)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,vec3_t *angles,
+          Bounds *bounds,int skipEntity,int skipChildren,int contentMask,int locational,
+          uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection,int ignoreRefs)
 
 {
   PhysicsQuery_LegacyTraceSkipEntitiesRotated
-            (param_1,param_2,param_3,param_4,param_5,param_6,&param_7,1,param_8,param_9,param_10,
-             param_11,param_12,param_13);
+            (worldId,results,start,end,angles,bounds,&skipEntity,1,skipChildren,contentMask,
+             locational,priorityMap,phaseSelection,ignoreRefs);
   return;
 }
 
@@ -8323,14 +8321,14 @@ PhysicsQuery_LegacyTraceRotated
 
 void __cdecl
 PhysicsQuery_LegacyTraceRotated
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          Bounds *param_6,int param_7,int param_8,int param_9,int param_10,uchar *param_11,
-          Physics_QueryPhaseSelection param_12)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,vec3_t *angles,
+          Bounds *bounds,int skipEntity,int skipChildren,int contentMask,int locational,
+          uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection)
 
 {
   PhysicsQuery_LegacyTraceSkipEntitiesRotated
-            (param_1,param_2,param_3,param_4,param_5,param_6,&param_7,1,param_8,param_9,param_10,
-             param_11,param_12,0);
+            (worldId,results,start,end,angles,bounds,&skipEntity,1,skipChildren,contentMask,
+             locational,priorityMap,phaseSelection,0);
   return;
 }
 
@@ -8344,17 +8342,18 @@ PhysicsQuery_LegacyTraceRotated
 
 int __cdecl
 PhysicsQuery_LegacyTracePassedWithSkipParams
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5,
-          bool param_6,bool param_7,int param_8,bool param_9,bool param_10,int param_11,int param_12
-          ,uchar *param_13,bool param_14)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,Bounds *bounds,int skipEntity0,
+          bool skipEntity0Children,bool skipEntity0Siblings,int skipEntity1,bool skipEntity1Children
+          ,bool skipEntity1Siblings,int contentMask,int locational,uchar *priorityMap,
+          bool ignoreTransparentVolumes)
 
 {
-  float fVar1;
-  bool bVar2;
-  uint uVar3;
-  int iVar4;
+  float radius;
+  bool bVar1;
+  uint uVar2;
+  int iVar3;
   hkMonitorStream *this;
-  hknpShape *phVar5;
+  hknpShape *shape;
   undefined1 local_80 [16];
   HavokPhysics_IgnoreBodies *local_70;
   float local_68;
@@ -8367,53 +8366,55 @@ PhysicsQuery_LegacyTracePassedWithSkipParams
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtLegacyQuery: PhysicsQuery_LegacyTracePassed");
   }
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xd78,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xd79,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_4 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xd7a,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  uVar3 = Physics_GetThreadId();
-  if (0x1b < uVar3) {
+  uVar2 = Physics_GetThreadId();
+  if (0x1b < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xd7c,ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  uVar3 = Physics_GetThreadId();
-  iVar4 = uVar3 + param_1 * 0x1c;
-  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar4]);
-  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar4],true);
+  uVar2 = Physics_GetThreadId();
+  iVar3 = uVar2 + worldId * 0x1c;
+  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar3]);
+  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar3],true);
   PhysicsQuery_AddEntityChainToIgnoreList
-            (param_5,s_PhysicsQuery_LegacyIgnoreBodies[iVar4],true,param_6,false,param_7,false);
+            (skipEntity0,s_PhysicsQuery_LegacyIgnoreBodies[iVar3],true,skipEntity0Children,false,
+             skipEntity0Siblings,false);
   PhysicsQuery_AddEntityChainToIgnoreList
-            (param_8,s_PhysicsQuery_LegacyIgnoreBodies[iVar4],true,param_9,false,param_10,false);
-  s_PhysicsQuery_LegacyIgnoreBodies[iVar4]->m_ignoreTransparentVolumes = param_14;
-  fVar1 = (param_4->halfSize).v[0];
-  if (((param_4->halfSize).v[2] == 0.0) || (fVar1 == 0.0)) {
+            (skipEntity1,s_PhysicsQuery_LegacyIgnoreBodies[iVar3],true,skipEntity1Children,false,
+             skipEntity1Siblings,false);
+  s_PhysicsQuery_LegacyIgnoreBodies[iVar3]->m_ignoreTransparentVolumes = ignoreTransparentVolumes;
+  radius = (bounds->halfSize).v[0];
+  if (((bounds->halfSize).v[2] == 0.0) || (radius == 0.0)) {
     local_70 = (HavokPhysics_IgnoreBodies *)0x1;
     local_68 = 0.0;
     local_64 = Physics_RaycastInsideHitType_InsideHits;
     local_60._0_2_ = 0x100;
-    local_80._0_4_ = param_11;
-    local_80._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar4];
-    if ((param_12 != 0) && (param_13 != (uchar *)0x0)) {
-      Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar4],param_13);
+    local_80._0_4_ = contentMask;
+    local_80._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar3];
+    if ((locational != 0) && (priorityMap != (uchar *)0x0)) {
+      Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar3],priorityMap);
       local_70 = (HavokPhysics_IgnoreBodies *)((ulonglong)local_70 & 0xffffffff00000000);
     }
-    Physics_Raycast(param_1,param_2,param_3,(Physics_RaycastExtendedData *)local_80,
-                    s_PhysicsQuery_LegacyTraceResults[iVar4]);
+    Physics_Raycast(worldId,start,end,(Physics_RaycastExtendedData *)local_80,
+                    s_PhysicsQuery_LegacyTraceResults[iVar3]);
   }
   else {
     local_80._4_4_ = 0.0;
@@ -8422,32 +8423,32 @@ PhysicsQuery_LegacyTracePassedWithSkipParams
     local_60 = (undefined1  [16])0x0;
     local_50 = All;
     local_4c = false;
-    if (param_12 != 0) {
+    if (locational != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0xd94,ASSERT_TYPE_ASSERT,"(locational == qfalse)",
                          "%s\n\tCan\'t do locational shape traces - only locational ray-traces");
     }
-    local_80._0_4_ = param_11;
-    local_70 = s_PhysicsQuery_LegacyIgnoreBodies[iVar4];
-    phVar5 = Physics_CreateShapeCapsuleUpAxis
-                       (param_1,&param_4->midPoint,(param_4->halfSize).v[2] - fVar1,fVar1,
-                        s_PhysicsQuery_LegacyTraceShapeBuffers[iVar4],0x1b0,Temporary);
-    if (phVar5 == (hknpShape *)0x0) {
+    local_80._0_4_ = contentMask;
+    local_70 = s_PhysicsQuery_LegacyIgnoreBodies[iVar3];
+    shape = Physics_CreateShapeCapsuleUpAxis
+                      (worldId,&bounds->midPoint,(bounds->halfSize).v[2] - radius,radius,
+                       s_PhysicsQuery_LegacyTraceShapeBuffers[iVar3],0x1b0,Temporary);
+    if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0xd9b,ASSERT_TYPE_ASSERT,"(shape)","%s");
     }
-    Physics_Shapecast(param_1,phVar5,param_2,param_3,&quat_identity,
+    Physics_Shapecast(worldId,shape,start,end,&quat_identity,
                       (Physics_ShapecastExtendedData *)local_80,
-                      s_PhysicsQuery_LegacyTraceResults[iVar4],
+                      s_PhysicsQuery_LegacyTraceResults[iVar3],
                       (HavokPhysics_CollisionQueryResult *)0x0);
   }
-  bVar2 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyTraceResults[iVar4]);
+  bVar1 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyTraceResults[iVar3]);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }
-  return (int)!bVar2;
+  return (int)!bVar1;
 }
 
 
@@ -8457,15 +8458,16 @@ PhysicsQuery_LegacyTracePassedWithSkipParams
 
 int __cdecl
 PhysicsQuery_LegacyTracePassed
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5,
-          int param_6,int param_7,int param_8,uchar *param_9,bool param_10)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,Bounds *bounds,int skipEntity0,
+          int skipEntity1,int contentMask,int locational,uchar *priorityMap,
+          bool ignoreTransparentVolumes)
 
 {
   int iVar1;
   
   iVar1 = PhysicsQuery_LegacyTracePassedWithSkipParams
-                    (param_1,param_2,param_3,param_4,param_5,true,true,param_6,true,true,param_7,
-                     param_8,param_9,param_10);
+                    (worldId,start,end,bounds,skipEntity0,true,true,skipEntity1,true,true,
+                     contentMask,locational,priorityMap,ignoreTransparentVolumes);
   return iVar1;
 }
 
@@ -8484,29 +8486,29 @@ PhysicsQuery_LegacyTracePassed
 
 void __cdecl
 PhysicsQuery_LegacyMPCGWeaponSimTrace
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,int param_8,int param_9,int param_10,uchar *param_11,
-          Physics_QueryPhaseSelection param_12,bool param_13)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int skipEntityCount,int skipChildren,int contentMask,int locational,
+          uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection,bool detectInsideRaycasts)
 
 {
   HavokPhysics_CollisionQueryResult *this;
-  Bounds *pBVar1;
-  int *piVar2;
-  Physics_QueryPhaseSelection PVar3;
-  char cVar4;
-  bool bVar5;
-  uint uVar6;
-  undefined4 uVar7;
-  int iVar8;
-  int iVar9;
+  Bounds *shape;
+  int *piVar1;
+  Physics_QueryPhaseSelection phaseSelection_00;
+  char cVar2;
+  bool bVar3;
+  uint uVar4;
+  undefined4 uVar5;
+  int iVar6;
+  int iVar7;
   hknpShape *this_00;
+  longlong lVar8;
+  int iVar9;
   longlong lVar10;
-  int iVar11;
-  longlong lVar12;
-  uchar *puVar13;
-  int iVar14;
-  float fVar15;
-  float fVar16;
+  uchar *puVar11;
+  int iVar12;
+  float fVar13;
+  float maxDistance;
   Physics_QueryPointExtendedData local_d8;
   hknpShape *local_b8;
   undefined1 local_b0 [16];
@@ -8529,247 +8531,245 @@ PhysicsQuery_LegacyMPCGWeaponSimTrace
               ((hkMonitorStream *)this_00,"TtLegacyQuery: PhysicsQuery_LegacyMPCGWeaponSimTrace");
   }
   local_60 = this_00;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xdc7,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xdc8,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (trace_t *)0x0) {
+  if (results == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xdc9,ASSERT_TYPE_ASSERT,"(results)","%s");
   }
-  if (param_5 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xdca,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  if (param_6 == (int *)0x0) {
+  if (skipEntities == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xdcb,ASSERT_TYPE_ASSERT,"(skipEntities)","%s");
   }
-  uVar6 = Physics_GetThreadId();
-  if (0x1b < uVar6) {
+  uVar4 = Physics_GetThreadId();
+  if (0x1b < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xdcd,ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  uVar6 = Physics_GetThreadId();
-  iVar11 = uVar6 + param_1 * 0x1c;
-  local_78 = iVar11;
-  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar11]);
-  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[iVar11],true);
-  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar11],true);
-  piVar2 = param_6;
-  lVar10 = (longlong)param_7;
-  lVar12 = 0;
+  uVar4 = Physics_GetThreadId();
+  iVar9 = uVar4 + worldId * 0x1c;
+  local_78 = iVar9;
+  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar9]);
+  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[iVar9],true);
+  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar9],true);
+  piVar1 = skipEntities;
+  lVar8 = (longlong)skipEntityCount;
+  lVar10 = 0;
   local_70 = (Physics_DetailHitData *)0x0;
-  if (0 < lVar10) {
+  if (0 < lVar8) {
     do {
-      if (s_PhysicsQuery_LegacyIgnoreBodies[iVar11] == (HavokPhysics_IgnoreBodies *)0x0) {
+      if (s_PhysicsQuery_LegacyIgnoreBodies[iVar9] == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
       }
-      if (-1 < piVar2[lVar12]) {
+      if (-1 < piVar1[lVar10]) {
         HavokPhysics_IgnoreBodies::AddIgnoreEntity
-                  (s_PhysicsQuery_LegacyIgnoreBodies[iVar11],piVar2[lVar12],true,param_8 == 1,false,
-                   true,false);
-        lVar10 = (longlong)param_7;
+                  (s_PhysicsQuery_LegacyIgnoreBodies[iVar9],piVar1[lVar10],true,skipChildren == 1,
+                   false,true,false);
+        lVar8 = (longlong)skipEntityCount;
       }
-      lVar12 = lVar12 + 1;
+      lVar10 = lVar10 + 1;
       this_00 = local_b8;
-    } while (lVar12 < lVar10);
+    } while (lVar10 < lVar8);
   }
-  HavokPhysics_IgnoreBodies::SetIgnoreRefs(s_PhysicsQuery_LegacyIgnoreBodies[iVar11],0xc2);
-  puVar13 = param_11;
-  fVar16 = 0.0;
-  if (((param_5->halfSize).v[2] == 0.0) || ((param_5->halfSize).v[0] == 0.0)) {
-    if ((param_4->v[0] == param_3->v[0]) &&
-       ((param_4->v[1] == param_3->v[1] && (param_4->v[2] == param_3->v[2])))) {
+  HavokPhysics_IgnoreBodies::SetIgnoreRefs(s_PhysicsQuery_LegacyIgnoreBodies[iVar9],0xc2);
+  puVar11 = priorityMap;
+  maxDistance = 0.0;
+  if (((bounds->halfSize).v[2] == 0.0) || ((bounds->halfSize).v[0] == 0.0)) {
+    if ((end->v[0] == start->v[0]) && ((end->v[1] == start->v[1] && (end->v[2] == start->v[2])))) {
       local_d8.simplify = false;
       local_d8.collisionBuffer = 0.0;
-      if ((param_10 == 0) || (param_11 == (uchar *)0x0)) {
+      if ((locational == 0) || (priorityMap == (uchar *)0x0)) {
         local_d8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
-        local_d8.contents = param_9;
+        local_d8.contents = contentMask;
       }
       else {
         local_d8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
-        local_d8.contents = param_9 & 0xfdffbfff;
+        local_d8.contents = contentMask & 0xfdffbfff;
       }
-      local_d8.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-      local_d8.phaseSelection = param_12;
-      Physics_QueryPoint(param_1,param_3,0.0,&local_d8,s_PhysicsQuery_LegacyQueryResults[iVar11]);
-      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar11],param_2);
+      local_d8.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar9];
+      local_d8.phaseSelection = phaseSelection;
+      Physics_QueryPoint(worldId,start,0.0,&local_d8,s_PhysicsQuery_LegacyQueryResults[iVar9]);
+      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar9],results);
     }
     else {
-      if ((param_10 != 0) && (param_11 != (uchar *)0x0)) {
-        Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar11],param_11);
+      if ((locational != 0) && (priorityMap != (uchar *)0x0)) {
+        Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar9],priorityMap);
       }
-      uVar6 = param_9;
+      uVar4 = contentMask;
       local_90 = (hknpShape *)CONCAT62(local_90._2_6_,0x100);
-      local_b0._0_4_ = param_9;
-      local_b0._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-      if ((param_10 == 0) ||
-         (local_a0 = (HavokPhysics_IgnoreBodies *)((ulonglong)(uint)fVar16 << 0x20),
-         puVar13 == (uchar *)0x0)) {
-        local_a0 = (HavokPhysics_IgnoreBodies *)CONCAT44(fVar16,1);
+      local_b0._0_4_ = contentMask;
+      local_b0._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar9];
+      if ((locational == 0) ||
+         (local_a0 = (HavokPhysics_IgnoreBodies *)((ulonglong)(uint)maxDistance << 0x20),
+         puVar11 == (uchar *)0x0)) {
+        local_a0 = (HavokPhysics_IgnoreBodies *)CONCAT44(maxDistance,1);
       }
-      uVar7 = 1;
-      if (param_13 != false) {
-        uVar7 = 2;
+      uVar5 = 1;
+      if (detectInsideRaycasts != false) {
+        uVar5 = 2;
       }
-      local_98 = (hknpShape *)CONCAT44(uVar7,param_12);
-      Physics_Raycast(param_1,param_3,param_4,(Physics_RaycastExtendedData *)local_b0,
-                      s_PhysicsQuery_LegacyTraceResults[iVar11]);
-      if ((param_10 != 0) && (puVar13 != (uchar *)0x0)) {
+      local_98 = (hknpShape *)CONCAT44(uVar5,phaseSelection);
+      Physics_Raycast(worldId,start,end,(Physics_RaycastExtendedData *)local_b0,
+                      s_PhysicsQuery_LegacyTraceResults[iVar9]);
+      if ((locational != 0) && (puVar11 != (uchar *)0x0)) {
         local_d8.simplify = false;
-        local_d8.contents = uVar6 & 0x2004000;
-        local_d8.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-        iVar14 = 0;
+        local_d8.contents = uVar4 & 0x2004000;
+        local_d8.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar9];
+        iVar12 = 0;
         local_d8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
-        local_d8.phaseSelection = param_12;
-        local_d8.collisionBuffer = fVar16;
-        HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryAllResults[iVar11],true);
-        Physics_QueryPoint(param_1,param_3,0.0,&local_d8,
-                           s_PhysicsQuery_LegacyQueryAllResults[iVar11]);
-        param_7 = HavokPhysics_CollisionQueryResult::GetNumHits
-                            (s_PhysicsQuery_LegacyQueryAllResults[iVar11]);
-        if (0 < param_7) {
+        local_d8.phaseSelection = phaseSelection;
+        local_d8.collisionBuffer = maxDistance;
+        HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryAllResults[iVar9],true);
+        Physics_QueryPoint(worldId,start,0.0,&local_d8,s_PhysicsQuery_LegacyQueryAllResults[iVar9]);
+        skipEntityCount =
+             HavokPhysics_CollisionQueryResult::GetNumHits
+                       (s_PhysicsQuery_LegacyQueryAllResults[iVar9]);
+        if (0 < skipEntityCount) {
           do {
-            bVar5 = HavokPhysics_CollisionQueryResult::HasHit
-                              (s_PhysicsQuery_LegacyTraceResults[iVar11]);
-            if (bVar5) {
-              this = s_PhysicsQuery_LegacyTraceResults[iVar11];
-              iVar8 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef
-                                (s_PhysicsQuery_LegacyQueryAllResults[iVar11],iVar14);
-              iVar9 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(this,0);
-              if (iVar9 != iVar8) goto LAB_140efd4e8;
+            bVar3 = HavokPhysics_CollisionQueryResult::HasHit
+                              (s_PhysicsQuery_LegacyTraceResults[iVar9]);
+            if (bVar3) {
+              this = s_PhysicsQuery_LegacyTraceResults[iVar9];
+              iVar6 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef
+                                (s_PhysicsQuery_LegacyQueryAllResults[iVar9],iVar12);
+              iVar7 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(this,0);
+              if (iVar7 != iVar6) goto LAB_140efd4e8;
             }
             else {
 LAB_140efd4e8:
               HavokPhysics_CollisionQueryResult::AddQueryPointHitAsRaycastHit
-                        (s_PhysicsQuery_LegacyTraceResults[iVar11],param_1,
-                         s_PhysicsQuery_LegacyQueryAllResults[iVar11],iVar14,param_3,param_4,
+                        (s_PhysicsQuery_LegacyTraceResults[iVar9],worldId,
+                         s_PhysicsQuery_LegacyQueryAllResults[iVar9],iVar12,start,end,
                          (Physics_RaycastExtendedData *)local_b0);
             }
-            iVar14 = iVar14 + 1;
+            iVar12 = iVar12 + 1;
             this_00 = local_b8;
-            puVar13 = param_11;
-            uVar6 = param_9;
-          } while (iVar14 < param_7);
+            puVar11 = priorityMap;
+            uVar4 = contentMask;
+          } while (iVar12 < skipEntityCount);
         }
       }
-      iVar14 = param_10;
-      bVar5 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyTraceResults[iVar11]);
-      if ((bVar5) &&
-         (fVar15 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
-                             (s_PhysicsQuery_LegacyTraceResults[iVar11],0), fVar15 <= fVar16)) {
+      iVar12 = locational;
+      bVar3 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyTraceResults[iVar9]);
+      if ((bVar3) &&
+         (fVar13 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
+                             (s_PhysicsQuery_LegacyTraceResults[iVar9],0), fVar13 <= maxDistance)) {
         local_d8.simplify = false;
         local_d8.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
-        if ((iVar14 == 0) || (puVar13 == (uchar *)0x0)) {
+        if ((iVar12 == 0) || (puVar11 == (uchar *)0x0)) {
           local_d8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
         }
         else {
-          uVar6 = uVar6 & 0xfdffbfff;
+          uVar4 = uVar4 & 0xfdffbfff;
           local_d8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
         }
-        local_d8.phaseSelection = param_12;
-        local_d8.contents = uVar6;
-        local_d8.collisionBuffer = fVar16;
-        uVar6 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
-                          (s_PhysicsQuery_LegacyTraceResults[iVar11],0);
-        if ((uVar6 & 0xffffff) == 0xffffff) {
+        local_d8.phaseSelection = phaseSelection;
+        local_d8.contents = uVar4;
+        local_d8.collisionBuffer = maxDistance;
+        uVar4 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
+                          (s_PhysicsQuery_LegacyTraceResults[iVar9],0);
+        if ((uVar4 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                              ,0xe70,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( hitBodyId ))",
                              "%s");
         }
-        Physics_QueryPoint(param_1,uVar6,param_3,fVar16,&local_d8,
-                           s_PhysicsQuery_LegacyQueryResults[iVar11]);
+        Physics_QueryPoint(worldId,uVar4,start,maxDistance,&local_d8,
+                           s_PhysicsQuery_LegacyQueryResults[iVar9]);
       }
-      if ((iVar14 != 0) && (puVar13 != (uchar *)0x0)) {
-        local_70 = Physics_GetDetailHitData(s_PhysicsQuery_LegacyTraceResults[iVar11],0,0);
+      if ((iVar12 != 0) && (puVar11 != (uchar *)0x0)) {
+        local_70 = Physics_GetDetailHitData(s_PhysicsQuery_LegacyTraceResults[iVar9],0,0);
       }
       Physics_ConvertRayQueryResultToLegacyTrace
-                (s_PhysicsQuery_LegacyTraceResults[iVar11],s_PhysicsQuery_LegacyQueryResults[iVar11]
-                 ,local_70,param_2);
+                (s_PhysicsQuery_LegacyTraceResults[iVar9],s_PhysicsQuery_LegacyQueryResults[iVar9],
+                 local_70,results);
     }
   }
   else {
-    cVar4 = PhysicsQuery_LegacyTraceCreateShape
-                      (param_1,(playerState_s *)0x0,param_5,0,
-                       s_PhysicsQuery_LegacyTraceShapeBuffers[iVar11],false,(hknpShape **)&param_5,
-                       (hknpShape **)&param_6,&local_b8,(PhysicsQuery_ContextSettings *)0x0);
-    PVar3 = param_12;
-    iVar14 = param_9;
-    piVar2 = param_6;
-    pBVar1 = param_5;
-    param_7 = CONCAT31(param_7._1_3_,cVar4);
-    if (((param_4->v[0] == param_3->v[0]) && (param_4->v[1] == param_3->v[1])) &&
-       (param_4->v[2] == param_3->v[2])) {
+    cVar2 = PhysicsQuery_LegacyTraceCreateShape
+                      (worldId,(playerState_s *)0x0,bounds,0,
+                       s_PhysicsQuery_LegacyTraceShapeBuffers[iVar9],false,(hknpShape **)&bounds,
+                       (hknpShape **)&skipEntities,&local_b8,(PhysicsQuery_ContextSettings *)0x0);
+    phaseSelection_00 = phaseSelection;
+    iVar12 = contentMask;
+    piVar1 = skipEntities;
+    shape = bounds;
+    skipEntityCount = CONCAT31(skipEntityCount._1_3_,cVar2);
+    if (((end->v[0] == start->v[0]) && (end->v[1] == start->v[1])) && (end->v[2] == start->v[2])) {
       local_b0._4_4_ = local_b0._4_4_ & 0xffffff00;
-      local_a0 = (HavokPhysics_IgnoreBodies *)CONCAT44(local_a0._4_4_,fVar16);
-      if (param_10 != 0) {
+      local_a0 = (HavokPhysics_IgnoreBodies *)CONCAT44(local_a0._4_4_,maxDistance);
+      if (locational != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0xded,ASSERT_TYPE_ASSERT,"(locational == qfalse)",
                            "%s\n\tCan\'t do locational shape traces - only locational ray-traces");
       }
-      local_b0._0_4_ = param_9;
-      local_b0._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-      local_98 = (hknpShape *)param_6;
-      local_90 = (hknpShape *)CONCAT44(local_90._4_4_,param_12);
+      local_b0._0_4_ = contentMask;
+      local_b0._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar9];
+      local_98 = (hknpShape *)skipEntities;
+      local_90 = (hknpShape *)CONCAT44(local_90._4_4_,phaseSelection);
       Physics_GetClosestPoints
-                (param_1,(hknpShape *)param_5,param_3,&quat_identity,fVar16,
+                (worldId,(hknpShape *)bounds,start,&quat_identity,maxDistance,
                  (Physics_GetClosestPointsExtendedData *)local_b0,
-                 s_PhysicsQuery_LegacyQueryResults[iVar11]);
-      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar11],param_2);
+                 s_PhysicsQuery_LegacyQueryResults[iVar9]);
+      Physics_ConvertClosestPointsToLegacyTrace(s_PhysicsQuery_LegacyQueryResults[iVar9],results);
     }
     else {
       local_b0._8_5_ = 0x3c83126f;
       local_7c = false;
-      local_b0._4_4_ = fVar16;
-      if (param_10 != 0) {
+      local_b0._4_4_ = maxDistance;
+      if (locational != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0xdfe,ASSERT_TYPE_ASSERT,"(locational == qfalse)",
                            "%s\n\tCan\'t do locational shape traces - only locational ray-traces");
       }
-      local_b0._0_4_ = param_9;
-      local_a0 = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
+      local_b0._0_4_ = contentMask;
+      local_a0 = s_PhysicsQuery_LegacyIgnoreBodies[iVar9];
       local_98 = (hknpShape *)CONCAT44(local_98._4_4_,0x3e000000);
-      local_90 = (hknpShape *)param_6;
+      local_90 = (hknpShape *)skipEntities;
       local_88 = local_b8;
-      local_80 = param_12;
-      Physics_Shapecast(param_1,(hknpShape *)param_5,param_3,param_4,&quat_identity,
+      local_80 = phaseSelection;
+      Physics_Shapecast(worldId,(hknpShape *)bounds,start,end,&quat_identity,
                         (Physics_ShapecastExtendedData *)local_b0,
-                        s_PhysicsQuery_LegacyTraceResults[iVar11],
-                        s_PhysicsQuery_LegacyQueryResults[iVar11]);
+                        s_PhysicsQuery_LegacyTraceResults[iVar9],
+                        s_PhysicsQuery_LegacyQueryResults[iVar9]);
       Physics_ConvertShapeQueryResultToLegacyTrace
-                (s_PhysicsQuery_LegacyTraceResults[iVar11],s_PhysicsQuery_LegacyQueryResults[iVar11]
-                 ,param_2);
+                (s_PhysicsQuery_LegacyTraceResults[iVar9],s_PhysicsQuery_LegacyQueryResults[iVar9],
+                 results);
       PhysicsQuery_LegacyTraceProcessAllSolid
-                (param_1,param_2,&quat_identity,local_78,iVar14,(hknpShape *)piVar2,PVar3,
-                 (hknpShape *)pBVar1,param_4);
-      cVar4 = (char)param_7;
+                (worldId,results,&quat_identity,local_78,iVar12,(hknpShape *)piVar1,
+                 phaseSelection_00,(hknpShape *)shape,end);
+      cVar2 = (char)skipEntityCount;
     }
-    uVar6 = Physics_GetThreadId();
-    bVar5 = Physics_IsShapeCacheDisabled(uVar6);
+    uVar4 = Physics_GetThreadId();
+    bVar3 = Physics_IsShapeCacheDisabled(uVar4);
     if (local_b8 != (hknpShape *)0x0) {
-      Physics_ReleaseShape(param_1,local_b8,bVar5);
+      Physics_ReleaseShape(worldId,local_b8,bVar3);
     }
-    if ((pBVar1 != (Bounds *)0x0) && (cVar4 != '\0')) {
-      Physics_ReleaseShape(param_1,(hknpShape *)pBVar1,bVar5);
+    if ((shape != (Bounds *)0x0) && (cVar2 != '\0')) {
+      Physics_ReleaseShape(worldId,(hknpShape *)shape,bVar3);
     }
   }
   if (this_00 != (hknpShape *)0x0) {
@@ -8795,29 +8795,29 @@ LAB_140efd4e8:
 
 void __cdecl
 PhysicsQuery_LegacyCapsuleTrace_Internal
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,uint *param_8,uint param_9,int param_10,playerState_s *param_11,
-          bool param_12,bool param_13,vec3_t *param_14,BG_PMove_Cage *param_15,
-          PhysicsQuery_ContextSettings *param_16)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int numSkipEntities,uint *ignoreBodies,uint numIgnoreBodies,
+          int contentMask,playerState_s *ps,bool allowCheapPointQueries,bool vehicleTrace,
+          vec3_t *overrideAngles,BG_PMove_Cage *cage,PhysicsQuery_ContextSettings *traceContext)
 
 {
-  hknpShape *phVar1;
-  uint *puVar2;
-  uint uVar3;
-  Physics_WorldId PVar4;
-  vec3_t *pvVar5;
-  Bounds *pBVar6;
-  int *piVar7;
-  bool bVar8;
-  bool bVar9;
-  uint uVar10;
+  hknpShape *shape;
+  uint *puVar1;
+  uint uVar2;
+  Physics_WorldId PVar3;
+  vec3_t *shape_00;
+  Bounds *bounds_00;
+  int *piVar4;
+  bool bVar5;
+  bool finalReference;
+  uint uVar6;
   hkMonitorStream *this;
-  int iVar11;
-  longlong lVar12;
-  ulonglong uVar13;
-  HavokPhysics_CollisionQueryResult *pHVar14;
-  float fVar15;
-  float fVar16;
+  int iVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  HavokPhysics_CollisionQueryResult *pHVar10;
+  float fVar11;
+  float maxDistance;
   undefined1 auStackY_188 [32];
   uint local_130;
   undefined4 uStack_12c;
@@ -8851,17 +8851,17 @@ PhysicsQuery_LegacyCapsuleTrace_Internal
   
   local_90 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_b8 = param_5;
-  local_a0 = param_6;
-  local_80._0_8_ = param_8;
-  local_b0 = param_11;
-  local_c8 = param_14;
-  local_a8 = param_15;
-  local_d0 = param_16;
-  local_128 = param_1;
-  local_120 = param_4;
-  local_118 = param_2;
-  local_98 = param_3;
+  local_b8 = bounds;
+  local_a0 = skipEntities;
+  local_80._0_8_ = ignoreBodies;
+  local_b0 = ps;
+  local_c8 = overrideAngles;
+  local_a8 = cage;
+  local_d0 = traceContext;
+  local_128 = worldId;
+  local_120 = end;
+  local_118 = results;
+  local_98 = start;
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_c0 = this;
   if (this != (hkMonitorStream *)0x0) {
@@ -8869,183 +8869,186 @@ PhysicsQuery_LegacyCapsuleTrace_Internal
   }
   local_88 = this;
   Sys_ProfBeginNamedEvent(0xffff6347,"PhysicsQuery_LegacyCapsuleTrace_Internal");
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xe86,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xe87,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 != (trace_t *)0x0) {
+  if (results != (trace_t *)0x0) {
     if (local_b8 == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0xe89,ASSERT_TYPE_ASSERT,"(bounds)","%s");
     }
-    uVar10 = Physics_GetThreadId();
-    if (uVar10 < 0x1c) {
-      uVar10 = Physics_GetThreadId();
-      iVar11 = uVar10 + param_1 * 0x1c;
-      if ((param_16 != (PhysicsQuery_ContextSettings *)0x0) &&
-         (puVar2 = &param_16->m_flags, param_16 = local_d0, (*puVar2 & 0x20) != 0)) {
-        param_13 = true;
+    uVar6 = Physics_GetThreadId();
+    if (uVar6 < 0x1c) {
+      uVar6 = Physics_GetThreadId();
+      iVar7 = uVar6 + worldId * 0x1c;
+      if ((traceContext != (PhysicsQuery_ContextSettings *)0x0) &&
+         (puVar1 = &traceContext->m_flags, traceContext = local_d0, (*puVar1 & 0x20) != 0)) {
+        vehicleTrace = true;
       }
-      local_d8 = iVar11;
-      HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar11]);
-      HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[iVar11],true);
-      HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryAnyResults[iVar11],true);
-      HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar11],true);
-      piVar7 = local_a0;
-      if (param_16 == (PhysicsQuery_ContextSettings *)0x0) {
+      local_d8 = iVar7;
+      HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar7]);
+      HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[iVar7],true);
+      HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryAnyResults[iVar7],true);
+      HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar7],true);
+      piVar4 = local_a0;
+      if (traceContext == (PhysicsQuery_ContextSettings *)0x0) {
         local_130 = CONCAT31(local_130._1_3_,1);
-        uVar10 = 0;
+        uVar6 = 0;
       }
       else {
-        uVar10 = param_16->m_flags;
-        local_130 = CONCAT31((uint3)(uVar10 >> 10),~(byte)(uVar10 >> 2)) & 0xffffff01;
-        uVar10 = uVar10 & 8;
+        uVar6 = traceContext->m_flags;
+        local_130 = CONCAT31((uint3)(uVar6 >> 10),~(byte)(uVar6 >> 2)) & 0xffffff01;
+        uVar6 = uVar6 & 8;
       }
-      uVar3 = local_130;
-      if (0 < param_7) {
-        lVar12 = 0;
+      uVar2 = local_130;
+      if (0 < numSkipEntities) {
+        lVar8 = 0;
         do {
-          if (s_PhysicsQuery_LegacyIgnoreBodies[iVar11] == (HavokPhysics_IgnoreBodies *)0x0) {
+          if (s_PhysicsQuery_LegacyIgnoreBodies[iVar7] == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                                ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
           }
-          if (-1 < piVar7[lVar12]) {
+          if (-1 < piVar4[lVar8]) {
             HavokPhysics_IgnoreBodies::AddIgnoreEntity
-                      (s_PhysicsQuery_LegacyIgnoreBodies[iVar11],piVar7[lVar12],true,SUB41(uVar3,0),
-                       false,true,uVar10 != 0);
+                      (s_PhysicsQuery_LegacyIgnoreBodies[iVar7],piVar4[lVar8],true,SUB41(uVar2,0),
+                       false,true,uVar6 != 0);
           }
-          lVar12 = lVar12 + 1;
+          lVar8 = lVar8 + 1;
           this = local_c0;
-          param_8 = (uint *)local_80._0_8_;
-          param_4 = local_120;
-          param_3 = local_98;
-          param_1 = local_128;
-        } while (lVar12 < param_7);
+          ignoreBodies = (uint *)local_80._0_8_;
+          end = local_120;
+          start = local_98;
+          worldId = local_128;
+        } while (lVar8 < numSkipEntities);
       }
-      if (param_9 != 0) {
-        uVar13 = (ulonglong)param_9;
+      if (numIgnoreBodies != 0) {
+        uVar9 = (ulonglong)numIgnoreBodies;
         do {
           HavokPhysics_IgnoreBodies::AddIgnoreBody
-                    (s_PhysicsQuery_LegacyIgnoreBodies[iVar11],*param_8);
-          param_8 = param_8 + 1;
-          uVar13 = uVar13 - 1;
+                    (s_PhysicsQuery_LegacyIgnoreBodies[iVar7],*ignoreBodies);
+          ignoreBodies = ignoreBodies + 1;
+          uVar9 = uVar9 - 1;
           this = local_c0;
-        } while (uVar13 != 0);
+        } while (uVar9 != 0);
       }
-      pBVar6 = local_b8;
-      fVar16 = 0.0;
+      bounds_00 = local_b8;
+      maxDistance = 0.0;
       if (((local_b8->halfSize).v[2] == 0.0) || ((local_b8->halfSize).v[0] == 0.0)) {
-        if ((param_4->v[0] == param_3->v[0]) &&
-           ((param_4->v[1] == param_3->v[1] && (param_4->v[2] == param_3->v[2])))) {
+        if ((end->v[0] == start->v[0]) && ((end->v[1] == start->v[1] && (end->v[2] == start->v[2])))
+           ) {
           local_70 = 1;
           local_6c = 0.0;
           local_68 = 0;
           local_80._0_8_ =
-               CONCAT44((int)((ulonglong)local_80._0_8_ >> 0x20),param_10) & 0xffffff00ffffffff;
-          local_80._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-          if (param_12) {
-            pHVar14 = s_PhysicsQuery_LegacyQueryAnyResults[iVar11];
+               CONCAT44((int)((ulonglong)local_80._0_8_ >> 0x20),contentMask) & 0xffffff00ffffffff;
+          local_80._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar7];
+          if (allowCheapPointQueries) {
+            pHVar10 = s_PhysicsQuery_LegacyQueryAnyResults[iVar7];
           }
           else {
-            pHVar14 = s_PhysicsQuery_LegacyQueryResults[iVar11];
+            pHVar10 = s_PhysicsQuery_LegacyQueryResults[iVar7];
           }
-          Physics_QueryPoint(param_1,param_3,0.0,(Physics_QueryPointExtendedData *)&local_80._s_1,
-                             pHVar14);
-          Physics_ConvertClosestPointsToLegacyTrace(pHVar14,local_118);
+          Physics_QueryPoint(worldId,start,0.0,(Physics_QueryPointExtendedData *)&local_80._s_1,
+                             pHVar10);
+          Physics_ConvertClosestPointsToLegacyTrace(pHVar10,local_118);
         }
         else {
           local_100 = (HavokPhysics_IgnoreBodies *)0x1;
           local_f8 = (hknpShape *)&DAT_100000000;
           local_f0 = (hknpShape *)CONCAT62(local_f0._2_6_,0x100);
-          local_110._0_4_ = param_10;
-          local_110._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
-          Physics_Raycast(param_1,param_3,param_4,(Physics_RaycastExtendedData *)local_110,
-                          s_PhysicsQuery_LegacyTraceResults[iVar11]);
-          bVar8 = HavokPhysics_CollisionQueryResult::HasHit
-                            (s_PhysicsQuery_LegacyTraceResults[iVar11]);
-          if ((bVar8) &&
-             (fVar15 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
-                                 (s_PhysicsQuery_LegacyTraceResults[iVar11],0), fVar15 <= fVar16)) {
+          local_110._0_4_ = contentMask;
+          local_110._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar7];
+          Physics_Raycast(worldId,start,end,(Physics_RaycastExtendedData *)local_110,
+                          s_PhysicsQuery_LegacyTraceResults[iVar7]);
+          bVar5 = HavokPhysics_CollisionQueryResult::HasHit
+                            (s_PhysicsQuery_LegacyTraceResults[iVar7]);
+          if ((bVar5) &&
+             (fVar11 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
+                                 (s_PhysicsQuery_LegacyTraceResults[iVar7],0), fVar11 <= maxDistance
+             )) {
             local_80._8_8_ = (HavokPhysics_IgnoreBodies *)0x0;
             local_70 = 1;
             local_68 = 0;
             local_80._0_8_ =
-                 CONCAT44((int)((ulonglong)local_80._0_8_ >> 0x20),param_10) & 0xffffff00ffffffff;
-            local_6c = fVar16;
-            uVar10 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
-                               (s_PhysicsQuery_LegacyTraceResults[iVar11],0);
-            if ((uVar10 & 0xffffff) == 0xffffff) {
+                 CONCAT44((int)((ulonglong)local_80._0_8_ >> 0x20),contentMask) & 0xffffff00ffffffff
+            ;
+            local_6c = maxDistance;
+            uVar6 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
+                              (s_PhysicsQuery_LegacyTraceResults[iVar7],0);
+            if ((uVar6 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                                  ,0xf1f,ASSERT_TYPE_ASSERT,
                                  "(Physics_IsRigidBodyIdValid( hitBodyId ))","%s");
             }
-            Physics_QueryPoint(param_1,uVar10,param_3,-0.1251,
+            Physics_QueryPoint(worldId,uVar6,start,-0.1251,
                                (Physics_QueryPointExtendedData *)&local_80._s_1,
-                               s_PhysicsQuery_LegacyQueryResults[iVar11]);
+                               s_PhysicsQuery_LegacyQueryResults[iVar7]);
           }
           Physics_ConvertRayQueryResultToLegacyTrace
-                    (s_PhysicsQuery_LegacyTraceResults[iVar11],
-                     s_PhysicsQuery_LegacyQueryResults[iVar11],(Physics_DetailHitData *)0x0,
-                     local_118);
+                    (s_PhysicsQuery_LegacyTraceResults[iVar7],
+                     s_PhysicsQuery_LegacyQueryResults[iVar7],(Physics_DetailHitData *)0x0,local_118
+                    );
         }
       }
       else {
         if (local_c8 == (vec3_t *)0x0) {
-          PhysicsQuery_LegacyTraceBuildTraceQuat(param_1,local_b0,&local_80,param_13);
+          PhysicsQuery_LegacyTraceBuildTraceQuat(worldId,local_b0,&local_80,vehicleTrace);
         }
         else {
           AnglesToQuat(local_c8,&local_80);
         }
-        bVar8 = PhysicsQuery_LegacyTraceCreateShape
-                          (param_1,local_b0,pBVar6,0,s_PhysicsQuery_LegacyTraceShapeBuffers[iVar11],
-                           param_13,(hknpShape **)&local_128,(hknpShape **)&local_130,
-                           (hknpShape **)&local_c8,local_d0);
-        pvVar5 = local_c8;
-        PVar4 = local_128;
-        if (((param_4->v[0] == param_3->v[0]) && (local_120->v[1] == param_3->v[1])) &&
-           (local_120->v[2] == param_3->v[2])) {
+        bVar5 = PhysicsQuery_LegacyTraceCreateShape
+                          (worldId,local_b0,bounds_00,0,
+                           s_PhysicsQuery_LegacyTraceShapeBuffers[iVar7],vehicleTrace,
+                           (hknpShape **)&local_128,(hknpShape **)&local_130,(hknpShape **)&local_c8
+                           ,local_d0);
+        shape_00 = local_c8;
+        PVar3 = local_128;
+        if (((end->v[0] == start->v[0]) && (local_120->v[1] == start->v[1])) &&
+           (local_120->v[2] == start->v[2])) {
           local_110._4_4_ = local_110._4_4_ & 0xffffff00;
-          local_100 = (HavokPhysics_IgnoreBodies *)CONCAT44(local_100._4_4_,fVar16);
+          local_100 = (HavokPhysics_IgnoreBodies *)CONCAT44(local_100._4_4_,maxDistance);
           local_f0 = (hknpShape *)((ulonglong)local_f0._4_4_ << 0x20);
-          local_110._0_4_ = param_10;
-          local_110._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
+          local_110._0_4_ = contentMask;
+          local_110._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar7];
           local_f8 = (hknpShape *)CONCAT44(uStack_12c,local_130);
-          if (param_12) {
-            pHVar14 = s_PhysicsQuery_LegacyQueryAnyResults[iVar11];
+          if (allowCheapPointQueries) {
+            pHVar10 = s_PhysicsQuery_LegacyQueryAnyResults[iVar7];
           }
           else {
-            pHVar14 = s_PhysicsQuery_LegacyQueryResults[iVar11];
+            pHVar10 = s_PhysicsQuery_LegacyQueryResults[iVar7];
           }
           if (local_a8 == (BG_PMove_Cage *)0x0) {
             Physics_GetClosestPoints
-                      (param_1,(hknpShape *)CONCAT44(uStack_124,local_128),param_3,&local_80,fVar16,
-                       (Physics_GetClosestPointsExtendedData *)local_110,pHVar14);
-            Physics_ConvertClosestPointsToLegacyTrace(pHVar14,local_118);
+                      (worldId,(hknpShape *)CONCAT44(uStack_124,local_128),start,&local_80,
+                       maxDistance,(Physics_GetClosestPointsExtendedData *)local_110,pHVar10);
+            Physics_ConvertClosestPointsToLegacyTrace(pHVar10,local_118);
           }
           else {
             Physics_GetClosestPoints
-                      (param_1,local_a8->numBodies,local_a8->bodies,
-                       (hknpShape *)CONCAT44(uStack_124,local_128),param_3,&local_80,fVar16,
-                       (Physics_GetClosestPointsExtendedData *)local_110,pHVar14);
-            Physics_ConvertClosestPointsToLegacyTrace(pHVar14,local_118);
+                      (worldId,local_a8->numBodies,local_a8->bodies,
+                       (hknpShape *)CONCAT44(uStack_124,local_128),start,&local_80,maxDistance,
+                       (Physics_GetClosestPointsExtendedData *)local_110,pHVar10);
+            Physics_ConvertClosestPointsToLegacyTrace(pHVar10,local_118);
           }
         }
         else {
           local_110._8_5_ = 0x3c83126f;
           local_e0 = All;
-          local_110._0_4_ = param_10;
-          local_100 = s_PhysicsQuery_LegacyIgnoreBodies[iVar11];
+          local_110._0_4_ = contentMask;
+          local_100 = s_PhysicsQuery_LegacyIgnoreBodies[iVar7];
           local_f8 = (hknpShape *)CONCAT44(local_f8._4_4_,0x3e000000);
           local_f0 = (hknpShape *)CONCAT44(uStack_12c,local_130);
           local_e8 = local_c8;
@@ -9055,37 +9058,37 @@ PhysicsQuery_LegacyCapsuleTrace_Internal
           else {
             local_dc = (bool)(~(byte)(local_d0->m_flags >> 4) & 1);
           }
-          if (param_12) {
-            pHVar14 = s_PhysicsQuery_LegacyQueryAnyResults[iVar11];
+          if (allowCheapPointQueries) {
+            pHVar10 = s_PhysicsQuery_LegacyQueryAnyResults[iVar7];
           }
           else {
-            pHVar14 = s_PhysicsQuery_LegacyQueryResults[iVar11];
+            pHVar10 = s_PhysicsQuery_LegacyQueryResults[iVar7];
           }
-          phVar1 = (hknpShape *)CONCAT44(uStack_124,local_128);
-          local_110._4_4_ = fVar16;
+          shape = (hknpShape *)CONCAT44(uStack_124,local_128);
+          local_110._4_4_ = maxDistance;
           if (local_a8 == (BG_PMove_Cage *)0x0) {
-            Physics_Shapecast(param_1,phVar1,param_3,local_120,&local_80,
+            Physics_Shapecast(worldId,shape,start,local_120,&local_80,
                               (Physics_ShapecastExtendedData *)local_110,
-                              s_PhysicsQuery_LegacyTraceResults[iVar11],pHVar14);
+                              s_PhysicsQuery_LegacyTraceResults[iVar7],pHVar10);
           }
           else {
-            Physics_Shapecast(param_1,local_a8->numBodies,local_a8->bodies,phVar1,param_3,local_120,
+            Physics_Shapecast(worldId,local_a8->numBodies,local_a8->bodies,shape,start,local_120,
                               &local_80,(Physics_ShapecastExtendedData *)local_110,
-                              s_PhysicsQuery_LegacyTraceResults[iVar11],pHVar14);
+                              s_PhysicsQuery_LegacyTraceResults[iVar7],pHVar10);
           }
           Physics_ConvertShapeQueryResultToLegacyTrace
-                    (s_PhysicsQuery_LegacyTraceResults[iVar11],pHVar14,local_118);
+                    (s_PhysicsQuery_LegacyTraceResults[iVar7],pHVar10,local_118);
           PhysicsQuery_LegacyTraceProcessAllSolid
-                    (param_1,local_118,&local_80,local_d8,param_10,
-                     (hknpShape *)CONCAT44(uStack_12c,local_130),All,phVar1,local_120);
+                    (worldId,local_118,&local_80,local_d8,contentMask,
+                     (hknpShape *)CONCAT44(uStack_12c,local_130),All,shape,local_120);
         }
-        uVar10 = Physics_GetThreadId();
-        bVar9 = Physics_IsShapeCacheDisabled(uVar10);
-        if (pvVar5 != (vec3_t *)0x0) {
-          Physics_ReleaseShape(param_1,(hknpShape *)&pvVar5->_s_1,bVar9);
+        uVar6 = Physics_GetThreadId();
+        finalReference = Physics_IsShapeCacheDisabled(uVar6);
+        if (shape_00 != (vec3_t *)0x0) {
+          Physics_ReleaseShape(worldId,(hknpShape *)&shape_00->_s_1,finalReference);
         }
-        if (((hknpShape *)CONCAT44(uStack_124,PVar4) != (hknpShape *)0x0) && (bVar8)) {
-          Physics_ReleaseShape(param_1,(hknpShape *)CONCAT44(uStack_124,PVar4),bVar9);
+        if (((hknpShape *)CONCAT44(uStack_124,PVar3) != (hknpShape *)0x0) && (bVar5)) {
+          Physics_ReleaseShape(worldId,(hknpShape *)CONCAT44(uStack_124,PVar3),finalReference);
         }
       }
       Sys_ProfEndNamedEvent();
@@ -9116,14 +9119,14 @@ PhysicsQuery_LegacyCapsuleTrace_Internal
 
 void __cdecl
 PhysicsQuery_LegacyVehicleCapsuleTrace
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,int param_8,playerState_s *param_9,bool param_10,
-          PhysicsQuery_ContextSettings *param_11)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int numSkipEntities,int contentMask,playerState_s *ps,
+          bool allowCheapPointQueries,PhysicsQuery_ContextSettings *traceContext)
 
 {
   PhysicsQuery_LegacyCapsuleTrace_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,(uint *)0x0,0,param_8,param_9,
-             param_10,true,(vec3_t *)0x0,(BG_PMove_Cage *)0x0,param_11);
+            (worldId,results,start,end,bounds,skipEntities,numSkipEntities,(uint *)0x0,0,contentMask
+             ,ps,allowCheapPointQueries,true,(vec3_t *)0x0,(BG_PMove_Cage *)0x0,traceContext);
   return;
 }
 
@@ -9139,14 +9142,15 @@ PhysicsQuery_LegacyVehicleCapsuleTrace
 
 void __cdecl
 PhysicsQuery_LegacyCapsuleTrace
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,int param_8,playerState_s *param_9,bool param_10,
-          BG_PMove_Cage *param_11,PhysicsQuery_ContextSettings *param_12)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int numSkipEntities,int contentMask,playerState_s *ps,
+          bool allowCheapPointQueries,BG_PMove_Cage *cage,PhysicsQuery_ContextSettings *traceContext
+          )
 
 {
   PhysicsQuery_LegacyCapsuleTrace_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,(uint *)0x0,0,param_8,param_9,
-             param_10,false,(vec3_t *)0x0,param_11,param_12);
+            (worldId,results,start,end,bounds,skipEntities,numSkipEntities,(uint *)0x0,0,contentMask
+             ,ps,allowCheapPointQueries,false,(vec3_t *)0x0,cage,traceContext);
   return;
 }
 
@@ -9162,14 +9166,16 @@ PhysicsQuery_LegacyCapsuleTrace
 
 void __cdecl
 PhysicsQuery_LegacyCapsuleTraceIgnoreBodies
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,uint *param_8,uint param_9,int param_10,playerState_s *param_11,
-          bool param_12,BG_PMove_Cage *param_13,PhysicsQuery_ContextSettings *param_14)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int numSkipEntities,uint *ignoreBodies,uint numIgnoreBodies,
+          int contentMask,playerState_s *ps,bool allowCheapPointQueries,BG_PMove_Cage *cage,
+          PhysicsQuery_ContextSettings *traceContext)
 
 {
   PhysicsQuery_LegacyCapsuleTrace_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-             param_11,param_12,false,(vec3_t *)0x0,param_13,param_14);
+            (worldId,results,start,end,bounds,skipEntities,numSkipEntities,ignoreBodies,
+             numIgnoreBodies,contentMask,ps,allowCheapPointQueries,false,(vec3_t *)0x0,cage,
+             traceContext);
   return;
 }
 
@@ -9185,14 +9191,15 @@ PhysicsQuery_LegacyCapsuleTraceIgnoreBodies
 
 void __cdecl
 PhysicsQuery_LegacyCapsuleTraceAngles
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int *param_6,int param_7,int param_8,playerState_s *param_9,bool param_10,vec3_t *param_11
-          )
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int *skipEntities,int numSkipEntities,int contentMask,playerState_s *ps,
+          bool allowCheapPointQueries,vec3_t *overrideAngles)
 
 {
   PhysicsQuery_LegacyCapsuleTrace_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,(uint *)0x0,0,param_8,param_9,
-             param_10,false,param_11,(BG_PMove_Cage *)0x0,(PhysicsQuery_ContextSettings *)0x0);
+            (worldId,results,start,end,bounds,skipEntities,numSkipEntities,(uint *)0x0,0,contentMask
+             ,ps,allowCheapPointQueries,false,overrideAngles,(BG_PMove_Cage *)0x0,
+             (PhysicsQuery_ContextSettings *)0x0);
   return;
 }
 
@@ -9217,24 +9224,24 @@ PhysicsQuery_LegacyCapsuleTraceAngles
 
 void __cdecl
 PhysicsQuery_LegacyCapsuleBrushEntityTrace
-          (Physics_WorldId param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int param_6,uint param_7,int param_8,vec3_t *param_9,vec3_t *param_10,
-          playerState_s *param_11)
+          (Physics_WorldId worldId,trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int contentMask,uint instanceId,int brushId,vec3_t *brushOrigin,vec3_t *brushAngles,
+          playerState_s *ps)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  bool bVar3;
-  uint uVar4;
-  hknpBodyId hVar5;
+  bool finalReference;
+  uint uVar3;
+  hknpBodyId hVar4;
   hkMonitorStream *this;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  int iVar6;
-  int iVar7;
+  int iVar5;
+  int legacyEntryId;
+  float fVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
   undefined1 auStackY_188 [32];
   uint local_134;
   int local_130;
@@ -9258,57 +9265,57 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
   
   local_b8 = 0xfffffffffffffffe;
   local_80 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_120 = param_4;
-  local_118 = param_3;
-  local_110 = param_2;
+  local_120 = end;
+  local_118 = start;
+  local_110 = results;
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_108 = this;
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtLegacyQuery: PhysicsQuery_LegacyCapsuleBrushEntityTrace");
   }
   local_b0 = this;
-  uVar4 = Physics_GetThreadId();
-  if (0x1b < uVar4) {
+  uVar3 = Physics_GetThreadId();
+  if (0x1b < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xf4b,ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  uVar4 = Physics_GetThreadId();
-  iVar7 = uVar4 + param_1 * 0x1c;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  uVar3 = Physics_GetThreadId();
+  legacyEntryId = uVar3 + worldId * 0x1c;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xf4e,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xf4f,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_2 == (trace_t *)0x0) {
+  if (results == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xf50,ASSERT_TYPE_ASSERT,"(results)","%s");
   }
-  if (param_5 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xf51,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[iVar7],true);
-  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar7],true);
-  if (param_7 == 0xffffffff) {
+  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryResults[legacyEntryId],true);
+  HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[legacyEntryId],true);
+  if (instanceId == 0xffffffff) {
     local_134 = 0;
   }
   else {
-    local_134 = Physics_GetNumRigidBodys(param_1,param_7);
+    local_134 = Physics_GetNumRigidBodys(worldId,instanceId);
   }
-  iVar6 = 0;
-  fVar10 = 0.0;
-  if (((param_5->halfSize).v[2] == 0.0) || ((param_5->halfSize).v[0] == 0.0)) {
+  iVar5 = 0;
+  fVar8 = 0.0;
+  if (((bounds->halfSize).v[2] == 0.0) || ((bounds->halfSize).v[0] == 0.0)) {
     if (0 < (int)local_134) {
       do {
         local_98 = 1;
@@ -9316,9 +9323,9 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
         local_8c = 1;
         local_88 = 0x100;
         local_a8.v[1] = local_a8.v[1];
-        local_a8.v[0] = (float)param_6;
+        local_a8.v[0] = (float)contentMask;
         local_a8._8_8_ = 0;
-        local_94 = fVar10;
+        local_94 = fVar8;
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -9326,7 +9333,7 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -9335,14 +9342,14 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (param_7 == 0xffffffff) {
+        if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -9351,7 +9358,7 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -9360,63 +9367,65 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_128,param_1,param_7);
-        Physics_Raycast(param_1,*(uint *)CONCAT44(extraout_var_00,hVar5.m_serialAndIndex),local_118,
+        hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_128,worldId,instanceId);
+        Physics_Raycast(worldId,*(uint *)CONCAT44(extraout_var_00,hVar4.m_serialAndIndex),local_118,
                         local_120,(Physics_RaycastExtendedData *)&local_a8._s_1,
-                        s_PhysicsQuery_LegacyTraceResults[iVar7]);
-        iVar6 = iVar6 + 1;
+                        s_PhysicsQuery_LegacyTraceResults[legacyEntryId]);
+        iVar5 = iVar5 + 1;
         this = local_108;
-      } while (iVar6 < (int)local_134);
+      } while (iVar5 < (int)local_134);
     }
-    bVar2 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyTraceResults[iVar7]);
+    bVar2 = HavokPhysics_CollisionQueryResult::HasHit
+                      (s_PhysicsQuery_LegacyTraceResults[legacyEntryId]);
     if ((bVar2) &&
-       (fVar8 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
-                          (s_PhysicsQuery_LegacyTraceResults[iVar7],0), fVar8 <= fVar10)) {
+       (fVar6 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
+                          (s_PhysicsQuery_LegacyTraceResults[legacyEntryId],0), fVar6 <= fVar8)) {
       auVar1._11_5_ = 0;
       auVar1._0_11_ = local_a8._5_11_;
       local_a8 = (vec4_t)(auVar1 << 0x28);
       local_98 = 1;
       local_90 = 0;
       local_a8.v[1] = local_a8.v[1];
-      local_a8.v[0] = (float)param_6;
+      local_a8.v[0] = (float)contentMask;
       local_a8._8_8_ = 0;
-      local_94 = fVar10;
-      uVar4 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
-                        (s_PhysicsQuery_LegacyTraceResults[iVar7],0);
-      if ((uVar4 & 0xffffff) == 0xffffff) {
+      local_94 = fVar8;
+      uVar3 = HavokPhysics_CollisionQueryResult::GetRaycastHitBodyId
+                        (s_PhysicsQuery_LegacyTraceResults[legacyEntryId],0);
+      if ((uVar3 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0xfba,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( hitBodyId ))",
                            "%s");
       }
-      Physics_QueryPoint(param_1,uVar4,local_118,-0.1251,
+      Physics_QueryPoint(worldId,uVar3,local_118,-0.1251,
                          (Physics_QueryPointExtendedData *)&local_a8._s_1,
-                         s_PhysicsQuery_LegacyQueryResults[iVar7]);
+                         s_PhysicsQuery_LegacyQueryResults[legacyEntryId]);
     }
     Physics_ConvertRayQueryResultToLegacyTrace
-              (s_PhysicsQuery_LegacyTraceResults[iVar7],s_PhysicsQuery_LegacyQueryResults[iVar7],
-               (Physics_DetailHitData *)0x0,local_110);
+              (s_PhysicsQuery_LegacyTraceResults[legacyEntryId],
+               s_PhysicsQuery_LegacyQueryResults[legacyEntryId],(Physics_DetailHitData *)0x0,
+               local_110);
   }
   else {
-    if (param_11 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0xb12,ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
     bVar2 = BGMovingPlatformPS::IsNewRockingMoverCollisionEnabled();
     if (bVar2) {
-      AnglesToQuat(&(param_11->movingPlatforms).m_moverUpAngles,&local_a8);
+      AnglesToQuat(&(ps->movingPlatforms).m_moverUpAngles,&local_a8);
     }
     else {
       bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&param_11->otherFlags,ACTIVE,0xe);
+              ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xe);
       if (bVar2) {
         bVar2 = Com_GameMode_SupportsFeature(PLAYER_FIX_SCRIPTMOVER_TRACE_ORIENTATION);
         if (bVar2) {
-          BGMovingPlatforms::GetBestPlatformUp(param_11,param_10,(vec3_t *)0x0,&local_a8);
+          BGMovingPlatforms::GetBestPlatformUp(ps,brushAngles,(vec3_t *)0x0,&local_a8);
         }
         else {
-          AnglesToQuat(param_10,&local_a8);
+          AnglesToQuat(brushAngles,&local_a8);
         }
       }
       else {
@@ -9424,23 +9433,23 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
       }
     }
     bVar2 = PhysicsQuery_LegacyTraceCreateShape
-                      (param_1,param_11,param_5,0,s_PhysicsQuery_LegacyTraceShapeBuffers[iVar7],
+                      (worldId,ps,bounds,0,s_PhysicsQuery_LegacyTraceShapeBuffers[legacyEntryId],
                        false,&local_f8,&local_100,&local_128,(PhysicsQuery_ContextSettings *)0x0);
     local_130 = 0;
     if (0 < (int)local_134) {
-      fVar8 = 0.016;
-      fVar9 = 0.125;
+      fVar6 = 0.016;
+      fVar7 = 0.125;
       do {
         local_f0.simplifyStart = false;
         local_f0.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
         local_f0.phaseSelection = All;
         local_f0.permitOutwardTrace = false;
-        local_f0.contents = param_6;
+        local_f0.contents = contentMask;
         local_f0.nonBrushShape = local_100;
         local_f0.secondPassShape = local_128;
-        local_f0.startTolerance = fVar10;
-        local_f0.accuracy = fVar8;
-        local_f0.collisionBuffer = fVar9;
+        local_f0.startTolerance = fVar8;
+        local_f0.accuracy = fVar6;
+        local_f0.collisionBuffer = fVar7;
         if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -9448,7 +9457,7 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -9457,14 +9466,14 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if (param_7 == 0xffffffff) {
+        if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -9473,7 +9482,7 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -9482,27 +9491,28 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_128,param_1,param_7);
-        Physics_Shapecast(param_1,*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex),local_f8,
+        hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_128,worldId,instanceId);
+        Physics_Shapecast(worldId,*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex),local_f8,
                           local_118,local_120,&local_a8,&local_f0,
-                          s_PhysicsQuery_LegacyTraceResults[iVar7],
-                          s_PhysicsQuery_LegacyQueryResults[iVar7]);
+                          s_PhysicsQuery_LegacyTraceResults[legacyEntryId],
+                          s_PhysicsQuery_LegacyQueryResults[legacyEntryId]);
         local_130 = local_130 + 1;
         this = local_108;
       } while (local_130 < (int)local_134);
     }
     Physics_ConvertShapeQueryResultToLegacyTrace
-              (s_PhysicsQuery_LegacyTraceResults[iVar7],s_PhysicsQuery_LegacyQueryResults[iVar7],
-               local_110);
+              (s_PhysicsQuery_LegacyTraceResults[legacyEntryId],
+               s_PhysicsQuery_LegacyQueryResults[legacyEntryId],local_110);
     PhysicsQuery_LegacyTraceProcessAllSolid
-              (param_1,local_110,&local_a8,iVar7,param_6,local_100,All,local_f8,local_120);
-    uVar4 = Physics_GetThreadId();
-    bVar3 = Physics_IsShapeCacheDisabled(uVar4);
+              (worldId,local_110,&local_a8,legacyEntryId,contentMask,local_100,All,local_f8,
+               local_120);
+    uVar3 = Physics_GetThreadId();
+    finalReference = Physics_IsShapeCacheDisabled(uVar3);
     if (local_128 != (hknpShape *)0x0) {
-      Physics_ReleaseShape(param_1,local_128,bVar3);
+      Physics_ReleaseShape(worldId,local_128,finalReference);
     }
     if ((local_f8 != (hknpShape *)0x0) && (bVar2)) {
-      Physics_ReleaseShape(param_1,local_f8,bVar3);
+      Physics_ReleaseShape(worldId,local_f8,finalReference);
     }
   }
   if (this != (hkMonitorStream *)0x0) {
@@ -9530,9 +9540,9 @@ PhysicsQuery_LegacyCapsuleBrushEntityTrace
 
 void __cdecl
 PhysicsQuery_LegacyPenetrationTest
-          (Physics_WorldId param_1,playerState_s *param_2,bool *param_3,bool *param_4,
-          vec3_t *param_5,vec3_t *param_6,vec3_t *param_7,Bounds *param_8,int param_9,uint param_10,
-          vec3_t *param_11,int param_12,bool param_13)
+          (Physics_WorldId worldId,playerState_s *ps,bool *penetrating,bool *penetratingBrushBasis,
+          vec3_t *penetration,vec3_t *pos,vec3_t *angles,Bounds *bounds,int contentMask,
+          uint physicsInstanceId,vec3_t *brushAngles,int ignoreEnt,bool vehicleTrace)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -9548,20 +9558,20 @@ PhysicsQuery_LegacyPenetrationTest
   undefined8 this_01;
   undefined4 extraout_var;
   int iVar9;
-  hknpShape *phVar10;
-  playerState_s *ppVar11;
-  float fVar12;
+  hknpShape *shape;
+  playerState_s *ps_00;
+  float fVar10;
   undefined1 extraout_var_00 [60];
-  undefined1 auVar13 [16];
-  float fVar14;
+  undefined1 auVar11 [16];
+  float fVar12;
+  float fVar13;
+  undefined1 auVar14 [64];
   float fVar15;
-  undefined1 auVar16 [64];
-  float fVar17;
+  float fVar16;
+  undefined1 auVar17 [64];
   float fVar18;
-  undefined1 auVar19 [64];
-  float fVar20;
-  float fVar21;
-  undefined1 auVar22 [64];
+  float fVar19;
+  undefined1 auVar20 [64];
   undefined1 auStackY_208 [32];
   hknpShape *local_1b0;
   hknpShape *local_1a8;
@@ -9585,11 +9595,11 @@ PhysicsQuery_LegacyPenetrationTest
   
   local_150 = 0xfffffffffffffffe;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_208;
-  local_188 = param_5;
-  local_190 = param_7;
-  local_1a0 = param_2;
-  local_198 = param_4;
-  local_130._0_8_ = param_3;
+  local_188 = penetration;
+  local_190 = angles;
+  local_1a0 = ps;
+  local_198 = penetratingBrushBasis;
+  local_130._0_8_ = penetrating;
   this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_140._0_8_ = this_01;
   if ((hkMonitorStream *)this_01 != (hkMonitorStream *)0x0) {
@@ -9605,15 +9615,15 @@ PhysicsQuery_LegacyPenetrationTest
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar6 = Physics_GetThreadId();
-  iVar9 = param_1 * 0x1c + uVar6;
-  if (param_2 == (playerState_s *)0x0) {
+  iVar9 = worldId * 0x1c + uVar6;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa2d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,0x2a);
-  if ((bVar3) && ((param_2->groundRefEnt == 0x7ff || (param_2->groundRefEnt == 0)))) {
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x2a);
+  if ((bVar3) && ((ps->groundRefEnt == 0x7ff || (ps->groundRefEnt == 0)))) {
     bVar3 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -9622,27 +9632,27 @@ PhysicsQuery_LegacyPenetrationTest
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ZEROG ))","%s"
                         );
     }
-    bVar3 = BG_IsPlayerZeroGWalking(param_2);
-    if ((!bVar3) && (!param_13)) {
+    bVar3 = BG_IsPlayerZeroGWalking(ps);
+    if ((!bVar3) && (!vehicleTrace)) {
       bVar3 = true;
       goto LAB_140efe537;
     }
   }
   bVar3 = false;
 LAB_140efe537:
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xfcd,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xfce,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s");
   }
-  if (param_3 == (bool *)0x0) {
+  if (penetrating == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xfcf,ASSERT_TYPE_ASSERT,"(penetrating)","%s");
@@ -9652,16 +9662,16 @@ LAB_140efe537:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xfd0,ASSERT_TYPE_ASSERT,"(penetratingBrushBasis)","%s");
   }
-  if (param_8 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xfd1,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  *param_3 = false;
+  *penetrating = false;
   *local_198 = false;
   uVar6 = 0;
-  *(undefined8 *)param_5 = 0;
-  param_5->v[2] = 0.0;
+  *(undefined8 *)penetration = 0;
+  penetration->v[2] = 0.0;
   this = s_PhysicsQuery_LegacyQueryResults[iVar9];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -9669,62 +9679,62 @@ LAB_140efe537:
                        ,0xfd9,ASSERT_TYPE_ASSERT,"(queryResult)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  ppVar11 = local_1a0;
-  fVar12 = 0.0;
-  if (((param_8->halfSize).v[0] == 0.0) || ((param_8->halfSize).v[2] == 0.0)) {
+  ps_00 = local_1a0;
+  fVar10 = 0.0;
+  if (((bounds->halfSize).v[0] == 0.0) || ((bounds->halfSize).v[2] == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0xfdd,ASSERT_TYPE_ASSERT,
                        "(bounds->halfSize[0] != 0.f && bounds->halfSize[2] != 0.f)","%s");
   }
-  auVar13 = *(undefined1 (*) [16])param_8;
-  auVar16 = ZEXT1664(auVar13);
-  local_c8 = *(undefined8 *)((longlong)&param_8->halfSize + 4);
-  auVar1 = vshufps_avx(auVar13,auVar13,0x55);
-  auVar19 = ZEXT1664(auVar1);
-  auVar1 = vshufps_avx(auVar13,auVar13,0xaa);
-  auVar22 = ZEXT1664(auVar1);
-  uStack_cc = auVar13._12_4_;
+  auVar11 = *(undefined1 (*) [16])bounds;
+  auVar14 = ZEXT1664(auVar11);
+  local_c8 = *(undefined8 *)((longlong)&bounds->halfSize + 4);
+  auVar1 = vshufps_avx(auVar11,auVar11,0x55);
+  auVar17 = ZEXT1664(auVar1);
+  auVar1 = vshufps_avx(auVar11,auVar11,0xaa);
+  auVar20 = ZEXT1664(auVar1);
+  uStack_cc = auVar11._12_4_;
   local_d8 = (vec3_t)ZEXT812(0);
   bVar4 = PhysicsQuery_LegacyTraceCreateShape
-                    (param_1,local_1a0,(Bounds *)&local_d8._s_1,0,
-                     s_PhysicsQuery_LegacyTraceShapeBuffers[iVar9],param_13,&local_1a8,&local_1b0,
-                     &local_180,(PhysicsQuery_ContextSettings *)0x0);
+                    (worldId,local_1a0,(Bounds *)&local_d8._s_1,0,
+                     s_PhysicsQuery_LegacyTraceShapeBuffers[iVar9],vehicleTrace,&local_1a8,
+                     &local_1b0,&local_180,(PhysicsQuery_ContextSettings *)0x0);
   local_178.simplify = false;
   local_178.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
   local_178.phaseSelection = All;
-  local_178.contents = param_9;
-  local_178.collisionBuffer = fVar12;
+  local_178.contents = contentMask;
+  local_178.collisionBuffer = fVar10;
   if (local_190 == (vec3_t *)0x0) {
-    PhysicsQuery_LegacyTraceBuildTraceQuat(param_1,ppVar11,&local_e8,param_13);
+    PhysicsQuery_LegacyTraceBuildTraceQuat(worldId,ps_00,&local_e8,vehicleTrace);
   }
   else {
     AnglesToQuat(local_190,&local_e8);
   }
   QuatToAxis(&local_e8,&local_110);
-  fVar17 = auVar19._0_4_;
-  fVar14 = auVar16._0_4_;
-  fVar20 = auVar22._0_4_;
+  fVar15 = auVar17._0_4_;
+  fVar12 = auVar14._0_4_;
+  fVar18 = auVar20._0_4_;
   local_120.v[0] =
-       fVar17 * (float)local_110._12_4_ + fVar14 * (float)local_110._0_4_ +
-       fVar20 * (float)local_110._24_4_ + param_6->v[0];
+       fVar15 * (float)local_110._12_4_ + fVar12 * (float)local_110._0_4_ +
+       fVar18 * (float)local_110._24_4_ + pos->v[0];
   local_120.v[1] =
-       fVar17 * (float)local_110._16_4_ + fVar14 * (float)local_110._4_4_ +
-       fVar20 * (float)local_110._28_4_ + param_6->v[1];
+       fVar15 * (float)local_110._16_4_ + fVar12 * (float)local_110._4_4_ +
+       fVar18 * (float)local_110._28_4_ + pos->v[1];
   local_120.v[2] =
-       fVar17 * (float)local_110._20_4_ + fVar14 * (float)local_110._8_4_ +
-       fVar20 * (float)local_110._32_4_ + param_6->v[2];
-  if (param_10 == 0xffffffff) {
+       fVar15 * (float)local_110._20_4_ + fVar12 * (float)local_110._8_4_ +
+       fVar18 * (float)local_110._32_4_ + pos->v[2];
+  if (physicsInstanceId == 0xffffffff) {
     this_00 = s_PhysicsQuery_LegacyIgnoreBodies[iVar9];
     HavokPhysics_IgnoreBodies::Reset(this_00);
-    PhysicsQuery_AddEntityChainToIgnoreList(param_12,this_00,true,true,false,true,false);
+    PhysicsQuery_AddEntityChainToIgnoreList(ignoreEnt,this_00,true,true,false,true,false);
     local_178.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar9];
-    Physics_GetClosestPoints(param_1,local_1a8,&local_120,&local_e8,fVar12,&local_178,this);
-    phVar10 = local_1a8;
+    Physics_GetClosestPoints(worldId,local_1a8,&local_120,&local_e8,fVar10,&local_178,this);
+    shape = local_1a8;
   }
   else {
-    uVar7 = Physics_GetNumRigidBodys(param_1,param_10);
-    phVar10 = local_1a8;
+    uVar7 = Physics_GetNumRigidBodys(worldId,physicsInstanceId);
+    shape = local_1a8;
     if (uVar7 != 0) {
       do {
         if (g_physicsInitialized == false) {
@@ -9734,7 +9744,7 @@ LAB_140efe537:
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -9743,7 +9753,7 @@ LAB_140efe537:
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -9752,7 +9762,7 @@ LAB_140efe537:
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -9761,14 +9771,14 @@ LAB_140efe537:
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar8 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_1b0,param_1,param_10);
+        hVar8 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_1b0,worldId,physicsInstanceId);
         Physics_GetClosestPoints
-                  (param_1,*(uint *)CONCAT44(extraout_var,hVar8.m_serialAndIndex),local_1a8,
-                   &local_120,&local_e8,fVar12,&local_178,this);
+                  (worldId,*(uint *)CONCAT44(extraout_var,hVar8.m_serialAndIndex),local_1a8,
+                   &local_120,&local_e8,fVar10,&local_178,this);
         uVar6 = uVar6 + 1;
         this_01 = local_140._0_8_;
-        phVar10 = local_1a8;
-        ppVar11 = local_1a0;
+        shape = local_1a8;
+        ps_00 = local_1a0;
       } while (uVar6 < uVar7);
     }
   }
@@ -9776,15 +9786,15 @@ LAB_140efe537:
   bVar5 = HavokPhysics_CollisionQueryResult::HasHit(this);
   *(bool *)local_130._0_8_ = bVar5;
   if (bVar5) {
-    fVar14 = local_1b0._0_4_;
-    fVar17 = local_1b0._0_4_;
+    fVar12 = local_1b0._0_4_;
+    fVar15 = local_1b0._0_4_;
     if (bVar3) {
-      fVar17 = ppVar11->viewHeightCurrent;
-      local_1b0._0_4_ = fVar17 * (float)local_110._24_4_ + (ppVar11->origin).v[0];
-      fVar14 = fVar17 * (float)local_110._28_4_ + (ppVar11->origin).v[1];
-      fVar17 = fVar17 * (float)local_110._32_4_ + (ppVar11->origin).v[2];
+      fVar15 = ps_00->viewHeightCurrent;
+      local_1b0._0_4_ = fVar15 * (float)local_110._24_4_ + (ps_00->origin).v[0];
+      fVar12 = fVar15 * (float)local_110._28_4_ + (ps_00->origin).v[1];
+      fVar15 = fVar15 * (float)local_110._32_4_ + (ps_00->origin).v[2];
     }
-    fVar20 = local_1b0._0_4_;
+    fVar18 = local_1b0._0_4_;
     bVar5 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitBrushBasis(this,0);
     pbVar2 = local_198;
     *local_198 = bVar5;
@@ -9792,26 +9802,26 @@ LAB_140efe537:
     if (uVar7 != 0) {
       do {
         HavokPhysics_CollisionQueryResult::GetClosestPointHitHitPosition(this,uVar6,&local_130);
-        fVar21 = local_130.v[0] - local_120.v[0];
-        fVar15 = local_130.v[1] - local_120.v[1];
-        fVar18 = local_130.v[2] - local_120.v[2];
+        fVar19 = local_130.v[0] - local_120.v[0];
+        fVar13 = local_130.v[1] - local_120.v[1];
+        fVar16 = local_130.v[2] - local_120.v[2];
         HavokPhysics_CollisionQueryResult::GetClosestPointHitSeparatingNormal(this,uVar6,&local_140)
         ;
-        if (fVar15 * local_140.v[1] + fVar21 * local_140.v[0] + fVar18 * local_140.v[2] < fVar12) {
+        if (fVar13 * local_140.v[1] + fVar19 * local_140.v[0] + fVar16 * local_140.v[2] < fVar10) {
           if (bVar3) {
-            if (fVar12 <= (local_130.v[0] - fVar20) * local_140.v[0] +
-                          (local_130.v[1] - fVar14) * local_140.v[1] +
-                          local_140.v[2] * (local_130.v[2] - fVar17)) goto LAB_140efebbb;
+            if (fVar10 <= (local_130.v[0] - fVar18) * local_140.v[0] +
+                          (local_130.v[1] - fVar12) * local_140.v[1] +
+                          local_140.v[2] * (local_130.v[2] - fVar15)) goto LAB_140efebbb;
           }
-          fVar12 = HavokPhysics_CollisionQueryResult::GetClosestPointHitDistance(this,uVar6);
-          auVar13._0_8_ = CONCAT44(extraout_var_00._0_4_,fVar12) ^ 0x8000000080000000;
-          auVar13._8_4_ = extraout_var_00._4_4_ ^ 0x80000000;
-          auVar13._12_4_ = extraout_var_00._8_4_ ^ 0x80000000;
-          auVar13 = vmaxss_avx(auVar13,ZEXT416(0x3a83126f));
-          fVar12 = auVar13._0_4_;
-          local_188->v[0] = fVar12 * local_140.v[0];
-          local_188->v[1] = fVar12 * local_140.v[1];
-          local_188->v[2] = fVar12 * local_140.v[2];
+          fVar10 = HavokPhysics_CollisionQueryResult::GetClosestPointHitDistance(this,uVar6);
+          auVar11._0_8_ = CONCAT44(extraout_var_00._0_4_,fVar10) ^ 0x8000000080000000;
+          auVar11._8_4_ = extraout_var_00._4_4_ ^ 0x80000000;
+          auVar11._12_4_ = extraout_var_00._8_4_ ^ 0x80000000;
+          auVar11 = vmaxss_avx(auVar11,ZEXT416(0x3a83126f));
+          fVar10 = auVar11._0_4_;
+          local_188->v[0] = fVar10 * local_140.v[0];
+          local_188->v[1] = fVar10 * local_140.v[1];
+          local_188->v[2] = fVar10 * local_140.v[2];
           bVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitBrushBasis(this,uVar6);
           *pbVar2 = bVar3;
           break;
@@ -9825,10 +9835,10 @@ LAB_140efebbb:
   uVar6 = Physics_GetThreadId();
   bVar3 = Physics_IsShapeCacheDisabled(uVar6);
   if (local_180 != (hknpShape *)0x0) {
-    Physics_ReleaseShape(param_1,local_180,bVar3);
+    Physics_ReleaseShape(worldId,local_180,bVar3);
   }
-  if ((phVar10 != (hknpShape *)0x0) && (bVar4)) {
-    Physics_ReleaseShape(param_1,phVar10,bVar3);
+  if ((shape != (hknpShape *)0x0) && (bVar4)) {
+    Physics_ReleaseShape(worldId,shape,bVar3);
   }
   if ((hkMonitorStream *)this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd((hkMonitorStream *)this_01,"Et");
@@ -9856,23 +9866,23 @@ LAB_140efebbb:
 
 void __cdecl
 PhysicsQuery_LegacyPenetrationBrushEntityTrace
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int param_6,uint param_7,playerState_s *param_8,int param_9,vec3_t *param_10,
-          vec3_t *param_11)
+          (Physics_WorldId worldId,vec3_t *normal,vec3_t *start,vec3_t *end,Bounds *bounds,
+          int contentMask,uint physicsInstanceId,playerState_s *ps,int brushId,vec3_t *brushOrigin,
+          vec3_t *brushAngles)
 
 {
-  float fVar1;
+  float radius;
   HavokPhysics_CollisionQueryResult *this;
-  HavokPhysics_CollisionQueryResult *pHVar2;
-  bool bVar3;
-  uint uVar4;
-  hknpBodyId hVar5;
+  HavokPhysics_CollisionQueryResult *pHVar1;
+  bool bVar2;
+  uint uVar3;
+  hknpBodyId hVar4;
   hkMonitorStream *this_00;
-  hknpShape *phVar6;
+  hknpShape *shape;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  int iVar7;
-  int iVar8;
+  int iVar5;
+  int iVar6;
   undefined1 auStackY_128 [32];
   uint local_d8;
   HavokPhysics_CollisionQueryResult *local_d0;
@@ -9894,9 +9904,9 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
   
   local_70 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_c8 = param_4;
-  local_c0 = param_3;
-  local_78 = param_2;
+  local_c8 = end;
+  local_c0 = start;
+  local_78 = normal;
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_b8 = this_00;
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -9904,84 +9914,84 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
               (this_00,"TtLegacyQuery: PhysicsQuery_LegacyPenetrationBrushEntityTrace");
   }
   local_68 = this_00;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x105e,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x105f,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
-  if (param_5 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1060,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  uVar4 = Physics_GetThreadId();
-  if (0x1b < uVar4) {
+  uVar3 = Physics_GetThreadId();
+  if (0x1b < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1062,ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  uVar4 = Physics_GetThreadId();
-  iVar7 = param_1 * 0x1c + uVar4;
-  if (param_7 == 0xffffffff) {
+  uVar3 = Physics_GetThreadId();
+  iVar5 = worldId * 0x1c + uVar3;
+  if (physicsInstanceId == 0xffffffff) {
     local_d8 = 0;
   }
   else {
-    local_d8 = Physics_GetNumRigidBodys(param_1,param_7);
+    local_d8 = Physics_GetNumRigidBodys(worldId,physicsInstanceId);
   }
-  local_d0 = s_PhysicsQuery_LegacyTraceResults[iVar7];
+  local_d0 = s_PhysicsQuery_LegacyTraceResults[iVar5];
   if (local_d0 == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x106a,ASSERT_TYPE_ASSERT,"(traceResult)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(local_d0,true);
-  this = s_PhysicsQuery_LegacyQueryResults[iVar7];
+  this = s_PhysicsQuery_LegacyQueryResults[iVar5];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x106d,ASSERT_TYPE_ASSERT,"(queryResult)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  if (param_8 != (playerState_s *)0x0) {
-    bVar3 = BGMovingPlatformPS::IsNewRockingMoverCollisionEnabled();
-    if (bVar3) {
-      AnglesToQuat(&(param_8->movingPlatforms).m_moverUpAngles,&local_60);
+  if (ps != (playerState_s *)0x0) {
+    bVar2 = BGMovingPlatformPS::IsNewRockingMoverCollisionEnabled();
+    if (bVar2) {
+      AnglesToQuat(&(ps->movingPlatforms).m_moverUpAngles,&local_60);
     }
     else {
-      bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&param_8->otherFlags,ACTIVE,0xe);
-      if (bVar3) {
-        bVar3 = Com_GameMode_SupportsFeature(PLAYER_FIX_SCRIPTMOVER_TRACE_ORIENTATION);
-        if (bVar3) {
-          BGMovingPlatforms::GetBestPlatformUp(param_8,param_11,(vec3_t *)0x0,&local_60);
+      bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xe);
+      if (bVar2) {
+        bVar2 = Com_GameMode_SupportsFeature(PLAYER_FIX_SCRIPTMOVER_TRACE_ORIENTATION);
+        if (bVar2) {
+          BGMovingPlatforms::GetBestPlatformUp(ps,brushAngles,(vec3_t *)0x0,&local_60);
         }
         else {
-          AnglesToQuat(param_11,&local_60);
+          AnglesToQuat(brushAngles,&local_60);
         }
       }
       else {
         local_60 = quat_identity;
       }
     }
-    pHVar2 = local_d0;
-    fVar1 = (param_5->halfSize).v[0];
-    if (((param_5->halfSize).v[2] == 0.0) || (fVar1 == 0.0)) {
-      iVar7 = 0;
+    pHVar1 = local_d0;
+    radius = (bounds->halfSize).v[0];
+    if (((bounds->halfSize).v[2] == 0.0) || (radius == 0.0)) {
+      iVar5 = 0;
       local_b0._8_8_ = (HavokPhysics_IgnoreBodies *)0x0;
       local_a0 = (HavokPhysics_IgnoreBodies *)0x1;
       local_98 = 0.0;
       local_94 = Physics_RaycastInsideHitType_InsideHits;
       local_90._0_2_ = 0x100;
-      local_b0._0_4_ = param_6;
+      local_b0._0_4_ = contentMask;
       if (0 < (int)local_d8) {
         do {
           if (g_physicsInitialized == false) {
@@ -9991,7 +10001,7 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x6a,ASSERT_TYPE_ASSERT,
@@ -10000,14 +10010,14 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                               );
           }
-          if (param_7 == 0xffffffff) {
+          if (physicsInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                                "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                               );
           }
-          if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
+          if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -10017,7 +10027,7 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                               );
           }
-          if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST))
+          if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -10027,33 +10037,33 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_d0,param_1,param_7);
-          Physics_Raycast(param_1,*(uint *)CONCAT44(extraout_var_00,hVar5.m_serialAndIndex),local_c0
-                          ,local_c8,(Physics_RaycastExtendedData *)local_b0,pHVar2);
-          iVar7 = iVar7 + 1;
+          hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_d0,worldId,physicsInstanceId);
+          Physics_Raycast(worldId,*(uint *)CONCAT44(extraout_var_00,hVar4.m_serialAndIndex),local_c0
+                          ,local_c8,(Physics_RaycastExtendedData *)local_b0,pHVar1);
+          iVar5 = iVar5 + 1;
           this_00 = local_b8;
-        } while (iVar7 < (int)local_d8);
+        } while (iVar5 < (int)local_d8);
       }
-      bVar3 = HavokPhysics_CollisionQueryResult::HasHit(pHVar2);
-      if (bVar3) {
-        HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(pHVar2,0,local_78);
+      bVar2 = HavokPhysics_CollisionQueryResult::HasHit(pHVar1);
+      if (bVar2) {
+        HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(pHVar1,0,local_78);
       }
     }
     else {
       local_b0._4_4_ = 0.0;
       local_b0._8_5_ = 0x3c83126f;
-      iVar8 = 0;
+      iVar6 = 0;
       local_a0 = (HavokPhysics_IgnoreBodies *)0x0;
       local_90 = (undefined1  [16])0x0;
       local_80 = All;
       local_7c = false;
-      local_b0._0_4_ = param_6;
+      local_b0._0_4_ = contentMask;
       local_98 = 0.125;
-      phVar6 = Physics_CreateShapeCapsuleUpAxis
-                         (param_1,&param_5->midPoint,(param_5->halfSize).v[2] - fVar1,fVar1,
-                          s_PhysicsQuery_LegacyTraceShapeBuffers[iVar7],0x1b0,Temporary);
-      pHVar2 = local_d0;
-      if (phVar6 == (hknpShape *)0x0) {
+      shape = Physics_CreateShapeCapsuleUpAxis
+                        (worldId,&bounds->midPoint,(bounds->halfSize).v[2] - radius,radius,
+                         s_PhysicsQuery_LegacyTraceShapeBuffers[iVar5],0x1b0,Temporary);
+      pHVar1 = local_d0;
+      if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0x109c,ASSERT_TYPE_ASSERT,"(shape)","%s");
@@ -10067,7 +10077,7 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x6a,ASSERT_TYPE_ASSERT,
@@ -10076,14 +10086,14 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                               );
           }
-          if (param_7 == 0xffffffff) {
+          if (physicsInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                                "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                               );
           }
-          if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
+          if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -10093,7 +10103,7 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                               );
           }
-          if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST))
+          if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -10103,13 +10113,13 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_d0,param_1,param_7);
-          Physics_Shapecast(param_1,*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex),phVar6,
+          hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_d0,worldId,physicsInstanceId);
+          Physics_Shapecast(worldId,*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex),shape,
                             local_c0,local_c8,&local_60,(Physics_ShapecastExtendedData *)local_b0,
-                            pHVar2,this);
-          iVar8 = iVar8 + 1;
+                            pHVar1,this);
+          iVar6 = iVar6 + 1;
           this_00 = local_b8;
-        } while (iVar8 < (int)local_d8);
+        } while (iVar6 < (int)local_d8);
       }
     }
     if (this_00 != (hkMonitorStream *)0x0) {
@@ -10131,7 +10141,8 @@ PhysicsQuery_LegacyPenetrationBrushEntityTrace
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 int __cdecl
-PhysicsQuery_LegacyGetPointContents(Physics_WorldId param_1,vec3_t *param_2,int param_3,int param_4)
+PhysicsQuery_LegacyGetPointContents
+          (Physics_WorldId worldId,vec3_t *pos,int skipEntity,int contentMask)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -10153,15 +10164,15 @@ PhysicsQuery_LegacyGetPointContents(Physics_WorldId param_1,vec3_t *param_2,int 
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar2 = Physics_GetThreadId();
-  iVar3 = param_1 * 0x1c + uVar2;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  iVar3 = worldId * 0x1c + uVar2;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x10c5,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x10c6,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
@@ -10178,24 +10189,24 @@ PhysicsQuery_LegacyGetPointContents(Physics_WorldId param_1,vec3_t *param_2,int 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
   }
-  if (-1 < param_3) {
+  if (-1 < skipEntity) {
     HavokPhysics_IgnoreBodies::AddIgnoreEntity
-              (s_PhysicsQuery_LegacyIgnoreBodies[iVar3],param_3,true,true,false,true,false);
+              (s_PhysicsQuery_LegacyIgnoreBodies[iVar3],skipEntity,true,true,false,true,false);
   }
   local_58.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar3];
   this = s_PhysicsQuery_LegacyQueryAnyResults[iVar3];
-  local_58.contents = param_4;
+  local_58.contents = contentMask;
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x10d6,ASSERT_TYPE_ASSERT,"(queryResult)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_QueryPoint(param_1,param_2,0.0,&local_58,this);
+  Physics_QueryPoint(worldId,pos,0.0,&local_58,this);
   bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
   if (bVar1) {
     uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitContents(this,0);
-    uVar2 = uVar2 & param_4;
+    uVar2 = uVar2 & contentMask;
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
@@ -10216,66 +10227,66 @@ PhysicsQuery_LegacyGetPointContents(Physics_WorldId param_1,vec3_t *param_2,int 
 
 int __cdecl
 PhysicsQuery_LegacyGetEntityPointContents
-          (Physics_WorldId param_1,vec3_t *param_2,uint param_3,int param_4,int param_5)
+          (Physics_WorldId worldId,vec3_t *pos,uint physicsInstanceId,int contentMask,int brushId)
 
 {
   HavokPhysics_CollisionQueryResult *this;
-  vec3_t *pvVar1;
-  bool bVar2;
-  uint uVar3;
-  hknpBodyId hVar4;
+  vec3_t *point;
+  bool bVar1;
+  uint uVar2;
+  hknpBodyId hVar3;
   hkMonitorStream *this_00;
   undefined4 extraout_var;
-  int iVar5;
-  float fVar6;
+  int iVar4;
+  float maxDistance;
   undefined1 local_res8 [8];
   vec3_t *local_res10;
   Physics_QueryPointExtendedData local_70;
   
-  local_res10 = param_2;
+  local_res10 = pos;
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtLegacyQuery: PhysicsQuery_LegacyGetEntityPointContents");
   }
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x10f1,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x10f2,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
   local_70.simplify = false;
-  iVar5 = 0;
+  iVar4 = 0;
   local_70.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
   local_70.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
-  fVar6 = 0.0;
+  maxDistance = 0.0;
   local_70.collisionBuffer = 0.0;
   local_70.phaseSelection = All;
-  uVar3 = Physics_GetThreadId();
-  if (0x1b < uVar3) {
+  uVar2 = Physics_GetThreadId();
+  if (0x1b < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x10f9,ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  uVar3 = Physics_GetThreadId();
-  this = s_PhysicsQuery_LegacyQueryAnyResults[(int)(uVar3 + param_1 * 0x1c)];
-  local_70.contents = param_4;
+  uVar2 = Physics_GetThreadId();
+  this = s_PhysicsQuery_LegacyQueryAnyResults[(int)(uVar2 + worldId * 0x1c)];
+  local_70.contents = contentMask;
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1101,ASSERT_TYPE_ASSERT,"(queryResult)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  uVar3 = Physics_GetNumRigidBodys(param_1,param_3);
-  pvVar1 = local_res10;
-  if (0 < (int)uVar3) {
+  uVar2 = Physics_GetNumRigidBodys(worldId,physicsInstanceId);
+  point = local_res10;
+  if (0 < (int)uVar2) {
     do {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -10284,7 +10295,7 @@ PhysicsQuery_LegacyGetEntityPointContents
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6a,ASSERT_TYPE_ASSERT,
@@ -10292,14 +10303,14 @@ PhysicsQuery_LegacyGetEntityPointContents
                            ,"%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                           );
       }
-      if (param_3 == 0xffffffff) {
+      if (physicsInstanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                            "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                           );
       }
-      if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+      if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6c,ASSERT_TYPE_ASSERT,
@@ -10308,7 +10319,7 @@ PhysicsQuery_LegacyGetEntityPointContents
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                           );
       }
-      if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+      if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6d,ASSERT_TYPE_ASSERT,
@@ -10317,22 +10328,22 @@ PhysicsQuery_LegacyGetEntityPointContents
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,param_1,param_3);
-      Physics_QueryPoint(param_1,*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex),pvVar1,fVar6
-                         ,&local_70,this);
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < (int)uVar3);
+      hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res8,worldId,physicsInstanceId);
+      Physics_QueryPoint(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),point,
+                         maxDistance,&local_70,this);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < (int)uVar2);
   }
-  uVar3 = 0;
-  bVar2 = HavokPhysics_CollisionQueryResult::HasHit(this);
-  if (bVar2) {
-    uVar3 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitContents(this,0);
-    uVar3 = uVar3 & param_4;
+  uVar2 = 0;
+  bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
+  if (bVar1) {
+    uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitContents(this,0);
+    uVar2 = uVar2 & contentMask;
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return uVar3;
+  return uVar2;
 }
 
 
@@ -10347,7 +10358,7 @@ PhysicsQuery_LegacyGetEntityPointContents
 
 int __cdecl
 PhysicsQuery_LegacyEntityContactPointDefaultCase
-          (Physics_WorldId param_1,vec3_t *param_2,uint param_3)
+          (Physics_WorldId worldId,vec3_t *pos,uint physicsInstanceId)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -10356,28 +10367,28 @@ PhysicsQuery_LegacyEntityContactPointDefaultCase
   hknpBodyId hVar3;
   undefined4 extraout_var;
   int iVar4;
-  float fVar5;
+  float maxDistance;
   undefined1 local_res18 [8];
   Physics_QueryPointExtendedData local_58;
   
-  if (param_3 != 0xffffffff) {
+  if (physicsInstanceId != 0xffffffff) {
     iVar4 = 0;
     local_58.contents = -1;
-    fVar5 = 0.0;
+    maxDistance = 0.0;
     local_58.collisionBuffer = 0.0;
     local_58.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
     local_58.phaseSelection = All;
     local_58.simplify = false;
     local_58.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
     uVar2 = Physics_GetThreadId();
-    this = s_PhysicsQuery_LegacyQueryAnyResults[(int)(param_1 * 0x1c + uVar2)];
+    this = s_PhysicsQuery_LegacyQueryAnyResults[(int)(worldId * 0x1c + uVar2)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x112c,ASSERT_TYPE_ASSERT,"(queryResult)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    uVar2 = Physics_GetNumRigidBodys(param_1,param_3);
+    uVar2 = Physics_GetNumRigidBodys(worldId,physicsInstanceId);
     if (0 < (int)uVar2) {
       do {
         if (g_physicsInitialized == false) {
@@ -10387,7 +10398,7 @@ PhysicsQuery_LegacyEntityContactPointDefaultCase
                              "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                             );
         }
-        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+        if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6a,ASSERT_TYPE_ASSERT,
@@ -10396,7 +10407,7 @@ PhysicsQuery_LegacyEntityContactPointDefaultCase
                              "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                             );
         }
-        if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
+        if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6c,ASSERT_TYPE_ASSERT,
@@ -10405,7 +10416,7 @@ PhysicsQuery_LegacyEntityContactPointDefaultCase
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                             );
         }
-        if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+        if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                              ,0x6d,ASSERT_TYPE_ASSERT,
@@ -10414,9 +10425,9 @@ PhysicsQuery_LegacyEntityContactPointDefaultCase
                              "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                             );
         }
-        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res18,param_1,param_3);
-        Physics_QueryPoint(param_1,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),param_2,
-                           fVar5,&local_58,this);
+        hVar3 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_res18,worldId,physicsInstanceId);
+        Physics_QueryPoint(worldId,*(uint *)CONCAT44(extraout_var,hVar3.m_serialAndIndex),pos,
+                           maxDistance,&local_58,this);
         bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
         if (bVar1) {
           return 1;
@@ -10452,7 +10463,7 @@ PhysicsQuery_LegacyEntityContactPointDefaultCase
 
 int __cdecl
 PhysicsQuery_LegacyEntityContactPoint
-          (Physics_WorldId param_1,vec3_t *param_2,uint param_3,gentity_s *param_4)
+          (Physics_WorldId worldId,vec3_t *pos,uint physicsInstanceId,gentity_s *ent)
 
 {
   uchar uVar1;
@@ -10482,31 +10493,31 @@ PhysicsQuery_LegacyEntityContactPoint
                        ,0x1149,ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x114b,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x114c,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
-  uVar1 = (param_4->r).modelType;
+  uVar1 = (ent->r).modelType;
   if (uVar1 == '\x01') {
-    if ((param_4->r).box.halfSize.v[2] <=
-        ABS(((param_4->r).currentOrigin.v[2] + (param_4->r).box.midPoint.v[2]) - param_2->v[2])) {
+    if ((ent->r).box.halfSize.v[2] <=
+        ABS(((ent->r).currentOrigin.v[2] + (ent->r).box.midPoint.v[2]) - pos->v[2])) {
 LAB_140efac15:
       uVar5 = 0;
       goto LAB_140efac54;
     }
-    fVar2 = (param_4->r).box.halfSize.v[0];
+    fVar2 = (ent->r).box.halfSize.v[0];
     fVar2 = fVar2 * fVar2;
-    fVar3 = param_2->v[0] - (param_4->r).currentOrigin.v[0];
-    fVar4 = param_2->v[1] - (param_4->r).currentOrigin.v[1];
+    fVar3 = pos->v[0] - (ent->r).currentOrigin.v[0];
+    fVar4 = pos->v[1] - (ent->r).currentOrigin.v[1];
     fVar3 = fVar4 * fVar4 + fVar3 * fVar3;
     bVar7 = fVar2 == fVar3;
     bVar6 = fVar2 < fVar3;
@@ -10514,25 +10525,25 @@ LAB_140efac15:
   else {
     if (uVar1 != '\x02') {
       if (uVar1 == '\x03') {
-        fVar2 = (param_2->v[0] + (param_4->r).box.halfSize.v[0]) - 64.0;
-        fVar3 = param_2->v[0] - (param_4->r).currentOrigin.v[0];
-        fVar4 = param_2->v[1] - (param_4->r).currentOrigin.v[1];
+        fVar2 = (pos->v[0] + (ent->r).box.halfSize.v[0]) - 64.0;
+        fVar3 = pos->v[0] - (ent->r).currentOrigin.v[0];
+        fVar4 = pos->v[1] - (ent->r).currentOrigin.v[1];
         uVar5 = (uint)(fVar2 * fVar2 <= fVar4 * fVar4 + fVar3 * fVar3);
       }
       else {
-        uVar5 = PhysicsQuery_LegacyEntityContactPointDefaultCase(param_1,param_2,param_3);
+        uVar5 = PhysicsQuery_LegacyEntityContactPointDefaultCase(worldId,pos,physicsInstanceId);
       }
       goto LAB_140efac54;
     }
-    AnglesToAxis(&(param_4->r).currentAngles,&local_98);
+    AnglesToAxis(&(ent->r).currentAngles,&local_98);
     MatrixInverse(&local_98,&local_70);
-    local_b8.v[0] = param_2->v[0] - (param_4->r).currentOrigin.v[0];
-    local_b8.v[1] = param_2->v[1] - (param_4->r).currentOrigin.v[1];
-    local_b8.v[2] = param_2->v[2] - (param_4->r).currentOrigin.v[2];
+    local_b8.v[0] = pos->v[0] - (ent->r).currentOrigin.v[0];
+    local_b8.v[1] = pos->v[1] - (ent->r).currentOrigin.v[1];
+    local_b8.v[2] = pos->v[2] - (ent->r).currentOrigin.v[2];
     AxisTransformVec3(&local_70,&local_b8,&local_a8);
-    if ((param_4->r).box.halfSize.v[2] <= ABS((param_4->r).box.midPoint.v[2] - local_a8.v[2]))
+    if ((ent->r).box.halfSize.v[2] <= ABS((ent->r).box.midPoint.v[2] - local_a8.v[2]))
     goto LAB_140efac15;
-    fVar2 = (param_4->r).box.halfSize.v[0];
+    fVar2 = (ent->r).box.halfSize.v[0];
     fVar2 = fVar2 * fVar2;
     fVar3 = local_a8.v[0] * local_a8.v[0] + local_a8.v[1] * local_a8.v[1];
     bVar7 = fVar2 == fVar3;
@@ -10554,7 +10565,7 @@ LAB_140efac54:
 
 int __cdecl
 PhysicsQuery_LegacyEntityContactPointPhysicsOnly
-          (Physics_WorldId param_1,vec3_t *param_2,uint param_3)
+          (Physics_WorldId worldId,vec3_t *pos,uint physicsInstanceId)
 
 {
   uint uVar1;
@@ -10573,20 +10584,20 @@ PhysicsQuery_LegacyEntityContactPointPhysicsOnly
                        ,0x1192,ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1194,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1195,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
-  iVar2 = PhysicsQuery_LegacyEntityContactPointDefaultCase(param_1,param_2,param_3);
+  iVar2 = PhysicsQuery_LegacyEntityContactPointDefaultCase(worldId,pos,physicsInstanceId);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }
@@ -10616,7 +10627,7 @@ PhysicsQuery_LegacyEntityContactPointPhysicsOnly
 
 int __cdecl
 PhysicsQuery_LegacyEntityContactCapsule
-          (Physics_WorldId param_1,Bounds *param_2,uint param_3,gentity_s *param_4)
+          (Physics_WorldId worldId,Bounds *bounds,uint physicsInstanceId,gentity_s *ent)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -10624,12 +10635,12 @@ PhysicsQuery_LegacyEntityContactCapsule
   bool bVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
+  uint bodyId;
   hkMonitorStream *this_00;
-  hknpShape *phVar6;
-  uint uVar7;
-  int iVar8;
-  float fVar9;
+  hknpShape *shape;
+  uint uVar5;
+  int iVar6;
+  float maxDistance;
   Physics_GetClosestPointsExtendedData local_60;
   
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
@@ -10644,86 +10655,84 @@ PhysicsQuery_LegacyEntityContactCapsule
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar3 = Physics_GetThreadId();
-  iVar8 = param_1 * 0x1c + uVar3;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  iVar6 = worldId * 0x1c + uVar3;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x11a6,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x11a7,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
-  if (param_2 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x11a8,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
   uVar3 = 0;
-  uVar7 = 0;
+  uVar5 = 0;
   uVar1 = '\x05';
-  if (param_4 != (gentity_s *)0x0) {
-    uVar1 = (param_4->r).modelType;
+  if (ent != (gentity_s *)0x0) {
+    uVar1 = (ent->r).modelType;
   }
   if (uVar1 == '\x01') {
-    if (param_4 == (gentity_s *)0x0) {
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x11ba,ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
-    bVar2 = BG_TriggerRadius_Contacts_Capsule(&(param_4->r).currentOrigin,&(param_4->r).box,param_2)
-    ;
+    bVar2 = BG_TriggerRadius_Contacts_Capsule(&(ent->r).currentOrigin,&(ent->r).box,bounds);
   }
   else if (uVar1 == '\x02') {
-    if (param_4 == (gentity_s *)0x0) {
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x11c1,ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
     bVar2 = BG_TriggerRadiusRotate_Contacts_Capsule
-                      (&(param_4->r).currentOrigin,&(param_4->r).currentAngles,&(param_4->r).box,
-                       param_2);
+                      (&(ent->r).currentOrigin,&(ent->r).currentAngles,&(ent->r).box,bounds);
   }
   else {
     if (uVar1 != '\x03') {
-      if (param_3 != 0xffffffff) {
+      if (physicsInstanceId != 0xffffffff) {
         local_60.contents = -1;
         local_60.simplify = false;
         local_60.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
-        fVar9 = 0.0;
+        maxDistance = 0.0;
         local_60.collisionBuffer = 0.0;
         local_60.nonBrushShape = (hknpShape *)0x0;
         local_60.phaseSelection = All;
-        this = s_PhysicsQuery_LegacyQueryAnyResults[iVar8];
+        this = s_PhysicsQuery_LegacyQueryAnyResults[iVar6];
         if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                              ,0x11d9,ASSERT_TYPE_ASSERT,"(queryResult)","%s");
         }
         HavokPhysics_CollisionQueryResult::Reset(this,true);
-        phVar6 = Physics_CreateShapeCapsuleUpAxis
-                           (param_1,&param_2->midPoint,
-                            (param_2->halfSize).v[2] - (param_2->halfSize).v[0],
-                            (param_2->halfSize).v[0] + 0.125,
-                            s_PhysicsQuery_LegacyTraceShapeBuffers[iVar8],0x1b0,Temporary);
-        if (phVar6 == (hknpShape *)0x0) {
+        shape = Physics_CreateShapeCapsuleUpAxis
+                          (worldId,&bounds->midPoint,
+                           (bounds->halfSize).v[2] - (bounds->halfSize).v[0],
+                           (bounds->halfSize).v[0] + 0.125,
+                           s_PhysicsQuery_LegacyTraceShapeBuffers[iVar6],0x1b0,Temporary);
+        if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                              ,0x11de,ASSERT_TYPE_ASSERT,"(shape)","%s");
         }
-        uVar4 = Physics_GetNumRigidBodys(param_1,param_3);
+        uVar4 = Physics_GetNumRigidBodys(worldId,physicsInstanceId);
         if (0 < (int)uVar4) {
           do {
-            uVar5 = Physics_GetRigidBodyID(param_1,param_3,uVar3);
+            bodyId = Physics_GetRigidBodyID(worldId,physicsInstanceId,uVar3);
             Physics_GetClosestPoints
-                      (param_1,uVar5,phVar6,&vec3_origin,&quat_identity,fVar9,&local_60,this);
+                      (worldId,bodyId,shape,&vec3_origin,&quat_identity,maxDistance,&local_60,this);
             bVar2 = HavokPhysics_CollisionQueryResult::HasHit(this);
             if (bVar2) {
-              uVar7 = 1;
+              uVar5 = 1;
               break;
             }
             uVar3 = uVar3 + 1;
@@ -10732,19 +10741,19 @@ PhysicsQuery_LegacyEntityContactCapsule
       }
       goto LAB_140efa84a;
     }
-    if (param_4 == (gentity_s *)0x0) {
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x11c8,ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
-    bVar2 = BG_TriggerDisk_Contacts_Capsule(&(param_4->r).currentOrigin,&(param_4->r).box,param_2);
+    bVar2 = BG_TriggerDisk_Contacts_Capsule(&(ent->r).currentOrigin,&(ent->r).box,bounds);
   }
-  uVar7 = (uint)bVar2;
+  uVar5 = (uint)bVar2;
 LAB_140efa84a:
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return uVar7;
+  return uVar5;
 }
 
 
@@ -10757,17 +10766,17 @@ LAB_140efa84a:
 
 int __cdecl
 PhysicsQuery_LegacyWorldOnlySightTrace
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,Bounds *bounds,int contentMask)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   bool bVar1;
   uint uVar2;
   hkMonitorStream *this_00;
-  hknpShape *phVar3;
-  int iVar4;
-  float fVar5;
-  float fVar6;
+  hknpShape *shape;
+  int iVar3;
+  float radius;
+  float fVar4;
   undefined1 local_80 [16];
   HavokPhysics_IgnoreBodies *local_70;
   float local_68;
@@ -10788,44 +10797,44 @@ PhysicsQuery_LegacyWorldOnlySightTrace
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar2 = Physics_GetThreadId();
-  iVar4 = param_1 * 0x1c + uVar2;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  iVar3 = worldId * 0x1c + uVar2;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x11fe,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x11ff,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
-  if (param_4 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1200,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  fVar5 = (param_4->halfSize).v[0];
-  fVar6 = (param_4->halfSize).v[2];
-  this = s_PhysicsQuery_LegacyQueryAnyResults[iVar4];
+  radius = (bounds->halfSize).v[0];
+  fVar4 = (bounds->halfSize).v[2];
+  this = s_PhysicsQuery_LegacyQueryAnyResults[iVar3];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x120c,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar4]);
-  HavokPhysics_IgnoreBodies::SetIgnoreRefs(s_PhysicsQuery_LegacyIgnoreBodies[iVar4],-2);
-  if ((fVar6 == 0.0) || (fVar5 == 0.0)) {
+  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar3]);
+  HavokPhysics_IgnoreBodies::SetIgnoreRefs(s_PhysicsQuery_LegacyIgnoreBodies[iVar3],-2);
+  if ((fVar4 == 0.0) || (radius == 0.0)) {
     local_70 = (HavokPhysics_IgnoreBodies *)0x1;
     local_68 = 0.0;
     local_64 = Physics_RaycastInsideHitType_InsideHits;
     local_60._0_2_ = 0x100;
-    local_80._0_4_ = param_5;
-    local_80._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar4];
-    Physics_Raycast(param_1,param_2,param_3,(Physics_RaycastExtendedData *)local_80,this);
+    local_80._0_4_ = contentMask;
+    local_80._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar3];
+    Physics_Raycast(worldId,start,end,(Physics_RaycastExtendedData *)local_80,this);
   }
   else {
     local_80._4_4_ = 0.0;
@@ -10834,17 +10843,17 @@ PhysicsQuery_LegacyWorldOnlySightTrace
     local_60 = (undefined1  [16])0x0;
     local_50 = All;
     local_4c = false;
-    local_80._0_4_ = param_5;
-    local_70 = s_PhysicsQuery_LegacyIgnoreBodies[iVar4];
-    phVar3 = Physics_CreateShapeCapsuleUpAxis
-                       (param_1,&param_4->midPoint,fVar6 - fVar5,fVar5,
-                        s_PhysicsQuery_LegacyTraceShapeBuffers[iVar4],0x1b0,Temporary);
-    if (phVar3 == (hknpShape *)0x0) {
+    local_80._0_4_ = contentMask;
+    local_70 = s_PhysicsQuery_LegacyIgnoreBodies[iVar3];
+    shape = Physics_CreateShapeCapsuleUpAxis
+                      (worldId,&bounds->midPoint,fVar4 - radius,radius,
+                       s_PhysicsQuery_LegacyTraceShapeBuffers[iVar3],0x1b0,Temporary);
+    if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x1220,ASSERT_TYPE_ASSERT,"(shape)","%s");
     }
-    Physics_Shapecast(param_1,phVar3,param_2,param_3,&quat_identity,
+    Physics_Shapecast(worldId,shape,start,end,&quat_identity,
                       (Physics_ShapecastExtendedData *)local_80,this,
                       (HavokPhysics_CollisionQueryResult *)0x0);
   }
@@ -10865,19 +10874,19 @@ PhysicsQuery_LegacyWorldOnlySightTrace
 
 int __cdecl
 PhysicsQuery_LegacySightTrace
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5,
-          int param_6,int param_7)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,Bounds *bounds,int skipEntity0,
+          int skipEntity1,int contentMask)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   bool bVar1;
   uint uVar2;
   hkMonitorStream *this_00;
-  hknpShape *phVar3;
-  int iVar4;
+  hknpShape *shape;
+  int iVar3;
+  float radius;
+  undefined1 auVar4 [64];
   float fVar5;
-  undefined1 auVar6 [64];
-  float fVar7;
   undefined1 local_80 [16];
   HavokPhysics_IgnoreBodies *local_70;
   float local_68;
@@ -10898,63 +10907,63 @@ PhysicsQuery_LegacySightTrace
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar2 = Physics_GetThreadId();
-  iVar4 = param_1 * 0x1c + uVar2;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  iVar3 = worldId * 0x1c + uVar2;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x123e,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x123f,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
-  if (param_4 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1240,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  auVar6 = ZEXT464((uint)(param_4->halfSize).v[0]);
-  fVar7 = (param_4->halfSize).v[2];
-  this = s_PhysicsQuery_LegacyQueryAnyResults[iVar4];
+  auVar4 = ZEXT464((uint)(bounds->halfSize).v[0]);
+  fVar5 = (bounds->halfSize).v[2];
+  this = s_PhysicsQuery_LegacyQueryAnyResults[iVar3];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x124c,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar4]);
-  if (s_PhysicsQuery_LegacyIgnoreBodies[iVar4] == (HavokPhysics_IgnoreBodies *)0x0) {
+  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar3]);
+  if (s_PhysicsQuery_LegacyIgnoreBodies[iVar3] == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
   }
-  if (-1 < param_5) {
+  if (-1 < skipEntity0) {
     HavokPhysics_IgnoreBodies::AddIgnoreEntity
-              (s_PhysicsQuery_LegacyIgnoreBodies[iVar4],param_5,true,true,false,true,false);
+              (s_PhysicsQuery_LegacyIgnoreBodies[iVar3],skipEntity0,true,true,false,true,false);
   }
-  fVar5 = auVar6._0_4_;
-  if (s_PhysicsQuery_LegacyIgnoreBodies[iVar4] == (HavokPhysics_IgnoreBodies *)0x0) {
+  radius = auVar4._0_4_;
+  if (s_PhysicsQuery_LegacyIgnoreBodies[iVar3] == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
   }
-  if (-1 < param_6) {
+  if (-1 < skipEntity1) {
     HavokPhysics_IgnoreBodies::AddIgnoreEntity
-              (s_PhysicsQuery_LegacyIgnoreBodies[iVar4],param_6,true,true,false,true,false);
-    fVar5 = auVar6._0_4_;
+              (s_PhysicsQuery_LegacyIgnoreBodies[iVar3],skipEntity1,true,true,false,true,false);
+    radius = auVar4._0_4_;
   }
-  if ((fVar7 == 0.0) || (fVar5 == 0.0)) {
+  if ((fVar5 == 0.0) || (radius == 0.0)) {
     local_70 = (HavokPhysics_IgnoreBodies *)0x1;
     local_68 = 0.0;
     local_64 = Physics_RaycastInsideHitType_InsideHits;
     local_60._0_2_ = 0x100;
-    local_80._0_4_ = param_7;
-    local_80._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar4];
-    Physics_Raycast(param_1,param_2,param_3,(Physics_RaycastExtendedData *)local_80,this);
+    local_80._0_4_ = contentMask;
+    local_80._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar3];
+    Physics_Raycast(worldId,start,end,(Physics_RaycastExtendedData *)local_80,this);
   }
   else {
     local_80._4_4_ = 0.0;
@@ -10963,17 +10972,17 @@ PhysicsQuery_LegacySightTrace
     local_60 = (undefined1  [16])0x0;
     local_50 = All;
     local_4c = false;
-    local_80._0_4_ = param_7;
-    local_70 = s_PhysicsQuery_LegacyIgnoreBodies[iVar4];
-    phVar3 = Physics_CreateShapeCapsuleUpAxis
-                       (param_1,&param_4->midPoint,fVar7 - fVar5,fVar5,
-                        s_PhysicsQuery_LegacyTraceShapeBuffers[iVar4],0x1b0,Temporary);
-    if (phVar3 == (hknpShape *)0x0) {
+    local_80._0_4_ = contentMask;
+    local_70 = s_PhysicsQuery_LegacyIgnoreBodies[iVar3];
+    shape = Physics_CreateShapeCapsuleUpAxis
+                      (worldId,&bounds->midPoint,fVar5 - radius,radius,
+                       s_PhysicsQuery_LegacyTraceShapeBuffers[iVar3],0x1b0,Temporary);
+    if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x1261,ASSERT_TYPE_ASSERT,"(shape)","%s");
     }
-    Physics_Shapecast(param_1,phVar3,param_2,param_3,&quat_identity,
+    Physics_Shapecast(worldId,shape,start,end,&quat_identity,
                       (Physics_ShapecastExtendedData *)local_80,this,
                       (HavokPhysics_CollisionQueryResult *)0x0);
   }
@@ -10997,25 +11006,25 @@ PhysicsQuery_LegacySightTrace
 
 int __cdecl
 PhysicsQuery_LegacyEntitySightTrace
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5,
-          uint param_6,int param_7)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,Bounds *bounds,int contentMask,
+          uint physicsInstanceId,int entityNum)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   bool bVar1;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
-  hknpBodyId hVar5;
+  uint bodyId;
+  hknpBodyId hVar4;
   hkMonitorStream *this_00;
-  hknpShape *phVar6;
-  uchar *puVar7;
+  hknpShape *shape;
+  uchar *detailPriorityMap;
   undefined4 extraout_var;
-  int iVar8;
-  int iVar9;
-  uint uVar10;
-  float fVar11;
-  float fVar12;
+  int iVar5;
+  int iVar6;
+  uint bodyIndex;
+  float radius;
+  float fVar7;
   undefined1 local_90 [16];
   HavokPhysics_IgnoreBodies *local_80;
   float local_78;
@@ -11036,50 +11045,50 @@ PhysicsQuery_LegacyEntitySightTrace
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar2 = Physics_GetThreadId();
-  iVar8 = param_1 * 0x1c + uVar2;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  iVar5 = worldId * 0x1c + uVar2;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1280,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1281,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
-  if (param_4 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1282,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  fVar11 = (param_4->halfSize).v[0];
-  fVar12 = (param_4->halfSize).v[2];
-  this = s_PhysicsQuery_LegacyQueryAnyResults[iVar8];
+  radius = (bounds->halfSize).v[0];
+  fVar7 = (bounds->halfSize).v[2];
+  this = s_PhysicsQuery_LegacyQueryAnyResults[iVar5];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x128e,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  uVar2 = param_6;
-  uVar10 = 0;
-  iVar9 = 0;
-  if (param_6 != 0xffffffff) {
-    uVar3 = Physics_GetNumRigidBodys(param_1,param_6);
-    if ((fVar12 == 0.0) || (fVar11 == 0.0)) {
+  uVar2 = physicsInstanceId;
+  bodyIndex = 0;
+  iVar6 = 0;
+  if (physicsInstanceId != 0xffffffff) {
+    uVar3 = Physics_GetNumRigidBodys(worldId,physicsInstanceId);
+    if ((fVar7 == 0.0) || (radius == 0.0)) {
       local_90._8_8_ = (HavokPhysics_IgnoreBodies *)0x0;
       local_80 = (HavokPhysics_IgnoreBodies *)0x1;
       local_78 = 0.0;
       local_74 = Physics_RaycastInsideHitType_InsideHits;
       local_70._0_2_ = 0x100;
-      local_90._0_4_ = param_5;
-      bVar1 = Physics_IsDetailWorld(param_1);
+      local_90._0_4_ = contentMask;
+      bVar1 = Physics_IsDetailWorld(worldId);
       if (bVar1) {
-        puVar7 = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
-        Physics_AddDetailTrace(this,puVar7);
+        detailPriorityMap = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
+        Physics_AddDetailTrace(this,detailPriorityMap);
         local_80 = (HavokPhysics_IgnoreBodies *)((ulonglong)local_80 & 0xffffffff00000000);
       }
       if (0 < (int)uVar3) {
@@ -11091,7 +11100,7 @@ PhysicsQuery_LegacyEntitySightTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                               );
           }
-          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                ,0x6a,ASSERT_TYPE_ASSERT,
@@ -11100,7 +11109,7 @@ PhysicsQuery_LegacyEntitySightTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                               );
           }
-          if ((g_physicsClientWorldsCreated == 0) && (param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
+          if ((g_physicsClientWorldsCreated == 0) && (worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST < 6))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -11110,7 +11119,7 @@ PhysicsQuery_LegacyEntitySightTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in client world %i when client worlds have not been set up"
                               );
           }
-          if ((g_physicsServerWorldsCreated == false) && (param_1 < PHYSICS_WORLD_ID_CLIENT0_FIRST))
+          if ((g_physicsServerWorldsCreated == false) && (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST))
           {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -11120,13 +11129,13 @@ PhysicsQuery_LegacyEntitySightTrace
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar5 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&param_6,param_1,uVar2);
-          Physics_Raycast(param_1,*(uint *)CONCAT44(extraout_var,hVar5.m_serialAndIndex),param_2,
-                          param_3,(Physics_RaycastExtendedData *)local_90,this);
+          hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)&physicsInstanceId,worldId,uVar2);
+          Physics_Raycast(worldId,*(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex),start,end,
+                          (Physics_RaycastExtendedData *)local_90,this);
           bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
           if (bVar1) goto LAB_140efb70d;
-          uVar10 = uVar10 + 1;
-        } while ((int)uVar10 < (int)uVar3);
+          bodyIndex = bodyIndex + 1;
+        } while ((int)bodyIndex < (int)uVar3);
       }
     }
     else {
@@ -11137,25 +11146,25 @@ PhysicsQuery_LegacyEntitySightTrace
       local_70 = (undefined1  [16])0x0;
       local_60 = All;
       local_5c = false;
-      local_90._0_4_ = param_5;
-      phVar6 = Physics_CreateShapeCapsuleUpAxis
-                         (param_1,&param_4->midPoint,fVar12 - fVar11,fVar11,
-                          s_PhysicsQuery_LegacyTraceShapeBuffers[iVar8],0x1b0,Temporary);
-      if (phVar6 == (hknpShape *)0x0) {
+      local_90._0_4_ = contentMask;
+      shape = Physics_CreateShapeCapsuleUpAxis
+                        (worldId,&bounds->midPoint,fVar7 - radius,radius,
+                         s_PhysicsQuery_LegacyTraceShapeBuffers[iVar5],0x1b0,Temporary);
+      if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0x12a2,ASSERT_TYPE_ASSERT,"(shape)","%s");
       }
       if (0 < (int)uVar3) {
         do {
-          uVar4 = Physics_GetRigidBodyID(param_1,uVar2,uVar10);
-          Physics_Shapecast(param_1,uVar4,phVar6,param_2,param_3,&quat_identity,
+          bodyId = Physics_GetRigidBodyID(worldId,uVar2,bodyIndex);
+          Physics_Shapecast(worldId,bodyId,shape,start,end,&quat_identity,
                             (Physics_ShapecastExtendedData *)local_90,this,
                             (HavokPhysics_CollisionQueryResult *)0x0);
           bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
           if (bVar1) goto LAB_140efb70d;
-          uVar10 = uVar10 + 1;
-        } while ((int)uVar10 < (int)uVar3);
+          bodyIndex = bodyIndex + 1;
+        } while ((int)bodyIndex < (int)uVar3);
       }
     }
   }
@@ -11163,9 +11172,9 @@ LAB_140efb712:
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return iVar9;
+  return iVar6;
 LAB_140efb70d:
-  iVar9 = 1;
+  iVar6 = 1;
   goto LAB_140efb712;
 }
 
@@ -11179,7 +11188,7 @@ LAB_140efb70d:
 
 int __cdecl
 PhysicsQuery_LegacyLightSightTrace
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,int param_4)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,int contentMask)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -11201,15 +11210,15 @@ PhysicsQuery_LegacyLightSightTrace
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar2 = Physics_GetThreadId();
-  iVar3 = param_1 * 0x1c + uVar2;
-  if (5 < param_1 - PHYSICS_WORLD_ID_CLIENT0_FIRST) {
+  iVar3 = worldId * 0x1c + uVar2;
+  if (5 < worldId - PHYSICS_WORLD_ID_CLIENT0_FIRST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x12da,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_CLIENT_FIRST && worldId <= PHYSICS_WORLD_ID_CLIENT_LAST)"
                        ,"%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
     uVar2 = 0;
   }
   else {
@@ -11229,8 +11238,8 @@ PhysicsQuery_LegacyLightSightTrace
     local_58.collectInsideHits = false;
     local_58.disableBackFacingTriangleHits = true;
     local_58.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar3];
-    local_58.contents = param_4;
-    Physics_Raycast(param_1,param_2,param_3,&local_58,this);
+    local_58.contents = contentMask;
+    Physics_Raycast(worldId,start,end,&local_58,this);
     bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
     uVar2 = (uint)bVar1;
   }
@@ -11252,7 +11261,7 @@ PhysicsQuery_LegacyLightSightTrace
 
 float __cdecl
 PhysicsQuery_LegacyTraceRoundCorners
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,int param_5)
+          (Physics_WorldId worldId,vec3_t *wallPos,vec3_t *wallNorm,vec3_t *end,int contentMask)
 
 {
   HavokPhysics_CollisionQueryResult *pHVar1;
@@ -11321,22 +11330,22 @@ PhysicsQuery_LegacyTraceRoundCorners
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar4 = Physics_GetThreadId();
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1322,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1323,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
-  if (ABS(param_3->v[2]) < 0.999) {
-    fVar13 = -param_3->v[0];
-    fVar17 = param_3->v[1];
+  if (ABS(wallNorm->v[2]) < 0.999) {
+    fVar13 = -wallNorm->v[0];
+    fVar17 = wallNorm->v[1];
     auVar12 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar13 * fVar13));
     auVar11 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
     auVar22 = ZEXT464(0x3f800000);
@@ -11344,17 +11353,17 @@ PhysicsQuery_LegacyTraceRoundCorners
     fVar10 = 1.0 / auVar11._0_4_;
     fVar17 = fVar17 * fVar10;
     fVar13 = fVar13 * fVar10;
-    local_168.contents = param_5;
+    local_168.contents = contentMask;
     fVar10 = fVar17 * 64.0;
     fVar20 = fVar13 * 64.0;
     fVar17 = fVar17 * 200.0;
     fVar13 = fVar13 * 200.0;
-    local_118.v[0] = param_2->v[0] - fVar17;
-    local_118.v[1] = param_2->v[1] - fVar13;
-    local_118.v[2] = param_2->v[2];
-    local_108.v[0] = fVar17 + param_2->v[0];
-    local_108.v[1] = fVar13 + param_2->v[1];
-    lVar5 = (longlong)(int)(param_1 * 0x1c + uVar4);
+    local_118.v[0] = wallPos->v[0] - fVar17;
+    local_118.v[1] = wallPos->v[1] - fVar13;
+    local_118.v[2] = wallPos->v[2];
+    local_108.v[0] = fVar17 + wallPos->v[0];
+    local_108.v[1] = fVar13 + wallPos->v[1];
+    lVar5 = (longlong)(int)(worldId * 0x1c + uVar4);
     pHVar1 = s_PhysicsQuery_LegacyTraceResults[lVar5];
     _local_128 = lVar5;
     local_108.v[2] = local_118.v[2];
@@ -11371,8 +11380,8 @@ PhysicsQuery_LegacyTraceRoundCorners
                          ,0x1342,ASSERT_TYPE_ASSERT,"(resultR)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    Physics_Raycast(param_1,param_2,&local_118,&local_168,pHVar1);
-    Physics_Raycast(param_1,param_2,&local_108,&local_168,this);
+    Physics_Raycast(worldId,wallPos,&local_118,&local_168,pHVar1);
+    Physics_Raycast(worldId,wallPos,&local_108,&local_168,this);
     bVar2 = HavokPhysics_CollisionQueryResult::HasHit(pHVar1);
     bVar3 = HavokPhysics_CollisionQueryResult::HasHit(this);
     if (bVar2) {
@@ -11393,11 +11402,11 @@ PhysicsQuery_LegacyTraceRoundCorners
       auVar11 = auVar22._0_16_;
     }
     auVar15 = ZEXT1664(auVar11);
-    fVar13 = param_2->v[0] - fVar10;
-    fVar21 = param_2->v[1] - fVar20;
-    fVar17 = param_2->v[2];
-    fVar10 = param_2->v[0] + fVar10;
-    fVar20 = param_2->v[1] + fVar20;
+    fVar13 = wallPos->v[0] - fVar10;
+    fVar21 = wallPos->v[1] - fVar20;
+    fVar17 = wallPos->v[2];
+    fVar10 = wallPos->v[0] + fVar10;
+    fVar20 = wallPos->v[1] + fVar20;
     if (bVar2) {
       HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(pHVar1,0,&local_f8);
     }
@@ -11446,7 +11455,7 @@ PhysicsQuery_LegacyTraceRoundCorners
         local_128 = (local_f8.v[0] - fVar13) * fVar18 + fVar13;
         local_120 = (local_f8.v[2] - fVar17) * fVar18 + fVar17;
         HavokPhysics_CollisionQueryResult::Reset(pHVar1,true);
-        Physics_Raycast(param_1,(vec3_t *)&local_128,param_4,&local_168,pHVar1);
+        Physics_Raycast(worldId,(vec3_t *)&local_128,end,&local_168,pHVar1);
         bVar2 = HavokPhysics_CollisionQueryResult::HasHit(pHVar1);
         if (!bVar2) {
           auVar11 = vmaxss_avx(ZEXT416((uint)(auVar22._0_4_ - fVar18)),auVar16._0_16_);
@@ -11467,7 +11476,7 @@ PhysicsQuery_LegacyTraceRoundCorners
         local_128 = (local_e8.v[0] - fVar10) * fVar13 + fVar10;
         local_120 = (local_e8.v[2] - fVar17) * fVar13 + fVar17;
         HavokPhysics_CollisionQueryResult::Reset(pHVar1,true);
-        Physics_Raycast(param_1,(vec3_t *)&local_128,param_4,&local_168,pHVar1);
+        Physics_Raycast(worldId,(vec3_t *)&local_128,end,&local_168,pHVar1);
         bVar2 = HavokPhysics_CollisionQueryResult::HasHit(pHVar1);
         if (!bVar2) {
           auVar11 = vmaxss_avx(ZEXT416((uint)(auVar22._0_4_ - fVar13)),auVar16._0_16_);
@@ -11501,7 +11510,7 @@ PhysicsQuery_LegacyTraceRoundCorners
 
 float __cdecl
 PhysicsQuery_LegacyBrushModelSightTraceAroundCorners
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,int param_4)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,int contentMask)
 
 {
   HavokPhysics_CollisionQueryResult *this;
@@ -11540,14 +11549,14 @@ PhysicsQuery_LegacyBrushModelSightTraceAroundCorners
                        ,0x13a4,ASSERT_TYPE_ASSERT,
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x13a6,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x13a7,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
@@ -11569,22 +11578,21 @@ PhysicsQuery_LegacyBrushModelSightTraceAroundCorners
   }
   uVar3 = Physics_GetThreadId();
   auVar8 = ZEXT464(0x3f800000);
-  local_f0.contents = param_4;
-  if (((param_3->v[0] != param_2->v[0]) || (param_3->v[1] != param_2->v[1])) ||
-     (param_3->v[2] != param_2->v[2])) {
-    this = s_PhysicsQuery_LegacyTraceResults[(int)(uVar3 + param_1 * 0x1c)];
+  local_f0.contents = contentMask;
+  if (((end->v[0] != start->v[0]) || (end->v[1] != start->v[1])) || (end->v[2] != start->v[2])) {
+    this = s_PhysicsQuery_LegacyTraceResults[(int)(uVar3 + worldId * 0x1c)];
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x13bb,ASSERT_TYPE_ASSERT,"(result)","%s");
     }
     HavokPhysics_CollisionQueryResult::Reset(this,true);
-    Physics_Raycast(param_1,param_2,param_3,&local_f0,this);
+    Physics_Raycast(worldId,start,end,&local_f0,this);
     bVar2 = HavokPhysics_CollisionQueryResult::HasHit(this);
     if (bVar2) {
-      fVar6 = param_3->v[0] - param_2->v[0];
-      fVar7 = param_3->v[1] - param_2->v[1];
-      fVar9 = param_3->v[2] - param_2->v[2];
+      fVar6 = end->v[0] - start->v[0];
+      fVar7 = end->v[1] - start->v[1];
+      fVar9 = end->v[2] - start->v[2];
       auVar5 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar9 * fVar9));
       auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
       auVar1 = vblendvps_avx(auVar5,auVar8._0_16_,auVar1);
@@ -11598,7 +11606,7 @@ PhysicsQuery_LegacyBrushModelSightTraceAroundCorners
       local_a8.v[1] = local_b8.v[1] - fVar7;
       local_a8.v[2] = local_b8.v[2] - fVar9;
       auVar8._0_4_ = PhysicsQuery_LegacyTraceRoundCorners
-                               (param_1,&local_a8,&local_98,param_3,param_4);
+                               (worldId,&local_a8,&local_98,end,contentMask);
       auVar8._4_60_ = extraout_var;
       auVar8 = ZEXT1664(auVar8._0_16_);
     }
@@ -11621,19 +11629,19 @@ PhysicsQuery_LegacyBrushModelSightTraceAroundCorners
 
 int __cdecl
 PhysicsQuery_LegacySightTraceWithEntityBBox
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5,
-          int param_6)
+          (Physics_WorldId worldId,vec3_t *start,vec3_t *end,Bounds *bounds,int skipEntity,
+          int contentMask)
 
 {
   HavokPhysics_CollisionQueryResult *this;
   bool bVar1;
   uint uVar2;
   hkMonitorStream *this_00;
-  hknpShape *phVar3;
-  int iVar4;
+  hknpShape *shape;
+  int iVar3;
+  float radius;
+  undefined1 auVar4 [64];
   float fVar5;
-  undefined1 auVar6 [64];
-  float fVar7;
   undefined1 local_80 [16];
   HavokPhysics_IgnoreBodies *local_70;
   float local_68;
@@ -11662,54 +11670,54 @@ PhysicsQuery_LegacySightTraceWithEntityBBox
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar2 = Physics_GetThreadId();
-  iVar4 = param_1 * 0x1c + uVar2;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  iVar3 = worldId * 0x1c + uVar2;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x13e4,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x13e5,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
-  if (param_4 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x13e6,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  auVar6 = ZEXT464((uint)(param_4->halfSize).v[0]);
-  fVar7 = (param_4->halfSize).v[2];
-  this = s_PhysicsQuery_LegacyQueryAnyResults[iVar4];
+  auVar4 = ZEXT464((uint)(bounds->halfSize).v[0]);
+  fVar5 = (bounds->halfSize).v[2];
+  this = s_PhysicsQuery_LegacyQueryAnyResults[iVar3];
   if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x13f2,ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar4]);
-  fVar5 = auVar6._0_4_;
-  if (s_PhysicsQuery_LegacyIgnoreBodies[iVar4] == (HavokPhysics_IgnoreBodies *)0x0) {
+  HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar3]);
+  radius = auVar4._0_4_;
+  if (s_PhysicsQuery_LegacyIgnoreBodies[iVar3] == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
   }
-  if (-1 < param_5) {
+  if (-1 < skipEntity) {
     HavokPhysics_IgnoreBodies::AddIgnoreEntity
-              (s_PhysicsQuery_LegacyIgnoreBodies[iVar4],param_5,true,true,false,true,false);
-    fVar5 = auVar6._0_4_;
+              (s_PhysicsQuery_LegacyIgnoreBodies[iVar3],skipEntity,true,true,false,true,false);
+    radius = auVar4._0_4_;
   }
-  if ((fVar7 == 0.0) || (fVar5 == 0.0)) {
+  if ((fVar5 == 0.0) || (radius == 0.0)) {
     local_70 = (HavokPhysics_IgnoreBodies *)0x1;
     local_68 = 0.0;
     local_64 = Physics_RaycastInsideHitType_InsideHits;
     local_60._0_2_ = 0x100;
-    local_80._0_4_ = param_6;
-    local_80._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar4];
-    Physics_Raycast(param_1,param_2,param_3,(Physics_RaycastExtendedData *)local_80,this);
+    local_80._0_4_ = contentMask;
+    local_80._8_8_ = s_PhysicsQuery_LegacyIgnoreBodies[iVar3];
+    Physics_Raycast(worldId,start,end,(Physics_RaycastExtendedData *)local_80,this);
   }
   else {
     local_80._4_4_ = 0.0;
@@ -11718,17 +11726,17 @@ PhysicsQuery_LegacySightTraceWithEntityBBox
     local_60 = (undefined1  [16])0x0;
     local_50 = All;
     local_4c = false;
-    local_80._0_4_ = param_6;
-    local_70 = s_PhysicsQuery_LegacyIgnoreBodies[iVar4];
-    phVar3 = Physics_CreateShapeCapsuleUpAxis
-                       (param_1,&param_4->midPoint,fVar7 - fVar5,fVar5,
-                        s_PhysicsQuery_LegacyTraceShapeBuffers[iVar4],0x1b0,Temporary);
-    if (phVar3 == (hknpShape *)0x0) {
+    local_80._0_4_ = contentMask;
+    local_70 = s_PhysicsQuery_LegacyIgnoreBodies[iVar3];
+    shape = Physics_CreateShapeCapsuleUpAxis
+                      (worldId,&bounds->midPoint,fVar5 - radius,radius,
+                       s_PhysicsQuery_LegacyTraceShapeBuffers[iVar3],0x1b0,Temporary);
+    if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x1404,ASSERT_TYPE_ASSERT,"(shape)","%s");
     }
-    Physics_Shapecast(param_1,phVar3,param_2,param_3,&quat_identity,
+    Physics_Shapecast(worldId,shape,start,end,&quat_identity,
                       (Physics_ShapecastExtendedData *)local_80,this,
                       (HavokPhysics_CollisionQueryResult *)0x0);
   }
@@ -11753,15 +11761,15 @@ PhysicsQuery_LegacySightTraceWithEntityBBox
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl PhysicsQuery_TraceCmd(void *param_1)
+void __cdecl PhysicsQuery_TraceCmd(void *cmdData)
 
 {
-  vec3_t *pvVar1;
-  Physics_WorldId PVar2;
-  undefined8 *puVar3;
-  longlong lVar4;
-  bool bVar5;
-  int iVar6;
+  vec3_t *outEnd;
+  Physics_WorldId worldId;
+  undefined8 *puVar1;
+  longlong lVar2;
+  bool bVar3;
+  int iVar4;
   hkMonitorStream *this;
   undefined1 auStackY_228 [32];
   PhysicsQuery_ContextSettings local_180 [2];
@@ -11781,8 +11789,8 @@ void __cdecl PhysicsQuery_TraceCmd(void *param_1)
     hkMonitorStream::timerBegin(this,"TtLegacyQuery: PhysicsQuery_TraceCmd");
   }
   local_178 = this;
-  bVar5 = Com_GameMode_SupportsFeature(TRACE_WORKER);
-  if (!bVar5) {
+  bVar3 = Com_GameMode_SupportsFeature(TRACE_WORKER);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x141f,ASSERT_TYPE_ASSERT,
@@ -11792,32 +11800,32 @@ void __cdecl PhysicsQuery_TraceCmd(void *param_1)
   local_8c = 0;
   local_84 = 0;
   local_100.fraction = 1.0;
-  local_a4.v[0] = *(float *)((longlong)param_1 + 0xc);
-  local_a4.v[1] = *(float *)((longlong)param_1 + 0x10);
-  local_a4.v[2] = *(float *)((longlong)param_1 + 0x14);
-  pvVar1 = (vec3_t *)((longlong)param_1 + 0x18);
-  local_98.v[0] = pvVar1->v[0];
-  local_98.v[1] = *(float *)((longlong)param_1 + 0x1c);
-  local_98.v[2] = *(float *)((longlong)param_1 + 0x20);
-  if (-1 < *(int *)((longlong)param_1 + 0x100)) {
-    if (*(char *)((longlong)param_1 + 0x10c) != '\0') {
+  local_a4.v[0] = *(float *)((longlong)cmdData + 0xc);
+  local_a4.v[1] = *(float *)((longlong)cmdData + 0x10);
+  local_a4.v[2] = *(float *)((longlong)cmdData + 0x14);
+  outEnd = (vec3_t *)((longlong)cmdData + 0x18);
+  local_98.v[0] = outEnd->v[0];
+  local_98.v[1] = *(float *)((longlong)cmdData + 0x1c);
+  local_98.v[2] = *(float *)((longlong)cmdData + 0x20);
+  if (-1 < *(int *)((longlong)cmdData + 0x100)) {
+    if (*(char *)((longlong)cmdData + 0x10c) != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x1435,ASSERT_TYPE_ASSERT,"(!cmd->boundsCylinder)","%s");
     }
-    iVar6 = CG_CalcTraceEnd(*(LocalClientNum_t *)((longlong)param_1 + 0x4c),
-                            *(int *)((longlong)param_1 + 0x50),(vec3_t *)((longlong)param_1 + 0x40),
-                            *(int *)((longlong)param_1 + 0x100),
-                            *(scr_string_t *)((longlong)param_1 + 0x104),pvVar1);
-    if (iVar6 == 0) {
+    iVar4 = CG_CalcTraceEnd(*(LocalClientNum_t *)((longlong)cmdData + 0x4c),
+                            *(int *)((longlong)cmdData + 0x50),(vec3_t *)((longlong)cmdData + 0x40),
+                            *(int *)((longlong)cmdData + 0x100),
+                            *(scr_string_t *)((longlong)cmdData + 0x104),outEnd);
+    if (iVar4 == 0) {
       local_100.fraction = 0.0;
       goto LAB_140f0420b;
     }
-    local_180[0].m_flags = (uint)pvVar1->v[0];
+    local_180[0].m_flags = (uint)outEnd->v[0];
     if ((((local_180[0].m_flags & 0x7f800000) == 0x7f800000) ||
-        (local_180[0].m_flags = *(uint *)((longlong)param_1 + 0x1c),
+        (local_180[0].m_flags = *(uint *)((longlong)cmdData + 0x1c),
         (local_180[0].m_flags & 0x7f800000) == 0x7f800000)) ||
-       (local_180[0].m_flags = *(uint *)((longlong)param_1 + 0x20),
+       (local_180[0].m_flags = *(uint *)((longlong)cmdData + 0x20),
        (local_180[0].m_flags & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
@@ -11825,61 +11833,61 @@ void __cdecl PhysicsQuery_TraceCmd(void *param_1)
                          "( !IS_NAN( ( cmd->end )[0] ) && !IS_NAN( ( cmd->end )[1] ) && !IS_NAN( ( cmd->end )[2] ) )"
                          ,"%s");
     }
-    local_98.v[0] = pvVar1->v[0];
-    local_98.v[1] = *(float *)((longlong)param_1 + 0x1c);
-    local_98.v[2] = *(float *)((longlong)param_1 + 0x20);
+    local_98.v[0] = outEnd->v[0];
+    local_98.v[1] = *(float *)((longlong)cmdData + 0x1c);
+    local_98.v[2] = *(float *)((longlong)cmdData + 0x20);
     if (local_100.fraction <= 0.0) goto LAB_140f0420b;
   }
-  PVar2 = *(int *)((longlong)param_1 + 0x4c) * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-  if (*(char *)((longlong)param_1 + 0x10c) == '\0') {
+  worldId = *(int *)((longlong)cmdData + 0x4c) * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  if (*(char *)((longlong)cmdData + 0x10c) == '\0') {
     PhysicsQuery_LegacyTraceSkipEntities_Internal
-              (PVar2,&local_100,&local_a4,&local_98,(Bounds *)((longlong)param_1 + 0x24),
-               (int *)((longlong)param_1 + 0xc0),*(int *)((longlong)param_1 + 0xe0),0,
-               *(int *)((longlong)param_1 + 0x3c),*(int *)((longlong)param_1 + 0xe8),
-               *(uchar **)((longlong)param_1 + 0xf0),
-               *(Physics_QueryPhaseSelection *)((longlong)param_1 + 0x108),0,false);
+              (worldId,&local_100,&local_a4,&local_98,(Bounds *)((longlong)cmdData + 0x24),
+               (int *)((longlong)cmdData + 0xc0),*(int *)((longlong)cmdData + 0xe0),0,
+               *(int *)((longlong)cmdData + 0x3c),*(int *)((longlong)cmdData + 0xe8),
+               *(uchar **)((longlong)cmdData + 0xf0),
+               *(Physics_QueryPhaseSelection *)((longlong)cmdData + 0x108),0,false);
   }
   else {
     local_180[0].m_flags = 5;
-    if (*(longlong *)((longlong)param_1 + 0x110) == 0) {
+    if (*(longlong *)((longlong)cmdData + 0x110) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                          ,0x144c,ASSERT_TYPE_ASSERT,"(cmd->ps)","%s");
     }
     PhysicsQuery_LegacyCapsuleTrace_Internal
-              (PVar2,&local_100,&local_a4,&local_98,(Bounds *)((longlong)param_1 + 0x24),
-               (int *)((longlong)param_1 + 0xc0),*(int *)((longlong)param_1 + 0xe0),(uint *)0x0,0,
-               *(int *)((longlong)param_1 + 0x3c),*(playerState_s **)((longlong)param_1 + 0x110),
+              (worldId,&local_100,&local_a4,&local_98,(Bounds *)((longlong)cmdData + 0x24),
+               (int *)((longlong)cmdData + 0xc0),*(int *)((longlong)cmdData + 0xe0),(uint *)0x0,0,
+               *(int *)((longlong)cmdData + 0x3c),*(playerState_s **)((longlong)cmdData + 0x110),
                false,false,(vec3_t *)0x0,(BG_PMove_Cage *)0x0,local_180);
   }
 LAB_140f0420b:
-  local_a4.v[0] = *(float *)((longlong)param_1 + 0xc);
-  local_a4.v[1] = *(float *)((longlong)param_1 + 0x10);
-  local_a4.v[2] = *(float *)((longlong)param_1 + 0x14);
-  local_98.v[0] = pvVar1->v[0];
-  local_98.v[1] = *(float *)((longlong)param_1 + 0x1c);
-  local_98.v[2] = *(float *)((longlong)param_1 + 0x20);
-  puVar3 = *(undefined8 **)param_1;
-  *puVar3 = CONCAT44(local_100.position.v[0],local_100.fraction);
-  puVar3[1] = local_100.position._4_8_;
-  puVar3[2] = local_100.normal._0_8_;
-  puVar3[3] = local_100._24_8_;
-  puVar3[4] = local_100._32_8_;
-  puVar3[5] = local_100._40_8_;
-  puVar3[6] = local_100._48_8_;
-  puVar3[7] = local_100._56_8_;
-  puVar3[8] = local_100._64_8_;
-  puVar3[9] = local_100._72_8_;
-  puVar3[10] = local_100.debugHitName;
-  lVar4 = *(longlong *)param_1;
-  *(undefined4 *)(lVar4 + 0x5c) = local_a4.v[0];
-  *(undefined4 *)(lVar4 + 0x60) = local_a4.v[1];
-  *(undefined4 *)(lVar4 + 100) = local_a4.v[2];
-  lVar4 = *(longlong *)param_1;
-  *(undefined4 *)(lVar4 + 0x68) = local_98.v[0];
-  *(undefined4 *)(lVar4 + 0x6c) = local_98.v[1];
-  *(undefined4 *)(lVar4 + 0x70) = local_98.v[2];
-  *(undefined4 *)(*(longlong *)param_1 + 0x58) = 2;
+  local_a4.v[0] = *(float *)((longlong)cmdData + 0xc);
+  local_a4.v[1] = *(float *)((longlong)cmdData + 0x10);
+  local_a4.v[2] = *(float *)((longlong)cmdData + 0x14);
+  local_98.v[0] = outEnd->v[0];
+  local_98.v[1] = *(float *)((longlong)cmdData + 0x1c);
+  local_98.v[2] = *(float *)((longlong)cmdData + 0x20);
+  puVar1 = *(undefined8 **)cmdData;
+  *puVar1 = CONCAT44(local_100.position.v[0],local_100.fraction);
+  puVar1[1] = local_100.position._4_8_;
+  puVar1[2] = local_100.normal._0_8_;
+  puVar1[3] = local_100._24_8_;
+  puVar1[4] = local_100._32_8_;
+  puVar1[5] = local_100._40_8_;
+  puVar1[6] = local_100._48_8_;
+  puVar1[7] = local_100._56_8_;
+  puVar1[8] = local_100._64_8_;
+  puVar1[9] = local_100._72_8_;
+  puVar1[10] = local_100.debugHitName;
+  lVar2 = *(longlong *)cmdData;
+  *(undefined4 *)(lVar2 + 0x5c) = local_a4.v[0];
+  *(undefined4 *)(lVar2 + 0x60) = local_a4.v[1];
+  *(undefined4 *)(lVar2 + 100) = local_a4.v[2];
+  lVar2 = *(longlong *)cmdData;
+  *(undefined4 *)(lVar2 + 0x68) = local_98.v[0];
+  *(undefined4 *)(lVar2 + 0x6c) = local_98.v[1];
+  *(undefined4 *)(lVar2 + 0x70) = local_98.v[2];
+  *(undefined4 *)(*(longlong *)cmdData + 0x58) = 2;
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }
@@ -11900,9 +11908,10 @@ LAB_140f0420b:
 
 void __cdecl
 PhysicsQuery_LegacyGrenadeTrace
-          (trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5,int *param_6
-          ,int param_7,team_t param_8,int param_9,Physics_QueryPhaseSelection param_10,bool param_11
-          ,Physics_WorldId param_12,Physics_WorldId param_13)
+          (trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,int grenadeEntity,
+          int *skipEntities,int skipEntityCount,team_t skipTeamCharacters,int contentMask,
+          Physics_QueryPhaseSelection phaseSelection,bool detail,Physics_WorldId mainWorldId,
+          Physics_WorldId detailWorldId)
 
 {
   HavokPhysics_IgnoreBodies *pHVar1;
@@ -11913,12 +11922,12 @@ PhysicsQuery_LegacyGrenadeTrace
   int iVar5;
   int iVar6;
   hkMonitorStream *this_00;
-  hknpShape *phVar7;
-  uchar *puVar8;
-  Physics_DetailHitData *pPVar9;
-  longlong lVar10;
-  int iVar11;
-  float fVar12;
+  hknpShape *shape;
+  uchar *puVar7;
+  Physics_DetailHitData *detailHitData;
+  longlong lVar8;
+  int hitId;
+  float fVar9;
   undefined1 uStack0000000000000041;
   undefined2 uStack0000000000000042;
   undefined1 auStackY_168 [32];
@@ -11937,12 +11946,12 @@ PhysicsQuery_LegacyGrenadeTrace
   
   local_78 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_168;
-  if ((param_6 == (int *)0x0) && (param_7 != 0)) {
+  if ((skipEntities == (int *)0x0) && (skipEntityCount != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1467,ASSERT_TYPE_ASSERT,"(skipEntities || skipEntityCount == 0)","%s");
   }
-  fVar12 = 0.0;
+  fVar9 = 0.0;
   local_68.v[0] = 0.0;
   local_68.v[1] = 0.0;
   local_68.v[2] = 0.0;
@@ -11955,20 +11964,20 @@ PhysicsQuery_LegacyGrenadeTrace
   }
   local_70 = this_00;
   Profile_Begin(0x315);
-  if (param_1 == (trace_t *)0x0) {
+  if (results == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1473,ASSERT_TYPE_ASSERT,"(results)","%s");
   }
-  if (param_4 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1474,ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  if (param_11) {
-    param_12 = param_13;
+  if (detail) {
+    mainWorldId = detailWorldId;
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_12] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)mainWorldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x1477,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
@@ -11982,49 +11991,48 @@ PhysicsQuery_LegacyGrenadeTrace
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar3 = Physics_GetThreadId();
-  iVar4 = uVar3 + param_12 * 0x1c;
+  iVar4 = uVar3 + mainWorldId * 0x1c;
   HavokPhysics_IgnoreBodies::Reset(s_PhysicsQuery_LegacyIgnoreBodies[iVar4]);
   if (s_PhysicsQuery_LegacyIgnoreBodies[iVar4] == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
   }
-  if (-1 < param_5) {
+  if (-1 < grenadeEntity) {
     HavokPhysics_IgnoreBodies::AddIgnoreEntity
-              (s_PhysicsQuery_LegacyIgnoreBodies[iVar4],param_5,true,true,false,false,false);
+              (s_PhysicsQuery_LegacyIgnoreBodies[iVar4],grenadeEntity,true,true,false,false,false);
   }
-  lVar10 = 0;
-  if (0 < (longlong)param_7) {
+  lVar8 = 0;
+  if (0 < (longlong)skipEntityCount) {
     do {
       if (s_PhysicsQuery_LegacyIgnoreBodies[iVar4] == (HavokPhysics_IgnoreBodies *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                            ,0x2d7,ASSERT_TYPE_ASSERT,"(ignoreBodies)","%s");
       }
-      if (-1 < param_6[lVar10]) {
+      if (-1 < skipEntities[lVar8]) {
         HavokPhysics_IgnoreBodies::AddIgnoreEntity
-                  (s_PhysicsQuery_LegacyIgnoreBodies[iVar4],param_6[lVar10],true,false,false,false,
-                   false);
+                  (s_PhysicsQuery_LegacyIgnoreBodies[iVar4],skipEntities[lVar8],true,false,false,
+                   false,false);
       }
-      lVar10 = lVar10 + 1;
-    } while (lVar10 < param_7);
+      lVar8 = lVar8 + 1;
+    } while (lVar8 < skipEntityCount);
   }
-  iVar11 = 0;
+  hitId = 0;
   HavokPhysics_IgnoreBodies::SetIgnoreRefs(s_PhysicsQuery_LegacyIgnoreBodies[iVar4],-0x33e);
   pHVar1 = s_PhysicsQuery_LegacyIgnoreBodies[iVar4];
-  pHVar1->m_ignoreTeamCharacters = param_8;
+  pHVar1->m_ignoreTeamCharacters = skipTeamCharacters;
   pHVar1->field_0x2d = uStack0000000000000041;
   pHVar1->_padding_ = uStack0000000000000042;
-  phVar7 = Physics_CreateShapeCapsuleUpAxis
-                     (param_12,&local_68,local_54 - local_5c,local_5c,
-                      s_PhysicsQuery_LegacyTraceShapeBuffers[iVar4],0x1b0,Temporary);
-  if (phVar7 == (hknpShape *)0x0) {
+  shape = Physics_CreateShapeCapsuleUpAxis
+                    (mainWorldId,&local_68,local_54 - local_5c,local_5c,
+                     s_PhysicsQuery_LegacyTraceShapeBuffers[iVar4],0x1b0,Temporary);
+  if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x149c,ASSERT_TYPE_ASSERT,"(shape)","%s");
   }
-  if (((param_3->v[0] == param_2->v[0]) && (param_3->v[1] == param_2->v[1])) &&
-     (param_3->v[2] == param_2->v[2])) {
+  if (((end->v[0] == start->v[0]) && (end->v[1] == start->v[1])) && (end->v[2] == start->v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x14a1,ASSERT_TYPE_ASSERT,"",
@@ -12037,40 +12045,40 @@ PhysicsQuery_LegacyGrenadeTrace
   local_f8.collectInsideHits = false;
   local_f8.disableBackFacingTriangleHits = true;
   local_d0.simplify = false;
-  local_b0._0_4_ = param_9 & 0xfdffbfff;
+  local_b0._0_4_ = contentMask & 0xfdffbfff;
   local_f8.ignoreBodies = s_PhysicsQuery_LegacyIgnoreBodies[iVar4];
   local_b0._24_4_ = 0.125;
-  local_80 = param_10;
+  local_80 = phaseSelection;
   local_7c = true;
-  local_f8.contents = param_9 & 0x2004000;
+  local_f8.contents = contentMask & 0x2004000;
   local_f8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
-  local_f8.phaseSelection = param_10;
+  local_f8.phaseSelection = phaseSelection;
   local_d0.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
-  local_d0.phaseSelection = param_10;
-  local_f8.collisionBuffer = fVar12;
+  local_d0.phaseSelection = phaseSelection;
+  local_f8.collisionBuffer = fVar9;
   local_d0.contents = local_f8.contents;
   local_d0.ignoreBodies = local_f8.ignoreBodies;
-  local_d0.collisionBuffer = fVar12;
-  local_b0._4_4_ = fVar12;
+  local_d0.collisionBuffer = fVar9;
+  local_b0._4_4_ = fVar9;
   local_b0._16_8_ = local_f8.ignoreBodies;
   HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar4],true);
-  if (param_11) {
-    puVar8 = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
-    Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar4],puVar8);
+  if (detail) {
+    puVar7 = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
+    Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar4],puVar7);
   }
-  Physics_Shapecast(param_12,phVar7,param_2,param_3,&quat_identity,
+  Physics_Shapecast(mainWorldId,shape,start,end,&quat_identity,
                     (Physics_ShapecastExtendedData *)local_b0,
                     s_PhysicsQuery_LegacyTraceResults[iVar4],
                     (HavokPhysics_CollisionQueryResult *)0x0);
   Physics_ConvertShapeQueryResultToLegacyTrace
             (s_PhysicsQuery_LegacyTraceResults[iVar4],(HavokPhysics_CollisionQueryResult *)0x0,
-             param_1);
+             results);
   HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyTraceResults[iVar4],true);
-  puVar8 = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
-  Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar4],puVar8);
-  Physics_Raycast(param_12,param_2,param_3,&local_f8,s_PhysicsQuery_LegacyTraceResults[iVar4]);
+  puVar7 = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
+  Physics_AddDetailTrace(s_PhysicsQuery_LegacyTraceResults[iVar4],puVar7);
+  Physics_Raycast(mainWorldId,start,end,&local_f8,s_PhysicsQuery_LegacyTraceResults[iVar4]);
   HavokPhysics_CollisionQueryResult::Reset(s_PhysicsQuery_LegacyQueryAllResults[iVar4],true);
-  Physics_QueryPoint(param_12,param_2,fVar12,&local_d0,s_PhysicsQuery_LegacyQueryAllResults[iVar4]);
+  Physics_QueryPoint(mainWorldId,start,fVar9,&local_d0,s_PhysicsQuery_LegacyQueryAllResults[iVar4]);
   uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(s_PhysicsQuery_LegacyQueryAllResults[iVar4])
   ;
   if (0 < (int)uVar3) {
@@ -12079,28 +12087,27 @@ PhysicsQuery_LegacyGrenadeTrace
       if (bVar2) {
         this = s_PhysicsQuery_LegacyTraceResults[iVar4];
         iVar5 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef
-                          (s_PhysicsQuery_LegacyQueryAllResults[iVar4],iVar11);
+                          (s_PhysicsQuery_LegacyQueryAllResults[iVar4],hitId);
         iVar6 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(this,0);
         if (iVar6 != iVar5) goto LAB_140efc755;
       }
       else {
 LAB_140efc755:
         HavokPhysics_CollisionQueryResult::AddQueryPointHitAsRaycastHit
-                  (s_PhysicsQuery_LegacyTraceResults[iVar4],param_12,
-                   s_PhysicsQuery_LegacyQueryAllResults[iVar4],iVar11,param_2,param_3,&local_f8);
+                  (s_PhysicsQuery_LegacyTraceResults[iVar4],mainWorldId,
+                   s_PhysicsQuery_LegacyQueryAllResults[iVar4],hitId,start,end,&local_f8);
       }
-      iVar11 = iVar11 + 1;
-    } while (iVar11 < (int)uVar3);
+      hitId = hitId + 1;
+    } while (hitId < (int)uVar3);
   }
   bVar2 = HavokPhysics_CollisionQueryResult::HasHit(s_PhysicsQuery_LegacyTraceResults[iVar4]);
   if ((bVar2) &&
-     (fVar12 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
-                         (s_PhysicsQuery_LegacyTraceResults[iVar4],0), fVar12 < param_1->fraction))
-  {
-    pPVar9 = Physics_GetDetailHitData(s_PhysicsQuery_LegacyTraceResults[iVar4],0,0);
+     (fVar9 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction
+                        (s_PhysicsQuery_LegacyTraceResults[iVar4],0), fVar9 < results->fraction)) {
+    detailHitData = Physics_GetDetailHitData(s_PhysicsQuery_LegacyTraceResults[iVar4],0,0);
     Physics_ConvertRayQueryResultToLegacyTrace
               (s_PhysicsQuery_LegacyTraceResults[iVar4],(HavokPhysics_CollisionQueryResult *)0x0,
-               pPVar9,param_1);
+               detailHitData,results);
   }
   Profile_EndInternal((double *)0x0);
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -12117,21 +12124,21 @@ LAB_140efc755:
 
 void __cdecl
 PhysicsQuery_ImmediateAABBBroadphaseQuery
-          (Physics_WorldId param_1,vec3_t *param_2,vec3_t *param_3,int param_4,uint param_5,
-          int *param_6,PhysicsQuery_Collected<unsigned_short> *param_7,
-          PhysicsQuery_Collected<unsigned_int> *param_8,bool param_9)
+          (Physics_WorldId worldId,vec3_t *aabbMin,vec3_t *aabbMax,int contents,uint numIgnoreEnts,
+          int *ignoreEnts,PhysicsQuery_Collected<unsigned_short> *collectedEnts,
+          PhysicsQuery_Collected<unsigned_int> *collectedScriptables,bool removeDuplicates)
 
 {
   HavokPhysics_BroadphaseCollisionQueryResult *this;
   uint uVar1;
   uint uVar2;
-  int iVar3;
-  Physics_RefSystem PVar4;
-  ulonglong uVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
+  int ref;
+  Physics_RefSystem PVar3;
+  ulonglong uVar4;
+  hkMemoryAllocator *phVar5;
+  uint uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   Physics_AABBBroadphaseQueryExtendedData local_80;
   undefined1 local_68 [16];
   undefined4 local_58;
@@ -12140,25 +12147,25 @@ PhysicsQuery_ImmediateAABBBroadphaseQuery
   undefined4 local_48;
   uint local_44;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x14f5,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s");
   }
-  if (s_PhysicsQuery_WorldInitialized[(int)param_1] == false) {
+  if (s_PhysicsQuery_WorldInitialized[(int)worldId] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x14f6,ASSERT_TYPE_ASSERT,"(s_PhysicsQuery_WorldInitialized[worldId])","%s")
     ;
   }
-  if (param_7->ids == (ushort *)0x0) {
+  if (collectedEnts->ids == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x14f7,ASSERT_TYPE_ASSERT,"(collectedEnts.ids)","%s");
   }
-  if ((param_5 != 0) && (param_6 == (int *)0x0)) {
+  if ((numIgnoreEnts != 0) && (ignoreEnts == (int *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                        ,0x14f8,ASSERT_TYPE_ASSERT,"(numIgnoreEnts == 0 || ignoreEnts)","%s");
@@ -12171,113 +12178,114 @@ PhysicsQuery_ImmediateAABBBroadphaseQuery
                        "(Physics_GetThreadId() < PHYSICS_MAX_SUPPORTED_NUM_THREADS)","%s");
   }
   uVar1 = Physics_GetThreadId();
-  this = s_PhysicsQuery_BroadphaseTraceResults[(int)(uVar1 + param_1 * 0x1c)];
+  this = s_PhysicsQuery_BroadphaseTraceResults[(int)(uVar1 + worldId * 0x1c)];
   HavokPhysics_BroadphaseCollisionQueryResult::Reset(this);
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
-            ((HavokPhysics_IgnoreBodies *)local_68,param_5,0);
+            ((HavokPhysics_IgnoreBodies *)local_68,numIgnoreEnts,0);
   uVar1 = 0;
-  if (param_5 != 0) {
+  if (numIgnoreEnts != 0) {
     do {
       HavokPhysics_IgnoreBodies::SetIgnoreEntity
-                ((HavokPhysics_IgnoreBodies *)local_68,uVar1,*param_6,true,false,false,false,false);
+                ((HavokPhysics_IgnoreBodies *)local_68,uVar1,*ignoreEnts,true,false,false,false,
+                 false);
       uVar1 = uVar1 + 1;
-      param_6 = param_6 + 1;
-    } while (uVar1 < param_5);
+      ignoreEnts = ignoreEnts + 1;
+    } while (uVar1 < numIgnoreEnts);
   }
   local_80.phaseSelection = All;
   local_80.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_68;
-  local_80.contents = param_4;
-  Physics_AABBBroadphaseQuery(param_1,param_2,param_3,&local_80,this);
+  local_80.contents = contents;
+  Physics_AABBBroadphaseQuery(worldId,aabbMin,aabbMax,&local_80,this);
   uVar1 = HavokPhysics_BroadphaseCollisionQueryResult::GetNumHits(this);
-  uVar9 = 0;
-  param_7->count = 0;
-  uVar8 = uVar9;
+  uVar8 = 0;
+  collectedEnts->count = 0;
+  uVar7 = uVar8;
   if (uVar1 != 0) {
     do {
-      if (param_7->countMax <= param_7->count) break;
-      uVar2 = HavokPhysics_BroadphaseCollisionQueryResult::GetHitBodyId(this,(uint)uVar8);
-      iVar3 = Physics_GetRef(param_1,uVar2);
-      PVar4 = Physics_GetRefSystem(iVar3);
-      if ((PVar4 - Physics_RefSystem_GEntities < 4) || (PVar4 == Physics_RefSystem_GItems)) {
-        uVar2 = Physics_GetEntityNum(iVar3);
+      if (collectedEnts->countMax <= collectedEnts->count) break;
+      uVar2 = HavokPhysics_BroadphaseCollisionQueryResult::GetHitBodyId(this,(uint)uVar7);
+      ref = Physics_GetRef(worldId,uVar2);
+      PVar3 = Physics_GetRefSystem(ref);
+      if ((PVar3 - Physics_RefSystem_GEntities < 4) || (PVar3 == Physics_RefSystem_GItems)) {
+        uVar2 = Physics_GetEntityNum(ref);
         if (((int)uVar2 < 0) || (0xffff < uVar2)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        if (param_7->ids == (ushort *)0x0) {
+        if (collectedEnts->ids == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                              ,0x14e1,ASSERT_TYPE_ASSERT,"(collected.ids)","%s");
         }
-        if ((param_9) && (param_7->count != 0)) {
-          uVar5 = uVar9;
+        if ((removeDuplicates) && (collectedEnts->count != 0)) {
+          uVar4 = uVar8;
           do {
-            if ((ushort)uVar2 == param_7->ids[uVar5]) goto LAB_140ee8abc;
-            uVar7 = (int)uVar5 + 1;
-            uVar5 = (ulonglong)uVar7;
-          } while (uVar7 < param_7->count);
+            if ((ushort)uVar2 == collectedEnts->ids[uVar4]) goto LAB_140ee8abc;
+            uVar6 = (int)uVar4 + 1;
+            uVar4 = (ulonglong)uVar6;
+          } while (uVar6 < collectedEnts->count);
         }
-        if (param_7->countMax <= param_7->count) {
+        if (collectedEnts->countMax <= collectedEnts->count) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                              ,0x14ed,ASSERT_TYPE_ASSERT,"(collected.count < collected.countMax)",
                              "%s");
         }
-        param_7->ids[param_7->count] = (ushort)uVar2;
-        param_7->count = param_7->count + 1;
+        collectedEnts->ids[collectedEnts->count] = (ushort)uVar2;
+        collectedEnts->count = collectedEnts->count + 1;
       }
 LAB_140ee8abc:
-      uVar2 = (uint)uVar8 + 1;
-      uVar8 = (ulonglong)uVar2;
+      uVar2 = (uint)uVar7 + 1;
+      uVar7 = (ulonglong)uVar2;
     } while (uVar2 < uVar1);
   }
-  if ((param_8 != (PhysicsQuery_Collected<unsigned_int> *)0x0) &&
-     (param_8->count = 0, uVar8 = uVar9, uVar1 != 0)) {
+  if ((collectedScriptables != (PhysicsQuery_Collected<unsigned_int> *)0x0) &&
+     (collectedScriptables->count = 0, uVar7 = uVar8, uVar1 != 0)) {
     do {
-      if (param_8->countMax <= param_8->count) break;
-      uVar2 = HavokPhysics_BroadphaseCollisionQueryResult::GetHitBodyId(this,(uint)uVar8);
-      uVar2 = Physics_GetRef(param_1,uVar2);
-      PVar4 = Physics_GetRefSystem(uVar2);
-      if (PVar4 == Physics_RefSystem_Scriptable) {
-        if (param_8->ids == (uint *)0x0) {
+      if (collectedScriptables->countMax <= collectedScriptables->count) break;
+      uVar2 = HavokPhysics_BroadphaseCollisionQueryResult::GetHitBodyId(this,(uint)uVar7);
+      uVar2 = Physics_GetRef(worldId,uVar2);
+      PVar3 = Physics_GetRefSystem(uVar2);
+      if (PVar3 == Physics_RefSystem_Scriptable) {
+        if (collectedScriptables->ids == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                              ,0x14e1,ASSERT_TYPE_ASSERT,"(collected.ids)","%s");
         }
-        if ((param_9) && (param_8->count != 0)) {
-          uVar5 = uVar9;
+        if ((removeDuplicates) && (collectedScriptables->count != 0)) {
+          uVar4 = uVar8;
           do {
-            if ((uVar2 & 0x3fffff) == param_8->ids[uVar5]) goto LAB_140ee8bc7;
-            uVar7 = (int)uVar5 + 1;
-            uVar5 = (ulonglong)uVar7;
-          } while (uVar7 < param_8->count);
+            if ((uVar2 & 0x3fffff) == collectedScriptables->ids[uVar4]) goto LAB_140ee8bc7;
+            uVar6 = (int)uVar4 + 1;
+            uVar4 = (ulonglong)uVar6;
+          } while (uVar6 < collectedScriptables->count);
         }
-        if (param_8->countMax <= param_8->count) {
+        if (collectedScriptables->countMax <= collectedScriptables->count) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsquery.cpp"
                              ,0x14ed,ASSERT_TYPE_ASSERT,"(collected.count < collected.countMax)",
                              "%s");
         }
-        param_8->ids[param_8->count] = uVar2 & 0x3fffff;
-        param_8->count = param_8->count + 1;
+        collectedScriptables->ids[collectedScriptables->count] = uVar2 & 0x3fffff;
+        collectedScriptables->count = collectedScriptables->count + 1;
       }
 LAB_140ee8bc7:
-      uVar2 = (uint)uVar8 + 1;
-      uVar8 = (ulonglong)uVar2;
+      uVar2 = (uint)uVar7 + 1;
+      uVar7 = (ulonglong)uVar2;
     } while (uVar2 < uVar1);
   }
-  phVar6 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   local_48 = 0;
   if (-1 < (int)local_44) {
-    hkMemoryAllocator::bufFree2(phVar6,local_50,4,local_44 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,local_50,4,local_44 & 0x3fffffff);
   }
   local_50 = (void *)0x0;
   local_44 = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   local_58 = 0;
   if (-1 < (int)local_54) {
-    hkMemoryAllocator::bufFree2(phVar6,(void *)local_68._8_8_,8,local_54 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,(void *)local_68._8_8_,8,local_54 & 0x3fffffff);
   }
   return;
 }

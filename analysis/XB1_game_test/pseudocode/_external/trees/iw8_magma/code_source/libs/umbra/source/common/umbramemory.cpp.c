@@ -2,8 +2,7 @@
 
 // 1438B8CD0  allocate  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramemory.cpp:48)
 
-void * __thiscall
-Umbra::SystemAllocator::allocate(SystemAllocator *this,ulong64 param_1,char *param_2)
+void * __thiscall Umbra::SystemAllocator::allocate(SystemAllocator *this,ulong64 size,char *info)
 
 {
   LPVOID pvVar1;
@@ -20,14 +19,14 @@ Umbra::SystemAllocator::allocate(SystemAllocator *this,ulong64 param_1,char *par
   }
                     /* WARNING: Could not recover jumptable at 0x0001438b8d15. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = malloc(param_1);
+  pvVar2 = malloc(size);
   return pvVar2;
 }
 
 
 // 1438B8DE0  deallocate  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbramemory.cpp:61)
 
-void __thiscall Umbra::SystemAllocator::deallocate(SystemAllocator *this,void *param_1)
+void __thiscall Umbra::SystemAllocator::deallocate(SystemAllocator *this,void *ptr)
 
 {
   LPVOID pvVar1;
@@ -45,7 +44,7 @@ void __thiscall Umbra::SystemAllocator::deallocate(SystemAllocator *this,void *p
   }
                     /* WARNING: Could not recover jumptable at 0x0001438b8e23. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  free(param_1);
+  free(ptr);
   return;
 }
 
@@ -79,7 +78,7 @@ Allocator * __cdecl Umbra::getAllocator(void)
 // global g_defaultAllocator 156782ee8 HighGlobal undefined8 (8)
 // global g_defaultAllocator register:00000000 HighGlobal undefined4 (4)
 
-bool __cdecl Umbra::allowDefaultAllocator(bool param_1)
+bool __cdecl Umbra::allowDefaultAllocator(bool allow)
 
 {
   LPVOID pvVar1;
@@ -90,7 +89,7 @@ bool __cdecl Umbra::allowDefaultAllocator(bool param_1)
     g_defaultAllocator.initialized = 1;
   }
   pvVar1 = Thread::getTlsValue(g_defaultAllocator.mem._8_4_);
-  Thread::setTlsValue(g_defaultAllocator.mem._8_4_,(LPVOID)((ulonglong)param_1 ^ 1));
+  Thread::setTlsValue(g_defaultAllocator.mem._8_4_,(LPVOID)((ulonglong)allow ^ 1));
   return pvVar1 == (LPVOID)0x0;
 }
 

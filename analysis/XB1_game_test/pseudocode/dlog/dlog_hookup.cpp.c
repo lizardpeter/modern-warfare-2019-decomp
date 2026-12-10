@@ -27,12 +27,12 @@ void __cdecl _dynamic_initializer_for__s_bdTelemetryDLogSink__(void)
 
 // 14099E340  Com_vsprintf_truncate<4096>  (<external>/workspace/iw8/shared/codware/core/core_string.h:98)
 
-int __cdecl Com_vsprintf_truncate<4096>(char (*param_1) [4096],char *param_2,char *param_3)
+int __cdecl Com_vsprintf_truncate<4096>(char (*dest) [4096],char *fmt,char *args)
 
 {
   int iVar1;
   
-  iVar1 = Com_vsprintf_truncate(*param_1,0x1000,0x1000,param_2,param_3);
+  iVar1 = Com_vsprintf_truncate(*dest,0x1000,0x1000,fmt,args);
   return iVar1;
 }
 
@@ -66,32 +66,32 @@ void __cdecl _dynamic_initializer_for__s_dlogHeap__(void)
 
 // 14099E670  DLog_GetUserId  (dlog/dlog_hookup.cpp:161)
 
-ulong64 __cdecl DLog_GetUserId(int param_1)
+ulong64 __cdecl DLog_GetUserId(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_hookup.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  return s_dlogUserIds[param_1];
+  return s_dlogUserIds[controllerIndex];
 }
 
 
 // 14099EB20  DLog_SetUserId  (dlog/dlog_hookup.cpp:180)
 
-void __cdecl DLog_SetUserId(int param_1,ulong64 param_2)
+void __cdecl DLog_SetUserId(int controllerIndex,ulong64 userId)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_hookup.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))",
                        "%s");
   }
-  s_dlogUserIds[param_1] = param_2;
-  bdTelemetryDLogSink::setContextUserId(&s_bdTelemetryDLogSink,param_2);
+  s_dlogUserIds[controllerIndex] = userId;
+  bdTelemetryDLogSink::setContextUserId(&s_bdTelemetryDLogSink,userId);
   return;
 }
 
@@ -116,8 +116,8 @@ void __cdecl DLog_SetUserId(int param_1,ulong64 param_2)
 void __cdecl DLog_InitHookup(void)
 
 {
-  uint uVar1;
-  DWServicesAccess *pDVar2;
+  uint titleID;
+  DWServicesAccess *pDVar1;
   undefined1 auStackY_1238 [32];
   DLogGluttonInfo local_1208;
   ulonglong local_18;
@@ -153,15 +153,15 @@ void __cdecl DLog_InitHookup(void)
                         "The minimum amount of time to spend in a level before we begin to collect performance data, in milliseconds."
                        );
   Dvar_EndPermanentRegistration();
-  pDVar2 = DWServicesAccess::GetInstance();
-  uVar1 = DWServicesAccess::GetTitleID(pDVar2);
+  pDVar1 = DWServicesAccess::GetInstance();
+  titleID = DWServicesAccess::GetTitleID(pDVar1);
   bdTelemetryDLogSink::init
-            (&s_bdTelemetryDLogSink,uVar1,0,s_bdTelemetryBufferPtrs,s_bdTelemetryBufferSizes);
+            (&s_bdTelemetryDLogSink,titleID,0,s_bdTelemetryBufferPtrs,s_bdTelemetryBufferSizes);
   bdTelemetry::setSink((bdTelemetrySink *)&s_bdTelemetryDLogSink);
   Cmd_AddCommandInternal("dlog_recordPerf",DLog_RecordPerf_f,&DLog_RecordPerf_f_VAR);
   memset(&local_1208,0,0x11e8);
-  pDVar2 = DWServicesAccess::GetInstance();
-  local_1208.titleId = DWServicesAccess::GetTitleID(pDVar2);
+  pDVar1 = DWServicesAccess::GetInstance();
+  local_1208.titleId = DWServicesAccess::GetTitleID(pDVar1);
   DLog_strcpy(local_1208.accountType,0x20,"xbl");
   local_1208.platform = DLOG_GLUTTON_PLATFORM_XBOX_ONE;
   local_1208.firstPartyAccountType = DLOG_FIRST_PARTY_ACCOUNT_TYPE_XBL;
@@ -178,29 +178,29 @@ void __cdecl DLog_InitHookup(void)
 void __cdecl DLog_UpdateSessions(void)
 
 {
-  ulong64 uVar1;
+  ulong64 userId;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  uint uVar6;
-  ulong64 *puVar7;
+  dvar_t *pdVar3;
+  bool bVar4;
+  uint controllerIndex;
+  ulong64 *puVar5;
   
-  puVar7 = s_dlogUserIds;
-  bVar3 = false;
+  puVar5 = s_dlogUserIds;
   bVar2 = false;
-  uVar6 = 0;
+  bVar1 = false;
+  controllerIndex = 0;
   do {
-    bVar5 = Live_IsUserSignedInToDemonware(uVar6);
-    pdVar4 = DVARINT_dlog_session_timeout;
-    if (bVar5) {
-      if (7 < uVar6) {
+    bVar4 = Live_IsUserSignedInToDemonware(controllerIndex);
+    pdVar3 = DVARINT_dlog_session_timeout;
+    if (bVar4) {
+      if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_hookup.cpp",0xa2,
                            ASSERT_TYPE_ASSERT,
                            "(( controllerIndex >= 0 ) && ( controllerIndex < 8 ))","%s");
       }
-      uVar1 = *puVar7;
+      userId = *puVar5;
       if (DVARINT_dlog_session_timeout == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -208,17 +208,17 @@ void __cdecl DLog_UpdateSessions(void)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_dlog_session_timeout);
-      bVar5 = DLog_UpdateSession(uVar1,(pdVar4->current).integer);
-      bVar2 = bVar3;
-      if (bVar5) {
-        bVar3 = true;
+      bVar4 = DLog_UpdateSession(userId,(pdVar3->current).integer);
+      bVar1 = bVar2;
+      if (bVar4) {
         bVar2 = true;
+        bVar1 = true;
       }
     }
-    uVar6 = uVar6 + 1;
-    puVar7 = puVar7 + 1;
-    if (7 < (int)uVar6) {
-      if ((bVar2) && (s_sessionIdUpdateCallback != (_func___cdecl_void *)0x0)) {
+    controllerIndex = controllerIndex + 1;
+    puVar5 = puVar5 + 1;
+    if (7 < (int)controllerIndex) {
+      if ((bVar1) && (s_sessionIdUpdateCallback != (_func___cdecl_void *)0x0)) {
         (*s_sessionIdUpdateCallback)();
         s_sessionIdUpdateCallback = (_func___cdecl_void *)0x0;
       }
@@ -235,16 +235,16 @@ void __cdecl DLog_UpdateSessions(void)
 // 14099EAA0  DLog_RegisterCallbackForSessionUpdate  (dlog/dlog_hookup.cpp:270)
 // global s_sessionCallback 148fa1558 HighGlobal _func___cdecl_void * (8)
 
-void __cdecl DLog_RegisterCallbackForSessionUpdate(_func___cdecl_void *param_1)
+void __cdecl DLog_RegisterCallbackForSessionUpdate(_func___cdecl_void *callback)
 
 {
-  if ((s_sessionCallback != (_func___cdecl_void *)0x0) && (s_sessionCallback != param_1)) {
+  if ((s_sessionCallback != (_func___cdecl_void *)0x0) && (s_sessionCallback != callback)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_hookup.cpp",0x10f,
                        ASSERT_TYPE_ASSERT,
                        "(s_sessionCallback == nullptr || s_sessionCallback == callback)","%s");
   }
-  s_sessionCallback = param_1;
+  s_sessionCallback = callback;
   return;
 }
 
@@ -252,18 +252,18 @@ void __cdecl DLog_RegisterCallbackForSessionUpdate(_func___cdecl_void *param_1)
 // 14099EA20  DLog_RegisterCallbackForSessionIdUpdate  (dlog/dlog_hookup.cpp:276)
 // global s_sessionIdUpdateCallback 148fa1560 HighGlobal _func___cdecl_void * (8)
 
-void __cdecl DLog_RegisterCallbackForSessionIdUpdate(_func___cdecl_void *param_1)
+void __cdecl DLog_RegisterCallbackForSessionIdUpdate(_func___cdecl_void *callback)
 
 {
   if ((s_sessionIdUpdateCallback != (_func___cdecl_void *)0x0) &&
-     (s_sessionIdUpdateCallback != param_1)) {
+     (s_sessionIdUpdateCallback != callback)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_hookup.cpp",0x115,
                        ASSERT_TYPE_ASSERT,
                        "(s_sessionIdUpdateCallback == nullptr || s_sessionIdUpdateCallback == callback)"
                        ,"%s");
   }
-  s_sessionIdUpdateCallback = param_1;
+  s_sessionIdUpdateCallback = callback;
   return;
 }
 
@@ -317,10 +317,10 @@ DLogSchema * __thiscall DLogHookup::GetSchema(DLogHookup *this)
 // 14099F950  RecordErrorEvent  (dlog/dlog_hookup.cpp:330)
 
 void __thiscall
-DLogHookup::RecordErrorEvent(DLogHookup *this,int param_1,char *param_2,char *param_3)
+DLogHookup::RecordErrorEvent(DLogHookup *this,int code,char *message,char *stackTrace)
 
 {
-  DLog_RecordErrorEvent(DLOG_ERROR_CODE_DLOG,param_2,param_3);
+  DLog_RecordErrorEvent(DLOG_ERROR_CODE_DLOG,message,stackTrace);
   return;
 }
 
@@ -331,8 +331,7 @@ DLogHookup::RecordErrorEvent(DLogHookup *this,int param_1,char *param_2,char *pa
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall
-DLogHookup::Print(DLogHookup *this,DLogPrintType param_1,char *param_2,char *param_3)
+void __thiscall DLogHookup::Print(DLogHookup *this,DLogPrintType type,char *fmt,char *vargs)
 
 {
   undefined1 auStackY_1048 [32];
@@ -342,14 +341,14 @@ DLogHookup::Print(DLogHookup *this,DLogPrintType param_1,char *param_2,char *par
   
   uStack_10 = 0x14099f86c;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1048;
-  Com_vsprintf_truncate(local_1018,0x1000,0x1000,param_2,param_3);
-  if (param_1 == DLOG_PRINT_TYPE_INFO) {
+  Com_vsprintf_truncate(local_1018,0x1000,0x1000,fmt,vargs);
+  if (type == DLOG_PRINT_TYPE_INFO) {
     Com_Printf(0x20000,"%s %s");
   }
-  else if (param_1 == DLOG_PRINT_TYPE_WARNING) {
+  else if (type == DLOG_PRINT_TYPE_WARNING) {
     Core_PrintWarning_Unchecked("%s %s");
   }
-  else if (param_1 == DLOG_PRINT_TYPE_ERROR) {
+  else if (type == DLOG_PRINT_TYPE_ERROR) {
     Core_PrintError_Unchecked("%s %s");
   }
   return;
@@ -359,7 +358,7 @@ DLogHookup::Print(DLogHookup *this,DLogPrintType param_1,char *param_2,char *par
 // 14099ED90  ErrorFatal  (dlog/dlog_hookup.cpp:358)
 // global s_dlogErrorDrop 14506a2ac HighGlobal bool (1)
 
-void __thiscall DLogHookup::ErrorFatal(DLogHookup *this,char *param_1)
+void __thiscall DLogHookup::ErrorFatal(DLogHookup *this,char *msg)
 
 {
   s_dlogErrorDrop = true;
@@ -392,10 +391,10 @@ void __cdecl DLog_ErrorCleanup(void)
 
 // 14099E3B0  DLog_strcpy<32>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:380)
 
-void __cdecl DLog_strcpy<32>(char (*param_1) [32],char *param_2)
+void __cdecl DLog_strcpy<32>(char (*dest) [32],char *src)
 
 {
-  DLog_strcpy(*param_1,0x20,param_2);
+  DLog_strcpy(*dest,0x20,src);
   return;
 }
 
@@ -403,13 +402,13 @@ void __cdecl DLog_strcpy<32>(char (*param_1) [32],char *param_2)
 // 14099E520  Assert  (dlog/dlog_hookup.cpp:384)
 
 void __thiscall
-DLogHookup::Assert(DLogHookup *this,bool param_1,char *param_2,char *param_3,char *param_4,
-                  int param_5,char *param_6)
+DLogHookup::Assert(DLogHookup *this,bool expr,char *exprString,char *file,char *function,int line,
+                  char *msg)
 
 {
-  if (!param_1) {
+  if (!expr) {
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler(param_3,param_5,ASSERT_TYPE_SANITY,param_2,"%s");
+    CoreAssert_Handler(file,line,ASSERT_TYPE_SANITY,exprString,"%s");
   }
   return;
 }
@@ -417,13 +416,13 @@ DLogHookup::Assert(DLogHookup *this,bool param_1,char *param_2,char *param_3,cha
 
 // 14099E370  DLog_sprintf<128>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:396)
 
-ulong64 __cdecl DLog_sprintf<128>(char (*param_1) [128],char *param_2)
+ulong64 __cdecl DLog_sprintf<128>(char (*dest) [128],char *fmt)
 
 {
   ulong64 uVar1;
   char local_res18 [16];
   
-  uVar1 = DLog_vsprintf(*param_1,0x80,param_2,local_res18);
+  uVar1 = DLog_vsprintf(*dest,0x80,fmt,local_res18);
   return uVar1;
 }
 
@@ -432,13 +431,13 @@ ulong64 __cdecl DLog_sprintf<128>(char (*param_1) [128],char *param_2)
 // global s_dlogHeapMaxSize 148fa1568 HighGlobal ulong64 (8)
 // global s_dlogHeap 148e114d0 HighGlobal undefined8 (8)
 
-void * __thiscall DLogHookup::Alloc(DLogHookup *this,ulong64 param_1)
+void * __thiscall DLogHookup::Alloc(DLogHookup *this,ulong64 size)
 
 {
   void *pvVar1;
   
   DLog_EnterCriticalSection(DLOG_CRITSECT_MEMORY);
-  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_dlogHeap,param_1,8,false);
+  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_dlogHeap,size,8,false);
   if (s_dlogHeapMaxSize < (ulonglong)s_dlogHeap._48_8_) {
     s_dlogHeapMaxSize = s_dlogHeap._48_8_;
   }
@@ -449,11 +448,11 @@ void * __thiscall DLogHookup::Alloc(DLogHookup *this,ulong64 param_1)
 
 // 14099EDC0  Free  (dlog/dlog_hookup.cpp:429)
 
-void __thiscall DLogHookup::Free(DLogHookup *this,void *param_1)
+void __thiscall DLogHookup::Free(DLogHookup *this,void *memory)
 
 {
   DLog_EnterCriticalSection(DLOG_CRITSECT_MEMORY);
-  ntl::nxheap::free((nxheap *)&s_dlogHeap,param_1);
+  ntl::nxheap::free((nxheap *)&s_dlogHeap,memory);
   DLog_LeaveCriticalSection(DLOG_CRITSECT_MEMORY);
   return;
 }
@@ -461,7 +460,7 @@ void __thiscall DLogHookup::Free(DLogHookup *this,void *param_1)
 
 // 14099F960  TempAlloc  (dlog/dlog_hookup.cpp:447)
 
-void * __thiscall DLogHookup::TempAlloc(DLogHookup *this,ulong64 param_1)
+void * __thiscall DLogHookup::TempAlloc(DLogHookup *this,ulong64 size)
 
 {
   void *pvVar1;
@@ -475,7 +474,7 @@ void * __thiscall DLogHookup::TempAlloc(DLogHookup *this,ulong64 param_1)
 
 // 14099F970  TempFree  (dlog/dlog_hookup.cpp:454)
 
-void __thiscall DLogHookup::TempFree(DLogHookup *this,void *param_1)
+void __thiscall DLogHookup::TempFree(DLogHookup *this,void *memory)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014099f973. Too many branches */
@@ -489,7 +488,7 @@ void __thiscall DLogHookup::TempFree(DLogHookup *this,void *param_1)
 
 void __thiscall
 DLogHookup::AddMetric
-          (DLogHookup *this,char *param_1,ulong64 param_2,ulong64 param_3,ulong64 param_4)
+          (DLogHookup *this,char *name,ulong64 count,ulong64 bytes,ulong64 timeMicroseconds)
 
 {
   char cVar1;
@@ -504,12 +503,12 @@ DLogHookup::AddMetric
 
 // 14099F810  IsUserInGroup  (dlog/dlog_hookup.cpp:471)
 
-bool __thiscall DLogHookup::IsUserInGroup(DLogHookup *this,ulong64 param_1,char *param_2)
+bool __thiscall DLogHookup::IsUserInGroup(DLogHookup *this,ulong64 userId,char *name)
 
 {
   dvar_t *pdVar1;
   
-  pdVar1 = Dvar_FindVarByName(param_2);
+  pdVar1 = Dvar_FindVarByName(name);
   if ((pdVar1 != (dvar_t *)0x0) && ((pdVar1->current).enabled != false)) {
     return true;
   }
@@ -626,7 +625,7 @@ bool __thiscall DLogHookup::IsActive(DLogHookup *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-dvar_t * __cdecl DLog_GetEventDvar(char *param_1,char *param_2)
+dvar_t * __cdecl DLog_GetEventDvar(char *name,char *value)
 
 {
   dvar_t *pdVar1;
@@ -636,8 +635,8 @@ dvar_t * __cdecl DLog_GetEventDvar(char *param_1,char *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_d8;
-  strncmp(param_1,"dlog_event_",0xb);
-  local_b8 = param_2;
+  strncmp(name,"dlog_event_",0xb);
+  local_b8 = value;
   DLog_sprintf<128>(&local_a8,"%s%s_%s");
   pdVar1 = Dvar_FindVarByName(local_a8);
   return pdVar1;
@@ -646,38 +645,38 @@ dvar_t * __cdecl DLog_GetEventDvar(char *param_1,char *param_2)
 
 // 14099F730  IsEventActive  (dlog/dlog_hookup.cpp:564)
 
-bool __thiscall DLogHookup::IsEventActive(DLogHookup *this,char *param_1,bool param_2)
+bool __thiscall DLogHookup::IsEventActive(DLogHookup *this,char *name,bool active)
 
 {
   int iVar1;
   dvar_t *pdVar2;
   
-  pdVar2 = DLog_GetEventDvar(param_1,"active");
+  pdVar2 = DLog_GetEventDvar(name,"active");
   if (pdVar2 != (dvar_t *)0x0) {
     iVar1 = atoi((pdVar2->current).string);
     return iVar1 != 0;
   }
-  return param_2;
+  return active;
 }
 
 
 // 14099F0D0  GetEventSampleType  (dlog/dlog_hookup.cpp:575)
 
 DLogSampleType __thiscall
-DLogHookup::GetEventSampleType(DLogHookup *this,char *param_1,DLogSampleType param_2)
+DLogHookup::GetEventSampleType(DLogHookup *this,char *name,DLogSampleType sampleType)
 
 {
   int iVar1;
   dvar_t *pdVar2;
   
-  pdVar2 = DLog_GetEventDvar(param_1,"sample_type");
+  pdVar2 = DLog_GetEventDvar(name,"sample_type");
   if (pdVar2 != (dvar_t *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014099f0f7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     iVar1 = atoi((pdVar2->current).string);
     return (DLogSampleType)iVar1;
   }
-  return param_2;
+  return sampleType;
 }
 
 
@@ -688,7 +687,7 @@ DLogHookup::GetEventSampleType(DLogHookup *this,char *param_1,DLogSampleType par
 
 DLogSample __thiscall
 DLogHookup::GetEventChannelSample
-          (DLogHookup *this,char *param_1,char *param_2,DLogEnv param_3,DLogSample param_4)
+          (DLogHookup *this,char *name,char *channel,DLogEnv env,DLogSample sample)
 
 {
   int iVar1;
@@ -707,65 +706,66 @@ DLogHookup::GetEventChannelSample
   pdVar2 = Dvar_FindVarByName(local_98);
   if (pdVar2 != (dvar_t *)0x0) {
     iVar1 = atoi((pdVar2->current).string);
-    param_4 = (DLogSample)iVar1;
+    sample = (DLogSample)iVar1;
   }
-  return param_4;
+  return sample;
 }
 
 
 // 14099F170  GetEventThrottleTimeMilliseconds  (dlog/dlog_hookup.cpp:601)
 
 int __thiscall
-DLogHookup::GetEventThrottleTimeMilliseconds(DLogHookup *this,char *param_1,int param_2)
+DLogHookup::GetEventThrottleTimeMilliseconds
+          (DLogHookup *this,char *name,int throttleTimeMilliseconds)
 
 {
   int iVar1;
   dvar_t *pdVar2;
   
-  pdVar2 = DLog_GetEventDvar(param_1,"throttle_time_ms");
+  pdVar2 = DLog_GetEventDvar(name,"throttle_time_ms");
   if (pdVar2 != (dvar_t *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014099f196. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     iVar1 = atoi((pdVar2->current).string);
     return iVar1;
   }
-  return param_2;
+  return throttleTimeMilliseconds;
 }
 
 
 // 14099F120  GetEventThrottleCount  (dlog/dlog_hookup.cpp:612)
 
-int __thiscall DLogHookup::GetEventThrottleCount(DLogHookup *this,char *param_1,int param_2)
+int __thiscall DLogHookup::GetEventThrottleCount(DLogHookup *this,char *name,int throttleCount)
 
 {
   int iVar1;
   dvar_t *pdVar2;
   
-  pdVar2 = DLog_GetEventDvar(param_1,"throttle_count");
+  pdVar2 = DLog_GetEventDvar(name,"throttle_count");
   if (pdVar2 != (dvar_t *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014099f146. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     iVar1 = atoi((pdVar2->current).string);
     return iVar1;
   }
-  return param_2;
+  return throttleCount;
 }
 
 
 // 14099F070  GetEventSampleRate  (dlog/dlog_hookup.cpp:623)
 
-float __thiscall DLogHookup::GetEventSampleRate(DLogHookup *this,char *param_1,float param_2)
+float __thiscall DLogHookup::GetEventSampleRate(DLogHookup *this,char *name,float sampleRate)
 
 {
   dvar_t *pdVar1;
   double dVar2;
   
-  pdVar1 = DLog_GetEventDvar(param_1,"sample_rate");
+  pdVar1 = DLog_GetEventDvar(name,"sample_rate");
   if (pdVar1 != (dvar_t *)0x0) {
     dVar2 = atof((pdVar1->current).string);
     return (float)dVar2;
   }
-  return param_2;
+  return sampleRate;
 }
 
 
@@ -774,7 +774,7 @@ float __thiscall DLogHookup::GetEventSampleRate(DLogHookup *this,char *param_1,f
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall DLogHookup::IsChannelActive(DLogHookup *this,char *param_1,bool param_2)
+bool __thiscall DLogHookup::IsChannelActive(DLogHookup *this,char *name,bool active)
 
 {
   int iVar1;
@@ -788,9 +788,9 @@ bool __thiscall DLogHookup::IsChannelActive(DLogHookup *this,char *param_1,bool 
   pdVar2 = Dvar_FindVarByName(local_98);
   if (pdVar2 != (dvar_t *)0x0) {
     iVar1 = atoi((pdVar2->current).string);
-    param_2 = iVar1 != 0;
+    active = iVar1 != 0;
   }
-  return param_2;
+  return active;
 }
 
 
@@ -800,7 +800,7 @@ bool __thiscall DLogHookup::IsChannelActive(DLogHookup *this,char *param_1,bool 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-DLogHookup::GetChannelBufferTimeMilliseconds(DLogHookup *this,char *param_1,int param_2)
+DLogHookup::GetChannelBufferTimeMilliseconds(DLogHookup *this,char *name,int bufferTimeMilliseconds)
 
 {
   dvar_t *pdVar1;
@@ -812,9 +812,9 @@ DLogHookup::GetChannelBufferTimeMilliseconds(DLogHookup *this,char *param_1,int 
   DLog_sprintf<128>(&local_98,"dlog_channel_%s_buffer_time_ms");
   pdVar1 = Dvar_FindVarByName(local_98);
   if (pdVar1 != (dvar_t *)0x0) {
-    param_2 = atoi((pdVar1->current).string);
+    bufferTimeMilliseconds = atoi((pdVar1->current).string);
   }
-  return param_2;
+  return bufferTimeMilliseconds;
 }
 
 
@@ -823,7 +823,7 @@ DLogHookup::GetChannelBufferTimeMilliseconds(DLogHookup *this,char *param_1,int 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall DLogHookup::IsEndpointActive(DLogHookup *this,char *param_1,bool param_2)
+bool __thiscall DLogHookup::IsEndpointActive(DLogHookup *this,char *name,bool active)
 
 {
   int iVar1;
@@ -834,12 +834,12 @@ bool __thiscall DLogHookup::IsEndpointActive(DLogHookup *this,char *param_1,bool
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  iVar1 = strcmp(param_1,"direct_telemetry");
+  iVar1 = strcmp(name,"direct_telemetry");
   bVar3 = false;
   if (iVar1 != 0) {
     DLog_sprintf<128>(&local_98,"dlog_endpoint_%s_active");
     pdVar2 = Dvar_FindVarByName(local_98);
-    bVar3 = param_2;
+    bVar3 = active;
     if (pdVar2 != (dvar_t *)0x0) {
       iVar1 = atoi((pdVar2->current).string);
       bVar3 = iVar1 != 0;
@@ -851,14 +851,14 @@ bool __thiscall DLogHookup::IsEndpointActive(DLogHookup *this,char *param_1,bool
 
 // 14099F610  IsChannelReady  (dlog/dlog_hookup.cpp:690)
 
-bool __thiscall DLogHookup::IsChannelReady(DLogHookup *this,DLogChannel *param_1)
+bool __thiscall DLogHookup::IsChannelReady(DLogHookup *this,DLogChannel *channel)
 
 {
   bool bVar1;
   int iVar2;
   DLogGluttonInfo *pDVar3;
   
-  iVar2 = strcmp(param_1->endpoint->name,"data_channel_standard");
+  iVar2 = strcmp(channel->endpoint->name,"data_channel_standard");
   if (iVar2 != 0) {
     return true;
   }
@@ -894,11 +894,11 @@ bool __thiscall DLogHookup::IsMetricsActive(DLogHookup *this)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall DLogHookup::EnterCriticalSection(DLogHookup *this,DLogCriticalSection param_1)
+void __thiscall DLogHookup::EnterCriticalSection(DLogHookup *this,DLogCriticalSection id)
 
 {
-  Sys_EnterCriticalSection
-            ((CriticalSection)*(undefined4 *)(s_criticalSections + (ulonglong)param_1 * 4));
+  Sys_EnterCriticalSection((CriticalSection)*(undefined4 *)(s_criticalSections + (ulonglong)id * 4))
+  ;
   return;
 }
 
@@ -907,11 +907,11 @@ void __thiscall DLogHookup::EnterCriticalSection(DLogHookup *this,DLogCriticalSe
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall DLogHookup::LeaveCriticalSection(DLogHookup *this,DLogCriticalSection param_1)
+void __thiscall DLogHookup::LeaveCriticalSection(DLogHookup *this,DLogCriticalSection id)
 
 {
-  Sys_LeaveCriticalSection
-            ((CriticalSection)*(undefined4 *)(s_criticalSections + (ulonglong)param_1 * 4));
+  Sys_LeaveCriticalSection((CriticalSection)*(undefined4 *)(s_criticalSections + (ulonglong)id * 4))
+  ;
   return;
 }
 
@@ -938,7 +938,7 @@ uint __thiscall DLogHookup::GetUTC(DLogHookup *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-ulong64 __thiscall DLogHookup::GetUnoIdFromUserId(DLogHookup *this,ulong64 param_1)
+ulong64 __thiscall DLogHookup::GetUnoIdFromUserId(DLogHookup *this,ulong64 userId)
 
 {
   bool bVar1;
@@ -946,12 +946,12 @@ ulong64 __thiscall DLogHookup::GetUnoIdFromUserId(DLogHookup *this,ulong64 param
   DWLogin *this_00;
   bdLoginResult *this_01;
   ulong64 uVar3;
-  int iVar4;
+  int controllerIndex;
   
-  iVar4 = 0;
+  controllerIndex = 0;
   do {
     pDVar2 = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetLogin(pDVar2,iVar4);
+    this_00 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
     bVar1 = DWLogin::hasStarted(this_00);
     if (bVar1) {
       bVar1 = DWLogin::isPending(this_00);
@@ -959,20 +959,20 @@ ulong64 __thiscall DLogHookup::GetUnoIdFromUserId(DLogHookup *this,ulong64 param
         bVar1 = DWLogin::succeeded(this_00);
         if (bVar1) {
           pDVar2 = DWServicesAccess::GetInstance();
-          this_01 = DWServicesAccess::getLoginResult(pDVar2,iVar4);
+          this_01 = DWServicesAccess::getLoginResult(pDVar2,controllerIndex);
           uVar3 = bdLoginResult::getFirstPartyUserID(this_01);
-          if (uVar3 == param_1) {
+          if (uVar3 == userId) {
 LAB_14099f4af:
             uVar3 = bdLoginResult::getUnoID(this_01);
             return uVar3;
           }
           uVar3 = bdLoginResult::getUnoID(this_01);
-          if (uVar3 == param_1) goto LAB_14099f4af;
+          if (uVar3 == userId) goto LAB_14099f4af;
         }
       }
     }
-    iVar4 = iVar4 + 1;
-    if (7 < iVar4) {
+    controllerIndex = controllerIndex + 1;
+    if (7 < controllerIndex) {
       return 0;
     }
   } while( true );
@@ -983,7 +983,7 @@ LAB_14099f4af:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-ulong64 __thiscall DLogHookup::GetFirstPartyUserIdFromUserId(DLogHookup *this,ulong64 param_1)
+ulong64 __thiscall DLogHookup::GetFirstPartyUserIdFromUserId(DLogHookup *this,ulong64 userId)
 
 {
   bool bVar1;
@@ -991,12 +991,12 @@ ulong64 __thiscall DLogHookup::GetFirstPartyUserIdFromUserId(DLogHookup *this,ul
   DWLogin *this_00;
   bdLoginResult *this_01;
   ulong64 uVar3;
-  int iVar4;
+  int controllerIndex;
   
-  iVar4 = 0;
+  controllerIndex = 0;
   do {
     pDVar2 = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetLogin(pDVar2,iVar4);
+    this_00 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
     bVar1 = DWLogin::hasStarted(this_00);
     if (bVar1) {
       bVar1 = DWLogin::isPending(this_00);
@@ -1004,20 +1004,20 @@ ulong64 __thiscall DLogHookup::GetFirstPartyUserIdFromUserId(DLogHookup *this,ul
         bVar1 = DWLogin::succeeded(this_00);
         if (bVar1) {
           pDVar2 = DWServicesAccess::GetInstance();
-          this_01 = DWServicesAccess::getLoginResult(pDVar2,iVar4);
+          this_01 = DWServicesAccess::getLoginResult(pDVar2,controllerIndex);
           uVar3 = bdLoginResult::getFirstPartyUserID(this_01);
-          if (uVar3 == param_1) {
+          if (uVar3 == userId) {
 LAB_14099f24f:
             uVar3 = bdLoginResult::getFirstPartyUserID(this_01);
             return uVar3;
           }
           uVar3 = bdLoginResult::getUnoID(this_01);
-          if (uVar3 == param_1) goto LAB_14099f24f;
+          if (uVar3 == userId) goto LAB_14099f24f;
         }
       }
     }
-    iVar4 = iVar4 + 1;
-    if (7 < iVar4) {
+    controllerIndex = controllerIndex + 1;
+    if (7 < controllerIndex) {
       return 0;
     }
   } while( true );

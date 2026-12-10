@@ -28,10 +28,10 @@ hkpPulleyConstraintData::hkpPulleyConstraintData(hkpPulleyConstraintData *this)
 // 143093550  getConstraintInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/pulley/hkppulleyconstraintdata.cpp:25)
 
 void __thiscall
-hkpPulleyConstraintData::getConstraintInfo(hkpPulleyConstraintData *this,ConstraintInfo *param_1)
+hkpPulleyConstraintData::getConstraintInfo(hkpPulleyConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x70,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0x70,infoOut);
   return;
 }
 
@@ -40,11 +40,11 @@ hkpPulleyConstraintData::getConstraintInfo(hkpPulleyConstraintData *this,Constra
 
 void __thiscall
 hkpPulleyConstraintData::getRuntimeInfo
-          (hkpPulleyConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpPulleyConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = (uint)(param_1.m_bool != '\0');
-  param_2->m_sizeOfExternalRuntime = -(uint)(param_1.m_bool != '\0') & 8;
+  infoOut->m_numSolverResults = (uint)(wantRuntime.m_bool != '\0');
+  infoOut->m_sizeOfExternalRuntime = -(uint)(wantRuntime.m_bool != '\0') & 8;
   return;
 }
 
@@ -83,8 +83,8 @@ int __thiscall hkpPulleyConstraintData::getType(hkpPulleyConstraintData *this)
 
 void __thiscall
 hkpPulleyConstraintData::getAppliedLinearImpulse
-          (hkpPulleyConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpPulleyConstraintData *this,hkTransformf *worldFromBodyA,hkTransformf *worldFromBodyB,
+          hkpConstraintRuntime *runtime,hkVector4f *impulseOut)
 
 {
   float fVar1;
@@ -116,7 +116,7 @@ hkpPulleyConstraintData::getAppliedLinearImpulse
   auVar5._8_4_ = fVar8 * auVar3._8_4_ * fVar8;
   auVar5._12_4_ = fVar9 * auVar3._12_4_ * fVar9;
   auVar3 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar5);
-  fVar1 = *(float *)param_3;
+  fVar1 = *(float *)runtime;
   local_48.m128_f32[0] =
        (float)(~auVar4._0_4_ & (uint)(auVar3._0_4_ * fVar6 * (float)0x3f000000)) * auVar2._0_4_ *
        fVar1;
@@ -129,7 +129,8 @@ hkpPulleyConstraintData::getAppliedLinearImpulse
   local_48.m128_f32[3] =
        (float)(~auVar4._12_4_ & (uint)(auVar3._12_4_ * fVar9 * (float)0x3f000000)) * auVar2._12_4_ *
        fVar1;
-  hkVector4f::setRotatedDir(param_4,(hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_48);
+  hkVector4f::setRotatedDir
+            (impulseOut,(hkMatrix3Impl<float> *)worldFromBodyB,(hkVector4f *)&local_48);
   return;
 }
 
@@ -138,7 +139,7 @@ hkpPulleyConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpPulleyConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpPulleyConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkpPulleyConstraintData *this,hkpConstraintRuntime *runtime,AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -147,12 +148,12 @@ hkpPulleyConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_pulley,(hkpSolverResults *)param_1,param_2,
+            ((hkpConstraintAtom *)&(this->m_atoms).m_pulley,(hkpSolverResults *)runtime,impulseOut,
              local_res10,local_res8);
   return;
 }

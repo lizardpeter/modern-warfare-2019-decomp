@@ -22,40 +22,40 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-gentity_s * __cdecl G_Client_GetRemoteControlledVehicleEntity(playerState_s *param_1)
+gentity_s * __cdecl G_Client_GetRemoteControlledVehicleEntity(playerState_s *ps)
 
 {
   longlong lVar1;
-  int iVar2;
-  GHandler *pGVar3;
-  gentity_s *pgVar4;
-  ushort uVar5;
+  int entityIndex;
+  GHandler *handler;
+  gentity_s *pgVar2;
+  ushort uVar3;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pGVar3 = GHandler::getHandler();
-  iVar2 = BG_GetRemoteControlledVehicleEntityNum(param_1,(BgHandler *)pGVar3);
-  if (iVar2 == 0x7ff) {
+  handler = GHandler::getHandler();
+  entityIndex = BG_GetRemoteControlledVehicleEntityNum(ps,(BgHandler *)handler);
+  if (entityIndex == 0x7ff) {
     return (gentity_s *)0x0;
   }
-  pgVar4 = G_GetGEntity(iVar2);
+  pgVar2 = G_GetGEntity(entityIndex);
   if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)pgVar4 - (longlong)g_entities) / 0x5b0;
+  lVar1 = ((longlong)pgVar2 - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                        "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  uVar5 = (ushort)lVar1;
-  if (0x7ff < uVar5) {
+  uVar3 = (ushort)lVar1;
+  if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -66,25 +66,25 @@ gentity_s * __cdecl G_Client_GetRemoteControlledVehicleEntity(playerState_s *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[(short)uVar5].r.isInUse != g_entityIsInUse[(short)uVar5]) {
+  if (g_entities[(short)uVar3].r.isInUse != g_entityIsInUse[(short)uVar3]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[(short)uVar5] == '\0') {
+  if (g_entityIsInUse[(short)uVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,
                        "(G_IsEntityInUse( G_GetEntityIndex( remoteControlledEnt ) ))","%s");
   }
-  if (pgVar4->vehicle == (Vehicle *)0x0) {
+  if (pgVar2->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"(remoteControlledEnt->vehicle)","%s");
   }
-  return pgVar4;
+  return pgVar2;
 }
 
 
@@ -132,36 +132,36 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 G_Client_AdjustEyePosForRemoteTurretVehicle
-          (vec3_t *param_1,playerState_s *param_2,vec3_t *param_3,vec3_t *param_4)
+          (vec3_t *eyePos,playerState_s *ps,vec3_t *outPos,vec3_t *inOutForward)
 
 {
   bool bVar1;
   gentity_s *pgVar2;
-  GHandler *pGVar3;
-  VehicleDef *pVVar4;
+  GHandler *handler;
+  VehicleDef *vehDef;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  param_3->v[0] = param_1->v[0];
-  param_3->v[1] = param_1->v[1];
-  param_3->v[2] = param_1->v[2];
-  pgVar2 = G_Client_GetRemoteControlledVehicleEntity(param_2);
+  outPos->v[0] = eyePos->v[0];
+  outPos->v[1] = eyePos->v[1];
+  outPos->v[2] = eyePos->v[2];
+  pgVar2 = G_Client_GetRemoteControlledVehicleEntity(ps);
   if ((pgVar2 != (gentity_s *)0x0) && (pgVar2->vehicle != (Vehicle *)0x0)) {
-    pGVar3 = GHandler::getHandler();
-    bVar1 = BG_ShouldHandleThirdPersonVehicleCamera(param_2,(BgHandler *)pGVar3);
+    handler = GHandler::getHandler();
+    bVar1 = BG_ShouldHandleThirdPersonVehicleCamera(ps,(BgHandler *)handler);
     if (bVar1) {
-      pVVar4 = G_Vehicle_GetServerDef(pgVar2->vehicle->defIndex);
-      if (pVVar4 == (VehicleDef *)0x0) {
+      vehDef = G_Vehicle_GetServerDef(pgVar2->vehicle->defIndex);
+      if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x38,
                            ASSERT_TYPE_ASSERT,"( vehicleDef )","%s");
       }
       BG_Camera_AdjustEyePosForRemoteTurretVehicle
-                (pVVar4,&(pgVar2->r).currentAngles,(int)(pgVar2->s).number,param_1,param_2,param_3,
-                 param_4);
+                (vehDef,&(pgVar2->r).currentAngles,(int)(pgVar2->s).number,eyePos,ps,outPos,
+                 inOutForward);
     }
   }
   return;
@@ -201,7 +201,7 @@ G_Client_AdjustEyePosForRemoteTurretVehicle
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl G_Client_GetLinkedViewOrigin(playerState_s *param_1,vec3_t *param_2)
+bool __cdecl G_Client_GetLinkedViewOrigin(playerState_s *ps,vec3_t *outOrigin)
 
 {
   bool bVar1;
@@ -209,29 +209,29 @@ bool __cdecl G_Client_GetLinkedViewOrigin(playerState_s *param_1,vec3_t *param_2
   VehicleDef *pVVar3;
   int iVar4;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (((param_1->linkFlags).m_flags[0] >> 2 & 1) == 0) {
-    bVar1 = BG_IsTurretActive(param_1);
+  if (((ps->linkFlags).m_flags[0] >> 2 & 1) == 0) {
+    bVar1 = BG_IsTurretActive(ps);
     if (bVar1) {
-      if (param_1->viewlocked == PLAYERVIEWLOCK_NONE) {
+      if (ps->viewlocked == PLAYERVIEWLOCK_NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x74,
                            ASSERT_TYPE_ASSERT,"( ps->viewlocked )","%s");
       }
-      if (param_1->viewlocked_entNum == 0x7ff) {
+      if (ps->viewlocked_entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x75,
                            ASSERT_TYPE_ASSERT,"( ps->viewlocked_entNum != ENTITYNUM_NONE )","%s");
       }
-      pgVar2 = g_entities + param_1->viewlocked_entNum;
-      bVar1 = BG_Turret_IsUsingNonRemoteTurretAndUnlinked(param_1);
+      pgVar2 = g_entities + ps->viewlocked_entNum;
+      bVar1 = BG_Turret_IsUsingNonRemoteTurretAndUnlinked(ps);
       if (!bVar1) {
-        bVar1 = G_Utils_DObjGetWorldTagPos_CheckTagExists(pgVar2,scr_const.tag_player,false,param_2)
-        ;
+        bVar1 = G_Utils_DObjGetWorldTagPos_CheckTagExists
+                          (pgVar2,scr_const.tag_player,false,outOrigin);
         if (!bVar1) {
           iVar4 = 0x89;
           goto LAB_140cb9ac0;
@@ -240,19 +240,19 @@ bool __cdecl G_Client_GetLinkedViewOrigin(playerState_s *param_1,vec3_t *param_2
       }
     }
     else {
-      iVar4 = (param_1->vehicleState).entity;
+      iVar4 = (ps->vehicleState).entity;
       if ((iVar4 != 0x7ff) && (pgVar2 = G_GetGEntity(iVar4), pgVar2->vehicle != (Vehicle *)0x0)) {
-        if ((param_1->vehicleState).entity == 0x7ff) {
+        if ((ps->vehicleState).entity == 0x7ff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x96,
                              ASSERT_TYPE_ASSERT,"( ps->vehicleState.entity != ENTITYNUM_NONE )","%s"
                             );
         }
-        if ((g_entities[(param_1->vehicleState).entity].vehicle != (Vehicle *)0x0) &&
+        if ((g_entities[(ps->vehicleState).entity].vehicle != (Vehicle *)0x0) &&
            (pVVar3 = G_Vehicle_GetServerDef
-                               ((g_entities[(param_1->vehicleState).entity].vehicle)->defIndex),
+                               ((g_entities[(ps->vehicleState).entity].vehicle)->defIndex),
            (pVVar3->vehiclePhysicsDef).physicsEnabled == 0)) {
-          G_Vehicle_GetVehicleViewOrigin(param_1,param_2);
+          G_Vehicle_GetVehicleViewOrigin(ps,outOrigin);
           return true;
         }
       }
@@ -260,13 +260,13 @@ bool __cdecl G_Client_GetLinkedViewOrigin(playerState_s *param_1,vec3_t *param_2
     bVar1 = false;
   }
   else {
-    if (param_1->linkEnt == 0x7ff) {
+    if (ps->linkEnt == 0x7ff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x59,
                          ASSERT_TYPE_ASSERT,"( ps->linkEnt != ENTITYNUM_NONE )","%s");
     }
     bVar1 = G_Utils_DObjGetWorldTagPos_CheckTagExists
-                      (g_entities + param_1->linkEnt,scr_const.tag_player,false,param_2);
+                      (g_entities + ps->linkEnt,scr_const.tag_player,false,outOrigin);
     if (!bVar1) {
       iVar4 = 0x67;
 LAB_140cb9ac0:
@@ -301,27 +301,27 @@ LAB_140cb9aec:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Client_GetEyePosition_Internal(playerState_s *param_1,vec3_t *param_2,bool param_3)
+void __cdecl G_Client_GetEyePosition_Internal(playerState_s *ps,vec3_t *outOrigin,bool bIncludeBob)
 
 {
   bool bVar1;
-  GHandler *pGVar2;
-  GWeaponMap *pGVar3;
+  GHandler *handler;
+  GWeaponMap *weaponMap;
   
-  bVar1 = BG_IsTurretActive(param_1);
+  bVar1 = BG_IsTurretActive(ps);
   if (bVar1) {
-    if (param_1->viewlocked == PLAYERVIEWLOCK_NONE) {
+    if (ps->viewlocked == PLAYERVIEWLOCK_NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0xb0,
                          ASSERT_TYPE_ASSERT,"(ps->viewlocked)","%s");
     }
-    if (param_1->viewlocked_entNum == 0x7ff) {
+    if (ps->viewlocked_entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0xb1,
                          ASSERT_TYPE_ASSERT,"(ps->viewlocked_entNum != ENTITYNUM_NONE)","%s");
     }
     bVar1 = G_Utils_DObjGetWorldTagPos_CheckTagExists
-                      (g_entities + param_1->viewlocked_entNum,scr_const.tag_player,false,param_2);
+                      (g_entities + ps->viewlocked_entNum,scr_const.tag_player,false,outOrigin);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0xbf,
@@ -329,13 +329,13 @@ void __cdecl G_Client_GetEyePosition_Internal(playerState_s *param_1,vec3_t *par
     }
   }
   else {
-    pGVar2 = GHandler::getHandler();
-    pGVar3 = GWeaponMap::GetInstance();
-    if (param_3) {
-      BG_GetPlayerEyePosition((BgWeaponMap *)pGVar3,param_1,param_2,(BgHandler *)pGVar2);
+    handler = GHandler::getHandler();
+    weaponMap = GWeaponMap::GetInstance();
+    if (bIncludeBob) {
+      BG_GetPlayerEyePosition((BgWeaponMap *)weaponMap,ps,outOrigin,(BgHandler *)handler);
     }
     else {
-      BG_GetPlayerEyePosition_NoBob((BgWeaponMap *)pGVar3,param_1,param_2,(BgHandler *)pGVar2);
+      BG_GetPlayerEyePosition_NoBob((BgWeaponMap *)weaponMap,ps,outOrigin,(BgHandler *)handler);
     }
   }
   return;
@@ -349,10 +349,10 @@ void __cdecl G_Client_GetEyePosition_Internal(playerState_s *param_1,vec3_t *par
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl G_Client_GetEyePosition(playerState_s *param_1,vec3_t *param_2)
+void __cdecl G_Client_GetEyePosition(playerState_s *ps,vec3_t *outOrigin)
 
 {
-  G_Client_GetEyePosition_Internal(param_1,param_2,true);
+  G_Client_GetEyePosition_Internal(ps,outOrigin,true);
   return;
 }
 
@@ -364,10 +364,10 @@ void __cdecl G_Client_GetEyePosition(playerState_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl G_Client_GetEyePosition_NoBob(playerState_s *param_1,vec3_t *param_2)
+void __cdecl G_Client_GetEyePosition_NoBob(playerState_s *ps,vec3_t *outOrigin)
 
 {
-  G_Client_GetEyePosition_Internal(param_1,param_2,false);
+  G_Client_GetEyePosition_Internal(ps,outOrigin,false);
   return;
 }
 
@@ -379,23 +379,23 @@ void __cdecl G_Client_GetEyePosition_NoBob(playerState_s *param_1,vec3_t *param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl G_Client_GetViewOrigin(playerState_s *param_1,vec3_t *param_2)
+void __cdecl G_Client_GetViewOrigin(playerState_s *ps,vec3_t *outOrigin)
 
 {
   bool bVar1;
-  GHandler *pGVar2;
-  GWeaponMap *pGVar3;
+  GHandler *handler;
+  GWeaponMap *weaponMap;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  bVar1 = G_Client_GetLinkedViewOrigin(param_1,param_2);
+  bVar1 = G_Client_GetLinkedViewOrigin(ps,outOrigin);
   if (!bVar1) {
-    pGVar2 = GHandler::getHandler();
-    pGVar3 = GWeaponMap::GetInstance();
-    BG_GetPlayerEyePosition((BgWeaponMap *)pGVar3,param_1,param_2,(BgHandler *)pGVar2);
+    handler = GHandler::getHandler();
+    weaponMap = GWeaponMap::GetInstance();
+    BG_GetPlayerEyePosition((BgWeaponMap *)weaponMap,ps,outOrigin,(BgHandler *)handler);
   }
   return;
 }
@@ -420,7 +420,7 @@ void __cdecl G_Client_GetViewOrigin(playerState_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Client_GetWeaponOrigin(playerState_s *param_1,vec3_t *param_2)
+void __cdecl G_Client_GetWeaponOrigin(playerState_s *ps,vec3_t *outOrigin)
 
 {
   int iVar1;
@@ -430,23 +430,23 @@ void __cdecl G_Client_GetWeaponOrigin(playerState_s *param_1,vec3_t *param_2)
   GHandler *pGVar5;
   GWeaponMap *pGVar6;
   
-  if (param_1 != (playerState_s *)0x0) {
-    bVar4 = G_Client_GetLinkedViewOrigin(param_1,param_2);
+  if (ps != (playerState_s *)0x0) {
+    bVar4 = G_Client_GetLinkedViewOrigin(ps,outOrigin);
     if (!bVar4) {
       bVar4 = Com_GameMode_SupportsFeature(USE_EXTRAPOLATED_PS_ORIGIN_IN_SERVER);
       pgVar3 = g_entities;
-      if ((bVar4) && (iVar1 = param_1->clientNum, g_entities[iVar1].client != (gclient_s *)0x0)) {
+      if ((bVar4) && (iVar1 = ps->clientNum, g_entities[iVar1].client != (gclient_s *)0x0)) {
         pGVar5 = GHandler::getHandler();
         pgVar2 = pgVar3[iVar1].client;
         pGVar6 = GWeaponMap::GetInstance();
         BG_GetExtrapolatedPlayerEyePosition
-                  ((BgWeaponMap *)pGVar6,param_1,&pgVar2->extrapolatedData,param_2,
-                   (BgHandler *)pGVar5);
+                  ((BgWeaponMap *)pGVar6,ps,&pgVar2->extrapolatedData,outOrigin,(BgHandler *)pGVar5)
+        ;
       }
       else {
         pGVar5 = GHandler::getHandler();
         pGVar6 = GWeaponMap::GetInstance();
-        BG_GetPlayerEyePosition((BgWeaponMap *)pGVar6,param_1,param_2,(BgHandler *)pGVar5);
+        BG_GetPlayerEyePosition((BgWeaponMap *)pGVar6,ps,outOrigin,(BgHandler *)pGVar5);
       }
     }
     return;
@@ -475,23 +475,23 @@ void __cdecl G_Client_GetWeaponOrigin(playerState_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_Client_GetViewDirection(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+G_Client_GetViewDirection(gentity_s *ent,vec3_t *outForward,vec3_t *outRight,vec3_t *outUp)
 
 {
-  GHandler *pGVar1;
+  GHandler *handler;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(ent->client)","%s");
   }
-  pGVar1 = GHandler::getHandler();
-  BG_GetPlayerViewDirection(&param_1->client->ps,param_2,param_3,param_4,(BgHandler *)pGVar1,false);
+  handler = GHandler::getHandler();
+  BG_GetPlayerViewDirection(&ent->client->ps,outForward,outRight,outUp,(BgHandler *)handler,false);
   return;
 }
 
@@ -516,14 +516,14 @@ G_Client_GetViewDirection(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,vec
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_Client_GetViewDirectionLinked(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+G_Client_GetViewDirectionLinked(gentity_s *ent,vec3_t *outForward,vec3_t *outRight,vec3_t *outUp)
 
 {
-  gclient_s *pgVar1;
-  bool bVar2;
-  int iVar3;
-  GHandler *pGVar4;
-  vec3_t *pvVar5;
+  gclient_s *ps;
+  bool bVar1;
+  int iVar2;
+  GHandler *pGVar3;
+  vec3_t *angles;
   undefined1 auStackY_108 [32];
   vec3_t local_d8;
   tmat33_t<vec3_t> local_c8;
@@ -533,61 +533,61 @@ G_Client_GetViewDirectionLinked(gentity_s *param_1,vec3_t *param_2,vec3_t *param
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,"(ent->client)","%s");
   }
-  pgVar1 = param_1->client;
-  iVar3 = (pgVar1->ps).pm_type;
-  if (((iVar3 != 1) && (iVar3 != 8)) && (((pgVar1->ps).linkFlags.m_flags[0] >> 2 & 1) == 0)) {
-    if (pgVar1 != (gclient_s *)0x0) {
-      pGVar4 = GHandler::getHandler();
+  ps = ent->client;
+  iVar2 = (ps->ps).pm_type;
+  if (((iVar2 != 1) && (iVar2 != 8)) && (((ps->ps).linkFlags.m_flags[0] >> 2 & 1) == 0)) {
+    if (ps != (gclient_s *)0x0) {
+      pGVar3 = GHandler::getHandler();
       BG_GetPlayerViewDirection
-                (&param_1->client->ps,param_2,param_3,param_4,(BgHandler *)pGVar4,false);
+                (&ent->client->ps,outForward,outRight,outUp,(BgHandler *)pGVar3,false);
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(ent->client)","%s");
   }
-  local_d8.v[0] = (pgVar1->ps).viewangles.v[0];
-  local_d8.v[1] = (pgVar1->ps).viewangles.v[1];
-  local_d8.v[2] = (pgVar1->ps).viewangles.v[2];
-  BG_CalcLinkedViewValues(&pgVar1->ps,&local_d8);
-  bVar2 = Com_GameMode_SupportsFeature(ENTITY_GROUND_REF);
-  if (bVar2) {
+  local_d8.v[0] = (ps->ps).viewangles.v[0];
+  local_d8.v[1] = (ps->ps).viewangles.v[1];
+  local_d8.v[2] = (ps->ps).viewangles.v[2];
+  BG_CalcLinkedViewValues(&ps->ps,&local_d8);
+  bVar1 = Com_GameMode_SupportsFeature(ENTITY_GROUND_REF);
+  if (bVar1) {
     AnglesToAxis(&local_d8,&local_c8);
-    if ((param_1->client->ps).groundRefEnt == 0x7ff) goto LAB_140cba290;
-    pGVar4 = GHandler::getHandler();
-    iVar3 = (**(code **)((longlong)*pGVar4 + 0x10))
-                      (pGVar4,(int)(param_1->client->ps).groundRefEnt,&local_a0);
-    if (iVar3 == 0) goto LAB_140cba290;
-    pvVar5 = &local_a0;
+    if ((ent->client->ps).groundRefEnt == 0x7ff) goto LAB_140cba290;
+    pGVar3 = GHandler::getHandler();
+    iVar2 = (**(code **)((longlong)*pGVar3 + 0x10))
+                      (pGVar3,(int)(ent->client->ps).groundRefEnt,&local_a0);
+    if (iVar2 == 0) goto LAB_140cba290;
+    angles = &local_a0;
   }
   else {
-    bVar2 = Com_GameMode_SupportsFeature(ENTITY_AIM_ASSIST_REF);
-    if (!bVar2) goto LAB_140cba290;
+    bVar1 = Com_GameMode_SupportsFeature(ENTITY_AIM_ASSIST_REF);
+    if (!bVar1) goto LAB_140cba290;
     AnglesToAxis(&local_d8,&local_68);
-    pvVar5 = &(param_1->client->ps).groundTiltAngles;
+    angles = &(ent->client->ps).groundTiltAngles;
   }
-  AnglesToAxis(pvVar5,&local_90);
+  AnglesToAxis(angles,&local_90);
   MatrixMultiply(&local_68,&local_90,&local_c8);
 LAB_140cba290:
-  param_2->v[0] = (float)local_c8._0_4_;
-  param_2->v[1] = (float)local_c8._4_4_;
-  param_2->v[2] = (float)local_c8._8_4_;
-  param_3->v[0] = (float)local_c8._12_4_;
-  param_3->v[1] = (float)local_c8._16_4_;
-  param_3->v[2] = (float)local_c8._20_4_;
-  param_4->v[0] = (float)local_c8._24_4_;
-  param_4->v[2] = (float)local_c8._32_4_;
-  param_4->v[1] = (float)local_c8._28_4_;
+  outForward->v[0] = (float)local_c8._0_4_;
+  outForward->v[1] = (float)local_c8._4_4_;
+  outForward->v[2] = (float)local_c8._8_4_;
+  outRight->v[0] = (float)local_c8._12_4_;
+  outRight->v[1] = (float)local_c8._16_4_;
+  outRight->v[2] = (float)local_c8._20_4_;
+  outUp->v[0] = (float)local_c8._24_4_;
+  outUp->v[2] = (float)local_c8._32_4_;
+  outUp->v[1] = (float)local_c8._28_4_;
   return;
 }
 
@@ -604,22 +604,22 @@ LAB_140cba290:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl G_Client_ClearPlayerWeapons(gclient_s *param_1)
+void __cdecl G_Client_ClearPlayerWeapons(gclient_s *client)
 
 {
   GWeaponMap *pGVar1;
   
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x136,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
   pGVar1 = GWeaponMap::GetInstance();
-  BG_ClearPlayerWeapons((BgWeaponMap *)pGVar1,&param_1->ps);
+  BG_ClearPlayerWeapons((BgWeaponMap *)pGVar1,&client->ps);
   pGVar1 = GWeaponMap::GetInstance();
-  BG_ClearClientWeapons((BgWeaponMap *)pGVar1,&(param_1->sess).cs);
+  BG_ClearClientWeapons((BgWeaponMap *)pGVar1,&(client->sess).cs);
   pGVar1 = GWeaponMap::GetInstance();
-  BG_ClearMLGSpectatorClientWeapons((BgWeaponMap *)pGVar1,&param_1->mlgSpectatorClientInfo);
+  BG_ClearMLGSpectatorClientWeapons((BgWeaponMap *)pGVar1,&client->mlgSpectatorClientInfo);
   return;
 }
 
@@ -636,34 +636,34 @@ void __cdecl G_Client_ClearPlayerWeapons(gclient_s *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl G_Client_ClearPlayerEvents(gclient_s *param_1)
+void __cdecl G_Client_ClearPlayerEvents(gclient_s *client)
 
 {
-  GWeaponMap *pGVar1;
+  GWeaponMap *weaponMap;
   
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x144,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  pGVar1 = GWeaponMap::GetInstance();
-  BG_ClearPlayerEvents((BgWeaponMap *)pGVar1,&param_1->ps);
-  (param_1->ps).pe.eventSequence = 0;
-  (param_1->ps).pe.events[0].eventType = 0;
-  *(undefined8 *)&(param_1->ps).pe.events[0].eventParm = 0;
-  *(undefined8 *)&(param_1->ps).pe.events[1].eventParm = 0;
-  *(undefined8 *)&(param_1->ps).pe.events[2].eventParm = 0;
-  *(undefined8 *)&(param_1->ps).pe.events[3].eventParm = 0;
-  (param_1->ps).unpredictableEventSequence = 0;
-  (param_1->ps).unpredictableEventSequenceOld = 0;
-  (param_1->ps).unpredictableEvents[0].eventType = 0;
-  (param_1->ps).unpredictableEvents[0].eventParm = 0;
-  (param_1->ps).unpredictableEvents[1].eventType = 0;
-  (param_1->ps).unpredictableEvents[1].eventParm = 0;
-  (param_1->ps).unpredictableEvents[2].eventType = 0;
-  (param_1->ps).unpredictableEvents[2].eventParm = 0;
-  (param_1->ps).unpredictableEvents[3].eventType = 0;
-  (param_1->ps).unpredictableEvents[3].eventParm = 0;
+  weaponMap = GWeaponMap::GetInstance();
+  BG_ClearPlayerEvents((BgWeaponMap *)weaponMap,&client->ps);
+  (client->ps).pe.eventSequence = 0;
+  (client->ps).pe.events[0].eventType = 0;
+  *(undefined8 *)&(client->ps).pe.events[0].eventParm = 0;
+  *(undefined8 *)&(client->ps).pe.events[1].eventParm = 0;
+  *(undefined8 *)&(client->ps).pe.events[2].eventParm = 0;
+  *(undefined8 *)&(client->ps).pe.events[3].eventParm = 0;
+  (client->ps).unpredictableEventSequence = 0;
+  (client->ps).unpredictableEventSequenceOld = 0;
+  (client->ps).unpredictableEvents[0].eventType = 0;
+  (client->ps).unpredictableEvents[0].eventParm = 0;
+  (client->ps).unpredictableEvents[1].eventType = 0;
+  (client->ps).unpredictableEvents[1].eventParm = 0;
+  (client->ps).unpredictableEvents[2].eventType = 0;
+  (client->ps).unpredictableEvents[2].eventParm = 0;
+  (client->ps).unpredictableEvents[3].eventType = 0;
+  (client->ps).unpredictableEvents[3].eventParm = 0;
   return;
 }
 
@@ -677,33 +677,34 @@ void __cdecl G_Client_ClearPlayerEvents(gclient_s *param_1)
 
 void __cdecl
 G_Client_CopyPlayerState
-          (BgWeaponMap *param_1,playerState_s *param_2,BgWeaponMap *param_3,playerState_s *param_4)
+          (BgWeaponMap *dstWeaponMap,playerState_s *dstPs,BgWeaponMap *srcWeaponMap,
+          playerState_s *srcPs)
 
 {
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (dstWeaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"( dstWeaponMap )","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (dstPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"( dstPs )","%s");
   }
-  if (param_3 == (BgWeaponMap *)0x0) {
+  if (srcWeaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"( srcWeaponMap )","%s");
   }
-  if (param_4 == (playerState_s *)0x0) {
+  if (srcPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"( srcPs )","%s");
   }
-  BG_ClearPlayerWeapons(param_1,param_2);
-  memcpy(param_2,param_4,0x53a4);
-  BG_InitPlayerWeapons(param_2);
-  BG_CopyPlayerWeapons(param_1,param_2,param_3,param_4);
+  BG_ClearPlayerWeapons(dstWeaponMap,dstPs);
+  memcpy(dstPs,srcPs,0x53a4);
+  BG_InitPlayerWeapons(dstPs);
+  BG_CopyPlayerWeapons(dstWeaponMap,dstPs,srcWeaponMap,srcPs);
   return;
 }
 
@@ -720,29 +721,29 @@ G_Client_CopyPlayerState
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl G_Client_Clear(int param_1,gclient_s *param_2)
+void __cdecl G_Client_Clear(int entityNum,gclient_s *client)
 
 {
   GWeaponMap *pGVar1;
   GHandler *pGVar2;
   void *_Dst;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x16b,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
   pGVar1 = GWeaponMap::GetInstance();
-  BG_ClearPlayerWeapons((BgWeaponMap *)pGVar1,&param_2->ps);
+  BG_ClearPlayerWeapons((BgWeaponMap *)pGVar1,&client->ps);
   pGVar1 = GWeaponMap::GetInstance();
-  BG_ClearClientWeapons((BgWeaponMap *)pGVar1,&(param_2->sess).cs);
+  BG_ClearClientWeapons((BgWeaponMap *)pGVar1,&(client->sess).cs);
   pGVar1 = GWeaponMap::GetInstance();
-  BG_ClearMLGSpectatorClientWeapons((BgWeaponMap *)pGVar1,&param_2->mlgSpectatorClientInfo);
-  G_Vehicle_ClearPlayerVehicles(param_1,&param_2->ps);
+  BG_ClearMLGSpectatorClientWeapons((BgWeaponMap *)pGVar1,&client->mlgSpectatorClientInfo);
+  G_Vehicle_ClearPlayerVehicles(entityNum,&client->ps);
   pGVar2 = GHandler::getHandler();
   _Dst = (void *)(**(code **)((longlong)*pGVar2 + 400))(pGVar2);
   memset(_Dst,0,0x3d0);
-  memset(param_2,0,0xfc50);
+  memset(client,0,0xfc50);
   return;
 }
 
@@ -780,14 +781,14 @@ void __cdecl G_Client_Clear(int param_1,gclient_s *param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl G_Client_SetSuit(gentity_s *param_1,playerState_s *param_2,uint param_3)
+void __cdecl G_Client_SetSuit(gentity_s *ent,playerState_s *ps,uint suitIndex)
 
 {
   bool bVar1;
-  GHandler *pGVar2;
-  SuitDef *pSVar3;
+  GHandler *handler;
+  SuitDef *pSVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
@@ -797,18 +798,18 @@ void __cdecl G_Client_SetSuit(gentity_s *param_1,playerState_s *param_2,uint par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x50))(GUtils::ms_gUtils,param_1,param_3);
-  pGVar2 = GHandler::getHandler();
-  BG_SetSuit((BgHandler *)pGVar2,param_2,param_3);
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x50))(GUtils::ms_gUtils,ent,suitIndex);
+  handler = GHandler::getHandler();
+  BG_SetSuit((BgHandler *)handler,ps,suitIndex);
   bVar1 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
   if (bVar1) {
-    pSVar3 = BG_GetSuitDef(param_3);
-    if (pSVar3 == (SuitDef *)0x0) {
+    pSVar2 = BG_GetSuitDef(suitIndex);
+    if (pSVar2 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x187,
                          ASSERT_TYPE_ASSERT,"( suit )","%s");
     }
-    ScriptableSv_UpdateReservedScriptableEntityBinding(param_1,pSVar3->scriptableDef);
+    ScriptableSv_UpdateReservedScriptableEntityBinding(ent,pSVar2->scriptableDef);
   }
   return;
 }
@@ -826,23 +827,23 @@ void __cdecl G_Client_SetSuit(gentity_s *param_1,playerState_s *param_2,uint par
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl G_Client_SetEntUnusable(gclient_s *param_1,ushort param_2)
+void __cdecl G_Client_SetEntUnusable(gclient_s *client,ushort entnum)
 
 {
   uint *puVar1;
   
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",400,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
                        "entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (param_2 & 0xffe0)) {
+  if (0x7ff < (entnum & 0xffe0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x192,
                        ASSERT_TYPE_ASSERT,
@@ -851,8 +852,8 @@ void __cdecl G_Client_SetEntUnusable(gclient_s *param_1,ushort param_2)
                        "entnum / 32 doesn\'t index ARRAY_COUNT( client->sess.unusableEntFlags )\n\t%i not in [0, %i)"
                       );
   }
-  puVar1 = (param_1->sess).unusableEntFlags + (param_2 >> 5);
-  *puVar1 = *puVar1 | 1 << ((byte)param_2 & 0x1f);
+  puVar1 = (client->sess).unusableEntFlags + (entnum >> 5);
+  *puVar1 = *puVar1 | 1 << ((byte)entnum & 0x1f);
   return;
 }
 
@@ -869,23 +870,23 @@ void __cdecl G_Client_SetEntUnusable(gclient_s *param_1,ushort param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl G_Client_SetEntUsable(gclient_s *param_1,ushort param_2)
+void __cdecl G_Client_SetEntUsable(gclient_s *client,ushort entnum)
 
 {
   uint *puVar1;
   
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x19a,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x19b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
                        "entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (param_2 & 0xffe0)) {
+  if (0x7ff < (entnum & 0xffe0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,
@@ -894,8 +895,8 @@ void __cdecl G_Client_SetEntUsable(gclient_s *param_1,ushort param_2)
                        "entnum / 32 doesn\'t index ARRAY_COUNT( client->sess.unusableEntFlags )\n\t%i not in [0, %i)"
                       );
   }
-  puVar1 = (param_1->sess).unusableEntFlags + (param_2 >> 5);
-  *puVar1 = *puVar1 & ~(1 << ((byte)param_2 & 0x1f));
+  puVar1 = (client->sess).unusableEntFlags + (entnum >> 5);
+  *puVar1 = *puVar1 & ~(1 << ((byte)entnum & 0x1f));
   return;
 }
 
@@ -912,21 +913,21 @@ void __cdecl G_Client_SetEntUsable(gclient_s *param_1,ushort param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-bool __cdecl G_Client_MayUseEnt(gclient_s *param_1,ushort param_2)
+bool __cdecl G_Client_MayUseEnt(gclient_s *client,ushort entnum)
 
 {
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x1a4,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if (0x7ff < param_2) {
+  if (0x7ff < entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x1a5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
                        "entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (param_2 & 0xffe0)) {
+  if (0x7ff < (entnum & 0xffe0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x1a6,
                        ASSERT_TYPE_ASSERT,
@@ -935,7 +936,7 @@ bool __cdecl G_Client_MayUseEnt(gclient_s *param_1,ushort param_2)
                        "entnum / 32 doesn\'t index ARRAY_COUNT( client->sess.unusableEntFlags )\n\t%i not in [0, %i)"
                       );
   }
-  return ((param_1->sess).unusableEntFlags[param_2 >> 5] >> (param_2 & 0x1f) & 1) == 0;
+  return ((client->sess).unusableEntFlags[entnum >> 5] >> (entnum & 0x1f) & 1) == 0;
 }
 
 
@@ -956,15 +957,15 @@ bool __cdecl G_Client_MayUseEnt(gclient_s *param_1,ushort param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_Client_GetJuggDefaultMusicEnabled(gentity_s *param_1)
+bool __cdecl G_Client_GetJuggDefaultMusicEnabled(gentity_s *player)
 
 {
-  if (param_1->client == (gclient_s *)0x0) {
+  if (player->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"( player->client )","%s");
   }
-  return (bool)((byte)(param_1->client->buttons >> 0x3e) & 1);
+  return (bool)((byte)(player->client->buttons >> 0x3e) & 1);
 }
 
 
@@ -985,17 +986,17 @@ bool __cdecl G_Client_GetJuggDefaultMusicEnabled(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_Client_GetCurrentUseReloadConfig(gentity_s *param_1)
+int __cdecl G_Client_GetCurrentUseReloadConfig(gentity_s *player)
 
 {
   ulonglong uVar1;
   
-  if (param_1->client == (gclient_s *)0x0) {
+  if (player->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"( player->client )","%s");
   }
-  uVar1 = param_1->client->buttons;
+  uVar1 = player->client->buttons;
   if ((uVar1 & 0x1000000000000000) != 0) {
     return ((uVar1 & 0x2000000000000000) != 0) + 1;
   }

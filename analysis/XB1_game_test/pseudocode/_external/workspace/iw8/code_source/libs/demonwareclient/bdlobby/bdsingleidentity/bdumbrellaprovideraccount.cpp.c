@@ -29,7 +29,7 @@ bdUmbrellaProviderAccount::~bdUmbrellaProviderAccount(bdUmbrellaProviderAccount 
 
 bool __thiscall
 bdUmbrellaProviderAccount::operator==
-          (bdUmbrellaProviderAccount *this,bdUmbrellaProviderAccount *param_1)
+          (bdUmbrellaProviderAccount *this,bdUmbrellaProviderAccount *other)
 
 {
   char cVar1;
@@ -37,13 +37,13 @@ bdUmbrellaProviderAccount::operator==
   longlong lVar3;
   char *pcVar4;
   
-  if ((this->m_linkedAccountID == param_1->m_linkedAccountID) &&
-     (this->m_authorized == param_1->m_authorized)) {
+  if ((this->m_linkedAccountID == other->m_linkedAccountID) &&
+     (this->m_authorized == other->m_authorized)) {
     pcVar4 = this->m_provider;
     lVar3 = 0x10 - (longlong)pcVar4;
     do {
       cVar1 = *pcVar4;
-      cVar2 = pcVar4[(longlong)param_1 + lVar3];
+      cVar2 = pcVar4[(longlong)other + lVar3];
       if (cVar1 != cVar2) break;
       pcVar4 = pcVar4 + 1;
     } while (cVar2 != '\0');
@@ -52,7 +52,7 @@ bdUmbrellaProviderAccount::operator==
       lVar3 = 0x1b - (longlong)pcVar4;
       do {
         cVar1 = *pcVar4;
-        cVar2 = pcVar4[(longlong)param_1 + lVar3];
+        cVar2 = pcVar4[(longlong)other + lVar3];
         if (cVar1 != cVar2) break;
         pcVar4 = pcVar4 + 1;
       } while (cVar2 != '\0');
@@ -69,16 +69,16 @@ bdUmbrellaProviderAccount::operator==
 
 bool __thiscall
 bdUmbrellaProviderAccount::deserializeFromJSON
-          (bdUmbrellaProviderAccount *this,bdJSONDeserializer *param_1)
+          (bdUmbrellaProviderAccount *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   
-  if ((((param_1->m_type == BD_JSON_OBJECT) &&
-       (bVar1 = bdJSONDeserializer::getString(param_1,"provider",this->m_provider,0xb), bVar1)) &&
-      (bVar1 = bdJSONDeserializer::getString(param_1,"username",this->m_username,0x100), bVar1)) &&
-     ((bVar1 = bdJSONDeserializer::getUInt64(param_1,"accountID",&this->m_linkedAccountID), bVar1 &&
-      (bVar1 = bdJSONDeserializer::getBoolean(param_1,"authorized",&this->m_authorized), bVar1)))) {
+  if ((((json->m_type == BD_JSON_OBJECT) &&
+       (bVar1 = bdJSONDeserializer::getString(json,"provider",this->m_provider,0xb), bVar1)) &&
+      (bVar1 = bdJSONDeserializer::getString(json,"username",this->m_username,0x100), bVar1)) &&
+     ((bVar1 = bdJSONDeserializer::getUInt64(json,"accountID",&this->m_linkedAccountID), bVar1 &&
+      (bVar1 = bdJSONDeserializer::getBoolean(json,"authorized",&this->m_authorized), bVar1)))) {
     return true;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdSingleIdentity/bdUmbrellaProviderAccount",

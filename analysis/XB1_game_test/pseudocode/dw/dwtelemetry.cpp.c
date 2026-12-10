@@ -2,7 +2,7 @@
 
 // 1409B0AE0  SummarizeStructure  (dw/dwtelemetry.cpp:99)
 
-void __cdecl SummarizeStructure(DDLDef *param_1,char *param_2,StructureSummary *param_3)
+void __cdecl SummarizeStructure(DDLDef *schema,char *message,StructureSummary *outSummary)
 
 {
   char *_Dest;
@@ -21,81 +21,81 @@ void __cdecl SummarizeStructure(DDLDef *param_1,char *param_2,StructureSummary *
   longlong lVar12;
   int *piVar13;
   
-  memset(&param_3->sourceName,0,200);
-  piVar13 = param_3->discovered;
+  memset(&outSummary->sourceName,0,200);
+  piVar13 = outSummary->discovered;
   *piVar13 = -1;
-  _Dest = param_3->name;
-  param_3->discovered[1] = -1;
-  param_3->discovered[2] = -1;
-  param_3->discovered[3] = -1;
-  param_3->discovered[4] = -1;
-  param_3->discovered[5] = -1;
-  param_3->discovered[6] = -1;
-  param_3->discovered[7] = -1;
-  param_3->discovered[8] = -1;
-  param_3->discovered[9] = -1;
-  param_3->discovered[10] = -1;
-  param_3->discovered[0xb] = -1;
-  param_3->discovered[0xc] = -1;
-  param_3->discovered[0xd] = -1;
-  param_3->discovered[0xe] = -1;
-  param_3->discovered[0xf] = -1;
-  param_3->discovered[0x10] = -1;
-  param_3->discovered[0x11] = -1;
-  param_3->discovered[0x12] = -1;
-  param_3->discovered[0x13] = -1;
-  param_3->discovered[0x14] = -1;
-  param_3->discovered[0x15] = -1;
-  param_3->discovered[0x16] = -1;
-  param_3->discovered[0x17] = -1;
-  param_3->discovered[0x18] = -1;
-  param_3->discovered[0x19] = -1;
-  param_3->discovered[0x1a] = -1;
-  param_3->discovered[0x1b] = -1;
-  param_3->discovered[0x1c] = -1;
-  param_3->discovered[0x1d] = -1;
-  param_3->discovered[0x1e] = -1;
-  param_3->discovered[0x1f] = -1;
-  param_3->discovered[0x20] = -1;
-  param_3->discovered[0x21] = -1;
-  param_3->discovered[0x22] = -1;
-  param_3->discovered[0x23] = -1;
-  param_3->discovered[0x24] = -1;
-  param_3->discovered[0x25] = -1;
-  param_3->discovered[0x26] = -1;
-  param_3->discovered[0x27] = -1;
-  param_3->discovered[0x28] = -1;
-  param_3->discovered[0x29] = -1;
-  param_3->discovered[0x2a] = -1;
-  param_3->discovered[0x2b] = -1;
-  param_3->discovered[0x2c] = -1;
-  param_3->discovered[0x2d] = -1;
-  param_3->discovered[0x2e] = -1;
-  param_3->discovered[0x2f] = -1;
-  param_3->discovered[0x30] = -1;
-  param_3->discovered[0x31] = -1;
-  param_3->discovered[0x32] = -1;
-  param_3->discovered[0x33] = -1;
-  param_3->discovered[0x34] = -1;
-  param_3->discovered[0x35] = -1;
-  param_3->discovered[0x36] = -1;
-  param_3->discovered[0x37] = -1;
-  param_3->discovered[0x38] = -1;
-  param_3->discovered[0x39] = -1;
-  param_3->discovered[0x3a] = -1;
-  param_3->discovered[0x3b] = -1;
-  param_3->discovered[0x3c] = -1;
-  param_3->discovered[0x3d] = -1;
-  param_3->discovered[0x3e] = -1;
-  param_3->discovered[0x3f] = -1;
-  param_3->messageName = param_2;
-  if (param_1 == (DDLDef *)0x0) {
-    param_3->sourceName = _Dest;
-    strncpy(_Dest,param_2,0x40);
+  _Dest = outSummary->name;
+  outSummary->discovered[1] = -1;
+  outSummary->discovered[2] = -1;
+  outSummary->discovered[3] = -1;
+  outSummary->discovered[4] = -1;
+  outSummary->discovered[5] = -1;
+  outSummary->discovered[6] = -1;
+  outSummary->discovered[7] = -1;
+  outSummary->discovered[8] = -1;
+  outSummary->discovered[9] = -1;
+  outSummary->discovered[10] = -1;
+  outSummary->discovered[0xb] = -1;
+  outSummary->discovered[0xc] = -1;
+  outSummary->discovered[0xd] = -1;
+  outSummary->discovered[0xe] = -1;
+  outSummary->discovered[0xf] = -1;
+  outSummary->discovered[0x10] = -1;
+  outSummary->discovered[0x11] = -1;
+  outSummary->discovered[0x12] = -1;
+  outSummary->discovered[0x13] = -1;
+  outSummary->discovered[0x14] = -1;
+  outSummary->discovered[0x15] = -1;
+  outSummary->discovered[0x16] = -1;
+  outSummary->discovered[0x17] = -1;
+  outSummary->discovered[0x18] = -1;
+  outSummary->discovered[0x19] = -1;
+  outSummary->discovered[0x1a] = -1;
+  outSummary->discovered[0x1b] = -1;
+  outSummary->discovered[0x1c] = -1;
+  outSummary->discovered[0x1d] = -1;
+  outSummary->discovered[0x1e] = -1;
+  outSummary->discovered[0x1f] = -1;
+  outSummary->discovered[0x20] = -1;
+  outSummary->discovered[0x21] = -1;
+  outSummary->discovered[0x22] = -1;
+  outSummary->discovered[0x23] = -1;
+  outSummary->discovered[0x24] = -1;
+  outSummary->discovered[0x25] = -1;
+  outSummary->discovered[0x26] = -1;
+  outSummary->discovered[0x27] = -1;
+  outSummary->discovered[0x28] = -1;
+  outSummary->discovered[0x29] = -1;
+  outSummary->discovered[0x2a] = -1;
+  outSummary->discovered[0x2b] = -1;
+  outSummary->discovered[0x2c] = -1;
+  outSummary->discovered[0x2d] = -1;
+  outSummary->discovered[0x2e] = -1;
+  outSummary->discovered[0x2f] = -1;
+  outSummary->discovered[0x30] = -1;
+  outSummary->discovered[0x31] = -1;
+  outSummary->discovered[0x32] = -1;
+  outSummary->discovered[0x33] = -1;
+  outSummary->discovered[0x34] = -1;
+  outSummary->discovered[0x35] = -1;
+  outSummary->discovered[0x36] = -1;
+  outSummary->discovered[0x37] = -1;
+  outSummary->discovered[0x38] = -1;
+  outSummary->discovered[0x39] = -1;
+  outSummary->discovered[0x3a] = -1;
+  outSummary->discovered[0x3b] = -1;
+  outSummary->discovered[0x3c] = -1;
+  outSummary->discovered[0x3d] = -1;
+  outSummary->discovered[0x3e] = -1;
+  outSummary->discovered[0x3f] = -1;
+  outSummary->messageName = message;
+  if (schema == (DDLDef *)0x0) {
+    outSummary->sourceName = _Dest;
+    strncpy(_Dest,message,0x40);
   }
   else {
-    param_3->sourceName = param_1->name;
-    _Str = param_1->name;
+    outSummary->sourceName = schema->name;
+    _Str = schema->name;
     pcVar5 = strchr(_Str,0);
     pcVar6 = strchr(_Str,0x2e);
     pcVar9 = pcVar5;
@@ -121,10 +121,10 @@ void __cdecl SummarizeStructure(DDLDef *param_1,char *param_2,StructureSummary *
       return;
     }
     iVar7 = 0;
-    pDVar3 = param_1->structList;
+    pDVar3 = schema->structList;
     if (0 < pDVar3[iVar1].memberCount) {
       lVar10 = 0;
-      piVar11 = param_3->discovered + lVar12;
+      piVar11 = outSummary->discovered + lVar12;
       do {
         pDVar4 = pDVar3[iVar1].members;
         iVar2 = *(int *)((longlong)&pDVar4->type + lVar10);
@@ -132,10 +132,10 @@ void __cdecl SummarizeStructure(DDLDef *param_1,char *param_2,StructureSummary *
           lVar12 = lVar12 + 1;
           *piVar11 = *(int *)((longlong)&pDVar4->externalIndex + lVar10);
           piVar11 = piVar11 + 1;
-          param_3->structures[*(int *)((longlong)&pDVar4->externalIndex + lVar10)] = true;
+          outSummary->structures[*(int *)((longlong)&pDVar4->externalIndex + lVar10)] = true;
         }
         else if (iVar2 == 10) {
-          param_3->enumerations[*(int *)((longlong)&pDVar4->externalIndex + lVar10)] = true;
+          outSummary->enumerations[*(int *)((longlong)&pDVar4->externalIndex + lVar10)] = true;
         }
         iVar7 = iVar7 + 1;
         lVar10 = lVar10 + 0x30;
@@ -150,17 +150,17 @@ void __cdecl SummarizeStructure(DDLDef *param_1,char *param_2,StructureSummary *
 
 // 1409B1E60  WriteUInt32  (online/proto/online_protobuf_serialization.h:113)
 
-bool __thiscall ProtoBufSerializer::WriteUInt32(ProtoBufSerializer *this,uint param_1,uint param_2)
+bool __thiscall ProtoBufSerializer::WriteUInt32(ProtoBufSerializer *this,uint tag,uint value)
 
 {
   uchar *puVar1;
   bool bVar2;
   
   puVar1 = this->m_currentPtr;
-  if (param_1 != 0) {
-    bVar2 = EncodeVarInt(this,(ulonglong)param_1 << 3);
+  if (tag != 0) {
+    bVar2 = EncodeVarInt(this,(ulonglong)tag << 3);
     if (bVar2) {
-      bVar2 = EncodeVarInt(this,(ulonglong)param_2);
+      bVar2 = EncodeVarInt(this,(ulonglong)value);
       if (bVar2) {
         return true;
       }
@@ -173,22 +173,22 @@ bool __thiscall ProtoBufSerializer::WriteUInt32(ProtoBufSerializer *this,uint pa
 
 // 1409B11C0  WriteInt64  (online/proto/online_protobuf_serialization.h:119)
 
-bool __thiscall ProtoBufSerializer::WriteInt64(ProtoBufSerializer *this,uint param_1,long64 param_2)
+bool __thiscall ProtoBufSerializer::WriteInt64(ProtoBufSerializer *this,uint tag,long64 value)
 
 {
   uchar *puVar1;
   bool bVar2;
-  ulonglong uVar3;
+  ulonglong value_00;
   
   puVar1 = this->m_currentPtr;
-  if (param_1 != 0) {
-    bVar2 = EncodeVarInt(this,(ulonglong)param_1 << 3);
+  if (tag != 0) {
+    bVar2 = EncodeVarInt(this,(ulonglong)tag << 3);
     if (bVar2) {
-      uVar3 = param_2 * 2;
-      if (param_2 < 0) {
-        uVar3 = ~uVar3;
+      value_00 = value * 2;
+      if (value < 0) {
+        value_00 = ~value_00;
       }
-      bVar2 = EncodeVarInt(this,uVar3);
+      bVar2 = EncodeVarInt(this,value_00);
       if (bVar2) {
         return true;
       }
@@ -201,8 +201,7 @@ bool __thiscall ProtoBufSerializer::WriteInt64(ProtoBufSerializer *this,uint par
 
 // 1409B1120  WriteFloat32  (online/proto/online_protobuf_serialization.h:144)
 
-bool __thiscall
-ProtoBufSerializer::WriteFloat32(ProtoBufSerializer *this,uint param_1,float param_2)
+bool __thiscall ProtoBufSerializer::WriteFloat32(ProtoBufSerializer *this,uint tag,float value)
 
 {
   uchar *puVar1;
@@ -210,13 +209,13 @@ ProtoBufSerializer::WriteFloat32(ProtoBufSerializer *this,uint param_1,float par
   bool bVar3;
   
   puVar1 = this->m_currentPtr;
-  if (param_1 != 0) {
-    bVar3 = EncodeVarInt(this,(ulonglong)param_1 << 3 | 5);
+  if (tag != 0) {
+    bVar3 = EncodeVarInt(this,(ulonglong)tag << 3 | 5);
     if (((bVar3) && (this->m_buffer != (uchar *)0x0)) &&
        (pfVar2 = (float *)this->m_currentPtr, pfVar2 != (float *)0x0)) {
       if ((uchar *)((longlong)pfVar2 + (4 - (longlong)this->m_buffer)) <=
           (uchar *)this->m_len_minus_buffer) {
-        *pfVar2 = param_2;
+        *pfVar2 = value;
         this->m_currentPtr = this->m_currentPtr + 4;
         return true;
       }
@@ -231,7 +230,7 @@ ProtoBufSerializer::WriteFloat32(ProtoBufSerializer *this,uint param_1,float par
 // 1409B1AD0  WriteString  (online/proto/online_protobuf_serialization.h:182)
 
 bool __thiscall
-ProtoBufSerializer::WriteString(ProtoBufSerializer *this,uint param_1,char *param_2,ulong64 param_3)
+ProtoBufSerializer::WriteString(ProtoBufSerializer *this,uint tag,char *value,ulong64 len)
 
 {
   uchar *puVar1;
@@ -240,14 +239,14 @@ ProtoBufSerializer::WriteString(ProtoBufSerializer *this,uint param_1,char *para
   bool bVar4;
   
   puVar1 = this->m_currentPtr;
-  if ((param_1 != 0) && (bVar4 = EncodeVarInt(this,(ulonglong)param_1 << 3 | 2), bVar4)) {
+  if ((tag != 0) && (bVar4 = EncodeVarInt(this,(ulonglong)tag << 3 | 2), bVar4)) {
     puVar2 = this->m_currentPtr;
     puVar3 = this->m_buffer;
-    bVar4 = EncodeVarInt(this,param_3);
+    bVar4 = EncodeVarInt(this,len);
     if (bVar4) {
-      if (puVar2 + (param_3 - (longlong)puVar3) <= (uchar *)this->m_len_minus_buffer) {
-        memmove(this->m_currentPtr,param_2,param_3);
-        this->m_currentPtr = this->m_currentPtr + param_3;
+      if (puVar2 + (len - (longlong)puVar3) <= (uchar *)this->m_len_minus_buffer) {
+        memmove(this->m_currentPtr,value,len);
+        this->m_currentPtr = this->m_currentPtr + len;
         return true;
       }
       this->m_overflowed = true;
@@ -263,36 +262,36 @@ ProtoBufSerializer::WriteString(ProtoBufSerializer *this,uint param_1,char *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall TextWriter::Write(TextWriter *this,char *param_1)
+int __thiscall TextWriter::Write(TextWriter *this,char *format)
 
 {
-  ulong uVar1;
-  int iVar2;
-  ulong uVar3;
+  ulong inlen;
+  int iVar1;
+  ulong uVar2;
   char local_res18 [16];
   undefined1 auStackY_868 [32];
   uchar local_828 [2048];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_868;
-  uVar3 = *(int *)&this->m_end - *(int *)&this->m_writer;
-  uVar1 = Com_vsprintf((char *)local_828,0x800,param_1,local_res18);
-  if (0 < (int)uVar1) {
-    iVar2 = md5_process(&this->m_state,local_828,uVar1);
-    if (iVar2 != 0) {
+  uVar2 = *(int *)&this->m_end - *(int *)&this->m_writer;
+  inlen = Com_vsprintf((char *)local_828,0x800,format,local_res18);
+  if (0 < (int)inlen) {
+    iVar1 = md5_process(&this->m_state,local_828,inlen);
+    if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtelemetry.cpp",0xd4,
                          ASSERT_TYPE_ASSERT,"(CRYPT_OK == result)","%s");
     }
     if (this->m_start != (char *)0x0) {
-      if ((int)uVar1 < (int)uVar3) {
-        uVar3 = uVar1;
+      if ((int)inlen < (int)uVar2) {
+        uVar2 = inlen;
       }
-      memcpy(this->m_writer,local_828,(longlong)(int)uVar3);
-      this->m_writer = this->m_writer + (int)uVar3;
+      memcpy(this->m_writer,local_828,(longlong)(int)uVar2);
+      this->m_writer = this->m_writer + (int)uVar2;
     }
   }
-  return uVar1;
+  return inlen;
 }
 
 
@@ -347,7 +346,7 @@ ProtoBufSerializer::OpenStruct
 
 // 1409B1BA0  WriteStructure  (dw/dwtelemetry.cpp:271)
 
-void __cdecl WriteStructure(TextWriter *param_1,DDLStruct *param_2,DDLDef *param_3)
+void __cdecl WriteStructure(TextWriter *writer,DDLStruct *structure,DDLDef *def)
 
 {
   char cVar1;
@@ -360,13 +359,13 @@ void __cdecl WriteStructure(TextWriter *param_1,DDLStruct *param_2,DDLDef *param
   longlong lVar8;
   longlong lVar9;
   
-  if (param_2 != (DDLStruct *)0x0) {
-    TextWriter::Write(param_1,"\nmessage %s\n{\n");
+  if (structure != (DDLStruct *)0x0) {
+    TextWriter::Write(writer,"\nmessage %s\n{\n");
     iVar4 = 0;
-    if (0 < param_2->memberCount) {
+    if (0 < structure->memberCount) {
       lVar9 = 0;
       do {
-        pDVar3 = param_2->members;
+        pDVar3 = structure->members;
         iVar2 = *(int *)((longlong)&pDVar3->type + lVar9);
         if (iVar2 != 0xb) {
           pcVar7 = "\'unknown type!\'";
@@ -385,14 +384,14 @@ LAB_1409b1c5f:
           }
           else {
             if (iVar2 == 9) {
-              pcVar5 = param_3->structList[*(int *)((longlong)&pDVar3->externalIndex + lVar9)].name;
+              pcVar5 = def->structList[*(int *)((longlong)&pDVar3->externalIndex + lVar9)].name;
             }
             else {
               if (iVar2 != 10) {
                 if (iVar2 < 9) goto LAB_1409b1c5b;
                 goto LAB_1409b1c5f;
               }
-              pcVar5 = param_3->enumList[*(int *)((longlong)&pDVar3->externalIndex + lVar9)].name;
+              pcVar5 = def->enumList[*(int *)((longlong)&pDVar3->externalIndex + lVar9)].name;
             }
 LAB_1409b1c6e:
             if (pcVar5 == (char *)0x0) {
@@ -417,13 +416,13 @@ LAB_1409b1cdf:
                                  ASSERT_TYPE_ASSERT,"(0 != I_strcmp(unknown, typeName))","%s");
             }
           }
-          TextWriter::Write(param_1,"\t%s%s %s = %d;\n");
+          TextWriter::Write(writer,"\t%s%s %s = %d;\n");
         }
         iVar4 = iVar4 + 1;
         lVar9 = lVar9 + 0x30;
-      } while (iVar4 < param_2->memberCount);
+      } while (iVar4 < structure->memberCount);
     }
-    TextWriter::Write(param_1,"}");
+    TextWriter::Write(writer,"}");
   }
   return;
 }
@@ -435,93 +434,94 @@ LAB_1409b1cdf:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-WriteProtoFromDef(TextWriter *param_1,char *param_2,DDLDef *param_3,char *param_4,bool param_5)
+WriteProtoFromDef(TextWriter *writer,char *nameSpace,DDLDef *schema,char *message,bool includeHeader
+                 )
 
 {
   char *pcVar1;
   ulonglong uVar2;
   longlong lVar3;
-  DDLStruct *pDVar4;
+  DDLStruct *structure;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  int iVar8;
-  ulonglong uVar9;
-  bool *pbVar10;
+  uint uVar6;
+  int iVar7;
+  ulonglong uVar8;
+  bool *pbVar9;
   undefined1 auStackY_278 [32];
   StructureSummary local_228;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_278;
-  if ((param_3 != (DDLDef *)0x0) && (param_4 == (char *)0x0)) {
-    param_4 = param_3->structList->name;
+  if ((schema != (DDLDef *)0x0) && (message == (char *)0x0)) {
+    message = schema->structList->name;
   }
-  SummarizeStructure(param_3,param_4,&local_228);
-  if (param_5) {
-    TextWriter::Write(param_1,
+  SummarizeStructure(schema,message,&local_228);
+  if (includeHeader) {
+    TextWriter::Write(writer,
                       "// **** ddl-tools Generated file, do not edit! ***\n// \n// Generated from \'%s\'\n// --------------------------------------------------------\n\n"
                      );
   }
-  TextWriter::Write(param_1,
+  TextWriter::Write(writer,
                     "syntax = \"proto2\";\npackage %s%sgenerated.%s.%s.v%d;\noption java_outer_classname = \"Record\";\n"
                    );
   uVar2 = 0;
   if (-1 < local_228.discovered[0]) {
-    pbVar10 = local_228.enumerations;
-    uVar5 = uVar2;
-    for (uVar6 = uVar2; (int)uVar6 < param_3->enumCount; uVar6 = (ulonglong)((int)uVar6 + 1)) {
-      if (*pbVar10 != false) {
-        lVar3 = (longlong)&param_3->enumList->name + uVar5;
+    pbVar9 = local_228.enumerations;
+    uVar4 = uVar2;
+    for (uVar5 = uVar2; (int)uVar5 < schema->enumCount; uVar5 = (ulonglong)((int)uVar5 + 1)) {
+      if (*pbVar9 != false) {
+        lVar3 = (longlong)&schema->enumList->name + uVar4;
         if (lVar3 != 0) {
-          TextWriter::Write(param_1,"\nenum %s\n{\n");
-          uVar9 = uVar2;
+          TextWriter::Write(writer,"\nenum %s\n{\n");
+          uVar8 = uVar2;
           if (0 < *(int *)(lVar3 + 8)) {
             do {
-              TextWriter::Write(param_1,"\t%s_%s = %d;\n");
-              uVar7 = (int)uVar9 + 1;
-              uVar9 = (ulonglong)uVar7;
-            } while ((int)uVar7 < *(int *)(lVar3 + 8));
+              TextWriter::Write(writer,"\t%s_%s = %d;\n");
+              uVar6 = (int)uVar8 + 1;
+              uVar8 = (ulonglong)uVar6;
+            } while ((int)uVar6 < *(int *)(lVar3 + 8));
           }
-          TextWriter::Write(param_1,"}");
+          TextWriter::Write(writer,"}");
         }
-        if (param_5) {
-          TextWriter::Write(param_1,"\t// enum %s\n\n");
+        if (includeHeader) {
+          TextWriter::Write(writer,"\t// enum %s\n\n");
         }
       }
-      pbVar10 = pbVar10 + 1;
-      uVar5 = uVar5 + 0x28;
+      pbVar9 = pbVar9 + 1;
+      uVar4 = uVar4 + 0x28;
     }
     lVar3 = 1;
-    for (iVar8 = 1; iVar8 < param_3->structCount; iVar8 = iVar8 + 1) {
+    for (iVar7 = 1; iVar7 < schema->structCount; iVar7 = iVar7 + 1) {
       if (((local_228.structures[lVar3] != false) && (lVar3 != local_228.discovered[0])) &&
-         (WriteStructure(param_1,param_3->structList + iVar8,param_3), param_5)) {
-        TextWriter::Write(param_1,"\t// message %s\n\n");
+         (WriteStructure(writer,schema->structList + iVar7,schema), includeHeader)) {
+        TextWriter::Write(writer,"\t// message %s\n\n");
       }
       lVar3 = lVar3 + 1;
     }
-    pDVar4 = param_3->structList + local_228.discovered[0];
-    pcVar1 = pDVar4->name;
-    pDVar4->name = local_228.messageName;
-    WriteStructure(param_1,pDVar4,param_3);
-    if (param_5) {
-      TextWriter::Write(param_1,"\t// message %s\n\n");
+    structure = schema->structList + local_228.discovered[0];
+    pcVar1 = structure->name;
+    structure->name = local_228.messageName;
+    WriteStructure(writer,structure,schema);
+    if (includeHeader) {
+      TextWriter::Write(writer,"\t// message %s\n\n");
     }
-    pDVar4->name = pcVar1;
+    structure->name = pcVar1;
   }
-  TextWriter::Write(param_1,"\nmessage record\n{");
+  TextWriter::Write(writer,"\nmessage record\n{");
   do {
-    TextWriter::Write(param_1,"\n\toptional %s %s = %d;");
+    TextWriter::Write(writer,"\n\toptional %s %s = %d;");
     uVar2 = uVar2 + 0x20;
   } while ((longlong)uVar2 < 0x100);
-  TextWriter::Write(param_1,"\n}");
-  if (param_5) {
-    TextWriter::Write(param_1,
+  TextWriter::Write(writer,"\n}");
+  if (includeHeader) {
+    TextWriter::Write(writer,
                       "\t// message record\n\n// End of file --------------------------------------------\n"
                      );
   }
-  if ((param_1->m_start != (char *)0x0) &&
-     (iVar8 = (int)param_1->m_start,
-     (uint)(*(int *)&param_1->m_end - iVar8) <= (uint)(*(int *)&param_1->m_writer - iVar8))) {
+  if ((writer->m_start != (char *)0x0) &&
+     (iVar7 = (int)writer->m_start,
+     (uint)(*(int *)&writer->m_end - iVar7) <= (uint)(*(int *)&writer->m_writer - iVar7))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtelemetry.cpp",0x192,
                        ASSERT_TYPE_ASSERT,
@@ -538,7 +538,7 @@ WriteProtoFromDef(TextWriter *param_1,char *param_2,DDLDef *param_3,char *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall ProtoBufSerializer::EncodeVarInt(ProtoBufSerializer *this,ulong64 param_1)
+bool __thiscall ProtoBufSerializer::EncodeVarInt(ProtoBufSerializer *this,ulong64 value)
 
 {
   uchar *_Dst;
@@ -554,7 +554,7 @@ bool __thiscall ProtoBufSerializer::EncodeVarInt(ProtoBufSerializer *this,ulong6
   _Dst = this->m_currentPtr;
   _Size = 0;
   puVar1 = this->m_buffer;
-  if (param_1 == 0) {
+  if (value == 0) {
     if ((uchar *)this->m_len_minus_buffer < _Dst + (1 - (longlong)puVar1)) {
       this->m_overflowed = true;
       return false;
@@ -565,10 +565,10 @@ bool __thiscall ProtoBufSerializer::EncodeVarInt(ProtoBufSerializer *this,ulong6
   }
   do {
     if (9 < (uint)_Size) break;
-    local_28[_Size] = (byte)param_1 | 0x80;
+    local_28[_Size] = (byte)value | 0x80;
     _Size = (size_t)((uint)_Size + 1);
-    bVar3 = 0x7f < param_1;
-    param_1 = param_1 >> 7;
+    bVar3 = 0x7f < value;
+    value = value >> 7;
   } while (bVar3);
   local_28[(int)_Size - 1] = local_28[(int)_Size - 1] & 0x7f;
   puVar2 = (uchar *)this->m_len_minus_buffer;
@@ -586,8 +586,8 @@ bool __thiscall ProtoBufSerializer::EncodeVarInt(ProtoBufSerializer *this,ulong6
 // 1409B0430  SerializeMember  (dw/dwtelemetry.cpp:409)
 
 void __cdecl
-SerializeMember(TelemetrySerializer *param_1,DDLState *param_2,DDLContext *param_3,DDLDef *param_4,
-               DDLMember *param_5,int param_6)
+SerializeMember(TelemetrySerializer *writer,DDLState *focus,DDLContext *context,DDLDef *schema,
+               DDLMember *member,int tag)
 
 {
   longlong lVar1;
@@ -596,100 +596,97 @@ SerializeMember(TelemetrySerializer *param_1,DDLState *param_2,DDLContext *param
   bool bVar4;
   ushort uVar5;
   int iVar6;
-  uint uVar7;
-  char *pcVar8;
-  ProtoBufSerializer *pPVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
-  float fVar12;
+  uint value;
+  char *value_00;
+  ProtoBufSerializer *pPVar7;
+  ulonglong uVar8;
+  ulong64 uVar9;
+  float fVar10;
   TelemetrySerializer TStack_a8;
   ProtoBufSerializer PStack_48;
   
-  switch(param_5->type) {
+  switch(member->type) {
   case 0:
-    uVar3 = DDL_GetByte(param_2,param_3);
-    ProtoBufSerializer::WriteInt64((ProtoBufSerializer *)param_1,param_6,(longlong)(char)uVar3);
+    uVar3 = DDL_GetByte(focus,context);
+    ProtoBufSerializer::WriteInt64((ProtoBufSerializer *)writer,tag,(longlong)(char)uVar3);
     break;
   case 1:
-    uVar5 = DDL_GetShort(param_2,param_3);
-    ProtoBufSerializer::WriteInt64((ProtoBufSerializer *)param_1,param_6,(longlong)(short)uVar5);
+    uVar5 = DDL_GetShort(focus,context);
+    ProtoBufSerializer::WriteInt64((ProtoBufSerializer *)writer,tag,(longlong)(short)uVar5);
     break;
   case 2:
   case 10:
-    uVar7 = DDL_GetUInt(param_2,param_3);
-    ProtoBufSerializer::WriteUInt32((ProtoBufSerializer *)param_1,param_6,uVar7);
+    value = DDL_GetUInt(focus,context);
+    ProtoBufSerializer::WriteUInt32((ProtoBufSerializer *)writer,tag,value);
     break;
   case 3:
-    iVar6 = DDL_GetInt(param_2,param_3);
-    ProtoBufSerializer::WriteInt64((ProtoBufSerializer *)param_1,param_6,(longlong)iVar6);
+    iVar6 = DDL_GetInt(focus,context);
+    ProtoBufSerializer::WriteInt64((ProtoBufSerializer *)writer,tag,(longlong)iVar6);
     break;
   case 4:
-    uVar11 = DDL_GetUInt64(param_2,param_3);
-    lVar1 = param_1->_padding_;
-    if (((param_6 != 0) &&
+    uVar9 = DDL_GetUInt64(focus,context);
+    lVar1 = writer->_padding_;
+    if (((tag != 0) &&
         (bVar4 = ProtoBufSerializer::EncodeVarInt
-                           ((ProtoBufSerializer *)param_1,(ulonglong)(uint)param_6 << 3 | 1), bVar4)
-        ) && ((param_1->_padding_ != 0 &&
-              (puVar2 = (ulong64 *)param_1->_padding_, puVar2 != (ulong64 *)0x0)))) {
-      if ((ulonglong)((longlong)puVar2 + (8 - param_1->_padding_)) <= (ulonglong)param_1->_padding_)
-      {
-        *puVar2 = uVar11;
-        param_1->_padding_ = param_1->_padding_ + 8;
+                           ((ProtoBufSerializer *)writer,(ulonglong)(uint)tag << 3 | 1), bVar4)) &&
+       ((writer->_padding_ != 0 && (puVar2 = (ulong64 *)writer->_padding_, puVar2 != (ulong64 *)0x0)
+        ))) {
+      if ((ulonglong)((longlong)puVar2 + (8 - writer->_padding_)) <= (ulonglong)writer->_padding_) {
+        *puVar2 = uVar9;
+        writer->_padding_ = writer->_padding_ + 8;
         return;
       }
-      *(undefined1 *)((longlong)&param_1->_padding_ + 4) = 1;
+      *(undefined1 *)((longlong)&writer->_padding_ + 4) = 1;
     }
-    param_1->_padding_ = lVar1;
+    writer->_padding_ = lVar1;
     break;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtelemetry.cpp",0x1e6,
                        ASSERT_TYPE_ASSERT,"(!\"Unsupported DDL_TYPE\")","%s");
   case 6:
-    fVar12 = DDL_GetFloat(param_2,param_3);
-    ProtoBufSerializer::WriteFloat32((ProtoBufSerializer *)param_1,param_6,fVar12);
+    fVar10 = DDL_GetFloat(focus,context);
+    ProtoBufSerializer::WriteFloat32((ProtoBufSerializer *)writer,tag,fVar10);
     break;
   case 7:
-    fVar12 = DDL_GetFixedPoint(param_2,param_3);
-    ProtoBufSerializer::WriteFloat32((ProtoBufSerializer *)param_1,param_6,fVar12);
+    fVar10 = DDL_GetFixedPoint(focus,context);
+    ProtoBufSerializer::WriteFloat32((ProtoBufSerializer *)writer,tag,fVar10);
     break;
   case 8:
-    pcVar8 = DDL_GetString(param_2,param_3);
-    uVar10 = 0xffffffffffffffff;
+    value_00 = DDL_GetString(focus,context);
+    uVar8 = 0xffffffffffffffff;
     do {
-      uVar10 = uVar10 + 1;
-    } while (pcVar8[uVar10] != '\0');
-    ProtoBufSerializer::WriteString
-              ((ProtoBufSerializer *)param_1,param_6,pcVar8,uVar10 & 0xffffffff);
+      uVar8 = uVar8 + 1;
+    } while (value_00[uVar8] != '\0');
+    ProtoBufSerializer::WriteString((ProtoBufSerializer *)writer,tag,value_00,uVar8 & 0xffffffff);
     break;
   case 9:
-    pPVar9 = ProtoBufSerializer::OpenStruct((ProtoBufSerializer *)param_1,&PStack_48,param_6);
-    TStack_a8._padding_ = pPVar9->m_real_len;
-    TStack_a8._padding_ = pPVar9->m_len_minus_buffer;
-    TStack_a8._padding_._0_4_ = pPVar9->m_optional_buffer_to_leave;
-    TStack_a8._padding_._4_1_ = pPVar9->m_overflowed;
-    TStack_a8._padding_._5_3_ = *(undefined3 *)&pPVar9->field_0x15;
-    TStack_a8._padding_ = (longlong)pPVar9->m_structPtr;
-    TStack_a8._padding_ = (longlong)pPVar9->m_currentPtr;
-    TStack_a8._padding_ = (longlong)pPVar9->m_buffer;
-    TStack_a8._padding_ = (longlong)pPVar9->m_rollbackPtr;
-    TStack_a8.m_rootState.isValid = (param_1->m_rootState).isValid;
-    TStack_a8.m_rootState._1_3_ = *(undefined3 *)&(param_1->m_rootState).field_0x1;
-    TStack_a8.m_rootState.offset = (param_1->m_rootState).offset;
-    TStack_a8.m_rootState.arrayIndex = (param_1->m_rootState).arrayIndex;
-    TStack_a8.m_rootState._12_4_ = *(undefined4 *)&(param_1->m_rootState).field_0xc;
-    TStack_a8.m_rootState.member = (param_1->m_rootState).member;
-    TStack_a8.m_rootState.ddlDef = (param_1->m_rootState).ddlDef;
+    pPVar7 = ProtoBufSerializer::OpenStruct((ProtoBufSerializer *)writer,&PStack_48,tag);
+    TStack_a8._padding_ = pPVar7->m_real_len;
+    TStack_a8._padding_ = pPVar7->m_len_minus_buffer;
+    TStack_a8._padding_._0_4_ = pPVar7->m_optional_buffer_to_leave;
+    TStack_a8._padding_._4_1_ = pPVar7->m_overflowed;
+    TStack_a8._padding_._5_3_ = *(undefined3 *)&pPVar7->field_0x15;
+    TStack_a8._padding_ = (longlong)pPVar7->m_structPtr;
+    TStack_a8._padding_ = (longlong)pPVar7->m_currentPtr;
+    TStack_a8._padding_ = (longlong)pPVar7->m_buffer;
+    TStack_a8._padding_ = (longlong)pPVar7->m_rollbackPtr;
+    TStack_a8.m_rootState.isValid = (writer->m_rootState).isValid;
+    TStack_a8.m_rootState._1_3_ = *(undefined3 *)&(writer->m_rootState).field_0x1;
+    TStack_a8.m_rootState.offset = (writer->m_rootState).offset;
+    TStack_a8.m_rootState.arrayIndex = (writer->m_rootState).arrayIndex;
+    TStack_a8.m_rootState._12_4_ = *(undefined4 *)&(writer->m_rootState).field_0xc;
+    TStack_a8.m_rootState.member = (writer->m_rootState).member;
+    TStack_a8.m_rootState.ddlDef = (writer->m_rootState).ddlDef;
     if ((((uchar *)TStack_a8._padding_ == (uchar *)0x0) &&
         ((uchar *)TStack_a8._padding_ != (uchar *)0x0)) &&
-       (SerializeStruct(&TStack_a8,param_2,param_3,param_4,
-                        param_4->structList + param_5->externalIndex),
-       (uchar *)param_1->_padding_ == (uchar *)TStack_a8._padding_)) {
-      uVar11 = TStack_a8._padding_ - TStack_a8._padding_;
-      ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)param_1,uVar11);
-      memmove((void *)param_1->_padding_,(void *)TStack_a8._padding_,uVar11);
-      param_1->_padding_ = param_1->_padding_ + uVar11;
-      param_1->_padding_ = 0;
+       (SerializeStruct(&TStack_a8,focus,context,schema,schema->structList + member->externalIndex),
+       (uchar *)writer->_padding_ == (uchar *)TStack_a8._padding_)) {
+      uVar9 = TStack_a8._padding_ - TStack_a8._padding_;
+      ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)writer,uVar9);
+      memmove((void *)writer->_padding_,(void *)TStack_a8._padding_,uVar9);
+      writer->_padding_ = writer->_padding_ + uVar9;
+      writer->_padding_ = 0;
     }
   }
   return;
@@ -699,21 +696,21 @@ SerializeMember(TelemetrySerializer *param_1,DDLState *param_2,DDLContext *param
 // 1409B0810  SerializeStruct  (dw/dwtelemetry.cpp:524)
 
 void __cdecl
-SerializeStruct(TelemetrySerializer *param_1,DDLState *param_2,DDLContext *param_3,DDLDef *param_4,
-               DDLStruct *param_5)
+SerializeStruct(TelemetrySerializer *writer,DDLState *focus,DDLContext *context,DDLDef *schema,
+               DDLStruct *message)
 
 {
   uchar *puVar1;
   bool bVar2;
   uchar uVar3;
-  uint uVar4;
+  uint nameHash;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  DDLMember *pDVar9;
-  uchar *puVar10;
-  uchar *puVar11;
+  uint tag;
+  ulonglong value;
+  DDLMember *member;
+  uchar *puVar6;
+  uchar *puVar7;
   longlong local_78;
   undefined1 local_70 [32];
   undefined1 local_50 [40];
@@ -722,67 +719,67 @@ SerializeStruct(TelemetrySerializer *param_1,DDLState *param_2,DDLContext *param
   local_70._4_4_ = 0;
   local_70._8_4_ = -1;
   local_70._16_16_ = (undefined1  [16])0x0;
-  if (0 < param_5->memberCount) {
-    uVar7 = 1;
+  if (0 < message->memberCount) {
+    tag = 1;
     local_78 = 0;
     do {
-      pDVar9 = (DDLMember *)((longlong)&param_5->members->name + local_78);
-      uVar4 = DDL::DDL_HashString(pDVar9->name,0);
-      if ((pDVar9->type != 0xb) &&
-         (bVar2 = DDL_MoveToNameByHash(param_2,(DDLState *)local_70,uVar4,(char *)0x0), bVar2)) {
+      member = (DDLMember *)((longlong)&message->members->name + local_78);
+      nameHash = DDL::DDL_HashString(member->name,0);
+      if ((member->type != 0xb) &&
+         (bVar2 = DDL_MoveToNameByHash(focus,(DDLState *)local_70,nameHash,(char *)0x0), bVar2)) {
         if (*(int *)(local_70._16_8_ + 0x28) < 2) {
-          SerializeMember(param_1,(DDLState *)local_70,param_3,param_4,pDVar9,uVar7);
+          SerializeMember(writer,(DDLState *)local_70,context,schema,member,tag);
         }
         else {
-          iVar5 = DDL_StateGetArraySize((DDLState *)local_70);
+          iVar4 = DDL_StateGetArraySize((DDLState *)local_70);
           local_50[0] = false;
           local_50._4_4_ = 0;
           local_50._8_4_ = -1;
           local_50._16_16_ = (undefined1  [16])0x0;
-          uVar8 = (ulonglong)iVar5;
+          value = (ulonglong)iVar4;
           if (*(int *)(local_70._16_8_ + 0x18) == 0) {
-            puVar11 = (uchar *)param_1->_padding_;
-            puVar10 = (uchar *)0x0;
-            if ((((uVar7 != 0) &&
+            puVar7 = (uchar *)writer->_padding_;
+            puVar6 = (uchar *)0x0;
+            if ((((tag != 0) &&
                  (bVar2 = ProtoBufSerializer::EncodeVarInt
-                                    ((ProtoBufSerializer *)param_1,(ulonglong)uVar7 << 3 | 2), bVar2
-                 )) && (bVar2 = ProtoBufSerializer::EncodeVarInt
-                                          ((ProtoBufSerializer *)param_1,uVar8), bVar2)) &&
-               (puVar1 = (uchar *)param_1->_padding_, puVar10 = (uchar *)0x0,
-               uVar8 < (ulonglong)((param_1->_padding_ - (longlong)puVar1) + param_1->_padding_))) {
-              puVar11 = puVar1 + uVar8;
-              puVar10 = puVar1;
+                                    ((ProtoBufSerializer *)writer,(ulonglong)tag << 3 | 2), bVar2))
+                && (bVar2 = ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)writer,value),
+                   bVar2)) &&
+               (puVar1 = (uchar *)writer->_padding_, puVar6 = (uchar *)0x0,
+               value < (ulonglong)((writer->_padding_ - (longlong)puVar1) + writer->_padding_))) {
+              puVar7 = puVar1 + value;
+              puVar6 = puVar1;
             }
-            iVar6 = 0;
-            param_1->_padding_ = (longlong)puVar11;
-            if (puVar10 != (uchar *)0x0) {
-              for (; ((DDLMember *)local_70._16_8_ != (DDLMember *)0x0 && (iVar6 < iVar5));
-                  iVar6 = iVar6 + 1) {
-                bVar2 = DDL_MoveToIndex((DDLState *)local_70,(DDLState *)local_50,iVar6);
+            iVar5 = 0;
+            writer->_padding_ = (longlong)puVar7;
+            if (puVar6 != (uchar *)0x0) {
+              for (; ((DDLMember *)local_70._16_8_ != (DDLMember *)0x0 && (iVar5 < iVar4));
+                  iVar5 = iVar5 + 1) {
+                bVar2 = DDL_MoveToIndex((DDLState *)local_70,(DDLState *)local_50,iVar5);
                 if (bVar2) {
-                  uVar3 = DDL_GetByte((DDLState *)local_50,param_3);
-                  *puVar10 = uVar3;
+                  uVar3 = DDL_GetByte((DDLState *)local_50,context);
+                  *puVar6 = uVar3;
                 }
-                puVar10 = puVar10 + 1;
+                puVar6 = puVar6 + 1;
               }
             }
           }
           else {
-            iVar6 = 0;
+            iVar5 = 0;
             do {
-              if (iVar5 <= iVar6) break;
-              bVar2 = DDL_MoveToIndex((DDLState *)local_70,(DDLState *)local_50,iVar6);
+              if (iVar4 <= iVar5) break;
+              bVar2 = DDL_MoveToIndex((DDLState *)local_70,(DDLState *)local_50,iVar5);
               if (bVar2) {
-                SerializeMember(param_1,(DDLState *)local_50,param_3,param_4,pDVar9,uVar7);
+                SerializeMember(writer,(DDLState *)local_50,context,schema,member,tag);
               }
-              iVar6 = iVar6 + 1;
+              iVar5 = iVar5 + 1;
             } while ((DDLMember *)local_70._16_8_ != (DDLMember *)0x0);
           }
         }
       }
-      uVar7 = uVar7 + 1;
+      tag = tag + 1;
       local_78 = local_78 + 0x30;
-    } while ((int)uVar7 <= param_5->memberCount);
+    } while ((int)tag <= message->memberCount);
   }
   return;
 }
@@ -790,12 +787,12 @@ SerializeStruct(TelemetrySerializer *param_1,DDLState *param_2,DDLContext *param
 
 // 1409B0E60  TagFromName  (dw/dwtelemetry.cpp:549)
 
-uint __thiscall TelemetrySerializer::TagFromName(TelemetrySerializer *this,char *param_1)
+uint __thiscall TelemetrySerializer::TagFromName(TelemetrySerializer *this,char *name)
 
 {
   uint uVar1;
   
-  uVar1 = DDL::DDL_HashString(param_1,0);
+  uVar1 = DDL::DDL_HashString(name,0);
   uVar1 = TagFromNameByHash(this,uVar1,(DDLState *)0x0);
   return uVar1;
 }
@@ -804,25 +801,25 @@ uint __thiscall TelemetrySerializer::TagFromName(TelemetrySerializer *this,char 
 // 1409B0EA0  TagFromName  (dw/dwtelemetry.cpp:556)
 
 uint __thiscall
-TelemetrySerializer::TagFromName(TelemetrySerializer *this,char *param_1,DDLState *param_2)
+TelemetrySerializer::TagFromName(TelemetrySerializer *this,char *name,DDLState *outState)
 
 {
   uint uVar1;
   
-  uVar1 = DDL::DDL_HashString(param_1,0);
-  uVar1 = TagFromNameByHash(this,uVar1,param_2);
+  uVar1 = DDL::DDL_HashString(name,0);
+  uVar1 = TagFromNameByHash(this,uVar1,outState);
   return uVar1;
 }
 
 
 // 1409B0EF0  TagFromNameByHash  (dw/dwtelemetry.cpp:562)
 
-uint __thiscall TelemetrySerializer::TagFromNameByHash(TelemetrySerializer *this,uint param_1)
+uint __thiscall TelemetrySerializer::TagFromNameByHash(TelemetrySerializer *this,uint hashName)
 
 {
   uint uVar1;
   
-  uVar1 = TagFromNameByHash(this,param_1,(DDLState *)0x0);
+  uVar1 = TagFromNameByHash(this,hashName,(DDLState *)0x0);
   return uVar1;
 }
 
@@ -830,27 +827,27 @@ uint __thiscall TelemetrySerializer::TagFromNameByHash(TelemetrySerializer *this
 // 1409B0F00  TagFromNameByHash  (dw/dwtelemetry.cpp:568)
 
 uint __thiscall
-TelemetrySerializer::TagFromNameByHash(TelemetrySerializer *this,uint param_1,DDLState *param_2)
+TelemetrySerializer::TagFromNameByHash(TelemetrySerializer *this,uint hashName,DDLState *outState)
 
 {
   DDLMember *pDVar1;
   bool bVar2;
   int iVar3;
-  DDLState *pDVar4;
+  DDLState *toState;
   undefined1 local_28 [32];
   
   iVar3 = 0;
   local_28[0] = false;
   local_28._4_4_ = 0;
   local_28._8_4_ = -1;
-  pDVar4 = (DDLState *)local_28;
-  if (param_2 != (DDLState *)0x0) {
-    pDVar4 = param_2;
+  toState = (DDLState *)local_28;
+  if (outState != (DDLState *)0x0) {
+    toState = outState;
   }
   local_28._16_16_ = (undefined1  [16])0x0;
-  bVar2 = DDL_MoveToNameByHash(&this->m_rootState,pDVar4,param_1,(char *)0x0);
+  bVar2 = DDL_MoveToNameByHash(&this->m_rootState,toState,hashName,(char *)0x0);
   if (bVar2) {
-    pDVar1 = pDVar4->member;
+    pDVar1 = toState->member;
     if (pDVar1 != (DDLMember *)0x0) {
       iVar3 = pDVar1->externalIndex;
     }
@@ -865,101 +862,28 @@ TelemetrySerializer::TagFromNameByHash(TelemetrySerializer *this,uint param_1,DD
 
 bool __thiscall
 TelemetrySerializer::WriteState
-          (TelemetrySerializer *this,char *param_1,DDLState *param_2,DDLContext *param_3)
+          (TelemetrySerializer *this,char *memberName,DDLState *state,DDLContext *context)
 
 {
   DDLDef *pDVar1;
   DDLStruct *pDVar2;
   longlong _Src;
   bool bVar3;
-  uint uVar4;
-  int iVar5;
-  ProtoBufSerializer *pPVar6;
-  ulong64 _Size;
-  undefined1 local_c8 [32];
-  TelemetrySerializer local_a8;
-  ProtoBufSerializer local_48;
-  
-  uVar4 = DDL::DDL_HashString(param_1,0);
-  local_c8[0] = false;
-  local_c8._4_4_ = 0;
-  local_c8._8_4_ = -1;
-  local_c8._16_16_ = (undefined1  [16])0x0;
-  if ((uVar4 != 0) &&
-     (bVar3 = DDL_MoveToNameByHash(&this->m_rootState,(DDLState *)local_c8,uVar4,(char *)0x0),
-     !bVar3)) {
-    return bVar3;
-  }
-  if ((DDLMember *)local_c8._16_8_ == (DDLMember *)0x0) {
-    iVar5 = 0;
-  }
-  else {
-    iVar5 = *(int *)(local_c8._16_8_ + 0x1c);
-  }
-  pDVar1 = (this->m_rootState).ddlDef;
-  pDVar2 = pDVar1->structList;
-  if (uVar4 == 0) {
-    SerializeStruct(this,param_2,param_3,pDVar1,pDVar2 + iVar5);
-  }
-  else {
-    pPVar6 = ProtoBufSerializer::OpenStruct
-                       ((ProtoBufSerializer *)this,&local_48,
-                        (int)((local_c8._16_8_ - (longlong)pDVar2->members) / 0x30) + 1);
-    pDVar1 = (this->m_rootState).ddlDef;
-    local_a8._padding_ = pPVar6->m_real_len;
-    local_a8._padding_ = pPVar6->m_len_minus_buffer;
-    local_a8._padding_._0_4_ = pPVar6->m_optional_buffer_to_leave;
-    local_a8._padding_._4_1_ = pPVar6->m_overflowed;
-    local_a8._padding_._5_3_ = *(undefined3 *)&pPVar6->field_0x15;
-    local_a8._padding_ = (longlong)pPVar6->m_structPtr;
-    local_a8._padding_ = (longlong)pPVar6->m_currentPtr;
-    local_a8._padding_ = (longlong)pPVar6->m_buffer;
-    local_a8._padding_ = (longlong)pPVar6->m_rollbackPtr;
-    local_a8.m_rootState.isValid = (this->m_rootState).isValid;
-    local_a8.m_rootState._1_3_ = *(undefined3 *)&(this->m_rootState).field_0x1;
-    local_a8.m_rootState.offset = (this->m_rootState).offset;
-    local_a8.m_rootState.arrayIndex = (this->m_rootState).arrayIndex;
-    local_a8.m_rootState._12_4_ = *(undefined4 *)&(this->m_rootState).field_0xc;
-    local_a8.m_rootState.member = (this->m_rootState).member;
-    local_a8.m_rootState.ddlDef = (this->m_rootState).ddlDef;
-    SerializeStruct(&local_a8,param_2,param_3,pDVar1,pDVar1->structList + iVar5);
-    _Src = local_a8._padding_;
-    if ((uchar *)this->_padding_ == (uchar *)local_a8._padding_) {
-      _Size = local_a8._padding_ - local_a8._padding_;
-      ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)this,_Size);
-      memmove((void *)this->_padding_,(void *)_Src,_Size);
-      this->_padding_ = this->_padding_ + _Size;
-      this->_padding_ = 0;
-    }
-  }
-  return true;
-}
-
-
-// 1409B18E0  WriteStateByHash  (dw/dwtelemetry.cpp:592)
-
-bool __thiscall
-TelemetrySerializer::WriteStateByHash
-          (TelemetrySerializer *this,uint param_1,DDLState *param_2,DDLContext *param_3)
-
-{
-  DDLDef *pDVar1;
-  DDLStruct *pDVar2;
-  longlong _Src;
-  bool bVar3;
+  uint nameHash;
   int iVar4;
   ProtoBufSerializer *pPVar5;
-  ulong64 _Size;
+  ulong64 value;
   undefined1 local_c8 [32];
   TelemetrySerializer local_a8;
   ProtoBufSerializer local_48;
   
+  nameHash = DDL::DDL_HashString(memberName,0);
   local_c8[0] = false;
   local_c8._4_4_ = 0;
   local_c8._8_4_ = -1;
   local_c8._16_16_ = (undefined1  [16])0x0;
-  if ((param_1 != 0) &&
-     (bVar3 = DDL_MoveToNameByHash(&this->m_rootState,(DDLState *)local_c8,param_1,(char *)0x0),
+  if ((nameHash != 0) &&
+     (bVar3 = DDL_MoveToNameByHash(&this->m_rootState,(DDLState *)local_c8,nameHash,(char *)0x0),
      !bVar3)) {
     return bVar3;
   }
@@ -971,8 +895,8 @@ TelemetrySerializer::WriteStateByHash
   }
   pDVar1 = (this->m_rootState).ddlDef;
   pDVar2 = pDVar1->structList;
-  if (param_1 == 0) {
-    SerializeStruct(this,param_2,param_3,pDVar1,pDVar2 + iVar4);
+  if (nameHash == 0) {
+    SerializeStruct(this,state,context,pDVar1,pDVar2 + iVar4);
   }
   else {
     pPVar5 = ProtoBufSerializer::OpenStruct
@@ -995,13 +919,86 @@ TelemetrySerializer::WriteStateByHash
     local_a8.m_rootState._12_4_ = *(undefined4 *)&(this->m_rootState).field_0xc;
     local_a8.m_rootState.member = (this->m_rootState).member;
     local_a8.m_rootState.ddlDef = (this->m_rootState).ddlDef;
-    SerializeStruct(&local_a8,param_2,param_3,pDVar1,pDVar1->structList + iVar4);
+    SerializeStruct(&local_a8,state,context,pDVar1,pDVar1->structList + iVar4);
     _Src = local_a8._padding_;
     if ((uchar *)this->_padding_ == (uchar *)local_a8._padding_) {
-      _Size = local_a8._padding_ - local_a8._padding_;
-      ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)this,_Size);
-      memmove((void *)this->_padding_,(void *)_Src,_Size);
-      this->_padding_ = this->_padding_ + _Size;
+      value = local_a8._padding_ - local_a8._padding_;
+      ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)this,value);
+      memmove((void *)this->_padding_,(void *)_Src,value);
+      this->_padding_ = this->_padding_ + value;
+      this->_padding_ = 0;
+    }
+  }
+  return true;
+}
+
+
+// 1409B18E0  WriteStateByHash  (dw/dwtelemetry.cpp:592)
+
+bool __thiscall
+TelemetrySerializer::WriteStateByHash
+          (TelemetrySerializer *this,uint hashName,DDLState *state,DDLContext *context)
+
+{
+  DDLDef *pDVar1;
+  DDLStruct *pDVar2;
+  longlong _Src;
+  bool bVar3;
+  int iVar4;
+  ProtoBufSerializer *pPVar5;
+  ulong64 value;
+  undefined1 local_c8 [32];
+  TelemetrySerializer local_a8;
+  ProtoBufSerializer local_48;
+  
+  local_c8[0] = false;
+  local_c8._4_4_ = 0;
+  local_c8._8_4_ = -1;
+  local_c8._16_16_ = (undefined1  [16])0x0;
+  if ((hashName != 0) &&
+     (bVar3 = DDL_MoveToNameByHash(&this->m_rootState,(DDLState *)local_c8,hashName,(char *)0x0),
+     !bVar3)) {
+    return bVar3;
+  }
+  if ((DDLMember *)local_c8._16_8_ == (DDLMember *)0x0) {
+    iVar4 = 0;
+  }
+  else {
+    iVar4 = *(int *)(local_c8._16_8_ + 0x1c);
+  }
+  pDVar1 = (this->m_rootState).ddlDef;
+  pDVar2 = pDVar1->structList;
+  if (hashName == 0) {
+    SerializeStruct(this,state,context,pDVar1,pDVar2 + iVar4);
+  }
+  else {
+    pPVar5 = ProtoBufSerializer::OpenStruct
+                       ((ProtoBufSerializer *)this,&local_48,
+                        (int)((local_c8._16_8_ - (longlong)pDVar2->members) / 0x30) + 1);
+    pDVar1 = (this->m_rootState).ddlDef;
+    local_a8._padding_ = pPVar5->m_real_len;
+    local_a8._padding_ = pPVar5->m_len_minus_buffer;
+    local_a8._padding_._0_4_ = pPVar5->m_optional_buffer_to_leave;
+    local_a8._padding_._4_1_ = pPVar5->m_overflowed;
+    local_a8._padding_._5_3_ = *(undefined3 *)&pPVar5->field_0x15;
+    local_a8._padding_ = (longlong)pPVar5->m_structPtr;
+    local_a8._padding_ = (longlong)pPVar5->m_currentPtr;
+    local_a8._padding_ = (longlong)pPVar5->m_buffer;
+    local_a8._padding_ = (longlong)pPVar5->m_rollbackPtr;
+    local_a8.m_rootState.isValid = (this->m_rootState).isValid;
+    local_a8.m_rootState._1_3_ = *(undefined3 *)&(this->m_rootState).field_0x1;
+    local_a8.m_rootState.offset = (this->m_rootState).offset;
+    local_a8.m_rootState.arrayIndex = (this->m_rootState).arrayIndex;
+    local_a8.m_rootState._12_4_ = *(undefined4 *)&(this->m_rootState).field_0xc;
+    local_a8.m_rootState.member = (this->m_rootState).member;
+    local_a8.m_rootState.ddlDef = (this->m_rootState).ddlDef;
+    SerializeStruct(&local_a8,state,context,pDVar1,pDVar1->structList + iVar4);
+    _Src = local_a8._padding_;
+    if ((uchar *)this->_padding_ == (uchar *)local_a8._padding_) {
+      value = local_a8._padding_ - local_a8._padding_;
+      ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)this,value);
+      memmove((void *)this->_padding_,(void *)_Src,value);
+      this->_padding_ = this->_padding_ + value;
       this->_padding_ = 0;
     }
   }
@@ -1021,41 +1018,41 @@ TelemetrySerializer::OpenStruct
   uchar *puVar3;
   ulong64 uVar4;
   bool bVar5;
-  uint uVar6;
-  ProtoBufSerializer *pPVar7;
-  uint uVar8;
-  longlong lVar9;
+  uint nameHash;
+  ProtoBufSerializer *pPVar6;
+  uint uVar7;
+  longlong lVar8;
   undefined1 local_68 [24];
   DDLDef *pDStack_50;
   ProtoBufSerializer local_48;
   
-  uVar6 = DDL::DDL_HashString(param_1,0);
-  uVar8 = 0;
+  nameHash = DDL::DDL_HashString(param_1,0);
+  uVar7 = 0;
   local_68._0_4_ = local_68._0_4_ & 0xffffff00;
   local_68._4_4_ = 0;
   local_68._8_4_ = -1;
   stack0xffffffffffffffa8 = (undefined1  [16])0x0;
-  bVar5 = DDL_MoveToNameByHash(&this->m_rootState,(DDLState *)local_68,uVar6,(char *)0x0);
+  bVar5 = DDL_MoveToNameByHash(&this->m_rootState,(DDLState *)local_68,nameHash,(char *)0x0);
   if (bVar5) {
     if ((DDLMember *)local_68._16_8_ != (DDLMember *)0x0) {
-      uVar8 = *(int *)(local_68._16_8_ + 0x1c);
+      uVar7 = *(int *)(local_68._16_8_ + 0x1c);
     }
-    lVar9 = local_68._16_8_ - (longlong)((this->m_rootState).ddlDef)->structList[(int)uVar8].members
+    lVar8 = local_68._16_8_ - (longlong)((this->m_rootState).ddlDef)->structList[(int)uVar7].members
     ;
-    lVar9 = lVar9 / 6 + (lVar9 >> 0x3f);
-    uVar8 = ((int)(lVar9 >> 3) - (int)(lVar9 >> 0x3f)) + 1;
+    lVar8 = lVar8 / 6 + (lVar8 >> 0x3f);
+    uVar7 = ((int)(lVar8 >> 3) - (int)(lVar8 >> 0x3f)) + 1;
   }
-  pPVar7 = ProtoBufSerializer::OpenStruct((ProtoBufSerializer *)this,&local_48,uVar8);
-  uVar4 = pPVar7->m_len_minus_buffer;
-  lVar9 = *(longlong *)&pPVar7->m_optional_buffer_to_leave;
-  puVar1 = pPVar7->m_structPtr;
-  puVar2 = pPVar7->m_currentPtr;
-  puVar3 = pPVar7->m_buffer;
-  __return_storage_ptr__->_padding_ = pPVar7->m_real_len;
+  pPVar6 = ProtoBufSerializer::OpenStruct((ProtoBufSerializer *)this,&local_48,uVar7);
+  uVar4 = pPVar6->m_len_minus_buffer;
+  lVar8 = *(longlong *)&pPVar6->m_optional_buffer_to_leave;
+  puVar1 = pPVar6->m_structPtr;
+  puVar2 = pPVar6->m_currentPtr;
+  puVar3 = pPVar6->m_buffer;
+  __return_storage_ptr__->_padding_ = pPVar6->m_real_len;
   __return_storage_ptr__->_padding_ = uVar4;
-  __return_storage_ptr__->_padding_ = lVar9;
+  __return_storage_ptr__->_padding_ = lVar8;
   __return_storage_ptr__->_padding_ = (longlong)puVar1;
-  puVar1 = pPVar7->m_rollbackPtr;
+  puVar1 = pPVar6->m_rollbackPtr;
   __return_storage_ptr__->_padding_ = (longlong)puVar2;
   __return_storage_ptr__->_padding_ = (longlong)puVar3;
   (__return_storage_ptr__->m_rootState).isValid = (bool)(char)local_68._0_4_;
@@ -1184,21 +1181,21 @@ TelemetrySerializer::OpenStructByTag
 // 1409AF310  CloseStruct  (dw/dwtelemetry.cpp:643)
 
 bool __thiscall
-TelemetrySerializer::CloseStruct(TelemetrySerializer *this,TelemetrySerializer *param_1)
+TelemetrySerializer::CloseStruct(TelemetrySerializer *this,TelemetrySerializer *structure)
 
 {
-  ulong64 _Size;
+  ulong64 value;
   
-  if ((param_1 != (TelemetrySerializer *)0x0) && (this->_padding_ == param_1->_padding_)) {
-    _Size = param_1->_padding_ - param_1->_padding_;
-    ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)this,_Size);
-    memmove((void *)this->_padding_,(void *)param_1->_padding_,_Size);
-    this->_padding_ = this->_padding_ + _Size;
+  if ((structure != (TelemetrySerializer *)0x0) && (this->_padding_ == structure->_padding_)) {
+    value = structure->_padding_ - structure->_padding_;
+    ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)this,value);
+    memmove((void *)this->_padding_,(void *)structure->_padding_,value);
+    this->_padding_ = this->_padding_ + value;
     this->_padding_ = 0;
-    param_1->_padding_ = 0;
-    param_1->_padding_ = 0;
-    param_1->_padding_ = 0;
-    param_1->_padding_ = 0;
+    structure->_padding_ = 0;
+    structure->_padding_ = 0;
+    structure->_padding_ = 0;
+    structure->_padding_ = 0;
     return true;
   }
   return false;
@@ -1209,7 +1206,7 @@ TelemetrySerializer::CloseStruct(TelemetrySerializer *this,TelemetrySerializer *
 
 TelemetrySerializer * __thiscall
 TelemetrySerializer::TelemetrySerializer
-          (TelemetrySerializer *this,ProtoBufSerializer *param_1,DDLState *param_2)
+          (TelemetrySerializer *this,ProtoBufSerializer *base,DDLState *root)
 
 {
   uchar *puVar1;
@@ -1222,24 +1219,24 @@ TelemetrySerializer::TelemetrySerializer
   int iVar8;
   undefined4 uVar9;
   
-  uVar2 = param_1->m_len_minus_buffer;
-  lVar3 = *(longlong *)&param_1->m_optional_buffer_to_leave;
-  puVar1 = param_1->m_structPtr;
-  this->_padding_ = param_1->m_real_len;
+  uVar2 = base->m_len_minus_buffer;
+  lVar3 = *(longlong *)&base->m_optional_buffer_to_leave;
+  puVar1 = base->m_structPtr;
+  this->_padding_ = base->m_real_len;
   this->_padding_ = uVar2;
   this->_padding_ = lVar3;
   this->_padding_ = (longlong)puVar1;
-  puVar1 = param_1->m_buffer;
-  this->_padding_ = (longlong)param_1->m_currentPtr;
+  puVar1 = base->m_buffer;
+  this->_padding_ = (longlong)base->m_currentPtr;
   this->_padding_ = (longlong)puVar1;
-  this->_padding_ = (longlong)param_1->m_rollbackPtr;
-  uVar6 = *(undefined3 *)&param_2->field_0x1;
-  iVar7 = param_2->offset;
-  iVar8 = param_2->arrayIndex;
-  uVar9 = *(undefined4 *)&param_2->field_0xc;
-  pDVar4 = param_2->member;
-  pDVar5 = param_2->ddlDef;
-  (this->m_rootState).isValid = param_2->isValid;
+  this->_padding_ = (longlong)base->m_rollbackPtr;
+  uVar6 = *(undefined3 *)&root->field_0x1;
+  iVar7 = root->offset;
+  iVar8 = root->arrayIndex;
+  uVar9 = *(undefined4 *)&root->field_0xc;
+  pDVar4 = root->member;
+  pDVar5 = root->ddlDef;
+  (this->m_rootState).isValid = root->isValid;
   *(undefined3 *)&(this->m_rootState).field_0x1 = uVar6;
   (this->m_rootState).offset = iVar7;
   (this->m_rootState).arrayIndex = iVar8;
@@ -1253,8 +1250,7 @@ TelemetrySerializer::TelemetrySerializer
 // 1409B03F0  Reset  (dw/dwtelemetry.cpp:657)
 
 void __thiscall
-TelemetrySerializer::Reset
-          (TelemetrySerializer *this,DDLState *param_1,uchar *param_2,ulong64 param_3)
+TelemetrySerializer::Reset(TelemetrySerializer *this,DDLState *schema,uchar *data,ulong64 len)
 
 {
   DDLMember *pDVar1;
@@ -1264,21 +1260,21 @@ TelemetrySerializer::Reset
   int iVar5;
   undefined4 uVar6;
   
-  if ((param_2 != (uchar *)0x0) && (param_3 != 0)) {
-    this->_padding_ = (longlong)param_2;
+  if ((data != (uchar *)0x0) && (len != 0)) {
+    this->_padding_ = (longlong)data;
     this->_padding_ = 0;
     *(undefined4 *)&this->_padding_ = 0;
-    this->_padding_ = (longlong)param_2;
-    this->_padding_ = param_3;
-    this->_padding_ = param_3;
+    this->_padding_ = (longlong)data;
+    this->_padding_ = len;
+    this->_padding_ = len;
   }
-  uVar3 = *(undefined3 *)&param_1->field_0x1;
-  iVar4 = param_1->offset;
-  iVar5 = param_1->arrayIndex;
-  uVar6 = *(undefined4 *)&param_1->field_0xc;
-  pDVar1 = param_1->member;
-  pDVar2 = param_1->ddlDef;
-  (this->m_rootState).isValid = param_1->isValid;
+  uVar3 = *(undefined3 *)&schema->field_0x1;
+  iVar4 = schema->offset;
+  iVar5 = schema->arrayIndex;
+  uVar6 = *(undefined4 *)&schema->field_0xc;
+  pDVar1 = schema->member;
+  pDVar2 = schema->ddlDef;
+  (this->m_rootState).isValid = schema->isValid;
   *(undefined3 *)&(this->m_rootState).field_0x1 = uVar3;
   (this->m_rootState).offset = iVar4;
   (this->m_rootState).arrayIndex = iVar5;
@@ -1550,24 +1546,24 @@ LAB_1409afe60:
 
 // 1409AF300  Close  (dw/dwtelemetry.cpp:696)
 
-bool __thiscall TelemetryMessage::Close(TelemetryMessage *this,TelemetrySerializer *param_1)
+bool __thiscall TelemetryMessage::Close(TelemetryMessage *this,TelemetrySerializer *structure)
 
 {
   longlong *plVar1;
-  ulong64 _Size;
+  ulong64 value;
   
-  if ((param_1 != (TelemetrySerializer *)0x0) && ((this->m_writer)._padding_ == param_1->_padding_))
-  {
-    _Size = param_1->_padding_ - param_1->_padding_;
-    ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)this,_Size);
-    memmove((void *)(this->m_writer)._padding_,(void *)param_1->_padding_,_Size);
+  if ((structure != (TelemetrySerializer *)0x0) &&
+     ((this->m_writer)._padding_ == structure->_padding_)) {
+    value = structure->_padding_ - structure->_padding_;
+    ProtoBufSerializer::EncodeVarInt((ProtoBufSerializer *)this,value);
+    memmove((void *)(this->m_writer)._padding_,(void *)structure->_padding_,value);
     plVar1 = &(this->m_writer)._padding_;
-    *plVar1 = *plVar1 + _Size;
+    *plVar1 = *plVar1 + value;
     (this->m_writer)._padding_ = 0;
-    param_1->_padding_ = 0;
-    param_1->_padding_ = 0;
-    param_1->_padding_ = 0;
-    param_1->_padding_ = 0;
+    structure->_padding_ = 0;
+    structure->_padding_ = 0;
+    structure->_padding_ = 0;
+    structure->_padding_ = 0;
     return true;
   }
   return false;
@@ -1579,8 +1575,7 @@ bool __thiscall TelemetryMessage::Close(TelemetryMessage *this,TelemetrySerializ
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl
-TelemetryMessage::GenerateIdentifier(char *param_1,DDLDef *param_2,char *param_3,uint param_4)
+bool __cdecl TelemetryMessage::GenerateIdentifier(char *name,DDLDef *definition,char *out,uint len)
 
 {
   void *pvVar1;
@@ -1619,7 +1614,7 @@ TelemetryMessage::GenerateIdentifier(char *param_1,DDLDef *param_2,char *param_3
   local_68[0xd] = '\0';
   local_68[0xe] = '\0';
   local_68[0xf] = '\0';
-  if ((param_3 == (char *)0x0) || (param_4 < 0x21)) {
+  if ((out == (char *)0x0) || (len < 0x21)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtelemetry.cpp",0x2cf,
                        ASSERT_TYPE_ASSERT,"(canGenerate)","%s");
@@ -1632,7 +1627,7 @@ TelemetryMessage::GenerateIdentifier(char *param_1,DDLDef *param_2,char *param_3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtelemetry.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"(CRYPT_OK == result)","%s");
   }
-  WriteProtoFromDef((TextWriter *)&local_3a8.sha512,"com.activision.ds.protobuf",param_2,param_1,
+  WriteProtoFromDef((TextWriter *)&local_3a8.sha512,"com.activision.ds.protobuf",definition,name,
                     false);
   lVar11 = 3;
   pHVar6 = &local_3a8;
@@ -1682,8 +1677,8 @@ TelemetryMessage::GenerateIdentifier(char *param_1,DDLDef *param_2,char *param_3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtelemetry.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(CRYPT_OK == result)","%s");
   }
-  Com_sprintf(param_3,(ulonglong)param_4,
-              "%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x");
+  Com_sprintf(out,(ulonglong)len,"%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x")
+  ;
   Com_Printf(0x10,"Telemetry Id: \'%s\' = %s\n");
   return true;
 }
@@ -1694,8 +1689,7 @@ TelemetryMessage::GenerateIdentifier(char *param_1,DDLDef *param_2,char *param_3
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl
-TelemetryMessage::GenerateProtoSchema(char *param_1,DDLDef *param_2,char *param_3,uint param_4)
+uint __cdecl TelemetryMessage::GenerateProtoSchema(char *name,DDLDef *definition,char *out,uint len)
 
 {
   int iVar1;
@@ -1707,9 +1701,9 @@ TelemetryMessage::GenerateProtoSchema(char *param_1,DDLDef *param_2,char *param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_28 = param_3 + param_4;
-  local_38 = param_3;
-  local_30 = param_3;
+  local_28 = out + len;
+  local_38 = out;
+  local_30 = out;
   iVar1 = md5_init(&local_1c8);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1719,7 +1713,7 @@ TelemetryMessage::GenerateProtoSchema(char *param_1,DDLDef *param_2,char *param_
   if (local_30 != (char *)0x0) {
     *local_30 = '\0';
   }
-  WriteProtoFromDef((TextWriter *)&local_1c8.sha512,"com.activision.ds.protobuf",param_2,param_1,
+  WriteProtoFromDef((TextWriter *)&local_1c8.sha512,"com.activision.ds.protobuf",definition,name,
                     false);
   return (int)local_30 - (int)local_38;
 }

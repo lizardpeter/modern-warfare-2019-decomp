@@ -2,25 +2,25 @@
 
 // 140497D80  TransientCostCalc_Init  (database/db_transient_cost_calc.cpp:13)
 
-void __cdecl TransientCostCalc_Init(TransientCostCalc *param_1,TransientCosts *param_2)
+void __cdecl TransientCostCalc_Init(TransientCostCalc *outCost,TransientCosts *costRef)
 
 {
   bitarray<8192> *pbVar1;
   longlong lVar2;
   
-  param_1->costRef = param_2;
-  if (0x4000 < param_2->streamingItemCount) {
+  outCost->costRef = costRef;
+  if (0x4000 < costRef->streamingItemCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
                        0x11,ASSERT_TYPE_ASSERT,
                        "( costRef.streamingItemCount ) <= ( TransientCostCalc::MAX_STREAMED_ASSETS )"
                        ,"%s <= %s\n\t%u, %u");
   }
-  memset(param_1->usedStreamedAssets,0,0x8000);
-  param_1->curCost = 0;
-  param_1->curTempCost = 0;
+  memset(outCost->usedStreamedAssets,0,0x8000);
+  outCost->curCost = 0;
+  outCost->curTempCost = 0;
   lVar2 = 0x10;
-  pbVar1 = &param_1->loaded;
+  pbVar1 = &outCost->loaded;
   do {
     pbVar1->array[0] = 0;
     pbVar1->array[1] = 0;
@@ -47,17 +47,17 @@ void __cdecl TransientCostCalc_Init(TransientCostCalc *param_1,TransientCosts *p
 
 // 140498260  TransientCostCalc_Reset  (database/db_transient_cost_calc.cpp:24)
 
-void __cdecl TransientCostCalc_Reset(TransientCostCalc *param_1)
+void __cdecl TransientCostCalc_Reset(TransientCostCalc *outCost)
 
 {
   bitarray<8192> *pbVar1;
   longlong lVar2;
   
-  memset(param_1->usedStreamedAssets,0,0x8000);
-  param_1->curCost = 0;
-  param_1->curTempCost = 0;
+  memset(outCost->usedStreamedAssets,0,0x8000);
+  outCost->curCost = 0;
+  outCost->curTempCost = 0;
   lVar2 = 0x10;
-  pbVar1 = &param_1->loaded;
+  pbVar1 = &outCost->loaded;
   do {
     pbVar1->array[0] = 0;
     pbVar1->array[1] = 0;
@@ -84,7 +84,7 @@ void __cdecl TransientCostCalc_Reset(TransientCostCalc *param_1)
 
 // 1404976B0  TransientCostCalc_GetContentSet  (database/db_transient_cost_calc.cpp:35)
 
-StreamingContentSet * __cdecl TransientCostCalc_GetContentSet(TransientCosts *param_1)
+StreamingContentSet * __cdecl TransientCostCalc_GetContentSet(TransientCosts *costRef)
 
 {
   AlwaysloadedFlagType AVar1;
@@ -99,50 +99,50 @@ StreamingContentSet * __cdecl TransientCostCalc_GetContentSet(TransientCosts *pa
                        "flagType doesn\'t index ARRAY_COUNT( costRef.streamContents )\n\t%i not in [0, %i)"
                       );
   }
-  return param_1->streamContents + AVar1;
+  return costRef->streamContents + AVar1;
 }
 
 
 // 140497740  TransientCostCalc_GetCostToLoad  (database/db_transient_cost_calc.cpp:44)
 
 ulong64 __cdecl
-TransientCostCalc_GetCostToLoad(TransientCostCalc *param_1,uint param_2,bool param_3)
+TransientCostCalc_GetCostToLoad(TransientCostCalc *cost,uint fileIndex,bool isPreloading)
 
 {
   ushort uVar1;
-  TransientCosts *pTVar2;
-  ulong64 uVar3;
-  StreamingContentSet *pSVar4;
-  ulong64 uVar5;
-  longlong lVar6;
-  ulonglong uVar7;
+  TransientCosts *costRef;
+  ulong64 uVar2;
+  StreamingContentSet *pSVar3;
+  ulong64 uVar4;
+  longlong lVar5;
+  ulonglong uVar6;
   
-  if (param_1->costRef == (TransientCosts *)0x0) {
+  if (cost->costRef == (TransientCosts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
                        0x2d,ASSERT_TYPE_ASSERT,"(cost.costRef)","%s");
   }
-  pTVar2 = param_1->costRef;
-  if (pTVar2->transientCostCount <= param_2) {
+  costRef = cost->costRef;
+  if (costRef->transientCostCount <= fileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
                        0x30,ASSERT_TYPE_ASSERT,
                        "(unsigned)( fileIndex ) < (unsigned)( costRef.transientCostCount )",
                        "fileIndex doesn\'t index costRef.transientCostCount\n\t%i not in [0, %i)");
   }
-  uVar5 = (ulonglong)pTVar2->residentPageSizes[param_2] * 0x10000;
-  if (param_3) {
-    uVar1 = pTVar2->tempPageSizes[param_2];
-    uVar3 = DB_GetPerTransientAdditionalTempCostForPreload();
-    uVar5 = uVar5 + (ulonglong)uVar1 * 0x10000 + uVar3;
+  uVar4 = (ulonglong)costRef->residentPageSizes[fileIndex] * 0x10000;
+  if (isPreloading) {
+    uVar1 = costRef->tempPageSizes[fileIndex];
+    uVar2 = DB_GetPerTransientAdditionalTempCostForPreload();
+    uVar4 = uVar4 + (ulonglong)uVar1 * 0x10000 + uVar2;
   }
-  pSVar4 = TransientCostCalc_GetContentSet(pTVar2);
-  lVar6 = 0;
-  if (pSVar4->contentCounts[param_2] != 0) {
-    uVar7 = (ulonglong)pSVar4->contentCounts[param_2];
+  pSVar3 = TransientCostCalc_GetContentSet(costRef);
+  lVar5 = 0;
+  if (pSVar3->contentCounts[fileIndex] != 0) {
+    uVar6 = (ulonglong)pSVar3->contentCounts[fileIndex];
     do {
-      uVar1 = *(ushort *)(lVar6 + (longlong)pSVar4->contents[param_2].contents);
-      if (pTVar2->streamingItemCount <= (uint)uVar1) {
+      uVar1 = *(ushort *)(lVar5 + (longlong)pSVar3->contents[fileIndex].contents);
+      if (costRef->streamingItemCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                            ,0x3f,ASSERT_TYPE_ASSERT,
@@ -160,68 +160,68 @@ TransientCostCalc_GetCostToLoad(TransientCostCalc *param_1,uint param_2,bool par
                            "streamItemIndex doesn\'t index ARRAY_COUNT( cost.usedStreamedAssets )\n\t%i not in [0, %i)"
                           );
       }
-      if (param_1->usedStreamedAssets[uVar1] == 0xffff) {
+      if (cost->usedStreamedAssets[uVar1] == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                            ,0x42,ASSERT_TYPE_ASSERT,
                            "(cost.usedStreamedAssets[streamItemIndex] != 0xffffui16)","%s");
       }
-      if (param_1->usedStreamedAssets[uVar1] == 0) {
-        uVar5 = uVar5 + pTVar2->streamingCosts[uVar1].costInBytes;
+      if (cost->usedStreamedAssets[uVar1] == 0) {
+        uVar4 = uVar4 + costRef->streamingCosts[uVar1].costInBytes;
       }
-      lVar6 = lVar6 + 2;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      lVar5 = lVar5 + 2;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
-  return uVar5;
+  return uVar4;
 }
 
 
 // 1404979F0  TransientCostCalc_GetCostToUnload  (database/db_transient_cost_calc.cpp:80)
 
 ulong64 __cdecl
-TransientCostCalc_GetCostToUnload(TransientCostCalc *param_1,uint param_2,bool param_3)
+TransientCostCalc_GetCostToUnload(TransientCostCalc *cost,uint fileIndex,bool isPreloading)
 
 {
   ushort uVar1;
-  TransientCosts *pTVar2;
-  ulong64 uVar3;
-  StreamingContentSet *pSVar4;
-  ulong64 uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
+  TransientCosts *costRef;
+  ulong64 uVar2;
+  StreamingContentSet *pSVar3;
+  ulong64 uVar4;
+  ulonglong uVar5;
+  longlong lVar6;
   
-  if (0x1fff < param_2) {
+  if (0x1fff < fileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((param_1->loaded).array[param_2 >> 5] & 0x80000000U >> ((byte)param_2 & 0x1f)) == 0) {
+  if (((cost->loaded).array[fileIndex >> 5] & 0x80000000U >> ((byte)fileIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
                        0x51,ASSERT_TYPE_ASSERT,"(cost.loaded.testBit( fileIndex ))","%s");
   }
-  if (param_1->costRef == (TransientCosts *)0x0) {
+  if (cost->costRef == (TransientCosts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
                        0x53,ASSERT_TYPE_ASSERT,"(cost.costRef)","%s");
   }
-  pTVar2 = param_1->costRef;
-  if (param_2 < pTVar2->transientCostCount) {
-    uVar5 = (ulonglong)pTVar2->residentPageSizes[param_2] * 0x10000;
-    if (param_3) {
-      uVar1 = pTVar2->tempPageSizes[param_2];
-      uVar3 = DB_GetPerTransientAdditionalTempCostForPreload();
-      uVar5 = uVar5 + (ulonglong)uVar1 * 0x10000 + uVar3;
+  costRef = cost->costRef;
+  if (fileIndex < costRef->transientCostCount) {
+    uVar4 = (ulonglong)costRef->residentPageSizes[fileIndex] * 0x10000;
+    if (isPreloading) {
+      uVar1 = costRef->tempPageSizes[fileIndex];
+      uVar2 = DB_GetPerTransientAdditionalTempCostForPreload();
+      uVar4 = uVar4 + (ulonglong)uVar1 * 0x10000 + uVar2;
     }
-    pSVar4 = TransientCostCalc_GetContentSet(pTVar2);
-    lVar7 = 0;
-    if (pSVar4->contentCounts[param_2] != 0) {
-      uVar6 = (ulonglong)pSVar4->contentCounts[param_2];
+    pSVar3 = TransientCostCalc_GetContentSet(costRef);
+    lVar6 = 0;
+    if (pSVar3->contentCounts[fileIndex] != 0) {
+      uVar5 = (ulonglong)pSVar3->contentCounts[fileIndex];
       do {
-        uVar1 = *(ushort *)(lVar7 + (longlong)pSVar4->contents[param_2].contents);
-        if (pTVar2->streamingItemCount <= (uint)uVar1) {
+        uVar1 = *(ushort *)(lVar6 + (longlong)pSVar3->contents[fileIndex].contents);
+        if (costRef->streamingItemCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                              ,0x65,ASSERT_TYPE_ASSERT,
@@ -239,20 +239,20 @@ TransientCostCalc_GetCostToUnload(TransientCostCalc *param_1,uint param_2,bool p
                              "streamItemIndex doesn\'t index ARRAY_COUNT( cost.usedStreamedAssets )\n\t%i not in [0, %i)"
                             );
         }
-        if (param_1->usedStreamedAssets[uVar1] == 0) {
+        if (cost->usedStreamedAssets[uVar1] == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                              ,0x68,ASSERT_TYPE_ASSERT,
                              "(cost.usedStreamedAssets[streamItemIndex] > 0)","%s");
         }
-        if (param_1->usedStreamedAssets[uVar1] == 1) {
-          uVar5 = uVar5 + pTVar2->streamingCosts[uVar1].costInBytes;
+        if (cost->usedStreamedAssets[uVar1] == 1) {
+          uVar4 = uVar4 + costRef->streamingCosts[uVar1].costInBytes;
         }
-        lVar7 = lVar7 + 2;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        lVar6 = lVar6 + 2;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    return uVar5;
+    return uVar4;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
@@ -269,7 +269,7 @@ TransientCostCalc_GetCostToUnload(TransientCostCalc *param_1,uint param_2,bool p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Removing unreachable block (ram,0x0001404988db) */
 
-void __cdecl TransientCostCalc_ValidateUsage(TransientCostCalc *param_1)
+void __cdecl TransientCostCalc_ValidateUsage(TransientCostCalc *cost)
 
 {
   bitarray<8192> *pbVar1;
@@ -284,12 +284,12 @@ void __cdecl TransientCostCalc_ValidateUsage(TransientCostCalc *param_1)
   
   local_10 = 0x1404987ba;
   local_18 = __security_cookie ^ (ulonglong)auStackY_8488;
-  if (param_1->costRef == (TransientCosts *)0x0) {
+  if (cost->costRef == (TransientCosts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
                        0x7a,ASSERT_TYPE_ASSERT,"(cost.costRef)","%s");
   }
-  local_8438.costRef = param_1->costRef;
+  local_8438.costRef = cost->costRef;
   if (0x4000 < (local_8438.costRef)->streamingItemCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
@@ -325,14 +325,14 @@ void __cdecl TransientCostCalc_ValidateUsage(TransientCostCalc *param_1)
     uVar5 = uVar4;
   } while (lVar2 != 0);
   do {
-    if (((param_1->loaded).array[uVar5 >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) != 0) {
+    if (((cost->loaded).array[uVar5 >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) != 0) {
       TransientCostCalc_Load(&local_8438,(uint)uVar4);
     }
     uVar3 = (uint)uVar4 + 1;
     uVar4 = (ulonglong)uVar3;
     uVar5 = uVar5 + 1;
   } while (uVar3 < 0x2000);
-  if (local_8438.curCost != param_1->curCost) {
+  if (local_8438.curCost != cost->curCost) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
                        0x85,ASSERT_TYPE_ASSERT,"( calcCost.curCost ) == ( cost.curCost )",
@@ -344,42 +344,42 @@ void __cdecl TransientCostCalc_ValidateUsage(TransientCostCalc *param_1)
 
 // 140497E70  TransientCostCalc_Load  (database/db_transient_cost_calc.cpp:139)
 
-void __cdecl TransientCostCalc_Load(TransientCostCalc *param_1,uint param_2)
+void __cdecl TransientCostCalc_Load(TransientCostCalc *outCost,uint fileIndex)
 
 {
   uint *puVar1;
   ushort uVar2;
-  TransientCosts *pTVar3;
-  ushort uVar4;
-  ulong64 uVar5;
-  StreamingContentSet *pSVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  longlong lVar9;
+  TransientCosts *costRef;
+  ushort uVar3;
+  ulong64 uVar4;
+  StreamingContentSet *pSVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  longlong lVar8;
   
-  if (0x1fff < param_2) {
+  if (0x1fff < fileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar7 = 0x80000000 >> ((byte)param_2 & 0x1f);
-  puVar1 = (param_1->loaded).array + (param_2 >> 5);
-  if ((*puVar1 & uVar7) != 0) {
+  uVar6 = 0x80000000 >> ((byte)fileIndex & 0x1f);
+  puVar1 = (outCost->loaded).array + (fileIndex >> 5);
+  if ((*puVar1 & uVar6) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
                        0x8d,ASSERT_TYPE_ASSERT,"(!outCost.loaded.testBit( fileIndex ))","%s");
   }
-  if (0x1fff < param_2) {
+  if (0x1fff < fileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *puVar1 = *puVar1 | uVar7;
-  if (param_1->costRef != (TransientCosts *)0x0) {
-    pTVar3 = param_1->costRef;
-    if (pTVar3->transientCostCount <= param_2) {
+  *puVar1 = *puVar1 | uVar6;
+  if (outCost->costRef != (TransientCosts *)0x0) {
+    costRef = outCost->costRef;
+    if (costRef->transientCostCount <= fileIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                          ,0x94,ASSERT_TYPE_ASSERT,
@@ -387,18 +387,19 @@ void __cdecl TransientCostCalc_Load(TransientCostCalc *param_1,uint param_2)
                          "fileIndex doesn\'t index costRef.transientCostCount\n\t%i not in [0, %i)")
       ;
     }
-    param_1->curCost = param_1->curCost + (ulonglong)pTVar3->residentPageSizes[param_2] * 0x10000;
-    param_1->curTempCost =
-         param_1->curTempCost + (ulonglong)pTVar3->tempPageSizes[param_2] * 0x10000;
-    uVar5 = DB_GetPerTransientAdditionalTempCostForPreload();
-    param_1->curTempCost = param_1->curTempCost + uVar5;
-    pSVar6 = TransientCostCalc_GetContentSet(pTVar3);
-    lVar9 = 0;
-    if (pSVar6->contentCounts[param_2] != 0) {
-      uVar8 = (ulonglong)pSVar6->contentCounts[param_2];
+    outCost->curCost = outCost->curCost + (ulonglong)costRef->residentPageSizes[fileIndex] * 0x10000
+    ;
+    outCost->curTempCost =
+         outCost->curTempCost + (ulonglong)costRef->tempPageSizes[fileIndex] * 0x10000;
+    uVar4 = DB_GetPerTransientAdditionalTempCostForPreload();
+    outCost->curTempCost = outCost->curTempCost + uVar4;
+    pSVar5 = TransientCostCalc_GetContentSet(costRef);
+    lVar8 = 0;
+    if (pSVar5->contentCounts[fileIndex] != 0) {
+      uVar7 = (ulonglong)pSVar5->contentCounts[fileIndex];
       do {
-        uVar2 = *(ushort *)(lVar9 + (longlong)pSVar6->contents[param_2].contents);
-        if (pTVar3->streamingItemCount <= (uint)uVar2) {
+        uVar2 = *(ushort *)(lVar8 + (longlong)pSVar5->contents[fileIndex].contents);
+        if (costRef->streamingItemCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                              ,0xa0,ASSERT_TYPE_ASSERT,
@@ -416,22 +417,22 @@ void __cdecl TransientCostCalc_Load(TransientCostCalc *param_1,uint param_2)
                              "streamItemIndex doesn\'t index ARRAY_COUNT( outCost.usedStreamedAssets )\n\t%i not in [0, %i)"
                             );
         }
-        if (param_1->usedStreamedAssets[uVar2] == 0xffff) {
+        if (outCost->usedStreamedAssets[uVar2] == 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                              ,0xa3,ASSERT_TYPE_ASSERT,
                              "(outCost.usedStreamedAssets[streamItemIndex] != 0xffffui16)","%s");
         }
-        uVar4 = param_1->usedStreamedAssets[uVar2];
-        if (uVar4 == 0) {
-          param_1->curCost = param_1->curCost + (ulonglong)pTVar3->streamingCosts[uVar2].costInBytes
-          ;
-          uVar4 = param_1->usedStreamedAssets[uVar2];
+        uVar3 = outCost->usedStreamedAssets[uVar2];
+        if (uVar3 == 0) {
+          outCost->curCost =
+               outCost->curCost + (ulonglong)costRef->streamingCosts[uVar2].costInBytes;
+          uVar3 = outCost->usedStreamedAssets[uVar2];
         }
-        lVar9 = lVar9 + 2;
-        param_1->usedStreamedAssets[uVar2] = uVar4 + 1;
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
+        lVar8 = lVar8 + 2;
+        outCost->usedStreamedAssets[uVar2] = uVar3 + 1;
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
     }
     return;
   }
@@ -443,42 +444,42 @@ void __cdecl TransientCostCalc_Load(TransientCostCalc *param_1,uint param_2)
 
 // 1404982E0  TransientCostCalc_Unload  (database/db_transient_cost_calc.cpp:176)
 
-void __cdecl TransientCostCalc_Unload(TransientCostCalc *param_1,uint param_2)
+void __cdecl TransientCostCalc_Unload(TransientCostCalc *outCost,uint fileIndex)
 
 {
   ushort *puVar1;
   uint *puVar2;
   ushort uVar3;
-  TransientCosts *pTVar4;
-  ulong64 uVar5;
-  StreamingContentSet *pSVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  longlong lVar9;
+  TransientCosts *costRef;
+  ulong64 uVar4;
+  StreamingContentSet *pSVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  longlong lVar8;
   
-  if (0x1fff < param_2) {
+  if (0x1fff < fileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar7 = 0x80000000 >> ((byte)param_2 & 0x1f);
-  puVar2 = (param_1->loaded).array + (param_2 >> 5);
-  if ((*puVar2 & uVar7) == 0) {
+  uVar6 = 0x80000000 >> ((byte)fileIndex & 0x1f);
+  puVar2 = (outCost->loaded).array + (fileIndex >> 5);
+  if ((*puVar2 & uVar6) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp",
                        0xb2,ASSERT_TYPE_ASSERT,"(outCost.loaded.testBit( fileIndex ))","%s");
   }
-  if (0x1fff < param_2) {
+  if (0x1fff < fileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *puVar2 = *puVar2 & ~uVar7;
-  if (param_1->costRef != (TransientCosts *)0x0) {
-    pTVar4 = param_1->costRef;
-    if (pTVar4->transientCostCount <= param_2) {
+  *puVar2 = *puVar2 & ~uVar6;
+  if (outCost->costRef != (TransientCosts *)0x0) {
+    costRef = outCost->costRef;
+    if (costRef->transientCostCount <= fileIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                          ,0xb9,ASSERT_TYPE_ASSERT,
@@ -486,27 +487,28 @@ void __cdecl TransientCostCalc_Unload(TransientCostCalc *param_1,uint param_2)
                          "fileIndex doesn\'t index costRef.transientCostCount\n\t%i not in [0, %i)")
       ;
     }
-    if (param_1->curCost < (ulonglong)pTVar4->residentPageSizes[param_2] * 0x10000) {
+    if (outCost->curCost < (ulonglong)costRef->residentPageSizes[fileIndex] * 0x10000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                          ,0xbb,ASSERT_TYPE_ASSERT,"(outCost.curCost >= residentCostBytes)","%s");
     }
-    param_1->curCost = param_1->curCost + (ulonglong)pTVar4->residentPageSizes[param_2] * -0x10000;
-    uVar5 = DB_GetPerTransientAdditionalTempCostForPreload();
-    uVar8 = (ulonglong)pTVar4->tempPageSizes[param_2] * 0x10000 + uVar5;
-    if (param_1->curTempCost < uVar8) {
+    outCost->curCost =
+         outCost->curCost + (ulonglong)costRef->residentPageSizes[fileIndex] * -0x10000;
+    uVar4 = DB_GetPerTransientAdditionalTempCostForPreload();
+    uVar7 = (ulonglong)costRef->tempPageSizes[fileIndex] * 0x10000 + uVar4;
+    if (outCost->curTempCost < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                          ,0xbf,ASSERT_TYPE_ASSERT,"(outCost.curTempCost >= tempCostBytes)","%s");
     }
-    param_1->curTempCost = param_1->curTempCost - uVar8;
-    pSVar6 = TransientCostCalc_GetContentSet(pTVar4);
-    lVar9 = 0;
-    if (pSVar6->contentCounts[param_2] != 0) {
-      uVar8 = (ulonglong)pSVar6->contentCounts[param_2];
+    outCost->curTempCost = outCost->curTempCost - uVar7;
+    pSVar5 = TransientCostCalc_GetContentSet(costRef);
+    lVar8 = 0;
+    if (pSVar5->contentCounts[fileIndex] != 0) {
+      uVar7 = (ulonglong)pSVar5->contentCounts[fileIndex];
       do {
-        uVar3 = *(ushort *)(lVar9 + (longlong)pSVar6->contents[param_2].contents);
-        if (pTVar4->streamingItemCount <= (uint)uVar3) {
+        uVar3 = *(ushort *)(lVar8 + (longlong)pSVar5->contents[fileIndex].contents);
+        if (costRef->streamingItemCount <= (uint)uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                              ,200,ASSERT_TYPE_ASSERT,
@@ -524,28 +526,28 @@ void __cdecl TransientCostCalc_Unload(TransientCostCalc *param_1,uint param_2)
                              "streamItemIndex doesn\'t index ARRAY_COUNT( outCost.usedStreamedAssets )\n\t%i not in [0, %i)"
                             );
         }
-        if (param_1->usedStreamedAssets[uVar3] == 0) {
+        if (outCost->usedStreamedAssets[uVar3] == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                              ,0xcb,ASSERT_TYPE_ASSERT,
                              "(outCost.usedStreamedAssets[streamItemIndex] > 0)","%s");
         }
-        puVar1 = param_1->usedStreamedAssets + uVar3;
+        puVar1 = outCost->usedStreamedAssets + uVar3;
         *puVar1 = *puVar1 - 1;
         if (*puVar1 == 0) {
-          if (param_1->curCost < (ulonglong)pTVar4->streamingCosts[uVar3].costInBytes) {
+          if (outCost->curCost < (ulonglong)costRef->streamingCosts[uVar3].costInBytes) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transient_cost_calc.cpp"
                                ,0xd1,ASSERT_TYPE_ASSERT,
                                "(outCost.curCost >= costRef.streamingCosts[streamItemIndex].costInBytes)"
                                ,"%s");
           }
-          param_1->curCost = param_1->curCost - (ulonglong)pTVar4->streamingCosts[uVar3].costInBytes
-          ;
+          outCost->curCost =
+               outCost->curCost - (ulonglong)costRef->streamingCosts[uVar3].costInBytes;
         }
-        lVar9 = lVar9 + 2;
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
+        lVar8 = lVar8 + 2;
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
     }
     return;
   }
@@ -557,12 +559,12 @@ void __cdecl TransientCostCalc_Unload(TransientCostCalc *param_1,uint param_2)
 
 // 140497D50  TransientCostCalc_GetCurCost  (database/db_transient_cost_calc.cpp:217)
 
-ulong64 __cdecl TransientCostCalc_GetCurCost(TransientCostCalc *param_1,bool param_2)
+ulong64 __cdecl TransientCostCalc_GetCurCost(TransientCostCalc *cost,bool isPreloading)
 
 {
-  if (param_2) {
-    return param_1->curTempCost + param_1->curCost;
+  if (isPreloading) {
+    return cost->curTempCost + cost->curCost;
   }
-  return param_1->curCost;
+  return cost->curCost;
 }
 

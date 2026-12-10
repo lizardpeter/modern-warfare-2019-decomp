@@ -60,7 +60,7 @@ ViewMotionSpring * __thiscall ViewMotionSpring::ViewMotionSpring(ViewMotionSprin
 // global g_0010 1564c4550 HighGlobal float4 (16)
 // global g_0001 1564c4470 HighGlobal float4 (16)
 
-void __thiscall ViewMotionSpring::Reset(ViewMotionSpring *this,float4 *param_1)
+void __thiscall ViewMotionSpring::Reset(ViewMotionSpring *this,float4 *playerOrigin)
 
 {
   ulong64 uVar1;
@@ -75,8 +75,8 @@ void __thiscall ViewMotionSpring::Reset(ViewMotionSpring *this,float4 *param_1)
   this->anchorPos = (float4)auVar3._0_16_;
   this->anchorVelocitySmooth = (float4)auVar3._16_16_;
   this->unlockTime = 0;
-  uVar1 = (param_1->v).m128_u64[1];
-  (this->prevPsOrigin).v.m128_u64[0] = (param_1->v).m128_u64[0];
+  uVar1 = (playerOrigin->v).m128_u64[1];
+  (this->prevPsOrigin).v.m128_u64[0] = (playerOrigin->v).m128_u64[0];
   (this->prevPsOrigin).v.m128_u64[1] = uVar1;
   auVar3 = ZEXT1632(auVar2);
   this->velocitySmoothingSec = (float4)auVar3._0_16_;
@@ -109,191 +109,203 @@ void __thiscall ViewMotionSpring::Reset(ViewMotionSpring *this,float4 *param_1)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __cdecl
-CG_ViewMotion_IntegrateSpring(int param_1,float4 *param_2,float4 *param_3,ViewMotionSpring *param_4)
+CG_ViewMotion_IntegrateSpring
+          (int serverTime,float4 *frametime4,float4 *anchorVelocityLocal,
+          ViewMotionSpring *springData)
 
 {
-  float4 *pfVar1;
-  float4 *pfVar2;
-  undefined1 auVar3 [16];
-  bool bVar4;
-  float fVar5;
-  float fVar6;
-  int iVar7;
+  float4 *anchorPos;
+  float4 *inOutMassVelocity;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  float fVar3;
+  float fVar4;
+  int iVar5;
+  undefined1 auVar6 [16];
+  __m128 _Var7;
   undefined1 auVar8 [16];
-  __m128 _Var9;
-  undefined1 auVar10 [16];
   undefined1 extraout_var [60];
+  undefined1 auVar9 [16];
+  __m128 _Var10;
   undefined1 auVar11 [16];
-  __m128 _Var12;
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
+  undefined1 auVar16 [64];
+  undefined1 auVar17 [64];
   undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  float fVar21;
+  float fVar19;
   undefined1 auStackY_e8 [32];
   __m128 local_98;
   __m128 local_88;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
-  fVar21 = (param_2->v).m128_f32[0];
-  if (fVar21 < 1e-06) {
+  fVar19 = (frametime4->v).m128_f32[0];
+  if (fVar19 < 1e-06) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"( 1.0E-6 ) <= ( frametime )","%s <= %s\n\t%g, %g");
   }
-  if (param_4->isInitialized == false) {
+  if (springData->isInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"(springData.isInitialized)","%s");
   }
-  auVar3 = *(undefined1 (*) [16])(param_4->anchorVelocitySmooth).v.m128_f32;
-  auVar20 = ZEXT464(0x3f800000);
-  auVar10 = vshufps_avx(ZEXT416((uint)(1.0 / fVar21)),ZEXT416((uint)(1.0 / fVar21)),0);
-  auVar16._0_4_ = auVar10._0_4_ * (param_4->velocitySmoothingSec).v.m128_f32[0];
-  auVar16._4_4_ = auVar10._4_4_ * (param_4->velocitySmoothingSec).v.m128_f32[1];
-  auVar16._8_4_ = auVar10._8_4_ * (param_4->velocitySmoothingSec).v.m128_f32[2];
-  auVar16._12_4_ = auVar10._12_4_ * (param_4->velocitySmoothingSec).v.m128_f32[3];
-  auVar10 = vrcpps_avx(auVar16);
-  auVar8._0_4_ = auVar10._0_4_ * auVar3._0_4_;
-  auVar8._4_4_ = auVar10._4_4_ * auVar3._4_4_;
-  auVar8._8_4_ = auVar10._8_4_ * auVar3._8_4_;
-  auVar8._12_4_ = auVar10._12_4_ * auVar3._12_4_;
-  auVar3 = vsubps_avx(auVar3,auVar8);
-  auVar14._0_4_ = auVar10._0_4_ * (param_3->v).m128_f32[0] + auVar3._0_4_;
-  auVar14._4_4_ = auVar10._4_4_ * (param_3->v).m128_f32[1] + auVar3._4_4_;
-  auVar14._8_4_ = auVar10._8_4_ * (param_3->v).m128_f32[2] + auVar3._8_4_;
-  auVar14._12_4_ = auVar10._12_4_ * (param_3->v).m128_f32[3] + auVar3._12_4_;
-  auVar3 = vcmpps_avx(auVar16,(undefined1  [16])g_one.v,2);
-  _Var12.m128_f32 = (float  [4])vblendvps_avx(auVar14,param_3->v,auVar3);
-  auVar3 = vcmpps_avx((undefined1  [16])_Var12,(undefined1  [16])_Var12,4);
-  iVar7 = vmovmskps_avx(auVar3);
-  (param_4->anchorVelocitySmooth).v = _Var12;
-  if (iVar7 != 0) {
+  auVar1 = *(undefined1 (*) [16])(springData->anchorVelocitySmooth).v.m128_f32;
+  auVar18 = ZEXT464(0x3f800000);
+  auVar8 = vshufps_avx(ZEXT416((uint)(1.0 / fVar19)),ZEXT416((uint)(1.0 / fVar19)),0);
+  auVar14._0_4_ = auVar8._0_4_ * (springData->velocitySmoothingSec).v.m128_f32[0];
+  auVar14._4_4_ = auVar8._4_4_ * (springData->velocitySmoothingSec).v.m128_f32[1];
+  auVar14._8_4_ = auVar8._8_4_ * (springData->velocitySmoothingSec).v.m128_f32[2];
+  auVar14._12_4_ = auVar8._12_4_ * (springData->velocitySmoothingSec).v.m128_f32[3];
+  auVar8 = vrcpps_avx(auVar14);
+  auVar6._0_4_ = auVar8._0_4_ * auVar1._0_4_;
+  auVar6._4_4_ = auVar8._4_4_ * auVar1._4_4_;
+  auVar6._8_4_ = auVar8._8_4_ * auVar1._8_4_;
+  auVar6._12_4_ = auVar8._12_4_ * auVar1._12_4_;
+  auVar1 = vsubps_avx(auVar1,auVar6);
+  auVar12._0_4_ = auVar8._0_4_ * (anchorVelocityLocal->v).m128_f32[0] + auVar1._0_4_;
+  auVar12._4_4_ = auVar8._4_4_ * (anchorVelocityLocal->v).m128_f32[1] + auVar1._4_4_;
+  auVar12._8_4_ = auVar8._8_4_ * (anchorVelocityLocal->v).m128_f32[2] + auVar1._8_4_;
+  auVar12._12_4_ = auVar8._12_4_ * (anchorVelocityLocal->v).m128_f32[3] + auVar1._12_4_;
+  auVar1 = vcmpps_avx(auVar14,(undefined1  [16])g_one.v,2);
+  _Var10.m128_f32 = (float  [4])vblendvps_avx(auVar12,anchorVelocityLocal->v,auVar1);
+  auVar1 = vcmpps_avx((undefined1  [16])_Var10,(undefined1  [16])_Var10,4);
+  iVar5 = vmovmskps_avx(auVar1);
+  (springData->anchorVelocitySmooth).v = _Var10;
+  if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x5a,
                        ASSERT_TYPE_SANITY,"( !Float4IsNaN( springData.anchorVelocitySmooth ) )","%s"
                       );
   }
   local_98._0_4_ =
-       (param_4->velocityScale).v.m128_f32[0] * (param_4->anchorVelocitySmooth).v.m128_f32[0];
+       (springData->velocityScale).v.m128_f32[0] * (springData->anchorVelocitySmooth).v.m128_f32[0];
   local_98._4_4_ =
-       (param_4->velocityScale).v.m128_f32[1] * (param_4->anchorVelocitySmooth).v.m128_f32[1];
+       (springData->velocityScale).v.m128_f32[1] * (springData->anchorVelocitySmooth).v.m128_f32[1];
   local_98._8_4_ =
-       (param_4->velocityScale).v.m128_f32[2] * (param_4->anchorVelocitySmooth).v.m128_f32[2];
+       (springData->velocityScale).v.m128_f32[2] * (springData->anchorVelocitySmooth).v.m128_f32[2];
   local_98._12_4_ =
-       (param_4->velocityScale).v.m128_f32[3] * (param_4->anchorVelocitySmooth).v.m128_f32[3];
-  auVar19 = ZEXT1664((undefined1  [16])local_98);
-  if ((param_4->isLockingSpring == false) ||
-     (param_1 < param_4->unlockTime + unlockDurationBlendOutMs + unlockDurationMs)) {
-    auVar3 = vsubps_avx((undefined1  [16])(param_4->massPos).v,
-                        (undefined1  [16])(param_4->anchorPos).v);
-    auVar10._0_4_ = auVar3._0_4_ * auVar3._0_4_;
-    auVar10._4_4_ = auVar3._4_4_ * auVar3._4_4_;
-    auVar10._8_4_ = auVar3._8_4_ * auVar3._8_4_;
-    auVar10._12_4_ = auVar3._12_4_ * auVar3._12_4_;
-    auVar3 = vinsertps_avx(auVar10,auVar10,8);
-    auVar3 = vhaddps_avx(auVar3,auVar3);
-    auVar3 = vhaddps_avx(auVar3,auVar3);
-    if (auVar3._0_4_ < springRestingThreshold) {
-      auVar3 = vsubps_avx((undefined1  [16])(param_4->massVelocity).v,(undefined1  [16])local_98);
-      auVar11._0_4_ = auVar3._0_4_ * auVar3._0_4_;
-      auVar11._4_4_ = auVar3._4_4_ * auVar3._4_4_;
-      auVar11._8_4_ = auVar3._8_4_ * auVar3._8_4_;
-      auVar11._12_4_ = auVar3._12_4_ * auVar3._12_4_;
-      auVar3 = vinsertps_avx(auVar11,auVar11,8);
-      auVar3 = vhaddps_avx(auVar3,auVar3);
-      auVar3 = vhaddps_avx(auVar3,auVar3);
-      if (auVar3._0_4_ < springRestingThreshold) goto LAB_141dac4ba;
+       (springData->velocityScale).v.m128_f32[3] * (springData->anchorVelocitySmooth).v.m128_f32[3];
+  auVar17 = ZEXT1664((undefined1  [16])local_98);
+  if ((springData->isLockingSpring == false) ||
+     (serverTime < springData->unlockTime + unlockDurationBlendOutMs + unlockDurationMs)) {
+    auVar1 = vsubps_avx((undefined1  [16])(springData->massPos).v,
+                        (undefined1  [16])(springData->anchorPos).v);
+    auVar8._0_4_ = auVar1._0_4_ * auVar1._0_4_;
+    auVar8._4_4_ = auVar1._4_4_ * auVar1._4_4_;
+    auVar8._8_4_ = auVar1._8_4_ * auVar1._8_4_;
+    auVar8._12_4_ = auVar1._12_4_ * auVar1._12_4_;
+    auVar1 = vinsertps_avx(auVar8,auVar8,8);
+    auVar1 = vhaddps_avx(auVar1,auVar1);
+    auVar1 = vhaddps_avx(auVar1,auVar1);
+    if (auVar1._0_4_ < springRestingThreshold) {
+      auVar1 = vsubps_avx((undefined1  [16])(springData->massVelocity).v,(undefined1  [16])local_98)
+      ;
+      auVar9._0_4_ = auVar1._0_4_ * auVar1._0_4_;
+      auVar9._4_4_ = auVar1._4_4_ * auVar1._4_4_;
+      auVar9._8_4_ = auVar1._8_4_ * auVar1._8_4_;
+      auVar9._12_4_ = auVar1._12_4_ * auVar1._12_4_;
+      auVar1 = vinsertps_avx(auVar9,auVar9,8);
+      auVar1 = vhaddps_avx(auVar1,auVar1);
+      auVar1 = vhaddps_avx(auVar1,auVar1);
+      if (auVar1._0_4_ < springRestingThreshold) goto LAB_141dac4ba;
     }
-    pfVar1 = &param_4->anchorPos;
-    _Var12._0_4_ = local_98._0_4_ * (param_2->v).m128_f32[0] + (pfVar1->v).m128_f32[0];
-    _Var12._4_4_ = local_98._4_4_ * (param_2->v).m128_f32[1] + (param_4->anchorPos).v.m128_f32[1];
-    _Var12._8_4_ = local_98._8_4_ * (param_2->v).m128_f32[2] + (param_4->anchorPos).v.m128_f32[2];
-    _Var12._12_4_ = local_98._12_4_ * (param_2->v).m128_f32[3] + (param_4->anchorPos).v.m128_f32[3];
-    auVar3 = vcmpps_avx((undefined1  [16])_Var12,(undefined1  [16])_Var12,4);
-    iVar7 = vmovmskps_avx(auVar3);
-    pfVar1->v = _Var12;
-    if (iVar7 != 0) {
+    anchorPos = &springData->anchorPos;
+    _Var10._0_4_ = local_98._0_4_ * (frametime4->v).m128_f32[0] + (anchorPos->v).m128_f32[0];
+    _Var10._4_4_ = local_98._4_4_ * (frametime4->v).m128_f32[1] +
+                   (springData->anchorPos).v.m128_f32[1];
+    _Var10._8_4_ = local_98._8_4_ * (frametime4->v).m128_f32[2] +
+                   (springData->anchorPos).v.m128_f32[2];
+    _Var10._12_4_ =
+         local_98._12_4_ * (frametime4->v).m128_f32[3] + (springData->anchorPos).v.m128_f32[3];
+    auVar1 = vcmpps_avx((undefined1  [16])_Var10,(undefined1  [16])_Var10,4);
+    iVar5 = vmovmskps_avx(auVar1);
+    anchorPos->v = _Var10;
+    if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x7f,
                          ASSERT_TYPE_SANITY,"( !Float4IsNaN( springData.anchorPos ) )","%s");
     }
-    auVar18 = ZEXT1664((undefined1  [16])___xmm_3f8000003f8000003f8000003f800000);
-    pfVar2 = &param_4->massVelocity;
+    auVar16 = ZEXT1664((undefined1  [16])___xmm_3f8000003f8000003f8000003f800000);
+    inOutMassVelocity = &springData->massVelocity;
     local_88 = ___xmm_3f8000003f8000003f8000003f800000;
     Float4IntegrateDampedSpring
-              (param_2,(float4 *)&local_88,&param_4->springConstant,&param_4->dampingConstant,pfVar1
-               ,(float4 *)&local_98,&param_4->massPos,pfVar2);
-    auVar8 = auVar19._0_16_;
-    auVar10 = auVar20._0_16_;
-    auVar3 = vsubps_avx((undefined1  [16])(param_4->massPos).v,
-                        (undefined1  [16])*(float (*) [4])&pfVar1->v);
-    auVar15._0_4_ = (uint)auVar3._0_4_ & g_negativeZero.v._0_4_;
-    auVar15._4_4_ = (uint)auVar3._4_4_ & g_negativeZero.v._4_4_;
-    auVar15._8_4_ = (uint)auVar3._8_4_ & g_negativeZero.v._8_4_;
-    auVar15._12_4_ = (uint)auVar3._12_4_ & g_negativeZero.v._12_4_;
-    iVar7 = unlockDurationMs + param_4->unlockTime;
-    bVar4 = param_4->isLockingSpring;
-    auVar15 = auVar15 | auVar18._0_16_;
-    auVar17._0_4_ = auVar15._0_4_ * auVar3._0_4_;
-    auVar17._4_4_ = auVar15._4_4_ * auVar3._4_4_;
-    auVar17._8_4_ = auVar15._8_4_ * auVar3._8_4_;
-    auVar17._12_4_ = auVar15._12_4_ * auVar3._12_4_;
-    auVar13._0_4_ = auVar15._0_4_ * (param_4->maxOffset).v.m128_f32[0] + (pfVar1->v).m128_f32[0];
-    auVar13._4_4_ =
-         auVar15._4_4_ * (param_4->maxOffset).v.m128_f32[1] + (param_4->anchorPos).v.m128_f32[1];
-    auVar13._8_4_ =
-         auVar15._8_4_ * (param_4->maxOffset).v.m128_f32[2] + (param_4->anchorPos).v.m128_f32[2];
-    auVar13._12_4_ =
-         auVar15._12_4_ * (param_4->maxOffset).v.m128_f32[3] + (param_4->anchorPos).v.m128_f32[3];
-    auVar3 = vcmpps_avx((undefined1  [16])(param_4->maxOffset).v,auVar17,2);
-    _Var12.m128_f32 = (float  [4])vblendvps_avx((param_4->massPos).v,auVar13,auVar3);
-    (param_4->massPos).v = _Var12;
-    if ((bVar4 != false) && (iVar7 < param_1)) {
-      fVar5 = (float)((unlockDurationBlendOutMs - param_1) + iVar7) * 0.001;
-      if (1e-06 < fVar5) {
-        auVar20._0_4_ = I_fclamp(fVar21 / fVar5,0.0,auVar20._0_4_);
-        auVar8 = auVar19._0_16_;
-        auVar20._4_60_ = extraout_var;
-        auVar10 = auVar20._0_16_;
+              (frametime4,(float4 *)&local_88,&springData->springConstant,
+               &springData->dampingConstant,anchorPos,(float4 *)&local_98,&springData->massPos,
+               inOutMassVelocity);
+    auVar6 = auVar17._0_16_;
+    auVar8 = auVar18._0_16_;
+    auVar1 = vsubps_avx((undefined1  [16])(springData->massPos).v,
+                        (undefined1  [16])*(float (*) [4])&anchorPos->v);
+    auVar13._0_4_ = (uint)auVar1._0_4_ & g_negativeZero.v._0_4_;
+    auVar13._4_4_ = (uint)auVar1._4_4_ & g_negativeZero.v._4_4_;
+    auVar13._8_4_ = (uint)auVar1._8_4_ & g_negativeZero.v._8_4_;
+    auVar13._12_4_ = (uint)auVar1._12_4_ & g_negativeZero.v._12_4_;
+    iVar5 = unlockDurationMs + springData->unlockTime;
+    bVar2 = springData->isLockingSpring;
+    auVar13 = auVar13 | auVar16._0_16_;
+    auVar15._0_4_ = auVar13._0_4_ * auVar1._0_4_;
+    auVar15._4_4_ = auVar13._4_4_ * auVar1._4_4_;
+    auVar15._8_4_ = auVar13._8_4_ * auVar1._8_4_;
+    auVar15._12_4_ = auVar13._12_4_ * auVar1._12_4_;
+    auVar11._0_4_ =
+         auVar13._0_4_ * (springData->maxOffset).v.m128_f32[0] + (anchorPos->v).m128_f32[0];
+    auVar11._4_4_ =
+         auVar13._4_4_ * (springData->maxOffset).v.m128_f32[1] +
+         (springData->anchorPos).v.m128_f32[1];
+    auVar11._8_4_ =
+         auVar13._8_4_ * (springData->maxOffset).v.m128_f32[2] +
+         (springData->anchorPos).v.m128_f32[2];
+    auVar11._12_4_ =
+         auVar13._12_4_ * (springData->maxOffset).v.m128_f32[3] +
+         (springData->anchorPos).v.m128_f32[3];
+    auVar1 = vcmpps_avx((undefined1  [16])(springData->maxOffset).v,auVar15,2);
+    _Var10.m128_f32 = (float  [4])vblendvps_avx((springData->massPos).v,auVar11,auVar1);
+    (springData->massPos).v = _Var10;
+    if ((bVar2 != false) && (iVar5 < serverTime)) {
+      fVar3 = (float)((unlockDurationBlendOutMs - serverTime) + iVar5) * 0.001;
+      if (1e-06 < fVar3) {
+        auVar18._0_4_ = I_fclamp(fVar19 / fVar3,0.0,auVar18._0_4_);
+        auVar6 = auVar17._0_16_;
+        auVar18._4_60_ = extraout_var;
+        auVar8 = auVar18._0_16_;
       }
-      auVar14 = vsubps_avx((undefined1  [16])*(float (*) [4])&pfVar1->v,
-                           (undefined1  [16])(param_4->massPos).v);
-      auVar3 = vshufps_avx(auVar10,auVar10,0);
-      fVar21 = (param_4->massPos).v.m128_f32[1];
-      fVar5 = (param_4->massPos).v.m128_f32[2];
-      fVar6 = (param_4->massPos).v.m128_f32[3];
-      auVar10 = vsubps_avx(auVar8,(undefined1  [16])pfVar2->v);
-      (param_4->massPos).v.m128_f32[0] =
-           auVar14._0_4_ * auVar3._0_4_ + (param_4->massPos).v.m128_f32[0];
-      (param_4->massPos).v.m128_f32[1] = auVar14._4_4_ * auVar3._4_4_ + fVar21;
-      (param_4->massPos).v.m128_f32[2] = auVar14._8_4_ * auVar3._8_4_ + fVar5;
-      (param_4->massPos).v.m128_f32[3] = auVar14._12_4_ * auVar3._12_4_ + fVar6;
-      fVar21 = (param_4->massVelocity).v.m128_f32[1];
-      fVar5 = (param_4->massVelocity).v.m128_f32[2];
-      fVar6 = (param_4->massVelocity).v.m128_f32[3];
-      (pfVar2->v).m128_f32[0] = auVar10._0_4_ * auVar3._0_4_ + (pfVar2->v).m128_f32[0];
-      (param_4->massVelocity).v.m128_f32[1] = auVar10._4_4_ * auVar3._4_4_ + fVar21;
-      (param_4->massVelocity).v.m128_f32[2] = auVar10._8_4_ * auVar3._8_4_ + fVar5;
-      (param_4->massVelocity).v.m128_f32[3] = auVar10._12_4_ * auVar3._12_4_ + fVar6;
+      auVar12 = vsubps_avx((undefined1  [16])*(float (*) [4])&anchorPos->v,
+                           (undefined1  [16])(springData->massPos).v);
+      auVar1 = vshufps_avx(auVar8,auVar8,0);
+      fVar19 = (springData->massPos).v.m128_f32[1];
+      fVar3 = (springData->massPos).v.m128_f32[2];
+      fVar4 = (springData->massPos).v.m128_f32[3];
+      auVar8 = vsubps_avx(auVar6,(undefined1  [16])inOutMassVelocity->v);
+      (springData->massPos).v.m128_f32[0] =
+           auVar12._0_4_ * auVar1._0_4_ + (springData->massPos).v.m128_f32[0];
+      (springData->massPos).v.m128_f32[1] = auVar12._4_4_ * auVar1._4_4_ + fVar19;
+      (springData->massPos).v.m128_f32[2] = auVar12._8_4_ * auVar1._8_4_ + fVar3;
+      (springData->massPos).v.m128_f32[3] = auVar12._12_4_ * auVar1._12_4_ + fVar4;
+      fVar19 = (springData->massVelocity).v.m128_f32[1];
+      fVar3 = (springData->massVelocity).v.m128_f32[2];
+      fVar4 = (springData->massVelocity).v.m128_f32[3];
+      (inOutMassVelocity->v).m128_f32[0] =
+           auVar8._0_4_ * auVar1._0_4_ + (inOutMassVelocity->v).m128_f32[0];
+      (springData->massVelocity).v.m128_f32[1] = auVar8._4_4_ * auVar1._4_4_ + fVar19;
+      (springData->massVelocity).v.m128_f32[2] = auVar8._8_4_ * auVar1._8_4_ + fVar3;
+      (springData->massVelocity).v.m128_f32[3] = auVar8._12_4_ * auVar1._12_4_ + fVar4;
     }
-    _Var12 = (param_4->massPos).v;
-    auVar3 = vcmpps_avx((undefined1  [16])_Var12,(undefined1  [16])_Var12,4);
-    iVar7 = vmovmskps_avx(auVar3);
-    if (iVar7 != 0) {
+    _Var10 = (springData->massPos).v;
+    auVar1 = vcmpps_avx((undefined1  [16])_Var10,(undefined1  [16])_Var10,4);
+    iVar5 = vmovmskps_avx(auVar1);
+    if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0xa1,
                          ASSERT_TYPE_SANITY,"( !Float4IsNaN( springData.massPos ) )","%s");
     }
-    auVar3 = vcmpps_avx((undefined1  [16])*(float (*) [4])&pfVar2->v,
-                        (undefined1  [16])*(float (*) [4])&pfVar2->v,4);
-    iVar7 = vmovmskps_avx(auVar3);
-    if (iVar7 != 0) {
+    auVar1 = vcmpps_avx((undefined1  [16])*(float (*) [4])&inOutMassVelocity->v,
+                        (undefined1  [16])*(float (*) [4])&inOutMassVelocity->v,4);
+    iVar5 = vmovmskps_avx(auVar1);
+    if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0xa2,
                          ASSERT_TYPE_SANITY,"( !Float4IsNaN( springData.massVelocity ) )","%s");
@@ -301,11 +313,11 @@ CG_ViewMotion_IntegrateSpring(int param_1,float4 *param_2,float4 *param_3,ViewMo
   }
   else {
 LAB_141dac4ba:
-    _Var9._0_12_ = ZEXT812(0);
-    _Var9.m128_f32[3] = 0.0;
-    (param_4->massPos).v = _Var9;
-    (param_4->anchorPos).v = _Var9;
-    (param_4->massVelocity).v = local_98;
+    _Var7._0_12_ = ZEXT812(0);
+    _Var7.m128_f32[3] = 0.0;
+    (springData->massPos).v = _Var7;
+    (springData->anchorPos).v = _Var7;
+    (springData->massVelocity).v = local_98;
   }
   return;
 }
@@ -346,7 +358,7 @@ LAB_141dac4ba:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_ViewMotion_CheckSpringTeleport(cg_t *param_1,float4 *param_2,ViewMotionSpring *param_3)
+CG_ViewMotion_CheckSpringTeleport(cg_t *cgameGlob,float4 *curPsOrigin,ViewMotionSpring *spring)
 
 {
   ulong64 uVar1;
@@ -359,10 +371,11 @@ CG_ViewMotion_CheckSpringTeleport(cg_t *param_1,float4 *param_2,ViewMotionSpring
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_38;
-  bVar3 = param_3->isInitialized == false | param_1->playerTeleported;
-  bVar2 = BG_IsInAir(&param_1->predictedPlayerState,false);
+  bVar3 = spring->isInitialized == false | cgameGlob->playerTeleported;
+  bVar2 = BG_IsInAir(&cgameGlob->predictedPlayerState,false);
   if (!bVar2) {
-    auVar4 = vsubps_avx((undefined1  [16])param_2->v,(undefined1  [16])(param_3->prevPsOrigin).v);
+    auVar4 = vsubps_avx((undefined1  [16])curPsOrigin->v,(undefined1  [16])(spring->prevPsOrigin).v)
+    ;
     auVar6._0_4_ = auVar4._0_4_ * auVar4._0_4_;
     auVar6._4_4_ = auVar4._4_4_ * auVar4._4_4_;
     auVar6._8_4_ = auVar4._8_4_ * auVar4._8_4_;
@@ -375,29 +388,29 @@ CG_ViewMotion_CheckSpringTeleport(cg_t *param_1,float4 *param_2,ViewMotionSpring
     auVar4._0_12_ = ZEXT812(0);
     auVar4._12_4_ = 0;
     auVar5 = ZEXT1632(auVar4);
-    param_3->massPos = (float4)auVar5._0_16_;
-    param_3->massVelocity = (float4)auVar5._16_16_;
-    param_3->anchorPos = (float4)auVar5._0_16_;
-    param_3->anchorVelocitySmooth = (float4)auVar5._16_16_;
-    param_3->unlockTime = 0;
-    uVar1 = (param_2->v).m128_u64[1];
-    (param_3->prevPsOrigin).v.m128_u64[0] = (param_2->v).m128_u64[0];
-    (param_3->prevPsOrigin).v.m128_u64[1] = uVar1;
+    spring->massPos = (float4)auVar5._0_16_;
+    spring->massVelocity = (float4)auVar5._16_16_;
+    spring->anchorPos = (float4)auVar5._0_16_;
+    spring->anchorVelocitySmooth = (float4)auVar5._16_16_;
+    spring->unlockTime = 0;
+    uVar1 = (curPsOrigin->v).m128_u64[1];
+    (spring->prevPsOrigin).v.m128_u64[0] = (curPsOrigin->v).m128_u64[0];
+    (spring->prevPsOrigin).v.m128_u64[1] = uVar1;
     auVar5 = ZEXT1632(auVar4);
-    param_3->velocitySmoothingSec = (float4)auVar5._0_16_;
-    param_3->velocityScale = (float4)auVar5._16_16_;
-    param_3->springConstant = (float4)auVar5._0_16_;
-    param_3->dampingConstant = (float4)auVar5._16_16_;
-    *(undefined1 (*) [16])(param_3->maxOffset).v.m128_f32 = auVar4;
-    param_3->isLockingSpring = false;
-    param_3->motionIndex = 0x1f;
-    param_3->motionIndexBlendTime = 0;
-    param_3->motionIndexBlendDuration = 0;
-    *(__m128 *)&param_3->offsetAngles = g_1000.v;
-    *(__m128 *)&(param_3->offsetAngles)._padding_ = g_0100.v;
-    *(__m128 *)&(param_3->offsetAngles)._padding_ = g_0010.v;
-    (param_3->offsetAngles).w.v = g_0001.v;
-    param_3->isInitialized = true;
+    spring->velocitySmoothingSec = (float4)auVar5._0_16_;
+    spring->velocityScale = (float4)auVar5._16_16_;
+    spring->springConstant = (float4)auVar5._0_16_;
+    spring->dampingConstant = (float4)auVar5._16_16_;
+    *(undefined1 (*) [16])(spring->maxOffset).v.m128_f32 = auVar4;
+    spring->isLockingSpring = false;
+    spring->motionIndex = 0x1f;
+    spring->motionIndexBlendTime = 0;
+    spring->motionIndexBlendDuration = 0;
+    *(__m128 *)&spring->offsetAngles = g_1000.v;
+    *(__m128 *)&(spring->offsetAngles)._padding_ = g_0100.v;
+    *(__m128 *)&(spring->offsetAngles)._padding_ = g_0010.v;
+    (spring->offsetAngles).w.v = g_0001.v;
+    spring->isInitialized = true;
   }
   return;
 }
@@ -438,7 +451,7 @@ CG_ViewMotion_CheckSpringTeleport(cg_t *param_1,float4 *param_2,ViewMotionSpring
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_ViewMotion_UpdateSpringControls(cg_t *param_1,bool param_2,ViewMotionSpring *param_3)
+CG_ViewMotion_UpdateSpringControls(cg_t *cgameGlob,bool isCameraSpring,ViewMotionSpring *spring)
 
 {
   undefined1 auVar1 [16];
@@ -496,19 +509,19 @@ CG_ViewMotion_UpdateSpringControls(cg_t *param_1,bool param_2,ViewMotionSpring *
   undefined1 extraout_var [60];
   
   iVar15 = 0;
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"( cgameGlob ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
   pCVar16 = BG_Suit_GetCinematicMotionDef
-                      (&param_1->predictedPlayerState,
-                       (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum]);
+                      (&cgameGlob->predictedPlayerState,
+                       (BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum]);
   uVar19 = 0;
   if (pCVar16 != (CinematicMotionDef *)0x0) {
     do {
@@ -518,10 +531,10 @@ CG_ViewMotion_UpdateSpringControls(cg_t *param_1,bool param_2,ViewMotionSpring *
   }
   uVar19 = 0x1f;
 LAB_141dadb41:
-  pCVar17 = CG_Skydive_GetCinematicMotionDef(param_1->localClientNum,&param_1->predictedPlayerState)
-  ;
+  pCVar17 = CG_Skydive_GetCinematicMotionDef
+                      (cgameGlob->localClientNum,&cgameGlob->predictedPlayerState);
   if (pCVar17 == (CinematicMotionDef *)0x0) {
-    uVar18 = (param_1->predictedPlayerState).cinematicMotionOverride;
+    uVar18 = (cgameGlob->predictedPlayerState).cinematicMotionOverride;
     pCVar17 = pCVar16;
     if (uVar18 != 0x1f) {
       uVar19 = (ulonglong)uVar18;
@@ -570,10 +583,10 @@ LAB_141dadc3c:
                        "%s\n\tAttempting to locate a Cinematic Motion asset def by index, but NetConstStrings have not yet been processed for this asset."
                       );
   }
-  uVar4 = param_3->motionIndex;
+  uVar4 = spring->motionIndex;
   if (uVar18 != uVar4) {
-    param_3->motionIndex = uVar18;
-    param_3->motionIndexBlendTime = param_1->time;
+    spring->motionIndex = uVar18;
+    spring->motionIndexBlendTime = cgameGlob->time;
     pdVar12 = DCONST_DVARMPINT_cg_viewmotion_spring_blendDurationMs;
     if (uVar4 != 0x1f) {
       if (DCONST_DVARMPINT_cg_viewmotion_spring_blendDurationMs == (dvar_t *)0x0) {
@@ -585,7 +598,7 @@ LAB_141dadc3c:
       Dvar_CheckFrontendServerThread(DCONST_DVARMPINT_cg_viewmotion_spring_blendDurationMs);
       iVar15 = (pdVar12->current).integer;
     }
-    param_3->motionIndexBlendDuration = iVar15;
+    spring->motionIndexBlendDuration = iVar15;
   }
   fVar13.v = g_0001.v;
   auVar42 = ZEXT1664((undefined1  [16])g_1000.v);
@@ -601,7 +614,7 @@ LAB_141dadc3c:
   _Stack_f8 = g_0100.v;
   local_e8 = g_0010.v;
   if (pCVar17 != (CinematicMotionDef *)0x0) {
-    if (param_2) {
+    if (isCameraSpring) {
       auVar21._4_8_ = local_c8._4_8_;
       auVar21._0_4_ = (pCVar17->camera_spring_velocitySmoothingSec).v[0];
       auVar21._12_4_ = 0;
@@ -640,7 +653,7 @@ LAB_141dadc3c:
       auVar22 = vinsertps_avx(auVar37,ZEXT416((uint)(pCVar17->camera_spring_maxOffset).v[1]),0x10);
       auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)(pCVar17->camera_spring_maxOffset).v[2]),0x20);
       auVar40 = ZEXT1664(auVar22);
-      bVar14 = BG_IsPlayerLinked(&param_1->predictedPlayerState);
+      bVar14 = BG_IsPlayerLinked(&cgameGlob->predictedPlayerState);
       bVar14 = !bVar14;
     }
     else {
@@ -722,14 +735,14 @@ LAB_141dadc3c:
   _Var31 = auVar32._0_16_;
   _Var27 = auVar28._0_16_;
   _Var23 = auVar24._0_16_;
-  iVar15 = param_3->motionIndexBlendDuration + param_3->motionIndexBlendTime;
-  if (param_1->time < iVar15) {
-    iVar15 = iVar15 - param_1->time;
+  iVar15 = spring->motionIndexBlendDuration + spring->motionIndexBlendTime;
+  if (cgameGlob->time < iVar15) {
+    iVar15 = iVar15 - cgameGlob->time;
     if (iVar15 < 1) {
       auVar34 = SUB6416(ZEXT464(0x3f800000),0);
     }
     else {
-      auVar20._0_4_ = I_fclamp((float)param_1->frametime / (float)iVar15,0.0,1.0);
+      auVar20._0_4_ = I_fclamp((float)cgameGlob->frametime / (float)iVar15,0.0,1.0);
       auVar30 = auVar46._0_16_;
       auVar26 = auVar44._0_16_;
       auVar22 = auVar42._0_16_;
@@ -741,97 +754,97 @@ LAB_141dadc3c:
       auVar20._4_60_ = extraout_var;
       auVar34 = auVar20._0_16_;
     }
-    auVar38 = vsubps_avx((undefined1  [16])_Var23,
-                         (undefined1  [16])(param_3->velocitySmoothingSec).v);
+    auVar38 = vsubps_avx((undefined1  [16])_Var23,(undefined1  [16])(spring->velocitySmoothingSec).v
+                        );
     auVar34 = vshufps_avx(auVar34,auVar34,0);
     fVar5 = auVar34._0_4_;
     fVar6 = auVar34._4_4_;
     fVar7 = auVar34._8_4_;
     fVar8 = auVar34._12_4_;
-    fVar9 = (param_3->velocitySmoothingSec).v.m128_f32[1];
-    fVar10 = (param_3->velocitySmoothingSec).v.m128_f32[2];
-    fVar11 = (param_3->velocitySmoothingSec).v.m128_f32[3];
-    auVar34 = vsubps_avx((undefined1  [16])_Var27,(undefined1  [16])(param_3->velocityScale).v);
-    (param_3->velocitySmoothingSec).v.m128_f32[0] =
-         auVar38._0_4_ * fVar5 + (param_3->velocitySmoothingSec).v.m128_f32[0];
-    (param_3->velocitySmoothingSec).v.m128_f32[1] = auVar38._4_4_ * fVar6 + fVar9;
-    (param_3->velocitySmoothingSec).v.m128_f32[2] = auVar38._8_4_ * fVar7 + fVar10;
-    (param_3->velocitySmoothingSec).v.m128_f32[3] = auVar38._12_4_ * fVar8 + fVar11;
-    fVar9 = (param_3->velocityScale).v.m128_f32[1];
-    fVar10 = (param_3->velocityScale).v.m128_f32[2];
-    fVar11 = (param_3->velocityScale).v.m128_f32[3];
-    auVar38 = vsubps_avx((undefined1  [16])_Var31,(undefined1  [16])(param_3->springConstant).v);
-    (param_3->velocityScale).v.m128_f32[0] =
-         auVar34._0_4_ * fVar5 + (param_3->velocityScale).v.m128_f32[0];
-    (param_3->velocityScale).v.m128_f32[1] = auVar34._4_4_ * fVar6 + fVar9;
-    (param_3->velocityScale).v.m128_f32[2] = auVar34._8_4_ * fVar7 + fVar10;
-    (param_3->velocityScale).v.m128_f32[3] = auVar34._12_4_ * fVar8 + fVar11;
-    fVar9 = (param_3->springConstant).v.m128_f32[1];
-    fVar10 = (param_3->springConstant).v.m128_f32[2];
-    fVar11 = (param_3->springConstant).v.m128_f32[3];
-    (param_3->springConstant).v.m128_f32[0] =
-         auVar38._0_4_ * fVar5 + (param_3->springConstant).v.m128_f32[0];
-    (param_3->springConstant).v.m128_f32[1] = auVar38._4_4_ * fVar6 + fVar9;
-    (param_3->springConstant).v.m128_f32[2] = auVar38._8_4_ * fVar7 + fVar10;
-    (param_3->springConstant).v.m128_f32[3] = auVar38._12_4_ * fVar8 + fVar11;
-    auVar34 = *(undefined1 (*) [16])(param_3->dampingConstant).v.m128_f32;
+    fVar9 = (spring->velocitySmoothingSec).v.m128_f32[1];
+    fVar10 = (spring->velocitySmoothingSec).v.m128_f32[2];
+    fVar11 = (spring->velocitySmoothingSec).v.m128_f32[3];
+    auVar34 = vsubps_avx((undefined1  [16])_Var27,(undefined1  [16])(spring->velocityScale).v);
+    (spring->velocitySmoothingSec).v.m128_f32[0] =
+         auVar38._0_4_ * fVar5 + (spring->velocitySmoothingSec).v.m128_f32[0];
+    (spring->velocitySmoothingSec).v.m128_f32[1] = auVar38._4_4_ * fVar6 + fVar9;
+    (spring->velocitySmoothingSec).v.m128_f32[2] = auVar38._8_4_ * fVar7 + fVar10;
+    (spring->velocitySmoothingSec).v.m128_f32[3] = auVar38._12_4_ * fVar8 + fVar11;
+    fVar9 = (spring->velocityScale).v.m128_f32[1];
+    fVar10 = (spring->velocityScale).v.m128_f32[2];
+    fVar11 = (spring->velocityScale).v.m128_f32[3];
+    auVar38 = vsubps_avx((undefined1  [16])_Var31,(undefined1  [16])(spring->springConstant).v);
+    (spring->velocityScale).v.m128_f32[0] =
+         auVar34._0_4_ * fVar5 + (spring->velocityScale).v.m128_f32[0];
+    (spring->velocityScale).v.m128_f32[1] = auVar34._4_4_ * fVar6 + fVar9;
+    (spring->velocityScale).v.m128_f32[2] = auVar34._8_4_ * fVar7 + fVar10;
+    (spring->velocityScale).v.m128_f32[3] = auVar34._12_4_ * fVar8 + fVar11;
+    fVar9 = (spring->springConstant).v.m128_f32[1];
+    fVar10 = (spring->springConstant).v.m128_f32[2];
+    fVar11 = (spring->springConstant).v.m128_f32[3];
+    (spring->springConstant).v.m128_f32[0] =
+         auVar38._0_4_ * fVar5 + (spring->springConstant).v.m128_f32[0];
+    (spring->springConstant).v.m128_f32[1] = auVar38._4_4_ * fVar6 + fVar9;
+    (spring->springConstant).v.m128_f32[2] = auVar38._8_4_ * fVar7 + fVar10;
+    (spring->springConstant).v.m128_f32[3] = auVar38._12_4_ * fVar8 + fVar11;
+    auVar34 = *(undefined1 (*) [16])(spring->dampingConstant).v.m128_f32;
     auVar38 = vsubps_avx((undefined1  [16])_Var35,auVar34);
-    (param_3->dampingConstant).v.m128_f32[0] = auVar38._0_4_ * fVar5 + auVar34._0_4_;
-    (param_3->dampingConstant).v.m128_f32[1] = auVar38._4_4_ * fVar6 + auVar34._4_4_;
-    (param_3->dampingConstant).v.m128_f32[2] = auVar38._8_4_ * fVar7 + auVar34._8_4_;
-    (param_3->dampingConstant).v.m128_f32[3] = auVar38._12_4_ * fVar8 + auVar34._12_4_;
-    auVar34 = *(undefined1 (*) [16])(param_3->maxOffset).v.m128_f32;
+    (spring->dampingConstant).v.m128_f32[0] = auVar38._0_4_ * fVar5 + auVar34._0_4_;
+    (spring->dampingConstant).v.m128_f32[1] = auVar38._4_4_ * fVar6 + auVar34._4_4_;
+    (spring->dampingConstant).v.m128_f32[2] = auVar38._8_4_ * fVar7 + auVar34._8_4_;
+    (spring->dampingConstant).v.m128_f32[3] = auVar38._12_4_ * fVar8 + auVar34._12_4_;
+    auVar34 = *(undefined1 (*) [16])(spring->maxOffset).v.m128_f32;
     auVar38 = vsubps_avx((undefined1  [16])_Var39,auVar34);
-    (param_3->maxOffset).v.m128_f32[0] = auVar38._0_4_ * fVar5 + auVar34._0_4_;
-    (param_3->maxOffset).v.m128_f32[1] = auVar38._4_4_ * fVar6 + auVar34._4_4_;
-    (param_3->maxOffset).v.m128_f32[2] = auVar38._8_4_ * fVar7 + auVar34._8_4_;
-    (param_3->maxOffset).v.m128_f32[3] = auVar38._12_4_ * fVar8 + auVar34._12_4_;
-    auVar1._0_8_ = (param_3->offsetAngles)._padding_;
-    auVar1._8_8_ = (param_3->offsetAngles)._padding_;
+    (spring->maxOffset).v.m128_f32[0] = auVar38._0_4_ * fVar5 + auVar34._0_4_;
+    (spring->maxOffset).v.m128_f32[1] = auVar38._4_4_ * fVar6 + auVar34._4_4_;
+    (spring->maxOffset).v.m128_f32[2] = auVar38._8_4_ * fVar7 + auVar34._8_4_;
+    (spring->maxOffset).v.m128_f32[3] = auVar38._12_4_ * fVar8 + auVar34._12_4_;
+    auVar1._0_8_ = (spring->offsetAngles)._padding_;
+    auVar1._8_8_ = (spring->offsetAngles)._padding_;
     auVar22 = vsubps_avx(auVar22,auVar1);
-    *(float *)&(param_3->offsetAngles)._padding_ = auVar22._0_4_ * fVar5 + (float)auVar1._0_8_;
-    *(float *)((longlong)&(param_3->offsetAngles)._padding_ + 4) =
+    *(float *)&(spring->offsetAngles)._padding_ = auVar22._0_4_ * fVar5 + (float)auVar1._0_8_;
+    *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4) =
          auVar22._4_4_ * fVar6 + (float)((ulonglong)auVar1._0_8_ >> 0x20);
-    *(float *)&(param_3->offsetAngles)._padding_ = auVar22._8_4_ * fVar7 + (float)auVar1._8_8_;
-    *(float *)((longlong)&(param_3->offsetAngles)._padding_ + 4) =
+    *(float *)&(spring->offsetAngles)._padding_ = auVar22._8_4_ * fVar7 + (float)auVar1._8_8_;
+    *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4) =
          auVar22._12_4_ * fVar8 + (float)((ulonglong)auVar1._8_8_ >> 0x20);
-    auVar2._0_8_ = (param_3->offsetAngles)._padding_;
-    auVar2._8_8_ = (param_3->offsetAngles)._padding_;
+    auVar2._0_8_ = (spring->offsetAngles)._padding_;
+    auVar2._8_8_ = (spring->offsetAngles)._padding_;
     auVar22 = vsubps_avx(auVar26,auVar2);
-    *(float *)&(param_3->offsetAngles)._padding_ = auVar22._0_4_ * fVar5 + (float)auVar2._0_8_;
-    *(float *)((longlong)&(param_3->offsetAngles)._padding_ + 4) =
+    *(float *)&(spring->offsetAngles)._padding_ = auVar22._0_4_ * fVar5 + (float)auVar2._0_8_;
+    *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4) =
          auVar22._4_4_ * fVar6 + (float)((ulonglong)auVar2._0_8_ >> 0x20);
-    *(float *)&(param_3->offsetAngles)._padding_ = auVar22._8_4_ * fVar7 + (float)auVar2._8_8_;
-    *(float *)((longlong)&(param_3->offsetAngles)._padding_ + 4) =
+    *(float *)&(spring->offsetAngles)._padding_ = auVar22._8_4_ * fVar7 + (float)auVar2._8_8_;
+    *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4) =
          auVar22._12_4_ * fVar8 + (float)((ulonglong)auVar2._8_8_ >> 0x20);
-    auVar3._0_8_ = (param_3->offsetAngles)._padding_;
-    auVar3._8_8_ = (param_3->offsetAngles)._padding_;
+    auVar3._0_8_ = (spring->offsetAngles)._padding_;
+    auVar3._8_8_ = (spring->offsetAngles)._padding_;
     auVar22 = vsubps_avx(auVar30,auVar3);
-    *(float *)&(param_3->offsetAngles)._padding_ = auVar22._0_4_ * fVar5 + (float)auVar3._0_8_;
-    *(float *)((longlong)&(param_3->offsetAngles)._padding_ + 4) =
+    *(float *)&(spring->offsetAngles)._padding_ = auVar22._0_4_ * fVar5 + (float)auVar3._0_8_;
+    *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4) =
          auVar22._4_4_ * fVar6 + (float)((ulonglong)auVar3._0_8_ >> 0x20);
-    *(float *)&(param_3->offsetAngles)._padding_ = auVar22._8_4_ * fVar7 + (float)auVar3._8_8_;
-    *(float *)((longlong)&(param_3->offsetAngles)._padding_ + 4) =
+    *(float *)&(spring->offsetAngles)._padding_ = auVar22._8_4_ * fVar7 + (float)auVar3._8_8_;
+    *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4) =
          auVar22._12_4_ * fVar8 + (float)((ulonglong)auVar3._8_8_ >> 0x20);
   }
   else {
     uStack_d8 = fVar13.v._0_8_;
     uStack_d0 = fVar13.v._8_8_;
-    (param_3->offsetAngles)._padding_ = local_108._0_8_;
-    (param_3->offsetAngles)._padding_ = local_108._8_8_;
-    (param_3->offsetAngles)._padding_ = _Stack_f8._0_8_;
-    (param_3->offsetAngles)._padding_ = _Stack_f8._8_8_;
-    (param_3->offsetAngles)._padding_ = local_e8._0_8_;
-    (param_3->offsetAngles)._padding_ = local_e8._8_8_;
-    (param_3->offsetAngles).w.v.m128_u64[0] = uStack_d8;
-    (param_3->offsetAngles).w.v.m128_u64[1] = uStack_d0;
-    (param_3->velocitySmoothingSec).v = _Var23;
-    (param_3->velocityScale).v = _Var27;
-    (param_3->springConstant).v = _Var31;
-    (param_3->dampingConstant).v = _Var35;
-    (param_3->maxOffset).v = _Var39;
+    (spring->offsetAngles)._padding_ = local_108._0_8_;
+    (spring->offsetAngles)._padding_ = local_108._8_8_;
+    (spring->offsetAngles)._padding_ = _Stack_f8._0_8_;
+    (spring->offsetAngles)._padding_ = _Stack_f8._8_8_;
+    (spring->offsetAngles)._padding_ = local_e8._0_8_;
+    (spring->offsetAngles)._padding_ = local_e8._8_8_;
+    (spring->offsetAngles).w.v.m128_u64[0] = uStack_d8;
+    (spring->offsetAngles).w.v.m128_u64[1] = uStack_d0;
+    (spring->velocitySmoothingSec).v = _Var23;
+    (spring->velocityScale).v = _Var27;
+    (spring->springConstant).v = _Var31;
+    (spring->dampingConstant).v = _Var35;
+    (spring->maxOffset).v = _Var39;
   }
-  param_3->isLockingSpring = bVar14;
+  spring->isLockingSpring = bVar14;
   return;
 }
 
@@ -844,16 +857,16 @@ LAB_141dadc3c:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl CG_ViewMotion_Enabled(playerState_s *param_1)
+bool __cdecl CG_ViewMotion_Enabled(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
   bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_1->pm_flags,ACTIVE,5);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,5);
   pdVar1 = DCONST_DVARMPBOOL_cg_viewmotion_spring_enable;
-  if ((bVar2) && (((param_1->mantleState).flags & 0x800U) != 0)) {
+  if ((bVar2) && (((ps->mantleState).flags & 0x800U) != 0)) {
     bVar2 = true;
   }
   else {
@@ -865,8 +878,7 @@ bool __cdecl CG_ViewMotion_Enabled(playerState_s *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_cg_viewmotion_spring_enable);
-  if ((((pdVar1->current).enabled != false) && ((param_1->vehicleAnimState).seat == 0)) && (!bVar2))
-  {
+  if ((((pdVar1->current).enabled != false) && ((ps->vehicleAnimState).seat == 0)) && (!bVar2)) {
     return true;
   }
   return false;
@@ -909,7 +921,7 @@ bool __cdecl CG_ViewMotion_Enabled(playerState_s *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CG_ViewMotion_Update(LocalClientNum_t param_1)
+void __cdecl CG_ViewMotion_Update(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -920,23 +932,23 @@ void __cdecl CG_ViewMotion_Update(LocalClientNum_t param_1)
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   bool bVar8;
-  cg_t *pcVar9;
-  vector3 *__return_storage_ptr__;
-  float4 *pfVar10;
+  cg_t *cgameGlob;
+  vector3 *ps;
+  float4 *pfVar9;
+  undefined1 auVar10 [64];
   undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [32];
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [32];
   undefined1 in_ZMM2 [64];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [16];
   undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
+  undefined1 auVar18 [64];
   undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  undefined1 auVar21 [16];
-  __m128 _Var22;
-  undefined1 auVar23 [64];
+  undefined1 auVar20 [16];
+  __m128 _Var21;
+  undefined1 auVar22 [64];
   undefined1 auStackY_118 [32];
   __m128 local_c8;
   undefined1 local_b8 [8];
@@ -945,133 +957,135 @@ void __cdecl CG_ViewMotion_Update(LocalClientNum_t param_1)
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_118;
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar9 == (cg_t *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"( cgameGlob ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  bVar8 = CG_ViewMotion_Enabled(&pcVar9->predictedPlayerState);
+  bVar8 = CG_ViewMotion_Enabled(&cgameGlob->predictedPlayerState);
   if (!bVar8) {
     return;
   }
-  auVar21._4_8_ = local_b8._4_8_;
-  auVar21._0_4_ = (pcVar9->predictedPlayerState).origin.v[0];
-  auVar21._12_4_ = 0;
-  auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)(pcVar9->predictedPlayerState).origin.v[1]),0x10);
-  _local_b8 = (__m128)vinsertps_avx(auVar21,ZEXT416((uint)(pcVar9->predictedPlayerState).origin.v[2]
-                                                   ),0x20);
-  auVar23 = ZEXT1664((undefined1  [16])_local_b8);
+  auVar20._4_8_ = local_b8._4_8_;
+  auVar20._0_4_ = (cgameGlob->predictedPlayerState).origin.v[0];
+  auVar20._12_4_ = 0;
+  auVar20 = vinsertps_avx(auVar20,ZEXT416((uint)(cgameGlob->predictedPlayerState).origin.v[1]),0x10)
+  ;
+  _local_b8 = (__m128)vinsertps_avx(auVar20,ZEXT416((uint)(cgameGlob->predictedPlayerState).origin.v
+                                                          [2]),0x20);
+  auVar22 = ZEXT1664((undefined1  [16])_local_b8);
   bVar8 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&(pcVar9->predictedPlayerState).otherFlags,ACTIVE,0x1f);
-  _Var22 = auVar23._0_16_;
+          TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,ACTIVE,0x1f);
+  _Var21 = auVar22._0_16_;
   if (!bVar8) {
     bVar8 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&(pcVar9->predictedPlayerState).otherFlags,ACTIVE,0x20);
-    _Var22 = auVar23._0_16_;
+            TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,ACTIVE,0x20);
+    _Var21 = auVar22._0_16_;
     if (!bVar8) {
-      if ((pcVar9->predictedPlayerState).pm_type == 5) {
+      if ((cgameGlob->predictedPlayerState).pm_type == 5) {
         bVar8 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagInternal(&(pcVar9->predictedPlayerState).otherFlags,
+                ::TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,
                                    GameModeFlagValues::ms_mpValue,0x21);
-        _Var22 = auVar23._0_16_;
+        _Var21 = auVar22._0_16_;
         if (!bVar8) goto LAB_141dad74c;
       }
-      CG_ViewMotion_CheckSpringTeleport(pcVar9,(float4 *)local_b8,&pcVar9->viewSpring);
-      CG_ViewMotion_CheckSpringTeleport(pcVar9,(float4 *)local_b8,&pcVar9->viewmodelSpring);
-      CG_ViewMotion_UpdateSpringControls(pcVar9,true,&pcVar9->viewSpring);
-      pfVar10 = (float4 *)0x0;
-      CG_ViewMotion_UpdateSpringControls(pcVar9,false,&pcVar9->viewmodelSpring);
-      if (pcVar9 != (cg_t *)0x0) {
-        __return_storage_ptr__ = (vector3 *)&pcVar9->predictedPlayerState;
-        bVar8 = BG_IsPlayerLinked((playerState_s *)__return_storage_ptr__);
+      CG_ViewMotion_CheckSpringTeleport(cgameGlob,(float4 *)local_b8,&cgameGlob->viewSpring);
+      CG_ViewMotion_CheckSpringTeleport(cgameGlob,(float4 *)local_b8,&cgameGlob->viewmodelSpring);
+      CG_ViewMotion_UpdateSpringControls(cgameGlob,true,&cgameGlob->viewSpring);
+      pfVar9 = (float4 *)0x0;
+      CG_ViewMotion_UpdateSpringControls(cgameGlob,false,&cgameGlob->viewmodelSpring);
+      if (cgameGlob != (cg_t *)0x0) {
+        ps = (vector3 *)&cgameGlob->predictedPlayerState;
+        bVar8 = BG_IsPlayerLinked((playerState_s *)ps);
         if (bVar8) {
-          fVar2 = (float)pcVar9->frametime * 0.001;
-          auVar13 = ZEXT416((uint)fVar2);
-          auVar12 = ZEXT864((ulonglong)(double)fVar2);
+          fVar2 = (float)cgameGlob->frametime * 0.001;
+          auVar12 = ZEXT416((uint)fVar2);
+          auVar11 = ZEXT864((ulonglong)(double)fVar2);
           if (1e-06 < (double)fVar2) {
-            auVar17 = vsubps_avx(auVar23._0_16_,
-                                 (undefined1  [16])(pcVar9->viewSpring).prevPsOrigin.v);
-            in_ZMM2 = ZEXT1664(auVar17);
-            auVar21 = vshufps_avx(ZEXT416((uint)(1.0 / fVar2)),ZEXT416((uint)(1.0 / fVar2)),0);
-            auVar12 = ZEXT1664(auVar21);
-            auVar19 = ZEXT1664(CONCAT412(auVar17._12_4_ * auVar21._12_4_,
-                                         CONCAT48(auVar17._8_4_ * auVar21._8_4_,
-                                                  CONCAT44(auVar17._4_4_ * auVar21._4_4_,
-                                                           auVar17._0_4_ * auVar21._0_4_))));
+            auVar16 = vsubps_avx(auVar22._0_16_,
+                                 (undefined1  [16])(cgameGlob->viewSpring).prevPsOrigin.v);
+            in_ZMM2 = ZEXT1664(auVar16);
+            auVar20 = vshufps_avx(ZEXT416((uint)(1.0 / fVar2)),ZEXT416((uint)(1.0 / fVar2)),0);
+            auVar11 = ZEXT1664(auVar20);
+            auVar18 = ZEXT1664(CONCAT412(auVar16._12_4_ * auVar20._12_4_,
+                                         CONCAT48(auVar16._8_4_ * auVar20._8_4_,
+                                                  CONCAT44(auVar16._4_4_ * auVar20._4_4_,
+                                                           auVar16._0_4_ * auVar20._0_4_))));
           }
           else {
-            auVar19 = ZEXT1264(ZEXT812(0));
+            auVar18 = ZEXT1264(ZEXT812(0));
           }
         }
         else {
-          uVar1 = *(uint *)&(pcVar9->predictedPlayerState).velocity;
-          auVar12 = ZEXT464(uVar1);
-          auVar13 = ZEXT416((uint)((float)cls.frametime * 0.001));
-          auVar17._4_8_ = stack0xffffffffffffff4c;
-          auVar17._0_4_ = uVar1;
-          auVar17._12_4_ = 0;
-          auVar21 = vinsertps_avx(auVar17,ZEXT416((uint)(pcVar9->predictedPlayerState).velocity.v[1]
-                                                 ),0x10);
-          auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)(pcVar9->predictedPlayerState).velocity.v[2]
-                                                 ),0x20);
-          unique0x001b4304 = auVar21._4_8_;
-          auVar19 = ZEXT1664(auVar21);
+          uVar1 = *(uint *)&(cgameGlob->predictedPlayerState).velocity;
+          auVar11 = ZEXT464(uVar1);
+          auVar12 = ZEXT416((uint)((float)cls.frametime * 0.001));
+          auVar16._4_8_ = stack0xffffffffffffff4c;
+          auVar16._0_4_ = uVar1;
+          auVar16._12_4_ = 0;
+          auVar20 = vinsertps_avx(auVar16,ZEXT416((uint)(cgameGlob->predictedPlayerState).velocity.v
+                                                        [1]),0x10);
+          auVar20 = vinsertps_avx(auVar20,ZEXT416((uint)(cgameGlob->predictedPlayerState).velocity.v
+                                                        [2]),0x20);
+          unique0x001b4304 = auVar20._4_8_;
+          auVar18 = ZEXT1664(auVar20);
         }
-        auVar16 = ZEXT1664((undefined1  [16])g_0001.v);
-        auVar15._4_8_ = stack0xffffffffffffff4c;
-        auVar15._0_4_ = (pcVar9->predictedPlayerState).viewangles.v[0];
-        auVar15._12_4_ = 0;
-        auVar21 = vinsertps_avx(auVar15,ZEXT416((uint)(pcVar9->predictedPlayerState).viewangles.v[1]
-                                               ),0x10);
-        _local_b8 = (__m128)vinsertps_avx(auVar21,ZEXT416((uint)(pcVar9->predictedPlayerState).
+        auVar15 = ZEXT1664((undefined1  [16])g_0001.v);
+        auVar14._4_8_ = stack0xffffffffffffff4c;
+        auVar14._0_4_ = (cgameGlob->predictedPlayerState).viewangles.v[0];
+        auVar14._12_4_ = 0;
+        auVar20 = vinsertps_avx(auVar14,ZEXT416((uint)(cgameGlob->predictedPlayerState).viewangles.v
+                                                      [1]),0x10);
+        _local_b8 = (__m128)vinsertps_avx(auVar20,ZEXT416((uint)(cgameGlob->predictedPlayerState).
                                                                 viewangles.v[2]),0x20);
-        auVar11 = ZEXT1664(CONCAT412(local_b8._12_4_ * g_degreeToRadian.v._12_4_,
+        auVar10 = ZEXT1664(CONCAT412(local_b8._12_4_ * g_degreeToRadian.v._12_4_,
                                      CONCAT48(local_b8._8_4_ * g_degreeToRadian.v._8_4_,
                                               CONCAT44(local_b8._4_4_ * g_degreeToRadian.v._4_4_,
                                                        local_b8._0_4_ * g_degreeToRadian.v._0_4_))))
         ;
-        local_c8 = (__m128)vshufps_avx(auVar13,auVar13,0);
-        auVar20 = ZEXT1664((undefined1  [16])local_c8);
-        Float4RadianToQuat(&__return_storage_ptr__->x,pfVar10);
-        Float4UnitQuatToAxis(__return_storage_ptr__,pfVar10);
-        _Var22 = auVar23._0_16_;
-        auVar21 = vshufps_avx(auVar11._0_16_,auVar12._0_16_,0x44);
-        auVar13 = vshufps_avx(auVar11._0_16_,auVar12._0_16_,0xee);
-        auVar17 = vshufps_avx(in_ZMM2._0_16_,auVar16._0_16_,0x44);
-        auVar15 = vshufps_avx(in_ZMM2._0_16_,auVar16._0_16_,0xee);
-        auVar3 = vshufps_avx(auVar13,auVar15,0xdd);
-        auVar4 = vshufps_avx(auVar21,auVar17,0x88);
-        auVar18 = auVar19._0_16_;
-        auVar5 = vshufps_avx(auVar18,auVar18,0);
-        auVar6 = vshufps_avx(auVar18,auVar18,0x55);
-        auVar7 = vshufps_avx(auVar18,auVar18,0xaa);
-        auVar21 = vshufps_avx(auVar21,auVar17,0xdd);
-        auVar13 = vshufps_avx(auVar13,auVar15,0x88);
-        auVar17 = vshufps_avx(auVar18,auVar18,0xff);
+        local_c8 = (__m128)vshufps_avx(auVar12,auVar12,0);
+        auVar19 = ZEXT1664((undefined1  [16])local_c8);
+        Float4RadianToQuat(&ps->x,pfVar9);
+        Float4UnitQuatToAxis(ps,pfVar9);
+        _Var21 = auVar22._0_16_;
+        auVar20 = vshufps_avx(auVar10._0_16_,auVar11._0_16_,0x44);
+        auVar12 = vshufps_avx(auVar10._0_16_,auVar11._0_16_,0xee);
+        auVar16 = vshufps_avx(in_ZMM2._0_16_,auVar15._0_16_,0x44);
+        auVar14 = vshufps_avx(in_ZMM2._0_16_,auVar15._0_16_,0xee);
+        auVar3 = vshufps_avx(auVar12,auVar14,0xdd);
+        auVar4 = vshufps_avx(auVar20,auVar16,0x88);
+        auVar17 = auVar18._0_16_;
+        auVar5 = vshufps_avx(auVar17,auVar17,0);
+        auVar6 = vshufps_avx(auVar17,auVar17,0x55);
+        auVar7 = vshufps_avx(auVar17,auVar17,0xaa);
+        auVar20 = vshufps_avx(auVar20,auVar16,0xdd);
+        auVar12 = vshufps_avx(auVar12,auVar14,0x88);
+        auVar16 = vshufps_avx(auVar17,auVar17,0xff);
         local_b8._4_4_ =
-             auVar17._4_4_ * auVar3._4_4_ + auVar6._4_4_ * auVar21._4_4_ + g_negativeZero.v._4_4_ +
-             auVar7._4_4_ * auVar13._4_4_ + auVar5._4_4_ * auVar4._4_4_ + g_negativeZero.v._4_4_;
+             auVar16._4_4_ * auVar3._4_4_ + auVar6._4_4_ * auVar20._4_4_ + g_negativeZero.v._4_4_ +
+             auVar7._4_4_ * auVar12._4_4_ + auVar5._4_4_ * auVar4._4_4_ + g_negativeZero.v._4_4_;
         local_b8._0_4_ =
-             auVar17._0_4_ * auVar3._0_4_ + auVar6._0_4_ * auVar21._0_4_ + g_negativeZero.v._0_4_ +
-             auVar7._0_4_ * auVar13._0_4_ + auVar5._0_4_ * auVar4._0_4_ + g_negativeZero.v._0_4_;
-        fStack_b0 = auVar17._8_4_ * auVar3._8_4_ +
-                    auVar6._8_4_ * auVar21._8_4_ + g_negativeZero.v._8_4_ +
-                    auVar7._8_4_ * auVar13._8_4_ +
+             auVar16._0_4_ * auVar3._0_4_ + auVar6._0_4_ * auVar20._0_4_ + g_negativeZero.v._0_4_ +
+             auVar7._0_4_ * auVar12._0_4_ + auVar5._0_4_ * auVar4._0_4_ + g_negativeZero.v._0_4_;
+        fStack_b0 = auVar16._8_4_ * auVar3._8_4_ +
+                    auVar6._8_4_ * auVar20._8_4_ + g_negativeZero.v._8_4_ +
+                    auVar7._8_4_ * auVar12._8_4_ +
                     auVar5._8_4_ * auVar4._8_4_ + g_negativeZero.v._8_4_;
-        fStack_ac = auVar17._12_4_ * auVar3._12_4_ +
-                    auVar6._12_4_ * auVar21._12_4_ + g_negativeZero.v._12_4_ +
-                    auVar7._12_4_ * auVar13._12_4_ +
+        fStack_ac = auVar16._12_4_ * auVar3._12_4_ +
+                    auVar6._12_4_ * auVar20._12_4_ + g_negativeZero.v._12_4_ +
+                    auVar7._12_4_ * auVar12._12_4_ +
                     auVar5._12_4_ * auVar4._12_4_ + g_negativeZero.v._12_4_;
-        if (1e-06 < auVar20._0_4_) {
+        if (1e-06 < auVar19._0_4_) {
           CG_ViewMotion_IntegrateSpring
-                    (pcVar9->time,(float4 *)&local_c8,(float4 *)local_b8,&pcVar9->viewSpring);
+                    (cgameGlob->time,(float4 *)&local_c8,(float4 *)local_b8,&cgameGlob->viewSpring);
           CG_ViewMotion_IntegrateSpring
-                    (pcVar9->time,(float4 *)&local_c8,(float4 *)local_b8,&pcVar9->viewmodelSpring);
-          _Var22 = auVar23._0_16_;
+                    (cgameGlob->time,(float4 *)&local_c8,(float4 *)local_b8,
+                     &cgameGlob->viewmodelSpring);
+          _Var21 = auVar22._0_16_;
         }
-        (pcVar9->viewSpring).prevPsOrigin.v = _Var22;
-        (pcVar9->viewmodelSpring).prevPsOrigin.v = _Var22;
+        (cgameGlob->viewSpring).prevPsOrigin.v = _Var21;
+        (cgameGlob->viewmodelSpring).prevPsOrigin.v = _Var21;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1080,51 +1094,51 @@ void __cdecl CG_ViewMotion_Update(LocalClientNum_t param_1)
     }
   }
 LAB_141dad74c:
-  auVar13._0_12_ = ZEXT812(0);
-  auVar13._12_4_ = 0;
-  auVar14 = ZEXT1632(auVar13);
-  (pcVar9->viewSpring).springConstant = (float4)auVar14._0_16_;
-  (pcVar9->viewSpring).dampingConstant = (float4)auVar14._16_16_;
-  (pcVar9->viewSpring).velocitySmoothingSec = (float4)auVar14._0_16_;
-  (pcVar9->viewSpring).velocityScale = (float4)auVar14._16_16_;
-  (pcVar9->viewSpring).prevPsOrigin.v = _Var22;
-  (pcVar9->viewSpring).motionIndexBlendDuration = 0;
-  (pcVar9->viewSpring).unlockTime = 0;
-  auVar14 = ZEXT1632(auVar13);
-  (pcVar9->viewSpring).anchorPos = (float4)auVar14._0_16_;
-  (pcVar9->viewSpring).anchorVelocitySmooth = (float4)auVar14._16_16_;
-  (pcVar9->viewSpring).massPos = (float4)auVar14._0_16_;
-  (pcVar9->viewSpring).massVelocity = (float4)auVar14._16_16_;
-  *(undefined1 (*) [16])(pcVar9->viewSpring).maxOffset.v.m128_f32 = auVar13;
-  (pcVar9->viewSpring).isLockingSpring = false;
-  (pcVar9->viewSpring).motionIndex = 0x1f;
-  (pcVar9->viewSpring).motionIndexBlendTime = 0;
-  *(__m128 *)&(pcVar9->viewSpring).offsetAngles = g_1000.v;
-  *(__m128 *)&(pcVar9->viewSpring).offsetAngles._padding_ = g_0100.v;
-  *(__m128 *)&(pcVar9->viewSpring).offsetAngles._padding_ = g_0010.v;
-  (pcVar9->viewSpring).offsetAngles.w.v = g_0001.v;
-  (pcVar9->viewSpring).isInitialized = true;
-  (pcVar9->viewmodelSpring).massPos = (float4)auVar14._0_16_;
-  (pcVar9->viewmodelSpring).massVelocity = (float4)auVar14._16_16_;
-  (pcVar9->viewmodelSpring).anchorPos = (float4)auVar14._0_16_;
-  (pcVar9->viewmodelSpring).anchorVelocitySmooth = (float4)auVar14._16_16_;
-  (pcVar9->viewmodelSpring).motionIndexBlendDuration = 0;
-  (pcVar9->viewmodelSpring).unlockTime = 0;
-  (pcVar9->viewmodelSpring).prevPsOrigin.v = _Var22;
-  auVar14 = ZEXT1632(auVar13);
-  (pcVar9->viewmodelSpring).velocitySmoothingSec = (float4)auVar14._0_16_;
-  (pcVar9->viewmodelSpring).velocityScale = (float4)auVar14._16_16_;
-  (pcVar9->viewmodelSpring).springConstant = (float4)auVar14._0_16_;
-  (pcVar9->viewmodelSpring).dampingConstant = (float4)auVar14._16_16_;
-  *(undefined1 (*) [16])(pcVar9->viewmodelSpring).maxOffset.v.m128_f32 = auVar13;
-  (pcVar9->viewmodelSpring).isLockingSpring = false;
-  (pcVar9->viewmodelSpring).motionIndex = 0x1f;
-  (pcVar9->viewmodelSpring).motionIndexBlendTime = 0;
-  *(__m128 *)&(pcVar9->viewmodelSpring).offsetAngles = g_1000.v;
-  *(__m128 *)&(pcVar9->viewmodelSpring).offsetAngles._padding_ = g_0100.v;
-  *(__m128 *)&(pcVar9->viewmodelSpring).offsetAngles._padding_ = g_0010.v;
-  (pcVar9->viewmodelSpring).offsetAngles.w.v = g_0001.v;
-  (pcVar9->viewmodelSpring).isInitialized = true;
+  auVar12._0_12_ = ZEXT812(0);
+  auVar12._12_4_ = 0;
+  auVar13 = ZEXT1632(auVar12);
+  (cgameGlob->viewSpring).springConstant = (float4)auVar13._0_16_;
+  (cgameGlob->viewSpring).dampingConstant = (float4)auVar13._16_16_;
+  (cgameGlob->viewSpring).velocitySmoothingSec = (float4)auVar13._0_16_;
+  (cgameGlob->viewSpring).velocityScale = (float4)auVar13._16_16_;
+  (cgameGlob->viewSpring).prevPsOrigin.v = _Var21;
+  (cgameGlob->viewSpring).motionIndexBlendDuration = 0;
+  (cgameGlob->viewSpring).unlockTime = 0;
+  auVar13 = ZEXT1632(auVar12);
+  (cgameGlob->viewSpring).anchorPos = (float4)auVar13._0_16_;
+  (cgameGlob->viewSpring).anchorVelocitySmooth = (float4)auVar13._16_16_;
+  (cgameGlob->viewSpring).massPos = (float4)auVar13._0_16_;
+  (cgameGlob->viewSpring).massVelocity = (float4)auVar13._16_16_;
+  *(undefined1 (*) [16])(cgameGlob->viewSpring).maxOffset.v.m128_f32 = auVar12;
+  (cgameGlob->viewSpring).isLockingSpring = false;
+  (cgameGlob->viewSpring).motionIndex = 0x1f;
+  (cgameGlob->viewSpring).motionIndexBlendTime = 0;
+  *(__m128 *)&(cgameGlob->viewSpring).offsetAngles = g_1000.v;
+  *(__m128 *)&(cgameGlob->viewSpring).offsetAngles._padding_ = g_0100.v;
+  *(__m128 *)&(cgameGlob->viewSpring).offsetAngles._padding_ = g_0010.v;
+  (cgameGlob->viewSpring).offsetAngles.w.v = g_0001.v;
+  (cgameGlob->viewSpring).isInitialized = true;
+  (cgameGlob->viewmodelSpring).massPos = (float4)auVar13._0_16_;
+  (cgameGlob->viewmodelSpring).massVelocity = (float4)auVar13._16_16_;
+  (cgameGlob->viewmodelSpring).anchorPos = (float4)auVar13._0_16_;
+  (cgameGlob->viewmodelSpring).anchorVelocitySmooth = (float4)auVar13._16_16_;
+  (cgameGlob->viewmodelSpring).motionIndexBlendDuration = 0;
+  (cgameGlob->viewmodelSpring).unlockTime = 0;
+  (cgameGlob->viewmodelSpring).prevPsOrigin.v = _Var21;
+  auVar13 = ZEXT1632(auVar12);
+  (cgameGlob->viewmodelSpring).velocitySmoothingSec = (float4)auVar13._0_16_;
+  (cgameGlob->viewmodelSpring).velocityScale = (float4)auVar13._16_16_;
+  (cgameGlob->viewmodelSpring).springConstant = (float4)auVar13._0_16_;
+  (cgameGlob->viewmodelSpring).dampingConstant = (float4)auVar13._16_16_;
+  *(undefined1 (*) [16])(cgameGlob->viewmodelSpring).maxOffset.v.m128_f32 = auVar12;
+  (cgameGlob->viewmodelSpring).isLockingSpring = false;
+  (cgameGlob->viewmodelSpring).motionIndex = 0x1f;
+  (cgameGlob->viewmodelSpring).motionIndexBlendTime = 0;
+  *(__m128 *)&(cgameGlob->viewmodelSpring).offsetAngles = g_1000.v;
+  *(__m128 *)&(cgameGlob->viewmodelSpring).offsetAngles._padding_ = g_0100.v;
+  *(__m128 *)&(cgameGlob->viewmodelSpring).offsetAngles._padding_ = g_0010.v;
+  (cgameGlob->viewmodelSpring).offsetAngles.w.v = g_0001.v;
+  (cgameGlob->viewmodelSpring).isInitialized = true;
   return;
 }
 
@@ -1156,13 +1170,13 @@ LAB_141dad74c:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ViewMotion_Impact(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_ViewMotion_Impact(LocalClientNum_t localClientNum,int time)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x198,
@@ -1172,7 +1186,7 @@ void __cdecl CG_ViewMotion_Impact(LocalClientNum_t param_1,int param_2)
     bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(&(pcVar2->predictedPlayerState).pm_flags,ACTIVE,0x1d);
     if (!bVar1) {
-      (pcVar2->viewSpring).unlockTime = param_2;
+      (pcVar2->viewSpring).unlockTime = time;
     }
   }
   return;
@@ -1191,8 +1205,8 @@ void __cdecl CG_ViewMotion_Impact(LocalClientNum_t param_1,int param_2)
 
 void __cdecl
 CG_ViewMotion_GetSpringOffset
-          (playerState_s *param_1,float param_2,ViewMotionSpring *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec3_t *param_6)
+          (playerState_s *ps,float adsFraction,ViewMotionSpring *spring,vec3_t *viewAngles,
+          vec3_t *outLocalOffset,vec3_t *outWorldOffset)
 
 {
   undefined1 auVar1 [16];
@@ -1216,13 +1230,13 @@ CG_ViewMotion_GetSpringOffset
   ulonglong local_48;
   
   auVar12._4_60_ = in_register_00001244;
-  auVar12._0_4_ = param_2;
+  auVar12._0_4_ = adsFraction;
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
   auVar12 = ZEXT1664(auVar12._0_16_);
-  bVar3 = CG_ViewMotion_Enabled(param_1);
-  if ((bVar3) && (param_3->isInitialized != false)) {
-    auVar1 = vsubps_avx((undefined1  [16])(param_3->massPos).v,
-                        (undefined1  [16])(param_3->anchorPos).v);
+  bVar3 = CG_ViewMotion_Enabled(ps);
+  if ((bVar3) && (spring->isInitialized != false)) {
+    auVar1 = vsubps_avx((undefined1  [16])(spring->massPos).v,
+                        (undefined1  [16])(spring->anchorPos).v);
     auVar2 = vsubps_avx(ZEXT816(0) << 0x20,auVar1);
     auVar8 = ZEXT1664(auVar2);
     auVar9 = vshufps_avx(auVar12._0_16_,auVar12._0_16_,0);
@@ -1232,27 +1246,27 @@ CG_ViewMotion_GetSpringOffset
     auVar11._8_4_ = auVar2._8_4_ * auVar9._8_4_ + auVar1._8_4_;
     auVar11._12_4_ = auVar2._12_4_ * auVar9._12_4_ + auVar1._12_4_;
     auVar13 = ZEXT1664(auVar11);
-    if (param_5 != (vec3_t *)0x0) {
-      param_5->v[0] = auVar11._0_4_;
+    if (outLocalOffset != (vec3_t *)0x0) {
+      outLocalOffset->v[0] = auVar11._0_4_;
       fVar4 = (float)vextractps_avx(auVar11,1);
-      param_5->v[1] = fVar4;
+      outLocalOffset->v[1] = fVar4;
       fVar4 = (float)vextractps_avx(auVar11,2);
-      param_5->v[2] = fVar4;
+      outLocalOffset->v[2] = fVar4;
     }
-    if (param_6 != (vec3_t *)0x0) {
+    if (outWorldOffset != (vec3_t *)0x0) {
       auVar14 = ZEXT1664((undefined1  [16])g_0001.v);
       uStack_4c = 0;
       auVar9._4_8_ = auStack_78._36_8_;
-      auVar9._0_4_ = param_4->v[0];
+      auVar9._0_4_ = viewAngles->v[0];
       auVar9._12_4_ = 0;
-      auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)param_4->v[1]),0x10);
-      auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)param_4->v[2]),0x20);
+      auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)viewAngles->v[1]),0x10);
+      auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)viewAngles->v[2]),0x20);
       fVar4 = auVar9._0_4_ * g_degreeToRadian.v._0_4_;
       fVar5 = auVar9._4_4_ * g_degreeToRadian.v._4_4_;
       fVar6 = auVar9._8_4_ * g_degreeToRadian.v._8_4_;
       fVar7 = auVar9._12_4_ * g_degreeToRadian.v._12_4_;
-      Float4RadianToQuat((float4 *)param_1,in_RDX);
-      Float4UnitQuatToAxis((vector3 *)param_1,in_RDX);
+      Float4RadianToQuat((float4 *)ps,in_RDX);
+      Float4UnitQuatToAxis((vector3 *)ps,in_RDX);
       auVar11 = auVar13._0_16_;
       auVar9 = vshufps_avx(auVar11,auVar11,0);
       auVar1 = vshufps_avx(auVar11,auVar11,0x55);
@@ -1270,21 +1284,21 @@ CG_ViewMotion_GetSpringOffset
       auVar10._12_4_ =
            auVar11._12_4_ * auVar14._12_4_ + auVar12._12_4_ * auVar1._12_4_ +
            auVar8._12_4_ * auVar2._12_4_ + fVar7 * auVar9._12_4_;
-      param_6->v[0] = auVar10._0_4_;
+      outWorldOffset->v[0] = auVar10._0_4_;
       fVar4 = (float)vextractps_avx(auVar10,1);
-      param_6->v[1] = fVar4;
+      outWorldOffset->v[1] = fVar4;
       fVar4 = (float)vextractps_avx(auVar10,2);
-      param_6->v[2] = fVar4;
+      outWorldOffset->v[2] = fVar4;
     }
   }
   else {
-    if (param_5 != (vec3_t *)0x0) {
-      *(undefined8 *)param_5 = 0;
-      param_5->v[2] = 0.0;
+    if (outLocalOffset != (vec3_t *)0x0) {
+      *(undefined8 *)outLocalOffset = 0;
+      outLocalOffset->v[2] = 0.0;
     }
-    if (param_6 != (vec3_t *)0x0) {
-      *(undefined8 *)param_6 = 0;
-      param_6->v[2] = 0.0;
+    if (outWorldOffset != (vec3_t *)0x0) {
+      *(undefined8 *)outWorldOffset = 0;
+      outWorldOffset->v[2] = 0.0;
     }
   }
   return;
@@ -1297,8 +1311,8 @@ CG_ViewMotion_GetSpringOffset
 
 void __cdecl
 Float4IntegrateDampedSpring
-          (float4 *param_1,float4 *param_2,float4 *param_3,float4 *param_4,float4 *param_5,
-          float4 *param_6,float4 *param_7,float4 *param_8)
+          (float4 *timestepSec,float4 *mass,float4 *springConstant,float4 *damperConstant,
+          float4 *anchorPos,float4 *anchorVelocity,float4 *inOutMassPos,float4 *inOutMassVelocity)
 
 {
   undefined1 auVar1 [16];
@@ -1317,67 +1331,73 @@ Float4IntegrateDampedSpring
   
   auVar13._0_12_ = ZEXT812(0);
   auVar13._12_4_ = 0;
-  auVar1 = vcmpps_avx(auVar13,(undefined1  [16])param_2->v,1);
+  auVar1 = vcmpps_avx(auVar13,(undefined1  [16])mass->v,1);
   uVar6 = vmovmskps_avx(auVar1);
   if (((byte)uVar6 & 0xf) != 0xf) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vector4.h",0x1b8,
                        ASSERT_TYPE_ASSERT,"(!Float4AnyLe( mass, Float4Zero() ))","%s");
   }
-  auVar1 = vcmpps_avx((undefined1  [16])param_3->v,auVar13,1);
+  auVar1 = vcmpps_avx((undefined1  [16])springConstant->v,auVar13,1);
   uVar7 = vmovmskps_avx(auVar1);
   if ((uVar7 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vector4.h",0x1b9,
                        ASSERT_TYPE_ASSERT,"(!Float4AnyLt( springConstant, Float4Zero() ))","%s");
   }
-  auVar1 = vcmpps_avx((undefined1  [16])param_4->v,auVar13,1);
+  auVar1 = vcmpps_avx((undefined1  [16])damperConstant->v,auVar13,1);
   uVar7 = vmovmskps_avx(auVar1);
   if ((uVar7 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vector4.h",0x1ba,
                        ASSERT_TYPE_ASSERT,"(!Float4AnyLt( damperConstant, Float4Zero() ))","%s");
   }
-  auVar1 = vdivps_avx((undefined1  [16])param_3->v,(undefined1  [16])param_2->v);
-  auVar13 = vdivps_avx((undefined1  [16])param_4->v,(undefined1  [16])param_2->v);
-  fVar2 = (param_1->v).m128_f32[0];
-  fVar3 = (param_1->v).m128_f32[1];
-  fVar4 = (param_1->v).m128_f32[2];
-  fVar5 = (param_1->v).m128_f32[3];
-  auVar10 = vsubps_avx((undefined1  [16])param_7->v,(undefined1  [16])param_5->v);
-  auVar9._0_4_ = auVar10._0_4_ * auVar1._0_4_ * (param_1->v).m128_f32[0];
-  auVar9._4_4_ = auVar10._4_4_ * auVar1._4_4_ * (param_1->v).m128_f32[1];
-  auVar9._8_4_ = auVar10._8_4_ * auVar1._8_4_ * (param_1->v).m128_f32[2];
-  auVar9._12_4_ = auVar10._12_4_ * auVar1._12_4_ * (param_1->v).m128_f32[3];
-  auVar10 = vsubps_avx((undefined1  [16])param_8->v,auVar9);
-  auVar11._0_4_ = auVar13._0_4_ * fVar2 * (param_6->v).m128_f32[0] + auVar10._0_4_;
-  auVar11._4_4_ = auVar13._4_4_ * fVar3 * (param_6->v).m128_f32[1] + auVar10._4_4_;
-  auVar11._8_4_ = auVar13._8_4_ * fVar4 * (param_6->v).m128_f32[2] + auVar10._8_4_;
-  auVar11._12_4_ = auVar13._12_4_ * fVar5 * (param_6->v).m128_f32[3] + auVar10._12_4_;
+  auVar1 = vdivps_avx((undefined1  [16])springConstant->v,(undefined1  [16])mass->v);
+  auVar13 = vdivps_avx((undefined1  [16])damperConstant->v,(undefined1  [16])mass->v);
+  fVar2 = (timestepSec->v).m128_f32[0];
+  fVar3 = (timestepSec->v).m128_f32[1];
+  fVar4 = (timestepSec->v).m128_f32[2];
+  fVar5 = (timestepSec->v).m128_f32[3];
+  auVar10 = vsubps_avx((undefined1  [16])inOutMassPos->v,(undefined1  [16])anchorPos->v);
+  auVar9._0_4_ = auVar10._0_4_ * auVar1._0_4_ * (timestepSec->v).m128_f32[0];
+  auVar9._4_4_ = auVar10._4_4_ * auVar1._4_4_ * (timestepSec->v).m128_f32[1];
+  auVar9._8_4_ = auVar10._8_4_ * auVar1._8_4_ * (timestepSec->v).m128_f32[2];
+  auVar9._12_4_ = auVar10._12_4_ * auVar1._12_4_ * (timestepSec->v).m128_f32[3];
+  auVar10 = vsubps_avx((undefined1  [16])inOutMassVelocity->v,auVar9);
+  auVar11._0_4_ = auVar13._0_4_ * fVar2 * (anchorVelocity->v).m128_f32[0] + auVar10._0_4_;
+  auVar11._4_4_ = auVar13._4_4_ * fVar3 * (anchorVelocity->v).m128_f32[1] + auVar10._4_4_;
+  auVar11._8_4_ = auVar13._8_4_ * fVar4 * (anchorVelocity->v).m128_f32[2] + auVar10._8_4_;
+  auVar11._12_4_ = auVar13._12_4_ * fVar5 * (anchorVelocity->v).m128_f32[3] + auVar10._12_4_;
   auVar10._0_4_ =
-       auVar13._0_4_ * (param_1->v).m128_f32[0] + auVar1._0_4_ * fVar2 * fVar2 + g_one.v._0_4_;
+       auVar13._0_4_ * (timestepSec->v).m128_f32[0] + auVar1._0_4_ * fVar2 * fVar2 + g_one.v._0_4_;
   auVar10._4_4_ =
-       auVar13._4_4_ * (param_1->v).m128_f32[1] + auVar1._4_4_ * fVar3 * fVar3 + g_one.v._4_4_;
+       auVar13._4_4_ * (timestepSec->v).m128_f32[1] + auVar1._4_4_ * fVar3 * fVar3 + g_one.v._4_4_;
   auVar10._8_4_ =
-       auVar13._8_4_ * (param_1->v).m128_f32[2] + auVar1._8_4_ * fVar4 * fVar4 + g_one.v._8_4_;
+       auVar13._8_4_ * (timestepSec->v).m128_f32[2] + auVar1._8_4_ * fVar4 * fVar4 + g_one.v._8_4_;
   auVar10._12_4_ =
-       auVar13._12_4_ * (param_1->v).m128_f32[3] + auVar1._12_4_ * fVar5 * fVar5 + g_one.v._12_4_;
+       auVar13._12_4_ * (timestepSec->v).m128_f32[3] +
+       auVar1._12_4_ * fVar5 * fVar5 + g_one.v._12_4_;
   _Var12 = (__m128)vdivps_avx(auVar11,auVar10);
   auVar1 = vcmpps_avx((undefined1  [16])_Var12,(undefined1  [16])_Var12,4);
   iVar8 = vmovmskps_avx(auVar1);
-  param_8->v = _Var12;
+  inOutMassVelocity->v = _Var12;
   if (iVar8 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vector4.h",0x1db,
                        ASSERT_TYPE_SANITY,"( !Float4IsNaN( inOutMassVelocity ) )","%s");
   }
-  _Var12._0_4_ = (param_8->v).m128_f32[0] * (param_1->v).m128_f32[0] + (param_7->v).m128_f32[0];
-  _Var12._4_4_ = (param_8->v).m128_f32[1] * (param_1->v).m128_f32[1] + (param_7->v).m128_f32[1];
-  _Var12._8_4_ = (param_8->v).m128_f32[2] * (param_1->v).m128_f32[2] + (param_7->v).m128_f32[2];
-  _Var12._12_4_ = (param_8->v).m128_f32[3] * (param_1->v).m128_f32[3] + (param_7->v).m128_f32[3];
+  _Var12._0_4_ = (inOutMassVelocity->v).m128_f32[0] * (timestepSec->v).m128_f32[0] +
+                 (inOutMassPos->v).m128_f32[0];
+  _Var12._4_4_ = (inOutMassVelocity->v).m128_f32[1] * (timestepSec->v).m128_f32[1] +
+                 (inOutMassPos->v).m128_f32[1];
+  _Var12._8_4_ = (inOutMassVelocity->v).m128_f32[2] * (timestepSec->v).m128_f32[2] +
+                 (inOutMassPos->v).m128_f32[2];
+  _Var12._12_4_ =
+       (inOutMassVelocity->v).m128_f32[3] * (timestepSec->v).m128_f32[3] +
+       (inOutMassPos->v).m128_f32[3];
   auVar1 = vcmpps_avx((undefined1  [16])_Var12,(undefined1  [16])_Var12,4);
   iVar8 = vmovmskps_avx(auVar1);
-  param_7->v = _Var12;
+  inOutMassPos->v = _Var12;
   if (iVar8 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vector4.h",0x1dd,
@@ -1398,7 +1418,7 @@ Float4IntegrateDampedSpring
 
 void __cdecl
 CG_ViewMotion_LocalOffsetToLocalAngles
-          (playerState_s *param_1,ViewMotionSpring *param_2,vec3_t *param_3,vec3_t *param_4)
+          (playerState_s *ps,ViewMotionSpring *spring,vec3_t *localOffset,vec3_t *outLocalAngles)
 
 {
   float fVar1;
@@ -1412,43 +1432,43 @@ CG_ViewMotion_LocalOffsetToLocalAngles
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  bVar5 = CG_ViewMotion_Enabled(param_1);
+  bVar5 = CG_ViewMotion_Enabled(ps);
   if (bVar5) {
     auVar7._4_8_ = auStack_58._36_8_;
-    auVar7._0_4_ = param_3->v[0];
+    auVar7._0_4_ = localOffset->v[0];
     auVar7._12_4_ = 0;
-    auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)param_3->v[1]),0x10);
-    auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)param_3->v[2]),0x20);
+    auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)localOffset->v[1]),0x10);
+    auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)localOffset->v[2]),0x20);
     auVar2 = vshufps_avx(auVar7,auVar7,0);
     auVar3 = vshufps_avx(auVar7,auVar7,0x55);
     auVar4 = vshufps_avx(auVar7,auVar7,0xaa);
     auVar7 = vshufps_avx(auVar7,auVar7,0xff);
-    auVar6._0_4_ = auVar7._0_4_ * (param_2->offsetAngles).w.v.m128_f32[0] +
-                   auVar3._0_4_ * *(float *)&(param_2->offsetAngles)._padding_ +
-                   auVar4._0_4_ * *(float *)&(param_2->offsetAngles)._padding_ +
-                   auVar2._0_4_ * *(float *)&(param_2->offsetAngles)._padding_;
-    auVar6._4_4_ = auVar7._4_4_ * (param_2->offsetAngles).w.v.m128_f32[1] +
-                   auVar3._4_4_ * *(float *)((longlong)&(param_2->offsetAngles)._padding_ + 4) +
-                   auVar4._4_4_ * *(float *)((longlong)&(param_2->offsetAngles)._padding_ + 4) +
-                   auVar2._4_4_ * *(float *)((longlong)&(param_2->offsetAngles)._padding_ + 4);
-    auVar6._8_4_ = auVar7._8_4_ * (param_2->offsetAngles).w.v.m128_f32[2] +
-                   auVar3._8_4_ * *(float *)&(param_2->offsetAngles)._padding_ +
-                   auVar4._8_4_ * *(float *)&(param_2->offsetAngles)._padding_ +
-                   auVar2._8_4_ * *(float *)&(param_2->offsetAngles)._padding_;
+    auVar6._0_4_ = auVar7._0_4_ * (spring->offsetAngles).w.v.m128_f32[0] +
+                   auVar3._0_4_ * *(float *)&(spring->offsetAngles)._padding_ +
+                   auVar4._0_4_ * *(float *)&(spring->offsetAngles)._padding_ +
+                   auVar2._0_4_ * *(float *)&(spring->offsetAngles)._padding_;
+    auVar6._4_4_ = auVar7._4_4_ * (spring->offsetAngles).w.v.m128_f32[1] +
+                   auVar3._4_4_ * *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4) +
+                   auVar4._4_4_ * *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4) +
+                   auVar2._4_4_ * *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4);
+    auVar6._8_4_ = auVar7._8_4_ * (spring->offsetAngles).w.v.m128_f32[2] +
+                   auVar3._8_4_ * *(float *)&(spring->offsetAngles)._padding_ +
+                   auVar4._8_4_ * *(float *)&(spring->offsetAngles)._padding_ +
+                   auVar2._8_4_ * *(float *)&(spring->offsetAngles)._padding_;
     auVar6._12_4_ =
-         auVar7._12_4_ * (param_2->offsetAngles).w.v.m128_f32[3] +
-         auVar3._12_4_ * *(float *)((longlong)&(param_2->offsetAngles)._padding_ + 4) +
-         auVar4._12_4_ * *(float *)((longlong)&(param_2->offsetAngles)._padding_ + 4) +
-         auVar2._12_4_ * *(float *)((longlong)&(param_2->offsetAngles)._padding_ + 4);
-    param_4->v[0] = auVar6._0_4_;
+         auVar7._12_4_ * (spring->offsetAngles).w.v.m128_f32[3] +
+         auVar3._12_4_ * *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4) +
+         auVar4._12_4_ * *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4) +
+         auVar2._12_4_ * *(float *)((longlong)&(spring->offsetAngles)._padding_ + 4);
+    outLocalAngles->v[0] = auVar6._0_4_;
     fVar1 = (float)vextractps_avx(auVar6,1);
-    param_4->v[1] = fVar1;
+    outLocalAngles->v[1] = fVar1;
     fVar1 = (float)vextractps_avx(auVar6,2);
-    param_4->v[2] = fVar1;
+    outLocalAngles->v[2] = fVar1;
   }
   else {
-    *(undefined8 *)param_4 = 0;
-    param_4->v[2] = 0.0;
+    *(undefined8 *)outLocalAngles = 0;
+    outLocalAngles->v[2] = 0.0;
   }
   return;
 }
@@ -1456,31 +1476,32 @@ CG_ViewMotion_LocalOffsetToLocalAngles
 
 // 141DAC870  CG_ViewMotion_LoadCache_Callback  (cgame/cg_view_motion.cpp:486)
 
-void __cdecl CG_ViewMotion_LoadCache_Callback(uint param_1,char *param_2)
+void __cdecl
+CG_ViewMotion_LoadCache_Callback(uint cinematicMotionDefIndex,char *cinematicMotionName)
 
 {
   CinematicMotionDef *pCVar1;
   
   pCVar1 = (CinematicMotionDef *)0x0;
-  if (param_2 == (char *)0x0) {
+  if (cinematicMotionName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x1e8,
                        ASSERT_TYPE_ASSERT,"(cinematicMotionName)","%s");
   }
-  if (0x1e < param_1) {
+  if (0x1e < cinematicMotionDefIndex) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442d43b0);
   }
-  if (*param_2 != '\0') {
-    pCVar1 = CinematicMotion_Register(param_2);
+  if (*cinematicMotionName != '\0') {
+    pCVar1 = CinematicMotion_Register(cinematicMotionName);
   }
-  s_cgCinematicMotionDefs[param_1] = pCVar1;
+  s_cgCinematicMotionDefs[cinematicMotionDefIndex] = pCVar1;
   return;
 }
 
 
 // 141DAE3C0  CG_ViewMotion_Validate_Callback  (cgame/cg_view_motion.cpp:506)
 
-void __cdecl CG_ViewMotion_Validate_Callback(uint param_1,char *param_2)
+void __cdecl CG_ViewMotion_Validate_Callback(uint cinematicMotionDefIndex,char *cinematicMotionName)
 
 {
   byte bVar1;
@@ -1490,12 +1511,12 @@ void __cdecl CG_ViewMotion_Validate_Callback(uint param_1,char *param_2)
   longlong lVar5;
   longlong lVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (cinematicMotionName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(cinematicMotionName)","%s");
   }
-  if (0x1e < param_1) {
+  if (0x1e < cinematicMotionDefIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,
@@ -1503,25 +1524,26 @@ void __cdecl CG_ViewMotion_Validate_Callback(uint param_1,char *param_2)
                        "cinematicMotionDefIndex doesn\'t index INVALID_CINEMATICMOTION_DEF\n\t%i not in [0, %i)"
                       );
   }
-  if (s_cgCinematicMotionDefs[param_1] == (CinematicMotionDef *)0x0) {
+  if (s_cgCinematicMotionDefs[cinematicMotionDefIndex] == (CinematicMotionDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(s_cgCinematicMotionDefs[cinematicMotionDefIndex])","%s")
     ;
   }
-  if (s_cgCinematicMotionDefs[param_1]->name != (char *)0x0) {
-    if (param_2 == (char *)0x0) {
+  if (s_cgCinematicMotionDefs[cinematicMotionDefIndex]->name != (char *)0x0) {
+    if (cinematicMotionName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar5 = (longlong)s_cgCinematicMotionDefs[param_1]->name - (longlong)param_2;
+    lVar5 = (longlong)s_cgCinematicMotionDefs[cinematicMotionDefIndex]->name -
+            (longlong)cinematicMotionName;
     lVar6 = 0x7fffffff;
     do {
-      bVar1 = param_2[lVar5];
+      bVar1 = cinematicMotionName[lVar5];
       uVar4 = (uint)bVar1;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *cinematicMotionName;
+      cinematicMotionName = cinematicMotionName + 1;
       if (lVar6 == 0) {
         return;
       }
@@ -1557,13 +1579,13 @@ void __cdecl CG_ViewMotion_Validate_Callback(uint param_1,char *param_2)
 // 141DABFA0  CG_ViewMotion_GetCinematicMotionDef  (cgame/cg_view_motion.cpp:517)
 // global s_cgCinematicMotionDefsInitialized 1512f3680 HighGlobal bool (1)
 
-CinematicMotionDef * __cdecl CG_ViewMotion_GetCinematicMotionDef(uint param_1)
+CinematicMotionDef * __cdecl CG_ViewMotion_GetCinematicMotionDef(uint index)
 
 {
   if (!s_cgCinematicMotionDefsInitialized) {
     return (CinematicMotionDef *)0x0;
   }
-  if (0x1f < param_1) {
+  if (0x1f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x20b,
                        ASSERT_TYPE_ASSERT,
@@ -1572,21 +1594,21 @@ CinematicMotionDef * __cdecl CG_ViewMotion_GetCinematicMotionDef(uint param_1)
                        "index doesn\'t index ARRAY_COUNT( s_cgCinematicMotionDefs )\n\t%i not in [0, %i)"
                       );
   }
-  return s_cgCinematicMotionDefs[param_1];
+  return s_cgCinematicMotionDefs[index];
 }
 
 
 // 141DAC020  CG_ViewMotion_GetCinematicMotionIndexForPtr  (cgame/cg_view_motion.cpp:529)
 
-uint __cdecl CG_ViewMotion_GetCinematicMotionIndexForPtr(CinematicMotionDef *param_1)
+uint __cdecl CG_ViewMotion_GetCinematicMotionIndexForPtr(CinematicMotionDef *def)
 
 {
   ulonglong uVar1;
   
-  if (param_1 != (CinematicMotionDef *)0x0) {
+  if (def != (CinematicMotionDef *)0x0) {
     uVar1 = 0;
     do {
-      if (s_cgCinematicMotionDefs[uVar1] == param_1) goto LAB_141dac042;
+      if (s_cgCinematicMotionDefs[uVar1] == def) goto LAB_141dac042;
       uVar1 = uVar1 + 1;
     } while (uVar1 < 0x20);
   }
@@ -1667,8 +1689,9 @@ AdvancedSwayDeadzone::AdvancedSwayDeadzone(AdvancedSwayDeadzone *this)
 
 void __thiscall
 AdvancedSwayDeadzone::Update
-          (AdvancedSwayDeadzone *this,AdvancedHipSwaySettings *param_1,vec3_t *param_2,float param_3
-          ,vec3_t *param_4,float param_5,float param_6)
+          (AdvancedSwayDeadzone *this,AdvancedHipSwaySettings *swayDef,vec3_t *viewAngles,
+          float frametimeSecScaled,vec3_t *viewAngleVelocityScaled,float adsFraction,
+          float fireFraction)
 
 {
   float *pfVar1;
@@ -1700,8 +1723,8 @@ AdvancedSwayDeadzone::Update
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_168;
   if (this->m_isInitialized == false) {
-    *(undefined8 *)&this->m_prevViewAngles = *(undefined8 *)param_2;
-    (this->m_prevViewAngles).v[2] = param_2->v[2];
+    *(undefined8 *)&this->m_prevViewAngles = *(undefined8 *)viewAngles;
+    (this->m_prevViewAngles).v[2] = viewAngles->v[2];
     *(undefined8 *)&this->m_prevViewAnglesOffset = 0;
     (this->m_prevViewAnglesOffset).v[2] = 0.0;
     this->m_viewVelocityScaled = (vec2_t)0x0;
@@ -1710,18 +1733,19 @@ AdvancedSwayDeadzone::Update
   }
   else {
     auVar20 = ZEXT1264(ZEXT812(0));
-    if (param_3 <= 0.0) {
+    if (frametimeSecScaled <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x25d,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) < ( frametimeSecScaled )","%s < %s\n\t%g, %g")
       ;
     }
-    auVar16 = ZEXT416((uint)(((float)param_1->torsoGoalViewSmoothDurationMs * 0.001) / param_3));
+    auVar16 = ZEXT416((uint)(((float)swayDef->torsoGoalViewSmoothDurationMs * 0.001) /
+                            frametimeSecScaled));
     pvVar7 = &this->m_viewVelocityScaled;
     auVar14._4_4_ = (int)((ulonglong)local_108 >> 0x20);
-    auVar14._0_4_ = param_4->v[0];
+    auVar14._0_4_ = viewAngleVelocityScaled->v[0];
     auVar14._8_8_ = 0;
-    auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)param_4->v[1]),0x10);
+    auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)viewAngleVelocityScaled->v[1]),0x10);
     auVar17._0_4_ = (float)(~g_negativeZero.v._0_4_ & auVar14._0_4_);
     auVar17._4_4_ = (float)(~g_negativeZero.v._4_4_ & auVar14._4_4_);
     auVar17._8_4_ = (float)(~g_negativeZero.v._8_4_ & auVar14._8_4_);
@@ -1746,7 +1770,7 @@ AdvancedSwayDeadzone::Update
     pvVar7->v[0] = auVar14._0_4_;
     fVar12 = (float)vextractps_avx(auVar14,1);
     (this->m_viewVelocityScaled).v[1] = fVar12;
-    AnglesSubtract(param_2,&this->m_prevViewAngles,(vec3_t *)local_f0);
+    AnglesSubtract(viewAngles,&this->m_prevViewAngles,(vec3_t *)local_f0);
     uVar21 = 0x7fffffff;
     pvVar5 = &this->m_prevViewAnglesOffset;
     fVar12 = pvVar5->v[0];
@@ -1766,12 +1790,12 @@ AdvancedSwayDeadzone::Update
     fVar12 = (this->m_prevViewAnglesOffset).v[2] * 0.0027777778;
     auVar14 = vroundss_avx(auVar19,ZEXT416((uint)(fVar12 + 0.5)),1);
     fVar18 = 1.0;
-    pvVar6 = &param_1->torsoGoalViewSpeedToMaxDeadzone_viewspeed;
+    pvVar6 = &swayDef->torsoGoalViewSpeedToMaxDeadzone_viewspeed;
     uVar4 = 0;
     lVar9 = (longlong)pvVar7 - (longlong)pvVar6;
     lVar10 = (longlong)&local_f8 - (longlong)pvVar6;
     (this->m_prevViewAnglesOffset).v[2] = (fVar12 - auVar14._0_4_) * 360.0;
-    fVar12 = 1.0 - param_6;
+    fVar12 = 1.0 - fireFraction;
     do {
       if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1811,8 +1835,8 @@ AdvancedSwayDeadzone::Update
       fVar11 = I_fclamp((float)(*(uint *)((longlong)pvVar6 + lVar9) & uVar21) / pvVar6->v[0],
                         auVar20._0_4_,fVar18);
       fVar11 = GraphGetValueFromFraction
-                         ((uint)param_1->torsoGoalViewSpeedToMaxDeadzone_graph->knotCount,
-                          param_1->torsoGoalViewSpeedToMaxDeadzone_graph->knots,fVar11);
+                         ((uint)swayDef->torsoGoalViewSpeedToMaxDeadzone_graph->knotCount,
+                          swayDef->torsoGoalViewSpeedToMaxDeadzone_graph->knots,fVar11);
       if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x10,
@@ -1828,7 +1852,7 @@ AdvancedSwayDeadzone::Update
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar3 = param_1->fireTorsoDeadzoneScale;
+      fVar3 = swayDef->fireTorsoDeadzoneScale;
       *(float *)(lVar10 + (longlong)pvVar6) = fVar11 * fVar2;
       if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1837,11 +1861,11 @@ AdvancedSwayDeadzone::Update
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(float *)(lVar10 + (longlong)pvVar6) = fVar11 * fVar2 * (param_6 * fVar3 + fVar12);
+      *(float *)(lVar10 + (longlong)pvVar6) = fVar11 * fVar2 * (fireFraction * fVar3 + fVar12);
       pvVar6 = (vec2_t *)((longlong)pvVar6 + 4);
       uVar4 = uVar4 + 1;
     } while ((int)uVar4 < 2);
-    fVar18 = fVar18 - param_5;
+    fVar18 = fVar18 - adsFraction;
     pvVar7 = &this->m_deadzone;
     uVar8 = 0;
     lVar9 = (longlong)&local_f8 - (longlong)pvVar7;
@@ -1871,7 +1895,8 @@ AdvancedSwayDeadzone::Update
       }
       fVar12 = LinearTrack(*pfVar1,pvVar7->v[0],
                            *(float *)((longlong)pfVar1 +
-                                     (longlong)param_1 + (0xc - (longlong)&local_f8)),param_3);
+                                     (longlong)swayDef + (0xc - (longlong)&local_f8)),
+                           frametimeSecScaled);
       if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
@@ -1945,8 +1970,8 @@ AdvancedSwayDeadzone::Update
       pvVar5 = (vec3_t *)((longlong)pvVar5 + 4);
       uVar8 = uVar8 + 1;
     } while ((int)uVar8 < 2);
-    *(undefined8 *)&this->m_prevViewAngles = *(undefined8 *)param_2;
-    (this->m_prevViewAngles).v[2] = param_2->v[2];
+    *(undefined8 *)&this->m_prevViewAngles = *(undefined8 *)viewAngles;
+    (this->m_prevViewAngles).v[2] = viewAngles->v[2];
     this->m_deadzoneGoal = local_f8;
   }
   return;
@@ -1965,11 +1990,12 @@ void __thiscall AdvancedSwayDeadzone::Reset(AdvancedSwayDeadzone *this)
 
 // 141DB0C40  GetAnglesOffset  (cgame/cg_view_motion.cpp:662)
 
-void __thiscall AdvancedSwayDeadzone::GetAnglesOffset(AdvancedSwayDeadzone *this,vec3_t *param_1)
+void __thiscall
+AdvancedSwayDeadzone::GetAnglesOffset(AdvancedSwayDeadzone *this,vec3_t *outGoalAnglesOffset)
 
 {
-  *(undefined8 *)param_1 = *(undefined8 *)&this->m_prevViewAnglesOffset;
-  param_1->v[2] = (this->m_prevViewAnglesOffset).v[2];
+  *(undefined8 *)outGoalAnglesOffset = *(undefined8 *)&this->m_prevViewAnglesOffset;
+  outGoalAnglesOffset->v[2] = (this->m_prevViewAnglesOffset).v[2];
   return;
 }
 
@@ -1980,7 +2006,7 @@ void __thiscall AdvancedSwayDeadzone::GetAnglesOffset(AdvancedSwayDeadzone *this
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DebugDrawRange(vec3_t *param_1,vec3_t *param_2,vec2_t *param_3,vec4_t *param_4)
+void __cdecl DebugDrawRange(vec3_t *viewOrigin,vec3_t *viewAngles,vec2_t *angleRange,vec4_t *color)
 
 {
   float fVar1;
@@ -2001,9 +2027,9 @@ void __cdecl DebugDrawRange(vec3_t *param_1,vec3_t *param_2,vec2_t *param_3,vec4
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_168;
   fVar8 = 0.017453292;
-  fVar7 = tanf(param_3->v[0] * 0.017453292);
+  fVar7 = tanf(angleRange->v[0] * 0.017453292);
   fVar7 = fVar7 * drawDist;
-  fVar8 = tanf(fVar8 * param_3->v[1]);
+  fVar8 = tanf(fVar8 * angleRange->v[1]);
   fVar8 = fVar8 * drawDist;
   local_e8[0] = 1.0;
   local_e8[1] = 1.0;
@@ -2014,13 +2040,13 @@ void __cdecl DebugDrawRange(vec3_t *param_1,vec3_t *param_2,vec2_t *param_3,vec4
   local_e8[6] = -1.0;
   local_e8[7] = 1.0;
   fVar9 = fVar8;
-  AnglesToAxis(param_2,&local_110);
+  AnglesToAxis(viewAngles,&local_110);
   pfVar5 = local_e8 + 1;
   uVar6 = 0;
   do {
-    fVar1 = drawDist * (float)local_110._0_4_ + param_1->v[0];
-    fVar2 = drawDist * (float)local_110._4_4_ + param_1->v[1];
-    fVar3 = drawDist * (float)local_110._8_4_ + param_1->v[2];
+    fVar1 = drawDist * (float)local_110._0_4_ + viewOrigin->v[0];
+    fVar2 = drawDist * (float)local_110._4_4_ + viewOrigin->v[1];
+    fVar3 = drawDist * (float)local_110._8_4_ + viewOrigin->v[2];
     fVar9 = fVar9 * pfVar5[-1];
     fVar4 = fVar7 * *pfVar5;
     local_120.v[0] = fVar9 * (float)local_110._12_4_ + fVar1 + fVar4 * (float)local_110._24_4_;
@@ -2032,7 +2058,7 @@ void __cdecl DebugDrawRange(vec3_t *param_1,vec3_t *param_2,vec2_t *param_3,vec4
     local_130.v[0] = fVar9 * (float)local_110._12_4_ + fVar1 + fVar4 * (float)local_110._24_4_;
     local_130.v[1] = fVar9 * (float)local_110._16_4_ + fVar2 + fVar4 * (float)local_110._28_4_;
     local_130.v[2] = fVar9 * (float)local_110._20_4_ + fVar3 + fVar4 * (float)local_110._32_4_;
-    CG_DebugLine(&local_120,&local_130,param_4,0,0);
+    CG_DebugLine(&local_120,&local_130,color,0,0);
     pfVar5 = pfVar5 + 2;
     fVar9 = fVar8;
   } while (uVar6 < 4);
@@ -2051,65 +2077,68 @@ void __cdecl DebugDrawRange(vec3_t *param_1,vec3_t *param_2,vec2_t *param_3,vec4
 
 void __cdecl
 CG_ViewMotion_DebugDrawGraph
-          (ScreenPlacement *param_1,float param_2,float param_3,RumbleGraph *param_4,vec4_t *param_5
-          ,float param_6,vec4_t *param_7,float param_8,vec4_t *param_9)
+          (ScreenPlacement *scrPlace,float drawX,float drawY,RumbleGraph *nonLinearGraph,
+          vec4_t *colorGraph,float normValueX_0,vec4_t *color0,float normValueX_1,vec4_t *color1)
 
 {
   ulonglong uVar1;
   float fVar2;
+  float dataY;
   float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   undefined1 auStackY_188 [32];
   float local_128 [32];
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_188;
   uVar1 = 0;
-  if (param_4 == (RumbleGraph *)0x0) {
+  if (nonLinearGraph == (RumbleGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x2c3,
                        ASSERT_TYPE_ASSERT,"( nonLinearGraph ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_4->knotCount == 0) {
+  if (nonLinearGraph->knotCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x2c4,
                        ASSERT_TYPE_ASSERT,"( 0 ) < ( nonLinearGraph->knotCount )",
                        "%s < %s\n\t%i, %i");
   }
-  fVar4 = 1.8446744e+19;
-  fVar5 = 0.032258064;
+  fVar3 = 1.8446744e+19;
+  fVar4 = 0.032258064;
   do {
     fVar2 = (float)(longlong)uVar1;
     if ((longlong)uVar1 < 0) {
-      fVar2 = fVar2 + fVar4;
+      fVar2 = fVar2 + fVar3;
     }
-    fVar2 = GraphGetValueFromFraction((uint)param_4->knotCount,param_4->knots,fVar2 * fVar5);
+    fVar2 = GraphGetValueFromFraction
+                      ((uint)nonLinearGraph->knotCount,nonLinearGraph->knots,fVar2 * fVar4);
     local_128[uVar1] = fVar2;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 0x20);
-  fVar4 = param_3 + 240.0;
-  fVar5 = param_2 + 320.0;
+  fVar3 = drawY + 240.0;
+  fVar4 = drawX + 320.0;
   CG_DebugGraphs_DrawAxes
-            (param_1,fVar5 + graphAdjustX,fVar4 + graphAdjustY,VMMOTION_DEBUG_GRAPH_WIDTH,
+            (scrPlace,fVar4 + graphAdjustX,fVar3 + graphAdjustY,VMMOTION_DEBUG_GRAPH_WIDTH,
              VMMOTION_DEBUG_GRAPH_HEIGHT,&colorWhite);
   fVar2 = 1.0;
-  fVar6 = 0.0;
+  fVar5 = 0.0;
   CG_DebugGraphs_DrawGraphData
-            (param_1,fVar5 + graphAdjustX,fVar4 + graphAdjustY,VMMOTION_DEBUG_GRAPH_WIDTH,
-             VMMOTION_DEBUG_GRAPH_HEIGHT,0.0,1.0,local_128,0x20,0,param_5);
-  if ((fVar6 <= param_6) && (param_6 <= fVar2)) {
-    fVar3 = GraphGetValueFromFraction((uint)param_4->knotCount,param_4->knots,param_6);
+            (scrPlace,fVar4 + graphAdjustX,fVar3 + graphAdjustY,VMMOTION_DEBUG_GRAPH_WIDTH,
+             VMMOTION_DEBUG_GRAPH_HEIGHT,0.0,1.0,local_128,0x20,0,colorGraph);
+  if ((fVar5 <= normValueX_0) && (normValueX_0 <= fVar2)) {
+    dataY = GraphGetValueFromFraction
+                      ((uint)nonLinearGraph->knotCount,nonLinearGraph->knots,normValueX_0);
     CG_DebugGraphs_DrawGraphDatapoint
-              (param_1,fVar5 + graphAdjustX,fVar4 + graphAdjustY,VMMOTION_DEBUG_GRAPH_WIDTH,
-               VMMOTION_DEBUG_GRAPH_HEIGHT,param_6,fVar3,param_7);
+              (scrPlace,fVar4 + graphAdjustX,fVar3 + graphAdjustY,VMMOTION_DEBUG_GRAPH_WIDTH,
+               VMMOTION_DEBUG_GRAPH_HEIGHT,normValueX_0,dataY,color0);
   }
-  if ((fVar6 <= param_8) && (param_8 <= fVar2)) {
-    fVar2 = GraphGetValueFromFraction((uint)param_4->knotCount,param_4->knots,param_8);
+  if ((fVar5 <= normValueX_1) && (normValueX_1 <= fVar2)) {
+    fVar2 = GraphGetValueFromFraction
+                      ((uint)nonLinearGraph->knotCount,nonLinearGraph->knots,normValueX_1);
     CG_DebugGraphs_DrawGraphDatapoint
-              (param_1,fVar5 + graphAdjustX,fVar4 + graphAdjustY,VMMOTION_DEBUG_GRAPH_WIDTH,
-               VMMOTION_DEBUG_GRAPH_HEIGHT,param_8,fVar2,param_9);
+              (scrPlace,fVar4 + graphAdjustX,fVar3 + graphAdjustY,VMMOTION_DEBUG_GRAPH_WIDTH,
+               VMMOTION_DEBUG_GRAPH_HEIGHT,normValueX_1,fVar2,color1);
   }
   return;
 }
@@ -2148,7 +2177,8 @@ CG_ViewMotion_DebugDrawGraph
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-AdvancedSwayDeadzone::DebugDraw(AdvancedSwayDeadzone *this,LocalClientNum_t param_1,vec4_t *param_2)
+AdvancedSwayDeadzone::DebugDraw
+          (AdvancedSwayDeadzone *this,LocalClientNum_t localClientNum,vec4_t *color)
 
 {
   float fVar1;
@@ -2169,7 +2199,7 @@ AdvancedSwayDeadzone::DebugDraw(AdvancedSwayDeadzone *this,LocalClientNum_t para
   
   local_88 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   pdVar3 = DCONST_DVARBOOL_advancedSwayDebug;
   if (DCONST_DVARBOOL_advancedSwayDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2184,7 +2214,7 @@ AdvancedSwayDeadzone::DebugDraw(AdvancedSwayDeadzone *this,LocalClientNum_t para
     local_70.v[1] = debugDrawDist * local_80.v[1] + local_98.v[1];
     local_70.v[2] = debugDrawDist * local_80.v[2] + local_98.v[2];
     fVar8 = 0.5;
-    CG_DebugSphere(&local_70,radius * 0.5,&colorWhite,0,0);
+    CG_DebugSphere(&local_70,::radius * 0.5,&colorWhite,0,0);
     fVar1 = ((this->m_prevViewAnglesOffset).v[0] + (this->m_prevViewAngles).v[0]) * 0.0027777778;
     auVar7._0_12_ = ZEXT812(0);
     auVar7._12_4_ = 0;
@@ -2200,7 +2230,7 @@ AdvancedSwayDeadzone::DebugDraw(AdvancedSwayDeadzone *this,LocalClientNum_t para
     local_60.v[0] = debugDrawDist * local_80.v[0] + local_98.v[0];
     local_60.v[1] = debugDrawDist * local_80.v[1] + local_98.v[1];
     local_60.v[2] = debugDrawDist * local_80.v[2] + local_98.v[2];
-    CG_DebugSphere(&local_60,radius,&colorRed,0,0);
+    CG_DebugSphere(&local_60,::radius,&colorRed,0,0);
     DebugDrawRange(&local_98,&this->m_prevViewAngles,&this->m_deadzoneGoal,&colorOrange);
     DebugDrawRange(&local_98,&this->m_prevViewAngles,&this->m_deadzone,&colorRed);
     pvVar6 = &local_98;
@@ -2249,17 +2279,17 @@ AdvancedSwayDeadzone::DebugDraw(AdvancedSwayDeadzone *this,LocalClientNum_t para
 
 void __thiscall
 AdvancedSwayDeadzone::DebugDrawText
-          (AdvancedSwayDeadzone *this,LocalClientNum_t param_1,DebugDrawState *param_2)
+          (AdvancedSwayDeadzone *this,LocalClientNum_t localClientNum,DebugDrawState *debugDraw)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   cg_t *pcVar3;
-  BgWeaponMap *pBVar4;
-  ScreenPlacement *pSVar5;
-  GfxFont *pGVar6;
-  float fVar7;
-  float fVar8;
+  BgWeaponMap *weaponMap;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  float normValueX_0;
+  float normValueX_1;
   undefined1 auStackY_19a8 [32];
   SwaySettings local_1948;
   char local_1848 [6144];
@@ -2267,11 +2297,12 @@ AdvancedSwayDeadzone::DebugDrawText
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_19a8;
   if (this->m_isInitialized != false) {
-    bVar2 = param_2->m_isAlternate;
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    BG_GetSwaySettings(pBVar4,&pcVar3->predictedPlayerState,&param_2->m_weapon,bVar2,&local_1948);
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    bVar2 = debugDraw->m_isAlternate;
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    BG_GetSwaySettings(weaponMap,&pcVar3->predictedPlayerState,&debugDraw->m_weapon,bVar2,
+                       &local_1948);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     bVar2 = BG_ProceduralGunMotionDisabled(&pcVar3->predictedPlayerState);
     pdVar1 = DCONST_DVARBOOL_advancedSwayEnabled;
     if (!bVar2) {
@@ -2284,25 +2315,27 @@ AdvancedSwayDeadzone::DebugDrawText
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_advancedSwayEnabled);
       if (((pdVar1->current).enabled != false) && (local_1948.adv.enabled != false)) {
         memset(local_1848,0,0x1800);
-        pSVar5 = ScrPlace_GetActivePlacement(param_2->m_localClientNum);
-        pGVar6 = UI_GetFontHandle(pSVar5,VMMOTION_DEBUG_FONT_TYPE,VMMOTION_DEBUG_FONT_SCALE);
+        scrPlace = ScrPlace_GetActivePlacement(debugDraw->m_localClientNum);
+        font = UI_GetFontHandle(scrPlace,VMMOTION_DEBUG_FONT_TYPE,VMMOTION_DEBUG_FONT_SCALE);
         Com_sprintf(local_1848,0x1800,"^7=== TORSO DEADZONE ===\n");
-        UI_DrawText(pSVar5,local_1848,0x1800,pGVar6,param_2->m_drawX,param_2->m_drawY,2,2,
+        UI_DrawText(scrPlace,local_1848,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                     VMMOTION_DEBUG_FONT_SCALE,&colorWhite,3);
-        param_2->m_drawY = param_2->m_drawY + 12.0;
-        fVar7 = I_fclamp(ABS((this->m_viewVelocityScaled).v[0]) /
-                         local_1948.adv.torsoGoalViewSpeedToMaxDeadzone_viewspeed.v[0],0.0,1.0);
-        fVar8 = I_fclamp(ABS((this->m_viewVelocityScaled).v[1]) /
-                         local_1948.adv.torsoGoalViewSpeedToMaxDeadzone_viewspeed.v[1],0.0,1.0);
+        debugDraw->m_drawY = debugDraw->m_drawY + 12.0;
+        normValueX_0 = I_fclamp(ABS((this->m_viewVelocityScaled).v[0]) /
+                                local_1948.adv.torsoGoalViewSpeedToMaxDeadzone_viewspeed.v[0],0.0,
+                                1.0);
+        normValueX_1 = I_fclamp(ABS((this->m_viewVelocityScaled).v[1]) /
+                                local_1948.adv.torsoGoalViewSpeedToMaxDeadzone_viewspeed.v[1],0.0,
+                                1.0);
         CG_ViewMotion_DebugDrawGraph
-                  (pSVar5,param_2->m_drawX,param_2->m_drawY,
-                   local_1948.adv.torsoGoalViewSpeedToMaxDeadzone_graph,&colorRed,fVar7,&colorGreen,
-                   fVar8,&colorPurple);
-        param_2->m_drawX = textOffsetX + param_2->m_drawX;
+                  (scrPlace,debugDraw->m_drawX,debugDraw->m_drawY,
+                   local_1948.adv.torsoGoalViewSpeedToMaxDeadzone_graph,&colorRed,normValueX_0,
+                   &colorGreen,normValueX_1,&colorPurple);
+        debugDraw->m_drawX = textOffsetX + debugDraw->m_drawX;
         Com_sprintf(local_1848,0x1800,
                     "^7IN View Speed: (^2%.0f^7, ^6%.0f^7)\n^7OUT Deadzone Goal: (^2%.1f^7, ^6%.1f^7)\n^7Deadzone Current: (^2%.1f^7, ^6%.1f^7)\n"
                    );
-        UI_DrawText(pSVar5,local_1848,0x1800,pGVar6,param_2->m_drawX,param_2->m_drawY,2,2,
+        UI_DrawText(scrPlace,local_1848,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                     VMMOTION_DEBUG_FONT_SCALE,&colorWhite,3);
       }
     }
@@ -2330,8 +2363,8 @@ AdvancedSwaySprings * __thiscall AdvancedSwaySprings::AdvancedSwaySprings(Advanc
 
 void __thiscall
 AdvancedSwaySprings::Update
-          (AdvancedSwaySprings *this,bool param_1,vec2_t *param_2,vec2_t *param_3,vec2_t *param_4,
-          vec3_t *param_5,float param_6)
+          (AdvancedSwaySprings *this,bool enabled,vec2_t *massConst,vec2_t *springConst,
+          vec2_t *damperConst,vec3_t *goalAnglesOffset,float frametimeSecScaled)
 
 {
   undefined1 auVar1 [16];
@@ -2361,47 +2394,48 @@ AdvancedSwaySprings::Update
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1) {
+  if (enabled) {
     if (this->m_isInitialized == false) {
-      *(undefined8 *)&this->m_prevSpringOffset = *(undefined8 *)param_5;
-      (this->m_prevSpringOffset).v[2] = param_5->v[2];
+      *(undefined8 *)&this->m_prevSpringOffset = *(undefined8 *)goalAnglesOffset;
+      (this->m_prevSpringOffset).v[2] = goalAnglesOffset->v[2];
       *(undefined8 *)&this->m_prevSpringVelocity = 0;
       (this->m_prevSpringVelocity).v[2] = 0.0;
-      *(undefined8 *)&this->m_prevSpringGoalAnglesOffset = *(undefined8 *)param_5;
-      (this->m_prevSpringGoalAnglesOffset).v[2] = param_5->v[2];
+      *(undefined8 *)&this->m_prevSpringGoalAnglesOffset = *(undefined8 *)goalAnglesOffset;
+      (this->m_prevSpringGoalAnglesOffset).v[2] = goalAnglesOffset->v[2];
       this->m_isInitialized = true;
     }
-    auVar11 = ZEXT464((uint)param_6);
+    auVar11 = ZEXT464((uint)frametimeSecScaled);
     fVar7 = 0.0;
-    if (param_6 <= 0.0) {
+    if (frametimeSecScaled <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x35e,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) < ( frametimeSecScaled )","%s < %s\n\t%g, %g")
       ;
     }
-    AnglesSubtract(param_5,&this->m_prevSpringGoalAnglesOffset,&local_f8);
+    AnglesSubtract(goalAnglesOffset,&this->m_prevSpringGoalAnglesOffset,&local_f8);
     if (auVar11._0_4_ <= fVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x363,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) < ( frametimeSecScaled )","%s < %s\n\t%g, %g")
       ;
     }
-    auVar12 = vinsertps_avx(___xmm_3f8000003f8000000000000000000000,ZEXT416((uint)param_2->v[0]),0);
-    auVar1 = vinsertps_avx(auVar12,ZEXT416((uint)param_2->v[1]),0x10);
+    auVar12 = vinsertps_avx(___xmm_3f8000003f8000000000000000000000,ZEXT416((uint)massConst->v[0]),0
+                           );
+    auVar1 = vinsertps_avx(auVar12,ZEXT416((uint)massConst->v[1]),0x10);
     fVar7 = 1.0 / auVar11._0_4_;
     auVar12._4_4_ = (int)((ulonglong)local_108 >> 0x20);
-    auVar12._0_4_ = param_3->v[0];
+    auVar12._0_4_ = springConst->v[0];
     auVar12._8_8_ = 0;
-    auVar10 = vinsertps_avx(auVar12,ZEXT416((uint)param_3->v[1]),0x10);
+    auVar10 = vinsertps_avx(auVar12,ZEXT416((uint)springConst->v[1]),0x10);
     auVar18._4_4_ = auVar10._4_4_;
-    auVar18._0_4_ = param_4->v[0];
+    auVar18._0_4_ = damperConst->v[0];
     auVar18._8_8_ = 0;
-    auVar18 = vinsertps_avx(auVar18,ZEXT416((uint)param_4->v[1]),0x10);
+    auVar18 = vinsertps_avx(auVar18,ZEXT416((uint)damperConst->v[1]),0x10);
     auVar19._4_8_ = auVar18._4_8_;
-    auVar19._0_4_ = param_5->v[0];
+    auVar19._0_4_ = goalAnglesOffset->v[0];
     auVar19._12_4_ = 0;
-    auVar12 = vinsertps_avx(auVar19,ZEXT416((uint)param_5->v[1]),0x10);
-    auVar19 = vinsertps_avx(auVar12,ZEXT416((uint)param_5->v[2]),0x20);
+    auVar12 = vinsertps_avx(auVar19,ZEXT416((uint)goalAnglesOffset->v[1]),0x10);
+    auVar19 = vinsertps_avx(auVar12,ZEXT416((uint)goalAnglesOffset->v[2]),0x20);
     auVar20._4_8_ = auVar19._4_8_;
     auVar20._0_4_ = fVar7 * local_f8.v[0];
     auVar20._12_4_ = 0;
@@ -2490,9 +2524,9 @@ AdvancedSwaySprings::Update
     (this->m_prevSpringVelocity).v[1] = fVar13;
     fVar13 = (float)vextractps_avx(auVar1,2);
     (this->m_prevSpringVelocity).v[2] = fVar13;
-    *(undefined8 *)&this->m_prevSpringGoalAnglesOffset = *(undefined8 *)param_5;
-    (this->m_prevSpringGoalAnglesOffset).v[2] = param_5->v[2];
-    (this->m_prevSpringOffset).v[2] = param_5->v[2];
+    *(undefined8 *)&this->m_prevSpringGoalAnglesOffset = *(undefined8 *)goalAnglesOffset;
+    (this->m_prevSpringGoalAnglesOffset).v[2] = goalAnglesOffset->v[2];
+    (this->m_prevSpringOffset).v[2] = goalAnglesOffset->v[2];
     (this->m_prevSpringVelocity).v[2] = fVar7 * local_f8.v[2];
   }
   else {
@@ -2514,22 +2548,24 @@ void __thiscall AdvancedSwaySprings::Reset(AdvancedSwaySprings *this)
 
 // 141DB0C80  GetAnglesOffset  (cgame/cg_view_motion.cpp:899)
 
-void __thiscall AdvancedSwaySprings::GetAnglesOffset(AdvancedSwaySprings *this,vec3_t *param_1)
+void __thiscall
+AdvancedSwaySprings::GetAnglesOffset(AdvancedSwaySprings *this,vec3_t *outAnglesOffset)
 
 {
-  *(undefined8 *)param_1 = *(undefined8 *)&this->m_prevSpringOffset;
-  param_1->v[2] = (this->m_prevSpringOffset).v[2];
+  *(undefined8 *)outAnglesOffset = *(undefined8 *)&this->m_prevSpringOffset;
+  outAnglesOffset->v[2] = (this->m_prevSpringOffset).v[2];
   return;
 }
 
 
 // 141DB0CA0  GetAnglesVelocity  (cgame/cg_view_motion.cpp:905)
 
-void __thiscall AdvancedSwaySprings::GetAnglesVelocity(AdvancedSwaySprings *this,vec3_t *param_1)
+void __thiscall
+AdvancedSwaySprings::GetAnglesVelocity(AdvancedSwaySprings *this,vec3_t *outAnglesVelocity)
 
 {
-  *(undefined8 *)param_1 = *(undefined8 *)&this->m_prevSpringVelocity;
-  param_1->v[2] = (this->m_prevSpringVelocity).v[2];
+  *(undefined8 *)outAnglesVelocity = *(undefined8 *)&this->m_prevSpringVelocity;
+  outAnglesVelocity->v[2] = (this->m_prevSpringVelocity).v[2];
   return;
 }
 
@@ -2552,8 +2588,9 @@ AdvancedSwayGunDir * __thiscall AdvancedSwayGunDir::AdvancedSwayGunDir(AdvancedS
 
 void __thiscall
 AdvancedSwayGunDir::Update
-          (AdvancedSwayGunDir *this,AdvancedHipSwaySettings *param_1,vec3_t *param_2,vec3_t *param_3
-          ,float param_4,vec3_t *param_5,float param_6)
+          (AdvancedSwayGunDir *this,AdvancedHipSwaySettings *swayDef,vec3_t *offsetAngles,
+          vec3_t *offsetVelocity,float frametimeSecScaled,vec3_t *angleVelocityWorldScaled,
+          float fireFraction)
 
 {
   float fVar1;
@@ -2588,7 +2625,7 @@ AdvancedSwayGunDir::Update
   }
   else {
     auVar13 = ZEXT1264(ZEXT812(0));
-    if (param_4 <= 0.0) {
+    if (frametimeSecScaled <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x39d,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) < ( frametimeSecScaled )","%s < %s\n\t%g, %g")
@@ -2605,7 +2642,7 @@ AdvancedSwayGunDir::Update
       (this->m_gunAnglesOffset).v[2] = 0.0;
     }
     else {
-      if (param_4 <= auVar13._0_4_) {
+      if (frametimeSecScaled <= auVar13._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x3a6,
                            ASSERT_TYPE_ASSERT,"( 0.0f ) < ( frametimeSecScaled )",
@@ -2617,15 +2654,16 @@ AdvancedSwayGunDir::Update
       uVar20 = 0;
       uVar16 = 0x7fffffff;
       fVar15 = 1.0;
-      auVar9 = ZEXT416((uint)(((float)param_1->gunGoalViewSmoothDurationMs * 0.001) / param_4));
+      auVar9 = ZEXT416((uint)(((float)swayDef->gunGoalViewSmoothDurationMs * 0.001) /
+                             frametimeSecScaled));
       auVar12._4_8_ = local_c8._4_8_;
-      auVar12._0_4_ = param_5->v[0];
+      auVar12._0_4_ = angleVelocityWorldScaled->v[0];
       auVar12._12_4_ = 0;
-      auVar10 = vinsertps_avx(auVar12,ZEXT416((uint)param_5->v[1]),0x10);
-      auVar12 = vinsertps_avx(auVar10,ZEXT416((uint)param_5->v[2]),0x20);
+      auVar10 = vinsertps_avx(auVar12,ZEXT416((uint)angleVelocityWorldScaled->v[1]),0x10);
+      auVar12 = vinsertps_avx(auVar10,ZEXT416((uint)angleVelocityWorldScaled->v[2]),0x20);
       auVar11 = vshufps_avx(auVar9,auVar9,0);
       auVar9 = vrcpps_avx(auVar11);
-      pvVar6 = &param_1->gunGoalViewSpeedToOffset_viewspeed;
+      pvVar6 = &swayDef->gunGoalViewSpeedToOffset_viewspeed;
       auVar10._4_8_ = auVar12._4_8_;
       auVar10._0_4_ = (this->m_smoothedWorldVelocity).v[0];
       auVar10._12_4_ = 0;
@@ -2697,8 +2735,8 @@ AdvancedSwayGunDir::Update
         fVar7 = I_fclamp((float)(*(uint *)((longlong)pvVar6 + lVar5) & uVar16) / pvVar6->v[0],
                          auVar13._0_4_,fVar15);
         fVar7 = GraphGetValueFromFraction
-                          ((uint)param_1->gunGoalViewSpeedToOffset_graph->knotCount,
-                           param_1->gunGoalViewSpeedToOffset_graph->knots,fVar7);
+                          ((uint)swayDef->gunGoalViewSpeedToOffset_graph->knotCount,
+                           swayDef->gunGoalViewSpeedToOffset_graph->knots,fVar7);
         if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x10,
@@ -2724,18 +2762,18 @@ AdvancedSwayGunDir::Update
         uVar4 = uVar4 + 1;
       } while ((int)uVar4 < 2);
       (this->m_gunAnglesOffset).v[2] = 0.0;
-      if (auVar13._0_4_ < param_6) {
-        fVar7 = param_2->v[1];
-        fVar1 = param_2->v[2];
-        fVar15 = param_1->fireTorsoToGunDirScale - fVar15;
+      if (auVar13._0_4_ < fireFraction) {
+        fVar7 = offsetAngles->v[1];
+        fVar1 = offsetAngles->v[2];
+        fVar15 = swayDef->fireTorsoToGunDirScale - fVar15;
         (this->m_gunAnglesOffset).v[0] =
-             (fVar15 * param_2->v[0] - (this->m_gunAnglesOffset).v[0]) * param_6 +
+             (fVar15 * offsetAngles->v[0] - (this->m_gunAnglesOffset).v[0]) * fireFraction +
              (this->m_gunAnglesOffset).v[0];
         (this->m_gunAnglesOffset).v[1] =
-             (fVar15 * fVar7 - (this->m_gunAnglesOffset).v[1]) * param_6 +
+             (fVar15 * fVar7 - (this->m_gunAnglesOffset).v[1]) * fireFraction +
              (this->m_gunAnglesOffset).v[1];
         (this->m_gunAnglesOffset).v[2] =
-             (fVar15 * fVar1 - (this->m_gunAnglesOffset).v[2]) * param_6 +
+             (fVar15 * fVar1 - (this->m_gunAnglesOffset).v[2]) * fireFraction +
              (this->m_gunAnglesOffset).v[2];
       }
     }
@@ -2756,11 +2794,12 @@ void __thiscall AdvancedSwayGunDir::Reset(AdvancedSwayGunDir *this)
 
 // 141DB0C60  GetAnglesOffset  (cgame/cg_view_motion.cpp:972)
 
-void __thiscall AdvancedSwayGunDir::GetAnglesOffset(AdvancedSwayGunDir *this,vec3_t *param_1)
+void __thiscall
+AdvancedSwayGunDir::GetAnglesOffset(AdvancedSwayGunDir *this,vec3_t *outAnglesOffset)
 
 {
-  *(undefined8 *)param_1 = *(undefined8 *)&this->m_gunAnglesOffset;
-  param_1->v[2] = (this->m_gunAnglesOffset).v[2];
+  *(undefined8 *)outAnglesOffset = *(undefined8 *)&this->m_gunAnglesOffset;
+  outAnglesOffset->v[2] = (this->m_gunAnglesOffset).v[2];
   return;
 }
 
@@ -2801,17 +2840,18 @@ void __thiscall AdvancedSwayGunDir::GetAnglesOffset(AdvancedSwayGunDir *this,vec
 
 void __thiscall
 AdvancedSwayGunDir::DebugDrawText
-          (AdvancedSwayGunDir *this,LocalClientNum_t param_1,float param_2,DebugDrawState *param_3)
+          (AdvancedSwayGunDir *this,LocalClientNum_t localClientNum,float yawToRollScale,
+          DebugDrawState *debugDraw)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   cg_t *pcVar3;
-  BgWeaponMap *pBVar4;
-  ScreenPlacement *pSVar5;
-  GfxFont *pGVar6;
-  float fVar7;
-  float fVar8;
+  BgWeaponMap *weaponMap;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  float normValueX_0;
+  float normValueX_1;
   undefined1 auStackY_19c8 [32];
   SwaySettings local_1968;
   char local_1868 [6144];
@@ -2819,11 +2859,12 @@ AdvancedSwayGunDir::DebugDrawText
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_19c8;
   if (this->m_isInitialized != false) {
-    bVar2 = param_3->m_isAlternate;
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    BG_GetSwaySettings(pBVar4,&pcVar3->predictedPlayerState,&param_3->m_weapon,bVar2,&local_1968);
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    bVar2 = debugDraw->m_isAlternate;
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    BG_GetSwaySettings(weaponMap,&pcVar3->predictedPlayerState,&debugDraw->m_weapon,bVar2,
+                       &local_1968);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     bVar2 = BG_ProceduralGunMotionDisabled(&pcVar3->predictedPlayerState);
     pdVar1 = DCONST_DVARBOOL_advancedSwayEnabled;
     if (!bVar2) {
@@ -2836,25 +2877,25 @@ AdvancedSwayGunDir::DebugDrawText
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_advancedSwayEnabled);
       if (((pdVar1->current).enabled != false) && (local_1968.adv.enabled != false)) {
         memset(local_1868,0,0x1800);
-        pSVar5 = ScrPlace_GetActivePlacement(param_3->m_localClientNum);
-        pGVar6 = UI_GetFontHandle(pSVar5,VMMOTION_DEBUG_FONT_TYPE,VMMOTION_DEBUG_FONT_SCALE);
+        scrPlace = ScrPlace_GetActivePlacement(debugDraw->m_localClientNum);
+        font = UI_GetFontHandle(scrPlace,VMMOTION_DEBUG_FONT_TYPE,VMMOTION_DEBUG_FONT_SCALE);
         Com_sprintf(local_1868,0x1800,"^7=== GUN OFFSET ANGLES ===\n");
-        UI_DrawText(pSVar5,local_1868,0x1800,pGVar6,param_3->m_drawX,param_3->m_drawY,2,2,
+        UI_DrawText(scrPlace,local_1868,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                     VMMOTION_DEBUG_FONT_SCALE,&colorWhite,3);
-        param_3->m_drawY = param_3->m_drawY + 12.0;
-        fVar7 = I_fclamp(ABS((this->m_smoothedWorldVelocity).v[0]) /
-                         local_1968.adv.gunGoalViewSpeedToOffset_viewspeed.v[0],0.0,1.0);
-        fVar8 = I_fclamp(ABS((this->m_smoothedWorldVelocity).v[1]) /
-                         local_1968.adv.gunGoalViewSpeedToOffset_viewspeed.v[1],0.0,1.0);
+        debugDraw->m_drawY = debugDraw->m_drawY + 12.0;
+        normValueX_0 = I_fclamp(ABS((this->m_smoothedWorldVelocity).v[0]) /
+                                local_1968.adv.gunGoalViewSpeedToOffset_viewspeed.v[0],0.0,1.0);
+        normValueX_1 = I_fclamp(ABS((this->m_smoothedWorldVelocity).v[1]) /
+                                local_1968.adv.gunGoalViewSpeedToOffset_viewspeed.v[1],0.0,1.0);
         CG_ViewMotion_DebugDrawGraph
-                  (pSVar5,param_3->m_drawX,param_3->m_drawY,
-                   local_1968.adv.gunGoalViewSpeedToOffset_graph,&colorBlue,fVar7,&colorGreen,fVar8,
-                   &colorPurple);
-        param_3->m_drawX = textOffsetX + param_3->m_drawX;
+                  (scrPlace,debugDraw->m_drawX,debugDraw->m_drawY,
+                   local_1968.adv.gunGoalViewSpeedToOffset_graph,&colorBlue,normValueX_0,&colorGreen
+                   ,normValueX_1,&colorPurple);
+        debugDraw->m_drawX = textOffsetX + debugDraw->m_drawX;
         Com_sprintf(local_1868,0x1800,
                     "^7IN View Speed: (^2%.0f^7, ^6%.0f^7)\n^7OUT Offset: (^2%.1f^7, ^6%.1f^7, ^5%.1f)\n"
                    );
-        UI_DrawText(pSVar5,local_1868,0x1800,pGVar6,param_3->m_drawX,param_3->m_drawY,2,2,
+        UI_DrawText(scrPlace,local_1868,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                     VMMOTION_DEBUG_FONT_SCALE,&colorWhite,3);
       }
     }
@@ -2915,42 +2956,43 @@ AdvancedSwayState * __thiscall AdvancedSwayState::AdvancedSwayState(AdvancedSway
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall AdvancedSwayState::Update(AdvancedSwayState *this,cg_t *param_1,vec3_t *param_2)
+void __thiscall
+AdvancedSwayState::Update(AdvancedSwayState *this,cg_t *cgameGlob,vec3_t *viewmodelAngles)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this_00;
-  BgWeaponMap *pBVar2;
-  undefined1 auVar3 [16];
+  BgWeaponMap *weaponMap;
+  undefined1 auVar1 [16];
+  undefined8 uVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  undefined8 uVar6;
+  ushort uVar5;
+  ushort uVar6;
   ushort uVar7;
-  ushort uVar8;
-  ushort uVar9;
+  uchar uVar8;
+  uchar uVar9;
   uchar uVar10;
   uchar uVar11;
-  uchar uVar12;
-  uchar uVar13;
-  dvar_t *pdVar14;
+  dvar_t *pdVar12;
+  bool bVar13;
+  bool bVar14;
   bool bVar15;
-  bool bVar16;
-  bool bVar17;
-  PlayerHandIndex PVar18;
-  int iVar19;
-  Weapon *pWVar20;
-  int iVar21;
-  int *piVar22;
-  longlong lVar23;
-  float fVar24;
+  PlayerHandIndex PVar16;
+  int iVar17;
+  Weapon *r_weapon;
+  int iVar18;
+  int *piVar19;
+  longlong lVar20;
+  float adsFraction;
+  float fVar21;
+  float fVar22;
+  undefined1 auVar23 [64];
+  float frametime;
+  undefined1 auVar24 [64];
   float fVar25;
-  float fVar26;
-  undefined1 auVar27 [64];
-  float fVar28;
-  undefined1 auVar29 [64];
-  float fVar30;
-  undefined1 auVar31 [64];
-  float fVar32;
+  undefined1 auVar26 [64];
+  float fVar27;
   undefined1 auStackY_288 [32];
   vec3_t local_230;
   float local_220;
@@ -2966,128 +3008,129 @@ void __thiscall AdvancedSwayState::Update(AdvancedSwayState *this,cg_t *param_1,
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_288;
-  ppVar1 = &param_1->predictedPlayerState;
-  if (CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (CgWeaponMap *)0x0) {
+  ps = &cgameGlob->predictedPlayerState;
+  if (CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar2 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum];
-  fVar24 = (param_1->weaponPosFracAnimData).correctedWeaponPosFrac;
-  bVar15 = BG_IsUsingOffhandGestureWeaponADSSupport(pBVar2,ppVar1);
-  if (bVar15) {
-    fVar24 = BG_GetOffhandAdsFrac(ppVar1);
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum];
+  adsFraction = (cgameGlob->weaponPosFracAnimData).correctedWeaponPosFrac;
+  bVar13 = BG_IsUsingOffhandGestureWeaponADSSupport(weaponMap,ps);
+  if (bVar13) {
+    adsFraction = BG_GetOffhandAdsFrac(ps);
   }
-  this->m_prevAdsFraction = fVar24;
-  if (ppVar1 == (playerState_s *)0x0) {
+  this->m_prevAdsFraction = adsFraction;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x8e3,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar15 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-           TestFlagInternal(&(param_1->predictedPlayerState).otherFlags,
+  bVar13 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+           TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,
                             GameModeFlagValues::ms_mpValue,0x21);
-  auVar29 = ZEXT1264(ZEXT812(0));
-  if ((bVar15) || (bVar15 = CG_View_IsKillCamView(param_1->localClientNum), bVar15)) {
-    pdVar14 = DCONST_DVARBOOL_advancedSwayEnabledSpectate;
-    bVar15 = true;
+  auVar24 = ZEXT1264(ZEXT812(0));
+  if ((bVar13) || (bVar13 = CG_View_IsKillCamView(cgameGlob->localClientNum), bVar13)) {
+    pdVar12 = DCONST_DVARBOOL_advancedSwayEnabledSpectate;
+    bVar13 = true;
     if (DCONST_DVARBOOL_advancedSwayEnabledSpectate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_advancedSwayEnabledSpectate);
-    if ((pdVar14->current).enabled == false) {
+    if ((pdVar12->current).enabled == false) {
       return;
     }
-    iVar19 = (param_1->predictedPlayerState).commandTimeInterpolated;
+    iVar17 = (cgameGlob->predictedPlayerState).commandTimeInterpolated;
     if (this->m_prevInputTime < 1) {
-      fVar28 = 0.0;
+      frametime = 0.0;
     }
     else {
-      fVar28 = (float)(iVar19 - this->m_prevInputTime) * 0.001;
+      frametime = (float)(iVar17 - this->m_prevInputTime) * 0.001;
     }
-    this->m_prevInputTime = iVar19;
+    this->m_prevInputTime = iVar17;
   }
   else {
-    fVar28 = param_1->frametimeInputSec;
-    bVar15 = false;
+    frametime = cgameGlob->frametimeInputSec;
+    bVar13 = false;
   }
   *(undefined8 *)&this->m_angularVelocity = 0;
   (this->m_angularVelocity).v[2] = 0.0;
-  this->m_frametimeSec = fVar28;
-  if (fVar28 <= auVar29._0_4_) {
+  this->m_frametimeSec = frametime;
+  if (frametime <= auVar24._0_4_) {
     return;
   }
-  bVar16 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-           TestFlagInternal(&(param_1->predictedPlayerState).otherFlags,ACTIVE,0x1f);
-  if (((bVar16) ||
-      (bVar16 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagInternal(&(param_1->predictedPlayerState).otherFlags,ACTIVE,0x20), bVar16)
-      ) || (((param_1->predictedPlayerState).pm_type == 5 &&
-            (bVar16 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                      ::TestFlagInternal(&(param_1->predictedPlayerState).otherFlags,
-                                         GameModeFlagValues::ms_mpValue,0x21), !bVar16)))) {
+  bVar14 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+           TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,ACTIVE,0x1f);
+  if (((bVar14) ||
+      (bVar14 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                ::TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,ACTIVE,0x20),
+      bVar14)) ||
+     (((cgameGlob->predictedPlayerState).pm_type == 5 &&
+      (bVar14 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                ::TestFlagInternal(&(cgameGlob->predictedPlayerState).otherFlags,
+                                   GameModeFlagValues::ms_mpValue,0x21), !bVar14)))) {
 LAB_141db3070:
     this->m_isInitialized = false;
     return;
   }
-  pWVar20 = BG_GetViewmodelWeapon(pBVar2,ppVar1);
-  this_00 = &(param_1->predictedPlayerState).weapCommon.weapFlags;
-  bVar16 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+  r_weapon = BG_GetViewmodelWeapon(weaponMap,ps);
+  this_00 = &(cgameGlob->predictedPlayerState).weapCommon.weapFlags;
+  bVar14 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
            ::TestFlagInternal(this_00,ACTIVE,0x22);
-  if ((bVar16) ||
-     ((bVar16 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                ::TestFlagInternal(this_00,ACTIVE,0x11), !bVar16 &&
-      (bVar16 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                ::TestFlagInternal(this_00,ACTIVE,0x1b), !bVar16)))) {
-    bVar16 = false;
+  if ((bVar14) ||
+     ((bVar14 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                ::TestFlagInternal(this_00,ACTIVE,0x11), !bVar14 &&
+      (bVar14 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                ::TestFlagInternal(this_00,ACTIVE,0x1b), !bVar14)))) {
+    bVar14 = false;
   }
   else {
-    bVar16 = true;
+    bVar14 = true;
   }
-  BG_GetSwaySettings(pBVar2,ppVar1,pWVar20,bVar16,&local_1a8);
-  bVar17 = BG_ProceduralGunMotionDisabled(ppVar1);
-  if (((bVar17) ||
-      (bVar17 = Dvar_GetBool_Internal_DebugName
-                          (DCONST_DVARBOOL_advancedSwayEnabled,"advancedSwayEnabled"), !bVar17)) ||
+  BG_GetSwaySettings(weaponMap,ps,r_weapon,bVar14,&local_1a8);
+  bVar15 = BG_ProceduralGunMotionDisabled(ps);
+  if (((bVar15) ||
+      (bVar15 = Dvar_GetBool_Internal_DebugName
+                          (DCONST_DVARBOOL_advancedSwayEnabled,"advancedSwayEnabled"), !bVar15)) ||
      (local_1a8.adv.enabled == false)) goto LAB_141db3070;
-  uVar7 = pWVar20->stickerIndices[0];
-  uVar8 = pWVar20->stickerIndices[1];
-  uVar9 = pWVar20->stickerIndices[2];
-  uVar4 = *(undefined8 *)(pWVar20->stickerIndices + 3);
-  uVar5 = *(undefined8 *)(pWVar20->weaponAttachments + 2);
-  uVar6 = *(undefined8 *)(pWVar20->weaponAttachments + 10);
-  (this->m_weapon).weaponIdx = pWVar20->weaponIdx;
-  (this->m_weapon).stickerIndices[0] = uVar7;
-  (this->m_weapon).stickerIndices[1] = uVar8;
-  (this->m_weapon).stickerIndices[2] = uVar9;
-  *(undefined8 *)((this->m_weapon).stickerIndices + 3) = uVar4;
-  *(undefined8 *)((this->m_weapon).weaponAttachments + 2) = uVar5;
-  *(undefined8 *)((this->m_weapon).weaponAttachments + 10) = uVar6;
-  uVar4 = *(undefined8 *)(pWVar20->attachmentVariationIndices + 0xd);
+  uVar5 = r_weapon->stickerIndices[0];
+  uVar6 = r_weapon->stickerIndices[1];
+  uVar7 = r_weapon->stickerIndices[2];
+  uVar2 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  uVar3 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  uVar4 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  (this->m_weapon).weaponIdx = r_weapon->weaponIdx;
+  (this->m_weapon).stickerIndices[0] = uVar5;
+  (this->m_weapon).stickerIndices[1] = uVar6;
+  (this->m_weapon).stickerIndices[2] = uVar7;
+  *(undefined8 *)((this->m_weapon).stickerIndices + 3) = uVar2;
+  *(undefined8 *)((this->m_weapon).weaponAttachments + 2) = uVar3;
+  *(undefined8 *)((this->m_weapon).weaponAttachments + 10) = uVar4;
+  uVar2 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
   *(undefined8 *)((this->m_weapon).attachmentVariationIndices + 5) =
-       *(undefined8 *)(pWVar20->attachmentVariationIndices + 5);
-  *(undefined8 *)((this->m_weapon).attachmentVariationIndices + 0xd) = uVar4;
+       *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+  *(undefined8 *)((this->m_weapon).attachmentVariationIndices + 0xd) = uVar2;
   *(undefined8 *)((this->m_weapon).attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(pWVar20->attachmentVariationIndices + 0x15);
-  uVar10 = pWVar20->weaponCamo;
-  uVar11 = pWVar20->weaponLootId;
-  uVar12 = pWVar20->scopeVariation;
-  uVar13 = pWVar20->visualAttachmentHighAddr;
-  this->m_isAlternate = bVar16;
-  (this->m_weapon).weaponCamo = uVar10;
-  (this->m_weapon).weaponLootId = uVar11;
-  (this->m_weapon).scopeVariation = uVar12;
-  (this->m_weapon).visualAttachmentHighAddr = uVar13;
+       *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  uVar8 = r_weapon->weaponCamo;
+  uVar9 = r_weapon->weaponLootId;
+  uVar10 = r_weapon->scopeVariation;
+  uVar11 = r_weapon->visualAttachmentHighAddr;
+  this->m_isAlternate = bVar14;
+  (this->m_weapon).weaponCamo = uVar8;
+  (this->m_weapon).weaponLootId = uVar9;
+  (this->m_weapon).scopeVariation = uVar10;
+  (this->m_weapon).visualAttachmentHighAddr = uVar11;
   if (this->m_isInitialized == false) {
     (this->m_smoothing).m_initialized = false;
     (this->m_torsoGoal).m_isInitialized = false;
     (this->m_torsoSprings).m_isInitialized = false;
     (this->m_gunGoal).m_isInitialized = false;
     (this->m_gunSprings).m_isInitialized = false;
-    *(undefined8 *)&this->m_prevViewmodelAnglesSmoothed = *(undefined8 *)param_2;
-    (this->m_prevViewmodelAnglesSmoothed).v[2] = param_2->v[2];
+    *(undefined8 *)&this->m_prevViewmodelAnglesSmoothed = *(undefined8 *)viewmodelAngles;
+    (this->m_prevViewmodelAnglesSmoothed).v[2] = viewmodelAngles->v[2];
     this->m_prevFireFraction = 0.0;
     *(undefined8 *)&this->m_pivotPoint = 0;
     (this->m_pivotPoint).v[2] = 0.0;
@@ -3100,64 +3143,64 @@ LAB_141db3070:
   *(undefined8 *)&this->m_pivotPoint = local_1a8.adv.gunPivotPoint._0_8_;
   this->m_yawToRollScale = local_1a8.adv.gunYawToRollScale;
   (this->m_pivotPoint).v[2] = local_1a8.adv.gunPivotPoint.v[2];
-  PVar18 = BG_PlayerLastWeaponHandForViewWeapon(pBVar2,ppVar1);
-  iVar19 = 0;
-  if (-1 < (int)PVar18) {
-    piVar22 = &(param_1->predictedPlayerState).weapState[0].weaponFireTime;
-    lVar23 = (longlong)(int)PVar18 + 1;
-    iVar19 = 0;
+  PVar16 = BG_PlayerLastWeaponHandForViewWeapon(weaponMap,ps);
+  iVar17 = 0;
+  if (-1 < (int)PVar16) {
+    piVar19 = &(cgameGlob->predictedPlayerState).weapState[0].weaponFireTime;
+    lVar20 = (longlong)(int)PVar16 + 1;
+    iVar17 = 0;
     do {
-      iVar21 = *piVar22;
-      piVar22 = piVar22 + 0x14;
-      if (iVar21 <= iVar19) {
-        iVar21 = iVar19;
+      iVar18 = *piVar19;
+      piVar19 = piVar19 + 0x14;
+      if (iVar18 <= iVar17) {
+        iVar18 = iVar17;
       }
-      iVar19 = iVar21;
-      lVar23 = lVar23 + -1;
-    } while (lVar23 != 0);
+      iVar17 = iVar18;
+      lVar20 = lVar20 + -1;
+    } while (lVar20 != 0);
   }
-  auVar27 = ZEXT464(0x3f800000);
-  fVar26 = this->m_prevFireFraction;
-  iVar19 = (param_1->predictedPlayerState).serverTime - iVar19;
-  iVar21 = 0;
-  if (0 < iVar19) {
-    iVar21 = iVar19;
+  auVar23 = ZEXT464(0x3f800000);
+  fVar22 = this->m_prevFireFraction;
+  iVar17 = (cgameGlob->predictedPlayerState).serverTime - iVar17;
+  iVar18 = 0;
+  if (0 < iVar17) {
+    iVar18 = iVar17;
   }
-  auVar3 = vpcmpgtd_avx(ZEXT416((uint)(local_1a8.adv.fireDurationMs - iVar21)),ZEXT416(0));
-  auVar3 = vblendvps_avx(auVar29._0_16_,auVar27._0_16_,auVar3);
-  auVar31 = ZEXT1664(auVar3);
-  fVar30 = auVar3._0_4_;
-  if (fVar26 < fVar30) {
+  auVar1 = vpcmpgtd_avx(ZEXT416((uint)(local_1a8.adv.fireDurationMs - iVar18)),ZEXT416(0));
+  auVar1 = vblendvps_avx(auVar24._0_16_,auVar23._0_16_,auVar1);
+  auVar26 = ZEXT1664(auVar1);
+  fVar25 = auVar1._0_4_;
+  if (fVar22 < fVar25) {
     local_1a8.adv.fireFinishBlendDurationMs = local_1a8.adv.fireStartBlendDurationMs;
   }
-  fVar32 = 1.0 / fVar28;
-  fVar25 = (float)local_1a8.adv.fireFinishBlendDurationMs * 0.001 * fVar32;
-  if (1.0 < fVar25) {
-    fVar25 = 1.0 / fVar25;
-    fVar30 = (fVar26 - fVar25 * fVar26) + fVar25 * fVar30;
+  fVar27 = 1.0 / frametime;
+  fVar21 = (float)local_1a8.adv.fireFinishBlendDurationMs * 0.001 * fVar27;
+  if (1.0 < fVar21) {
+    fVar21 = 1.0 / fVar21;
+    fVar25 = (fVar22 - fVar21 * fVar22) + fVar21 * fVar25;
   }
-  this->m_prevFireFraction = fVar30;
-  local_210._0_8_ = *(undefined8 *)param_2;
-  local_210.v[2] = param_2->v[2];
-  bVar16 = CL_Input_IsGamepadEnabled(param_1->localClientNum);
-  bVar17 = Dvar_GetBool_Internal_DebugName
+  this->m_prevFireFraction = fVar25;
+  local_210._0_8_ = *(undefined8 *)viewmodelAngles;
+  local_210.v[2] = viewmodelAngles->v[2];
+  bVar14 = CL_Input_IsGamepadEnabled(cgameGlob->localClientNum);
+  bVar15 = Dvar_GetBool_Internal_DebugName
                      (DCONST_DVARBOOL_advancedSwayViewmodelSmoothingEnabled,
                       "advancedSwayViewmodelSmoothingEnabled");
-  if ((bVar17) && (!bVar15)) {
-    bVar15 = Dvar_GetBool_Internal_DebugName
+  if ((bVar15) && (!bVar13)) {
+    bVar13 = Dvar_GetBool_Internal_DebugName
                        (DCONST_DVARBOOL_cl_inputVelocityLogging,"cl_inputVelocityLogging");
-    fVar26 = auVar27._0_4_;
-    if (!bVar15) {
-      if (!bVar16) {
-        bVar15 = Dvar_GetBool_Internal_DebugName
+    fVar22 = auVar23._0_4_;
+    if (!bVar13) {
+      if (!bVar14) {
+        bVar13 = Dvar_GetBool_Internal_DebugName
                            (DCONST_DVARBOOL_advancedSwayViewmodelSmoothingEnabled_mouse,
                             "advancedSwayViewmodelSmoothingEnabled_mouse");
-        fVar26 = auVar27._0_4_;
-        if (!bVar15) goto LAB_141db2d56;
+        fVar22 = auVar23._0_4_;
+        if (!bVar13) goto LAB_141db2d56;
       }
       AngularSmoothing::Update
-                (&this->m_smoothing,param_1,auVar29._0_4_,fVar28,
-                 (fVar26 - this->m_prevFireFraction) * local_1a8.adv.torsoGoalSmoothSpeed +
+                (&this->m_smoothing,cgameGlob,auVar24._0_4_,frametime,
+                 (fVar22 - this->m_prevFireFraction) * local_1a8.adv.torsoGoalSmoothSpeed +
                  this->m_prevFireFraction * local_1a8.adv.fireTorsoGoalSmoothSpeed,&local_210);
       goto LAB_141db2d5a;
     }
@@ -3166,56 +3209,58 @@ LAB_141db2d56:
   (this->m_smoothing).m_initialized = false;
 LAB_141db2d5a:
   AnglesSubtract(&local_210,&this->m_prevViewmodelAnglesSmoothed,&local_200);
-  if (auVar29._0_4_ < fVar28) {
-    local_1f0.v[2] = fVar32 * local_200.v[2];
-    auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar32 * local_200.v[0])),
-                           ZEXT416((uint)(fVar32 * local_200.v[1])));
-    local_1f0._0_8_ = auVar3._0_8_;
+  if (auVar24._0_4_ < frametime) {
+    local_1f0.v[2] = fVar27 * local_200.v[2];
+    auVar1 = vunpcklps_avx(ZEXT416((uint)(fVar27 * local_200.v[0])),
+                           ZEXT416((uint)(fVar27 * local_200.v[1])));
+    local_1f0._0_8_ = auVar1._0_8_;
     *(undefined8 *)&this->m_angularVelocity = local_1f0._0_8_;
     (this->m_angularVelocity).v[2] = local_1f0.v[2];
-    bVar15 = Dvar_GetBool_Internal_DebugName
+    bVar13 = Dvar_GetBool_Internal_DebugName
                        (DCONST_DVARBOOL_cl_inputVelocityLogging,"cl_inputVelocityLogging");
-    if (bVar15) {
+    if (bVar13) {
       Com_Printf(0,"VM time:    %.4f\n");
-      AngleNormalize360(param_2->v[1] - (param_1->predictedPlayerState).delta_angles.v[1]);
+      AngleNormalize360(viewmodelAngles->v[1] - (cgameGlob->predictedPlayerState).delta_angles.v[1])
+      ;
       Com_Printf(0,"VM yaw:     %.4f\n");
       Com_Printf(0,"VM yawDelt: %.4f\n");
       Com_Printf(0,"VM yawRate: %.4f\n");
     }
-    *(undefined8 *)&this->m_prevViewmodelAngles = *(undefined8 *)param_2;
-    fVar30 = param_2->v[2];
+    *(undefined8 *)&this->m_prevViewmodelAngles = *(undefined8 *)viewmodelAngles;
+    fVar25 = viewmodelAngles->v[2];
     *(undefined8 *)&this->m_prevViewmodelAnglesSmoothed = local_210._0_8_;
-    fVar26 = this->m_prevFireFraction;
-    (this->m_prevViewmodelAngles).v[2] = fVar30;
+    fVar22 = this->m_prevFireFraction;
+    (this->m_prevViewmodelAngles).v[2] = fVar25;
     (this->m_prevViewmodelAnglesSmoothed).v[2] = local_210.v[2];
     AdvancedSwayDeadzone::Update
-              (&this->m_torsoGoal,&local_1a8.adv,&local_210,fVar28,&local_1f0,fVar24,fVar26);
+              (&this->m_torsoGoal,&local_1a8.adv,&local_210,frametime,&local_1f0,adsFraction,fVar22)
+    ;
     _local_220 = *(undefined8 *)&(this->m_torsoGoal).m_prevViewAnglesOffset;
     local_218 = (this->m_torsoGoal).m_prevViewAnglesOffset.v[2];
     AnglesSubtract(&this->m_prevViewmodelAnglesSmoothed,&this->m_prevViewmodelAngles,&local_1e0);
     local_218 = (float)local_218 + local_1e0.v[2];
     fStack_21c = fStack_21c + local_1e0.v[1];
     local_220 = local_220 + local_1e0.v[0];
-    bVar15 = Dvar_GetBool_Internal_DebugName
+    bVar13 = Dvar_GetBool_Internal_DebugName
                        (DCONST_DVARBOOL_advancedSwayGunTorsoSpringDamperEnabled,
                         "advancedSwayGunTorsoSpringDamperEnabled");
     AdvancedSwaySprings::Update
-              (&this->m_torsoSprings,bVar15,&local_1a8.adv.torsoMass,&local_1a8.adv.torsoSpring,
-               &local_1a8.adv.torsoDamper,(vec3_t *)&local_220,fVar28);
+              (&this->m_torsoSprings,bVar13,&local_1a8.adv.torsoMass,&local_1a8.adv.torsoSpring,
+               &local_1a8.adv.torsoDamper,(vec3_t *)&local_220,frametime);
     local_1d0._0_8_ = *(undefined8 *)&(this->m_torsoSprings).m_prevSpringOffset;
     local_1d0.v[2] = (this->m_torsoSprings).m_prevSpringOffset.v[2];
     AdvancedSwayGunDir::Update
-              (&this->m_gunGoal,&local_1a8.adv,&local_1d0,&local_230,fVar28,&local_1f0,
+              (&this->m_gunGoal,&local_1a8.adv,&local_1d0,&local_230,frametime,&local_1f0,
                this->m_prevFireFraction);
     local_1c0[0]._0_8_ = *(undefined8 *)&(this->m_gunGoal).m_gunAnglesOffset;
     local_1c0[0]._8_4_ = (this->m_gunGoal).m_gunAnglesOffset.v[2];
-    bVar15 = Dvar_GetBool_Internal_DebugName
+    bVar13 = Dvar_GetBool_Internal_DebugName
                        (DCONST_DVARBOOL_advancedSwayGunDirSpringDamperEnabled,
                         "advancedSwayGunDirSpringDamperEnabled");
     AdvancedSwaySprings::Update
-              (&this->m_gunSprings,bVar15,&local_1a8.adv.gunMass,&local_1a8.adv.gunSpring,
-               &local_1a8.adv.gunDamper,local_1c0,fVar28);
-    this->m_prevGoalFireFraction = auVar31._0_4_;
+              (&this->m_gunSprings,bVar13,&local_1a8.adv.gunMass,&local_1a8.adv.gunSpring,
+               &local_1a8.adv.gunDamper,local_1c0,frametime);
+    this->m_prevGoalFireFraction = auVar26._0_4_;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3228,7 +3273,8 @@ LAB_141db2d5a:
 
 void __thiscall
 AdvancedSwayState::GetAngleOffsets
-          (AdvancedSwayState *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+          (AdvancedSwayState *this,vec3_t *outTorsoAngleOffsets,vec3_t *outGunAngleOffsets,
+          vec3_t *outGunPivotOffset)
 
 {
   undefined1 auVar1 [16];
@@ -3236,36 +3282,38 @@ AdvancedSwayState::GetAngleOffsets
   undefined1 auVar3 [16];
   
   if (this->m_isInitialized == false) {
-    *(undefined8 *)param_1 = 0;
-    param_1->v[2] = 0.0;
-    *(undefined8 *)param_2 = 0;
-    param_2->v[2] = 0.0;
-    *(undefined8 *)param_3 = 0;
-    param_3->v[2] = 0.0;
+    *(undefined8 *)outTorsoAngleOffsets = 0;
+    outTorsoAngleOffsets->v[2] = 0.0;
+    *(undefined8 *)outGunAngleOffsets = 0;
+    outGunAngleOffsets->v[2] = 0.0;
+    *(undefined8 *)outGunPivotOffset = 0;
+    outGunPivotOffset->v[2] = 0.0;
   }
   else {
-    *(undefined8 *)param_1 = *(undefined8 *)&(this->m_torsoSprings).m_prevSpringOffset;
-    param_1->v[2] = (this->m_torsoSprings).m_prevSpringOffset.v[2];
+    *(undefined8 *)outTorsoAngleOffsets = *(undefined8 *)&(this->m_torsoSprings).m_prevSpringOffset;
+    outTorsoAngleOffsets->v[2] = (this->m_torsoSprings).m_prevSpringOffset.v[2];
     auVar3._0_12_ = ZEXT812(0);
     auVar3._12_4_ = 0;
-    auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(param_1->v[0] * 0.0027777778 + 0.5)),1);
-    param_1->v[0] = (param_1->v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
-    auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(param_1->v[1] * 0.0027777778 + 0.5)),1);
-    param_1->v[1] = (param_1->v[1] * 0.0027777778 - auVar1._0_4_) * 360.0;
+    auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(outTorsoAngleOffsets->v[0] * 0.0027777778 + 0.5)),1)
+    ;
+    outTorsoAngleOffsets->v[0] = (outTorsoAngleOffsets->v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
+    auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(outTorsoAngleOffsets->v[1] * 0.0027777778 + 0.5)),1)
+    ;
+    outTorsoAngleOffsets->v[1] = (outTorsoAngleOffsets->v[1] * 0.0027777778 - auVar1._0_4_) * 360.0;
     auVar1 = vroundss_avx(auVar3,SUB6416(ZEXT464(0x3f000000),0),1);
-    param_1->v[2] = auVar1._0_4_ * -360.0;
-    *(undefined8 *)param_2 = *(undefined8 *)&(this->m_gunSprings).m_prevSpringOffset;
-    param_2->v[2] = (this->m_gunSprings).m_prevSpringOffset.v[2];
-    param_2->v[2] = this->m_yawToRollScale * param_2->v[1];
+    outTorsoAngleOffsets->v[2] = auVar1._0_4_ * -360.0;
+    *(undefined8 *)outGunAngleOffsets = *(undefined8 *)&(this->m_gunSprings).m_prevSpringOffset;
+    outGunAngleOffsets->v[2] = (this->m_gunSprings).m_prevSpringOffset.v[2];
+    outGunAngleOffsets->v[2] = this->m_yawToRollScale * outGunAngleOffsets->v[1];
     fVar2 = I_fclamp(1.0 - this->m_prevAdsFraction,0.0,1.0);
-    param_1->v[0] = fVar2 * param_1->v[0];
-    param_1->v[2] = fVar2 * param_1->v[2];
-    param_1->v[1] = fVar2 * param_1->v[1];
-    param_2->v[2] = fVar2 * param_2->v[2];
-    param_2->v[0] = fVar2 * param_2->v[0];
-    param_2->v[1] = fVar2 * param_2->v[1];
-    *(undefined8 *)param_3 = *(undefined8 *)&this->m_pivotPoint;
-    param_3->v[2] = (this->m_pivotPoint).v[2];
+    outTorsoAngleOffsets->v[0] = fVar2 * outTorsoAngleOffsets->v[0];
+    outTorsoAngleOffsets->v[2] = fVar2 * outTorsoAngleOffsets->v[2];
+    outTorsoAngleOffsets->v[1] = fVar2 * outTorsoAngleOffsets->v[1];
+    outGunAngleOffsets->v[2] = fVar2 * outGunAngleOffsets->v[2];
+    outGunAngleOffsets->v[0] = fVar2 * outGunAngleOffsets->v[0];
+    outGunAngleOffsets->v[1] = fVar2 * outGunAngleOffsets->v[1];
+    *(undefined8 *)outGunPivotOffset = *(undefined8 *)&this->m_pivotPoint;
+    outGunPivotOffset->v[2] = (this->m_pivotPoint).v[2];
   }
   return;
 }
@@ -3276,7 +3324,7 @@ AdvancedSwayState::GetAngleOffsets
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall AdvancedSwayState::GetBlendspaceParams(AdvancedSwayState *this,vec2_t *param_1)
+void __thiscall AdvancedSwayState::GetBlendspaceParams(AdvancedSwayState *this,vec2_t *outBsParams)
 
 {
   vec2_t vVar1;
@@ -3292,7 +3340,7 @@ void __thiscall AdvancedSwayState::GetBlendspaceParams(AdvancedSwayState *this,v
   fVar2 = I_fclamp(1.0 - this->m_prevAdsFraction,0.0,1.0);
   vVar1.v[1] = fVar2 * fVar4;
   vVar1.v[0] = fVar3 * fVar2;
-  *param_1 = vVar1;
+  *outBsParams = vVar1;
   return;
 }
 
@@ -3333,7 +3381,7 @@ void __thiscall AdvancedSwayState::GetBlendspaceParams(AdvancedSwayState *this,v
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-DebugDrawDisplacementLine(cg_t *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4)
+DebugDrawDisplacementLine(cg_t *cgameGlob,vec3_t *angles,vec3_t *drawAxis,vec4_t *color)
 
 {
   float fVar1;
@@ -3362,19 +3410,19 @@ DebugDrawDisplacementLine(cg_t *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *
   }
   fVar6 = tanf(drawHalfAngle);
   fVar6 = fVar6 * drawDist;
-  AngleVectors(param_2,&local_90,(vec3_t *)0x0,(vec3_t *)0x0);
-  RefdefView_GetOrg(&(param_1->refdef).view,&local_a8);
+  AngleVectors(angles,&local_90,(vec3_t *)0x0,(vec3_t *)0x0);
+  RefdefView_GetOrg(&(cgameGlob->refdef).view,&local_a8);
   fVar1 = drawDist * local_90.v[0] + local_a8.v[0];
   fVar2 = drawDist * local_90.v[1] + local_a8.v[1];
   fVar3 = drawDist * local_90.v[2] + local_a8.v[2];
-  local_80.v[0] = fVar6 * param_3->v[0] + fVar1;
-  local_80.v[1] = fVar6 * param_3->v[1] + fVar2;
-  local_80.v[2] = fVar6 * param_3->v[2] + fVar3;
+  local_80.v[0] = fVar6 * drawAxis->v[0] + fVar1;
+  local_80.v[1] = fVar6 * drawAxis->v[1] + fVar2;
+  local_80.v[2] = fVar6 * drawAxis->v[2] + fVar3;
   fVar6 = -fVar6;
-  local_74.v[0] = fVar6 * param_3->v[0] + fVar1;
-  local_74.v[1] = fVar6 * param_3->v[1] + fVar2;
-  local_74.v[2] = fVar6 * param_3->v[2] + fVar3;
-  CG_DebugLine(&local_80,&local_74,param_4,0,0);
+  local_74.v[0] = fVar6 * drawAxis->v[0] + fVar1;
+  local_74.v[1] = fVar6 * drawAxis->v[1] + fVar2;
+  local_74.v[2] = fVar6 * drawAxis->v[2] + fVar3;
+  CG_DebugLine(&local_80,&local_74,color,0,0);
   pvVar5 = &local_a8;
   for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
     *(undefined1 *)pvVar5 = 0;
@@ -3419,7 +3467,8 @@ DebugDrawDisplacementLine(cg_t *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall AdvancedSwayState::DebugDraw(AdvancedSwayState *this,LocalClientNum_t param_1)
+void __thiscall
+AdvancedSwayState::DebugDraw(AdvancedSwayState *this,LocalClientNum_t localClientNum)
 
 {
   ulonglong uVar1;
@@ -3431,36 +3480,36 @@ void __thiscall AdvancedSwayState::DebugDraw(AdvancedSwayState *this,LocalClient
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   dvar_t *pdVar9;
-  cg_t *pcVar10;
-  longlong lVar11;
-  vec3_t *pvVar12;
-  float fVar13;
+  cg_t *cgameGlob;
+  longlong lVar10;
+  vec3_t *pvVar11;
+  float fVar12;
+  undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
-  undefined1 auVar19 [16];
-  float fVar20;
+  float fVar19;
+  undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
-  undefined1 auVar25 [16];
+  float fVar25;
   float fVar26;
-  float fVar27;
-  undefined1 auVar28 [16];
-  undefined4 uVar29;
-  undefined1 auVar30 [64];
+  undefined1 auVar27 [16];
+  undefined4 uVar28;
+  undefined1 auVar29 [64];
+  undefined4 uVar30;
   undefined4 uVar31;
-  undefined4 uVar32;
-  float fVar33;
-  undefined1 auVar34 [64];
+  float fVar32;
+  undefined1 auVar33 [64];
+  undefined1 auVar34 [16];
   undefined1 auVar35 [16];
-  undefined1 auVar36 [16];
+  float fVar37;
   float fVar38;
   float fVar39;
-  float fVar40;
   undefined1 auStackY_198 [32];
   float local_158;
   float local_154;
@@ -3475,7 +3524,7 @@ void __thiscall AdvancedSwayState::DebugDraw(AdvancedSwayState *this,LocalClient
   vec3_t local_f0;
   vec3_t local_e0;
   ulonglong local_d0;
-  undefined1 auVar37 [64];
+  undefined1 auVar36 [64];
   
   pdVar9 = DCONST_DVARBOOL_advancedSwayDebug;
   local_d0 = __security_cookie ^ (ulonglong)auStackY_198;
@@ -3486,39 +3535,39 @@ void __thiscall AdvancedSwayState::DebugDraw(AdvancedSwayState *this,LocalClient
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_advancedSwayDebug);
   if ((pdVar9->current).enabled != false) {
-    pcVar10 = CG_GetLocalClientGlobals(param_1);
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
     local_100._0_8_ = *(undefined8 *)&(this->m_torsoGoal).m_prevViewAnglesOffset;
-    auVar15._8_8_ = 0;
-    auVar15._0_8_ = local_100._0_8_;
-    auVar36 = vshufps_avx(auVar15,auVar15,0x55);
-    fVar38 = 0.0027777778;
-    fVar40 = ((float)local_100._0_8_ + (this->m_prevViewmodelAnglesSmoothed).v[0]) * 0.0027777778;
-    auVar34 = ZEXT464(0x3f000000);
+    auVar14._8_8_ = 0;
+    auVar14._0_8_ = local_100._0_8_;
+    auVar35 = vshufps_avx(auVar14,auVar14,0x55);
+    fVar37 = 0.0027777778;
+    fVar39 = ((float)local_100._0_8_ + (this->m_prevViewmodelAnglesSmoothed).v[0]) * 0.0027777778;
+    auVar33 = ZEXT464(0x3f000000);
     auVar2._8_8_ = 0;
     auVar2._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-    auVar21._4_12_ = SUB1612(auVar2 << 0x40,4);
-    auVar21._0_4_ = fVar40 + 0.5;
-    auVar35._0_12_ = ZEXT812(0);
-    auVar35._12_4_ = 0;
-    auVar37 = ZEXT1664(auVar35);
-    auVar2 = vroundss_avx(auVar35,auVar21,1);
-    fVar39 = 360.0;
-    fVar40 = (fVar40 - auVar2._0_4_) * 360.0;
-    fVar33 = (auVar36._0_4_ + (this->m_prevViewmodelAnglesSmoothed).v[1]) * 0.0027777778;
-    auVar36._8_8_ = 0;
-    auVar36._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-    auVar22._4_12_ = SUB1612(auVar36 << 0x40,4);
-    auVar22._0_4_ = fVar33 + 0.5;
-    auVar2 = vroundss_avx(auVar35,auVar22,1);
-    fVar33 = (fVar33 - auVar2._0_4_) * 360.0;
-    fVar26 = ((this->m_torsoGoal).m_prevViewAnglesOffset.v[2] +
+    auVar20._4_12_ = SUB1612(auVar2 << 0x40,4);
+    auVar20._0_4_ = fVar39 + 0.5;
+    auVar34._0_12_ = ZEXT812(0);
+    auVar34._12_4_ = 0;
+    auVar36 = ZEXT1664(auVar34);
+    auVar2 = vroundss_avx(auVar34,auVar20,1);
+    fVar38 = 360.0;
+    fVar39 = (fVar39 - auVar2._0_4_) * 360.0;
+    fVar32 = (auVar35._0_4_ + (this->m_prevViewmodelAnglesSmoothed).v[1]) * 0.0027777778;
+    auVar35._8_8_ = 0;
+    auVar35._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+    auVar21._4_12_ = SUB1612(auVar35 << 0x40,4);
+    auVar21._0_4_ = fVar32 + 0.5;
+    auVar2 = vroundss_avx(auVar34,auVar21,1);
+    fVar32 = (fVar32 - auVar2._0_4_) * 360.0;
+    fVar25 = ((this->m_torsoGoal).m_prevViewAnglesOffset.v[2] +
              (this->m_prevViewmodelAnglesSmoothed).v[2]) * 0.0027777778;
-    auVar2 = vroundss_avx(auVar35,ZEXT416((uint)(fVar26 + 0.5)),1);
-    local_100.v[2] = (fVar26 - auVar2._0_4_) * 360.0;
+    auVar2 = vroundss_avx(auVar34,ZEXT416((uint)(fVar25 + 0.5)),1);
+    local_100.v[2] = (fVar25 - auVar2._0_4_) * 360.0;
     if (this->m_isInitialized == false) {
-      fVar20 = 0.0;
+      fVar19 = 0.0;
+      fVar25 = 0.0;
       fVar26 = 0.0;
-      fVar27 = 0.0;
       local_158 = 0.0;
       local_154 = 0.0;
       local_150 = 0.0;
@@ -3527,63 +3576,63 @@ void __thiscall AdvancedSwayState::DebugDraw(AdvancedSwayState *this,LocalClient
     }
     else {
       uVar1 = *(ulonglong *)&(this->m_torsoSprings).m_prevSpringOffset;
-      auVar28._8_8_ = 0;
-      auVar28._0_8_ = uVar1;
-      fVar26 = (float)uVar1 * 0.0027777778;
+      auVar27._8_8_ = 0;
+      auVar27._0_8_ = uVar1;
+      fVar25 = (float)uVar1 * 0.0027777778;
       auVar3._8_8_ = 0;
       auVar3._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar23._4_12_ = SUB1612(auVar3 << 0x40,4);
-      auVar23._0_4_ = fVar26 + 0.5;
-      auVar2 = vroundss_avx(auVar35,auVar23,1);
-      fVar20 = (fVar26 - auVar2._0_4_) * 360.0;
-      auVar2 = vshufps_avx(auVar28,auVar28,0x55);
-      fVar26 = auVar2._0_4_ * 0.0027777778;
+      auVar22._4_12_ = SUB1612(auVar3 << 0x40,4);
+      auVar22._0_4_ = fVar25 + 0.5;
+      auVar2 = vroundss_avx(auVar34,auVar22,1);
+      fVar19 = (fVar25 - auVar2._0_4_) * 360.0;
+      auVar2 = vshufps_avx(auVar27,auVar27,0x55);
+      fVar25 = auVar2._0_4_ * 0.0027777778;
       auVar4._8_8_ = 0;
       auVar4._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar16._4_12_ = SUB1612(auVar4 << 0x40,4);
-      auVar16._0_4_ = fVar26 + 0.5;
-      auVar2 = vroundss_avx(auVar35,auVar16,1);
-      fVar26 = (fVar26 - auVar2._0_4_) * 360.0;
-      auVar2 = vroundss_avx(auVar35,auVar34._0_16_,1);
-      fVar27 = auVar2._0_4_ * -360.0;
+      auVar15._4_12_ = SUB1612(auVar4 << 0x40,4);
+      auVar15._0_4_ = fVar25 + 0.5;
+      auVar2 = vroundss_avx(auVar34,auVar15,1);
+      fVar25 = (fVar25 - auVar2._0_4_) * 360.0;
+      auVar2 = vroundss_avx(auVar34,auVar33._0_16_,1);
+      fVar26 = auVar2._0_4_ * -360.0;
       local_120._0_8_ = *(undefined8 *)&(this->m_gunSprings).m_prevSpringOffset;
-      auVar14._8_8_ = 0;
-      auVar14._0_8_ = local_120._0_8_;
+      auVar13._8_8_ = 0;
+      auVar13._0_8_ = local_120._0_8_;
       local_120.v[2] = (this->m_gunSprings).m_prevSpringOffset.v[2];
-      auVar2 = vshufps_avx(auVar14,auVar14,0x55);
-      auVar30 = ZEXT1664(auVar2);
+      auVar2 = vshufps_avx(auVar13,auVar13,0x55);
+      auVar29 = ZEXT1664(auVar2);
       local_150 = auVar2._0_4_ * this->m_yawToRollScale;
-      fVar13 = I_fclamp(1.0 - this->m_prevAdsFraction,0.0,1.0);
-      fVar20 = fVar20 * fVar13;
-      fVar26 = fVar26 * fVar13;
-      fVar27 = fVar27 * fVar13;
-      local_158 = fVar13 * local_120.v[0];
-      local_154 = auVar30._0_4_ * fVar13;
-      local_150 = local_150 * fVar13;
+      fVar12 = I_fclamp(1.0 - this->m_prevAdsFraction,0.0,1.0);
+      fVar19 = fVar19 * fVar12;
+      fVar25 = fVar25 * fVar12;
+      fVar26 = fVar26 * fVar12;
+      local_158 = fVar12 * local_120.v[0];
+      local_154 = auVar29._0_4_ * fVar12;
+      local_150 = local_150 * fVar12;
       _local_140 = *(undefined8 *)&this->m_pivotPoint;
       local_138 = (this->m_pivotPoint).v[2];
     }
-    fVar20 = (fVar20 + (this->m_prevViewmodelAngles).v[0]) * fVar38;
-    fVar13 = auVar34._0_4_;
+    fVar19 = (fVar19 + (this->m_prevViewmodelAngles).v[0]) * fVar37;
+    fVar12 = auVar33._0_4_;
     auVar5._8_8_ = 0;
     auVar5._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-    auVar24._4_12_ = SUB1612(auVar5 << 0x40,4);
-    auVar24._0_4_ = fVar20 + fVar13;
-    auVar36 = auVar37._0_16_;
-    auVar2 = vroundss_avx(auVar36,auVar24,1);
-    local_110.v[0] = (fVar20 - auVar2._0_4_) * fVar39;
-    fVar26 = (fVar26 + (this->m_prevViewmodelAngles).v[1]) * fVar38;
+    auVar23._4_12_ = SUB1612(auVar5 << 0x40,4);
+    auVar23._0_4_ = fVar19 + fVar12;
+    auVar35 = auVar36._0_16_;
+    auVar2 = vroundss_avx(auVar35,auVar23,1);
+    local_110.v[0] = (fVar19 - auVar2._0_4_) * fVar38;
+    fVar25 = (fVar25 + (this->m_prevViewmodelAngles).v[1]) * fVar37;
     auVar6._8_8_ = 0;
     auVar6._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-    auVar17._4_12_ = SUB1612(auVar6 << 0x40,4);
-    auVar17._0_4_ = fVar26 + fVar13;
-    auVar2 = vroundss_avx(auVar36,auVar17,1);
-    local_110.v[1] = (fVar26 - auVar2._0_4_) * fVar39;
-    fVar26 = (fVar27 + (this->m_prevViewmodelAngles).v[2]) * fVar38;
-    auVar2 = vroundss_avx(auVar36,ZEXT416((uint)(fVar26 + fVar13)),1);
-    local_110.v[2] = (fVar26 - auVar2._0_4_) * fVar39;
-    AdvancedSwayDeadzone::DebugDraw(&this->m_torsoGoal,param_1,&colorRed);
-    RefdefView_GetOrg(&(pcVar10->refdef).view,&local_100);
+    auVar16._4_12_ = SUB1612(auVar6 << 0x40,4);
+    auVar16._0_4_ = fVar25 + fVar12;
+    auVar2 = vroundss_avx(auVar35,auVar16,1);
+    local_110.v[1] = (fVar25 - auVar2._0_4_) * fVar38;
+    fVar25 = (fVar26 + (this->m_prevViewmodelAngles).v[2]) * fVar37;
+    auVar2 = vroundss_avx(auVar35,ZEXT416((uint)(fVar25 + fVar12)),1);
+    local_110.v[2] = (fVar25 - auVar2._0_4_) * fVar38;
+    AdvancedSwayDeadzone::DebugDraw(&this->m_torsoGoal,localClientNum,&colorRed);
+    RefdefView_GetOrg(&(cgameGlob->refdef).view,&local_100);
     pdVar9 = DCONST_DVARBOOL_advancedSwayGunTorsoSpringDamperEnabled;
     if (DCONST_DVARBOOL_advancedSwayGunTorsoSpringDamperEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3591,25 +3640,25 @@ void __thiscall AdvancedSwayState::DebugDraw(AdvancedSwayState *this,LocalClient
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_advancedSwayGunTorsoSpringDamperEnabled);
-    uVar29 = local_100.v[2];
-    uVar31 = local_100.v[1];
-    uVar32 = local_100.v[0];
+    uVar28 = local_100.v[2];
+    uVar30 = local_100.v[1];
+    uVar31 = local_100.v[0];
     if ((pdVar9->current).enabled != false) {
       AngleVectors(&local_110,(vec3_t *)&local_140,(vec3_t *)0x0,(vec3_t *)0x0);
-      local_130.v[0] = debugDrawDist * local_140 + (float)uVar32;
-      local_130.v[1] = debugDrawDist * fStack_13c + (float)uVar31;
-      local_130.v[2] = debugDrawDist * (float)local_138 + (float)uVar29;
-      CG_DebugSphere(&local_130,radius,&colorOrange,0,0);
+      local_130.v[0] = debugDrawDist * local_140 + (float)uVar31;
+      local_130.v[1] = debugDrawDist * fStack_13c + (float)uVar30;
+      local_130.v[2] = debugDrawDist * (float)local_138 + (float)uVar28;
+      CG_DebugSphere(&local_130,::radius,&colorOrange,0,0);
       local_138 = local_110.v[2];
       fStack_13c = local_110.v[1];
-      local_140 = fVar40;
+      local_140 = fVar39;
       DebugDrawDisplacementLine
-                (pcVar10,(vec3_t *)&local_140,(pcVar10->refdef).view.axis.m + 2,&colorOrange);
+                (cgameGlob,(vec3_t *)&local_140,(cgameGlob->refdef).view.axis.m + 2,&colorOrange);
       local_138 = local_110.v[2];
-      fStack_13c = fVar33;
+      fStack_13c = fVar32;
       local_140 = local_110.v[0];
       DebugDrawDisplacementLine
-                (pcVar10,(vec3_t *)&local_140,(pcVar10->refdef).view.axis.m + 1,&colorOrange);
+                (cgameGlob,(vec3_t *)&local_140,(cgameGlob->refdef).view.axis.m + 1,&colorOrange);
     }
     pdVar9 = DCONST_DVARBOOL_advancedSwayGunDirEnabled;
     if (DCONST_DVARBOOL_advancedSwayGunDirEnabled == (dvar_t *)0x0) {
@@ -3620,34 +3669,34 @@ void __thiscall AdvancedSwayState::DebugDraw(AdvancedSwayState *this,LocalClient
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_advancedSwayGunDirEnabled);
     if ((pdVar9->current).enabled != false) {
       local_120._0_8_ = *(undefined8 *)&(this->m_gunGoal).m_gunAnglesOffset;
-      auVar18._8_8_ = 0;
-      auVar18._0_8_ = local_120._0_8_;
+      auVar17._8_8_ = 0;
+      auVar17._0_8_ = local_120._0_8_;
       local_120.v[2] = (this->m_gunGoal).m_gunAnglesOffset.v[2];
-      auVar36 = vshufps_avx(auVar18,auVar18,0x55);
-      fVar40 = ((float)local_120._0_8_ + local_110.v[0]) * fVar38;
-      fVar33 = auVar34._0_4_;
+      auVar35 = vshufps_avx(auVar17,auVar17,0x55);
+      fVar39 = ((float)local_120._0_8_ + local_110.v[0]) * fVar37;
+      fVar32 = auVar33._0_4_;
       auVar7._8_8_ = 0;
       auVar7._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar25._4_12_ = SUB1612(auVar7 << 0x40,4);
-      auVar25._0_4_ = fVar40 + fVar33;
-      auVar15 = auVar37._0_16_;
-      auVar2 = vroundss_avx(auVar15,auVar25,1);
-      local_140 = (fVar40 - auVar2._0_4_) * fVar39;
-      fVar40 = (auVar36._0_4_ + local_110.v[1]) * fVar38;
+      auVar24._4_12_ = SUB1612(auVar7 << 0x40,4);
+      auVar24._0_4_ = fVar39 + fVar32;
+      auVar14 = auVar36._0_16_;
+      auVar2 = vroundss_avx(auVar14,auVar24,1);
+      local_140 = (fVar39 - auVar2._0_4_) * fVar38;
+      fVar39 = (auVar35._0_4_ + local_110.v[1]) * fVar37;
       auVar8._8_8_ = 0;
       auVar8._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar19._4_12_ = SUB1612(auVar8 << 0x40,4);
-      auVar19._0_4_ = fVar40 + fVar33;
-      auVar2 = vroundss_avx(auVar15,auVar19,1);
-      fStack_13c = (fVar40 - auVar2._0_4_) * fVar39;
-      fVar40 = (local_120.v[2] + local_110.v[2]) * fVar38;
-      auVar2 = vroundss_avx(auVar15,ZEXT416((uint)(fVar40 + fVar33)),1);
-      local_138 = (fVar40 - auVar2._0_4_) * fVar39;
+      auVar18._4_12_ = SUB1612(auVar8 << 0x40,4);
+      auVar18._0_4_ = fVar39 + fVar32;
+      auVar2 = vroundss_avx(auVar14,auVar18,1);
+      fStack_13c = (fVar39 - auVar2._0_4_) * fVar38;
+      fVar39 = (local_120.v[2] + local_110.v[2]) * fVar37;
+      auVar2 = vroundss_avx(auVar14,ZEXT416((uint)(fVar39 + fVar32)),1);
+      local_138 = (fVar39 - auVar2._0_4_) * fVar38;
       AngleVectors((vec3_t *)&local_140,&local_130,(vec3_t *)0x0,(vec3_t *)0x0);
-      local_f0.v[0] = debugDrawDist * local_130.v[0] + (float)uVar32;
-      local_f0.v[1] = debugDrawDist * local_130.v[1] + (float)uVar31;
-      local_f0.v[2] = debugDrawDist * local_130.v[2] + (float)uVar29;
-      CG_DebugSphere(&local_f0,radius,&colorBlue,0,0);
+      local_f0.v[0] = debugDrawDist * local_130.v[0] + (float)uVar31;
+      local_f0.v[1] = debugDrawDist * local_130.v[1] + (float)uVar30;
+      local_f0.v[2] = debugDrawDist * local_130.v[2] + (float)uVar28;
+      CG_DebugSphere(&local_f0,::radius,&colorBlue,0,0);
       pdVar9 = DCONST_DVARBOOL_advancedSwayGunDirSpringDamperEnabled;
       if (DCONST_DVARBOOL_advancedSwayGunDirSpringDamperEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3657,36 +3706,38 @@ void __thiscall AdvancedSwayState::DebugDraw(AdvancedSwayState *this,LocalClient
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_advancedSwayGunDirSpringDamperEnabled);
       if ((pdVar9->current).enabled != false) {
-        fVar40 = (local_110.v[0] + local_158) * fVar38;
-        fVar33 = auVar34._0_4_;
-        auVar36 = auVar37._0_16_;
-        auVar2 = vroundss_avx(auVar36,ZEXT416((uint)(fVar40 + fVar33)),1);
-        local_130.v[0] = (fVar40 - auVar2._0_4_) * fVar39;
-        fVar40 = (local_110.v[1] + local_154) * fVar38;
-        auVar2 = vroundss_avx(auVar36,ZEXT416((uint)(fVar40 + fVar33)),1);
-        local_130.v[1] = (fVar40 - auVar2._0_4_) * fVar39;
-        fVar38 = (local_110.v[2] + local_150) * fVar38;
-        auVar2 = vroundss_avx(auVar36,ZEXT416((uint)(fVar38 + fVar33)),1);
-        local_130.v[2] = (fVar38 - auVar2._0_4_) * fVar39;
+        fVar39 = (local_110.v[0] + local_158) * fVar37;
+        fVar32 = auVar33._0_4_;
+        auVar35 = auVar36._0_16_;
+        auVar2 = vroundss_avx(auVar35,ZEXT416((uint)(fVar39 + fVar32)),1);
+        local_130.v[0] = (fVar39 - auVar2._0_4_) * fVar38;
+        fVar39 = (local_110.v[1] + local_154) * fVar37;
+        auVar2 = vroundss_avx(auVar35,ZEXT416((uint)(fVar39 + fVar32)),1);
+        local_130.v[1] = (fVar39 - auVar2._0_4_) * fVar38;
+        fVar37 = (local_110.v[2] + local_150) * fVar37;
+        auVar2 = vroundss_avx(auVar35,ZEXT416((uint)(fVar37 + fVar32)),1);
+        local_130.v[2] = (fVar37 - auVar2._0_4_) * fVar38;
         AngleVectors(&local_130,&local_f0,(vec3_t *)0x0,(vec3_t *)0x0);
-        local_e0.v[0] = debugDrawDist * local_f0.v[0] + (float)uVar32;
-        local_e0.v[1] = debugDrawDist * local_f0.v[1] + (float)uVar31;
-        local_e0.v[2] = debugDrawDist * local_f0.v[2] + (float)uVar29;
-        CG_DebugSphere(&local_e0,radius,&colorCyan,0,0);
+        local_e0.v[0] = debugDrawDist * local_f0.v[0] + (float)uVar31;
+        local_e0.v[1] = debugDrawDist * local_f0.v[1] + (float)uVar30;
+        local_e0.v[2] = debugDrawDist * local_f0.v[2] + (float)uVar28;
+        CG_DebugSphere(&local_e0,::radius,&colorCyan,0,0);
         local_120.v[2] = local_130.v[2];
         local_120.v[1] = local_130.v[1];
         local_120.v[0] = local_140;
-        DebugDrawDisplacementLine(pcVar10,&local_120,(pcVar10->refdef).view.axis.m + 2,&colorCyan);
+        DebugDrawDisplacementLine
+                  (cgameGlob,&local_120,(cgameGlob->refdef).view.axis.m + 2,&colorCyan);
         local_120.v[2] = local_130.v[2];
         local_120.v[1] = fStack_13c;
         local_120.v[0] = local_130.v[0];
-        DebugDrawDisplacementLine(pcVar10,&local_120,(pcVar10->refdef).view.axis.m + 1,&colorCyan);
+        DebugDrawDisplacementLine
+                  (cgameGlob,&local_120,(cgameGlob->refdef).view.axis.m + 1,&colorCyan);
       }
     }
-    pvVar12 = &local_100;
-    for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-      *(undefined1 *)pvVar12 = 0;
-      pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+    pvVar11 = &local_100;
+    for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+      *(undefined1 *)pvVar11 = 0;
+      pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
     }
   }
   return;
@@ -3730,16 +3781,17 @@ void __thiscall AdvancedSwayState::DebugDraw(AdvancedSwayState *this,LocalClient
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall AdvancedSwayState::DebugDrawText(AdvancedSwayState *this,LocalClientNum_t param_1)
+void __thiscall
+AdvancedSwayState::DebugDrawText(AdvancedSwayState *this,LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  ScreenPlacement *pSVar3;
-  GfxFont *pGVar4;
-  cg_t *pcVar5;
-  BgWeaponMap *pBVar6;
-  float fVar7;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  cg_t *pcVar3;
+  BgWeaponMap *weaponMap;
+  float fVar4;
   undefined1 auStackY_a18 [32];
   vec3_t local_9b8;
   DebugDrawState local_9a8;
@@ -3756,8 +3808,8 @@ void __thiscall AdvancedSwayState::DebugDrawText(AdvancedSwayState *this,LocalCl
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_advancedSwayDebug);
   if (((pdVar1->current).enabled != false) && (this->m_isInitialized != false)) {
-    pSVar3 = ScrPlace_GetActivePlacement(param_1);
-    pGVar4 = UI_GetFontHandle(pSVar3,VMMOTION_DEBUG_FONT_TYPE,VMMOTION_DEBUG_FONT_SCALE);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    font = UI_GetFontHandle(scrPlace,VMMOTION_DEBUG_FONT_TYPE,VMMOTION_DEBUG_FONT_SCALE);
     local_9a8.m_weapon.weaponCamo = (this->m_weapon).weaponCamo;
     local_9a8.m_weapon.weaponLootId = (this->m_weapon).weaponLootId;
     local_9a8.m_weapon.scopeVariation = (this->m_weapon).scopeVariation;
@@ -3779,13 +3831,13 @@ void __thiscall AdvancedSwayState::DebugDrawText(AdvancedSwayState *this,LocalCl
          *(undefined8 *)((this->m_weapon).attachmentVariationIndices + 5);
     local_9a8.m_weapon.attachmentVariationIndices._13_8_ =
          *(undefined8 *)((this->m_weapon).attachmentVariationIndices + 0xd);
-    local_9a8.m_localClientNum = param_1;
+    local_9a8.m_localClientNum = localClientNum;
     local_9a8.m_isAlternate = bVar2;
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    BG_GetSwaySettings(pBVar6,&pcVar5->predictedPlayerState,&this->m_weapon,bVar2,&local_958);
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    bVar2 = BG_ProceduralGunMotionDisabled(&pcVar5->predictedPlayerState);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    BG_GetSwaySettings(weaponMap,&pcVar3->predictedPlayerState,&this->m_weapon,bVar2,&local_958);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    bVar2 = BG_ProceduralGunMotionDisabled(&pcVar3->predictedPlayerState);
     pdVar1 = DCONST_DVARBOOL_advancedSwayEnabled;
     if (!bVar2) {
       if (DCONST_DVARBOOL_advancedSwayEnabled == (dvar_t *)0x0) {
@@ -3801,20 +3853,20 @@ void __thiscall AdvancedSwayState::DebugDrawText(AdvancedSwayState *this,LocalCl
         Com_sprintf(local_858,0x800,
                     "^7=== ADVANCED SWAY ===\n^7Delta Time: ^5%.4f^7\n^7View Velocity: (^2%.1f^7, ^6%.1f^7)\n^7Smoothing Offset: (^2%.1f^7, ^6%.1f^7)\n^7Fire Fraction: ^5%.2f {%.2f}\n"
                    );
-        UI_DrawText(pSVar3,local_858,0x800,pGVar4,local_9a8.m_drawX,local_9a8.m_drawY,2,2,
+        UI_DrawText(scrPlace,local_858,0x800,font,local_9a8.m_drawX,local_9a8.m_drawY,2,2,
                     VMMOTION_DEBUG_FONT_SCALE,&colorWhite,3);
-        fVar7 = local_9a8.m_drawY + offsetY;
-        local_9a8.m_drawY = fVar7;
-        AdvancedSwayDeadzone::DebugDrawText(&this->m_torsoGoal,param_1,&local_9a8);
+        fVar4 = local_9a8.m_drawY + offsetY;
+        local_9a8.m_drawY = fVar4;
+        AdvancedSwayDeadzone::DebugDrawText(&this->m_torsoGoal,localClientNum,&local_9a8);
         local_9a8.m_drawX = local_9a8.m_drawX + graphOffsetX;
-        local_9a8.m_drawY = fVar7;
+        local_9a8.m_drawY = fVar4;
         AdvancedSwayGunDir::DebugDrawText
-                  (&this->m_gunGoal,param_1,this->m_yawToRollScale,&local_9a8);
+                  (&this->m_gunGoal,localClientNum,this->m_yawToRollScale,&local_9a8);
         return;
       }
     }
     Com_sprintf(local_858,0x800,"^7=== ADVANCED SWAY ===\n^7DISABLED\n");
-    UI_DrawText(pSVar3,local_858,0x800,pGVar4,local_9a8.m_drawX,local_9a8.m_drawY,2,2,
+    UI_DrawText(scrPlace,local_858,0x800,font,local_9a8.m_drawX,local_9a8.m_drawY,2,2,
                 VMMOTION_DEBUG_FONT_SCALE,&colorWhite,3);
   }
   return;
@@ -3825,15 +3877,15 @@ void __thiscall AdvancedSwayState::DebugDrawText(AdvancedSwayState *this,LocalCl
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_ViewMotion_AssertFloat3Normalized(float4 *param_1)
+void __cdecl CG_ViewMotion_AssertFloat3Normalized(float4 *vec)
 
 {
   undefined1 auVar1 [16];
   
-  auVar1._0_4_ = (param_1->v).m128_f32[0] * (param_1->v).m128_f32[0];
-  auVar1._4_4_ = (param_1->v).m128_f32[1] * (param_1->v).m128_f32[1];
-  auVar1._8_4_ = (param_1->v).m128_f32[2] * (param_1->v).m128_f32[2];
-  auVar1._12_4_ = (param_1->v).m128_f32[3] * (param_1->v).m128_f32[3];
+  auVar1._0_4_ = (vec->v).m128_f32[0] * (vec->v).m128_f32[0];
+  auVar1._4_4_ = (vec->v).m128_f32[1] * (vec->v).m128_f32[1];
+  auVar1._8_4_ = (vec->v).m128_f32[2] * (vec->v).m128_f32[2];
+  auVar1._12_4_ = (vec->v).m128_f32[3] * (vec->v).m128_f32[3];
   auVar1 = vinsertps_avx(auVar1,auVar1,8);
   auVar1 = vhaddps_avx(auVar1,auVar1);
   auVar1 = vhaddps_avx(auVar1,auVar1);
@@ -3865,8 +3917,8 @@ void __cdecl CG_ViewMotion_AssertFloat3Normalized(float4 *param_1)
 
 void __cdecl
 CG_ViewMotion_SmoothBlend
-          (float param_1,float param_2,float4 *param_3,float param_4,vector4 *param_5,
-          vector4 *param_6,vector4 *param_7)
+          (float lerp,float frametime,float4 *up,float speed,vector4 *prevAxis,vector4 *goalAxis,
+          vector4 *outCurAxis)
 
 {
   undefined1 auVar1 [16];
@@ -3888,11 +3940,13 @@ CG_ViewMotion_SmoothBlend
   dvar_t *pdVar17;
   uint uVar18;
   ulonglong uVar19;
-  __m128 *p_Var20;
-  vector4 *pvVar21;
-  int iVar22;
-  int iVar23;
-  float fVar24;
+  __m128 *vec;
+  vector4 *angle;
+  int iVar20;
+  int iVar21;
+  float fVar22;
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
@@ -3902,13 +3956,13 @@ CG_ViewMotion_SmoothBlend
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
   undefined1 auVar34 [16];
-  undefined1 auVar35 [16];
-  undefined1 auVar36 [16];
-  undefined1 auVar25 [16];
+  undefined1 auVar23 [16];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  undefined1 auVar37 [64];
+  undefined1 auVar35 [64];
   undefined1 extraout_var_02 [60];
+  undefined1 auVar36 [16];
+  undefined1 auVar37 [16];
   undefined1 auVar38 [16];
   undefined1 auVar39 [16];
   undefined1 auVar40 [16];
@@ -3929,23 +3983,21 @@ CG_ViewMotion_SmoothBlend
   undefined1 auVar55 [16];
   undefined1 auVar56 [16];
   undefined1 auVar57 [16];
-  undefined1 auVar58 [16];
+  undefined1 auVar58 [64];
   undefined1 auVar59 [16];
-  undefined1 auVar60 [64];
+  undefined1 auVar60 [16];
   undefined1 auVar61 [16];
   undefined1 auVar62 [16];
   undefined1 auVar63 [16];
   undefined1 auVar64 [16];
   undefined1 auVar65 [16];
-  undefined1 auVar66 [16];
-  undefined1 auVar67 [16];
+  float fVar66;
+  float fVar67;
   float fVar68;
-  float fVar69;
-  float fVar70;
+  undefined1 auVar69 [64];
+  undefined1 auVar70 [64];
   undefined1 auVar71 [64];
   undefined1 auVar72 [64];
-  undefined1 auVar73 [64];
-  undefined1 auVar74 [64];
   undefined1 auStackY_108 [32];
   __m128 local_c8;
   __m128 local_b8;
@@ -3953,93 +4005,93 @@ CG_ViewMotion_SmoothBlend
   undefined1 extraout_var_01 [60];
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_108;
-  auVar71 = ZEXT1264(ZEXT812(0));
-  if (param_2 <= 0.0) {
-    lVar8 = param_5->_padding_;
-    lVar9 = param_5->_padding_;
-    lVar10 = param_5->_padding_;
-    lVar11 = param_5->_padding_;
-    lVar12 = param_5->_padding_;
-    uVar13 = (param_5->w).v.m128_u64[0];
-    uVar14 = (param_5->w).v.m128_u64[1];
-    param_7->_padding_ = param_5->_padding_;
-    param_7->_padding_ = lVar8;
-    param_7->_padding_ = lVar9;
-    param_7->_padding_ = lVar10;
-    param_7->_padding_ = lVar11;
-    param_7->_padding_ = lVar12;
-    (param_7->w).v.m128_u64[0] = uVar13;
-    (param_7->w).v.m128_u64[1] = uVar14;
+  auVar69 = ZEXT1264(ZEXT812(0));
+  if (frametime <= 0.0) {
+    lVar8 = prevAxis->_padding_;
+    lVar9 = prevAxis->_padding_;
+    lVar10 = prevAxis->_padding_;
+    lVar11 = prevAxis->_padding_;
+    lVar12 = prevAxis->_padding_;
+    uVar13 = (prevAxis->w).v.m128_u64[0];
+    uVar14 = (prevAxis->w).v.m128_u64[1];
+    outCurAxis->_padding_ = prevAxis->_padding_;
+    outCurAxis->_padding_ = lVar8;
+    outCurAxis->_padding_ = lVar9;
+    outCurAxis->_padding_ = lVar10;
+    outCurAxis->_padding_ = lVar11;
+    outCurAxis->_padding_ = lVar12;
+    (outCurAxis->w).v.m128_u64[0] = uVar13;
+    (outCurAxis->w).v.m128_u64[1] = uVar14;
   }
   else {
-    CG_ViewMotion_AssertFloat3Normalized((float4 *)param_5);
-    CG_ViewMotion_AssertFloat3Normalized((float4 *)&param_5->_padding_);
-    CG_ViewMotion_AssertFloat3Normalized((float4 *)&param_5->_padding_);
-    CG_ViewMotion_AssertFloat3Normalized((float4 *)param_6);
-    CG_ViewMotion_AssertFloat3Normalized((float4 *)&param_6->_padding_);
-    CG_ViewMotion_AssertFloat3Normalized((float4 *)&param_6->_padding_);
-    auVar25._0_4_ = *(float *)&param_6->_padding_ * *(float *)&param_5->_padding_;
-    auVar25._4_4_ =
-         *(float *)((longlong)&param_6->_padding_ + 4) *
-         *(float *)((longlong)&param_5->_padding_ + 4);
-    auVar25._8_4_ = *(float *)&param_6->_padding_ * *(float *)&param_5->_padding_;
-    auVar25._12_4_ =
-         *(float *)((longlong)&param_6->_padding_ + 4) *
-         *(float *)((longlong)&param_5->_padding_ + 4);
-    auVar74 = ZEXT464(0x3f800000);
-    auVar25 = vinsertps_avx(auVar25,auVar25,8);
-    auVar25 = vhaddps_avx(auVar25,auVar25);
-    auVar25 = vhaddps_avx(auVar25,auVar25);
-    fVar24 = I_fclamp(auVar25._0_4_,-1.0,1.0);
-    if (dotEpsilon <= auVar74._0_4_ - ABS(fVar24)) {
-      auVar72._0_4_ = acosf(fVar24);
-      auVar72._4_60_ = extraout_var;
-      auVar73 = ZEXT1664(auVar72._0_16_);
-      auVar60 = ZEXT1664(auVar72._0_16_);
-      iVar23 = (int)(param_2 / microStepSecInit);
-      fVar24 = microStepSecInit;
-      if (microStepMax < (int)(param_2 / microStepSecInit)) {
-        fVar24 = param_2 / (float)microStepMax;
-        iVar23 = microStepMax;
+    CG_ViewMotion_AssertFloat3Normalized((float4 *)prevAxis);
+    CG_ViewMotion_AssertFloat3Normalized((float4 *)&prevAxis->_padding_);
+    CG_ViewMotion_AssertFloat3Normalized((float4 *)&prevAxis->_padding_);
+    CG_ViewMotion_AssertFloat3Normalized((float4 *)goalAxis);
+    CG_ViewMotion_AssertFloat3Normalized((float4 *)&goalAxis->_padding_);
+    CG_ViewMotion_AssertFloat3Normalized((float4 *)&goalAxis->_padding_);
+    auVar23._0_4_ = *(float *)&goalAxis->_padding_ * *(float *)&prevAxis->_padding_;
+    auVar23._4_4_ =
+         *(float *)((longlong)&goalAxis->_padding_ + 4) *
+         *(float *)((longlong)&prevAxis->_padding_ + 4);
+    auVar23._8_4_ = *(float *)&goalAxis->_padding_ * *(float *)&prevAxis->_padding_;
+    auVar23._12_4_ =
+         *(float *)((longlong)&goalAxis->_padding_ + 4) *
+         *(float *)((longlong)&prevAxis->_padding_ + 4);
+    auVar72 = ZEXT464(0x3f800000);
+    auVar23 = vinsertps_avx(auVar23,auVar23,8);
+    auVar23 = vhaddps_avx(auVar23,auVar23);
+    auVar23 = vhaddps_avx(auVar23,auVar23);
+    fVar22 = I_fclamp(auVar23._0_4_,-1.0,1.0);
+    if (dotEpsilon <= auVar72._0_4_ - ABS(fVar22)) {
+      auVar70._0_4_ = acosf(fVar22);
+      auVar70._4_60_ = extraout_var;
+      auVar71 = ZEXT1664(auVar70._0_16_);
+      auVar58 = ZEXT1664(auVar70._0_16_);
+      iVar21 = (int)(frametime / microStepSecInit);
+      fVar22 = microStepSecInit;
+      if (microStepMax < (int)(frametime / microStepSecInit)) {
+        fVar22 = frametime / (float)microStepMax;
+        iVar21 = microStepMax;
       }
-      iVar22 = 0;
-      if (7 < iVar23) {
-        uVar18 = (iVar23 - 8U >> 3) + 1;
+      iVar20 = 0;
+      if (7 < iVar21) {
+        uVar18 = (iVar21 - 8U >> 3) + 1;
         uVar19 = (ulonglong)uVar18;
-        iVar22 = uVar18 * 8;
+        iVar20 = uVar18 * 8;
         do {
-          fVar68 = auVar60._0_4_ - auVar60._0_4_ * param_4 * fVar24;
-          fVar68 = fVar68 - fVar68 * param_4 * fVar24;
-          fVar68 = fVar68 - fVar68 * param_4 * fVar24;
-          fVar68 = fVar68 - fVar68 * param_4 * fVar24;
-          fVar68 = fVar68 - fVar68 * param_4 * fVar24;
-          fVar68 = fVar68 - fVar68 * param_4 * fVar24;
-          fVar68 = fVar68 - fVar68 * param_4 * fVar24;
-          auVar60 = ZEXT464((uint)(fVar68 - fVar68 * param_4 * fVar24));
+          fVar66 = auVar58._0_4_ - auVar58._0_4_ * speed * fVar22;
+          fVar66 = fVar66 - fVar66 * speed * fVar22;
+          fVar66 = fVar66 - fVar66 * speed * fVar22;
+          fVar66 = fVar66 - fVar66 * speed * fVar22;
+          fVar66 = fVar66 - fVar66 * speed * fVar22;
+          fVar66 = fVar66 - fVar66 * speed * fVar22;
+          fVar66 = fVar66 - fVar66 * speed * fVar22;
+          auVar58 = ZEXT464((uint)(fVar66 - fVar66 * speed * fVar22));
           uVar19 = uVar19 - 1;
         } while (uVar19 != 0);
       }
-      fVar68 = auVar60._0_4_;
-      if (iVar22 < iVar23) {
-        uVar19 = (ulonglong)(uint)(iVar23 - iVar22);
+      fVar66 = auVar58._0_4_;
+      if (iVar20 < iVar21) {
+        uVar19 = (ulonglong)(uint)(iVar21 - iVar20);
         do {
-          fVar68 = auVar60._0_4_ - auVar60._0_4_ * param_4 * fVar24;
-          auVar60 = ZEXT464((uint)fVar68);
+          fVar66 = auVar58._0_4_ - auVar58._0_4_ * speed * fVar22;
+          auVar58 = ZEXT464((uint)fVar66);
           uVar19 = uVar19 - 1;
         } while (uVar19 != 0);
       }
-      auVar60._0_4_ = I_fclamp(fVar68,auVar71._0_4_,auVar72._0_4_);
-      auVar60._4_60_ = extraout_var_00;
-      auVar25 = auVar60._0_16_;
-      fVar24 = param_2 - (float)iVar23 * fVar24;
-      if (auVar71._0_4_ <= fVar24) {
-        auVar37._0_4_ =
-             I_fclamp(auVar60._0_4_ - auVar60._0_4_ * param_4 * fVar24,auVar71._0_4_,auVar73._0_4_);
-        auVar37._4_60_ = extraout_var_01;
-        auVar25 = auVar37._0_16_;
+      auVar58._0_4_ = I_fclamp(fVar66,auVar69._0_4_,auVar70._0_4_);
+      auVar58._4_60_ = extraout_var_00;
+      auVar23 = auVar58._0_16_;
+      fVar22 = frametime - (float)iVar21 * fVar22;
+      if (auVar69._0_4_ <= fVar22) {
+        auVar35._0_4_ =
+             I_fclamp(auVar58._0_4_ - auVar58._0_4_ * speed * fVar22,auVar69._0_4_,auVar71._0_4_);
+        auVar35._4_60_ = extraout_var_01;
+        auVar23 = auVar35._0_16_;
       }
       pdVar17 = DCONST_DVARFLT_smoothClampAngle;
-      auVar72 = ZEXT1664(auVar25);
+      auVar70 = ZEXT1664(auVar23);
       if (DCONST_DVARFLT_smoothClampAngle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4047,360 +4099,360 @@ CG_ViewMotion_SmoothBlend
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_smoothClampAngle);
-      auVar60 = ZEXT464((uint)((pdVar17->current).value * 0.017453292));
-      auVar6._0_8_ = param_6->_padding_;
-      auVar6._8_8_ = param_6->_padding_;
-      auVar7._0_8_ = param_5->_padding_;
-      auVar7._8_8_ = param_5->_padding_;
-      auVar25 = vshufps_avx(auVar7,auVar7,0xc9);
-      auVar26 = vshufps_avx(auVar6,auVar6,0xd2);
-      auVar52._0_4_ = auVar25._0_4_ * auVar26._0_4_;
-      auVar52._4_4_ = auVar25._4_4_ * auVar26._4_4_;
-      auVar52._8_4_ = auVar25._8_4_ * auVar26._8_4_;
-      auVar52._12_4_ = auVar25._12_4_ * auVar26._12_4_;
-      auVar25 = vshufps_avx(auVar6,auVar6,0xc9);
+      auVar58 = ZEXT464((uint)((pdVar17->current).value * 0.017453292));
+      auVar6._0_8_ = goalAxis->_padding_;
+      auVar6._8_8_ = goalAxis->_padding_;
+      auVar7._0_8_ = prevAxis->_padding_;
+      auVar7._8_8_ = prevAxis->_padding_;
+      auVar23 = vshufps_avx(auVar7,auVar7,0xc9);
+      auVar24 = vshufps_avx(auVar6,auVar6,0xd2);
+      auVar50._0_4_ = auVar23._0_4_ * auVar24._0_4_;
+      auVar50._4_4_ = auVar23._4_4_ * auVar24._4_4_;
+      auVar50._8_4_ = auVar23._8_4_ * auVar24._8_4_;
+      auVar50._12_4_ = auVar23._12_4_ * auVar24._12_4_;
+      auVar23 = vshufps_avx(auVar6,auVar6,0xc9);
       auVar6 = vshufps_avx(auVar7,auVar7,0xd2);
-      auVar26._0_4_ = auVar6._0_4_ * auVar25._0_4_;
-      auVar26._4_4_ = auVar6._4_4_ * auVar25._4_4_;
-      auVar26._8_4_ = auVar6._8_4_ * auVar25._8_4_;
-      auVar26._12_4_ = auVar6._12_4_ * auVar25._12_4_;
-      auVar25 = vsubps_avx(auVar52,auVar26);
-      fVar24 = auVar25._0_4_;
-      auVar38._0_4_ = fVar24 * fVar24;
-      fVar68 = auVar25._4_4_;
-      auVar38._4_4_ = fVar68 * fVar68;
-      fVar69 = auVar25._8_4_;
-      auVar38._8_4_ = fVar69 * fVar69;
-      fVar70 = auVar25._12_4_;
-      auVar38._12_4_ = fVar70 * fVar70;
-      auVar25 = vinsertps_avx(auVar38,auVar38,8);
-      auVar25 = vhaddps_avx(auVar25,auVar25);
-      auVar25 = vhaddps_avx(auVar25,auVar25);
-      auVar25 = vsqrtps_avx(auVar25);
-      if (1e-06 < auVar25._0_4_) {
-        auVar27._0_4_ = auVar74._0_4_ / auVar25._0_4_;
-        auVar27._4_12_ = auVar74._4_12_;
-        auVar25 = vshufps_avx(auVar27,auVar27,0);
-        fVar24 = auVar25._0_4_ * fVar24;
-        fVar68 = auVar25._4_4_ * fVar68;
-        fVar69 = auVar25._8_4_ * fVar69;
-        fVar70 = auVar25._12_4_ * fVar70;
-        p_Var20 = &local_c8;
-        local_c8.m128_f32[0] = fVar24;
-        local_c8.m128_f32[1] = fVar68;
-        local_c8.m128_f32[2] = fVar69;
-        local_c8.m128_f32[3] = fVar70;
-        CG_ViewMotion_AssertFloat3Normalized((float4 *)p_Var20);
-        auVar25 = vminss_avx(auVar60._0_16_,auVar72._0_16_);
-        auVar25 = ZEXT416((uint)((auVar73._0_4_ - auVar25._0_4_) * param_1 +
-                                (auVar74._0_4_ - param_1) * auVar73._0_4_));
-        vshufps_avx(auVar25,auVar25,0);
-        Float4SinCos((float4 *)p_Var20,(float4 *)&local_c8,(float4 *)&local_b8);
-        auVar39._0_4_ = fVar24 * local_c8.m128_f32[0];
-        auVar39._4_4_ = fVar68 * local_c8.m128_f32[1];
-        auVar39._8_4_ = fVar69 * local_c8.m128_f32[2];
-        auVar39._12_4_ = fVar70 * local_c8.m128_f32[3];
+      auVar24._0_4_ = auVar6._0_4_ * auVar23._0_4_;
+      auVar24._4_4_ = auVar6._4_4_ * auVar23._4_4_;
+      auVar24._8_4_ = auVar6._8_4_ * auVar23._8_4_;
+      auVar24._12_4_ = auVar6._12_4_ * auVar23._12_4_;
+      auVar23 = vsubps_avx(auVar50,auVar24);
+      fVar22 = auVar23._0_4_;
+      auVar36._0_4_ = fVar22 * fVar22;
+      fVar66 = auVar23._4_4_;
+      auVar36._4_4_ = fVar66 * fVar66;
+      fVar67 = auVar23._8_4_;
+      auVar36._8_4_ = fVar67 * fVar67;
+      fVar68 = auVar23._12_4_;
+      auVar36._12_4_ = fVar68 * fVar68;
+      auVar23 = vinsertps_avx(auVar36,auVar36,8);
+      auVar23 = vhaddps_avx(auVar23,auVar23);
+      auVar23 = vhaddps_avx(auVar23,auVar23);
+      auVar23 = vsqrtps_avx(auVar23);
+      if (1e-06 < auVar23._0_4_) {
+        auVar25._0_4_ = auVar72._0_4_ / auVar23._0_4_;
+        auVar25._4_12_ = auVar72._4_12_;
+        auVar23 = vshufps_avx(auVar25,auVar25,0);
+        fVar22 = auVar23._0_4_ * fVar22;
+        fVar66 = auVar23._4_4_ * fVar66;
+        fVar67 = auVar23._8_4_ * fVar67;
+        fVar68 = auVar23._12_4_ * fVar68;
+        vec = &local_c8;
+        local_c8.m128_f32[0] = fVar22;
+        local_c8.m128_f32[1] = fVar66;
+        local_c8.m128_f32[2] = fVar67;
+        local_c8.m128_f32[3] = fVar68;
+        CG_ViewMotion_AssertFloat3Normalized((float4 *)vec);
+        auVar23 = vminss_avx(auVar58._0_16_,auVar70._0_16_);
+        auVar23 = ZEXT416((uint)((auVar71._0_4_ - auVar23._0_4_) * lerp +
+                                (auVar72._0_4_ - lerp) * auVar71._0_4_));
+        vshufps_avx(auVar23,auVar23,0);
+        Float4SinCos((float4 *)vec,(float4 *)&local_c8,(float4 *)&local_b8);
+        auVar37._0_4_ = fVar22 * local_c8.m128_f32[0];
+        auVar37._4_4_ = fVar66 * local_c8.m128_f32[1];
+        auVar37._8_4_ = fVar67 * local_c8.m128_f32[2];
+        auVar37._12_4_ = fVar68 * local_c8.m128_f32[3];
         auVar16._4_4_ = local_b8.m128_i32[1];
         auVar16._0_4_ = local_b8.m128_i32[0];
         auVar16._8_4_ = local_b8.m128_i32[2];
         auVar16._12_4_ = local_b8.m128_i32[3];
-        auVar25 = vblendps_avx(auVar39,auVar16,8);
-        auVar1._0_8_ = param_5->_padding_;
-        auVar1._8_8_ = param_5->_padding_;
-        auVar6 = vshufps_avx(auVar25,auVar25,0xc9);
-        auVar7 = vshufps_avx(auVar25,auVar25,0xff);
-        auVar25 = vshufps_avx(auVar25,auVar25,0xd2);
-        auVar26 = vshufps_avx(auVar1,auVar1,0xd2);
-        auVar53._0_4_ = auVar26._0_4_ * auVar6._0_4_;
-        auVar53._4_4_ = auVar26._4_4_ * auVar6._4_4_;
-        auVar53._8_4_ = auVar26._8_4_ * auVar6._8_4_;
-        auVar53._12_4_ = auVar26._12_4_ * auVar6._12_4_;
-        auVar26 = vshufps_avx(auVar1,auVar1,0xc9);
-        auVar45._0_4_ = auVar26._0_4_ * auVar25._0_4_;
-        auVar45._4_4_ = auVar26._4_4_ * auVar25._4_4_;
-        auVar45._8_4_ = auVar26._8_4_ * auVar25._8_4_;
-        auVar45._12_4_ = auVar26._12_4_ * auVar25._12_4_;
-        auVar26 = vsubps_avx(auVar53,auVar45);
-        auVar61._0_4_ = auVar26._0_4_ + auVar26._0_4_;
-        auVar61._4_4_ = auVar26._4_4_ + auVar26._4_4_;
-        auVar61._8_4_ = auVar26._8_4_ + auVar26._8_4_;
-        auVar61._12_4_ = auVar26._12_4_ + auVar26._12_4_;
-        auVar26 = vshufps_avx(auVar61,auVar61,0xc9);
-        auVar46._0_4_ = auVar26._0_4_ * auVar25._0_4_;
-        auVar46._4_4_ = auVar26._4_4_ * auVar25._4_4_;
-        auVar46._8_4_ = auVar26._8_4_ * auVar25._8_4_;
-        auVar46._12_4_ = auVar26._12_4_ * auVar25._12_4_;
-        auVar25 = vshufps_avx(auVar61,auVar61,0xd2);
-        auVar54._0_4_ = auVar25._0_4_ * auVar6._0_4_;
-        auVar54._4_4_ = auVar25._4_4_ * auVar6._4_4_;
-        auVar54._8_4_ = auVar25._8_4_ * auVar6._8_4_;
-        auVar54._12_4_ = auVar25._12_4_ * auVar6._12_4_;
-        auVar25 = vsubps_avx(auVar54,auVar46);
-        auVar62._0_4_ = auVar25._0_4_ + auVar7._0_4_ * auVar61._0_4_ + (float)auVar1._0_8_;
-        auVar62._4_4_ =
-             auVar25._4_4_ + auVar7._4_4_ * auVar61._4_4_ + (float)((ulonglong)auVar1._0_8_ >> 0x20)
+        auVar23 = vblendps_avx(auVar37,auVar16,8);
+        auVar1._0_8_ = prevAxis->_padding_;
+        auVar1._8_8_ = prevAxis->_padding_;
+        auVar6 = vshufps_avx(auVar23,auVar23,0xc9);
+        auVar7 = vshufps_avx(auVar23,auVar23,0xff);
+        auVar23 = vshufps_avx(auVar23,auVar23,0xd2);
+        auVar24 = vshufps_avx(auVar1,auVar1,0xd2);
+        auVar51._0_4_ = auVar24._0_4_ * auVar6._0_4_;
+        auVar51._4_4_ = auVar24._4_4_ * auVar6._4_4_;
+        auVar51._8_4_ = auVar24._8_4_ * auVar6._8_4_;
+        auVar51._12_4_ = auVar24._12_4_ * auVar6._12_4_;
+        auVar24 = vshufps_avx(auVar1,auVar1,0xc9);
+        auVar43._0_4_ = auVar24._0_4_ * auVar23._0_4_;
+        auVar43._4_4_ = auVar24._4_4_ * auVar23._4_4_;
+        auVar43._8_4_ = auVar24._8_4_ * auVar23._8_4_;
+        auVar43._12_4_ = auVar24._12_4_ * auVar23._12_4_;
+        auVar24 = vsubps_avx(auVar51,auVar43);
+        auVar59._0_4_ = auVar24._0_4_ + auVar24._0_4_;
+        auVar59._4_4_ = auVar24._4_4_ + auVar24._4_4_;
+        auVar59._8_4_ = auVar24._8_4_ + auVar24._8_4_;
+        auVar59._12_4_ = auVar24._12_4_ + auVar24._12_4_;
+        auVar24 = vshufps_avx(auVar59,auVar59,0xc9);
+        auVar44._0_4_ = auVar24._0_4_ * auVar23._0_4_;
+        auVar44._4_4_ = auVar24._4_4_ * auVar23._4_4_;
+        auVar44._8_4_ = auVar24._8_4_ * auVar23._8_4_;
+        auVar44._12_4_ = auVar24._12_4_ * auVar23._12_4_;
+        auVar23 = vshufps_avx(auVar59,auVar59,0xd2);
+        auVar52._0_4_ = auVar23._0_4_ * auVar6._0_4_;
+        auVar52._4_4_ = auVar23._4_4_ * auVar6._4_4_;
+        auVar52._8_4_ = auVar23._8_4_ * auVar6._8_4_;
+        auVar52._12_4_ = auVar23._12_4_ * auVar6._12_4_;
+        auVar23 = vsubps_avx(auVar52,auVar44);
+        auVar60._0_4_ = auVar23._0_4_ + auVar7._0_4_ * auVar59._0_4_ + (float)auVar1._0_8_;
+        auVar60._4_4_ =
+             auVar23._4_4_ + auVar7._4_4_ * auVar59._4_4_ + (float)((ulonglong)auVar1._0_8_ >> 0x20)
         ;
-        auVar62._8_4_ = auVar25._8_4_ + auVar7._8_4_ * auVar61._8_4_ + (float)auVar1._8_8_;
-        auVar62._12_4_ =
-             auVar25._12_4_ +
-             auVar7._12_4_ * auVar61._12_4_ + (float)((ulonglong)auVar1._8_8_ >> 0x20);
+        auVar60._8_4_ = auVar23._8_4_ + auVar7._8_4_ * auVar59._8_4_ + (float)auVar1._8_8_;
+        auVar60._12_4_ =
+             auVar23._12_4_ +
+             auVar7._12_4_ * auVar59._12_4_ + (float)((ulonglong)auVar1._8_8_ >> 0x20);
+        auVar26._0_4_ = auVar60._0_4_ * auVar60._0_4_;
+        auVar26._4_4_ = auVar60._4_4_ * auVar60._4_4_;
+        auVar26._8_4_ = auVar60._8_4_ * auVar60._8_4_;
+        auVar26._12_4_ = auVar60._12_4_ * auVar60._12_4_;
+        auVar23 = vinsertps_avx(auVar26,auVar26,8);
+        auVar23 = vhaddps_avx(auVar23,auVar23);
+        auVar23 = vhaddps_avx(auVar23,auVar23);
+        auVar23 = vsqrtps_avx(auVar23);
+        auVar23 = vdivps_avx(auVar60,auVar23);
+        outCurAxis->_padding_ = auVar23._0_8_;
+        outCurAxis->_padding_ = auVar23._8_8_;
+        CG_ViewMotion_AssertFloat3Normalized((float4 *)outCurAxis);
+        angle = outCurAxis;
+        CG_ViewMotion_AssertFloat3Normalized((float4 *)outCurAxis);
+        fVar22 = (up->v).m128_f32[0];
+        fVar66 = (up->v).m128_f32[1];
+        fVar67 = (up->v).m128_f32[2];
+        fVar68 = (up->v).m128_f32[3];
+        auVar38._0_4_ = (up->v).m128_f32[0] * *(float *)&goalAxis->_padding_;
+        auVar38._4_4_ = (up->v).m128_f32[1] * *(float *)((longlong)&goalAxis->_padding_ + 4);
+        auVar38._8_4_ = (up->v).m128_f32[2] * *(float *)&goalAxis->_padding_;
+        auVar38._12_4_ = (up->v).m128_f32[3] * *(float *)((longlong)&goalAxis->_padding_ + 4);
+        auVar23 = vinsertps_avx(auVar38,auVar38,8);
+        auVar23 = vhaddps_avx(auVar23,auVar23);
+        auVar23 = vhaddps_avx(auVar23,auVar23);
+        auVar65._0_12_ = ZEXT812(0);
+        auVar65._12_4_ = 0;
+        auVar23 = vsubps_avx(auVar65,auVar23);
+        auVar61._0_4_ = auVar23._0_4_ * *(float *)&goalAxis->_padding_ + fVar22;
+        auVar61._4_4_ = auVar23._4_4_ * *(float *)((longlong)&goalAxis->_padding_ + 4) + fVar66;
+        auVar61._8_4_ = auVar23._8_4_ * *(float *)&goalAxis->_padding_ + fVar67;
+        auVar61._12_4_ = auVar23._12_4_ * *(float *)((longlong)&goalAxis->_padding_ + 4) + fVar68;
+        auVar27._0_4_ = auVar61._0_4_ * auVar61._0_4_;
+        auVar27._4_4_ = auVar61._4_4_ * auVar61._4_4_;
+        auVar27._8_4_ = auVar61._8_4_ * auVar61._8_4_;
+        auVar27._12_4_ = auVar61._12_4_ * auVar61._12_4_;
+        auVar23 = vinsertps_avx(auVar27,auVar27,8);
+        auVar23 = vhaddps_avx(auVar23,auVar23);
+        auVar23 = vhaddps_avx(auVar23,auVar23);
+        auVar23 = vsqrtps_avx(auVar23);
+        auVar23 = vdivps_avx(auVar61,auVar23);
+        auVar70 = ZEXT1664(auVar23);
+        auVar39._0_4_ = fVar22 * *(float *)&outCurAxis->_padding_;
+        auVar39._4_4_ = fVar66 * *(float *)((longlong)&outCurAxis->_padding_ + 4);
+        auVar39._8_4_ = fVar67 * *(float *)&outCurAxis->_padding_;
+        auVar39._12_4_ = fVar68 * *(float *)((longlong)&outCurAxis->_padding_ + 4);
+        auVar6 = vinsertps_avx(auVar39,auVar39,8);
+        auVar6 = vhaddps_avx(auVar6,auVar6);
+        auVar6 = vhaddps_avx(auVar6,auVar6);
+        auVar6 = vsubps_avx(auVar65,auVar6);
+        auVar62._0_4_ = auVar6._0_4_ * *(float *)&outCurAxis->_padding_ + fVar22;
+        auVar62._4_4_ = auVar6._4_4_ * *(float *)((longlong)&outCurAxis->_padding_ + 4) + fVar66;
+        auVar62._8_4_ = auVar6._8_4_ * *(float *)&outCurAxis->_padding_ + fVar67;
+        auVar62._12_4_ = auVar6._12_4_ * *(float *)((longlong)&outCurAxis->_padding_ + 4) + fVar68;
         auVar28._0_4_ = auVar62._0_4_ * auVar62._0_4_;
         auVar28._4_4_ = auVar62._4_4_ * auVar62._4_4_;
         auVar28._8_4_ = auVar62._8_4_ * auVar62._8_4_;
         auVar28._12_4_ = auVar62._12_4_ * auVar62._12_4_;
-        auVar25 = vinsertps_avx(auVar28,auVar28,8);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar25 = vsqrtps_avx(auVar25);
-        auVar25 = vdivps_avx(auVar62,auVar25);
-        param_7->_padding_ = auVar25._0_8_;
-        param_7->_padding_ = auVar25._8_8_;
-        CG_ViewMotion_AssertFloat3Normalized((float4 *)param_7);
-        pvVar21 = param_7;
-        CG_ViewMotion_AssertFloat3Normalized((float4 *)param_7);
-        fVar24 = (param_3->v).m128_f32[0];
-        fVar68 = (param_3->v).m128_f32[1];
-        fVar69 = (param_3->v).m128_f32[2];
-        fVar70 = (param_3->v).m128_f32[3];
-        auVar40._0_4_ = (param_3->v).m128_f32[0] * *(float *)&param_6->_padding_;
-        auVar40._4_4_ = (param_3->v).m128_f32[1] * *(float *)((longlong)&param_6->_padding_ + 4);
-        auVar40._8_4_ = (param_3->v).m128_f32[2] * *(float *)&param_6->_padding_;
-        auVar40._12_4_ = (param_3->v).m128_f32[3] * *(float *)((longlong)&param_6->_padding_ + 4);
-        auVar25 = vinsertps_avx(auVar40,auVar40,8);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar67._0_12_ = ZEXT812(0);
-        auVar67._12_4_ = 0;
-        auVar25 = vsubps_avx(auVar67,auVar25);
-        auVar63._0_4_ = auVar25._0_4_ * *(float *)&param_6->_padding_ + fVar24;
-        auVar63._4_4_ = auVar25._4_4_ * *(float *)((longlong)&param_6->_padding_ + 4) + fVar68;
-        auVar63._8_4_ = auVar25._8_4_ * *(float *)&param_6->_padding_ + fVar69;
-        auVar63._12_4_ = auVar25._12_4_ * *(float *)((longlong)&param_6->_padding_ + 4) + fVar70;
-        auVar29._0_4_ = auVar63._0_4_ * auVar63._0_4_;
-        auVar29._4_4_ = auVar63._4_4_ * auVar63._4_4_;
-        auVar29._8_4_ = auVar63._8_4_ * auVar63._8_4_;
-        auVar29._12_4_ = auVar63._12_4_ * auVar63._12_4_;
-        auVar25 = vinsertps_avx(auVar29,auVar29,8);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar25 = vsqrtps_avx(auVar25);
-        auVar25 = vdivps_avx(auVar63,auVar25);
-        auVar72 = ZEXT1664(auVar25);
-        auVar41._0_4_ = fVar24 * *(float *)&param_7->_padding_;
-        auVar41._4_4_ = fVar68 * *(float *)((longlong)&param_7->_padding_ + 4);
-        auVar41._8_4_ = fVar69 * *(float *)&param_7->_padding_;
-        auVar41._12_4_ = fVar70 * *(float *)((longlong)&param_7->_padding_ + 4);
-        auVar6 = vinsertps_avx(auVar41,auVar41,8);
-        auVar6 = vhaddps_avx(auVar6,auVar6);
-        auVar6 = vhaddps_avx(auVar6,auVar6);
-        auVar6 = vsubps_avx(auVar67,auVar6);
-        auVar64._0_4_ = auVar6._0_4_ * *(float *)&param_7->_padding_ + fVar24;
-        auVar64._4_4_ = auVar6._4_4_ * *(float *)((longlong)&param_7->_padding_ + 4) + fVar68;
-        auVar64._8_4_ = auVar6._8_4_ * *(float *)&param_7->_padding_ + fVar69;
-        auVar64._12_4_ = auVar6._12_4_ * *(float *)((longlong)&param_7->_padding_ + 4) + fVar70;
-        auVar30._0_4_ = auVar64._0_4_ * auVar64._0_4_;
-        auVar30._4_4_ = auVar64._4_4_ * auVar64._4_4_;
-        auVar30._8_4_ = auVar64._8_4_ * auVar64._8_4_;
-        auVar30._12_4_ = auVar64._12_4_ * auVar64._12_4_;
-        auVar6 = vinsertps_avx(auVar30,auVar30,8);
+        auVar6 = vinsertps_avx(auVar28,auVar28,8);
         auVar6 = vhaddps_avx(auVar6,auVar6);
         auVar6 = vhaddps_avx(auVar6,auVar6);
         auVar6 = vsqrtps_avx(auVar6);
-        auVar6 = vdivps_avx(auVar64,auVar6);
-        auVar60 = ZEXT1664(auVar6);
-        auVar47._0_4_ = auVar25._0_4_ * *(float *)&param_6->_padding_;
-        auVar47._4_4_ = auVar25._4_4_ * *(float *)((longlong)&param_6->_padding_ + 4);
-        auVar47._8_4_ = auVar25._8_4_ * *(float *)&param_6->_padding_;
-        auVar47._12_4_ = auVar25._12_4_ * *(float *)((longlong)&param_6->_padding_ + 4);
-        auVar25 = vinsertps_avx(auVar47,auVar47,8);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        fVar24 = I_fclamp(auVar25._0_4_,-1.0,auVar74._0_4_);
-        if (ABS(fVar24) < auVar74._0_4_ - dotEpsilon) {
-          auVar2._0_8_ = param_6->_padding_;
-          auVar2._8_8_ = param_6->_padding_;
-          auVar25 = vshufps_avx(auVar2,auVar2,0xc9);
+        auVar6 = vdivps_avx(auVar62,auVar6);
+        auVar58 = ZEXT1664(auVar6);
+        auVar45._0_4_ = auVar23._0_4_ * *(float *)&goalAxis->_padding_;
+        auVar45._4_4_ = auVar23._4_4_ * *(float *)((longlong)&goalAxis->_padding_ + 4);
+        auVar45._8_4_ = auVar23._8_4_ * *(float *)&goalAxis->_padding_;
+        auVar45._12_4_ = auVar23._12_4_ * *(float *)((longlong)&goalAxis->_padding_ + 4);
+        auVar23 = vinsertps_avx(auVar45,auVar45,8);
+        auVar23 = vhaddps_avx(auVar23,auVar23);
+        auVar23 = vhaddps_avx(auVar23,auVar23);
+        fVar22 = I_fclamp(auVar23._0_4_,-1.0,auVar72._0_4_);
+        if (ABS(fVar22) < auVar72._0_4_ - dotEpsilon) {
+          auVar2._0_8_ = goalAxis->_padding_;
+          auVar2._8_8_ = goalAxis->_padding_;
+          auVar23 = vshufps_avx(auVar2,auVar2,0xc9);
           auVar6 = vshufps_avx(auVar2,auVar2,0xd2);
-          auVar26 = auVar72._0_16_;
-          auVar7 = vshufps_avx(auVar26,auVar26,0xd2);
-          auVar55._0_4_ = auVar25._0_4_ * auVar7._0_4_;
-          auVar55._4_4_ = auVar25._4_4_ * auVar7._4_4_;
-          auVar55._8_4_ = auVar25._8_4_ * auVar7._8_4_;
-          auVar55._12_4_ = auVar25._12_4_ * auVar7._12_4_;
-          auVar25 = vshufps_avx(auVar26,auVar26,0xc9);
-          auVar31._0_4_ = auVar6._0_4_ * auVar25._0_4_;
-          auVar31._4_4_ = auVar6._4_4_ * auVar25._4_4_;
-          auVar31._8_4_ = auVar6._8_4_ * auVar25._8_4_;
-          auVar31._12_4_ = auVar6._12_4_ * auVar25._12_4_;
-          auVar6 = vsubps_avx(auVar55,auVar31);
-          auVar42._0_4_ = auVar6._0_4_ * auVar6._0_4_;
-          auVar42._4_4_ = auVar6._4_4_ * auVar6._4_4_;
-          auVar42._8_4_ = auVar6._8_4_ * auVar6._8_4_;
-          auVar42._12_4_ = auVar6._12_4_ * auVar6._12_4_;
-          auVar25 = vinsertps_avx(auVar42,auVar42,8);
-          auVar25 = vhaddps_avx(auVar25,auVar25);
-          auVar25 = vhaddps_avx(auVar25,auVar25);
-          auVar25 = vsqrtps_avx(auVar25);
-          auVar25 = vdivps_avx(auVar6,auVar25);
-          auVar43._0_4_ = auVar25._0_4_ * *(float *)&param_6->_padding_;
-          auVar43._4_4_ = auVar25._4_4_ * *(float *)((longlong)&param_6->_padding_ + 4);
-          auVar43._8_4_ = auVar25._8_4_ * *(float *)&param_6->_padding_;
-          auVar43._12_4_ = auVar25._12_4_ * *(float *)((longlong)&param_6->_padding_ + 4);
-          auVar25 = vinsertps_avx(auVar43,auVar43,8);
-          auVar25 = vhaddps_avx(auVar25,auVar25);
-          auVar25 = vhaddps_avx(auVar25,auVar25);
-          auVar72 = ZEXT1664(auVar25);
-          auVar74._0_4_ = acosf(fVar24);
-          auVar74._4_60_ = extraout_var_02;
-          auVar48._0_8_ = CONCAT44(extraout_var_02._0_4_,auVar74._0_4_) ^ 0x8000000080000000;
-          auVar48._8_4_ = extraout_var_02._4_4_ ^ 0x80000000;
-          auVar48._12_4_ = extraout_var_02._8_4_ ^ 0x80000000;
-          fVar24 = *(float *)&param_7->_padding_;
-          fVar68 = *(float *)((longlong)&param_7->_padding_ + 4);
-          fVar69 = *(float *)&param_7->_padding_;
-          fVar70 = *(float *)((longlong)&param_7->_padding_ + 4);
-          auVar25 = vcmpss_avx(auVar71._0_16_,auVar72._0_16_,2);
-          auVar25 = vblendvps_avx(auVar48,auVar74._0_16_,auVar25);
-          auVar49._0_8_ = auVar25._0_8_ ^ 0x8000000080000000;
-          auVar49._8_4_ = auVar25._8_4_ ^ 0x80000000;
-          auVar49._12_4_ = auVar25._12_4_ ^ 0x80000000;
-          vshufps_avx(auVar49,auVar49,0);
-          Float4SinCos((float4 *)pvVar21,(float4 *)&local_b8,(float4 *)&local_c8);
-          auVar44._0_4_ = fVar24 * local_b8.m128_f32[0];
-          auVar44._4_4_ = fVar68 * local_b8.m128_f32[1];
-          auVar44._8_4_ = fVar69 * local_b8.m128_f32[2];
-          auVar44._12_4_ = fVar70 * local_b8.m128_f32[3];
+          auVar24 = auVar70._0_16_;
+          auVar7 = vshufps_avx(auVar24,auVar24,0xd2);
+          auVar53._0_4_ = auVar23._0_4_ * auVar7._0_4_;
+          auVar53._4_4_ = auVar23._4_4_ * auVar7._4_4_;
+          auVar53._8_4_ = auVar23._8_4_ * auVar7._8_4_;
+          auVar53._12_4_ = auVar23._12_4_ * auVar7._12_4_;
+          auVar23 = vshufps_avx(auVar24,auVar24,0xc9);
+          auVar29._0_4_ = auVar6._0_4_ * auVar23._0_4_;
+          auVar29._4_4_ = auVar6._4_4_ * auVar23._4_4_;
+          auVar29._8_4_ = auVar6._8_4_ * auVar23._8_4_;
+          auVar29._12_4_ = auVar6._12_4_ * auVar23._12_4_;
+          auVar6 = vsubps_avx(auVar53,auVar29);
+          auVar40._0_4_ = auVar6._0_4_ * auVar6._0_4_;
+          auVar40._4_4_ = auVar6._4_4_ * auVar6._4_4_;
+          auVar40._8_4_ = auVar6._8_4_ * auVar6._8_4_;
+          auVar40._12_4_ = auVar6._12_4_ * auVar6._12_4_;
+          auVar23 = vinsertps_avx(auVar40,auVar40,8);
+          auVar23 = vhaddps_avx(auVar23,auVar23);
+          auVar23 = vhaddps_avx(auVar23,auVar23);
+          auVar23 = vsqrtps_avx(auVar23);
+          auVar23 = vdivps_avx(auVar6,auVar23);
+          auVar41._0_4_ = auVar23._0_4_ * *(float *)&goalAxis->_padding_;
+          auVar41._4_4_ = auVar23._4_4_ * *(float *)((longlong)&goalAxis->_padding_ + 4);
+          auVar41._8_4_ = auVar23._8_4_ * *(float *)&goalAxis->_padding_;
+          auVar41._12_4_ = auVar23._12_4_ * *(float *)((longlong)&goalAxis->_padding_ + 4);
+          auVar23 = vinsertps_avx(auVar41,auVar41,8);
+          auVar23 = vhaddps_avx(auVar23,auVar23);
+          auVar23 = vhaddps_avx(auVar23,auVar23);
+          auVar70 = ZEXT1664(auVar23);
+          auVar72._0_4_ = acosf(fVar22);
+          auVar72._4_60_ = extraout_var_02;
+          auVar46._0_8_ = CONCAT44(extraout_var_02._0_4_,auVar72._0_4_) ^ 0x8000000080000000;
+          auVar46._8_4_ = extraout_var_02._4_4_ ^ 0x80000000;
+          auVar46._12_4_ = extraout_var_02._8_4_ ^ 0x80000000;
+          fVar22 = *(float *)&outCurAxis->_padding_;
+          fVar66 = *(float *)((longlong)&outCurAxis->_padding_ + 4);
+          fVar67 = *(float *)&outCurAxis->_padding_;
+          fVar68 = *(float *)((longlong)&outCurAxis->_padding_ + 4);
+          auVar23 = vcmpss_avx(auVar69._0_16_,auVar70._0_16_,2);
+          auVar23 = vblendvps_avx(auVar46,auVar72._0_16_,auVar23);
+          auVar47._0_8_ = auVar23._0_8_ ^ 0x8000000080000000;
+          auVar47._8_4_ = auVar23._8_4_ ^ 0x80000000;
+          auVar47._12_4_ = auVar23._12_4_ ^ 0x80000000;
+          vshufps_avx(auVar47,auVar47,0);
+          Float4SinCos((float4 *)angle,(float4 *)&local_b8,(float4 *)&local_c8);
+          auVar42._0_4_ = fVar22 * local_b8.m128_f32[0];
+          auVar42._4_4_ = fVar66 * local_b8.m128_f32[1];
+          auVar42._8_4_ = fVar67 * local_b8.m128_f32[2];
+          auVar42._12_4_ = fVar68 * local_b8.m128_f32[3];
           auVar15._4_4_ = local_c8.m128_i32[1];
           auVar15._0_4_ = local_c8.m128_i32[0];
           auVar15._8_4_ = local_c8.m128_i32[2];
           auVar15._12_4_ = local_c8.m128_i32[3];
-          auVar25 = vblendps_avx(auVar44,auVar15,8);
-          auVar6 = vshufps_avx(auVar25,auVar25,0xc9);
-          auVar7 = vshufps_avx(auVar25,auVar25,0xff);
-          auVar25 = vshufps_avx(auVar25,auVar25,0xd2);
-          auVar38 = auVar60._0_16_;
-          auVar26 = vshufps_avx(auVar38,auVar38,0xd2);
-          auVar56._0_4_ = auVar26._0_4_ * auVar6._0_4_;
-          auVar56._4_4_ = auVar26._4_4_ * auVar6._4_4_;
-          auVar56._8_4_ = auVar26._8_4_ * auVar6._8_4_;
-          auVar56._12_4_ = auVar26._12_4_ * auVar6._12_4_;
-          auVar26 = vshufps_avx(auVar38,auVar38,0xc9);
-          auVar50._0_4_ = auVar26._0_4_ * auVar25._0_4_;
-          auVar50._4_4_ = auVar26._4_4_ * auVar25._4_4_;
-          auVar50._8_4_ = auVar26._8_4_ * auVar25._8_4_;
-          auVar50._12_4_ = auVar26._12_4_ * auVar25._12_4_;
-          auVar26 = vsubps_avx(auVar56,auVar50);
-          auVar65._0_4_ = auVar26._0_4_ + auVar26._0_4_;
-          auVar65._4_4_ = auVar26._4_4_ + auVar26._4_4_;
-          auVar65._8_4_ = auVar26._8_4_ + auVar26._8_4_;
-          auVar65._12_4_ = auVar26._12_4_ + auVar26._12_4_;
-          auVar26 = vshufps_avx(auVar65,auVar65,0xc9);
-          auVar51._0_4_ = auVar26._0_4_ * auVar25._0_4_;
-          auVar51._4_4_ = auVar26._4_4_ * auVar25._4_4_;
-          auVar51._8_4_ = auVar26._8_4_ * auVar25._8_4_;
-          auVar51._12_4_ = auVar26._12_4_ * auVar25._12_4_;
-          auVar25 = vshufps_avx(auVar65,auVar65,0xd2);
-          auVar57._0_4_ = auVar25._0_4_ * auVar6._0_4_;
-          auVar57._4_4_ = auVar25._4_4_ * auVar6._4_4_;
-          auVar57._8_4_ = auVar25._8_4_ * auVar6._8_4_;
-          auVar57._12_4_ = auVar25._12_4_ * auVar6._12_4_;
-          auVar25 = vsubps_avx(auVar57,auVar51);
-          auVar66._0_4_ = auVar25._0_4_ + auVar7._0_4_ * auVar65._0_4_ + auVar60._0_4_;
-          auVar66._4_4_ = auVar25._4_4_ + auVar7._4_4_ * auVar65._4_4_ + auVar60._4_4_;
-          auVar66._8_4_ = auVar25._8_4_ + auVar7._8_4_ * auVar65._8_4_ + auVar60._8_4_;
-          auVar66._12_4_ = auVar25._12_4_ + auVar7._12_4_ * auVar65._12_4_ + auVar60._12_4_;
-          auVar32._0_4_ = auVar66._0_4_ * auVar66._0_4_;
-          auVar32._4_4_ = auVar66._4_4_ * auVar66._4_4_;
-          auVar32._8_4_ = auVar66._8_4_ * auVar66._8_4_;
-          auVar32._12_4_ = auVar66._12_4_ * auVar66._12_4_;
-          auVar25 = vinsertps_avx(auVar32,auVar32,8);
-          auVar25 = vhaddps_avx(auVar25,auVar25);
-          auVar25 = vhaddps_avx(auVar25,auVar25);
-          auVar25 = vsqrtps_avx(auVar25);
-          auVar25 = vdivps_avx(auVar66,auVar25);
-          param_7->_padding_ = auVar25._0_8_;
-          param_7->_padding_ = auVar25._8_8_;
+          auVar23 = vblendps_avx(auVar42,auVar15,8);
+          auVar6 = vshufps_avx(auVar23,auVar23,0xc9);
+          auVar7 = vshufps_avx(auVar23,auVar23,0xff);
+          auVar23 = vshufps_avx(auVar23,auVar23,0xd2);
+          auVar36 = auVar58._0_16_;
+          auVar24 = vshufps_avx(auVar36,auVar36,0xd2);
+          auVar54._0_4_ = auVar24._0_4_ * auVar6._0_4_;
+          auVar54._4_4_ = auVar24._4_4_ * auVar6._4_4_;
+          auVar54._8_4_ = auVar24._8_4_ * auVar6._8_4_;
+          auVar54._12_4_ = auVar24._12_4_ * auVar6._12_4_;
+          auVar24 = vshufps_avx(auVar36,auVar36,0xc9);
+          auVar48._0_4_ = auVar24._0_4_ * auVar23._0_4_;
+          auVar48._4_4_ = auVar24._4_4_ * auVar23._4_4_;
+          auVar48._8_4_ = auVar24._8_4_ * auVar23._8_4_;
+          auVar48._12_4_ = auVar24._12_4_ * auVar23._12_4_;
+          auVar24 = vsubps_avx(auVar54,auVar48);
+          auVar63._0_4_ = auVar24._0_4_ + auVar24._0_4_;
+          auVar63._4_4_ = auVar24._4_4_ + auVar24._4_4_;
+          auVar63._8_4_ = auVar24._8_4_ + auVar24._8_4_;
+          auVar63._12_4_ = auVar24._12_4_ + auVar24._12_4_;
+          auVar24 = vshufps_avx(auVar63,auVar63,0xc9);
+          auVar49._0_4_ = auVar24._0_4_ * auVar23._0_4_;
+          auVar49._4_4_ = auVar24._4_4_ * auVar23._4_4_;
+          auVar49._8_4_ = auVar24._8_4_ * auVar23._8_4_;
+          auVar49._12_4_ = auVar24._12_4_ * auVar23._12_4_;
+          auVar23 = vshufps_avx(auVar63,auVar63,0xd2);
+          auVar55._0_4_ = auVar23._0_4_ * auVar6._0_4_;
+          auVar55._4_4_ = auVar23._4_4_ * auVar6._4_4_;
+          auVar55._8_4_ = auVar23._8_4_ * auVar6._8_4_;
+          auVar55._12_4_ = auVar23._12_4_ * auVar6._12_4_;
+          auVar23 = vsubps_avx(auVar55,auVar49);
+          auVar64._0_4_ = auVar23._0_4_ + auVar7._0_4_ * auVar63._0_4_ + auVar58._0_4_;
+          auVar64._4_4_ = auVar23._4_4_ + auVar7._4_4_ * auVar63._4_4_ + auVar58._4_4_;
+          auVar64._8_4_ = auVar23._8_4_ + auVar7._8_4_ * auVar63._8_4_ + auVar58._8_4_;
+          auVar64._12_4_ = auVar23._12_4_ + auVar7._12_4_ * auVar63._12_4_ + auVar58._12_4_;
+          auVar30._0_4_ = auVar64._0_4_ * auVar64._0_4_;
+          auVar30._4_4_ = auVar64._4_4_ * auVar64._4_4_;
+          auVar30._8_4_ = auVar64._8_4_ * auVar64._8_4_;
+          auVar30._12_4_ = auVar64._12_4_ * auVar64._12_4_;
+          auVar23 = vinsertps_avx(auVar30,auVar30,8);
+          auVar23 = vhaddps_avx(auVar23,auVar23);
+          auVar23 = vhaddps_avx(auVar23,auVar23);
+          auVar23 = vsqrtps_avx(auVar23);
+          auVar23 = vdivps_avx(auVar64,auVar23);
+          outCurAxis->_padding_ = auVar23._0_8_;
+          outCurAxis->_padding_ = auVar23._8_8_;
         }
         else {
-          param_7->_padding_ = SUB168(auVar60._0_16_,0);
-          param_7->_padding_ = SUB168(auVar60._0_16_,8);
+          outCurAxis->_padding_ = SUB168(auVar58._0_16_,0);
+          outCurAxis->_padding_ = SUB168(auVar58._0_16_,8);
         }
-        CG_ViewMotion_AssertFloat3Normalized((float4 *)&param_7->_padding_);
-        auVar3._0_8_ = param_7->_padding_;
-        auVar3._8_8_ = param_7->_padding_;
-        auVar4._0_8_ = param_7->_padding_;
-        auVar4._8_8_ = param_7->_padding_;
-        auVar25 = vshufps_avx(auVar4,auVar4,0xc9);
+        CG_ViewMotion_AssertFloat3Normalized((float4 *)&outCurAxis->_padding_);
+        auVar3._0_8_ = outCurAxis->_padding_;
+        auVar3._8_8_ = outCurAxis->_padding_;
+        auVar4._0_8_ = outCurAxis->_padding_;
+        auVar4._8_8_ = outCurAxis->_padding_;
+        auVar23 = vshufps_avx(auVar4,auVar4,0xc9);
         auVar6 = vshufps_avx(auVar4,auVar4,0xd2);
         auVar7 = vshufps_avx(auVar3,auVar3,0xd2);
-        auVar58._0_4_ = auVar25._0_4_ * auVar7._0_4_;
-        auVar58._4_4_ = auVar25._4_4_ * auVar7._4_4_;
-        auVar58._8_4_ = auVar25._8_4_ * auVar7._8_4_;
-        auVar58._12_4_ = auVar25._12_4_ * auVar7._12_4_;
-        auVar25 = vshufps_avx(auVar3,auVar3,0xc9);
-        auVar33._0_4_ = auVar6._0_4_ * auVar25._0_4_;
-        auVar33._4_4_ = auVar6._4_4_ * auVar25._4_4_;
-        auVar33._8_4_ = auVar6._8_4_ * auVar25._8_4_;
-        auVar33._12_4_ = auVar6._12_4_ * auVar25._12_4_;
-        auVar6 = vsubps_avx(auVar58,auVar33);
-        auVar34._0_4_ = auVar6._0_4_ * auVar6._0_4_;
-        auVar34._4_4_ = auVar6._4_4_ * auVar6._4_4_;
-        auVar34._8_4_ = auVar6._8_4_ * auVar6._8_4_;
-        auVar34._12_4_ = auVar6._12_4_ * auVar6._12_4_;
-        auVar25 = vinsertps_avx(auVar34,auVar34,8);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar25 = vhaddps_avx(auVar25,auVar25);
-        auVar5._0_8_ = param_7->_padding_;
-        auVar5._8_8_ = param_7->_padding_;
-        auVar25 = vsqrtps_avx(auVar25);
-        auVar25 = vdivps_avx(auVar6,auVar25);
+        auVar56._0_4_ = auVar23._0_4_ * auVar7._0_4_;
+        auVar56._4_4_ = auVar23._4_4_ * auVar7._4_4_;
+        auVar56._8_4_ = auVar23._8_4_ * auVar7._8_4_;
+        auVar56._12_4_ = auVar23._12_4_ * auVar7._12_4_;
+        auVar23 = vshufps_avx(auVar3,auVar3,0xc9);
+        auVar31._0_4_ = auVar6._0_4_ * auVar23._0_4_;
+        auVar31._4_4_ = auVar6._4_4_ * auVar23._4_4_;
+        auVar31._8_4_ = auVar6._8_4_ * auVar23._8_4_;
+        auVar31._12_4_ = auVar6._12_4_ * auVar23._12_4_;
+        auVar6 = vsubps_avx(auVar56,auVar31);
+        auVar32._0_4_ = auVar6._0_4_ * auVar6._0_4_;
+        auVar32._4_4_ = auVar6._4_4_ * auVar6._4_4_;
+        auVar32._8_4_ = auVar6._8_4_ * auVar6._8_4_;
+        auVar32._12_4_ = auVar6._12_4_ * auVar6._12_4_;
+        auVar23 = vinsertps_avx(auVar32,auVar32,8);
+        auVar23 = vhaddps_avx(auVar23,auVar23);
+        auVar23 = vhaddps_avx(auVar23,auVar23);
+        auVar5._0_8_ = outCurAxis->_padding_;
+        auVar5._8_8_ = outCurAxis->_padding_;
+        auVar23 = vsqrtps_avx(auVar23);
+        auVar23 = vdivps_avx(auVar6,auVar23);
         auVar6 = vshufps_avx(auVar5,auVar5,0xc9);
         auVar7 = vshufps_avx(auVar5,auVar5,0xd2);
-        auVar26 = vshufps_avx(auVar25,auVar25,0xd2);
-        auVar59._0_4_ = auVar6._0_4_ * auVar26._0_4_;
-        auVar59._4_4_ = auVar6._4_4_ * auVar26._4_4_;
-        auVar59._8_4_ = auVar6._8_4_ * auVar26._8_4_;
-        auVar59._12_4_ = auVar6._12_4_ * auVar26._12_4_;
-        auVar6 = vshufps_avx(auVar25,auVar25,0xc9);
-        auVar35._0_4_ = auVar7._0_4_ * auVar6._0_4_;
-        auVar35._4_4_ = auVar7._4_4_ * auVar6._4_4_;
-        auVar35._8_4_ = auVar7._8_4_ * auVar6._8_4_;
-        auVar35._12_4_ = auVar7._12_4_ * auVar6._12_4_;
-        auVar7 = vsubps_avx(auVar59,auVar35);
-        auVar36._0_4_ = auVar7._0_4_ * auVar7._0_4_;
-        auVar36._4_4_ = auVar7._4_4_ * auVar7._4_4_;
-        auVar36._8_4_ = auVar7._8_4_ * auVar7._8_4_;
-        auVar36._12_4_ = auVar7._12_4_ * auVar7._12_4_;
-        auVar6 = vinsertps_avx(auVar36,auVar36,8);
+        auVar24 = vshufps_avx(auVar23,auVar23,0xd2);
+        auVar57._0_4_ = auVar6._0_4_ * auVar24._0_4_;
+        auVar57._4_4_ = auVar6._4_4_ * auVar24._4_4_;
+        auVar57._8_4_ = auVar6._8_4_ * auVar24._8_4_;
+        auVar57._12_4_ = auVar6._12_4_ * auVar24._12_4_;
+        auVar6 = vshufps_avx(auVar23,auVar23,0xc9);
+        auVar33._0_4_ = auVar7._0_4_ * auVar6._0_4_;
+        auVar33._4_4_ = auVar7._4_4_ * auVar6._4_4_;
+        auVar33._8_4_ = auVar7._8_4_ * auVar6._8_4_;
+        auVar33._12_4_ = auVar7._12_4_ * auVar6._12_4_;
+        auVar7 = vsubps_avx(auVar57,auVar33);
+        auVar34._0_4_ = auVar7._0_4_ * auVar7._0_4_;
+        auVar34._4_4_ = auVar7._4_4_ * auVar7._4_4_;
+        auVar34._8_4_ = auVar7._8_4_ * auVar7._8_4_;
+        auVar34._12_4_ = auVar7._12_4_ * auVar7._12_4_;
+        auVar6 = vinsertps_avx(auVar34,auVar34,8);
         auVar6 = vhaddps_avx(auVar6,auVar6);
         auVar6 = vhaddps_avx(auVar6,auVar6);
         auVar6 = vsqrtps_avx(auVar6);
         auVar6 = vdivps_avx(auVar7,auVar6);
-        param_7->_padding_ = auVar6._0_8_;
-        param_7->_padding_ = auVar6._8_8_;
-        param_7->_padding_ = auVar25._0_8_;
-        param_7->_padding_ = auVar25._8_8_;
-        CG_ViewMotion_AssertFloat3Normalized((float4 *)param_7);
-        CG_ViewMotion_AssertFloat3Normalized((float4 *)&param_7->_padding_);
-        CG_ViewMotion_AssertFloat3Normalized((float4 *)&param_7->_padding_);
+        outCurAxis->_padding_ = auVar6._0_8_;
+        outCurAxis->_padding_ = auVar6._8_8_;
+        outCurAxis->_padding_ = auVar23._0_8_;
+        outCurAxis->_padding_ = auVar23._8_8_;
+        CG_ViewMotion_AssertFloat3Normalized((float4 *)outCurAxis);
+        CG_ViewMotion_AssertFloat3Normalized((float4 *)&outCurAxis->_padding_);
+        CG_ViewMotion_AssertFloat3Normalized((float4 *)&outCurAxis->_padding_);
         return;
       }
     }
-    lVar8 = param_6->_padding_;
-    lVar9 = param_6->_padding_;
-    lVar10 = param_6->_padding_;
-    lVar11 = param_6->_padding_;
-    lVar12 = param_6->_padding_;
-    uVar13 = (param_6->w).v.m128_u64[0];
-    uVar14 = (param_6->w).v.m128_u64[1];
-    param_7->_padding_ = param_6->_padding_;
-    param_7->_padding_ = lVar8;
-    param_7->_padding_ = lVar9;
-    param_7->_padding_ = lVar10;
-    param_7->_padding_ = lVar11;
-    param_7->_padding_ = lVar12;
-    (param_7->w).v.m128_u64[0] = uVar13;
-    (param_7->w).v.m128_u64[1] = uVar14;
+    lVar8 = goalAxis->_padding_;
+    lVar9 = goalAxis->_padding_;
+    lVar10 = goalAxis->_padding_;
+    lVar11 = goalAxis->_padding_;
+    lVar12 = goalAxis->_padding_;
+    uVar13 = (goalAxis->w).v.m128_u64[0];
+    uVar14 = (goalAxis->w).v.m128_u64[1];
+    outCurAxis->_padding_ = goalAxis->_padding_;
+    outCurAxis->_padding_ = lVar8;
+    outCurAxis->_padding_ = lVar9;
+    outCurAxis->_padding_ = lVar10;
+    outCurAxis->_padding_ = lVar11;
+    outCurAxis->_padding_ = lVar12;
+    (outCurAxis->w).v.m128_u64[0] = uVar13;
+    (outCurAxis->w).v.m128_u64[1] = uVar14;
   }
   return;
 }
@@ -4447,17 +4499,17 @@ AngularSmoothing * __thiscall AngularSmoothing::AngularSmoothing(AngularSmoothin
 
 void __thiscall
 AngularSmoothing::Update
-          (AngularSmoothing *this,cg_t *param_1,float param_2,float param_3,float param_4,
-          vec3_t *param_5)
+          (AngularSmoothing *this,cg_t *cgameGlob,float adsFrac,float frametime,float speed,
+          vec3_t *inOutAngles)
 
 {
   undefined1 auVar1 [16];
-  CgHandler *pCVar2;
+  CgHandler *handler;
+  undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
-  float fVar7;
+  float fVar6;
   undefined1 auStackY_1f8 [32];
   undefined1 local_1b8 [16];
   undefined1 auStack_1a8 [16];
@@ -4474,22 +4526,22 @@ AngularSmoothing::Update
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  AnglesToAxis(param_5,&local_d8);
-  auVar3._4_8_ = local_f8._4_8_;
-  auVar3._0_4_ = local_d8._0_4_;
+  AnglesToAxis(inOutAngles,&local_d8);
+  auVar2._4_8_ = local_f8._4_8_;
+  auVar2._0_4_ = local_d8._0_4_;
+  auVar2._12_4_ = 0;
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)local_d8._4_4_),0x10);
+  local_1b8 = vinsertps_avx(auVar2,ZEXT416((uint)local_d8._8_4_),0x20);
+  auVar3._4_8_ = local_1b8._4_8_;
+  auVar3._0_4_ = local_d8._12_4_;
   auVar3._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)local_d8._4_4_),0x10);
-  local_1b8 = vinsertps_avx(auVar3,ZEXT416((uint)local_d8._8_4_),0x20);
-  auVar4._4_8_ = local_1b8._4_8_;
-  auVar4._0_4_ = local_d8._12_4_;
+  auVar2 = vinsertps_avx(auVar3,ZEXT416((uint)local_d8._16_4_),0x10);
+  auStack_1a8 = vinsertps_avx(auVar2,ZEXT416((uint)local_d8._20_4_),0x20);
+  auVar4._4_8_ = auStack_1a8._4_8_;
+  auVar4._0_4_ = local_d8._24_4_;
   auVar4._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar4,ZEXT416((uint)local_d8._16_4_),0x10);
-  auStack_1a8 = vinsertps_avx(auVar3,ZEXT416((uint)local_d8._20_4_),0x20);
-  auVar5._4_8_ = auStack_1a8._4_8_;
-  auVar5._0_4_ = local_d8._24_4_;
-  auVar5._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar5,ZEXT416((uint)local_d8._28_4_),0x10);
-  local_198 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)local_d8._32_4_),0x20);
+  auVar2 = vinsertps_avx(auVar4,ZEXT416((uint)local_d8._28_4_),0x10);
+  local_198 = (__m128)vinsertps_avx(auVar2,ZEXT416((uint)local_d8._32_4_),0x20);
   _Stack_188.m128_u32[1] = g_one.v._4_4_ & g_keepW.v._4_4_;
   _Stack_188.m128_u32[0] = g_one.v._0_4_ & g_keepW.v._0_4_;
   _Stack_188.m128_u32[3] = g_one.v._12_4_ & g_keepW.v._12_4_;
@@ -4506,19 +4558,19 @@ AngularSmoothing::Update
     this->m_initialized = true;
   }
   else {
-    fVar7 = 0.0;
-    if (0.0 < param_3) {
+    fVar6 = 0.0;
+    if (0.0 < frametime) {
       local_f8 = local_198;
-      pCVar2 = CgHandler::getHandler(param_1->localClientNum);
+      handler = CgHandler::getHandler(cgameGlob->localClientNum);
       WorldUpReferenceFrame::WorldUpReferenceFrame
-                (&local_88,&param_1->predictedPlayerState,(BgHandler *)pCVar2);
+                (&local_88,&cgameGlob->predictedPlayerState,(BgHandler *)handler);
       WorldUpReferenceFrame::GetUpVector(&local_88,&local_e8);
-      auVar6._4_8_ = local_f8._4_8_;
-      auVar6._0_4_ = local_e8.v[0];
-      auVar6._12_4_ = 0;
-      auVar3 = vinsertps_avx(auVar6,ZEXT416((uint)local_e8.v[1]),0x10);
-      local_f8 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)local_e8.v[2]),0x20);
-      if ((param_2 < fVar7) || (1.0 < param_2)) {
+      auVar5._4_8_ = local_f8._4_8_;
+      auVar5._0_4_ = local_e8.v[0];
+      auVar5._12_4_ = 0;
+      auVar2 = vinsertps_avx(auVar5,ZEXT416((uint)local_e8.v[1]),0x10);
+      local_f8 = (__m128)vinsertps_avx(auVar2,ZEXT416((uint)local_e8.v[2]),0x20);
+      if ((adsFrac < fVar6) || (1.0 < adsFrac)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_view_motion.cpp",0x68a,
                            ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( adsFrac ) && ( adsFrac ) <= ( 1.0f )",
@@ -4542,7 +4594,7 @@ AngularSmoothing::Update
       _Stack_188.m128_u64[0] = (this->m_prevAxis4).w.v.m128_u64[0];
       _Stack_188.m128_u64[1] = (this->m_prevAxis4).w.v.m128_u64[1];
       CG_ViewMotion_SmoothBlend
-                (1.0 - param_2,param_3,(float4 *)&local_f8,param_4,(vector4 *)local_1b8,&local_178,
+                (1.0 - adsFrac,frametime,(float4 *)&local_f8,speed,(vector4 *)local_1b8,&local_178,
                  (vector4 *)local_138);
       (this->m_prevAxis4)._padding_ = local_138._0_8_;
       (this->m_prevAxis4)._padding_ = local_138._8_8_;
@@ -4560,7 +4612,7 @@ AngularSmoothing::Update
       (this->m_prevAxis4)._padding_ = local_118._0_8_;
       (this->m_prevAxis4)._padding_ = local_118._8_8_;
       (this->m_prevAxis4).w = (float4)local_118._16_16_;
-      AxisToAngles(&local_b0,param_5);
+      AxisToAngles(&local_b0,inOutAngles);
     }
   }
   return;

@@ -4,38 +4,38 @@
 
 BinaryImageOut * __thiscall
 bfx::BinaryImageOut::BinaryImageOut
-          (BinaryImageOut *this,Endian param_1,PointerSize param_2,bfxMemTag param_3)
+          (BinaryImageOut *this,Endian endian,PointerSize pointerSize,bfxMemTag tag)
 
 {
-  BinaryLong BVar1;
+  BinaryLong val;
   
-  (this->m_buffer).m_flags = param_3 & __MEM_TAG_MAX;
+  (this->m_buffer).m_flags = tag & __MEM_TAG_MAX;
   (this->m_buffer).m_data = (uchar *)0x0;
   (this->m_buffer).m_size = 0;
   (this->m_buffer).m_cap = 0;
-  (this->m_sectionStack).m_flags = param_3 & __MEM_TAG_MAX;
+  (this->m_sectionStack).m_flags = tag & __MEM_TAG_MAX;
   (this->m_sectionStack).m_data = (SectionInfo *)0x0;
   (this->m_sectionStack).m_size = 0;
   (this->m_sectionStack).m_cap = 0;
-  this->m_endian = param_1;
-  this->m_pointerSize = param_2;
-  WriteLong(this,(BinaryLong)-(uint)(param_1 != BFX_LITTLE_ENDIAN));
+  this->m_endian = endian;
+  this->m_pointerSize = pointerSize;
+  WriteLong(this,(BinaryLong)-(uint)(endian != BFX_LITTLE_ENDIAN));
   WriteLong(this,(BinaryLong)0x2);
   WriteLong(this,(BinaryLong)0x0);
   WriteLong(this,(BinaryLong)0x0);
   WriteLong(this,(BinaryLong)0x0);
-  BVar1.float_val = 2.350989e-38;
-  if (param_1 != BFX_LITTLE_ENDIAN) {
-    BVar1.int_val = 0;
+  val.float_val = 2.350989e-38;
+  if (endian != BFX_LITTLE_ENDIAN) {
+    val.int_val = 0;
   }
-  WriteLong(this,BVar1);
+  WriteLong(this,val);
   return this;
 }
 
 
 // 1438CD4C0  WritePtrOffset  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:32)
 
-void __thiscall bfx::BinaryImageOut::WritePtrOffset(BinaryImageOut *this,int param_1)
+void __thiscall bfx::BinaryImageOut::WritePtrOffset(BinaryImageOut *this,int offset)
 
 {
   int *piVar1;
@@ -46,12 +46,12 @@ void __thiscall bfx::BinaryImageOut::WritePtrOffset(BinaryImageOut *this,int par
   uchar *puVar6;
   int iVar7;
   int iVar8;
-  int iVar9;
+  int size;
   
   if (this->m_pointerSize == BFX_32_BIT_POINTERS) {
     iVar2 = (this->m_buffer).m_size;
     iVar8 = (this->m_buffer).m_cap;
-    iVar9 = 1;
+    size = 1;
     if (iVar8 == iVar2) {
       iVar7 = iVar8 * 2;
       if (iVar8 == 0) {
@@ -114,9 +114,9 @@ void __thiscall bfx::BinaryImageOut::WritePtrOffset(BinaryImageOut *this,int par
     iVar7 = (this->m_buffer).m_cap;
     if (iVar7 == iVar5) {
       if (iVar7 != 0) {
-        iVar9 = iVar7 * 2;
+        size = iVar7 * 2;
       }
-      Array<unsigned_char>::expand_cap(&this->m_buffer,iVar9);
+      Array<unsigned_char>::expand_cap(&this->m_buffer,size);
       puVar6 = (this->m_buffer).m_data + (this->m_buffer).m_size;
       if (puVar6 != (uchar *)0x0) {
         *puVar6 = '\0';
@@ -131,24 +131,24 @@ void __thiscall bfx::BinaryImageOut::WritePtrOffset(BinaryImageOut *this,int par
     piVar1 = &(this->m_buffer).m_size;
     *piVar1 = *piVar1 + 1;
     puVar6 = (this->m_buffer).m_data + iVar2;
-    uVar4 = (uchar)((uint)param_1 >> 8);
-    uVar3 = (uchar)((uint)param_1 >> 0x10);
+    uVar4 = (uchar)((uint)offset >> 8);
+    uVar3 = (uchar)((uint)offset >> 0x10);
     if (this->m_endian == BFX_LITTLE_ENDIAN) {
-      *puVar6 = (uchar)param_1;
+      *puVar6 = (uchar)offset;
       puVar6[1] = uVar4;
-      param_1 = (uint)param_1 >> 0x18;
+      offset = (uint)offset >> 0x18;
       uVar4 = uVar3;
     }
     else {
-      *puVar6 = (uchar)((uint)param_1 >> 0x18);
+      *puVar6 = (uchar)((uint)offset >> 0x18);
       puVar6[1] = uVar3;
     }
     puVar6[2] = uVar4;
-    puVar6[3] = (uchar)param_1;
+    puVar6[3] = (uchar)offset;
     return;
   }
   if (this->m_pointerSize == BFX_64_BIT_POINTERS) {
-    Write64(this,(Binary64)(longlong)param_1);
+    Write64(this,(Binary64)(longlong)offset);
     return;
   }
   return;
@@ -157,7 +157,7 @@ void __thiscall bfx::BinaryImageOut::WritePtrOffset(BinaryImageOut *this,int par
 
 // 1438CCAE0  operator<<  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:50)
 
-BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this,char param_1)
+BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this,char x)
 
 {
   int *piVar1;
@@ -177,7 +177,7 @@ BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this
   }
   puVar3 = (this->m_buffer).m_data + iVar4;
   if (puVar3 != (uchar *)0x0) {
-    *puVar3 = param_1;
+    *puVar3 = x;
   }
   piVar1 = &(this->m_buffer).m_size;
   *piVar1 = *piVar1 + 1;
@@ -187,7 +187,7 @@ BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this
 
 // 1438CCA70  operator<<  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:57)
 
-BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this,schar param_1)
+BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this,schar x)
 
 {
   int *piVar1;
@@ -207,7 +207,7 @@ BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this
   }
   puVar3 = (this->m_buffer).m_data + iVar4;
   if (puVar3 != (uchar *)0x0) {
-    *puVar3 = param_1;
+    *puVar3 = x;
   }
   piVar1 = &(this->m_buffer).m_size;
   *piVar1 = *piVar1 + 1;
@@ -217,7 +217,7 @@ BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this
 
 // 1438CCB50  operator<<  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:64)
 
-BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this,uchar param_1)
+BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this,uchar x)
 
 {
   int *piVar1;
@@ -237,7 +237,7 @@ BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this
   }
   puVar3 = (this->m_buffer).m_data + iVar4;
   if (puVar3 != (uchar *)0x0) {
-    *puVar3 = param_1;
+    *puVar3 = x;
   }
   piVar1 = &(this->m_buffer).m_size;
   *piVar1 = *piVar1 + 1;
@@ -247,71 +247,71 @@ BinaryImageOut * __thiscall bfx::BinaryImageOut::operator<<(BinaryImageOut *this
 
 // 1438CD1F0  Write64  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:71)
 
-void __cdecl bfx::BinaryImageOut::Write64(uchar *param_1,Binary64 param_2,Endian param_3)
+void __cdecl bfx::BinaryImageOut::Write64(uchar *pDst,Binary64 val,Endian endian)
 
 {
-  if (param_3 == BFX_LITTLE_ENDIAN) {
-    *param_1 = param_2.bytes[0];
-    param_1[1] = param_2.bytes[1];
-    param_1[2] = param_2.bytes[2];
-    param_1[3] = param_2.bytes[3];
-    param_1[4] = param_2.bytes[4];
-    param_1[5] = param_2.bytes[5];
-    param_1[6] = param_2.bytes[6];
-    param_1[7] = param_2.bytes[7];
+  if (endian == BFX_LITTLE_ENDIAN) {
+    *pDst = val.bytes[0];
+    pDst[1] = val.bytes[1];
+    pDst[2] = val.bytes[2];
+    pDst[3] = val.bytes[3];
+    pDst[4] = val.bytes[4];
+    pDst[5] = val.bytes[5];
+    pDst[6] = val.bytes[6];
+    pDst[7] = val.bytes[7];
     return;
   }
-  *param_1 = param_2.bytes[7];
-  param_1[1] = param_2.bytes[6];
-  param_1[2] = param_2.bytes[5];
-  param_1[3] = param_2.bytes[4];
-  param_1[4] = param_2.bytes[3];
-  param_1[5] = param_2.bytes[2];
-  param_1[6] = param_2.bytes[1];
-  param_1[7] = param_2.bytes[0];
+  *pDst = val.bytes[7];
+  pDst[1] = val.bytes[6];
+  pDst[2] = val.bytes[5];
+  pDst[3] = val.bytes[4];
+  pDst[4] = val.bytes[3];
+  pDst[5] = val.bytes[2];
+  pDst[6] = val.bytes[1];
+  pDst[7] = val.bytes[0];
   return;
 }
 
 
 // 1438CD470  WriteLong  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:99)
 
-void __cdecl bfx::BinaryImageOut::WriteLong(uchar *param_1,BinaryLong param_2,Endian param_3)
+void __cdecl bfx::BinaryImageOut::WriteLong(uchar *pDst,BinaryLong val,Endian endian)
 
 {
-  if (param_3 == BFX_LITTLE_ENDIAN) {
-    *param_1 = param_2.bytes[0];
-    param_1[1] = param_2.bytes[1];
-    param_1[2] = param_2.bytes[2];
-    param_1[3] = param_2.bytes[3];
+  if (endian == BFX_LITTLE_ENDIAN) {
+    *pDst = val.bytes[0];
+    pDst[1] = val.bytes[1];
+    pDst[2] = val.bytes[2];
+    pDst[3] = val.bytes[3];
     return;
   }
-  *param_1 = param_2.bytes[3];
-  param_1[1] = param_2.bytes[2];
-  param_1[2] = param_2.bytes[1];
-  param_1[3] = param_2.bytes[0];
+  *pDst = val.bytes[3];
+  pDst[1] = val.bytes[2];
+  pDst[2] = val.bytes[1];
+  pDst[3] = val.bytes[0];
   return;
 }
 
 
 // 1438CD5E0  WriteShort  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:119)
 
-void __cdecl bfx::BinaryImageOut::WriteShort(uchar *param_1,BinaryShort param_2,Endian param_3)
+void __cdecl bfx::BinaryImageOut::WriteShort(uchar *pDst,BinaryShort val,Endian endian)
 
 {
-  if (param_3 == BFX_LITTLE_ENDIAN) {
-    *param_1 = param_2.bytes[0];
-    param_1[1] = param_2.bytes[1];
+  if (endian == BFX_LITTLE_ENDIAN) {
+    *pDst = val.bytes[0];
+    pDst[1] = val.bytes[1];
     return;
   }
-  *param_1 = param_2.bytes[1];
-  param_1[1] = param_2.bytes[0];
+  *pDst = val.bytes[1];
+  pDst[1] = val.bytes[0];
   return;
 }
 
 
 // 1438CCE80  Write64  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:135)
 
-void __thiscall bfx::BinaryImageOut::Write64(BinaryImageOut *this,Binary64 param_1)
+void __thiscall bfx::BinaryImageOut::Write64(BinaryImageOut *this,Binary64 val)
 
 {
   int *piVar1;
@@ -321,11 +321,11 @@ void __thiscall bfx::BinaryImageOut::Write64(BinaryImageOut *this,Binary64 param
   int iVar5;
   int iVar6;
   Binary64 BVar7;
-  int iVar8;
+  int size;
   
   iVar2 = (this->m_buffer).m_size;
   iVar6 = (this->m_buffer).m_cap;
-  iVar8 = 1;
+  size = 1;
   if (iVar6 == iVar2) {
     iVar5 = iVar6 * 2;
     if (iVar6 == 0) {
@@ -472,9 +472,9 @@ void __thiscall bfx::BinaryImageOut::Write64(BinaryImageOut *this,Binary64 param
   iVar5 = (this->m_buffer).m_cap;
   if (iVar5 == iVar3) {
     if (iVar5 != 0) {
-      iVar8 = iVar5 * 2;
+      size = iVar5 * 2;
     }
-    Array<unsigned_char>::expand_cap(&this->m_buffer,iVar8);
+    Array<unsigned_char>::expand_cap(&this->m_buffer,size);
     puVar4 = (this->m_buffer).m_data + (this->m_buffer).m_size;
     if (puVar4 != (uchar *)0x0) {
       *puVar4 = '\0';
@@ -490,26 +490,26 @@ void __thiscall bfx::BinaryImageOut::Write64(BinaryImageOut *this,Binary64 param
   *piVar1 = *piVar1 + 1;
   puVar4 = (this->m_buffer).m_data + iVar2;
   if (this->m_endian == BFX_LITTLE_ENDIAN) {
-    *puVar4 = param_1.bytes[0];
-    puVar4[1] = param_1.bytes[1];
-    puVar4[2] = param_1.bytes[2];
-    puVar4[3] = param_1.bytes[3];
-    puVar4[4] = param_1.bytes[4];
-    puVar4[5] = param_1.bytes[5];
+    *puVar4 = val.bytes[0];
+    puVar4[1] = val.bytes[1];
+    puVar4[2] = val.bytes[2];
+    puVar4[3] = val.bytes[3];
+    puVar4[4] = val.bytes[4];
+    puVar4[5] = val.bytes[5];
     iVar2 = 0x30;
-    BVar7.uint_val = param_1.uint_val >> 0x38;
+    BVar7.uint_val = val.uint_val >> 0x38;
   }
   else {
-    *puVar4 = param_1.bytes[7];
-    puVar4[1] = param_1.bytes[6];
-    puVar4[2] = param_1.bytes[5];
-    puVar4[3] = param_1.bytes[4];
-    puVar4[4] = param_1.bytes[3];
-    puVar4[5] = param_1.bytes[2];
+    *puVar4 = val.bytes[7];
+    puVar4[1] = val.bytes[6];
+    puVar4[2] = val.bytes[5];
+    puVar4[3] = val.bytes[4];
+    puVar4[4] = val.bytes[3];
+    puVar4[5] = val.bytes[2];
     iVar2 = 8;
-    BVar7 = param_1;
+    BVar7 = val;
   }
-  puVar4[6] = (uchar)(param_1.uint_val >> iVar2);
+  puVar4[6] = (uchar)(val.uint_val >> iVar2);
   puVar4[7] = BVar7.bytes[0];
   return;
 }
@@ -517,7 +517,7 @@ void __thiscall bfx::BinaryImageOut::Write64(BinaryImageOut *this,Binary64 param
 
 // 1438CD2B0  WriteLong  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:152)
 
-void __thiscall bfx::BinaryImageOut::WriteLong(BinaryImageOut *this,BinaryLong param_1)
+void __thiscall bfx::BinaryImageOut::WriteLong(BinaryImageOut *this,BinaryLong val)
 
 {
   int *piVar1;
@@ -528,11 +528,11 @@ void __thiscall bfx::BinaryImageOut::WriteLong(BinaryImageOut *this,BinaryLong p
   uchar *puVar6;
   int iVar7;
   int iVar8;
-  int iVar9;
+  int size;
   
   iVar2 = (this->m_buffer).m_size;
   iVar8 = (this->m_buffer).m_cap;
-  iVar9 = 1;
+  size = 1;
   if (iVar8 == iVar2) {
     iVar7 = iVar8 * 2;
     if (iVar8 == 0) {
@@ -595,9 +595,9 @@ void __thiscall bfx::BinaryImageOut::WriteLong(BinaryImageOut *this,BinaryLong p
   iVar7 = (this->m_buffer).m_cap;
   if (iVar7 == iVar5) {
     if (iVar7 != 0) {
-      iVar9 = iVar7 * 2;
+      size = iVar7 * 2;
     }
-    Array<unsigned_char>::expand_cap(&this->m_buffer,iVar9);
+    Array<unsigned_char>::expand_cap(&this->m_buffer,size);
     puVar6 = (this->m_buffer).m_data + (this->m_buffer).m_size;
     if (puVar6 != (uchar *)0x0) {
       *puVar6 = '\0';
@@ -612,27 +612,27 @@ void __thiscall bfx::BinaryImageOut::WriteLong(BinaryImageOut *this,BinaryLong p
   piVar1 = &(this->m_buffer).m_size;
   *piVar1 = *piVar1 + 1;
   puVar6 = (this->m_buffer).m_data + iVar2;
-  uVar4 = param_1.bytes[1];
-  uVar3 = param_1.bytes[2];
+  uVar4 = val.bytes[1];
+  uVar3 = val.bytes[2];
   if (this->m_endian == BFX_LITTLE_ENDIAN) {
-    *puVar6 = param_1.bytes[0];
+    *puVar6 = val.bytes[0];
     puVar6[1] = uVar4;
-    param_1.uint_val = param_1.uint_val >> 0x18;
+    val.uint_val = val.uint_val >> 0x18;
     uVar4 = uVar3;
   }
   else {
-    *puVar6 = param_1.bytes[3];
+    *puVar6 = val.bytes[3];
     puVar6[1] = uVar3;
   }
   puVar6[2] = uVar4;
-  puVar6[3] = param_1.bytes[0];
+  puVar6[3] = val.bytes[0];
   return;
 }
 
 
 // 1438CD4E0  WriteShort  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:164)
 
-void __thiscall bfx::BinaryImageOut::WriteShort(BinaryImageOut *this,BinaryShort param_1)
+void __thiscall bfx::BinaryImageOut::WriteShort(BinaryImageOut *this,BinaryShort val)
 
 {
   int *piVar1;
@@ -641,11 +641,11 @@ void __thiscall bfx::BinaryImageOut::WriteShort(BinaryImageOut *this,BinaryShort
   int iVar4;
   uchar *puVar5;
   int iVar6;
-  int iVar7;
+  int size;
   
   iVar2 = (this->m_buffer).m_size;
   iVar3 = (this->m_buffer).m_cap;
-  iVar7 = 1;
+  size = 1;
   if (iVar3 == iVar2) {
     iVar6 = iVar3 * 2;
     if (iVar3 == 0) {
@@ -666,9 +666,9 @@ void __thiscall bfx::BinaryImageOut::WriteShort(BinaryImageOut *this,BinaryShort
   iVar6 = (this->m_buffer).m_cap;
   if (iVar6 == iVar4) {
     if (iVar6 != 0) {
-      iVar7 = iVar6 * 2;
+      size = iVar6 * 2;
     }
-    Array<unsigned_char>::expand_cap(&this->m_buffer,iVar7);
+    Array<unsigned_char>::expand_cap(&this->m_buffer,size);
     puVar5 = (this->m_buffer).m_data + (this->m_buffer).m_size;
     if (puVar5 != (uchar *)0x0) {
       *puVar5 = '\0';
@@ -684,54 +684,54 @@ void __thiscall bfx::BinaryImageOut::WriteShort(BinaryImageOut *this,BinaryShort
   *piVar1 = *piVar1 + 1;
   puVar5 = (this->m_buffer).m_data + iVar2;
   if (this->m_endian == BFX_LITTLE_ENDIAN) {
-    *puVar5 = param_1.bytes[0];
-    param_1.uint_val = param_1.uint_val >> 8;
+    *puVar5 = val.bytes[0];
+    val.uint_val = val.uint_val >> 8;
   }
   else {
-    *puVar5 = param_1.bytes[1];
+    *puVar5 = val.bytes[1];
   }
-  puVar5[1] = param_1.bytes[0];
+  puVar5[1] = val.bytes[0];
   return;
 }
 
 
 // 1438CCDC0  PushSection  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:174)
 
-void __thiscall bfx::BinaryImageOut::PushSection(BinaryImageOut *this,uint param_1)
+void __thiscall bfx::BinaryImageOut::PushSection(BinaryImageOut *this,uint id)
 
 {
   int *piVar1;
   SectionInfo *pSVar2;
-  BinaryLong BVar3;
-  uint uVar4;
+  BinaryLong val;
+  uint uVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  SectionInfo SVar7;
-  longlong lVar8;
+  SectionInfo SVar6;
+  longlong lVar7;
   
-  BVar3 = (BinaryLong)this->m_pointerSize;
-  WriteLong(this,(BinaryLong)param_1);
+  val = (BinaryLong)this->m_pointerSize;
+  WriteLong(this,(BinaryLong)id);
   WriteLong(this,(BinaryLong)0x0);
-  WriteLong(this,BVar3);
-  uVar4 = (this->m_buffer).m_size;
-  iVar5 = (this->m_sectionStack).m_cap;
-  iVar6 = (this->m_sectionStack).m_size;
-  lVar8 = (longlong)iVar6;
-  if (iVar5 == iVar6) {
-    if (iVar5 == 0) {
+  WriteLong(this,val);
+  uVar3 = (this->m_buffer).m_size;
+  iVar4 = (this->m_sectionStack).m_cap;
+  iVar5 = (this->m_sectionStack).m_size;
+  lVar7 = (longlong)iVar5;
+  if (iVar4 == iVar5) {
+    if (iVar4 == 0) {
       Array<bfx::BinaryImageOut::SectionInfo>::expand_cap(&this->m_sectionStack,1);
-      lVar8 = (longlong)(this->m_sectionStack).m_size;
+      lVar7 = (longlong)(this->m_sectionStack).m_size;
     }
     else {
-      Array<bfx::BinaryImageOut::SectionInfo>::expand_cap(&this->m_sectionStack,iVar5 * 2);
-      lVar8 = (longlong)(this->m_sectionStack).m_size;
+      Array<bfx::BinaryImageOut::SectionInfo>::expand_cap(&this->m_sectionStack,iVar4 * 2);
+      lVar7 = (longlong)(this->m_sectionStack).m_size;
     }
   }
-  pSVar2 = (this->m_sectionStack).m_data + lVar8;
+  pSVar2 = (this->m_sectionStack).m_data + lVar7;
   if (pSVar2 != (SectionInfo *)0x0) {
-    SVar7.m_start = uVar4;
-    SVar7.m_id = param_1;
-    *pSVar2 = SVar7;
+    SVar6.m_start = uVar3;
+    SVar6.m_id = id;
+    *pSVar2 = SVar6;
   }
   piVar1 = &(this->m_sectionStack).m_size;
   *piVar1 = *piVar1 + 1;
@@ -780,37 +780,37 @@ void __thiscall bfx::BinaryImageOut::PopSection(BinaryImageOut *this)
 
 // 1438CCBC0  Finish  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimageout.cpp:210)
 
-void * __thiscall bfx::BinaryImageOut::Finish(BinaryImageOut *this,uint *param_1)
+void * __thiscall bfx::BinaryImageOut::Finish(BinaryImageOut *this,uint *totalSize)
 
 {
   int iVar1;
   uchar *puVar2;
   uchar uVar3;
   uint uVar5;
-  uint uVar6;
+  uint numBytes;
   uchar uVar4;
   
   iVar1 = (this->m_buffer).m_size;
   uVar5 = 0;
   puVar2 = (this->m_buffer).m_data;
-  uVar6 = iVar1 - 0x18;
+  numBytes = iVar1 - 0x18;
   if (0x18 < iVar1) {
-    uVar5 = ComputeChecksum(puVar2 + 0x18,uVar6,this->m_endian);
+    uVar5 = ComputeChecksum(puVar2 + 0x18,numBytes,this->m_endian);
   }
-  uVar4 = (uchar)(uVar6 >> 8);
-  uVar3 = (uchar)(uVar6 >> 0x10);
+  uVar4 = (uchar)(numBytes >> 8);
+  uVar3 = (uchar)(numBytes >> 0x10);
   if (this->m_endian == BFX_LITTLE_ENDIAN) {
-    puVar2[8] = (uchar)uVar6;
+    puVar2[8] = (uchar)numBytes;
     puVar2[9] = uVar4;
-    uVar6 = uVar6 >> 0x18;
+    numBytes = numBytes >> 0x18;
     uVar4 = uVar3;
   }
   else {
-    puVar2[8] = (uchar)(uVar6 >> 0x18);
+    puVar2[8] = (uchar)(numBytes >> 0x18);
     puVar2[9] = uVar3;
   }
   puVar2[10] = uVar4;
-  puVar2[0xb] = (uchar)uVar6;
+  puVar2[0xb] = (uchar)numBytes;
   uVar3 = (uchar)(uVar5 >> 8);
   uVar4 = (uchar)(uVar5 >> 0x10);
   if (this->m_endian == BFX_LITTLE_ENDIAN) {
@@ -825,7 +825,7 @@ void * __thiscall bfx::BinaryImageOut::Finish(BinaryImageOut *this,uint *param_1
     puVar2[0xe] = uVar3;
   }
   puVar2[0xf] = (uchar)uVar5;
-  *param_1 = (this->m_buffer).m_size;
+  *totalSize = (this->m_buffer).m_size;
   return puVar2;
 }
 
@@ -837,7 +837,7 @@ void * __thiscall bfx::BinaryImageOut::Finish(BinaryImageOut *this,uint *param_1
 
 void __thiscall
 bfx::Array<bfx::BinaryImageOut::SectionInfo>::expand_cap
-          (Array<bfx::BinaryImageOut::SectionInfo> *this,int param_1)
+          (Array<bfx::BinaryImageOut::SectionInfo> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -846,8 +846,8 @@ bfx::Array<bfx::BinaryImageOut::SectionInfo>::expand_cap
   int iVar3;
   
   pSVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,(uint)(byte)this->m_flags
+                     );
   iVar3 = 0;
   pSVar2 = pSVar1;
   if (0 < this->m_size) {
@@ -873,7 +873,7 @@ bfx::Array<bfx::BinaryImageOut::SectionInfo>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pSVar1;
   return;
 }
@@ -883,10 +883,10 @@ bfx::Array<bfx::BinaryImageOut::SectionInfo>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::BinaryImageOut::SectionInfo>::shrink
-          (Array<bfx::BinaryImageOut::SectionInfo> *this,int param_1)
+          (Array<bfx::BinaryImageOut::SectionInfo> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -931,21 +931,21 @@ bfx::Array<bfx::BinaryImageOut::SectionInfo>::~Array<bfx::BinaryImageOut::Sectio
 
 void __thiscall
 bfx::Array<bfx::BinaryImageOut::SectionInfo>::push_back
-          (Array<bfx::BinaryImageOut::SectionInfo> *this,SectionInfo *param_1)
+          (Array<bfx::BinaryImageOut::SectionInfo> *this,SectionInfo *val)
 
 {
   int iVar1;
   SectionInfo SVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    SVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    SVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (SectionInfo *)0x0) {
       this->m_data[this->m_size] = SVar2;
     }
@@ -953,7 +953,7 @@ bfx::Array<bfx::BinaryImageOut::SectionInfo>::push_back
     return;
   }
   if (this->m_data + this->m_size != (SectionInfo *)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;

@@ -4,27 +4,27 @@
 
 DiskGfxReflectionProbe * __cdecl
 ReflectionProbe_GetDiskReflectionProbe
-          (GfxReflectionProbePointers *param_1,uint param_2,uint param_3)
+          (GfxReflectionProbePointers *probePointers,uint probeIndex,uint reflectionProbeCount)
 
 {
-  if (param_1 == (GfxReflectionProbePointers *)0x0) {
+  if (probePointers == (GfxReflectionProbePointers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0xc,ASSERT_TYPE_ASSERT,"(probePointers)","%s");
   }
-  if (param_3 - 1 < param_2) {
+  if (reflectionProbeCount - 1 < probeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0xd,ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( probeIndex ) && ( probeIndex ) <= ( reflectionProbeCount - 1 )",
                        "probeIndex not in [0, reflectionProbeCount - 1]\n\t%i not in [%i, %i]");
   }
-  if (param_1->reflectionProbes[param_2].probeIndex != param_2) {
+  if (probePointers->reflectionProbes[probeIndex].probeIndex != probeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x10,ASSERT_TYPE_ASSERT,"(reflectionProbe->probeIndex == probeIndex)","%s");
   }
-  return param_1->reflectionProbes + param_2;
+  return probePointers->reflectionProbes + probeIndex;
 }
 
 
@@ -32,92 +32,94 @@ ReflectionProbe_GetDiskReflectionProbe
 
 DiskGfxReflectionProbe * __cdecl
 ReflectionProbe_GetDiskReflectionProbe
-          (GfxReflectionProbePointers *param_1,uint param_2,uint param_3)
+          (GfxReflectionProbePointers *probePointers,uint probeIndex,uint reflectionProbeCount)
 
 {
-  if (param_1 == (GfxReflectionProbePointers *)0x0) {
+  if (probePointers == (GfxReflectionProbePointers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x17,ASSERT_TYPE_ASSERT,"(probePointers)","%s");
   }
-  if (param_3 - 1 < param_2) {
+  if (reflectionProbeCount - 1 < probeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x18,ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( probeIndex ) && ( probeIndex ) <= ( reflectionProbeCount - 1 )",
                        "probeIndex not in [0, reflectionProbeCount - 1]\n\t%i not in [%i, %i]");
   }
-  if (param_1->reflectionProbes[param_2].probeIndex != param_2) {
+  if (probePointers->reflectionProbes[probeIndex].probeIndex != probeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x1b,ASSERT_TYPE_ASSERT,"(reflectionProbe->probeIndex == probeIndex)","%s");
   }
-  return param_1->reflectionProbes + param_2;
+  return probePointers->reflectionProbes + probeIndex;
 }
 
 
 // 142312E80  ReflectionProbe_GetDiskImageHeader  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:33)
 
 DiskGfxReflectionProbeImageHeader * __cdecl
-ReflectionProbe_GetDiskImageHeader(GfxReflectionProbePointers *param_1,uint param_2,uint param_3)
+ReflectionProbe_GetDiskImageHeader
+          (GfxReflectionProbePointers *probePointers,uint imageIndex,uint imageCount)
 
 {
-  if (param_1 == (GfxReflectionProbePointers *)0x0) {
+  if (probePointers == (GfxReflectionProbePointers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x22,ASSERT_TYPE_ASSERT,"(probePointers)","%s");
   }
-  if (param_3 - 1 < param_2) {
+  if (imageCount - 1 < imageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x23,ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( imageIndex ) && ( imageIndex ) <= ( imageCount - 1 )",
                        "imageIndex not in [0, imageCount - 1]\n\t%i not in [%i, %i]");
   }
-  if (param_1->imageHeaders[param_2].imageIndex != param_2) {
+  if (probePointers->imageHeaders[imageIndex].imageIndex != imageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x26,ASSERT_TYPE_ASSERT,"(imageHeader->imageIndex == imageIndex)","%s");
   }
-  return param_1->imageHeaders + param_2;
+  return probePointers->imageHeaders + imageIndex;
 }
 
 
 // 142312FC0  ReflectionProbe_GetDiskImageHeader  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:44)
 
 DiskGfxReflectionProbeImageHeader * __cdecl
-ReflectionProbe_GetDiskImageHeader(GfxReflectionProbePointers *param_1,uint param_2,uint param_3)
+ReflectionProbe_GetDiskImageHeader
+          (GfxReflectionProbePointers *probePointers,uint imageIndex,uint imageCount)
 
 {
-  if (param_1 == (GfxReflectionProbePointers *)0x0) {
+  if (probePointers == (GfxReflectionProbePointers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x2d,ASSERT_TYPE_ASSERT,"(probePointers)","%s");
   }
-  if (param_3 - 1 < param_2) {
+  if (imageCount - 1 < imageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x2e,ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( imageIndex ) && ( imageIndex ) <= ( imageCount - 1 )",
                        "imageIndex not in [0, imageCount - 1]\n\t%i not in [%i, %i]");
   }
-  if (param_1->imageHeaders[param_2].imageIndex != param_2) {
+  if (probePointers->imageHeaders[imageIndex].imageIndex != imageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x31,ASSERT_TYPE_ASSERT,"(imageHeader->imageIndex == imageIndex)","%s");
   }
-  return param_1->imageHeaders + param_2;
+  return probePointers->imageHeaders + imageIndex;
 }
 
 
 // 142313E10  ReflectionProbe_ImageHasMipmaps  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:55)
 
-bool __cdecl ReflectionProbe_ImageHasMipmaps(DiskGfxReflectionProbeImageHeader *param_1)
+bool __cdecl ReflectionProbe_ImageHasMipmaps(DiskGfxReflectionProbeImageHeader *imageHeader)
 
 {
   DiskGfxReflectionProbeImageType DVar1;
   
-  DVar1 = param_1->imageType;
+  DVar1 = imageHeader->imageType;
   if (DVar1 == DiskGfxReflectionProbeImageType_ReflectionProbe) {
     return true;
   }
@@ -134,19 +136,19 @@ bool __cdecl ReflectionProbe_ImageHasMipmaps(DiskGfxReflectionProbeImageHeader *
 
 // 142312D30  ReflectionProbe_DiskImageTypeGetName  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:80)
 
-char * __cdecl ReflectionProbe_DiskImageTypeGetName(DiskGfxReflectionProbeImageType param_1)
+char * __cdecl ReflectionProbe_DiskImageTypeGetName(DiskGfxReflectionProbeImageType imageType)
 
 {
-  if (param_1 == DiskGfxReflectionProbeImageType_ReflectionProbe) {
+  if (imageType == DiskGfxReflectionProbeImageType_ReflectionProbe) {
     return "Envmap";
   }
-  if (param_1 == DiskGfxReflectionProbeImageType_GbufferAlbedo) {
+  if (imageType == DiskGfxReflectionProbeImageType_GbufferAlbedo) {
     return "Albedo";
   }
-  if (param_1 == DiskGfxReflectionProbeImageType_GbufferNormal) {
+  if (imageType == DiskGfxReflectionProbeImageType_GbufferNormal) {
     return "Normal";
   }
-  if (param_1 != DiskGfxReflectionProbeImageType_GbufferSecondaryDiffuse) {
+  if (imageType != DiskGfxReflectionProbeImageType_GbufferSecondaryDiffuse) {
     return "Unknown";
   }
   return "SecondaryDiffuse";
@@ -157,8 +159,8 @@ char * __cdecl ReflectionProbe_DiskImageTypeGetName(DiskGfxReflectionProbeImageT
 
 DiskGfxReflectionProbeImageHeader * __cdecl
 ReflectionProbe_GetDiskImageHeaderForProbe
-          (GfxReflectionProbePointers *param_1,uint param_2,DiskGfxReflectionProbeImageType param_3,
-          uint param_4,uint param_5)
+          (GfxReflectionProbePointers *probePointers,uint probeIndex,
+          DiskGfxReflectionProbeImageType imageType,uint reflectionProbeCount,uint imageCount)
 
 {
   DiskGfxReflectionProbeImageHeader *pDVar1;
@@ -166,21 +168,21 @@ ReflectionProbe_GetDiskImageHeaderForProbe
   ulonglong uVar3;
   DiskGfxReflectionProbe *pDVar4;
   
-  if (param_1 == (GfxReflectionProbePointers *)0x0) {
+  if (probePointers == (GfxReflectionProbePointers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x69,ASSERT_TYPE_ASSERT,"(probePointers)","%s");
   }
   uVar3 = 0;
-  if (param_4 - 1 < param_2) {
+  if (reflectionProbeCount - 1 < probeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x18,ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( probeIndex ) && ( probeIndex ) <= ( reflectionProbeCount - 1 )",
                        "probeIndex not in [0, reflectionProbeCount - 1]\n\t%i not in [%i, %i]");
   }
-  pDVar4 = param_1->reflectionProbes + param_2;
-  if (pDVar4->probeIndex != param_2) {
+  pDVar4 = probePointers->reflectionProbes + probeIndex;
+  if (pDVar4->probeIndex != probeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0x1b,ASSERT_TYPE_ASSERT,"(reflectionProbe->probeIndex == probeIndex)","%s");
@@ -188,13 +190,13 @@ ReflectionProbe_GetDiskImageHeaderForProbe
   if (pDVar4->probeImageCount != 0) {
     do {
       pDVar1 = ReflectionProbe_GetDiskImageHeader
-                         (param_1,pDVar4->probeImageIndexArray[uVar3],param_5);
+                         (probePointers,pDVar4->probeImageIndexArray[uVar3],imageCount);
       if (pDVar1 == (DiskGfxReflectionProbeImageHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                            ,0x70,ASSERT_TYPE_ASSERT,"(image)","%s");
       }
-      if (pDVar1->imageType == param_3) {
+      if (pDVar1->imageType == imageType) {
         return pDVar1;
       }
       uVar2 = (int)uVar3 + 1;
@@ -208,14 +210,16 @@ ReflectionProbe_GetDiskImageHeaderForProbe
 // 142312D80  ReflectionProbe_GetDiskImageBuffer  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:124)
 
 uchar * __cdecl
-ReflectionProbe_GetDiskImageBuffer(GfxReflectionProbePointers *param_1,uint param_2,uint param_3)
+ReflectionProbe_GetDiskImageBuffer
+          (GfxReflectionProbePointers *probePointers,uint imageIndex,uint imageCount)
 
 {
   DiskGfxReflectionProbeImageHeader *pDVar1;
   
-  if ((param_1 != (GfxReflectionProbePointers *)0x0) && (param_1->imageBuffer != (uchar *)0x0)) {
-    pDVar1 = ReflectionProbe_GetDiskImageHeader(param_1,param_2,param_3);
-    return param_1->imageBuffer + pDVar1->imageBufferOffset;
+  if ((probePointers != (GfxReflectionProbePointers *)0x0) &&
+     (probePointers->imageBuffer != (uchar *)0x0)) {
+    pDVar1 = ReflectionProbe_GetDiskImageHeader(probePointers,imageIndex,imageCount);
+    return probePointers->imageBuffer + pDVar1->imageBufferOffset;
   }
   return (uchar *)0x0;
 }
@@ -224,14 +228,16 @@ ReflectionProbe_GetDiskImageBuffer(GfxReflectionProbePointers *param_1,uint para
 // 142312DC0  ReflectionProbe_GetDiskImageBuffer  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:142)
 
 uchar * __cdecl
-ReflectionProbe_GetDiskImageBuffer(GfxReflectionProbePointers *param_1,uint param_2,uint param_3)
+ReflectionProbe_GetDiskImageBuffer
+          (GfxReflectionProbePointers *probePointers,uint imageIndex,uint imageCount)
 
 {
   DiskGfxReflectionProbeImageHeader *pDVar1;
   
-  if ((param_1 != (GfxReflectionProbePointers *)0x0) && (param_1->imageBuffer != (uchar *)0x0)) {
-    pDVar1 = ReflectionProbe_GetDiskImageHeader(param_1,param_2,param_3);
-    return param_1->imageBuffer + pDVar1->imageBufferOffset;
+  if ((probePointers != (GfxReflectionProbePointers *)0x0) &&
+     (probePointers->imageBuffer != (uchar *)0x0)) {
+    pDVar1 = ReflectionProbe_GetDiskImageHeader(probePointers,imageIndex,imageCount);
+    return probePointers->imageBuffer + pDVar1->imageBufferOffset;
   }
   return (uchar *)0x0;
 }
@@ -240,24 +246,24 @@ ReflectionProbe_GetDiskImageBuffer(GfxReflectionProbePointers *param_1,uint para
 // 142313590  ReflectionProbe_GetReflectionProbeImageFormatFromString  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:160)
 
 ReflectionProbeImageFormat __cdecl
-ReflectionProbe_GetReflectionProbeImageFormatFromString(char *param_1)
+ReflectionProbe_GetReflectionProbeImageFormatFromString(char *formatString)
 
 {
   int iVar1;
   
-  iVar1 = I_strcmp(param_1,"B8G8R8A8");
+  iVar1 = I_strcmp(formatString,"B8G8R8A8");
   if (iVar1 == 0) {
     return R8G8B8A8;
   }
-  iVar1 = I_strcmp(param_1,"R11G11B10F");
+  iVar1 = I_strcmp(formatString,"R11G11B10F");
   if (iVar1 == 0) {
     return R11G11B10F;
   }
-  iVar1 = I_strcmp(param_1,"R16G16B16A16F");
+  iVar1 = I_strcmp(formatString,"R16G16B16A16F");
   if (iVar1 == 0) {
     return R16G16B16A16F;
   }
-  iVar1 = I_strcmp(param_1,"BC6H");
+  iVar1 = I_strcmp(formatString,"BC6H");
   if (iVar1 == 0) {
     return BC6H;
   }
@@ -269,17 +275,17 @@ ReflectionProbe_GetReflectionProbeImageFormatFromString(char *param_1)
 
 // 142313D80  ReflectionProbe_ImageFormatBlockSizeBytes  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:226)
 
-uint __cdecl ReflectionProbe_ImageFormatBlockSizeBytes(ReflectionProbeImageFormat param_1)
+uint __cdecl ReflectionProbe_ImageFormatBlockSizeBytes(ReflectionProbeImageFormat format)
 
 {
-  if (param_1 != R8G8B8A8) {
-    if (param_1 == R16G16B16A16F) {
+  if (format != R8G8B8A8) {
+    if (format == R16G16B16A16F) {
       return 8;
     }
-    if (param_1 == BC6H) {
+    if (format == BC6H) {
       return 0x10;
     }
-    if (param_1 != R11G11B10F) {
+    if (format != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                          ,0xf1,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -293,24 +299,25 @@ uint __cdecl ReflectionProbe_ImageFormatBlockSizeBytes(ReflectionProbeImageForma
 
 void __cdecl
 ReflectionProbe_GetReflectionProbeImageFormatInfo
-          (ReflectionProbeImageFormat param_1,ReflectionProbeImageFormatInfo *param_2)
+          (ReflectionProbeImageFormat imageFormat,
+          ReflectionProbeImageFormatInfo *outReflectionProbeImageFormatInfo)
 
 {
   uint uVar1;
   
-  if (param_2 == (ReflectionProbeImageFormatInfo *)0x0) {
+  if (outReflectionProbeImageFormatInfo == (ReflectionProbeImageFormatInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                        ,0xf8,ASSERT_TYPE_ASSERT,"(outReflectionProbeImageFormatInfo != nullptr)",
                        "%s");
   }
-  if ((param_1 == R8G8B8A8) || (param_1 == R16G16B16A16F)) {
+  if ((imageFormat == R8G8B8A8) || (imageFormat == R16G16B16A16F)) {
 LAB_142313714:
     uVar1 = 1;
   }
   else {
-    if (param_1 != BC6H) {
-      if (param_1 != R11G11B10F) {
+    if (imageFormat != BC6H) {
+      if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                            ,199,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -319,13 +326,13 @@ LAB_142313714:
     }
     uVar1 = 4;
   }
-  param_2->blockWidth = uVar1;
-  if ((param_1 != R8G8B8A8) && (param_1 != R16G16B16A16F)) {
-    if (param_1 == BC6H) {
+  outReflectionProbeImageFormatInfo->blockWidth = uVar1;
+  if ((imageFormat != R8G8B8A8) && (imageFormat != R16G16B16A16F)) {
+    if (imageFormat == BC6H) {
       uVar1 = 4;
       goto LAB_142313763;
     }
-    if (param_1 != R11G11B10F) {
+    if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                          ,0xdc,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -333,9 +340,9 @@ LAB_142313714:
   }
   uVar1 = 1;
 LAB_142313763:
-  param_2->blockHeight = uVar1;
-  uVar1 = ReflectionProbe_ImageFormatBlockSizeBytes(param_1);
-  param_2->blockSizeBytes = uVar1;
+  outReflectionProbeImageFormatInfo->blockHeight = uVar1;
+  uVar1 = ReflectionProbe_ImageFormatBlockSizeBytes(imageFormat);
+  outReflectionProbeImageFormatInfo->blockSizeBytes = uVar1;
   return;
 }
 
@@ -343,18 +350,21 @@ LAB_142313763:
 // 142314160  ReflectionProbe_ImageSubresourceSizeBytes  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:257)
 
 uint __cdecl
-ReflectionProbe_ImageSubresourceSizeBytes(uint param_1,ReflectionProbeImageFormatInfo *param_2)
+ReflectionProbe_ImageSubresourceSizeBytes
+          (uint mipmapImageSize,ReflectionProbeImageFormatInfo *imageFormatInfo)
 
 {
-  return (((param_2->blockHeight - 1) + param_1) / param_2->blockHeight) *
-         (((param_2->blockWidth - 1) + param_1) / param_2->blockWidth) * param_2->blockSizeBytes;
+  return (((imageFormatInfo->blockHeight - 1) + mipmapImageSize) / imageFormatInfo->blockHeight) *
+         (((imageFormatInfo->blockWidth - 1) + mipmapImageSize) / imageFormatInfo->blockWidth) *
+         imageFormatInfo->blockSizeBytes;
 }
 
 
 // 142313920  ReflectionProbe_ImageFaceDataSizeBytes  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:267)
 
 uint __cdecl
-ReflectionProbe_ImageFaceDataSizeBytes(uint param_1,ReflectionProbeImageFormat param_2,bool param_3)
+ReflectionProbe_ImageFaceDataSizeBytes
+          (uint imageSize,ReflectionProbeImageFormat imageFormat,bool hasMipmaps)
 
 {
   uint uVar1;
@@ -365,14 +375,14 @@ ReflectionProbe_ImageFaceDataSizeBytes(uint param_1,ReflectionProbeImageFormat p
   
   uVar5 = 0;
   uVar4 = 4;
-  if ((param_2 == R8G8B8A8) || (param_2 == R16G16B16A16F)) {
+  if ((imageFormat == R8G8B8A8) || (imageFormat == R16G16B16A16F)) {
 LAB_142313995:
     uVar3 = 1;
   }
   else {
     uVar3 = uVar4;
-    if (param_2 != BC6H) {
-      if (param_2 != R11G11B10F) {
+    if (imageFormat != BC6H) {
+      if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                            ,199,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -380,9 +390,9 @@ LAB_142313995:
       goto LAB_142313995;
     }
   }
-  if ((param_2 != R8G8B8A8) && (param_2 != R16G16B16A16F)) {
-    if (param_2 == BC6H) goto LAB_1423139df;
-    if (param_2 != R11G11B10F) {
+  if ((imageFormat != R8G8B8A8) && (imageFormat != R16G16B16A16F)) {
+    if (imageFormat == BC6H) goto LAB_1423139df;
+    if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                          ,0xdc,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -390,14 +400,15 @@ LAB_142313995:
   }
   uVar4 = 1;
 LAB_1423139df:
-  uVar2 = ReflectionProbe_ImageFormatBlockSizeBytes(param_2);
+  uVar2 = ReflectionProbe_ImageFormatBlockSizeBytes(imageFormat);
   do {
-    uVar5 = uVar5 + (((uVar4 - 1) + param_1) / uVar4) * (((uVar3 - 1) + param_1) / uVar3) * uVar2;
-    if (!param_3) {
+    uVar5 = uVar5 + (((uVar4 - 1) + imageSize) / uVar4) * (((uVar3 - 1) + imageSize) / uVar3) *
+                    uVar2;
+    if (!hasMipmaps) {
       return uVar5;
     }
-    uVar1 = param_1 >> 1;
-    param_1 = param_1 >> 1;
+    uVar1 = imageSize >> 1;
+    imageSize = imageSize >> 1;
   } while (uVar1 != 0);
   return uVar5;
 }
@@ -407,7 +418,7 @@ LAB_1423139df:
 
 uint __cdecl
 ReflectionProbe_ImageFaceSubresourceSizeBytes
-          (uint param_1,uint param_2,ReflectionProbeImageFormat param_3)
+          (uint imageSize,uint mipIndex,ReflectionProbeImageFormat imageFormat)
 
 {
   uint uVar1;
@@ -415,13 +426,13 @@ ReflectionProbe_ImageFaceSubresourceSizeBytes
   uint uVar3;
   uint uVar4;
   
-  if ((param_3 == R8G8B8A8) || (param_3 == R16G16B16A16F)) {
+  if ((imageFormat == R8G8B8A8) || (imageFormat == R16G16B16A16F)) {
 LAB_142313cb0:
     uVar4 = 1;
   }
   else {
-    if (param_3 != BC6H) {
-      if (param_3 != R11G11B10F) {
+    if (imageFormat != BC6H) {
+      if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                            ,199,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -430,12 +441,12 @@ LAB_142313cb0:
     }
     uVar4 = 4;
   }
-  if ((param_3 != R8G8B8A8) && (param_3 != R16G16B16A16F)) {
-    if (param_3 == BC6H) {
+  if ((imageFormat != R8G8B8A8) && (imageFormat != R16G16B16A16F)) {
+    if (imageFormat == BC6H) {
       uVar2 = 4;
       goto LAB_142313cfd;
     }
-    if (param_3 != R11G11B10F) {
+    if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                          ,0xdc,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -443,8 +454,8 @@ LAB_142313cb0:
   }
   uVar2 = 1;
 LAB_142313cfd:
-  uVar1 = ReflectionProbe_ImageFormatBlockSizeBytes(param_3);
-  uVar3 = param_1 >> ((byte)param_2 & 0x1f);
+  uVar1 = ReflectionProbe_ImageFormatBlockSizeBytes(imageFormat);
+  uVar3 = imageSize >> ((byte)mipIndex & 0x1f);
   return (((uVar4 - 1) + uVar3) / uVar4) * (((uVar2 - 1) + uVar3) / uVar2) * uVar1;
 }
 
@@ -452,7 +463,8 @@ LAB_142313cfd:
 // 142313A80  ReflectionProbe_ImageFaceMipByteOffset  (gfx_d3d/r_reflection_probe_bsp_utils.cpp:297)
 
 uint __cdecl
-ReflectionProbe_ImageFaceMipByteOffset(uint param_1,uint param_2,ReflectionProbeImageFormat param_3)
+ReflectionProbe_ImageFaceMipByteOffset
+          (uint imageSize,uint mipIndex,ReflectionProbeImageFormat imageFormat)
 
 {
   uint uVar1;
@@ -466,14 +478,14 @@ ReflectionProbe_ImageFaceMipByteOffset(uint param_1,uint param_2,ReflectionProbe
   
   iVar2 = 0;
   uVar5 = 4;
-  if ((param_3 == R8G8B8A8) || (param_3 == R16G16B16A16F)) {
+  if ((imageFormat == R8G8B8A8) || (imageFormat == R16G16B16A16F)) {
 LAB_142313af5:
     uVar3 = 1;
   }
   else {
     uVar3 = uVar5;
-    if (param_3 != BC6H) {
-      if (param_3 != R11G11B10F) {
+    if (imageFormat != BC6H) {
+      if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                            ,199,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -481,9 +493,9 @@ LAB_142313af5:
       goto LAB_142313af5;
     }
   }
-  if ((param_3 != R8G8B8A8) && (param_3 != R16G16B16A16F)) {
-    if (param_3 == BC6H) goto LAB_142313b3f;
-    if (param_3 != R11G11B10F) {
+  if ((imageFormat != R8G8B8A8) && (imageFormat != R16G16B16A16F)) {
+    if (imageFormat == BC6H) goto LAB_142313b3f;
+    if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                          ,0xdc,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -493,21 +505,22 @@ LAB_142313af5:
 LAB_142313b3f:
   iVar7 = 0;
   iVar8 = 0;
-  uVar1 = ReflectionProbe_ImageFormatBlockSizeBytes(param_3);
-  if (1 < param_2) {
-    uVar6 = (ulonglong)((param_2 - 2 >> 1) + 1);
+  uVar1 = ReflectionProbe_ImageFormatBlockSizeBytes(imageFormat);
+  if (1 < mipIndex) {
+    uVar6 = (ulonglong)((mipIndex - 2 >> 1) + 1);
     iVar8 = 0;
     do {
-      param_2 = param_2 - 2;
-      uVar4 = param_1 >> 1;
-      iVar7 = iVar7 + (((uVar5 - 1) + param_1) / uVar5) * (((uVar3 - 1) + param_1) / uVar3) * uVar1;
-      param_1 = param_1 >> 2;
+      mipIndex = mipIndex - 2;
+      uVar4 = imageSize >> 1;
+      iVar7 = iVar7 + (((uVar5 - 1) + imageSize) / uVar5) * (((uVar3 - 1) + imageSize) / uVar3) *
+                      uVar1;
+      imageSize = imageSize >> 2;
       iVar8 = iVar8 + (((uVar5 - 1) + uVar4) / uVar5) * (((uVar3 - 1) + uVar4) / uVar3) * uVar1;
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }
-  if (param_2 != 0) {
-    iVar2 = (((uVar5 - 1) + param_1) / uVar5) * (((uVar3 - 1) + param_1) / uVar3) * uVar1;
+  if (mipIndex != 0) {
+    iVar2 = (((uVar5 - 1) + imageSize) / uVar5) * (((uVar3 - 1) + imageSize) / uVar3) * uVar1;
   }
   return iVar8 + iVar7 + iVar2;
 }
@@ -517,7 +530,7 @@ LAB_142313b3f:
 
 uint __cdecl
 ReflectionProbe_ImageSubresourceByteOffset
-          (uint param_1,uint param_2,uint param_3,ReflectionProbeImageFormat param_4)
+          (uint imageSize,uint faceIndex,uint mipIndex,ReflectionProbeImageFormat imageFormat)
 
 {
   uint uVar1;
@@ -533,14 +546,14 @@ ReflectionProbe_ImageSubresourceByteOffset
   
   iVar6 = 0;
   uVar5 = 4;
-  if ((param_4 == R8G8B8A8) || (param_4 == R16G16B16A16F)) {
+  if ((imageFormat == R8G8B8A8) || (imageFormat == R16G16B16A16F)) {
 LAB_142313ef5:
     uVar4 = 1;
   }
   else {
     uVar4 = uVar5;
-    if (param_4 != BC6H) {
-      if (param_4 != R11G11B10F) {
+    if (imageFormat != BC6H) {
+      if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                            ,199,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -548,14 +561,14 @@ LAB_142313ef5:
       goto LAB_142313ef5;
     }
   }
-  if ((param_4 == R8G8B8A8) || (param_4 == R16G16B16A16F)) {
+  if ((imageFormat == R8G8B8A8) || (imageFormat == R16G16B16A16F)) {
 LAB_142313f3f:
     uVar2 = 1;
   }
   else {
     uVar2 = uVar5;
-    if (param_4 != BC6H) {
-      if (param_4 != R11G11B10F) {
+    if (imageFormat != BC6H) {
+      if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                            ,0xdc,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -563,21 +576,21 @@ LAB_142313f3f:
       goto LAB_142313f3f;
     }
   }
-  uVar1 = ReflectionProbe_ImageFormatBlockSizeBytes(param_4);
+  uVar1 = ReflectionProbe_ImageFormatBlockSizeBytes(imageFormat);
   iVar3 = 0;
-  uVar7 = param_1;
+  uVar7 = imageSize;
   do {
     iVar3 = iVar3 + (((uVar2 - 1) + uVar7) / uVar2) * (((uVar7 - 1) + uVar4) / uVar4) * uVar1;
     uVar7 = uVar7 >> 1;
   } while (uVar7 != 0);
-  if ((param_4 == R8G8B8A8) || (param_4 == R16G16B16A16F)) {
+  if ((imageFormat == R8G8B8A8) || (imageFormat == R16G16B16A16F)) {
 LAB_142313fbb:
     uVar4 = 1;
   }
   else {
     uVar4 = uVar5;
-    if (param_4 != BC6H) {
-      if (param_4 != R11G11B10F) {
+    if (imageFormat != BC6H) {
+      if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                            ,199,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -585,9 +598,9 @@ LAB_142313fbb:
       goto LAB_142313fbb;
     }
   }
-  if ((param_4 != R8G8B8A8) && (param_4 != R16G16B16A16F)) {
-    if (param_4 == BC6H) goto LAB_142314008;
-    if (param_4 != R11G11B10F) {
+  if ((imageFormat != R8G8B8A8) && (imageFormat != R16G16B16A16F)) {
+    if (imageFormat == BC6H) goto LAB_142314008;
+    if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                          ,0xdc,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
@@ -597,25 +610,25 @@ LAB_142313fbb:
 LAB_142314008:
   iVar10 = 0;
   iVar9 = 0;
-  uVar2 = ReflectionProbe_ImageFormatBlockSizeBytes(param_4);
-  if (1 < param_3) {
-    uVar8 = (ulonglong)((param_3 - 2 >> 1) + 1);
+  uVar2 = ReflectionProbe_ImageFormatBlockSizeBytes(imageFormat);
+  if (1 < mipIndex) {
+    uVar8 = (ulonglong)((mipIndex - 2 >> 1) + 1);
     iVar10 = 0;
     iVar9 = 0;
     do {
-      param_3 = param_3 - 2;
-      uVar7 = param_1 >> 1;
-      iVar10 = iVar10 + (((uVar5 - 1) + param_1) / uVar5) * (((uVar4 - 1) + param_1) / uVar4) *
+      mipIndex = mipIndex - 2;
+      uVar7 = imageSize >> 1;
+      iVar10 = iVar10 + (((uVar5 - 1) + imageSize) / uVar5) * (((uVar4 - 1) + imageSize) / uVar4) *
                         uVar2;
-      param_1 = param_1 >> 2;
+      imageSize = imageSize >> 2;
       iVar9 = iVar9 + (((uVar5 - 1) + uVar7) / uVar5) * (((uVar4 - 1) + uVar7) / uVar4) * uVar2;
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
   }
-  if (param_3 != 0) {
-    iVar6 = (((uVar5 - 1) + param_1) / uVar5) * (((uVar4 - 1) + param_1) / uVar4) * uVar2;
+  if (mipIndex != 0) {
+    iVar6 = (((uVar5 - 1) + imageSize) / uVar5) * (((uVar4 - 1) + imageSize) / uVar4) * uVar2;
   }
-  return iVar9 + iVar3 * param_2 + iVar10 + iVar6;
+  return iVar9 + iVar3 * faceIndex + iVar10 + iVar6;
 }
 
 
@@ -623,38 +636,38 @@ LAB_142314008:
 
 void __cdecl
 ReflectionProbe_ImageBufferClear
-          (uchar *param_1,uint param_2,ReflectionProbeImageFormat param_3,
-          ReflectionProbeImageClearColor param_4)
+          (uchar *buffer,uint bufferSize,ReflectionProbeImageFormat imageFormat,
+          ReflectionProbeImageClearColor color)
 
 {
   uint uVar1;
   uint uVar2;
   uchar (*_Src) [16];
   
-  if (param_3 == R8G8B8A8) {
-    _Src = (uchar (*) [16])(blockDataR8G8B8A8 + param_4);
+  if (imageFormat == R8G8B8A8) {
+    _Src = (uchar (*) [16])(blockDataR8G8B8A8 + color);
   }
-  else if (param_3 == R16G16B16A16F) {
-    _Src = (uchar (*) [16])(blockDataR16G16B16A16F + param_4);
+  else if (imageFormat == R16G16B16A16F) {
+    _Src = (uchar (*) [16])(blockDataR16G16B16A16F + color);
   }
-  else if (param_3 == BC6H) {
-    _Src = blockDataBC6H + param_4;
+  else if (imageFormat == BC6H) {
+    _Src = blockDataBC6H + color;
   }
   else {
-    if (param_3 != R11G11B10F) {
+    if (imageFormat != R11G11B10F) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_bsp_utils.cpp"
                          ,0x189,ASSERT_TYPE_ASSERT,"","Unsupported reflection probe image format");
     }
-    _Src = (uchar (*) [16])(blockdata11_11_10 + param_4);
+    _Src = (uchar (*) [16])(blockdata11_11_10 + color);
   }
-  uVar1 = ReflectionProbe_ImageFormatBlockSizeBytes(param_3);
+  uVar1 = ReflectionProbe_ImageFormatBlockSizeBytes(imageFormat);
   uVar2 = 0;
-  if (param_2 / uVar1 != 0) {
+  if (bufferSize / uVar1 != 0) {
     do {
-      memcpy(param_1 + uVar2 * uVar1,_Src,(ulonglong)uVar1);
+      memcpy(buffer + uVar2 * uVar1,_Src,(ulonglong)uVar1);
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_2 / uVar1);
+    } while (uVar2 < bufferSize / uVar1);
   }
   return;
 }
@@ -664,15 +677,15 @@ ReflectionProbe_ImageBufferClear
 
 uchar * __cdecl
 ReflectionProbe_GetDiskImageBuffer_Octahedron
-          (GfxReflectionProbePointers *param_1,uint param_2,uint param_3)
+          (GfxReflectionProbePointers *probePointers,uint imageIndex,uint imageCount)
 
 {
   DiskGfxReflectionProbeImageHeader *pDVar1;
   
-  if ((param_1 != (GfxReflectionProbePointers *)0x0) &&
-     (param_1->imageBufferOctahedron != (uchar *)0x0)) {
-    pDVar1 = ReflectionProbe_GetDiskImageHeader(param_1,param_2,param_3);
-    return param_1->imageBufferOctahedron + pDVar1->imageBufferOffsetOctahedron;
+  if ((probePointers != (GfxReflectionProbePointers *)0x0) &&
+     (probePointers->imageBufferOctahedron != (uchar *)0x0)) {
+    pDVar1 = ReflectionProbe_GetDiskImageHeader(probePointers,imageIndex,imageCount);
+    return probePointers->imageBufferOctahedron + pDVar1->imageBufferOffsetOctahedron;
   }
   return (uchar *)0x0;
 }
@@ -682,15 +695,15 @@ ReflectionProbe_GetDiskImageBuffer_Octahedron
 
 uchar * __cdecl
 ReflectionProbe_GetDiskImageBuffer_Octahedron
-          (GfxReflectionProbePointers *param_1,uint param_2,uint param_3)
+          (GfxReflectionProbePointers *probePointers,uint imageIndex,uint imageCount)
 
 {
   DiskGfxReflectionProbeImageHeader *pDVar1;
   
-  if ((param_1 != (GfxReflectionProbePointers *)0x0) &&
-     (param_1->imageBufferOctahedron != (uchar *)0x0)) {
-    pDVar1 = ReflectionProbe_GetDiskImageHeader(param_1,param_2,param_3);
-    return param_1->imageBufferOctahedron + pDVar1->imageBufferOffsetOctahedron;
+  if ((probePointers != (GfxReflectionProbePointers *)0x0) &&
+     (probePointers->imageBufferOctahedron != (uchar *)0x0)) {
+    pDVar1 = ReflectionProbe_GetDiskImageHeader(probePointers,imageIndex,imageCount);
+    return probePointers->imageBufferOctahedron + pDVar1->imageBufferOffsetOctahedron;
   }
   return (uchar *)0x0;
 }

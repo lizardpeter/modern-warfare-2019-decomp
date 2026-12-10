@@ -2,37 +2,35 @@
 
 // 1422C83D0  EXR_WriteImage_EstimateBlockDataSize  (gfx_d3d/r_image_format_exr_write.cpp:44)
 
-ulong64 __cdecl EXR_WriteImage_EstimateBlockDataSize(ExrWriteDesc *param_1)
+ulong64 __cdecl EXR_WriteImage_EstimateBlockDataSize(ExrWriteDesc *desc)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
   
-  iVar1 = param_1->height;
-  uVar2 = EXR_GetScanlinesPerBlock(param_1->compression);
-  uVar3 = EXR_GetSizeofPixelType(param_1->pixelType);
-  return (longlong)param_1->height *
-         ((ulonglong)(param_1->width * uVar3 * param_1->channelCount) + 8) +
+  iVar1 = desc->height;
+  uVar2 = EXR_GetScanlinesPerBlock(desc->compression);
+  uVar3 = EXR_GetSizeofPixelType(desc->pixelType);
+  return (longlong)desc->height * ((ulonglong)(desc->width * uVar3 * desc->channelCount) + 8) +
          ((ulonglong)((uVar2 - 1) + iVar1) / (ulonglong)uVar2) * 8;
 }
 
 
 // 1422C8450  EXR_WriteImage_EstimateBufferSize  (gfx_d3d/r_image_format_exr_write.cpp:59)
 
-ulong64 __cdecl EXR_WriteImage_EstimateBufferSize(ExrWriteDesc *param_1)
+ulong64 __cdecl EXR_WriteImage_EstimateBufferSize(ExrWriteDesc *desc)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
   
-  iVar1 = param_1->height;
-  uVar2 = EXR_GetScanlinesPerBlock(param_1->compression);
-  uVar3 = EXR_GetSizeofPixelType(param_1->pixelType);
-  return (longlong)param_1->height *
-         ((ulonglong)(param_1->width * uVar3 * param_1->channelCount) + 8) + 0x400 +
-         ((ulonglong)((uVar2 - 1) + iVar1) / (ulonglong)uVar2) * 8;
+  iVar1 = desc->height;
+  uVar2 = EXR_GetScanlinesPerBlock(desc->compression);
+  uVar3 = EXR_GetSizeofPixelType(desc->pixelType);
+  return (longlong)desc->height * ((ulonglong)(desc->width * uVar3 * desc->channelCount) + 8) +
+         0x400 + ((ulonglong)((uVar2 - 1) + iVar1) / (ulonglong)uVar2) * 8;
 }
 
 
@@ -75,7 +73,7 @@ void __thiscall ExrAttributeWriter::~ExrAttributeWriter(ExrAttributeWriter *this
 
 // 1422C6800  EXR_RleCompress  (gfx_d3d/r_image_format_exr_write.cpp:152)
 
-int __cdecl EXR_RleCompress(int param_1,uchar *param_2,uchar *param_3)
+int __cdecl EXR_RleCompress(int inLength,uchar *src,uchar *dst)
 
 {
   uchar uVar1;
@@ -84,40 +82,39 @@ int __cdecl EXR_RleCompress(int param_1,uchar *param_2,uchar *param_3)
   uchar *puVar4;
   uchar *puVar5;
   
-  puVar5 = param_2 + param_1;
-  puVar3 = param_2;
-  puVar4 = param_3;
+  puVar5 = src + inLength;
+  puVar3 = src;
+  puVar4 = dst;
 joined_r0x0001422c6818:
   do {
     if (puVar5 <= puVar3) {
-      return (int)puVar4 - (int)param_3;
+      return (int)puVar4 - (int)dst;
     }
-    param_2 = param_2 + 1;
-    if (param_2 < puVar5) {
+    src = src + 1;
+    if (src < puVar5) {
       do {
-        if ((*puVar3 != *param_2) || (0x7e < (longlong)(param_2 + ~(ulonglong)puVar3))) break;
-        param_2 = param_2 + 1;
-      } while (param_2 < puVar5);
+        if ((*puVar3 != *src) || (0x7e < (longlong)(src + ~(ulonglong)puVar3))) break;
+        src = src + 1;
+      } while (src < puVar5);
     }
-    if (2 < (longlong)param_2 - (longlong)puVar3) {
-      *puVar4 = ((char)param_2 - (char)puVar3) + 0xff;
+    if (2 < (longlong)src - (longlong)puVar3) {
+      *puVar4 = ((char)src - (char)puVar3) + 0xff;
       puVar4[1] = *puVar3;
       puVar4 = puVar4 + 2;
-      puVar3 = param_2;
+      puVar3 = src;
       goto joined_r0x0001422c6818;
     }
-    if (param_2 < puVar5) {
-      puVar2 = param_2 + 2;
+    if (src < puVar5) {
+      puVar2 = src + 2;
       do {
-        if (((((puVar2 + -1 < puVar5) && (uVar1 = puVar2[-1], *param_2 == uVar1)) &&
-             (puVar2 < puVar5)) && (uVar1 == *puVar2)) ||
-           (0x7e < (longlong)(puVar2 + (-2 - (longlong)puVar3)))) break;
-        param_2 = param_2 + 1;
+        if (((((puVar2 + -1 < puVar5) && (uVar1 = puVar2[-1], *src == uVar1)) && (puVar2 < puVar5))
+            && (uVar1 == *puVar2)) || (0x7e < (longlong)(puVar2 + (-2 - (longlong)puVar3)))) break;
+        src = src + 1;
         puVar2 = puVar2 + 1;
-      } while (param_2 < puVar5);
+      } while (src < puVar5);
     }
-    *puVar4 = (char)puVar3 - (char)param_2;
-    for (; puVar4 = puVar4 + 1, puVar3 < param_2; puVar3 = puVar3 + 1) {
+    *puVar4 = (char)puVar3 - (char)src;
+    for (; puVar4 = puVar4 + 1, puVar3 < src; puVar3 = puVar3 + 1) {
       *puVar4 = *puVar3;
     }
   } while( true );
@@ -142,7 +139,7 @@ void __thiscall ExrCompressor::~ExrCompressor(ExrCompressor *this)
 // 1422C6560  Compress  (gfx_d3d/r_image_format_exr_write.cpp:254)
 
 ExrStatus __thiscall
-ExrCompressor::Compress(ExrCompressor *this,uint param_1,uchar *param_2,uint *param_3)
+ExrCompressor::Compress(ExrCompressor *this,uint blockDataSize,uchar *dest,uint *compressedSize)
 
 {
   uchar uVar1;
@@ -153,19 +150,19 @@ ExrCompressor::Compress(ExrCompressor *this,uint param_1,uchar *param_2,uint *pa
   uchar *puVar6;
   uchar *puVar7;
   
-  if (param_3 == (uint *)0x0) {
+  if (compressedSize == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_exr_write.cpp"
                        ,0xff,ASSERT_TYPE_ASSERT,"(compressedSize)","%s");
   }
-  *param_3 = 0;
+  *compressedSize = 0;
   if (this->m_compressionType == EXR_RLE_COMPRESSION) {
     puVar4 = this->m_dataBuffer;
     if ((puVar4 == (uchar *)0x0) || (puVar3 = this->m_tempBuffer, puVar3 == (uchar *)0x0)) {
       return ERROR_COMPRESSION_ERROR;
     }
-    puVar5 = puVar3 + (param_1 + 1 >> 1);
-    puVar7 = puVar4 + param_1;
+    puVar5 = puVar3 + (blockDataSize + 1 >> 1);
+    puVar7 = puVar4 + blockDataSize;
     puVar6 = puVar3;
     for (; puVar4 < puVar7; puVar4 = puVar4 + 2) {
       *puVar6 = *puVar4;
@@ -174,7 +171,7 @@ ExrCompressor::Compress(ExrCompressor *this,uint param_1,uchar *param_2,uint *pa
       *puVar5 = puVar4[1];
       puVar5 = puVar5 + 1;
     }
-    puVar4 = puVar3 + param_1;
+    puVar4 = puVar3 + blockDataSize;
     uVar2 = *puVar3;
     while (puVar3 = puVar3 + 1, puVar3 < puVar4) {
       uVar1 = *puVar3;
@@ -182,9 +179,9 @@ ExrCompressor::Compress(ExrCompressor *this,uint param_1,uchar *param_2,uint *pa
       uVar2 = uVar1;
     }
     puVar3 = this->m_tempBuffer;
-    puVar4 = puVar3 + (int)param_1;
+    puVar4 = puVar3 + (int)blockDataSize;
     puVar6 = puVar3;
-    puVar7 = param_2;
+    puVar7 = dest;
     while (puVar6 < puVar4) {
       puVar3 = puVar3 + 1;
       if (puVar3 < puVar4) {
@@ -216,7 +213,7 @@ ExrCompressor::Compress(ExrCompressor *this,uint param_1,uchar *param_2,uint *pa
         puVar6 = puVar3;
       }
     }
-    *param_3 = (int)puVar7 - (int)param_2;
+    *compressedSize = (int)puVar7 - (int)dest;
   }
   return SUCCESS;
 }
@@ -226,8 +223,8 @@ ExrCompressor::Compress(ExrCompressor *this,uint param_1,uchar *param_2,uint *pa
 
 ExrStatus __cdecl
 EXR_WriteScanlineBlockData
-          (ExrBox2i *param_1,ExrWriteDesc *param_2,ExrPixelSource *param_3,ExrCompressor *param_4,
-          BufferedStreamWriter *param_5)
+          (ExrBox2i *blockRegion,ExrWriteDesc *desc,ExrPixelSource *source,ExrCompressor *compressor
+          ,BufferedStreamWriter *stream)
 
 {
   uchar **ppuVar1;
@@ -237,107 +234,107 @@ EXR_WriteScanlineBlockData
   uint *puVar5;
   uint *puVar6;
   uchar *puVar7;
-  uchar *puVar8;
-  BufferedStreamWriter *pBVar9;
+  uchar *dest;
+  BufferedStreamWriter *pBVar8;
   BufferedStreamWriter *this;
+  int iVar9;
   int iVar10;
-  int iVar11;
-  uint uVar12;
-  ExrStatus EVar13;
-  ulong64 uVar14;
-  ulonglong uVar15;
-  ulong64 uVar16;
+  uint uVar11;
+  ExrStatus EVar12;
+  ulong64 uVar13;
+  ulonglong uVar14;
+  ulong64 uVar15;
   int local_res8 [2];
   BufferedStream local_68;
   
-  iVar10 = EXR_GetBox2iHeight(param_1);
-  iVar11 = EXR_GetBox2iWidth(param_1);
-  uVar12 = EXR_GetSizeofPixelType(param_2->pixelType);
-  this = param_5;
-  local_res8[0] = param_1->yMin;
-  uVar12 = param_2->channelCount * uVar12 * iVar11 * iVar10;
-  piVar2 = (int *)param_5->m_stream->end;
-  piVar3 = (int *)param_5->m_stream->current;
+  iVar9 = EXR_GetBox2iHeight(blockRegion);
+  iVar10 = EXR_GetBox2iWidth(blockRegion);
+  uVar11 = EXR_GetSizeofPixelType(desc->pixelType);
+  this = stream;
+  local_res8[0] = blockRegion->yMin;
+  uVar11 = desc->channelCount * uVar11 * iVar10 * iVar9;
+  piVar2 = (int *)stream->m_stream->end;
+  piVar3 = (int *)stream->m_stream->current;
   if ((piVar3 < piVar2) && (3 < (ulonglong)((longlong)piVar2 - (longlong)piVar3))) {
     *piVar3 = local_res8[0];
-    ppuVar1 = &param_5->m_stream->current;
+    ppuVar1 = &stream->m_stream->current;
     *ppuVar1 = *ppuVar1 + 4;
-    pBVar9 = param_5;
+    pBVar8 = stream;
   }
   else {
-    BufferedStreamWriter::WriteData(param_5,(uchar *)local_res8,4);
-    pBVar9 = param_5;
+    BufferedStreamWriter::WriteData(stream,(uchar *)local_res8,4);
+    pBVar8 = stream;
   }
-  param_5._4_4_ = (undefined4)((ulonglong)pBVar9 >> 0x20);
+  stream._4_4_ = (undefined4)((ulonglong)pBVar8 >> 0x20);
   pBVar4 = this->m_stream;
-  param_5._0_4_ = uVar12;
-  if (param_2->compression == EXR_NO_COMPRESSION) {
+  stream._0_4_ = uVar11;
+  if (desc->compression == EXR_NO_COMPRESSION) {
     puVar5 = (uint *)pBVar4->current;
     if ((puVar5 < pBVar4->end) && (3 < (ulonglong)((longlong)pBVar4->end - (longlong)puVar5))) {
-      *puVar5 = uVar12;
+      *puVar5 = uVar11;
       ppuVar1 = &this->m_stream->current;
       *ppuVar1 = *ppuVar1 + 4;
     }
     else {
-      BufferedStreamWriter::WriteData(this,(uchar *)&param_5,4);
+      BufferedStreamWriter::WriteData(this,(uchar *)&stream,4);
     }
-    (*param_3->GetScanlineBlockData)(param_3,param_2,param_1,this->m_stream);
+    (*source->GetScanlineBlockData)(source,desc,blockRegion,this->m_stream);
   }
   else {
-    param_5 = pBVar9;
-    uVar14 = (*pBVar4->GetPosition)(pBVar4);
+    stream = pBVar8;
+    uVar13 = (*pBVar4->GetPosition)(pBVar4);
     puVar5 = (uint *)this->m_stream->end;
     puVar6 = (uint *)this->m_stream->current;
     if ((puVar6 < puVar5) && (3 < (ulonglong)((longlong)puVar5 - (longlong)puVar6))) {
-      *puVar6 = uVar12;
+      *puVar6 = uVar11;
       ppuVar1 = &this->m_stream->current;
       *ppuVar1 = *ppuVar1 + 4;
     }
     else {
-      param_5._0_4_ = uVar12;
-      BufferedStreamWriter::WriteData(this,(uchar *)&param_5,4);
+      stream._0_4_ = uVar11;
+      BufferedStreamWriter::WriteData(this,(uchar *)&stream,4);
     }
-    param_5._0_4_ = uVar12;
+    stream._0_4_ = uVar11;
     BufferedStream_MemoryStreamInit
-              (&local_68,param_4->m_dataBuffer,(ulonglong)param_4->m_dataBufferSize);
-    (*param_3->GetScanlineBlockData)(param_3,param_2,param_1,&local_68);
+              (&local_68,compressor->m_dataBuffer,(ulonglong)compressor->m_dataBufferSize);
+    (*source->GetScanlineBlockData)(source,desc,blockRegion,&local_68);
     puVar7 = this->m_stream->end;
-    puVar8 = this->m_stream->current;
-    uVar15 = (longlong)puVar7 - (longlong)puVar8;
-    if (puVar7 <= puVar8) {
-      uVar15 = 0;
+    dest = this->m_stream->current;
+    uVar14 = (longlong)puVar7 - (longlong)dest;
+    if (puVar7 <= dest) {
+      uVar14 = 0;
     }
-    if (uVar15 < uVar12 * 3 >> 1) {
-      EVar13 = ExrCompressor::Compress(param_4,uVar12,param_4->m_dataBuffer,(uint *)&param_5);
-      uVar12 = (uint)param_5;
-      if (EVar13 != SUCCESS) {
-        return EVar13;
+    if (uVar14 < uVar11 * 3 >> 1) {
+      EVar12 = ExrCompressor::Compress(compressor,uVar11,compressor->m_dataBuffer,(uint *)&stream);
+      uVar11 = (uint)stream;
+      if (EVar12 != SUCCESS) {
+        return EVar12;
       }
-      BufferedStreamWriter::WriteData(this,param_4->m_dataBuffer,(ulonglong)(uint)param_5);
+      BufferedStreamWriter::WriteData(this,compressor->m_dataBuffer,(ulonglong)(uint)stream);
     }
     else {
-      EVar13 = ExrCompressor::Compress(param_4,uVar12,puVar8,(uint *)&param_5);
-      if (EVar13 != SUCCESS) {
-        return EVar13;
+      EVar12 = ExrCompressor::Compress(compressor,uVar11,dest,(uint *)&stream);
+      if (EVar12 != SUCCESS) {
+        return EVar12;
       }
       ppuVar1 = &this->m_stream->current;
-      *ppuVar1 = *ppuVar1 + (uint)param_5;
-      uVar12 = (uint)param_5;
+      *ppuVar1 = *ppuVar1 + (uint)stream;
+      uVar11 = (uint)stream;
     }
-    uVar16 = (*this->m_stream->GetPosition)(this->m_stream);
-    (*this->m_stream->SetPosition)(this->m_stream,uVar14);
+    uVar15 = (*this->m_stream->GetPosition)(this->m_stream);
+    (*this->m_stream->SetPosition)(this->m_stream,uVar13);
     puVar5 = (uint *)this->m_stream->end;
     puVar6 = (uint *)this->m_stream->current;
-    param_5._0_4_ = uVar12;
+    stream._0_4_ = uVar11;
     if ((puVar6 < puVar5) && (3 < (ulonglong)((longlong)puVar5 - (longlong)puVar6))) {
-      *puVar6 = uVar12;
+      *puVar6 = uVar11;
       ppuVar1 = &this->m_stream->current;
       *ppuVar1 = *ppuVar1 + 4;
     }
     else {
-      BufferedStreamWriter::WriteData(this,(uchar *)&param_5,4);
+      BufferedStreamWriter::WriteData(this,(uchar *)&stream,4);
     }
-    (*this->m_stream->SetPosition)(this->m_stream,uVar16);
+    (*this->m_stream->SetPosition)(this->m_stream,uVar15);
   }
   return SUCCESS;
 }
@@ -350,7 +347,7 @@ EXR_WriteScanlineBlockData
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ExrStatus __cdecl
-EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *param_3)
+EXR_WriteImage(BufferedStream *bufferedStream,ExrWriteDesc *desc,ExrPixelSource *source)
 
 {
   uchar *puVar1;
@@ -358,20 +355,20 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
   ExrCompression *pEVar3;
   uint *puVar4;
   ulong64 *puVar5;
-  ExrWriteDesc *pEVar6;
-  ExrPixelSource *pEVar7;
-  undefined8 uVar8;
-  int iVar9;
-  uint uVar10;
-  uchar *puVar11;
-  ulong64 uVar12;
+  ExrWriteDesc *desc_00;
+  ExrPixelSource *source_00;
+  undefined8 uVar6;
+  int iVar7;
+  uint uVar8;
+  uchar *buffer;
+  ulong64 uVar9;
+  ulonglong uVar10;
+  ulong64 *puVar11;
+  uint uVar12;
   ulonglong uVar13;
-  ulong64 *puVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  ExrStatus EVar17;
-  ExrPixelType EVar18;
-  uint uVar19;
+  ExrStatus EVar14;
+  ExrPixelType EVar15;
+  uint uVar16;
   undefined1 auStackY_8118 [32];
   BufferedStreamWriter local_80e8;
   uint local_80e0 [2];
@@ -393,47 +390,48 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
   
   local_80b0 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_8118;
-  local_80b8 = param_2;
-  local_8098 = param_3;
-  if (param_1 == (BufferedStream *)0x0) {
+  local_80b8 = desc;
+  local_8098 = source;
+  if (bufferedStream == (BufferedStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_exr_write.cpp"
                        ,0x1bc,ASSERT_TYPE_ASSERT,"(bufferedStream)","%s");
   }
-  if (param_2 == (ExrWriteDesc *)0x0) {
+  if (desc == (ExrWriteDesc *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_exr_write.cpp"
                        ,0x1bd,ASSERT_TYPE_ASSERT,"(desc)","%s");
   }
-  if (param_3 == (ExrPixelSource *)0x0) {
+  if (source == (ExrPixelSource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_exr_write.cpp"
                        ,0x1be,ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (param_2->channelCount == 0) {
+  if (desc->channelCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_exr_write.cpp"
                        ,0x1c0,ASSERT_TYPE_ASSERT,"(desc->channelCount > 0)","%s");
   }
-  if (param_2->width < 1) {
+  if (desc->width < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_exr_write.cpp"
                        ,0x1c1,ASSERT_TYPE_ASSERT,"(desc->width > 0)","%s");
   }
-  if (param_2->height < 1) {
+  if (desc->height < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_exr_write.cpp"
                        ,0x1c2,ASSERT_TYPE_ASSERT,"(desc->height > 0)","%s");
   }
-  if (EXR_RLE_COMPRESSION < param_2->compression) {
+  if (EXR_RLE_COMPRESSION < desc->compression) {
     return ERROR_UNSUPPORTED_COMPRESSION_FORMAT;
   }
   local_80e0[0] = 0x1312f76;
-  puVar1 = param_1->current;
-  local_80e8.m_stream = param_1;
-  if ((puVar1 < param_1->end) && (3 < (ulonglong)((longlong)param_1->end - (longlong)puVar1))) {
+  puVar1 = bufferedStream->current;
+  local_80e8.m_stream = bufferedStream;
+  if ((puVar1 < bufferedStream->end) &&
+     (3 < (ulonglong)((longlong)bufferedStream->end - (longlong)puVar1))) {
     builtin_memcpy(puVar1,"v/1\x01",4);
-    param_1->current = param_1->current + 4;
+    bufferedStream->current = bufferedStream->current + 4;
   }
   else {
     BufferedStreamWriter::WriteData(&local_80e8,(uchar *)local_80e0,4);
@@ -454,8 +452,8 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
   local_80c8.m_outputStream = &local_80e8;
   BufferedStreamWriter::WriteString(&local_80e8,"channels");
   BufferedStreamWriter::WriteString(&local_80e8,"chlist");
-  puVar11 = (uchar *)0x0;
-  uVar15 = 0;
+  buffer = (uchar *)0x0;
+  uVar12 = 0;
   local_80e0[0] = 0;
   puVar1 = (local_80e8.m_stream)->current;
   if ((puVar1 < (local_80e8.m_stream)->end) &&
@@ -474,17 +472,17 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
   local_8088._8_8_ = "B";
   local_8088._16_8_ = "G";
   local_8070 = "R";
-  uVar19 = param_2->channelCount;
-  if (uVar19 != 0) {
+  uVar16 = desc->channelCount;
+  if (uVar16 != 0) {
     do {
-      EVar18 = param_2->pixelType;
+      EVar15 = desc->pixelType;
       BufferedStreamWriter::WriteString
-                (&local_80e8,*(char **)(local_8088 + (ulonglong)(uVar15 + (4 - uVar19)) * 8));
+                (&local_80e8,*(char **)(local_8088 + (ulonglong)(uVar12 + (4 - uVar16)) * 8));
       pEVar2 = (ExrPixelType *)(local_80e8.m_stream)->current;
-      local_80d0[0] = EVar18;
+      local_80d0[0] = EVar15;
       if ((pEVar2 < (local_80e8.m_stream)->end) &&
          (3 < (ulonglong)((longlong)(local_80e8.m_stream)->end - (longlong)pEVar2))) {
-        *pEVar2 = EVar18;
+        *pEVar2 = EVar15;
         (local_80e8.m_stream)->current = (local_80e8.m_stream)->current + 4;
       }
       else {
@@ -552,8 +550,8 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
       else {
         BufferedStreamWriter::WriteData(&local_80e8,(uchar *)local_80d0,4);
       }
-      uVar15 = uVar15 + 1;
-    } while (uVar15 < param_2->channelCount);
+      uVar12 = uVar12 + 1;
+    } while (uVar12 < desc->channelCount);
   }
   local_80d8[0] = EXR_NO_COMPRESSION;
   puVar1 = (local_80e8.m_stream)->current;
@@ -582,7 +580,7 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
     BufferedStreamWriter::WriteData(&local_80e8,(uchar *)local_80d0,4);
   }
   local_80c8.m_attributeValueOffset = (*(local_80e8.m_stream)->GetPosition)(local_80e8.m_stream);
-  local_80d8[0] = param_2->compression;
+  local_80d8[0] = desc->compression;
   pEVar3 = (local_80e8.m_stream)->current;
   if ((pEVar3 < (local_80e8.m_stream)->end) && ((local_80e8.m_stream)->end != pEVar3)) {
     *pEVar3 = local_80d8[0];
@@ -593,8 +591,8 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
   }
   ExrAttributeWriter::~ExrAttributeWriter(&local_80c8);
   local_80a8 = (BufferedStreamWriter *)0x0;
-  uStack_80a0 = param_2->width - 1;
-  uStack_809c = param_2->height - 1;
+  uStack_80a0 = desc->width - 1;
+  uStack_809c = desc->height - 1;
   local_80c8.m_outputStream = &local_80e8;
   BufferedStreamWriter::WriteString(&local_80e8,"dataWindow");
   BufferedStreamWriter::WriteString(&local_80e8,"box2i");
@@ -757,7 +755,7 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
     BufferedStreamWriter::WriteData(&local_80e8,(uchar *)local_80d0,4);
   }
   local_80c8.m_attributeValueOffset = (*(local_80e8.m_stream)->GetPosition)(local_80e8.m_stream);
-  uVar15 = 0x3f800000;
+  uVar12 = 0x3f800000;
   local_80e0[0] = 0x3f800000;
   puVar1 = (local_80e8.m_stream)->current;
   if ((puVar1 < (local_80e8.m_stream)->end) &&
@@ -789,7 +787,7 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
     BufferedStreamWriter::WriteData(&local_80e8,(uchar *)local_80d0,4);
   }
   local_80c8.m_attributeValueOffset = (*(local_80e8.m_stream)->GetPosition)(local_80e8.m_stream);
-  uVar19 = 0;
+  uVar16 = 0;
   local_80e0[0] = 0;
   puVar1 = (local_80e8.m_stream)->current;
   if ((puVar1 < (local_80e8.m_stream)->end) &&
@@ -801,11 +799,11 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
     (local_80e8.m_stream)->current = (local_80e8.m_stream)->current + 4;
   }
   else {
-    uVar19 = 0;
+    uVar16 = 0;
     BufferedStreamWriter::WriteData(&local_80e8,(uchar *)local_80e0,4);
   }
   puVar1 = (local_80e8.m_stream)->current;
-  local_80e0[0] = uVar19;
+  local_80e0[0] = uVar16;
   if ((puVar1 < (local_80e8.m_stream)->end) &&
      (3 < (ulonglong)((longlong)(local_80e8.m_stream)->end - (longlong)puVar1))) {
     puVar1[0] = '\0';
@@ -836,7 +834,7 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
   }
   local_80c8.m_attributeValueOffset = (*(local_80e8.m_stream)->GetPosition)(local_80e8.m_stream);
   puVar1 = (local_80e8.m_stream)->current;
-  local_80e0[0] = uVar15;
+  local_80e0[0] = uVar12;
   if ((puVar1 < (local_80e8.m_stream)->end) &&
      (3 < (ulonglong)((longlong)(local_80e8.m_stream)->end - (longlong)puVar1))) {
     puVar1[0] = '\0';
@@ -849,7 +847,7 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
     BufferedStreamWriter::WriteData(&local_80e8,(uchar *)local_80e0,4);
   }
   ExrAttributeWriter::~ExrAttributeWriter(&local_80c8);
-  if (param_2->chromaticities == NOT_SPECIFIED) goto LAB_1422c7ba6;
+  if (desc->chromaticities == NOT_SPECIFIED) goto LAB_1422c7ba6;
   local_80c8.m_outputStream = &local_80e8;
   BufferedStreamWriter::WriteString(&local_80e8,"chromaticities");
   BufferedStreamWriter::WriteString(&local_80e8,"chromaticities");
@@ -867,7 +865,7 @@ EXR_WriteImage(BufferedStream *param_1,ExrWriteDesc *param_2,ExrPixelSource *par
     BufferedStreamWriter::WriteData(&local_80e8,(uchar *)local_80d0,4);
   }
   local_80c8.m_attributeValueOffset = (*(local_80e8.m_stream)->GetPosition)(local_80e8.m_stream);
-  if (param_2->chromaticities == sRGB) {
+  if (desc->chromaticities == sRGB) {
     local_80e0[0] = 0x3f23d70a;
     puVar1 = (local_80e8.m_stream)->current;
     if ((puVar1 < (local_80e8.m_stream)->end) &&
@@ -975,7 +973,7 @@ LAB_1422c7afb:
       BufferedStreamWriter::WriteData(&local_80e8,(uchar *)local_80e0,4);
     }
   }
-  else if (param_2->chromaticities == BT2020) {
+  else if (desc->chromaticities == BT2020) {
     local_80e0[0] = 0x3f353f7d;
     puVar1 = (local_80e8.m_stream)->current;
     if ((puVar1 < (local_80e8.m_stream)->end) &&
@@ -1052,17 +1050,17 @@ LAB_1422c7ba6:
   else {
     BufferedStreamWriter::WriteData(&local_80e8,local_80d8,1);
   }
-  uVar15 = EXR_GetScanlinesPerBlock(param_2->compression);
-  uVar16 = ((ulonglong)local_80a8 >> 0x20) / (ulonglong)uVar15;
-  local_80e0[0] = uStack_809c / uVar15;
-  uVar19 = (uint)uVar16;
-  EVar18 = (local_80e0[0] - uVar19) + EXR_PIXEL_TYPE_HALF;
-  if (EVar18 < 0x1000) {
-    local_80d0[0] = EVar18;
+  uVar12 = EXR_GetScanlinesPerBlock(desc->compression);
+  uVar13 = ((ulonglong)local_80a8 >> 0x20) / (ulonglong)uVar12;
+  local_80e0[0] = uStack_809c / uVar12;
+  uVar16 = (uint)uVar13;
+  EVar15 = (local_80e0[0] - uVar16) + EXR_PIXEL_TYPE_HALF;
+  if (EVar15 < 0x1000) {
+    local_80d0[0] = EVar15;
     local_80c8.m_outputStream =
          (BufferedStreamWriter *)(*(local_80e8.m_stream)->GetPosition)(local_80e8.m_stream);
-    if (EVar18 != EXR_PIXEL_TYPE_UINT) {
-      uVar13 = (ulonglong)EVar18;
+    if (EVar15 != EXR_PIXEL_TYPE_UINT) {
+      uVar10 = (ulonglong)EVar15;
       do {
         local_8088._0_8_ = (BufferedStreamWriter *)0x0;
         puVar1 = (local_80e8.m_stream)->current;
@@ -1081,57 +1079,58 @@ LAB_1422c7ba6:
         else {
           BufferedStreamWriter::WriteData(&local_80e8,local_8088,8);
         }
-        uVar13 = uVar13 - 1;
-      } while (uVar13 != 0);
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
-    iVar9 = EXR_GetBox2iWidth((ExrBox2i *)&local_80a8);
-    uVar10 = EXR_GetSizeofPixelType(param_2->pixelType);
-    uVar10 = param_2->channelCount * uVar10 * iVar9 * uVar15;
-    local_8088[0] = param_2->compression;
-    uVar8 = local_8088._0_8_;
+    iVar7 = EXR_GetBox2iWidth((ExrBox2i *)&local_80a8);
+    uVar8 = EXR_GetSizeofPixelType(desc->pixelType);
+    uVar8 = desc->channelCount * uVar8 * iVar7 * uVar12;
+    local_8088[0] = desc->compression;
+    uVar6 = local_8088._0_8_;
     local_8088._0_8_ = local_8088._0_8_ & 0xffffffff;
     local_8088._8_8_ = (uchar *)0x0;
     local_8088._16_8_ = local_8088._16_8_ & 0xffffffff00000000;
     local_8070 = (uchar *)0x0;
-    if (param_2->compression == EXR_RLE_COMPRESSION) {
-      local_8088._4_4_ = uVar10 * 3 >> 1;
-      local_8088._0_4_ = (undefined4)uVar8;
-      puVar11 = EXR_TempAlloc((ulonglong)(uint)local_8088._4_4_);
-      local_8088._16_4_ = uVar10;
-      local_8088._8_8_ = puVar11;
-      local_8070 = EXR_TempAlloc((ulonglong)uVar10);
+    if (desc->compression == EXR_RLE_COMPRESSION) {
+      local_8088._4_4_ = uVar8 * 3 >> 1;
+      local_8088._0_4_ = (undefined4)uVar6;
+      buffer = EXR_TempAlloc((ulonglong)(uint)local_8088._4_4_);
+      local_8088._16_4_ = uVar8;
+      local_8088._8_8_ = buffer;
+      local_8070 = EXR_TempAlloc((ulonglong)uVar8);
     }
-    pEVar7 = local_8098;
-    pEVar6 = local_80b8;
-    uVar10 = local_80e0[0];
-    if (uVar19 <= local_80e0[0]) {
-      iVar9 = uVar19 * uVar15;
+    source_00 = local_8098;
+    desc_00 = local_80b8;
+    uVar8 = local_80e0[0];
+    if (uVar16 <= local_80e0[0]) {
+      iVar7 = uVar16 * uVar12;
       do {
-        uVar12 = (*(local_80e8.m_stream)->GetPosition)(local_80e8.m_stream);
-        local_8068[uVar16] = uVar12;
+        uVar9 = (*(local_80e8.m_stream)->GetPosition)(local_80e8.m_stream);
+        local_8068[uVar13] = uVar9;
         local_8090 = uStack_80a0;
-        local_8098 = (ExrPixelSource *)CONCAT44(local_80a8._4_4_ + iVar9,(int)local_80a8);
-        local_808c = local_80a8._4_4_ + iVar9 + -1 + uVar15;
+        local_8098 = (ExrPixelSource *)CONCAT44(local_80a8._4_4_ + iVar7,(int)local_80a8);
+        local_808c = local_80a8._4_4_ + iVar7 + -1 + uVar12;
         if ((int)uStack_809c < (int)local_808c) {
           local_808c = uStack_809c;
         }
         EXR_WriteScanlineBlockData
-                  ((ExrBox2i *)&local_8098,pEVar6,pEVar7,(ExrCompressor *)local_8088,&local_80e8);
-        uVar19 = (int)uVar16 + 1;
-        uVar16 = (ulonglong)uVar19;
-        iVar9 = iVar9 + uVar15;
-        puVar11 = (uchar *)local_8088._8_8_;
-        EVar18 = local_80d0[0];
-      } while (uVar19 <= uVar10);
+                  ((ExrBox2i *)&local_8098,desc_00,source_00,(ExrCompressor *)local_8088,&local_80e8
+                  );
+        uVar16 = (int)uVar13 + 1;
+        uVar13 = (ulonglong)uVar16;
+        iVar7 = iVar7 + uVar12;
+        buffer = (uchar *)local_8088._8_8_;
+        EVar15 = local_80d0[0];
+      } while (uVar16 <= uVar8);
     }
-    EVar17 = SUCCESS;
-    uVar12 = (*(local_80e8.m_stream)->GetPosition)(local_80e8.m_stream);
+    EVar14 = SUCCESS;
+    uVar9 = (*(local_80e8.m_stream)->GetPosition)(local_80e8.m_stream);
     (*(local_80e8.m_stream)->SetPosition)(local_80e8.m_stream,(ulong64)local_80c8.m_outputStream);
-    if (EVar18 != EXR_PIXEL_TYPE_UINT) {
-      puVar14 = local_8068;
-      uVar16 = (ulonglong)EVar18;
+    if (EVar15 != EXR_PIXEL_TYPE_UINT) {
+      puVar11 = local_8068;
+      uVar13 = (ulonglong)EVar15;
       do {
-        local_80c8.m_outputStream = (BufferedStreamWriter *)*puVar14;
+        local_80c8.m_outputStream = (BufferedStreamWriter *)*puVar11;
         puVar5 = (ulong64 *)(local_80e8.m_stream)->current;
         if ((puVar5 < (local_80e8.m_stream)->end) &&
            (7 < (ulonglong)((longlong)(local_80e8.m_stream)->end - (longlong)puVar5))) {
@@ -1141,26 +1140,26 @@ LAB_1422c7ba6:
         else {
           BufferedStreamWriter::WriteData(&local_80e8,(uchar *)&local_80c8,8);
         }
-        puVar14 = puVar14 + 1;
-        uVar16 = uVar16 - 1;
-      } while (uVar16 != 0);
+        puVar11 = puVar11 + 1;
+        uVar13 = uVar13 - 1;
+      } while (uVar13 != 0);
     }
-    (*(local_80e8.m_stream)->SetPosition)(local_80e8.m_stream,uVar12);
+    (*(local_80e8.m_stream)->SetPosition)(local_80e8.m_stream,uVar9);
     if ((local_80e8.m_stream)->status != SUCCESS) {
-      EVar17 = ((local_80e8.m_stream)->status - ERROR_READ_PAST_END_OF_BUFFER < 3) +
+      EVar14 = ((local_80e8.m_stream)->status - ERROR_READ_PAST_END_OF_BUFFER < 3) +
                ERROR_UNKNOWN_ERROR;
     }
     if (local_8070 != (uchar *)0x0) {
       EXR_TempFree(local_8070);
     }
-    if (puVar11 != (uchar *)0x0) {
-      EXR_TempFree(puVar11);
+    if (buffer != (uchar *)0x0) {
+      EXR_TempFree(buffer);
     }
   }
   else {
-    EVar17 = ERROR_OFFSET_LIMIT_EXCEEDED;
+    EVar14 = ERROR_OFFSET_LIMIT_EXCEEDED;
   }
-  return EVar17;
+  return EVar14;
 }
 
 

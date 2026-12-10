@@ -2,13 +2,13 @@
 
 // 1438A5D80  inet_open  (<external>/workspace/iw8/code_source/external/luasocket/src/inet.c:49)
 
-int __cdecl inet_open(lua_State *param_1)
+int __cdecl inet_open(lua_State *L)
 
 {
-  lua_pushstring(param_1,"dns");
-  lua_createtable(param_1,0,0);
-  luaL_setfuncs(param_1,func,0);
-  lua_settable(param_1,-3);
+  lua_pushstring(L,"dns");
+  lua_createtable(L,0,0);
+  luaL_setfuncs(L,func,0);
+  lua_settable(L,-3);
   return 0;
 }
 
@@ -20,37 +20,37 @@ int __cdecl inet_open(lua_State *param_1)
 /* WARNING: Removing unreachable block (ram,0x0001438a594a) */
 /* WARNING: Removing unreachable block (ram,0x0001438a5958) */
 
-int __cdecl inet_gethost(char *param_1,hostent **param_2)
+int __cdecl inet_gethost(char *address,hostent **hp)
 
 {
   int iVar1;
   
-  sscanf(param_1,"%u.%u.%u.%u%n");
-  iVar1 = socket_gethostbyname(param_1,param_2);
+  sscanf(address,"%u.%u.%u.%u%n");
+  iVar1 = socket_gethostbyname(address,hp);
   return iVar1;
 }
 
 
 // 1438A53E0  inet_global_tohostname  (<external>/workspace/iw8/code_source/external/luasocket/src/inet.c:78)
 
-int __cdecl inet_global_tohostname(lua_State *param_1)
+int __cdecl inet_global_tohostname(lua_State *L)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int err;
+  char *pcVar1;
   hostent *local_res10 [3];
   
-  pcVar2 = luaL_checklstring(param_1,1,(ulong64 *)0x0);
+  pcVar1 = luaL_checklstring(L,1,(ulong64 *)0x0);
   local_res10[0] = (hostent *)0x0;
-  iVar1 = inet_gethost(pcVar2,local_res10);
-  if (iVar1 != 0) {
-    lua_pushnil(param_1);
-    pcVar2 = socket_hoststrerror(iVar1);
-    lua_pushstring(param_1,pcVar2);
+  err = inet_gethost(pcVar1,local_res10);
+  if (err != 0) {
+    lua_pushnil(L);
+    pcVar1 = socket_hoststrerror(err);
+    lua_pushstring(L,pcVar1);
     return 2;
   }
-  lua_pushstring(param_1,local_res10[0]->h_name);
-  inet_pushresolved(param_1,local_res10[0]);
+  lua_pushstring(L,local_res10[0]->h_name);
+  inet_pushresolved(L,local_res10[0]);
   return 2;
 }
 
@@ -61,7 +61,7 @@ int __cdecl inet_global_tohostname(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl inet_global_getnameinfo(lua_State *param_1)
+int __cdecl inet_global_getnameinfo(lua_State *L)
 
 {
   int iVar1;
@@ -78,11 +78,11 @@ int __cdecl inet_global_getnameinfo(lua_State *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_4e8;
-  pcVar2 = luaL_optlstring(param_1,1,(char *)0x0,(ulong64 *)0x0);
-  pcVar3 = luaL_optlstring(param_1,2,(char *)0x0,(ulong64 *)0x0);
+  pcVar2 = luaL_optlstring(L,1,(char *)0x0,(ulong64 *)0x0);
+  pcVar3 = luaL_optlstring(L,2,(char *)0x0,(ulong64 *)0x0);
   if ((pcVar2 == (char *)0x0) && (pcVar3 == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"host and serv cannot be both nil");
+    luaL_error(L,"host and serv cannot be both nil");
   }
   local_4a8[2] = 1;
   local_4a8[1] = 0;
@@ -92,7 +92,7 @@ int __cdecl inet_global_getnameinfo(lua_State *param_1)
   local_4a8[6] = 0;
   iVar1 = getaddrinfo(pcVar2,pcVar3,local_4a8 + 1,local_4a8);
   if (iVar1 == 0) {
-    lua_createtable(param_1,0,0);
+    lua_createtable(L,0,0);
     iVar1 = 1;
     if (local_4a8[0] != 0) {
       lVar4 = local_4a8[0];
@@ -103,9 +103,9 @@ int __cdecl inet_global_getnameinfo(lua_State *param_1)
         getnameinfo(*(undefined8 *)(lVar4 + 0x20),*(undefined4 *)(lVar4 + 0x10),local_448,
                     -(uint)(pcVar2 != (char *)0x0) & 0x401);
         if (pcVar2 != (char *)0x0) {
-          lua_pushnumber(param_1,(double)iVar1);
-          lua_pushstring(param_1,local_448);
-          lua_settable(param_1,-3);
+          lua_pushnumber(L,(double)iVar1);
+          lua_pushstring(L,local_448);
+          lua_settable(L,-3);
         }
         lVar4 = *(longlong *)(lVar4 + 0x28);
         iVar1 = iVar1 + 1;
@@ -116,14 +116,14 @@ int __cdecl inet_global_getnameinfo(lua_State *param_1)
       iVar1 = 1;
     }
     else {
-      lua_pushstring(param_1,local_470);
+      lua_pushstring(L,local_470);
       iVar1 = 2;
     }
   }
   else {
-    lua_pushnil(param_1);
+    lua_pushnil(L);
     pcVar2 = socket_gaistrerror(iVar1);
-    lua_pushstring(param_1,pcVar2);
+    lua_pushstring(L,pcVar2);
     iVar1 = 2;
   }
   return iVar1;
@@ -132,49 +132,49 @@ int __cdecl inet_global_getnameinfo(lua_State *param_1)
 
 // 1438A5010  inet_global_toip  (<external>/workspace/iw8/code_source/external/luasocket/src/inet.c:150)
 
-int __cdecl inet_global_toip(lua_State *param_1)
+int __cdecl inet_global_toip(lua_State *L)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int err;
+  char *pcVar1;
   hostent *local_res10 [3];
   
-  pcVar2 = luaL_checklstring(param_1,1,(ulong64 *)0x0);
+  pcVar1 = luaL_checklstring(L,1,(ulong64 *)0x0);
   local_res10[0] = (hostent *)0x0;
-  iVar1 = inet_gethost(pcVar2,local_res10);
-  if (iVar1 != 0) {
-    lua_pushnil(param_1);
-    pcVar2 = socket_hoststrerror(iVar1);
-    lua_pushstring(param_1,pcVar2);
+  err = inet_gethost(pcVar1,local_res10);
+  if (err != 0) {
+    lua_pushnil(L);
+    pcVar1 = socket_hoststrerror(err);
+    lua_pushstring(L,pcVar1);
     return 2;
   }
-  pcVar2 = (char *)Ordinal_12(*(undefined4 *)*local_res10[0]->h_addr_list);
-  lua_pushstring(param_1,pcVar2);
-  inet_pushresolved(param_1,local_res10[0]);
+  pcVar1 = (char *)Ordinal_12(*(undefined4 *)*local_res10[0]->h_addr_list);
+  lua_pushstring(L,pcVar1);
+  inet_pushresolved(L,local_res10[0]);
   return 2;
 }
 
 
 // 1438A5DE0  inet_optfamily  (<external>/workspace/iw8/code_source/external/luasocket/src/inet.c:171)
 
-int __cdecl inet_optfamily(lua_State *param_1,int param_2,char *param_3)
+int __cdecl inet_optfamily(lua_State *L,int narg,char *def)
 
 {
   int iVar1;
   
-  iVar1 = luaL_checkoption(param_1,param_2,param_3,optname);
+  iVar1 = luaL_checkoption(L,narg,def,optname);
   return optvalue[iVar1];
 }
 
 
 // 1438A5E10  inet_optsocktype  (<external>/workspace/iw8/code_source/external/luasocket/src/inet.c:179)
 
-int __cdecl inet_optsocktype(lua_State *param_1,int param_2,char *param_3)
+int __cdecl inet_optsocktype(lua_State *L,int narg,char *def)
 
 {
   int iVar1;
   
-  iVar1 = luaL_checkoption(param_1,param_2,param_3,optname);
+  iVar1 = luaL_checkoption(L,narg,def,optname);
   return optvalue[iVar1];
 }
 
@@ -184,14 +184,14 @@ int __cdecl inet_optsocktype(lua_State *param_1,int param_2,char *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl inet_global_getaddrinfo(lua_State *param_1)
+int __cdecl inet_global_getaddrinfo(lua_State *L)
 
 {
   longlong lVar1;
   int iVar2;
   char *pcVar3;
-  ulong64 uVar4;
-  int iVar5;
+  ulong64 len;
+  int iVar4;
   undefined1 auStack_4b8 [32];
   undefined8 local_498;
   undefined4 local_490;
@@ -207,18 +207,18 @@ int __cdecl inet_global_getaddrinfo(lua_State *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_4b8;
-  pcVar3 = luaL_checklstring(param_1,1,(ulong64 *)0x0);
+  pcVar3 = luaL_checklstring(L,1,(ulong64 *)0x0);
   local_460 = 0;
   local_458 = 0;
   local_450 = 0;
-  iVar5 = 1;
+  iVar4 = 1;
   local_448 = 0;
   local_468 = 1;
   local_478 = 0;
   local_470 = 0;
   iVar2 = getaddrinfo(pcVar3,0,&local_470,&local_478);
   if (iVar2 == 0) {
-    lua_createtable(param_1,0,0);
+    lua_createtable(L,0,0);
     for (lVar1 = local_478; lVar1 != 0; lVar1 = *(longlong *)(lVar1 + 0x28)) {
       local_488 = 2;
       local_490 = 0;
@@ -227,49 +227,49 @@ int __cdecl inet_global_getaddrinfo(lua_State *param_1)
                           0x401);
       if (iVar2 != 0) {
         freeaddrinfo(local_478);
-        lua_pushnil(param_1);
+        lua_pushnil(L);
         pcVar3 = socket_gaistrerror(iVar2);
-        lua_pushstring(param_1,pcVar3);
+        lua_pushstring(L,pcVar3);
         return 2;
       }
-      lua_pushnumber(param_1,(double)iVar5);
-      lua_createtable(param_1,0,0);
+      lua_pushnumber(L,(double)iVar4);
+      lua_createtable(L,0,0);
       iVar2 = *(int *)(lVar1 + 4);
       if (iVar2 == 0) {
         pcVar3 = "unspec";
-        uVar4 = 6;
+        len = 6;
       }
       else if (iVar2 == 2) {
         pcVar3 = "inet";
-        uVar4 = 4;
+        len = 4;
       }
       else if (iVar2 == 0x17) {
         pcVar3 = "inet6";
-        uVar4 = 5;
+        len = 5;
       }
       else {
         pcVar3 = "unknown";
-        uVar4 = 7;
+        len = 7;
       }
-      lua_pushlstring(param_1,"family",6);
-      lua_pushlstring(param_1,pcVar3,uVar4);
-      lua_settable(param_1,-3);
-      lua_pushlstring(param_1,"addr",4);
-      lua_pushstring(param_1,local_438);
-      lua_settable(param_1,-3);
-      lua_settable(param_1,-3);
-      iVar5 = iVar5 + 1;
+      lua_pushlstring(L,"family",6);
+      lua_pushlstring(L,pcVar3,len);
+      lua_settable(L,-3);
+      lua_pushlstring(L,"addr",4);
+      lua_pushstring(L,local_438);
+      lua_settable(L,-3);
+      lua_settable(L,-3);
+      iVar4 = iVar4 + 1;
     }
     freeaddrinfo(local_478);
-    iVar5 = 1;
+    iVar4 = 1;
   }
   else {
-    lua_pushnil(param_1);
+    lua_pushnil(L);
     pcVar3 = socket_gaistrerror(iVar2);
-    lua_pushstring(param_1,pcVar3);
-    iVar5 = 2;
+    lua_pushstring(L,pcVar3);
+    iVar4 = 2;
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -278,12 +278,12 @@ int __cdecl inet_global_getaddrinfo(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl inet_global_gethostname(lua_State *param_1)
+int __cdecl inet_global_gethostname(lua_State *L)
 
 {
   int iVar1;
   int *piVar2;
-  char *pcVar3;
+  char *str;
   undefined1 auStack_148 [32];
   char local_128 [256];
   undefined1 local_28;
@@ -293,14 +293,14 @@ int __cdecl inet_global_gethostname(lua_State *param_1)
   local_28 = 0;
   iVar1 = Ordinal_57(local_128,0x100);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
+    lua_pushnil(L);
     piVar2 = _errno();
-    pcVar3 = socket_strerror(*piVar2);
-    lua_pushstring(param_1,pcVar3);
+    str = socket_strerror(*piVar2);
+    lua_pushstring(L,str);
     iVar1 = 2;
   }
   else {
-    lua_pushstring(param_1,local_128);
+    lua_pushstring(L,local_128);
     iVar1 = 1;
   }
   return iVar1;
@@ -312,14 +312,14 @@ int __cdecl inet_global_gethostname(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl inet_meth_getpeername(lua_State *param_1,ulong64 *param_2,int param_3)
+int __cdecl inet_meth_getpeername(lua_State *L,ulong64 *ps,int family)
 
 {
   int iVar1;
   long lVar2;
   int *piVar3;
   char *pcVar4;
-  ulong64 uVar5;
+  ulong64 len;
   undefined1 auStack_148 [32];
   char *local_128;
   undefined4 local_120;
@@ -332,45 +332,45 @@ int __cdecl inet_meth_getpeername(lua_State *param_1,ulong64 *param_2,int param_
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   local_108[0] = 0x80;
-  iVar1 = Ordinal_5(*param_2,local_f8,local_108);
+  iVar1 = Ordinal_5(*ps,local_f8,local_108);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
+    lua_pushnil(L);
     piVar3 = _errno();
     pcVar4 = socket_strerror(*piVar3);
-    lua_pushstring(param_1,pcVar4);
+    lua_pushstring(L,pcVar4);
     iVar1 = 2;
   }
   else {
     local_128 = local_78;
     local_118 = 10;
-    uVar5 = 6;
+    len = 6;
     local_120 = 6;
     iVar1 = getnameinfo(local_f8,local_108[0],local_68,0x41);
     if (iVar1 == 0) {
-      lua_pushstring(param_1,local_68);
+      lua_pushstring(L,local_68);
       lVar2 = strtol(local_78,(char **)0x0,10);
-      lua_pushinteger(param_1,(longlong)lVar2);
-      if (param_3 == 0) {
+      lua_pushinteger(L,(longlong)lVar2);
+      if (family == 0) {
         pcVar4 = "unspec";
       }
-      else if (param_3 == 2) {
+      else if (family == 2) {
         pcVar4 = "inet";
-        uVar5 = 4;
+        len = 4;
       }
-      else if (param_3 == 0x17) {
+      else if (family == 0x17) {
         pcVar4 = "inet6";
-        uVar5 = 5;
+        len = 5;
       }
       else {
         pcVar4 = "unknown";
-        uVar5 = 7;
+        len = 7;
       }
-      lua_pushlstring(param_1,pcVar4,uVar5);
+      lua_pushlstring(L,pcVar4,len);
       iVar1 = 3;
     }
     else {
-      lua_pushnil(param_1);
-      lua_pushstring(param_1,"luasocket: inet_meth_getpeername error.");
+      lua_pushnil(L);
+      lua_pushstring(L,"luasocket: inet_meth_getpeername error.");
       iVar1 = 2;
     }
   }
@@ -383,13 +383,13 @@ int __cdecl inet_meth_getpeername(lua_State *param_1,ulong64 *param_2,int param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl inet_meth_getsockname(lua_State *param_1,ulong64 *param_2,int param_3)
+int __cdecl inet_meth_getsockname(lua_State *L,ulong64 *ps,int family)
 
 {
   int iVar1;
   int *piVar2;
   char *pcVar3;
-  ulong64 uVar4;
+  ulong64 len;
   undefined1 auStack_148 [32];
   char *local_128;
   undefined4 local_120;
@@ -402,44 +402,44 @@ int __cdecl inet_meth_getsockname(lua_State *param_1,ulong64 *param_2,int param_
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   local_108[0] = 0x80;
-  iVar1 = Ordinal_6(*param_2,local_f8,local_108);
+  iVar1 = Ordinal_6(*ps,local_f8,local_108);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
+    lua_pushnil(L);
     piVar2 = _errno();
     pcVar3 = socket_strerror(*piVar2);
-    lua_pushstring(param_1,pcVar3);
+    lua_pushstring(L,pcVar3);
     iVar1 = 2;
   }
   else {
     local_128 = local_78;
     local_118 = 10;
-    uVar4 = 6;
+    len = 6;
     local_120 = 6;
     iVar1 = getnameinfo(local_f8,local_108[0],local_68,0x41);
     if (iVar1 == 0) {
-      lua_pushstring(param_1,local_68);
-      lua_pushstring(param_1,local_78);
-      if (param_3 == 0) {
+      lua_pushstring(L,local_68);
+      lua_pushstring(L,local_78);
+      if (family == 0) {
         pcVar3 = "unspec";
       }
-      else if (param_3 == 2) {
+      else if (family == 2) {
         pcVar3 = "inet";
-        uVar4 = 4;
+        len = 4;
       }
-      else if (param_3 == 0x17) {
+      else if (family == 0x17) {
         pcVar3 = "inet6";
-        uVar4 = 5;
+        len = 5;
       }
       else {
         pcVar3 = "unknown";
-        uVar4 = 7;
+        len = 7;
       }
-      lua_pushlstring(param_1,pcVar3,uVar4);
+      lua_pushlstring(L,pcVar3,len);
       iVar1 = 3;
     }
     else {
-      lua_pushnil(param_1);
-      lua_pushstring(param_1,"luasocket: inet_meth_getsockname error.");
+      lua_pushnil(L);
+      lua_pushstring(L,"luasocket: inet_meth_getsockname error.");
       iVar1 = 2;
     }
   }
@@ -449,73 +449,73 @@ int __cdecl inet_meth_getsockname(lua_State *param_1,ulong64 *param_2,int param_
 
 // 1438A5E40  inet_pushresolved  (<external>/workspace/iw8/code_source/external/luasocket/src/inet.c:373)
 
-void __cdecl inet_pushresolved(lua_State *param_1,hostent *param_2)
+void __cdecl inet_pushresolved(lua_State *L,hostent *hp)
 
 {
   char **ppcVar1;
-  int iVar2;
-  char *pcVar3;
+  int idx;
+  char *pcVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
   
-  lua_createtable(param_1,0,0);
-  iVar2 = lua_gettop(param_1);
-  lua_pushstring(param_1,"name");
-  lua_pushstring(param_1,param_2->h_name);
-  lua_settable(param_1,iVar2);
-  lua_pushstring(param_1,"ip");
-  lua_pushstring(param_1,"alias");
-  ppcVar1 = param_2->h_aliases;
+  lua_createtable(L,0,0);
+  idx = lua_gettop(L);
+  lua_pushstring(L,"name");
+  lua_pushstring(L,hp->h_name);
+  lua_settable(L,idx);
+  lua_pushstring(L,"ip");
+  lua_pushstring(L,"alias");
+  ppcVar1 = hp->h_aliases;
+  iVar3 = 1;
   iVar4 = 1;
-  iVar5 = 1;
-  lua_createtable(param_1,0,0);
+  lua_createtable(L,0,0);
   if (ppcVar1 != (char **)0x0) {
-    pcVar3 = *ppcVar1;
-    while (pcVar3 != (char *)0x0) {
-      lua_pushnumber(param_1,(double)iVar5);
-      lua_pushstring(param_1,*ppcVar1);
-      lua_settable(param_1,-3);
-      iVar5 = iVar5 + 1;
-      ppcVar1 = ppcVar1 + 1;
-      pcVar3 = *ppcVar1;
-    }
-  }
-  lua_settable(param_1,iVar2);
-  lua_createtable(param_1,0,0);
-  ppcVar1 = param_2->h_addr_list;
-  if (ppcVar1 != (char **)0x0) {
-    pcVar3 = *ppcVar1;
-    while (pcVar3 != (char *)0x0) {
-      lua_pushnumber(param_1,(double)iVar4);
-      pcVar3 = (char *)Ordinal_12(*(undefined4 *)*ppcVar1);
-      lua_pushstring(param_1,pcVar3);
-      lua_settable(param_1,-3);
+    pcVar2 = *ppcVar1;
+    while (pcVar2 != (char *)0x0) {
+      lua_pushnumber(L,(double)iVar4);
+      lua_pushstring(L,*ppcVar1);
+      lua_settable(L,-3);
       iVar4 = iVar4 + 1;
       ppcVar1 = ppcVar1 + 1;
-      pcVar3 = *ppcVar1;
+      pcVar2 = *ppcVar1;
     }
   }
-  lua_settable(param_1,iVar2);
+  lua_settable(L,idx);
+  lua_createtable(L,0,0);
+  ppcVar1 = hp->h_addr_list;
+  if (ppcVar1 != (char **)0x0) {
+    pcVar2 = *ppcVar1;
+    while (pcVar2 != (char *)0x0) {
+      lua_pushnumber(L,(double)iVar3);
+      pcVar2 = (char *)Ordinal_12(*(undefined4 *)*ppcVar1);
+      lua_pushstring(L,pcVar2);
+      lua_settable(L,-3);
+      iVar3 = iVar3 + 1;
+      ppcVar1 = ppcVar1 + 1;
+      pcVar2 = *ppcVar1;
+    }
+  }
+  lua_settable(L,idx);
   return;
 }
 
 
 // 1438A6460  inet_trycreate  (<external>/workspace/iw8/code_source/external/luasocket/src/inet.c:415)
 
-char * __cdecl inet_trycreate(ulong64 *param_1,int param_2,int param_3,int param_4)
+char * __cdecl inet_trycreate(ulong64 *ps,int family,int type,int protocol)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int err;
+  char *pcVar1;
   undefined4 local_18 [4];
   
-  iVar1 = socket_create(param_1,param_2,param_3,param_4);
-  pcVar2 = socket_strerror(iVar1);
-  if ((pcVar2 == (char *)0x0) && (param_2 == 0x17)) {
+  err = socket_create(ps,family,type,protocol);
+  pcVar1 = socket_strerror(err);
+  if ((pcVar1 == (char *)0x0) && (family == 0x17)) {
     local_18[0] = 1;
-    Ordinal_21(*param_1,0x29,0x1b,local_18,4);
+    Ordinal_21(*ps,0x29,0x1b,local_18,4);
   }
-  return pcVar2;
+  return pcVar1;
 }
 
 
@@ -524,12 +524,12 @@ char * __cdecl inet_trycreate(ulong64 *param_1,int param_2,int param_3,int param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl inet_trydisconnect(ulong64 *param_1,int param_2,t_timeout_ *param_3)
+char * __cdecl inet_trydisconnect(ulong64 *ps,int family,t_timeout_ *tm)
 
 {
   char *pcVar1;
-  sockaddr *psVar2;
-  int iVar3;
+  sockaddr *addr;
+  int iVar2;
   undefined1 auStack_68 [32];
   sockaddr local_48;
   sockaddr local_38;
@@ -538,15 +538,15 @@ char * __cdecl inet_trydisconnect(ulong64 *param_1,int param_2,t_timeout_ *param
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  if (param_2 == 2) {
-    iVar3 = 0x10;
-    psVar2 = &local_48;
+  if (family == 2) {
+    iVar2 = 0x10;
+    addr = &local_48;
   }
   else {
-    if (param_2 != 0x17) {
+    if (family != 0x17) {
       return (char *)0x0;
     }
-    psVar2 = &local_38;
+    addr = &local_38;
     local_38.sa_data[6] = '\0';
     local_38.sa_data[7] = '\0';
     local_38.sa_data[8] = '\0';
@@ -560,7 +560,7 @@ char * __cdecl inet_trydisconnect(ulong64 *param_1,int param_2,t_timeout_ *param
     local_38.sa_data[1] = '\0';
     local_38.sa_data[2] = '\0';
     local_38.sa_data[3] = '\0';
-    iVar3 = 0x1c;
+    iVar2 = 0x1c;
     local_38.sa_data[4] = '\0';
     local_38.sa_data[5] = '\0';
     local_20 = 0;
@@ -581,8 +581,8 @@ char * __cdecl inet_trydisconnect(ulong64 *param_1,int param_2,t_timeout_ *param
   local_48.sa_data[3] = '\0';
   local_48.sa_data[4] = '\0';
   local_48.sa_data[5] = '\0';
-  iVar3 = socket_connect(param_1,psVar2,iVar3,param_3);
-  pcVar1 = socket_strerror(iVar3);
+  iVar2 = socket_connect(ps,addr,iVar2,tm);
+  pcVar1 = socket_strerror(iVar2);
   return pcVar1;
 }
 
@@ -590,64 +590,63 @@ char * __cdecl inet_trydisconnect(ulong64 *param_1,int param_2,t_timeout_ *param
 // 1438A6260  inet_tryconnect  (<external>/workspace/iw8/code_source/external/luasocket/src/inet.c:461)
 
 char * __cdecl
-inet_tryconnect(ulong64 *param_1,int *param_2,char *param_3,char *param_4,t_timeout_ *param_5,
-               addrinfo *param_6)
+inet_tryconnect(ulong64 *ps,int *family,char *address,char *serv,t_timeout_ *tm,
+               addrinfo *connecthints)
 
 {
   int iVar1;
-  int iVar2;
-  char *pcVar3;
-  longlong lVar4;
-  int iVar5;
-  double dVar6;
+  int err;
+  char *pcVar2;
+  longlong lVar3;
+  int iVar4;
+  double dVar5;
   undefined4 local_res10 [2];
   longlong local_48 [4];
   
-  iVar5 = *param_2;
+  iVar4 = *family;
   local_48[0] = 0;
-  iVar1 = getaddrinfo(param_3,param_4,param_6,local_48);
-  pcVar3 = socket_gaistrerror(iVar1);
-  if (pcVar3 == (char *)0x0) {
+  iVar1 = getaddrinfo(address,serv,connecthints,local_48);
+  pcVar2 = socket_gaistrerror(iVar1);
+  if (pcVar2 == (char *)0x0) {
     if (local_48[0] != 0) {
-      dVar6 = 0.0;
-      lVar4 = local_48[0];
+      dVar5 = 0.0;
+      lVar3 = local_48[0];
       do {
-        timeout_markstart(param_5);
-        if ((iVar5 == *(int *)(lVar4 + 4)) && (*param_1 != 0xffffffffffffffff)) {
+        timeout_markstart(tm);
+        if ((iVar4 == *(int *)(lVar3 + 4)) && (*ps != 0xffffffffffffffff)) {
 LAB_1438a6386:
-          iVar1 = socket_connect(param_1,*(sockaddr **)(lVar4 + 0x20),*(int *)(lVar4 + 0x10),param_5
-                                );
-          pcVar3 = socket_strerror(iVar1);
-          if ((pcVar3 == (char *)0x0) || (dVar6 == param_5->block)) {
-            *param_2 = iVar5;
+          iVar1 = socket_connect(ps,*(sockaddr **)(lVar3 + 0x20),*(int *)(lVar3 + 0x10),tm);
+          pcVar2 = socket_strerror(iVar1);
+          if ((pcVar2 == (char *)0x0) || (dVar5 == tm->block)) {
+            *family = iVar4;
             break;
           }
         }
         else {
-          socket_destroy(param_1);
-          iVar1 = *(int *)(lVar4 + 4);
-          iVar2 = socket_create(param_1,iVar1,*(int *)(lVar4 + 8),*(int *)(lVar4 + 0xc));
-          pcVar3 = socket_strerror(iVar2);
-          if ((pcVar3 == (char *)0x0) && (iVar1 == 0x17)) {
+          socket_destroy(ps);
+          iVar1 = *(int *)(lVar3 + 4);
+          err = socket_create(ps,iVar1,*(int *)(lVar3 + 8),*(int *)(lVar3 + 0xc));
+          pcVar2 = socket_strerror(err);
+          if ((pcVar2 == (char *)0x0) && (iVar1 == 0x17)) {
             local_res10[0] = 1;
-            Ordinal_21(*param_1,0x29,0x1b,local_res10,4);
+            Ordinal_21(*ps,0x29,0x1b,local_res10,4);
           }
-          if (pcVar3 == (char *)0x0) {
-            iVar5 = *(int *)(lVar4 + 4);
-            socket_setnonblocking(param_1);
+          if (pcVar2 == (char *)0x0) {
+            iVar4 = *(int *)(lVar3 + 4);
+            socket_setnonblocking(ps);
             goto LAB_1438a6386;
           }
         }
-        lVar4 = *(longlong *)(lVar4 + 0x28);
-      } while (lVar4 != 0);
+        lVar3 = *(longlong *)(lVar3 + 0x28);
+      } while (lVar3 != 0);
     }
     freeaddrinfo(local_48[0]);
   }
   else if (local_48[0] != 0) {
     freeaddrinfo();
-    return pcVar3;
+    return pcVar2;
   }
-  return pcVar3;
+  return pcVar2;
 }
 
 
@@ -656,88 +655,87 @@ LAB_1438a6386:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl inet_tryaccept(ulong64 *param_1,int param_2,ulong64 *param_3,t_timeout_ *param_4)
+char * __cdecl inet_tryaccept(ulong64 *server,int family,ulong64 *client,t_timeout_ *tm)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int err;
+  char *pcVar1;
   undefined1 auStackY_d8 [32];
   int local_a8 [4];
   sockaddr local_98 [8];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_2 == 2) {
+  if (family == 2) {
     local_a8[0] = 0x10;
   }
   else {
     local_a8[0] = 0x1c;
-    if (param_2 != 0x17) {
+    if (family != 0x17) {
       local_a8[0] = 0x80;
     }
   }
-  iVar1 = socket_accept(param_1,param_3,local_98,local_a8,param_4);
-  pcVar2 = socket_strerror(iVar1);
-  return pcVar2;
+  err = socket_accept(server,client,local_98,local_a8,tm);
+  pcVar1 = socket_strerror(err);
+  return pcVar1;
 }
 
 
 // 1438A6090  inet_trybind  (<external>/workspace/iw8/code_source/external/luasocket/src/inet.c:586)
 
-char * __cdecl
-inet_trybind(ulong64 *param_1,int *param_2,char *param_3,char *param_4,addrinfo *param_5)
+char * __cdecl inet_trybind(ulong64 *ps,int *family,char *address,char *serv,addrinfo *bindhints)
 
 {
   longlong lVar1;
   int iVar2;
-  int iVar3;
+  int err;
+  char *pcVar3;
   char *pcVar4;
-  char *pcVar5;
-  int iVar6;
-  uint uVar7;
+  int iVar5;
+  uint uVar6;
   undefined4 local_res10 [4];
   longlong local_res20;
   
-  iVar6 = *param_2;
+  iVar5 = *family;
   local_res20 = 0;
-  pcVar4 = "0";
-  if (param_4 != (char *)0x0) {
-    pcVar4 = param_4;
+  pcVar3 = "0";
+  if (serv != (char *)0x0) {
+    pcVar3 = serv;
   }
-  uVar7 = (byte)*param_3 - 0x2a;
-  if (uVar7 == 0) {
-    uVar7 = (uint)(byte)param_3[1];
+  uVar6 = (byte)*address - 0x2a;
+  if (uVar6 == 0) {
+    uVar6 = (uint)(byte)address[1];
   }
-  pcVar5 = (char *)0x0;
-  if (uVar7 != 0) {
-    pcVar5 = param_3;
+  pcVar4 = (char *)0x0;
+  if (uVar6 != 0) {
+    pcVar4 = address;
   }
-  iVar2 = getaddrinfo(pcVar5,pcVar4,param_5,&local_res20);
-  pcVar4 = socket_gaistrerror(iVar2);
+  iVar2 = getaddrinfo(pcVar4,pcVar3,bindhints,&local_res20);
+  pcVar3 = socket_gaistrerror(iVar2);
   lVar1 = local_res20;
-  if (pcVar4 == (char *)0x0) {
+  if (pcVar3 == (char *)0x0) {
     for (; lVar1 != 0; lVar1 = *(longlong *)(lVar1 + 0x28)) {
-      if ((iVar6 == *(int *)(lVar1 + 4)) && (*param_1 != 0xffffffffffffffff)) {
+      if ((iVar5 == *(int *)(lVar1 + 4)) && (*ps != 0xffffffffffffffff)) {
 LAB_1438a61a4:
-        iVar2 = socket_bind(param_1,*(sockaddr **)(lVar1 + 0x20),*(int *)(lVar1 + 0x10));
-        pcVar4 = socket_strerror(iVar2);
-        if (pcVar4 == (char *)0x0) {
-          *param_2 = iVar6;
-          socket_setnonblocking(param_1);
+        iVar2 = socket_bind(ps,*(sockaddr **)(lVar1 + 0x20),*(int *)(lVar1 + 0x10));
+        pcVar3 = socket_strerror(iVar2);
+        if (pcVar3 == (char *)0x0) {
+          *family = iVar5;
+          socket_setnonblocking(ps);
           break;
         }
       }
       else {
-        socket_destroy(param_1);
+        socket_destroy(ps);
         iVar2 = *(int *)(lVar1 + 4);
-        iVar3 = socket_create(param_1,iVar2,*(int *)(lVar1 + 8),*(int *)(lVar1 + 0xc));
-        pcVar4 = socket_strerror(iVar3);
-        if ((pcVar4 == (char *)0x0) && (iVar2 == 0x17)) {
+        err = socket_create(ps,iVar2,*(int *)(lVar1 + 8),*(int *)(lVar1 + 0xc));
+        pcVar3 = socket_strerror(err);
+        if ((pcVar3 == (char *)0x0) && (iVar2 == 0x17)) {
           local_res10[0] = 1;
-          Ordinal_21(*param_1,0x29,0x1b,local_res10,4);
+          Ordinal_21(*ps,0x29,0x1b,local_res10,4);
         }
-        if (pcVar4 == (char *)0x0) {
-          iVar6 = *(int *)(lVar1 + 4);
+        if (pcVar3 == (char *)0x0) {
+          iVar5 = *(int *)(lVar1 + 4);
           goto LAB_1438a61a4;
         }
       }
@@ -746,9 +744,9 @@ LAB_1438a61a4:
   }
   else if (local_res20 != 0) {
     freeaddrinfo();
-    return pcVar4;
+    return pcVar3;
   }
-  return pcVar4;
+  return pcVar3;
 }
 
 
@@ -762,10 +760,10 @@ LAB_1438a61a4:
 /* WARNING: Removing unreachable block (ram,0x0001438a584d) */
 /* WARNING: Removing unreachable block (ram,0x0001438a5865) */
 
-int __cdecl inet_aton(char *param_1,in_addr *param_2)
+int __cdecl inet_aton(char *cp,in_addr *inp)
 
 {
-  sscanf(param_1,"%u.%u.%u.%u%n");
+  sscanf(cp,"%u.%u.%u.%u%n");
   return 0;
 }
 

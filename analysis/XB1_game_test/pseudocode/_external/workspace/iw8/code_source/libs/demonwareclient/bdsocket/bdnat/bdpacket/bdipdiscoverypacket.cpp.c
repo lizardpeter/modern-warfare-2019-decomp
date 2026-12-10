@@ -14,11 +14,11 @@ bdIPDiscoveryPacket * __thiscall bdIPDiscoveryPacket::bdIPDiscoveryPacket(bdIPDi
 // 14376FB10  bdIPDiscoveryPacket  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdnat/bdpacket/bdipdiscoverypacket.cpp:20)
 
 bdIPDiscoveryPacket * __thiscall
-bdIPDiscoveryPacket::bdIPDiscoveryPacket(bdIPDiscoveryPacket *this,ushort param_1)
+bdIPDiscoveryPacket::bdIPDiscoveryPacket(bdIPDiscoveryPacket *this,ushort version)
 
 {
   this->m_type = '\x1e';
-  this->m_protocolVersion = param_1;
+  this->m_protocolVersion = version;
   return this;
 }
 
@@ -27,16 +27,16 @@ bdIPDiscoveryPacket::bdIPDiscoveryPacket(bdIPDiscoveryPacket *this,ushort param_
 
 bool __thiscall
 bdIPDiscoveryPacket::serialize
-          (bdIPDiscoveryPacket *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdIPDiscoveryPacket *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar2 = param_3 + 1;
-  *param_4 = uVar2;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+  uVar2 = offset + 1;
+  *newOffset = uVar2;
+  if ((size < uVar2) && (data != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -45,14 +45,14 @@ bdIPDiscoveryPacket::serialize
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
 LAB_14376fdb3:
-    if (param_2 < uVar2) goto LAB_14376fdb7;
+    if (size < uVar2) goto LAB_14376fdb7;
 LAB_14376fdbc:
-    uVar2 = *param_4;
+    uVar2 = *newOffset;
     uVar3 = uVar2 + 2;
-    *param_4 = uVar3;
-    if ((param_2 < uVar3) && (param_1 != (void *)0x0)) {
+    *newOffset = uVar3;
+    if ((size < uVar3) && (data != (void *)0x0)) {
       bVar1 = false;
     }
     else {
@@ -61,29 +61,29 @@ LAB_14376fdbc:
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (data == (void *)0x0) {
 LAB_14376fe1e:
-      if (param_2 < uVar3) goto LAB_14376fe22;
+      if (size < uVar3) goto LAB_14376fe22;
     }
     else {
-      if (uVar3 <= param_2) {
-        *(ushort *)((longlong)param_1 + (ulonglong)uVar2) = this->m_protocolVersion;
+      if (uVar3 <= size) {
+        *(ushort *)((longlong)data + (ulonglong)uVar2) = this->m_protocolVersion;
         goto LAB_14376fe1e;
       }
 LAB_14376fe22:
-      if (param_1 != (void *)0x0) goto LAB_14376fe27;
+      if (data != (void *)0x0) goto LAB_14376fe27;
     }
     bVar1 = true;
   }
   else {
-    if (uVar2 <= param_2) {
-      *(uchar *)((longlong)param_1 + (ulonglong)param_3) = this->m_type;
+    if (uVar2 <= size) {
+      *(uchar *)((longlong)data + (ulonglong)offset) = this->m_type;
       goto LAB_14376fdb3;
     }
 LAB_14376fdb7:
-    if (param_1 == (void *)0x0) goto LAB_14376fdbc;
+    if (data == (void *)0x0) goto LAB_14376fdbc;
 LAB_14376fe27:
-    *param_4 = param_3;
+    *newOffset = offset;
     bVar1 = false;
   }
   return bVar1;
@@ -94,27 +94,27 @@ LAB_14376fe27:
 
 bool __thiscall
 bdIPDiscoveryPacket::deserialize
-          (bdIPDiscoveryPacket *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdIPDiscoveryPacket *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint uVar2;
   
-  uVar2 = param_3 + 1;
-  *param_4 = uVar2;
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar2) {
+  uVar2 = offset + 1;
+  *newOffset = uVar2;
+  if (data != (void *)0x0) {
+    if (size < uVar2) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      this->m_type = *(uchar *)((longlong)param_1 + (ulonglong)param_3);
+      this->m_type = *(uchar *)((longlong)data + (ulonglong)offset);
     }
   }
-  if (((param_2 < uVar2) && (param_1 != (void *)0x0)) ||
+  if (((size < uVar2) && (data != (void *)0x0)) ||
      (bVar1 = bdBytePacker::removeBasicType<unsigned_short>
-                        (param_1,param_2,*param_4,param_4,&this->m_protocolVersion), !bVar1)) {
+                        (data,size,*newOffset,newOffset,&this->m_protocolVersion), !bVar1)) {
     bVar1 = false;
   }
   else {
@@ -122,22 +122,22 @@ bdIPDiscoveryPacket::deserialize
   }
   if (1 < (ushort)(this->m_protocolVersion - 2)) {
     if (((bVar1 == false) ||
-        (bVar1 = bdBytePacker::rewindBytes(param_1,param_2,*param_4,param_4,2), !bVar1)) ||
-       ((bVar1 = bdBytePacker::skipBytes(param_1,param_2,*param_4,param_4,1), !bVar1 ||
+        (bVar1 = bdBytePacker::rewindBytes(data,size,*newOffset,newOffset,2), !bVar1)) ||
+       ((bVar1 = bdBytePacker::skipBytes(data,size,*newOffset,newOffset,1), !bVar1 ||
         (bVar1 = bdBytePacker::removeBasicType<unsigned_short>
-                           (param_1,param_2,*param_4,param_4,&this->m_protocolVersion), !bVar1)))) {
+                           (data,size,*newOffset,newOffset,&this->m_protocolVersion), !bVar1)))) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
     if (this->m_protocolVersion != 1) {
-      *param_4 = param_3;
+      *newOffset = offset;
       return false;
     }
   }
   if (bVar1 == false) {
-    *param_4 = param_3;
+    *newOffset = offset;
   }
   return bVar1;
 }

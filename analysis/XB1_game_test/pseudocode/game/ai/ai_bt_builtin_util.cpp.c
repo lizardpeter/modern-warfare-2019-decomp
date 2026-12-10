@@ -53,23 +53,24 @@ void __cdecl _dynamic_initializer_for__s_BTInstanceDataPool__(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-gentity_s * __cdecl BT_Builtin_GetEntParam(BehaviorTree *param_1,int param_2,int param_3)
+gentity_s * __cdecl BT_Builtin_GetEntParam(BehaviorTree *pTree,int taskID,int paramsID)
 
 {
-  int iVar1;
-  uint uVar2;
-  scrContext_t *psVar3;
-  gentity_s *pgVar4;
+  int handle;
+  uint handle_00;
+  scrContext_t *scrContext;
+  gentity_s *pgVar1;
   scr_entref_t local_res20;
   
-  iVar1 = AI_BT_GetFunction(param_1,param_3);
-  psVar3 = ScriptContext_Server();
-  Scr_AddInt(psVar3,param_2);
-  uVar2 = Scr_ExecThreadWithReturnValue
-                    (psVar3,iVar1,1,Scr_ExecThreadCallback_EntRef,(void *)0x0,&local_res20);
-  Scr_FreeThread(psVar3,uVar2);
-  pgVar4 = GetEntity(local_res20);
-  return pgVar4;
+  handle = AI_BT_GetFunction(pTree,paramsID);
+  scrContext = ScriptContext_Server();
+  Scr_AddInt(scrContext,taskID);
+  handle_00 = Scr_ExecThreadWithReturnValue
+                        (scrContext,handle,1,Scr_ExecThreadCallback_EntRef,(void *)0x0,&local_res20)
+  ;
+  Scr_FreeThread(scrContext,handle_00);
+  pgVar1 = GetEntity(local_res20);
+  return pgVar1;
 }
 
 
@@ -97,20 +98,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-float __cdecl BT_Builtin_GetFloatParam(BehaviorTree *param_1,int param_2,int param_3)
+float __cdecl BT_Builtin_GetFloatParam(BehaviorTree *pTree,int taskID,int paramsID)
 
 {
-  int iVar1;
-  uint uVar2;
-  scrContext_t *psVar3;
+  int handle;
+  uint handle_00;
+  scrContext_t *scrContext;
   float local_res20 [2];
   
-  iVar1 = AI_BT_GetFunction(param_1,param_3);
-  psVar3 = ScriptContext_Server();
-  Scr_AddInt(psVar3,param_2);
-  uVar2 = Scr_ExecThreadWithReturnValue
-                    (psVar3,iVar1,1,Scr_ExecThreadCallback_Float,(void *)0x0,local_res20);
-  Scr_FreeThread(psVar3,uVar2);
+  handle = AI_BT_GetFunction(pTree,paramsID);
+  scrContext = ScriptContext_Server();
+  Scr_AddInt(scrContext,taskID);
+  handle_00 = Scr_ExecThreadWithReturnValue
+                        (scrContext,handle,1,Scr_ExecThreadCallback_Float,(void *)0x0,local_res20);
+  Scr_FreeThread(scrContext,handle_00);
   return local_res20[0];
 }
 
@@ -125,20 +126,21 @@ float __cdecl BT_Builtin_GetFloatParam(BehaviorTree *param_1,int param_2,int par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl BT_Builtin_GetBoolParam(BehaviorTree *param_1,int param_2,int param_3)
+bool __cdecl BT_Builtin_GetBoolParam(BehaviorTree *pTree,int taskID,int paramsID)
 
 {
-  int iVar1;
-  uint uVar2;
-  scrContext_t *psVar3;
+  int handle;
+  uint handle_00;
+  scrContext_t *scrContext;
   int local_res20 [2];
   
-  iVar1 = AI_BT_GetFunction(param_1,param_3);
-  psVar3 = ScriptContext_Server();
-  Scr_AddInt(psVar3,param_2);
-  uVar2 = Scr_ExecThreadWithReturnValue
-                    (psVar3,iVar1,1,Scr_ExecThreadCallback_Unsigned,(void *)0x0,local_res20);
-  Scr_FreeThread(psVar3,uVar2);
+  handle = AI_BT_GetFunction(pTree,paramsID);
+  scrContext = ScriptContext_Server();
+  Scr_AddInt(scrContext,taskID);
+  handle_00 = Scr_ExecThreadWithReturnValue
+                        (scrContext,handle,1,Scr_ExecThreadCallback_Unsigned,(void *)0x0,local_res20
+                        );
+  Scr_FreeThread(scrContext,handle_00);
   return local_res20[0] != 0;
 }
 
@@ -162,47 +164,48 @@ bool __cdecl BT_Builtin_GetBoolParam(BehaviorTree *param_1,int param_2,int param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-gentity_s * __cdecl BT_GetEnt(int param_1)
+gentity_s * __cdecl BT_GetEnt(int entNum)
 
 {
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_util.cpp",0x40
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  return g_entities + param_1;
+  return g_entities + entNum;
 }
 
 
 // 1409F0BF0  BT_GetInstanceData  (game/ai/ai_bt_builtin_util.cpp:69)
 
-ai_bt_instance_data * __cdecl BT_GetInstanceData(uchar param_1)
+ai_bt_instance_data * __cdecl BT_GetInstanceData(uchar instDataIdx)
 
 {
-  if (param_1 == '\0') {
+  if (instDataIdx == '\0') {
     return (ai_bt_instance_data *)0x0;
   }
-  if (0x3f < (ulonglong)param_1 - 1) {
+  if (0x3f < (ulonglong)instDataIdx - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x166,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
   }
-  return (ai_bt_instance_data *)((longlong)&s_BTInstanceDataPool + ((ulonglong)param_1 - 1) * 0x10);
+  return (ai_bt_instance_data *)
+         ((longlong)&s_BTInstanceDataPool + ((ulonglong)instDataIdx - 1) * 0x10);
 }
 
 
 // 1409F0650  BT_AllocInstanceData  (game/ai/ai_bt_builtin_util.cpp:77)
 // global s_BTInstanceDataPool 14913e480 HighGlobal undefined8 (8)
 
-ai_bt_instance_data * __cdecl BT_AllocInstanceData(uchar *param_1)
+ai_bt_instance_data * __cdecl BT_AllocInstanceData(uchar *pOutInstDataIdx)
 
 {
   undefined8 uVar1;
   longlong lVar2;
   
   uVar1 = s_BTInstanceDataPool._1024_8_;
-  if (param_1 == (uchar *)0x0) {
+  if (pOutInstDataIdx == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_util.cpp",0x4e
                        ,ASSERT_TYPE_ASSERT,"(pOutInstDataIdx)","%s");
@@ -223,7 +226,8 @@ ai_bt_instance_data * __cdecl BT_AllocInstanceData(uchar *param_1)
      ((ulonglong)s_BTInstanceDataPool._1024_8_ < 0x14913e480)) {
     lVar2 = s_BTInstanceDataPool._1024_8_ + -0x14913e080;
     s_BTInstanceDataPool._1024_8_ = *(undefined8 *)s_BTInstanceDataPool._1024_8_;
-    *param_1 = (char)((longlong)(lVar2 + (ulonglong)((uint)(lVar2 >> 0x3f) & 0xf)) >> 4) + '\x01';
+    *pOutInstDataIdx =
+         (char)((longlong)(lVar2 + (ulonglong)((uint)(lVar2 >> 0x3f) & 0xf)) >> 4) + '\x01';
     return (ai_bt_instance_data *)uVar1;
   }
   s_BTInstanceDataPool._1024_8_ = *(undefined8 *)s_BTInstanceDataPool._1024_8_;
@@ -236,14 +240,14 @@ ai_bt_instance_data * __cdecl BT_AllocInstanceData(uchar *param_1)
 // 1409F0A30  BT_FreeInstanceData  (game/ai/ai_bt_builtin_util.cpp:85)
 // global s_BTInstanceDataPool 14913e480 HighGlobal undefined8 (8)
 
-void __cdecl BT_FreeInstanceData(uchar *param_1)
+void __cdecl BT_FreeInstanceData(uchar *pInOutInstDataIdx)
 
 {
   ulonglong uVar1;
   undefined8 *puVar2;
   
-  if (*param_1 != 0) {
-    uVar1 = (ulonglong)*param_1 - 1;
+  if (*pInOutInstDataIdx != 0) {
+    uVar1 = (ulonglong)*pInOutInstDataIdx - 1;
     if (0x3f < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -253,7 +257,7 @@ void __cdecl BT_FreeInstanceData(uchar *param_1)
     if (puVar2 != (undefined8 *)0x0) {
       *puVar2 = s_BTInstanceDataPool._1024_8_;
       s_BTInstanceDataPool._1024_8_ = puVar2;
-      *param_1 = '\0';
+      *pInOutInstDataIdx = '\0';
       return;
     }
   }

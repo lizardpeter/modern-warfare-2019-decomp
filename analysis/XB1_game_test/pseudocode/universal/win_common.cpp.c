@@ -2,15 +2,16 @@
 
 // 1418AF3E0  Sys_GetLastErrorString  (universal/win_common.cpp:55)
 
-void __cdecl Sys_GetLastErrorString(wchar_t *param_1,ulong64 param_2,uint param_3)
+void __cdecl Sys_GetLastErrorString(wchar_t *outErrText,ulong64 errTextBuffCount,uint lastErrCode)
 
 {
   DWORD DVar1;
   
-  DVar1 = FormatMessageW(0x1200,(LPCVOID)0x0,param_3,0x400,param_1,(DWORD)param_2,(va_list *)0x0);
+  DVar1 = FormatMessageW(0x1200,(LPCVOID)0x0,lastErrCode,0x400,outErrText,(DWORD)errTextBuffCount,
+                         (va_list *)0x0);
   if (DVar1 == 0) {
     GetLastError();
-    swprintf_s(param_1,param_2,L"<Failed to get string> 0x%X");
+    swprintf_s(outErrText,errTextBuffCount,L"<Failed to get string> 0x%X");
   }
   return;
 }
@@ -18,16 +19,17 @@ void __cdecl Sys_GetLastErrorString(wchar_t *param_1,ulong64 param_2,uint param_
 
 // 1418AF350  Sys_GetLastErrorString  (universal/win_common.cpp:74)
 
-void __cdecl Sys_GetLastErrorString(wchar_t *param_1,ulong64 param_2)
+void __cdecl Sys_GetLastErrorString(wchar_t *outErrText,ulong64 errTextBuffCount)
 
 {
   DWORD DVar1;
   
   DVar1 = GetLastError();
-  DVar1 = FormatMessageW(0x1200,(LPCVOID)0x0,DVar1,0x400,param_1,(DWORD)param_2,(va_list *)0x0);
+  DVar1 = FormatMessageW(0x1200,(LPCVOID)0x0,DVar1,0x400,outErrText,(DWORD)errTextBuffCount,
+                         (va_list *)0x0);
   if (DVar1 == 0) {
     GetLastError();
-    swprintf_s(param_1,param_2,L"<Failed to get string> 0x%X");
+    swprintf_s(outErrText,errTextBuffCount,L"<Failed to get string> 0x%X");
   }
   return;
 }
@@ -38,7 +40,7 @@ void __cdecl Sys_GetLastErrorString(wchar_t *param_1,ulong64 param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Sys_Isdir(char *param_1)
+int __cdecl Sys_Isdir(char *path)
 
 {
   int iVar1;
@@ -53,7 +55,7 @@ int __cdecl Sys_Isdir(char *param_1)
   local_48[4] = 0;
   local_48[5] = 0;
   local_48[6] = 0;
-  iVar1 = _stat64(param_1,local_48);
+  iVar1 = _stat64(path,local_48);
   if ((iVar1 == 0) && ((local_48[0] & 0x4000000000000000) != 0)) {
     return 1;
   }
@@ -63,13 +65,13 @@ int __cdecl Sys_Isdir(char *param_1)
 
 // 1418AFB70  Sys_Mkdir  (universal/win_common.cpp:102)
 
-int __cdecl Sys_Mkdir(char *param_1)
+int __cdecl Sys_Mkdir(char *path)
 
 {
   int iVar1;
   DWORD DVar2;
   
-  iVar1 = Win_CreateDirectory(param_1,(_SECURITY_ATTRIBUTES *)0x0);
+  iVar1 = Win_CreateDirectory(path,(_SECURITY_ATTRIBUTES *)0x0);
   if (iVar1 == 0) {
     DVar2 = GetLastError();
     if (DVar2 != 0xb7) {
@@ -103,7 +105,7 @@ char * __cdecl Sys_GetHddPath(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Sys_RemoveDirTree(char *param_1)
+int __cdecl Sys_RemoveDirTree(char *path)
 
 {
   bool bVar1;
@@ -124,8 +126,8 @@ int __cdecl Sys_RemoveDirTree(char *param_1)
   do {
     lVar4 = lVar2;
     lVar2 = lVar4 + 1;
-  } while (param_1[lVar4 + 1] != '\0');
-  if ((param_1[lVar4] == '\\') || (param_1[lVar4] == '/')) {
+  } while (path[lVar4 + 1] != '\0');
+  if ((path[lVar4] == '\\') || (path[lVar4] == '/')) {
     bVar1 = true;
   }
   else {
@@ -167,7 +169,7 @@ int __cdecl Sys_RemoveDirTree(char *param_1)
       return 0;
     }
   }
-  iVar3 = _rmdir(param_1);
+  iVar3 = _rmdir(path);
   if (iVar3 == -1) {
     return 0;
   }
@@ -264,24 +266,25 @@ char * __cdecl Sys_DefaultInstallPath(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char ** __cdecl Sys_ListFiles(char *param_1,char *param_2,char *param_3,int *param_4,int param_5)
+char ** __cdecl
+Sys_ListFiles(char *directory,char *extension,char *filter,int *numfiles,int wantsubs)
 
 {
   bool bVar1;
-  HunkUser *pHVar2;
-  void *pvVar3;
-  char *pcVar4;
-  undefined8 *puVar5;
-  char **ppcVar6;
-  ulonglong uVar7;
-  char **ppcVar8;
-  longlong lVar9;
-  char *pcVar10;
-  ulonglong uVar11;
-  char **ppcVar12;
+  HunkUser *user;
+  void *pvVar2;
+  char *pcVar3;
+  undefined8 *puVar4;
+  char **ppcVar5;
+  ulonglong uVar6;
+  char **ppcVar7;
+  longlong lVar8;
+  char *pcVar9;
+  ulonglong uVar10;
+  char **ppcVar11;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  uint uVar16;
+  uint uVar15;
   undefined1 auStack_638 [32];
   char *local_618;
   uint *local_608;
@@ -294,57 +297,57 @@ char ** __cdecl Sys_ListFiles(char *param_1,char *param_2,char *param_3,int *par
   char local_258 [256];
   char local_158 [256];
   ulonglong local_58;
-  char **ppcVar15;
+  char **ppcVar14;
   
   local_5f8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStack_638;
-  local_608 = (uint *)param_4;
-  local_600 = param_1;
+  local_608 = (uint *)numfiles;
+  local_600 = directory;
   Mem_LargeLocal::Mem_LargeLocal(&local_5f0,0x10000,"list_t list");
-  if (param_3 == (char *)0x0) {
-    pcVar10 = "";
-    pcVar4 = "";
-    if (param_2 != (char *)0x0) {
-      pcVar4 = param_2;
+  if (filter == (char *)0x0) {
+    pcVar9 = "";
+    pcVar3 = "";
+    if (extension != (char *)0x0) {
+      pcVar3 = extension;
     }
-    ppcVar8 = (char **)0x0;
-    uVar14 = 0;
-    if ((*pcVar4 == '/') && (uVar13 = 0, pcVar4[1] == '\0')) {
+    ppcVar7 = (char **)0x0;
+    uVar13 = 0;
+    if ((*pcVar3 == '/') && (uVar12 = 0, pcVar3[1] == '\0')) {
 LAB_1418af8a5:
-      uVar16 = uVar13;
+      uVar15 = uVar12;
       Com_sprintf(local_258,0x100,"%s\\*");
-      pcVar4 = pcVar10;
+      pcVar3 = pcVar9;
     }
     else {
-      uVar16 = 0x10;
-      pcVar10 = pcVar4;
-      uVar13 = 0x10;
-      if (*pcVar4 == '\0') goto LAB_1418af8a5;
-      local_618 = pcVar4;
+      uVar15 = 0x10;
+      pcVar9 = pcVar3;
+      uVar12 = 0x10;
+      if (*pcVar3 == '\0') goto LAB_1418af8a5;
+      local_618 = pcVar3;
       Com_sprintf(local_258,0x100,"%s\\*.%s");
     }
-    pvVar3 = Win_FindFirst(local_258,&local_5d8);
-    if (pvVar3 == (void *)0xffffffffffffffff) {
-      *param_4 = 0;
-      ppcVar12 = ppcVar8;
+    pvVar2 = Win_FindFirst(local_258,&local_5d8);
+    if (pvVar2 == (void *)0xffffffffffffffff) {
+      *numfiles = 0;
+      ppcVar11 = ppcVar7;
       goto LAB_1418afa47;
     }
-    pHVar2 = Mem_HunkUser_Create(0x400000,"Sys_ListFiles",TRACK_MISC_SWAP,MEM_ALLOC_FLAG_NONE);
-    ppcVar12 = ppcVar8;
-    ppcVar6 = ppcVar8;
+    user = Mem_HunkUser_Create(0x400000,"Sys_ListFiles",TRACK_MISC_SWAP,MEM_ALLOC_FLAG_NONE);
+    ppcVar11 = ppcVar7;
+    ppcVar5 = ppcVar7;
     do {
-      if (param_5 == 0) {
-        if ((local_5d8.dwFileAttributes & 0x10) != uVar16) {
+      if (wantsubs == 0) {
+        if ((local_5d8.dwFileAttributes & 0x10) != uVar15) {
 LAB_1418af952:
           bVar1 = Win_IsCurrentOrParentDir(&local_5d8);
           if ((!bVar1) &&
-             ((*pcVar4 == '\0' || (bVar1 = Win_HasFileExtension(&local_5d8,pcVar4), bVar1)))) {
-            pcVar10 = Mem_HunkUser_CopyStringInternal(pHVar2,local_5d8.cFileName,"Sys_ListFiles");
-            *(char **)((longlong)local_5f0.m_ptr + ppcVar12 * 8) = pcVar10;
-            uVar13 = (int)ppcVar6 + 1;
-            ppcVar6 = (char **)(ulonglong)uVar13;
-            ppcVar12 = (char **)((longlong)ppcVar12 + 1);
-            if (ppcVar12 == (char **)0x1fff) {
+             ((*pcVar3 == '\0' || (bVar1 = Win_HasFileExtension(&local_5d8,pcVar3), bVar1)))) {
+            pcVar9 = Mem_HunkUser_CopyStringInternal(user,local_5d8.cFileName,"Sys_ListFiles");
+            *(char **)((longlong)local_5f0.m_ptr + ppcVar11 * 8) = pcVar9;
+            uVar12 = (int)ppcVar5 + 1;
+            ppcVar5 = (char **)(ulonglong)uVar12;
+            ppcVar11 = (char **)((longlong)ppcVar11 + 1);
+            if (ppcVar11 == (char **)0x1fff) {
               Com_PrintWarning(0x10,
                                "WARNING: MAX_FOUND_FILES (%zu) exceeded: ignoring some files in directory \'%s\'.\n"
                               );
@@ -354,101 +357,101 @@ LAB_1418af952:
         }
       }
       else if ((local_5d8.dwFileAttributes & 0x10) != 0) goto LAB_1418af952;
-      uVar13 = (uint)ppcVar6;
-      bVar1 = Win_FindNext(pvVar3,&local_5d8);
+      uVar12 = (uint)ppcVar5;
+      bVar1 = Win_FindNext(pvVar2,&local_5d8);
     } while (bVar1);
-    lVar9 = (longlong)(int)uVar13;
-    *(undefined8 *)((longlong)local_5f0.m_ptr + lVar9 * 8) = 0;
-    Win_FindClose(pvVar3);
-    *local_608 = uVar13;
-    if (uVar13 != 0) {
-      puVar5 = Mem_HunkUser_AllocInternal(pHVar2,lVar9 * 8 + 0x10,4,"Sys_ListFiles");
-      *puVar5 = pHVar2;
-      ppcVar12 = (char **)(puVar5 + 1);
-      if (0 < (int)uVar13) {
-        ppcVar6 = ppcVar12;
-        ppcVar15 = ppcVar8;
+    lVar8 = (longlong)(int)uVar12;
+    *(undefined8 *)((longlong)local_5f0.m_ptr + lVar8 * 8) = 0;
+    Win_FindClose(pvVar2);
+    *local_608 = uVar12;
+    if (uVar12 != 0) {
+      puVar4 = Mem_HunkUser_AllocInternal(user,lVar8 * 8 + 0x10,4,"Sys_ListFiles");
+      *puVar4 = user;
+      ppcVar11 = (char **)(puVar4 + 1);
+      if (0 < (int)uVar12) {
+        ppcVar5 = ppcVar11;
+        ppcVar14 = ppcVar7;
         do {
-          *ppcVar6 = *(char **)((longlong)ppcVar6 + ((longlong)local_5f0.m_ptr - (longlong)ppcVar12)
+          *ppcVar5 = *(char **)((longlong)ppcVar5 + ((longlong)local_5f0.m_ptr - (longlong)ppcVar11)
                                );
-          uVar14 = (int)ppcVar15 + 1;
-          ppcVar15 = (char **)(ulonglong)uVar14;
-          ppcVar8 = (char **)((longlong)ppcVar8 + 1);
-          ppcVar6 = ppcVar6 + 1;
-        } while ((longlong)ppcVar8 < lVar9);
+          uVar13 = (int)ppcVar14 + 1;
+          ppcVar14 = (char **)(ulonglong)uVar13;
+          ppcVar7 = (char **)((longlong)ppcVar7 + 1);
+          ppcVar5 = ppcVar5 + 1;
+        } while ((longlong)ppcVar7 < lVar8);
       }
-      ppcVar12[(int)uVar14] = (char *)0x0;
+      ppcVar11[(int)uVar13] = (char *)0x0;
       goto LAB_1418afa47;
     }
   }
   else {
-    pHVar2 = Mem_HunkUser_Create(0x400000,"Sys_ListFiles",TRACK_MISC_SWAP,MEM_ALLOC_FLAG_NONE);
-    uVar7 = 0;
-    uVar13 = 0;
+    user = Mem_HunkUser_Create(0x400000,"Sys_ListFiles",TRACK_MISC_SWAP,MEM_ALLOC_FLAG_NONE);
+    uVar6 = 0;
+    uVar12 = 0;
     Com_sprintf(local_158,0x100,"%s\\*");
-    pvVar3 = Win_FindFirst(local_158,&local_498);
-    uVar11 = uVar7;
-    puVar5 = local_5f0.m_ptr;
-    uVar14 = uVar13;
-    if (pvVar3 != (void *)0xffffffffffffffff) {
+    pvVar2 = Win_FindFirst(local_158,&local_498);
+    uVar10 = uVar6;
+    puVar4 = local_5f0.m_ptr;
+    uVar13 = uVar12;
+    if (pvVar2 != (void *)0xffffffffffffffff) {
       do {
-        uVar14 = (uint)uVar11;
+        uVar13 = (uint)uVar10;
         bVar1 = Win_IsCurrentOrParentDir(&local_498);
         if (!bVar1) {
-          if (0x1ffe < uVar14) break;
+          if (0x1ffe < uVar13) break;
           local_618 = local_498.cFileName;
           Com_sprintf(local_358,0x100,"%s\\%s");
-          bVar1 = Com_FilterPath(param_3,local_358,0);
+          bVar1 = Com_FilterPath(filter,local_358,0);
           if (bVar1) {
-            pcVar4 = Mem_HunkUser_CopyStringInternal(pHVar2,local_358,"Sys_ListFilteredFiles");
-            *puVar5 = pcVar4;
-            uVar11 = (ulonglong)(uVar14 + 1);
-            puVar5 = puVar5 + 1;
+            pcVar3 = Mem_HunkUser_CopyStringInternal(user,local_358,"Sys_ListFilteredFiles");
+            *puVar4 = pcVar3;
+            uVar10 = (ulonglong)(uVar13 + 1);
+            puVar4 = puVar4 + 1;
           }
         }
-        uVar14 = (uint)uVar11;
-        bVar1 = Win_FindNext(pvVar3,&local_498);
+        uVar13 = (uint)uVar10;
+        bVar1 = Win_FindNext(pvVar2,&local_498);
       } while (bVar1);
-      Win_FindClose(pvVar3);
+      Win_FindClose(pvVar2);
     }
-    lVar9 = (longlong)(int)uVar14;
-    *(undefined8 *)((longlong)local_5f0.m_ptr + lVar9 * 8) = 0;
-    *local_608 = uVar14;
-    if (uVar14 != 0) {
-      puVar5 = Mem_HunkUser_AllocInternal(pHVar2,lVar9 * 8 + 0x10,4,"Sys_ListFiles");
-      *puVar5 = pHVar2;
-      ppcVar12 = (char **)(puVar5 + 1);
-      if (0 < (int)uVar14) {
-        ppcVar8 = ppcVar12;
-        uVar11 = uVar7;
+    lVar8 = (longlong)(int)uVar13;
+    *(undefined8 *)((longlong)local_5f0.m_ptr + lVar8 * 8) = 0;
+    *local_608 = uVar13;
+    if (uVar13 != 0) {
+      puVar4 = Mem_HunkUser_AllocInternal(user,lVar8 * 8 + 0x10,4,"Sys_ListFiles");
+      *puVar4 = user;
+      ppcVar11 = (char **)(puVar4 + 1);
+      if (0 < (int)uVar13) {
+        ppcVar7 = ppcVar11;
+        uVar10 = uVar6;
         do {
-          *ppcVar8 = *(char **)(((longlong)local_5f0.m_ptr - (longlong)ppcVar12) + (longlong)ppcVar8
+          *ppcVar7 = *(char **)(((longlong)local_5f0.m_ptr - (longlong)ppcVar11) + (longlong)ppcVar7
                                );
-          uVar13 = (int)uVar11 + 1;
-          uVar11 = (ulonglong)uVar13;
-          uVar7 = uVar7 + 1;
-          ppcVar8 = ppcVar8 + 1;
-        } while ((longlong)uVar7 < lVar9);
+          uVar12 = (int)uVar10 + 1;
+          uVar10 = (ulonglong)uVar12;
+          uVar6 = uVar6 + 1;
+          ppcVar7 = ppcVar7 + 1;
+        } while ((longlong)uVar6 < lVar8);
       }
-      ppcVar12[(int)uVar13] = (char *)0x0;
+      ppcVar11[(int)uVar12] = (char *)0x0;
       goto LAB_1418afa47;
     }
   }
-  Mem_HunkUser_Destroy(pHVar2);
-  ppcVar12 = (char **)0x0;
+  Mem_HunkUser_Destroy(user);
+  ppcVar11 = (char **)0x0;
 LAB_1418afa47:
   Mem_LargeLocal::~Mem_LargeLocal(&local_5f0);
-  return ppcVar12;
+  return ppcVar11;
 }
 
 
 // 1418AF310  Sys_FreeFileList  (universal/win_common.cpp:554)
 
-void __cdecl Sys_FreeFileList(char **param_1)
+void __cdecl Sys_FreeFileList(char **list)
 
 {
-  if (param_1 != (char **)0x0) {
-    Mem_HunkUser_Destroy((HunkUser *)param_1[-1]);
+  if (list != (char **)0x0) {
+    Mem_HunkUser_Destroy((HunkUser *)list[-1]);
     return;
   }
   return;
@@ -460,11 +463,11 @@ void __cdecl Sys_FreeFileList(char **param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Sys_DirectoryHasContents(char *param_1)
+int __cdecl Sys_DirectoryHasContents(char *directory)
 
 {
   bool bVar1;
-  void *pvVar2;
+  void *findHandle;
   undefined1 auStack_278 [32];
   _WIN32_FIND_DATAA local_258;
   char local_118 [256];
@@ -472,17 +475,17 @@ int __cdecl Sys_DirectoryHasContents(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_278;
   Com_sprintf(local_118,0x100,"%s\\*");
-  pvVar2 = Win_FindFirst(local_118,&local_258);
-  if (pvVar2 != (void *)0xffffffffffffffff) {
+  findHandle = Win_FindFirst(local_118,&local_258);
+  if (findHandle != (void *)0xffffffffffffffff) {
     do {
       bVar1 = Win_IsCurrentOrParentDir(&local_258);
       if (!bVar1) {
-        Win_FindClose(pvVar2);
+        Win_FindClose(findHandle);
         return 1;
       }
-      bVar1 = Win_FindNext(pvVar2,&local_258);
+      bVar1 = Win_FindNext(findHandle,&local_258);
     } while (bVar1);
-    Win_FindClose(pvVar2);
+    Win_FindClose(findHandle);
   }
   return 0;
 }
@@ -513,13 +516,13 @@ void __cdecl Sys_InitializeCriticalSections(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Sys_InCriticalSection(CriticalSection param_1)
+bool __cdecl Sys_InCriticalSection(CriticalSection critSect)
 
 {
   undefined7 in_register_00000009;
   
   return *(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
-                  (longlong)(int)CONCAT71(in_register_00000009,param_1) * 4 + 0x450) != 0;
+                  (longlong)(int)CONCAT71(in_register_00000009,critSect) * 4 + 0x450) != 0;
 }
 
 
@@ -529,7 +532,7 @@ bool __cdecl Sys_InCriticalSection(CriticalSection param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_EnterCriticalSection(CriticalSection param_1)
+void __cdecl Sys_EnterCriticalSection(CriticalSection critSect)
 
 {
   int *piVar1;
@@ -538,7 +541,7 @@ void __cdecl Sys_EnterCriticalSection(CriticalSection param_1)
   uint uVar4;
   undefined7 in_register_00000009;
   
-  uVar4 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar4 = (uint)CONCAT71(in_register_00000009,critSect);
   if (0x73 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\win_common.cpp",0x266,
@@ -548,7 +551,7 @@ void __cdecl Sys_EnterCriticalSection(CriticalSection param_1)
   lVar2 = (longlong)(int)uVar4 * 4;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                lVar2 + 0x450) < 0) {
-    Sys_GetCriticalSectionName(param_1);
+    Sys_GetCriticalSectionName(critSect);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\win_common.cpp",0x267,
                        ASSERT_TYPE_ASSERT,"( s_criticalSectionRecurse[critSect] >= 0 )",
@@ -571,7 +574,7 @@ void __cdecl Sys_EnterCriticalSection(CriticalSection param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Sys_TryEnterCriticalSection(CriticalSection param_1)
+bool __cdecl Sys_TryEnterCriticalSection(CriticalSection critSect)
 
 {
   int *piVar1;
@@ -584,7 +587,7 @@ bool __cdecl Sys_TryEnterCriticalSection(CriticalSection param_1)
   undefined7 in_register_00000009;
   longlong lVar8;
   
-  uVar7 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar7 = (uint)CONCAT71(in_register_00000009,critSect);
   if (0x73 < uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\win_common.cpp",0x275,
@@ -594,7 +597,7 @@ bool __cdecl Sys_TryEnterCriticalSection(CriticalSection param_1)
   lVar2 = (longlong)(int)uVar7 * 4;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                lVar2 + 0x450) < 0) {
-    Sys_GetCriticalSectionName(param_1);
+    Sys_GetCriticalSectionName(critSect);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\win_common.cpp",0x276,
                        ASSERT_TYPE_ASSERT,"( s_criticalSectionRecurse[critSect] >= 0 )",
@@ -629,7 +632,7 @@ bool __cdecl Sys_TryEnterCriticalSection(CriticalSection param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Sys_LeaveCriticalSection(CriticalSection param_1)
+void __cdecl Sys_LeaveCriticalSection(CriticalSection critSect)
 
 {
   longlong lVar1;
@@ -637,7 +640,7 @@ void __cdecl Sys_LeaveCriticalSection(CriticalSection param_1)
   uint uVar3;
   undefined7 in_register_00000009;
   
-  uVar3 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar3 = (uint)CONCAT71(in_register_00000009,critSect);
   if (0x73 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\win_common.cpp",0x28a,
@@ -652,7 +655,7 @@ void __cdecl Sys_LeaveCriticalSection(CriticalSection param_1)
     LeaveCriticalSection((LPCRITICAL_SECTION)(s_criticalSection + (int)uVar3));
   }
   else if (*(int *)(lVar1 + 0x450) < 0) {
-    Sys_GetCriticalSectionName(param_1);
+    Sys_GetCriticalSectionName(critSect);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\win_common.cpp",0x28e,
                        ASSERT_TYPE_ASSERT,"( s_criticalSectionRecurse[critSect] >= 0 )",

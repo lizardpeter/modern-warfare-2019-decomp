@@ -68,7 +68,7 @@ bdCommsGetMessagesRequest::bdCommsGetMessagesRequest(bdCommsGetMessagesRequest *
 
 bool __thiscall
 bdCommsGetMessagesRequest::serialize
-          (bdCommsGetMessagesRequest *this,bdStructBufferSerializer *param_1)
+          (bdCommsGetMessagesRequest *this,bdStructBufferSerializer *serializer)
 
 {
   uint uVar1;
@@ -76,9 +76,10 @@ bdCommsGetMessagesRequest::serialize
   uint uVar3;
   ulonglong uVar4;
   
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,this->m_context,0x10);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,this->m_context,0x10);
   if ((bVar2) &&
-     (bVar2 = bdStructBufferSerializer::writeString(param_1,2,this->m_languageCode,0x14), bVar2)) {
+     (bVar2 = bdStructBufferSerializer::writeString(serializer,2,this->m_languageCode,0x14), bVar2))
+  {
     uVar1 = (this->m_locationCounts).m_size;
     uVar4 = 0;
     bVar2 = true;
@@ -90,7 +91,7 @@ bdCommsGetMessagesRequest::serialize
                          ,"bdFastArray<class bdCommsLocationCount>::operator []",0x58,
                          "bdFastArray<T>::operator[], rangecheck failed");
           bVar2 = bdStructBufferSerializer::writeObject
-                            (param_1,3,
+                            (serializer,3,
                              (bdStructBufferSerializable *)((this->m_locationCounts).m_data + uVar4)
                             );
           if (!bVar2) goto LAB_1435d7010;
@@ -119,8 +120,8 @@ LAB_1435d7025:
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectArray<bdFastArray<bdCommsLocationCount>_>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,
-          bdFastArray<bdCommsLocationCount> *param_3)
+          (bdStructBufferSerializer *this,uint tag,uint numObjects,
+          bdFastArray<bdCommsLocationCount> *objects)
 
 {
   bool bVar1;
@@ -129,24 +130,24 @@ bdStructBufferSerializer::writeObjectArray<bdFastArray<bdCommsLocationCount>_>
   
   uVar3 = 0;
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjects != 0) {
     do {
       if (bVar1 == false) {
 LAB_1435d6d83:
         bVar1 = false;
       }
       else {
-        bdHandleAssert((uint)uVar3 < param_3->m_size,"rangeCheck(i)",
+        bdHandleAssert((uint)uVar3 < objects->m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                        ,"bdFastArray<class bdCommsLocationCount>::operator []",0x58,
                        "bdFastArray<T>::operator[], rangecheck failed");
-        bVar1 = writeObject(this,param_1,(bdStructBufferSerializable *)(param_3->m_data + uVar3));
+        bVar1 = writeObject(this,tag,(bdStructBufferSerializable *)(objects->m_data + uVar3));
         if (!bVar1) goto LAB_1435d6d83;
         bVar1 = true;
       }
       uVar2 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_2);
+    } while (uVar2 < numObjects);
   }
   return bVar1;
 }
@@ -156,7 +157,7 @@ LAB_1435d6d83:
 
 bool __thiscall
 bdCommsGetMessagesRequest::deserialize
-          (bdCommsGetMessagesRequest *this,bdStructBufferDeserializer *param_1)
+          (bdCommsGetMessagesRequest *this,bdStructBufferDeserializer *deserializer)
 
 {
   return false;

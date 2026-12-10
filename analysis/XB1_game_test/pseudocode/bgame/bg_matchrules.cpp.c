@@ -19,16 +19,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global genericError 147f91160 HighGlobal errorParm_t (4)
 
 int __cdecl
-MatchRules_IsLoadoutItemRestricted(char *param_1,scr_string_t param_2,bool param_3,bool param_4)
+MatchRules_IsLoadoutItemRestricted
+          (char *itemName,scr_string_t itemType,bool errorOnMissing,bool suppressPrintErrorOnMissing
+          )
 
 {
   bool bVar1;
   uint uVar2;
   DDLType DVar3;
   int iVar4;
-  DDLDef *pDVar5;
-  GameStateInfo *pGVar6;
-  DDLState *pDVar7;
+  DDLDef *ddlDef;
+  GameStateInfo *pGVar5;
+  DDLState *pDVar6;
   undefined1 local_88 [16];
   undefined1 auStack_78 [16];
   DDLState local_68;
@@ -37,26 +39,26 @@ MatchRules_IsLoadoutItemRestricted(char *param_1,scr_string_t param_2,bool param
   local_88._0_8_ = ((ulonglong)local_88._0_8_ >> 8 & 0xffffff) << 8;
   auStack_78 = (undefined1  [16])0x0;
   local_88._8_4_ = -1;
-  pDVar5 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-  pGVar6 = GameStateInfo_Get();
-  if (pGVar6->matchRules == (MatchRules *)0x0) {
+  ddlDef = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  pGVar5 = GameStateInfo_Get();
+  if (pGVar5->matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"(GameStateInfo_Get()->matchRules)","%s");
   }
-  pGVar6 = GameStateInfo_Get();
-  bVar1 = DDL_CreateContext(pGVar6->matchRules,0x1000,pDVar5,&local_48,
+  pGVar5 = GameStateInfo_Get();
+  bVar1 = DDL_CreateContext(pGVar5->matchRules,0x1000,ddlDef,&local_48,
                             (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                             (void *)0x0);
   if (bVar1) {
-    pDVar7 = DDL_GetRootState(&local_68,pDVar5);
-    local_88[0] = pDVar7->isValid;
-    local_88._1_3_ = *(undefined3 *)&pDVar7->field_0x1;
-    local_88._4_4_ = pDVar7->offset;
-    local_88._8_4_ = pDVar7->arrayIndex;
-    local_88._12_4_ = *(undefined4 *)&pDVar7->field_0xc;
-    auStack_78._0_8_ = pDVar7->member;
-    auStack_78._8_8_ = pDVar7->ddlDef;
+    pDVar6 = DDL_GetRootState(&local_68,ddlDef);
+    local_88[0] = pDVar6->isValid;
+    local_88._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
+    local_88._4_4_ = pDVar6->offset;
+    local_88._8_4_ = pDVar6->arrayIndex;
+    local_88._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
+    auStack_78._0_8_ = pDVar6->member;
+    auStack_78._8_8_ = pDVar6->ddlDef;
     uVar2 = SL_GetRawHash(scr_const.commonOption);
     bVar1 = DDL_MoveToNameHash((DDLState *)local_88,(DDLState *)local_88,uVar2,(char *)0x0);
     if (!bVar1) {
@@ -64,20 +66,21 @@ MatchRules_IsLoadoutItemRestricted(char *param_1,scr_string_t param_2,bool param
       Com_PrintError(0x1c,"Could not find \'%s\' field in \'ddl/mp/recipes.ddl\'\n");
       Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
     }
-    uVar2 = SL_GetRawHash(param_2);
+    uVar2 = SL_GetRawHash(itemType);
     bVar1 = DDL_MoveToNameHash((DDLState *)local_88,(DDLState *)local_88,uVar2,(char *)0x0);
     if (!bVar1) {
-      SL_ConvertToString(param_2);
+      SL_ConvertToString(itemType);
       SL_ConvertToString(scr_const.commonOption);
       Com_PrintError(0x1c,"Could not find \'%s %s\' field in \'ddl/mp/recipes.ddl\'\n");
       Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
     }
-    bVar1 = DDL_MoveToName((DDLState *)local_88,(DDLState *)local_88,param_1,param_4);
+    bVar1 = DDL_MoveToName((DDLState *)local_88,(DDLState *)local_88,itemName,
+                           suppressPrintErrorOnMissing);
     if (!bVar1) {
-      if (!param_3) {
+      if (!errorOnMissing) {
         return 0;
       }
-      SL_ConvertToString(param_2);
+      SL_ConvertToString(itemType);
       SL_ConvertToString(scr_const.commonOption);
       Com_PrintError(0x1c,"Could not find \'%s %s %s\' field in \'ddl/mp/recipes.ddl\'\n");
       Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
@@ -88,7 +91,7 @@ MatchRules_IsLoadoutItemRestricted(char *param_1,scr_string_t param_2,bool param
       bVar1 = DDL_GetBool((DDLState *)local_88,&local_48);
       return (uint)bVar1;
     }
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(itemType);
     SL_ConvertToString(scr_const.commonOption);
     Com_PrintError(0x1c,"\'%s %s %s\' field in \'ddl/mp/recipes.ddl\' is not of bool/integer type\n"
                   );
@@ -103,12 +106,12 @@ MatchRules_IsLoadoutItemRestricted(char *param_1,scr_string_t param_2,bool param
 
 // 1419D73C0  MatchRules_IsLoadoutItemRestricted  (bgame/bg_matchrules.cpp:164)
 
-int __cdecl MatchRules_IsLoadoutItemRestricted(char *param_1,scr_string_t param_2)
+int __cdecl MatchRules_IsLoadoutItemRestricted(char *itemName,scr_string_t itemType)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_IsLoadoutItemRestricted(param_1,param_2,true,false);
+  iVar1 = MatchRules_IsLoadoutItemRestricted(itemName,itemType,true,false);
   return iVar1;
 }
 
@@ -116,12 +119,13 @@ int __cdecl MatchRules_IsLoadoutItemRestricted(char *param_1,scr_string_t param_
 // 1419D7790  MatchRules_IsWeaponClassRestricted  (bgame/bg_matchrules.cpp:169)
 // global scr_const 14c9b630c HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_IsWeaponClassRestricted(char *param_1)
+int __cdecl MatchRules_IsWeaponClassRestricted(char *weaponClassName)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_IsLoadoutItemRestricted(param_1,scr_const.weaponClassRestricted,true,false);
+  iVar1 = MatchRules_IsLoadoutItemRestricted
+                    (weaponClassName,scr_const.weaponClassRestricted,true,false);
   return iVar1;
 }
 
@@ -131,7 +135,7 @@ int __cdecl MatchRules_IsWeaponClassRestricted(char *param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-char * __cdecl MatchRules_GetWeaponClassName(char *param_1)
+char * __cdecl MatchRules_GetWeaponClassName(char *weaponName)
 
 {
   int iVar1;
@@ -143,7 +147,7 @@ char * __cdecl MatchRules_GetWeaponClassName(char *param_1)
   if (iVar1 != 0) {
     Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
   }
-  pcVar2 = StringTable_Lookup(local_res10[0],4,param_1,1);
+  pcVar2 = StringTable_Lookup(local_res10[0],4,weaponName,1);
   return pcVar2;
 }
 
@@ -151,12 +155,12 @@ char * __cdecl MatchRules_GetWeaponClassName(char *param_1)
 // 1419D77B0  MatchRules_IsWeaponRestricted  (bgame/bg_matchrules.cpp:192)
 // global scr_const 14c9b6308 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_IsWeaponRestricted(char *param_1)
+int __cdecl MatchRules_IsWeaponRestricted(char *weaponName)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_IsLoadoutItemRestricted(param_1,scr_const.weaponRestricted,true,false);
+  iVar1 = MatchRules_IsLoadoutItemRestricted(weaponName,scr_const.weaponRestricted,true,false);
   return iVar1;
 }
 
@@ -164,13 +168,13 @@ int __cdecl MatchRules_IsWeaponRestricted(char *param_1)
 // 1419D7340  MatchRules_IsAttachmentClassRestricted  (bgame/bg_matchrules.cpp:200)
 // global scr_const 14c9b6318 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_IsAttachmentClassRestricted(char *param_1)
+int __cdecl MatchRules_IsAttachmentClassRestricted(char *attachmentClassName)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_IsLoadoutItemRestricted(param_1,scr_const.attachmentClassRestricted,true,false)
-  ;
+  iVar1 = MatchRules_IsLoadoutItemRestricted
+                    (attachmentClassName,scr_const.attachmentClassRestricted,true,false);
   return iVar1;
 }
 
@@ -180,7 +184,7 @@ int __cdecl MatchRules_IsAttachmentClassRestricted(char *param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-char * __cdecl MatchRules_GetAttachmentClassName(char *param_1)
+char * __cdecl MatchRules_GetAttachmentClassName(char *attachmentName)
 
 {
   int iVar1;
@@ -192,7 +196,7 @@ char * __cdecl MatchRules_GetAttachmentClassName(char *param_1)
   if (iVar1 != 0) {
     Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
   }
-  pcVar2 = StringTable_Lookup(local_res10[0],5,param_1,2);
+  pcVar2 = StringTable_Lookup(local_res10[0],5,attachmentName,2);
   return pcVar2;
 }
 
@@ -200,12 +204,13 @@ char * __cdecl MatchRules_GetAttachmentClassName(char *param_1)
 // 1419D7360  MatchRules_IsAttachmentRestricted  (bgame/bg_matchrules.cpp:224)
 // global scr_const 14c9b6310 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_IsAttachmentRestricted(char *param_1)
+int __cdecl MatchRules_IsAttachmentRestricted(char *attachmentName)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_IsLoadoutItemRestricted(param_1,scr_const.attachmentRestricted,true,false);
+  iVar1 = MatchRules_IsLoadoutItemRestricted
+                    (attachmentName,scr_const.attachmentRestricted,true,false);
   return iVar1;
 }
 
@@ -213,13 +218,13 @@ int __cdecl MatchRules_IsAttachmentRestricted(char *param_1)
 // 1419D7770  MatchRules_IsWeaponAttachmentRestricted  (bgame/bg_matchrules.cpp:233)
 // global scr_const 14c9b6314 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_IsWeaponAttachmentRestricted(char *param_1)
+int __cdecl MatchRules_IsWeaponAttachmentRestricted(char *weaponAttachmentName)
 
 {
   int iVar1;
   
   iVar1 = MatchRules_IsLoadoutItemRestricted
-                    (param_1,scr_const.attachmentRestrictedPerWeapon,false,true);
+                    (weaponAttachmentName,scr_const.attachmentRestrictedPerWeapon,false,true);
   return iVar1;
 }
 
@@ -227,12 +232,12 @@ int __cdecl MatchRules_IsWeaponAttachmentRestricted(char *param_1)
 // 1419D7730  MatchRules_IsPerkRestricted  (bgame/bg_matchrules.cpp:239)
 // global scr_const 14c9b631c HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_IsPerkRestricted(char *param_1)
+int __cdecl MatchRules_IsPerkRestricted(char *perkName)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_IsLoadoutItemRestricted(param_1,scr_const.perkRestricted,true,false);
+  iVar1 = MatchRules_IsLoadoutItemRestricted(perkName,scr_const.perkRestricted,true,false);
   return iVar1;
 }
 
@@ -240,12 +245,13 @@ int __cdecl MatchRules_IsPerkRestricted(char *param_1)
 // 1419D7380  MatchRules_IsEquipmentRestricted  (bgame/bg_matchrules.cpp:244)
 // global scr_const 14c9b6320 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_IsEquipmentRestricted(char *param_1)
+int __cdecl MatchRules_IsEquipmentRestricted(char *equipmentName)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_IsLoadoutItemRestricted(param_1,scr_const.equipmentRestricted,true,false);
+  iVar1 = MatchRules_IsLoadoutItemRestricted(equipmentName,scr_const.equipmentRestricted,true,false)
+  ;
   return iVar1;
 }
 
@@ -253,12 +259,13 @@ int __cdecl MatchRules_IsEquipmentRestricted(char *param_1)
 // 1419D73A0  MatchRules_IsKillstreakRestricted  (bgame/bg_matchrules.cpp:249)
 // global scr_const 14c9b6324 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_IsKillstreakRestricted(char *param_1)
+int __cdecl MatchRules_IsKillstreakRestricted(char *killstreakName)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_IsLoadoutItemRestricted(param_1,scr_const.killstreakRestricted,true,false);
+  iVar1 = MatchRules_IsLoadoutItemRestricted
+                    (killstreakName,scr_const.killstreakRestricted,true,false);
   return iVar1;
 }
 
@@ -266,12 +273,12 @@ int __cdecl MatchRules_IsKillstreakRestricted(char *param_1)
 // 1419D7750  MatchRules_IsSuperRestricted  (bgame/bg_matchrules.cpp:254)
 // global scr_const 14c9b6328 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_IsSuperRestricted(char *param_1)
+int __cdecl MatchRules_IsSuperRestricted(char *superName)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_IsLoadoutItemRestricted(param_1,scr_const.superRestricted,true,false);
+  iVar1 = MatchRules_IsLoadoutItemRestricted(superName,scr_const.superRestricted,true,false);
   return iVar1;
 }
 
@@ -280,16 +287,17 @@ int __cdecl MatchRules_IsSuperRestricted(char *param_1)
 // global scr_const 14c9b62f0 HighGlobal scr_string_t (4)
 // global genericError 147f91160 HighGlobal errorParm_t (4)
 
-int __cdecl MatchRules_SetLoadoutItemRestricted(char *param_1,scr_string_t param_2,bool param_3)
+int __cdecl
+MatchRules_SetLoadoutItemRestricted(char *itemName,scr_string_t itemType,bool restricted)
 
 {
   bool bVar1;
   uint uVar2;
   DDLType DVar3;
   int iVar4;
-  DDLDef *pDVar5;
-  GameStateInfo *pGVar6;
-  DDLState *pDVar7;
+  DDLDef *ddlDef;
+  GameStateInfo *pGVar5;
+  DDLState *pDVar6;
   undefined1 local_78 [16];
   undefined1 auStack_68 [16];
   DDLState local_58;
@@ -298,41 +306,41 @@ int __cdecl MatchRules_SetLoadoutItemRestricted(char *param_1,scr_string_t param
   local_78._0_8_ = ((ulonglong)local_78._0_8_ >> 8 & 0xffffff) << 8;
   auStack_68 = (undefined1  [16])0x0;
   local_78._8_4_ = -1;
-  pDVar5 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-  pGVar6 = GameStateInfo_Get();
-  if (pGVar6->matchRules == (MatchRules *)0x0) {
+  ddlDef = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  pGVar5 = GameStateInfo_Get();
+  if (pGVar5->matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"(GameStateInfo_Get()->matchRules)","%s");
   }
-  pGVar6 = GameStateInfo_Get();
-  bVar1 = DDL_CreateContext(pGVar6->matchRules,0x1000,pDVar5,&local_38,
+  pGVar5 = GameStateInfo_Get();
+  bVar1 = DDL_CreateContext(pGVar5->matchRules,0x1000,ddlDef,&local_38,
                             (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                             (void *)0x0);
   if (bVar1) {
-    pDVar7 = DDL_GetRootState(&local_58,pDVar5);
-    local_78[0] = pDVar7->isValid;
-    local_78._1_3_ = *(undefined3 *)&pDVar7->field_0x1;
-    local_78._4_4_ = pDVar7->offset;
-    local_78._8_4_ = pDVar7->arrayIndex;
-    local_78._12_4_ = *(undefined4 *)&pDVar7->field_0xc;
-    auStack_68._0_8_ = pDVar7->member;
-    auStack_68._8_8_ = pDVar7->ddlDef;
+    pDVar6 = DDL_GetRootState(&local_58,ddlDef);
+    local_78[0] = pDVar6->isValid;
+    local_78._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
+    local_78._4_4_ = pDVar6->offset;
+    local_78._8_4_ = pDVar6->arrayIndex;
+    local_78._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
+    auStack_68._0_8_ = pDVar6->member;
+    auStack_68._8_8_ = pDVar6->ddlDef;
     uVar2 = SL_GetRawHash(scr_const.commonOption);
     bVar1 = DDL_MoveToNameHash((DDLState *)local_78,(DDLState *)local_78,uVar2,(char *)0x0);
     if (bVar1) {
-      uVar2 = SL_GetRawHash(param_2);
+      uVar2 = SL_GetRawHash(itemType);
       bVar1 = DDL_MoveToNameHash((DDLState *)local_78,(DDLState *)local_78,uVar2,(char *)0x0);
       if (bVar1) {
-        bVar1 = DDL_MoveToName((DDLState *)local_78,(DDLState *)local_78,param_1);
+        bVar1 = DDL_MoveToName((DDLState *)local_78,(DDLState *)local_78,itemName);
         if (bVar1) {
           DVar3 = DDL_GetType((DDLState *)local_78);
           if ((DVar3 == DDL_UINT_TYPE) &&
              (iVar4 = DDL_StateGetBitSize((DDLState *)local_78), iVar4 == 1)) {
-            bVar1 = DDL_SetBool((DDLState *)local_78,&local_38,param_3);
+            bVar1 = DDL_SetBool((DDLState *)local_78,&local_38,restricted);
           }
           else {
-            SL_ConvertToString(param_2);
+            SL_ConvertToString(itemType);
             SL_ConvertToString(scr_const.commonOption);
             Com_PrintError(0x1c,
                            "\'%s %s %s\' field in \'ddl/mp/recipes.ddl\' is not of bool/integer type\n"
@@ -342,12 +350,12 @@ int __cdecl MatchRules_SetLoadoutItemRestricted(char *param_1,scr_string_t param
           }
           return (uint)bVar1;
         }
-        SL_ConvertToString(param_2);
+        SL_ConvertToString(itemType);
         SL_ConvertToString(scr_const.commonOption);
         Com_PrintError(0x1c,"Could not find \'%s %s %s\' field in \'ddl/mp/recipes.ddl\'\n");
       }
       else {
-        SL_ConvertToString(param_2);
+        SL_ConvertToString(itemType);
         SL_ConvertToString(scr_const.commonOption);
         Com_PrintError(0x1c,"Could not find \'%s %s\' field in \'ddl/mp/recipes.ddl\'\n");
       }
@@ -359,7 +367,7 @@ int __cdecl MatchRules_SetLoadoutItemRestricted(char *param_1,scr_string_t param
     Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
     return 0;
   }
-  SL_ConvertToString(param_2);
+  SL_ConvertToString(itemType);
   Com_PrintWarning(0xd,
                    "Accessing matchrules weaponRestricted field %s (type %s) on an invalid buffer.\n"
                   );
@@ -369,20 +377,20 @@ int __cdecl MatchRules_SetLoadoutItemRestricted(char *param_1,scr_string_t param
 
 // 1419D5530  I_strcat<32>  (<external>/workspace/iw8/shared/codware/core/core_string.h:296)
 
-void __cdecl I_strcat<32>(char (*param_1) [32],char *param_2)
+void __cdecl I_strcat<32>(char (*dest) [32],char *src)
 
 {
-  I_strcat(*param_1,0x20,param_2);
+  I_strcat(*dest,0x20,src);
   return;
 }
 
 
 // 1419D5520  Core_strcpy<30>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<30>(char (*param_1) [30],char *param_2)
+void __cdecl Core_strcpy<30>(char (*dest) [30],char *src)
 
 {
-  Core_strcpy(*param_1,0x1e,param_2);
+  Core_strcpy(*dest,0x1e,src);
   return;
 }
 
@@ -390,12 +398,12 @@ void __cdecl Core_strcpy<30>(char (*param_1) [30],char *param_2)
 // 1419D7D40  MatchRules_SetWeaponRestricted  (bgame/bg_matchrules.cpp:324)
 // global scr_const 14c9b6308 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_SetWeaponRestricted(char *param_1,bool param_2)
+int __cdecl MatchRules_SetWeaponRestricted(char *weaponName,bool restricted)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_SetLoadoutItemRestricted(param_1,scr_const.weaponRestricted,param_2);
+  iVar1 = MatchRules_SetLoadoutItemRestricted(weaponName,scr_const.weaponRestricted,restricted);
   return iVar1;
 }
 
@@ -403,12 +411,13 @@ int __cdecl MatchRules_SetWeaponRestricted(char *param_1,bool param_2)
 // 1419D7D20  MatchRules_SetWeaponClassRestricted  (bgame/bg_matchrules.cpp:329)
 // global scr_const 14c9b630c HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_SetWeaponClassRestricted(char *param_1,bool param_2)
+int __cdecl MatchRules_SetWeaponClassRestricted(char *weaponClassName,bool restricted)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_SetLoadoutItemRestricted(param_1,scr_const.weaponClassRestricted,param_2);
+  iVar1 = MatchRules_SetLoadoutItemRestricted
+                    (weaponClassName,scr_const.weaponClassRestricted,restricted);
   return iVar1;
 }
 
@@ -416,12 +425,13 @@ int __cdecl MatchRules_SetWeaponClassRestricted(char *param_1,bool param_2)
 // 1419D7940  MatchRules_SetAttachmentRestricted  (bgame/bg_matchrules.cpp:334)
 // global scr_const 14c9b6310 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_SetAttachmentRestricted(char *param_1,bool param_2)
+int __cdecl MatchRules_SetAttachmentRestricted(char *attachmentName,bool restricted)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_SetLoadoutItemRestricted(param_1,scr_const.attachmentRestricted,param_2);
+  iVar1 = MatchRules_SetLoadoutItemRestricted
+                    (attachmentName,scr_const.attachmentRestricted,restricted);
   return iVar1;
 }
 
@@ -429,12 +439,13 @@ int __cdecl MatchRules_SetAttachmentRestricted(char *param_1,bool param_2)
 // 1419D7920  MatchRules_SetAttachmentClassRestricted  (bgame/bg_matchrules.cpp:339)
 // global scr_const 14c9b6318 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_SetAttachmentClassRestricted(char *param_1,bool param_2)
+int __cdecl MatchRules_SetAttachmentClassRestricted(char *attachmentClassName,bool restricted)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_SetLoadoutItemRestricted(param_1,scr_const.attachmentClassRestricted,param_2);
+  iVar1 = MatchRules_SetLoadoutItemRestricted
+                    (attachmentClassName,scr_const.attachmentClassRestricted,restricted);
   return iVar1;
 }
 
@@ -442,12 +453,12 @@ int __cdecl MatchRules_SetAttachmentClassRestricted(char *param_1,bool param_2)
 // 1419D7CE0  MatchRules_SetPerkRestricted  (bgame/bg_matchrules.cpp:344)
 // global scr_const 14c9b631c HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_SetPerkRestricted(char *param_1,bool param_2)
+int __cdecl MatchRules_SetPerkRestricted(char *perkName,bool restricted)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_SetLoadoutItemRestricted(param_1,scr_const.perkRestricted,param_2);
+  iVar1 = MatchRules_SetLoadoutItemRestricted(perkName,scr_const.perkRestricted,restricted);
   return iVar1;
 }
 
@@ -455,12 +466,13 @@ int __cdecl MatchRules_SetPerkRestricted(char *param_1,bool param_2)
 // 1419D7960  MatchRules_SetEquipmentRestricted  (bgame/bg_matchrules.cpp:349)
 // global scr_const 14c9b6320 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_SetEquipmentRestricted(char *param_1,bool param_2)
+int __cdecl MatchRules_SetEquipmentRestricted(char *equipmentName,bool restricted)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_SetLoadoutItemRestricted(param_1,scr_const.equipmentRestricted,param_2);
+  iVar1 = MatchRules_SetLoadoutItemRestricted
+                    (equipmentName,scr_const.equipmentRestricted,restricted);
   return iVar1;
 }
 
@@ -468,12 +480,13 @@ int __cdecl MatchRules_SetEquipmentRestricted(char *param_1,bool param_2)
 // 1419D7980  MatchRules_SetKillstreakRestricted  (bgame/bg_matchrules.cpp:354)
 // global scr_const 14c9b6324 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_SetKillstreakRestricted(char *param_1,bool param_2)
+int __cdecl MatchRules_SetKillstreakRestricted(char *killstreakName,bool restricted)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_SetLoadoutItemRestricted(param_1,scr_const.killstreakRestricted,param_2);
+  iVar1 = MatchRules_SetLoadoutItemRestricted
+                    (killstreakName,scr_const.killstreakRestricted,restricted);
   return iVar1;
 }
 
@@ -481,19 +494,19 @@ int __cdecl MatchRules_SetKillstreakRestricted(char *param_1,bool param_2)
 // 1419D7D00  MatchRules_SetSuperRestricted  (bgame/bg_matchrules.cpp:359)
 // global scr_const 14c9b6328 HighGlobal scr_string_t (4)
 
-int __cdecl MatchRules_SetSuperRestricted(char *param_1,bool param_2)
+int __cdecl MatchRules_SetSuperRestricted(char *superName,bool restricted)
 
 {
   int iVar1;
   
-  iVar1 = MatchRules_SetLoadoutItemRestricted(param_1,scr_const.superRestricted,param_2);
+  iVar1 = MatchRules_SetLoadoutItemRestricted(superName,scr_const.superRestricted,restricted);
   return iVar1;
 }
 
 
 // 1419D7DB0  MatchRules_ValidateWeapon  (bgame/bg_matchrules.cpp:364)
 
-int __cdecl MatchRules_ValidateWeapon(char *param_1)
+int __cdecl MatchRules_ValidateWeapon(char *weaponName)
 
 {
   return 1;
@@ -506,7 +519,8 @@ int __cdecl MatchRules_ValidateWeapon(char *param_1)
 
 int __cdecl
 MatchRules_ValidateCustomClass
-          (int param_1,char *param_2,int param_3,char *param_4,int param_5,StatsGroup param_6)
+          (int localControllerIndex,char *squadLocation,int squadMemberIndex,char *squadSlotLocation
+          ,int slot,StatsGroup statsGroup)
 
 {
   return 1;
@@ -515,36 +529,36 @@ MatchRules_ValidateCustomClass
 
 // 1419D6AC0  BG_MatchRules_UpdateChecksumAndVersion  (bgame/bg_matchrules.cpp:375)
 
-void __cdecl BG_MatchRules_UpdateChecksumAndVersion(MatchRules *param_1)
+void __cdecl BG_MatchRules_UpdateChecksumAndVersion(MatchRules *matchRules)
 
 {
   MatchRules *pMVar1;
   uchar *puVar2;
-  DDLDef *pDVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  longlong lVar6;
+  DDLDef *def;
+  uint uVar3;
+  ulonglong uVar4;
+  longlong lVar5;
   DDLContext local_38;
   
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  pDVar3 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  def = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
   Com_DDL_CreateContext
-            (param_1,0x1000,pDVar3,&local_38,
+            (matchRules,0x1000,def,&local_38,
              (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-  uVar5 = 0xffffffff;
   uVar4 = 0xffffffff;
-  pMVar1 = param_1;
-  for (lVar6 = (longlong)pDVar3->byteSize; lVar6 != 0; lVar6 = lVar6 + -1) {
+  uVar3 = 0xffffffff;
+  pMVar1 = matchRules;
+  for (lVar5 = (longlong)def->byteSize; lVar5 != 0; lVar5 = lVar5 + -1) {
     puVar2 = pMVar1->data;
     pMVar1 = (MatchRules *)(pMVar1->data + 1);
-    uVar4 = g_crc32Table[uVar5 & 0xff ^ (ulonglong)*puVar2] ^ (uint)(uVar5 >> 8);
-    uVar5 = (ulonglong)uVar4;
+    uVar3 = g_crc32Table[uVar4 & 0xff ^ (ulonglong)*puVar2] ^ (uint)(uVar4 >> 8);
+    uVar4 = (ulonglong)uVar3;
   }
-  param_1->checksum = ~uVar4;
+  matchRules->checksum = ~uVar3;
   return;
 }
 
@@ -569,11 +583,11 @@ void __cdecl MatchRules_Shutdown(void)
 
 // 1419D71F0  MatchRules_Frame  (bgame/bg_matchrules.cpp:416)
 
-void __cdecl MatchRules_Frame(int param_1)
+void __cdecl MatchRules_Frame(int controllerIndex)
 
 {
   Sys_ProfBeginNamedEvent(0xffffffff,"MatchRules_Frame");
-  BG_MatchRulesHistory_Frame(param_1);
+  BG_MatchRulesHistory_Frame(controllerIndex);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -581,16 +595,16 @@ void __cdecl MatchRules_Frame(int param_1)
 
 // 1419D6920  BG_MatchRules_InitializeBufferZero  (bgame/bg_matchrules.cpp:428)
 
-void __cdecl BG_MatchRules_InitializeBufferZero(MatchRules *param_1)
+void __cdecl BG_MatchRules_InitializeBufferZero(MatchRules *matchRules)
 
 {
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  memset(param_1,0,0x1001);
-  param_1->checksum = 0;
+  memset(matchRules,0,0x1001);
+  matchRules->checksum = 0;
   return;
 }
 
@@ -600,77 +614,78 @@ void __cdecl BG_MatchRules_InitializeBufferZero(MatchRules *param_1)
 // global DVARSTR_default_gametype_cp 14cdc9fd8 HighGlobal dvar_t * (8)
 // global g_matchRulesDefaultsCache 150a64b44 HighGlobal int (4)
 
-void __cdecl BG_MatchRules_Initialize(MatchRules *param_1)
+void __cdecl BG_MatchRules_Initialize(MatchRules *matchRules)
 
 {
   MatchRules *pMVar1;
-  char *pcVar2;
-  uchar *puVar3;
-  dvar_t *pdVar4;
-  GameModeType GVar5;
-  int iVar6;
-  DDLDef *pDVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  longlong lVar10;
+  char *recipeName;
+  uchar *puVar2;
+  dvar_t *dvar;
+  GameModeType GVar3;
+  int iVar4;
+  DDLDef *ddlDef;
+  uint uVar5;
+  ulonglong uVar6;
+  longlong lVar7;
   DDLContext local_38;
   
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  GVar5 = Com_GameMode_GetActiveGameMode();
-  pdVar4 = DVARSTR_default_gametype_mp;
-  if ((GVar5 == MP) || (pdVar4 = DVARSTR_default_gametype_cp, GVar5 == CP)) {
-    if (pdVar4 == (dvar_t *)0x0) {
+  GVar3 = Com_GameMode_GetActiveGameMode();
+  dvar = DVARSTR_default_gametype_mp;
+  if ((GVar3 == MP) || (dvar = DVARSTR_default_gametype_cp, GVar3 == CP)) {
+    if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    Dvar_CheckFrontendServerThread(pdVar4);
-    pcVar2 = (pdVar4->current).string;
-    if (pcVar2 != (char *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    recipeName = (dvar->current).string;
+    if (recipeName != (char *)0x0) {
       Com_Printf(0x20010,"[BG_MatchRules_Initialize] Attempting to load %s.recipe defaults\n");
-      if (param_1 == (MatchRules *)0x0) {
+      if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x370,
                            ASSERT_TYPE_ASSERT,"(matchRules)","%s");
       }
-      iVar6 = BG_MatchRules_GetDataFromFF
-                        (&g_matchRulesDefaultsCache,pcVar2,"LoadMatchRulesDefaultFromFF");
-      if (iVar6 == 0) {
+      iVar4 = BG_MatchRules_GetDataFromFF
+                        (&g_matchRulesDefaultsCache,recipeName,"LoadMatchRulesDefaultFromFF");
+      if (iVar4 == 0) {
         Com_PrintError(0x20010,
                        "[BG_MatchRules_Initialize] Unable to load recipe, using defaults. This will error in non-dev builds.\n"
                       );
-        if (param_1 == (MatchRules *)0x0) {
+        if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x1b6,
                              ASSERT_TYPE_ASSERT,"(matchRules)","%s");
         }
-        pDVar7 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-        DDL_ResetContext(param_1,0x1000,pDVar7,&local_38,
+        ddlDef = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+        DDL_ResetContext(matchRules,0x1000,ddlDef,&local_38,
                          (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0)
         ;
-        uVar9 = 0xffffffff;
-        uVar8 = 0xffffffff;
-        pMVar1 = param_1;
-        for (lVar10 = (longlong)pDVar7->byteSize; lVar10 != 0; lVar10 = lVar10 + -1) {
-          puVar3 = pMVar1->data;
+        uVar6 = 0xffffffff;
+        uVar5 = 0xffffffff;
+        pMVar1 = matchRules;
+        for (lVar7 = (longlong)ddlDef->byteSize; lVar7 != 0; lVar7 = lVar7 + -1) {
+          puVar2 = pMVar1->data;
           pMVar1 = (MatchRules *)(pMVar1->data + 1);
-          uVar8 = g_crc32Table[uVar9 & 0xff ^ (ulonglong)*puVar3] ^ (uint)(uVar9 >> 8);
-          uVar9 = (ulonglong)uVar8;
+          uVar5 = g_crc32Table[uVar6 & 0xff ^ (ulonglong)*puVar2] ^ (uint)(uVar6 >> 8);
+          uVar6 = (ulonglong)uVar5;
         }
-        param_1->checksum = ~uVar8;
+        matchRules->checksum = ~uVar5;
       }
       else {
-        memcpy(param_1,g_matchRulesDefaultsCache.data,(longlong)g_matchRulesDefaultsCache.length);
+        memcpy(matchRules,g_matchRulesDefaultsCache.data,(longlong)g_matchRulesDefaultsCache.length)
+        ;
       }
-      BG_MatchRules_UpdateChecksumAndVersion(param_1);
+      BG_MatchRules_UpdateChecksumAndVersion(matchRules);
       return;
     }
   }
-  BG_MatchRules_InitializeBufferZero(param_1);
+  BG_MatchRules_InitializeBufferZero(matchRules);
   return;
 }
 
@@ -685,25 +700,25 @@ void __cdecl BG_MatchRules_Initialize(MatchRules *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl MatchRulesChanged(MatchRules *param_1)
+void __cdecl MatchRulesChanged(MatchRules *matchRules)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  PartyData *pPVar4;
+  char *value;
+  PartyData *party;
   
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  BG_MatchRules_UpdateChecksumAndVersion(param_1);
-  pcVar3 = BG_MatchRulesData_GetRootString(param_1,scr_const.gametype);
-  Dvar_SetString_Internal(DVARSTR_ui_gametype,pcVar3);
-  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(param_1,scr_const.hardcoreModeOn);
+  BG_MatchRules_UpdateChecksumAndVersion(matchRules);
+  value = BG_MatchRulesData_GetRootString(matchRules,scr_const.gametype);
+  Dvar_SetString_Internal(DVARSTR_ui_gametype,value);
+  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(matchRules,scr_const.hardcoreModeOn);
   Dvar_SetBool_Internal(DVARBOOL_ui_hardcore,bVar1);
-  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(param_1,scr_const.tacticalModeOn);
+  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(matchRules,scr_const.tacticalModeOn);
   Dvar_SetBool_Internal(DVARBOOL_ui_tactical,bVar1);
   bVar1 = Live_IsInSystemlinkLobby();
   if (bVar1) {
@@ -716,8 +731,8 @@ void __cdecl MatchRulesChanged(MatchRules *param_1)
   else {
     bVar1 = Lobby_AreWeHost();
     if (bVar1) {
-      pPVar4 = Lobby_GetPartyData();
-      PartyHost_MatchRulesStateChanged(pPVar4);
+      party = Lobby_GetPartyData();
+      PartyHost_MatchRulesStateChanged(party);
       return;
     }
   }
@@ -728,15 +743,15 @@ void __cdecl MatchRulesChanged(MatchRules *param_1)
 // 1419D6130  BG_MatchRulesData_GetRootString  (bgame/bg_matchrules.cpp:544)
 // global genericError 147f91160 HighGlobal errorParm_t (4)
 
-char * __cdecl BG_MatchRulesData_GetRootString(MatchRules *param_1,scr_string_t param_2)
+char * __cdecl BG_MatchRulesData_GetRootString(MatchRules *matchRules,scr_string_t lookupString)
 
 {
   bool bVar1;
-  uint uVar2;
-  DDLType DVar3;
-  DDLDef *pDVar4;
-  char *pcVar5;
-  DDLState *pDVar6;
+  uint nameHash;
+  DDLType DVar2;
+  DDLDef *def;
+  char *pcVar3;
+  DDLState *pDVar4;
   undefined1 local_78 [16];
   undefined1 auStack_68 [16];
   DDLState local_58;
@@ -745,57 +760,57 @@ char * __cdecl BG_MatchRulesData_GetRootString(MatchRules *param_1,scr_string_t 
   local_78._0_8_ = ((ulonglong)local_78._0_8_ >> 8 & 0xffffff) << 8;
   local_78._8_4_ = -1;
   auStack_68 = (undefined1  [16])0x0;
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  if (param_2 == 0) {
+  if (lookupString == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x228,
                        ASSERT_TYPE_ASSERT,"(lookupString != ( static_cast< scr_string_t >( 0 ) ))",
                        "%s");
   }
-  pDVar4 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  def = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
   bVar1 = Com_DDL_CreateContext
-                    (param_1,0x1000,pDVar4,&local_38,
+                    (matchRules,0x1000,def,&local_38,
                      (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
   if (bVar1) {
-    pDVar6 = DDL_GetRootState(&local_58,pDVar4);
-    local_78[0] = pDVar6->isValid;
-    local_78._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
-    local_78._4_4_ = pDVar6->offset;
-    local_78._8_4_ = pDVar6->arrayIndex;
-    local_78._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
-    auStack_68._0_8_ = pDVar6->member;
-    auStack_68._8_8_ = pDVar6->ddlDef;
-    uVar2 = SL_GetRawHash(param_2);
-    bVar1 = DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_78,uVar2,(char *)0x0);
+    pDVar4 = DDL_GetRootState(&local_58,def);
+    local_78[0] = pDVar4->isValid;
+    local_78._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
+    local_78._4_4_ = pDVar4->offset;
+    local_78._8_4_ = pDVar4->arrayIndex;
+    local_78._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
+    auStack_68._0_8_ = pDVar4->member;
+    auStack_68._8_8_ = pDVar4->ddlDef;
+    nameHash = SL_GetRawHash(lookupString);
+    bVar1 = DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_78,nameHash,(char *)0x0);
     if (!bVar1) {
-      SL_ConvertToString(param_2);
+      SL_ConvertToString(lookupString);
       Com_PrintError(0x1c,"Could not find \'%s\' field in \'ddl/mp/recipes.ddl\'\n");
       Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
     }
-    DVar3 = DDL_GetType((DDLState *)local_78);
-    if (DVar3 == DDL_STRING_TYPE) {
-      pcVar5 = DDL_GetString((DDLState *)local_78,&local_38);
+    DVar2 = DDL_GetType((DDLState *)local_78);
+    if (DVar2 == DDL_STRING_TYPE) {
+      pcVar3 = DDL_GetString((DDLState *)local_78,&local_38);
     }
-    else if (DVar3 == DDL_ENUM_TYPE) {
-      pcVar5 = DDL_GetEnum((DDLState *)local_78,&local_38);
+    else if (DVar2 == DDL_ENUM_TYPE) {
+      pcVar3 = DDL_GetEnum((DDLState *)local_78,&local_38);
     }
     else {
-      SL_ConvertToString(param_2);
+      SL_ConvertToString(lookupString);
       Com_PrintError(0x1c,"\'%s\' field in \'ddl/mp/recipes.ddl\' is not of string type\n");
       Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
-      pcVar5 = "";
+      pcVar3 = "";
     }
   }
   else {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(lookupString);
     Com_PrintWarning(0xd,"Accessing matchrules field %s on an invalid buffer.\n");
-    pcVar5 = "";
+    pcVar3 = "";
   }
-  return pcVar5;
+  return pcVar3;
 }
 
 
@@ -803,15 +818,16 @@ char * __cdecl BG_MatchRulesData_GetRootString(MatchRules *param_1,scr_string_t 
 // global scr_const 14c9b62f0 HighGlobal scr_string_t (4)
 // global genericError 147f91160 HighGlobal errorParm_t (4)
 
-bool __cdecl BG_MatchRulesData_GetCommonOptionsBool(MatchRules *param_1,scr_string_t param_2)
+bool __cdecl
+BG_MatchRulesData_GetCommonOptionsBool(MatchRules *matchRules,scr_string_t lookupString)
 
 {
   bool bVar1;
   uint uVar2;
   DDLType DVar3;
   int iVar4;
-  DDLDef *pDVar5;
-  DDLState *pDVar6;
+  DDLDef *def;
+  DDLState *pDVar5;
   undefined1 local_78 [16];
   undefined1 auStack_68 [16];
   DDLState local_58;
@@ -820,25 +836,25 @@ bool __cdecl BG_MatchRulesData_GetCommonOptionsBool(MatchRules *param_1,scr_stri
   local_78._0_8_ = ((ulonglong)local_78._0_8_ >> 8 & 0xffffff) << 8;
   local_78._8_4_ = -1;
   auStack_68 = (undefined1  [16])0x0;
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  if (param_2 != 0) {
-    pDVar5 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  if (lookupString != 0) {
+    def = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
     bVar1 = Com_DDL_CreateContext
-                      (param_1,0x1000,pDVar5,&local_38,
+                      (matchRules,0x1000,def,&local_38,
                        (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
     if (bVar1) {
-      pDVar6 = DDL_GetRootState(&local_58,pDVar5);
-      local_78[0] = pDVar6->isValid;
-      local_78._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
-      local_78._4_4_ = pDVar6->offset;
-      local_78._8_4_ = pDVar6->arrayIndex;
-      local_78._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
-      auStack_68._0_8_ = pDVar6->member;
-      auStack_68._8_8_ = pDVar6->ddlDef;
+      pDVar5 = DDL_GetRootState(&local_58,def);
+      local_78[0] = pDVar5->isValid;
+      local_78._1_3_ = *(undefined3 *)&pDVar5->field_0x1;
+      local_78._4_4_ = pDVar5->offset;
+      local_78._8_4_ = pDVar5->arrayIndex;
+      local_78._12_4_ = *(undefined4 *)&pDVar5->field_0xc;
+      auStack_68._0_8_ = pDVar5->member;
+      auStack_68._8_8_ = pDVar5->ddlDef;
       uVar2 = SL_GetRawHash(scr_const.commonOption);
       bVar1 = DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_78,uVar2,(char *)0x0);
       if (!bVar1) {
@@ -846,10 +862,10 @@ bool __cdecl BG_MatchRulesData_GetCommonOptionsBool(MatchRules *param_1,scr_stri
         Com_PrintError(0x1c,"Could not find \'%s\' field in \'ddl/mp/recipes.ddl\'\n");
         Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
       }
-      uVar2 = SL_GetRawHash(param_2);
+      uVar2 = SL_GetRawHash(lookupString);
       bVar1 = DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_78,uVar2,(char *)0x0);
       if (!bVar1) {
-        SL_ConvertToString(param_2);
+        SL_ConvertToString(lookupString);
         Com_PrintError(0x1c,"Could not find \'%s\' field in \'ddl/mp/recipes.ddl\'\n");
         Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
       }
@@ -859,13 +875,13 @@ bool __cdecl BG_MatchRulesData_GetCommonOptionsBool(MatchRules *param_1,scr_stri
         bVar1 = DDL_GetBool((DDLState *)local_78,&local_38);
         return bVar1;
       }
-      SL_ConvertToString(param_2);
+      SL_ConvertToString(lookupString);
       Com_PrintError(0x1c,"\'%s\' field in \'ddl/mp/recipes.ddl\' is not of bool/integer type\n");
       Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
       bVar1 = false;
     }
     else {
-      SL_ConvertToString(param_2);
+      SL_ConvertToString(lookupString);
       Com_PrintWarning(0xd,"Accessing matchrules field %s on an invalid buffer.\n");
       bVar1 = true;
     }
@@ -880,28 +896,28 @@ bool __cdecl BG_MatchRulesData_GetCommonOptionsBool(MatchRules *param_1,scr_stri
 
 // 1419D60B0  BG_MatchRulesData_GetMLGVersion  (bgame/bg_matchrules.cpp:690)
 
-char * __cdecl BG_MatchRulesData_GetMLGVersion(MatchRules *param_1)
+char * __cdecl BG_MatchRulesData_GetMLGVersion(MatchRules *matchRules)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
+  scr_string_t lookupString;
+  char *pcVar1;
   
-  sVar1 = SL_GetString("mlgVersion",0);
-  pcVar2 = BG_MatchRulesData_GetRootString(param_1,sVar1);
-  SL_RemoveRefToString(sVar1);
-  return pcVar2;
+  lookupString = SL_GetString("mlgVersion",0);
+  pcVar1 = BG_MatchRulesData_GetRootString(matchRules,lookupString);
+  SL_RemoveRefToString(lookupString);
+  return pcVar1;
 }
 
 
 // 1419D6120  BG_MatchRulesData_GetRecipeName  (bgame/bg_matchrules.cpp:699)
 // global scr_const 14c9b62e8 HighGlobal scr_string_t (4)
 
-char * __cdecl BG_MatchRulesData_GetRecipeName(MatchRules *param_1)
+char * __cdecl BG_MatchRulesData_GetRecipeName(MatchRules *matchRules)
 
 {
   char *pcVar1;
   
-  pcVar1 = BG_MatchRulesData_GetRootString(param_1,scr_const.recipeName);
+  pcVar1 = BG_MatchRulesData_GetRootString(matchRules,scr_const.recipeName);
   return pcVar1;
 }
 
@@ -909,12 +925,12 @@ char * __cdecl BG_MatchRulesData_GetRecipeName(MatchRules *param_1)
 // 1419D6110  BG_MatchRulesData_GetRecipeDescription  (bgame/bg_matchrules.cpp:705)
 // global scr_const 14c9b62ec HighGlobal scr_string_t (4)
 
-char * __cdecl BG_MatchRulesData_GetRecipeDescription(MatchRules *param_1)
+char * __cdecl BG_MatchRulesData_GetRecipeDescription(MatchRules *matchRules)
 
 {
   char *pcVar1;
   
-  pcVar1 = BG_MatchRulesData_GetRootString(param_1,scr_const.recipeDescription);
+  pcVar1 = BG_MatchRulesData_GetRootString(matchRules,scr_const.recipeDescription);
   return pcVar1;
 }
 
@@ -922,12 +938,12 @@ char * __cdecl BG_MatchRulesData_GetRecipeDescription(MatchRules *param_1)
 // 1419D5C20  BG_MatchRulesData_GetGameType  (bgame/bg_matchrules.cpp:711)
 // global scr_const 14c9b62e4 HighGlobal scr_string_t (4)
 
-char * __cdecl BG_MatchRulesData_GetGameType(MatchRules *param_1)
+char * __cdecl BG_MatchRulesData_GetGameType(MatchRules *matchRules)
 
 {
   char *pcVar1;
   
-  pcVar1 = BG_MatchRulesData_GetRootString(param_1,scr_const.gametype);
+  pcVar1 = BG_MatchRulesData_GetRootString(matchRules,scr_const.gametype);
   return pcVar1;
 }
 
@@ -935,12 +951,12 @@ char * __cdecl BG_MatchRulesData_GetGameType(MatchRules *param_1)
 // 1419D6050  BG_MatchRulesData_GetHardcoreMode  (bgame/bg_matchrules.cpp:717)
 // global scr_const 14c9b61dc HighGlobal scr_string_t (4)
 
-bool __cdecl BG_MatchRulesData_GetHardcoreMode(MatchRules *param_1)
+bool __cdecl BG_MatchRulesData_GetHardcoreMode(MatchRules *matchRules)
 
 {
   bool bVar1;
   
-  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(param_1,scr_const.hardcoreModeOn);
+  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(matchRules,scr_const.hardcoreModeOn);
   return bVar1;
 }
 
@@ -948,12 +964,12 @@ bool __cdecl BG_MatchRulesData_GetHardcoreMode(MatchRules *param_1)
 // 1419D63B0  BG_MatchRulesData_GetTacticalMode  (bgame/bg_matchrules.cpp:722)
 // global scr_const 14c9b61e0 HighGlobal scr_string_t (4)
 
-bool __cdecl BG_MatchRulesData_GetTacticalMode(MatchRules *param_1)
+bool __cdecl BG_MatchRulesData_GetTacticalMode(MatchRules *matchRules)
 
 {
   bool bVar1;
   
-  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(param_1,scr_const.tacticalModeOn);
+  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(matchRules,scr_const.tacticalModeOn);
   return bVar1;
 }
 
@@ -970,105 +986,105 @@ MatchRules * __cdecl BG_MatchRulesData_GetMatchRulesEditingCache(void)
 // 1419D5670  BG_MatchRulesData_GetCWLEnabled  (bgame/bg_matchrules.cpp:733)
 // global genericError 147f91160 HighGlobal errorParm_t (4)
 
-bool __cdecl BG_MatchRulesData_GetCWLEnabled(MatchRules *param_1)
+bool __cdecl BG_MatchRulesData_GetCWLEnabled(MatchRules *matchRules)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  uint uVar3;
-  DDLType DVar4;
-  int iVar5;
-  DDLDef *pDVar6;
-  DDLState *pDVar7;
+  scr_string_t stringValue;
+  uint nameHash;
+  DDLType DVar2;
+  int iVar3;
+  DDLDef *def;
+  DDLState *pDVar4;
   undefined1 local_78 [16];
   undefined1 auStack_68 [16];
   DDLState local_58;
   DDLContext local_38;
   
-  sVar2 = SL_GetString("cwlRulesEnabled",0);
+  stringValue = SL_GetString("cwlRulesEnabled",0);
   local_78._0_8_ = ((ulonglong)local_78._0_8_ >> 8 & 0xffffff) << 8;
   local_78._8_4_ = -1;
   auStack_68 = (undefined1  [16])0x0;
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x254,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  if (sVar2 == 0) {
+  if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x255,
                        ASSERT_TYPE_ASSERT,"(lookupString != ( static_cast< scr_string_t >( 0 ) ))",
                        "%s");
   }
-  pDVar6 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  def = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
   bVar1 = Com_DDL_CreateContext
-                    (param_1,0x1000,pDVar6,&local_38,
+                    (matchRules,0x1000,def,&local_38,
                      (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
   if (bVar1) {
-    pDVar7 = DDL_GetRootState(&local_58,pDVar6);
-    local_78[0] = pDVar7->isValid;
-    local_78._1_3_ = *(undefined3 *)&pDVar7->field_0x1;
-    local_78._4_4_ = pDVar7->offset;
-    local_78._8_4_ = pDVar7->arrayIndex;
-    local_78._12_4_ = *(undefined4 *)&pDVar7->field_0xc;
-    auStack_68._0_8_ = pDVar7->member;
-    auStack_68._8_8_ = pDVar7->ddlDef;
-    uVar3 = SL_GetRawHash(sVar2);
-    bVar1 = DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_78,uVar3,(char *)0x0);
+    pDVar4 = DDL_GetRootState(&local_58,def);
+    local_78[0] = pDVar4->isValid;
+    local_78._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
+    local_78._4_4_ = pDVar4->offset;
+    local_78._8_4_ = pDVar4->arrayIndex;
+    local_78._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
+    auStack_68._0_8_ = pDVar4->member;
+    auStack_68._8_8_ = pDVar4->ddlDef;
+    nameHash = SL_GetRawHash(stringValue);
+    bVar1 = DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_78,nameHash,(char *)0x0);
     if (!bVar1) {
-      SL_ConvertToString(sVar2);
+      SL_ConvertToString(stringValue);
       Com_PrintError(0x1c,"Could not find \'%s\' field in \'ddl/mp/recipes.ddl\'\n");
       Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
     }
-    DVar4 = DDL_GetType((DDLState *)local_78);
-    if (DVar4 == DDL_UINT_TYPE) {
-      iVar5 = DDL_StateGetBitSize((DDLState *)local_78);
-      if (iVar5 == 1) {
+    DVar2 = DDL_GetType((DDLState *)local_78);
+    if (DVar2 == DDL_UINT_TYPE) {
+      iVar3 = DDL_StateGetBitSize((DDLState *)local_78);
+      if (iVar3 == 1) {
         bVar1 = DDL_GetBool((DDLState *)local_78,&local_38);
         goto LAB_1419d5851;
       }
     }
-    SL_ConvertToString(sVar2);
+    SL_ConvertToString(stringValue);
     Com_PrintError(0x1c,"\'%s\' field in \'ddl/mp/recipes.ddl\' is not of string type\n");
     Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
   }
   else {
-    SL_ConvertToString(sVar2);
+    SL_ConvertToString(stringValue);
     Com_PrintWarning(0xd,"Accessing matchrules field %s on an invalid buffer.\n");
   }
   bVar1 = true;
 LAB_1419d5851:
-  SL_RemoveRefToString(sVar2);
+  SL_RemoveRefToString(stringValue);
   return bVar1;
 }
 
 
 // 1419D5900  BG_MatchRulesData_GetCodcasterEnabled  (bgame/bg_matchrules.cpp:743)
 
-bool __cdecl BG_MatchRulesData_GetCodcasterEnabled(MatchRules *param_1)
+bool __cdecl BG_MatchRulesData_GetCodcasterEnabled(MatchRules *matchRules)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
+  scr_string_t lookupString;
   
-  sVar2 = SL_GetString("codcasterEnabled",0);
-  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(param_1,sVar2);
-  SL_RemoveRefToString(sVar2);
+  lookupString = SL_GetString("codcasterEnabled",0);
+  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(matchRules,lookupString);
+  SL_RemoveRefToString(lookupString);
   return bVar1;
 }
 
 
 // 1419D6060  BG_MatchRulesData_GetInputSwapEnabled  (bgame/bg_matchrules.cpp:753)
 
-bool __cdecl BG_MatchRulesData_GetInputSwapEnabled(MatchRules *param_1)
+bool __cdecl BG_MatchRulesData_GetInputSwapEnabled(MatchRules *matchRules)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
+  scr_string_t lookupString;
   
-  sVar2 = SL_GetString("inputSwapEnabled",0);
-  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(param_1,sVar2);
-  SL_RemoveRefToString(sVar2);
+  lookupString = SL_GetString("inputSwapEnabled",0);
+  bVar1 = BG_MatchRulesData_GetCommonOptionsBool(matchRules,lookupString);
+  SL_RemoveRefToString(lookupString);
   return bVar1;
 }
 
@@ -1077,14 +1093,14 @@ bool __cdecl BG_MatchRulesData_GetInputSwapEnabled(MatchRules *param_1)
 // global scr_const 14c9b62e4 HighGlobal scr_string_t (4)
 // global genericError 147f91160 HighGlobal errorParm_t (4)
 
-char * __cdecl BG_MatchRulesData_GetGameTypeFromIndex(uint param_1)
+char * __cdecl BG_MatchRulesData_GetGameTypeFromIndex(uint index)
 
 {
   bool bVar1;
-  uint uVar2;
-  DDLType DVar3;
-  DDLDef *pDVar4;
-  DDLState *pDVar5;
+  uint nameHash;
+  DDLType DVar2;
+  DDLDef *pDVar3;
+  DDLState *pDVar4;
   undefined1 local_48 [16];
   undefined1 auStack_38 [16];
   DDLState local_28;
@@ -1092,31 +1108,31 @@ char * __cdecl BG_MatchRulesData_GetGameTypeFromIndex(uint param_1)
   auStack_38 = (undefined1  [16])0x0;
   local_48._0_8_ = ((ulonglong)local_48._0_8_ >> 8 & 0xffffff) << 8;
   local_48._8_4_ = -1;
-  pDVar4 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-  pDVar5 = DDL_GetRootState(&local_28,pDVar4);
-  local_48[0] = pDVar5->isValid;
-  local_48._1_3_ = *(undefined3 *)&pDVar5->field_0x1;
-  local_48._4_4_ = pDVar5->offset;
-  local_48._8_4_ = pDVar5->arrayIndex;
-  local_48._12_4_ = *(undefined4 *)&pDVar5->field_0xc;
-  auStack_38._0_8_ = pDVar5->member;
-  auStack_38._8_8_ = pDVar5->ddlDef;
-  uVar2 = SL_GetRawHash(scr_const.gametype);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_48,(DDLState *)local_48,uVar2,(char *)0x0);
+  pDVar3 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  pDVar4 = DDL_GetRootState(&local_28,pDVar3);
+  local_48[0] = pDVar4->isValid;
+  local_48._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
+  local_48._4_4_ = pDVar4->offset;
+  local_48._8_4_ = pDVar4->arrayIndex;
+  local_48._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
+  auStack_38._0_8_ = pDVar4->member;
+  auStack_38._8_8_ = pDVar4->ddlDef;
+  nameHash = SL_GetRawHash(scr_const.gametype);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_48,(DDLState *)local_48,nameHash,(char *)0x0);
   if (!bVar1) {
     SL_ConvertToString(scr_const.recipeName);
     SL_ConvertToString(scr_const.gametype);
     Com_PrintError(0x1c,"Could not find \'%s\' field in \'%s\'\n");
     Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
   }
-  DVar3 = DDL_GetType((DDLState *)local_48);
-  if (DVar3 != DDL_ENUM_TYPE) {
+  DVar2 = DDL_GetType((DDLState *)local_48);
+  if (DVar2 != DDL_ENUM_TYPE) {
     SL_ConvertToString(scr_const.recipeName);
     SL_ConvertToString(scr_const.gametype);
     Com_PrintError(0x1c,"\'%s\' field in \'%s\' is not of enum type\n");
     Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
   }
-  if ((uint)pDVar4->enumCount <= (uint)*(int *)(auStack_38._0_8_ + 0x1c)) {
+  if ((uint)pDVar3->enumCount <= (uint)*(int *)(auStack_38._0_8_ + 0x1c)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x30f,
                        ASSERT_TYPE_ASSERT,
@@ -1125,7 +1141,7 @@ char * __cdecl BG_MatchRulesData_GetGameTypeFromIndex(uint param_1)
                        "currentState.member->externalIndex doesn\'t index def->enumCount\n\t%i not in [0, %i)"
                       );
   }
-  return pDVar4->enumList[*(int *)(auStack_38._0_8_ + 0x1c)].members[param_1];
+  return pDVar3->enumList[*(int *)(auStack_38._0_8_ + 0x1c)].members[index];
 }
 
 
@@ -1133,14 +1149,14 @@ char * __cdecl BG_MatchRulesData_GetGameTypeFromIndex(uint param_1)
 // global scr_const 14c9b62e4 HighGlobal scr_string_t (4)
 // global genericError 147f91160 HighGlobal errorParm_t (4)
 
-uint __cdecl BG_MatchRulesData_GetGameTypeIndex(MatchRules *param_1)
+uint __cdecl BG_MatchRulesData_GetGameTypeIndex(MatchRules *matchRules)
 
 {
   bool bVar1;
   uint uVar2;
   DDLType DVar3;
-  DDLDef *pDVar4;
-  DDLState *pDVar5;
+  DDLDef *def;
+  DDLState *pDVar4;
   undefined1 local_78 [16];
   undefined1 auStack_68 [16];
   DDLState local_58;
@@ -1149,20 +1165,20 @@ uint __cdecl BG_MatchRulesData_GetGameTypeIndex(MatchRules *param_1)
   local_78._0_8_ = ((ulonglong)local_78._0_8_ >> 8 & 0xffffff) << 8;
   local_78._8_4_ = -1;
   auStack_68 = (undefined1  [16])0x0;
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  pDVar4 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-  pDVar5 = DDL_GetRootState(&local_58,pDVar4);
-  local_78[0] = pDVar5->isValid;
-  local_78._1_3_ = *(undefined3 *)&pDVar5->field_0x1;
-  local_78._4_4_ = pDVar5->offset;
-  local_78._8_4_ = pDVar5->arrayIndex;
-  local_78._12_4_ = *(undefined4 *)&pDVar5->field_0xc;
-  auStack_68._0_8_ = pDVar5->member;
-  auStack_68._8_8_ = pDVar5->ddlDef;
+  def = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  pDVar4 = DDL_GetRootState(&local_58,def);
+  local_78[0] = pDVar4->isValid;
+  local_78._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
+  local_78._4_4_ = pDVar4->offset;
+  local_78._8_4_ = pDVar4->arrayIndex;
+  local_78._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
+  auStack_68._0_8_ = pDVar4->member;
+  auStack_68._8_8_ = pDVar4->ddlDef;
   uVar2 = SL_GetRawHash(scr_const.gametype);
   bVar1 = DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_78,uVar2,(char *)0x0);
   if (!bVar1) {
@@ -1179,7 +1195,7 @@ uint __cdecl BG_MatchRulesData_GetGameTypeIndex(MatchRules *param_1)
     Com_Error_impl(genericError[1].level,(ObfuscateErrorText)0x143c190d4);
   }
   Com_DDL_CreateContext
-            (param_1,0x1000,pDVar4,&local_38,
+            (matchRules,0x1000,def,&local_38,
              (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
   uVar2 = DDL_GetUInt((DDLState *)local_78,&local_38);
   return uVar2;
@@ -1191,77 +1207,79 @@ uint __cdecl BG_MatchRulesData_GetGameTypeIndex(MatchRules *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl BG_MatchRules_GetDataFromFF(MatchRulesRawfileCache *param_1,char *param_2,char *param_3)
+int __cdecl
+BG_MatchRules_GetDataFromFF(MatchRulesRawfileCache *rawfileCache,char *recipeName,char *callingFunc)
 
 {
-  uchar *puVar1;
-  byte bVar2;
-  bool bVar3;
-  int iVar4;
-  DDLDef *pDVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  uchar *buff;
+  byte bVar1;
+  bool bVar2;
+  int iVar3;
+  DDLDef *ddlDef;
+  uint uVar4;
+  ulonglong uVar5;
+  longlong lVar6;
   undefined1 auStackY_c8 [32];
   DDLContext local_98;
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (MatchRulesRawfileCache *)0x0) {
+  if (rawfileCache == (MatchRulesRawfileCache *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x35c,
                        ASSERT_TYPE_ASSERT,"(rawfileCache)","%s");
   }
-  if ((param_1->inUse == 0) || (iVar4 = I_strncmp(param_1->recipeName,param_2,0x1e), iVar4 != 0)) {
-    param_1->inUse = 0;
+  if ((rawfileCache->inUse == 0) ||
+     (iVar3 = I_strncmp(rawfileCache->recipeName,recipeName,0x1e), iVar3 != 0)) {
+    rawfileCache->inUse = 0;
     Com_sprintf<64>(&local_68,"mp/recipes/%s.recipe");
-    pDVar5 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-    puVar1 = param_1->data;
-    bVar3 = DDL_ResetContext(puVar1,0x1000,pDVar5,&local_98,
+    ddlDef = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+    buff = rawfileCache->data;
+    bVar2 = DDL_ResetContext(buff,0x1000,ddlDef,&local_98,
                              (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                              (void *)0x0);
-    if (!bVar3) {
+    if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x347,
                          ASSERT_TYPE_SANITY,"( success )","%s");
     }
     Com_DDL_ReadFromDBText(&local_98,local_68);
-    if (0x1000 < pDVar5->byteSize) {
+    if (0x1000 < ddlDef->byteSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x34e,
                          ASSERT_TYPE_ASSERT,"(def->byteSize <= (1024*4))","%s");
     }
-    Core_strcpy(param_1->recipeName,0x1e,param_2);
-    uVar7 = 0xffffffff;
-    uVar6 = 0xffffffff;
-    for (lVar8 = (longlong)pDVar5->byteSize; lVar8 != 0; lVar8 = lVar8 + -1) {
-      bVar2 = *puVar1;
-      puVar1 = puVar1 + 1;
-      uVar6 = g_crc32Table[uVar7 & 0xff ^ (ulonglong)bVar2] ^ (uint)(uVar7 >> 8);
-      uVar7 = (ulonglong)uVar6;
+    Core_strcpy(rawfileCache->recipeName,0x1e,recipeName);
+    uVar5 = 0xffffffff;
+    uVar4 = 0xffffffff;
+    for (lVar6 = (longlong)ddlDef->byteSize; lVar6 != 0; lVar6 = lVar6 + -1) {
+      bVar1 = *buff;
+      buff = buff + 1;
+      uVar4 = g_crc32Table[uVar5 & 0xff ^ (ulonglong)bVar1] ^ (uint)(uVar5 >> 8);
+      uVar5 = (ulonglong)uVar4;
     }
-    param_1->checksum = ~uVar6;
-    iVar4 = 1;
-    param_1->length = pDVar5->byteSize;
-    param_1->inUse = 1;
+    rawfileCache->checksum = ~uVar4;
+    iVar3 = 1;
+    rawfileCache->length = ddlDef->byteSize;
+    rawfileCache->inUse = 1;
   }
   else {
-    iVar4 = param_1->inUse;
+    iVar3 = rawfileCache->inUse;
   }
-  return iVar4;
+  return iVar3;
 }
 
 
 // 1419D6BD0  GetMatchRulesDefaultDataFromFF  (bgame/bg_matchrules.cpp:870)
 
-MatchRulesRawfileCache * __cdecl GetMatchRulesDefaultDataFromFF(char *param_1)
+MatchRulesRawfileCache * __cdecl GetMatchRulesDefaultDataFromFF(char *gametype)
 
 {
   int iVar1;
   
   iVar1 = BG_MatchRules_GetDataFromFF
-                    (&g_matchRulesDefaultsCache,param_1,"GetMatchRulesDefaultDataFromFF");
+                    (&g_matchRulesDefaultsCache,gametype,"GetMatchRulesDefaultDataFromFF");
   if (iVar1 == 0) {
     return (MatchRulesRawfileCache *)0x0;
   }
@@ -1272,25 +1290,25 @@ MatchRulesRawfileCache * __cdecl GetMatchRulesDefaultDataFromFF(char *param_1)
 // 1419D69A0  BG_MatchRules_LoadDefaultFromFF  (bgame/bg_matchrules.cpp:879)
 // global g_matchRulesDefaultsCache 150a64b44 HighGlobal int (4)
 
-int __cdecl BG_MatchRules_LoadDefaultFromFF(MatchRules *param_1,char *param_2)
+int __cdecl BG_MatchRules_LoadDefaultFromFF(MatchRules *matchRules,char *gametype)
 
 {
   int iVar1;
   
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x370,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (gametype == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x371,
                        ASSERT_TYPE_ASSERT,"(gametype)","%s");
   }
   iVar1 = BG_MatchRules_GetDataFromFF
-                    (&g_matchRulesDefaultsCache,param_2,"LoadMatchRulesDefaultFromFF");
+                    (&g_matchRulesDefaultsCache,gametype,"LoadMatchRulesDefaultFromFF");
   if (iVar1 != 0) {
-    memcpy(param_1,g_matchRulesDefaultsCache.data,(longlong)g_matchRulesDefaultsCache.length);
+    memcpy(matchRules,g_matchRulesDefaultsCache.data,(longlong)g_matchRulesDefaultsCache.length);
     return 1;
   }
   return 0;
@@ -1299,17 +1317,18 @@ int __cdecl BG_MatchRules_LoadDefaultFromFF(MatchRules *param_1,char *param_2)
 
 // 1419D70E0  MatchRules_CanLoadFromFF  (bgame/bg_matchrules.cpp:900)
 
-int __cdecl MatchRules_CanLoadFromFF(char *param_1)
+int __cdecl MatchRules_CanLoadFromFF(char *recipeName)
 
 {
   int iVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (recipeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x385,
                        ASSERT_TYPE_ASSERT,"(recipeName)","%s");
   }
-  iVar1 = BG_MatchRules_GetDataFromFF(&g_matchRulesOtherCache,param_1,"MatchRules_CanLoadFromFF");
+  iVar1 = BG_MatchRules_GetDataFromFF(&g_matchRulesOtherCache,recipeName,"MatchRules_CanLoadFromFF")
+  ;
   return iVar1;
 }
 
@@ -1317,26 +1336,26 @@ int __cdecl MatchRules_CanLoadFromFF(char *param_1)
 // 1419D77D0  MatchRules_LoadFromFF  (bgame/bg_matchrules.cpp:907)
 // global g_matchRulesOtherCache 150a65b74 HighGlobal int (4)
 
-int __cdecl MatchRules_LoadFromFF(MatchRules *param_1,char *param_2)
+int __cdecl MatchRules_LoadFromFF(MatchRules *matchRules,char *recipeName)
 
 {
   int iVar1;
   
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x38c,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (recipeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x38d,
                        ASSERT_TYPE_ASSERT,"(recipeName)","%s");
   }
-  iVar1 = BG_MatchRules_GetDataFromFF(&g_matchRulesOtherCache,param_2,"MatchRules_LoadFromFF");
+  iVar1 = BG_MatchRules_GetDataFromFF(&g_matchRulesOtherCache,recipeName,"MatchRules_LoadFromFF");
   if (iVar1 == 0) {
     return 0;
   }
-  memcpy(param_1,g_matchRulesOtherCache.data,(longlong)g_matchRulesOtherCache.length);
+  memcpy(matchRules,g_matchRulesOtherCache.data,(longlong)g_matchRulesOtherCache.length);
   return 1;
 }
 
@@ -1345,29 +1364,30 @@ int __cdecl MatchRules_LoadFromFF(MatchRules *param_1,char *param_2)
 // global scr_const 14c9b62e4 HighGlobal scr_string_t (4)
 // global g_matchRulesDefaultsCache 150a64b44 HighGlobal int (4)
 
-int __cdecl AreMatchRulesDefaultFromFF(MatchRules *param_1)
+int __cdecl AreMatchRulesDefaultFromFF(MatchRules *matchRules)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *recipeName;
   
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x39d,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  pcVar2 = BG_MatchRulesData_GetRootString(param_1,scr_const.gametype);
-  if (pcVar2 == (char *)0x0) {
+  recipeName = BG_MatchRulesData_GetRootString(matchRules,scr_const.gametype);
+  if (recipeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x39f,
                        ASSERT_TYPE_ASSERT,"(gametype)","%s");
   }
   iVar1 = BG_MatchRules_GetDataFromFF
-                    (&g_matchRulesDefaultsCache,pcVar2,"GetMatchRulesDefaultDataFromFF");
+                    (&g_matchRulesDefaultsCache,recipeName,"GetMatchRulesDefaultDataFromFF");
   if (iVar1 == 0) {
     return 0;
   }
-  iVar1 = memcmp(param_1,g_matchRulesDefaultsCache.data,(longlong)g_matchRulesDefaultsCache.length);
+  iVar1 = memcmp(matchRules,g_matchRulesDefaultsCache.data,
+                 (longlong)g_matchRulesDefaultsCache.length);
   return (int)(iVar1 == 0);
 }
 
@@ -1376,26 +1396,25 @@ int __cdecl AreMatchRulesDefaultFromFF(MatchRules *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MatchRules_DeserializeDeltaHeader(msg_t *param_1,ushort *param_2,ushort *param_3)
+int __cdecl MatchRules_DeserializeDeltaHeader(msg_t *msg,ushort *outOffset,ushort *outLength)
 
 {
   ushort uVar1;
   short local_res8 [4];
   
-  MSG_ReadData(param_1,2,local_res8,2);
+  MSG_ReadData(msg,2,local_res8,2);
   uVar1 = truncate_cast<unsigned_short,short>(local_res8[0]);
-  *param_2 = uVar1;
-  MSG_ReadData(param_1,2,local_res8,2);
+  *outOffset = uVar1;
+  MSG_ReadData(msg,2,local_res8,2);
   uVar1 = truncate_cast<unsigned_short,short>(local_res8[0]);
-  *param_3 = uVar1;
-  return (int)(param_1->overflowed == 0);
+  *outLength = uVar1;
+  return (int)(msg->overflowed == 0);
 }
 
 
 // 1419D8840  WriteSnapshotDelta  (bgame/bg_matchrules.cpp:955)
 
-void __cdecl
-WriteSnapshotDelta(MatchRulesSnapshotDelta *param_1,uchar *param_2,uchar *param_3,int param_4)
+void __cdecl WriteSnapshotDelta(MatchRulesSnapshotDelta *delta,uchar *fromBuf,uchar *toBuf,int size)
 
 {
   undefined1 *puVar1;
@@ -1415,30 +1434,30 @@ WriteSnapshotDelta(MatchRulesSnapshotDelta *param_1,uchar *param_2,uchar *param_
   uchar *puVar14;
   short *_Src;
   
-  if (param_1 == (MatchRulesSnapshotDelta *)0x0) {
+  if (delta == (MatchRulesSnapshotDelta *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x3ca,
                        ASSERT_TYPE_ASSERT,"(delta)","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (fromBuf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x3cb,
                        ASSERT_TYPE_ASSERT,"(fromBuf)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (toBuf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x3cc,
                        ASSERT_TYPE_ASSERT,"(toBuf)","%s");
   }
-  psVar2 = (short *)(param_3 + param_4);
-  param_1->partitionCount = 0;
-  pPVar12 = param_1->partition;
-  puVar14 = param_1->partition[0].data;
-  _Src = (short *)param_3;
+  psVar2 = (short *)(toBuf + size);
+  delta->partitionCount = 0;
+  pPVar12 = delta->partition;
+  puVar14 = delta->partition[0].data;
+  _Src = (short *)toBuf;
   do {
     if (psVar2 <= _Src) {
       if ((puVar14 != pPVar12->data) &&
-         (param_1->partitionCount = param_1->partitionCount + 1, puVar14 < pPVar12->data)) {
+         (delta->partitionCount = delta->partitionCount + 1, puVar14 < pPVar12->data)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x429,
                            ASSERT_TYPE_ASSERT,"(writePtr >= part->data)","%s");
@@ -1459,7 +1478,7 @@ WriteSnapshotDelta(MatchRulesSnapshotDelta *param_1,uchar *param_2,uchar *param_
       }
       return;
     }
-    if ((uchar)*_Src == *param_2) {
+    if ((uchar)*_Src == *fromBuf) {
       _Src = (short *)((longlong)_Src + 1);
       uVar5 = 1;
     }
@@ -1472,7 +1491,7 @@ WriteSnapshotDelta(MatchRulesSnapshotDelta *param_1,uchar *param_2,uchar *param_
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
         pPVar12->len = (uint)puVar7;
-        if (3 < param_1->partitionCount + 1) {
+        if (3 < delta->partitionCount + 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x3e6,
                              ASSERT_TYPE_ASSERT,
@@ -1481,9 +1500,9 @@ WriteSnapshotDelta(MatchRulesSnapshotDelta *param_1,uchar *param_2,uchar *param_
                              "delta->partitionCount + 1 doesn\'t index ARRAY_COUNT( delta->partition )\n\t%i not in [0, %i)"
                             );
         }
-        param_1->partitionCount = param_1->partitionCount + 1;
+        delta->partitionCount = delta->partitionCount + 1;
         puVar7 = (uchar *)0x0;
-        pPVar12 = param_1->partition + param_1->partitionCount;
+        pPVar12 = delta->partition + delta->partitionCount;
         puVar14 = pPVar12->data;
       }
       uVar8 = 0;
@@ -1497,7 +1516,7 @@ WriteSnapshotDelta(MatchRulesSnapshotDelta *param_1,uchar *param_2,uchar *param_
           uVar13 = uVar8;
           if (puVar7 + lVar6 + ((longlong)puVar7 / 0x4bd) * -0x4bd == (uchar *)0x4b9) break;
           sVar4 = *psVar9;
-          cVar3 = *(char *)(((longlong)param_2 - (longlong)_Src) + (longlong)psVar9);
+          cVar3 = *(char *)(((longlong)fromBuf - (longlong)_Src) + (longlong)psVar9);
           if ((char)sVar4 == cVar3) {
             uVar13 = uVar8 + 1;
             if (4 < uVar13) break;
@@ -1524,7 +1543,7 @@ WriteSnapshotDelta(MatchRulesSnapshotDelta *param_1,uchar *param_2,uchar *param_
                            "(( writePtr + sizeof( ushort ) ) < part->data + MAX_PARTITION_SIZE)",
                            "%s");
       }
-      *(short *)puVar14 = (short)_Src - (short)param_3;
+      *(short *)puVar14 = (short)_Src - (short)toBuf;
       puVar7 = puVar14 + 4;
       if (puVar1 <= puVar7) {
                     /* WARNING: Subroutine does not return */
@@ -1549,7 +1568,7 @@ WriteSnapshotDelta(MatchRulesSnapshotDelta *param_1,uchar *param_2,uchar *param_
                            "%s\n\tMemcpy from (toReadPtr) to (writePtr) is copying between overlapping ranges "
                           );
       }
-      if ((_Src < param_3) || (psVar2 < (short *)((longlong)iVar11 + (longlong)_Src))) {
+      if ((_Src < toBuf) || (psVar2 < (short *)((longlong)iVar11 + (longlong)_Src))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x41b,
                            ASSERT_TYPE_ASSERT,
@@ -1568,14 +1587,14 @@ WriteSnapshotDelta(MatchRulesSnapshotDelta *param_1,uchar *param_2,uchar *param_
       puVar14 = puVar7 + _Size;
       _Src = (short *)((longlong)_Src + uVar5);
     }
-    param_2 = param_2 + uVar5;
+    fromBuf = fromBuf + uVar5;
   } while( true );
 }
 
 
 // 1419D8370  WriteMatchRulesSnapshotFullDelta  (bgame/bg_matchrules.cpp:1073)
 
-int __cdecl WriteMatchRulesSnapshotFullDelta(MatchRulesSnapshotDelta *param_1,MatchRules *param_2)
+int __cdecl WriteMatchRulesSnapshotFullDelta(MatchRulesSnapshotDelta *delta,MatchRules *matchRules)
 
 {
   MatchRules *_Dst;
@@ -1588,25 +1607,25 @@ int __cdecl WriteMatchRulesSnapshotFullDelta(MatchRulesSnapshotDelta *param_1,Ma
   uint uVar6;
   ulonglong uVar7;
   
-  if (param_1 == (MatchRulesSnapshotDelta *)0x0) {
+  if (delta == (MatchRulesSnapshotDelta *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x43b,
                        ASSERT_TYPE_ASSERT,"(delta)","%s");
   }
-  if (param_2 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x43c,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
   pDVar5 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
   uVar7 = 0;
-  param_1->partitionCount = 0;
+  delta->partitionCount = 0;
   if (pDVar5->byteSize != 0) {
     do {
-      uVar4 = param_1->partitionCount;
-      param_1->partitionCount = uVar4 + 1;
+      uVar4 = delta->partitionCount;
+      delta->partitionCount = uVar4 + 1;
       uVar6 = pDVar5->byteSize - (int)uVar7;
-      pPVar2 = param_1->partition + uVar4;
+      pPVar2 = delta->partition + uVar4;
       if (0x4b9 < (int)uVar6) {
         uVar6 = 0x4b9;
       }
@@ -1634,8 +1653,8 @@ int __cdecl WriteMatchRulesSnapshotFullDelta(MatchRulesSnapshotDelta *param_1,Ma
                            ASSERT_TYPE_ASSERT,"(0 <= static_cast<int>(length))",
                            "%s\n\tMemcpy has negative length. (length)");
       }
-      _Src = (MatchRules *)(param_2->data + uVar7);
-      if ((_Dst <= _Src) && (param_2->data + uVar6 + uVar7 <= _Dst->data + uVar6)) {
+      _Src = (MatchRules *)(matchRules->data + uVar7);
+      if ((_Dst <= _Src) && (matchRules->data + uVar6 + uVar7 <= _Dst->data + uVar6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x456,
                            ASSERT_TYPE_ASSERT,
@@ -1644,7 +1663,7 @@ int __cdecl WriteMatchRulesSnapshotFullDelta(MatchRulesSnapshotDelta *param_1,Ma
                            "%s\n\tMemcpy from (&matchRules->data[offset]) to (writePtr) is copying between overlapping ranges "
                           );
       }
-      if ((_Src < param_2) || (&param_2->field_0x1001 < param_2->data + uVar7 + uVar6)) {
+      if ((_Src < matchRules) || (&matchRules->field_0x1001 < matchRules->data + uVar7 + uVar6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x456,
                            ASSERT_TYPE_ASSERT,
@@ -1687,28 +1706,28 @@ int __cdecl WriteMatchRulesSnapshotFullDelta(MatchRulesSnapshotDelta *param_1,Ma
 
 int __cdecl
 WriteMatchRulesSnapshotDeltaFromBuffer
-          (MatchRulesSnapshotDelta *param_1,MatchRules *param_2,uchar *param_3)
+          (MatchRulesSnapshotDelta *delta,MatchRules *matchRules,uchar *fromBuf)
 
 {
   DDLDef *pDVar1;
   
-  if (param_1 == (MatchRulesSnapshotDelta *)0x0) {
+  if (delta == (MatchRulesSnapshotDelta *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x464,
                        ASSERT_TYPE_ASSERT,"(delta)","%s");
   }
-  if (param_2 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x465,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (fromBuf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x466,
                        ASSERT_TYPE_ASSERT,"(fromBuf)","%s");
   }
   pDVar1 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-  WriteSnapshotDelta(param_1,param_3,param_2->data,pDVar1->byteSize);
+  WriteSnapshotDelta(delta,fromBuf,matchRules->data,pDVar1->byteSize);
   return 1;
 }
 
@@ -1718,33 +1737,33 @@ WriteMatchRulesSnapshotDeltaFromBuffer
 // global g_matchRulesDefaultsCache 150a64b44 HighGlobal int (4)
 
 int __cdecl
-WriteMatchRulesSnapshotDeltaFromDefaults(MatchRulesSnapshotDelta *param_1,MatchRules *param_2)
+WriteMatchRulesSnapshotDeltaFromDefaults(MatchRulesSnapshotDelta *delta,MatchRules *matchRules)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *recipeName;
   
-  if (param_1 == (MatchRulesSnapshotDelta *)0x0) {
+  if (delta == (MatchRulesSnapshotDelta *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x473,
                        ASSERT_TYPE_ASSERT,"(delta)","%s");
   }
-  if (param_2 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x474,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  pcVar2 = BG_MatchRulesData_GetRootString(param_2,scr_const.gametype);
+  recipeName = BG_MatchRulesData_GetRootString(matchRules,scr_const.gametype);
   iVar1 = BG_MatchRules_GetDataFromFF
-                    (&g_matchRulesDefaultsCache,pcVar2,"GetMatchRulesDefaultDataFromFF");
+                    (&g_matchRulesDefaultsCache,recipeName,"GetMatchRulesDefaultDataFromFF");
   if (iVar1 == 0) {
     Com_Printf(0x19,"[WriteMatchRulesSnapshotDeltaFromDefaults] Building full delta.\n");
-    iVar1 = WriteMatchRulesSnapshotFullDelta(param_1,param_2);
+    iVar1 = WriteMatchRulesSnapshotFullDelta(delta,matchRules);
     return iVar1;
   }
-  BG_MatchRulesData_GetRootString(param_2,scr_const.gametype);
+  BG_MatchRulesData_GetRootString(matchRules,scr_const.gametype);
   Com_Printf(0x19,"[WriteMatchRulesSnapshotDeltaFromDefaults] Building from defaults for %s.\n");
-  WriteSnapshotDelta(param_1,g_matchRulesDefaultsCache.data,param_2->data,
+  WriteSnapshotDelta(delta,g_matchRulesDefaultsCache.data,matchRules->data,
                      g_matchRulesDefaultsCache.length);
   return 1;
 }
@@ -1757,12 +1776,12 @@ WriteMatchRulesSnapshotDeltaFromDefaults(MatchRulesSnapshotDelta *param_1,MatchR
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LoadMatchRulesFromPlaylists(MatchRules *param_1,char *param_2,int param_3)
+int __cdecl LoadMatchRulesFromPlaylists(MatchRules *matchRules,char *gametype,int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
-  DDLDef *pDVar3;
+  DDLDef *ddlDef;
   undefined1 auStackY_2088 [32];
   DDLContext local_2058;
   char local_2028 [8192];
@@ -1771,28 +1790,28 @@ int __cdecl LoadMatchRulesFromPlaylists(MatchRules *param_1,char *param_2,int pa
   
   uStack_20 = 0x1419d6c23;
   local_28 = __security_cookie ^ (ulonglong)auStackY_2088;
-  if (param_1 == (MatchRules *)0x0) {
+  if (matchRules == (MatchRules *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x495,
                        ASSERT_TYPE_ASSERT,"(matchRules)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (gametype == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x496,
                        ASSERT_TYPE_ASSERT,"(gametype)","%s");
   }
   if (g_matchRulesPlaylistCache.inUse == 0) {
 LAB_1419d6ce0:
-    iVar2 = GetRecipeFromPackedPlaylist(param_2,local_2028,0x2000);
+    iVar2 = GetRecipeFromPackedPlaylist(gametype,local_2028,0x2000);
     if (iVar2 != 0) {
-      pDVar3 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
-      bVar1 = DDL_ResetContext(g_matchRulesPlaylistCache.data,0x1000,pDVar3,&local_2058,
+      ddlDef = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+      bVar1 = DDL_ResetContext(g_matchRulesPlaylistCache.data,0x1000,ddlDef,&local_2058,
                                (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,
                                (void *)0x0);
       if (bVar1) {
         Com_DDL_ReadFromText(&local_2058,local_2028,iVar2);
-        Core_strcpy(g_matchRulesPlaylistCache.gametype,0x10,param_2);
-        g_matchRulesPlaylistCache.length = pDVar3->byteSize;
+        Core_strcpy(g_matchRulesPlaylistCache.gametype,0x10,gametype);
+        g_matchRulesPlaylistCache.length = ddlDef->byteSize;
         g_matchRulesPlaylistCache.inUse = 1;
         goto LAB_1419d6d7e;
       }
@@ -1801,7 +1820,7 @@ LAB_1419d6ce0:
     iVar2 = 0;
   }
   else {
-    iVar2 = I_stricmp(param_2,g_matchRulesPlaylistCache.gametype);
+    iVar2 = I_stricmp(gametype,g_matchRulesPlaylistCache.gametype);
     if (iVar2 != 0) goto LAB_1419d6ce0;
 LAB_1419d6d7e:
     if (g_matchRulesPlaylistCache.length < 0) {
@@ -1811,9 +1830,9 @@ LAB_1419d6d7e:
                          "(0 <= static_cast<int>(g_matchRulesPlaylistCache.length))",
                          "%s\n\tMemcpy has negative length. (g_matchRulesPlaylistCache.length)");
     }
-    if ((param_1 < (MatchRules *)(g_matchRulesPlaylistCache.data + 1)) &&
+    if ((matchRules < (MatchRules *)(g_matchRulesPlaylistCache.data + 1)) &&
        ((undefined1 *)((longlong)g_matchRulesPlaylistCache.length + 0x150a65b98U) <=
-        param_1->data + g_matchRulesPlaylistCache.length)) {
+        matchRules->data + g_matchRulesPlaylistCache.length)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x4b0,
                          ASSERT_TYPE_ASSERT,
@@ -1831,15 +1850,15 @@ LAB_1419d6d7e:
                          "%s\n\tMemcpy from (g_matchRulesPlaylistCache.data) exceeded bounds of g_matchRulesPlaylistCache.data"
                         );
     }
-    if (&param_1->field_0x1001 < param_1->data + g_matchRulesPlaylistCache.length) {
+    if (&matchRules->field_0x1001 < matchRules->data + g_matchRulesPlaylistCache.length) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x4b0,
                          ASSERT_TYPE_ASSERT,
                          "(reinterpret_cast<const byte*>((matchRules->data)) >= reinterpret_cast<const byte*>((matchRules->data)) && reinterpret_cast<const byte*>((matchRules->data))+((g_matchRulesPlaylistCache.length)) <= reinterpret_cast<const byte*>((matchRules->data))+((sizeof( matchRules->data ))))"
                          ,"%s\n\tMemcpy to (matchRules->data) exceeded bounds of matchRules->data");
     }
-    memcpy(param_1,g_matchRulesPlaylistCache.data,(longlong)g_matchRulesPlaylistCache.length);
-    BG_MatchRules_UpdateChecksumAndVersion(param_1);
+    memcpy(matchRules,g_matchRulesPlaylistCache.data,(longlong)g_matchRulesPlaylistCache.length);
+    BG_MatchRules_UpdateChecksumAndVersion(matchRules);
     iVar2 = 1;
   }
   return iVar2;
@@ -1882,12 +1901,12 @@ void __cdecl MatchRules_MLGSet_f(void)
 
 {
   int iVar1;
-  uint uVar2;
-  char *pcVar3;
-  GameStateInfo *pGVar4;
-  DDLDef *pDVar5;
-  DDLState *pDVar6;
-  int iVar7;
+  uint nameHash;
+  char *pcVar2;
+  GameStateInfo *pGVar3;
+  DDLDef *def;
+  DDLState *pDVar4;
+  int argIndex;
   undefined1 auStackY_f8 [32];
   undefined1 local_c8 [32];
   undefined1 local_a8 [16];
@@ -1910,43 +1929,43 @@ void __cdecl MatchRules_MLGSet_f(void)
     Com_Printf(0,"USAGE: mr_mlg_set <version string>\n");
   }
   else {
-    pcVar3 = Cmd_Argv(1);
-    Core_strcpy(local_38,0x20,pcVar3);
-    iVar7 = 2;
+    pcVar2 = Cmd_Argv(1);
+    Core_strcpy(local_38,0x20,pcVar2);
+    argIndex = 2;
     iVar1 = Cmd_Argc();
     if (2 < iVar1) {
       do {
         I_strcat(local_38,0x20," ");
-        pcVar3 = Cmd_Argv(iVar7);
-        I_strcat(local_38,0x20,pcVar3);
-        iVar7 = iVar7 + 1;
+        pcVar2 = Cmd_Argv(argIndex);
+        I_strcat(local_38,0x20,pcVar2);
+        argIndex = argIndex + 1;
         iVar1 = Cmd_Argc();
-      } while (iVar7 < iVar1);
+      } while (argIndex < iVar1);
     }
-    pGVar4 = GameStateInfo_Get();
-    if (pGVar4 == (GameStateInfo *)0x0) {
+    pGVar3 = GameStateInfo_Get();
+    if (pGVar3 == (GameStateInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x51a,
                          ASSERT_TYPE_ASSERT,"(gInfo)","%s");
     }
-    pDVar5 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+    def = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
     Com_DDL_CreateContext
-              (pGVar4->matchRules,0x1001,pDVar5,&local_88,
+              (pGVar3->matchRules,0x1001,def,&local_88,
                (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-    pDVar6 = DDL_GetRootState(&local_58,pDVar5);
-    local_a8[0] = pDVar6->isValid;
-    local_a8._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
-    local_a8._4_4_ = pDVar6->offset;
-    local_a8._8_4_ = pDVar6->arrayIndex;
-    local_a8._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
-    auStack_98._0_8_ = pDVar6->member;
-    auStack_98._8_8_ = pDVar6->ddlDef;
+    pDVar4 = DDL_GetRootState(&local_58,def);
+    local_a8[0] = pDVar4->isValid;
+    local_a8._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
+    local_a8._4_4_ = pDVar4->offset;
+    local_a8._8_4_ = pDVar4->arrayIndex;
+    local_a8._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
+    auStack_98._0_8_ = pDVar4->member;
+    auStack_98._8_8_ = pDVar4->ddlDef;
     DDL_MoveToName((DDLState *)local_a8,(DDLState *)local_c8,"mlgVersion");
     DDL_SetString((DDLState *)local_c8,&local_88,local_38);
-    uVar2 = SL_GetRawHash(scr_const.recipeName);
-    DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+    nameHash = SL_GetRawHash(scr_const.recipeName);
+    DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,nameHash,(char *)0x0);
     DDL_SetString((DDLState *)local_c8,&local_88,"");
-    MatchRulesChanged(pGVar4->matchRules);
+    MatchRulesChanged(pGVar3->matchRules);
     Com_Printf(0,"\n[MR] Set mlgVersion to \"%s\" and recipeName to \"\".\n\n");
   }
   return;
@@ -1959,10 +1978,10 @@ void __cdecl MatchRules_MLGSet_f(void)
 void __cdecl MatchRules_Clear_f(void)
 
 {
-  uint uVar1;
-  GameStateInfo *pGVar2;
-  DDLDef *pDVar3;
-  DDLState *pDVar4;
+  uint nameHash;
+  GameStateInfo *pGVar1;
+  DDLDef *def;
+  DDLState *pDVar2;
   undefined1 local_98 [32];
   undefined1 local_78 [16];
   undefined1 auStack_68 [16];
@@ -1976,30 +1995,30 @@ void __cdecl MatchRules_Clear_f(void)
   local_98._16_16_ = (undefined1  [16])0x0;
   local_78._8_4_ = -1;
   local_98._8_4_ = -1;
-  pGVar2 = GameStateInfo_Get();
-  if (pGVar2 == (GameStateInfo *)0x0) {
+  pGVar1 = GameStateInfo_Get();
+  if (pGVar1 == (GameStateInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_matchrules.cpp",0x534,
                        ASSERT_TYPE_ASSERT,"(gInfo)","%s");
   }
-  pDVar3 = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
+  def = Com_DDL_LoadAsset("ddl/mp/recipes.ddl");
   Com_DDL_CreateContext
-            (pGVar2->matchRules,0x1001,pDVar3,&local_58,
+            (pGVar1->matchRules,0x1001,def,&local_58,
              (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-  pDVar4 = DDL_GetRootState(&local_28,pDVar3);
-  local_78[0] = pDVar4->isValid;
-  local_78._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
-  local_78._4_4_ = pDVar4->offset;
-  local_78._8_4_ = pDVar4->arrayIndex;
-  local_78._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
-  auStack_68._0_8_ = pDVar4->member;
-  auStack_68._8_8_ = pDVar4->ddlDef;
+  pDVar2 = DDL_GetRootState(&local_28,def);
+  local_78[0] = pDVar2->isValid;
+  local_78._1_3_ = *(undefined3 *)&pDVar2->field_0x1;
+  local_78._4_4_ = pDVar2->offset;
+  local_78._8_4_ = pDVar2->arrayIndex;
+  local_78._12_4_ = *(undefined4 *)&pDVar2->field_0xc;
+  auStack_68._0_8_ = pDVar2->member;
+  auStack_68._8_8_ = pDVar2->ddlDef;
   DDL_MoveToName((DDLState *)local_78,(DDLState *)local_98,"mlgVersion");
   DDL_SetString((DDLState *)local_98,&local_58,"");
-  uVar1 = SL_GetRawHash(scr_const.recipeName);
-  DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_98,uVar1,(char *)0x0);
+  nameHash = SL_GetRawHash(scr_const.recipeName);
+  DDL_MoveToNameByHash((DDLState *)local_78,(DDLState *)local_98,nameHash,(char *)0x0);
   DDL_SetString((DDLState *)local_98,&local_58,"");
-  MatchRulesChanged(pGVar2->matchRules);
+  MatchRulesChanged(pGVar1->matchRules);
   Com_Printf(0,"\n[MR] Set mlgVersion and recipeName to \"\".\n\n");
   return;
 }

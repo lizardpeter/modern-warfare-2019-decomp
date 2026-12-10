@@ -2,24 +2,24 @@
 
 // 14386F660  start_pass_dpost  (<external>/workspace/iw8/code_source/libs/libjpeg/jdpostct.c:74)
 
-void __cdecl start_pass_dpost(jpeg_decompress_struct *param_1,J_BUF_MODE param_2)
+void __cdecl start_pass_dpost(jpeg_decompress_struct *cinfo,J_BUF_MODE pass_mode)
 
 {
   jpeg_d_post_controller *pjVar1;
   uchar **ppuVar2;
   
-  pjVar1 = param_1->post;
-  if (param_2 == JBUF_PASS_THRU) {
-    if (param_1->quantize_colors == '\0') {
-      pjVar1->post_process_data = param_1->upsample->upsample;
+  pjVar1 = cinfo->post;
+  if (pass_mode == JBUF_PASS_THRU) {
+    if (cinfo->quantize_colors == '\0') {
+      pjVar1->post_process_data = cinfo->upsample->upsample;
     }
     else {
       pjVar1->post_process_data = post_process_1pass;
       if (pjVar1[1].post_process_data ==
           (_func___cdecl_void_jpeg_decompress_struct_ptr_uchar_ptr_ptr_ptr_uint_ptr_uint_uchar_ptr_ptr_uint_ptr_uint
            *)0x0) {
-        ppuVar2 = (*param_1->mem->access_virt_sarray)
-                            ((jpeg_common_struct *)param_1,
+        ppuVar2 = (*cinfo->mem->access_virt_sarray)
+                            ((jpeg_common_struct *)cinfo,
                              (jvirt_sarray_control *)pjVar1[1].start_pass,0,
                              *(uint *)&pjVar1[2].start_pass,'\x01');
         pjVar1[1].post_process_data =
@@ -32,24 +32,24 @@ void __cdecl start_pass_dpost(jpeg_decompress_struct *param_1,J_BUF_MODE param_2
     *(undefined8 *)((longlong)&pjVar1[2].start_pass + 4) = 0;
     return;
   }
-  if (param_2 != JBUF_CRANK_DEST) {
-    if (param_2 != JBUF_SAVE_AND_PASS) {
-      param_1->err->msg_code = 4;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (pass_mode != JBUF_CRANK_DEST) {
+    if (pass_mode != JBUF_SAVE_AND_PASS) {
+      cinfo->err->msg_code = 4;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
       *(undefined8 *)((longlong)&pjVar1[2].start_pass + 4) = 0;
       return;
     }
     if (pjVar1[1].start_pass == (_func___cdecl_void_jpeg_decompress_struct_ptr_J_BUF_MODE *)0x0) {
-      param_1->err->msg_code = 4;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 4;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
     pjVar1->post_process_data = post_process_prepass;
     *(undefined8 *)((longlong)&pjVar1[2].start_pass + 4) = 0;
     return;
   }
   if (pjVar1[1].start_pass == (_func___cdecl_void_jpeg_decompress_struct_ptr_J_BUF_MODE *)0x0) {
-    param_1->err->msg_code = 4;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 4;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
   pjVar1->post_process_data = post_process_2pass;
   *(undefined8 *)((longlong)&pjVar1[2].start_pass + 4) = 0;
@@ -60,26 +60,27 @@ void __cdecl start_pass_dpost(jpeg_decompress_struct *param_1,J_BUF_MODE param_2
 // 14386F370  post_process_1pass  (<external>/workspace/iw8/code_source/libs/libjpeg/jdpostct.c:131)
 
 void __cdecl
-post_process_1pass(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_3,uint param_4,
-                  uchar **param_5,uint *param_6,uint param_7)
+post_process_1pass(jpeg_decompress_struct *cinfo,uchar ***input_buf,uint *in_row_group_ctr,
+                  uint in_row_groups_avail,uchar **output_buf,uint *out_row_ctr,uint out_rows_avail)
 
 {
   jpeg_d_post_controller *pjVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar2 = param_7;
-  pjVar1 = param_1->post;
-  param_7 = 0;
+  uVar2 = out_rows_avail;
+  pjVar1 = cinfo->post;
+  out_rows_avail = 0;
   uVar3 = *(uint *)&pjVar1[2].start_pass;
-  if (uVar2 - *param_6 <= *(uint *)&pjVar1[2].start_pass) {
-    uVar3 = uVar2 - *param_6;
+  if (uVar2 - *out_row_ctr <= *(uint *)&pjVar1[2].start_pass) {
+    uVar3 = uVar2 - *out_row_ctr;
   }
-  (*param_1->upsample->upsample)
-            (param_1,param_2,param_3,param_4,(uchar **)pjVar1[1].post_process_data,&param_7,uVar3);
-  (*param_1->cquantize->color_quantize)
-            (param_1,(uchar **)pjVar1[1].post_process_data,param_5 + *param_6,param_7);
-  *param_6 = *param_6 + param_7;
+  (*cinfo->upsample->upsample)
+            (cinfo,input_buf,in_row_group_ctr,in_row_groups_avail,
+             (uchar **)pjVar1[1].post_process_data,&out_rows_avail,uVar3);
+  (*cinfo->cquantize->color_quantize)
+            (cinfo,(uchar **)pjVar1[1].post_process_data,output_buf + *out_row_ctr,out_rows_avail);
+  *out_row_ctr = *out_row_ctr + out_rows_avail;
   return;
 }
 
@@ -88,8 +89,8 @@ post_process_1pass(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_
 
 void __cdecl
 post_process_prepass
-          (jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_3,uint param_4,
-          uchar **param_5,uint *param_6,uint param_7)
+          (jpeg_decompress_struct *cinfo,uchar ***input_buf,uint *in_row_group_ctr,
+          uint in_row_groups_avail,uchar **output_buf,uint *out_row_ctr,uint out_rows_avail)
 
 {
   _func___cdecl_void_jpeg_decompress_struct_ptr_uchar_ptr_ptr_ptr_uint_ptr_uint_uchar_ptr_ptr_uint_ptr_uint
@@ -100,12 +101,12 @@ post_process_prepass
   uint uVar5;
   uint uVar6;
   
-  pjVar3 = param_1->post;
+  pjVar3 = cinfo->post;
   uVar5 = *(uint *)&pjVar3[2].post_process_data;
   pp_Var1 = &pjVar3[2].post_process_data;
   if (uVar5 == 0) {
-    ppuVar4 = (*param_1->mem->access_virt_sarray)
-                        ((jpeg_common_struct *)param_1,(jvirt_sarray_control *)pjVar3[1].start_pass,
+    ppuVar4 = (*cinfo->mem->access_virt_sarray)
+                        ((jpeg_common_struct *)cinfo,(jvirt_sarray_control *)pjVar3[1].start_pass,
                          *(uint *)((longlong)&pjVar3[2].start_pass + 4),
                          *(uint *)&pjVar3[2].start_pass,'\x01');
     uVar5 = *(uint *)&pjVar3[2].post_process_data;
@@ -113,15 +114,15 @@ post_process_prepass
          (_func___cdecl_void_jpeg_decompress_struct_ptr_uchar_ptr_ptr_ptr_uint_ptr_uint_uchar_ptr_ptr_uint_ptr_uint
           *)ppuVar4;
   }
-  (*param_1->upsample->upsample)
-            (param_1,param_2,param_3,param_4,(uchar **)pjVar3[1].post_process_data,(uint *)pp_Var1,
-             *(uint *)&pjVar3[2].start_pass);
+  (*cinfo->upsample->upsample)
+            (cinfo,input_buf,in_row_group_ctr,in_row_groups_avail,
+             (uchar **)pjVar3[1].post_process_data,(uint *)pp_Var1,*(uint *)&pjVar3[2].start_pass);
   uVar6 = *(uint *)pp_Var1;
   if (uVar5 < uVar6) {
-    (*param_1->cquantize->color_quantize)
-              (param_1,(uchar **)(pjVar3[1].post_process_data + (ulonglong)uVar5 * 8),(uchar **)0x0,
+    (*cinfo->cquantize->color_quantize)
+              (cinfo,(uchar **)(pjVar3[1].post_process_data + (ulonglong)uVar5 * 8),(uchar **)0x0,
                uVar6 - uVar5);
-    *param_6 = *param_6 + (uVar6 - uVar5);
+    *out_row_ctr = *out_row_ctr + (uVar6 - uVar5);
     uVar6 = *(uint *)&pjVar3[2].post_process_data;
   }
   if (*(uint *)&pjVar3[2].start_pass <= uVar6) {
@@ -136,8 +137,8 @@ post_process_prepass
 // 14386F440  post_process_2pass  (<external>/workspace/iw8/code_source/libs/libjpeg/jdpostct.c:207)
 
 void __cdecl
-post_process_2pass(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_3,uint param_4,
-                  uchar **param_5,uint *param_6,uint param_7)
+post_process_2pass(jpeg_decompress_struct *cinfo,uchar ***input_buf,uint *in_row_group_ctr,
+                  uint in_row_groups_avail,uchar **output_buf,uint *out_row_ctr,uint out_rows_avail)
 
 {
   int *piVar1;
@@ -147,11 +148,11 @@ post_process_2pass(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_
   uint uVar5;
   uint uVar6;
   
-  pjVar2 = param_1->post;
+  pjVar2 = cinfo->post;
   uVar6 = *(uint *)&pjVar2[2].post_process_data;
   if (uVar6 == 0) {
-    ppuVar4 = (*param_1->mem->access_virt_sarray)
-                        ((jpeg_common_struct *)param_1,(jvirt_sarray_control *)pjVar2[1].start_pass,
+    ppuVar4 = (*cinfo->mem->access_virt_sarray)
+                        ((jpeg_common_struct *)cinfo,(jvirt_sarray_control *)pjVar2[1].start_pass,
                          *(uint *)((longlong)&pjVar2[2].start_pass + 4),
                          *(uint *)&pjVar2[2].start_pass,'\0');
     uVar6 = *(uint *)&pjVar2[2].post_process_data;
@@ -160,18 +161,18 @@ post_process_2pass(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_
           *)ppuVar4;
   }
   uVar3 = *(int *)&pjVar2[2].start_pass - uVar6;
-  uVar5 = param_7 - *param_6;
+  uVar5 = out_rows_avail - *out_row_ctr;
   if (uVar3 <= uVar5) {
     uVar5 = uVar3;
   }
-  uVar3 = param_1->output_height - *(int *)((longlong)&pjVar2[2].start_pass + 4);
+  uVar3 = cinfo->output_height - *(int *)((longlong)&pjVar2[2].start_pass + 4);
   if (uVar5 <= uVar3) {
     uVar3 = uVar5;
   }
-  (*param_1->cquantize->color_quantize)
-            (param_1,(uchar **)(pjVar2[1].post_process_data + (ulonglong)uVar6 * 8),
-             param_5 + *param_6,uVar3);
-  *param_6 = *param_6 + uVar3;
+  (*cinfo->cquantize->color_quantize)
+            (cinfo,(uchar **)(pjVar2[1].post_process_data + (ulonglong)uVar6 * 8),
+             output_buf + *out_row_ctr,uVar3);
+  *out_row_ctr = *out_row_ctr + uVar3;
   *(uint *)&pjVar2[2].post_process_data = *(int *)&pjVar2[2].post_process_data + uVar3;
   if (*(uint *)&pjVar2[2].start_pass <= *(uint *)&pjVar2[2].post_process_data) {
     piVar1 = (int *)((longlong)&pjVar2[2].start_pass + 4);
@@ -184,41 +185,41 @@ post_process_2pass(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_
 
 // 14386F260  jinit_d_post_controller  (<external>/workspace/iw8/code_source/libs/libjpeg/jdpostct.c:251)
 
-void __cdecl jinit_d_post_controller(jpeg_decompress_struct *param_1,uchar param_2)
+void __cdecl jinit_d_post_controller(jpeg_decompress_struct *cinfo,uchar need_full_buffer)
 
 {
-  uint uVar1;
-  jpeg_memory_mgr *pjVar2;
-  uint uVar3;
-  jpeg_d_post_controller *pjVar4;
-  jvirt_sarray_control *pjVar5;
-  uchar **ppuVar6;
+  uint b;
+  jpeg_memory_mgr *pjVar1;
+  uint uVar2;
+  jpeg_d_post_controller *pjVar3;
+  jvirt_sarray_control *pjVar4;
+  uchar **ppuVar5;
   
-  pjVar4 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x30);
-  param_1->post = pjVar4;
-  pjVar4->start_pass = start_pass_dpost;
-  pjVar4[1].start_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr_J_BUF_MODE *)0x0;
-  pjVar4[1].post_process_data =
+  pjVar3 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x30);
+  cinfo->post = pjVar3;
+  pjVar3->start_pass = start_pass_dpost;
+  pjVar3[1].start_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr_J_BUF_MODE *)0x0;
+  pjVar3[1].post_process_data =
        (_func___cdecl_void_jpeg_decompress_struct_ptr_uchar_ptr_ptr_ptr_uint_ptr_uint_uchar_ptr_ptr_uint_ptr_uint
         *)0x0;
-  if (param_1->quantize_colors != '\0') {
-    uVar1 = param_1->max_v_samp_factor;
-    *(uint *)&pjVar4[2].start_pass = uVar1;
-    pjVar2 = param_1->mem;
-    if (param_2 == '\0') {
-      ppuVar6 = (*pjVar2->alloc_sarray)
-                          ((jpeg_common_struct *)param_1,1,
-                           param_1->out_color_components * param_1->output_width,uVar1);
-      pjVar4[1].post_process_data =
+  if (cinfo->quantize_colors != '\0') {
+    b = cinfo->max_v_samp_factor;
+    *(uint *)&pjVar3[2].start_pass = b;
+    pjVar1 = cinfo->mem;
+    if (need_full_buffer == '\0') {
+      ppuVar5 = (*pjVar1->alloc_sarray)
+                          ((jpeg_common_struct *)cinfo,1,
+                           cinfo->out_color_components * cinfo->output_width,b);
+      pjVar3[1].post_process_data =
            (_func___cdecl_void_jpeg_decompress_struct_ptr_uchar_ptr_ptr_ptr_uint_ptr_uint_uchar_ptr_ptr_uint_ptr_uint
-            *)ppuVar6;
+            *)ppuVar5;
     }
     else {
-      uVar3 = jround_up(param_1->output_height,uVar1);
-      pjVar5 = (*pjVar2->request_virt_sarray)
-                         ((jpeg_common_struct *)param_1,1,'\0',
-                          param_1->out_color_components * param_1->output_width,uVar3,uVar1);
-      pjVar4[1].start_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr_J_BUF_MODE *)pjVar5;
+      uVar2 = jround_up(cinfo->output_height,b);
+      pjVar4 = (*pjVar1->request_virt_sarray)
+                         ((jpeg_common_struct *)cinfo,1,'\0',
+                          cinfo->out_color_components * cinfo->output_width,uVar2,b);
+      pjVar3[1].start_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr_J_BUF_MODE *)pjVar4;
     }
   }
   return;

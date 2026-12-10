@@ -6,14 +6,15 @@
 
 bdLoginTaskReportExtendedAuthInfo * __thiscall
 bdLoginTaskReportExtendedAuthInfo::bdLoginTaskReportExtendedAuthInfo
-          (bdLoginTaskReportExtendedAuthInfo *this,bdLoginConfig *param_1,bdLoginResult *param_2)
+          (bdLoginTaskReportExtendedAuthInfo *this,bdLoginConfig *loginConfig,
+          bdLoginResult *loginResult)
 
 {
   this->_padding_ = (longlong)&bdLoginTask::_vftable_;
   bdStopwatch::bdStopwatch((bdStopwatch *)&this->_padding_);
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)loginConfig;
   this->_padding_ = (longlong)&_vftable_;
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)loginResult;
   *(undefined4 *)&this->_padding_ = 1;
   (this->m_reportExtendedAuthInfoTask).m_ptr = (bdRemoteTask *)0x0;
   this->m_lobbyService = (bdLobbyService *)0x0;
@@ -164,19 +165,19 @@ bdLoginTaskReportExtendedAuthInfo::startReportExtendedAuthInfo
   longlong lVar6;
   uint uVar7;
   uint uVar8;
-  uint uVar9;
-  bdMACAddr bVar10;
-  bdLobbyService *pbVar11;
+  uint gameVersion;
+  bdMACAddr bVar9;
+  bdLobbyService *pbVar10;
   bdAntiCheat *this_00;
   undefined2 extraout_var;
-  bdReference<bdRemoteTask> bVar12;
+  bdReference<bdRemoteTask> bVar11;
   undefined1 auStackY_98 [32];
   undefined8 *local_48 [2];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  pbVar11 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-  this->m_lobbyService = pbVar11;
+  pbVar10 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+  this->m_lobbyService = pbVar10;
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskreportextendedauthinfo.cpp"
                ,"bdLoginTaskReportExtendedAuthInfo::startReportExtendedAuthInfo",0x3f,
@@ -190,15 +191,15 @@ bdLoginTaskReportExtendedAuthInfo::startReportExtendedAuthInfo
   this_00 = bdLobbyService::getAntiCheat(this->m_lobbyService);
   bdLoginResult::getExtendedAuthInfo((bdLoginResult *)this->_padding_);
   uVar7 = bdLoginConfig::getInternalAddr((bdLoginConfig *)this->_padding_);
-  bVar10 = bdLoginConfig::getMacAddr((bdLoginConfig *)this->_padding_);
+  bVar9 = bdLoginConfig::getMacAddr((bdLoginConfig *)this->_padding_);
   uVar8 = bdLoginConfig::getTitleVersion((bdLoginConfig *)this->_padding_);
-  uVar9 = bdLoginConfig::getGameMode((bdLoginConfig *)this->_padding_);
-  bVar12 = bdAntiCheat::reportExtendedAuthInfo
-                     (this_00,(uint)local_48,uVar9,(ulonglong)uVar8,(bdMACAddr *)0x0,
-                      CONCAT26(extraout_var,bVar10.m_data),(ulonglong)uVar7,
-                      (bdExtendedAuthInfo *)0x0);
+  gameVersion = bdLoginConfig::getGameMode((bdLoginConfig *)this->_padding_);
+  bVar11 = bdAntiCheat::reportExtendedAuthInfo
+                     (this_00,(uint)local_48,gameVersion,(ulonglong)uVar8,(bdMACAddr *)0x0,
+                      CONCAT26(extraout_var,bVar9.m_data),(ulonglong)uVar7,(bdExtendedAuthInfo *)0x0
+                     );
   pbVar1 = &this->m_reportExtendedAuthInfoTask;
-  if (bVar12.m_ptr != (bdRemoteTask *)pbVar1) {
+  if (bVar11.m_ptr != (bdRemoteTask *)pbVar1) {
     if (pbVar1->m_ptr != (bdRemoteTask *)0x0) {
       LOCK();
       plVar2 = &pbVar1->m_ptr->_padding_;
@@ -209,7 +210,7 @@ bdLoginTaskReportExtendedAuthInfo::startReportExtendedAuthInfo
         (**(code **)pbVar5->_padding_)(pbVar5,1);
       }
     }
-    pbVar5 = (bdRemoteTask *)(bVar12.m_ptr)->_padding_;
+    pbVar5 = (bdRemoteTask *)(bVar11.m_ptr)->_padding_;
     pbVar1->m_ptr = pbVar5;
     if (pbVar5 != (bdRemoteTask *)0x0) {
       LOCK();
@@ -358,16 +359,16 @@ bdLoginTaskReportExtendedAuthInfo::getTaskCode(bdLoginTaskReportExtendedAuthInfo
 
 void __thiscall
 bdLoginTaskReportExtendedAuthInfo::updateReportStatus
-          (bdLoginTaskReportExtendedAuthInfo *this,char *param_1,ReportInfoState *param_2)
+          (bdLoginTaskReportExtendedAuthInfo *this,char *messageInfo,ReportInfoState *code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskreportextendedauthinfo.cpp"
                  ,"bdLoginTaskReportExtendedAuthInfo::updateReportStatus",0x7a,
                  "Must provide valid message to update ReportInfoState!");
-  this->m_reportInfoState = *param_2;
-  bdStrlcpy(this->m_reportStatusMessage,param_1,0x400);
-  if (*param_2 - FAILED < 2) {
+  this->m_reportInfoState = *code;
+  bdStrlcpy(this->m_reportStatusMessage,messageInfo,0x400);
+  if (*code - FAILED < 2) {
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskreportextendedauthinfo.cpp"

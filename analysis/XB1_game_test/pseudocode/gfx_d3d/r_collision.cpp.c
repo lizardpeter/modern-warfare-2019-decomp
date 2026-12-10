@@ -2,7 +2,7 @@
 
 // 1422240C0  R_AABBTreeStaticGeo_r  (gfx_d3d/r_collision.cpp:17)
 
-void __cdecl R_AABBTreeStaticGeo_r(GfxAabbTree *param_1,R_CollInfo *param_2)
+void __cdecl R_AABBTreeStaticGeo_r(GfxAabbTree *tree,R_CollInfo *collInfo)
 
 {
   bool bVar1;
@@ -10,41 +10,41 @@ void __cdecl R_AABBTreeStaticGeo_r(GfxAabbTree *param_1,R_CollInfo *param_2)
   uint uVar3;
   ulonglong uVar4;
   
-  bVar1 = Sphere_OverlapOrTouch(&param_1->bounds,&param_2->sphere);
+  bVar1 = Sphere_OverlapOrTouch(&tree->bounds,&collInfo->sphere);
   if (bVar1) {
-    if (param_2->planeCount != 0) {
-      if (param_2->planeCount != 6) {
+    if (collInfo->planeCount != 0) {
+      if (collInfo->planeCount != 6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_collision.cpp",0x19,
                            ASSERT_TYPE_ASSERT,"(6 == collInfo->planeCount)","%s");
       }
-      iVar2 = R_BoxInPlanes(&param_2->planes,&param_1->bounds);
+      iVar2 = R_BoxInPlanes(&collInfo->planes,&tree->bounds);
       if (iVar2 == 0) {
         return;
       }
     }
-    if (param_1->childCount == 0) {
-      if ((param_1->surfaceCount != 0) || (param_1->smodelIndexCount != 0)) {
-        uVar3 = param_2->nodeCount;
+    if (tree->childCount == 0) {
+      if ((tree->surfaceCount != 0) || (tree->smodelIndexCount != 0)) {
+        uVar3 = collInfo->nodeCount;
         if (uVar3 < 0x800) {
-          param_2->nodes[uVar3] = param_1;
-          uVar3 = param_2->nodeCount;
+          collInfo->nodes[uVar3] = tree;
+          uVar3 = collInfo->nodeCount;
         }
-        param_2->nodeCount = uVar3 + 1;
+        collInfo->nodeCount = uVar3 + 1;
         return;
       }
     }
     else {
-      iVar2 = param_1->childrenOffset;
+      iVar2 = tree->childrenOffset;
       uVar4 = 0;
-      if (param_1->childCount != 0) {
+      if (tree->childCount != 0) {
         do {
           R_AABBTreeStaticGeo_r
-                    ((GfxAabbTree *)((longlong)&param_1[uVar4].bounds.midPoint + (longlong)iVar2),
-                     param_2);
+                    ((GfxAabbTree *)((longlong)&tree[uVar4].bounds.midPoint + (longlong)iVar2),
+                     collInfo);
           uVar3 = (int)uVar4 + 1;
           uVar4 = (ulonglong)uVar3;
-        } while (uVar3 < param_1->childCount);
+        } while (uVar3 < tree->childCount);
       }
     }
   }
@@ -78,7 +78,7 @@ void __cdecl R_AABBTreeStaticGeo_r(GfxAabbTree *param_1,R_CollInfo *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SphereStaticGeo_r(mnode_t *param_1,Sphere *param_2,uint *param_3)
+void __cdecl R_SphereStaticGeo_r(mnode_t *node,Sphere *sphere,uint *cellBits)
 
 {
   ushort uVar1;
@@ -93,7 +93,7 @@ void __cdecl R_SphereStaticGeo_r(mnode_t *param_1,Sphere *param_2,uint *param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_collision.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(rgp.world == &s_world)","%s");
   }
-  uVar1 = param_1->planeOrCellIndex;
+  uVar1 = node->planeOrCellIndex;
   iVar5 = s_world.dpvsPlanes.cellCount + 1;
   uVar4 = (uint)uVar1 - iVar5;
   if (-1 < (int)uVar4) {
@@ -107,27 +107,27 @@ void __cdecl R_SphereStaticGeo_r(mnode_t *param_1,Sphere *param_2,uint *param_3)
                            "planeIndex doesn\'t index s_world.dpvsPlanes.planeCount\n\t%i not in [0, %i)"
                           );
       }
-      fVar2 = (s_world.dpvsPlanes.planes[(int)uVar4].normal.v[1] * (param_2->origin).v[1] +
-               s_world.dpvsPlanes.planes[(int)uVar4].normal.v[0] * (param_2->origin).v[0] +
-              s_world.dpvsPlanes.planes[(int)uVar4].normal.v[2] * (param_2->origin).v[2]) -
+      fVar2 = (s_world.dpvsPlanes.planes[(int)uVar4].normal.v[1] * (sphere->origin).v[1] +
+               s_world.dpvsPlanes.planes[(int)uVar4].normal.v[0] * (sphere->origin).v[0] +
+              s_world.dpvsPlanes.planes[(int)uVar4].normal.v[2] * (sphere->origin).v[2]) -
               s_world.dpvsPlanes.planes[(int)uVar4].dist;
-      if (param_2->radius <= fVar2) {
+      if (sphere->radius <= fVar2) {
         lVar3 = 4;
       }
       else {
-        if ((float)((uint)param_2->radius ^ uVar6) < fVar2) {
-          R_SphereStaticGeo_r(param_1 + 1,param_2,param_3);
+        if ((float)((uint)sphere->radius ^ uVar6) < fVar2) {
+          R_SphereStaticGeo_r(node + 1,sphere,cellBits);
         }
-        lVar3 = (ulonglong)param_1->rightChildOffset * 2;
+        lVar3 = (ulonglong)node->rightChildOffset * 2;
       }
-      param_1 = (mnode_t *)((longlong)&param_1->planeOrCellIndex + lVar3);
-      uVar1 = param_1->planeOrCellIndex;
+      node = (mnode_t *)((longlong)&node->planeOrCellIndex + lVar3);
+      uVar1 = node->planeOrCellIndex;
       uVar4 = (uint)uVar1 - iVar5;
     } while (-1 < (int)uVar4);
   }
   if (uVar1 != 0) {
-    param_3[(longlong)((ulonglong)(uint)uVar1 - 1) >> 5] =
-         param_3[(longlong)((ulonglong)(uint)uVar1 - 1) >> 5] |
+    cellBits[(longlong)((ulonglong)(uint)uVar1 - 1) >> 5] =
+         cellBits[(longlong)((ulonglong)(uint)uVar1 - 1) >> 5] |
          0x80000000U >> ((char)uVar1 - 1U & 0x1f);
   }
   return;
@@ -158,8 +158,9 @@ void __cdecl R_SphereStaticGeo_r(mnode_t *param_1,Sphere *param_2,uint *param_3)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-R_SphereSurfaces(R_CollInfo *param_1,_func___cdecl_int_int_void_ptr **param_2,void *param_3,
-                GfxSurface ***param_4,uint param_5,uint *param_6,uint param_7)
+R_SphereSurfaces(R_CollInfo *collInfo,_func___cdecl_int_int_void_ptr **allowSurf,
+                void *callbackContext,GfxSurface ***surfLists,uint surfListSize,uint *surfCounts,
+                uint listCount)
 
 {
   GfxSurfaceBounds *pGVar1;
@@ -196,11 +197,11 @@ R_SphereSurfaces(R_CollInfo *param_1,_func___cdecl_int_int_void_ptr **param_2,vo
   puVar5 = ((rgp.world)->dpvs).sortedSurfIndex;
   pGVar6 = ((rgp.world)->surfaces).surfaces;
   pGVar7 = ((rgp.world)->surfaces).surfaceBounds;
-  *param_6 = 0;
-  if (param_7 == 1) {
-    uVar2 = param_1->nodeCount;
+  *surfCounts = 0;
+  if (listCount == 1) {
+    uVar2 = collInfo->nodeCount;
     local_108 = 0;
-    pRVar10 = param_1;
+    pRVar10 = collInfo;
     if (uVar2 != 0) {
       do {
         pGVar8 = pRVar10->nodes[0];
@@ -216,16 +217,16 @@ R_SphereSurfaces(R_CollInfo *param_1,_func___cdecl_int_int_void_ptr **param_2,vo
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",
                                  0x537,ASSERT_TYPE_ASSERT,"(b)","%s");
             }
-            if (&param_1->sphere == (Sphere *)0x0) {
+            if (&collInfo->sphere == (Sphere *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",
                                  0x538,ASSERT_TYPE_ASSERT,"(s)","%s");
             }
             auVar21._4_8_ = local_88._4_8_;
-            auVar21._0_4_ = (param_1->sphere).origin.v[0];
+            auVar21._0_4_ = (collInfo->sphere).origin.v[0];
             auVar21._12_4_ = 0;
-            auVar18 = vinsertps_avx(auVar21,ZEXT416((uint)(param_1->sphere).origin.v[1]),0x10);
-            local_88 = vinsertps_avx(auVar18,ZEXT416((uint)(param_1->sphere).origin.v[2]),0x20);
+            auVar18 = vinsertps_avx(auVar21,ZEXT416((uint)(collInfo->sphere).origin.v[1]),0x10);
+            local_88 = vinsertps_avx(auVar18,ZEXT416((uint)(collInfo->sphere).origin.v[2]),0x20);
             auVar19._4_8_ = local_a8._4_8_;
             auVar19._0_4_ = (pGVar1->bounds).midPoint.v[0];
             auVar19._12_4_ = 0;
@@ -249,11 +250,11 @@ R_SphereSurfaces(R_CollInfo *param_1,_func___cdecl_int_int_void_ptr **param_2,vo
             auVar14._12_4_ = auVar18._12_4_ * auVar18._12_4_;
             auVar18 = vhaddps_avx(auVar14,auVar14);
             auVar18 = vhaddps_avx(auVar18,auVar18);
-            if ((auVar18._0_4_ <= (param_1->sphere).radiusSq) &&
-               (iVar9 = (**param_2)(uVar4,param_3), iVar9 != 0)) {
-              if (*param_6 == param_5) goto LAB_142225281;
-              (*param_4)[*param_6] = pGVar6 + uVar4;
-              *param_6 = *param_6 + 1;
+            if ((auVar18._0_4_ <= (collInfo->sphere).radiusSq) &&
+               (iVar9 = (**allowSurf)(uVar4,callbackContext), iVar9 != 0)) {
+              if (*surfCounts == surfListSize) goto LAB_142225281;
+              (*surfLists)[*surfCounts] = pGVar6 + uVar4;
+              *surfCounts = *surfCounts + 1;
             }
             uVar12 = uVar12 + 1;
           } while (uVar12 < uVar3);
@@ -264,15 +265,15 @@ R_SphereSurfaces(R_CollInfo *param_1,_func___cdecl_int_int_void_ptr **param_2,vo
     }
   }
   else {
-    if (param_7 != 2) {
+    if (listCount != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_collision.cpp",0x87,
                          ASSERT_TYPE_ASSERT,"(listCount == 2)","%s");
     }
-    param_6[1] = 0;
-    uVar2 = param_1->nodeCount;
+    surfCounts[1] = 0;
+    uVar2 = collInfo->nodeCount;
     local_108 = 0;
-    pRVar10 = param_1;
+    pRVar10 = collInfo;
     if (uVar2 != 0) {
       do {
         pGVar8 = pRVar10->nodes[0];
@@ -288,16 +289,16 @@ R_SphereSurfaces(R_CollInfo *param_1,_func___cdecl_int_int_void_ptr **param_2,vo
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",
                                  0x537,ASSERT_TYPE_ASSERT,"(b)","%s");
             }
-            if (&param_1->sphere == (Sphere *)0x0) {
+            if (&collInfo->sphere == (Sphere *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",
                                  0x538,ASSERT_TYPE_ASSERT,"(s)","%s");
             }
             auVar22._4_8_ = local_98._4_8_;
-            auVar22._0_4_ = (param_1->sphere).origin.v[0];
+            auVar22._0_4_ = (collInfo->sphere).origin.v[0];
             auVar22._12_4_ = 0;
-            auVar18 = vinsertps_avx(auVar22,ZEXT416((uint)(param_1->sphere).origin.v[1]),0x10);
-            local_98 = vinsertps_avx(auVar18,ZEXT416((uint)(param_1->sphere).origin.v[2]),0x20);
+            auVar18 = vinsertps_avx(auVar22,ZEXT416((uint)(collInfo->sphere).origin.v[1]),0x10);
+            local_98 = vinsertps_avx(auVar18,ZEXT416((uint)(collInfo->sphere).origin.v[2]),0x20);
             auVar20._4_8_ = local_a8._4_8_;
             auVar20._0_4_ = (pGVar1->bounds).midPoint.v[0];
             auVar20._12_4_ = 0;
@@ -321,18 +322,18 @@ R_SphereSurfaces(R_CollInfo *param_1,_func___cdecl_int_int_void_ptr **param_2,vo
             auVar16._12_4_ = auVar18._12_4_ * auVar18._12_4_;
             auVar18 = vhaddps_avx(auVar16,auVar16);
             auVar18 = vhaddps_avx(auVar18,auVar18);
-            if (auVar18._0_4_ <= (param_1->sphere).radiusSq) {
-              iVar9 = (**param_2)(uVar4,param_3);
+            if (auVar18._0_4_ <= (collInfo->sphere).radiusSq) {
+              iVar9 = (**allowSurf)(uVar4,callbackContext);
               if (iVar9 != 0) {
-                if (*param_6 == param_5) goto LAB_142225281;
-                (*param_4)[*param_6] = pGVar6 + uVar4;
-                *param_6 = *param_6 + 1;
+                if (*surfCounts == surfListSize) goto LAB_142225281;
+                (*surfLists)[*surfCounts] = pGVar6 + uVar4;
+                *surfCounts = *surfCounts + 1;
               }
-              iVar9 = (*param_2[1])(uVar4,param_3);
+              iVar9 = (*allowSurf[1])(uVar4,callbackContext);
               if (iVar9 != 0) {
-                if (param_6[1] == param_5) goto LAB_142225281;
-                param_4[1][param_6[1]] = pGVar6 + uVar4;
-                param_6[1] = param_6[1] + 1;
+                if (surfCounts[1] == surfListSize) goto LAB_142225281;
+                surfLists[1][surfCounts[1]] = pGVar6 + uVar4;
+                surfCounts[1] = surfCounts[1] + 1;
               }
             }
             uVar12 = uVar12 + 1;
@@ -382,18 +383,19 @@ LAB_142225281:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SetupSphereStaticGeo(R_CollInfo *param_1,GfxWorldTransientDrawContext *param_2)
+void __cdecl
+R_SetupSphereStaticGeo(R_CollInfo *collInfo,GfxWorldTransientDrawContext *transientDrawContext)
 
 {
   uint uVar1;
   GfxWorldDrawCells *pGVar2;
-  GfxAabbTree *pGVar3;
-  GfxWorld *pGVar4;
-  int iVar5;
-  uint *puVar6;
+  GfxAabbTree *tree;
+  GfxWorld *pGVar3;
+  int iVar4;
+  uint *puVar5;
+  uint uVar6;
   uint uVar7;
   uint uVar8;
-  uint uVar9;
   undefined1 auStackY_118 [32];
   uint local_d8;
   uint local_c8 [32];
@@ -402,8 +404,8 @@ void __cdecl R_SetupSphereStaticGeo(R_CollInfo *param_1,GfxWorldTransientDrawCon
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
   Profile_Begin(0xea);
   Sys_ProfBeginNamedEvent(0xfff08080,"R_SetupSphereStaticGeo0");
-  pGVar4 = rgp.world;
-  if (param_1 == (R_CollInfo *)0x0) {
+  pGVar3 = rgp.world;
+  if (collInfo == (R_CollInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_collision.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(collInfo)","%s");
@@ -414,33 +416,33 @@ void __cdecl R_SetupSphereStaticGeo(R_CollInfo *param_1,GfxWorldTransientDrawCon
                        ASSERT_TYPE_ASSERT,"( ( worldDpvsPlanes->cellCount <= (1024) ) )",
                        "( worldDpvsPlanes->cellCount ) = %i");
   }
-  uVar8 = ((rgp.world)->dpvsPlanes).cellCount + 0x1f;
-  uVar9 = uVar8 >> 5;
-  memset(local_c8,0,(ulonglong)uVar9 << 2);
-  R_SphereStaticGeo_r((mnode_t *)(pGVar4->dpvsPlanes).nodes,&param_1->sphere,local_c8);
+  uVar7 = ((rgp.world)->dpvsPlanes).cellCount + 0x1f;
+  uVar8 = uVar7 >> 5;
+  memset(local_c8,0,(ulonglong)uVar8 << 2);
+  R_SphereStaticGeo_r((mnode_t *)(pGVar3->dpvsPlanes).nodes,&collInfo->sphere,local_c8);
   local_d8 = 0;
-  param_1->nodeCount = 0;
-  if (uVar8 >> 5 != 0) {
-    puVar6 = local_c8;
+  collInfo->nodeCount = 0;
+  if (uVar7 >> 5 != 0) {
+    puVar5 = local_c8;
     do {
-      uVar8 = *puVar6;
-      uVar7 = LZCOUNT(uVar8);
-      if (uVar7 < 0x20) {
+      uVar7 = *puVar5;
+      uVar6 = LZCOUNT(uVar7);
+      if (uVar6 < 0x20) {
         do {
-          uVar1 = local_d8 * 0x20 + uVar7;
-          if (0x1f < uVar7) {
+          uVar1 = local_d8 * 0x20 + uVar6;
+          if (0x1f < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                                ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
-          uVar7 = 0x80000000 >> ((byte)uVar7 & 0x1f);
-          if ((uVar8 & uVar7) == 0) {
+          uVar6 = 0x80000000 >> ((byte)uVar6 & 0x1f);
+          if ((uVar7 & uVar6) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_collision.cpp",0xd3
                                ,ASSERT_TYPE_ASSERT,"(bits & bit)","%s");
           }
-          uVar8 = uVar8 & ~uVar7;
+          uVar7 = uVar7 & ~uVar6;
           if (s_world.dpvsPlanes.cellCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x70,
@@ -450,7 +452,8 @@ void __cdecl R_SetupSphereStaticGeo(R_CollInfo *param_1,GfxWorldTransientDrawCon
                                "cellIndex doesn\'t index world->dpvsPlanes.cellCount\n\t%i not in [0, %i)"
                               );
           }
-          if (param_2->zoneCount <= (uint)s_world.cellTransientInfos[uVar1].transientZone) {
+          if (transientDrawContext->zoneCount <=
+              (uint)s_world.cellTransientInfos[uVar1].transientZone) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x75,
                                ASSERT_TYPE_ASSERT,
@@ -459,7 +462,8 @@ void __cdecl R_SetupSphereStaticGeo(R_CollInfo *param_1,GfxWorldTransientDrawCon
                                "transientZoneIndex doesn\'t index worldTransientContext.zoneCount\n\t%i not in [0, %i)"
                               );
           }
-          pGVar2 = param_2->drawCellsPtrs[s_world.cellTransientInfos[uVar1].transientZone];
+          pGVar2 = transientDrawContext->drawCellsPtrs
+                   [s_world.cellTransientInfos[uVar1].transientZone];
           if (pGVar2 != (GfxWorldDrawCells *)0x0) {
             if (pGVar2->cellCount <= (uint)s_world.cellTransientInfos[uVar1].aabbTreeIndex) {
                     /* WARNING: Subroutine does not return */
@@ -469,27 +473,27 @@ void __cdecl R_SetupSphereStaticGeo(R_CollInfo *param_1,GfxWorldTransientDrawCon
                                  "aabbTreeIndex doesn\'t index drawCells.cellCount\n\t%i not in [0, %i)"
                                 );
             }
-            pGVar3 = pGVar2->aabbTrees[s_world.cellTransientInfos[uVar1].aabbTreeIndex].aabbTree;
-            if (pGVar3 != (GfxAabbTree *)0x0) {
-              R_AABBTreeStaticGeo_r(pGVar3,param_1);
+            tree = pGVar2->aabbTrees[s_world.cellTransientInfos[uVar1].aabbTreeIndex].aabbTree;
+            if (tree != (GfxAabbTree *)0x0) {
+              R_AABBTreeStaticGeo_r(tree,collInfo);
             }
           }
-          uVar7 = LZCOUNT(uVar8);
-        } while (uVar7 < 0x20);
+          uVar6 = LZCOUNT(uVar7);
+        } while (uVar6 < 0x20);
       }
       local_d8 = local_d8 + 1;
-      puVar6 = puVar6 + 1;
-    } while (local_d8 < uVar9);
-    if (0x800 < param_1->nodeCount) {
-      iVar5 = Sys_Milliseconds();
-      if (nextPrintTime < iVar5) {
+      puVar5 = puVar5 + 1;
+    } while (local_d8 < uVar8);
+    if (0x800 < collInfo->nodeCount) {
+      iVar4 = Sys_Milliseconds();
+      if (nextPrintTime < iVar4) {
         Com_PrintWarning(0x10,
                          "R_SetupSphereStaticGeo query for sphere (%f,%f,%f,%f) returned too many GfxAabbTree nodes (%u) for MAX_NODES capacity (%u) - will be discarding results\n"
                         );
-        iVar5 = Sys_Milliseconds();
-        nextPrintTime = iVar5 + 2000;
+        iVar4 = Sys_Milliseconds();
+        nextPrintTime = iVar4 + 2000;
       }
-      param_1->nodeCount = 0x800;
+      collInfo->nodeCount = 0x800;
     }
   }
   Sys_ProfEndNamedEvent();
@@ -521,8 +525,8 @@ void __cdecl R_SetupSphereStaticGeo(R_CollInfo *param_1,GfxWorldTransientDrawCon
 
 uint __cdecl
 R_SphereStaticModels
-          (R_CollInfo *param_1,_func___cdecl_int_int_void_ptr *param_2,void *param_3,ushort *param_4
-          ,uint param_5)
+          (R_CollInfo *collInfo,_func___cdecl_int_int_void_ptr *allowSModel,void *callbackContext,
+          ushort *smodelList,uint smodelListSize)
 
 {
   Bounds *pBVar1;
@@ -550,9 +554,9 @@ R_SphereStaticModels
   Sys_ProfBeginNamedEvent(0xfff08080,"R_SphereStaticModels");
   uVar8 = 0;
   pBVar4 = ((rgp.world)->smodels).collectionBounds;
-  local_c8 = (ulonglong)param_1->nodeCount;
-  pRVar7 = param_1;
-  if (param_1->nodeCount != 0) {
+  local_c8 = (ulonglong)collInfo->nodeCount;
+  pRVar7 = collInfo;
+  if (collInfo->nodeCount != 0) {
     do {
       pGVar5 = pRVar7->nodes[0];
       uVar10 = 0;
@@ -568,16 +572,16 @@ R_SphereStaticModels
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",
                                0x537,ASSERT_TYPE_ASSERT,"(b)","%s");
           }
-          if (&param_1->sphere == (Sphere *)0x0) {
+          if (&collInfo->sphere == (Sphere *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",
                                0x538,ASSERT_TYPE_ASSERT,"(s)","%s");
           }
           auVar15._4_8_ = local_98._4_8_;
-          auVar15._0_4_ = (param_1->sphere).origin.v[0];
+          auVar15._0_4_ = (collInfo->sphere).origin.v[0];
           auVar15._12_4_ = 0;
-          auVar13 = vinsertps_avx(auVar15,ZEXT416((uint)(param_1->sphere).origin.v[1]),0x10);
-          local_98 = vinsertps_avx(auVar13,ZEXT416((uint)(param_1->sphere).origin.v[2]),0x20);
+          auVar13 = vinsertps_avx(auVar15,ZEXT416((uint)(collInfo->sphere).origin.v[1]),0x10);
+          local_98 = vinsertps_avx(auVar13,ZEXT416((uint)(collInfo->sphere).origin.v[2]),0x20);
           auVar14._4_8_ = local_88._4_8_;
           auVar14._0_4_ = (pBVar1->midPoint).v[0];
           auVar14._12_4_ = 0;
@@ -601,10 +605,10 @@ R_SphereStaticModels
           auVar12._12_4_ = auVar13._12_4_ * auVar13._12_4_;
           auVar13 = vhaddps_avx(auVar12,auVar12);
           auVar13 = vhaddps_avx(auVar13,auVar13);
-          if ((auVar13._0_4_ <= (param_1->sphere).radiusSq) &&
-             (iVar6 = (*param_2)((uint)uVar3,param_3), iVar6 != 0)) {
-            if ((uint)uVar8 == param_5) break;
-            param_4[uVar8] = uVar3;
+          if ((auVar13._0_4_ <= (collInfo->sphere).radiusSq) &&
+             (iVar6 = (*allowSModel)((uint)uVar3,callbackContext), iVar6 != 0)) {
+            if ((uint)uVar8 == smodelListSize) break;
+            smodelList[uVar8] = uVar3;
             uVar8 = (ulonglong)((uint)uVar8 + 1);
           }
           uVar10 = uVar10 + 1;
@@ -625,7 +629,7 @@ R_SphereStaticModels
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Sphere_OverlapOrTouch(Bounds *param_1,Sphere *param_2)
+bool __cdecl Sphere_OverlapOrTouch(Bounds *b,Sphere *s)
 
 {
   undefined1 auVar1 [16];
@@ -635,31 +639,31 @@ bool __cdecl Sphere_OverlapOrTouch(Bounds *param_1,Sphere *param_2)
   undefined1 auVar5 [16];
   undefined1 local_28 [16];
   
-  if (param_1 == (Bounds *)0x0) {
+  if (b == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x537,
                        ASSERT_TYPE_ASSERT,"(b)","%s");
   }
-  if (param_2 == (Sphere *)0x0) {
+  if (s == (Sphere *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x538,
                        ASSERT_TYPE_ASSERT,"(s)","%s");
   }
   auVar5._4_8_ = local_28._4_8_;
-  auVar5._0_4_ = (param_2->origin).v[0];
+  auVar5._0_4_ = (s->origin).v[0];
   auVar5._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(param_2->origin).v[1]),0x10);
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(param_2->origin).v[2]),0x20);
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(s->origin).v[1]),0x10);
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(s->origin).v[2]),0x20);
   auVar4._4_8_ = auVar5._4_8_;
-  auVar4._0_4_ = (param_1->midPoint).v[0];
+  auVar4._0_4_ = (b->midPoint).v[0];
   auVar4._12_4_ = 0;
-  auVar1 = vinsertps_avx(auVar4,ZEXT416((uint)(param_1->midPoint).v[1]),0x10);
-  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)(param_1->midPoint).v[2]),0x20);
+  auVar1 = vinsertps_avx(auVar4,ZEXT416((uint)(b->midPoint).v[1]),0x10);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)(b->midPoint).v[2]),0x20);
   auVar3._4_8_ = auVar1._4_8_;
-  auVar3._0_4_ = (param_1->halfSize).v[0];
+  auVar3._0_4_ = (b->halfSize).v[0];
   auVar3._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar3,ZEXT416((uint)(param_1->halfSize).v[1]),0x10);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(param_1->halfSize).v[2]),0x20);
+  auVar2 = vinsertps_avx(auVar3,ZEXT416((uint)(b->halfSize).v[1]),0x10);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)(b->halfSize).v[2]),0x20);
   auVar5 = vsubps_avx(auVar5,auVar1);
   auVar1._0_4_ = ~g_negativeZero.v._0_4_ & auVar5._0_4_;
   auVar1._4_4_ = ~g_negativeZero.v._4_4_ & auVar5._4_4_;
@@ -673,7 +677,7 @@ bool __cdecl Sphere_OverlapOrTouch(Bounds *param_1,Sphere *param_2)
   auVar2._12_4_ = auVar5._12_4_ * auVar5._12_4_;
   auVar5 = vhaddps_avx(auVar2,auVar2);
   auVar5 = vhaddps_avx(auVar5,auVar5);
-  return auVar5._0_4_ <= param_2->radiusSq;
+  return auVar5._0_4_ <= s->radiusSq;
 }
 
 

@@ -25,28 +25,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 LUIFrontendCameraMoverData * __cdecl
 LUI_LUIElement_AllocateCustomElementData<LUIFrontendCameraMoverData>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIFrontendCameraMoverData *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x78);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x78);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x78);
   return _Dst;
 }
@@ -63,15 +63,15 @@ LUI_LUIElement_AllocateCustomElementData<LUIFrontendCameraMoverData>
 
 LUIFrontendCameraMoverData * __cdecl
 LUI_LUIElement_RetrieveCustomElementData<LUIFrontendCameraMoverData>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -85,15 +85,15 @@ LUI_LUIElement_RetrieveCustomElementData<LUIFrontendCameraMoverData>
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUIFrontendCameraMoverData * __cdecl
-LUIElement_FrontendCameraMover_GetModelData(LUIElement *param_1,lua_State *param_2)
+LUIElement_FrontendCameraMover_GetModelData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -126,113 +126,113 @@ LUIElement_FrontendCameraMover_GetModelData(LUIElement *param_1,lua_State *param
 
 void __cdecl
 LUIElement_FrontendCameraMover_InputUpdate
-          (LocalClientNum_t param_1,vec2_t *param_2,int *param_3,LUIElement *param_4,
-          lua_State *param_5)
+          (LocalClientNum_t localClientNum,vec2_t *gamepadOffset,int *deltaTime,LUIElement *element,
+          lua_State *luaVM)
 
 {
   int *piVar1;
   undefined1 auVar2 [16];
-  LocalClientNum_t LVar3;
-  cg_t *pcVar4;
-  GamepadPhysicalAxis GVar5;
+  LocalClientNum_t localClientNum_00;
+  cg_t *pcVar3;
+  GamepadPhysicalAxis physicalAxis;
+  float fVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
   
-  if (param_4->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  piVar1 = param_4->customElementData;
-  LVar3 = CL_Mgr_GetClientFromController(*piVar1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  piVar1 = element->customElementData;
+  localClientNum_00 = CL_Mgr_GetClientFromController(*piVar1);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].lastInputType == GAMEPAD) {
+  if (clientUIActives[(int)localClientNum].lastInputType == GAMEPAD) {
     if (*(char *)((longlong)piVar1 + 0x36) == '\0') {
       if (*(char *)((longlong)piVar1 + 0x32) == '\0') {
-        fVar6 = CL_GamepadPhysicalAxisValue(LVar3,GPAD_PHYSAXIS_RSTICK_X);
-        GVar5 = GPAD_PHYSAXIS_RSTICK_Y;
+        fVar4 = CL_GamepadPhysicalAxisValue(localClientNum_00,GPAD_PHYSAXIS_RSTICK_X);
+        physicalAxis = GPAD_PHYSAXIS_RSTICK_Y;
       }
       else {
-        fVar6 = CL_GamepadPhysicalAxisValue(LVar3,GPAD_PHYSAXIS_LSTICK_X);
-        GVar5 = GPAD_PHYSAXIS_LSTICK_Y;
+        fVar4 = CL_GamepadPhysicalAxisValue(localClientNum_00,GPAD_PHYSAXIS_LSTICK_X);
+        physicalAxis = GPAD_PHYSAXIS_LSTICK_Y;
       }
-      param_2->v[0] = fVar6;
-      fVar6 = CL_GamepadPhysicalAxisValue(LVar3,GVar5);
-      param_2->v[1] = fVar6;
+      gamepadOffset->v[0] = fVar4;
+      fVar4 = CL_GamepadPhysicalAxisValue(localClientNum_00,physicalAxis);
+      gamepadOffset->v[1] = fVar4;
     }
     if (*(char *)((longlong)piVar1 + 0x33) != '\0') {
-      fVar6 = CL_GamepadPhysicalAxisValue(LVar3,GPAD_PHYSAXIS_LTRIGGER);
-      fVar6 = fVar6 * -1.0;
-      fVar7 = CL_GamepadPhysicalAxisValue(LVar3,GPAD_PHYSAXIS_RTRIGGER);
-      fVar9 = 1.0;
-      fVar8 = (float)piVar1[0x18] / ((float)piVar1[0x17] - (float)piVar1[0x16]);
+      fVar4 = CL_GamepadPhysicalAxisValue(localClientNum_00,GPAD_PHYSAXIS_LTRIGGER);
+      fVar4 = fVar4 * -1.0;
+      fVar5 = CL_GamepadPhysicalAxisValue(localClientNum_00,GPAD_PHYSAXIS_RTRIGGER);
+      fVar7 = 1.0;
+      fVar6 = (float)piVar1[0x18] / ((float)piVar1[0x17] - (float)piVar1[0x16]);
       auVar2 = vpcmpeqd_avx(ZEXT116(*(byte *)(piVar1 + 0xd)),ZEXT416(0));
-      auVar2 = vblendvps_avx(ZEXT416((uint)fVar8),ZEXT416((uint)(fVar7 + fVar6)),auVar2);
+      auVar2 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)(fVar5 + fVar4)),auVar2);
       piVar1[0x1a] = 0;
-      if ((ABS(fVar6) == 1.0) || (ABS(fVar7) == 1.0)) {
-        piVar1[0x1a] = (int)((fVar7 + fVar6) - fVar8);
+      if ((ABS(fVar4) == 1.0) || (ABS(fVar5) == 1.0)) {
+        piVar1[0x1a] = (int)((fVar5 + fVar4) - fVar6);
       }
-      fVar6 = 0.0;
-      fVar7 = I_fclamp(auVar2._0_4_,0.0,1.0);
-      fVar7 = (fVar9 - fVar7) * (float)piVar1[0x16] + fVar7 * (float)piVar1[0x17];
+      fVar4 = 0.0;
+      fVar5 = I_fclamp(auVar2._0_4_,0.0,1.0);
+      fVar5 = (fVar7 - fVar5) * (float)piVar1[0x16] + fVar5 * (float)piVar1[0x17];
       goto LAB_1425cf1f7;
     }
   }
   else {
-    fVar6 = 0.0;
-    if (1 < clientUIActives[(int)param_1].lastInputType - KEYBOARD_MOUSE) {
-      *param_2 = (vec2_t)0x0;
+    fVar4 = 0.0;
+    if (1 < clientUIActives[(int)localClientNum].lastInputType - KEYBOARD_MOUSE) {
+      *gamepadOffset = (vec2_t)0x0;
       if (*(char *)((longlong)piVar1 + 0x33) == '\0') {
-        fVar7 = 0.0;
+        fVar5 = 0.0;
       }
       else {
-        fVar7 = (float)piVar1[0x16];
-        fVar6 = 0.0;
+        fVar5 = (float)piVar1[0x16];
+        fVar4 = 0.0;
       }
       goto LAB_1425cf1f7;
     }
     if (((float)piVar1[0x12] == 0.0) && ((float)piVar1[0x13] == 0.0)) {
-      param_2->v[0] = 0.0;
-      fVar7 = (float)piVar1[0x11] * 0.75;
+      gamepadOffset->v[0] = 0.0;
+      fVar5 = (float)piVar1[0x11] * 0.75;
     }
     else {
-      param_2->v[0] = (float)piVar1[0x12];
-      fVar7 = (float)piVar1[0x13];
+      gamepadOffset->v[0] = (float)piVar1[0x12];
+      fVar5 = (float)piVar1[0x13];
     }
-    param_2->v[1] = fVar7;
+    gamepadOffset->v[1] = fVar5;
     piVar1[0x12] = 0;
     piVar1[0x13] = 0;
     if (*(char *)((longlong)piVar1 + 0x33) != '\0') {
-      fVar8 = 1.0;
-      fVar7 = (float)piVar1[0x19];
+      fVar6 = 1.0;
+      fVar5 = (float)piVar1[0x19];
       piVar1[0x19] = 0;
-      fVar7 = I_fclamp((float)piVar1[0x18] / ((float)piVar1[0x17] - (float)piVar1[0x16]) + fVar7,0.0
+      fVar5 = I_fclamp((float)piVar1[0x18] / ((float)piVar1[0x17] - (float)piVar1[0x16]) + fVar5,0.0
                        ,1.0);
-      fVar7 = (fVar8 - fVar7) * (float)piVar1[0x16] + fVar7 * (float)piVar1[0x17];
+      fVar5 = (fVar6 - fVar5) * (float)piVar1[0x16] + fVar5 * (float)piVar1[0x17];
       goto LAB_1425cf1f7;
     }
   }
-  fVar7 = 0.0;
-  fVar6 = 0.0;
+  fVar5 = 0.0;
+  fVar4 = 0.0;
 LAB_1425cf1f7:
-  piVar1[0x18] = (int)fVar7;
-  piVar1[0x10] = (int)param_2->v[0];
-  piVar1[0x11] = (int)param_2->v[1];
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  if ((fVar6 != param_2->v[0]) || (fVar6 != param_2->v[1])) {
-    piVar1[0x1b] = (int)(pcVar4->currentCameraOffset).v[0];
-    piVar1[0x1d] = (int)(pcVar4->currentCameraOffset).v[2];
+  piVar1[0x18] = (int)fVar5;
+  piVar1[0x10] = (int)gamepadOffset->v[0];
+  piVar1[0x11] = (int)gamepadOffset->v[1];
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if ((fVar4 != gamepadOffset->v[0]) || (fVar4 != gamepadOffset->v[1])) {
+    piVar1[0x1b] = (int)(pcVar3->currentCameraOffset).v[0];
+    piVar1[0x1d] = (int)(pcVar3->currentCameraOffset).v[2];
   }
-  if (fVar6 != (float)piVar1[0x1a]) {
-    piVar1[0x1c] = (int)(pcVar4->currentCameraOffset).v[1];
+  if (fVar4 != (float)piVar1[0x1a]) {
+    piVar1[0x1c] = (int)(pcVar3->currentCameraOffset).v[1];
   }
   return;
 }
@@ -271,8 +271,8 @@ LAB_1425cf1f7:
 
 void __cdecl
 LUIElement_FrontendCameraMover_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
@@ -296,32 +296,32 @@ LUIElement_FrontendCameraMover_Layout
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_108;
-  LUIElement_DefaultLayout(param_1,param_2,param_3,param_4,param_5);
-  if (LOCAL_CLIENT_1 < param_1) {
+  LUIElement_DefaultLayout(localClientNum,element,unitScale,deltaTime,luaVM);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)param_1) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
     return;
   }
   bVar3 = Com_FrontEndScene_IsActive();
   if (!bVar3) {
     return;
   }
-  bVar3 = LUI_CoD_IsInputLocked(param_1);
+  bVar3 = LUI_CoD_IsInputLocked(localClientNum);
   if (!bVar3) {
     return;
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_frontendcameramover.cpp"
                        ,0xf5,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pLVar5 = LUIElement_FrontendCameraMover_GetModelData(param_2,param_5);
+  pLVar5 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
   fVar10 = 0.5;
   fVar9 = 1.0;
   local_c0[0].v[0] = 0.5;
@@ -330,7 +330,7 @@ LUIElement_FrontendCameraMover_Layout
   uVar13 = 0.5;
   if ((pLVar5->disableInput == false) &&
      (fVar10 = 0.5, fVar9 = 1.0,
-     LUIElement_FrontendCameraMover_InputUpdate(param_1,local_c0,local_c8,param_2,param_5),
+     LUIElement_FrontendCameraMover_InputUpdate(localClientNum,local_c0,local_c8,element,luaVM),
      uVar12 = local_c0[0].v[0], uVar13 = local_c0[0].v[1], pLVar5->snapToCenter != false)) {
     uVar12 = (fVar9 + (float)local_c0[0]._0_4_) * fVar10;
     uVar13 = (fVar9 + (float)local_c0[0]._4_4_) * fVar10;
@@ -358,11 +358,11 @@ LUIElement_FrontendCameraMover_Layout
   }
   fVar10 = pLVar5->zoomOffset;
   if (pLVar5->snapToCenter == false) {
-    fVar7 = (float)param_4;
+    fVar7 = (float)deltaTime;
     fVar8 = fVar7 * pLVar5->velocity;
     fVar9 = fVar8 * (pLVar5->prevGamepadOffset).v[1] + (pLVar5->prevPosition).v[2];
     fVar8 = fVar8 * (pLVar5->prevGamepadOffset).v[0] + (pLVar5->prevPosition).v[0];
-    pcVar6 = CL_GetLocalClientUIGlobals(param_1);
+    pcVar6 = CL_GetLocalClientUIGlobals(localClientNum);
     if ((pLVar5->enableHoldZoom != false) && (pcVar6->lastInputType == GAMEPAD)) {
       fVar10 = fVar7 * pLVar5->zoomSpeed * pLVar5->deltaZoomLevel + (pLVar5->prevPosition).v[1];
     }
@@ -415,62 +415,62 @@ LAB_1425cf740:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetLimits(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetLimits(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 5) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,5);
+            iVar1 = lua_isnumber(luaVM,5);
             if (iVar1 != 0) {
-              iVar1 = lua_gettop(param_1);
+              iVar1 = lua_gettop(luaVM);
               if (iVar1 == 5) {
-                iVar1 = lua_isuserdata(param_1,1);
+                iVar1 = lua_isuserdata(luaVM,1);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isnumber(param_1,2);
+                  iVar1 = lua_isnumber(luaVM,2);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,3);
+                    iVar1 = lua_isnumber(luaVM,3);
                     if (iVar1 != 0) {
-                      iVar1 = lua_isnumber(param_1,4);
+                      iVar1 = lua_isnumber(luaVM,4);
                       if (iVar1 != 0) {
-                        iVar1 = lua_isnumber(param_1,5);
+                        iVar1 = lua_isnumber(luaVM,5);
                         if (iVar1 != 0) {
-                          pLVar2 = LUI_ToElement(param_1,1);
-                          fVar4 = lui_tonumber32(param_1,2);
-                          fVar5 = lui_tonumber32(param_1,3);
-                          fVar6 = lui_tonumber32(param_1,4);
-                          fVar7 = lui_tonumber32(param_1,5);
-                          pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-                          pLVar3->leftLimit = fVar4;
-                          pLVar3->rightLimit = fVar5;
-                          pLVar3->upLimit = fVar6;
-                          pLVar3->downLimit = fVar7;
+                          element = LUI_ToElement(luaVM,1);
+                          fVar3 = lui_tonumber32(luaVM,2);
+                          fVar4 = lui_tonumber32(luaVM,3);
+                          fVar5 = lui_tonumber32(luaVM,4);
+                          fVar6 = lui_tonumber32(luaVM,5);
+                          pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+                          pLVar2->leftLimit = fVar3;
+                          pLVar2->rightLimit = fVar4;
+                          pLVar2->upLimit = fVar5;
+                          pLVar2->downLimit = fVar6;
                         }
                       }
                     }
                   }
                 }
               }
-              iVar1 = lua_gettop(param_1);
+              iVar1 = lua_gettop(luaVM);
               if (iVar1 < 0) {
-                lua_gettop(param_1);
+                lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-                luaL_error(param_1,
+                luaL_error(luaVM,
                            "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                           );
               }
@@ -482,8 +482,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetLimits(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetLimits( <leftLimit>, <rightLimit>, <upLimit>, <downLimit> )"
-            );
+  luaL_error(luaVM,"USAGE: element:SetLimits( <leftLimit>, <rightLimit>, <upLimit>, <downLimit> )");
 }
 
 
@@ -496,57 +495,57 @@ int __cdecl LUIElement_FrontendCameraMover_SetLimits(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetSwayValues(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetSwayValues(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 4) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 == 4) {
-              iVar1 = lua_isuserdata(param_1,1);
+              iVar1 = lua_isuserdata(luaVM,1);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,2);
+                iVar1 = lua_isnumber(luaVM,2);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isnumber(param_1,3);
+                  iVar1 = lua_isnumber(luaVM,3);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,4);
+                    iVar1 = lua_isnumber(luaVM,4);
                     if (iVar1 != 0) {
-                      pLVar2 = LUI_ToElement(param_1,1);
-                      fVar4 = lui_tonumber32(param_1,2);
-                      fVar4 = I_fclamp(fVar4,1.0,5000.0);
-                      fVar5 = lui_tonumber32(param_1,3);
+                      element = LUI_ToElement(luaVM,1);
+                      fVar3 = lui_tonumber32(luaVM,2);
+                      fVar3 = I_fclamp(fVar3,1.0,5000.0);
+                      fVar4 = lui_tonumber32(luaVM,3);
+                      fVar4 = I_fclamp(fVar4,0.0,100.0);
+                      fVar5 = lui_tonumber32(luaVM,4);
                       fVar5 = I_fclamp(fVar5,0.0,100.0);
-                      fVar6 = lui_tonumber32(param_1,4);
-                      fVar6 = I_fclamp(fVar6,0.0,100.0);
-                      pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-                      pLVar3->timeScaledown = fVar4;
-                      pLVar3->amplitudeX = fVar5;
-                      pLVar3->amplitudeY = fVar6;
+                      pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+                      pLVar2->timeScaledown = fVar3;
+                      pLVar2->amplitudeX = fVar4;
+                      pLVar2->amplitudeY = fVar5;
                     }
                   }
                 }
               }
             }
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 < 0) {
-              lua_gettop(param_1);
+              lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_1,
+              luaL_error(luaVM,
                          "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                         );
             }
@@ -557,7 +556,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetSwayValues(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetSwayValues( <timeScaledown>, <amplitudeX>, <amplitudeY> )");
+  luaL_error(luaVM,"USAGE: element:SetSwayValues( <timeScaledown>, <amplitudeX>, <amplitudeY> )");
 }
 
 
@@ -570,46 +569,46 @@ int __cdecl LUIElement_FrontendCameraMover_SetSwayValues(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetScreenOrigin(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetScreenOrigin(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
+  float fVar3;
   float fVar4;
-  float fVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isuserdata(param_1,1);
+            iVar1 = lua_isuserdata(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,3);
+                iVar1 = lua_isnumber(luaVM,3);
                 if (iVar1 != 0) {
-                  pLVar2 = LUI_ToElement(param_1,1);
-                  fVar4 = lui_tonumber32(param_1,2);
-                  fVar5 = lui_tonumber32(param_1,3);
-                  pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-                  (pLVar3->camScreenOrigin).v[0] = fVar4;
-                  (pLVar3->camScreenOrigin).v[1] = fVar5;
+                  element = LUI_ToElement(luaVM,1);
+                  fVar3 = lui_tonumber32(luaVM,2);
+                  fVar4 = lui_tonumber32(luaVM,3);
+                  pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+                  (pLVar2->camScreenOrigin).v[0] = fVar3;
+                  (pLVar2->camScreenOrigin).v[1] = fVar4;
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -619,7 +618,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetScreenOrigin(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetScreenOrigin( <x>, <y> )");
+  luaL_error(luaVM,"USAGE: element:SetScreenOrigin( <x>, <y> )");
 }
 
 
@@ -632,38 +631,38 @@ int __cdecl LUIElement_FrontendCameraMover_SetScreenOrigin(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetVelocity(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetVelocity(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-              pLVar3->velocity = fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+              pLVar2->velocity = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -672,7 +671,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetVelocity(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetVelocity( <value> )");
+  luaL_error(luaVM,"USAGE: element:SetVelocity( <value> )");
 }
 
 
@@ -685,38 +684,38 @@ int __cdecl LUIElement_FrontendCameraMover_SetVelocity(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetZoomSpeed(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetZoomSpeed(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-              pLVar3->zoomSpeed = fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+              pLVar2->zoomSpeed = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -725,7 +724,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetZoomSpeed(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetZoomSpeed( <value> )");
+  luaL_error(luaVM,"USAGE: element:SetZoomSpeed( <value> )");
 }
 
 
@@ -738,38 +737,38 @@ int __cdecl LUIElement_FrontendCameraMover_SetZoomSpeed(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetMinZoom(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetMinZoom(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-              pLVar3->zoomMin = fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+              pLVar2->zoomMin = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -778,7 +777,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetMinZoom(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetMinZoom( <value> )");
+  luaL_error(luaVM,"USAGE: element:SetMinZoom( <value> )");
 }
 
 
@@ -791,38 +790,38 @@ int __cdecl LUIElement_FrontendCameraMover_SetMinZoom(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetMaxZoom(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetMaxZoom(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-              pLVar3->zoomMax = fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+              pLVar2->zoomMax = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -831,7 +830,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetMaxZoom(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetMaxZoom( <value> )");
+  luaL_error(luaVM,"USAGE: element:SetMaxZoom( <value> )");
 }
 
 
@@ -844,38 +843,38 @@ int __cdecl LUIElement_FrontendCameraMover_SetMaxZoom(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetRotationRadius(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetRotationRadius(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-              pLVar3->rotationRadius = fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+              pLVar2->rotationRadius = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -884,7 +883,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetRotationRadius(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetRoationRadius( <radius> )");
+  luaL_error(luaVM,"USAGE: element:SetRoationRadius( <radius> )");
 }
 
 
@@ -897,32 +896,32 @@ int __cdecl LUIElement_FrontendCameraMover_SetRotationRadius(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_ResetPosition(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_ResetPosition(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_1,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          pLVar2 = LUI_ToElement(param_1,1);
-          pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-          (pLVar3->prevGamepadOffset).v[0] = 0.5;
-          (pLVar3->prevGamepadOffset).v[1] = 0.5;
+          element = LUI_ToElement(luaVM,1);
+          pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+          (pLVar2->prevGamepadOffset).v[0] = 0.5;
+          (pLVar2->prevGamepadOffset).v[1] = 0.5;
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -930,7 +929,7 @@ int __cdecl LUIElement_FrontendCameraMover_ResetPosition(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:ResetPosition()");
+  luaL_error(luaVM,"USAGE: element:ResetPosition()");
 }
 
 
@@ -962,22 +961,22 @@ int __cdecl LUIElement_FrontendCameraMover_ResetPosition(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_ResetCamera(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_ResetCamera(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   cg_t *pcVar3;
-  LUIElement *pLVar4;
-  LUIFrontendCameraMoverData *pLVar5;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_gettop(param_1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 == 1) {
-        iVar2 = lua_isuserdata(param_1,1);
+        iVar2 = lua_isuserdata(luaVM,1);
         if ((iVar2 != 0) && (0 < cg_t::ms_allocatedCount)) {
           bVar1 = Com_FrontEndScene_IsActive();
           if (bVar1) {
@@ -989,20 +988,20 @@ int __cdecl LUIElement_FrontendCameraMover_ResetCamera(lua_State *param_1)
             *(undefined8 *)&pcVar3->targetCameraOffset = 0;
             (pcVar3->targetCameraOffset).v[2] = 0.0;
             *(undefined8 *)((longlong)&pcVar3->targetCameraAngleOffset + 4) = 0;
-            pLVar4 = LUI_ToElement(param_1,1);
-            pLVar5 = LUIElement_FrontendCameraMover_GetModelData(pLVar4,param_1);
-            pLVar5->zoomOffset = 0.0;
-            pLVar5->incrementZoomWheel = 0.0;
-            *(undefined8 *)&pLVar5->prevPosition = 0;
-            (pLVar5->prevPosition).v[2] = 0.0;
+            element = LUI_ToElement(luaVM,1);
+            pLVar4 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+            pLVar4->zoomOffset = 0.0;
+            pLVar4->incrementZoomWheel = 0.0;
+            *(undefined8 *)&pLVar4->prevPosition = 0;
+            (pLVar4->prevPosition).v[2] = 0.0;
           }
         }
       }
-      iVar2 = lua_gettop(param_1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -1010,7 +1009,7 @@ int __cdecl LUIElement_FrontendCameraMover_ResetCamera(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:ResetCamera()");
+  luaL_error(luaVM,"USAGE: element:ResetCamera()");
 }
 
 
@@ -1023,39 +1022,39 @@ int __cdecl LUIElement_FrontendCameraMover_ResetCamera(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetZoomWheel(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetZoomWheel(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-              pLVar3->incrementZoomWheel =
-                   (pLVar3->zoomSpeed / (pLVar3->zoomMax - pLVar3->zoomMin)) * fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+              pLVar2->incrementZoomWheel =
+                   (pLVar2->zoomSpeed / (pLVar2->zoomMax - pLVar2->zoomMin)) * fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -1064,7 +1063,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetZoomWheel(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetZoomWheel( <value> )");
+  luaL_error(luaVM,"USAGE: element:SetZoomWheel( <value> )");
 }
 
 
@@ -1077,39 +1076,39 @@ int __cdecl LUIElement_FrontendCameraMover_SetZoomWheel(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetEnabledHoldZoom(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetEnabledHoldZoom(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              iVar1 = lua_toboolean(param_1,2);
-              pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-              pLVar3->enableHoldZoom = 0 < iVar1;
-              pLVar3->zoomOffset = 0.0;
-              pLVar3->incrementZoomWheel = 0.0;
+              element = LUI_ToElement(luaVM,1);
+              iVar1 = lua_toboolean(luaVM,2);
+              pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+              pLVar2->enableHoldZoom = 0 < iVar1;
+              pLVar2->zoomOffset = 0.0;
+              pLVar2->incrementZoomWheel = 0.0;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -1118,7 +1117,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetEnabledHoldZoom(lua_State *param_1
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetEnabledHoldZoom( <value> )");
+  luaL_error(luaVM,"USAGE: element:SetEnabledHoldZoom( <value> )");
 }
 
 
@@ -1131,46 +1130,46 @@ int __cdecl LUIElement_FrontendCameraMover_SetEnabledHoldZoom(lua_State *param_1
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetPanMouse(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetPanMouse(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIFrontendCameraMoverData *pLVar3;
+  LUIElement *element;
+  LUIFrontendCameraMoverData *pLVar2;
+  float fVar3;
   float fVar4;
-  float fVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isuserdata(param_1,1);
+            iVar1 = lua_isuserdata(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,3);
+                iVar1 = lua_isnumber(luaVM,3);
                 if (iVar1 != 0) {
-                  pLVar2 = LUI_ToElement(param_1,1);
-                  fVar4 = lui_tonumber32(param_1,2);
-                  fVar5 = lui_tonumber32(param_1,3);
-                  pLVar3 = LUIElement_FrontendCameraMover_GetModelData(pLVar2,param_1);
-                  (pLVar3->mousePanOffset).v[0] = fVar4;
-                  (pLVar3->mousePanOffset).v[1] = fVar5;
+                  element = LUI_ToElement(luaVM,1);
+                  fVar3 = lui_tonumber32(luaVM,2);
+                  fVar4 = lui_tonumber32(luaVM,3);
+                  pLVar2 = LUIElement_FrontendCameraMover_GetModelData(element,luaVM);
+                  (pLVar2->mousePanOffset).v[0] = fVar3;
+                  (pLVar2->mousePanOffset).v[1] = fVar4;
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -1180,7 +1179,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetPanMouse(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetPanMouse( <value>, <value> )");
+  luaL_error(luaVM,"USAGE: element:SetPanMouse( <value>, <value> )");
 }
 
 
@@ -1212,7 +1211,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetPanMouse(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUIElement_FrontendCameraMover_SetRotation(lua_State *param_1)
+int __cdecl LUIElement_FrontendCameraMover_SetRotation(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -1222,31 +1221,31 @@ int __cdecl LUIElement_FrontendCameraMover_SetRotation(lua_State *param_1)
   float fVar5;
   float fVar6;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 4) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isnumber(param_1,3);
+        iVar2 = lua_isnumber(luaVM,3);
         if (iVar2 != 0) {
-          iVar2 = lua_isnumber(param_1,4);
+          iVar2 = lua_isnumber(luaVM,4);
           if (iVar2 != 0) {
-            iVar2 = lua_gettop(param_1);
+            iVar2 = lua_gettop(luaVM);
             if (iVar2 == 4) {
-              iVar2 = lua_isuserdata(param_1,1);
+              iVar2 = lua_isuserdata(luaVM,1);
               if (iVar2 != 0) {
-                iVar2 = lua_isnumber(param_1,2);
+                iVar2 = lua_isnumber(luaVM,2);
                 if (iVar2 != 0) {
-                  iVar2 = lua_isnumber(param_1,3);
+                  iVar2 = lua_isnumber(luaVM,3);
                   if (iVar2 != 0) {
-                    iVar2 = lua_isnumber(param_1,4);
+                    iVar2 = lua_isnumber(luaVM,4);
                     if ((iVar2 != 0) && (0 < cg_t::ms_allocatedCount)) {
                       bVar1 = Com_FrontEndScene_IsActive();
                       if (bVar1) {
-                        fVar4 = lui_tonumber32(param_1,2);
-                        fVar5 = lui_tonumber32(param_1,3);
-                        fVar6 = lui_tonumber32(param_1,4);
+                        fVar4 = lui_tonumber32(luaVM,2);
+                        fVar5 = lui_tonumber32(luaVM,3);
+                        fVar6 = lui_tonumber32(luaVM,4);
                         pcVar3 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
                         (pcVar3->targetCameraAngleOffset).v[0] = fVar4;
                         (pcVar3->targetCameraAngleOffset).v[1] = fVar5;
@@ -1257,11 +1256,11 @@ int __cdecl LUIElement_FrontendCameraMover_SetRotation(lua_State *param_1)
                 }
               }
             }
-            iVar2 = lua_gettop(param_1);
+            iVar2 = lua_gettop(luaVM);
             if (iVar2 < 0) {
-              lua_gettop(param_1);
+              lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_1,
+              luaL_error(luaVM,
                          "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                         );
             }
@@ -1272,7 +1271,7 @@ int __cdecl LUIElement_FrontendCameraMover_SetRotation(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetRotation( <x>, <y>, <z> )");
+  luaL_error(luaVM,"USAGE: element:SetRotation( <x>, <y>, <z> )");
 }
 
 
@@ -1291,18 +1290,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupFrontendCameraMov
 
 // 1425CF990  LUI_LuaCall_LUIElement_SetupFrontendCameraMover  (lui/lui_customelement_frontendcameramover.cpp:654)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupFrontendCameraMover(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupFrontendCameraMover(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupFrontendCameraMover_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupFrontendCameraMover_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1319,56 +1318,56 @@ int __cdecl LUI_LuaCall_LUIElement_SetupFrontendCameraMover(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupFrontendCameraMover_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupFrontendCameraMover_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
+  LUIElement *element;
   int *_Dst;
-  double dVar5;
+  double dVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  pLVar4->layoutFunction = LUIElement_FrontendCameraMover_Layout;
-  pLVar4->usageFlags = pLVar4->usageFlags | RUN_LAYOUT_EVERY_FRAME;
-  LUI_LUIElement_RegisterMethods(pLVar4,param_1,s_frontendCameraMoverMethods);
-  if (pLVar4->customElementData != (void *)0x0) {
+  element = LUI_ToElement(luaVM,1);
+  element->layoutFunction = LUIElement_FrontendCameraMover_Layout;
+  element->usageFlags = element->usageFlags | RUN_LAYOUT_EVERY_FRAME;
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_frontendCameraMoverMethods);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_frontendcameramover.cpp"
                        ,0x29c,ASSERT_TYPE_ASSERT,"(!self->customElementData)","%s");
   }
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar4,param_1);
-  _Dst = lua_newuserdata(param_1,0x78);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar4->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x78);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar4->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x78);
   _Dst[1] = -0x3f600000;
   _Dst[2] = 0x40a00000;
@@ -1391,40 +1390,40 @@ int __cdecl LUI_LuaCall_LUIElement_SetupFrontendCameraMover_impl(lua_State *para
   _Dst[0x1b] = 0;
   _Dst[0x1c] = 0;
   _Dst[0x1d] = 0;
-  lua_getfield(param_1,2,"controllerIndex");
-  iVar3 = lua_isnumber(param_1,-1);
+  lua_getfield(luaVM,2,"controllerIndex");
+  iVar3 = lua_isnumber(luaVM,-1);
   if (iVar3 != 0) {
-    dVar5 = lua_tonumber(param_1,-1);
-    iVar2 = (int)dVar5;
+    dVar4 = lua_tonumber(luaVM,-1);
+    iVar2 = (int)dVar4;
   }
   *_Dst = iVar2;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"enableZoom");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"enableZoom");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
   *(bool *)((longlong)_Dst + 0x33) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"enableHoldZoom");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"enableHoldZoom");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
   *(bool *)(_Dst + 0xd) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"enableRotation");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"enableRotation");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     _Dst[10] = 0x43440000;
     bVar1 = 0 < iVar2;
   }
@@ -1432,62 +1431,62 @@ int __cdecl LUI_LuaCall_LUIElement_SetupFrontendCameraMover_impl(lua_State *para
     bVar1 = false;
   }
   *(bool *)((longlong)_Dst + 0x31) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"enableSway");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"enableSway");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = true;
   }
   *(bool *)(_Dst + 0xc) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"useLeftStick");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"useLeftStick");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
   *(bool *)((longlong)_Dst + 0x32) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"snapToCenter");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"snapToCenter");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = true;
   }
   *(bool *)(_Dst + 0x14) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"disableInput");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"disableInput");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
   *(bool *)((longlong)_Dst + 0x35) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"disableStick");
-  iVar2 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"disableStick");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
   *(bool *)((longlong)_Dst + 0x36) = bVar1;
-  lua_settop(param_1,-2);
+  lua_settop(luaVM,-2);
   return 0;
 }
 

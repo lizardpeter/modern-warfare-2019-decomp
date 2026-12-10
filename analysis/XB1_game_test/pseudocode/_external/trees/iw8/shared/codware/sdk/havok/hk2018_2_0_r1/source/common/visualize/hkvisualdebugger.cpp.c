@@ -5,35 +5,35 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_>::_findEntry
           (hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_> *this,
-          hkStringPtr *param_1)
+          hkStringPtr *item)
 
 {
   Entry *pEVar1;
   uint uVar2;
   int iVar3;
   char *pcVar4;
-  char *pcVar5;
-  ulonglong uVar6;
+  char *a;
+  ulonglong uVar5;
   
-  pcVar4 = (char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe);
+  pcVar4 = (char *)((ulonglong)item->m_stringAndFlag & 0xfffffffffffffffe);
   if (pcVar4 == (char *)0x0) {
     uVar2 = 0xffffffff;
   }
   else {
     uVar2 = hkHash::computeFNV1Hash32(pcVar4);
   }
-  uVar6 = (ulonglong)(uVar2 & (this->m_index).m_hashMod);
+  uVar5 = (ulonglong)(uVar2 & (this->m_index).m_hashMod);
   pEVar1 = (this->m_index).m_entries;
-  iVar3 = pEVar1[uVar6].idx;
-  pEVar1 = pEVar1 + uVar6;
+  iVar3 = pEVar1[uVar5].idx;
+  pEVar1 = pEVar1 + uVar5;
   do {
     if (iVar3 < 0) {
       return (Entry *)0x0;
     }
-    pcVar4 = (char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe);
-    pcVar5 = (char *)(*(ulonglong *)(*(longlong *)&this->m_items + (longlong)iVar3 * 0x50) &
-                     0xfffffffffffffffe);
-    if (pcVar5 == (char *)0x0) {
+    pcVar4 = (char *)((ulonglong)item->m_stringAndFlag & 0xfffffffffffffffe);
+    a = (char *)(*(ulonglong *)(*(longlong *)&this->m_items + (longlong)iVar3 * 0x50) &
+                0xfffffffffffffffe);
+    if (a == (char *)0x0) {
       iVar3 = -(uint)(pcVar4 != (char *)0x0);
 LAB_142c27267:
       if (iVar3 == 0) {
@@ -41,13 +41,13 @@ LAB_142c27267:
       }
     }
     else if (pcVar4 != (char *)0x0) {
-      iVar3 = hkString::strCmp(pcVar5,pcVar4);
+      iVar3 = hkString::strCmp(a,pcVar4);
       goto LAB_142c27267;
     }
     pEVar1 = (this->m_index).m_entries;
-    uVar6 = (ulonglong)((int)uVar6 + 1U & (this->m_index).m_hashMod);
-    iVar3 = pEVar1[uVar6].idx;
-    pEVar1 = pEVar1 + uVar6;
+    uVar5 = (ulonglong)((int)uVar5 + 1U & (this->m_index).m_hashMod);
+    iVar3 = pEVar1[uVar5].idx;
+    pEVar1 = pEVar1 + uVar5;
   } while( true );
 }
 
@@ -55,7 +55,7 @@ LAB_142c27267:
 // 142C272D0  _findEntry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/hkhashbase.inl:11)
 
 Entry * __thiscall
-hkHashBase<hkStringPtr>::_findEntry(hkHashBase<hkStringPtr> *this,hkStringPtr *param_1)
+hkHashBase<hkStringPtr>::_findEntry(hkHashBase<hkStringPtr> *this,hkStringPtr *item)
 
 {
   Entry *pEVar1;
@@ -63,42 +63,42 @@ hkHashBase<hkStringPtr>::_findEntry(hkHashBase<hkStringPtr> *this,hkStringPtr *p
   uint uVar3;
   int iVar4;
   char *pcVar5;
-  char *pcVar6;
-  ulonglong uVar7;
+  char *b;
+  ulonglong uVar6;
   
-  pcVar5 = (char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe);
+  pcVar5 = (char *)((ulonglong)item->m_stringAndFlag & 0xfffffffffffffffe);
   if (pcVar5 == (char *)0x0) {
     uVar3 = 0xffffffff;
   }
   else {
     uVar3 = hkHash::computeFNV1Hash32(pcVar5);
   }
-  uVar7 = (ulonglong)(uVar3 & (this->m_index).m_hashMod);
+  uVar6 = (ulonglong)(uVar3 & (this->m_index).m_hashMod);
   pEVar1 = (this->m_index).m_entries;
-  pEVar2 = pEVar1 + uVar7;
-  iVar4 = pEVar1[uVar7].idx;
+  pEVar2 = pEVar1 + uVar6;
+  iVar4 = pEVar1[uVar6].idx;
   do {
     if (iVar4 < 0) {
       return (Entry *)0x0;
     }
-    pcVar6 = (char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe);
+    b = (char *)((ulonglong)item->m_stringAndFlag & 0xfffffffffffffffe);
     pcVar5 = (char *)(*(ulonglong *)(*(longlong *)&this->m_items + (longlong)iVar4 * 8) &
                      0xfffffffffffffffe);
     if (pcVar5 == (char *)0x0) {
-      iVar4 = -(uint)(pcVar6 != (char *)0x0);
+      iVar4 = -(uint)(b != (char *)0x0);
 LAB_142c2733d:
       if (iVar4 == 0) {
         return pEVar2;
       }
     }
-    else if (pcVar6 != (char *)0x0) {
-      iVar4 = hkString::strCmp(pcVar5,pcVar6);
+    else if (b != (char *)0x0) {
+      iVar4 = hkString::strCmp(pcVar5,b);
       goto LAB_142c2733d;
     }
     pEVar1 = (this->m_index).m_entries;
-    uVar7 = (ulonglong)((int)uVar7 + 1U & (this->m_index).m_hashMod);
-    pEVar2 = pEVar1 + uVar7;
-    iVar4 = pEVar1[uVar7].idx;
+    uVar6 = (ulonglong)((int)uVar6 + 1U & (this->m_index).m_hashMod);
+    pEVar2 = pEVar1 + uVar6;
+    iVar4 = pEVar1[uVar6].idx;
   } while( true );
 }
 
@@ -107,8 +107,7 @@ LAB_142c2733d:
 
 bool __thiscall
 hkHashMap<hkStringPtr,hkDisplayCamera>::insert
-          (hkHashMap<hkStringPtr,hkDisplayCamera> *this,hkStringPtr *param_1,
-          hkDisplayCamera *param_2)
+          (hkHashMap<hkStringPtr,hkDisplayCamera> *this,hkStringPtr *key,hkDisplayCamera *val)
 
 {
   uint *puVar1;
@@ -116,107 +115,107 @@ hkHashMap<hkStringPtr,hkDisplayCamera>::insert
   uint uVar3;
   ulong64 uVar4;
   uint uVar5;
-  hkMemoryAllocator *phVar6;
-  longlong lVar7;
-  char *pcVar8;
-  ulonglong uVar9;
-  undefined8 *puVar10;
-  int iVar11;
-  char *pcVar12;
+  hkMemoryAllocator *mem;
+  longlong lVar6;
+  char *pcVar7;
+  ulonglong uVar8;
+  undefined8 *puVar9;
+  int iVar10;
+  char *b;
   hkStringPtr *this_00;
-  longlong lVar13;
+  longlong lVar11;
   
-  iVar11 = *(int *)&this->field_0x8 + 1;
-  if (*(int *)&this->field_0x18 * 2 < iVar11 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar11);
+  iVar10 = *(int *)&this->field_0x8 + 1;
+  if (*(int *)&this->field_0x18 * 2 < iVar10 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar10);
   }
-  pcVar8 = (char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe);
-  if (pcVar8 == (char *)0x0) {
+  pcVar7 = (char *)((ulonglong)key->m_stringAndFlag & 0xfffffffffffffffe);
+  if (pcVar7 == (char *)0x0) {
     uVar5 = 0xffffffff;
   }
   else {
-    uVar5 = hkHash::computeFNV1Hash32(pcVar8);
+    uVar5 = hkHash::computeFNV1Hash32(pcVar7);
   }
-  uVar9 = (ulonglong)(*(uint *)&this->field_0x18 & uVar5);
-  puVar1 = (uint *)(*(longlong *)&this->field_0x10 + uVar9 * 8);
-  iVar11 = *(int *)(*(longlong *)&this->field_0x10 + 4 + uVar9 * 8);
+  uVar8 = (ulonglong)(*(uint *)&this->field_0x18 & uVar5);
+  puVar1 = (uint *)(*(longlong *)&this->field_0x10 + uVar8 * 8);
+  iVar10 = *(int *)(*(longlong *)&this->field_0x10 + 4 + uVar8 * 8);
   do {
-    if (iVar11 < 0) {
+    if (iVar10 < 0) {
       uVar3 = *(uint *)&this->field_0x8;
       *puVar1 = uVar5;
       puVar1[1] = uVar3;
-      phVar6 = hkMemHeapAllocator();
+      mem = hkMemHeapAllocator();
       uVar5 = *(uint *)&this->field_0x8;
       if (uVar5 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar6,this,0x50);
+        hkArrayUtil::_reserveMore(mem,this,0x50);
         uVar5 = *(uint *)&this->field_0x8;
       }
-      lVar13 = *(longlong *)this;
-      puVar10 = (undefined8 *)((longlong)(int)uVar5 * 0x50 + lVar13);
-      if (puVar10 != (undefined8 *)0x0) {
-        *puVar10 = 0;
+      lVar11 = *(longlong *)this;
+      puVar9 = (undefined8 *)((longlong)(int)uVar5 * 0x50 + lVar11);
+      if (puVar9 != (undefined8 *)0x0) {
+        *puVar9 = 0;
         uVar5 = *(uint *)&this->field_0x8;
-        lVar13 = *(longlong *)this;
+        lVar11 = *(longlong *)this;
       }
-      this_00 = (hkStringPtr *)((longlong)(int)uVar5 * 0x50 + lVar13);
+      this_00 = (hkStringPtr *)((longlong)(int)uVar5 * 0x50 + lVar11);
       *(uint *)&this->field_0x8 = uVar5 + 1;
-      hkStringPtr::operator=(this_00,param_1);
-      pcVar8 = (char *)(param_2->m_from).m_quad.m128_u64[1];
-      this_00[2].m_stringAndFlag = (char *)(param_2->m_from).m_quad.m128_u64[0];
-      this_00[3].m_stringAndFlag = pcVar8;
-      pcVar8 = (char *)(param_2->m_to).m_quad.m128_u64[1];
-      this_00[4].m_stringAndFlag = (char *)(param_2->m_to).m_quad.m128_u64[0];
-      this_00[5].m_stringAndFlag = pcVar8;
-      pcVar8 = (char *)(param_2->m_up).m_quad.m128_u64[1];
-      this_00[6].m_stringAndFlag = (char *)(param_2->m_up).m_quad.m128_u64[0];
-      this_00[7].m_stringAndFlag = pcVar8;
-      *(float *)&this_00[8].m_stringAndFlag = param_2->m_nearPlane;
-      *(float *)((longlong)&this_00[8].m_stringAndFlag + 4) = param_2->m_farPlane;
-      *(float *)&this_00[9].m_stringAndFlag = param_2->m_fov;
+      hkStringPtr::operator=(this_00,key);
+      pcVar7 = (char *)(val->m_from).m_quad.m128_u64[1];
+      this_00[2].m_stringAndFlag = (char *)(val->m_from).m_quad.m128_u64[0];
+      this_00[3].m_stringAndFlag = pcVar7;
+      pcVar7 = (char *)(val->m_to).m_quad.m128_u64[1];
+      this_00[4].m_stringAndFlag = (char *)(val->m_to).m_quad.m128_u64[0];
+      this_00[5].m_stringAndFlag = pcVar7;
+      pcVar7 = (char *)(val->m_up).m_quad.m128_u64[1];
+      this_00[6].m_stringAndFlag = (char *)(val->m_up).m_quad.m128_u64[0];
+      this_00[7].m_stringAndFlag = pcVar7;
+      *(float *)&this_00[8].m_stringAndFlag = val->m_nearPlane;
+      *(float *)((longlong)&this_00[8].m_stringAndFlag + 4) = val->m_farPlane;
+      *(float *)&this_00[9].m_stringAndFlag = val->m_fov;
       return true;
     }
-    pcVar12 = (char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe);
-    pcVar8 = (char *)(*(ulonglong *)(*(longlong *)this + (longlong)iVar11 * 0x50) &
+    b = (char *)((ulonglong)key->m_stringAndFlag & 0xfffffffffffffffe);
+    pcVar7 = (char *)(*(ulonglong *)(*(longlong *)this + (longlong)iVar10 * 0x50) &
                      0xfffffffffffffffe);
-    if (pcVar8 == (char *)0x0) {
-      iVar11 = -(uint)(pcVar12 != (char *)0x0);
+    if (pcVar7 == (char *)0x0) {
+      iVar10 = -(uint)(b != (char *)0x0);
 LAB_142c297fe:
-      if (iVar11 == 0) {
-        lVar7 = (longlong)(int)puVar1[1];
-        uVar4 = (param_2->m_from).m_quad.m128_u64[1];
-        lVar13 = *(longlong *)this;
-        puVar2 = (ulong64 *)(lVar13 + 0x10 + lVar7 * 0x50);
-        *puVar2 = (param_2->m_from).m_quad.m128_u64[0];
+      if (iVar10 == 0) {
+        lVar6 = (longlong)(int)puVar1[1];
+        uVar4 = (val->m_from).m_quad.m128_u64[1];
+        lVar11 = *(longlong *)this;
+        puVar2 = (ulong64 *)(lVar11 + 0x10 + lVar6 * 0x50);
+        *puVar2 = (val->m_from).m_quad.m128_u64[0];
         puVar2[1] = uVar4;
-        uVar4 = (param_2->m_to).m_quad.m128_u64[1];
-        puVar2 = (ulong64 *)(lVar13 + 0x20 + lVar7 * 0x50);
-        *puVar2 = (param_2->m_to).m_quad.m128_u64[0];
+        uVar4 = (val->m_to).m_quad.m128_u64[1];
+        puVar2 = (ulong64 *)(lVar11 + 0x20 + lVar6 * 0x50);
+        *puVar2 = (val->m_to).m_quad.m128_u64[0];
         puVar2[1] = uVar4;
-        uVar4 = (param_2->m_up).m_quad.m128_u64[1];
-        puVar2 = (ulong64 *)(lVar13 + 0x30 + lVar7 * 0x50);
-        *puVar2 = (param_2->m_up).m_quad.m128_u64[0];
+        uVar4 = (val->m_up).m_quad.m128_u64[1];
+        puVar2 = (ulong64 *)(lVar11 + 0x30 + lVar6 * 0x50);
+        *puVar2 = (val->m_up).m_quad.m128_u64[0];
         puVar2[1] = uVar4;
-        *(float *)(lVar13 + 0x40 + lVar7 * 0x50) = param_2->m_nearPlane;
-        *(float *)(lVar13 + 0x44 + lVar7 * 0x50) = param_2->m_farPlane;
-        *(float *)(lVar13 + 0x48 + lVar7 * 0x50) = param_2->m_fov;
+        *(float *)(lVar11 + 0x40 + lVar6 * 0x50) = val->m_nearPlane;
+        *(float *)(lVar11 + 0x44 + lVar6 * 0x50) = val->m_farPlane;
+        *(float *)(lVar11 + 0x48 + lVar6 * 0x50) = val->m_fov;
         return false;
       }
     }
-    else if (pcVar12 != (char *)0x0) {
-      iVar11 = hkString::strCmp(pcVar8,pcVar12);
+    else if (b != (char *)0x0) {
+      iVar10 = hkString::strCmp(pcVar7,b);
       goto LAB_142c297fe;
     }
-    lVar13 = *(longlong *)&this->field_0x10;
-    uVar9 = ((longlong)puVar1 - lVar13 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
-    iVar11 = *(int *)(lVar13 + 4 + uVar9 * 8);
-    puVar1 = (uint *)(lVar13 + uVar9 * 8);
+    lVar11 = *(longlong *)&this->field_0x10;
+    uVar8 = ((longlong)puVar1 - lVar11 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
+    iVar10 = *(int *)(lVar11 + 4 + uVar8 * 8);
+    puVar1 = (uint *)(lVar11 + uVar8 * 8);
   } while( true );
 }
 
 
 // 142C299B0  insert  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/hkhashset.inl:11)
 
-bool __thiscall hkHashSet<hkStringPtr>::insert(hkHashSet<hkStringPtr> *this,hkStringPtr *param_1)
+bool __thiscall hkHashSet<hkStringPtr>::insert(hkHashSet<hkStringPtr> *this,hkStringPtr *key)
 
 {
   uint *puVar1;
@@ -224,62 +223,62 @@ bool __thiscall hkHashSet<hkStringPtr>::insert(hkHashSet<hkStringPtr> *this,hkSt
   uint uVar2;
   longlong lVar3;
   uint uVar4;
-  hkMemoryAllocator *phVar5;
-  char *pcVar6;
-  ulonglong uVar7;
-  int iVar8;
-  char *pcVar9;
+  hkMemoryAllocator *mem;
+  char *pcVar5;
+  ulonglong uVar6;
+  int iVar7;
+  char *b;
   
-  iVar8 = *(int *)&this->field_0x8 + 1;
-  if (*(int *)&this->field_0x18 * 2 < iVar8 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar8);
+  iVar7 = *(int *)&this->field_0x8 + 1;
+  if (*(int *)&this->field_0x18 * 2 < iVar7 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar7);
   }
-  pcVar6 = (char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe);
-  if (pcVar6 == (char *)0x0) {
+  pcVar5 = (char *)((ulonglong)key->m_stringAndFlag & 0xfffffffffffffffe);
+  if (pcVar5 == (char *)0x0) {
     uVar4 = 0xffffffff;
   }
   else {
-    uVar4 = hkHash::computeFNV1Hash32(pcVar6);
+    uVar4 = hkHash::computeFNV1Hash32(pcVar5);
   }
-  uVar7 = (ulonglong)(*(uint *)&this->field_0x18 & uVar4);
-  puVar1 = (uint *)(*(longlong *)&this->field_0x10 + uVar7 * 8);
-  iVar8 = *(int *)(*(longlong *)&this->field_0x10 + 4 + uVar7 * 8);
+  uVar6 = (ulonglong)(*(uint *)&this->field_0x18 & uVar4);
+  puVar1 = (uint *)(*(longlong *)&this->field_0x10 + uVar6 * 8);
+  iVar7 = *(int *)(*(longlong *)&this->field_0x10 + 4 + uVar6 * 8);
   do {
-    if (iVar8 < 0) {
+    if (iVar7 < 0) {
       uVar2 = *(uint *)&this->field_0x8;
       *puVar1 = uVar4;
       puVar1[1] = uVar2;
-      phVar5 = hkMemHeapAllocator();
+      mem = hkMemHeapAllocator();
       uVar4 = *(uint *)&this->field_0x8;
       if (uVar4 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar5,this,8);
+        hkArrayUtil::_reserveMore(mem,this,8);
         uVar4 = *(uint *)&this->field_0x8;
       }
       this_00 = (hkStringPtr *)(*(longlong *)this + (longlong)(int)uVar4 * 8);
       if (this_00 != (hkStringPtr *)0x0) {
-        hkStringPtr::hkStringPtr(this_00,param_1);
+        hkStringPtr::hkStringPtr(this_00,key);
         uVar4 = *(uint *)&this->field_0x8;
       }
       *(uint *)&this->field_0x8 = uVar4 + 1;
       return true;
     }
-    pcVar9 = (char *)((ulonglong)param_1->m_stringAndFlag & 0xfffffffffffffffe);
-    pcVar6 = (char *)(*(ulonglong *)(*(longlong *)this + (longlong)iVar8 * 8) & 0xfffffffffffffffe);
-    if (pcVar6 == (char *)0x0) {
-      iVar8 = -(uint)(pcVar9 != (char *)0x0);
+    b = (char *)((ulonglong)key->m_stringAndFlag & 0xfffffffffffffffe);
+    pcVar5 = (char *)(*(ulonglong *)(*(longlong *)this + (longlong)iVar7 * 8) & 0xfffffffffffffffe);
+    if (pcVar5 == (char *)0x0) {
+      iVar7 = -(uint)(b != (char *)0x0);
 LAB_142c29a44:
-      if (iVar8 == 0) {
+      if (iVar7 == 0) {
         return false;
       }
     }
-    else if (pcVar9 != (char *)0x0) {
-      iVar8 = hkString::strCmp(pcVar6,pcVar9);
+    else if (b != (char *)0x0) {
+      iVar7 = hkString::strCmp(pcVar5,b);
       goto LAB_142c29a44;
     }
     lVar3 = *(longlong *)&this->field_0x10;
-    uVar7 = ((longlong)puVar1 - lVar3 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
-    iVar8 = *(int *)(lVar3 + 4 + uVar7 * 8);
-    puVar1 = (uint *)(lVar3 + uVar7 * 8);
+    uVar6 = ((longlong)puVar1 - lVar3 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
+    iVar7 = *(int *)(lVar3 + 4 + uVar6 * 8);
+    puVar1 = (uint *)(lVar3 + uVar6 * 8);
   } while( true );
 }
 
@@ -311,7 +310,7 @@ void __thiscall
 hkSignal1<hkProcessContext_*>::
 MemberSlot<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)>::call
           (MemberSlot<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)> *this
-          ,hkProcessContext *param_1)
+          ,hkProcessContext *p0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142c27a67. Too many branches */
@@ -327,10 +326,10 @@ uint __thiscall
 hkSignal1<hkProcessContext_*>::
 MemberSlot<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)>::matchMethod
           (MemberSlot<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)> *this
-          ,void *param_1,int param_2)
+          ,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_4bb945c8 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_4bb945c8 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -364,11 +363,11 @@ int __thiscall hkVisualDebuggerClientSignals::getProcessTag(hkVisualDebuggerClie
 
 void __thiscall
 hkVisualDebuggerClientSignals::getConsumableCommands
-          (hkVisualDebuggerClientSignals *this,uchar **param_1,int *param_2)
+          (hkVisualDebuggerClientSignals *this,uchar **commands,int *numCommands)
 
 {
-  *param_1 = _cmds;
-  *param_2 = 2;
+  *commands = _cmds;
+  *numCommands = 2;
   return;
 }
 
@@ -379,11 +378,11 @@ void __thiscall
 hkSignal1<hkProcessContext_*>::
 MemberSlot<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)>::subscribe
           (MemberSlot<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)> *this
-          ,hkSignal1<hkProcessContext_*> *param_1)
+          ,hkSignal1<hkProcessContext_*> *signal)
 
 {
   subscribe<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)>
-            (param_1,(hkVisualDebugger *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hkVisualDebugger *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -394,11 +393,11 @@ void __thiscall
 hkSignal1<hkProcessContext_*>::
 MemberSlot<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)>::getMethod
           (MemberSlot<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)> *this
-          ,void **param_1,int *param_2)
+          ,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -409,13 +408,13 @@ MemberSlot<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkVisualDebuggerClientSignals::consumeCommand(hkVisualDebuggerClientSignals *this,uchar param_1)
+hkVisualDebuggerClientSignals::consumeCommand(hkVisualDebuggerClientSignals *this,uchar cmdType)
 
 {
   hkVisualDebuggerClient *phVar1;
   code *pcVar2;
   bool bVar3;
-  Entry *pEVar4;
+  Entry *emptySlot;
   undefined1 auStackY_138 [32];
   hkStringPtr local_f8 [2];
   hkStringBuf local_e8;
@@ -423,7 +422,7 @@ hkVisualDebuggerClientSignals::consumeCommand(hkVisualDebuggerClientSignals *thi
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == '\b') {
+  if (cmdType == '\b') {
     hkVdbIStream::readQuadVector4((hkVdbIStream *)this->_padding_,&local_58.m_from);
     hkVdbIStream::readQuadVector4((hkVdbIStream *)this->_padding_,&local_58.m_to);
     hkVdbIStream::readQuadVector4((hkVdbIStream *)this->_padding_,&local_58.m_up);
@@ -446,7 +445,7 @@ hkVisualDebuggerClientSignals::consumeCommand(hkVisualDebuggerClientSignals *thi
                &this->m_cameraUpdated,this->m_owner,(char *)local_e8.m_string._padding_,&local_58);
   }
   else {
-    if (param_1 != '\t') {
+    if (cmdType != '\t') {
       bVar3 = hkAssert::Detail::assertFailed
                         (0x22441655,"hkVisualDebugger.cpp",0x71,
                          "hkVisualDebuggerClientSignals::consumeCommand","","Not implemented",
@@ -465,13 +464,13 @@ hkVisualDebuggerClientSignals::consumeCommand(hkVisualDebuggerClientSignals *thi
     hkIArchive::readString((hkIArchive *)this->_padding_,&local_e8);
     hkStringPtr::hkStringPtr(local_f8,(char *)local_e8.m_string._padding_);
     phVar1 = this->m_owner;
-    pEVar4 = hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_>::_findEntry
-                       ((hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_> *)
-                        &phVar1->m_cameras,local_f8);
-    if (pEVar4 != (Entry *)0x0) {
+    emptySlot = hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_>::_findEntry
+                          ((hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_> *)
+                           &phVar1->m_cameras,local_f8);
+    if (emptySlot != (Entry *)0x0) {
       hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_>::_remove
                 ((hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_> *)
-                 &phVar1->m_cameras,pEVar4);
+                 &phVar1->m_cameras,emptySlot);
     }
     hkStringPtr::~hkStringPtr(local_f8);
     hkSignal2<hkVisualDebuggerClient_&,char_const_*>::fire
@@ -493,7 +492,8 @@ hkVisualDebuggerClientSignals::consumeCommand(hkVisualDebuggerClientSignals *thi
 
 void __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_>::_remove
-          (hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_> *this,Entry *param_1)
+          (hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_> *this,
+          Entry *emptySlot)
 
 {
   int iVar1;
@@ -507,7 +507,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_>::_remove
   longlong lVar9;
   ulonglong uVar10;
   
-  iVar1 = param_1->idx;
+  iVar1 = emptySlot->idx;
   iVar2 = *(int *)&(this->m_items).field_0x8;
   if (iVar1 != iVar2 + -1) {
     pEVar5 = _findEntry(this,(hkStringPtr *)
@@ -530,17 +530,17 @@ hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_>::_remove
   }
   pEVar3 = (this->m_index).m_entries;
   uVar10 = (ulonglong)(this->m_index).m_hashMod;
-  uVar7 = ((longlong)param_1 - (longlong)pEVar3 >> 3) + 1U & uVar10;
+  uVar7 = ((longlong)emptySlot - (longlong)pEVar3 >> 3) + 1U & uVar10;
   pEVar5 = pEVar3 + uVar7;
   iVar1 = pEVar3[uVar7].idx;
   while (-1 < iVar1) {
     uVar7 = (ulonglong)(this->m_index).m_hashMod;
-    if (((longlong)param_1 - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff)) >>
-         3 & uVar7) <
+    if (((longlong)emptySlot - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff))
+         >> 3 & uVar7) <
         ((longlong)pEVar5 - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff)) >>
          3 & uVar7)) {
-      *param_1 = *pEVar5;
-      param_1 = pEVar5;
+      *emptySlot = *pEVar5;
+      emptySlot = pEVar5;
     }
     pEVar3 = (this->m_index).m_entries;
     uVar10 = (ulonglong)(this->m_index).m_hashMod;
@@ -548,14 +548,14 @@ hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_>::_remove
     pEVar5 = pEVar3 + uVar7;
     iVar1 = pEVar3[uVar7].idx;
   }
-  param_1->idx = -1;
+  emptySlot->idx = -1;
   return;
 }
 
 
 // 142C27520  _remove  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/hkhashbase.inl:99)
 
-void __thiscall hkHashBase<hkStringPtr>::_remove(hkHashBase<hkStringPtr> *this,Entry *param_1)
+void __thiscall hkHashBase<hkStringPtr>::_remove(hkHashBase<hkStringPtr> *this,Entry *emptySlot)
 
 {
   int iVar1;
@@ -566,7 +566,7 @@ void __thiscall hkHashBase<hkStringPtr>::_remove(hkHashBase<hkStringPtr> *this,E
   ulonglong uVar6;
   ulonglong uVar7;
   
-  iVar1 = param_1->idx;
+  iVar1 = emptySlot->idx;
   iVar2 = *(int *)&(this->m_items).field_0x8;
   if (iVar1 != iVar2 + -1) {
     pEVar5 = _findEntry(this,(hkStringPtr *)(*(longlong *)&this->m_items + -8 + (longlong)iVar2 * 8)
@@ -583,17 +583,17 @@ void __thiscall hkHashBase<hkStringPtr>::_remove(hkHashBase<hkStringPtr> *this,E
   }
   pEVar3 = (this->m_index).m_entries;
   uVar7 = (ulonglong)(this->m_index).m_hashMod;
-  uVar6 = ((longlong)param_1 - (longlong)pEVar3 >> 3) + 1U & uVar7;
+  uVar6 = ((longlong)emptySlot - (longlong)pEVar3 >> 3) + 1U & uVar7;
   pEVar5 = pEVar3 + uVar6;
   iVar1 = pEVar3[uVar6].idx;
   while (-1 < iVar1) {
     uVar6 = (ulonglong)(this->m_index).m_hashMod;
-    if (((longlong)param_1 - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar7 & 0xffffffff)) >>
-         3 & uVar6) <
+    if (((longlong)emptySlot - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar7 & 0xffffffff))
+         >> 3 & uVar6) <
         ((longlong)pEVar5 - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar7 & 0xffffffff)) >> 3
         & uVar6)) {
-      *param_1 = *pEVar5;
-      param_1 = pEVar5;
+      *emptySlot = *pEVar5;
+      emptySlot = pEVar5;
     }
     pEVar3 = (this->m_index).m_entries;
     uVar7 = (ulonglong)(this->m_index).m_hashMod;
@@ -601,7 +601,7 @@ void __thiscall hkHashBase<hkStringPtr>::_remove(hkHashBase<hkStringPtr> *this,E
     pEVar5 = pEVar3 + uVar6;
     iVar1 = pEVar3[uVar6].idx;
   }
-  param_1->idx = -1;
+  emptySlot->idx = -1;
   return;
 }
 
@@ -611,8 +611,8 @@ void __thiscall hkHashBase<hkStringPtr>::_remove(hkHashBase<hkStringPtr> *this,E
 
 hkVisualDebugger * __thiscall
 hkVisualDebugger::hkVisualDebugger
-          (hkVisualDebugger *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,
-          void *param_2)
+          (hkVisualDebugger *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,
+          void *__formal)
 
 {
   ulong64 uVar1;
@@ -663,13 +663,13 @@ hkVisualDebugger::hkVisualDebugger
   *(undefined4 *)&(this->m_registeredLogPatterns).field_0xc = 0x80000000;
   hkHashMapDetail::Index::setSentinel((Index *)&(this->m_registeredLogPatterns).field_0x10);
   uVar4 = uVar3;
-  if (0 < *(int *)&param_1->field_0x8) {
+  if (0 < *(int *)&contexts->field_0x8) {
     do {
-      addContext(this,*(hkProcessContext **)(uVar4 + *(longlong *)param_1));
+      addContext(this,*(hkProcessContext **)(uVar4 + *(longlong *)contexts));
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
       uVar4 = uVar4 + 8;
-    } while ((int)uVar2 < *(int *)&param_1->field_0x8);
+    } while ((int)uVar2 < *(int *)&contexts->field_0x8);
   }
   (**(code **)(*(longlong *)hkError::singleton + 0x48))
             (hkError::singleton,0x1293adef,"Visual Debugger");
@@ -693,8 +693,8 @@ hkVisualDebugger::hkVisualDebugger
 Slot * __thiscall
 hkSignal1<hkProcessContext_*>::
 subscribe<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)>
-          (hkSignal1<hkProcessContext_*> *this,hkVisualDebugger *param_1,pmf_4bb945c8 param_2,
-          char *param_3)
+          (hkSignal1<hkProcessContext_*> *this,hkVisualDebugger *object,pmf_4bb945c8 method,
+          char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -708,14 +708,14 @@ subscribe<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hkVisualDebugger **)&pSVar2->field_0x10 = param_1;
+    *(hkVisualDebugger **)&pSVar2->field_0x10 = object;
     *this = (hkSignal1<hkProcessContext_*>)((ulonglong)*this & 3);
     *this = (hkSignal1<hkProcessContext_*>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal1<hkProcessContext*___ptr64>::
          MemberSlot<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext*___ptr64)___ptr64>
          ::vftable;
-    *(pmf_4bb945c8 *)(pSVar2 + 1) = param_2;
+    *(pmf_4bb945c8 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -830,7 +830,7 @@ void __thiscall hkVisualDebugger::~hkVisualDebugger(hkVisualDebugger *this)
 
 void __thiscall
 hkSignal1<hkVisualDebuggerClient_&>::fire
-          (hkSignal1<hkVisualDebuggerClient_&> *this,hkVisualDebuggerClient *param_1)
+          (hkSignal1<hkVisualDebuggerClient_&> *this,hkVisualDebuggerClient *p0)
 
 {
   hkSignal1<hkVisualDebuggerClient_&> hVar1;
@@ -850,7 +850,7 @@ hkSignal1<hkVisualDebuggerClient_&>::fire
       phVar6 = (hkSignal1<hkVisualDebuggerClient_&> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -872,8 +872,8 @@ hkSignal1<hkVisualDebuggerClient_&>::fire
 
 void __thiscall
 hkSignal2<hkVisualDebuggerClient_&,char_const_*>::fire
-          (hkSignal2<hkVisualDebuggerClient_&,char_const_*> *this,hkVisualDebuggerClient *param_1,
-          char *param_2)
+          (hkSignal2<hkVisualDebuggerClient_&,char_const_*> *this,hkVisualDebuggerClient *p0,
+          char *p1)
 
 {
   hkSignal2<hkVisualDebuggerClient_&,char_const_*> hVar1;
@@ -894,7 +894,7 @@ hkSignal2<hkVisualDebuggerClient_&,char_const_*>::fire
       phVar6 = (hkSignal2<hkVisualDebuggerClient_&,char_const_*> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -917,7 +917,7 @@ hkSignal2<hkVisualDebuggerClient_&,char_const_*>::fire
 void __thiscall
 hkSignal3<hkVisualDebuggerClient_&,char_const_*,hkDisplayCamera_const_&>::fire
           (hkSignal3<hkVisualDebuggerClient_&,char_const_*,hkDisplayCamera_const_&> *this,
-          hkVisualDebuggerClient *param_1,char *param_2,hkDisplayCamera *param_3)
+          hkVisualDebuggerClient *p0,char *p1,hkDisplayCamera *p2)
 
 {
   hkSignal3<hkVisualDebuggerClient_&,char_const_*,hkDisplayCamera_const_&> hVar1;
@@ -939,7 +939,7 @@ hkSignal3<hkVisualDebuggerClient_&,char_const_*,hkDisplayCamera_const_&>::fire
                (plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2,param_3);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1,p2);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -962,8 +962,7 @@ hkSignal3<hkVisualDebuggerClient_&,char_const_*,hkDisplayCamera_const_&>::fire
 
 void __thiscall
 hkSignal3<hkVisualDebuggerClient_&,enum_hkVisualDebuggerClientSignals::AuthenticationStatus,enum_hkVisualDebuggerClientSignals::AuthenticationStatus>
-::fire(void *this,hkVisualDebuggerClient *param_1,AuthenticationStatus param_2,
-      AuthenticationStatus param_3)
+::fire(void *this,hkVisualDebuggerClient *p0,AuthenticationStatus p1,AuthenticationStatus p2)
 
 {
   ulonglong uVar1;
@@ -983,7 +982,7 @@ hkSignal3<hkVisualDebuggerClient_&,enum_hkVisualDebuggerClientSignals::Authentic
       puVar6 = (ulonglong *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2,param_3);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1,p2);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -1002,24 +1001,24 @@ hkSignal3<hkVisualDebuggerClient_&,enum_hkVisualDebuggerClientSignals::Authentic
 
 // 142C27670  addContext  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebugger.cpp:162)
 
-void __thiscall hkVisualDebugger::addContext(hkVisualDebugger *this,hkProcessContext *param_1)
+void __thiscall hkVisualDebugger::addContext(hkVisualDebugger *this,hkProcessContext *context)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
   hkSignal1<hkProcessContext_*>::
   subscribe<hkVisualDebugger,void_(__cdecl_hkVisualDebugger::*)(hkProcessContext_*)>
-            ((hkSignal1<hkProcessContext_*> *)&param_1->m_contextDestroyedSignal,this,
+            ((hkSignal1<hkProcessContext_*> *)&context->m_contextDestroyedSignal,this,
              (pmf_4bb945c8)0x14002702a,"hkVisualDebugger");
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_contexts).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_contexts).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_contexts,8);
-    uVar3 = *(uint *)&(this->m_contexts).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_contexts).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_contexts).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_contexts,8);
+    uVar2 = *(uint *)&(this->m_contexts).field_0x8;
   }
-  *(hkProcessContext **)(*(longlong *)&this->m_contexts + (longlong)(int)uVar3 * 8) = param_1;
+  *(hkProcessContext **)(*(longlong *)&this->m_contexts + (longlong)(int)uVar2 * 8) = context;
   puVar1 = &(this->m_contexts).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   return;
@@ -1033,58 +1032,58 @@ void __thiscall hkVisualDebugger::addContext(hkVisualDebugger *this,hkProcessCon
 void __thiscall hkVisualDebugger::shutdown(hkVisualDebugger *this)
 
 {
-  int iVar1;
-  hkSocket *phVar2;
-  hkNetLobby *phVar3;
-  Message *pMVar4;
+  int i;
+  hkSocket *phVar1;
+  hkNetLobby *phVar2;
+  Message *pMVar3;
   Message local_48;
   
   (**(code **)(*(longlong *)hkError::singleton + 0x48))
             (hkError::singleton,0x1293adef,"Shutting down Visual Debugger..");
-  iVar1 = *(int *)&(this->m_clients).field_0x8;
-  while (iVar1 = iVar1 + -1, -1 < iVar1) {
-    writeStep(this,iVar1,0.0);
-    (**(code **)(this->_padding_ + 0x30))(this,iVar1);
+  i = *(int *)&(this->m_clients).field_0x8;
+  while (i = i + -1, -1 < i) {
+    writeStep(this,i,0.0);
+    (**(code **)(this->_padding_ + 0x30))(this,i);
     if (2 < (byte)::s_debugLog._padding_) {
       hkLog::Message::Message(&local_48,(Origin *)&::s_debugLog,Info);
-      pMVar4 = hkLog::Message::setText
+      pMVar3 = hkLog::Message::setText
                          (&local_48,"Client deleted.",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar4->m_locFilename = "hkVisualDebugger.cpp";
-      pMVar4->m_locLine = 0xb3;
-      pMVar4->m_locColumn = 0;
+      pMVar3->m_locFilename = "hkVisualDebugger.cpp";
+      pMVar3->m_locLine = 0xb3;
+      pMVar3->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_48);
     }
   }
-  phVar2 = this->m_server;
-  if (phVar2 != (hkSocket *)0x0) {
-    (**(code **)(phVar2->_padding_ + 8))(phVar2,1);
+  phVar1 = this->m_server;
+  if (phVar1 != (hkSocket *)0x0) {
+    (**(code **)(phVar1->_padding_ + 8))(phVar1,1);
     this->m_server = (hkSocket *)0x0;
     if (2 < (byte)::s_debugLog._padding_) {
       hkLog::Message::Message(&local_48,(Origin *)&::s_debugLog,Info);
-      pMVar4 = hkLog::Message::setText
+      pMVar3 = hkLog::Message::setText
                          (&local_48,"Server deleted.",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar4->m_locFilename = "hkVisualDebugger.cpp";
-      pMVar4->m_locLine = 0xba;
-      pMVar4->m_locColumn = 0;
+      pMVar3->m_locFilename = "hkVisualDebugger.cpp";
+      pMVar3->m_locLine = 0xba;
+      pMVar3->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_48);
     }
   }
-  phVar3 = this->m_netLobby;
-  if (phVar3 != (hkNetLobby *)0x0) {
-    (**(code **)(phVar3->_padding_ + 8))(phVar3,1);
+  phVar2 = this->m_netLobby;
+  if (phVar2 != (hkNetLobby *)0x0) {
+    (**(code **)(phVar2->_padding_ + 8))(phVar2,1);
     this->m_netLobby = (hkNetLobby *)0x0;
     if (2 < (byte)::s_debugLog._padding_) {
       hkLog::Message::Message(&local_48,(Origin *)&::s_debugLog,Info);
-      pMVar4 = hkLog::Message::setText
+      pMVar3 = hkLog::Message::setText
                          (&local_48,"Net lobby deleted.",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar4->m_locFilename = "hkVisualDebugger.cpp";
-      pMVar4->m_locLine = 0xc1;
-      pMVar4->m_locColumn = 0;
+      pMVar3->m_locFilename = "hkVisualDebugger.cpp";
+      pMVar3->m_locLine = 0xc1;
+      pMVar3->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_48);
     }
@@ -1107,7 +1106,9 @@ void __thiscall hkVisualDebugger::shutdown(hkVisualDebugger *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __thiscall
-hkVisualDebugger::serve(hkVisualDebugger *this,int param_1,int param_2,char *param_3,int param_4)
+hkVisualDebugger::serve
+          (hkVisualDebugger *this,int listenPort,int advertisePort,char *advertiseName,
+          int advertiseGroupId)
 
 {
   undefined1 auVar1 [16];
@@ -1123,8 +1124,8 @@ hkVisualDebugger::serve(hkVisualDebugger *this,int param_1,int param_2,char *par
   undefined4 in_register_00000014;
   int iVar9;
   int iVar10;
-  char *pcVar11;
-  undefined1 auVar12 [64];
+  char *src;
+  undefined1 auVar11 [64];
   undefined4 in_stack_0000002c;
   undefined1 auStack_508 [32];
   undefined8 local_4e8;
@@ -1137,9 +1138,9 @@ hkVisualDebugger::serve(hkVisualDebugger *this,int param_1,int param_2,char *par
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_508;
-  pcVar11 = (char *)CONCAT44(in_stack_0000002c,param_4);
-  local_4d0 = (int)param_3;
-  local_4d8 = param_2;
+  src = (char *)CONCAT44(in_stack_0000002c,advertiseGroupId);
+  local_4d0 = (int)advertiseName;
+  local_4d8 = advertisePort;
   (**(code **)(*(longlong *)hkError::singleton + 0x48))(hkError::singleton,0x1293ade8,"Serving");
   iVar9 = -0x7ffbfe00;
   if (this->m_server == (hkSocket *)0x0) {
@@ -1174,17 +1175,17 @@ LAB_142c2a222:
       if ((this->m_server != (hkSocket *)0x0) && (0 < local_4d0)) {
         if (this->m_netLobby == (hkNetLobby *)0x0) {
           local_4c0.m_stringAndFlag = (char *)0x0;
-          if (pcVar11 == (char *)0x0) {
+          if (src == (char *)0x0) {
             hkPlatformInfo::getDeviceName(&local_4c0);
-            pcVar11 = local_4c0.m_stringAndFlag & 0xfffffffffffffffe;
+            src = local_4c0.m_stringAndFlag & 0xfffffffffffffffe;
           }
           hkNetLobby::SessionInfo::SessionInfo(&local_478);
           (**(code **)(this->m_server->_padding_ + 0x58))(this->m_server,local_4c8,&local_478);
-          auVar12 = ZEXT464(0x3ff);
-          uVar2 = hkString::strLen(pcVar11);
-          auVar1 = vpminsd_avx(ZEXT416(uVar2),auVar12._0_16_);
+          auVar11 = ZEXT464(0x3ff);
+          uVar2 = hkString::strLen(src);
+          auVar1 = vpminsd_avx(ZEXT416(uVar2),auVar11._0_16_);
           uVar2 = auVar1._0_4_ + 1;
-          hkString::strNcpy(local_478.m_sessionInfo,0x400,pcVar11,uVar2);
+          hkString::strNcpy(local_478.m_sessionInfo,0x400,src,uVar2);
           local_478.m_infoSize = uVar2;
           phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
           if (phVar7 == (hkMemoryRouter *)0x0) {
@@ -1243,8 +1244,8 @@ LAB_142c2a222:
       if (iVar9 < 0) {
         iVar10 = iVar9;
       }
-      *(int *)CONCAT44(in_register_00000014,param_1) = iVar10;
-      return (hkResult)param_1;
+      *(int *)CONCAT44(in_register_00000014,listenPort) = iVar10;
+      return (hkResult)listenPort;
     }
     hkLog::Message::Message(&local_4b8,(Origin *)&::s_debugLog,Error);
     local_4e8 = 0;
@@ -1277,94 +1278,94 @@ LAB_142c2a222:
 
 void __thiscall
 hkVisualDebugger::createRequiredAndDefaultProcessList
-          (hkVisualDebugger *this,hkVisualDebuggerClient *param_1,hkStringBuf *param_2)
+          (hkVisualDebugger *this,hkVisualDebuggerClient *vdbClient,hkStringBuf *viewerNames)
 
 {
   longlong lVar1;
   int iVar2;
-  char *pcVar3;
-  longlong *plVar4;
-  char *pcVar5;
-  ulonglong uVar6;
-  ulonglong uVar7;
-  longlong lVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  ulonglong uVar11;
+  char *b;
+  longlong *plVar3;
+  char *a;
+  ulonglong uVar4;
+  ulonglong uVar5;
+  longlong lVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  ulonglong uVar9;
   int local_res8 [2];
   undefined1 local_res20 [8];
   
-  hkStringBuf::operator=(param_2,"Turning on the following viewers: [");
-  uVar6 = 0;
-  uVar10 = uVar6;
+  hkStringBuf::operator=(viewerNames,"Turning on the following viewers: [");
+  uVar4 = 0;
+  uVar8 = uVar4;
   if (0 < *(int *)&(this->m_requiredProcesses).field_0x8) {
     do {
-      plVar4 = &param_1->m_processHandler->_padding_;
-      iVar2 = (**(code **)(*plVar4 + 0x10))
-                        (plVar4,*(ulonglong *)(uVar6 + *(longlong *)&this->m_requiredProcesses) &
+      plVar3 = &vdbClient->m_processHandler->_padding_;
+      iVar2 = (**(code **)(*plVar3 + 0x10))
+                        (plVar3,*(ulonglong *)(uVar4 + *(longlong *)&this->m_requiredProcesses) &
                                 0xfffffffffffffffe);
       if (-1 < iVar2) {
         hkStringBuf::appendJoin
-                  (param_2," ",
-                   (char *)(*(ulonglong *)(uVar6 + *(longlong *)&this->m_requiredProcesses) &
+                  (viewerNames," ",
+                   (char *)(*(ulonglong *)(uVar4 + *(longlong *)&this->m_requiredProcesses) &
                            0xfffffffffffffffe),(char *)0x0,(char *)0x0,(char *)0x0,(char *)0x0);
-        plVar4 = &param_1->m_processHandler->_padding_;
-        (**(code **)(*plVar4 + 0x40))(plVar4,local_res8,iVar2);
+        plVar3 = &vdbClient->m_processHandler->_padding_;
+        (**(code **)(*plVar3 + 0x40))(plVar3,local_res8,iVar2);
       }
-      uVar9 = (int)uVar10 + 1;
-      uVar6 = uVar6 + 8;
-      uVar10 = (ulonglong)uVar9;
-    } while ((int)uVar9 < *(int *)&(this->m_requiredProcesses).field_0x8);
+      uVar7 = (int)uVar8 + 1;
+      uVar4 = uVar4 + 8;
+      uVar8 = (ulonglong)uVar7;
+    } while ((int)uVar7 < *(int *)&(this->m_requiredProcesses).field_0x8);
   }
-  uVar6 = 0;
-  uVar10 = uVar6;
+  uVar4 = 0;
+  uVar8 = uVar4;
   if (0 < *(int *)&(this->m_defaultProcesses).field_0x8) {
     do {
-      uVar7 = 0;
-      plVar4 = &param_1->m_processHandler->_padding_;
+      uVar5 = 0;
+      plVar3 = &vdbClient->m_processHandler->_padding_;
       local_res8[0] =
-           (**(code **)(*plVar4 + 0x10))
-                     (plVar4,*(ulonglong *)(uVar10 + *(longlong *)&this->m_defaultProcesses) &
+           (**(code **)(*plVar3 + 0x10))
+                     (plVar3,*(ulonglong *)(uVar8 + *(longlong *)&this->m_defaultProcesses) &
                              0xfffffffffffffffe);
       if (-1 < local_res8[0]) {
-        lVar8 = (longlong)*(int *)&(this->m_requiredProcesses).field_0x8;
+        lVar6 = (longlong)*(int *)&(this->m_requiredProcesses).field_0x8;
         lVar1 = *(longlong *)&this->m_defaultProcesses;
-        uVar11 = uVar7;
-        if (0 < lVar8) {
+        uVar9 = uVar5;
+        if (0 < lVar6) {
           do {
-            pcVar3 = (char *)(*(ulonglong *)(lVar1 + uVar10) & 0xfffffffffffffffe);
-            pcVar5 = (char *)(*(ulonglong *)(*(longlong *)&this->m_requiredProcesses + uVar7 * 8) &
-                             0xfffffffffffffffe);
-            if (pcVar5 == (char *)0x0) {
-              iVar2 = -(uint)(pcVar3 != (char *)0x0);
+            b = (char *)(*(ulonglong *)(lVar1 + uVar8) & 0xfffffffffffffffe);
+            a = (char *)(*(ulonglong *)(*(longlong *)&this->m_requiredProcesses + uVar5 * 8) &
+                        0xfffffffffffffffe);
+            if (a == (char *)0x0) {
+              iVar2 = -(uint)(b != (char *)0x0);
 LAB_142c28d1e:
               if (iVar2 == 0) {
-                if ((int)uVar11 != -1) goto LAB_142c28da8;
+                if ((int)uVar9 != -1) goto LAB_142c28da8;
                 break;
               }
             }
-            else if (pcVar3 != (char *)0x0) {
-              iVar2 = hkString::strCmp(pcVar5,pcVar3);
+            else if (b != (char *)0x0) {
+              iVar2 = hkString::strCmp(a,b);
               goto LAB_142c28d1e;
             }
-            uVar11 = (ulonglong)((int)uVar11 + 1);
-            uVar7 = uVar7 + 1;
-          } while ((longlong)uVar7 < lVar8);
+            uVar9 = (ulonglong)((int)uVar9 + 1);
+            uVar5 = uVar5 + 1;
+          } while ((longlong)uVar5 < lVar6);
         }
         hkStringBuf::appendJoin
-                  (param_2," ",
-                   (char *)(*(ulonglong *)(uVar10 + *(longlong *)&this->m_defaultProcesses) &
+                  (viewerNames," ",
+                   (char *)(*(ulonglong *)(uVar8 + *(longlong *)&this->m_defaultProcesses) &
                            0xfffffffffffffffe),(char *)0x0,(char *)0x0,(char *)0x0,(char *)0x0);
-        plVar4 = &param_1->m_processHandler->_padding_;
-        (**(code **)(*plVar4 + 0x40))(plVar4,local_res20,local_res8[0]);
+        plVar3 = &vdbClient->m_processHandler->_padding_;
+        (**(code **)(*plVar3 + 0x40))(plVar3,local_res20,local_res8[0]);
       }
 LAB_142c28da8:
-      uVar9 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar9;
-      uVar10 = uVar10 + 8;
-    } while ((int)uVar9 < *(int *)&(this->m_defaultProcesses).field_0x8);
+      uVar7 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar7;
+      uVar8 = uVar8 + 8;
+    } while ((int)uVar7 < *(int *)&(this->m_defaultProcesses).field_0x8);
   }
-  hkStringBuf::operator+=(param_2,"]");
+  hkStringBuf::operator+=(viewerNames,"]");
   return;
 }
 
@@ -1378,14 +1379,14 @@ LAB_142c28da8:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
-void __thiscall hkVisualDebugger::capture(hkVisualDebugger *this,char *param_1)
+void __thiscall hkVisualDebugger::capture(hkVisualDebugger *this,char *captureFilename)
 
 {
   hkReferencedObject *this_00;
-  longlong lVar1;
-  hkRefNew<hkStreamWriter> hVar2;
-  char *pcVar3;
-  Message *pMVar4;
+  longlong fmt;
+  hkRefNew<hkStreamWriter> hVar1;
+  char *pcVar2;
+  Message *pMVar3;
   undefined1 auStack_138 [32];
   ulonglong local_118;
   undefined1 local_108 [8];
@@ -1396,25 +1397,25 @@ void __thiscall hkVisualDebugger::capture(hkVisualDebugger *this,char *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_138;
-  local_100 = param_1;
+  local_100 = captureFilename;
   (**(code **)(*(longlong *)hkError::singleton + 0x48))(hkError::singleton,0x1293ade7,"Capturing");
-  hVar2 = hkFileSystem::openWriter
+  hVar1 = hkFileSystem::openWriter
                     ((hkFileSystem *)hkFileSystem::singleton,local_c0,(OpenFlags)local_100);
-  this_00 = *(hkReferencedObject **)hVar2.m_ptr;
-  *(undefined8 *)hVar2.m_ptr = 0;
+  this_00 = *(hkReferencedObject **)hVar1.m_ptr;
+  *(undefined8 *)hVar1.m_ptr = 0;
   if (this_00 != (hkReferencedObject *)0x0) {
-    pcVar3 = (char *)(**(code **)(this_00->_padding_ + 0x18))(this_00,local_108);
-    if (*pcVar3 != '\0') {
+    pcVar2 = (char *)(**(code **)(this_00->_padding_ + 0x18))(this_00,local_108);
+    if (*pcVar2 != '\0') {
       if (2 < (byte)::s_debugLog._padding_) {
         hkLog::Message::Message(&local_f8,(Origin *)&::s_debugLog,Info);
         local_118 = 0;
-        pMVar4 = hkLog::Message::setText
+        pMVar3 = hkLog::Message::setText
                            (&local_f8,"Capturing simulation state to \'{}\'",
                             (VarArgsTypeArray<0> *)
                             &hkVarArgs::Detail::VarArgsTypesOf<void,char_const_*>::typesArray);
-        pMVar4->m_locFilename = "hkVisualDebugger.cpp";
-        pMVar4->m_locLine = 0x13c;
-        pMVar4->m_locColumn = 0;
+        pMVar3->m_locFilename = "hkVisualDebugger.cpp";
+        pMVar3->m_locLine = 0x13c;
+        pMVar3->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_f8);
       }
@@ -1428,15 +1429,15 @@ void __thiscall hkVisualDebugger::capture(hkVisualDebugger *this,char *param_1)
                 (this,*(hkVisualDebuggerClient **)
                        (*(longlong *)&this->m_clients + -8 +
                        (longlong)*(int *)&(this->m_clients).field_0x8 * 8),&local_b8);
-      lVar1 = local_b8.m_string._padding_;
+      fmt = local_b8.m_string._padding_;
       if (2 < (byte)::s_debugLog._padding_) {
         hkLog::Message::Message(&local_f8,(Origin *)&::s_debugLog,Info);
-        pMVar4 = hkLog::Message::setText
-                           (&local_f8,(char *)lVar1,
+        pMVar3 = hkLog::Message::setText
+                           (&local_f8,(char *)fmt,
                             &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar4->m_locFilename = "hkVisualDebugger.cpp";
-        pMVar4->m_locLine = 0x147;
-        pMVar4->m_locColumn = 0;
+        pMVar3->m_locFilename = "hkVisualDebugger.cpp";
+        pMVar3->m_locLine = 0x147;
+        pMVar3->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_f8);
       }
@@ -1453,13 +1454,13 @@ void __thiscall hkVisualDebugger::capture(hkVisualDebugger *this,char *param_1)
   if ((byte)::s_debugLog._padding_ != 0) {
     hkLog::Message::Message(&local_f8,(Origin *)&::s_debugLog,Error);
     local_118 = 0;
-    pMVar4 = hkLog::Message::setText
+    pMVar3 = hkLog::Message::setText
                        (&local_f8,"Capture file \'{}\' could not be opened for writing",
                         (VarArgsTypeArray<0> *)
                         &hkVarArgs::Detail::VarArgsTypesOf<void,char_const_*>::typesArray);
-    pMVar4->m_locFilename = "hkVisualDebugger.cpp";
-    pMVar4->m_locLine = 0x14b;
-    pMVar4->m_locColumn = 0;
+    pMVar3->m_locFilename = "hkVisualDebugger.cpp";
+    pMVar3->m_locLine = 0x14b;
+    pMVar3->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_f8);
   }
@@ -1482,17 +1483,18 @@ LAB_142c28042:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkVisualDebugger::capture(hkVisualDebugger *this,hkMemoryTrack *param_1,hkMemoryTrack *param_2)
+hkVisualDebugger::capture
+          (hkVisualDebugger *this,hkMemoryTrack *outgoingMemory,hkMemoryTrack *incommingMemory)
 
 {
-  hkVisualDebuggerClient *phVar1;
-  longlong lVar2;
-  hkMemoryRouter *phVar3;
-  hkMemoryTrackStreamReader *phVar4;
+  hkVisualDebuggerClient *vdbClient;
+  longlong fmt;
+  hkMemoryRouter *phVar1;
+  hkMemoryTrackStreamReader *phVar2;
   hkMemoryTrackStreamReader *this_00;
-  char *pcVar5;
-  Message *pMVar6;
-  hkStreamWriter *phVar7;
+  char *pcVar3;
+  Message *pMVar4;
+  hkStreamWriter *phVar5;
   hkMemoryTrackStreamReader *this_01;
   undefined1 auStack_138 [32];
   undefined1 local_118;
@@ -1504,45 +1506,45 @@ hkVisualDebugger::capture(hkVisualDebugger *this,hkMemoryTrack *param_1,hkMemory
   local_38 = __security_cookie ^ (ulonglong)auStack_138;
   (**(code **)(*(longlong *)hkError::singleton + 0x48))
             (hkError::singleton,0xbebefec4,"Capturing to memory stream");
-  phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar3 == (hkMemoryRouter *)0x0) {
-    phVar3 = hkMemoryRouter::s_fallbackRouter;
+  phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar1 == (hkMemoryRouter *)0x0) {
+    phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar4 = (hkMemoryTrackStreamReader *)
-           (**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
+  phVar2 = (hkMemoryTrackStreamReader *)
+           (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x28);
   this_00 = (hkMemoryTrackStreamReader *)0x0;
   this_01 = this_00;
-  if (phVar4 != (hkMemoryTrackStreamReader *)0x0) {
-    phVar4->_padding_ = 0;
-    *(undefined4 *)&phVar4->_padding_ = 0x1ffff;
-    phVar4->_padding_ = (longlong)hkMemoryTrackStreamWriter::vftable;
-    phVar4->m_track = param_1;
-    phVar4->m_overflowOffset = 1;
-    this_01 = phVar4;
+  if (phVar2 != (hkMemoryTrackStreamReader *)0x0) {
+    phVar2->_padding_ = 0;
+    *(undefined4 *)&phVar2->_padding_ = 0x1ffff;
+    phVar2->_padding_ = (longlong)hkMemoryTrackStreamWriter::vftable;
+    phVar2->m_track = outgoingMemory;
+    phVar2->m_overflowOffset = 1;
+    this_01 = phVar2;
   }
-  phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar3 == (hkMemoryRouter *)0x0) {
-    phVar3 = hkMemoryRouter::s_fallbackRouter;
+  phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar1 == (hkMemoryRouter *)0x0) {
+    phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar4 = (hkMemoryTrackStreamReader *)
-           (**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x30);
-  if (phVar4 != (hkMemoryTrackStreamReader *)0x0) {
+  phVar2 = (hkMemoryTrackStreamReader *)
+           (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x30);
+  if (phVar2 != (hkMemoryTrackStreamReader *)0x0) {
     this_00 = hkMemoryTrackStreamReader::hkMemoryTrackStreamReader
-                        (phVar4,param_2,MEMORY_INPLACE,true);
+                        (phVar2,incommingMemory,MEMORY_INPLACE,true);
   }
   if ((((this_01 == (hkMemoryTrackStreamReader *)0x0) ||
-       (pcVar5 = (char *)(**(code **)(this_01->_padding_ + 0x18))(this_01,local_108),
-       *pcVar5 == '\0')) || (this_00 == (hkMemoryTrackStreamReader *)0x0)) ||
-     (pcVar5 = (char *)(**(code **)(this_00->_padding_ + 0x18))(this_00,local_108), *pcVar5 == '\0')
+       (pcVar3 = (char *)(**(code **)(this_01->_padding_ + 0x18))(this_01,local_108),
+       *pcVar3 == '\0')) || (this_00 == (hkMemoryTrackStreamReader *)0x0)) ||
+     (pcVar3 = (char *)(**(code **)(this_00->_padding_ + 0x18))(this_00,local_108), *pcVar3 == '\0')
      ) {
     if ((byte)::s_debugLog._padding_ != 0) {
       hkLog::Message::Message(&local_100,(Origin *)&::s_debugLog,Error);
-      pMVar6 = hkLog::Message::setText
+      pMVar4 = hkLog::Message::setText
                          (&local_100,"Could not create memory stream for writing.",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar6->m_locFilename = "hkVisualDebugger.cpp";
-      pMVar6->m_locLine = 0x16d;
-      pMVar6->m_locColumn = 0;
+      pMVar4->m_locFilename = "hkVisualDebugger.cpp";
+      pMVar4->m_locLine = 0x16d;
+      pMVar4->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_100);
     }
@@ -1550,12 +1552,12 @@ hkVisualDebugger::capture(hkVisualDebugger *this,hkMemoryTrack *param_1,hkMemory
   else {
     if (2 < (byte)::s_debugLog._padding_) {
       hkLog::Message::Message(&local_100,(Origin *)&::s_debugLog,Info);
-      pMVar6 = hkLog::Message::setText
+      pMVar4 = hkLog::Message::setText
                          (&local_100,"Capturing simulation state to memory stream.",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar6->m_locFilename = "hkVisualDebugger.cpp";
-      pMVar6->m_locLine = 0x159;
-      pMVar6->m_locColumn = 0;
+      pMVar4->m_locFilename = "hkVisualDebugger.cpp";
+      pMVar4->m_locLine = 0x159;
+      pMVar4->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_100);
     }
@@ -1563,28 +1565,28 @@ hkVisualDebugger::capture(hkVisualDebugger *this,hkMemoryTrack *param_1,hkMemory
     (**(code **)(this->_padding_ + 0x38))(this,0,this_00,this_01);
     hkReferencedObject::removeReference((hkReferencedObject *)this_01);
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
-    phVar1 = *(hkVisualDebuggerClient **)
-              (*(longlong *)&this->m_clients + -8 +
-              (longlong)*(int *)&(this->m_clients).field_0x8 * 8);
+    vdbClient = *(hkVisualDebuggerClient **)
+                 (*(longlong *)&this->m_clients + -8 +
+                 (longlong)*(int *)&(this->m_clients).field_0x8 * 8);
     local_c8.m_string._padding_ = (longlong)&local_c8.m_string.m_storage;
     local_c8.m_string._padding_._4_4_ = 0x80000080;
     local_c8.m_string._padding_._0_4_ = 1;
     local_c8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-    createRequiredAndDefaultProcessList(this,phVar1,&local_c8);
-    lVar2 = local_c8.m_string._padding_;
+    createRequiredAndDefaultProcessList(this,vdbClient,&local_c8);
+    fmt = local_c8.m_string._padding_;
     if (2 < (byte)::s_debugLog._padding_) {
       hkLog::Message::Message(&local_100,(Origin *)&::s_debugLog,Info);
-      pMVar6 = hkLog::Message::setText
-                         (&local_100,(char *)lVar2,
+      pMVar4 = hkLog::Message::setText
+                         (&local_100,(char *)fmt,
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar6->m_locFilename = "hkVisualDebugger.cpp";
-      pMVar6->m_locLine = 0x166;
-      pMVar6->m_locColumn = 0;
+      pMVar4->m_locFilename = "hkVisualDebugger.cpp";
+      pMVar4->m_locLine = 0x166;
+      pMVar4->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_100);
     }
-    phVar7 = hkOArchive::getStreamWriter((hkOArchive *)phVar1->m_processHandler->_padding_);
-    (**(code **)(*(longlong *)phVar7 + 0x28))(phVar7);
+    phVar5 = hkOArchive::getStreamWriter((hkOArchive *)vdbClient->m_processHandler->_padding_);
+    (**(code **)(*(longlong *)phVar5 + 0x28))(phVar5);
     local_c8.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_c8.m_string._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
@@ -1902,70 +1904,69 @@ void __thiscall hkVisualDebugger::respondToServerDiscoveryBroadcasts(hkVisualDeb
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkVisualDebugger::deleteClient(hkVisualDebugger *this,int param_1)
+void __thiscall hkVisualDebugger::deleteClient(hkVisualDebugger *this,int i)
 
 {
-  hkVisualDebuggerClient *phVar1;
-  LogReporter *pLVar2;
+  hkVisualDebuggerClient *p0;
+  LogReporter *output;
   hkReferencedObject *this_00;
-  int iVar3;
-  hkMemoryRouter *phVar4;
+  int iVar1;
+  hkMemoryRouter *phVar2;
   hkVisualDebuggerReporter *this_01;
-  longlong lVar5;
-  int iVar6;
+  longlong lVar3;
+  int iVar4;
   
-  phVar1 = *(hkVisualDebuggerClient **)(*(longlong *)&this->m_clients + (longlong)param_1 * 8);
+  p0 = *(hkVisualDebuggerClient **)(*(longlong *)&this->m_clients + (longlong)i * 8);
   hkSignal1<hkVisualDebuggerClient_&>::fire
-            ((hkSignal1<hkVisualDebuggerClient_&> *)&this->m_clientDisconnected,phVar1);
-  iVar3 = *(int *)&(this->m_registeredLogPatterns).field_0x8;
-  this_01 = phVar1->m_vdbReporter;
-  iVar6 = iVar3 + -1;
-  pLVar2 = this_01->m_reporterLogOutput;
-  if (0 < iVar3) {
-    lVar5 = (longlong)iVar6 << 3;
+            ((hkSignal1<hkVisualDebuggerClient_&> *)&this->m_clientDisconnected,p0);
+  iVar1 = *(int *)&(this->m_registeredLogPatterns).field_0x8;
+  this_01 = p0->m_vdbReporter;
+  iVar4 = iVar1 + -1;
+  output = this_01->m_reporterLogOutput;
+  if (0 < iVar1) {
+    lVar3 = (longlong)iVar4 << 3;
     do {
-      hkLog::disconnect((char *)(*(ulonglong *)(lVar5 + *(longlong *)&this->m_registeredLogPatterns)
-                                & 0xfffffffffffffffe),(Output *)pLVar2);
-      iVar6 = iVar6 + -1;
-      lVar5 = lVar5 + -8;
-    } while (-1 < iVar6);
-    this_01 = phVar1->m_vdbReporter;
+      hkLog::disconnect((char *)(*(ulonglong *)(lVar3 + *(longlong *)&this->m_registeredLogPatterns)
+                                & 0xfffffffffffffffe),(Output *)output);
+      iVar4 = iVar4 + -1;
+      lVar3 = lVar3 + -8;
+    } while (-1 < iVar4);
+    this_01 = p0->m_vdbReporter;
   }
   if (this_01 != (hkVisualDebuggerReporter *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_01);
   }
-  if (phVar1->m_processHandler != (hkServerProcessHandler *)0x0) {
-    this_00 = (hkReferencedObject *)(phVar1->m_signals)._padding_;
+  if (p0->m_processHandler != (hkServerProcessHandler *)0x0) {
+    this_00 = (hkReferencedObject *)(p0->m_signals)._padding_;
     if (this_00 != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(this_00);
     }
-    (phVar1->m_signals)._padding_ = 0;
+    (p0->m_signals)._padding_ = 0;
     hkCommandRouter::unregisterProcess
-              (&phVar1->m_processHandler->m_commandRouter,(hkProcess *)&phVar1->m_signals);
-    hkReferencedObject::removeReference((hkReferencedObject *)phVar1->m_processHandler);
+              (&p0->m_processHandler->m_commandRouter,(hkProcess *)&p0->m_signals);
+    hkReferencedObject::removeReference((hkReferencedObject *)p0->m_processHandler);
   }
-  if (phVar1->m_socket != (hkSocket *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)phVar1->m_socket);
+  if (p0->m_socket != (hkSocket *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)p0->m_socket);
   }
-  hkSignal::destroy((hkSignal *)&(phVar1->m_signals).m_cameraRemoved);
-  hkSignal::destroy((hkSignal *)&(phVar1->m_signals).m_cameraUpdated);
-  hkSignal::destroy((hkSignal *)&(phVar1->m_signals).m_authenticationStatusChanged);
-  hkProcess::~hkProcess((hkProcess *)&phVar1->m_signals);
+  hkSignal::destroy((hkSignal *)&(p0->m_signals).m_cameraRemoved);
+  hkSignal::destroy((hkSignal *)&(p0->m_signals).m_cameraUpdated);
+  hkSignal::destroy((hkSignal *)&(p0->m_signals).m_authenticationStatusChanged);
+  hkProcess::~hkProcess((hkProcess *)&p0->m_signals);
   hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_>::
   ~hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_>
-            ((hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_> *)
-             &phVar1->m_cameras);
-  phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar4 == (hkMemoryRouter *)0x0) {
-    phVar4 = hkMemoryRouter::s_fallbackRouter;
+            ((hkHashBase<hkHashMapDetail::MapTuple<hkStringPtr,hkDisplayCamera>_> *)&p0->m_cameras);
+  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar2 == (hkMemoryRouter *)0x0) {
+    phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  (**(code **)((longlong)*phVar4->m_heap + 0x10))(phVar4->m_heap,phVar1,0xb0);
-  iVar6 = *(int *)&(this->m_clients).field_0x8;
-  iVar3 = iVar6 + -1;
-  *(int *)&(this->m_clients).field_0x8 = iVar3;
-  if (iVar3 != param_1) {
-    *(undefined8 *)(*(longlong *)&this->m_clients + (longlong)param_1 * 8) =
-         *(undefined8 *)(*(longlong *)&this->m_clients + -8 + (longlong)iVar6 * 8);
+  (**(code **)((longlong)*phVar2->m_heap + 0x10))(phVar2->m_heap,p0,0xb0);
+  iVar4 = *(int *)&(this->m_clients).field_0x8;
+  iVar1 = iVar4 + -1;
+  *(int *)&(this->m_clients).field_0x8 = iVar1;
+  if (iVar1 != i) {
+    *(undefined8 *)(*(longlong *)&this->m_clients + (longlong)i * 8) =
+         *(undefined8 *)(*(longlong *)&this->m_clients + -8 + (longlong)iVar4 * 8);
   }
   return;
 }
@@ -1980,35 +1981,35 @@ void __thiscall hkVisualDebugger::deleteClient(hkVisualDebugger *this,int param_
 
 void __thiscall
 hkVisualDebugger::createClient
-          (hkVisualDebugger *this,hkSocket *param_1,hkStreamReader *param_2,hkStreamWriter *param_3,
-          bool param_4)
+          (hkVisualDebugger *this,hkSocket *socket,hkStreamReader *reader,hkStreamWriter *writer,
+          bool authenticateClient)
 
 {
   undefined1 *puVar1;
   hkReferencedObject *this_00;
-  Output *pOVar2;
-  ulonglong uVar3;
+  Output *output;
+  ulonglong uVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  int iVar6;
-  hkMemoryRouter *phVar7;
+  int iVar5;
+  hkMemoryRouter *phVar6;
+  hkServerProcessHandler *phVar7;
   hkServerProcessHandler *phVar8;
-  hkServerProcessHandler *phVar9;
   hkVisualDebuggerReporter *this_01;
-  ulong64 uVar10;
-  hkMemoryAllocator *phVar11;
-  longlong lVar12;
-  longlong *plVar13;
-  char *pcVar14;
-  hkServerProcessHandler *phVar15;
-  char *pcVar16;
+  ulong64 uVar9;
+  hkMemoryAllocator *mem;
+  longlong lVar10;
+  longlong *plVar11;
+  char *a;
+  hkServerProcessHandler *phVar12;
+  char *b;
+  longlong lVar13;
+  int iVar14;
+  uint uVar15;
+  hkServerProcessHandler *phVar16;
   longlong lVar17;
-  int iVar18;
-  uint uVar19;
-  hkServerProcessHandler *phVar20;
-  longlong lVar21;
-  float fVar22;
-  float fVar23;
+  float fVar18;
+  float fVar19;
   undefined1 auStack_2a8 [32];
   int local_288;
   undefined1 local_284 [4];
@@ -2019,208 +2020,207 @@ hkVisualDebugger::createClient
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_2a8;
-  if ((param_4) && (param_2 == (hkStreamReader *)0x0)) {
+  if ((authenticateClient) && (reader == (hkStreamReader *)0x0)) {
     hkErrStream::hkErrStream((hkErrStream *)local_278,local_258,0x200);
     hkOstream::operator<<
               ((hkOstream *)local_278,
                "Must have a reader for vdb clients in order to authenticate them");
     hkErrorFwd::messageWarning(0x22441441,local_258,"hkVisualDebugger.cpp",0x1af);
     hkErrStream::~hkErrStream((hkErrStream *)local_278);
-    param_4 = false;
+    authenticateClient = false;
   }
-  phVar20 = (hkServerProcessHandler *)0x0;
+  phVar16 = (hkServerProcessHandler *)0x0;
   local_280 = 0;
-  if (param_3 != (hkStreamWriter *)0x0) {
-    phVar15 = phVar20;
-    if (param_4 != false) {
-      iVar18 = *(int *)&(this->m_clients).field_0x8;
-      uVar4 = (this->m_rand).m_current * 0x19660d + 0x3c6ef35f;
-      uVar19 = uVar4 * 0x19660d + 0x3c6ef35f;
-      (this->m_rand).m_current = uVar19;
-      uVar5 = hkPseudoRandomGenerator::getRandChar(&this->m_rand,0x100);
-      phVar15 = (hkServerProcessHandler *)
-                ((ulonglong)((uVar5 + 1) * (iVar18 + 1)) + (ulonglong)uVar4 * 0x40000000 +
-                (ulonglong)uVar19);
+  if (writer != (hkStreamWriter *)0x0) {
+    phVar12 = phVar16;
+    if (authenticateClient != false) {
+      iVar14 = *(int *)&(this->m_clients).field_0x8;
+      uVar3 = (this->m_rand).m_current * 0x19660d + 0x3c6ef35f;
+      uVar15 = uVar3 * 0x19660d + 0x3c6ef35f;
+      (this->m_rand).m_current = uVar15;
+      uVar4 = hkPseudoRandomGenerator::getRandChar(&this->m_rand,0x100);
+      phVar12 = (hkServerProcessHandler *)
+                ((ulonglong)((uVar4 + 1) * (iVar14 + 1)) + (ulonglong)uVar3 * 0x40000000 +
+                (ulonglong)uVar15);
     }
-    hkVersionReporter::writeServerInformationCmd(param_3,(ulong64)phVar15,&local_280);
+    hkVersionReporter::writeServerInformationCmd(writer,(ulong64)phVar12,&local_280);
   }
-  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar7 == (hkMemoryRouter *)0x0) {
-    phVar7 = hkMemoryRouter::s_fallbackRouter;
+  phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar6 == (hkMemoryRouter *)0x0) {
+    phVar6 = hkMemoryRouter::s_fallbackRouter;
+  }
+  phVar7 = (hkServerProcessHandler *)
+           (**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0xb0);
+  phVar12 = phVar16;
+  if (phVar7 != (hkServerProcessHandler *)0x0) {
+    phVar7->_padding_ = 0;
+    *(undefined4 *)&phVar7->_padding_ = 0;
+    *(undefined4 *)((longlong)&phVar7->_padding_ + 4) = 0x80000000;
+    hkHashMapDetail::Index::setSentinel((Index *)&phVar7->_padding_);
+    phVar7->_padding_ = 0;
+    phVar7->m_outStreamLock = (hkCriticalSection *)0x0;
+    (phVar7->m_commandRouter)._padding_ = 0;
+    (phVar7->m_commandRouter)._padding_ = 0;
+    (phVar7->m_commandRouter)._padding_ = 0;
+    (phVar7->m_commandRouter).m_commandMap.m_map.m_elem = (Pair *)0x0;
+    (phVar7->m_commandRouter).m_commandMap.m_map.m_numElems = 0;
+    (phVar7->m_commandRouter).m_commandMap.m_map.m_hashMod = 0;
+    phVar7->_padding_ = (longlong)hkVisualDebuggerClientSignals::vftable;
+    *(undefined8 *)&(phVar7->m_commandRouter).m_haveClientVersion = 0;
+    *(undefined8 *)&phVar7->m_contexts = 0;
+    *(undefined8 *)&(phVar7->m_contexts).field_0x8 = 0;
+    (phVar7->m_serializer).m_ptr = (hkServerObjectSerializer *)phVar7;
+    phVar12 = phVar7;
+  }
+  phVar12->_padding_ = (longlong)socket;
+  phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar6 == (hkMemoryRouter *)0x0) {
+    phVar6 = hkMemoryRouter::s_fallbackRouter;
   }
   phVar8 = (hkServerProcessHandler *)
-           (**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0xb0);
-  phVar15 = phVar20;
+           (**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0xd0);
+  phVar7 = phVar16;
   if (phVar8 != (hkServerProcessHandler *)0x0) {
-    phVar8->_padding_ = 0;
-    *(undefined4 *)&phVar8->_padding_ = 0;
-    *(undefined4 *)((longlong)&phVar8->_padding_ + 4) = 0x80000000;
-    hkHashMapDetail::Index::setSentinel((Index *)&phVar8->_padding_);
-    phVar8->_padding_ = 0;
-    phVar8->m_outStreamLock = (hkCriticalSection *)0x0;
-    (phVar8->m_commandRouter)._padding_ = 0;
-    (phVar8->m_commandRouter)._padding_ = 0;
-    (phVar8->m_commandRouter)._padding_ = 0;
-    (phVar8->m_commandRouter).m_commandMap.m_map.m_elem = (Pair *)0x0;
-    (phVar8->m_commandRouter).m_commandMap.m_map.m_numElems = 0;
-    (phVar8->m_commandRouter).m_commandMap.m_map.m_hashMod = 0;
-    phVar8->_padding_ = (longlong)hkVisualDebuggerClientSignals::vftable;
-    *(undefined8 *)&(phVar8->m_commandRouter).m_haveClientVersion = 0;
-    *(undefined8 *)&phVar8->m_contexts = 0;
-    *(undefined8 *)&(phVar8->m_contexts).field_0x8 = 0;
-    (phVar8->m_serializer).m_ptr = (hkServerObjectSerializer *)phVar8;
-    phVar15 = phVar8;
+    phVar7 = hkServerProcessHandler::hkServerProcessHandler(phVar8,&this->m_contexts,reader,writer);
   }
-  phVar15->_padding_ = (longlong)param_1;
-  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar7 == (hkMemoryRouter *)0x0) {
-    phVar7 = hkMemoryRouter::s_fallbackRouter;
-  }
-  phVar9 = (hkServerProcessHandler *)
-           (**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0xd0);
-  phVar8 = phVar20;
-  if (phVar9 != (hkServerProcessHandler *)0x0) {
-    phVar8 = hkServerProcessHandler::hkServerProcessHandler
-                       (phVar9,&this->m_contexts,param_2,param_3);
-  }
-  phVar15->_padding_ = (longlong)phVar8;
-  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar7 == (hkMemoryRouter *)0x0) {
-    phVar7 = hkMemoryRouter::s_fallbackRouter;
+  phVar12->_padding_ = (longlong)phVar7;
+  phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar6 == (hkMemoryRouter *)0x0) {
+    phVar6 = hkMemoryRouter::s_fallbackRouter;
   }
   this_01 = (hkVisualDebuggerReporter *)
-            (**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0x30);
-  phVar8 = phVar20;
+            (**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x30);
+  phVar7 = phVar16;
   if (this_01 != (hkVisualDebuggerReporter *)0x0) {
-    phVar8 = (hkServerProcessHandler *)
+    phVar7 = (hkServerProcessHandler *)
              hkVisualDebuggerReporter::hkVisualDebuggerReporter
-                       (this_01,*(hkServerTextHandler **)(phVar15->_padding_ + 0x50));
+                       (this_01,*(hkServerTextHandler **)(phVar12->_padding_ + 0x50));
   }
-  phVar15->_padding_ = (longlong)phVar8;
-  phVar15->_padding_ = local_280;
-  uVar10 = hkSystemClock::getTicksPerSecond();
-  fVar22 = (float)(longlong)uVar10;
-  if ((longlong)uVar10 < 0) {
-    fVar22 = fVar22 + 1.8446744e+19;
+  phVar12->_padding_ = (longlong)phVar7;
+  phVar12->_padding_ = local_280;
+  uVar9 = hkSystemClock::getTicksPerSecond();
+  fVar18 = (float)(longlong)uVar9;
+  if ((longlong)uVar9 < 0) {
+    fVar18 = fVar18 + 1.8446744e+19;
   }
-  fVar22 = fVar22 * 10.0;
-  uVar10 = hkSystemClock::getTickCounter();
-  fVar23 = (float)(longlong)uVar10;
-  if ((longlong)uVar10 < 0) {
-    fVar23 = fVar23 + 1.8446744e+19;
+  fVar18 = fVar18 * 10.0;
+  uVar9 = hkSystemClock::getTickCounter();
+  fVar19 = (float)(longlong)uVar9;
+  if ((longlong)uVar9 < 0) {
+    fVar19 = fVar19 + 1.8446744e+19;
   }
-  fVar23 = fVar23 + fVar22;
-  lVar12 = 0;
-  if ((9.223372e+18 <= fVar23) && (fVar23 = fVar23 - 9.223372e+18, fVar23 < 9.223372e+18)) {
-    lVar12 = -0x8000000000000000;
+  fVar19 = fVar19 + fVar18;
+  lVar10 = 0;
+  if ((9.223372e+18 <= fVar19) && (fVar19 = fVar19 - 9.223372e+18, fVar19 < 9.223372e+18)) {
+    lVar10 = -0x8000000000000000;
   }
-  phVar15->_padding_ = (longlong)fVar23 + lVar12;
-  *(uint *)&phVar15->_padding_ = (uint)(local_280 == 0);
+  phVar12->_padding_ = (longlong)fVar19 + lVar10;
+  *(uint *)&phVar12->_padding_ = (uint)(local_280 == 0);
   hkServerProcessHandler::registerAllAvailableProcesses
-            ((hkServerProcessHandler *)phVar15->_padding_);
-  lVar12 = phVar15->_padding_;
-  this_00 = *(hkReferencedObject **)(lVar12 + 0x28);
+            ((hkServerProcessHandler *)phVar12->_padding_);
+  lVar10 = phVar12->_padding_;
+  this_00 = *(hkReferencedObject **)(lVar10 + 0x28);
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(this_00);
   }
-  if ((hkReferencedObject *)phVar15->_padding_ != (hkReferencedObject *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)phVar15->_padding_);
+  if ((hkReferencedObject *)phVar12->_padding_ != (hkReferencedObject *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)phVar12->_padding_);
   }
-  phVar15->_padding_ = *(longlong *)(lVar12 + 0x28);
+  phVar12->_padding_ = *(longlong *)(lVar10 + 0x28);
   hkCommandRouter::registerProcess
-            ((hkCommandRouter *)(phVar15->_padding_ + 0x68),(hkProcess *)&phVar15->_padding_);
-  iVar6 = *(int *)&(this->m_registeredLogPatterns).field_0x8;
-  iVar18 = iVar6 + -1;
-  if (0 < iVar6) {
-    lVar12 = (longlong)iVar18 << 3;
+            ((hkCommandRouter *)(phVar12->_padding_ + 0x68),(hkProcess *)&phVar12->_padding_);
+  iVar5 = *(int *)&(this->m_registeredLogPatterns).field_0x8;
+  iVar14 = iVar5 + -1;
+  if (0 < iVar5) {
+    lVar10 = (longlong)iVar14 << 3;
     do {
-      pOVar2 = *(Output **)(phVar15->_padding_ + 0x28);
-      uVar3 = *(ulonglong *)(lVar12 + *(longlong *)&this->m_registeredLogPatterns);
-      pOVar2->m_level = this->m_logLevel;
-      hkLog::connectToOutput((char *)(uVar3 & 0xfffffffffffffffe),pOVar2,Disabled);
-      iVar18 = iVar18 + -1;
-      lVar12 = lVar12 + -8;
-    } while (-1 < iVar18);
+      output = *(Output **)(phVar12->_padding_ + 0x28);
+      uVar2 = *(ulonglong *)(lVar10 + *(longlong *)&this->m_registeredLogPatterns);
+      output->m_level = this->m_logLevel;
+      hkLog::connectToOutput((char *)(uVar2 & 0xfffffffffffffffe),output,Disabled);
+      iVar14 = iVar14 + -1;
+      lVar10 = lVar10 + -8;
+    } while (-1 < iVar14);
   }
-  phVar8 = phVar20;
-  phVar9 = phVar20;
+  phVar7 = phVar16;
+  phVar8 = phVar16;
   if (0 < *(int *)&(this->m_requiredProcesses).field_0x8) {
     do {
-      plVar13 = (longlong *)(phVar15->_padding_ + 0x18);
-      iVar18 = (**(code **)(*plVar13 + 0x10))
-                         (plVar13,*(ulonglong *)
-                                   ((longlong)&phVar9->_padding_ +
+      plVar11 = (longlong *)(phVar12->_padding_ + 0x18);
+      iVar14 = (**(code **)(*plVar11 + 0x10))
+                         (plVar11,*(ulonglong *)
+                                   ((longlong)&phVar8->_padding_ +
                                    *(longlong *)&this->m_requiredProcesses) & 0xfffffffffffffffe);
-      if (-1 < iVar18) {
-        plVar13 = (longlong *)(phVar15->_padding_ + 0x18);
+      if (-1 < iVar14) {
+        plVar11 = (longlong *)(phVar12->_padding_ + 0x18);
         local_268 = 0;
         local_278 = (undefined1  [16])0x0;
-        (**(code **)(*plVar13 + 0x40))(plVar13,&local_288,iVar18,local_278);
-        plVar13 = (longlong *)(phVar15->_padding_ + 0x18);
-        (**(code **)(*plVar13 + 0x38))(plVar13,local_284,iVar18);
+        (**(code **)(*plVar11 + 0x40))(plVar11,&local_288,iVar14,local_278);
+        plVar11 = (longlong *)(phVar12->_padding_ + 0x18);
+        (**(code **)(*plVar11 + 0x38))(plVar11,local_284,iVar14);
       }
-      uVar4 = (int)phVar8 + 1;
-      phVar8 = (hkServerProcessHandler *)(ulonglong)uVar4;
-      phVar9 = (hkServerProcessHandler *)&phVar9->_padding_;
-    } while ((int)uVar4 < *(int *)&(this->m_requiredProcesses).field_0x8);
+      uVar3 = (int)phVar7 + 1;
+      phVar7 = (hkServerProcessHandler *)(ulonglong)uVar3;
+      phVar8 = (hkServerProcessHandler *)&phVar8->_padding_;
+    } while ((int)uVar3 < *(int *)&(this->m_requiredProcesses).field_0x8);
   }
-  phVar8 = phVar20;
+  phVar7 = phVar16;
   if (0 < *(int *)&(this->m_defaultProcesses).field_0x8) {
     do {
-      plVar13 = (longlong *)(phVar15->_padding_ + 0x18);
-      local_288 = (**(code **)(*plVar13 + 0x10))
-                            (plVar13,*(ulonglong *)
-                                      ((longlong)&phVar8->_padding_ +
+      plVar11 = (longlong *)(phVar12->_padding_ + 0x18);
+      local_288 = (**(code **)(*plVar11 + 0x10))
+                            (plVar11,*(ulonglong *)
+                                      ((longlong)&phVar7->_padding_ +
                                       *(longlong *)&this->m_defaultProcesses) & 0xfffffffffffffffe);
       if (-1 < local_288) {
-        lVar21 = (longlong)*(int *)&(this->m_requiredProcesses).field_0x8;
-        iVar18 = 0;
-        lVar12 = *(longlong *)&this->m_defaultProcesses;
-        lVar17 = 0;
-        if (0 < lVar21) {
+        lVar17 = (longlong)*(int *)&(this->m_requiredProcesses).field_0x8;
+        iVar14 = 0;
+        lVar10 = *(longlong *)&this->m_defaultProcesses;
+        lVar13 = 0;
+        if (0 < lVar17) {
           do {
-            pcVar16 = (char *)(*(ulonglong *)((longlong)&phVar8->_padding_ + lVar12) &
-                              0xfffffffffffffffe);
-            pcVar14 = (char *)(*(ulonglong *)(*(longlong *)&this->m_requiredProcesses + lVar17 * 8)
-                              & 0xfffffffffffffffe);
-            if (pcVar14 == (char *)0x0) {
-              iVar6 = -(uint)(pcVar16 != (char *)0x0);
+            b = (char *)(*(ulonglong *)((longlong)&phVar7->_padding_ + lVar10) & 0xfffffffffffffffe)
+            ;
+            a = (char *)(*(ulonglong *)(*(longlong *)&this->m_requiredProcesses + lVar13 * 8) &
+                        0xfffffffffffffffe);
+            if (a == (char *)0x0) {
+              iVar5 = -(uint)(b != (char *)0x0);
 LAB_142c2895e:
-              if (iVar6 == 0) {
-                if (iVar18 != -1) goto LAB_142c2898b;
+              if (iVar5 == 0) {
+                if (iVar14 != -1) goto LAB_142c2898b;
                 break;
               }
             }
-            else if (pcVar16 != (char *)0x0) {
-              iVar6 = hkString::strCmp(pcVar14,pcVar16);
+            else if (b != (char *)0x0) {
+              iVar5 = hkString::strCmp(a,b);
               goto LAB_142c2895e;
             }
-            iVar18 = iVar18 + 1;
-            lVar17 = lVar17 + 1;
-          } while (lVar17 < lVar21);
+            iVar14 = iVar14 + 1;
+            lVar13 = lVar13 + 1;
+          } while (lVar13 < lVar17);
         }
-        plVar13 = (longlong *)(phVar15->_padding_ + 0x18);
-        (**(code **)(*plVar13 + 0x38))(plVar13,local_284,local_288);
+        plVar11 = (longlong *)(phVar12->_padding_ + 0x18);
+        (**(code **)(*plVar11 + 0x38))(plVar11,local_284,local_288);
       }
 LAB_142c2898b:
-      uVar4 = (int)phVar20 + 1;
-      phVar20 = (hkServerProcessHandler *)(ulonglong)uVar4;
-      phVar8 = (hkServerProcessHandler *)&phVar8->_padding_;
-    } while ((int)uVar4 < *(int *)&(this->m_defaultProcesses).field_0x8);
+      uVar3 = (int)phVar16 + 1;
+      phVar16 = (hkServerProcessHandler *)(ulonglong)uVar3;
+      phVar7 = (hkServerProcessHandler *)&phVar7->_padding_;
+    } while ((int)uVar3 < *(int *)&(this->m_defaultProcesses).field_0x8);
   }
-  phVar11 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_clients).field_0x8;
-  if (uVar4 == (*(uint *)&(this->m_clients).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar11,&this->m_clients,8);
-    uVar4 = *(uint *)&(this->m_clients).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_clients).field_0x8;
+  if (uVar3 == (*(uint *)&(this->m_clients).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_clients,8);
+    uVar3 = *(uint *)&(this->m_clients).field_0x8;
   }
-  *(hkServerProcessHandler **)(*(longlong *)&this->m_clients + (longlong)(int)uVar4 * 8) = phVar15;
+  *(hkServerProcessHandler **)(*(longlong *)&this->m_clients + (longlong)(int)uVar3 * 8) = phVar12;
   puVar1 = &(this->m_clients).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   writeStep(this,*(int *)&(this->m_clients).field_0x8 + -1,0.0);
   hkSignal1<hkVisualDebuggerClient_&>::fire
             ((hkSignal1<hkVisualDebuggerClient_&> *)&this->m_clientConnected,
-             (hkVisualDebuggerClient *)phVar15);
+             (hkVisualDebuggerClient *)phVar12);
   return;
 }
 
@@ -2231,7 +2231,8 @@ LAB_142c2898b:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkVisualDebugger::pollForNewClients(hkVisualDebugger *this,bool param_1)
+void __thiscall
+hkVisualDebugger::pollForNewClients(hkVisualDebugger *this,bool authenticateNewClients)
 
 {
   ulong64 *puVar1;
@@ -2276,7 +2277,7 @@ void __thiscall hkVisualDebugger::pollForNewClients(hkVisualDebugger *this,bool 
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_60);
       }
-      local_78 = CONCAT71(local_78._1_7_,param_1);
+      local_78 = CONCAT71(local_78._1_7_,authenticateNewClients);
       (**(code **)(this->_padding_ + 0x38))(this,lVar4,lVar4 + 0x18,lVar4 + 0x38);
     }
   }
@@ -2293,7 +2294,7 @@ void __thiscall hkVisualDebugger::pollForNewClients(hkVisualDebugger *this,bool 
 // 142C2AC10  updateAuthenticationStatus  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebugger.cpp:530)
 
 void __thiscall
-hkVisualDebugger::updateAuthenticationStatus(hkVisualDebugger *this,hkVisualDebuggerClient *param_1)
+hkVisualDebugger::updateAuthenticationStatus(hkVisualDebugger *this,hkVisualDebuggerClient *client)
 
 {
   hkSocket *phVar1;
@@ -2301,55 +2302,54 @@ hkVisualDebugger::updateAuthenticationStatus(hkVisualDebugger *this,hkVisualDebu
   hkStreamReader *phVar3;
   char *pcVar4;
   ulong64 uVar5;
-  AuthenticationStatus AVar6;
-  AuthenticationStatus AVar7;
+  AuthenticationStatus p1;
+  AuthenticationStatus p2;
   ulong64 local_res10 [3];
   
-  if (param_1->m_authenticationStatus != Awaiting) {
+  if (client->m_authenticationStatus != Awaiting) {
     return;
   }
-  phVar3 = hkIArchive::getStreamReader((hkIArchive *)param_1->m_processHandler->_padding_);
+  phVar3 = hkIArchive::getStreamReader((hkIArchive *)client->m_processHandler->_padding_);
   if (phVar3 == (hkStreamReader *)0x0) {
-    AVar6 = param_1->m_authenticationStatus;
+    p1 = client->m_authenticationStatus;
   }
   else {
-    phVar1 = param_1->m_socket;
+    phVar1 = client->m_socket;
     if ((phVar1 != (hkSocket *)0x0) &&
        ((pcVar4 = (char *)(**(code **)(phVar1->_padding_ + 0x18))(phVar1,local_res10),
         *pcVar4 == '\0' ||
-        (cVar2 = (**(code **)(param_1->m_socket->_padding_ + 0x68))(), cVar2 == '\0')))) {
+        (cVar2 = (**(code **)(client->m_socket->_padding_ + 0x68))(), cVar2 == '\0')))) {
       uVar5 = hkSystemClock::getTickCounter();
-      if (uVar5 <= param_1->m_authenticationHashAckTimeout) {
+      if (uVar5 <= client->m_authenticationHashAckTimeout) {
         return;
       }
-      AVar6 = param_1->m_authenticationStatus;
-      param_1->m_authenticationStatus = Timedout;
-      if (AVar6 == Timedout) {
+      p1 = client->m_authenticationStatus;
+      client->m_authenticationStatus = Timedout;
+      if (p1 == Timedout) {
         return;
       }
-      AVar7 = Timedout;
+      p2 = Timedout;
       goto LAB_142c2acdd;
     }
-    hkIArchive::readArrayGeneric((hkIArchive *)param_1->m_processHandler->_padding_,local_res10,8,1)
-    ;
-    AVar6 = param_1->m_authenticationStatus;
-    if (param_1->m_authenticationHashAck != local_res10[0]) {
-      param_1->m_authenticationStatus = Failed;
-      if (AVar6 == Failed) {
+    hkIArchive::readArrayGeneric((hkIArchive *)client->m_processHandler->_padding_,local_res10,8,1);
+    p1 = client->m_authenticationStatus;
+    if (client->m_authenticationHashAck != local_res10[0]) {
+      client->m_authenticationStatus = Failed;
+      if (p1 == Failed) {
         return;
       }
-      AVar7 = Failed;
+      p2 = Failed;
       goto LAB_142c2acdd;
     }
   }
-  param_1->m_authenticationStatus = Passed;
-  if (AVar6 == Passed) {
+  client->m_authenticationStatus = Passed;
+  if (p1 == Passed) {
     return;
   }
-  AVar7 = Passed;
+  p2 = Passed;
 LAB_142c2acdd:
   hkSignal3<hkVisualDebuggerClient_&,enum_hkVisualDebuggerClientSignals::AuthenticationStatus,enum_hkVisualDebuggerClientSignals::AuthenticationStatus>
-  ::fire(&(param_1->m_signals).m_authenticationStatusChanged,param_1,AVar6,AVar7);
+  ::fire(&(client->m_signals).m_authenticationStatusChanged,client,p1,p2);
   return;
 }
 
@@ -2369,7 +2369,7 @@ void __cdecl
 
 // 142C2AD80  writeStep  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebugger.cpp:571)
 
-void __thiscall hkVisualDebugger::writeStep(hkVisualDebugger *this,int param_1,float param_2)
+void __thiscall hkVisualDebugger::writeStep(hkVisualDebugger *this,int i,float t)
 
 {
   longlong lVar1;
@@ -2377,13 +2377,13 @@ void __thiscall hkVisualDebugger::writeStep(hkVisualDebugger *this,int param_1,f
   char cVar2;
   hkStreamWriter *phVar3;
   
-  lVar1 = *(longlong *)(*(longlong *)&this->m_clients + (longlong)param_1 * 8);
+  lVar1 = *(longlong *)(*(longlong *)&this->m_clients + (longlong)i * 8);
   cVar2 = (**(code **)(*(longlong *)(*(longlong *)(lVar1 + 8) + 0x20) + 0x38))();
   if (cVar2 != '\0') {
     this_00 = *(hkOArchive **)(*(longlong *)(lVar1 + 8) + 0x30);
     hkOArchive::write32u(this_00,5);
     hkOArchive::write8u(this_00,'\0');
-    hkOArchive::writeFloat32(this_00,param_2);
+    hkOArchive::writeFloat32(this_00,t);
     phVar3 = hkOArchive::getStreamWriter(this_00);
     (**(code **)(*(longlong *)phVar3 + 0x28))(phVar3);
   }
@@ -2395,125 +2395,126 @@ void __thiscall hkVisualDebugger::writeStep(hkVisualDebugger *this,int param_1,f
 // global singleton 1564acbe0 HighGlobal RefPtrNoDtor<hkError> (8)
 // global s_debugLog 1564af838 HighGlobal byte (1)
 
-void __thiscall hkVisualDebugger::step(hkVisualDebugger *this,float param_1,StepActions param_2)
+void __thiscall
+hkVisualDebugger::step(hkVisualDebugger *this,float frameTimeInMs,StepActions actions)
 
 {
   ulong64 *puVar1;
   int *piVar2;
-  hkVisualDebuggerClient *phVar3;
-  char cVar4;
-  ulong64 uVar5;
-  Message *pMVar6;
-  longlong *plVar7;
-  int iVar8;
-  ulong64 uVar9;
-  longlong lVar10;
-  double dVar11;
-  undefined8 uVar12;
-  undefined1 auVar13 [16];
+  hkVisualDebuggerClient *client;
+  char cVar3;
+  ulong64 uVar4;
+  Message *pMVar5;
+  longlong *plVar6;
+  int i;
+  ulong64 uVar7;
+  longlong lVar8;
+  double dVar9;
+  undefined8 uVar10;
+  undefined1 auVar11 [16];
   undefined1 in_register_00001244 [60];
-  undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
   Message local_78;
   
-  auVar14._4_60_ = in_register_00001244;
-  auVar14._0_4_ = param_1;
-  auVar15 = ZEXT464(0x41800000);
-  auVar13 = auVar14._0_16_;
-  auVar14 = ZEXT1664(auVar13);
+  auVar12._4_60_ = in_register_00001244;
+  auVar12._0_4_ = frameTimeInMs;
+  auVar13 = ZEXT464(0x41800000);
+  auVar11 = auVar12._0_16_;
+  auVar12 = ZEXT1664(auVar11);
   if ((this->m_amTimingFrame).m_bool != '\0') {
-    uVar9 = (this->m_frameTimer).m_ticks_total;
+    uVar7 = (this->m_frameTimer).m_ticks_total;
     if ((this->m_frameTimer).m_running_flag.m_bool != '\0') {
-      uVar5 = hkStopwatch::getTickCounter();
-      uVar9 = uVar9 + (uVar5 - (this->m_frameTimer).m_ticks_at_start);
+      uVar4 = hkStopwatch::getTickCounter();
+      uVar7 = uVar7 + (uVar4 - (this->m_frameTimer).m_ticks_at_start);
     }
-    dVar11 = (double)(longlong)uVar9;
-    if ((longlong)uVar9 < 0) {
-      dVar11 = dVar11 + 1.8446744073709552e+19;
+    dVar9 = (double)(longlong)uVar7;
+    if ((longlong)uVar7 < 0) {
+      dVar9 = dVar9 + 1.8446744073709552e+19;
     }
-    auVar15 = ZEXT464((uint)((float)(dVar11 * (this->m_frameTimer).m_inv_ticks_per_second) * 1000.0)
-                     );
-    uVar9 = hkStopwatch::getTickCounter();
-    auVar13 = auVar14._0_16_;
+    auVar13 = ZEXT464((uint)((float)(dVar9 * (this->m_frameTimer).m_inv_ticks_per_second) * 1000.0))
+    ;
+    uVar7 = hkStopwatch::getTickCounter();
+    auVar11 = auVar12._0_16_;
     (this->m_frameTimer).m_running_flag.m_bool = '\0';
     puVar1 = &(this->m_frameTimer).m_ticks_total;
-    *puVar1 = *puVar1 + (uVar9 - (this->m_frameTimer).m_ticks_at_start);
+    *puVar1 = *puVar1 + (uVar7 - (this->m_frameTimer).m_ticks_at_start);
     puVar1 = &(this->m_frameTimer).m_split_total;
-    *puVar1 = *puVar1 + (uVar9 - (this->m_frameTimer).m_ticks_at_split);
+    *puVar1 = *puVar1 + (uVar7 - (this->m_frameTimer).m_ticks_at_split);
     piVar2 = &(this->m_frameTimer).m_num_timings;
     *piVar2 = *piVar2 + 1;
   }
-  uVar12 = 0;
+  uVar10 = 0;
   (this->m_amTimingFrame).m_bool = '\x01';
-  if ((1.1920929e-07 < (float)(~hkMath::hkSse_signMask[0] & auVar13._0_4_)) ||
+  if ((1.1920929e-07 < (float)(~hkMath::hkSse_signMask[0] & auVar11._0_4_)) ||
      ((this->m_overrideFrameTimeIfZero).m_bool == '\0')) {
-    auVar15 = ZEXT1664(auVar13);
+    auVar13 = ZEXT1664(auVar11);
   }
-  if (((byte)param_2 & 4) != 0) {
-    uVar12 = (**(code **)(this->_padding_ + 0x28))(this);
+  if (((byte)actions & 4) != 0) {
+    uVar10 = (**(code **)(this->_padding_ + 0x28))(this);
   }
-  if (((byte)param_2 & 1) != 0) {
-    (**(code **)(this->_padding_ + 0x20))(uVar12,(byte)param_2 >> 1 & 1);
+  if (((byte)actions & 1) != 0) {
+    (**(code **)(this->_padding_ + 0x20))(uVar10,(byte)actions >> 1 & 1);
   }
-  iVar8 = *(int *)&(this->m_clients).field_0x8 + -1;
-  if (-1 < iVar8) {
-    lVar10 = (longlong)iVar8 * 8;
+  i = *(int *)&(this->m_clients).field_0x8 + -1;
+  if (-1 < i) {
+    lVar8 = (longlong)i * 8;
     do {
-      phVar3 = *(hkVisualDebuggerClient **)(lVar10 + *(longlong *)&this->m_clients);
-      updateAuthenticationStatus(this,phVar3);
-      cVar4 = (**(code **)(phVar3->m_processHandler->_padding_ + 0x38))();
-      if ((cVar4 != '\0') && (phVar3->m_authenticationStatus == Passed)) {
-        plVar7 = &phVar3->m_processHandler->_padding_;
-        (**(code **)(*plVar7 + 0x48))(plVar7,auVar15._0_8_);
-        hkVisualDebuggerReporter::flush(phVar3->m_vdbReporter);
-        writeStep(this,iVar8,auVar15._0_4_);
-        (**(code **)(phVar3->m_processHandler->_padding_ + 0x50))();
+      client = *(hkVisualDebuggerClient **)(lVar8 + *(longlong *)&this->m_clients);
+      updateAuthenticationStatus(this,client);
+      cVar3 = (**(code **)(client->m_processHandler->_padding_ + 0x38))();
+      if ((cVar3 != '\0') && (client->m_authenticationStatus == Passed)) {
+        plVar6 = &client->m_processHandler->_padding_;
+        (**(code **)(*plVar6 + 0x48))(plVar6,auVar13._0_8_);
+        hkVisualDebuggerReporter::flush(client->m_vdbReporter);
+        writeStep(this,i,auVar13._0_4_);
+        (**(code **)(client->m_processHandler->_padding_ + 0x50))();
       }
-      cVar4 = (**(code **)(phVar3->m_processHandler->_padding_ + 0x38))();
-      if ((cVar4 == '\0') || ((int)phVar3->m_authenticationStatus < 0)) {
+      cVar3 = (**(code **)(client->m_processHandler->_padding_ + 0x38))();
+      if ((cVar3 == '\0') || ((int)client->m_authenticationStatus < 0)) {
         (**(code **)(*(longlong *)hkError::singleton + 0x48))
                   (hkError::singleton,0x76e3a642,"Client Dies");
-        if (phVar3->m_authenticationStatus == Timedout) {
+        if (client->m_authenticationStatus == Timedout) {
           if (1 < (byte)::s_debugLog._padding_) {
             hkLog::Message::Message(&local_78,(Origin *)&::s_debugLog,Warning);
-            pMVar6 = hkLog::Message::setText
+            pMVar5 = hkLog::Message::setText
                                (&local_78,"Connection authentication timed out, cleaning up...",
                                 &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-            pMVar6->m_locLine = 0x277;
-            pMVar6->m_locColumn = 0;
+            pMVar5->m_locLine = 0x277;
+            pMVar5->m_locColumn = 0;
             goto LAB_142c2aa67;
           }
         }
-        else if (phVar3->m_authenticationStatus == Failed) {
+        else if (client->m_authenticationStatus == Failed) {
           if (1 < (byte)::s_debugLog._padding_) {
             hkLog::Message::Message(&local_78,(Origin *)&::s_debugLog,Warning);
-            pMVar6 = hkLog::Message::setText
+            pMVar5 = hkLog::Message::setText
                                (&local_78,
                                 "Connection did not pass authentication (it is not a VDB client), cleaning up..."
                                 ,&hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-            pMVar6->m_locLine = 0x27b;
-            pMVar6->m_locColumn = 0;
+            pMVar5->m_locLine = 0x27b;
+            pMVar5->m_locColumn = 0;
 LAB_142c2aa67:
-            pMVar6->m_locFilename = "hkVisualDebugger.cpp";
+            pMVar5->m_locFilename = "hkVisualDebugger.cpp";
                     /* WARNING: Subroutine does not return */
             hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_78);
           }
         }
         else if (2 < (byte)::s_debugLog._padding_) {
           hkLog::Message::Message(&local_78,(Origin *)&::s_debugLog,Info);
-          pMVar6 = hkLog::Message::setText
+          pMVar5 = hkLog::Message::setText
                              (&local_78,"VDB client has died, cleaning up...",
                               &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-          pMVar6->m_locLine = 0x27f;
-          pMVar6->m_locColumn = 0;
+          pMVar5->m_locLine = 0x27f;
+          pMVar5->m_locColumn = 0;
           goto LAB_142c2aa67;
         }
         (**(code **)(*(longlong *)hkError::singleton + 0x50))();
-        (**(code **)(this->_padding_ + 0x30))(this,iVar8);
+        (**(code **)(this->_padding_ + 0x30))(this,i);
       }
-      lVar10 = lVar10 + -8;
-      iVar8 = iVar8 + -1;
-    } while (-1 < iVar8);
+      lVar8 = lVar8 + -8;
+      i = i + -1;
+    } while (-1 < i);
   }
   if ((this->m_amTimingFrame).m_bool != '\0') {
     (this->m_frameTimer).m_ticks_at_start = 0;
@@ -2522,9 +2523,9 @@ LAB_142c2aa67:
     (this->m_frameTimer).m_split_total = 0;
     (this->m_frameTimer).m_num_timings = 0;
     (this->m_frameTimer).m_running_flag.m_bool = '\x01';
-    uVar9 = hkStopwatch::getTickCounter();
-    (this->m_frameTimer).m_ticks_at_start = uVar9;
-    (this->m_frameTimer).m_ticks_at_split = uVar9;
+    uVar7 = hkStopwatch::getTickCounter();
+    (this->m_frameTimer).m_ticks_at_start = uVar7;
+    (this->m_frameTimer).m_ticks_at_split = uVar7;
   }
   return;
 }
@@ -2564,61 +2565,61 @@ void __thiscall hkVisualDebugger::clearDefaultAndRequiredProcesses(hkVisualDebug
 
 // 142C27700  addDefaultProcess  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebugger.cpp:660)
 
-void __thiscall hkVisualDebugger::addDefaultProcess(hkVisualDebugger *this,char *param_1)
+void __thiscall hkVisualDebugger::addDefaultProcess(hkVisualDebugger *this,char *processName)
 
 {
   undefined8 *puVar1;
   int iVar2;
-  hkMemoryAllocator *phVar3;
-  char *pcVar4;
-  char *pcVar5;
-  longlong lVar6;
-  longlong lVar7;
-  int iVar8;
-  uint uVar9;
+  hkMemoryAllocator *mem;
+  char *a;
+  char *b;
+  longlong lVar3;
+  longlong lVar4;
+  int iVar5;
+  uint uVar6;
   hkStringPtr local_res8;
   
-  hkStringPtr::hkStringPtr(&local_res8,param_1);
-  lVar7 = (longlong)*(int *)&(this->m_defaultProcesses).field_0x8;
-  iVar8 = 0;
-  if (0 < lVar7) {
-    lVar6 = 0;
+  hkStringPtr::hkStringPtr(&local_res8,processName);
+  lVar4 = (longlong)*(int *)&(this->m_defaultProcesses).field_0x8;
+  iVar5 = 0;
+  if (0 < lVar4) {
+    lVar3 = 0;
     do {
-      pcVar5 = local_res8.m_stringAndFlag & 0xfffffffffffffffe;
-      pcVar4 = (char *)(*(ulonglong *)(*(longlong *)&this->m_defaultProcesses + lVar6 * 8) &
-                       0xfffffffffffffffe);
-      if (pcVar4 == (char *)0x0) {
-        iVar2 = -(uint)(pcVar5 != (char *)0x0);
+      b = local_res8.m_stringAndFlag & 0xfffffffffffffffe;
+      a = (char *)(*(ulonglong *)(*(longlong *)&this->m_defaultProcesses + lVar3 * 8) &
+                  0xfffffffffffffffe);
+      if (a == (char *)0x0) {
+        iVar2 = -(uint)(b != (char *)0x0);
 LAB_142c27757:
         if (iVar2 == 0) goto LAB_142c2776a;
       }
-      else if (pcVar5 != (char *)0x0) {
-        iVar2 = hkString::strCmp(pcVar4,pcVar5);
+      else if (b != (char *)0x0) {
+        iVar2 = hkString::strCmp(a,b);
         goto LAB_142c27757;
       }
-      iVar8 = iVar8 + 1;
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < lVar7);
+      iVar5 = iVar5 + 1;
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < lVar4);
   }
-  iVar8 = -1;
+  iVar5 = -1;
 LAB_142c2776a:
   hkStringPtr::~hkStringPtr(&local_res8);
-  if (iVar8 == -1) {
-    phVar3 = hkMemHeapAllocator();
-    uVar9 = *(uint *)&(this->m_defaultProcesses).field_0x8;
-    if (uVar9 == (*(uint *)&(this->m_defaultProcesses).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,&this->m_defaultProcesses,8);
-      uVar9 = *(uint *)&(this->m_defaultProcesses).field_0x8;
+  if (iVar5 == -1) {
+    mem = hkMemHeapAllocator();
+    uVar6 = *(uint *)&(this->m_defaultProcesses).field_0x8;
+    if (uVar6 == (*(uint *)&(this->m_defaultProcesses).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_defaultProcesses,8);
+      uVar6 = *(uint *)&(this->m_defaultProcesses).field_0x8;
     }
-    lVar7 = *(longlong *)&this->m_defaultProcesses;
-    puVar1 = (undefined8 *)(lVar7 + (longlong)(int)uVar9 * 8);
+    lVar4 = *(longlong *)&this->m_defaultProcesses;
+    puVar1 = (undefined8 *)(lVar4 + (longlong)(int)uVar6 * 8);
     if (puVar1 != (undefined8 *)0x0) {
       *puVar1 = 0;
-      uVar9 = *(uint *)&(this->m_defaultProcesses).field_0x8;
-      lVar7 = *(longlong *)&this->m_defaultProcesses;
+      uVar6 = *(uint *)&(this->m_defaultProcesses).field_0x8;
+      lVar4 = *(longlong *)&this->m_defaultProcesses;
     }
-    *(uint *)&(this->m_defaultProcesses).field_0x8 = uVar9 + 1;
-    hkStringPtr::operator=((hkStringPtr *)(lVar7 + (longlong)(int)uVar9 * 8),param_1);
+    *(uint *)&(this->m_defaultProcesses).field_0x8 = uVar6 + 1;
+    hkStringPtr::operator=((hkStringPtr *)(lVar4 + (longlong)(int)uVar6 * 8),processName);
   }
   return;
 }
@@ -2628,7 +2629,7 @@ LAB_142c2776a:
 // global singleton 1564acbe0 HighGlobal RefPtrNoDtor<hkError> (8)
 // global s_debugLog 1564af838 HighGlobal char (1)
 
-void __thiscall hkVisualDebugger::removeDefaultProcess(hkVisualDebugger *this,char *param_1)
+void __thiscall hkVisualDebugger::removeDefaultProcess(hkVisualDebugger *this,char *processName)
 
 {
   undefined1 *puVar1;
@@ -2650,7 +2651,7 @@ void __thiscall hkVisualDebugger::removeDefaultProcess(hkVisualDebugger *this,ch
     do {
       iVar2 = hkString::strCmp((char *)(*(ulonglong *)
                                          (uVar6 + *(longlong *)&this->m_defaultProcesses) &
-                                       0xfffffffffffffffe),param_1);
+                                       0xfffffffffffffffe),processName);
       iVar7 = (int)uVar8;
       if (iVar2 == 0) {
         hkStringPtr::~hkStringPtr
@@ -2696,61 +2697,61 @@ void __thiscall hkVisualDebugger::removeDefaultProcess(hkVisualDebugger *this,ch
 
 // 142C27930  addRequiredProcess  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebugger.cpp:686)
 
-void __thiscall hkVisualDebugger::addRequiredProcess(hkVisualDebugger *this,char *param_1)
+void __thiscall hkVisualDebugger::addRequiredProcess(hkVisualDebugger *this,char *processName)
 
 {
   undefined8 *puVar1;
   int iVar2;
-  hkMemoryAllocator *phVar3;
-  char *pcVar4;
-  char *pcVar5;
-  longlong lVar6;
-  longlong lVar7;
-  int iVar8;
-  uint uVar9;
+  hkMemoryAllocator *mem;
+  char *a;
+  char *b;
+  longlong lVar3;
+  longlong lVar4;
+  int iVar5;
+  uint uVar6;
   hkStringPtr local_res8;
   
-  hkStringPtr::hkStringPtr(&local_res8,param_1);
-  lVar7 = (longlong)*(int *)&(this->m_requiredProcesses).field_0x8;
-  iVar8 = 0;
-  if (0 < lVar7) {
-    lVar6 = 0;
+  hkStringPtr::hkStringPtr(&local_res8,processName);
+  lVar4 = (longlong)*(int *)&(this->m_requiredProcesses).field_0x8;
+  iVar5 = 0;
+  if (0 < lVar4) {
+    lVar3 = 0;
     do {
-      pcVar5 = local_res8.m_stringAndFlag & 0xfffffffffffffffe;
-      pcVar4 = (char *)(*(ulonglong *)(*(longlong *)&this->m_requiredProcesses + lVar6 * 8) &
-                       0xfffffffffffffffe);
-      if (pcVar4 == (char *)0x0) {
-        iVar2 = -(uint)(pcVar5 != (char *)0x0);
+      b = local_res8.m_stringAndFlag & 0xfffffffffffffffe;
+      a = (char *)(*(ulonglong *)(*(longlong *)&this->m_requiredProcesses + lVar3 * 8) &
+                  0xfffffffffffffffe);
+      if (a == (char *)0x0) {
+        iVar2 = -(uint)(b != (char *)0x0);
 LAB_142c27987:
         if (iVar2 == 0) goto LAB_142c2799a;
       }
-      else if (pcVar5 != (char *)0x0) {
-        iVar2 = hkString::strCmp(pcVar4,pcVar5);
+      else if (b != (char *)0x0) {
+        iVar2 = hkString::strCmp(a,b);
         goto LAB_142c27987;
       }
-      iVar8 = iVar8 + 1;
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < lVar7);
+      iVar5 = iVar5 + 1;
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < lVar4);
   }
-  iVar8 = -1;
+  iVar5 = -1;
 LAB_142c2799a:
   hkStringPtr::~hkStringPtr(&local_res8);
-  if (iVar8 == -1) {
-    phVar3 = hkMemHeapAllocator();
-    uVar9 = *(uint *)&(this->m_requiredProcesses).field_0x8;
-    if (uVar9 == (*(uint *)&(this->m_requiredProcesses).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,&this->m_requiredProcesses,8);
-      uVar9 = *(uint *)&(this->m_requiredProcesses).field_0x8;
+  if (iVar5 == -1) {
+    mem = hkMemHeapAllocator();
+    uVar6 = *(uint *)&(this->m_requiredProcesses).field_0x8;
+    if (uVar6 == (*(uint *)&(this->m_requiredProcesses).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_requiredProcesses,8);
+      uVar6 = *(uint *)&(this->m_requiredProcesses).field_0x8;
     }
-    lVar7 = *(longlong *)&this->m_requiredProcesses;
-    puVar1 = (undefined8 *)(lVar7 + (longlong)(int)uVar9 * 8);
+    lVar4 = *(longlong *)&this->m_requiredProcesses;
+    puVar1 = (undefined8 *)(lVar4 + (longlong)(int)uVar6 * 8);
     if (puVar1 != (undefined8 *)0x0) {
       *puVar1 = 0;
-      uVar9 = *(uint *)&(this->m_requiredProcesses).field_0x8;
-      lVar7 = *(longlong *)&this->m_requiredProcesses;
+      uVar6 = *(uint *)&(this->m_requiredProcesses).field_0x8;
+      lVar4 = *(longlong *)&this->m_requiredProcesses;
     }
-    *(uint *)&(this->m_requiredProcesses).field_0x8 = uVar9 + 1;
-    hkStringPtr::operator=((hkStringPtr *)(lVar7 + (longlong)(int)uVar9 * 8),param_1);
+    *(uint *)&(this->m_requiredProcesses).field_0x8 = uVar6 + 1;
+    hkStringPtr::operator=((hkStringPtr *)(lVar4 + (longlong)(int)uVar6 * 8),processName);
   }
   return;
 }
@@ -2761,118 +2762,117 @@ LAB_142c2799a:
 
 int __thiscall
 hkVisualDebugger::getCurrentProcesses
-          (hkVisualDebugger *this,hkArray<hkProcess_*,hkContainerHeapAllocator> *param_1,
-          char *param_2,int param_3)
+          (hkVisualDebugger *this,hkArray<hkProcess_*,hkContainerHeapAllocator> *processesOut,
+          char *name,int tag)
 
 {
   undefined8 *puVar1;
   int iVar2;
   hkServerProcessHandler *this_00;
   longlong *plVar3;
-  uint uVar4;
-  int iVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
-  int iVar8;
-  undefined8 *puVar9;
-  longlong lVar10;
-  uint uVar11;
+  uint numElem;
+  int iVar4;
+  hkMemoryAllocator *phVar5;
+  uint uVar6;
+  int iVar7;
+  undefined8 *puVar8;
+  longlong lVar9;
+  uint uVar10;
+  longlong lVar11;
   longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
   undefined8 *local_38;
   int local_30;
   uint local_2c;
   
-  if (param_3 == -1) {
-    if (param_2 == (char *)0x0) {
-      param_3 = -1;
+  if (tag == -1) {
+    if (name == (char *)0x0) {
+      tag = -1;
     }
     else {
-      param_3 = hkProcessFactory::getProcessTag
-                          ((hkProcessFactory *)hkProcessFactory::singleton,param_2);
-      if (param_3 == -1) {
+      tag = hkProcessFactory::getProcessTag((hkProcessFactory *)hkProcessFactory::singleton,name);
+      if (tag == -1) {
         return 0;
       }
     }
   }
-  iVar2 = *(int *)&param_1->field_0x8;
-  lVar13 = (longlong)*(int *)&(this->m_clients).field_0x8;
-  if (0 < lVar13) {
-    lVar14 = 0;
+  iVar2 = *(int *)&processesOut->field_0x8;
+  lVar12 = (longlong)*(int *)&(this->m_clients).field_0x8;
+  if (0 < lVar12) {
+    lVar13 = 0;
     do {
       this_00 = *(hkServerProcessHandler **)
-                 (*(longlong *)(*(longlong *)&this->m_clients + lVar14 * 8) + 8);
+                 (*(longlong *)(*(longlong *)&this->m_clients + lVar13 * 8) + 8);
       if (this_00 != (hkServerProcessHandler *)0x0) {
         local_38 = (undefined8 *)0x0;
         local_30 = 0;
         local_2c = 0x80000000;
         hkServerProcessHandler::getCreatedProcesses
                   (this_00,(hkArray<hkProcess_*,hkContainerHeapAllocator> *)&local_38);
-        iVar5 = local_30;
+        iVar4 = local_30;
         puVar1 = local_38;
-        if (param_3 == -1) {
-          lVar10 = (longlong)local_30;
-          phVar6 = hkMemHeapAllocator();
-          iVar8 = *(int *)&param_1->field_0x8;
-          uVar7 = *(uint *)&param_1->field_0xc & 0x3fffffff;
-          uVar11 = iVar8 + iVar5;
-          if ((int)uVar7 < (int)uVar11) {
-            uVar7 = uVar7 * 2;
-            if (0x3ffffffe < uVar7) {
-              uVar7 = 0x3ffffffe;
+        if (tag == -1) {
+          lVar9 = (longlong)local_30;
+          phVar5 = hkMemHeapAllocator();
+          iVar7 = *(int *)&processesOut->field_0x8;
+          uVar6 = *(uint *)&processesOut->field_0xc & 0x3fffffff;
+          uVar10 = iVar7 + iVar4;
+          if ((int)uVar6 < (int)uVar10) {
+            uVar6 = uVar6 * 2;
+            if (0x3ffffffe < uVar6) {
+              uVar6 = 0x3ffffffe;
             }
-            uVar4 = uVar11;
-            if ((int)uVar11 < (int)uVar7) {
-              uVar4 = uVar7;
+            numElem = uVar10;
+            if ((int)uVar10 < (int)uVar6) {
+              numElem = uVar6;
             }
-            hkArrayUtil::_reserve(phVar6,param_1,uVar4,8);
-            iVar8 = *(int *)&param_1->field_0x8;
+            hkArrayUtil::_reserve(phVar5,processesOut,numElem,8);
+            iVar7 = *(int *)&processesOut->field_0x8;
           }
-          puVar9 = (undefined8 *)(*(longlong *)param_1 + (longlong)iVar8 * 8);
-          if (0 < iVar5) {
-            lVar12 = (longlong)puVar1 - (longlong)puVar9;
+          puVar8 = (undefined8 *)(*(longlong *)processesOut + (longlong)iVar7 * 8);
+          if (0 < iVar4) {
+            lVar11 = (longlong)puVar1 - (longlong)puVar8;
             do {
-              *puVar9 = *(undefined8 *)(lVar12 + (longlong)puVar9);
-              puVar9 = puVar9 + 1;
-              lVar10 = lVar10 + -1;
-            } while (lVar10 != 0);
+              *puVar8 = *(undefined8 *)(lVar11 + (longlong)puVar8);
+              puVar8 = puVar8 + 1;
+              lVar9 = lVar9 + -1;
+            } while (lVar9 != 0);
           }
-          *(uint *)&param_1->field_0x8 = uVar11;
+          *(uint *)&processesOut->field_0x8 = uVar10;
         }
         else {
           puVar1 = local_38 + local_30;
-          for (puVar9 = local_38; puVar9 != puVar1; puVar9 = puVar9 + 1) {
-            plVar3 = (longlong *)*puVar9;
-            iVar5 = (**(code **)(*plVar3 + 0x10))(plVar3);
-            if (iVar5 == param_3) {
-              phVar6 = hkMemHeapAllocator();
-              uVar7 = *(uint *)&param_1->field_0x8;
-              if (uVar7 == (*(uint *)&param_1->field_0xc & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar6,param_1,8);
-                uVar7 = *(uint *)&param_1->field_0x8;
+          for (puVar8 = local_38; puVar8 != puVar1; puVar8 = puVar8 + 1) {
+            plVar3 = (longlong *)*puVar8;
+            iVar4 = (**(code **)(*plVar3 + 0x10))(plVar3);
+            if (iVar4 == tag) {
+              phVar5 = hkMemHeapAllocator();
+              uVar6 = *(uint *)&processesOut->field_0x8;
+              if (uVar6 == (*(uint *)&processesOut->field_0xc & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar5,processesOut,8);
+                uVar6 = *(uint *)&processesOut->field_0x8;
               }
-              *(longlong **)(*(longlong *)param_1 + (longlong)(int)uVar7 * 8) = plVar3;
-              *(int *)&param_1->field_0x8 = *(int *)&param_1->field_0x8 + 1;
+              *(longlong **)(*(longlong *)processesOut + (longlong)(int)uVar6 * 8) = plVar3;
+              *(int *)&processesOut->field_0x8 = *(int *)&processesOut->field_0x8 + 1;
             }
           }
         }
-        phVar6 = hkMemHeapAllocator();
+        phVar5 = hkMemHeapAllocator();
         local_30 = 0;
         if (-1 < (int)local_2c) {
-          hkMemoryAllocator::bufFree2(phVar6,local_38,8,local_2c & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar5,local_38,8,local_2c & 0x3fffffff);
         }
       }
-      lVar14 = lVar14 + 1;
-    } while (lVar14 < lVar13);
+      lVar13 = lVar13 + 1;
+    } while (lVar13 < lVar12);
   }
-  return *(int *)&param_1->field_0x8 - iVar2;
+  return *(int *)&processesOut->field_0x8 - iVar2;
 }
 
 
 // 142C29D40  removeContext  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebugger.cpp:742)
 
-void __thiscall hkVisualDebugger::removeContext(hkVisualDebugger *this,hkProcessContext *param_1)
+void __thiscall hkVisualDebugger::removeContext(hkVisualDebugger *this,hkProcessContext *context)
 
 {
   int iVar1;
@@ -2888,7 +2888,7 @@ void __thiscall hkVisualDebugger::removeContext(hkVisualDebugger *this,hkProcess
   if (0 < iVar1) {
     plVar2 = *(longlong **)&this->m_contexts;
     lVar5 = 0;
-    while ((hkProcessContext *)*plVar2 != param_1) {
+    while ((hkProcessContext *)*plVar2 != context) {
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 1;
       plVar2 = plVar2 + 1;
@@ -2915,7 +2915,7 @@ void __thiscall hkVisualDebugger::removeContext(hkVisualDebugger *this,hkProcess
 
 // 142C27830  addLogPattern  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebugger.cpp:751)
 
-void __thiscall hkVisualDebugger::addLogPattern(hkVisualDebugger *this,char *param_1)
+void __thiscall hkVisualDebugger::addLogPattern(hkVisualDebugger *this,char *logPattern)
 
 {
   Entry *pEVar1;
@@ -2923,7 +2923,7 @@ void __thiscall hkVisualDebugger::addLogPattern(hkVisualDebugger *this,char *par
   longlong lVar3;
   hkStringPtr local_res8;
   
-  hkStringPtr::hkStringPtr(&local_res8,param_1);
+  hkStringPtr::hkStringPtr(&local_res8,logPattern);
   pEVar1 = hkHashBase<hkStringPtr>::_findEntry
                      ((hkHashBase<hkStringPtr> *)&this->m_registeredLogPatterns,&local_res8);
   if (pEVar1 == (Entry *)0x0) {
@@ -2934,7 +2934,7 @@ void __thiscall hkVisualDebugger::addLogPattern(hkVisualDebugger *this,char *par
   }
   hkStringPtr::~hkStringPtr(&local_res8);
   if (iVar2 < 0) {
-    hkStringPtr::hkStringPtr(&local_res8,param_1);
+    hkStringPtr::hkStringPtr(&local_res8,logPattern);
     hkHashSet<hkStringPtr>::insert(&this->m_registeredLogPatterns,&local_res8);
     hkStringPtr::~hkStringPtr(&local_res8);
   }
@@ -2943,10 +2943,10 @@ void __thiscall hkVisualDebugger::addLogPattern(hkVisualDebugger *this,char *par
     lVar3 = 0;
     do {
       hkLog::connectToOutput
-                (param_1,*(Output **)
-                          (*(longlong *)
-                            (*(longlong *)(lVar3 + *(longlong *)&this->m_clients) + 0x10) + 0x28),
-                 this->m_logLevel);
+                (logPattern,
+                 *(Output **)
+                  (*(longlong *)(*(longlong *)(lVar3 + *(longlong *)&this->m_clients) + 0x10) + 0x28
+                  ),this->m_logLevel);
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 8;
     } while (iVar2 < *(int *)&(this->m_clients).field_0x8);
@@ -3003,39 +3003,39 @@ void __thiscall hkVisualDebugger::clearLogPatterns(hkVisualDebugger *this)
 
 // 142C29F80  removeLogPattern  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebugger.cpp:788)
 
-void __thiscall hkVisualDebugger::removeLogPattern(hkVisualDebugger *this,char *param_1)
+void __thiscall hkVisualDebugger::removeLogPattern(hkVisualDebugger *this,char *logPattern)
 
 {
-  Entry *pEVar1;
-  ulonglong uVar2;
-  int iVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Entry *emptySlot;
+  ulonglong uVar1;
+  int iVar2;
+  uint uVar3;
+  ulonglong uVar4;
   hkStringPtr local_res8;
   
-  hkStringPtr::hkStringPtr(&local_res8,param_1);
-  pEVar1 = hkHashBase<hkStringPtr>::_findEntry
-                     ((hkHashBase<hkStringPtr> *)&this->m_registeredLogPatterns,&local_res8);
-  uVar2 = 0;
-  iVar3 = 0;
-  if (pEVar1 == (Entry *)0x0) {
-    iVar3 = -0x7ffbfe00;
+  hkStringPtr::hkStringPtr(&local_res8,logPattern);
+  emptySlot = hkHashBase<hkStringPtr>::_findEntry
+                        ((hkHashBase<hkStringPtr> *)&this->m_registeredLogPatterns,&local_res8);
+  uVar1 = 0;
+  iVar2 = 0;
+  if (emptySlot == (Entry *)0x0) {
+    iVar2 = -0x7ffbfe00;
   }
   else {
     hkHashBase<hkStringPtr>::_remove
-              ((hkHashBase<hkStringPtr> *)&this->m_registeredLogPatterns,pEVar1);
+              ((hkHashBase<hkStringPtr> *)&this->m_registeredLogPatterns,emptySlot);
   }
   hkStringPtr::~hkStringPtr(&local_res8);
-  if ((-1 < iVar3) && (uVar5 = uVar2, 0 < *(int *)&(this->m_clients).field_0x8)) {
+  if ((-1 < iVar2) && (uVar4 = uVar1, 0 < *(int *)&(this->m_clients).field_0x8)) {
     do {
-      hkLog::disconnect(param_1,*(Output **)
-                                 (*(longlong *)
-                                   (*(longlong *)(uVar2 + *(longlong *)&this->m_clients) + 0x10) +
-                                 0x28));
-      uVar4 = (int)uVar5 + 1;
-      uVar2 = uVar2 + 8;
-      uVar5 = (ulonglong)uVar4;
-    } while ((int)uVar4 < *(int *)&(this->m_clients).field_0x8);
+      hkLog::disconnect(logPattern,
+                        *(Output **)
+                         (*(longlong *)(*(longlong *)(uVar1 + *(longlong *)&this->m_clients) + 0x10)
+                         + 0x28));
+      uVar3 = (int)uVar4 + 1;
+      uVar1 = uVar1 + 8;
+      uVar4 = (ulonglong)uVar3;
+    } while ((int)uVar3 < *(int *)&(this->m_clients).field_0x8);
   }
   return;
 }
@@ -3067,7 +3067,7 @@ hkHashSet<hkStringPtr> * __thiscall hkVisualDebugger::getLogPatterns(hkVisualDeb
 
 // 142C2A540  setLogReportingLevel  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkvisualdebugger.cpp:817)
 
-void __thiscall hkVisualDebugger::setLogReportingLevel(hkVisualDebugger *this,Enum param_1)
+void __thiscall hkVisualDebugger::setLogReportingLevel(hkVisualDebugger *this,Enum level)
 
 {
   int iVar1;
@@ -3080,13 +3080,13 @@ void __thiscall hkVisualDebugger::setLogReportingLevel(hkVisualDebugger *this,En
       iVar1 = iVar1 + 1;
       *(Enum *)(*(longlong *)
                  (*(longlong *)(*(longlong *)(lVar2 + *(longlong *)&this->m_clients) + 0x10) + 0x28)
-               + 0x18) = param_1;
+               + 0x18) = level;
       lVar2 = lVar2 + 8;
     } while (iVar1 < *(int *)&(this->m_clients).field_0x8);
-    this->m_logLevel = param_1;
+    this->m_logLevel = level;
     return;
   }
-  this->m_logLevel = param_1;
+  this->m_logLevel = level;
   return;
 }
 

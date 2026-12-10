@@ -39,12 +39,12 @@ void __thiscall hclOutputConvertOperator::~hclOutputConvertOperator(hclOutputCon
 // 142D12930  execute  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/operator/convert/hcloutputconvertoperatorcpu.cpp:49)
 
 void __thiscall
-hclOutputConvertOperator::execute(hclOutputConvertOperator *this,hclOperatorExecutionData *param_1)
+hclOutputConvertOperator::execute(hclOutputConvertOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
   executeCpu(this,*(hclBuffer **)(lVar1 + (longlong)(int)this->m_shadowBufferIndex * 8),
              *(hclBuffer **)(lVar1 + (longlong)(int)this->m_userBufferIndex * 8));
   return;
@@ -62,7 +62,7 @@ hclOutputConvertOperator::execute(hclOutputConvertOperator *this,hclOperatorExec
 
 void __thiscall
 hclOutputConvertOperator::executeCpu
-          (hclOutputConvertOperator *this,hclBuffer *param_1,hclBuffer *param_2)
+          (hclOutputConvertOperator *this,hclBuffer *shadowBuffer,hclBuffer *userBuffer)
 
 {
   int iVar1;
@@ -101,14 +101,14 @@ hclOutputConvertOperator::executeCpu
   undefined1 local_38 [16];
   
   local_58 = __security_cookie ^ (ulonglong)auStack_b8;
-  local_98[0] = &param_2->m_positions;
-  local_98[1] = &param_2->m_normals;
-  local_98[2] = &param_2->m_tangents;
-  local_98[3] = &param_2->m_biTangents;
-  local_78[0] = &param_1->m_positions;
-  local_78[1] = &param_1->m_normals;
-  local_78[2] = &param_1->m_tangents;
-  local_78[3] = &param_1->m_biTangents;
+  local_98[0] = &userBuffer->m_positions;
+  local_98[1] = &userBuffer->m_normals;
+  local_98[2] = &userBuffer->m_tangents;
+  local_98[3] = &userBuffer->m_biTangents;
+  local_78[0] = &shadowBuffer->m_positions;
+  local_78[1] = &shadowBuffer->m_normals;
+  local_78[2] = &shadowBuffer->m_tangents;
+  local_78[3] = &shadowBuffer->m_biTangents;
   phVar14 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   auVar24 = in_ZMM6._0_16_;
   if (phVar14 != (hkMonitorStream *)0x0) {
@@ -294,13 +294,13 @@ LAB_142d12b94:
 
 void __thiscall
 hclOutputConvertOperator::getBufferUsage
-          (hclOutputConvertOperator *this,hclBufferUsageTracker *param_1)
+          (hclOutputConvertOperator *this,hclBufferUsageTracker *tracker)
 
 {
   uchar uVar1;
   ElementConversion *pEVar2;
   int iVar3;
-  Component CVar4;
+  Component component;
   
   iVar3 = 0;
   if ((this->m_conversionInfo).m_numElementsConverted != '\0') {
@@ -308,21 +308,21 @@ hclOutputConvertOperator::getBufferUsage
     do {
       uVar1 = pEVar2->m_index;
       if (uVar1 == '\0') {
-        CVar4 = COMPONENT_POSITION;
+        component = COMPONENT_POSITION;
 LAB_142d12f06:
-        hclBufferUsageTracker::flagAllVerticesRead(param_1,this->m_userBufferIndex,CVar4);
+        hclBufferUsageTracker::flagAllVerticesRead(tracker,this->m_userBufferIndex,component);
       }
       else {
         if (uVar1 == '\x01') {
-          CVar4 = COMPONENT_NORMAL;
+          component = COMPONENT_NORMAL;
           goto LAB_142d12f06;
         }
         if (uVar1 == '\x02') {
-          CVar4 = COMPONENT_TANGENT;
+          component = COMPONENT_TANGENT;
           goto LAB_142d12f06;
         }
         if (uVar1 == '\x03') {
-          CVar4 = COMPONENT_BITANGENT;
+          component = COMPONENT_BITANGENT;
           goto LAB_142d12f06;
         }
       }
@@ -338,7 +338,7 @@ LAB_142d12f06:
 
 void __thiscall
 hclOutputConvertOperator::getTransformSetUsage
-          (hclOutputConvertOperator *this,hclTransformSetUsageTracker *param_1)
+          (hclOutputConvertOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   return;

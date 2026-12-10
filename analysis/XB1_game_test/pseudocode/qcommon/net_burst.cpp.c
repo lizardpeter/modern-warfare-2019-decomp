@@ -45,54 +45,54 @@ void __thiscall NetBurst::ResetWindow(NetBurst *this)
 
 // 140F811B0  UpdateTimers  (qcommon/net_burst.cpp:38)
 
-void __thiscall NetBurst::UpdateTimers(NetBurst *this,UpdateParams *param_1)
+void __thiscall NetBurst::UpdateTimers(NetBurst *this,UpdateParams *params)
 
 {
   int iVar1;
   
-  if (param_1->startSurplus < 0) {
+  if (params->startSurplus < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_burst.cpp",0x27,
                        ASSERT_TYPE_ASSERT,"( params.startSurplus ) >= ( 0 )","%s >= %s\n\t%i, %i");
   }
-  if (param_1->maxBuffer < param_1->startSurplus) {
+  if (params->maxBuffer < params->startSurplus) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_burst.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"( params.maxBuffer ) >= ( params.startSurplus )",
                        "%s >= %s\n\t%i, %i");
   }
-  if (0 < param_1->startDeficit) {
+  if (0 < params->startDeficit) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_burst.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"( params.startDeficit ) <= ( 0 )","%s <= %s\n\t%i, %i");
   }
-  if (-param_1->maxBuffer <= param_1->startDeficit) {
-    if (param_1->burstDurationClamp < param_1->burstDurationIncrement) {
+  if (-params->maxBuffer <= params->startDeficit) {
+    if (params->burstDurationClamp < params->burstDurationIncrement) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_burst.cpp",0x2d,
                          ASSERT_TYPE_ASSERT,
                          "( params.burstDurationClamp ) >= ( params.burstDurationIncrement )",
                          "%s >= %s\n\t%i, %i");
     }
-    if (param_1->startSurplus < param_1->currBuffer) {
+    if (params->startSurplus < params->currBuffer) {
       if (this->m_state == BUFF_STATE_SURPLUS) {
         return;
       }
-      iVar1 = param_1->systemMsec;
+      iVar1 = params->systemMsec;
       this->m_state = BUFF_STATE_SURPLUS;
     }
-    else if (param_1->currBuffer < param_1->startDeficit) {
+    else if (params->currBuffer < params->startDeficit) {
       if (this->m_state == BUFF_STATE_DEFICIT) {
         return;
       }
-      iVar1 = param_1->systemMsec;
+      iVar1 = params->systemMsec;
       this->m_state = BUFF_STATE_DEFICIT;
     }
     else {
       if (this->m_state == BUFF_STATE_IDEAL) {
         return;
       }
-      iVar1 = param_1->systemMsec;
+      iVar1 = params->systemMsec;
       this->m_state = BUFF_STATE_IDEAL;
     }
     this->m_stateStartTime = iVar1;
@@ -108,7 +108,7 @@ void __thiscall NetBurst::UpdateTimers(NetBurst *this,UpdateParams *param_1)
 // 140F7FD10  NetBurstFixedWindow  (qcommon/net_burst.cpp:78)
 
 NetBurstFixedWindow * __thiscall
-NetBurstFixedWindow::NetBurstFixedWindow(NetBurstFixedWindow *this,int param_1)
+NetBurstFixedWindow::NetBurstFixedWindow(NetBurstFixedWindow *this,int windowSizeMsec)
 
 {
   this->field_0x8 = 0;
@@ -116,7 +116,7 @@ NetBurstFixedWindow::NetBurstFixedWindow(NetBurstFixedWindow *this,int param_1)
   *(undefined8 *)&this->field_0x18 = 0;
   *(undefined8 *)&this->field_0x20 = 0;
   *(undefined ***)this = &_vftable_;
-  *(int *)&this->field_0x14 = param_1;
+  *(int *)&this->field_0x14 = windowSizeMsec;
   return this;
 }
 
@@ -145,15 +145,15 @@ void __thiscall NetBurstFixedWindow::Reset(NetBurstFixedWindow *this)
 
 // 140F810F0  Update  (qcommon/net_burst.cpp:95)
 
-bool __thiscall NetBurstFixedWindow::Update(NetBurstFixedWindow *this,UpdateParams *param_1)
+bool __thiscall NetBurstFixedWindow::Update(NetBurstFixedWindow *this,UpdateParams *params)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
   
-  iVar2 = I_clamp(param_1->currBuffer,-param_1->maxBuffer,param_1->maxBuffer);
-  NetBurst::UpdateTimers((NetBurst *)this,param_1);
+  iVar2 = I_clamp(params->currBuffer,-params->maxBuffer,params->maxBuffer);
+  NetBurst::UpdateTimers((NetBurst *)this,params);
   iVar1 = iVar2;
   if (*(int *)&this->field_0x24 < iVar2) {
     iVar1 = *(int *)&this->field_0x24;
@@ -164,8 +164,8 @@ bool __thiscall NetBurstFixedWindow::Update(NetBurstFixedWindow *this,UpdatePara
     iVar3 = *(int *)&this->field_0x20;
   }
   *(int *)&this->field_0x20 = iVar3;
-  if (*(int *)&this->field_0x14 < param_1->systemMsec - *(int *)&this->field_0x10) {
-    *(int *)&this->field_0x10 = param_1->systemMsec;
+  if (*(int *)&this->field_0x14 < params->systemMsec - *(int *)&this->field_0x10) {
+    *(int *)&this->field_0x10 = params->systemMsec;
     *(int *)&this->field_0x18 = iVar3;
     *(int *)&this->field_0x1c = iVar1;
     *(int *)&this->field_0x20 = iVar2;
@@ -234,7 +234,7 @@ void __thiscall NetBurstDynamicWindow::Reset(NetBurstDynamicWindow *this)
 // 140F80080  CalcWindow  (qcommon/net_burst.cpp:147)
 
 bool __thiscall
-NetBurstDynamicWindow::CalcWindow(NetBurstDynamicWindow *this,UpdateParams *param_1,int *param_2)
+NetBurstDynamicWindow::CalcWindow(NetBurstDynamicWindow *this,UpdateParams *params,int *outWindow)
 
 {
   int iVar1;
@@ -278,8 +278,8 @@ LAB_140f8018f:
       uVar5 = uVar5 + 1;
     } while ((int)uVar5 < iVar4 + -1);
     if (iVar6 != 0) {
-      iVar4 = param_1->burstDurationClamp;
-      iVar1 = param_1->burstDurationIncrement;
+      iVar4 = params->burstDurationClamp;
+      iVar1 = params->burstDurationIncrement;
       if (iVar1 <= iVar4) {
         iVar3 = iVar7 / iVar6;
         if (iVar4 < iVar7 / iVar6) {
@@ -288,7 +288,7 @@ LAB_140f8018f:
         if (iVar3 < iVar1) {
           iVar3 = iVar1;
         }
-        *param_2 = iVar3;
+        *outWindow = iVar3;
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -303,18 +303,18 @@ LAB_140f8018f:
 // 140F81510  UpdateWindow  (qcommon/net_burst.cpp:203)
 
 void __thiscall
-NetBurstDynamicWindow::UpdateWindow(NetBurstDynamicWindow *this,UpdateParams *param_1)
+NetBurstDynamicWindow::UpdateWindow(NetBurstDynamicWindow *this,UpdateParams *params)
 
 {
   bool bVar1;
   int iVar2;
   int local_res18 [4];
   
-  bVar1 = CalcWindow(this,param_1,local_res18);
+  bVar1 = CalcWindow(this,params,local_res18);
   if (bVar1) {
     iVar2 = *(int *)((longlong)&this->_padding_ + 4);
     if (iVar2 < local_res18[0]) {
-      iVar2 = param_1->burstDurationIncrement + iVar2;
+      iVar2 = params->burstDurationIncrement + iVar2;
       if (iVar2 < local_res18[0]) {
         local_res18[0] = iVar2;
       }
@@ -322,7 +322,7 @@ NetBurstDynamicWindow::UpdateWindow(NetBurstDynamicWindow *this,UpdateParams *pa
       return;
     }
     if (local_res18[0] < iVar2) {
-      iVar2 = iVar2 - param_1->burstDurationIncrement;
+      iVar2 = iVar2 - params->burstDurationIncrement;
       if (local_res18[0] < iVar2) {
         local_res18[0] = iVar2;
       }
@@ -335,7 +335,7 @@ NetBurstDynamicWindow::UpdateWindow(NetBurstDynamicWindow *this,UpdateParams *pa
 
 // 140F7FF80  AddSample  (qcommon/net_burst.cpp:221)
 
-void __thiscall NetBurstDynamicWindow::AddSample(NetBurstDynamicWindow *this,UpdateParams *param_1)
+void __thiscall NetBurstDynamicWindow::AddSample(NetBurstDynamicWindow *this,UpdateParams *params)
 
 {
   char cVar1;
@@ -345,10 +345,10 @@ void __thiscall NetBurstDynamicWindow::AddSample(NetBurstDynamicWindow *this,Upd
   uint uVar5;
   int local_res10 [6];
   
-  if (param_1->startSurplus < param_1->currBuffer) {
+  if (params->startSurplus < params->currBuffer) {
     if ((char)this->_padding_ != '\x02') {
       uVar5 = (uint)this->m_zeroCrossBuff % 6;
-      this->m_zeroCrossTime[(int)uVar5] = param_1->systemMsec;
+      this->m_zeroCrossTime[(int)uVar5] = params->systemMsec;
       this->m_zeroCrossState[(int)uVar5] = BUFF_STATE_SURPLUS;
       this->m_zeroCrossBuff = this->m_zeroCrossBuff + 1;
       return;
@@ -356,19 +356,19 @@ void __thiscall NetBurstDynamicWindow::AddSample(NetBurstDynamicWindow *this,Upd
   }
   else {
     cVar1 = (char)this->_padding_;
-    if (param_1->currBuffer < param_1->startDeficit) {
+    if (params->currBuffer < params->startDeficit) {
       if (cVar1 != '\x01') {
         uVar5 = (uint)this->m_zeroCrossBuff % 6;
-        this->m_zeroCrossTime[(int)uVar5] = param_1->systemMsec;
+        this->m_zeroCrossTime[(int)uVar5] = params->systemMsec;
         this->m_zeroCrossState[(int)uVar5] = BUFF_STATE_DEFICIT;
         this->m_zeroCrossBuff = this->m_zeroCrossBuff + 1;
         return;
       }
     }
     else if (cVar1 == '\0') {
-      iVar2 = param_1->systemMsec;
+      iVar2 = params->systemMsec;
       iVar3 = *(int *)((longlong)&this->_padding_ + 4);
-      bVar4 = CalcWindow(this,param_1,local_res10);
+      bVar4 = CalcWindow(this,params,local_res10);
       if ((!bVar4) || (local_res10[0] <= iVar2 - iVar3)) {
         this->m_zeroCrossState[0] = BUFF_STATE_IDEAL;
         this->m_zeroCrossState[1] = BUFF_STATE_IDEAL;
@@ -391,7 +391,7 @@ void __thiscall NetBurstDynamicWindow::AddSample(NetBurstDynamicWindow *this,Upd
 
 // 140F80F70  Update  (qcommon/net_burst.cpp:264)
 
-bool __thiscall NetBurstDynamicWindow::Update(NetBurstDynamicWindow *this,UpdateParams *param_1)
+bool __thiscall NetBurstDynamicWindow::Update(NetBurstDynamicWindow *this,UpdateParams *params)
 
 {
   char cVar1;
@@ -401,28 +401,28 @@ bool __thiscall NetBurstDynamicWindow::Update(NetBurstDynamicWindow *this,Update
   uint uVar5;
   int local_res10 [2];
   
-  if (param_1->startSurplus < param_1->currBuffer) {
+  if (params->startSurplus < params->currBuffer) {
     if ((char)this->_padding_ != '\x02') {
       uVar5 = (uint)this->m_zeroCrossBuff % 6;
-      this->m_zeroCrossTime[(int)uVar5] = param_1->systemMsec;
+      this->m_zeroCrossTime[(int)uVar5] = params->systemMsec;
       this->m_zeroCrossState[(int)uVar5] = BUFF_STATE_SURPLUS;
       this->m_zeroCrossBuff = this->m_zeroCrossBuff + 1;
     }
   }
   else {
     cVar1 = (char)this->_padding_;
-    if (param_1->currBuffer < param_1->startDeficit) {
+    if (params->currBuffer < params->startDeficit) {
       if (cVar1 != '\x01') {
         uVar5 = (uint)this->m_zeroCrossBuff % 6;
-        this->m_zeroCrossTime[(int)uVar5] = param_1->systemMsec;
+        this->m_zeroCrossTime[(int)uVar5] = params->systemMsec;
         this->m_zeroCrossState[(int)uVar5] = BUFF_STATE_DEFICIT;
         this->m_zeroCrossBuff = this->m_zeroCrossBuff + 1;
       }
     }
     else if (cVar1 == '\0') {
-      iVar4 = param_1->systemMsec;
+      iVar4 = params->systemMsec;
       iVar2 = *(int *)((longlong)&this->_padding_ + 4);
-      bVar3 = CalcWindow(this,param_1,local_res10);
+      bVar3 = CalcWindow(this,params,local_res10);
       if ((!bVar3) || (local_res10[0] <= iVar4 - iVar2)) {
         this->m_zeroCrossState[0] = BUFF_STATE_IDEAL;
         this->m_zeroCrossState[1] = BUFF_STATE_IDEAL;
@@ -439,15 +439,15 @@ bool __thiscall NetBurstDynamicWindow::Update(NetBurstDynamicWindow *this,Update
       }
     }
   }
-  bVar3 = NetBurstFixedWindow::Update((NetBurstFixedWindow *)this,param_1);
+  bVar3 = NetBurstFixedWindow::Update((NetBurstFixedWindow *)this,params);
   if (!bVar3) {
     return false;
   }
-  bVar3 = CalcWindow(this,param_1,local_res10);
+  bVar3 = CalcWindow(this,params,local_res10);
   if (bVar3) {
     iVar4 = *(int *)((longlong)&this->_padding_ + 4);
     if (iVar4 < local_res10[0]) {
-      iVar4 = iVar4 + param_1->burstDurationIncrement;
+      iVar4 = iVar4 + params->burstDurationIncrement;
       if (iVar4 < local_res10[0]) {
         local_res10[0] = iVar4;
       }
@@ -455,7 +455,7 @@ bool __thiscall NetBurstDynamicWindow::Update(NetBurstDynamicWindow *this,Update
       return true;
     }
     if (local_res10[0] < iVar4) {
-      iVar4 = iVar4 - param_1->burstDurationIncrement;
+      iVar4 = iVar4 - params->burstDurationIncrement;
       if (local_res10[0] < iVar4) {
         local_res10[0] = iVar4;
       }
@@ -469,7 +469,7 @@ bool __thiscall NetBurstDynamicWindow::Update(NetBurstDynamicWindow *this,Update
 // 140F7FC00  NetBurstAutoCorrelate  (qcommon/net_burst.cpp:282)
 
 NetBurstAutoCorrelate * __thiscall
-NetBurstAutoCorrelate::NetBurstAutoCorrelate(NetBurstAutoCorrelate *this,int param_1)
+NetBurstAutoCorrelate::NetBurstAutoCorrelate(NetBurstAutoCorrelate *this,int sampleRateMsec)
 
 {
   *(undefined1 *)&this->_padding_ = 0;
@@ -478,9 +478,9 @@ NetBurstAutoCorrelate::NetBurstAutoCorrelate(NetBurstAutoCorrelate *this,int par
   this->_padding_ = 0;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_sampleRateMsec = param_1;
+  this->m_sampleRateMsec = sampleRateMsec;
   this->m_lastSample = 0;
-  if (param_1 < 1) {
+  if (sampleRateMsec < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_burst.cpp",0x11b,
                        ASSERT_TYPE_ASSERT,"( sampleRateMsec ) > ( 0 )",
@@ -508,7 +508,7 @@ void __thiscall NetBurstAutoCorrelate::Reset(NetBurstAutoCorrelate *this)
 
 // 140F7FE60  AddSample  (qcommon/net_burst.cpp:300)
 
-void __thiscall NetBurstAutoCorrelate::AddSample(NetBurstAutoCorrelate *this,UpdateParams *param_1)
+void __thiscall NetBurstAutoCorrelate::AddSample(NetBurstAutoCorrelate *this,UpdateParams *parms)
 
 {
   int iVar1;
@@ -520,7 +520,7 @@ void __thiscall NetBurstAutoCorrelate::AddSample(NetBurstAutoCorrelate *this,Upd
   int iVar7;
   float fVar8;
   
-  uVar4 = (longlong)param_1->systemMsec / (longlong)this->m_sampleRateMsec;
+  uVar4 = (longlong)parms->systemMsec / (longlong)this->m_sampleRateMsec;
   iVar6 = (int)uVar4;
   if (iVar6 < this->m_lastSample) {
                     /* WARNING: Subroutine does not return */
@@ -528,7 +528,7 @@ void __thiscall NetBurstAutoCorrelate::AddSample(NetBurstAutoCorrelate *this,Upd
                        ASSERT_TYPE_ASSERT,"( sampleBucket ) >= ( m_lastSample )",
                        "sampleBucket >= m_lastSample\n\t%i, %i");
   }
-  iVar1 = I_clamp(param_1->currBuffer,-param_1->maxBuffer,param_1->maxBuffer);
+  iVar1 = I_clamp(parms->currBuffer,-parms->maxBuffer,parms->maxBuffer);
   iVar7 = this->m_lastSample;
   fVar8 = (float)iVar1;
   iVar1 = iVar7 + 1;
@@ -559,7 +559,7 @@ void __thiscall NetBurstAutoCorrelate::AddSample(NetBurstAutoCorrelate *this,Upd
 // 140F80C60  SampleMean  (qcommon/net_burst.cpp:325)
 
 float __thiscall
-NetBurstAutoCorrelate::SampleMean(NetBurstAutoCorrelate *this,int param_1,int param_2)
+NetBurstAutoCorrelate::SampleMean(NetBurstAutoCorrelate *this,int startSample,int endSample)
 
 {
   uint uVar1;
@@ -575,13 +575,13 @@ NetBurstAutoCorrelate::SampleMean(NetBurstAutoCorrelate *this,int param_1,int pa
   
   fVar10 = 0.0;
   fVar9 = 0.0;
-  if (param_1 <= param_2) {
+  if (startSample <= endSample) {
     fVar9 = fVar10;
-    if (3 < (param_2 - param_1) + 1) {
-      uVar6 = param_1 + 2;
-      uVar3 = ((param_2 - param_1) - 3U >> 2) + 1;
+    if (3 < (endSample - startSample) + 1) {
+      uVar6 = startSample + 2;
+      uVar3 = ((endSample - startSample) - 3U >> 2) + 1;
       uVar8 = (ulonglong)uVar3;
-      param_1 = param_1 + uVar3 * 4;
+      startSample = startSample + uVar3 * 4;
       do {
         uVar3 = uVar6 - 2;
         uVar1 = uVar6 - 1;
@@ -594,9 +594,9 @@ NetBurstAutoCorrelate::SampleMean(NetBurstAutoCorrelate *this,int param_1,int pa
         fVar9 = fVar10;
       } while (uVar8 != 0);
     }
-    if (param_1 <= param_2) {
-      uVar8 = (ulonglong)param_1;
-      lVar7 = (longlong)((param_2 - param_1) + 1);
+    if (startSample <= endSample) {
+      uVar8 = (ulonglong)startSample;
+      lVar7 = (longlong)((endSample - startSample) + 1);
       do {
         uVar5 = uVar8 & 0xff;
         uVar8 = uVar8 + 1;
@@ -613,7 +613,8 @@ NetBurstAutoCorrelate::SampleMean(NetBurstAutoCorrelate *this,int param_1,int pa
 
 void __thiscall
 NetBurstAutoCorrelate::SampleCorrelogram
-          (NetBurstAutoCorrelate *this,int param_1,int param_2,float *param_3,int *param_4)
+          (NetBurstAutoCorrelate *this,int startSample,int endSample,float *outCorrelogram,
+          int *outSize)
 
 {
   float fVar1;
@@ -637,23 +638,23 @@ NetBurstAutoCorrelate::SampleCorrelogram
   undefined1 auVar19 [64];
   undefined1 auVar20 [16];
   
-  if (param_3 == (float *)0x0) {
+  if (outCorrelogram == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_burst.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"( outCorrelogram != nullptr )","%s");
   }
-  if (param_4 != (int *)0x0) {
+  if (outSize != (int *)0x0) {
     iVar6 = this->m_lastSample;
     auVar20._0_12_ = ZEXT812(0);
     auVar20._12_4_ = 0;
     fVar14 = 0.0;
-    if (param_1 <= iVar6) {
-      iVar12 = param_1;
-      if (3 < (iVar6 - param_1) + 1) {
-        uVar10 = param_1 + 2;
-        uVar4 = ((iVar6 - param_1) - 3U >> 2) + 1;
+    if (startSample <= iVar6) {
+      iVar12 = startSample;
+      if (3 < (iVar6 - startSample) + 1) {
+        uVar10 = startSample + 2;
+        uVar4 = ((iVar6 - startSample) - 3U >> 2) + 1;
         uVar13 = (ulonglong)uVar4;
-        iVar12 = param_1 + uVar4 * 4;
+        iVar12 = startSample + uVar4 * 4;
         do {
           uVar4 = uVar10 - 2;
           uVar7 = uVar10 - 1;
@@ -678,18 +679,18 @@ NetBurstAutoCorrelate::SampleCorrelogram
     }
     fVar14 = fVar14 * 0.00390625;
     iVar12 = 0;
-    iVar6 = ((param_2 - param_1) + 1) / 2;
-    *param_4 = iVar6;
+    iVar6 = ((endSample - startSample) + 1) / 2;
+    *outSize = iVar6;
     if (0 < iVar6) {
       do {
         iVar6 = this->m_lastSample;
         auVar17 = ZEXT1664(auVar20);
         auVar19 = ZEXT1664(auVar20);
         auVar15 = auVar20;
-        if (param_1 <= iVar6) {
-          uVar10 = param_1;
-          if (3 < (iVar6 - param_1) + 1) {
-            uVar4 = param_1 + 2;
+        if (startSample <= iVar6) {
+          uVar10 = startSample;
+          if (3 < (iVar6 - startSample) + 1) {
+            uVar4 = startSample + 2;
             do {
               uVar13 = (ulonglong)uVar4;
               uVar7 = uVar10 & 0xff;
@@ -728,10 +729,10 @@ NetBurstAutoCorrelate::SampleCorrelogram
             auVar15._4_12_ = auVar16._4_12_;
           }
         }
-        *param_3 = auVar15._0_4_;
-        param_3 = param_3 + 1;
+        *outCorrelogram = auVar15._0_4_;
+        outCorrelogram = outCorrelogram + 1;
         iVar12 = iVar12 + 1;
-      } while (iVar12 < *param_4);
+      } while (iVar12 < *outSize);
     }
     return;
   }
@@ -748,7 +749,7 @@ NetBurstAutoCorrelate::SampleCorrelogram
 
 bool __thiscall
 NetBurstAutoCorrelate::CorrelogramPeriod
-          (NetBurstAutoCorrelate *this,float *param_1,int param_2,float *param_3)
+          (NetBurstAutoCorrelate *this,float *correlogram,int size,float *outPeriod)
 
 {
   float fVar1;
@@ -769,14 +770,14 @@ NetBurstAutoCorrelate::CorrelogramPeriod
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (float *)0x0) {
+  if (correlogram == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_burst.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,"( correlogram != nullptr )","%s");
   }
-  if (param_3 != (float *)0x0) {
+  if (outPeriod != (float *)0x0) {
     uVar5 = 0;
-    iVar8 = param_2 + -1;
+    iVar8 = size + -1;
     local_68 = 0;
     iVar6 = 1;
     local_50[0] = 0;
@@ -787,7 +788,7 @@ NetBurstAutoCorrelate::CorrelogramPeriod
     if (1 < iVar8) {
       uVar10 = uVar5;
       if (4 < iVar8) {
-        pfVar7 = param_1 + 2;
+        pfVar7 = correlogram + 2;
         do {
           fVar1 = pfVar7[-1];
           bVar3 = (byte)iVar6;
@@ -816,12 +817,12 @@ NetBurstAutoCorrelate::CorrelogramPeriod
           }
           pfVar7 = pfVar7 + 4;
           iVar6 = iVar6 + 4;
-        } while (iVar6 < param_2 + -4);
+        } while (iVar6 < size + -4);
         local_68 = (int)uVar10;
       }
       iVar9 = (int)uVar10;
       if (iVar6 < iVar8) {
-        pfVar7 = param_1 + (longlong)iVar6 + 1;
+        pfVar7 = correlogram + (longlong)iVar6 + 1;
         do {
           fVar1 = pfVar7[-1];
           if (((0.25 <= fVar1) && (pfVar7[-2] < fVar1)) && (*pfVar7 < fVar1)) {
@@ -837,7 +838,7 @@ NetBurstAutoCorrelate::CorrelogramPeriod
       }
       if (iVar9 != 0) {
         if (iVar9 == 1) {
-          *param_3 = (float)this->m_sampleRateMsec * (float)param_2;
+          *outPeriod = (float)this->m_sampleRateMsec * (float)size;
           return true;
         }
         uVar4 = local_50[0];
@@ -848,7 +849,7 @@ NetBurstAutoCorrelate::CorrelogramPeriod
             uVar5 = (ulonglong)uVar4;
             if (3 < uVar4) {
               if (1 < local_68) {
-                *param_3 = fVar12 / (float)(local_68 + -1);
+                *outPeriod = fVar12 / (float)(local_68 + -1);
                 return true;
               }
                     /* WARNING: Subroutine does not return */
@@ -870,7 +871,7 @@ NetBurstAutoCorrelate::CorrelogramPeriod
           uVar11 = 0x80000000 >> ((byte)uVar11 & 0x1f);
           if ((uVar11 & uVar4) == 0) break;
           uVar4 = uVar4 & ~uVar11;
-          if (iVar8 < param_2) {
+          if (iVar8 < size) {
             fVar12 = fVar12 + (float)(uint)((iVar6 - iVar8) * this->m_sampleRateMsec);
           }
         }
@@ -879,7 +880,7 @@ NetBurstAutoCorrelate::CorrelogramPeriod
                            ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
       }
     }
-    *param_3 = 0.0;
+    *outPeriod = 0.0;
     return false;
   }
                     /* WARNING: Subroutine does not return */
@@ -893,8 +894,7 @@ NetBurstAutoCorrelate::CorrelogramPeriod
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall
-NetBurstAutoCorrelate::UpdateWindow(NetBurstAutoCorrelate *this,UpdateParams *param_1)
+void __thiscall NetBurstAutoCorrelate::UpdateWindow(NetBurstAutoCorrelate *this,UpdateParams *parms)
 
 {
   bool bVar1;
@@ -907,7 +907,7 @@ NetBurstAutoCorrelate::UpdateWindow(NetBurstAutoCorrelate *this,UpdateParams *pa
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_258;
-  iVar2 = param_1->burstDurationClamp / this->m_sampleRateMsec;
+  iVar2 = parms->burstDurationClamp / this->m_sampleRateMsec;
   iVar3 = 0x100;
   if (iVar2 < 0x100) {
     iVar3 = iVar2;
@@ -920,8 +920,8 @@ NetBurstAutoCorrelate::UpdateWindow(NetBurstAutoCorrelate *this,UpdateParams *pa
   SampleCorrelogram(this,iVar2,this->m_lastSample,local_218,&local_228);
   bVar1 = CorrelogramPeriod(this,local_218,local_228,local_224);
   if (bVar1) {
-    iVar3 = param_1->burstDurationClamp;
-    if ((int)local_224[0] < param_1->burstDurationClamp) {
+    iVar3 = parms->burstDurationClamp;
+    if ((int)local_224[0] < parms->burstDurationClamp) {
       iVar3 = (int)local_224[0];
     }
     *(int *)((longlong)&this->_padding_ + 4) = iVar3;
@@ -938,7 +938,7 @@ NetBurstAutoCorrelate::UpdateWindow(NetBurstAutoCorrelate *this,UpdateParams *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall NetBurstAutoCorrelate::Update(NetBurstAutoCorrelate *this,UpdateParams *param_1)
+bool __thiscall NetBurstAutoCorrelate::Update(NetBurstAutoCorrelate *this,UpdateParams *parms)
 
 {
   int iVar1;
@@ -959,7 +959,7 @@ bool __thiscall NetBurstAutoCorrelate::Update(NetBurstAutoCorrelate *this,Update
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_278;
-  uVar9 = (longlong)param_1->systemMsec / (longlong)this->m_sampleRateMsec;
+  uVar9 = (longlong)parms->systemMsec / (longlong)this->m_sampleRateMsec;
   iVar10 = (int)uVar9;
   if (iVar10 < this->m_lastSample) {
                     /* WARNING: Subroutine does not return */
@@ -967,7 +967,7 @@ bool __thiscall NetBurstAutoCorrelate::Update(NetBurstAutoCorrelate *this,Update
                        ASSERT_TYPE_ASSERT,"( sampleBucket ) >= ( m_lastSample )",
                        "sampleBucket >= m_lastSample\n\t%i, %i");
   }
-  iVar4 = I_clamp(param_1->currBuffer,-param_1->maxBuffer,param_1->maxBuffer);
+  iVar4 = I_clamp(parms->currBuffer,-parms->maxBuffer,parms->maxBuffer);
   iVar5 = this->m_lastSample;
   fVar11 = (float)iVar4;
   iVar4 = iVar5 + 1;
@@ -991,8 +991,8 @@ bool __thiscall NetBurstAutoCorrelate::Update(NetBurstAutoCorrelate *this,Update
   }
   this->m_samples[uVar9] = fVar11;
   this->m_lastSample = iVar10;
-  iVar5 = I_clamp(param_1->currBuffer,-param_1->maxBuffer,param_1->maxBuffer);
-  NetBurst::UpdateTimers((NetBurst *)this,param_1);
+  iVar5 = I_clamp(parms->currBuffer,-parms->maxBuffer,parms->maxBuffer);
+  NetBurst::UpdateTimers((NetBurst *)this,parms);
   iVar10 = iVar5;
   if (*(int *)((longlong)&this->_padding_ + 4) < iVar5) {
     iVar10 = *(int *)((longlong)&this->_padding_ + 4);
@@ -1004,7 +1004,7 @@ bool __thiscall NetBurstAutoCorrelate::Update(NetBurstAutoCorrelate *this,Update
     iVar4 = (int)this->_padding_;
   }
   *(int *)&this->_padding_ = iVar4;
-  iVar1 = param_1->systemMsec;
+  iVar1 = parms->systemMsec;
   if (*(int *)((longlong)&this->_padding_ + 4) < iVar1 - (int)this->_padding_) {
     *(int *)((longlong)&this->_padding_ + 4) = iVar10;
     *(int *)&this->_padding_ = iVar1;
@@ -1012,7 +1012,7 @@ bool __thiscall NetBurstAutoCorrelate::Update(NetBurstAutoCorrelate *this,Update
     iVar10 = this->m_lastSample;
     *(int *)&this->_padding_ = iVar5;
     *(int *)((longlong)&this->_padding_ + 4) = iVar5;
-    iVar4 = param_1->burstDurationClamp / this->m_sampleRateMsec;
+    iVar4 = parms->burstDurationClamp / this->m_sampleRateMsec;
     iVar5 = 0x100;
     if (iVar4 < 0x100) {
       iVar5 = iVar4;
@@ -1026,8 +1026,8 @@ bool __thiscall NetBurstAutoCorrelate::Update(NetBurstAutoCorrelate *this,Update
     bVar3 = CorrelogramPeriod(this,local_228,local_238,local_234);
     iVar10 = 0;
     if (bVar3) {
-      iVar10 = param_1->burstDurationClamp;
-      if ((int)local_234[0] < param_1->burstDurationClamp) {
+      iVar10 = parms->burstDurationClamp;
+      if ((int)local_234[0] < parms->burstDurationClamp) {
         iVar10 = (int)local_234[0];
       }
     }

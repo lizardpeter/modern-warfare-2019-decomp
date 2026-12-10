@@ -24,20 +24,19 @@ int __cdecl GetManualControllerUpdate(void)
 // global _enableManualControllersUpdate 1564a2fe4 HighGlobal int (4)
 // global _gipPump 1564a2fd8 HighGlobal ComPtr<IGIPManualUpdate> (8)
 
-HRESULT __cdecl SetManualControllerUpdate(int param_1)
+HRESULT __cdecl SetManualControllerUpdate(int value)
 
 {
   HRESULT HVar1;
   
   HVar1 = 0;
-  if ((_enableManualControllersUpdate != param_1) &&
+  if ((_enableManualControllersUpdate != value) &&
      (((_gipPump.ptr_ != (IGIPManualUpdate *)0x0 ||
        (HVar1 = CoCreateInstance((IID *)&_GUID_9d25d1fc_8da2_455c_94f1_aa280294b813,(LPUNKNOWN)0x0,3
                                  ,(IID *)&_GUID_32e8a7fc_2469_41cb_b9cc_346c86cc0b1f,&_gipPump.ptr_)
        , -1 < HVar1)) &&
-      (HVar1 = (**(code **)((longlong)*_gipPump.ptr_ + 0x18))(_gipPump.ptr_,param_1), -1 < HVar1))))
-  {
-    _enableManualControllersUpdate = param_1;
+      (HVar1 = (**(code **)((longlong)*_gipPump.ptr_ + 0x18))(_gipPump.ptr_,value), -1 < HVar1)))) {
+    _enableManualControllersUpdate = value;
   }
   return HVar1;
 }
@@ -155,39 +154,38 @@ Microsoft::WRL::ComPtr<IGIPManualUpdate>::GetAddressOf(ComPtr<IGIPManualUpdate> 
 // 1428E85DC  operator==<IGIPManualUpdate>  (<external>/xbox/lnm/sdk/inc/wrl/client.h:569)
 
 bool __cdecl
-Microsoft::WRL::operator==<IGIPManualUpdate>(ComPtr<IGIPManualUpdate> *param_1,void *param_2)
+Microsoft::WRL::operator==<IGIPManualUpdate>(ComPtr<IGIPManualUpdate> *a,void *__formal)
 
 {
-  return param_1->ptr_ == (IGIPManualUpdate *)0x0;
+  return a->ptr_ == (IGIPManualUpdate *)0x0;
 }
 
 
 // 1428E85E8  operator!=<IGIPManualUpdate>  (<external>/xbox/lnm/sdk/inc/wrl/client.h:588)
 
 bool __cdecl
-Microsoft::WRL::operator!=<IGIPManualUpdate>(ComPtr<IGIPManualUpdate> *param_1,void *param_2)
+Microsoft::WRL::operator!=<IGIPManualUpdate>(ComPtr<IGIPManualUpdate> *a,void *__formal)
 
 {
-  return param_1->ptr_ != (IGIPManualUpdate *)0x0;
+  return a->ptr_ != (IGIPManualUpdate *)0x0;
 }
 
 
 // 1428E862C  `vector_destructor_iterator'  (line unknown)
 
 void __cdecl
-_vector_destructor_iterator_
-          (void *param_1,ulong64 param_2,ulong64 param_3,_func___cdecl_void_void_ptr *param_4)
+_vector_destructor_iterator_(void *__t,ulong64 __s,ulong64 __n,_func___cdecl_void_void_ptr *__f)
 
 {
   void *pvVar1;
   
-  if (param_3 != 0) {
-    pvVar1 = (void *)(param_2 * param_3 + (longlong)param_1);
+  if (__n != 0) {
+    pvVar1 = (void *)(__s * __n + (longlong)__t);
     do {
-      pvVar1 = (void *)((longlong)pvVar1 - param_2);
-      (*param_4)(pvVar1);
-      param_3 = param_3 - 1;
-    } while (param_3 != 0);
+      pvVar1 = (void *)((longlong)pvVar1 - __s);
+      (*__f)(pvVar1);
+      __n = __n - 1;
+    } while (__n != 0);
   }
   return;
 }

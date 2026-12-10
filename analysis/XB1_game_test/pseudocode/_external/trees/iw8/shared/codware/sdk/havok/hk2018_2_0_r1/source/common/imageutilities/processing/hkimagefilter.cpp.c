@@ -17,7 +17,7 @@ hkImageFilter::getWidth(hkImageFilter *this,hkSimdFloat32 *__return_storage_ptr_
 
 // 142E191E0  hkImageFilter  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/processing/hkimagefilter.cpp:20)
 
-hkImageFilter * __thiscall hkImageFilter::hkImageFilter(hkImageFilter *this,float param_1)
+hkImageFilter * __thiscall hkImageFilter::hkImageFilter(hkImageFilter *this,float width)
 
 {
   __m128 _Var1;
@@ -25,7 +25,7 @@ hkImageFilter * __thiscall hkImageFilter::hkImageFilter(hkImageFilter *this,floa
   
   this->_padding_ = (longlong)vftable;
   auVar2._4_8_ = SUB128(ZEXT812(0),4);
-  auVar2._0_4_ = param_1;
+  auVar2._0_4_ = width;
   auVar2._12_4_ = 0;
   _Var1 = (__m128)vshufps_avx(auVar2,auVar2,0);
   (this->m_width).m_real = _Var1;
@@ -35,11 +35,10 @@ hkImageFilter * __thiscall hkImageFilter::hkImageFilter(hkImageFilter *this,floa
 
 // 142E19210  hkImageFilterBox  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/processing/hkimagefilter.cpp:25)
 
-hkImageFilterBox * __thiscall
-hkImageFilterBox::hkImageFilterBox(hkImageFilterBox *this,float param_1)
+hkImageFilterBox * __thiscall hkImageFilterBox::hkImageFilterBox(hkImageFilterBox *this,float width)
 
 {
-  hkImageFilter::hkImageFilter((hkImageFilter *)this,param_1);
+  hkImageFilter::hkImageFilter((hkImageFilter *)this,width);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -74,10 +73,10 @@ hkImageFilterBox::samplePoint
 // 142E192E0  hkImageFilterTriangle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/processing/hkimagefilter.cpp:40)
 
 hkImageFilterTriangle * __thiscall
-hkImageFilterTriangle::hkImageFilterTriangle(hkImageFilterTriangle *this,float param_1)
+hkImageFilterTriangle::hkImageFilterTriangle(hkImageFilterTriangle *this,float width)
 
 {
-  hkImageFilter::hkImageFilter((hkImageFilter *)this,param_1);
+  hkImageFilter::hkImageFilter((hkImageFilter *)this,width);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -242,7 +241,7 @@ modifiedBessel0(hkSimdFloat32 *__return_storage_ptr__,hkSimdFloat32 *param_1)
 
 hkImageFilterSincWithKaiserWindow * __thiscall
 hkImageFilterSincWithKaiserWindow::hkImageFilterSincWithKaiserWindow
-          (hkImageFilterSincWithKaiserWindow *this,float param_1,float param_2)
+          (hkImageFilterSincWithKaiserWindow *this,float width,float beta)
 
 {
   __m128 _Var1;
@@ -252,9 +251,9 @@ hkImageFilterSincWithKaiserWindow::hkImageFilterSincWithKaiserWindow
   undefined1 auVar5 [64];
   hkSimdFloat32 local_28 [2];
   
-  hkImageFilter::hkImageFilter((hkImageFilter *)this,param_1);
+  hkImageFilter::hkImageFilter((hkImageFilter *)this,width);
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = beta;
   auVar3._12_4_ = 0;
   this->_padding_ = (longlong)vftable;
   _Var1 = (__m128)vshufps_avx(auVar3,auVar3,0);
@@ -386,174 +385,174 @@ hkImageFilterSincWithKaiserWindow::samplePoint
 
 hkImageFilterWeights * __thiscall
 hkImageFilterWeights::hkImageFilterWeights
-          (hkImageFilterWeights *this,hkImageFilter *param_1,uint param_2,uint param_3)
+          (hkImageFilterWeights *this,hkImageFilter *filter,uint srcSamples,uint dstSamples)
 
 {
   uint uVar1;
   int iVar2;
   hkSimdFloat32 *phVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong lVar6;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong lVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  __m128 _Var9;
+  __m128 _Var8;
+  undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
+  float fVar15;
   float fVar16;
-  float fVar17;
-  __m128 _Var18;
+  __m128 _Var17;
+  undefined1 auVar18 [64];
   undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  undefined1 auVar21 [16];
-  undefined1 auVar23 [64];
+  undefined1 auVar20 [16];
+  undefined1 auVar22 [64];
   undefined1 auStack_d8 [48];
   __m128 local_a8;
   undefined1 local_98 [16];
   ulonglong local_88;
-  undefined1 auVar22 [64];
+  undefined1 auVar21 [64];
   
   local_88 = __security_cookie ^ (ulonglong)auStack_d8;
   *(undefined8 *)&this->m_weights = 0;
   *(undefined4 *)&(this->m_weights).field_0x8 = 0;
   *(undefined4 *)&(this->m_weights).field_0xc = 0x80000000;
-  uVar1 = param_3;
-  if ((param_2 != 0) && (uVar1 = param_2, param_3 != 0)) {
-    uVar5 = POPCOUNT((-param_2 & param_2) - 1);
-    uVar1 = param_2 >> ((byte)uVar5 & 0x1f);
-    auVar12 = vpminsd_avx(ZEXT416(uVar5),ZEXT416((uint)POPCOUNT((-param_3 & param_3) - 1)));
-    uVar5 = param_3 >> (auVar12[0] & 0x1f);
+  uVar1 = dstSamples;
+  if ((srcSamples != 0) && (uVar1 = srcSamples, dstSamples != 0)) {
+    uVar4 = POPCOUNT((-srcSamples & srcSamples) - 1);
+    uVar1 = srcSamples >> ((byte)uVar4 & 0x1f);
+    auVar11 = vpminsd_avx(ZEXT416(uVar4),ZEXT416((uint)POPCOUNT((-dstSamples & dstSamples) - 1)));
+    uVar4 = dstSamples >> (auVar11[0] & 0x1f);
     do {
-      uVar8 = uVar5 >> ((byte)POPCOUNT((-uVar5 & uVar5) - 1) & 0x1f);
-      uVar5 = uVar1 - uVar8;
-      if (uVar1 <= uVar8) {
-        uVar5 = uVar8 - uVar1;
-        uVar8 = uVar1;
+      uVar7 = uVar4 >> ((byte)POPCOUNT((-uVar4 & uVar4) - 1) & 0x1f);
+      uVar4 = uVar1 - uVar7;
+      if (uVar1 <= uVar7) {
+        uVar4 = uVar7 - uVar1;
+        uVar7 = uVar1;
       }
-      uVar1 = uVar8;
-    } while (uVar5 != 0);
-    uVar1 = uVar1 << (auVar12[0] & 0x1f);
+      uVar1 = uVar7;
+    } while (uVar4 != 0);
+    uVar1 = uVar1 << (auVar11[0] & 0x1f);
   }
-  uVar5 = (uint)((ulonglong)param_3 / (ulonglong)uVar1);
-  this->m_dstSamplesReduced = uVar5;
-  fVar17 = (float)((ulonglong)param_3 / (ulonglong)uVar1);
-  fVar16 = (float)((ulonglong)param_2 / (ulonglong)uVar1);
-  auVar12._0_4_ = fVar17 / fVar16;
+  uVar4 = (uint)((ulonglong)dstSamples / (ulonglong)uVar1);
+  this->m_dstSamplesReduced = uVar4;
+  fVar16 = (float)((ulonglong)dstSamples / (ulonglong)uVar1);
+  fVar15 = (float)((ulonglong)srcSamples / (ulonglong)uVar1);
+  auVar11._0_4_ = fVar16 / fVar15;
+  auVar11._4_8_ = SUB128(ZEXT812(0),4);
+  auVar11._12_4_ = 0;
+  _Var8 = (__m128)vshufps_avx(auVar11,auVar11,0);
+  auVar12._0_4_ = fVar15 / fVar16;
   auVar12._4_8_ = SUB128(ZEXT812(0),4);
   auVar12._12_4_ = 0;
-  _Var9 = (__m128)vshufps_avx(auVar12,auVar12,0);
-  auVar13._0_4_ = fVar16 / fVar17;
-  auVar13._4_8_ = SUB128(ZEXT812(0),4);
-  auVar13._12_4_ = 0;
-  _Var18 = (__m128)vshufps_avx(auVar13,auVar13,0);
-  (this->m_destToSourceScale).m_real = _Var18;
-  (this->m_sourceToDestScale).m_real = _Var9;
-  if ((uint)((ulonglong)param_2 / (ulonglong)uVar1) < uVar5) {
-    _Var18 = g_vectorfConstants[6];
-    _Var9 = g_vectorfConstants[6];
+  _Var17 = (__m128)vshufps_avx(auVar12,auVar12,0);
+  (this->m_destToSourceScale).m_real = _Var17;
+  (this->m_sourceToDestScale).m_real = _Var8;
+  if ((uint)((ulonglong)srcSamples / (ulonglong)uVar1) < uVar4) {
+    _Var17 = g_vectorfConstants[6];
+    _Var8 = g_vectorfConstants[6];
   }
-  auVar23 = ZEXT1664((undefined1  [16])_Var9);
-  auVar19 = ZEXT1664((undefined1  [16])_Var18);
-  phVar3 = hkImageFilter::getWidth(param_1,(hkSimdFloat32 *)&local_a8);
-  _Var9._0_4_ = auVar19._0_4_ * (phVar3->m_real).m128_f32[0];
-  _Var9._4_4_ = auVar19._4_4_ * (phVar3->m_real).m128_f32[1];
-  _Var9._8_4_ = auVar19._8_4_ * (phVar3->m_real).m128_f32[2];
-  _Var9._12_4_ = auVar19._12_4_ * (phVar3->m_real).m128_f32[3];
-  (this->m_widthInSourceSpace).m_real = _Var9;
-  auVar12 = vroundss_avx(ZEXT416((uint)(_Var9._0_4_ * 2.0)),ZEXT416((uint)(_Var9._0_4_ * 2.0)),2);
-  uVar8 = (int)(longlong)auVar12._0_4_ + 1;
-  this->m_numWeights = uVar8;
-  uVar8 = uVar8 * uVar5;
-  phVar4 = hkMemHeapAllocator();
+  auVar22 = ZEXT1664((undefined1  [16])_Var8);
+  auVar18 = ZEXT1664((undefined1  [16])_Var17);
+  phVar3 = hkImageFilter::getWidth(filter,(hkSimdFloat32 *)&local_a8);
+  _Var8._0_4_ = auVar18._0_4_ * (phVar3->m_real).m128_f32[0];
+  _Var8._4_4_ = auVar18._4_4_ * (phVar3->m_real).m128_f32[1];
+  _Var8._8_4_ = auVar18._8_4_ * (phVar3->m_real).m128_f32[2];
+  _Var8._12_4_ = auVar18._12_4_ * (phVar3->m_real).m128_f32[3];
+  (this->m_widthInSourceSpace).m_real = _Var8;
+  auVar11 = vroundss_avx(ZEXT416((uint)(_Var8._0_4_ * 2.0)),ZEXT416((uint)(_Var8._0_4_ * 2.0)),2);
+  uVar7 = (int)(longlong)auVar11._0_4_ + 1;
+  this->m_numWeights = uVar7;
+  uVar7 = uVar7 * uVar4;
+  mem = hkMemHeapAllocator();
   uVar1 = *(uint *)&(this->m_weights).field_0xc & 0x3fffffff;
-  if ((int)uVar1 < (int)uVar8) {
+  if ((int)uVar1 < (int)uVar7) {
     uVar1 = uVar1 * 2;
     if (0x3ffffffe < uVar1) {
       uVar1 = 0x3ffffffe;
     }
-    uVar7 = uVar8;
-    if ((int)uVar8 < (int)uVar1) {
-      uVar7 = uVar1;
+    uVar6 = uVar7;
+    if ((int)uVar7 < (int)uVar1) {
+      uVar6 = uVar1;
     }
-    hkArrayUtil::_reserve(phVar4,this,uVar7,4);
+    hkArrayUtil::_reserve(mem,this,uVar6,4);
   }
-  *(uint *)&(this->m_weights).field_0x8 = uVar8;
+  *(uint *)&(this->m_weights).field_0x8 = uVar7;
   uVar1 = 0;
-  if (uVar5 != 0) {
-    uVar8 = this->m_numWeights;
-    auVar19 = ZEXT1264(ZEXT812(0));
+  if (uVar4 != 0) {
+    uVar7 = this->m_numWeights;
+    auVar18 = ZEXT1264(ZEXT812(0));
     do {
-      auVar10._0_4_ = (float)(int)uVar1;
-      auVar10._4_12_ = auVar19._4_12_;
-      auVar12 = vshufps_avx(auVar10,auVar10,0);
-      auVar21._0_4_ =
-           (auVar12._0_4_ + g_vectorfConstants[0x15].m128_f32[0]) *
+      auVar9._0_4_ = (float)(int)uVar1;
+      auVar9._4_12_ = auVar18._4_12_;
+      auVar11 = vshufps_avx(auVar9,auVar9,0);
+      auVar20._0_4_ =
+           (auVar11._0_4_ + g_vectorfConstants[0x15].m128_f32[0]) *
            (this->m_destToSourceScale).m_real.m128_f32[0];
-      auVar21._4_4_ =
-           (auVar12._4_4_ + g_vectorfConstants[0x15].m128_f32[1]) *
+      auVar20._4_4_ =
+           (auVar11._4_4_ + g_vectorfConstants[0x15].m128_f32[1]) *
            (this->m_destToSourceScale).m_real.m128_f32[1];
-      auVar21._8_4_ =
-           (auVar12._8_4_ + g_vectorfConstants[0x15].m128_f32[2]) *
+      auVar20._8_4_ =
+           (auVar11._8_4_ + g_vectorfConstants[0x15].m128_f32[2]) *
            (this->m_destToSourceScale).m_real.m128_f32[2];
-      auVar21._12_4_ =
-           (auVar12._12_4_ + g_vectorfConstants[0x15].m128_f32[3]) *
+      auVar20._12_4_ =
+           (auVar11._12_4_ + g_vectorfConstants[0x15].m128_f32[3]) *
            (this->m_destToSourceScale).m_real.m128_f32[3];
-      auVar22 = ZEXT1664(auVar21);
-      auVar12 = vsubps_avx(auVar21,(undefined1  [16])(this->m_widthInSourceSpace).m_real);
-      uVar7 = 0;
-      auVar12 = vroundps_avx(ZEXT416(auVar12._0_4_),1);
-      _Var18 = g_vectorfConstants[5];
-      if (uVar8 != 0) {
+      auVar21 = ZEXT1664(auVar20);
+      auVar11 = vsubps_avx(auVar20,(undefined1  [16])(this->m_widthInSourceSpace).m_real);
+      uVar6 = 0;
+      auVar11 = vroundps_avx(ZEXT416(auVar11._0_4_),1);
+      _Var17 = g_vectorfConstants[5];
+      if (uVar7 != 0) {
         do {
-          auVar20 = ZEXT1664((undefined1  [16])_Var18);
-          auVar11._0_4_ = (float)(int)(uVar7 + (int)auVar12._0_4_);
-          auVar11._4_12_ = auVar19._4_12_;
-          auVar13 = vshufps_avx(auVar11,auVar11,0);
-          auVar14._0_4_ = auVar13._0_4_ + g_vectorfConstants[0x15].m128_f32[0];
-          auVar14._4_4_ = auVar13._4_4_ + g_vectorfConstants[0x15].m128_f32[1];
-          auVar14._8_4_ = auVar13._8_4_ + g_vectorfConstants[0x15].m128_f32[2];
-          auVar14._12_4_ = auVar13._12_4_ + g_vectorfConstants[0x15].m128_f32[3];
-          auVar13 = vsubps_avx(auVar22._0_16_,auVar14);
-          local_98._0_4_ = auVar13._0_4_ * auVar23._0_4_;
-          local_98._4_4_ = auVar13._4_4_ * auVar23._4_4_;
-          local_98._8_4_ = auVar13._8_4_ * auVar23._8_4_;
-          local_98._12_4_ = auVar13._12_4_ * auVar23._12_4_;
-          (**(code **)param_1->_padding_)(param_1,&local_a8,local_98);
-          _Var18._0_4_ = auVar20._0_4_ + local_a8.m128_f32[0];
-          _Var18._4_4_ = auVar20._4_4_ + local_a8.m128_f32[1];
-          _Var18._8_4_ = auVar20._8_4_ + local_a8.m128_f32[2];
-          _Var18._12_4_ = auVar20._12_4_ + local_a8.m128_f32[3];
-          iVar2 = this->m_numWeights * uVar1 + uVar7;
-          uVar7 = uVar7 + 1;
+          auVar19 = ZEXT1664((undefined1  [16])_Var17);
+          auVar10._0_4_ = (float)(int)(uVar6 + (int)auVar11._0_4_);
+          auVar10._4_12_ = auVar18._4_12_;
+          auVar12 = vshufps_avx(auVar10,auVar10,0);
+          auVar13._0_4_ = auVar12._0_4_ + g_vectorfConstants[0x15].m128_f32[0];
+          auVar13._4_4_ = auVar12._4_4_ + g_vectorfConstants[0x15].m128_f32[1];
+          auVar13._8_4_ = auVar12._8_4_ + g_vectorfConstants[0x15].m128_f32[2];
+          auVar13._12_4_ = auVar12._12_4_ + g_vectorfConstants[0x15].m128_f32[3];
+          auVar12 = vsubps_avx(auVar21._0_16_,auVar13);
+          local_98._0_4_ = auVar12._0_4_ * auVar22._0_4_;
+          local_98._4_4_ = auVar12._4_4_ * auVar22._4_4_;
+          local_98._8_4_ = auVar12._8_4_ * auVar22._8_4_;
+          local_98._12_4_ = auVar12._12_4_ * auVar22._12_4_;
+          (**(code **)filter->_padding_)(filter,&local_a8,local_98);
+          _Var17._0_4_ = auVar19._0_4_ + local_a8.m128_f32[0];
+          _Var17._4_4_ = auVar19._4_4_ + local_a8.m128_f32[1];
+          _Var17._8_4_ = auVar19._8_4_ + local_a8.m128_f32[2];
+          _Var17._12_4_ = auVar19._12_4_ + local_a8.m128_f32[3];
+          iVar2 = this->m_numWeights * uVar1 + uVar6;
+          uVar6 = uVar6 + 1;
           *(float *)(*(longlong *)&this->m_weights + (longlong)iVar2 * 4) = local_a8.m128_f32[0];
-          uVar8 = this->m_numWeights;
-        } while (uVar7 < uVar8);
+          uVar7 = this->m_numWeights;
+        } while (uVar6 < uVar7);
       }
-      auVar12 = vrcpps_avx((undefined1  [16])_Var18);
-      auVar15._0_4_ = _Var18.m128_f32[0] * auVar12._0_4_;
-      auVar15._4_4_ = _Var18.m128_f32[1] * auVar12._4_4_;
-      auVar15._8_4_ = _Var18.m128_f32[2] * auVar12._8_4_;
-      auVar15._12_4_ = _Var18.m128_f32[3] * auVar12._12_4_;
-      auVar13 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar15);
-      uVar7 = 0;
-      fVar16 = g_vectorfConstants[6].m128_f32[0];
-      if (uVar8 != 0) {
+      auVar11 = vrcpps_avx((undefined1  [16])_Var17);
+      auVar14._0_4_ = _Var17.m128_f32[0] * auVar11._0_4_;
+      auVar14._4_4_ = _Var17.m128_f32[1] * auVar11._4_4_;
+      auVar14._8_4_ = _Var17.m128_f32[2] * auVar11._8_4_;
+      auVar14._12_4_ = _Var17.m128_f32[3] * auVar11._12_4_;
+      auVar12 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar14);
+      uVar6 = 0;
+      fVar15 = g_vectorfConstants[6].m128_f32[0];
+      if (uVar7 != 0) {
         do {
-          iVar2 = this->m_numWeights * uVar1 + uVar7;
-          uVar7 = uVar7 + 1;
-          lVar6 = (longlong)iVar2;
-          *(float *)(*(longlong *)&this->m_weights + lVar6 * 4) =
-               auVar13._0_4_ * auVar12._0_4_ * fVar16 *
-               *(float *)(*(longlong *)&this->m_weights + lVar6 * 4);
-          uVar8 = this->m_numWeights;
-        } while (uVar7 < uVar8);
+          iVar2 = this->m_numWeights * uVar1 + uVar6;
+          uVar6 = uVar6 + 1;
+          lVar5 = (longlong)iVar2;
+          *(float *)(*(longlong *)&this->m_weights + lVar5 * 4) =
+               auVar12._0_4_ * auVar11._0_4_ * fVar15 *
+               *(float *)(*(longlong *)&this->m_weights + lVar5 * 4);
+          uVar7 = this->m_numWeights;
+        } while (uVar6 < uVar7);
       }
       uVar1 = uVar1 + 1;
-    } while (uVar1 < uVar5);
+    } while (uVar1 < uVar4);
   }
   return this;
 }

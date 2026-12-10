@@ -5,7 +5,7 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo>_>::
 _findEntry(hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo>_>
-           *this,int *param_1)
+           *this,int *item)
 
 {
   int iVar1;
@@ -14,7 +14,7 @@ _findEntry(hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::Tagfile
   ulonglong uVar4;
   int iVar5;
   
-  iVar1 = *param_1;
+  iVar1 = *item;
   pEVar2 = (this->m_index).m_entries;
   uVar3 = iVar1 * -0x61c8864f;
   uVar4 = (ulonglong)
@@ -49,7 +49,7 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 
 int __thiscall
 hkArrayView<hkReflect::Type_const_*>::indexOf<hkReflect::Type_const_*>
-          (hkArrayView<hkReflect::Type_const_*> *this,Type **param_1)
+          (hkArrayView<hkReflect::Type_const_*> *this,Type **needle)
 
 {
   Type **ppTVar1;
@@ -63,7 +63,7 @@ hkArrayView<hkReflect::Type_const_*>::indexOf<hkReflect::Type_const_*>
   if (0 < iVar4) {
     uVar3 = uVar2;
     do {
-      if (*ppTVar1 == *param_1) {
+      if (*ppTVar1 == *needle) {
         return (int)uVar3;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -77,28 +77,28 @@ hkArrayView<hkReflect::Type_const_*>::indexOf<hkReflect::Type_const_*>
 
 // 142B36590  readUintVle64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:93)
 
-ulong64 __cdecl `anonymous_namespace'::readUintVle64(ReadBufferView *param_1)
+ulong64 __cdecl `anonymous_namespace'::readUintVle64(ReadBufferView *reader)
 
 {
   ulong64 uVar1;
   void *pvVar2;
   int local_res8 [8];
   
-  if (param_1->m_cur != param_1->m_end) {
+  if (reader->m_cur != reader->m_end) {
     local_res8[0] = 0;
-    uVar1 = hkUintVle::read(param_1->m_cur,local_res8);
+    uVar1 = hkUintVle::read(reader->m_cur,local_res8);
     if (0 < local_res8[0]) {
-      pvVar2 = (void *)((longlong)local_res8[0] + (longlong)param_1->m_cur);
-      if (pvVar2 <= param_1->m_end) {
-        param_1->m_cur = pvVar2;
+      pvVar2 = (void *)((longlong)local_res8[0] + (longlong)reader->m_cur);
+      if (pvVar2 <= reader->m_end) {
+        reader->m_cur = pvVar2;
         return uVar1;
       }
-      param_1->m_cur = param_1->m_end;
-      (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 1;
+      reader->m_cur = reader->m_end;
+      (reader->m_status).m_flags.m_storage = (reader->m_status).m_flags.m_storage | 1;
       return uVar1;
     }
   }
-  (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 2;
+  (reader->m_status).m_flags.m_storage = (reader->m_status).m_flags.m_storage | 2;
   return 0;
 }
 
@@ -108,7 +108,7 @@ ulong64 __cdecl `anonymous_namespace'::readUintVle64(ReadBufferView *param_1)
 void __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo>_>::
 _remove(hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo>_>
-        *this,Entry *param_1)
+        *this,Entry *emptySlot)
 
 {
   int iVar1;
@@ -123,7 +123,7 @@ _remove(hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTyp
   longlong lVar9;
   ulonglong uVar10;
   
-  iVar1 = param_1->idx;
+  iVar1 = emptySlot->idx;
   iVar2 = *(int *)&(this->m_items).field_0x8;
   if (iVar1 != iVar2 + -1) {
     pEVar5 = _findEntry(this,(int *)((longlong)iVar2 * 0x20 + -0x20 + *(longlong *)&this->m_items));
@@ -153,17 +153,17 @@ _remove(hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTyp
   }
   pEVar3 = (this->m_index).m_entries;
   uVar10 = (ulonglong)(this->m_index).m_hashMod;
-  uVar6 = ((longlong)param_1 - (longlong)pEVar3 >> 3) + 1U & uVar10;
+  uVar6 = ((longlong)emptySlot - (longlong)pEVar3 >> 3) + 1U & uVar10;
   pEVar5 = pEVar3 + uVar6;
   iVar1 = pEVar3[uVar6].idx;
   while (-1 < iVar1) {
     uVar6 = (ulonglong)(this->m_index).m_hashMod;
-    if (((longlong)param_1 - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff)) >>
-         3 & uVar6) <
+    if (((longlong)emptySlot - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff))
+         >> 3 & uVar6) <
         ((longlong)pEVar5 - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff)) >>
          3 & uVar6)) {
-      *param_1 = *pEVar5;
-      param_1 = pEVar5;
+      *emptySlot = *pEVar5;
+      emptySlot = pEVar5;
     }
     pEVar3 = (this->m_index).m_entries;
     uVar10 = (ulonglong)(this->m_index).m_hashMod;
@@ -171,7 +171,7 @@ _remove(hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTyp
     pEVar5 = pEVar3 + uVar6;
     iVar1 = pEVar3[uVar6].idx;
   }
-  param_1->idx = -1;
+  emptySlot->idx = -1;
   return;
 }
 
@@ -180,123 +180,123 @@ _remove(hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTyp
 
 Iterator __thiscall
 hkHashMap<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo>::findOrInsertKey<int>
-          (hkHashMap<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo> *this,int *param_1,
-          RelocInfo *param_2)
+          (hkHashMap<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo> *this,int *key,
+          RelocInfo *def)
 
 {
   undefined1 *this_00;
   undefined8 *puVar1;
-  longlong *plVar2;
-  Reloc *pRVar3;
-  undefined8 uVar4;
-  uint uVar5;
-  hkMemoryAllocator *phVar6;
-  int iVar7;
-  ulonglong uVar8;
-  undefined8 *puVar9;
-  int iVar10;
-  longlong lVar11;
-  longlong lVar12;
-  uint *puVar13;
+  longlong *array;
+  Reloc *src;
+  undefined8 uVar2;
+  uint uVar3;
+  hkMemoryAllocator *phVar4;
+  int iVar5;
+  ulonglong uVar6;
+  undefined8 *puVar7;
+  int iVar8;
+  longlong lVar9;
+  longlong lVar10;
+  uint *puVar11;
   undefined8 *in_R9;
-  uint uVar14;
+  uint uVar12;
   
-  uVar14 = *(uint *)&this->field_0x18;
+  uVar12 = *(uint *)&this->field_0x18;
   this_00 = &this->field_0x10;
-  iVar10 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar14 * 2) < iVar10 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)this_00,iVar10);
-    uVar14 = *(uint *)&this->field_0x18;
+  iVar8 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar12 * 2) < iVar8 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)this_00,iVar8);
+    uVar12 = *(uint *)&this->field_0x18;
   }
-  iVar10 = *(int *)&param_2->m_placeholderType;
-  lVar11 = *(longlong *)this_00;
-  uVar5 = iVar10 * -0x61c8864f;
-  uVar5 = uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 | iVar10 * -0x4f000000;
-  uVar8 = (ulonglong)(uVar5 & uVar14);
-  puVar13 = (uint *)(lVar11 + uVar8 * 8);
-  iVar7 = *(int *)(lVar11 + 4 + uVar8 * 8);
-  if (-1 < iVar7) {
+  iVar8 = *(int *)&def->m_placeholderType;
+  lVar9 = *(longlong *)this_00;
+  uVar3 = iVar8 * -0x61c8864f;
+  uVar3 = uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | iVar8 * -0x4f000000;
+  uVar6 = (ulonglong)(uVar3 & uVar12);
+  puVar11 = (uint *)(lVar9 + uVar6 * 8);
+  iVar5 = *(int *)(lVar9 + 4 + uVar6 * 8);
+  if (-1 < iVar5) {
     do {
-      lVar12 = (longlong)puVar13 - lVar11 >> 3;
-      if (*(int *)((longlong)iVar7 * 0x20 + *(longlong *)this) == iVar10) {
-        *param_1 = iVar7;
+      lVar10 = (longlong)puVar11 - lVar9 >> 3;
+      if (*(int *)((longlong)iVar5 * 0x20 + *(longlong *)this) == iVar8) {
+        *key = iVar5;
         goto LAB_142b2ec31;
       }
-      uVar8 = (longlong)*(int *)&this->field_0x18 & lVar12 + 1U;
-      puVar13 = (uint *)(lVar11 + uVar8 * 8);
-      iVar7 = *(int *)(lVar11 + 4 + uVar8 * 8);
-    } while (-1 < iVar7);
+      uVar6 = (longlong)*(int *)&this->field_0x18 & lVar10 + 1U;
+      puVar11 = (uint *)(lVar9 + uVar6 * 8);
+      iVar5 = *(int *)(lVar9 + 4 + uVar6 * 8);
+    } while (-1 < iVar5);
   }
-  uVar14 = *(uint *)&this->field_0x8;
-  *puVar13 = uVar5;
-  puVar13[1] = uVar14;
-  phVar6 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&this->field_0x8;
-  if (uVar5 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar6,this,0x20);
-    uVar5 = *(uint *)&this->field_0x8;
+  uVar12 = *(uint *)&this->field_0x8;
+  *puVar11 = uVar3;
+  puVar11[1] = uVar12;
+  phVar4 = hkMemHeapAllocator();
+  uVar3 = *(uint *)&this->field_0x8;
+  if (uVar3 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar4,this,0x20);
+    uVar3 = *(uint *)&this->field_0x8;
   }
-  lVar11 = *(longlong *)this;
-  lVar12 = (longlong)(int)uVar5 * 0x20 + lVar11;
-  if (lVar12 != 0) {
-    *(undefined4 *)(lVar12 + 0x1c) = 0x80000000;
-    *(undefined8 *)(lVar12 + 0x10) = 0;
-    *(undefined4 *)(lVar12 + 0x18) = 0;
-    uVar5 = *(uint *)&this->field_0x8;
-    lVar11 = *(longlong *)this;
+  lVar9 = *(longlong *)this;
+  lVar10 = (longlong)(int)uVar3 * 0x20 + lVar9;
+  if (lVar10 != 0) {
+    *(undefined4 *)(lVar10 + 0x1c) = 0x80000000;
+    *(undefined8 *)(lVar10 + 0x10) = 0;
+    *(undefined4 *)(lVar10 + 0x18) = 0;
+    uVar3 = *(uint *)&this->field_0x8;
+    lVar9 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar5 + 1;
-  lVar12 = (longlong)(int)uVar5 * 0x20;
-  *(undefined4 *)(lVar12 + lVar11) = *(undefined4 *)&param_2->m_placeholderType;
-  plVar2 = (longlong *)(lVar12 + 0x10 + lVar11);
-  *(undefined8 *)(lVar12 + 8 + lVar11) = *in_R9;
-  iVar10 = *(int *)(in_R9 + 2);
-  pRVar3 = (Reloc *)in_R9[1];
-  phVar6 = hkMemHeapAllocator();
-  if ((int)(*(uint *)((longlong)plVar2 + 0xc) & 0x3fffffff) < iVar10) {
-    hkArrayUtil::_reserve(phVar6,plVar2,iVar10,0x10);
+  *(uint *)&this->field_0x8 = uVar3 + 1;
+  lVar10 = (longlong)(int)uVar3 * 0x20;
+  *(undefined4 *)(lVar10 + lVar9) = *(undefined4 *)&def->m_placeholderType;
+  array = (longlong *)(lVar10 + 0x10 + lVar9);
+  *(undefined8 *)(lVar10 + 8 + lVar9) = *in_R9;
+  iVar8 = *(int *)(in_R9 + 2);
+  src = (Reloc *)in_R9[1];
+  phVar4 = hkMemHeapAllocator();
+  if ((int)(*(uint *)((longlong)array + 0xc) & 0x3fffffff) < iVar8) {
+    hkArrayUtil::_reserve(phVar4,array,iVar8,0x10);
   }
-  iVar7 = iVar10;
-  if ((int)plVar2[1] < iVar10) {
-    iVar7 = (int)plVar2[1];
+  iVar5 = iVar8;
+  if ((int)array[1] < iVar8) {
+    iVar5 = (int)array[1];
   }
   hkArrayBase<hkSerialize::Detail::TagfileTypeRelocs::Reloc>::
-  copy<hkSerialize::Detail::TagfileTypeRelocs::Reloc>((Reloc *)*plVar2,pRVar3,iVar7);
-  puVar9 = (undefined8 *)(*plVar2 + (longlong)iVar7 * 0x10);
-  lVar11 = (longlong)(iVar10 - iVar7);
-  if (0 < iVar10 - iVar7) {
-    lVar12 = (longlong)iVar7 * 0x10 - (longlong)puVar9;
+  copy<hkSerialize::Detail::TagfileTypeRelocs::Reloc>((Reloc *)*array,src,iVar5);
+  puVar7 = (undefined8 *)(*array + (longlong)iVar5 * 0x10);
+  lVar9 = (longlong)(iVar8 - iVar5);
+  if (0 < iVar8 - iVar5) {
+    lVar10 = (longlong)iVar5 * 0x10 - (longlong)puVar7;
     do {
-      if (puVar9 != (undefined8 *)0x0) {
-        puVar1 = (undefined8 *)(lVar12 + (longlong)pRVar3 + (longlong)puVar9);
-        uVar4 = puVar1[1];
-        *puVar9 = *puVar1;
-        puVar9[1] = uVar4;
+      if (puVar7 != (undefined8 *)0x0) {
+        puVar1 = (undefined8 *)(lVar10 + (longlong)src + (longlong)puVar7);
+        uVar2 = puVar1[1];
+        *puVar7 = *puVar1;
+        puVar7[1] = uVar2;
       }
-      puVar9 = puVar9 + 2;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
+      puVar7 = puVar7 + 2;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
   }
-  *(int *)(plVar2 + 1) = iVar10;
-  lVar11 = *(longlong *)this_00;
-  *param_1 = uVar14;
-  lVar12 = (longlong)puVar13 - lVar11 >> 3;
+  *(int *)(array + 1) = iVar8;
+  lVar9 = *(longlong *)this_00;
+  *key = uVar12;
+  lVar10 = (longlong)puVar11 - lVar9 >> 3;
 LAB_142b2ec31:
-  param_1[1] = (int)lVar12;
-  return (Iterator)param_1;
+  key[1] = (int)lVar10;
+  return (Iterator)key;
 }
 
 
 // 142B30A00  readUintVle<unsigned_short>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:124)
 
-ushort __cdecl `anonymous_namespace'::readUintVle<unsigned_short>(ReadBufferView *param_1)
+ushort __cdecl `anonymous_namespace'::readUintVle<unsigned_short>(ReadBufferView *reader)
 
 {
   ulong64 uVar1;
   
-  uVar1 = readUintVle64(param_1);
+  uVar1 = readUintVle64(reader);
   if (0xffff < uVar1) {
-    (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 2;
+    (reader->m_status).m_flags.m_storage = (reader->m_status).m_flags.m_storage | 2;
   }
   return (ushort)uVar1;
 }
@@ -304,14 +304,14 @@ ushort __cdecl `anonymous_namespace'::readUintVle<unsigned_short>(ReadBufferView
 
 // 142B30A30  readUintVle<int>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:124)
 
-int __cdecl `anonymous_namespace'::readUintVle<int>(ReadBufferView *param_1)
+int __cdecl `anonymous_namespace'::readUintVle<int>(ReadBufferView *reader)
 
 {
   ulong64 uVar1;
   
-  uVar1 = readUintVle64(param_1);
+  uVar1 = readUintVle64(reader);
   if (0x7fffffff < uVar1) {
-    (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 2;
+    (reader->m_status).m_flags.m_storage = (reader->m_status).m_flags.m_storage | 2;
   }
   return (int)uVar1;
 }
@@ -319,14 +319,14 @@ int __cdecl `anonymous_namespace'::readUintVle<int>(ReadBufferView *param_1)
 
 // 142B30A60  readUintVle<unsigned_int>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:124)
 
-uint __cdecl `anonymous_namespace'::readUintVle<unsigned_int>(ReadBufferView *param_1)
+uint __cdecl `anonymous_namespace'::readUintVle<unsigned_int>(ReadBufferView *reader)
 
 {
   ulong64 uVar1;
   
-  uVar1 = readUintVle64(param_1);
+  uVar1 = readUintVle64(reader);
   if (0xffffffff < uVar1) {
-    (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 2;
+    (reader->m_status).m_flags.m_storage = (reader->m_status).m_flags.m_storage | 2;
   }
   return (uint)uVar1;
 }
@@ -334,28 +334,28 @@ uint __cdecl `anonymous_namespace'::readUintVle<unsigned_int>(ReadBufferView *pa
 
 // 142B30A90  readUintVle<unsigned___int64>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:124)
 
-ulong64 __cdecl `anonymous_namespace'::readUintVle<unsigned___int64>(ReadBufferView *param_1)
+ulong64 __cdecl `anonymous_namespace'::readUintVle<unsigned___int64>(ReadBufferView *reader)
 
 {
   ulong64 uVar1;
   void *pvVar2;
   int aiStackX_8 [8];
   
-  if (param_1->m_cur != param_1->m_end) {
+  if (reader->m_cur != reader->m_end) {
     aiStackX_8[0] = 0;
-    uVar1 = hkUintVle::read(param_1->m_cur,aiStackX_8);
+    uVar1 = hkUintVle::read(reader->m_cur,aiStackX_8);
     if (0 < aiStackX_8[0]) {
-      pvVar2 = (void *)((longlong)aiStackX_8[0] + (longlong)param_1->m_cur);
-      if (pvVar2 <= param_1->m_end) {
-        param_1->m_cur = pvVar2;
+      pvVar2 = (void *)((longlong)aiStackX_8[0] + (longlong)reader->m_cur);
+      if (pvVar2 <= reader->m_end) {
+        reader->m_cur = pvVar2;
         return uVar1;
       }
-      param_1->m_cur = param_1->m_end;
-      (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 1;
+      reader->m_cur = reader->m_end;
+      (reader->m_status).m_flags.m_storage = (reader->m_status).m_flags.m_storage | 1;
       return uVar1;
     }
   }
-  (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 2;
+  (reader->m_status).m_flags.m_storage = (reader->m_status).m_flags.m_storage | 2;
   return 0;
 }
 
@@ -380,7 +380,7 @@ ReflectionOf<hkArray<unsigned___int64,hkContainerHeapAllocator>_>::typeRegNode__
 
 void __cdecl
 hkArrayBase<hkSerialize::Detail::TagfileTypeRelocs::Reloc>::
-copy<hkSerialize::Detail::TagfileTypeRelocs::Reloc>(Reloc *param_1,Reloc *param_2,int param_3)
+copy<hkSerialize::Detail::TagfileTypeRelocs::Reloc>(Reloc *dst,Reloc *src,int n)
 
 {
   undefined8 *puVar1;
@@ -388,15 +388,15 @@ copy<hkSerialize::Detail::TagfileTypeRelocs::Reloc>(Reloc *param_1,Reloc *param_
   longlong lVar3;
   longlong lVar4;
   
-  lVar3 = (longlong)param_3;
-  if (0 < param_3) {
-    lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar3 = (longlong)n;
+  if (0 < n) {
+    lVar4 = (longlong)src - (longlong)dst;
     do {
-      puVar1 = (undefined8 *)(lVar4 + (longlong)param_1);
+      puVar1 = (undefined8 *)(lVar4 + (longlong)dst);
       pTVar2 = (Type *)puVar1[1];
-      param_1->m_target = (Type **)*puVar1;
-      param_1->m_ownerType = pTVar2;
-      param_1 = param_1 + 1;
+      dst->m_target = (Type **)*puVar1;
+      dst->m_ownerType = pTVar2;
+      dst = dst + 1;
       lVar3 = lVar3 + -1;
     } while (lVar3 != 0);
   }
@@ -409,49 +409,49 @@ copy<hkSerialize::Detail::TagfileTypeRelocs::Reloc>(Reloc *param_1,Reloc *param_
 
 hkResult __cdecl
 `anonymous_namespace'::readInto
-          (ReadBufferView *param_1,HffStreamReader *param_2,hkMemoryAllocator *param_3)
+          (ReadBufferView *rb,HffStreamReader *reader,hkMemoryAllocator *allocator)
 
 {
   ReadBuffer *this;
-  void *pvVar1;
-  void *pvVar2;
-  long64 lVar3;
-  Message *pMVar4;
-  longlong lVar5;
+  void *src;
+  void *buf;
+  long64 lVar1;
+  Message *pMVar2;
+  longlong n;
   Message local_48;
   
-  lVar5 = (ulonglong)
-          (*(uint *)(*(longlong *)&param_2->field_0x10 + -0x14 +
-                    (longlong)*(int *)&param_2->field_0x18 * 0x18) & 0x3fffffff) - 8;
-  pvVar2 = (void *)(**(code **)((longlong)*param_3 + 8))(param_3,(int)lVar5 + 8);
-  this = *(ReadBuffer **)param_2;
-  pvVar1 = (this->m_state).m_cur;
-  if ((longlong)(this->m_state).m_end - (longlong)pvVar1 < lVar5) {
-    lVar3 = hkIo::ReadBuffer::implRead(this,pvVar2,lVar5);
-    if (lVar3 != lVar5) {
+  n = (ulonglong)
+      (*(uint *)(*(longlong *)&reader->field_0x10 + -0x14 +
+                (longlong)*(int *)&reader->field_0x18 * 0x18) & 0x3fffffff) - 8;
+  buf = (void *)(**(code **)((longlong)*allocator + 8))(allocator,(int)n + 8);
+  this = *(ReadBuffer **)reader;
+  src = (this->m_state).m_cur;
+  if ((longlong)(this->m_state).m_end - (longlong)src < n) {
+    lVar1 = hkIo::ReadBuffer::implRead(this,buf,n);
+    if (lVar1 != n) {
       if ((char)::s_debugLog._padding_ == '\0') {
-        *(byte *)(*(longlong *)param_2 + 0x20) = *(byte *)(*(longlong *)param_2 + 0x20) | 2;
+        *(byte *)(*(longlong *)reader + 0x20) = *(byte *)(*(longlong *)reader + 0x20) | 2;
         return (hkResult)-0x7ffbfe00;
       }
       hkLog::Message::Message(&local_48,(Origin *)&::s_debugLog,Error);
-      pMVar4 = hkLog::Message::setText
+      pMVar2 = hkLog::Message::setText
                          (&local_48,"Invalid section size",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar4->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar4->m_locLine = 0x9b;
-      pMVar4->m_locColumn = 0;
+      pMVar2->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar2->m_locLine = 0x9b;
+      pMVar2->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_48);
     }
   }
   else {
-    hkMemUtil::memCpy(pvVar2,pvVar1,lVar5);
-    (this->m_state).m_cur = (void *)((longlong)(this->m_state).m_cur + lVar5);
+    hkMemUtil::memCpy(buf,src,n);
+    (this->m_state).m_cur = (void *)((longlong)(this->m_state).m_cur + n);
   }
-  (param_1->m_status).m_flags.m_storage = '\0';
-  param_1->m_end = (void *)((longlong)pvVar2 + lVar5);
-  param_1->m_cur = pvVar2;
-  param_1->m_start = pvVar2;
+  (rb->m_status).m_flags.m_storage = '\0';
+  rb->m_end = (void *)((longlong)buf + n);
+  rb->m_cur = buf;
+  rb->m_start = buf;
   return (hkResult)0;
 }
 
@@ -460,19 +460,19 @@ hkResult __cdecl
 
 hkResult __cdecl
 `anonymous_namespace'::readInto
-          (ReadBufferView *param_1,ReadBufferView *param_2,hkMemoryAllocator *param_3)
+          (ReadBufferView *rb,ReadBufferView *sourceRb,hkMemoryAllocator *allocator)
 
 {
-  void *pvVar1;
-  longlong lVar2;
+  void *dst;
+  longlong nbytes;
   
-  lVar2 = (longlong)param_2->m_end - (longlong)param_2->m_cur;
-  pvVar1 = (void *)(**(code **)((longlong)*param_3 + 8))(param_3,(int)lVar2 + 8);
-  hkMemUtil::memCpy(pvVar1,param_2->m_start,lVar2);
-  param_1->m_cur = pvVar1;
-  param_1->m_start = pvVar1;
-  param_1->m_end = (void *)((longlong)pvVar1 + lVar2);
-  (param_1->m_status).m_flags.m_storage = '\0';
+  nbytes = (longlong)sourceRb->m_end - (longlong)sourceRb->m_cur;
+  dst = (void *)(**(code **)((longlong)*allocator + 8))(allocator,(int)nbytes + 8);
+  hkMemUtil::memCpy(dst,sourceRb->m_start,nbytes);
+  rb->m_cur = dst;
+  rb->m_start = dst;
+  rb->m_end = (void *)((longlong)dst + nbytes);
+  (rb->m_status).m_flags.m_storage = '\0';
   return (hkResult)0;
 }
 
@@ -481,7 +481,7 @@ hkResult __cdecl
 
 uint __thiscall
 hkSerialize::HffReaderBase<hkIo::ReadBuffer_&>::enter
-          (HffReaderBase<hkIo::ReadBuffer_&> *this,uint param_1)
+          (HffReaderBase<hkIo::ReadBuffer_&> *this,uint ident)
 
 {
   ReadBufferStatus *pRVar1;
@@ -490,17 +490,17 @@ hkSerialize::HffReaderBase<hkIo::ReadBuffer_&>::enter
   uint *puVar4;
   uint uVar5;
   longlong lVar6;
-  hkMemoryAllocator *phVar7;
-  void *pvVar8;
+  hkMemoryAllocator *mem;
+  void *pvVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  ulonglong uVar10;
   
   pRVar3 = this->m_buf;
-  pvVar8 = (pRVar3->m_state).m_cur;
-  if (((pRVar3->m_state).m_offsetAtStart - (longlong)(pRVar3->m_state).m_start) + (longlong)pvVar8 <
+  pvVar7 = (pRVar3->m_state).m_cur;
+  if (((pRVar3->m_state).m_offsetAtStart - (longlong)(pRVar3->m_state).m_start) + (longlong)pvVar7 <
       this->m_scopeEnd) {
-    lVar6 = (longlong)(pRVar3->m_state).m_end - (longlong)pvVar8;
+    lVar6 = (longlong)(pRVar3->m_state).m_end - (longlong)pvVar7;
     if (lVar6 < 8) {
       if ((pRVar3->m_impl).m_object != (ReadBufferImpl *)0x0) {
         lVar6 = hkIo::ReadBuffer::implPrefetch(pRVar3,8);
@@ -511,50 +511,50 @@ hkSerialize::HffReaderBase<hkIo::ReadBuffer_&>::enter
     }
     pRVar3 = this->m_buf;
     puVar4 = (pRVar3->m_state).m_cur;
-    uVar10 = puVar4[1];
-    uVar10 = uVar10 >> 0x18 | (uVar10 & 0xff0000) >> 8 | (uVar10 & 0xff00) << 8 | uVar10 << 0x18;
-    if (uVar10 == 0) {
+    uVar9 = puVar4[1];
+    uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | uVar9 << 0x18;
+    if (uVar9 == 0) {
       pRVar1 = &(pRVar3->m_state).m_status;
       (pRVar1->m_flags).m_storage = (pRVar1->m_flags).m_storage | 2;
       return 1;
     }
-    if ((param_1 == 0) || (param_1 == uVar10)) {
+    if ((ident == 0) || (ident == uVar9)) {
       uVar2 = *puVar4;
       lVar6 = ((pRVar3->m_state).m_offsetAtStart - (longlong)(pRVar3->m_state).m_start) +
               (longlong)puVar4;
       uVar5 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8;
       uVar2 = uVar2 << 0x18;
-      uVar11 = (ulonglong)(uVar5 | uVar2 & 0x3fffffff) + lVar6;
-      if (((ulonglong)this->m_scopeEnd < uVar11) || ((uVar5 | uVar2 & 0x3fffffff) < 8)) {
+      uVar10 = (ulonglong)(uVar5 | uVar2 & 0x3fffffff) + lVar6;
+      if (((ulonglong)this->m_scopeEnd < uVar10) || ((uVar5 | uVar2 & 0x3fffffff) < 8)) {
         pRVar1 = &(pRVar3->m_state).m_status;
         (pRVar1->m_flags).m_storage = (pRVar1->m_flags).m_storage | 2;
-        uVar10 = 1;
+        uVar9 = 1;
       }
       else {
-        phVar7 = hkMemHeapAllocator();
-        uVar9 = (uint)(this->m_scopes)._padding_;
-        if (uVar9 == (*(uint *)((longlong)&(this->m_scopes)._padding_ + 4) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar7,&this->m_scopes,0x18);
-          uVar9 = (uint)(this->m_scopes)._padding_;
+        mem = hkMemHeapAllocator();
+        uVar8 = (uint)(this->m_scopes)._padding_;
+        if (uVar8 == (*(uint *)((longlong)&(this->m_scopes)._padding_ + 4) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,&this->m_scopes,0x18);
+          uVar8 = (uint)(this->m_scopes)._padding_;
         }
-        puVar4 = (uint *)((this->m_scopes)._padding_ + (longlong)(int)uVar9 * 0x18);
-        *(uint *)&(this->m_scopes)._padding_ = uVar9 + 1;
+        puVar4 = (uint *)((this->m_scopes)._padding_ + (longlong)(int)uVar8 * 0x18);
+        *(uint *)&(this->m_scopes)._padding_ = uVar8 + 1;
         puVar4[2] = (uint)lVar6;
         puVar4[1] = uVar5 | uVar2;
-        *puVar4 = uVar10;
+        *puVar4 = uVar9;
         *(long64 *)(puVar4 + 4) = this->m_scopeEnd;
         pRVar3 = this->m_buf;
-        this->m_scopeEnd = uVar11;
-        pvVar8 = (void *)((longlong)(pRVar3->m_state).m_cur + 8);
-        if ((pRVar3->m_state).m_end < pvVar8) {
+        this->m_scopeEnd = uVar10;
+        pvVar7 = (void *)((longlong)(pRVar3->m_state).m_cur + 8);
+        if ((pRVar3->m_state).m_end < pvVar7) {
           hkIo::ReadBuffer::implSkip(pRVar3,8);
         }
         else {
-          (pRVar3->m_state).m_cur = pvVar8;
+          (pRVar3->m_state).m_cur = pvVar7;
         }
-        uVar10 = *puVar4;
+        uVar9 = *puVar4;
       }
-      return uVar10;
+      return uVar9;
     }
   }
   return 0;
@@ -565,7 +565,7 @@ hkSerialize::HffReaderBase<hkIo::ReadBuffer_&>::enter
 
 uint __thiscall
 hkSerialize::HffReaderBase<hkIo::ReadBufferView>::enter
-          (HffReaderBase<hkIo::ReadBufferView> *this,uint param_1)
+          (HffReaderBase<hkIo::ReadBufferView> *this,uint ident)
 
 {
   ReadBufferStatus *pRVar1;
@@ -573,61 +573,61 @@ hkSerialize::HffReaderBase<hkIo::ReadBufferView>::enter
   uint *puVar3;
   void *pvVar4;
   uint uVar5;
-  hkMemoryAllocator *phVar6;
-  void *pvVar7;
-  ulonglong uVar8;
-  longlong lVar9;
+  hkMemoryAllocator *mem;
+  void *pvVar6;
+  ulonglong uVar7;
+  longlong lVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
   
   puVar3 = (this->m_buf).m_cur;
-  lVar9 = (longlong)puVar3 - (longlong)(this->m_buf).m_start;
-  if (this->m_scopeEnd <= lVar9) {
+  lVar8 = (longlong)puVar3 - (longlong)(this->m_buf).m_start;
+  if (this->m_scopeEnd <= lVar8) {
     return 0;
   }
   if (7 < (longlong)(this->m_buf).m_end - (longlong)puVar3) {
-    uVar10 = puVar3[1];
-    uVar10 = uVar10 >> 0x18 | (uVar10 & 0xff0000) >> 8 | (uVar10 & 0xff00) << 8 | uVar10 << 0x18;
-    if (uVar10 != 0) {
-      if ((param_1 != 0) && (param_1 != uVar10)) {
+    uVar9 = puVar3[1];
+    uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | uVar9 << 0x18;
+    if (uVar9 != 0) {
+      if ((ident != 0) && (ident != uVar9)) {
         return 0;
       }
       uVar2 = *puVar3;
       uVar5 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8;
       uVar2 = uVar2 << 0x18;
-      uVar8 = (ulonglong)(uVar5 | uVar2 & 0x3fffffff) + lVar9;
-      if (((ulonglong)this->m_scopeEnd < uVar8) || ((uVar5 | uVar2 & 0x3fffffff) < 8)) {
+      uVar7 = (ulonglong)(uVar5 | uVar2 & 0x3fffffff) + lVar8;
+      if (((ulonglong)this->m_scopeEnd < uVar7) || ((uVar5 | uVar2 & 0x3fffffff) < 8)) {
         pRVar1 = &(this->m_buf).m_status;
         (pRVar1->m_flags).m_storage = (pRVar1->m_flags).m_storage | 2;
-        uVar10 = 1;
+        uVar9 = 1;
       }
       else {
-        phVar6 = hkMemHeapAllocator();
-        uVar11 = (uint)(this->m_scopes)._padding_;
-        if (uVar11 == (*(uint *)((longlong)&(this->m_scopes)._padding_ + 4) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar6,&this->m_scopes,0x18);
-          uVar11 = (uint)(this->m_scopes)._padding_;
+        mem = hkMemHeapAllocator();
+        uVar10 = (uint)(this->m_scopes)._padding_;
+        if (uVar10 == (*(uint *)((longlong)&(this->m_scopes)._padding_ + 4) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,&this->m_scopes,0x18);
+          uVar10 = (uint)(this->m_scopes)._padding_;
         }
-        puVar3 = (uint *)((this->m_scopes)._padding_ + (longlong)(int)uVar11 * 0x18);
-        *(uint *)&(this->m_scopes)._padding_ = uVar11 + 1;
-        puVar3[2] = (uint)lVar9;
+        puVar3 = (uint *)((this->m_scopes)._padding_ + (longlong)(int)uVar10 * 0x18);
+        *(uint *)&(this->m_scopes)._padding_ = uVar10 + 1;
+        puVar3[2] = (uint)lVar8;
         puVar3[1] = uVar5 | uVar2;
-        *puVar3 = uVar10;
+        *puVar3 = uVar9;
         *(long64 *)(puVar3 + 4) = this->m_scopeEnd;
-        this->m_scopeEnd = uVar8;
+        this->m_scopeEnd = uVar7;
         pvVar4 = (this->m_buf).m_end;
-        pvVar7 = (void *)((longlong)(this->m_buf).m_cur + 8);
-        if (pvVar4 < pvVar7) {
+        pvVar6 = (void *)((longlong)(this->m_buf).m_cur + 8);
+        if (pvVar4 < pvVar6) {
           (this->m_buf).m_cur = pvVar4;
           pRVar1 = &(this->m_buf).m_status;
           (pRVar1->m_flags).m_storage = (pRVar1->m_flags).m_storage | 1;
         }
         else {
-          (this->m_buf).m_cur = pvVar7;
+          (this->m_buf).m_cur = pvVar6;
         }
-        uVar10 = *puVar3;
+        uVar9 = *puVar3;
       }
-      return uVar10;
+      return uVar9;
     }
     pRVar1 = &(this->m_buf).m_status;
     (pRVar1->m_flags).m_storage = (pRVar1->m_flags).m_storage | 2;
@@ -641,7 +641,7 @@ hkSerialize::HffReaderBase<hkIo::ReadBufferView>::enter
 
 TempReadBuffer * __thiscall
 _anon_06EDCB02::TempReadBuffer::TempReadBuffer
-          (TempReadBuffer *this,HffStreamReader *param_1,hkResult *param_2,bool param_3)
+          (TempReadBuffer *this,HffStreamReader *hff,hkResult *status,bool pad)
 
 {
   ReadBuffer *this_00;
@@ -655,13 +655,13 @@ _anon_06EDCB02::TempReadBuffer::TempReadBuffer
   this->_padding_ = 0;
   this->_padding_ = 0;
   *(undefined1 *)&this->_padding_ = 0;
-  this_00 = *(ReadBuffer **)param_1;
+  this_00 = *(ReadBuffer **)hff;
   this->m_rb = this_00;
   lVar4 = (ulonglong)
-          (*(uint *)(*(longlong *)&param_1->field_0x10 + -0x14 +
-                    (longlong)*(int *)&param_1->field_0x18 * 0x18) & 0x3fffffff) - 8;
+          (*(uint *)(*(longlong *)&hff->field_0x10 + -0x14 +
+                    (longlong)*(int *)&hff->field_0x18 * 0x18) & 0x3fffffff) - 8;
   this->m_size = lVar4;
-  lVar4 = lVar4 + (ulonglong)param_3 * 8;
+  lVar4 = lVar4 + (ulonglong)pad * 8;
   lVar2 = (longlong)(this_00->m_state).m_end - (longlong)(this_00->m_state).m_cur;
   if (lVar2 < lVar4) {
     if ((this_00->m_impl).m_object != (ReadBufferImpl *)0x0) {
@@ -669,7 +669,7 @@ _anon_06EDCB02::TempReadBuffer::TempReadBuffer
     }
     if (lVar2 < lVar4) {
       if ((byte)::s_debugLog._padding_ < 2) {
-        param_2->m_code = -0x7ffbfe00;
+        status->m_code = -0x7ffbfe00;
         return this;
       }
       hkLog::Message::Message(&local_58,(Origin *)&::s_debugLog,Warning);
@@ -696,18 +696,17 @@ _anon_06EDCB02::TempReadBuffer::TempReadBuffer
 
 HandlerEntry * __cdecl
 `anonymous_namespace'::findEntry<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_>
-          (uint param_1,
-          hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_> *param_2)
+          (uint ident,hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_> *table)
 
 {
   HandlerEntry *pHVar1;
   
-  pHVar1 = param_2->m_begin;
+  pHVar1 = table->m_begin;
   while( true ) {
-    if (pHVar1 == param_2->m_end) {
+    if (pHVar1 == table->m_end) {
       return (HandlerEntry *)0x0;
     }
-    if (pHVar1->m_ident == param_1) break;
+    if (pHVar1->m_ident == ident) break;
     pHVar1 = pHVar1 + 1;
   }
   return pHVar1;
@@ -720,16 +719,16 @@ HandlerEntry * __cdecl
 
 void __thiscall
 hkSerialize::Detail::TagfileTypeRelocs::addFallbackType
-          (TagfileTypeRelocs *this,int param_1,Type *param_2)
+          (TagfileTypeRelocs *this,int typeId,Type *fallbackType)
 
 {
   int local_res8 [2];
   int local_res10;
   
-  local_res10 = param_1;
+  local_res10 = typeId;
   hkHashMap<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo>::findOrInsertKey<int>
             (&this->m_typeRelocs,local_res8,(RelocInfo *)&local_res10);
-  *(Type **)((longlong)local_res8[0] * 0x20 + 8 + *(longlong *)&this->m_typeRelocs) = param_2;
+  *(Type **)((longlong)local_res8[0] * 0x20 + 8 + *(longlong *)&this->m_typeRelocs) = fallbackType;
   hkMemHeapAllocator();
   return;
 }
@@ -739,46 +738,46 @@ hkSerialize::Detail::TagfileTypeRelocs::addFallbackType
 
 void __thiscall
 hkSerialize::Detail::TagfileTypeRelocs::applyRelocation
-          (TagfileTypeRelocs *this,Type *param_1,Type **param_2,int param_3,
-          hkArrayView<hkReflect::Type_const_*> *param_4)
+          (TagfileTypeRelocs *this,Type *ownerType,Type **addr,int id,
+          hkArrayView<hkReflect::Type_const_*> *types)
 
 {
   longlong lVar1;
   Type *pTVar2;
   Entry *pEVar3;
-  hkMemoryAllocator *phVar4;
-  undefined8 *puVar5;
-  int iVar6;
-  uint uVar7;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar4;
+  int iVar5;
+  uint uVar6;
   int local_res20 [2];
   
-  if ((param_3 < (int)((longlong)param_4->m_end - (longlong)param_4->m_begin >> 3)) &&
-     (pTVar2 = param_4->m_begin[param_3], pTVar2 != (Type *)0x0)) {
-    *param_2 = pTVar2;
+  if ((id < (int)((longlong)types->m_end - (longlong)types->m_begin >> 3)) &&
+     (pTVar2 = types->m_begin[id], pTVar2 != (Type *)0x0)) {
+    *addr = pTVar2;
     return;
   }
-  local_res20[0] = param_3;
+  local_res20[0] = id;
   pEVar3 = hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo>_>
            ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo>_>
                          *)this,local_res20);
   if (pEVar3 == (Entry *)0x0) {
-    iVar6 = -1;
+    iVar5 = -1;
   }
   else {
-    iVar6 = pEVar3->idx;
+    iVar5 = pEVar3->idx;
   }
-  lVar1 = (longlong)iVar6 * 0x20 + *(longlong *)&this->m_typeRelocs;
-  *param_2 = *(Type **)((longlong)iVar6 * 0x20 + 8 + *(longlong *)&this->m_typeRelocs);
-  phVar4 = hkMemHeapAllocator();
-  uVar7 = *(uint *)(lVar1 + 0x18);
-  if (uVar7 == (*(uint *)(lVar1 + 0x1c) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,(longlong *)(lVar1 + 0x10),0x10);
-    uVar7 = *(uint *)(lVar1 + 0x18);
+  lVar1 = (longlong)iVar5 * 0x20 + *(longlong *)&this->m_typeRelocs;
+  *addr = *(Type **)((longlong)iVar5 * 0x20 + 8 + *(longlong *)&this->m_typeRelocs);
+  mem = hkMemHeapAllocator();
+  uVar6 = *(uint *)(lVar1 + 0x18);
+  if (uVar6 == (*(uint *)(lVar1 + 0x1c) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,(longlong *)(lVar1 + 0x10),0x10);
+    uVar6 = *(uint *)(lVar1 + 0x18);
   }
-  *(uint *)(lVar1 + 0x18) = uVar7 + 1;
-  puVar5 = (undefined8 *)((longlong)(int)uVar7 * 0x10 + *(longlong *)(lVar1 + 0x10));
-  puVar5[1] = param_1;
-  *puVar5 = param_2;
+  *(uint *)(lVar1 + 0x18) = uVar6 + 1;
+  puVar4 = (undefined8 *)((longlong)(int)uVar6 * 0x10 + *(longlong *)(lVar1 + 0x10));
+  puVar4[1] = ownerType;
+  *puVar4 = addr;
   return;
 }
 
@@ -786,7 +785,7 @@ hkSerialize::Detail::TagfileTypeRelocs::applyRelocation
 // 142B36670  resolve  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:345)
 
 void __thiscall
-hkSerialize::Detail::TagfileTypeRelocs::resolve(TagfileTypeRelocs *this,int param_1,Type *param_2)
+hkSerialize::Detail::TagfileTypeRelocs::resolve(TagfileTypeRelocs *this,int id,Type *type)
 
 {
   int iVar1;
@@ -798,7 +797,7 @@ hkSerialize::Detail::TagfileTypeRelocs::resolve(TagfileTypeRelocs *this,int para
   longlong lVar7;
   int local_res10 [6];
   
-  local_res10[0] = param_1;
+  local_res10[0] = id;
   pEVar3 = hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo>_>
            ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Detail::TagfileTypeRelocs::RelocInfo>_>
                          *)this,local_res10);
@@ -810,7 +809,7 @@ hkSerialize::Detail::TagfileTypeRelocs::resolve(TagfileTypeRelocs *this,int para
       puVar4 = *(undefined8 **)(lVar7 + 0x10 + *(longlong *)&this->m_typeRelocs);
       puVar6 = puVar4 + (longlong)*(int *)(lVar7 + 0x18 + *(longlong *)&this->m_typeRelocs) * 2;
       for (; puVar4 != puVar6; puVar4 = puVar4 + 2) {
-        *(Type **)*puVar4 = param_2;
+        *(Type **)*puVar4 = type;
       }
       uVar5 = (uint)((longlong)pEVar3 - lVar2 >> 3);
       if ((*(uint *)&(this->m_typeRelocs).field_0x18 < uVar5) ||
@@ -834,8 +833,8 @@ hkSerialize::Detail::TagfileTypeRelocs::resolve(TagfileTypeRelocs *this,int para
 
 void __thiscall
 hkSerialize::Detail::TagfileTypeRelocs::flatten
-          (TagfileTypeRelocs *this,Type *param_1,TypeRelocs *param_2,
-          hkArrayView<hkReflect::Type_const_*> *param_3)
+          (TagfileTypeRelocs *this,Type *type,TypeRelocs *relocs,
+          hkArrayView<hkReflect::Type_const_*> *types)
 
 {
   short *psVar1;
@@ -850,33 +849,33 @@ hkSerialize::Detail::TagfileTypeRelocs::flatten
   hkArrayView<hkReflect::Type_const_*> local_38;
   Type **ppTVar7;
   
-  if (0 < param_2->m_parent) {
-    local_38.m_begin = param_3->m_begin;
-    local_38.m_end = param_3->m_end;
-    applyRelocation(this,param_1,&param_1->m_parent,param_2->m_parent,&local_38);
+  if (0 < relocs->m_parent) {
+    local_38.m_begin = types->m_begin;
+    local_38.m_end = types->m_end;
+    applyRelocation(this,type,&type->m_parent,relocs->m_parent,&local_38);
   }
-  iVar8 = param_2->m_subType;
+  iVar8 = relocs->m_subType;
   ppTVar7 = (Type **)0x0;
   if (0 < iVar8) {
-    local_38.m_begin = param_3->m_begin;
-    local_38.m_end = param_3->m_end;
+    local_38.m_begin = types->m_begin;
+    local_38.m_end = types->m_end;
     ppTVar2 = ppTVar7;
-    if ((param_1->m_optional & 2) != 0) {
-      ppTVar2 = (Type **)hkReflect::Type::addressLocalUnchecked(param_1,SUBTYPE);
-      iVar8 = param_2->m_subType;
+    if ((type->m_optional & 2) != 0) {
+      ppTVar2 = (Type **)hkReflect::Type::addressLocalUnchecked(type,SUBTYPE);
+      iVar8 = relocs->m_subType;
     }
-    applyRelocation(this,param_1,ppTVar2,iVar8,&local_38);
+    applyRelocation(this,type,ppTVar2,iVar8,&local_38);
   }
-  if ((((((uint)param_1->m_optional >> 0x1a & 1) != 0) &&
-       (puVar3 = hkReflect::Type::addressLocalUnchecked(param_1,DECLS), puVar3 != (ulong64 *)0x0))
-      && (psVar1 = (short *)*puVar3, psVar1 != (short *)0x0)) &&
+  if ((((((uint)type->m_optional >> 0x1a & 1) != 0) &&
+       (puVar3 = hkReflect::Type::addressLocalUnchecked(type,DECLS), puVar3 != (ulong64 *)0x0)) &&
+      (psVar1 = (short *)*puVar3, psVar1 != (short *)0x0)) &&
      (ppTVar2 = ppTVar7, ppTVar9 = ppTVar7, 0 < *psVar1)) {
     do {
-      local_38.m_begin = param_3->m_begin;
-      local_38.m_end = param_3->m_end;
-      applyRelocation(this,param_1,
+      local_38.m_begin = types->m_begin;
+      local_38.m_end = types->m_end;
+      applyRelocation(this,type,
                       (Type **)(*(longlong *)((longlong)(ppTVar9 + 1) + (longlong)psVar1) + 8),
-                      *(int *)((param_2->m_fields)._padding_ + (longlong)ppTVar2),&local_38);
+                      *(int *)((relocs->m_fields)._padding_ + (longlong)ppTVar2),&local_38);
       uVar6 = (int)ppTVar7 + 1;
       ppTVar7 = (Type **)(ulonglong)uVar6;
       ppTVar2 = (Type **)((longlong)ppTVar2 + 4);
@@ -884,27 +883,27 @@ hkSerialize::Detail::TagfileTypeRelocs::flatten
     } while ((int)uVar6 < (int)*psVar1);
   }
   puVar3 = (ulong64 *)0x0;
-  if (((int)(param_2->m_template)._padding_ != 0) &&
-     (pTVar4 = hkReflect::Type::getTemplate(param_1), puVar5 = puVar3, puVar10 = puVar3,
-     0 < (int)(param_2->m_template)._padding_)) {
+  if (((int)(relocs->m_template)._padding_ != 0) &&
+     (pTVar4 = hkReflect::Type::getTemplate(type), puVar5 = puVar3, puVar10 = puVar3,
+     0 < (int)(relocs->m_template)._padding_)) {
     do {
       if (*(char *)pTVar4[1].m_numParams == 't') {
-        local_38.m_begin = param_3->m_begin;
-        local_38.m_end = param_3->m_end;
-        applyRelocation(this,param_1,&pTVar4[1].m_undecoratedType,
-                        *(int *)((param_2->m_template)._padding_ + (longlong)puVar10),&local_38);
+        local_38.m_begin = types->m_begin;
+        local_38.m_end = types->m_end;
+        applyRelocation(this,type,&pTVar4[1].m_undecoratedType,
+                        *(int *)((relocs->m_template)._padding_ + (longlong)puVar10),&local_38);
         puVar5 = (ulong64 *)(ulonglong)((int)puVar5 + 1);
         puVar10 = (ulong64 *)((longlong)puVar10 + 4);
       }
       pTVar4 = pTVar4 + 1;
-    } while ((int)puVar5 < (int)(param_2->m_template)._padding_);
+    } while ((int)puVar5 < (int)(relocs->m_template)._padding_);
   }
-  iVar8 = (int)(param_2->m_interfaces)._padding_;
+  iVar8 = (int)(relocs->m_interfaces)._padding_;
   if (iVar8 != 0) {
     puVar5 = puVar3;
-    if (((uint)param_1->m_optional >> 0x11 & 1) != 0) {
-      puVar5 = hkReflect::Type::addressLocalUnchecked(param_1,INTERFACES);
-      iVar8 = (int)(param_2->m_interfaces)._padding_;
+    if (((uint)type->m_optional >> 0x11 & 1) != 0) {
+      puVar5 = hkReflect::Type::addressLocalUnchecked(type,INTERFACES);
+      iVar8 = (int)(relocs->m_interfaces)._padding_;
     }
     puVar10 = puVar3;
     if (puVar5 != (ulong64 *)0x0) {
@@ -913,14 +912,14 @@ hkSerialize::Detail::TagfileTypeRelocs::flatten
     puVar5 = puVar3;
     if (0 < iVar8) {
       do {
-        local_38.m_begin = param_3->m_begin;
-        local_38.m_end = param_3->m_end;
-        applyRelocation(this,param_1,(Type **)(puVar10 + (longlong)(int)puVar3 * 2 + 1),
-                        *(int *)((longlong)puVar5 + (param_2->m_interfaces)._padding_),&local_38);
+        local_38.m_begin = types->m_begin;
+        local_38.m_end = types->m_end;
+        applyRelocation(this,type,(Type **)(puVar10 + (longlong)(int)puVar3 * 2 + 1),
+                        *(int *)((longlong)puVar5 + (relocs->m_interfaces)._padding_),&local_38);
         uVar6 = (int)puVar3 + 1;
         puVar3 = (ulong64 *)(ulonglong)uVar6;
         puVar5 = (ulong64 *)((longlong)puVar5 + 4);
-      } while ((int)uVar6 < (int)(param_2->m_interfaces)._padding_);
+      } while ((int)uVar6 < (int)(relocs->m_interfaces)._padding_);
     }
   }
   return;
@@ -989,130 +988,129 @@ hkSerialize::Detail::TagfileBundle::getContents(TagfileBundle *this,Var *__retur
 
 int __thiscall
 hkSerialize::Detail::TagfileBundle::getItems
-          (TagfileBundle *this,hkArray<hkSerialize::Bundle::Item,hkContainerHeapAllocator> *param_1)
+          (TagfileBundle *this,hkArray<hkSerialize::Bundle::Item,hkContainerHeapAllocator> *out)
 
 {
   uint *puVar1;
   int iVar2;
-  hkMemoryAllocator *phVar3;
-  undefined1 *puVar4;
-  ulong64 *puVar5;
+  hkMemoryAllocator *mem;
+  undefined1 *puVar3;
+  ulong64 *puVar4;
   Type *this_00;
-  uint uVar6;
-  longlong lVar7;
-  uint uVar8;
+  uint uVar5;
+  longlong lVar6;
+  uint uVar7;
   Type *this_01;
-  uint uVar9;
-  longlong lVar10;
-  TagfileItem *pTVar11;
-  Type *pTVar12;
+  uint numElem;
+  longlong lVar8;
+  TagfileItem *pTVar9;
+  Type *pTVar10;
   
-  lVar10 = (longlong)(this->m_items).m_end - (longlong)(this->m_items).m_begin;
-  lVar10 = lVar10 / 6 + (lVar10 >> 0x3f);
-  uVar8 = (int)(lVar10 >> 1) - (int)(lVar10 >> 0x3f);
-  phVar3 = hkMemHeapAllocator();
-  lVar10 = 0x18;
-  uVar6 = *(uint *)&param_1->field_0xc & 0x3fffffff;
-  if ((int)uVar6 < (int)uVar8) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  lVar8 = (longlong)(this->m_items).m_end - (longlong)(this->m_items).m_begin;
+  lVar8 = lVar8 / 6 + (lVar8 >> 0x3f);
+  uVar7 = (int)(lVar8 >> 1) - (int)(lVar8 >> 0x3f);
+  mem = hkMemHeapAllocator();
+  lVar8 = 0x18;
+  uVar5 = *(uint *)&out->field_0xc & 0x3fffffff;
+  if ((int)uVar5 < (int)uVar7) {
+    uVar5 = uVar5 * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    uVar9 = uVar8;
-    if ((int)uVar8 < (int)uVar6) {
-      uVar9 = uVar6;
+    numElem = uVar7;
+    if ((int)uVar7 < (int)uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar3,param_1,uVar9,0x18);
+    hkArrayUtil::_reserve(mem,out,numElem,0x18);
   }
-  pTVar12 = (Type *)0x0;
-  iVar2 = uVar8 - *(int *)&param_1->field_0x8;
-  lVar7 = (longlong)iVar2;
+  pTVar10 = (Type *)0x0;
+  iVar2 = uVar7 - *(int *)&out->field_0x8;
+  lVar6 = (longlong)iVar2;
   if (0 < iVar2) {
-    puVar4 = (undefined1 *)
-             (*(longlong *)param_1 + (longlong)*(int *)&param_1->field_0x8 * 0x18 + 0x10);
+    puVar3 = (undefined1 *)(*(longlong *)out + (longlong)*(int *)&out->field_0x8 * 0x18 + 0x10);
     do {
-      if ((undefined8 *)(puVar4 + -0x10) != (undefined8 *)0x0) {
-        *(undefined8 *)(puVar4 + -0x10) = 0;
-        *(undefined8 *)(puVar4 + -8) = 0;
-        *puVar4 = 0;
-        *(undefined4 *)(puVar4 + 4) = 0;
+      if ((undefined8 *)(puVar3 + -0x10) != (undefined8 *)0x0) {
+        *(undefined8 *)(puVar3 + -0x10) = 0;
+        *(undefined8 *)(puVar3 + -8) = 0;
+        *puVar3 = 0;
+        *(undefined4 *)(puVar3 + 4) = 0;
       }
-      puVar4 = puVar4 + 0x18;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      puVar3 = puVar3 + 0x18;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
   }
-  *(uint *)&param_1->field_0x8 = uVar8;
-  pTVar11 = (this->m_items).m_begin;
+  *(uint *)&out->field_0x8 = uVar7;
+  pTVar9 = (this->m_items).m_begin;
   iVar2 = 1;
-  if (1 < (int)(((longlong)(this->m_items).m_end - (longlong)pTVar11) / 0xc)) {
-    lVar7 = 0xc;
+  if (1 < (int)(((longlong)(this->m_items).m_end - (longlong)pTVar9) / 0xc)) {
+    lVar6 = 0xc;
     do {
-      uVar8 = *(uint *)((longlong)&pTVar11->packed + lVar7);
-      puVar1 = (uint *)((longlong)&pTVar11->packed + lVar7);
-      uVar6 = uVar8 & 0xf0000000;
-      this_00 = pTVar12;
-      this_01 = pTVar12;
-      if (uVar6 != 0) {
-        if ((uVar6 == 0x20000000) && (puVar1[2] == 0)) {
-          this_00 = *(Type **)(this->_padding_ + (ulonglong)(uVar8 & 0xffffff) * 8);
+      uVar7 = *(uint *)((longlong)&pTVar9->packed + lVar6);
+      puVar1 = (uint *)((longlong)&pTVar9->packed + lVar6);
+      uVar5 = uVar7 & 0xf0000000;
+      this_00 = pTVar10;
+      this_01 = pTVar10;
+      if (uVar5 != 0) {
+        if ((uVar5 == 0x20000000) && (puVar1[2] == 0)) {
+          this_00 = *(Type **)(this->_padding_ + (ulonglong)(uVar7 & 0xffffff) * 8);
         }
         else {
-          if (uVar6 == 0x40000000) {
-            this_01 = *(Type **)(this->_padding_ + (ulonglong)(uVar8 & 0xffffff) * 8);
+          if (uVar5 == 0x40000000) {
+            this_01 = *(Type **)(this->_padding_ + (ulonglong)(uVar7 & 0xffffff) * 8);
           }
           else {
-            this_00 = *(Type **)(this->_padding_ + (ulonglong)(uVar8 & 0xffffff) * 8);
-            if (uVar6 != 0x50000000) {
+            this_00 = *(Type **)(this->_padding_ + (ulonglong)(uVar7 & 0xffffff) * 8);
+            if (uVar5 != 0x50000000) {
               this_01 = (Type *)((ulonglong)puVar1[1] + (longlong)(this->m_data).m_begin.m_ptr);
               goto LAB_142b3292c;
             }
-            puVar5 = hkReflect::Type::addressGlobal(this_00,DECLS);
-            if (puVar5 == (ulong64 *)0x0) {
+            puVar4 = hkReflect::Type::addressGlobal(this_00,DECLS);
+            if (puVar4 == (ulong64 *)0x0) {
               this_01 = *(Type **)((longlong)(int)puVar1[2] * 8 + 8);
             }
             else {
-              this_01 = *(Type **)(*puVar5 + 8 + (longlong)(int)puVar1[2] * 8);
+              this_01 = *(Type **)(*puVar4 + 8 + (longlong)(int)puVar1[2] * 8);
             }
           }
-          this_00 = pTVar12;
+          this_00 = pTVar10;
           if (this_01 != (Type *)0x0) {
-            puVar5 = hkReflect::Type::addressGlobal(this_01,FORMAT);
-            if (puVar5 == (ulong64 *)0x0) {
+            puVar4 = hkReflect::Type::addressGlobal(this_01,FORMAT);
+            if (puVar4 == (ulong64 *)0x0) {
               this_00 = hkReflect::typeFromKind(KIND_VOID);
             }
             else {
-              this_00 = hkReflect::typeFromKind((Kind)*puVar5 & (KIND_ARRAY|KIND_RECORD));
+              this_00 = hkReflect::typeFromKind((Kind)*puVar4 & (KIND_ARRAY|KIND_RECORD));
             }
           }
         }
       }
 LAB_142b3292c:
-      *(Type **)(lVar10 + *(longlong *)param_1) = this_01;
-      *(Type **)(*(longlong *)param_1 + 8 + lVar10) = this_00;
-      uVar8 = *puVar1 & 0xf0000000;
-      if (((uVar8 == 0x10000000) || (uVar8 == 0x40000000)) || (uVar8 == 0x50000000)) {
-        *(undefined1 *)(*(longlong *)param_1 + 0x10 + lVar10) = 0;
-        *(undefined4 *)(*(longlong *)param_1 + 0x14 + lVar10) = 0xffffffff;
+      *(Type **)(lVar8 + *(longlong *)out) = this_01;
+      *(Type **)(*(longlong *)out + 8 + lVar8) = this_00;
+      uVar7 = *puVar1 & 0xf0000000;
+      if (((uVar7 == 0x10000000) || (uVar7 == 0x40000000)) || (uVar7 == 0x50000000)) {
+        *(undefined1 *)(*(longlong *)out + 0x10 + lVar8) = 0;
+        *(undefined4 *)(*(longlong *)out + 0x14 + lVar8) = 0xffffffff;
       }
       else {
-        uVar8 = *puVar1 & 0xf0000000;
-        if (uVar8 == 0x30000000) {
-          *(undefined1 *)(*(longlong *)param_1 + 0x10 + lVar10) = 2;
-          *(uint *)(*(longlong *)param_1 + 0x14 + lVar10) = puVar1[2];
+        uVar7 = *puVar1 & 0xf0000000;
+        if (uVar7 == 0x30000000) {
+          *(undefined1 *)(*(longlong *)out + 0x10 + lVar8) = 2;
+          *(uint *)(*(longlong *)out + 0x14 + lVar8) = puVar1[2];
         }
-        else if (uVar8 == 0x20000000) {
-          *(undefined1 *)(*(longlong *)param_1 + 0x10 + lVar10) = 1;
-          *(uint *)(*(longlong *)param_1 + 0x14 + lVar10) = puVar1[2];
+        else if (uVar7 == 0x20000000) {
+          *(undefined1 *)(*(longlong *)out + 0x10 + lVar8) = 1;
+          *(uint *)(*(longlong *)out + 0x14 + lVar8) = puVar1[2];
         }
       }
-      pTVar11 = (this->m_items).m_begin;
+      pTVar9 = (this->m_items).m_begin;
       iVar2 = iVar2 + 1;
-      lVar7 = lVar7 + 0xc;
-      lVar10 = lVar10 + 0x18;
-    } while (iVar2 < (int)(((longlong)(this->m_items).m_end - (longlong)pTVar11) / 0xc));
-    uVar8 = *(uint *)&param_1->field_0x8;
+      lVar6 = lVar6 + 0xc;
+      lVar8 = lVar8 + 0x18;
+    } while (iVar2 < (int)(((longlong)(this->m_items).m_end - (longlong)pTVar9) / 0xc));
+    uVar7 = *(uint *)&out->field_0x8;
   }
-  return uVar8;
+  return uVar7;
 }
 
 
@@ -1310,7 +1308,7 @@ hkSerialize::Detail::TagfileBundle::getAddrAndType
 
 hkResult __thiscall
 hkSerialize::Detail::TagfileArrayImpl::getValue
-          (TagfileArrayImpl *this,void *param_1,ArrayType *param_2,ArrayValue *param_3)
+          (TagfileArrayImpl *this,void *arrAddr,ArrayType *arrType,ArrayValue *val)
 
 {
   uint uVar1;
@@ -1326,7 +1324,7 @@ hkSerialize::Detail::TagfileArrayImpl::getValue
   int iVar10;
   longlong *in_stack_00000028;
   
-  puVar7 = hkReflect::Type::addressDecorator((Type *)param_3,FORMAT);
+  puVar7 = hkReflect::Type::addressDecorator((Type *)val,FORMAT);
   pIVar8 = (Impl *)0x0;
   pIVar9 = pIVar8;
   if (puVar7 != (ulong64 *)0x0) {
@@ -1336,7 +1334,7 @@ hkSerialize::Detail::TagfileArrayImpl::getValue
   iVar6 = 0;
   if (iVar10 == 0) {
     pTVar3 = this->m_bundle;
-    uVar1 = *(uint *)param_2;
+    uVar1 = *(uint *)arrType;
     pTVar4 = (pTVar3->m_items).m_begin;
     if ((uint)(((longlong)(pTVar3->m_items).m_end - (longlong)pTVar4) / 0xc) <= uVar1) {
       *in_stack_00000028 = 0;
@@ -1347,7 +1345,7 @@ hkSerialize::Detail::TagfileArrayImpl::getValue
                   ((Impl *)(in_stack_00000028[3] & 0xfffffffffffffffe));
       }
       in_stack_00000028[3] = 0;
-      *(undefined4 *)param_1 = 0x80040200;
+      *(undefined4 *)arrAddr = 0x80040200;
       goto LAB_142b32e0a;
     }
     if ((pTVar4[(int)uVar1].packed & 0xf0000000) == 0x20000000) {
@@ -1399,7 +1397,7 @@ hkSerialize::Detail::TagfileArrayImpl::getValue
     }
   }
   else {
-    puVar7 = hkReflect::Type::addressDecorator((Type *)param_3,SUBTYPE);
+    puVar7 = hkReflect::Type::addressDecorator((Type *)val,SUBTYPE);
     pIVar9 = pIVar8;
     if (puVar7 != (ulong64 *)0x0) {
       pIVar9 = (Impl *)*puVar7;
@@ -1411,7 +1409,7 @@ hkSerialize::Detail::TagfileArrayImpl::getValue
         hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)pIVar8 & 0xfffffffffffffffe));
       }
     }
-    *in_stack_00000028 = (longlong)param_2;
+    *in_stack_00000028 = (longlong)arrType;
     in_stack_00000028[1] = (longlong)pIVar9;
     *(int *)(in_stack_00000028 + 2) = iVar10;
     *(int *)((longlong)in_stack_00000028 + 0x14) = iVar6;
@@ -1420,9 +1418,9 @@ hkSerialize::Detail::TagfileArrayImpl::getValue
     }
     in_stack_00000028[3] = (longlong)pIVar8;
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)arrAddr = 0;
 LAB_142b32e0a:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)arrAddr;
 }
 
 
@@ -1430,11 +1428,11 @@ LAB_142b32e0a:
 
 hkResult __thiscall
 hkSerialize::Detail::TagfileArrayImpl::setNumElements
-          (TagfileArrayImpl *this,void *param_1,ArrayType *param_2,int param_3)
+          (TagfileArrayImpl *this,void *arrAddr,ArrayType *arrType,int nelem)
 
 {
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)arrAddr = 0x80040200;
+  return (hkResult)(int)arrAddr;
 }
 
 
@@ -1442,11 +1440,11 @@ hkSerialize::Detail::TagfileArrayImpl::setNumElements
 
 hkResult __thiscall
 hkSerialize::Detail::TagfilePointerImpl::setValue
-          (TagfilePointerImpl *this,void *param_1,PointerType *param_2,Var *param_3)
+          (TagfilePointerImpl *this,void *self,PointerType *type,Var *var)
 
 {
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)self = 0x80040200;
+  return (hkResult)(int)self;
 }
 
 
@@ -1454,7 +1452,7 @@ hkSerialize::Detail::TagfilePointerImpl::setValue
 
 hkResult __thiscall
 hkSerialize::Detail::TagfilePointerImpl::getValue
-          (TagfilePointerImpl *this,void *param_1,PointerType *param_2,Var *param_3)
+          (TagfilePointerImpl *this,void *self,PointerType *__formal,Var *val)
 
 {
   uint uVar1;
@@ -1474,7 +1472,7 @@ hkSerialize::Detail::TagfilePointerImpl::getValue
   }
   in_stack_00000028[2] = 0;
   this_00 = this->m_bundle;
-  uVar1 = *(uint *)param_2;
+  uVar1 = *(uint *)__formal;
   pTVar2 = (this_00->m_items).m_begin;
   if (uVar1 < (uint)(((longlong)(this_00->m_items).m_end - (longlong)pTVar2) / 0xc)) {
     uVar3 = pTVar2[(int)uVar1].packed & 0xf0000000;
@@ -1502,13 +1500,13 @@ hkSerialize::Detail::TagfilePointerImpl::getValue
       hkReflect::Detail::Impl::removeReference((Impl *)(in_stack_00000028[2] & 0xfffffffffffffffe));
     }
     in_stack_00000028[2] = pIVar4;
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)self = 0;
   }
   else {
 LAB_142b32fee:
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)self = 0x80040200;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)self;
 }
 
 
@@ -1542,15 +1540,15 @@ void __cdecl
 
 void * __thiscall
 hkSerialize::Detail::TagfilePointerImpl::queryInterfaceImpl
-          (TagfilePointerImpl *this,Type *param_1,Var *param_2)
+          (TagfilePointerImpl *this,Type *type,Var *self)
 
 {
   bool bVar1;
   
-  if (*(int *)param_2->m_addr != 0) {
-    bVar1 = hkReflect::Type::extendsOrEquals(param_1,(Type *)&IdFromPointer::typeData);
+  if (*(int *)self->m_addr != 0) {
+    bVar1 = hkReflect::Type::extendsOrEquals(type,(Type *)&IdFromPointer::typeData);
     if (bVar1) {
-      return param_2->m_addr;
+      return self->m_addr;
     }
   }
   return (void *)0x0;
@@ -1561,11 +1559,11 @@ hkSerialize::Detail::TagfilePointerImpl::queryInterfaceImpl
 
 hkResult __thiscall
 hkSerialize::Detail::TagfileStringImpl::setValue
-          (TagfileStringImpl *this,void *param_1,StringType *param_2,StringValue param_3)
+          (TagfileStringImpl *this,void *string,StringType *type,StringValue newValue)
 
 {
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)string = 0x80040200;
+  return (hkResult)(int)string;
 }
 
 
@@ -1573,7 +1571,7 @@ hkSerialize::Detail::TagfileStringImpl::setValue
 
 hkResult __thiscall
 hkSerialize::Detail::TagfileStringImpl::getValue
-          (TagfileStringImpl *this,void *param_1,StringType *param_2,StringValue *param_3)
+          (TagfileStringImpl *this,void *self,StringType *type,StringValue *val)
 
 {
   uint uVar1;
@@ -1584,14 +1582,14 @@ hkSerialize::Detail::TagfileStringImpl::getValue
   longlong *in_stack_00000028;
   
   *in_stack_00000028 = 0;
-  uVar1 = *(uint *)param_2;
+  uVar1 = *(uint *)type;
   pTVar2 = this->m_bundle;
   pTVar3 = (pTVar2->m_items).m_begin;
-  hVar4.m_code = (int)param_1;
+  hVar4.m_code = (int)self;
   if (uVar1 < (uint)(((longlong)(pTVar2->m_items).m_end - (longlong)pTVar3) / 0xc)) {
     uVar5 = pTVar3[(int)uVar1].packed & 0xf0000000;
     if (uVar5 != 0x20000000) {
-      *(uint *)param_1 = -(uint)(uVar5 != 0) & 0x80040200;
+      *(uint *)self = -(uint)(uVar5 != 0) & 0x80040200;
       return (hkResult)hVar4.m_code;
     }
     if ((ulonglong)pTVar3[(int)uVar1].offset <
@@ -1600,18 +1598,18 @@ hkSerialize::Detail::TagfileStringImpl::getValue
     {
       *in_stack_00000028 =
            (longlong)(int)pTVar3[(int)uVar1].offset + (longlong)(pTVar2->m_data).m_begin.m_ptr;
-      *(undefined4 *)param_1 = 0;
+      *(undefined4 *)self = 0;
       return (hkResult)hVar4.m_code;
     }
   }
-  *(undefined4 *)param_1 = 0x80040200;
+  *(undefined4 *)self = 0x80040200;
   return (hkResult)hVar4.m_code;
 }
 
 
 // 142B36760  s_isTypeInBundle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:756)
 
-bool __cdecl `anonymous_namespace'::s_isTypeInBundle(Type *param_1,void *param_2)
+bool __cdecl `anonymous_namespace'::s_isTypeInBundle(Type *type,void *userData)
 
 {
   int iVar1;
@@ -1621,22 +1619,22 @@ bool __cdecl `anonymous_namespace'::s_isTypeInBundle(Type *param_1,void *param_2
   Type *local_res8;
   hkArrayView<hkReflect::Type_const_*> local_18;
   
-  if ((param_2 != (void *)0x0) && (param_1 != (Type *)0x0)) {
-    if (param_1 != (Type *)&hkReflect::Detail::Opaque::typeData) {
-      local_18.m_begin = *(Type ***)((longlong)param_2 + 8);
-      local_18.m_end = local_18.m_begin + *(int *)((longlong)param_2 + 0x10);
-      local_res8 = param_1;
+  if ((userData != (void *)0x0) && (type != (Type *)0x0)) {
+    if (type != (Type *)&hkReflect::Detail::Opaque::typeData) {
+      local_18.m_begin = *(Type ***)((longlong)userData + 8);
+      local_18.m_end = local_18.m_begin + *(int *)((longlong)userData + 0x10);
+      local_res8 = type;
       iVar1 = hkArrayView<hkReflect::Type_const_*>::indexOf<hkReflect::Type_const_*>
                         (&local_18,&local_res8);
       if (iVar1 < 0) {
         uVar3 = 0;
-        if (*(int *)((longlong)param_2 + 0x60) < 1) {
+        if (*(int *)((longlong)userData + 0x60) < 1) {
           return false;
         }
-        plVar2 = *(longlong **)((longlong)param_2 + 0x58);
+        plVar2 = *(longlong **)((longlong)userData + 0x58);
         uVar4 = uVar3;
         do {
-          if ((Type *)*plVar2 == param_1) {
+          if ((Type *)*plVar2 == type) {
             if ((int)uVar4 < 0) {
               return false;
             }
@@ -1645,7 +1643,7 @@ bool __cdecl `anonymous_namespace'::s_isTypeInBundle(Type *param_1,void *param_2
           uVar4 = (ulonglong)((int)uVar4 + 1);
           uVar3 = uVar3 + 1;
           plVar2 = plVar2 + 1;
-        } while ((longlong)uVar3 < (longlong)*(int *)((longlong)param_2 + 0x60));
+        } while ((longlong)uVar3 < (longlong)*(int *)((longlong)userData + 0x60));
         return false;
       }
     }
@@ -1657,10 +1655,10 @@ bool __cdecl `anonymous_namespace'::s_isTypeInBundle(Type *param_1,void *param_2
 
 // 142B36870  typeIdIsNullOrOutOfBounds  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:795)
 
-bool __cdecl `anonymous_namespace'::typeIdIsNullOrOutOfBounds(int param_1,TagfileBundle *param_2)
+bool __cdecl `anonymous_namespace'::typeIdIsNullOrOutOfBounds(int typeId,TagfileBundle *bundle)
 
 {
-  if ((0 < param_1) && (param_1 < *(int *)&(param_2->m_typeIdentity).field_0x8)) {
+  if ((0 < typeId) && (typeId < *(int *)&(bundle->m_typeIdentity).field_0x8)) {
     return false;
   }
   return true;
@@ -1669,10 +1667,10 @@ bool __cdecl `anonymous_namespace'::typeIdIsNullOrOutOfBounds(int param_1,Tagfil
 
 // 142B36890  typeIdIsOutOfBounds  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:801)
 
-bool __cdecl `anonymous_namespace'::typeIdIsOutOfBounds(int param_1,TagfileBundle *param_2)
+bool __cdecl `anonymous_namespace'::typeIdIsOutOfBounds(int typeId,TagfileBundle *bundle)
 
 {
-  if ((-1 < param_1) && (param_1 < *(int *)&(param_2->m_typeIdentity).field_0x8)) {
+  if ((-1 < typeId) && (typeId < *(int *)&(bundle->m_typeIdentity).field_0x8)) {
     return false;
   }
   return true;
@@ -1684,7 +1682,7 @@ bool __cdecl `anonymous_namespace'::typeIdIsOutOfBounds(int param_1,TagfileBundl
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeIdentity<1>_>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   void *pvVar1;
@@ -1692,7 +1690,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeIdentity<1>_>
   ReadBufferView local_58;
   TempReadBuffer local_38;
   
-  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,param_1,(hkResult *)this,true);
+  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,reader,(hkResult *)this,true);
   if (-1 < (int)this->_padding_) {
     local_68._0_8_ = local_68._0_8_ & 0xffffffffffffff00;
     local_68.m_typeReg = (TypeReg *)0x0;
@@ -1717,7 +1715,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeIdentity<1>_>
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeBody<1>_>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   void *pvVar1;
@@ -1725,7 +1723,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeBody<1>_>
   ReadBufferView local_58;
   TempReadBuffer local_38;
   
-  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,param_1,(hkResult *)this,true);
+  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,reader,(hkResult *)this,true);
   if (-1 < (int)this->_padding_) {
     local_68._0_8_ = local_68._0_8_ & 0xffffffffffffff00;
     local_68.m_typeReg = (TypeReg *)0x0;
@@ -1750,7 +1748,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeBody<1>_>
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeRollingHash>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   void *pvVar1;
@@ -1758,7 +1756,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeRollingHash>
   ReadBufferView local_58;
   TempReadBuffer local_38;
   
-  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,param_1,(hkResult *)this,true);
+  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,reader,(hkResult *)this,true);
   if (-1 < (int)this->_padding_) {
     local_68._0_8_ = local_68._0_8_ & 0xffffffffffffff00;
     local_68.m_typeReg = (TypeReg *)0x0;
@@ -1783,7 +1781,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeRollingHash>
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handlePropertyDecls>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   void *pvVar1;
@@ -1791,7 +1789,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handlePropertyDecls>
   ReadBufferView local_58;
   TempReadBuffer local_38;
   
-  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,param_1,(hkResult *)this,true);
+  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,reader,(hkResult *)this,true);
   if (-1 < (int)this->_padding_) {
     local_68._0_8_ = local_68._0_8_ & 0xffffffffffffff00;
     local_68.m_typeReg = (TypeReg *)0x0;
@@ -1816,7 +1814,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handlePropertyDecls>
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeSequenceNumber>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   void *pvVar1;
@@ -1824,7 +1822,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeSequenceNumber>
   ReadBufferView local_58;
   TempReadBuffer local_38;
   
-  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,param_1,(hkResult *)this,true);
+  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,reader,(hkResult *)this,true);
   if (-1 < (int)this->_padding_) {
     local_68._0_8_ = local_68._0_8_ & 0xffffffffffffff00;
     local_68.m_typeReg = (TypeReg *)0x0;
@@ -1849,7 +1847,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeSequenceNumber>
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeIdentity<0>_>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   void *pvVar1;
@@ -1857,7 +1855,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeIdentity<0>_>
   ReadBufferView local_58;
   TempReadBuffer local_38;
   
-  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,param_1,(hkResult *)this,true);
+  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,reader,(hkResult *)this,true);
   if (-1 < (int)this->_padding_) {
     local_68._0_8_ = local_68._0_8_ & 0xffffffffffffff00;
     local_68.m_typeReg = (TypeReg *)0x0;
@@ -1882,7 +1880,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeIdentity<0>_>
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeBody<0>_>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   void *pvVar1;
@@ -1890,7 +1888,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeBody<0>_>
   ReadBufferView local_58;
   TempReadBuffer local_38;
   
-  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,param_1,(hkResult *)this,true);
+  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,reader,(hkResult *)this,true);
   if (-1 < (int)this->_padding_) {
     local_68._0_8_ = local_68._0_8_ & 0xffffffffffffff00;
     local_68.m_typeReg = (TypeReg *)0x0;
@@ -1915,7 +1913,7 @@ runOnTempView<&hkSerialize::TagfileReadFormat::Impl::handleTypeBody<0>_>
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 runOnTempViewNoPad<&hkSerialize::TagfileReadFormat::Impl::handleCompendiumReference>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   void *pvVar1;
@@ -1923,7 +1921,7 @@ runOnTempViewNoPad<&hkSerialize::TagfileReadFormat::Impl::handleCompendiumRefere
   ReadBufferView local_58;
   TempReadBuffer local_38;
   
-  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,param_1,(hkResult *)this,false);
+  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,reader,(hkResult *)this,false);
   if (-1 < (int)this->_padding_) {
     local_68._0_8_ = local_68._0_8_ & 0xffffffffffffff00;
     local_68.m_typeReg = (TypeReg *)0x0;
@@ -1948,7 +1946,7 @@ runOnTempViewNoPad<&hkSerialize::TagfileReadFormat::Impl::handleCompendiumRefere
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 runOnTempViewNoPad<&hkSerialize::TagfileReadFormat::Impl::handleCompendiumId>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   void *pvVar1;
@@ -1956,7 +1954,7 @@ runOnTempViewNoPad<&hkSerialize::TagfileReadFormat::Impl::handleCompendiumId>
   ReadBufferView local_58;
   TempReadBuffer local_38;
   
-  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,param_1,(hkResult *)this,false);
+  _anon_06EDCB02::TempReadBuffer::TempReadBuffer(&local_38,reader,(hkResult *)this,false);
   if (-1 < (int)this->_padding_) {
     local_68._0_8_ = local_68._0_8_ & 0xffffffffffffff00;
     local_68.m_typeReg = (TypeReg *)0x0;
@@ -1977,16 +1975,16 @@ runOnTempViewNoPad<&hkSerialize::TagfileReadFormat::Impl::handleCompendiumId>
 
 
 // 142B2CF70  readStringsHffNonEmpty<104>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:1023)
-// decompile failed: Exception while decompiling 142b2cf70: Decompiler process died
-
+// decompile failed: 
+Low-level Error: Free varnode has multiple descendants
 
 // 142B2D2F0  readStringsHffNonEmpty<120>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:1023)
-// decompile failed: Exception while decompiling 142b2d2f0: Decompiler process died
-
+// decompile failed: 
+Low-level Error: Free varnode has multiple descendants
 
 // 142B2D680  readStringsHffAllowEmpty<136>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:1028)
-// decompile failed: Exception while decompiling 142b2d680: Decompiler process died
-
+// decompile failed: 
+Low-level Error: Free varnode has multiple descendants
 
 // 142B2D110  readStringsRbvNonEmpty<104>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:1053)
 // decompile failed: 
@@ -2005,14 +2003,14 @@ Low-level Error: Free varnode has multiple descendants
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 parseSubsection<14,&hkSerialize::TagfileReadFormat::Impl::s_types>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_> local_18;
   
   local_18.m_begin = s_types;
   local_18.m_end = s_index;
-  parse<0>(param_1,(Data)this,&local_18);
+  parse<0>(reader,(Data)this,&local_18);
   return;
 }
 
@@ -2022,14 +2020,14 @@ parseSubsection<14,&hkSerialize::TagfileReadFormat::Impl::s_types>
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 parseSubsection<2,&hkSerialize::TagfileReadFormat::Impl::s_index>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_> local_18;
   
   local_18.m_begin = s_index;
   local_18.m_end = (HandlerEntry *)&DAT_14457b120;
-  parse<0>(param_1,(Data)this,&local_18);
+  parse<0>(reader,(Data)this,&local_18);
   return;
 }
 
@@ -2042,7 +2040,7 @@ parseSubsection<2,&hkSerialize::TagfileReadFormat::Impl::s_index>
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 parseSubsection<14,&hkSerialize::TagfileReadFormat::Impl::s_types>
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *view,ViewConfig *config)
 
 {
   hkMemoryAllocator *this_00;
@@ -2063,18 +2061,18 @@ parseSubsection<14,&hkSerialize::TagfileReadFormat::Impl::s_types>
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_218;
-  local_1c8 = param_1->m_start;
+  local_1c8 = view->m_start;
   local_1a0 = local_190;
-  local_1a8 = (longlong)param_1->m_end - (longlong)param_1->m_cur;
+  local_1a8 = (longlong)view->m_end - (longlong)view->m_cur;
   lStack_1c0 = local_1a8 + (longlong)local_1c8;
   uStack_1e0 = 0;
   lStack_1b0 = (ulonglong)uStack_1df << 8;
   local_1d8.m_begin = s_types;
   local_1d8.m_end = s_index;
-  local_1f8.m_config._0_8_ = SUB168(*param_2,0);
+  local_1f8.m_config._0_8_ = SUB168(*config,0);
   local_198 = 0;
   local_194 = 0x80000010;
-  local_1f8.m_config.m_typeReg = (TypeReg *)vmovhpd_avx((undefined1  [16])*param_2);
+  local_1f8.m_config.m_typeReg = (TypeReg *)vmovhpd_avx((undefined1  [16])*config);
   local_1f8.m_impl = (ImplBase *)this;
   pvStack_1b8 = local_1c8;
   parse<1>((HffMemoryReader *)&local_1c8,&local_1f8,&local_1d8);
@@ -2095,7 +2093,7 @@ parseSubsection<14,&hkSerialize::TagfileReadFormat::Impl::s_types>
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 parseSubsection<2,&hkSerialize::TagfileReadFormat::Impl::s_index>
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *view,ViewConfig *config)
 
 {
   hkMemoryAllocator *this_00;
@@ -2116,18 +2114,18 @@ parseSubsection<2,&hkSerialize::TagfileReadFormat::Impl::s_index>
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_218;
-  local_1c8 = param_1->m_start;
+  local_1c8 = view->m_start;
   local_1a0 = local_190;
-  local_1a8 = (longlong)param_1->m_end - (longlong)param_1->m_cur;
+  local_1a8 = (longlong)view->m_end - (longlong)view->m_cur;
   lStack_1c0 = local_1a8 + (longlong)local_1c8;
   uStack_1e0 = 0;
   lStack_1b0 = (ulonglong)uStack_1df << 8;
   local_1d8.m_begin = s_index;
   local_1d8.m_end = (HandlerEntry *)&DAT_14457b120;
-  local_1f8.m_config._0_8_ = SUB168(*param_2,0);
+  local_1f8.m_config._0_8_ = SUB168(*config,0);
   local_198 = 0;
   local_194 = 0x80000010;
-  local_1f8.m_config.m_typeReg = (TypeReg *)vmovhpd_avx((undefined1  [16])*param_2);
+  local_1f8.m_config.m_typeReg = (TypeReg *)vmovhpd_avx((undefined1  [16])*config);
   local_1f8.m_impl = (ImplBase *)this;
   pvStack_1b8 = local_1c8;
   parse<1>((HffMemoryReader *)&local_1c8,&local_1f8,&local_1d8);
@@ -2148,7 +2146,7 @@ parseSubsection<2,&hkSerialize::TagfileReadFormat::Impl::s_index>
 void __cdecl
 hkSerialize::TagfileReadFormat::Impl::
 parseSubsection<14,&hkSerialize::TagfileReadFormat::Impl::s_types>
-          (ReadBufferView *param_1,UnloadState *param_2)
+          (ReadBufferView *view,UnloadState *state)
 
 {
   hkMemoryAllocator *this;
@@ -2169,9 +2167,9 @@ parseSubsection<14,&hkSerialize::TagfileReadFormat::Impl::s_types>
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_208;
-  pvStack_1d8 = param_1->m_start;
+  pvStack_1d8 = view->m_start;
   local_1a0 = local_190;
-  local_1a8 = (longlong)param_1->m_end - (longlong)param_1->m_cur;
+  local_1a8 = (longlong)view->m_end - (longlong)view->m_cur;
   lStack_1c0 = local_1a8 + (longlong)pvStack_1d8;
   uStack_1d0 = 0;
   lStack_1b0 = (ulonglong)uStack_1cf << 8;
@@ -2181,7 +2179,7 @@ parseSubsection<14,&hkSerialize::TagfileReadFormat::Impl::s_types>
   local_194 = 0x80000010;
   local_1c8 = pvStack_1d8;
   pvStack_1b8 = pvStack_1d8;
-  parse<2>((HffMemoryReader *)&local_1c8,param_2,&local_1e8);
+  parse<2>((HffMemoryReader *)&local_1c8,state,&local_1e8);
   this = hkMemHeapAllocator();
   local_198 = 0;
   if (-1 < (int)local_194) {
@@ -2199,7 +2197,7 @@ parseSubsection<14,&hkSerialize::TagfileReadFormat::Impl::s_types>
 void __cdecl
 hkSerialize::TagfileReadFormat::Impl::
 parseSubsection<2,&hkSerialize::TagfileReadFormat::Impl::s_index>
-          (ReadBufferView *param_1,UnloadState *param_2)
+          (ReadBufferView *view,UnloadState *state)
 
 {
   hkMemoryAllocator *this;
@@ -2220,9 +2218,9 @@ parseSubsection<2,&hkSerialize::TagfileReadFormat::Impl::s_index>
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_208;
-  pvStack_1d8 = param_1->m_start;
+  pvStack_1d8 = view->m_start;
   local_1a0 = local_190;
-  local_1a8 = (longlong)param_1->m_end - (longlong)param_1->m_cur;
+  local_1a8 = (longlong)view->m_end - (longlong)view->m_cur;
   lStack_1c0 = local_1a8 + (longlong)pvStack_1d8;
   uStack_1d0 = 0;
   lStack_1b0 = (ulonglong)uStack_1cf << 8;
@@ -2232,7 +2230,7 @@ parseSubsection<2,&hkSerialize::TagfileReadFormat::Impl::s_index>
   local_194 = 0x80000010;
   local_1c8 = pvStack_1d8;
   pvStack_1b8 = pvStack_1d8;
-  parse<2>((HffMemoryReader *)&local_1c8,param_2,&local_1e8);
+  parse<2>((HffMemoryReader *)&local_1c8,state,&local_1e8);
   this = hkMemHeapAllocator();
   local_198 = 0;
   if (-1 < (int)local_194) {
@@ -2250,22 +2248,22 @@ parseSubsection<2,&hkSerialize::TagfileReadFormat::Impl::s_index>
 
 void __cdecl
 hkSerialize::TagfileReadFormat::Impl::parse<1>
-          (HffMemoryReader *param_1,Data *param_2,
-          hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_> *param_3)
+          (HffMemoryReader *reader,Data *data,
+          hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_> *table)
 
 {
   ulonglong uVar1;
   HandlerEntry *pHVar2;
   ImplBase *pIVar3;
+  uint ident;
   uint uVar4;
-  uint uVar5;
-  HandlerEntry *pHVar6;
-  Message *pMVar7;
-  int iVar8;
-  longlong lVar9;
-  int iVar10;
-  undefined1 *puVar11;
-  undefined1 auVar12 [16];
+  HandlerEntry *pHVar5;
+  Message *pMVar6;
+  int iVar7;
+  longlong lVar8;
+  int iVar9;
+  undefined1 *puVar10;
+  undefined1 auVar11 [16];
   undefined1 auStack_108 [32];
   undefined8 local_e8;
   Message local_d8;
@@ -2284,208 +2282,12 @@ hkSerialize::TagfileReadFormat::Impl::parse<1>
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_108;
-  pHVar2 = param_3->m_begin;
+  pHVar2 = table->m_begin;
   local_68 = local_58;
-  pIVar3 = param_2->m_impl;
+  pIVar3 = data->m_impl;
   local_60 = 0;
   local_5c = 0x80000010;
-  iVar10 = (int)((longlong)param_3->m_end - (longlong)pHVar2 >> 5);
-  iVar8 = 0;
-  if (0x10 < iVar10) {
-    iVar8 = iVar10;
-    if (iVar10 < 0x20) {
-      iVar8 = 0x20;
-    }
-    hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_68,iVar8,1)
-    ;
-    iVar8 = local_60;
-  }
-  if (0 < iVar10 - iVar8) {
-    puVar11 = local_68 + iVar8;
-    for (lVar9 = (longlong)(iVar10 - iVar8); lVar9 != 0; lVar9 = lVar9 + -1) {
-      *puVar11 = 0;
-      puVar11 = puVar11 + 1;
-    }
-  }
-  iVar8 = (pIVar3->m_status).m_code;
-  local_60 = iVar10;
-joined_r0x000142b2fdc0:
-  do {
-    if (iVar8 < 0) {
-LAB_142b30071:
-      *(undefined4 *)&param_1->field_0x30 = 0;
-LAB_142b30074:
-      local_60 = 0;
-      if (-1 < (int)local_5c) {
-        hkMemoryAllocator::bufFree2
-                  ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,local_68,1,
-                   local_5c & 0x3fffffff);
-      }
-      return;
-    }
-    uVar4 = HffReaderBase<hkIo::ReadBufferView>::enter
-                      ((HffReaderBase<hkIo::ReadBufferView> *)param_1,0);
-    uVar5 = uVar4 >> 8;
-    if (uVar4 == 1) {
-      if (1 < (byte)::s_debugLog._padding_) {
-        hkLog::Message::Message(&local_d8,(Origin *)&::s_debugLog,Warning);
-        pMVar7 = hkLog::Message::setText
-                           (&local_d8,"IO error",
-                            &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar7->m_locLine = 0x480;
-        pMVar7->m_locColumn = 0;
-LAB_142b30056:
-        pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-                    /* WARNING: Subroutine does not return */
-        hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_d8);
-      }
-LAB_142b3006a:
-      (pIVar3->m_status).m_code = -0x7ffbfe00;
-      goto LAB_142b30071;
-    }
-    if (uVar4 == 0) goto LAB_142b30074;
-    local_98 = *param_3;
-    pHVar6 = `anonymous_namespace'::
-             findEntry<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_>(uVar4,&local_98);
-    if (pHVar6 == (HandlerEntry *)0x0) {
-      local_45 = (undefined1)uVar5;
-      local_48 = (undefined1)(uVar5 >> 0x18);
-      local_47 = (undefined1)(uVar5 >> 0x10);
-      local_46 = (undefined1)(uVar5 >> 8);
-      local_44 = 0;
-      if (1 < (byte)::s_debugLog._padding_) {
-        hkLog::Message::Message(&local_d8,(Origin *)&::s_debugLog,Warning);
-        local_e8 = 0;
-        pMVar7 = hkLog::Message::setText
-                           (&local_d8,"Unexpected section {}",
-                            (VarArgsTypeArray<0> *)
-                            &hkVarArgs::Detail::VarArgsTypesOf<void,char_[5]>::typesArray);
-        pMVar7->m_locLine = 0x4a9;
-        pMVar7->m_locColumn = 0;
-        goto LAB_142b30056;
-      }
-      goto LAB_142b3006a;
-    }
-    iVar8 = (int)((longlong)pHVar6 - (longlong)pHVar2 >> 5);
-    if (local_68[iVar8] == '\0') {
-      local_68[iVar8] = 1;
-      uVar5 = *(uint *)(*(longlong *)&param_1->field_0x28 + -0x14 +
-                       (longlong)*(int *)&param_1->field_0x30 * 0x18);
-      if (pHVar6->m_viewHandler == (pmf_aca26aa1)0x0) {
-        uVar1 = ((ulonglong)(uVar5 & 0x3fffffff) - 8) + *(longlong *)param_1;
-        if (*(ulonglong *)&param_1->field_0x8 < uVar1) {
-          *(ulonglong *)param_1 = *(ulonglong *)&param_1->field_0x8;
-          param_1->field_0x18 = param_1->field_0x18 | 1;
-          uVar5 = -(uint)(param_1->field_0x18 != '\0') & 0x80040200;
-          (pIVar3->m_status).m_code = uVar5;
-        }
-        else {
-          *(ulonglong *)param_1 = uVar1;
-          uVar5 = -(uint)(param_1->field_0x18 != '\0') & 0x80040200;
-          (pIVar3->m_status).m_code = uVar5;
-        }
-      }
-      else {
-        local_88 = param_2->m_impl;
-        local_d8.m_origin = *(Origin **)param_1;
-        auVar12._8_8_ = 0;
-        auVar12._0_8_ = (param_2->m_config).m_typeReg;
-        hStack_80.m_begin = (HandlerEntry *)*(undefined8 *)&param_2->m_config;
-        local_98 = (hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_>)
-                   vunpcklpd_avx((undefined1  [16])hStack_80,auVar12);
-        local_d8._8_8_ = ((ulonglong)(uVar5 & 0x3fffffff) - 8) + (longlong)local_d8.m_origin;
-        if (*(ulonglong *)&param_1->field_0x8 < (ulonglong)local_d8._8_8_) {
-          *(ulonglong *)param_1 = *(ulonglong *)&param_1->field_0x8;
-          param_1->field_0x18 = param_1->field_0x18 | 1;
-        }
-        else {
-          *(undefined8 *)param_1 = local_d8._8_8_;
-        }
-        local_d8.m_data.m_ptr = local_d8.m_data.m_ptr & 0xffffffffffffff00;
-        local_d8.m_txt.m_stringAndFlag = (char *)local_d8.m_origin;
-        hStack_80 = local_98;
-        (*(code *)pHVar6->m_viewHandler)(local_88,&local_d8,&local_98);
-        uVar5 = (pIVar3->m_status).m_code;
-      }
-      if (-1 < (int)uVar5) {
-        lVar9 = *(longlong *)&param_1->field_0x28 + -0x18 +
-                (longlong)*(int *)&param_1->field_0x30 * 0x18;
-        if (*(longlong *)param_1 - *(longlong *)&param_1->field_0x10 !=
-            (longlong)
-            (int)((*(uint *)(*(longlong *)&param_1->field_0x28 + -0x14 +
-                            (longlong)*(int *)&param_1->field_0x30 * 0x18) & 0x3fffffff) +
-                 *(int *)(lVar9 + 8))) {
-          param_1->field_0x18 = param_1->field_0x18 | 2;
-          iVar8 = (pIVar3->m_status).m_code;
-          goto joined_r0x000142b2fdc0;
-        }
-        *(undefined8 *)&param_1->field_0x20 = *(undefined8 *)(lVar9 + 0x10);
-        *(int *)&param_1->field_0x30 = *(int *)&param_1->field_0x30 + -1;
-      }
-      iVar8 = (pIVar3->m_status).m_code;
-      goto joined_r0x000142b2fdc0;
-    }
-    if (1 < (byte)::s_debugLog._padding_) {
-      hkLog::Message::Message(&local_d8,(Origin *)&::s_debugLog,Warning);
-      pMVar7 = hkLog::Message::setText
-                         (&local_d8,"Duplicate section",
-                          &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar7->m_locLine = 0x4a2;
-      pMVar7->m_locColumn = 0;
-                    /* WARNING: Subroutine does not return */
-      hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_d8);
-    }
-    (pIVar3->m_status).m_code = -0x7ffbfe00;
-    iVar8 = -0x7ffbfe00;
-  } while( true );
-}
-
-
-// 142B301B0  parse<2>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:1137)
-// global __security_cookie 14888ec78 HighGlobal ulong64 (8)
-// global s_debugLog 1564acdf8 HighGlobal byte (1)
-
-/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
-
-void __cdecl
-hkSerialize::TagfileReadFormat::Impl::parse<2>
-          (HffMemoryReader *param_1,UnloadState *param_2,
-          hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_> *param_3)
-
-{
-  ulonglong uVar1;
-  HandlerEntry *pHVar2;
-  uint uVar3;
-  uint uVar4;
-  HandlerEntry *pHVar5;
-  Message *pMVar6;
-  int iVar7;
-  longlong lVar8;
-  int iVar9;
-  undefined1 *puVar10;
-  undefined1 auStack_d8 [32];
-  undefined8 local_b8;
-  undefined1 local_a8 [16];
-  hkStringPtr hStack_98;
-  hkRefPtr<hkReferencedObject> hStack_90;
-  undefined1 *local_68;
-  int local_60;
-  uint local_5c;
-  undefined1 local_58 [16];
-  undefined1 local_48;
-  undefined1 local_47;
-  undefined1 local_46;
-  undefined1 local_45;
-  undefined1 local_44;
-  ulonglong local_40;
-  
-  local_40 = __security_cookie ^ (ulonglong)auStack_d8;
-  pHVar2 = param_3->m_begin;
-  local_68 = local_58;
-  local_60 = 0;
-  local_5c = 0x80000010;
-  iVar9 = (int)((longlong)param_3->m_end - (longlong)pHVar2 >> 5);
+  iVar9 = (int)((longlong)table->m_end - (longlong)pHVar2 >> 5);
   iVar7 = 0;
   if (0x10 < iVar9) {
     iVar7 = iVar9;
@@ -2503,13 +2305,209 @@ hkSerialize::TagfileReadFormat::Impl::parse<2>
       puVar10 = puVar10 + 1;
     }
   }
-  iVar7 = (param_2->m_status).m_code;
+  iVar7 = (pIVar3->m_status).m_code;
   local_60 = iVar9;
-joined_r0x000142b3024f:
+joined_r0x000142b2fdc0:
   do {
     if (iVar7 < 0) {
+LAB_142b30071:
+      *(undefined4 *)&reader->field_0x30 = 0;
+LAB_142b30074:
+      local_60 = 0;
+      if (-1 < (int)local_5c) {
+        hkMemoryAllocator::bufFree2
+                  ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,local_68,1,
+                   local_5c & 0x3fffffff);
+      }
+      return;
+    }
+    ident = HffReaderBase<hkIo::ReadBufferView>::enter
+                      ((HffReaderBase<hkIo::ReadBufferView> *)reader,0);
+    uVar4 = ident >> 8;
+    if (ident == 1) {
+      if (1 < (byte)::s_debugLog._padding_) {
+        hkLog::Message::Message(&local_d8,(Origin *)&::s_debugLog,Warning);
+        pMVar6 = hkLog::Message::setText
+                           (&local_d8,"IO error",
+                            &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
+        pMVar6->m_locLine = 0x480;
+        pMVar6->m_locColumn = 0;
+LAB_142b30056:
+        pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+                    /* WARNING: Subroutine does not return */
+        hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_d8);
+      }
+LAB_142b3006a:
+      (pIVar3->m_status).m_code = -0x7ffbfe00;
+      goto LAB_142b30071;
+    }
+    if (ident == 0) goto LAB_142b30074;
+    local_98 = *table;
+    pHVar5 = `anonymous_namespace'::
+             findEntry<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_>(ident,&local_98);
+    if (pHVar5 == (HandlerEntry *)0x0) {
+      local_45 = (undefined1)uVar4;
+      local_48 = (undefined1)(uVar4 >> 0x18);
+      local_47 = (undefined1)(uVar4 >> 0x10);
+      local_46 = (undefined1)(uVar4 >> 8);
+      local_44 = 0;
+      if (1 < (byte)::s_debugLog._padding_) {
+        hkLog::Message::Message(&local_d8,(Origin *)&::s_debugLog,Warning);
+        local_e8 = 0;
+        pMVar6 = hkLog::Message::setText
+                           (&local_d8,"Unexpected section {}",
+                            (VarArgsTypeArray<0> *)
+                            &hkVarArgs::Detail::VarArgsTypesOf<void,char_[5]>::typesArray);
+        pMVar6->m_locLine = 0x4a9;
+        pMVar6->m_locColumn = 0;
+        goto LAB_142b30056;
+      }
+      goto LAB_142b3006a;
+    }
+    iVar7 = (int)((longlong)pHVar5 - (longlong)pHVar2 >> 5);
+    if (local_68[iVar7] == '\0') {
+      local_68[iVar7] = 1;
+      uVar4 = *(uint *)(*(longlong *)&reader->field_0x28 + -0x14 +
+                       (longlong)*(int *)&reader->field_0x30 * 0x18);
+      if (pHVar5->m_viewHandler == (pmf_aca26aa1)0x0) {
+        uVar1 = ((ulonglong)(uVar4 & 0x3fffffff) - 8) + *(longlong *)reader;
+        if (*(ulonglong *)&reader->field_0x8 < uVar1) {
+          *(ulonglong *)reader = *(ulonglong *)&reader->field_0x8;
+          reader->field_0x18 = reader->field_0x18 | 1;
+          uVar4 = -(uint)(reader->field_0x18 != '\0') & 0x80040200;
+          (pIVar3->m_status).m_code = uVar4;
+        }
+        else {
+          *(ulonglong *)reader = uVar1;
+          uVar4 = -(uint)(reader->field_0x18 != '\0') & 0x80040200;
+          (pIVar3->m_status).m_code = uVar4;
+        }
+      }
+      else {
+        local_88 = data->m_impl;
+        local_d8.m_origin = *(Origin **)reader;
+        auVar11._8_8_ = 0;
+        auVar11._0_8_ = (data->m_config).m_typeReg;
+        hStack_80.m_begin = (HandlerEntry *)*(undefined8 *)&data->m_config;
+        local_98 = (hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_>)
+                   vunpcklpd_avx((undefined1  [16])hStack_80,auVar11);
+        local_d8._8_8_ = ((ulonglong)(uVar4 & 0x3fffffff) - 8) + (longlong)local_d8.m_origin;
+        if (*(ulonglong *)&reader->field_0x8 < (ulonglong)local_d8._8_8_) {
+          *(ulonglong *)reader = *(ulonglong *)&reader->field_0x8;
+          reader->field_0x18 = reader->field_0x18 | 1;
+        }
+        else {
+          *(undefined8 *)reader = local_d8._8_8_;
+        }
+        local_d8.m_data.m_ptr = local_d8.m_data.m_ptr & 0xffffffffffffff00;
+        local_d8.m_txt.m_stringAndFlag = (char *)local_d8.m_origin;
+        hStack_80 = local_98;
+        (*(code *)pHVar5->m_viewHandler)(local_88,&local_d8,&local_98);
+        uVar4 = (pIVar3->m_status).m_code;
+      }
+      if (-1 < (int)uVar4) {
+        lVar8 = *(longlong *)&reader->field_0x28 + -0x18 +
+                (longlong)*(int *)&reader->field_0x30 * 0x18;
+        if (*(longlong *)reader - *(longlong *)&reader->field_0x10 !=
+            (longlong)
+            (int)((*(uint *)(*(longlong *)&reader->field_0x28 + -0x14 +
+                            (longlong)*(int *)&reader->field_0x30 * 0x18) & 0x3fffffff) +
+                 *(int *)(lVar8 + 8))) {
+          reader->field_0x18 = reader->field_0x18 | 2;
+          iVar7 = (pIVar3->m_status).m_code;
+          goto joined_r0x000142b2fdc0;
+        }
+        *(undefined8 *)&reader->field_0x20 = *(undefined8 *)(lVar8 + 0x10);
+        *(int *)&reader->field_0x30 = *(int *)&reader->field_0x30 + -1;
+      }
+      iVar7 = (pIVar3->m_status).m_code;
+      goto joined_r0x000142b2fdc0;
+    }
+    if (1 < (byte)::s_debugLog._padding_) {
+      hkLog::Message::Message(&local_d8,(Origin *)&::s_debugLog,Warning);
+      pMVar6 = hkLog::Message::setText
+                         (&local_d8,"Duplicate section",
+                          &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
+      pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar6->m_locLine = 0x4a2;
+      pMVar6->m_locColumn = 0;
+                    /* WARNING: Subroutine does not return */
+      hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_d8);
+    }
+    (pIVar3->m_status).m_code = -0x7ffbfe00;
+    iVar7 = -0x7ffbfe00;
+  } while( true );
+}
+
+
+// 142B301B0  parse<2>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:1137)
+// global __security_cookie 14888ec78 HighGlobal ulong64 (8)
+// global s_debugLog 1564acdf8 HighGlobal byte (1)
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+void __cdecl
+hkSerialize::TagfileReadFormat::Impl::parse<2>
+          (HffMemoryReader *reader,UnloadState *data,
+          hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_> *table)
+
+{
+  ulonglong uVar1;
+  HandlerEntry *pHVar2;
+  uint ident;
+  uint uVar3;
+  HandlerEntry *pHVar4;
+  Message *pMVar5;
+  int iVar6;
+  longlong lVar7;
+  int iVar8;
+  undefined1 *puVar9;
+  undefined1 auStack_d8 [32];
+  undefined8 local_b8;
+  undefined1 local_a8 [16];
+  hkStringPtr hStack_98;
+  hkRefPtr<hkReferencedObject> hStack_90;
+  undefined1 *local_68;
+  int local_60;
+  uint local_5c;
+  undefined1 local_58 [16];
+  undefined1 local_48;
+  undefined1 local_47;
+  undefined1 local_46;
+  undefined1 local_45;
+  undefined1 local_44;
+  ulonglong local_40;
+  
+  local_40 = __security_cookie ^ (ulonglong)auStack_d8;
+  pHVar2 = table->m_begin;
+  local_68 = local_58;
+  local_60 = 0;
+  local_5c = 0x80000010;
+  iVar8 = (int)((longlong)table->m_end - (longlong)pHVar2 >> 5);
+  iVar6 = 0;
+  if (0x10 < iVar8) {
+    iVar6 = iVar8;
+    if (iVar8 < 0x20) {
+      iVar6 = 0x20;
+    }
+    hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_68,iVar6,1)
+    ;
+    iVar6 = local_60;
+  }
+  if (0 < iVar8 - iVar6) {
+    puVar9 = local_68 + iVar6;
+    for (lVar7 = (longlong)(iVar8 - iVar6); lVar7 != 0; lVar7 = lVar7 + -1) {
+      *puVar9 = 0;
+      puVar9 = puVar9 + 1;
+    }
+  }
+  iVar6 = (data->m_status).m_code;
+  local_60 = iVar8;
+joined_r0x000142b3024f:
+  do {
+    if (iVar6 < 0) {
 LAB_142b304cd:
-      *(undefined4 *)&param_1->field_0x30 = 0;
+      *(undefined4 *)&reader->field_0x30 = 0;
 LAB_142b304d1:
       local_60 = 0;
       if (-1 < (int)local_5c) {
@@ -2519,117 +2517,117 @@ LAB_142b304d1:
       }
       return;
     }
-    uVar3 = HffReaderBase<hkIo::ReadBufferView>::enter
-                      ((HffReaderBase<hkIo::ReadBufferView> *)param_1,0);
-    uVar4 = uVar3 >> 8;
-    if (uVar3 == 1) {
+    ident = HffReaderBase<hkIo::ReadBufferView>::enter
+                      ((HffReaderBase<hkIo::ReadBufferView> *)reader,0);
+    uVar3 = ident >> 8;
+    if (ident == 1) {
       if (1 < (byte)::s_debugLog._padding_) {
         hkLog::Message::Message((Message *)local_a8,(Origin *)&::s_debugLog,Warning);
-        pMVar6 = hkLog::Message::setText
+        pMVar5 = hkLog::Message::setText
                            ((Message *)local_a8,"IO error",
                             &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar6->m_locLine = 0x480;
-        pMVar6->m_locColumn = 0;
+        pMVar5->m_locLine = 0x480;
+        pMVar5->m_locColumn = 0;
 LAB_142b304b9:
-        pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar5->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)local_a8);
       }
 LAB_142b304c6:
-      (param_2->m_status).m_code = -0x7ffbfe00;
+      (data->m_status).m_code = -0x7ffbfe00;
       goto LAB_142b304cd;
     }
-    if (uVar3 == 0) goto LAB_142b304d1;
-    local_a8._0_8_ = param_3->m_begin;
-    local_a8._8_8_ = param_3->m_end;
-    pHVar5 = `anonymous_namespace'::
+    if (ident == 0) goto LAB_142b304d1;
+    local_a8._0_8_ = table->m_begin;
+    local_a8._8_8_ = table->m_end;
+    pHVar4 = `anonymous_namespace'::
              findEntry<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_>
-                       (uVar3,(hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_>
+                       (ident,(hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_>
                                *)local_a8);
-    if (pHVar5 == (HandlerEntry *)0x0) {
-      local_45 = (undefined1)uVar4;
-      local_48 = (undefined1)(uVar4 >> 0x18);
-      local_47 = (undefined1)(uVar4 >> 0x10);
-      local_46 = (undefined1)(uVar4 >> 8);
+    if (pHVar4 == (HandlerEntry *)0x0) {
+      local_45 = (undefined1)uVar3;
+      local_48 = (undefined1)(uVar3 >> 0x18);
+      local_47 = (undefined1)(uVar3 >> 0x10);
+      local_46 = (undefined1)(uVar3 >> 8);
       local_44 = 0;
       if (1 < (byte)::s_debugLog._padding_) {
         hkLog::Message::Message((Message *)local_a8,(Origin *)&::s_debugLog,Warning);
         local_b8 = 0;
-        pMVar6 = hkLog::Message::setText
+        pMVar5 = hkLog::Message::setText
                            ((Message *)local_a8,"Unexpected section {}",
                             (VarArgsTypeArray<0> *)
                             &hkVarArgs::Detail::VarArgsTypesOf<void,char_[5]>::typesArray);
-        pMVar6->m_locLine = 0x4a9;
-        pMVar6->m_locColumn = 0;
+        pMVar5->m_locLine = 0x4a9;
+        pMVar5->m_locColumn = 0;
         goto LAB_142b304b9;
       }
       goto LAB_142b304c6;
     }
-    iVar7 = (int)((longlong)pHVar5 - (longlong)pHVar2 >> 5);
-    if (local_68[iVar7] == '\0') {
-      local_68[iVar7] = 1;
-      uVar4 = *(uint *)(*(longlong *)&param_1->field_0x28 + -0x14 +
-                       (longlong)*(int *)&param_1->field_0x30 * 0x18);
-      if (pHVar5->m_unloadHandler == (_func___cdecl_void_ReadBufferView_UnloadState_ptr *)0x0) {
-        uVar1 = ((ulonglong)(uVar4 & 0x3fffffff) - 8) + *(longlong *)param_1;
-        if (*(ulonglong *)&param_1->field_0x8 < uVar1) {
-          *(ulonglong *)param_1 = *(ulonglong *)&param_1->field_0x8;
-          param_1->field_0x18 = param_1->field_0x18 | 1;
-          uVar4 = -(uint)(param_1->field_0x18 != '\0') & 0x80040200;
-          (param_2->m_status).m_code = uVar4;
+    iVar6 = (int)((longlong)pHVar4 - (longlong)pHVar2 >> 5);
+    if (local_68[iVar6] == '\0') {
+      local_68[iVar6] = 1;
+      uVar3 = *(uint *)(*(longlong *)&reader->field_0x28 + -0x14 +
+                       (longlong)*(int *)&reader->field_0x30 * 0x18);
+      if (pHVar4->m_unloadHandler == (_func___cdecl_void_ReadBufferView_UnloadState_ptr *)0x0) {
+        uVar1 = ((ulonglong)(uVar3 & 0x3fffffff) - 8) + *(longlong *)reader;
+        if (*(ulonglong *)&reader->field_0x8 < uVar1) {
+          *(ulonglong *)reader = *(ulonglong *)&reader->field_0x8;
+          reader->field_0x18 = reader->field_0x18 | 1;
+          uVar3 = -(uint)(reader->field_0x18 != '\0') & 0x80040200;
+          (data->m_status).m_code = uVar3;
         }
         else {
-          *(ulonglong *)param_1 = uVar1;
-          uVar4 = -(uint)(param_1->field_0x18 != '\0') & 0x80040200;
-          (param_2->m_status).m_code = uVar4;
+          *(ulonglong *)reader = uVar1;
+          uVar3 = -(uint)(reader->field_0x18 != '\0') & 0x80040200;
+          (data->m_status).m_code = uVar3;
         }
       }
       else {
-        local_a8._0_8_ = *(undefined8 *)param_1;
-        local_a8._8_8_ = ((ulonglong)(uVar4 & 0x3fffffff) - 8) + local_a8._0_8_;
-        if (*(HandlerEntry **)&param_1->field_0x8 < (ulonglong)local_a8._8_8_) {
-          *(HandlerEntry **)param_1 = *(HandlerEntry **)&param_1->field_0x8;
-          param_1->field_0x18 = param_1->field_0x18 | 1;
+        local_a8._0_8_ = *(undefined8 *)reader;
+        local_a8._8_8_ = ((ulonglong)(uVar3 & 0x3fffffff) - 8) + local_a8._0_8_;
+        if (*(HandlerEntry **)&reader->field_0x8 < (ulonglong)local_a8._8_8_) {
+          *(HandlerEntry **)reader = *(HandlerEntry **)&reader->field_0x8;
+          reader->field_0x18 = reader->field_0x18 | 1;
         }
         else {
-          *(undefined8 *)param_1 = local_a8._8_8_;
+          *(undefined8 *)reader = local_a8._8_8_;
         }
         hStack_90.m_ptr = hStack_90.m_ptr & 0xffffffffffffff00;
         hStack_98.m_stringAndFlag = (char *)local_a8._0_8_;
-        (*pHVar5->m_unloadHandler)((ReadBufferView *)local_a8,param_2);
-        uVar4 = (param_2->m_status).m_code;
+        (*pHVar4->m_unloadHandler)((ReadBufferView *)local_a8,data);
+        uVar3 = (data->m_status).m_code;
       }
-      if (-1 < (int)uVar4) {
-        lVar8 = *(longlong *)&param_1->field_0x28 + -0x18 +
-                (longlong)*(int *)&param_1->field_0x30 * 0x18;
-        if (*(longlong *)param_1 - *(longlong *)&param_1->field_0x10 !=
+      if (-1 < (int)uVar3) {
+        lVar7 = *(longlong *)&reader->field_0x28 + -0x18 +
+                (longlong)*(int *)&reader->field_0x30 * 0x18;
+        if (*(longlong *)reader - *(longlong *)&reader->field_0x10 !=
             (longlong)
-            (int)((*(uint *)(*(longlong *)&param_1->field_0x28 + -0x14 +
-                            (longlong)*(int *)&param_1->field_0x30 * 0x18) & 0x3fffffff) +
-                 *(int *)(lVar8 + 8))) {
-          param_1->field_0x18 = param_1->field_0x18 | 2;
-          iVar7 = (param_2->m_status).m_code;
+            (int)((*(uint *)(*(longlong *)&reader->field_0x28 + -0x14 +
+                            (longlong)*(int *)&reader->field_0x30 * 0x18) & 0x3fffffff) +
+                 *(int *)(lVar7 + 8))) {
+          reader->field_0x18 = reader->field_0x18 | 2;
+          iVar6 = (data->m_status).m_code;
           goto joined_r0x000142b3024f;
         }
-        *(undefined8 *)&param_1->field_0x20 = *(undefined8 *)(lVar8 + 0x10);
-        *(int *)&param_1->field_0x30 = *(int *)&param_1->field_0x30 + -1;
+        *(undefined8 *)&reader->field_0x20 = *(undefined8 *)(lVar7 + 0x10);
+        *(int *)&reader->field_0x30 = *(int *)&reader->field_0x30 + -1;
       }
-      iVar7 = (param_2->m_status).m_code;
+      iVar6 = (data->m_status).m_code;
       goto joined_r0x000142b3024f;
     }
     if (1 < (byte)::s_debugLog._padding_) {
       hkLog::Message::Message((Message *)local_a8,(Origin *)&::s_debugLog,Warning);
-      pMVar6 = hkLog::Message::setText
+      pMVar5 = hkLog::Message::setText
                          ((Message *)local_a8,"Duplicate section",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar6->m_locLine = 0x4a2;
-      pMVar6->m_locColumn = 0;
+      pMVar5->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar5->m_locLine = 0x4a2;
+      pMVar5->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)local_a8);
     }
-    (param_2->m_status).m_code = -0x7ffbfe00;
-    iVar7 = -0x7ffbfe00;
+    (data->m_status).m_code = -0x7ffbfe00;
+    iVar6 = -0x7ffbfe00;
   } while( true );
 }
 
@@ -2642,22 +2640,22 @@ LAB_142b304c6:
 
 void __cdecl
 hkSerialize::TagfileReadFormat::Impl::parse<0>
-          (HffStreamReader *param_1,Data param_2,
-          hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_> *param_3)
+          (HffStreamReader *reader,Data data,
+          hkArrayView<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_> *table)
 
 {
   HandlerEntry *pHVar1;
   ReadBuffer *this;
   longlong *plVar2;
+  uint ident;
   uint uVar3;
-  uint uVar4;
-  HandlerEntry *pHVar5;
-  void *pvVar6;
-  Message *pMVar7;
-  int iVar8;
-  longlong lVar9;
-  undefined1 *puVar10;
-  int iVar11;
+  HandlerEntry *pHVar4;
+  void *pvVar5;
+  Message *pMVar6;
+  int iVar7;
+  longlong lVar8;
+  undefined1 *puVar9;
+  int iVar10;
   undefined1 auStack_e8 [32];
   undefined8 local_c8;
   Message local_b8;
@@ -2674,35 +2672,35 @@ hkSerialize::TagfileReadFormat::Impl::parse<0>
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_e8;
-  pHVar1 = param_3->m_begin;
+  pHVar1 = table->m_begin;
   local_68 = local_58;
   local_60 = 0;
   local_5c = 0x80000010;
-  iVar11 = (int)((longlong)param_3->m_end - (longlong)pHVar1 >> 5);
-  iVar8 = 0;
-  if (0x10 < iVar11) {
-    iVar8 = iVar11;
-    if (iVar11 < 0x20) {
-      iVar8 = 0x20;
+  iVar10 = (int)((longlong)table->m_end - (longlong)pHVar1 >> 5);
+  iVar7 = 0;
+  if (0x10 < iVar10) {
+    iVar7 = iVar10;
+    if (iVar10 < 0x20) {
+      iVar7 = 0x20;
     }
-    hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_68,iVar8,1)
+    hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_68,iVar7,1)
     ;
-    iVar8 = local_60;
+    iVar7 = local_60;
   }
-  if (0 < iVar11 - iVar8) {
-    puVar10 = local_68 + iVar8;
-    for (lVar9 = (longlong)(iVar11 - iVar8); lVar9 != 0; lVar9 = lVar9 + -1) {
-      *puVar10 = 0;
-      puVar10 = puVar10 + 1;
+  if (0 < iVar10 - iVar7) {
+    puVar9 = local_68 + iVar7;
+    for (lVar8 = (longlong)(iVar10 - iVar7); lVar8 != 0; lVar8 = lVar8 + -1) {
+      *puVar9 = 0;
+      puVar9 = puVar9 + 1;
     }
   }
-  iVar8 = ((param_2.m_impl)->m_status).m_code;
-  local_60 = iVar11;
+  iVar7 = ((data.m_impl)->m_status).m_code;
+  local_60 = iVar10;
 joined_r0x000142b306a3:
   do {
-    if (iVar8 < 0) {
+    if (iVar7 < 0) {
 LAB_142b308d6:
-      *(undefined4 *)&param_1->field_0x18 = 0;
+      *(undefined4 *)&reader->field_0x18 = 0;
 LAB_142b308da:
       local_60 = 0;
       if (-1 < (int)local_5c) {
@@ -2712,104 +2710,103 @@ LAB_142b308da:
       }
       return;
     }
-    uVar3 = HffReaderBase<hkIo::ReadBuffer_&>::enter((HffReaderBase<hkIo::ReadBuffer_&> *)param_1,0)
-    ;
-    uVar4 = uVar3 >> 8;
-    if (uVar3 == 1) {
+    ident = HffReaderBase<hkIo::ReadBuffer_&>::enter((HffReaderBase<hkIo::ReadBuffer_&> *)reader,0);
+    uVar3 = ident >> 8;
+    if (ident == 1) {
       if (1 < (byte)::s_debugLog._padding_) {
         hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Warning);
-        pMVar7 = hkLog::Message::setText
+        pMVar6 = hkLog::Message::setText
                            (&local_b8,"IO error",
                             &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar7->m_locLine = 0x480;
-        pMVar7->m_locColumn = 0;
+        pMVar6->m_locLine = 0x480;
+        pMVar6->m_locColumn = 0;
 LAB_142b308c3:
-        pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_b8);
       }
 LAB_142b308d0:
-      ((param_2.m_impl)->m_status).m_code = -0x7ffbfe00;
+      ((data.m_impl)->m_status).m_code = -0x7ffbfe00;
       goto LAB_142b308d6;
     }
-    if (uVar3 == 0) goto LAB_142b308da;
-    local_78.m_begin = param_3->m_begin;
-    local_78.m_end = param_3->m_end;
-    pHVar5 = `anonymous_namespace'::
-             findEntry<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_>(uVar3,&local_78);
-    if (pHVar5 == (HandlerEntry *)0x0) {
-      local_45 = (undefined1)uVar4;
-      local_48 = (undefined1)(uVar4 >> 0x18);
-      local_47 = (undefined1)(uVar4 >> 0x10);
-      local_46 = (undefined1)(uVar4 >> 8);
+    if (ident == 0) goto LAB_142b308da;
+    local_78.m_begin = table->m_begin;
+    local_78.m_end = table->m_end;
+    pHVar4 = `anonymous_namespace'::
+             findEntry<hkSerialize::TagfileReadFormat::Impl::HandlerEntry_const_>(ident,&local_78);
+    if (pHVar4 == (HandlerEntry *)0x0) {
+      local_45 = (undefined1)uVar3;
+      local_48 = (undefined1)(uVar3 >> 0x18);
+      local_47 = (undefined1)(uVar3 >> 0x10);
+      local_46 = (undefined1)(uVar3 >> 8);
       local_44 = 0;
       if (1 < (byte)::s_debugLog._padding_) {
         hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Warning);
         local_c8 = 0;
-        pMVar7 = hkLog::Message::setText
+        pMVar6 = hkLog::Message::setText
                            (&local_b8,"Unexpected section {}",
                             (VarArgsTypeArray<0> *)
                             &hkVarArgs::Detail::VarArgsTypesOf<void,char_[5]>::typesArray);
-        pMVar7->m_locLine = 0x4a9;
-        pMVar7->m_locColumn = 0;
+        pMVar6->m_locLine = 0x4a9;
+        pMVar6->m_locColumn = 0;
         goto LAB_142b308c3;
       }
       goto LAB_142b308d0;
     }
-    iVar8 = (int)((longlong)pHVar5 - (longlong)pHVar1 >> 5);
-    if (local_68[iVar8] == '\0') {
-      local_68[iVar8] = 1;
-      if (pHVar5->m_streamHandler == (pmf_4e9a30e3)0x0) {
-        this = *(ReadBuffer **)param_1;
-        lVar9 = (ulonglong)
-                (*(uint *)(*(longlong *)&param_1->field_0x10 + -0x14 +
-                          (longlong)*(int *)&param_1->field_0x18 * 0x18) & 0x3fffffff) - 8;
-        pvVar6 = (void *)((longlong)(this->m_state).m_cur + lVar9);
-        if ((this->m_state).m_end < pvVar6) {
-          hkIo::ReadBuffer::implSkip(this,lVar9);
+    iVar7 = (int)((longlong)pHVar4 - (longlong)pHVar1 >> 5);
+    if (local_68[iVar7] == '\0') {
+      local_68[iVar7] = 1;
+      if (pHVar4->m_streamHandler == (pmf_4e9a30e3)0x0) {
+        this = *(ReadBuffer **)reader;
+        lVar8 = (ulonglong)
+                (*(uint *)(*(longlong *)&reader->field_0x10 + -0x14 +
+                          (longlong)*(int *)&reader->field_0x18 * 0x18) & 0x3fffffff) - 8;
+        pvVar5 = (void *)((longlong)(this->m_state).m_cur + lVar8);
+        if ((this->m_state).m_end < pvVar5) {
+          hkIo::ReadBuffer::implSkip(this,lVar8);
         }
         else {
-          (this->m_state).m_cur = pvVar6;
+          (this->m_state).m_cur = pvVar5;
         }
-        uVar4 = -(uint)(*(char *)(*(longlong *)param_1 + 0x20) != '\0') & 0x80040200;
-        ((param_2.m_impl)->m_status).m_code = uVar4;
+        uVar3 = -(uint)(*(char *)(*(longlong *)reader + 0x20) != '\0') & 0x80040200;
+        ((data.m_impl)->m_status).m_code = uVar3;
       }
       else {
-        (*(code *)pHVar5->m_streamHandler)(param_2.m_impl);
-        uVar4 = ((param_2.m_impl)->m_status).m_code;
+        (*(code *)pHVar4->m_streamHandler)(data.m_impl);
+        uVar3 = ((data.m_impl)->m_status).m_code;
       }
-      if (-1 < (int)uVar4) {
-        plVar2 = *(longlong **)param_1;
-        lVar9 = *(longlong *)&param_1->field_0x10 + -0x18 +
-                (longlong)*(int *)&param_1->field_0x18 * 0x18;
+      if (-1 < (int)uVar3) {
+        plVar2 = *(longlong **)reader;
+        lVar8 = *(longlong *)&reader->field_0x10 + -0x18 +
+                (longlong)*(int *)&reader->field_0x18 * 0x18;
         if ((plVar2[5] - plVar2[2]) + *plVar2 !=
             (longlong)
-            (int)((*(uint *)(*(longlong *)&param_1->field_0x10 + -0x14 +
-                            (longlong)*(int *)&param_1->field_0x18 * 0x18) & 0x3fffffff) +
-                 *(int *)(lVar9 + 8))) {
+            (int)((*(uint *)(*(longlong *)&reader->field_0x10 + -0x14 +
+                            (longlong)*(int *)&reader->field_0x18 * 0x18) & 0x3fffffff) +
+                 *(int *)(lVar8 + 8))) {
           *(byte *)(plVar2 + 4) = *(byte *)(plVar2 + 4) | 2;
-          iVar8 = ((param_2.m_impl)->m_status).m_code;
+          iVar7 = ((data.m_impl)->m_status).m_code;
           goto joined_r0x000142b306a3;
         }
-        *(undefined8 *)&param_1->field_0x8 = *(undefined8 *)(lVar9 + 0x10);
-        *(int *)&param_1->field_0x18 = *(int *)&param_1->field_0x18 + -1;
+        *(undefined8 *)&reader->field_0x8 = *(undefined8 *)(lVar8 + 0x10);
+        *(int *)&reader->field_0x18 = *(int *)&reader->field_0x18 + -1;
       }
-      iVar8 = ((param_2.m_impl)->m_status).m_code;
+      iVar7 = ((data.m_impl)->m_status).m_code;
       goto joined_r0x000142b306a3;
     }
     if (1 < (byte)::s_debugLog._padding_) {
       hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Warning);
-      pMVar7 = hkLog::Message::setText
+      pMVar6 = hkLog::Message::setText
                          (&local_b8,"Duplicate section",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar7->m_locLine = 0x4a2;
-      pMVar7->m_locColumn = 0;
+      pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar6->m_locLine = 0x4a2;
+      pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_b8);
     }
-    ((param_2.m_impl)->m_status).m_code = -0x7ffbfe00;
-    iVar8 = -0x7ffbfe00;
+    ((data.m_impl)->m_status).m_code = -0x7ffbfe00;
+    iVar7 = -0x7ffbfe00;
   } while( true );
 }
 
@@ -2821,7 +2818,7 @@ Impl * __thiscall hkSerialize::TagfileReadFormat::Impl::Impl(Impl *this)
 {
   TagfileBundle *this_00;
   TagfilePointerImpl *this_01;
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *chainedAllocator;
   Config local_78;
   Config local_40;
   
@@ -2856,8 +2853,9 @@ Impl * __thiscall hkSerialize::TagfileReadFormat::Impl::Impl(Impl *this)
   *(undefined4 *)&(this->m_bundle).m_typeRelocs.m_typeRelocs.field_0xc = 0x80000000;
   hkHashMapDetail::Index::setSentinel
             ((Index *)&(this->m_bundle).m_typeRelocs.m_typeRelocs.field_0x10);
-  phVar1 = hkMemHeapAllocator();
-  hkTransientAllocator::hkTransientAllocator(&(this->m_bundle).m_typeAllocator,phVar1,0x4000);
+  chainedAllocator = hkMemHeapAllocator();
+  hkTransientAllocator::hkTransientAllocator
+            (&(this->m_bundle).m_typeAllocator,chainedAllocator,0x4000);
   (this->m_bundle).m_sequenceNumber = 0xffffffff;
   this_01 = &this->m_pointerImpl;
   (this->m_bundle).m_pointerImpl = this_01;
@@ -2940,7 +2938,7 @@ void __cdecl `anonymous_namespace'::_dynamic_initializer_for__s_readType_opaque_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkSerialize::TagfileReadFormat::Impl::readType(Impl *this,ReadBufferView *param_1)
+void __thiscall hkSerialize::TagfileReadFormat::Impl::readType(Impl *this,ReadBufferView *rb)
 
 {
   Type *pTVar1;
@@ -2949,25 +2947,25 @@ void __thiscall hkSerialize::TagfileReadFormat::Impl::readType(Impl *this,ReadBu
   ushort uVar4;
   ushort uVar5;
   ushort uVar6;
+  int typeId;
   int iVar7;
-  int iVar8;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  int iVar11;
-  hkResult hVar12;
-  Message *pMVar13;
+  int offset;
+  hkResult hVar10;
+  Message *pMVar11;
   Type *this_00;
-  Template *pTVar14;
+  Template *pTVar12;
   undefined4 extraout_var;
-  hkMemoryAllocator *phVar15;
-  longlong lVar16;
-  ulong64 uVar17;
-  ulonglong uVar18;
-  Template *pTVar19;
-  int iVar20;
-  int iVar21;
-  ulonglong uVar22;
-  DeclFlags DVar23;
+  hkMemoryAllocator *phVar13;
+  longlong lVar14;
+  ulong64 uVar15;
+  ulonglong uVar16;
+  Template *pTVar17;
+  int iVar18;
+  int iVar19;
+  ulonglong uVar20;
+  DeclFlags flags;
   undefined1 auStackY_418 [32];
   uint local_3e4;
   Message local_3d0;
@@ -2981,40 +2979,40 @@ void __thiscall hkSerialize::TagfileReadFormat::Impl::readType(Impl *this,ReadBu
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_418;
-  iVar7 = `anonymous_namespace'::readUintVle<int>(param_1);
-  iVar8 = `anonymous_namespace'::readUintVle<int>(param_1);
-  uVar9 = `anonymous_namespace'::readUintVle<unsigned_int>(param_1);
-  uVar22 = (ulonglong)uVar9;
-  if ((param_1->m_status).m_flags.m_storage != '\0') {
+  typeId = `anonymous_namespace'::readUintVle<int>(rb);
+  iVar7 = `anonymous_namespace'::readUintVle<int>(rb);
+  uVar8 = `anonymous_namespace'::readUintVle<unsigned_int>(rb);
+  uVar20 = (ulonglong)uVar8;
+  if ((rb->m_status).m_flags.m_storage != '\0') {
     *(undefined4 *)&this->_padding_ = 0x80040200;
 LAB_142b349a5:
     if ((char)::s_debugLog._padding_ == '\0') {
       return;
     }
     hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-    pMVar13 = hkLog::Message::setText
+    pMVar11 = hkLog::Message::setText
                         (&local_3d0,"Error in input stream.",
                          &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-    pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-    pMVar13->m_locLine = 0x507;
-    pMVar13->m_locColumn = 0;
+    pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+    pMVar11->m_locLine = 0x507;
+    pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
   }
   if ((int)this->_padding_ < 0) goto LAB_142b349a5;
-  lVar16 = (longlong)iVar7;
-  bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(iVar7,&this->m_bundle);
+  lVar14 = (longlong)typeId;
+  bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(typeId,&this->m_bundle);
   if (bVar3) {
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,"Invalid type ID (out of bounds).",
                            &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar13->m_locLine = 0x50b;
-      pMVar13->m_locColumn = 0;
-      pMVar13->m_id = 0x71b95bd8;
+      pMVar11->m_locLine = 0x50b;
+      pMVar11->m_locColumn = 0;
+      pMVar11->m_id = 0x71b95bd8;
 LAB_142b34d7d:
-      pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
     }
@@ -3022,94 +3020,94 @@ LAB_142b34d92:
     *(undefined4 *)&this->_padding_ = 0x80040200;
     return;
   }
-  if ((int)(this->m_bundle)._padding_ <= (int)lVar16) {
+  if ((int)(this->m_bundle)._padding_ <= (int)lVar14) {
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,"Invalid type ID (out of bounds).",
                            &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar13->m_locLine = 0x50c;
-      pMVar13->m_locColumn = 0;
-      pMVar13->m_id = 0x71b95bd9;
+      pMVar11->m_locLine = 0x50c;
+      pMVar11->m_locColumn = 0;
+      pMVar11->m_id = 0x71b95bd9;
       goto LAB_142b34d7d;
     }
     goto LAB_142b34d92;
   }
-  if (*(longlong *)((this->m_bundle)._padding_ + lVar16 * 8) != 0) {
+  if (*(longlong *)((this->m_bundle)._padding_ + lVar14 * 8) != 0) {
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,"TypeId {} already read",
                            (VarArgsTypeArray<0> *)
                            &hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
-      pMVar13->m_locLine = 0x50d;
-      pMVar13->m_locColumn = 0;
+      pMVar11->m_locLine = 0x50d;
+      pMVar11->m_locColumn = 0;
       goto LAB_142b34d7d;
     }
     goto LAB_142b34d92;
   }
-  pTVar1 = *(Type **)(*(longlong *)&(this->m_bundle).m_typeIdentity + lVar16 * 8);
-  bVar3 = `anonymous_namespace'::typeIdIsOutOfBounds(iVar8,&this->m_bundle);
+  pTVar1 = *(Type **)(*(longlong *)&(this->m_bundle).m_typeIdentity + lVar14 * 8);
+  bVar3 = `anonymous_namespace'::typeIdIsOutOfBounds(iVar7,&this->m_bundle);
   if (bVar3) {
     if ((char)::s_debugLog._padding_ != '\0') {
       hkReflect::Type::getName(pTVar1);
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,"Invalid parent type ID (out of bounds) for type \'{}\'.",
                            (VarArgsTypeArray<0> *)
                            &hkVarArgs::Detail::VarArgsTypesOf<void,char_const_*>::typesArray);
-      pMVar13->m_locLine = 0x511;
-      pMVar13->m_locColumn = 0;
+      pMVar11->m_locLine = 0x511;
+      pMVar11->m_locColumn = 0;
       goto LAB_142b34d7d;
     }
     goto LAB_142b34d92;
   }
-  iVar21 = 0;
-  bVar3 = (uVar22 & 1) != 0;
+  iVar19 = 0;
+  bVar3 = (uVar20 & 1) != 0;
   if (bVar3) {
-    uVar22 = (ulonglong)((uint)uVar22 ^ 1);
+    uVar20 = (ulonglong)((uint)uVar20 ^ 1);
   }
   local_3e4 = (uint)bVar3;
-  if ((uVar22 & 2) != 0) {
+  if ((uVar20 & 2) != 0) {
     local_3e4 = bVar3 | 2;
-    uVar22 = (ulonglong)((uint)uVar22 ^ 2);
+    uVar20 = (ulonglong)((uint)uVar20 ^ 2);
   }
-  if ((uVar22 & 4) != 0) {
+  if ((uVar20 & 4) != 0) {
     local_3e4 = local_3e4 | 0x10;
-    uVar22 = (ulonglong)((uint)uVar22 ^ 4);
+    uVar20 = (ulonglong)((uint)uVar20 ^ 4);
   }
-  if ((uVar22 & 8) != 0) {
+  if ((uVar20 & 8) != 0) {
     local_3e4 = local_3e4 | 0x800000;
-    uVar22 = (ulonglong)((uint)uVar22 ^ 8);
+    uVar20 = (ulonglong)((uint)uVar20 ^ 8);
   }
-  if ((uVar22 & 0x10) != 0) {
+  if ((uVar20 & 0x10) != 0) {
     local_3e4 = local_3e4 | 0x1000000;
-    uVar22 = (ulonglong)((uint)uVar22 ^ 0x10);
+    uVar20 = (ulonglong)((uint)uVar20 ^ 0x10);
   }
-  if ((uVar22 & 0x20) != 0) {
+  if ((uVar20 & 0x20) != 0) {
     local_3e4 = local_3e4 | 0x4000000;
-    uVar22 = (ulonglong)((uint)uVar22 ^ 0x20);
+    uVar20 = (ulonglong)((uint)uVar20 ^ 0x20);
   }
-  uVar9 = (uint)uVar22;
-  if ((uVar22 & 0x40) != 0) {
+  uVar8 = (uint)uVar20;
+  if ((uVar20 & 0x40) != 0) {
     local_3e4 = local_3e4 | 0x20000;
-    uVar9 = uVar9 ^ 0x40;
+    uVar8 = uVar8 ^ 0x40;
   }
-  if ((char)uVar9 < '\0') {
+  if ((char)uVar8 < '\0') {
     local_3e4 = local_3e4 | 0x10000000;
-    uVar9 = uVar9 ^ 0x80;
+    uVar8 = uVar8 ^ 0x80;
   }
-  if (uVar9 != 0) {
+  if (uVar8 != 0) {
     if ((char)::s_debugLog._padding_ != '\0') {
       hkReflect::Type::getName(pTVar1);
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,"Invalid Opt bits 0x{:x} on content of type \'{}\'.",
                            (VarArgsTypeArray<0> *)
                            &hkVarArgs::Detail::VarArgsTypesOf<void,unsigned_int,char_const_*>::
                             typesArray);
-      pMVar13->m_locLine = 0x523;
-      pMVar13->m_locColumn = 0;
+      pMVar11->m_locLine = 0x523;
+      pMVar11->m_locColumn = 0;
       goto LAB_142b34d7d;
     }
     goto LAB_142b34d92;
@@ -3120,13 +3118,13 @@ LAB_142b34d92:
     if ((char)::s_debugLog._padding_ != '\0') {
       hkReflect::Type::getName(pTVar1);
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,"Forbidden Opt bits 0x{:x} on content of type \'{}\'.",
                            (VarArgsTypeArray<0> *)
                            &hkVarArgs::Detail::VarArgsTypesOf<void,unsigned_int,char_const_*>::
                             typesArray);
-      pMVar13->m_locLine = 0x526;
-      pMVar13->m_locColumn = 0;
+      pMVar11->m_locLine = 0x526;
+      pMVar11->m_locColumn = 0;
       goto LAB_142b34d7d;
     }
     goto LAB_142b34d92;
@@ -3143,29 +3141,29 @@ LAB_142b34d92:
   local_368.m_interfaces._padding_._0_4_ = 0;
   local_368.m_interfaces._padding_._4_4_ = 0x80000002;
   local_398 = 0;
-  local_368.m_parent = iVar8;
+  local_368.m_parent = iVar7;
   if ((local_3e4 & 1) == 0) goto LAB_142b34fda;
-  local_398 = `anonymous_namespace'::readUintVle<unsigned_int>(param_1);
-  uVar22 = (ulonglong)local_398;
-  if ((param_1->m_status).m_flags.m_storage != '\0') {
+  local_398 = `anonymous_namespace'::readUintVle<unsigned_int>(rb);
+  uVar20 = (ulonglong)local_398;
+  if ((rb->m_status).m_flags.m_storage != '\0') {
     *(undefined4 *)&this->_padding_ = 0x80040200;
 LAB_142b34e31:
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,"Error in input stream.",
                            &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar13->m_locLine = 0x538;
-      pMVar13->m_locColumn = 0;
+      pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar11->m_locLine = 0x538;
+      pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
     }
     goto LAB_142b35ed6;
   }
   if ((int)this->_padding_ < 0) goto LAB_142b34e31;
-  uVar18 = local_228.m_optMask | 1;
-  local_228.m_optData[0] = uVar22;
+  uVar16 = local_228.m_optMask | 1;
+  local_228.m_optData[0] = uVar20;
   switch(local_398 & 0x1f) {
   case 0:
     local_228.m_optData[2] = (ulong64)&s_readType_void_impl;
@@ -3176,26 +3174,26 @@ LAB_142b34e31:
   case 2:
   case 4:
   case 5:
-    local_228.m_optMask = uVar18;
+    local_228.m_optMask = uVar16;
     this_00 = hkReflect::Detail::builtinFromFormat((Value)local_398);
     if (this_00 != (Type *)0x0) {
       local_228.m_optData[2] = (ulong64)hkReflect::Type::getImpl(this_00);
-      uVar18 = local_228.m_optMask;
+      uVar16 = local_228.m_optMask;
       break;
     }
     if ((char)::s_debugLog._padding_ != '\0') {
       hkReflect::Type::getName(pTVar1);
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,
                            "Cannot find a built-in type corresponding to format 0x{:x8} of type \'{}\' (invalid format?)."
                            ,(VarArgsTypeArray<0> *)
                             &hkVarArgs::Detail::VarArgsTypesOf<void,unsigned_int,char_const_*>::
                              typesArray);
-      pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar13->m_locLine = 0x553;
-      pMVar13->m_locColumn = 0;
-      pMVar13->m_id = 0x775182a1;
+      pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar11->m_locLine = 0x553;
+      pMVar11->m_locColumn = 0;
+      pMVar11->m_id = 0x775182a1;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
     }
@@ -3209,36 +3207,36 @@ LAB_142b34e31:
   case 7:
     local_228.m_optData[0x1a] = 0;
     local_228.m_optData[2] = (ulong64)&hkReflect::Detail::HavokRecordImpl::s_instance;
-    uVar18 = local_228.m_optMask | 0x4000001;
+    uVar16 = local_228.m_optMask | 0x4000001;
     break;
   case 8:
     local_228.m_optData[2] = (ulong64)&this->m_arrayImpl;
     break;
   default:
-    local_228.m_optMask = uVar18;
+    local_228.m_optMask = uVar16;
     if ((char)::s_debugLog._padding_ != '\0') {
       hkReflect::Type::getName(pTVar1);
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,"Unknown format kind 0x{:x8} for type \'{}\'.",
                            (VarArgsTypeArray<0> *)
                            &hkVarArgs::Detail::VarArgsTypesOf<void,unsigned_int,char_const_*>::
                             typesArray);
-      pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar13->m_locLine = 0x56a;
-      pMVar13->m_locColumn = 0;
+      pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar11->m_locLine = 0x56a;
+      pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
     }
     goto LAB_142b35341;
   }
-  local_228.m_optMask = uVar18 | 4;
+  local_228.m_optMask = uVar16 | 4;
 LAB_142b34fda:
   if ((local_3e4 & 2) == 0) {
 LAB_142b3521b:
     if ((local_3e4 & 0x10) != 0) {
-      local_378 = (hkMemoryAllocator)`anonymous_namespace'::readUintVle64(param_1);
-      if ((param_1->m_status).m_flags.m_storage == '\0') {
+      local_378 = (hkMemoryAllocator)`anonymous_namespace'::readUintVle64(rb);
+      if ((rb->m_status).m_flags.m_storage == '\0') {
         if (-1 < (int)this->_padding_) {
           if ((((ulonglong)local_378 & 0xffffffff00000000) + 0x100000000 & 0xfffffffeffffffff) == 0)
           {
@@ -3249,28 +3247,28 @@ LAB_142b3521b:
             }
             if ((char)::s_debugLog._padding_ != '\0') {
               hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-              pMVar13 = hkLog::Message::setText
+              pMVar11 = hkLog::Message::setText
                                   (&local_3d0,"Invalid negative version for type #{}.",
                                    (VarArgsTypeArray<0> *)
                                    &hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
-              pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-              pMVar13->m_locLine = 0x58e;
-              pMVar13->m_locColumn = 0;
+              pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+              pMVar11->m_locLine = 0x58e;
+              pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
               hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
             }
           }
           else if ((char)::s_debugLog._padding_ != '\0') {
             hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-            pMVar13 = hkLog::Message::setText
+            pMVar11 = hkLog::Message::setText
                                 (&local_3d0,"Invalid version number {} for type #{}.",
                                  (VarArgsTypeArray<0> *)
                                  &hkVarArgs::Detail::VarArgsTypesOf<void,unsigned___int64,int>::
                                   typesArray);
-            pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-            pMVar13->m_locLine = 0x58c;
-            pMVar13->m_locColumn = 0;
-            pMVar13->m_id = 0xfc913ab0;
+            pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+            pMVar11->m_locLine = 0x58c;
+            pMVar11->m_locColumn = 0;
+            pMVar11->m_id = 0xfc913ab0;
                     /* WARNING: Subroutine does not return */
             hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
           }
@@ -3282,12 +3280,12 @@ LAB_142b3521b:
       }
       if ((char)::s_debugLog._padding_ != '\0') {
         hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-        pMVar13 = hkLog::Message::setText
+        pMVar11 = hkLog::Message::setText
                             (&local_3d0,"Error in input stream.",
                              &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-        pMVar13->m_locLine = 0x589;
-        pMVar13->m_locColumn = 0;
+        pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar11->m_locLine = 0x589;
+        pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
       }
@@ -3295,13 +3293,13 @@ LAB_142b3521b:
     }
 LAB_142b353cc:
     if ((local_3e4 & 0x800000) != 0) {
-      uVar9 = `anonymous_namespace'::readUintVle<unsigned_int>(param_1);
-      uVar10 = `anonymous_namespace'::readUintVle<unsigned_int>(param_1);
-      if ((param_1->m_status).m_flags.m_storage == '\0') {
+      uVar8 = `anonymous_namespace'::readUintVle<unsigned_int>(rb);
+      uVar9 = `anonymous_namespace'::readUintVle<unsigned_int>(rb);
+      if ((rb->m_status).m_flags.m_storage == '\0') {
         if (-1 < (int)this->_padding_) {
           local_228.m_optMask = local_228.m_optMask | 0x800000;
           local_228.m_optData[0x17] =
-               (ulonglong)(uVar10 & 0xffff) << 0x10 | (ulonglong)(uVar9 & 0xffff);
+               (ulonglong)(uVar9 & 0xffff) << 0x10 | (ulonglong)(uVar8 & 0xffff);
           goto LAB_142b3548b;
         }
       }
@@ -3310,12 +3308,12 @@ LAB_142b353cc:
       }
       if ((char)::s_debugLog._padding_ != '\0') {
         hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-        pMVar13 = hkLog::Message::setText
+        pMVar11 = hkLog::Message::setText
                             (&local_3d0,"Error in input stream.",
                              &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-        pMVar13->m_locLine = 0x597;
-        pMVar13->m_locColumn = 0;
+        pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar11->m_locLine = 0x597;
+        pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
       }
@@ -3323,8 +3321,8 @@ LAB_142b353cc:
     }
 LAB_142b3548b:
     if ((local_3e4 & 0x1000000) != 0) {
-      uVar4 = `anonymous_namespace'::readUintVle<unsigned_short>(param_1);
-      if ((param_1->m_status).m_flags.m_storage == '\0') {
+      uVar4 = `anonymous_namespace'::readUintVle<unsigned_short>(rb);
+      if ((rb->m_status).m_flags.m_storage == '\0') {
         if (-1 < (int)this->_padding_) {
           local_228.m_optMask = local_228.m_optMask | 0x1000000;
           local_228.m_optData[0x18] = (ulong64)uVar4;
@@ -3336,12 +3334,12 @@ LAB_142b3548b:
       }
       if ((char)::s_debugLog._padding_ != '\0') {
         hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-        pMVar13 = hkLog::Message::setText
+        pMVar11 = hkLog::Message::setText
                             (&local_3d0,"Error in input stream.",
                              &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-        pMVar13->m_locLine = 0x5a4;
-        pMVar13->m_locColumn = 0;
+        pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar11->m_locLine = 0x5a4;
+        pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
       }
@@ -3351,75 +3349,75 @@ LAB_142b3552a:
     if ((local_3e4 & 0x4000000) == 0) {
 LAB_142b35784:
       if ((local_3e4 & 0x20000) != 0) {
-        iVar8 = `anonymous_namespace'::readUintVle<int>(param_1);
-        if ((param_1->m_status).m_flags.m_storage == '\0') {
+        iVar7 = `anonymous_namespace'::readUintVle<int>(rb);
+        if ((rb->m_status).m_flags.m_storage == '\0') {
           if (-1 < (int)this->_padding_) {
-            if (((longlong)param_1->m_end - (longlong)param_1->m_cur) / 2 < (longlong)iVar8) {
+            if (((longlong)rb->m_end - (longlong)rb->m_cur) / 2 < (longlong)iVar7) {
               if ((char)::s_debugLog._padding_ != '\0') {
                 hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-                pMVar13 = hkLog::Message::setText
+                pMVar11 = hkLog::Message::setText
                                     (&local_3d0,"Too many fields",
                                      &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-                pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-                pMVar13->m_locLine = 0x5d0;
-                pMVar13->m_locColumn = 0;
+                pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+                pMVar11->m_locLine = 0x5d0;
+                pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                 hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
               }
               goto LAB_142b35e57;
             }
-            iVar20 = iVar21;
-            if (0 < iVar8) {
+            iVar18 = iVar19;
+            if (0 < iVar7) {
               do {
-                uVar9 = `anonymous_namespace'::readUintVle<int>(param_1);
-                iVar11 = `anonymous_namespace'::readUintVle<int>(param_1);
-                if ((param_1->m_status).m_flags.m_storage != '\0') {
+                uVar8 = `anonymous_namespace'::readUintVle<int>(rb);
+                offset = `anonymous_namespace'::readUintVle<int>(rb);
+                if ((rb->m_status).m_flags.m_storage != '\0') {
                   *(undefined4 *)&this->_padding_ = 0x80040200;
 LAB_142b35bb6:
                   if ((char)::s_debugLog._padding_ != '\0') {
                     hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-                    pMVar13 = hkLog::Message::setText
+                    pMVar11 = hkLog::Message::setText
                                         (&local_3d0,"Error in input stream.",
                                          &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-                    pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-                    pMVar13->m_locLine = 0x5d6;
-                    pMVar13->m_locColumn = 0;
+                    pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+                    pMVar11->m_locLine = 0x5d6;
+                    pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
                   }
                   goto LAB_142b35ed6;
                 }
                 if ((int)this->_padding_ < 0) goto LAB_142b35bb6;
-                bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(uVar9,&this->m_bundle);
+                bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(uVar8,&this->m_bundle);
                 if (bVar3) {
                   if ((char)::s_debugLog._padding_ != '\0') {
                     local_388.m_begin = (Type **)hkReflect::Type::getName(pTVar1);
                     hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-                    pMVar13 = hkLog::Message::setText
+                    pMVar11 = hkLog::Message::setText
                                         (&local_3d0,
                                          "Invalid interface type ID (out of bounds) for type \'{}\'."
                                          ,(VarArgsTypeArray<0> *)
                                           &hkVarArgs::Detail::VarArgsTypesOf<void,char_const_*>::
                                            typesArray);
-                    pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-                    pMVar13->m_locLine = 0x5d7;
-                    pMVar13->m_locColumn = 0;
+                    pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+                    pMVar11->m_locLine = 0x5d7;
+                    pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
                   }
                   goto LAB_142b35e57;
                 }
-                hkReflect::TypeBuilder::addInterface(&local_228,(Type *)0x0,iVar11);
-                phVar15 = hkMemHeapAllocator();
+                hkReflect::TypeBuilder::addInterface(&local_228,(Type *)0x0,offset);
+                phVar13 = hkMemHeapAllocator();
                 if ((uint)local_368.m_interfaces._padding_ ==
                     (local_368.m_interfaces._padding_._4_4_ & 0x3fffffff)) {
-                  hkArrayUtil::_reserveMore(phVar15,&local_368.m_interfaces,4);
+                  hkArrayUtil::_reserveMore(phVar13,&local_368.m_interfaces,4);
                 }
-                iVar20 = iVar20 + 1;
+                iVar18 = iVar18 + 1;
                 ((AlignedStorage<8,4> *)local_368.m_interfaces._padding_)->m_storage
-                [(int)(uint)local_368.m_interfaces._padding_] = uVar9;
+                [(int)(uint)local_368.m_interfaces._padding_] = uVar8;
                 local_368.m_interfaces._padding_._0_4_ = (uint)local_368.m_interfaces._padding_ + 1;
-              } while (iVar20 < iVar8);
+              } while (iVar18 < iVar7);
             }
             goto LAB_142b35b0c;
           }
@@ -3429,12 +3427,12 @@ LAB_142b35bb6:
         }
         if ((char)::s_debugLog._padding_ != '\0') {
           hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-          pMVar13 = hkLog::Message::setText
+          pMVar11 = hkLog::Message::setText
                               (&local_3d0,"Error in input stream.",
                                &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-          pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-          pMVar13->m_locLine = 0x5cf;
-          pMVar13->m_locColumn = 0;
+          pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+          pMVar11->m_locLine = 0x5cf;
+          pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
         }
@@ -3442,22 +3440,22 @@ LAB_142b35bb6:
       }
 LAB_142b35b0c:
       if ((local_3e4 & 0x10000000) != 0) {
-        iVar8 = `anonymous_namespace'::readUintVle<int>(param_1);
-        if ((param_1->m_status).m_flags.m_storage == '\0') {
+        iVar7 = `anonymous_namespace'::readUintVle<int>(rb);
+        if ((rb->m_status).m_flags.m_storage == '\0') {
           if (-1 < (int)this->_padding_) {
-            if (*(int *)&(this->m_bundle).m_attributeStrings.field_0x8 <= iVar8) {
+            if (*(int *)&(this->m_bundle).m_attributeStrings.field_0x8 <= iVar7) {
               if ((char)::s_debugLog._padding_ != '\0') {
                 local_388.m_begin = (Type **)hkReflect::Type::getName(pTVar1);
                 hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-                pMVar13 = hkLog::Message::setText
+                pMVar11 = hkLog::Message::setText
                                     (&local_3d0,
                                      "Invalid attribute string ID (out of bounds) for type \'{}\'.",
                                      (VarArgsTypeArray<0> *)
                                      &hkVarArgs::Detail::VarArgsTypesOf<void,char_const_*>::
                                       typesArray);
-                pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-                pMVar13->m_locLine = 0x5e2;
-                pMVar13->m_locColumn = 0;
+                pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+                pMVar11->m_locLine = 0x5e2;
+                pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                 hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
               }
@@ -3465,7 +3463,7 @@ LAB_142b35b0c:
             }
             local_228.m_optData[0x1c] =
                  *(ulong64 *)
-                  (*(longlong *)&(this->m_bundle).m_attributeStrings + (longlong)iVar8 * 8);
+                  (*(longlong *)&(this->m_bundle).m_attributeStrings + (longlong)iVar7 * 8);
             local_228.m_optMask = local_228.m_optMask | 0x10000000;
             goto LAB_142b35d1e;
           }
@@ -3475,52 +3473,52 @@ LAB_142b35b0c:
         }
         if ((char)::s_debugLog._padding_ != '\0') {
           hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-          pMVar13 = hkLog::Message::setText
+          pMVar11 = hkLog::Message::setText
                               (&local_3d0,"Error in input stream.",
                                &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-          pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-          pMVar13->m_locLine = 0x5e1;
-          pMVar13->m_locColumn = 0;
+          pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+          pMVar11->m_locLine = 0x5e1;
+          pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
         }
         goto LAB_142b35ed6;
       }
 LAB_142b35d1e:
-      uVar17 = pTVar1->m_optional;
-      if (((byte)uVar17 >> 3 & 1) != 0) {
+      uVar15 = pTVar1->m_optional;
+      if (((byte)uVar15 >> 3 & 1) != 0) {
         local_228.m_optData[3] = (ulong64)hkReflect::Type::getName(pTVar1);
         local_228.m_optMask = local_228.m_optMask | 8;
-        uVar17 = pTVar1->m_optional;
+        uVar15 = pTVar1->m_optional;
       }
-      if ((((uVar17 >> 0x12 & 1) != 0) &&
-          (pTVar14 = hkReflect::Type::getTemplate(pTVar1), pTVar14 != (Template *)0x0)) &&
-         (local_228.m_optMask = local_228.m_optMask | 0x40000, pTVar2 = pTVar14,
-         local_228.m_optData[0x12] = (ulong64)pTVar14, (short)pTVar14->m_numParams != 0)) {
+      if ((((uVar15 >> 0x12 & 1) != 0) &&
+          (pTVar12 = hkReflect::Type::getTemplate(pTVar1), pTVar12 != (Template *)0x0)) &&
+         (local_228.m_optMask = local_228.m_optMask | 0x40000, pTVar2 = pTVar12,
+         local_228.m_optData[0x12] = (ulong64)pTVar12, (short)pTVar12->m_numParams != 0)) {
         do {
-          pTVar19 = pTVar2 + 1;
+          pTVar17 = pTVar2 + 1;
           if (*(char *)pTVar2[1].m_numParams == 't') {
-            uVar17 = pTVar19->m_undecoratedType[3].m_optional;
-            phVar15 = hkMemHeapAllocator();
+            uVar15 = pTVar17->m_undecoratedType[3].m_optional;
+            phVar13 = hkMemHeapAllocator();
             if ((uint)local_368.m_template._padding_ ==
                 (local_368.m_template._padding_._4_4_ & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar15,&local_368.m_template,4);
+              hkArrayUtil::_reserveMore(phVar13,&local_368.m_template,4);
             }
             ((AlignedStorage<128,4> *)local_368.m_template._padding_)->m_storage
-            [(int)(uint)local_368.m_template._padding_] = (uint)uVar17;
+            [(int)(uint)local_368.m_template._padding_] = (uint)uVar15;
             local_368.m_template._padding_._0_4_ = (uint)local_368.m_template._padding_ + 1;
-            pTVar19->m_undecoratedType = (Type *)0x0;
+            pTVar17->m_undecoratedType = (Type *)0x0;
           }
-          iVar21 = iVar21 + 1;
-          pTVar2 = pTVar19;
-        } while (iVar21 < (int)(uint)(ushort)pTVar14->m_numParams);
+          iVar19 = iVar19 + 1;
+          pTVar2 = pTVar17;
+        } while (iVar19 < (int)(uint)(ushort)pTVar12->m_numParams);
       }
-      hVar12 = hkReflect::TypeBuilder::allocate
+      hVar10 = hkReflect::TypeBuilder::allocate
                          (&local_228,&local_378,(Type **)&(this->m_bundle).m_typeAllocator);
       pTVar1 = local_370;
-      if (-1 < *(int *)CONCAT44(extraout_var,hVar12.m_code)) {
-        *(Type **)((this->m_bundle)._padding_ + (longlong)iVar7 * 8) = local_370;
-        Detail::TagfileTypeRelocs::resolve(&(this->m_bundle).m_typeRelocs,iVar7,local_370);
+      if (-1 < *(int *)CONCAT44(extraout_var,hVar10.m_code)) {
+        *(Type **)((this->m_bundle)._padding_ + (longlong)typeId * 8) = local_370;
+        Detail::TagfileTypeRelocs::resolve(&(this->m_bundle).m_typeRelocs,typeId,local_370);
         local_388.m_begin = (Type **)(this->m_bundle)._padding_;
         local_388.m_end = local_388.m_begin + (int)(this->m_bundle)._padding_;
         Detail::TagfileTypeRelocs::flatten
@@ -3532,12 +3530,12 @@ LAB_142b35d1e:
       }
       if ((char)::s_debugLog._padding_ != '\0') {
         hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-        pMVar13 = hkLog::Message::setText
+        pMVar11 = hkLog::Message::setText
                             (&local_3d0,"Failed to allocate type from builder",
                              &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-        pMVar13->m_locLine = 0x60f;
-        pMVar13->m_locColumn = 0;
+        pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar11->m_locLine = 0x60f;
+        pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
       }
@@ -3545,35 +3543,35 @@ LAB_142b35e57:
       *(undefined4 *)&this->_padding_ = 0x80040200;
     }
     else {
-      uVar9 = `anonymous_namespace'::readUintVle<unsigned_int>(param_1);
-      if ((param_1->m_status).m_flags.m_storage == '\0') {
+      uVar8 = `anonymous_namespace'::readUintVle<unsigned_int>(rb);
+      if ((rb->m_status).m_flags.m_storage == '\0') {
         if (-1 < (int)this->_padding_) {
-          lVar16 = (longlong)param_1->m_end - (longlong)param_1->m_cur;
-          local_390 = (char *)(ulonglong)(uVar9 & 0xffff);
-          local_378._0_4_ = uVar9 >> 0x10;
+          lVar14 = (longlong)rb->m_end - (longlong)rb->m_cur;
+          local_390 = (char *)(ulonglong)(uVar8 & 0xffff);
+          local_378._0_4_ = uVar8 >> 0x10;
           if ((longlong)local_390 <=
-              (longlong)(lVar16 + (ulonglong)((uint)(lVar16 >> 0x3f) & 3)) >> 2) {
-            uVar10 = uVar9 >> 0x10;
-            iVar8 = iVar21;
-            if ((uVar9 & 0xffff) != 0) {
+              (longlong)(lVar14 + (ulonglong)((uint)(lVar14 >> 0x3f) & 3)) >> 2) {
+            uVar9 = uVar8 >> 0x10;
+            iVar7 = iVar19;
+            if ((uVar8 & 0xffff) != 0) {
               do {
-                uVar4 = `anonymous_namespace'::readUintVle<unsigned_short>(param_1);
-                uVar5 = `anonymous_namespace'::readUintVle<unsigned_short>(param_1);
-                DVar23._2_2_ = 0;
-                DVar23._0_2_ = uVar5;
-                uVar6 = `anonymous_namespace'::readUintVle<unsigned_short>(param_1);
-                uVar9 = `anonymous_namespace'::readUintVle<int>(param_1);
-                if ((param_1->m_status).m_flags.m_storage != '\0') {
+                uVar4 = `anonymous_namespace'::readUintVle<unsigned_short>(rb);
+                uVar5 = `anonymous_namespace'::readUintVle<unsigned_short>(rb);
+                flags._2_2_ = 0;
+                flags._0_2_ = uVar5;
+                uVar6 = `anonymous_namespace'::readUintVle<unsigned_short>(rb);
+                uVar8 = `anonymous_namespace'::readUintVle<int>(rb);
+                if ((rb->m_status).m_flags.m_storage != '\0') {
                   *(undefined4 *)&this->_padding_ = 0x80040200;
 LAB_142b3591e:
                   if ((char)::s_debugLog._padding_ != '\0') {
                     hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-                    pMVar13 = hkLog::Message::setText
+                    pMVar11 = hkLog::Message::setText
                                         (&local_3d0,"Error in input stream.",
                                          &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-                    pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-                    pMVar13->m_locLine = 0x5b9;
-                    pMVar13->m_locColumn = 0;
+                    pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+                    pMVar11->m_locLine = 0x5b9;
+                    pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
                   }
@@ -3583,31 +3581,31 @@ LAB_142b3591e:
                 if (*(int *)&(this->m_bundle).m_fieldStrings.field_0x8 <= (int)(uint)uVar4) {
                   if ((char)::s_debugLog._padding_ != '\0') {
                     hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-                    pMVar13 = hkLog::Message::setText
+                    pMVar11 = hkLog::Message::setText
                                         (&local_3d0,"Invalid field name string ID (out of bounds).",
                                          &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-                    pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-                    pMVar13->m_locLine = 0x5ba;
-                    pMVar13->m_locColumn = 0;
+                    pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+                    pMVar11->m_locLine = 0x5ba;
+                    pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
                   }
                   goto LAB_142b35e57;
                 }
-                bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(uVar9,&this->m_bundle);
+                bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(uVar8,&this->m_bundle);
                 if (bVar3) {
                   if ((char)::s_debugLog._padding_ != '\0') {
                     local_390 = hkReflect::Type::getName(pTVar1);
                     hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-                    pMVar13 = hkLog::Message::setText
+                    pMVar11 = hkLog::Message::setText
                                         (&local_3d0,
                                          "Invalid field type ID (out of bounds) for type \'{}\'.",
                                          (VarArgsTypeArray<0> *)
                                          &hkVarArgs::Detail::VarArgsTypesOf<void,char_const_*>::
                                           typesArray);
-                    pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-                    pMVar13->m_locLine = 0x5bb;
-                    pMVar13->m_locColumn = 0;
+                    pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+                    pMVar11->m_locLine = 0x5bb;
+                    pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
                   }
@@ -3620,53 +3618,53 @@ LAB_142b3591e:
                   if ((char)::s_debugLog._padding_ != '\0') {
                     local_390 = hkReflect::Type::getName(pTVar1);
                     hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-                    pMVar13 = hkLog::Message::setText
+                    pMVar11 = hkLog::Message::setText
                                         (&local_3d0,"Invalid flags on {}::{}",
                                          (VarArgsTypeArray<0> *)
                                          &hkVarArgs::Detail::
                                           VarArgsTypesOf<void,char_const_*,char_const_*>::typesArray
                                         );
-                    pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-                    pMVar13->m_locLine = 0x5be;
-                    pMVar13->m_locColumn = 0;
+                    pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+                    pMVar11->m_locLine = 0x5be;
+                    pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
                     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
                   }
                   goto LAB_142b35e57;
                 }
                 hkReflect::TypeBuilder::addMember
-                          (&local_228,(char *)local_388.m_begin,(uint)uVar6,DVar23,(Type *)0x0);
-                phVar15 = hkMemHeapAllocator();
+                          (&local_228,(char *)local_388.m_begin,(uint)uVar6,flags,(Type *)0x0);
+                phVar13 = hkMemHeapAllocator();
                 if ((uint)local_368.m_fields._padding_ ==
                     (local_368.m_fields._padding_._4_4_ & 0x3fffffff)) {
-                  hkArrayUtil::_reserveMore(phVar15,&local_368.m_fields,4);
+                  hkArrayUtil::_reserveMore(phVar13,&local_368.m_fields,4);
                 }
-                iVar8 = iVar8 + 1;
+                iVar7 = iVar7 + 1;
                 ((AlignedStorage<128,4> *)local_368.m_fields._padding_)->m_storage
-                [(int)(uint)local_368.m_fields._padding_] = uVar9;
+                [(int)(uint)local_368.m_fields._padding_] = uVar8;
                 local_368.m_fields._padding_._0_4_ = (uint)local_368.m_fields._padding_ + 1;
-              } while (iVar8 < (int)local_390);
-              uVar10 = local_378._0_4_;
+              } while (iVar7 < (int)local_390);
+              uVar9 = local_378._0_4_;
             }
-            uVar22 = (ulonglong)uVar10;
-            if (uVar10 != 0) {
+            uVar20 = (ulonglong)uVar9;
+            if (uVar9 != 0) {
               do {
                 hkReflect::TypeBuilder::addMember
                           (&local_228,"$PLACEHOLDER$",0,(DeclFlags)0x11,
                            (Type *)&hkReflect::Detail::Opaque::typeData);
-                uVar22 = uVar22 - 1;
-              } while (uVar22 != 0);
+                uVar20 = uVar20 - 1;
+              } while (uVar20 != 0);
             }
             goto LAB_142b35784;
           }
           if ((char)::s_debugLog._padding_ != '\0') {
             hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-            pMVar13 = hkLog::Message::setText
+            pMVar11 = hkLog::Message::setText
                                 (&local_3d0,"Too many fields",
                                  &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-            pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-            pMVar13->m_locLine = 0x5b1;
-            pMVar13->m_locColumn = 0;
+            pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+            pMVar11->m_locLine = 0x5b1;
+            pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
             hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
           }
@@ -3678,12 +3676,12 @@ LAB_142b3591e:
       }
       if ((char)::s_debugLog._padding_ != '\0') {
         hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-        pMVar13 = hkLog::Message::setText
+        pMVar11 = hkLog::Message::setText
                             (&local_3d0,"Error in input stream.",
                              &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-        pMVar13->m_locLine = 0x5ac;
-        pMVar13->m_locColumn = 0;
+        pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar11->m_locLine = 0x5ac;
+        pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
       }
@@ -3693,15 +3691,15 @@ LAB_142b3591e:
   if (local_398 == 0) {
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,
                            "Invalid type #{} with Opt::SUBTYPE optional but no Opt::FORMAT.",
                            (VarArgsTypeArray<0> *)
                            &hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
-      pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar13->m_locLine = 0x571;
-      pMVar13->m_locColumn = 0;
-      pMVar13->m_id = 0x1aff8e1a;
+      pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar11->m_locLine = 0x571;
+      pMVar11->m_locColumn = 0;
+      pMVar11->m_id = 0x1aff8e1a;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
     }
@@ -3709,30 +3707,30 @@ LAB_142b35341:
     *(undefined4 *)&this->_padding_ = 0x80040200;
   }
   else {
-    iVar8 = `anonymous_namespace'::readUintVle<int>(param_1);
-    if ((param_1->m_status).m_flags.m_storage == '\0') {
+    iVar7 = `anonymous_namespace'::readUintVle<int>(rb);
+    if ((rb->m_status).m_flags.m_storage == '\0') {
       if (-1 < (int)this->_padding_) {
-        if (-1 < iVar8) {
-          if (*(int *)&(this->m_bundle).m_typeIdentity.field_0x8 <= iVar8) {
+        if (-1 < iVar7) {
+          if (*(int *)&(this->m_bundle).m_typeIdentity.field_0x8 <= iVar7) {
             Detail::TagfileTypeRelocs::addFallbackType
-                      (&(this->m_bundle).m_typeRelocs,iVar8,
+                      (&(this->m_bundle).m_typeRelocs,iVar7,
                        (Type *)&Detail::TagfileBundle::NamedType::s_noIdentity);
           }
           local_228.m_optMask = local_228.m_optMask | 2;
           local_228.m_optData[1] = 0;
-          local_368.m_subType = iVar8;
+          local_368.m_subType = iVar7;
           goto LAB_142b3521b;
         }
         if ((char)::s_debugLog._padding_ != '\0') {
           hkReflect::Type::getName(pTVar1);
           hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-          pMVar13 = hkLog::Message::setText
+          pMVar11 = hkLog::Message::setText
                               (&local_3d0,"Invalid sub-type ID (out of bounds) for type \'{}\'.",
                                (VarArgsTypeArray<0> *)
                                &hkVarArgs::Detail::VarArgsTypesOf<void,char_const_*>::typesArray);
-          pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-          pMVar13->m_locLine = 0x575;
-          pMVar13->m_locColumn = 0;
+          pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+          pMVar11->m_locLine = 0x575;
+          pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
         }
@@ -3744,40 +3742,40 @@ LAB_142b35341:
     }
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_3d0,(Origin *)&::s_debugLog,Error);
-      pMVar13 = hkLog::Message::setText
+      pMVar11 = hkLog::Message::setText
                           (&local_3d0,"Error in input stream.",
                            &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar13->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar13->m_locLine = 0x574;
-      pMVar13->m_locColumn = 0;
+      pMVar11->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar11->m_locLine = 0x574;
+      pMVar11->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_3d0);
     }
   }
 LAB_142b35ed6:
-  phVar15 = hkMemHeapAllocator();
+  phVar13 = hkMemHeapAllocator();
   local_368.m_interfaces._padding_._0_4_ = 0;
   if (-1 < (int)local_368.m_interfaces._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
-              (phVar15,(void *)local_368.m_interfaces._padding_,4,
+              (phVar13,(void *)local_368.m_interfaces._padding_,4,
                local_368.m_interfaces._padding_._4_4_ & 0x3fffffff);
   }
   local_368.m_interfaces._padding_ = 0;
   local_368.m_interfaces._padding_._4_4_ = 0x80000000;
-  phVar15 = hkMemHeapAllocator();
+  phVar13 = hkMemHeapAllocator();
   local_368.m_template._padding_._0_4_ = 0;
   if (-1 < (int)local_368.m_template._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
-              (phVar15,(void *)local_368.m_template._padding_,4,
+              (phVar13,(void *)local_368.m_template._padding_,4,
                local_368.m_template._padding_._4_4_ & 0x3fffffff);
   }
   local_368.m_template._padding_ = 0;
   local_368.m_template._padding_._4_4_ = 0x80000000;
-  phVar15 = hkMemHeapAllocator();
+  phVar13 = hkMemHeapAllocator();
   local_368.m_fields._padding_._0_4_ = 0;
   if (-1 < (int)local_368.m_fields._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
-              (phVar15,(void *)local_368.m_fields._padding_,4,
+              (phVar13,(void *)local_368.m_fields._padding_,4,
                local_368.m_fields._padding_._4_4_ & 0x3fffffff);
   }
   local_368.m_fields._padding_ = 0;
@@ -3792,7 +3790,7 @@ LAB_142b35ed6:
 
 uint __thiscall
 hkSerialize::TagfileReadFormat::Impl::enterRootScope<hkSerialize::HffMemoryReader>
-          (Impl *this,HffMemoryReader *param_1)
+          (Impl *this,HffMemoryReader *reader)
 
 {
   uint uVar1;
@@ -3800,12 +3798,12 @@ hkSerialize::TagfileReadFormat::Impl::enterRootScope<hkSerialize::HffMemoryReade
   Message local_48;
   
   uVar1 = HffReaderBase<hkIo::ReadBufferView>::enter
-                    ((HffReaderBase<hkIo::ReadBufferView> *)param_1,0x54414730);
+                    ((HffReaderBase<hkIo::ReadBufferView> *)reader,0x54414730);
   if (uVar1 == 0x54414730) {
     return 0x54414730;
   }
   uVar1 = HffReaderBase<hkIo::ReadBufferView>::enter
-                    ((HffReaderBase<hkIo::ReadBufferView> *)param_1,0x54434d30);
+                    ((HffReaderBase<hkIo::ReadBufferView> *)reader,0x54434d30);
   if (uVar1 == 0x54434d30) {
     (this->m_compendium).m_state = READING;
     return 0x54434d30;
@@ -3830,7 +3828,7 @@ hkSerialize::TagfileReadFormat::Impl::enterRootScope<hkSerialize::HffMemoryReade
 
 uint __thiscall
 hkSerialize::TagfileReadFormat::Impl::enterRootScope<hkSerialize::HffStreamReader>
-          (Impl *this,HffStreamReader *param_1)
+          (Impl *this,HffStreamReader *reader)
 
 {
   uint uVar1;
@@ -3838,12 +3836,12 @@ hkSerialize::TagfileReadFormat::Impl::enterRootScope<hkSerialize::HffStreamReade
   Message local_48;
   
   uVar1 = HffReaderBase<hkIo::ReadBuffer_&>::enter
-                    ((HffReaderBase<hkIo::ReadBuffer_&> *)param_1,0x54414730);
+                    ((HffReaderBase<hkIo::ReadBuffer_&> *)reader,0x54414730);
   if (uVar1 == 0x54414730) {
     return 0x54414730;
   }
   uVar1 = HffReaderBase<hkIo::ReadBuffer_&>::enter
-                    ((HffReaderBase<hkIo::ReadBuffer_&> *)param_1,0x54434d30);
+                    ((HffReaderBase<hkIo::ReadBuffer_&> *)reader,0x54434d30);
   if (uVar1 == 0x54434d30) {
     (this->m_compendium).m_state = READING;
     return 0x54434d30;
@@ -3867,24 +3865,24 @@ hkSerialize::TagfileReadFormat::Impl::enterRootScope<hkSerialize::HffStreamReade
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::exitRootScope<hkSerialize::HffMemoryReader>
-          (Impl *this,HffMemoryReader *param_1,uint param_2)
+          (Impl *this,HffMemoryReader *reader,uint id)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->field_0x28 + -0x18 + (longlong)*(int *)&param_1->field_0x30 * 0x18;
-  if (*(longlong *)param_1 - *(longlong *)&param_1->field_0x10 ==
+  lVar1 = *(longlong *)&reader->field_0x28 + -0x18 + (longlong)*(int *)&reader->field_0x30 * 0x18;
+  if (*(longlong *)reader - *(longlong *)&reader->field_0x10 ==
       (longlong)
-      (int)((*(uint *)(*(longlong *)&param_1->field_0x28 + -0x14 +
-                      (longlong)*(int *)&param_1->field_0x30 * 0x18) & 0x3fffffff) +
+      (int)((*(uint *)(*(longlong *)&reader->field_0x28 + -0x14 +
+                      (longlong)*(int *)&reader->field_0x30 * 0x18) & 0x3fffffff) +
            *(int *)(lVar1 + 8))) {
-    *(undefined8 *)&param_1->field_0x20 = *(undefined8 *)(lVar1 + 0x10);
-    *(int *)&param_1->field_0x30 = *(int *)&param_1->field_0x30 + -1;
+    *(undefined8 *)&reader->field_0x20 = *(undefined8 *)(lVar1 + 0x10);
+    *(int *)&reader->field_0x30 = *(int *)&reader->field_0x30 + -1;
   }
   else {
-    param_1->field_0x18 = param_1->field_0x18 | 2;
+    reader->field_0x18 = reader->field_0x18 | 2;
   }
-  if (param_2 == 0x54434d30) {
+  if (id == 0x54434d30) {
     (this->m_compendium).m_state = USING;
   }
   return;
@@ -3895,26 +3893,26 @@ hkSerialize::TagfileReadFormat::Impl::exitRootScope<hkSerialize::HffMemoryReader
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::exitRootScope<hkSerialize::HffStreamReader>
-          (Impl *this,HffStreamReader *param_1,uint param_2)
+          (Impl *this,HffStreamReader *reader,uint id)
 
 {
   longlong lVar1;
   longlong *plVar2;
   
-  plVar2 = *(longlong **)param_1;
-  lVar1 = *(longlong *)&param_1->field_0x10 + -0x18 + (longlong)*(int *)&param_1->field_0x18 * 0x18;
+  plVar2 = *(longlong **)reader;
+  lVar1 = *(longlong *)&reader->field_0x10 + -0x18 + (longlong)*(int *)&reader->field_0x18 * 0x18;
   if ((plVar2[5] - plVar2[2]) + *plVar2 ==
       (longlong)
-      (int)((*(uint *)(*(longlong *)&param_1->field_0x10 + -0x14 +
-                      (longlong)*(int *)&param_1->field_0x18 * 0x18) & 0x3fffffff) +
+      (int)((*(uint *)(*(longlong *)&reader->field_0x10 + -0x14 +
+                      (longlong)*(int *)&reader->field_0x18 * 0x18) & 0x3fffffff) +
            *(int *)(lVar1 + 8))) {
-    *(undefined8 *)&param_1->field_0x8 = *(undefined8 *)(lVar1 + 0x10);
-    *(int *)&param_1->field_0x18 = *(int *)&param_1->field_0x18 + -1;
+    *(undefined8 *)&reader->field_0x8 = *(undefined8 *)(lVar1 + 0x10);
+    *(int *)&reader->field_0x18 = *(int *)&reader->field_0x18 + -1;
   }
   else {
     *(byte *)(plVar2 + 4) = *(byte *)(plVar2 + 4) | 2;
   }
-  if (param_2 == 0x54434d30) {
+  if (id == 0x54434d30) {
     (this->m_compendium).m_state = USING;
   }
   return;
@@ -3925,66 +3923,66 @@ hkSerialize::TagfileReadFormat::Impl::exitRootScope<hkSerialize::HffStreamReader
 // global s_debugLog 1564acdf8 HighGlobal char (1)
 
 void __thiscall
-hkSerialize::TagfileReadFormat::Impl::handleDataStream(Impl *this,HffStreamReader *param_1)
+hkSerialize::TagfileReadFormat::Impl::handleDataStream(Impl *this,HffStreamReader *reader)
 
 {
   ReadBuffer *this_00;
-  void *pvVar1;
-  hkMemoryAllocator *phVar2;
-  longlong lVar3;
-  Message *pMVar4;
+  void *src;
+  hkMemoryAllocator *mem;
+  longlong lVar1;
+  Message *pMVar2;
+  uint uVar3;
+  int iVar4;
   uint uVar5;
-  int iVar6;
-  uint uVar7;
-  longlong lVar8;
-  void *pvVar9;
-  uint uVar10;
+  longlong lVar6;
+  void *buf;
+  uint numElem;
   Message local_58;
   
-  uVar7 = *(uint *)(*(longlong *)&param_1->field_0x10 + -0x14 +
-                   (longlong)*(int *)&param_1->field_0x18 * 0x18) & 0x3fffffff;
-  phVar2 = hkMemHeapAllocator();
-  iVar6 = *(int *)&(this->m_bundle).m_dataBuf.field_0x8;
-  lVar8 = (longlong)iVar6;
-  uVar5 = *(uint *)&(this->m_bundle).m_dataBuf.field_0xc & 0x3fffffff;
-  uVar10 = iVar6 + -8 + uVar7;
-  if ((int)uVar5 < (int)uVar10) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  uVar5 = *(uint *)(*(longlong *)&reader->field_0x10 + -0x14 +
+                   (longlong)*(int *)&reader->field_0x18 * 0x18) & 0x3fffffff;
+  mem = hkMemHeapAllocator();
+  iVar4 = *(int *)&(this->m_bundle).m_dataBuf.field_0x8;
+  lVar6 = (longlong)iVar4;
+  uVar3 = *(uint *)&(this->m_bundle).m_dataBuf.field_0xc & 0x3fffffff;
+  numElem = iVar4 + -8 + uVar5;
+  if ((int)uVar3 < (int)numElem) {
+    uVar3 = uVar3 * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    if ((int)uVar10 < (int)uVar5) {
-      uVar10 = uVar5;
+    if ((int)numElem < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar2,&(this->m_bundle).m_dataBuf,uVar10,1);
-    iVar6 = *(int *)&(this->m_bundle).m_dataBuf.field_0x8;
+    hkArrayUtil::_reserve(mem,&(this->m_bundle).m_dataBuf,numElem,1);
+    iVar4 = *(int *)&(this->m_bundle).m_dataBuf.field_0x8;
   }
-  pvVar9 = (void *)(lVar8 + *(longlong *)&(this->m_bundle).m_dataBuf);
-  *(uint *)&(this->m_bundle).m_dataBuf.field_0x8 = iVar6 + -8 + uVar7;
-  lVar8 = (ulonglong)uVar7 - 8;
-  this_00 = *(ReadBuffer **)param_1;
-  pvVar1 = (this_00->m_state).m_cur;
-  if ((longlong)(this_00->m_state).m_end - (longlong)pvVar1 < lVar8) {
-    lVar3 = hkIo::ReadBuffer::implRead(this_00,pvVar9,lVar8);
+  buf = (void *)(lVar6 + *(longlong *)&(this->m_bundle).m_dataBuf);
+  *(uint *)&(this->m_bundle).m_dataBuf.field_0x8 = iVar4 + -8 + uVar5;
+  lVar6 = (ulonglong)uVar5 - 8;
+  this_00 = *(ReadBuffer **)reader;
+  src = (this_00->m_state).m_cur;
+  if ((longlong)(this_00->m_state).m_end - (longlong)src < lVar6) {
+    lVar1 = hkIo::ReadBuffer::implRead(this_00,buf,lVar6);
   }
   else {
-    hkMemUtil::memCpy(pvVar9,pvVar1,lVar8);
-    (this_00->m_state).m_cur = (void *)((longlong)(this_00->m_state).m_cur + lVar8);
-    lVar3 = lVar8;
+    hkMemUtil::memCpy(buf,src,lVar6);
+    (this_00->m_state).m_cur = (void *)((longlong)(this_00->m_state).m_cur + lVar6);
+    lVar1 = lVar6;
   }
-  if (lVar3 == lVar8) {
-    (this->m_bundle).m_data.m_begin.m_ptr = pvVar9;
-    (this->m_bundle).m_data.m_end.m_ptr = (void *)((longlong)pvVar9 + ((ulonglong)uVar7 - 8));
+  if (lVar1 == lVar6) {
+    (this->m_bundle).m_data.m_begin.m_ptr = buf;
+    (this->m_bundle).m_data.m_end.m_ptr = (void *)((longlong)buf + ((ulonglong)uVar5 - 8));
   }
   else {
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_58,(Origin *)&::s_debugLog,Error);
-      pMVar4 = hkLog::Message::setText
+      pMVar2 = hkLog::Message::setText
                          (&local_58,"Short read while reading DATA",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar4->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar4->m_locLine = 0x643;
-      pMVar4->m_locColumn = 0;
+      pMVar2->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar2->m_locLine = 0x643;
+      pMVar2->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_58);
     }
@@ -3998,16 +3996,16 @@ hkSerialize::TagfileReadFormat::Impl::handleDataStream(Impl *this,HffStreamReade
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleData
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *view,ViewConfig *__formal)
 
 {
   void *pvVar1;
   void *pvVar2;
   void *pvVar3;
   
-  pvVar1 = param_1->m_start;
-  pvVar2 = param_1->m_end;
-  pvVar3 = param_1->m_cur;
+  pvVar1 = view->m_start;
+  pvVar2 = view->m_end;
+  pvVar3 = view->m_cur;
   (this->m_bundle).m_data.m_begin.m_ptr = pvVar1;
   (this->m_bundle).m_data.m_end.m_ptr =
        (void *)(((longlong)pvVar2 - (longlong)pvVar3) + (longlong)pvVar1);
@@ -4019,74 +4017,74 @@ hkSerialize::TagfileReadFormat::Impl::handleData
 // global s_debugLog 1564acdf8 HighGlobal char (1)
 
 void __thiscall
-hkSerialize::TagfileReadFormat::Impl::handleItemsStream(Impl *this,HffStreamReader *param_1)
+hkSerialize::TagfileReadFormat::Impl::handleItemsStream(Impl *this,HffStreamReader *reader)
 
 {
   ReadBuffer *this_00;
-  void *pvVar1;
-  hkMemoryAllocator *phVar2;
-  longlong lVar3;
-  Message *pMVar4;
+  void *src;
+  hkMemoryAllocator *mem;
+  longlong lVar1;
+  Message *pMVar2;
+  uint uVar3;
+  int iVar4;
   uint uVar5;
-  int iVar6;
-  uint uVar7;
-  longlong lVar8;
-  Origin *pOVar9;
-  uint uVar10;
+  longlong lVar6;
+  Origin *buf;
+  uint numElem;
   ViewConfig local_68;
   undefined1 local_58 [16];
   hkStringPtr hStack_48;
   hkRefPtr<hkReferencedObject> hStack_40;
   
-  uVar7 = *(uint *)(*(longlong *)&param_1->field_0x10 + -0x14 +
-                   (longlong)*(int *)&param_1->field_0x18 * 0x18) & 0x3fffffff;
-  phVar2 = hkMemHeapAllocator();
-  iVar6 = *(int *)&(this->m_bundle).m_indexBuf.field_0x8;
-  lVar8 = (longlong)iVar6;
-  uVar5 = *(uint *)&(this->m_bundle).m_indexBuf.field_0xc & 0x3fffffff;
-  uVar10 = iVar6 + -8 + uVar7;
-  if ((int)uVar5 < (int)uVar10) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  uVar5 = *(uint *)(*(longlong *)&reader->field_0x10 + -0x14 +
+                   (longlong)*(int *)&reader->field_0x18 * 0x18) & 0x3fffffff;
+  mem = hkMemHeapAllocator();
+  iVar4 = *(int *)&(this->m_bundle).m_indexBuf.field_0x8;
+  lVar6 = (longlong)iVar4;
+  uVar3 = *(uint *)&(this->m_bundle).m_indexBuf.field_0xc & 0x3fffffff;
+  numElem = iVar4 + -8 + uVar5;
+  if ((int)uVar3 < (int)numElem) {
+    uVar3 = uVar3 * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    if ((int)uVar10 < (int)uVar5) {
-      uVar10 = uVar5;
+    if ((int)numElem < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar2,&(this->m_bundle).m_indexBuf,uVar10,1);
-    iVar6 = *(int *)&(this->m_bundle).m_indexBuf.field_0x8;
+    hkArrayUtil::_reserve(mem,&(this->m_bundle).m_indexBuf,numElem,1);
+    iVar4 = *(int *)&(this->m_bundle).m_indexBuf.field_0x8;
   }
-  pOVar9 = (Origin *)(lVar8 + *(longlong *)&(this->m_bundle).m_indexBuf);
-  *(uint *)&(this->m_bundle).m_indexBuf.field_0x8 = iVar6 + -8 + uVar7;
-  lVar8 = (ulonglong)uVar7 - 8;
-  this_00 = *(ReadBuffer **)param_1;
-  pvVar1 = (this_00->m_state).m_cur;
-  if ((longlong)(this_00->m_state).m_end - (longlong)pvVar1 < lVar8) {
-    lVar3 = hkIo::ReadBuffer::implRead(this_00,pOVar9,lVar8);
+  buf = (Origin *)(lVar6 + *(longlong *)&(this->m_bundle).m_indexBuf);
+  *(uint *)&(this->m_bundle).m_indexBuf.field_0x8 = iVar4 + -8 + uVar5;
+  lVar6 = (ulonglong)uVar5 - 8;
+  this_00 = *(ReadBuffer **)reader;
+  src = (this_00->m_state).m_cur;
+  if ((longlong)(this_00->m_state).m_end - (longlong)src < lVar6) {
+    lVar1 = hkIo::ReadBuffer::implRead(this_00,buf,lVar6);
   }
   else {
-    hkMemUtil::memCpy(pOVar9,pvVar1,lVar8);
-    (this_00->m_state).m_cur = (void *)((longlong)(this_00->m_state).m_cur + lVar8);
-    lVar3 = lVar8;
+    hkMemUtil::memCpy(buf,src,lVar6);
+    (this_00->m_state).m_cur = (void *)((longlong)(this_00->m_state).m_cur + lVar6);
+    lVar1 = lVar6;
   }
-  if (lVar3 == lVar8) {
+  if (lVar1 == lVar6) {
     local_68._0_8_ = local_68._0_8_ & 0xffffffffffffff00;
-    local_58._8_8_ = (longlong)pOVar9 + ((ulonglong)uVar7 - 8);
+    local_58._8_8_ = (longlong)buf + ((ulonglong)uVar5 - 8);
     hStack_40.m_ptr = hStack_40.m_ptr & 0xffffffffffffff00;
     local_68.m_typeReg = (TypeReg *)0x0;
-    local_58._0_8_ = pOVar9;
-    hStack_48.m_stringAndFlag = (char *)pOVar9;
+    local_58._0_8_ = buf;
+    hStack_48.m_stringAndFlag = (char *)buf;
     handleItems(this,(ReadBufferView *)local_58,&local_68);
   }
   else {
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message((Message *)local_58,(Origin *)&::s_debugLog,Error);
-      pMVar4 = hkLog::Message::setText
+      pMVar2 = hkLog::Message::setText
                          ((Message *)local_58,"Short read while reading DATA",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar4->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar4->m_locLine = 0x651;
-      pMVar4->m_locColumn = 0;
+      pMVar2->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar2->m_locLine = 0x651;
+      pMVar2->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)local_58);
     }
@@ -4124,13 +4122,13 @@ hkResult __thiscall hkSerialize::TagfileReadFormat::Impl::resetBundle(Impl *this
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkViewPtr<hkSerialize::Bundle> __thiscall
-hkSerialize::TagfileReadFormat::Impl::read(Impl *this,ReadBuffer *param_1)
+hkSerialize::TagfileReadFormat::Impl::read(Impl *this,ReadBuffer *stream)
 
 {
   ReadBufferStatus *pRVar1;
   uint *puVar2;
   hkResult hVar3;
-  uint uVar4;
+  uint id;
   undefined4 extraout_var;
   hkMemoryAllocator *this_00;
   ReadBuffer *in_R8;
@@ -4146,15 +4144,15 @@ hkSerialize::TagfileReadFormat::Impl::read(Impl *this,ReadBuffer *param_1)
   local_48 = __security_cookie ^ (ulonglong)auStack_228;
   hVar3 = resetBundle(this);
   if (*(int *)CONCAT44(extraout_var,hVar3.m_code) < 0) {
-    (param_1->m_state).m_cur = (void *)0x0;
-    return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)param_1;
+    (stream->m_state).m_cur = (void *)0x0;
+    return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)stream;
   }
   local_1e8._8_8_ = 0x7fffffffffffffff;
   local_1e8._16_8_ = local_1c8;
   local_1d0 = 0;
   local_1cc = 0x80000010;
-  uVar4 = enterRootScope<hkSerialize::HffStreamReader>(this,(HffStreamReader *)local_1e8);
-  if (uVar4 != 0) {
+  id = enterRootScope<hkSerialize::HffStreamReader>(this,(HffStreamReader *)local_1e8);
+  if (id != 0) {
     hkIo::ReadBuffer::getReadLimit(in_R8);
     hkIo::ReadBuffer::setReadLimit(in_R8,(long64)local_208);
     local_1f8.m_begin = (this->m_rootHandlers).m_begin;
@@ -4163,8 +4161,8 @@ hkSerialize::TagfileReadFormat::Impl::read(Impl *this,ReadBuffer *param_1)
     *puVar2 = *puVar2 + 1;
     parse<0>((HffStreamReader *)local_1e8,(Data)this,&local_1f8);
     if (-1 < (int)this->_padding_) {
-      exitRootScope<hkSerialize::HffStreamReader>(this,(HffStreamReader *)local_1e8,uVar4);
-      (param_1->m_state).m_cur = &this->m_bundle;
+      exitRootScope<hkSerialize::HffStreamReader>(this,(HffStreamReader *)local_1e8,id);
+      (stream->m_state).m_cur = &this->m_bundle;
       hkIo::ReadBuffer::setReadLimit(in_R8,(long64)local_208);
       goto LAB_142b34582;
     }
@@ -4172,14 +4170,14 @@ hkSerialize::TagfileReadFormat::Impl::read(Impl *this,ReadBuffer *param_1)
   }
   pRVar1 = &(in_R8->m_state).m_status;
   (pRVar1->m_flags).m_storage = (pRVar1->m_flags).m_storage | 2;
-  (param_1->m_state).m_cur = (void *)0x0;
+  (stream->m_state).m_cur = (void *)0x0;
 LAB_142b34582:
   this_00 = hkMemHeapAllocator();
   local_1d0 = 0;
   if (-1 < (int)local_1cc) {
     hkMemoryAllocator::bufFree2(this_00,(void *)local_1e8._16_8_,0x18,local_1cc & 0x3fffffff);
   }
-  return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)param_1;
+  return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)stream;
 }
 
 
@@ -4187,32 +4185,32 @@ LAB_142b34582:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::readStrings
-          (Impl *this,ReadBufferView *param_1,
-          hkArray<char_const_*,hkContainerHeapAllocator> *param_2,bool param_3)
+          (Impl *this,ReadBufferView *rb,hkArray<char_const_*,hkContainerHeapAllocator> *strings,
+          bool allowEmpty)
 
 {
   char *pcVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
+  char *pcVar3;
   char *pcVar4;
-  char *pcVar5;
   
-  pcVar1 = param_1->m_end;
-  pcVar4 = param_1->m_start;
-  pcVar5 = pcVar4;
-  for (; pcVar4 != pcVar1; pcVar4 = pcVar4 + 1) {
-    if (*pcVar4 == '\0') {
-      if ((pcVar5 != pcVar4) || (param_3)) {
-        phVar2 = hkMemHeapAllocator();
-        uVar3 = *(uint *)&param_2->field_0x8;
-        if (uVar3 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar2,param_2,8);
-          uVar3 = *(uint *)&param_2->field_0x8;
+  pcVar1 = rb->m_end;
+  pcVar3 = rb->m_start;
+  pcVar4 = pcVar3;
+  for (; pcVar3 != pcVar1; pcVar3 = pcVar3 + 1) {
+    if (*pcVar3 == '\0') {
+      if ((pcVar4 != pcVar3) || (allowEmpty)) {
+        mem = hkMemHeapAllocator();
+        uVar2 = *(uint *)&strings->field_0x8;
+        if (uVar2 == (*(uint *)&strings->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,strings,8);
+          uVar2 = *(uint *)&strings->field_0x8;
         }
-        *(char **)(*(longlong *)param_2 + (longlong)(int)uVar3 * 8) = pcVar5;
-        *(int *)&param_2->field_0x8 = *(int *)&param_2->field_0x8 + 1;
+        *(char **)(*(longlong *)strings + (longlong)(int)uVar2 * 8) = pcVar4;
+        *(int *)&strings->field_0x8 = *(int *)&strings->field_0x8 + 1;
       }
-      pcVar5 = pcVar4 + 1;
+      pcVar4 = pcVar3 + 1;
     }
   }
   return;
@@ -4223,20 +4221,20 @@ hkSerialize::TagfileReadFormat::Impl::readStrings
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleTypeBody<1>
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *rb,ViewConfig *config)
 
 {
   ViewConfig local_38;
   ReadBufferView local_28;
   
-  local_38.m_isInplace = param_2->m_isInplace;
-  local_38._1_7_ = *(undefined7 *)&param_2->field_0x1;
-  local_38.m_typeReg = param_2->m_typeReg;
-  local_28.m_cur = param_1->m_cur;
-  local_28.m_end = param_1->m_end;
-  local_28.m_start = param_1->m_start;
-  local_28.m_status.m_flags.m_storage = (param_1->m_status).m_flags;
-  local_28._25_7_ = *(undefined7 *)&param_1->field_0x19;
+  local_38.m_isInplace = config->m_isInplace;
+  local_38._1_7_ = *(undefined7 *)&config->field_0x1;
+  local_38.m_typeReg = config->m_typeReg;
+  local_28.m_cur = rb->m_cur;
+  local_28.m_end = rb->m_end;
+  local_28.m_start = rb->m_start;
+  local_28.m_status.m_flags.m_storage = (rb->m_status).m_flags;
+  local_28._25_7_ = *(undefined7 *)&rb->field_0x19;
   handleTypeBodyImpl(this,&local_28,&local_38,1);
   return;
 }
@@ -4246,20 +4244,20 @@ hkSerialize::TagfileReadFormat::Impl::handleTypeBody<1>
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleTypeBody<0>
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *rb,ViewConfig *config)
 
 {
   ViewConfig local_38;
   ReadBufferView local_28;
   
-  local_38.m_isInplace = param_2->m_isInplace;
-  local_38._1_7_ = *(undefined7 *)&param_2->field_0x1;
-  local_38.m_typeReg = param_2->m_typeReg;
-  local_28.m_cur = param_1->m_cur;
-  local_28.m_end = param_1->m_end;
-  local_28.m_start = param_1->m_start;
-  local_28.m_status.m_flags.m_storage = (param_1->m_status).m_flags;
-  local_28._25_7_ = *(undefined7 *)&param_1->field_0x19;
+  local_38.m_isInplace = config->m_isInplace;
+  local_38._1_7_ = *(undefined7 *)&config->field_0x1;
+  local_38.m_typeReg = config->m_typeReg;
+  local_28.m_cur = rb->m_cur;
+  local_28.m_end = rb->m_end;
+  local_28.m_start = rb->m_start;
+  local_28.m_status.m_flags.m_storage = (rb->m_status).m_flags;
+  local_28._25_7_ = *(undefined7 *)&rb->field_0x19;
   handleTypeBodyImpl(this,&local_28,&local_38,0);
   return;
 }
@@ -4270,41 +4268,41 @@ hkSerialize::TagfileReadFormat::Impl::handleTypeBody<0>
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleTypeBodyImpl
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2,int param_3)
+          (Impl *this,ReadBufferView *rb,ViewConfig *config,int version)
 
 {
   char *pcVar1;
   char cVar2;
   uint uVar3;
   undefined1 auVar4 [16];
-  uint uVar5;
-  Message *pMVar6;
-  hkMemoryAllocator *phVar7;
-  void *pvVar8;
-  uint uVar9;
-  longlong lVar10;
+  uint numElem;
+  Message *pMVar5;
+  hkMemoryAllocator *mem;
+  void *pvVar6;
+  uint uVar7;
+  longlong lVar8;
+  char *pcVar9;
+  char *pcVar10;
   char *pcVar11;
-  char *pcVar12;
-  char *pcVar13;
-  int iVar14;
-  int iVar15;
-  undefined8 *puVar16;
-  bool bVar17;
+  int iVar12;
+  int iVar13;
+  undefined8 *puVar14;
+  bool bVar15;
   Message local_70;
   
-  if (param_2->m_isInplace != false) {
+  if (config->m_isInplace != false) {
     return;
   }
   if ((this->m_compendium).m_state == USING) {
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-      pMVar6 = hkLog::Message::setText
+      pMVar5 = hkLog::Message::setText
                          (&local_70,"Types cannot be added to when using a compendium.",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar6->m_locLine = 0x6bb;
-      pMVar6->m_locColumn = 0;
+      pMVar5->m_locLine = 0x6bb;
+      pMVar5->m_locColumn = 0;
 LAB_142b33598:
-      pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar5->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
     }
@@ -4315,144 +4313,144 @@ LAB_142b33598:
     if ((int)uVar3 < auVar4._0_4_) {
       if ((char)::s_debugLog._padding_ != '\0') {
         hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-        pMVar6 = hkLog::Message::setText
+        pMVar5 = hkLog::Message::setText
                            (&local_70,"Cannot remove types while deserializing.",
                             &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar6->m_locLine = 0x6c0;
-        pMVar6->m_locColumn = 0;
+        pMVar5->m_locLine = 0x6c0;
+        pMVar5->m_locColumn = 0;
         goto LAB_142b33598;
       }
       goto LAB_142b335ac;
     }
-    phVar7 = hkMemHeapAllocator();
-    uVar9 = *(uint *)((longlong)&(this->m_bundle)._padding_ + 4) & 0x3fffffff;
-    if ((int)uVar9 < (int)uVar3) {
-      uVar9 = uVar9 * 2;
-      if (0x3ffffffe < uVar9) {
-        uVar9 = 0x3ffffffe;
+    mem = hkMemHeapAllocator();
+    uVar7 = *(uint *)((longlong)&(this->m_bundle)._padding_ + 4) & 0x3fffffff;
+    if ((int)uVar7 < (int)uVar3) {
+      uVar7 = uVar7 * 2;
+      if (0x3ffffffe < uVar7) {
+        uVar7 = 0x3ffffffe;
       }
-      uVar5 = uVar3;
-      if ((int)uVar3 < (int)uVar9) {
-        uVar5 = uVar9;
+      numElem = uVar3;
+      if ((int)uVar3 < (int)uVar7) {
+        numElem = uVar7;
       }
-      hkArrayUtil::_reserve(phVar7,&(this->m_bundle)._padding_,uVar5,8);
+      hkArrayUtil::_reserve(mem,&(this->m_bundle)._padding_,numElem,8);
     }
-    iVar15 = (int)(this->m_bundle)._padding_;
-    iVar14 = uVar3 - iVar15;
-    if (0 < iVar14) {
-      puVar16 = (undefined8 *)((this->m_bundle)._padding_ + (longlong)iVar15 * 8);
-      for (lVar10 = (longlong)iVar14; lVar10 != 0; lVar10 = lVar10 + -1) {
-        *puVar16 = 0;
-        puVar16 = puVar16 + 1;
+    iVar13 = (int)(this->m_bundle)._padding_;
+    iVar12 = uVar3 - iVar13;
+    if (0 < iVar12) {
+      puVar14 = (undefined8 *)((this->m_bundle)._padding_ + (longlong)iVar13 * 8);
+      for (lVar8 = (longlong)iVar12; lVar8 != 0; lVar8 = lVar8 + -1) {
+        *puVar14 = 0;
+        puVar14 = puVar14 + 1;
       }
     }
-    iVar15 = 0;
+    iVar13 = 0;
     *(uint *)&(this->m_bundle)._padding_ = uVar3;
-    if (param_3 == 0) {
-      pvVar8 = (void *)(this->m_hackTypeBodyOffset + (longlong)param_1->m_cur);
-      if (param_1->m_end < pvVar8) {
-        param_1->m_cur = param_1->m_end;
-        (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 1;
+    if (version == 0) {
+      pvVar6 = (void *)(this->m_hackTypeBodyOffset + (longlong)rb->m_cur);
+      if (rb->m_end < pvVar6) {
+        rb->m_cur = rb->m_end;
+        (rb->m_status).m_flags.m_storage = (rb->m_status).m_flags.m_storage | 1;
       }
       else {
-        param_1->m_cur = pvVar8;
+        rb->m_cur = pvVar6;
       }
-      if ((param_1->m_status).m_flags.m_storage != '\0') {
+      if ((rb->m_status).m_flags.m_storage != '\0') {
         *(undefined4 *)&this->_padding_ = 0x80040200;
 LAB_142b33367:
         if ((char)::s_debugLog._padding_ == '\0') {
           return;
         }
         hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-        pMVar6 = hkLog::Message::setText
+        pMVar5 = hkLog::Message::setText
                            (&local_70,"Error in input stream.",
                             &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-        pMVar6->m_locLine = 0x6ca;
-        pMVar6->m_locColumn = 0;
+        pMVar5->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar5->m_locLine = 0x6ca;
+        pMVar5->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
       }
       if ((int)this->_padding_ < 0) goto LAB_142b33367;
     }
-    pcVar13 = param_1->m_end;
-    pcVar11 = param_1->m_cur;
-    if (pcVar13 != pcVar11 && -1 < (longlong)pcVar13 - (longlong)pcVar11) {
+    pcVar11 = rb->m_end;
+    pcVar9 = rb->m_cur;
+    if (pcVar11 != pcVar9 && -1 < (longlong)pcVar11 - (longlong)pcVar9) {
       do {
-        if (*pcVar11 == '\0') break;
-        if ((int)(uVar3 - auVar4._0_4_) <= iVar15) {
+        if (*pcVar9 == '\0') break;
+        if ((int)(uVar3 - auVar4._0_4_) <= iVar13) {
           if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b335ac;
           hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-          pMVar6 = hkLog::Message::setText
+          pMVar5 = hkLog::Message::setText
                              (&local_70,
                               "Too many type bodies actually present in bundle compared to what expected ({})."
                               ,(VarArgsTypeArray<0> *)
                                &hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
-          pMVar6->m_locLine = 0x6ce;
-          pMVar6->m_locColumn = 0;
+          pMVar5->m_locLine = 0x6ce;
+          pMVar5->m_locColumn = 0;
           goto LAB_142b33598;
         }
-        readType(this,param_1);
-        if ((param_1->m_status).m_flags.m_storage != '\0') {
+        readType(this,rb);
+        if ((rb->m_status).m_flags.m_storage != '\0') {
           *(undefined4 *)&this->_padding_ = 0x80040200;
 LAB_142b33424:
           if ((char)::s_debugLog._padding_ == '\0') {
             return;
           }
           hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-          pMVar6 = hkLog::Message::setText
+          pMVar5 = hkLog::Message::setText
                              (&local_70,"Error in input stream.",
                               &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-          pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-          pMVar6->m_locLine = 0x6d0;
-          pMVar6->m_locColumn = 0;
+          pMVar5->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+          pMVar5->m_locLine = 0x6d0;
+          pMVar5->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
         }
         if ((int)this->_padding_ < 0) goto LAB_142b33424;
-        pcVar13 = param_1->m_end;
-        iVar15 = iVar15 + 1;
-        pcVar11 = param_1->m_cur;
-      } while (pcVar13 != pcVar11 && -1 < (longlong)pcVar13 - (longlong)pcVar11);
+        pcVar11 = rb->m_end;
+        iVar13 = iVar13 + 1;
+        pcVar9 = rb->m_cur;
+      } while (pcVar11 != pcVar9 && -1 < (longlong)pcVar11 - (longlong)pcVar9);
     }
-    if ((longlong)pcVar13 - (longlong)pcVar11 < 4) {
-      pvVar8 = param_1->m_start;
-      pcVar12 = pcVar11;
-      if (pcVar13 != pcVar11) {
+    if ((longlong)pcVar11 - (longlong)pcVar9 < 4) {
+      pvVar6 = rb->m_start;
+      pcVar10 = pcVar9;
+      if (pcVar11 != pcVar9) {
         do {
-          pcVar1 = pcVar12 + 1;
-          if (pcVar13 < pcVar1) {
-            param_1->m_cur = pcVar13;
-            (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 3;
+          pcVar1 = pcVar10 + 1;
+          if (pcVar11 < pcVar1) {
+            rb->m_cur = pcVar11;
+            (rb->m_status).m_flags.m_storage = (rb->m_status).m_flags.m_storage | 3;
           }
           else {
-            cVar2 = *pcVar12;
-            param_1->m_cur = pcVar1;
-            pcVar13 = pcVar1;
+            cVar2 = *pcVar10;
+            rb->m_cur = pcVar1;
+            pcVar11 = pcVar1;
             if (cVar2 != '\0') {
               if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b335ac;
               hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-              pMVar6 = hkLog::Message::setText
+              pMVar5 = hkLog::Message::setText
                                  (&local_70,
                                   "Found non-zero byte in padding of type body section (TBOD/TBDY)."
                                   ,&hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-              pMVar6->m_locLine = 0x6d9;
-              pMVar6->m_locColumn = 0;
-              pMVar6->m_id = 0x68bf09d3;
+              pMVar5->m_locLine = 0x6d9;
+              pMVar5->m_locColumn = 0;
+              pMVar5->m_id = 0x68bf09d3;
               goto LAB_142b33598;
             }
           }
-          bVar17 = param_1->m_end != pcVar13;
-          pcVar12 = pcVar13;
-          pcVar13 = param_1->m_end;
-        } while (bVar17);
+          bVar15 = rb->m_end != pcVar11;
+          pcVar10 = pcVar11;
+          pcVar11 = rb->m_end;
+        } while (bVar15);
       }
-      if ((param_1->m_status).m_flags.m_storage == '\0') {
+      if ((rb->m_status).m_flags.m_storage == '\0') {
         if (-1 < (int)this->_padding_) {
-          if (param_3 != 0) {
+          if (version != 0) {
             return;
           }
-          this->m_hackTypeBodyOffset = (longlong)pcVar11 - (longlong)pvVar8;
+          this->m_hackTypeBodyOffset = (longlong)pcVar9 - (longlong)pvVar6;
           return;
         }
       }
@@ -4463,25 +4461,25 @@ LAB_142b33424:
         return;
       }
       hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-      pMVar6 = hkLog::Message::setText
+      pMVar5 = hkLog::Message::setText
                          (&local_70,"Error in input stream.",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar6->m_locLine = 0x6db;
-      pMVar6->m_locColumn = 0;
+      pMVar5->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar5->m_locLine = 0x6db;
+      pMVar5->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
     }
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-      pMVar6 = hkLog::Message::setText
+      pMVar5 = hkLog::Message::setText
                          (&local_70,
                           "Type body section (TBOD/TBDY) has oversized padding: max padding of 3 bytes expected, found {} instead."
                           ,(VarArgsTypeArray<0> *)
                            &hkVarArgs::Detail::VarArgsTypesOf<void,__int64>::typesArray);
-      pMVar6->m_locLine = 0x6d5;
-      pMVar6->m_locColumn = 0;
-      pMVar6->m_id = 0x16964161;
+      pMVar5->m_locLine = 0x6d5;
+      pMVar5->m_locColumn = 0;
+      pMVar5->m_id = 0x16964161;
       goto LAB_142b33598;
     }
   }
@@ -4493,13 +4491,13 @@ LAB_142b335ac:
 
 // 142B343B0  isPlaceholderDecl  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:1779)
 
-bool __cdecl isPlaceholderDecl(Decl param_1)
+bool __cdecl isPlaceholderDecl(Decl decl)
 
 {
   char *pcVar1;
   Decl local_res8 [4];
   
-  local_res8[0].m_type.m_type = param_1.m_type.m_type;
+  local_res8[0].m_type.m_type = decl.m_type.m_type;
   pcVar1 = hkReflect::Decl::getName(local_res8);
   return *pcVar1 == '$';
 }
@@ -4510,49 +4508,49 @@ bool __cdecl isPlaceholderDecl(Decl param_1)
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handlePropertyDecls
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *rb,ViewConfig *config)
 
 {
   ulong64 uVar1;
   bool bVar2;
   ushort uVar3;
   int iVar4;
-  int iVar5;
-  uint uVar6;
-  Message *pMVar7;
-  ulong64 *puVar8;
-  ulonglong uVar9;
-  int iVar10;
+  int typeId;
+  uint uVar5;
+  Message *pMVar6;
+  ulong64 *puVar7;
+  ulonglong uVar8;
+  int iVar9;
   Decl local_res20;
   Decl local_68;
   Message local_60;
   
-  if (param_2->m_isInplace == false) {
-    iVar4 = `anonymous_namespace'::readUintVle<int>(param_1);
-    if ((param_1->m_status).m_flags.m_storage == '\0') {
+  if (config->m_isInplace == false) {
+    iVar4 = `anonymous_namespace'::readUintVle<int>(rb);
+    if ((rb->m_status).m_flags.m_storage == '\0') {
       if (-1 < (int)this->_padding_) {
-        iVar10 = 0;
+        iVar9 = 0;
         if (iVar4 < 1) {
           return;
         }
         while( true ) {
-          iVar5 = `anonymous_namespace'::readUintVle<int>(param_1);
-          uVar6 = `anonymous_namespace'::readUintVle<unsigned_int>(param_1);
-          uVar3 = `anonymous_namespace'::readUintVle<unsigned_short>(param_1);
-          uVar9 = (ulonglong)uVar3;
-          if ((param_1->m_status).m_flags.m_storage != '\0') break;
+          typeId = `anonymous_namespace'::readUintVle<int>(rb);
+          uVar5 = `anonymous_namespace'::readUintVle<unsigned_int>(rb);
+          uVar3 = `anonymous_namespace'::readUintVle<unsigned_short>(rb);
+          uVar8 = (ulonglong)uVar3;
+          if ((rb->m_status).m_flags.m_storage != '\0') break;
           if ((int)this->_padding_ < 0) goto LAB_142b2b8d8;
-          bVar2 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(iVar5,&this->m_bundle);
+          bVar2 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(typeId,&this->m_bundle);
           if (bVar2) {
             if ((char)::s_debugLog._padding_ != '\0') {
               hkLog::Message::Message(&local_60,(Origin *)&::s_debugLog,Error);
-              pMVar7 = hkLog::Message::setText
+              pMVar6 = hkLog::Message::setText
                                  (&local_60,"Invalid context ID (out of bounds) when reading decl",
                                   &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-              pMVar7->m_locLine = 0x705;
-              pMVar7->m_locColumn = 0;
+              pMVar6->m_locLine = 0x705;
+              pMVar6->m_locColumn = 0;
 LAB_142b2b8b6:
-              pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+              pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
               hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_60);
             }
@@ -4560,59 +4558,59 @@ LAB_142b2b8ca:
             *(undefined4 *)&this->_padding_ = 0x80040200;
             return;
           }
-          if (*(int *)&(this->m_bundle).m_fieldStrings.field_0x8 <= (int)((uint)uVar9 & 0xffff)) {
+          if (*(int *)&(this->m_bundle).m_fieldStrings.field_0x8 <= (int)((uint)uVar8 & 0xffff)) {
             if ((char)::s_debugLog._padding_ != '\0') {
               hkLog::Message::Message(&local_60,(Origin *)&::s_debugLog,Error);
-              pMVar7 = hkLog::Message::setText
+              pMVar6 = hkLog::Message::setText
                                  (&local_60,"Invalid field name string ID (out of bounds)",
                                   &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-              pMVar7->m_locLine = 0x709;
-              pMVar7->m_locColumn = 0;
+              pMVar6->m_locLine = 0x709;
+              pMVar6->m_locColumn = 0;
               goto LAB_142b2b8b6;
             }
             goto LAB_142b2b8ca;
           }
-          uVar1 = *(ulong64 *)(*(longlong *)&(this->m_bundle).m_fieldStrings + (uVar9 & 0xffff) * 8)
+          uVar1 = *(ulong64 *)(*(longlong *)&(this->m_bundle).m_fieldStrings + (uVar8 & 0xffff) * 8)
           ;
-          puVar8 = hkReflect::Type::addressGlobal
-                             (*(Type **)((this->m_bundle)._padding_ + (longlong)iVar5 * 8),DECLS);
-          if ((puVar8 == (ulong64 *)0x0) || (*puVar8 == 0)) {
+          puVar7 = hkReflect::Type::addressGlobal
+                             (*(Type **)((this->m_bundle)._padding_ + (longlong)typeId * 8),DECLS);
+          if ((puVar7 == (ulong64 *)0x0) || (*puVar7 == 0)) {
             if ((char)::s_debugLog._padding_ != '\0') {
               hkLog::Message::Message(&local_60,(Origin *)&::s_debugLog,Error);
-              pMVar7 = hkLog::Message::setText
+              pMVar6 = hkLog::Message::setText
                                  (&local_60,
                                   "Cannot add decl to \'{}\' as it does not have Opt::DECLS",
                                   (VarArgsTypeArray<0> *)
                                   &hkVarArgs::Detail::VarArgsTypesOf<void,hkReflect::Type_const_*>::
                                    typesArray);
-              pMVar7->m_locLine = 0x70e;
-              pMVar7->m_locColumn = 0;
+              pMVar6->m_locLine = 0x70e;
+              pMVar6->m_locColumn = 0;
               goto LAB_142b2b8b6;
             }
             goto LAB_142b2b8ca;
           }
-          hkReflect::Decl::Decl(&local_res20,*(Type **)(*puVar8 + 8 + (longlong)(int)uVar6 * 8));
+          hkReflect::Decl::Decl(&local_res20,*(Type **)(*puVar7 + 8 + (longlong)(int)uVar5 * 8));
           bVar2 = isPlaceholderDecl(local_res20);
           if (!bVar2) {
             if ((char)::s_debugLog._padding_ != '\0') {
               hkLog::Message::Message(&local_60,(Origin *)&::s_debugLog,Error);
-              pMVar7 = hkLog::Message::setText
+              pMVar6 = hkLog::Message::setText
                                  (&local_60,"Decl {} of \'{}\' (\'{}\') has already been read",
                                   (VarArgsTypeArray<0> *)
                                   &hkVarArgs::Detail::
                                    VarArgsTypesOf<void,unsigned_int,hkReflect::Type_const_*,char_const_*>
                                    ::typesArray);
-              pMVar7->m_locLine = 0x711;
-              pMVar7->m_locColumn = 0;
+              pMVar6->m_locLine = 0x711;
+              pMVar6->m_locColumn = 0;
               goto LAB_142b2b8b6;
             }
             goto LAB_142b2b8ca;
           }
           hkReflect::Decl::Decl(&local_68,local_res20.m_type);
-          puVar8 = hkReflect::Type::accessLocal((Type *)local_68.m_type.m_type,DECL_NAME);
-          iVar10 = iVar10 + 1;
-          *puVar8 = uVar1;
-          if (iVar4 <= iVar10) {
+          puVar7 = hkReflect::Type::accessLocal((Type *)local_68.m_type.m_type,DECL_NAME);
+          iVar9 = iVar9 + 1;
+          *puVar7 = uVar1;
+          if (iVar4 <= iVar9) {
             return;
           }
         }
@@ -4622,12 +4620,12 @@ LAB_142b2b8d8:
           return;
         }
         hkLog::Message::Message(&local_60,(Origin *)&::s_debugLog,Error);
-        pMVar7 = hkLog::Message::setText
+        pMVar6 = hkLog::Message::setText
                            (&local_60,"Error in input stream.",
                             &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-        pMVar7->m_locLine = 0x702;
-        pMVar7->m_locColumn = 0;
+        pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar6->m_locLine = 0x702;
+        pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_60);
       }
@@ -4637,12 +4635,12 @@ LAB_142b2b8d8:
     }
     if ((char)::s_debugLog._padding_ != '\0') {
       hkLog::Message::Message(&local_60,(Origin *)&::s_debugLog,Error);
-      pMVar7 = hkLog::Message::setText
+      pMVar6 = hkLog::Message::setText
                          (&local_60,"Error in input stream.",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar7->m_locLine = 0x6fc;
-      pMVar7->m_locColumn = 0;
+      pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar6->m_locLine = 0x6fc;
+      pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_60);
     }
@@ -4656,7 +4654,7 @@ LAB_142b2b8d8:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleTypeSequenceNumber
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *rb,ViewConfig *__formal)
 
 {
   uint *puVar1;
@@ -4666,23 +4664,23 @@ hkSerialize::TagfileReadFormat::Impl::handleTypeSequenceNumber
   byte bVar5;
   Message local_48;
   
-  puVar2 = param_1->m_end;
+  puVar2 = rb->m_end;
   uVar3 = 0;
-  puVar1 = (uint *)((longlong)param_1->m_cur + 4);
+  puVar1 = (uint *)((longlong)rb->m_cur + 4);
   if (puVar2 < puVar1) {
-    param_1->m_cur = puVar2;
-    bVar5 = (param_1->m_status).m_flags.m_storage | 3;
-    (param_1->m_status).m_flags.m_storage = bVar5;
+    rb->m_cur = puVar2;
+    bVar5 = (rb->m_status).m_flags.m_storage | 3;
+    (rb->m_status).m_flags.m_storage = bVar5;
   }
   else {
-    uVar3 = *(uint *)param_1->m_cur;
-    bVar5 = (param_1->m_status).m_flags.m_storage;
-    param_1->m_cur = puVar1;
+    uVar3 = *(uint *)rb->m_cur;
+    bVar5 = (rb->m_status).m_flags.m_storage;
+    rb->m_cur = puVar1;
   }
   if (bVar5 == 0) {
     if (-1 < (int)this->_padding_) {
       if (uVar3 == (this->m_bundle).m_sequenceNumber) {
-        if (puVar2 == param_1->m_cur) {
+        if (puVar2 == rb->m_cur) {
           return;
         }
         if ((char)::s_debugLog._padding_ != '\0') {
@@ -4736,7 +4734,7 @@ LAB_142b2ac1b:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleTypeRollingHash
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *rb,ViewConfig *__formal)
 
 {
   uint *puVar1;
@@ -4748,31 +4746,31 @@ hkSerialize::TagfileReadFormat::Impl::handleTypeRollingHash
   Message local_48;
   
   uVar6 = 0;
-  puVar1 = param_1->m_end;
-  puVar5 = (uint *)((longlong)param_1->m_cur + 4);
+  puVar1 = rb->m_end;
+  puVar5 = (uint *)((longlong)rb->m_cur + 4);
   if (puVar1 < puVar5) {
-    param_1->m_cur = puVar1;
-    (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 3;
+    rb->m_cur = puVar1;
+    (rb->m_status).m_flags.m_storage = (rb->m_status).m_flags.m_storage | 3;
     puVar5 = puVar1;
     uVar3 = uVar6;
   }
   else {
-    uVar3 = *(uint *)param_1->m_cur;
+    uVar3 = *(uint *)rb->m_cur;
   }
   if (puVar1 < puVar5 + 1) {
-    param_1->m_cur = puVar1;
-    (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 3;
+    rb->m_cur = puVar1;
+    (rb->m_status).m_flags.m_storage = (rb->m_status).m_flags.m_storage | 3;
   }
   else {
     uVar6 = *puVar5;
-    param_1->m_cur = puVar5 + 1;
+    rb->m_cur = puVar5 + 1;
   }
-  if ((param_1->m_status).m_flags.m_storage == '\0') {
+  if ((rb->m_status).m_flags.m_storage == '\0') {
     if (-1 < (int)this->_padding_) {
       if (uVar3 == this->m_typeRollingHash) {
-        pvVar2 = param_1->m_end;
+        pvVar2 = rb->m_end;
         this->m_typeRollingHash = uVar6;
-        if (pvVar2 == param_1->m_cur) {
+        if (pvVar2 == rb->m_cur) {
           return;
         }
         if ((char)::s_debugLog._padding_ != '\0') {
@@ -4828,49 +4826,49 @@ LAB_142b2ae96:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleCompendiumId
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *rb,ViewConfig *__formal)
 
 {
   undefined8 *puVar1;
   undefined1 *puVar2;
   Message *pMVar3;
-  hkMemoryAllocator *phVar4;
-  undefined8 *puVar5;
-  uint uVar6;
-  undefined8 uVar7;
-  undefined8 *puVar8;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar4;
+  uint uVar5;
+  undefined8 uVar6;
+  undefined8 *puVar7;
   Message local_48;
   
   if ((this->m_compendium).m_state == READING) {
-    puVar5 = param_1->m_end;
-    puVar8 = param_1->m_cur;
-    if (((longlong)puVar5 - (longlong)puVar8 & 7U) == 0) {
-      if ((longlong)puVar5 - (longlong)puVar8 != 0) {
+    puVar4 = rb->m_end;
+    puVar7 = rb->m_cur;
+    if (((longlong)puVar4 - (longlong)puVar7 & 7U) == 0) {
+      if ((longlong)puVar4 - (longlong)puVar7 != 0) {
         do {
-          uVar7 = 0;
-          puVar1 = puVar8 + 1;
-          if (puVar5 < puVar1) {
-            param_1->m_cur = puVar5;
-            (param_1->m_status).m_flags.m_storage = (param_1->m_status).m_flags.m_storage | 3;
-            puVar8 = puVar5;
+          uVar6 = 0;
+          puVar1 = puVar7 + 1;
+          if (puVar4 < puVar1) {
+            rb->m_cur = puVar4;
+            (rb->m_status).m_flags.m_storage = (rb->m_status).m_flags.m_storage | 3;
+            puVar7 = puVar4;
           }
           else {
-            uVar7 = *puVar8;
-            param_1->m_cur = puVar1;
-            puVar8 = puVar1;
+            uVar6 = *puVar7;
+            rb->m_cur = puVar1;
+            puVar7 = puVar1;
           }
-          phVar4 = hkMemHeapAllocator();
-          uVar6 = *(uint *)&(this->m_compendium).m_sigs.field_0x8;
-          if (uVar6 == (*(uint *)&(this->m_compendium).m_sigs.field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar4,&this->m_compendium,8);
-            uVar6 = *(uint *)&(this->m_compendium).m_sigs.field_0x8;
+          mem = hkMemHeapAllocator();
+          uVar5 = *(uint *)&(this->m_compendium).m_sigs.field_0x8;
+          if (uVar5 == (*(uint *)&(this->m_compendium).m_sigs.field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(mem,&this->m_compendium,8);
+            uVar5 = *(uint *)&(this->m_compendium).m_sigs.field_0x8;
           }
-          *(undefined8 *)(*(longlong *)&(this->m_compendium).m_sigs + (longlong)(int)uVar6 * 8) =
-               uVar7;
+          *(undefined8 *)(*(longlong *)&(this->m_compendium).m_sigs + (longlong)(int)uVar5 * 8) =
+               uVar6;
           puVar2 = &(this->m_compendium).m_sigs.field_0x8;
           *(int *)puVar2 = *(int *)puVar2 + 1;
-          puVar5 = param_1->m_end;
-        } while (puVar5 != puVar8);
+          puVar4 = rb->m_end;
+        } while (puVar4 != puVar7);
       }
       return;
     }
@@ -4906,7 +4904,7 @@ LAB_142b2b021:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleCompendiumReference
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *rb,ViewConfig *config)
 
 {
   int iVar1;
@@ -4922,20 +4920,20 @@ hkSerialize::TagfileReadFormat::Impl::handleCompendiumReference
   Message local_50;
   
   if ((this->m_compendium).m_state == USING) {
-    plVar7 = param_1->m_end;
-    plVar2 = param_1->m_cur;
+    plVar7 = rb->m_end;
+    plVar2 = rb->m_cur;
     if (7 < (longlong)plVar7 - (longlong)plVar2) {
       uVar8 = 0;
       local_res8 = 0;
       if (plVar7 < plVar2 + 1) {
-        param_1->m_cur = plVar7;
-        bVar6 = (param_1->m_status).m_flags.m_storage | 3;
-        (param_1->m_status).m_flags.m_storage = bVar6;
+        rb->m_cur = plVar7;
+        bVar6 = (rb->m_status).m_flags.m_storage | 3;
+        (rb->m_status).m_flags.m_storage = bVar6;
       }
       else {
         local_res8 = *plVar2;
-        bVar6 = (param_1->m_status).m_flags.m_storage;
-        param_1->m_cur = plVar2 + 1;
+        bVar6 = (rb->m_status).m_flags.m_storage;
+        rb->m_cur = plVar2 + 1;
       }
       if (bVar6 == 0) {
         if (-1 < (int)this->_padding_) {
@@ -4946,11 +4944,11 @@ hkSerialize::TagfileReadFormat::Impl::handleCompendiumReference
             do {
               if (*plVar7 == local_res8) {
                 if ((int)uVar9 != -1) {
-                  if (param_2->m_isInplace == false) {
+                  if (config->m_isInplace == false) {
                     return;
                   }
-                  plVar7 = param_1->m_cur;
-                  if ((longlong)param_1->m_end - (longlong)plVar7 != 0x10) {
+                  plVar7 = rb->m_cur;
+                  if ((longlong)rb->m_end - (longlong)plVar7 != 0x10) {
                     if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b2b3f8;
                     hkLog::Message::Message(&local_50,(Origin *)&::s_debugLog,Error);
                     pMVar5 = hkLog::Message::setText
@@ -5049,20 +5047,20 @@ LAB_142b2b3f8:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleTypeIdentity<1>
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *rb,ViewConfig *config)
 
 {
   ViewConfig local_38;
   ReadBufferView local_28;
   
-  local_38.m_isInplace = param_2->m_isInplace;
-  local_38._1_7_ = *(undefined7 *)&param_2->field_0x1;
-  local_38.m_typeReg = param_2->m_typeReg;
-  local_28.m_cur = param_1->m_cur;
-  local_28.m_end = param_1->m_end;
-  local_28.m_start = param_1->m_start;
-  local_28.m_status.m_flags.m_storage = (param_1->m_status).m_flags;
-  local_28._25_7_ = *(undefined7 *)&param_1->field_0x19;
+  local_38.m_isInplace = config->m_isInplace;
+  local_38._1_7_ = *(undefined7 *)&config->field_0x1;
+  local_38.m_typeReg = config->m_typeReg;
+  local_28.m_cur = rb->m_cur;
+  local_28.m_end = rb->m_end;
+  local_28.m_start = rb->m_start;
+  local_28.m_status.m_flags.m_storage = (rb->m_status).m_flags;
+  local_28._25_7_ = *(undefined7 *)&rb->field_0x19;
   handleTypeIdentityImpl(this,&local_28,&local_38,1);
   return;
 }
@@ -5072,20 +5070,20 @@ hkSerialize::TagfileReadFormat::Impl::handleTypeIdentity<1>
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleTypeIdentity<0>
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *rb,ViewConfig *config)
 
 {
   ViewConfig local_38;
   ReadBufferView local_28;
   
-  local_38.m_isInplace = param_2->m_isInplace;
-  local_38._1_7_ = *(undefined7 *)&param_2->field_0x1;
-  local_38.m_typeReg = param_2->m_typeReg;
-  local_28.m_cur = param_1->m_cur;
-  local_28.m_end = param_1->m_end;
-  local_28.m_start = param_1->m_start;
-  local_28.m_status.m_flags.m_storage = (param_1->m_status).m_flags;
-  local_28._25_7_ = *(undefined7 *)&param_1->field_0x19;
+  local_38.m_isInplace = config->m_isInplace;
+  local_38._1_7_ = *(undefined7 *)&config->field_0x1;
+  local_38.m_typeReg = config->m_typeReg;
+  local_28.m_cur = rb->m_cur;
+  local_28.m_end = rb->m_end;
+  local_28.m_start = rb->m_start;
+  local_28.m_status.m_flags.m_storage = (rb->m_status).m_flags;
+  local_28._25_7_ = *(undefined7 *)&rb->field_0x19;
   handleTypeIdentityImpl(this,&local_28,&local_38,0);
   return;
 }
@@ -5096,31 +5094,31 @@ hkSerialize::TagfileReadFormat::Impl::handleTypeIdentity<0>
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleTypeIdentityImpl
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2,int param_3)
+          (Impl *this,ReadBufferView *rb,ViewConfig *__formal,int version)
 
 {
   undefined8 *puVar1;
   Type *pTVar2;
   Type *pTVar3;
   char *pcVar4;
+  uint numElem;
   uint uVar5;
-  uint uVar6;
-  hkResult hVar7;
-  Message *pMVar8;
-  hkMemoryAllocator *phVar9;
-  void *pvVar10;
-  Template *pTVar11;
-  uint uVar12;
+  hkResult hVar6;
+  Message *pMVar7;
+  hkMemoryAllocator *phVar8;
+  void *pvVar9;
+  Template *pTVar10;
+  uint uVar11;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
-  undefined8 *puVar15;
-  int iVar16;
-  longlong *plVar17;
-  ulonglong uVar18;
-  Template *pTVar19;
-  int iVar20;
-  uint uVar21;
-  longlong lVar22;
+  undefined8 *puVar14;
+  int iVar15;
+  longlong *plVar16;
+  ulonglong uVar17;
+  Template *pTVar18;
+  int iVar19;
+  uint uVar20;
+  longlong lVar21;
   Type *local_res8;
   Type *local_res10;
   Message local_b8;
@@ -5133,137 +5131,136 @@ hkSerialize::TagfileReadFormat::Impl::handleTypeIdentityImpl
   undefined4 local_48;
   uint local_44;
   
-  iVar20 = *(int *)&(this->m_bundle).m_typeIdentity.field_0x8 + -1;
-  if (0 < iVar20) {
-    lVar13 = (longlong)iVar20;
-    plVar17 = (longlong *)(*(longlong *)&(this->m_bundle).m_typeIdentity + lVar13 * 8);
+  iVar19 = *(int *)&(this->m_bundle).m_typeIdentity.field_0x8 + -1;
+  if (0 < iVar19) {
+    lVar12 = (longlong)iVar19;
+    plVar16 = (longlong *)(*(longlong *)&(this->m_bundle).m_typeIdentity + lVar12 * 8);
     do {
-      if ((NamedType *)*plVar17 != &Detail::TagfileBundle::NamedType::s_noIdentity) break;
-      iVar20 = iVar20 + -1;
-      lVar13 = lVar13 + -1;
-      plVar17 = plVar17 + -1;
-    } while (0 < lVar13);
+      if ((NamedType *)*plVar16 != &Detail::TagfileBundle::NamedType::s_noIdentity) break;
+      iVar19 = iVar19 + -1;
+      lVar12 = lVar12 + -1;
+      plVar16 = plVar16 + -1;
+    } while (0 < lVar12);
   }
-  uVar21 = iVar20 + 1;
-  uVar6 = `anonymous_namespace'::readUintVle<int>(param_1);
-  lVar13 = (longlong)(int)uVar6;
-  if ((param_1->m_status).m_flags.m_storage == '\0') {
+  uVar20 = iVar19 + 1;
+  uVar5 = `anonymous_namespace'::readUintVle<int>(rb);
+  lVar12 = (longlong)(int)uVar5;
+  if ((rb->m_status).m_flags.m_storage == '\0') {
     if (-1 < (int)this->_padding_) {
-      if ((int)uVar6 < (int)uVar21) {
+      if ((int)uVar5 < (int)uVar20) {
         if ((char)::s_debugLog._padding_ != '\0') {
           hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-          pMVar8 = hkLog::Message::setText
+          pMVar7 = hkLog::Message::setText
                              (&local_b8,"Cannot remove types.",
                               &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-          pMVar8->m_locLine = 0x76a;
-          pMVar8->m_locColumn = 0;
+          pMVar7->m_locLine = 0x76a;
+          pMVar7->m_locColumn = 0;
 LAB_142b34008:
-          pMVar8->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+          pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_b8);
         }
       }
       else {
-        if (uVar6 == uVar21) {
+        if (uVar5 == uVar20) {
           return;
         }
-        if ((longlong)(int)(uVar6 - uVar21) <= (longlong)param_1->m_end - (longlong)param_1->m_cur)
-        {
-          phVar9 = hkMemHeapAllocator();
-          uVar12 = *(uint *)&(this->m_bundle).m_typeIdentity.field_0xc & 0x3fffffff;
-          if ((int)uVar12 < (int)uVar6) {
-            uVar12 = uVar12 * 2;
-            if (0x3ffffffe < uVar12) {
-              uVar12 = 0x3ffffffe;
+        if ((longlong)(int)(uVar5 - uVar20) <= (longlong)rb->m_end - (longlong)rb->m_cur) {
+          phVar8 = hkMemHeapAllocator();
+          uVar11 = *(uint *)&(this->m_bundle).m_typeIdentity.field_0xc & 0x3fffffff;
+          if ((int)uVar11 < (int)uVar5) {
+            uVar11 = uVar11 * 2;
+            if (0x3ffffffe < uVar11) {
+              uVar11 = 0x3ffffffe;
             }
-            uVar5 = uVar6;
-            if ((int)uVar6 < (int)uVar12) {
-              uVar5 = uVar12;
+            numElem = uVar5;
+            if ((int)uVar5 < (int)uVar11) {
+              numElem = uVar11;
             }
-            hVar7 = hkArrayUtil::_reserve(phVar9,&(this->m_bundle).m_typeIdentity,uVar5,8);
-            if (hVar7.m_code < 0) {
+            hVar6 = hkArrayUtil::_reserve(phVar8,&(this->m_bundle).m_typeIdentity,numElem,8);
+            if (hVar6.m_code < 0) {
               if ((char)::s_debugLog._padding_ != '\0') {
                 hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-                pMVar8 = hkLog::Message::setText
+                pMVar7 = hkLog::Message::setText
                                    (&local_b8,
                                     "Failed to allocate storage for {} new type identities.",
                                     (VarArgsTypeArray<0> *)
                                     &hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
-                pMVar8->m_locLine = 0x772;
-                pMVar8->m_locColumn = 0;
+                pMVar7->m_locLine = 0x772;
+                pMVar7->m_locColumn = 0;
                 goto LAB_142b34008;
               }
               goto LAB_142b3401c;
             }
           }
-          iVar20 = *(int *)&(this->m_bundle).m_typeIdentity.field_0x8;
-          iVar16 = uVar6 - iVar20;
-          if (0 < iVar16) {
-            puVar15 = (undefined8 *)
-                      (*(longlong *)&(this->m_bundle).m_typeIdentity + (longlong)iVar20 * 8);
-            for (lVar14 = (longlong)iVar16; lVar14 != 0; lVar14 = lVar14 + -1) {
-              *puVar15 = 0;
-              puVar15 = puVar15 + 1;
+          iVar19 = *(int *)&(this->m_bundle).m_typeIdentity.field_0x8;
+          iVar15 = uVar5 - iVar19;
+          if (0 < iVar15) {
+            puVar14 = (undefined8 *)
+                      (*(longlong *)&(this->m_bundle).m_typeIdentity + (longlong)iVar19 * 8);
+            for (lVar13 = (longlong)iVar15; lVar13 != 0; lVar13 = lVar13 + -1) {
+              *puVar14 = 0;
+              puVar14 = puVar14 + 1;
             }
           }
-          *(uint *)&(this->m_bundle).m_typeIdentity.field_0x8 = uVar6;
-          pvVar10 = hkMemoryAllocator::blockAlloc2
-                              ((hkMemoryAllocator *)&(this->m_bundle).m_typeAllocator,0x38,
-                               uVar6 - uVar21);
-          local_78 = (longlong)(int)uVar21;
-          if (local_78 < lVar13) {
-            puVar15 = (undefined8 *)((longlong)pvVar10 + 0x18);
-            lVar14 = local_78;
+          *(uint *)&(this->m_bundle).m_typeIdentity.field_0x8 = uVar5;
+          pvVar9 = hkMemoryAllocator::blockAlloc2
+                             ((hkMemoryAllocator *)&(this->m_bundle).m_typeAllocator,0x38,
+                              uVar5 - uVar20);
+          local_78 = (longlong)(int)uVar20;
+          if (local_78 < lVar12) {
+            puVar14 = (undefined8 *)((longlong)pvVar9 + 0x18);
+            lVar13 = local_78;
             do {
-              puVar1 = puVar15 + -3;
+              puVar1 = puVar14 + -3;
               if (puVar1 != (undefined8 *)0x0) {
-                puVar15[-1] = 1;
-                *puVar15 = 0;
-                puVar15[1] = 0;
-                puVar15[2] = 0;
-                *(undefined4 *)(puVar15 + 3) = 0;
+                puVar14[-1] = 1;
+                *puVar14 = 0;
+                puVar14[1] = 0;
+                puVar14[2] = 0;
+                *(undefined4 *)(puVar14 + 3) = 0;
                 *puVar1 = 0x800001;
-                puVar15[-2] = 0;
+                puVar14[-2] = 0;
               }
-              puVar15 = puVar15 + 7;
-              *(undefined8 **)(*(longlong *)&(this->m_bundle).m_typeIdentity + lVar14 * 8) = puVar1;
-              lVar14 = lVar14 + 1;
-            } while (lVar14 < lVar13);
+              puVar14 = puVar14 + 7;
+              *(undefined8 **)(*(longlong *)&(this->m_bundle).m_typeIdentity + lVar13 * 8) = puVar1;
+              lVar13 = lVar13 + 1;
+            } while (lVar13 < lVar12);
           }
-          local_80 = lVar13;
-          if (param_3 == 0) {
-            iVar20 = 1;
-            if (1 < (int)uVar21) {
+          local_80 = lVar12;
+          if (version == 0) {
+            iVar19 = 1;
+            if (1 < (int)uVar20) {
               do {
-                `anonymous_namespace'::readUintVle64(param_1);
-                uVar6 = `anonymous_namespace'::readUintVle<int>(param_1);
-                if ((param_1->m_status).m_flags.m_storage != '\0') {
+                `anonymous_namespace'::readUintVle64(rb);
+                uVar5 = `anonymous_namespace'::readUintVle<int>(rb);
+                if ((rb->m_status).m_flags.m_storage != '\0') {
                   *(undefined4 *)&this->_padding_ = 0x80040200;
 LAB_142b33ad1:
                   if ((char)::s_debugLog._padding_ == '\0') {
                     return;
                   }
                   hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-                  pMVar8 = hkLog::Message::setText
+                  pMVar7 = hkLog::Message::setText
                                      (&local_b8,"Error in input stream.",
                                       &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-                  pMVar8->m_locLine = 0x784;
-                  pMVar8->m_locColumn = 0;
+                  pMVar7->m_locLine = 0x784;
+                  pMVar7->m_locColumn = 0;
                   goto LAB_142b340bb;
                 }
                 if ((int)this->_padding_ < 0) goto LAB_142b33ad1;
-                if (0 < (int)uVar6) {
-                  uVar18 = (ulonglong)uVar6;
+                if (0 < (int)uVar5) {
+                  uVar17 = (ulonglong)uVar5;
                   do {
-                    `anonymous_namespace'::readUintVle64(param_1);
-                    `anonymous_namespace'::readUintVle64(param_1);
-                    uVar18 = uVar18 - 1;
-                  } while (uVar18 != 0);
+                    `anonymous_namespace'::readUintVle64(rb);
+                    `anonymous_namespace'::readUintVle64(rb);
+                    uVar17 = uVar17 - 1;
+                  } while (uVar17 != 0);
                 }
-                iVar20 = iVar20 + 1;
-              } while (iVar20 < (int)uVar21);
+                iVar19 = iVar19 + 1;
+              } while (iVar19 < (int)uVar20);
             }
-            if ((param_1->m_status).m_flags.m_storage == '\0') {
+            if ((rb->m_status).m_flags.m_storage == '\0') {
               if (-1 < (int)this->_padding_) goto LAB_142b33b6e;
             }
             else {
@@ -5273,38 +5270,38 @@ LAB_142b33ad1:
               return;
             }
             hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-            pMVar8 = hkLog::Message::setText
+            pMVar7 = hkLog::Message::setText
                                (&local_b8,"Error in input stream.",
                                 &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-            pMVar8->m_locLine = 0x78b;
-            pMVar8->m_locColumn = 0;
+            pMVar7->m_locLine = 0x78b;
+            pMVar7->m_locColumn = 0;
 LAB_142b340bb:
-            pMVar8->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+            pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
             hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_b8);
           }
 LAB_142b33b6e:
-          lVar13 = local_80;
+          lVar12 = local_80;
           if (local_80 <= local_78) {
             return;
           }
           do {
             pTVar2 = *(Type **)(*(longlong *)&(this->m_bundle).m_typeIdentity + local_78 * 8);
-            *(uint *)&pTVar2[3].m_optional = uVar21;
+            *(uint *)&pTVar2[3].m_optional = uVar20;
             local_res10 = pTVar2;
-            local_60 = `anonymous_namespace'::readUintVle64(param_1);
-            if ((param_1->m_status).m_flags.m_storage != '\0') {
+            local_60 = `anonymous_namespace'::readUintVle64(rb);
+            if ((rb->m_status).m_flags.m_storage != '\0') {
               *(undefined4 *)&this->_padding_ = 0x80040200;
 LAB_142b3407a:
               if ((char)::s_debugLog._padding_ == '\0') {
                 return;
               }
               hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-              pMVar8 = hkLog::Message::setText
+              pMVar7 = hkLog::Message::setText
                                  (&local_b8,"Error in input stream.",
                                   &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-              pMVar8->m_locLine = 0x799;
-              pMVar8->m_locColumn = 0;
+              pMVar7->m_locLine = 0x799;
+              pMVar7->m_locColumn = 0;
               goto LAB_142b340bb;
             }
             if ((int)this->_padding_ < 0) goto LAB_142b3407a;
@@ -5313,13 +5310,13 @@ LAB_142b3407a:
                  ) {
                 if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b3401c;
                 hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-                pMVar8 = hkLog::Message::setText
+                pMVar7 = hkLog::Message::setText
                                    (&local_b8,"Invalid type name string ID #{} (out of bounds).",
                                     (VarArgsTypeArray<0> *)
                                     &hkVarArgs::Detail::VarArgsTypesOf<void,unsigned___int64>::
                                      typesArray);
-                pMVar8->m_locLine = 0x79c;
-                pMVar8->m_locColumn = 0;
+                pMVar7->m_locLine = 0x79c;
+                pMVar7->m_locColumn = 0;
                 goto LAB_142b34008;
               }
               pTVar3 = *(Type **)(*(longlong *)&(this->m_bundle).m_typeStrings +
@@ -5327,109 +5324,109 @@ LAB_142b3407a:
               pTVar2->m_optional = pTVar2->m_optional | 8;
               pTVar2[1].m_parent = pTVar3;
             }
-            iVar20 = `anonymous_namespace'::readUintVle<int>(param_1);
-            lVar14 = (longlong)iVar20;
-            if ((param_1->m_status).m_flags.m_storage != '\0') {
+            iVar19 = `anonymous_namespace'::readUintVle<int>(rb);
+            lVar13 = (longlong)iVar19;
+            if ((rb->m_status).m_flags.m_storage != '\0') {
               *(undefined4 *)&this->_padding_ = 0x80040200;
 LAB_142b3402d:
               if ((char)::s_debugLog._padding_ == '\0') {
                 return;
               }
               hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-              pMVar8 = hkLog::Message::setText
+              pMVar7 = hkLog::Message::setText
                                  (&local_b8,"Error in input stream.",
                                   &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-              pMVar8->m_locLine = 0x7a3;
-              pMVar8->m_locColumn = 0;
+              pMVar7->m_locLine = 0x7a3;
+              pMVar7->m_locColumn = 0;
               goto LAB_142b340bb;
             }
             if ((int)this->_padding_ < 0) goto LAB_142b3402d;
-            if (0 < iVar20) {
-              if (((longlong)param_1->m_end - (longlong)param_1->m_cur) / 2 < lVar14) {
+            if (0 < iVar19) {
+              if (((longlong)rb->m_end - (longlong)rb->m_cur) / 2 < lVar13) {
                 if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b3401c;
                 hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-                pMVar8 = hkLog::Message::setText
+                pMVar7 = hkLog::Message::setText
                                    (&local_b8,"Invalid template",
                                     &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-                pMVar8->m_locLine = 0x7a6;
-                pMVar8->m_locColumn = 0;
+                pMVar7->m_locLine = 0x7a6;
+                pMVar7->m_locColumn = 0;
                 goto LAB_142b34008;
               }
-              pTVar11 = hkReflect::Template::create
-                                  (iVar20,(hkMemoryAllocator *)&(this->m_bundle).m_typeAllocator);
+              pTVar10 = hkReflect::Template::create
+                                  (iVar19,(hkMemoryAllocator *)&(this->m_bundle).m_typeAllocator);
               pTVar2->m_optional = pTVar2->m_optional | 0x40000;
-              pTVar2[2].m_optional = (ulong64)pTVar11;
-              lVar22 = 0;
-              lVar13 = local_80;
-              if (0 < lVar14) {
+              pTVar2[2].m_optional = (ulong64)pTVar10;
+              lVar21 = 0;
+              lVar12 = local_80;
+              if (0 < lVar13) {
                 do {
-                  pTVar19 = pTVar11 + 1;
-                  iVar20 = `anonymous_namespace'::readUintVle<int>(param_1);
-                  local_70 = (Type *)`anonymous_namespace'::readUintVle<unsigned___int64>(param_1);
-                  if ((param_1->m_status).m_flags.m_storage != '\0') {
+                  pTVar18 = pTVar10 + 1;
+                  iVar19 = `anonymous_namespace'::readUintVle<int>(rb);
+                  local_70 = (Type *)`anonymous_namespace'::readUintVle<unsigned___int64>(rb);
+                  if ((rb->m_status).m_flags.m_storage != '\0') {
                     *(undefined4 *)&this->_padding_ = 0x80040200;
 LAB_142b33f7d:
                     if ((char)::s_debugLog._padding_ == '\0') {
                       return;
                     }
                     hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-                    pMVar8 = hkLog::Message::setText
+                    pMVar7 = hkLog::Message::setText
                                        (&local_b8,"Error in input stream.",
                                         &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-                    pMVar8->m_locLine = 0x7b2;
-                    pMVar8->m_locColumn = 0;
+                    pMVar7->m_locLine = 0x7b2;
+                    pMVar7->m_locColumn = 0;
                     goto LAB_142b340bb;
                   }
                   if ((int)this->_padding_ < 0) goto LAB_142b33f7d;
-                  if ((iVar20 < 0) || (*(int *)&(this->m_bundle).m_typeStrings.field_0x8 <= iVar20))
+                  if ((iVar19 < 0) || (*(int *)&(this->m_bundle).m_typeStrings.field_0x8 <= iVar19))
                   {
                     if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b3401c;
                     local_res8 = (Type *)hkReflect::Type::getName(local_res10);
                     hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-                    pMVar8 = hkLog::Message::setText
+                    pMVar7 = hkLog::Message::setText
                                        (&local_b8,
                                         "Invalid template parameter name string ID #{} (out of bounds) for type \'{}\'."
                                         ,(VarArgsTypeArray<0> *)
                                          &hkVarArgs::Detail::VarArgsTypesOf<void,int,char_const_*>::
                                           typesArray);
-                    pMVar8->m_locLine = 0x7b5;
-                    pMVar8->m_locColumn = 0;
+                    pMVar7->m_locLine = 0x7b5;
+                    pMVar7->m_locColumn = 0;
                     goto LAB_142b34008;
                   }
-                  iVar16 = hkString::strLen(*(char **)(*(longlong *)&(this->m_bundle).m_typeStrings
-                                                      + (longlong)iVar20 * 8));
-                  if (iVar16 < 2) {
+                  iVar15 = hkString::strLen(*(char **)(*(longlong *)&(this->m_bundle).m_typeStrings
+                                                      + (longlong)iVar19 * 8));
+                  if (iVar15 < 2) {
                     if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b3401c;
                     local_res8 = (Type *)hkReflect::Type::getName(local_res10);
                     hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-                    pMVar8 = hkLog::Message::setText
+                    pMVar7 = hkLog::Message::setText
                                        (&local_b8,
                                         "Invalid template parameter string ID #{} with empty name for type \'{}\'."
                                         ,(VarArgsTypeArray<0> *)
                                          &hkVarArgs::Detail::VarArgsTypesOf<void,int,char_const_*>::
                                           typesArray);
-                    pMVar8->m_locLine = 0x7b7;
-                    pMVar8->m_locColumn = 0;
+                    pMVar7->m_locLine = 0x7b7;
+                    pMVar7->m_locColumn = 0;
                     goto LAB_142b34008;
                   }
                   pcVar4 = *(char **)(*(longlong *)&(this->m_bundle).m_typeStrings +
-                                     (longlong)iVar20 * 8);
+                                     (longlong)iVar19 * 8);
                   if ((*pcVar4 + 0x8cU & 0xfd) != 0) {
                     if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b3401c;
                     local_res8 = (Type *)hkReflect::Type::getName(local_res10);
                     hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-                    pMVar8 = hkLog::Message::setText
+                    pMVar7 = hkLog::Message::setText
                                        (&local_b8,
                                         "Invalid template parameter name \'{}\' for type \'{}\' (expected \'t\' for type, \'v\' for value; found \'{}\' instead)."
                                         ,(VarArgsTypeArray<0> *)
                                          &hkVarArgs::Detail::
                                           VarArgsTypesOf<void,char_const_*,char_const_*,char>::
                                           typesArray);
-                    pMVar8->m_locLine = 0x7b9;
-                    pMVar8->m_locColumn = 0;
+                    pMVar7->m_locLine = 0x7b9;
+                    pMVar7->m_locColumn = 0;
                     goto LAB_142b34008;
                   }
-                  pTVar11[1].m_numParams = (long64)pcVar4;
+                  pTVar10[1].m_numParams = (long64)pcVar4;
                   if (*pcVar4 == 't') {
                     if ((local_70 == (Type *)0x0) ||
                        ((Type *)(longlong)*(int *)&(this->m_bundle).m_typeIdentity.field_0x8 <=
@@ -5437,31 +5434,31 @@ LAB_142b33f7d:
                       if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b3401c;
                       local_res8 = (Type *)hkReflect::Type::getName(local_res10);
                       hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-                      pMVar8 = hkLog::Message::setText
+                      pMVar7 = hkLog::Message::setText
                                          (&local_b8,
                                           "Invalid template type ID #{} (out of bounds) for type \'{}\'."
                                           ,(VarArgsTypeArray<0> *)
                                            &hkVarArgs::Detail::
                                             VarArgsTypesOf<void,unsigned___int64,char_const_*>::
                                             typesArray);
-                      pMVar8->m_locLine = 0x7be;
-                      pMVar8->m_locColumn = 0;
+                      pMVar7->m_locLine = 0x7be;
+                      pMVar7->m_locColumn = 0;
                       goto LAB_142b34008;
                     }
-                    pTVar19->m_undecoratedType =
+                    pTVar18->m_undecoratedType =
                          *(Type **)(*(longlong *)&(this->m_bundle).m_typeIdentity +
                                    (longlong)(int)local_70 * 8);
                   }
                   else {
-                    pTVar19->m_undecoratedType = local_70;
+                    pTVar18->m_undecoratedType = local_70;
                   }
-                  lVar22 = lVar22 + 1;
-                  lVar13 = local_80;
-                  pTVar11 = pTVar19;
-                } while (lVar22 < lVar14);
+                  lVar21 = lVar21 + 1;
+                  lVar12 = local_80;
+                  pTVar10 = pTVar18;
+                } while (lVar21 < lVar13);
               }
             }
-            local_res8 = (Type *)CONCAT44(local_res8._4_4_,uVar21);
+            local_res8 = (Type *)CONCAT44(local_res8._4_4_,uVar20);
             local_50 = (void *)0x0;
             local_48 = 0;
             local_44 = 0x80000000;
@@ -5470,24 +5467,24 @@ LAB_142b33f7d:
                       );
             *(Type **)((longlong)local_68[0] * 0x20 + 8 +
                       *(longlong *)&(this->m_bundle).m_typeRelocs.m_typeRelocs) = local_res10;
-            phVar9 = hkMemHeapAllocator();
+            phVar8 = hkMemHeapAllocator();
             if (-1 < (int)local_44) {
-              hkMemoryAllocator::bufFree2(phVar9,local_50,0x10,local_44 & 0x3fffffff);
+              hkMemoryAllocator::bufFree2(phVar8,local_50,0x10,local_44 & 0x3fffffff);
             }
-            uVar21 = uVar21 + 1;
+            uVar20 = uVar20 + 1;
             local_78 = local_78 + 1;
-            if (lVar13 <= local_78) {
+            if (lVar12 <= local_78) {
               return;
             }
           } while( true );
         }
         if ((char)::s_debugLog._padding_ != '\0') {
           hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-          pMVar8 = hkLog::Message::setText
+          pMVar7 = hkLog::Message::setText
                              (&local_b8,"More types than would fit in the section",
                               &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-          pMVar8->m_locLine = 0x771;
-          pMVar8->m_locColumn = 0;
+          pMVar7->m_locLine = 0x771;
+          pMVar7->m_locColumn = 0;
           goto LAB_142b34008;
         }
       }
@@ -5503,12 +5500,12 @@ LAB_142b3401c:
     return;
   }
   hkLog::Message::Message(&local_b8,(Origin *)&::s_debugLog,Error);
-  pMVar8 = hkLog::Message::setText
+  pMVar7 = hkLog::Message::setText
                      (&local_b8,"Error in input stream.",
                       &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-  pMVar8->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-  pMVar8->m_locLine = 0x769;
-  pMVar8->m_locColumn = 0;
+  pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+  pMVar7->m_locLine = 0x769;
+  pMVar7->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
   hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_b8);
 }
@@ -5521,13 +5518,13 @@ LAB_142b3401c:
 
 hkViewPtr<hkSerialize::Bundle> __thiscall
 hkSerialize::TagfileReadFormat::Impl::view
-          (Impl *this,void *param_1,ulong64 param_2,ulong64 *param_3,ViewConfig *param_4)
+          (Impl *this,void *buf,ulong64 bufLen,ulong64 *lenUsed,ViewConfig *config)
 
 {
   uint *puVar1;
   uint uVar2;
   hkResult hVar3;
-  uint uVar4;
+  uint id;
   undefined4 extraout_var;
   hkMemoryAllocator *this_00;
   undefined1 (*in_stack_00000030) [16];
@@ -5544,26 +5541,26 @@ hkSerialize::TagfileReadFormat::Impl::view
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_248;
-  *(undefined8 *)param_4 = 0;
+  *(undefined8 *)config = 0;
   hVar3 = resetBundle(this);
   if (*(int *)CONCAT44(extraout_var,hVar3.m_code) < 0) {
-    *(undefined8 *)param_1 = 0;
-    return (hkViewPtr<hkSerialize::Bundle>)param_1;
+    *(undefined8 *)buf = 0;
+    return (hkViewPtr<hkSerialize::Bundle>)buf;
   }
   local_1c0 = local_1b0;
   uStack_210 = 0;
-  local_1e8._8_8_ = param_2 + (longlong)param_3;
-  local_228.m_config.m_typeReg = (TypeReg *)param_2;
+  local_1e8._8_8_ = bufLen + (longlong)lenUsed;
+  local_228.m_config.m_typeReg = (TypeReg *)bufLen;
   local_228.m_config._0_8_ = local_1e8._8_8_;
   local_1e8._24_8_ = (ulonglong)uStack_20f << 8;
   local_1b8 = 0;
   local_1b4 = 0x80000010;
-  local_228.m_impl = (ImplBase *)param_2;
-  local_1e8._0_8_ = param_2;
-  local_1e8._16_8_ = param_2;
-  local_1e8._32_8_ = param_3;
-  uVar4 = enterRootScope<hkSerialize::HffMemoryReader>(this,(HffMemoryReader *)local_1e8);
-  if (uVar4 != 0) {
+  local_228.m_impl = (ImplBase *)bufLen;
+  local_1e8._0_8_ = bufLen;
+  local_1e8._16_8_ = bufLen;
+  local_1e8._32_8_ = lenUsed;
+  id = enterRootScope<hkSerialize::HffMemoryReader>(this,(HffMemoryReader *)local_1e8);
+  if (id != 0) {
     local_1f8.m_begin = (this->m_rootHandlers).m_begin;
     local_1f8.m_end = (this->m_rootHandlers).m_end;
     puVar1 = &(this->m_bundle).m_sequenceNumber;
@@ -5574,20 +5571,20 @@ hkSerialize::TagfileReadFormat::Impl::view
     local_228.m_impl = (ImplBase *)this;
     parse<1>((HffMemoryReader *)local_1e8,&local_228,&local_1f8);
     if (-1 < (int)this->_padding_) {
-      *(ulonglong *)param_4 = (ulonglong)(uVar2 & 0x3fffffff);
-      exitRootScope<hkSerialize::HffMemoryReader>(this,(HffMemoryReader *)local_1e8,uVar4);
-      *(TagfileBundle **)param_1 = &this->m_bundle;
+      *(ulonglong *)config = (ulonglong)(uVar2 & 0x3fffffff);
+      exitRootScope<hkSerialize::HffMemoryReader>(this,(HffMemoryReader *)local_1e8,id);
+      *(TagfileBundle **)buf = &this->m_bundle;
       goto LAB_142b36cc3;
     }
   }
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)buf = 0;
 LAB_142b36cc3:
   this_00 = hkMemHeapAllocator();
   local_1b8 = 0;
   if (-1 < (int)local_1b4) {
     hkMemoryAllocator::bufFree2(this_00,local_1c0,0x18,local_1b4 & 0x3fffffff);
   }
-  return (hkViewPtr<hkSerialize::Bundle>)param_1;
+  return (hkViewPtr<hkSerialize::Bundle>)buf;
 }
 
 
@@ -5596,61 +5593,61 @@ LAB_142b36cc3:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::inplaceTypeHashesImpl<_anonymous_namespace_::LocalTypeHasher>
-          (Impl *this,ReadBufferView *param_1,LocalTypeHasher *param_2)
+          (Impl *this,ReadBufferView *rb,LocalTypeHasher *hasher)
 
 {
   uint *puVar1;
   byte bVar2;
   bool bVar3;
   int iVar4;
-  int iVar5;
-  uint uVar6;
-  Message *pMVar7;
-  Type *pTVar8;
-  uint uVar9;
-  longlong lVar10;
-  int iVar11;
+  int typeId;
+  uint uVar5;
+  Message *pMVar6;
+  Type *type;
+  uint uVar7;
+  longlong lVar8;
+  int iVar9;
   Message local_88;
   
-  iVar4 = `anonymous_namespace'::readUintVle<int>(param_1);
-  if ((param_1->m_status).m_flags.m_storage == '\0') {
+  iVar4 = `anonymous_namespace'::readUintVle<int>(rb);
+  if ((rb->m_status).m_flags.m_storage == '\0') {
     if (-1 < (int)this->_padding_) {
-      if (((longlong)param_1->m_end - (longlong)param_1->m_cur) / 5 < (longlong)iVar4) {
+      if (((longlong)rb->m_end - (longlong)rb->m_cur) / 5 < (longlong)iVar4) {
         if ((char)::s_debugLog._padding_ == '\0') {
 LAB_142b2f7c6:
           *(undefined4 *)&this->_padding_ = 0x80040200;
           return;
         }
         hkLog::Message::Message(&local_88,(Origin *)&::s_debugLog,Error);
-        pMVar7 = hkLog::Message::setText
+        pMVar6 = hkLog::Message::setText
                            (&local_88,"{}",
                             (VarArgsTypeArray<0> *)
                             &hkVarArgs::Detail::VarArgsTypesOf<void,char_[31]>::typesArray);
-        pMVar7->m_locLine = 0x7f4;
-        pMVar7->m_locColumn = 0;
+        pMVar6->m_locLine = 0x7f4;
+        pMVar6->m_locColumn = 0;
 LAB_142b2f7b2:
-        pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_88);
       }
-      iVar11 = 0;
+      iVar9 = 0;
       if (iVar4 < 1) {
         return;
       }
       do {
-        iVar5 = `anonymous_namespace'::readUintVle<int>(param_1);
-        lVar10 = (longlong)iVar5;
-        puVar1 = (uint *)((longlong)param_1->m_cur + 4);
-        if (param_1->m_end < puVar1) {
-          param_1->m_cur = param_1->m_end;
-          bVar2 = (param_1->m_status).m_flags.m_storage | 3;
-          (param_1->m_status).m_flags.m_storage = bVar2;
-          uVar9 = 0;
+        typeId = `anonymous_namespace'::readUintVle<int>(rb);
+        lVar8 = (longlong)typeId;
+        puVar1 = (uint *)((longlong)rb->m_cur + 4);
+        if (rb->m_end < puVar1) {
+          rb->m_cur = rb->m_end;
+          bVar2 = (rb->m_status).m_flags.m_storage | 3;
+          (rb->m_status).m_flags.m_storage = bVar2;
+          uVar7 = 0;
         }
         else {
-          uVar9 = *(uint *)param_1->m_cur;
-          bVar2 = (param_1->m_status).m_flags.m_storage;
-          param_1->m_cur = puVar1;
+          uVar7 = *(uint *)rb->m_cur;
+          bVar2 = (rb->m_status).m_flags.m_storage;
+          rb->m_cur = puVar1;
         }
         if (bVar2 != 0) {
           *(undefined4 *)&this->_padding_ = 0x80040200;
@@ -5659,49 +5656,49 @@ LAB_142b2f7d4:
             return;
           }
           hkLog::Message::Message(&local_88,(Origin *)&::s_debugLog,Error);
-          pMVar7 = hkLog::Message::setText
+          pMVar6 = hkLog::Message::setText
                              (&local_88,"Error in input stream.",
                               &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-          pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-          pMVar7->m_locLine = 0x7f9;
-          pMVar7->m_locColumn = 0;
+          pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+          pMVar6->m_locLine = 0x7f9;
+          pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_88);
         }
         if ((int)this->_padding_ < 0) goto LAB_142b2f7d4;
-        bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(iVar5,&this->m_bundle);
+        bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(typeId,&this->m_bundle);
         if (bVar3) {
           if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b2f7c6;
           hkLog::Message::Message(&local_88,(Origin *)&::s_debugLog,Error);
-          pMVar7 = hkLog::Message::setText
+          pMVar6 = hkLog::Message::setText
                              (&local_88,"{}",
                               (VarArgsTypeArray<0> *)
                               &hkVarArgs::Detail::VarArgsTypesOf<void,char_[41]>::typesArray);
-          pMVar7->m_locLine = 0x7fa;
-          pMVar7->m_locColumn = 0;
+          pMVar6->m_locLine = 0x7fa;
+          pMVar6->m_locColumn = 0;
           goto LAB_142b2f7b2;
         }
-        pTVar8 = (Type *)(**(code **)(*(longlong *)param_2->m_reg + 0x20))
-                                   (param_2->m_reg,
-                                    *(undefined8 *)
-                                     (*(longlong *)&(this->m_bundle).m_typeIdentity + lVar10 * 8));
-        if ((pTVar8 == (Type *)0x0) ||
-           (uVar6 = hkReflect::TypeHasher::calc(&param_2->m_hasher,pTVar8), uVar6 != uVar9)) {
+        type = (Type *)(**(code **)(*(longlong *)hasher->m_reg + 0x20))
+                                 (hasher->m_reg,
+                                  *(undefined8 *)
+                                   (*(longlong *)&(this->m_bundle).m_typeIdentity + lVar8 * 8));
+        if ((type == (Type *)0x0) ||
+           (uVar5 = hkReflect::TypeHasher::calc(&hasher->m_hasher,type), uVar5 != uVar7)) {
           if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b2f7c6;
           hkLog::Message::Message(&local_88,(Origin *)&::s_debugLog,Error);
-          pMVar7 = hkLog::Message::setText
+          pMVar6 = hkLog::Message::setText
                              (&local_88,"Type {} with hash {:x} does not match a native type",
                               (VarArgsTypeArray<0> *)
                               &hkVarArgs::Detail::
                                VarArgsTypesOf<void,hkReflect::Type_const_*,unsigned_int>::typesArray
                              );
-          pMVar7->m_locLine = 0x7fe;
-          pMVar7->m_locColumn = 0;
+          pMVar6->m_locLine = 0x7fe;
+          pMVar6->m_locColumn = 0;
           goto LAB_142b2f7b2;
         }
-        iVar11 = iVar11 + 1;
-        *(Type **)((this->m_bundle)._padding_ + lVar10 * 8) = pTVar8;
-        if (iVar4 <= iVar11) {
+        iVar9 = iVar9 + 1;
+        *(Type **)((this->m_bundle)._padding_ + lVar8 * 8) = type;
+        if (iVar4 <= iVar9) {
           return;
         }
       } while( true );
@@ -5714,12 +5711,12 @@ LAB_142b2f7d4:
     return;
   }
   hkLog::Message::Message(&local_88,(Origin *)&::s_debugLog,Error);
-  pMVar7 = hkLog::Message::setText
+  pMVar6 = hkLog::Message::setText
                      (&local_88,"Error in input stream.",
                       &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-  pMVar7->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-  pMVar7->m_locLine = 0x7f2;
-  pMVar7->m_locColumn = 0;
+  pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+  pMVar6->m_locLine = 0x7f2;
+  pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
   hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_88);
 }
@@ -5730,60 +5727,60 @@ LAB_142b2f7d4:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::inplaceTypeHashesImpl<hkReflect::Detail::TypeHashCache>
-          (Impl *this,ReadBufferView *param_1,TypeHashCache *param_2)
+          (Impl *this,ReadBufferView *rb,TypeHashCache *hasher)
 
 {
   uint *puVar1;
   byte bVar2;
   bool bVar3;
   int iVar4;
-  int iVar5;
-  Message *pMVar6;
-  Type *pTVar7;
-  int iVar8;
-  uint uVar9;
-  longlong lVar10;
+  int typeId;
+  Message *pMVar5;
+  Type *pTVar6;
+  int iVar7;
+  uint hash;
+  longlong lVar8;
   Message local_78;
   
-  iVar4 = `anonymous_namespace'::readUintVle<int>(param_1);
-  if ((param_1->m_status).m_flags.m_storage == '\0') {
+  iVar4 = `anonymous_namespace'::readUintVle<int>(rb);
+  if ((rb->m_status).m_flags.m_storage == '\0') {
     if (-1 < (int)this->_padding_) {
-      if (((longlong)param_1->m_end - (longlong)param_1->m_cur) / 5 < (longlong)iVar4) {
+      if (((longlong)rb->m_end - (longlong)rb->m_cur) / 5 < (longlong)iVar4) {
         if ((char)::s_debugLog._padding_ == '\0') {
 LAB_142b2fbd6:
           *(undefined4 *)&this->_padding_ = 0x80040200;
           return;
         }
         hkLog::Message::Message(&local_78,(Origin *)&::s_debugLog,Error);
-        pMVar6 = hkLog::Message::setText
+        pMVar5 = hkLog::Message::setText
                            (&local_78,"{}",
                             (VarArgsTypeArray<0> *)
                             &hkVarArgs::Detail::VarArgsTypesOf<void,char_[31]>::typesArray);
-        pMVar6->m_locLine = 0x7f4;
-        pMVar6->m_locColumn = 0;
+        pMVar5->m_locLine = 0x7f4;
+        pMVar5->m_locColumn = 0;
 LAB_142b2fbc2:
-        pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar5->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_78);
       }
-      iVar8 = 0;
+      iVar7 = 0;
       if (iVar4 < 1) {
         return;
       }
       do {
-        iVar5 = `anonymous_namespace'::readUintVle<int>(param_1);
-        lVar10 = (longlong)iVar5;
-        puVar1 = (uint *)((longlong)param_1->m_cur + 4);
-        if (param_1->m_end < puVar1) {
-          param_1->m_cur = param_1->m_end;
-          bVar2 = (param_1->m_status).m_flags.m_storage | 3;
-          (param_1->m_status).m_flags.m_storage = bVar2;
-          uVar9 = 0;
+        typeId = `anonymous_namespace'::readUintVle<int>(rb);
+        lVar8 = (longlong)typeId;
+        puVar1 = (uint *)((longlong)rb->m_cur + 4);
+        if (rb->m_end < puVar1) {
+          rb->m_cur = rb->m_end;
+          bVar2 = (rb->m_status).m_flags.m_storage | 3;
+          (rb->m_status).m_flags.m_storage = bVar2;
+          hash = 0;
         }
         else {
-          uVar9 = *(uint *)param_1->m_cur;
-          bVar2 = (param_1->m_status).m_flags.m_storage;
-          param_1->m_cur = puVar1;
+          hash = *(uint *)rb->m_cur;
+          bVar2 = (rb->m_status).m_flags.m_storage;
+          rb->m_cur = puVar1;
         }
         if (bVar2 != 0) {
           *(undefined4 *)&this->_padding_ = 0x80040200;
@@ -5792,47 +5789,47 @@ LAB_142b2fbe4:
             return;
           }
           hkLog::Message::Message(&local_78,(Origin *)&::s_debugLog,Error);
-          pMVar6 = hkLog::Message::setText
+          pMVar5 = hkLog::Message::setText
                              (&local_78,"Error in input stream.",
                               &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-          pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-          pMVar6->m_locLine = 0x7f9;
-          pMVar6->m_locColumn = 0;
+          pMVar5->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+          pMVar5->m_locLine = 0x7f9;
+          pMVar5->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_78);
         }
         if ((int)this->_padding_ < 0) goto LAB_142b2fbe4;
-        bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(iVar5,&this->m_bundle);
+        bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(typeId,&this->m_bundle);
         if (bVar3) {
           if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b2fbd6;
           hkLog::Message::Message(&local_78,(Origin *)&::s_debugLog,Error);
-          pMVar6 = hkLog::Message::setText
+          pMVar5 = hkLog::Message::setText
                              (&local_78,"{}",
                               (VarArgsTypeArray<0> *)
                               &hkVarArgs::Detail::VarArgsTypesOf<void,char_[41]>::typesArray);
-          pMVar6->m_locLine = 0x7fa;
-          pMVar6->m_locColumn = 0;
+          pMVar5->m_locLine = 0x7fa;
+          pMVar5->m_locColumn = 0;
           goto LAB_142b2fbc2;
         }
-        pTVar7 = hkReflect::Detail::TypeHashCache::findNative
-                           (param_2,*(Type **)(*(longlong *)&(this->m_bundle).m_typeIdentity +
-                                              lVar10 * 8),uVar9);
-        if (pTVar7 == (Type *)0x0) {
+        pTVar6 = hkReflect::Detail::TypeHashCache::findNative
+                           (hasher,*(Type **)(*(longlong *)&(this->m_bundle).m_typeIdentity +
+                                             lVar8 * 8),hash);
+        if (pTVar6 == (Type *)0x0) {
           if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b2fbd6;
           hkLog::Message::Message(&local_78,(Origin *)&::s_debugLog,Error);
-          pMVar6 = hkLog::Message::setText
+          pMVar5 = hkLog::Message::setText
                              (&local_78,"Type {} with hash {:x} does not match a native type",
                               (VarArgsTypeArray<0> *)
                               &hkVarArgs::Detail::
                                VarArgsTypesOf<void,hkReflect::Type_const_*,unsigned_int>::typesArray
                              );
-          pMVar6->m_locLine = 0x7fe;
-          pMVar6->m_locColumn = 0;
+          pMVar5->m_locLine = 0x7fe;
+          pMVar5->m_locColumn = 0;
           goto LAB_142b2fbc2;
         }
-        iVar8 = iVar8 + 1;
-        *(Type **)((this->m_bundle)._padding_ + lVar10 * 8) = pTVar7;
-        if (iVar4 <= iVar8) {
+        iVar7 = iVar7 + 1;
+        *(Type **)((this->m_bundle)._padding_ + lVar8 * 8) = pTVar6;
+        if (iVar4 <= iVar7) {
           return;
         }
       } while( true );
@@ -5845,12 +5842,12 @@ LAB_142b2fbe4:
     return;
   }
   hkLog::Message::Message(&local_78,(Origin *)&::s_debugLog,Error);
-  pMVar6 = hkLog::Message::setText
+  pMVar5 = hkLog::Message::setText
                      (&local_78,"Error in input stream.",
                       &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-  pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-  pMVar6->m_locLine = 0x7f2;
-  pMVar6->m_locColumn = 0;
+  pMVar5->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+  pMVar5->m_locLine = 0x7f2;
+  pMVar5->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
   hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_78);
 }
@@ -5860,33 +5857,33 @@ LAB_142b2fbe4:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::inplaceTypeHashes
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *rb,ViewConfig *config)
 
 {
   LockedDerivedDataCache local_res18 [2];
   ReadBufferView local_58;
   LocalTypeHasher local_38;
   
-  if (param_2->m_isInplace != false) {
-    local_38.m_reg = param_2->m_typeReg;
+  if (config->m_isInplace != false) {
+    local_38.m_reg = config->m_typeReg;
     if (local_38.m_reg == (TypeReg *)0x0) {
       hkReflect::Detail::LockedDerivedDataCache::LockedDerivedDataCache(local_res18);
-      local_58.m_cur = param_1->m_cur;
-      local_58.m_end = param_1->m_end;
-      local_58.m_start = param_1->m_start;
-      local_58.m_status.m_flags.m_storage = (param_1->m_status).m_flags;
-      local_58._25_7_ = *(undefined7 *)&param_1->field_0x19;
+      local_58.m_cur = rb->m_cur;
+      local_58.m_end = rb->m_end;
+      local_58.m_start = rb->m_start;
+      local_58.m_status.m_flags.m_storage = (rb->m_status).m_flags;
+      local_58._25_7_ = *(undefined7 *)&rb->field_0x19;
       inplaceTypeHashesImpl<hkReflect::Detail::TypeHashCache>
                 (this,&local_58,(TypeHashCache *)local_res18);
       hkReflect::Detail::LockedDerivedDataCache::~LockedDerivedDataCache(local_res18);
       return;
     }
     hkReflect::TypeHasher::TypeHasher(&local_38.m_hasher,0xffffffffffffffff);
-    local_58.m_cur = param_1->m_cur;
-    local_58.m_end = param_1->m_end;
-    local_58.m_start = param_1->m_start;
-    local_58.m_status.m_flags.m_storage = (param_1->m_status).m_flags;
-    local_58._25_7_ = *(undefined7 *)&param_1->field_0x19;
+    local_58.m_cur = rb->m_cur;
+    local_58.m_end = rb->m_end;
+    local_58.m_start = rb->m_start;
+    local_58.m_status.m_flags.m_storage = (rb->m_status).m_flags;
+    local_58._25_7_ = *(undefined7 *)&rb->field_0x19;
     inplaceTypeHashesImpl<_anonymous_namespace_::LocalTypeHasher>(this,&local_58,&local_38);
     hkReflect::TypeHasher::~TypeHasher(&local_38.m_hasher);
   }
@@ -5900,58 +5897,58 @@ hkSerialize::TagfileReadFormat::Impl::inplaceTypeHashes
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::
 inplacePropertyHashesImpl<hkReflect::Detail::PropertyHashCache>
-          (Impl *this,ReadBufferView *param_1,PropertyHashCache *param_2)
+          (Impl *this,ReadBufferView *rb,PropertyHashCache *hasher)
 
 {
   uint *puVar1;
-  Type *pTVar2;
-  byte bVar3;
-  bool bVar4;
-  int iVar5;
-  int iVar6;
+  Type *type;
+  byte bVar2;
+  bool bVar3;
+  int iVar4;
+  int typeId;
+  uint uVar5;
+  Message *pMVar6;
   uint uVar7;
-  Message *pMVar8;
-  uint uVar9;
-  int iVar10;
-  longlong lVar11;
+  int iVar8;
+  longlong lVar9;
   Message local_70;
   
-  iVar5 = `anonymous_namespace'::readUintVle<int>(param_1);
-  if ((param_1->m_status).m_flags.m_storage == '\0') {
+  iVar4 = `anonymous_namespace'::readUintVle<int>(rb);
+  if ((rb->m_status).m_flags.m_storage == '\0') {
     if (-1 < (int)this->_padding_) {
-      iVar10 = 0;
-      if (iVar5 < 1) {
+      iVar8 = 0;
+      if (iVar4 < 1) {
         return;
       }
       while( true ) {
-        iVar6 = `anonymous_namespace'::readUintVle<int>(param_1);
-        lVar11 = (longlong)iVar6;
-        puVar1 = (uint *)((longlong)param_1->m_cur + 4);
-        if (param_1->m_end < puVar1) {
-          param_1->m_cur = param_1->m_end;
-          bVar3 = (param_1->m_status).m_flags.m_storage | 3;
-          (param_1->m_status).m_flags.m_storage = bVar3;
-          uVar9 = 0;
+        typeId = `anonymous_namespace'::readUintVle<int>(rb);
+        lVar9 = (longlong)typeId;
+        puVar1 = (uint *)((longlong)rb->m_cur + 4);
+        if (rb->m_end < puVar1) {
+          rb->m_cur = rb->m_end;
+          bVar2 = (rb->m_status).m_flags.m_storage | 3;
+          (rb->m_status).m_flags.m_storage = bVar2;
+          uVar7 = 0;
         }
         else {
-          uVar9 = *(uint *)param_1->m_cur;
-          bVar3 = (param_1->m_status).m_flags.m_storage;
-          param_1->m_cur = puVar1;
+          uVar7 = *(uint *)rb->m_cur;
+          bVar2 = (rb->m_status).m_flags.m_storage;
+          rb->m_cur = puVar1;
         }
-        if (bVar3 != 0) break;
+        if (bVar2 != 0) break;
         if ((int)this->_padding_ < 0) goto LAB_142b2efd1;
-        bVar4 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(iVar6,&this->m_bundle);
-        if (bVar4) {
+        bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(typeId,&this->m_bundle);
+        if (bVar3) {
           if ((char)::s_debugLog._padding_ != '\0') {
             hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-            pMVar8 = hkLog::Message::setText
+            pMVar6 = hkLog::Message::setText
                                (&local_70,
                                 "Invalid type ID (out of bounds) when reading property hash",
                                 &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-            pMVar8->m_locLine = 0x82b;
-            pMVar8->m_locColumn = 0;
+            pMVar6->m_locLine = 0x82b;
+            pMVar6->m_locColumn = 0;
 LAB_142b2efaf:
-            pMVar8->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+            pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
             hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
           }
@@ -5959,41 +5956,41 @@ LAB_142b2efc3:
           *(undefined4 *)&this->_padding_ = 0x80040200;
           return;
         }
-        pTVar2 = *(Type **)((this->m_bundle)._padding_ + lVar11 * 8);
-        if (pTVar2 == (Type *)0x0) {
+        type = *(Type **)((this->m_bundle)._padding_ + lVar9 * 8);
+        if (type == (Type *)0x0) {
           if ((char)::s_debugLog._padding_ != '\0') {
             hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-            pMVar8 = hkLog::Message::setText
+            pMVar6 = hkLog::Message::setText
                                (&local_70,
                                 "Type ${} is not initialized; HASHES section must have been loaded before PROPS_HASHES"
                                 ,(VarArgsTypeArray<0> *)
                                  &hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
-            pMVar8->m_locLine = 0x82d;
-            pMVar8->m_locColumn = 0;
+            pMVar6->m_locLine = 0x82d;
+            pMVar6->m_locColumn = 0;
             goto LAB_142b2efaf;
           }
           goto LAB_142b2efc3;
         }
-        uVar7 = hkReflect::Detail::PropertyHashCache::calc(param_2,pTVar2);
-        if (uVar9 != uVar7) {
+        uVar5 = hkReflect::Detail::PropertyHashCache::calc(hasher,type);
+        if (uVar7 != uVar5) {
           if ((char)::s_debugLog._padding_ != '\0') {
             hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-            pMVar8 = hkLog::Message::setText
+            pMVar6 = hkLog::Message::setText
                                (&local_70,
                                 "Property hash in file for type ${}, \'{}\' ({}) does not match native hash ({})"
                                 ,(VarArgsTypeArray<0> *)
                                  &hkVarArgs::Detail::
                                   VarArgsTypesOf<void,int,void_const_*,unsigned_int,unsigned_int>::
                                   typesArray);
-            pMVar8->m_locLine = 0x834;
-            pMVar8->m_locColumn = 0;
+            pMVar6->m_locLine = 0x834;
+            pMVar6->m_locColumn = 0;
             goto LAB_142b2efaf;
           }
           goto LAB_142b2efc3;
         }
-        iVar10 = iVar10 + 1;
-        *(undefined1 *)((longlong)iVar6 + *(longlong *)&this->m_propHashVerified) = 1;
-        if (iVar5 <= iVar10) {
+        iVar8 = iVar8 + 1;
+        *(undefined1 *)((longlong)typeId + *(longlong *)&this->m_propHashVerified) = 1;
+        if (iVar4 <= iVar8) {
           return;
         }
       }
@@ -6003,12 +6000,12 @@ LAB_142b2efd1:
         return;
       }
       hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-      pMVar8 = hkLog::Message::setText
+      pMVar6 = hkLog::Message::setText
                          (&local_70,"Error in input stream.",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar8->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar8->m_locLine = 0x828;
-      pMVar8->m_locColumn = 0;
+      pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar6->m_locLine = 0x828;
+      pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
     }
@@ -6020,12 +6017,12 @@ LAB_142b2efd1:
     return;
   }
   hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-  pMVar8 = hkLog::Message::setText
+  pMVar6 = hkLog::Message::setText
                      (&local_70,"Error in input stream.",
                       &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-  pMVar8->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-  pMVar8->m_locLine = 0x820;
-  pMVar8->m_locColumn = 0;
+  pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+  pMVar6->m_locLine = 0x820;
+  pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
   hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
 }
@@ -6036,58 +6033,58 @@ LAB_142b2efd1:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::inplacePropertyHashesImpl<hkReflect::PropertyHasher>
-          (Impl *this,ReadBufferView *param_1,PropertyHasher *param_2)
+          (Impl *this,ReadBufferView *rb,PropertyHasher *hasher)
 
 {
   uint *puVar1;
-  Type *pTVar2;
-  byte bVar3;
-  bool bVar4;
-  int iVar5;
-  int iVar6;
+  Type *type;
+  byte bVar2;
+  bool bVar3;
+  int iVar4;
+  int typeId;
+  uint uVar5;
+  Message *pMVar6;
   uint uVar7;
-  Message *pMVar8;
-  uint uVar9;
-  int iVar10;
-  longlong lVar11;
+  int iVar8;
+  longlong lVar9;
   Message local_70;
   
-  iVar5 = `anonymous_namespace'::readUintVle<int>(param_1);
-  if ((param_1->m_status).m_flags.m_storage == '\0') {
+  iVar4 = `anonymous_namespace'::readUintVle<int>(rb);
+  if ((rb->m_status).m_flags.m_storage == '\0') {
     if (-1 < (int)this->_padding_) {
-      iVar10 = 0;
-      if (iVar5 < 1) {
+      iVar8 = 0;
+      if (iVar4 < 1) {
         return;
       }
       while( true ) {
-        iVar6 = `anonymous_namespace'::readUintVle<int>(param_1);
-        lVar11 = (longlong)iVar6;
-        puVar1 = (uint *)((longlong)param_1->m_cur + 4);
-        if (param_1->m_end < puVar1) {
-          param_1->m_cur = param_1->m_end;
-          bVar3 = (param_1->m_status).m_flags.m_storage | 3;
-          (param_1->m_status).m_flags.m_storage = bVar3;
-          uVar9 = 0;
+        typeId = `anonymous_namespace'::readUintVle<int>(rb);
+        lVar9 = (longlong)typeId;
+        puVar1 = (uint *)((longlong)rb->m_cur + 4);
+        if (rb->m_end < puVar1) {
+          rb->m_cur = rb->m_end;
+          bVar2 = (rb->m_status).m_flags.m_storage | 3;
+          (rb->m_status).m_flags.m_storage = bVar2;
+          uVar7 = 0;
         }
         else {
-          uVar9 = *(uint *)param_1->m_cur;
-          bVar3 = (param_1->m_status).m_flags.m_storage;
-          param_1->m_cur = puVar1;
+          uVar7 = *(uint *)rb->m_cur;
+          bVar2 = (rb->m_status).m_flags.m_storage;
+          rb->m_cur = puVar1;
         }
-        if (bVar3 != 0) break;
+        if (bVar2 != 0) break;
         if ((int)this->_padding_ < 0) goto LAB_142b2f3b1;
-        bVar4 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(iVar6,&this->m_bundle);
-        if (bVar4) {
+        bVar3 = `anonymous_namespace'::typeIdIsNullOrOutOfBounds(typeId,&this->m_bundle);
+        if (bVar3) {
           if ((char)::s_debugLog._padding_ != '\0') {
             hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-            pMVar8 = hkLog::Message::setText
+            pMVar6 = hkLog::Message::setText
                                (&local_70,
                                 "Invalid type ID (out of bounds) when reading property hash",
                                 &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-            pMVar8->m_locLine = 0x82b;
-            pMVar8->m_locColumn = 0;
+            pMVar6->m_locLine = 0x82b;
+            pMVar6->m_locColumn = 0;
 LAB_142b2f38f:
-            pMVar8->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+            pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
             hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
           }
@@ -6095,41 +6092,41 @@ LAB_142b2f3a3:
           *(undefined4 *)&this->_padding_ = 0x80040200;
           return;
         }
-        pTVar2 = *(Type **)((this->m_bundle)._padding_ + lVar11 * 8);
-        if (pTVar2 == (Type *)0x0) {
+        type = *(Type **)((this->m_bundle)._padding_ + lVar9 * 8);
+        if (type == (Type *)0x0) {
           if ((char)::s_debugLog._padding_ != '\0') {
             hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-            pMVar8 = hkLog::Message::setText
+            pMVar6 = hkLog::Message::setText
                                (&local_70,
                                 "Type ${} is not initialized; HASHES section must have been loaded before PROPS_HASHES"
                                 ,(VarArgsTypeArray<0> *)
                                  &hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
-            pMVar8->m_locLine = 0x82d;
-            pMVar8->m_locColumn = 0;
+            pMVar6->m_locLine = 0x82d;
+            pMVar6->m_locColumn = 0;
             goto LAB_142b2f38f;
           }
           goto LAB_142b2f3a3;
         }
-        uVar7 = hkReflect::PropertyHasher::calc(param_2,pTVar2);
-        if (uVar9 != uVar7) {
+        uVar5 = hkReflect::PropertyHasher::calc(hasher,type);
+        if (uVar7 != uVar5) {
           if ((char)::s_debugLog._padding_ != '\0') {
             hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-            pMVar8 = hkLog::Message::setText
+            pMVar6 = hkLog::Message::setText
                                (&local_70,
                                 "Property hash in file for type ${}, \'{}\' ({}) does not match native hash ({})"
                                 ,(VarArgsTypeArray<0> *)
                                  &hkVarArgs::Detail::
                                   VarArgsTypesOf<void,int,void_const_*,unsigned_int,unsigned_int>::
                                   typesArray);
-            pMVar8->m_locLine = 0x834;
-            pMVar8->m_locColumn = 0;
+            pMVar6->m_locLine = 0x834;
+            pMVar6->m_locColumn = 0;
             goto LAB_142b2f38f;
           }
           goto LAB_142b2f3a3;
         }
-        iVar10 = iVar10 + 1;
-        *(undefined1 *)((longlong)iVar6 + *(longlong *)&this->m_propHashVerified) = 1;
-        if (iVar5 <= iVar10) {
+        iVar8 = iVar8 + 1;
+        *(undefined1 *)((longlong)typeId + *(longlong *)&this->m_propHashVerified) = 1;
+        if (iVar4 <= iVar8) {
           return;
         }
       }
@@ -6139,12 +6136,12 @@ LAB_142b2f3b1:
         return;
       }
       hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-      pMVar8 = hkLog::Message::setText
+      pMVar6 = hkLog::Message::setText
                          (&local_70,"Error in input stream.",
                           &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-      pMVar8->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-      pMVar8->m_locLine = 0x828;
-      pMVar8->m_locColumn = 0;
+      pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+      pMVar6->m_locLine = 0x828;
+      pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
     }
@@ -6156,12 +6153,12 @@ LAB_142b2f3b1:
     return;
   }
   hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-  pMVar8 = hkLog::Message::setText
+  pMVar6 = hkLog::Message::setText
                      (&local_70,"Error in input stream.",
                       &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-  pMVar8->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-  pMVar8->m_locLine = 0x820;
-  pMVar8->m_locColumn = 0;
+  pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+  pMVar6->m_locLine = 0x820;
+  pMVar6->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
   hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
 }
@@ -6171,32 +6168,32 @@ LAB_142b2f3b1:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::inplacePropertyHashes
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *reader,ViewConfig *config)
 
 {
   LockedDerivedDataCache local_res18 [2];
   ReadBufferView local_48;
   ReadBufferView local_28;
   
-  if (param_2->m_isInplace != false) {
-    if (param_2->m_typeReg == (TypeReg *)0x0) {
+  if (config->m_isInplace != false) {
+    if (config->m_typeReg == (TypeReg *)0x0) {
       hkReflect::Detail::LockedDerivedDataCache::LockedDerivedDataCache(local_res18);
-      local_48.m_cur = param_1->m_cur;
-      local_48.m_end = param_1->m_end;
-      local_48.m_start = param_1->m_start;
-      local_48.m_status.m_flags.m_storage = (param_1->m_status).m_flags;
-      local_48._25_7_ = *(undefined7 *)&param_1->field_0x19;
+      local_48.m_cur = reader->m_cur;
+      local_48.m_end = reader->m_end;
+      local_48.m_start = reader->m_start;
+      local_48.m_status.m_flags.m_storage = (reader->m_status).m_flags;
+      local_48._25_7_ = *(undefined7 *)&reader->field_0x19;
       inplacePropertyHashesImpl<hkReflect::Detail::PropertyHashCache>
                 (this,&local_48,(PropertyHashCache *)local_res18);
       hkReflect::Detail::LockedDerivedDataCache::~LockedDerivedDataCache(local_res18);
       return;
     }
     hkReflect::PropertyHasher::PropertyHasher((PropertyHasher *)&local_48);
-    local_28.m_cur = param_1->m_cur;
-    local_28.m_end = param_1->m_end;
-    local_28.m_start = param_1->m_start;
-    local_28.m_status.m_flags.m_storage = (param_1->m_status).m_flags;
-    local_28._25_7_ = *(undefined7 *)&param_1->field_0x19;
+    local_28.m_cur = reader->m_cur;
+    local_28.m_end = reader->m_end;
+    local_28.m_start = reader->m_start;
+    local_28.m_status.m_flags.m_storage = (reader->m_status).m_flags;
+    local_28._25_7_ = *(undefined7 *)&reader->field_0x19;
     inplacePropertyHashesImpl<hkReflect::PropertyHasher>(this,&local_28,(PropertyHasher *)&local_48)
     ;
     hkReflect::PropertyHasher::~PropertyHasher((PropertyHasher *)&local_48);
@@ -6210,24 +6207,24 @@ hkSerialize::TagfileReadFormat::Impl::inplacePropertyHashes
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleNativePointers
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *view,ViewConfig *config)
 
 {
   int iVar1;
   Message *pMVar2;
   longlong lVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  int iVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  undefined1 *puVar9;
-  uint uVar10;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  int iVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  undefined1 *puVar8;
+  uint numElem;
   Message local_48;
   
-  if (param_2->m_isInplace != false) {
-    uVar8 = (longlong)param_1->m_end - (longlong)param_1->m_cur;
-    if ((uVar8 & 7) != 0) {
+  if (config->m_isInplace != false) {
+    uVar7 = (longlong)view->m_end - (longlong)view->m_cur;
+    if ((uVar7 & 7) != 0) {
       if ((char)::s_debugLog._padding_ == '\0') {
 LAB_142b2ccc2:
         *(undefined4 *)&this->_padding_ = 0x80040200;
@@ -6245,11 +6242,11 @@ LAB_142b2ccad:
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_48);
     }
-    uVar7 = (uint)(uVar8 >> 3);
-    if (0 < (int)uVar7) {
+    uVar6 = (uint)(uVar7 >> 3);
+    if (0 < (int)uVar6) {
       lVar3 = 0;
       do {
-        if (*(longlong *)((longlong)param_1->m_start + lVar3 * 8) != 0) {
+        if (*(longlong *)((longlong)view->m_start + lVar3 * 8) != 0) {
           if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b2ccc2;
           hkLog::Message::Message(&local_48,(Origin *)&::s_debugLog,Error);
           pMVar2 = hkLog::Message::setText
@@ -6260,34 +6257,34 @@ LAB_142b2ccad:
           goto LAB_142b2ccad;
         }
         lVar3 = lVar3 + 1;
-      } while (lVar3 < (int)uVar7);
+      } while (lVar3 < (int)uVar6);
     }
-    (this->m_bundle)._padding_ = (longlong)param_1->m_start;
-    *(uint *)((longlong)&(this->m_bundle)._padding_ + 4) = uVar7 | 0x80000000;
-    *(uint *)&(this->m_bundle)._padding_ = uVar7;
-    phVar4 = hkMemHeapAllocator();
-    uVar5 = *(uint *)&(this->m_propHashVerified).field_0xc & 0x3fffffff;
-    if ((int)uVar5 < (int)uVar7) {
-      uVar5 = uVar5 * 2;
-      if (0x3ffffffe < uVar5) {
-        uVar5 = 0x3ffffffe;
+    (this->m_bundle)._padding_ = (longlong)view->m_start;
+    *(uint *)((longlong)&(this->m_bundle)._padding_ + 4) = uVar6 | 0x80000000;
+    *(uint *)&(this->m_bundle)._padding_ = uVar6;
+    mem = hkMemHeapAllocator();
+    uVar4 = *(uint *)&(this->m_propHashVerified).field_0xc & 0x3fffffff;
+    if ((int)uVar4 < (int)uVar6) {
+      uVar4 = uVar4 * 2;
+      if (0x3ffffffe < uVar4) {
+        uVar4 = 0x3ffffffe;
       }
-      uVar10 = uVar7;
-      if ((int)uVar7 < (int)uVar5) {
-        uVar10 = uVar5;
+      numElem = uVar6;
+      if ((int)uVar6 < (int)uVar4) {
+        numElem = uVar4;
       }
-      hkArrayUtil::_reserve(phVar4,&this->m_propHashVerified,uVar10,1);
+      hkArrayUtil::_reserve(mem,&this->m_propHashVerified,numElem,1);
     }
     iVar1 = *(int *)&(this->m_propHashVerified).field_0x8;
-    iVar6 = uVar7 - iVar1;
-    if (0 < iVar6) {
-      puVar9 = (undefined1 *)((longlong)iVar1 + *(longlong *)&this->m_propHashVerified);
-      for (lVar3 = (longlong)iVar6; lVar3 != 0; lVar3 = lVar3 + -1) {
-        *puVar9 = 0;
-        puVar9 = puVar9 + 1;
+    iVar5 = uVar6 - iVar1;
+    if (0 < iVar5) {
+      puVar8 = (undefined1 *)((longlong)iVar1 + *(longlong *)&this->m_propHashVerified);
+      for (lVar3 = (longlong)iVar5; lVar3 != 0; lVar3 = lVar3 + -1) {
+        *puVar8 = 0;
+        puVar8 = puVar8 + 1;
       }
     }
-    *(uint *)&(this->m_propHashVerified).field_0x8 = uVar7;
+    *(uint *)&(this->m_propHashVerified).field_0x8 = uVar6;
   }
   return;
 }
@@ -6298,36 +6295,36 @@ LAB_142b2ccad:
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handleItems
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *view,ViewConfig *config)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  Message *pMVar4;
-  hkMemoryAllocator *phVar5;
-  PreCalc PVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  longlong lVar9;
-  TagfileItem *pTVar10;
-  Type **ppTVar11;
-  ulonglong uVar12;
-  ulong64 *puVar13;
-  int iVar14;
+  uint numElem;
+  Message *pMVar3;
+  hkMemoryAllocator *phVar4;
+  PreCalc PVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  longlong lVar8;
+  TagfileItem *pTVar9;
+  Type **ppTVar10;
+  ulonglong uVar11;
+  ulong64 *addr;
+  int iVar12;
   PreCalc local_res10 [2];
   LockedDerivedDataCache local_res20;
   Type local_88;
   undefined8 uStack_78;
   Message local_70;
   
-  uVar12 = (longlong)param_1->m_end - (longlong)param_1->m_cur;
-  uVar8 = uVar12 / 0xc;
-  if (uVar12 == uVar8 * 0xc) {
-    bVar1 = param_2->m_isInplace;
-    local_88.m_parent = param_1->m_start;
+  uVar11 = (longlong)view->m_end - (longlong)view->m_cur;
+  uVar7 = uVar11 / 0xc;
+  if (uVar11 == uVar7 * 0xc) {
+    bVar1 = config->m_isInplace;
+    local_88.m_parent = view->m_start;
     uStack_78 = (TagfileItem *)
-                ((longlong)&(local_88.m_parent)->m_optional + (longlong)(int)uVar8 * 0xc);
+                ((longlong)&(local_88.m_parent)->m_optional + (longlong)(int)uVar7 * 0xc);
     (this->m_bundle).m_items.m_begin = (TagfileItem *)local_88.m_parent;
     (this->m_bundle).m_items.m_end = uStack_78;
     if (bVar1 != false) {
@@ -6336,83 +6333,83 @@ hkSerialize::TagfileReadFormat::Impl::handleItems
       local_88.m_parent = (Type *)0x0;
       uStack_78._0_4_ = 0;
       uStack_78._4_4_ = 0x80000000;
-      phVar5 = hkMemHeapAllocator();
+      phVar4 = hkMemHeapAllocator();
       if ((int)(uStack_78._4_4_ & 0x3fffffff) < (int)uVar2) {
-        uVar7 = (uStack_78._4_4_ & 0x3fffffff) * 2;
-        if (0x3ffffffe < uVar7) {
-          uVar7 = 0x3ffffffe;
+        uVar6 = (uStack_78._4_4_ & 0x3fffffff) * 2;
+        if (0x3ffffffe < uVar6) {
+          uVar6 = 0x3ffffffe;
         }
-        uVar3 = uVar2;
-        if ((int)uVar2 < (int)uVar7) {
-          uVar3 = uVar7;
+        numElem = uVar2;
+        if ((int)uVar2 < (int)uVar6) {
+          numElem = uVar6;
         }
-        hkArrayUtil::_reserve(phVar5,&local_88.m_parent,uVar3,8);
+        hkArrayUtil::_reserve(phVar4,&local_88.m_parent,numElem,8);
       }
-      ppTVar11 = (Type **)(&(local_88.m_parent)->m_optional + (int)uStack_78);
-      lVar9 = (longlong)(int)(uVar2 - (int)uStack_78);
+      ppTVar10 = (Type **)(&(local_88.m_parent)->m_optional + (int)uStack_78);
+      lVar8 = (longlong)(int)(uVar2 - (int)uStack_78);
       if (0 < (int)(uVar2 - (int)uStack_78)) {
         do {
-          if (ppTVar11 != (Type **)0x0) {
-            *(undefined4 *)ppTVar11 = 0xfffffffe;
-            *(undefined4 *)((longlong)ppTVar11 + 4) = 0;
+          if (ppTVar10 != (Type **)0x0) {
+            *(undefined4 *)ppTVar10 = 0xfffffffe;
+            *(undefined4 *)((longlong)ppTVar10 + 4) = 0;
           }
-          ppTVar11 = ppTVar11 + 1;
-          lVar9 = lVar9 + -1;
-        } while (lVar9 != 0);
+          ppTVar10 = ppTVar10 + 1;
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
       }
       uStack_78 = (TagfileItem *)CONCAT44(uStack_78._4_4_,uVar2);
       if (uVar2 == 0) {
         if ((char)::s_debugLog._padding_ != '\0') {
           hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-          pMVar4 = hkLog::Message::setText
+          pMVar3 = hkLog::Message::setText
                              (&local_70,
                               "No types found. Was this input created for inplace loading? (Save.withTarget())"
                               ,&hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-          pMVar4->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-          pMVar4->m_locLine = 0x8cf;
-          pMVar4->m_locColumn = 0;
+          pMVar3->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+          pMVar3->m_locLine = 0x8cf;
+          pMVar3->m_locColumn = 0;
                     /* WARNING: Subroutine does not return */
           hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
         }
         *(undefined4 *)&this->_padding_ = 0x80040200;
-        phVar5 = hkMemHeapAllocator();
+        phVar4 = hkMemHeapAllocator();
       }
       else {
-        pTVar10 = (this->m_bundle).m_items.m_begin;
-        iVar14 = 1;
-        if (1 < (int)(((longlong)(this->m_bundle).m_items.m_end - (longlong)pTVar10) / 0xc)) {
-          lVar9 = 0xc;
+        pTVar9 = (this->m_bundle).m_items.m_begin;
+        iVar12 = 1;
+        if (1 < (int)(((longlong)(this->m_bundle).m_items.m_end - (longlong)pTVar9) / 0xc)) {
+          lVar8 = 0xc;
           do {
-            puVar13 = &(local_88.m_parent)->m_optional +
-                      (*(uint *)((longlong)&pTVar10->packed + lVar9) & 0xffffff);
-            if ((int)(uint)*puVar13 < -1) {
-              PVar6 = hkReflect::Detail::VtableInitializer::preCalc
+            addr = &(local_88.m_parent)->m_optional +
+                   (*(uint *)((longlong)&pTVar9->packed + lVar8) & 0xffffff);
+            if ((int)(uint)*addr < -1) {
+              PVar5 = hkReflect::Detail::VtableInitializer::preCalc
                                 ((VtableInitializer *)&local_res20,&local_88);
-              uVar8 = *(ulonglong *)PVar6;
-              *puVar13 = uVar8;
+              uVar7 = *(ulonglong *)PVar5;
+              *addr = uVar7;
             }
             else {
-              uVar8 = (ulonglong)(uint)*puVar13;
+              uVar7 = (ulonglong)(uint)*addr;
             }
-            if (-1 < (int)uVar8) {
+            if (-1 < (int)uVar7) {
               hkReflect::Detail::VtableInitializer::init
-                        ((VtableInitializer *)&local_res20,local_res10,puVar13,
-                         *(int *)((longlong)&pTVar10->offset + lVar9) +
+                        ((VtableInitializer *)&local_res20,local_res10,addr,
+                         *(int *)((longlong)&pTVar9->offset + lVar8) +
                          (int)(this->m_bundle).m_data.m_begin.m_ptr);
             }
-            pTVar10 = (this->m_bundle).m_items.m_begin;
-            iVar14 = iVar14 + 1;
-            lVar9 = lVar9 + 0xc;
-          } while (iVar14 < (int)(((longlong)(this->m_bundle).m_items.m_end - (longlong)pTVar10) /
+            pTVar9 = (this->m_bundle).m_items.m_begin;
+            iVar12 = iVar12 + 1;
+            lVar8 = lVar8 + 0xc;
+          } while (iVar12 < (int)(((longlong)(this->m_bundle).m_items.m_end - (longlong)pTVar9) /
                                  0xc));
         }
-        phVar5 = hkMemHeapAllocator();
+        phVar4 = hkMemHeapAllocator();
       }
-      lVar9 = (longlong)uStack_78;
+      lVar8 = (longlong)uStack_78;
       uVar2 = uStack_78._4_4_;
       uStack_78 = (TagfileItem *)((ulonglong)uStack_78._4_4_ << 0x20);
-      if (-1 < lVar9) {
-        hkMemoryAllocator::bufFree2(phVar5,local_88.m_parent,8,uVar2 & 0x3fffffff);
+      if (-1 < lVar8) {
+        hkMemoryAllocator::bufFree2(phVar4,local_88.m_parent,8,uVar2 & 0x3fffffff);
       }
       local_88.m_parent = (Type *)0x0;
       uStack_78 = (TagfileItem *)CONCAT44(0x80000000,(int)uStack_78);
@@ -6425,13 +6422,13 @@ hkSerialize::TagfileReadFormat::Impl::handleItems
     return;
   }
   hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-  pMVar4 = hkLog::Message::setText
+  pMVar3 = hkLog::Message::setText
                      (&local_70,"ITEMS section has the wrong size",
                       &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-  pMVar4->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
-  pMVar4->m_locLine = 0x873;
-  pMVar4->m_locColumn = 0;
-  pMVar4->m_id = 0x66e1b3ab;
+  pMVar3->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+  pMVar3->m_locLine = 0x873;
+  pMVar3->m_locColumn = 0;
+  pMVar3->m_id = 0x66e1b3ab;
                     /* WARNING: Subroutine does not return */
   hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
 }
@@ -6442,32 +6439,32 @@ hkSerialize::TagfileReadFormat::Impl::handleItems
 
 void __thiscall
 hkSerialize::TagfileReadFormat::Impl::handlePatchData
-          (Impl *this,ReadBufferView *param_1,ViewConfig *param_2)
+          (Impl *this,ReadBufferView *view,ViewConfig *config)
 
 {
-  ulonglong *puVar1;
-  void *pvVar2;
-  TagfileItem *pTVar3;
-  uint uVar4;
-  uint uVar5;
-  Message *pMVar6;
-  ulong64 *puVar7;
-  Type *pTVar8;
-  hkMemoryAllocator *phVar9;
-  PreCalc PVar10;
-  longlong lVar11;
-  ulonglong uVar12;
+  ulonglong *addr;
+  void *pvVar1;
+  TagfileItem *pTVar2;
+  uint numElem;
+  uint uVar3;
+  Message *pMVar4;
+  ulong64 *puVar5;
+  Type *pTVar6;
+  hkMemoryAllocator *phVar7;
+  PreCalc PVar8;
+  longlong lVar9;
+  ulonglong uVar10;
+  Type *pTVar11;
+  uint uVar12;
+  QualifiedType<hkReflect::Type> t;
   Type *pTVar13;
-  uint uVar14;
-  QualifiedType<hkReflect::Type> this_00;
-  Type *pTVar15;
-  undefined4 *puVar16;
-  TagfileItem *pTVar17;
-  ulonglong uVar18;
-  int iVar19;
-  void *pvVar20;
-  int *piVar21;
-  Type *pTVar22;
+  undefined4 *puVar14;
+  TagfileItem *pTVar15;
+  ulonglong uVar16;
+  int iVar17;
+  void *pvVar18;
+  int *piVar19;
+  Type *pTVar20;
   PreCalc local_res18;
   LockedDerivedDataCache local_res20;
   void *local_a8;
@@ -6480,195 +6477,193 @@ hkSerialize::TagfileReadFormat::Impl::handlePatchData
   Type *local_78;
   Message local_70;
   
-  if (param_2->m_isInplace != false) {
-    pvVar20 = param_1->m_cur;
-    uVar18 = (longlong)param_1->m_end - (longlong)pvVar20;
-    local_a8 = pvVar20;
-    if ((uVar18 & 3) == 0) {
-      local_98.m_optional = uVar18 >> 2;
-      pTVar15 = (Type *)0x0;
+  if (config->m_isInplace != false) {
+    pvVar18 = view->m_cur;
+    uVar16 = (longlong)view->m_end - (longlong)pvVar18;
+    local_a8 = pvVar18;
+    if ((uVar16 & 3) == 0) {
+      local_98.m_optional = uVar16 >> 2;
+      pTVar13 = (Type *)0x0;
       local_res18._0_4_ = 0;
-      pTVar13 = pTVar15;
+      pTVar11 = pTVar13;
       if (2 < (int)local_98.m_optional) {
         do {
-          iVar19 = (int)pTVar13;
-          local_res18._0_4_ = iVar19 + 2;
-          uVar14 = *(uint *)((longlong)pvVar20 + (longlong)(iVar19 + 1) * 4);
-          local_res20.m_cache._0_4_ = uVar14;
-          if ((int)local_98.m_optional < (int)(local_res18._0_4_ + uVar14)) {
+          iVar17 = (int)pTVar11;
+          local_res18._0_4_ = iVar17 + 2;
+          uVar12 = *(uint *)((longlong)pvVar18 + (longlong)(iVar17 + 1) * 4);
+          local_res20.m_cache._0_4_ = uVar12;
+          if ((int)local_98.m_optional < (int)(local_res18._0_4_ + uVar12)) {
             if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b2c8c8;
             hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-            pMVar6 = hkLog::Message::setText
+            pMVar4 = hkLog::Message::setText
                                (&local_70,"Corrupt patch index body at index {}",
                                 (VarArgsTypeArray<0> *)
                                 &hkVarArgs::Detail::VarArgsTypesOf<void,int>::typesArray);
-            pMVar6->m_locLine = 0x8fe;
-            pMVar6->m_locColumn = 0;
+            pMVar4->m_locLine = 0x8fe;
+            pMVar4->m_locColumn = 0;
             goto LAB_142b2c8b4;
           }
-          pTVar13 = *(Type **)((this->m_bundle)._padding_ +
-                              (longlong)*(int *)((longlong)pvVar20 + (longlong)iVar19 * 4) * 8);
-          local_78 = pTVar13;
-          local_98.m_parent = (Type *)hkReflect::Type::getImpl(pTVar13);
-          pTVar22 = pTVar15;
-          if (0 < (int)uVar14) {
+          pTVar11 = *(Type **)((this->m_bundle)._padding_ +
+                              (longlong)*(int *)((longlong)pvVar18 + (longlong)iVar17 * 4) * 8);
+          local_78 = pTVar11;
+          local_98.m_parent = (Type *)hkReflect::Type::getImpl(pTVar11);
+          pTVar20 = pTVar13;
+          if (0 < (int)uVar12) {
             do {
-              pvVar2 = (this->m_bundle).m_data.m_begin.m_ptr;
-              piVar21 = (int *)((longlong)
-                                *(int *)((longlong)pvVar20 +
-                                        (longlong)(local_res18._0_4_ + (int)pTVar22) * 4) +
-                               (longlong)pvVar2);
-              iVar19 = *piVar21;
-              if (iVar19 == 0) {
+              pvVar1 = (this->m_bundle).m_data.m_begin.m_ptr;
+              piVar19 = (int *)((longlong)
+                                *(int *)((longlong)pvVar18 +
+                                        (longlong)(local_res18._0_4_ + (int)pTVar20) * 4) +
+                               (longlong)pvVar1);
+              iVar17 = *piVar19;
+              if (iVar17 == 0) {
                 (**(code **)((local_98.m_parent)->m_optional + 0x10))
-                          (local_98.m_parent,local_84,piVar21,pTVar13,0,0,0);
+                          (local_98.m_parent,local_84,piVar19,pTVar11,0,0,0);
               }
               else {
-                pTVar3 = (this->m_bundle).m_items.m_begin;
-                pTVar17 = pTVar3 + iVar19;
-                uVar14 = pTVar3[iVar19].packed;
-                uVar5 = uVar14 & 0xf0000000;
-                this_00.m_type = pTVar15;
-                pTVar8 = pTVar15;
-                if (uVar5 != 0) {
-                  if (uVar5 == 0x20000000) {
-                    if (pTVar17->count != 0) {
+                pTVar2 = (this->m_bundle).m_items.m_begin;
+                pTVar15 = pTVar2 + iVar17;
+                uVar12 = pTVar2[iVar17].packed;
+                uVar3 = uVar12 & 0xf0000000;
+                t.m_type = pTVar13;
+                pTVar6 = pTVar13;
+                if (uVar3 != 0) {
+                  if (uVar3 == 0x20000000) {
+                    if (pTVar15->count != 0) {
 LAB_142b2c600:
-                      this_00.m_type = (Type *)((ulonglong)pTVar17->offset + (longlong)pvVar2);
+                      t.m_type = (Type *)((ulonglong)pTVar15->offset + (longlong)pvVar1);
                     }
-                    pTVar8 = *(Type **)((this->m_bundle)._padding_ +
-                                       (ulonglong)(uVar14 & 0xffffff) * 8);
+                    pTVar6 = *(Type **)((this->m_bundle)._padding_ +
+                                       (ulonglong)(uVar12 & 0xffffff) * 8);
                   }
                   else {
-                    if (uVar5 == 0x40000000) {
-                      this_00.m_type =
-                           *(Type **)((this->m_bundle)._padding_ +
-                                     (ulonglong)(uVar14 & 0xffffff) * 8);
+                    if (uVar3 == 0x40000000) {
+                      t.m_type = *(Type **)((this->m_bundle)._padding_ +
+                                           (ulonglong)(uVar12 & 0xffffff) * 8);
                     }
                     else {
-                      if (uVar5 != 0x50000000) goto LAB_142b2c600;
-                      puVar7 = hkReflect::Type::addressGlobal
+                      if (uVar3 != 0x50000000) goto LAB_142b2c600;
+                      puVar5 = hkReflect::Type::addressGlobal
                                          (*(Type **)((this->m_bundle)._padding_ +
-                                                    (ulonglong)(uVar14 & 0xffffff) * 8),DECLS);
-                      if (puVar7 == (ulong64 *)0x0) {
-                        this_00.m_type = *(Type **)((longlong)(int)pTVar17->count * 8 + 8);
+                                                    (ulonglong)(uVar12 & 0xffffff) * 8),DECLS);
+                      if (puVar5 == (ulong64 *)0x0) {
+                        t.m_type = *(Type **)((longlong)(int)pTVar15->count * 8 + 8);
                       }
                       else {
-                        this_00.m_type = *(Type **)(*puVar7 + 8 + (longlong)(int)pTVar17->count * 8)
-                        ;
+                        t.m_type = *(Type **)(*puVar5 + 8 + (longlong)(int)pTVar15->count * 8);
                       }
                     }
-                    if (this_00.m_type != (Type *)0x0) {
-                      puVar7 = hkReflect::Type::addressGlobal(this_00.m_type,FORMAT);
-                      if (puVar7 == (ulong64 *)0x0) {
-                        pTVar8 = hkReflect::typeFromKind(KIND_VOID);
+                    if (t.m_type != (Type *)0x0) {
+                      puVar5 = hkReflect::Type::addressGlobal(t.m_type,FORMAT);
+                      if (puVar5 == (ulong64 *)0x0) {
+                        pTVar6 = hkReflect::typeFromKind(KIND_VOID);
                       }
                       else {
-                        pTVar8 = hkReflect::typeFromKind((Kind)*puVar7 & (KIND_ARRAY|KIND_RECORD));
+                        pTVar6 = hkReflect::typeFromKind((Kind)*puVar5 & (KIND_ARRAY|KIND_RECORD));
                       }
                     }
                   }
                 }
-                if (((pTVar17->packed & 0xf0000000) == 0x50000000) &&
-                   (hkReflect::PropertyFieldDecl::PropertyFieldDecl(&local_80,this_00),
+                if (((pTVar15->packed & 0xf0000000) == 0x50000000) &&
+                   (hkReflect::PropertyFieldDecl::PropertyFieldDecl(&local_80,t),
                    1 < (ulonglong)local_80)) {
-                  uVar18 = (ulonglong)(pTVar17->packed & 0xffffff);
-                  if (*(char *)(uVar18 + *(longlong *)&this->m_propHashVerified) == '\0') {
+                  uVar16 = (ulonglong)(pTVar15->packed & 0xffffff);
+                  if (*(char *)(uVar16 + *(longlong *)&this->m_propHashVerified) == '\0') {
                     if ((char)::s_debugLog._padding_ == '\0') goto LAB_142b2c8c8;
-                    local_res20.m_cache._0_4_ = pTVar17->packed & 0xffffff;
-                    local_98.m_optional = *(ulonglong *)((this->m_bundle)._padding_ + uVar18 * 8);
+                    local_res20.m_cache._0_4_ = pTVar15->packed & 0xffffff;
+                    local_98.m_optional = *(ulonglong *)((this->m_bundle)._padding_ + uVar16 * 8);
                     hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-                    pMVar6 = hkLog::Message::setText
+                    pMVar4 = hkLog::Message::setText
                                        (&local_70,
                                         "Found pointer to decl in type ${} ({}) but no property hash has been loaded for the type"
                                         ,(VarArgsTypeArray<0> *)
                                          &hkVarArgs::Detail::
                                           VarArgsTypesOf<void,unsigned_int,hkReflect::Type_const_*>
                                           ::typesArray);
-                    pMVar6->m_locLine = 0x914;
-                    pMVar6->m_locColumn = 0;
+                    pMVar4->m_locLine = 0x914;
+                    pMVar4->m_locColumn = 0;
                     goto LAB_142b2c8b4;
                   }
                 }
-                pTVar13 = local_78;
+                pTVar11 = local_78;
                 (**(code **)((local_98.m_parent)->m_optional + 0x10))
-                          (local_98.m_parent,local_88,piVar21,local_78,this_00.m_type,pTVar8,
-                           pTVar17->count);
-                uVar14 = (uint)local_res20.m_cache;
+                          (local_98.m_parent,local_88,piVar19,local_78,t.m_type,pTVar6,
+                           pTVar15->count);
+                uVar12 = (uint)local_res20.m_cache;
               }
-              uVar5 = (int)pTVar22 + 1;
-              pTVar22 = (Type *)(ulonglong)uVar5;
-              pvVar20 = local_a8;
-            } while ((int)uVar5 < (int)uVar14);
+              uVar3 = (int)pTVar20 + 1;
+              pTVar20 = (Type *)(ulonglong)uVar3;
+              pvVar18 = local_a8;
+            } while ((int)uVar3 < (int)uVar12);
           }
-          local_res18._0_4_ = local_res18._0_4_ + uVar14;
-          pTVar13 = (Type *)(ulonglong)(uint)local_res18._0_4_;
+          local_res18._0_4_ = local_res18._0_4_ + uVar12;
+          pTVar11 = (Type *)(ulonglong)(uint)local_res18._0_4_;
         } while ((int)(local_res18._0_4_ + 2) < (int)local_98.m_optional);
       }
       hkReflect::Detail::LockedDerivedDataCache::LockedDerivedDataCache(&local_res20);
-      uVar14 = (uint)(this->m_bundle)._padding_;
+      uVar12 = (uint)(this->m_bundle)._padding_;
       local_a8 = (void *)0x0;
       local_a0 = 0;
       local_9c = 0x80000000;
-      phVar9 = hkMemHeapAllocator();
-      if ((int)(local_9c & 0x3fffffff) < (int)uVar14) {
-        uVar5 = (local_9c & 0x3fffffff) * 2;
-        if (0x3ffffffe < uVar5) {
-          uVar5 = 0x3ffffffe;
+      phVar7 = hkMemHeapAllocator();
+      if ((int)(local_9c & 0x3fffffff) < (int)uVar12) {
+        uVar3 = (local_9c & 0x3fffffff) * 2;
+        if (0x3ffffffe < uVar3) {
+          uVar3 = 0x3ffffffe;
         }
-        uVar4 = uVar14;
-        if ((int)uVar14 < (int)uVar5) {
-          uVar4 = uVar5;
+        numElem = uVar12;
+        if ((int)uVar12 < (int)uVar3) {
+          numElem = uVar3;
         }
-        hkArrayUtil::_reserve(phVar9,&local_a8,uVar4,8);
+        hkArrayUtil::_reserve(phVar7,&local_a8,numElem,8);
       }
-      puVar16 = (undefined4 *)((longlong)local_a8 + (longlong)(int)local_a0 * 8);
-      lVar11 = (longlong)(int)(uVar14 - local_a0);
-      if (0 < (int)(uVar14 - local_a0)) {
+      puVar14 = (undefined4 *)((longlong)local_a8 + (longlong)(int)local_a0 * 8);
+      lVar9 = (longlong)(int)(uVar12 - local_a0);
+      if (0 < (int)(uVar12 - local_a0)) {
         do {
-          if (puVar16 != (undefined4 *)0x0) {
-            *puVar16 = 0xfffffffe;
-            puVar16[1] = 0;
+          if (puVar14 != (undefined4 *)0x0) {
+            *puVar14 = 0xfffffffe;
+            puVar14[1] = 0;
           }
-          puVar16 = puVar16 + 2;
-          lVar11 = lVar11 + -1;
-        } while (lVar11 != 0);
+          puVar14 = puVar14 + 2;
+          lVar9 = lVar9 + -1;
+        } while (lVar9 != 0);
       }
-      pTVar17 = (this->m_bundle).m_items.m_begin;
-      local_a0 = uVar14;
-      if (1 < (int)(((longlong)(this->m_bundle).m_items.m_end - (longlong)pTVar17) / 0xc)) {
-        lVar11 = 0xc;
-        iVar19 = 1;
+      pTVar15 = (this->m_bundle).m_items.m_begin;
+      local_a0 = uVar12;
+      if (1 < (int)(((longlong)(this->m_bundle).m_items.m_end - (longlong)pTVar15) / 0xc)) {
+        lVar9 = 0xc;
+        iVar17 = 1;
         do {
-          uVar18 = (ulonglong)(*(uint *)((longlong)&pTVar17->packed + lVar11) & 0xffffff);
-          puVar1 = (ulonglong *)((longlong)local_a8 + uVar18 * 8);
-          uVar14 = *(uint *)((longlong)local_a8 + uVar18 * 8);
-          if ((int)uVar14 < -1) {
-            PVar10 = hkReflect::Detail::AfterInitializer::preCalc
-                               ((AfterInitializer *)&local_res20,&local_98);
-            uVar12 = *(ulonglong *)PVar10;
-            *puVar1 = uVar12;
+          uVar16 = (ulonglong)(*(uint *)((longlong)&pTVar15->packed + lVar9) & 0xffffff);
+          addr = (ulonglong *)((longlong)local_a8 + uVar16 * 8);
+          uVar12 = *(uint *)((longlong)local_a8 + uVar16 * 8);
+          if ((int)uVar12 < -1) {
+            PVar8 = hkReflect::Detail::AfterInitializer::preCalc
+                              ((AfterInitializer *)&local_res20,&local_98);
+            uVar10 = *(ulonglong *)PVar8;
+            *addr = uVar10;
           }
           else {
-            uVar12 = (ulonglong)uVar14;
+            uVar10 = (ulonglong)uVar12;
           }
-          if (-1 < (int)uVar12) {
+          if (-1 < (int)uVar10) {
             hkReflect::Detail::AfterInitializer::init
-                      ((AfterInitializer *)&local_res20,&local_res18,puVar1,
-                       (Type *)((longlong)*(int *)((longlong)&pTVar17->offset + lVar11) +
+                      ((AfterInitializer *)&local_res20,&local_res18,addr,
+                       (Type *)((longlong)*(int *)((longlong)&pTVar15->offset + lVar9) +
                                (longlong)(this->m_bundle).m_data.m_begin.m_ptr),
-                       (int)*(undefined8 *)((this->m_bundle)._padding_ + uVar18 * 8));
+                       (int)*(undefined8 *)((this->m_bundle)._padding_ + uVar16 * 8));
           }
-          pTVar17 = (this->m_bundle).m_items.m_begin;
-          iVar19 = iVar19 + 1;
-          lVar11 = lVar11 + 0xc;
-        } while (iVar19 < (int)(((longlong)(this->m_bundle).m_items.m_end - (longlong)pTVar17) / 0xc
+          pTVar15 = (this->m_bundle).m_items.m_begin;
+          iVar17 = iVar17 + 1;
+          lVar9 = lVar9 + 0xc;
+        } while (iVar17 < (int)(((longlong)(this->m_bundle).m_items.m_end - (longlong)pTVar15) / 0xc
                                ));
       }
-      phVar9 = hkMemHeapAllocator();
+      phVar7 = hkMemHeapAllocator();
       local_a0 = 0;
       if (-1 < (int)local_9c) {
-        hkMemoryAllocator::bufFree2(phVar9,local_a8,8,local_9c & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar7,local_a8,8,local_9c & 0x3fffffff);
       }
       local_a8 = (void *)0x0;
       local_9c = 0x80000000;
@@ -6677,14 +6672,14 @@ LAB_142b2c600:
     else {
       if ((char)::s_debugLog._padding_ != '\0') {
         hkLog::Message::Message(&local_70,(Origin *)&::s_debugLog,Error);
-        pMVar6 = hkLog::Message::setText
+        pMVar4 = hkLog::Message::setText
                            (&local_70,"PATCH_DATA section has the wrong size",
                             &hkVarArgs::Detail::VarArgsTypesOf<void>::typesArray);
-        pMVar6->m_locLine = 0x8ed;
-        pMVar6->m_locColumn = 0;
-        pMVar6->m_id = 0x20f2cca4;
+        pMVar4->m_locLine = 0x8ed;
+        pMVar4->m_locColumn = 0;
+        pMVar4->m_id = 0x20f2cca4;
 LAB_142b2c8b4:
-        pMVar6->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
+        pMVar4->m_locFilename = "Serialize\\Format\\Tagfile\\hkTagfileReadFormat.cpp";
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
       }
@@ -6699,7 +6694,7 @@ LAB_142b2c8c8:
 // 142B2CD40  unloadData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:2365)
 
 void __cdecl
-hkSerialize::TagfileReadFormat::Impl::unloadData(ReadBufferView *param_1,UnloadState *param_2)
+hkSerialize::TagfileReadFormat::Impl::unloadData(ReadBufferView *view,UnloadState *state)
 
 {
   void *pvVar1;
@@ -6707,15 +6702,15 @@ hkSerialize::TagfileReadFormat::Impl::unloadData(ReadBufferView *param_1,UnloadS
   ReadBufferStatus RVar3;
   undefined7 uVar4;
   
-  pvVar1 = param_1->m_end;
-  pvVar2 = param_1->m_start;
-  RVar3.m_flags.m_storage = (param_1->m_status).m_flags;
-  uVar4 = *(undefined7 *)&param_1->field_0x19;
-  (param_2->m_data).m_cur = param_1->m_cur;
-  (param_2->m_data).m_end = pvVar1;
-  (param_2->m_data).m_start = pvVar2;
-  (param_2->m_data).m_status = (ReadBufferStatus)RVar3.m_flags.m_storage;
-  *(undefined7 *)&(param_2->m_data).field_0x19 = uVar4;
+  pvVar1 = view->m_end;
+  pvVar2 = view->m_start;
+  RVar3.m_flags.m_storage = (view->m_status).m_flags;
+  uVar4 = *(undefined7 *)&view->field_0x19;
+  (state->m_data).m_cur = view->m_cur;
+  (state->m_data).m_end = pvVar1;
+  (state->m_data).m_start = pvVar2;
+  (state->m_data).m_status = (ReadBufferStatus)RVar3.m_flags.m_storage;
+  *(undefined7 *)&(state->m_data).field_0x19 = uVar4;
   return;
 }
 
@@ -6725,7 +6720,7 @@ hkSerialize::TagfileReadFormat::Impl::unloadData(ReadBufferView *param_1,UnloadS
 
 void __cdecl
 hkSerialize::TagfileReadFormat::Impl::unloadCompendiumReference
-          (ReadBufferView *param_1,UnloadState *param_2)
+          (ReadBufferView *view,UnloadState *state)
 
 {
   undefined8 *puVar1;
@@ -6734,16 +6729,16 @@ hkSerialize::TagfileReadFormat::Impl::unloadCompendiumReference
   undefined8 *puVar4;
   Message local_48;
   
-  puVar1 = param_1->m_end;
-  puVar4 = (undefined8 *)((longlong)param_1->m_cur + 8);
+  puVar1 = view->m_end;
+  puVar4 = (undefined8 *)((longlong)view->m_cur + 8);
   if (puVar1 < puVar4) {
     puVar4 = puVar1;
   }
   if ((longlong)puVar1 - (longlong)puVar4 == 0x10) {
-    (param_2->m_types).m_begin = (Type **)*puVar4;
+    (state->m_types).m_begin = (Type **)*puVar4;
     ppTVar2 = (Type **)puVar4[1];
-    (param_2->m_types).m_end = ppTVar2;
-    if ((param_2->m_types).m_begin != ppTVar2) {
+    (state->m_types).m_end = ppTVar2;
+    if ((state->m_types).m_begin != ppTVar2) {
       return;
     }
     if (1 < (byte)::s_debugLog._padding_) {
@@ -6769,7 +6764,7 @@ LAB_142b2ce1d:
                     /* WARNING: Subroutine does not return */
     hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_48);
   }
-  (param_2->m_status).m_code = -0x7ffbfe00;
+  (state->m_status).m_code = -0x7ffbfe00;
   return;
 }
 
@@ -6777,15 +6772,14 @@ LAB_142b2ce1d:
 // 142B2CE80  unloadNativePointers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:2391)
 
 void __cdecl
-hkSerialize::TagfileReadFormat::Impl::unloadNativePointers
-          (ReadBufferView *param_1,UnloadState *param_2)
+hkSerialize::TagfileReadFormat::Impl::unloadNativePointers(ReadBufferView *view,UnloadState *state)
 
 {
   Type **ppTVar1;
   
-  ppTVar1 = param_1->m_end;
-  (param_2->m_types).m_begin = param_1->m_start;
-  (param_2->m_types).m_end = ppTVar1;
+  ppTVar1 = view->m_end;
+  (state->m_types).m_begin = view->m_start;
+  (state->m_types).m_end = ppTVar1;
   return;
 }
 
@@ -6793,23 +6787,23 @@ hkSerialize::TagfileReadFormat::Impl::unloadNativePointers
 // 142B2CEB0  unloadItems  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:2397)
 
 void __cdecl
-hkSerialize::TagfileReadFormat::Impl::unloadItems(ReadBufferView *param_1,UnloadState *param_2)
+hkSerialize::TagfileReadFormat::Impl::unloadItems(ReadBufferView *view,UnloadState *state)
 
 {
   uint uVar1;
   uint *puVar2;
   longlong lVar3;
   
-  lVar3 = (longlong)(int)(((longlong)param_1->m_end - (longlong)param_1->m_start) / 0xc);
+  lVar3 = (longlong)(int)(((longlong)view->m_end - (longlong)view->m_start) / 0xc);
   if (1 < lVar3) {
     lVar3 = lVar3 + -1;
-    puVar2 = param_1->m_start;
+    puVar2 = view->m_start;
     do {
       uVar1 = puVar2[3];
       if ((uVar1 & 0xf0000000) == 0x10000000) {
         hkReflect::TypeDetail::destruct
-                  ((void *)((ulonglong)puVar2[4] + (longlong)(param_2->m_data).m_cur),
-                   (param_2->m_types).m_begin[uVar1 & 0xffffff],1);
+                  ((void *)((ulonglong)puVar2[4] + (longlong)(state->m_data).m_cur),
+                   (state->m_types).m_begin[uVar1 & 0xffffff],1);
       }
       lVar3 = lVar3 + -1;
       puVar2 = puVar2 + 3;
@@ -6823,10 +6817,10 @@ hkSerialize::TagfileReadFormat::Impl::unloadItems(ReadBufferView *param_1,Unload
 
 void __thiscall
 hkSerialize::TagfileReadFormat::registerCallback
-          (TagfileReadFormat *this,_func___cdecl_void_Type_ptr *param_1)
+          (TagfileReadFormat *this,_func___cdecl_void_Type_ptr *cb)
 
 {
-  this->m_impl->m_newTypeCallback = param_1;
+  this->m_impl->m_newTypeCallback = cb;
   return;
 }
 
@@ -6851,7 +6845,7 @@ void __thiscall hkSerialize::TagfileReadFormat::enableRewind(TagfileReadFormat *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __cdecl hkSerialize::TagfileReadFormat::unload(void *param_1,ulong64 param_2)
+hkResult __cdecl hkSerialize::TagfileReadFormat::unload(void *buf,ulong64 bufLen)
 
 {
   uint uVar1;
@@ -6876,17 +6870,17 @@ hkResult __cdecl hkSerialize::TagfileReadFormat::unload(void *param_1,ulong64 pa
   
   local_18 = __security_cookie ^ (ulonglong)auStack_248;
   local_1d0.m_scopes._padding_ = (longlong)&local_1d0.m_scopes.m_storage;
-  local_228.m_end = (HandlerEntry *)((longlong)param_1 + param_2);
+  local_228.m_end = (HandlerEntry *)((longlong)buf + bufLen);
   uStack_210 = 0;
   local_1d0.m_buf._24_8_ = (ulonglong)uStack_20f << 8;
   local_1d0.m_scopes._padding_._0_4_ = 0;
   local_1d0.m_scopes._padding_._4_4_ = 0x80000010;
-  local_228.m_begin = param_1;
-  pvStack_218 = param_1;
-  local_1d0.m_buf.m_cur = param_1;
+  local_228.m_begin = buf;
+  pvStack_218 = buf;
+  local_1d0.m_buf.m_cur = buf;
   local_1d0.m_buf.m_end = local_228.m_end;
-  local_1d0.m_buf.m_start = param_1;
-  local_1d0.m_scopeEnd = param_2;
+  local_1d0.m_buf.m_start = buf;
+  local_1d0.m_scopeEnd = bufLen;
   uVar1 = HffReaderBase<hkIo::ReadBufferView>::enter(&local_1d0,0x54414730);
   if (uVar1 == 0x54414730) {
     local_208.m_code = 0;
@@ -7056,11 +7050,11 @@ void __thiscall hkSerialize::TagfileReadFormat::~TagfileReadFormat(TagfileReadFo
 // 142B34650  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:2465)
 
 hkViewPtr<hkSerialize::Bundle> __thiscall
-hkSerialize::TagfileReadFormat::read(TagfileReadFormat *this,ReadBuffer *param_1)
+hkSerialize::TagfileReadFormat::read(TagfileReadFormat *this,ReadBuffer *rb)
 
 {
-  Impl::read(this->m_impl,param_1);
-  return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)param_1;
+  Impl::read(this->m_impl,rb);
+  return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)rb;
 }
 
 
@@ -7068,13 +7062,13 @@ hkSerialize::TagfileReadFormat::read(TagfileReadFormat *this,ReadBuffer *param_1
 
 hkViewPtr<hkSerialize::Bundle> __thiscall
 hkSerialize::TagfileReadFormat::view
-          (TagfileReadFormat *this,void *param_1,ulong64 param_2,ulong64 *param_3)
+          (TagfileReadFormat *this,void *buf,ulong64 bufLen,ulong64 *usedOut)
 
 {
   ViewConfig *in_stack_00000028;
   
-  Impl::view(this->m_impl,param_1,param_2,param_3,in_stack_00000028);
-  return (hkViewPtr<hkSerialize::Bundle>)param_1;
+  Impl::view(this->m_impl,buf,bufLen,usedOut,in_stack_00000028);
+  return (hkViewPtr<hkSerialize::Bundle>)buf;
 }
 
 
@@ -7082,11 +7076,11 @@ hkSerialize::TagfileReadFormat::view
 
 hkViewPtr<hkSerialize::Bundle> __thiscall
 hkSerialize::TagfileReadFormat::inplace
-          (TagfileReadFormat *this,void *param_1,ulong64 param_2,ulong64 *param_3,TypeReg *param_4)
+          (TagfileReadFormat *this,void *buf,ulong64 bufLen,ulong64 *usedOut,TypeReg *typeReg)
 
 {
-  Impl::view(this->m_impl,param_1,param_2,param_3,(ViewConfig *)param_4);
-  return (hkViewPtr<hkSerialize::Bundle>)param_1;
+  Impl::view(this->m_impl,buf,bufLen,usedOut,(ViewConfig *)typeReg);
+  return (hkViewPtr<hkSerialize::Bundle>)buf;
 }
 
 

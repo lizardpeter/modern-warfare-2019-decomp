@@ -19,37 +19,37 @@ void __cdecl _dynamic_initializer_for__s_xanimNodeAllocator__(void)
 
 // 141976CA0  XAnimBucketAllocator_AllocateBlock  (xanim/xanim_memory.cpp:53)
 
-void * __cdecl XAnimBucketAllocator_AllocateBlock(ulong64 param_1,void *param_2)
+void * __cdecl XAnimBucketAllocator_AllocateBlock(ulong64 size,void *customData)
 
 {
   void *pvVar1;
   
-  if (param_2 == (void *)0x0) {
+  if (customData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(customData != 0)","%s");
   }
-  pvVar1 = BlockMemMan_Allocate(param_1,param_2);
+  pvVar1 = BlockMemMan_Allocate(size,customData);
   return pvVar1;
 }
 
 
 // 141976D20  XAnimBucketAllocator_FreeBlock  (xanim/xanim_memory.cpp:64)
 
-void __cdecl XAnimBucketAllocator_FreeBlock(void *param_1,void *param_2)
+void __cdecl XAnimBucketAllocator_FreeBlock(void *memory,void *customData)
 
 {
-  if (param_2 == (void *)0x0) {
+  if (customData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(customData != 0)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (memory == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(memory != 0)","%s");
   }
-  BlockMemMan_Free(param_1,param_2);
+  BlockMemMan_Free(memory,customData);
   return;
 }
 
@@ -60,7 +60,7 @@ void __cdecl XAnimBucketAllocator_FreeBlock(void *param_1,void *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl XAnimBucketAllocator_Init(XAnimBucketAllocator *param_1,uchar *param_2,ulong64 param_3)
+void __cdecl XAnimBucketAllocator_Init(XAnimBucketAllocator *allocator,uchar *start,ulong64 size)
 
 {
   undefined1 auStackY_98 [32];
@@ -69,30 +69,30 @@ void __cdecl XAnimBucketAllocator_Init(XAnimBucketAllocator *param_1,uchar *para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (0x100000 < (param_3 & 0xffffffffffffffe0)) {
+  if (0x100000 < (size & 0xffffffffffffffe0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"((size / 32) <= 32768)","%s");
   }
-  if (param_1 == (XAnimBucketAllocator *)0x0) {
+  if (allocator == (XAnimBucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(allocator != 0)","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (start == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"(start != 0)","%s");
   }
-  (param_1->memoryPool).pool = param_2;
-  if (0xffffffff < param_3) {
+  (allocator->memoryPool).pool = start;
+  if (0xffffffff < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  (param_1->memoryPool).poolSize = (uint)param_3;
-  (param_1->memoryPool).alignment = 0x20;
-  BlockMemMan_Init(&param_1->memoryPool);
+  (allocator->memoryPool).poolSize = (uint)size;
+  (allocator->memoryPool).alignment = 0x20;
+  BlockMemMan_Init(&allocator->memoryPool);
   local_40[0] = 0x60;
   local_40[1] = 0x80;
   local_40[2] = 0xc0;
@@ -108,11 +108,11 @@ void __cdecl XAnimBucketAllocator_Init(XAnimBucketAllocator *param_1,uchar *para
   BucketAllocatorThreadParams::BucketAllocatorThreadParams(&local_48);
   local_48.threadSafe = false;
   BucketAllocator_InitWithCustomPoolSizes
-            (&param_1->bucketAllocator,param_1,XAnimBucketAllocator_AllocateBlock,
+            (&allocator->bucketAllocator,allocator,XAnimBucketAllocator_AllocateBlock,
              XAnimBucketAllocator_FreeBlock,
              (BucketAllocatorThreadParams)((ulonglong)(uint7)local_48._1_7_ << 8),local_40,0xc,
              0x2000);
-  param_1->numAllocatedNodes = 0;
+  allocator->numAllocatedNodes = 0;
   return;
 }
 
@@ -121,15 +121,15 @@ void __cdecl XAnimBucketAllocator_Init(XAnimBucketAllocator *param_1,uchar *para
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl XAnimBucketAllocator_GetTreeMaxMemUsage(XAnimBucketAllocator *param_1)
+int __cdecl XAnimBucketAllocator_GetTreeMaxMemUsage(XAnimBucketAllocator *allocator)
 
 {
-  if (param_1 == (XAnimBucketAllocator *)0x0) {
+  if (allocator == (XAnimBucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(allocator != 0)","%s");
   }
-  return (param_1->memoryPool).poolSize;
+  return (allocator->memoryPool).poolSize;
 }
 
 
@@ -137,18 +137,18 @@ int __cdecl XAnimBucketAllocator_GetTreeMaxMemUsage(XAnimBucketAllocator *param_
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl XAnimBucketAllocator_GetTreeCurrentMemUsage(XAnimBucketAllocator *param_1)
+int __cdecl XAnimBucketAllocator_GetTreeCurrentMemUsage(XAnimBucketAllocator *allocator)
 
 {
   uint uVar1;
   
-  if (param_1 == (XAnimBucketAllocator *)0x0) {
+  if (allocator == (XAnimBucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(allocator != 0)","%s");
   }
-  uVar1 = BlockMemMan_GetFreeRemaining(&param_1->memoryPool);
-  return (param_1->memoryPool).poolSize - uVar1;
+  uVar1 = BlockMemMan_GetFreeRemaining(&allocator->memoryPool);
+  return (allocator->memoryPool).poolSize - uVar1;
 }
 
 
@@ -159,7 +159,7 @@ int __cdecl XAnimBucketAllocator_GetTreeCurrentMemUsage(XAnimBucketAllocator *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
 void __cdecl
-XAnimInfoPoolAllocator_Init(XAnimInfoPoolAllocator *param_1,XAnimInfo *param_2,int param_3)
+XAnimInfoPoolAllocator_Init(XAnimInfoPoolAllocator *allocator,XAnimInfo *infos,int size)
 
 {
   longlong lVar1;
@@ -168,30 +168,30 @@ XAnimInfoPoolAllocator_Init(XAnimInfoPoolAllocator *param_1,XAnimInfo *param_2,i
   longlong lVar4;
   int iVar5;
   
-  lVar4 = (longlong)param_3;
-  if (param_2 == (XAnimInfo *)0x0) {
+  lVar4 = (longlong)size;
+  if (infos == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(infos != 0)","%s");
   }
-  if (0xffff < param_3) {
+  if (0xffff < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(size < 65536)","%s");
   }
-  if (param_1 == (XAnimInfoPoolAllocator *)0x0) {
+  if (allocator == (XAnimInfoPoolAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(allocator != 0)","%s");
   }
-  param_1->animInfoPool = param_2;
-  param_1->animInfoPoolCount = param_3;
-  memset(param_2,0,0x60);
-  if (0 < param_3) {
+  allocator->animInfoPool = infos;
+  allocator->animInfoPoolCount = size;
+  memset(infos,0,0x60);
+  if (0 < size) {
     iVar5 = 1;
-    puVar3 = &param_2->next;
+    puVar3 = &infos->next;
     do {
-      lVar1 = (longlong)(param_3 + -2 + iVar5) % (longlong)param_3;
+      lVar1 = (longlong)(size + -2 + iVar5) % (longlong)size;
       uVar2 = (uint)lVar1;
       if (((int)uVar2 < 0) || (0xffff < uVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -199,13 +199,13 @@ XAnimInfoPoolAllocator_Init(XAnimInfoPoolAllocator *param_1,XAnimInfo *param_2,i
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
       puVar3[-1] = (ushort)lVar1;
-      uVar2 = (uint)((longlong)iVar5 % (longlong)param_3);
+      uVar2 = (uint)((longlong)iVar5 % (longlong)size);
       if (((int)uVar2 < 0) || (0xffff < uVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      *puVar3 = (ushort)((longlong)iVar5 % (longlong)param_3);
+      *puVar3 = (ushort)((longlong)iVar5 % (longlong)size);
       *(bool *)(puVar3 + 0x23) = false;
       puVar3 = puVar3 + 0x30;
       iVar5 = iVar5 + 1;
@@ -228,7 +228,7 @@ XAnimInfoPoolAllocator_Init(XAnimInfoPoolAllocator *param_1,XAnimInfo *param_2,i
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimInfoPoolAllocator_Alloc(XAnimInfoPoolAllocator *param_1,ushort *param_2)
+bool __cdecl XAnimInfoPoolAllocator_Alloc(XAnimInfoPoolAllocator *allocator,ushort *outInfoID)
 
 {
   ushort uVar1;
@@ -237,23 +237,23 @@ bool __cdecl XAnimInfoPoolAllocator_Alloc(XAnimInfoPoolAllocator *param_1,ushort
   XAnimInfo *pXVar4;
   uint uVar5;
   
-  if (param_1 == (XAnimInfoPoolAllocator *)0x0) {
+  if (allocator == (XAnimInfoPoolAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(allocator != 0)","%s");
   }
-  if (param_2 == (ushort *)0x0) {
+  if (outInfoID == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xd1,
                        ASSERT_TYPE_ASSERT,"(outInfoID != 0)","%s");
   }
-  pXVar3 = param_1->animInfoPool;
+  pXVar3 = allocator->animInfoPool;
   uVar1 = pXVar3->next;
   if (uVar1 == 0) {
-    *param_2 = 0;
+    *outInfoID = 0;
     return false;
   }
-  if (param_1->animInfoPoolCount <= (int)(uint)uVar1) {
+  if (allocator->animInfoPoolCount <= (int)(uint)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,
@@ -262,7 +262,7 @@ bool __cdecl XAnimInfoPoolAllocator_Alloc(XAnimInfoPoolAllocator *param_1,ushort
   }
   uVar2 = pXVar3[uVar1].next;
   pXVar3->next = uVar2;
-  if (param_1->animInfoPoolCount <= (int)(uint)uVar2) {
+  if (allocator->animInfoPoolCount <= (int)(uint)uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"( ( next < allocator->animInfoPoolCount ) )",
@@ -274,8 +274,8 @@ bool __cdecl XAnimInfoPoolAllocator_Alloc(XAnimInfoPoolAllocator *param_1,ushort
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(!animInfoPool[infoIndex].inuse)","%s");
   }
-  *param_2 = uVar1;
-  param_1->numAllocatedNodes = param_1->numAllocatedNodes + 1;
+  *outInfoID = uVar1;
+  allocator->numAllocatedNodes = allocator->numAllocatedNodes + 1;
   if ((short)uVar1 < 0) {
     uVar5 = (uVar1 & 0xffff7fff) << 5;
     if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar5) {
@@ -322,7 +322,7 @@ bool __cdecl XAnimInfoPoolAllocator_Alloc(XAnimInfoPoolAllocator *param_1,ushort
 
 void __cdecl
 XAnimInfoPoolAllocator_DebugDrawAllocations
-          (int param_1,int param_2,_func___cdecl_void_int_int_int_int_uchar_ptr *param_3)
+          (int x,int y,_func___cdecl_void_int_int_int_int_uchar_ptr *drawBox)
 
 {
   uint uVar1;
@@ -356,8 +356,7 @@ XAnimInfoPoolAllocator_DebugDrawAllocations
           puVar6 = local_38;
         }
       }
-      (*param_3)(param_1 + ((uVar1 & 0x7f) - uVar2) * 8,((int)uVar1 >> 7) * 0xb + param_2,7,10,
-                 puVar6);
+      (*drawBox)(x + ((uVar1 & 0x7f) - uVar2) * 8,((int)uVar1 >> 7) * 0xb + y,7,10,puVar6);
       iVar5 = iVar5 + 1;
       ppXVar3 = ppXVar3 + 0xc;
       lVar4 = lVar4 + -1;
@@ -374,26 +373,27 @@ XAnimInfoPoolAllocator_DebugDrawAllocations
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl XAnimNodeAllocator_Init(XAnimNodeAllocator *param_1,void *param_2,int param_3)
+void __cdecl
+XAnimNodeAllocator_Init(XAnimNodeAllocator *allocator,void *memoryBlock,int memoryBlockSize)
 
 {
   int iVar1;
-  int iVar2;
+  int size;
   
-  if (param_1 == (XAnimNodeAllocator *)0x0) {
+  if (allocator == (XAnimNodeAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x146,
                        ASSERT_TYPE_ASSERT,"(allocator != 0)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (memoryBlock == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x147,
                        ASSERT_TYPE_ASSERT,"(memoryBlock != 0)","%s");
   }
-  iVar1 = (param_3 * 0x2d) / 0xc80;
+  iVar1 = (memoryBlockSize * 0x2d) / 0xc80;
   if (iVar1 < 0x800) {
     iVar1 = 0x800;
-    if (param_3 < 0x10001) {
+    if (memoryBlockSize < 0x10001) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x157,
                          ASSERT_TYPE_ASSERT,"(bucketAllocatorPoolBlockCount * 32 < memoryBlockSize)"
@@ -408,22 +408,22 @@ void __cdecl XAnimNodeAllocator_Init(XAnimNodeAllocator *param_1,void *param_2,i
                     );
     iVar1 = 0x7fff;
   }
-  iVar2 = (int)((ulonglong)(longlong)(param_3 + iVar1 * -0x20) / 0x60);
-  if (iVar2 < 1) {
+  size = (int)((ulonglong)(longlong)(memoryBlockSize + iVar1 * -0x20) / 0x60);
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(animInfoPoolCount > 0)","%s");
   }
-  if (0x7fff < iVar2) {
+  if (0x7fff < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"","exceeded max anim info pool size");
   }
   XAnimInfoPoolAllocator_Init
-            (&param_1->animInfoPoolAllocator,
-             (XAnimInfo *)((longlong)(iVar1 * 0x20) + (longlong)param_2),iVar2);
-  XAnimBucketAllocator_Init(&param_1->bucketAllocator,param_2,(longlong)(iVar1 * 0x20));
-  param_1->initialized = true;
+            (&allocator->animInfoPoolAllocator,
+             (XAnimInfo *)((longlong)(iVar1 * 0x20) + (longlong)memoryBlock),size);
+  XAnimBucketAllocator_Init(&allocator->bucketAllocator,memoryBlock,(longlong)(iVar1 * 0x20));
+  allocator->initialized = true;
   return;
 }
 
@@ -437,96 +437,96 @@ void __cdecl XAnimNodeAllocator_Init(XAnimNodeAllocator *param_1,void *param_2,i
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimNodeAllocator_Alloc(XAnimNodeAllocator *param_1,ulong64 param_2,ushort *param_3)
+bool __cdecl XAnimNodeAllocator_Alloc(XAnimNodeAllocator *allocator,ulong64 size,ushort *outInfoID)
 
 {
   int *piVar1;
   bool bVar2;
   void *pvVar3;
-  char *pcVar4;
-  ushort uVar5;
+  char *fmt;
+  ushort uVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  ulonglong uVar7;
   undefined1 auStackY_558 [32];
   ushort local_508 [8];
   BucketAllocatorStats local_4f8;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_558;
-  if (param_1 == (XAnimNodeAllocator *)0x0) {
+  if (allocator == (XAnimNodeAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x183,
                        ASSERT_TYPE_ASSERT,"(allocator != 0)","%s");
   }
-  if (param_1->initialized == false) {
+  if (allocator->initialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x184,
                        ASSERT_TYPE_ASSERT,"(allocator->initialized)",
                        "%s\n\tXAnim node allocator not initialized, probably missing a call XAnim[AllocateAnd]InitMemory after XAnimInit"
                       );
   }
-  uVar8 = 0;
-  uVar5 = 0;
+  uVar7 = 0;
+  uVar4 = 0;
   local_508[0] = 0;
-  if (param_2 == 0x60) {
-    bVar2 = XAnimInfoPoolAllocator_Alloc(&param_1->animInfoPoolAllocator,local_508);
+  if (size == 0x60) {
+    bVar2 = XAnimInfoPoolAllocator_Alloc(&allocator->animInfoPoolAllocator,local_508);
     if (bVar2) {
-      *param_3 = local_508[0];
+      *outInfoID = local_508[0];
       return true;
     }
-    pcVar4 = "XAnimNodeAllocator_Alloc (%zd bytes): animInfoPool out of memory\n";
-    uVar5 = local_508[0];
+    fmt = "XAnimNodeAllocator_Alloc (%zd bytes): animInfoPool out of memory\n";
+    uVar4 = local_508[0];
   }
   else {
-    pvVar3 = BucketAllocator_Alloc(param_2,&(param_1->bucketAllocator).bucketAllocator);
+    pvVar3 = BucketAllocator_Alloc(size,&(allocator->bucketAllocator).bucketAllocator);
     if (pvVar3 != (void *)0x0) {
-      uVar6 = (uint)((int)pvVar3 - *(int *)&(param_1->bucketAllocator).memoryPool.pool) >> 5;
-      if (0xffff < uVar6) {
+      uVar5 = (uint)((int)pvVar3 - *(int *)&(allocator->bucketAllocator).memoryPool.pool) >> 5;
+      if (0xffff < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      piVar1 = &(param_1->bucketAllocator).numAllocatedNodes;
+      piVar1 = &(allocator->bucketAllocator).numAllocatedNodes;
       *piVar1 = *piVar1 + 1;
-      uVar5 = (ushort)uVar6;
-      if (-1 < (short)uVar5) {
-        *param_3 = uVar5 | 0x8000;
+      uVar4 = (ushort)uVar5;
+      if (-1 < (short)uVar4) {
+        *outInfoID = uVar4 | 0x8000;
         return true;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x198,
                          ASSERT_TYPE_ASSERT,"(!(nodeID & XANIM_INFO_ID_BUCKET_ALLOC_FLAG))","%s");
     }
-    pcVar4 = "XAnimNodeAllocator_Alloc (%zd bytes): bucket allocator out of memory\n";
+    fmt = "XAnimNodeAllocator_Alloc (%zd bytes): bucket allocator out of memory\n";
   }
-  Com_PrintError(0x13,pcVar4);
-  if (param_1 == (XAnimNodeAllocator *)0xfffffffffffffaf8) {
+  Com_PrintError(0x13,fmt);
+  if (allocator == (XAnimNodeAllocator *)0xfffffffffffffaf8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x108,
                        ASSERT_TYPE_ASSERT,"(allocator != 0)","%s");
   }
-  if (param_1 != (XAnimNodeAllocator *)0xfffffffffffffaf8) {
-    if (param_1 != (XAnimNodeAllocator *)0xfffffffffffffaf8) {
+  if (allocator != (XAnimNodeAllocator *)0xfffffffffffffaf8) {
+    if (allocator != (XAnimNodeAllocator *)0xfffffffffffffaf8) {
       Com_PrintError(0x13,"XAnimInfoPool: %zi nodes allocated, %zi free\n");
-      XAnimBucketAllocator_GetTreeCurrentMemUsage(&param_1->bucketAllocator);
-      XAnimBucketAllocator_GetTreeCurrentMemUsage(&param_1->bucketAllocator);
+      XAnimBucketAllocator_GetTreeCurrentMemUsage(&allocator->bucketAllocator);
+      XAnimBucketAllocator_GetTreeCurrentMemUsage(&allocator->bucketAllocator);
       Com_PrintError(0x13,"XAnimBucketAllocator: %zi nodes allocated, %zi free (%d free pools)\n");
-      BucketAllocator_GetStats(&(param_1->bucketAllocator).bucketAllocator,&local_4f8);
-      uVar6 = local_4f8.numPools;
+      BucketAllocator_GetStats(&(allocator->bucketAllocator).bucketAllocator,&local_4f8);
+      uVar5 = local_4f8.numPools;
       if (local_4f8.numPools != 0) {
         do {
-          if (local_4f8.poolStats[uVar8].numAllocatedBlocks != 0) {
+          if (local_4f8.poolStats[uVar7].numAllocatedBlocks != 0) {
             Com_PrintError(0x13,
                            "[%02d] BlockSize %d - FreeBlocks %d, AllocBlocks %d, SubPools %d, MemUsed %d\n"
                           );
-            uVar6 = local_4f8.numPools;
+            uVar5 = local_4f8.numPools;
           }
-          uVar7 = (int)uVar8 + 1;
-          uVar8 = (ulonglong)uVar7;
-        } while (uVar7 < uVar6);
+          uVar6 = (int)uVar7 + 1;
+          uVar7 = (ulonglong)uVar6;
+        } while (uVar6 < uVar5);
       }
-      *param_3 = uVar5;
+      *outInfoID = uVar4;
       return false;
     }
                     /* WARNING: Subroutine does not return */
@@ -541,18 +541,18 @@ bool __cdecl XAnimNodeAllocator_Alloc(XAnimNodeAllocator *param_1,ulong64 param_
 
 // 141977310  XAnimGetNodeMemoryAllocationSize  (xanim/xanim_memory.cpp:495)
 
-int __cdecl XAnimGetNodeMemoryAllocationSize(int param_1)
+int __cdecl XAnimGetNodeMemoryAllocationSize(int maxNodes)
 
 {
   int iVar1;
   
-  if (0xaaa9 < param_1) {
+  if (0xaaa9 < maxNodes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",499,
                        ASSERT_TYPE_ASSERT,"",
                        "XAnimGetMemoryAllocationSize: too many nodes (requested %d, max %d)");
   }
-  iVar1 = param_1 * 0x60;
+  iVar1 = maxNodes * 0x60;
   if (iVar1 < 0x2000) {
     iVar1 = 0x6000;
   }
@@ -575,23 +575,24 @@ int __cdecl XAnimGetNodeMemoryAllocationSize(int param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl XAnimAllocateAndInitMemory(HunkUser *param_1,int param_2)
+void __cdecl XAnimAllocateAndInitMemory(HunkUser *hunkUser,int sizeInBytes)
 
 {
-  void *pvVar1;
+  void *memoryBlock;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x204,
                        ASSERT_TYPE_ASSERT,"(hunkUser != 0)","%s");
   }
-  pvVar1 = Mem_HunkUser_AllocInternal(param_1,(longlong)param_2,0x20,"XAnimAllocateAndInitMemory");
-  if (pvVar1 == (void *)0x0) {
+  memoryBlock = Mem_HunkUser_AllocInternal
+                          (hunkUser,(longlong)sizeInBytes,0x20,"XAnimAllocateAndInitMemory");
+  if (memoryBlock == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x20d,
                        ASSERT_TYPE_ASSERT,"(memory != 0)","%s");
   }
-  XAnimNodeAllocator_Init(&s_xanimNodeAllocator,pvVar1,param_2);
+  XAnimNodeAllocator_Init(&s_xanimNodeAllocator,memoryBlock,sizeInBytes);
   g_xanimMemoryGlobals.bucketAllocatorMaxOffset =
        s_xanimNodeAllocator.bucketAllocator.memoryPool.poolSize;
   g_xanimMemoryGlobals.bucketAllocatorBasePointer =
@@ -617,15 +618,15 @@ void __cdecl XAnimAllocateAndInitMemory(HunkUser *param_1,int param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl XAnimInitMemory(uchar *param_1,int param_2)
+void __cdecl XAnimInitMemory(uchar *memory,int sizeInBytes)
 
 {
-  if (param_1 == (uchar *)0x0) {
+  if (memory == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x20d,
                        ASSERT_TYPE_ASSERT,"(memory != 0)","%s");
   }
-  XAnimNodeAllocator_Init(&s_xanimNodeAllocator,param_1,param_2);
+  XAnimNodeAllocator_Init(&s_xanimNodeAllocator,memory,sizeInBytes);
   g_xanimMemoryGlobals.bucketAllocatorMaxOffset =
        s_xanimNodeAllocator.bucketAllocator.memoryPool.poolSize;
   g_xanimMemoryGlobals.bucketAllocatorBasePointer =
@@ -659,17 +660,17 @@ void __cdecl XAnimShutdownMemory(void)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimAllocInfoMemory(ulong64 param_1,ushort *param_2)
+bool __cdecl XAnimAllocInfoMemory(ulong64 size,ushort *outInfoID)
 
 {
   bool bVar1;
   
-  if (param_2 == (ushort *)0x0) {
+  if (outInfoID == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x221,
                        ASSERT_TYPE_ASSERT,"(outInfoID != 0)","%s");
   }
-  bVar1 = XAnimNodeAllocator_Alloc(&s_xanimNodeAllocator,param_1,param_2);
+  bVar1 = XAnimNodeAllocator_Alloc(&s_xanimNodeAllocator,size,outInfoID);
   return bVar1;
 }
 
@@ -687,13 +688,13 @@ bool __cdecl XAnimAllocInfoMemory(ulong64 param_1,ushort *param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl XAnimFreeInfoMemory(ushort param_1)
+void __cdecl XAnimFreeInfoMemory(ushort infoIndex)
 
 {
   XAnimInfo *pXVar1;
   
   pXVar1 = s_xanimNodeAllocator.animInfoPoolAllocator.animInfoPool;
-  if (param_1 == 0) {
+  if (infoIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x228,
                        ASSERT_TYPE_ASSERT,"(infoIndex != 0)","%s");
@@ -703,27 +704,27 @@ void __cdecl XAnimFreeInfoMemory(ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x1c7,
                        ASSERT_TYPE_ASSERT,"(allocator->initialized)","%s");
   }
-  if (param_1 == 0) {
+  if (infoIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0x1c8,
                        ASSERT_TYPE_ASSERT,"(infoIndex)","%s");
   }
-  if (-1 < (short)param_1) {
+  if (-1 < (short)infoIndex) {
     if (s_xanimNodeAllocator.animInfoPoolAllocator.numAllocatedNodes < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.cpp",0xf7,
                          ASSERT_TYPE_ASSERT,"(allocator->numAllocatedNodes > 0)","%s");
     }
-    s_xanimNodeAllocator.animInfoPoolAllocator.animInfoPool[param_1].next =
+    s_xanimNodeAllocator.animInfoPoolAllocator.animInfoPool[infoIndex].next =
          (s_xanimNodeAllocator.animInfoPoolAllocator.animInfoPool)->next;
-    pXVar1[pXVar1->next].prev = param_1;
-    pXVar1->next = param_1;
+    pXVar1[pXVar1->next].prev = infoIndex;
+    pXVar1->next = infoIndex;
     s_xanimNodeAllocator.animInfoPoolAllocator.numAllocatedNodes =
          s_xanimNodeAllocator.animInfoPoolAllocator.numAllocatedNodes + -1;
     return;
   }
   BucketAllocator_Free
-            ((void *)((ulonglong)(param_1 & 0x7fff) * 0x20 +
+            ((void *)((ulonglong)(infoIndex & 0x7fff) * 0x20 +
                      (longlong)s_xanimNodeAllocator.bucketAllocator.memoryPool.pool),
              &s_xanimNodeAllocator.bucketAllocator.bucketAllocator);
   s_xanimNodeAllocator.bucketAllocator.numAllocatedNodes =
@@ -742,7 +743,7 @@ void __cdecl XAnimFreeInfoMemory(ushort param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-int __cdecl XAnimGetTreeMaxMemUsage(int *param_1,int *param_2)
+int __cdecl XAnimGetTreeMaxMemUsage(int *outAnimInfoMaxUsage,int *outCustomNodeMaxUsage)
 
 {
   int iVar1;
@@ -757,11 +758,11 @@ int __cdecl XAnimGetTreeMaxMemUsage(int *param_1,int *param_2)
     iVar1 = s_xanimNodeAllocator.bucketAllocator.memoryPool.poolSize + iVar2;
     uVar3 = s_xanimNodeAllocator.bucketAllocator.memoryPool.poolSize;
   }
-  if (param_1 != (int *)0x0) {
-    *param_1 = iVar2;
+  if (outAnimInfoMaxUsage != (int *)0x0) {
+    *outAnimInfoMaxUsage = iVar2;
   }
-  if (param_2 != (int *)0x0) {
-    *param_2 = uVar3;
+  if (outCustomNodeMaxUsage != (int *)0x0) {
+    *outCustomNodeMaxUsage = uVar3;
   }
   return iVar1;
 }
@@ -777,7 +778,7 @@ int __cdecl XAnimGetTreeMaxMemUsage(int *param_1,int *param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-int __cdecl XAnimGetTreeCurrentMemUsage(int *param_1,int *param_2)
+int __cdecl XAnimGetTreeCurrentMemUsage(int *outAnimInfoUsage,int *outCustomNodeUsage)
 
 {
   uint uVar1;
@@ -796,11 +797,11 @@ int __cdecl XAnimGetTreeCurrentMemUsage(int *param_1,int *param_2)
     uVar1 = BlockMemMan_GetFreeRemaining((BlockMemoryPool *)&s_xanimNodeAllocator);
     iVar2 = s_xanimNodeAllocator.bucketAllocator.memoryPool.poolSize - uVar1;
   }
-  if (param_1 != (int *)0x0) {
-    *param_1 = iVar4;
+  if (outAnimInfoUsage != (int *)0x0) {
+    *outAnimInfoUsage = iVar4;
   }
-  if (param_2 != (int *)0x0) {
-    *param_2 = iVar2;
+  if (outCustomNodeUsage != (int *)0x0) {
+    *outCustomNodeUsage = iVar2;
   }
   return iVar3;
 }
@@ -814,7 +815,7 @@ int __cdecl XAnimGetTreeCurrentMemUsage(int *param_1,int *param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-int __cdecl XAnimGetNumAllocatedAnimNodes(int *param_1,int *param_2)
+int __cdecl XAnimGetNumAllocatedAnimNodes(int *outNumAnimInfos,int *outNumCustomNodes)
 
 {
   int iVar1;
@@ -823,11 +824,11 @@ int __cdecl XAnimGetNumAllocatedAnimNodes(int *param_1,int *param_2)
   iVar2 = s_xanimNodeAllocator.bucketAllocator.numAllocatedNodes;
   iVar1 = s_xanimNodeAllocator.animInfoPoolAllocator.numAllocatedNodes +
           s_xanimNodeAllocator.bucketAllocator.numAllocatedNodes;
-  if (param_1 != (int *)0x0) {
-    *param_1 = s_xanimNodeAllocator.animInfoPoolAllocator.numAllocatedNodes;
+  if (outNumAnimInfos != (int *)0x0) {
+    *outNumAnimInfos = s_xanimNodeAllocator.animInfoPoolAllocator.numAllocatedNodes;
   }
-  if (param_2 != (int *)0x0) {
-    *param_2 = iVar2;
+  if (outNumCustomNodes != (int *)0x0) {
+    *outNumCustomNodes = iVar2;
   }
   return iVar1;
 }

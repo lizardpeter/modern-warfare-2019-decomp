@@ -29,21 +29,21 @@
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_IsCameraActive(int param_1)
+bool __cdecl G_IsCameraActive(int clientNum)
 
 {
-  gentity_s *pgVar1;
-  playerState_s *ppVar2;
+  gentity_s *entity;
+  playerState_s *ppVar1;
   
-  if ((uint)level.maxclients <= (uint)param_1) {
+  if ((uint)level.maxclients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_camera.cpp",10,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( level.maxclients )"
                        ,"clientNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
   }
-  pgVar1 = G_GetGEntity(param_1);
-  ppVar2 = G_GetEntityPlayerStateConst(pgVar1);
-  return ppVar2->cameraTypeIndex != 0;
+  entity = G_GetGEntity(clientNum);
+  ppVar1 = G_GetEntityPlayerStateConst(entity);
+  return ppVar1->cameraTypeIndex != 0;
 }
 
 
@@ -76,21 +76,21 @@ bool __cdecl G_IsCameraActive(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_IsCameraTransitionActive(int param_1)
+bool __cdecl G_IsCameraTransitionActive(int clientNum)
 
 {
-  gentity_s *pgVar1;
-  playerState_s *ppVar2;
+  gentity_s *entity;
+  playerState_s *ppVar1;
   
-  if ((uint)level.maxclients <= (uint)param_1) {
+  if ((uint)level.maxclients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_camera.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( level.maxclients )"
                        ,"clientNum doesn\'t index level.maxclients\n\t%i not in [0, %i)");
   }
-  pgVar1 = G_GetGEntity(param_1);
-  ppVar2 = G_GetEntityPlayerStateConst(pgVar1);
-  return (uint)level.time < ppVar2->cameraTransitionEnd;
+  entity = G_GetGEntity(clientNum);
+  ppVar1 = G_GetEntityPlayerStateConst(entity);
+  return (uint)level.time < ppVar1->cameraTransitionEnd;
 }
 
 

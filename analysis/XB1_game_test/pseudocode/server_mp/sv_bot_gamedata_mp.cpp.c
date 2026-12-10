@@ -15,18 +15,18 @@ void __cdecl SV_SetupMPBotData(void)
   bool bVar8;
   MPBotPlayerDataContainer *pMVar9;
   bool *pbVar10;
-  uint uVar11;
+  uint clientNum;
   
   bVar8 = Com_FrontEndScene_IsActive();
   if (!bVar8) {
     Com_Printf(0x2000f,"SV_SetupMPBotData: setting up bot data for MP bots.\n");
     bVar8 = BG_Bots_IsBotMatchMakingAllowedForPlaylist();
     if ((bVar8) && (bVar8 = BG_GameStateInfo_IsBotMatchMakingDataInitialized(), bVar8)) {
-      uVar11 = 0;
+      clientNum = 0;
       pbVar10 = &g_svMPBotData[0].sv_isInUse;
       do {
-        pMVar9 = BG_GameStateInfo_GetBotMember(uVar11);
-        uVar11 = uVar11 + 1;
+        pMVar9 = BG_GameStateInfo_GetBotMember(clientNum);
+        clientNum = clientNum + 1;
         uVar1 = *(undefined8 *)((pMVar9->botDisplayData).displayName + 8);
         uVar2 = *(undefined8 *)((pMVar9->botDisplayData).displayName + 0x10);
         uVar3 = *(undefined8 *)((pMVar9->botDisplayData).displayName + 0x18);
@@ -55,7 +55,7 @@ void __cdecl SV_SetupMPBotData(void)
         *(undefined8 *)(pbVar10 + -5) = *(undefined8 *)&(pMVar9->botPlayerData).aiTrueSkillRating;
         *(undefined2 *)pbVar10 = 0xff00;
         pbVar10 = pbVar10 + 0x58;
-      } while (uVar11 < 200);
+      } while (clientNum < 200);
     }
     return;
   }
@@ -87,46 +87,46 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl SV_AssignBotDataToTeam(int param_1)
+int __cdecl SV_AssignBotDataToTeam(int team)
 
 {
   bool bVar1;
-  PartyData *pPVar2;
-  bool *pbVar3;
-  uint uVar4;
-  uint uVar5;
+  PartyData *party;
+  bool *pbVar2;
+  uint uVar3;
+  uint clientNum;
   
-  pbVar3 = &g_svMPBotData[0].sv_isInUse;
-  uVar4 = 0xffffffff;
-  uVar5 = 0;
+  pbVar2 = &g_svMPBotData[0].sv_isInUse;
+  uVar3 = 0xffffffff;
+  clientNum = 0;
   do {
-    if ((((uint)pbVar3[-8] == param_1) && (*pbVar3 == false)) && (pbVar3[-1] != false)) {
-      pPVar2 = Lobby_GetPartyData();
-      bVar1 = Party_IsMemberPresent(pPVar2,uVar5);
+    if ((((uint)pbVar2[-8] == team) && (*pbVar2 == false)) && (pbVar2[-1] != false)) {
+      party = Lobby_GetPartyData();
+      bVar1 = Party_IsMemberPresent(party,clientNum);
       if (!bVar1) {
-        g_svMPBotData[(int)uVar5].sv_isInUse = true;
-        uVar4 = uVar5;
+        g_svMPBotData[(int)clientNum].sv_isInUse = true;
+        uVar3 = clientNum;
         break;
       }
     }
-    uVar5 = uVar5 + 1;
-    pbVar3 = pbVar3 + 0x58;
-  } while (uVar5 < 200);
+    clientNum = clientNum + 1;
+    pbVar2 = pbVar2 + 0x58;
+  } while (clientNum < 200);
   Com_Printf(0x2000f,"SV_AssignBotDataToTeam: Assigning bot data for index %d for team %d\n");
-  return uVar4;
+  return uVar3;
 }
 
 
 // 1415C2360  SV_ReleaseBotDataForClientIndex  (server_mp/sv_bot_gamedata_mp.cpp:68)
 // global ms_clientCount 14e91ace0 HighGlobal uint (4)
 
-void __cdecl SV_ReleaseBotDataForClientIndex(int param_1)
+void __cdecl SV_ReleaseBotDataForClientIndex(int clientIndex)
 
 {
   char *pcVar1;
   uint uVar2;
   
-  if (SvClient::ms_clientCount <= (uint)param_1) {
+  if (SvClient::ms_clientCount <= (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_gamedata_mp.cpp",
                        0x45,ASSERT_TYPE_ASSERT,
@@ -138,7 +138,7 @@ void __cdecl SV_ReleaseBotDataForClientIndex(int param_1)
             );
   uVar2 = 0;
   pcVar1 = &g_svMPBotData[0].sv_clientIndex;
-  while (((bool)pcVar1[-1] == false || (*pcVar1 != param_1))) {
+  while (((bool)pcVar1[-1] == false || (*pcVar1 != clientIndex))) {
     uVar2 = uVar2 + 1;
     pcVar1 = pcVar1 + 0x58;
     if (199 < uVar2) {
@@ -168,10 +168,10 @@ void __cdecl SV_ReleaseBotDataForClientIndex(int param_1)
 
 // 1415C2250  SV_ReleaseBotData  (server_mp/sv_bot_gamedata_mp.cpp:84)
 
-void __cdecl SV_ReleaseBotData(int param_1)
+void __cdecl SV_ReleaseBotData(int botDataIndex)
 
 {
-  if (199 < (uint)param_1) {
+  if (199 < (uint)botDataIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_gamedata_mp.cpp",
                        0x55,ASSERT_TYPE_ASSERT,
@@ -180,21 +180,21 @@ void __cdecl SV_ReleaseBotData(int param_1)
                        "botDataIndex doesn\'t index ARRAY_COUNT( g_svMPBotData )\n\t%i not in [0, %i)"
                       );
   }
-  if (g_svMPBotData[param_1].sv_isInUse == false) {
+  if (g_svMPBotData[botDataIndex].sv_isInUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_gamedata_mp.cpp",
                        0x56,ASSERT_TYPE_ASSERT,"( g_svMPBotData[botDataIndex].sv_isInUse )","%s");
   }
   Com_Printf(0x2000f,"SV_ReleaseBotData: Releasing bot data for index %d team %d.\n");
-  g_svMPBotData[param_1].sv_isInUse = false;
-  g_svMPBotData[param_1].sv_clientIndex = -1;
+  g_svMPBotData[botDataIndex].sv_isInUse = false;
+  g_svMPBotData[botDataIndex].sv_clientIndex = -1;
   return;
 }
 
 
 // 1415C2520  SV_SaveBotMatchMakingData  (server_mp/sv_bot_gamedata_mp.cpp:95)
 
-void __cdecl SV_SaveBotMatchMakingData(MemoryFile *param_1)
+void __cdecl SV_SaveBotMatchMakingData(MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -211,33 +211,33 @@ void __cdecl SV_SaveBotMatchMakingData(MemoryFile *param_1)
   bVar1 = BG_Bots_IsBotMatchMakingAllowedForPlaylist();
   if (bVar1) {
     local_res10[0] = 1;
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
     bVar1 = BG_GameStateInfo_IsBotMatchMakingDataInitialized();
     if (bVar1) {
       local_res10[0] = 1;
-      MemFile_WriteData(param_1,1,local_res10);
-      MemFile_WriteData(param_1,0x44c0,g_svMPBotData);
+      MemFile_WriteData(memFile,1,local_res10);
+      MemFile_WriteData(memFile,0x44c0,g_svMPBotData);
       return;
     }
   }
   local_res10[0] = 0;
-  MemFile_WriteData(param_1,1,local_res10);
+  MemFile_WriteData(memFile,1,local_res10);
   return;
 }
 
 
 // 1415C21E0  SV_LoadBotMatchMakingData  (server_mp/sv_bot_gamedata_mp.cpp:122)
 
-void __cdecl SV_LoadBotMatchMakingData(MemoryFile *param_1)
+void __cdecl SV_LoadBotMatchMakingData(MemoryFile *memFile)
 
 {
   char local_res10 [24];
   
-  MemFile_ReadData(param_1,1,local_res10);
+  MemFile_ReadData(memFile,1,local_res10);
   if (local_res10[0] != '\0') {
-    MemFile_ReadData(param_1,1,local_res10);
+    MemFile_ReadData(memFile,1,local_res10);
     if (local_res10[0] != '\0') {
-      MemFile_ReadData(param_1,0x44c0,g_svMPBotData);
+      MemFile_ReadData(memFile,0x44c0,g_svMPBotData);
       return;
     }
   }

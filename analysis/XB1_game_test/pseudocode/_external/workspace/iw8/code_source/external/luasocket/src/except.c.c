@@ -2,32 +2,32 @@
 
 // 1438A3EA0  finalize  (<external>/workspace/iw8/code_source/external/luasocket/src/except.c:49)
 
-int __cdecl finalize(lua_State *param_1)
+int __cdecl finalize(lua_State *L)
 
 {
   int iVar1;
   
-  iVar1 = lua_toboolean(param_1,1);
+  iVar1 = lua_toboolean(L,1);
   if (iVar1 == 0) {
-    lua_pushvalue(param_1,-0x2714);
-    lua_call(param_1,0,0);
-    lua_settop(param_1,2);
-    lua_createtable(param_1,1,0);
-    lua_pushvalue(param_1,-2);
-    lua_rawseti(param_1,-2,1);
-    lua_pushvalue(param_1,-0x2713);
-    lua_setmetatable(param_1,-2);
+    lua_pushvalue(L,-0x2714);
+    lua_call(L,0,0);
+    lua_settop(L,2);
+    lua_createtable(L,1,0);
+    lua_pushvalue(L,-2);
+    lua_rawseti(L,-2,1);
+    lua_pushvalue(L,-0x2713);
+    lua_setmetatable(L,-2);
                     /* WARNING: Subroutine does not return */
-    lua_error(param_1);
+    lua_error(L);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
   return iVar1;
 }
 
 
 // 1438A3E20  do_nothing  (<external>/workspace/iw8/code_source/external/luasocket/src/except.c:60)
 
-int __cdecl do_nothing(lua_State *param_1)
+int __cdecl do_nothing(lua_State *L)
 
 {
   return 0;
@@ -36,90 +36,90 @@ int __cdecl do_nothing(lua_State *param_1)
 
 // 1438A3D90  global_newtry  (<external>/workspace/iw8/code_source/external/luasocket/src/except.c:65)
 
-int __cdecl global_newtry(lua_State *param_1)
+int __cdecl global_newtry(lua_State *L)
 
 {
   int iVar1;
   
-  lua_settop(param_1,1);
-  iVar1 = lua_type(param_1,1);
+  lua_settop(L,1);
+  iVar1 = lua_type(L,1);
   if (iVar1 == 0) {
-    lua_pushcclosure(param_1,do_nothing,0);
+    lua_pushcclosure(L,do_nothing,0);
   }
-  lua_pushvalue(param_1,-0x2713);
-  lua_insert(param_1,-2);
-  lua_pushcclosure(param_1,finalize,2);
+  lua_pushvalue(L,-0x2713);
+  lua_insert(L,-2);
+  lua_pushcclosure(L,finalize,2);
   return 1;
 }
 
 
 // 1438A3FD0  protected_finish  (<external>/workspace/iw8/code_source/external/luasocket/src/except.c:90)
 
-int __cdecl protected_finish(lua_State *param_1,int param_2,int param_3)
+int __cdecl protected_finish(lua_State *L,int status,int ctx)
 
 {
   int iVar1;
   
-  if ((uint)param_2 < 2) {
-    iVar1 = lua_gettop(param_1);
+  if ((uint)status < 2) {
+    iVar1 = lua_gettop(L);
     return iVar1;
   }
-  iVar1 = lua_type(param_1,-1);
+  iVar1 = lua_type(L,-1);
   if (iVar1 == 5) {
-    iVar1 = lua_getmetatable(param_1,-1);
+    iVar1 = lua_getmetatable(L,-1);
     if (iVar1 != 0) {
-      iVar1 = lua_rawequal(param_1,-1,-0x2713);
-      lua_settop(param_1,-2);
+      iVar1 = lua_rawequal(L,-1,-0x2713);
+      lua_settop(L,-2);
       if (iVar1 != 0) {
-        lua_pushnil(param_1);
-        lua_rawgeti(param_1,-2,1);
+        lua_pushnil(L);
+        lua_rawgeti(L,-2,1);
         return 2;
       }
     }
   }
                     /* WARNING: Subroutine does not return */
-  lua_error(param_1);
+  lua_error(L);
 }
 
 
 // 1438A3F70  protected_  (<external>/workspace/iw8/code_source/external/luasocket/src/except.c:108)
 
-int __cdecl protected_(lua_State *param_1)
+int __cdecl protected_(lua_State *L)
 
 {
   int iVar1;
   
-  lua_pushvalue(param_1,-0x2714);
-  lua_insert(param_1,1);
-  iVar1 = lua_gettop(param_1);
-  iVar1 = lua_pcall(param_1,iVar1 + -1,-1,0);
-  iVar1 = protected_finish(param_1,iVar1,0);
+  lua_pushvalue(L,-0x2714);
+  lua_insert(L,1);
+  iVar1 = lua_gettop(L);
+  iVar1 = lua_pcall(L,iVar1 + -1,-1,0);
+  iVar1 = protected_finish(L,iVar1,0);
   return iVar1;
 }
 
 
 // 1438A3D30  global_protect  (<external>/workspace/iw8/code_source/external/luasocket/src/except.c:116)
 
-int __cdecl global_protect(lua_State *param_1)
+int __cdecl global_protect(lua_State *L)
 
 {
-  lua_settop(param_1,1);
-  lua_pushvalue(param_1,-0x2713);
-  lua_insert(param_1,1);
-  lua_pushcclosure(param_1,protected_,2);
+  lua_settop(L,1);
+  lua_pushvalue(L,-0x2713);
+  lua_insert(L,1);
+  lua_pushcclosure(L,protected_,2);
   return 1;
 }
 
 
 // 1438A3E30  except_open  (<external>/workspace/iw8/code_source/external/luasocket/src/except.c:127)
 
-int __cdecl except_open(lua_State *param_1)
+int __cdecl except_open(lua_State *L)
 
 {
-  lua_createtable(param_1,0,0);
-  lua_pushboolean(param_1,0);
-  lua_setfield(param_1,-2,"__metatable");
-  luaL_setfuncs(param_1,func,1);
+  lua_createtable(L,0,0);
+  lua_pushboolean(L,0);
+  lua_setfield(L,-2,"__metatable");
+  luaL_setfuncs(L,func,1);
   return 0;
 }
 

@@ -2,48 +2,45 @@
 
 // 1436AA110  encode32bits  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:16)
 
-bool __cdecl
-bdProtobufHelper::encode32bits(bdStructSerializationOutputStream *param_1,float param_2)
+bool __cdecl bdProtobufHelper::encode32bits(bdStructSerializationOutputStream *stream,float value)
 
 {
   uint uVar1;
   float local_res10 [6];
   
-  local_res10[0] = param_2;
-  uVar1 = bdStructSerializationOutputStream::write(param_1,local_res10,4);
+  local_res10[0] = value;
+  uVar1 = bdStructSerializationOutputStream::write(stream,local_res10,4);
   return uVar1 == 4;
 }
 
 
 // 1436AA140  encode64bits  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:23)
 
-bool __cdecl
-bdProtobufHelper::encode64bits(bdStructSerializationOutputStream *param_1,double param_2)
+bool __cdecl bdProtobufHelper::encode64bits(bdStructSerializationOutputStream *stream,double value)
 
 {
   uint uVar1;
   double local_res10 [3];
   
-  local_res10[0] = param_2;
-  uVar1 = bdStructSerializationOutputStream::write(param_1,local_res10,8);
+  local_res10[0] = value;
+  uVar1 = bdStructSerializationOutputStream::write(stream,local_res10,8);
   return uVar1 == 8;
 }
 
 
 // 1436AA200  encodeVarInt  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:30)
 
-bool __cdecl
-bdProtobufHelper::encodeVarInt(bdStructSerializationOutputStream *param_1,long64 param_2)
+bool __cdecl bdProtobufHelper::encodeVarInt(bdStructSerializationOutputStream *stream,long64 value)
 
 {
   bool bVar1;
-  ulonglong uVar2;
+  ulonglong value_00;
   
-  uVar2 = param_2 * 2;
-  if (param_2 < 0) {
-    uVar2 = ~uVar2;
+  value_00 = value * 2;
+  if (value < 0) {
+    value_00 = ~value_00;
   }
-  bVar1 = encodeVarInt(param_1,uVar2);
+  bVar1 = encodeVarInt(stream,value_00);
   return bVar1;
 }
 
@@ -53,37 +50,36 @@ bdProtobufHelper::encodeVarInt(bdStructSerializationOutputStream *param_1,long64
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl
-bdProtobufHelper::encodeVarInt(bdStructSerializationOutputStream *param_1,ulong64 param_2)
+bool __cdecl bdProtobufHelper::encodeVarInt(bdStructSerializationOutputStream *stream,ulong64 value)
 
 {
   uint uVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  bool bVar4;
+  uint byteCount;
+  ulonglong uVar2;
+  bool bVar3;
   undefined1 auStack_48 [32];
   byte local_28 [16];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  uVar3 = 0;
-  if (param_2 == 0) {
+  uVar2 = 0;
+  if (value == 0) {
     local_28[0] = 0;
-    uVar2 = 1;
+    byteCount = 1;
   }
   else {
     do {
-      if (9 < (uint)uVar3) break;
-      local_28[uVar3] = (byte)param_2 | 0x80;
-      uVar3 = (ulonglong)((uint)uVar3 + 1);
-      bVar4 = 0x7f < param_2;
-      param_2 = param_2 >> 7;
-    } while (bVar4);
-    uVar2 = (uint)uVar3;
-    local_28[uVar2 - 1] = local_28[uVar2 - 1] & 0x7f;
+      if (9 < (uint)uVar2) break;
+      local_28[uVar2] = (byte)value | 0x80;
+      uVar2 = (ulonglong)((uint)uVar2 + 1);
+      bVar3 = 0x7f < value;
+      value = value >> 7;
+    } while (bVar3);
+    byteCount = (uint)uVar2;
+    local_28[byteCount - 1] = local_28[byteCount - 1] & 0x7f;
   }
-  uVar1 = bdStructSerializationOutputStream::write(param_1,local_28,uVar2);
-  return uVar1 == uVar2;
+  uVar1 = bdStructSerializationOutputStream::write(stream,local_28,byteCount);
+  return uVar1 == byteCount;
 }
 
 
@@ -94,7 +90,8 @@ bdProtobufHelper::encodeVarInt(bdStructSerializationOutputStream *param_1,ulong6
 
 bool __cdecl
 bdProtobufHelper::encodeVarIntAtPosition
-          (bdStructSerializationOutputStream *param_1,ulong64 param_2,uchar *param_3,uint param_4)
+          (bdStructSerializationOutputStream *stream,ulong64 value,uchar *position,
+          uint availableSize)
 
 {
   int *piVar1;
@@ -102,10 +99,10 @@ bdProtobufHelper::encodeVarIntAtPosition
   undefined8 *puVar3;
   undefined8 uVar4;
   bool bVar5;
-  bool bVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  bool bVar9;
+  bool expr;
+  uint uVar6;
+  ulonglong uVar7;
+  bool bVar8;
   undefined1 auStackY_c8 [32];
   undefined8 *local_80;
   undefined8 *local_78;
@@ -113,20 +110,20 @@ bdProtobufHelper::encodeVarIntAtPosition
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  uVar8 = 0;
-  puVar3 = (undefined8 *)param_1->_padding_;
-  if (param_3 == (uchar *)0x0) {
+  uVar7 = 0;
+  puVar3 = (undefined8 *)stream->_padding_;
+  if (position == (uchar *)0x0) {
     if (puVar3 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(puVar3 + 1) = *(int *)(puVar3 + 1) + 1;
       UNLOCK();
     }
     bVar5 = true;
-    bVar9 = false;
+    bVar8 = false;
     local_78 = puVar3;
     if (puVar3 != (undefined8 *)0x0) {
 LAB_1436aa357:
-      bVar6 = false;
+      expr = false;
       goto LAB_1436aa359;
     }
   }
@@ -137,19 +134,19 @@ LAB_1436aa357:
       UNLOCK();
     }
     bVar5 = false;
-    bVar9 = true;
+    bVar8 = true;
     local_80 = puVar3;
     if (puVar3 == (undefined8 *)0x0) goto LAB_1436aa357;
   }
-  bVar6 = true;
+  expr = true;
 LAB_1436aa359:
-  bdHandleAssert(bVar6,
+  bdHandleAssert(expr,
                  "(position == BD_NULL && stream.getBuffer() == BD_NULL) || (position != BD_NULL && stream.getBuffer() != BD_NULL)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdprotobufhelper.cpp"
                  ,"bdProtobufHelper::encodeVarIntAtPosition",0x36,
                  "If position is NULL stream.getBuffer() must be NULL and vice versa");
-  if ((bVar9) && (local_80 != (undefined8 *)0x0)) {
+  if ((bVar8) && (local_80 != (undefined8 *)0x0)) {
     LOCK();
     piVar1 = (int *)(local_80 + 1);
     iVar2 = *piVar1;
@@ -169,38 +166,39 @@ LAB_1436aa359:
       (**(code **)*local_78)(local_78,1);
     }
   }
-  memset(local_50,0x80,(ulonglong)param_4);
-  if (param_2 == 0) {
+  memset(local_50,0x80,(ulonglong)availableSize);
+  if (value == 0) {
     local_50[0] = 0;
-    uVar7 = 1;
+    uVar6 = 1;
   }
   else {
     do {
-      if (9 < (uint)uVar8) break;
-      local_50[uVar8] = (byte)param_2 | 0x80;
-      uVar8 = (ulonglong)((uint)uVar8 + 1);
-      bVar9 = 0x7f < param_2;
-      param_2 = param_2 >> 7;
-    } while (bVar9);
-    uVar7 = (uint)uVar8;
-    local_50[uVar7 - 1] = local_50[uVar7 - 1] & 0x7f;
+      if (9 < (uint)uVar7) break;
+      local_50[uVar7] = (byte)value | 0x80;
+      uVar7 = (ulonglong)((uint)uVar7 + 1);
+      bVar8 = 0x7f < value;
+      value = value >> 7;
+    } while (bVar8);
+    uVar6 = (uint)uVar7;
+    local_50[uVar6 - 1] = local_50[uVar6 - 1] & 0x7f;
   }
-  local_50[uVar7 - 1] = local_50[uVar7 - 1] | 0x80;
-  local_50[param_4 - 1] = local_50[param_4 - 1] & 0x7f;
-  if (param_4 < uVar7) {
+  local_50[uVar6 - 1] = local_50[uVar6 - 1] | 0x80;
+  local_50[availableSize - 1] = local_50[availableSize - 1] & 0x7f;
+  if (availableSize < uVar6) {
     bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/protobufhelper",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdprotobufhelper.cpp"
                  ,"bdProtobufHelper::encodeVarIntAtPosition",0x41,
                  "Could not insert VarInt at position: availableSize is lower than byteCount");
   }
-  puVar3 = (undefined8 *)param_1->_padding_;
+  puVar3 = (undefined8 *)stream->_padding_;
   if (puVar3 == (undefined8 *)0x0) {
-    if ((param_4 < uVar7) ||
-       (uVar7 = bdStructSerializationOutputStream::write(param_1,local_50,param_4), uVar7 == 0)) {
-      bVar9 = false;
+    if ((availableSize < uVar6) ||
+       (uVar6 = bdStructSerializationOutputStream::write(stream,local_50,availableSize), uVar6 == 0)
+       ) {
+      bVar8 = false;
     }
     else {
-      bVar9 = true;
+      bVar8 = true;
     }
   }
   else {
@@ -215,7 +213,7 @@ LAB_1436aa359:
     if (iVar2 == 1) {
       (**(code **)*puVar3)(puVar3,1);
     }
-    puVar3 = (undefined8 *)param_1->_padding_;
+    puVar3 = (undefined8 *)stream->_padding_;
     if (puVar3 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(puVar3 + 1) = *(int *)(puVar3 + 1) + 1;
@@ -232,13 +230,13 @@ LAB_1436aa359:
         (**(code **)*puVar3)(puVar3,1);
       }
     }
-    puVar3 = (undefined8 *)param_1->_padding_;
+    puVar3 = (undefined8 *)stream->_padding_;
     if (puVar3 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(puVar3 + 1) = *(int *)(puVar3 + 1) + 1;
       UNLOCK();
     }
-    puVar3[5] = param_3;
+    puVar3[5] = position;
     if (puVar3 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(puVar3 + 1);
@@ -249,14 +247,15 @@ LAB_1436aa359:
         (**(code **)*puVar3)(puVar3,1);
       }
     }
-    if ((param_4 < uVar7) ||
-       (uVar7 = bdStructSerializationOutputStream::write(param_1,local_50,param_4), uVar7 == 0)) {
-      bVar9 = false;
+    if ((availableSize < uVar6) ||
+       (uVar6 = bdStructSerializationOutputStream::write(stream,local_50,availableSize), uVar6 == 0)
+       ) {
+      bVar8 = false;
     }
     else {
-      bVar9 = true;
+      bVar8 = true;
     }
-    puVar3 = (undefined8 *)param_1->_padding_;
+    puVar3 = (undefined8 *)stream->_padding_;
     if (puVar3 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(puVar3 + 1) = *(int *)(puVar3 + 1) + 1;
@@ -274,31 +273,31 @@ LAB_1436aa359:
       }
     }
   }
-  return bVar9;
+  return bVar8;
 }
 
 
 // 1436AA6E0  fillVarIntBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:86)
 
-uint __cdecl bdProtobufHelper::fillVarIntBuffer(ulong64 param_1,uchar *param_2)
+uint __cdecl bdProtobufHelper::fillVarIntBuffer(ulong64 value,uchar *buf)
 
 {
   ulonglong uVar1;
   bool bVar2;
   
   uVar1 = 0;
-  if (param_1 == 0) {
-    *param_2 = '\0';
+  if (value == 0) {
+    *buf = '\0';
     return 1;
   }
   do {
     if (9 < (uint)uVar1) break;
-    param_2[uVar1] = (byte)param_1 | 0x80;
+    buf[uVar1] = (byte)value | 0x80;
     uVar1 = (ulonglong)((uint)uVar1 + 1);
-    bVar2 = 0x7f < param_1;
-    param_1 = param_1 >> 7;
+    bVar2 = 0x7f < value;
+    value = value >> 7;
   } while (bVar2);
-  param_2[(uint)uVar1 - 1] = param_2[(uint)uVar1 - 1] & 0x7f;
+  buf[(uint)uVar1 - 1] = buf[(uint)uVar1 - 1] & 0x7f;
   return (uint)uVar1;
 }
 
@@ -306,76 +305,71 @@ uint __cdecl bdProtobufHelper::fillVarIntBuffer(ulong64 param_1,uchar *param_2)
 // 1436AA170  encodeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:109)
 
 bool __cdecl
-bdProtobufHelper::encodeString
-          (bdStructSerializationOutputStream *param_1,void *param_2,uint param_3)
+bdProtobufHelper::encodeString(bdStructSerializationOutputStream *stream,void *value,uint len)
 
 {
   bool bVar1;
   uint uVar2;
   
-  bVar1 = encodeVarInt(param_1,(ulonglong)param_3);
+  bVar1 = encodeVarInt(stream,(ulonglong)len);
   if (!bVar1) {
     return false;
   }
-  uVar2 = bdStructSerializationOutputStream::write(param_1,param_2,param_3);
-  return uVar2 == param_3;
+  uVar2 = bdStructSerializationOutputStream::write(stream,value,len);
+  return uVar2 == len;
 }
 
 
 // 1436AA1E0  encodeTag  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:120)
 
 bool __cdecl
-bdProtobufHelper::encodeTag
-          (bdStructSerializationOutputStream *param_1,uint param_2,eWireType param_3)
+bdProtobufHelper::encodeTag(bdStructSerializationOutputStream *stream,uint tagId,eWireType wireType)
 
 {
   bool bVar1;
   
-  bVar1 = encodeVarInt(param_1,(ulonglong)param_2 << 3 | (longlong)(int)param_3);
+  bVar1 = encodeVarInt(stream,(ulonglong)tagId << 3 | (longlong)(int)wireType);
   return bVar1;
 }
 
 
 // 1436A9C60  decode32bits  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:127)
 
-bool __cdecl
-bdProtobufHelper::decode32bits(bdStructSerializationInputStream *param_1,float *param_2)
+bool __cdecl bdProtobufHelper::decode32bits(bdStructSerializationInputStream *stream,float *value)
 
 {
   uint uVar1;
   float local_res18 [4];
   
-  uVar1 = bdStructSerializationInputStream::read(param_1,local_res18,4);
+  uVar1 = bdStructSerializationInputStream::read(stream,local_res18,4);
   if (uVar1 != 4) {
     return false;
   }
-  *param_2 = local_res18[0];
+  *value = local_res18[0];
   return true;
 }
 
 
 // 1436A9CB0  decode64bits  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:138)
 
-bool __cdecl
-bdProtobufHelper::decode64bits(bdStructSerializationInputStream *param_1,double *param_2)
+bool __cdecl bdProtobufHelper::decode64bits(bdStructSerializationInputStream *stream,double *value)
 
 {
   uint uVar1;
   double local_res18 [2];
   
-  uVar1 = bdStructSerializationInputStream::read(param_1,local_res18,8);
+  uVar1 = bdStructSerializationInputStream::read(stream,local_res18,8);
   if (uVar1 != 8) {
     return false;
   }
-  *param_2 = local_res18[0];
+  *value = local_res18[0];
   return true;
 }
 
 
 // 1436A9FC0  decodeVarInt  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:149)
 
-bool __cdecl
-bdProtobufHelper::decodeVarInt(bdStructSerializationInputStream *param_1,long64 *param_2)
+bool __cdecl bdProtobufHelper::decodeVarInt(bdStructSerializationInputStream *stream,long64 *value)
 
 {
   uint uVar1;
@@ -387,7 +381,7 @@ bdProtobufHelper::decodeVarInt(bdStructSerializationInputStream *param_1,long64 
   local_res18[0] = 0;
   uVar2 = uVar3;
   while (((uint)uVar2 < 0x40 &&
-         (uVar1 = bdStructSerializationInputStream::read(param_1,local_res18,1), uVar1 == 1))) {
+         (uVar1 = bdStructSerializationInputStream::read(stream,local_res18,1), uVar1 == 1))) {
     uVar3 = uVar3 | (ulonglong)(local_res18[0] & 0x7f) << ((byte)uVar2 & 0x3f);
     uVar2 = (ulonglong)((uint)uVar2 + 7);
     if (-1 < (char)local_res18[0]) {
@@ -395,7 +389,7 @@ bdProtobufHelper::decodeVarInt(bdStructSerializationInputStream *param_1,long64 
       if ((uVar3 & 1) != 0) {
         uVar2 = ~uVar2;
       }
-      *param_2 = uVar2;
+      *value = uVar2;
       return true;
     }
   }
@@ -405,8 +399,7 @@ bdProtobufHelper::decodeVarInt(bdStructSerializationInputStream *param_1,long64 
 
 // 1436AA070  decodeVarInt  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:168)
 
-bool __cdecl
-bdProtobufHelper::decodeVarInt(bdStructSerializationInputStream *param_1,ulong64 *param_2)
+bool __cdecl bdProtobufHelper::decodeVarInt(bdStructSerializationInputStream *stream,ulong64 *value)
 
 {
   uint uVar1;
@@ -418,11 +411,11 @@ bdProtobufHelper::decodeVarInt(bdStructSerializationInputStream *param_1,ulong64
   local_res18[0] = 0;
   uVar2 = uVar3;
   while (((uint)uVar2 < 0x40 &&
-         (uVar1 = bdStructSerializationInputStream::read(param_1,local_res18,1), uVar1 == 1))) {
+         (uVar1 = bdStructSerializationInputStream::read(stream,local_res18,1), uVar1 == 1))) {
     uVar3 = uVar3 | (ulonglong)(local_res18[0] & 0x7f) << ((byte)uVar2 & 0x3f);
     uVar2 = (ulonglong)((uint)uVar2 + 7);
     if (-1 < (char)local_res18[0]) {
-      *param_2 = uVar3;
+      *value = uVar3;
       return true;
     }
   }
@@ -433,37 +426,36 @@ bdProtobufHelper::decodeVarInt(bdStructSerializationInputStream *param_1,ulong64
 // 1436A9D00  decodeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:193)
 
 bool __cdecl
-bdProtobufHelper::decodeString
-          (bdStructSerializationInputStream *param_1,void *param_2,uint *param_3)
+bdProtobufHelper::decodeString(bdStructSerializationInputStream *stream,void *value,uint *len)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   ulonglong uVar4;
-  ulong64 uVar5;
+  ulong64 byteCount;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   byte local_res20 [8];
   
-  uVar7 = 0;
+  uVar6 = 0;
   local_res20[0] = 0;
-  uVar4 = uVar7;
-  uVar6 = uVar7;
+  uVar4 = uVar6;
+  uVar5 = uVar6;
   while (((uint)uVar4 < 0x40 &&
-         (uVar2 = bdStructSerializationInputStream::read(param_1,local_res20,1), uVar2 == 1))) {
-    uVar6 = uVar6 | (ulonglong)(local_res20[0] & 0x7f) << ((byte)uVar4 & 0x3f);
+         (uVar2 = bdStructSerializationInputStream::read(stream,local_res20,1), uVar2 == 1))) {
+    uVar5 = uVar5 | (ulonglong)(local_res20[0] & 0x7f) << ((byte)uVar4 & 0x3f);
     uVar4 = (ulonglong)((uint)uVar4 + 7);
     if (-1 < (char)local_res20[0]) {
-      uVar2 = *param_3;
-      uVar5 = uVar6 - uVar2;
-      if (uVar6 <= uVar2) {
-        uVar2 = (uint)uVar6;
-        uVar5 = uVar7;
+      uVar2 = *len;
+      byteCount = uVar5 - uVar2;
+      if (uVar5 <= uVar2) {
+        uVar2 = (uint)uVar5;
+        byteCount = uVar6;
       }
-      uVar3 = bdStructSerializationInputStream::read(param_1,param_2,uVar2);
-      if ((uVar3 == uVar2) && (bVar1 = skipBytes(param_1,uVar5), bVar1)) {
-        *param_3 = uVar2;
+      uVar3 = bdStructSerializationInputStream::read(stream,value,uVar2);
+      if ((uVar3 == uVar2) && (bVar1 = skipBytes(stream,byteCount), bVar1)) {
+        *len = uVar2;
       }
       return true;
     }
@@ -476,7 +468,7 @@ bdProtobufHelper::decodeString
 
 bool __cdecl
 bdProtobufHelper::decodeStringPointer
-          (bdStructSerializationInputStream *param_1,uchar **param_2,uint *param_3)
+          (bdStructSerializationInputStream *stream,uchar **blob,uint *len)
 
 {
   int *piVar1;
@@ -492,17 +484,17 @@ bdProtobufHelper::decodeStringPointer
   local_res20[0] = 0;
   uVar6 = uVar7;
   while (((uint)uVar6 < 0x40 &&
-         (uVar5 = bdStructSerializationInputStream::read(param_1,local_res20,1), uVar5 == 1))) {
+         (uVar5 = bdStructSerializationInputStream::read(stream,local_res20,1), uVar5 == 1))) {
     uVar7 = uVar7 | (ulonglong)(local_res20[0] & 0x7f) << ((byte)uVar6 & 0x3f);
     uVar6 = (ulonglong)((uint)uVar6 + 7);
     if (-1 < (char)local_res20[0]) {
-      puVar3 = *(undefined8 **)param_1;
+      puVar3 = *(undefined8 **)stream;
       if (puVar3 != (undefined8 *)0x0) {
         LOCK();
         *(int *)(puVar3 + 1) = *(int *)(puVar3 + 1) + 1;
         UNLOCK();
       }
-      *param_2 = (uchar *)puVar3[4];
+      *blob = (uchar *)puVar3[4];
       if (puVar3 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(puVar3 + 1);
@@ -513,9 +505,9 @@ bdProtobufHelper::decodeStringPointer
           (**(code **)*puVar3)(puVar3,1);
         }
       }
-      bVar4 = skipBytes(param_1,uVar7 & 0xffffffff);
+      bVar4 = skipBytes(stream,uVar7 & 0xffffffff);
       if (bVar4) {
-        *param_3 = (uint)uVar7;
+        *len = (uint)uVar7;
       }
       return true;
     }
@@ -526,33 +518,33 @@ bdProtobufHelper::decodeStringPointer
 
 // 1436AA730  skip  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:242)
 
-bool __cdecl bdProtobufHelper::skip(bdStructSerializationInputStream *param_1,eWireType param_2)
+bool __cdecl bdProtobufHelper::skip(bdStructSerializationInputStream *stream,eWireType wireType)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
+  ulonglong byteCount;
   byte local_res10 [8];
   
-  if (param_2 == WIRETYPE_VARINT) {
+  if (wireType == WIRETYPE_VARINT) {
     do {
-      uVar3 = bdStructSerializationInputStream::read(param_1,local_res10,1);
+      uVar3 = bdStructSerializationInputStream::read(stream,local_res10,1);
       if (uVar3 == 0) {
         return false;
       }
     } while ((local_res10[0] & 0x80) != 0);
     return true;
   }
-  if (param_2 == WIRETYPE_64BIT) {
+  if (wireType == WIRETYPE_64BIT) {
     uVar4 = 8;
     while( true ) {
       uVar3 = (uint)uVar4;
       if (0xffffffff < uVar4) {
         uVar3 = 0xffffffff;
       }
-      uVar2 = bdStructSerializationInputStream::read(param_1,(void *)0x0,uVar3);
+      uVar2 = bdStructSerializationInputStream::read(stream,(void *)0x0,uVar3);
       if (uVar2 == 0) break;
       uVar4 = uVar4 - uVar3;
       if (uVar4 == 0) {
@@ -561,34 +553,34 @@ bool __cdecl bdProtobufHelper::skip(bdStructSerializationInputStream *param_1,eW
     }
     return false;
   }
-  if (param_2 == WIRETYPE_STRING) {
-    uVar5 = 0;
+  if (wireType == WIRETYPE_STRING) {
+    byteCount = 0;
     local_res10[0] = 0;
-    uVar4 = uVar5;
+    uVar4 = byteCount;
     do {
       if (0x3f < (uint)uVar4) {
         return false;
       }
-      uVar3 = bdStructSerializationInputStream::read(param_1,local_res10,1);
+      uVar3 = bdStructSerializationInputStream::read(stream,local_res10,1);
       if (uVar3 != 1) {
         return false;
       }
-      uVar5 = uVar5 | (ulonglong)(local_res10[0] & 0x7f) << ((byte)uVar4 & 0x3f);
+      byteCount = byteCount | (ulonglong)(local_res10[0] & 0x7f) << ((byte)uVar4 & 0x3f);
       uVar4 = (ulonglong)((uint)uVar4 + 7);
     } while ((char)local_res10[0] < '\0');
-    bVar1 = skipBytes(param_1,uVar5);
+    bVar1 = skipBytes(stream,byteCount);
     if (!bVar1) {
       return false;
     }
   }
-  else if (param_2 == WIRETYPE_32BIT) {
+  else if (wireType == WIRETYPE_32BIT) {
     uVar4 = 4;
     while( true ) {
       uVar3 = (uint)uVar4;
       if (0xffffffff < uVar4) {
         uVar3 = 0xffffffff;
       }
-      uVar2 = bdStructSerializationInputStream::read(param_1,(void *)0x0,uVar3);
+      uVar2 = bdStructSerializationInputStream::read(stream,(void *)0x0,uVar3);
       if (uVar2 == 0) break;
       uVar4 = uVar4 - uVar3;
       if (uVar4 == 0) {
@@ -603,23 +595,23 @@ bool __cdecl bdProtobufHelper::skip(bdStructSerializationInputStream *param_1,eW
 
 // 1436AA8A0  skipBytes  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdprotobufhelper.cpp:298)
 
-bool __cdecl bdProtobufHelper::skipBytes(bdStructSerializationInputStream *param_1,ulong64 param_2)
+bool __cdecl bdProtobufHelper::skipBytes(bdStructSerializationInputStream *stream,ulong64 byteCount)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint byteCount_00;
   
   while( true ) {
-    if (param_2 == 0) {
+    if (byteCount == 0) {
       return true;
     }
-    uVar2 = (uint)param_2;
-    if (0xffffffff < param_2) {
-      uVar2 = 0xffffffff;
+    byteCount_00 = (uint)byteCount;
+    if (0xffffffff < byteCount) {
+      byteCount_00 = 0xffffffff;
     }
-    uVar1 = bdStructSerializationInputStream::read(param_1,(void *)0x0,uVar2);
+    uVar1 = bdStructSerializationInputStream::read(stream,(void *)0x0,byteCount_00);
     if (uVar1 == 0) break;
-    param_2 = param_2 - uVar2;
+    byteCount = byteCount - byteCount_00;
   }
   return false;
 }
@@ -629,7 +621,7 @@ bool __cdecl bdProtobufHelper::skipBytes(bdStructSerializationInputStream *param
 
 bool __cdecl
 bdProtobufHelper::decodeTag
-          (bdStructSerializationInputStream *param_1,uint *param_2,eWireType *param_3)
+          (bdStructSerializationInputStream *stream,uint *tagId,eWireType *wireType)
 
 {
   uint uVar1;
@@ -641,12 +633,12 @@ bdProtobufHelper::decodeTag
   local_res20[0] = 0;
   uVar2 = uVar3;
   while (((uint)uVar2 < 0x40 &&
-         (uVar1 = bdStructSerializationInputStream::read(param_1,local_res20,1), uVar1 == 1))) {
+         (uVar1 = bdStructSerializationInputStream::read(stream,local_res20,1), uVar1 == 1))) {
     uVar3 = uVar3 | (ulonglong)(local_res20[0] & 0x7f) << ((byte)uVar2 & 0x3f);
     uVar2 = (ulonglong)((uint)uVar2 + 7);
     if (-1 < (char)local_res20[0]) {
-      *param_2 = (uint)(uVar3 >> 3);
-      *param_3 = (eWireType)uVar3 & 7;
+      *tagId = (uint)(uVar3 >> 3);
+      *wireType = (eWireType)uVar3 & 7;
       return true;
     }
   }

@@ -15,20 +15,20 @@ ClientPlatform __cdecl GetClientPlatform(void)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-char * __cdecl Com_GetMatchmakingStringForClientPlatform(ClientPlatform param_1)
+char * __cdecl Com_GetMatchmakingStringForClientPlatform(ClientPlatform clientPlatform)
 
 {
-  if (param_1 == PLATFORM_START) {
+  if (clientPlatform == PLATFORM_START) {
     return "steam";
   }
-  if (param_1 == PLATFORM_BATTLENET) {
+  if (clientPlatform == PLATFORM_BATTLENET) {
     return "bnet";
   }
-  if (param_1 == PLATFORM_XB3) {
+  if (clientPlatform == PLATFORM_XB3) {
     return "xb1";
   }
-  if (param_1 != PLATFORM_PS4) {
-    if (param_1 != PLATFORM_WEGAME) {
+  if (clientPlatform != PLATFORM_PS4) {
+    if (clientPlatform != PLATFORM_WEGAME) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_client_platform.cpp",
                          0x2f,ASSERT_TYPE_ASSERT,"",

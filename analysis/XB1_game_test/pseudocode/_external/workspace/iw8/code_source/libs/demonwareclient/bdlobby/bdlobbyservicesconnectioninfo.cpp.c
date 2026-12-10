@@ -4,13 +4,13 @@
 
 bdLobbyServicesConnectionInfo * __thiscall
 bdLobbyServicesConnectionInfo::bdLobbyServicesConnectionInfo
-          (bdLobbyServicesConnectionInfo *this,char *param_1,ushort param_2)
+          (bdLobbyServicesConnectionInfo *this,char *address,ushort port)
 
 {
-  this->m_address = param_1;
+  this->m_address = address;
   this->m_xlspServiceString = (char *)0x0;
   this->m_xlspServiceId = 0;
-  this->m_port = param_2;
+  this->m_port = port;
   return this;
 }
 
@@ -19,13 +19,14 @@ bdLobbyServicesConnectionInfo::bdLobbyServicesConnectionInfo
 
 bdLobbyServicesConnectionInfo * __thiscall
 bdLobbyServicesConnectionInfo::bdLobbyServicesConnectionInfo
-          (bdLobbyServicesConnectionInfo *this,uint param_1,ushort param_2,char *param_3)
+          (bdLobbyServicesConnectionInfo *this,uint xlspServiceId,ushort xlspPort,
+          char *xlspServiceString)
 
 {
   this->m_address = (char *)0x0;
-  this->m_xlspServiceString = param_3;
-  this->m_xlspServiceId = param_1;
-  this->m_port = param_2;
+  this->m_xlspServiceString = xlspServiceString;
+  this->m_xlspServiceId = xlspServiceId;
+  this->m_port = xlspPort;
   return this;
 }
 

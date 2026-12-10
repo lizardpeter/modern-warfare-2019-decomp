@@ -29,17 +29,18 @@ bdObjectStoreUploadInterceptor::~bdObjectStoreUploadInterceptor
 
 uint __thiscall
 bdObjectStoreUploadInterceptor::handleUpload
-          (bdObjectStoreUploadInterceptor *this,uchar *param_1,uint param_2,uint param_3)
+          (bdObjectStoreUploadInterceptor *this,uchar *uploadBuffer,uint bufferSize,
+          uint bytesUploaded)
 
 {
   uint uVar1;
   
-  uVar1 = (int)this->m_contentSize - param_3;
-  if (param_2 < uVar1) {
-    uVar1 = param_2;
+  uVar1 = (int)this->m_contentSize - bytesUploaded;
+  if (bufferSize < uVar1) {
+    uVar1 = bufferSize;
   }
   if (uVar1 != 0) {
-    memcpy(param_1,this->m_data + param_3,(ulonglong)uVar1);
+    memcpy(uploadBuffer,this->m_data + bytesUploaded,(ulonglong)uVar1);
     return uVar1;
   }
   return 0;
@@ -50,17 +51,18 @@ bdObjectStoreUploadInterceptor::handleUpload
 
 uint __thiscall
 bdObjectStoreUploadInterceptor::handleUpload
-          (bdObjectStoreUploadInterceptor *this,void *param_1,uint param_2,uint param_3)
+          (bdObjectStoreUploadInterceptor *this,void *uploadBuffer,uint bufferSize,
+          uint bytesUploaded)
 
 {
   uint uVar1;
   
-  uVar1 = (int)this->m_contentSize - param_3;
-  if (param_2 < uVar1) {
-    uVar1 = param_2;
+  uVar1 = (int)this->m_contentSize - bytesUploaded;
+  if (bufferSize < uVar1) {
+    uVar1 = bufferSize;
   }
   if (uVar1 != 0) {
-    memcpy(param_1,this->m_data + param_3,(ulonglong)uVar1);
+    memcpy(uploadBuffer,this->m_data + bytesUploaded,(ulonglong)uVar1);
     return uVar1;
   }
   return 0;
@@ -71,11 +73,11 @@ bdObjectStoreUploadInterceptor::handleUpload
 
 void __thiscall
 bdObjectStoreUploadInterceptor::setData
-          (bdObjectStoreUploadInterceptor *this,uchar *param_1,ulong64 param_2)
+          (bdObjectStoreUploadInterceptor *this,uchar *data,ulong64 contentSize)
 
 {
-  this->m_data = param_1;
-  this->m_contentSize = param_2;
+  this->m_data = data;
+  this->m_contentSize = contentSize;
   return;
 }
 

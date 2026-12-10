@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl sha512_compress(Hash_state *param_1,uchar *param_2)
+int __cdecl sha512_compress(Hash_state *md,uchar *buf)
 
 {
   longlong lVar1;
@@ -32,87 +32,87 @@ int __cdecl sha512_compress(Hash_state *param_1,uchar *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)local_2e8;
-  uVar10 = (param_1->sha512).state[2];
+  uVar10 = (md->sha512).state[2];
   lVar7 = 0x10;
-  uVar15 = (param_1->sha512).state[4];
-  uVar12 = (param_1->sha512).state[5];
-  uVar9 = (param_1->sha512).state[6];
-  uVar4 = (param_1->sha512).state[7];
-  uVar13 = *(ulonglong *)param_2;
-  uVar3 = *(ulonglong *)(param_2 + 0x70);
-  uVar17 = (param_1->sha512).state[0];
-  uVar6 = (param_1->sha512).state[1];
-  uVar19 = (param_1->sha512).state[3];
+  uVar15 = (md->sha512).state[4];
+  uVar12 = (md->sha512).state[5];
+  uVar9 = (md->sha512).state[6];
+  uVar4 = (md->sha512).state[7];
+  uVar13 = *(ulonglong *)buf;
+  uVar3 = *(ulonglong *)(buf + 0x70);
+  uVar17 = (md->sha512).state[0];
+  uVar6 = (md->sha512).state[1];
+  uVar19 = (md->sha512).state[3];
   local_2b8[0] = uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 |
                  (uVar13 & 0xff0000000000) >> 0x18 | (uVar13 & 0xff00000000) >> 8 |
                  (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
                  (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 8);
+  uVar13 = *(ulonglong *)(buf + 8);
   local_2b8[1] = uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 |
                  (uVar13 & 0xff0000000000) >> 0x18 | (uVar13 & 0xff00000000) >> 8 |
                  (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
                  (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x10);
+  uVar13 = *(ulonglong *)(buf + 0x10);
   local_2b8[2] = uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 |
                  (uVar13 & 0xff0000000000) >> 0x18 | (uVar13 & 0xff00000000) >> 8 |
                  (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
                  (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x18);
+  uVar13 = *(ulonglong *)(buf + 0x18);
   local_2b8[3] = uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 |
                  (uVar13 & 0xff0000000000) >> 0x18 | (uVar13 & 0xff00000000) >> 8 |
                  (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
                  (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x20);
+  uVar13 = *(ulonglong *)(buf + 0x20);
   local_2b8[4] = uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 |
                  (uVar13 & 0xff0000000000) >> 0x18 | (uVar13 & 0xff00000000) >> 8 |
                  (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
                  (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x28);
+  uVar13 = *(ulonglong *)(buf + 0x28);
   local_2b8[5] = uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 |
                  (uVar13 & 0xff0000000000) >> 0x18 | (uVar13 & 0xff00000000) >> 8 |
                  (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
                  (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x30);
+  uVar13 = *(ulonglong *)(buf + 0x30);
   local_2b8[6] = uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 |
                  (uVar13 & 0xff0000000000) >> 0x18 | (uVar13 & 0xff00000000) >> 8 |
                  (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
                  (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x38);
+  uVar13 = *(ulonglong *)(buf + 0x38);
   local_2b8[7] = uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 |
                  (uVar13 & 0xff0000000000) >> 0x18 | (uVar13 & 0xff00000000) >> 8 |
                  (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
                  (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x40);
+  uVar13 = *(ulonglong *)(buf + 0x40);
   local_2b8[8] = uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 |
                  (uVar13 & 0xff0000000000) >> 0x18 | (uVar13 & 0xff00000000) >> 8 |
                  (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
                  (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x48);
+  uVar13 = *(ulonglong *)(buf + 0x48);
   local_2b8[9] = uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 |
                  (uVar13 & 0xff0000000000) >> 0x18 | (uVar13 & 0xff00000000) >> 8 |
                  (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
                  (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x50);
+  uVar13 = *(ulonglong *)(buf + 0x50);
   local_2b8[10] =
        uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 | (uVar13 & 0xff0000000000) >> 0x18 |
        (uVar13 & 0xff00000000) >> 8 | (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
        (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x58);
+  uVar13 = *(ulonglong *)(buf + 0x58);
   local_2b8[0xb] =
        uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 | (uVar13 & 0xff0000000000) >> 0x18 |
        (uVar13 & 0xff00000000) >> 8 | (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
        (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x60);
+  uVar13 = *(ulonglong *)(buf + 0x60);
   local_2b8[0xc] =
        uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 | (uVar13 & 0xff0000000000) >> 0x18 |
        (uVar13 & 0xff00000000) >> 8 | (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
        (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x68);
+  uVar13 = *(ulonglong *)(buf + 0x68);
   local_2b8[0xd] =
        uVar13 >> 0x38 | (uVar13 & 0xff000000000000) >> 0x28 | (uVar13 & 0xff0000000000) >> 0x18 |
        (uVar13 & 0xff00000000) >> 8 | (uVar13 & 0xff000000) << 8 | (uVar13 & 0xff0000) << 0x18 |
        (uVar13 & 0xff00) << 0x28 | uVar13 << 0x38;
-  uVar13 = *(ulonglong *)(param_2 + 0x78);
+  uVar13 = *(ulonglong *)(buf + 0x78);
   local_2b8[0xe] =
        uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18 |
        (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18 |
@@ -219,40 +219,40 @@ int __cdecl sha512_compress(Hash_state *param_1,uchar *param_2)
              lVar8 + ((uVar6 * 0x40000000 | uVar6 >> 0x22) ^ (uVar6 >> 0x1c | uVar6 << 0x24) ^
                      (uVar6 * 0x2000000 | uVar6 >> 0x27));
   } while (lVar7 < 0x280);
-  (param_1->sha512).state[0] = (param_1->sha512).state[0] + uVar17;
-  (param_1->sha512).state[1] = (param_1->sha512).state[1] + uVar6;
-  (param_1->sha512).state[2] = (param_1->sha512).state[2] + uVar10;
-  (param_1->sha512).state[3] = (param_1->sha512).state[3] + uVar19;
-  (param_1->sha512).state[4] = (param_1->sha512).state[4] + uVar15;
-  (param_1->sha512).state[5] = (param_1->sha512).state[5] + uVar12;
-  (param_1->sha512).state[6] = (param_1->sha512).state[6] + uVar9;
-  (param_1->sha512).state[7] = (param_1->sha512).state[7] + uVar4;
+  (md->sha512).state[0] = (md->sha512).state[0] + uVar17;
+  (md->sha512).state[1] = (md->sha512).state[1] + uVar6;
+  (md->sha512).state[2] = (md->sha512).state[2] + uVar10;
+  (md->sha512).state[3] = (md->sha512).state[3] + uVar19;
+  (md->sha512).state[4] = (md->sha512).state[4] + uVar15;
+  (md->sha512).state[5] = (md->sha512).state[5] + uVar12;
+  (md->sha512).state[6] = (md->sha512).state[6] + uVar9;
+  (md->sha512).state[7] = (md->sha512).state[7] + uVar4;
   return 0;
 }
 
 
 // 1437A8C60  sha512_init  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/sha2/sha512.c:174)
 
-int __cdecl sha512_init(Hash_state *param_1)
+int __cdecl sha512_init(Hash_state *md)
 
 {
-  (param_1->sha512).curlen = 0;
-  (param_1->sha512).length = 0;
-  (param_1->sha512).state[0] = 0x6a09e667f3bcc908;
-  (param_1->sha512).state[1] = 0xbb67ae8584caa73b;
-  (param_1->sha512).state[2] = 0x3c6ef372fe94f82b;
-  (param_1->sha512).state[3] = 0xa54ff53a5f1d36f1;
-  (param_1->sha512).state[4] = 0x510e527fade682d1;
-  (param_1->sha512).state[5] = 0x9b05688c2b3e6c1f;
-  (param_1->sha512).state[6] = 0x1f83d9abfb41bd6b;
-  (param_1->sha512).state[7] = 0x5be0cd19137e2179;
+  (md->sha512).curlen = 0;
+  (md->sha512).length = 0;
+  (md->sha512).state[0] = 0x6a09e667f3bcc908;
+  (md->sha512).state[1] = 0xbb67ae8584caa73b;
+  (md->sha512).state[2] = 0x3c6ef372fe94f82b;
+  (md->sha512).state[3] = 0xa54ff53a5f1d36f1;
+  (md->sha512).state[4] = 0x510e527fade682d1;
+  (md->sha512).state[5] = 0x9b05688c2b3e6c1f;
+  (md->sha512).state[6] = 0x1f83d9abfb41bd6b;
+  (md->sha512).state[7] = 0x5be0cd19137e2179;
   return 0;
 }
 
 
 // 1437A8D00  sha512_process  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/sha2/sha512.c:196)
 
-int __cdecl sha512_process(Hash_state *param_1,uchar *param_2,ulong param_3)
+int __cdecl sha512_process(Hash_state *md,uchar *in,ulong inlen)
 
 {
   uint uVar1;
@@ -261,24 +261,24 @@ int __cdecl sha512_process(Hash_state *param_1,uchar *param_2,ulong param_3)
   uint uVar4;
   ulonglong uVar5;
   
-  uVar5 = (ulonglong)param_3;
-  if (0x80 < (param_1->sha512).curlen) {
+  uVar5 = (ulonglong)inlen;
+  if (0x80 < (md->sha512).curlen) {
     return 0x10;
   }
-  if ((param_1->sha512).length <= uVar5 + (longlong)param_1->data) {
+  if ((md->sha512).length <= uVar5 + (longlong)md->data) {
     do {
-      if (param_3 == 0) {
+      if (inlen == 0) {
         return 0;
       }
-      uVar1 = (param_1->sha512).curlen;
+      uVar1 = (md->sha512).curlen;
       uVar4 = (uint)uVar5;
       if ((uVar1 == 0) && (0x7f < uVar4)) {
-        iVar2 = sha512_compress(param_1,param_2);
+        iVar2 = sha512_compress(md,in);
         if (iVar2 != 0) {
           return iVar2;
         }
-        param_1->data = (void *)((param_1->sha512).length + 0x400);
-        param_2 = param_2 + 0x80;
+        md->data = (void *)((md->sha512).length + 0x400);
+        in = in + 0x80;
         uVar5 = (ulonglong)(uVar4 - 0x80);
       }
       else {
@@ -286,20 +286,20 @@ int __cdecl sha512_process(Hash_state *param_1,uchar *param_2,ulong param_3)
         if (0x80 - uVar1 <= uVar4) {
           uVar3 = 0x80 - uVar1;
         }
-        memcpy((void *)((ulonglong)uVar1 + 0x4c + (longlong)param_1),param_2,(ulonglong)uVar3);
-        (param_1->sha512).curlen = (param_1->sha512).curlen + uVar3;
-        param_2 = param_2 + uVar3;
+        memcpy((void *)((ulonglong)uVar1 + 0x4c + (longlong)md),in,(ulonglong)uVar3);
+        (md->sha512).curlen = (md->sha512).curlen + uVar3;
+        in = in + uVar3;
         uVar5 = (ulonglong)(uVar4 - uVar3);
-        if ((param_1->sha512).curlen == 0x80) {
-          iVar2 = sha512_compress(param_1,(param_1->sha512).buf);
+        if ((md->sha512).curlen == 0x80) {
+          iVar2 = sha512_compress(md,(md->sha512).buf);
           if (iVar2 != 0) {
             return iVar2;
           }
-          param_1->data = (void *)((param_1->sha512).length + 0x400);
-          (param_1->sha512).curlen = 0;
+          md->data = (void *)((md->sha512).length + 0x400);
+          (md->sha512).curlen = 0;
         }
       }
-      param_3 = (ulong)uVar5;
+      inlen = (ulong)uVar5;
     } while( true );
   }
   return 0x19;
@@ -308,80 +308,80 @@ int __cdecl sha512_process(Hash_state *param_1,uchar *param_2,ulong param_3)
 
 // 1437A8E60  sha512_done  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/sha2/sha512.c:205)
 
-int __cdecl sha512_done(Hash_state *param_1,uchar *param_2)
+int __cdecl sha512_done(Hash_state *md,uchar *out)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = (param_1->sha512).curlen;
+  uVar1 = (md->sha512).curlen;
   if (0x7f < uVar1) {
     return 0x10;
   }
-  param_1->data = (void *)((longlong)param_1->data + (ulonglong)uVar1 * 8);
-  param_1->dummy[(ulonglong)uVar1 + 0x4c] = -0x80;
-  (param_1->sha512).curlen = (param_1->sha512).curlen + 1;
-  uVar1 = (param_1->sha512).curlen;
+  md->data = (void *)((longlong)md->data + (ulonglong)uVar1 * 8);
+  md->dummy[(ulonglong)uVar1 + 0x4c] = -0x80;
+  (md->sha512).curlen = (md->sha512).curlen + 1;
+  uVar1 = (md->sha512).curlen;
   if (uVar1 < 0x71) {
     if (0x77 < uVar1) goto LAB_1437a8efd;
   }
   else {
     while (uVar1 < 0x80) {
-      param_1->dummy[(ulonglong)uVar1 + 0x4c] = '\0';
-      (param_1->sha512).curlen = (param_1->sha512).curlen + 1;
-      uVar1 = (param_1->sha512).curlen;
+      md->dummy[(ulonglong)uVar1 + 0x4c] = '\0';
+      (md->sha512).curlen = (md->sha512).curlen + 1;
+      uVar1 = (md->sha512).curlen;
     }
-    sha512_compress(param_1,(param_1->sha512).buf);
-    (param_1->sha512).curlen = 0;
+    sha512_compress(md,(md->sha512).buf);
+    (md->sha512).curlen = 0;
   }
   do {
-    param_1->dummy[(ulonglong)(param_1->sha512).curlen + 0x4c] = '\0';
-    (param_1->sha512).curlen = (param_1->sha512).curlen + 1;
-  } while ((param_1->sha512).curlen < 0x78);
+    md->dummy[(ulonglong)(md->sha512).curlen + 0x4c] = '\0';
+    (md->sha512).curlen = (md->sha512).curlen + 1;
+  } while ((md->sha512).curlen < 0x78);
 LAB_1437a8efd:
-  uVar2 = (param_1->sha512).length;
-  *(ulonglong *)(param_1->dummy + 0xc4) =
+  uVar2 = (md->sha512).length;
+  *(ulonglong *)(md->dummy + 0xc4) =
        uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
        (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
        (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;
-  sha512_compress(param_1,(param_1->sha512).buf);
-  uVar2 = (param_1->sha512).state[0];
-  *(ulonglong *)param_2 =
+  sha512_compress(md,(md->sha512).buf);
+  uVar2 = (md->sha512).state[0];
+  *(ulonglong *)out =
        uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
        (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
        (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;
-  uVar2 = (param_1->sha512).state[1];
-  *(ulonglong *)(param_2 + 8) =
+  uVar2 = (md->sha512).state[1];
+  *(ulonglong *)(out + 8) =
        uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
        (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
        (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;
-  uVar2 = (param_1->sha512).state[2];
-  *(ulonglong *)(param_2 + 0x10) =
+  uVar2 = (md->sha512).state[2];
+  *(ulonglong *)(out + 0x10) =
        uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
        (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
        (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;
-  uVar2 = (param_1->sha512).state[3];
-  *(ulonglong *)(param_2 + 0x18) =
+  uVar2 = (md->sha512).state[3];
+  *(ulonglong *)(out + 0x18) =
        uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
        (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
        (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;
-  uVar2 = (param_1->sha512).state[4];
-  *(ulonglong *)(param_2 + 0x20) =
+  uVar2 = (md->sha512).state[4];
+  *(ulonglong *)(out + 0x20) =
        uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
        (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
        (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;
-  uVar2 = (param_1->sha512).state[5];
-  *(ulonglong *)(param_2 + 0x28) =
+  uVar2 = (md->sha512).state[5];
+  *(ulonglong *)(out + 0x28) =
        uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
        (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
        (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;
-  uVar2 = (param_1->sha512).state[6];
-  *(ulonglong *)(param_2 + 0x30) =
+  uVar2 = (md->sha512).state[6];
+  *(ulonglong *)(out + 0x30) =
        uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
        (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
        (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;
-  uVar2 = (param_1->sha512).state[7];
-  *(ulonglong *)(param_2 + 0x38) =
+  uVar2 = (md->sha512).state[7];
+  *(ulonglong *)(out + 0x38) =
        uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
        (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
        (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;

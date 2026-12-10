@@ -5,38 +5,37 @@
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 LevelOfDetailConfig * __thiscall
-hknpLodCompressedMeshShapeCinfo::addLevelOfDetail
-          (hknpLodCompressedMeshShapeCinfo *this,Enum param_1)
+hknpLodCompressedMeshShapeCinfo::addLevelOfDetail(hknpLodCompressedMeshShapeCinfo *this,Enum lod)
 
 {
-  hkArray<hknpLodCompressedMeshShapeCinfo::LevelOfDetailConfig,hkContainerHeapAllocator> *phVar1;
-  undefined4 *puVar2;
-  LevelOfDetailConfig *pLVar3;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
-  uint uVar6;
+  hkArray<hknpLodCompressedMeshShapeCinfo::LevelOfDetailConfig,hkContainerHeapAllocator> *array;
+  undefined4 *puVar1;
+  LevelOfDetailConfig *pLVar2;
+  hkMemoryAllocator *mem;
+  longlong lVar3;
+  uint uVar4;
   
-  phVar1 = &this->m_levelOfDetailConfigs;
-  phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_levelOfDetailConfigs).field_0x8;
-  if (uVar6 == (*(uint *)&(this->m_levelOfDetailConfigs).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,phVar1,0x14);
-    uVar6 = *(uint *)&(this->m_levelOfDetailConfigs).field_0x8;
+  array = &this->m_levelOfDetailConfigs;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_levelOfDetailConfigs).field_0x8;
+  if (uVar4 == (*(uint *)&(this->m_levelOfDetailConfigs).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,0x14);
+    uVar4 = *(uint *)&(this->m_levelOfDetailConfigs).field_0x8;
   }
-  lVar5 = *(longlong *)phVar1;
-  puVar2 = (undefined4 *)(lVar5 + (longlong)(int)uVar6 * 0x14);
-  if (puVar2 != (undefined4 *)0x0) {
-    *puVar2 = 0xffffffff;
-    *(undefined8 *)(puVar2 + 1) = 0;
-    puVar2[3] = 0;
-    *(undefined2 *)(puVar2 + 4) = 0;
-    uVar6 = *(uint *)&(this->m_levelOfDetailConfigs).field_0x8;
-    lVar5 = *(longlong *)phVar1;
+  lVar3 = *(longlong *)array;
+  puVar1 = (undefined4 *)(lVar3 + (longlong)(int)uVar4 * 0x14);
+  if (puVar1 != (undefined4 *)0x0) {
+    *puVar1 = 0xffffffff;
+    *(undefined8 *)(puVar1 + 1) = 0;
+    puVar1[3] = 0;
+    *(undefined2 *)(puVar1 + 4) = 0;
+    uVar4 = *(uint *)&(this->m_levelOfDetailConfigs).field_0x8;
+    lVar3 = *(longlong *)array;
   }
-  pLVar3 = (LevelOfDetailConfig *)(lVar5 + (longlong)(int)uVar6 * 0x14);
-  *(uint *)&(this->m_levelOfDetailConfigs).field_0x8 = uVar6 + 1;
-  pLVar3->m_levelOfDetail = param_1;
-  return pLVar3;
+  pLVar2 = (LevelOfDetailConfig *)(lVar3 + (longlong)(int)uVar4 * 0x14);
+  *(uint *)&(this->m_levelOfDetailConfigs).field_0x8 = uVar4 + 1;
+  pLVar2->m_levelOfDetail = lod;
+  return pLVar2;
 }
 
 
@@ -50,7 +49,7 @@ hknpLodCompressedMeshShapeCinfo::addLevelOfDetail
 hknpLodMeshShape * __thiscall
 hknpLodMeshShape::hknpLodMeshShape
           (hknpLodMeshShape *this,
-          hkArray<hknpLodMeshShape::LevelOfDetailCinfo,hkContainerHeapAllocator> *param_1)
+          hkArray<hknpLodMeshShape::LevelOfDetailCinfo,hkContainerHeapAllocator> *infos)
 
 {
   undefined8 uVar1;
@@ -94,7 +93,7 @@ hknpLodMeshShape::hknpLodMeshShape
   *(undefined2 *)&this->_padding_ = 0;
   *(undefined1 *)((longlong)&this->_padding_ + 4) = 3;
   *(undefined4 *)&this->_padding_ = 0;
-  iVar2 = *(int *)&param_1->field_0x8;
+  iVar2 = *(int *)&infos->field_0x8;
   lVar11 = (longlong)iVar2;
   *(undefined1 *)((longlong)&this->_padding_ + 3) = 3;
   auVar7 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
@@ -112,7 +111,7 @@ hknpLodMeshShape::hknpLodMeshShape
     lVar9 = 0;
     pLVar8 = this->m_infos;
     do {
-      lVar3 = *(longlong *)param_1;
+      lVar3 = *(longlong *)infos;
       hknpLodShape::addLod
                 ((hknpLodShape *)this,(Enum)local_70,
                  (hknpShape *)(ulonglong)*(byte *)(lVar9 + lVar3),
@@ -161,7 +160,7 @@ void __thiscall hknpLodMeshShape::~hknpLodMeshShape(hknpLodMeshShape *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hknpLodMeshShape * __cdecl
-hknpLodMeshShape::createLodShapeFromGeometry(hknpLodCompressedMeshShapeCinfo *param_1)
+hknpLodMeshShape::createLodShapeFromGeometry(hknpLodCompressedMeshShapeCinfo *cInfo)
 
 {
   float fVar1;
@@ -181,14 +180,14 @@ hknpLodMeshShape::createLodShapeFromGeometry(hknpLodCompressedMeshShapeCinfo *pa
   longlong lVar13;
   hknpLodMeshShape *phVar14;
   longlong lVar15;
+  int line;
   int iVar16;
-  int iVar17;
+  float fVar17;
   float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
   undefined1 auStack_418 [32];
   undefined1 local_3f8 [8];
   hkArray<hknpLodMeshShape::LevelOfDetailCinfo,hkContainerHeapAllocator> local_3f0;
@@ -216,18 +215,18 @@ hknpLodMeshShape::createLodShapeFromGeometry(hknpLodCompressedMeshShapeCinfo *pa
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStack_418;
-  iVar3 = *(int *)&(param_1->m_levelOfDetailConfigs).field_0x8;
+  iVar3 = *(int *)&(cInfo->m_levelOfDetailConfigs).field_0x8;
   lVar13 = (longlong)iVar3;
-  fVar18 = 0.0;
+  fVar17 = 0.0;
   if (iVar3 == 1) {
-    if (*(float *)(*(longlong *)&param_1->m_levelOfDetailConfigs + 4) == 0.0) {
+    if (*(float *)(*(longlong *)&cInfo->m_levelOfDetailConfigs + 4) == 0.0) {
       hkErrStream::hkErrStream((hkErrStream *)&local_368,local_298,0x200);
       hkOstream::operator<<
                 (&local_368,
                  "Your LOD shape only has one Level of Detail and has optimization disabled. You should consider using the original shape instead."
                 );
-      iVar16 = 0x44;
-      iVar17 = -0x50e1dbef;
+      line = 0x44;
+      iVar16 = -0x50e1dbef;
     }
     else {
       hkErrStream::hkErrStream((hkErrStream *)&local_368,local_298,0x200);
@@ -235,39 +234,39 @@ hknpLodMeshShape::createLodShapeFromGeometry(hknpLodCompressedMeshShapeCinfo *pa
                 (&local_368,
                  "Your LOD shape only has one Level of Detail. You should consider optimizing your shape manually and using that shape instead."
                 );
-      iVar16 = 0x48;
-      iVar17 = -0x50e1dbee;
+      line = 0x48;
+      iVar16 = -0x50e1dbee;
     }
     hkErrorFwd::messageWarning
-              (iVar17,local_298,"Collide\\Shape\\Composite\\Lod\\hknpLodMeshShape.cpp",iVar16);
+              (iVar16,local_298,"Collide\\Shape\\Composite\\Lod\\hknpLodMeshShape.cpp",line);
     hkErrStream::~hkErrStream((hkErrStream *)&local_368);
   }
-  iVar17 = 0;
+  iVar16 = 0;
   local_3f0._0_8_ = (void *)0x0;
   local_3f0._8_4_ = 0;
   local_3f0._12_4_ = 0x80000000;
   local_310 = lVar13;
   if (0 < iVar3) {
     lVar15 = 0;
-    fVar19 = 3.40282e+38;
-    fVar20 = 3.1415927;
-    fVar21 = 1e-07;
-    fVar22 = -0.0001;
-    fVar23 = 1e-05;
+    fVar18 = 3.40282e+38;
+    fVar19 = 3.1415927;
+    fVar20 = 1e-07;
+    fVar21 = -0.0001;
+    fVar22 = 1e-05;
     do {
-      lVar4 = *(longlong *)&param_1->m_levelOfDetailConfigs;
+      lVar4 = *(longlong *)&cInfo->m_levelOfDetailConfigs;
       local_3e0 = lVar13;
-      hkGeometry::hkGeometry((hkGeometry *)local_348,param_1->m_geometry);
+      hkGeometry::hkGeometry((hkGeometry *)local_348,cInfo->m_geometry);
       RVar5 = hkError::singleton;
       fVar1 = *(float *)(lVar15 + 4 + lVar4);
-      if (fVar1 <= fVar18) {
-        if (0 < iVar17) {
+      if (fVar1 <= fVar17) {
+        if (0 < iVar16) {
           hkErrStream::hkErrStream((hkErrStream *)&local_368,local_298,0x200);
           phVar7 = hkOstream::operator<<
                              (&local_368,
                               "Your LOD shape is using the original, unoptimized shape on a coarser-grained level ("
                              );
-          phVar7 = hkOstream::operator<<(phVar7,iVar17);
+          phVar7 = hkOstream::operator<<(phVar7,iVar16);
           hkOstream::operator<<(phVar7,"). Is this intended?");
           hkErrorFwd::messageWarning
                     (-0x50e1dbed,local_298,"Collide\\Shape\\Composite\\Lod\\hknpLodMeshShape.cpp",
@@ -298,14 +297,14 @@ hknpLodMeshShape::createLodShapeFromGeometry(hknpLodCompressedMeshShapeCinfo *pa
         local_36c._3_1_ = '\0';
         local_3d8[0x4a] = '\x01';
         local_3d8._32_4_ = fVar1;
-        local_3d8._40_4_ = fVar19;
-        local_3d8._48_4_ = fVar20;
-        local_3d8._52_4_ = fVar18;
-        local_3d8._56_4_ = fVar19;
-        local_3d8._60_4_ = fVar21;
-        local_3d8._64_4_ = fVar18;
-        local_374 = fVar22;
-        local_370 = fVar23;
+        local_3d8._40_4_ = fVar18;
+        local_3d8._48_4_ = fVar19;
+        local_3d8._52_4_ = fVar17;
+        local_3d8._56_4_ = fVar18;
+        local_3d8._60_4_ = fVar20;
+        local_3d8._64_4_ = fVar17;
+        local_374 = fVar21;
+        local_370 = fVar22;
         puVar6 = (undefined1 *)
                  (**(code **)(*(longlong *)hkError::singleton + 0x28))(hkError::singleton,local_3f8)
         ;
@@ -321,7 +320,7 @@ hknpLodMeshShape::createLodShapeFromGeometry(hknpLodCompressedMeshShapeCinfo *pa
       hknpCompressedMeshShapeCinfo::hknpCompressedMeshShapeCinfo(&local_308);
       local_308._padding_ = (longlong)hknpDefaultCompressedMeshShapeCinfo::vftable;
       local_2c0 = local_348;
-      local_2b8 = param_1->m_useTriangleMaterialAsShapeTag;
+      local_2b8 = cInfo->m_useTriangleMaterialAsShapeTag;
       local_2b0 = 0;
       local_2a8 = 0;
       phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -360,7 +359,7 @@ hknpLodMeshShape::createLodShapeFromGeometry(hknpLodCompressedMeshShapeCinfo *pa
       local_330 = (void *)0x0;
       local_324 = 0x80000000;
       hkReferencedObject::~hkReferencedObject((hkReferencedObject *)local_348);
-      iVar17 = iVar17 + 1;
+      iVar16 = iVar16 + 1;
       lVar15 = lVar15 + 0x14;
       lVar13 = lVar13 + -1;
     } while (lVar13 != 0);
@@ -397,10 +396,10 @@ hknpLodMeshShape::createLodShapeFromGeometry(hknpLodCompressedMeshShapeCinfo *pa
 // 142FC3C00  calcAabb  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/composite/lod/hknplodmeshshape.cpp:127)
 
 void __thiscall
-hknpLodMeshShape::calcAabb(hknpLodMeshShape *this,hkTransformf *param_1,hkAabb *param_2)
+hknpLodMeshShape::calcAabb(hknpLodMeshShape *this,hkTransformf *transform,hkAabb *aabbOut)
 
 {
-  hkAabbUtil::calcAabb(param_1,&this->m_maximumAabb,param_2);
+  hkAabbUtil::calcAabb(transform,&this->m_maximumAabb,aabbOut);
   return;
 }
 
@@ -412,7 +411,7 @@ hknpLodMeshShape::calcAabb(hknpLodMeshShape *this,hkTransformf *param_1,hkAabb *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpLodMeshShape::onLodVariantMutated(hknpLodMeshShape *this,hknpShape *param_1,uchar param_2)
+hknpLodMeshShape::onLodVariantMutated(hknpLodMeshShape *this,hknpShape *shape,uchar mutationFlags)
 
 {
   longlong *plVar1;
@@ -426,7 +425,7 @@ hknpLodMeshShape::onLodVariantMutated(hknpLodMeshShape *this,hknpShape *param_1,
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  if ((param_2 & 1) != 0) {
+  if ((mutationFlags & 1) != 0) {
     auVar2 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
     auVar2 = vpshufd_avx(auVar2,0);
     _Var5._0_4_ = auVar2._0_4_ ^ g_vectorfConstants[0x24].m128_u32[0];
@@ -450,7 +449,7 @@ hknpLodMeshShape::onLodVariantMutated(hknpLodMeshShape *this,hknpShape *param_1,
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
   }
-  hknpLodShape::onLodVariantMutated((hknpLodShape *)this,(hknpShape *)this,param_2);
+  hknpLodShape::onLodVariantMutated((hknpLodShape *)this,(hknpShape *)this,mutationFlags);
   return;
 }
 

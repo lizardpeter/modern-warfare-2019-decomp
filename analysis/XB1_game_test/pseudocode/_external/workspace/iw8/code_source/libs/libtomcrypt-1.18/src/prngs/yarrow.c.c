@@ -2,21 +2,21 @@
 
 // 1437A77D0  yarrow_start  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/prngs/yarrow.c:37)
 
-int __cdecl yarrow_start(prng_state *param_1)
+int __cdecl yarrow_start(prng_state *prng)
 
 {
   int iVar1;
   
-  param_1->ready = 0;
+  prng->ready = 0;
   iVar1 = register_cipher(&aes_desc);
-  (param_1->field0_0x0).yarrow.cipher = iVar1;
+  (prng->field0_0x0).yarrow.cipher = iVar1;
   iVar1 = cipher_is_valid(iVar1);
   if (iVar1 == 0) {
     iVar1 = register_hash(&sha256_desc);
-    (param_1->field0_0x0).yarrow.hash = iVar1;
+    (prng->field0_0x0).yarrow.hash = iVar1;
     iVar1 = hash_is_valid(iVar1);
     if (iVar1 == 0) {
-      zeromem((void *)((longlong)&param_1->field0_0x0 + 8),0x80);
+      zeromem((void *)((longlong)&prng->field0_0x0 + 8),0x80);
       iVar1 = 0;
     }
   }
@@ -29,7 +29,7 @@ int __cdecl yarrow_start(prng_state *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl yarrow_add_entropy(uchar *param_1,ulong param_2,prng_state *param_3)
+int __cdecl yarrow_add_entropy(uchar *in,ulong inlen,prng_state *prng)
 
 {
   int iVar1;
@@ -39,18 +39,18 @@ int __cdecl yarrow_add_entropy(uchar *param_1,ulong param_2,prng_state *param_3)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_1e8;
-  iVar1 = hash_is_valid((param_3->field0_0x0).yarrow.hash);
+  iVar1 = hash_is_valid((prng->field0_0x0).yarrow.hash);
   if ((((iVar1 == 0) &&
-       (iVar1 = (**(code **)(&DAT_156674878 + (longlong)(param_3->field0_0x0).yarrow.hash * 0x80))
+       (iVar1 = (**(code **)(&DAT_156674878 + (longlong)(prng->field0_0x0).yarrow.hash * 0x80))
                           (local_1c8), iVar1 == 0)) &&
-      (lVar2 = (longlong)(param_3->field0_0x0).yarrow.hash * 0x80,
+      (lVar2 = (longlong)(prng->field0_0x0).yarrow.hash * 0x80,
       iVar1 = (**(code **)(&DAT_156674880 + lVar2))
-                        (local_1c8,(undefined1 *)((longlong)&param_3->field0_0x0 + 8),
+                        (local_1c8,(undefined1 *)((longlong)&prng->field0_0x0 + 8),
                          *(undefined4 *)(&DAT_15667482c + lVar2)), iVar1 == 0)) &&
-     (iVar1 = (**(code **)(&DAT_156674880 + (longlong)(param_3->field0_0x0).yarrow.hash * 0x80))
-                        (local_1c8,param_1,param_2), iVar1 == 0)) {
-    iVar1 = (**(code **)((longlong)(param_3->field0_0x0).yarrow.hash * 0x80 + 0x156674888))
-                      (local_1c8,(undefined1 *)((longlong)&param_3->field0_0x0 + 8));
+     (iVar1 = (**(code **)(&DAT_156674880 + (longlong)(prng->field0_0x0).yarrow.hash * 0x80))
+                        (local_1c8,in,inlen), iVar1 == 0)) {
+    iVar1 = (**(code **)((longlong)(prng->field0_0x0).yarrow.hash * 0x80 + 0x156674888))
+                      (local_1c8,(undefined1 *)((longlong)&prng->field0_0x0 + 8));
   }
   return iVar1;
 }
@@ -58,50 +58,50 @@ int __cdecl yarrow_add_entropy(uchar *param_1,ulong param_2,prng_state *param_3)
 
 // 1437A7970  yarrow_ready  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/prngs/yarrow.c:179)
 
-int __cdecl yarrow_ready(prng_state *param_1)
+int __cdecl yarrow_ready(prng_state *prng)
 
 {
-  uchar *puVar1;
-  int iVar2;
+  uchar *IV;
+  int iVar1;
   int local_res8 [8];
   
-  iVar2 = hash_is_valid((param_1->field0_0x0).yarrow.hash);
-  if (iVar2 == 0) {
-    iVar2 = cipher_is_valid((param_1->field0_0x0).yarrow.cipher);
-    if (iVar2 == 0) {
-      local_res8[0] = *(int *)(&DAT_15667482c + (longlong)(param_1->field0_0x0).yarrow.hash * 0x80);
-      iVar2 = (*cipher_descriptor[(param_1->field0_0x0).yarrow.cipher].keysize)(local_res8);
-      if (iVar2 == 0) {
-        puVar1 = (param_1->field0_0x0).yarrow.pool;
-        iVar2 = ctr_start((param_1->field0_0x0).yarrow.cipher,puVar1,puVar1,local_res8[0],0,0,
-                          &(param_1->field0_0x0).yarrow.ctr);
-        if (iVar2 == 0) {
-          param_1->ready = 1;
+  iVar1 = hash_is_valid((prng->field0_0x0).yarrow.hash);
+  if (iVar1 == 0) {
+    iVar1 = cipher_is_valid((prng->field0_0x0).yarrow.cipher);
+    if (iVar1 == 0) {
+      local_res8[0] = *(int *)(&DAT_15667482c + (longlong)(prng->field0_0x0).yarrow.hash * 0x80);
+      iVar1 = (*cipher_descriptor[(prng->field0_0x0).yarrow.cipher].keysize)(local_res8);
+      if (iVar1 == 0) {
+        IV = (prng->field0_0x0).yarrow.pool;
+        iVar1 = ctr_start((prng->field0_0x0).yarrow.cipher,IV,IV,local_res8[0],0,0,
+                          &(prng->field0_0x0).yarrow.ctr);
+        if (iVar1 == 0) {
+          prng->ready = 1;
         }
       }
     }
   }
-  return iVar2;
+  return iVar1;
 }
 
 
 // 1437A7A30  yarrow_read  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/prngs/yarrow.c:223)
 
-ulong __cdecl yarrow_read(uchar *param_1,ulong param_2,prng_state *param_3)
+ulong __cdecl yarrow_read(uchar *out,ulong outlen,prng_state *prng)
 
 {
   int iVar1;
   
-  if (((param_2 != 0) && (param_3 != (prng_state *)0x0)) && (param_1 != (uchar *)0x0)) {
-    if (param_3->ready == 0) {
+  if (((outlen != 0) && (prng != (prng_state *)0x0)) && (out != (uchar *)0x0)) {
+    if (prng->ready == 0) {
       return 0;
     }
-    zeromem(param_1,(ulonglong)param_2);
-    iVar1 = ctr_encrypt(param_1,param_1,param_2,&(param_3->field0_0x0).yarrow.ctr);
+    zeromem(out,(ulonglong)outlen);
+    iVar1 = ctr_encrypt(out,out,outlen,&(prng->field0_0x0).yarrow.ctr);
     if (iVar1 != 0) {
-      param_2 = 0;
+      outlen = 0;
     }
-    return param_2;
+    return outlen;
   }
   return 0;
 }
@@ -109,33 +109,33 @@ ulong __cdecl yarrow_read(uchar *param_1,ulong param_2,prng_state *param_3)
 
 // 1437A7AF0  yarrow_done  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/prngs/yarrow.c:252)
 
-int __cdecl yarrow_done(prng_state *param_1)
+int __cdecl yarrow_done(prng_state *prng)
 
 {
   int iVar1;
   
-  param_1->ready = 0;
-  iVar1 = ctr_done(&(param_1->field0_0x0).yarrow.ctr);
+  prng->ready = 0;
+  iVar1 = ctr_done(&(prng->field0_0x0).yarrow.ctr);
   return iVar1;
 }
 
 
 // 1437A7B10  yarrow_export  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/prngs/yarrow.c:276)
 
-int __cdecl yarrow_export(uchar *param_1,ulong *param_2,prng_state *param_3)
+int __cdecl yarrow_export(uchar *out,ulong *outlen,prng_state *prng)
 
 {
   int iVar1;
   
-  if (*param_2 < 0x40) {
-    *param_2 = 0x40;
+  if (*outlen < 0x40) {
+    *outlen = 0x40;
     return 6;
   }
-  if (((param_3 != (prng_state *)0x0) && (param_1 != (uchar *)0x0)) && (param_3->ready != 0)) {
-    zeromem(param_1,0x40);
-    iVar1 = ctr_encrypt(param_1,param_1,0x40,&(param_3->field0_0x0).yarrow.ctr);
+  if (((prng != (prng_state *)0x0) && (out != (uchar *)0x0)) && (prng->ready != 0)) {
+    zeromem(out,0x40);
+    iVar1 = ctr_encrypt(out,out,0x40,&(prng->field0_0x0).yarrow.ctr);
     if (iVar1 == 0) {
-      *param_2 = 0x40;
+      *outlen = 0x40;
       return 0;
     }
   }
@@ -148,7 +148,7 @@ int __cdecl yarrow_export(uchar *param_1,ulong *param_2,prng_state *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl yarrow_import(uchar *param_1,ulong param_2,prng_state *param_3)
+int __cdecl yarrow_import(uchar *in,ulong inlen,prng_state *prng)
 
 {
   int iVar1;
@@ -158,33 +158,32 @@ int __cdecl yarrow_import(uchar *param_1,ulong param_2,prng_state *param_3)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_1e8;
-  if (param_2 < 0x40) {
+  if (inlen < 0x40) {
     iVar1 = 0x10;
   }
   else {
-    param_3->ready = 0;
+    prng->ready = 0;
     iVar1 = register_cipher(&aes_desc);
-    (param_3->field0_0x0).yarrow.cipher = iVar1;
+    (prng->field0_0x0).yarrow.cipher = iVar1;
     iVar1 = cipher_is_valid(iVar1);
     if (iVar1 == 0) {
       iVar1 = register_hash(&sha256_desc);
-      (param_3->field0_0x0).yarrow.hash = iVar1;
+      (prng->field0_0x0).yarrow.hash = iVar1;
       iVar1 = hash_is_valid(iVar1);
       if (iVar1 == 0) {
-        zeromem((void *)((longlong)&param_3->field0_0x0 + 8),0x80);
-        iVar1 = hash_is_valid((param_3->field0_0x0).yarrow.hash);
+        zeromem((void *)((longlong)&prng->field0_0x0 + 8),0x80);
+        iVar1 = hash_is_valid((prng->field0_0x0).yarrow.hash);
         if ((((iVar1 == 0) &&
-             (iVar1 = (**(code **)(&DAT_156674878 +
-                                  (longlong)(param_3->field0_0x0).yarrow.hash * 0x80))(local_1c8),
-             iVar1 == 0)) &&
-            (lVar2 = (longlong)(param_3->field0_0x0).yarrow.hash * 0x80,
+             (iVar1 = (**(code **)(&DAT_156674878 + (longlong)(prng->field0_0x0).yarrow.hash * 0x80)
+                      )(local_1c8), iVar1 == 0)) &&
+            (lVar2 = (longlong)(prng->field0_0x0).yarrow.hash * 0x80,
             iVar1 = (**(code **)(&DAT_156674880 + lVar2))
-                              (local_1c8,(undefined1 *)((longlong)&param_3->field0_0x0 + 8),
+                              (local_1c8,(undefined1 *)((longlong)&prng->field0_0x0 + 8),
                                *(undefined4 *)(&DAT_15667482c + lVar2)), iVar1 == 0)) &&
-           (iVar1 = (**(code **)(&DAT_156674880 + (longlong)(param_3->field0_0x0).yarrow.hash * 0x80
-                                ))(local_1c8,param_1,param_2), iVar1 == 0)) {
-          iVar1 = (**(code **)((longlong)(param_3->field0_0x0).yarrow.hash * 0x80 + 0x156674888))
-                            (local_1c8,(undefined1 *)((longlong)&param_3->field0_0x0 + 8));
+           (iVar1 = (**(code **)(&DAT_156674880 + (longlong)(prng->field0_0x0).yarrow.hash * 0x80))
+                              (local_1c8,in,inlen), iVar1 == 0)) {
+          iVar1 = (**(code **)((longlong)(prng->field0_0x0).yarrow.hash * 0x80 + 0x156674888))
+                            (local_1c8,(undefined1 *)((longlong)&prng->field0_0x0 + 8));
         }
       }
     }

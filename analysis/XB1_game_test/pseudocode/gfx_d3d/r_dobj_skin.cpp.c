@@ -20,14 +20,14 @@
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-bool __cdecl R_AllocSubdivSkinnedCachedVerts(uint param_1,int *param_2)
+bool __cdecl R_AllocSubdivSkinnedCachedVerts(uint cacheSize,int *cacheOffset)
 
 {
   int iVar1;
   GfxVertexBufferState *pGVar2;
   uint uVar3;
   
-  if (param_1 == 0) {
+  if (cacheSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"(cacheSize > 0)","%s");
@@ -42,7 +42,7 @@ bool __cdecl R_AllocSubdivSkinnedCachedVerts(uint param_1,int *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut->subdivCacheVb)","%s");
   }
-  uVar3 = param_1 + 0xf & 0xfffffff0;
+  uVar3 = cacheSize + 0xf & 0xfffffff0;
   pGVar2 = frontEndDataOut->subdivCacheVb;
   if (((ulonglong)pGVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -58,7 +58,7 @@ bool __cdecl R_AllocSubdivSkinnedCachedVerts(uint param_1,int *param_2)
     R_WarnOncePerFrame(R_WARN_MAX_SUBDIV_SKINNED_CACHE_VERTICES);
     return false;
   }
-  *param_2 = iVar1;
+  *cacheOffset = iVar1;
   return true;
 }
 
@@ -82,13 +82,13 @@ bool __cdecl R_AllocSubdivSkinnedCachedVerts(uint param_1,int *param_2)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-int __cdecl R_AllocMotionBlurSurfs(int param_1)
+int __cdecl R_AllocMotionBlurSurfs(int byteSize)
 
 {
   int iVar1;
   long *plVar2;
   
-  if ((param_1 & 3U) != 0) {
+  if ((byteSize & 3U) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(( byteSize & 3 ) == 0)","%s");
@@ -102,9 +102,9 @@ int __cdecl R_AllocMotionBlurSurfs(int param_1)
   }
   LOCK();
   iVar1 = *plVar2;
-  *plVar2 = *plVar2 + param_1;
+  *plVar2 = *plVar2 + byteSize;
   UNLOCK();
-  if (0x20000 < (uint)(iVar1 + param_1)) {
+  if (0x20000 < (uint)(iVar1 + byteSize)) {
     R_WarnOncePerFrame(R_WARN_MAX_MOTIONBLUR_SURFS_BUFFER);
     iVar1 = -1;
   }
@@ -118,7 +118,8 @@ int __cdecl R_AllocMotionBlurSurfs(int param_1)
 
 ushort __cdecl
 R_AllocModelMotionblurSkinnedSurface
-          (GfxMotionBlurSurfBuildInfo *param_1,ushort param_2,int param_3,int param_4)
+          (GfxMotionBlurSurfBuildInfo *mbBuildInfo,ushort existingSurface,int cachedOffset,
+          int cacheOffsetType)
 
 {
   uchar *puVar1;
@@ -126,19 +127,19 @@ R_AllocModelMotionblurSkinnedSurface
   uint uVar3;
   ulonglong uVar4;
   
-  uVar4 = (ulonglong)param_2;
-  if (param_3 < 0) {
+  uVar4 = (ulonglong)existingSurface;
+  if (cachedOffset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"(cachedOffset >= 0)","%s");
   }
-  if (param_2 == 0xffff) {
-    uVar4 = (ulonglong)param_1->surfUsed;
-    if ((ulonglong)param_1->surfCapacity < uVar4 + 8) {
+  if (existingSurface == 0xffff) {
+    uVar4 = (ulonglong)mbBuildInfo->surfUsed;
+    if ((ulonglong)mbBuildInfo->surfCapacity < uVar4 + 8) {
       R_WarnOncePerFrame(R_WARN_MAX_MOTIONBLUR_SURFS_WORK_BUFFER);
       return 0xffff;
     }
-    puVar1 = param_1->surfBegin;
+    puVar1 = mbBuildInfo->surfBegin;
     uVar3 = 0;
     puVar2 = puVar1 + uVar4;
     do {
@@ -153,16 +154,17 @@ R_AllocModelMotionblurSkinnedSurface
       puVar2[7] = 0xff;
       puVar2 = puVar2 + 8;
     } while (uVar3 < 2);
-    *(int *)(puVar1 + uVar4 + (longlong)param_4 * 4) = param_3;
-    if (0xffff < param_1->surfUsed) {
+    *(int *)(puVar1 + uVar4 + (longlong)cacheOffsetType * 4) = cachedOffset;
+    if (0xffff < mbBuildInfo->surfUsed) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0xe4,
                          ASSERT_TYPE_ASSERT,"(mbBuildInfo->surfUsed <= (0xffff))","%s");
     }
-    param_1->surfUsed = param_1->surfUsed + 8;
+    mbBuildInfo->surfUsed = mbBuildInfo->surfUsed + 8;
   }
   else {
-    *(int *)(param_1->surfBegin + (ulonglong)param_2 + (longlong)param_4 * 4) = param_3;
+    *(int *)(mbBuildInfo->surfBegin + (ulonglong)existingSurface + (longlong)cacheOffsetType * 4) =
+         cachedOffset;
   }
   return (ushort)uVar4;
 }
@@ -170,10 +172,10 @@ R_AllocModelMotionblurSkinnedSurface
 
 // 14222F5B0  R_GetRigidSurfaceTypeForChildCount  (gfx_d3d/r_model.h:216)
 
-int __cdecl R_GetRigidSurfaceTypeForChildCount(int param_1)
+int __cdecl R_GetRigidSurfaceTypeForChildCount(int childCount)
 
 {
-  if (0x7f < param_1 - 1U) {
+  if (0x7f < childCount - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_model.h",0xd9,
                        ASSERT_TYPE_ASSERT,
@@ -181,7 +183,7 @@ int __cdecl R_GetRigidSurfaceTypeForChildCount(int param_1)
                        "childCount - 1 doesn\'t index MAX_RIGID_CHILD_SURFACES\n\t%i not in [0, %i)"
                       );
   }
-  return -3 - param_1;
+  return -3 - childCount;
 }
 
 
@@ -209,7 +211,7 @@ int __cdecl R_GetRigidSurfaceTypeForChildCount(int param_1)
 
 void __cdecl
 R_PreSkinRigidXSurfaceChildren
-          (DObj *param_1,GfxModelRigidSurface *param_2,GfxMotionBlurSurfBuildInfo *param_3)
+          (DObj *obj,GfxModelRigidSurface *rigidSurf,GfxMotionBlurSurfBuildInfo *mbBuildInfo)
 
 {
   float fVar1;
@@ -230,18 +232,18 @@ R_PreSkinRigidXSurfaceChildren
   uint uVar16;
   DObjAnimMat *pDVar17;
   DObjAnimMat *pDVar18;
-  DObjAnimMat *pDVar19;
-  uint uVar20;
-  ulonglong uVar21;
-  DObjAnimMat *pDVar22;
-  float fVar23;
+  DObjAnimMat *mat;
+  uint uVar19;
+  ulonglong uVar20;
+  DObjAnimMat *pDVar21;
+  float fVar22;
+  float *pfVar23;
   float *pfVar24;
-  float *pfVar25;
+  float fVar25;
   float fVar26;
   float fVar27;
   float fVar28;
-  float fVar29;
-  undefined4 uVar30;
+  undefined4 uVar29;
   undefined1 auStackY_228 [32];
   DObjAnimMat *local_1d8;
   DObjAnimMat *local_1c8;
@@ -257,31 +259,31 @@ R_PreSkinRigidXSurfaceChildren
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_228;
-  lVar10 = param_2->_padding_;
+  lVar10 = rigidSurf->_padding_;
   bVar7 = *(byte *)(lVar10 + 8);
-  pDVar17 = DObjGetRotTransArray(param_1);
-  lVar14 = param_2->_padding_;
-  pDVar18 = DObjGetRotTransArray(param_1);
-  uVar15 = *(ushort *)((longlong)&param_2->_padding_ + 6);
-  if (*(short *)((longlong)&param_2->_padding_ + 4) != -1) {
+  pDVar17 = DObjGetRotTransArray(obj);
+  lVar14 = rigidSurf->_padding_;
+  pDVar18 = DObjGetRotTransArray(obj);
+  uVar15 = *(ushort *)((longlong)&rigidSurf->_padding_ + 6);
+  if (*(short *)((longlong)&rigidSurf->_padding_ + 4) != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,"(rigidSurf->base.motionblurSurf == (0xffff))","%s");
   }
-  uVar21 = 0;
+  uVar20 = 0;
   local_1a0 = 0;
   local_1c0 = (uchar *)0x0;
   local_1c8 = (DObjAnimMat *)0x0;
   local_1d8 = (DObjAnimMat *)0x0;
-  if (param_3->emitSurfs != false) {
-    uVar20 = param_3->surfUsed;
+  if (mbBuildInfo->emitSurfs != false) {
+    uVar19 = mbBuildInfo->surfUsed;
     uVar16 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)bVar7 * 0x1c + 4);
-    if (param_3->surfCapacity < uVar16 + uVar20) {
+    if (mbBuildInfo->surfCapacity < uVar16 + uVar19) {
       R_WarnOncePerFrame(R_WARN_MAX_MOTIONBLUR_SURFS_WORK_BUFFER);
     }
     else {
-      local_1d8 = param_3->prevSkinningSkel;
-      local_1c0 = param_3->surfBegin + uVar20;
+      local_1d8 = mbBuildInfo->prevSkinningSkel;
+      local_1c0 = mbBuildInfo->surfBegin + uVar19;
       local_1c0[0] = '\0';
       local_1c0[1] = '\0';
       local_1c0[2] = 0x80;
@@ -291,143 +293,143 @@ R_PreSkinRigidXSurfaceChildren
         local_1c8 = (DObjAnimMat *)0x0;
       }
       else {
-        local_1c8 = local_1d8 + (ushort)param_2->_padding_;
-        local_1d8 = local_1d8 + *(ushort *)((longlong)&param_2->_padding_ + 6);
+        local_1c8 = local_1d8 + (ushort)rigidSurf->_padding_;
+        local_1d8 = local_1d8 + *(ushort *)((longlong)&rigidSurf->_padding_ + 6);
       }
     }
   }
   if (bVar7 != 0) {
-    pfVar25 = (float *)(local_1c0 + 0xc);
-    pfVar24 = (float *)(param_2->children[0].placement.preciseOrigin.v + 2);
+    pfVar24 = (float *)(local_1c0 + 0xc);
+    pfVar23 = (float *)(rigidSurf->children[0].placement.preciseOrigin.v + 2);
     local_198 = 0;
     do {
       lVar11 = *(longlong *)(lVar10 + 0x58);
-      *(short *)(pfVar24 + 1) = (short)local_1a0;
+      *(short *)(pfVar23 + 1) = (short)local_1a0;
       uVar8 = *(ushort *)(local_198 + lVar11);
-      uVar21 = (ulonglong)uVar8;
-      pDVar19 = (DObjAnimMat *)(param_2->_padding_ + uVar21 * 0x20);
-      LocalConvertQuatToInverseSkelMat(pDVar19,&local_128);
-      uVar9 = *(ushort *)((longlong)&param_2->_padding_ + 4);
-      uVar20 = (uint)uVar8;
-      if (uVar20 < uVar9) {
-        pDVar22 = pDVar17 + (ushort)lVar14 + uVar21;
+      uVar20 = (ulonglong)uVar8;
+      mat = (DObjAnimMat *)(rigidSurf->_padding_ + uVar20 * 0x20);
+      LocalConvertQuatToInverseSkelMat(mat,&local_128);
+      uVar9 = *(ushort *)((longlong)&rigidSurf->_padding_ + 4);
+      uVar19 = (uint)uVar8;
+      if (uVar19 < uVar9) {
+        pDVar21 = pDVar17 + (ushort)lVar14 + uVar20;
       }
       else {
-        pDVar22 = pDVar18 + (ulonglong)uVar15 + ((ulonglong)uVar8 - (ulonglong)uVar9);
+        pDVar21 = pDVar18 + (ulonglong)uVar15 + ((ulonglong)uVar8 - (ulonglong)uVar9);
       }
       uVar16 = (uint)uVar8;
-      if ((((((uint)(pDVar22->quat).v[0] & 0x7f800000) == 0x7f800000) ||
-           (((uint)(pDVar22->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
-          (((uint)(pDVar22->quat).v[2] & 0x7f800000) == 0x7f800000)) ||
-         (((uint)(pDVar22->quat).v[3] & 0x7f800000) == 0x7f800000)) {
-        DObjGetBoneName(param_1,uVar16);
+      if ((((((uint)(pDVar21->quat).v[0] & 0x7f800000) == 0x7f800000) ||
+           (((uint)(pDVar21->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
+          (((uint)(pDVar21->quat).v[2] & 0x7f800000) == 0x7f800000)) ||
+         (((uint)(pDVar21->quat).v[3] & 0x7f800000) == 0x7f800000)) {
+        DObjGetBoneName(obj,uVar16);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x15d,
                            ASSERT_TYPE_ASSERT,
                            "(!IS_NAN( bone->quat[0] ) && !IS_NAN( bone->quat[1] ) && !IS_NAN( bone->quat[2] ) && !IS_NAN( bone->quat[3] ))"
                            ,"%s\n\tBad quat for bone %s on ent %d");
       }
-      if (((((uint)(pDVar22->trans).v[0] & 0x7f800000) == 0x7f800000) ||
-          (((uint)(pDVar22->trans).v[1] & 0x7f800000) == 0x7f800000)) ||
-         (((uint)(pDVar22->trans).v[2] & 0x7f800000) == 0x7f800000)) {
-        DObjGetBoneName(param_1,uVar16);
+      if (((((uint)(pDVar21->trans).v[0] & 0x7f800000) == 0x7f800000) ||
+          (((uint)(pDVar21->trans).v[1] & 0x7f800000) == 0x7f800000)) ||
+         (((uint)(pDVar21->trans).v[2] & 0x7f800000) == 0x7f800000)) {
+        DObjGetBoneName(obj,uVar16);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x15e,
                            ASSERT_TYPE_ASSERT,
                            "(!IS_NAN( bone->trans[0] ) && !IS_NAN( bone->trans[1] ) && !IS_NAN( bone->trans[2] ))"
                            ,"%s\n\tBad trans for bone %s on ent %d");
       }
-      if (((uint)pDVar22->transWeight & 0x7f800000) == 0x7f800000) {
-        DObjGetBoneName(param_1,uVar16);
+      if (((uint)pDVar21->transWeight & 0x7f800000) == 0x7f800000) {
+        DObjGetBoneName(obj,uVar16);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x15f,
                            ASSERT_TYPE_ASSERT,"(!IS_NAN( bone->transWeight ))",
                            "%s\n\tBad trans weight for bone %s on ent %d");
       }
-      if (((((uint)(pDVar22->quat).v[0] & 0x7f800000) == 0x7f800000) ||
-          (((uint)(pDVar22->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
-         ((((uint)(pDVar22->quat).v[2] & 0x7f800000) == 0x7f800000 ||
-          (((uint)(pDVar22->quat).v[3] & 0x7f800000) == 0x7f800000)))) {
+      if (((((uint)(pDVar21->quat).v[0] & 0x7f800000) == 0x7f800000) ||
+          (((uint)(pDVar21->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
+         ((((uint)(pDVar21->quat).v[2] & 0x7f800000) == 0x7f800000 ||
+          (((uint)(pDVar21->quat).v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x4c3,
                            ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( mat->quat )[0] ) && !IS_NAN( ( mat->quat )[1] ) && !IS_NAN( ( mat->quat )[2] ) && !IS_NAN( ( mat->quat )[3] ) )"
                            ,"%s");
       }
-      if (((uint)pDVar22->transWeight & 0x7f800000) == 0x7f800000) {
+      if (((uint)pDVar21->transWeight & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x4c4,
                            ASSERT_TYPE_SANITY,"( !IS_NAN( mat->transWeight ) )","%s");
       }
-      fVar23 = (pDVar22->quat).v[2];
-      fVar26 = (pDVar22->quat).v[3];
-      fVar1 = (pDVar22->quat).v[1];
-      fVar2 = (pDVar22->quat).v[0];
-      fVar3 = pDVar22->transWeight;
-      fVar27 = fVar2 * fVar3;
-      fVar29 = fVar1 * fVar3;
-      fVar12 = fVar23 * fVar23 * fVar3;
-      fVar3 = fVar26 * fVar23 * fVar3;
-      local_168._0_4_ = 1.0 - (fVar12 + fVar1 * fVar29);
-      local_168._4_4_ = fVar3 + fVar1 * fVar27;
-      local_168._8_4_ = fVar23 * fVar27 - fVar26 * fVar29;
-      local_168._16_4_ = fVar1 * fVar27 - fVar3;
-      fVar3 = (pDVar19->quat).v[0];
-      fVar4 = (pDVar19->quat).v[1];
-      local_168._20_4_ = 1.0 - (fVar12 + fVar2 * fVar27);
-      local_168._24_4_ = fVar23 * fVar29 + fVar26 * fVar27;
-      local_168._32_4_ = fVar26 * fVar29 + fVar23 * fVar27;
-      fVar12 = (pDVar19->quat).v[2];
-      local_168._36_4_ = fVar23 * fVar29 - fVar26 * fVar27;
-      fVar5 = (pDVar19->quat).v[3];
-      local_168._40_4_ = 1.0 - (fVar1 * fVar29 + fVar2 * fVar27);
-      local_138 = (pDVar22->trans).v[0];
-      local_134 = (pDVar22->trans).v[1];
-      local_130 = (pDVar22->trans).v[2];
+      fVar22 = (pDVar21->quat).v[2];
+      fVar25 = (pDVar21->quat).v[3];
+      fVar1 = (pDVar21->quat).v[1];
+      fVar2 = (pDVar21->quat).v[0];
+      fVar3 = pDVar21->transWeight;
+      fVar26 = fVar2 * fVar3;
+      fVar28 = fVar1 * fVar3;
+      fVar12 = fVar22 * fVar22 * fVar3;
+      fVar3 = fVar25 * fVar22 * fVar3;
+      local_168._0_4_ = 1.0 - (fVar12 + fVar1 * fVar28);
+      local_168._4_4_ = fVar3 + fVar1 * fVar26;
+      local_168._8_4_ = fVar22 * fVar26 - fVar25 * fVar28;
+      local_168._16_4_ = fVar1 * fVar26 - fVar3;
+      fVar3 = (mat->quat).v[0];
+      fVar4 = (mat->quat).v[1];
+      local_168._20_4_ = 1.0 - (fVar12 + fVar2 * fVar26);
+      local_168._24_4_ = fVar22 * fVar28 + fVar25 * fVar26;
+      local_168._32_4_ = fVar25 * fVar28 + fVar22 * fVar26;
+      fVar12 = (mat->quat).v[2];
+      local_168._36_4_ = fVar22 * fVar28 - fVar25 * fVar26;
+      fVar5 = (mat->quat).v[3];
+      local_168._40_4_ = 1.0 - (fVar1 * fVar28 + fVar2 * fVar26);
+      local_138 = (pDVar21->trans).v[0];
+      local_134 = (pDVar21->trans).v[1];
+      local_130 = (pDVar21->trans).v[2];
       local_168._12_4_ = 0;
       local_168._28_4_ = 0;
       local_168._44_4_ = 0;
-      fVar27 = ((fVar2 * fVar5 - fVar26 * fVar3) - fVar1 * fVar12) + fVar23 * fVar4;
-      fVar28 = ((fVar2 * fVar12 - fVar26 * fVar4) + fVar1 * fVar5) - fVar23 * fVar3;
-      fVar29 = (fVar1 * fVar3 - (fVar2 * fVar4 + fVar26 * fVar12)) + fVar23 * fVar5;
+      fVar26 = ((fVar2 * fVar5 - fVar25 * fVar3) - fVar1 * fVar12) + fVar22 * fVar4;
+      fVar27 = ((fVar2 * fVar12 - fVar25 * fVar4) + fVar1 * fVar5) - fVar22 * fVar3;
+      fVar28 = (fVar1 * fVar3 - (fVar2 * fVar4 + fVar25 * fVar12)) + fVar22 * fVar5;
       local_12c = 0x3f800000;
-      fVar23 = fVar2 * fVar3 + fVar26 * fVar5 + fVar1 * fVar4 + fVar23 * fVar12;
-      fVar26 = SQRT(fVar28 * fVar28 + fVar27 * fVar27 + fVar29 * fVar29 + fVar23 * fVar23);
-      if (fVar26 != 0.0) {
-        fVar26 = 1.0 / fVar26;
-        fVar27 = fVar26 * fVar27;
-        fVar28 = fVar26 * fVar28;
-        fVar29 = fVar26 * fVar29;
-        fVar23 = fVar26 * fVar23;
+      fVar22 = fVar2 * fVar3 + fVar25 * fVar5 + fVar1 * fVar4 + fVar22 * fVar12;
+      fVar25 = SQRT(fVar27 * fVar27 + fVar26 * fVar26 + fVar28 * fVar28 + fVar22 * fVar22);
+      if (fVar25 != 0.0) {
+        fVar25 = 1.0 / fVar25;
+        fVar26 = fVar25 * fVar26;
+        fVar27 = fVar25 * fVar27;
+        fVar28 = fVar25 * fVar28;
+        fVar22 = fVar25 * fVar22;
       }
-      pfVar24[-6] = fVar27;
-      pfVar24[-5] = fVar28;
-      pfVar24[-4] = fVar29;
-      pfVar24[-3] = fVar23;
-      fVar23 = scene.def.viewOffset.v[1] * 4096.0;
-      fVar26 = scene.def.viewOffset.v[2] * -4096.0;
-      pfVar24[-2] = (float)((int)(scene.def.viewOffset.v[0] * 4096.0) +
+      pfVar23[-6] = fVar26;
+      pfVar23[-5] = fVar27;
+      pfVar23[-4] = fVar28;
+      pfVar23[-3] = fVar22;
+      fVar22 = scene.def.viewOffset.v[1] * 4096.0;
+      fVar25 = scene.def.viewOffset.v[2] * -4096.0;
+      pfVar23[-2] = (float)((int)(scene.def.viewOffset.v[0] * 4096.0) +
                            (int)((local_128.origin.v[0] * (float)local_168._0_4_ +
                                   local_128.origin.v[1] * (float)local_168._16_4_ +
                                   local_128.origin.v[2] * (float)local_168._32_4_ + local_138) *
                                 4096.0));
-      pfVar24[-1] = (float)((int)fVar23 +
+      pfVar23[-1] = (float)((int)fVar22 +
                            (int)((local_128.origin.v[1] * (float)local_168._20_4_ +
                                   local_128.origin.v[0] * (float)local_168._4_4_ +
                                   local_128.origin.v[2] * (float)local_168._36_4_ + local_134) *
                                 4096.0));
-      fVar23 = (float)((int)((local_128.origin.v[0] * (float)local_168._8_4_ +
+      fVar22 = (float)((int)((local_128.origin.v[0] * (float)local_168._8_4_ +
                               local_128.origin.v[1] * (float)local_168._24_4_ +
                               local_128.origin.v[2] * (float)local_168._40_4_ + local_130) * 4096.0)
-                      - (int)fVar26);
-      *pfVar24 = fVar23;
+                      - (int)fVar25);
+      *pfVar23 = fVar22;
       if (local_1c0 != (uchar *)0x0) {
         if (local_1c8 == (DObjAnimMat *)0x0) {
-          uVar13 = *(undefined8 *)(pfVar24 + -4);
-          uVar6 = *(undefined8 *)(pfVar24 + -2);
-          *(undefined8 *)(pfVar25 + -2) = *(undefined8 *)(pfVar24 + -6);
-          *(undefined8 *)pfVar25 = uVar13;
-          *(undefined8 *)(pfVar25 + 2) = uVar6;
+          uVar13 = *(undefined8 *)(pfVar23 + -4);
+          uVar6 = *(undefined8 *)(pfVar23 + -2);
+          *(undefined8 *)(pfVar24 + -2) = *(undefined8 *)(pfVar23 + -6);
+          *(undefined8 *)pfVar24 = uVar13;
+          *(undefined8 *)(pfVar24 + 2) = uVar6;
         }
         else {
           if (local_1d8 == (DObjAnimMat *)0x0) {
@@ -435,104 +437,104 @@ R_PreSkinRigidXSurfaceChildren
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",
                                0x173,ASSERT_TYPE_ASSERT,"(clientBoneMatrixPrevFrame != 0)","%s");
           }
-          uVar9 = *(ushort *)((longlong)&param_2->_padding_ + 4);
-          if (uVar20 < uVar9) {
-            pDVar22 = local_1c8 + uVar21;
+          uVar9 = *(ushort *)((longlong)&rigidSurf->_padding_ + 4);
+          if (uVar19 < uVar9) {
+            pDVar21 = local_1c8 + uVar20;
           }
           else {
-            pDVar22 = local_1d8 + ((ulonglong)uVar8 - (ulonglong)uVar9);
+            pDVar21 = local_1d8 + ((ulonglong)uVar8 - (ulonglong)uVar9);
           }
-          if ((((((uint)(pDVar22->quat).v[0] & 0x7f800000) == 0x7f800000) ||
-               (((uint)(pDVar22->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
-              (((uint)(pDVar22->quat).v[2] & 0x7f800000) == 0x7f800000)) ||
-             (((uint)(pDVar22->quat).v[3] & 0x7f800000) == 0x7f800000)) {
-            DObjGetBoneName(param_1,uVar16);
+          if ((((((uint)(pDVar21->quat).v[0] & 0x7f800000) == 0x7f800000) ||
+               (((uint)(pDVar21->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
+              (((uint)(pDVar21->quat).v[2] & 0x7f800000) == 0x7f800000)) ||
+             (((uint)(pDVar21->quat).v[3] & 0x7f800000) == 0x7f800000)) {
+            DObjGetBoneName(obj,uVar16);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",
                                0x17e,ASSERT_TYPE_ASSERT,
                                "(!IS_NAN( bone->quat[0] ) && !IS_NAN( bone->quat[1] ) && !IS_NAN( bone->quat[2] ) && !IS_NAN( bone->quat[3] ))"
                                ,"%s\n\tBad previous frame quat for bone %s on ent %d");
           }
-          if (((((uint)(pDVar22->trans).v[0] & 0x7f800000) == 0x7f800000) ||
-              (((uint)(pDVar22->trans).v[1] & 0x7f800000) == 0x7f800000)) ||
-             (((uint)(pDVar22->trans).v[2] & 0x7f800000) == 0x7f800000)) {
-            DObjGetBoneName(param_1,uVar20);
+          if (((((uint)(pDVar21->trans).v[0] & 0x7f800000) == 0x7f800000) ||
+              (((uint)(pDVar21->trans).v[1] & 0x7f800000) == 0x7f800000)) ||
+             (((uint)(pDVar21->trans).v[2] & 0x7f800000) == 0x7f800000)) {
+            DObjGetBoneName(obj,uVar19);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",
                                0x17f,ASSERT_TYPE_ASSERT,
                                "(!IS_NAN( bone->trans[0] ) && !IS_NAN( bone->trans[1] ) && !IS_NAN( bone->trans[2] ))"
                                ,"%s\n\tBad previous frame trans for bone %s on ent %d");
           }
-          if (((uint)pDVar22->transWeight & 0x7f800000) == 0x7f800000) {
-            DObjGetBoneName(param_1,uVar20);
+          if (((uint)pDVar21->transWeight & 0x7f800000) == 0x7f800000) {
+            DObjGetBoneName(obj,uVar19);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",
                                0x180,ASSERT_TYPE_ASSERT,"(!IS_NAN( bone->transWeight ))",
                                "%s\n\tBad previous frame trans weight for bone %s on ent %d");
           }
-          uVar30 = local_128.origin.v[1];
-          LocalConvertQuatToSkelMat(pDVar22,(DObjSkelMat *)&local_168._s_1);
-          fVar23 = (pDVar22->quat).v[0];
-          fVar26 = (pDVar22->quat).v[3];
-          fVar1 = (pDVar22->quat).v[1];
-          fVar2 = (pDVar19->quat).v[0];
-          fVar3 = (pDVar19->quat).v[3];
-          fVar4 = (pDVar19->quat).v[2];
-          fVar12 = (pDVar19->quat).v[1];
-          fVar5 = (pDVar22->quat).v[2];
-          fVar27 = ((fVar23 * fVar3 - fVar26 * fVar2) - fVar1 * fVar4) + fVar5 * fVar12;
-          fVar28 = ((fVar23 * fVar4 - fVar26 * fVar12) + fVar1 * fVar3) - fVar5 * fVar2;
-          fVar29 = (fVar1 * fVar2 - (fVar23 * fVar12 + fVar26 * fVar4)) + fVar5 * fVar3;
-          fVar23 = fVar23 * fVar2 + fVar26 * fVar3 + fVar1 * fVar12 + fVar5 * fVar4;
-          fVar26 = SQRT(fVar28 * fVar28 + fVar27 * fVar27 + fVar29 * fVar29 + fVar23 * fVar23);
-          if (fVar26 != 0.0) {
-            fVar26 = 1.0 / fVar26;
-            fVar27 = fVar26 * fVar27;
-            fVar28 = fVar26 * fVar28;
-            fVar29 = fVar26 * fVar29;
-            fVar23 = fVar26 * fVar23;
+          uVar29 = local_128.origin.v[1];
+          LocalConvertQuatToSkelMat(pDVar21,(DObjSkelMat *)&local_168._s_1);
+          fVar22 = (pDVar21->quat).v[0];
+          fVar25 = (pDVar21->quat).v[3];
+          fVar1 = (pDVar21->quat).v[1];
+          fVar2 = (mat->quat).v[0];
+          fVar3 = (mat->quat).v[3];
+          fVar4 = (mat->quat).v[2];
+          fVar12 = (mat->quat).v[1];
+          fVar5 = (pDVar21->quat).v[2];
+          fVar26 = ((fVar22 * fVar3 - fVar25 * fVar2) - fVar1 * fVar4) + fVar5 * fVar12;
+          fVar27 = ((fVar22 * fVar4 - fVar25 * fVar12) + fVar1 * fVar3) - fVar5 * fVar2;
+          fVar28 = (fVar1 * fVar2 - (fVar22 * fVar12 + fVar25 * fVar4)) + fVar5 * fVar3;
+          fVar22 = fVar22 * fVar2 + fVar25 * fVar3 + fVar1 * fVar12 + fVar5 * fVar4;
+          fVar25 = SQRT(fVar27 * fVar27 + fVar26 * fVar26 + fVar28 * fVar28 + fVar22 * fVar22);
+          if (fVar25 != 0.0) {
+            fVar25 = 1.0 / fVar25;
+            fVar26 = fVar25 * fVar26;
+            fVar27 = fVar25 * fVar27;
+            fVar28 = fVar25 * fVar28;
+            fVar22 = fVar25 * fVar22;
           }
-          pfVar25[-2] = fVar27;
-          pfVar25[-1] = fVar28;
-          *pfVar25 = fVar29;
-          pfVar25[1] = fVar23;
-          fVar23 = scene.def.viewOffsetPrev.v[1] * 4096.0;
-          fVar26 = scene.def.viewOffsetPrev.v[2] * -4096.0;
-          pfVar25[2] = (float)((int)(scene.def.viewOffsetPrev.v[0] * 4096.0) +
-                              (int)(((float)uVar30 * (float)local_168._16_4_ +
+          pfVar24[-2] = fVar26;
+          pfVar24[-1] = fVar27;
+          *pfVar24 = fVar28;
+          pfVar24[1] = fVar22;
+          fVar22 = scene.def.viewOffsetPrev.v[1] * 4096.0;
+          fVar25 = scene.def.viewOffsetPrev.v[2] * -4096.0;
+          pfVar24[2] = (float)((int)(scene.def.viewOffsetPrev.v[0] * 4096.0) +
+                              (int)(((float)uVar29 * (float)local_168._16_4_ +
                                      local_128.origin.v[0] * (float)local_168._0_4_ +
                                      local_128.origin.v[2] * (float)local_168._32_4_ + local_138) *
                                    4096.0));
-          pfVar25[3] = (float)((int)fVar23 +
-                              (int)(((float)uVar30 * (float)local_168._20_4_ +
+          pfVar24[3] = (float)((int)fVar22 +
+                              (int)(((float)uVar29 * (float)local_168._20_4_ +
                                      local_128.origin.v[0] * (float)local_168._4_4_ +
                                      local_128.origin.v[2] * (float)local_168._36_4_ + local_134) *
                                    4096.0));
-          fVar23 = (float)((int)(((float)uVar30 * (float)local_168._24_4_ +
+          fVar22 = (float)((int)(((float)uVar29 * (float)local_168._24_4_ +
                                   local_128.origin.v[0] * (float)local_168._8_4_ +
                                   local_128.origin.v[2] * (float)local_168._40_4_ + local_130) *
-                                4096.0) - (int)fVar26);
+                                4096.0) - (int)fVar25);
         }
-        pfVar25[4] = fVar23;
+        pfVar24[4] = fVar22;
       }
-      pfVar24 = pfVar24 + 8;
-      uVar20 = (int)local_1a0 + 1;
-      uVar21 = (ulonglong)uVar20;
+      pfVar23 = pfVar23 + 8;
+      uVar19 = (int)local_1a0 + 1;
+      uVar20 = (ulonglong)uVar19;
       local_198 = local_198 + 8;
-      pfVar25 = pfVar25 + 7;
-      local_1a0 = uVar21;
-    } while (uVar20 < *(byte *)(lVar10 + 8));
+      pfVar24 = pfVar24 + 7;
+      local_1a0 = uVar20;
+    } while (uVar19 < *(byte *)(lVar10 + 8));
   }
   if (local_1c0 != (uchar *)0x0) {
-    if (0xffff < param_3->surfUsed) {
+    if (0xffff < mbBuildInfo->surfUsed) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x19a,
                          ASSERT_TYPE_ASSERT,"(mbBuildInfo->surfUsed <= (0xffff))","%s");
     }
-    uVar15 = truncate_cast<unsigned_short,unsigned_int>(param_3->surfUsed);
-    *(ushort *)((longlong)&param_2->_padding_ + 4) = uVar15;
-    uVar20 = truncate_cast<unsigned_int,unsigned___int64>(uVar21 * 0x1c + 4);
-    param_3->surfUsed = param_3->surfUsed + uVar20;
+    uVar15 = truncate_cast<unsigned_short,unsigned_int>(mbBuildInfo->surfUsed);
+    *(ushort *)((longlong)&rigidSurf->_padding_ + 4) = uVar15;
+    uVar19 = truncate_cast<unsigned_int,unsigned___int64>(uVar20 * 0x1c + 4);
+    mbBuildInfo->surfUsed = mbBuildInfo->surfUsed + uVar19;
   }
   return;
 }
@@ -557,8 +559,9 @@ R_PreSkinRigidXSurfaceChildren
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 int __cdecl
-R_PreSkinXSurface(DObj *param_1,XSurface *param_2,GfxModelBaseSurface *param_3,
-                 SkinningLocalContext *param_4,uchar *param_5,GfxMotionBlurSurfBuildInfo *param_6)
+R_PreSkinXSurface(DObj *obj,XSurface *surf,GfxModelBaseSurface *surfaceInfo,
+                 SkinningLocalContext *skinningContext,uchar *surfPos,
+                 GfxMotionBlurSurfBuildInfo *mbBuildInfo)
 
 {
   undefined8 uVar1;
@@ -571,74 +574,75 @@ R_PreSkinXSurface(DObj *param_1,XSurface *param_2,GfxModelBaseSurface *param_3,
   undefined8 uVar8;
   int iVar9;
   uint uVar10;
-  char *pcVar11;
-  char *pcVar12;
+  char *expr;
+  char *fmt;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x1eb,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 != (XSurface *)0x0) {
-    if (param_3 == (GfxModelBaseSurface *)0x0) {
+  if (surf != (XSurface *)0x0) {
+    if (surfaceInfo == (GfxModelBaseSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x1ed,
                          ASSERT_TYPE_ASSERT,"(surfaceInfo)","%s");
     }
-    uVar3 = param_2->flags;
+    uVar3 = surf->flags;
     if (((byte)uVar3 >> 1 & 1) == 0) {
       if (rg.drawRigidModels) {
-        bVar2 = param_2->rigidVertListCount;
+        bVar2 = surf->rigidVertListCount;
         if (bVar2 == 0) {
           iVar9 = 0x1b5;
-          pcVar11 = "(childCount)";
-          pcVar12 = "%s";
+          expr = "(childCount)";
+          fmt = "%s";
         }
         else {
           if (bVar2 < 0x81) {
-            if (param_2->rigidVertLists != (XRigidVertList *)0x0) {
-              uVar1 = *(undefined8 *)&param_3->mayhemSelfVisInfo;
-              uVar7 = *(undefined8 *)&param_3->gfxEntIndex;
-              uVar8 = *(undefined8 *)&param_3->decalVolumeIndex;
-              pDVar5 = param_3->modelBasePoseMat;
-              uVar6 = *(undefined8 *)&param_3->modelBoneIndex;
-              *(undefined8 *)param_5 = *(undefined8 *)param_3;
-              *(undefined8 *)(param_5 + 8) = uVar1;
-              *(undefined8 *)(param_5 + 0x10) = uVar7;
-              *(undefined8 *)(param_5 + 0x18) = uVar8;
-              uVar1 = *(undefined8 *)&param_3->modelClientBoneCount;
-              *(DObjAnimMat **)(param_5 + 0x20) = pDVar5;
-              *(undefined8 *)(param_5 + 0x28) = uVar6;
-              *(undefined8 *)(param_5 + 0x30) = uVar1;
+            if (surf->rigidVertLists != (XRigidVertList *)0x0) {
+              uVar1 = *(undefined8 *)&surfaceInfo->mayhemSelfVisInfo;
+              uVar7 = *(undefined8 *)&surfaceInfo->gfxEntIndex;
+              uVar8 = *(undefined8 *)&surfaceInfo->decalVolumeIndex;
+              pDVar5 = surfaceInfo->modelBasePoseMat;
+              uVar6 = *(undefined8 *)&surfaceInfo->modelBoneIndex;
+              *(undefined8 *)surfPos = *(undefined8 *)surfaceInfo;
+              *(undefined8 *)(surfPos + 8) = uVar1;
+              *(undefined8 *)(surfPos + 0x10) = uVar7;
+              *(undefined8 *)(surfPos + 0x18) = uVar8;
+              uVar1 = *(undefined8 *)&surfaceInfo->modelClientBoneCount;
+              *(DObjAnimMat **)(surfPos + 0x20) = pDVar5;
+              *(undefined8 *)(surfPos + 0x28) = uVar6;
+              *(undefined8 *)(surfPos + 0x30) = uVar1;
               iVar9 = R_GetRigidSurfaceTypeForChildCount((uint)bVar2);
-              *(int *)param_5 = iVar9;
-              *(XSurface **)(param_5 + 0x38) = param_2;
-              param_5[0x48] = '\0';
-              param_5[0x49] = '\0';
-              param_5[0x4a] = 0x80;
-              param_5[0x4b] = '?';
-              param_5[0x40] = 0xfb;
-              param_5[0x41] = 0xff;
-              param_5[0x42] = 0xff;
-              param_5[0x43] = 0xff;
-              if ((param_2->flags & 0x100) == 0) {
+              *(int *)surfPos = iVar9;
+              *(XSurface **)(surfPos + 0x38) = surf;
+              surfPos[0x48] = '\0';
+              surfPos[0x49] = '\0';
+              surfPos[0x4a] = 0x80;
+              surfPos[0x4b] = '?';
+              surfPos[0x40] = 0xfb;
+              surfPos[0x41] = 0xff;
+              surfPos[0x42] = 0xff;
+              surfPos[0x43] = 0xff;
+              if ((surf->flags & 0x100) == 0) {
                 uVar10 = 0xffffffff;
               }
               else {
-                uVar10 = param_4->numMayhemChannelVerts;
-                param_4->numMayhemChannelVerts = param_2->rigidVertListCount + uVar10;
+                uVar10 = skinningContext->numMayhemChannelVerts;
+                skinningContext->numMayhemChannelVerts = surf->rigidVertListCount + uVar10;
               }
-              *(uint *)(param_5 + 4) = uVar10;
-              if (((param_4->mayhemSelfVis).enable == false) || ((param_2->flags & 0x200) == 0)) {
+              *(uint *)(surfPos + 4) = uVar10;
+              if (((skinningContext->mayhemSelfVis).enable == false) || ((surf->flags & 0x200) == 0)
+                 ) {
                 uVar10 = 0xffffffff;
               }
               else {
-                uVar10 = ((param_4->mayhemSelfVis).channel)->vertexOffset +
-                         param_4->surfaceVertOffset | (param_4->mayhemSelfVis).animDataIndex << 0x18
-                ;
+                uVar10 = ((skinningContext->mayhemSelfVis).channel)->vertexOffset +
+                         skinningContext->surfaceVertOffset |
+                         (skinningContext->mayhemSelfVis).animDataIndex << 0x18;
               }
-              *(uint *)(param_5 + 8) = uVar10;
-              R_PreSkinRigidXSurfaceChildren(param_1,(GfxModelRigidSurface *)param_5,param_6);
+              *(uint *)(surfPos + 8) = uVar10;
+              R_PreSkinRigidXSurfaceChildren(obj,(GfxModelRigidSurface *)surfPos,mbBuildInfo);
               iVar9 = truncate_cast<int,unsigned___int64>((ulonglong)bVar2 * 0x20 + 0x4c);
               return iVar9;
             }
@@ -646,52 +650,52 @@ R_PreSkinXSurface(DObj *param_1,XSurface *param_2,GfxModelBaseSurface *param_3,
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",
                                0x1b7,ASSERT_TYPE_ASSERT,"(surf->rigidVertLists)","%s");
           }
-          pcVar12 = "( childCount ) = %i";
-          pcVar11 = "( ( childCount <= ( XMODEL_MAX_RIGID_GROUPS ) ) )";
+          fmt = "( childCount ) = %i";
+          expr = "( ( childCount <= ( XMODEL_MAX_RIGID_GROUPS ) ) )";
           iVar9 = 0x1b6;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",iVar9,
-                           ASSERT_TYPE_ASSERT,pcVar11,pcVar12);
+                           ASSERT_TYPE_ASSERT,expr,fmt);
       }
     }
     else if (rg.drawSkinnedModels) {
-      uVar10 = param_4->numSkinnedVerts;
-      uVar1 = *(undefined8 *)&param_3->mayhemSelfVisInfo;
-      uVar7 = *(undefined8 *)&param_3->gfxEntIndex;
-      uVar8 = *(undefined8 *)&param_3->decalVolumeIndex;
-      pDVar5 = param_3->modelBasePoseMat;
-      uVar6 = *(undefined8 *)&param_3->modelBoneIndex;
-      uVar4 = param_2->vertCount;
-      *(undefined8 *)param_5 = *(undefined8 *)param_3;
-      *(undefined8 *)(param_5 + 8) = uVar1;
-      *(undefined8 *)(param_5 + 0x10) = uVar7;
-      *(undefined8 *)(param_5 + 0x18) = uVar8;
-      uVar1 = *(undefined8 *)&param_3->modelClientBoneCount;
-      *(DObjAnimMat **)(param_5 + 0x20) = pDVar5;
-      *(undefined8 *)(param_5 + 0x28) = uVar6;
-      *(undefined8 *)(param_5 + 0x30) = uVar1;
-      *(uint *)param_5 = uVar10;
-      param_4->numSkinnedVerts = uVar10 + uVar4;
-      *(XSurface **)(param_5 + 0x38) = param_2;
+      uVar10 = skinningContext->numSkinnedVerts;
+      uVar1 = *(undefined8 *)&surfaceInfo->mayhemSelfVisInfo;
+      uVar7 = *(undefined8 *)&surfaceInfo->gfxEntIndex;
+      uVar8 = *(undefined8 *)&surfaceInfo->decalVolumeIndex;
+      pDVar5 = surfaceInfo->modelBasePoseMat;
+      uVar6 = *(undefined8 *)&surfaceInfo->modelBoneIndex;
+      uVar4 = surf->vertCount;
+      *(undefined8 *)surfPos = *(undefined8 *)surfaceInfo;
+      *(undefined8 *)(surfPos + 8) = uVar1;
+      *(undefined8 *)(surfPos + 0x10) = uVar7;
+      *(undefined8 *)(surfPos + 0x18) = uVar8;
+      uVar1 = *(undefined8 *)&surfaceInfo->modelClientBoneCount;
+      *(DObjAnimMat **)(surfPos + 0x20) = pDVar5;
+      *(undefined8 *)(surfPos + 0x28) = uVar6;
+      *(undefined8 *)(surfPos + 0x30) = uVar1;
+      *(uint *)surfPos = uVar10;
+      skinningContext->numSkinnedVerts = uVar10 + uVar4;
+      *(XSurface **)(surfPos + 0x38) = surf;
       if ((uVar3 & 0x100) == 0) {
         uVar10 = 0xffffffff;
       }
       else {
-        uVar10 = param_4->numMayhemChannelVerts;
-        param_4->numMayhemChannelVerts = uVar4 + uVar10;
+        uVar10 = skinningContext->numMayhemChannelVerts;
+        skinningContext->numMayhemChannelVerts = uVar4 + uVar10;
       }
-      *(uint *)(param_5 + 4) = uVar10;
-      param_5[8] = 0xff;
-      param_5[9] = 0xff;
-      param_5[10] = 0xff;
-      param_5[0xb] = 0xff;
+      *(uint *)(surfPos + 4) = uVar10;
+      surfPos[8] = 0xff;
+      surfPos[9] = 0xff;
+      surfPos[10] = 0xff;
+      surfPos[0xb] = 0xff;
       return 0x88;
     }
-    param_5[0] = 0xfd;
-    param_5[1] = 0xff;
-    param_5[2] = 0xff;
-    param_5[3] = 0xff;
+    surfPos[0] = 0xfd;
+    surfPos[1] = 0xff;
+    surfPos[2] = 0xff;
+    surfPos[3] = 0xff;
     return 4;
   }
                     /* WARNING: Subroutine does not return */
@@ -720,8 +724,9 @@ R_PreSkinXSurface(DObj *param_1,XSurface *param_2,GfxModelBaseSurface *param_3,
 
 int __cdecl
 R_PreSkinRigidSubdivXSurface
-          (DObj *param_1,XSurface *param_2,GfxModelBaseSurface *param_3,
-          SkinningLocalContext *param_4,uchar *param_5,GfxMotionBlurSurfBuildInfo *param_6)
+          (DObj *obj,XSurface *surf,GfxModelBaseSurface *surfaceInfo,
+          SkinningLocalContext *skinningContext,uchar *surfPos,
+          GfxMotionBlurSurfBuildInfo *mbBuildInfo)
 
 {
   undefined8 uVar1;
@@ -734,74 +739,74 @@ R_PreSkinRigidSubdivXSurface
   int iVar8;
   uint uVar9;
   uint uVar10;
-  char *pcVar11;
-  char *pcVar12;
+  char *expr;
+  char *fmt;
   
   if (!rg.drawRigidModels) {
-    param_5[0] = 0xfd;
-    param_5[1] = 0xff;
-    param_5[2] = 0xff;
-    param_5[3] = 0xff;
+    surfPos[0] = 0xfd;
+    surfPos[1] = 0xff;
+    surfPos[2] = 0xff;
+    surfPos[3] = 0xff;
     return 4;
   }
-  bVar2 = param_2->rigidVertListCount;
+  bVar2 = surf->rigidVertListCount;
   if (bVar2 == 0) {
     iVar8 = 0x239;
-    pcVar11 = "(childCount)";
-    pcVar12 = "%s";
+    expr = "(childCount)";
+    fmt = "%s";
   }
   else {
     if (bVar2 < 0x81) {
-      if (param_2->rigidVertLists == (XRigidVertList *)0x0) {
+      if (surf->rigidVertLists == (XRigidVertList *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x23c,
                            ASSERT_TYPE_ASSERT,"(surf->rigidVertLists)","%s");
       }
-      uVar1 = *(undefined8 *)&param_3->mayhemSelfVisInfo;
-      uVar5 = *(undefined8 *)&param_3->gfxEntIndex;
-      uVar6 = *(undefined8 *)&param_3->decalVolumeIndex;
-      pDVar3 = param_3->modelBasePoseMat;
-      uVar4 = *(undefined8 *)&param_3->modelBoneIndex;
-      *(undefined8 *)param_5 = *(undefined8 *)param_3;
-      *(undefined8 *)(param_5 + 8) = uVar1;
-      *(undefined8 *)(param_5 + 0x10) = uVar5;
-      *(undefined8 *)(param_5 + 0x18) = uVar6;
-      uVar1 = *(undefined8 *)&param_3->modelClientBoneCount;
-      *(DObjAnimMat **)(param_5 + 0x20) = pDVar3;
-      *(undefined8 *)(param_5 + 0x28) = uVar4;
-      *(undefined8 *)(param_5 + 0x30) = uVar1;
+      uVar1 = *(undefined8 *)&surfaceInfo->mayhemSelfVisInfo;
+      uVar5 = *(undefined8 *)&surfaceInfo->gfxEntIndex;
+      uVar6 = *(undefined8 *)&surfaceInfo->decalVolumeIndex;
+      pDVar3 = surfaceInfo->modelBasePoseMat;
+      uVar4 = *(undefined8 *)&surfaceInfo->modelBoneIndex;
+      *(undefined8 *)surfPos = *(undefined8 *)surfaceInfo;
+      *(undefined8 *)(surfPos + 8) = uVar1;
+      *(undefined8 *)(surfPos + 0x10) = uVar5;
+      *(undefined8 *)(surfPos + 0x18) = uVar6;
+      uVar1 = *(undefined8 *)&surfaceInfo->modelClientBoneCount;
+      *(DObjAnimMat **)(surfPos + 0x20) = pDVar3;
+      *(undefined8 *)(surfPos + 0x28) = uVar4;
+      *(undefined8 *)(surfPos + 0x30) = uVar1;
       iVar8 = R_GetRigidSurfaceTypeForChildCount((uint)bVar2);
-      *(int *)param_5 = iVar8;
-      *(XSurface **)(param_5 + 0x38) = param_2;
-      param_5[0x48] = '\0';
-      param_5[0x49] = '\0';
-      param_5[0x4a] = 0x80;
-      param_5[0x4b] = '?';
-      iVar8 = R_SurfaceHasSubdivision(param_2);
-      if ((iVar8 != 0) && (param_3->subdivLodLevel != '\0')) {
-        bVar7 = R_GetSurfaceSubdivLevel(param_2,(uint)param_3->subdivLodLevel);
-        uVar9 = R_GetSubdivSurfTessFactorsTotalCacheSize(param_2,(uint)bVar7);
+      *(int *)surfPos = iVar8;
+      *(XSurface **)(surfPos + 0x38) = surf;
+      surfPos[0x48] = '\0';
+      surfPos[0x49] = '\0';
+      surfPos[0x4a] = 0x80;
+      surfPos[0x4b] = '?';
+      iVar8 = R_SurfaceHasSubdivision(surf);
+      if ((iVar8 != 0) && (surfaceInfo->subdivLodLevel != '\0')) {
+        bVar7 = R_GetSurfaceSubdivLevel(surf,(uint)surfaceInfo->subdivLodLevel);
+        uVar9 = R_GetSubdivSurfTessFactorsTotalCacheSize(surf,(uint)bVar7);
         if (uVar9 == 0) {
           uVar10 = 0xfffffffb;
         }
         else {
-          uVar10 = param_4->subdivCacheSize;
-          param_4->subdivCacheSize = uVar9 + uVar10;
+          uVar10 = skinningContext->subdivCacheSize;
+          skinningContext->subdivCacheSize = uVar9 + uVar10;
         }
-        *(uint *)(param_5 + 0x40) = uVar10;
-        if ((param_2->flags & 0x100) == 0) {
+        *(uint *)(surfPos + 0x40) = uVar10;
+        if ((surf->flags & 0x100) == 0) {
           uVar9 = 0xffffffff;
         }
         else {
-          uVar9 = param_4->numMayhemChannelVerts;
-          param_4->numMayhemChannelVerts = param_2->rigidVertListCount + uVar9;
+          uVar9 = skinningContext->numMayhemChannelVerts;
+          skinningContext->numMayhemChannelVerts = surf->rigidVertListCount + uVar9;
         }
-        *(uint *)(param_5 + 4) = uVar9;
-        param_5[8] = 0xff;
-        param_5[9] = 0xff;
-        param_5[10] = 0xff;
-        param_5[0xb] = 0xff;
-        R_PreSkinRigidXSurfaceChildren(param_1,(GfxModelRigidSurface *)param_5,param_6);
+        *(uint *)(surfPos + 4) = uVar9;
+        surfPos[8] = 0xff;
+        surfPos[9] = 0xff;
+        surfPos[10] = 0xff;
+        surfPos[0xb] = 0xff;
+        R_PreSkinRigidXSurfaceChildren(obj,(GfxModelRigidSurface *)surfPos,mbBuildInfo);
         iVar8 = truncate_cast<int,unsigned___int64>((ulonglong)bVar2 * 0x20 + 0x4c);
         return iVar8;
       }
@@ -811,13 +816,13 @@ R_PreSkinRigidSubdivXSurface
                          "(R_SurfaceHasSubdivision( surf ) && surfaceInfo->subdivLodLevel > 0)","%s"
                         );
     }
-    pcVar12 = "( childCount ) = %i";
-    pcVar11 = "( ( childCount <= ( XMODEL_MAX_RIGID_GROUPS ) ) )";
+    fmt = "( childCount ) = %i";
+    expr = "( ( childCount <= ( XMODEL_MAX_RIGID_GROUPS ) ) )";
     iVar8 = 0x23a;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",iVar8,
-                     ASSERT_TYPE_ASSERT,pcVar11,pcVar12);
+                     ASSERT_TYPE_ASSERT,expr,fmt);
 }
 
 
@@ -841,8 +846,9 @@ R_PreSkinRigidSubdivXSurface
 
 int __cdecl
 R_PreSkinSubdivXSurface
-          (DObj *param_1,XSurface *param_2,GfxModelBaseSurface *param_3,
-          SkinningLocalContext *param_4,uchar *param_5,GfxMotionBlurSurfBuildInfo *param_6)
+          (DObj *obj,XSurface *surf,GfxModelBaseSurface *surfaceInfo,
+          SkinningLocalContext *skinningContext,uchar *surfPos,
+          GfxMotionBlurSurfBuildInfo *mbBuildInfo)
 
 {
   undefined8 uVar1;
@@ -856,76 +862,76 @@ R_PreSkinSubdivXSurface
   uint uVar9;
   uint uVar10;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x273,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if (param_3 == (GfxModelBaseSurface *)0x0) {
+  if (surfaceInfo == (GfxModelBaseSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x275,
                        ASSERT_TYPE_ASSERT,"(surfaceInfo)","%s");
   }
-  if (((byte)param_2->flags >> 1 & 1) == 0) {
-    iVar8 = R_PreSkinRigidSubdivXSurface(param_1,param_2,param_3,param_4,param_5,param_6);
+  if (((byte)surf->flags >> 1 & 1) == 0) {
+    iVar8 = R_PreSkinRigidSubdivXSurface(obj,surf,surfaceInfo,skinningContext,surfPos,mbBuildInfo);
   }
   else if (rg.drawSkinnedModels) {
-    uVar9 = param_4->numSkinnedVerts;
-    uVar1 = *(undefined8 *)&param_3->mayhemSelfVisInfo;
-    uVar5 = *(undefined8 *)&param_3->gfxEntIndex;
-    uVar6 = *(undefined8 *)&param_3->decalVolumeIndex;
-    pDVar3 = param_3->modelBasePoseMat;
-    uVar4 = *(undefined8 *)&param_3->modelBoneIndex;
-    uVar2 = param_2->vertCount;
-    bVar7 = param_3->subdivLodLevel;
-    *(undefined8 *)param_5 = *(undefined8 *)param_3;
-    *(undefined8 *)(param_5 + 8) = uVar1;
-    *(undefined8 *)(param_5 + 0x10) = uVar5;
-    *(undefined8 *)(param_5 + 0x18) = uVar6;
-    uVar1 = *(undefined8 *)&param_3->modelClientBoneCount;
-    *(DObjAnimMat **)(param_5 + 0x20) = pDVar3;
-    *(undefined8 *)(param_5 + 0x28) = uVar4;
-    *(undefined8 *)(param_5 + 0x30) = uVar1;
-    *(uint *)param_5 = uVar9;
-    *(XSurface **)(param_5 + 0x38) = param_2;
-    param_4->numSkinnedVerts = uVar2 + uVar9;
-    bVar7 = R_GetSurfaceSubdivLevel(param_2,(uint)bVar7);
-    *(uint *)(param_5 + 0x48) = param_4->subdivCacheSize;
-    uVar9 = R_GetSubdivSurfVertsTotalCacheSize(param_2,(uint)bVar7);
-    param_4->subdivCacheSize = param_4->subdivCacheSize + uVar9;
-    uVar9 = R_GetSubdivSurfTessFactorsTotalCacheSize(param_2,(uint)bVar7);
+    uVar9 = skinningContext->numSkinnedVerts;
+    uVar1 = *(undefined8 *)&surfaceInfo->mayhemSelfVisInfo;
+    uVar5 = *(undefined8 *)&surfaceInfo->gfxEntIndex;
+    uVar6 = *(undefined8 *)&surfaceInfo->decalVolumeIndex;
+    pDVar3 = surfaceInfo->modelBasePoseMat;
+    uVar4 = *(undefined8 *)&surfaceInfo->modelBoneIndex;
+    uVar2 = surf->vertCount;
+    bVar7 = surfaceInfo->subdivLodLevel;
+    *(undefined8 *)surfPos = *(undefined8 *)surfaceInfo;
+    *(undefined8 *)(surfPos + 8) = uVar1;
+    *(undefined8 *)(surfPos + 0x10) = uVar5;
+    *(undefined8 *)(surfPos + 0x18) = uVar6;
+    uVar1 = *(undefined8 *)&surfaceInfo->modelClientBoneCount;
+    *(DObjAnimMat **)(surfPos + 0x20) = pDVar3;
+    *(undefined8 *)(surfPos + 0x28) = uVar4;
+    *(undefined8 *)(surfPos + 0x30) = uVar1;
+    *(uint *)surfPos = uVar9;
+    *(XSurface **)(surfPos + 0x38) = surf;
+    skinningContext->numSkinnedVerts = uVar2 + uVar9;
+    bVar7 = R_GetSurfaceSubdivLevel(surf,(uint)bVar7);
+    *(uint *)(surfPos + 0x48) = skinningContext->subdivCacheSize;
+    uVar9 = R_GetSubdivSurfVertsTotalCacheSize(surf,(uint)bVar7);
+    skinningContext->subdivCacheSize = skinningContext->subdivCacheSize + uVar9;
+    uVar9 = R_GetSubdivSurfTessFactorsTotalCacheSize(surf,(uint)bVar7);
     if (uVar9 == 0) {
       uVar10 = 0xfffffffb;
     }
     else {
-      uVar10 = param_4->subdivCacheSize;
-      param_4->subdivCacheSize = uVar9 + uVar10;
+      uVar10 = skinningContext->subdivCacheSize;
+      skinningContext->subdivCacheSize = uVar9 + uVar10;
     }
-    *(uint *)(param_5 + 0x40) = uVar10;
-    if ((param_2->flags & 0x100) == 0) {
+    *(uint *)(surfPos + 0x40) = uVar10;
+    if ((surf->flags & 0x100) == 0) {
       uVar9 = 0xffffffff;
     }
     else {
-      uVar9 = param_4->numMayhemChannelVerts;
-      param_4->numMayhemChannelVerts = param_2->vertCount + uVar9;
+      uVar9 = skinningContext->numMayhemChannelVerts;
+      skinningContext->numMayhemChannelVerts = surf->vertCount + uVar9;
     }
-    *(uint *)(param_5 + 4) = uVar9;
+    *(uint *)(surfPos + 4) = uVar9;
     iVar8 = 0x88;
-    param_5[8] = 0xff;
-    param_5[9] = 0xff;
-    param_5[10] = 0xff;
-    param_5[0xb] = 0xff;
+    surfPos[8] = 0xff;
+    surfPos[9] = 0xff;
+    surfPos[10] = 0xff;
+    surfPos[0xb] = 0xff;
   }
   else {
-    param_5[0] = 0xfd;
-    param_5[1] = 0xff;
-    param_5[2] = 0xff;
-    param_5[3] = 0xff;
+    surfPos[0] = 0xfd;
+    surfPos[1] = 0xff;
+    surfPos[2] = 0xff;
+    surfPos[3] = 0xff;
     iVar8 = 4;
   }
   return iVar8;
@@ -956,8 +962,8 @@ R_PreSkinSubdivXSurface
 
 bool __cdecl
 R_AllocDObjSurfsSkinnedCacheVerts
-          (uchar *param_1,uchar *param_2,uint param_3,uint param_4,
-          GfxMotionBlurSurfBuildInfo *param_5)
+          (uchar *surfBuf,uchar *surfBufEnd,uint totalSurfaceCount,uint numSkinnedVerts,
+          GfxMotionBlurSurfBuildInfo *mbBuildInfo)
 
 {
   int iVar1;
@@ -970,8 +976,8 @@ R_AllocDObjSurfsSkinnedCacheVerts
   int iVar8;
   ulonglong uVar9;
   
-  uVar9 = (ulonglong)param_3;
-  if ((int)param_4 < 1) {
+  uVar9 = (ulonglong)totalSurfaceCount;
+  if ((int)numSkinnedVerts < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(vertCount > 0)","%s");
@@ -995,10 +1001,10 @@ R_AllocDObjSurfsSkinnedCacheVerts
   }
   LOCK();
   iVar1 = pGVar3->used;
-  pGVar3->used = pGVar3->used + param_4;
+  pGVar3->used = pGVar3->used + numSkinnedVerts;
   UNLOCK();
   iVar8 = frontEndDataOut->skinnedCacheVb->total;
-  if ((uint)((int)(iVar8 + (iVar8 >> 0x1f & 0xfU)) >> 4) < iVar1 + param_4) {
+  if ((uint)((int)(iVar8 + (iVar8 >> 0x1f & 0xfU)) >> 4) < iVar1 + numSkinnedVerts) {
     R_WarnOncePerFrame(R_WARN_MAX_SKINNED_CACHE_VERTICES);
     return false;
   }
@@ -1006,46 +1012,46 @@ R_AllocDObjSurfsSkinnedCacheVerts
     return false;
   }
   iVar8 = -1;
-  if (param_5->useVertexCaches != false) {
-    pGVar4 = param_5->skinCacheEntry;
+  if (mbBuildInfo->useVertexCaches != false) {
+    pGVar4 = mbBuildInfo->skinCacheEntry;
     if ((gfxBuf.skinnedCacheFrameCount - pGVar4->frameCount == 1) &&
-       (pGVar4->numSkinnedVerts == param_4)) {
+       (pGVar4->numSkinnedVerts == numSkinnedVerts)) {
       iVar8 = pGVar4->skinnedCachedOffset;
     }
-    pGVar4->numSkinnedVerts = param_4;
+    pGVar4->numSkinnedVerts = numSkinnedVerts;
     pGVar4->skinnedCachedOffset = iVar1;
   }
-  pGVar7 = (GfxModelRigidSurface *)param_1;
-  if (param_3 != 0) {
+  pGVar7 = (GfxModelRigidSurface *)surfBuf;
+  if (totalSurfaceCount != 0) {
     do {
-      iVar2 = (int)((GfxModelRigidSurface *)param_1)->_padding_;
+      iVar2 = (int)((GfxModelRigidSurface *)surfBuf)->_padding_;
       if (iVar2 < -3) {
-        uVar6 = R_GetModelRigidSurfaceChildCount((GfxModelRigidSurface *)param_1);
-        pGVar7 = (GfxModelRigidSurface *)(((GfxModelRigidSurface *)param_1)->children + uVar6);
+        uVar6 = R_GetModelRigidSurfaceChildCount((GfxModelRigidSurface *)surfBuf);
+        pGVar7 = (GfxModelRigidSurface *)(((GfxModelRigidSurface *)surfBuf)->children + uVar6);
       }
       else if (iVar2 == -3) {
         pGVar7 = (GfxModelRigidSurface *)
-                 ((longlong)&((GfxModelRigidSurface *)param_1)->_padding_ + 4);
+                 ((longlong)&((GfxModelRigidSurface *)surfBuf)->_padding_ + 4);
       }
       else {
         pGVar7 = (GfxModelRigidSurface *)
-                 &((GfxModelRigidSurface *)param_1)->children[1].rigidVertListIndex;
-        *(int *)&((GfxModelRigidSurface *)param_1)->_padding_ = iVar1 + iVar2;
-        if (*(short *)((longlong)&((GfxModelRigidSurface *)param_1)->_padding_ + 4) != -1) {
+                 &((GfxModelRigidSurface *)surfBuf)->children[1].rigidVertListIndex;
+        *(int *)&((GfxModelRigidSurface *)surfBuf)->_padding_ = iVar1 + iVar2;
+        if (*(short *)((longlong)&((GfxModelRigidSurface *)surfBuf)->_padding_ + 4) != -1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x31e,
                              ASSERT_TYPE_ASSERT,"(baseSurf->motionblurSurf == (0xffff))","%s");
         }
         if (-1 < iVar8) {
-          uVar5 = R_AllocModelMotionblurSkinnedSurface(param_5,0xffff,iVar2 + iVar8,0);
-          *(ushort *)((longlong)&((GfxModelRigidSurface *)param_1)->_padding_ + 4) = uVar5;
+          uVar5 = R_AllocModelMotionblurSkinnedSurface(mbBuildInfo,0xffff,iVar2 + iVar8,0);
+          *(ushort *)((longlong)&((GfxModelRigidSurface *)surfBuf)->_padding_ + 4) = uVar5;
         }
       }
       uVar9 = uVar9 - 1;
-      param_1 = (uchar *)pGVar7;
+      surfBuf = (uchar *)pGVar7;
     } while (uVar9 != 0);
   }
-  if (pGVar7 == (GfxModelRigidSurface *)param_2) {
+  if (pGVar7 == (GfxModelRigidSurface *)surfBufEnd) {
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -1082,8 +1088,8 @@ R_AllocDObjSurfsSkinnedCacheVerts
 
 bool __cdecl
 R_AllocDObjSurfsSubdivSkinnedCacheVerts
-          (uchar *param_1,uchar *param_2,uint param_3,uint param_4,
-          GfxMotionBlurSurfBuildInfo *param_5,GfxViewDomain param_6)
+          (uchar *surfBuf,uchar *surfBufEnd,uint totalSurfaceCount,uint cacheSize,
+          GfxMotionBlurSurfBuildInfo *mbBuildInfo,GfxViewDomain viewDomain)
 
 {
   int iVar1;
@@ -1098,12 +1104,12 @@ R_AllocDObjSurfsSubdivSkinnedCacheVerts
   uint uVar10;
   int iVar11;
   long64 lVar12;
-  GfxModelRigidSurface *pGVar13;
-  int *piVar14;
-  uint uVar15;
-  uint uVar16;
-  int iVar17;
-  double dVar18;
+  GfxModelRigidSurface *modelSurf;
+  int *piVar13;
+  uint uVar14;
+  uint rigidVertList;
+  int iVar15;
+  double dVar16;
   undefined1 auStackY_e8 [32];
   vec4_t local_78;
   float local_68;
@@ -1113,7 +1119,7 @@ R_AllocDObjSurfsSubdivSkinnedCacheVerts
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
   bVar8 = false;
-  if (param_4 == 0) {
+  if (cacheSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"(cacheSize > 0)","%s");
@@ -1128,7 +1134,7 @@ R_AllocDObjSurfsSubdivSkinnedCacheVerts
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut->subdivCacheVb)","%s");
   }
-  uVar15 = param_4 + 0xf & 0xfffffff0;
+  uVar14 = cacheSize + 0xf & 0xfffffff0;
   pGVar3 = frontEndDataOut->subdivCacheVb;
   if (((ulonglong)pGVar3 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1138,106 +1144,107 @@ R_AllocDObjSurfsSubdivSkinnedCacheVerts
   }
   LOCK();
   iVar1 = pGVar3->used;
-  pGVar3->used = pGVar3->used + uVar15;
+  pGVar3->used = pGVar3->used + uVar14;
   UNLOCK();
-  if (iVar1 + uVar15 < 0x200001) {
-    pGVar4 = param_5->skinCacheEntry;
-    if ((((param_5->useVertexCaches == false) ||
+  if (iVar1 + uVar14 < 0x200001) {
+    pGVar4 = mbBuildInfo->skinCacheEntry;
+    if ((((mbBuildInfo->useVertexCaches == false) ||
          (gfxBuf.skinnedCacheFrameCount - pGVar4->frameCount != 1)) ||
         (gfxBuf.skinnedCacheFrameCount - pGVar4->subdivCacheFrameCount != 1)) ||
-       (pGVar4->subdivCacheSize != param_4)) {
-      iVar17 = -1;
+       (pGVar4->subdivCacheSize != cacheSize)) {
+      iVar15 = -1;
     }
     else {
-      iVar17 = pGVar4->subdivCacheOffset;
+      iVar15 = pGVar4->subdivCacheOffset;
     }
-    uVar15 = 0;
-    pGVar4->subdivCacheSize = param_4;
+    uVar14 = 0;
+    pGVar4->subdivCacheSize = cacheSize;
     pGVar4->subdivCacheOffset = iVar1;
-    if (param_3 != 0) {
-      dVar18 = 0.000244140625;
-      pGVar13 = (GfxModelRigidSurface *)param_1;
+    if (totalSurfaceCount != 0) {
+      dVar16 = 0.000244140625;
+      modelSurf = (GfxModelRigidSurface *)surfBuf;
       bVar8 = false;
       do {
-        iVar11 = (int)pGVar13->_padding_;
+        iVar11 = (int)modelSurf->_padding_;
         if (iVar11 < -3) {
-          iVar11 = (int)pGVar13->_padding_;
-          bVar6 = *(byte *)((longlong)&pGVar13->_padding_ + 6);
-          pXVar5 = (XSurface *)pGVar13->_padding_;
+          iVar11 = (int)modelSurf->_padding_;
+          bVar6 = *(byte *)((longlong)&modelSurf->_padding_ + 6);
+          pXVar5 = (XSurface *)modelSurf->_padding_;
           if (iVar11 == -5) {
-            lVar12 = R_GetModelRigidSurfaceSize(pGVar13);
-            param_1 = (uchar *)((longlong)pGVar13->children + lVar12 + -0x4c);
+            lVar12 = R_GetModelRigidSurfaceSize(modelSurf);
+            surfBuf = (uchar *)((longlong)modelSurf->children + lVar12 + -0x4c);
           }
           else {
-            *(int *)&pGVar13->_padding_ = iVar11 + iVar1;
-            param_1 = (uchar *)pGVar13->children;
+            *(int *)&modelSurf->_padding_ = iVar11 + iVar1;
+            surfBuf = (uchar *)modelSurf->children;
             bVar6 = R_GetSurfaceSubdivLevel(pXVar5,(uint)bVar6);
-            uVar10 = R_GetModelRigidSurfaceChildCount(pGVar13);
-            uVar16 = 0;
+            uVar10 = R_GetModelRigidSurfaceChildCount(modelSurf);
+            rigidVertList = 0;
             if (uVar10 != 0) {
-              piVar14 = pGVar13->children[0].placement.preciseOrigin.v + 2;
+              piVar13 = modelSurf->children[0].placement.preciseOrigin.v + 2;
               do {
-                local_68 = (float)((double)piVar14[-2] * dVar18);
-                local_64 = (float)((double)piVar14[-1] * dVar18);
-                local_78.v[0] = (((GfxModelRigidChildSurface *)param_1)->placement).quat.v[0];
-                local_78.v[2] = (float)piVar14[-4];
-                local_60 = (float)((double)*piVar14 * dVar18);
-                local_78.v[1] = (float)piVar14[-5];
-                local_78.v[3] = (float)piVar14[-3];
+                local_68 = (float)((double)piVar13[-2] * dVar16);
+                local_64 = (float)((double)piVar13[-1] * dVar16);
+                local_78.v[0] = (((GfxModelRigidChildSurface *)surfBuf)->placement).quat.v[0];
+                local_78.v[2] = (float)piVar13[-4];
+                local_60 = (float)((double)*piVar13 * dVar16);
+                local_78.v[1] = (float)piVar13[-5];
+                local_78.v[3] = (float)piVar13[-3];
                 bVar7 = R_AddRigidSubdivTessFactorsCmd
                                   ((frontEndDataOut->compute).cmdList,pXVar5,(uint)bVar6,
-                                   (int)pGVar13->_padding_,uVar16,(GfxPlacement *)&local_78._s_1,
-                                   pGVar13->scale,param_6);
+                                   (int)modelSurf->_padding_,rigidVertList,
+                                   (GfxPlacement *)&local_78._s_1,modelSurf->scale,viewDomain);
                 if (!bVar7) goto LAB_14222e991;
-                param_1 = (uchar *)((longlong)param_1 + 0x20);
-                piVar14 = piVar14 + 8;
-                uVar16 = uVar16 + 1;
-              } while (uVar16 < uVar10);
+                surfBuf = (uchar *)((longlong)surfBuf + 0x20);
+                piVar13 = piVar13 + 8;
+                rigidVertList = rigidVertList + 1;
+              } while (rigidVertList < uVar10);
             }
           }
         }
         else if (iVar11 == -3) {
-          param_1 = (uchar *)((longlong)&pGVar13->_padding_ + 4);
+          surfBuf = (uchar *)((longlong)&modelSurf->_padding_ + 4);
         }
         else {
-          bVar6 = *(byte *)((longlong)&pGVar13->_padding_ + 6);
+          bVar6 = *(byte *)((longlong)&modelSurf->_padding_ + 6);
           if (bVar6 != 0) {
-            pXVar5 = (XSurface *)pGVar13->_padding_;
+            pXVar5 = (XSurface *)modelSurf->_padding_;
             iVar11 = R_SurfaceHasSubdivision(pXVar5);
             if (iVar11 != 0) {
-              fVar2 = pGVar13->scale;
-              pGVar13->scale = (float)(iVar1 + (int)fVar2);
+              fVar2 = modelSurf->scale;
+              modelSurf->scale = (float)(iVar1 + (int)fVar2);
               bVar6 = R_GetSurfaceSubdivLevel(pXVar5,(uint)bVar6);
               bVar8 = R_AddSkinnedSubdivComputeCmd
                                 ((frontEndDataOut->compute).cmdList,pXVar5,
-                                 (GfxModelSkinnedSurface *)pGVar13,(uint)bVar6,(int)pGVar13->scale);
+                                 (GfxModelSkinnedSurface *)modelSurf,(uint)bVar6,
+                                 (int)modelSurf->scale);
               if (!bVar8) goto LAB_14222e991;
-              iVar11 = (int)pGVar13->_padding_;
+              iVar11 = (int)modelSurf->_padding_;
               if (iVar11 != -5) {
                 iVar11 = iVar1 + iVar11;
-                *(int *)&pGVar13->_padding_ = iVar11;
+                *(int *)&modelSurf->_padding_ = iVar11;
                 bVar8 = R_AddSkinnedSubdivTessFactorsCmd
                                   ((frontEndDataOut->compute).cmdList,pXVar5,(uint)bVar6,
-                                   (int)pGVar13->scale,iVar11,param_6,
-                                   (GfxPlacement *)pGVar13->children);
+                                   (int)modelSurf->scale,iVar11,viewDomain,
+                                   (GfxPlacement *)modelSurf->children);
                 if (!bVar8) goto LAB_14222e991;
               }
               bVar8 = true;
-              if (-1 < iVar17) {
+              if (-1 < iVar15) {
                 uVar9 = R_AllocModelMotionblurSkinnedSurface
-                                  (param_5,*(ushort *)((longlong)&pGVar13->_padding_ + 4),
-                                   (int)fVar2 + iVar17,1);
-                *(ushort *)((longlong)&pGVar13->_padding_ + 4) = uVar9;
+                                  (mbBuildInfo,*(ushort *)((longlong)&modelSurf->_padding_ + 4),
+                                   (int)fVar2 + iVar15,1);
+                *(ushort *)((longlong)&modelSurf->_padding_ + 4) = uVar9;
               }
             }
           }
-          param_1 = (uchar *)&pGVar13->children[1].rigidVertListIndex;
+          surfBuf = (uchar *)&modelSurf->children[1].rigidVertListIndex;
         }
-        uVar15 = uVar15 + 1;
-        pGVar13 = (GfxModelRigidSurface *)param_1;
-      } while (uVar15 < param_3);
+        uVar14 = uVar14 + 1;
+        modelSurf = (GfxModelRigidSurface *)surfBuf;
+      } while (uVar14 < totalSurfaceCount);
     }
-    if (param_1 != param_2) {
+    if (surfBuf != surfBufEnd) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x3ac,
                          ASSERT_TYPE_ASSERT,"(surfPos == surfBufEnd)","%s");
@@ -1277,7 +1284,9 @@ LAB_14222e991:
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
 bool __cdecl
-R_AllocMotionBlurSurfaces(uchar *param_1,uchar *param_2,uint param_3,uchar *param_4,uint param_5)
+R_AllocMotionBlurSurfaces
+          (uchar *surfBuf,uchar *surfBufEnd,uint totalSurfaceCount,uchar *mbSurfBuf,
+          uint mbSurfBufSize)
 
 {
   int iVar1;
@@ -1288,8 +1297,8 @@ R_AllocMotionBlurSurfaces(uchar *param_1,uchar *param_2,uint param_3,uchar *para
   long *plVar6;
   ulonglong uVar7;
   
-  uVar7 = (ulonglong)param_3;
-  if (((longlong)(int)param_5 & 3U) != 0) {
+  uVar7 = (ulonglong)totalSurfaceCount;
+  if (((longlong)(int)mbSurfBufSize & 3U) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(( byteSize & 3 ) == 0)","%s");
@@ -1303,20 +1312,20 @@ R_AllocMotionBlurSurfaces(uchar *param_1,uchar *param_2,uint param_3,uchar *para
   }
   LOCK();
   iVar1 = *plVar6;
-  *plVar6 = *plVar6 + param_5;
+  *plVar6 = *plVar6 + mbSurfBufSize;
   UNLOCK();
-  if (iVar1 + param_5 < 0x20001) {
+  if (iVar1 + mbSurfBufSize < 0x20001) {
     if (-1 < iVar1) {
-      memcpy(frontEndDataOut->motionblurSurfsBuffer + iVar1,param_4,(longlong)(int)param_5);
-      pGVar5 = (GfxModelRigidSurface *)param_1;
-      if (param_3 != 0) {
+      memcpy(frontEndDataOut->motionblurSurfsBuffer + iVar1,mbSurfBuf,(longlong)(int)mbSurfBufSize);
+      pGVar5 = (GfxModelRigidSurface *)surfBuf;
+      if (totalSurfaceCount != 0) {
         do {
-          iVar2 = (int)((GfxModelRigidSurface *)param_1)->_padding_;
+          iVar2 = (int)((GfxModelRigidSurface *)surfBuf)->_padding_;
           if (iVar2 < -3) {
-            uVar4 = R_GetModelRigidSurfaceChildCount((GfxModelRigidSurface *)param_1);
-            pGVar5 = (GfxModelRigidSurface *)(((GfxModelRigidSurface *)param_1)->children + uVar4);
+            uVar4 = R_GetModelRigidSurfaceChildCount((GfxModelRigidSurface *)surfBuf);
+            pGVar5 = (GfxModelRigidSurface *)(((GfxModelRigidSurface *)surfBuf)->children + uVar4);
 LAB_14222f0d4:
-            uVar3 = *(ushort *)((longlong)&((GfxModelRigidSurface *)param_1)->_padding_ + 4);
+            uVar3 = *(ushort *)((longlong)&((GfxModelRigidSurface *)surfBuf)->_padding_ + 4);
             if (uVar3 != 0xffff) {
               uVar4 = (uint)uVar3 + iVar1;
               if ((uVar4 & 3) != 0) {
@@ -1332,23 +1341,23 @@ LAB_14222f0d4:
                 ;
               }
               uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
-              *(ushort *)((longlong)&((GfxModelRigidSurface *)param_1)->_padding_ + 4) = uVar3;
+              *(ushort *)((longlong)&((GfxModelRigidSurface *)surfBuf)->_padding_ + 4) = uVar3;
             }
           }
           else {
             if (iVar2 != -3) {
               pGVar5 = (GfxModelRigidSurface *)
-                       &((GfxModelRigidSurface *)param_1)->children[1].rigidVertListIndex;
+                       &((GfxModelRigidSurface *)surfBuf)->children[1].rigidVertListIndex;
               goto LAB_14222f0d4;
             }
             pGVar5 = (GfxModelRigidSurface *)
-                     ((longlong)&((GfxModelRigidSurface *)param_1)->_padding_ + 4);
+                     ((longlong)&((GfxModelRigidSurface *)surfBuf)->_padding_ + 4);
           }
           uVar7 = uVar7 - 1;
-          param_1 = (uchar *)pGVar5;
+          surfBuf = (uchar *)pGVar5;
         } while (uVar7 != 0);
       }
-      if (pGVar5 == (GfxModelRigidSurface *)param_2) {
+      if (pGVar5 == (GfxModelRigidSurface *)surfBufEnd) {
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -1359,26 +1368,26 @@ LAB_14222f0d4:
   else {
     R_WarnOncePerFrame(R_WARN_MAX_MOTIONBLUR_SURFS_BUFFER);
   }
-  if (param_3 != 0) {
+  if (totalSurfaceCount != 0) {
     do {
-      iVar1 = (int)((GfxModelRigidSurface *)param_1)->_padding_;
+      iVar1 = (int)((GfxModelRigidSurface *)surfBuf)->_padding_;
       if (iVar1 < -3) {
-        uVar4 = R_GetModelRigidSurfaceChildCount((GfxModelRigidSurface *)param_1);
-        pGVar5 = (GfxModelRigidSurface *)(((GfxModelRigidSurface *)param_1)->children + uVar4);
+        uVar4 = R_GetModelRigidSurfaceChildCount((GfxModelRigidSurface *)surfBuf);
+        pGVar5 = (GfxModelRigidSurface *)(((GfxModelRigidSurface *)surfBuf)->children + uVar4);
 LAB_14222f1b1:
-        *(undefined2 *)((longlong)&((GfxModelRigidSurface *)param_1)->_padding_ + 4) = 0xffff;
+        *(undefined2 *)((longlong)&((GfxModelRigidSurface *)surfBuf)->_padding_ + 4) = 0xffff;
       }
       else {
         if (iVar1 != -3) {
           pGVar5 = (GfxModelRigidSurface *)
-                   &((GfxModelRigidSurface *)param_1)->children[1].rigidVertListIndex;
+                   &((GfxModelRigidSurface *)surfBuf)->children[1].rigidVertListIndex;
           goto LAB_14222f1b1;
         }
         pGVar5 = (GfxModelRigidSurface *)
-                 ((longlong)&((GfxModelRigidSurface *)param_1)->_padding_ + 4);
+                 ((longlong)&((GfxModelRigidSurface *)surfBuf)->_padding_ + 4);
       }
       uVar7 = uVar7 - 1;
-      param_1 = (uchar *)pGVar5;
+      surfBuf = (uchar *)pGVar5;
     } while (uVar7 != 0);
   }
   return false;
@@ -1436,46 +1445,46 @@ LAB_14222f1b1:
 
 uint __cdecl
 R_SkinSceneDObjModels
-          (GfxSceneEntity *param_1,DObj *param_2,DObjAnimMat *param_3,GfxViewDomain param_4,
-          float *param_5)
+          (GfxSceneEntity *sceneEnt,DObj *obj,DObjAnimMat *boneMatrix,GfxViewDomain viewDomain,
+          float *outObjRadius)
 
 {
   uchar *_Dst;
-  XModel **ppXVar1;
-  undefined8 uVar2;
-  undefined1 auVar3 [16];
-  sbyte sVar4;
-  GfxSceneEntity *pGVar5;
-  bool bVar6;
+  XModel **models;
+  undefined8 uVar1;
+  undefined1 auVar2 [16];
+  sbyte sVar3;
+  GfxSceneEntity *pGVar4;
+  bool bVar5;
+  uchar uVar6;
   uchar uVar7;
-  uchar uVar8;
-  ushort uVar9;
-  ThreadContext TVar10;
-  int iVar11;
-  uint uVar12;
-  uint uVar13;
-  int iVar14;
-  void *pvVar15;
-  XModel *pXVar16;
-  vec3_t *pvVar17;
-  ulonglong uVar18;
-  float *pfVar19;
-  byte bVar20;
-  longlong lVar21;
-  ulonglong uVar22;
-  DObjPartBits *pDVar23;
-  ulonglong *puVar24;
-  long *plVar25;
-  undefined1 (*pauVar26) [16];
-  byte bVar27;
-  uint uVar28;
-  uint uVar29;
+  ushort uVar8;
+  ThreadContext threadContext;
+  int iVar9;
+  uint uVar10;
+  uint uVar11;
+  int partBitCount;
+  void *pvVar12;
+  XModel *model;
+  vec3_t *pvVar13;
+  ulonglong uVar14;
+  float *dobjBlendShapeWeights;
+  byte bVar15;
+  longlong lVar16;
+  ulonglong uVar17;
+  DObjPartBits *pDVar18;
+  ulonglong *puVar19;
+  long *plVar20;
+  undefined1 (*pauVar21) [16];
+  byte bVar22;
+  uint uVar23;
+  uint uVar24;
+  uint uVar25;
+  XSurface *pXVar26;
+  uint *puVar28;
+  DObjAnimMat *pDVar29;
   uint uVar30;
-  XSurface *pXVar31;
-  uint *puVar33;
-  DObjAnimMat *pDVar34;
-  uint uVar35;
-  float fVar36;
+  float scale;
   undefined1 auStackY_13678 [32];
   byte bStack_135d8;
   char cStack_135d7;
@@ -1531,11 +1540,11 @@ R_SkinSceneDObjModels
   ulonglong auStack_11338 [8208];
   ulonglong local_12b8 [586];
   ulonglong local_68 [6];
-  ulonglong uVar32;
+  ulonglong uVar27;
   
   uStack_134c8 = 0xfffffffffffffffe;
   local_68[0] = __security_cookie ^ (ulonglong)auStackY_13678;
-  uVar18 = 0;
+  uVar14 = 0;
   SStack_13588.surfaceVertOffset = 0;
   SStack_13588.numSkinnedVerts = 0;
   SStack_13588.subdivCacheSize = 0;
@@ -1546,21 +1555,21 @@ R_SkinSceneDObjModels
   bStack_135d8 = 0;
   puStack_13550 = (uchar *)0x0;
   pvStack_13520 = (vec3_t *)0x0;
-  GStack_135d6 = param_4;
-  pGStack_135a0 = param_1;
-  pDStack_13590 = param_2;
-  pDStack_13560 = param_3;
-  if ((param_1->cull).skinnedSurfs.firstSurf != (void *)0x0) {
+  GStack_135d6 = viewDomain;
+  pGStack_135a0 = sceneEnt;
+  pDStack_13590 = obj;
+  pDStack_13560 = boneMatrix;
+  if ((sceneEnt->cull).skinnedSurfs.firstSurf != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x459,
                        ASSERT_TYPE_ASSERT,"(!sceneEnt->cull.skinnedSurfs.firstSurf)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x45b,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (DObjAnimMat *)0x0) {
+  if (boneMatrix == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x45c,
                        ASSERT_TYPE_ASSERT,"(boneMatrix)","%s");
@@ -1568,17 +1577,17 @@ R_SkinSceneDObjModels
   cStack_135d7 = (frontEndDataOut->compute).skinningEnabled;
   GStack_13548.prevSkinningSkel =
        DObjGetPrevSkinningSkel
-                 (param_2,r_glob.curFrameSkelTimeStamp,r_glob.prevSkelTimeStampMaxDifference,
+                 (obj,r_glob.curFrameSkelTimeStamp,r_glob.prevSkelTimeStampMaxDifference,
                   afStack_134d0);
-  GStack_13548.skinCacheEntry = CG_GetSkinCacheEntry((param_1->info).pose);
+  GStack_13548.skinCacheEntry = CG_GetSkinCacheEntry((sceneEnt->info).pose);
   GStack_13548.surfBegin = auStack_13338;
   GStack_13548.surfUsed = 0;
   GStack_13548.surfCapacity = 0x2000;
-  GStack_13548.emitSurfs = (bool)((byte)(param_1->renderFlags >> 9) & 1);
+  GStack_13548.emitSurfs = (bool)((byte)(sceneEnt->renderFlags >> 9) & 1);
   GStack_13548.useVertexCaches = GStack_13548.emitSurfs;
-  pvVar15 = Sys_GetValue(0);
-  puVar33 = (uint *)((longlong)pvVar15 + 0x12a8);
-  if (2 < *puVar33 + 1) {
+  pvVar12 = Sys_GetValue(0);
+  puVar28 = (uint *)((longlong)pvVar12 + 0x12a8);
+  if (2 < *puVar28 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
                        ASSERT_TYPE_ASSERT,
@@ -1587,9 +1596,9 @@ R_SkinSceneDObjModels
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar28 = *puVar33;
-  *puVar33 = uVar28 + 1;
-  if (2 < uVar28 + 1) {
+  uVar23 = *puVar28;
+  *puVar28 = uVar23 + 1;
+  if (2 < uVar23 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -1598,104 +1607,103 @@ R_SkinSceneDObjModels
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar24 = (ulonglong *)((longlong)pvVar15 + 0x828);
-  if (*puVar24 < (longlong)pvVar15 + 0x28U) {
+  puVar19 = (ulonglong *)((longlong)pvVar12 + 0x828);
+  if (*puVar19 < (longlong)pvVar12 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
                        "%s");
   }
-  *puVar24 = *puVar24 + 8;
-  if (puVar24 <= (ulonglong *)*puVar24) {
+  *puVar19 = *puVar19 + 8;
+  if (puVar19 <= (ulonglong *)*puVar19) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x65,
                        ASSERT_TYPE_ASSERT,
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
-  *(uint **)*puVar24 = puVar33;
-  if (*puVar24 <= (longlong)pvVar15 + 0x28U) {
+  *(uint **)*puVar19 = puVar28;
+  if (*puVar19 <= (longlong)pvVar12 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar2 = rdtsc();
-  *(int *)((longlong)pvVar15 + (longlong)(int)*puVar33 * 4 + 0x12b0) = (int)uVar2;
-  bVar6 = Sys_HasValidCurrentThreadContext();
-  if (bVar6) {
-    TVar10 = Sys_GetCurrentThreadContext();
+  uVar1 = rdtsc();
+  *(int *)((longlong)pvVar12 + (longlong)(int)*puVar28 * 4 + 0x12b0) = (int)uVar1;
+  bVar5 = Sys_HasValidCurrentThreadContext();
+  if (bVar5) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar10 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar10,0x43,(char *)0x0,0);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x43,(char *)0x0,0);
   uStack_135d4 = 0;
   uStack_135a8 = 0;
   puStack_135b8 = auStack_11338;
-  uStack_135c4 = DObjGetClientBoneOffset(param_2);
-  uStack_135bc = DObjGetNumModels(param_2);
+  uStack_135c4 = DObjGetClientBoneOffset(obj);
+  uStack_135bc = DObjGetNumModels(obj);
   uStack_135d0 = 0;
   uStack_135c8 = 0;
-  pDVar23 = &DStack_134a8;
-  uVar22 = uVar18;
+  pDVar18 = &DStack_134a8;
+  uVar17 = uVar14;
   do {
-    *(undefined1 (*) [16])pDVar23 = (undefined1  [16])0x0;
-    uVar28 = (int)uVar22 + 1;
-    uVar22 = (ulonglong)uVar28;
-    pDVar23 = (DObjPartBits *)&pDVar23->field_0x10;
-  } while (uVar28 < 2);
-  DObjGetHidePartBits(param_2,&DStack_13408);
-  GfxSceneEntity_GetPlacementOrigin(param_1,&vStack_134e0);
-  vStack_13418 = (param_1->placement).placement.quat;
+    *(undefined1 (*) [16])pDVar18 = (undefined1  [16])0x0;
+    uVar23 = (int)uVar17 + 1;
+    uVar17 = (ulonglong)uVar23;
+    pDVar18 = (DObjPartBits *)&pDVar18->field_0x10;
+  } while (uVar23 < 2);
+  DObjGetHidePartBits(obj,&DStack_13408);
+  GfxSceneEntity_GetPlacementOrigin(sceneEnt,&vStack_134e0);
+  vStack_13418 = (sceneEnt->placement).placement.quat;
   uStack_135c0 = 0;
-  puVar24 = auStack_11338;
+  puVar19 = auStack_11338;
   if (uStack_135bc != 0) {
-    fVar36 = 1.0;
+    scale = 1.0;
     do {
-      uVar13 = uStack_135c4;
-      uVar28 = uStack_135d4;
-      pXVar16 = DObjGetModel(param_2,(int)uVar18);
-      pXStack_13558 = pXVar16;
-      if (pXVar16 == (XModel *)0x0) {
+      uVar11 = uStack_135c4;
+      uVar23 = uStack_135d4;
+      model = DObjGetModel(obj,(int)uVar14);
+      pXStack_13558 = model;
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x4a4,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      bVar27 = pXVar16->numBones;
-      if (pXVar16->blendShapeInfo == (XModelBlendShapeInfo *)0x0) {
+      bVar22 = model->numBones;
+      if (model->blendShapeInfo == (XModelBlendShapeInfo *)0x0) {
         uStack_13598 = (ulonglong)uStack_13598._4_4_ << 0x20;
       }
       else {
-        uStack_13598 = CONCAT44(uStack_13598._4_4_,(uint)pXVar16->blendShapeInfo->targetCount);
+        uStack_13598 = CONCAT44(uStack_13598._4_4_,(uint)model->blendShapeInfo->targetCount);
       }
-      uStack_135ac = (uint)pXVar16->numClientBones;
-      bVar20 = pGStack_135a0->lods[uVar18];
-      uStack_133c0 = uVar18;
-      if ((bVar20 != 6) &&
-         (uStack_135b0 = XModelGetSurfaces(pXVar16,&pXStack_13568,(uint)bVar20), uStack_135b0 != 0))
-      {
+      uStack_135ac = (uint)model->numClientBones;
+      bVar15 = pGStack_135a0->lods[uVar14];
+      uStack_133c0 = uVar14;
+      if ((bVar15 != 6) &&
+         (uStack_135b0 = XModelGetSurfaces(model,&pXStack_13568,(uint)bVar15), uStack_135b0 != 0)) {
         GStack_13518.skinnedCachedOffset = 0;
-        if (0xffff < uVar28) {
+        if (0xffff < uVar23) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        GStack_13518.modelBoneIndex = (ushort)uVar28;
+        GStack_13518.modelBoneIndex = (ushort)uVar23;
         if (0xffff < uStack_135a8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        GStack_13518.modelBasePoseMat = pXVar16->baseMat;
-        GStack_13518.modelBoneCount = (ushort)bVar27;
+        GStack_13518.modelBasePoseMat = model->baseMat;
+        GStack_13518.modelBoneCount = (ushort)bVar22;
         GStack_13518.modelClientBoneCount = (ushort)uStack_135ac;
         GStack_13518.modelBlendShapeTargetIndex = (ushort)uStack_135a8;
-        if (0xffff < uVar13) {
+        if (0xffff < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        GStack_13518.modelClientBoneIndex = (ushort)uVar13;
+        GStack_13518.modelClientBoneIndex = (ushort)uVar11;
         GStack_13518.gfxEntIndex = pGStack_135a0->gfxEntIndex;
         GStack_13518.mapEntLookup = pGStack_135a0->mapEntLookup;
         GStack_13518.lightingInfo.lgv.allocatedVolumeInfoSlot = (GfxModelLGVProbeInfo)0;
@@ -1703,26 +1711,26 @@ R_SkinSceneDObjModels
         GStack_13518.tensionDataOffset = -1;
         GStack_13518.motionblurSurf = 0xffff;
         GStack_13518.reIndexedEntityId = pGStack_135a0->gfxPackedEntityIndexBase;
-        if ((param_2->materialData != (DObjMaterialData *)0x0) &&
-           (GStack_13518.reIndexedEntityId != 0)) {
+        if ((obj->materialData != (DObjMaterialData *)0x0) && (GStack_13518.reIndexedEntityId != 0))
+        {
           GStack_13518.reIndexedEntityId =
-               param_2->materialData->modelEntityDataOffset[uStack_133c0] +
+               obj->materialData->modelEntityDataOffset[uStack_133c0] +
                GStack_13518.reIndexedEntityId;
         }
-        iVar11 = R_ModelLodHasSubdivision(pXVar16,(uint)bVar20);
-        if (iVar11 == 0) {
+        iVar9 = R_ModelLodHasSubdivision(model,(uint)bVar15);
+        if (iVar9 == 0) {
 LAB_142231831:
-          uVar7 = '\0';
+          uVar6 = '\0';
           GStack_13518.subdivLodLevel = '\0';
         }
         else {
           QuatToAxis(&vStack_13418,&tStack_133e8);
-          uVar7 = R_GetModelSubdivLodLevel(pXVar16,(uint)bVar20,&vStack_134e0,&tStack_133e8,fVar36);
-          GStack_13518.subdivLodLevel = uVar7;
-          if ((uVar7 != '\0') && (bVar6 = R_CacheRigidSubdivLod(pXVar16,(uint)bVar20), !bVar6))
+          uVar6 = R_GetModelSubdivLodLevel(model,(uint)bVar15,&vStack_134e0,&tStack_133e8,scale);
+          GStack_13518.subdivLodLevel = uVar6;
+          if ((uVar6 != '\0') && (bVar5 = R_CacheRigidSubdivLod(model,(uint)bVar15), !bVar5))
           goto LAB_142231831;
         }
-        pXVar31 = pXStack_13568;
+        pXVar26 = pXStack_13568;
         if (pXStack_13568 == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x506,
@@ -1735,11 +1743,11 @@ LAB_142231831:
                              ASSERT_TYPE_ASSERT,"( ( surfaceCount <= DOBJ_MAX_SURFS ) )",
                              "( surfaceCount ) = %i");
         }
-        SStack_13588.mayhemSelfVis.enable = (bool)((byte)(pXVar16->flags >> 0x1b) & 1);
-        if ((pXVar16->flags >> 0x1b & 1) != 0) {
+        SStack_13588.mayhemSelfVis.enable = (bool)((byte)(model->flags >> 0x1b) & 1);
+        if ((model->flags >> 0x1b & 1) != 0) {
           SStack_13588.mayhemSelfVis.enable =
                R_MayhemSelfVis_GetPerModelData
-                         (frontEndDataOut,pGStack_135a0,param_2,pXVar16,
+                         (frontEndDataOut,pGStack_135a0,obj,model,
                           &SStack_13588.mayhemSelfVis.channel,
                           &SStack_13588.mayhemSelfVis.animDataIndex);
         }
@@ -1747,19 +1755,19 @@ LAB_142231831:
         uStack_135cc = 0;
         if (uStack_135b0 != 0) {
           uStack_133c0 = 0;
-          puVar24 = puStack_135b8;
+          puVar19 = puStack_135b8;
           do {
-            uVar28 = uStack_135cc;
-            uVar18 = 0;
-            pXVar31 = pXVar31 + uStack_133c0;
-            if (local_12b8 < puVar24) {
+            uVar23 = uStack_135cc;
+            uVar14 = 0;
+            pXVar26 = pXVar26 + uStack_133c0;
+            if (local_12b8 < puVar19) {
               R_WarnOncePerFrame(R_WARN_MAX_SURF_BUF);
-              puStack_135b8 = puVar24;
+              puStack_135b8 = puVar19;
 LAB_14223255a:
               *(undefined4 *)puStack_135b8 = 0xfffffffd;
-              puVar24 = (ulonglong *)((longlong)puStack_135b8 + 4);
-              puStack_135b8 = puVar24;
-              if (local_68 < puVar24) {
+              puVar19 = (ulonglong *)((longlong)puStack_135b8 + 4);
+              puStack_135b8 = puVar19;
+              if (local_68 < puVar19) {
                 XModelGetName(pXStack_13558);
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",
@@ -1767,34 +1775,34 @@ LAB_14223255a:
                                    "(surfPos <= surfBuf + sizeof( surfBuf ))",
                                    "%s\n\tDOBJ_MAX_SURFS exceeded for \'%s\'");
               }
-              SStack_13588.surfaceVertOffset = SStack_13588.surfaceVertOffset + pXVar31->vertCount;
-              uVar8 = truncate_cast<unsigned_char,unsigned_int>(uStack_135c0);
-              auStack_133b8[uStack_135c8] = uVar8;
-              uStack_135cc = uVar28;
+              SStack_13588.surfaceVertOffset = SStack_13588.surfaceVertOffset + pXVar26->vertCount;
+              uVar7 = truncate_cast<unsigned_char,unsigned_int>(uStack_135c0);
+              auStack_133b8[uStack_135c8] = uVar7;
+              uStack_135cc = uVar23;
             }
             else {
-              uVar13 = 0;
-              uVar22 = uVar18;
-              uVar32 = uVar18;
+              uVar11 = 0;
+              uVar17 = uVar14;
+              uVar27 = uVar14;
               do {
-                auVar3 = vlddqu_avx(*(undefined1 (*) [16])
-                                     ((longlong)pXVar31->blendVertCounts + uVar22 + 0x60));
-                if (1 < (uint)uVar32) {
+                auVar2 = vlddqu_avx(*(undefined1 (*) [16])
+                                     ((longlong)pXVar26->blendVertCounts + uVar17 + 0x60));
+                if (1 < (uint)uVar27) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x342,ASSERT_TYPE_ASSERT,
                                      "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                      "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
                 }
-                *(undefined1 (*) [16])((longlong)auStack_13458 + uVar22) = auVar3;
-                uVar29 = (uint)uVar32 + 1;
-                uVar32 = (ulonglong)uVar29;
-                uVar22 = uVar22 + 0x10;
-              } while (uVar29 < 2);
-              uVar35 = (uint)bVar27;
-              uVar30 = 0;
-              uVar29 = 0;
-              if (uVar35 == 0) {
+                *(undefined1 (*) [16])((longlong)auStack_13458 + uVar17) = auVar2;
+                uVar24 = (uint)uVar27 + 1;
+                uVar27 = (ulonglong)uVar24;
+                uVar17 = uVar17 + 0x10;
+              } while (uVar24 < 2);
+              uVar30 = (uint)bVar22;
+              uVar25 = 0;
+              uVar24 = 0;
+              if (uVar30 == 0) {
                 if (uStack_135ac == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp"
@@ -1805,40 +1813,40 @@ LAB_14223255a:
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp"
                                      ,0x534,ASSERT_TYPE_ASSERT,"(boneIndex == 0)","%s");
                 }
-                uVar13 = uStack_135c4 >> 5;
-                sVar4 = (sbyte)(uStack_135c4 & 0x1f);
-                bVar20 = 0x20 - sVar4;
-                auStack_13438[0] = uVar29;
+                uVar11 = uStack_135c4 >> 5;
+                sVar3 = (sbyte)(uStack_135c4 & 0x1f);
+                bVar15 = 0x20 - sVar3;
+                auStack_13438[0] = uVar24;
                 if ((uStack_135c4 & 0x1f) == 0) {
                   if (uStack_135c4 >> 5 == 0) {
-                    auStack_13438[0] = auStack_13458[-uVar13];
+                    auStack_13438[0] = auStack_13458[-uVar11];
                   }
-                  auStack_13438[1] = uVar29;
-                  if (uVar13 < 2) {
-                    auStack_13438[1] = auStack_13458[1 - uVar13];
+                  auStack_13438[1] = uVar24;
+                  if (uVar11 < 2) {
+                    auStack_13438[1] = auStack_13458[1 - uVar11];
                   }
-                  auStack_13438[2] = uVar29;
-                  if (uVar13 < 3) {
-                    auStack_13438[2] = auStack_13458[2 - uVar13];
+                  auStack_13438[2] = uVar24;
+                  if (uVar11 < 3) {
+                    auStack_13438[2] = auStack_13458[2 - uVar11];
                   }
-                  auStack_13438[3] = uVar29;
-                  if (uVar13 < 4) {
-                    auStack_13438[3] = auStack_13458[3 - uVar13];
+                  auStack_13438[3] = uVar24;
+                  if (uVar11 < 4) {
+                    auStack_13438[3] = auStack_13458[3 - uVar11];
                   }
-                  uStack_13428 = uVar29;
-                  if (uVar13 < 5) {
-                    uStack_13428 = auStack_13458[4 - uVar13];
+                  uStack_13428 = uVar24;
+                  if (uVar11 < 5) {
+                    uStack_13428 = auStack_13458[4 - uVar11];
                   }
-                  if (uVar13 < 6) {
-                    uVar29 = auStack_13458[5 - uVar13];
+                  if (uVar11 < 6) {
+                    uVar24 = auStack_13458[5 - uVar11];
                   }
-                  uStack_13424 = uVar29;
-                  if (uVar13 < 7) {
-                    uVar30 = auStack_13458[6 - uVar13];
+                  uStack_13424 = uVar24;
+                  if (uVar11 < 7) {
+                    uVar25 = auStack_13458[6 - uVar11];
                   }
-                  uStack_13420 = uVar30;
-                  if (uVar13 < 8) {
-                    uStack_1341c = auStack_13458[7 - uVar13];
+                  uStack_13420 = uVar25;
+                  if (uVar11 < 8) {
+                    uStack_1341c = auStack_13458[7 - uVar11];
                   }
                   else {
                     uStack_1341c = 0;
@@ -1846,189 +1854,189 @@ LAB_14223255a:
                 }
                 else {
                   if (uStack_135c4 >> 5 == 0) {
-                    auStack_13438[0] = auStack_13458[0] >> sVar4;
+                    auStack_13438[0] = auStack_13458[0] >> sVar3;
                   }
-                  uVar30 = uVar29;
+                  uVar25 = uVar24;
                   if (uStack_135c4 >> 5 == 0) {
-                    uVar30 = auStack_13458[-uVar13] << (bVar20 & 0x1f);
+                    uVar25 = auStack_13458[-uVar11] << (bVar15 & 0x1f);
                   }
-                  uVar12 = uVar29;
-                  if (uVar13 < 2) {
-                    uVar12 = auStack_13458[1 - uVar13] >> sVar4;
+                  uVar10 = uVar24;
+                  if (uVar11 < 2) {
+                    uVar10 = auStack_13458[1 - uVar11] >> sVar3;
                   }
-                  auStack_13438[1] = uVar12 | uVar30;
-                  uVar30 = uVar29;
-                  if (uVar13 < 2) {
-                    uVar30 = auStack_13458[1 - uVar13] << (bVar20 & 0x1f);
+                  auStack_13438[1] = uVar10 | uVar25;
+                  uVar25 = uVar24;
+                  if (uVar11 < 2) {
+                    uVar25 = auStack_13458[1 - uVar11] << (bVar15 & 0x1f);
                   }
-                  uVar12 = uVar29;
-                  if (uVar13 < 3) {
-                    uVar12 = auStack_13458[2 - uVar13] >> sVar4;
+                  uVar10 = uVar24;
+                  if (uVar11 < 3) {
+                    uVar10 = auStack_13458[2 - uVar11] >> sVar3;
                   }
-                  auStack_13438[2] = uVar12 | uVar30;
-                  uVar30 = uVar29;
-                  if (uVar13 < 3) {
-                    uVar30 = auStack_13458[2 - uVar13] << (bVar20 & 0x1f);
+                  auStack_13438[2] = uVar10 | uVar25;
+                  uVar25 = uVar24;
+                  if (uVar11 < 3) {
+                    uVar25 = auStack_13458[2 - uVar11] << (bVar15 & 0x1f);
                   }
-                  uVar12 = uVar29;
-                  if (uVar13 < 4) {
-                    uVar12 = auStack_13458[3 - uVar13] >> sVar4;
+                  uVar10 = uVar24;
+                  if (uVar11 < 4) {
+                    uVar10 = auStack_13458[3 - uVar11] >> sVar3;
                   }
-                  auStack_13438[3] = uVar12 | uVar30;
-                  uVar30 = uVar29;
-                  if (uVar13 < 4) {
-                    uVar30 = auStack_13458[3 - uVar13] << (bVar20 & 0x1f);
+                  auStack_13438[3] = uVar10 | uVar25;
+                  uVar25 = uVar24;
+                  if (uVar11 < 4) {
+                    uVar25 = auStack_13458[3 - uVar11] << (bVar15 & 0x1f);
                   }
-                  uVar12 = uVar29;
-                  if (uVar13 < 5) {
-                    uVar12 = auStack_13458[4 - uVar13] >> sVar4;
+                  uVar10 = uVar24;
+                  if (uVar11 < 5) {
+                    uVar10 = auStack_13458[4 - uVar11] >> sVar3;
                   }
-                  uStack_13428 = uVar12 | uVar30;
-                  uVar30 = uVar29;
-                  if (uVar13 < 5) {
-                    uVar30 = auStack_13458[4 - uVar13] << (bVar20 & 0x1f);
+                  uStack_13428 = uVar10 | uVar25;
+                  uVar25 = uVar24;
+                  if (uVar11 < 5) {
+                    uVar25 = auStack_13458[4 - uVar11] << (bVar15 & 0x1f);
                   }
-                  uVar12 = uVar29;
-                  if (uVar13 < 6) {
-                    uVar12 = auStack_13458[5 - uVar13] >> sVar4;
+                  uVar10 = uVar24;
+                  if (uVar11 < 6) {
+                    uVar10 = auStack_13458[5 - uVar11] >> sVar3;
                   }
-                  uStack_13424 = uVar12 | uVar30;
-                  uVar30 = uVar29;
-                  if (uVar13 < 6) {
-                    uVar30 = auStack_13458[5 - uVar13] << (bVar20 & 0x1f);
+                  uStack_13424 = uVar10 | uVar25;
+                  uVar25 = uVar24;
+                  if (uVar11 < 6) {
+                    uVar25 = auStack_13458[5 - uVar11] << (bVar15 & 0x1f);
                   }
-                  if (uVar13 < 7) {
-                    uVar29 = auStack_13458[6 - uVar13] >> sVar4;
+                  if (uVar11 < 7) {
+                    uVar24 = auStack_13458[6 - uVar11] >> sVar3;
                   }
-                  uStack_13420 = uVar29 | uVar30;
-                  uVar22 = uVar18;
-                  if (uVar13 < 7) {
-                    uVar22 = (ulonglong)(auStack_13458[6 - uVar13] << (bVar20 & 0x1f));
+                  uStack_13420 = uVar24 | uVar25;
+                  uVar17 = uVar14;
+                  if (uVar11 < 7) {
+                    uVar17 = (ulonglong)(auStack_13458[6 - uVar11] << (bVar15 & 0x1f));
                   }
-                  uStack_1341c = (uint)uVar22;
-                  if (uVar13 < 8) {
-                    uStack_1341c = auStack_13458[7 - uVar13] >> sVar4 | uStack_1341c;
+                  uStack_1341c = (uint)uVar17;
+                  if (uVar11 < 8) {
+                    uStack_1341c = auStack_13458[7 - uVar11] >> sVar3 | uStack_1341c;
                   }
                 }
               }
               else {
-                uVar30 = uStack_135d4 >> 5;
-                sVar4 = (sbyte)(uStack_135d4 & 0x1f);
-                bVar20 = 0x20 - sVar4;
+                uVar25 = uStack_135d4 >> 5;
+                sVar3 = (sbyte)(uStack_135d4 & 0x1f);
+                bVar15 = 0x20 - sVar3;
                 uStack_13420 = 0;
                 if ((uStack_135d4 & 0x1f) == 0) {
                   auStack_13438[0] = uStack_13420;
                   if (uStack_135d4 >> 5 == 0) {
-                    auStack_13438[0] = auStack_13458[-uVar30];
+                    auStack_13438[0] = auStack_13458[-uVar25];
                   }
                   auStack_13438[1] = uStack_13420;
-                  if (uVar30 < 2) {
-                    auStack_13438[1] = auStack_13458[1 - uVar30];
+                  if (uVar25 < 2) {
+                    auStack_13438[1] = auStack_13458[1 - uVar25];
                   }
                   auStack_13438[2] = uStack_13420;
-                  if (uVar30 < 3) {
-                    auStack_13438[2] = auStack_13458[2 - uVar30];
+                  if (uVar25 < 3) {
+                    auStack_13438[2] = auStack_13458[2 - uVar25];
                   }
                   auStack_13438[3] = uStack_13420;
-                  if (uVar30 < 4) {
-                    auStack_13438[3] = auStack_13458[3 - uVar30];
+                  if (uVar25 < 4) {
+                    auStack_13438[3] = auStack_13458[3 - uVar25];
                   }
                   uStack_13428 = uStack_13420;
-                  if (uVar30 < 5) {
-                    uStack_13428 = auStack_13458[4 - uVar30];
+                  if (uVar25 < 5) {
+                    uStack_13428 = auStack_13458[4 - uVar25];
                   }
                   uStack_13424 = uStack_13420;
-                  if (uVar30 < 6) {
-                    uStack_13424 = auStack_13458[5 - uVar30];
+                  if (uVar25 < 6) {
+                    uStack_13424 = auStack_13458[5 - uVar25];
                   }
-                  if (uVar30 < 7) {
-                    uStack_13420 = auStack_13458[6 - uVar30];
+                  if (uVar25 < 7) {
+                    uStack_13420 = auStack_13458[6 - uVar25];
                   }
-                  if (uVar30 < 8) {
-                    uVar13 = auStack_13458[7 - uVar30];
+                  if (uVar25 < 8) {
+                    uVar11 = auStack_13458[7 - uVar25];
                   }
                 }
                 else {
                   if (uStack_135d4 >> 5 == 0) {
-                    uVar13 = auStack_13458[0] >> sVar4;
+                    uVar11 = auStack_13458[0] >> sVar3;
                   }
-                  auStack_13438[0] = uVar13;
-                  uVar13 = uVar29;
+                  auStack_13438[0] = uVar11;
+                  uVar11 = uVar24;
                   if (uStack_135d4 >> 5 == 0) {
-                    uVar13 = auStack_13458[-uVar30] << (bVar20 & 0x1f);
+                    uVar11 = auStack_13458[-uVar25] << (bVar15 & 0x1f);
                   }
-                  uVar12 = uVar29;
-                  if (uVar30 < 2) {
-                    uVar12 = auStack_13458[1 - uVar30] >> sVar4;
+                  uVar10 = uVar24;
+                  if (uVar25 < 2) {
+                    uVar10 = auStack_13458[1 - uVar25] >> sVar3;
                   }
-                  auStack_13438[1] = uVar12 | uVar13;
-                  uVar13 = uVar29;
-                  if (uVar30 < 2) {
-                    uVar13 = auStack_13458[1 - uVar30] << (bVar20 & 0x1f);
+                  auStack_13438[1] = uVar10 | uVar11;
+                  uVar11 = uVar24;
+                  if (uVar25 < 2) {
+                    uVar11 = auStack_13458[1 - uVar25] << (bVar15 & 0x1f);
                   }
-                  uVar12 = uVar29;
-                  if (uVar30 < 3) {
-                    uVar12 = auStack_13458[2 - uVar30] >> sVar4;
+                  uVar10 = uVar24;
+                  if (uVar25 < 3) {
+                    uVar10 = auStack_13458[2 - uVar25] >> sVar3;
                   }
-                  auStack_13438[2] = uVar12 | uVar13;
-                  uVar13 = uVar29;
-                  if (uVar30 < 3) {
-                    uVar13 = auStack_13458[2 - uVar30] << (bVar20 & 0x1f);
+                  auStack_13438[2] = uVar10 | uVar11;
+                  uVar11 = uVar24;
+                  if (uVar25 < 3) {
+                    uVar11 = auStack_13458[2 - uVar25] << (bVar15 & 0x1f);
                   }
-                  uVar12 = uVar29;
-                  if (uVar30 < 4) {
-                    uVar12 = auStack_13458[3 - uVar30] >> sVar4;
+                  uVar10 = uVar24;
+                  if (uVar25 < 4) {
+                    uVar10 = auStack_13458[3 - uVar25] >> sVar3;
                   }
-                  auStack_13438[3] = uVar12 | uVar13;
-                  uVar13 = uVar29;
-                  if (uVar30 < 4) {
-                    uVar13 = auStack_13458[3 - uVar30] << (bVar20 & 0x1f);
+                  auStack_13438[3] = uVar10 | uVar11;
+                  uVar11 = uVar24;
+                  if (uVar25 < 4) {
+                    uVar11 = auStack_13458[3 - uVar25] << (bVar15 & 0x1f);
                   }
-                  if (uVar30 < 5) {
-                    uVar29 = auStack_13458[4 - uVar30] >> sVar4;
+                  if (uVar25 < 5) {
+                    uVar24 = auStack_13458[4 - uVar25] >> sVar3;
                   }
-                  uStack_13428 = uVar29 | uVar13;
-                  uVar13 = uStack_13420;
-                  if (uVar30 < 5) {
-                    uVar13 = auStack_13458[4 - uVar30] << (bVar20 & 0x1f);
+                  uStack_13428 = uVar24 | uVar11;
+                  uVar11 = uStack_13420;
+                  if (uVar25 < 5) {
+                    uVar11 = auStack_13458[4 - uVar25] << (bVar15 & 0x1f);
                   }
-                  uVar29 = uStack_13420;
-                  if (uVar30 < 6) {
-                    uVar29 = auStack_13458[5 - uVar30] >> sVar4;
+                  uVar24 = uStack_13420;
+                  if (uVar25 < 6) {
+                    uVar24 = auStack_13458[5 - uVar25] >> sVar3;
                   }
-                  uStack_13424 = uVar29 | uVar13;
-                  uVar13 = uStack_13420;
-                  if (uVar30 < 6) {
-                    uVar13 = auStack_13458[5 - uVar30] << (bVar20 & 0x1f);
+                  uStack_13424 = uVar24 | uVar11;
+                  uVar11 = uStack_13420;
+                  if (uVar25 < 6) {
+                    uVar11 = auStack_13458[5 - uVar25] << (bVar15 & 0x1f);
                   }
-                  if (uVar30 < 7) {
-                    uStack_13420 = auStack_13458[6 - uVar30] >> sVar4;
+                  if (uVar25 < 7) {
+                    uStack_13420 = auStack_13458[6 - uVar25] >> sVar3;
                   }
-                  uStack_13420 = uStack_13420 | uVar13;
-                  uVar22 = uVar18;
-                  if (uVar30 < 7) {
-                    uVar22 = (ulonglong)(auStack_13458[6 - uVar30] << (bVar20 & 0x1f));
+                  uStack_13420 = uStack_13420 | uVar11;
+                  uVar17 = uVar14;
+                  if (uVar25 < 7) {
+                    uVar17 = (ulonglong)(auStack_13458[6 - uVar25] << (bVar15 & 0x1f));
                   }
-                  uVar13 = (uint)uVar22;
-                  if (uVar30 < 8) {
-                    uVar13 = auStack_13458[7 - uVar30] >> sVar4 | uVar13;
+                  uVar11 = (uint)uVar17;
+                  if (uVar25 < 8) {
+                    uVar11 = auStack_13458[7 - uVar25] >> sVar3 | uVar11;
                   }
                 }
-                uStack_1341c = uVar13;
+                uStack_1341c = uVar11;
                 if ((auStack_13458[7] >> 1 & 1) != 0) {
-                  uVar29 = uStack_135d4 + uVar35 >> 5;
-                  uVar13 = uStack_135d4 + uVar35 & 0x1f;
-                  if (uVar13 == 0) {
-                    if (uVar29 < 8) {
-                      puVar33 = auStack_13438 + uVar29;
-                      for (uVar22 = (ulonglong)(8 - uVar29); uVar22 != 0; uVar22 = uVar22 - 1) {
-                        *puVar33 = 0;
-                        puVar33 = puVar33 + 1;
+                  uVar24 = uStack_135d4 + uVar30 >> 5;
+                  uVar11 = uStack_135d4 + uVar30 & 0x1f;
+                  if (uVar11 == 0) {
+                    if (uVar24 < 8) {
+                      puVar28 = auStack_13438 + uVar24;
+                      for (uVar17 = (ulonglong)(8 - uVar24); uVar17 != 0; uVar17 = uVar17 - 1) {
+                        *puVar28 = 0;
+                        puVar28 = puVar28 + 1;
                       }
                     }
                   }
                   else {
-                    if (7 < uVar29) {
+                    if (7 < uVar24) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_public_db.h"
                                          ,0xaf,ASSERT_TYPE_ASSERT,
@@ -2037,14 +2045,14 @@ LAB_14223255a:
                                          "indexHigh doesn\'t index ARRAY_COUNT( super::array )\n\t%i not in [0, %i)"
                                         );
                     }
-                    auStack_13438[uVar29] =
-                         auStack_13438[uVar29] & -(1 << (0x20U - (char)uVar13 & 0x1f));
-                    uVar29 = uVar29 + 1;
-                    if (uVar29 < 8) {
-                      puVar33 = auStack_13438 + uVar29;
-                      for (uVar22 = (ulonglong)(8 - uVar29); uVar22 != 0; uVar22 = uVar22 - 1) {
-                        *puVar33 = 0;
-                        puVar33 = puVar33 + 1;
+                    auStack_13438[uVar24] =
+                         auStack_13438[uVar24] & -(1 << (0x20U - (char)uVar11 & 0x1f));
+                    uVar24 = uVar24 + 1;
+                    if (uVar24 < 8) {
+                      puVar28 = auStack_13438 + uVar24;
+                      for (uVar17 = (ulonglong)(8 - uVar24); uVar17 != 0; uVar17 = uVar17 - 1) {
+                        *puVar28 = 0;
+                        puVar28 = puVar28 + 1;
                       }
                     }
                   }
@@ -2056,107 +2064,106 @@ LAB_14223255a:
               else {
                 uStack_1341c = uStack_1341c | 2;
               }
-              uVar22 = uVar18;
-              uVar32 = uVar18;
+              uVar17 = uVar14;
+              uVar27 = uVar14;
               do {
-                uVar13 = (uint)uVar32;
-                if (1 < uVar13) {
+                uVar11 = (uint)uVar27;
+                if (1 < uVar11) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x348,ASSERT_TYPE_ASSERT,
                                      "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                      "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
                 }
-                if (1 < uVar13) {
+                if (1 < uVar11) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x348,ASSERT_TYPE_ASSERT,
                                      "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                      "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
                 }
-                auVar3 = vpand_avx(*(undefined1 (*) [16])((longlong)auStack_13438 + uVar22),
-                                   *(undefined1 (*) [16])(&DStack_13408.field_0x0 + uVar22));
-                if (auVar3 != (undefined1  [16])0x0) goto LAB_14223255a;
-                uVar32 = (ulonglong)(uVar13 + 1);
-                uVar22 = uVar22 + 0x10;
-              } while (uVar13 + 1 < 2);
+                auVar2 = vpand_avx(*(undefined1 (*) [16])((longlong)auStack_13438 + uVar17),
+                                   *(undefined1 (*) [16])(&DStack_13408.field_0x0 + uVar17));
+                if (auVar2 != (undefined1  [16])0x0) goto LAB_14223255a;
+                uVar27 = (ulonglong)(uVar11 + 1);
+                uVar17 = uVar17 + 0x10;
+              } while (uVar11 + 1 < 2);
               if (((pGStack_135a0->field_0x56c & 0x80) != 0) &&
-                 (((byte)pXVar31->flags >> 1 & 1) == 0)) {
-                if (pXVar31->rigidVertListCount == 0) {
+                 (((byte)pXVar26->flags >> 1 & 1) == 0)) {
+                if (pXVar26->rigidVertListCount == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp"
                                      ,0x557,ASSERT_TYPE_ASSERT,"(childCount)","%s");
                 }
-                uVar13 = (uint)pXVar31->rigidVertListCount;
-                if (0x80 < uVar13) {
+                uVar11 = (uint)pXVar26->rigidVertListCount;
+                if (0x80 < uVar11) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp"
                                      ,0x558,ASSERT_TYPE_ASSERT,
                                      "( ( childCount <= ( XMODEL_MAX_RIGID_GROUPS ) ) )",
                                      "( childCount ) = %i");
                 }
-                if (pXVar31->rigidVertLists == (XRigidVertList *)0x0) {
+                if (pXVar26->rigidVertLists == (XRigidVertList *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp"
                                      ,0x559,ASSERT_TYPE_ASSERT,"(xsurf->rigidVertLists)","%s");
                 }
-                uVar22 = uVar18;
-                uVar32 = uVar18;
-                if (uVar13 != 0) {
+                uVar17 = uVar14;
+                uVar27 = uVar14;
+                if (uVar11 != 0) {
                   do {
-                    uVar9 = *(ushort *)
-                             ((longlong)&pXVar31->rigidVertLists->boneIndexOffset + uVar32);
-                    if (uVar9 < uVar35) {
-                      iVar11 = uVar9 + uStack_135d4;
+                    uVar8 = *(ushort *)
+                             ((longlong)&pXVar26->rigidVertLists->boneIndexOffset + uVar27);
+                    if (uVar8 < uVar30) {
+                      iVar9 = uVar8 + uStack_135d4;
                     }
                     else {
-                      iVar11 = ((uint)uVar9 - (uint)bVar27) + uStack_135c4;
+                      iVar9 = ((uint)uVar8 - (uint)bVar22) + uStack_135c4;
                     }
-                    bVar6 = FX_Dismemberment_IsBoneDismembered
-                                      (frontEndDataOut->localClientNum,pDStack_13590,iVar11,false);
-                    uVar28 = uStack_135cc;
-                    if (bVar6) goto LAB_14223255a;
-                    uVar28 = (int)uVar22 + 1;
-                    uVar22 = (ulonglong)uVar28;
-                    uVar32 = uVar32 + 8;
-                  } while (uVar28 < uVar13);
+                    bVar5 = FX_Dismemberment_IsBoneDismembered
+                                      (frontEndDataOut->localClientNum,pDStack_13590,iVar9,false);
+                    uVar23 = uStack_135cc;
+                    if (bVar5) goto LAB_14223255a;
+                    uVar23 = (int)uVar17 + 1;
+                    uVar17 = (ulonglong)uVar23;
+                    uVar27 = uVar27 + 8;
+                  } while (uVar23 < uVar11);
                 }
               }
-              pauVar26 = (undefined1 (*) [16])auStack_13438;
-              pDVar23 = &DStack_134a8;
+              pauVar21 = (undefined1 (*) [16])auStack_13438;
+              pDVar18 = &DStack_134a8;
               do {
-                uVar28 = (uint)uVar18;
-                if (1 < uVar28) {
+                uVar23 = (uint)uVar14;
+                if (1 < uVar23) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x348,ASSERT_TYPE_ASSERT,
                                      "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                      "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
                 }
-                auVar3 = vlddqu_avx(*(undefined1 (*) [16])pDVar23);
-                auVar3 = vpor_avx(*pauVar26,auVar3);
-                if (1 < uVar28) {
+                auVar2 = vlddqu_avx(*(undefined1 (*) [16])pDVar18);
+                auVar2 = vpor_avx(*pauVar21,auVar2);
+                if (1 < uVar23) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x342,ASSERT_TYPE_ASSERT,
                                      "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                                      "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
                 }
-                *(undefined1 (*) [16])pDVar23 = auVar3;
-                uVar18 = (ulonglong)(uVar28 + 1);
-                pDVar23 = (DObjPartBits *)&pDVar23->field_0x10;
-                pauVar26 = pauVar26 + 1;
-              } while (uVar28 + 1 < 2);
-              if ((uVar7 == '\0') ||
-                 (iVar11 = R_SurfaceHasSubdivision(pXVar31), puVar24 = puStack_135b8, iVar11 == 0))
-              {
-                puVar24 = puStack_135b8;
-                uVar28 = R_PreSkinXSurface(pDStack_13590,pXVar31,&GStack_13518,&SStack_13588,
+                *(undefined1 (*) [16])pDVar18 = auVar2;
+                uVar14 = (ulonglong)(uVar23 + 1);
+                pDVar18 = (DObjPartBits *)&pDVar18->field_0x10;
+                pauVar21 = pauVar21 + 1;
+              } while (uVar23 + 1 < 2);
+              if ((uVar6 == '\0') ||
+                 (iVar9 = R_SurfaceHasSubdivision(pXVar26), puVar19 = puStack_135b8, iVar9 == 0)) {
+                puVar19 = puStack_135b8;
+                uVar23 = R_PreSkinXSurface(pDStack_13590,pXVar26,&GStack_13518,&SStack_13588,
                                            (uchar *)puStack_135b8,&GStack_13548);
               }
               else {
-                uVar28 = R_PreSkinSubdivXSurface
-                                   (pDStack_13590,pXVar31,&GStack_13518,&SStack_13588,
+                uVar23 = R_PreSkinSubdivXSurface
+                                   (pDStack_13590,pXVar26,&GStack_13518,&SStack_13588,
                                     (uchar *)puStack_135b8,&GStack_13548);
               }
               if (0xff < uStack_135c0) {
@@ -2166,16 +2173,16 @@ LAB_14223255a:
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
               auStack_133b8[uStack_135c8] = (uchar)uStack_135c0;
-              if (uVar28 == 0) {
+              if (uVar23 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",
                                    0x578,ASSERT_TYPE_ASSERT,"(surfBufSize)","%s");
               }
-              puVar24 = (ulonglong *)((longlong)puVar24 + (ulonglong)uVar28);
-              SStack_13588.surfaceVertOffset = SStack_13588.surfaceVertOffset + pXVar31->vertCount;
-              uVar7 = GStack_13518.subdivLodLevel;
-              puStack_135b8 = puVar24;
-              if (local_68 < puVar24) {
+              puVar19 = (ulonglong *)((longlong)puVar19 + (ulonglong)uVar23);
+              SStack_13588.surfaceVertOffset = SStack_13588.surfaceVertOffset + pXVar26->vertCount;
+              uVar6 = GStack_13518.subdivLodLevel;
+              puStack_135b8 = puVar19;
+              if (local_68 < puVar19) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",
                                    0x57b,ASSERT_TYPE_ASSERT,
@@ -2186,12 +2193,12 @@ LAB_14223255a:
             uStack_135c8 = uStack_135c8 + 1;
             uStack_135cc = uStack_135cc + 1;
             uStack_133c0 = uStack_133c0 + 1;
-            pXVar31 = pXStack_13568;
-            param_2 = pDStack_13590;
-            uVar13 = uStack_135c4;
+            pXVar26 = pXStack_13568;
+            obj = pDStack_13590;
+            uVar11 = uStack_135c4;
           } while (uStack_135cc < uStack_135b0);
         }
-        uVar28 = uStack_135d4;
+        uVar23 = uStack_135d4;
         if ((SStack_13588.mayhemSelfVis.enable != false) &&
            (SStack_13588.surfaceVertOffset != (SStack_13588.mayhemSelfVis.channel)->numVerts)) {
                     /* WARNING: Subroutine does not return */
@@ -2202,18 +2209,18 @@ LAB_14223255a:
         }
       }
       uStack_135c0 = uStack_135c0 + 1;
-      uVar18 = (ulonglong)uStack_135c0;
-      uStack_135d4 = uVar28 + bVar27;
-      uStack_135c4 = uVar13 + uStack_135ac;
+      uVar14 = (ulonglong)uStack_135c0;
+      uStack_135d4 = uVar23 + bVar22;
+      uStack_135c4 = uVar11 + uStack_135ac;
       uStack_135a8 = uStack_135a8 + (int)uStack_13598;
-      puVar24 = puStack_135b8;
-      param_1 = pGStack_135a0;
+      puVar19 = puStack_135b8;
+      sceneEnt = pGStack_135a0;
     } while (uStack_135c0 < uStack_135bc);
   }
-  iVar11 = DObjSkelAreBonesUpToDate(param_2,&DStack_134a8);
-  uVar28 = uStack_135d0;
-  if (iVar11 == 0) {
-    DObjGetName(param_2);
+  iVar9 = DObjSkelAreBonesUpToDate(obj,&DStack_134a8);
+  uVar23 = uStack_135d0;
+  if (iVar9 == 0) {
+    DObjGetName(obj);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x583,
                        ASSERT_TYPE_ASSERT,
@@ -2222,107 +2229,108 @@ LAB_14223255a:
   }
   if (uStack_135d0 != 0) {
     if (SStack_13588.numMayhemChannelVerts == 0) {
-      uStack_13598 = (longlong)puVar24 - (longlong)auStack_11338;
+      uStack_13598 = (longlong)puVar19 - (longlong)auStack_11338;
     }
     else {
-      iVar11 = Com_GetObjBufIndex(param_2);
-      uStack_13598 = (longlong)puVar24 - (longlong)auStack_11338;
-      uVar13 = truncate_cast<unsigned_int,__int64>(uStack_13598);
-      bVar6 = R_AddMayhemChannelsComputeCmds
+      iVar9 = Com_GetObjBufIndex(obj);
+      uStack_13598 = (longlong)puVar19 - (longlong)auStack_11338;
+      uVar11 = truncate_cast<unsigned_int,__int64>(uStack_13598);
+      bVar5 = R_AddMayhemChannelsComputeCmds
                         ((frontEndDataOut->compute).cmdList,SStack_13588.numMayhemChannelVerts,
-                         (uchar *)auStack_11338,uVar13,(ushort)uVar28,iVar11);
-      if (!bVar6) {
+                         (uchar *)auStack_11338,uVar11,(ushort)uVar23,iVar9);
+      if (!bVar5) {
         Profile_EndInternal((double *)0x0);
-        uVar13 = 0;
+        uVar11 = 0;
         goto LAB_142232c9c;
       }
     }
-    pDVar34 = pDStack_13560;
-    uVar13 = uStack_135d0;
+    pDVar29 = pDStack_13560;
+    uVar11 = uStack_135d0;
     if (SStack_13588.numSkinnedVerts != 0) {
-      bVar6 = R_AllocDObjSurfsSkinnedCacheVerts
-                        ((uchar *)auStack_11338,(uchar *)puVar24,uVar28,SStack_13588.numSkinnedVerts
+      bVar5 = R_AllocDObjSurfsSkinnedCacheVerts
+                        ((uchar *)auStack_11338,(uchar *)puVar19,uVar23,SStack_13588.numSkinnedVerts
                          ,&GStack_13548);
-      if (!bVar6) goto LAB_142232b08;
-      if ((param_1->field_0x56c & 0x80) != 0) {
-        iVar11 = DObjTotalNumBones(param_2);
-        puStack_13550 = R_AllocComputeCmdData((frontEndDataOut->compute).cmdList,iVar11);
+      if (!bVar5) goto LAB_142232b08;
+      if ((sceneEnt->field_0x56c & 0x80) != 0) {
+        iVar9 = DObjTotalNumBones(obj);
+        puStack_13550 = R_AllocComputeCmdData((frontEndDataOut->compute).cmdList,iVar9);
         if ((((puStack_13550 == (uchar *)0x0) ||
-             (bVar6 = FX_Dismemberment_GetIndices
-                                (frontEndDataOut->localClientNum,param_2,iVar11,puStack_13550,
-                                 &bStack_135d8,(uchar *)&uStack_133c0), !bVar6)) ||
+             (bVar5 = FX_Dismemberment_GetIndices
+                                (frontEndDataOut->localClientNum,obj,iVar9,puStack_13550,
+                                 &bStack_135d8,(uchar *)&uStack_133c0), !bVar5)) ||
             (bStack_135d8 == 0)) ||
-           (pvVar17 = R_AllocComputeCmdData
+           (pvVar13 = R_AllocComputeCmdData
                                 ((frontEndDataOut->compute).cmdList,
                                  ((uint)bStack_135d8 + (uint)bStack_135d8 * 2) * 4),
-           pvStack_13520 = pvVar17, pvVar17 == (vec3_t *)0x0)) {
+           pvStack_13520 = pvVar13, pvVar13 == (vec3_t *)0x0)) {
           R_WarnOncePerFrame(R_WARN_FAILED_SKINNING_DISMEMBERMENT_SETUP);
           bStack_135d8 = 0;
           puStack_13550 = (uchar *)0x0;
         }
         else {
-          memset(pvVar17,0,(ulonglong)bStack_135d8 * 0xc);
-          bVar27 = 0;
+          memset(pvVar13,0,(ulonglong)bStack_135d8 * 0xc);
+          bVar22 = 0;
           if (bStack_135d8 != 0) {
             do {
-              uVar18 = (ulonglong)bVar27;
-              bVar20 = auStack_133b8[uVar18 - 8];
-              pvVar17[uVar18].v[0] = pDStack_13560[bVar20].trans.v[0];
-              *(float *)((longlong)pvVar17 + uVar18 * 0xc + 4) = pDStack_13560[bVar20].trans.v[1];
-              *(float *)((longlong)pvVar17 + uVar18 * 0xc + 8) = pDStack_13560[bVar20].trans.v[2];
-              bVar27 = bVar27 + 1;
-            } while (bVar27 < bStack_135d8);
+              uVar14 = (ulonglong)bVar22;
+              bVar15 = auStack_133b8[uVar14 - 8];
+              pvVar13[uVar14].v[0] = pDStack_13560[bVar15].trans.v[0];
+              *(float *)((longlong)pvVar13 + uVar14 * 0xc + 4) = pDStack_13560[bVar15].trans.v[1];
+              *(float *)((longlong)pvVar13 + uVar14 * 0xc + 8) = pDStack_13560[bVar15].trans.v[2];
+              bVar22 = bVar22 + 1;
+            } while (bVar22 < bStack_135d8);
           }
         }
       }
-      pDVar34 = pDStack_13560;
-      uVar13 = uStack_135d0;
+      pDVar29 = pDStack_13560;
+      uVar11 = uStack_135d0;
       if (cStack_135d7 != '\0') {
         pXStack_13558 = (XModel *)0x0;
         if (GStack_13548.emitSurfs != false) {
           pXStack_13558 = (XModel *)GStack_13548.prevSkinningSkel;
         }
-        bVar27 = param_2->numModels;
-        ppXVar1 = param_2->models;
+        bVar22 = obj->numModels;
+        models = obj->models;
         uStack_135bc = pGStack_135a0->entnum;
-        uVar9 = DObjGetNumBlendShapeTargetWeights(param_2);
-        pfVar19 = DObjGetBlendShapeTargetWeights(param_2);
-        bVar20 = bStack_135d8;
-        iVar11 = Com_GetObjBufIndex(pDStack_13590);
-        iVar14 = DObjNumBones(pDStack_13590);
-        uVar28 = truncate_cast<unsigned_int,__int64>(uStack_13598);
-        pDVar34 = pDStack_13560;
-        uVar13 = uStack_135d0;
-        bVar6 = R_AddSkinningComputeCmds
+        uVar8 = DObjGetNumBlendShapeTargetWeights(obj);
+        dobjBlendShapeWeights = DObjGetBlendShapeTargetWeights(obj);
+        bVar15 = bStack_135d8;
+        iVar9 = Com_GetObjBufIndex(pDStack_13590);
+        partBitCount = DObjNumBones(pDStack_13590);
+        uVar23 = truncate_cast<unsigned_int,__int64>(uStack_13598);
+        pDVar29 = pDStack_13560;
+        uVar11 = uStack_135d0;
+        bVar5 = R_AddSkinningComputeCmds
                           ((frontEndDataOut->compute).cmdList,&scene.def.viewOffset,
-                           &scene.def.viewOffsetPrev,auStack_11338,uVar28,pDStack_13560,
-                           (DObjAnimMat *)pXStack_13558,&DStack_134a8,iVar14,(ushort)uStack_135d0,
-                           iVar11,bVar20,pvStack_13520,puStack_13550,pfVar19,uVar9,uStack_135bc,
-                           ppXVar1,(uint)bVar27,auStack_133b8);
-        puVar24 = puStack_135b8;
-        param_2 = pDStack_13590;
-        if (!bVar6) goto LAB_142232b08;
+                           &scene.def.viewOffsetPrev,auStack_11338,uVar23,pDStack_13560,
+                           (DObjAnimMat *)pXStack_13558,&DStack_134a8,partBitCount,
+                           (ushort)uStack_135d0,iVar9,bVar15,pvStack_13520,puStack_13550,
+                           dobjBlendShapeWeights,uVar8,uStack_135bc,models,(uint)bVar22,
+                           auStack_133b8);
+        puVar19 = puStack_135b8;
+        obj = pDStack_13590;
+        if (!bVar5) goto LAB_142232b08;
       }
     }
     if ((SStack_13588.subdivCacheSize == 0) ||
-       (bVar6 = R_AllocDObjSurfsSubdivSkinnedCacheVerts
-                          ((uchar *)auStack_11338,(uchar *)puVar24,uVar13,
-                           SStack_13588.subdivCacheSize,&GStack_13548,GStack_135d6), bVar6)) {
+       (bVar5 = R_AllocDObjSurfsSubdivSkinnedCacheVerts
+                          ((uchar *)auStack_11338,(uchar *)puVar19,uVar11,
+                           SStack_13588.subdivCacheSize,&GStack_13548,GStack_135d6), bVar5)) {
       (GStack_13548.skinCacheEntry)->frameCount = gfxBuf.skinnedCacheFrameCount;
       if (GStack_13548.surfUsed != 0) {
         R_AllocMotionBlurSurfaces
-                  ((uchar *)auStack_11338,(uchar *)puVar24,uVar13,GStack_13548.surfBegin,
+                  ((uchar *)auStack_11338,(uchar *)puVar19,uVar11,GStack_13548.surfBegin,
                    GStack_13548.surfUsed);
       }
-      uVar28 = truncate_cast<unsigned_int,__int64>(uStack_13598);
-      pGVar5 = pGStack_135a0;
+      uVar23 = truncate_cast<unsigned_int,__int64>(uStack_13598);
+      pGVar4 = pGStack_135a0;
       if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x600,
                            ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
       }
-      plVar25 = &frontEndDataOut->surfPos;
-      if (((ulonglong)plVar25 & 3) != 0) {
+      plVar20 = &frontEndDataOut->surfPos;
+      if (((ulonglong)plVar20 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x4f,ASSERT_TYPE_ASSERT,
@@ -2330,11 +2338,11 @@ LAB_14223255a:
                           );
       }
       LOCK();
-      uVar29 = *plVar25;
-      *plVar25 = *plVar25 + uVar28;
+      uVar24 = *plVar20;
+      *plVar20 = *plVar20 + uVar23;
       UNLOCK();
-      if (uVar29 + uVar28 < 0x40001) {
-        if ((uVar29 & 3) != 0) {
+      if (uVar24 + uVar23 < 0x40001) {
+        if ((uVar24 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x60a,
                              ASSERT_TYPE_ASSERT,"(!(startSurfPos & 3))","%s");
@@ -2344,21 +2352,21 @@ LAB_14223255a:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x60c,
                              ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
         }
-        _Dst = frontEndDataOut->surfsBuffer + (int)uVar29;
+        _Dst = frontEndDataOut->surfsBuffer + (int)uVar24;
         (pGStack_135a0->cull).skinnedSurfs.firstSurf = _Dst;
-        uVar9 = truncate_cast<unsigned_short,unsigned_int>(uVar28);
-        pGVar5->surfBufSize = uVar9;
-        memcpy(_Dst,auStack_11338,(ulonglong)uVar28);
+        uVar8 = truncate_cast<unsigned_short,unsigned_int>(uVar23);
+        pGVar4->surfBufSize = uVar8;
+        memcpy(_Dst,auStack_11338,(ulonglong)uVar23);
         Profile_EndInternal((double *)0x0);
         if ((r_xdebug->current).integer != 0) {
-          R_XModelDebug(param_2,&DStack_134a8);
+          R_XModelDebug(obj,&DStack_134a8);
         }
         if ((SStack_13588.numSkinnedVerts != 0) && (cStack_135d7 == '\0')) {
-          uStack_13484 = (undefined2)uVar13;
+          uStack_13484 = (undefined2)uVar11;
           puStack_134b8 = _Dst;
-          pDStack_134b0 = pDVar34;
-          iStack_13488 = DObjNumBones(param_2);
-          uStack_13482 = DObjGetNumBlendShapeTargetWeights(param_2);
+          pDStack_134b0 = pDVar29;
+          iStack_13488 = DObjNumBones(obj);
+          uStack_13482 = DObjGetNumBlendShapeTargetWeights(obj);
           uStack_13480 = scene.def.viewOffset._0_8_;
           fStack_13478 = scene.def.viewOffset.v[2];
           uStack_13474 = scene.def.viewOffsetPrev._0_8_;
@@ -2377,14 +2385,14 @@ LAB_14223255a:
   }
 LAB_142232b08:
   Profile_EndInternal((double *)0x0);
-  uVar13 = 0;
+  uVar11 = 0;
 LAB_142232c9c:
-  pvVar17 = &vStack_134e0;
-  for (lVar21 = 0xc; lVar21 != 0; lVar21 = lVar21 + -1) {
-    *(undefined1 *)pvVar17 = 0;
-    pvVar17 = (vec3_t *)((longlong)pvVar17 + 1);
+  pvVar13 = &vStack_134e0;
+  for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
+    *(undefined1 *)pvVar13 = 0;
+    pvVar13 = (vec3_t *)((longlong)pvVar13 + 1);
   }
-  return uVar13;
+  return uVar11;
 }
 
 
@@ -2405,17 +2413,17 @@ LAB_142232c9c:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_FlagXModelAsSkinned(GfxSceneEntity *param_1,uint param_2)
+void __cdecl R_FlagXModelAsSkinned(GfxSceneEntity *sceneEnt,uint surfaceCount)
 
 {
-  if ((param_1->cull).state != 3) {
+  if ((sceneEnt->cull).state != 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x645,
                        ASSERT_TYPE_ASSERT,
                        "( ( sceneEnt->cull.state == CULL_STATE_SKINNED_PENDING ) )",
                        "( sceneEnt->cull.state ) = %i");
   }
-  (param_1->cull).state = param_2 + 4;
+  (sceneEnt->cull).state = surfaceCount + 4;
   return;
 }
 
@@ -2438,8 +2446,8 @@ void __cdecl R_FlagXModelAsSkinned(GfxSceneEntity *param_1,uint param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-R_SkinSceneDObj(GfxSceneEntity *param_1,GfxSceneEntity *param_2,DObj *param_3,DObjAnimMat *param_4,
-               GfxViewDomain param_5)
+R_SkinSceneDObj(GfxSceneEntity *sceneEnt,GfxSceneEntity *localSceneEnt,DObj *obj,
+               DObjAnimMat *boneMatrix,GfxViewDomain viewDomain)
 
 {
   uint uVar1;
@@ -2447,19 +2455,19 @@ R_SkinSceneDObj(GfxSceneEntity *param_1,GfxSceneEntity *param_2,DObj *param_3,DO
   bool bVar3;
   float local_res10 [2];
   
-  if (param_2 == (GfxSceneEntity *)0x0) {
+  if (localSceneEnt == (GfxSceneEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x654,
                        ASSERT_TYPE_ASSERT,"(localSceneEnt)","%s");
   }
-  if (param_4 != (DObjAnimMat *)0x0) {
-    if (param_3 == (DObj *)0x0) {
+  if (boneMatrix != (DObjAnimMat *)0x0) {
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x656,
                          ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    if ((param_2->cull).state < 4) {
-      pGVar2 = &param_1->cull;
+    if ((localSceneEnt->cull).state < 4) {
+      pGVar2 = &sceneEnt->cull;
       if (((ulonglong)pGVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -2474,16 +2482,16 @@ R_SkinSceneDObj(GfxSceneEntity *param_1,GfxSceneEntity *param_2,DObj *param_3,DO
       }
       UNLOCK();
       if (bVar3) {
-        uVar1 = R_SkinSceneDObjModels(param_2,param_3,param_4,param_5,local_res10);
-        DObjRecordSkelOnSkinning(param_3,local_res10[0]);
-        if ((param_2->cull).state != 3) {
+        uVar1 = R_SkinSceneDObjModels(localSceneEnt,obj,boneMatrix,viewDomain,local_res10);
+        DObjRecordSkelOnSkinning(obj,local_res10[0]);
+        if ((localSceneEnt->cull).state != 3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dobj_skin.cpp",0x645,
                              ASSERT_TYPE_ASSERT,
                              "( ( sceneEnt->cull.state == CULL_STATE_SKINNED_PENDING ) )",
                              "( sceneEnt->cull.state ) = %i");
         }
-        (param_2->cull).state = uVar1 + 4;
+        (localSceneEnt->cull).state = uVar1 + 4;
       }
     }
     return;

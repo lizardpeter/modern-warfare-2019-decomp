@@ -5,12 +5,12 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong64 __cdecl bdAuthUtility::getLicenseID(char *param_1)
+ulong64 __cdecl bdAuthUtility::getLicenseID(char *licenseCode)
 
 {
-  bool bVar1;
-  ulong64 uVar2;
-  longlong lVar3;
+  bool expr;
+  ulong64 uVar1;
+  longlong lVar2;
   undefined1 auStackY_98 [32];
   uint local_58 [2];
   ulong64 local_50;
@@ -21,8 +21,8 @@ ulong64 __cdecl bdAuthUtility::getLicenseID(char *param_1)
   
   local_38 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (char *)0x0) {
-    uVar2 = 0;
+  if (licenseCode == (char *)0x0) {
+    uVar1 = 0;
   }
   else {
     bdHashTiger192::bdHashTiger192(&local_48);
@@ -30,15 +30,16 @@ ulong64 __cdecl bdAuthUtility::getLicenseID(char *param_1)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    lVar3 = -1;
+    lVar2 = -1;
     do {
-      lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != '\0');
-    bVar1 = bdHashTiger192::hash(&local_48,(uchar *)param_1,(uint)lVar3,(uchar *)local_30,local_58);
-    bdHandleAssert(bVar1,"success",
+      lVar2 = lVar2 + 1;
+    } while (licenseCode[lVar2] != '\0');
+    expr = bdHashTiger192::hash
+                     (&local_48,(uchar *)licenseCode,(uint)lVar2,(uchar *)local_30,local_58);
+    bdHandleAssert(expr,"success",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp"
                    ,"bdAuthUtility::getLicenseID",0x27,"Hash function failed.");
-    uVar2 = 0;
+    uVar1 = 0;
     if (local_58[0] < 8) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
@@ -46,11 +47,11 @@ ulong64 __cdecl bdAuthUtility::getLicenseID(char *param_1)
     }
     else {
       local_50 = local_30[0];
-      uVar2 = local_30[0];
+      uVar1 = local_30[0];
     }
     bdHashTiger192::~bdHashTiger192(&local_48);
   }
-  return uVar2;
+  return uVar1;
 }
 
 
@@ -59,12 +60,12 @@ ulong64 __cdecl bdAuthUtility::getLicenseID(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl bdAuthUtility::getLicenseKey(char *param_1,schar *param_2)
+void __cdecl bdAuthUtility::getLicenseKey(char *licenseCode,schar *licenseKey)
 
 {
   uchar *puVar1;
-  bool bVar2;
-  longlong lVar3;
+  bool expr;
+  longlong lVar2;
   undefined1 auStackY_78 [32];
   uint local_48 [2];
   bdHashTiger192 local_40;
@@ -76,16 +77,16 @@ void __cdecl bdAuthUtility::getLicenseKey(char *param_1,schar *param_2)
   
   local_30 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (char *)0x0) {
-    param_2[0] = 0xde;
-    param_2[1] = 0xad;
-    param_2[2] = 0xbe;
-    param_2[3] = 0xef;
-    param_2[4] = 0xde;
-    param_2[5] = 0xad;
-    param_2[6] = 0xbe;
-    param_2[7] = 0xef;
-    puVar1 = (uchar *)(param_2 + 8);
+  if (licenseCode == (char *)0x0) {
+    licenseKey[0] = 0xde;
+    licenseKey[1] = 0xad;
+    licenseKey[2] = 0xbe;
+    licenseKey[3] = 0xef;
+    licenseKey[4] = 0xde;
+    licenseKey[5] = 0xad;
+    licenseKey[6] = 0xbe;
+    licenseKey[7] = 0xef;
+    puVar1 = (uchar *)(licenseKey + 8);
     puVar1[0] = 0xde;
     puVar1[1] = 0xad;
     puVar1[2] = 0xbe;
@@ -94,14 +95,14 @@ void __cdecl bdAuthUtility::getLicenseKey(char *param_1,schar *param_2)
     puVar1[5] = 0xad;
     puVar1[6] = 0xbe;
     puVar1[7] = 0xef;
-    param_2[0x10] = '\0';
-    param_2[0x11] = '\0';
-    param_2[0x12] = '\0';
-    param_2[0x13] = '\0';
-    param_2[0x14] = '\0';
-    param_2[0x15] = '\0';
-    param_2[0x16] = '\0';
-    param_2[0x17] = '\0';
+    licenseKey[0x10] = '\0';
+    licenseKey[0x11] = '\0';
+    licenseKey[0x12] = '\0';
+    licenseKey[0x13] = '\0';
+    licenseKey[0x14] = '\0';
+    licenseKey[0x15] = '\0';
+    licenseKey[0x16] = '\0';
+    licenseKey[0x17] = '\0';
   }
   else {
     bdHashTiger192::bdHashTiger192(&local_40);
@@ -109,18 +110,18 @@ void __cdecl bdAuthUtility::getLicenseKey(char *param_1,schar *param_2)
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    lVar3 = -1;
+    lVar2 = -1;
     do {
-      lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != '\0');
-    bVar2 = bdHashTiger192::hash(&local_40,(uchar *)param_1,(uint)lVar3,(uchar *)&local_28,local_48)
-    ;
-    bdHandleAssert(bVar2,"success",
+      lVar2 = lVar2 + 1;
+    } while (licenseCode[lVar2] != '\0');
+    expr = bdHashTiger192::hash
+                     (&local_40,(uchar *)licenseCode,(uint)lVar2,(uchar *)&local_28,local_48);
+    bdHandleAssert(expr,"success",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp"
                    ,"bdAuthUtility::getLicenseKey",0x40,"Hash function failed.");
-    *(undefined8 *)param_2 = local_28;
-    *(undefined8 *)(param_2 + 8) = uStack_20;
-    *(undefined8 *)(param_2 + 0x10) = local_18;
+    *(undefined8 *)licenseKey = local_28;
+    *(undefined8 *)(licenseKey + 8) = uStack_20;
+    *(undefined8 *)(licenseKey + 0x10) = local_18;
     bdHashTiger192::~bdHashTiger192(&local_40);
   }
   return;
@@ -132,11 +133,11 @@ void __cdecl bdAuthUtility::getLicenseKey(char *param_1,schar *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl bdAuthUtility::getUserKey(char *param_1,schar *param_2)
+void __cdecl bdAuthUtility::getUserKey(char *password,schar *userKey)
 
 {
-  bool bVar1;
-  longlong lVar2;
+  bool expr;
+  longlong lVar1;
   undefined1 auStackY_78 [32];
   uint local_48 [2];
   bdHashTiger192 local_40;
@@ -150,20 +151,20 @@ void __cdecl bdAuthUtility::getUserKey(char *param_1,schar *param_2)
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
   bdHashTiger192::bdHashTiger192(&local_40);
   local_48[0] = 0x18;
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(password != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  lVar2 = -1;
+  lVar1 = -1;
   do {
-    lVar2 = lVar2 + 1;
-  } while (param_1[lVar2] != '\0');
-  bVar1 = bdHashTiger192::hash(&local_40,(uchar *)param_1,(uint)lVar2,(uchar *)&local_28,local_48);
-  bdHandleAssert(bVar1,"success",
+    lVar1 = lVar1 + 1;
+  } while (password[lVar1] != '\0');
+  expr = bdHashTiger192::hash(&local_40,(uchar *)password,(uint)lVar1,(uchar *)&local_28,local_48);
+  bdHandleAssert(expr,"success",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthUtility::getUserKey",0x4f,"Hash function failed.");
-  *(undefined8 *)param_2 = local_28;
-  *(undefined8 *)(param_2 + 8) = uStack_20;
-  *(undefined8 *)(param_2 + 0x10) = local_18;
+  *(undefined8 *)userKey = local_28;
+  *(undefined8 *)(userKey + 8) = uStack_20;
+  *(undefined8 *)(userKey + 0x10) = local_18;
   bdHashTiger192::~bdHashTiger192(&local_40);
   return;
 }
@@ -174,19 +175,19 @@ void __cdecl bdAuthUtility::getUserKey(char *param_1,schar *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong64 __cdecl bdAuthUtility::getUserID(char *param_1)
+ulong64 __cdecl bdAuthUtility::getUserID(char *username)
 
 {
   uchar uVar1;
   longlong lVar2;
   bool bVar3;
   int iVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  void *pvVar7;
+  uint dataSize;
+  ulonglong uVar5;
+  void *pvVar6;
   size_t _Size;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   undefined1 auStackY_f8 [32];
   uint local_b8 [2];
   ulonglong local_b0;
@@ -205,7 +206,7 @@ ulong64 __cdecl bdAuthUtility::getUserID(char *param_1)
   
   local_98 = 0xfffffffffffffffe;
   local_38[3] = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar9 = 0;
+  uVar8 = 0;
   local_88 = 0;
   local_80 = 0;
   local_78 = 0;
@@ -215,47 +216,47 @@ ulong64 __cdecl bdAuthUtility::getUserID(char *param_1)
   local_58 = 0;
   local_50 = 0;
   local_48 = 0;
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(username != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar6 = 0xffffffffffffffff;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar6 = uVar6 + 1;
-  } while (param_1[uVar6] != '\0');
+    uVar5 = uVar5 + 1;
+  } while (username[uVar5] != '\0');
   _Size = 0x40;
-  if (uVar6 < 0x40) {
-    _Size = uVar6;
+  if (uVar5 < 0x40) {
+    _Size = uVar5;
   }
-  memcpy(&local_88,param_1,_Size);
+  memcpy(&local_88,username,_Size);
   *(undefined1 *)((longlong)&local_88 + _Size) = 0;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar6 = 0xffffffffffffffff;
+  uVar5 = 0xffffffffffffffff;
   do {
-    uVar8 = uVar6 + 1;
-    lVar2 = uVar6 + 1;
-    uVar6 = uVar8;
+    uVar7 = uVar5 + 1;
+    lVar2 = uVar5 + 1;
+    uVar5 = uVar7;
   } while (*(char *)((longlong)&local_88 + lVar2) != '\0');
   uVar1 = (uchar)local_88;
-  for (uVar6 = uVar9; (uVar1 != '\0' && (uVar6 < uVar8)); uVar6 = uVar6 + 1) {
-    iVar4 = tolower((int)*(char *)((longlong)&local_88 + uVar6));
-    *(char *)((longlong)&local_88 + uVar6) = (char)iVar4;
-    uVar1 = *(uchar *)((longlong)&local_88 + uVar6 + 1);
+  for (uVar5 = uVar8; (uVar1 != '\0' && (uVar5 < uVar7)); uVar5 = uVar5 + 1) {
+    iVar4 = tolower((int)*(char *)((longlong)&local_88 + uVar5));
+    *(char *)((longlong)&local_88 + uVar5) = (char)iVar4;
+    uVar1 = *(uchar *)((longlong)&local_88 + uVar5 + 1);
   }
   local_b8[0] = 0x18;
   local_38[0] = 0;
   local_38[1] = 0;
   local_38[2] = 0;
   bdHashTiger192::bdHashTiger192(&local_a8);
-  pvVar7 = memchr(&local_88,0,0x41);
-  if (pvVar7 == (void *)0x0) {
-    uVar5 = 0x41;
+  pvVar6 = memchr(&local_88,0,0x41);
+  if (pvVar6 == (void *)0x0) {
+    dataSize = 0x41;
   }
   else {
-    uVar5 = (int)pvVar7 - (int)&local_88;
+    dataSize = (int)pvVar6 - (int)&local_88;
   }
-  bVar3 = bdHashTiger192::hash(&local_a8,(uchar *)&local_88,uVar5,(uchar *)local_38,local_b8);
+  bVar3 = bdHashTiger192::hash(&local_a8,(uchar *)&local_88,dataSize,(uchar *)local_38,local_b8);
   if (bVar3) {
     if (local_b8[0] < 8) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
@@ -264,7 +265,7 @@ ulong64 __cdecl bdAuthUtility::getUserID(char *param_1)
     }
     else {
       local_b0 = local_38[0];
-      uVar9 = local_38[0];
+      uVar8 = local_38[0];
     }
   }
   else {
@@ -273,16 +274,16 @@ ulong64 __cdecl bdAuthUtility::getUserID(char *param_1)
                  "bdAuthUtility::getUserID",0x80,"Hash failed.");
   }
   bdHashTiger192::~bdHashTiger192(&local_a8);
-  return uVar9;
+  return uVar8;
 }
 
 
 // 1435833D0  createDWIDForWiiU  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdauthcommon.cpp:135)
 
-ulong64 __cdecl bdAuthUtility::createDWIDForWiiU(ulong64 param_1)
+ulong64 __cdecl bdAuthUtility::createDWIDForWiiU(ulong64 userID)
 
 {
-  return param_1 & 0xffffffff | 0xbd0000000000;
+  return userID & 0xffffffff | 0xbd0000000000;
 }
 
 
@@ -290,24 +291,24 @@ ulong64 __cdecl bdAuthUtility::createDWIDForWiiU(ulong64 param_1)
 
 bool __cdecl
 bdBytePacker::removeBasicType<unsigned_int>
-          (void *param_1,uint param_2,uint param_3,uint *param_4,uint *param_5)
+          (void *buffer,uint bufferSize,uint offset,uint *newOffset,uint *var)
 
 {
   uint uVar1;
   
-  uVar1 = param_3 + 4;
-  *param_4 = uVar1;
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar1) {
+  uVar1 = offset + 4;
+  *newOffset = uVar1;
+  if (buffer != (void *)0x0) {
+    if (bufferSize < uVar1) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      *param_5 = *(uint *)((ulonglong)param_3 + (longlong)param_1);
+      *var = *(uint *)((ulonglong)offset + (longlong)buffer);
     }
   }
-  if ((param_2 < uVar1) && (param_1 != (void *)0x0)) {
+  if ((bufferSize < uVar1) && (buffer != (void *)0x0)) {
     return false;
   }
   return true;
@@ -318,17 +319,17 @@ bdBytePacker::removeBasicType<unsigned_int>
 
 void __thiscall
 bdAuthCreateAccountPlainText::serialize
-          (bdAuthCreateAccountPlainText *this,void *param_1,uint param_2)
+          (bdAuthCreateAccountPlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res18 [4];
   
   local_res18[0] = 0;
-  memset(param_1,0,(ulonglong)param_2);
-  bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res18,&this->m_licenseID);
-  bdHandleAssert(bVar1,"status",
+  memset(buffer,0,(ulonglong)bufferSize);
+  expr = bdBytePacker::appendBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res18,&this->m_licenseID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthCreateAccountPlainText::serialize",0xa7,"Failed to serialize.");
   return;
@@ -339,16 +340,16 @@ bdAuthCreateAccountPlainText::serialize
 
 void __thiscall
 bdAuthCreateAccountPlainText::deserialize
-          (bdAuthCreateAccountPlainText *this,void *param_1,uint param_2)
+          (bdAuthCreateAccountPlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res20,&this->m_licenseID);
-  bdHandleAssert(bVar1,"status",
+  expr = bdBytePacker::removeBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res20,&this->m_licenseID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthCreateAccountPlainText::deserialize",0xb0,"Failed to deserialize.");
   return;
@@ -359,15 +360,15 @@ bdAuthCreateAccountPlainText::deserialize
 
 void __thiscall
 bdAuthCreateAccountCypherText::serialize
-          (bdAuthCreateAccountCypherText *this,void *param_1,uint param_2)
+          (bdAuthCreateAccountCypherText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
   uint local_res18 [4];
   
-  memset(param_1,0,(ulonglong)param_2);
+  memset(buffer,0,(ulonglong)bufferSize);
   local_res18[0] = 4;
-  if ((param_2 < 4) && (param_1 != (void *)0x0)) {
+  if ((bufferSize < 4) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -376,15 +377,15 @@ bdAuthCreateAccountCypherText::serialize
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_143584735:
-    if (param_2 < 4) goto LAB_14358473a;
+    if (bufferSize < 4) goto LAB_14358473a;
 LAB_14358473f:
     bVar1 = bdBytePacker::appendBuffer
-                      (param_1,param_2,local_res18[0],local_res18,this->m_username,0x40);
+                      (buffer,bufferSize,local_res18[0],local_res18,this->m_username,0x40);
     if (bVar1) {
       bVar1 = bdBytePacker::appendBuffer
-                        (param_1,param_2,local_res18[0],local_res18,this->m_userKey,0x18);
+                        (buffer,bufferSize,local_res18[0],local_res18,this->m_userKey,0x18);
       if (bVar1) {
         bVar1 = true;
         goto LAB_143584797;
@@ -392,12 +393,12 @@ LAB_14358473f:
     }
   }
   else {
-    if (3 < param_2) {
-      *(uint *)param_1 = this->m_magicNumber;
+    if (3 < bufferSize) {
+      *(uint *)buffer = this->m_magicNumber;
       goto LAB_143584735;
     }
 LAB_14358473a:
-    if (param_1 == (void *)0x0) goto LAB_14358473f;
+    if (buffer == (void *)0x0) goto LAB_14358473f;
   }
   bVar1 = false;
 LAB_143584797:
@@ -412,7 +413,7 @@ LAB_143584797:
 
 void __thiscall
 bdAuthCreateAccountCypherText::deserialize
-          (bdAuthCreateAccountCypherText *this,void *param_1,uint param_2)
+          (bdAuthCreateAccountCypherText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
@@ -420,13 +421,13 @@ bdAuthCreateAccountCypherText::deserialize
   
   local_res20[0] = 0;
   bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                    (param_1,param_2,0,local_res20,&this->m_magicNumber);
+                    (buffer,bufferSize,0,local_res20,&this->m_magicNumber);
   if (bVar1) {
     bVar1 = bdBytePacker::removeBuffer
-                      (param_1,param_2,local_res20[0],local_res20,this->m_username,0x40);
+                      (buffer,bufferSize,local_res20[0],local_res20,this->m_username,0x40);
     if (bVar1) {
       bVar1 = bdBytePacker::removeBuffer
-                        (param_1,param_2,local_res20[0],local_res20,this->m_userKey,0x18);
+                        (buffer,bufferSize,local_res20[0],local_res20,this->m_userKey,0x18);
       if (bVar1) {
         bVar1 = true;
         goto LAB_1435835e3;
@@ -446,17 +447,17 @@ LAB_1435835e3:
 
 void __thiscall
 bdAuthChangeUserKeyPlainText::serialize
-          (bdAuthChangeUserKeyPlainText *this,void *param_1,uint param_2)
+          (bdAuthChangeUserKeyPlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res18 [4];
   
   local_res18[0] = 0;
-  memset(param_1,0,(ulonglong)param_2);
-  bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res18,&this->m_userID);
-  bdHandleAssert(bVar1,"status",
+  memset(buffer,0,(ulonglong)bufferSize);
+  expr = bdBytePacker::appendBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res18,&this->m_userID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthChangeUserKeyPlainText::serialize",0xd1,"Failed to serialize.");
   return;
@@ -467,16 +468,16 @@ bdAuthChangeUserKeyPlainText::serialize
 
 void __thiscall
 bdAuthChangeUserKeyPlainText::deserialize
-          (bdAuthChangeUserKeyPlainText *this,void *param_1,uint param_2)
+          (bdAuthChangeUserKeyPlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res20,&this->m_userID);
-  bdHandleAssert(bVar1,"status",
+  expr = bdBytePacker::removeBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res20,&this->m_userID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthChangeUserKeyPlainText::deserialize",0xda,"Failed to deserialize.");
   return;
@@ -487,15 +488,15 @@ bdAuthChangeUserKeyPlainText::deserialize
 
 void __thiscall
 bdAuthChangeUserKeyCypherText::serialize
-          (bdAuthChangeUserKeyCypherText *this,void *param_1,uint param_2)
+          (bdAuthChangeUserKeyCypherText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
   uint local_res18 [4];
   
-  memset(param_1,0,(ulonglong)param_2);
+  memset(buffer,0,(ulonglong)bufferSize);
   local_res18[0] = 4;
-  if ((param_2 < 4) && (param_1 != (void *)0x0)) {
+  if ((bufferSize < 4) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -504,24 +505,24 @@ bdAuthChangeUserKeyCypherText::serialize
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_143584545:
-    if (param_2 < 4) goto LAB_14358454a;
+    if (bufferSize < 4) goto LAB_14358454a;
 LAB_14358454f:
     bVar1 = bdBytePacker::appendBuffer
-                      (param_1,param_2,local_res18[0],local_res18,this->m_userKey,0x18);
+                      (buffer,bufferSize,local_res18[0],local_res18,this->m_userKey,0x18);
     if (bVar1) {
       bVar1 = true;
       goto LAB_14358457e;
     }
   }
   else {
-    if (3 < param_2) {
-      *(uint *)param_1 = this->m_magicNumber;
+    if (3 < bufferSize) {
+      *(uint *)buffer = this->m_magicNumber;
       goto LAB_143584545;
     }
 LAB_14358454a:
-    if (param_1 == (void *)0x0) goto LAB_14358454f;
+    if (buffer == (void *)0x0) goto LAB_14358454f;
   }
   bVar1 = false;
 LAB_14358457e:
@@ -536,7 +537,7 @@ LAB_14358457e:
 
 void __thiscall
 bdAuthChangeUserKeyCypherText::deserialize
-          (bdAuthChangeUserKeyCypherText *this,void *param_1,uint param_2)
+          (bdAuthChangeUserKeyCypherText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
@@ -544,10 +545,10 @@ bdAuthChangeUserKeyCypherText::deserialize
   
   local_res20[0] = 0;
   bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                    (param_1,param_2,0,local_res20,&this->m_magicNumber);
+                    (buffer,bufferSize,0,local_res20,&this->m_magicNumber);
   if (bVar1) {
     bVar1 = bdBytePacker::removeBuffer
-                      (param_1,param_2,local_res20[0],local_res20,this->m_userKey,0x18);
+                      (buffer,bufferSize,local_res20[0],local_res20,this->m_userKey,0x18);
     if (bVar1) {
       bVar1 = true;
       goto LAB_14358345a;
@@ -565,17 +566,18 @@ LAB_14358345a:
 // 143584F80  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdauthcommon.cpp:243)
 
 void __thiscall
-bdAuthResetAccountPlainText::serialize(bdAuthResetAccountPlainText *this,void *param_1,uint param_2)
+bdAuthResetAccountPlainText::serialize
+          (bdAuthResetAccountPlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res18 [4];
   
   local_res18[0] = 0;
-  memset(param_1,0,(ulonglong)param_2);
-  bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res18,&this->m_userID);
-  bdHandleAssert(bVar1,"status",
+  memset(buffer,0,(ulonglong)bufferSize);
+  expr = bdBytePacker::appendBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res18,&this->m_userID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthResetAccountPlainText::serialize",0xf9,"Failed to serialize.");
   return;
@@ -586,16 +588,16 @@ bdAuthResetAccountPlainText::serialize(bdAuthResetAccountPlainText *this,void *p
 
 void __thiscall
 bdAuthResetAccountPlainText::deserialize
-          (bdAuthResetAccountPlainText *this,void *param_1,uint param_2)
+          (bdAuthResetAccountPlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res20,&this->m_userID);
-  bdHandleAssert(bVar1,"status",
+  expr = bdBytePacker::removeBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res20,&this->m_userID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthResetAccountPlainText::deserialize",0x102,"Failed to deserialize.");
   return;
@@ -606,15 +608,15 @@ bdAuthResetAccountPlainText::deserialize
 
 void __thiscall
 bdAuthResetAccountCypherText::serialize
-          (bdAuthResetAccountCypherText *this,void *param_1,uint param_2)
+          (bdAuthResetAccountCypherText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
   uint local_res18 [4];
   
-  memset(param_1,0,(ulonglong)param_2);
+  memset(buffer,0,(ulonglong)bufferSize);
   local_res18[0] = 4;
-  if ((param_2 < 4) && (param_1 != (void *)0x0)) {
+  if ((bufferSize < 4) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -623,24 +625,24 @@ bdAuthResetAccountCypherText::serialize
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_143584ec5:
-    if (param_2 < 4) goto LAB_143584eca;
+    if (bufferSize < 4) goto LAB_143584eca;
 LAB_143584ecf:
     bVar1 = bdBytePacker::appendBuffer
-                      (param_1,param_2,local_res18[0],local_res18,this->m_userKey,0x18);
+                      (buffer,bufferSize,local_res18[0],local_res18,this->m_userKey,0x18);
     if (bVar1) {
       bVar1 = true;
       goto LAB_143584efe;
     }
   }
   else {
-    if (3 < param_2) {
-      *(uint *)param_1 = this->m_magicNumber;
+    if (3 < bufferSize) {
+      *(uint *)buffer = this->m_magicNumber;
       goto LAB_143584ec5;
     }
 LAB_143584eca:
-    if (param_1 == (void *)0x0) goto LAB_143584ecf;
+    if (buffer == (void *)0x0) goto LAB_143584ecf;
   }
   bVar1 = false;
 LAB_143584efe:
@@ -655,7 +657,7 @@ LAB_143584efe:
 
 void __thiscall
 bdAuthResetAccountCypherText::deserialize
-          (bdAuthResetAccountCypherText *this,void *param_1,uint param_2)
+          (bdAuthResetAccountCypherText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
@@ -663,10 +665,10 @@ bdAuthResetAccountCypherText::deserialize
   
   local_res20[0] = 0;
   bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                    (param_1,param_2,0,local_res20,&this->m_magicNumber);
+                    (buffer,bufferSize,0,local_res20,&this->m_magicNumber);
   if (bVar1) {
     bVar1 = bdBytePacker::removeBuffer
-                      (param_1,param_2,local_res20[0],local_res20,this->m_userKey,0x18);
+                      (buffer,bufferSize,local_res20[0],local_res20,this->m_userKey,0x18);
     if (bVar1) {
       bVar1 = true;
       goto LAB_143583aca;
@@ -685,17 +687,17 @@ LAB_143583aca:
 
 void __thiscall
 bdAuthDeleteAccountPlainText::serialize
-          (bdAuthDeleteAccountPlainText *this,void *param_1,uint param_2)
+          (bdAuthDeleteAccountPlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res18 [4];
   
   local_res18[0] = 0;
-  memset(param_1,0,(ulonglong)param_2);
-  bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res18,&this->m_userID);
-  bdHandleAssert(bVar1,"status",
+  memset(buffer,0,(ulonglong)bufferSize);
+  expr = bdBytePacker::appendBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res18,&this->m_userID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthDeleteAccountPlainText::serialize",0x122,"Failed to serialize.");
   return;
@@ -706,16 +708,16 @@ bdAuthDeleteAccountPlainText::serialize
 
 void __thiscall
 bdAuthDeleteAccountPlainText::deserialize
-          (bdAuthDeleteAccountPlainText *this,void *param_1,uint param_2)
+          (bdAuthDeleteAccountPlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res20,&this->m_userID);
-  bdHandleAssert(bVar1,"status",
+  expr = bdBytePacker::removeBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res20,&this->m_userID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthDeleteAccountPlainText::deserialize",299,"Failed to deserialize.");
   return;
@@ -726,13 +728,13 @@ bdAuthDeleteAccountPlainText::deserialize
 
 void __thiscall
 bdAuthDeleteAccountCypherText::serialize
-          (bdAuthDeleteAccountCypherText *this,void *param_1,uint param_2)
+          (bdAuthDeleteAccountCypherText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
   
-  memset(param_1,0,(ulonglong)param_2);
-  if ((param_2 < 4) && (param_1 != (void *)0x0)) {
+  memset(buffer,0,(ulonglong)bufferSize);
+  if ((bufferSize < 4) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -741,17 +743,17 @@ bdAuthDeleteAccountCypherText::serialize
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_14358495d:
-    if (param_2 < 4) goto LAB_143584962;
+    if (bufferSize < 4) goto LAB_143584962;
   }
   else {
-    if (3 < param_2) {
-      *(uint *)param_1 = this->m_magicNumber;
+    if (3 < bufferSize) {
+      *(uint *)buffer = this->m_magicNumber;
       goto LAB_14358495d;
     }
 LAB_143584962:
-    if (param_1 != (void *)0x0) {
+    if (buffer != (void *)0x0) {
       bVar1 = false;
       goto LAB_14358496d;
     }
@@ -769,16 +771,16 @@ LAB_14358496d:
 
 void __thiscall
 bdAuthDeleteAccountCypherText::deserialize
-          (bdAuthDeleteAccountCypherText *this,void *param_1,uint param_2)
+          (bdAuthDeleteAccountCypherText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                    (param_1,param_2,0,local_res20,&this->m_magicNumber);
-  bdHandleAssert(bVar1,"status",
+  expr = bdBytePacker::removeBasicType<unsigned_int>
+                   (buffer,bufferSize,0,local_res20,&this->m_magicNumber);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthDeleteAccountCypherText::deserialize",0x13e,"Failed to deserialize.");
   return;
@@ -789,17 +791,17 @@ bdAuthDeleteAccountCypherText::deserialize
 
 void __thiscall
 bdAuthMigrateAccountPlainText::serialize
-          (bdAuthMigrateAccountPlainText *this,void *param_1,uint param_2)
+          (bdAuthMigrateAccountPlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res18 [4];
   
   local_res18[0] = 0;
-  memset(param_1,0,(ulonglong)param_2);
-  bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res18,&this->m_licenseID);
-  bdHandleAssert(bVar1,"status",
+  memset(buffer,0,(ulonglong)bufferSize);
+  expr = bdBytePacker::appendBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res18,&this->m_licenseID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthMigrateAccountPlainText::serialize",0x149,"Failed to serialize.");
   return;
@@ -810,16 +812,16 @@ bdAuthMigrateAccountPlainText::serialize
 
 void __thiscall
 bdAuthMigrateAccountPlainText::deserialize
-          (bdAuthMigrateAccountPlainText *this,void *param_1,uint param_2)
+          (bdAuthMigrateAccountPlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res20,&this->m_licenseID);
-  bdHandleAssert(bVar1,"status",
+  expr = bdBytePacker::removeBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res20,&this->m_licenseID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthMigrateAccountPlainText::deserialize",0x152,"Failed to deserialize.");
   return;
@@ -830,14 +832,14 @@ bdAuthMigrateAccountPlainText::deserialize
 
 void __thiscall
 bdAuthMigrateAccountCypherText::serialize
-          (bdAuthMigrateAccountCypherText *this,void *param_1,uint param_2)
+          (bdAuthMigrateAccountCypherText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
   uint local_res18 [2];
   
-  memset(param_1,0,(ulonglong)param_2);
-  if ((param_2 < 4) && (param_1 != (void *)0x0)) {
+  memset(buffer,0,(ulonglong)bufferSize);
+  if ((bufferSize < 4) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -846,12 +848,12 @@ bdAuthMigrateAccountCypherText::serialize
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_143584c52:
-    if (param_2 < 4) goto LAB_143584c57;
+    if (bufferSize < 4) goto LAB_143584c57;
 LAB_143584c60:
     local_res18[0] = 8;
-    if ((param_2 < 8) && (param_1 != (void *)0x0)) {
+    if ((bufferSize < 8) && (buffer != (void *)0x0)) {
       bVar1 = false;
     }
     else {
@@ -860,32 +862,32 @@ LAB_143584c60:
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (buffer == (void *)0x0) {
 LAB_143584cbb:
-      if (param_2 < 8) goto LAB_143584cc0;
+      if (bufferSize < 8) goto LAB_143584cc0;
     }
     else {
-      if (7 < param_2) {
-        *(uint *)((longlong)param_1 + 4) = this->m_oldTitleID;
+      if (7 < bufferSize) {
+        *(uint *)((longlong)buffer + 4) = this->m_oldTitleID;
         goto LAB_143584cbb;
       }
 LAB_143584cc0:
-      if (param_1 != (void *)0x0) goto LAB_143584ceb;
+      if (buffer != (void *)0x0) goto LAB_143584ceb;
     }
     bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                      (param_1,param_2,8,local_res18,&this->m_oldLicenseID);
+                      (buffer,bufferSize,8,local_res18,&this->m_oldLicenseID);
     if (bVar1) {
       bVar1 = true;
       goto LAB_143584ced;
     }
   }
   else {
-    if (3 < param_2) {
-      *(uint *)param_1 = this->m_magicNumber;
+    if (3 < bufferSize) {
+      *(uint *)buffer = this->m_magicNumber;
       goto LAB_143584c52;
     }
 LAB_143584c57:
-    if (param_1 == (void *)0x0) goto LAB_143584c60;
+    if (buffer == (void *)0x0) goto LAB_143584c60;
   }
 LAB_143584ceb:
   bVar1 = false;
@@ -901,7 +903,7 @@ LAB_143584ced:
 
 void __thiscall
 bdAuthMigrateAccountCypherText::deserialize
-          (bdAuthMigrateAccountCypherText *this,void *param_1,uint param_2)
+          (bdAuthMigrateAccountCypherText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
@@ -909,13 +911,13 @@ bdAuthMigrateAccountCypherText::deserialize
   
   local_res20[0] = 0;
   bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                    (param_1,param_2,0,local_res20,&this->m_magicNumber);
+                    (buffer,bufferSize,0,local_res20,&this->m_magicNumber);
   if (bVar1) {
     bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                      (param_1,param_2,local_res20[0],local_res20,&this->m_oldTitleID);
+                      (buffer,bufferSize,local_res20[0],local_res20,&this->m_oldTitleID);
     if (bVar1) {
       bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                        (param_1,param_2,local_res20[0],local_res20,&this->m_oldLicenseID);
+                        (buffer,bufferSize,local_res20[0],local_res20,&this->m_oldLicenseID);
       if (bVar1) {
         bVar1 = true;
         goto LAB_143583963;
@@ -935,17 +937,17 @@ LAB_143583963:
 
 void __thiscall
 bdAuthUserToServicePlainText::serialize
-          (bdAuthUserToServicePlainText *this,void *param_1,uint param_2)
+          (bdAuthUserToServicePlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res18 [4];
   
   local_res18[0] = 0;
-  memset(param_1,0,(ulonglong)param_2);
-  bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res18,&this->m_userID);
-  bdHandleAssert(bVar1,"status",
+  memset(buffer,0,(ulonglong)bufferSize);
+  expr = bdBytePacker::appendBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res18,&this->m_userID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthUserToServicePlainText::serialize",0x173,"Failed to serialize.");
   return;
@@ -956,16 +958,16 @@ bdAuthUserToServicePlainText::serialize
 
 void __thiscall
 bdAuthUserToServicePlainText::deserialize
-          (bdAuthUserToServicePlainText *this,void *param_1,uint param_2)
+          (bdAuthUserToServicePlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res20,&this->m_userID);
-  bdHandleAssert(bVar1,"status",
+  expr = bdBytePacker::removeBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res20,&this->m_userID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthUserToServicePlainText::deserialize",0x17c,"Failed to deserialize.");
   return;
@@ -976,17 +978,17 @@ bdAuthUserToServicePlainText::deserialize
 
 void __thiscall
 bdAuthHostToServicePlainText::serialize
-          (bdAuthHostToServicePlainText *this,void *param_1,uint param_2)
+          (bdAuthHostToServicePlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res18 [4];
   
   local_res18[0] = 0;
-  memset(param_1,0,(ulonglong)param_2);
-  bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res18,&this->m_licenseID);
-  bdHandleAssert(bVar1,"status",
+  memset(buffer,0,(ulonglong)bufferSize);
+  expr = bdBytePacker::appendBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res18,&this->m_licenseID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthHostToServicePlainText::serialize",0x186,"Failed to serialize.");
   return;
@@ -997,16 +999,16 @@ bdAuthHostToServicePlainText::serialize
 
 void __thiscall
 bdAuthHostToServicePlainText::deserialize
-          (bdAuthHostToServicePlainText *this,void *param_1,uint param_2)
+          (bdAuthHostToServicePlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res20,&this->m_licenseID);
-  bdHandleAssert(bVar1,"status",
+  expr = bdBytePacker::removeBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res20,&this->m_licenseID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthHostToServicePlainText::deserialize",399,"Failed to deserialize.");
   return;
@@ -1016,19 +1018,19 @@ bdAuthHostToServicePlainText::deserialize
 // 143585030  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdauthcommon.cpp:404)
 
 void __thiscall
-bdAuthUserToHostPlainText::serialize(bdAuthUserToHostPlainText *this,void *param_1,uint param_2)
+bdAuthUserToHostPlainText::serialize(bdAuthUserToHostPlainText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
   uint local_res18 [4];
   
   local_res18[0] = 0;
-  memset(param_1,0,(ulonglong)param_2);
+  memset(buffer,0,(ulonglong)bufferSize);
   bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res18,&this->m_userID);
+                    (buffer,bufferSize,0,local_res18,&this->m_userID);
   if (bVar1) {
     bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                      (param_1,param_2,local_res18[0],local_res18,&this->m_hostLicenseID);
+                      (buffer,bufferSize,local_res18[0],local_res18,&this->m_hostLicenseID);
     if (bVar1) {
       bVar1 = true;
       goto LAB_14358509f;
@@ -1046,7 +1048,7 @@ LAB_14358509f:
 // 143583BC0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdauthcommon.cpp:415)
 
 void __thiscall
-bdAuthUserToHostPlainText::deserialize(bdAuthUserToHostPlainText *this,void *param_1,uint param_2)
+bdAuthUserToHostPlainText::deserialize(bdAuthUserToHostPlainText *this,void *buffer,uint bufferSize)
 
 {
   bool bVar1;
@@ -1054,10 +1056,10 @@ bdAuthUserToHostPlainText::deserialize(bdAuthUserToHostPlainText *this,void *par
   
   local_res20[0] = 0;
   bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res20,&this->m_userID);
+                    (buffer,bufferSize,0,local_res20,&this->m_userID);
   if (bVar1) {
     bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                      (param_1,param_2,local_res20[0],local_res20,&this->m_hostLicenseID);
+                      (buffer,bufferSize,local_res20[0],local_res20,&this->m_hostLicenseID);
     if (bVar1) {
       bVar1 = true;
       goto LAB_143583c22;
@@ -1076,16 +1078,16 @@ LAB_143583c22:
 
 void __thiscall
 bdAuthGetUsernamesForLicensePlainText::serialize
-          (bdAuthGetUsernamesForLicensePlainText *this,void *param_1,uint param_2)
+          (bdAuthGetUsernamesForLicensePlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = bdBytePacker::appendBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res20,&this->m_licenseID);
-  bdHandleAssert(bVar1,"status",
+  expr = bdBytePacker::appendBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res20,&this->m_licenseID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthGetUsernamesForLicensePlainText::serialize",0x1ae,"Failed to serialize.");
   return;
@@ -1096,16 +1098,16 @@ bdAuthGetUsernamesForLicensePlainText::serialize
 
 void __thiscall
 bdAuthGetUsernamesForLicensePlainText::deserialize
-          (bdAuthGetUsernamesForLicensePlainText *this,void *param_1,uint param_2)
+          (bdAuthGetUsernamesForLicensePlainText *this,void *buffer,uint bufferSize)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  bVar1 = bdBytePacker::removeBasicType<unsigned___int64>
-                    (param_1,param_2,0,local_res20,&this->m_licenseID);
-  bdHandleAssert(bVar1,"status",
+  expr = bdBytePacker::removeBasicType<unsigned___int64>
+                   (buffer,bufferSize,0,local_res20,&this->m_licenseID);
+  bdHandleAssert(expr,"status",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthcommon.cpp",
                  "bdAuthGetUsernamesForLicensePlainText::deserialize",0x1b7,"Failed to deserialize."
                 );

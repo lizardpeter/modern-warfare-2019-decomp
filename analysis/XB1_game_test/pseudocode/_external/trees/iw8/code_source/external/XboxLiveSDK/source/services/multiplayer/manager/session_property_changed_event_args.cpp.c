@@ -4,14 +4,14 @@
 
 session_property_changed_event_args * __thiscall
 xbox::services::multiplayer::manager::session_property_changed_event_args::
-session_property_changed_event_args(session_property_changed_event_args *this,value param_1)
+session_property_changed_event_args(session_property_changed_event_args *this,value jsonProperties)
 
 {
   longlong *plVar1;
   
   this->_padding_ = (longlong)vftable;
-  web::json::value::value(&this->m_properties,(value *)param_1.m_value);
-  plVar1 = *(longlong **)param_1.m_value;
+  web::json::value::value(&this->m_properties,(value *)jsonProperties.m_value);
+  plVar1 = *(longlong **)jsonProperties.m_value;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0xc0))(plVar1,1);
   }

@@ -17,28 +17,28 @@ void __thiscall bdAsyncMatchMaking::~bdAsyncMatchMaking(bdAsyncMatchMaking *this
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::setPlayerInfo(bdAsyncMatchMaking *this,char *param_1,uint param_2)
+bdAsyncMatchMaking::setPlayerInfo(bdAsyncMatchMaking *this,char *playerInfo,uint length)
 
 {
   undefined4 in_register_00000084;
   uint in_R9D;
   bdTaskParams local_58;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  playerInfo[0] = '\0';
+  playerInfo[1] = '\0';
+  playerInfo[2] = '\0';
+  playerInfo[3] = '\0';
+  playerInfo[4] = '\0';
+  playerInfo[5] = '\0';
+  playerInfo[6] = '\0';
+  playerInfo[7] = '\0';
   bdTaskParams::bdTaskParams(&local_58,0x91,'\x02',0x400,0xffff);
   bdBufferParams::addString
-            ((bdBufferParams *)&local_58,(char *)CONCAT44(in_register_00000084,param_2),
+            ((bdBufferParams *)&local_58,(char *)CONCAT44(in_register_00000084,length),
              (ulonglong)in_R9D);
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)playerInfo,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerInfo;
 }
 
 
@@ -47,12 +47,12 @@ bdAsyncMatchMaking::setPlayerInfo(bdAsyncMatchMaking *this,char *param_1,uint pa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::getMatchMakingPlayerToken(bdAsyncMatchMaking *this,bdUInt64Result *param_1)
+bdAsyncMatchMaking::getMatchMakingPlayerToken(bdAsyncMatchMaking *this,bdUInt64Result *playerToken)
 
 {
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)playerToken = 0;
   bdTaskParams::bdTaskParams(&local_58,0x91,'\x03',0x400,0xffff);
   if ((local_58.m_taskResults == (bdTaskResult *)0x0) &&
      (local_58.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -65,9 +65,9 @@ bdAsyncMatchMaking::getMatchMakingPlayerToken(bdAsyncMatchMaking *this,bdUInt64R
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58._padding_._0_1_ = 0;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)playerToken,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerToken;
 }
 
 
@@ -76,12 +76,12 @@ bdAsyncMatchMaking::getMatchMakingPlayerToken(bdAsyncMatchMaking *this,bdUInt64R
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::initiateDCQoS(bdAsyncMatchMaking *this,bdStringResult *param_1)
+bdAsyncMatchMaking::initiateDCQoS(bdAsyncMatchMaking *this,bdStringResult *dcQoSInfo)
 
 {
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)dcQoSInfo = 0;
   bdTaskParams::bdTaskParams(&local_58,0x91,'\x11',0x400,0xffff);
   if ((local_58.m_taskResults == (bdTaskResult *)0x0) &&
      (local_58.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -94,9 +94,9 @@ bdAsyncMatchMaking::initiateDCQoS(bdAsyncMatchMaking *this,bdStringResult *param
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58._padding_._0_1_ = 0;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)dcQoSInfo,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)dcQoSInfo;
 }
 
 
@@ -106,7 +106,8 @@ bdAsyncMatchMaking::initiateDCQoS(bdAsyncMatchMaking *this,bdStringResult *param
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::initiateDCQoS
-          (bdAsyncMatchMaking *this,char *param_1,uint param_2,bdStringResult *param_3)
+          (bdAsyncMatchMaking *this,char *initiateDCQoSParams,uint bufferSize,
+          bdStringResult *dcQoSInfo)
 
 {
   undefined4 in_register_00000084;
@@ -115,18 +116,18 @@ bdAsyncMatchMaking::initiateDCQoS
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  initiateDCQoSParams[0] = '\0';
+  initiateDCQoSParams[1] = '\0';
+  initiateDCQoSParams[2] = '\0';
+  initiateDCQoSParams[3] = '\0';
+  initiateDCQoSParams[4] = '\0';
+  initiateDCQoSParams[5] = '\0';
+  initiateDCQoSParams[6] = '\0';
+  initiateDCQoSParams[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,0x91,'\x19',0x400,0xffff);
   bdBufferParams::addString
-            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,param_2),
-             (ulonglong)param_3 & 0xffffffff);
+            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,bufferSize),
+             (ulonglong)dcQoSInfo & 0xffffffff);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
   }
@@ -137,9 +138,10 @@ bdAsyncMatchMaking::initiateDCQoS
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58[0x10] = false;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)initiateDCQoSParams,(bdTaskParams *)local_58
+                     );
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)initiateDCQoSParams;
 }
 
 
@@ -151,19 +153,19 @@ bdAsyncMatchMaking::initiateDCQoS
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::qosHostsReply
-          (bdAsyncMatchMaking *this,ulong64 param_1,bdArray<bdQoSProbeInfo> *param_2)
+          (bdAsyncMatchMaking *this,ulong64 transactionID,bdArray<bdQoSProbeInfo> *qosResponse)
 
 {
   longlong lVar1;
   char cVar2;
   bool bVar3;
-  uchar *puVar4;
-  uint uVar5;
-  uint uVar7;
-  ulonglong uVar8;
-  undefined7 uVar9;
+  uchar *data;
+  uint uVar4;
+  uint uVar6;
+  ulonglong uVar7;
+  undefined7 uVar8;
   longlong *in_R9;
-  longlong lVar10;
+  longlong lVar9;
   undefined1 auStackY_178 [32];
   uint local_148 [4];
   undefined1 local_138 [16];
@@ -178,84 +180,84 @@ bdAsyncMatchMaking::qosHostsReply
   ulong64 local_c8;
   uchar local_b8 [96];
   ulonglong local_58;
-  ulonglong uVar6;
+  ulonglong uVar5;
   
   local_d0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_178;
-  uVar8 = 0;
-  *(undefined8 *)param_1 = 0;
+  uVar7 = 0;
+  *(undefined8 *)transactionID = 0;
   local_e8 = 1;
-  uVar9 = (undefined7)((ulonglong)param_2 >> 8);
-  local_e0 = (bdRemoteTask *)param_1;
+  uVar8 = (undefined7)((ulonglong)qosResponse >> 8);
+  local_e0 = (bdRemoteTask *)transactionID;
   local_d8 = this;
-  local_c8 = param_1;
+  local_c8 = transactionID;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_138,0x91,'\x04',0x400,0xffff);
-  cVar2 = (**(code **)(local_138._0_8_ + 8))(local_138,8,CONCAT71(uVar9,1));
+  cVar2 = (**(code **)(local_138._0_8_ + 8))(local_138,8,CONCAT71(uVar8,1));
   if (cVar2 != '\0') {
     if (local_118 != false) {
       local_114 = local_114 + -1;
     }
     if (local_128 != false) {
-      bVar3 = bdByteBuffer::writeUInt64(local_120.m_ptr,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64(local_120.m_ptr,(ulong64)qosResponse);
       local_128 = true;
       if (bVar3) goto LAB_14366eda8;
     }
     local_128 = false;
   }
 LAB_14366eda8:
-  uVar5 = *(uint *)((longlong)in_R9 + 0xc);
+  uVar4 = *(uint *)((longlong)in_R9 + 0xc);
   cVar2 = (**(code **)(local_138._0_8_ + 8))(local_138,8,1);
   if (cVar2 != '\0') {
     if (local_118 != false) {
       local_114 = local_114 + -1;
     }
     if (local_128 != false) {
-      bVar3 = bdByteBuffer::writeUInt64(local_120.m_ptr,(ulonglong)uVar5);
+      bVar3 = bdByteBuffer::writeUInt64(local_120.m_ptr,(ulonglong)uVar4);
       local_128 = true;
       if (bVar3) goto LAB_14366edf1;
     }
     local_128 = false;
   }
 LAB_14366edf1:
-  uVar5 = *(uint *)((longlong)in_R9 + 0xc);
-  if (uVar5 != 0) {
+  uVar4 = *(uint *)((longlong)in_R9 + 0xc);
+  if (uVar4 != 0) {
     do {
-      uVar6 = 0;
+      uVar5 = 0;
       memset(local_b8,0,0x54);
-      uVar7 = (uint)uVar8;
-      bdHandleAssert(uVar7 < uVar5,"rangeCheck(i)",
+      uVar6 = (uint)uVar7;
+      bdHandleAssert(uVar6 < uVar4,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      lVar10 = uVar8 * 0x118;
-      if (*(longlong *)(lVar10 + *in_R9) != 0) {
-        bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+      lVar9 = uVar7 * 0x118;
+      if (*(longlong *)(lVar9 + *in_R9) != 0) {
+        bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        bdCommonAddr::serialize(*(bdCommonAddr **)(lVar10 + *in_R9),local_b8);
+        bdCommonAddr::serialize(*(bdCommonAddr **)(lVar9 + *in_R9),local_b8);
       }
       bdBufferParams::addBlob((bdBufferParams *)local_138,local_b8,0x54);
       local_148[0] = 0;
-      bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+      bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      bdAddr::serialize((bdAddr *)(*in_R9 + 8 + lVar10),local_b8,0x54,local_148[0],local_148);
+      bdAddr::serialize((bdAddr *)(*in_R9 + 8 + lVar9),local_b8,0x54,local_148[0],local_148);
       bdBufferParams::addBlob((bdBufferParams *)local_138,local_b8,local_148[0]);
-      bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+      bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
       bdBufferParams::arrayStart
-                ((bdBufferParams *)local_138,'\r',*(uint *)(*in_R9 + 0xc4 + lVar10),4);
-      bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+                ((bdBufferParams *)local_138,'\r',*(uint *)(*in_R9 + 0xc4 + lVar9),4);
+      bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      if (*(int *)(*in_R9 + 0xc4 + lVar10) != 0) {
+      if (*(int *)(*in_R9 + 0xc4 + lVar9) != 0) {
         do {
-          bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+          bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
@@ -268,44 +270,44 @@ LAB_14366edf1:
             if (local_128 != false) {
               bVar3 = bdByteBuffer::writeFloat32
                                 (local_120.m_ptr,
-                                 *(float *)(lVar1 + 200 + (uVar6 + uVar8 * 0x46) * 4));
+                                 *(float *)(lVar1 + 200 + (uVar5 + uVar7 * 0x46) * 4));
               local_128 = true;
               if (bVar3) goto LAB_14366f036;
             }
             local_128 = false;
           }
 LAB_14366f036:
-          uVar5 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-          bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+          uVar4 = (int)uVar5 + 1;
+          uVar5 = (ulonglong)uVar4;
+          bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
-        } while (uVar5 < *(uint *)(*in_R9 + 0xc4 + lVar10));
+        } while (uVar4 < *(uint *)(*in_R9 + 0xc4 + lVar9));
       }
       bdBufferParams::arrayEnd((bdBufferParams *)local_138);
-      bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+      bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      if (*(longlong *)(*in_R9 + 0xa8 + lVar10) == 0) {
-        uVar5 = 0;
-        puVar4 = local_b8;
+      if (*(longlong *)(*in_R9 + 0xa8 + lVar9) == 0) {
+        uVar4 = 0;
+        data = local_b8;
       }
       else {
-        bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+        bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        uVar5 = *(uint *)(*in_R9 + 0xb0 + lVar10);
-        bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+        uVar4 = *(uint *)(*in_R9 + 0xb0 + lVar9);
+        bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        puVar4 = *(uchar **)(*in_R9 + 0xa8 + lVar10);
+        data = *(uchar **)(*in_R9 + 0xa8 + lVar9);
       }
-      bdBufferParams::addBlob((bdBufferParams *)local_138,puVar4,uVar5);
-      bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+      bdBufferParams::addBlob((bdBufferParams *)local_138,data,uVar4);
+      bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
@@ -316,14 +318,14 @@ LAB_14366f036:
           local_114 = local_114 + -1;
         }
         if (local_128 != false) {
-          bVar3 = bdByteBuffer::writeBool(local_120.m_ptr,*(bool *)(lVar1 + 0xb4 + lVar10));
+          bVar3 = bdByteBuffer::writeBool(local_120.m_ptr,*(bool *)(lVar1 + 0xb4 + lVar9));
           local_128 = true;
           if (bVar3) goto LAB_14366f1d6;
         }
         local_128 = false;
       }
 LAB_14366f1d6:
-      bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+      bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
@@ -334,14 +336,14 @@ LAB_14366f1d6:
           local_114 = local_114 + -1;
         }
         if (local_128 != false) {
-          bVar3 = bdByteBuffer::writeUInt32(local_120.m_ptr,*(uint *)(lVar1 + 0xb8 + lVar10));
+          bVar3 = bdByteBuffer::writeUInt32(local_120.m_ptr,*(uint *)(lVar1 + 0xb8 + lVar9));
           local_128 = true;
           if (bVar3) goto LAB_14366f254;
         }
         local_128 = false;
       }
 LAB_14366f254:
-      bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+      bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
@@ -352,14 +354,14 @@ LAB_14366f254:
           local_114 = local_114 + -1;
         }
         if (local_128 != false) {
-          bVar3 = bdByteBuffer::writeUInt32(local_120.m_ptr,*(uint *)(lVar1 + 0xbc + lVar10));
+          bVar3 = bdByteBuffer::writeUInt32(local_120.m_ptr,*(uint *)(lVar1 + 0xbc + lVar9));
           local_128 = true;
           if (bVar3) goto LAB_14366f2d2;
         }
         local_128 = false;
       }
 LAB_14366f2d2:
-      bdHandleAssert(uVar7 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
+      bdHandleAssert(uVar6 < *(uint *)((longlong)in_R9 + 0xc),"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdQoSProbeInfo>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
@@ -370,21 +372,22 @@ LAB_14366f2d2:
           local_114 = local_114 + -1;
         }
         if (local_128 != false) {
-          bVar3 = bdByteBuffer::writeFloat32(local_120.m_ptr,*(float *)(lVar1 + 0xc0 + lVar10));
+          bVar3 = bdByteBuffer::writeFloat32(local_120.m_ptr,*(float *)(lVar1 + 0xc0 + lVar9));
           local_128 = true;
           if (bVar3) goto LAB_14366f352;
         }
         local_128 = false;
       }
 LAB_14366f352:
-      uVar8 = (ulonglong)(uVar7 + 1);
-      uVar5 = *(uint *)((longlong)in_R9 + 0xc);
-      param_1 = (ulong64)local_e0;
-    } while (uVar7 + 1 < uVar5);
+      uVar7 = (ulonglong)(uVar6 + 1);
+      uVar4 = *(uint *)((longlong)in_R9 + 0xc);
+      transactionID = (ulong64)local_e0;
+    } while (uVar6 + 1 < uVar4);
   }
-  startTaskWithResult(local_d8,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_138);
+  startTaskWithResult(local_d8,(bdReference<bdRemoteTask> *)transactionID,(bdTaskParams *)local_138)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_138);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionID;
 }
 
 
@@ -394,36 +397,37 @@ LAB_14366f352:
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::getDataCenterPreferences
-          (bdAsyncMatchMaking *this,ulong64 *param_1,uint param_2,bdDataCenterPreferences *param_3)
+          (bdAsyncMatchMaking *this,ulong64 *userIDs,uint numUserIDs,
+          bdDataCenterPreferences *results)
 
 {
   char cVar1;
   bool bVar2;
+  ulonglong u;
   ulonglong uVar3;
-  ulonglong uVar4;
   undefined4 in_register_00000084;
-  undefined7 uVar5;
+  undefined7 uVar4;
   bdTaskParams local_68;
   
-  uVar3 = (ulonglong)param_3 & 0xffffffff;
-  uVar4 = 0;
-  *param_1 = 0;
-  uVar5 = (undefined7)((ulonglong)CONCAT44(in_register_00000084,param_2) >> 8);
+  u = (ulonglong)results & 0xffffffff;
+  uVar3 = 0;
+  *userIDs = 0;
+  uVar4 = (undefined7)((ulonglong)CONCAT44(in_register_00000084,numUserIDs) >> 8);
   bdTaskParams::bdTaskParams(&local_68,0x91,'\x10',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,uVar3);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,u);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14366d98f;
     }
     local_68._padding_._0_1_ = '\0';
   }
 LAB_14366d98f:
-  if (uVar3 != 0) {
+  if (u != 0) {
     do {
       cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,1);
       if (cVar1 != '\0') {
@@ -433,15 +437,15 @@ LAB_14366d98f:
         if ((char)local_68._padding_ != '\0') {
           bVar2 = bdByteBuffer::writeUInt64
                             ((bdByteBuffer *)local_68._padding_,
-                             *(ulong64 *)(CONCAT44(in_register_00000084,param_2) + uVar4 * 8));
+                             *(ulong64 *)(CONCAT44(in_register_00000084,numUserIDs) + uVar3 * 8));
           local_68._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_14366d9d3;
         }
         local_68._padding_._0_1_ = '\0';
       }
 LAB_14366d9d3:
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < uVar3);
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < u);
   }
   if ((local_68.m_taskResults == (bdTaskResult *)0x0) &&
      (local_68.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -454,9 +458,9 @@ LAB_14366d9d3:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_68._padding_._0_1_ = '\0';
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_68);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)userIDs,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -466,7 +470,7 @@ LAB_14366d9d3:
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::getPreferredServerDetails
-          (bdAsyncMatchMaking *this,char *param_1,char *param_2,bdStringResult *param_3)
+          (bdAsyncMatchMaking *this,char *buildName,char *context,bdStringResult *serverDetails)
 
 {
   undefined1 local_58 [48];
@@ -474,17 +478,17 @@ bdAsyncMatchMaking::getPreferredServerDetails
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  buildName[0] = '\0';
+  buildName[1] = '\0';
+  buildName[2] = '\0';
+  buildName[3] = '\0';
+  buildName[4] = '\0';
+  buildName[5] = '\0';
+  buildName[6] = '\0';
+  buildName[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,0x91,'\x18',0x400,0xffff);
-  bdBufferParams::addString((bdBufferParams *)local_58,param_2,0x40);
-  bdBufferParams::addString((bdBufferParams *)local_58,(char *)param_3,0x40);
+  bdBufferParams::addString((bdBufferParams *)local_58,context,0x40);
+  bdBufferParams::addString((bdBufferParams *)local_58,(char *)serverDetails,0x40);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
   }
@@ -495,9 +499,9 @@ bdAsyncMatchMaking::getPreferredServerDetails
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58[0x10] = false;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)buildName,(bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)buildName;
 }
 
 
@@ -507,12 +511,12 @@ bdAsyncMatchMaking::getPreferredServerDetails
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::getRelayClientAuthToken
-          (bdAsyncMatchMaking *this,bdClientAuthTokenResult *param_1)
+          (bdAsyncMatchMaking *this,bdClientAuthTokenResult *clientAuthTokenResult)
 
 {
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)clientAuthTokenResult = 0;
   bdTaskParams::bdTaskParams(&local_58,0x91,'\x1a',0x400,0xffff);
   if ((local_58.m_taskResults == (bdTaskResult *)0x0) &&
      (local_58.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -525,9 +529,9 @@ bdAsyncMatchMaking::getRelayClientAuthToken
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58._padding_._0_1_ = 0;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)clientAuthTokenResult,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientAuthTokenResult;
 }
 
 
@@ -536,12 +540,12 @@ bdAsyncMatchMaking::getRelayClientAuthToken
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::getRelayAuthKeys(bdAsyncMatchMaking *this,bdStringResult *param_1)
+bdAsyncMatchMaking::getRelayAuthKeys(bdAsyncMatchMaking *this,bdStringResult *response)
 
 {
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)response = 0;
   bdTaskParams::bdTaskParams(&local_58,0x91,'\x1e',0x400,0xffff);
   if ((local_58.m_taskResults == (bdTaskResult *)0x0) &&
      (local_58.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -554,9 +558,9 @@ bdAsyncMatchMaking::getRelayAuthKeys(bdAsyncMatchMaking *this,bdStringResult *pa
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58._padding_._0_1_ = 0;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)response,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)response;
 }
 
 
@@ -566,7 +570,8 @@ bdAsyncMatchMaking::getRelayAuthKeys(bdAsyncMatchMaking *this,bdStringResult *pa
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::getMatchMakingStatus
-          (bdAsyncMatchMaking *this,char *param_1,uint param_2,bdStringResult *param_3)
+          (bdAsyncMatchMaking *this,char *searchParamsList,uint paramsLength,
+          bdStringResult *matchmakingStatus)
 
 {
   undefined4 in_register_00000084;
@@ -575,18 +580,18 @@ bdAsyncMatchMaking::getMatchMakingStatus
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  searchParamsList[0] = '\0';
+  searchParamsList[1] = '\0';
+  searchParamsList[2] = '\0';
+  searchParamsList[3] = '\0';
+  searchParamsList[4] = '\0';
+  searchParamsList[5] = '\0';
+  searchParamsList[6] = '\0';
+  searchParamsList[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,0x91,'\x05',0x400,0xffff);
   bdBufferParams::addString
-            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,param_2),
-             (ulonglong)param_3 & 0xffffffff);
+            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,paramsLength),
+             (ulonglong)matchmakingStatus & 0xffffffff);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
   }
@@ -597,9 +602,9 @@ bdAsyncMatchMaking::getMatchMakingStatus
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58[0x10] = false;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)searchParamsList,(bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)searchParamsList;
 }
 
 
@@ -608,17 +613,17 @@ bdAsyncMatchMaking::getMatchMakingStatus
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::ackJoinTournament(bdAsyncMatchMaking *this,ulong64 param_1,bool param_2)
+bdAsyncMatchMaking::ackJoinTournament(bdAsyncMatchMaking *this,ulong64 tournamentID,bool acceptJoin)
 
 {
   char cVar1;
   bool bVar2;
   undefined7 in_register_00000081;
-  ulong64 uVar3;
+  ulong64 u;
   bool in_R9B;
   bdTaskParams local_68;
   
-  uVar3 = CONCAT71(in_register_00000081,param_2);
+  u = CONCAT71(in_register_00000081,acceptJoin);
   bdTaskParams::bdTaskParams(&local_68,0x91,'\x17',0x400,0xffff);
   cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(in_register_00000081,1));
   if (cVar1 != '\0') {
@@ -626,7 +631,7 @@ bdAsyncMatchMaking::ackJoinTournament(bdAsyncMatchMaking *this,ulong64 param_1,b
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,uVar3);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,u);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14366d685;
     }
@@ -646,10 +651,10 @@ LAB_14366d685:
     local_68._padding_._0_1_ = '\0';
   }
 LAB_14366d6c4:
-  *(undefined8 *)param_1 = 0;
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_68);
+  *(undefined8 *)tournamentID = 0;
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)tournamentID,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentID;
 }
 
 
@@ -658,7 +663,7 @@ LAB_14366d6c4:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::readyUpTournament(bdAsyncMatchMaking *this,ulong64 param_1)
+bdAsyncMatchMaking::readyUpTournament(bdAsyncMatchMaking *this,ulong64 tournamentID)
 
 {
   char cVar1;
@@ -667,7 +672,7 @@ bdAsyncMatchMaking::readyUpTournament(bdAsyncMatchMaking *this,ulong64 param_1)
   undefined7 uVar3;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)tournamentID = 0;
   uVar3 = (undefined7)(in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,0x91,'\x13',0x400,0xffff);
   cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar3,1));
@@ -696,9 +701,9 @@ LAB_14366f5ea:
     local_58._padding_._0_1_ = '\0';
   }
 LAB_14366f62a:
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)tournamentID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentID;
 }
 
 
@@ -707,12 +712,12 @@ LAB_14366f62a:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::getTournamentState(bdAsyncMatchMaking *this,bdStringResult *param_1)
+bdAsyncMatchMaking::getTournamentState(bdAsyncMatchMaking *this,bdStringResult *tournamentState)
 
 {
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)tournamentState = 0;
   bdTaskParams::bdTaskParams(&local_58,0x91,'\x14',0x400,0xffff);
   if ((local_58.m_taskResults == (bdTaskResult *)0x0) &&
      (local_58.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -725,9 +730,9 @@ bdAsyncMatchMaking::getTournamentState(bdAsyncMatchMaking *this,bdStringResult *
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58._padding_._0_1_ = 0;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)tournamentState,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentState;
 }
 
 
@@ -737,28 +742,28 @@ bdAsyncMatchMaking::getTournamentState(bdAsyncMatchMaking *this,bdStringResult *
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::submitTournamentMatchResults
-          (bdAsyncMatchMaking *this,char *param_1,uint param_2)
+          (bdAsyncMatchMaking *this,char *tournamentMatchResults,uint matchResultsLength)
 
 {
   undefined4 in_register_00000084;
   uint in_R9D;
   bdTaskParams local_58;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  tournamentMatchResults[0] = '\0';
+  tournamentMatchResults[1] = '\0';
+  tournamentMatchResults[2] = '\0';
+  tournamentMatchResults[3] = '\0';
+  tournamentMatchResults[4] = '\0';
+  tournamentMatchResults[5] = '\0';
+  tournamentMatchResults[6] = '\0';
+  tournamentMatchResults[7] = '\0';
   bdTaskParams::bdTaskParams(&local_58,0x91,'\x15',0x400,0xffff);
   bdBufferParams::addString
-            ((bdBufferParams *)&local_58,(char *)CONCAT44(in_register_00000084,param_2),
+            ((bdBufferParams *)&local_58,(char *)CONCAT44(in_register_00000084,matchResultsLength),
              (ulonglong)in_R9D);
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)tournamentMatchResults,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentMatchResults;
 }
 
 
@@ -787,7 +792,8 @@ bdAsyncMatchMaking::leaveAllTournaments(bdAsyncMatchMaking *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::getTournamentDefinitions
-          (bdAsyncMatchMaking *this,char *param_1,uint param_2,bdStringResult *param_3)
+          (bdAsyncMatchMaking *this,char *tournamentDefinitionNames,uint bufferSize,
+          bdStringResult *tournamentDefinitions)
 
 {
   undefined4 in_register_00000084;
@@ -796,18 +802,18 @@ bdAsyncMatchMaking::getTournamentDefinitions
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  tournamentDefinitionNames[0] = '\0';
+  tournamentDefinitionNames[1] = '\0';
+  tournamentDefinitionNames[2] = '\0';
+  tournamentDefinitionNames[3] = '\0';
+  tournamentDefinitionNames[4] = '\0';
+  tournamentDefinitionNames[5] = '\0';
+  tournamentDefinitionNames[6] = '\0';
+  tournamentDefinitionNames[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,0x91,'\x1b',0x400,0xffff);
   bdBufferParams::addString
-            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,param_2),
-             (ulonglong)param_3 & 0xffffffff);
+            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,bufferSize),
+             (ulonglong)tournamentDefinitions & 0xffffffff);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
   }
@@ -818,9 +824,10 @@ bdAsyncMatchMaking::getTournamentDefinitions
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58[0x10] = false;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)tournamentDefinitionNames,
+                      (bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentDefinitionNames;
 }
 
 
@@ -829,7 +836,7 @@ bdAsyncMatchMaking::getTournamentDefinitions
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::rejoinTournament(bdAsyncMatchMaking *this,ulong64 param_1)
+bdAsyncMatchMaking::rejoinTournament(bdAsyncMatchMaking *this,ulong64 tournamentID)
 
 {
   char cVar1;
@@ -838,7 +845,7 @@ bdAsyncMatchMaking::rejoinTournament(bdAsyncMatchMaking *this,ulong64 param_1)
   undefined7 uVar3;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)tournamentID = 0;
   uVar3 = (undefined7)(in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,0x91,'\x1c',0x400,0xffff);
   cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar3,1));
@@ -854,9 +861,9 @@ bdAsyncMatchMaking::rejoinTournament(bdAsyncMatchMaking *this,ulong64 param_1)
     local_58._padding_._0_1_ = '\0';
   }
 LAB_14366f8bc:
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)tournamentID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentID;
 }
 
 
@@ -866,7 +873,8 @@ LAB_14366f8bc:
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::registerForTournament
-          (bdAsyncMatchMaking *this,char *param_1,uint param_2,bdStringResult *param_3)
+          (bdAsyncMatchMaking *this,char *tournamentRegistration,uint bufferSize,
+          bdStringResult *registrationResult)
 
 {
   undefined4 in_register_00000084;
@@ -875,18 +883,18 @@ bdAsyncMatchMaking::registerForTournament
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  tournamentRegistration[0] = '\0';
+  tournamentRegistration[1] = '\0';
+  tournamentRegistration[2] = '\0';
+  tournamentRegistration[3] = '\0';
+  tournamentRegistration[4] = '\0';
+  tournamentRegistration[5] = '\0';
+  tournamentRegistration[6] = '\0';
+  tournamentRegistration[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,0x91,'\x1d',0x400,0xffff);
   bdBufferParams::addString
-            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,param_2),
-             (ulonglong)param_3 & 0xffffffff);
+            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,bufferSize),
+             (ulonglong)registrationResult & 0xffffffff);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
   }
@@ -897,9 +905,10 @@ bdAsyncMatchMaking::registerForTournament
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58[0x10] = false;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)tournamentRegistration,
+                      (bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentRegistration;
 }
 
 
@@ -909,8 +918,8 @@ bdAsyncMatchMaking::registerForTournament
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::initMatchMaking
-          (bdAsyncMatchMaking *this,ulong64 *param_1,ulong64 *param_2,ulong64 param_3,
-          bdStringResult *param_4)
+          (bdAsyncMatchMaking *this,ulong64 *userIDs,ulong64 *tokens,ulong64 count,
+          bdStringResult *initMatchMakingResponse)
 
 {
   char cVar1;
@@ -921,8 +930,8 @@ bdAsyncMatchMaking::initMatchMaking
   bdTaskParams local_78;
   
   uVar4 = 0;
-  *param_1 = 0;
-  uVar5 = (undefined7)((ulonglong)param_2 >> 8);
+  *userIDs = 0;
+  uVar5 = (undefined7)((ulonglong)tokens >> 8);
   bdTaskParams::bdTaskParams(&local_78,0x91,'\x06',0x400,0xffff);
   cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,8,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
@@ -930,7 +939,8 @@ bdAsyncMatchMaking::initMatchMaking
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)param_4);
+      bVar2 = bdByteBuffer::writeUInt64
+                        ((bdByteBuffer *)local_78._padding_,(ulong64)initMatchMakingResponse);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14366e687;
     }
@@ -938,7 +948,7 @@ bdAsyncMatchMaking::initMatchMaking
   }
 LAB_14366e687:
   uVar3 = uVar4;
-  if (param_4 != (bdStringResult *)0x0) {
+  if (initMatchMakingResponse != (bdStringResult *)0x0) {
     do {
       cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,8,1);
       if (cVar1 != '\0') {
@@ -946,7 +956,7 @@ LAB_14366e687:
           local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
         }
         if ((char)local_78._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,param_2[uVar3]);
+          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,tokens[uVar3]);
           local_78._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_14366e6ce;
         }
@@ -954,7 +964,7 @@ LAB_14366e687:
       }
 LAB_14366e6ce:
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_4);
+    } while (uVar3 < initMatchMakingResponse);
   }
   cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,8,1);
   if (cVar1 != '\0') {
@@ -962,14 +972,15 @@ LAB_14366e6ce:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)param_4);
+      bVar2 = bdByteBuffer::writeUInt64
+                        ((bdByteBuffer *)local_78._padding_,(ulong64)initMatchMakingResponse);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14366e714;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_14366e714:
-  if (param_4 != (bdStringResult *)0x0) {
+  if (initMatchMakingResponse != (bdStringResult *)0x0) {
     do {
       cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,8,1);
       if (cVar1 != '\0') {
@@ -978,7 +989,7 @@ LAB_14366e714:
         }
         if ((char)local_78._padding_ != '\0') {
           bVar2 = bdByteBuffer::writeUInt64
-                            ((bdByteBuffer *)local_78._padding_,*(ulong64 *)(param_3 + uVar4 * 8));
+                            ((bdByteBuffer *)local_78._padding_,*(ulong64 *)(count + uVar4 * 8));
           local_78._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_14366e758;
         }
@@ -986,7 +997,7 @@ LAB_14366e714:
       }
 LAB_14366e758:
       uVar4 = uVar4 + 1;
-    } while (uVar4 < param_4);
+    } while (uVar4 < initMatchMakingResponse);
   }
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -999,9 +1010,9 @@ LAB_14366e758:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_78._padding_._0_1_ = '\0';
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_78);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)userIDs,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -1011,8 +1022,8 @@ LAB_14366e758:
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::startMatchMaking
-          (bdAsyncMatchMaking *this,ulong64 param_1,char *param_2,uint param_3,
-          bdStringResult *param_4)
+          (bdAsyncMatchMaking *this,ulong64 mmID,char *startMatchMakingParams,uint paramsLength,
+          bdStringResult *matchMakingSearchStatus)
 
 {
   char cVar1;
@@ -1028,8 +1039,8 @@ bdAsyncMatchMaking::startMatchMaking
   bdTaskResult **local_20;
   uint local_18;
   
-  *(undefined8 *)param_1 = 0;
-  uVar3 = (undefined7)((ulonglong)param_2 >> 8);
+  *(undefined8 *)mmID = 0;
+  uVar3 = (undefined7)((ulonglong)startMatchMakingParams >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,0x91,'\a',0x400,0xffff);
   cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,8,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
@@ -1037,7 +1048,7 @@ bdAsyncMatchMaking::startMatchMaking
       local_34 = local_34 + -1;
     }
     if (local_48 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_40.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_40.m_ptr,(ulong64)startMatchMakingParams);
       local_48 = true;
       if (bVar2) goto LAB_14366fc43;
     }
@@ -1045,8 +1056,8 @@ bdAsyncMatchMaking::startMatchMaking
   }
 LAB_14366fc43:
   bdBufferParams::addString
-            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_0000008c,param_3),
-             (ulonglong)param_4 & 0xffffffff);
+            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_0000008c,paramsLength),
+             (ulonglong)matchMakingSearchStatus & 0xffffffff);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
   }
@@ -1057,9 +1068,9 @@ LAB_14366fc43:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_48 = false;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)mmID,(bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mmID;
 }
 
 
@@ -1069,7 +1080,8 @@ LAB_14366fc43:
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::startSearch
-          (bdAsyncMatchMaking *this,char *param_1,uint param_2,bdStringResult *param_3)
+          (bdAsyncMatchMaking *this,char *params,uint paramsLength,
+          bdStringResult *matchMakingSearchStatus)
 
 {
   undefined4 in_register_00000084;
@@ -1078,18 +1090,18 @@ bdAsyncMatchMaking::startSearch
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  params[0] = '\0';
+  params[1] = '\0';
+  params[2] = '\0';
+  params[3] = '\0';
+  params[4] = '\0';
+  params[5] = '\0';
+  params[6] = '\0';
+  params[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,0x91,'\x12',0x400,0xffff);
   bdBufferParams::addString
-            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,param_2),
-             (ulonglong)param_3 & 0xffffffff);
+            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,paramsLength),
+             (ulonglong)matchMakingSearchStatus & 0xffffffff);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
   }
@@ -1100,9 +1112,9 @@ bdAsyncMatchMaking::startSearch
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58[0x10] = false;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)params,(bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)params;
 }
 
 
@@ -1111,8 +1123,7 @@ bdAsyncMatchMaking::startSearch
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::cancelMatchMaking
-          (bdAsyncMatchMaking *this,ulong64 param_1,bdBoolResult *param_2)
+bdAsyncMatchMaking::cancelMatchMaking(bdAsyncMatchMaking *this,ulong64 mmID,bdBoolResult *success)
 
 {
   char cVar1;
@@ -1120,8 +1131,8 @@ bdAsyncMatchMaking::cancelMatchMaking
   undefined7 uVar3;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
-  uVar3 = (undefined7)((ulonglong)param_2 >> 8);
+  *(undefined8 *)mmID = 0;
+  uVar3 = (undefined7)((ulonglong)success >> 8);
   bdTaskParams::bdTaskParams(&local_58,0x91,'\b',0x400,0xffff);
   cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
@@ -1129,7 +1140,7 @@ bdAsyncMatchMaking::cancelMatchMaking
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
     }
     if ((char)local_58._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)success);
       local_58._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14366d7f3;
     }
@@ -1147,9 +1158,9 @@ LAB_14366d7f3:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58._padding_._0_1_ = '\0';
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)mmID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mmID;
 }
 
 
@@ -1158,8 +1169,7 @@ LAB_14366d7f3:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::shutdownMatchMaking
-          (bdAsyncMatchMaking *this,ulong64 param_1,bdBoolResult *param_2)
+bdAsyncMatchMaking::shutdownMatchMaking(bdAsyncMatchMaking *this,ulong64 mmID,bdBoolResult *success)
 
 {
   char cVar1;
@@ -1167,8 +1177,8 @@ bdAsyncMatchMaking::shutdownMatchMaking
   undefined7 uVar3;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
-  uVar3 = (undefined7)((ulonglong)param_2 >> 8);
+  *(undefined8 *)mmID = 0;
+  uVar3 = (undefined7)((ulonglong)success >> 8);
   bdTaskParams::bdTaskParams(&local_58,0x91,'\t',0x400,0xffff);
   cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
@@ -1176,7 +1186,7 @@ bdAsyncMatchMaking::shutdownMatchMaking
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
     }
     if ((char)local_58._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)success);
       local_58._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14366faa3;
     }
@@ -1194,9 +1204,9 @@ LAB_14366faa3:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58._padding_._0_1_ = '\0';
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)mmID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mmID;
 }
 
 
@@ -1205,7 +1215,7 @@ LAB_14366faa3:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::lobbyDisbanded(bdAsyncMatchMaking *this,ulong64 param_1)
+bdAsyncMatchMaking::lobbyDisbanded(bdAsyncMatchMaking *this,ulong64 lobbyID)
 
 {
   char cVar1;
@@ -1214,7 +1224,7 @@ bdAsyncMatchMaking::lobbyDisbanded(bdAsyncMatchMaking *this,ulong64 param_1)
   undefined7 uVar3;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)lobbyID = 0;
   uVar3 = (undefined7)(in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,0x91,'\n',0x400,0xffff);
   cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar3,1));
@@ -1230,9 +1240,9 @@ bdAsyncMatchMaking::lobbyDisbanded(bdAsyncMatchMaking *this,ulong64 param_1)
     local_58._padding_._0_1_ = '\0';
   }
 LAB_14366ec7c:
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)lobbyID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)lobbyID;
 }
 
 
@@ -1242,7 +1252,7 @@ LAB_14366ec7c:
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::getLobbyDocuments
-          (bdAsyncMatchMaking *this,ulong64 param_1,bdLobbyDocuments *param_2)
+          (bdAsyncMatchMaking *this,ulong64 lobbyID,bdLobbyDocuments *lobbyDocs)
 
 {
   char cVar1;
@@ -1250,8 +1260,8 @@ bdAsyncMatchMaking::getLobbyDocuments
   undefined7 uVar3;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
-  uVar3 = (undefined7)((ulonglong)param_2 >> 8);
+  *(undefined8 *)lobbyID = 0;
+  uVar3 = (undefined7)((ulonglong)lobbyDocs >> 8);
   bdTaskParams::bdTaskParams(&local_58,0x91,'\r',0x400,0xffff);
   cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
@@ -1259,7 +1269,7 @@ bdAsyncMatchMaking::getLobbyDocuments
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
     }
     if ((char)local_58._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)lobbyDocs);
       local_58._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14366db83;
     }
@@ -1277,9 +1287,9 @@ LAB_14366db83:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58._padding_._0_1_ = '\0';
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)lobbyID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)lobbyID;
 }
 
 
@@ -1288,7 +1298,7 @@ LAB_14366db83:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdAsyncMatchMaking::ackExpectGame(bdAsyncMatchMaking *this,ulong64 param_1)
+bdAsyncMatchMaking::ackExpectGame(bdAsyncMatchMaking *this,ulong64 lobbyID)
 
 {
   char cVar1;
@@ -1297,7 +1307,7 @@ bdAsyncMatchMaking::ackExpectGame(bdAsyncMatchMaking *this,ulong64 param_1)
   undefined7 uVar3;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)lobbyID = 0;
   uVar3 = (undefined7)(in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,0x91,'\x0e',0x400,0xffff);
   cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar3,1));
@@ -1313,9 +1323,9 @@ bdAsyncMatchMaking::ackExpectGame(bdAsyncMatchMaking *this,ulong64 param_1)
     local_58._padding_._0_1_ = '\0';
   }
 LAB_14366d57c:
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)lobbyID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)lobbyID;
 }
 
 
@@ -1325,14 +1335,14 @@ LAB_14366d57c:
 
 bdReference<bdRemoteTask> __thiscall
 bdAsyncMatchMaking::syncLobbyDocuments
-          (bdAsyncMatchMaking *this,ulong64 param_1,bdBoolResult *param_2,ulong64 param_3,
-          char *param_4,uint param_5)
+          (bdAsyncMatchMaking *this,ulong64 lobbyID,bdBoolResult *success,ulong64 updateID,
+          char *lobbyHostDoc,uint lobbyHostDocLength)
 
 {
   char cVar1;
   bool bVar2;
-  char *pcVar3;
-  undefined7 uVar4;
+  char *str;
+  undefined7 uVar3;
   undefined4 in_stack_00000034;
   uint in_stack_00000038;
   undefined1 local_68 [16];
@@ -1344,16 +1354,16 @@ bdAsyncMatchMaking::syncLobbyDocuments
   bdTaskResult **local_30;
   uint local_28;
   
-  *(undefined8 *)param_1 = 0;
-  uVar4 = (undefined7)((ulonglong)param_2 >> 8);
+  *(undefined8 *)lobbyID = 0;
+  uVar3 = (undefined7)((ulonglong)success >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,0x91,'\x0f',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,8,CONCAT71(uVar4,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,8,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)success);
       local_58 = true;
       if (bVar2) goto LAB_1436701ec;
     }
@@ -1366,7 +1376,7 @@ LAB_1436701ec:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_4);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)lobbyHostDoc);
       local_58 = true;
       if (bVar2) goto LAB_14367022b;
     }
@@ -1375,15 +1385,15 @@ LAB_1436701ec:
 LAB_14367022b:
   if (in_stack_00000038 == 0) {
     in_stack_00000038 = 1;
-    pcVar3 = "";
+    str = "";
   }
   else {
-    pcVar3 = (char *)CONCAT44(in_stack_00000034,param_5);
+    str = (char *)CONCAT44(in_stack_00000034,lobbyHostDocLength);
   }
-  bdBufferParams::addString((bdBufferParams *)local_68,pcVar3,(ulonglong)in_stack_00000038);
+  bdBufferParams::addString((bdBufferParams *)local_68,str,(ulonglong)in_stack_00000038);
   if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
     local_28 = 1;
-    local_38 = (bdTaskResult *)param_3;
+    local_38 = (bdTaskResult *)updateID;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -1392,9 +1402,9 @@ LAB_14367022b:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
   }
-  startTaskWithResult(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+  startTaskWithResult(this,(bdReference<bdRemoteTask> *)lobbyID,(bdTaskParams *)local_68);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)lobbyID;
 }
 
 
@@ -1403,10 +1413,11 @@ LAB_14367022b:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdAsyncMatchMaking * __thiscall
-bdAsyncMatchMaking::bdAsyncMatchMaking(bdAsyncMatchMaking *this,bdRemoteTaskManager *param_1)
+bdAsyncMatchMaking::bdAsyncMatchMaking
+          (bdAsyncMatchMaking *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -1418,20 +1429,20 @@ bdAsyncMatchMaking::bdAsyncMatchMaking(bdAsyncMatchMaking *this,bdRemoteTaskMana
 
 void __thiscall
 bdAsyncMatchMaking::startTaskWithResult
-          (bdAsyncMatchMaking *this,bdReference<bdRemoteTask> *param_1,bdTaskParams *param_2)
+          (bdAsyncMatchMaking *this,bdReference<bdRemoteTask> *task,bdTaskParams *params)
 
 {
   bdLobbyErrorCode bVar1;
   
-  if (((((char)param_2->_padding_ == '\0') && (*(int *)((longlong)&param_2->_padding_ + 4) == 0)) ||
+  if (((((char)params->_padding_ == '\0') && (*(int *)((longlong)&params->_padding_ + 4) == 0)) ||
       (bdLogMessage(BD_LOG_WARNING,"warn/","bdLobbyCommon/bdBufferParams",
                     "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdbufferparams.inl"
                     ,"bdBufferParams::serializedOk",0xec,
                     "Did you forget to call arrayEnd() at the correct time (remaining = %u)?"),
-      (char)param_2->_padding_ == '\0')) &&
-     (((*(int *)((longlong)&param_2->_padding_ + 4) == 0 && ((char)param_2->_padding_ != '\0')) &&
-      ((param_2->_padding_ != 0 && (*(longlong *)(param_2->_padding_ + 0x18) != 0)))))) {
-    bVar1 = bdRemoteTaskManager::startTask(this->m_remoteTaskManager,param_1,param_2);
+      (char)params->_padding_ == '\0')) &&
+     (((*(int *)((longlong)&params->_padding_ + 4) == 0 && ((char)params->_padding_ != '\0')) &&
+      ((params->_padding_ != 0 && (*(longlong *)(params->_padding_ + 0x18) != 0)))))) {
+    bVar1 = bdRemoteTaskManager::startTask(this->m_remoteTaskManager,task,params);
     if (bVar1 == BD_NO_ERROR) {
       return;
     }

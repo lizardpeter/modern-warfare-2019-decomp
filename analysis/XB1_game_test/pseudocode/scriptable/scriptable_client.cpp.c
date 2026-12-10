@@ -38,7 +38,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl ScriptableMsg_ReadError(msg_t *param_1)
+void __cdecl ScriptableMsg_ReadError(msg_t *msg)
 
 {
   dvar_t *pdVar1;
@@ -53,7 +53,7 @@ void __cdecl ScriptableMsg_ReadError(msg_t *param_1)
   if ((pdVar1->current).enabled != false) {
     RaiseException(0xc0000005,0,0,(ULONG_PTR *)0x0);
   }
-  MSG_Discard(param_1);
+  MSG_Discard(msg);
   return;
 }
 
@@ -62,35 +62,36 @@ void __cdecl ScriptableMsg_ReadError(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-uint __cdecl ScriptableMsg_ReadDeltaIndex(msg_t *param_1,uint param_2,uint param_3,int *param_4)
+uint __cdecl
+ScriptableMsg_ReadDeltaIndex(msg_t *msg,uint fullBits,uint deltaBits,int *inOutLastIndex)
 
 {
   int iVar1;
   long64 lVar2;
   uint uVar3;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h",
                        0x36,ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    iVar1 = MSG_ReadBit(param_1);
+    iVar1 = MSG_ReadBit(msg);
     if (iVar1 == 0) {
-      lVar2 = MSG_ReadBits(param_1,param_2);
+      lVar2 = MSG_ReadBits(msg,fullBits);
       uVar3 = (uint)lVar2;
     }
     else {
-      lVar2 = MSG_ReadBits(param_1,param_3);
-      uVar3 = *param_4 + (int)lVar2;
+      lVar2 = MSG_ReadBits(msg,deltaBits);
+      uVar3 = *inOutLastIndex + (int)lVar2;
     }
   }
   else {
-    uVar3 = *param_4 + 1;
+    uVar3 = *inOutLastIndex + 1;
   }
-  *param_4 = uVar3;
-  if (((uint)(1 << ((byte)param_2 & 0x1f)) <= uVar3) && (param_1->overflowed == 0)) {
+  *inOutLastIndex = uVar3;
+  if (((uint)(1 << ((byte)fullBits & 0x1f)) <= uVar3) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h",
                        0x4f,ASSERT_TYPE_ASSERT,
@@ -180,8 +181,8 @@ uint __cdecl ScriptableCommon_GetMapInstanceStartOffset(void)
 
 void __cdecl
 ScriptableMsg_ParseFixedPartChanges<ScriptableClFixedPartChangedFunctor>
-          (msg_t *param_1,ScriptableReplicatedLimits *param_2,uint param_3,
-          ScriptableCompleteState *param_4,ScriptableClFixedPartChangedFunctor *param_5)
+          (msg_t *msg,ScriptableReplicatedLimits *limits,uint partReadBits,
+          ScriptableCompleteState *curWorld,ScriptableClFixedPartChangedFunctor *partChangedFunc)
 
 {
   uint uVar1;
@@ -189,39 +190,39 @@ ScriptableMsg_ParseFixedPartChanges<ScriptableClFixedPartChangedFunctor>
   uint uVar3;
   int iVar4;
   long64 lVar5;
-  uint uVar6;
+  uint fullBits;
   uint local_38;
   uint local_34;
   uint local_30;
   
-  lVar5 = MSG_ReadBits(param_1,param_3);
+  lVar5 = MSG_ReadBits(msg,partReadBits);
   if ((uint)lVar5 != 0) {
-    uVar1 = param_2->partWorldLimits[0];
+    uVar1 = limits->partWorldLimits[0];
     uVar3 = GetMinBitCountForNum(uVar1 - 1);
     local_38 = 0;
     local_34 = 0xffffffff;
-    uVar6 = 1;
+    fullBits = 1;
     if (1 < (int)uVar3) {
-      uVar6 = uVar3;
+      fullBits = uVar3;
     }
-    local_30 = uVar6 >> 1;
+    local_30 = fullBits >> 1;
     do {
-      if ((local_34 != 0xffffffff) && ((uint)(1 << ((byte)uVar6 & 0x1f)) <= local_34)) {
+      if ((local_34 != 0xffffffff) && ((uint)(1 << ((byte)fullBits & 0x1f)) <= local_34)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h"
                            ,0x68,ASSERT_TYPE_ASSERT,
                            "( ( ( inOutLastIndex == -1 ) || ( static_cast<uint>( inOutLastIndex ) < ( 1u << fullBits ) ) ) )"
                            ,"( inOutLastIndex ) = %i");
       }
-      uVar3 = ScriptableMsg_ReadDeltaIndex(param_1,uVar6,local_30,(int *)&local_34);
-      iVar4 = MSG_ReadByte(param_1);
-      if ((param_1->overflowed != 0) || (uVar1 <= uVar3)) {
+      uVar3 = ScriptableMsg_ReadDeltaIndex(msg,fullBits,local_30,(int *)&local_34);
+      iVar4 = MSG_ReadByte(msg);
+      if ((msg->overflowed != 0) || (uVar1 <= uVar3)) {
         Com_PrintError(0x1d,"ScriptableMsg_ParseFixedPartChanges: Invalid partFixedIndex %u >= %u\n"
                       );
-        ScriptableMsg_ReadError(param_1);
+        ScriptableMsg_ReadError(msg);
         return;
       }
-      if (param_2->partWorldLimits[0] <= uVar3) {
+      if (limits->partWorldLimits[0] <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h"
                            ,0x9a,ASSERT_TYPE_ASSERT,
@@ -230,13 +231,13 @@ ScriptableMsg_ParseFixedPartChanges<ScriptableClFixedPartChangedFunctor>
                            "partFixedIndex doesn\'t index limits.partWorldLimits[worldTypeIndex]\n\t%i not in [0, %i)"
                           );
       }
-      (param_4->partWorldState).groups[0].partData[uVar3].field0_0x0 = SUB41(iVar4,0);
+      (curWorld->partWorldState).groups[0].partData[uVar3].field0_0x0 = SUB41(iVar4,0);
       bVar2 = ScriptableMsgRead_ShouldPrintMessageDebugInfo();
       if (bVar2) {
         Com_Printf(6,"[Scriptable CL] Changed Part %i\n");
       }
-      if (s_scriptableCl_serverFixedPartsChangedBits[(int)param_5->m_localClientNum].partBitsArray
-          == (uint *)0x0) {
+      if (s_scriptableCl_serverFixedPartsChangedBits[(int)partChangedFunc->m_localClientNum].
+          partBitsArray == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xeb9,ASSERT_TYPE_ASSERT,
@@ -252,9 +253,10 @@ ScriptableMsg_ParseFixedPartChanges<ScriptableClFixedPartChangedFunctor>
                            "partArrayIndex doesn\'t index s_scriptableCl_serverFixedPartsChangedArraySize\n\t%i not in [0, %i)"
                           );
       }
-      s_scriptableCl_serverFixedPartsChangedBits[(int)param_5->m_localClientNum].partBitsArray
-      [uVar3 >> 5] = s_scriptableCl_serverFixedPartsChangedBits[(int)param_5->m_localClientNum].
-                     partBitsArray[uVar3 >> 5] | 1 << ((byte)uVar3 & 0x1f);
+      s_scriptableCl_serverFixedPartsChangedBits[(int)partChangedFunc->m_localClientNum].
+      partBitsArray[uVar3 >> 5] =
+           s_scriptableCl_serverFixedPartsChangedBits[(int)partChangedFunc->m_localClientNum].
+           partBitsArray[uVar3 >> 5] | 1 << ((byte)uVar3 & 0x1f);
       local_38 = local_38 + 1;
     } while (local_38 < (uint)lVar5);
   }
@@ -282,11 +284,11 @@ ScriptableMsg_ParseFixedPartChanges<ScriptableClFixedPartChangedFunctor>
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 ScriptableNoteTrackClientContext * __cdecl
-ScriptableCl_GetInstanceNoteTrackContext(LocalClientNum_t param_1,uint param_2)
+ScriptableCl_GetInstanceNoteTrackContext(LocalClientNum_t localClientNum,uint scriptableId)
 
 {
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableId) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -296,7 +298,7 @@ ScriptableCl_GetInstanceNoteTrackContext(LocalClientNum_t param_1,uint param_2)
                        "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                        ,0x86,ASSERT_TYPE_ASSERT,
@@ -305,13 +307,14 @@ ScriptableCl_GetInstanceNoteTrackContext(LocalClientNum_t param_1,uint param_2)
                        "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                       );
   }
-  if (g_scriptableCl_instanceContexts[(int)param_1] == (ScriptableInstanceClientContext *)0x0) {
+  if (g_scriptableCl_instanceContexts[(int)localClientNum] == (ScriptableInstanceClientContext *)0x0
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                        ,0x87,ASSERT_TYPE_ASSERT,"(g_scriptableCl_instanceContexts[localClientNum])",
                        "%s");
   }
-  return &g_scriptableCl_instanceContexts[(int)param_1][param_2].noteTrackContext;
+  return &g_scriptableCl_instanceContexts[(int)localClientNum][scriptableId].noteTrackContext;
 }
 
 
@@ -319,12 +322,12 @@ ScriptableCl_GetInstanceNoteTrackContext(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl ScriptableCl_GenerateRandSeed(LocalClientNum_t param_1,uint param_2)
+uint __cdecl ScriptableCl_GenerateRandSeed(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   uint local_res8 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                        ,0xa5,ASSERT_TYPE_ASSERT,
@@ -333,14 +336,14 @@ uint __cdecl ScriptableCl_GenerateRandSeed(LocalClientNum_t param_1,uint param_2
                        "localClientNum doesn\'t index g_scriptableFrame_serverTime\n\t%i not in [0, %i)"
                       );
   }
-  if (g_scriptableFrame_serverTime[(int)param_1] < 0) {
+  if (g_scriptableFrame_serverTime[(int)localClientNum] < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                        ,0xa6,ASSERT_TYPE_ASSERT,
                        "( g_scriptableFrame_serverTime[localClientNum] ) >= ( 0 )",
                        "%s >= %s\n\t%i, %i");
   }
-  local_res8[0] = g_scriptableFrame_serverTime[(int)param_1] + param_2;
+  local_res8[0] = g_scriptableFrame_serverTime[(int)localClientNum] + scriptableIndex;
   BG_srand(local_res8);
   return local_res8[0];
 }
@@ -350,48 +353,48 @@ uint __cdecl ScriptableCl_GenerateRandSeed(LocalClientNum_t param_1,uint param_2
 
 bool __cdecl
 ScriptableCommon_HaveInstanceFieldsChanged
-          (ScriptableReplicatedInstance *param_1,ScriptableReplicatedInstance *param_2)
+          (ScriptableReplicatedInstance *fromInstance,ScriptableReplicatedInstance *toInstance)
 
 {
-  if (param_1->replicatedType == ENTITY) {
-    if (param_1->defIndex != param_2->defIndex) {
+  if (fromInstance->replicatedType == ENTITY) {
+    if (fromInstance->defIndex != toInstance->defIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                          ,0xf5,ASSERT_TYPE_ASSERT,
                          "( fromInstance.defIndex ) == ( toInstance.defIndex )",
                          "fromInstance.defIndex == toInstance.defIndex\n\t%i, %i");
     }
-    if (param_1->payload != param_2->payload) {
+    if (fromInstance->payload != toInstance->payload) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                          ,0xf6,ASSERT_TYPE_ASSERT,
                          "( fromInstance.payload ) == ( toInstance.payload )",
                          "fromInstance.payload == toInstance.payload\n\t%i, %i");
     }
-    if (param_1->extraPayload != param_2->extraPayload) {
+    if (fromInstance->extraPayload != toInstance->extraPayload) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                          ,0xf7,ASSERT_TYPE_ASSERT,
                          "( fromInstance.extraPayload ) == ( toInstance.extraPayload )",
                          "fromInstance.extraPayload == toInstance.extraPayload\n\t%i, %i");
     }
-    if ((param_1->parent).m_data != (param_2->parent).m_data) {
+    if ((fromInstance->parent).m_data != (toInstance->parent).m_data) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                          ,0xf8,ASSERT_TYPE_ASSERT,
                          "( !ScriptableCommon_AreInstanceParentsDifferent( fromInstance.parent, toInstance.parent ) )"
                          ,"%s");
     }
-    if ((param_1->origin).field0_0x0.m_data != (param_2->origin).field0_0x0.m_data) {
+    if ((fromInstance->origin).field0_0x0.m_data != (toInstance->origin).field0_0x0.m_data) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                          ,0xf9,ASSERT_TYPE_ASSERT,
                          "( !ScriptableCommon_AreInstanceOriginsDifferent( fromInstance.origin, toInstance.origin ) )"
                          ,"%s");
     }
-    if ((((param_1->angles).m_pitch != (param_2->angles).m_pitch) ||
-        ((param_1->angles).m_yaw != (param_2->angles).m_yaw)) ||
-       ((param_1->angles).m_roll != (param_2->angles).m_roll)) {
+    if ((((fromInstance->angles).m_pitch != (toInstance->angles).m_pitch) ||
+        ((fromInstance->angles).m_yaw != (toInstance->angles).m_yaw)) ||
+       ((fromInstance->angles).m_roll != (toInstance->angles).m_roll)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                          ,0xfa,ASSERT_TYPE_ASSERT,
@@ -399,13 +402,13 @@ ScriptableCommon_HaveInstanceFieldsChanged
                          ,"%s");
     }
   }
-  else if (((((param_1->payload != param_2->payload) ||
-             (param_1->extraPayload != param_2->extraPayload)) ||
-            (((param_1->parent).m_data != (param_2->parent).m_data ||
-             (((param_1->origin).field0_0x0.m_data != (param_2->origin).field0_0x0.m_data ||
-              ((param_1->angles).m_pitch != (param_2->angles).m_pitch)))))) ||
-           ((param_1->angles).m_yaw != (param_2->angles).m_yaw)) ||
-          ((param_1->angles).m_roll != (param_2->angles).m_roll)) {
+  else if (((((fromInstance->payload != toInstance->payload) ||
+             (fromInstance->extraPayload != toInstance->extraPayload)) ||
+            (((fromInstance->parent).m_data != (toInstance->parent).m_data ||
+             (((fromInstance->origin).field0_0x0.m_data != (toInstance->origin).field0_0x0.m_data ||
+              ((fromInstance->angles).m_pitch != (toInstance->angles).m_pitch)))))) ||
+           ((fromInstance->angles).m_yaw != (toInstance->angles).m_yaw)) ||
+          ((fromInstance->angles).m_roll != (toInstance->angles).m_roll)) {
     return true;
   }
   return false;
@@ -415,51 +418,49 @@ ScriptableCommon_HaveInstanceFieldsChanged
 // 1414A6050  testBit  (qcommon/bitarray.h:256)
 
 bool __thiscall
-bitarray_base<bitarray<500000>_>::testBit(bitarray_base<bitarray<500000>_> *this,uint param_1)
+bitarray_base<bitarray<500000>_>::testBit(bitarray_base<bitarray<500000>_> *this,uint pos)
 
 {
-  if (499999 < param_1) {
+  if (499999 < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & 0x80000000U >> ((byte)param_1 & 0x1f))
-         != 0;
+  return (*(uint *)(this + (ulonglong)(pos >> 5) * 4) & 0x80000000U >> ((byte)pos & 0x1f)) != 0;
 }
 
 
 // 1414A60E0  testBit  (qcommon/bitarray.h:256)
 
 bool __thiscall
-bitarray_base<bitarray<2048>_>::testBit(bitarray_base<bitarray<2048>_> *this,uint param_1)
+bitarray_base<bitarray<2048>_>::testBit(bitarray_base<bitarray<2048>_> *this,uint pos)
 
 {
-  if (0x7ff < param_1) {
+  if (0x7ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (*(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & 0x80000000U >> ((byte)param_1 & 0x1f))
-         != 0;
+  return (*(uint *)(this + (ulonglong)(pos >> 5) * 4) & 0x80000000U >> ((byte)pos & 0x1f)) != 0;
 }
 
 
 // 1414A5FA0  setBit  (qcommon/bitarray.h:262)
 
 void __thiscall
-bitarray_base<bitarray<500000>_>::setBit(bitarray_base<bitarray<500000>_> *this,uint param_1)
+bitarray_base<bitarray<500000>_>::setBit(bitarray_base<bitarray<500000>_> *this,uint pos)
 
 {
-  if (499999 < param_1) {
+  if (499999 < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -481,43 +482,43 @@ bitarray_base<bitarray<500000>_>::setBit(bitarray_base<bitarray<500000>_> *this,
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl ScriptableDef_HasServerInstance(ScriptableDef *param_1)
+bool __cdecl ScriptableDef_HasServerInstance(ScriptableDef *def)
 
 {
-  if (param_1 == (ScriptableDef *)0x0) {
+  if (def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_load_query.h",
                        0x114,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  return (bool)((byte)((uint)param_1->flags >> 1) & 1);
+  return (bool)((byte)((uint)def->flags >> 1) & 1);
 }
 
 
 // 1414A5EE0  resetBit  (qcommon/bitarray.h:289)
 
 void __thiscall
-bitarray_base<bitarray<500000>_>::resetBit(bitarray_base<bitarray<500000>_> *this,uint param_1)
+bitarray_base<bitarray<500000>_>::resetBit(bitarray_base<bitarray<500000>_> *this,uint pos)
 
 {
-  if (499999 < param_1) {
+  if (499999 < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) & ~(0x80000000U >> ((byte)pos & 0x1f));
   return;
 }
 
 
 // 141496410  ScriptableCl_InitCounts  (scriptable/scriptable_client.cpp:322)
 
-void __cdecl ScriptableCl_InitCounts(uint param_1,uint param_2)
+void __cdecl ScriptableCl_InitCounts(uint clientCount,uint agentCount)
 
 {
   ScriptableCommon_InitWorldCounts
-            (SBL_CONTEXT_CLIENT_0,param_1,param_2,&g_scriptableCl_replicatedLimits);
+            (SBL_CONTEXT_CLIENT_0,clientCount,agentCount,&g_scriptableCl_replicatedLimits);
   return;
 }
 
@@ -536,10 +537,10 @@ void __cdecl ScriptableCl_ShutdownCounts(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ScriptableReadChangeQueue * __cdecl ScriptableCl_GetChangeQueue(LocalClientNum_t param_1)
+ScriptableReadChangeQueue * __cdecl ScriptableCl_GetChangeQueue(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x151,ASSERT_TYPE_ASSERT,
@@ -548,7 +549,7 @@ ScriptableReadChangeQueue * __cdecl ScriptableCl_GetChangeQueue(LocalClientNum_t
                        "localClientNum doesn\'t index s_scriptableCl_changeQueue\n\t%i not in [0, %i)"
                       );
   }
-  return s_scriptableCl_changeQueue + (int)param_1;
+  return s_scriptableCl_changeQueue + (int)localClientNum;
 }
 
 
@@ -556,10 +557,10 @@ ScriptableReadChangeQueue * __cdecl ScriptableCl_GetChangeQueue(LocalClientNum_t
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_SetChangeQueueIndex(LocalClientNum_t param_1,ulong64 param_2)
+void __cdecl ScriptableCl_SetChangeQueueIndex(LocalClientNum_t localClientNum,ulong64 startIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x151,ASSERT_TYPE_ASSERT,
@@ -568,9 +569,9 @@ void __cdecl ScriptableCl_SetChangeQueueIndex(LocalClientNum_t param_1,ulong64 p
                        "localClientNum doesn\'t index s_scriptableCl_changeQueue\n\t%i not in [0, %i)"
                       );
   }
-  s_scriptableCl_changeQueue[(int)param_1].writeIndex = param_2;
-  s_scriptableCl_changeQueue[(int)param_1].readIndex = param_2;
-  s_scriptableCl_changeQueue[(int)param_1].startIndex = param_2;
+  s_scriptableCl_changeQueue[(int)localClientNum].writeIndex = startIndex;
+  s_scriptableCl_changeQueue[(int)localClientNum].readIndex = startIndex;
+  s_scriptableCl_changeQueue[(int)localClientNum].startIndex = startIndex;
   return;
 }
 
@@ -579,10 +580,10 @@ void __cdecl ScriptableCl_SetChangeQueueIndex(LocalClientNum_t param_1,ulong64 p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_ResetChangeQueue(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_ResetChangeQueue(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x151,ASSERT_TYPE_ASSERT,
@@ -591,9 +592,9 @@ void __cdecl ScriptableCl_ResetChangeQueue(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index s_scriptableCl_changeQueue\n\t%i not in [0, %i)"
                       );
   }
-  s_scriptableCl_changeQueue[(int)param_1].writeIndex = 0;
-  s_scriptableCl_changeQueue[(int)param_1].readIndex = 0;
-  s_scriptableCl_changeQueue[(int)param_1].startIndex = 0;
+  s_scriptableCl_changeQueue[(int)localClientNum].writeIndex = 0;
+  s_scriptableCl_changeQueue[(int)localClientNum].readIndex = 0;
+  s_scriptableCl_changeQueue[(int)localClientNum].startIndex = 0;
   return;
 }
 
@@ -603,17 +604,17 @@ void __cdecl ScriptableCl_ResetChangeQueue(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_ClearAllClientsAssociation(uint param_1)
+void __cdecl ScriptableCl_ClearAllClientsAssociation(uint scriptableIndex)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
     do {
-      ScriptableCl_ClearLink(LVar1,param_1);
-      LVar1 = LVar1 + LOCAL_CLIENT_1;
-    } while ((int)LVar1 < cl_maxLocalClients);
+      ScriptableCl_ClearLink(localClientNum,scriptableIndex);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   return;
 }
@@ -626,13 +627,14 @@ void __cdecl ScriptableCl_ClearAllClientsAssociation(uint param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_AllocateUpdateBuffers(LocalClientNum_t param_1,HunkUser *param_2)
+void __cdecl
+ScriptableCl_AllocateUpdateBuffers(LocalClientNum_t localClientNum,HunkUser *clHunkUser)
 
 {
   uint *puVar1;
   ulonglong uVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1e2,ASSERT_TYPE_ASSERT,
@@ -654,14 +656,15 @@ void __cdecl ScriptableCl_AllocateUpdateBuffers(LocalClientNum_t param_1,HunkUse
                        "(s_scriptableCl_serverReservedInstancesChangedArraySize > 0)","%s");
   }
   puVar1 = Mem_HunkUser_AllocInternal
-                     (param_2,(ulonglong)s_scriptableCl_serverFixedPartsChangedArraySize << 2,0x10,
-                      "ScriptableCl_AllocateUpdateBuffers");
+                     (clHunkUser,(ulonglong)s_scriptableCl_serverFixedPartsChangedArraySize << 2,
+                      0x10,"ScriptableCl_AllocateUpdateBuffers");
   uVar2 = (ulonglong)s_scriptableCl_serverReservedInstancesChangedArraySize;
-  s_scriptableCl_serverFixedPartsChangedBits[(int)param_1].partBitsArray = puVar1;
-  puVar1 = Mem_HunkUser_AllocInternal(param_2,uVar2 << 2,0x10,"ScriptableCl_AllocateUpdateBuffers");
+  s_scriptableCl_serverFixedPartsChangedBits[(int)localClientNum].partBitsArray = puVar1;
+  puVar1 = Mem_HunkUser_AllocInternal
+                     (clHunkUser,uVar2 << 2,0x10,"ScriptableCl_AllocateUpdateBuffers");
   uVar2 = (ulonglong)s_scriptableCl_reverseReservedWorldMapCount;
-  s_scriptableCl_reservedInstancesChangedBits[(int)param_1] = puVar1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  s_scriptableCl_reservedInstancesChangedBits[(int)localClientNum] = puVar1;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1f5,ASSERT_TYPE_ASSERT,
@@ -670,14 +673,14 @@ void __cdecl ScriptableCl_AllocateUpdateBuffers(LocalClientNum_t param_1,HunkUse
                        "localClientNum doesn\'t index s_scriptableCl_reverseReservedWorldMap\n\t%i not in [0, %i)"
                       );
   }
-  if (s_scriptableCl_reverseReservedWorldMap[(int)param_1] != (uint *)0x0) {
+  if (s_scriptableCl_reverseReservedWorldMap[(int)localClientNum] != (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1f6,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_reverseReservedWorldMap[localClientNum] == nullptr)","%s");
   }
-  puVar1 = Mem_HunkUser_AllocInternal(param_2,uVar2 << 2,8,"ScriptableCl_AllocateUpdateBuffers");
-  s_scriptableCl_reverseReservedWorldMap[(int)param_1] = puVar1;
+  puVar1 = Mem_HunkUser_AllocInternal(clHunkUser,uVar2 << 2,8,"ScriptableCl_AllocateUpdateBuffers");
+  s_scriptableCl_reverseReservedWorldMap[(int)localClientNum] = puVar1;
   memset(puVar1,0xff,uVar2 << 2);
   return;
 }
@@ -690,10 +693,10 @@ void __cdecl ScriptableCl_AllocateUpdateBuffers(LocalClientNum_t param_1,HunkUse
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_ResetPartTracking(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_ResetPartTracking(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x20c,ASSERT_TYPE_ASSERT,
@@ -702,25 +705,26 @@ void __cdecl ScriptableCl_ResetPartTracking(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index s_scriptableCl_serverFixedPartsChangedBits\n\t%i not in [0, %i)"
                       );
   }
-  if (s_scriptableCl_serverFixedPartsChangedBits[(int)param_1].partBitsArray == (uint *)0x0) {
+  if (s_scriptableCl_serverFixedPartsChangedBits[(int)localClientNum].partBitsArray == (uint *)0x0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x20e,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_serverFixedPartsChangedBits[localClientNum].partBitsArray != nullptr)"
                        ,"%s");
   }
-  if (s_scriptableCl_reservedInstancesChangedBits[(int)param_1] == (uint *)0x0) {
+  if (s_scriptableCl_reservedInstancesChangedBits[(int)localClientNum] == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x20f,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_reservedInstancesChangedBits[localClientNum] != nullptr)",
                        "%s");
   }
-  memset(s_scriptableCl_serverFixedPartsChangedBits[(int)param_1].partBitsArray,0,
+  memset(s_scriptableCl_serverFixedPartsChangedBits[(int)localClientNum].partBitsArray,0,
          (ulonglong)s_scriptableCl_serverFixedPartsChangedArraySize << 2);
-  memset(s_scriptableCl_reservedInstancesChangedBits[(int)param_1],0,
+  memset(s_scriptableCl_reservedInstancesChangedBits[(int)localClientNum],0,
          (ulonglong)s_scriptableCl_serverReservedInstancesChangedArraySize << 2);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x214,ASSERT_TYPE_ASSERT,
@@ -729,15 +733,15 @@ void __cdecl ScriptableCl_ResetPartTracking(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index s_scriptableCl_reverseReservedWorldMap\n\t%i not in [0, %i)"
                       );
   }
-  if (s_scriptableCl_reverseReservedWorldMap[(int)param_1] == (uint *)0x0) {
+  if (s_scriptableCl_reverseReservedWorldMap[(int)localClientNum] == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x215,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_reverseReservedWorldMap[localClientNum] != nullptr)","%s");
   }
-  memset(s_scriptableCl_reverseReservedWorldMap[(int)param_1],0xff,
+  memset(s_scriptableCl_reverseReservedWorldMap[(int)localClientNum],0xff,
          (ulonglong)s_scriptableCl_reverseReservedWorldMapCount << 2);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x218,ASSERT_TYPE_ASSERT,
@@ -746,134 +750,134 @@ void __cdecl ScriptableCl_ResetPartTracking(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index s_scriptableCl_serverChangedEntitiesBits\n\t%i not in [0, %i)"
                       );
   }
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[1] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[1] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[2] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[3] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[2] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[3] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[4] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[5] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[4] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[5] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[6] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[7] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[6] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[7] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[8] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[9] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[8] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[9] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[10] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0xb] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[10] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0xb] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0xc] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0xd] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0xc] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0xd] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0xe] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0xf] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0xe] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0xf] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x10] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x11] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x10] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x11] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x12] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x13] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x12] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x13] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x14] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x15] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x14] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x15] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x16] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x17] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x16] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x17] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x18] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x19] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x18] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x19] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x1a] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x1b] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x1a] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x1b] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x1c] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x1d] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x1c] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x1d] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x1e] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x1f] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x1e] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x1f] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x20] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x21] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x20] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x21] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x22] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x23] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x22] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x23] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x24] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x25] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x24] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x25] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x26] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x27] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x26] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x27] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x28] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x29] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x28] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x29] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x2a] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x2b] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x2a] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x2b] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x2c] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x2d] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x2c] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x2d] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x2e] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x2f] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x2e] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x2f] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x30] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x31] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x30] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x31] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x32] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x33] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x32] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x33] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x34] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x35] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x34] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x35] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x36] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x37] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x36] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x37] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x38] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x39] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x38] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x39] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x3a] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x3b] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x3a] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x3b] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x3c] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x3d] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x3c] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x3d] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x3e] = 0;
-  s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[0x3f] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x3e] = 0;
-  s_scriptableCl_updateNeededEntitiesBits[(int)param_1].array[0x3f] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[1] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[1] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[2] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[3] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[2] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[3] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[4] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[5] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[4] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[5] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[6] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[7] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[6] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[7] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[8] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[9] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[8] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[9] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[10] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0xb] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[10] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0xb] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0xc] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0xd] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0xc] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0xd] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0xe] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0xf] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0xe] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0xf] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x10] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x11] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x10] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x11] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x12] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x13] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x12] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x13] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x14] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x15] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x14] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x15] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x16] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x17] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x16] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x17] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x18] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x19] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x18] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x19] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x1a] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x1b] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x1a] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x1b] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x1c] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x1d] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x1c] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x1d] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x1e] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x1f] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x1e] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x1f] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x20] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x21] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x20] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x21] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x22] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x23] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x22] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x23] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x24] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x25] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x24] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x25] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x26] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x27] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x26] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x27] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x28] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x29] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x28] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x29] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x2a] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x2b] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x2a] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x2b] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x2c] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x2d] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x2c] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x2d] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x2e] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x2f] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x2e] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x2f] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x30] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x31] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x30] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x31] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x32] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x33] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x32] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x33] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x34] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x35] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x34] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x35] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x36] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x37] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x36] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x37] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x38] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x39] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x38] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x39] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x3a] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x3b] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x3a] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x3b] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x3c] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x3d] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x3c] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x3d] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x3e] = 0;
+  s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[0x3f] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x3e] = 0;
+  s_scriptableCl_updateNeededEntitiesBits[(int)localClientNum].array[0x3f] = 0;
   return;
 }
 
@@ -904,7 +908,7 @@ void __cdecl ScriptableCl_ResetPartTracking(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_InitOnceForAllClients(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_InitOnceForAllClients(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -958,9 +962,9 @@ void __cdecl ScriptableCl_InitOnceForAllClients(LocalClientNum_t param_1)
           LVar5 = LVar5 + LOCAL_CLIENT_1;
         } while ((int)LVar5 < cl_maxLocalClients);
       }
-      bVar3 = ScriptableCl_GetInstanceInUse(param_1,uVar7);
+      bVar3 = ScriptableCl_GetInstanceInUse(localClientNum,uVar7);
       if (bVar3) {
-        pSVar4 = ScriptableCl_GetInstanceCommonContext(param_1,uVar7);
+        pSVar4 = ScriptableCl_GetInstanceCommonContext(localClientNum,uVar7);
         pSVar2 = pSVar4->def;
         if (pSVar2 == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1040,7 +1044,8 @@ void __cdecl ScriptableCl_InitOnceForAllClients(LocalClientNum_t param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_InitInstancePart(LocalClientNum_t param_1,uint param_2,ScriptablePartDef *param_3)
+ScriptableCl_InitInstancePart
+          (LocalClientNum_t localClientNum,uint scriptableIndex,ScriptablePartDef *partDef)
 
 {
   ScriptableStateDef *pSVar1;
@@ -1049,12 +1054,12 @@ ScriptableCl_InitInstancePart(LocalClientNum_t param_1,uint param_2,ScriptablePa
   uint uVar4;
   undefined1 local_58 [48];
   
-  if (param_3 == (ScriptablePartDef *)0x0) {
+  if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x241,ASSERT_TYPE_ASSERT,"(partDef)","%s");
   }
-  pSVar2 = ScriptableCl_GetPartRuntime(param_1,param_2,param_3);
+  pSVar2 = ScriptableCl_GetPartRuntime(localClientNum,scriptableIndex,partDef);
   if (pSVar2 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -1062,8 +1067,8 @@ ScriptableCl_InitInstancePart(LocalClientNum_t param_1,uint param_2,ScriptablePa
   }
   uVar4 = 0;
   pSVar2->stateId = 0;
-  if (param_3->numStates != 0) {
-    pSVar1 = param_3->states;
+  if (partDef->numStates != 0) {
+    pSVar1 = partDef->states;
     if (((pSVar1->base).flags & 0x80) != 0) {
       if (pSVar1->type != Scriptable_StateType_Health) {
                     /* WARNING: Subroutine does not return */
@@ -1071,30 +1076,30 @@ ScriptableCl_InitInstancePart(LocalClientNum_t param_1,uint param_2,ScriptablePa
                            ,0x251,ASSERT_TYPE_ASSERT,
                            "(stateDef->type == Scriptable_StateType_Health)","%s");
       }
-      pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+      pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
       if ((ulonglong)pSVar3->eventStreamBufferSize <
-          (ulonglong)param_3->eventStreamBufferOffsetClient + 4) {
+          (ulonglong)partDef->eventStreamBufferOffsetClient + 4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,599,ASSERT_TYPE_ASSERT,
                            "(eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize)"
                            ,"%s");
       }
-      *(float *)(pSVar3->eventStreamBuffer + param_3->eventStreamBufferOffsetClient) =
+      *(float *)(pSVar3->eventStreamBuffer + partDef->eventStreamBufferOffsetClient) =
            (float)(pSVar1->data).health.health;
     }
-    local_58._0_4_ = ScriptableCl_LocalClientToContext(param_1);
+    local_58._0_4_ = ScriptableCl_LocalClientToContext(localClientNum);
     local_58._8_8_ = &s_clCallbackTable;
     local_58._24_16_ = (undefined1  [16])0x0;
-    local_58._4_4_ = param_2;
-    local_58._16_8_ = param_3;
+    local_58._4_4_ = scriptableIndex;
+    local_58._16_8_ = partDef;
     ScriptableBg_EnterState((ScriptableEventParams *)local_58,true);
   }
-  if (param_3->numChildParts != 0) {
+  if (partDef->numChildParts != 0) {
     do {
-      ScriptableCl_InitInstancePart(param_1,param_2,param_3->childParts + uVar4);
+      ScriptableCl_InitInstancePart(localClientNum,scriptableIndex,partDef->childParts + uVar4);
       uVar4 = uVar4 + 1;
-    } while (uVar4 < param_3->numChildParts);
+    } while (uVar4 < partDef->numChildParts);
   }
   return;
 }
@@ -1121,32 +1126,33 @@ ScriptableCl_InitInstancePart(LocalClientNum_t param_1,uint param_2,ScriptablePa
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_ReenterInstancePart(LocalClientNum_t param_1,uint param_2,ScriptablePartDef *param_3)
+ScriptableCl_ReenterInstancePart
+          (LocalClientNum_t localClientNum,uint scriptableIndex,ScriptablePartDef *partDef)
 
 {
   uint uVar1;
   undefined1 local_38 [48];
   
-  if (param_3 == (ScriptablePartDef *)0x0) {
+  if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x297,ASSERT_TYPE_ASSERT,"(partDef)","%s");
   }
-  if (param_3->numStates != 0) {
-    local_38._0_4_ = ScriptableCl_LocalClientToContext(param_1);
+  if (partDef->numStates != 0) {
+    local_38._0_4_ = ScriptableCl_LocalClientToContext(localClientNum);
     local_38._8_8_ = &s_clCallbackTable;
     local_38._24_16_ = (undefined1  [16])0x0;
-    local_38._4_4_ = param_2;
-    local_38._16_8_ = param_3;
+    local_38._4_4_ = scriptableIndex;
+    local_38._16_8_ = partDef;
     ScriptableBg_ExitState((ScriptableEventParams *)local_38);
     ScriptableBg_EnterState((ScriptableEventParams *)local_38,false);
   }
   uVar1 = 0;
-  if (param_3->numChildParts != 0) {
+  if (partDef->numChildParts != 0) {
     do {
-      ScriptableCl_ReenterInstancePart(param_1,param_2,param_3->childParts + uVar1);
+      ScriptableCl_ReenterInstancePart(localClientNum,scriptableIndex,partDef->childParts + uVar1);
       uVar1 = uVar1 + 1;
-    } while (uVar1 < param_3->numChildParts);
+    } while (uVar1 < partDef->numChildParts);
   }
   return;
 }
@@ -1174,22 +1180,22 @@ red_black_tree_iterator<ScriptableDef_const_*,ntl::red_black_tree_node<ntl::pair
 ntl::
 red_black_tree<ScriptableDef_const_*,ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>,200,8>,ntl::return_pair_first<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::less<ScriptableDef_const_*,ScriptableDef_const_*>_>
 ::insert_node(red_black_tree<ScriptableDef_const_*,ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>,200,8>,ntl::return_pair_first<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::less<ScriptableDef_const_*,ScriptableDef_const_*>_>
-              *this,red_black_tree_node_base *param_1,
-             pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*> *param_2,bool param_3,
-             bool param_4)
+              *this,red_black_tree_node_base *p_insert,
+             pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  BG_SpawnGroup_Loot_ItemDef *pBVar2;
-  char *pcVar3;
-  ulonglong uVar4;
+  BG_SpawnGroup_Loot_ItemDef *p_node;
+  char *pcVar2;
+  ulonglong uVar3;
   undefined7 in_register_00000089;
-  ulonglong *puVar5;
+  ulonglong *puVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  puVar5 = (ulonglong *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*> *)0x0) {
+  puVar4 = (ulonglong *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1207,41 +1213,41 @@ red_black_tree<ScriptableDef_const_*,ntl::pair<ScriptableDef_const_*,BG_SpawnGro
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pBVar2 = (BG_SpawnGroup_Loot_ItemDef *)*plVar1;
-  *plVar1 = (longlong)pBVar2->scriptableDef;
-  pcVar3 = (char *)*puVar5;
-  uVar4 = puVar5[1];
-  pBVar2->scriptableDef = (ScriptableDef *)((ulonglong)uStack_44 << 0x20);
-  pBVar2->name = (char *)param_2;
-  *(red_black_tree_node_base **)&pBVar2->scriptableDefParm = (red_black_tree_node_base *)0x0;
-  pBVar2->pickupString = (char *)0x0;
-  pBVar2->weaponFullString = pcVar3;
-  *(ulonglong *)&pBVar2->startQuantity = uVar4;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pBVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pBVar2;
+  p_node = (BG_SpawnGroup_Loot_ItemDef *)*plVar1;
+  *plVar1 = (longlong)p_node->scriptableDef;
+  pcVar2 = (char *)*puVar4;
+  uVar3 = puVar4[1];
+  p_node->scriptableDef = (ScriptableDef *)((ulonglong)uStack_44 << 0x20);
+  p_node->name = (char *)r_element;
+  *(red_black_tree_node_base **)&p_node->scriptableDefParm = (red_black_tree_node_base *)0x0;
+  p_node->pickupString = (char *)0x0;
+  p_node->weaponFullString = pcVar2;
+  *(ulonglong *)&p_node->startQuantity = uVar3;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || ((ScriptableDef *)*puVar5 < param_2[2].first))))
-    {
-      param_2[1].first = (ScriptableDef *)pBVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pBVar2;
+    if ((in_stack_00000030 == '\0') &&
+       ((hintInsertLessElement || ((ScriptableDef *)*puVar4 < r_element[2].first)))) {
+      r_element[1].first = (ScriptableDef *)p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_1414a5e2b;
     }
-    param_2[1].second = pBVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_1414a5e2b;
+    r_element[1].second = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_1414a5e2b;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pBVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_1414a5e2b:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pBVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(BG_SpawnGroup_Loot_ItemDef **)param_1 = pBVar2;
+  *(BG_SpawnGroup_Loot_ItemDef **)p_insert = p_node;
   return (red_black_tree_iterator<ScriptableDef_const_*,ntl::red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>,ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_*,ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_&>
           )(red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>
-            *)param_1;
+            *)p_insert;
 }
 
 
@@ -1250,18 +1256,18 @@ LAB_1414a5e2b:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCL_AllocateWorldBuffers(LocalClientNum_t param_1,HunkUser *param_2)
+void __cdecl ScriptableCL_AllocateWorldBuffers(LocalClientNum_t localClientNum,HunkUser *hunkUser)
 
 {
   ScriptableCompleteState **ppSVar1;
   ScriptableCompleteState **ppSVar2;
-  uint uVar3;
-  bool bVar4;
-  uint uVar5;
-  ScriptableReplicatedLimits *pSVar6;
-  ScriptableCompleteState *pSVar7;
-  ScriptableReplicatedInstance *pSVar8;
-  ScriptablePartData *pSVar9;
+  uint partDataSize;
+  bool bVar3;
+  uint instanceCount;
+  ScriptableReplicatedLimits *limits;
+  ScriptableCompleteState *pSVar4;
+  ScriptableReplicatedInstance *pSVar5;
+  ScriptablePartData *pSVar6;
   
   if (g_scriptableCl_replicatedLimits.partTotalLimit == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1270,53 +1276,55 @@ void __cdecl ScriptableCL_AllocateWorldBuffers(LocalClientNum_t param_1,HunkUser
                        "(g_scriptableCl_replicatedLimits.partTotalLimit > 0)",
                        "%s\n\tMust call initcounts before allocating memory buffers");
   }
-  ppSVar1 = s_scriptableCl_worldCurrent + (int)param_1;
-  if (s_scriptableCl_worldCurrent[(int)param_1] != (ScriptableCompleteState *)0x0) {
+  ppSVar1 = s_scriptableCl_worldCurrent + (int)localClientNum;
+  if (s_scriptableCl_worldCurrent[(int)localClientNum] != (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x2cc,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_worldCurrent[localClientNum] == nullptr)","%s");
   }
-  ppSVar2 = s_scriptableCl_spWorldCached + (int)param_1;
-  if (s_scriptableCl_spWorldCached[(int)param_1] != (ScriptableCompleteState *)0x0) {
+  ppSVar2 = s_scriptableCl_spWorldCached + (int)localClientNum;
+  if (s_scriptableCl_spWorldCached[(int)localClientNum] != (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x2cd,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_spWorldCached[localClientNum] == nullptr)","%s");
   }
-  pSVar6 = ScriptableCl_GetReplicatedLimits();
-  uVar5 = ScriptableCl_GetReplicatedInstanceLimit();
-  uVar3 = g_scriptableCl_replicatedLimits.partTotalLimit;
-  pSVar7 = Mem_HunkUser_AllocInternal(param_2,0x20,8,"ScriptableCL_AllocateWorldBuffers");
-  *ppSVar1 = pSVar7;
-  pSVar7->replicatedInstances = (ScriptableReplicatedInstance *)0x0;
-  *(undefined8 *)&pSVar7->replicatedInstanceCount = 0;
-  (pSVar7->partWorldState).groups[0].partData = (ScriptablePartData *)0x0;
-  (pSVar7->partWorldState).groups[1].partData = (ScriptablePartData *)0x0;
-  pSVar8 = Mem_HunkUser_AllocInternal
-                     (param_2,(ulonglong)(uVar5 << 5),8,"ScriptableCL_AllocateWorldBuffers");
-  ScriptableCommon_ClearReplicatedInstances(pSVar8,uVar5);
-  (*ppSVar1)->replicatedInstances = pSVar8;
-  pSVar9 = Mem_HunkUser_AllocInternal
-                     (param_2,(ulonglong)uVar3,0x10,"ScriptableCL_AllocateWorldBuffers");
-  memset(pSVar9,0,(ulonglong)uVar3);
-  ScriptableCommon_SetupPartWorldState(pSVar6,pSVar9,uVar3,&(*ppSVar1)->partWorldState);
-  bVar4 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-  if (!bVar4) {
-    pSVar7 = Mem_HunkUser_AllocInternal(param_2,0x20,8,"ScriptableCL_AllocateWorldBuffers");
-    *ppSVar2 = pSVar7;
-    pSVar7->replicatedInstances = (ScriptableReplicatedInstance *)0x0;
-    *(undefined8 *)&pSVar7->replicatedInstanceCount = 0;
-    (pSVar7->partWorldState).groups[0].partData = (ScriptablePartData *)0x0;
-    (pSVar7->partWorldState).groups[1].partData = (ScriptablePartData *)0x0;
-    pSVar8 = Mem_HunkUser_AllocInternal
-                       (param_2,(ulonglong)(uVar5 << 5),8,"ScriptableCL_AllocateWorldBuffers");
-    ScriptableCommon_ClearReplicatedInstances(pSVar8,uVar5);
-    (*ppSVar2)->replicatedInstances = pSVar8;
-    pSVar9 = Mem_HunkUser_AllocInternal
-                       (param_2,(ulonglong)uVar3,0x10,"ScriptableCL_AllocateWorldBuffers");
-    memset(pSVar9,0,(ulonglong)uVar3);
-    ScriptableCommon_SetupPartWorldState(pSVar6,pSVar9,uVar3,&(*ppSVar2)->partWorldState);
+  limits = ScriptableCl_GetReplicatedLimits();
+  instanceCount = ScriptableCl_GetReplicatedInstanceLimit();
+  partDataSize = g_scriptableCl_replicatedLimits.partTotalLimit;
+  pSVar4 = Mem_HunkUser_AllocInternal(hunkUser,0x20,8,"ScriptableCL_AllocateWorldBuffers");
+  *ppSVar1 = pSVar4;
+  pSVar4->replicatedInstances = (ScriptableReplicatedInstance *)0x0;
+  *(undefined8 *)&pSVar4->replicatedInstanceCount = 0;
+  (pSVar4->partWorldState).groups[0].partData = (ScriptablePartData *)0x0;
+  (pSVar4->partWorldState).groups[1].partData = (ScriptablePartData *)0x0;
+  pSVar5 = Mem_HunkUser_AllocInternal
+                     (hunkUser,(ulonglong)(instanceCount << 5),8,"ScriptableCL_AllocateWorldBuffers"
+                     );
+  ScriptableCommon_ClearReplicatedInstances(pSVar5,instanceCount);
+  (*ppSVar1)->replicatedInstances = pSVar5;
+  pSVar6 = Mem_HunkUser_AllocInternal
+                     (hunkUser,(ulonglong)partDataSize,0x10,"ScriptableCL_AllocateWorldBuffers");
+  memset(pSVar6,0,(ulonglong)partDataSize);
+  ScriptableCommon_SetupPartWorldState(limits,pSVar6,partDataSize,&(*ppSVar1)->partWorldState);
+  bVar3 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
+  if (!bVar3) {
+    pSVar4 = Mem_HunkUser_AllocInternal(hunkUser,0x20,8,"ScriptableCL_AllocateWorldBuffers");
+    *ppSVar2 = pSVar4;
+    pSVar4->replicatedInstances = (ScriptableReplicatedInstance *)0x0;
+    *(undefined8 *)&pSVar4->replicatedInstanceCount = 0;
+    (pSVar4->partWorldState).groups[0].partData = (ScriptablePartData *)0x0;
+    (pSVar4->partWorldState).groups[1].partData = (ScriptablePartData *)0x0;
+    pSVar5 = Mem_HunkUser_AllocInternal
+                       (hunkUser,(ulonglong)(instanceCount << 5),8,
+                        "ScriptableCL_AllocateWorldBuffers");
+    ScriptableCommon_ClearReplicatedInstances(pSVar5,instanceCount);
+    (*ppSVar2)->replicatedInstances = pSVar5;
+    pSVar6 = Mem_HunkUser_AllocInternal
+                       (hunkUser,(ulonglong)partDataSize,0x10,"ScriptableCL_AllocateWorldBuffers");
+    memset(pSVar6,0,(ulonglong)partDataSize);
+    ScriptableCommon_SetupPartWorldState(limits,pSVar6,partDataSize,&(*ppSVar2)->partWorldState);
   }
   return;
 }
@@ -1344,21 +1352,20 @@ ntl::
 red_black_tree<ScriptableDef_const_*,ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>,200,8>,ntl::return_pair_first<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::less<ScriptableDef_const_*,ScriptableDef_const_*>_>
 ::erase_tree(red_black_tree<ScriptableDef_const_*,ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>,200,8>,ntl::return_pair_first<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::less<ScriptableDef_const_*,ScriptableDef_const_*>_>
              *this,red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>
-                   *param_1)
+                   *p_node)
 
 {
   red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_> *prVar1;
   
-  while (param_1 !=
-         (red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>
-          *)0x0) {
+  while (p_node != (red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>
+                    *)0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>
-                     *)param_1->_padding_);
+                     *)p_node->_padding_);
     prVar1 = (red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>
-              *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+              *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -1391,7 +1398,7 @@ red_black_tree<ScriptableDef_const_*,ntl::pair<ScriptableDef_const_*,BG_SpawnGro
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_InitMemory(HunkUser *param_1,uint param_2)
+void __cdecl ScriptableCl_InitMemory(HunkUser *clHunkUser,uint maxLocalClients)
 
 {
   uint uVar1;
@@ -1405,16 +1412,16 @@ void __cdecl ScriptableCl_InitMemory(HunkUser *param_1,uint param_2)
   HunkUser *pHVar8;
   ulong64 uVar9;
   HunkUser **ppHVar10;
-  LocalClientNum_t LVar11;
+  LocalClientNum_t localClientNum;
   
-  if (2 < param_2) {
+  if (2 < maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x2f9,ASSERT_TYPE_ASSERT,
                        "( maxLocalClients ) <= ( ( sizeof( *array_counter( s_ScriptableClRuntimeHunk ) ) + 0 ) )"
                        ,"%s <= %s\n\t%i, %i");
   }
-  uVar5 = Mem_HunkUser_GetUsedSize(param_1);
+  uVar5 = Mem_HunkUser_GetUsedSize(clHunkUser);
   ScriptableCommon_AssertCountsInitialized();
   uVar1 = g_scriptableWorldCounts.serverInstanceCount;
   if ((int)g_scriptableWorldCounts.serverInstanceCount < 1) {
@@ -1433,23 +1440,23 @@ void __cdecl ScriptableCl_InitMemory(HunkUser *param_1,uint param_2)
   g_scriptableCl_fixedWorldMap.indicesCount = uVar1;
   g_scriptableCl_fixedWorldMap.indices =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)(uVar1 * 4),4,"ScriptableCl_AllocateForAllPlayers");
+                 (clHunkUser,(ulonglong)(uVar1 * 4),4,"ScriptableCl_AllocateForAllPlayers");
   s_scriptableCl_reverseFixedWorldMapCount = uVar3;
   s_scriptableCl_reverseFixedWorldMap =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)uVar3 << 2,4,"ScriptableCl_AllocateForAllPlayers");
+                 (clHunkUser,(ulonglong)uVar3 << 2,4,"ScriptableCl_AllocateForAllPlayers");
   s_scriptableCl_reverseReservedWorldMapCount = uVar4;
   if ((int)uVar4 < 1) {
     s_scriptableCl_reverseReservedWorldMapCount = 1;
   }
   s_scriptableCl_serverFixedPartsChangedArraySize = uVar3 + 0x1f >> 5;
   s_scriptableCl_serverReservedInstancesChangedArraySize = uVar2 + 0x1f >> 5;
-  LVar11 = LOCAL_CLIENT_0;
-  if (param_2 != 0) {
+  localClientNum = LOCAL_CLIENT_0;
+  if (maxLocalClients != 0) {
     ppHVar10 = s_ScriptableClRuntimeHunk;
     do {
-      ScriptableCl_AllocateUpdateBuffers(LVar11,param_1);
-      if (LOCAL_CLIENT_1 < LVar11) {
+      ScriptableCl_AllocateUpdateBuffers(localClientNum,clHunkUser);
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x151,ASSERT_TYPE_ASSERT,
@@ -1458,30 +1465,30 @@ void __cdecl ScriptableCl_InitMemory(HunkUser *param_1,uint param_2)
                            "localClientNum doesn\'t index s_scriptableCl_changeQueue\n\t%i not in [0, %i)"
                           );
       }
-      if (s_scriptableCl_changeQueue[(int)LVar11].buffer !=
+      if (s_scriptableCl_changeQueue[(int)localClientNum].buffer !=
           (CircularEntryBuffer<500,131072,unsigned___int64,1> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x168,ASSERT_TYPE_ASSERT,"(changeQueue.buffer == nullptr)","%s");
       }
-      s_scriptableCl_changeQueue[(int)LVar11].buffer =
+      s_scriptableCl_changeQueue[(int)localClientNum].buffer =
            (CircularEntryBuffer<500,131072,unsigned___int64,1> *)0x0;
-      s_scriptableCl_changeQueue[(int)LVar11].readIndex = 0;
-      s_scriptableCl_changeQueue[(int)LVar11].writeIndex = 0;
-      s_scriptableCl_changeQueue[(int)LVar11].startIndex = 0;
-      *(undefined8 *)&s_scriptableCl_changeQueue[(int)LVar11].capacity = 0;
-      pCVar6 = Mem_HunkUser_AllocInternal(param_1,0x20fa8,8,"ScriptableCl_AllocateChangeQueue");
-      s_scriptableCl_changeQueue[(int)LVar11].buffer = pCVar6;
+      s_scriptableCl_changeQueue[(int)localClientNum].readIndex = 0;
+      s_scriptableCl_changeQueue[(int)localClientNum].writeIndex = 0;
+      s_scriptableCl_changeQueue[(int)localClientNum].startIndex = 0;
+      *(undefined8 *)&s_scriptableCl_changeQueue[(int)localClientNum].capacity = 0;
+      pCVar6 = Mem_HunkUser_AllocInternal(clHunkUser,0x20fa8,8,"ScriptableCl_AllocateChangeQueue");
+      s_scriptableCl_changeQueue[(int)localClientNum].buffer = pCVar6;
       pCVar6->m_bufferNextIndex = 0;
       DebugWipe(pCVar6->m_buffer,0x20000);
       DebugWipe(pCVar6->m_entries,4000);
-      s_scriptableCl_changeQueue[(int)LVar11].capacity = 500;
+      s_scriptableCl_changeQueue[(int)localClientNum].capacity = 500;
       ScriptableCommon_AssertCountsInitialized();
       uVar7 = (ulonglong)g_scriptableWorldCounts.totalInstanceCount;
       Com_Printf(0x1d,
                  "ScriptableCl_AllocateContextBuffers: Allocating %i kb for instance contexts for client %i.\n"
                 );
-      if (LOCAL_CLIENT_1 < LVar11) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,700,ASSERT_TYPE_ASSERT,
@@ -1490,17 +1497,18 @@ void __cdecl ScriptableCl_InitMemory(HunkUser *param_1,uint param_2)
                            "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                           );
       }
-      if (g_scriptableCl_instanceContexts[(int)LVar11] != (ScriptableInstanceClientContext *)0x0) {
+      if (g_scriptableCl_instanceContexts[(int)localClientNum] !=
+          (ScriptableInstanceClientContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x2bd,ASSERT_TYPE_ASSERT,
                            "(g_scriptableCl_instanceContexts[localClientNum] == nullptr)","%s");
       }
       _Dst = Mem_HunkUser_AllocInternal
-                       (param_1,uVar7 * 0x98,8,"ScriptableCl_AllocateContextBuffers");
-      g_scriptableCl_instanceContexts[(int)LVar11] = _Dst;
+                       (clHunkUser,uVar7 * 0x98,8,"ScriptableCl_AllocateContextBuffers");
+      g_scriptableCl_instanceContexts[(int)localClientNum] = _Dst;
       memset(_Dst,0,uVar7 * 0x98);
-      ScriptableCL_AllocateWorldBuffers(LVar11,param_1);
+      ScriptableCL_AllocateWorldBuffers(localClientNum,clHunkUser);
       if (*ppHVar10 != (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
@@ -1511,10 +1519,10 @@ void __cdecl ScriptableCl_InitMemory(HunkUser *param_1,uint param_2)
                                    MEM_ALLOC_FLAG_NO_MEM_CLEAR);
       *ppHVar10 = pHVar8;
       ppHVar10 = ppHVar10 + 1;
-      LVar11 = LVar11 + LOCAL_CLIENT_1;
-    } while (LVar11 < param_2);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while (localClientNum < maxLocalClients);
   }
-  uVar9 = Mem_HunkUser_GetUsedSize(param_1);
+  uVar9 = Mem_HunkUser_GetUsedSize(clHunkUser);
   if (uVar9 - uVar5 < 0x100000000) {
     Com_Printf(0x1d,
                "ScriptableCl_InitMemory: Used %dkb of client memory and created %d %dkb hunk.\n");
@@ -1622,23 +1630,23 @@ void __cdecl ScriptableCl_DestroyMemory(void)
 
 void __cdecl
 ScriptableCl_CopyReplicatedInstances
-          (ScriptableReplicatedInstance *param_1,uint param_2,ScriptableReplicatedInstance *param_3,
-          uint param_4)
+          (ScriptableReplicatedInstance *sourceActiveInstances,uint sourceInstanceCount,
+          ScriptableReplicatedInstance *destInstances,uint destInstanceCount)
 
 {
-  if (param_3 == (ScriptableReplicatedInstance *)0x0) {
+  if (destInstances == (ScriptableReplicatedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x32f,ASSERT_TYPE_ASSERT,"(destInstances)","%s");
   }
-  if (param_1 == (ScriptableReplicatedInstance *)0x0) {
+  if (sourceActiveInstances == (ScriptableReplicatedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x330,ASSERT_TYPE_ASSERT,"(sourceActiveInstances)","%s");
   }
-  ScriptableCommon_VerifyInstances(param_1,param_2);
-  ScriptableCommon_ClearReplicatedInstances(param_3,param_4);
-  memcpy(param_3,param_1,(ulonglong)param_2 << 5);
+  ScriptableCommon_VerifyInstances(sourceActiveInstances,sourceInstanceCount);
+  ScriptableCommon_ClearReplicatedInstances(destInstances,destInstanceCount);
+  memcpy(destInstances,sourceActiveInstances,(ulonglong)sourceInstanceCount << 5);
   return;
 }
 
@@ -1646,27 +1654,28 @@ ScriptableCl_CopyReplicatedInstances
 // 14149A6D0  ScriptableCl_ResetFullWorld  (scriptable/scriptable_client.cpp:830)
 
 void __cdecl
-ScriptableCl_ResetFullWorld(ScriptableCompleteState *param_1,ScriptableReplicatedLimits *param_2)
+ScriptableCl_ResetFullWorld
+          (ScriptableCompleteState *scriptableWorld,ScriptableReplicatedLimits *limits)
 
 {
   uint uVar1;
   
-  if (param_1 == (ScriptableCompleteState *)0x0) {
+  if (scriptableWorld == (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x33f,ASSERT_TYPE_ASSERT,"(scriptableWorld)","%s");
   }
-  if (param_1->replicatedInstances == (ScriptableReplicatedInstance *)0x0) {
+  if (scriptableWorld->replicatedInstances == (ScriptableReplicatedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x340,ASSERT_TYPE_ASSERT,"(scriptableWorld->replicatedInstances != nullptr)",
                        "%s");
   }
   uVar1 = ScriptableCl_GetReplicatedInstanceLimit();
-  param_1->replicatedInstanceCount = uVar1;
+  scriptableWorld->replicatedInstanceCount = uVar1;
   uVar1 = ScriptableCl_GetReplicatedInstanceLimit();
-  ScriptableCommon_ClearReplicatedInstances(param_1->replicatedInstances,uVar1);
-  ScriptableCommon_ClearPartWorldState(param_2,&param_1->partWorldState);
+  ScriptableCommon_ClearReplicatedInstances(scriptableWorld->replicatedInstances,uVar1);
+  ScriptableCommon_ClearPartWorldState(limits,&scriptableWorld->partWorldState);
   return;
 }
 
@@ -1710,28 +1719,28 @@ ScriptableCl_ResetFullWorld(ScriptableCompleteState *param_1,ScriptableReplicate
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl ScriptableCl_InitLootInstancesForClient(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_InitLootInstancesForClient(LocalClientNum_t localClientNum)
 
 {
   red_black_tree<ScriptableDef_const_*,ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>,200,8>,ntl::return_pair_first<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::less<ScriptableDef_const_*,ScriptableDef_const_*>_>
   *this;
   red_black_tree_node_base *prVar1;
-  LocalClientNum_t LVar2;
-  bool bVar3;
-  uint uVar4;
-  BG_SpawnGroup_Loot_Table *pBVar5;
+  LocalClientNum_t localClientNum_00;
+  bool bVar2;
+  uint uVar3;
+  BG_SpawnGroup_Loot_Table *pBVar4;
   fixed_map<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*,200,ntl::less<ScriptableDef_const_*,ScriptableDef_const_*>_>
-  *pfVar6;
-  BG_SpawnGroup_Loot_Caches *pBVar7;
-  undefined1 *puVar8;
-  MapEnts *pMVar9;
-  undefined1 *puVar10;
+  *pfVar5;
+  BG_SpawnGroup_Loot_Caches *pBVar6;
+  undefined1 *puVar7;
+  MapEnts *pMVar8;
+  undefined1 *puVar9;
+  red_black_tree_node_base *prVar10;
   red_black_tree_node_base *prVar11;
-  red_black_tree_node_base *prVar12;
   ScriptableInstanceClientContext *this_00;
-  vec3_t *pvVar13;
-  ulonglong uVar14;
-  byte bVar15;
+  vec3_t *newOrigin;
+  ulonglong uVar12;
+  byte bVar13;
   undefined1 auStackY_5758 [32];
   StringTable *local_5718;
   LocalClientNum_t local_5710;
@@ -1748,15 +1757,15 @@ void __cdecl ScriptableCl_InitLootInstancesForClient(LocalClientNum_t param_1)
   local_30 = 0x1414967bc;
   local_56f0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_5758;
-  local_5710 = param_1;
-  ScriptableCl_ClearLootPingFX(param_1);
+  local_5710 = localClientNum;
+  ScriptableCl_ClearLootPingFX(localClientNum);
   s_scriptableCl_lootHidden = true;
-  if (param_1 == LOCAL_CLIENT_0) {
+  if (localClientNum == LOCAL_CLIENT_0) {
     s_scriptableCl_nonSpatialLootInstanceCount = 0;
   }
-  s_scriptableClLootCount[(int)param_1] = 0;
+  s_scriptableClLootCount[(int)localClientNum] = 0;
   if ((cls.spawnGroupLootActive != false) &&
-     (uVar4 = ScriptableCommon_GetLootInstanceCount(), uVar4 != 0)) {
+     (uVar3 = ScriptableCommon_GetLootInstanceCount(), uVar3 != 0)) {
     StringTable_GetAsset(cls.spawnGroupLootTable,&local_5718);
     if (local_5718 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1771,58 +1780,58 @@ void __cdecl ScriptableCl_InitLootInstancesForClient(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x38a,ASSERT_TYPE_ASSERT,"( tableZones )","%s");
     }
-    uVar4 = StringTable_Checksum(local_5718,0);
+    uVar3 = StringTable_Checksum(local_5718,0);
     Com_Printf(0xe,"ScriptableCl_InitLootInstancesForClient: Using table \'%s\' with checksum %x\n")
     ;
-    if (uVar4 != cls.spawnGroupLootTableChecksum) {
+    if (uVar3 != cls.spawnGroupLootTableChecksum) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144069360);
     }
-    pBVar5 = Mem_HunkUser_AllocInternal
-                       (s_ScriptableClRuntimeHunk[(int)param_1],0x2e820,8,
+    pBVar4 = Mem_HunkUser_AllocInternal
+                       (s_ScriptableClRuntimeHunk[(int)localClientNum],0x2e820,8,
                         "ScriptableCl_InitLootInstancesForClient");
-    s_scriptableClLootTable[(int)param_1] = pBVar5;
-    memset(pBVar5,0,0x2e820);
-    pfVar6 = Mem_HunkUser_AllocInternal
-                       (s_ScriptableClRuntimeHunk[(int)param_1],0x25b8,8,
+    s_scriptableClLootTable[(int)localClientNum] = pBVar4;
+    memset(pBVar4,0,0x2e820);
+    pfVar5 = Mem_HunkUser_AllocInternal
+                       (s_ScriptableClRuntimeHunk[(int)localClientNum],0x25b8,8,
                         "ScriptableCl_InitLootInstancesForClient");
-    puVar8 = &pfVar6->field_0x2580;
+    puVar7 = &pfVar5->field_0x2580;
     do {
-      puVar10 = puVar8;
-      puVar8 = puVar10 + -0x30;
-      *(undefined1 **)puVar8 = puVar10;
-    } while (pfVar6 < puVar8);
-    *(undefined1 **)&pfVar6->field_0x2580 = puVar8;
-    if (puVar8 == (undefined1 *)0x0) {
+      puVar9 = puVar7;
+      puVar7 = puVar9 + -0x30;
+      *(undefined1 **)puVar7 = puVar9;
+    } while (pfVar5 < puVar7);
+    *(undefined1 **)&pfVar5->field_0x2580 = puVar7;
+    if (puVar7 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
-                         ,(int)puVar10 + 0x40,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
+                         ,(int)puVar9 + 0x40,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    *(undefined8 *)&pfVar6->field_0x25a8 = 0;
-    puVar8 = &pfVar6->field_0x2588;
-    *(undefined4 *)puVar8 = 0;
-    *(undefined8 *)&pfVar6->field_0x2590 = 0;
-    *(undefined1 **)&pfVar6->field_0x2598 = puVar8;
-    *(undefined1 **)&pfVar6->field_0x25a0 = puVar8;
-    s_scriptableClLootTable[(int)param_1]->scriptableDefMap = pfVar6;
+    *(undefined8 *)&pfVar5->field_0x25a8 = 0;
+    puVar7 = &pfVar5->field_0x2588;
+    *(undefined4 *)puVar7 = 0;
+    *(undefined8 *)&pfVar5->field_0x2590 = 0;
+    *(undefined1 **)&pfVar5->field_0x2598 = puVar7;
+    *(undefined1 **)&pfVar5->field_0x25a0 = puVar7;
+    s_scriptableClLootTable[(int)localClientNum]->scriptableDefMap = pfVar5;
     Mem_LargeLocal::Mem_LargeLocal
               (&local_56d8,0xffff,"BG_SpawnGroup_Loot_PointMap pointToDefBuffer");
     memset(local_56d8.m_ptr,0,0xffff);
-    pBVar7 = Mem_HunkUser_AllocInternal
-                       (s_ScriptableClRuntimeHunk[(int)param_1],0x413d0,8,
+    pBVar6 = Mem_HunkUser_AllocInternal
+                       (s_ScriptableClRuntimeHunk[(int)localClientNum],0x413d0,8,
                         "ScriptableCl_InitLootInstancesForClient");
-    s_scriptableClLootCaches[(int)param_1] = pBVar7;
-    if (pBVar7 == (BG_SpawnGroup_Loot_Caches *)0x0) {
+    s_scriptableClLootCaches[(int)localClientNum] = pBVar6;
+    if (pBVar6 == (BG_SpawnGroup_Loot_Caches *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x3a6,ASSERT_TYPE_ASSERT,
                          "( ( s_scriptableClLootCaches[localClientNum] != nullptr ) )",
                          "( s_scriptableClLootCaches[localClientNum] ) = %p");
     }
-    memset(s_scriptableClLootCaches[(int)param_1],0,0x413d0);
+    memset(s_scriptableClLootCaches[(int)localClientNum],0,0x413d0);
     memset(&local_56b8.itemCounts,0,0x5670);
     local_56b8.pointToDefBuffer = local_56d8.m_ptr;
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x3ab,ASSERT_TYPE_ASSERT,
@@ -1831,34 +1840,34 @@ void __cdecl ScriptableCl_InitLootInstancesForClient(LocalClientNum_t param_1)
                          "localClientNum doesn\'t index s_scriptableClLootCaches\n\t%i not in [0, %i)"
                         );
     }
-    local_56b8.cacheBuffer = s_scriptableClLootCaches[(int)param_1];
-    bVar3 = Com_IsAnyLocalServerRunning();
+    local_56b8.cacheBuffer = s_scriptableClLootCaches[(int)localClientNum];
+    bVar2 = Com_IsAnyLocalServerRunning();
     BG_SpawnGroup_Loot_Spawn
               (&local_56b8,cls.spawnGroupLootSeed,local_5718,local_5708,
-               cls.spawnGroupLootTableFilter,s_scriptableClLootTable[(int)param_1],!bVar3);
-    uVar14 = 1;
-    pBVar5 = s_scriptableClLootTable[(int)param_1];
-    if (1 < pBVar5->itemDefCount) {
+               cls.spawnGroupLootTableFilter,s_scriptableClLootTable[(int)localClientNum],!bVar2);
+    uVar12 = 1;
+    pBVar4 = s_scriptableClLootTable[(int)localClientNum];
+    if (1 < pBVar4->itemDefCount) {
       do {
-        local_56f8 = pBVar5->itemDefs + uVar14;
+        local_56f8 = pBVar4->itemDefs + uVar12;
         this = (red_black_tree<ScriptableDef_const_*,ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>,200,8>,ntl::return_pair_first<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::less<ScriptableDef_const_*,ScriptableDef_const_*>_>
-                *)pBVar5->scriptableDefMap;
+                *)pBVar4->scriptableDefMap;
         local_5700 = local_56f8->scriptableDef;
-        bVar3 = true;
+        bVar2 = true;
         prVar1 = &this->m_endNodeBase;
-        prVar11 = (this->m_endNodeBase).mp_parent;
-        while (prVar11 != (red_black_tree_node_base *)0x0) {
-          bVar3 = local_5700 < *(ScriptableDef **)(prVar11 + 1);
-          prVar1 = prVar11;
-          if (bVar3) {
-            prVar11 = prVar11->mp_left;
+        prVar10 = (this->m_endNodeBase).mp_parent;
+        while (prVar10 != (red_black_tree_node_base *)0x0) {
+          bVar2 = local_5700 < *(ScriptableDef **)(prVar10 + 1);
+          prVar1 = prVar10;
+          if (bVar2) {
+            prVar10 = prVar10->mp_left;
           }
           else {
-            prVar11 = prVar11->mp_right;
+            prVar10 = prVar10->mp_right;
           }
         }
-        prVar11 = prVar1;
-        if (bVar3) {
+        prVar10 = prVar1;
+        if (bVar2) {
           if (prVar1 != (this->m_endNodeBase).mp_left) {
             if (prVar1 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1867,64 +1876,65 @@ void __cdecl ScriptableCl_InitLootInstancesForClient(LocalClientNum_t param_1)
             }
             if ((prVar1->m_color == RB_NODE_COLOR_RED) && (prVar1->mp_parent->mp_parent == prVar1))
             {
-              prVar11 = prVar1->mp_right;
+              prVar10 = prVar1->mp_right;
             }
             else {
-              prVar11 = prVar1->mp_left;
-              if (prVar11 == (red_black_tree_node_base *)0x0) {
-                prVar11 = prVar1->mp_parent;
-                prVar12 = prVar11;
-                if (prVar1 == prVar11->mp_left) {
+              prVar10 = prVar1->mp_left;
+              if (prVar10 == (red_black_tree_node_base *)0x0) {
+                prVar10 = prVar1->mp_parent;
+                prVar11 = prVar10;
+                if (prVar1 == prVar10->mp_left) {
                   do {
-                    prVar11 = prVar12->mp_parent;
-                    bVar3 = prVar12 == prVar11->mp_left;
-                    prVar12 = prVar11;
-                  } while (bVar3);
+                    prVar10 = prVar11->mp_parent;
+                    bVar2 = prVar11 == prVar10->mp_left;
+                    prVar11 = prVar10;
+                  } while (bVar2);
                 }
               }
               else {
-                for (prVar12 = prVar11->mp_right; prVar12 != (red_black_tree_node_base *)0x0;
-                    prVar12 = prVar12->mp_right) {
-                  prVar11 = prVar12;
+                for (prVar11 = prVar10->mp_right; prVar11 != (red_black_tree_node_base *)0x0;
+                    prVar11 = prVar11->mp_right) {
+                  prVar10 = prVar11;
                 }
               }
             }
             goto LAB_141496cad;
           }
-          bVar3 = true;
-          prVar11 = (red_black_tree_node_base *)local_56e8;
+          bVar2 = true;
+          prVar10 = (red_black_tree_node_base *)local_56e8;
 LAB_141496cf6:
           ntl::
           red_black_tree<ScriptableDef_const_*,ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>_>,200,8>,ntl::return_pair_first<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*>,ntl::less<ScriptableDef_const_*,ScriptableDef_const_*>_>
-          ::insert_node(this,prVar11,
+          ::insert_node(this,prVar10,
                         (pair<ScriptableDef_const_*,BG_SpawnGroup_Loot_ItemDef_const_*> *)prVar1,
-                        false,bVar3);
+                        false,bVar2);
         }
         else {
 LAB_141496cad:
-          if (prVar11 == (red_black_tree_node_base *)0x0) {
+          if (prVar10 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if (*(ScriptableDef **)(prVar11 + 1) < local_5700) {
-            bVar3 = false;
-            prVar11 = (red_black_tree_node_base *)(local_56e8 + 8);
+          if (*(ScriptableDef **)(prVar10 + 1) < local_5700) {
+            bVar2 = false;
+            prVar10 = (red_black_tree_node_base *)(local_56e8 + 8);
             goto LAB_141496cf6;
           }
         }
-        bVar15 = (char)uVar14 + 1;
-        uVar14 = (ulonglong)bVar15;
-        pBVar5 = s_scriptableClLootTable[(int)param_1];
-      } while (bVar15 < pBVar5->itemDefCount);
+        bVar13 = (char)uVar12 + 1;
+        uVar12 = (ulonglong)bVar13;
+        pBVar4 = s_scriptableClLootTable[(int)localClientNum];
+      } while (bVar13 < pBVar4->itemDefCount);
     }
-    uVar14 = 0;
-    pMVar9 = cm.mapEnts;
+    uVar12 = 0;
+    pMVar8 = cm.mapEnts;
     if (((cm.mapEnts)->spawnGroupLoot).pointCount != 0) {
       do {
-        bVar15 = *(uchar *)((longlong)(local_56b8.pointToDefBuffer)->points + uVar14);
-        if (bVar15 != 0) {
-          if ((uint)local_56b8.itemCounts.itemCount <= s_scriptableClLootCount[(int)param_1]) {
+        bVar13 = *(uchar *)((longlong)(local_56b8.pointToDefBuffer)->points + uVar12);
+        if (bVar13 != 0) {
+          if ((uint)local_56b8.itemCounts.itemCount <= s_scriptableClLootCount[(int)localClientNum])
+          {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x3bf,ASSERT_TYPE_ASSERT,
@@ -1934,24 +1944,24 @@ LAB_141496cad:
                               );
           }
           ScriptableCommon_AssertCountsInitialized();
-          uVar4 = g_scriptableWorldCounts.runtimeInstanceCount +
-                  s_scriptableClLootCount[(int)param_1];
-          if (uVar4 == 0) {
+          uVar3 = g_scriptableWorldCounts.runtimeInstanceCount +
+                  s_scriptableClLootCount[(int)localClientNum];
+          if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x3c2,ASSERT_TYPE_ASSERT,"( scriptableIndex > 0 )",
                                "We use 0 as a sentinel value for empty points, so our instance index must be greater"
                               );
           }
-          pvVar13 = &((cm.mapEnts)->spawnGroupLoot).points[uVar14].origin;
-          if (pvVar13 == (vec3_t *)0x0) {
+          newOrigin = &((cm.mapEnts)->spawnGroupLoot).points[uVar12].origin;
+          if (newOrigin == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x3c5,ASSERT_TYPE_ASSERT,"(point)","%s");
           }
           ScriptableCommon_AssertCountsInitialized();
-          LVar2 = local_5710;
-          if (g_scriptableWorldCounts.totalInstanceCount <= uVar4) {
+          localClientNum_00 = local_5710;
+          if (g_scriptableWorldCounts.totalInstanceCount <= uVar3) {
             ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -1970,15 +1980,15 @@ LAB_141496cad:
                                "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                               );
           }
-          if (g_scriptableCl_instanceContexts[(int)param_1] ==
+          if (g_scriptableCl_instanceContexts[(int)localClientNum] ==
               (ScriptableInstanceClientContext *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                                ,0x73,ASSERT_TYPE_ASSERT,
                                "(g_scriptableCl_instanceContexts[localClientNum])","%s");
           }
-          this_00 = g_scriptableCl_instanceContexts[(int)param_1] + uVar4;
-          if (s_scriptableClLootTable[(int)param_1]->itemDefCount <= bVar15) {
+          this_00 = g_scriptableCl_instanceContexts[(int)localClientNum] + uVar3;
+          if (s_scriptableClLootTable[(int)localClientNum]->itemDefCount <= bVar13) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x3c9,ASSERT_TYPE_ASSERT,
@@ -1988,20 +1998,21 @@ LAB_141496cad:
                               );
           }
           (this_00->commonContext).def =
-               s_scriptableClLootTable[(int)param_1]->itemDefs[bVar15].scriptableDef;
-          ScriptableInstanceContextSecure::SetOrigin(&this_00->commonContext,uVar4,pvVar13);
-          (this_00->commonContext).angles.v[0] = pvVar13[1].v[0];
-          (this_00->commonContext).angles.v[1] = *(float *)((longlong)pvVar13 + 0x10);
-          (this_00->commonContext).angles.v[2] = *(float *)((longlong)pvVar13 + 0x14);
-          ScriptableCl_SetInitialOriginAndAngles(LVar2,uVar4,pvVar13,pvVar13 + 1);
-          s_scriptableClLootCount[(int)param_1] = s_scriptableClLootCount[(int)param_1] + 1;
-          pMVar9 = cm.mapEnts;
+               s_scriptableClLootTable[(int)localClientNum]->itemDefs[bVar13].scriptableDef;
+          ScriptableInstanceContextSecure::SetOrigin(&this_00->commonContext,uVar3,newOrigin);
+          (this_00->commonContext).angles.v[0] = newOrigin[1].v[0];
+          (this_00->commonContext).angles.v[1] = *(float *)((longlong)newOrigin + 0x10);
+          (this_00->commonContext).angles.v[2] = *(float *)((longlong)newOrigin + 0x14);
+          ScriptableCl_SetInitialOriginAndAngles(localClientNum_00,uVar3,newOrigin,newOrigin + 1);
+          s_scriptableClLootCount[(int)localClientNum] =
+               s_scriptableClLootCount[(int)localClientNum] + 1;
+          pMVar8 = cm.mapEnts;
         }
-        uVar4 = (int)uVar14 + 1;
-        uVar14 = (ulonglong)uVar4;
-      } while (uVar4 < (pMVar9->spawnGroupLoot).pointCount);
+        uVar3 = (int)uVar12 + 1;
+        uVar12 = (ulonglong)uVar3;
+      } while (uVar3 < (pMVar8->spawnGroupLoot).pointCount);
     }
-    if (s_scriptableClLootCount[(int)param_1] != (uint)local_56b8.itemCounts.itemCount) {
+    if (s_scriptableClLootCount[(int)localClientNum] != (uint)local_56b8.itemCounts.itemCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x3d3,ASSERT_TYPE_ASSERT,
@@ -2039,7 +2050,7 @@ LAB_141496cad:
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl ScriptableCl_InitnstanceContextForClient(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_InitnstanceContextForClient(LocalClientNum_t localClientNum)
 
 {
   ScriptableInstance *pSVar1;
@@ -2047,16 +2058,16 @@ void __cdecl ScriptableCl_InitnstanceContextForClient(LocalClientNum_t param_1)
   ScriptableInstanceContextSecure *this;
   ScriptableCollisionClientContext *pSVar3;
   ScriptableNoteTrackClientContext *pSVar4;
-  uint uVar5;
+  uint scriptableId;
   
   Sys_ProfBeginNamedEvent(0xff808080,"ScriptableCl_InitContext");
-  uVar5 = 0;
+  scriptableId = 0;
   ScriptableCommon_AssertCountsInitialized();
   if (g_scriptableWorldCounts.totalInstanceCount != 0) {
     do {
-      this = ScriptableCl_GetInstanceCommonContext(param_1,uVar5);
-      pSVar3 = ScriptableCl_GetInstanceCollisionContext(param_1,uVar5);
-      pSVar4 = ScriptableCl_GetInstanceNoteTrackContext(param_1,uVar5);
+      this = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableId);
+      pSVar3 = ScriptableCl_GetInstanceCollisionContext(localClientNum,scriptableId);
+      pSVar4 = ScriptableCl_GetInstanceNoteTrackContext(localClientNum,scriptableId);
       memset(this,0,0x68);
       pSVar3->neverMoves = false;
       pSVar3->canPush = false;
@@ -2071,7 +2082,7 @@ void __cdecl ScriptableCl_InitnstanceContextForClient(LocalClientNum_t param_1)
       pSVar3->scriptableCollisionAuthoritative = 0xffffffff;
       pSVar3->scriptableCollisionDetail = 0xffffffff;
       ScriptableCommon_AssertCountsInitialized();
-      if (g_scriptableWorldCounts.totalInstanceCount <= uVar5) {
+      if (g_scriptableWorldCounts.totalInstanceCount <= scriptableId) {
         ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
@@ -2087,8 +2098,8 @@ void __cdecl ScriptableCl_InitnstanceContextForClient(LocalClientNum_t param_1)
                            ,0x83,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
       }
       uVar2 = ScriptableCommon_GetMapInstanceStartOffset();
-      if (uVar2 <= uVar5) {
-        if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= uVar5 - uVar2) {
+      if (uVar2 <= scriptableId) {
+        if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= scriptableId - uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                              ,0x8e,ASSERT_TYPE_ASSERT,
@@ -2097,7 +2108,7 @@ void __cdecl ScriptableCl_InitnstanceContextForClient(LocalClientNum_t param_1)
                              "mapInstanceIndex doesn\'t index cm.mapEnts->scriptableMapEnts.mapInstanceCount\n\t%i not in [0, %i)"
                             );
         }
-        pSVar1 = ((cm.mapEnts)->scriptableMapEnts).mapInstances + (uVar5 - uVar2);
+        pSVar1 = ((cm.mapEnts)->scriptableMapEnts).mapInstances + (scriptableId - uVar2);
         if (pSVar1 == (ScriptableInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
@@ -2105,15 +2116,15 @@ void __cdecl ScriptableCl_InitnstanceContextForClient(LocalClientNum_t param_1)
         }
         this->def = pSVar1->initialDef;
         ScriptableCl_SetInitialOriginAndAngles
-                  (param_1,uVar5,&pSVar1->initialOrigin,&pSVar1->initialAngles);
-        ScriptableInstanceContextSecure::SetOrigin(this,uVar5,&pSVar1->initialOrigin);
+                  (localClientNum,scriptableId,&pSVar1->initialOrigin,&pSVar1->initialAngles);
+        ScriptableInstanceContextSecure::SetOrigin(this,scriptableId,&pSVar1->initialOrigin);
         (this->angles).v[0] = (pSVar1->initialAngles).v[0];
         (this->angles).v[1] = (pSVar1->initialAngles).v[1];
         (this->angles).v[2] = (pSVar1->initialAngles).v[2];
       }
-      uVar5 = uVar5 + 1;
+      scriptableId = scriptableId + 1;
       ScriptableCommon_AssertCountsInitialized();
-    } while (uVar5 < g_scriptableWorldCounts.totalInstanceCount);
+    } while (scriptableId < g_scriptableWorldCounts.totalInstanceCount);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -2125,7 +2136,7 @@ void __cdecl ScriptableCl_InitnstanceContextForClient(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 ScriptableStandaloneParentData * __cdecl
-ScriptableCl_GetStandaloneEntityParentData(LocalClientNum_t param_1)
+ScriptableCl_GetStandaloneEntityParentData(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -2138,7 +2149,7 @@ ScriptableCl_GetStandaloneEntityParentData(LocalClientNum_t param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::SCRIPTABLE_PARENT_ENTITIES ))"
                        ,"%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x42b,ASSERT_TYPE_ASSERT,
@@ -2147,7 +2158,7 @@ ScriptableCl_GetStandaloneEntityParentData(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index s_scriptableCl_reservedParentEntityData\n\t%i not in [0, %i)"
                       );
   }
-  return s_scriptableCl_reservedParentEntityData + (int)param_1;
+  return s_scriptableCl_reservedParentEntityData + (int)localClientNum;
 }
 
 
@@ -2181,84 +2192,84 @@ ScriptableCl_GetStandaloneEntityParentData(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Init(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_Init(LocalClientNum_t localClientNum)
 
 {
   undefined1 *puVar1;
   ushort uVar2;
   ScriptableDef *pSVar3;
-  ScriptableCompleteState *pSVar4;
-  bool bVar5;
-  ScriptableContext SVar6;
+  ScriptableCompleteState *scriptableWorld;
+  bool bVar4;
+  ScriptableContext context;
   ScriptableStandaloneParentData *_Dst;
-  ScriptableInstanceContextSecure *pSVar7;
+  ScriptableInstanceContextSecure *pSVar5;
   ScriptablePartRuntime *_Dst_00;
-  ScriptablePartRuntime *pSVar8;
-  uint *puVar9;
+  ScriptablePartRuntime *pSVar6;
+  uint *puVar7;
+  uint uVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  int iVar14;
-  uint uVar15;
+  ulonglong uVar11;
+  int iVar12;
+  uint uVar13;
   
-  uVar13 = (ulonglong)(int)param_1;
-  if (uVar13 * 2 < 4) {
-    g_scriptableClReservedCurrentCount[uVar13] = 0;
-    g_scriptableClReservedMaxCount[uVar13] = 0;
-    Scriptable_Analytics_InitClient(param_1);
-    iVar14 = 0;
-    uVar12 = 0;
-    ScriptableCl_InitnstanceContextForClient(param_1);
-    ScriptableCl_InitLootInstancesForClient(param_1);
-    ScriptableCl_SpatialInitForClient(param_1);
-    ScriptableCl_ObjectiveInitForClient(param_1);
-    bVar5 = Com_GameMode_SupportsFeature(SCRIPTABLE_PARENT_ENTITIES);
-    if (bVar5) {
-      _Dst = ScriptableCl_GetStandaloneEntityParentData(param_1);
+  uVar11 = (ulonglong)(int)localClientNum;
+  if (uVar11 * 2 < 4) {
+    g_scriptableClReservedCurrentCount[uVar11] = 0;
+    g_scriptableClReservedMaxCount[uVar11] = 0;
+    Scriptable_Analytics_InitClient(localClientNum);
+    iVar12 = 0;
+    uVar10 = 0;
+    ScriptableCl_InitnstanceContextForClient(localClientNum);
+    ScriptableCl_InitLootInstancesForClient(localClientNum);
+    ScriptableCl_SpatialInitForClient(localClientNum);
+    ScriptableCl_ObjectiveInitForClient(localClientNum);
+    bVar4 = Com_GameMode_SupportsFeature(SCRIPTABLE_PARENT_ENTITIES);
+    if (bVar4) {
+      _Dst = ScriptableCl_GetStandaloneEntityParentData(localClientNum);
       memset(_Dst->m_assignedHead,0xff,0x1000);
       memset(_Dst->m_next,0xff,0x1000);
       memset(_Dst,0xff,0x1000);
     }
     ScriptableCommon_AssertCountsInitialized();
-    uVar10 = g_scriptableWorldCounts.runtimeInstanceCount;
+    uVar8 = g_scriptableWorldCounts.runtimeInstanceCount;
     ScriptableCommon_AssertCountsInitialized();
-    if (uVar10 < g_scriptableWorldCounts.totalInstanceCount) {
+    if (uVar8 < g_scriptableWorldCounts.totalInstanceCount) {
       do {
-        bVar5 = ScriptableCl_GetInstanceInUse(param_1,uVar10);
-        if (bVar5) {
-          pSVar7 = ScriptableCl_GetInstanceCommonContext(param_1,uVar10);
-          pSVar3 = pSVar7->def;
-          pSVar7->eventStreamBufferSize = pSVar3->eventStreamSizeRequiredClient;
-          iVar14 = iVar14 + (uint)pSVar3->eventStreamSizeRequiredClient;
-          pSVar7->partStateIndex = uVar12;
-          uVar12 = uVar12 + pSVar3->partCount;
+        bVar4 = ScriptableCl_GetInstanceInUse(localClientNum,uVar8);
+        if (bVar4) {
+          pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,uVar8);
+          pSVar3 = pSVar5->def;
+          pSVar5->eventStreamBufferSize = pSVar3->eventStreamSizeRequiredClient;
+          iVar12 = iVar12 + (uint)pSVar3->eventStreamSizeRequiredClient;
+          pSVar5->partStateIndex = uVar10;
+          uVar10 = uVar10 + pSVar3->partCount;
         }
-        uVar10 = uVar10 + 1;
+        uVar8 = uVar8 + 1;
         ScriptableCommon_AssertCountsInitialized();
-      } while (uVar10 < g_scriptableWorldCounts.totalInstanceCount);
+      } while (uVar8 < g_scriptableWorldCounts.totalInstanceCount);
     }
     g_scriptableFrame_serverTime[0] = -1;
     g_scriptableFrame_serverTime[1] = -1;
-    uVar15 = iVar14 + uVar12 * 8;
+    uVar13 = iVar12 + uVar10 * 8;
     g_scriptableFrameKillCamTransition[0] = false;
     g_scriptableFrameKillCamTransition[1] = false;
-    g_ScriptableClRuntimePartStatesCount = uVar12;
+    g_ScriptableClRuntimePartStatesCount = uVar10;
     Com_Printf(0x1d,
                "Client Scriptable - Allocating %u bytes for runtime instances. localClientNum: %u\n"
               );
     _Dst_00 = Mem_HunkUser_AllocInternal
-                        (s_ScriptableClRuntimeHunk[uVar13],(ulong64)(ulonglong)uVar15,1,
+                        (s_ScriptableClRuntimeHunk[uVar11],(ulong64)(ulonglong)uVar13,1,
                          "ScriptableCl_Init");
-    memset(_Dst_00,0,(ulonglong)uVar15);
+    memset(_Dst_00,0,(ulonglong)uVar13);
     ScriptableCommon_AssertCountsInitialized();
-    uVar10 = g_scriptableWorldCounts.runtimeInstanceCount;
+    uVar8 = g_scriptableWorldCounts.runtimeInstanceCount;
     ScriptableCommon_AssertCountsInitialized();
-    pSVar8 = _Dst_00;
-    if (uVar10 < g_scriptableWorldCounts.totalInstanceCount) {
+    pSVar6 = _Dst_00;
+    if (uVar8 < g_scriptableWorldCounts.totalInstanceCount) {
       do {
         ScriptableCommon_AssertCountsInitialized();
-        if (g_scriptableWorldCounts.totalInstanceCount <= uVar10) {
+        if (g_scriptableWorldCounts.totalInstanceCount <= uVar8) {
           ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -2268,7 +2279,7 @@ void __cdecl ScriptableCl_Init(LocalClientNum_t param_1)
                              "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                             );
         }
-        if (LOCAL_CLIENT_1 < param_1) {
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                              ,0x72,ASSERT_TYPE_ASSERT,
@@ -2277,76 +2288,76 @@ void __cdecl ScriptableCl_Init(LocalClientNum_t param_1)
                              "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                             );
         }
-        if (g_scriptableCl_instanceContexts[uVar13] == (ScriptableInstanceClientContext *)0x0) {
+        if (g_scriptableCl_instanceContexts[uVar11] == (ScriptableInstanceClientContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                              ,0x73,ASSERT_TYPE_ASSERT,
                              "(g_scriptableCl_instanceContexts[localClientNum])","%s");
         }
-        uVar11 = uVar10 + 1;
-        uVar2 = g_scriptableCl_instanceContexts[uVar13][uVar10].commonContext.eventStreamBufferSize;
-        g_scriptableCl_instanceContexts[uVar13][uVar10].commonContext.eventStreamBuffer =
-             (uchar *)pSVar8;
-        pSVar8 = (ScriptablePartRuntime *)((longlong)&pSVar8->stateId + (ulonglong)uVar2);
+        uVar9 = uVar8 + 1;
+        uVar2 = g_scriptableCl_instanceContexts[uVar11][uVar8].commonContext.eventStreamBufferSize;
+        g_scriptableCl_instanceContexts[uVar11][uVar8].commonContext.eventStreamBuffer =
+             (uchar *)pSVar6;
+        pSVar6 = (ScriptablePartRuntime *)((longlong)&pSVar6->stateId + (ulonglong)uVar2);
         ScriptableCommon_AssertCountsInitialized();
-        uVar10 = uVar11;
-      } while (uVar11 < g_scriptableWorldCounts.totalInstanceCount);
+        uVar8 = uVar9;
+      } while (uVar9 < g_scriptableWorldCounts.totalInstanceCount);
     }
-    g_ScriptableClRuntimePartStates[uVar13] = pSVar8;
-    if ((uchar *)(((ulonglong)(uVar12 * 8) - (longlong)_Dst_00) + (longlong)pSVar8) !=
-        (uchar *)(ulonglong)uVar15) {
+    g_ScriptableClRuntimePartStates[uVar11] = pSVar6;
+    if ((uchar *)(((ulonglong)(uVar10 * 8) - (longlong)_Dst_00) + (longlong)pSVar6) !=
+        (uchar *)(ulonglong)uVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x48d,ASSERT_TYPE_ASSERT,
                          "((eventBufferItr + runtimeClientInstancePartSize) - runtimeBuffer == bufferSize)"
                          ,"%s");
     }
-    SVar6 = ScriptableCl_LocalClientToContext(param_1);
-    ScriptableBg_EnumerateAssets(SVar6,ScriptableCl_AssetCheckEvent);
+    context = ScriptableCl_LocalClientToContext(localClientNum);
+    ScriptableBg_EnumerateAssets(context,ScriptableCl_AssetCheckEvent);
     if (s_scriptableCLInitialized == 0) {
-      ScriptableCl_InitOnceForAllClients(param_1);
-      uVar12 = ScriptableCommon_ComputeNetChecksum
+      ScriptableCl_InitOnceForAllClients(localClientNum);
+      uVar10 = ScriptableCommon_ComputeNetChecksum
                          (&g_scriptableCl_fixedWorldMap,&g_scriptableCl_replicatedLimits);
-      if (uVar12 != cls.m_scriptableNetChecksum) {
+      if (uVar10 != cls.m_scriptableNetChecksum) {
         Com_PrintError(0x1d,"Scriptable checksum validation mismatch: %x vs %x\n");
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144069b20);
       }
     }
-    s_scriptableCLInitialized = s_scriptableCLInitialized | 1 << (param_1 & 0x1f);
-    if (uVar13 < 2) {
-      pSVar4 = s_scriptableCl_worldCurrent[uVar13];
-      s_scriptableCl_spWorldUseCache[uVar13] = false;
-      ScriptableCl_ResetFullWorld(pSVar4,&g_scriptableCl_replicatedLimits);
-      bVar5 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-      if (!bVar5) {
+    s_scriptableCLInitialized = s_scriptableCLInitialized | 1 << (localClientNum & 0x1f);
+    if (uVar11 < 2) {
+      scriptableWorld = s_scriptableCl_worldCurrent[uVar11];
+      s_scriptableCl_spWorldUseCache[uVar11] = false;
+      ScriptableCl_ResetFullWorld(scriptableWorld,&g_scriptableCl_replicatedLimits);
+      bVar4 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
+      if (!bVar4) {
         ScriptableCl_ResetFullWorld
-                  (s_scriptableCl_spWorldCached[uVar13],&g_scriptableCl_replicatedLimits);
+                  (s_scriptableCl_spWorldCached[uVar11],&g_scriptableCl_replicatedLimits);
       }
       ScriptableCommon_AssertCountsInitialized();
-      uVar10 = g_scriptableWorldCounts.runtimePartCount;
-      uVar12 = g_scriptableWorldCounts.runtimePartCount * 8;
-      pSVar8 = Mem_HunkUser_AllocInternal
-                         (s_ScriptableClRuntimeHunk[uVar13],(ulonglong)uVar12,4,
+      uVar8 = g_scriptableWorldCounts.runtimePartCount;
+      uVar10 = g_scriptableWorldCounts.runtimePartCount * 8;
+      pSVar6 = Mem_HunkUser_AllocInternal
+                         (s_ScriptableClRuntimeHunk[uVar11],(ulonglong)uVar10,4,
                           "ScriptableCL_InitRuntimeReservedParts");
-      g_scriptableClReservedPartRuntimes[uVar13] = pSVar8;
-      DebugWipe(pSVar8,(ulonglong)uVar12);
-      pSVar8 = g_scriptableClReservedPartRuntimes[uVar13];
-      uVar12 = 0;
-      g_scriptableClReservedPartRuntimeCount[uVar13] = uVar10;
-      g_scriptableClReservedPartRuntimeFreeHead[uVar13] = 0;
-      if (uVar10 != 0) {
-        puVar9 = &pSVar8->nextRuntime;
-        uVar15 = uVar12;
+      g_scriptableClReservedPartRuntimes[uVar11] = pSVar6;
+      DebugWipe(pSVar6,(ulonglong)uVar10);
+      pSVar6 = g_scriptableClReservedPartRuntimes[uVar11];
+      uVar10 = 0;
+      g_scriptableClReservedPartRuntimeCount[uVar11] = uVar8;
+      g_scriptableClReservedPartRuntimeFreeHead[uVar11] = 0;
+      if (uVar8 != 0) {
+        puVar7 = &pSVar6->nextRuntime;
+        uVar13 = uVar10;
         do {
-          uVar15 = uVar15 + 1;
-          *puVar9 = uVar15;
-          puVar9 = puVar9 + 2;
-        } while (uVar15 < uVar10);
+          uVar13 = uVar13 + 1;
+          *puVar7 = uVar13;
+          puVar7 = puVar7 + 2;
+        } while (uVar13 < uVar8);
       }
-      ScriptableCL_InitClientModelData(param_1);
-      if (param_1 < LOCAL_CLIENT_COUNT) {
-        memset(s_scriptableClientOnlyUpdateLists + uVar13,0,0x4c900);
-        if (LOCAL_CLIENT_1 < param_1) {
+      ScriptableCL_InitClientModelData(localClientNum);
+      if (localClientNum < LOCAL_CLIENT_COUNT) {
+        memset(s_scriptableClientOnlyUpdateLists + uVar11,0,0x4c900);
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x4a5,ASSERT_TYPE_ASSERT,
@@ -2355,93 +2366,93 @@ void __cdecl ScriptableCl_Init(LocalClientNum_t param_1)
                              "localClientNum doesn\'t index s_scriptableStandaloneServerUpdateLists\n\t%i not in [0, %i)"
                             );
         }
-        memset(s_scriptableStandaloneServerUpdateLists + uVar13,0,0x4c900);
-        memset(g_scriptableClEntityLinkMap + uVar13,0,0x2000);
-        g_scriptableClEntityLinkBound[uVar13].array[0] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[1] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[2] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[3] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[4] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[5] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[6] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[7] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[8] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[9] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[10] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0xb] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0xc] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0xd] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0xe] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0xf] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x10] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x11] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x12] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x13] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x14] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x15] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x16] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x17] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x18] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x19] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x1a] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x1b] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x1c] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x1d] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x1e] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x1f] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x20] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x21] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x22] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x23] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x24] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x25] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x26] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x27] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x28] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x29] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x2a] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x2b] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x2c] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x2d] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x2e] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x2f] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x30] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x31] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x32] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x33] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x34] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x35] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x36] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x37] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x38] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x39] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x3a] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x3b] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x3c] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x3d] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x3e] = 0;
-        g_scriptableClEntityLinkBound[uVar13].array[0x3f] = 0;
-        ScriptableCl_ResetPartTracking(param_1);
+        memset(s_scriptableStandaloneServerUpdateLists + uVar11,0,0x4c900);
+        memset(g_scriptableClEntityLinkMap + uVar11,0,0x2000);
+        g_scriptableClEntityLinkBound[uVar11].array[0] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[1] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[2] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[3] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[4] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[5] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[6] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[7] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[8] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[9] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[10] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0xb] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0xc] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0xd] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0xe] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0xf] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x10] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x11] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x12] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x13] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x14] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x15] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x16] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x17] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x18] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x19] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x1a] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x1b] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x1c] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x1d] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x1e] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x1f] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x20] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x21] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x22] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x23] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x24] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x25] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x26] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x27] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x28] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x29] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x2a] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x2b] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x2c] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x2d] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x2e] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x2f] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x30] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x31] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x32] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x33] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x34] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x35] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x36] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x37] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x38] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x39] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x3a] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x3b] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x3c] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x3d] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x3e] = 0;
+        g_scriptableClEntityLinkBound[uVar11].array[0x3f] = 0;
+        ScriptableCl_ResetPartTracking(localClientNum);
         ScriptableCommon_AssertCountsInitialized();
         if (g_scriptableWorldCounts.totalInstanceCount != 0) {
           do {
-            pSVar7 = ScriptableCl_GetInstanceCommonContext(param_1,uVar12);
-            pSVar3 = pSVar7->def;
-            pSVar7->needsShutdown = false;
-            pSVar7->isInitialized = false;
-            pSVar7->initializationCount = '\0';
-            (pSVar7->data).compositeModel = (XCompositeModelDef *)0x0;
-            pSVar7->dataType = SCRIPTABLE_DATA_TYPE_INVALID;
-            ScriptableCl_ClearLink(param_1,uVar12);
+            pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,uVar10);
+            pSVar3 = pSVar5->def;
+            pSVar5->needsShutdown = false;
+            pSVar5->isInitialized = false;
+            pSVar5->initializationCount = '\0';
+            (pSVar5->data).compositeModel = (XCompositeModelDef *)0x0;
+            pSVar5->dataType = SCRIPTABLE_DATA_TYPE_INVALID;
+            ScriptableCl_ClearLink(localClientNum,uVar10);
             ScriptableCommon_AssertCountsInitialized();
-            if ((uVar12 < g_scriptableWorldCounts.runtimeInstanceCount) ||
-               (bVar5 = ScriptableCl_GetInstanceInUse(param_1,uVar12), !bVar5)) {
+            if ((uVar10 < g_scriptableWorldCounts.runtimeInstanceCount) ||
+               (bVar4 = ScriptableCl_GetInstanceInUse(localClientNum,uVar10), !bVar4)) {
               if (pSVar3 != (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                    ,0x289,ASSERT_TYPE_ASSERT,"(def == nullptr)","%s");
               }
-              pSVar7->needsInitialization = false;
+              pSVar5->needsInitialization = false;
             }
             else {
               if (pSVar3 == (ScriptableDef *)0x0) {
@@ -2450,22 +2461,23 @@ void __cdecl ScriptableCl_Init(LocalClientNum_t param_1)
                                    ,0x114,ASSERT_TYPE_ASSERT,"(def)","%s");
               }
               if ((((uint)pSVar3->flags >> 1 & 1) == 0) ||
-                 (bVar5 = ScriptableCl_GetInstanceShouldHaveEntity(param_1,uVar12), !bVar5)) {
-                pSVar7->needsInitialization = false;
-                pSVar7->field_0x3c = pSVar7->field_0x3c;
+                 (bVar4 = ScriptableCl_GetInstanceShouldHaveEntity(localClientNum,uVar10), !bVar4))
+              {
+                pSVar5->needsInitialization = false;
+                pSVar5->field_0x3c = pSVar5->field_0x3c;
               }
               else {
-                pSVar7->needsInitialization = false;
-                pSVar7->needsInitialization = true;
+                pSVar5->needsInitialization = false;
+                pSVar5->needsInitialization = true;
               }
             }
-            ScriptableInstanceContextSecure::SetOrigin(pSVar7,uVar12,&pSVar7->originInitial);
-            uVar12 = uVar12 + 1;
-            (pSVar7->angles).v[0] = (pSVar7->anglesInitial).v[0];
-            (pSVar7->angles).v[1] = (pSVar7->anglesInitial).v[1];
-            (pSVar7->angles).v[2] = (pSVar7->anglesInitial).v[2];
+            ScriptableInstanceContextSecure::SetOrigin(pSVar5,uVar10,&pSVar5->originInitial);
+            uVar10 = uVar10 + 1;
+            (pSVar5->angles).v[0] = (pSVar5->anglesInitial).v[0];
+            (pSVar5->angles).v[1] = (pSVar5->anglesInitial).v[1];
+            (pSVar5->angles).v[2] = (pSVar5->anglesInitial).v[2];
             ScriptableCommon_AssertCountsInitialized();
-          } while (uVar12 < g_scriptableWorldCounts.totalInstanceCount);
+          } while (uVar10 < g_scriptableWorldCounts.totalInstanceCount);
         }
         return;
       }
@@ -2493,16 +2505,16 @@ void __cdecl ScriptableCl_Init(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCL_AssignAllMoverEntitiesMyChanges(LocalClientNum_t param_1)
+void __cdecl ScriptableCL_AssignAllMoverEntitiesMyChanges(LocalClientNum_t localClientNum)
 
 {
-  centity_t *pcVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
+  centity_t *cent;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
   uint local_res10 [2];
   
-  uVar4 = 0;
+  uVar3 = 0;
   while( true ) {
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -2511,33 +2523,33 @@ void __cdecl ScriptableCL_AssignAllMoverEntitiesMyChanges(LocalClientNum_t param
                          "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                         );
     }
-    if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+    if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    if (0x7ff < uVar4) break;
-    pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + (int)uVar4;
-    if (((pcVar1->flags & 1) != 0) &&
-       (iVar3 = ScriptableCl_IsScriptableMoverEntityState(&pcVar1->nextState), iVar3 != 0)) {
-      iVar3 = ScriptableCl_IsScriptableMoverEntityState(&pcVar1->nextState);
-      if (iVar3 == 0) {
+    if (0x7ff < uVar3) break;
+    cent = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities + (int)uVar3;
+    if (((cent->flags & 1) != 0) &&
+       (iVar2 = ScriptableCl_IsScriptableMoverEntityState(&cent->nextState), iVar2 != 0)) {
+      iVar2 = ScriptableCl_IsScriptableMoverEntityState(&cent->nextState);
+      if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x10ca,ASSERT_TYPE_ASSERT,
                            "(ScriptableCl_IsScriptableMoverEntityState( &cent->nextState ))","%s");
       }
-      bVar2 = ScriptableCl_GetIndexForEntity(param_1,pcVar1,local_res10);
-      if (!bVar2) {
+      bVar1 = ScriptableCl_GetIndexForEntity(localClientNum,cent,local_res10);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x10cc,ASSERT_TYPE_ASSERT,
@@ -2545,10 +2557,11 @@ void __cdecl ScriptableCL_AssignAllMoverEntitiesMyChanges(LocalClientNum_t param
                            ,"%s");
       }
       ScriptableCl_SetLink
-                (param_1,local_res10[0],SCRIPTABLE_LINK_ENTITY,(int)(pcVar1->nextState).number);
+                (localClientNum,local_res10[0],SCRIPTABLE_LINK_ENTITY,(int)(cent->nextState).number)
+      ;
     }
-    uVar4 = uVar4 + 1;
-    if (0x7fd < uVar4) {
+    uVar3 = uVar3 + 1;
+    if (0x7fd < uVar3) {
       return;
     }
   }
@@ -2564,12 +2577,12 @@ void __cdecl ScriptableCL_AssignAllMoverEntitiesMyChanges(LocalClientNum_t param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_InitMyChanges(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_InitMyChanges(LocalClientNum_t localClientNum)
 
 {
   s_scriptableMyChanges = true;
-  ScriptableCl_Init(param_1);
-  ScriptableCL_AssignAllMoverEntitiesMyChanges(param_1);
+  ScriptableCl_Init(localClientNum);
+  ScriptableCL_AssignAllMoverEntitiesMyChanges(localClientNum);
   return;
 }
 
@@ -2595,32 +2608,33 @@ void __cdecl ScriptableCl_InitMyChanges(LocalClientNum_t param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_ShutdownInstancePart(LocalClientNum_t param_1,uint param_2,ScriptablePartDef *param_3)
+ScriptableCl_ShutdownInstancePart
+          (LocalClientNum_t localClientNum,uint scriptableIndex,ScriptablePartDef *partDef)
 
 {
   uint uVar1;
   undefined1 local_38 [48];
   
-  if (param_3 == (ScriptablePartDef *)0x0) {
+  if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x4d3,ASSERT_TYPE_ASSERT,"(partDef)","%s");
   }
   uVar1 = 0;
-  if (param_3->numChildParts != 0) {
+  if (partDef->numChildParts != 0) {
     do {
-      ScriptableCl_ShutdownInstancePart(param_1,param_2,param_3->childParts + uVar1);
+      ScriptableCl_ShutdownInstancePart(localClientNum,scriptableIndex,partDef->childParts + uVar1);
       uVar1 = uVar1 + 1;
-    } while (uVar1 < param_3->numChildParts);
+    } while (uVar1 < partDef->numChildParts);
   }
-  if (param_3->numStates != 0) {
-    local_38._0_4_ = ScriptableCl_LocalClientToContext(param_1);
+  if (partDef->numStates != 0) {
+    local_38._0_4_ = ScriptableCl_LocalClientToContext(localClientNum);
     local_38._8_8_ = &s_clCallbackTable;
     local_38._24_16_ = (undefined1  [16])0x0;
-    local_38._4_4_ = param_2;
-    local_38._16_8_ = param_3;
+    local_38._4_4_ = scriptableIndex;
+    local_38._16_8_ = partDef;
     ScriptableBg_ExitState((ScriptableEventParams *)local_38);
-    ScriptableCl_DestroyCollision(param_1,param_2);
+    ScriptableCl_DestroyCollision(localClientNum,scriptableIndex);
   }
   return;
 }
@@ -2658,7 +2672,8 @@ ScriptableCl_ShutdownInstancePart(LocalClientNum_t param_1,uint param_2,Scriptab
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_ShutdownInstance(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+ScriptableCl_ShutdownInstance(LocalClientNum_t localClientNum,uint scriptableIndex,bool clearCache)
 
 {
   short sVar1;
@@ -2674,18 +2689,18 @@ void __cdecl ScriptableCl_ShutdownInstance(LocalClientNum_t param_1,uint param_2
   ScriptableCollisionClientContext *pSVar10;
   uint uVar11;
   
-  pSVar6 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar6 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   pSVar2 = pSVar6->def;
   if (pSVar2 != (ScriptableDef *)0x0) {
     ScriptableCommon_AssertCountsInitialized();
-    if (param_2 < g_scriptableWorldCounts.runtimeInstanceCount) {
-      if (s_scriptableCl_reservedInstancesChangedBits[(int)param_1] == (uint *)0x0) {
+    if (scriptableIndex < g_scriptableWorldCounts.runtimeInstanceCount) {
+      if (s_scriptableCl_reservedInstancesChangedBits[(int)localClientNum] == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xead,ASSERT_TYPE_ASSERT,
                            "(s_scriptableCl_reservedInstancesChangedBits[localClientNum])","%s");
       }
-      if (s_scriptableCl_serverReservedInstancesChangedArraySize <= param_2 >> 5) {
+      if (s_scriptableCl_serverReservedInstancesChangedArraySize <= scriptableIndex >> 5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xeb0,ASSERT_TYPE_ASSERT,
@@ -2694,23 +2709,23 @@ void __cdecl ScriptableCl_ShutdownInstance(LocalClientNum_t param_1,uint param_2
                            "scriptableArrayIndex doesn\'t index s_scriptableCl_serverReservedInstancesChangedArraySize\n\t%i not in [0, %i)"
                           );
       }
-      s_scriptableCl_reservedInstancesChangedBits[(int)param_1][param_2 >> 5] =
-           s_scriptableCl_reservedInstancesChangedBits[(int)param_1][param_2 >> 5] &
-           ~(0x80000000U >> ((byte)param_2 & 0x1f));
+      s_scriptableCl_reservedInstancesChangedBits[(int)localClientNum][scriptableIndex >> 5] =
+           s_scriptableCl_reservedInstancesChangedBits[(int)localClientNum][scriptableIndex >> 5] &
+           ~(0x80000000U >> ((byte)scriptableIndex & 0x1f));
     }
     bVar3 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
     if (bVar3) {
-      iVar5 = ScriptableCl_GetLinkTypeEquals(param_1,param_2,SCRIPTABLE_LINK_ENTITY);
+      iVar5 = ScriptableCl_GetLinkTypeEquals(localClientNum,scriptableIndex,SCRIPTABLE_LINK_ENTITY);
       if (iVar5 != 0) {
-        pcVar7 = ScriptableCl_GetEntity(param_1,param_2);
+        pcVar7 = ScriptableCl_GetEntity(localClientNum,scriptableIndex);
         if (pcVar7 != (centity_t *)0x0) {
           sVar1 = (pcVar7->nextState).number;
-          pDVar8 = Com_GetClientDObj((int)sVar1,param_1);
+          pDVar8 = Com_GetClientDObj((int)sVar1,localClientNum);
           if (pDVar8 != (DObj *)0x0) {
             bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
             resetAllBits((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                           *)&pDVar8->hidePartBits);
-            this = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
+            this = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
             cVar4 = (**(code **)(*(longlong *)this + 0x48))(this,(int)sVar1);
             if (cVar4 != '\0') {
               cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
@@ -2744,12 +2759,12 @@ void __cdecl ScriptableCl_ShutdownInstance(LocalClientNum_t param_1,uint param_2
     uVar11 = 0;
     if (pSVar2->numParts != 0) {
       do {
-        ScriptableCl_ShutdownInstancePart(param_1,param_2,pSVar2->parts + uVar11);
+        ScriptableCl_ShutdownInstancePart(localClientNum,scriptableIndex,pSVar2->parts + uVar11);
         uVar11 = uVar11 + 1;
       } while (uVar11 < pSVar2->numParts);
     }
-    if (param_3) {
-      pSVar10 = ScriptableCl_GetInstanceCollisionContext(param_1,param_2);
+    if (clearCache) {
+      pSVar10 = ScriptableCl_GetInstanceCollisionContext(localClientNum,scriptableIndex);
       pSVar10->collisionActiveFlags = '\0';
       pSVar10->clipmapCModelIndex = 0xffffffff;
       pSVar10->model = (XModel *)0x0;
@@ -2779,83 +2794,83 @@ void __cdecl ScriptableCl_ShutdownInstance(LocalClientNum_t param_1,uint param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Shutdown(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_Shutdown(LocalClientNum_t localClientNum)
 
 {
-  ScriptableCompleteState *pSVar1;
-  HunkUser *pHVar2;
-  bool bVar3;
-  ScriptableLinkType SVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  uint uVar8;
+  ScriptableCompleteState *scriptableWorld;
+  HunkUser *user;
+  bool bVar1;
+  ScriptableLinkType SVar2;
+  uint entityIndex;
+  ulonglong uVar3;
+  uint scriptableIndex;
+  uint scriptableIndex_00;
   
-  uVar6 = (ulonglong)(int)param_1;
-  if (((uint)s_scriptableCLInitialized >> (param_1 & 0x1f) & 1) != 0) {
+  uVar3 = (ulonglong)(int)localClientNum;
+  if (((uint)s_scriptableCLInitialized >> (localClientNum & 0x1f) & 1) != 0) {
     ScriptableCommon_AssertCountsInitialized();
-    uVar7 = g_scriptableWorldCounts.runtimeInstanceCount;
-    ScriptableCl_GetChangeQueue(param_1);
+    scriptableIndex = g_scriptableWorldCounts.runtimeInstanceCount;
+    ScriptableCl_GetChangeQueue(localClientNum);
     Com_Printf(0x1d,
                "ScriptableCl_Shutdown. Reserved: %d. ChangeQueue: Read %zu, Write %zu, Start %zu.\n"
               );
-    uVar8 = 0;
-    if (uVar7 != 0) {
+    scriptableIndex_00 = 0;
+    if (scriptableIndex != 0) {
       do {
-        bVar3 = ScriptableCl_GetInstanceInUse(param_1,uVar8);
-        if (bVar3) {
-          SVar4 = ScriptableCl_GetLinkType(param_1,uVar8);
-          if (SVar4 != SCRIPTABLE_LINK_NONE) {
-            if (SVar4 == SCRIPTABLE_LINK_ENTITY) {
-              uVar5 = ScriptableCl_GetLinkObject(param_1,uVar8);
-              ScriptableCl_UnbindEntityReservedDef(param_1,uVar5);
+        bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex_00);
+        if (bVar1) {
+          SVar2 = ScriptableCl_GetLinkType(localClientNum,scriptableIndex_00);
+          if (SVar2 != SCRIPTABLE_LINK_NONE) {
+            if (SVar2 == SCRIPTABLE_LINK_ENTITY) {
+              entityIndex = ScriptableCl_GetLinkObject(localClientNum,scriptableIndex_00);
+              ScriptableCl_UnbindEntityReservedDef(localClientNum,entityIndex);
               goto LAB_14149b171;
             }
-            if (1 < (byte)(SVar4 - SCRIPTABLE_LINK_DYNENT)) {
+            if (1 < (byte)(SVar2 - SCRIPTABLE_LINK_DYNENT)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                  ,0x544,ASSERT_TYPE_ASSERT,"",
                                  "Unhandled link type, shutdown process must be implemented");
             }
           }
-          ScriptableCL_UnbindStandaloneReservedIndex(param_1,uVar8);
+          ScriptableCL_UnbindStandaloneReservedIndex(localClientNum,scriptableIndex_00);
         }
 LAB_14149b171:
-        ScriptableCl_ClearLink(param_1,uVar8);
-        bVar3 = ScriptableCl_GetInstanceInUse(param_1,uVar8);
-        if (bVar3) {
+        ScriptableCl_ClearLink(localClientNum,scriptableIndex_00);
+        bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex_00);
+        if (bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x54b,ASSERT_TYPE_ASSERT,
                              "( !ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ) )"
                              ,"Scriptable Instance %i was not unbound before it was unlinked");
         }
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < uVar7);
+        scriptableIndex_00 = scriptableIndex_00 + 1;
+      } while (scriptableIndex_00 < scriptableIndex);
     }
     ScriptableCommon_AssertCountsInitialized();
-    if (uVar7 < g_scriptableWorldCounts.totalInstanceCount) {
+    if (scriptableIndex < g_scriptableWorldCounts.totalInstanceCount) {
       do {
-        ScriptableCl_ShutdownInstance(param_1,uVar7,true);
-        ScriptableCl_ClearLink(param_1,uVar7);
-        uVar7 = uVar7 + 1;
+        ScriptableCl_ShutdownInstance(localClientNum,scriptableIndex,true);
+        ScriptableCl_ClearLink(localClientNum,scriptableIndex);
+        scriptableIndex = scriptableIndex + 1;
         ScriptableCommon_AssertCountsInitialized();
-      } while (uVar7 < g_scriptableWorldCounts.totalInstanceCount);
+      } while (scriptableIndex < g_scriptableWorldCounts.totalInstanceCount);
     }
-    if (1 < uVar6) {
+    if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
       __report_rangecheckfailure();
     }
-    pSVar1 = s_scriptableCl_worldCurrent[uVar6];
-    s_scriptableCl_spWorldUseCache[uVar6] = false;
-    ScriptableCl_ResetFullWorld(pSVar1,&g_scriptableCl_replicatedLimits);
-    bVar3 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-    if (!bVar3) {
+    scriptableWorld = s_scriptableCl_worldCurrent[uVar3];
+    s_scriptableCl_spWorldUseCache[uVar3] = false;
+    ScriptableCl_ResetFullWorld(scriptableWorld,&g_scriptableCl_replicatedLimits);
+    bVar1 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
+    if (!bVar1) {
       ScriptableCl_ResetFullWorld
-                (s_scriptableCl_spWorldCached[uVar6],&g_scriptableCl_replicatedLimits);
+                (s_scriptableCl_spWorldCached[uVar3],&g_scriptableCl_replicatedLimits);
     }
-    ScriptableCl_ResetPartTracking(param_1);
-    if (LOCAL_CLIENT_1 < param_1) {
+    ScriptableCl_ResetPartTracking(localClientNum);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x3da,ASSERT_TYPE_ASSERT,
@@ -2864,8 +2879,8 @@ LAB_14149b171:
                          "localClientNum doesn\'t index s_scriptableClLootTable\n\t%i not in [0, %i)"
                         );
     }
-    s_scriptableClLootTable[uVar6] = (BG_SpawnGroup_Loot_Table *)0x0;
-    if (LOCAL_CLIENT_1 < param_1) {
+    s_scriptableClLootTable[uVar3] = (BG_SpawnGroup_Loot_Table *)0x0;
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x3de,ASSERT_TYPE_ASSERT,
@@ -2874,12 +2889,12 @@ LAB_14149b171:
                          "localClientNum doesn\'t index s_scriptableClLootCount\n\t%i not in [0, %i)"
                         );
     }
-    pHVar2 = s_ScriptableClRuntimeHunk[uVar6];
-    s_scriptableCLInitialized = s_scriptableCLInitialized & ~(1 << (param_1 & 0x1f));
-    s_scriptableClLootCount[uVar6] = 0;
-    g_scriptableClReservedPartRuntimes[uVar6] = (ScriptablePartRuntime *)0x0;
-    g_scriptableClReservedPartRuntimeCount[uVar6] = 0;
-    Mem_HunkUser_Reset(pHVar2);
+    user = s_ScriptableClRuntimeHunk[uVar3];
+    s_scriptableCLInitialized = s_scriptableCLInitialized & ~(1 << (localClientNum & 0x1f));
+    s_scriptableClLootCount[uVar3] = 0;
+    g_scriptableClReservedPartRuntimes[uVar3] = (ScriptablePartRuntime *)0x0;
+    g_scriptableClReservedPartRuntimeCount[uVar3] = 0;
+    Mem_HunkUser_Reset(user);
   }
   return;
 }
@@ -2890,43 +2905,43 @@ LAB_14149b171:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_IsInitialized(LocalClientNum_t param_1)
+bool __cdecl ScriptableCl_IsInitialized(LocalClientNum_t localClientNum)
 
 {
-  return ((uint)s_scriptableCLInitialized >> (param_1 & 0x1f) & 1) != 0;
+  return ((uint)s_scriptableCLInitialized >> (localClientNum & 0x1f) & 1) != 0;
 }
 
 
 // 14148E5C0  ScriptableClSP_ArchiveSpWorld  (scriptable/scriptable_client.cpp:1388)
 
-void __cdecl ScriptableClSP_ArchiveSpWorld(MemoryFile *param_1,ScriptableCompleteState *param_2)
+void __cdecl ScriptableClSP_ArchiveSpWorld(MemoryFile *memFile,ScriptableCompleteState *world)
 
 {
-  if (param_2 == (ScriptableCompleteState *)0x0) {
+  if (world == (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x56d,ASSERT_TYPE_ASSERT,"(world)","%s");
   }
-  if (param_2->replicatedInstances == (ScriptableReplicatedInstance *)0x0) {
+  if (world->replicatedInstances == (ScriptableReplicatedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x56e,ASSERT_TYPE_ASSERT,"(world->replicatedInstances)","%s");
   }
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18d,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
+  if (memFile->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18e,
                        ASSERT_TYPE_ASSERT,"(memFile->archiveProc)","%s");
   }
-  (*param_1->archiveProc)(param_1,4,&param_2->replicatedInstanceCount);
+  (*memFile->archiveProc)(memFile,4,&world->replicatedInstanceCount);
   ScriptableCommon_ArchiveReplicatedInstances
-            (param_1,&g_scriptableCl_replicatedLimits,param_2->replicatedInstances);
+            (memFile,&g_scriptableCl_replicatedLimits,world->replicatedInstances);
   ScriptableCommon_ArchivePartWorldstate
-            (param_1,&g_scriptableCl_replicatedLimits,&param_2->partWorldState);
+            (memFile,&g_scriptableCl_replicatedLimits,&world->partWorldState);
   return;
 }
 
@@ -2982,7 +2997,7 @@ void __cdecl ScriptableClSP_ArchiveSpWorld(MemoryFile *param_1,ScriptableComplet
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
+void __cdecl ScriptableClSP_ArchiveState(MemoryFile *memFile)
 
 {
   XCompositeModelDef *pXVar1;
@@ -3003,13 +3018,13 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
   ulonglong uVar15;
   XAssetHeader *this_00;
   vec3_t *pvVar16;
-  uint uVar17;
-  XAssetHeader XVar18;
-  uint uVar19;
-  longlong lVar20;
-  ulonglong uVar21;
-  XAssetHeader XVar22;
-  float fVar23;
+  uint scriptableIndex;
+  XAssetHeader XVar17;
+  uint uVar18;
+  longlong lVar19;
+  ulonglong uVar20;
+  XAssetHeader XVar21;
+  float fVar22;
   uint local_res8 [2];
   undefined1 local_res10 [8];
   undefined1 local_res18 [8];
@@ -3038,7 +3053,7 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
   undefined8 local_58;
   
   local_58 = 0xfffffffffffffffe;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x57f,ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -3078,62 +3093,62 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
                        0x588,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_spWorldCached[localClientNum] != nullptr)","%s");
   }
-  bVar5 = MemFile_IsWriting(param_1);
+  bVar5 = MemFile_IsWriting(memFile);
   if (bVar5) {
     local_res8[0] = CONCAT31(local_res8[0]._1_3_,2);
-    MemFile_WriteData(param_1,1,local_res8);
+    MemFile_WriteData(memFile,1,local_res8);
     local_res8[0] = g_scriptableCl_fixedWorldMap.partCount;
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     local_res8[0] = g_scriptableCl_fixedWorldMap.indicesCount;
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     local_res8[0] = s_scriptableCl_reverseFixedWorldMapCount;
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     local_res8[0] = s_scriptableCl_reverseReservedWorldMapCount;
-    MemFile_WriteData(param_1,4,local_res8);
-    MemFile_WriteData(param_1,(ulonglong)g_scriptableCl_fixedWorldMap.indicesCount << 2,
+    MemFile_WriteData(memFile,4,local_res8);
+    MemFile_WriteData(memFile,(ulonglong)g_scriptableCl_fixedWorldMap.indicesCount << 2,
                       g_scriptableCl_fixedWorldMap.indices);
-    MemFile_WriteData(param_1,(ulonglong)s_scriptableCl_reverseFixedWorldMapCount << 2,
+    MemFile_WriteData(memFile,(ulonglong)s_scriptableCl_reverseFixedWorldMapCount << 2,
                       s_scriptableCl_reverseFixedWorldMap);
-    MemFile_WriteData(param_1,(ulonglong)s_scriptableCl_reverseReservedWorldMapCount << 2,
+    MemFile_WriteData(memFile,(ulonglong)s_scriptableCl_reverseReservedWorldMapCount << 2,
                       s_scriptableCl_reverseReservedWorldMap[0]);
-    ScriptableCommon_ArchiveReplicatedLimits(param_1,&g_scriptableCl_replicatedLimits);
-    ScriptableClSP_ArchiveSpWorld(param_1,s_scriptableCl_worldCurrent[0]);
-    ScriptableClSP_ArchiveSpWorld(param_1,s_scriptableCl_spWorldCached[0]);
+    ScriptableCommon_ArchiveReplicatedLimits(memFile,&g_scriptableCl_replicatedLimits);
+    ScriptableClSP_ArchiveSpWorld(memFile,s_scriptableCl_worldCurrent[0]);
+    ScriptableClSP_ArchiveSpWorld(memFile,s_scriptableCl_spWorldCached[0]);
     local_res8[0] = g_ScriptableClRuntimePartStatesCount;
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     if (g_ScriptableClRuntimePartStatesCount != 0) {
-      MemFile_WriteData(param_1,(ulonglong)g_ScriptableClRuntimePartStatesCount << 3,
+      MemFile_WriteData(memFile,(ulonglong)g_ScriptableClRuntimePartStatesCount << 3,
                         g_ScriptableClRuntimePartStates[0]);
     }
     local_res8[0] = g_scriptableClReservedPartRuntimeCount[0];
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     local_res8[0] = g_scriptableClReservedPartRuntimeFreeHead[0];
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     if (g_scriptableClReservedPartRuntimeCount[0] != 0) {
-      MemFile_WriteData(param_1,(ulonglong)g_scriptableClReservedPartRuntimeCount[0] << 3,
+      MemFile_WriteData(memFile,(ulonglong)g_scriptableClReservedPartRuntimeCount[0] << 3,
                         g_scriptableClReservedPartRuntimes[0]);
     }
-    MemFile_WriteData(param_1,0x2000,g_scriptableClEntityLinkMap);
-    MemFile_WriteData(param_1,0x100,g_scriptableClEntityLinkBound);
+    MemFile_WriteData(memFile,0x2000,g_scriptableClEntityLinkMap);
+    MemFile_WriteData(memFile,0x100,g_scriptableClEntityLinkBound);
     local_res8[0] =
          CONCAT22(local_res8[0]._2_2_,((cm.mapEnts)->scriptableMapEnts).reservedDynents[0].freeHead)
     ;
-    MemFile_WriteData(param_1,2,local_res8);
-    MemFile_WriteData(param_1,0x100,s_scriptableCl_serverChangedEntitiesBits);
-    MemFile_WriteData(param_1,0x100,s_scriptableCl_updateNeededEntitiesBits);
+    MemFile_WriteData(memFile,2,local_res8);
+    MemFile_WriteData(memFile,0x100,s_scriptableCl_serverChangedEntitiesBits);
+    MemFile_WriteData(memFile,0x100,s_scriptableCl_updateNeededEntitiesBits);
     bVar5 = Com_GameMode_SupportsFeature(SCRIPTABLE_PARENT_ENTITIES);
     if (bVar5) {
       pSVar8 = ScriptableCl_GetStandaloneEntityParentData(LOCAL_CLIENT_0);
-      MemFile_WriteData(param_1,0x3000,pSVar8);
+      MemFile_WriteData(memFile,0x3000,pSVar8);
     }
     ScriptableCommon_AssertCountsInitialized();
-    uVar19 = g_scriptableWorldCounts.totalInstanceCount;
-    uVar17 = 0;
+    uVar18 = g_scriptableWorldCounts.totalInstanceCount;
+    scriptableIndex = 0;
     if (g_scriptableWorldCounts.totalInstanceCount != 0) {
-      lVar20 = 0;
+      lVar19 = 0;
       do {
         ScriptableCommon_AssertCountsInitialized();
-        if (g_scriptableWorldCounts.totalInstanceCount <= uVar17) {
+        if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
           ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -3150,10 +3165,10 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
                              "(g_scriptableCl_instanceContexts[localClientNum])","%s");
         }
         this = (ScriptableInstanceContextSecure *)
-               ((g_scriptableCl_instanceContexts[0]->commonContext).padding + lVar20 + -0x61);
+               ((g_scriptableCl_instanceContexts[0]->commonContext).padding + lVar19 + -0x61);
         ScriptableCommon_AssertCountsInitialized();
         pSVar3 = g_scriptableCl_instanceContexts[0];
-        if (g_scriptableWorldCounts.totalInstanceCount <= uVar17) {
+        if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
           ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -3171,85 +3186,85 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
         }
         if (this->def == (ScriptableDef *)0x0) {
           local_res8[0] = (uint)local_res8[0]._1_3_ << 8;
-          MemFile_WriteData(param_1,1,local_res8);
+          MemFile_WriteData(memFile,1,local_res8);
         }
         else {
           local_res8[0] = CONCAT31(local_res8[0]._1_3_,1);
-          MemFile_WriteData(param_1,1,local_res8);
-          MemFile_WriteCString(param_1,this->def->name);
+          MemFile_WriteData(memFile,1,local_res8);
+          MemFile_WriteCString(memFile,this->def->name);
         }
-        ScriptableInstanceContextSecure::GetOrigin(this,uVar17,&local_80);
-        MemFile_WriteData(param_1,0xc,&local_80);
-        MemFile_WriteData(param_1,0xc,&this->angles);
+        ScriptableInstanceContextSecure::GetOrigin(this,scriptableIndex,&local_80);
+        MemFile_WriteData(memFile,0xc,&local_80);
+        MemFile_WriteData(memFile,0xc,&this->angles);
         local_res8[0] = this->linkedObjectIndex;
-        MemFile_WriteData(param_1,4,local_res8);
+        MemFile_WriteData(memFile,4,local_res8);
         local_res8[0]._0_1_ = this->linkedObjectType;
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         local_res8[0]._0_1_ = this->initializationCount;
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         local_res8[0]._0_1_ = this->needsInitialization;
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         local_res8[0]._0_1_ = this->needsShutdown;
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         local_res8[0]._0_1_ = this->isInitialized;
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         local_res8[0]._0_1_ = this->dataType == SCRIPTABLE_DATA_TYPE_XCOMPOSITEMODEL;
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         pXVar1 = (this->data).compositeModel;
         local_res8[0] = CONCAT31(local_res8[0]._1_3_,pXVar1 != (XCompositeModelDef *)0x0);
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         if (pXVar1 != (XCompositeModelDef *)0x0) {
-          MemFile_WriteCString(param_1,pXVar1->name);
+          MemFile_WriteCString(memFile,pXVar1->name);
         }
         local_res8[0] = CONCAT31(local_res8[0]._1_3_,(byte)this->field_0x3c >> 6) & 0xffffff01;
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         local_res8[0]._0_1_ = this->dynamicSimulation;
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         local_res8[0]._0_1_ = this->activateModelPhysics;
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         bVar5 = Com_GameMode_SupportsFeature(SCRIPTABLE_PARENT_ENTITIES);
         if (bVar5) {
           local_res8[0] = CONCAT31(local_res8[0]._1_3_,(byte)this->field_0x3c >> 5) & 0xffffff01;
-          MemFile_WriteData(param_1,1,local_res8);
+          MemFile_WriteData(memFile,1,local_res8);
         }
         local_res8[0] = this->reservedStateListHeader;
-        MemFile_WriteData(param_1,4,local_res8);
+        MemFile_WriteData(memFile,4,local_res8);
         local_res8[0] = CONCAT22(local_res8[0]._2_2_,this->eventStreamBufferSize);
-        MemFile_WriteData(param_1,2,local_res8);
+        MemFile_WriteData(memFile,2,local_res8);
         if (this->eventStreamBufferSize != 0) {
-          MemFile_WriteData(param_1,(ulonglong)this->eventStreamBufferSize,this->eventStreamBuffer);
+          MemFile_WriteData(memFile,(ulonglong)this->eventStreamBufferSize,this->eventStreamBuffer);
         }
         local_res8[0] =
              CONCAT31(local_res8[0]._1_3_,
                       *(undefined1 *)
-                       ((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar20 + -0x52));
-        MemFile_WriteData(param_1,1,local_res8);
-        if (*(char *)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar20 + -0x52) != '\0') {
-          local_res8[0] = *(uint *)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar20 + -0x51);
-          MemFile_WriteData(param_1,4,local_res8);
+                       ((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar19 + -0x52));
+        MemFile_WriteData(memFile,1,local_res8);
+        if (*(char *)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar19 + -0x52) != '\0') {
+          local_res8[0] = *(uint *)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar19 + -0x51);
+          MemFile_WriteData(memFile,4,local_res8);
           local_res8[0]._0_1_ =
-               *(undefined1 *)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar20 + -0x55);
-          MemFile_WriteData(param_1,1,local_res8);
+               *(undefined1 *)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar19 + -0x55);
+          MemFile_WriteData(memFile,1,local_res8);
           local_res8[0]._0_1_ =
-               *(undefined1 *)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar20 + -0x54);
-          MemFile_WriteData(param_1,1,local_res8);
+               *(undefined1 *)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar19 + -0x54);
+          MemFile_WriteData(memFile,1,local_res8);
           local_res8[0]._0_1_ =
-               *(undefined1 *)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar20 + -0x53);
-          MemFile_WriteData(param_1,1,local_res8);
-          puVar2 = *(undefined8 **)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar20 + -0x49);
+               *(undefined1 *)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar19 + -0x53);
+          MemFile_WriteData(memFile,1,local_res8);
+          puVar2 = *(undefined8 **)((longlong)(&pSVar3->commonContext + 1) + 0x61 + lVar19 + -0x49);
           local_res8[0] = CONCAT31(local_res8[0]._1_3_,puVar2 != (undefined8 *)0x0);
-          MemFile_WriteData(param_1,1,local_res8);
+          MemFile_WriteData(memFile,1,local_res8);
           if (puVar2 != (undefined8 *)0x0) {
-            MemFile_WriteCString(param_1,(char *)*puVar2);
+            MemFile_WriteCString(memFile,(char *)*puVar2);
           }
         }
-        uVar17 = uVar17 + 1;
-        lVar20 = lVar20 + 0x98;
-      } while (uVar17 < uVar19);
+        scriptableIndex = scriptableIndex + 1;
+        lVar19 = lVar19 + 0x98;
+      } while (scriptableIndex < uVar18);
     }
   }
   else {
-    MemFile_ReadData(param_1,1,local_res8);
+    MemFile_ReadData(memFile,1,local_res8);
     if ((ScriptableLinkType)local_res8[0] != '\x02') {
       if (((ScriptableLinkType)local_res8[0] == '\x01') &&
          (GVar6 = Com_GameMode_GetActiveGameMode(), GVar6 == SP)) {
@@ -3261,68 +3276,68 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14406a4f0);
       }
     }
-    MemFile_ReadData(param_1,4,local_res8);
+    MemFile_ReadData(memFile,4,local_res8);
     g_scriptableCl_fixedWorldMap.partCount = local_res8[0];
-    MemFile_ReadData(param_1,4,local_res8);
-    uVar21 = (ulonglong)local_res8[0];
+    MemFile_ReadData(memFile,4,local_res8);
+    uVar20 = (ulonglong)local_res8[0];
     if (g_scriptableCl_fixedWorldMap.indicesCount != local_res8[0]) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14406a550);
     }
-    MemFile_ReadData(param_1,4,local_res8);
+    MemFile_ReadData(memFile,4,local_res8);
     uVar14 = (ulonglong)local_res8[0];
     if (local_res8[0] != s_scriptableCl_reverseFixedWorldMapCount) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14406a600);
     }
-    MemFile_ReadData(param_1,4,local_res8);
+    MemFile_ReadData(memFile,4,local_res8);
     uVar15 = (ulonglong)local_res8[0];
     if (local_res8[0] != s_scriptableCl_reverseReservedWorldMapCount) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14406a6b0);
     }
-    MemFile_ReadData(param_1,uVar21 << 2,g_scriptableCl_fixedWorldMap.indices);
-    MemFile_ReadData(param_1,uVar14 << 2,s_scriptableCl_reverseFixedWorldMap);
-    MemFile_ReadData(param_1,uVar15 << 2,s_scriptableCl_reverseReservedWorldMap[0]);
-    ScriptableCommon_ArchiveReplicatedLimits(param_1,&g_scriptableCl_replicatedLimits);
-    ScriptableClSP_ArchiveSpWorld(param_1,s_scriptableCl_worldCurrent[0]);
-    ScriptableClSP_ArchiveSpWorld(param_1,s_scriptableCl_spWorldCached[0]);
-    MemFile_ReadData(param_1,4,local_res8);
+    MemFile_ReadData(memFile,uVar20 << 2,g_scriptableCl_fixedWorldMap.indices);
+    MemFile_ReadData(memFile,uVar14 << 2,s_scriptableCl_reverseFixedWorldMap);
+    MemFile_ReadData(memFile,uVar15 << 2,s_scriptableCl_reverseReservedWorldMap[0]);
+    ScriptableCommon_ArchiveReplicatedLimits(memFile,&g_scriptableCl_replicatedLimits);
+    ScriptableClSP_ArchiveSpWorld(memFile,s_scriptableCl_worldCurrent[0]);
+    ScriptableClSP_ArchiveSpWorld(memFile,s_scriptableCl_spWorldCached[0]);
+    MemFile_ReadData(memFile,4,local_res8);
     if (local_res8[0] != g_ScriptableClRuntimePartStatesCount) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14406a760);
     }
     if (g_ScriptableClRuntimePartStatesCount != 0) {
-      MemFile_ReadData(param_1,(ulonglong)g_ScriptableClRuntimePartStatesCount << 3,
+      MemFile_ReadData(memFile,(ulonglong)g_ScriptableClRuntimePartStatesCount << 3,
                        g_ScriptableClRuntimePartStates[0]);
     }
-    MemFile_ReadData(param_1,4,local_res8);
+    MemFile_ReadData(memFile,4,local_res8);
     if (local_res8[0] != g_scriptableClReservedPartRuntimeCount[0]) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14406a800);
     }
-    MemFile_ReadData(param_1,4,local_res8);
+    MemFile_ReadData(memFile,4,local_res8);
     g_scriptableClReservedPartRuntimeFreeHead[0] = local_res8[0];
     if (g_scriptableClReservedPartRuntimeCount[0] != 0) {
-      MemFile_ReadData(param_1,(ulonglong)g_scriptableClReservedPartRuntimeCount[0] << 3,
+      MemFile_ReadData(memFile,(ulonglong)g_scriptableClReservedPartRuntimeCount[0] << 3,
                        g_scriptableClReservedPartRuntimes[0]);
     }
-    MemFile_ReadData(param_1,0x2000,g_scriptableClEntityLinkMap);
-    MemFile_ReadData(param_1,0x100,g_scriptableClEntityLinkBound);
-    MemFile_ReadData(param_1,2,local_res8);
+    MemFile_ReadData(memFile,0x2000,g_scriptableClEntityLinkMap);
+    MemFile_ReadData(memFile,0x100,g_scriptableClEntityLinkBound);
+    MemFile_ReadData(memFile,2,local_res8);
     ((cm.mapEnts)->scriptableMapEnts).reservedDynents[0].freeHead = (short)local_res8[0];
-    MemFile_ReadData(param_1,0x100,s_scriptableCl_serverChangedEntitiesBits);
-    MemFile_ReadData(param_1,0x100,s_scriptableCl_updateNeededEntitiesBits);
+    MemFile_ReadData(memFile,0x100,s_scriptableCl_serverChangedEntitiesBits);
+    MemFile_ReadData(memFile,0x100,s_scriptableCl_updateNeededEntitiesBits);
     bVar5 = Com_GameMode_SupportsFeature(SCRIPTABLE_PARENT_ENTITIES);
     if (bVar5) {
       pSVar8 = ScriptableCl_GetStandaloneEntityParentData(LOCAL_CLIENT_0);
-      MemFile_ReadData(param_1,0x3000,pSVar8);
+      MemFile_ReadData(memFile,0x3000,pSVar8);
     }
     ScriptableCommon_AssertCountsInitialized();
     local_64 = g_scriptableWorldCounts.totalInstanceCount;
-    XVar18.physicsLibrary = (PhysicsLibrary *)0x0;
-    XVar10.physicsLibrary = XVar18.physicsLibrary;
-    XVar22.physicsLibrary = XVar18.physicsLibrary;
+    XVar17.physicsLibrary = (PhysicsLibrary *)0x0;
+    XVar10.physicsLibrary = XVar17.physicsLibrary;
+    XVar21.physicsLibrary = XVar17.physicsLibrary;
     if (g_scriptableWorldCounts.totalInstanceCount != 0) {
       do {
         ScriptableCommon_AssertCountsInitialized();
-        uVar19 = XVar10._0_4_;
-        if (g_scriptableWorldCounts.totalInstanceCount <= uVar19) {
+        uVar18 = XVar10._0_4_;
+        if (g_scriptableWorldCounts.totalInstanceCount <= uVar18) {
           ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -3340,9 +3355,9 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
         }
         this_00 = (XAssetHeader *)
                   ((g_scriptableCl_instanceContexts[0]->commonContext).padding +
-                  (longlong)((longlong)&XVar22.physicsLibrary[-5].havokData + 7));
+                  (longlong)((longlong)&XVar21.physicsLibrary[-5].havokData + 7));
         ScriptableCommon_AssertCountsInitialized();
-        if (g_scriptableWorldCounts.totalInstanceCount <= uVar19) {
+        if (g_scriptableWorldCounts.totalInstanceCount <= uVar18) {
           ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -3359,41 +3374,41 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
                              "(g_scriptableCl_instanceContexts[localClientNum])","%s");
         }
         local_60 = g_scriptableCl_instanceContexts[0];
-        MemFile_ReadData(param_1,1,local_res8);
+        MemFile_ReadData(memFile,1,local_res8);
         if ((ScriptableLinkType)local_res8[0] == '\0') {
           this_00->physicsLibrary = (PhysicsLibrary *)0x0;
-          XVar10.physicsLibrary = XVar18.physicsLibrary;
+          XVar10.physicsLibrary = XVar17.physicsLibrary;
         }
         else {
-          pcVar9 = MemFile_ReadCString(param_1);
+          pcVar9 = MemFile_ReadCString(memFile);
           XVar10 = DB_FindXAssetHeader(ASSET_TYPE_SCRIPTABLE,pcVar9,0);
           *this_00 = XVar10;
         }
-        local_80.v[0] = MemFile_ReadFloat(param_1);
-        local_80.v[1] = MemFile_ReadFloat(param_1);
-        local_80.v[2] = MemFile_ReadFloat(param_1);
+        local_80.v[0] = MemFile_ReadFloat(memFile);
+        local_80.v[1] = MemFile_ReadFloat(memFile);
+        local_80.v[2] = MemFile_ReadFloat(memFile);
         ScriptableInstanceContextSecure::SetOrigin
-                  ((ScriptableInstanceContextSecure *)this_00,uVar19,&local_80);
-        fVar23 = MemFile_ReadFloat(param_1);
-        *(float *)((longlong)this_00 + 0x2c) = fVar23;
-        fVar23 = MemFile_ReadFloat(param_1);
-        *(float *)(this_00 + 6) = fVar23;
-        fVar23 = MemFile_ReadFloat(param_1);
-        *(float *)((longlong)this_00 + 0x34) = fVar23;
-        MemFile_ReadData(param_1,4,&local_70);
+                  ((ScriptableInstanceContextSecure *)this_00,uVar18,&local_80);
+        fVar22 = MemFile_ReadFloat(memFile);
+        *(float *)((longlong)this_00 + 0x2c) = fVar22;
+        fVar22 = MemFile_ReadFloat(memFile);
+        *(float *)(this_00 + 6) = fVar22;
+        fVar22 = MemFile_ReadFloat(memFile);
+        *(float *)((longlong)this_00 + 0x34) = fVar22;
+        MemFile_ReadData(memFile,4,&local_70);
         *(undefined4 *)(this_00 + 8) = local_70;
-        MemFile_ReadData(param_1,1,local_res10);
+        MemFile_ReadData(memFile,1,local_res10);
         *(undefined1 *)((longlong)this_00 + 0x5f) = local_res10[0];
-        MemFile_ReadData(param_1,1,local_res18);
+        MemFile_ReadData(memFile,1,local_res18);
         *(undefined1 *)(this_00 + 0xc) = local_res18[0];
-        MemFile_ReadData(param_1,1,local_res20);
+        MemFile_ReadData(memFile,1,local_res20);
         *(byte *)((longlong)this_00 + 0x3c) = *(byte *)((longlong)this_00 + 0x3c) & 0xfe;
         *(byte *)((longlong)this_00 + 0x3c) =
              *(byte *)((longlong)this_00 + 0x3c) | local_res20[0] & 1;
-        MemFile_ReadData(param_1,1,&local_98);
+        MemFile_ReadData(memFile,1,&local_98);
         *(byte *)((longlong)this_00 + 0x3c) =
              (local_98 & 1) * '\x02' | *(byte *)((longlong)this_00 + 0x3c) & 0xf9;
-        MemFile_ReadData(param_1,1,&local_97);
+        MemFile_ReadData(memFile,1,&local_97);
         cVar4 = local_97;
         if (local_97 != '\0') {
           if (XVar10.physicsLibrary == (PhysicsLibrary *)0x0) {
@@ -3407,7 +3422,7 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
                                ,0x6a4,ASSERT_TYPE_ASSERT,"(r_context.initializationCount > 0)","%s")
             ;
           }
-          iVar7 = ScriptableCl_IsLinked(LOCAL_CLIENT_0,uVar19);
+          iVar7 = ScriptableCl_IsLinked(LOCAL_CLIENT_0,uVar18);
           if (iVar7 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
@@ -3440,20 +3455,20 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
           if ((*(byte *)((longlong)this_00 + 0x3c) & 1) == 0) {
             if ((*(byte *)((longlong)this_00 + 0x3c) & 2) != 0) {
               ScriptableCl_MarkClientUpdateRequired
-                        (LOCAL_CLIENT_0,uVar19,SCRIPTABLE_UPDATE_SHUTDOWN);
+                        (LOCAL_CLIENT_0,uVar18,SCRIPTABLE_UPDATE_SHUTDOWN);
             }
           }
           else {
-            ScriptableCl_MarkClientUpdateRequired(LOCAL_CLIENT_0,uVar19,SCRIPTABLE_UPDATE_INIT);
+            ScriptableCl_MarkClientUpdateRequired(LOCAL_CLIENT_0,uVar18,SCRIPTABLE_UPDATE_INIT);
           }
         }
         this_00[10].physicsLibrary = (PhysicsLibrary *)0x0;
         *(undefined1 *)((longlong)this_00 + 0x59) = 0;
-        MemFile_ReadData(param_1,1,&local_96);
+        MemFile_ReadData(memFile,1,&local_96);
         if (local_96 == '\0') {
-          MemFile_ReadData(param_1,1,&local_94);
+          MemFile_ReadData(memFile,1,&local_94);
           if (local_94 != '\0') {
-            pcVar9 = MemFile_ReadCString(param_1);
+            pcVar9 = MemFile_ReadCString(memFile);
             XVar11 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar9,0);
             if (XVar11.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3465,9 +3480,9 @@ void __cdecl ScriptableClSP_ArchiveState(MemoryFile *param_1)
           }
         }
         else {
-          MemFile_ReadData(param_1,1,&local_95);
+          MemFile_ReadData(memFile,1,&local_95);
           if (local_95 != '\0') {
-            pcVar9 = MemFile_ReadCString(param_1);
+            pcVar9 = MemFile_ReadCString(memFile);
             XVar11 = DB_FindXAssetHeader(ASSET_TYPE_XCOMPOSITEMODEL,pcVar9,0);
             if (XVar11.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3479,19 +3494,19 @@ LAB_14148f75a:
             this_00[10] = XVar11;
           }
         }
-        MemFile_ReadData(param_1,1,&local_93);
+        MemFile_ReadData(memFile,1,&local_93);
         *(byte *)((longlong)this_00 + 0x3c) =
              *(byte *)((longlong)this_00 + 0x3c) ^
              (local_93 << 6 ^ *(byte *)((longlong)this_00 + 0x3c)) & 0x40;
-        MemFile_ReadData(param_1,1,&local_92);
+        MemFile_ReadData(memFile,1,&local_92);
         *(byte *)((longlong)this_00 + 0x3c) =
              local_92 << 7 | *(byte *)((longlong)this_00 + 0x3c) & 0x7f;
-        MemFile_ReadData(param_1,1,&local_91);
+        MemFile_ReadData(memFile,1,&local_91);
         *(byte *)((longlong)this_00 + 0x3d) = *(byte *)((longlong)this_00 + 0x3d) & 0xfe;
         *(byte *)((longlong)this_00 + 0x3d) = *(byte *)((longlong)this_00 + 0x3d) | local_91 & 1;
         bVar5 = Com_GameMode_SupportsFeature(SCRIPTABLE_PARENT_ENTITIES);
         if (bVar5) {
-          MemFile_ReadData(param_1,1,&local_90);
+          MemFile_ReadData(memFile,1,&local_90);
           *(byte *)((longlong)this_00 + 0x3c) =
                *(byte *)((longlong)this_00 + 0x3c) ^
                (local_90 << 5 ^ *(byte *)((longlong)this_00 + 0x3c)) & 0x20;
@@ -3499,7 +3514,7 @@ LAB_14148f75a:
         else {
           *(byte *)((longlong)this_00 + 0x3c) = *(byte *)((longlong)this_00 + 0x3c) & 0xdf;
         }
-        MemFile_ReadData(param_1,4,&local_6c);
+        MemFile_ReadData(memFile,4,&local_6c);
         *(undefined4 *)((longlong)this_00 + 0x44) = local_6c;
         if (XVar10.physicsLibrary == (PhysicsLibrary *)0x0) {
           uVar13 = 0;
@@ -3507,14 +3522,14 @@ LAB_14148f75a:
         else {
           uVar13 = (XVar10.scriptable)->eventStreamSizeRequiredClient;
         }
-        MemFile_ReadData(param_1,2,local_88);
+        MemFile_ReadData(memFile,2,local_88);
         if (uVar13 != local_88[0]) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14406aa80);
         }
         *(ushort *)((longlong)this_00 + 0x3e) = uVar13;
         if ((uVar13 != 0) &&
            (ScriptableCommon_AssertCountsInitialized(),
-           uVar19 < g_scriptableWorldCounts.runtimeInstanceCount)) {
+           uVar18 < g_scriptableWorldCounts.runtimeInstanceCount)) {
           if (*(char *)((longlong)this_00 + 0x5f) == '\x01') {
             bVar5 = BG_IsCharacterEntityIndex(*(int *)(this_00 + 8));
           }
@@ -3537,41 +3552,41 @@ LAB_14148f75a:
           }
         }
         if (*(ushort *)((longlong)this_00 + 0x3e) != 0) {
-          MemFile_ReadData(param_1,(ulonglong)*(ushort *)((longlong)this_00 + 0x3e),this_00[9].data)
+          MemFile_ReadData(memFile,(ulonglong)*(ushort *)((longlong)this_00 + 0x3e),this_00[9].data)
           ;
         }
-        MemFile_ReadData(param_1,1,&local_8f);
+        MemFile_ReadData(memFile,1,&local_8f);
         pSVar3 = local_60;
-        (&(local_60->collisionContext).collisionActiveFlags)[(longlong)XVar22.physicsLibrary] =
+        (&(local_60->collisionContext).collisionActiveFlags)[(longlong)XVar21.physicsLibrary] =
              local_8f;
         *(undefined8 *)
          ((longlong)&(local_60->collisionContext).scriptableCollisionPredictive +
-         (longlong)XVar22.physicsLibrary) = 0xffffffffffffffff;
+         (longlong)XVar21.physicsLibrary) = 0xffffffffffffffff;
         *(undefined4 *)
          ((longlong)&(local_60->collisionContext).scriptableCollisionDetail +
-         (longlong)XVar22.physicsLibrary) = 0xffffffff;
+         (longlong)XVar21.physicsLibrary) = 0xffffffff;
         if (local_8f != '\0') {
-          MemFile_ReadData(param_1,4,&local_68);
+          MemFile_ReadData(memFile,4,&local_68);
           *(undefined4 *)
            ((longlong)&(pSVar3->collisionContext).clipmapCModelIndex +
-           (longlong)XVar22.physicsLibrary) = local_68;
-          MemFile_ReadData(param_1,1,&local_8e);
-          (&(pSVar3->collisionContext).neverMoves)[(longlong)XVar22.physicsLibrary] = local_8e;
-          MemFile_ReadData(param_1,1,&local_8d);
-          (&(pSVar3->collisionContext).canPush)[(longlong)XVar22.physicsLibrary] = local_8d;
-          MemFile_ReadData(param_1,1,&local_8c);
-          (&(pSVar3->collisionContext).canTouch)[(longlong)XVar22.physicsLibrary] = local_8c;
-          MemFile_ReadData(param_1,1,local_8b);
+           (longlong)XVar21.physicsLibrary) = local_68;
+          MemFile_ReadData(memFile,1,&local_8e);
+          (&(pSVar3->collisionContext).neverMoves)[(longlong)XVar21.physicsLibrary] = local_8e;
+          MemFile_ReadData(memFile,1,&local_8d);
+          (&(pSVar3->collisionContext).canPush)[(longlong)XVar21.physicsLibrary] = local_8d;
+          MemFile_ReadData(memFile,1,&local_8c);
+          (&(pSVar3->collisionContext).canTouch)[(longlong)XVar21.physicsLibrary] = local_8c;
+          MemFile_ReadData(memFile,1,local_8b);
           if (local_8b[0] == '\0') {
             *(undefined8 *)
-             ((longlong)&(pSVar3->collisionContext).model + (longlong)XVar22.physicsLibrary) = 0;
+             ((longlong)&(pSVar3->collisionContext).model + (longlong)XVar21.physicsLibrary) = 0;
 LAB_14148fa49:
             if (0xfffffffd <
                 *(uint *)((longlong)&(pSVar3->collisionContext).clipmapCModelIndex +
-                         (longlong)XVar22.physicsLibrary)) goto LAB_14148fa5b;
+                         (longlong)XVar21.physicsLibrary)) goto LAB_14148fa5b;
           }
           else {
-            pcVar9 = MemFile_ReadCString(param_1);
+            pcVar9 = MemFile_ReadCString(memFile);
             XVar10 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar9,0);
             if (XVar10.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3579,23 +3594,23 @@ LAB_14148fa49:
                                  ,0x731,ASSERT_TYPE_ASSERT,"(collisionModel)","%s");
             }
             *(XAssetHeader *)
-             ((longlong)&(pSVar3->collisionContext).model + (longlong)XVar22.physicsLibrary) =
+             ((longlong)&(pSVar3->collisionContext).model + (longlong)XVar21.physicsLibrary) =
                  XVar10;
             if (XVar10.physicsLibrary == (PhysicsLibrary *)0x0) goto LAB_14148fa49;
           }
-          ScriptableCl_CreateCollisionFromArchive(LOCAL_CLIENT_0,uVar19);
+          ScriptableCl_CreateCollisionFromArchive(LOCAL_CLIENT_0,uVar18);
         }
 LAB_14148fa5b:
-        XVar10._0_4_ = uVar19 + 1;
+        XVar10._0_4_ = uVar18 + 1;
         XVar10._4_4_ = 0;
-        XVar22.physicsLibrary =
+        XVar21.physicsLibrary =
              (PhysicsLibrary *)
-             ((longlong)&((XVar22.physicsDebugData)->pmoveSampleBounds).halfSize + 4);
+             ((longlong)&((XVar21.physicsDebugData)->pmoveSampleBounds).halfSize + 4);
       } while (XVar10._0_4_ < local_64);
     }
   }
   pvVar16 = &local_80;
-  for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
+  for (lVar19 = 0xc; lVar19 != 0; lVar19 = lVar19 + -1) {
     *(undefined1 *)pvVar16 = 0;
     pvVar16 = (vec3_t *)((longlong)&(pvVar16->_s_1).x + 1);
   }
@@ -3607,10 +3622,11 @@ LAB_14148fa5b:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_BeginFrame(LocalClientNum_t param_1,int param_2,bool param_3)
+void __cdecl
+ScriptableCl_BeginFrame(LocalClientNum_t localClientNum,int serverTime,bool killCamTransition)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x748,ASSERT_TYPE_ASSERT,
@@ -3619,8 +3635,8 @@ void __cdecl ScriptableCl_BeginFrame(LocalClientNum_t param_1,int param_2,bool p
                        "localClientNum doesn\'t index g_scriptableFrame_serverTime\n\t%i not in [0, %i)"
                       );
   }
-  g_scriptableFrame_serverTime[(int)param_1] = param_2;
-  g_scriptableFrameKillCamTransition[(int)param_1] = param_3;
+  g_scriptableFrame_serverTime[(int)localClientNum] = serverTime;
+  g_scriptableFrameKillCamTransition[(int)localClientNum] = killCamTransition;
   return;
 }
 
@@ -3655,25 +3671,25 @@ ScriptableEventCallbackTable * __cdecl ScriptableCl_GetCallbackTable(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ScriptablePartWorldState * __cdecl ScriptableCl_GetPartWorldState(LocalClientNum_t param_1)
+ScriptablePartWorldState * __cdecl ScriptableCl_GetPartWorldState(LocalClientNum_t localClientNum)
 
 {
-  if (s_scriptableCl_spWorldUseCache[(int)param_1] == false) {
-    if (s_scriptableCl_worldCurrent[(int)param_1] == (ScriptableCompleteState *)0x0) {
+  if (s_scriptableCl_spWorldUseCache[(int)localClientNum] == false) {
+    if (s_scriptableCl_worldCurrent[(int)localClientNum] == (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x774,ASSERT_TYPE_ASSERT,
                          "(s_scriptableCl_worldCurrent[localClientNum] != nullptr)","%s");
     }
-    return &s_scriptableCl_worldCurrent[(int)param_1]->partWorldState;
+    return &s_scriptableCl_worldCurrent[(int)localClientNum]->partWorldState;
   }
-  if (s_scriptableCl_spWorldCached[(int)param_1] == (ScriptableCompleteState *)0x0) {
+  if (s_scriptableCl_spWorldCached[(int)localClientNum] == (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x76f,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_spWorldCached[localClientNum] != nullptr)","%s");
   }
-  return &s_scriptableCl_spWorldCached[(int)param_1]->partWorldState;
+  return &s_scriptableCl_spWorldCached[(int)localClientNum]->partWorldState;
 }
 
 
@@ -3699,29 +3715,29 @@ ScriptablePartWorldState * __cdecl ScriptableCl_GetPartWorldState(LocalClientNum
 
 void __cdecl
 ScriptableCl_InitEventParams
-          (LocalClientNum_t param_1,ScriptableEventParams *param_2,uint param_3,
-          ScriptablePartDef *param_4)
+          (LocalClientNum_t localClientNum,ScriptableEventParams *outParams,uint scriptableIndex,
+          ScriptablePartDef *partDef)
 
 {
   ScriptableContext SVar1;
   
-  if (param_2 == (ScriptableEventParams *)0x0) {
+  if (outParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x77f,ASSERT_TYPE_ASSERT,"(outParams)","%s");
   }
-  if (param_4 == (ScriptablePartDef *)0x0) {
+  if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x780,ASSERT_TYPE_ASSERT,"(partDef)","%s");
   }
-  SVar1 = ScriptableCl_LocalClientToContext(param_1);
-  param_2->context = SVar1;
-  param_2->callbacks = &s_clCallbackTable;
-  param_2->scriptableIndex = param_3;
-  param_2->partDef = param_4;
-  param_2->damageEvent = (ScriptableDamageEvent *)0x0;
-  param_2->teamEvent = (ScriptableTeamEvent *)0x0;
+  SVar1 = ScriptableCl_LocalClientToContext(localClientNum);
+  outParams->context = SVar1;
+  outParams->callbacks = &s_clCallbackTable;
+  outParams->scriptableIndex = scriptableIndex;
+  outParams->partDef = partDef;
+  outParams->damageEvent = (ScriptableDamageEvent *)0x0;
+  outParams->teamEvent = (ScriptableTeamEvent *)0x0;
   return;
 }
 
@@ -3748,58 +3764,59 @@ ScriptableCl_InitEventParams
 
 void __cdecl
 ScriptableCl_UpdateServerControlledState
-          (LocalClientNum_t param_1,uint param_2,ScriptablePartDef *param_3,uint param_4,
-          ScriptablePartWorldGroupState *param_5,bool param_6)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,ScriptablePartDef *partDef,
+          uint partStateIndex,ScriptablePartWorldGroupState *partWorldState,bool forceStateChange)
 
 {
   ScriptablePartData SVar1;
   bool bVar2;
   ScriptableLinkType SVar3;
   ScriptablePartRuntime *pSVar4;
-  uint uVar5;
+  uint newState;
   undefined1 local_48 [48];
   
-  bVar2 = ScriptableCl_GetInstanceInUse(param_1,param_2);
+  bVar2 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x794,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  if (param_5 == (ScriptablePartWorldGroupState *)0x0) {
+  if (partWorldState == (ScriptablePartWorldGroupState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x795,ASSERT_TYPE_ASSERT,"(partWorldState)","%s");
   }
-  pSVar4 = ScriptableCl_GetPartRuntime(param_1,param_2,param_3);
+  pSVar4 = ScriptableCl_GetPartRuntime(localClientNum,scriptableIndex,partDef);
   if (pSVar4 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x798,ASSERT_TYPE_ASSERT,"(partRuntime)","%s");
   }
-  SVar1.field0_0x0 = (ScriptablePartData_u_0)param_5->partData[param_4].field0_0x0.data;
-  uVar5 = (byte)SVar1.field0_0x0 & 0x7f;
-  if ((pSVar4->stateId != uVar5) || ((param_6 && ((char)SVar1.field0_0x0 < '\0')))) {
-    if (uVar5 < param_3->numStates) {
+  SVar1.field0_0x0 =
+       (ScriptablePartData_u_0)partWorldState->partData[partStateIndex].field0_0x0.data;
+  newState = (byte)SVar1.field0_0x0 & 0x7f;
+  if ((pSVar4->stateId != newState) || ((forceStateChange && ((char)SVar1.field0_0x0 < '\0')))) {
+    if (newState < partDef->numStates) {
       Sys_ProfBeginNamedEvent(0xff44ccff,"ScriptableCl_UpdateServerControlledState");
       CG_EntityWorkers_EnterCriticalSection_LegacyOnly();
-      local_48._0_4_ = ScriptableCl_LocalClientToContext(param_1);
+      local_48._0_4_ = ScriptableCl_LocalClientToContext(localClientNum);
       local_48._8_8_ = &s_clCallbackTable;
       local_48._24_16_ = (undefined1  [16])0x0;
-      local_48._4_4_ = param_2;
-      local_48._16_8_ = param_3;
+      local_48._4_4_ = scriptableIndex;
+      local_48._16_8_ = partDef;
       ScriptableBg_ExecutePartChange
-                ((ScriptableEventParams *)local_48,uVar5,(bool)((byte)SVar1.field0_0x0 >> 7));
+                ((ScriptableEventParams *)local_48,newState,(bool)((byte)SVar1.field0_0x0 >> 7));
       CG_EntityWorkers_LeaveCriticalSection_LegacyOnly();
       Sys_ProfEndNamedEvent();
     }
     else {
-      ScriptableCl_GetLinkObject(param_1,param_2);
-      SVar3 = ScriptableCl_GetLinkType(param_1,param_2);
+      ScriptableCl_GetLinkObject(localClientNum,scriptableIndex);
+      SVar3 = ScriptableCl_GetLinkType(localClientNum,scriptableIndex);
       if (SVar3 == SCRIPTABLE_LINK_ENTITY) {
-        ScriptableCl_GetEntity(param_1,param_2);
+        ScriptableCl_GetEntity(localClientNum,scriptableIndex);
       }
-      ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+      ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
       Com_PrintWarning(0x1d,
                        "Scriptable is searching for state %i in a part who\'s state count is %i. Def is %s.  EType is %i.  LinkedObject is %i\n"
                       );
@@ -3829,27 +3846,28 @@ ScriptableCl_UpdateServerControlledState
 
 void __cdecl
 ScriptableCl_UpdateSharedPart
-          (LocalClientNum_t param_1,uint param_2,uint param_3,ScriptablePartDef *param_4,
-          ScriptablePartWorldGroupState *param_5,uint param_6,bool param_7)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,uint worldIndex,
+          ScriptablePartDef *partDef,ScriptablePartWorldGroupState *partWorldState,
+          uint scriptableFirstPartIndex,bool forceStateChange)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_5 == (ScriptablePartWorldGroupState *)0x0) {
+  if (partWorldState == (ScriptablePartWorldGroupState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x7c2,ASSERT_TYPE_ASSERT,"(partWorldState)","%s");
   }
-  bVar1 = ScriptableCl_GetInstanceInUse(param_1,param_2);
+  bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x7c3,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  uVar2 = param_4->serverControlledFlatId + param_6;
-  if (g_scriptableCl_replicatedLimits.partWorldLimits[param_3] <= uVar2) {
+  uVar2 = partDef->serverControlledFlatId + scriptableFirstPartIndex;
+  if (g_scriptableCl_replicatedLimits.partWorldLimits[worldIndex] <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x7ca,ASSERT_TYPE_ASSERT,
@@ -3858,16 +3876,18 @@ ScriptableCl_UpdateSharedPart
                        "partWorldIndex doesn\'t index g_scriptableCl_replicatedLimits.partWorldLimits[worldIndex]\n\t%i not in [0, %i)"
                       );
   }
-  ScriptableCl_UpdateServerControlledState(param_1,param_2,param_4,uVar2,param_5,param_7);
+  ScriptableCl_UpdateServerControlledState
+            (localClientNum,scriptableIndex,partDef,uVar2,partWorldState,forceStateChange);
   uVar2 = 0;
-  if (param_4->numChildParts != 0) {
+  if (partDef->numChildParts != 0) {
     do {
-      if ((param_4->childParts[uVar2].flags & 4) != 0) {
+      if ((partDef->childParts[uVar2].flags & 4) != 0) {
         ScriptableCl_UpdateSharedPart
-                  (param_1,param_2,param_3,param_4->childParts + uVar2,param_5,param_6,param_7);
+                  (localClientNum,scriptableIndex,worldIndex,partDef->childParts + uVar2,
+                   partWorldState,scriptableFirstPartIndex,forceStateChange);
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_4->numChildParts);
+    } while (uVar2 < partDef->numChildParts);
   }
   return;
 }
@@ -3879,12 +3899,13 @@ ScriptableCl_UpdateSharedPart
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-ScriptableCl_IsInReserveWorldMap(LocalClientNum_t param_1,ScriptableReplicatedInstance *param_2)
+ScriptableCl_IsInReserveWorldMap
+          (LocalClientNum_t localClientNum,ScriptableReplicatedInstance *rpInstance)
 
 {
   uint uVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x801,ASSERT_TYPE_ASSERT,
@@ -3893,14 +3914,14 @@ ScriptableCl_IsInReserveWorldMap(LocalClientNum_t param_1,ScriptableReplicatedIn
                        "localClientNum doesn\'t index s_scriptableCl_reverseReservedWorldMap\n\t%i not in [0, %i)"
                       );
   }
-  if (s_scriptableCl_reverseReservedWorldMap[(int)param_1] == (uint *)0x0) {
+  if (s_scriptableCl_reverseReservedWorldMap[(int)localClientNum] == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x802,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_reverseReservedWorldMap[localClientNum] != nullptr)","%s");
   }
-  uVar1 = param_2->partIndex;
-  if (uVar1 < param_2->partCount + uVar1) {
+  uVar1 = rpInstance->partIndex;
+  if (uVar1 < rpInstance->partCount + uVar1) {
     do {
       if (s_scriptableCl_reverseReservedWorldMapCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3911,11 +3932,11 @@ ScriptableCl_IsInReserveWorldMap(LocalClientNum_t param_1,ScriptableReplicatedIn
                            "partIndex doesn\'t index s_scriptableCl_reverseReservedWorldMapCount\n\t%i not in [0, %i)"
                           );
       }
-      if (s_scriptableCl_reverseReservedWorldMap[(int)param_1][uVar1] != 0xffffffff) {
+      if (s_scriptableCl_reverseReservedWorldMap[(int)localClientNum][uVar1] != 0xffffffff) {
         return true;
       }
       uVar1 = uVar1 + 1;
-    } while (uVar1 < (uint)param_2->partCount + param_2->partIndex);
+    } while (uVar1 < (uint)rpInstance->partCount + rpInstance->partIndex);
   }
   return false;
 }
@@ -3923,7 +3944,7 @@ ScriptableCl_IsInReserveWorldMap(LocalClientNum_t param_1,ScriptableReplicatedIn
 
 // 141497F60  ScriptableCl_InterlockedBitSetTo  (scriptable/scriptable_client.cpp:2068)
 
-void __cdecl ScriptableCl_InterlockedBitSetTo(bitarray<2048> *param_1,uint param_2,bool param_3)
+void __cdecl ScriptableCl_InterlockedBitSetTo(bitarray<2048> *entityBits,uint entityNum,bool set)
 
 {
   undefined8 uVar1;
@@ -3940,7 +3961,7 @@ void __cdecl ScriptableCl_InterlockedBitSetTo(bitarray<2048> *param_1,uint param
   
   lVar10 = 2;
   lVar9 = 2;
-  puVar6 = param_1->array;
+  puVar6 = entityBits->array;
   puVar7 = local_108;
   do {
     uVar3 = *(undefined8 *)(puVar6 + 2);
@@ -3975,39 +3996,39 @@ void __cdecl ScriptableCl_InterlockedBitSetTo(bitarray<2048> *param_1,uint param
     puVar6 = puVar6 + 0x20;
     puVar7 = puVar7 + 0x10;
   } while (lVar9 != 0);
-  if (0x3f < param_2 >> 5) {
+  if (0x3f < entityNum >> 5) {
     puVar7 = local_108;
     do {
-      uVar3 = *(undefined8 *)((longlong)param_1 + 8);
-      uVar4 = *(undefined8 *)((longlong)param_1 + 0x10);
-      uVar5 = *(undefined8 *)((longlong)param_1 + 0x18);
-      uVar1 = *(undefined8 *)((longlong)param_1 + 0x70);
-      uVar2 = *(undefined8 *)((longlong)param_1 + 0x78);
-      *puVar7 = *(undefined8 *)param_1;
+      uVar3 = *(undefined8 *)((longlong)entityBits + 8);
+      uVar4 = *(undefined8 *)((longlong)entityBits + 0x10);
+      uVar5 = *(undefined8 *)((longlong)entityBits + 0x18);
+      uVar1 = *(undefined8 *)((longlong)entityBits + 0x70);
+      uVar2 = *(undefined8 *)((longlong)entityBits + 0x78);
+      *puVar7 = *(undefined8 *)entityBits;
       puVar7[1] = uVar3;
       puVar7[2] = uVar4;
       puVar7[3] = uVar5;
-      uVar3 = *(undefined8 *)((longlong)param_1 + 0x28);
-      uVar4 = *(undefined8 *)((longlong)param_1 + 0x30);
-      uVar5 = *(undefined8 *)((longlong)param_1 + 0x38);
-      puVar7[4] = *(undefined8 *)((longlong)param_1 + 0x20);
+      uVar3 = *(undefined8 *)((longlong)entityBits + 0x28);
+      uVar4 = *(undefined8 *)((longlong)entityBits + 0x30);
+      uVar5 = *(undefined8 *)((longlong)entityBits + 0x38);
+      puVar7[4] = *(undefined8 *)((longlong)entityBits + 0x20);
       puVar7[5] = uVar3;
       puVar7[6] = uVar4;
       puVar7[7] = uVar5;
-      uVar3 = *(undefined8 *)((longlong)param_1 + 0x48);
-      uVar4 = *(undefined8 *)((longlong)param_1 + 0x50);
-      uVar5 = *(undefined8 *)((longlong)param_1 + 0x58);
-      puVar7[8] = *(undefined8 *)((longlong)param_1 + 0x40);
+      uVar3 = *(undefined8 *)((longlong)entityBits + 0x48);
+      uVar4 = *(undefined8 *)((longlong)entityBits + 0x50);
+      uVar5 = *(undefined8 *)((longlong)entityBits + 0x58);
+      puVar7[8] = *(undefined8 *)((longlong)entityBits + 0x40);
       puVar7[9] = uVar3;
       puVar7[10] = uVar4;
       puVar7[0xb] = uVar5;
-      uVar3 = *(undefined8 *)((longlong)param_1 + 0x68);
-      puVar7[0xc] = *(undefined8 *)((longlong)param_1 + 0x60);
+      uVar3 = *(undefined8 *)((longlong)entityBits + 0x68);
+      puVar7[0xc] = *(undefined8 *)((longlong)entityBits + 0x60);
       puVar7[0xd] = uVar3;
       puVar7[0xe] = uVar1;
       puVar7[0xf] = uVar2;
       lVar10 = lVar10 + -1;
-      param_1 = (bitarray<2048> *)((longlong)param_1 + 0x80);
+      entityBits = (bitarray<2048> *)((longlong)entityBits + 0x80);
       puVar7 = puVar7 + 0x10;
     } while (lVar10 != 0);
                     /* WARNING: Subroutine does not return */
@@ -4016,9 +4037,9 @@ void __cdecl ScriptableCl_InterlockedBitSetTo(bitarray<2048> *param_1,uint param
                        "(unsigned)( entityNum >> 5 ) < (unsigned)( entityBits.WORD_COUNT )",
                        "entityNum >> 5 doesn\'t index entityBits.WORD_COUNT\n\t%i not in [0, %i)");
   }
-  uVar8 = 0x80000000 >> ((byte)param_2 & 0x1f);
-  puVar6 = param_1->array + (param_2 >> 5);
-  if (param_3) {
+  uVar8 = 0x80000000 >> ((byte)entityNum & 0x1f);
+  puVar6 = entityBits->array + (entityNum >> 5);
+  if (set) {
     if (((ulonglong)puVar6 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -4049,25 +4070,26 @@ void __cdecl ScriptableCl_InterlockedBitSetTo(bitarray<2048> *param_1,uint param
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 ScriptableReplicatedInstance * __cdecl
-ScriptableCl_GetReplicatedInstance(LocalClientNum_t param_1,uint param_2)
+ScriptableCl_GetReplicatedInstance(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   ScriptableReplicatedInstance *pSVar1;
   ScriptableCompleteState *pSVar2;
   
-  if (s_scriptableCl_spWorldUseCache[(int)param_1] == false) {
-    pSVar2 = s_scriptableCl_worldCurrent[(int)param_1];
+  if (s_scriptableCl_spWorldUseCache[(int)localClientNum] == false) {
+    pSVar2 = s_scriptableCl_worldCurrent[(int)localClientNum];
   }
   else {
-    pSVar2 = s_scriptableCl_spWorldCached[(int)param_1];
+    pSVar2 = s_scriptableCl_spWorldCached[(int)localClientNum];
   }
   if (pSVar2 == (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x764,ASSERT_TYPE_ASSERT,"(curWorld)","%s");
   }
-  if ((pSVar2->replicatedInstanceCount <= param_2) ||
-     (pSVar1 = pSVar2->replicatedInstances + param_2, pSVar1->instanceIndex == 0xffffffff)) {
+  if ((pSVar2->replicatedInstanceCount <= scriptableIndex) ||
+     (pSVar1 = pSVar2->replicatedInstances + scriptableIndex, pSVar1->instanceIndex == 0xffffffff))
+  {
     pSVar1 = (ScriptableReplicatedInstance *)0x0;
   }
   return pSVar1;
@@ -4092,12 +4114,14 @@ ScriptableCl_GetReplicatedInstance(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Update_AssertInitializedScriptable(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_Update_AssertInitializedScriptable
+          (LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   ScriptableInstanceContextSecure *pSVar1;
   
-  pSVar1 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar1 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (!pSVar1->isInitialized) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -4149,43 +4173,45 @@ void __cdecl ScriptableCl_Update_AssertInitializedScriptable(LocalClientNum_t pa
 
 void __cdecl
 ScriptableCl_Update_RestoreDynEntModel
-          (LocalClientNum_t param_1,uint param_2,ScriptableInstanceContextSecure *param_3)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,
+          ScriptableInstanceContextSecure *r_context)
 
 {
   ScriptableLinkType SVar1;
-  uint uVar2;
-  DynEntityDef *pDVar3;
-  DynEntityClient *pDVar4;
+  uint dynEntId;
+  DynEntityDef *pDVar2;
+  DynEntityClient *pDVar3;
   
-  SVar1 = ScriptableCl_GetLinkType(param_1,param_2);
+  SVar1 = ScriptableCl_GetLinkType(localClientNum,scriptableIndex);
   if (SVar1 != SCRIPTABLE_LINK_DYNENT) {
-    ScriptableCl_GetLinkType(param_1,param_2);
+    ScriptableCl_GetLinkType(localClientNum,scriptableIndex);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x84c,ASSERT_TYPE_ASSERT,
                        "( ScriptableCl_GetLinkType( localClientNum, scriptableIndex ) ) == ( SCRIPTABLE_LINK_DYNENT )"
                        ,"%s == %s\n\t%u, %u");
   }
-  uVar2 = ScriptableCl_GetLinkObject(param_1,param_2);
-  pDVar3 = DynEnt_GetDef(uVar2,DYNENT_BASIS_MODEL);
-  if (pDVar3 == (DynEntityDef *)0x0) {
+  dynEntId = ScriptableCl_GetLinkObject(localClientNum,scriptableIndex);
+  pDVar2 = DynEnt_GetDef(dynEntId,DYNENT_BASIS_MODEL);
+  if (pDVar2 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x14e,
                        ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  if (pDVar3->clientId[(int)param_1] == 0xffff) {
+  if (pDVar2->clientId[(int)localClientNum] == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x14f,
                        ASSERT_TYPE_ASSERT,"(dynEntDef->clientId[localClientNum] != 0xFFFF)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x142,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (g_dynEntClientEntsAllocCount[(int)param_1][0] <= pDVar3->clientId[(int)param_1]) {
+  if (g_dynEntClientEntsAllocCount[(int)localClientNum][0] <= pDVar2->clientId[(int)localClientNum])
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x144,
                        ASSERT_TYPE_ASSERT,
@@ -4194,39 +4220,39 @@ ScriptableCl_Update_RestoreDynEntModel
                        "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                       );
   }
-  if (g_dynEntClientLists[(int)param_1][0] == (DynEntityClient *)0x0) {
+  if (g_dynEntClientLists[(int)localClientNum][0] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x145,
                        ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])","%s");
   }
-  pDVar4 = g_dynEntClientLists[(int)param_1][0] + pDVar3->clientId[(int)param_1];
-  if (pDVar4 == (DynEntityClient *)0x0) {
+  pDVar3 = g_dynEntClientLists[(int)localClientNum][0] + pDVar2->clientId[(int)localClientNum];
+  if (pDVar3 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x850,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
   }
-  if (param_3->dataType == SCRIPTABLE_DATA_TYPE_XCOMPOSITEMODEL) {
+  if (r_context->dataType == SCRIPTABLE_DATA_TYPE_XCOMPOSITEMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x851,ASSERT_TYPE_ASSERT,
                        "(r_context.dataType != SCRIPTABLE_DATA_TYPE_XCOMPOSITEMODEL)",
                        "%s\n\tComposite model not supported for SCRIPTABLE_LINK_DYNENT");
   }
-  if (pDVar4->activeModel == (XModel *)0x0) {
-    if ((param_3->dataType == SCRIPTABLE_DATA_TYPE_XMODEL) &&
-       ((param_3->data).compositeModel != (XCompositeModelDef *)0x0)) {
-      ScriptableCl_UpdateModel(param_1,param_2,param_3->activateModelPhysics);
+  if (pDVar3->activeModel == (XModel *)0x0) {
+    if ((r_context->dataType == SCRIPTABLE_DATA_TYPE_XMODEL) &&
+       ((r_context->data).compositeModel != (XCompositeModelDef *)0x0)) {
+      ScriptableCl_UpdateModel(localClientNum,scriptableIndex,r_context->activateModelPhysics);
     }
   }
   else {
-    if (param_3->dataType != SCRIPTABLE_DATA_TYPE_XMODEL) {
+    if (r_context->dataType != SCRIPTABLE_DATA_TYPE_XMODEL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x85e,ASSERT_TYPE_ASSERT,
                          "( r_context.dataType ) == ( SCRIPTABLE_DATA_TYPE_XMODEL )",
                          "%s == %s\n\t%u, %u");
     }
-    if ((XModel *)(param_3->data).compositeModel != pDVar4->activeModel) {
+    if ((XModel *)(r_context->data).compositeModel != pDVar3->activeModel) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x85f,ASSERT_TYPE_ASSERT,
@@ -4257,7 +4283,7 @@ ScriptableCl_Update_RestoreDynEntModel
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Update_InitInstance(LocalClientNum_t param_1,uint param_2)
+void __cdecl ScriptableCl_Update_InitInstance(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   ScriptableDef *pSVar1;
@@ -4266,14 +4292,14 @@ void __cdecl ScriptableCl_Update_InitInstance(LocalClientNum_t param_1,uint para
   ScriptableCollisionClientContext *pSVar4;
   uint uVar5;
   
-  pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   pSVar1 = pSVar3->def;
   if (pSVar1 == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x87f,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (!pSVar3->needsInitialization) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -4288,11 +4314,11 @@ void __cdecl ScriptableCl_Update_InitInstance(LocalClientNum_t param_1,uint para
     uVar5 = 0;
     if (pSVar1->numParts != 0) {
       do {
-        ScriptableCl_InitInstancePart(param_1,param_2,pSVar1->parts + uVar5);
+        ScriptableCl_InitInstancePart(localClientNum,scriptableIndex,pSVar1->parts + uVar5);
         uVar5 = uVar5 + 1;
       } while (uVar5 < pSVar1->numParts);
     }
-    if (param_1 == LOCAL_CLIENT_0) {
+    if (localClientNum == LOCAL_CLIENT_0) {
       Scriptable_Analytics_AddScriptableCount(Scriptable_Analytics_Zone_C_Clipmap,1);
       Scriptable_Analytics_AddPartCount(Scriptable_Analytics_Zone_C_Clipmap,pSVar1->numParts);
       Scriptable_Analytics_AddRuntimeMemoryCount
@@ -4300,20 +4326,21 @@ void __cdecl ScriptableCl_Update_InitInstance(LocalClientNum_t param_1,uint para
     }
   }
   else {
-    SVar2 = ScriptableCl_GetLinkType(param_1,param_2);
+    SVar2 = ScriptableCl_GetLinkType(localClientNum,scriptableIndex);
     if (SVar2 == SCRIPTABLE_LINK_DYNENT) {
-      ScriptableCl_Update_RestoreDynEntModel(param_1,param_2,pSVar3);
+      ScriptableCl_Update_RestoreDynEntModel(localClientNum,scriptableIndex,pSVar3);
     }
-    pSVar4 = ScriptableCl_GetInstanceCollisionContext(param_1,param_2);
+    pSVar4 = ScriptableCl_GetInstanceCollisionContext(localClientNum,scriptableIndex);
     if ((pSVar4->collisionActiveFlags & 0x20) != 0) {
       ScriptableCl_CreateCollision
-                (param_1,param_2,(ScriptableEventCollisionDef *)0x0,pSVar4->clipmapCModelIndex,
-                 pSVar4->neverMoves,pSVar4->canPush,pSVar4->canTouch,pSVar4->model);
+                (localClientNum,scriptableIndex,(ScriptableEventCollisionDef *)0x0,
+                 pSVar4->clipmapCModelIndex,pSVar4->neverMoves,pSVar4->canPush,pSVar4->canTouch,
+                 pSVar4->model);
     }
     uVar5 = 0;
     if (pSVar1->numParts != 0) {
       do {
-        ScriptableCl_ReenterInstancePart(param_1,param_2,pSVar1->parts + uVar5);
+        ScriptableCl_ReenterInstancePart(localClientNum,scriptableIndex,pSVar1->parts + uVar5);
         uVar5 = uVar5 + 1;
       } while (uVar5 < pSVar1->numParts);
     }
@@ -4322,7 +4349,7 @@ void __cdecl ScriptableCl_Update_InitInstance(LocalClientNum_t param_1,uint para
   pSVar3->isInitialized = true;
   pSVar3->initializationCount = '\x01';
   if ((((uint)pSVar1->flags >> 2 & 1) != 0) && (((uint)pSVar1->flags >> 0xd & 1) != 0)) {
-    ScriptableCl_UpdateSharedInstanceStates(param_1,param_2);
+    ScriptableCl_UpdateSharedInstanceStates(localClientNum,scriptableIndex);
   }
   return;
 }
@@ -4337,14 +4364,15 @@ void __cdecl ScriptableCl_Update_InitInstance(LocalClientNum_t param_1,uint para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 uint __cdecl
-ScriptableCl_GetScriptableInstanceFirstPartWorldIndex(LocalClientNum_t param_1,uint param_2)
+ScriptableCl_GetScriptableInstanceFirstPartWorldIndex
+          (LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   ScriptableReplicatedInstance *pSVar1;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (param_2 < g_scriptableWorldCounts.runtimeInstanceCount) {
-    pSVar1 = ScriptableCl_GetReplicatedInstance(param_1,param_2);
+  if (scriptableIndex < g_scriptableWorldCounts.runtimeInstanceCount) {
+    pSVar1 = ScriptableCl_GetReplicatedInstance(localClientNum,scriptableIndex);
     if (pSVar1 == (ScriptableReplicatedInstance *)0x0) {
       return 0xffffffff;
     }
@@ -4355,7 +4383,7 @@ ScriptableCl_GetScriptableInstanceFirstPartWorldIndex(LocalClientNum_t param_1,u
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x8e2,ASSERT_TYPE_ASSERT,"(g_scriptableCl_fixedWorldMap.indices)","%s");
   }
-  if (g_scriptableCl_fixedWorldMap.indicesCount <= param_2) {
+  if (g_scriptableCl_fixedWorldMap.indicesCount <= scriptableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x8e3,ASSERT_TYPE_ASSERT,
@@ -4364,7 +4392,7 @@ ScriptableCl_GetScriptableInstanceFirstPartWorldIndex(LocalClientNum_t param_1,u
                        "scriptableIndex doesn\'t index g_scriptableCl_fixedWorldMap.indicesCount\n\t%i not in [0, %i)"
                       );
   }
-  return g_scriptableCl_fixedWorldMap.indices[param_2];
+  return g_scriptableCl_fixedWorldMap.indices[scriptableIndex];
 }
 
 
@@ -4375,12 +4403,12 @@ ScriptableCl_GetScriptableInstanceFirstPartWorldIndex(LocalClientNum_t param_1,u
 
 uchar __cdecl
 ScriptableCl_GetScriptableInstanceFirstPartWorldState
-          (LocalClientNum_t param_1,uint param_2,uint param_3)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,uint scriptableFirstPartIndex)
 
 {
   ScriptablePartWorldState *pSVar1;
   
-  pSVar1 = ScriptableCl_GetPartWorldState(param_1);
+  pSVar1 = ScriptableCl_GetPartWorldState(localClientNum);
   if (pSVar1 == (ScriptablePartWorldState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -4388,8 +4416,9 @@ ScriptableCl_GetScriptableInstanceFirstPartWorldState
   }
   ScriptableCommon_AssertCountsInitialized();
   if (*(uint *)((longlong)g_scriptableCl_replicatedLimits.partWorldLimits +
-               (ulonglong)(-(uint)(param_2 < g_scriptableWorldCounts.runtimeInstanceCount) & 4)) <=
-      param_3) {
+               (ulonglong)
+               (-(uint)(scriptableIndex < g_scriptableWorldCounts.runtimeInstanceCount) & 4)) <=
+      scriptableFirstPartIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x8f0,ASSERT_TYPE_ASSERT,
@@ -4398,11 +4427,12 @@ ScriptableCl_GetScriptableInstanceFirstPartWorldState
                        "scriptableFirstPartIndex doesn\'t index g_scriptableCl_replicatedLimits.partWorldLimits[worldIndex]\n\t%i not in [0, %i)"
                       );
   }
-  return *(byte *)((ulonglong)param_3 +
+  return *(byte *)((ulonglong)scriptableFirstPartIndex +
                   *(longlong *)
                    ((longlong)&pSVar1->groups[0].partData +
-                   (ulonglong)(-(uint)(param_2 < g_scriptableWorldCounts.runtimeInstanceCount) & 8))
-                  ) & 0x7f;
+                   (ulonglong)
+                   (-(uint)(scriptableIndex < g_scriptableWorldCounts.runtimeInstanceCount) & 8))) &
+         0x7f;
 }
 
 
@@ -4426,54 +4456,56 @@ ScriptableCl_GetScriptableInstanceFirstPartWorldState
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdateSharedInstanceStates(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_UpdateSharedInstanceStates(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   uint uVar1;
-  ScriptableDef *pSVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  uint uVar5;
-  ScriptableInstanceContextSecure *pSVar6;
-  ScriptablePartWorldState *pSVar7;
-  BG_SpawnGroup_Loot_ItemDef *pBVar8;
-  uint uVar9;
-  bool bVar10;
+  ScriptableDef *def;
+  dvar_t *pdVar2;
+  bool bVar3;
+  uint scriptableFirstPartIndex;
+  ScriptableInstanceContextSecure *pSVar4;
+  ScriptablePartWorldState *pSVar5;
+  BG_SpawnGroup_Loot_ItemDef *lootItemDef;
+  uint uVar6;
+  bool bVar7;
   
   Profile_Begin(0x307);
-  ScriptableCl_Update_AssertInitializedScriptable(param_1,param_2);
-  uVar5 = ScriptableCl_GetScriptableInstanceFirstPartWorldIndex(param_1,param_2);
-  if (uVar5 == 0xffffffff) goto LAB_1414a226b;
-  pSVar6 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-  pSVar2 = pSVar6->def;
-  if (pSVar2 == (ScriptableDef *)0x0) {
+  ScriptableCl_Update_AssertInitializedScriptable(localClientNum,scriptableIndex);
+  scriptableFirstPartIndex =
+       ScriptableCl_GetScriptableInstanceFirstPartWorldIndex(localClientNum,scriptableIndex);
+  if (scriptableFirstPartIndex == 0xffffffff) goto LAB_1414a226b;
+  pSVar4 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  def = pSVar4->def;
+  if (def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x904,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (((uint)pSVar2->flags >> 1 & 1) == 0) {
+  if (((uint)def->flags >> 1 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x905,ASSERT_TYPE_ASSERT,"( ( ScriptableDef_HasServerInstance( def ) ) )",
                        "( def->name ) = %s");
   }
-  if (((uint)pSVar2->flags >> 2 & 1) == 0) {
+  if (((uint)def->flags >> 2 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x906,ASSERT_TYPE_ASSERT,"( ( ScriptableDef_IsServerControlled( def ) ) )",
                        "( def->name ) = %s");
   }
-  pSVar7 = ScriptableCl_GetPartWorldState(param_1);
-  if (pSVar7 == (ScriptablePartWorldState *)0x0) {
+  pSVar5 = ScriptableCl_GetPartWorldState(localClientNum);
+  if (pSVar5 == (ScriptablePartWorldState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x909,ASSERT_TYPE_ASSERT,"(partWorldState)","%s");
   }
   ScriptableCommon_AssertCountsInitialized();
-  pdVar3 = DVARBOOL_bg_doorEnableEnhanced;
-  uVar9 = 0;
-  bVar10 = param_2 < g_scriptableWorldCounts.runtimeInstanceCount;
-  if (g_scriptableCl_replicatedLimits.partWorldLimits[bVar10] <= uVar5) {
+  pdVar2 = DVARBOOL_bg_doorEnableEnhanced;
+  uVar6 = 0;
+  bVar7 = scriptableIndex < g_scriptableWorldCounts.runtimeInstanceCount;
+  if (g_scriptableCl_replicatedLimits.partWorldLimits[bVar7] <= scriptableFirstPartIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x90e,ASSERT_TYPE_ASSERT,
@@ -4482,9 +4514,9 @@ void __cdecl ScriptableCl_UpdateSharedInstanceStates(LocalClientNum_t param_1,ui
                        "scriptableFirstPartIndex doesn\'t index g_scriptableCl_replicatedLimits.partWorldLimits[worldIndex]\n\t%i not in [0, %i)"
                       );
   }
-  if ((pSVar2->flags & 0x180000U) == 0) {
+  if ((def->flags & 0x180000U) == 0) {
 LAB_1414a20b8:
-    bVar4 = false;
+    bVar3 = false;
   }
   else {
     if (DVARBOOL_bg_doorEnableEnhanced == (dvar_t *)0x0) {
@@ -4493,37 +4525,38 @@ LAB_1414a20b8:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_doorEnableEnhanced);
-    if ((pdVar3->current).enabled == false) goto LAB_1414a20b8;
-    bVar4 = true;
+    if ((pdVar2->current).enabled == false) goto LAB_1414a20b8;
+    bVar3 = true;
   }
-  if (pSVar2->numParts != 0) {
+  if (def->numParts != 0) {
     do {
-      uVar1 = pSVar2->parts[uVar9].flags;
+      uVar1 = def->parts[uVar6].flags;
       if (((uVar1 >> 2 & 1) != 0) && ((uVar1 >> 0x12 & 1) == 0)) {
         ScriptableCl_UpdateSharedPart
-                  (param_1,param_2,(uint)bVar10,pSVar2->parts + uVar9,pSVar7->groups + bVar10,uVar5,
-                   bVar4);
+                  (localClientNum,scriptableIndex,(uint)bVar7,def->parts + uVar6,
+                   pSVar5->groups + bVar7,scriptableFirstPartIndex,bVar3);
       }
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < pSVar2->numParts);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < def->numParts);
   }
-  bVar4 = ScriptableCl_GetInstanceInUse(param_1,param_2);
-  if (!bVar4) {
+  bVar3 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1469,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  if ((s_scriptableSpatial[(int)param_1].scriptableToMarker[param_2] != 0xffffffff) &&
-     (((uint)pSVar2->flags >> 0x11 & 1) != 0)) {
-    pBVar8 = ScriptableCl_GetLootItemDefByScriptableDef(param_1,pSVar2);
-    if ((pBVar8 != (BG_SpawnGroup_Loot_ItemDef *)0x0) && ((pBVar8->objective).icon != 0)) {
+  if ((s_scriptableSpatial[(int)localClientNum].scriptableToMarker[scriptableIndex] != 0xffffffff)
+     && (((uint)def->flags >> 0x11 & 1) != 0)) {
+    lootItemDef = ScriptableCl_GetLootItemDefByScriptableDef(localClientNum,def);
+    if ((lootItemDef != (BG_SpawnGroup_Loot_ItemDef *)0x0) && ((lootItemDef->objective).icon != 0))
+    {
       ScriptableCl_ProcessChangedServerStateLootObjective
-                (param_1,param_2,pSVar2,pBVar8,
-                 pSVar7->groups[bVar10].partData[uVar5].field0_0x0.data & 0x7f);
+                (localClientNum,scriptableIndex,def,lootItemDef,
+                 pSVar5->groups[bVar7].partData[scriptableFirstPartIndex].field0_0x0.data & 0x7f);
     }
     ScriptableCommon_AssertCountsInitialized();
-    if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+    if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
       ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -4533,17 +4566,17 @@ LAB_1414a20b8:
                          "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                         );
     }
-    pSVar6 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-    if ((pSVar6->def != (ScriptableDef *)0x0) && (((uint)pSVar6->def->flags >> 0x11 & 1) != 0)) {
-      bVar10 = ScriptableCl_IsScriptableUsable(param_1,param_2,(uint *)0x0);
-      bVar4 = ScriptableCl_HasLootFX(param_1,param_2);
-      if (bVar10) {
-        if (!bVar4) {
-          ScriptableCl_PlayLootBeamFX(param_1,param_2);
+    pSVar4 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+    if ((pSVar4->def != (ScriptableDef *)0x0) && (((uint)pSVar4->def->flags >> 0x11 & 1) != 0)) {
+      bVar7 = ScriptableCl_IsScriptableUsable(localClientNum,scriptableIndex,(uint *)0x0);
+      bVar3 = ScriptableCl_HasLootFX(localClientNum,scriptableIndex);
+      if (bVar7) {
+        if (!bVar3) {
+          ScriptableCl_PlayLootBeamFX(localClientNum,scriptableIndex);
         }
       }
-      else if (bVar4) {
-        ScriptableCl_StopLootFX(param_1,param_2,true);
+      else if (bVar3) {
+        ScriptableCl_StopLootFX(localClientNum,scriptableIndex,true);
       }
     }
   }
@@ -4581,7 +4614,9 @@ LAB_1414a226b:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdateSharedInstance(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl
+ScriptableCl_UpdateSharedInstance
+          (LocalClientNum_t localClientNum,uint scriptableIndex,uint entityIndex)
 
 {
   bitarray_base<bitarray<2048>_> *this;
@@ -4593,21 +4628,21 @@ void __cdecl ScriptableCl_UpdateSharedInstance(LocalClientNum_t param_1,uint par
   cg_t *pcVar5;
   float fVar6;
   
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x93e,ASSERT_TYPE_ASSERT,
                        "(localClientNum < SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS)","%s");
   }
-  if (0x7ff < param_3) {
+  if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x93f,ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
                        ,"entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
   Sys_ProfBeginNamedEvent(0xff44ccff,"ScriptableCl_UpdateSharedInstance");
-  ScriptableCl_AssertLinkEquals(param_1,param_2,SCRIPTABLE_LINK_ENTITY,param_3);
-  if (LOCAL_CLIENT_1 < param_1) {
+  ScriptableCl_AssertLinkEquals(localClientNum,scriptableIndex,SCRIPTABLE_LINK_ENTITY,entityIndex);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x947,ASSERT_TYPE_ASSERT,
@@ -4616,19 +4651,19 @@ void __cdecl ScriptableCl_UpdateSharedInstance(LocalClientNum_t param_1,uint par
                        "localClientNum doesn\'t index s_scriptableCl_serverChangedEntitiesBits\n\t%i not in [0, %i)"
                       );
   }
-  this = (bitarray_base<bitarray<2048>_> *)(s_scriptableCl_serverChangedEntitiesBits + (int)param_1)
-  ;
+  this = (bitarray_base<bitarray<2048>_> *)
+         (s_scriptableCl_serverChangedEntitiesBits + (int)localClientNum);
   this_00 = (bitarray_base<bitarray<2048>_> *)
-            (s_scriptableCl_updateNeededEntitiesBits + (int)param_1);
-  pSVar4 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+            (s_scriptableCl_updateNeededEntitiesBits + (int)localClientNum);
+  pSVar4 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (pSVar4->needsInitialization) {
     Sys_ProfBeginNamedEvent(0xff44ccff,"ScriptableCl_UpdateSharedInstance_Initialize");
     CG_EntityWorkers_EnterCriticalSection_LegacyOnly();
-    ScriptableCl_Update_InitInstance(param_1,param_2);
+    ScriptableCl_Update_InitInstance(localClientNum,scriptableIndex);
     CG_EntityWorkers_LeaveCriticalSection_LegacyOnly();
-    ScriptableCl_Update_AssertInitializedScriptable(param_1,param_2);
-    ScriptableCl_InterlockedBitSetTo((bitarray<2048> *)this,param_3,true);
-    ScriptableCl_InterlockedBitSetTo((bitarray<2048> *)this_00,param_3,true);
+    ScriptableCl_Update_AssertInitializedScriptable(localClientNum,scriptableIndex);
+    ScriptableCl_InterlockedBitSetTo((bitarray<2048> *)this,entityIndex,true);
+    ScriptableCl_InterlockedBitSetTo((bitarray<2048> *)this_00,entityIndex,true);
     Sys_ProfEndNamedEvent();
   }
   pdVar2 = DCONST_DVARBOOL_scriptable_enable;
@@ -4639,7 +4674,7 @@ void __cdecl ScriptableCl_UpdateSharedInstance(LocalClientNum_t param_1,uint par
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_enable);
   if ((pdVar2->current).enabled != false) {
-    pSVar4 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+    pSVar4 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
     pSVar1 = pSVar4->def;
     if (pSVar1 == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4653,23 +4688,23 @@ void __cdecl ScriptableCl_UpdateSharedInstance(LocalClientNum_t param_1,uint par
                          "( def->name ) = %s");
     }
     if (((uint)pSVar1->flags >> 2 & 1) != 0) {
-      bVar3 = bitarray_base<bitarray<2048>_>::testBit(this,param_3);
+      bVar3 = bitarray_base<bitarray<2048>_>::testBit(this,entityIndex);
       if (bVar3) {
-        ScriptableCl_UpdateSharedInstanceStates(param_1,param_2);
-        ScriptableCl_InterlockedBitSetTo((bitarray<2048> *)this,param_3,false);
+        ScriptableCl_UpdateSharedInstanceStates(localClientNum,scriptableIndex);
+        ScriptableCl_InterlockedBitSetTo((bitarray<2048> *)this,entityIndex,false);
       }
     }
     if (((uint)pSVar1->flags >> 9 & 1) != 0) {
-      bVar3 = bitarray_base<bitarray<2048>_>::testBit(this_00,param_3);
+      bVar3 = bitarray_base<bitarray<2048>_>::testBit(this_00,entityIndex);
       if (bVar3) {
-        pcVar5 = CG_GetLocalClientGlobals(param_1);
+        pcVar5 = CG_GetLocalClientGlobals(localClientNum);
         fVar6 = Com_GetTimeScale();
         fVar6 = fVar6 * (float)pcVar5->frametime * 0.001;
         CG_EntityWorkers_EnterCriticalSection_LegacyOnly();
-        bVar3 = ScriptableCl_UpdateInstanceEvents(param_1,param_2,fVar6);
+        bVar3 = ScriptableCl_UpdateInstanceEvents(localClientNum,scriptableIndex,fVar6);
         CG_EntityWorkers_LeaveCriticalSection_LegacyOnly();
         if (!bVar3) {
-          ScriptableCl_InterlockedBitSetTo((bitarray<2048> *)this_00,param_3,false);
+          ScriptableCl_InterlockedBitSetTo((bitarray<2048> *)this_00,entityIndex,false);
         }
       }
     }
@@ -4699,18 +4734,19 @@ void __cdecl ScriptableCl_UpdateSharedInstance(LocalClientNum_t param_1,uint par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdateClientOnlyMovement(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_UpdateClientOnlyMovement(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint dynEntId;
+  bool bVar1;
   ScriptableInstanceContextSecure *this;
   undefined1 auStackY_98 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  this = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  this = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (this->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -4746,11 +4782,11 @@ void __cdecl ScriptableCl_UpdateClientOnlyMovement(LocalClientNum_t param_1,uint
                        "( context.linkedObjectType ) == ( SCRIPTABLE_LINK_DYNENT )",
                        "%s == %s\n\t%i, %i");
   }
-  uVar1 = this->linkedObjectIndex;
-  ScriptableInstanceContextSecure::GetOrigin(this,param_2,&local_48);
-  bVar2 = DynEnt_ScriptableUpdatePosition(param_1,uVar1,&local_48,&this->angles);
-  if (bVar2) {
-    ScriptableInstanceContextSecure::SetOrigin(this,param_2,&local_48);
+  dynEntId = this->linkedObjectIndex;
+  ScriptableInstanceContextSecure::GetOrigin(this,scriptableIndex,&local_48);
+  bVar1 = DynEnt_ScriptableUpdatePosition(localClientNum,dynEntId,&local_48,&this->angles);
+  if (bVar1) {
+    ScriptableInstanceContextSecure::SetOrigin(this,scriptableIndex,&local_48);
   }
   return;
 }
@@ -4774,13 +4810,14 @@ void __cdecl ScriptableCl_UpdateClientOnlyMovement(LocalClientNum_t param_1,uint
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_IsStandaloneServerInstance(LocalClientNum_t param_1,uint param_2)
+bool __cdecl
+ScriptableCl_IsStandaloneServerInstance(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   uint uVar1;
   ScriptableInstanceContextSecure *pSVar2;
   
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (pSVar2->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -4813,7 +4850,7 @@ bool __cdecl ScriptableCl_IsStandaloneServerInstance(LocalClientNum_t param_1,ui
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 ScriptableUpdateBitset * __cdecl
-ScriptableCl_GetUpdateListForScriptable(LocalClientNum_t param_1,uint param_2)
+ScriptableCl_GetUpdateListForScriptable(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   uint uVar1;
@@ -4821,7 +4858,7 @@ ScriptableCl_GetUpdateListForScriptable(LocalClientNum_t param_1,uint param_2)
   ScriptableInstanceContextSecure *pSVar3;
   ScriptableUpdateBitset *pSVar4;
   
-  pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (pSVar3->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -4835,9 +4872,9 @@ ScriptableCl_GetUpdateListForScriptable(LocalClientNum_t param_1,uint param_2)
                        "( ( !ScriptableDef_HasServerInstance( def ) || ScriptableDef_IsStandaloneRequested( def ) ) )"
                        ,"( def->name ) = %s");
   }
-  bVar2 = ScriptableCl_IsStandaloneServerInstance(param_1,param_2);
+  bVar2 = ScriptableCl_IsStandaloneServerInstance(localClientNum,scriptableIndex);
   if (bVar2) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x9ba,ASSERT_TYPE_ASSERT,
@@ -4849,7 +4886,7 @@ ScriptableCl_GetUpdateListForScriptable(LocalClientNum_t param_1,uint param_2)
     pSVar4 = s_scriptableStandaloneServerUpdateLists;
   }
   else {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x9bf,ASSERT_TYPE_ASSERT,
@@ -4860,7 +4897,7 @@ ScriptableCl_GetUpdateListForScriptable(LocalClientNum_t param_1,uint param_2)
     }
     pSVar4 = s_scriptableClientOnlyUpdateLists;
   }
-  return pSVar4 + (int)param_1;
+  return pSVar4 + (int)localClientNum;
 }
 
 
@@ -4883,13 +4920,14 @@ ScriptableCl_GetUpdateListForScriptable(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-ScriptableCl_GetMoveUpdateRequiedForClientOnlyScriptable(LocalClientNum_t param_1,uint param_2)
+ScriptableCl_GetMoveUpdateRequiedForClientOnlyScriptable
+          (LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   ScriptableDef *pSVar1;
   ScriptableInstanceContextSecure *pSVar2;
   
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   pSVar1 = pSVar2->def;
   if (pSVar1 == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4925,30 +4963,31 @@ ScriptableCl_GetMoveUpdateRequiedForClientOnlyScriptable(LocalClientNum_t param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-ScriptableCl_GetUpdateRequiredForNonEntityScriptable(LocalClientNum_t param_1,uint param_2)
+ScriptableCl_GetUpdateRequiredForNonEntityScriptable
+          (LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
-  ScriptableDef *pSVar1;
-  bool bVar2;
-  ScriptableInstanceContextSecure *pSVar3;
+  ScriptableDef *def;
+  bool bVar1;
+  ScriptableInstanceContextSecure *pSVar2;
   
-  pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-  pSVar1 = pSVar3->def;
-  if (pSVar1 == (ScriptableDef *)0x0) {
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  def = pSVar2->def;
+  if (def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x9d8,ASSERT_TYPE_ASSERT,"( ( def ) )","( scriptableIndex ) = %i");
   }
-  if ((((uint)pSVar1->flags >> 1 & 1) != 0) && (((uint)pSVar1->flags >> 0xd & 1) == 0)) {
+  if ((((uint)def->flags >> 1 & 1) != 0) && (((uint)def->flags >> 0xd & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x9d9,ASSERT_TYPE_ASSERT,
                        "( ( !ScriptableDef_HasServerInstance( def ) || ScriptableDef_IsStandaloneRequested( def ) ) )"
                        ,"( def->name ) = %s");
   }
-  if (((uint)pSVar1->flags >> 9 & 1) != 0) {
-    bVar2 = ScriptableCl_IsUpdateRequiredForInstance(param_1,param_2,pSVar1);
-    if (bVar2) {
+  if (((uint)def->flags >> 9 & 1) != 0) {
+    bVar1 = ScriptableCl_IsUpdateRequiredForInstance(localClientNum,scriptableIndex,def);
+    if (bVar1) {
       return true;
     }
   }
@@ -4975,13 +5014,13 @@ ScriptableCl_GetUpdateRequiredForNonEntityScriptable(LocalClientNum_t param_1,ui
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_IsLoot(LocalClientNum_t param_1,uint param_2)
+bool __cdecl ScriptableCl_IsLoot(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   ScriptableInstanceContextSecure *pSVar1;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -4991,7 +5030,7 @@ bool __cdecl ScriptableCl_IsLoot(LocalClientNum_t param_1,uint param_2)
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  pSVar1 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar1 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (pSVar1->def == (ScriptableDef *)0x0) {
     return false;
   }
@@ -5018,7 +5057,7 @@ bool __cdecl ScriptableCl_IsLoot(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_IsLootCache(LocalClientNum_t param_1,uint param_2)
+bool __cdecl ScriptableCl_IsLootCache(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   BG_SpawnGroup_Loot_Table *pBVar1;
@@ -5026,7 +5065,7 @@ bool __cdecl ScriptableCl_IsLootCache(LocalClientNum_t param_1,uint param_2)
   BG_SpawnGroup_Loot_ItemDef *pBVar3;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -5036,11 +5075,11 @@ bool __cdecl ScriptableCl_IsLootCache(LocalClientNum_t param_1,uint param_2)
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if ((pSVar2->def != (ScriptableDef *)0x0) && (((uint)pSVar2->def->flags >> 0x11 & 1) != 0)) {
-    pBVar3 = ScriptableCl_GetLootItemDef(param_1,param_2);
+    pBVar3 = ScriptableCl_GetLootItemDef(localClientNum,scriptableIndex);
     if (pBVar3 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-      pBVar1 = s_scriptableClLootTable[(int)param_1];
+      pBVar1 = s_scriptableClLootTable[(int)localClientNum];
       if ((pBVar1 != (BG_SpawnGroup_Loot_Table *)0x0) && (pBVar1->itemTypeIndexCache != 0xff)) {
         return pBVar1->itemTypeIndexCache == pBVar3->type;
       }
@@ -5073,7 +5112,7 @@ bool __cdecl ScriptableCl_IsLootCache(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_IsLootWeapon(LocalClientNum_t param_1,uint param_2)
+bool __cdecl ScriptableCl_IsLootWeapon(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   BG_SpawnGroup_Loot_Table *pBVar1;
@@ -5081,7 +5120,7 @@ bool __cdecl ScriptableCl_IsLootWeapon(LocalClientNum_t param_1,uint param_2)
   BG_SpawnGroup_Loot_ItemDef *pBVar3;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -5091,11 +5130,11 @@ bool __cdecl ScriptableCl_IsLootWeapon(LocalClientNum_t param_1,uint param_2)
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if ((pSVar2->def != (ScriptableDef *)0x0) && (((uint)pSVar2->def->flags >> 0x11 & 1) != 0)) {
-    pBVar3 = ScriptableCl_GetLootItemDef(param_1,param_2);
+    pBVar3 = ScriptableCl_GetLootItemDef(localClientNum,scriptableIndex);
     if (pBVar3 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-      pBVar1 = s_scriptableClLootTable[(int)param_1];
+      pBVar1 = s_scriptableClLootTable[(int)localClientNum];
       if ((pBVar1 != (BG_SpawnGroup_Loot_Table *)0x0) && (pBVar1->itemTypeIndexCache != 0xff)) {
         return pBVar1->itemTypeIndexWeapon == pBVar3->type;
       }
@@ -5114,20 +5153,21 @@ bool __cdecl ScriptableCl_IsLootWeapon(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-ScritpableCl_WarnOnInvalidWeaponHandleIndex(LocalClientNum_t param_1,uint param_2,uint param_3)
+ScritpableCl_WarnOnInvalidWeaponHandleIndex
+          (LocalClientNum_t localClientNum,uint scriptableIndex,uint weaponHandleIndex)
 
 {
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1] == (BgWeaponMap *)0x0) {
+  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum] == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xa39,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  BgWeaponMap::PrintMap((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1]);
+  BgWeaponMap::PrintMap((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum]);
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14406bd80);
   return;
 }
@@ -5139,26 +5179,27 @@ ScritpableCl_WarnOnInvalidWeaponHandleIndex(LocalClientNum_t param_1,uint param_
 
 uint __cdecl
 ScriptableCl_ValidateWeaponHandleIndex
-          (LocalClientNum_t param_1,uint param_2,uint param_3,bool param_4)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,uint weaponHandleIndex,
+          bool warnIfInvalid)
 
 {
   bool bVar1;
   BgWeaponMap *this;
   
-  if (param_3 == 0) {
-    if (param_4) {
-      ScritpableCl_WarnOnInvalidWeaponHandleIndex(param_1,param_2,0);
+  if (weaponHandleIndex == 0) {
+    if (warnIfInvalid) {
+      ScritpableCl_WarnOnInvalidWeaponHandleIndex(localClientNum,scriptableIndex,0);
       return 0;
     }
   }
   else {
-    this = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    bVar1 = BgWeaponMap::IsEntryValid(this,param_3);
+    this = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    bVar1 = BgWeaponMap::IsEntryValid(this,weaponHandleIndex);
     if (bVar1) {
-      return param_3;
+      return weaponHandleIndex;
     }
-    if (param_4) {
-      ScritpableCl_WarnOnInvalidWeaponHandleIndex(param_1,param_2,param_3);
+    if (warnIfInvalid) {
+      ScritpableCl_WarnOnInvalidWeaponHandleIndex(localClientNum,scriptableIndex,weaponHandleIndex);
     }
   }
   return 0;
@@ -5184,17 +5225,19 @@ ScriptableCl_ValidateWeaponHandleIndex
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_IsLootWeaponWithInvalidHandleIndex(LocalClientNum_t param_1,uint param_2)
+bool __cdecl
+ScriptableCl_IsLootWeaponWithInvalidHandleIndex
+          (LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   bool bVar1;
-  BG_SpawnGroup_Loot_ItemDef *pBVar2;
-  ScriptableInstanceContextSecure *pSVar3;
+  BG_SpawnGroup_Loot_ItemDef *itemDef;
+  ScriptableInstanceContextSecure *pSVar2;
   BgWeaponMap *this;
-  uint uVar4;
+  uint mapEntryId;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -5204,10 +5247,10 @@ bool __cdecl ScriptableCl_IsLootWeaponWithInvalidHandleIndex(LocalClientNum_t pa
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = ScriptableCl_IsLootWeapon(param_1,param_2);
+  bVar1 = ScriptableCl_IsLootWeapon(localClientNum,scriptableIndex);
   if (bVar1) {
     ScriptableCommon_AssertCountsInitialized();
-    if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+    if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
       ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -5217,32 +5260,32 @@ bool __cdecl ScriptableCl_IsLootWeaponWithInvalidHandleIndex(LocalClientNum_t pa
                          "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                         );
     }
-    bVar1 = ScriptableCl_IsLootWeapon(param_1,param_2);
+    bVar1 = ScriptableCl_IsLootWeapon(localClientNum,scriptableIndex);
     if (bVar1) {
-      pBVar2 = ScriptableCl_GetLootItemDef(param_1,param_2);
-      if (pBVar2 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+      itemDef = ScriptableCl_GetLootItemDef(localClientNum,scriptableIndex);
+      if (itemDef == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xa78,ASSERT_TYPE_ASSERT,"(lootItemDef)","%s");
       }
-      uVar4 = pBVar2->weaponIndex;
-      if (uVar4 == 0) {
-        bVar1 = BG_SpawnGroup_Loot_IsCustomWeaponItemDef(pBVar2);
+      mapEntryId = itemDef->weaponIndex;
+      if (mapEntryId == 0) {
+        bVar1 = BG_SpawnGroup_Loot_IsCustomWeaponItemDef(itemDef);
         if (!bVar1) goto LAB_1414987da;
-        pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-        uVar4 = (uint)pSVar3->extraPayload;
-        if (pSVar3->extraPayload != 0) goto LAB_1414987be;
-        uVar4 = 0;
+        pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+        mapEntryId = (uint)pSVar2->extraPayload;
+        if (pSVar2->extraPayload != 0) goto LAB_1414987be;
+        mapEntryId = 0;
       }
       else {
 LAB_1414987be:
-        this = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        bVar1 = BgWeaponMap::IsEntryValid(this,uVar4);
+        this = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        bVar1 = BgWeaponMap::IsEntryValid(this,mapEntryId);
         if (!bVar1) {
-          uVar4 = 0;
+          mapEntryId = 0;
         }
       }
-      if (uVar4 != 0) goto LAB_1414987de;
+      if (mapEntryId != 0) goto LAB_1414987de;
     }
 LAB_1414987da:
     bVar1 = true;
@@ -5275,16 +5318,17 @@ LAB_1414987de:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 uint __cdecl
-ScriptableCl_GetLootItemWeaponHandleValidated(LocalClientNum_t param_1,uint param_2,bool param_3)
+ScriptableCl_GetLootItemWeaponHandleValidated
+          (LocalClientNum_t localClientNum,uint scriptableIndex,bool warnIfInvalid)
 
 {
   bool bVar1;
-  BG_SpawnGroup_Loot_ItemDef *pBVar2;
-  ScriptableInstanceContextSecure *pSVar3;
-  uint uVar4;
+  BG_SpawnGroup_Loot_ItemDef *itemDef;
+  ScriptableInstanceContextSecure *pSVar2;
+  uint uVar3;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -5294,28 +5338,29 @@ ScriptableCl_GetLootItemWeaponHandleValidated(LocalClientNum_t param_1,uint para
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = ScriptableCl_IsLootWeapon(param_1,param_2);
+  bVar1 = ScriptableCl_IsLootWeapon(localClientNum,scriptableIndex);
   if (bVar1) {
-    pBVar2 = ScriptableCl_GetLootItemDef(param_1,param_2);
-    if (pBVar2 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+    itemDef = ScriptableCl_GetLootItemDef(localClientNum,scriptableIndex);
+    if (itemDef == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xa78,ASSERT_TYPE_ASSERT,"(lootItemDef)","%s");
     }
-    uVar4 = pBVar2->weaponIndex;
-    if (uVar4 == 0) {
-      bVar1 = BG_SpawnGroup_Loot_IsCustomWeaponItemDef(pBVar2);
+    uVar3 = itemDef->weaponIndex;
+    if (uVar3 == 0) {
+      bVar1 = BG_SpawnGroup_Loot_IsCustomWeaponItemDef(itemDef);
       if (!bVar1) goto LAB_141494b80;
-      pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-      uVar4 = (uint)pSVar3->extraPayload;
+      pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+      uVar3 = (uint)pSVar2->extraPayload;
     }
-    uVar4 = ScriptableCl_ValidateWeaponHandleIndex(param_1,param_2,uVar4,param_3);
+    uVar3 = ScriptableCl_ValidateWeaponHandleIndex
+                      (localClientNum,scriptableIndex,uVar3,warnIfInvalid);
   }
   else {
 LAB_141494b80:
-    uVar4 = 0;
+    uVar3 = 0;
   }
-  return uVar4;
+  return uVar3;
 }
 
 
@@ -5324,10 +5369,10 @@ LAB_141494b80:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_CacheType * __cdecl
-ScriptableCl_GetCacheType(LocalClientNum_t param_1,uchar param_2)
+ScriptableCl_GetCacheType(LocalClientNum_t localClientNum,uchar cacheTypeIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xa8d,ASSERT_TYPE_ASSERT,
@@ -5336,21 +5381,21 @@ ScriptableCl_GetCacheType(LocalClientNum_t param_1,uchar param_2)
                        "localClientNum doesn\'t index s_scriptableClLootCaches\n\t%i not in [0, %i)"
                       );
   }
-  if (s_scriptableClLootCaches[(int)param_1] == (BG_SpawnGroup_Loot_Caches *)0x0) {
+  if (s_scriptableClLootCaches[(int)localClientNum] == (BG_SpawnGroup_Loot_Caches *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xa8e,ASSERT_TYPE_ASSERT,
                        "( ( s_scriptableClLootCaches[localClientNum] != nullptr ) )",
                        "( s_scriptableClLootCaches[localClientNum] ) = %p");
   }
-  if (s_scriptableClLootCaches[(int)param_1]->cacheTypeCount < param_2) {
+  if (s_scriptableClLootCaches[(int)localClientNum]->cacheTypeCount < cacheTypeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xa8f,ASSERT_TYPE_ASSERT,
                        "( cacheTypeIndex ) <= ( s_scriptableClLootCaches[localClientNum]->cacheTypeCount )"
                        ,"%s <= %s\n\t%u, %u");
   }
-  if (0x31 < param_2) {
+  if (0x31 < cacheTypeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xa90,ASSERT_TYPE_ASSERT,
@@ -5359,7 +5404,7 @@ ScriptableCl_GetCacheType(LocalClientNum_t param_1,uchar param_2)
                        "cacheTypeIndex doesn\'t index s_scriptableClLootCaches[localClientNum]->cacheTypes\n\t%i not in [0, %i)"
                       );
   }
-  return s_scriptableClLootCaches[(int)param_1]->cacheTypes + param_2;
+  return s_scriptableClLootCaches[(int)localClientNum]->cacheTypes + cacheTypeIndex;
 }
 
 
@@ -5383,17 +5428,17 @@ ScriptableCl_GetCacheType(LocalClientNum_t param_1,uchar param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_Cache * __cdecl
-ScriptableCl_GetCache(LocalClientNum_t param_1,uint param_2,uchar param_3)
+ScriptableCl_GetCache(LocalClientNum_t localClientNum,uint scriptableInstanceIndex,uchar setIndex)
 
 {
   BG_SpawnGroup_Loot_Caches **ppBVar1;
   byte bVar2;
   BG_SpawnGroup_Loot_Caches *pBVar3;
   BG_SpawnGroup_Loot_ItemDef *pBVar4;
-  int iVar5;
-  ushort uVar6;
+  int line;
+  ushort uVar5;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xa97,ASSERT_TYPE_ASSERT,
@@ -5402,8 +5447,8 @@ ScriptableCl_GetCache(LocalClientNum_t param_1,uint param_2,uchar param_3)
                        "localClientNum doesn\'t index s_scriptableClLootCaches\n\t%i not in [0, %i)"
                       );
   }
-  ppBVar1 = s_scriptableClLootCaches + (int)param_1;
-  if (s_scriptableClLootCaches[(int)param_1] == (BG_SpawnGroup_Loot_Caches *)0x0) {
+  ppBVar1 = s_scriptableClLootCaches + (int)localClientNum;
+  if (s_scriptableClLootCaches[(int)localClientNum] == (BG_SpawnGroup_Loot_Caches *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xa98,ASSERT_TYPE_ASSERT,
@@ -5411,8 +5456,8 @@ ScriptableCl_GetCache(LocalClientNum_t param_1,uint param_2,uchar param_3)
                        "( s_scriptableClLootCaches[localClientNum] ) = %p");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (param_2 < g_scriptableWorldCounts.runtimeInstanceCount) {
-    pBVar4 = ScriptableCl_GetLootItemDef(param_1,param_2);
+  if (scriptableInstanceIndex < g_scriptableWorldCounts.runtimeInstanceCount) {
+    pBVar4 = ScriptableCl_GetLootItemDef(localClientNum,scriptableInstanceIndex);
     if (pBVar4 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -5424,7 +5469,7 @@ ScriptableCl_GetCache(LocalClientNum_t param_1,uint param_2,uchar param_3)
                          0xa9e,ASSERT_TYPE_ASSERT,"(lootItemDef->cacheTypeIndex != 0)","%s");
     }
     bVar2 = pBVar4->cacheTypeIndex;
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xa8d,ASSERT_TYPE_ASSERT,
@@ -5462,17 +5507,17 @@ ScriptableCl_GetCache(LocalClientNum_t param_1,uint param_2,uchar param_3)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xaa1,ASSERT_TYPE_ASSERT,"(cacheType->scriptPoolCount > 0)","%s");
     }
-    uVar6 = (short)(param_2 % (uint)pBVar3->cacheTypes[bVar2].scriptPoolCount) +
+    uVar5 = (short)(scriptableInstanceIndex % (uint)pBVar3->cacheTypes[bVar2].scriptPoolCount) +
             pBVar3->cacheTypes[bVar2].scriptPoolFirst;
-    if (uVar6 < 8000) {
+    if (uVar5 < 8000) {
 LAB_141493ed2:
-      return (*ppBVar1)->caches + uVar6;
+      return (*ppBVar1)->caches + uVar5;
     }
-    iVar5 = 0xaa5;
+    line = 0xaa5;
   }
   else {
     ScriptableCommon_AssertCountsInitialized();
-    if (19999 < param_2 - g_scriptableWorldCounts.runtimeInstanceCount) {
+    if (19999 < scriptableInstanceIndex - g_scriptableWorldCounts.runtimeInstanceCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xaab,ASSERT_TYPE_ASSERT,
@@ -5481,21 +5526,22 @@ LAB_141493ed2:
                          "spawnedItemIndex doesn\'t index s_scriptableClLootCaches[localClientNum]->itemSpawnedIndexToCacheIndex\n\t%i not in [0, %i)"
                         );
     }
-    uVar6 = (*ppBVar1)->itemSpawnedIndexToCacheIndex
-            [param_2 - g_scriptableWorldCounts.runtimeInstanceCount] + (ushort)param_3;
-    if ((*ppBVar1)->cacheCount < uVar6) {
+    uVar5 = (*ppBVar1)->itemSpawnedIndexToCacheIndex
+            [scriptableInstanceIndex - g_scriptableWorldCounts.runtimeInstanceCount] +
+            (ushort)setIndex;
+    if ((*ppBVar1)->cacheCount < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xaae,ASSERT_TYPE_ASSERT,
                          "( cacheIndex ) <= ( s_scriptableClLootCaches[localClientNum]->cacheCount )"
                          ,"%s <= %s\n\t%u, %u");
     }
-    if (uVar6 < 8000) goto LAB_141493ed2;
-    iVar5 = 0xaaf;
+    if (uVar5 < 8000) goto LAB_141493ed2;
+    line = 0xaaf;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",iVar5
-                     ,ASSERT_TYPE_ASSERT,
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",line,
+                     ASSERT_TYPE_ASSERT,
                      "(unsigned)( cacheIndex ) < (unsigned)( ( sizeof( *array_counter( s_scriptableClLootCaches[localClientNum]->caches ) ) + 0 ) )"
                      ,
                      "cacheIndex doesn\'t index s_scriptableClLootCaches[localClientNum]->caches\n\t%i not in [0, %i)"
@@ -5523,7 +5569,8 @@ LAB_141493ed2:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList(LocalClientNum_t param_1)
+void __cdecl
+ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList(LocalClientNum_t localClientNum)
 
 {
   longlong lVar1;
@@ -5533,16 +5580,16 @@ void __cdecl ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList(Local
   bool bVar5;
   int iVar6;
   ScriptableInstanceContextSecure *pSVar7;
-  char *pcVar8;
-  uint uVar9;
-  uint uVar10;
-  longlong lVar11;
-  char *pcVar12;
-  ulonglong uVar13;
+  char *fmt;
+  uint scriptableIndex;
+  uint uVar8;
+  longlong lVar9;
+  char *expr;
+  ulonglong uVar10;
   
   Sys_ProfBeginNamedEvent
             (0xff000000,"ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList");
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xac3,ASSERT_TYPE_ASSERT,
@@ -5551,33 +5598,33 @@ void __cdecl ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList(Local
                        "localClientNum doesn\'t index ARRAY_COUNT( s_scriptableStandaloneServerUpdateLists )\n\t%i not in [0, %i)"
                       );
   }
-  lVar11 = (longlong)(int)param_1 * 0x4c900;
+  lVar9 = (longlong)(int)localClientNum * 0x4c900;
   ScriptableCommon_AssertCountsInitialized();
   uVar4 = g_scriptableWorldCounts.serverInstanceCount;
   ScriptableCommon_AssertCountsInitialized();
-  if (s_scriptableStandaloneServerUpdateLists[(int)param_1].perFrameMoveCount != 0) {
+  if (s_scriptableStandaloneServerUpdateLists[(int)localClientNum].perFrameMoveCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xac9,ASSERT_TYPE_ASSERT,"( r_updateList.perFrameMoveCount ) == ( 0 )",
                        "%s == %s\n\t%i, %i");
   }
-  uVar9 = g_scriptableWorldCounts.runtimeInstanceCount + s_verifyIteratorStart;
-  if (uVar9 < uVar4) {
-    lVar1 = lVar11 + 0x14d702300;
-    uVar13 = (ulonglong)uVar9;
+  scriptableIndex = g_scriptableWorldCounts.runtimeInstanceCount + s_verifyIteratorStart;
+  if (scriptableIndex < uVar4) {
+    lVar1 = lVar9 + 0x14d702300;
+    uVar10 = (ulonglong)scriptableIndex;
     do {
-      bVar5 = ScriptableCl_GetInstanceInUse(param_1,uVar9);
-      bVar3 = (byte)uVar9;
+      bVar5 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+      bVar3 = (byte)scriptableIndex;
       if (bVar5) {
-        iVar6 = ScriptableCl_IsLinked(param_1,uVar9);
+        iVar6 = ScriptableCl_IsLinked(localClientNum,scriptableIndex);
         if (iVar6 == 0) {
-          if (499999 < uVar9) {
+          if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(lVar1 + (uVar13 >> 5) * 4) & 0x80000000U >> (bVar3 & 0x1f)) != 0) {
+          if ((*(uint *)(lVar1 + (uVar10 >> 5) * 4) & 0x80000000U >> (bVar3 & 0x1f)) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0xae1,ASSERT_TYPE_ASSERT,
@@ -5587,7 +5634,7 @@ void __cdecl ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList(Local
           }
         }
         else {
-          pSVar7 = ScriptableCl_GetInstanceCommonContext(param_1,uVar9);
+          pSVar7 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
           pSVar2 = pSVar7->def;
           if (pSVar2 == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5595,7 +5642,7 @@ void __cdecl ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList(Local
                                ,0xae6,ASSERT_TYPE_ASSERT,"(def)","%s");
           }
           if ((~(byte)((uint)pSVar2->flags >> 0xd) & 1) == 0) {
-            pSVar7 = ScriptableCl_GetInstanceCommonContext(param_1,uVar9);
+            pSVar7 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
             if (pSVar7->needsInitialization) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
@@ -5615,27 +5662,28 @@ void __cdecl ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList(Local
                                  "Shared instances should have a server instance. Scriptable %i (%s) is meant to be client-only."
                                 );
             }
-            bVar5 = ScriptableCl_GetUpdateRequiredForNonEntityScriptable(param_1,uVar9);
+            bVar5 = ScriptableCl_GetUpdateRequiredForNonEntityScriptable
+                              (localClientNum,scriptableIndex);
             if (bVar5) {
-              if (499999 < uVar9) {
+              if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              uVar10 = 0x80000000 >> (bVar3 & 0x1f);
-              if ((*(uint *)(lVar1 + (uVar13 >> 5) * 4) & uVar10) == 0) {
-                if (499999 < uVar9) {
+              uVar8 = 0x80000000 >> (bVar3 & 0x1f);
+              if ((*(uint *)(lVar1 + (uVar10 >> 5) * 4) & uVar8) == 0) {
+                if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x101,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
-                if ((*(uint *)(lVar11 + 0x14d720c00 + (uVar13 >> 5) * 4) & uVar10) == 0) {
-                  pcVar8 = 
+                if ((*(uint *)(lVar9 + 0x14d720c00 + (uVar10 >> 5) * 4) & uVar8) == 0) {
+                  fmt = 
                   "%s\n\tStandalone Scriptable %i (%s) should have been updated, but was not in the update list"
                   ;
-                  pcVar12 = 
+                  expr = 
                   "(r_updateList.perFrameUpdate.testBit( scriptableIndex ) || r_updateList.perFrameUpdateCompleted.testBit( scriptableIndex ))"
                   ;
                   iVar6 = 0xaf7;
@@ -5644,32 +5692,32 @@ void __cdecl ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList(Local
               }
             }
             else {
-              if (499999 < uVar9) {
+              if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              uVar10 = 0x80000000 >> (bVar3 & 0x1f);
-              if ((*(uint *)(lVar1 + (uVar13 >> 5) * 4) & uVar10) != 0) {
-                pcVar8 = 
+              uVar8 = 0x80000000 >> (bVar3 & 0x1f);
+              if ((*(uint *)(lVar1 + (uVar10 >> 5) * 4) & uVar8) != 0) {
+                fmt = 
                 "%s\n\tStandalone Scriptable %i (%s) should not have been updated, but was in the update list"
                 ;
-                pcVar12 = "(!r_updateList.perFrameUpdate.testBit( scriptableIndex ))";
+                expr = "(!r_updateList.perFrameUpdate.testBit( scriptableIndex ))";
                 iVar6 = 0xafb;
 LAB_1414a43b5:
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
-                                   ,iVar6,ASSERT_TYPE_ASSERT,pcVar12,pcVar8);
+                                   ,iVar6,ASSERT_TYPE_ASSERT,expr,fmt);
               }
             }
-            if (499999 < uVar9) {
+            if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if ((*(uint *)(lVar11 + 0x14d711780 + (uVar13 >> 5) * 4) & uVar10) != 0) {
+            if ((*(uint *)(lVar9 + 0x14d711780 + (uVar10 >> 5) * 4) & uVar8) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                  ,0xaff,ASSERT_TYPE_ASSERT,
@@ -5679,13 +5727,13 @@ LAB_1414a43b5:
             }
           }
           else {
-            if (499999 < uVar9) {
+            if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if ((*(uint *)(lVar1 + (uVar13 >> 5) * 4) & 0x80000000U >> (bVar3 & 0x1f)) != 0) {
+            if ((*(uint *)(lVar1 + (uVar10 >> 5) * 4) & 0x80000000U >> (bVar3 & 0x1f)) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                  ,0xaea,ASSERT_TYPE_ASSERT,
@@ -5697,13 +5745,13 @@ LAB_1414a43b5:
         }
       }
       else {
-        if (499999 < uVar9) {
+        if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((*(uint *)(lVar1 + (uVar13 >> 5) * 4) & 0x80000000U >> (bVar3 & 0x1f)) != 0) {
+        if ((*(uint *)(lVar1 + (uVar10 >> 5) * 4) & 0x80000000U >> (bVar3 & 0x1f)) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0xadb,ASSERT_TYPE_ASSERT,
@@ -5712,9 +5760,9 @@ LAB_1414a43b5:
                             );
         }
       }
-      uVar9 = uVar9 + 1;
-      uVar13 = uVar13 + 1;
-    } while (uVar9 < uVar4);
+      scriptableIndex = scriptableIndex + 1;
+      uVar10 = uVar10 + 1;
+    } while (scriptableIndex < uVar4);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -5741,7 +5789,8 @@ LAB_1414a43b5:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList(LocalClientNum_t param_1)
+void __cdecl
+ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList(LocalClientNum_t localClientNum)
 
 {
   longlong lVar1;
@@ -5751,15 +5800,15 @@ void __cdecl ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList(LocalClient
   bool bVar5;
   int iVar6;
   char *pcVar7;
-  uint uVar8;
-  longlong lVar9;
-  uint uVar10;
-  char *pcVar11;
+  uint scriptableIndex;
+  longlong lVar8;
+  uint uVar9;
+  char *pcVar10;
+  longlong lVar11;
   longlong lVar12;
-  longlong lVar13;
   
   Sys_ProfBeginNamedEvent(0xff000000,"Dev_ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList");
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xb1b,ASSERT_TYPE_ASSERT,
@@ -5768,17 +5817,17 @@ void __cdecl ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList(LocalClient
                        "localClientNum doesn\'t index ARRAY_COUNT( s_scriptableClientOnlyUpdateLists )\n\t%i not in [0, %i)"
                       );
   }
-  lVar13 = (longlong)(int)param_1 * 0x4c900;
+  lVar12 = (longlong)(int)localClientNum * 0x4c900;
   ScriptableCommon_AssertCountsInitialized();
   uVar4 = g_scriptableWorldCounts.totalInstanceCount;
   ScriptableCommon_AssertCountsInitialized();
-  uVar8 = g_scriptableWorldCounts.serverInstanceCount + s_verifyIteratorStart;
-  if (uVar8 < uVar4) {
-    lVar1 = lVar13 + 0x14d669100;
-    lVar12 = (ulonglong)uVar8 * 0x98;
+  scriptableIndex = g_scriptableWorldCounts.serverInstanceCount + s_verifyIteratorStart;
+  if (scriptableIndex < uVar4) {
+    lVar1 = lVar12 + 0x14d669100;
+    lVar11 = (ulonglong)scriptableIndex * 0x98;
     do {
       ScriptableCommon_AssertCountsInitialized();
-      if (g_scriptableWorldCounts.totalInstanceCount <= uVar8) {
+      if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
         ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -5788,7 +5837,7 @@ void __cdecl ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList(LocalClient
                            "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                           );
       }
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                            ,0x72,ASSERT_TYPE_ASSERT,
@@ -5797,33 +5846,35 @@ void __cdecl ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList(LocalClient
                            "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                           );
       }
-      if (g_scriptableCl_instanceContexts[(int)param_1] == (ScriptableInstanceClientContext *)0x0) {
+      if (g_scriptableCl_instanceContexts[(int)localClientNum] ==
+          (ScriptableInstanceClientContext *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                            ,0x73,ASSERT_TYPE_ASSERT,
                            "(g_scriptableCl_instanceContexts[localClientNum])","%s");
       }
-      pSVar2 = g_scriptableCl_instanceContexts[(int)param_1];
-      if (((pSVar2->commonContext).padding[lVar12 + -0x25] & 1) != 0) {
+      pSVar2 = g_scriptableCl_instanceContexts[(int)localClientNum];
+      if (((pSVar2->commonContext).padding[lVar11 + -0x25] & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xb2f,ASSERT_TYPE_ASSERT,"(!commonContext.needsInitialization)","%s");
       }
-      if (((pSVar2->commonContext).padding[lVar12 + -0x25] & 2) != 0) {
+      if (((pSVar2->commonContext).padding[lVar11 + -0x25] & 2) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xb30,ASSERT_TYPE_ASSERT,"(!commonContext.needsShutdown)","%s");
       }
-      iVar6 = ScriptableCl_IsLinked(param_1,uVar8);
-      bVar3 = (byte)uVar8;
+      iVar6 = ScriptableCl_IsLinked(localClientNum,scriptableIndex);
+      bVar3 = (byte)scriptableIndex;
       if (iVar6 == 0) {
-        if (499999 < uVar8) {
+        if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((*(uint *)(lVar1 + (ulonglong)(uVar8 >> 5) * 4) & 0x80000000U >> (bVar3 & 0x1f)) != 0) {
+        if ((*(uint *)(lVar1 + (ulonglong)(scriptableIndex >> 5) * 4) &
+            0x80000000U >> (bVar3 & 0x1f)) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0xb34,ASSERT_TYPE_ASSERT,
@@ -5833,29 +5884,30 @@ void __cdecl ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList(LocalClient
         }
       }
       else {
-        bVar5 = ScriptableCl_GetUpdateRequiredForNonEntityScriptable(param_1,uVar8);
+        bVar5 = ScriptableCl_GetUpdateRequiredForNonEntityScriptable(localClientNum,scriptableIndex)
+        ;
         if (bVar5) {
-          if (499999 < uVar8) {
+          if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          uVar10 = 0x80000000 >> (bVar3 & 0x1f);
-          lVar9 = (ulonglong)(uVar8 >> 5) * 4;
-          if ((*(uint *)(lVar1 + lVar9) & uVar10) == 0) {
-            if (499999 < uVar8) {
+          uVar9 = 0x80000000 >> (bVar3 & 0x1f);
+          lVar8 = (ulonglong)(scriptableIndex >> 5) * 4;
+          if ((*(uint *)(lVar1 + lVar8) & uVar9) == 0) {
+            if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if ((*(uint *)(lVar13 + 0x14d687a00 + lVar9) & uVar10) == 0) {
-              ScriptableCl_GetInstanceCommonContext(param_1,uVar8);
+            if ((*(uint *)(lVar12 + 0x14d687a00 + lVar8) & uVar9) == 0) {
+              ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
               pcVar7 = 
               "%s\n\tClientOnly Scriptable %i (%s) should have been updated, but was not in the update list"
               ;
-              pcVar11 = 
+              pcVar10 = 
               "(r_updateList.perFrameUpdate.testBit( scriptableIndex ) || r_updateList.perFrameUpdateCompleted.testBit( scriptableIndex ))"
               ;
               iVar6 = 0xb3b;
@@ -5864,69 +5916,70 @@ void __cdecl ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList(LocalClient
           }
         }
         else {
-          if (499999 < uVar8) {
+          if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          uVar10 = 0x80000000 >> (bVar3 & 0x1f);
-          lVar9 = (ulonglong)(uVar8 >> 5) * 4;
-          if ((*(uint *)(lVar1 + lVar9) & uVar10) != 0) {
-            ScriptableCl_GetInstanceCommonContext(param_1,uVar8);
+          uVar9 = 0x80000000 >> (bVar3 & 0x1f);
+          lVar8 = (ulonglong)(scriptableIndex >> 5) * 4;
+          if ((*(uint *)(lVar1 + lVar8) & uVar9) != 0) {
+            ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
             pcVar7 = 
             "%s\n\tClientOnly Scriptable %i (%s) should not have been updated, but was in the update list"
             ;
-            pcVar11 = "(!r_updateList.perFrameUpdate.testBit( scriptableIndex ))";
+            pcVar10 = "(!r_updateList.perFrameUpdate.testBit( scriptableIndex ))";
             iVar6 = 0xb3f;
 LAB_1414a043e:
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
-                               ,iVar6,ASSERT_TYPE_ASSERT,pcVar11,pcVar7);
+                               ,iVar6,ASSERT_TYPE_ASSERT,pcVar10,pcVar7);
           }
         }
-        bVar5 = ScriptableCl_GetMoveUpdateRequiedForClientOnlyScriptable(param_1,uVar8);
+        bVar5 = ScriptableCl_GetMoveUpdateRequiedForClientOnlyScriptable
+                          (localClientNum,scriptableIndex);
         if (bVar5) {
-          if (499999 < uVar8) {
+          if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(lVar13 + 0x14d678580 + lVar9) & uVar10) == 0) {
-            ScriptableCl_GetInstanceCommonContext(param_1,uVar8);
+          if ((*(uint *)(lVar12 + 0x14d678580 + lVar8) & uVar9) == 0) {
+            ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
             pcVar7 = 
             "%s\n\tClientOnly Scriptable %i (%s) requires movement update, but was not in the update list"
             ;
-            pcVar11 = "(r_updateList.perFrameMove.testBit( scriptableIndex ))";
+            pcVar10 = "(r_updateList.perFrameMove.testBit( scriptableIndex ))";
             iVar6 = 0xb45;
 LAB_1414a0597:
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
-                               ,iVar6,ASSERT_TYPE_ASSERT,pcVar11,pcVar7);
+                               ,iVar6,ASSERT_TYPE_ASSERT,pcVar10,pcVar7);
           }
         }
         else {
-          if (499999 < uVar8) {
+          if (499999 < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(lVar13 + 0x14d678580 + lVar9) & uVar10) != 0) {
-            ScriptableCl_GetInstanceCommonContext(param_1,uVar8);
+          if ((*(uint *)(lVar12 + 0x14d678580 + lVar8) & uVar9) != 0) {
+            ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
             pcVar7 = 
             "%s\n\tClientOnly Scriptable %i (%s) does not require movement update, but was in the update list"
             ;
-            pcVar11 = "(!r_updateList.perFrameMove.testBit( scriptableIndex ))";
+            pcVar10 = "(!r_updateList.perFrameMove.testBit( scriptableIndex ))";
             iVar6 = 0xb49;
             goto LAB_1414a0597;
           }
         }
       }
-      uVar8 = uVar8 + 1;
-      lVar12 = lVar12 + 0x98;
-    } while (uVar8 < uVar4);
+      scriptableIndex = scriptableIndex + 1;
+      lVar11 = lVar11 + 0x98;
+    } while (scriptableIndex < uVar4);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -5940,7 +5993,8 @@ LAB_1414a0597:
 /* WARNING: Removing unreachable block (ram,0x00014149916b) */
 
 void __cdecl
-ScriptableCl_MarkPerFrameUpdateRequired(ScriptableUpdateBitset *param_1,uint param_2,bool param_3)
+ScriptableCl_MarkPerFrameUpdateRequired
+          (ScriptableUpdateBitset *r_updateList,uint scriptableIndex,bool requiresPerFrameUpdate)
 
 {
   bool bVar1;
@@ -5958,24 +6012,26 @@ ScriptableCl_MarkPerFrameUpdateRequired(ScriptableUpdateBitset *param_1,uint par
                        "(Sys_InterlockedCompareExchange( &s_threadCheck, 1, 0 ) == 0)","%s");
   }
   bVar1 = bitarray_base<bitarray<500000>_>::testBit
-                    ((bitarray_base<bitarray<500000>_> *)&param_1->perFrameUpdate,param_2);
-  if (param_3) {
+                    ((bitarray_base<bitarray<500000>_> *)&r_updateList->perFrameUpdate,
+                     scriptableIndex);
+  if (requiresPerFrameUpdate) {
     if (!bVar1) {
-      param_1->perFrameUpdateCount = param_1->perFrameUpdateCount + 1;
+      r_updateList->perFrameUpdateCount = r_updateList->perFrameUpdateCount + 1;
     }
   }
   else if (bVar1) {
-    param_1->perFrameUpdateCount = param_1->perFrameUpdateCount - 1;
+    r_updateList->perFrameUpdateCount = r_updateList->perFrameUpdateCount - 1;
   }
   bitarray_base<bitarray<500000>_>::resetBit
-            ((bitarray_base<bitarray<500000>_> *)&param_1->perFrameUpdateCompleted,param_2);
-  if (param_3) {
+            ((bitarray_base<bitarray<500000>_> *)&r_updateList->perFrameUpdateCompleted,
+             scriptableIndex);
+  if (requiresPerFrameUpdate) {
     bitarray_base<bitarray<500000>_>::setBit
-              ((bitarray_base<bitarray<500000>_> *)&param_1->perFrameUpdate,param_2);
+              ((bitarray_base<bitarray<500000>_> *)&r_updateList->perFrameUpdate,scriptableIndex);
   }
   else {
     bitarray_base<bitarray<500000>_>::resetBit
-              ((bitarray_base<bitarray<500000>_> *)&param_1->perFrameUpdate,param_2);
+              ((bitarray_base<bitarray<500000>_> *)&r_updateList->perFrameUpdate,scriptableIndex);
   }
   LOCK();
   bVar1 = s_threadCheck == 1;
@@ -6000,7 +6056,8 @@ ScriptableCl_MarkPerFrameUpdateRequired(ScriptableUpdateBitset *param_1,uint par
 /* WARNING: Removing unreachable block (ram,0x000141498f8b) */
 
 void __cdecl
-ScriptableCl_MarkPerFrameMoveRequired(ScriptableUpdateBitset *param_1,uint param_2,bool param_3)
+ScriptableCl_MarkPerFrameMoveRequired
+          (ScriptableUpdateBitset *r_updateList,uint scriptableIndex,bool requiresPerFrameUpdate)
 
 {
   bool bVar1;
@@ -6018,20 +6075,21 @@ ScriptableCl_MarkPerFrameMoveRequired(ScriptableUpdateBitset *param_1,uint param
                        "(Sys_InterlockedCompareExchange( &s_threadCheck, 1, 0 ) == 0)","%s");
   }
   bVar1 = bitarray_base<bitarray<500000>_>::testBit
-                    ((bitarray_base<bitarray<500000>_> *)&param_1->perFrameMove,param_2);
-  if (param_3) {
+                    ((bitarray_base<bitarray<500000>_> *)&r_updateList->perFrameMove,scriptableIndex
+                    );
+  if (requiresPerFrameUpdate) {
     if (!bVar1) {
-      param_1->perFrameMoveCount = param_1->perFrameMoveCount + 1;
+      r_updateList->perFrameMoveCount = r_updateList->perFrameMoveCount + 1;
     }
     bitarray_base<bitarray<500000>_>::setBit
-              ((bitarray_base<bitarray<500000>_> *)&param_1->perFrameMove,param_2);
+              ((bitarray_base<bitarray<500000>_> *)&r_updateList->perFrameMove,scriptableIndex);
   }
   else {
     if (bVar1) {
-      param_1->perFrameMoveCount = param_1->perFrameMoveCount - 1;
+      r_updateList->perFrameMoveCount = r_updateList->perFrameMoveCount - 1;
     }
     bitarray_base<bitarray<500000>_>::resetBit
-              ((bitarray_base<bitarray<500000>_> *)&param_1->perFrameMove,param_2);
+              ((bitarray_base<bitarray<500000>_> *)&r_updateList->perFrameMove,scriptableIndex);
   }
   LOCK();
   bVar1 = s_threadCheck == 1;
@@ -6069,14 +6127,15 @@ ScriptableCl_MarkPerFrameMoveRequired(ScriptableUpdateBitset *param_1,uint param
 
 void __cdecl
 ScriptableCl_RefreshNonEntityPerFrameUpdateList
-          (LocalClientNum_t param_1,uint param_2,ScriptableDef *param_3,ScriptableStateDef *param_4)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,ScriptableDef *def,
+          ScriptableStateDef *newStateDef)
 
 {
   bool bVar1;
   int iVar2;
-  ScriptableUpdateBitset *pSVar3;
+  ScriptableUpdateBitset *r_updateList;
   
-  bVar1 = ScriptableCl_GetInstanceInUse(param_1,param_2);
+  bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -6084,7 +6143,7 @@ ScriptableCl_RefreshNonEntityPerFrameUpdateList
                        "( ( ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ) ) )",
                        "( def.name ) = %s");
   }
-  iVar2 = ScriptableCl_IsLinked(param_1,param_2);
+  iVar2 = ScriptableCl_IsLinked(localClientNum,scriptableIndex);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -6092,27 +6151,28 @@ ScriptableCl_RefreshNonEntityPerFrameUpdateList
                        "( ( ScriptableCl_IsActive( localClientNum, scriptableIndex ) ) )",
                        "( def.name ) = %s");
   }
-  if (param_3 == (ScriptableDef *)0x0) {
+  if (def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_load_query.h",
                        0x154,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (((uint)param_3->flags >> 9 & 1) != 0) {
-    if ((((uint)param_3->flags >> 1 & 1) != 0) && (((uint)param_3->flags >> 0xd & 1) == 0)) {
+  if (((uint)def->flags >> 9 & 1) != 0) {
+    if ((((uint)def->flags >> 1 & 1) != 0) && (((uint)def->flags >> 0xd & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xba0,ASSERT_TYPE_ASSERT,
                          "( ( !ScriptableDef_HasServerInstance( &def ) || ScriptableDef_IsStandaloneRequested( &def ) ) )"
                          ,"( def.name ) = %s");
     }
-    pSVar3 = ScriptableCl_GetUpdateListForScriptable(param_1,param_2);
-    if (((uint)(param_4->base).flags >> 9 & 1) == 0) {
+    r_updateList = ScriptableCl_GetUpdateListForScriptable(localClientNum,scriptableIndex);
+    if (((uint)(newStateDef->base).flags >> 9 & 1) == 0) {
       bVar1 = bitarray_base<bitarray<500000>_>::testBit
-                        ((bitarray_base<bitarray<500000>_> *)&pSVar3->perFrameUpdate,param_2);
+                        ((bitarray_base<bitarray<500000>_> *)&r_updateList->perFrameUpdate,
+                         scriptableIndex);
       if (!bVar1) {
         return;
       }
-      bVar1 = ScriptableCl_GetUpdateRequiredForNonEntityScriptable(param_1,param_2);
+      bVar1 = ScriptableCl_GetUpdateRequiredForNonEntityScriptable(localClientNum,scriptableIndex);
       if (bVar1) {
         return;
       }
@@ -6121,7 +6181,7 @@ ScriptableCl_RefreshNonEntityPerFrameUpdateList
     else {
       bVar1 = true;
     }
-    ScriptableCl_MarkPerFrameUpdateRequired(pSVar3,param_2,bVar1);
+    ScriptableCl_MarkPerFrameUpdateRequired(r_updateList,scriptableIndex,bVar1);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -6151,7 +6211,8 @@ ScriptableCl_RefreshNonEntityPerFrameUpdateList
 
 void __cdecl
 ScriptableCl_ExecuteUpdateListChanges
-          (LocalClientNum_t param_1,ScriptableUpdateBitset *param_2,uint param_3)
+          (LocalClientNum_t localClientNum,ScriptableUpdateBitset *r_updateList,uint updateWordCount
+          )
 
 {
   undefined1 *puVar1;
@@ -6163,9 +6224,9 @@ ScriptableCl_ExecuteUpdateListChanges
   uint uVar7;
   
   Sys_ProfBeginNamedEvent(0xff008008,"ScriptableCl_ExecuteUpdateList");
-  if (param_2->initializationCount != 0) {
+  if (r_updateList->initializationCount != 0) {
     Sys_ProfBeginNamedEvent(0xff008008,"ScriptableClUpdateClient_Init");
-    if (0x3d09 < param_3) {
+    if (0x3d09 < updateWordCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xbd5,ASSERT_TYPE_ASSERT,
@@ -6174,8 +6235,8 @@ ScriptableCl_ExecuteUpdateListChanges
     }
     uVar5 = 0;
     uVar4 = 0;
-    if (param_3 != 0) {
-      uVar4 = param_2->initializationList[0];
+    if (updateWordCount != 0) {
+      uVar4 = r_updateList->initializationList[0];
     }
     while( true ) {
       while (uVar4 != 0) {
@@ -6193,35 +6254,35 @@ ScriptableCl_ExecuteUpdateListChanges
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
         uVar4 = uVar4 & ~uVar6;
-        if (param_2->initializationCount == 0) {
+        if (r_updateList->initializationCount == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0xbd9,ASSERT_TYPE_ASSERT,"(r_updateList.initializationCount)","%s");
         }
-        ScriptableCl_Update_InitInstance(param_1,(int)uVar5 * 0x20 + uVar7);
-        param_2->initializationCount = param_2->initializationCount - 1;
+        ScriptableCl_Update_InitInstance(localClientNum,(int)uVar5 * 0x20 + uVar7);
+        r_updateList->initializationCount = r_updateList->initializationCount - 1;
       }
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
-      if (param_3 <= uVar4) break;
-      uVar4 = param_2->initializationList[uVar5];
+      if (updateWordCount <= uVar4) break;
+      uVar4 = r_updateList->initializationList[uVar5];
     }
-    if (param_2->initializationCount != 0) {
+    if (r_updateList->initializationCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xbe2,ASSERT_TYPE_ASSERT,"(r_updateList.initializationCount == 0)",
                          "%s\n\tDid not initialize all the scriptables that were queued (%i left)");
     }
-    param_2->initializationCount = 0;
-    memset(param_2->initializationList,0,0xf424);
+    r_updateList->initializationCount = 0;
+    memset(r_updateList->initializationList,0,0xf424);
     Sys_ProfEndNamedEvent();
   }
-  if (param_2->shutdownCount != 0) {
+  if (r_updateList->shutdownCount != 0) {
     Sys_ProfBeginNamedEvent(0xff008008,"ScriptableClUpdateClient_Shutdown");
     uVar5 = 0;
     uVar4 = 0;
-    if (param_3 != 0) {
-      uVar4 = param_2->shutdownList[0];
+    if (updateWordCount != 0) {
+      uVar4 = r_updateList->shutdownList[0];
     }
     while( true ) {
       while (uVar4 != 0) {
@@ -6240,12 +6301,12 @@ ScriptableCl_ExecuteUpdateListChanges
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
         uVar4 = uVar4 & ~uVar7;
-        if (param_2->shutdownCount == 0) {
+        if (r_updateList->shutdownCount == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0xbf1,ASSERT_TYPE_ASSERT,"(r_updateList.shutdownCount)","%s");
         }
-        pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,uVar6);
+        pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,uVar6);
         pSVar2 = pSVar3->def;
         if (pSVar2 == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6260,7 +6321,7 @@ ScriptableCl_ExecuteUpdateListChanges
                              "(!ScriptableDef_HasServerInstance( def ) || !ScriptableDef_HasEntitySupport( def ))"
                              ,"%s");
         }
-        pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,uVar6);
+        pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,uVar6);
         if (!pSVar3->needsShutdown) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
@@ -6272,8 +6333,8 @@ ScriptableCl_ExecuteUpdateListChanges
                              ,0x8ba,ASSERT_TYPE_ASSERT,"(!r_commonContext.needsInitialization)","%s"
                             );
         }
-        ScriptableCl_ShutdownInstance(param_1,uVar6,false);
-        if (param_1 == LOCAL_CLIENT_0) {
+        ScriptableCl_ShutdownInstance(localClientNum,uVar6,false);
+        if (localClientNum == LOCAL_CLIENT_0) {
           Scriptable_Analytics_AddRuntimeMemoryCount
                     (Scriptable_Analytics_Zone_C_Clipmap,
                      -(uint)pSVar2->eventStreamSizeRequiredClient);
@@ -6282,26 +6343,26 @@ ScriptableCl_ExecuteUpdateListChanges
         }
         pSVar3->needsShutdown = false;
         pSVar3->isInitialized = false;
-        param_2->shutdownCount = param_2->shutdownCount - 1;
+        r_updateList->shutdownCount = r_updateList->shutdownCount - 1;
       }
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
-      if (param_3 <= uVar4) break;
-      uVar4 = param_2->shutdownList[uVar5];
+      if (updateWordCount <= uVar4) break;
+      uVar4 = r_updateList->shutdownList[uVar5];
     }
-    if (param_2->shutdownCount != 0) {
+    if (r_updateList->shutdownCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xbfa,ASSERT_TYPE_ASSERT,"(r_updateList.shutdownCount == 0)",
                          "%s\n\tDid not shutdown all the scriptables that were queued (%i left)");
     }
-    param_2->shutdownCount = 0;
-    memset(param_2->shutdownList,0,0xf424);
+    r_updateList->shutdownCount = 0;
+    memset(r_updateList->shutdownList,0,0xf424);
     Sys_ProfEndNamedEvent();
   }
-  if (param_2->collisionActivationCount != 0) {
+  if (r_updateList->collisionActivationCount != 0) {
     Sys_ProfBeginNamedEvent(0xff008008,"ScriptableClUpdateClient_CollisionActivation");
-    if (0x7f < param_2->collisionActivationCount - 1) {
+    if (0x7f < r_updateList->collisionActivationCount - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xc04,ASSERT_TYPE_ASSERT,
@@ -6311,14 +6372,15 @@ ScriptableCl_ExecuteUpdateListChanges
                         );
     }
     uVar5 = 0;
-    if (param_2->collisionActivationCount != 0) {
+    if (r_updateList->collisionActivationCount != 0) {
       do {
-        ScriptableCl_UpdateCollisionActivation(param_1,param_2->collisionActivationQueue[uVar5]);
+        ScriptableCl_UpdateCollisionActivation
+                  (localClientNum,r_updateList->collisionActivationQueue[uVar5]);
         uVar4 = (int)uVar5 + 1;
         uVar5 = (ulonglong)uVar4;
-      } while (uVar4 < param_2->collisionActivationCount);
+      } while (uVar4 < r_updateList->collisionActivationCount);
     }
-    param_2->collisionActivationCount = 0;
+    r_updateList->collisionActivationCount = 0;
     Sys_ProfEndNamedEvent();
   }
   Sys_ProfEndNamedEvent();
@@ -6344,32 +6406,33 @@ ScriptableCl_ExecuteUpdateListChanges
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_ProcessChangedServerState(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_ProcessChangedServerState(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
-  ScriptableDef *pSVar1;
-  bool bVar2;
-  uchar uVar3;
-  uint uVar4;
-  ScriptableInstanceContextSecure *pSVar5;
-  BG_SpawnGroup_Loot_ItemDef *pBVar6;
+  ScriptableDef *def;
+  bool bVar1;
+  uchar state;
+  uint uVar2;
+  ScriptableInstanceContextSecure *pSVar3;
+  BG_SpawnGroup_Loot_ItemDef *lootItemDef;
   
-  pSVar5 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-  if (pSVar5->isInitialized) {
-    ScriptableCl_Update_AssertInitializedScriptable(param_1,param_2);
-    if (pSVar5->linkedObjectType == SCRIPTABLE_LINK_ENTITY) {
-      uVar4 = pSVar5->linkedObjectIndex;
-      if (0x7ff < uVar4) {
+  pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  if (pSVar3->isInitialized) {
+    ScriptableCl_Update_AssertInitializedScriptable(localClientNum,scriptableIndex);
+    if (pSVar3->linkedObjectType == SCRIPTABLE_LINK_ENTITY) {
+      uVar2 = pSVar3->linkedObjectIndex;
+      if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xc15,ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityNum ) < (unsigned)( ( 2048 ) )",
                            "entityNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      if (uVar4 < 0x800) {
-        s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[uVar4 >> 5] =
-             s_scriptableCl_serverChangedEntitiesBits[(int)param_1].array[uVar4 >> 5] |
-             0x80000000U >> ((byte)uVar4 & 0x1f);
+      if (uVar2 < 0x800) {
+        s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[uVar2 >> 5] =
+             s_scriptableCl_serverChangedEntitiesBits[(int)localClientNum].array[uVar2 >> 5] |
+             0x80000000U >> ((byte)uVar2 & 0x1f);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -6377,23 +6440,26 @@ void __cdecl ScriptableCl_ProcessChangedServerState(LocalClientNum_t param_1,uin
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    bVar2 = ScriptableCl_Spatial_Marked(param_1,param_2);
-    if ((!bVar2) || (bVar2 = ScriptableCl_Spatial_IsActive(param_1,param_2), bVar2)) {
-      ScriptableCl_UpdateSharedInstanceStates(param_1,param_2);
+    bVar1 = ScriptableCl_Spatial_Marked(localClientNum,scriptableIndex);
+    if ((!bVar1) || (bVar1 = ScriptableCl_Spatial_IsActive(localClientNum,scriptableIndex), bVar1))
+    {
+      ScriptableCl_UpdateSharedInstanceStates(localClientNum,scriptableIndex);
       return;
     }
   }
   else {
-    bVar2 = ScriptableCl_GetInstanceInUse(param_1,param_2);
-    if (((((bVar2) && (bVar2 = ScriptableCl_Spatial_Marked(param_1,param_2), bVar2)) &&
-         (bVar2 = ScriptableCl_Spatial_IsActive(param_1,param_2), !bVar2)) &&
-        ((pSVar1 = pSVar5->def, pSVar1 != (ScriptableDef *)0x0 &&
-         (((uint)pSVar1->flags >> 0x11 & 1) != 0)))) &&
-       ((pBVar6 = ScriptableCl_GetLootItemDefByScriptableDef(param_1,pSVar1),
-        pBVar6 != (BG_SpawnGroup_Loot_ItemDef *)0x0 && ((pBVar6->objective).icon != 0)))) {
-      uVar4 = ScriptableCl_GetScriptableInstanceFirstPartWorldIndex(param_1,param_2);
-      uVar3 = ScriptableCl_GetScriptableInstanceFirstPartWorldState(param_1,param_2,uVar4);
-      ScriptableCl_ProcessChangedServerStateLootObjective(param_1,param_2,pSVar5->def,pBVar6,uVar3);
+    bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+    if (((((bVar1) && (bVar1 = ScriptableCl_Spatial_Marked(localClientNum,scriptableIndex), bVar1))
+         && (bVar1 = ScriptableCl_Spatial_IsActive(localClientNum,scriptableIndex), !bVar1)) &&
+        ((def = pSVar3->def, def != (ScriptableDef *)0x0 && (((uint)def->flags >> 0x11 & 1) != 0))))
+       && ((lootItemDef = ScriptableCl_GetLootItemDefByScriptableDef(localClientNum,def),
+           lootItemDef != (BG_SpawnGroup_Loot_ItemDef *)0x0 && ((lootItemDef->objective).icon != 0))
+          )) {
+      uVar2 = ScriptableCl_GetScriptableInstanceFirstPartWorldIndex(localClientNum,scriptableIndex);
+      state = ScriptableCl_GetScriptableInstanceFirstPartWorldState
+                        (localClientNum,scriptableIndex,uVar2);
+      ScriptableCl_ProcessChangedServerStateLootObjective
+                (localClientNum,scriptableIndex,pSVar3->def,lootItemDef,state);
     }
   }
   return;
@@ -6410,7 +6476,7 @@ void __cdecl ScriptableCl_ProcessChangedServerState(LocalClientNum_t param_1,uin
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdateStandaloneChangedStates(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_UpdateStandaloneChangedStates(LocalClientNum_t localClientNum)
 
 {
   uint *puVar1;
@@ -6424,14 +6490,15 @@ void __cdecl ScriptableCl_UpdateStandaloneChangedStates(LocalClientNum_t param_1
   uint uVar9;
   uint local_res10;
   
-  ppuVar2 = s_scriptableCl_reservedInstancesChangedBits + (int)param_1;
+  ppuVar2 = s_scriptableCl_reservedInstancesChangedBits + (int)localClientNum;
   if (*ppuVar2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xc4e,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_reservedInstancesChangedBits[localClientNum])","%s");
   }
-  if (s_scriptableCl_serverFixedPartsChangedBits[(int)param_1].partBitsArray == (uint *)0x0) {
+  if (s_scriptableCl_serverFixedPartsChangedBits[(int)localClientNum].partBitsArray == (uint *)0x0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xc4f,ASSERT_TYPE_ASSERT,
@@ -6474,7 +6541,7 @@ void __cdecl ScriptableCl_UpdateStandaloneChangedStates(LocalClientNum_t param_1
                            "( scriptableIndex ) < ( ScriptableCommon_GetReservedInstanceCount() )",
                            "%s < %s\n\t%i, %i");
       }
-      ScriptableCl_ProcessChangedServerState(param_1,uVar7);
+      ScriptableCl_ProcessChangedServerState(localClientNum,uVar7);
     }
     uVar5 = (int)uVar6 + 1;
     uVar6 = (ulonglong)uVar5;
@@ -6484,7 +6551,7 @@ void __cdecl ScriptableCl_UpdateStandaloneChangedStates(LocalClientNum_t param_1
   memset(*ppuVar2,0,(ulonglong)s_scriptableCl_serverReservedInstancesChangedArraySize << 2);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffc0c0c0,"Update Fixed Parts");
-  puVar3 = s_scriptableCl_serverFixedPartsChangedBits[(int)param_1].partBitsArray;
+  puVar3 = s_scriptableCl_serverFixedPartsChangedBits[(int)localClientNum].partBitsArray;
   if (s_scriptableCl_serverFixedPartsChangedArraySize != 0) {
     uVar8 = 0xffffffff;
     uVar6 = 0;
@@ -6537,7 +6604,7 @@ void __cdecl ScriptableCl_UpdateStandaloneChangedStates(LocalClientNum_t param_1
                                ,"%s >= %s\n\t%i, %i");
           }
           if (uVar8 != uVar5) {
-            ScriptableCl_ProcessChangedServerState(param_1,uVar5);
+            ScriptableCl_ProcessChangedServerState(localClientNum,uVar5);
             uVar8 = uVar5;
           }
           uVar7 = *puVar1;
@@ -6584,46 +6651,47 @@ void __cdecl ScriptableCl_UpdateStandaloneChangedStates(LocalClientNum_t param_1
 
 void __cdecl
 ScriptableCl_UpdateStandaloneEvents
-          (LocalClientNum_t param_1,ScriptableUpdateBitset *param_2,uint param_3)
+          (LocalClientNum_t localClientNum,ScriptableUpdateBitset *r_updateList,uint updateWordCount
+          )
 
 {
   uint uVar1;
   bool bVar2;
   cg_t *pcVar3;
   uint uVar4;
-  uint uVar6;
+  uint scriptableIndex;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  float fVar10;
+  uint uVar8;
+  float fVar9;
   ulonglong uVar5;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"ScriptableCl_UpdateStandaloneEvents");
-  uVar1 = param_2->perFrameUpdateCount;
+  uVar1 = r_updateList->perFrameUpdateCount;
   uVar5 = 0;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  fVar10 = Com_GetTimeScale();
-  fVar10 = fVar10 * (float)pcVar3->frametime * 0.001;
-  if (0x3d09 < param_3) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  fVar9 = Com_GetTimeScale();
+  fVar9 = fVar9 * (float)pcVar3->frametime * 0.001;
+  if (0x3d09 < updateWordCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xca2,ASSERT_TYPE_ASSERT,
                        "( updateWordCount ) <= ( r_updateList.perFrameUpdate.WORD_COUNT )",
                        "%s <= %s\n\t%i, %i");
   }
+  uVar6 = uVar5;
   uVar7 = uVar5;
-  uVar8 = uVar5;
-  if (param_3 != 0) {
-    uVar7 = (ulonglong)(param_2->perFrameUpdate).array[0];
+  if (updateWordCount != 0) {
+    uVar6 = (ulonglong)(r_updateList->perFrameUpdate).array[0];
   }
   while( true ) {
-    uVar4 = (uint)uVar7;
+    uVar4 = (uint)uVar6;
     while (uVar4 == 0) {
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
-      if (param_3 <= uVar4) {
+      if (updateWordCount <= uVar4) {
         Sys_ProfEndNamedEvent();
-        if ((uint)uVar8 != uVar1) {
+        if ((uint)uVar7 != uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0xcba,ASSERT_TYPE_ASSERT,"( updateCount ) == ( expectedUpdateCount )",
@@ -6631,25 +6699,25 @@ ScriptableCl_UpdateStandaloneEvents
         }
         return;
       }
-      uVar4 = (param_2->perFrameUpdate).array[uVar5];
+      uVar4 = (r_updateList->perFrameUpdate).array[uVar5];
     }
-    uVar9 = LZCOUNT(uVar4);
-    uVar6 = (int)uVar5 * 0x20 + uVar9;
-    if (0x1f < uVar9) {
+    uVar8 = LZCOUNT(uVar4);
+    scriptableIndex = (int)uVar5 * 0x20 + uVar8;
+    if (0x1f < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar9 = 0x80000000 >> ((byte)uVar9 & 0x1f);
-    if ((uVar9 & uVar4) == 0) {
+    uVar8 = 0x80000000 >> ((byte)uVar8 & 0x1f);
+    if ((uVar8 & uVar4) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    bVar2 = ScriptableCl_GetInstanceInUse(param_1,uVar6);
+    bVar2 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
     if (!bVar2) break;
-    bVar2 = ScriptableCl_GetInstanceShouldHaveEntity(param_1,uVar6);
+    bVar2 = ScriptableCl_GetInstanceShouldHaveEntity(localClientNum,scriptableIndex);
     if (bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -6657,14 +6725,15 @@ ScriptableCl_UpdateStandaloneEvents
                          "(!ScriptableCl_GetInstanceShouldHaveEntity( localClientNum, scriptableIndex ))"
                          ,"%s");
     }
-    bVar2 = ScriptableCl_UpdateInstanceEvents(param_1,uVar6,fVar10);
+    bVar2 = ScriptableCl_UpdateInstanceEvents(localClientNum,scriptableIndex,fVar9);
     if (!bVar2) {
-      ScriptableCl_MarkPerFrameUpdateRequired(param_2,uVar6,false);
+      ScriptableCl_MarkPerFrameUpdateRequired(r_updateList,scriptableIndex,false);
       bitarray_base<bitarray<500000>_>::setBit
-                ((bitarray_base<bitarray<500000>_> *)&param_2->perFrameUpdateCompleted,uVar6);
+                ((bitarray_base<bitarray<500000>_> *)&r_updateList->perFrameUpdateCompleted,
+                 scriptableIndex);
     }
-    uVar7 = (ulonglong)(uVar4 & ~uVar9);
-    uVar8 = (ulonglong)((uint)uVar8 + 1);
+    uVar6 = (ulonglong)(uVar4 & ~uVar8);
+    uVar7 = (ulonglong)((uint)uVar7 + 1);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",0xca8
@@ -6679,7 +6748,8 @@ ScriptableCl_UpdateStandaloneEvents
 
 void __cdecl
 ScriptableCl_UpdateClientOnlyEvents
-          (LocalClientNum_t param_1,ScriptableUpdateBitset *param_2,uint param_3,int param_4)
+          (LocalClientNum_t localClientNum,ScriptableUpdateBitset *r_updateList,uint updateWordCount
+          ,int frameTime)
 
 {
   uint uVar1;
@@ -6693,19 +6763,19 @@ ScriptableCl_UpdateClientOnlyEvents
   uint local_res18;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"ScriptableCl_UpdateClientOnlyMove");
-  uVar1 = param_2->perFrameMoveCount;
+  uVar1 = r_updateList->perFrameMoveCount;
   local_res18 = 0;
   uVar6 = 0;
   uVar4 = 0;
   uVar3 = 0;
-  if (param_3 != 0) {
-    uVar3 = (param_2->perFrameMove).array[0];
+  if (updateWordCount != 0) {
+    uVar3 = (r_updateList->perFrameMove).array[0];
   }
   while( true ) {
     while (uVar3 == 0) {
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-      if (param_3 <= uVar3) {
+      if (updateWordCount <= uVar3) {
         if (uVar6 != uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
@@ -6714,19 +6784,19 @@ ScriptableCl_UpdateClientOnlyEvents
         }
         Sys_ProfEndNamedEvent();
         Sys_ProfBeginNamedEvent(0xffff0000,"ScriptableCl_UpdateClientOnlyEvents");
-        uVar1 = param_2->perFrameUpdateCount;
+        uVar1 = r_updateList->perFrameUpdateCount;
         fVar8 = Com_GetTimeScale();
         uVar3 = 0;
         uVar4 = 0;
-        fVar8 = fVar8 * (float)param_4 * 0.001;
-        if (param_3 != 0) {
-          uVar3 = (param_2->perFrameUpdate).array[0];
+        fVar8 = fVar8 * (float)frameTime * 0.001;
+        if (updateWordCount != 0) {
+          uVar3 = (r_updateList->perFrameUpdate).array[0];
         }
         while( true ) {
           while (uVar3 == 0) {
             uVar3 = (int)uVar4 + 1;
             uVar4 = (ulonglong)uVar3;
-            if (param_3 <= uVar3) {
+            if (updateWordCount <= uVar3) {
               Sys_ProfEndNamedEvent();
               if (local_res18 != uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -6737,7 +6807,7 @@ ScriptableCl_UpdateClientOnlyEvents
               }
               return;
             }
-            uVar3 = (param_2->perFrameUpdate).array[uVar4];
+            uVar3 = (r_updateList->perFrameUpdate).array[uVar4];
           }
           uVar7 = LZCOUNT(uVar3);
           uVar6 = (int)uVar4 * 0x20 + uVar7;
@@ -6749,11 +6819,12 @@ ScriptableCl_UpdateClientOnlyEvents
                                0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
           }
           uVar3 = uVar3 & ~uVar7;
-          bVar2 = ScriptableCl_UpdateInstanceEvents(param_1,uVar6,fVar8);
+          bVar2 = ScriptableCl_UpdateInstanceEvents(localClientNum,uVar6,fVar8);
           if (!bVar2) {
-            ScriptableCl_MarkPerFrameUpdateRequired(param_2,uVar6,false);
+            ScriptableCl_MarkPerFrameUpdateRequired(r_updateList,uVar6,false);
             bitarray_base<bitarray<500000>_>::setBit
-                      ((bitarray_base<bitarray<500000>_> *)&param_2->perFrameUpdateCompleted,uVar6);
+                      ((bitarray_base<bitarray<500000>_> *)&r_updateList->perFrameUpdateCompleted,
+                       uVar6);
           }
           local_res18 = local_res18 + 1;
         }
@@ -6762,7 +6833,7 @@ ScriptableCl_UpdateClientOnlyEvents
                            ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                            "count doesn\'t index 32\n\t%i not in [0, %i)");
       }
-      uVar3 = (param_2->perFrameMove).array[uVar4];
+      uVar3 = (r_updateList->perFrameMove).array[uVar4];
     }
     uVar7 = LZCOUNT(uVar3);
     if (0x1f < uVar7) break;
@@ -6773,7 +6844,7 @@ ScriptableCl_UpdateClientOnlyEvents
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
     uVar3 = uVar3 & ~uVar5;
-    ScriptableCl_UpdateClientOnlyMovement(param_1,(int)uVar4 * 0x20 + uVar7);
+    ScriptableCl_UpdateClientOnlyMovement(localClientNum,(int)uVar4 * 0x20 + uVar7);
     uVar6 = uVar6 + 1;
   }
                     /* WARNING: Subroutine does not return */
@@ -6789,12 +6860,12 @@ ScriptableCl_UpdateClientOnlyEvents
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdateNonEntitySharedInstances(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_UpdateNonEntitySharedInstances(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
+  uint updateWordCount;
   
   pdVar1 = DCONST_DVARBOOL_scriptable_enable;
   if (DCONST_DVARBOOL_scriptable_enable == (dvar_t *)0x0) {
@@ -6811,7 +6882,7 @@ void __cdecl ScriptableCl_UpdateNonEntitySharedInstances(LocalClientNum_t param_
                          0xd08,ASSERT_TYPE_ASSERT,"(!SND_CanDoPhysicsQuery())","%s");
     }
     Sys_ProfBeginNamedEvent(0xff008008,"ScriptableCl_UpdateNonEntitySharedInstances");
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xd0d,ASSERT_TYPE_ASSERT,
@@ -6821,8 +6892,8 @@ void __cdecl ScriptableCl_UpdateNonEntitySharedInstances(LocalClientNum_t param_
                         );
     }
     ScriptableCommon_AssertCountsInitialized();
-    uVar3 = g_scriptableWorldCounts.serverInstanceCount + 0x1f >> 5;
-    if (0x3d09 < uVar3) {
+    updateWordCount = g_scriptableWorldCounts.serverInstanceCount + 0x1f >> 5;
+    if (0x3d09 < updateWordCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xd13,ASSERT_TYPE_ASSERT,
@@ -6830,12 +6901,14 @@ void __cdecl ScriptableCl_UpdateNonEntitySharedInstances(LocalClientNum_t param_
                          "%s <= %s\n\t%i, %i");
     }
     ScriptableCl_ExecuteUpdateListChanges
-              (param_1,s_scriptableStandaloneServerUpdateLists + (int)param_1,uVar3);
-    ScriptableCl_UpdateStandaloneChangedStates(param_1);
+              (localClientNum,s_scriptableStandaloneServerUpdateLists + (int)localClientNum,
+               updateWordCount);
+    ScriptableCl_UpdateStandaloneChangedStates(localClientNum);
     ScriptableCl_UpdateStandaloneEvents
-              (param_1,s_scriptableStandaloneServerUpdateLists + (int)param_1,uVar3);
+              (localClientNum,s_scriptableStandaloneServerUpdateLists + (int)localClientNum,
+               updateWordCount);
     Sys_ProfEndNamedEvent();
-    ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList(param_1);
+    ScriptableCl_UpdateStandaloneServerInstances_VerifyUpdateList(localClientNum);
   }
   return;
 }
@@ -6847,11 +6920,11 @@ void __cdecl ScriptableCl_UpdateNonEntitySharedInstances(LocalClientNum_t param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdateClientInstances(LocalClientNum_t param_1,int param_2)
+void __cdecl ScriptableCl_UpdateClientInstances(LocalClientNum_t localClientNum,int frameTime)
 
 {
   dvar_t *pdVar1;
-  uint uVar2;
+  uint updateWordCount;
   
   pdVar1 = DCONST_DVARBOOL_scriptable_enable;
   if (DCONST_DVARBOOL_scriptable_enable == (dvar_t *)0x0) {
@@ -6862,8 +6935,8 @@ void __cdecl ScriptableCl_UpdateClientInstances(LocalClientNum_t param_1,int par
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_enable);
   if ((pdVar1->current).enabled != false) {
     Profile_Begin(0x308);
-    Scriptable_Analytics_FlipClientFrame(param_1);
-    if (LOCAL_CLIENT_1 < param_1) {
+    Scriptable_Analytics_FlipClientFrame(localClientNum);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xd31,ASSERT_TYPE_ASSERT,
@@ -6873,8 +6946,8 @@ void __cdecl ScriptableCl_UpdateClientInstances(LocalClientNum_t param_1,int par
                         );
     }
     ScriptableCommon_AssertCountsInitialized();
-    uVar2 = g_scriptableWorldCounts.totalInstanceCount + 0x1f >> 5;
-    if (0x3d09 < uVar2) {
+    updateWordCount = g_scriptableWorldCounts.totalInstanceCount + 0x1f >> 5;
+    if (0x3d09 < updateWordCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xd37,ASSERT_TYPE_ASSERT,
@@ -6882,11 +6955,13 @@ void __cdecl ScriptableCl_UpdateClientInstances(LocalClientNum_t param_1,int par
                          ,"%s <= %s\n\t%i, %i");
     }
     ScriptableCl_ExecuteUpdateListChanges
-              (param_1,s_scriptableClientOnlyUpdateLists + (int)param_1,uVar2);
+              (localClientNum,s_scriptableClientOnlyUpdateLists + (int)localClientNum,
+               updateWordCount);
     ScriptableCl_UpdateClientOnlyEvents
-              (param_1,s_scriptableClientOnlyUpdateLists + (int)param_1,uVar2,param_2);
+              (localClientNum,s_scriptableClientOnlyUpdateLists + (int)localClientNum,
+               updateWordCount,frameTime);
     Profile_EndInternal((double *)0x0);
-    ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList(param_1);
+    ScriptableCl_UpdateClientOnlyInstances_VerifyUpdateList(localClientNum);
   }
   return;
 }
@@ -6896,7 +6971,7 @@ void __cdecl ScriptableCl_UpdateClientInstances(LocalClientNum_t param_1,int par
 
 ushort __cdecl
 ScriptableCl_FindParentEntityPreviousNode
-          (ScriptableStandaloneParentData *param_1,uint param_2,ushort param_3)
+          (ScriptableStandaloneParentData *parentData,uint entityIndex,ushort lookup)
 
 {
   ushort uVar1;
@@ -6904,7 +6979,7 @@ ScriptableCl_FindParentEntityPreviousNode
   ulonglong uVar3;
   ulonglong uVar4;
   
-  if (0x7ff < param_2) {
+  if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xd47,ASSERT_TYPE_ASSERT,
@@ -6912,31 +6987,31 @@ ScriptableCl_FindParentEntityPreviousNode
                        ,"entityIndex doesn\'t index parentData.m_assignedHead\n\t%i not in [0, %i)")
     ;
   }
-  uVar1 = param_1->m_assignedHead[param_2];
+  uVar1 = parentData->m_assignedHead[entityIndex];
   uVar4 = (ulonglong)uVar1;
-  if (param_1->m_parentEntity[uVar4] == 0xffff) {
+  if (parentData->m_parentEntity[uVar4] == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xd49,ASSERT_TYPE_ASSERT,
                        "( parentData.m_parentEntity[headIndex] ) != ( 0xffff )","%s != %s\n\t%i, %i"
                       );
   }
-  if (uVar1 == param_3) {
+  if (uVar1 == lookup) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xd4b,ASSERT_TYPE_ASSERT,"( headIndex ) != ( lookup )","%s != %s\n\t%i, %i");
   }
   uVar3 = (ulonglong)uVar1;
-  uVar2 = param_1->m_next[uVar4];
+  uVar2 = parentData->m_next[uVar4];
   while( true ) {
-    if (uVar2 == param_3) {
-      if (param_1->m_next[uVar3] != param_3) {
+    if (uVar2 == lookup) {
+      if (parentData->m_next[uVar3] != lookup) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xd58,ASSERT_TYPE_ASSERT,"( parentData.m_next[index] ) == ( lookup )",
                            "%s == %s\n\t%i, %i");
       }
-      if (param_1->m_next[uVar3] == uVar1) {
+      if (parentData->m_next[uVar3] == uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xd59,ASSERT_TYPE_ASSERT,"( parentData.m_next[index] ) != ( headIndex )"
@@ -6944,16 +7019,16 @@ ScriptableCl_FindParentEntityPreviousNode
       }
       return (ushort)uVar3;
     }
-    uVar2 = param_1->m_next[uVar4];
+    uVar2 = parentData->m_next[uVar4];
     uVar3 = (ulonglong)uVar2;
     uVar4 = (ulonglong)uVar2;
-    if (param_1->m_parentEntity[uVar3] == 0xffff) {
+    if (parentData->m_parentEntity[uVar3] == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xd52,ASSERT_TYPE_ASSERT,
                          "( parentData.m_parentEntity[index] ) != ( 0xffff )","%s != %s\n\t%i, %i");
     }
-    if (uVar2 == param_3) {
+    if (uVar2 == lookup) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xd53,ASSERT_TYPE_ASSERT,"( index ) != ( lookup )","%s != %s\n\t%i, %i");
@@ -6965,7 +7040,7 @@ ScriptableCl_FindParentEntityPreviousNode
       ;
     }
     if (uVar2 == 0xffff) break;
-    uVar2 = param_1->m_next[uVar4];
+    uVar2 = parentData->m_next[uVar4];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",0xd55
@@ -6992,14 +7067,15 @@ ScriptableCl_FindParentEntityPreviousNode
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-short __cdecl ScriptableCl_GetStandaloneParentEntityNum(LocalClientNum_t param_1,uint param_2)
+short __cdecl
+ScriptableCl_GetStandaloneParentEntityNum(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   bool bVar1;
   ScriptableReplicatedInstance *pSVar2;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -7009,7 +7085,7 @@ short __cdecl ScriptableCl_GetStandaloneParentEntityNum(LocalClientNum_t param_1
                        "scriptableIndex doesn\'t index ScriptableCommon_GetReservedInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = ScriptableCl_IsStandaloneServerInstance(param_1,param_2);
+  bVar1 = ScriptableCl_IsStandaloneServerInstance(localClientNum,scriptableIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -7018,7 +7094,7 @@ short __cdecl ScriptableCl_GetStandaloneParentEntityNum(LocalClientNum_t param_1
                        ,"%s");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -7028,7 +7104,7 @@ short __cdecl ScriptableCl_GetStandaloneParentEntityNum(LocalClientNum_t param_1
                        "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                        ,0x72,ASSERT_TYPE_ASSERT,
@@ -7037,20 +7113,22 @@ short __cdecl ScriptableCl_GetStandaloneParentEntityNum(LocalClientNum_t param_1
                        "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                       );
   }
-  if (g_scriptableCl_instanceContexts[(int)param_1] == (ScriptableInstanceClientContext *)0x0) {
+  if (g_scriptableCl_instanceContexts[(int)localClientNum] == (ScriptableInstanceClientContext *)0x0
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                        ,0x73,ASSERT_TYPE_ASSERT,"(g_scriptableCl_instanceContexts[localClientNum])",
                        "%s");
   }
-  if (!g_scriptableCl_instanceContexts[(int)param_1][param_2].commonContext.hasParentEntity) {
+  if (!g_scriptableCl_instanceContexts[(int)localClientNum][scriptableIndex].commonContext.
+       hasParentEntity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xd62,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceCommonContext( localClientNum, scriptableIndex ).hasParentEntity)"
                        ,"%s");
   }
-  pSVar2 = ScriptableCl_GetReplicatedInstance(param_1,param_2);
+  pSVar2 = ScriptableCl_GetReplicatedInstance(localClientNum,scriptableIndex);
   if (pSVar2 == (ScriptableReplicatedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -7063,7 +7141,7 @@ short __cdecl ScriptableCl_GetStandaloneParentEntityNum(LocalClientNum_t param_1
                        "( replicatedInstance->replicatedType ) != ( ScriptableReplicatedType::ENTITY )"
                        ,"%s != %s\n\t%i, %i");
   }
-  if (pSVar2->instanceIndex != param_2) {
+  if (pSVar2->instanceIndex != scriptableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xd67,ASSERT_TYPE_ASSERT,
@@ -7092,8 +7170,8 @@ short __cdecl ScriptableCl_GetStandaloneParentEntityNum(LocalClientNum_t param_1
 
 void __cdecl
 ScriptableCl_ConvertStandaloneParentEntityPoseToWorldSpace
-          (LocalClientNum_t param_1,uint param_2,centity_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec3_t *param_6,vec3_t *param_7)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,centity_t *parent,
+          vec3_t *localOrigin,vec3_t *localAngles,vec3_t *outWorldOrigin,vec3_t *outWorldAngles)
 
 {
   undefined1 auStackY_e8 [32];
@@ -7103,22 +7181,22 @@ ScriptableCl_ConvertStandaloneParentEntityPoseToWorldSpace
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_3 == (centity_t *)0x0) {
+  if (parent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xd74,ASSERT_TYPE_ASSERT,"(parent)","%s");
   }
-  AnglesToAxis(&(param_3->pose).angles,(tmat33_t<vec3_t> *)local_58);
-  CG_GetPoseOrigin(&param_3->pose,(vec3_t *)(local_58 + 0x24));
-  AnglesToAxis(param_5,(tmat33_t<vec3_t> *)&local_b8);
-  local_b8._36_4_ = param_4->v[0];
-  local_b8._40_4_ = param_4->v[1];
-  local_b8._44_4_ = param_4->v[2];
+  AnglesToAxis(&(parent->pose).angles,(tmat33_t<vec3_t> *)local_58);
+  CG_GetPoseOrigin(&parent->pose,(vec3_t *)(local_58 + 0x24));
+  AnglesToAxis(localAngles,(tmat33_t<vec3_t> *)&local_b8);
+  local_b8._36_4_ = localOrigin->v[0];
+  local_b8._40_4_ = localOrigin->v[1];
+  local_b8._44_4_ = localOrigin->v[2];
   MatrixMultiply43(&local_b8,(tmat43_t<vec3_t> *)local_58,&local_88);
-  AxisToAngles((tmat33_t<vec3_t> *)&local_88,param_7);
-  param_6->v[0] = (float)local_88._36_4_;
-  param_6->v[2] = (float)local_88._44_4_;
-  param_6->v[1] = (float)local_88._40_4_;
+  AxisToAngles((tmat33_t<vec3_t> *)&local_88,outWorldAngles);
+  outWorldOrigin->v[0] = (float)local_88._36_4_;
+  outWorldOrigin->v[2] = (float)local_88._44_4_;
+  outWorldOrigin->v[1] = (float)local_88._40_4_;
   return;
 }
 
@@ -7130,17 +7208,18 @@ ScriptableCl_ConvertStandaloneParentEntityPoseToWorldSpace
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_MarkStandaloneEntityParentUpdate(LocalClientNum_t param_1,uint param_2,uint param_3)
+ScriptableCl_MarkStandaloneEntityParentUpdate
+          (LocalClientNum_t localClientNum,uint scriptableIndex,uint entityIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   ushort uVar3;
   ushort uVar4;
-  ScriptableStandaloneParentData *pSVar5;
+  ScriptableStandaloneParentData *parentData;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -7150,7 +7229,7 @@ ScriptableCl_MarkStandaloneEntityParentUpdate(LocalClientNum_t param_1,uint para
                        "scriptableIndex doesn\'t index ScriptableCommon_GetReservedInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = ScriptableCl_IsStandaloneServerInstance(param_1,param_2);
+  bVar2 = ScriptableCl_IsStandaloneServerInstance(localClientNum,scriptableIndex);
   pdVar1 = DVARBOOL_scriptable_entity_parenting;
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -7166,29 +7245,29 @@ ScriptableCl_MarkStandaloneEntityParentUpdate(LocalClientNum_t param_1,uint para
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_entity_parenting);
   if ((pdVar1->current).enabled != false) {
-    pSVar5 = ScriptableCl_GetStandaloneEntityParentData(param_1);
-    if (0x7ff < param_2) {
+    parentData = ScriptableCl_GetStandaloneEntityParentData(localClientNum);
+    if (0x7ff < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xd95,ASSERT_TYPE_ASSERT,
                          "(unsigned)( scriptableIndex ) < (unsigned)( ( sizeof( *array_counter( parentData.m_next ) ) + 0 ) )"
                          ,"scriptableIndex doesn\'t index parentData.m_next\n\t%i not in [0, %i)");
     }
-    if (pSVar5->m_next[param_2] != 0xffff) {
+    if (parentData->m_next[scriptableIndex] != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xd97,ASSERT_TYPE_ASSERT,
                          "( parentData.m_next[scriptableIndex] ) == ( 0xffff )","%s == %s\n\t%i, %i"
                         );
     }
-    if (pSVar5->m_parentEntity[param_2] != 0xffff) {
+    if (parentData->m_parentEntity[scriptableIndex] != 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xd98,ASSERT_TYPE_ASSERT,
                          "( parentData.m_parentEntity[scriptableIndex] ) == ( 0xffff )",
                          "%s == %s\n\t%i, %i");
     }
-    if (0x7ff < param_3) {
+    if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xd9a,ASSERT_TYPE_ASSERT,
@@ -7197,36 +7276,36 @@ ScriptableCl_MarkStandaloneEntityParentUpdate(LocalClientNum_t param_1,uint para
                          "entityIndex doesn\'t index parentData.m_assignedHead\n\t%i not in [0, %i)"
                         );
     }
-    if (pSVar5->m_assignedHead[param_3] == 0xffff) {
-      uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-      pSVar5->m_assignedHead[param_3] = uVar3;
+    if (parentData->m_assignedHead[entityIndex] == 0xffff) {
+      uVar3 = truncate_cast<unsigned_short,unsigned_int>(scriptableIndex);
+      parentData->m_assignedHead[entityIndex] = uVar3;
     }
     else {
-      uVar3 = ScriptableCl_FindParentEntityPreviousNode(pSVar5,param_3,0xffff);
+      uVar3 = ScriptableCl_FindParentEntityPreviousNode(parentData,entityIndex,0xffff);
       if (uVar3 == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xda3,ASSERT_TYPE_ASSERT,"( prevIndex ) != ( 0xffff )",
                            "%s != %s\n\t%i, %i");
       }
-      if (pSVar5->m_parentEntity[uVar3] == 0xffff) {
+      if (parentData->m_parentEntity[uVar3] == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xda4,ASSERT_TYPE_ASSERT,
                            "( parentData.m_parentEntity[prevIndex] ) != ( 0xffff )",
                            "%s != %s\n\t%i, %i");
       }
-      if (pSVar5->m_next[uVar3] != 0xffff) {
+      if (parentData->m_next[uVar3] != 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xda5,ASSERT_TYPE_ASSERT,
                            "( parentData.m_next[prevIndex] ) == ( 0xffff )","%s == %s\n\t%i, %i");
       }
-      uVar4 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-      pSVar5->m_next[uVar3] = uVar4;
+      uVar4 = truncate_cast<unsigned_short,unsigned_int>(scriptableIndex);
+      parentData->m_next[uVar3] = uVar4;
     }
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_3);
-    pSVar5->m_parentEntity[param_2] = uVar3;
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>(entityIndex);
+    parentData->m_parentEntity[scriptableIndex] = uVar3;
   }
   return;
 }
@@ -7238,18 +7317,19 @@ ScriptableCl_MarkStandaloneEntityParentUpdate(LocalClientNum_t param_1,uint para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_ClearStandaloneEntityParentUpdate(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_ClearStandaloneEntityParentUpdate(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
+  ushort lookup;
   ushort uVar3;
-  ushort uVar4;
-  ScriptableStandaloneParentData *pSVar5;
-  ushort *puVar6;
+  ScriptableStandaloneParentData *parentData;
+  ushort *puVar4;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -7259,7 +7339,7 @@ void __cdecl ScriptableCl_ClearStandaloneEntityParentUpdate(LocalClientNum_t par
                        "scriptableIndex doesn\'t index ScriptableCommon_GetReservedInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = ScriptableCl_IsStandaloneServerInstance(param_1,param_2);
+  bVar2 = ScriptableCl_IsStandaloneServerInstance(localClientNum,scriptableIndex);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -7267,7 +7347,7 @@ void __cdecl ScriptableCl_ClearStandaloneEntityParentUpdate(LocalClientNum_t par
                        "(ScriptableCl_IsStandaloneServerInstance( localClientNum, scriptableIndex ))"
                        ,"%s");
   }
-  pSVar5 = ScriptableCl_GetStandaloneEntityParentData(param_1);
+  parentData = ScriptableCl_GetStandaloneEntityParentData(localClientNum);
   pdVar1 = DVARBOOL_scriptable_entity_parenting;
   if (DVARBOOL_scriptable_entity_parenting == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7276,7 +7356,7 @@ void __cdecl ScriptableCl_ClearStandaloneEntityParentUpdate(LocalClientNum_t par
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_entity_parenting);
   if ((pdVar1->current).enabled != false) {
-    if (0x7ff < param_2) {
+    if (0x7ff < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xdbb,ASSERT_TYPE_ASSERT,
@@ -7285,15 +7365,15 @@ void __cdecl ScriptableCl_ClearStandaloneEntityParentUpdate(LocalClientNum_t par
                          "scriptableIndex doesn\'t index parentData.m_parentEntity\n\t%i not in [0, %i)"
                         );
     }
-    if (pSVar5->m_parentEntity[param_2] == 0xffff) {
+    if (parentData->m_parentEntity[scriptableIndex] == 0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xdbc,ASSERT_TYPE_ASSERT,
                          "( parentData.m_parentEntity[scriptableIndex] ) != ( 0xffff )",
                          "%s != %s\n\t%i, %i");
     }
-    uVar4 = pSVar5->m_parentEntity[param_2];
-    if (0x7ff < uVar4) {
+    uVar3 = parentData->m_parentEntity[scriptableIndex];
+    if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xdbf,ASSERT_TYPE_ASSERT,
@@ -7302,38 +7382,38 @@ void __cdecl ScriptableCl_ClearStandaloneEntityParentUpdate(LocalClientNum_t par
                          "entityIndex doesn\'t index parentData.m_assignedHead\n\t%i not in [0, %i)"
                         );
     }
-    if (pSVar5->m_assignedHead[uVar4] == param_2) {
-      puVar6 = pSVar5->m_next + param_2;
-      pSVar5->m_assignedHead[uVar4] = *puVar6;
+    if (parentData->m_assignedHead[uVar3] == scriptableIndex) {
+      puVar4 = parentData->m_next + scriptableIndex;
+      parentData->m_assignedHead[uVar3] = *puVar4;
     }
     else {
-      uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-      uVar4 = ScriptableCl_FindParentEntityPreviousNode(pSVar5,(uint)uVar4,uVar3);
-      if (uVar4 == 0xffff) {
+      lookup = truncate_cast<unsigned_short,unsigned_int>(scriptableIndex);
+      uVar3 = ScriptableCl_FindParentEntityPreviousNode(parentData,(uint)uVar3,lookup);
+      if (uVar3 == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xdcb,ASSERT_TYPE_ASSERT,"( prevIndex ) != ( 0xffff )",
                            "%s != %s\n\t%i, %i");
       }
-      if (pSVar5->m_parentEntity[uVar4] == 0xffff) {
+      if (parentData->m_parentEntity[uVar3] == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xdcc,ASSERT_TYPE_ASSERT,
                            "( parentData.m_parentEntity[prevIndex] ) != ( 0xffff )",
                            "%s != %s\n\t%i, %i");
       }
-      if (pSVar5->m_next[uVar4] != param_2) {
+      if (parentData->m_next[uVar3] != scriptableIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xdcd,ASSERT_TYPE_ASSERT,
                            "( parentData.m_next[prevIndex] ) == ( scriptableIndex )",
                            "%s == %s\n\t%i, %i");
       }
-      puVar6 = pSVar5->m_next + param_2;
-      pSVar5->m_next[uVar4] = *puVar6;
+      puVar4 = parentData->m_next + scriptableIndex;
+      parentData->m_next[uVar3] = *puVar4;
     }
-    *puVar6 = 0xffff;
-    pSVar5->m_parentEntity[param_2] = 0xffff;
+    *puVar4 = 0xffff;
+    parentData->m_parentEntity[scriptableIndex] = 0xffff;
   }
   return;
 }
@@ -7359,40 +7439,40 @@ void __cdecl ScriptableCl_ClearStandaloneEntityParentUpdate(LocalClientNum_t par
 
 void __cdecl
 ScriptableCl_MarkClientUpdateRequired
-          (LocalClientNum_t param_1,uint param_2,ScriptableUpdateType param_3)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,ScriptableUpdateType updateType)
 
 {
   bool bVar1;
-  bool bVar2;
-  int iVar3;
-  ScriptableInstanceContextSecure *pSVar4;
-  ScriptableCollisionClientContext *pSVar5;
-  ScriptableUpdateBitset *pSVar6;
-  uint uVar7;
-  uint uVar8;
+  bool requiresPerFrameUpdate;
+  int iVar2;
+  ScriptableInstanceContextSecure *pSVar3;
+  ScriptableCollisionClientContext *pSVar4;
+  ScriptableUpdateBitset *r_updateList;
+  uint uVar5;
+  uint uVar6;
   
-  pSVar4 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-  pSVar5 = ScriptableCl_GetInstanceCollisionContext(param_1,param_2);
-  pSVar6 = ScriptableCl_GetUpdateListForScriptable(param_1,param_2);
-  bVar1 = ScriptableCl_IsStandaloneServerInstance(param_1,param_2);
-  uVar8 = param_2 >> 5;
-  uVar7 = 0x80000000 >> ((byte)param_2 & 0x1f);
-  if (param_3 == SCRIPTABLE_UPDATE_INIT) {
-    iVar3 = ScriptableCl_IsLinked(param_1,param_2);
-    if (iVar3 == 0) {
+  pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  pSVar4 = ScriptableCl_GetInstanceCollisionContext(localClientNum,scriptableIndex);
+  r_updateList = ScriptableCl_GetUpdateListForScriptable(localClientNum,scriptableIndex);
+  bVar1 = ScriptableCl_IsStandaloneServerInstance(localClientNum,scriptableIndex);
+  uVar6 = scriptableIndex >> 5;
+  uVar5 = 0x80000000 >> ((byte)scriptableIndex & 0x1f);
+  if (updateType == SCRIPTABLE_UPDATE_INIT) {
+    iVar2 = ScriptableCl_IsLinked(localClientNum,scriptableIndex);
+    if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xdfe,ASSERT_TYPE_ASSERT,
                          "(ScriptableCl_IsActive( localClientNum, scriptableIndex ))","%s");
     }
-    if (pSVar4->needsShutdown) {
+    if (pSVar3->needsShutdown) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xe00,ASSERT_TYPE_ASSERT,"(!r_context.needsShutdown)",
                          "%s\n\tTrying to initialize a scriptable on the same frame it was marked for shutdown"
                         );
     }
-    if (0x3d08 < uVar8) {
+    if (0x3d08 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xe03,ASSERT_TYPE_ASSERT,
@@ -7401,35 +7481,37 @@ ScriptableCl_MarkClientUpdateRequired
                          "scrIndexHigh doesn\'t index ARRAY_COUNT( r_updateList.initializationList )\n\t%i not in [0, %i)"
                         );
     }
-    if ((uVar7 & pSVar6->initializationList[uVar8]) == 0) {
-      pSVar6->initializationList[uVar8] = pSVar6->initializationList[uVar8] | uVar7;
-      pSVar6->initializationCount = pSVar6->initializationCount + 1;
+    if ((uVar5 & r_updateList->initializationList[uVar6]) == 0) {
+      r_updateList->initializationList[uVar6] = r_updateList->initializationList[uVar6] | uVar5;
+      r_updateList->initializationCount = r_updateList->initializationCount + 1;
     }
-    bVar2 = ScriptableCl_GetUpdateRequiredForNonEntityScriptable(param_1,param_2);
-    ScriptableCl_MarkPerFrameUpdateRequired(pSVar6,param_2,bVar2);
+    requiresPerFrameUpdate =
+         ScriptableCl_GetUpdateRequiredForNonEntityScriptable(localClientNum,scriptableIndex);
+    ScriptableCl_MarkPerFrameUpdateRequired(r_updateList,scriptableIndex,requiresPerFrameUpdate);
     if (!bVar1) {
-      bVar1 = ScriptableCl_GetMoveUpdateRequiedForClientOnlyScriptable(param_1,param_2);
+      bVar1 = ScriptableCl_GetMoveUpdateRequiedForClientOnlyScriptable
+                        (localClientNum,scriptableIndex);
       if (bVar1) {
-        ScriptableCl_MarkPerFrameMoveRequired(pSVar6,param_2,true);
+        ScriptableCl_MarkPerFrameMoveRequired(r_updateList,scriptableIndex,true);
       }
     }
-    pSVar4->needsInitialization = true;
+    pSVar3->needsInitialization = true;
   }
   else {
-    if (param_3 != SCRIPTABLE_UPDATE_SHUTDOWN) {
+    if (updateType != SCRIPTABLE_UPDATE_SHUTDOWN) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xe3b,ASSERT_TYPE_ASSERT,"","Unknown update type %i");
     }
-    iVar3 = ScriptableCl_IsLinked(param_1,param_2);
-    if ((iVar3 == 0) && (!pSVar4->needsShutdown)) {
+    iVar2 = ScriptableCl_IsLinked(localClientNum,scriptableIndex);
+    if ((iVar2 == 0) && (!pSVar3->needsShutdown)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xe1b,ASSERT_TYPE_ASSERT,
                          "(ScriptableCl_IsActive( localClientNum, scriptableIndex ) || r_context.needsShutdown)"
                          ,"%s");
     }
-    if (0x3d08 < uVar8) {
+    if (0x3d08 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xe1e,ASSERT_TYPE_ASSERT,
@@ -7438,11 +7520,11 @@ ScriptableCl_MarkClientUpdateRequired
                          "scrIndexHigh doesn\'t index ARRAY_COUNT( r_updateList.shutdownList )\n\t%i not in [0, %i)"
                         );
     }
-    if ((uVar7 & pSVar6->shutdownList[uVar8]) == 0) {
-      pSVar6->shutdownList[uVar8] = pSVar6->shutdownList[uVar8] | uVar7;
-      pSVar6->shutdownCount = pSVar6->shutdownCount + 1;
+    if ((uVar5 & r_updateList->shutdownList[uVar6]) == 0) {
+      r_updateList->shutdownList[uVar6] = r_updateList->shutdownList[uVar6] | uVar5;
+      r_updateList->shutdownCount = r_updateList->shutdownCount + 1;
     }
-    if (0x3d08 < uVar8) {
+    if (0x3d08 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xe26,ASSERT_TYPE_ASSERT,
@@ -7451,23 +7533,23 @@ ScriptableCl_MarkClientUpdateRequired
                          "scrIndexHigh doesn\'t index ARRAY_COUNT( r_updateList.initializationList )\n\t%i not in [0, %i)"
                         );
     }
-    if ((pSVar6->initializationList[uVar8] & uVar7) != 0) {
-      if (pSVar6->initializationCount == 0) {
+    if ((r_updateList->initializationList[uVar6] & uVar5) != 0) {
+      if (r_updateList->initializationCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xe29,ASSERT_TYPE_ASSERT,"(r_updateList.initializationCount)","%s");
       }
-      pSVar6->initializationList[uVar8] = pSVar6->initializationList[uVar8] & ~uVar7;
-      pSVar6->initializationCount = pSVar6->initializationCount - 1;
+      r_updateList->initializationList[uVar6] = r_updateList->initializationList[uVar6] & ~uVar5;
+      r_updateList->initializationCount = r_updateList->initializationCount - 1;
     }
-    ScriptableCl_MarkPerFrameUpdateRequired(pSVar6,param_2,false);
+    ScriptableCl_MarkPerFrameUpdateRequired(r_updateList,scriptableIndex,false);
     if (!bVar1) {
-      ScriptableCl_MarkPerFrameMoveRequired(pSVar6,param_2,false);
+      ScriptableCl_MarkPerFrameMoveRequired(r_updateList,scriptableIndex,false);
     }
-    pSVar4->needsInitialization = false;
-    pSVar4->needsShutdown = true;
+    pSVar3->needsInitialization = false;
+    pSVar3->needsShutdown = true;
   }
-  pSVar5->collisionActiveFlags = pSVar5->collisionActiveFlags & 0xf9;
+  pSVar4->collisionActiveFlags = pSVar4->collisionActiveFlags & 0xf9;
   return;
 }
 
@@ -7492,7 +7574,8 @@ ScriptableCl_MarkClientUpdateRequired
 
 bool __cdecl
 ScriptableCl_QueueClientCollisionUpdate
-          (LocalClientNum_t param_1,uint param_2,ScriptableCollisionUpdateType param_3)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,
+          ScriptableCollisionUpdateType updateType)
 
 {
   byte bVar1;
@@ -7500,11 +7583,11 @@ ScriptableCl_QueueClientCollisionUpdate
   ScriptableCollisionClientContext *pSVar3;
   ScriptableUpdateBitset *pSVar4;
   
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (!pSVar2->needsInitialization && !pSVar2->needsShutdown) {
-    pSVar3 = ScriptableCl_GetInstanceCollisionContext(param_1,param_2);
+    pSVar3 = ScriptableCl_GetInstanceCollisionContext(localClientNum,scriptableIndex);
     if ((pSVar3->collisionActiveFlags & 6) == 0) {
-      pSVar4 = ScriptableCl_GetUpdateListForScriptable(param_1,param_2);
+      pSVar4 = ScriptableCl_GetUpdateListForScriptable(localClientNum,scriptableIndex);
       if (pSVar4->collisionActivationCount == 0x80) {
         return false;
       }
@@ -7517,14 +7600,14 @@ ScriptableCl_QueueClientCollisionUpdate
                            "r_updateList.collisionActivationCount doesn\'t index r_updateList.collisionActivationQueue\n\t%i not in [0, %i)"
                           );
       }
-      pSVar4->collisionActivationQueue[pSVar4->collisionActivationCount] = param_2;
+      pSVar4->collisionActivationQueue[pSVar4->collisionActivationCount] = scriptableIndex;
       pSVar4->collisionActivationCount = pSVar4->collisionActivationCount + 1;
     }
-    if (param_3 == SCRIPTABLE_COLLISION_UPDATE_ACTIVATION) {
+    if (updateType == SCRIPTABLE_COLLISION_UPDATE_ACTIVATION) {
       bVar1 = pSVar3->collisionActiveFlags & 0xfb | 2;
     }
     else {
-      if (param_3 != SCRIPTABLE_COLLISION_UPDATE_DEACTIVATION) {
+      if (updateType != SCRIPTABLE_COLLISION_UPDATE_DEACTIVATION) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xe6c,ASSERT_TYPE_ASSERT,"","Unknown update type %i");
@@ -7555,17 +7638,18 @@ ScriptableCl_QueueClientCollisionUpdate
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_ClearStandaloneUpdateLists(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_ClearStandaloneUpdateLists(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   ScriptableDef *pSVar1;
   ScriptableInstanceContextSecure *pSVar2;
-  ScriptableUpdateBitset *pSVar3;
-  ScriptableCollisionClientContext *pSVar4;
+  ScriptableUpdateBitset *r_updateList;
+  ScriptableCollisionClientContext *pSVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
   
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   pSVar1 = pSVar2->def;
   if (pSVar1 == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7584,10 +7668,10 @@ void __cdecl ScriptableCl_ClearStandaloneUpdateLists(LocalClientNum_t param_1,ui
                        0xe7a,ASSERT_TYPE_ASSERT,"( ( ScriptableDef_IsStandaloneRequested( def ) ) )"
                        ,"( def->name ) = %s");
   }
-  pSVar3 = ScriptableCl_GetUpdateListForScriptable(param_1,param_2);
-  uVar5 = param_2 >> 5;
-  uVar6 = 0x80000000 >> ((byte)param_2 & 0x1f);
-  if (0x3d08 < uVar5) {
+  r_updateList = ScriptableCl_GetUpdateListForScriptable(localClientNum,scriptableIndex);
+  uVar4 = scriptableIndex >> 5;
+  uVar5 = 0x80000000 >> ((byte)scriptableIndex & 0x1f);
+  if (0x3d08 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xe83,ASSERT_TYPE_ASSERT,
@@ -7596,16 +7680,16 @@ void __cdecl ScriptableCl_ClearStandaloneUpdateLists(LocalClientNum_t param_1,ui
                        "scrIndexHigh doesn\'t index ARRAY_COUNT( r_updateList.shutdownList )\n\t%i not in [0, %i)"
                       );
   }
-  if ((pSVar3->shutdownList[uVar5] & uVar6) != 0) {
-    if (pSVar3->shutdownCount == 0) {
+  if ((r_updateList->shutdownList[uVar4] & uVar5) != 0) {
+    if (r_updateList->shutdownCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xe86,ASSERT_TYPE_ASSERT,"(r_updateList.shutdownCount)","%s");
     }
-    pSVar3->shutdownList[uVar5] = pSVar3->shutdownList[uVar5] & ~uVar6;
-    pSVar3->shutdownCount = pSVar3->shutdownCount - 1;
+    r_updateList->shutdownList[uVar4] = r_updateList->shutdownList[uVar4] & ~uVar5;
+    r_updateList->shutdownCount = r_updateList->shutdownCount - 1;
   }
-  if (0x3d08 < uVar5) {
+  if (0x3d08 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xe8c,ASSERT_TYPE_ASSERT,
@@ -7614,18 +7698,18 @@ void __cdecl ScriptableCl_ClearStandaloneUpdateLists(LocalClientNum_t param_1,ui
                        "scrIndexHigh doesn\'t index ARRAY_COUNT( r_updateList.initializationList )\n\t%i not in [0, %i)"
                       );
   }
-  if ((pSVar3->initializationList[uVar5] & uVar6) != 0) {
-    if (pSVar3->initializationCount == 0) {
+  if ((r_updateList->initializationList[uVar4] & uVar5) != 0) {
+    if (r_updateList->initializationCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xe8f,ASSERT_TYPE_ASSERT,"(r_updateList.initializationCount)","%s");
     }
-    pSVar3->initializationList[uVar5] = pSVar3->initializationList[uVar5] & ~uVar6;
-    pSVar3->initializationCount = pSVar3->initializationCount - 1;
+    r_updateList->initializationList[uVar4] = r_updateList->initializationList[uVar4] & ~uVar5;
+    r_updateList->initializationCount = r_updateList->initializationCount - 1;
   }
-  pSVar4 = ScriptableCl_GetInstanceCollisionContext(param_1,param_2);
-  pSVar4->collisionActiveFlags = pSVar4->collisionActiveFlags & 0xf9;
-  ScriptableCl_MarkPerFrameUpdateRequired(pSVar3,param_2,false);
+  pSVar3 = ScriptableCl_GetInstanceCollisionContext(localClientNum,scriptableIndex);
+  pSVar3->collisionActiveFlags = pSVar3->collisionActiveFlags & 0xf9;
+  ScriptableCl_MarkPerFrameUpdateRequired(r_updateList,scriptableIndex,false);
   return;
 }
 
@@ -7635,16 +7719,17 @@ void __cdecl ScriptableCl_ClearStandaloneUpdateLists(LocalClientNum_t param_1,ui
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_MarkReservedInstanceChanged(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_MarkReservedInstanceChanged(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
-  if (s_scriptableCl_reservedInstancesChangedBits[(int)param_1] == (uint *)0x0) {
+  if (s_scriptableCl_reservedInstancesChangedBits[(int)localClientNum] == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xea2,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_reservedInstancesChangedBits[localClientNum])","%s");
   }
-  if (s_scriptableCl_serverReservedInstancesChangedArraySize <= param_2 >> 5) {
+  if (s_scriptableCl_serverReservedInstancesChangedArraySize <= scriptableIndex >> 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xea5,ASSERT_TYPE_ASSERT,
@@ -7653,9 +7738,9 @@ void __cdecl ScriptableCl_MarkReservedInstanceChanged(LocalClientNum_t param_1,u
                        "scriptableArrayIndex doesn\'t index s_scriptableCl_serverReservedInstancesChangedArraySize\n\t%i not in [0, %i)"
                       );
   }
-  s_scriptableCl_reservedInstancesChangedBits[(int)param_1][param_2 >> 5] =
-       s_scriptableCl_reservedInstancesChangedBits[(int)param_1][param_2 >> 5] |
-       0x80000000U >> ((byte)param_2 & 0x1f);
+  s_scriptableCl_reservedInstancesChangedBits[(int)localClientNum][scriptableIndex >> 5] =
+       s_scriptableCl_reservedInstancesChangedBits[(int)localClientNum][scriptableIndex >> 5] |
+       0x80000000U >> ((byte)scriptableIndex & 0x1f);
   return;
 }
 
@@ -7667,7 +7752,8 @@ void __cdecl ScriptableCl_MarkReservedInstanceChanged(LocalClientNum_t param_1,u
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_AddedSnapshotScriptable(LocalClientNum_t param_1,ScriptableReplicatedInstance *param_2)
+ScriptableCl_AddedSnapshotScriptable
+          (LocalClientNum_t localClientNum,ScriptableReplicatedInstance *rpInstance)
 
 {
   uint *puVar1;
@@ -7676,7 +7762,7 @@ ScriptableCl_AddedSnapshotScriptable(LocalClientNum_t param_1,ScriptableReplicat
   uint uVar4;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_2->instanceIndex) {
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= rpInstance->instanceIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -7686,8 +7772,8 @@ ScriptableCl_AddedSnapshotScriptable(LocalClientNum_t param_1,ScriptableReplicat
                        "rpInstance.instanceIndex doesn\'t index ScriptableCommon_GetReservedInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2->replicatedType == ENTITY) {
-    if (0x7ff < param_2->payload) {
+  if (rpInstance->replicatedType == ENTITY) {
+    if (0x7ff < rpInstance->payload) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xecd,ASSERT_TYPE_ASSERT,
@@ -7695,8 +7781,9 @@ ScriptableCl_AddedSnapshotScriptable(LocalClientNum_t param_1,ScriptableReplicat
                          "rpInstance.payload doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
     ScriptableCl_SetLink
-              (param_1,param_2->instanceIndex,SCRIPTABLE_LINK_ENTITY,(uint)param_2->payload);
-    bVar2 = ScriptableCl_IsInReserveWorldMap(param_1,param_2);
+              (localClientNum,rpInstance->instanceIndex,SCRIPTABLE_LINK_ENTITY,
+               (uint)rpInstance->payload);
+    bVar2 = ScriptableCl_IsInReserveWorldMap(localClientNum,rpInstance);
     if (bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -7705,15 +7792,15 @@ ScriptableCl_AddedSnapshotScriptable(LocalClientNum_t param_1,ScriptableReplicat
     }
   }
   else {
-    if (param_2->replicatedType != STANDALONE) {
+    if (rpInstance->replicatedType != STANDALONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xed6,ASSERT_TYPE_ASSERT,
                          "( replicatedType ) == ( ScriptableReplicatedType::STANDALONE )",
                          "%s == %s\n\t%i, %i");
     }
-    ScriptableCL_BindStandaloneReservedRpInstance(param_1,param_2);
-    if (LOCAL_CLIENT_1 < param_1) {
+    ScriptableCL_BindStandaloneReservedRpInstance(localClientNum,rpInstance);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x7e2,ASSERT_TYPE_ASSERT,
@@ -7722,16 +7809,16 @@ ScriptableCl_AddedSnapshotScriptable(LocalClientNum_t param_1,ScriptableReplicat
                          "localClientNum doesn\'t index s_scriptableCl_reverseReservedWorldMap\n\t%i not in [0, %i)"
                         );
     }
-    if (s_scriptableCl_reverseReservedWorldMap[(int)param_1] == (uint *)0x0) {
+    if (s_scriptableCl_reverseReservedWorldMap[(int)localClientNum] == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x7e3,ASSERT_TYPE_ASSERT,
                          "(s_scriptableCl_reverseReservedWorldMap[localClientNum] != nullptr)","%s")
       ;
     }
-    puVar1 = s_scriptableCl_reverseReservedWorldMap[(int)param_1];
-    uVar4 = param_2->partIndex;
-    if (uVar4 < param_2->partCount + uVar4) {
+    puVar1 = s_scriptableCl_reverseReservedWorldMap[(int)localClientNum];
+    uVar4 = rpInstance->partIndex;
+    if (uVar4 < rpInstance->partCount + uVar4) {
       do {
         if (s_scriptableCl_reverseReservedWorldMapCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -7751,11 +7838,11 @@ ScriptableCl_AddedSnapshotScriptable(LocalClientNum_t param_1,ScriptableReplicat
                              ,"%s == %s\n\t%i, %i");
         }
         uVar4 = uVar4 + 1;
-        puVar1[uVar3] = param_2->instanceIndex;
-      } while (uVar4 < (uint)param_2->partCount + param_2->partIndex);
+        puVar1[uVar3] = rpInstance->instanceIndex;
+      } while (uVar4 < (uint)rpInstance->partCount + rpInstance->partIndex);
     }
   }
-  ScriptableCl_MarkReservedInstanceChanged(param_1,param_2->instanceIndex);
+  ScriptableCl_MarkReservedInstanceChanged(localClientNum,rpInstance->instanceIndex);
   return;
 }
 
@@ -7768,7 +7855,7 @@ ScriptableCl_AddedSnapshotScriptable(LocalClientNum_t param_1,ScriptableReplicat
 
 void __cdecl
 ScriptableCl_RemovedSnapshotScriptable
-          (LocalClientNum_t param_1,ScriptableReplicatedInstance *param_2)
+          (LocalClientNum_t localClientNum,ScriptableReplicatedInstance *rpInstance)
 
 {
   uint *puVar1;
@@ -7776,7 +7863,7 @@ ScriptableCl_RemovedSnapshotScriptable
   uint uVar3;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_2->instanceIndex) {
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= rpInstance->instanceIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -7786,8 +7873,8 @@ ScriptableCl_RemovedSnapshotScriptable
                        "rpInstance.instanceIndex doesn\'t index ScriptableCommon_GetReservedInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2->replicatedType == ENTITY) {
-    if (0x7ff < param_2->payload) {
+  if (rpInstance->replicatedType == ENTITY) {
+    if (0x7ff < rpInstance->payload) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xee7,ASSERT_TYPE_ASSERT,
@@ -7795,14 +7882,15 @@ ScriptableCl_RemovedSnapshotScriptable
                          "rpInstance.payload doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
     ScriptableCl_AssertLinkEquals
-              (param_1,param_2->instanceIndex,SCRIPTABLE_LINK_ENTITY,(uint)param_2->payload);
-    ScriptableCl_AssertReservedIndexForEntity(param_1,(uint)param_2->payload,param_2->instanceIndex)
-    ;
-    bVar2 = ScriptableCl_GetInstanceInUse(param_1,param_2->instanceIndex);
+              (localClientNum,rpInstance->instanceIndex,SCRIPTABLE_LINK_ENTITY,
+               (uint)rpInstance->payload);
+    ScriptableCl_AssertReservedIndexForEntity
+              (localClientNum,(uint)rpInstance->payload,rpInstance->instanceIndex);
+    bVar2 = ScriptableCl_GetInstanceInUse(localClientNum,rpInstance->instanceIndex);
     if (bVar2) {
-      ScriptableCl_UnbindEntityReservedDef(param_1,(uint)param_2->payload);
+      ScriptableCl_UnbindEntityReservedDef(localClientNum,(uint)rpInstance->payload);
     }
-    bVar2 = ScriptableCl_IsInReserveWorldMap(param_1,param_2);
+    bVar2 = ScriptableCl_IsInReserveWorldMap(localClientNum,rpInstance);
     if (bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -7811,15 +7899,15 @@ ScriptableCl_RemovedSnapshotScriptable
     }
   }
   else {
-    if (param_2->replicatedType != STANDALONE) {
+    if (rpInstance->replicatedType != STANDALONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xef8,ASSERT_TYPE_ASSERT,
                          "( replicatedType ) == ( ScriptableReplicatedType::STANDALONE )",
                          "%s == %s\n\t%i, %i");
     }
-    ScriptableCL_UnbindStandaloneReservedIndex(param_1,param_2->instanceIndex);
-    if (LOCAL_CLIENT_1 < param_1) {
+    ScriptableCL_UnbindStandaloneReservedIndex(localClientNum,rpInstance->instanceIndex);
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x7f1,ASSERT_TYPE_ASSERT,
@@ -7828,16 +7916,16 @@ ScriptableCl_RemovedSnapshotScriptable
                          "localClientNum doesn\'t index s_scriptableCl_reverseReservedWorldMap\n\t%i not in [0, %i)"
                         );
     }
-    if (s_scriptableCl_reverseReservedWorldMap[(int)param_1] == (uint *)0x0) {
+    if (s_scriptableCl_reverseReservedWorldMap[(int)localClientNum] == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x7f2,ASSERT_TYPE_ASSERT,
                          "(s_scriptableCl_reverseReservedWorldMap[localClientNum] != nullptr)","%s")
       ;
     }
-    puVar1 = s_scriptableCl_reverseReservedWorldMap[(int)param_1];
-    uVar3 = param_2->partIndex;
-    if (uVar3 < param_2->partCount + uVar3) {
+    puVar1 = s_scriptableCl_reverseReservedWorldMap[(int)localClientNum];
+    uVar3 = rpInstance->partIndex;
+    if (uVar3 < rpInstance->partCount + uVar3) {
       do {
         if (s_scriptableCl_reverseReservedWorldMapCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -7848,7 +7936,7 @@ ScriptableCl_RemovedSnapshotScriptable
                              "partIndex doesn\'t index s_scriptableCl_reverseReservedWorldMapCount\n\t%i not in [0, %i)"
                             );
         }
-        if (puVar1[uVar3] != param_2->instanceIndex) {
+        if (puVar1[uVar3] != rpInstance->instanceIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x7f8,ASSERT_TYPE_ASSERT,
@@ -7857,10 +7945,10 @@ ScriptableCl_RemovedSnapshotScriptable
         }
         puVar1[uVar3] = 0xffffffff;
         uVar3 = uVar3 + 1;
-      } while (uVar3 < (uint)param_2->partCount + param_2->partIndex);
+      } while (uVar3 < (uint)rpInstance->partCount + rpInstance->partIndex);
     }
   }
-  ScriptableCl_ClearLink(param_1,param_2->instanceIndex);
+  ScriptableCl_ClearLink(localClientNum,rpInstance->instanceIndex);
   return;
 }
 
@@ -7891,22 +7979,22 @@ ScriptableCl_RemovedSnapshotScriptable
 
 void __cdecl
 ScriptableCL_ModifiedSnapshotInstance
-          (LocalClientNum_t param_1,ScriptableReplicatedInstance *param_2)
+          (LocalClientNum_t localClientNum,ScriptableReplicatedInstance *instance)
 
 {
   ushort uVar1;
-  uint uVar2;
-  ulong64 uVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  ScriptableLinkType SVar6;
-  ushort uVar7;
-  ScriptableInstanceContextSecure *pSVar8;
-  centity_t *pcVar9;
-  ScriptableStandaloneParentData *pSVar10;
-  longlong lVar11;
-  vec3_t *pvVar12;
-  uint uVar13;
+  uint scriptableIndex;
+  ulong64 uVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  ScriptableLinkType SVar5;
+  ushort uVar6;
+  ScriptableInstanceContextSecure *pSVar7;
+  centity_t *parent;
+  ScriptableStandaloneParentData *pSVar8;
+  longlong lVar9;
+  vec3_t *pvVar10;
+  uint uVar11;
   undefined1 auStackY_a8 [32];
   vec3_t local_58;
   undefined8 local_48;
@@ -7915,51 +8003,54 @@ ScriptableCL_ModifiedSnapshotInstance
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2->replicatedType == ENTITY) {
+  if (instance->replicatedType == ENTITY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xf24,ASSERT_TYPE_ASSERT,
                        "(instance.replicatedType != ScriptableReplicatedType::ENTITY)","%s");
   }
-  pSVar8 = ScriptableCl_GetInstanceCommonContext(param_1,param_2->instanceIndex);
-  uVar3 = (param_2->origin).field0_0x0.m_data;
-  local_58.v[0] = (float)((longlong)(uVar3 << 0x2a) >> 0x2a);
-  local_58.v[1] = (float)((longlong)(uVar3 << 0x14) >> 0x2a);
-  local_58.v[2] = (float)((longlong)uVar3 >> 0x2c);
-  local_40.v[0] = (float)(int)(param_2->angles).m_pitch * 0.005493164;
-  local_40.v[1] = (float)(int)(param_2->angles).m_yaw * 0.005493164;
-  local_40.v[2] = (float)(int)(param_2->angles).m_roll * 0.005493164;
-  if ((param_2->parent).m_data == 0) {
-    if (pSVar8->hasParentEntity) {
-      ScriptableCl_SetInitialOriginAndAngles(param_1,param_2->instanceIndex,&local_58,&local_40);
-      ScriptableCl_ClearStandaloneEntityParentUpdate(param_1,param_2->instanceIndex);
-      pSVar8->hasParentEntity = false;
+  pSVar7 = ScriptableCl_GetInstanceCommonContext(localClientNum,instance->instanceIndex);
+  uVar2 = (instance->origin).field0_0x0.m_data;
+  local_58.v[0] = (float)((longlong)(uVar2 << 0x2a) >> 0x2a);
+  local_58.v[1] = (float)((longlong)(uVar2 << 0x14) >> 0x2a);
+  local_58.v[2] = (float)((longlong)uVar2 >> 0x2c);
+  local_40.v[0] = (float)(int)(instance->angles).m_pitch * 0.005493164;
+  local_40.v[1] = (float)(int)(instance->angles).m_yaw * 0.005493164;
+  local_40.v[2] = (float)(int)(instance->angles).m_roll * 0.005493164;
+  if ((instance->parent).m_data == 0) {
+    if (pSVar7->hasParentEntity) {
+      ScriptableCl_SetInitialOriginAndAngles
+                (localClientNum,instance->instanceIndex,&local_58,&local_40);
+      ScriptableCl_ClearStandaloneEntityParentUpdate(localClientNum,instance->instanceIndex);
+      pSVar7->hasParentEntity = false;
     }
   }
   else {
-    bVar5 = Com_GameMode_SupportsFeature(SCRIPTABLE_PARENT_ENTITIES);
-    if (!bVar5) {
+    bVar4 = Com_GameMode_SupportsFeature(SCRIPTABLE_PARENT_ENTITIES);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xf2f,ASSERT_TYPE_ASSERT,
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::SCRIPTABLE_PARENT_ENTITIES ))"
                          ,"%s");
     }
-    if ((param_2->parent).m_data == 0) {
+    if ((instance->parent).m_data == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                          ,0x143,ASSERT_TYPE_ASSERT,"(HasEntity())","%s");
     }
-    uVar7 = (param_2->parent).m_data - 1;
-    uVar13 = (uint)uVar7;
-    pcVar9 = CG_GetEntity(param_1,uVar13);
-    ScriptableCl_SetInitialOriginAndAngles(param_1,param_2->instanceIndex,&local_58,&local_40);
+    uVar6 = (instance->parent).m_data - 1;
+    uVar11 = (uint)uVar6;
+    parent = CG_GetEntity(localClientNum,uVar11);
+    ScriptableCl_SetInitialOriginAndAngles
+              (localClientNum,instance->instanceIndex,&local_58,&local_40);
     ScriptableCl_ConvertStandaloneParentEntityPoseToWorldSpace
-              (param_1,param_2->instanceIndex,pcVar9,&local_58,&local_40,&local_58,&local_40);
-    if (pSVar8->hasParentEntity) {
-      uVar2 = param_2->instanceIndex;
+              (localClientNum,instance->instanceIndex,parent,&local_58,&local_40,&local_58,&local_40
+              );
+    if (pSVar7->hasParentEntity) {
+      scriptableIndex = instance->instanceIndex;
       ScriptableCommon_AssertCountsInitialized();
-      if (g_scriptableWorldCounts.runtimeInstanceCount <= uVar2) {
+      if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
         ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
@@ -7969,9 +8060,9 @@ ScriptableCL_ModifiedSnapshotInstance
                            "scriptableIndex doesn\'t index ScriptableCommon_GetReservedInstanceCount()\n\t%i not in [0, %i)"
                           );
       }
-      bVar5 = ScriptableCl_IsStandaloneServerInstance(param_1,uVar2);
-      pdVar4 = DVARBOOL_scriptable_entity_parenting;
-      if (!bVar5) {
+      bVar4 = ScriptableCl_IsStandaloneServerInstance(localClientNum,scriptableIndex);
+      pdVar3 = DVARBOOL_scriptable_entity_parenting;
+      if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0xdda,ASSERT_TYPE_ASSERT,
@@ -7985,9 +8076,9 @@ ScriptableCL_ModifiedSnapshotInstance
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_entity_parenting);
-      if ((pdVar4->current).enabled != false) {
-        pSVar10 = ScriptableCl_GetStandaloneEntityParentData(param_1);
-        if (0x7ff < uVar2) {
+      if ((pdVar3->current).enabled != false) {
+        pSVar8 = ScriptableCl_GetStandaloneEntityParentData(localClientNum);
+        if (0x7ff < scriptableIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0xde4,ASSERT_TYPE_ASSERT,
@@ -7996,45 +8087,45 @@ ScriptableCL_ModifiedSnapshotInstance
                              "scriptableIndex doesn\'t index parentData.m_parentEntity\n\t%i not in [0, %i)"
                             );
         }
-        if (pSVar10->m_parentEntity[uVar2] == 0xffff) {
+        if (pSVar8->m_parentEntity[scriptableIndex] == 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0xde5,ASSERT_TYPE_ASSERT,
                              "( parentData.m_parentEntity[scriptableIndex] ) != ( 0xffff )",
                              "%s != %s\n\t%i, %i");
         }
-        if (pSVar10->m_parentEntity[uVar2] != uVar7) {
-          ScriptableCl_ClearStandaloneEntityParentUpdate(param_1,uVar2);
-          ScriptableCl_MarkStandaloneEntityParentUpdate(param_1,uVar2,uVar13);
+        if (pSVar8->m_parentEntity[scriptableIndex] != uVar6) {
+          ScriptableCl_ClearStandaloneEntityParentUpdate(localClientNum,scriptableIndex);
+          ScriptableCl_MarkStandaloneEntityParentUpdate(localClientNum,scriptableIndex,uVar11);
         }
       }
     }
     else {
-      ScriptableCl_MarkStandaloneEntityParentUpdate(param_1,param_2->instanceIndex,uVar13);
-      pSVar8->hasParentEntity = true;
+      ScriptableCl_MarkStandaloneEntityParentUpdate(localClientNum,instance->instanceIndex,uVar11);
+      pSVar7->hasParentEntity = true;
     }
   }
-  ScriptableCl_SetOriginAndAngles(param_1,param_2->instanceIndex,&local_58,&local_40);
-  uVar7 = param_2->extraPayload;
-  uVar1 = param_2->payload;
-  uVar13 = param_2->instanceIndex;
-  pSVar8 = ScriptableCl_GetInstanceCommonContext(param_1,uVar13);
-  if ((pSVar8->payload != uVar1) || (pSVar8->extraPayload != uVar7)) {
-    pSVar8->payload = uVar1;
-    pSVar8->extraPayload = uVar7;
-    bVar5 = ScriptableCl_GetInstanceInUse(param_1,uVar13);
-    if (bVar5) {
-      SVar6 = ScriptableCl_GetLinkType(param_1,uVar13);
-      if (SVar6 == SCRIPTABLE_LINK_CLIENTMODEL) {
-        ScriptableCl_SetClientModelInstanceModels(param_1,uVar13);
+  ScriptableCl_SetOriginAndAngles(localClientNum,instance->instanceIndex,&local_58,&local_40);
+  uVar6 = instance->extraPayload;
+  uVar1 = instance->payload;
+  uVar11 = instance->instanceIndex;
+  pSVar7 = ScriptableCl_GetInstanceCommonContext(localClientNum,uVar11);
+  if ((pSVar7->payload != uVar1) || (pSVar7->extraPayload != uVar6)) {
+    pSVar7->payload = uVar1;
+    pSVar7->extraPayload = uVar6;
+    bVar4 = ScriptableCl_GetInstanceInUse(localClientNum,uVar11);
+    if (bVar4) {
+      SVar5 = ScriptableCl_GetLinkType(localClientNum,uVar11);
+      if (SVar5 == SCRIPTABLE_LINK_CLIENTMODEL) {
+        ScriptableCl_SetClientModelInstanceModels(localClientNum,uVar11);
       }
     }
   }
-  ScriptableCl_Spatial_UpdateOrigin(param_1,param_2->instanceIndex);
-  pvVar12 = &local_58;
-  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-    *(undefined1 *)pvVar12 = 0;
-    pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+  ScriptableCl_Spatial_UpdateOrigin(localClientNum,instance->instanceIndex);
+  pvVar10 = &local_58;
+  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+    *(undefined1 *)pvVar10 = 0;
+    pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
   }
   return;
 }
@@ -8048,7 +8139,8 @@ ScriptableCL_ModifiedSnapshotInstance
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64 param_2)
+void __cdecl
+ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t localClientNum,ulong64 targetChangeSequence)
 
 {
   ushort uVar1;
@@ -8059,18 +8151,18 @@ void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64
   bool bVar6;
   uint uVar7;
   int iVar8;
-  ScriptableReplicatedLimits *pSVar9;
-  long64 lVar10;
-  ulong64 uVar11;
-  uint uVar12;
-  longlong lVar13;
-  char *pcVar14;
-  ScriptableReplicatedInstance *pSVar15;
-  ulonglong uVar16;
-  LocalClientNum_t LVar17;
-  ScriptableCompleteState *pSVar18;
-  uint uVar19;
-  ScriptableReadChangeQueue *pSVar20;
+  ScriptableReplicatedLimits *limits;
+  long64 lVar9;
+  ulong64 uVar10;
+  uint uVar11;
+  longlong lVar12;
+  char *pcVar13;
+  ScriptableReplicatedInstance *pSVar14;
+  ulonglong uVar15;
+  LocalClientNum_t LVar16;
+  ScriptableCompleteState *curWorld;
+  uint uVar17;
+  ScriptableReadChangeQueue *pSVar18;
   msg_t mStack_200a8;
   LocalClientNum_t LStack_20070;
   ScriptableClFixedPartChangedFunctor SStack_2006c;
@@ -8079,8 +8171,8 @@ void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64
   ulong64 uStack_20058;
   uchar auStack_20048 [131088];
   
-  uStack_20058 = param_2;
-  if (LOCAL_CLIENT_1 < param_1) {
+  uStack_20058 = targetChangeSequence;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xfb1,ASSERT_TYPE_ASSERT,
@@ -8089,15 +8181,15 @@ void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64
                        "localClientNum doesn\'t index s_scriptableCl_worldCurrent\n\t%i not in [0, %i)"
                       );
   }
-  if (s_scriptableCl_worldCurrent[(int)param_1] == (ScriptableCompleteState *)0x0) {
+  if (s_scriptableCl_worldCurrent[(int)localClientNum] == (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xfb2,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_worldCurrent[localClientNum] != nullptr)","%s");
   }
-  pSVar18 = s_scriptableCl_worldCurrent[(int)param_1];
-  pSStack_20068 = pSVar18;
-  if (LOCAL_CLIENT_1 < param_1) {
+  curWorld = s_scriptableCl_worldCurrent[(int)localClientNum];
+  pSStack_20068 = curWorld;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x151,ASSERT_TYPE_ASSERT,
@@ -8106,33 +8198,33 @@ void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64
                        "localClientNum doesn\'t index s_scriptableCl_changeQueue\n\t%i not in [0, %i)"
                       );
   }
-  pSVar20 = s_scriptableCl_changeQueue + (int)param_1;
-  pSStack_20060 = pSVar20;
-  if (s_scriptableCl_changeQueue[(int)param_1].readIndex < param_2) {
+  pSVar18 = s_scriptableCl_changeQueue + (int)localClientNum;
+  pSStack_20060 = pSVar18;
+  if (s_scriptableCl_changeQueue[(int)localClientNum].readIndex < targetChangeSequence) {
     Sys_ProfBeginNamedEvent(0xffffffff,"ScriptableCl_UpdateSnapshotChangedParts");
-    pSVar9 = ScriptableCl_GetReplicatedLimits();
-    if ((ulonglong)s_scriptableCl_changeQueue[(int)param_1].capacity <
-        param_2 - s_scriptableCl_changeQueue[(int)param_1].readIndex) {
+    limits = ScriptableCl_GetReplicatedLimits();
+    if ((ulonglong)s_scriptableCl_changeQueue[(int)localClientNum].capacity <
+        targetChangeSequence - s_scriptableCl_changeQueue[(int)localClientNum].readIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0xfbe,ASSERT_TYPE_ASSERT,
                          "( static_cast<ScriptableChangeIndex>( targetChangeSequence - changeQueue.readIndex ) ) <= ( changeQueue.capacity )"
                          ,"%s <= %s\n\t%i, %i");
     }
-    uVar11 = s_scriptableCl_changeQueue[(int)param_1].readIndex;
-    LVar17 = param_1;
-    SStack_2006c.m_localClientNum = param_1;
-    if (uVar11 != param_2) {
+    uVar10 = s_scriptableCl_changeQueue[(int)localClientNum].readIndex;
+    LVar16 = localClientNum;
+    SStack_2006c.m_localClientNum = localClientNum;
+    if (uVar10 != targetChangeSequence) {
       do {
-        LStack_20070 = LVar17;
-        uVar16 = (ulonglong)LStack_20070;
-        pCVar2 = pSVar20->buffer;
+        LStack_20070 = LVar16;
+        uVar15 = (ulonglong)LStack_20070;
+        pCVar2 = pSVar18->buffer;
         auVar4._8_8_ = 0;
-        auVar4._0_8_ = uVar11;
-        auVar4 = auVar4 % ZEXT416(pSVar20->capacity);
-        lVar13 = auVar4._0_8_;
-        uVar12 = auVar4._0_4_;
-        if (499 < uVar12) {
+        auVar4._0_8_ = uVar10;
+        auVar4 = auVar4 % ZEXT416(pSVar18->capacity);
+        lVar12 = auVar4._0_8_;
+        uVar11 = auVar4._0_4_;
+        if (499 < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",
                              0xf2,ASSERT_TYPE_ASSERT,
@@ -8141,7 +8233,7 @@ void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64
                              "entryIndex doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)"
                             );
         }
-        if (499 < uVar12) {
+        if (499 < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",
                              0x30,ASSERT_TYPE_ASSERT,
@@ -8150,39 +8242,39 @@ void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64
                              "entryIndex doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)"
                             );
         }
-        uVar12 = pCVar2->m_entries[lVar13].offset;
-        if ((pCVar2->m_bufferNextIndex - uVar12 < 0x20001) &&
-           (uVar1 = pCVar2->m_entries[lVar13].size, uVar1 != 0)) {
-          uVar12 = uVar12 & 0x1ffff;
-          uVar16 = (ulonglong)uVar1;
+        uVar11 = pCVar2->m_entries[lVar12].offset;
+        if ((pCVar2->m_bufferNextIndex - uVar11 < 0x20001) &&
+           (uVar1 = pCVar2->m_entries[lVar12].size, uVar1 != 0)) {
+          uVar11 = uVar11 & 0x1ffff;
+          uVar15 = (ulonglong)uVar1;
           LStack_20070 = (LocalClientNum_t)uVar1;
-          LVar17 = 0x20000 - uVar12;
-          if (LVar17 < LStack_20070) {
-            memcpy(auStack_20048,pCVar2->m_buffer + uVar12,(ulonglong)LVar17);
-            memcpy(auStack_20048 + LVar17,pCVar2->m_buffer,(ulonglong)(uVar1 - LVar17));
+          LVar16 = 0x20000 - uVar11;
+          if (LVar16 < LStack_20070) {
+            memcpy(auStack_20048,pCVar2->m_buffer + uVar11,(ulonglong)LVar16);
+            memcpy(auStack_20048 + LVar16,pCVar2->m_buffer,(ulonglong)(uVar1 - LVar16));
           }
           else {
-            memcpy(auStack_20048,pCVar2->m_buffer + uVar12,uVar16);
+            memcpy(auStack_20048,pCVar2->m_buffer + uVar11,uVar15);
           }
         }
         else {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14406f5f0);
         }
-        if (0x20000 < (uint)uVar16) {
+        if (0x20000 < (uint)uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0xfd4,ASSERT_TYPE_ASSERT,"( existingSize ) <= ( sizeof( parseBuf ) )",
                              "%s <= %s\n\t%i, %i");
         }
-        MSG_InitReadOnly(&mStack_200a8,auStack_20048,(uint)uVar16);
+        MSG_InitReadOnly(&mStack_200a8,auStack_20048,(uint)uVar15);
         MSG_BeginReading(&mStack_200a8);
-        pSVar3 = pSVar18->replicatedInstances;
-        uVar12 = pSStack_20068->replicatedInstanceCount;
-        uVar7 = GetMinBitCountForNum(pSVar9->instanceLimit - 1);
-        uVar16 = 0xffffffff;
-        uVar19 = 1;
+        pSVar3 = curWorld->replicatedInstances;
+        uVar11 = pSStack_20068->replicatedInstanceCount;
+        uVar7 = GetMinBitCountForNum(limits->instanceLimit - 1);
+        uVar15 = 0xffffffff;
+        uVar17 = 1;
         if (1 < (int)uVar7) {
-          uVar19 = uVar7;
+          uVar17 = uVar7;
         }
         while( true ) {
           if ((mStack_200a8.overflowed != 0) || (iVar8 = MSG_ReadBit(&mStack_200a8), iVar8 == 0))
@@ -8194,8 +8286,8 @@ void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64
                                ,0xb4,ASSERT_TYPE_ASSERT,
                                "(sentinel == 15 || MSG_IsOverflowed( msg ))","%s");
           }
-          uVar7 = (uint)uVar16;
-          if ((uVar7 != 0xffffffff) && ((uint)(1 << ((byte)uVar19 & 0x1f)) <= uVar7)) {
+          uVar7 = (uint)uVar15;
+          if ((uVar7 != 0xffffffff) && ((uint)(1 << ((byte)uVar17 & 0x1f)) <= uVar7)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h"
                                ,0x56,ASSERT_TYPE_ASSERT,
@@ -8206,27 +8298,27 @@ void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64
           if (iVar8 == 0) {
             iVar8 = MSG_ReadBit(&mStack_200a8);
             if (iVar8 == 0) {
-              uVar16 = MSG_ReadBits(&mStack_200a8,uVar19);
+              uVar15 = MSG_ReadBits(&mStack_200a8,uVar17);
             }
             else {
-              lVar10 = MSG_ReadBits(&mStack_200a8,uVar19 >> 1);
-              uVar16 = (ulonglong)(uVar7 + (int)lVar10);
+              lVar9 = MSG_ReadBits(&mStack_200a8,uVar17 >> 1);
+              uVar15 = (ulonglong)(uVar7 + (int)lVar9);
             }
           }
           else {
-            uVar16 = (ulonglong)(uVar7 + 1);
+            uVar15 = (ulonglong)(uVar7 + 1);
           }
-          uVar7 = (uint)uVar16;
-          if ((uint)(1 << ((byte)uVar19 & 0x1f)) <= uVar7) break;
-          if ((mStack_200a8.overflowed != 0) || (uVar12 <= uVar7)) goto LAB_1414a2b60;
-          pSVar15 = pSVar3 + (uVar16 & 0xffffffff);
-          if (pSVar15->instanceIndex == 0xffffffff) {
+          uVar7 = (uint)uVar15;
+          if ((uint)(1 << ((byte)uVar17 & 0x1f)) <= uVar7) break;
+          if ((mStack_200a8.overflowed != 0) || (uVar11 <= uVar7)) goto LAB_1414a2b60;
+          pSVar14 = pSVar3 + (uVar15 & 0xffffffff);
+          if (pSVar14->instanceIndex == 0xffffffff) {
             Com_PrintError(0x1d,
                            "ScriptableMsg_ParseInstanceChanges: Received a change for a non-existing scriptable at index %u\n"
                           );
             goto LAB_1414a2b77;
           }
-          if (pSVar15->instanceIndex != uVar7) {
+          if (pSVar14->instanceIndex != uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h"
                                ,199,ASSERT_TYPE_ASSERT,
@@ -8235,14 +8327,14 @@ void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64
           }
           iVar8 = MSG_ReadBit(&mStack_200a8);
           if ((iVar8 != 0) &&
-             (bVar6 = ScriptableMsg_ReadDeltaInstanceFields(&mStack_200a8,pSVar15), !bVar6)) {
+             (bVar6 = ScriptableMsg_ReadDeltaInstanceFields(&mStack_200a8,pSVar14), !bVar6)) {
             Com_PrintError(0x1d,
                            "ScriptableMsg_ParseInstanceChanges: Error reading delta-instance fields for instance %u\n"
                           );
             goto LAB_1414a2b77;
           }
           bVar6 = ScriptableMsg_ReadDeltaInstancePartChanges
-                            (&mStack_200a8,pSVar9,pSVar15,pSStack_20068);
+                            (&mStack_200a8,limits,pSVar14,pSStack_20068);
           if (!bVar6) {
             Com_PrintError(0x1d,
                            "ScriptableMsg_ParseInstanceChanges: Error reading delta-parts for instance %u\n"
@@ -8250,13 +8342,13 @@ void __cdecl ScriptableCl_UpdateSnapshotChanges(LocalClientNum_t param_1,ulong64
             goto LAB_1414a2b77;
           }
           if (iVar8 != 0) {
-            ScriptableCL_ModifiedSnapshotInstance(param_1,pSVar15);
+            ScriptableCL_ModifiedSnapshotInstance(localClientNum,pSVar14);
           }
           bVar6 = ScriptableMsgRead_ShouldPrintMessageDebugInfo();
           if (bVar6) {
             Com_Printf(6,"[Scriptable CL] Changed Instance %i. Payload %d\n");
           }
-          ScriptableCl_MarkReservedInstanceChanged(param_1,pSVar15->instanceIndex);
+          ScriptableCl_MarkReservedInstanceChanged(localClientNum,pSVar14->instanceIndex);
         }
         if (mStack_200a8.overflowed == 0) {
                     /* WARNING: Subroutine does not return */
@@ -8283,14 +8375,14 @@ LAB_1414a2b77:
         }
         MSG_Discard(&mStack_200a8);
 LAB_1414a2bf2:
-        pSVar18 = pSStack_20068;
+        curWorld = pSStack_20068;
         pSVar3 = pSStack_20068->replicatedInstances;
-        uVar12 = pSStack_20068->replicatedInstanceCount;
-        uVar7 = GetMinBitCountForNum(pSVar9->instanceLimit - 1);
-        uVar16 = 0xffffffff;
-        uVar19 = 1;
+        uVar11 = pSStack_20068->replicatedInstanceCount;
+        uVar7 = GetMinBitCountForNum(limits->instanceLimit - 1);
+        uVar15 = 0xffffffff;
+        uVar17 = 1;
         if (1 < (int)uVar7) {
-          uVar19 = uVar7;
+          uVar17 = uVar7;
         }
         while( true ) {
           if ((mStack_200a8.overflowed != 0) || (iVar8 = MSG_ReadBit(&mStack_200a8), iVar8 == 0))
@@ -8302,8 +8394,8 @@ LAB_1414a2bf2:
                                ,0xf6,ASSERT_TYPE_ASSERT,
                                "(sentinel == 17 || MSG_IsOverflowed( msg ))","%s");
           }
-          uVar7 = (uint)uVar16;
-          if ((uVar7 != 0xffffffff) && ((uint)(1 << ((byte)uVar19 & 0x1f)) <= uVar7)) {
+          uVar7 = (uint)uVar15;
+          if ((uVar7 != 0xffffffff) && ((uint)(1 << ((byte)uVar17 & 0x1f)) <= uVar7)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h"
                                ,0x56,ASSERT_TYPE_ASSERT,
@@ -8314,21 +8406,21 @@ LAB_1414a2bf2:
           if (iVar8 == 0) {
             iVar8 = MSG_ReadBit(&mStack_200a8);
             if (iVar8 == 0) {
-              uVar16 = MSG_ReadBits(&mStack_200a8,uVar19);
+              uVar15 = MSG_ReadBits(&mStack_200a8,uVar17);
             }
             else {
-              lVar10 = MSG_ReadBits(&mStack_200a8,uVar19 >> 1);
-              uVar16 = (ulonglong)(uVar7 + (int)lVar10);
+              lVar9 = MSG_ReadBits(&mStack_200a8,uVar17 >> 1);
+              uVar15 = (ulonglong)(uVar7 + (int)lVar9);
             }
           }
           else {
-            uVar16 = (ulonglong)(uVar7 + 1);
+            uVar15 = (ulonglong)(uVar7 + 1);
           }
-          if ((uint)(1 << ((byte)uVar19 & 0x1f)) <= (uint)uVar16) break;
-          if ((mStack_200a8.overflowed != 0) || (uVar12 <= (uint)uVar16)) goto LAB_1414a2db9;
-          pSVar15 = pSVar3 + (uVar16 & 0xffffffff);
-          if (pSVar15->instanceIndex == 0xffffffff) {
-            pcVar14 = 
+          if ((uint)(1 << ((byte)uVar17 & 0x1f)) <= (uint)uVar15) break;
+          if ((mStack_200a8.overflowed != 0) || (uVar11 <= (uint)uVar15)) goto LAB_1414a2db9;
+          pSVar14 = pSVar3 + (uVar15 & 0xffffffff);
+          if (pSVar14->instanceIndex == 0xffffffff) {
+            pcVar13 = 
             "ScriptableMsg_ParseInstanceRemoved: Received Remove for an non-existant scriptable at index %u\n"
             ;
             goto LAB_1414a2dc0;
@@ -8337,8 +8429,8 @@ LAB_1414a2bf2:
           if (bVar6) {
             Com_Printf(6,"[Scriptable CL] Remove Instance %i. Payload %d\n");
           }
-          ScriptableCl_RemovedSnapshotScriptable(param_1,pSVar15);
-          ScriptableCommon_ClearReplicatedInstance(pSVar15);
+          ScriptableCl_RemovedSnapshotScriptable(localClientNum,pSVar14);
+          ScriptableCommon_ClearReplicatedInstance(pSVar14);
         }
         if (mStack_200a8.overflowed == 0) {
                     /* WARNING: Subroutine does not return */
@@ -8348,11 +8440,11 @@ LAB_1414a2bf2:
                              "( readIndex ) = %i");
         }
 LAB_1414a2db9:
-        pcVar14 = 
+        pcVar13 = 
         "ScriptableMsg_ParseInstanceRemoved: Received Remove for an out-of-range scriptable at index %u\n"
         ;
 LAB_1414a2dc0:
-        Com_PrintError(0x1d,pcVar14);
+        Com_PrintError(0x1d,pcVar13);
         pdVar5 = DCONST_DVARBOOL_scriptable_debug_msg_error_dump;
         if (DCONST_DVARBOOL_scriptable_debug_msg_error_dump == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8366,13 +8458,13 @@ LAB_1414a2dc0:
         }
         MSG_Discard(&mStack_200a8);
 LAB_1414a2e48:
-        pSVar3 = pSVar18->replicatedInstances;
-        uVar12 = pSVar18->replicatedInstanceCount;
-        uVar7 = GetMinBitCountForNum(pSVar9->instanceLimit - 1);
-        uVar16 = 0xffffffff;
-        uVar19 = 1;
+        pSVar3 = curWorld->replicatedInstances;
+        uVar11 = curWorld->replicatedInstanceCount;
+        uVar7 = GetMinBitCountForNum(limits->instanceLimit - 1);
+        uVar15 = 0xffffffff;
+        uVar17 = 1;
         if (1 < (int)uVar7) {
-          uVar19 = uVar7;
+          uVar17 = uVar7;
         }
         while( true ) {
           if ((mStack_200a8.overflowed != 0) || (iVar8 = MSG_ReadBit(&mStack_200a8), iVar8 == 0))
@@ -8384,8 +8476,8 @@ LAB_1414a2e48:
                                ,0x121,ASSERT_TYPE_ASSERT,
                                "(sentinel == 19 || MSG_IsOverflowed( msg ))","%s");
           }
-          uVar7 = (uint)uVar16;
-          if ((uVar7 != 0xffffffff) && ((uint)(1 << ((byte)uVar19 & 0x1f)) <= uVar7)) {
+          uVar7 = (uint)uVar15;
+          if ((uVar7 != 0xffffffff) && ((uint)(1 << ((byte)uVar17 & 0x1f)) <= uVar7)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h"
                                ,0x56,ASSERT_TYPE_ASSERT,
@@ -8396,37 +8488,38 @@ LAB_1414a2e48:
           if (iVar8 == 0) {
             iVar8 = MSG_ReadBit(&mStack_200a8);
             if (iVar8 == 0) {
-              uVar16 = MSG_ReadBits(&mStack_200a8,uVar19);
+              uVar15 = MSG_ReadBits(&mStack_200a8,uVar17);
             }
             else {
-              lVar10 = MSG_ReadBits(&mStack_200a8,uVar19 >> 1);
-              uVar16 = (ulonglong)(uVar7 + (int)lVar10);
+              lVar9 = MSG_ReadBits(&mStack_200a8,uVar17 >> 1);
+              uVar15 = (ulonglong)(uVar7 + (int)lVar9);
             }
           }
           else {
-            uVar16 = (ulonglong)(uVar7 + 1);
+            uVar15 = (ulonglong)(uVar7 + 1);
           }
-          uVar7 = (uint)uVar16;
-          if ((uint)(1 << ((byte)uVar19 & 0x1f)) <= uVar7) break;
-          if ((mStack_200a8.overflowed != 0) || (uVar12 <= uVar7)) goto LAB_1414a3053;
-          pSVar15 = pSVar3 + (uVar16 & 0xffffffff);
-          if (pSVar15->instanceIndex != 0xffffffff) {
-            pcVar14 = 
+          uVar7 = (uint)uVar15;
+          if ((uint)(1 << ((byte)uVar17 & 0x1f)) <= uVar7) break;
+          if ((mStack_200a8.overflowed != 0) || (uVar11 <= uVar7)) goto LAB_1414a3053;
+          pSVar14 = pSVar3 + (uVar15 & 0xffffffff);
+          if (pSVar14->instanceIndex != 0xffffffff) {
+            pcVar13 = 
             "ScriptableMsg_ParseInstanceAdded: Received Add for an already-existing scriptable at index %u\n"
             ;
             goto LAB_1414a305a;
           }
-          pSVar15->instanceIndex = uVar7;
-          bVar6 = ScriptableMsg_ReadNewInstanceFields(&mStack_200a8,pSVar15);
+          pSVar14->instanceIndex = uVar7;
+          bVar6 = ScriptableMsg_ReadNewInstanceFields(&mStack_200a8,pSVar14);
           if (((!bVar6) ||
-              (bVar6 = ScriptableMsg_ClearInstancePartStates(pSVar9,pSVar15,pSVar18), !bVar6)) ||
+              (bVar6 = ScriptableMsg_ClearInstancePartStates(limits,pSVar14,curWorld), !bVar6)) ||
              (bVar6 = ScriptableMsg_ReadDeltaInstancePartChanges
-                                (&mStack_200a8,pSVar9,pSVar15,pSVar18), !bVar6)) goto LAB_1414a3067;
+                                (&mStack_200a8,limits,pSVar14,curWorld), !bVar6))
+          goto LAB_1414a3067;
           bVar6 = ScriptableMsgRead_ShouldPrintMessageDebugInfo();
           if (bVar6) {
             Com_Printf(6,"[Scriptable CL] Add Instance %i. Payload %d\n");
           }
-          ScriptableCl_AddedSnapshotScriptable(param_1,pSVar15);
+          ScriptableCl_AddedSnapshotScriptable(localClientNum,pSVar14);
         }
         if (mStack_200a8.overflowed == 0) {
                     /* WARNING: Subroutine does not return */
@@ -8436,11 +8529,11 @@ LAB_1414a2e48:
                              "( readIndex ) = %i");
         }
 LAB_1414a3053:
-        pcVar14 = 
+        pcVar13 = 
         "ScriptableMsg_ParseInstanceAdded: Received Add for an out-of-range scriptable at index %u\n"
         ;
 LAB_1414a305a:
-        Com_PrintError(0x1d,pcVar14);
+        Com_PrintError(0x1d,pcVar13);
 LAB_1414a3067:
         pdVar5 = DCONST_DVARBOOL_scriptable_debug_msg_error_dump;
         if (DCONST_DVARBOOL_scriptable_debug_msg_error_dump == (dvar_t *)0x0) {
@@ -8456,19 +8549,19 @@ LAB_1414a3067:
         MSG_Discard(&mStack_200a8);
 LAB_1414a30e2:
         ScriptableMsg_ParseFixedPartChanges<ScriptableClFixedPartChangedFunctor>
-                  (&mStack_200a8,pSVar9,10,pSVar18,&SStack_2006c);
-        pSVar20 = pSStack_20060;
+                  (&mStack_200a8,limits,10,curWorld,&SStack_2006c);
+        pSVar18 = pSStack_20060;
         if (mStack_200a8.overflowed != 0) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14406f6a0);
         }
-        uVar11 = pSVar20->readIndex + 1;
-        pSVar20->readIndex = uVar11;
-        LVar17 = LStack_20070;
-      } while (uVar11 != uStack_20058);
+        uVar10 = pSVar18->readIndex + 1;
+        pSVar18->readIndex = uVar10;
+        LVar16 = LStack_20070;
+      } while (uVar10 != uStack_20058);
     }
     Sys_ProfEndNamedEvent();
   }
-  ScriptableCommon_VerifyInstances(pSVar18->replicatedInstances,pSVar18->replicatedInstanceCount);
+  ScriptableCommon_VerifyInstances(curWorld->replicatedInstances,curWorld->replicatedInstanceCount);
   return;
 }
 
@@ -8482,29 +8575,30 @@ LAB_1414a30e2:
 
 void __cdecl
 ScriptableCl_CompareReplicatedInstances
-          (LocalClientNum_t param_1,ScriptableCompleteState *param_2,
-          ScriptableReplicatedInstance *param_3,uint param_4,ScriptablePartWorldGroupState *param_5,
-          ScriptablePartWorldGroupState *param_6,uint param_7)
+          (LocalClientNum_t localClientNum,ScriptableCompleteState *curWorld,
+          ScriptableReplicatedInstance *nextInstances,uint nextSnapInstCount,
+          ScriptablePartWorldGroupState *prevReservedState,
+          ScriptablePartWorldGroupState *nextReservedState,uint reservedPartCount)
 
 {
   longlong lVar1;
-  ScriptableReplicatedInstance *pSVar2;
+  ScriptableReplicatedInstance *toInstance;
+  ScriptableReplicatedInstance *fromInstance;
+  uint uVar2;
   ScriptableReplicatedInstance *pSVar3;
-  uint uVar4;
-  ScriptableReplicatedInstance *pSVar5;
-  bool bVar6;
-  int iVar7;
-  ScriptableReplicatedType SVar8;
-  longlong lVar9;
-  short *psVar10;
-  ScriptableReplicatedType SVar11;
+  bool bVar4;
+  int iVar5;
+  ScriptableReplicatedType SVar6;
+  longlong lVar7;
+  short *psVar8;
+  ScriptableReplicatedType SVar9;
+  uint uVar10;
   uint uVar12;
-  uint uVar14;
-  ulonglong uVar15;
-  ulonglong uVar16;
-  ushort uVar17;
-  uint uVar18;
-  ushort *puVar19;
+  ulonglong uVar13;
+  ulonglong uVar14;
+  ushort uVar15;
+  uint uVar16;
+  ushort *puVar17;
   undefined1 auStackY_2128 [32];
   ushort auStack_2078 [2048];
   uint local_1078;
@@ -8512,44 +8606,44 @@ ScriptableCl_CompareReplicatedInstances
   uint local_68;
   ulonglong local_50;
   undefined8 uStack_48;
-  ulonglong uVar13;
+  ulonglong uVar11;
   
   uStack_48 = 0x1414918a7;
   local_50 = __security_cookie ^ (ulonglong)auStackY_2128;
-  if (param_3 == (ScriptableReplicatedInstance *)0x0) {
+  if (nextInstances == (ScriptableReplicatedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0xff8,ASSERT_TYPE_ASSERT,"(nextInstances != nullptr)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ScriptableCl_UpdateSnapshotReplicatedInstances");
-  uVar4 = param_2->replicatedInstanceCount;
-  pSVar5 = param_2->replicatedInstances;
-  uVar13 = 0;
-  uVar18 = 0;
+  uVar2 = curWorld->replicatedInstanceCount;
+  pSVar3 = curWorld->replicatedInstances;
+  uVar11 = 0;
+  uVar16 = 0;
   local_68 = 0;
   local_1078 = 0;
-  if (param_4 != uVar4) {
+  if (nextSnapInstCount != uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1002,ASSERT_TYPE_ASSERT,"( nextSnapInstCount ) == ( prevInstCount )",
                        "nextSnapInstCount == prevInstCount\n\t%i, %i");
   }
-  uVar14 = uVar18;
-  if (uVar4 != 0) {
-    puVar19 = &param_3->defIndex;
-    lVar9 = (longlong)pSVar5 - (longlong)param_3;
-    lVar1 = lVar9 + -6;
-    uVar15 = uVar13;
-    uVar16 = uVar13;
+  uVar12 = uVar16;
+  if (uVar2 != 0) {
+    puVar17 = &nextInstances->defIndex;
+    lVar7 = (longlong)pSVar3 - (longlong)nextInstances;
+    lVar1 = lVar7 + -6;
+    uVar13 = uVar11;
+    uVar14 = uVar11;
     do {
-      pSVar3 = (ScriptableReplicatedInstance *)(lVar9 + -10 + (longlong)puVar19);
-      uVar18 = pSVar3->instanceIndex;
-      pSVar2 = (ScriptableReplicatedInstance *)(puVar19 + -5);
-      uVar14 = pSVar2->instanceIndex;
-      uVar12 = (uint)uVar16;
-      if (uVar18 == uVar14) {
-        if (uVar18 == 0xffffffff) {
-          if (uVar14 != 0xffffffff) {
+      fromInstance = (ScriptableReplicatedInstance *)(lVar7 + -10 + (longlong)puVar17);
+      uVar16 = fromInstance->instanceIndex;
+      toInstance = (ScriptableReplicatedInstance *)(puVar17 + -5);
+      uVar12 = toInstance->instanceIndex;
+      uVar10 = (uint)uVar14;
+      if (uVar16 == uVar12) {
+        if (uVar16 == 0xffffffff) {
+          if (uVar12 != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x103e,ASSERT_TYPE_ASSERT,
@@ -8560,34 +8654,45 @@ ScriptableCl_CompareReplicatedInstances
           }
         }
         else {
-          if (uVar14 != uVar12) {
+          if (uVar12 != uVar10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x1019,ASSERT_TYPE_ASSERT,
                                "( newInstance.instanceIndex ) == ( instanceIndex )",
                                "newInstance.instanceIndex == instanceIndex\n\t%i, %i");
           }
-          if (pSVar3->instanceIndex != uVar12) {
+          if (fromInstance->instanceIndex != uVar10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x101a,ASSERT_TYPE_ASSERT,
                                "( oldInstance.instanceIndex ) == ( instanceIndex )",
                                "oldInstance.instanceIndex == instanceIndex\n\t%i, %i");
           }
-          if (pSVar3->instanceIndex != pSVar2->instanceIndex) {
+          if (fromInstance->instanceIndex != toInstance->instanceIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                                ,0x97,ASSERT_TYPE_ASSERT,
                                "( fromInstance.instanceIndex ) == ( toInstance.instanceIndex )",
                                "%s == %s\n\t%i, %i");
           }
-          SVar8 = *(ScriptableReplicatedType *)(lVar9 + -1 + (longlong)puVar19);
-          SVar11 = *(ScriptableReplicatedType *)((longlong)puVar19 + -1);
-          if (((SVar8 != SVar11) ||
-              (*(uchar *)(lVar9 + -2 + (longlong)puVar19) != *(uchar *)(puVar19 + -1))) ||
-             (*(uint *)(lVar1 + (longlong)puVar19) != *(uint *)(puVar19 + -3))) {
+          SVar6 = *(ScriptableReplicatedType *)(lVar7 + -1 + (longlong)puVar17);
+          SVar9 = *(ScriptableReplicatedType *)((longlong)puVar17 + -1);
+          if (((SVar6 != SVar9) ||
+              (*(uchar *)(lVar7 + -2 + (longlong)puVar17) != *(uchar *)(puVar17 + -1))) ||
+             (*(uint *)(lVar1 + (longlong)puVar17) != *(uint *)(puVar17 + -3))) {
 LAB_141491ff8:
-            uVar17 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
+            uVar15 = truncate_cast<unsigned_short,unsigned_int>(uVar10);
+            if (0x7ff < (uint)uVar11) {
+                    /* WARNING: Subroutine does not return */
+              CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
+                                 ,0x26,ASSERT_TYPE_ASSERT,
+                                 "(unsigned)( m_count ) < (unsigned)( ARRAY_SIZE )",
+                                 "m_count doesn\'t index ARRAY_SIZE\n\t%i not in [0, %i)");
+            }
+            auStack_1068[uVar11] = uVar15;
+            local_68 = local_68 + 1;
+            uVar11 = (ulonglong)local_68;
+            uVar15 = truncate_cast<unsigned_short,unsigned_int>(uVar10);
             if (0x7ff < (uint)uVar13) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
@@ -8595,118 +8700,74 @@ LAB_141491ff8:
                                  "(unsigned)( m_count ) < (unsigned)( ARRAY_SIZE )",
                                  "m_count doesn\'t index ARRAY_SIZE\n\t%i not in [0, %i)");
             }
-            auStack_1068[uVar13] = uVar17;
-            local_68 = local_68 + 1;
-            uVar13 = (ulonglong)local_68;
-            uVar17 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
-            if (0x7ff < (uint)uVar15) {
-                    /* WARNING: Subroutine does not return */
-              CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
-                                 ,0x26,ASSERT_TYPE_ASSERT,
-                                 "(unsigned)( m_count ) < (unsigned)( ARRAY_SIZE )",
-                                 "m_count doesn\'t index ARRAY_SIZE\n\t%i not in [0, %i)");
-            }
-            auStack_2078[uVar15] = uVar17;
+            auStack_2078[uVar13] = uVar15;
             goto LAB_141491b1b;
           }
-          if (SVar8 == ENTITY) {
-            if (*(ushort *)(lVar9 + (longlong)puVar19) != *puVar19) {
+          if (SVar6 == ENTITY) {
+            if (*(ushort *)(lVar7 + (longlong)puVar17) != *puVar17) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                                  ,0xab,ASSERT_TYPE_ASSERT,
                                  "( fromInstance.defIndex ) == ( toInstance.defIndex )",
                                  "%s == %s\n\t%i, %i");
             }
-            psVar10 = (short *)(lVar9 + 4 + (longlong)puVar19);
-            if (*psVar10 != *(short *)((longlong)psVar10 + ((longlong)param_3 - (longlong)pSVar5)))
+            psVar8 = (short *)(lVar7 + 4 + (longlong)puVar17);
+            if (*psVar8 !=
+                *(short *)((longlong)psVar8 + ((longlong)nextInstances - (longlong)pSVar3)))
             goto LAB_141491ff8;
-            SVar8 = *(ScriptableReplicatedType *)(lVar9 + -1 + (longlong)puVar19);
-            SVar11 = *(ScriptableReplicatedType *)((longlong)puVar19 + -1);
+            SVar6 = *(ScriptableReplicatedType *)(lVar7 + -1 + (longlong)puVar17);
+            SVar9 = *(ScriptableReplicatedType *)((longlong)puVar17 + -1);
           }
-          else if (*(ushort *)(lVar9 + (longlong)puVar19) != *puVar19) goto LAB_141491ff8;
-          if (SVar8 != SVar11) {
+          else if (*(ushort *)(lVar7 + (longlong)puVar17) != *puVar17) goto LAB_141491ff8;
+          if (SVar6 != SVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x1028,ASSERT_TYPE_ASSERT,
                                "( oldInstance.replicatedType ) == ( newInstance.replicatedType )",
                                "%s == %s\n\t%i, %i");
           }
-          if (*(uint *)(lVar1 + (longlong)puVar19) != *(uint *)(puVar19 + -3)) {
+          if (*(uint *)(lVar1 + (longlong)puVar17) != *(uint *)(puVar17 + -3)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x1029,ASSERT_TYPE_ASSERT,
                                "( oldInstance.partIndex ) == ( newInstance.partIndex )",
                                "%s == %s\n\t%i, %i");
           }
-          if (*(uchar *)(lVar9 + -2 + (longlong)puVar19) != *(uchar *)(puVar19 + -1)) {
+          if (*(uchar *)(lVar7 + -2 + (longlong)puVar17) != *(uchar *)(puVar17 + -1)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x102a,ASSERT_TYPE_ASSERT,
                                "( oldInstance.partCount ) == ( newInstance.partCount )",
                                "%s == %s\n\t%i, %i");
           }
-          if (param_7 < (uint)*(byte *)(puVar19 + -1) + *(uint *)(puVar19 + -3)) {
+          if (reservedPartCount < (uint)*(byte *)(puVar17 + -1) + *(uint *)(puVar17 + -3)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x102b,ASSERT_TYPE_ASSERT,
                                "( newInstance.partIndex + newInstance.partCount ) <= ( reservedPartCount )"
                                ,"%s <= %s\n\t%i, %i");
           }
-          bVar6 = ScriptableCommon_HaveInstanceFieldsChanged(pSVar3,pSVar2);
-          if (bVar6) {
-            ScriptableCL_ModifiedSnapshotInstance(param_1,pSVar2);
+          bVar4 = ScriptableCommon_HaveInstanceFieldsChanged(fromInstance,toInstance);
+          if (bVar4) {
+            ScriptableCL_ModifiedSnapshotInstance(localClientNum,toInstance);
           }
-          iVar7 = memcmp(param_5->partData + *(uint *)(lVar1 + (longlong)puVar19),
-                         param_6->partData + *(uint *)(puVar19 + -3),
-                         (ulonglong)*(byte *)(puVar19 + -1));
-          if (iVar7 != 0) {
-            ScriptableCl_MarkReservedInstanceChanged(param_1,uVar12);
+          iVar5 = memcmp(prevReservedState->partData + *(uint *)(lVar1 + (longlong)puVar17),
+                         nextReservedState->partData + *(uint *)(puVar17 + -3),
+                         (ulonglong)*(byte *)(puVar17 + -1));
+          if (iVar5 != 0) {
+            ScriptableCl_MarkReservedInstanceChanged(localClientNum,uVar10);
           }
         }
       }
-      else if (uVar18 == 0xffffffff) {
-        if (uVar14 != uVar12) {
+      else if (uVar16 == 0xffffffff) {
+        if (uVar12 != uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x100d,ASSERT_TYPE_ASSERT,
                              "( newInstance.instanceIndex ) == ( instanceIndex )",
                              "newInstance.instanceIndex == instanceIndex\n\t%i, %i");
         }
-        if (0xffff < uVar12) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
-                             ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
-        }
-        if (0x7ff < (uint)uVar15) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
-                             ,0x26,ASSERT_TYPE_ASSERT,
-                             "(unsigned)( m_count ) < (unsigned)( ARRAY_SIZE )",
-                             "m_count doesn\'t index ARRAY_SIZE\n\t%i not in [0, %i)");
-        }
-        auStack_2078[uVar15] = (ushort)uVar16;
-LAB_141491b1b:
-        local_1078 = local_1078 + 1;
-        uVar15 = (ulonglong)local_1078;
-      }
-      else {
-        if (uVar14 != 0xffffffff) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
-                             ,0x1012,ASSERT_TYPE_ASSERT,
-                             "( newInstance.instanceIndex ) == ( SCRIPTABLE_INVALID_INSTANCE_INDEX )"
-                             ,
-                             "newInstance.instanceIndex == SCRIPTABLE_INVALID_INSTANCE_INDEX\n\t%i, %i"
-                            );
-        }
-        if (pSVar3->instanceIndex != uVar12) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
-                             ,0x1013,ASSERT_TYPE_ASSERT,
-                             "( oldInstance.instanceIndex ) == ( instanceIndex )",
-                             "oldInstance.instanceIndex == instanceIndex\n\t%i, %i");
-        }
-        if (0xffff < uVar12) {
+        if (0xffff < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -8718,58 +8779,92 @@ LAB_141491b1b:
                              "(unsigned)( m_count ) < (unsigned)( ARRAY_SIZE )",
                              "m_count doesn\'t index ARRAY_SIZE\n\t%i not in [0, %i)");
         }
-        auStack_1068[uVar13] = (ushort)uVar16;
-        local_68 = local_68 + 1;
-        uVar13 = (ulonglong)local_68;
+        auStack_2078[uVar13] = (ushort)uVar14;
+LAB_141491b1b:
+        local_1078 = local_1078 + 1;
+        uVar13 = (ulonglong)local_1078;
       }
-      uVar14 = (uint)uVar15;
-      uVar18 = (uint)uVar13;
-      uVar16 = (ulonglong)(uVar12 + 1);
-      puVar19 = puVar19 + 0x10;
-    } while (uVar12 + 1 < uVar4);
+      else {
+        if (uVar12 != 0xffffffff) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
+                             ,0x1012,ASSERT_TYPE_ASSERT,
+                             "( newInstance.instanceIndex ) == ( SCRIPTABLE_INVALID_INSTANCE_INDEX )"
+                             ,
+                             "newInstance.instanceIndex == SCRIPTABLE_INVALID_INSTANCE_INDEX\n\t%i, %i"
+                            );
+        }
+        if (fromInstance->instanceIndex != uVar10) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
+                             ,0x1013,ASSERT_TYPE_ASSERT,
+                             "( oldInstance.instanceIndex ) == ( instanceIndex )",
+                             "oldInstance.instanceIndex == instanceIndex\n\t%i, %i");
+        }
+        if (0xffff < uVar10) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
+                             ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
+        }
+        if (0x7ff < (uint)uVar11) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
+                             ,0x26,ASSERT_TYPE_ASSERT,
+                             "(unsigned)( m_count ) < (unsigned)( ARRAY_SIZE )",
+                             "m_count doesn\'t index ARRAY_SIZE\n\t%i not in [0, %i)");
+        }
+        auStack_1068[uVar11] = (ushort)uVar14;
+        local_68 = local_68 + 1;
+        uVar11 = (ulonglong)local_68;
+      }
+      uVar12 = (uint)uVar13;
+      uVar16 = (uint)uVar11;
+      uVar14 = (ulonglong)(uVar10 + 1);
+      puVar17 = puVar17 + 0x10;
+    } while (uVar10 + 1 < uVar2);
   }
-  uVar13 = 0;
-  if (uVar18 != 0) {
-    if (uVar18 == 0) {
+  uVar11 = 0;
+  if (uVar16 != 0) {
+    if (uVar16 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                          ,0x2d,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_count )",
                          "index doesn\'t index m_count\n\t%i not in [0, %i)");
     }
     do {
-      if (uVar4 <= auStack_1068[uVar13]) {
+      if (uVar2 <= auStack_1068[uVar11]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x1048,ASSERT_TYPE_ASSERT,
                            "(unsigned)( instanceIndex ) < (unsigned)( prevInstCount )",
                            "instanceIndex doesn\'t index prevInstCount\n\t%i not in [0, %i)");
       }
-      ScriptableCl_RemovedSnapshotScriptable(param_1,pSVar5 + auStack_1068[uVar13]);
-      uVar12 = (int)uVar13 + 1;
-      uVar13 = (ulonglong)uVar12;
-      uVar14 = local_1078;
-    } while (uVar12 < uVar18);
+      ScriptableCl_RemovedSnapshotScriptable(localClientNum,pSVar3 + auStack_1068[uVar11]);
+      uVar10 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar10;
+      uVar12 = local_1078;
+    } while (uVar10 < uVar16);
   }
-  uVar13 = 0;
-  if (uVar14 != 0) {
-    if (uVar14 == 0) {
+  uVar11 = 0;
+  if (uVar12 != 0) {
+    if (uVar12 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                          ,0x2d,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_count )",
                          "index doesn\'t index m_count\n\t%i not in [0, %i)");
     }
     do {
-      if (param_4 <= auStack_2078[uVar13]) {
+      if (nextSnapInstCount <= auStack_2078[uVar11]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x104f,ASSERT_TYPE_ASSERT,
                            "(unsigned)( instanceIndex ) < (unsigned)( nextSnapInstCount )",
                            "instanceIndex doesn\'t index nextSnapInstCount\n\t%i not in [0, %i)");
       }
-      ScriptableCl_AddedSnapshotScriptable(param_1,param_3 + auStack_2078[uVar13]);
-      uVar17 = (short)uVar13 + 1;
-      uVar13 = (ulonglong)uVar17;
-    } while (uVar17 < uVar14);
+      ScriptableCl_AddedSnapshotScriptable(localClientNum,nextInstances + auStack_2078[uVar11]);
+      uVar15 = (short)uVar11 + 1;
+      uVar11 = (ulonglong)uVar15;
+    } while (uVar15 < uVar12);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -8780,7 +8875,9 @@ LAB_141491b1b:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_ApplyChanges(LocalClientNum_t param_1,ulong64 param_2,ulong64 param_3)
+void __cdecl
+ScriptableCl_ApplyChanges
+          (LocalClientNum_t localClientNum,ulong64 changeStartIndex,ulong64 changeTargetIndex)
 
 {
   bool bVar1;
@@ -8796,7 +8893,7 @@ void __cdecl ScriptableCl_ApplyChanges(LocalClientNum_t param_1,ulong64 param_2,
                       );
   }
   Sys_ProfBeginNamedEvent(0xff0000ff,"ScriptableCl_UpdateSnapshotState");
-  ScriptableCl_UpdateSnapshotChanges(param_1,param_3);
+  ScriptableCl_UpdateSnapshotChanges(localClientNum,changeTargetIndex);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -8809,7 +8906,8 @@ void __cdecl ScriptableCl_ApplyChanges(LocalClientNum_t param_1,ulong64 param_2,
 
 void __cdecl
 ScriptableCl_ValidateChecksum
-          (LocalClientNum_t param_1,ulong64 param_2,uint param_3,uint param_4,char *param_5)
+          (LocalClientNum_t localClientNum,ulong64 changeReadIndex,uint svPartChecksum,
+          uint svInstanceChecksum,char *debugText)
 
 {
   ScriptablePartData SVar1;
@@ -8827,7 +8925,7 @@ ScriptableCl_ValidateChecksum
   ScriptablePartWorldState *pSVar13;
   
   lVar8 = 2;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x151,ASSERT_TYPE_ASSERT,
@@ -8836,9 +8934,9 @@ ScriptableCl_ValidateChecksum
                        "localClientNum doesn\'t index s_scriptableCl_changeQueue\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == s_scriptableCl_changeQueue[(int)param_1].readIndex) {
+  if (changeReadIndex == s_scriptableCl_changeQueue[(int)localClientNum].readIndex) {
     if (!s_scriptableMyChanges) {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x1075,ASSERT_TYPE_ASSERT,
@@ -8847,13 +8945,13 @@ ScriptableCl_ValidateChecksum
                            "localClientNum doesn\'t index s_scriptableCl_worldCurrent\n\t%i not in [0, %i)"
                           );
       }
-      if (s_scriptableCl_worldCurrent[(int)param_1] == (ScriptableCompleteState *)0x0) {
+      if (s_scriptableCl_worldCurrent[(int)localClientNum] == (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x1076,ASSERT_TYPE_ASSERT,
                            "(s_scriptableCl_worldCurrent[localClientNum] != nullptr)","%s");
       }
-      pSVar2 = s_scriptableCl_worldCurrent[(int)param_1];
+      pSVar2 = s_scriptableCl_worldCurrent[(int)localClientNum];
       pSVar12 = &g_scriptableCl_replicatedLimits;
       uVar6 = 0;
       pSVar13 = &pSVar2->partWorldState;
@@ -8884,7 +8982,7 @@ ScriptableCl_ValidateChecksum
         uVar10 = uVar10 - 1;
         uVar11 = uVar10;
       }
-      if (uVar6 != param_3) {
+      if (uVar6 != svPartChecksum) {
         Com_PrintError(0x1d,
                        "ScriptableCl_ValidateChecksum (%s): Part state out of sync with server; %x vs %x. Write %zu Read %zu Start %zu\n"
                       );
@@ -8893,7 +8991,7 @@ ScriptableCl_ValidateChecksum
                            ,0x1099,ASSERT_TYPE_ASSERT,"",
                            "Part state out of sync with server; Cl %x vs Sv %x");
       }
-      if (~uVar7 != param_4) {
+      if (~uVar7 != svInstanceChecksum) {
         Com_PrintError(0x1d,
                        "ScriptableCl_ValidateChecksum (%s): Instance state out of sync with server; %x vs %x. Write %zu Read %zu Start %zu\n"
                       );
@@ -8917,14 +9015,14 @@ ScriptableCl_ValidateChecksum
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_IsNearChangeQueueOverflow(LocalClientNum_t param_1)
+bool __cdecl ScriptableCl_IsNearChangeQueueOverflow(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   longlong lVar2;
   float fVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x151,ASSERT_TYPE_ASSERT,
@@ -8933,31 +9031,31 @@ bool __cdecl ScriptableCl_IsNearChangeQueueOverflow(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index s_scriptableCl_changeQueue\n\t%i not in [0, %i)"
                       );
   }
-  if (s_scriptableCl_changeQueue[(int)param_1].writeIndex !=
-      s_scriptableCl_changeQueue[(int)param_1].readIndex) {
-    if (s_scriptableCl_changeQueue[(int)param_1].buffer ==
+  if (s_scriptableCl_changeQueue[(int)localClientNum].writeIndex !=
+      s_scriptableCl_changeQueue[(int)localClientNum].readIndex) {
+    if (s_scriptableCl_changeQueue[(int)localClientNum].buffer ==
         (CircularEntryBuffer<500,131072,unsigned___int64,1> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x10aa,ASSERT_TYPE_ASSERT,"(changeQueue.buffer)","%s");
     }
-    fVar3 = (float)s_scriptableCl_changeQueue[(int)param_1].capacity * 0.9;
+    fVar3 = (float)s_scriptableCl_changeQueue[(int)localClientNum].capacity * 0.9;
     lVar2 = 0;
     if ((9.223372e+18 <= fVar3) && (fVar3 = fVar3 - 9.223372e+18, fVar3 < 9.223372e+18)) {
       lVar2 = -0x8000000000000000;
     }
     if ((ulonglong)((longlong)fVar3 + lVar2) <=
-        s_scriptableCl_changeQueue[(int)param_1].writeIndex -
-        s_scriptableCl_changeQueue[(int)param_1].readIndex) {
+        s_scriptableCl_changeQueue[(int)localClientNum].writeIndex -
+        s_scriptableCl_changeQueue[(int)localClientNum].readIndex) {
       Com_PrintError(0x1d,
                      "ScriptableCl_IsNearChangeQueueOverflow: Close to the change index capacity. Write %zu Read %zu Start %zu\n"
                     );
       return true;
     }
     bVar1 = ScriptableMsgRead_CheckAvailableBufferSpace
-                      (s_scriptableCl_changeQueue[(int)param_1].readIndex,
-                       s_scriptableCl_changeQueue[(int)param_1].writeIndex,
-                       s_scriptableCl_changeQueue[(int)param_1].buffer,0x6666);
+                      (s_scriptableCl_changeQueue[(int)localClientNum].readIndex,
+                       s_scriptableCl_changeQueue[(int)localClientNum].writeIndex,
+                       s_scriptableCl_changeQueue[(int)localClientNum].buffer,0x6666);
     if (!bVar1) {
       Com_PrintError(0x1d,
                      "ScriptableCl_IsNearChangeQueueOverflow: Close to the change buffer capacity. Write %zu Read %zu Start %zu\n"
@@ -8977,26 +9075,27 @@ bool __cdecl ScriptableCl_IsNearChangeQueueOverflow(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_AssociateScriptMoverInstance(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl
+ScriptableCl_AssociateScriptMoverInstance(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   bool bVar1;
   int iVar2;
   uint local_res10 [2];
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x10c9,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  iVar2 = ScriptableCl_IsScriptableMoverEntityState(&param_2->nextState);
+  iVar2 = ScriptableCl_IsScriptableMoverEntityState(&cent->nextState);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x10ca,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_IsScriptableMoverEntityState( &cent->nextState ))","%s");
   }
-  bVar1 = ScriptableCl_GetIndexForEntity(param_1,param_2,local_res10);
+  bVar1 = ScriptableCl_GetIndexForEntity(localClientNum,cent,local_res10);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -9005,7 +9104,7 @@ void __cdecl ScriptableCl_AssociateScriptMoverInstance(LocalClientNum_t param_1,
                        "%s");
   }
   ScriptableCl_SetLink
-            (param_1,local_res10[0],SCRIPTABLE_LINK_ENTITY,(int)(param_2->nextState).number);
+            (localClientNum,local_res10[0],SCRIPTABLE_LINK_ENTITY,(int)(cent->nextState).number);
   return;
 }
 
@@ -9031,7 +9130,8 @@ void __cdecl ScriptableCl_AssociateScriptMoverInstance(LocalClientNum_t param_1,
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdatePosition(LocalClientNum_t param_1,uint param_2,centity_t *param_3)
+void __cdecl
+ScriptableCl_UpdatePosition(LocalClientNum_t localClientNum,uint scriptableIndex,centity_t *cent)
 
 {
   dvar_t *pdVar1;
@@ -9049,23 +9149,23 @@ void __cdecl ScriptableCl_UpdatePosition(LocalClientNum_t param_1,uint param_2,c
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_enable);
   if ((pdVar1->current).enabled != false) {
-    if (1 < (int)param_1) {
+    if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x10dd,ASSERT_TYPE_ASSERT,
                          "(localClientNum < SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS)","%s");
     }
-    if (param_3 == (centity_t *)0x0) {
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x10de,ASSERT_TYPE_ASSERT,"(cent)","%s");
     }
-    if ((param_3->flags & 1) == 0) {
+    if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x10df,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
     }
-    iVar2 = ScriptableCl_IsScriptableEntity(param_1,param_3);
+    iVar2 = ScriptableCl_IsScriptableEntity(localClientNum,cent);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -9073,13 +9173,13 @@ void __cdecl ScriptableCl_UpdatePosition(LocalClientNum_t param_1,uint param_2,c
                          "(ScriptableCl_IsScriptableEntity( localClientNum, cent ))","%s");
     }
     ScriptableCl_AssertLinkEquals
-              (param_1,param_2,SCRIPTABLE_LINK_ENTITY,(int)(param_3->nextState).number);
-    CG_GetPoseOrigin(&param_3->pose,local_20);
-    this = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-    ScriptableInstanceContextSecure::SetOrigin(this,param_2,local_20);
-    (this->angles).v[0] = (param_3->pose).angles.v[0];
-    (this->angles).v[1] = (param_3->pose).angles.v[1];
-    (this->angles).v[2] = (param_3->pose).angles.v[2];
+              (localClientNum,scriptableIndex,SCRIPTABLE_LINK_ENTITY,(int)(cent->nextState).number);
+    CG_GetPoseOrigin(&cent->pose,local_20);
+    this = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+    ScriptableInstanceContextSecure::SetOrigin(this,scriptableIndex,local_20);
+    (this->angles).v[0] = (cent->pose).angles.v[0];
+    (this->angles).v[1] = (cent->pose).angles.v[1];
+    (this->angles).v[2] = (cent->pose).angles.v[2];
     pvVar4 = local_20;
     for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
       *(undefined1 *)pvVar4 = 0;
@@ -9115,16 +9215,16 @@ void __cdecl ScriptableCl_UpdatePosition(LocalClientNum_t param_1,uint param_2,c
 
 void __cdecl
 ScriptableCl_UpdateParentedInstanceTransform
-          (LocalClientNum_t param_1,centity_t *param_2,uint param_3)
+          (LocalClientNum_t localClientNum,centity_t *parent,uint scriptableIndex)
 
 {
   ushort uVar1;
   bool bVar2;
   ScriptableReplicatedInstance *pSVar3;
-  ScriptableInstanceContextSecure *pSVar4;
-  longlong lVar5;
-  undefined1 *puVar6;
-  vec3_t *pvVar7;
+  ScriptableInstanceContextSecure *context;
+  longlong lVar4;
+  undefined1 *puVar5;
+  vec3_t *pvVar6;
   undefined1 auStackY_c8 [32];
   vec3_t local_78;
   undefined8 local_68;
@@ -9134,12 +9234,12 @@ ScriptableCl_UpdateParentedInstanceTransform
   
   local_68 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (centity_t *)0x0) {
+  if (parent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x10f4,ASSERT_TYPE_ASSERT,"(parent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((parent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x10f5,ASSERT_TYPE_ASSERT,"(CENextValid( parent ))","%s");
@@ -9152,13 +9252,13 @@ ScriptableCl_UpdateParentedInstanceTransform
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::SCRIPTABLE_PARENT_ENTITIES ))"
                        ,"%s");
   }
-  pSVar3 = ScriptableCl_GetReplicatedInstance(param_1,param_3);
+  pSVar3 = ScriptableCl_GetReplicatedInstance(localClientNum,scriptableIndex);
   if (pSVar3 == (ScriptableReplicatedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x10f9,ASSERT_TYPE_ASSERT,"(replicatedInstance)","%s");
   }
-  if (pSVar3->instanceIndex != param_3) {
+  if (pSVar3->instanceIndex != scriptableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x10fa,ASSERT_TYPE_ASSERT,
@@ -9177,7 +9277,7 @@ ScriptableCl_UpdateParentedInstanceTransform
                        ,0x143,ASSERT_TYPE_ASSERT,"(HasEntity())","%s");
   }
   uVar1 = (pSVar3->parent).m_data;
-  if ((int)(param_2->nextState).number != (uint)(ushort)(uVar1 - 1)) {
+  if ((int)(parent->nextState).number != (uint)(ushort)(uVar1 - 1)) {
     if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
@@ -9189,15 +9289,15 @@ ScriptableCl_UpdateParentedInstanceTransform
                        "( parent->nextState.number ) == ( replicatedInstance->parent.GetEntityNum() )"
                        ,"%s == %s\n\t%i, %i");
   }
-  pSVar4 = ScriptableCl_GetInstanceCommonContext(param_1,param_3);
-  if (!pSVar4->hasParentEntity) {
+  context = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  if (!context->hasParentEntity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x10ff,ASSERT_TYPE_ASSERT,"( ( context.hasParentEntity ) )",
                        "( scriptableIndex ) = %i");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_3) {
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -9207,7 +9307,7 @@ ScriptableCl_UpdateParentedInstanceTransform
                        "scriptableIndex doesn\'t index ScriptableCommon_GetReservedInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  if (!pSVar4->hasActiveMotionEvent) {
+  if (!context->hasActiveMotionEvent) {
     local_78.v[0] = (float)((longlong)((pSVar3->origin).field0_0x0.m_data << 0x2a) >> 0x2a);
     local_78.v[1] = (float)((longlong)((pSVar3->origin).field0_0x0.m_data << 0x14) >> 0x2a);
     local_78.v[2] = (float)((longlong)(pSVar3->origin).field0_0x0.m_data >> 0x2c);
@@ -9215,18 +9315,18 @@ ScriptableCl_UpdateParentedInstanceTransform
     local_50.v[1] = (float)(int)(pSVar3->angles).m_yaw * 0.005493164;
     local_50.v[2] = (float)(int)(pSVar3->angles).m_roll * 0.005493164;
     ScriptableCl_ConvertStandaloneParentEntityPoseToWorldSpace
-              (param_1,param_3,param_2,&local_78,&local_50,&local_78,&local_50);
-    ScriptableCL_SetPose(param_1,param_3,pSVar4,&local_78,&local_50,false);
+              (localClientNum,scriptableIndex,parent,&local_78,&local_50,&local_78,&local_50);
+    ScriptableCL_SetPose(localClientNum,scriptableIndex,context,&local_78,&local_50,false);
   }
-  puVar6 = local_60;
-  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-    *puVar6 = 0;
-    puVar6 = puVar6 + 1;
+  puVar5 = local_60;
+  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+    *puVar5 = 0;
+    puVar5 = puVar5 + 1;
   }
-  pvVar7 = &local_78;
-  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-    *(undefined1 *)pvVar7 = 0;
-    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+  pvVar6 = &local_78;
+  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+    *(undefined1 *)pvVar6 = 0;
+    pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
   }
   return;
 }
@@ -9241,7 +9341,7 @@ ScriptableCl_UpdateParentedInstanceTransform
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_UpdateParentedTransforms(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl ScriptableCl_UpdateParentedTransforms(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   ushort uVar1;
@@ -9249,12 +9349,12 @@ void __cdecl ScriptableCl_UpdateParentedTransforms(LocalClientNum_t param_1,cent
   ScriptableStandaloneParentData *pSVar3;
   
   pdVar2 = DVARBOOL_scriptable_entity_parenting;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1113,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1114,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
@@ -9266,8 +9366,8 @@ void __cdecl ScriptableCl_UpdateParentedTransforms(LocalClientNum_t param_1,cent
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_scriptable_entity_parenting);
   if ((pdVar2->current).enabled != false) {
-    pSVar3 = ScriptableCl_GetStandaloneEntityParentData(param_1);
-    if (0x7ff < (ushort)(param_2->nextState).number) {
+    pSVar3 = ScriptableCl_GetStandaloneEntityParentData(localClientNum);
+    if (0x7ff < (ushort)(cent->nextState).number) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x1120,ASSERT_TYPE_ASSERT,
@@ -9276,7 +9376,7 @@ void __cdecl ScriptableCl_UpdateParentedTransforms(LocalClientNum_t param_1,cent
                          "cent->nextState.number doesn\'t index parentData.m_assignedHead\n\t%i not in [0, %i)"
                         );
     }
-    for (uVar1 = pSVar3->m_assignedHead[(param_2->nextState).number]; uVar1 != 0xffff;
+    for (uVar1 = pSVar3->m_assignedHead[(cent->nextState).number]; uVar1 != 0xffff;
         uVar1 = pSVar3->m_next[uVar1]) {
       if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -9285,14 +9385,14 @@ void __cdecl ScriptableCl_UpdateParentedTransforms(LocalClientNum_t param_1,cent
                            "(unsigned)( index ) < (unsigned)( ( sizeof( *array_counter( parentData.m_parentEntity ) ) + 0 ) )"
                            ,"index doesn\'t index parentData.m_parentEntity\n\t%i not in [0, %i)");
       }
-      if ((int)(param_2->nextState).number != (uint)pSVar3->m_parentEntity[uVar1]) {
+      if ((int)(cent->nextState).number != (uint)pSVar3->m_parentEntity[uVar1]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x1126,ASSERT_TYPE_ASSERT,
                            "( cent->nextState.number ) == ( parentData.m_parentEntity[index] )",
                            "%s == %s\n\t%i, %i");
       }
-      ScriptableCl_UpdateParentedInstanceTransform(param_1,param_2,(uint)uVar1);
+      ScriptableCl_UpdateParentedInstanceTransform(localClientNum,cent,(uint)uVar1);
     }
   }
   return;
@@ -9302,7 +9402,7 @@ void __cdecl ScriptableCl_UpdateParentedTransforms(LocalClientNum_t param_1,cent
 // 14148DCA0  ScriptableCL_CopyPartWorldState  (scriptable/scriptable_client.cpp:4398)
 
 void __cdecl
-ScriptableCL_CopyPartWorldState(ScriptablePartWorldState *param_1,ScriptablePartWorldState *param_2)
+ScriptableCL_CopyPartWorldState(ScriptablePartWorldState *r_from,ScriptablePartWorldState *r_dest)
 
 {
   longlong lVar1;
@@ -9310,20 +9410,20 @@ ScriptableCL_CopyPartWorldState(ScriptablePartWorldState *param_1,ScriptablePart
   longlong lVar3;
   
   pSVar2 = &g_scriptableCl_replicatedLimits;
-  lVar3 = (longlong)param_2 - (longlong)param_1;
+  lVar3 = (longlong)r_dest - (longlong)r_from;
   lVar1 = 2;
   while( true ) {
-    if (*(longlong *)(lVar3 + (longlong)param_1) == 0) {
+    if (*(longlong *)(lVar3 + (longlong)r_from) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x1134,ASSERT_TYPE_ASSERT,"(r_destGroup.partData)","%s");
     }
-    if (((ScriptablePartWorldGroupState *)&param_1->groups[0].partData)->partData ==
+    if (((ScriptablePartWorldGroupState *)&r_from->groups[0].partData)->partData ==
         (ScriptablePartData *)0x0) break;
-    memcpy(*(void **)(lVar3 + (longlong)param_1),
-           ((ScriptablePartWorldGroupState *)&param_1->groups[0].partData)->partData,
+    memcpy(*(void **)(lVar3 + (longlong)r_from),
+           ((ScriptablePartWorldGroupState *)&r_from->groups[0].partData)->partData,
            (ulonglong)pSVar2->partWorldLimits[0]);
-    param_1 = (ScriptablePartWorldState *)((longlong)param_1 + 8);
+    r_from = (ScriptablePartWorldState *)((longlong)r_from + 8);
     pSVar2 = (ScriptableReplicatedLimits *)(pSVar2->partWorldLimits + 1);
     lVar1 = lVar1 + -1;
     if (lVar1 == 0) {
@@ -9344,18 +9444,18 @@ ScriptableCL_CopyPartWorldState(ScriptablePartWorldState *param_1,ScriptablePart
 
 void __cdecl
 ScriptableCL_UpdateWorldState
-          (LocalClientNum_t param_1,ScriptableReplicatedInstance *param_2,uint param_3,
-          ScriptablePartWorldState *param_4)
+          (LocalClientNum_t localClientNum,ScriptableReplicatedInstance *instances,
+          uint instanceCount,ScriptablePartWorldState *partWorldState)
 
 {
-  ScriptableCompleteState *pSVar1;
+  ScriptableCompleteState *curWorld;
   
-  if (param_2 == (ScriptableReplicatedInstance *)0x0) {
+  if (instances == (ScriptableReplicatedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x113e,ASSERT_TYPE_ASSERT,"(instances != nullptr)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1140,ASSERT_TYPE_ASSERT,
@@ -9364,26 +9464,27 @@ ScriptableCL_UpdateWorldState
                        "localClientNum doesn\'t index s_scriptableCl_worldCurrent\n\t%i not in [0, %i)"
                       );
   }
-  if (s_scriptableCl_worldCurrent[(int)param_1] == (ScriptableCompleteState *)0x0) {
+  if (s_scriptableCl_worldCurrent[(int)localClientNum] == (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1141,ASSERT_TYPE_ASSERT,
                        "(s_scriptableCl_worldCurrent[localClientNum] != nullptr)","%s");
   }
-  pSVar1 = s_scriptableCl_worldCurrent[(int)param_1];
+  curWorld = s_scriptableCl_worldCurrent[(int)localClientNum];
   Sys_ProfBeginNamedEvent(0xff0000ff,"ScriptableCL_SetWorldStateDirectly_DetectChanges");
   ScriptableCl_CompareReplicatedInstances
-            (param_1,pSVar1,param_2,param_3,(pSVar1->partWorldState).groups + 1,param_4->groups + 1,
-             g_scriptableCl_replicatedLimits.partWorldLimits[1]);
+            (localClientNum,curWorld,instances,instanceCount,(curWorld->partWorldState).groups + 1,
+             partWorldState->groups + 1,g_scriptableCl_replicatedLimits.partWorldLimits[1]);
   ScriptableCommon_UpdatePartsChangeBits
-            (s_scriptableCl_serverFixedPartsChangedBits + (int)param_1,
+            (s_scriptableCl_serverFixedPartsChangedBits + (int)localClientNum,
              s_scriptableCl_serverFixedPartsChangedArraySize,
-             (pSVar1->partWorldState).groups[0].partData,param_4->groups[0].partData,
+             (curWorld->partWorldState).groups[0].partData,partWorldState->groups[0].partData,
              g_scriptableCl_replicatedLimits.partWorldLimits[0]);
   Sys_ProfEndNamedEvent();
-  pSVar1->replicatedInstanceCount = param_3;
-  ScriptableCl_CopyReplicatedInstances(param_2,param_3,pSVar1->replicatedInstances,param_3);
-  ScriptableCL_CopyPartWorldState(param_4,&pSVar1->partWorldState);
+  curWorld->replicatedInstanceCount = instanceCount;
+  ScriptableCl_CopyReplicatedInstances
+            (instances,instanceCount,curWorld->replicatedInstances,instanceCount);
+  ScriptableCL_CopyPartWorldState(partWorldState,&curWorld->partWorldState);
   return;
 }
 
@@ -9395,15 +9496,15 @@ ScriptableCL_UpdateWorldState
 
 void __cdecl
 ScriptableCl_SetWorldStateSP
-          (LocalClientNum_t param_1,ScriptableReplicatedInstance *param_2,uint param_3,
-          ScriptablePartWorldState *param_4)
+          (LocalClientNum_t localClientNum,ScriptableReplicatedInstance *rpActiveInstances,
+          uint rpActiveInstanceCount,ScriptablePartWorldState *partWorldState)
 
 {
   bool bVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)(int)param_1;
-  if (param_4 == (ScriptablePartWorldState *)0x0) {
+  uVar2 = (ulonglong)(int)localClientNum;
+  if (partWorldState == (ScriptablePartWorldState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1163,ASSERT_TYPE_ASSERT,"(partWorldState)","%s");
@@ -9417,8 +9518,9 @@ ScriptableCl_SetWorldStateSP
                        ,"%s\n\tThis function is intended for SP Only");
   }
   if ((s_scriptableCl_worldCurrent[uVar2] != (ScriptableCompleteState *)0x0) &&
-     (((uint)s_scriptableCLInitialized >> (param_1 & 0x1f) & 1) != 0)) {
-    ScriptableCL_UpdateWorldState(param_1,param_2,param_3,param_4);
+     (((uint)s_scriptableCLInitialized >> (localClientNum & 0x1f) & 1) != 0)) {
+    ScriptableCL_UpdateWorldState
+              (localClientNum,rpActiveInstances,rpActiveInstanceCount,partWorldState);
     if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
       __report_rangecheckfailure();
@@ -9433,35 +9535,35 @@ ScriptableCl_SetWorldStateSP
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_CacheWorldStateSP(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_CacheWorldStateSP(LocalClientNum_t localClientNum)
 
 {
-  uint uVar1;
+  uint destInstanceCount;
+  ScriptableCompleteState *pSVar1;
   ScriptableCompleteState *pSVar2;
-  ScriptableCompleteState *pSVar3;
-  bool bVar4;
+  bool bVar3;
   
-  if (s_scriptableCl_worldCurrent[(int)param_1] == (ScriptableCompleteState *)0x0) {
+  if (s_scriptableCl_worldCurrent[(int)localClientNum] == (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1173,ASSERT_TYPE_ASSERT,"(s_scriptableCl_worldCurrent[localClientNum])",
                        "%s");
   }
-  if (s_scriptableCl_spWorldCached[(int)param_1] == (ScriptableCompleteState *)0x0) {
+  if (s_scriptableCl_spWorldCached[(int)localClientNum] == (ScriptableCompleteState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1174,ASSERT_TYPE_ASSERT,"(s_scriptableCl_spWorldCached[localClientNum])",
                        "%s");
   }
-  bVar4 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-  if (bVar4) {
+  bVar3 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
+  if (bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1175,ASSERT_TYPE_ASSERT,
                        "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::SCRIPTABLES_MULTIPLAYER ))"
                        ,"%s\n\tThis function is intended for SP Only");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1179,ASSERT_TYPE_ASSERT,
@@ -9470,8 +9572,8 @@ void __cdecl ScriptableCl_CacheWorldStateSP(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index s_scriptableCl_worldCurrent\n\t%i not in [0, %i)"
                       );
   }
-  pSVar2 = s_scriptableCl_worldCurrent[(int)param_1];
-  if (LOCAL_CLIENT_1 < param_1) {
+  pSVar1 = s_scriptableCl_worldCurrent[(int)localClientNum];
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x117c,ASSERT_TYPE_ASSERT,
@@ -9480,14 +9582,14 @@ void __cdecl ScriptableCl_CacheWorldStateSP(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index s_scriptableCl_worldCurrent\n\t%i not in [0, %i)"
                       );
   }
-  pSVar3 = s_scriptableCl_spWorldCached[(int)param_1];
-  uVar1 = pSVar2->replicatedInstanceCount;
-  pSVar3->replicatedInstanceCount = uVar1;
+  pSVar2 = s_scriptableCl_spWorldCached[(int)localClientNum];
+  destInstanceCount = pSVar1->replicatedInstanceCount;
+  pSVar2->replicatedInstanceCount = destInstanceCount;
   ScriptableCl_CopyReplicatedInstances
-            (pSVar2->replicatedInstances,pSVar2->replicatedInstanceCount,pSVar3->replicatedInstances
-             ,uVar1);
-  ScriptableCL_CopyPartWorldState(&pSVar2->partWorldState,&pSVar3->partWorldState);
-  s_scriptableCl_spWorldUseCache[(int)param_1] = true;
+            (pSVar1->replicatedInstances,pSVar1->replicatedInstanceCount,pSVar2->replicatedInstances
+             ,destInstanceCount);
+  ScriptableCL_CopyPartWorldState(&pSVar1->partWorldState,&pSVar2->partWorldState);
+  s_scriptableCl_spWorldUseCache[(int)localClientNum] = true;
   return;
 }
 
@@ -9499,24 +9601,24 @@ void __cdecl ScriptableCl_CacheWorldStateSP(LocalClientNum_t param_1)
 
 void __cdecl
 ScriptableCL_SetWorldStateMyChanges
-          (LocalClientNum_t param_1,ScriptableReplicatedInstance *param_2,uint param_3,
-          ScriptablePartWorldState *param_4,ulong64 param_5)
+          (LocalClientNum_t localClientNum,ScriptableReplicatedInstance *instances,
+          uint instanceCount,ScriptablePartWorldState *partWorldState,ulong64 serverWriteIndex)
 
 {
   bool bVar1;
   ScriptableReadChangeQueue *pSVar2;
   
   s_scriptableMyChanges = true;
-  ScriptableCL_UpdateWorldState(param_1,param_2,param_3,param_4);
+  ScriptableCL_UpdateWorldState(localClientNum,instances,instanceCount,partWorldState);
   bVar1 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
   if (bVar1) {
-    pSVar2 = ScriptableCl_GetChangeQueue(param_1);
-    if (param_5 < pSVar2->writeIndex) {
-      param_5 = pSVar2->writeIndex;
+    pSVar2 = ScriptableCl_GetChangeQueue(localClientNum);
+    if (serverWriteIndex < pSVar2->writeIndex) {
+      serverWriteIndex = pSVar2->writeIndex;
     }
-    pSVar2->writeIndex = param_5;
-    pSVar2->readIndex = param_5;
-    pSVar2->startIndex = param_5;
+    pSVar2->writeIndex = serverWriteIndex;
+    pSVar2->readIndex = serverWriteIndex;
+    pSVar2->startIndex = serverWriteIndex;
   }
   return;
 }
@@ -9542,7 +9644,8 @@ ScriptableCL_SetWorldStateMyChanges
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl ScriptableCl_AnimNotetrackEvent(LocalClientNum_t param_1,int param_2,char *param_3)
+void __cdecl
+ScriptableCl_AnimNotetrackEvent(LocalClientNum_t localClientNum,int sourceEntityNum,char *note)
 
 {
   byte bVar1;
@@ -9551,98 +9654,97 @@ void __cdecl ScriptableCl_AnimNotetrackEvent(LocalClientNum_t param_1,int param_
   ScriptablePartDef *pSVar4;
   uint uVar5;
   uint uVar6;
-  centity_t *pcVar7;
-  ScriptableNoteTrackClientContext *pSVar8;
-  int iVar9;
-  ScriptableEventNoteTrackDef *pSVar10;
-  uint uVar11;
-  byte *pbVar12;
-  longlong lVar13;
-  uint uVar14;
+  centity_t *cent;
+  ScriptableNoteTrackClientContext *pSVar7;
+  int iVar8;
+  ScriptableEventNoteTrackDef *pSVar9;
+  uint uVar10;
+  byte *pbVar11;
+  longlong lVar12;
+  uint uVar13;
   uint local_res18 [2];
   uint local_res20 [2];
   undefined1 local_68 [48];
   
-  if (param_3 == (char *)0x0) {
+  if (note == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x11a1,ASSERT_TYPE_ASSERT,"(note)","%s");
   }
-  pcVar7 = CG_GetEntity(param_1,param_2);
-  if (pcVar7 == (centity_t *)0x0) {
+  cent = CG_GetEntity(localClientNum,sourceEntityNum);
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x11a5,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  ScriptableCl_GetIndexForEntity(param_1,pcVar7,local_res18);
-  pSVar8 = ScriptableCl_GetInstanceNoteTrackContext(param_1,local_res18[0]);
+  ScriptableCl_GetIndexForEntity(localClientNum,cent,local_res18);
+  pSVar7 = ScriptableCl_GetInstanceNoteTrackContext(localClientNum,local_res18[0]);
   uVar5 = local_res18[0];
-  pSVar10 = pSVar8->currentNoteTracks;
-  if ((pSVar10 != (ScriptableEventNoteTrackDef *)0x0) && (uVar14 = 0, pSVar10->noteTrackCount != 0))
-  {
+  pSVar9 = pSVar7->currentNoteTracks;
+  if ((pSVar9 != (ScriptableEventNoteTrackDef *)0x0) && (uVar13 = 0, pSVar9->noteTrackCount != 0)) {
     do {
-      pSVar3 = pSVar10->noteTracks;
-      if (pSVar3[uVar14].noteTrackName == (char *)0x0) {
+      pSVar3 = pSVar9->noteTracks;
+      if (pSVar3[uVar13].noteTrackName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_3 == (char *)0x0) {
+      if (note == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pbVar12 = (byte *)param_3;
-      lVar13 = 0x7fffffff;
+      pbVar11 = (byte *)note;
+      lVar12 = 0x7fffffff;
       while( true ) {
-        bVar1 = pbVar12[(longlong)pSVar3[uVar14].noteTrackName - (longlong)param_3];
+        bVar1 = pbVar11[(longlong)pSVar3[uVar13].noteTrackName - (longlong)note];
         uVar6 = (uint)bVar1;
-        bVar2 = *pbVar12;
-        pbVar12 = pbVar12 + 1;
-        if (lVar13 == 0) break;
+        bVar2 = *pbVar11;
+        pbVar11 = pbVar11 + 1;
+        if (lVar12 == 0) break;
         if ((uint)bVar1 != (uint)bVar2) {
           uVar6 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
             uVar6 = (uint)bVar1;
           }
-          uVar11 = bVar2 + 0x20;
+          uVar10 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar11 = (uint)bVar2;
+            uVar10 = (uint)bVar2;
           }
-          if (uVar6 != uVar11) {
-            iVar9 = 1;
-            if (uVar6 < uVar11) {
-              iVar9 = -1;
+          if (uVar6 != uVar10) {
+            iVar8 = 1;
+            if (uVar6 < uVar10) {
+              iVar8 = -1;
             }
             goto LAB_141490922;
           }
         }
-        lVar13 = lVar13 + -1;
+        lVar12 = lVar12 + -1;
         if (uVar6 == 0) break;
       }
-      iVar9 = 0;
+      iVar8 = 0;
 LAB_141490922:
-      if (iVar9 == 0) {
-        pSVar4 = pSVar8->currentNoteTrackPartDef;
+      if (iVar8 == 0) {
+        pSVar4 = pSVar7->currentNoteTrackPartDef;
         if (pSVar4 != (ScriptablePartDef *)0x0) {
-          local_68._0_4_ = ScriptableCl_LocalClientToContext(param_1);
+          local_68._0_4_ = ScriptableCl_LocalClientToContext(localClientNum);
           local_68._8_8_ = &s_clCallbackTable;
           local_68._4_4_ = uVar5;
           local_68._24_16_ = (undefined1  [16])0x0;
           local_68._16_8_ = pSVar4;
-          local_res20[0] = ScriptableCl_GenerateRandSeed(param_1,local_res18[0]);
+          local_res20[0] = ScriptableCl_GenerateRandSeed(localClientNum,local_res18[0]);
           ScriptableCl_RunStateEvents_Specific
-                    (param_1,(ScriptableEventParams *)local_68,local_res20,true,
-                     pSVar3[uVar14].events,pSVar3[uVar14].numEvents);
+                    (localClientNum,(ScriptableEventParams *)local_68,local_res20,true,
+                     pSVar3[uVar13].events,pSVar3[uVar13].numEvents);
           return;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x780,ASSERT_TYPE_ASSERT,"(partDef)","%s");
       }
-      pSVar10 = pSVar8->currentNoteTracks;
-      uVar14 = uVar14 + 1;
-    } while (uVar14 < pSVar10->noteTrackCount);
+      pSVar9 = pSVar7->currentNoteTracks;
+      uVar13 = uVar13 + 1;
+    } while (uVar13 < pSVar9->noteTrackCount);
   }
   return;
 }
@@ -9667,7 +9769,7 @@ LAB_141490922:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_ItemDef * __cdecl
-ScriptableCl_GetLootItemDefByScriptableDef(LocalClientNum_t param_1,ScriptableDef *param_2)
+ScriptableCl_GetLootItemDefByScriptableDef(LocalClientNum_t localClientNum,ScriptableDef *def)
 
 {
   undefined1 *puVar1;
@@ -9678,8 +9780,8 @@ ScriptableCl_GetLootItemDefByScriptableDef(LocalClientNum_t param_1,ScriptableDe
   undefined1 *puVar5;
   undefined1 *puVar6;
   
-  if (((uint)param_2->flags >> 0x11 & 1) != 0) {
-    pBVar2 = s_scriptableClLootTable[(int)param_1];
+  if (((uint)def->flags >> 0x11 & 1) != 0) {
+    pBVar2 = s_scriptableClLootTable[(int)localClientNum];
     if (pBVar2 == (BG_SpawnGroup_Loot_Table *)0x0) {
       Com_PrintError(0x1d,
                      "Missing BR loot table. Ensure you are using the appropriate br_* config file\n"
@@ -9703,7 +9805,7 @@ ScriptableCl_GetLootItemDefByScriptableDef(LocalClientNum_t param_1,ScriptableDe
       puVar5 = *(undefined1 **)&pfVar3->field_0x2590;
       puVar6 = puVar1;
       while (puVar4 = puVar5, puVar4 != (undefined1 *)0x0) {
-        if (*(ScriptableDef **)(puVar4 + 0x20) < param_2) {
+        if (*(ScriptableDef **)(puVar4 + 0x20) < def) {
           puVar5 = *(undefined1 **)(puVar4 + 0x18);
         }
         else {
@@ -9711,7 +9813,7 @@ ScriptableCl_GetLootItemDefByScriptableDef(LocalClientNum_t param_1,ScriptableDe
           puVar6 = puVar4;
         }
       }
-      if ((puVar6 != puVar1) && (param_2 < *(ScriptableDef **)(puVar6 + 0x20))) {
+      if ((puVar6 != puVar1) && (def < *(ScriptableDef **)(puVar6 + 0x20))) {
         puVar6 = puVar1;
       }
       if (puVar6 != &pfVar3->field_0x2588) {
@@ -9747,14 +9849,14 @@ ScriptableCl_GetLootItemDefByScriptableDef(LocalClientNum_t param_1,ScriptableDe
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_ItemDef * __cdecl
-ScriptableCl_GetLootItemDef(LocalClientNum_t param_1,uint param_2)
+ScriptableCl_GetLootItemDef(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   bool bVar1;
   ScriptableInstanceContextSecure *pSVar2;
   BG_SpawnGroup_Loot_ItemDef *pBVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x11e6,ASSERT_TYPE_ASSERT,
@@ -9763,18 +9865,18 @@ ScriptableCl_GetLootItemDef(LocalClientNum_t param_1,uint param_2)
                        "localClientNum doesn\'t index SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = ScriptableCl_GetInstanceInUse(param_1,param_2);
+  bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
   if (!bVar1) {
     Com_PrintError(0x1d,"%s called with an invalid instance %d (no def)\n");
     return (BG_SpawnGroup_Loot_ItemDef *)0x0;
   }
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (pSVar2->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x11ef,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  pBVar3 = ScriptableCl_GetLootItemDefByScriptableDef(param_1,pSVar2->def);
+  pBVar3 = ScriptableCl_GetLootItemDefByScriptableDef(localClientNum,pSVar2->def);
   return pBVar3;
 }
 
@@ -9799,15 +9901,15 @@ ScriptableCl_GetLootItemDef(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_ItemDef * __cdecl
-ScriptableCl_GetLootItemDefByName(LocalClientNum_t param_1,char *param_2)
+ScriptableCl_GetLootItemDefByName(LocalClientNum_t localClientNum,char *scriptableDefName)
 
 {
   bool bVar1;
-  ScriptableDef *pSVar2;
-  BG_SpawnGroup_Loot_ItemDef *pBVar3;
+  ScriptableDef *def;
+  BG_SpawnGroup_Loot_ItemDef *pBVar2;
   uint local_res8 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x11f9,ASSERT_TYPE_ASSERT,
@@ -9816,20 +9918,21 @@ ScriptableCl_GetLootItemDefByName(LocalClientNum_t param_1,char *param_2)
                        "localClientNum doesn\'t index SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_SCRIPTABLEDEF,param_2,local_res8);
+  bVar1 = NetConstStrings_GetIndexFromName
+                    (NETCONSTSTRINGTYPE_SCRIPTABLEDEF,scriptableDefName,local_res8);
   if (!bVar1) {
     Com_PrintError(0x1d,"%s: \'%s\' is not a valid & precached scriptable def.\n");
     return (BG_SpawnGroup_Loot_ItemDef *)0x0;
   }
-  pSVar2 = ScriptableBg_GetNetConstStringDefAtIndex(local_res8[0]);
-  if (pSVar2 == (ScriptableDef *)0x0) {
+  def = ScriptableBg_GetNetConstStringDefAtIndex(local_res8[0]);
+  if (def == (ScriptableDef *)0x0) {
     Com_Printf(0x1d,
                "%s: \'%s\' is not a valid scriptable def. Could not find an asset with that name.\n"
               );
     return (BG_SpawnGroup_Loot_ItemDef *)0x0;
   }
-  pBVar3 = ScriptableCl_GetLootItemDefByScriptableDef(param_1,pSVar2);
-  return pBVar3;
+  pBVar2 = ScriptableCl_GetLootItemDefByScriptableDef(localClientNum,def);
+  return pBVar2;
 }
 
 
@@ -9853,7 +9956,7 @@ ScriptableCl_GetLootItemDefByName(LocalClientNum_t param_1,char *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_SetLootWeaponMapIndicies(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_SetLootWeaponMapIndicies(LocalClientNum_t localClientNum)
 
 {
   BG_SpawnGroup_Loot_Table *pBVar1;
@@ -9867,10 +9970,10 @@ void __cdecl ScriptableCl_SetLootWeaponMapIndicies(LocalClientNum_t param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_88;
-  pBVar1 = s_scriptableClLootTable[(int)param_1];
+  pBVar1 = s_scriptableClLootTable[(int)localClientNum];
   if ((pBVar1 != (BG_SpawnGroup_Loot_Table *)0x0) && (pBVar1->weaponMapCopied == false)) {
     pBVar1->weaponMapCopied = true;
-    this = CgWeaponMap::GetInstance(param_1);
+    this = CgWeaponMap::GetInstance(localClientNum);
     bVar4 = 1;
     if (1 < pBVar1->itemDefCount) {
       do {
@@ -9913,15 +10016,15 @@ void __cdecl ScriptableCl_SetLootWeaponMapIndicies(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl ScriptableCl_GetLootItemActiveAttachmentCount(BG_SpawnGroup_Loot_ItemDef *param_1)
+uint __cdecl ScriptableCl_GetLootItemActiveAttachmentCount(BG_SpawnGroup_Loot_ItemDef *lootItemDef)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+  if (lootItemDef == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x122b,ASSERT_TYPE_ASSERT,"(lootItemDef)","%s");
   }
-  return (uint)param_1->activeAttachmentCount;
+  return (uint)lootItemDef->activeAttachmentCount;
 }
 
 
@@ -9945,16 +10048,17 @@ uint __cdecl ScriptableCl_GetLootItemActiveAttachmentCount(BG_SpawnGroup_Loot_It
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 ScriptablePartDef * __cdecl
-ScriptableCl_GetPartScriptedDefFromName(ScriptableContext param_1,uint param_2,scr_string_t param_3)
+ScriptableCl_GetPartScriptedDefFromName
+          (ScriptableContext context,uint scriptableIndex,scr_string_t partName)
 
 {
-  LocalClientNum_t LVar1;
-  ScriptableInstanceContextSecure *pSVar2;
+  LocalClientNum_t localClientNum;
+  ScriptableInstanceContextSecure *pSVar1;
   uint local_res10 [4];
   ScriptablePartDef *local_res20;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -9964,24 +10068,24 @@ ScriptableCl_GetPartScriptedDefFromName(ScriptableContext param_1,uint param_2,s
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3 == 0) {
+  if (partName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1236,ASSERT_TYPE_ASSERT,
                        "(partName != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  LVar1 = ScriptableCl_ContextToLocalClient(param_1);
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(LVar1,param_2);
-  if (pSVar2->def == (ScriptableDef *)0x0) {
+  localClientNum = ScriptableCl_ContextToLocalClient(context);
+  pSVar1 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  if (pSVar1->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x123b,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
   local_res20 = (ScriptablePartDef *)0x0;
   local_res10[0] = 0;
-  ScriptableBg_GetPartFromName(pSVar2->def,param_3,local_res10,&local_res20);
+  ScriptableBg_GetPartFromName(pSVar1->def,partName,local_res10,&local_res20);
   if (local_res20 == (ScriptablePartDef *)0x0) {
-    SL_ConvertToString(param_3);
+    SL_ConvertToString(partName);
     Com_PrintError(0x1d,
                    "ScriptableCl_GetPartScriptedDefFromName: Could not find part %s in def %s\n");
     local_res20 = (ScriptablePartDef *)0x0;
@@ -10009,25 +10113,25 @@ ScriptableCl_GetPartScriptedDefFromName(ScriptableContext param_1,uint param_2,s
 
 void __cdecl
 ScriptableCl_AssetCheckEvent
-          (ScriptableContext param_1,ScriptableDef *param_2,ScriptableEventDef *param_3)
+          (ScriptableContext context,ScriptableDef *scriptableDef,ScriptableEventDef *event)
 
 {
   bool bVar1;
   bool local_res18 [8];
   SndAliasList *local_res20;
   
-  if (param_3->type == Scriptable_EventType_Sound) {
-    bVar1 = SND_TryFindAliasForCaching((param_3->data).sound.soundAlias,&local_res20,local_res18);
+  if (event->type == Scriptable_EventType_Sound) {
+    bVar1 = SND_TryFindAliasForCaching((event->data).sound.soundAlias,&local_res20,local_res18);
     if (!bVar1) {
       Com_PrintWarning(0x1d,
                        "Scriptable %s has a reference to sound %s, but we can\'t find the alias list at startup - the sound is probably not loaded (though may be transient)\n"
                       );
-      (param_3->data).sound.soundAliasCache = (SndAliasList *)0x0;
+      (event->data).sound.soundAliasCache = (SndAliasList *)0x0;
       return;
     }
     if (local_res18[0] == false) {
       Com_Printf(0x1d,"Scriptable %s reference to sound %s can\'t be cached (transient bank)\n");
-      (param_3->data).sound.soundAliasCache = (SndAliasList *)0x0;
+      (event->data).sound.soundAliasCache = (SndAliasList *)0x0;
       return;
     }
     if (local_res20 == (SndAliasList *)0x0) {
@@ -10035,7 +10139,7 @@ ScriptableCl_AssetCheckEvent
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x1266,ASSERT_TYPE_ASSERT,"(aliasList != nullptr)","%s");
     }
-    (param_3->data).sound.soundAliasCache = local_res20;
+    (event->data).sound.soundAliasCache = local_res20;
   }
   return;
 }
@@ -10061,30 +10165,31 @@ ScriptableCl_AssetCheckEvent
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl ScriptableCl_GetState(ScriptableEventParams *param_1)
+uint __cdecl ScriptableCl_GetState(ScriptableEventParams *eventParams)
 
 {
-  LocalClientNum_t LVar1;
-  ScriptablePartRuntime *pSVar2;
+  LocalClientNum_t localClientNum;
+  ScriptablePartRuntime *pSVar1;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1277,ASSERT_TYPE_ASSERT,"(eventParams)","%s");
   }
-  if (param_1->partDef == (ScriptablePartDef *)0x0) {
+  if (eventParams->partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1278,ASSERT_TYPE_ASSERT,"(eventParams->partDef)","%s");
   }
-  LVar1 = ScriptableCl_ContextToLocalClient(param_1->context);
-  pSVar2 = ScriptableCl_GetPartRuntime(LVar1,param_1->scriptableIndex,param_1->partDef);
-  if (pSVar2 == (ScriptablePartRuntime *)0x0) {
+  localClientNum = ScriptableCl_ContextToLocalClient(eventParams->context);
+  pSVar1 = ScriptableCl_GetPartRuntime
+                     (localClientNum,eventParams->scriptableIndex,eventParams->partDef);
+  if (pSVar1 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x127f,ASSERT_TYPE_ASSERT,"(partRuntime)","%s");
   }
-  return (uint)pSVar2->stateId;
+  return (uint)pSVar1->stateId;
 }
 
 
@@ -10116,42 +10221,42 @@ uint __cdecl ScriptableCl_GetState(ScriptableEventParams *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_SetState(ScriptableEventParams *param_1,uint param_2)
+void __cdecl ScriptableCl_SetState(ScriptableEventParams *eventParams,uint newState)
 
 {
-  uint uVar1;
-  ScriptableDef *pSVar2;
-  ScriptableLinkType SVar3;
-  bool bVar4;
-  ushort uVar5;
-  LocalClientNum_t LVar6;
-  int iVar7;
-  uint uVar8;
-  ScriptableInstanceContextSecure *pSVar9;
-  ScriptablePartRuntime *pSVar10;
-  cg_t *pcVar11;
-  Scriptable_Analytics_Zone SVar12;
-  ScriptablePartDef *pSVar13;
-  ScriptableStateDef *pSVar14;
-  ulonglong uVar15;
+  uint scriptableId;
+  ScriptableDef *def;
+  ScriptableLinkType SVar1;
+  bool bVar2;
+  ushort uVar3;
+  LocalClientNum_t localClientNum;
+  int iVar4;
+  uint entityNum;
+  ScriptableInstanceContextSecure *pSVar5;
+  ScriptablePartRuntime *pSVar6;
+  cg_t *pcVar7;
+  Scriptable_Analytics_Zone zone;
+  ScriptablePartDef *pSVar8;
+  ScriptableStateDef *newStateDef;
+  ulonglong uVar9;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x128a,ASSERT_TYPE_ASSERT,"(eventParams)","%s");
   }
-  if (param_1->partDef == (ScriptablePartDef *)0x0) {
+  if (eventParams->partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x128b,ASSERT_TYPE_ASSERT,"(eventParams->partDef)","%s");
   }
-  LVar6 = ScriptableCl_ContextToLocalClient(param_1->context);
-  uVar1 = param_1->scriptableIndex;
-  pSVar9 = ScriptableCl_GetInstanceCommonContext(LVar6,uVar1);
-  if (param_1->partDef->numStates <= param_2) {
-    SVar3 = ScriptableCl_GetLinkType(LVar6,uVar1);
-    if (SVar3 == SCRIPTABLE_LINK_ENTITY) {
-      ScriptableCl_GetEntity(LVar6,uVar1);
+  localClientNum = ScriptableCl_ContextToLocalClient(eventParams->context);
+  scriptableId = eventParams->scriptableIndex;
+  pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableId);
+  if (eventParams->partDef->numStates <= newState) {
+    SVar1 = ScriptableCl_GetLinkType(localClientNum,scriptableId);
+    if (SVar1 == SCRIPTABLE_LINK_ENTITY) {
+      ScriptableCl_GetEntity(localClientNum,scriptableId);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -10159,65 +10264,67 @@ void __cdecl ScriptableCl_SetState(ScriptableEventParams *param_1,uint param_2)
                        "(newState >= 0 && newState < eventParams->partDef->numStates)",
                        "%s\n\tnewState is %i and the range is 0..%i.  Def is %s.  EType is %i.\n");
   }
-  pSVar10 = ScriptableCl_GetPartRuntime(LVar6,uVar1,param_1->partDef);
-  if (pSVar10 != (ScriptablePartRuntime *)0x0) {
-    uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-    pSVar10->stateId = uVar5;
-    pSVar13 = param_1->partDef;
-    pSVar14 = pSVar13->states + param_2;
-    if (((uint)(pSVar14->base).flags >> 7 & 1) != 0) {
-      if (pSVar14->type != Scriptable_StateType_Health) {
+  pSVar6 = ScriptableCl_GetPartRuntime(localClientNum,scriptableId,eventParams->partDef);
+  if (pSVar6 != (ScriptablePartRuntime *)0x0) {
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>(newState);
+    pSVar6->stateId = uVar3;
+    pSVar8 = eventParams->partDef;
+    newStateDef = pSVar8->states + newState;
+    if (((uint)(newStateDef->base).flags >> 7 & 1) != 0) {
+      if (newStateDef->type != Scriptable_StateType_Health) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x129f,ASSERT_TYPE_ASSERT,
                            "(stateDef->type == Scriptable_StateType_Health)","%s");
       }
-      uVar15 = (ulonglong)param_1->partDef->eventStreamBufferOffsetClient;
-      if ((ulonglong)pSVar9->eventStreamBufferSize < uVar15 + 4) {
+      uVar9 = (ulonglong)eventParams->partDef->eventStreamBufferOffsetClient;
+      if ((ulonglong)pSVar5->eventStreamBufferSize < uVar9 + 4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x12a3,ASSERT_TYPE_ASSERT,
                            "(eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize)"
                            ,"%s");
       }
-      *(float *)(pSVar9->eventStreamBuffer + uVar15) = (float)(pSVar14->data).health.health;
-      pSVar13 = param_1->partDef;
+      *(float *)(pSVar5->eventStreamBuffer + uVar9) = (float)(newStateDef->data).health.health;
+      pSVar8 = eventParams->partDef;
     }
-    if ((((uint)pSVar13->flags >> 9 & 1) != 0) &&
-       (iVar7 = ScriptableCl_IsLinked(LVar6,uVar1), iVar7 != 0)) {
-      pSVar9 = ScriptableCl_GetInstanceCommonContext(LVar6,uVar1);
-      pSVar2 = pSVar9->def;
-      bVar4 = ScriptableDef_HasServerInstance(pSVar2);
-      if ((!bVar4) || (bVar4 = ScriptableDef_IsStandaloneRequested(pSVar2), bVar4)) {
-        ScriptableCl_RefreshNonEntityPerFrameUpdateList(LVar6,uVar1,pSVar2,pSVar14);
+    if ((((uint)pSVar8->flags >> 9 & 1) != 0) &&
+       (iVar4 = ScriptableCl_IsLinked(localClientNum,scriptableId), iVar4 != 0)) {
+      pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableId);
+      def = pSVar5->def;
+      bVar2 = ScriptableDef_HasServerInstance(def);
+      if ((!bVar2) || (bVar2 = ScriptableDef_IsStandaloneRequested(def), bVar2)) {
+        ScriptableCl_RefreshNonEntityPerFrameUpdateList(localClientNum,scriptableId,def,newStateDef)
+        ;
       }
       else {
-        iVar7 = ScriptableCl_GetLinkTypeEquals(LVar6,uVar1,SCRIPTABLE_LINK_ENTITY);
-        if ((iVar7 != 0) &&
-           (uVar8 = ScriptableCl_GetLinkObject(LVar6,uVar1),
-           ((uint)(pSVar14->base).flags >> 9 & 1) != 0)) {
+        iVar4 = ScriptableCl_GetLinkTypeEquals(localClientNum,scriptableId,SCRIPTABLE_LINK_ENTITY);
+        if ((iVar4 != 0) &&
+           (entityNum = ScriptableCl_GetLinkObject(localClientNum,scriptableId),
+           ((uint)(newStateDef->base).flags >> 9 & 1) != 0)) {
           ScriptableCl_InterlockedBitSetTo
-                    (s_scriptableCl_updateNeededEntitiesBits + (int)LVar6,uVar8,true);
+                    (s_scriptableCl_updateNeededEntitiesBits + (int)localClientNum,entityNum,true);
         }
       }
     }
-    pcVar11 = CG_GetLocalClientGlobals(LVar6);
-    ScriptableBg_DebugTrackStateChange(0,uVar1,param_1->partDef->flatId,param_2,pcVar11->time);
-    SVar3 = ScriptableCl_GetLinkType(LVar6,uVar1);
-    if (SVar3 == SCRIPTABLE_LINK_ENTITY) {
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+    ScriptableBg_DebugTrackStateChange
+              (0,scriptableId,eventParams->partDef->flatId,newState,pcVar7->time);
+    SVar1 = ScriptableCl_GetLinkType(localClientNum,scriptableId);
+    if (SVar1 == SCRIPTABLE_LINK_ENTITY) {
       ScriptableCommon_AssertCountsInitialized();
-      SVar12 = Scriptable_Analytics_Zone_SC_Clipmap_C;
-      if (uVar1 < g_scriptableWorldCounts.runtimeInstanceCount) {
-        SVar12 = Scriptable_Analytics_Zone_SC_Reserved_C;
+      zone = Scriptable_Analytics_Zone_SC_Clipmap_C;
+      if (scriptableId < g_scriptableWorldCounts.runtimeInstanceCount) {
+        zone = Scriptable_Analytics_Zone_SC_Reserved_C;
       }
     }
     else {
-      if (SVar3 != SCRIPTABLE_LINK_DYNENT) {
+      if (SVar1 != SCRIPTABLE_LINK_DYNENT) {
         return;
       }
-      SVar12 = Scriptable_Analytics_Zone_C_Clipmap;
+      zone = Scriptable_Analytics_Zone_C_Clipmap;
     }
-    Scriptable_Analytics_AddStateChangeCount(SVar12,1);
+    Scriptable_Analytics_AddStateChangeCount(zone,1);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -10246,18 +10353,18 @@ void __cdecl ScriptableCl_SetState(ScriptableEventParams *param_1,uint param_2)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_ShutdownStateEvents(ScriptableEventParams *param_1)
+void __cdecl ScriptableCl_ShutdownStateEvents(ScriptableEventParams *eventParams)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x12e3,ASSERT_TYPE_ASSERT,"(eventParams)","%s");
   }
-  LVar1 = ScriptableCl_ContextToLocalClient(param_1->context);
-  ScriptableCl_ShutdownActiveEvents(LVar1,param_1);
+  localClientNum = ScriptableCl_ContextToLocalClient(eventParams->context);
+  ScriptableCl_ShutdownActiveEvents(localClientNum,eventParams);
   return;
 }
 
@@ -10282,20 +10389,20 @@ void __cdecl ScriptableCl_ShutdownStateEvents(ScriptableEventParams *param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_RunStateEvents(ScriptableEventParams *param_1,bool param_2)
+void __cdecl ScriptableCl_RunStateEvents(ScriptableEventParams *eventParams,bool onTime)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   uint local_res8 [2];
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x12f3,ASSERT_TYPE_ASSERT,"(eventParams)","%s");
   }
-  LVar1 = ScriptableCl_ContextToLocalClient(param_1->context);
-  local_res8[0] = ScriptableCl_GenerateRandSeed(LVar1,param_1->scriptableIndex);
-  ScriptableCl_RunStateEvents_All(LVar1,param_1,local_res8,param_2);
+  localClientNum = ScriptableCl_ContextToLocalClient(eventParams->context);
+  local_res8[0] = ScriptableCl_GenerateRandSeed(localClientNum,eventParams->scriptableIndex);
+  ScriptableCl_RunStateEvents_All(localClientNum,eventParams,local_res8,onTime);
   return;
 }
 
@@ -10321,11 +10428,13 @@ void __cdecl ScriptableCl_RunStateEvents(ScriptableEventParams *param_1,bool par
 
 void __cdecl
 ScriptableCl_DamagePartCallback
-          (ScriptableEventParams *param_1,ScriptablePartDef *param_2,uint param_3,uint param_4)
+          (ScriptableEventParams *eventParams,ScriptablePartDef *def,uint damageTypeFlags,
+          uint damage)
 
 {
   ScriptableCl_DamagePart
-            (param_1,param_2,(ScriptablePartDef *)0x0,(ScriptablePartDef *)0x0,param_3,param_4);
+            (eventParams,def,(ScriptablePartDef *)0x0,(ScriptablePartDef *)0x0,damageTypeFlags,
+             damage);
   return;
 }
 
@@ -10351,51 +10460,52 @@ ScriptableCl_DamagePartCallback
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 scr_string_t __cdecl
-ScriptableCl_FindParentDamagePartName(ScriptableEventParams *param_1,scr_string_t param_2)
+ScriptableCl_FindParentDamagePartName(ScriptableEventParams *eventParams,scr_string_t partName)
 
 {
-  uint uVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  ScriptableInstanceContextSecure *pSVar4;
-  XModel *pXVar5;
-  centity_t *pcVar6;
-  DObj *pDVar7;
-  int iVar8;
-  longlong lVar9;
+  uint scriptableId;
+  LocalClientNum_t localClientNum;
+  int iVar1;
+  ScriptableInstanceContextSecure *instanceContext;
+  XModel *pXVar2;
+  centity_t *pcVar3;
+  DObj *pDVar4;
+  int iVar5;
+  longlong lVar6;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x130a,ASSERT_TYPE_ASSERT,"(eventParams)","%s");
   }
-  LVar2 = ScriptableCl_ContextToLocalClient(param_1->context);
-  uVar1 = param_1->scriptableIndex;
-  pSVar4 = ScriptableCl_GetInstanceCommonContext(LVar2,uVar1);
-  pXVar5 = BG_XCompositeModel_GetScriptableModel(pSVar4);
-  if ((pXVar5 != (XModel *)0x0) ||
-     ((((pcVar6 = ScriptableCl_GetEntity(LVar2,uVar1), pcVar6 != (centity_t *)0x0 &&
-        (pDVar7 = Com_GetClientDObj((int)(pcVar6->nextState).number,LVar2), pDVar7 != (DObj *)0x0))
-       && (pDVar7->numModels != '\0')) && (pXVar5 = *pDVar7->models, pXVar5 != (XModel *)0x0)))) {
-    iVar8 = 0;
-    lVar9 = 0;
+  localClientNum = ScriptableCl_ContextToLocalClient(eventParams->context);
+  scriptableId = eventParams->scriptableIndex;
+  instanceContext = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableId);
+  pXVar2 = BG_XCompositeModel_GetScriptableModel(instanceContext);
+  if ((pXVar2 != (XModel *)0x0) ||
+     ((((pcVar3 = ScriptableCl_GetEntity(localClientNum,scriptableId), pcVar3 != (centity_t *)0x0 &&
+        (pDVar4 = Com_GetClientDObj((int)(pcVar3->nextState).number,localClientNum),
+        pDVar4 != (DObj *)0x0)) && (pDVar4->numModels != '\0')) &&
+      (pXVar2 = *pDVar4->models, pXVar2 != (XModel *)0x0)))) {
+    iVar5 = 0;
+    lVar6 = 0;
     while( true ) {
-      if (pXVar5 == (XModel *)0x0) {
+      if (pXVar2 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      if ((int)(uint)pXVar5->numBones <= iVar8) {
+      if ((int)(uint)pXVar2->numBones <= iVar5) {
         return 0;
       }
-      if (param_2 == *(scr_string_t *)(lVar9 + (longlong)pXVar5->boneNames)) break;
-      iVar8 = iVar8 + 1;
-      lVar9 = lVar9 + 4;
+      if (partName == *(scr_string_t *)(lVar6 + (longlong)pXVar2->boneNames)) break;
+      iVar5 = iVar5 + 1;
+      lVar6 = lVar6 + 4;
     }
-    if ((iVar8 != 0) &&
-       (iVar3 = iVar8 - (uint)pXVar5->parentList[(int)(iVar8 - (uint)pXVar5->numRootBones)],
-       iVar3 != iVar8)) {
-      return pXVar5->boneNames[iVar3];
+    if ((iVar5 != 0) &&
+       (iVar1 = iVar5 - (uint)pXVar2->parentList[(int)(iVar5 - (uint)pXVar2->numRootBones)],
+       iVar1 != iVar5)) {
+      return pXVar2->boneNames[iVar1];
     }
   }
   return 0;
@@ -10419,15 +10529,15 @@ ScriptableCl_FindParentDamagePartName(ScriptableEventParams *param_1,scr_string_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl ScriptableCl_IsPlayerDamage(ScriptableContext param_1,entityState_t *param_2)
+int __cdecl ScriptableCl_IsPlayerDamage(ScriptableContext context,entityState_t *attackerEntState)
 
 {
-  if (param_2 == (entityState_t *)0x0) {
+  if (attackerEntState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x133e,ASSERT_TYPE_ASSERT,"(attackerEntState)","%s");
   }
-  return (int)(param_2->number < cls.maxClients);
+  return (int)(attackerEntState->number < cls.maxClients);
 }
 
 
@@ -10454,7 +10564,7 @@ int __cdecl ScriptableCl_IsPlayerDamage(ScriptableContext param_1,entityState_t 
 
 void __thiscall
 ScriptableInstanceContextSecure::SetOrigin
-          (ScriptableInstanceContextSecure *this,uint param_1,vec3_t *param_2)
+          (ScriptableInstanceContextSecure *this,uint scriptableIndex,vec3_t *newOrigin)
 
 {
   float fVar1;
@@ -10470,19 +10580,19 @@ ScriptableInstanceContextSecure::SetOrigin
   ScriptableCommon_AssertCountsInitialized();
   uVar3 = s_scriptable_aab_Z;
   uVar4 = s_scriptable_aab_Y;
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_1) {
-    (this->origin).v[0] = param_2->v[0];
-    (this->origin).v[1] = param_2->v[1];
-    (this->origin).v[2] = param_2->v[2];
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
+    (this->origin).v[0] = newOrigin->v[0];
+    (this->origin).v[1] = newOrigin->v[1];
+    (this->origin).v[2] = newOrigin->v[2];
     return;
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_2->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_2->v[2] & 0x7f800000) != 0x7f800000)) {
-    fVar1 = param_2->v[1];
-    fVar2 = param_2->v[2];
+  if (((((uint)newOrigin->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)newOrigin->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)newOrigin->v[2] & 0x7f800000) != 0x7f800000)) {
+    fVar1 = newOrigin->v[1];
+    fVar2 = newOrigin->v[2];
     uVar6 = (uint)&this->origin;
-    uVar7 = ~s_scriptable_aab_X ^ uVar6 ^ (uint)param_2->v[0];
+    uVar7 = ~s_scriptable_aab_X ^ uVar6 ^ (uint)newOrigin->v[0];
     *(uint *)&this->origin = uVar7;
     uVar4 = (uint)fVar1 ^ uVar6 ^ uVar7 ^ uVar4;
     *(uint *)((longlong)&this->origin + 4) = uVar4;
@@ -10525,7 +10635,7 @@ ScriptableInstanceContextSecure::SetOrigin
 
 void __thiscall
 ScriptableInstanceContextSecure::GetOrigin
-          (ScriptableInstanceContextSecure *this,uint param_1,vec3_t *param_2)
+          (ScriptableInstanceContextSecure *this,uint scriptableIndex,vec3_t *outOrigin)
 
 {
   vec3_t *pvVar1;
@@ -10542,21 +10652,21 @@ ScriptableInstanceContextSecure::GetOrigin
   uVar5 = s_scriptable_aab_Y;
   uVar4 = s_scriptable_aab_X;
   pvVar1 = &this->origin;
-  if (param_1 < g_scriptableWorldCounts.runtimeInstanceCount) {
+  if (scriptableIndex < g_scriptableWorldCounts.runtimeInstanceCount) {
     uVar2 = *(uint *)((longlong)&this->origin + 4);
     uVar3 = *(uint *)pvVar1;
     uVar8 = (uint)pvVar1;
-    param_2->v[2] = (float)((uint)(this->origin).v[2] ^ uVar8 ^ s_scriptable_aab_Z ^ uVar2);
-    param_2->v[1] = (float)(uVar8 ^ uVar2 ^ uVar3 ^ uVar5);
+    outOrigin->v[2] = (float)((uint)(this->origin).v[2] ^ uVar8 ^ s_scriptable_aab_Z ^ uVar2);
+    outOrigin->v[1] = (float)(uVar8 ^ uVar2 ^ uVar3 ^ uVar5);
     puVar7 = local_res20;
     for (lVar6 = 8; lVar6 != 0; lVar6 = lVar6 + -1) {
       *puVar7 = 0;
       puVar7 = puVar7 + 1;
     }
-    param_2->v[0] = (float)(~uVar4 ^ uVar8 ^ uVar3);
-    if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+    outOrigin->v[0] = (float)(~uVar4 ^ uVar8 ^ uVar3);
+    if (((((uint)outOrigin->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)outOrigin->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)outOrigin->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x1c0,
                          ASSERT_TYPE_SANITY,
@@ -10565,9 +10675,9 @@ ScriptableInstanceContextSecure::GetOrigin
     }
   }
   else {
-    param_2->v[0] = pvVar1->v[0];
-    param_2->v[1] = (this->origin).v[1];
-    param_2->v[2] = (this->origin).v[2];
+    outOrigin->v[0] = pvVar1->v[0];
+    outOrigin->v[1] = (this->origin).v[1];
+    outOrigin->v[2] = (this->origin).v[2];
   }
   return;
 }
@@ -10591,21 +10701,21 @@ ScriptableInstanceContextSecure::GetOrigin
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl ScriptableCl_GetLootItemRarityColor(LocalClientNum_t param_1,uint param_2)
+uint __cdecl ScriptableCl_GetLootItemRarityColor(LocalClientNum_t localClientNum,uint rarity)
 
 {
-  if (7 < param_2) {
+  if (7 < rarity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x137f,ASSERT_TYPE_ASSERT,"(unsigned)( rarity ) < (unsigned)( 8 )",
                        "rarity doesn\'t index SPAWNGROUP_LOOT_MAX_RARITIES\n\t%i not in [0, %i)");
   }
-  if (s_scriptableClLootTable[(int)param_1] == (BG_SpawnGroup_Loot_Table *)0x0) {
+  if (s_scriptableClLootTable[(int)localClientNum] == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1382,ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  return s_scriptableClLootTable[(int)param_1]->rarities[param_2].colors;
+  return s_scriptableClLootTable[(int)localClientNum]->rarities[rarity].colors;
 }
 
 
@@ -10628,21 +10738,21 @@ uint __cdecl ScriptableCl_GetLootItemRarityColor(LocalClientNum_t param_1,uint p
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 FXRegisteredDef * __cdecl
-ScriptableCl_GetLootItemRarityBeamFX(LocalClientNum_t param_1,uint param_2)
+ScriptableCl_GetLootItemRarityBeamFX(LocalClientNum_t localClientNum,uint rarity)
 
 {
-  if (7 < param_2) {
+  if (7 < rarity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x138a,ASSERT_TYPE_ASSERT,"(unsigned)( rarity ) < (unsigned)( 8 )",
                        "rarity doesn\'t index SPAWNGROUP_LOOT_MAX_RARITIES\n\t%i not in [0, %i)");
   }
-  if (s_scriptableClLootTable[(int)param_1] == (BG_SpawnGroup_Loot_Table *)0x0) {
+  if (s_scriptableClLootTable[(int)localClientNum] == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x138d,ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  return &s_scriptableClLootTable[(int)param_1]->rarities[param_2].beamFX;
+  return &s_scriptableClLootTable[(int)localClientNum]->rarities[rarity].beamFX;
 }
 
 
@@ -10665,21 +10775,21 @@ ScriptableCl_GetLootItemRarityBeamFX(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 FXRegisteredDef * __cdecl
-ScriptableCl_GetLootItemRarityTrailFX(LocalClientNum_t param_1,uint param_2)
+ScriptableCl_GetLootItemRarityTrailFX(LocalClientNum_t localClientNum,uint rarity)
 
 {
-  if (7 < param_2) {
+  if (7 < rarity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1395,ASSERT_TYPE_ASSERT,"(unsigned)( rarity ) < (unsigned)( 8 )",
                        "rarity doesn\'t index SPAWNGROUP_LOOT_MAX_RARITIES\n\t%i not in [0, %i)");
   }
-  if (s_scriptableClLootTable[(int)param_1] == (BG_SpawnGroup_Loot_Table *)0x0) {
+  if (s_scriptableClLootTable[(int)localClientNum] == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1398,ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  return &s_scriptableClLootTable[(int)param_1]->rarities[param_2].trailFX;
+  return &s_scriptableClLootTable[(int)localClientNum]->rarities[rarity].trailFX;
 }
 
 
@@ -10701,10 +10811,10 @@ ScriptableCl_GetLootItemRarityTrailFX(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-BG_SpawnGroup_Loot_Table * __cdecl ScriptableCl_GetLootTable(LocalClientNum_t param_1)
+BG_SpawnGroup_Loot_Table * __cdecl ScriptableCl_GetLootTable(LocalClientNum_t localClientNum)
 
 {
-  return s_scriptableClLootTable[(int)param_1];
+  return s_scriptableClLootTable[(int)localClientNum];
 }
 
 
@@ -10729,38 +10839,39 @@ BG_SpawnGroup_Loot_Table * __cdecl ScriptableCl_GetLootTable(LocalClientNum_t pa
 
 void __cdecl
 ScriptableCl_ProcessChangedServerStateLootObjective
-          (LocalClientNum_t param_1,uint param_2,ScriptableDef *param_3,
-          BG_SpawnGroup_Loot_ItemDef *param_4,uchar param_5)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,ScriptableDef *def,
+          BG_SpawnGroup_Loot_ItemDef *lootItemDef,uchar state)
 
 {
   bool bVar1;
   
-  if (param_3 == (ScriptableDef *)0x0) {
+  if (def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x13a6,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (((uint)param_3->flags >> 0x11 & 1) != 0) {
-    if ((param_4 == (BG_SpawnGroup_Loot_ItemDef *)0x0) || ((param_4->objective).icon == 0)) {
+  if (((uint)def->flags >> 0x11 & 1) != 0) {
+    if ((lootItemDef == (BG_SpawnGroup_Loot_ItemDef *)0x0) || ((lootItemDef->objective).icon == 0))
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x13a8,ASSERT_TYPE_ASSERT,"(lootItemDef && lootItemDef->objective.icon)",
                          "%s");
     }
-    bVar1 = ScriptableCl_ObjectiveActiveForInstance(param_1,param_2);
-    if (((s_scriptableCl_lootHidden == false) && (param_4->objectiveState <= param_5)) &&
-       (param_5 <= param_4->objectiveStateMax)) {
-      if ((!bVar1) && (bVar1 = ScriptableCl_ObjectiveAddSafe(param_1), bVar1)) {
-        ScriptableCl_ObjectiveAdd(param_1,param_2,&param_4->objective);
+    bVar1 = ScriptableCl_ObjectiveActiveForInstance(localClientNum,scriptableIndex);
+    if (((s_scriptableCl_lootHidden == false) && (lootItemDef->objectiveState <= state)) &&
+       (state <= lootItemDef->objectiveStateMax)) {
+      if ((!bVar1) && (bVar1 = ScriptableCl_ObjectiveAddSafe(localClientNum), bVar1)) {
+        ScriptableCl_ObjectiveAdd(localClientNum,scriptableIndex,&lootItemDef->objective);
         return;
       }
-      bVar1 = ScriptableCl_ObjectiveAddSafe(param_1);
+      bVar1 = ScriptableCl_ObjectiveAddSafe(localClientNum);
       if (!bVar1) {
         Com_PrintError(0x1d,"Can\'t add objective because too many active\n");
       }
     }
     else if (bVar1) {
-      ScriptableCl_ObjectiveRemove(param_1,param_2);
+      ScriptableCl_ObjectiveRemove(localClientNum,scriptableIndex);
     }
     return;
   }
@@ -10794,7 +10905,8 @@ ScriptableCl_ProcessChangedServerStateLootObjective
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Spatial_VerifyMarkerNotLinked(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_Spatial_VerifyMarkerNotLinked(LocalClientNum_t localClientNum,uint markerIndex)
 
 {
   SpatialPartition_Population_Tree *pSVar1;
@@ -10813,27 +10925,27 @@ void __cdecl ScriptableCl_Spatial_VerifyMarkerNotLinked(LocalClientNum_t param_1
                        0x13d7,ASSERT_TYPE_ASSERT,
                        "(cm.mapEnts->scriptableMapEnts.spatialPopulationTree)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x13d8,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ( sizeof( *array_counter( s_scriptableSpatial ) ) + 0 ) )"
                        ,"localClientNum doesn\'t index s_scriptableSpatial\n\t%i not in [0, %i)");
   }
-  if (param_2 < s_scriptableSpatial[(int)param_1].markerMax) {
+  if (markerIndex < s_scriptableSpatial[(int)localClientNum].markerMax) {
     uVar2 = 0;
     uVar3 = 0;
-    if (s_scriptableSpatial[(int)param_1].markerList[param_2].partition != 0) {
+    if (s_scriptableSpatial[(int)localClientNum].markerList[markerIndex].partition != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                          0x13de,ASSERT_TYPE_ASSERT,"( marker.partition ) == ( ( 0 ) )",
                          "%s == %s\n\t%i, %i");
     }
-    if (s_scriptableSpatial[(int)param_1].markerList[param_2].next == 0xffffffff) {
+    if (s_scriptableSpatial[(int)localClientNum].markerList[markerIndex].next == 0xffffffff) {
       pSVar1 = ((cm.mapEnts)->scriptableMapEnts).spatialPopulationTree;
       if (pSVar1->partitionCount != 0) {
         do {
-          if (s_scriptableSpatial[(int)param_1].partitionToMarker[uVar2] == param_2) {
+          if (s_scriptableSpatial[(int)localClientNum].partitionToMarker[uVar2] == markerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x13e4,ASSERT_TYPE_ASSERT,
@@ -10843,9 +10955,9 @@ void __cdecl ScriptableCl_Spatial_VerifyMarkerNotLinked(LocalClientNum_t param_1
           uVar2 = uVar2 + 1;
         } while (uVar2 < pSVar1->partitionCount);
       }
-      if (s_scriptableSpatial[(int)param_1].markerMax != 0) {
+      if (s_scriptableSpatial[(int)localClientNum].markerMax != 0) {
         do {
-          if (s_scriptableSpatial[(int)param_1].markerList[uVar3].next == param_2) {
+          if (s_scriptableSpatial[(int)localClientNum].markerList[uVar3].next == markerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x13ea,ASSERT_TYPE_ASSERT,"( otherMarker.next != markerIndex )",
@@ -10853,7 +10965,7 @@ void __cdecl ScriptableCl_Spatial_VerifyMarkerNotLinked(LocalClientNum_t param_1
           }
           uVar2 = (int)uVar3 + 1;
           uVar3 = (ulonglong)uVar2;
-        } while (uVar2 < s_scriptableSpatial[(int)param_1].markerMax);
+        } while (uVar2 < s_scriptableSpatial[(int)localClientNum].markerMax);
       }
       return;
     }
@@ -10897,18 +11009,18 @@ void __cdecl ScriptableCl_Spatial_VerifyMarkerNotLinked(LocalClientNum_t param_1
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-ushort __cdecl ScriptableCl_Spatial_GetPartitionIndex(vec3_t *param_1)
+ushort __cdecl ScriptableCl_Spatial_GetPartitionIndex(vec3_t *origin)
 
 {
   ushort uVar1;
-  uint uVar2;
+  uint val;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_28._0_8_ = *(undefined8 *)param_1;
-  local_28.v[2] = param_1->v[2];
+  local_28._0_8_ = *(undefined8 *)origin;
+  local_28.v[2] = origin->v[2];
   if (cm.mapEnts == (MapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -10921,9 +11033,9 @@ ushort __cdecl ScriptableCl_Spatial_GetPartitionIndex(vec3_t *param_1)
                        0x13f3,ASSERT_TYPE_ASSERT,
                        "(cm.mapEnts->scriptableMapEnts.spatialPopulationTree)","%s");
   }
-  uVar2 = SpatialPartition_PopulationTree_FindPartition
-                    (((cm.mapEnts)->scriptableMapEnts).spatialPopulationTree,&local_28);
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(uVar2);
+  val = SpatialPartition_PopulationTree_FindPartition
+                  (((cm.mapEnts)->scriptableMapEnts).spatialPopulationTree,&local_28);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(val);
   if ((((cm.mapEnts)->scriptableMapEnts).spatialPopulationTree)->partitionCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -10942,7 +11054,8 @@ ushort __cdecl ScriptableCl_Spatial_GetPartitionIndex(vec3_t *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_Spatial_MarkerLinkToTree(LocalClientNum_t param_1,uint param_2,ushort param_3)
+ScriptableCl_Spatial_MarkerLinkToTree
+          (LocalClientNum_t localClientNum,uint markerIndex,ushort partitionIndex)
 
 {
   ScriptableSpatialMarker *pSVar1;
@@ -10955,17 +11068,18 @@ ScriptableCl_Spatial_MarkerLinkToTree(LocalClientNum_t param_1,uint param_2,usho
                        0x13fe,ASSERT_TYPE_ASSERT,"( Sys_IsMainThread() )",
                        "Updating partitions can\'t be done from workers");
   }
-  if (s_scriptableSpatial[(int)param_1].markerMax <= param_2) {
+  if (s_scriptableSpatial[(int)localClientNum].markerMax <= markerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1402,ASSERT_TYPE_ASSERT,
                        "(unsigned)( markerIndex ) < (unsigned)( spatial.markerMax )",
                        "markerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
   }
-  pSVar1 = s_scriptableSpatial[(int)param_1].markerList;
-  pSVar1[param_2].partition = param_3;
-  pSVar1[param_2].next = s_scriptableSpatial[(int)param_1].partitionToMarker[param_3];
-  s_scriptableSpatial[(int)param_1].partitionToMarker[param_3] = param_2;
+  pSVar1 = s_scriptableSpatial[(int)localClientNum].markerList;
+  pSVar1[markerIndex].partition = partitionIndex;
+  pSVar1[markerIndex].next =
+       s_scriptableSpatial[(int)localClientNum].partitionToMarker[partitionIndex];
+  s_scriptableSpatial[(int)localClientNum].partitionToMarker[partitionIndex] = markerIndex;
   return;
 }
 
@@ -10974,7 +11088,8 @@ ScriptableCl_Spatial_MarkerLinkToTree(LocalClientNum_t param_1,uint param_2,usho
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Spatial_MarkerUnLinkFromTree(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_Spatial_MarkerUnLinkFromTree(LocalClientNum_t localClientNum,uint markerIndex)
 
 {
   uint uVar1;
@@ -10989,37 +11104,37 @@ void __cdecl ScriptableCl_Spatial_MarkerUnLinkFromTree(LocalClientNum_t param_1,
                        0x140e,ASSERT_TYPE_ASSERT,"( Sys_IsMainThread() )",
                        "Updating partitions can\'t be done from workers");
   }
-  if (s_scriptableSpatial[(int)param_1].markerMax <= param_2) {
+  if (s_scriptableSpatial[(int)localClientNum].markerMax <= markerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1411,ASSERT_TYPE_ASSERT,
                        "(unsigned)( markerIndex ) < (unsigned)( spatial.markerMax )",
                        "markerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
   }
-  pSVar2 = s_scriptableSpatial[(int)param_1].markerList;
-  uVar1 = s_scriptableSpatial[(int)param_1].partitionToMarker[pSVar2[param_2].partition];
-  if (uVar1 == param_2) {
-    s_scriptableSpatial[(int)param_1].partitionToMarker[pSVar2[param_2].partition] =
-         pSVar2[param_2].next;
+  pSVar2 = s_scriptableSpatial[(int)localClientNum].markerList;
+  uVar1 = s_scriptableSpatial[(int)localClientNum].partitionToMarker[pSVar2[markerIndex].partition];
+  if (uVar1 == markerIndex) {
+    s_scriptableSpatial[(int)localClientNum].partitionToMarker[pSVar2[markerIndex].partition] =
+         pSVar2[markerIndex].next;
   }
   else {
     do {
       uVar3 = uVar1;
       if (uVar3 == 0xffffffff) goto LAB_14149d43e;
-      if (s_scriptableSpatial[(int)param_1].markerMax <= uVar3) {
+      if (s_scriptableSpatial[(int)localClientNum].markerMax <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x141e,ASSERT_TYPE_ASSERT,
                            "(unsigned)( prevMarkerIndex ) < (unsigned)( spatial.markerMax )",
                            "prevMarkerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
       }
-      uVar1 = s_scriptableSpatial[(int)param_1].markerList[uVar3].next;
-    } while (uVar1 != param_2);
-    s_scriptableSpatial[(int)param_1].markerList[uVar3].next = pSVar2[param_2].next;
+      uVar1 = s_scriptableSpatial[(int)localClientNum].markerList[uVar3].next;
+    } while (uVar1 != markerIndex);
+    s_scriptableSpatial[(int)localClientNum].markerList[uVar3].next = pSVar2[markerIndex].next;
   }
 LAB_14149d43e:
-  pSVar2[param_2].partition = 0;
-  pSVar2[param_2].next = 0xffffffff;
+  pSVar2[markerIndex].partition = 0;
+  pSVar2[markerIndex].next = 0xffffffff;
   return;
 }
 
@@ -11030,7 +11145,8 @@ LAB_14149d43e:
 
 void __cdecl
 ScriptableCl_Spatial_UpdateMarkerPartition
-          (LocalClientNum_t param_1,uint param_2,uint param_3,uint param_4)
+          (LocalClientNum_t localClientNum,uint scriptableIndex,uint markerIndex,uint partitionIndex
+          )
 
 {
   ScriptableSpatialMarker *pSVar1;
@@ -11048,32 +11164,32 @@ ScriptableCl_Spatial_UpdateMarkerPartition
                        0x1430,ASSERT_TYPE_ASSERT,"( Sys_IsMainThread() )",
                        "Updating partitions can\'t be done from workers");
   }
-  if (s_scriptableSpatial[(int)param_1].markerMax <= param_3) {
+  if (s_scriptableSpatial[(int)localClientNum].markerMax <= markerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1435,ASSERT_TYPE_ASSERT,
                        "(unsigned)( markerIndex ) < (unsigned)( spatial.markerMax )",
                        "markerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
   }
-  pSVar1 = s_scriptableSpatial[(int)param_1].markerList + param_3;
-  if (pSVar1->scriptableIndex != param_2) {
+  pSVar1 = s_scriptableSpatial[(int)localClientNum].markerList + markerIndex;
+  if (pSVar1->scriptableIndex != scriptableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1438,ASSERT_TYPE_ASSERT,
                        "( marker.scriptableIndex ) == ( truncate_cast<ScriptableInstanceIndex>( scriptableIndex ) )"
                        ,"%s == %s\n\t%i, %i");
   }
-  if (pSVar1->partition == param_4) {
+  if (pSVar1->partition == partitionIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1439,ASSERT_TYPE_ASSERT,"( marker.partition ) != ( partitionIndex )",
                        "%s != %s\n\t%i, %i");
   }
-  ScriptableCl_GetInstanceOrigin(param_1,pSVar1->scriptableIndex,local_40);
+  ScriptableCl_GetInstanceOrigin(localClientNum,pSVar1->scriptableIndex,local_40);
   local_28._0_8_ = local_40[0]._0_8_;
   local_28.v[2] = (float)local_40[0]._8_4_;
   uVar3 = ScriptableCl_Spatial_GetPartitionIndex(&local_28);
-  if (param_4 != uVar3) {
+  if (partitionIndex != uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x143e,ASSERT_TYPE_ASSERT,"( partitionIndex ) == ( verifyPartitionIndex )",
@@ -11084,10 +11200,10 @@ ScriptableCl_Spatial_UpdateMarkerPartition
     *(undefined1 *)pvVar5 = 0;
     pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
   }
-  ScriptableCl_Spatial_MarkerUnLinkFromTree(param_1,param_3);
-  ScriptableCl_Spatial_VerifyMarkerNotLinked(param_1,param_3);
-  uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_4);
-  ScriptableCl_Spatial_MarkerLinkToTree(param_1,param_3,uVar3);
+  ScriptableCl_Spatial_MarkerUnLinkFromTree(localClientNum,markerIndex);
+  ScriptableCl_Spatial_VerifyMarkerNotLinked(localClientNum,markerIndex);
+  uVar3 = truncate_cast<unsigned_short,unsigned_int>(partitionIndex);
+  ScriptableCl_Spatial_MarkerLinkToTree(localClientNum,markerIndex,uVar3);
   return;
 }
 
@@ -11111,7 +11227,7 @@ ScriptableCl_Spatial_UpdateMarkerPartition
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_Spatial_Required(LocalClientNum_t param_1,uint param_2)
+bool __cdecl ScriptableCl_Spatial_Required(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   bool bVar1;
@@ -11119,14 +11235,14 @@ bool __cdecl ScriptableCl_Spatial_Required(LocalClientNum_t param_1,uint param_2
   ScriptableInstanceContextSecure *pSVar3;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_2) {
-    bVar1 = ScriptableCl_GetInstanceInUse(param_1,param_2);
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
+    bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
     if (!bVar1) {
       return false;
     }
     uVar2 = ScriptableCommon_GetMapInstanceStartOffset();
-    if (uVar2 <= param_2) {
-      pSVar3 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+    if (uVar2 <= scriptableIndex) {
+      pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
       if (pSVar3->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_load_query.h"
@@ -11145,19 +11261,19 @@ bool __cdecl ScriptableCl_Spatial_Required(LocalClientNum_t param_1,uint param_2
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_Spatial_Marked(LocalClientNum_t param_1,uint param_2)
+bool __cdecl ScriptableCl_Spatial_Marked(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   bool bVar1;
   
-  bVar1 = ScriptableCl_GetInstanceInUse(param_1,param_2);
+  bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1469,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  return s_scriptableSpatial[(int)param_1].scriptableToMarker[param_2] != 0xffffffff;
+  return s_scriptableSpatial[(int)localClientNum].scriptableToMarker[scriptableIndex] != 0xffffffff;
 }
 
 
@@ -11165,37 +11281,38 @@ bool __cdecl ScriptableCl_Spatial_Marked(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_Spatial_IsActive(LocalClientNum_t param_1,uint param_2)
+bool __cdecl ScriptableCl_Spatial_IsActive(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   uint uVar1;
   bool bVar2;
   
-  bVar2 = ScriptableCl_GetInstanceInUse(param_1,param_2);
+  bVar2 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1472,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  uVar1 = s_scriptableSpatial[(int)param_1].scriptableToMarker[param_2];
+  uVar1 = s_scriptableSpatial[(int)localClientNum].scriptableToMarker[scriptableIndex];
   if (uVar1 == 0xffffffff) {
     return false;
   }
-  if (s_scriptableSpatial[(int)param_1].markerList[uVar1].scriptableIndex != param_2) {
+  if (s_scriptableSpatial[(int)localClientNum].markerList[uVar1].scriptableIndex != scriptableIndex)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x147c,ASSERT_TYPE_ASSERT,"(marker.scriptableIndex == scriptableIndex)","%s")
     ;
   }
-  return s_scriptableSpatial[(int)param_1].markerList[uVar1].isActive;
+  return s_scriptableSpatial[(int)localClientNum].markerList[uVar1].isActive;
 }
 
 
 // 14148FF80  ScriptableCl_AddNonSpatialLootInstance  (scriptable/scriptable_client.cpp:5250)
 // global s_scriptableCl_nonSpatialLootInstanceCount 14d644050 HighGlobal uint (4)
 
-void __cdecl ScriptableCl_AddNonSpatialLootInstance(uint param_1)
+void __cdecl ScriptableCl_AddNonSpatialLootInstance(uint scriptableIndex)
 
 {
   ulonglong uVar1;
@@ -11209,7 +11326,7 @@ void __cdecl ScriptableCl_AddNonSpatialLootInstance(uint param_1)
   uVar1 = 0;
   if (s_scriptableCl_nonSpatialLootInstanceCount != 0) {
     do {
-      if (s_scriptableCl_nonSpatialLootInstances[uVar1] == param_1) {
+      if (s_scriptableCl_nonSpatialLootInstances[uVar1] == scriptableIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                            ,0x148c,ASSERT_TYPE_ASSERT,
@@ -11222,7 +11339,7 @@ void __cdecl ScriptableCl_AddNonSpatialLootInstance(uint param_1)
   }
   uVar1 = (ulonglong)s_scriptableCl_nonSpatialLootInstanceCount;
   s_scriptableCl_nonSpatialLootInstanceCount = s_scriptableCl_nonSpatialLootInstanceCount + 1;
-  s_scriptableCl_nonSpatialLootInstances[uVar1] = param_1;
+  s_scriptableCl_nonSpatialLootInstances[uVar1] = scriptableIndex;
   return;
 }
 
@@ -11230,7 +11347,7 @@ void __cdecl ScriptableCl_AddNonSpatialLootInstance(uint param_1)
 // 14149A1B0  ScriptableCl_RemoveNonSpatialLootInstance  (scriptable/scriptable_client.cpp:5270)
 // global s_scriptableCl_nonSpatialLootInstanceCount 14d644050 HighGlobal uint (4)
 
-void __cdecl ScriptableCl_RemoveNonSpatialLootInstance(uint param_1)
+void __cdecl ScriptableCl_RemoveNonSpatialLootInstance(uint removeIndex)
 
 {
   uint uVar1;
@@ -11239,7 +11356,7 @@ void __cdecl ScriptableCl_RemoveNonSpatialLootInstance(uint param_1)
   uVar1 = 0;
   if (s_scriptableCl_nonSpatialLootInstanceCount != 0) {
     puVar2 = s_scriptableCl_nonSpatialLootInstances;
-    while (*puVar2 != param_1) {
+    while (*puVar2 != removeIndex) {
       uVar1 = uVar1 + 1;
       puVar2 = puVar2 + 1;
       if (s_scriptableCl_nonSpatialLootInstanceCount <= uVar1) {
@@ -11258,27 +11375,28 @@ void __cdecl ScriptableCl_RemoveNonSpatialLootInstance(uint param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Spatial_Shutdown(LocalClientNum_t param_1,uint param_2)
+void __cdecl ScriptableCl_Spatial_Shutdown(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = ScriptableCl_IsLinked(param_1,param_2);
+  iVar2 = ScriptableCl_IsLinked(localClientNum,scriptableIndex);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x14b3,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_IsActive( localClientNum, scriptableIndex ))","%s");
   }
-  ScriptableCl_MarkClientUpdateRequired(param_1,param_2,SCRIPTABLE_UPDATE_SHUTDOWN);
-  iVar2 = ScriptableCl_GetLinkTypeEquals(param_1,param_2,SCRIPTABLE_LINK_CLIENTMODEL);
+  ScriptableCl_MarkClientUpdateRequired(localClientNum,scriptableIndex,SCRIPTABLE_UPDATE_SHUTDOWN);
+  iVar2 = ScriptableCl_GetLinkTypeEquals(localClientNum,scriptableIndex,SCRIPTABLE_LINK_CLIENTMODEL)
+  ;
   if (iVar2 != 0) {
-    bVar1 = ScriptableCl_IsLoot(param_1,param_2);
+    bVar1 = ScriptableCl_IsLoot(localClientNum,scriptableIndex);
     if (bVar1) {
-      ScriptableCl_StopLootFX(param_1,param_2,false);
+      ScriptableCl_StopLootFX(localClientNum,scriptableIndex,false);
     }
-    ScriptableCl_DespawnClientModelInstance(param_1,param_2);
+    ScriptableCl_DespawnClientModelInstance(localClientNum,scriptableIndex);
   }
   return;
 }
@@ -11289,7 +11407,8 @@ void __cdecl ScriptableCl_Spatial_Shutdown(LocalClientNum_t param_1,uint param_2
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableCl_Spatial_ActiveList_RemoveIndex(LocalClientNum_t param_1,uint param_2,uint param_3)
+ScriptableCl_Spatial_ActiveList_RemoveIndex
+          (LocalClientNum_t localClientNum,uint markerIndex,uint activeIndex)
 
 {
   undefined1 *puVar1;
@@ -11297,9 +11416,9 @@ ScriptableCl_Spatial_ActiveList_RemoveIndex(LocalClientNum_t param_1,uint param_
   longlong lVar3;
   longlong lVar4;
   
-  lVar3 = (longlong)(int)param_1;
+  lVar3 = (longlong)(int)localClientNum;
   lVar4 = lVar3 * 0x3040;
-  if (s_scriptableSpatial[lVar3].activeCount <= param_3) {
+  if (s_scriptableSpatial[lVar3].activeCount <= activeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x14d5,ASSERT_TYPE_ASSERT,
@@ -11311,19 +11430,19 @@ ScriptableCl_Spatial_ActiveList_RemoveIndex(LocalClientNum_t param_1,uint param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x14d6,ASSERT_TYPE_ASSERT,"(spatial.activeCount > 0)","%s");
   }
-  if (*(uint *)(lVar4 + 0x14d77e984 + (ulonglong)param_3 * 4) != param_2) {
+  if (*(uint *)(lVar4 + 0x14d77e984 + (ulonglong)activeIndex * 4) != markerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x14d7,ASSERT_TYPE_ASSERT,
                        "( spatial.activeList[activeIndex] ) == ( markerIndex )","%s == %s\n\t%i, %i"
                       );
   }
-  *(undefined4 *)(lVar4 + 0x14d77e984 + (ulonglong)param_3 * 4) =
+  *(undefined4 *)(lVar4 + 0x14d77e984 + (ulonglong)activeIndex * 4) =
        *(undefined4 *)
         (lVar4 + 0x14d77e984 + (ulonglong)(s_scriptableSpatial[lVar3].activeCount - 1) * 4);
   pSVar2 = s_scriptableSpatial[lVar3].markerList;
   s_scriptableSpatial[lVar3].activeCount = s_scriptableSpatial[lVar3].activeCount - 1;
-  pSVar2[param_2].isActive = false;
+  pSVar2[markerIndex].isActive = false;
   return;
 }
 
@@ -11332,7 +11451,8 @@ ScriptableCl_Spatial_ActiveList_RemoveIndex(LocalClientNum_t param_1,uint param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Spatial_ActiveList_Remove(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_Spatial_ActiveList_Remove(LocalClientNum_t localClientNum,uint markerIndex)
 
 {
   undefined1 *puVar1;
@@ -11344,7 +11464,7 @@ void __cdecl ScriptableCl_Spatial_ActiveList_Remove(LocalClientNum_t param_1,uin
   ulonglong uVar7;
   longlong lVar8;
   
-  lVar4 = (longlong)(int)param_1;
+  lVar4 = (longlong)(int)localClientNum;
   lVar8 = lVar4 * 0x3040;
   if (0x3ff < s_scriptableSpatial[lVar4].activeCount) {
                     /* WARNING: Subroutine does not return */
@@ -11356,7 +11476,7 @@ void __cdecl ScriptableCl_Spatial_ActiveList_Remove(LocalClientNum_t param_1,uin
   if (uVar2 != 0) {
     puVar5 = s_scriptableSpatial[lVar4].activeList;
     do {
-      if (*puVar5 == param_2) {
+      if (*puVar5 == markerIndex) {
         if (uVar2 <= (uint)uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
@@ -11365,14 +11485,14 @@ void __cdecl ScriptableCl_Spatial_ActiveList_Remove(LocalClientNum_t param_1,uin
                              "activeIndex doesn\'t index spatial.activeCount\n\t%i not in [0, %i)");
         }
         if (s_scriptableSpatial[lVar4].activeCount != 0) {
-          if (*(uint *)(lVar8 + 0x14d77e984 + uVar7 * 4) == param_2) {
+          if (*(uint *)(lVar8 + 0x14d77e984 + uVar7 * 4) == markerIndex) {
             *(undefined4 *)(lVar8 + 0x14d77e984 + uVar7 * 4) =
                  *(undefined4 *)
                   (lVar8 + 0x14d77e984 + (ulonglong)(s_scriptableSpatial[lVar4].activeCount - 1) * 4
                   );
             pSVar3 = s_scriptableSpatial[lVar4].markerList;
             s_scriptableSpatial[lVar4].activeCount = s_scriptableSpatial[lVar4].activeCount - 1;
-            pSVar3[param_2].isActive = false;
+            pSVar3[markerIndex].isActive = false;
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -11390,7 +11510,7 @@ void __cdecl ScriptableCl_Spatial_ActiveList_Remove(LocalClientNum_t param_1,uin
       puVar5 = puVar5 + 1;
     } while (uVar6 < uVar2);
   }
-  if (!s_scriptableSpatial[lVar4].markerList[param_2].isActive) {
+  if (!s_scriptableSpatial[lVar4].markerList[markerIndex].isActive) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -11403,10 +11523,10 @@ void __cdecl ScriptableCl_Spatial_ActiveList_Remove(LocalClientNum_t param_1,uin
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl ScriptableCl_Spatial_ActiveList_GetCount(LocalClientNum_t param_1)
+uint __cdecl ScriptableCl_Spatial_ActiveList_GetCount(LocalClientNum_t localClientNum)
 
 {
-  return s_scriptableSpatial[(int)param_1].activeCount;
+  return s_scriptableSpatial[(int)localClientNum].activeCount;
 }
 
 
@@ -11414,21 +11534,22 @@ uint __cdecl ScriptableCl_Spatial_ActiveList_GetCount(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl ScriptableCl_Spatial_ActiveList_GetAtIndex(LocalClientNum_t param_1,uint param_2)
+uint __cdecl
+ScriptableCl_Spatial_ActiveList_GetAtIndex(LocalClientNum_t localClientNum,uint activeIndex)
 
 {
   uint uVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)(int)param_1;
-  if (s_scriptableSpatial[lVar2].activeCount <= param_2) {
+  lVar2 = (longlong)(int)localClientNum;
+  if (s_scriptableSpatial[lVar2].activeCount <= activeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x14fb,ASSERT_TYPE_ASSERT,
                        "(unsigned)( activeIndex ) < (unsigned)( spatial.activeCount )",
                        "activeIndex doesn\'t index spatial.activeCount\n\t%i not in [0, %i)");
   }
-  uVar1 = *(uint *)(lVar2 * 0x3040 + 0x14d77e984 + (ulonglong)param_2 * 4);
+  uVar1 = *(uint *)(lVar2 * 0x3040 + 0x14d77e984 + (ulonglong)activeIndex * 4);
   if (s_scriptableSpatial[lVar2].markerMax <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -11449,74 +11570,75 @@ uint __cdecl ScriptableCl_Spatial_ActiveList_GetAtIndex(LocalClientNum_t param_1
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Spatial_MarkerAlloc(LocalClientNum_t param_1,uint param_2)
+void __cdecl ScriptableCl_Spatial_MarkerAlloc(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   undefined1 *puVar1;
   ScriptableSpatialMarker *pSVar2;
-  uint uVar3;
-  bool bVar4;
-  ushort uVar5;
-  longlong lVar6;
-  vec3_t *pvVar7;
+  uint markerIndex;
+  bool bVar3;
+  ushort partitionIndex;
+  longlong lVar4;
+  vec3_t *pvVar5;
   vec3_t local_40 [2];
   vec3_t local_28;
   
-  bVar4 = ScriptableCl_Spatial_Required(param_1,param_2);
-  if (!bVar4) {
+  bVar3 = ScriptableCl_Spatial_Required(localClientNum,scriptableIndex);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1505,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_Spatial_Required( localClientNum, scriptableIndex ))","%s");
   }
-  bVar4 = ScriptableCl_GetInstanceInUse(param_1,param_2);
-  if (!bVar4) {
+  bVar3 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1506,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  bVar4 = ScriptableCl_GetInstanceInUse(param_1,param_2);
-  if (!bVar4) {
+  bVar3 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1469,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  if (s_scriptableSpatial[(int)param_1].scriptableToMarker[param_2] != 0xffffffff) {
+  if (s_scriptableSpatial[(int)localClientNum].scriptableToMarker[scriptableIndex] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1507,ASSERT_TYPE_ASSERT,
                        "(!ScriptableCl_Spatial_Marked( localClientNum, scriptableIndex ))","%s");
   }
-  if (s_scriptableSpatial[(int)param_1].markerMax <= s_scriptableSpatial[(int)param_1].markerCount)
-  {
+  if (s_scriptableSpatial[(int)localClientNum].markerMax <=
+      s_scriptableSpatial[(int)localClientNum].markerCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x150b,ASSERT_TYPE_ASSERT,"( spatial.markerCount ) < ( spatial.markerMax )",
                        "%s < %s\n\t%i, %i");
   }
-  uVar3 = s_scriptableSpatial[(int)param_1].markerFreeList
-          [s_scriptableSpatial[(int)param_1].markerCount];
-  if (s_scriptableSpatial[(int)param_1].markerMax <= uVar3) {
+  markerIndex = s_scriptableSpatial[(int)localClientNum].markerFreeList
+                [s_scriptableSpatial[(int)localClientNum].markerCount];
+  if (s_scriptableSpatial[(int)localClientNum].markerMax <= markerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x150d,ASSERT_TYPE_ASSERT,
                        "(unsigned)( markerIndex ) < (unsigned)( spatial.markerMax )",
                        "markerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
   }
-  if (s_scriptableSpatial[(int)param_1].markerFreeList
-      [s_scriptableSpatial[(int)param_1].markerCount] == 0xffffffff) {
+  if (s_scriptableSpatial[(int)localClientNum].markerFreeList
+      [s_scriptableSpatial[(int)localClientNum].markerCount] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x150f,ASSERT_TYPE_ASSERT,
                        "( spatial.markerFreeList[spatial.markerCount] ) != ( ( SCRIPTABLE_INVALID_INSTANCE_INDEX ) )"
                        ,"%s != %s\n\t%i, %i");
   }
-  s_scriptableSpatial[(int)param_1].markerFreeList[s_scriptableSpatial[(int)param_1].markerCount] =
-       0xffffffff;
-  s_scriptableSpatial[(int)param_1].markerCount = s_scriptableSpatial[(int)param_1].markerCount + 1;
-  pSVar2 = s_scriptableSpatial[(int)param_1].markerList + uVar3;
+  s_scriptableSpatial[(int)localClientNum].markerFreeList
+  [s_scriptableSpatial[(int)localClientNum].markerCount] = 0xffffffff;
+  s_scriptableSpatial[(int)localClientNum].markerCount =
+       s_scriptableSpatial[(int)localClientNum].markerCount + 1;
+  pSVar2 = s_scriptableSpatial[(int)localClientNum].markerList + markerIndex;
   if (pSVar2->scriptableIndex != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
@@ -11524,20 +11646,20 @@ void __cdecl ScriptableCl_Spatial_MarkerAlloc(LocalClientNum_t param_1,uint para
                        "( marker.scriptableIndex ) == ( SCRIPTABLE_INVALID_INSTANCE_INDEX )",
                        "%s == %s\n\t%i, %i");
   }
-  pSVar2->scriptableIndex = param_2;
+  pSVar2->scriptableIndex = scriptableIndex;
   pSVar2->isLocal = false;
   pSVar2->isActive = false;
-  s_scriptableSpatial[(int)param_1].scriptableToMarker[param_2] = uVar3;
-  ScriptableCl_Spatial_VerifyMarkerNotLinked(param_1,uVar3);
-  ScriptableCl_GetInstanceOrigin(param_1,param_2,local_40);
+  s_scriptableSpatial[(int)localClientNum].scriptableToMarker[scriptableIndex] = markerIndex;
+  ScriptableCl_Spatial_VerifyMarkerNotLinked(localClientNum,markerIndex);
+  ScriptableCl_GetInstanceOrigin(localClientNum,scriptableIndex,local_40);
   local_28._0_8_ = local_40[0]._0_8_;
   local_28.v[2] = (float)local_40[0]._8_4_;
-  uVar5 = ScriptableCl_Spatial_GetPartitionIndex(&local_28);
-  ScriptableCl_Spatial_MarkerLinkToTree(param_1,uVar3,uVar5);
-  pvVar7 = local_40;
-  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-    *(undefined1 *)pvVar7 = 0;
-    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+  partitionIndex = ScriptableCl_Spatial_GetPartitionIndex(&local_28);
+  ScriptableCl_Spatial_MarkerLinkToTree(localClientNum,markerIndex,partitionIndex);
+  pvVar5 = local_40;
+  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+    *(undefined1 *)pvVar5 = 0;
+    pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
   }
   return;
 }
@@ -11547,89 +11669,91 @@ void __cdecl ScriptableCl_Spatial_MarkerAlloc(LocalClientNum_t param_1,uint para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Spatial_MarkerFree(LocalClientNum_t param_1,uint param_2)
+void __cdecl ScriptableCl_Spatial_MarkerFree(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
-  uint uVar1;
-  bool bVar2;
-  byte bVar3;
-  ScriptableSpatialMarker *pSVar4;
+  uint markerIndex;
+  bool bVar1;
+  byte bVar2;
+  ScriptableSpatialMarker *pSVar3;
   
-  bVar2 = ScriptableCl_Spatial_Required(param_1,param_2);
-  if (!bVar2) {
+  bVar1 = ScriptableCl_Spatial_Required(localClientNum,scriptableIndex);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1529,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_Spatial_Required( localClientNum, scriptableIndex ))","%s");
   }
-  bVar2 = ScriptableCl_GetInstanceInUse(param_1,param_2);
-  if (!bVar2) {
+  bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x152a,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  bVar2 = ScriptableCl_GetInstanceInUse(param_1,param_2);
-  if (!bVar2) {
+  bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1469,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  if (s_scriptableSpatial[(int)param_1].scriptableToMarker[param_2] == 0xffffffff) {
+  if (s_scriptableSpatial[(int)localClientNum].scriptableToMarker[scriptableIndex] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x152b,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_Spatial_Marked( localClientNum, scriptableIndex ))","%s");
   }
-  uVar1 = s_scriptableSpatial[(int)param_1].scriptableToMarker[param_2];
-  if (s_scriptableSpatial[(int)param_1].markerMax <= uVar1) {
+  markerIndex = s_scriptableSpatial[(int)localClientNum].scriptableToMarker[scriptableIndex];
+  if (s_scriptableSpatial[(int)localClientNum].markerMax <= markerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1530,ASSERT_TYPE_ASSERT,
                        "(unsigned)( markerIndex ) < (unsigned)( spatial.markerMax )",
                        "markerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
   }
-  if (s_scriptableSpatial[(int)param_1].markerList[uVar1].scriptableIndex != param_2) {
+  if (s_scriptableSpatial[(int)localClientNum].markerList[markerIndex].scriptableIndex !=
+      scriptableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1531,ASSERT_TYPE_ASSERT,
                        "( spatial.markerList[markerIndex].scriptableIndex ) == ( scriptableIndex )",
                        "%s == %s\n\t%i, %i");
   }
-  if (s_scriptableSpatial[(int)param_1].markerCount == 0) {
+  if (s_scriptableSpatial[(int)localClientNum].markerCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1533,ASSERT_TYPE_ASSERT,"( spatial.markerCount ) > ( 0 )",
                        "%s > %s\n\t%i, %i");
   }
-  s_scriptableSpatial[(int)param_1].markerCount = s_scriptableSpatial[(int)param_1].markerCount - 1;
-  if (s_scriptableSpatial[(int)param_1].markerFreeList
-      [s_scriptableSpatial[(int)param_1].markerCount] != 0xffffffff) {
+  s_scriptableSpatial[(int)localClientNum].markerCount =
+       s_scriptableSpatial[(int)localClientNum].markerCount - 1;
+  if (s_scriptableSpatial[(int)localClientNum].markerFreeList
+      [s_scriptableSpatial[(int)localClientNum].markerCount] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1536,ASSERT_TYPE_ASSERT,
                        "( spatial.markerFreeList[spatial.markerCount] ) == ( ( SCRIPTABLE_INVALID_INSTANCE_INDEX ) )"
                        ,"%s == %s\n\t%i, %i");
   }
-  s_scriptableSpatial[(int)param_1].markerFreeList[s_scriptableSpatial[(int)param_1].markerCount] =
-       uVar1;
-  pSVar4 = s_scriptableSpatial[(int)param_1].markerList + uVar1;
-  bVar3 = pSVar4->field_0xa;
-  if (pSVar4->isActive) {
-    ScriptableCl_Spatial_ActiveList_Remove(param_1,uVar1);
-    ScriptableCl_Spatial_Shutdown(param_1,param_2);
-    bVar3 = pSVar4->field_0xa;
+  s_scriptableSpatial[(int)localClientNum].markerFreeList
+  [s_scriptableSpatial[(int)localClientNum].markerCount] = markerIndex;
+  pSVar3 = s_scriptableSpatial[(int)localClientNum].markerList + markerIndex;
+  bVar2 = pSVar3->field_0xa;
+  if (pSVar3->isActive) {
+    ScriptableCl_Spatial_ActiveList_Remove(localClientNum,markerIndex);
+    ScriptableCl_Spatial_Shutdown(localClientNum,scriptableIndex);
+    bVar2 = pSVar3->field_0xa;
   }
-  if ((bVar3 & 3) != 0) {
+  if ((bVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x153f,ASSERT_TYPE_ASSERT,"(!marker.isActive && !marker.isLocal)","%s");
   }
-  ScriptableCl_Spatial_MarkerUnLinkFromTree(param_1,uVar1);
-  ScriptableCl_Spatial_VerifyMarkerNotLinked(param_1,uVar1);
-  pSVar4->scriptableIndex = 0xffffffff;
-  s_scriptableSpatial[(int)param_1].scriptableToMarker[param_2] = 0xffffffff;
+  ScriptableCl_Spatial_MarkerUnLinkFromTree(localClientNum,markerIndex);
+  ScriptableCl_Spatial_VerifyMarkerNotLinked(localClientNum,markerIndex);
+  pSVar3->scriptableIndex = 0xffffffff;
+  s_scriptableSpatial[(int)localClientNum].scriptableToMarker[scriptableIndex] = 0xffffffff;
   return;
 }
 
@@ -11657,35 +11781,35 @@ void __cdecl ScriptableCl_Spatial_MarkerFree(LocalClientNum_t param_1,uint param
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Spatial_UpdateOrigin(LocalClientNum_t param_1,uint param_2)
+void __cdecl ScriptableCl_Spatial_UpdateOrigin(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
-  uint uVar1;
-  SpatialPartition_Population_Tree *pSVar2;
-  ScriptableSpatialMarker *pSVar3;
-  ExtentBounds *pEVar4;
-  bool bVar5;
-  ushort uVar6;
-  longlong lVar7;
-  vec3_t *pvVar8;
+  uint markerIndex;
+  SpatialPartition_Population_Tree *pSVar1;
+  ScriptableSpatialMarker *pSVar2;
+  ExtentBounds *pEVar3;
+  bool bVar4;
+  ushort uVar5;
+  longlong lVar6;
+  vec3_t *pvVar7;
   vec3_t local_50 [2];
   vec3_t local_38;
   
-  bVar5 = ScriptableCl_GetInstanceInUse(param_1,param_2);
-  if (!bVar5) {
+  bVar4 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x154c,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  bVar5 = ScriptableCl_GetInstanceInUse(param_1,param_2);
-  if (!bVar5) {
+  bVar4 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1469,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  if (s_scriptableSpatial[(int)param_1].scriptableToMarker[param_2] == 0xffffffff) {
+  if (s_scriptableSpatial[(int)localClientNum].scriptableToMarker[scriptableIndex] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x154d,ASSERT_TYPE_ASSERT,
@@ -11696,28 +11820,28 @@ void __cdecl ScriptableCl_Spatial_UpdateOrigin(LocalClientNum_t param_1,uint par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x154f,ASSERT_TYPE_ASSERT,"(cm.mapEnts)","%s");
   }
-  pSVar2 = ((cm.mapEnts)->scriptableMapEnts).spatialPopulationTree;
-  if (pSVar2 == (SpatialPartition_Population_Tree *)0x0) {
+  pSVar1 = ((cm.mapEnts)->scriptableMapEnts).spatialPopulationTree;
+  if (pSVar1 == (SpatialPartition_Population_Tree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1551,ASSERT_TYPE_ASSERT,"(spatialTree)","%s");
   }
-  uVar1 = s_scriptableSpatial[(int)param_1].scriptableToMarker[param_2];
-  if (s_scriptableSpatial[(int)param_1].markerMax <= uVar1) {
+  markerIndex = s_scriptableSpatial[(int)localClientNum].scriptableToMarker[scriptableIndex];
+  if (s_scriptableSpatial[(int)localClientNum].markerMax <= markerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1556,ASSERT_TYPE_ASSERT,
                        "(unsigned)( markerIndex ) < (unsigned)( spatial.markerMax )",
                        "markerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
   }
-  pSVar3 = s_scriptableSpatial[(int)param_1].markerList;
-  if (pSVar3[uVar1].scriptableIndex != param_2) {
+  pSVar2 = s_scriptableSpatial[(int)localClientNum].markerList;
+  if (pSVar2[markerIndex].scriptableIndex != scriptableIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x1559,ASSERT_TYPE_ASSERT,"(marker.scriptableIndex == scriptableIndex)","%s")
     ;
   }
-  if (pSVar2->partitionCount <= (uint)pSVar3[uVar1].partition) {
+  if (pSVar1->partitionCount <= (uint)pSVar2[markerIndex].partition) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x155a,ASSERT_TYPE_ASSERT,
@@ -11725,28 +11849,29 @@ void __cdecl ScriptableCl_Spatial_UpdateOrigin(LocalClientNum_t param_1,uint par
                        "marker.partition doesn\'t index spatialTree->partitionCount\n\t%i not in [0, %i)"
                       );
   }
-  ScriptableCl_GetInstanceOrigin(param_1,pSVar3[uVar1].scriptableIndex,local_50);
-  uVar6 = pSVar3[uVar1].partition;
-  pEVar4 = pSVar2->extents;
-  if (((((float)local_50[0]._0_4_ < pEVar4[uVar6].mins.v[0]) ||
-       ((float)local_50[0]._4_4_ < pEVar4[uVar6].mins.v[1])) ||
-      (pEVar4[uVar6].maxs.v[0] < (float)local_50[0]._0_4_)) ||
-     (pEVar4[uVar6].maxs.v[1] < (float)local_50[0]._4_4_)) {
+  ScriptableCl_GetInstanceOrigin(localClientNum,pSVar2[markerIndex].scriptableIndex,local_50);
+  uVar5 = pSVar2[markerIndex].partition;
+  pEVar3 = pSVar1->extents;
+  if (((((float)local_50[0]._0_4_ < pEVar3[uVar5].mins.v[0]) ||
+       ((float)local_50[0]._4_4_ < pEVar3[uVar5].mins.v[1])) ||
+      (pEVar3[uVar5].maxs.v[0] < (float)local_50[0]._0_4_)) ||
+     (pEVar3[uVar5].maxs.v[1] < (float)local_50[0]._4_4_)) {
     local_38.v[2] = (float)local_50[0]._8_4_;
-    uVar6 = ScriptableCl_Spatial_GetPartitionIndex(&local_38);
-    if (pSVar3[uVar1].partition != uVar6) {
-      bVar5 = CG_EntityWorkers_TryAddScriptableSpatialUpdate
-                        (param_1,pSVar3[uVar1].scriptableIndex,uVar1,(uint)uVar6);
-      if (!bVar5) {
+    uVar5 = ScriptableCl_Spatial_GetPartitionIndex(&local_38);
+    if (pSVar2[markerIndex].partition != uVar5) {
+      bVar4 = CG_EntityWorkers_TryAddScriptableSpatialUpdate
+                        (localClientNum,pSVar2[markerIndex].scriptableIndex,markerIndex,(uint)uVar5)
+      ;
+      if (!bVar4) {
         ScriptableCl_Spatial_UpdateMarkerPartition
-                  (param_1,pSVar3[uVar1].scriptableIndex,uVar1,(uint)uVar6);
+                  (localClientNum,pSVar2[markerIndex].scriptableIndex,markerIndex,(uint)uVar5);
       }
     }
   }
-  pvVar8 = local_50;
-  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-    *(undefined1 *)pvVar8 = 0;
-    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+  pvVar7 = local_50;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar7 = 0;
+    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
   }
   return;
 }
@@ -11775,7 +11900,7 @@ void __cdecl ScriptableCl_Spatial_UpdateOrigin(LocalClientNum_t param_1,uint par
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl ScriptableCl_SpatialInitForClient(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_SpatialInitForClient(LocalClientNum_t localClientNum)
 
 {
   uint **ppuVar1;
@@ -11795,66 +11920,66 @@ void __cdecl ScriptableCl_SpatialInitForClient(LocalClientNum_t param_1)
   
   pMVar5 = cm.mapEnts;
   uVar13 = 0;
-  s_scriptableSpatial[(int)param_1].activeCount = 0;
-  s_scriptableSpatial[(int)param_1].markerCount = 0;
-  s_scriptableSpatial[(int)param_1].markerMax = 0;
-  s_scriptableSpatial[(int)param_1].markerBitFieldWorldCount = 0;
+  s_scriptableSpatial[(int)localClientNum].activeCount = 0;
+  s_scriptableSpatial[(int)localClientNum].markerCount = 0;
+  s_scriptableSpatial[(int)localClientNum].markerMax = 0;
+  s_scriptableSpatial[(int)localClientNum].markerBitFieldWorldCount = 0;
   pSVar3 = (pMVar5->scriptableMapEnts).spatialPopulationTree;
   if (pSVar3 != (SpatialPartition_Population_Tree *)0x0) {
     ScriptableCommon_AssertCountsInitialized();
     uVar12 = uVar13;
     if (g_scriptableWorldCounts.totalInstanceCount != 0) {
       do {
-        bVar6 = ScriptableCl_Spatial_Required(param_1,(uint)uVar12);
+        bVar6 = ScriptableCl_Spatial_Required(localClientNum,(uint)uVar12);
         if (bVar6) {
-          s_scriptableSpatial[(int)param_1].markerMax =
-               s_scriptableSpatial[(int)param_1].markerMax + 1;
+          s_scriptableSpatial[(int)localClientNum].markerMax =
+               s_scriptableSpatial[(int)localClientNum].markerMax + 1;
         }
         uVar14 = (uint)uVar12 + 1;
         uVar12 = (ulonglong)uVar14;
         ScriptableCommon_AssertCountsInitialized();
       } while (uVar14 < g_scriptableWorldCounts.totalInstanceCount);
     }
-    uVar14 = s_scriptableSpatial[(int)param_1].markerMax;
+    uVar14 = s_scriptableSpatial[(int)localClientNum].markerMax;
     if (uVar14 == 0) {
-      s_scriptableSpatial[(int)param_1].markerFreeList = (uint *)0x0;
-      s_scriptableSpatial[(int)param_1].markerList = (ScriptableSpatialMarker *)0x0;
-      s_scriptableSpatial[(int)param_1].scriptableToMarker = (uint *)0x0;
-      s_scriptableSpatial[(int)param_1].markerBitField = (uint *)0x0;
+      s_scriptableSpatial[(int)localClientNum].markerFreeList = (uint *)0x0;
+      s_scriptableSpatial[(int)localClientNum].markerList = (ScriptableSpatialMarker *)0x0;
+      s_scriptableSpatial[(int)localClientNum].scriptableToMarker = (uint *)0x0;
+      s_scriptableSpatial[(int)localClientNum].markerBitField = (uint *)0x0;
     }
     else {
       uVar2 = pSVar3->partitionCount;
       puVar7 = Mem_HunkUser_AllocInternal
-                         (s_ScriptableClRuntimeHunk[(int)param_1],(ulonglong)uVar14 << 2,4,
+                         (s_ScriptableClRuntimeHunk[(int)localClientNum],(ulonglong)uVar14 << 2,4,
                           "ScriptableCl_SpatialInitForClient");
-      pHVar4 = s_ScriptableClRuntimeHunk[(int)param_1];
-      s_scriptableSpatial[(int)param_1].markerFreeList = puVar7;
+      pHVar4 = s_ScriptableClRuntimeHunk[(int)localClientNum];
+      s_scriptableSpatial[(int)localClientNum].markerFreeList = puVar7;
       pSVar8 = Mem_HunkUser_AllocInternal
                          (pHVar4,(ulonglong)(uVar14 * 0xc),4,"ScriptableCl_SpatialInitForClient");
-      s_scriptableSpatial[(int)param_1].markerList = pSVar8;
+      s_scriptableSpatial[(int)localClientNum].markerList = pSVar8;
       ScriptableCommon_AssertCountsInitialized();
       puVar7 = Mem_HunkUser_AllocInternal
-                         (s_ScriptableClRuntimeHunk[(int)param_1],
+                         (s_ScriptableClRuntimeHunk[(int)localClientNum],
                           (ulonglong)g_scriptableWorldCounts.totalInstanceCount << 2,4,
                           "ScriptableCl_SpatialInitForClient");
-      s_scriptableSpatial[(int)param_1].scriptableToMarker = puVar7;
-      ppuVar1 = &s_scriptableSpatial[(int)param_1].partitionToMarker;
+      s_scriptableSpatial[(int)localClientNum].scriptableToMarker = puVar7;
+      ppuVar1 = &s_scriptableSpatial[(int)localClientNum].partitionToMarker;
       puVar7 = Mem_HunkUser_AllocInternal
-                         (s_ScriptableClRuntimeHunk[(int)param_1],(ulonglong)uVar2 << 2,4,
+                         (s_ScriptableClRuntimeHunk[(int)localClientNum],(ulonglong)uVar2 << 2,4,
                           "ScriptableCl_SpatialInitForClient");
-      pHVar4 = s_ScriptableClRuntimeHunk[(int)param_1];
-      uVar11 = s_scriptableSpatial[(int)param_1].markerMax + 0x1f >> 5;
-      s_scriptableSpatial[(int)param_1].markerBitFieldWorldCount = uVar11;
+      pHVar4 = s_ScriptableClRuntimeHunk[(int)localClientNum];
+      uVar11 = s_scriptableSpatial[(int)localClientNum].markerMax + 0x1f >> 5;
+      s_scriptableSpatial[(int)localClientNum].markerBitFieldWorldCount = uVar11;
       *ppuVar1 = puVar7;
       puVar7 = Mem_HunkUser_AllocInternal
                          (pHVar4,(ulonglong)uVar11 << 2,8,"ScriptableCl_SpatialInitForClient");
-      s_scriptableSpatial[(int)param_1].markerBitField = puVar7;
+      s_scriptableSpatial[(int)localClientNum].markerBitField = puVar7;
       ScriptableCommon_AssertCountsInitialized();
       uVar12 = uVar13;
       if (g_scriptableWorldCounts.totalInstanceCount != 0) {
         do {
           uVar11 = (int)uVar12 + 1;
-          s_scriptableSpatial[(int)param_1].scriptableToMarker[uVar12] = 0xffffffff;
+          s_scriptableSpatial[(int)localClientNum].scriptableToMarker[uVar12] = 0xffffffff;
           ScriptableCommon_AssertCountsInitialized();
           uVar12 = (ulonglong)uVar11;
         } while (uVar11 < g_scriptableWorldCounts.totalInstanceCount);
@@ -11882,11 +12007,11 @@ void __cdecl ScriptableCl_SpatialInitForClient(LocalClientNum_t param_1)
         uVar12 = (ulonglong)uVar10;
         uVar11 = (uint)uVar10;
       }
-      memset(s_scriptableSpatial[(int)param_1].markerList,0,(ulonglong)(uVar14 * 0xc));
+      memset(s_scriptableSpatial[(int)localClientNum].markerList,0,(ulonglong)(uVar14 * 0xc));
       uVar12 = uVar13;
-      if (s_scriptableSpatial[(int)param_1].markerMax != 0) {
+      if (s_scriptableSpatial[(int)localClientNum].markerMax != 0) {
         do {
-          pSVar8 = s_scriptableSpatial[(int)param_1].markerList + uVar12;
+          pSVar8 = s_scriptableSpatial[(int)localClientNum].markerList + uVar12;
           pSVar8->scriptableIndex = 0xffffffff;
           pSVar8->next = 0xffffffff;
           if (pSVar8->partition != 0) {
@@ -11905,19 +12030,19 @@ void __cdecl ScriptableCl_SpatialInitForClient(LocalClientNum_t param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x15c7,ASSERT_TYPE_ASSERT,"(!marker.isLocal)","%s");
           }
-          s_scriptableSpatial[(int)param_1].markerFreeList[uVar12] = (uint)uVar12;
+          s_scriptableSpatial[(int)localClientNum].markerFreeList[uVar12] = (uint)uVar12;
           uVar14 = (uint)uVar12 + 1;
           uVar12 = (ulonglong)uVar14;
-        } while (uVar14 < s_scriptableSpatial[(int)param_1].markerMax);
+        } while (uVar14 < s_scriptableSpatial[(int)localClientNum].markerMax);
       }
     }
     ScriptableCommon_AssertCountsInitialized();
     if (g_scriptableWorldCounts.totalInstanceCount != 0) {
       do {
         uVar14 = (uint)uVar13;
-        bVar6 = ScriptableCl_Spatial_Required(param_1,uVar14);
-        if ((bVar6) && (bVar6 = ScriptableCl_GetInstanceInUse(param_1,uVar14), bVar6)) {
-          ScriptableCl_Spatial_MarkerAlloc(param_1,uVar14);
+        bVar6 = ScriptableCl_Spatial_Required(localClientNum,uVar14);
+        if ((bVar6) && (bVar6 = ScriptableCl_GetInstanceInUse(localClientNum,uVar14), bVar6)) {
+          ScriptableCl_Spatial_MarkerAlloc(localClientNum,uVar14);
         }
         uVar13 = (ulonglong)(uVar14 + 1);
         ScriptableCommon_AssertCountsInitialized();
@@ -11930,13 +12055,13 @@ void __cdecl ScriptableCl_SpatialInitForClient(LocalClientNum_t param_1)
 
 // 14149D6B0  ScriptableCl_Spatial_Sort  (scriptable/scriptable_client.cpp:5605)
 
-int __cdecl ScriptableCl_Spatial_Sort(void *param_1,void *param_2)
+int __cdecl ScriptableCl_Spatial_Sort(void *pe0,void *pe1)
 
 {
   int iVar1;
   
   iVar1 = 1;
-  if (*(float *)((longlong)param_1 + 4) < *(float *)((longlong)param_2 + 4)) {
+  if (*(float *)((longlong)pe0 + 4) < *(float *)((longlong)pe1 + 4)) {
     iVar1 = -1;
   }
   return iVar1;
@@ -11986,51 +12111,51 @@ int __cdecl ScriptableCl_Spatial_Sort(void *param_1,void *param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t localClientNum)
 
 {
   undefined1 *puVar1;
   ScriptableSpatial *_Base;
   ScriptableInstanceClientContext *pSVar2;
-  SpatialPartition_Population_Tree *pSVar3;
-  ScriptableSpatialMarker *pSVar4;
-  ExtentBounds *pEVar5;
-  float fVar6;
+  SpatialPartition_Population_Tree *tree;
+  ScriptableSpatialMarker *pSVar3;
+  ExtentBounds *pEVar4;
+  float fVar5;
+  undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
-  dvar_t *pdVar9;
-  bool bVar10;
-  uchar uVar11;
-  byte bVar12;
-  ushort uVar13;
-  uint uVar14;
-  uint uVar15;
-  int iVar16;
-  cg_t *pcVar17;
-  OmnvarDef *pOVar18;
-  OmnvarData *pOVar19;
-  BG_SpawnGroup_Loot_ItemDef *pBVar20;
-  ScriptableInstanceContextSecure *pSVar21;
-  char *pcVar22;
-  ulonglong uVar23;
-  ushort uVar24;
-  uint uVar25;
+  dvar_t *pdVar8;
+  bool bVar9;
+  uchar state;
+  byte bVar10;
+  ushort uVar11;
+  uint uVar12;
+  uint uVar13;
+  int iVar14;
+  cg_t *pcVar15;
+  OmnvarDef *pOVar16;
+  OmnvarData *pOVar17;
+  BG_SpawnGroup_Loot_ItemDef *lootItemDef;
+  ScriptableInstanceContextSecure *pSVar18;
+  char *pcVar19;
+  ulonglong uVar20;
+  ushort uVar21;
+  uint uVar22;
+  longlong lVar23;
+  uint *puVar24;
+  vec4_t *color;
+  undefined8 uVar25;
   longlong lVar26;
-  uint *puVar27;
-  vec4_t *pvVar28;
-  undefined8 uVar29;
-  longlong lVar30;
-  longlong lVar31;
+  longlong lVar27;
+  float fVar28;
+  float fVar29;
+  undefined1 auVar30 [16];
+  undefined1 auVar31 [64];
   float fVar32;
   float fVar33;
-  undefined1 auVar34 [16];
-  undefined1 auVar35 [64];
-  float fVar36;
-  float fVar37;
-  float fVar38;
-  undefined4 uVar39;
-  undefined4 uVar40;
-  undefined4 uVar41;
+  float fVar34;
+  undefined4 uVar35;
+  undefined4 uVar36;
+  undefined4 uVar37;
   undefined1 auStackY_3c8 [32];
   char local_378;
   uint local_374;
@@ -12047,10 +12172,10 @@ void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_3c8;
-  lVar30 = (longlong)(int)param_1;
-  bVar10 = Sys_IsMainThread();
-  pdVar9 = DCONST_DVARFLT_scriptable_spatialViewRadiusMax;
-  if (!bVar10) {
+  lVar26 = (longlong)(int)localClientNum;
+  bVar9 = Sys_IsMainThread();
+  pdVar8 = DCONST_DVARFLT_scriptable_spatialViewRadiusMax;
+  if (!bVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x161a,ASSERT_TYPE_ASSERT,"( Sys_IsMainThread() )",
@@ -12062,57 +12187,58 @@ void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_scriptable_spatialViewRadiusMax);
-  fVar32 = (pdVar9->current).value;
-  fVar38 = fVar32 * fVar32;
-  CL_GetViewPos(param_1,&local_360);
-  pcVar17 = CG_GetLocalClientGlobals(param_1);
-  uVar14 = 0xffffffff;
-  if (((pcVar17->predictedPlayerState).cursorHintClass == USE_CLASS_SCRIPTABLE) &&
-     (bVar10 = ScriptableCl_GetInstanceInUse
-                         (param_1,(pcVar17->predictedPlayerState).cursorHintEntIndex), bVar10)) {
-    uVar25 = (pcVar17->predictedPlayerState).cursorHintEntIndex;
-    bVar10 = ScriptableCl_IsLoot(param_1,uVar25);
-    uVar14 = 0xffffffff;
-    if (bVar10) {
-      uVar14 = uVar25;
+  fVar28 = (pdVar8->current).value;
+  fVar34 = fVar28 * fVar28;
+  CL_GetViewPos(localClientNum,&local_360);
+  pcVar15 = CG_GetLocalClientGlobals(localClientNum);
+  uVar12 = 0xffffffff;
+  if (((pcVar15->predictedPlayerState).cursorHintClass == USE_CLASS_SCRIPTABLE) &&
+     (bVar9 = ScriptableCl_GetInstanceInUse
+                        (localClientNum,(pcVar15->predictedPlayerState).cursorHintEntIndex), bVar9))
+  {
+    uVar22 = (pcVar15->predictedPlayerState).cursorHintEntIndex;
+    bVar9 = ScriptableCl_IsLoot(localClientNum,uVar22);
+    uVar12 = 0xffffffff;
+    if (bVar9) {
+      uVar12 = uVar22;
     }
   }
-  local_340._0_8_ = lVar30;
-  ScriptableCl_UpdateLootPingFX(param_1,uVar14,s_scriptableClLootTable[lVar30]);
+  local_340._0_8_ = lVar26;
+  ScriptableCl_UpdateLootPingFX(localClientNum,uVar12,s_scriptableClLootTable[lVar26]);
   local_378 = '\0';
-  uVar14 = BG_Omnvar_GetIndexByName("scriptable_loot_hide");
-  if (uVar14 != 0xffffffff) {
-    pOVar18 = BG_Omnvar_GetDef(uVar14);
-    pOVar19 = CG_Omnvar_GetData(param_1,uVar14);
-    if (pOVar18 == (OmnvarDef *)0x0) {
+  uVar12 = BG_Omnvar_GetIndexByName("scriptable_loot_hide");
+  if (uVar12 != 0xffffffff) {
+    pOVar16 = BG_Omnvar_GetDef(uVar12);
+    pOVar17 = CG_Omnvar_GetData(localClientNum,uVar12);
+    if (pOVar16 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe0,
                          ASSERT_TYPE_ASSERT,"(def)","%s");
     }
-    if (pOVar19 == (OmnvarData *)0x0) {
+    if (pOVar17 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe1,
                          ASSERT_TYPE_ASSERT,"(data)","%s");
     }
-    if (pOVar18->type != OMNVAR_TYPE_BOOL) {
+    if (pOVar16->type != OMNVAR_TYPE_BOOL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe2,
                          ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_BOOL)","%s");
     }
-    local_378 = (pOVar19->current).enabled;
+    local_378 = (pOVar17->current).enabled;
     if (s_scriptableCl_lootHidden != (bool)local_378) {
       s_scriptableCl_lootHidden = (bool)local_378;
       ScriptableCommon_AssertCountsInitialized();
-      uVar23 = (ulonglong)g_scriptableWorldCounts.runtimeInstanceCount;
-      uVar14 = s_scriptableClLootCount[lVar30] + g_scriptableWorldCounts.runtimeInstanceCount;
-      if (g_scriptableWorldCounts.runtimeInstanceCount < uVar14) {
-        lVar26 = uVar23 * 0x98;
+      uVar20 = (ulonglong)g_scriptableWorldCounts.runtimeInstanceCount;
+      uVar12 = s_scriptableClLootCount[lVar26] + g_scriptableWorldCounts.runtimeInstanceCount;
+      if (g_scriptableWorldCounts.runtimeInstanceCount < uVar12) {
+        lVar23 = uVar20 * 0x98;
         do {
-          bVar10 = ScriptableCl_ObjectiveAddSafe(param_1);
-          if (!bVar10) break;
+          bVar9 = ScriptableCl_ObjectiveAddSafe(localClientNum);
+          if (!bVar9) break;
           ScriptableCommon_AssertCountsInitialized();
-          uVar25 = (uint)uVar23;
-          if (g_scriptableWorldCounts.totalInstanceCount <= uVar25) {
+          uVar22 = (uint)uVar20;
+          if (g_scriptableWorldCounts.totalInstanceCount <= uVar22) {
             ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -12122,7 +12248,7 @@ void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
                                "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                               );
           }
-          if (LOCAL_CLIENT_1 < param_1) {
+          if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                                ,0x72,ASSERT_TYPE_ASSERT,
@@ -12131,88 +12257,91 @@ void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
                                "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                               );
           }
-          if (g_scriptableCl_instanceContexts[lVar30] == (ScriptableInstanceClientContext *)0x0) {
+          if (g_scriptableCl_instanceContexts[lVar26] == (ScriptableInstanceClientContext *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                                ,0x73,ASSERT_TYPE_ASSERT,
                                "(g_scriptableCl_instanceContexts[localClientNum])","%s");
           }
-          pSVar2 = g_scriptableCl_instanceContexts[lVar30];
-          pBVar20 = ScriptableCl_GetLootItemDefByScriptableDef
-                              (param_1,*(ScriptableDef **)
-                                        ((pSVar2->commonContext).padding + lVar26 + -0x61));
-          if ((pBVar20 != (BG_SpawnGroup_Loot_ItemDef *)0x0) && ((pBVar20->objective).icon != 0)) {
-            uVar15 = ScriptableCl_GetScriptableInstanceFirstPartWorldIndex(param_1,uVar25);
-            uVar11 = ScriptableCl_GetScriptableInstanceFirstPartWorldState(param_1,uVar25,uVar15);
+          pSVar2 = g_scriptableCl_instanceContexts[lVar26];
+          lootItemDef = ScriptableCl_GetLootItemDefByScriptableDef
+                                  (localClientNum,
+                                   *(ScriptableDef **)
+                                    ((pSVar2->commonContext).padding + lVar23 + -0x61));
+          if ((lootItemDef != (BG_SpawnGroup_Loot_ItemDef *)0x0) &&
+             ((lootItemDef->objective).icon != 0)) {
+            uVar13 = ScriptableCl_GetScriptableInstanceFirstPartWorldIndex(localClientNum,uVar22);
+            state = ScriptableCl_GetScriptableInstanceFirstPartWorldState
+                              (localClientNum,uVar22,uVar13);
             ScriptableCl_ProcessChangedServerStateLootObjective
-                      (param_1,uVar25,
-                       *(ScriptableDef **)((pSVar2->commonContext).padding + lVar26 + -0x61),pBVar20
-                       ,uVar11);
+                      (localClientNum,uVar22,
+                       *(ScriptableDef **)((pSVar2->commonContext).padding + lVar23 + -0x61),
+                       lootItemDef,state);
           }
-          uVar23 = (ulonglong)(uVar25 + 1);
-          lVar26 = lVar26 + 0x98;
-        } while (uVar25 + 1 < uVar14);
+          uVar20 = (ulonglong)(uVar22 + 1);
+          lVar23 = lVar23 + 0x98;
+        } while (uVar22 + 1 < uVar12);
       }
     }
   }
   Sys_ProfBeginNamedEvent(0xff008008,"ScriptableCl_Spatial_Update");
-  pSVar3 = ((cm.mapEnts)->scriptableMapEnts).spatialPopulationTree;
-  uVar39 = local_360.v[1];
-  uVar40 = local_360.v[0];
-  uVar41 = local_360.v[2];
-  if (pSVar3 != (SpatialPartition_Population_Tree *)0x0) {
-    lVar26 = lVar30 * 0x3040;
-    auVar8 = vunpcklps_avx(ZEXT416((uint)local_360.v[0]),ZEXT416((uint)local_360.v[1]));
+  tree = ((cm.mapEnts)->scriptableMapEnts).spatialPopulationTree;
+  uVar35 = local_360.v[1];
+  uVar36 = local_360.v[0];
+  uVar37 = local_360.v[2];
+  if (tree != (SpatialPartition_Population_Tree *)0x0) {
+    lVar23 = lVar26 * 0x3040;
+    auVar7 = vunpcklps_avx(ZEXT416((uint)local_360.v[0]),ZEXT416((uint)local_360.v[1]));
     local_2f8.m_tree = (SpatialPartition_Population_Tree *)0x0;
     local_2f8.m_curPartition = 0;
     local_2f8.m_stackDepth = 0;
-    _Base = s_scriptableSpatial + lVar30;
+    _Base = s_scriptableSpatial + lVar26;
     local_310.v[2] = local_360.v[2];
-    local_310._0_8_ = auVar8._0_8_;
+    local_310._0_8_ = auVar7._0_8_;
     local_360._0_8_ = local_310._0_8_;
-    local_304 = fVar32;
-    local_300 = fVar32;
-    local_2fc = fVar32;
+    local_304 = fVar28;
+    local_300 = fVar28;
+    local_2fc = fVar28;
     SpatialPartition_Population_Tree_AABBPartitionIterator::Init
-              (&local_2f8,pSVar3,(Bounds *)&local_310._s_1);
-    puVar27 = s_scriptableSpatial[lVar30].markerBitField;
-    uVar29 = local_330._8_8_;
-    auVar8._8_8_ = 0;
-    auVar8._0_8_ = local_330._8_8_;
-    local_330 = (vec4_t)(auVar8 << 0x40);
+              (&local_2f8,tree,(Bounds *)&local_310._s_1);
+    puVar24 = s_scriptableSpatial[lVar26].markerBitField;
+    uVar25 = local_330._8_8_;
+    auVar7._8_8_ = 0;
+    auVar7._0_8_ = local_330._8_8_;
+    local_330 = (vec4_t)(auVar7 << 0x40);
     local_374 = 0;
-    if (puVar27 != (uint *)0x0) {
-      local_374 = s_scriptableSpatial[lVar30].markerMax;
-      uVar14 = s_scriptableSpatial[lVar30].markerBitFieldWorldCount;
-      uVar23 = (ulonglong)uVar14;
-      local_330._0_8_ = puVar27;
-      local_330 = (vec4_t)CONCAT88(uVar29,local_330._0_8_);
-      if (local_374 + 0x1f >> 5 != uVar14) {
+    if (puVar24 != (uint *)0x0) {
+      local_374 = s_scriptableSpatial[lVar26].markerMax;
+      uVar12 = s_scriptableSpatial[lVar26].markerBitFieldWorldCount;
+      uVar20 = (ulonglong)uVar12;
+      local_330._0_8_ = puVar24;
+      local_330 = (vec4_t)CONCAT88(uVar25,local_330._0_8_);
+      if (local_374 + 0x1f >> 5 != uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x4c4,
                            ASSERT_TYPE_ASSERT,
                            "( calculateWordCount( newBitCount ) ) == ( newWordCount )",
                            "%s == %s\n\t%i, %i");
       }
-      if (uVar14 != 0) {
-        for (; uVar23 != 0; uVar23 = uVar23 - 1) {
-          *puVar27 = 0;
-          puVar27 = puVar27 + 1;
+      if (uVar12 != 0) {
+        for (; uVar20 != 0; uVar20 = uVar20 - 1) {
+          *puVar24 = 0;
+          puVar24 = puVar24 + 1;
         }
       }
     }
-    s_scriptableSpatial[lVar30].localCount = 0;
-    bVar10 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(&local_2f8);
-    if (bVar10) {
+    s_scriptableSpatial[lVar26].localCount = 0;
+    bVar9 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(&local_2f8);
+    if (bVar9) {
       do {
-        if (0x3ff < s_scriptableSpatial[lVar30].localCount) break;
-        uVar14 = local_2f8.m_curPartition;
-        if (0xffff < uVar14) {
+        if (0x3ff < s_scriptableSpatial[lVar26].localCount) break;
+        uVar12 = local_2f8.m_curPartition;
+        if (0xffff < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        if (pSVar3->partitionCount <= (uint)(ushort)local_2f8.m_curPartition) {
+        if (tree->partitionCount <= (uint)(ushort)local_2f8.m_curPartition) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x167d,ASSERT_TYPE_ASSERT,
@@ -12221,54 +12350,54 @@ void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
                              "partitionIndex doesn\'t index spatialTree->partitionCount\n\t%i not in [0, %i)"
                             );
         }
-        uVar14 = s_scriptableSpatial[lVar30].partitionToMarker[local_2f8._32_8_ & 0xffff];
-        while ((uVar14 != 0xffffffff && (s_scriptableSpatial[lVar30].localCount < 0x400))) {
-          if (s_scriptableSpatial[lVar30].markerMax <= uVar14) {
+        uVar12 = s_scriptableSpatial[lVar26].partitionToMarker[local_2f8._32_8_ & 0xffff];
+        while ((uVar12 != 0xffffffff && (s_scriptableSpatial[lVar26].localCount < 0x400))) {
+          if (s_scriptableSpatial[lVar26].markerMax <= uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x1683,ASSERT_TYPE_ASSERT,
                                "(unsigned)( markerIndex ) < (unsigned)( spatial.markerMax )",
                                "markerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
           }
-          pSVar4 = s_scriptableSpatial[lVar30].markerList;
-          if (pSVar4[uVar14].scriptableIndex == 0xffffffff) {
+          pSVar3 = s_scriptableSpatial[lVar26].markerList;
+          if (pSVar3[uVar12].scriptableIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x1686,ASSERT_TYPE_ASSERT,
                                "(marker.scriptableIndex != SCRIPTABLE_INVALID_INSTANCE_INDEX)","%s")
             ;
           }
-          if (pSVar4[uVar14].isLocal) {
+          if (pSVar3[uVar12].isLocal) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x1687,ASSERT_TYPE_ASSERT,"(!marker.isLocal)","%s");
           }
-          bVar10 = ScriptableCl_GetInstanceInUse(param_1,pSVar4[uVar14].scriptableIndex);
-          if (!bVar10) {
+          bVar9 = ScriptableCl_GetInstanceInUse(localClientNum,pSVar3[uVar12].scriptableIndex);
+          if (!bVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x1688,ASSERT_TYPE_ASSERT,
                                "(ScriptableCl_GetInstanceInUse( localClientNum, marker.scriptableIndex ))"
                                ,"%s");
           }
-          if (local_374 <= uVar14) {
+          if (local_374 <= uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          local_320._0_8_ = ZEXT48(uVar14 >> 5);
-          uVar25 = 0x80000000 >> ((byte)uVar14 & 0x1f);
-          if ((*(uint *)(local_330._0_8_ + local_320._0_8_ * 4) & uVar25) != 0) {
+          local_320._0_8_ = ZEXT48(uVar12 >> 5);
+          uVar22 = 0x80000000 >> ((byte)uVar12 & 0x1f);
+          if ((*(uint *)(local_330._0_8_ + local_320._0_8_ * 4) & uVar22) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x168b,ASSERT_TYPE_ASSERT,
                                "( !localMarkersAdded.testBit( markerIndex ) )",
                                "Found duplicate marker in spatial tree (Marker %d, Partition %d)");
           }
-          uVar15 = pSVar4[uVar14].scriptableIndex;
+          uVar13 = pSVar3[uVar12].scriptableIndex;
           ScriptableCommon_AssertCountsInitialized();
-          if (g_scriptableWorldCounts.totalInstanceCount <= uVar15) {
+          if (g_scriptableWorldCounts.totalInstanceCount <= uVar13) {
             ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
@@ -12278,17 +12407,17 @@ void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
                                "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                               );
           }
-          pSVar21 = ScriptableCl_GetInstanceCommonContext(param_1,uVar15);
-          if (pSVar21->def == (ScriptableDef *)0x0) {
-            bVar12 = 0;
+          pSVar18 = ScriptableCl_GetInstanceCommonContext(localClientNum,uVar13);
+          if (pSVar18->def == (ScriptableDef *)0x0) {
+            bVar10 = 0;
           }
           else {
-            bVar12 = (byte)((uint)pSVar21->def->flags >> 0x11) & 1;
+            bVar10 = (byte)((uint)pSVar18->def->flags >> 0x11) & 1;
           }
-          if ((local_378 == '\0') || (bVar12 == 0)) {
-            uVar15 = pSVar4[uVar14].scriptableIndex;
+          if ((local_378 == '\0') || (bVar10 == 0)) {
+            uVar13 = pSVar3[uVar12].scriptableIndex;
             ScriptableCommon_AssertCountsInitialized();
-            if (g_scriptableWorldCounts.totalInstanceCount <= uVar15) {
+            if (g_scriptableWorldCounts.totalInstanceCount <= uVar13) {
               ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -12298,7 +12427,7 @@ void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
                                  "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                                 );
             }
-            if (LOCAL_CLIENT_1 < param_1) {
+            if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                                  ,0x72,ASSERT_TYPE_ASSERT,
@@ -12307,20 +12436,20 @@ void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
                                  "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                                 );
             }
-            if (g_scriptableCl_instanceContexts[lVar30] == (ScriptableInstanceClientContext *)0x0) {
+            if (g_scriptableCl_instanceContexts[lVar26] == (ScriptableInstanceClientContext *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                                  ,0x73,ASSERT_TYPE_ASSERT,
                                  "(g_scriptableCl_instanceContexts[localClientNum])","%s");
             }
             ScriptableInstanceContextSecure::GetOrigin
-                      (&g_scriptableCl_instanceContexts[lVar30][uVar15].commonContext,
-                       pSVar4[uVar14].scriptableIndex,&local_350);
-            fVar32 = ((float)uVar39 - local_350.v[1]) * ((float)uVar39 - local_350.v[1]) +
-                     ((float)uVar40 - local_350.v[0]) * ((float)uVar40 - local_350.v[0]) +
-                     ((float)uVar41 - local_350.v[2]) * ((float)uVar41 - local_350.v[2]);
-            if (fVar32 <= fVar38) {
-              if (0x3ff < s_scriptableSpatial[lVar30].localCount) {
+                      (&g_scriptableCl_instanceContexts[lVar26][uVar13].commonContext,
+                       pSVar3[uVar12].scriptableIndex,&local_350);
+            fVar28 = ((float)uVar35 - local_350.v[1]) * ((float)uVar35 - local_350.v[1]) +
+                     ((float)uVar36 - local_350.v[0]) * ((float)uVar36 - local_350.v[0]) +
+                     ((float)uVar37 - local_350.v[2]) * ((float)uVar37 - local_350.v[2]);
+            if (fVar28 <= fVar34) {
+              if (0x3ff < s_scriptableSpatial[lVar26].localCount) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                    ,0x16a6,ASSERT_TYPE_ASSERT,
@@ -12328,269 +12457,269 @@ void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
                                    "spatial.localCount doesn\'t index SCRIPTABLE_SPATIAL_LOCAL_MAX\n\t%i not in [0, %i)"
                                   );
               }
-              _Base->localList[s_scriptableSpatial[lVar30].localCount].markerIndex = uVar14;
-              *(float *)(lVar26 + 0x14d77c984 +
-                        (ulonglong)s_scriptableSpatial[lVar30].localCount * 8) = fVar32;
-              s_scriptableSpatial[lVar30].localCount = s_scriptableSpatial[lVar30].localCount + 1;
-              if (local_374 <= uVar14) {
+              _Base->localList[s_scriptableSpatial[lVar26].localCount].markerIndex = uVar12;
+              *(float *)(lVar23 + 0x14d77c984 +
+                        (ulonglong)s_scriptableSpatial[lVar26].localCount * 8) = fVar28;
+              s_scriptableSpatial[lVar26].localCount = s_scriptableSpatial[lVar26].localCount + 1;
+              if (local_374 <= uVar12) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "%s < %s\n\t%u, %u");
               }
-              puVar27 = (uint *)(local_330._0_8_ + local_320._0_8_ * 4);
-              *puVar27 = *puVar27 | uVar25;
+              puVar24 = (uint *)(local_330._0_8_ + local_320._0_8_ * 4);
+              *puVar24 = *puVar24 | uVar22;
             }
           }
-          uVar14 = pSVar4[uVar14].next;
+          uVar12 = pSVar3[uVar12].next;
         }
-        bVar10 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(&local_2f8);
-      } while (bVar10);
+        bVar9 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(&local_2f8);
+      } while (bVar9);
     }
-    uVar23 = 0;
-    uVar14 = s_scriptableSpatial[lVar30].localCount;
-    if (0x100 < uVar14) {
-      qsort(_Base,(ulonglong)uVar14,8,ScriptableCl_Spatial_Sort);
-      uVar14 = 0x100;
-      s_scriptableSpatial[lVar30].localCount = 0x100;
+    uVar20 = 0;
+    uVar12 = s_scriptableSpatial[lVar26].localCount;
+    if (0x100 < uVar12) {
+      qsort(_Base,(ulonglong)uVar12,8,ScriptableCl_Spatial_Sort);
+      uVar12 = 0x100;
+      s_scriptableSpatial[lVar26].localCount = 0x100;
     }
-    uVar25 = 0;
-    if (uVar14 != 0) {
+    uVar22 = 0;
+    if (uVar12 != 0) {
       do {
-        uVar14 = _Base->localList[uVar23].markerIndex;
-        if (s_scriptableSpatial[lVar30].markerMax <= uVar14) {
+        uVar12 = _Base->localList[uVar20].markerIndex;
+        if (s_scriptableSpatial[lVar26].markerMax <= uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x16c6,ASSERT_TYPE_ASSERT,
                              "(unsigned)( markerIndex ) < (unsigned)( spatial.markerMax )",
                              "markerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
         }
-        if (s_scriptableSpatial[lVar30].markerList[uVar14].isLocal) {
+        if (s_scriptableSpatial[lVar26].markerList[uVar12].isLocal) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x16c8,ASSERT_TYPE_ASSERT,"(!marker.isLocal)","%s");
         }
-        s_scriptableSpatial[lVar30].markerList[uVar14].isLocal = true;
-        uVar14 = (int)uVar23 + 1;
-        uVar23 = (ulonglong)uVar14;
-        uVar25 = s_scriptableSpatial[lVar30].localCount;
-      } while (uVar14 < uVar25);
+        s_scriptableSpatial[lVar26].markerList[uVar12].isLocal = true;
+        uVar12 = (int)uVar20 + 1;
+        uVar20 = (ulonglong)uVar12;
+        uVar22 = s_scriptableSpatial[lVar26].localCount;
+      } while (uVar12 < uVar22);
     }
-    uVar14 = s_scriptableSpatial[lVar30].activeCount - 1;
-    if (-1 < (int)uVar14) {
-      puVar27 = (uint *)(lVar26 + 0x14d77e984 + (longlong)(int)uVar14 * 4);
+    uVar12 = s_scriptableSpatial[lVar26].activeCount - 1;
+    if (-1 < (int)uVar12) {
+      puVar24 = (uint *)(lVar23 + 0x14d77e984 + (longlong)(int)uVar12 * 4);
       do {
-        uVar25 = *puVar27;
-        if (s_scriptableSpatial[lVar30].markerMax <= uVar25) {
+        uVar22 = *puVar24;
+        if (s_scriptableSpatial[lVar26].markerMax <= uVar22) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x16d6,ASSERT_TYPE_ASSERT,
                              "(unsigned)( markerIndex ) < (unsigned)( spatial.markerMax )",
                              "markerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
         }
-        pSVar4 = s_scriptableSpatial[lVar30].markerList;
-        if (!pSVar4[uVar25].isActive) {
+        pSVar3 = s_scriptableSpatial[lVar26].markerList;
+        if (!pSVar3[uVar22].isActive) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x16d8,ASSERT_TYPE_ASSERT,"(marker.isActive)","%s");
         }
-        bVar10 = ScriptableCl_GetInstanceInUse(param_1,pSVar4[uVar25].scriptableIndex);
-        if (!bVar10) {
+        bVar9 = ScriptableCl_GetInstanceInUse(localClientNum,pSVar3[uVar22].scriptableIndex);
+        if (!bVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x16d9,ASSERT_TYPE_ASSERT,
                              "(ScriptableCl_GetInstanceInUse( localClientNum, marker.scriptableIndex ))"
                              ,"%s");
         }
-        if (!pSVar4[uVar25].isLocal) {
-          ScriptableCl_Spatial_ActiveList_RemoveIndex(param_1,uVar25,uVar14);
-          ScriptableCl_Spatial_Shutdown(param_1,pSVar4[uVar25].scriptableIndex);
+        if (!pSVar3[uVar22].isLocal) {
+          ScriptableCl_Spatial_ActiveList_RemoveIndex(localClientNum,uVar22,uVar12);
+          ScriptableCl_Spatial_Shutdown(localClientNum,pSVar3[uVar22].scriptableIndex);
         }
-        puVar27 = puVar27 + -1;
-        uVar14 = uVar14 - 1;
-      } while (-1 < (int)uVar14);
-      uVar25 = s_scriptableSpatial[lVar30].localCount;
+        puVar24 = puVar24 + -1;
+        uVar12 = uVar12 - 1;
+      } while (-1 < (int)uVar12);
+      uVar22 = s_scriptableSpatial[lVar26].localCount;
     }
-    uVar23 = 0;
-    if (uVar25 != 0) {
+    uVar20 = 0;
+    if (uVar22 != 0) {
       do {
-        uVar14 = _Base->localList[uVar23].markerIndex;
-        if (s_scriptableSpatial[lVar30].markerMax <= uVar14) {
+        uVar12 = _Base->localList[uVar20].markerIndex;
+        if (s_scriptableSpatial[lVar26].markerMax <= uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x16ec,ASSERT_TYPE_ASSERT,
                              "(unsigned)( markerIndex ) < (unsigned)( spatial.markerMax )",
                              "markerIndex doesn\'t index spatial.markerMax\n\t%i not in [0, %i)");
         }
-        pSVar4 = s_scriptableSpatial[lVar30].markerList;
-        if (!pSVar4[uVar14].isLocal) {
+        pSVar3 = s_scriptableSpatial[lVar26].markerList;
+        if (!pSVar3[uVar12].isLocal) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x16ee,ASSERT_TYPE_ASSERT,"(marker.isLocal)","%s");
         }
-        bVar10 = ScriptableCl_GetInstanceInUse(param_1,pSVar4[uVar14].scriptableIndex);
-        if (!bVar10) {
+        bVar9 = ScriptableCl_GetInstanceInUse(localClientNum,pSVar3[uVar12].scriptableIndex);
+        if (!bVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x16ef,ASSERT_TYPE_ASSERT,
                              "(ScriptableCl_GetInstanceInUse( localClientNum, marker.scriptableIndex ))"
                              ,"%s");
         }
-        bVar12 = pSVar4[uVar14].field_0xa;
-        if (!pSVar4[uVar14].isActive) {
-          if (0x3ff < s_scriptableSpatial[lVar30].activeCount) {
+        bVar10 = pSVar3[uVar12].field_0xa;
+        if (!pSVar3[uVar12].isActive) {
+          if (0x3ff < s_scriptableSpatial[lVar26].activeCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x14ca,ASSERT_TYPE_ASSERT,"(spatial.activeCount < ( 1024 ))","%s");
           }
-          *(uint *)(lVar26 + 0x14d77e984 + (ulonglong)s_scriptableSpatial[lVar30].activeCount * 4) =
-               uVar14;
-          s_scriptableSpatial[lVar30].activeCount = s_scriptableSpatial[lVar30].activeCount + 1;
-          s_scriptableSpatial[lVar30].markerList[uVar14].isActive = true;
-          uVar25 = pSVar4[uVar14].scriptableIndex;
-          iVar16 = ScriptableCl_IsLinked(param_1,uVar25);
-          if (iVar16 != 0) {
+          *(uint *)(lVar23 + 0x14d77e984 + (ulonglong)s_scriptableSpatial[lVar26].activeCount * 4) =
+               uVar12;
+          s_scriptableSpatial[lVar26].activeCount = s_scriptableSpatial[lVar26].activeCount + 1;
+          s_scriptableSpatial[lVar26].markerList[uVar12].isActive = true;
+          uVar22 = pSVar3[uVar12].scriptableIndex;
+          iVar14 = ScriptableCl_IsLinked(localClientNum,uVar22);
+          if (iVar14 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                                ,0x14a7,ASSERT_TYPE_ASSERT,
                                "(!ScriptableCl_IsActive( localClientNum, scriptableIndex ))","%s");
           }
-          ScriptableCl_SpawnClientModelInstance(param_1,uVar25);
-          ScriptableCl_MarkClientUpdateRequired(param_1,uVar25,SCRIPTABLE_UPDATE_INIT);
-          bVar12 = pSVar4[uVar14].field_0xa;
+          ScriptableCl_SpawnClientModelInstance(localClientNum,uVar22);
+          ScriptableCl_MarkClientUpdateRequired(localClientNum,uVar22,SCRIPTABLE_UPDATE_INIT);
+          bVar10 = pSVar3[uVar12].field_0xa;
         }
-        uVar25 = (int)uVar23 + 1;
-        uVar23 = (ulonglong)uVar25;
-        pSVar4[uVar14].field_0xa = bVar12 & 0xfe;
-      } while (uVar25 < s_scriptableSpatial[lVar30].localCount);
+        uVar22 = (int)uVar20 + 1;
+        uVar20 = (ulonglong)uVar22;
+        pSVar3[uVar12].field_0xa = bVar10 & 0xfe;
+      } while (uVar22 < s_scriptableSpatial[lVar26].localCount);
     }
-    uVar23 = 0;
-    if (s_scriptableSpatial[lVar30].markerCount != 0) {
+    uVar20 = 0;
+    if (s_scriptableSpatial[lVar26].markerCount != 0) {
       do {
-        if (s_scriptableSpatial[lVar30].markerList[uVar23].isLocal) {
+        if (s_scriptableSpatial[lVar26].markerList[uVar20].isLocal) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x1702,ASSERT_TYPE_ASSERT,"( ( !marker.isLocal ) )",
                              "( markerIndex ) = %i");
         }
-        uVar14 = (int)uVar23 + 1;
-        uVar23 = (ulonglong)uVar14;
-      } while (uVar14 < s_scriptableSpatial[lVar30].markerCount);
+        uVar12 = (int)uVar20 + 1;
+        uVar20 = (ulonglong)uVar12;
+      } while (uVar12 < s_scriptableSpatial[lVar26].markerCount);
     }
   }
-  lVar30 = (longlong)(int)param_1;
-  uVar23 = 0;
+  lVar26 = (longlong)(int)localClientNum;
+  uVar20 = 0;
   Sys_ProfEndNamedEvent();
-  pdVar9 = DCONST_DVARBOOL_scriptable_debug_spatial_3d;
-  if (pSVar3 != (SpatialPartition_Population_Tree *)0x0) {
+  pdVar8 = DCONST_DVARBOOL_scriptable_debug_spatial_3d;
+  if (tree != (SpatialPartition_Population_Tree *)0x0) {
     if (DCONST_DVARBOOL_scriptable_debug_spatial_3d == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug_spatial_3d);
-    fVar37 = 2.0;
-    fVar32 = 0.25;
-    uVar29 = lVar30;
-    if (((pdVar9->current).enabled != false) && (s_scriptableSpatial[lVar30].markerMax != 0)) {
-      fVar36 = 30.0;
+    fVar33 = 2.0;
+    fVar28 = 0.25;
+    uVar25 = lVar26;
+    if (((pdVar8->current).enabled != false) && (s_scriptableSpatial[lVar26].markerMax != 0)) {
+      fVar32 = 30.0;
       do {
-        pSVar4 = s_scriptableSpatial[lVar30].markerList;
-        uVar14 = pSVar4[uVar23].scriptableIndex;
-        if (uVar14 != 0xffffffff) {
-          ScriptableCl_GetInstanceOrigin(param_1,uVar14,&local_360);
-          fVar33 = ((float)uVar39 - local_360.v[1]) * ((float)uVar39 - local_360.v[1]) +
-                   ((float)uVar40 - local_360.v[0]) * ((float)uVar40 - local_360.v[0]) +
-                   ((float)uVar41 - local_360.v[2]) * ((float)uVar41 - local_360.v[2]);
-          if (fVar33 <= fVar38 * fVar37) {
-            local_350.v[2] = local_360.v[2] + fVar36;
+        pSVar3 = s_scriptableSpatial[lVar26].markerList;
+        uVar12 = pSVar3[uVar20].scriptableIndex;
+        if (uVar12 != 0xffffffff) {
+          ScriptableCl_GetInstanceOrigin(localClientNum,uVar12,&local_360);
+          fVar29 = ((float)uVar35 - local_360.v[1]) * ((float)uVar35 - local_360.v[1]) +
+                   ((float)uVar36 - local_360.v[0]) * ((float)uVar36 - local_360.v[0]) +
+                   ((float)uVar37 - local_360.v[2]) * ((float)uVar37 - local_360.v[2]);
+          if (fVar29 <= fVar34 * fVar33) {
+            local_350.v[2] = local_360.v[2] + fVar32;
             local_350.v[0] = local_360.v[0];
             local_350.v[1] = local_360.v[1];
-            if (pSVar4[uVar23].isActive) {
-              pvVar28 = &colorGreen;
+            if (pSVar3[uVar20].isActive) {
+              color = &colorGreen;
             }
             else {
-              pvVar28 = &colorRed;
-              if (fVar38 <= fVar33) {
-                pvVar28 = &colorWhite;
+              color = &colorRed;
+              if (fVar34 <= fVar29) {
+                color = &colorWhite;
               }
             }
-            CG_DebugLine(&local_360,&local_350,pvVar28,0,0);
-            if (fVar33 < fVar38) {
-              pcVar22 = va("%d");
-              CL_AddDebugStringCentered(&local_360,&colorWhite,fVar32,pcVar22,0,0);
+            CG_DebugLine(&local_360,&local_350,color,0,0);
+            if (fVar29 < fVar34) {
+              pcVar19 = va("%d");
+              CL_AddDebugStringCentered(&local_360,&colorWhite,fVar28,pcVar19,0,0);
             }
           }
         }
-        uVar14 = (int)uVar23 + 1;
-        uVar23 = (ulonglong)uVar14;
-        uVar29 = local_340._0_8_;
-      } while (uVar14 < s_scriptableSpatial[lVar30].markerMax);
+        uVar12 = (int)uVar20 + 1;
+        uVar20 = (ulonglong)uVar12;
+        uVar25 = local_340._0_8_;
+      } while (uVar12 < s_scriptableSpatial[lVar26].markerMax);
     }
-    pdVar9 = DCONST_DVARBOOL_scriptable_debug_spatial_tree;
+    pdVar8 = DCONST_DVARBOOL_scriptable_debug_spatial_tree;
     if (DCONST_DVARBOOL_scriptable_debug_spatial_tree == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug_spatial_tree);
-    if ((pdVar9->current).enabled != false) {
-      uVar13 = truncate_cast<unsigned_short,unsigned_int>(pSVar3->partitionCount);
-      lVar30 = 0;
-      uVar24 = 0;
-      if (uVar13 != 0) {
-        fVar36 = 0.5;
-        auVar35 = ZEXT1264(ZEXT812(0));
-        lVar26 = lVar30;
-        lVar31 = lVar30;
+    if ((pdVar8->current).enabled != false) {
+      uVar11 = truncate_cast<unsigned_short,unsigned_int>(tree->partitionCount);
+      lVar26 = 0;
+      uVar21 = 0;
+      if (uVar11 != 0) {
+        fVar32 = 0.5;
+        auVar31 = ZEXT1264(ZEXT812(0));
+        lVar23 = lVar26;
+        lVar27 = lVar26;
         do {
-          if ((*(uint *)(&pSVar3->partitions->field_0x4 + lVar30) & 0x7ffffffc) == 0) {
-            pEVar5 = pSVar3->extents;
-            auVar34 = auVar35._0_16_;
-            auVar8 = vmaxss_avx(ZEXT416((uint)((float)uVar40 -
-                                              *(float *)((longlong)&pEVar5->maxs + lVar26))),auVar34
+          if ((*(uint *)(&tree->partitions->field_0x4 + lVar26) & 0x7ffffffc) == 0) {
+            pEVar4 = tree->extents;
+            auVar30 = auVar31._0_16_;
+            auVar7 = vmaxss_avx(ZEXT416((uint)((float)uVar36 -
+                                              *(float *)((longlong)&pEVar4->maxs + lVar23))),auVar30
                                );
-            auVar7 = vmaxss_avx(ZEXT416((uint)(*(float *)((longlong)&pEVar5->mins + lVar26) -
-                                              (float)uVar40)),auVar34);
-            fVar33 = auVar8._0_4_ + auVar7._0_4_;
-            auVar8 = vmaxss_avx(ZEXT416((uint)((float)uVar39 -
-                                              *(float *)((longlong)&pEVar5->maxs + lVar26 + 4))),
-                                auVar34);
-            auVar7 = vmaxss_avx(ZEXT416((uint)(*(float *)((longlong)&pEVar5->mins + lVar26 + 4) -
-                                              (float)uVar39)),auVar34);
-            fVar6 = auVar8._0_4_ + auVar7._0_4_;
-            fVar33 = fVar6 * fVar6 + fVar33 * fVar33;
-            if (fVar33 < fVar38 * fVar37) {
+            auVar6 = vmaxss_avx(ZEXT416((uint)(*(float *)((longlong)&pEVar4->mins + lVar23) -
+                                              (float)uVar36)),auVar30);
+            fVar29 = auVar7._0_4_ + auVar6._0_4_;
+            auVar7 = vmaxss_avx(ZEXT416((uint)((float)uVar35 -
+                                              *(float *)((longlong)&pEVar4->maxs + lVar23 + 4))),
+                                auVar30);
+            auVar6 = vmaxss_avx(ZEXT416((uint)(*(float *)((longlong)&pEVar4->mins + lVar23 + 4) -
+                                              (float)uVar35)),auVar30);
+            fVar5 = auVar7._0_4_ + auVar6._0_4_;
+            fVar29 = fVar5 * fVar5 + fVar29 * fVar29;
+            if (fVar29 < fVar34 * fVar33) {
               local_330 = colorPartitionEmpty;
-              if ((*(int *)(lVar31 + (longlong)s_scriptableSpatial[uVar29].partitionToMarker) != -1)
-                 && (local_330 = _colorPartitionActive, fVar38 <= fVar33)) {
+              if ((*(int *)(lVar27 + (longlong)s_scriptableSpatial[uVar25].partitionToMarker) != -1)
+                 && (local_330 = _colorPartitionActive, fVar34 <= fVar29)) {
                 local_330 = colorPartitionInactive;
               }
-              local_340.v[1] = *(float *)((longlong)&pEVar5->mins + lVar26 + 4);
-              local_340.v[0] = *(float *)((longlong)&pEVar5->mins + lVar26);
-              local_360.v[2] = (float)auVar35._0_4_;
-              local_320.v[1] = (float)*(undefined4 *)((longlong)&pEVar5->maxs + lVar26 + 4);
-              local_320.v[0] = (float)*(undefined4 *)((longlong)&pEVar5->mins + lVar26);
-              local_360.v[1] = *(float *)((longlong)&pEVar5->maxs + lVar26 + 4);
-              local_360.v[0] = *(float *)((longlong)&pEVar5->maxs + lVar26);
+              local_340.v[1] = *(float *)((longlong)&pEVar4->mins + lVar23 + 4);
+              local_340.v[0] = *(float *)((longlong)&pEVar4->mins + lVar23);
+              local_360.v[2] = (float)auVar31._0_4_;
+              local_320.v[1] = (float)*(undefined4 *)((longlong)&pEVar4->maxs + lVar23 + 4);
+              local_320.v[0] = (float)*(undefined4 *)((longlong)&pEVar4->mins + lVar23);
+              local_360.v[1] = *(float *)((longlong)&pEVar4->maxs + lVar23 + 4);
+              local_360.v[0] = *(float *)((longlong)&pEVar4->maxs + lVar23);
               local_340.v[2] = local_360.v[2];
               local_320.v[2] = local_360.v[2];
               CG_DebugLine(&local_340,&local_320,&local_330,0,0);
               CG_DebugLine(&local_320,&local_360,&local_330,0,0);
-              if (fVar33 < fVar38) {
-                local_350.v[0] = (local_360.v[0] + local_340.v[0]) * fVar36;
-                local_350.v[1] = (local_360.v[1] + local_340.v[1]) * fVar36;
-                local_350.v[2] = (float)auVar35._0_4_;
-                pcVar22 = va("%d");
-                CL_AddDebugStringCentered(&local_350,&local_330,fVar32,pcVar22,0,0);
+              if (fVar29 < fVar34) {
+                local_350.v[0] = (local_360.v[0] + local_340.v[0]) * fVar32;
+                local_350.v[1] = (local_360.v[1] + local_340.v[1]) * fVar32;
+                local_350.v[2] = (float)auVar31._0_4_;
+                pcVar19 = va("%d");
+                CL_AddDebugStringCentered(&local_350,&local_330,fVar28,pcVar19,0,0);
               }
             }
           }
-          uVar24 = uVar24 + 1;
-          lVar30 = lVar30 + 8;
-          lVar26 = lVar26 + 0x18;
-          lVar31 = lVar31 + 4;
-        } while (uVar24 < uVar13);
+          uVar21 = uVar21 + 1;
+          lVar26 = lVar26 + 8;
+          lVar23 = lVar23 + 0x18;
+          lVar27 = lVar27 + 4;
+        } while (uVar21 < uVar11);
       }
     }
   }
@@ -12619,19 +12748,19 @@ void __cdecl ScriptableCl_Spatial_Update(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Debug_DrawLoot(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_Debug_DrawLoot(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
   BG_SpawnGroup_Loot_ItemDef *pBVar2;
+  uint scriptableIndex;
   uint uVar3;
-  uint uVar4;
+  float fVar4;
   float fVar5;
-  float fVar6;
+  undefined4 uVar6;
   undefined4 uVar7;
   undefined4 uVar8;
-  undefined4 uVar9;
-  float fVar10;
+  float fVar9;
   undefined1 auStackY_118 [32];
   vec3_t local_d8;
   vec3_t local_c8;
@@ -12640,30 +12769,31 @@ void __cdecl ScriptableCl_Debug_DrawLoot(LocalClientNum_t param_1)
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_118;
-  CL_GetViewPos(param_1,&local_d8);
+  CL_GetViewPos(localClientNum,&local_d8);
   ScriptableCommon_AssertCountsInitialized();
-  uVar4 = s_scriptableClLootCount[(int)param_1] + g_scriptableWorldCounts.runtimeInstanceCount;
-  if (g_scriptableWorldCounts.runtimeInstanceCount < uVar4) {
-    fVar5 = 5.0;
-    fVar6 = 40.0;
-    fVar10 = 2.5e+09;
-    uVar3 = g_scriptableWorldCounts.runtimeInstanceCount;
-    uVar7 = local_d8.v[2];
-    uVar8 = local_d8.v[1];
-    uVar9 = local_d8.v[0];
+  uVar3 = s_scriptableClLootCount[(int)localClientNum] +
+          g_scriptableWorldCounts.runtimeInstanceCount;
+  if (g_scriptableWorldCounts.runtimeInstanceCount < uVar3) {
+    fVar4 = 5.0;
+    fVar5 = 40.0;
+    fVar9 = 2.5e+09;
+    scriptableIndex = g_scriptableWorldCounts.runtimeInstanceCount;
+    uVar6 = local_d8.v[2];
+    uVar7 = local_d8.v[1];
+    uVar8 = local_d8.v[0];
     do {
-      ScriptableCl_GetInstanceOrigin(param_1,uVar3,&local_d8);
-      if (((float)uVar8 - local_d8.v[1]) * ((float)uVar8 - local_d8.v[1]) +
-          ((float)uVar9 - local_d8.v[0]) * ((float)uVar9 - local_d8.v[0]) +
-          ((float)uVar7 - local_d8.v[2]) * ((float)uVar7 - local_d8.v[2]) <= fVar10) {
-        pBVar2 = ScriptableCl_GetLootItemDef(param_1,uVar3);
+      ScriptableCl_GetInstanceOrigin(localClientNum,scriptableIndex,&local_d8);
+      if (((float)uVar7 - local_d8.v[1]) * ((float)uVar7 - local_d8.v[1]) +
+          ((float)uVar8 - local_d8.v[0]) * ((float)uVar8 - local_d8.v[0]) +
+          ((float)uVar6 - local_d8.v[2]) * ((float)uVar6 - local_d8.v[2]) <= fVar9) {
+        pBVar2 = ScriptableCl_GetLootItemDef(localClientNum,scriptableIndex);
         if (pBVar2 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x17a0,ASSERT_TYPE_ASSERT,"(lootItemDef)","%s");
         }
-        local_b8.v[2] = fVar5 + local_d8.v[2];
-        local_c8.v[2] = fVar6 + local_d8.v[2];
+        local_b8.v[2] = fVar4 + local_d8.v[2];
+        local_c8.v[2] = fVar5 + local_d8.v[2];
         local_b8.v[0] = local_d8.v[0];
         local_b8.v[1] = local_d8.v[1];
         local_c8.v[0] = local_d8.v[0];
@@ -12675,12 +12805,12 @@ void __cdecl ScriptableCl_Debug_DrawLoot(LocalClientNum_t param_1)
                              "rarity doesn\'t index SPAWNGROUP_LOOT_MAX_RARITIES\n\t%i not in [0, %i)"
                             );
         }
-        if (s_scriptableClLootTable[(int)param_1] == (BG_SpawnGroup_Loot_Table *)0x0) {
+        if (s_scriptableClLootTable[(int)localClientNum] == (BG_SpawnGroup_Loot_Table *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp"
                              ,0x1382,ASSERT_TYPE_ASSERT,"(table)","%s");
         }
-        auVar1 = vpmovzxbd_avx(ZEXT416(s_scriptableClLootTable[(int)param_1]->rarities
+        auVar1 = vpmovzxbd_avx(ZEXT416(s_scriptableClLootTable[(int)localClientNum]->rarities
                                        [pBVar2->rarity].colors));
         auVar1 = vcvtdq2ps_avx(auVar1);
         local_a8.v[0] = auVar1._0_4_ * 0.003921569;
@@ -12689,8 +12819,8 @@ void __cdecl ScriptableCl_Debug_DrawLoot(LocalClientNum_t param_1)
         local_a8.v[3] = auVar1._12_4_ * 0.003921569;
         CG_DebugLine(&local_b8,&local_c8,&local_a8,0,0);
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < uVar4);
+      scriptableIndex = scriptableIndex + 1;
+    } while (scriptableIndex < uVar3);
   }
   return;
 }
@@ -12723,17 +12853,17 @@ void __cdecl ScriptableCl_Debug_DrawLoot(LocalClientNum_t param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl ScriptableCl_Spatial_DrawOverlay(LocalClientNum_t param_1)
+void __cdecl ScriptableCl_Spatial_DrawOverlay(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
-  vec4_t *pvVar2;
-  int iVar3;
-  vec4_t *pvVar4;
-  ScreenPlacement *pSVar5;
-  float fVar6;
+  vec4_t *setColor;
+  int line;
+  vec4_t *setColor_00;
+  ScreenPlacement *scrPlace;
+  float charHeight;
   undefined1 auStackY_188 [32];
-  char *pcVar7;
+  char *fmt;
   char local_138 [256];
   ulonglong local_38;
   
@@ -12749,39 +12879,39 @@ void __cdecl ScriptableCl_Spatial_DrawOverlay(LocalClientNum_t param_1)
      (((cm.mapEnts)->scriptableMapEnts).spatialPopulationTree !=
       (SpatialPartition_Population_Tree *)0x0)) {
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar5 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
-          iVar3 = 0x7f;
-          pcVar7 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          line = 0x7f;
+          fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
-          iVar3 = 0x82;
-          pcVar7 = "Unsupported activeScreenPlacementMode";
+          line = 0x82;
+          fmt = "Unsupported activeScreenPlacementMode";
         }
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar3,
-                           ASSERT_TYPE_ASSERT,"",pcVar7);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                           ASSERT_TYPE_ASSERT,"",fmt);
       }
-      pSVar5 = scrPlaceViewDisplay + (int)param_1;
+      scrPlace = scrPlaceViewDisplay + (int)localClientNum;
     }
     Com_sprintf(local_138,0x100,"%s");
-    fVar6 = 8.0;
-    pvVar4 = &colorWhite;
-    CG_DrawStringExt(pSVar5,8.0,8.0,local_138,&colorWhite,0,1,8.0,0);
+    charHeight = 8.0;
+    setColor_00 = &colorWhite;
+    CG_DrawStringExt(scrPlace,8.0,8.0,local_138,&colorWhite,0,1,8.0,0);
     Com_sprintf(local_138,0x100,"active      = %d / %d");
-    pvVar2 = &colorWhite;
-    if (0x3ff < s_scriptableSpatial[(int)param_1].activeCount) {
-      pvVar2 = &colorRed;
+    setColor = &colorWhite;
+    if (0x3ff < s_scriptableSpatial[(int)localClientNum].activeCount) {
+      setColor = &colorRed;
     }
-    CG_DrawStringExt(pSVar5,24.0,16.0,local_138,pvVar2,0,1,fVar6,0);
+    CG_DrawStringExt(scrPlace,24.0,16.0,local_138,setColor,0,1,charHeight,0);
     Com_sprintf(local_138,0x100,"visable     = %d / %d");
-    if (0xff < s_scriptableSpatial[(int)param_1].localCount) {
-      pvVar4 = &colorRed;
+    if (0xff < s_scriptableSpatial[(int)localClientNum].localCount) {
+      setColor_00 = &colorRed;
     }
-    CG_DrawStringExt(pSVar5,24.0,24.0,local_138,pvVar4,0,1,fVar6,0);
+    CG_DrawStringExt(scrPlace,24.0,24.0,local_138,setColor_00,0,1,charHeight,0);
   }
   return;
 }

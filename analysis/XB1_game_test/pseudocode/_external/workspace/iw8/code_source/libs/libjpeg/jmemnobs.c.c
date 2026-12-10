@@ -2,82 +2,85 @@
 
 // 143864BF0  jpeg_get_small  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemnobs.c:36)
 
-void * __cdecl jpeg_get_small(jpeg_common_struct *param_1,ulong64 param_2)
+void * __cdecl jpeg_get_small(jpeg_common_struct *cinfo,ulong64 sizeofobject)
 
 {
   void *pvVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000143864bf6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar1 = (*(param_1->alloc).malloc)(param_2);
+  pvVar1 = (*(cinfo->alloc).malloc)(sizeofobject);
   return pvVar1;
 }
 
 
 // 143864BC0  jpeg_free_small  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemnobs.c:42)
 
-void __cdecl jpeg_free_small(jpeg_common_struct *param_1,void *param_2,ulong64 param_3)
+void __cdecl jpeg_free_small(jpeg_common_struct *cinfo,void *object,ulong64 sizeofobject)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143864bcc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*(param_1->alloc).free)(param_2,param_3);
+  (*(cinfo->alloc).free)(object,sizeofobject);
   return;
 }
 
 
 // 143864BE0  jpeg_get_large  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemnobs.c:56)
 
-void * __cdecl jpeg_get_large(jpeg_common_struct *param_1,ulong64 param_2)
+void * __cdecl jpeg_get_large(jpeg_common_struct *cinfo,ulong64 sizeofobject)
 
 {
   void *pvVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000143864be6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar1 = (*(param_1->alloc).malloc)(param_2);
+  pvVar1 = (*(cinfo->alloc).malloc)(sizeofobject);
   return pvVar1;
 }
 
 
 // 143864BA0  jpeg_free_large  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemnobs.c:62)
 
-void __cdecl jpeg_free_large(jpeg_common_struct *param_1,void *param_2,ulong64 param_3)
+void __cdecl jpeg_free_large(jpeg_common_struct *cinfo,void *object,ulong64 sizeofobject)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143864bac. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*(param_1->alloc).free)(param_2,param_3);
+  (*(cinfo->alloc).free)(object,sizeofobject);
   return;
 }
 
 
 // 143864C00  jpeg_mem_available  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemnobs.c:75)
 
-long __cdecl jpeg_mem_available(jpeg_common_struct *param_1,long param_2,long param_3,long param_4)
+long __cdecl
+jpeg_mem_available(jpeg_common_struct *cinfo,long min_bytes_needed,long max_bytes_needed,
+                  long already_allocated)
 
 {
-  return param_3;
+  return max_bytes_needed;
 }
 
 
 // 143864C30  jpeg_open_backing_store  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemnobs.c:89)
 
 void __cdecl
-jpeg_open_backing_store(jpeg_common_struct *param_1,backing_store_struct *param_2,long param_3)
+jpeg_open_backing_store
+          (jpeg_common_struct *cinfo,backing_store_struct *info,long total_bytes_needed)
 
 {
-  param_1->err->msg_code = 0x31;
+  cinfo->err->msg_code = 0x31;
                     /* WARNING: Could not recover jumptable at 0x000143864c3d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->err->error_exit)(param_1);
+  (*cinfo->err->error_exit)(cinfo);
   return;
 }
 
 
 // 143864C10  jpeg_mem_init  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemnobs.c:101)
 
-long __cdecl jpeg_mem_init(jpeg_common_struct *param_1)
+long __cdecl jpeg_mem_init(jpeg_common_struct *cinfo)
 
 {
   return 0;
@@ -86,7 +89,7 @@ long __cdecl jpeg_mem_init(jpeg_common_struct *param_1)
 
 // 143864C20  jpeg_mem_term  (<external>/workspace/iw8/code_source/libs/libjpeg/jmemnobs.c:107)
 
-void __cdecl jpeg_mem_term(jpeg_common_struct *param_1)
+void __cdecl jpeg_mem_term(jpeg_common_struct *cinfo)
 
 {
   return;

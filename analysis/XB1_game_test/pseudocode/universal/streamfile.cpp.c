@@ -16,60 +16,61 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14189F6B0  Sys_OpenFileReliable  (universal/streamfile.cpp:198)
 
-sysFileHandle_t __cdecl Sys_OpenFileReliable(char *param_1)
+sysFileHandle_t __cdecl Sys_OpenFileReliable(char *filename)
 
 {
   sysFileHandle_t sVar1;
   
-  sVar1 = Sys_OpenFileReliable(param_1,0x18);
+  sVar1 = Sys_OpenFileReliable(filename,0x18);
   return (sysFileHandle_t)sVar1.handle;
 }
 
 
 // 14189F6C0  Sys_OpenFileReliable  (universal/streamfile.cpp:204)
 
-sysFileHandle_t __cdecl Sys_OpenFileReliable(char *param_1,int param_2)
+sysFileHandle_t __cdecl Sys_OpenFileReliable(char *filename,int flags)
 
 {
-  ulong uVar1;
-  DWORD DVar2;
-  char *pcVar3;
-  void *pvVar4;
-  uint uVar5;
+  ulong dwFlagsAndAttributes;
+  DWORD DVar1;
+  char *pcVar2;
+  void *pvVar3;
+  uint uVar4;
   
-  uVar5 = (param_2 & 8U) << 0x1b;
-  pcVar3 = I_stristr(param_1,".xpak");
-  uVar1 = uVar5 | 0x20000000;
-  if ((param_2 & 0x10U) == 0) {
-    uVar1 = uVar5;
+  uVar4 = (flags & 8U) << 0x1b;
+  pcVar2 = I_stristr(filename,".xpak");
+  dwFlagsAndAttributes = uVar4 | 0x20000000;
+  if ((flags & 0x10U) == 0) {
+    dwFlagsAndAttributes = uVar4;
   }
-  pvVar4 = Win_CreateFile(param_1,0x80000000,1,(_SECURITY_ATTRIBUTES *)0x0,3,uVar1,(void *)0x0);
-  if (pvVar4 == (void *)0x0) {
+  pvVar3 = Win_CreateFile(filename,0x80000000,1,(_SECURITY_ATTRIBUTES *)0x0,3,dwFlagsAndAttributes,
+                          (void *)0x0);
+  if (pvVar3 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\streamfile.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,"(handle)","%s");
   }
-  if (pvVar4 != (void *)0xffffffffffffffff) {
-    if (pcVar3 == (char *)0x0) {
-      return (sysFileHandle_t)(long64)pvVar4;
+  if (pvVar3 != (void *)0xffffffffffffffff) {
+    if (pcVar2 == (char *)0x0) {
+      return (sysFileHandle_t)(long64)pvVar3;
     }
     Com_Printf(0x24,"Sys_OpenFileReliable(): Opened xpak %s\n");
-    return (sysFileHandle_t)(long64)pvVar4;
+    return (sysFileHandle_t)(long64)pvVar3;
   }
-  DVar2 = GetLastError();
-  if (DVar2 < 2) {
+  DVar1 = GetLastError();
+  if (DVar1 < 2) {
 LAB_14189f7cc:
     Com_Printf(10,"Sys_OpenFileReliable: Unknown Error %x for file %s\n");
   }
-  else if (3 < DVar2) {
-    if (DVar2 == 5) {
+  else if (3 < DVar1) {
+    if (DVar1 == 5) {
       Com_Printf(10,"Sys_OpenFileReliable: Access denied opening file %s\n");
       goto LAB_14189f7eb;
     }
     goto LAB_14189f7cc;
   }
-  if (DVar2 - 2 < 2) {
-    if (pcVar3 != (char *)0x0) {
+  if (DVar1 - 2 < 2) {
+    if (pcVar2 != (char *)0x0) {
       Com_Printf(0x24,"Sys_OpenFileReliable(): Failed to open xpak %s with error code 0x%x\n");
     }
     return (sysFileHandle_t)-1;
@@ -84,12 +85,12 @@ LAB_14189f7eb:
 
 // 14189EA70  Sys_CloseFile  (universal/streamfile.cpp:300)
 
-void __cdecl Sys_CloseFile(sysFileHandle_t param_1)
+void __cdecl Sys_CloseFile(sysFileHandle_t handle)
 
 {
   BOOL BVar1;
   
-  BVar1 = CloseHandle((HANDLE)param_1.handle);
+  BVar1 = CloseHandle((HANDLE)handle.handle);
   if (BVar1 != 0) {
     return;
   }
@@ -109,7 +110,7 @@ void __cdecl Sys_CloseFile(sysFileHandle_t param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Sys_CopyFile(char *param_1,char *param_2)
+void __cdecl Sys_CopyFile(char *fromFilepath,char *toFilepath)
 
 {
   BOOL BVar1;
@@ -121,10 +122,10 @@ void __cdecl Sys_CopyFile(char *param_1,char *param_2)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_478;
   if ((dev_move_files->current).enabled != false) {
-    BVar1 = GetFileAttributesExA(param_1,GetFileExInfoStandard,local_448);
+    BVar1 = GetFileAttributesExA(fromFilepath,GetFileExInfoStandard,local_448);
     if ((BVar1 != 0) && (local_448[0] != -1)) {
-      MultiByteToWideChar(0xfde9,0,param_2,-1,local_418,0x100);
-      MultiByteToWideChar(0xfde9,0,param_1,-1,local_218,0x100);
+      MultiByteToWideChar(0xfde9,0,toFilepath,-1,local_418,0x100);
+      MultiByteToWideChar(0xfde9,0,fromFilepath,-1,local_218,0x100);
       CopyFile2(local_218,local_418,0);
     }
   }
@@ -139,7 +140,7 @@ void __cdecl Sys_CopyFile(char *param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Sys_MoveFile(char *param_1,char *param_2)
+void __cdecl Sys_MoveFile(char *fromFilepath,char *toFilepath)
 
 {
   bool bVar1;
@@ -153,10 +154,10 @@ void __cdecl Sys_MoveFile(char *param_1,char *param_2)
   local_18 = __security_cookie ^ (ulonglong)auStackY_478;
   bVar1 = SI_IsStreamingInstall();
   if ((!bVar1) && ((dev_move_files->current).enabled != false)) {
-    BVar2 = GetFileAttributesExA(param_1,GetFileExInfoStandard,local_448);
+    BVar2 = GetFileAttributesExA(fromFilepath,GetFileExInfoStandard,local_448);
     if ((BVar2 != 0) && ((local_448[0] != 0xffffffff && ((local_448[0] & 1) == 0)))) {
-      MultiByteToWideChar(0xfde9,0,param_2,-1,local_418,0x100);
-      MultiByteToWideChar(0xfde9,0,param_1,-1,local_218,0x100);
+      MultiByteToWideChar(0xfde9,0,toFilepath,-1,local_418,0x100);
+      MultiByteToWideChar(0xfde9,0,fromFilepath,-1,local_218,0x100);
       MoveFileExW(local_218,local_418,1);
     }
   }
@@ -166,21 +167,21 @@ void __cdecl Sys_MoveFile(char *param_1,char *param_2)
 
 // 14189F4D0  Sys_IsStreamedFile  (universal/streamfile.cpp:453)
 
-bool __cdecl Sys_IsStreamedFile(char *param_1)
+bool __cdecl Sys_IsStreamedFile(char *filepath)
 
 {
   int iVar1;
   char *pcVar2;
   
-  pcVar2 = I_stristr(param_1,"xpak");
+  pcVar2 = I_stristr(filepath,"xpak");
   if ((pcVar2 != (char *)0x0) && (iVar1 = I_stricmp(pcVar2,"xpak"), iVar1 == 0)) {
     return true;
   }
-  pcVar2 = I_stristr(param_1,".sabl");
+  pcVar2 = I_stristr(filepath,".sabl");
   if ((pcVar2 != (char *)0x0) && (iVar1 = I_stricmp(pcVar2,".sabl"), iVar1 == 0)) {
     return true;
   }
-  pcVar2 = I_stristr(param_1,".sabs");
+  pcVar2 = I_stristr(filepath,".sabs");
   if ((pcVar2 != (char *)0x0) && (iVar1 = I_stricmp(pcVar2,".sabs"), iVar1 == 0)) {
     return true;
   }
@@ -196,7 +197,7 @@ bool __cdecl Sys_IsStreamedFile(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-sysFileHandle_t __cdecl Sys_CreateFile(Sys_Folder param_1,char *param_2,int param_3)
+sysFileHandle_t __cdecl Sys_CreateFile(Sys_Folder folder,char *baseFilename,int flags)
 
 {
   char *pcVar1;
@@ -224,15 +225,15 @@ sysFileHandle_t __cdecl Sys_CreateFile(Sys_Folder param_1,char *param_2,int para
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_7c8;
-  Core_strcpy(local_538,0x100,param_2);
+  Core_strcpy(local_538,0x100,baseFilename);
   pcVar8 = Sys_DefaultInstallPath();
-  if (SF_ZONE_REGION < param_1) {
+  if (SF_ZONE_REGION < folder) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\streamfile.cpp",0x35d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( folder ) < (unsigned)( SF_COUNT )",
                        "folder doesn\'t index SF_COUNT\n\t%i not in [0, %i)");
   }
-  Sys_GetFolder(param_1);
+  Sys_GetFolder(folder);
   if (pcVar8 == (char *)0x0) {
     Com_sprintf(local_738,0x100,"%s%s%s");
   }
@@ -266,13 +267,13 @@ LAB_14189ed6e:
   }
 LAB_14189ed9b:
   pcVar8 = Sys_DefaultHomePath();
-  if (SF_ZONE_REGION < param_1) {
+  if (SF_ZONE_REGION < folder) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\streamfile.cpp",0x35d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( folder ) < (unsigned)( SF_COUNT )",
                        "folder doesn\'t index SF_COUNT\n\t%i not in [0, %i)");
   }
-  Sys_GetFolder(param_1);
+  Sys_GetFolder(folder);
   if (pcVar8 == (char *)0x0) {
     Com_sprintf(local_638,0x100,"%s%s%s");
   }
@@ -286,7 +287,7 @@ LAB_14189ed9b:
     MultiByteToWideChar(0xfde9,0,local_738,-1,local_238,0x100);
     CopyFile2(local_238,local_438,0);
   }
-  sVar9 = Sys_OpenFileReliable(local_638,param_3);
+  sVar9 = Sys_OpenFileReliable(local_638,flags);
   if (sVar9.handle != -1) {
     return (sysFileHandle_t)sVar9.handle;
   }
@@ -343,16 +344,16 @@ LAB_14189f0ea:
       LVar7 = CompareFileTime(local_774,local_74c);
       if (LVar7 != 1) goto LAB_14189f151;
     }
-    sVar9 = Sys_OpenFileReliable((char *)local_438,param_3);
+    sVar9 = Sys_OpenFileReliable((char *)local_438,flags);
   }
   if (sVar9.handle != -1) {
     return (sysFileHandle_t)sVar9.handle;
   }
 LAB_14189f15e:
-  sVar9 = Sys_OpenFileReliable(local_738,param_3);
+  sVar9 = Sys_OpenFileReliable(local_738,flags);
   if ((sVar9.handle == -1) &&
-     (((!bVar2 || (sVar9 = Sys_OpenFileReliable(local_638,param_3), sVar9.handle == -1)) &&
-      (sVar9 = Content_CreateFile(param_1,local_538,param_3), sVar9.handle == -1)))) {
+     (((!bVar2 || (sVar9 = Sys_OpenFileReliable(local_638,flags), sVar9.handle == -1)) &&
+      (sVar9 = Content_CreateFile(folder,local_538,flags), sVar9.handle == -1)))) {
     sVar9 = (sysFileHandle_t)-1;
   }
   return (sysFileHandle_t)sVar9.handle;
@@ -361,45 +362,45 @@ LAB_14189f15e:
 
 // 14189F8B0  Sys_SetFolder  (universal/streamfile.cpp:776)
 
-void __cdecl Sys_SetFolder(Sys_Folder param_1,char *param_2)
+void __cdecl Sys_SetFolder(Sys_Folder folder,char *path)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  if ((param_2 != (char *)0x0) && (*param_2 != '\0')) {
+  if ((path != (char *)0x0) && (*path != '\0')) {
     lVar1 = -1;
     do {
       lVar2 = lVar1;
       lVar1 = lVar2 + 1;
-    } while (param_2[lVar2 + 1] != '\0');
-    if ((param_2[lVar2] == '\\') || (param_2[lVar2] == '/')) {
+    } while (path[lVar2 + 1] != '\0');
+    if ((path[lVar2] == '\\') || (path[lVar2] == '/')) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\streamfile.cpp",0x30e,
                          ASSERT_TYPE_ASSERT,"(last != \'\\\\\' && last != \'/\')","%s");
     }
   }
-  if (SF_ZONE_REGION < param_1) {
+  if (SF_ZONE_REGION < folder) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\streamfile.cpp",0x312,
                        ASSERT_TYPE_ASSERT,"(unsigned)( folder ) < (unsigned)( SF_COUNT )",
                        "folder doesn\'t index SF_COUNT\n\t%i not in [0, %i)");
   }
-  g_sysFoldersInit[(int)param_1] = true;
-  Core_strcpy(g_sysFolders[(int)param_1],0x100,param_2);
+  g_sysFoldersInit[(int)folder] = true;
+  Core_strcpy(g_sysFolders[(int)folder],0x100,path);
   lVar1 = -1;
-  if (*param_2 != '\0') {
+  if (*path != '\0') {
     do {
       lVar2 = lVar1;
       lVar1 = lVar2 + 1;
-    } while (param_2[lVar2 + 1] != '\0');
+    } while (path[lVar2 + 1] != '\0');
     if (0xff < lVar2 + 2U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\streamfile.cpp",0x31c,
                          ASSERT_TYPE_ASSERT,"(len + 1 < sizeof( g_sysFolders[folder] ))","%s");
     }
-    (g_sysFolders[(int)param_1] + lVar2 + 1)[0] = '\\';
-    (g_sysFolders[(int)param_1] + lVar2 + 1)[1] = '\0';
+    (g_sysFolders[(int)folder] + lVar2 + 1)[0] = '\\';
+    (g_sysFolders[(int)folder] + lVar2 + 1)[1] = '\0';
   }
   Com_Printf(10,"%s: %s\n");
   return;
@@ -408,32 +409,32 @@ void __cdecl Sys_SetFolder(Sys_Folder param_1,char *param_2)
 
 // 14189F400  Sys_GetFolder  (universal/streamfile.cpp:811)
 
-char * __cdecl Sys_GetFolder(Sys_Folder param_1)
+char * __cdecl Sys_GetFolder(Sys_Folder folder)
 
 {
-  if (SF_ZONE_REGION < param_1) {
+  if (SF_ZONE_REGION < folder) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\streamfile.cpp",0x32c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( folder ) < (unsigned)( SF_COUNT )",
                        "folder doesn\'t index SF_COUNT\n\t%i not in [0, %i)");
   }
-  if (g_sysFoldersInit[(int)param_1] == false) {
+  if (g_sysFoldersInit[(int)folder] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\streamfile.cpp",0x32e,
                        ASSERT_TYPE_ASSERT,"(g_sysFoldersInit[folder])","%s");
   }
-  return g_sysFolders[(int)param_1];
+  return g_sysFolders[(int)folder];
 }
 
 
 // 14189F340  Sys_GetDlcFolder  (universal/streamfile.cpp:826)
 
-char * __cdecl Sys_GetDlcFolder(Sys_Folder param_1)
+char * __cdecl Sys_GetDlcFolder(Sys_Folder folder)
 
 {
   char *pcVar1;
   
-  switch(param_1) {
+  switch(folder) {
   case SF_ZONE:
   case SF_VIDEO:
   case SF_PAKFILE:
@@ -459,22 +460,21 @@ char * __cdecl Sys_GetDlcFolder(Sys_Folder param_1)
 // 14189E880  Sys_BuildPathInternal  (universal/streamfile.cpp:860)
 
 void __cdecl
-Sys_BuildPathInternal
-          (char *param_1,int param_2,char *param_3,Sys_Folder param_4,char *param_5,char *param_6)
+Sys_BuildPathInternal(char *path,int pathSize,char *root,Sys_Folder folder,char *filename,char *ext)
 
 {
-  if (SF_ZONE_REGION < param_4) {
+  if (SF_ZONE_REGION < folder) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\streamfile.cpp",0x35d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( folder ) < (unsigned)( SF_COUNT )",
                        "folder doesn\'t index SF_COUNT\n\t%i not in [0, %i)");
   }
-  Sys_GetFolder(param_4);
-  if (param_3 == (char *)0x0) {
-    Com_sprintf(param_1,(longlong)param_2,"%s%s%s");
+  Sys_GetFolder(folder);
+  if (root == (char *)0x0) {
+    Com_sprintf(path,(longlong)pathSize,"%s%s%s");
   }
   else {
-    Com_sprintf(param_1,(longlong)param_2,"%s%c%s%s%s");
+    Com_sprintf(path,(longlong)pathSize,"%s%c%s%s%s");
   }
   return;
 }
@@ -482,28 +482,26 @@ Sys_BuildPathInternal
 
 // 14189E7A0  Sys_BuildAbsPath  (universal/streamfile.cpp:871)
 
-void __cdecl
-Sys_BuildAbsPath(char *param_1,int param_2,Sys_Folder param_3,char *param_4,char *param_5)
+void __cdecl Sys_BuildAbsPath(char *path,int pathSize,Sys_Folder folder,char *filename,char *ext)
 
 {
-  char *pcVar1;
+  char *root;
   
-  pcVar1 = Sys_DefaultInstallPath();
-  Sys_BuildPathInternal(param_1,param_2,pcVar1,param_3,param_4,param_5);
+  root = Sys_DefaultInstallPath();
+  Sys_BuildPathInternal(path,pathSize,root,folder,filename,ext);
   return;
 }
 
 
 // 14189E810  Sys_BuildHomePath  (universal/streamfile.cpp:893)
 
-void __cdecl
-Sys_BuildHomePath(char *param_1,int param_2,Sys_Folder param_3,char *param_4,char *param_5)
+void __cdecl Sys_BuildHomePath(char *path,int pathSize,Sys_Folder folder,char *filename,char *ext)
 
 {
-  char *pcVar1;
+  char *root;
   
-  pcVar1 = Sys_DefaultHomePath();
-  Sys_BuildPathInternal(param_1,param_2,pcVar1,param_3,param_4,param_5);
+  root = Sys_DefaultHomePath();
+  Sys_BuildPathInternal(path,pathSize,root,folder,filename,ext);
   return;
 }
 
@@ -511,17 +509,17 @@ Sys_BuildHomePath(char *param_1,int param_2,Sys_Folder param_3,char *param_4,cha
 // 14189E9A0  Sys_BuildRelativePath  (universal/streamfile.cpp:899)
 
 void __cdecl
-Sys_BuildRelativePath(char *param_1,int param_2,Sys_Folder param_3,char *param_4,char *param_5)
+Sys_BuildRelativePath(char *path,int pathSize,Sys_Folder folder,char *filename,char *ext)
 
 {
-  if (SF_ZONE_REGION < param_3) {
+  if (SF_ZONE_REGION < folder) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\streamfile.cpp",0x35d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( folder ) < (unsigned)( SF_COUNT )",
                        "folder doesn\'t index SF_COUNT\n\t%i not in [0, %i)");
   }
-  Sys_GetFolder(param_3);
-  Com_sprintf(param_1,(longlong)param_2,"%s%s%s");
+  Sys_GetFolder(folder);
+  Com_sprintf(path,(longlong)pathSize,"%s%s%s");
   return;
 }
 

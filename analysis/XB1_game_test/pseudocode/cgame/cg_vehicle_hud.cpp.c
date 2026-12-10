@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -134,7 +134,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-Clip_t __cdecl CG_DrawTargets_ClampScreenPosToEdges(LocalClientNum_t param_1,vec2_t *param_2)
+Clip_t __cdecl
+CG_DrawTargets_ClampScreenPosToEdges(LocalClientNum_t localClientNum,vec2_t *inOutPoint)
 
 {
   undefined1 auVar1 [16];
@@ -154,7 +155,7 @@ Clip_t __cdecl CG_DrawTargets_ClampScreenPosToEdges(LocalClientNum_t param_1,vec
   undefined1 auVar15 [64];
   float fVar16;
   
-  pSVar10 = ScrPlace_GetActivePlacement(param_1);
+  pSVar10 = ScrPlace_GetActivePlacement(localClientNum);
   pdVar6 = DVARFLT_vehHudTargetScreenEdgeClampBufferLeft;
   fVar11 = (pSVar10->realViewportSize).v[0] * (pSVar10->scaleRealToVirtual).v[0] * 0.5;
   fVar16 = (pSVar10->realViewportSize).v[1] * (pSVar10->scaleRealToVirtual).v[1] * 0.5;
@@ -198,7 +199,7 @@ Clip_t __cdecl CG_DrawTargets_ClampScreenPosToEdges(LocalClientNum_t param_1,vec
                       ZEXT416((uint)(pSVar10->virtualViewableMin).v[0]));
   auVar2 = vmaxss_avx(ZEXT416((uint)(fVar16 * 2.0 - (pSVar10->virtualViewableMax).v[1])),
                       ZEXT416((uint)(pSVar10->virtualViewableMin).v[1]));
-  fVar12 = param_2->v[0];
+  fVar12 = inOutPoint->v[0];
   auVar3 = vmaxss_avx(auVar1,auVar14._0_16_);
   auVar1 = vmaxss_avx(auVar1,auVar13._0_16_);
   fVar4 = auVar3._0_4_ - fVar11;
@@ -218,10 +219,10 @@ Clip_t __cdecl CG_DrawTargets_ClampScreenPosToEdges(LocalClientNum_t param_1,vec
   }
   fVar11 = fVar11 / fVar12;
   fVar12 = fVar12 * fVar11;
-  param_2->v[1] = fVar11 * param_2->v[1];
-  param_2->v[0] = fVar12;
+  inOutPoint->v[1] = fVar11 * inOutPoint->v[1];
+  inOutPoint->v[0] = fVar12;
 LAB_141d8b9e1:
-  fVar11 = param_2->v[1];
+  fVar11 = inOutPoint->v[1];
   if (fVar5 <= fVar11) {
     if (fVar11 <= fVar16) {
       return CVar9;
@@ -232,8 +233,8 @@ LAB_141d8b9e1:
     CVar9 = CLIP_TOP;
     fVar16 = fVar5;
   }
-  param_2->v[1] = fVar11 * (fVar16 / fVar11);
-  param_2->v[0] = fVar12 * (fVar16 / fVar11);
+  inOutPoint->v[1] = fVar11 * (fVar16 / fVar11);
+  inOutPoint->v[0] = fVar12 * (fVar16 / fVar11);
   return CVar9;
 }
 
@@ -267,8 +268,8 @@ LAB_141d8b9e1:
 
 bool __thiscall
 PipRect::CalcOverlap
-          (PipRect *this,LocalClientNum_t param_1,float param_2,float param_3,float param_4,
-          float param_5,rectDef_s *param_6,vec4_t *param_7)
+          (PipRect *this,LocalClientNum_t localClientNum,float x0,float y0,float w,float h,
+          rectDef_s *rect,vec4_t *inOutColor)
 
 {
   byte bVar1;
@@ -288,14 +289,14 @@ PipRect::CalcOverlap
   float local_50;
   float local_4c [13];
   
-  local_res18[0] = param_2;
-  local_res20[0] = param_3;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
+  local_res18[0] = x0;
+  local_res20[0] = y0;
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
   cVar6 = (**(code **)(*(longlong *)pcVar7 + 0x40))(pcVar7,&local_58,&local_50,&local_54,local_4c);
   if (cVar6 != '\0') {
     if (this->pipRectValid == false) {
       this->pipRectValid = true;
-      pSVar8 = ScrPlace_GetActivePlacement(param_1);
+      pSVar8 = ScrPlace_GetActivePlacement(localClientNum);
       ScrPlace_ApplyRectWithoutSplitScreenScaling(pSVar8,&local_58,&local_50,&local_54,local_4c,0,0)
       ;
       this->pipX0 = local_58;
@@ -303,28 +304,27 @@ PipRect::CalcOverlap
       this->pipY1 = local_50 + local_4c[0];
       this->pipY0 = local_50;
     }
-    bVar1 = param_6->vertAlign;
-    bVar2 = param_6->horzAlign;
-    pSVar8 = ScrPlace_GetActivePlacement(param_1);
+    bVar1 = rect->vertAlign;
+    bVar2 = rect->horzAlign;
+    pSVar8 = ScrPlace_GetActivePlacement(localClientNum);
     ScrPlace_ApplyRectWithoutSplitScreenScaling
-              (pSVar8,local_res18,local_res20,&param_4,&param_5,(uint)bVar2,(uint)bVar1);
-    if ((((this->pipX0 < local_res18[0] + param_4) && (local_res18[0] < this->pipX1)) &&
-        (this->pipY0 < local_res20[0] + param_5)) && (local_res20[0] < this->pipY1)) {
-      auVar4 = vminss_avx(ZEXT416((uint)this->pipY1),ZEXT416((uint)(local_res20[0] + param_5)));
+              (pSVar8,local_res18,local_res20,&w,&h,(uint)bVar2,(uint)bVar1);
+    if ((((this->pipX0 < local_res18[0] + w) && (local_res18[0] < this->pipX1)) &&
+        (this->pipY0 < local_res20[0] + h)) && (local_res20[0] < this->pipY1)) {
+      auVar4 = vminss_avx(ZEXT416((uint)this->pipY1),ZEXT416((uint)(local_res20[0] + h)));
       auVar10 = vmaxss_avx(ZEXT416((uint)this->pipY0),ZEXT416((uint)local_res20[0]));
       auVar3 = vmaxss_avx(ZEXT416((uint)this->pipX0),ZEXT416((uint)local_res18[0]));
-      auVar5 = vminss_avx(ZEXT416((uint)this->pipX1),ZEXT416((uint)(local_res18[0] + param_4)));
-      fVar9 = ((auVar4._0_4_ - auVar10._0_4_) * (auVar5._0_4_ - auVar3._0_4_)) / (param_4 * param_5)
-      ;
+      auVar5 = vminss_avx(ZEXT416((uint)this->pipX1),ZEXT416((uint)(local_res18[0] + w)));
+      fVar9 = ((auVar4._0_4_ - auVar10._0_4_) * (auVar5._0_4_ - auVar3._0_4_)) / (w * h);
       if (0.99 < fVar9) {
         return false;
       }
       auVar10 = ZEXT416((uint)(1.0 - fVar9));
       auVar10 = vshufps_avx(auVar10,auVar10,0);
-      param_7->v[0] = auVar10._0_4_ * param_7->v[0];
-      param_7->v[1] = auVar10._4_4_ * param_7->v[1];
-      param_7->v[2] = auVar10._8_4_ * param_7->v[2];
-      param_7->v[3] = auVar10._12_4_ * param_7->v[3];
+      inOutColor->v[0] = auVar10._0_4_ * inOutColor->v[0];
+      inOutColor->v[1] = auVar10._4_4_ * inOutColor->v[1];
+      inOutColor->v[2] = auVar10._8_4_ * inOutColor->v[2];
+      inOutColor->v[3] = auVar10._12_4_ * inOutColor->v[3];
     }
   }
   return true;
@@ -344,9 +344,9 @@ PipRect::CalcOverlap
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_DrawScaledRect(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3,Material *param_4,
-                 Bounds *param_5,targetInfo_t *param_6,float param_7,float param_8,int param_9,
-                 PipRect *param_10)
+CG_DrawScaledRect(LocalClientNum_t localClientNum,rectDef_s *rect,vec4_t *color,Material *material,
+                 Bounds *screenBounds,targetInfo_t *targ,float size,float yaw,int time,
+                 PipRect *pipRect)
 
 {
   float fVar1;
@@ -374,7 +374,7 @@ CG_DrawScaledRect(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3,Ma
   undefined8 unaff_XMM14_Qa;
   undefined8 unaff_XMM14_Qb;
   undefined1 auStackY_288 [32];
-  char *pcVar20;
+  char *fmt;
   float local_208;
   float local_204;
   Material *local_200;
@@ -431,44 +431,44 @@ CG_DrawScaledRect(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3,Ma
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_288;
   bVar6 = true;
-  fVar13 = param_6->delay;
-  fVar15 = (param_5->midPoint).v[0] - (param_5->halfSize).v[0];
-  fVar17 = (param_5->midPoint).v[1] - (param_5->halfSize).v[1];
+  fVar13 = targ->delay;
+  fVar15 = (screenBounds->midPoint).v[0] - (screenBounds->halfSize).v[0];
+  fVar17 = (screenBounds->midPoint).v[1] - (screenBounds->halfSize).v[1];
   auVar18._0_12_ = ZEXT812(0);
   auVar18._12_4_ = 0;
   auVar19 = ZEXT1664(auVar18);
-  fVar16 = ((param_5->midPoint).v[0] + (param_5->halfSize).v[0]) - fVar15;
-  fVar14 = ((param_5->midPoint).v[1] + (param_5->halfSize).v[1]) - fVar17;
+  fVar16 = ((screenBounds->midPoint).v[0] + (screenBounds->halfSize).v[0]) - fVar15;
+  fVar14 = ((screenBounds->midPoint).v[1] + (screenBounds->halfSize).v[1]) - fVar17;
   local_1f8 = 0;
-  if (((0.0 < fVar13) || (param_6->popRadiusOuter != 0.0)) &&
-     (iVar7 = param_9 - param_6->prevTime, iVar7 < 100)) {
-    fVar1 = param_6->popRadiusOuter;
+  if (((0.0 < fVar13) || (targ->popRadiusOuter != 0.0)) &&
+     (iVar7 = time - targ->prevTime, iVar7 < 100)) {
+    fVar1 = targ->popRadiusOuter;
     bVar6 = true;
     if (fVar1 != 0.0) {
-      fVar12 = fVar17 - param_6->prevY;
-      fVar5 = fVar15 - param_6->prevX;
+      fVar12 = fVar17 - targ->prevY;
+      fVar5 = fVar15 - targ->prevX;
       fVar12 = SQRT(fVar12 * fVar12 + fVar5 * fVar5);
       if (ABS(fVar1) <= fVar12) {
-        param_6->popRadiusOuter = ABS(fVar1);
+        targ->popRadiusOuter = ABS(fVar1);
       }
       else {
         auVar11 = ZEXT416((uint)fVar1);
-        if ((fVar12 < param_6->popRadiusInner) && (0.0 < fVar1)) {
-          fVar12 = param_6->popRadiusInnerWaitTime;
+        if ((fVar12 < targ->popRadiusInner) && (0.0 < fVar1)) {
+          fVar12 = targ->popRadiusInnerWaitTime;
           if (0.0 < fVar12) {
-            if (0.0 < param_6->prevPopRadiusInnerWaitTime) {
-              auVar4 = vmaxss_avx(ZEXT416((uint)(param_6->prevPopRadiusInnerWaitTime -
+            if (0.0 < targ->prevPopRadiusInnerWaitTime) {
+              auVar4 = vmaxss_avx(ZEXT416((uint)(targ->prevPopRadiusInnerWaitTime -
                                                 (float)iVar7 * 0.001)),auVar18);
               fVar12 = auVar4._0_4_;
             }
-            param_6->prevPopRadiusInnerWaitTime = fVar12;
+            targ->prevPopRadiusInnerWaitTime = fVar12;
           }
-          if (param_6->prevPopRadiusInnerWaitTime == 0.0) {
+          if (targ->prevPopRadiusInnerWaitTime == 0.0) {
             auVar11._0_4_ = -fVar1;
             auVar11._4_4_ = 0x80000000;
             auVar11._8_4_ = 0x80000000;
             auVar11._12_4_ = 0x80000000;
-            param_6->popRadiusOuter = auVar11._0_4_;
+            targ->popRadiusOuter = auVar11._0_4_;
           }
         }
         auVar18 = vcmpss_avx(auVar11,auVar18,1);
@@ -478,13 +478,13 @@ CG_DrawScaledRect(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3,Ma
       }
     }
     fVar1 = 1.0 - fVar13;
-    fVar15 = fVar13 * param_6->prevX + fVar1 * fVar15;
-    fVar17 = fVar13 * param_6->prevY + fVar1 * fVar17;
-    fVar16 = fVar13 * param_6->prevW + fVar1 * fVar16;
-    fVar14 = fVar13 * param_6->prevH + fVar1 * fVar14;
+    fVar15 = fVar13 * targ->prevX + fVar1 * fVar15;
+    fVar17 = fVar13 * targ->prevY + fVar1 * fVar17;
+    fVar16 = fVar13 * targ->prevW + fVar1 * fVar16;
+    fVar14 = fVar13 * targ->prevH + fVar1 * fVar14;
   }
-  local_204 = (float)param_1;
-  local_200 = param_4;
+  local_204 = (float)localClientNum;
+  local_200 = material;
   if (((uint)fVar15 & 0x7f800000) == 0x7f800000) {
     local_208 = fVar15;
                     /* WARNING: Subroutine does not return */
@@ -504,25 +504,26 @@ CG_DrawScaledRect(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3,Ma
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp",0x118,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( h ) )","%s");
     }
-    param_6->prevTime = param_9;
+    targ->prevTime = time;
     if (bVar6) {
-      param_6->prevX = fVar15;
-      param_6->prevY = fVar17;
+      targ->prevX = fVar15;
+      targ->prevY = fVar17;
     }
-    param_6->prevW = fVar16;
-    param_6->prevH = fVar14;
-    if ((param_6->flags & 0x200U) == 0) {
-      local_1f0._0_8_ = *(undefined8 *)param_3;
-      local_1f0._8_8_ = *(undefined8 *)(param_3->v + 2);
+    targ->prevW = fVar16;
+    targ->prevH = fVar14;
+    if ((targ->flags & 0x200U) == 0) {
+      local_1f0._0_8_ = *(undefined8 *)color;
+      local_1f0._8_8_ = *(undefined8 *)(color->v + 2);
     }
     else {
-      local_1f0._0_8_ = *(undefined8 *)&param_6->color;
-      local_1f0._8_8_ = *(undefined8 *)((longlong)&param_6->color + 8);
+      local_1f0._0_8_ = *(undefined8 *)&targ->color;
+      local_1f0._8_8_ = *(undefined8 *)((longlong)&targ->color + 8);
     }
-    bVar6 = PipRect::CalcOverlap(param_10,param_1,fVar15,fVar17,fVar16,fVar14,param_2,&local_1f0);
+    bVar6 = PipRect::CalcOverlap(pipRect,localClientNum,fVar15,fVar17,fVar16,fVar14,rect,&local_1f0)
+    ;
     if (bVar6) {
-      if (((uint)param_6->flags >> 0xb & 1) == 0) {
-        local_1d8[2] = param_7 * 0.33333334;
+      if (((uint)targ->flags >> 0xb & 1) == 0) {
+        local_1d8[2] = size * 0.33333334;
         local_1d8[4] = 0.0;
         local_1d8[5] = 0.0;
         local_1d8[6] = 0.33333334;
@@ -537,7 +538,7 @@ CG_DrawScaledRect(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3,Ma
         uStack_140 = 0x3eaaaaab3f2aaaab;
         local_1d8[8] = (fVar16 + fVar15) - local_1d8[2];
         local_194 = (fVar14 + fVar17) - local_1d8[2];
-        local_150 = fVar16 - param_7 * 0.6666667;
+        local_150 = fVar16 - size * 0.6666667;
         local_128 = 0x3f2aaaab3eaaaaab;
         uStack_120 = 0x3f8000003f2aaaab;
         local_a8 = unaff_XMM12_Qa;
@@ -550,7 +551,7 @@ CG_DrawScaledRect(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3,Ma
         local_158 = local_1d8[2] + fVar15;
         local_138 = local_1d8[2] + fVar15;
         local_130 = local_150;
-        local_10c = fVar14 - param_7 * 0.6666667;
+        local_10c = fVar14 - size * 0.6666667;
         local_c8 = unaff_XMM14_Qa;
         uStack_c0 = unaff_XMM14_Qb;
         fVar13 = 0.017453292;
@@ -581,19 +582,19 @@ CG_DrawScaledRect(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3,Ma
         local_f0 = local_1d8[2];
         local_ec = local_10c;
         lVar10 = 4;
-        if ((param_6->flags & 0x80U) == 0) {
+        if ((targ->flags & 0x80U) == 0) {
           lVar10 = 8;
         }
         do {
-          if (param_8 == auVar19._0_4_) {
+          if (yaw == auVar19._0_4_) {
             fVar15 = pfVar9[-5];
           }
           else {
-            fVar16 = pfVar9[-6] - (param_5->midPoint).v[0];
-            fVar14 = pfVar9[-5] - (param_5->midPoint).v[1];
-            FastSinCos(param_8 * fVar13,&local_204,&local_208);
-            fVar17 = (param_5->midPoint).v[0];
-            fVar15 = fVar14 * local_208 + fVar16 * local_204 + (param_5->midPoint).v[1];
+            fVar16 = pfVar9[-6] - (screenBounds->midPoint).v[0];
+            fVar14 = pfVar9[-5] - (screenBounds->midPoint).v[1];
+            FastSinCos(yaw * fVar13,&local_204,&local_208);
+            fVar17 = (screenBounds->midPoint).v[0];
+            fVar15 = fVar14 * local_208 + fVar16 * local_204 + (screenBounds->midPoint).v[1];
             pfVar9[-5] = fVar15;
             pfVar9[-6] = (fVar16 * local_208 - fVar14 * local_204) + fVar17;
           }
@@ -603,34 +604,33 @@ CG_DrawScaledRect(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3,Ma
           else {
             if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
               if (activeScreenPlacementMode == SCRMODE_INVALID) {
-                pcVar20 = 
-                "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+                fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
                 iVar7 = 0x7f;
               }
               else {
-                pcVar20 = "Unsupported activeScreenPlacementMode";
+                fmt = "Unsupported activeScreenPlacementMode";
                 iVar7 = 0x82;
               }
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                                 iVar7,ASSERT_TYPE_ASSERT,"",pcVar20);
+                                 iVar7,ASSERT_TYPE_ASSERT,"",fmt);
             }
-            pSVar8 = scrPlaceViewDisplay + (int)param_1;
+            pSVar8 = scrPlaceViewDisplay + (int)localClientNum;
           }
           CL_DrawRotatedStretchPicWithoutSplitScreenScaling
-                    (pSVar8,pfVar9[-6],fVar15,pfVar9[-4],pfVar9[-3],(uint)param_2->horzAlign,
-                     (uint)param_2->vertAlign,pfVar9[-2],pfVar9[-1],*pfVar9,pfVar9[1],param_8,true,
+                    (pSVar8,pfVar9[-6],fVar15,pfVar9[-4],pfVar9[-3],(uint)rect->horzAlign,
+                     (uint)rect->vertAlign,pfVar9[-2],pfVar9[-1],*pfVar9,pfVar9[1],yaw,true,
                      &local_1f0,local_200);
           local_1f8 = local_1f8 + 1;
           pfVar9 = pfVar9 + 8;
         } while (local_1f8 < lVar10);
       }
       else {
-        bVar2 = param_2->vertAlign;
-        bVar3 = param_2->horzAlign;
-        pSVar8 = ScrPlace_GetActivePlacement(param_1);
+        bVar2 = rect->vertAlign;
+        bVar3 = rect->horzAlign;
+        pSVar8 = ScrPlace_GetActivePlacement(localClientNum);
         CG_DrawRotatedPicWithoutSplitScreenScaling
-                  (pSVar8,fVar15,fVar17,fVar16,fVar14,(uint)bVar3,(uint)bVar2,param_8,&local_1f0,
+                  (pSVar8,fVar15,fVar17,fVar16,fVar14,(uint)bVar3,(uint)bVar2,yaw,&local_1f0,
                    local_200);
       }
     }
@@ -645,23 +645,23 @@ CG_DrawScaledRect(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3,Ma
 
 // 141D89F10  Bounds_ScaleToMinEdgeSize2D  (cgame/cg_vehicle_hud.cpp:387)
 
-void __cdecl Bounds_ScaleToMinEdgeSize2D(Bounds *param_1,float param_2)
+void __cdecl Bounds_ScaleToMinEdgeSize2D(Bounds *bounds,float minSize)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar3 = param_2 * 0.5;
-  fVar1 = (param_1->halfSize).v[1];
-  fVar2 = (param_1->halfSize).v[0];
+  fVar3 = minSize * 0.5;
+  fVar1 = (bounds->halfSize).v[1];
+  fVar2 = (bounds->halfSize).v[0];
   if (fVar2 < fVar1) {
-    (param_1->halfSize).v[1] = (fVar1 / fVar2) * fVar3;
-    (param_1->halfSize).v[0] = fVar3;
+    (bounds->halfSize).v[1] = (fVar1 / fVar2) * fVar3;
+    (bounds->halfSize).v[0] = fVar3;
     return;
   }
-  (param_1->halfSize).v[0] = (fVar2 / fVar1) * fVar3;
-  (param_1->halfSize).v[1] = fVar3;
+  (bounds->halfSize).v[0] = (fVar2 / fVar1) * fVar3;
+  (bounds->halfSize).v[1] = fVar3;
   return;
 }
 
@@ -696,48 +696,48 @@ void __cdecl Bounds_ScaleToMinEdgeSize2D(Bounds *param_1,float param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawVehicleTargets(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3)
+void __cdecl CG_DrawVehicleTargets(LocalClientNum_t localClientNum,rectDef_s *rect,vec4_t *color)
 
 {
-  targetInfo_t *ptVar1;
-  uint uVar2;
+  targetInfo_t *targ;
+  uint uVar1;
+  byte bVar2;
   byte bVar3;
-  byte bVar4;
-  GfxImage *pGVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  ushort uVar8;
-  Clip_t CVar9;
+  GfxImage *pGVar4;
+  dvar_t *pdVar5;
+  bool bVar6;
+  ushort uVar7;
+  Clip_t CVar8;
+  cg_t *pcVar9;
+  centity_t *pose;
   cg_t *pcVar10;
-  centity_t *pcVar11;
-  cg_t *pcVar12;
-  Material *pMVar13;
-  ScreenPlacement *pSVar14;
-  DObj *pDVar15;
-  longlong lVar16;
-  int iVar17;
-  uint uVar18;
-  vec3_t *pvVar19;
-  float fVar20;
+  Material *material;
+  ScreenPlacement *scrPlace;
+  DObj *obj;
+  longlong lVar11;
+  int iVar12;
+  uint uVar13;
+  vec3_t *pvVar14;
+  float fVar15;
+  float fVar16;
+  float fVar17;
+  float fVar18;
+  undefined1 auVar19 [16];
+  undefined1 extraout_var [60];
+  undefined1 auVar20 [16];
   float fVar21;
   float fVar22;
-  float fVar23;
-  undefined1 auVar24 [16];
-  undefined1 extraout_var [60];
-  undefined1 auVar25 [16];
-  float fVar26;
-  float fVar27;
+  undefined1 auVar23 [64];
+  undefined4 uVar24;
+  float fVar25;
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [16];
   undefined1 auVar28 [64];
   undefined4 uVar29;
-  float fVar30;
-  undefined1 auVar31 [64];
-  undefined1 auVar32 [16];
-  undefined1 auVar33 [64];
-  undefined4 uVar34;
   undefined1 in_ZMM13 [64];
-  undefined1 auVar35 [64];
-  undefined1 auVar36 [64];
-  undefined4 uVar37;
+  undefined1 auVar30 [64];
+  undefined1 auVar31 [64];
+  undefined4 uVar32;
   undefined1 auStackY_278 [32];
   vec3_t local_220;
   vec3_t local_210;
@@ -769,104 +769,103 @@ void __cdecl CG_DrawVehicleTargets(LocalClientNum_t param_1,rectDef_s *param_2,v
   local_1e8._0_12_ = ZEXT812(0);
   local_1e8._12_4_ = 0;
   local_1d8 = false;
-  local_200 = param_3;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  param_2->horzAlign = '\x02';
-  param_2->vertAlign = '\x02';
-  RefdefView_GetOrg(&(pcVar10->refdef).view,&local_210);
+  local_200 = color;
+  pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+  rect->horzAlign = '\x02';
+  rect->vertAlign = '\x02';
+  RefdefView_GetOrg(&(pcVar9->refdef).view,&local_210);
   local_1f8 = 0;
-  auVar36 = ZEXT1264(ZEXT812(0));
-  uVar29 = local_210.v[1];
-  uVar37 = local_210.v[2];
+  auVar31 = ZEXT1264(ZEXT812(0));
+  uVar24 = local_210.v[1];
+  uVar32 = local_210.v[2];
   do {
-    ptVar1 = pcVar10->targets + local_1f8;
-    if (((ptVar1->entNum != 0x7ff) &&
-        ((uVar34 = local_210.v[0], (ptVar1->flags & 2) == 0 ||
-         (bVar7 = CG_JavelinADS(param_1), bVar7)))) &&
-       (((iVar17 = (pcVar10->predictedPlayerState).clientNum, iVar17 != 0 ||
-         ((ptVar1->flags & 4) == 0)) &&
-        ((((iVar17 != 1 || ((ptVar1->flags & 8) == 0)) &&
-          ((iVar17 != 2 || ((ptVar1->flags & 0x10) == 0)))) &&
-         ((iVar17 != 3 || ((ptVar1->flags & 0x20) == 0)))))))) {
-      pcVar11 = CG_GetEntity(param_1,ptVar1->entNum);
-      if (pcVar11 == (centity_t *)0x0) {
+    targ = pcVar9->targets + local_1f8;
+    if (((targ->entNum != 0x7ff) &&
+        ((uVar29 = local_210.v[0], (targ->flags & 2) == 0 ||
+         (bVar6 = CG_JavelinADS(localClientNum), bVar6)))) &&
+       (((iVar12 = (pcVar9->predictedPlayerState).clientNum, iVar12 != 0 || ((targ->flags & 4) == 0)
+         ) && ((((iVar12 != 1 || ((targ->flags & 8) == 0)) &&
+                ((iVar12 != 2 || ((targ->flags & 0x10) == 0)))) &&
+               ((iVar12 != 3 || ((targ->flags & 0x20) == 0)))))))) {
+      pose = CG_GetEntity(localClientNum,targ->entNum);
+      if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp",0x1d2,
                            ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
       }
-      if ((pcVar11->flags & 1) != 0) {
-        uVar18 = ptVar1->flags;
-        if ((uVar18 & 0xc040) != 0) {
-          AnglesToAxis(&(pcVar11->pose).angles,&local_150);
-          uVar18 = ptVar1->flags;
+      if ((pose->flags & 1) != 0) {
+        uVar13 = targ->flags;
+        if ((uVar13 & 0xc040) != 0) {
+          AnglesToAxis(&(pose->pose).angles,&local_150);
+          uVar13 = targ->flags;
         }
-        if ((uVar18 >> 0xe & 1) == 0) {
-          local_180.v[0] = (ptVar1->offset).v[0];
-          local_180.v[1] = (ptVar1->offset).v[1];
-          local_180.v[2] = (ptVar1->offset).v[2];
-        }
-        else {
-          MatrixTransformVector(&ptVar1->offset,&local_150,&local_180);
-          uVar18 = ptVar1->flags;
-        }
-        fVar30 = local_180.v[2];
-        fVar23 = local_180.v[1];
-        fVar27 = local_180.v[0];
-        if ((uVar18 >> 0xf & 1) == 0) {
-          auVar28 = ZEXT1664(auVar36._0_16_);
+        if ((uVar13 >> 0xe & 1) == 0) {
+          local_180.v[0] = (targ->offset).v[0];
+          local_180.v[1] = (targ->offset).v[1];
+          local_180.v[2] = (targ->offset).v[2];
         }
         else {
-          pcVar12 = CG_GetLocalClientGlobals(param_1);
-          fVar22 = *(float *)((longlong)&(pcVar12->refdef).view.axis + 4);
-          fVar26 = *(float *)&(pcVar12->refdef).view.axis;
-          fVar20 = *(float *)((longlong)&(pcVar12->refdef).view.axis + 8);
-          fVar21 = fVar26 * (float)local_150._24_4_ + fVar22 * (float)local_150._28_4_ +
-                   fVar20 * (float)local_150._32_4_;
-          fVar26 = (float)local_150._24_4_ - fVar26 * fVar21;
-          fVar22 = (float)local_150._28_4_ - fVar22 * fVar21;
-          fVar21 = (float)local_150._32_4_ - fVar20 * fVar21;
-          auVar25 = ZEXT416((uint)SQRT(fVar22 * fVar22 + fVar26 * fVar26 + fVar21 * fVar21));
-          auVar24 = vcmpss_avx(auVar25,ZEXT416(0x80000000),2);
-          auVar35 = ZEXT464(0x3f800000);
-          auVar24 = vblendvps_avx(auVar25,auVar35._0_16_,auVar24);
-          fVar20 = 1.0 / auVar24._0_4_;
-          fVar26 = fVar20 * fVar26;
-          fVar22 = fVar20 * fVar22;
-          fVar20 = fVar20 * fVar21;
-          fVar21 = I_fclamp(fVar22 * *(float *)((longlong)&(pcVar12->refdef).view.axis + 0x1c) +
-                            fVar26 * *(float *)((longlong)&(pcVar12->refdef).view.axis + 0x18) +
-                            fVar20 * *(float *)((longlong)&(pcVar12->refdef).view.axis + 0x20),-1.0,
+          MatrixTransformVector(&targ->offset,&local_150,&local_180);
+          uVar13 = targ->flags;
+        }
+        fVar25 = local_180.v[2];
+        fVar18 = local_180.v[1];
+        fVar22 = local_180.v[0];
+        if ((uVar13 >> 0xf & 1) == 0) {
+          auVar23 = ZEXT1664(auVar31._0_16_);
+        }
+        else {
+          pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+          fVar17 = *(float *)((longlong)&(pcVar10->refdef).view.axis + 4);
+          fVar21 = *(float *)&(pcVar10->refdef).view.axis;
+          fVar15 = *(float *)((longlong)&(pcVar10->refdef).view.axis + 8);
+          fVar16 = fVar21 * (float)local_150._24_4_ + fVar17 * (float)local_150._28_4_ +
+                   fVar15 * (float)local_150._32_4_;
+          fVar21 = (float)local_150._24_4_ - fVar21 * fVar16;
+          fVar17 = (float)local_150._28_4_ - fVar17 * fVar16;
+          fVar16 = (float)local_150._32_4_ - fVar15 * fVar16;
+          auVar20 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar21 * fVar21 + fVar16 * fVar16));
+          auVar19 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
+          auVar30 = ZEXT464(0x3f800000);
+          auVar19 = vblendvps_avx(auVar20,auVar30._0_16_,auVar19);
+          fVar15 = 1.0 / auVar19._0_4_;
+          fVar21 = fVar15 * fVar21;
+          fVar17 = fVar15 * fVar17;
+          fVar15 = fVar15 * fVar16;
+          fVar16 = I_fclamp(fVar17 * *(float *)((longlong)&(pcVar10->refdef).view.axis + 0x1c) +
+                            fVar21 * *(float *)((longlong)&(pcVar10->refdef).view.axis + 0x18) +
+                            fVar15 * *(float *)((longlong)&(pcVar10->refdef).view.axis + 0x20),-1.0,
                             1.0);
-          auVar33 = ZEXT464(0xbf800000);
-          auVar28._0_4_ =
-               I_fclamp(fVar22 * *(float *)((longlong)&(pcVar12->refdef).view.axis + 0x10) +
-                        fVar26 * *(float *)((longlong)&(pcVar12->refdef).view.axis + 0xc) +
-                        fVar20 * *(float *)((longlong)&(pcVar12->refdef).view.axis + 0x14),-1.0,
-                        auVar35._0_4_);
-          auVar28._4_60_ = extraout_var;
-          auVar28 = ZEXT1664(auVar28._0_16_);
-          fVar22 = acosf(fVar21);
-          auVar24 = vcmpss_avx(auVar36._0_16_,auVar28._0_16_,2);
-          auVar24 = vblendvps_avx(auVar33._0_16_,auVar35._0_16_,auVar24);
-          auVar28 = ZEXT464((uint)(fVar22 * -57.295776 * auVar24._0_4_));
-          uVar29 = local_210.v[1];
-          uVar34 = local_210.v[0];
+          auVar28 = ZEXT464(0xbf800000);
+          auVar23._0_4_ =
+               I_fclamp(fVar17 * *(float *)((longlong)&(pcVar10->refdef).view.axis + 0x10) +
+                        fVar21 * *(float *)((longlong)&(pcVar10->refdef).view.axis + 0xc) +
+                        fVar15 * *(float *)((longlong)&(pcVar10->refdef).view.axis + 0x14),-1.0,
+                        auVar30._0_4_);
+          auVar23._4_60_ = extraout_var;
+          auVar23 = ZEXT1664(auVar23._0_16_);
+          fVar17 = acosf(fVar16);
+          auVar19 = vcmpss_avx(auVar31._0_16_,auVar23._0_16_,2);
+          auVar19 = vblendvps_avx(auVar28._0_16_,auVar30._0_16_,auVar19);
+          auVar23 = ZEXT464((uint)(fVar17 * -57.295776 * auVar19._0_4_));
+          uVar24 = local_210.v[1];
+          uVar29 = local_210.v[0];
         }
-        CVar9 = CLIP_NONE;
-        CG_GetPoseOrigin(&pcVar11->pose,&local_220);
-        fVar27 = fVar27 + local_220.v[0];
-        fVar23 = fVar23 + local_220.v[1];
-        fVar30 = fVar30 + local_220.v[2];
-        local_190.v[0] = fVar27 - (float)uVar34;
-        local_190.v[1] = fVar23 - (float)uVar29;
-        local_190.v[2] = fVar30 - (float)uVar37;
-        CG_WorldDirToScreenPosVirtualCentered(param_1,&local_190,(vec2_t *)&local_1c8);
-        if (((((ptVar1->offscreenMaterialIndex != -1) &&
-              (CVar9 = CG_DrawTargets_ClampScreenPosToEdges(param_1,(vec2_t *)&local_1c8),
-              CVar9 != CLIP_NONE)) && (iVar17 = ptVar1->offscreenMaterialIndex, iVar17 != -1)) ||
-            (iVar17 = ptVar1->materialIndex, iVar17 != -1)) &&
-           (pMVar13 = CG_Draw_MaterialHandleForIndex(param_1,iVar17),
-           pdVar6 = DVARFLT_vehHudTargetSize, pMVar13 != (Material *)0x0)) {
+        CVar8 = CLIP_NONE;
+        CG_GetPoseOrigin(&pose->pose,&local_220);
+        fVar22 = fVar22 + local_220.v[0];
+        fVar18 = fVar18 + local_220.v[1];
+        fVar25 = fVar25 + local_220.v[2];
+        local_190.v[0] = fVar22 - (float)uVar29;
+        local_190.v[1] = fVar18 - (float)uVar24;
+        local_190.v[2] = fVar25 - (float)uVar32;
+        CG_WorldDirToScreenPosVirtualCentered(localClientNum,&local_190,(vec2_t *)&local_1c8);
+        if (((((targ->offscreenMaterialIndex != -1) &&
+              (CVar8 = CG_DrawTargets_ClampScreenPosToEdges(localClientNum,(vec2_t *)&local_1c8),
+              CVar8 != CLIP_NONE)) && (iVar12 = targ->offscreenMaterialIndex, iVar12 != -1)) ||
+            (iVar12 = targ->materialIndex, iVar12 != -1)) &&
+           (material = CG_Draw_MaterialHandleForIndex(localClientNum,iVar12),
+           pdVar5 = DVARFLT_vehHudTargetSize, material != (Material *)0x0)) {
           if (DVARFLT_vehHudTargetSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -874,26 +873,26 @@ void __cdecl CG_DrawVehicleTargets(LocalClientNum_t param_1,rectDef_s *param_2,v
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_vehHudTargetSize);
-          fVar22 = (pdVar6->current).value;
-          auVar33 = ZEXT464((uint)fVar22);
-          fVar26 = fVar22 * 0.5;
+          fVar17 = (pdVar5->current).value;
+          auVar28 = ZEXT464((uint)fVar17);
+          fVar21 = fVar17 * 0.5;
           local_170._0_8_ = *(undefined8 *)local_200;
           local_170._8_8_ = *(undefined8 *)(local_200->v + 2);
-          if ((CVar9 == CLIP_NONE) || (ptVar1->offscreenMaterialIndex == -1)) {
-            if ((ptVar1->flags & 0x440U) == 0) {
-              bVar7 = PipRect::CalcOverlap
-                                ((PipRect *)local_1e8,param_1,local_1c8.v[0] - fVar26,
-                                 local_1c8.v[1] - fVar26,fVar22,fVar22,param_2,&local_170);
-              if (bVar7) {
-                bVar3 = param_2->vertAlign;
-                bVar4 = param_2->horzAlign;
-                auVar31 = ZEXT464((uint)(local_1c8.v[1] - fVar26));
-                auVar35 = ZEXT464((uint)(local_1c8.v[0] - fVar26));
-                pSVar14 = ScrPlace_GetActivePlacement(param_1);
-                fVar27 = auVar35._0_4_;
-                fVar23 = auVar31._0_4_;
-                fVar30 = auVar33._0_4_;
-                fVar22 = auVar28._0_4_;
+          if ((CVar8 == CLIP_NONE) || (targ->offscreenMaterialIndex == -1)) {
+            if ((targ->flags & 0x440U) == 0) {
+              bVar6 = PipRect::CalcOverlap
+                                ((PipRect *)local_1e8,localClientNum,local_1c8.v[0] - fVar21,
+                                 local_1c8.v[1] - fVar21,fVar17,fVar17,rect,&local_170);
+              if (bVar6) {
+                bVar2 = rect->vertAlign;
+                bVar3 = rect->horzAlign;
+                auVar26 = ZEXT464((uint)(local_1c8.v[1] - fVar21));
+                auVar30 = ZEXT464((uint)(local_1c8.v[0] - fVar21));
+                scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+                fVar22 = auVar30._0_4_;
+                fVar18 = auVar26._0_4_;
+                fVar25 = auVar28._0_4_;
+                fVar17 = auVar23._0_4_;
                 goto LAB_141d8cc82;
               }
             }
@@ -902,216 +901,218 @@ void __cdecl CG_DrawVehicleTargets(LocalClientNum_t param_1,rectDef_s *param_2,v
               stack0xfffffffffffffe50 = 0xff7fffff00000000;
               afStack_1ac[1] = -3.4028235e+38;
               afStack_1ac[2] = -3.4028235e+38;
-              pDVar15 = Com_GetClientDObj((int)(pcVar11->nextState).number,param_1);
-              if ((ptVar1->lBounds).halfSize.v[0] < auVar36._0_4_) {
-                DObjGetVisibleBounds(pDVar15,&ptVar1->lBounds);
-                if (((ptVar1->lBounds).halfSize.v[0] < auVar36._0_4_) &&
-                   ((ptVar1->entRadius <= auVar36._0_4_ || ((ptVar1->flags & 0x400U) == 0))))
+              obj = Com_GetClientDObj((int)(pose->nextState).number,localClientNum);
+              if ((targ->lBounds).halfSize.v[0] < auVar31._0_4_) {
+                DObjGetVisibleBounds(obj,&targ->lBounds);
+                if (((targ->lBounds).halfSize.v[0] < auVar31._0_4_) &&
+                   ((targ->entRadius <= auVar31._0_4_ || ((targ->flags & 0x400U) == 0))))
                 goto LAB_141d8ccaf;
               }
-              if ((ptVar1->flags & 0x40U) == 0) {
-                if (((uint)ptVar1->flags >> 10 & 1) == 0) {
+              if ((targ->flags & 0x40U) == 0) {
+                if (((uint)targ->flags >> 10 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp"
                                      ,0x266,ASSERT_TYPE_ASSERT,
                                      "(targ->flags & TARGETFLAG_DRAW_RECT)","%s");
                 }
-                fVar22 = ptVar1->entRadius;
-                if (fVar22 <= auVar36._0_4_) {
-                  fVar22 = (ptVar1->lBounds).halfSize.v[1];
-                  fVar26 = (ptVar1->lBounds).halfSize.v[0];
-                  fVar20 = (ptVar1->lBounds).halfSize.v[2];
-                  fVar22 = SQRT(fVar26 * fVar26 + fVar22 * fVar22 + fVar20 * fVar20);
+                fVar17 = targ->entRadius;
+                if (fVar17 <= auVar31._0_4_) {
+                  fVar17 = (targ->lBounds).halfSize.v[1];
+                  fVar21 = (targ->lBounds).halfSize.v[0];
+                  fVar15 = (targ->lBounds).halfSize.v[2];
+                  fVar17 = SQRT(fVar21 * fVar21 + fVar17 * fVar17 + fVar15 * fVar15);
                 }
-                local_190.v[0] = fVar27 - (float)uVar34;
-                local_190.v[1] = fVar23 - (float)uVar29;
-                local_190.v[2] = fVar30 - (float)uVar37;
-                CG_WorldDirToScreenPosVirtualCentered(param_1,&local_190,(vec2_t *)&local_1c8);
+                local_190.v[0] = fVar22 - (float)uVar29;
+                local_190.v[1] = fVar18 - (float)uVar24;
+                local_190.v[2] = fVar25 - (float)uVar32;
+                CG_WorldDirToScreenPosVirtualCentered
+                          (localClientNum,&local_190,(vec2_t *)&local_1c8);
                 local_108.v[0] =
-                     (fVar22 * *(float *)((longlong)&(pcVar10->refdef).view.axis + 0xc) + fVar27) -
-                     (float)uVar34;
-                local_108.v[1] =
-                     (fVar22 * *(float *)((longlong)&(pcVar10->refdef).view.axis + 0x10) + fVar23) -
+                     (fVar17 * *(float *)((longlong)&(pcVar9->refdef).view.axis + 0xc) + fVar22) -
                      (float)uVar29;
+                local_108.v[1] =
+                     (fVar17 * *(float *)((longlong)&(pcVar9->refdef).view.axis + 0x10) + fVar18) -
+                     (float)uVar24;
                 local_108.v[2] =
-                     (fVar22 * *(float *)((longlong)&(pcVar10->refdef).view.axis + 0x14) + fVar30) -
-                     (float)uVar37;
-                CG_WorldDirToScreenPosVirtualCentered(param_1,&local_108,local_f8);
-                fVar22 = auVar28._0_4_;
+                     (fVar17 * *(float *)((longlong)&(pcVar9->refdef).view.axis + 0x14) + fVar25) -
+                     (float)uVar32;
+                CG_WorldDirToScreenPosVirtualCentered(localClientNum,&local_108,local_f8);
+                fVar17 = auVar23._0_4_;
                 afStack_1ac[1] =
                      SQRT(((float)local_f8[0]._4_4_ - local_1c8.v[1]) *
                           ((float)local_f8[0]._4_4_ - local_1c8.v[1]) +
                           ((float)local_f8[0]._0_4_ - local_1c8.v[0]) *
                           ((float)local_f8[0]._0_4_ - local_1c8.v[0]));
-                auVar25 = ZEXT416((uint)afStack_1ac[1]);
+                auVar20 = ZEXT416((uint)afStack_1ac[1]);
                 local_1b8._4_4_ = local_1c8.v[1];
                 local_1b8._0_4_ = local_1c8.v[0];
                 afStack_1ac[0] = afStack_1ac[1];
                 local_1b8._8_4_ = local_1c8.v[2];
-                auVar24 = auVar25;
+                auVar19 = auVar20;
                 afStack_1ac[2] = afStack_1ac[1];
               }
               else {
-                if (auVar28._0_4_ != auVar36._0_4_) {
-                  MatrixTransformVector(&(ptVar1->lBounds).midPoint,&local_150,&local_1a0);
-                  local_1a0.v[0] = (fVar27 + local_1a0.v[0]) - (float)uVar34;
-                  local_1a0.v[1] = (fVar23 + local_1a0.v[1]) - (float)uVar29;
-                  local_1a0.v[2] = (fVar30 + local_1a0.v[2]) - (float)uVar37;
-                  bVar7 = CG_WorldDirToScreenPosVirtualCentered(param_1,&local_1a0,local_160);
-                  if (!bVar7) goto LAB_141d8ccaf;
+                if (auVar23._0_4_ != auVar31._0_4_) {
+                  MatrixTransformVector(&(targ->lBounds).midPoint,&local_150,&local_1a0);
+                  local_1a0.v[0] = (fVar22 + local_1a0.v[0]) - (float)uVar29;
+                  local_1a0.v[1] = (fVar18 + local_1a0.v[1]) - (float)uVar24;
+                  local_1a0.v[2] = (fVar25 + local_1a0.v[2]) - (float)uVar32;
+                  bVar6 = CG_WorldDirToScreenPosVirtualCentered(localClientNum,&local_1a0,local_160)
+                  ;
+                  if (!bVar6) goto LAB_141d8ccaf;
                 }
-                uVar18 = 0;
+                uVar13 = 0;
                 do {
-                  uVar2 = *(uint *)&(ptVar1->lBounds).halfSize;
-                  auVar24 = vpcmpeqd_avx(ZEXT416(uVar18 & 1),SUB6416(ZEXT464(0),0));
-                  auVar24 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar24);
-                  fVar22 = auVar24._0_4_ + (ptVar1->lBounds).midPoint.v[0];
-                  uVar2 = *(uint *)((longlong)&(ptVar1->lBounds).halfSize + 4);
-                  auVar24 = vpcmpeqd_avx(ZEXT416(uVar18 & 2),ZEXT416(0));
-                  auVar24 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar24);
-                  fVar26 = auVar24._0_4_ + (ptVar1->lBounds).midPoint.v[1];
-                  uVar2 = *(uint *)((longlong)&(ptVar1->lBounds).halfSize + 8);
-                  auVar24 = vpcmpeqd_avx(ZEXT416(uVar18 & 4),ZEXT416(0));
-                  auVar24 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar24);
-                  fVar20 = auVar24._0_4_ + (ptVar1->lBounds).midPoint.v[2];
+                  uVar1 = *(uint *)&(targ->lBounds).halfSize;
+                  auVar19 = vpcmpeqd_avx(ZEXT416(uVar13 & 1),SUB6416(ZEXT464(0),0));
+                  auVar19 = vblendvps_avx(ZEXT416(uVar1),ZEXT416(uVar1 ^ 0x80000000),auVar19);
+                  fVar17 = auVar19._0_4_ + (targ->lBounds).midPoint.v[0];
+                  uVar1 = *(uint *)((longlong)&(targ->lBounds).halfSize + 4);
+                  auVar19 = vpcmpeqd_avx(ZEXT416(uVar13 & 2),ZEXT416(0));
+                  auVar19 = vblendvps_avx(ZEXT416(uVar1),ZEXT416(uVar1 ^ 0x80000000),auVar19);
+                  fVar21 = auVar19._0_4_ + (targ->lBounds).midPoint.v[1];
+                  uVar1 = *(uint *)((longlong)&(targ->lBounds).halfSize + 8);
+                  auVar19 = vpcmpeqd_avx(ZEXT416(uVar13 & 4),ZEXT416(0));
+                  auVar19 = vblendvps_avx(ZEXT416(uVar1),ZEXT416(uVar1 ^ 0x80000000),auVar19);
+                  fVar15 = auVar19._0_4_ + (targ->lBounds).midPoint.v[2];
                   local_118.v[0] =
-                       (fVar22 * (float)local_150._0_4_ + fVar26 * (float)local_150._12_4_ +
-                        fVar20 * (float)local_150._24_4_ + fVar27) - local_210.v[0];
+                       (fVar17 * (float)local_150._0_4_ + fVar21 * (float)local_150._12_4_ +
+                        fVar15 * (float)local_150._24_4_ + fVar22) - local_210.v[0];
                   local_118.v[1] =
-                       (fVar22 * (float)local_150._4_4_ + fVar26 * (float)local_150._16_4_ +
-                        fVar20 * (float)local_150._28_4_ + fVar23) - local_210.v[1];
+                       (fVar17 * (float)local_150._4_4_ + fVar21 * (float)local_150._16_4_ +
+                        fVar15 * (float)local_150._28_4_ + fVar18) - local_210.v[1];
                   local_118.v[2] =
-                       (fVar22 * (float)local_150._8_4_ + fVar26 * (float)local_150._20_4_ +
-                        fVar20 * (float)local_150._32_4_ + fVar30) - (float)uVar37;
-                  uVar29 = local_210.v[1];
-                  bVar7 = CG_WorldDirToScreenPosVirtualCentered
-                                    (param_1,&local_118,(vec2_t *)&local_1c8);
-                  if (!bVar7) goto LAB_141d8ccaf;
-                  if (auVar28._0_4_ != auVar36._0_4_) {
+                       (fVar17 * (float)local_150._8_4_ + fVar21 * (float)local_150._20_4_ +
+                        fVar15 * (float)local_150._32_4_ + fVar25) - (float)uVar32;
+                  uVar24 = local_210.v[1];
+                  bVar6 = CG_WorldDirToScreenPosVirtualCentered
+                                    (localClientNum,&local_118,(vec2_t *)&local_1c8);
+                  if (!bVar6) goto LAB_141d8ccaf;
+                  if (auVar23._0_4_ != auVar31._0_4_) {
                     local_128.v[0] = local_1c8.v[0] - (float)local_160[0]._0_4_;
                     local_128.v[1] = local_1c8.v[1] - (float)local_160[0]._4_4_;
-                    Vec2Rotate(&local_128,auVar28._0_4_ * -0.017453292,&local_120);
+                    Vec2Rotate(&local_128,auVar23._0_4_ * -0.017453292,&local_120);
                     local_1c8.v[0] = local_120.v[0] + (float)local_160[0]._0_4_;
                     local_1c8.v[1] = local_120.v[1] + (float)local_160[0]._4_4_;
                   }
                   Bounds_AddPoint((Bounds *)local_1b8,&local_1c8);
-                  fVar22 = auVar28._0_4_;
-                  uVar18 = uVar18 + 1;
-                } while ((int)uVar18 < 8);
-                auVar25 = ZEXT416((uint)afStack_1ac[1]);
-                auVar24 = ZEXT416((uint)afStack_1ac[0]);
+                  fVar17 = auVar23._0_4_;
+                  uVar13 = uVar13 + 1;
+                } while ((int)uVar13 < 8);
+                auVar20 = ZEXT416((uint)afStack_1ac[1]);
+                auVar19 = ZEXT416((uint)afStack_1ac[0]);
               }
-              auVar32 = vminss_avx(auVar25,auVar24);
-              fVar27 = auVar32._0_4_ * 2.0;
-              auVar32 = ZEXT416((uint)fVar27);
-              uVar29 = local_210.v[1];
-              if (((ptVar1->minSize < 1) || ((float)ptVar1->minSize <= fVar27)) ||
-                 ((ptVar1->flags & 0x100U) == 0)) {
-                if (pMVar13->textureCount != '\x01') {
+              auVar27 = vminss_avx(auVar20,auVar19);
+              fVar22 = auVar27._0_4_ * 2.0;
+              auVar27 = ZEXT416((uint)fVar22);
+              uVar24 = local_210.v[1];
+              if (((targ->minSize < 1) || ((float)targ->minSize <= fVar22)) ||
+                 ((targ->flags & 0x100U) == 0)) {
+                if (material->textureCount != '\x01') {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp"
                                      ,0x27f,ASSERT_TYPE_ASSERT,"( ( material->textureCount == 1 ) )"
                                      ,"( material->name ) = %s");
                 }
-                pGVar5 = pMVar13->textureTable->image;
-                if (pGVar5 == (GfxImage *)0x0) {
+                pGVar4 = material->textureTable->image;
+                if (pGVar4 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp"
                                      ,0x281,ASSERT_TYPE_ASSERT,"(image)","%s");
                 }
-                if (pGVar5->semantic != TS_2D) {
+                if (pGVar4->semantic != TS_2D) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp"
                                      ,0x282,ASSERT_TYPE_ASSERT,"( ( image->semantic == TS_2D ) )",
                                      "( image->name ) = %s");
                 }
-                if (pGVar5->levelCount != '\x01') {
+                if (pGVar4->levelCount != '\x01') {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp"
                                      ,0x283,ASSERT_TYPE_ASSERT,"( ( image->levelCount == 1 ) )",
                                      "( image->name ) = %s");
                 }
-                if (((0 < ptVar1->minSize) && (fVar23 = (float)ptVar1->minSize, fVar27 < fVar23)) ||
-                   ((0 < ptVar1->maxSize && (fVar23 = (float)ptVar1->maxSize, fVar23 < fVar27)))) {
-                  fVar27 = auVar25._0_4_;
-                  if (fVar27 == auVar36._0_4_) goto LAB_141d8ccaf;
-                  fVar23 = fVar23 * 0.5;
-                  fVar30 = auVar24._0_4_;
-                  if (fVar27 <= fVar30) {
-                    afStack_1ac[0] = (fVar30 / fVar27) * fVar23;
-                    auVar25 = ZEXT416((uint)afStack_1ac[0]);
-                    auVar24 = ZEXT416((uint)fVar23);
-                    afStack_1ac[1] = fVar23;
+                if (((0 < targ->minSize) && (fVar18 = (float)targ->minSize, fVar22 < fVar18)) ||
+                   ((0 < targ->maxSize && (fVar18 = (float)targ->maxSize, fVar18 < fVar22)))) {
+                  fVar22 = auVar20._0_4_;
+                  if (fVar22 == auVar31._0_4_) goto LAB_141d8ccaf;
+                  fVar18 = fVar18 * 0.5;
+                  fVar25 = auVar19._0_4_;
+                  if (fVar22 <= fVar25) {
+                    afStack_1ac[0] = (fVar25 / fVar22) * fVar18;
+                    auVar20 = ZEXT416((uint)afStack_1ac[0]);
+                    auVar19 = ZEXT416((uint)fVar18);
+                    afStack_1ac[1] = fVar18;
                   }
                   else {
-                    afStack_1ac[1] = (fVar27 / fVar30) * fVar23;
-                    auVar24 = ZEXT416((uint)afStack_1ac[1]);
-                    auVar25 = ZEXT416((uint)fVar23);
-                    afStack_1ac[0] = fVar23;
+                    afStack_1ac[1] = (fVar22 / fVar25) * fVar18;
+                    auVar19 = ZEXT416((uint)afStack_1ac[1]);
+                    auVar20 = ZEXT416((uint)fVar18);
+                    afStack_1ac[0] = fVar18;
                   }
-                  auVar24 = vminss_avx(auVar24,auVar25);
-                  auVar32 = ZEXT416((uint)(auVar24._0_4_ * 2.0));
+                  auVar19 = vminss_avx(auVar19,auVar20);
+                  auVar27 = ZEXT416((uint)(auVar19._0_4_ * 2.0));
                 }
-                uVar8 = pGVar5->height;
-                if (pGVar5->width < pGVar5->height) {
-                  uVar8 = pGVar5->width;
+                uVar7 = pGVar4->height;
+                if (pGVar4->width < pGVar4->height) {
+                  uVar7 = pGVar4->width;
                 }
-                auVar24._0_4_ = (float)uVar8;
-                auVar24._4_8_ = SUB128(ZEXT812(0),4);
-                auVar24._12_4_ = 0;
-                auVar24 = vminss_avx(auVar24,auVar32);
-                CG_DrawScaledRect(param_1,param_2,local_200,pMVar13,(Bounds *)local_1b8,ptVar1,
-                                  auVar24._0_4_,fVar22,pcVar10->time,(PipRect *)local_1e8);
-                uVar29 = local_210.v[1];
+                auVar19._0_4_ = (float)uVar7;
+                auVar19._4_8_ = SUB128(ZEXT812(0),4);
+                auVar19._12_4_ = 0;
+                auVar19 = vminss_avx(auVar19,auVar27);
+                CG_DrawScaledRect(localClientNum,rect,local_200,material,(Bounds *)local_1b8,targ,
+                                  auVar19._0_4_,fVar17,pcVar9->time,(PipRect *)local_1e8);
+                uVar24 = local_210.v[1];
               }
             }
           }
           else {
-            auVar28 = ZEXT1664(auVar36._0_16_);
-            if (CVar9 == CLIP_BOTTOM) {
-              auVar28 = ZEXT464(0x43340000);
+            auVar23 = ZEXT1664(auVar31._0_16_);
+            if (CVar8 == CLIP_BOTTOM) {
+              auVar23 = ZEXT464(0x43340000);
             }
-            else if (CVar9 == CLIP_RIGHT) {
-              auVar28 = ZEXT464(0x42b40000);
+            else if (CVar8 == CLIP_RIGHT) {
+              auVar23 = ZEXT464(0x42b40000);
             }
-            else if (CVar9 == CLIP_LEFT) {
-              auVar28 = ZEXT464(0x43870000);
+            else if (CVar8 == CLIP_LEFT) {
+              auVar23 = ZEXT464(0x43870000);
             }
-            bVar7 = PipRect::CalcOverlap
-                              ((PipRect *)local_1e8,param_1,local_1c8.v[0] - fVar26,
-                               local_1c8.v[1] - fVar26,fVar22,fVar22,param_2,&local_170);
-            if (bVar7) {
-              bVar3 = param_2->vertAlign;
-              bVar4 = param_2->horzAlign;
-              auVar31 = ZEXT464((uint)(local_1c8.v[1] - fVar26));
-              auVar35 = ZEXT464((uint)(local_1c8.v[0] - fVar26));
-              pSVar14 = ScrPlace_GetActivePlacement(param_1);
-              fVar27 = auVar35._0_4_;
-              fVar23 = auVar31._0_4_;
-              fVar30 = auVar33._0_4_;
-              fVar22 = auVar28._0_4_;
+            bVar6 = PipRect::CalcOverlap
+                              ((PipRect *)local_1e8,localClientNum,local_1c8.v[0] - fVar21,
+                               local_1c8.v[1] - fVar21,fVar17,fVar17,rect,&local_170);
+            if (bVar6) {
+              bVar2 = rect->vertAlign;
+              bVar3 = rect->horzAlign;
+              auVar26 = ZEXT464((uint)(local_1c8.v[1] - fVar21));
+              auVar30 = ZEXT464((uint)(local_1c8.v[0] - fVar21));
+              scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+              fVar22 = auVar30._0_4_;
+              fVar18 = auVar26._0_4_;
+              fVar25 = auVar28._0_4_;
+              fVar17 = auVar23._0_4_;
 LAB_141d8cc82:
               CG_DrawRotatedPicWithoutSplitScreenScaling
-                        (pSVar14,fVar27,fVar23,fVar30,fVar30,(uint)bVar4,(uint)bVar3,fVar22,
-                         &local_170,pMVar13);
-              uVar29 = local_210.v[1];
+                        (scrPlace,fVar22,fVar18,fVar25,fVar25,(uint)bVar3,(uint)bVar2,fVar17,
+                         &local_170,material);
+              uVar24 = local_210.v[1];
             }
           }
         }
 LAB_141d8ccaf:
-        pvVar19 = &local_220;
-        for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
-          *(undefined1 *)pvVar19 = 0;
-          pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
+        pvVar14 = &local_220;
+        for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+          *(undefined1 *)pvVar14 = 0;
+          pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
         }
       }
     }
     local_1f8 = local_1f8 + 1;
     if (0x3f < local_1f8) {
-      pvVar19 = &local_210;
-      for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
-        *(undefined1 *)pvVar19 = 0;
-        pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
+      pvVar14 = &local_210;
+      for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+        *(undefined1 *)pvVar14 = 0;
+        pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
       }
       return;
     }
@@ -1157,31 +1158,32 @@ LAB_141d8ccaf:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawPipOnAStickReticle(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3)
+void __cdecl
+CG_DrawPipOnAStickReticle(LocalClientNum_t localClientNum,rectDef_s *rect,vec4_t *color)
 
 {
   byte bVar1;
   byte bVar2;
   undefined1 auVar3 [16];
-  Material *pMVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  int iVar7;
-  cg_t *pcVar8;
-  centity_t *pcVar9;
-  DObj *pDVar10;
-  Weapon *pWVar11;
-  ScreenPlacement *pSVar12;
-  vec4_t *pvVar13;
+  Material *material;
+  dvar_t *pdVar4;
+  bool bVar5;
+  int iVar6;
+  cg_t *pcVar7;
+  centity_t *pose;
+  DObj *obj;
+  Weapon *r_weapon;
+  ScreenPlacement *scrPlace;
+  vec4_t *color_00;
+  float fVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  undefined1 auVar21 [16];
-  undefined1 auVar23 [64];
+  undefined1 auVar15 [16];
+  undefined1 auVar17 [64];
   undefined1 auStackY_1a8 [32];
   int local_138 [2];
   vec4_t *local_130;
@@ -1192,48 +1194,48 @@ void __cdecl CG_DrawPipOnAStickReticle(LocalClientNum_t param_1,rectDef_s *param
   tmat33_t<vec3_t> local_100;
   vec3_t local_dc;
   ulonglong local_d0;
-  undefined1 auVar22 [64];
+  undefined1 auVar16 [64];
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_130 = param_3;
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  pcVar9 = CG_GetEntity(param_1,(int)(pcVar8->predictedPlayerState).viewlocked_entNum);
-  if ((pcVar9->flags & 1) == 0) {
+  local_130 = color;
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  pose = CG_GetEntity(localClientNum,(int)(pcVar7->predictedPlayerState).viewlocked_entNum);
+  if ((pose->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp",0x2ef,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  pDVar10 = Com_GetClientDObj((int)(pcVar9->nextState).number,param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  obj = Com_GetClientDObj((int)(pose->nextState).number,localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar11 = BG_GetWeaponForEntity
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],&pcVar9->nextState);
-  BG_GetProjectileSpeed(pWVar11,false,local_138,local_128);
-  pdVar5 = DVARBOOL_vehHudDrawPipOnStickWhenFreelooking;
-  if (pDVar10 != (DObj *)0x0) {
+  r_weapon = BG_GetWeaponForEntity
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                        &pose->nextState);
+  BG_GetProjectileSpeed(r_weapon,false,local_138,local_128);
+  pdVar4 = DVARBOOL_vehHudDrawPipOnStickWhenFreelooking;
+  if (obj != (DObj *)0x0) {
     if (DVARBOOL_vehHudDrawPipOnStickWhenFreelooking == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_vehHudDrawPipOnStickWhenFreelooking);
-    if ((((pdVar5->current).enabled != false) ||
-        (bVar6 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                 ::TestFlagInternal(&(pcVar8->predictedPlayerState).eFlags,
-                                    GameModeFlagValues::ms_spValue,0x1c), bVar6)) &&
-       (iVar7 = CG_DObjGetWorldTagMatrix
-                          (&pcVar9->pose,pDVar10,scr_const.tag_body,&local_100,&local_dc),
-       iVar7 != 0)) {
-      CG_WorldDirToScreenPosVirtualCentered(param_1,local_100.m,&local_120);
-      fVar18 = (float)local_138[0];
-      local_110.v[0] = fVar18 * (float)local_100._0_4_ + (pcVar9->prevState).pos.trDelta.v[0];
-      local_110.v[2] = fVar18 * (float)local_100._8_4_ + (pcVar9->prevState).pos.trDelta.v[2];
-      local_110.v[1] = fVar18 * (float)local_100._4_4_ + (pcVar9->prevState).pos.trDelta.v[1];
-      bVar6 = CG_WorldDirToScreenPosVirtualCentered(param_1,&local_110,&local_118);
-      if (bVar6) {
+    if ((((pdVar4->current).enabled != false) ||
+        (bVar5 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                 ::TestFlagInternal(&(pcVar7->predictedPlayerState).eFlags,
+                                    GameModeFlagValues::ms_spValue,0x1c), bVar5)) &&
+       (iVar6 = CG_DObjGetWorldTagMatrix(&pose->pose,obj,scr_const.tag_body,&local_100,&local_dc),
+       iVar6 != 0)) {
+      CG_WorldDirToScreenPosVirtualCentered(localClientNum,local_100.m,&local_120);
+      fVar12 = (float)local_138[0];
+      local_110.v[0] = fVar12 * (float)local_100._0_4_ + (pose->prevState).pos.trDelta.v[0];
+      local_110.v[2] = fVar12 * (float)local_100._8_4_ + (pose->prevState).pos.trDelta.v[2];
+      local_110.v[1] = fVar12 * (float)local_100._4_4_ + (pose->prevState).pos.trDelta.v[1];
+      bVar5 = CG_WorldDirToScreenPosVirtualCentered(localClientNum,&local_110,&local_118);
+      if (bVar5) {
         if (cgMedia.vehCenterCircle == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp",0x306
@@ -1249,68 +1251,68 @@ void __cdecl CG_DrawPipOnAStickReticle(LocalClientNum_t param_1,rectDef_s *param
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp",0x308
                              ,ASSERT_TYPE_ASSERT,"(cgMedia.vehHudLine)","%s");
         }
-        fVar20 = local_118.v[0] - local_120.v[0];
-        fVar19 = local_118.v[1] - local_120.v[1];
-        auVar23 = ZEXT464(0x3f800000);
-        auVar21 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar20 * fVar20));
-        auVar22 = ZEXT1664(auVar21);
-        auVar3 = vcmpss_avx(auVar21,ZEXT416(0x80000000),2);
-        auVar3 = vblendvps_avx(auVar21,auVar23._0_16_,auVar3);
-        fVar18 = 1.0 / auVar3._0_4_;
-        fVar20 = fVar20 * fVar18;
-        fVar19 = fVar19 * fVar18;
-        pSVar12 = ScrPlace_GetActivePlacement(param_1);
-        fVar14 = Dvar_GetFloat_Internal_DebugName
-                           (DVARFLT_vehHudReticlePipOnAStickMovingCircle,
-                            "vehHudReticlePipOnAStickMovingCircle");
-        fVar14 = fVar14 * 0.5;
-        fVar15 = Dvar_GetFloat_Internal_DebugName
-                           (DVARFLT_vehHudReticlePipOnAStickCenterCircle,
-                            "vehHudReticlePipOnAStickCenterCircle");
-        fVar15 = fVar15 * 0.5;
-        fVar18 = fVar15 + fVar14;
-        fVar16 = Dvar_GetFloat_Internal_DebugName
+        fVar14 = local_118.v[0] - local_120.v[0];
+        fVar13 = local_118.v[1] - local_120.v[1];
+        auVar17 = ZEXT464(0x3f800000);
+        auVar15 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar14 * fVar14));
+        auVar16 = ZEXT1664(auVar15);
+        auVar3 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+        auVar3 = vblendvps_avx(auVar15,auVar17._0_16_,auVar3);
+        fVar12 = 1.0 / auVar3._0_4_;
+        fVar14 = fVar14 * fVar12;
+        fVar13 = fVar13 * fVar12;
+        scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+        fVar8 = Dvar_GetFloat_Internal_DebugName
+                          (DVARFLT_vehHudReticlePipOnAStickMovingCircle,
+                           "vehHudReticlePipOnAStickMovingCircle");
+        fVar8 = fVar8 * 0.5;
+        fVar9 = Dvar_GetFloat_Internal_DebugName
+                          (DVARFLT_vehHudReticlePipOnAStickCenterCircle,
+                           "vehHudReticlePipOnAStickCenterCircle");
+        fVar9 = fVar9 * 0.5;
+        fVar12 = fVar9 + fVar8;
+        fVar10 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_vehHudReticlePipOnAStickCenterCircleBuffer,
                             "vehHudReticlePipOnAStickCenterCircleBuffer");
-        fVar18 = fVar18 - fVar16;
-        fVar16 = Dvar_GetFloat_Internal_DebugName
+        fVar12 = fVar12 - fVar10;
+        fVar10 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_vehHudReticlePipOnAStickMovingCircleBuffer,
                             "vehHudReticlePipOnAStickMovingCircleBuffer");
-        pvVar13 = local_130;
-        if (fVar18 - fVar16 < auVar22._0_4_) {
-          fVar16 = Dvar_GetFloat_Internal_DebugName
+        color_00 = local_130;
+        if (fVar12 - fVar10 < auVar16._0_4_) {
+          fVar10 = Dvar_GetFloat_Internal_DebugName
                              (DVARFLT_vehHudReticlePipOnAStickCenterCircleBuffer,
                               "vehHudReticlePipOnAStickCenterCircleBuffer");
-          fVar18 = (fVar15 - fVar16) * fVar20 + local_120.v[0];
-          fVar16 = (fVar15 - fVar16) * fVar19 + local_120.v[1];
-          fVar17 = Dvar_GetFloat_Internal_DebugName
+          fVar12 = (fVar9 - fVar10) * fVar14 + local_120.v[0];
+          fVar10 = (fVar9 - fVar10) * fVar13 + local_120.v[1];
+          fVar11 = Dvar_GetFloat_Internal_DebugName
                              (DVARFLT_vehHudReticlePipOnAStickMovingCircleBuffer,
                               "vehHudReticlePipOnAStickMovingCircleBuffer");
-          pMVar4 = cgMedia.vehHudLine;
-          bVar1 = param_2->vertAlign;
-          bVar2 = param_2->horzAlign;
-          fVar20 = (fVar17 - fVar14) * fVar20 + local_118.v[0];
-          fVar19 = (fVar17 - fVar14) * fVar19 + local_118.v[1];
-          fVar17 = Dvar_GetFloat_Internal_DebugName(DVARFLT_vehHudLineWidth,"vehHudLineWidth");
-          pvVar13 = local_130;
-          CG_Draw2DLine(pSVar12,fVar18,fVar16,fVar20,fVar19,fVar17,(uint)bVar2,(uint)bVar1,local_130
-                        ,pMVar4);
+          material = cgMedia.vehHudLine;
+          bVar1 = rect->vertAlign;
+          bVar2 = rect->horzAlign;
+          fVar14 = (fVar11 - fVar8) * fVar14 + local_118.v[0];
+          fVar13 = (fVar11 - fVar8) * fVar13 + local_118.v[1];
+          fVar11 = Dvar_GetFloat_Internal_DebugName(DVARFLT_vehHudLineWidth,"vehHudLineWidth");
+          color_00 = local_130;
+          CG_Draw2DLine(scrPlace,fVar12,fVar10,fVar14,fVar13,fVar11,(uint)bVar2,(uint)bVar1,
+                        local_130,material);
         }
-        fVar18 = Dvar_GetFloat_Internal_DebugName
+        fVar12 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_vehHudReticlePipOnAStickCenterCircle,
                             "vehHudReticlePipOnAStickCenterCircle");
-        fVar20 = 0.0;
+        fVar14 = 0.0;
         CL_DrawStretchPicWithoutSplitScreenScaling
-                  (pSVar12,local_120.v[0] - fVar15,local_120.v[1] - fVar15,fVar18,fVar18,
-                   (uint)param_2->horzAlign,(uint)param_2->vertAlign,0.0,0.0,auVar23._0_4_,
-                   auVar23._0_4_,pvVar13,cgMedia.vehCenterCircle);
-        fVar18 = Dvar_GetFloat_Internal_DebugName
+                  (scrPlace,local_120.v[0] - fVar9,local_120.v[1] - fVar9,fVar12,fVar12,
+                   (uint)rect->horzAlign,(uint)rect->vertAlign,0.0,0.0,auVar17._0_4_,auVar17._0_4_,
+                   color_00,cgMedia.vehCenterCircle);
+        fVar12 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_vehHudReticlePipOnAStickMovingCircle,
                             "vehHudReticlePipOnAStickMovingCircle");
         CL_DrawStretchPicWithoutSplitScreenScaling
-                  (pSVar12,local_118.v[0] - fVar14,local_118.v[1] - fVar14,fVar18,fVar18,
-                   (uint)param_2->horzAlign,(uint)param_2->vertAlign,fVar20,fVar20,auVar23._0_4_,
-                   auVar23._0_4_,pvVar13,cgMedia.vehMovingCircle);
+                  (scrPlace,local_118.v[0] - fVar8,local_118.v[1] - fVar8,fVar12,fVar12,
+                   (uint)rect->horzAlign,(uint)rect->vertAlign,fVar14,fVar14,auVar17._0_4_,
+                   auVar17._0_4_,color_00,cgMedia.vehMovingCircle);
       }
     }
   }
@@ -1345,12 +1347,12 @@ void __cdecl CG_DrawPipOnAStickReticle(LocalClientNum_t param_1,rectDef_s *param
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_InitVehicleReticle(LocalClientNum_t param_1)
+void __cdecl CG_InitVehicleReticle(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   pcVar1->vehReticleLockOnEntNum = 0x7ff;
   pcVar1->vehReticleOffset = (vec2_t)0x0;
   pcVar1->vehReticleVel = (vec2_t)0x0;
@@ -1385,15 +1387,16 @@ void __cdecl CG_InitVehicleReticle(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ReticleStartLockOn(LocalClientNum_t param_1,int param_2,int param_3)
+void __cdecl
+CG_ReticleStartLockOn(LocalClientNum_t localClientNum,int targetEntNum,int msecDuration)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pcVar1->vehReticleLockOnEntNum = param_2;
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar1->vehReticleLockOnEntNum = targetEntNum;
   pcVar1->vehReticleLockOnStartTime = pcVar1->time;
-  pcVar1->vehReticleLockOnDuration = param_3;
+  pcVar1->vehReticleLockOnDuration = msecDuration;
   return;
 }
 
@@ -1427,22 +1430,22 @@ void __cdecl CG_ReticleStartLockOn(LocalClientNum_t param_1,int param_2,int para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_GetTargetPos(LocalClientNum_t param_1,int param_2,vec3_t *param_3)
+bool __cdecl CG_GetTargetPos(LocalClientNum_t localClientNum,int targetEntNum,vec3_t *outPos)
 
 {
   float fVar1;
   float fVar2;
   cg_t *pcVar3;
-  centity_t *pcVar4;
-  targetInfo_t *ptVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  int iVar8;
-  ulonglong uVar9;
-  vec3_t *pvVar10;
+  centity_t *pose;
+  targetInfo_t *ptVar4;
+  longlong lVar5;
+  ulonglong uVar6;
+  int iVar7;
+  ulonglong uVar8;
+  vec3_t *pvVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
   undefined1 auStackY_e8 [32];
   vec3_t local_b8;
   undefined8 local_a8;
@@ -1452,57 +1455,57 @@ bool __cdecl CG_GetTargetPos(LocalClientNum_t param_1,int param_2,vec3_t *param_
   
   local_a8 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  uVar7 = 0;
-  ptVar5 = pcVar3->targets;
-  uVar9 = uVar7;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  uVar6 = 0;
+  ptVar4 = pcVar3->targets;
+  uVar8 = uVar6;
   do {
-    iVar8 = (int)uVar9;
-    if (ptVar5->entNum == param_2) {
-      pcVar4 = CG_GetEntity(param_1,param_2);
-      if (pcVar4 == (centity_t *)0x0) {
+    iVar7 = (int)uVar8;
+    if (ptVar4->entNum == targetEntNum) {
+      pose = CG_GetEntity(localClientNum,targetEntNum);
+      if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp",0x347,
                            ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
       }
-      if ((pcVar3->targets[iVar8].flags & 0x4000U) == 0) {
-        fVar12 = pcVar3->targets[iVar8].offset.v[0];
-        fVar13 = pcVar3->targets[iVar8].offset.v[1];
-        fVar11 = pcVar3->targets[iVar8].offset.v[2];
+      if ((pcVar3->targets[iVar7].flags & 0x4000U) == 0) {
+        fVar11 = pcVar3->targets[iVar7].offset.v[0];
+        fVar12 = pcVar3->targets[iVar7].offset.v[1];
+        fVar10 = pcVar3->targets[iVar7].offset.v[2];
       }
       else {
-        AnglesToAxis(&(pcVar4->pose).angles,&local_a0);
-        pvVar10 = &pcVar3->targets[iVar8].offset;
-        if (pvVar10 == (vec3_t *)local_78) {
+        AnglesToAxis(&(pose->pose).angles,&local_a0);
+        pvVar9 = &pcVar3->targets[iVar7].offset;
+        if (pvVar9 == (vec3_t *)local_78) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                              ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
         }
-        fVar11 = pvVar10->v[1];
-        fVar1 = pvVar10->v[0];
-        fVar2 = pvVar10->v[2];
-        fVar12 = fVar1 * (float)local_a0._0_4_ + fVar11 * (float)local_a0._12_4_ +
+        fVar10 = pvVar9->v[1];
+        fVar1 = pvVar9->v[0];
+        fVar2 = pvVar9->v[2];
+        fVar11 = fVar1 * (float)local_a0._0_4_ + fVar10 * (float)local_a0._12_4_ +
                  fVar2 * (float)local_a0._24_4_;
-        fVar13 = fVar1 * (float)local_a0._4_4_ + fVar11 * (float)local_a0._16_4_ +
+        fVar12 = fVar1 * (float)local_a0._4_4_ + fVar10 * (float)local_a0._16_4_ +
                  fVar2 * (float)local_a0._28_4_;
-        fVar11 = fVar1 * (float)local_a0._8_4_ + fVar11 * (float)local_a0._20_4_ +
+        fVar10 = fVar1 * (float)local_a0._8_4_ + fVar10 * (float)local_a0._20_4_ +
                  fVar2 * (float)local_a0._32_4_;
       }
-      CG_GetPoseOrigin(&pcVar4->pose,&local_b8);
-      param_3->v[0] = fVar12 + local_b8.v[0];
-      param_3->v[1] = fVar13 + local_b8.v[1];
-      param_3->v[2] = fVar11 + local_b8.v[2];
-      pvVar10 = &local_b8;
-      for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-        *(undefined1 *)pvVar10 = 0;
-        pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+      CG_GetPoseOrigin(&pose->pose,&local_b8);
+      outPos->v[0] = fVar11 + local_b8.v[0];
+      outPos->v[1] = fVar12 + local_b8.v[1];
+      outPos->v[2] = fVar10 + local_b8.v[2];
+      pvVar9 = &local_b8;
+      for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+        *(undefined1 *)pvVar9 = 0;
+        pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
       }
       return true;
     }
-    uVar9 = (ulonglong)(iVar8 + 1);
-    uVar7 = uVar7 + 1;
-    ptVar5 = ptVar5 + 1;
-  } while ((longlong)uVar7 < 0x40);
+    uVar8 = (ulonglong)(iVar7 + 1);
+    uVar6 = uVar6 + 1;
+    ptVar4 = ptVar4 + 1;
+  } while ((longlong)uVar6 < 0x40);
   return false;
 }
 
@@ -1540,27 +1543,27 @@ bool __cdecl CG_GetTargetPos(LocalClientNum_t param_1,int param_2,vec3_t *param_
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawBouncingDiamond(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3)
+void __cdecl CG_DrawBouncingDiamond(LocalClientNum_t localClientNum,rectDef_s *rect,vec4_t *color)
 
 {
   byte bVar1;
   byte bVar2;
   float fVar3;
   float fVar4;
-  Material *pMVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  cg_t *pcVar8;
-  centity_t *pcVar9;
-  ScreenPlacement *pSVar10;
-  longlong lVar11;
-  vec3_t *pvVar12;
+  Material *material;
+  dvar_t *pdVar5;
+  bool bVar6;
+  cg_t *pcVar7;
+  centity_t *pose;
+  ScreenPlacement *scrPlace;
+  longlong lVar8;
+  vec3_t *pvVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
+  float s1;
+  float max;
   undefined1 auStackY_138 [32];
   vec3_t local_c8;
   float local_b8;
@@ -1572,73 +1575,73 @@ void __cdecl CG_DrawBouncingDiamond(LocalClientNum_t param_1,rectDef_s *param_2,
   
   local_a0 = 0xfffffffffffffffe;
   local_90 = __security_cookie ^ (ulonglong)auStackY_138;
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  pdVar6 = DVARFLT_vehHudReticleBouncingRadius;
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  pdVar5 = DVARFLT_vehHudReticleBouncingRadius;
   if (DVARFLT_vehHudReticleBouncingRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehHudReticleBouncingRadius);
-  fVar15 = (pdVar6->current).value;
-  fVar18 = 1.0;
-  if (pcVar8->vehReticleLockOnEntNum == 0x7ff) {
-    fVar17 = 0.0;
-    fVar13 = 0.0;
-    fVar14 = 0.0;
+  fVar12 = (pdVar5->current).value;
+  max = 1.0;
+  if (pcVar7->vehReticleLockOnEntNum == 0x7ff) {
+    s1 = 0.0;
+    fVar10 = 0.0;
+    fVar11 = 0.0;
   }
   else {
-    bVar7 = CG_GetTargetPos(param_1,pcVar8->vehReticleLockOnEntNum,&local_c8);
-    if (!bVar7) {
-      pcVar9 = CG_GetEntity(param_1,pcVar8->vehReticleLockOnEntNum);
-      if (pcVar9 == (centity_t *)0x0) {
+    bVar6 = CG_GetTargetPos(localClientNum,pcVar7->vehReticleLockOnEntNum,&local_c8);
+    if (!bVar6) {
+      pose = CG_GetEntity(localClientNum,pcVar7->vehReticleLockOnEntNum);
+      if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp",0x37a,
                            ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
       }
-      CG_GetPoseOrigin(&pcVar9->pose,&local_c8);
+      CG_GetPoseOrigin(&pose->pose,&local_c8);
     }
-    fVar13 = fVar18;
-    RefdefView_GetOrg(&(pcVar8->refdef).view,&local_b0);
+    fVar10 = max;
+    RefdefView_GetOrg(&(pcVar7->refdef).view,&local_b0);
     local_c8.v[0] = local_c8.v[0] - local_b0.v[0];
     local_c8.v[1] = local_c8.v[1] - local_b0.v[1];
     local_c8.v[2] = local_c8.v[2] - local_b0.v[2];
-    CG_WorldDirToScreenPosVirtualCentered(param_1,&local_c8,&local_98);
-    fVar17 = 0.0;
-    fVar18 = fVar13;
-    if (pcVar8->vehReticleLockOnDuration != 0) {
-      fVar13 = I_fclamp((float)(pcVar8->time - pcVar8->vehReticleLockOnStartTime) /
-                        (float)pcVar8->vehReticleLockOnDuration,0.0,fVar13);
+    CG_WorldDirToScreenPosVirtualCentered(localClientNum,&local_c8,&local_98);
+    s1 = 0.0;
+    max = fVar10;
+    if (pcVar7->vehReticleLockOnDuration != 0) {
+      fVar10 = I_fclamp((float)(pcVar7->time - pcVar7->vehReticleLockOnStartTime) /
+                        (float)pcVar7->vehReticleLockOnDuration,0.0,fVar10);
     }
-    fVar15 = fVar15 - fVar13 * fVar15;
-    fVar14 = I_fclamp(fVar13 * 2.0,0.0,fVar18);
-    fVar13 = (local_98.v[0] - 0.0) * fVar14 + 0.0;
-    fVar14 = (local_98.v[1] - 0.0) * fVar14 + 0.0;
-    pvVar12 = &local_b0;
-    for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-      *(undefined1 *)pvVar12 = 0;
-      pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+    fVar12 = fVar12 - fVar10 * fVar12;
+    fVar11 = I_fclamp(fVar10 * 2.0,0.0,max);
+    fVar10 = (local_98.v[0] - 0.0) * fVar11 + 0.0;
+    fVar11 = (local_98.v[1] - 0.0) * fVar11 + 0.0;
+    pvVar9 = &local_b0;
+    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+      *(undefined1 *)pvVar9 = 0;
+      pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
     }
   }
-  if (fVar15 == fVar17) {
-    (pcVar8->vehReticleOffset).v[0] = fVar13;
-    (pcVar8->vehReticleOffset).v[1] = fVar14;
+  if (fVar12 == s1) {
+    (pcVar7->vehReticleOffset).v[0] = fVar10;
+    (pcVar7->vehReticleOffset).v[1] = fVar11;
   }
   else {
-    if ((fVar17 == (pcVar8->vehReticleVel).v[0]) && (fVar17 == (pcVar8->vehReticleVel).v[1])) {
-      bVar7 = true;
+    if ((s1 == (pcVar7->vehReticleVel).v[0]) && (s1 == (pcVar7->vehReticleVel).v[1])) {
+      bVar6 = true;
     }
     else {
-      bVar7 = false;
+      bVar6 = false;
     }
-    fVar13 = (pcVar8->vehReticleOffset).v[0] - fVar13;
-    fVar14 = (pcVar8->vehReticleOffset).v[1] - fVar14;
-    if ((bVar7) || (fVar15 * fVar15 < fVar13 * fVar13 + fVar14 * fVar14)) {
-      fVar15 = I_random();
-      FastSinCos(fVar15 * 360.0 * 0.017453292,&local_b4,&local_b8);
-      (pcVar8->vehReticleVel).v[0] = local_b4;
-      (pcVar8->vehReticleVel).v[1] = local_b8;
-      pdVar6 = DVARFLT_vehHudReticleBouncingSpeed;
+    fVar10 = (pcVar7->vehReticleOffset).v[0] - fVar10;
+    fVar11 = (pcVar7->vehReticleOffset).v[1] - fVar11;
+    if ((bVar6) || (fVar12 * fVar12 < fVar10 * fVar10 + fVar11 * fVar11)) {
+      fVar12 = I_random();
+      FastSinCos(fVar12 * 360.0 * 0.017453292,&local_b4,&local_b8);
+      (pcVar7->vehReticleVel).v[0] = local_b4;
+      (pcVar7->vehReticleVel).v[1] = local_b8;
+      pdVar5 = DVARFLT_vehHudReticleBouncingSpeed;
       if (DVARFLT_vehHudReticleBouncingSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1646,54 +1649,54 @@ void __cdecl CG_DrawBouncingDiamond(LocalClientNum_t param_1,rectDef_s *param_2,
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehHudReticleBouncingSpeed);
-      fVar15 = (pdVar6->current).value;
-      fVar16 = fVar15 * (pcVar8->vehReticleVel).v[0];
-      (pcVar8->vehReticleVel).v[0] = fVar16;
-      fVar15 = fVar15 * (pcVar8->vehReticleVel).v[1];
-      (pcVar8->vehReticleVel).v[1] = fVar15;
-      fVar3 = fVar14 * fVar15 + fVar13 * fVar16;
-      fVar15 = -fVar15;
-      fVar4 = fVar16 * fVar14 + fVar15 * fVar13;
+      fVar12 = (pdVar5->current).value;
+      fVar13 = fVar12 * (pcVar7->vehReticleVel).v[0];
+      (pcVar7->vehReticleVel).v[0] = fVar13;
+      fVar12 = fVar12 * (pcVar7->vehReticleVel).v[1];
+      (pcVar7->vehReticleVel).v[1] = fVar12;
+      fVar3 = fVar11 * fVar12 + fVar10 * fVar13;
+      fVar12 = -fVar12;
+      fVar4 = fVar13 * fVar11 + fVar12 * fVar10;
       if (fVar4 < fVar3) {
-        (pcVar8->vehReticleVel).v[0] = fVar15;
-        (pcVar8->vehReticleVel).v[1] = fVar16;
+        (pcVar7->vehReticleVel).v[0] = fVar12;
+        (pcVar7->vehReticleVel).v[1] = fVar13;
         fVar3 = fVar4;
       }
-      fVar16 = -fVar16;
-      fVar4 = fVar15 * fVar14 + fVar13 * fVar16;
+      fVar13 = -fVar13;
+      fVar4 = fVar12 * fVar11 + fVar10 * fVar13;
       if (fVar4 < fVar3) {
-        (pcVar8->vehReticleVel).v[0] = fVar16;
-        (pcVar8->vehReticleVel).v[1] = fVar15;
+        (pcVar7->vehReticleVel).v[0] = fVar13;
+        (pcVar7->vehReticleVel).v[1] = fVar12;
         fVar3 = fVar4;
       }
-      if (fVar16 * fVar14 + fVar13 * -fVar15 < fVar3) {
-        (pcVar8->vehReticleVel).v[0] = -fVar15;
-        (pcVar8->vehReticleVel).v[1] = fVar16;
+      if (fVar13 * fVar11 + fVar10 * -fVar12 < fVar3) {
+        (pcVar7->vehReticleVel).v[0] = -fVar12;
+        (pcVar7->vehReticleVel).v[1] = fVar13;
       }
     }
-    fVar15 = (float)pcVar8->frametime * 0.001;
-    (pcVar8->vehReticleOffset).v[0] =
-         fVar15 * (pcVar8->vehReticleVel).v[0] + (pcVar8->vehReticleOffset).v[0];
-    (pcVar8->vehReticleOffset).v[1] =
-         fVar15 * (pcVar8->vehReticleVel).v[1] + (pcVar8->vehReticleOffset).v[1];
+    fVar12 = (float)pcVar7->frametime * 0.001;
+    (pcVar7->vehReticleOffset).v[0] =
+         fVar12 * (pcVar7->vehReticleVel).v[0] + (pcVar7->vehReticleOffset).v[0];
+    (pcVar7->vehReticleOffset).v[1] =
+         fVar12 * (pcVar7->vehReticleVel).v[1] + (pcVar7->vehReticleOffset).v[1];
   }
-  pdVar6 = DVARFLT_vehHudReticleBouncingDiamondSize;
+  pdVar5 = DVARFLT_vehHudReticleBouncingDiamondSize;
   if (DVARFLT_vehHudReticleBouncingDiamondSize != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARFLT_vehHudReticleBouncingDiamondSize);
-    pMVar5 = cgMedia.vehBouncingDiamondReticle;
-    fVar15 = (pdVar6->current).value;
-    bVar1 = param_2->vertAlign;
-    bVar2 = param_2->horzAlign;
-    fVar13 = (pcVar8->vehReticleOffset).v[1] - fVar15 * 0.5;
-    fVar14 = (pcVar8->vehReticleOffset).v[0] - fVar15 * 0.5;
-    pSVar10 = ScrPlace_GetActivePlacement(param_1);
+    material = cgMedia.vehBouncingDiamondReticle;
+    fVar12 = (pdVar5->current).value;
+    bVar1 = rect->vertAlign;
+    bVar2 = rect->horzAlign;
+    fVar10 = (pcVar7->vehReticleOffset).v[1] - fVar12 * 0.5;
+    fVar11 = (pcVar7->vehReticleOffset).v[0] - fVar12 * 0.5;
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
     CL_DrawStretchPicWithoutSplitScreenScaling
-              (pSVar10,fVar14,fVar13,fVar15,fVar15,(uint)bVar2,(uint)bVar1,fVar17,fVar17,fVar18,
-               fVar18,param_3,pMVar5);
-    pvVar12 = &local_c8;
-    for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-      *(undefined1 *)pvVar12 = 0;
-      pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+              (scrPlace,fVar11,fVar10,fVar12,fVar12,(uint)bVar2,(uint)bVar1,s1,s1,max,max,color,
+               material);
+    pvVar9 = &local_c8;
+    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+      *(undefined1 *)pvVar9 = 0;
+      pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
     }
     return;
   }
@@ -1731,7 +1734,7 @@ void __cdecl CG_DrawBouncingDiamond(LocalClientNum_t param_1,rectDef_s *param_2,
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawVehicleReticle(LocalClientNum_t param_1,rectDef_s *param_2,vec4_t *param_3)
+void __cdecl CG_DrawVehicleReticle(LocalClientNum_t localClientNum,rectDef_s *rect,vec4_t *color)
 
 {
   short sVar1;
@@ -1740,22 +1743,22 @@ void __cdecl CG_DrawVehicleReticle(LocalClientNum_t param_1,rectDef_s *param_2,v
   bool bVar4;
   cg_t *pcVar5;
   centity_t *pcVar6;
-  BgWeaponMap *pBVar7;
-  Weapon *pWVar8;
+  BgWeaponMap *weaponMap;
+  Weapon *pWVar7;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
           ::TestFlagInternal(&(pcVar5->predictedPlayerState).eFlags,ACTIVE,0xb);
   if ((bVar4) && (sVar1 = (pcVar5->predictedPlayerState).viewlocked_entNum, sVar1 != 0x7ff)) {
-    pcVar6 = CG_GetEntity(param_1,(int)sVar1);
+    pcVar6 = CG_GetEntity(localClientNum,(int)sVar1);
     if ((pcVar6->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_hud.cpp",0x3cb,
                          ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
     }
-    pBVar7 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar8 = BG_GetWeaponForEntity(pBVar7,&pcVar6->nextState);
-    uVar2 = pWVar8->weaponIdx;
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    pWVar7 = BG_GetWeaponForEntity(weaponMap,&pcVar6->nextState);
+    uVar2 = pWVar7->weaponIdx;
     if (uVar2 != 0) {
       if (bg_lastParsedWeaponIndex < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1769,13 +1772,13 @@ void __cdecl CG_DrawVehicleReticle(LocalClientNum_t param_1,rectDef_s *param_2,v
                            ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
       }
       pWVar3 = bg_weaponDefs[uVar2];
-      param_2->horzAlign = '\x02';
-      param_2->vertAlign = '\x02';
+      rect->horzAlign = '\x02';
+      rect->vertAlign = '\x02';
       if (pWVar3->activeReticleType == VEH_ACTIVE_RETICLE_PIP_ON_A_STICK) {
-        CG_DrawPipOnAStickReticle(param_1,param_2,param_3);
+        CG_DrawPipOnAStickReticle(localClientNum,rect,color);
       }
       else if (pWVar3->activeReticleType == VEH_ACTIVE_RETICLE_BOUNCING_DIAMOND) {
-        CG_DrawBouncingDiamond(param_1,param_2,param_3);
+        CG_DrawBouncingDiamond(localClientNum,rect,color);
       }
     }
   }
@@ -1811,7 +1814,7 @@ void __cdecl CG_DrawVehicleReticle(LocalClientNum_t param_1,rectDef_s *param_2,v
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_TargetsChanged(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_TargetsChanged(LocalClientNum_t localClientNum,int num)
 
 {
   undefined8 *puVar1;
@@ -1838,10 +1841,10 @@ void __cdecl CG_TargetsChanged(LocalClientNum_t param_1,int param_2)
   int local_50;
   int local_4c;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  pcVar6 = CL_GetConfigString(param_2);
-  if (param_2 - 0xfaeU < 0x40) {
-    lVar8 = (longlong)param_2 * 0x78;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar6 = CL_GetConfigString(num);
+  if (num - 0xfaeU < 0x40) {
+    lVar8 = (longlong)num * 0x78;
     if (*pcVar6 == '\0') {
       *(undefined4 *)(lVar8 + -0x10d58 + (longlong)pcVar5) = 0x7ff;
     }
@@ -1981,18 +1984,18 @@ void __cdecl CG_TargetsChanged(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CG_DrawVehicleDebug(LocalClientNum_t param_1)
+void __cdecl CG_DrawVehicleDebug(LocalClientNum_t localClientNum)
 
 {
   CgVehicleSystem *this;
   dvar_t *pdVar1;
   bool bVar2;
   cg_t *pcVar3;
-  centity_t *pcVar4;
-  ScreenPlacement *pSVar5;
-  GfxFont *pGVar6;
-  float fVar7;
-  float fVar8;
+  centity_t *cent;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  float x;
+  float scale;
   undefined1 auStackY_118 [32];
   char local_b8 [112];
   ulonglong local_48;
@@ -2006,7 +2009,7 @@ void __cdecl CG_DrawVehicleDebug(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehicleDebug);
   if ((pdVar1->current).integer != 0) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
             ::TestFlagInternal(&(pcVar3->predictedPlayerState).eFlags,ACTIVE,0xb);
     if ((bVar2) && ((pcVar3->predictedPlayerState).viewlocked_entNum != 0x7ff)) {
@@ -2017,31 +2020,31 @@ void __cdecl CG_DrawVehicleDebug(LocalClientNum_t param_1)
                            "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type is not known\n"
                           );
       }
-      if ((uint)CgVehicleSystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgVehicleSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x197,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] == (CgVehicleSystem *)0x0) {
+      if (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x198,
                            ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated vehicle system for localClientNum %d\n"
                           );
       }
-      this = CgVehicleSystem::ms_vehicleSystemArray[(int)param_1];
-      pcVar4 = CG_GetEntity(param_1,(int)(pcVar3->predictedPlayerState).viewlocked_entNum);
-      CgVehicleSystem::GetClient(this,pcVar4);
-      pSVar5 = ScrPlace_GetActivePlacement(param_1);
-      fVar8 = 0.3;
-      pGVar6 = UI_GetFontHandle(pSVar5,6,0.3);
+      this = CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum];
+      cent = CG_GetEntity(localClientNum,(int)(pcVar3->predictedPlayerState).viewlocked_entNum);
+      CgVehicleSystem::GetClient(this,cent);
+      scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+      scale = 0.3;
+      font = UI_GetFontHandle(scrPlace,6,0.3);
       Com_sprintf(local_b8,100,"Speed: %f MPH");
-      fVar7 = 40.0;
-      UI_DrawText(pSVar5,local_b8,100,pGVar6,40.0,280.0,1,1,fVar8,&colorGreen,3);
+      x = 40.0;
+      UI_DrawText(scrPlace,local_b8,100,font,40.0,280.0,1,1,scale,&colorGreen,3);
       Com_sprintf(local_b8,100,"Slide: %f MPH");
-      UI_DrawText(pSVar5,local_b8,100,pGVar6,fVar7,292.0,1,1,fVar8,&colorGreen,3);
+      UI_DrawText(scrPlace,local_b8,100,font,x,292.0,1,1,scale,&colorGreen,3);
     }
   }
   return;

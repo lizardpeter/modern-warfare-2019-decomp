@@ -2,10 +2,10 @@
 
 // 1437B2850  der_length_boolean  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/boolean/der_length_boolean.c:23)
 
-int __cdecl der_length_boolean(ulong *param_1)
+int __cdecl der_length_boolean(ulong *outlen)
 
 {
-  *param_1 = 3;
+  *outlen = 3;
   return 0;
 }
 

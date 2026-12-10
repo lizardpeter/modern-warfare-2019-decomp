@@ -22,8 +22,8 @@ hclCompressibleLinkConstraintSet::hclCompressibleLinkConstraintSet
 
 void __cdecl
 solveCompressibleLinkBatch
-          (int param_1,hkVector4f *param_2,ParticleData *param_3,void *param_4,
-          hkSimdFloat32 *param_5)
+          (int batchSize,hkVector4f *positions,ParticleData *datas,void *linkData,
+          hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -48,18 +48,18 @@ solveCompressibleLinkBatch
   float fVar20;
   undefined1 auVar21 [16];
   
-  if (0 < param_1) {
-    pfVar8 = (float *)((longlong)param_4 + 0xc);
+  if (0 < batchSize) {
+    pfVar8 = (float *)((longlong)linkData + 0xc);
     auVar21._0_12_ = ZEXT812(0);
     auVar21._12_4_ = 0;
-    lVar9 = (longlong)param_1;
+    lVar9 = (longlong)batchSize;
     do {
       uVar5 = *(ushort *)((longlong)pfVar8 + -10);
       uVar6 = *(ushort *)(pfVar8 + -3);
                     /* WARNING: Load size is inaccurate */
-      hVar4.m_quad = *(__m128 *)param_2[uVar6].m_quad.m128_f32;
-      fVar2 = param_3[uVar6].m_invMass;
-      auVar7 = vsubps_avx((undefined1  [16])param_2[uVar5].m_quad,(undefined1  [16])hVar4.m_quad);
+      hVar4.m_quad = *(__m128 *)positions[uVar6].m_quad.m128_f32;
+      fVar2 = datas[uVar6].m_invMass;
+      auVar7 = vsubps_avx((undefined1  [16])positions[uVar5].m_quad,(undefined1  [16])hVar4.m_quad);
       auVar13 = vdpps_avx(auVar7,auVar7,0x7f);
       auVar10 = vcmpps_avx(auVar13,auVar21,2);
       auVar11 = vrsqrtps_avx(auVar13);
@@ -81,17 +81,21 @@ solveCompressibleLinkBatch
       auVar18._4_4_ = fVar14 * auVar13._4_4_;
       auVar18._8_4_ = fVar15 * auVar13._8_4_;
       auVar18._12_4_ = fVar16 * auVar13._12_4_;
-      fVar3 = param_3[uVar5].m_invMass;
+      fVar3 = datas[uVar5].m_invMass;
       fVar20 = *pfVar8;
       if (fVar19 < auVar18._0_4_) {
         if (auVar18._0_4_ < fVar17) goto LAB_142d069c0;
 LAB_142d069c4:
         auVar10 = vsubps_avx(auVar18,auVar10);
-        fVar17 = auVar10._0_4_ * fVar20 * (param_5->m_real).m128_f32[0] * fVar12 * auVar7._0_4_;
-        fVar19 = auVar10._4_4_ * fVar20 * (param_5->m_real).m128_f32[1] * fVar14 * auVar7._4_4_;
-        fVar12 = auVar10._8_4_ * fVar20 * (param_5->m_real).m128_f32[2] * fVar15 * auVar7._8_4_;
-        fVar20 = auVar10._12_4_ * fVar20 * (param_5->m_real).m128_f32[3] * fVar16 * auVar7._12_4_;
-        phVar1 = param_2 + uVar6;
+        fVar17 = auVar10._0_4_ * fVar20 * (constraintStiffness->m_real).m128_f32[0] *
+                 fVar12 * auVar7._0_4_;
+        fVar19 = auVar10._4_4_ * fVar20 * (constraintStiffness->m_real).m128_f32[1] *
+                 fVar14 * auVar7._4_4_;
+        fVar12 = auVar10._8_4_ * fVar20 * (constraintStiffness->m_real).m128_f32[2] *
+                 fVar15 * auVar7._8_4_;
+        fVar20 = auVar10._12_4_ * fVar20 * (constraintStiffness->m_real).m128_f32[3] *
+                 fVar16 * auVar7._12_4_;
+        phVar1 = positions + uVar6;
         (phVar1->m_quad).m128_f32[0] = fVar17 * fVar2 + hVar4.m_quad._0_4_;
         (phVar1->m_quad).m128_f32[1] = fVar19 * fVar2 + hVar4.m_quad._4_4_;
         (phVar1->m_quad).m128_f32[2] = fVar12 * fVar2 + hVar4.m_quad._8_4_;
@@ -100,8 +104,8 @@ LAB_142d069c4:
         auVar13._4_4_ = fVar19 * fVar3;
         auVar13._8_4_ = fVar12 * fVar3;
         auVar13._12_4_ = fVar20 * fVar3;
-        hVar4.m_quad = (__m128)vsubps_avx((undefined1  [16])param_2[uVar5].m_quad,auVar13);
-        param_2[uVar5].m_quad = hVar4.m_quad;
+        hVar4.m_quad = (__m128)vsubps_avx((undefined1  [16])positions[uVar5].m_quad,auVar13);
+        positions[uVar5].m_quad = hVar4.m_quad;
       }
       else if (auVar18._0_4_ < fVar17) {
 LAB_142d069c0:
@@ -121,29 +125,29 @@ LAB_142d069c0:
 
 void __thiscall
 hclCompressibleLinkConstraintSet::apply
-          (hclCompressibleLinkConstraintSet *this,hclSimClothInstance *param_1,float param_2,
-          bool param_3)
+          (hclCompressibleLinkConstraintSet *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness,bool preserveVelocity)
 
 {
-  ParticleData *pPVar1;
-  hkVector4f *phVar2;
+  ParticleData *datas;
+  hkVector4f *positions;
   hkMonitorStream *this_00;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar3 [64];
+  undefined1 auVar1 [64];
   __m128 local_28 [2];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
-  if (0.0 < param_2) {
-    pPVar1 = *(ParticleData **)&param_1->m_simClothData->m_particleDatas;
-    phVar2 = *(hkVector4f **)&param_1->m_particlePositions;
+  auVar1 = ZEXT1664(CONCAT124(in_register_00001284,constraintStiffness));
+  if (0.0 < constraintStiffness) {
+    datas = *(ParticleData **)&simClothInstance->m_simClothData->m_particleDatas;
+    positions = *(hkVector4f **)&simClothInstance->m_particlePositions;
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtCompressible Link Constraints");
     }
     hclClothIWProfileStart("Compressible Link Constraints");
-    local_28[0] = (__m128)vshufps_avx(auVar3._0_16_,auVar3._0_16_,0);
+    local_28[0] = (__m128)vshufps_avx(auVar1._0_16_,auVar1._0_16_,0);
     solveCompressibleLinkBatch
-              (*(int *)&(this->m_links).field_0x8,phVar2,pPVar1,*(void **)&this->m_links,
+              (*(int *)&(this->m_links).field_0x8,positions,datas,*(void **)&this->m_links,
                (hkSimdFloat32 *)local_28);
     hclClothIWProfileEnd();
     if (this_00 != (hkMonitorStream *)0x0) {

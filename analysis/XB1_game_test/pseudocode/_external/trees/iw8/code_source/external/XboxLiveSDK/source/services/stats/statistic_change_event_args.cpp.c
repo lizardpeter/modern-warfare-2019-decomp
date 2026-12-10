@@ -23,9 +23,9 @@ xbox::services::user_statistics::statistic_change_event_args::statistic_change_e
 statistic_change_event_args * __thiscall
 xbox::services::user_statistics::statistic_change_event_args::statistic_change_event_args
           (statistic_change_event_args *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          statistic *param_3)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *xboxUserId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *serviceConfigurationId,statistic *latestStatistic)
 
 {
   void *pvVar1;
@@ -38,67 +38,69 @@ xbox::services::user_statistics::statistic_change_event_args::statistic_change_e
   
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&xboxUserId->field_0x8;
+  uVar4 = *(undefined8 *)&xboxUserId->field_0x10;
+  uVar5 = *(undefined8 *)&xboxUserId->field_0x18;
+  *(undefined8 *)&this->m_xboxUserId = *(undefined8 *)xboxUserId;
   *(undefined8 *)&(this->m_xboxUserId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = 0;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&serviceConfigurationId->field_0x8;
+  uVar4 = *(undefined8 *)&serviceConfigurationId->field_0x10;
+  uVar5 = *(undefined8 *)&serviceConfigurationId->field_0x18;
+  *(undefined8 *)&this->m_serviceConfigurationId = *(undefined8 *)serviceConfigurationId;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_serviceConfigurationId).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_latestStatistic).m_statName.field_0x10 = 0;
   *(undefined8 *)&(this->m_latestStatistic).m_statName.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_3->m_statName).field_0x8;
-  uVar4 = *(undefined8 *)&(param_3->m_statName).field_0x10;
-  uVar5 = *(undefined8 *)&(param_3->m_statName).field_0x18;
-  *(undefined8 *)&(this->m_latestStatistic).m_statName = *(undefined8 *)&param_3->m_statName;
+  uVar3 = *(undefined8 *)&(latestStatistic->m_statName).field_0x8;
+  uVar4 = *(undefined8 *)&(latestStatistic->m_statName).field_0x10;
+  uVar5 = *(undefined8 *)&(latestStatistic->m_statName).field_0x18;
+  *(undefined8 *)&(this->m_latestStatistic).m_statName = *(undefined8 *)&latestStatistic->m_statName
+  ;
   *(undefined8 *)&(this->m_latestStatistic).m_statName.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_latestStatistic).m_statName.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_latestStatistic).m_statName.field_0x18 = uVar5;
-  *(undefined8 *)&(param_3->m_statName).field_0x10 = 0;
-  *(undefined8 *)&(param_3->m_statName).field_0x18 = 7;
-  *(undefined2 *)&param_3->m_statName = 0;
+  *(undefined8 *)&(latestStatistic->m_statName).field_0x10 = 0;
+  *(undefined8 *)&(latestStatistic->m_statName).field_0x18 = 7;
+  *(undefined2 *)&latestStatistic->m_statName = 0;
   *(undefined8 *)&(this->m_latestStatistic).m_statType.field_0x10 = 0;
   *(undefined8 *)&(this->m_latestStatistic).m_statType.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_3->m_statType).field_0x8;
-  uVar4 = *(undefined8 *)&(param_3->m_statType).field_0x10;
-  uVar5 = *(undefined8 *)&(param_3->m_statType).field_0x18;
-  *(undefined8 *)&(this->m_latestStatistic).m_statType = *(undefined8 *)&param_3->m_statType;
+  uVar3 = *(undefined8 *)&(latestStatistic->m_statType).field_0x8;
+  uVar4 = *(undefined8 *)&(latestStatistic->m_statType).field_0x10;
+  uVar5 = *(undefined8 *)&(latestStatistic->m_statType).field_0x18;
+  *(undefined8 *)&(this->m_latestStatistic).m_statType = *(undefined8 *)&latestStatistic->m_statType
+  ;
   *(undefined8 *)&(this->m_latestStatistic).m_statType.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_latestStatistic).m_statType.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_latestStatistic).m_statType.field_0x18 = uVar5;
-  *(undefined8 *)&(param_3->m_statType).field_0x10 = 0;
-  *(undefined8 *)&(param_3->m_statType).field_0x18 = 7;
-  *(undefined2 *)&param_3->m_statType = 0;
+  *(undefined8 *)&(latestStatistic->m_statType).field_0x10 = 0;
+  *(undefined8 *)&(latestStatistic->m_statType).field_0x18 = 7;
+  *(undefined2 *)&latestStatistic->m_statType = 0;
   *(undefined8 *)&(this->m_latestStatistic).m_value.field_0x10 = 0;
   *(undefined8 *)&(this->m_latestStatistic).m_value.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_3->m_value).field_0x8;
-  uVar4 = *(undefined8 *)&(param_3->m_value).field_0x10;
-  uVar5 = *(undefined8 *)&(param_3->m_value).field_0x18;
-  *(undefined8 *)&(this->m_latestStatistic).m_value = *(undefined8 *)&param_3->m_value;
+  uVar3 = *(undefined8 *)&(latestStatistic->m_value).field_0x8;
+  uVar4 = *(undefined8 *)&(latestStatistic->m_value).field_0x10;
+  uVar5 = *(undefined8 *)&(latestStatistic->m_value).field_0x18;
+  *(undefined8 *)&(this->m_latestStatistic).m_value = *(undefined8 *)&latestStatistic->m_value;
   *(undefined8 *)&(this->m_latestStatistic).m_value.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_latestStatistic).m_value.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_latestStatistic).m_value.field_0x18 = uVar5;
-  *(undefined8 *)&(param_3->m_value).field_0x10 = 0;
-  *(undefined8 *)&(param_3->m_value).field_0x18 = 7;
-  *(undefined2 *)&param_3->m_value = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  *(undefined8 *)&(latestStatistic->m_value).field_0x10 = 0;
+  *(undefined8 *)&(latestStatistic->m_value).field_0x18 = 7;
+  *(undefined2 *)&latestStatistic->m_value = 0;
+  if (7 < *(ulonglong *)&xboxUserId->field_0x18) {
+    pvVar1 = *(void **)xboxUserId;
+    lVar2 = *(ulonglong *)&xboxUserId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -108,12 +110,12 @@ xbox::services::user_statistics::statistic_change_event_args::statistic_change_e
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&xboxUserId->field_0x10 = 0;
+  *(undefined8 *)&xboxUserId->field_0x18 = 7;
+  *(undefined2 *)xboxUserId = 0;
+  if (7 < *(ulonglong *)&serviceConfigurationId->field_0x18) {
+    pvVar1 = *(void **)serviceConfigurationId;
+    lVar2 = *(ulonglong *)&serviceConfigurationId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -127,10 +129,10 @@ LAB_1434b6ba5:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  statistic::~statistic(param_3);
+  *(undefined8 *)&serviceConfigurationId->field_0x10 = 0;
+  *(undefined8 *)&serviceConfigurationId->field_0x18 = 7;
+  *(undefined2 *)serviceConfigurationId = 0;
+  statistic::~statistic(latestStatistic);
   return this;
 }
 

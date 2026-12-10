@@ -3,14 +3,13 @@
 // 141F81B90  toObject<hclClothContainer>  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.inl:52)
 
 hclClothContainer * __thiscall
-hkSerialize::InplaceLoad::toObject<hclClothContainer>
-          (InplaceLoad *this,void *param_1,ulong64 param_2)
+hkSerialize::InplaceLoad::toObject<hclClothContainer>(InplaceLoad *this,void *buf,ulong64 bufLen)
 
 {
   bool bVar1;
   Var local_20;
   
-  toVar(this,&local_20,param_1,param_2,(QualifiedType<hkReflect::Type>)0x1486f87f0);
+  toVar(this,&local_20,buf,bufLen,(QualifiedType<hkReflect::Type>)0x1486f87f0);
   if (local_20.m_addr == (hclClothContainer *)0x0) {
     if (((ulonglong)local_20.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
@@ -143,21 +142,21 @@ void __cdecl HavokCloth_Assets_Shutdown(void)
 
 void __cdecl
 hkPointerMap<ClothAsset_const_*,hclClothContainer_*,hkContainerHeapAllocator>::operator_delete
-          (void *param_1,ulong64 param_2)
+          (void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   undefined8 in_R9;
   undefined8 uVar2;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     uVar2 = 0xfffffffffffffffe;
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
     (**(code **)((longlong)*phVar1->m_heap + 0x10))
-              (phVar1->m_heap,param_1,param_2 & 0xffffffff,in_R9,uVar2);
+              (phVar1->m_heap,p,nbytes & 0xffffffff,in_R9,uVar2);
   }
   return;
 }
@@ -181,8 +180,7 @@ void __cdecl HavokCloth_LockAssetRead(void)
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<ClothAsset_const_*,bool_(__cdecl*)(ClothAsset_const_*,ClothAsset_const_*)>
-          (ClothAsset **param_1,int param_2,int param_3,
-          _func___cdecl_bool_ClothAsset_ptr_ClothAsset_ptr *param_4)
+          (ClothAsset **pArr,int d,int h,_func___cdecl_bool_ClothAsset_ptr_ClothAsset_ptr *cmpLess)
 
 {
   ClothAsset *pCVar1;
@@ -192,52 +190,52 @@ quickSortRecursive<ClothAsset_const_*,bool_(__cdecl*)(ClothAsset_const_*,ClothAs
   ulonglong uVar5;
   uint uVar6;
   ulonglong uVar7;
-  int iVar8;
-  ulonglong uVar9;
-  int iVar10;
+  int d_00;
+  ulonglong uVar8;
+  int h_00;
   
-  uVar9 = (ulonglong)param_2;
-  uVar7 = uVar9;
+  uVar8 = (ulonglong)d;
+  uVar7 = uVar8;
   do {
-    uVar5 = (ulonglong)param_3;
-    iVar8 = (int)uVar7;
+    uVar5 = (ulonglong)h;
+    d_00 = (int)uVar7;
     uVar7 = uVar7 & 0xffffffff;
-    pCVar1 = param_1[(longlong)(param_3 + iVar8) >> 1];
-    iVar10 = param_3;
+    pCVar1 = pArr[(longlong)(h + d_00) >> 1];
+    h_00 = h;
     do {
       uVar6 = (uint)uVar7;
-      bVar4 = (*param_4)(param_1[uVar9],pCVar1);
+      bVar4 = (*cmpLess)(pArr[uVar8],pCVar1);
       while (bVar4 != false) {
-        lVar3 = uVar9 + 1;
-        uVar9 = uVar9 + 1;
+        lVar3 = uVar8 + 1;
+        uVar8 = uVar8 + 1;
         uVar6 = (int)uVar7 + 1;
         uVar7 = (ulonglong)uVar6;
-        bVar4 = (*param_4)(param_1[lVar3],pCVar1);
+        bVar4 = (*cmpLess)(pArr[lVar3],pCVar1);
       }
-      bVar4 = (*param_4)(pCVar1,param_1[uVar5]);
+      bVar4 = (*cmpLess)(pCVar1,pArr[uVar5]);
       while (bVar4 != false) {
         lVar3 = uVar5 - 1;
         uVar5 = uVar5 - 1;
-        iVar10 = iVar10 + -1;
-        bVar4 = (*param_4)(pCVar1,param_1[lVar3]);
+        h_00 = h_00 + -1;
+        bVar4 = (*cmpLess)(pCVar1,pArr[lVar3]);
       }
-      if ((longlong)uVar5 < (longlong)uVar9) break;
-      if (uVar5 != uVar9) {
-        pCVar2 = param_1[uVar5];
-        param_1[uVar5] = param_1[uVar9];
-        param_1[uVar9] = pCVar2;
+      if ((longlong)uVar5 < (longlong)uVar8) break;
+      if (uVar5 != uVar8) {
+        pCVar2 = pArr[uVar5];
+        pArr[uVar5] = pArr[uVar8];
+        pArr[uVar8] = pCVar2;
       }
-      iVar10 = iVar10 + -1;
+      h_00 = h_00 + -1;
       uVar5 = uVar5 - 1;
       uVar6 = uVar6 + 1;
       uVar7 = (ulonglong)uVar6;
-      uVar9 = uVar9 + 1;
-    } while ((longlong)uVar9 <= (longlong)uVar5);
-    if (iVar8 < iVar10) {
+      uVar8 = uVar8 + 1;
+    } while ((longlong)uVar8 <= (longlong)uVar5);
+    if (d_00 < h_00) {
       quickSortRecursive<ClothAsset_const_*,bool_(__cdecl*)(ClothAsset_const_*,ClothAsset_const_*)>
-                (param_1,iVar8,iVar10,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar6) {
+    if (h <= (int)uVar6) {
       return;
     }
     uVar7 = (ulonglong)uVar6;
@@ -279,15 +277,15 @@ void __cdecl HavokCloth_UnlockAssetRead(void)
 
 // 141F81CA0  upCast<hclClothContainer,void>  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-hclClothContainer * __cdecl hkReflect::upCast<hclClothContainer,void>(void *param_1,Type *param_2)
+hclClothContainer * __cdecl hkReflect::upCast<hclClothContainer,void>(void *object,Type *srcType)
 
 {
   bool bVar1;
   
-  if (param_2 != (Type *)0x0) {
-    bVar1 = Type::extendsOrEquals(param_2,(Type *)&hclClothContainer::typeData);
+  if (srcType != (Type *)0x0) {
+    bVar1 = Type::extendsOrEquals(srcType,(Type *)&hclClothContainer::typeData);
     if (bVar1) {
-      return param_1;
+      return object;
     }
   }
   return (hclClothContainer *)0x0;
@@ -353,7 +351,7 @@ void __cdecl HavokCloth_UnlockAssetWrite(void)
 // ptradd PTRSUB 1515154a0 0 1
 // ptradd PTRSUB 1515154a0 0 1
 
-void __cdecl HavokCloth_AddClothAsset(ClothAsset *param_1)
+void __cdecl HavokCloth_AddClothAsset(ClothAsset *clothAsset)
 
 {
   undefined1 *puVar1;
@@ -375,24 +373,24 @@ void __cdecl HavokCloth_AddClothAsset(ClothAsset *param_1)
   Var local_20;
   ulonglong uVar12;
   
-  if (param_1 == (ClothAsset *)0x0) {
+  if (clothAsset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0x74,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
   }
-  if (param_1->havokData == (char *)0x0) {
+  if (clothAsset->havokData == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0x75,ASSERT_TYPE_ASSERT,"(clothAsset->havokData)","%s");
   }
-  if (param_1->havokDataSize == 0) {
+  if (clothAsset->havokDataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0x76,ASSERT_TYPE_ASSERT,"(clothAsset->havokDataSize > 0)","%s");
   }
   this_00 = hkSerialize::InplaceLoad::InplaceLoad(&local_30);
   hkSerialize::InplaceLoad::toVar
-            (this_00,&local_20,param_1->havokData,(ulonglong)param_1->havokDataSize,
+            (this_00,&local_20,clothAsset->havokData,(ulonglong)clothAsset->havokDataSize,
              (QualifiedType<hkReflect::Type>)0x1486f87f0);
   if (local_20.m_addr == (void *)0x0) {
     if (((ulonglong)local_20.m_impl & 1) != 0) {
@@ -429,8 +427,8 @@ void __cdecl HavokCloth_AddClothAsset(ClothAsset *param_1)
                        "%s\n\tTrying to Add a cloth asset but the container is NULL");
   }
   uVar11 = *(uint *)&(s_havokClothAssets->m_map).field_0xc;
-  iVar7 = (int)param_1;
-  iVar5 = (int)((ulonglong)param_1 >> 0x20);
+  iVar7 = (int)clothAsset;
+  iVar5 = (int)((ulonglong)clothAsset >> 0x20);
   if (0 < (int)uVar11) {
     uVar9 = iVar7 * -0x61c8864f;
     uVar10 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | iVar7 * -0x4f000000;
@@ -439,7 +437,7 @@ void __cdecl HavokCloth_AddClothAsset(ClothAsset *param_1)
     uVar9 = ((uVar10 >> 2) + 0x9e3779b9 + uVar9 * 0x40 + uVar10 ^ uVar9) & uVar11;
     pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + (ulonglong)uVar9 * 0x10);
     while (pCVar2 != (ClothAsset *)0xffffffffffffffff) {
-      if (pCVar2 == param_1) goto LAB_141f81fa5;
+      if (pCVar2 == clothAsset) goto LAB_141f81fa5;
       uVar9 = uVar9 + 1 & uVar11;
       pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + (ulonglong)uVar9 * 0x10);
     }
@@ -474,7 +472,7 @@ LAB_141f81fa5:
 LAB_141f820a1:
       puVar1 = &(this->m_map).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + iVar13;
-      *(ClothAsset **)(lVar3 + (longlong)(int)uVar11 * 0x10) = param_1;
+      *(ClothAsset **)(lVar3 + (longlong)(int)uVar11 * 0x10) = clothAsset;
       *(void **)(*(longlong *)&this->m_map + 8 + (longlong)(int)uVar11 * 0x10) = pvVar8;
       if (iVar13 != 0) {
         s_havokClothAssetLock.writeThreadId = 0;
@@ -488,7 +486,7 @@ LAB_141f820a1:
                          "(s_havokClothAssets->insert( clothAsset, container ))","%s");
     }
     uVar11 = (uint)uVar12;
-    if (pCVar2 == param_1) {
+    if (pCVar2 == clothAsset) {
       iVar13 = 0;
       goto LAB_141f820a1;
     }
@@ -505,28 +503,28 @@ LAB_141f820a1:
 // ptradd PTRSUB 1515154a0 0 1
 // ptradd PTRSUB 1515154a0 0 1
 
-void __cdecl HavokCloth_ReleaseClothAsset(ClothAsset *param_1,bool param_2)
+void __cdecl HavokCloth_ReleaseClothAsset(ClothAsset *clothAsset,bool unloadData)
 
 {
   uint uVar1;
   ClothAsset *pCVar2;
   int iVar3;
   uint uVar4;
-  Dummy *pDVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  Dummy *it;
+  uint uVar5;
+  ulonglong uVar6;
   
-  if (param_1 == (ClothAsset *)0x0) {
+  if (clothAsset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0x8a,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
   }
-  if (param_1->havokData == (char *)0x0) {
+  if (clothAsset->havokData == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0x8b,ASSERT_TYPE_ASSERT,"(clothAsset->havokData)","%s");
   }
-  if (param_1->havokDataSize == 0) {
+  if (clothAsset->havokDataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0x8c,ASSERT_TYPE_ASSERT,"(clothAsset->havokDataSize > 0)","%s");
@@ -541,34 +539,34 @@ void __cdecl HavokCloth_ReleaseClothAsset(ClothAsset *param_1,bool param_2)
   }
   uVar1 = *(uint *)&(s_havokClothAssets->m_map).field_0xc;
   if (0 < (int)uVar1) {
-    iVar3 = (int)((ulonglong)param_1 >> 0x20);
+    iVar3 = (int)((ulonglong)clothAsset >> 0x20);
     uVar4 = iVar3 * -0x61c8864f;
-    uVar6 = (int)param_1 * -0x61c8864f;
+    uVar5 = (int)clothAsset * -0x61c8864f;
     uVar4 = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | iVar3 * -0x4f000000;
-    uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 |
-            (int)param_1 * -0x4f000000;
-    uVar4 = ((uVar6 >> 2) + 0x9e3779b9 + uVar4 * 0x40 + uVar6 ^ uVar4) & uVar1;
-    uVar7 = (ulonglong)uVar4;
-    pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar7 * 0x10);
+    uVar5 = uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 |
+            (int)clothAsset * -0x4f000000;
+    uVar4 = ((uVar5 >> 2) + 0x9e3779b9 + uVar4 * 0x40 + uVar5 ^ uVar4) & uVar1;
+    uVar6 = (ulonglong)uVar4;
+    pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar6 * 0x10);
     while (pCVar2 != (ClothAsset *)0xffffffffffffffff) {
-      pDVar5 = (Dummy *)(ulonglong)uVar4;
-      if (pCVar2 == param_1) goto LAB_141f831a5;
-      uVar4 = (int)uVar7 + 1U & uVar1;
-      uVar7 = (ulonglong)uVar4;
-      pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar7 * 0x10);
+      it = (Dummy *)(ulonglong)uVar4;
+      if (pCVar2 == clothAsset) goto LAB_141f831a5;
+      uVar4 = (int)uVar6 + 1U & uVar1;
+      uVar6 = (ulonglong)uVar4;
+      pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar6 * 0x10);
     }
   }
-  pDVar5 = (Dummy *)(longlong)(int)(uVar1 + 1);
+  it = (Dummy *)(longlong)(int)(uVar1 + 1);
 LAB_141f831a5:
-  if ((int)pDVar5 <= (int)uVar1) {
+  if ((int)it <= (int)uVar1) {
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-               s_havokClothAssets,pDVar5);
+               s_havokClothAssets,it);
     s_havokClothAssetLock.writeThreadId = 0;
     ReleaseSRWLockExclusive((PSRWLOCK)&s_havokClothAssetLock);
     Sys_CheckReleaseLock(&s_havokClothAssetLock);
-    if (param_2) {
-      hkSerialize::InplaceLoad::unload(param_1->havokData,(ulonglong)param_1->havokDataSize);
+    if (unloadData) {
+      hkSerialize::InplaceLoad::unload(clothAsset->havokData,(ulonglong)clothAsset->havokDataSize);
     }
     return;
   }
@@ -588,7 +586,7 @@ LAB_141f831a5:
 // ptradd PTRSUB 1515154a0 0 1
 // ptradd PTRSUB 1515154a0 0 1
 
-void __cdecl HavokCloth_SwapClothAsset(ClothAsset *param_1,ClothAsset *param_2)
+void __cdecl HavokCloth_SwapClothAsset(ClothAsset *from,ClothAsset *to)
 
 {
   undefined1 *puVar1;
@@ -644,271 +642,270 @@ void __cdecl HavokCloth_SwapClothAsset(ClothAsset *param_1,ClothAsset *param_2)
   uint uVar49;
   int iVar50;
   int iVar51;
-  Dummy *pDVar52;
-  Dummy *pDVar53;
-  int iVar54;
-  uint uVar55;
-  uint uVar56;
-  ulonglong uVar57;
-  int iVar58;
+  Dummy *it;
+  Dummy *it_00;
+  int iVar52;
+  uint uVar53;
+  uint uVar54;
+  ulonglong uVar55;
+  int iVar56;
   hkMemoryAllocator local_res8;
   hkMemoryAllocator local_res10;
   
-  if (param_1 == (ClothAsset *)0x0) {
+  if (from == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0xa2,ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_2 == (ClothAsset *)0x0) {
+  if (to == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0xa3,ASSERT_TYPE_ASSERT,"(to)","%s");
   }
   HavokCloth_LockAssetWrite();
-  uVar56 = *(uint *)&(s_havokClothAssets->m_map).field_0xc;
-  iVar50 = (int)param_1;
-  iVar47 = (int)((ulonglong)param_1 >> 0x20);
-  if (0 < (int)uVar56) {
-    uVar55 = iVar50 * -0x61c8864f;
+  uVar54 = *(uint *)&(s_havokClothAssets->m_map).field_0xc;
+  iVar50 = (int)from;
+  iVar47 = (int)((ulonglong)from >> 0x20);
+  if (0 < (int)uVar54) {
+    uVar53 = iVar50 * -0x61c8864f;
     uVar49 = iVar47 * -0x61c8864f;
-    uVar55 = uVar55 >> 0x18 | (uVar55 & 0xff0000) >> 8 | (uVar55 & 0xff00) << 8 |
+    uVar53 = uVar53 >> 0x18 | (uVar53 & 0xff0000) >> 8 | (uVar53 & 0xff00) << 8 |
              iVar50 * -0x4f000000;
     uVar49 = uVar49 >> 0x18 | (uVar49 & 0xff0000) >> 8 | (uVar49 & 0xff00) << 8 |
              iVar47 * -0x4f000000;
-    uVar49 = ((uVar55 >> 2) + 0x9e3779b9 + uVar49 * 0x40 + uVar55 ^ uVar49) & uVar56;
-    uVar57 = (ulonglong)uVar49;
-    pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar57 * 0x10);
+    uVar49 = ((uVar53 >> 2) + 0x9e3779b9 + uVar49 * 0x40 + uVar53 ^ uVar49) & uVar54;
+    uVar55 = (ulonglong)uVar49;
+    pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar55 * 0x10);
     while (pCVar2 != (ClothAsset *)0xffffffffffffffff) {
-      pDVar52 = (Dummy *)(ulonglong)uVar49;
-      if (pCVar2 == param_1) goto LAB_141f833e5;
-      uVar49 = (int)uVar57 + 1U & uVar56;
-      uVar57 = (ulonglong)uVar49;
-      pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar57 * 0x10);
+      it = (Dummy *)(ulonglong)uVar49;
+      if (pCVar2 == from) goto LAB_141f833e5;
+      uVar49 = (int)uVar55 + 1U & uVar54;
+      uVar55 = (ulonglong)uVar49;
+      pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar55 * 0x10);
     }
   }
-  pDVar52 = (Dummy *)(longlong)(int)(uVar56 + 1);
+  it = (Dummy *)(longlong)(int)(uVar54 + 1);
 LAB_141f833e5:
-  iVar54 = (int)param_2;
-  iVar58 = (int)((ulonglong)param_2 >> 0x20);
-  if (0 < (int)uVar56) {
-    uVar55 = iVar54 * -0x61c8864f;
-    uVar49 = iVar58 * -0x61c8864f;
-    uVar55 = uVar55 >> 0x18 | (uVar55 & 0xff0000) >> 8 | (uVar55 & 0xff00) << 8 |
-             iVar54 * -0x4f000000;
+  iVar52 = (int)to;
+  iVar56 = (int)((ulonglong)to >> 0x20);
+  if (0 < (int)uVar54) {
+    uVar53 = iVar52 * -0x61c8864f;
+    uVar49 = iVar56 * -0x61c8864f;
+    uVar53 = uVar53 >> 0x18 | (uVar53 & 0xff0000) >> 8 | (uVar53 & 0xff00) << 8 |
+             iVar52 * -0x4f000000;
     uVar49 = uVar49 >> 0x18 | (uVar49 & 0xff0000) >> 8 | (uVar49 & 0xff00) << 8 |
-             iVar58 * -0x4f000000;
-    uVar49 = ((uVar55 >> 2) + 0x9e3779b9 + uVar49 * 0x40 + uVar55 ^ uVar49) & uVar56;
-    uVar57 = (ulonglong)uVar49;
-    pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar57 * 0x10);
+             iVar56 * -0x4f000000;
+    uVar49 = ((uVar53 >> 2) + 0x9e3779b9 + uVar49 * 0x40 + uVar53 ^ uVar49) & uVar54;
+    uVar55 = (ulonglong)uVar49;
+    pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar55 * 0x10);
     while (pCVar2 != (ClothAsset *)0xffffffffffffffff) {
-      pDVar53 = (Dummy *)(ulonglong)uVar49;
-      if (pCVar2 == param_2) goto LAB_141f83465;
-      uVar49 = (int)uVar57 + 1U & uVar56;
-      uVar57 = (ulonglong)uVar49;
-      pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar57 * 0x10);
+      it_00 = (Dummy *)(ulonglong)uVar49;
+      if (pCVar2 == to) goto LAB_141f83465;
+      uVar49 = (int)uVar55 + 1U & uVar54;
+      uVar55 = (ulonglong)uVar49;
+      pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar55 * 0x10);
     }
   }
-  pDVar53 = (Dummy *)(longlong)(int)(uVar56 + 1);
+  it_00 = (Dummy *)(longlong)(int)(uVar54 + 1);
 LAB_141f83465:
-  if ((int)uVar56 < (int)pDVar52) {
+  if ((int)uVar54 < (int)it) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0xab,ASSERT_TYPE_ASSERT,"(s_havokClothAssets->isValid( fromIt ))","%s");
   }
-  if (*(int *)&(s_havokClothAssets->m_map).field_0xc < (int)pDVar53) {
+  if (*(int *)&(s_havokClothAssets->m_map).field_0xc < (int)it_00) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0xac,ASSERT_TYPE_ASSERT,"(s_havokClothAssets->isValid( toIt ))","%s");
   }
-  uVar3 = *(undefined8 *)
-           (*(longlong *)&s_havokClothAssets->m_map + 8 + (longlong)(int)pDVar52 * 0x10);
-  uVar4 = *(undefined8 *)
-           (*(longlong *)&s_havokClothAssets->m_map + 8 + (longlong)(int)pDVar53 * 0x10);
+  uVar3 = *(undefined8 *)(*(longlong *)&s_havokClothAssets->m_map + 8 + (longlong)(int)it * 0x10);
+  uVar4 = *(undefined8 *)(*(longlong *)&s_havokClothAssets->m_map + 8 + (longlong)(int)it_00 * 0x10)
+  ;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-             s_havokClothAssets,pDVar52);
+             s_havokClothAssets,it);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-             s_havokClothAssets,pDVar53);
+             s_havokClothAssets,it_00);
   this = s_havokClothAssets;
-  bVar16 = param_2->standAlone;
-  uVar17 = *(undefined3 *)&param_2->field_0x9;
-  uVar56 = param_2->havokDataSize;
-  pcVar6 = param_2->havokData;
-  pCVar7 = param_2->boneMappingSets;
-  pcVar8 = param_1->name;
-  bVar26 = param_1->standAlone;
-  uVar27 = *(undefined3 *)&param_1->field_0x9;
-  uVar49 = param_1->havokDataSize;
-  pcVar9 = param_1->havokData;
-  pCVar10 = param_1->boneMappingSets;
-  uVar55 = param_1->boneMappingSetCount;
-  uVar28 = *(undefined4 *)&param_1->field_0x24;
-  pcVar11 = param_1->animationStateName;
-  uVar29 = param_1->animationStateIdx;
-  uVar30 = *(undefined4 *)&param_1->field_0x34;
-  pCVar12 = param_1->simulationLods;
-  uVar31 = param_1->simulationLodCount;
-  iVar32 = param_1->surfaceTypeIndex;
-  bVar33 = param_1->vectorFieldSupport;
-  uVar34 = *(undefined3 *)&param_1->field_0x49;
-  fVar35 = param_1->vectorFieldDrag;
-  bVar36 = param_1->bulletSupport;
-  uVar37 = *(undefined3 *)&param_1->field_0x51;
-  iVar38 = param_1->bulletProxyUpdateRate;
-  fVar39 = param_1->bulletForce;
-  fVar40 = param_1->defaultSpeed;
-  fVar41 = param_1->speedBlendSpeed;
-  fVar42 = param_1->soundIWMaxDistanceSq;
-  fVar43 = param_1->soundHKMaxDistanceSq;
-  uVar44 = *(undefined4 *)&param_1->field_0x6c;
-  pCVar13 = param_1->sounds;
-  uVar45 = param_1->soundCount;
-  uVar46 = *(undefined4 *)&param_1->field_0x7c;
-  param_1->name = param_2->name;
-  param_1->standAlone = bVar16;
-  *(undefined3 *)&param_1->field_0x9 = uVar17;
-  param_1->havokDataSize = uVar56;
-  param_1->havokData = pcVar6;
-  param_1->boneMappingSets = pCVar7;
-  uVar18 = *(undefined4 *)&param_2->field_0x24;
-  pcVar6 = param_2->animationStateName;
-  uVar56 = param_2->animationStateIdx;
-  uVar19 = *(undefined4 *)&param_2->field_0x34;
-  pCVar14 = param_2->simulationLods;
-  param_1->boneMappingSetCount = param_2->boneMappingSetCount;
-  *(undefined4 *)&param_1->field_0x24 = uVar18;
-  param_1->animationStateName = pcVar6;
-  param_1->animationStateIdx = uVar56;
-  *(undefined4 *)&param_1->field_0x34 = uVar19;
-  param_1->simulationLods = pCVar14;
-  iVar51 = param_2->surfaceTypeIndex;
-  bVar16 = param_2->vectorFieldSupport;
-  uVar17 = *(undefined3 *)&param_2->field_0x49;
-  fVar20 = param_2->vectorFieldDrag;
-  bVar21 = param_2->bulletSupport;
-  uVar22 = *(undefined3 *)&param_2->field_0x51;
-  iVar23 = param_2->bulletProxyUpdateRate;
-  fVar24 = param_2->bulletForce;
-  fVar25 = param_2->defaultSpeed;
-  param_1->simulationLodCount = param_2->simulationLodCount;
-  param_1->surfaceTypeIndex = iVar51;
-  param_1->vectorFieldSupport = bVar16;
-  *(undefined3 *)&param_1->field_0x49 = uVar17;
-  param_1->vectorFieldDrag = fVar20;
-  param_1->bulletSupport = bVar21;
-  *(undefined3 *)&param_1->field_0x51 = uVar22;
-  param_1->bulletProxyUpdateRate = iVar23;
-  param_1->bulletForce = fVar24;
-  param_1->defaultSpeed = fVar25;
-  fVar20 = param_2->soundIWMaxDistanceSq;
-  fVar24 = param_2->soundHKMaxDistanceSq;
-  uVar18 = *(undefined4 *)&param_2->field_0x6c;
-  pCVar15 = param_2->sounds;
-  uVar56 = param_2->soundCount;
-  uVar19 = *(undefined4 *)&param_2->field_0x7c;
-  param_1->speedBlendSpeed = param_2->speedBlendSpeed;
-  param_1->soundIWMaxDistanceSq = fVar20;
-  param_1->soundHKMaxDistanceSq = fVar24;
-  *(undefined4 *)&param_1->field_0x6c = uVar18;
-  param_1->sounds = pCVar15;
-  param_1->soundCount = uVar56;
-  *(undefined4 *)&param_1->field_0x7c = uVar19;
-  param_2->name = pcVar8;
-  param_2->standAlone = bVar26;
-  *(undefined3 *)&param_2->field_0x9 = uVar27;
-  param_2->havokDataSize = uVar49;
-  param_2->havokData = pcVar9;
-  param_2->boneMappingSets = pCVar10;
-  param_2->boneMappingSetCount = uVar55;
-  *(undefined4 *)&param_2->field_0x24 = uVar28;
-  param_2->animationStateName = pcVar11;
-  param_2->animationStateIdx = uVar29;
-  *(undefined4 *)&param_2->field_0x34 = uVar30;
-  param_2->simulationLods = pCVar12;
-  param_2->simulationLodCount = uVar31;
-  param_2->surfaceTypeIndex = iVar32;
-  param_2->vectorFieldSupport = bVar33;
-  *(undefined3 *)&param_2->field_0x49 = uVar34;
-  param_2->vectorFieldDrag = fVar35;
-  param_2->bulletSupport = bVar36;
-  *(undefined3 *)&param_2->field_0x51 = uVar37;
-  param_2->bulletProxyUpdateRate = iVar38;
-  param_2->bulletForce = fVar39;
-  param_2->defaultSpeed = fVar40;
-  param_2->speedBlendSpeed = fVar41;
-  param_2->soundIWMaxDistanceSq = fVar42;
-  param_2->soundHKMaxDistanceSq = fVar43;
-  *(undefined4 *)&param_2->field_0x6c = uVar44;
-  param_2->sounds = pCVar13;
-  param_2->soundCount = uVar45;
-  *(undefined4 *)&param_2->field_0x7c = uVar46;
+  bVar16 = to->standAlone;
+  uVar17 = *(undefined3 *)&to->field_0x9;
+  uVar54 = to->havokDataSize;
+  pcVar6 = to->havokData;
+  pCVar7 = to->boneMappingSets;
+  pcVar8 = from->name;
+  bVar26 = from->standAlone;
+  uVar27 = *(undefined3 *)&from->field_0x9;
+  uVar49 = from->havokDataSize;
+  pcVar9 = from->havokData;
+  pCVar10 = from->boneMappingSets;
+  uVar53 = from->boneMappingSetCount;
+  uVar28 = *(undefined4 *)&from->field_0x24;
+  pcVar11 = from->animationStateName;
+  uVar29 = from->animationStateIdx;
+  uVar30 = *(undefined4 *)&from->field_0x34;
+  pCVar12 = from->simulationLods;
+  uVar31 = from->simulationLodCount;
+  iVar32 = from->surfaceTypeIndex;
+  bVar33 = from->vectorFieldSupport;
+  uVar34 = *(undefined3 *)&from->field_0x49;
+  fVar35 = from->vectorFieldDrag;
+  bVar36 = from->bulletSupport;
+  uVar37 = *(undefined3 *)&from->field_0x51;
+  iVar38 = from->bulletProxyUpdateRate;
+  fVar39 = from->bulletForce;
+  fVar40 = from->defaultSpeed;
+  fVar41 = from->speedBlendSpeed;
+  fVar42 = from->soundIWMaxDistanceSq;
+  fVar43 = from->soundHKMaxDistanceSq;
+  uVar44 = *(undefined4 *)&from->field_0x6c;
+  pCVar13 = from->sounds;
+  uVar45 = from->soundCount;
+  uVar46 = *(undefined4 *)&from->field_0x7c;
+  from->name = to->name;
+  from->standAlone = bVar16;
+  *(undefined3 *)&from->field_0x9 = uVar17;
+  from->havokDataSize = uVar54;
+  from->havokData = pcVar6;
+  from->boneMappingSets = pCVar7;
+  uVar18 = *(undefined4 *)&to->field_0x24;
+  pcVar6 = to->animationStateName;
+  uVar54 = to->animationStateIdx;
+  uVar19 = *(undefined4 *)&to->field_0x34;
+  pCVar14 = to->simulationLods;
+  from->boneMappingSetCount = to->boneMappingSetCount;
+  *(undefined4 *)&from->field_0x24 = uVar18;
+  from->animationStateName = pcVar6;
+  from->animationStateIdx = uVar54;
+  *(undefined4 *)&from->field_0x34 = uVar19;
+  from->simulationLods = pCVar14;
+  iVar51 = to->surfaceTypeIndex;
+  bVar16 = to->vectorFieldSupport;
+  uVar17 = *(undefined3 *)&to->field_0x49;
+  fVar20 = to->vectorFieldDrag;
+  bVar21 = to->bulletSupport;
+  uVar22 = *(undefined3 *)&to->field_0x51;
+  iVar23 = to->bulletProxyUpdateRate;
+  fVar24 = to->bulletForce;
+  fVar25 = to->defaultSpeed;
+  from->simulationLodCount = to->simulationLodCount;
+  from->surfaceTypeIndex = iVar51;
+  from->vectorFieldSupport = bVar16;
+  *(undefined3 *)&from->field_0x49 = uVar17;
+  from->vectorFieldDrag = fVar20;
+  from->bulletSupport = bVar21;
+  *(undefined3 *)&from->field_0x51 = uVar22;
+  from->bulletProxyUpdateRate = iVar23;
+  from->bulletForce = fVar24;
+  from->defaultSpeed = fVar25;
+  fVar20 = to->soundIWMaxDistanceSq;
+  fVar24 = to->soundHKMaxDistanceSq;
+  uVar18 = *(undefined4 *)&to->field_0x6c;
+  pCVar15 = to->sounds;
+  uVar54 = to->soundCount;
+  uVar19 = *(undefined4 *)&to->field_0x7c;
+  from->speedBlendSpeed = to->speedBlendSpeed;
+  from->soundIWMaxDistanceSq = fVar20;
+  from->soundHKMaxDistanceSq = fVar24;
+  *(undefined4 *)&from->field_0x6c = uVar18;
+  from->sounds = pCVar15;
+  from->soundCount = uVar54;
+  *(undefined4 *)&from->field_0x7c = uVar19;
+  to->name = pcVar8;
+  to->standAlone = bVar26;
+  *(undefined3 *)&to->field_0x9 = uVar27;
+  to->havokDataSize = uVar49;
+  to->havokData = pcVar9;
+  to->boneMappingSets = pCVar10;
+  to->boneMappingSetCount = uVar53;
+  *(undefined4 *)&to->field_0x24 = uVar28;
+  to->animationStateName = pcVar11;
+  to->animationStateIdx = uVar29;
+  *(undefined4 *)&to->field_0x34 = uVar30;
+  to->simulationLods = pCVar12;
+  to->simulationLodCount = uVar31;
+  to->surfaceTypeIndex = iVar32;
+  to->vectorFieldSupport = bVar33;
+  *(undefined3 *)&to->field_0x49 = uVar34;
+  to->vectorFieldDrag = fVar35;
+  to->bulletSupport = bVar36;
+  *(undefined3 *)&to->field_0x51 = uVar37;
+  to->bulletProxyUpdateRate = iVar38;
+  to->bulletForce = fVar39;
+  to->defaultSpeed = fVar40;
+  to->speedBlendSpeed = fVar41;
+  to->soundIWMaxDistanceSq = fVar42;
+  to->soundHKMaxDistanceSq = fVar43;
+  *(undefined4 *)&to->field_0x6c = uVar44;
+  to->sounds = pCVar13;
+  to->soundCount = uVar45;
+  *(undefined4 *)&to->field_0x7c = uVar46;
   phVar48 = hkMemHeapAllocator();
-  uVar56 = *(uint *)&(this->m_map).field_0xc;
-  if ((int)uVar56 < *(int *)&(this->m_map).field_0x8 * 2) {
+  uVar54 = *(uint *)&(this->m_map).field_0xc;
+  if ((int)uVar54 < *(int *)&(this->m_map).field_0x8 * 2) {
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::resizeTable
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
                this,&local_res8,(int)phVar48);
-    uVar56 = *(uint *)&(this->m_map).field_0xc;
+    uVar54 = *(uint *)&(this->m_map).field_0xc;
   }
-  uVar55 = iVar54 * -0x61c8864f;
+  uVar53 = iVar52 * -0x61c8864f;
   iVar51 = 1;
-  uVar49 = iVar58 * -0x61c8864f;
-  uVar55 = uVar55 >> 0x18 | (uVar55 & 0xff0000) >> 8 | (uVar55 & 0xff00) << 8 | iVar54 * -0x4f000000
+  uVar49 = iVar56 * -0x61c8864f;
+  uVar53 = uVar53 >> 0x18 | (uVar53 & 0xff0000) >> 8 | (uVar53 & 0xff00) << 8 | iVar52 * -0x4f000000
   ;
-  uVar49 = uVar49 >> 0x18 | (uVar49 & 0xff0000) >> 8 | (uVar49 & 0xff00) << 8 | iVar58 * -0x4f000000
+  uVar49 = uVar49 >> 0x18 | (uVar49 & 0xff0000) >> 8 | (uVar49 & 0xff00) << 8 | iVar56 * -0x4f000000
   ;
   lVar5 = *(longlong *)&this->m_map;
-  uVar56 = ((uVar55 >> 2) + 0x9e3779b9 + uVar49 * 0x40 + uVar55 ^ uVar49) & uVar56;
-  pCVar2 = *(ClothAsset **)(lVar5 + (ulonglong)uVar56 * 0x10);
-  while (iVar58 = 1, pCVar2 != (ClothAsset *)0xffffffffffffffff) {
-    if (pCVar2 == param_2) {
-      iVar58 = 0;
+  uVar54 = ((uVar53 >> 2) + 0x9e3779b9 + uVar49 * 0x40 + uVar53 ^ uVar49) & uVar54;
+  pCVar2 = *(ClothAsset **)(lVar5 + (ulonglong)uVar54 * 0x10);
+  while (iVar56 = 1, pCVar2 != (ClothAsset *)0xffffffffffffffff) {
+    if (pCVar2 == to) {
+      iVar56 = 0;
       break;
     }
-    uVar56 = uVar56 + 1 & *(uint *)&(this->m_map).field_0xc;
-    pCVar2 = *(ClothAsset **)(lVar5 + (ulonglong)uVar56 * 0x10);
+    uVar54 = uVar54 + 1 & *(uint *)&(this->m_map).field_0xc;
+    pCVar2 = *(ClothAsset **)(lVar5 + (ulonglong)uVar54 * 0x10);
   }
   puVar1 = &(this->m_map).field_0x8;
-  *(int *)puVar1 = *(int *)puVar1 + iVar58;
-  *(ClothAsset **)(lVar5 + (longlong)(int)uVar56 * 0x10) = param_2;
+  *(int *)puVar1 = *(int *)puVar1 + iVar56;
+  *(ClothAsset **)(lVar5 + (longlong)(int)uVar54 * 0x10) = to;
   this_00 = s_havokClothAssets;
-  *(undefined8 *)(*(longlong *)&this->m_map + 8 + (longlong)(int)uVar56 * 0x10) = uVar3;
+  *(undefined8 *)(*(longlong *)&this->m_map + 8 + (longlong)(int)uVar54 * 0x10) = uVar3;
   phVar48 = hkMemHeapAllocator();
-  uVar56 = *(uint *)&(this_00->m_map).field_0xc;
-  if ((int)uVar56 < *(int *)&(this_00->m_map).field_0x8 * 2) {
+  uVar54 = *(uint *)&(this_00->m_map).field_0xc;
+  if ((int)uVar54 < *(int *)&(this_00->m_map).field_0x8 * 2) {
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::resizeTable
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
                this_00,&local_res10,(int)phVar48);
-    uVar56 = *(uint *)&(this_00->m_map).field_0xc;
+    uVar54 = *(uint *)&(this_00->m_map).field_0xc;
   }
-  uVar55 = iVar50 * -0x61c8864f;
+  uVar53 = iVar50 * -0x61c8864f;
   uVar49 = iVar47 * -0x61c8864f;
-  uVar55 = uVar55 >> 0x18 | (uVar55 & 0xff0000) >> 8 | (uVar55 & 0xff00) << 8 | iVar50 * -0x4f000000
+  uVar53 = uVar53 >> 0x18 | (uVar53 & 0xff0000) >> 8 | (uVar53 & 0xff00) << 8 | iVar50 * -0x4f000000
   ;
   uVar49 = uVar49 >> 0x18 | (uVar49 & 0xff0000) >> 8 | (uVar49 & 0xff00) << 8 | iVar47 * -0x4f000000
   ;
   lVar5 = *(longlong *)&this_00->m_map;
-  uVar56 = ((uVar55 >> 2) + 0x9e3779b9 + uVar49 * 0x40 + uVar55 ^ uVar49) & uVar56;
-  pCVar2 = *(ClothAsset **)(lVar5 + (ulonglong)uVar56 * 0x10);
+  uVar54 = ((uVar53 >> 2) + 0x9e3779b9 + uVar49 * 0x40 + uVar53 ^ uVar49) & uVar54;
+  pCVar2 = *(ClothAsset **)(lVar5 + (ulonglong)uVar54 * 0x10);
   do {
     if (pCVar2 == (ClothAsset *)0xffffffffffffffff) {
 LAB_141f836bd:
       puVar1 = &(this_00->m_map).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + iVar51;
-      *(ClothAsset **)(lVar5 + (longlong)(int)uVar56 * 0x10) = param_1;
-      *(undefined8 *)(*(longlong *)&this_00->m_map + 8 + (longlong)(int)uVar56 * 0x10) = uVar4;
+      *(ClothAsset **)(lVar5 + (longlong)(int)uVar54 * 0x10) = from;
+      *(undefined8 *)(*(longlong *)&this_00->m_map + 8 + (longlong)(int)uVar54 * 0x10) = uVar4;
       s_havokClothAssetLock.writeThreadId = 0;
       ReleaseSRWLockExclusive((PSRWLOCK)&s_havokClothAssetLock);
       Sys_CheckReleaseLock(&s_havokClothAssetLock);
       return;
     }
-    if (pCVar2 == param_1) {
+    if (pCVar2 == from) {
       iVar51 = 0;
       goto LAB_141f836bd;
     }
-    uVar56 = uVar56 + 1 & *(uint *)&(this_00->m_map).field_0xc;
-    pCVar2 = *(ClothAsset **)(lVar5 + (ulonglong)uVar56 * 0x10);
+    uVar54 = uVar54 + 1 & *(uint *)&(this_00->m_map).field_0xc;
+    pCVar2 = *(ClothAsset **)(lVar5 + (ulonglong)uVar54 * 0x10);
   } while( true );
 }
 
@@ -922,7 +919,7 @@ LAB_141f836bd:
 // ptradd PTRSUB 1515154a0 0 1
 // ptradd PTRSUB 1515154a0 0 1
 
-void __cdecl HavokCloth_MoveClothAsset(ClothAsset *param_1,ClothAsset *param_2)
+void __cdecl HavokCloth_MoveClothAsset(ClothAsset *from,ClothAsset *to)
 
 {
   undefined1 *puVar1;
@@ -947,170 +944,169 @@ void __cdecl HavokCloth_MoveClothAsset(ClothAsset *param_1,ClothAsset *param_2)
   int iVar19;
   hkMemoryAllocator *phVar20;
   int iVar21;
-  Dummy *pDVar22;
-  Dummy *pDVar23;
-  uint uVar24;
+  Dummy *it;
+  Dummy *it_00;
+  uint uVar22;
+  uint uVar23;
+  ulonglong uVar24;
   uint uVar25;
-  ulonglong uVar26;
-  uint uVar27;
-  int iVar28;
+  int iVar26;
   hkMemoryAllocator local_res8;
   
   HavokCloth_LockAssetWrite();
-  uVar25 = *(uint *)&(s_havokClothAssets->m_map).field_0xc;
-  if (0 < (int)uVar25) {
-    uVar27 = (int)param_1 * -0x61c8864f;
-    iVar19 = (int)((ulonglong)param_1 >> 0x20);
-    uVar24 = iVar19 * -0x61c8864f;
-    uVar27 = uVar27 >> 0x18 | (uVar27 & 0xff0000) >> 8 | (uVar27 & 0xff00) << 8 |
-             (int)param_1 * -0x4f000000;
-    uVar24 = uVar24 >> 0x18 | (uVar24 & 0xff0000) >> 8 | (uVar24 & 0xff00) << 8 |
+  uVar23 = *(uint *)&(s_havokClothAssets->m_map).field_0xc;
+  if (0 < (int)uVar23) {
+    uVar25 = (int)from * -0x61c8864f;
+    iVar19 = (int)((ulonglong)from >> 0x20);
+    uVar22 = iVar19 * -0x61c8864f;
+    uVar25 = uVar25 >> 0x18 | (uVar25 & 0xff0000) >> 8 | (uVar25 & 0xff00) << 8 |
+             (int)from * -0x4f000000;
+    uVar22 = uVar22 >> 0x18 | (uVar22 & 0xff0000) >> 8 | (uVar22 & 0xff00) << 8 |
              iVar19 * -0x4f000000;
-    uVar24 = ((uVar27 >> 2) + 0x9e3779b9 + uVar24 * 0x40 + uVar27 ^ uVar24) & uVar25;
-    pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + (ulonglong)uVar24 * 0x10);
+    uVar22 = ((uVar25 >> 2) + 0x9e3779b9 + uVar22 * 0x40 + uVar25 ^ uVar22) & uVar23;
+    pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + (ulonglong)uVar22 * 0x10);
     while (pCVar2 != (ClothAsset *)0xffffffffffffffff) {
-      pDVar22 = (Dummy *)(ulonglong)uVar24;
-      if (pCVar2 == param_1) goto LAB_141f82ce2;
-      uVar24 = uVar24 + 1 & uVar25;
-      pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + (ulonglong)uVar24 * 0x10);
+      it = (Dummy *)(ulonglong)uVar22;
+      if (pCVar2 == from) goto LAB_141f82ce2;
+      uVar22 = uVar22 + 1 & uVar23;
+      pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + (ulonglong)uVar22 * 0x10);
     }
   }
-  pDVar22 = (Dummy *)(longlong)(int)(uVar25 + 1);
+  it = (Dummy *)(longlong)(int)(uVar23 + 1);
 LAB_141f82ce2:
-  iVar21 = (int)param_2;
-  iVar19 = (int)((ulonglong)param_2 >> 0x20);
-  if (0 < (int)uVar25) {
-    uVar27 = iVar21 * -0x61c8864f;
-    uVar24 = iVar19 * -0x61c8864f;
-    uVar27 = uVar27 >> 0x18 | (uVar27 & 0xff0000) >> 8 | (uVar27 & 0xff00) << 8 |
+  iVar21 = (int)to;
+  iVar19 = (int)((ulonglong)to >> 0x20);
+  if (0 < (int)uVar23) {
+    uVar25 = iVar21 * -0x61c8864f;
+    uVar22 = iVar19 * -0x61c8864f;
+    uVar25 = uVar25 >> 0x18 | (uVar25 & 0xff0000) >> 8 | (uVar25 & 0xff00) << 8 |
              iVar21 * -0x4f000000;
-    uVar24 = uVar24 >> 0x18 | (uVar24 & 0xff0000) >> 8 | (uVar24 & 0xff00) << 8 |
+    uVar22 = uVar22 >> 0x18 | (uVar22 & 0xff0000) >> 8 | (uVar22 & 0xff00) << 8 |
              iVar19 * -0x4f000000;
-    uVar24 = ((uVar27 >> 2) + 0x9e3779b9 + uVar24 * 0x40 + uVar27 ^ uVar24) & uVar25;
-    uVar26 = (ulonglong)uVar24;
-    pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar26 * 0x10);
+    uVar22 = ((uVar25 >> 2) + 0x9e3779b9 + uVar22 * 0x40 + uVar25 ^ uVar22) & uVar23;
+    uVar24 = (ulonglong)uVar22;
+    pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar24 * 0x10);
     while (pCVar2 != (ClothAsset *)0xffffffffffffffff) {
-      pDVar23 = (Dummy *)(ulonglong)uVar24;
-      if (pCVar2 == param_2) goto LAB_141f82d65;
-      uVar24 = (int)uVar26 + 1U & uVar25;
-      uVar26 = (ulonglong)uVar24;
-      pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar26 * 0x10);
+      it_00 = (Dummy *)(ulonglong)uVar22;
+      if (pCVar2 == to) goto LAB_141f82d65;
+      uVar22 = (int)uVar24 + 1U & uVar23;
+      uVar24 = (ulonglong)uVar22;
+      pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + uVar24 * 0x10);
     }
   }
-  pDVar23 = (Dummy *)(longlong)(int)(uVar25 + 1);
+  it_00 = (Dummy *)(longlong)(int)(uVar23 + 1);
 LAB_141f82d65:
-  if ((int)uVar25 < (int)pDVar22) {
+  if ((int)uVar23 < (int)it) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,200,ASSERT_TYPE_ASSERT,"(s_havokClothAssets->isValid( fromIt ))","%s");
   }
-  if (*(int *)&(s_havokClothAssets->m_map).field_0xc < (int)pDVar23) {
+  if (*(int *)&(s_havokClothAssets->m_map).field_0xc < (int)it_00) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothassets.cpp"
                        ,0xc9,ASSERT_TYPE_ASSERT,"(s_havokClothAssets->isValid( toIt ))","%s");
   }
-  uVar3 = *(undefined8 *)
-           (*(longlong *)&s_havokClothAssets->m_map + 8 + (longlong)(int)pDVar22 * 0x10);
+  uVar3 = *(undefined8 *)(*(longlong *)&s_havokClothAssets->m_map + 8 + (longlong)(int)it * 0x10);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-             s_havokClothAssets,pDVar22);
+             s_havokClothAssets,it);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-             s_havokClothAssets,pDVar23);
+             s_havokClothAssets,it_00);
   this = s_havokClothAssets;
-  bVar9 = param_1->standAlone;
-  uVar10 = *(undefined3 *)&param_1->field_0x9;
-  uVar25 = param_1->havokDataSize;
-  pcVar5 = param_1->havokData;
-  pCVar6 = param_1->boneMappingSets;
-  param_2->name = param_1->name;
-  param_2->standAlone = bVar9;
-  *(undefined3 *)&param_2->field_0x9 = uVar10;
-  param_2->havokDataSize = uVar25;
-  param_2->havokData = pcVar5;
-  param_2->boneMappingSets = pCVar6;
-  uVar11 = *(undefined4 *)&param_1->field_0x24;
-  pcVar5 = param_1->animationStateName;
-  uVar25 = param_1->animationStateIdx;
-  uVar12 = *(undefined4 *)&param_1->field_0x34;
-  pCVar7 = param_1->simulationLods;
-  param_2->boneMappingSetCount = param_1->boneMappingSetCount;
-  *(undefined4 *)&param_2->field_0x24 = uVar11;
-  param_2->animationStateName = pcVar5;
-  param_2->animationStateIdx = uVar25;
-  *(undefined4 *)&param_2->field_0x34 = uVar12;
-  param_2->simulationLods = pCVar7;
-  iVar28 = param_1->surfaceTypeIndex;
-  bVar9 = param_1->vectorFieldSupport;
-  uVar10 = *(undefined3 *)&param_1->field_0x49;
-  fVar13 = param_1->vectorFieldDrag;
-  bVar14 = param_1->bulletSupport;
-  uVar15 = *(undefined3 *)&param_1->field_0x51;
-  iVar16 = param_1->bulletProxyUpdateRate;
-  fVar17 = param_1->bulletForce;
-  fVar18 = param_1->defaultSpeed;
-  param_2->simulationLodCount = param_1->simulationLodCount;
-  param_2->surfaceTypeIndex = iVar28;
-  param_2->vectorFieldSupport = bVar9;
-  *(undefined3 *)&param_2->field_0x49 = uVar10;
-  param_2->vectorFieldDrag = fVar13;
-  param_2->bulletSupport = bVar14;
-  *(undefined3 *)&param_2->field_0x51 = uVar15;
-  param_2->bulletProxyUpdateRate = iVar16;
-  param_2->bulletForce = fVar17;
-  param_2->defaultSpeed = fVar18;
-  fVar13 = param_1->soundIWMaxDistanceSq;
-  fVar17 = param_1->soundHKMaxDistanceSq;
-  uVar11 = *(undefined4 *)&param_1->field_0x6c;
-  pCVar8 = param_1->sounds;
-  uVar25 = param_1->soundCount;
-  uVar12 = *(undefined4 *)&param_1->field_0x7c;
-  param_2->speedBlendSpeed = param_1->speedBlendSpeed;
-  param_2->soundIWMaxDistanceSq = fVar13;
-  param_2->soundHKMaxDistanceSq = fVar17;
-  *(undefined4 *)&param_2->field_0x6c = uVar11;
-  param_2->sounds = pCVar8;
-  param_2->soundCount = uVar25;
-  *(undefined4 *)&param_2->field_0x7c = uVar12;
+  bVar9 = from->standAlone;
+  uVar10 = *(undefined3 *)&from->field_0x9;
+  uVar23 = from->havokDataSize;
+  pcVar5 = from->havokData;
+  pCVar6 = from->boneMappingSets;
+  to->name = from->name;
+  to->standAlone = bVar9;
+  *(undefined3 *)&to->field_0x9 = uVar10;
+  to->havokDataSize = uVar23;
+  to->havokData = pcVar5;
+  to->boneMappingSets = pCVar6;
+  uVar11 = *(undefined4 *)&from->field_0x24;
+  pcVar5 = from->animationStateName;
+  uVar23 = from->animationStateIdx;
+  uVar12 = *(undefined4 *)&from->field_0x34;
+  pCVar7 = from->simulationLods;
+  to->boneMappingSetCount = from->boneMappingSetCount;
+  *(undefined4 *)&to->field_0x24 = uVar11;
+  to->animationStateName = pcVar5;
+  to->animationStateIdx = uVar23;
+  *(undefined4 *)&to->field_0x34 = uVar12;
+  to->simulationLods = pCVar7;
+  iVar26 = from->surfaceTypeIndex;
+  bVar9 = from->vectorFieldSupport;
+  uVar10 = *(undefined3 *)&from->field_0x49;
+  fVar13 = from->vectorFieldDrag;
+  bVar14 = from->bulletSupport;
+  uVar15 = *(undefined3 *)&from->field_0x51;
+  iVar16 = from->bulletProxyUpdateRate;
+  fVar17 = from->bulletForce;
+  fVar18 = from->defaultSpeed;
+  to->simulationLodCount = from->simulationLodCount;
+  to->surfaceTypeIndex = iVar26;
+  to->vectorFieldSupport = bVar9;
+  *(undefined3 *)&to->field_0x49 = uVar10;
+  to->vectorFieldDrag = fVar13;
+  to->bulletSupport = bVar14;
+  *(undefined3 *)&to->field_0x51 = uVar15;
+  to->bulletProxyUpdateRate = iVar16;
+  to->bulletForce = fVar17;
+  to->defaultSpeed = fVar18;
+  fVar13 = from->soundIWMaxDistanceSq;
+  fVar17 = from->soundHKMaxDistanceSq;
+  uVar11 = *(undefined4 *)&from->field_0x6c;
+  pCVar8 = from->sounds;
+  uVar23 = from->soundCount;
+  uVar12 = *(undefined4 *)&from->field_0x7c;
+  to->speedBlendSpeed = from->speedBlendSpeed;
+  to->soundIWMaxDistanceSq = fVar13;
+  to->soundHKMaxDistanceSq = fVar17;
+  *(undefined4 *)&to->field_0x6c = uVar11;
+  to->sounds = pCVar8;
+  to->soundCount = uVar23;
+  *(undefined4 *)&to->field_0x7c = uVar12;
   phVar20 = hkMemHeapAllocator();
-  uVar25 = *(uint *)&(this->m_map).field_0xc;
-  if ((int)uVar25 < *(int *)&(this->m_map).field_0x8 * 2) {
+  uVar23 = *(uint *)&(this->m_map).field_0xc;
+  if ((int)uVar23 < *(int *)&(this->m_map).field_0x8 * 2) {
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::resizeTable
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
                this,&local_res8,(int)phVar20);
-    uVar25 = *(uint *)&(this->m_map).field_0xc;
+    uVar23 = *(uint *)&(this->m_map).field_0xc;
   }
-  uVar27 = iVar21 * -0x61c8864f;
-  iVar28 = 1;
-  uVar24 = iVar19 * -0x61c8864f;
-  uVar27 = uVar27 >> 0x18 | (uVar27 & 0xff0000) >> 8 | (uVar27 & 0xff00) << 8 | iVar21 * -0x4f000000
+  uVar25 = iVar21 * -0x61c8864f;
+  iVar26 = 1;
+  uVar22 = iVar19 * -0x61c8864f;
+  uVar25 = uVar25 >> 0x18 | (uVar25 & 0xff0000) >> 8 | (uVar25 & 0xff00) << 8 | iVar21 * -0x4f000000
   ;
-  uVar24 = uVar24 >> 0x18 | (uVar24 & 0xff0000) >> 8 | (uVar24 & 0xff00) << 8 | iVar19 * -0x4f000000
+  uVar22 = uVar22 >> 0x18 | (uVar22 & 0xff0000) >> 8 | (uVar22 & 0xff00) << 8 | iVar19 * -0x4f000000
   ;
   lVar4 = *(longlong *)&this->m_map;
-  uVar25 = ((uVar27 >> 2) + 0x9e3779b9 + uVar24 * 0x40 + uVar27 ^ uVar24) & uVar25;
-  uVar26 = (ulonglong)uVar25;
-  pCVar2 = *(ClothAsset **)(lVar4 + uVar26 * 0x10);
+  uVar23 = ((uVar25 >> 2) + 0x9e3779b9 + uVar22 * 0x40 + uVar25 ^ uVar22) & uVar23;
+  uVar24 = (ulonglong)uVar23;
+  pCVar2 = *(ClothAsset **)(lVar4 + uVar24 * 0x10);
   do {
     if (pCVar2 == (ClothAsset *)0xffffffffffffffff) {
 LAB_141f82ee1:
       puVar1 = &(this->m_map).field_0x8;
-      *(int *)puVar1 = *(int *)puVar1 + iVar28;
-      *(ClothAsset **)(lVar4 + (longlong)(int)uVar25 * 0x10) = param_2;
-      *(undefined8 *)(*(longlong *)&this->m_map + 8 + (longlong)(int)uVar25 * 0x10) = uVar3;
+      *(int *)puVar1 = *(int *)puVar1 + iVar26;
+      *(ClothAsset **)(lVar4 + (longlong)(int)uVar23 * 0x10) = to;
+      *(undefined8 *)(*(longlong *)&this->m_map + 8 + (longlong)(int)uVar23 * 0x10) = uVar3;
       s_havokClothAssetLock.writeThreadId = 0;
       ReleaseSRWLockExclusive((PSRWLOCK)&s_havokClothAssetLock);
       Sys_CheckReleaseLock(&s_havokClothAssetLock);
       return;
     }
-    uVar25 = (uint)uVar26;
-    if (pCVar2 == param_2) {
-      iVar28 = 0;
+    uVar23 = (uint)uVar24;
+    if (pCVar2 == to) {
+      iVar26 = 0;
       goto LAB_141f82ee1;
     }
-    uVar25 = uVar25 + 1 & *(uint *)&(this->m_map).field_0xc;
-    uVar26 = (ulonglong)uVar25;
-    pCVar2 = *(ClothAsset **)(lVar4 + uVar26 * 0x10);
+    uVar23 = uVar23 + 1 & *(uint *)&(this->m_map).field_0xc;
+    uVar24 = (ulonglong)uVar23;
+    pCVar2 = *(ClothAsset **)(lVar4 + uVar24 * 0x10);
   } while( true );
 }
 
@@ -1123,7 +1119,7 @@ LAB_141f82ee1:
 // ptradd PTRSUB 1515154a0 0 1
 // ptradd PTRSUB 1515154a0 0 1
 
-void __cdecl HavokCloth_CopyClothAsset(ClothAsset *param_1,ClothAsset *param_2)
+void __cdecl HavokCloth_CopyClothAsset(ClothAsset *from,ClothAsset *to)
 
 {
   undefined1 *puVar1;
@@ -1145,16 +1141,16 @@ void __cdecl HavokCloth_CopyClothAsset(ClothAsset *param_1,ClothAsset *param_2)
   this = s_havokClothAssets;
   uVar9 = *(uint *)&(s_havokClothAssets->m_map).field_0xc;
   if (0 < (int)uVar9) {
-    uVar11 = (int)param_1 * -0x61c8864f;
-    iVar5 = (int)((ulonglong)param_1 >> 0x20);
+    uVar11 = (int)from * -0x61c8864f;
+    iVar5 = (int)((ulonglong)from >> 0x20);
     uVar8 = iVar5 * -0x61c8864f;
     uVar11 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 |
-             (int)param_1 * -0x4f000000;
+             (int)from * -0x4f000000;
     uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar5 * -0x4f000000;
     uVar8 = ((uVar11 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar11 ^ uVar8) & uVar9;
     pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + (ulonglong)uVar8 * 0x10);
     while (pCVar2 != (ClothAsset *)0xffffffffffffffff) {
-      if (pCVar2 == param_1) goto LAB_141f825e2;
+      if (pCVar2 == from) goto LAB_141f825e2;
       uVar8 = uVar8 + 1 & uVar9;
       pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + (ulonglong)uVar8 * 0x10);
     }
@@ -1169,8 +1165,8 @@ LAB_141f825e2:
   lVar3 = *(longlong *)&s_havokClothAssets->m_map;
   uVar9 = *(uint *)&(s_havokClothAssets->m_map).field_0xc;
   uVar4 = *(undefined8 *)(lVar3 + 8 + (longlong)(int)uVar8 * 0x10);
-  iVar7 = (int)param_2;
-  iVar5 = (int)((ulonglong)param_2 >> 0x20);
+  iVar7 = (int)to;
+  iVar5 = (int)((ulonglong)to >> 0x20);
   if (0 < (int)uVar9) {
     uVar11 = iVar7 * -0x61c8864f;
     uVar8 = iVar5 * -0x61c8864f;
@@ -1181,7 +1177,7 @@ LAB_141f825e2:
     uVar10 = (ulonglong)uVar8;
     pCVar2 = *(ClothAsset **)(lVar3 + uVar10 * 0x10);
     while (pCVar2 != (ClothAsset *)0xffffffffffffffff) {
-      if (pCVar2 == param_2) goto LAB_141f826c5;
+      if (pCVar2 == to) goto LAB_141f826c5;
       uVar8 = (int)uVar10 + 1U & uVar9;
       uVar10 = (ulonglong)uVar8;
       pCVar2 = *(ClothAsset **)(lVar3 + uVar10 * 0x10);
@@ -1216,7 +1212,7 @@ LAB_141f826c5:
 LAB_141f827a1:
       puVar1 = &(this->m_map).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + iVar12;
-      *(ClothAsset **)(lVar3 + (longlong)(int)uVar9 * 0x10) = param_2;
+      *(ClothAsset **)(lVar3 + (longlong)(int)uVar9 * 0x10) = to;
       *(undefined8 *)(*(longlong *)&this->m_map + 8 + (longlong)(int)uVar9 * 0x10) = uVar4;
       s_havokClothAssetLock.writeThreadId = 0;
       ReleaseSRWLockExclusive((PSRWLOCK)&s_havokClothAssetLock);
@@ -1224,7 +1220,7 @@ LAB_141f827a1:
       return;
     }
     uVar9 = (uint)uVar10;
-    if (pCVar2 == param_2) {
+    if (pCVar2 == to) {
       iVar12 = 0;
       goto LAB_141f827a1;
     }
@@ -1243,8 +1239,8 @@ LAB_141f827a1:
 
 void __cdecl
 HavokCloth_GetAssetList
-          (ClothAsset **param_1,uint *param_2,
-          _func___cdecl_bool_ClothAsset_ptr_ClothAsset_ptr *param_3)
+          (ClothAsset **assets,uint *numAssets,
+          _func___cdecl_bool_ClothAsset_ptr_ClothAsset_ptr *optionalSort)
 
 {
   int iVar1;
@@ -1269,8 +1265,8 @@ HavokCloth_GetAssetList
   }
   if (iVar5 <= iVar1) {
     do {
-      param_1[*param_2] = *(ClothAsset **)(*(longlong *)&phVar2->m_map + (longlong)iVar5 * 0x10);
-      *param_2 = *param_2 + 1;
+      assets[*numAssets] = *(ClothAsset **)(*(longlong *)&phVar2->m_map + (longlong)iVar5 * 0x10);
+      *numAssets = *numAssets + 1;
       iVar1 = *(int *)&(phVar2->m_map).field_0xc;
       iVar5 = iVar5 + 1;
       if (iVar1 < iVar5) break;
@@ -1287,10 +1283,11 @@ HavokCloth_GetAssetList
   s_havokClothAssetLock.writeThreadId = 0;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_havokClothAssetLock);
   Sys_CheckReleaseLock(&s_havokClothAssetLock);
-  if ((param_3 != (_func___cdecl_bool_ClothAsset_ptr_ClothAsset_ptr *)0x0) && (1 < (int)*param_2)) {
+  if ((optionalSort != (_func___cdecl_bool_ClothAsset_ptr_ClothAsset_ptr *)0x0) &&
+     (1 < (int)*numAssets)) {
     hkAlgorithm::
     quickSortRecursive<ClothAsset_const_*,bool_(__cdecl*)(ClothAsset_const_*,ClothAsset_const_*)>
-              (param_1,0,*param_2 - 1,param_3);
+              (assets,0,*numAssets - 1,optionalSort);
   }
   return;
 }
@@ -1302,7 +1299,7 @@ HavokCloth_GetAssetList
 // ptradd PTRSUB 1515154a0 0 1
 // ptradd PTRSUB 1515154a0 0 1
 
-hclClothContainer * __cdecl HavokCloth_GetAsset(ClothAsset *param_1)
+hclClothContainer * __cdecl HavokCloth_GetAsset(ClothAsset *asset)
 
 {
   uint uVar1;
@@ -1316,16 +1313,16 @@ hclClothContainer * __cdecl HavokCloth_GetAsset(ClothAsset *param_1)
   AcquireSRWLockShared((PSRWLOCK)&s_havokClothAssetLock);
   uVar1 = *(uint *)&(s_havokClothAssets->m_map).field_0xc;
   if (0 < (int)uVar1) {
-    uVar6 = (int)param_1 * -0x61c8864f;
-    iVar4 = (int)((ulonglong)param_1 >> 0x20);
+    uVar6 = (int)asset * -0x61c8864f;
+    iVar4 = (int)((ulonglong)asset >> 0x20);
     uVar5 = iVar4 * -0x61c8864f;
     uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 |
-            (int)param_1 * -0x4f000000;
+            (int)asset * -0x4f000000;
     uVar5 = uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 | iVar4 * -0x4f000000;
     uVar5 = ((uVar6 >> 2) + 0x9e3779b9 + uVar5 * 0x40 + uVar6 ^ uVar5) & uVar1;
     pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + (ulonglong)uVar5 * 0x10);
     while (pCVar2 != (ClothAsset *)0xffffffffffffffff) {
-      if (pCVar2 == param_1) goto LAB_141f82942;
+      if (pCVar2 == asset) goto LAB_141f82942;
       uVar5 = uVar5 + 1 & uVar1;
       pCVar2 = *(ClothAsset **)(*(longlong *)&s_havokClothAssets->m_map + (ulonglong)uVar5 * 0x10);
     }

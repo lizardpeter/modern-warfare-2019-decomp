@@ -31,12 +31,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1425A8100  CallBackFunctionIsFunction  (lui/lui_cod_onscreenkeyboard.cpp:38)
 
-bool __cdecl CallBackFunctionIsFunction(lua_State *param_1,int param_2)
+bool __cdecl CallBackFunctionIsFunction(lua_State *luaVM,int index)
 
 {
   int iVar1;
   
-  iVar1 = lua_type(param_1,param_2);
+  iVar1 = lua_type(luaVM,index);
   return iVar1 == 6;
 }
 
@@ -49,48 +49,49 @@ bool __cdecl CallBackFunctionIsFunction(lua_State *param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-OpenScreenKeyboardNotifyComplete(LocalClientNum_t param_1,UI_KEYBOARD_RESULT param_2,char *param_3)
+OpenScreenKeyboardNotifyComplete
+          (LocalClientNum_t localClientNum,UI_KEYBOARD_RESULT result,char *resultString)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  int iVar3;
-  char *pcVar4;
-  char *pcVar5;
+  lua_State *L;
+  bool bVar1;
+  int iVar2;
+  char *pcVar3;
+  char *str;
   
   if (s_callbackClientNum != LOCAL_CLIENT_INVALID) {
-    param_1 = s_callbackClientNum;
+    localClientNum = s_callbackClientNum;
   }
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-  if (param_2 == UI_KEYBOARD_RESULT_PROFANITY) {
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+  if (result == UI_KEYBOARD_RESULT_PROFANITY) {
     Com_SetErrorMessage("MENU/OFFENSIVETEXT");
   }
-  pcVar4 = (char *)0x0;
-  if (param_2 != UI_KEYBOARD_RESULT_PROFANITY) {
-    pcVar4 = param_3;
+  pcVar3 = (char *)0x0;
+  if (result != UI_KEYBOARD_RESULT_PROFANITY) {
+    pcVar3 = resultString;
   }
   if (1 < s_callbackFunction + 2U) {
     lua_rawgeti(LUI_luaVM,-10000,s_callbackFunction);
-    lua_pushinteger(LUI_luaVM,(longlong)iVar3);
-    pcVar5 = (char *)0x0;
-    if (param_2 != UI_KEYBOARD_RESULT_INVALID_STRING) {
-      pcVar5 = pcVar4;
+    lua_pushinteger(LUI_luaVM,(longlong)iVar2);
+    str = (char *)0x0;
+    if (result != UI_KEYBOARD_RESULT_INVALID_STRING) {
+      str = pcVar3;
     }
-    lua_pushstring(LUI_luaVM,pcVar5);
-    lua_pushinteger(LUI_luaVM,(longlong)(int)param_2);
+    lua_pushstring(LUI_luaVM,str);
+    lua_pushinteger(LUI_luaVM,(longlong)(int)result);
     lua_call(LUI_luaVM,3,0);
-    plVar1 = LUI_luaVM;
-    iVar3 = s_callbackFunction;
+    L = LUI_luaVM;
+    iVar2 = s_callbackFunction;
     LUI_Tween_Verify_Tween_Metatable_Unref(-10000,s_callbackFunction);
-    if (iVar3 != -1) {
-      lua_rawgeti(plVar1,-10000,iVar3);
-      bVar2 = CallBackFunctionIsFunction(plVar1,-1);
-      if (!bVar2) {
+    if (iVar2 != -1) {
+      lua_rawgeti(L,-10000,iVar2);
+      bVar1 = CallBackFunctionIsFunction(L,-1);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui.h",0x56,
                            ASSERT_TYPE_ASSERT,"(isFunction( luaVM, -1 ))","%s");
       }
-      lua_settop(plVar1,-2);
+      lua_settop(L,-2);
     }
     LUI_Ref_Monitor_RemoveRef(LUI_luaVM,-10000,s_callbackFunction);
   }
@@ -104,21 +105,21 @@ OpenScreenKeyboardNotifyComplete(LocalClientNum_t param_1,UI_KEYBOARD_RESULT par
 
 void __cdecl
 LUI_UnrefVerify<bool___cdecl(lua_State_*,int)>
-          (lua_State *param_1,int param_2,int param_3,_func___cdecl_bool_lua_State_ptr_int *param_4)
+          (lua_State *luaVM,int index,int ref,_func___cdecl_bool_lua_State_ptr_int *isFunction)
 
 {
   bool bVar1;
   
-  LUI_Tween_Verify_Tween_Metatable_Unref(param_2,param_3);
-  if (param_3 != -1) {
-    lua_rawgeti(param_1,param_2,param_3);
-    bVar1 = (*param_4)(param_1,-1);
+  LUI_Tween_Verify_Tween_Metatable_Unref(index,ref);
+  if (ref != -1) {
+    lua_rawgeti(luaVM,index,ref);
+    bVar1 = (*isFunction)(luaVM,-1);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui.h",0x56,ASSERT_TYPE_ASSERT,
                          "(isFunction( luaVM, -1 ))","%s");
     }
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
   }
   return;
 }
@@ -126,18 +127,18 @@ LUI_UnrefVerify<bool___cdecl(lua_State_*,int)>
 
 // 1425A7D80  LUI_CoD_LuaCall_OpenScreenKeyboard  (lui/lui_cod_onscreenkeyboard.cpp:108)
 
-int __cdecl LUI_CoD_LuaCall_OpenScreenKeyboard(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_OpenScreenKeyboard(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_OpenScreenKeyboard_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_OpenScreenKeyboard_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -154,113 +155,111 @@ int __cdecl LUI_CoD_LuaCall_OpenScreenKeyboard(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_OpenScreenKeyboard_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_OpenScreenKeyboard_impl(lua_State *luaVM)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
+  int maxlen;
   int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
-  UI_KEYBOARD_TYPE UVar8;
-  char *pcVar9;
-  char *pcVar10;
-  longlong lVar11;
-  longlong lVar12;
+  UI_KEYBOARD_TYPE type;
+  char *input;
+  char *input_00;
+  longlong inputLen;
+  longlong inputLen_00;
   undefined1 auStackY_498 [32];
   char local_438 [512];
   char local_238 [512];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_498;
-  iVar3 = lua_gettop(param_1);
-  if (((((((iVar3 < 7) || (iVar3 = lua_isnumber(param_1,1), iVar3 == 0)) ||
-         (iVar3 = lua_isstring(param_1,2), iVar3 == 0)) ||
-        ((iVar3 = lua_isstring(param_1,3), iVar3 == 0 ||
-         (iVar3 = lua_isnumber(param_1,4), iVar3 == 0)))) ||
-       ((iVar3 = lua_type(param_1,5), iVar3 != 1 ||
-        ((iVar3 = lua_type(param_1,6), iVar3 != 1 || (iVar3 = lua_type(param_1,7), iVar3 != 1))))))
-      || (iVar3 = lua_type(param_1,8), iVar3 != 6)) ||
-     ((((iVar3 = lua_gettop(param_1), 8 < iVar3 && (iVar3 = lua_isnumber(param_1,9), iVar3 == 0)) ||
-       ((iVar3 = lua_gettop(param_1), 9 < iVar3 && (iVar3 = lua_type(param_1,10), iVar3 != 1)))) ||
-      ((iVar3 = lua_gettop(param_1), 10 < iVar3 && (iVar3 = lua_type(param_1,0xb), iVar3 != 1))))))
-  {
+  iVar3 = lua_gettop(luaVM);
+  if (((((((iVar3 < 7) || (iVar3 = lua_isnumber(luaVM,1), iVar3 == 0)) ||
+         (iVar3 = lua_isstring(luaVM,2), iVar3 == 0)) ||
+        ((iVar3 = lua_isstring(luaVM,3), iVar3 == 0 || (iVar3 = lua_isnumber(luaVM,4), iVar3 == 0)))
+        ) || ((iVar3 = lua_type(luaVM,5), iVar3 != 1 ||
+              ((iVar3 = lua_type(luaVM,6), iVar3 != 1 || (iVar3 = lua_type(luaVM,7), iVar3 != 1)))))
+       ) || (iVar3 = lua_type(luaVM,8), iVar3 != 6)) ||
+     ((((iVar3 = lua_gettop(luaVM), 8 < iVar3 && (iVar3 = lua_isnumber(luaVM,9), iVar3 == 0)) ||
+       ((iVar3 = lua_gettop(luaVM), 9 < iVar3 && (iVar3 = lua_type(luaVM,10), iVar3 != 1)))) ||
+      ((iVar3 = lua_gettop(luaVM), 10 < iVar3 && (iVar3 = lua_type(luaVM,0xb), iVar3 != 1)))))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OSK.OpenScreenKeyboard( <controller>, <title>, <defaultText>, <maxLength>, <useStringVerification>, <useProfanityFilter>, <allowEmpty>, <callback>, ?<keyboard_type>, ?<modal>, ?<autoalign> )"
               );
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 7) {
     return 0;
   }
-  iVar3 = lua_isnumber(param_1,1);
+  iVar3 = lua_isnumber(luaVM,1);
   if (iVar3 == 0) {
     return 0;
   }
-  iVar3 = lua_isstring(param_1,2);
+  iVar3 = lua_isstring(luaVM,2);
   if (iVar3 == 0) {
     return 0;
   }
-  iVar3 = lua_isstring(param_1,3);
+  iVar3 = lua_isstring(luaVM,3);
   if (iVar3 == 0) {
     return 0;
   }
-  iVar3 = lua_isnumber(param_1,4);
+  iVar3 = lua_isnumber(luaVM,4);
   if (iVar3 == 0) {
     return 0;
   }
-  iVar3 = lua_type(param_1,5);
+  iVar3 = lua_type(luaVM,5);
   if (iVar3 != 1) {
     return 0;
   }
-  iVar3 = lua_type(param_1,6);
+  iVar3 = lua_type(luaVM,6);
   if (iVar3 != 1) {
     return 0;
   }
-  iVar3 = lua_type(param_1,7);
+  iVar3 = lua_type(luaVM,7);
   if (iVar3 != 1) {
     return 0;
   }
-  iVar3 = lua_type(param_1,8);
+  iVar3 = lua_type(luaVM,8);
   if (iVar3 != 6) {
     return 0;
   }
-  iVar3 = lua_gettop(param_1);
-  if ((8 < iVar3) && (iVar3 = lua_isnumber(param_1,9), iVar3 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  if ((8 < iVar3) && (iVar3 = lua_isnumber(luaVM,9), iVar3 == 0)) {
     return 0;
   }
-  iVar3 = lua_gettop(param_1);
-  if ((9 < iVar3) && (iVar3 = lua_type(param_1,10), iVar3 != 1)) {
+  iVar3 = lua_gettop(luaVM);
+  if ((9 < iVar3) && (iVar3 = lua_type(luaVM,10), iVar3 != 1)) {
     return 0;
   }
-  iVar3 = lua_gettop(param_1);
-  if ((10 < iVar3) && (iVar3 = lua_type(param_1,0xb), iVar3 != 1)) {
+  iVar3 = lua_gettop(luaVM);
+  if ((10 < iVar3) && (iVar3 = lua_type(luaVM,0xb), iVar3 != 1)) {
     return 0;
   }
-  iVar3 = lui_tointeger32(param_1,1);
-  pcVar9 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  pcVar10 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-  lVar12 = -1;
-  lVar11 = -1;
+  iVar3 = lui_tointeger32(luaVM,1);
+  input = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  input_00 = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+  inputLen_00 = -1;
+  inputLen = -1;
   do {
-    lVar11 = lVar11 + 1;
-  } while (pcVar9[lVar11] != '\0');
-  UVar8 = UI_KEYBOARD_TYPE_NORMAL;
-  R_PrepareTextLine(pcVar9,lVar11,local_238,0x200,true,(char *)0x0);
+    inputLen = inputLen + 1;
+  } while (input[inputLen] != '\0');
+  type = UI_KEYBOARD_TYPE_NORMAL;
+  R_PrepareTextLine(input,inputLen,local_238,0x200,true,(char *)0x0);
   do {
-    lVar12 = lVar12 + 1;
-  } while (pcVar10[lVar12] != '\0');
-  R_PrepareTextLine(pcVar10,lVar12,local_438,0x200,true,(char *)0x0);
+    inputLen_00 = inputLen_00 + 1;
+  } while (input_00[inputLen_00] != '\0');
+  R_PrepareTextLine(input_00,inputLen_00,local_438,0x200,true,(char *)0x0);
   InvertArabicUTF8Stream(local_238);
   InvertArabicUTF8Stream(local_438);
-  iVar4 = lui_tointeger32(param_1,4);
-  iVar5 = lua_toboolean(param_1,5);
-  iVar6 = lua_toboolean(param_1,6);
+  maxlen = lui_tointeger32(luaVM,4);
+  iVar4 = lua_toboolean(luaVM,5);
+  iVar5 = lua_toboolean(luaVM,6);
   pdVar1 = DVARBOOL_onlinegame;
-  if (0 < iVar6) {
+  if (0 < iVar5) {
     if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -274,9 +273,9 @@ int __cdecl LUI_CoD_LuaCall_OpenScreenKeyboard_impl(lua_State *param_1)
   }
   bVar2 = false;
 LAB_1425a84f8:
-  iVar6 = lua_toboolean(param_1,7);
-  iVar7 = lua_gettop(param_1);
-  if ((8 < iVar7) && (UVar8 = lui_tointeger32(param_1,9), UI_KEYBOARD_TYPE_NUMBER_EMPTY < UVar8)) {
+  iVar5 = lua_toboolean(luaVM,7);
+  iVar6 = lua_gettop(luaVM);
+  if ((8 < iVar6) && (type = lui_tointeger32(luaVM,9), UI_KEYBOARD_TYPE_NUMBER_EMPTY < type)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_onscreenkeyboard.cpp",
                        0xb0,ASSERT_TYPE_ASSERT,
@@ -284,10 +283,10 @@ LAB_1425a84f8:
                        ,"%s");
   }
   if (s_callbackFunction == -2) {
-    lua_pushvalue(param_1,8);
-    s_callbackFunction = LUI_Ref_Monitor_AddRef(param_1,-10000);
+    lua_pushvalue(luaVM,8);
+    s_callbackFunction = LUI_Ref_Monitor_AddRef(luaVM,-10000);
     s_callbackClientNum = CL_Mgr_GetClientFromController(iVar3);
-    UI_ShowKeyboard(iVar3,local_238,local_438,iVar4,0 < iVar5,bVar2,0 < iVar6,UVar8,
+    UI_ShowKeyboard(iVar3,local_238,local_438,maxlen,0 < iVar4,bVar2,0 < iVar5,type,
                     OpenScreenKeyboardNotifyComplete,false,false);
   }
   else {
@@ -299,25 +298,25 @@ LAB_1425a84f8:
 
 // 1425A7DE0  LUI_CoD_LuaCall_CheckStringValidityAndProfanity  (lui/lui_cod_onscreenkeyboard.cpp:223)
 
-int __cdecl LUI_CoD_LuaCall_CheckStringValidityAndProfanity(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_CheckStringValidityAndProfanity(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   char *pcVar3;
   
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 != 2) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) ||
-     (iVar2 = lua_isstring(param_1,2), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 != 2) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) ||
+     (iVar2 = lua_isstring(luaVM,2), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OSK.CheckStringValidityAndProfanity( <controllerIndex>, <inputString> )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 == 2) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) &&
-     (iVar2 = lua_isstring(param_1,2), iVar2 != 0)) {
-    iVar2 = lui_tointeger32(param_1,1);
-    pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 == 2) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) &&
+     (iVar2 = lua_isstring(luaVM,2), iVar2 != 0)) {
+    iVar2 = lui_tointeger32(luaVM,1);
+    pcVar3 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
     bVar1 = UI_VerifyString(pcVar3,(wchar_t *)0x0);
     if (bVar1) {
       bVar1 = ProfanityFilter_IsBadWord(iVar2,pcVar3);
@@ -333,14 +332,14 @@ int __cdecl LUI_CoD_LuaCall_CheckStringValidityAndProfanity(lua_State *param_1)
   else {
     pcVar3 = "MENU/INVALIDCHARS";
   }
-  lua_pushstring(param_1,pcVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushstring(luaVM,pcVar3);
+  iVar2 = lua_gettop(luaVM);
   if (0 < iVar2) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -348,16 +347,16 @@ int __cdecl LUI_CoD_LuaCall_CheckStringValidityAndProfanity(lua_State *param_1)
 
 // 1425A7F70  LUI_CoD_LuaCall_TriggerVirtualKeyboardCallback  (lui/lui_cod_onscreenkeyboard.cpp:267)
 
-int __cdecl LUI_CoD_LuaCall_TriggerVirtualKeyboardCallback(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_TriggerVirtualKeyboardCallback(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -368,17 +367,17 @@ int __cdecl LUI_CoD_LuaCall_TriggerVirtualKeyboardCallback(lua_State *param_1)
 // 1425A7FC0  LUI_CoD_LuaCall_IsScreenKeyboardActive  (lui/lui_cod_onscreenkeyboard.cpp:304)
 // global s_callbackFunction 14848a048 HighGlobal int (4)
 
-int __cdecl LUI_CoD_LuaCall_IsScreenKeyboardActive(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsScreenKeyboardActive(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,(uint)(s_callbackFunction != -2));
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)(s_callbackFunction != -2));
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -388,11 +387,11 @@ int __cdecl LUI_CoD_LuaCall_IsScreenKeyboardActive(lua_State *param_1)
 
 // 1425A87B0  LUI_CoD_OnScreenKeyboard_RegisterFunctions  (lui/lui_cod_onscreenkeyboard.cpp:330)
 
-void __cdecl LUI_CoD_OnScreenKeyboard_RegisterFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_OnScreenKeyboard_RegisterFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"OSK",OnScreenKeyboard_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"OSK",OnScreenKeyboard_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

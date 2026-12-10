@@ -56,7 +56,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,vec3_t *param_4)
+G_VehicleSubmarine_CalcAccel(gentity_s *ent,char *move,vec3_t *outBodyAccel,vec3_t *outRotAccel)
 
 {
   char cVar1;
@@ -93,7 +93,7 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
   this = GVehicles::ms_gVehiclesSystem;
   local_130 = 0xfffffffffffffffe;
   local_b0 = __security_cookie ^ (ulonglong)auStackY_188;
-  uVar2 = (param_1->r).ownerNum.number;
+  uVar2 = (ent->r).ownerNum.number;
   if (uVar2 != 0) {
     if (0x7ff < uVar2 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -120,9 +120,9 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    if ((param_1->r).ownerNum.number != 0) {
-      pVVar3 = param_1->vehicle;
-      cVar1 = param_2[2];
+    if ((ent->r).ownerNum.number != 0) {
+      pVVar3 = ent->vehicle;
+      cVar1 = move[2];
       fVar18 = 0.0;
       fVar15 = 0.007874016;
       if (cVar1 < '\0') {
@@ -150,7 +150,7 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
       local_118.v[2] = (pVVar3->phys).prevAngles.v[2];
       AngleVectors(&local_118,&local_e0,&local_d0,&local_c0);
       pdVar5 = DVARFLT_vehSubmarineMaxReverseAccel;
-      if ('\0' < param_2[2]) {
+      if ('\0' < move[2]) {
         pdVar5 = DVARFLT_vehSubmarineMaxForwardAccel;
       }
       if (pdVar5 == (dvar_t *)0x0) {
@@ -160,9 +160,9 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
                           );
       }
       Dvar_CheckFrontendServerThread(pdVar5);
-      fVar14 = (float)(int)param_2[2] * fVar15 * (pdVar5->current).value;
+      fVar14 = (float)(int)move[2] * fVar15 * (pdVar5->current).value;
       pdVar5 = DVARFLT_vehSubmarineMaxNegativeBuoyancy;
-      if ('\0' < param_2[3]) {
+      if ('\0' < move[3]) {
         pdVar5 = DVARFLT_vehSubmarineMaxPositiveBuoyancy;
       }
       if (pdVar5 == (dvar_t *)0x0) {
@@ -172,10 +172,10 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
                           );
       }
       Dvar_CheckFrontendServerThread(pdVar5);
-      fVar17 = (float)(int)param_2[3] * fVar15 * (pdVar5->current).value;
-      param_3->v[0] = fVar17 * local_e0.v[2] + fVar14;
-      param_3->v[1] = fVar17 * local_d0.v[2];
-      param_3->v[2] = fVar17 * local_c0.v[2];
+      fVar17 = (float)(int)move[3] * fVar15 * (pdVar5->current).value;
+      outBodyAccel->v[0] = fVar17 * local_e0.v[2] + fVar14;
+      outBodyAccel->v[1] = fVar17 * local_d0.v[2];
+      outBodyAccel->v[2] = fVar17 * local_c0.v[2];
       pdVar5 = DVARFLT_vehSubmarineStoppedVel;
       if (DVARFLT_vehSubmarineStoppedVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -204,7 +204,7 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxReversePitchAccel);
-          fVar14 = (float)(int)*param_2 * fVar15 * (pdVar5->current).value;
+          fVar14 = (float)(int)*move * fVar15 * (pdVar5->current).value;
           pdVar5 = DVARFLT_vehSubmarineMaxReverseYawAccel;
         }
         else {
@@ -215,7 +215,7 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxStoppedPitchAccel);
-          fVar14 = (float)(int)*param_2 * fVar15 * (pdVar7->current).value;
+          fVar14 = (float)(int)*move * fVar15 * (pdVar7->current).value;
           pdVar5 = DVARFLT_vehSubmarineMaxStoppedYawAccel;
         }
       }
@@ -227,7 +227,7 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxForwardPitchAccel);
-        fVar14 = (float)(int)*param_2 * fVar15 * (pdVar7->current).value;
+        fVar14 = (float)(int)*move * fVar15 * (pdVar7->current).value;
         pdVar5 = DVARFLT_vehSubmarineMaxForwardYawAccel;
       }
       if (pdVar5 == (dvar_t *)0x0) {
@@ -238,7 +238,7 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
       }
       Dvar_CheckFrontendServerThread(pdVar5);
       pdVar6 = DVARFLT_vehSubmarineStoppedVel;
-      fVar13 = (float)(int)param_2[1] * -0.007874016 * (pdVar5->current).value;
+      fVar13 = (float)(int)move[1] * -0.007874016 * (pdVar5->current).value;
       fVar17 = 0.0;
       if (DVARFLT_vehSubmarineStoppedVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -256,7 +256,7 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxRollAccel);
-        fVar17 = (float)(int)param_2[1] * fVar15 * (pdVar5->current).value;
+        fVar17 = (float)(int)move[1] * fVar15 * (pdVar5->current).value;
       }
       pdVar5 = DVARFLT_vehSubmarineRollDrivenYaw;
       if (DVARFLT_vehSubmarineRollDrivenYaw != (dvar_t *)0x0) {
@@ -339,15 +339,15 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
             }
           }
         }
-        param_4->v[1] = fVar13;
-        param_4->v[0] = fVar14;
-        param_4->v[2] = fVar17;
-        if (((((uint)param_3->v[0] & 0x7f800000) != 0x7f800000) &&
-            (((uint)param_3->v[1] & 0x7f800000) != 0x7f800000)) &&
-           (((uint)param_3->v[2] & 0x7f800000) != 0x7f800000)) {
-          if (((((uint)param_4->v[0] & 0x7f800000) != 0x7f800000) &&
-              (((uint)param_4->v[1] & 0x7f800000) != 0x7f800000)) &&
-             (((uint)param_4->v[2] & 0x7f800000) != 0x7f800000)) {
+        outRotAccel->v[1] = fVar13;
+        outRotAccel->v[0] = fVar14;
+        outRotAccel->v[2] = fVar17;
+        if (((((uint)outBodyAccel->v[0] & 0x7f800000) != 0x7f800000) &&
+            (((uint)outBodyAccel->v[1] & 0x7f800000) != 0x7f800000)) &&
+           (((uint)outBodyAccel->v[2] & 0x7f800000) != 0x7f800000)) {
+          if (((((uint)outRotAccel->v[0] & 0x7f800000) != 0x7f800000) &&
+              (((uint)outRotAccel->v[1] & 0x7f800000) != 0x7f800000)) &&
+             (((uint)outRotAccel->v[2] & 0x7f800000) != 0x7f800000)) {
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -406,7 +406,7 @@ G_VehicleSubmarine_CalcAccel(gentity_s *param_1,char *param_2,vec3_t *param_3,ve
 
 void __cdecl
 G_VehicleSubmarine_CalcCollisionAccel
-          (gentity_s *param_1,Bounds *param_2,vec3_t *param_3,vec3_t *param_4)
+          (gentity_s *ent,Bounds *bounds,vec3_t *outBodyAccel,vec3_t *outRotAccel)
 
 {
   EntHandle *this;
@@ -423,30 +423,30 @@ G_VehicleSubmarine_CalcCollisionAccel
   gentity_s *pgVar11;
   float *pfVar12;
   vec3_t *pvVar13;
-  vec3_t *pvVar14;
-  undefined8 uVar15;
-  longlong lVar16;
-  vec3_t *pvVar17;
-  vec4_t *pvVar18;
-  float *pfVar19;
-  float *pfVar20;
-  uint uVar21;
+  vec3_t *in1;
+  undefined8 uVar14;
+  longlong lVar15;
+  vec3_t *pvVar16;
+  vec4_t *color;
+  float *pfVar17;
+  float *pfVar18;
+  uint uVar19;
+  float fVar20;
+  undefined1 auVar21 [16];
   float fVar22;
-  undefined1 auVar23 [16];
+  float fVar23;
   float fVar24;
   float fVar25;
   float fVar26;
   float fVar27;
-  float fVar28;
-  float fVar29;
-  undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
+  undefined1 auVar28 [64];
+  undefined1 auVar29 [64];
+  float fVar30;
+  uint uVar31;
   float fVar32;
-  uint uVar33;
-  float fVar34;
+  float fVar33;
+  undefined1 auVar34 [64];
   float fVar35;
-  undefined1 auVar36 [64];
-  float fVar37;
   undefined1 auStackY_4d8 [32];
   int local_490;
   float local_468;
@@ -497,11 +497,11 @@ G_VehicleSubmarine_CalcCollisionAccel
   
   pdVar8 = DVARFLT_vehSubmarineSideCollMaxAngAccel;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  fVar28 = *(float *)&param_2->halfSize;
-  auVar30 = ZEXT1664(CONCAT412(fVar28,CONCAT48(fVar28,CONCAT44(fVar28,fVar28))));
-  fVar28 = fVar28 * 2.0;
-  local_418._0_8_ = param_4;
-  local_408._0_8_ = param_1;
+  fVar26 = *(float *)&bounds->halfSize;
+  auVar28 = ZEXT1664(CONCAT412(fVar26,CONCAT48(fVar26,CONCAT44(fVar26,fVar26))));
+  fVar26 = fVar26 * 2.0;
+  local_418._0_8_ = outRotAccel;
+  local_408._0_8_ = ent;
   if (DVARFLT_vehSubmarineSideCollMaxAngAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -509,8 +509,8 @@ G_VehicleSubmarine_CalcCollisionAccel
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineSideCollMaxAngAccel);
   pdVar9 = DVARFLT_vehSubmarineSideCollMaxAccel;
-  fVar27 = 0.2;
-  fVar24 = (pdVar8->current).value * 0.2;
+  fVar25 = 0.2;
+  fVar22 = (pdVar8->current).value * 0.2;
   if (DVARFLT_vehSubmarineSideCollMaxAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -526,18 +526,18 @@ G_VehicleSubmarine_CalcCollisionAccel
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineFwdCollMaxAngAccel);
   pdVar9 = DVARFLT_vehSubmarineFwdCollMaxAccel;
-  fVar27 = fVar27 * (pdVar8->current).value;
+  fVar25 = fVar25 * (pdVar8->current).value;
   if (DVARFLT_vehSubmarineFwdCollMaxAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineFwdCollMaxAccel);
-  fVar34 = (pdVar9->current).value * 0.1;
-  this = &(param_1->r).ownerNum;
+  fVar32 = (pdVar9->current).value * 0.1;
+  this = &(ent->r).ownerNum;
   uVar5 = this->number;
-  local_308 = auVar30._0_16_;
-  local_2f8 = fVar28;
+  local_308 = auVar28._0_16_;
+  local_2f8 = fVar26;
   if (uVar5 != 0) {
     if (0x7ff < uVar5 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -550,15 +550,15 @@ G_VehicleSubmarine_CalcCollisionAccel
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar16 = (ulonglong)uVar5 - 1;
-    if (g_entities[lVar16].r.isInUse != g_entityIsInUse[lVar16]) {
+    lVar15 = (ulonglong)uVar5 - 1;
+    if (g_entities[lVar15].r.isInUse != g_entityIsInUse[lVar15]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar16] == '\0') {
+    if (g_entityIsInUse[lVar15] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
@@ -566,28 +566,28 @@ G_VehicleSubmarine_CalcCollisionAccel
     }
     if (this->number != 0) {
       pgVar11 = EntHandle::ent(this);
-      uVar15 = local_408._0_8_;
+      uVar14 = local_408._0_8_;
       if (pgVar11->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_submarine_sp.cpp"
                            ,0xdd,ASSERT_TYPE_ASSERT,"(player->client)","%s");
       }
-      fVar28 = param_4->v[0];
-      _local_3f8 = param_3->v + 1;
+      fVar26 = outRotAccel->v[0];
+      _local_3f8 = outBodyAccel->v + 1;
       fVar2 = *(float *)_local_3f8;
-      fVar25 = param_4->v[1];
+      fVar23 = outRotAccel->v[1];
       pVVar6 = *(Vehicle **)(local_408._0_8_ + 0x160);
-      local_358[2] = param_4->v[2];
-      fVar3 = param_3->v[2];
+      local_358[2] = outRotAccel->v[2];
+      fVar3 = outBodyAccel->v[2];
       local_3d8.v[0] = (pVVar6->phys).prevAngles.v[0];
       local_3d8.v[1] = (pVVar6->phys).prevAngles.v[1];
       local_3d8.v[2] = (pVVar6->phys).prevAngles.v[2];
       _local_468 = &pVVar6->phys;
-      local_358[0] = fVar28;
-      local_358[1] = fVar25;
+      local_358[0] = fVar26;
+      local_358[1] = fVar23;
       AngleVectors(&local_3d8,&local_428,&local_438,&local_448);
-      fVar37 = (param_2->midPoint).v[0];
-      fVar32 = (param_2->midPoint).v[2];
+      fVar35 = (bounds->midPoint).v[0];
+      fVar30 = (bounds->midPoint).v[2];
       local_2e4 = local_448.v[0] * -1.0;
       local_2e0 = local_448.v[1] * -1.0;
       local_2d8 = local_438.v[0];
@@ -599,36 +599,36 @@ G_VehicleSubmarine_CalcCollisionAccel
       local_2c0 = local_428.v[0];
       local_2d0 = local_438.v[2];
       local_3e8.v[0] =
-           local_428.v[0] * fVar37 + (pVVar6->phys).origin.v[0] + local_448.v[0] * fVar32;
+           local_428.v[0] * fVar35 + (pVVar6->phys).origin.v[0] + local_448.v[0] * fVar30;
       local_3e8.v[1] =
-           local_428.v[1] * fVar37 + (pVVar6->phys).origin.v[1] + local_448.v[1] * fVar32;
+           local_428.v[1] * fVar35 + (pVVar6->phys).origin.v[1] + local_448.v[1] * fVar30;
       local_3e8.v[2] =
-           local_428.v[2] * fVar37 + (pVVar6->phys).origin.v[2] + local_448.v[2] * fVar32;
+           local_428.v[2] * fVar35 + (pVVar6->phys).origin.v[2] + local_448.v[2] * fVar30;
       local_2f0 = local_448.v[0];
       local_2ec = local_448.v[1];
       local_2e8 = local_448.v[2];
       local_2bc = local_428.v[1];
       local_2b8 = local_428.v[2];
-      auVar36 = ZEXT464(0x3f800000);
-      fVar37 = 0.01;
+      auVar34 = ZEXT464(0x3f800000);
+      fVar35 = 0.01;
       local_458._0_8_ = &(pVVar6->phys).bounds;
       local_490 = 0;
-      pvVar14 = (vec3_t *)local_298;
-      pfVar19 = &local_2ec;
-      pfVar20 = (float *)(local_298 + 8);
-      lVar16 = 0;
-      auVar30 = ZEXT864(0);
+      in1 = (vec3_t *)local_298;
+      pfVar17 = &local_2ec;
+      pfVar18 = (float *)(local_298 + 8);
+      lVar15 = 0;
+      auVar28 = ZEXT864(0);
       do {
-        fVar32 = *(float *)(local_308 + lVar16) * 1.75;
-        pvVar17 = (vec3_t *)(pfVar19 + -1);
-        fVar35 = 36.0;
-        fVar29 = 60.0;
-        local_3c8.v[0] = fVar32 * pvVar17->v[0] + local_3e8.v[0];
-        local_3c8.v[1] = fVar32 * *pfVar19 + local_3e8.v[1];
-        local_3c8.v[2] = fVar32 * pfVar19[1] + local_3e8.v[2];
-        G_Main_TraceCapsule((trace_t *)((longlong)pvVar14 + -0x10),&local_3e8,&local_3c8,
-                            (Bounds *)local_458._0_8_,(int)(((gentity_s *)uVar15)->s).number,
-                            ((gentity_s *)uVar15)->clipmask);
+        fVar30 = *(float *)(local_308 + lVar15) * 1.75;
+        pvVar16 = (vec3_t *)(pfVar17 + -1);
+        fVar33 = 36.0;
+        fVar27 = 60.0;
+        local_3c8.v[0] = fVar30 * pvVar16->v[0] + local_3e8.v[0];
+        local_3c8.v[1] = fVar30 * *pfVar17 + local_3e8.v[1];
+        local_3c8.v[2] = fVar30 * pfVar17[1] + local_3e8.v[2];
+        G_Main_TraceCapsule((trace_t *)((longlong)in1 + -0x10),&local_3e8,&local_3c8,
+                            (Bounds *)local_458._0_8_,(int)(((gentity_s *)uVar14)->s).number,
+                            ((gentity_s *)uVar14)->clipmask);
         pdVar8 = DCONST_DVARINT_bg_vehicleDebug;
         if (DCONST_DVARINT_bg_vehicleDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -639,60 +639,60 @@ G_VehicleSubmarine_CalcCollisionAccel
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehicleDebug);
         if ((pdVar8->current).integer != 0) {
           if (bUseOrigin == false) {
-            fVar26 = fVar29 * local_428.v[0] + fVar35 * local_448.v[0];
-            fVar22 = fVar29 * local_428.v[1] + fVar35 * local_448.v[1];
-            fVar29 = fVar29 * local_428.v[2] + fVar35 * local_448.v[2];
+            fVar24 = fVar27 * local_428.v[0] + fVar33 * local_448.v[0];
+            fVar20 = fVar27 * local_428.v[1] + fVar33 * local_448.v[1];
+            fVar27 = fVar27 * local_428.v[2] + fVar33 * local_448.v[2];
           }
           else {
-            fVar26 = auVar30._0_4_;
-            fVar22 = fVar26;
-            fVar29 = fVar26;
+            fVar24 = auVar28._0_4_;
+            fVar20 = fVar24;
+            fVar27 = fVar24;
           }
-          local_388.v[0] = fVar26 + local_3e8.v[0];
-          local_388.v[1] = fVar22 + local_3e8.v[1];
-          fVar35 = pfVar20[-6];
-          local_398.v[0] = fVar26 + local_3c8.v[0];
-          local_398.v[1] = fVar22 + local_3c8.v[1];
-          local_388.v[2] = fVar29 + local_3e8.v[2];
-          local_398.v[2] = fVar29 + local_3c8.v[2];
+          local_388.v[0] = fVar24 + local_3e8.v[0];
+          local_388.v[1] = fVar20 + local_3e8.v[1];
+          fVar33 = pfVar18[-6];
+          local_398.v[0] = fVar24 + local_3c8.v[0];
+          local_398.v[1] = fVar20 + local_3c8.v[1];
+          local_388.v[2] = fVar27 + local_3e8.v[2];
+          local_398.v[2] = fVar27 + local_3c8.v[2];
           pvVar13 = &local_388;
-          if (auVar36._0_4_ <= fVar35) {
-            pvVar18 = &colorGreen;
+          if (auVar34._0_4_ <= fVar33) {
+            color = &colorGreen;
           }
           else {
-            local_3a8.v[0] = (local_398.v[0] - local_388.v[0]) * fVar35 + local_388.v[0];
-            local_3a8.v[1] = (local_398.v[1] - local_388.v[1]) * fVar35 + local_388.v[1];
-            local_3a8.v[2] = (local_398.v[2] - local_388.v[2]) * fVar35 + local_388.v[2];
+            local_3a8.v[0] = (local_398.v[0] - local_388.v[0]) * fVar33 + local_388.v[0];
+            local_3a8.v[1] = (local_398.v[1] - local_388.v[1]) * fVar33 + local_388.v[1];
+            local_3a8.v[2] = (local_398.v[2] - local_388.v[2]) * fVar33 + local_388.v[2];
             G_DebugLine(pvVar13,&local_3a8,&colorBlue,1);
-            pvVar18 = &colorRed;
+            color = &colorRed;
             pvVar13 = &local_3a8;
           }
-          G_DebugLine(pvVar13,&local_398,pvVar18,1);
+          G_DebugLine(pvVar13,&local_398,color,1);
         }
-        fVar29 = pfVar20[-6];
-        fVar35 = auVar36._0_4_;
-        if (fVar35 <= fVar29) {
+        fVar27 = pfVar18[-6];
+        fVar33 = auVar34._0_4_;
+        if (fVar33 <= fVar27) {
 LAB_1420a0c25:
-          uVar33 = 0x80000000;
+          uVar31 = 0x80000000;
         }
         else {
           if (local_490 < 4) {
-            fVar26 = fVar35 - fVar29;
-            fVar32 = fVar32 * fVar29;
-            auVar7 = vmaxss_avx(ZEXT416((uint)(pfVar20[-2] * pvVar17->v[0] + pfVar20[-1] * *pfVar19
-                                               + *pfVar20 * pfVar19[1] + fVar35)),auVar30._0_16_);
-            auVar31 = ZEXT1664(auVar7);
-            if (pfVar20[-2] * local_428.v[0] + pfVar20[-1] * local_428.v[1] +
-                *pfVar20 * local_428.v[2] <= auVar30._0_4_) {
-              cVar4 = *(char *)((longlong)pfVar20 + 0x29);
-              fVar29 = *(float *)((longlong)traceIdx2RotSign + lVar16);
+            fVar24 = fVar33 - fVar27;
+            fVar30 = fVar30 * fVar27;
+            auVar7 = vmaxss_avx(ZEXT416((uint)(pfVar18[-2] * pvVar16->v[0] + pfVar18[-1] * *pfVar17
+                                               + *pfVar18 * pfVar17[1] + fVar33)),auVar28._0_16_);
+            auVar29 = ZEXT1664(auVar7);
+            if (pfVar18[-2] * local_428.v[0] + pfVar18[-1] * local_428.v[1] +
+                *pfVar18 * local_428.v[2] <= auVar28._0_4_) {
+              cVar4 = *(char *)((longlong)pfVar18 + 0x29);
+              fVar27 = *(float *)((longlong)traceIdx2RotSign + lVar15);
               pfVar12 = vec3_t::operator[]((vec3_t *)local_418._0_8_,
-                                           *(int *)((longlong)traceIdx2RotAxis + lVar16));
+                                           *(int *)((longlong)traceIdx2RotAxis + lVar15));
               if (cVar4 == '\0') {
-                *pfVar12 = fVar26 * auVar31._0_4_ * fVar29 * fVar24;
+                *pfVar12 = fVar24 * auVar29._0_4_ * fVar27 * fVar22;
               }
               else {
-                *pfVar12 = fVar29 * fVar37 * fVar24;
+                *pfVar12 = fVar27 * fVar35 * fVar22;
               }
             }
             pdVar8 = DVARFLT_vehSubmarineSideProbeMinDist;
@@ -704,8 +704,8 @@ LAB_1420a0c25:
             }
             Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineSideProbeMinDist);
             pdVar9 = DVARFLT_vehSubmarineSideProbeMinDist;
-            if ((pdVar8->current).value <= fVar32) {
-              fVar26 = (auVar31._0_4_ + 0.1) * fVar26;
+            if ((pdVar8->current).value <= fVar30) {
+              fVar24 = (auVar29._0_4_ + 0.1) * fVar24;
             }
             else {
               if (DVARFLT_vehSubmarineSideProbeMinDist == (dvar_t *)0x0) {
@@ -715,68 +715,68 @@ LAB_1420a0c25:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineSideProbeMinDist);
-              fVar26 = auVar36._0_4_ - fVar32 / (pdVar9->current).value;
+              fVar24 = auVar34._0_4_ - fVar30 / (pdVar9->current).value;
             }
-            uVar33 = *(uint *)((longlong)traceIdx2BodyAxis + lVar16);
-            if (2 < uVar33) {
+            uVar31 = *(uint *)((longlong)traceIdx2BodyAxis + lVar15);
+            if (2 < uVar31) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                  ASSERT_TYPE_SANITY,
                                  "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
-            param_3->v[(int)uVar33] =
-                 fVar26 * *(float *)((longlong)traceIdx2AccelSign + lVar16) * fVar1 +
-                 param_3->v[(int)uVar33];
+            outBodyAccel->v[(int)uVar31] =
+                 fVar24 * *(float *)((longlong)traceIdx2AccelSign + lVar15) * fVar1 +
+                 outBodyAccel->v[(int)uVar31];
             goto LAB_1420a0c25;
           }
           AngleVectors(&local_3d8,(vec3_t *)local_338,(vec3_t *)(local_338 + 0xc),local_320);
-          local_320[1]._0_4_ = auVar30._0_4_;
+          local_320[1]._0_4_ = auVar28._0_4_;
           local_320[1]._4_4_ = local_320[1]._0_4_;
           local_320[1]._8_4_ = local_320[1]._0_4_;
-          MatrixTransposeTransformVector43(pvVar14,(tmat43_t<vec3_t> *)local_338,&local_368);
-          uVar33 = 0x80000000;
-          fVar32 = -local_368.v[0];
-          if (fVar32 <= 0.99) {
-            if (*(char *)((longlong)pfVar20 + 0x29) == '\0') {
-              pvVar13 = (vec3_t *)(pfVar20 + -2);
-              auVar7 = vminss_avx(ZEXT416((uint)(1.1 - pfVar20[-6])),auVar36._0_16_);
-              auVar31 = ZEXT1664(auVar7);
+          MatrixTransposeTransformVector43(in1,(tmat43_t<vec3_t> *)local_338,&local_368);
+          uVar31 = 0x80000000;
+          fVar30 = -local_368.v[0];
+          if (fVar30 <= 0.99) {
+            if (*(char *)((longlong)pfVar18 + 0x29) == '\0') {
+              pvVar13 = (vec3_t *)(pfVar18 + -2);
+              auVar7 = vminss_avx(ZEXT416((uint)(1.1 - pfVar18[-6])),auVar34._0_16_);
+              auVar29 = ZEXT1664(auVar7);
               if (pvVar13 == &local_3b8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x683,
                                    ASSERT_TYPE_ASSERT,"( &v0 != &cross )","%s");
               }
-              if (pvVar17 == &local_3b8) {
+              if (pvVar16 == &local_3b8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x684,
                                    ASSERT_TYPE_ASSERT,"( &v1 != &cross )","%s");
               }
-              fVar29 = pfVar20[-1] * pfVar19[1] - *pfVar19 * *pfVar20;
-              fVar35 = *pfVar20 * pvVar17->v[0] - pfVar19[1] * pvVar13->v[0];
-              fVar26 = *pfVar19 * pvVar13->v[0] - pfVar20[-1] * pvVar17->v[0];
-              auVar23 = ZEXT416((uint)SQRT(fVar35 * fVar35 + fVar29 * fVar29 + fVar26 * fVar26));
-              auVar7 = vcmpss_avx(auVar23,ZEXT416(0x80000000),2);
-              auVar7 = vblendvps_avx(auVar23,auVar36._0_16_,auVar7);
-              fVar22 = auVar36._0_4_ / auVar7._0_4_;
-              local_3b8.v[0] = fVar22 * fVar29;
-              local_3b8.v[2] = fVar22 * fVar26;
-              local_3b8.v[1] = fVar22 * fVar35;
+              fVar27 = pfVar18[-1] * pfVar17[1] - *pfVar17 * *pfVar18;
+              fVar33 = *pfVar18 * pvVar16->v[0] - pfVar17[1] * pvVar13->v[0];
+              fVar24 = *pfVar17 * pvVar13->v[0] - pfVar18[-1] * pvVar16->v[0];
+              auVar21 = ZEXT416((uint)SQRT(fVar33 * fVar33 + fVar27 * fVar27 + fVar24 * fVar24));
+              auVar7 = vcmpss_avx(auVar21,ZEXT416(0x80000000),2);
+              auVar7 = vblendvps_avx(auVar21,auVar34._0_16_,auVar7);
+              fVar20 = auVar34._0_4_ / auVar7._0_4_;
+              local_3b8.v[0] = fVar20 * fVar27;
+              local_3b8.v[2] = fVar20 * fVar24;
+              local_3b8.v[1] = fVar20 * fVar33;
               MatrixTransposeTransformVector43(&local_3b8,(tmat43_t<vec3_t> *)local_338,&local_348);
-              local_378 = auVar31._0_4_ * local_348.v[1] * fVar32 * fVar27;
-              uVar21 = 0;
+              local_378 = auVar29._0_4_ * local_348.v[1] * fVar30 * fVar25;
+              uVar19 = 0;
               pfVar12 = &local_378;
-              local_374 = (uint)(auVar31._0_4_ * local_348.v[2] * fVar32 * fVar27) ^ uVar33;
+              local_374 = (uint)(auVar29._0_4_ * local_348.v[2] * fVar30 * fVar25) ^ uVar31;
               do {
-                if (2 < uVar21) {
+                if (2 < uVar19) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                      0x35,ASSERT_TYPE_SANITY,
                                      "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                      ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
                 }
-                if (fVar37 < ABS(*pfVar12)) {
-                  if (2 < uVar21) {
+                if (fVar35 < ABS(*pfVar12)) {
+                  if (2 < uVar19) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h"
                                        ,0x35,ASSERT_TYPE_SANITY,
@@ -786,126 +786,127 @@ LAB_1420a0c25:
                   *(float *)((local_418._0_8_ - (longlong)&local_378) + (longlong)pfVar12) =
                        *pfVar12;
                 }
-                uVar21 = uVar21 + 1;
+                uVar19 = uVar19 + 1;
                 pfVar12 = pfVar12 + 1;
-              } while ((int)uVar21 < 2);
+              } while ((int)uVar19 < 2);
             }
-            uVar21 = 1;
-            uVar15 = _local_3f8;
+            uVar19 = 1;
+            uVar14 = _local_3f8;
             do {
-              if (2 < uVar21) {
+              if (2 < uVar19) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x35,ASSERT_TYPE_SANITY,
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              if (2 < uVar21) {
+              if (2 < uVar19) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x35,ASSERT_TYPE_SANITY,
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              *(float *)uVar15 =
-                   (fVar32 + 0.1) * *(float *)(uVar15 + ((longlong)&local_368 - (longlong)param_3))
-                   * fVar34 + *(float *)uVar15;
-              uVar15 = uVar15 + 4;
-              uVar21 = uVar21 + 1;
-            } while ((int)uVar21 < 3);
+              *(float *)uVar14 =
+                   (fVar30 + 0.1) *
+                   *(float *)(uVar14 + ((longlong)&local_368 - (longlong)outBodyAccel)) * fVar32 +
+                   *(float *)uVar14;
+              uVar14 = uVar14 + 4;
+              uVar19 = uVar19 + 1;
+            } while ((int)uVar19 < 3);
           }
           else {
-            uVar21 = 0;
-            pvVar17 = param_3;
+            uVar19 = 0;
+            pvVar16 = outBodyAccel;
             do {
-              if (2 < uVar21) {
+              if (2 < uVar19) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x35,ASSERT_TYPE_SANITY,
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              if (2 < uVar21) {
+              if (2 < uVar19) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x35,ASSERT_TYPE_SANITY,
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              pvVar17->v[0] =
-                   (fVar32 + 0.1) *
-                   *(float *)(((longlong)&local_368 - (longlong)param_3) + (longlong)pvVar17) *
-                   fVar34 + pvVar17->v[0];
-              pvVar17 = (vec3_t *)(pvVar17->v + 1);
-              uVar21 = uVar21 + 1;
-            } while ((int)uVar21 < 3);
+              pvVar16->v[0] =
+                   (fVar30 + 0.1) *
+                   *(float *)(((longlong)&local_368 - (longlong)outBodyAccel) + (longlong)pvVar16) *
+                   fVar32 + pvVar16->v[0];
+              pvVar16 = (vec3_t *)(pvVar16->v + 1);
+              uVar19 = uVar19 + 1;
+            } while ((int)uVar19 < 3);
           }
         }
         uVar10 = local_418._0_8_;
-        uVar21 = 0;
-        lVar16 = lVar16 + 4;
+        uVar19 = 0;
+        lVar15 = lVar15 + 4;
         local_490 = local_490 + 1;
-        pvVar14 = (vec3_t *)((longlong)pvVar14 + 0x58);
-        pfVar19 = pfVar19 + 3;
-        pfVar20 = pfVar20 + 0x16;
-        uVar15 = local_408._0_8_;
+        in1 = (vec3_t *)((longlong)in1 + 0x58);
+        pfVar17 = pfVar17 + 3;
+        pfVar18 = pfVar18 + 0x16;
+        uVar14 = local_408._0_8_;
         if (4 < local_490) {
-          uVar15 = local_418._0_8_;
+          uVar14 = local_418._0_8_;
           while( true ) {
-            if (2 < uVar21) {
+            if (2 < uVar19) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                  ASSERT_TYPE_SANITY,
                                  "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
-            if (2 < uVar21) break;
-            *(float *)uVar15 =
-                 *(float *)(((longlong)local_358 - local_418._0_8_) + uVar15) + *(float *)uVar15;
+            if (2 < uVar19) break;
+            *(float *)uVar14 =
+                 *(float *)(((longlong)local_358 - local_418._0_8_) + uVar14) + *(float *)uVar14;
             pdVar8 = DCONST_DVARINT_bg_vehicleDebug;
-            uVar15 = uVar15 + 4;
-            uVar21 = uVar21 + 1;
-            if (2 < (int)uVar21) {
+            uVar14 = uVar14 + 4;
+            uVar19 = uVar19 + 1;
+            if (2 < (int)uVar19) {
               if (DCONST_DVARINT_bg_vehicleDebug != (dvar_t *)0x0) {
                 Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehicleDebug);
-                uVar15 = _local_468;
+                uVar14 = _local_468;
                 if ((pdVar8->current).integer != 0) {
-                  local_3d8.v[0] = (float)auVar30._0_4_;
+                  local_3d8.v[0] = (float)auVar28._0_4_;
                   local_3d8.v[1] = *(float *)(_local_468 + 0x28);
                   local_3d8.v[2] = local_3d8.v[0];
                   AngleVectors(&local_3d8,&local_348,&local_408,&local_418);
                   local_458.v[0] =
-                       (local_428.v[0] * 120.0 + *(float *)uVar15 + local_448.v[0] * 36.0) -
+                       (local_428.v[0] * 120.0 + *(float *)uVar14 + local_448.v[0] * 36.0) -
                        local_438.v[0] * 12.0;
                   local_458.v[1] =
-                       (local_428.v[1] * 120.0 + *(float *)(uVar15 + 4) + local_448.v[1] * 36.0) -
+                       (local_428.v[1] * 120.0 + *(float *)(uVar14 + 4) + local_448.v[1] * 36.0) -
                        local_438.v[1] * 12.0;
                   local_458.v[2] =
-                       (local_428.v[2] * 120.0 + *(float *)(uVar15 + 8) + local_448.v[2] * 36.0) -
+                       (local_428.v[2] * 120.0 + *(float *)(uVar14 + 8) + local_448.v[2] * 36.0) -
                        local_438.v[2] * 12.0;
-                  fVar24 = (float)((uint)*(float *)(uVar10 + 4) ^ uVar33);
-                  fVar27 = (float)((uint)*(float *)uVar10 ^ uVar33);
-                  local_460 = fVar24 * local_408.v[2] + local_458.v[2] + fVar27 * local_418.v[2];
-                  fStack_464 = fVar24 * local_408.v[1] + local_458.v[1] + fVar27 * local_418.v[1];
-                  local_468 = fVar24 * local_408.v[0] + local_458.v[0] + fVar27 * local_418.v[0];
+                  fVar22 = (float)((uint)*(float *)(uVar10 + 4) ^ uVar31);
+                  fVar25 = (float)((uint)*(float *)uVar10 ^ uVar31);
+                  local_460 = fVar22 * local_408.v[2] + local_458.v[2] + fVar25 * local_418.v[2];
+                  fStack_464 = fVar22 * local_408.v[1] + local_458.v[1] + fVar25 * local_418.v[1];
+                  local_468 = fVar22 * local_408.v[0] + local_458.v[0] + fVar25 * local_418.v[0];
                   G_DebugLine(&local_458,(vec3_t *)&local_468,&colorCyan,1);
-                  fVar25 = (float)((uint)fVar25 ^ uVar33);
-                  fVar28 = (float)((uint)fVar28 ^ uVar33);
-                  local_460 = fVar25 * local_408.v[2] + local_458.v[2] + fVar28 * local_418.v[2];
-                  fStack_464 = fVar25 * local_408.v[1] + local_458.v[1] + fVar28 * local_418.v[1];
-                  local_468 = fVar25 * local_408.v[0] + local_458.v[0] + fVar28 * local_418.v[0];
+                  fVar23 = (float)((uint)fVar23 ^ uVar31);
+                  fVar26 = (float)((uint)fVar26 ^ uVar31);
+                  local_460 = fVar23 * local_408.v[2] + local_458.v[2] + fVar26 * local_418.v[2];
+                  fStack_464 = fVar23 * local_408.v[1] + local_458.v[1] + fVar26 * local_418.v[1];
+                  local_468 = fVar23 * local_408.v[0] + local_458.v[0] + fVar26 * local_418.v[0];
                   G_DebugLine(&local_458,(vec3_t *)&local_468,&colorBlue,1);
-                  fVar28 = param_3->v[1];
-                  fVar24 = param_3->v[2];
-                  local_460 = fVar28 * local_438.v[2] + local_458.v[2] + fVar24 * local_448.v[2];
-                  fStack_464 = fVar28 * local_438.v[1] + local_458.v[1] + fVar24 * local_448.v[1];
-                  local_468 = fVar28 * local_438.v[0] + local_458.v[0] + fVar24 * local_448.v[0];
+                  fVar26 = outBodyAccel->v[1];
+                  fVar22 = outBodyAccel->v[2];
+                  local_460 = fVar26 * local_438.v[2] + local_458.v[2] + fVar22 * local_448.v[2];
+                  fStack_464 = fVar26 * local_438.v[1] + local_458.v[1] + fVar22 * local_448.v[1];
+                  local_468 = fVar26 * local_438.v[0] + local_458.v[0] + fVar22 * local_448.v[0];
                   G_DebugLine(&local_458,(vec3_t *)&local_468,&colorMagenta,1);
                   fStack_464 = fVar2 * local_438.v[1] + local_458.v[1] + fVar3 * local_448.v[1];
                   local_468 = fVar2 * local_438.v[0] + local_458.v[0] + fVar3 * local_448.v[0];
                   local_460 = fVar2 * local_438.v[2] + local_458.v[2] + fVar3 * local_448.v[2];
                   G_DebugLine(&local_458,(vec3_t *)&local_468,&colorLtGreen,1);
-                  fVar28 = 4.0;
+                  fVar26 = 4.0;
                   fStack_464 = local_448.v[1] * 4.0 + local_458.v[1];
                   local_468 = local_448.v[0] * 4.0 + local_458.v[0];
                   local_460 = local_448.v[2] * 4.0 + local_458.v[2];
@@ -913,12 +914,12 @@ LAB_1420a0c25:
                   fStack_3f4 = local_458.v[1] - local_448.v[1] * 4.0;
                   local_3f8 = local_458.v[0] - local_448.v[0] * 4.0;
                   G_DebugLine((vec3_t *)&local_3f8,(vec3_t *)&local_468,&colorBlack,1);
-                  fStack_464 = fVar28 * local_438.v[1] + local_458.v[1];
-                  local_468 = fVar28 * local_438.v[0] + local_458.v[0];
-                  local_460 = fVar28 * local_438.v[2] + local_458.v[2];
-                  local_3f0 = local_458.v[2] - fVar28 * local_438.v[2];
-                  fStack_3f4 = local_458.v[1] - fVar28 * local_438.v[1];
-                  local_3f8 = local_458.v[0] - fVar28 * local_438.v[0];
+                  fStack_464 = fVar26 * local_438.v[1] + local_458.v[1];
+                  local_468 = fVar26 * local_438.v[0] + local_458.v[0];
+                  local_460 = fVar26 * local_438.v[2] + local_458.v[2];
+                  local_3f0 = local_458.v[2] - fVar26 * local_438.v[2];
+                  fStack_3f4 = local_458.v[1] - fVar26 * local_438.v[1];
+                  local_3f8 = local_458.v[0] - fVar26 * local_438.v[0];
                   G_DebugLine((vec3_t *)&local_3f8,(vec3_t *)&local_468,&colorBlack,1);
                 }
                 return;
@@ -946,24 +947,24 @@ LAB_1420a0c25:
 
 // 1420A1D60  G_VehicleSubmarine_ClipVelocity  (game_sp/g_vehicle_submarine_sp.cpp:410)
 
-void __cdecl G_VehicleSubmarine_ClipVelocity(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl G_VehicleSubmarine_ClipVelocity(vec3_t *in,vec3_t *normal,vec3_t *out)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = param_1->v[0];
-  fVar2 = param_2->v[0] * fVar1 + param_2->v[1] * param_1->v[1] + param_2->v[2] * param_1->v[2];
+  fVar1 = in->v[0];
+  fVar2 = normal->v[0] * fVar1 + normal->v[1] * in->v[1] + normal->v[2] * in->v[2];
   if (fVar2 < 0.0) {
     fVar2 = -fVar2;
-    param_3->v[0] = param_2->v[0] * fVar2 + fVar1;
-    param_3->v[1] = fVar2 * param_2->v[1] + param_1->v[1];
-    param_3->v[2] = fVar2 * param_2->v[2] + param_1->v[2];
+    out->v[0] = normal->v[0] * fVar2 + fVar1;
+    out->v[1] = fVar2 * normal->v[1] + in->v[1];
+    out->v[2] = fVar2 * normal->v[2] + in->v[2];
     return;
   }
-  param_3->v[0] = fVar1;
-  param_3->v[1] = param_1->v[1];
-  param_3->v[2] = param_1->v[2];
+  out->v[0] = fVar1;
+  out->v[1] = in->v[1];
+  out->v[2] = in->v[2];
   return;
 }
 
@@ -993,60 +994,60 @@ void __cdecl G_VehicleSubmarine_ClipVelocity(vec3_t *param_1,vec3_t *param_2,vec
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_VehicleSubmarine_CheckForPredictedCrash(gentity_s *param_1)
+void __cdecl G_VehicleSubmarine_CheckForPredictedCrash(gentity_s *ent)
 
 {
-  vec3_t *pvVar1;
-  float fVar2;
-  Vehicle *pVVar3;
+  vec3_t *value;
+  float fVar1;
+  Vehicle *pVVar2;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  scrContext_t *psVar6;
+  scrContext_t *scrContext;
   undefined1 auStackY_e8 [32];
   vec3_t local_a8;
   undefined1 local_98 [96];
   ulonglong local_38;
   
-  pdVar4 = DVARFLT_vehHelicopterLookaheadTime;
+  pdVar3 = DVARFLT_vehHelicopterLookaheadTime;
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_submarine_sp.cpp",
                        0x1d4,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_1->vehicle == (Vehicle *)0x0) {
+  if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_submarine_sp.cpp",
                        0x1d5,ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
   }
-  pVVar3 = param_1->vehicle;
+  pVVar2 = ent->vehicle;
   if (DVARFLT_vehHelicopterLookaheadTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehHelicopterLookaheadTime);
-  pdVar5 = DVARFLT_vehHelicopterLookaheadTime;
-  if (((pdVar4->current).value != 0.0) &&
-     (((pvVar1 = &(pVVar3->phys).vel, pvVar1->v[0] != 0.0 || ((pVVar3->phys).vel.v[1] != 0.0)) ||
-      ((pVVar3->phys).vel.v[2] != 0.0)))) {
+  pdVar4 = DVARFLT_vehHelicopterLookaheadTime;
+  if (((pdVar3->current).value != 0.0) &&
+     (((value = &(pVVar2->phys).vel, value->v[0] != 0.0 || ((pVVar2->phys).vel.v[1] != 0.0)) ||
+      ((pVVar2->phys).vel.v[2] != 0.0)))) {
     if (DVARFLT_vehHelicopterLookaheadTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehHelicopterLookaheadTime);
-    fVar2 = (pdVar5->current).value;
-    local_a8.v[0] = fVar2 * pvVar1->v[0] + (pVVar3->phys).origin.v[0];
-    local_a8.v[1] = fVar2 * (pVVar3->phys).vel.v[1] + (pVVar3->phys).origin.v[1];
-    local_a8.v[2] = fVar2 * (pVVar3->phys).vel.v[2] + (pVVar3->phys).origin.v[2];
-    G_Main_TraceCapsule((trace_t *)local_98,&(pVVar3->phys).origin,&local_a8,&(pVVar3->phys).bounds,
-                        (int)(param_1->s).number,param_1->clipmask);
+    fVar1 = (pdVar4->current).value;
+    local_a8.v[0] = fVar1 * value->v[0] + (pVVar2->phys).origin.v[0];
+    local_a8.v[1] = fVar1 * (pVVar2->phys).vel.v[1] + (pVVar2->phys).origin.v[1];
+    local_a8.v[2] = fVar1 * (pVVar2->phys).vel.v[2] + (pVVar2->phys).origin.v[2];
+    G_Main_TraceCapsule((trace_t *)local_98,&(pVVar2->phys).origin,&local_a8,&(pVVar2->phys).bounds,
+                        (int)(ent->s).number,ent->clipmask);
     if ((float)local_98._0_4_ < 1.0) {
-      psVar6 = ScriptContext_Server();
-      Scr_AddVector(psVar6,(float *)(local_98 + 0x10));
-      Scr_AddVector(psVar6,pvVar1->v);
-      GScr_Notify(param_1,scr_const.veh_predictedcollision,2);
+      scrContext = ScriptContext_Server();
+      Scr_AddVector(scrContext,(float *)(local_98 + 0x10));
+      Scr_AddVector(scrContext,value->v);
+      GScr_Notify(ent,scr_const.veh_predictedcollision,2);
     }
   }
   return;
@@ -1055,7 +1056,7 @@ void __cdecl G_VehicleSubmarine_CheckForPredictedCrash(gentity_s *param_1)
 
 // 1420A1E00  G_VehicleSubmarine_GammaMap  (game_sp/g_vehicle_submarine_sp.cpp:507)
 
-char __cdecl G_VehicleSubmarine_GammaMap(float param_1,schar param_2)
+char __cdecl G_VehicleSubmarine_GammaMap(float gamma,schar in_val)
 
 {
   char cVar1;
@@ -1063,17 +1064,17 @@ char __cdecl G_VehicleSubmarine_GammaMap(float param_1,schar param_2)
   uint uVar3;
   float fVar4;
   
-  if (param_1 == 1.0) {
-    return param_2;
+  if (gamma == 1.0) {
+    return in_val;
   }
-  uVar3 = (int)param_2 >> 0x1f;
-  fVar4 = powf((float)(int)(((int)param_2 ^ uVar3) - uVar3) * 0.007874016,param_1);
+  uVar3 = (int)in_val >> 0x1f;
+  fVar4 = powf((float)(int)(((int)in_val ^ uVar3) - uVar3) * 0.007874016,gamma);
   cVar2 = (char)(int)(fVar4 * 127.0);
   if (0x7f < (int)(fVar4 * 127.0)) {
     cVar2 = '\x7f';
   }
   cVar1 = -cVar2;
-  if (-1 < param_2) {
+  if (-1 < in_val) {
     cVar1 = cVar2;
   }
   return cVar1;
@@ -1142,38 +1143,38 @@ char __cdecl G_VehicleSubmarine_GammaMap(float param_1,schar param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_VehicleSubmarine_UpdatePlayerMove(Vehicle *param_1)
+void __cdecl G_VehicleSubmarine_UpdatePlayerMove(Vehicle *veh)
 
 {
-  gentity_s *pgVar1;
-  Vehicle *pVVar2;
-  undefined1 auVar3 [16];
+  gentity_s *ent;
+  Vehicle *pVVar1;
+  undefined1 auVar2 [16];
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
+  char acVar6 [4];
   char acVar7 [4];
-  char acVar8 [4];
+  bool bVar8;
   bool bVar9;
-  bool bVar10;
-  ushort uVar11;
-  int iVar12;
-  VehicleDef *pVVar13;
-  gentity_s *pgVar14;
-  scrContext_t *psVar15;
-  float *pfVar16;
-  vec4_t *pvVar17;
-  char cVar18;
-  float fVar19;
+  ushort uVar10;
+  int iVar11;
+  VehicleDef *pVVar12;
+  gentity_s *pgVar13;
+  scrContext_t *scrContext;
+  float *pfVar14;
+  vec4_t *color;
+  char cVar15;
+  float fVar16;
+  float fVar17;
+  float fVar18;
+  uint uVar19;
   float fVar20;
-  float fVar21;
-  uint uVar22;
+  undefined1 auVar21 [64];
+  float fVar22;
   float fVar23;
-  undefined1 auVar24 [64];
+  float fVar24;
   float fVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
+  float b;
   undefined1 auStackY_308 [32];
   bool local_2c8;
   char local_2c7;
@@ -1223,52 +1224,52 @@ void __cdecl G_VehicleSubmarine_UpdatePlayerMove(Vehicle *param_1)
   local_2c4[2] = '\0';
   local_2c4[3] = '\0';
   local_1c8.v[0] = 30.0;
-  fVar29 = 0.0;
+  b = 0.0;
   local_1c8.v[1] = 0.0;
   local_1c8.v[2] = 8.0;
   local_188._0_8_ = 0;
   stack0xfffffffffffffe80 = 0x4140000000000000;
   vStack_17c.v[1] = 12.0;
   vStack_17c.v[2] = 12.0;
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_submarine_sp.cpp",
                        0x242,ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  pVVar13 = G_Vehicle_GetServerDef(param_1->defIndex);
-  pgVar1 = param_1->ent;
-  if (pgVar1 == (gentity_s *)0x0) {
+  pVVar12 = G_Vehicle_GetServerDef(veh->defIndex);
+  ent = veh->ent;
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_submarine_sp.cpp",
                        0x247,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
   local_2c8 = false;
   local_2c7 = '\0';
-  iVar12 = EntHandle::isDefined(&(pgVar1->r).ownerNum);
-  uVar22 = 0x80000000;
-  if (iVar12 != 0) {
-    pgVar14 = EntHandle::ent(&(pgVar1->r).ownerNum);
-    if (pgVar14->client == (gclient_s *)0x0) {
+  iVar11 = EntHandle::isDefined(&(ent->r).ownerNum);
+  uVar19 = 0x80000000;
+  if (iVar11 != 0) {
+    pgVar13 = EntHandle::ent(&(ent->r).ownerNum);
+    if (pgVar13->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_submarine_sp.cpp"
                          ,0x24f,ASSERT_TYPE_ASSERT,"(player->client)","%s");
     }
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::SetFlagInternal(&(pgVar14->client->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
-    pgVar14->client->linkAnglesFrac = 0.0;
-    bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&(pgVar14->client->ps).pm_flags,ACTIVE,0x10);
-    if ((!bVar9) &&
-       (bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&(pgVar14->client->ps).pm_flags,ACTIVE,0xf), !bVar9)) {
+    ::SetFlagInternal(&(pgVar13->client->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
+    pgVar13->client->linkAnglesFrac = 0.0;
+    bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&(pgVar13->client->ps).pm_flags,ACTIVE,0x10);
+    if ((!bVar8) &&
+       (bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&(pgVar13->client->ps).pm_flags,ACTIVE,0xf), !bVar8)) {
       if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
                            ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
       }
       (**(code **)(GVehicles::ms_gVehiclesSystem->_padding_ + 600))
-                (GVehicles::ms_gVehiclesSystem,&(pgVar14->client->sess).cmd);
-      pdVar4 = DVARBOOL_vehSubmarineInvertUpDown;
+                (GVehicles::ms_gVehiclesSystem,&(pgVar13->client->sess).cmd);
+      pdVar3 = DVARBOOL_vehSubmarineInvertUpDown;
       if (DVARBOOL_vehSubmarineInvertUpDown == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1276,11 +1277,11 @@ void __cdecl G_VehicleSubmarine_UpdatePlayerMove(Vehicle *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_vehSubmarineInvertUpDown);
-      pdVar5 = DVARFLT_vehSubmarineVertControlGamma;
-      cVar18 = local_2c4[0];
-      if ((pdVar4->current).enabled != false) {
-        cVar18 = -local_2c4[0];
-        local_2c4[0] = cVar18;
+      pdVar4 = DVARFLT_vehSubmarineVertControlGamma;
+      cVar15 = local_2c4[0];
+      if ((pdVar3->current).enabled != false) {
+        cVar15 = -local_2c4[0];
+        local_2c4[0] = cVar15;
       }
       if (DVARFLT_vehSubmarineVertControlGamma == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1289,14 +1290,14 @@ void __cdecl G_VehicleSubmarine_UpdatePlayerMove(Vehicle *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineVertControlGamma);
-      cVar18 = G_VehicleSubmarine_GammaMap((pdVar5->current).value,cVar18);
+      cVar15 = G_VehicleSubmarine_GammaMap((pdVar4->current).value,cVar15);
+      acVar6 = local_2c4;
+      pdVar3 = DVARFLT_vehSubmarineHorizControlGamma;
+      local_2c4[0] = cVar15;
       acVar7 = local_2c4;
-      pdVar4 = DVARFLT_vehSubmarineHorizControlGamma;
-      local_2c4[0] = cVar18;
-      acVar8 = local_2c4;
-      local_2c4[1] = acVar7[1];
-      cVar18 = local_2c4[1];
-      local_2c4 = acVar8;
+      local_2c4[1] = acVar6[1];
+      cVar15 = local_2c4[1];
+      local_2c4 = acVar7;
       if (DVARFLT_vehSubmarineHorizControlGamma == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1304,88 +1305,86 @@ void __cdecl G_VehicleSubmarine_UpdatePlayerMove(Vehicle *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineHorizControlGamma);
-      cVar18 = G_VehicleSubmarine_GammaMap((pdVar4->current).value,cVar18);
-      local_2c4[1] = cVar18;
+      cVar15 = G_VehicleSubmarine_GammaMap((pdVar3->current).value,cVar15);
+      local_2c4[1] = cVar15;
       GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-      ::ClearFlagInternal(&(pgVar14->client->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
-      (pgVar14->client->link_viewClamp).min.goal.v[1] =
-           (float)((uint)pVVar13->turretHorizSpanRight ^ uVar22);
-      (pgVar14->client->link_viewClamp).max.goal.v[1] = pVVar13->turretHorizSpanLeft;
-      (pgVar14->client->link_viewClamp).min.goal.v[0] =
-           (float)((uint)pVVar13->turretVertSpanUp ^ uVar22);
-      (pgVar14->client->link_viewClamp).max.goal.v[0] = pVVar13->turretVertSpanDown;
-      bVar9 = Com_GameMode_SupportsFeature(VIEW_CONE_RESISTANCE);
-      if (bVar9) {
-        (pgVar14->client->link_viewClamp).resistMin.goal.v[1] = pVVar13->turretHorizResistLeft;
-        (pgVar14->client->link_viewClamp).resistMax.goal.v[1] = pVVar13->turretHorizResistRight;
-        (pgVar14->client->link_viewClamp).resistMin.goal.v[0] = pVVar13->turretVertResistDown;
-        (pgVar14->client->link_viewClamp).resistMax.goal.v[0] = pVVar13->turretVertResistUp;
+      ::ClearFlagInternal(&(pgVar13->client->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
+      (pgVar13->client->link_viewClamp).min.goal.v[1] =
+           (float)((uint)pVVar12->turretHorizSpanRight ^ uVar19);
+      (pgVar13->client->link_viewClamp).max.goal.v[1] = pVVar12->turretHorizSpanLeft;
+      (pgVar13->client->link_viewClamp).min.goal.v[0] =
+           (float)((uint)pVVar12->turretVertSpanUp ^ uVar19);
+      (pgVar13->client->link_viewClamp).max.goal.v[0] = pVVar12->turretVertSpanDown;
+      bVar8 = Com_GameMode_SupportsFeature(VIEW_CONE_RESISTANCE);
+      if (bVar8) {
+        (pgVar13->client->link_viewClamp).resistMin.goal.v[1] = pVVar12->turretHorizResistLeft;
+        (pgVar13->client->link_viewClamp).resistMax.goal.v[1] = pVVar12->turretHorizResistRight;
+        (pgVar13->client->link_viewClamp).resistMin.goal.v[0] = pVVar12->turretVertResistDown;
+        (pgVar13->client->link_viewClamp).resistMax.goal.v[0] = pVVar12->turretVertResistUp;
       }
-      G_SnapToViewAngleClampGoal(&pgVar14->client->link_viewClamp);
+      G_SnapToViewAngleClampGoal(&pgVar13->client->link_viewClamp);
     }
   }
-  G_VehicleSubmarine_CalcAccel(pgVar1,local_2c4,&local_228,&local_1f8);
-  G_VehicleSubmarine_CalcCollisionAccel(pgVar1,(Bounds *)local_188,&local_228,&local_1f8);
-  pdVar4 = DVARFLT_vehSubmarineYawDampening;
+  G_VehicleSubmarine_CalcAccel(ent,local_2c4,&local_228,&local_1f8);
+  G_VehicleSubmarine_CalcCollisionAccel(ent,(Bounds *)local_188,&local_228,&local_1f8);
+  pdVar3 = DVARFLT_vehSubmarineYawDampening;
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  fVar26 = (float)level.frameDuration;
-  fVar25 = 0.001;
-  fVar19 = fVar26 * 0.001;
+  fVar23 = (float)level.frameDuration;
+  fVar22 = 0.001;
+  fVar16 = fVar23 * 0.001;
   if (DVARFLT_vehSubmarineYawDampening == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineYawDampening);
-  (param_1->phys).rotVel.v[1] =
-       (pdVar4->current).value * (param_1->phys).rotVel.v[1] + fVar19 * local_1f8.v[1];
-  pdVar4 = DVARFLT_vehSubmarinePitchDampening;
+  (veh->phys).rotVel.v[1] =
+       (pdVar3->current).value * (veh->phys).rotVel.v[1] + fVar16 * local_1f8.v[1];
+  pdVar3 = DVARFLT_vehSubmarinePitchDampening;
   if (DVARFLT_vehSubmarinePitchDampening == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarinePitchDampening);
-  (param_1->phys).rotVel.v[0] =
-       (pdVar4->current).value * (param_1->phys).rotVel.v[0] + fVar19 * local_1f8.v[0];
-  pdVar4 = DVARFLT_vehSubmarineRollDampening;
+  (veh->phys).rotVel.v[0] =
+       (pdVar3->current).value * (veh->phys).rotVel.v[0] + fVar16 * local_1f8.v[0];
+  pdVar3 = DVARFLT_vehSubmarineRollDampening;
   if (DVARFLT_vehSubmarineRollDampening == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineRollDampening);
-  (param_1->phys).rotVel.v[2] =
-       (pdVar4->current).value * (param_1->phys).rotVel.v[2] + fVar19 * local_1f8.v[2];
-  fVar19 = (fVar26 * (param_1->phys).rotVel.v[1] * fVar25 + (param_1->phys).prevAngles.v[1]) *
-           0.0027777778;
-  auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar19 + 0.5)),1);
-  (param_1->phys).angles.v[1] = (fVar19 - auVar3._0_4_) * 360.0;
-  (param_1->phys).angles.v[0] =
-       fVar26 * (param_1->phys).rotVel.v[0] * fVar25 + (param_1->phys).prevAngles.v[0];
-  pdVar4 = DVARFLT_vehSubmarineMaxUpPitch;
+  (veh->phys).rotVel.v[2] =
+       (pdVar3->current).value * (veh->phys).rotVel.v[2] + fVar16 * local_1f8.v[2];
+  fVar16 = (fVar23 * (veh->phys).rotVel.v[1] * fVar22 + (veh->phys).prevAngles.v[1]) * 0.0027777778;
+  auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar16 + 0.5)),1);
+  (veh->phys).angles.v[1] = (fVar16 - auVar2._0_4_) * 360.0;
+  (veh->phys).angles.v[0] = fVar23 * (veh->phys).rotVel.v[0] * fVar22 + (veh->phys).prevAngles.v[0];
+  pdVar3 = DVARFLT_vehSubmarineMaxUpPitch;
   if (DVARFLT_vehSubmarineMaxUpPitch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxUpPitch);
-  pdVar6 = DVARFLT_vehSubmarineMaxDownPitch;
-  pdVar5 = DVARFLT_vehSubmarineMaxUpPitch;
-  if ((param_1->phys).angles.v[0] <= (pdVar4->current).value) {
+  pdVar5 = DVARFLT_vehSubmarineMaxDownPitch;
+  pdVar4 = DVARFLT_vehSubmarineMaxUpPitch;
+  if ((veh->phys).angles.v[0] <= (pdVar3->current).value) {
     if (DVARFLT_vehSubmarineMaxDownPitch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxDownPitch);
-    pdVar4 = DVARFLT_vehSubmarineMaxDownPitch;
-    if ((param_1->phys).angles.v[0] < (float)((pdVar6->current).unsignedInt ^ uVar22)) {
+    pdVar3 = DVARFLT_vehSubmarineMaxDownPitch;
+    if ((veh->phys).angles.v[0] < (float)((pdVar5->current).unsignedInt ^ uVar19)) {
       if (DVARFLT_vehSubmarineMaxDownPitch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1393,7 +1392,7 @@ void __cdecl G_VehicleSubmarine_UpdatePlayerMove(Vehicle *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxDownPitch);
-      (param_1->phys).angles.v[0] = (float)((pdVar4->current).unsignedInt ^ uVar22);
+      (veh->phys).angles.v[0] = (float)((pdVar3->current).unsignedInt ^ uVar19);
       goto LAB_1420a2739;
     }
   }
@@ -1404,29 +1403,28 @@ void __cdecl G_VehicleSubmarine_UpdatePlayerMove(Vehicle *param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxUpPitch);
-    (param_1->phys).angles.v[0] = (float)(pdVar5->current).integer;
+    (veh->phys).angles.v[0] = (float)(pdVar4->current).integer;
 LAB_1420a2739:
-    (param_1->phys).rotVel.v[0] = 0.0;
+    (veh->phys).rotVel.v[0] = 0.0;
   }
-  (param_1->phys).angles.v[2] =
-       fVar26 * (param_1->phys).rotVel.v[2] * fVar25 + (param_1->phys).prevAngles.v[2];
-  pdVar4 = DVARFLT_vehSubmarineMaxRoll;
+  (veh->phys).angles.v[2] = fVar23 * (veh->phys).rotVel.v[2] * fVar22 + (veh->phys).prevAngles.v[2];
+  pdVar3 = DVARFLT_vehSubmarineMaxRoll;
   if (DVARFLT_vehSubmarineMaxRoll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxRoll);
-  pdVar5 = DVARFLT_vehSubmarineMaxRoll;
-  if ((param_1->phys).angles.v[2] <= (pdVar4->current).value) {
+  pdVar4 = DVARFLT_vehSubmarineMaxRoll;
+  if ((veh->phys).angles.v[2] <= (pdVar3->current).value) {
     if (DVARFLT_vehSubmarineMaxRoll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxRoll);
-    pdVar4 = DVARFLT_vehSubmarineMaxRoll;
-    if ((float)((pdVar5->current).unsignedInt ^ uVar22) <= (param_1->phys).angles.v[2])
+    pdVar3 = DVARFLT_vehSubmarineMaxRoll;
+    if ((float)((pdVar4->current).unsignedInt ^ uVar19) <= (veh->phys).angles.v[2])
     goto LAB_1420a28cb;
     if (DVARFLT_vehSubmarineMaxRoll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1434,7 +1432,7 @@ LAB_1420a2739:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxRoll);
-    (param_1->phys).angles.v[2] = (float)((pdVar4->current).unsignedInt ^ uVar22);
+    (veh->phys).angles.v[2] = (float)((pdVar3->current).unsignedInt ^ uVar19);
   }
   else {
     if (DVARFLT_vehSubmarineMaxRoll == (dvar_t *)0x0) {
@@ -1443,20 +1441,20 @@ LAB_1420a2739:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxRoll);
-    (param_1->phys).angles.v[2] = (float)(pdVar5->current).integer;
+    (veh->phys).angles.v[2] = (float)(pdVar4->current).integer;
   }
-  (param_1->phys).rotVel.v[2] = 0.0;
+  (veh->phys).rotVel.v[2] = 0.0;
 LAB_1420a28cb:
-  pdVar4 = DVARFLT_vehSubmarineMinVelNoRestore;
-  if (local_1f8.v[0] == fVar29) {
+  pdVar3 = DVARFLT_vehSubmarineMinVelNoRestore;
+  if (local_1f8.v[0] == b) {
     if (DVARFLT_vehSubmarineMinVelNoRestore == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMinVelNoRestore);
-    pdVar5 = DVARFLT_vehSubmarinePitchRestore;
-    if ((param_1->phys).bodyVel.v[0] < (pdVar4->current).value) {
+    pdVar4 = DVARFLT_vehSubmarinePitchRestore;
+    if ((veh->phys).bodyVel.v[0] < (pdVar3->current).value) {
       if (DVARFLT_vehSubmarinePitchRestore == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1464,88 +1462,88 @@ LAB_1420a28cb:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarinePitchRestore);
-      (param_1->phys).angles.v[0] = (pdVar5->current).value * (param_1->phys).angles.v[0];
+      (veh->phys).angles.v[0] = (pdVar4->current).value * (veh->phys).angles.v[0];
     }
   }
-  pdVar4 = DVARFLT_vehSubmarineRollRestore;
-  if (local_1f8.v[2] == fVar29) {
+  pdVar3 = DVARFLT_vehSubmarineRollRestore;
+  if (local_1f8.v[2] == b) {
     if (DVARFLT_vehSubmarineRollRestore == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineRollRestore);
-    (param_1->phys).angles.v[2] = (pdVar4->current).value * (param_1->phys).angles.v[2];
+    (veh->phys).angles.v[2] = (pdVar3->current).value * (veh->phys).angles.v[2];
   }
-  local_2c0 = (param_1->phys).angles.v[0];
+  local_2c0 = (veh->phys).angles.v[0];
   if (((((uint)local_2c0 & 0x7f800000) == 0x7f800000) ||
-      (local_2c0 = (param_1->phys).angles.v[1], ((uint)local_2c0 & 0x7f800000) == 0x7f800000)) ||
-     (local_2c0 = (param_1->phys).angles.v[2], ((uint)local_2c0 & 0x7f800000) == 0x7f800000)) {
+      (local_2c0 = (veh->phys).angles.v[1], ((uint)local_2c0 & 0x7f800000) == 0x7f800000)) ||
+     (local_2c0 = (veh->phys).angles.v[2], ((uint)local_2c0 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_submarine_sp.cpp",
                        0x28e,ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( phys->angles )[0] ) && !IS_NAN( ( phys->angles )[1] ) && !IS_NAN( ( phys->angles )[2] ) )"
                        ,"%s");
   }
-  local_170.v[0] = (param_1->phys).angles.v[0];
-  local_170.v[1] = (param_1->phys).angles.v[1];
-  local_170.v[2] = (param_1->phys).angles.v[2];
+  local_170.v[0] = (veh->phys).angles.v[0];
+  local_170.v[1] = (veh->phys).angles.v[1];
+  local_170.v[2] = (veh->phys).angles.v[2];
   AngleVectors(&local_170,(vec3_t *)local_1b8,(vec3_t *)(local_1b8 + 0xc),local_1a0);
-  (param_1->phys).vel.v[0] =
+  (veh->phys).vel.v[0] =
        (local_228.v[0] * (float)local_1b8._0_4_ + local_228.v[1] * (float)local_1b8._12_4_ +
-       local_228.v[2] * (float)local_1a0[0]._0_4_) * fVar26 * fVar25 + (param_1->phys).vel.v[0];
-  (param_1->phys).vel.v[1] =
+       local_228.v[2] * (float)local_1a0[0]._0_4_) * fVar23 * fVar22 + (veh->phys).vel.v[0];
+  (veh->phys).vel.v[1] =
        (local_228.v[0] * (float)local_1b8._4_4_ + local_228.v[1] * (float)local_1b8._16_4_ +
-       local_228.v[2] * (float)local_1a0[0]._4_4_) * fVar26 * fVar25 + (param_1->phys).vel.v[1];
-  (param_1->phys).vel.v[2] =
+       local_228.v[2] * (float)local_1a0[0]._4_4_) * fVar23 * fVar22 + (veh->phys).vel.v[1];
+  (veh->phys).vel.v[2] =
        (local_228.v[0] * (float)local_1b8._8_4_ + local_228.v[1] * (float)local_1b8._20_4_ +
-       local_228.v[2] * (float)local_1a0[0]._8_4_) * fVar26 * fVar25 + (param_1->phys).vel.v[2];
-  local_1a0[1]._0_4_ = fVar29;
-  local_1a0[1]._4_4_ = fVar29;
-  local_1a0[1]._8_4_ = fVar29;
+       local_228.v[2] * (float)local_1a0[0]._8_4_) * fVar23 * fVar22 + (veh->phys).vel.v[2];
+  local_1a0[1]._0_4_ = b;
+  local_1a0[1]._4_4_ = b;
+  local_1a0[1]._8_4_ = b;
   MatrixTransposeTransformVector43
-            (&(param_1->phys).vel,(tmat43_t<vec3_t> *)local_1b8,&(param_1->phys).bodyVel);
-  pdVar4 = DVARFLT_vehSubmarineForwardDampening;
+            (&(veh->phys).vel,(tmat43_t<vec3_t> *)local_1b8,&(veh->phys).bodyVel);
+  pdVar3 = DVARFLT_vehSubmarineForwardDampening;
   if (DVARFLT_vehSubmarineForwardDampening == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineForwardDampening);
-  (param_1->phys).bodyVel.v[0] = (pdVar4->current).value * (param_1->phys).bodyVel.v[0];
-  pdVar4 = DVARFLT_vehSubmarineLateralDampening;
+  (veh->phys).bodyVel.v[0] = (pdVar3->current).value * (veh->phys).bodyVel.v[0];
+  pdVar3 = DVARFLT_vehSubmarineLateralDampening;
   if (DVARFLT_vehSubmarineLateralDampening == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineLateralDampening);
-  (param_1->phys).bodyVel.v[1] = (pdVar4->current).value * (param_1->phys).bodyVel.v[1];
-  pdVar4 = DVARFLT_vehSubmarineLateralDampening;
+  (veh->phys).bodyVel.v[1] = (pdVar3->current).value * (veh->phys).bodyVel.v[1];
+  pdVar3 = DVARFLT_vehSubmarineLateralDampening;
   if (DVARFLT_vehSubmarineLateralDampening == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineLateralDampening);
-  (param_1->phys).bodyVel.v[2] = (pdVar4->current).value * (param_1->phys).bodyVel.v[2];
-  pdVar4 = DVARFLT_vehSubmarineMinForwardVel;
+  (veh->phys).bodyVel.v[2] = (pdVar3->current).value * (veh->phys).bodyVel.v[2];
+  pdVar3 = DVARFLT_vehSubmarineMinForwardVel;
   if (DVARFLT_vehSubmarineMinForwardVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMinForwardVel);
-  pdVar5 = DVARFLT_vehSubmarineMinForwardVel;
-  if (fVar29 < (pdVar4->current).value) {
+  pdVar4 = DVARFLT_vehSubmarineMinForwardVel;
+  if (b < (pdVar3->current).value) {
     if (DVARFLT_vehSubmarineMinForwardVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMinForwardVel);
-    pdVar4 = DVARFLT_vehSubmarineMinForwardVel;
-    if ((param_1->phys).bodyVel.v[0] < (pdVar5->current).value) {
+    pdVar3 = DVARFLT_vehSubmarineMinForwardVel;
+    if ((veh->phys).bodyVel.v[0] < (pdVar4->current).value) {
       if (DVARFLT_vehSubmarineMinForwardVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1553,15 +1551,15 @@ LAB_1420a28cb:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMinForwardVel);
-      (param_1->phys).bodyVel.v[0] = (float)(pdVar4->current).integer;
+      (veh->phys).bodyVel.v[0] = (float)(pdVar3->current).integer;
     }
   }
-  pdVar4 = DVARFLT_vehSubmarineMaxForwardVel;
+  pdVar3 = DVARFLT_vehSubmarineMaxForwardVel;
   if (DVARFLT_vehSubmarineMaxForwardVel != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxForwardVel);
-    pdVar6 = DVARFLT_vehSubmarineMaxReverseVel;
-    pdVar5 = DVARFLT_vehSubmarineMaxForwardVel;
-    if ((param_1->phys).bodyVel.v[0] <= (pdVar4->current).value) {
+    pdVar5 = DVARFLT_vehSubmarineMaxReverseVel;
+    pdVar4 = DVARFLT_vehSubmarineMaxForwardVel;
+    if ((veh->phys).bodyVel.v[0] <= (pdVar3->current).value) {
       if (DVARFLT_vehSubmarineMaxReverseVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1569,8 +1567,8 @@ LAB_1420a28cb:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxReverseVel);
-      pdVar4 = DVARFLT_vehSubmarineMaxReverseVel;
-      if ((param_1->phys).bodyVel.v[0] < (float)((pdVar6->current).unsignedInt ^ uVar22)) {
+      pdVar3 = DVARFLT_vehSubmarineMaxReverseVel;
+      if ((veh->phys).bodyVel.v[0] < (float)((pdVar5->current).unsignedInt ^ uVar19)) {
         if (DVARFLT_vehSubmarineMaxReverseVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1578,7 +1576,7 @@ LAB_1420a28cb:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxReverseVel);
-        (param_1->phys).bodyVel.v[0] = (float)((pdVar4->current).unsignedInt ^ uVar22);
+        (veh->phys).bodyVel.v[0] = (float)((pdVar3->current).unsignedInt ^ uVar19);
       }
     }
     else {
@@ -1589,17 +1587,17 @@ LAB_1420a28cb:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxForwardVel);
-      (param_1->phys).bodyVel.v[0] = (float)(pdVar5->current).integer;
+      (veh->phys).bodyVel.v[0] = (float)(pdVar4->current).integer;
     }
-    pdVar4 = DVARFLT_vehSubmarineMaxLateralVel;
+    pdVar3 = DVARFLT_vehSubmarineMaxLateralVel;
     if (DVARFLT_vehSubmarineMaxLateralVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxLateralVel);
-    pdVar5 = DVARFLT_vehSubmarineMaxLateralVel;
-    if ((param_1->phys).bodyVel.v[1] <= (pdVar4->current).value) {
+    pdVar4 = DVARFLT_vehSubmarineMaxLateralVel;
+    if ((veh->phys).bodyVel.v[1] <= (pdVar3->current).value) {
       if (DVARFLT_vehSubmarineMaxLateralVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1607,8 +1605,8 @@ LAB_1420a28cb:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxLateralVel);
-      pdVar4 = DVARFLT_vehSubmarineMaxLateralVel;
-      if ((param_1->phys).bodyVel.v[1] < (float)((pdVar5->current).unsignedInt ^ uVar22)) {
+      pdVar3 = DVARFLT_vehSubmarineMaxLateralVel;
+      if ((veh->phys).bodyVel.v[1] < (float)((pdVar4->current).unsignedInt ^ uVar19)) {
         if (DVARFLT_vehSubmarineMaxLateralVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1616,7 +1614,7 @@ LAB_1420a28cb:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxLateralVel);
-        (param_1->phys).bodyVel.v[1] = (float)((pdVar4->current).unsignedInt ^ uVar22);
+        (veh->phys).bodyVel.v[1] = (float)((pdVar3->current).unsignedInt ^ uVar19);
       }
     }
     else {
@@ -1627,13 +1625,13 @@ LAB_1420a28cb:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxLateralVel);
-      (param_1->phys).bodyVel.v[1] = (float)(pdVar5->current).integer;
+      (veh->phys).bodyVel.v[1] = (float)(pdVar4->current).integer;
     }
-    pdVar4 = DVARFLT_vehSubmarineMaxLateralVel;
+    pdVar3 = DVARFLT_vehSubmarineMaxLateralVel;
     if (DVARFLT_vehSubmarineMaxLateralVel != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxLateralVel);
-      pdVar5 = DVARFLT_vehSubmarineMaxLateralVel;
-      if ((param_1->phys).bodyVel.v[2] <= (pdVar4->current).value) {
+      pdVar4 = DVARFLT_vehSubmarineMaxLateralVel;
+      if ((veh->phys).bodyVel.v[2] <= (pdVar3->current).value) {
         if (DVARFLT_vehSubmarineMaxLateralVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1641,8 +1639,8 @@ LAB_1420a28cb:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxLateralVel);
-        pdVar4 = DVARFLT_vehSubmarineMaxLateralVel;
-        if ((param_1->phys).bodyVel.v[2] < (float)((pdVar5->current).unsignedInt ^ uVar22)) {
+        pdVar3 = DVARFLT_vehSubmarineMaxLateralVel;
+        if ((veh->phys).bodyVel.v[2] < (float)((pdVar4->current).unsignedInt ^ uVar19)) {
           if (DVARFLT_vehSubmarineMaxLateralVel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1650,7 +1648,7 @@ LAB_1420a28cb:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxLateralVel);
-          (param_1->phys).bodyVel.v[2] = (float)((pdVar4->current).unsignedInt ^ uVar22);
+          (veh->phys).bodyVel.v[2] = (float)((pdVar3->current).unsignedInt ^ uVar19);
         }
       }
       else {
@@ -1661,54 +1659,53 @@ LAB_1420a28cb:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_vehSubmarineMaxLateralVel);
-        (param_1->phys).bodyVel.v[2] = (float)(pdVar5->current).integer;
+        (veh->phys).bodyVel.v[2] = (float)(pdVar4->current).integer;
       }
-      MatrixTransformVector
-                (&(param_1->phys).bodyVel,(tmat33_t<vec3_t> *)local_1b8,&(param_1->phys).vel);
-      auVar24 = ZEXT464(0x3f800000);
-      if ((((param_1->phys).vel.v[0] != 0.0) || ((param_1->phys).vel.v[1] != 0.0)) ||
-         ((param_1->phys).vel.v[2] != 0.0)) {
+      MatrixTransformVector(&(veh->phys).bodyVel,(tmat33_t<vec3_t> *)local_1b8,&(veh->phys).vel);
+      auVar21 = ZEXT464(0x3f800000);
+      if ((((veh->phys).vel.v[0] != 0.0) || ((veh->phys).vel.v[1] != 0.0)) ||
+         ((veh->phys).vel.v[2] != 0.0)) {
         MatrixTransformVector43(&local_1c8,(tmat43_t<vec3_t> *)local_1b8,&local_1e8);
-        local_218 = (param_1->phys).vel.v[0];
-        local_214 = (param_1->phys).vel.v[1];
-        local_210 = (param_1->phys).vel.v[2];
-        fVar19 = (param_1->phys).origin.v[0];
-        fVar27 = (param_1->phys).origin.v[1];
-        fVar28 = (param_1->phys).origin.v[2];
-        local_208.v[0] = fVar19 + local_1e8.v[0];
-        local_208.v[1] = fVar27 + local_1e8.v[1];
-        local_208.v[2] = fVar28 + local_1e8.v[2];
-        local_160.v[0] = fVar26 * local_218 * fVar25 + local_208.v[0];
-        local_160.v[1] = fVar26 * local_214 * fVar25 + local_208.v[1];
-        local_160.v[2] = fVar26 * local_210 * fVar25 + local_208.v[2];
+        local_218 = (veh->phys).vel.v[0];
+        local_214 = (veh->phys).vel.v[1];
+        local_210 = (veh->phys).vel.v[2];
+        fVar16 = (veh->phys).origin.v[0];
+        fVar24 = (veh->phys).origin.v[1];
+        fVar25 = (veh->phys).origin.v[2];
+        local_208.v[0] = fVar16 + local_1e8.v[0];
+        local_208.v[1] = fVar24 + local_1e8.v[1];
+        local_208.v[2] = fVar25 + local_1e8.v[2];
+        local_160.v[0] = fVar23 * local_218 * fVar22 + local_208.v[0];
+        local_160.v[1] = fVar23 * local_214 * fVar22 + local_208.v[1];
+        local_160.v[2] = fVar23 * local_210 * fVar22 + local_208.v[2];
         local_1d8 = local_218;
         local_1d4 = local_214;
         local_1d0 = local_210;
         G_Main_TraceCapsule(&local_138,&local_208,&local_160,(Bounds *)local_188,
-                            (int)(pgVar1->s).number,pgVar1->clipmask);
+                            (int)(ent->s).number,ent->clipmask);
+        fVar17 = local_2c0;
+        fVar18 = local_2c0;
         fVar20 = local_2c0;
-        fVar21 = local_2c0;
-        fVar23 = local_2c0;
-        if (local_138.fraction < auVar24._0_4_) {
-          uVar11 = Trace_GetEntityHitId(&local_138);
+        if (local_138.fraction < auVar21._0_4_) {
+          uVar10 = Trace_GetEntityHitId(&local_138);
+          fVar17 = local_2c0;
+          fVar18 = local_2c0;
           fVar20 = local_2c0;
-          fVar21 = local_2c0;
-          fVar23 = local_2c0;
-          if ((1 < uVar11 - 0x7fe) &&
-             (pVVar2 = g_entities[uVar11].vehicle, pVVar2 != (Vehicle *)0x0)) {
-            fVar20 = (pVVar2->phys).vel.v[0];
-            fVar21 = (pVVar2->phys).vel.v[1];
-            fVar23 = (pVVar2->phys).vel.v[2];
+          if ((1 < uVar10 - 0x7fe) &&
+             (pVVar1 = g_entities[uVar10].vehicle, pVVar1 != (Vehicle *)0x0)) {
+            fVar17 = (pVVar1->phys).vel.v[0];
+            fVar18 = (pVVar1->phys).vel.v[1];
+            fVar20 = (pVVar1->phys).vel.v[2];
             local_2c7 = '\x01';
-            local_218 = local_218 - fVar20;
-            local_214 = local_214 - fVar21;
-            local_210 = local_210 - fVar23;
+            local_218 = local_218 - fVar17;
+            local_214 = local_214 - fVar18;
+            local_210 = local_210 - fVar20;
           }
         }
-        G_Vehicle_ClearGround(pgVar1);
+        G_Vehicle_ClearGround(ent);
         local_2a8._0_8_ = &GStepSlideMove::_vftable_;
-        local_228.v[2] = (float)auVar24._0_4_;
-        local_2a8._8_4_ = fVar26 * fVar25;
+        local_228.v[2] = (float)auVar21._0_4_;
+        local_2a8._8_4_ = fVar23 * fVar22;
         local_290 = (vec3_t *)&local_218;
         local_288 = (Bounds *)local_188;
         local_280._0_1_ = false;
@@ -1716,95 +1713,92 @@ LAB_1420a28cb:
         local_27e = true;
         local_278 = &local_2c8;
         local_270 = &local_228;
-        local_268 = (int)(pgVar1->s).number;
+        local_268 = (int)(ent->s).number;
         local_248 = 1;
-        local_244 = pgVar1->clipmask;
+        local_244 = ent->clipmask;
         local_238 = VELOCITY_CLIP_VEHICLE_SUB;
         local_298 = &local_208;
-        local_228.v[0] = fVar29;
-        local_228.v[1] = fVar29;
-        G_Vehicle_SlideMoveIgnoreLinkedChildren(pgVar1,(GStepSlideMove *)local_2a8);
-        bVar9 = BgStepSlideMove::SlideMove((BgStepSlideMove *)local_2a8);
+        local_228.v[0] = b;
+        local_228.v[1] = b;
+        G_Vehicle_SlideMoveIgnoreLinkedChildren(ent,(GStepSlideMove *)local_2a8);
+        bVar8 = BgStepSlideMove::SlideMove((BgStepSlideMove *)local_2a8);
         BgStepSlideMove::~BgStepSlideMove((BgStepSlideMove *)local_2a8);
-        (param_1->phys).origin.v[0] = local_208.v[0] - local_1e8.v[0];
-        (param_1->phys).origin.v[1] = local_208.v[1] - local_1e8.v[1];
-        (param_1->phys).origin.v[2] = local_208.v[2] - local_1e8.v[2];
+        (veh->phys).origin.v[0] = local_208.v[0] - local_1e8.v[0];
+        (veh->phys).origin.v[1] = local_208.v[1] - local_1e8.v[1];
+        (veh->phys).origin.v[2] = local_208.v[2] - local_1e8.v[2];
         if ((local_2c7 != '\0') && (local_2c8 == false)) {
-          (param_1->phys).origin.v[0] = fVar26 * fVar20 * fVar25 + (local_208.v[0] - local_1e8.v[0])
-          ;
-          (param_1->phys).origin.v[1] = fVar21 * fVar26 * fVar25 + (local_208.v[1] - local_1e8.v[1])
-          ;
-          (param_1->phys).origin.v[2] = fVar23 * fVar26 * fVar25 + (local_208.v[2] - local_1e8.v[2])
-          ;
-          local_218 = local_218 + fVar20;
-          local_214 = local_214 + fVar21;
-          local_210 = local_210 + fVar23;
+          (veh->phys).origin.v[0] = fVar23 * fVar17 * fVar22 + (local_208.v[0] - local_1e8.v[0]);
+          (veh->phys).origin.v[1] = fVar18 * fVar23 * fVar22 + (local_208.v[1] - local_1e8.v[1]);
+          (veh->phys).origin.v[2] = fVar20 * fVar23 * fVar22 + (local_208.v[2] - local_1e8.v[2]);
+          local_218 = local_218 + fVar17;
+          local_214 = local_214 + fVar18;
+          local_210 = local_210 + fVar20;
         }
-        (param_1->phys).vel.v[0] = local_218;
-        (param_1->phys).vel.v[1] = local_214;
-        (param_1->phys).vel.v[2] = local_210;
-        bVar10 = Dvar_GetBool_Internal_DebugName
-                           (DVARBOOL_vehSubmarineAllowInSolid,"vehSubmarineAllowInSolid");
-        if ((bVar10) && (local_2c8 != false)) {
-          (param_1->phys).origin.v[0] =
-               fVar26 * (param_1->phys).vel.v[0] * fVar25 + (param_1->phys).origin.v[0];
-          (param_1->phys).origin.v[1] =
-               fVar26 * (param_1->phys).vel.v[1] * fVar25 + (param_1->phys).origin.v[1];
-          (param_1->phys).origin.v[2] =
-               fVar26 * (param_1->phys).vel.v[2] * fVar25 + (param_1->phys).origin.v[2];
+        (veh->phys).vel.v[0] = local_218;
+        (veh->phys).vel.v[1] = local_214;
+        (veh->phys).vel.v[2] = local_210;
+        bVar9 = Dvar_GetBool_Internal_DebugName
+                          (DVARBOOL_vehSubmarineAllowInSolid,"vehSubmarineAllowInSolid");
+        if ((bVar9) && (local_2c8 != false)) {
+          (veh->phys).origin.v[0] = fVar23 * (veh->phys).vel.v[0] * fVar22 + (veh->phys).origin.v[0]
+          ;
+          (veh->phys).origin.v[1] = fVar23 * (veh->phys).vel.v[1] * fVar22 + (veh->phys).origin.v[1]
+          ;
+          (veh->phys).origin.v[2] = fVar23 * (veh->phys).vel.v[2] * fVar22 + (veh->phys).origin.v[2]
+          ;
         }
-        if (bVar9) {
-          fVar26 = fVar26 * fVar25;
-          local_150 = (param_1->phys).origin.v[0] - (fVar26 * local_1d8 + fVar19);
-          local_14c = (param_1->phys).origin.v[1] - (fVar26 * local_1d4 + fVar27);
-          local_148 = (param_1->phys).origin.v[2] - (fVar26 * local_1d0 + fVar28);
-          fVar26 = SQRT(local_14c * local_14c + local_150 * local_150 + local_148 * local_148);
-          auVar3 = vcmpss_avx(ZEXT416((uint)fVar26),ZEXT416(0x80000000),2);
-          auVar3 = vblendvps_avx(ZEXT416((uint)fVar26),auVar24._0_16_,auVar3);
-          fVar19 = auVar24._0_4_ / auVar3._0_4_;
-          local_150 = local_150 * fVar19;
-          local_14c = local_14c * fVar19;
-          local_148 = local_148 * fVar19;
-          if (fVar29 < fVar26) {
-            psVar15 = ScriptContext_Server();
+        if (bVar8) {
+          fVar23 = fVar23 * fVar22;
+          local_150 = (veh->phys).origin.v[0] - (fVar23 * local_1d8 + fVar16);
+          local_14c = (veh->phys).origin.v[1] - (fVar23 * local_1d4 + fVar24);
+          local_148 = (veh->phys).origin.v[2] - (fVar23 * local_1d0 + fVar25);
+          fVar23 = SQRT(local_14c * local_14c + local_150 * local_150 + local_148 * local_148);
+          auVar2 = vcmpss_avx(ZEXT416((uint)fVar23),ZEXT416(0x80000000),2);
+          auVar2 = vblendvps_avx(ZEXT416((uint)fVar23),auVar21._0_16_,auVar2);
+          fVar16 = auVar21._0_4_ / auVar2._0_4_;
+          local_150 = local_150 * fVar16;
+          local_14c = local_14c * fVar16;
+          local_148 = local_148 * fVar16;
+          if (b < fVar23) {
+            scrContext = ScriptContext_Server();
             if (local_240 - 0x7fe < 2) {
-              Scr_AddUndefined(psVar15);
+              Scr_AddUndefined(scrContext);
             }
             else {
               GScr_AddEntity(g_entities + local_240);
             }
-            Scr_AddVector(psVar15,&local_150);
-            Scr_AddVector(psVar15,&local_1d8);
-            GScr_Notify(pgVar1,scr_const.veh_collision,3);
+            Scr_AddVector(scrContext,&local_150);
+            Scr_AddVector(scrContext,&local_1d8);
+            GScr_Notify(ent,scr_const.veh_collision,3);
           }
         }
       }
-      G_VehicleSubmarine_CheckForPredictedCrash(pgVar1);
+      G_VehicleSubmarine_CheckForPredictedCrash(ent);
       MatrixTransposeTransformVector43
-                (&(param_1->phys).vel,(tmat43_t<vec3_t> *)local_1b8,&(param_1->phys).bodyVel);
-      fVar19 = (param_1->phys).vel.v[1];
-      fVar26 = (param_1->phys).vel.v[0];
-      fVar25 = (param_1->phys).vel.v[2];
-      fVar19 = SQRT(fVar26 * fVar26 + fVar19 * fVar19 + fVar25 * fVar25);
-      param_1->speed = fVar19;
-      if (fVar29 <= fVar19) {
-        iVar12 = Dvar_GetInt_Internal_DebugName(DCONST_DVARINT_bg_vehicleDebug,"bg_vehicleDebug");
-        if (iVar12 != 0) {
+                (&(veh->phys).vel,(tmat43_t<vec3_t> *)local_1b8,&(veh->phys).bodyVel);
+      fVar16 = (veh->phys).vel.v[1];
+      fVar23 = (veh->phys).vel.v[0];
+      fVar22 = (veh->phys).vel.v[2];
+      fVar16 = SQRT(fVar23 * fVar23 + fVar16 * fVar16 + fVar22 * fVar22);
+      veh->speed = fVar16;
+      if (b <= fVar16) {
+        iVar11 = Dvar_GetInt_Internal_DebugName(DCONST_DVARINT_bg_vehicleDebug,"bg_vehicleDebug");
+        if (iVar11 != 0) {
           MatrixTransformVector(&local_1c8,(tmat33_t<vec3_t> *)local_1b8,&local_228);
-          local_228.v[0] = local_228.v[0] + (param_1->phys).origin.v[0];
-          local_228.v[1] = local_228.v[1] + (param_1->phys).origin.v[1];
-          local_228.v[2] = (local_228.v[2] + (param_1->phys).origin.v[2]) - vStack_17c.v[2];
-          pfVar16 = vec3_t::operator[]((vec3_t *)&vStack_17c._s_1,2);
+          local_228.v[0] = local_228.v[0] + (veh->phys).origin.v[0];
+          local_228.v[1] = local_228.v[1] + (veh->phys).origin.v[1];
+          local_228.v[2] = (local_228.v[2] + (veh->phys).origin.v[2]) - vStack_17c.v[2];
+          pfVar14 = vec3_t::operator[]((vec3_t *)&vStack_17c._s_1,2);
           G_Vehicle_DebugCapsule
-                    (&local_228,vStack_17c.v[0],*pfVar16 * 2.0,auVar24._0_4_,auVar24._0_4_,fVar29);
-          local_228.v[0] = (param_1->phys).origin.v[0] + (param_1->phys).vel.v[0];
-          local_228.v[1] = (param_1->phys).vel.v[1] + (param_1->phys).origin.v[1];
-          local_228.v[2] = (param_1->phys).vel.v[2] + (param_1->phys).origin.v[2];
-          pvVar17 = &colorYellow;
+                    (&local_228,vStack_17c.v[0],*pfVar14 * 2.0,auVar21._0_4_,auVar21._0_4_,b);
+          local_228.v[0] = (veh->phys).origin.v[0] + (veh->phys).vel.v[0];
+          local_228.v[1] = (veh->phys).vel.v[1] + (veh->phys).origin.v[1];
+          local_228.v[2] = (veh->phys).vel.v[2] + (veh->phys).origin.v[2];
+          color = &colorYellow;
           if (local_2c8 != false) {
-            pvVar17 = &colorBlue;
+            color = &colorBlue;
           }
-          G_DebugLine(&(param_1->phys).origin,&local_228,pvVar17,1);
+          G_DebugLine(&(veh->phys).origin,&local_228,color,1);
         }
         return;
       }

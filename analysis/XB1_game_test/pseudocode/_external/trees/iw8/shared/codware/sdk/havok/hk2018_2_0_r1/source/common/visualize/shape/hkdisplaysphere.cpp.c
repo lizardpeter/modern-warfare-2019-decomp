@@ -4,7 +4,7 @@
 // global g_vectorfConstants 1486ed080 HighGlobal __m128 (16)
 
 hkDisplaySphere * __thiscall
-hkDisplaySphere::hkDisplaySphere(hkDisplaySphere *this,hkSphere *param_1,int param_2)
+hkDisplaySphere::hkDisplaySphere(hkDisplaySphere *this,hkSphere *sphere,int subdivisions)
 
 {
   ulong64 uVar1;
@@ -22,9 +22,9 @@ hkDisplaySphere::hkDisplaySphere(hkDisplaySphere *this,hkSphere *param_1,int par
   *(__m128 *)&this->field_0x50 = g_vectorfConstants[0x22];
   *(__m128 *)&this->field_0x60 = g_vectorfConstants[0x23];
   *(undefined ***)this = vftable;
-  uVar1 = (param_1->m_pos).m_quad.m128_u64[0];
-  uVar2 = (param_1->m_pos).m_quad.m128_u64[1];
-  this->m_subdivisions = param_2;
+  uVar1 = (sphere->m_pos).m_quad.m128_u64[0];
+  uVar2 = (sphere->m_pos).m_quad.m128_u64[1];
+  this->m_subdivisions = subdivisions;
   (this->m_sphere).m_pos.m_quad.m128_u64[0] = uVar1;
   (this->m_sphere).m_pos.m_quad.m128_u64[1] = uVar2;
   hkRotationImpl<float>::set
@@ -43,31 +43,31 @@ void __thiscall hkDisplaySphere::buildGeometry(hkDisplaySphere *this)
 
 {
   hkMemoryRouter *phVar1;
-  hkGeometry *phVar2;
+  hkGeometry *geomOut;
   
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar2 = (hkGeometry *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
-  if (phVar2 != (hkGeometry *)0x0) {
-    phVar2->_padding_ = 0;
-    *(undefined4 *)&phVar2->_padding_ = 0x1ffff;
-    phVar2->_padding_ = (longlong)hkGeometry::vftable;
-    *(undefined8 *)&phVar2->m_vertices = 0;
-    *(undefined4 *)&(phVar2->m_vertices).field_0x8 = 0;
-    *(undefined4 *)&(phVar2->m_vertices).field_0xc = 0x80000000;
-    *(undefined8 *)&phVar2->m_triangles = 0;
-    *(undefined4 *)&(phVar2->m_triangles).field_0x8 = 0;
-    *(undefined4 *)&(phVar2->m_triangles).field_0xc = 0x80000000;
+  geomOut = (hkGeometry *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
+  if (geomOut != (hkGeometry *)0x0) {
+    geomOut->_padding_ = 0;
+    *(undefined4 *)&geomOut->_padding_ = 0x1ffff;
+    geomOut->_padding_ = (longlong)hkGeometry::vftable;
+    *(undefined8 *)&geomOut->m_vertices = 0;
+    *(undefined4 *)&(geomOut->m_vertices).field_0x8 = 0;
+    *(undefined4 *)&(geomOut->m_vertices).field_0xc = 0x80000000;
+    *(undefined8 *)&geomOut->m_triangles = 0;
+    *(undefined4 *)&(geomOut->m_triangles).field_0x8 = 0;
+    *(undefined4 *)&(geomOut->m_triangles).field_0xc = 0x80000000;
   }
   if (*(hkReferencedObject **)&this->field_0x18 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(*(hkReferencedObject **)&this->field_0x18);
   }
-  *(hkGeometry **)&this->field_0x18 = phVar2;
+  *(hkGeometry **)&this->field_0x18 = geomOut;
   hkGeometryUtils::appendSphere
             (&(this->m_sphere).m_pos,(this->m_sphere).m_pos.m_quad.m128_f32[3],this->m_subdivisions,
-             phVar2,-1);
+             geomOut,-1);
   return;
 }
 
@@ -76,7 +76,7 @@ void __thiscall hkDisplaySphere::buildGeometry(hkDisplaySphere *this)
 
 void __thiscall
 hkDisplaySphere::getWireframeGeometry
-          (hkDisplaySphere *this,hkArrayBase<hkVector4f> *param_1,hkMemoryAllocator *param_2)
+          (hkDisplaySphere *this,hkArrayBase<hkVector4f> *lines,hkMemoryAllocator *a)
 
 {
   hkVector4f *phVar1;
@@ -86,9 +86,9 @@ hkDisplaySphere::getWireframeGeometry
   int iVar5;
   int *piVar6;
   ulong64 *puVar7;
-  uint uVar8;
-  int *piVar9;
-  int iVar10;
+  uint numElem;
+  int *piVar8;
+  int iVar9;
   int local_res8;
   longlong local_res10;
   undefined1 local_78 [24];
@@ -112,56 +112,56 @@ hkDisplaySphere::getWireframeGeometry
   hkGeometryUtils::appendSphere
             (&(this->m_sphere).m_pos,(this->m_sphere).m_pos.m_quad.m128_f32[3],this->m_subdivisions,
              (hkGeometry *)local_78,-1);
-  uVar4 = param_1->m_capacityAndFlags & 0x3fffffff;
-  uVar8 = local_48 * 3 + param_1->m_size;
-  if ((int)uVar4 < (int)uVar8) {
+  uVar4 = lines->m_capacityAndFlags & 0x3fffffff;
+  numElem = local_48 * 3 + lines->m_size;
+  if ((int)uVar4 < (int)numElem) {
     uVar4 = uVar4 * 2;
     if (0x3ffffffe < uVar4) {
       uVar4 = 0x3ffffffe;
     }
-    if ((int)uVar8 < (int)uVar4) {
-      uVar8 = uVar4;
+    if ((int)numElem < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(param_2,param_1,uVar8,0x10);
+    hkArrayUtil::_reserve(a,lines,numElem,0x10);
   }
   local_res8 = 0;
   if (0 < local_48) {
     local_res10 = 0;
     do {
-      iVar10 = 0;
-      piVar9 = (int *)((longlong)local_50 + local_res10);
-      piVar6 = piVar9;
+      iVar9 = 0;
+      piVar8 = (int *)((longlong)local_50 + local_res10);
+      piVar6 = piVar8;
       do {
-        iVar10 = iVar10 + 1;
-        iVar5 = iVar10 + (iVar10 / 3 + (iVar10 >> 0x1f) +
-                         (int)(((longlong)iVar10 / 3 + ((longlong)iVar10 >> 0x3f) & 0xffffffffU) >>
-                              0x1f)) * -3;
-        if (*piVar6 < piVar9[iVar5]) {
-          uVar4 = param_1->m_size;
+        iVar9 = iVar9 + 1;
+        iVar5 = iVar9 + (iVar9 / 3 + (iVar9 >> 0x1f) +
+                        (int)(((longlong)iVar9 / 3 + ((longlong)iVar9 >> 0x3f) & 0xffffffffU) >>
+                             0x1f)) * -3;
+        if (*piVar6 < piVar8[iVar5]) {
+          uVar4 = lines->m_size;
           puVar7 = (ulong64 *)((longlong)*piVar6 * 0x10 + (longlong)local_60);
-          if (uVar4 == (param_1->m_capacityAndFlags & 0x3fffffffU)) {
-            hkArrayUtil::_reserveMore(param_2,param_1,0x10);
-            uVar4 = param_1->m_size;
+          if (uVar4 == (lines->m_capacityAndFlags & 0x3fffffffU)) {
+            hkArrayUtil::_reserveMore(a,lines,0x10);
+            uVar4 = lines->m_size;
           }
           uVar2 = puVar7[1];
-          phVar1 = param_1->m_data;
+          phVar1 = lines->m_data;
           phVar1[(int)uVar4].m_quad.m128_u64[0] = *puVar7;
           phVar1[(int)uVar4].m_quad.m128_u64[1] = uVar2;
-          uVar4 = param_1->m_size + 1;
-          param_1->m_size = uVar4;
-          puVar7 = (ulong64 *)((longlong)piVar9[iVar5] * 0x10 + (longlong)local_60);
-          if (uVar4 == (param_1->m_capacityAndFlags & 0x3fffffffU)) {
-            hkArrayUtil::_reserveMore(param_2,param_1,0x10);
-            uVar4 = param_1->m_size;
+          uVar4 = lines->m_size + 1;
+          lines->m_size = uVar4;
+          puVar7 = (ulong64 *)((longlong)piVar8[iVar5] * 0x10 + (longlong)local_60);
+          if (uVar4 == (lines->m_capacityAndFlags & 0x3fffffffU)) {
+            hkArrayUtil::_reserveMore(a,lines,0x10);
+            uVar4 = lines->m_size;
           }
           uVar2 = puVar7[1];
-          phVar1 = param_1->m_data;
+          phVar1 = lines->m_data;
           phVar1[(int)uVar4].m_quad.m128_u64[0] = *puVar7;
           phVar1[(int)uVar4].m_quad.m128_u64[1] = uVar2;
-          param_1->m_size = param_1->m_size + 1;
+          lines->m_size = lines->m_size + 1;
         }
         piVar6 = piVar6 + 1;
-      } while (iVar10 < 3);
+      } while (iVar9 < 3);
       local_res8 = local_res8 + 1;
       local_res10 = local_res10 + 0x10;
     } while (local_res8 < local_48);

@@ -2,10 +2,10 @@
 
 // 143663150  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdfinishedtask.h:18)
 
-void __cdecl bdFinishedTask::operator_delete(void *param_1)
+void __cdecl bdFinishedTask::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -15,10 +15,10 @@ void __cdecl bdFinishedTask::operator_delete(void *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdEventLog * __thiscall
-bdEventLog::bdEventLog(bdEventLog *this,bdRemoteTaskManager *param_1,bool param_2)
+bdEventLog::bdEventLog(bdEventLog *this,bdRemoteTaskManager *remoteTaskManager,bool __formal)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   this->m_numFilteredCategories = 0;
   this->m_numFilteredLogs = 0;
   this->m_receivedCategoryData = false;
@@ -43,7 +43,7 @@ void __thiscall bdEventLog::~bdEventLog(bdEventLog *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdEventLog::recordEventsMixed
-          (bdEventLog *this,bdEventInfo *param_1,uint param_2,bdEventLogID *param_3)
+          (bdEventLog *this,bdEventInfo *eventInfos,uint count,bdEventLogID *eventLogIDs)
 
 {
   int *piVar1;
@@ -70,16 +70,16 @@ bdEventLog::recordEventsMixed
   bdTaskResult **local_40;
   uint local_38;
   
-  lVar11 = CONCAT44(in_register_00000084,param_2);
-  uVar9 = (ulonglong)param_3 & 0xffffffff;
+  lVar11 = CONCAT44(in_register_00000084,count);
+  uVar9 = (ulonglong)eventLogIDs & 0xffffffff;
   pbVar7 = (bdFinishedTask *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)eventInfos = 0;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'C','\x05',0x400,0xffff);
-  uVar13 = (uint)param_3;
+  uVar13 = (uint)eventLogIDs;
   uVar8 = 0;
   if (uVar13 != 0) {
     puVar10 = (uint *)(lVar11 + 0x24);
-    uVar12 = (ulonglong)param_3 & 0xffffffff;
+    uVar12 = (ulonglong)eventLogIDs & 0xffffffff;
     do {
       bVar4 = isFiltered(this,*puVar10);
       if (bVar4) {
@@ -96,17 +96,17 @@ bdEventLog::recordEventsMixed
     if (this_00 != (bdFinishedTask *)0x0) {
       pbVar7 = bdFinishedTask::bdFinishedTask(this_00,BD_DONE);
     }
-    if (*(longlong *)param_1 != 0) {
+    if (*(longlong *)eventInfos != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)param_1 + 8);
+      piVar1 = (int *)(*(longlong *)eventInfos + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar2 == 1) && (puVar3 = *(undefined8 **)param_1, puVar3 != (undefined8 *)0x0)) {
+      if ((iVar2 == 1) && (puVar3 = *(undefined8 **)eventInfos, puVar3 != (undefined8 *)0x0)) {
         (**(code **)*puVar3)(puVar3,1);
       }
     }
-    *(bdFinishedTask **)param_1 = pbVar7;
+    *(bdFinishedTask **)eventInfos = pbVar7;
     if (pbVar7 != (bdFinishedTask *)0x0) {
       LOCK();
       *(int *)&pbVar7->field_0x8 = *(int *)&pbVar7->field_0x8 + 1;
@@ -151,7 +151,7 @@ LAB_14366353f:
   }
   local_38 = uVar13;
   bVar6 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)eventInfos,
                      (bdTaskParams *)local_78);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","record event",
@@ -160,7 +160,7 @@ LAB_14366353f:
   }
 LAB_143663640:
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)eventInfos;
 }
 
 
@@ -207,10 +207,10 @@ bool __thiscall bdEventLog::readyToSend(bdEventLog *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdEventLog::setReceivedCategoryData(bdEventLog *this,bool param_1)
+void __thiscall bdEventLog::setReceivedCategoryData(bdEventLog *this,bool received)
 
 {
-  this->m_receivedCategoryData = param_1;
+  this->m_receivedCategoryData = received;
   return;
 }
 
@@ -230,7 +230,7 @@ ulong64 __thiscall bdEventLog::getNumFiltered(bdEventLog *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdEventLog::isFiltered(bdEventLog *this,uint param_1)
+bool __thiscall bdEventLog::isFiltered(bdEventLog *this,uint category)
 
 {
   uint *puVar1;
@@ -248,10 +248,10 @@ bool __thiscall bdEventLog::isFiltered(bdEventLog *this,uint param_1)
     uVar2 = 0;
     do {
       if (this->m_numFilteredCategories <= (uint)uVar2) break;
-      bVar3 = this->m_filteredCategories[uVar2] == param_1;
+      bVar3 = this->m_filteredCategories[uVar2] == category;
       puVar1 = this->m_filteredCategories + uVar2;
       uVar2 = (ulonglong)((uint)uVar2 + 1);
-    } while (*puVar1 != param_1);
+    } while (*puVar1 != category);
     if (bVar3 == false) {
       return false;
     }
@@ -280,11 +280,11 @@ void __thiscall bdEventLog::resetFilteredCategories(bdEventLog *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdEventLog::addFilteredCategory(bdEventLog *this,uint param_1)
+bool __thiscall bdEventLog::addFilteredCategory(bdEventLog *this,uint category)
 
 {
   if (this->m_numFilteredCategories < 0x80) {
-    this->m_filteredCategories[this->m_numFilteredCategories] = param_1;
+    this->m_filteredCategories[this->m_numFilteredCategories] = category;
     this->m_numFilteredCategories = this->m_numFilteredCategories + 1;
     return true;
   }

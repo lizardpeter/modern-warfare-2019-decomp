@@ -39,9 +39,9 @@ Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::opera
 void __cdecl
 Platform::Collections::Details::
 Init<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
-          (shared_ptr<unsigned_int> *param_1,
+          (shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
-          *param_2)
+          *sp)
 
 {
   longlong *plVar1;
@@ -61,7 +61,7 @@ Init<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloa
     *(undefined4 *)(local_18 + 2) = 0;
   }
   local_20 = local_18 + 2;
-  std::shared_ptr<unsigned_int>::operator=(param_1,(shared_ptr<unsigned_int> *)&local_20);
+  std::shared_ptr<unsigned_int>::operator=(ctr,(shared_ptr<unsigned_int> *)&local_20);
   plVar4 = local_18;
   if (local_18 != (longlong *)0x0) {
     LOCK();
@@ -92,9 +92,9 @@ Init<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloa
     puVar6[3] = 0;
     puVar6[4] = 0;
   }
-  *(undefined8 **)param_2 = puVar6 + 2;
-  plVar4 = *(longlong **)&param_2->field_0x8;
-  *(undefined8 **)&param_2->field_0x8 = puVar6;
+  *(undefined8 **)sp = puVar6 + 2;
+  plVar4 = *(longlong **)&sp->field_0x8;
+  *(undefined8 **)&sp->field_0x8 = puVar6;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -125,15 +125,15 @@ void `Platform::Collections::Details::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x20) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x20) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x20),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -148,15 +148,15 @@ void `Platform::Collections::Details::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -178,29 +178,29 @@ Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> * 
 Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
 Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
           (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this,
-          IDownloadableContentPackage *param_1)
+          IDownloadableContentPackage *object)
 
 {
   longlong *plVar1;
   int iVar2;
-  HRESULT HVar3;
+  HRESULT __hrArg;
   IUnknown *This;
   IUnknown *This_00;
-  IDownloadableContentPackage *pIVar4;
+  IDownloadableContentPackage *pIVar3;
   undefined8 in_R9;
   longlong *local_res8;
-  undefined8 uVar5;
+  undefined8 uVar4;
   
-  uVar5 = 0xfffffffffffffffe;
+  uVar4 = 0xfffffffffffffffe;
   this->_object = (IDownloadableContentPackage *)0x0;
   (this->_contextCallback).ptr_ = (IUnknown *)0x0;
   this->_contextToken = 0;
   this->_agileState = Unknown;
   Release(this);
-  if (param_1 != (IDownloadableContentPackage *)0x0) {
+  if (object != (IDownloadableContentPackage *)0x0) {
     local_res8 = (longlong *)0x0;
-    iVar2 = (**(code **)*param_1)
-                      (param_1,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res8,in_R9,uVar5);
+    iVar2 = (**(code **)*object)
+                      (object,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res8,in_R9,uVar4);
     if (iVar2 == 0) {
       this->_agileState = AgilePointer;
     }
@@ -218,10 +218,10 @@ Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
           (**(code **)((longlong)*This_00 + 0x10))((IUnknown *)This_00);
         }
       }
-      HVar3 = CoGetContextToken(&this->_contextToken);
-      if (HVar3 < 0) {
+      __hrArg = CoGetContextToken(&this->_contextToken);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(HVar3);
+        __abi_WinRTraiseException(__hrArg);
       }
     }
     plVar1 = local_res8;
@@ -230,16 +230,16 @@ Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
       (**(code **)(*plVar1 + 0x10))();
     }
   }
-  pIVar4 = this->_object;
-  if (param_1 != pIVar4) {
-    if (param_1 != (IDownloadableContentPackage *)0x0) {
-      (**(code **)((longlong)*param_1 + 8))(param_1);
-      pIVar4 = this->_object;
+  pIVar3 = this->_object;
+  if (object != pIVar3) {
+    if (object != (IDownloadableContentPackage *)0x0) {
+      (**(code **)((longlong)*object + 8))(object);
+      pIVar3 = this->_object;
     }
-    if (pIVar4 != (IDownloadableContentPackage *)0x0) {
-      (**(code **)((longlong)*pIVar4 + 0x10))();
+    if (pIVar3 != (IDownloadableContentPackage *)0x0) {
+      (**(code **)((longlong)*pIVar3 + 0x10))();
     }
-    this->_object = param_1;
+    this->_object = object;
   }
   return this;
 }
@@ -292,11 +292,11 @@ Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
   code *pcVar1;
   IUnknown *pIVar2;
   longlong *plVar3;
-  HRESULT HVar4;
-  long lVar5;
-  int iVar6;
-  void **ppvVar7;
-  IDownloadableContentPackage *pIVar8;
+  HRESULT __hrArg;
+  long __hrArg_00;
+  int iVar4;
+  void **ppvVar5;
+  IDownloadableContentPackage *pIVar6;
   IDownloadableContentPackage *local_res8;
   longlong *local_res10;
   ulong64 local_res18;
@@ -304,34 +304,34 @@ Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
   
   if ((this->_agileState == AgilePointer) || (this->_object == (IDownloadableContentPackage *)0x0))
   {
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
   else {
-    HVar4 = CoGetContextToken(&local_res18);
-    if (HVar4 < 0) {
+    __hrArg = CoGetContextToken(&local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res18 != this->_contextToken) {
       local_res8 = (IDownloadableContentPackage *)0x0;
-      lVar5 = Platform::Details::GetProxyImpl
-                        ((IUnknown *)this->_object,
-                         (_GUID *)&
-                                  __uuidof__AUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__
-                         ,(IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
-      if (lVar5 < 0) {
+      __hrArg_00 = Platform::Details::GetProxyImpl
+                             ((IUnknown *)this->_object,
+                              (_GUID *)&
+                                       __uuidof__AUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__
+                              ,(IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
+      if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar5);
+        __abi_WinRTraiseException(__hrArg_00);
       }
       if (this->_agileState == Unknown) {
         local_res10 = (longlong *)0x0;
         pcVar1 = *(code **)*local_res8;
         local_res20 = (ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>)&local_res10;
-        ppvVar7 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
+        ppvVar5 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
                   operator_void____(&local_res20);
-        iVar6 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar7);
+        iVar4 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar5);
         plVar3 = local_res10;
-        if (iVar6 == 0) {
+        if (iVar4 == 0) {
           this->_agileState = AgilePointer;
           this->_contextToken = 0;
           pIVar2 = (this->_contextCallback).ptr_;
@@ -339,9 +339,9 @@ Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
             (this->_contextCallback).ptr_ = (IUnknown *)0x0;
             (**(code **)((longlong)*pIVar2 + 0x10))();
           }
-          pIVar8 = this->_object;
-          if (pIVar8 != (IDownloadableContentPackage *)0x0) {
-            (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+          pIVar6 = this->_object;
+          if (pIVar6 != (IDownloadableContentPackage *)0x0) {
+            (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
           }
           plVar3 = local_res10;
           if (local_res10 != (longlong *)0x0) {
@@ -349,10 +349,10 @@ Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
             (**(code **)(*plVar3 + 0x10))();
           }
           if (local_res8 == (IDownloadableContentPackage *)0x0) {
-            return pIVar8;
+            return pIVar6;
           }
           (**(code **)((longlong)*local_res8 + 0x10))();
-          return pIVar8;
+          return pIVar6;
         }
         this->_agileState = NonAgilePointer;
         if (local_res10 != (longlong *)0x0) {
@@ -360,22 +360,22 @@ Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
           (**(code **)(*plVar3 + 0x10))();
         }
       }
-      pIVar8 = local_res8;
+      pIVar6 = local_res8;
       if (local_res8 != (IDownloadableContentPackage *)0x0) {
         (**(code **)((longlong)*local_res8 + 8))();
       }
       if (local_res8 == (IDownloadableContentPackage *)0x0) {
-        return pIVar8;
+        return pIVar6;
       }
       (**(code **)((longlong)*local_res8 + 0x10))();
-      return pIVar8;
+      return pIVar6;
     }
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
-  if (pIVar8 != (IDownloadableContentPackage *)0x0) {
-    (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+  if (pIVar6 != (IDownloadableContentPackage *)0x0) {
+    (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
   }
-  return pIVar8;
+  return pIVar6;
 }
 
 
@@ -422,32 +422,32 @@ Microsoft::WRL::ComPtr<IAgileObject>::~ComPtr<IAgileObject>(ComPtr<IAgileObject>
 Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> * __cdecl
 std::
 _Uninitialized_move<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_*,Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_*,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-          (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *param_1,
-          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *param_2,
-          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *param_3,
+          (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_First,
+          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_Last,
+          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_Dest,
           allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
-          *param_4)
+          *_Al)
 
 {
   longlong lVar1;
   
-  if (param_1 != param_2) {
-    lVar1 = (longlong)param_1 - (longlong)param_3;
+  if (_First != _Last) {
+    lVar1 = (longlong)_First - (longlong)_Dest;
     do {
-      param_3->_object = (IDownloadableContentPackage *)0x0;
-      (param_3->_contextCallback).ptr_ = (IUnknown *)0x0;
-      param_3->_contextToken = 0;
-      param_3->_agileState = Unknown;
+      _Dest->_object = (IDownloadableContentPackage *)0x0;
+      (_Dest->_contextCallback).ptr_ = (IUnknown *)0x0;
+      _Dest->_contextToken = 0;
+      _Dest->_agileState = Unknown;
       Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Swap
-                (param_3,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                          *)(lVar1 + (longlong)param_3));
-      param_3 = param_3 + 1;
+                (_Dest,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
+                        *)(lVar1 + (longlong)_Dest));
+      _Dest = _Dest + 1;
     } while ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
-             (lVar1 + (longlong)param_3) != param_2);
+             (lVar1 + (longlong)_Dest) != _Last);
   }
   _Destroy_range<std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-            (param_3,param_3,param_4);
-  return param_3;
+            (_Dest,_Dest,_Al);
+  return _Dest;
 }
 
 
@@ -456,26 +456,26 @@ _Uninitialized_move<Platform::Agile<Windows::Xbox::Management::Deployment::IDown
 Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> * __thiscall
 Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::operator=
           (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this,
-          IDownloadableContentPackage *param_1)
+          IDownloadableContentPackage *object)
 
 {
   IDownloadableContentPackage *This;
   ComPtr<IUnknown> CVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this_00;
   ulong64 local_res18 [2];
   Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> local_30;
   
   this_00 = Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                      (&local_30,param_1);
+                      (&local_30,object);
   Swap(this_00,this);
   This = local_30._object;
   if (local_30._object != (IDownloadableContentPackage *)0x0) {
     local_30._object = (IDownloadableContentPackage *)0x0;
-    HVar2 = CoGetContextToken(local_res18);
-    if (HVar2 < 0) {
+    __hrArg = CoGetContextToken(local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (((local_30._contextToken == 0) || (local_30._contextCallback.ptr_ == (IUnknown *)0x0)) ||
        (local_30._contextToken == local_res18[0])) {
@@ -511,7 +511,7 @@ bool __cdecl
 Platform::Collections::Details::
 VectorIndexOf<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>_>
           (vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-           *param_1,IDownloadableContentPackage *param_2,uint *param_3)
+           *v,IDownloadableContentPackage *value,uint *index)
 
 {
   Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar1;
@@ -521,26 +521,26 @@ VectorIndexOf<Windows::Xbox::Management::Deployment::IDownloadableContentPackage
   Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this;
   ulonglong uVar5;
   
-  if (param_2 != (IDownloadableContentPackage *)0x0) {
-    (**(code **)((longlong)*param_2 + 8))(param_2);
+  if (value != (IDownloadableContentPackage *)0x0) {
+    (**(code **)((longlong)*value + 8))(value);
   }
   pAVar1 = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-            &param_1->field_0x8;
-  for (this = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-               param_1; this != pAVar1; this = this + 1) {
+            &v->field_0x8;
+  for (this = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)v;
+      this != pAVar1; this = this + 1) {
     pIVar4 = Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Get
                        (this);
     if (pIVar4 != (IDownloadableContentPackage *)0x0) {
       (**(code **)((longlong)*pIVar4 + 0x10))(pIVar4);
     }
-    if (pIVar4 == param_2) break;
+    if (pIVar4 == value) break;
   }
-  uVar5 = (longlong)this - *(longlong *)param_1 >> 5;
-  *param_3 = (uint)uVar5;
-  lVar2 = *(longlong *)&param_1->field_0x8;
-  lVar3 = *(longlong *)param_1;
-  if (param_2 != (IDownloadableContentPackage *)0x0) {
-    (**(code **)((longlong)*param_2 + 0x10))(param_2);
+  uVar5 = (longlong)this - *(longlong *)v >> 5;
+  *index = (uint)uVar5;
+  lVar2 = *(longlong *)&v->field_0x8;
+  lVar3 = *(longlong *)v;
+  if (value != (IDownloadableContentPackage *)0x0) {
+    (**(code **)((longlong)*value + 0x10))(value);
   }
   return (uVar5 & 0xffffffff) < (ulonglong)(lVar2 - lVar3 >> 5);
 }
@@ -551,20 +551,20 @@ VectorIndexOf<Windows::Xbox::Management::Deployment::IDownloadableContentPackage
 Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> * __thiscall
 Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::operator=
           (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this,
-          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *param_1)
+          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *object)
 
 {
   IUnknown *pIVar1;
   
-  Swap(param_1,this);
-  Release(param_1);
-  pIVar1 = (param_1->_contextCallback).ptr_;
+  Swap(object,this);
+  Release(object);
+  pIVar1 = (object->_contextCallback).ptr_;
   if (pIVar1 != (IUnknown *)0x0) {
-    (param_1->_contextCallback).ptr_ = (IUnknown *)0x0;
+    (object->_contextCallback).ptr_ = (IUnknown *)0x0;
     (**(code **)((longlong)*pIVar1 + 0x10))();
   }
-  if (param_1->_object != (IDownloadableContentPackage *)0x0) {
-    (**(code **)((longlong)*param_1->_object + 0x10))();
+  if (object->_object != (IDownloadableContentPackage *)0x0) {
+    (**(code **)((longlong)*object->_object + 0x10))();
   }
   return this;
 }
@@ -575,7 +575,7 @@ Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
 void __thiscall
 Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Swap
           (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this,
-          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *param_1)
+          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *object)
 
 {
   ComPtr<IUnknown> *pCVar1;
@@ -596,7 +596,7 @@ Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
     (**(code **)((longlong)*pIVar4 + 8))();
     pIVar8 = this->_object;
   }
-  pIVar5 = param_1->_object;
+  pIVar5 = object->_object;
   if (pIVar5 != pIVar8) {
     if (pIVar5 != (IDownloadableContentPackage *)0x0) {
       (**(code **)((longlong)*pIVar5 + 8))(pIVar5);
@@ -607,21 +607,21 @@ Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
     }
     this->_object = pIVar5;
   }
-  pIVar8 = param_1->_object;
+  pIVar8 = object->_object;
   if (pIVar4 != pIVar8) {
     if (pIVar4 != (IDownloadableContentPackage *)0x0) {
       (**(code **)((longlong)*pIVar4 + 8))(pIVar4);
-      pIVar8 = param_1->_object;
+      pIVar8 = object->_object;
     }
     if (pIVar8 != (IDownloadableContentPackage *)0x0) {
       (**(code **)((longlong)*pIVar8 + 0x10))();
     }
-    param_1->_object = pIVar4;
+    object->_object = pIVar4;
   }
   if (pIVar4 != (IDownloadableContentPackage *)0x0) {
     (**(code **)((longlong)*pIVar4 + 0x10))(pIVar4);
   }
-  pCVar1 = &param_1->_contextCallback;
+  pCVar1 = &object->_contextCallback;
   pCVar2 = &this->_contextCallback;
   pIVar10 = (IUnknown *)0x0;
   pIVar9 = pIVar10;
@@ -644,11 +644,11 @@ Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
     (**(code **)((longlong)*pIVar10 + 0x10))();
   }
   uVar7 = this->_contextToken;
-  this->_contextToken = param_1->_contextToken;
-  param_1->_contextToken = uVar7;
+  this->_contextToken = object->_contextToken;
+  object->_contextToken = uVar7;
   AVar3 = this->_agileState;
-  this->_agileState = param_1->_agileState;
-  param_1->_agileState = AVar3;
+  this->_agileState = object->_agileState;
+  object->_agileState = AVar3;
   return;
 }
 
@@ -662,16 +662,16 @@ Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
 {
   IDownloadableContentPackage *This;
   IUnknown *pIVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   ulong64 local_res8;
   
   This = this->_object;
   if (This != (IDownloadableContentPackage *)0x0) {
     this->_object = (IDownloadableContentPackage *)0x0;
-    HVar2 = CoGetContextToken(&local_res8);
-    if (HVar2 < 0) {
+    __hrArg = CoGetContextToken(&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (((this->_contextToken == 0) ||
         (pIVar1 = (this->_contextCallback).ptr_, pIVar1 == (IUnknown *)0x0)) ||
@@ -716,9 +716,9 @@ uint __cdecl
 Platform::Collections::Details::
 VectorGetMany<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
           (vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-           *param_1,uint param_2,
+           *v,uint startIndex,
           WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-          *param_3)
+          *dest)
 
 {
   IDownloadableContentPackage **ppIVar1;
@@ -729,9 +729,9 @@ VectorGetMany<Windows::Xbox::Management::Deployment::IDownloadableContentPackage
   IDownloadableContentPackage *pIVar6;
   ulonglong uVar7;
   
-  uVar3 = (int)(*(longlong *)&param_1->field_0x8 - *(longlong *)param_1 >> 5) - param_2;
-  uVar4 = param_3->__size;
-  if (uVar3 <= param_3->__size) {
+  uVar3 = (int)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 5) - startIndex;
+  uVar4 = dest->__size;
+  if (uVar3 <= dest->__size) {
     uVar4 = uVar3;
   }
   uVar7 = 0;
@@ -740,23 +740,23 @@ VectorGetMany<Windows::Xbox::Management::Deployment::IDownloadableContentPackage
       uVar3 = (uint)uVar7;
       pIVar5 = Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Get
                          ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                           *)((ulonglong)(uVar3 + param_2) * 0x20 + *(longlong *)param_1));
+                           *)((ulonglong)(uVar3 + startIndex) * 0x20 + *(longlong *)v));
       if (pIVar5 != (IDownloadableContentPackage *)0x0) {
         (**(code **)((longlong)*pIVar5 + 8))(pIVar5);
         (**(code **)((longlong)*pIVar5 + 0x10))(pIVar5);
       }
-      if (param_3->__data == (IDownloadableContentPackage **)0x0) {
+      if (dest->__data == (IDownloadableContentPackage **)0x0) {
 LAB_141857489:
         __abi_WinRTraiseNullReferenceException();
         pcVar2 = (code *)swi(3);
         uVar4 = (*pcVar2)();
         return uVar4;
       }
-      if (param_3->__size <= uVar3) {
+      if (dest->__size <= uVar3) {
         __abi_WinRTraiseOutOfBoundsException();
         goto LAB_141857489;
       }
-      ppIVar1 = param_3->__data + uVar7;
+      ppIVar1 = dest->__data + uVar7;
       pIVar6 = *ppIVar1;
       if (pIVar5 != pIVar6) {
         if (pIVar5 != (IDownloadableContentPackage *)0x0) {
@@ -818,9 +818,9 @@ Platform::Collections::Details::
 IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::
 IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
           (IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-           *this,shared_ptr<unsigned_int> *param_1,
+           *this,shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
-          *param_2)
+          *vec)
 
 {
   int *piVar1;
@@ -855,25 +855,25 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_vec = 0;
   *(undefined8 *)&(this->m_vec).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&vec->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&vec->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_vec = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_vec = *(undefined8 *)vec;
+  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&vec->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   this->m_index = 0;
   return this;
 }
@@ -883,13 +883,13 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
 // global bypassDLCCheck 14f90df58 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14f90df58 40 1
 
-bool __cdecl Content_ContentPackIsAvailable(int param_1)
+bool __cdecl Content_ContentPackIsAvailable(int index)
 
 {
   if ((bypassDLCCheck != (dvar_t *)0x0) && ((bypassDLCCheck->current).enabled != false)) {
     return true;
   }
-  return knownContentPackData[param_1].available;
+  return knownContentPackData[index].available;
 }
 
 
@@ -971,10 +971,10 @@ IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]
 // 14185E2E0  Content_SetContentEnumerationCompletion  (universal/dlc.cpp:357)
 // global s_isContentEnumerationFinished 14fa24bc9 HighGlobal bool (1)
 
-void __cdecl Content_SetContentEnumerationCompletion(bool param_1)
+void __cdecl Content_SetContentEnumerationCompletion(bool finished)
 
 {
-  s_isContentEnumerationFinished = param_1;
+  s_isContentEnumerationFinished = finished;
   return;
 }
 
@@ -1020,11 +1020,11 @@ IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]
 // 14185C3C0  Content_FinalizeMounting  (universal/dlc.cpp:363)
 // global s_isContentEnumerationFinished 14fa24bc9 HighGlobal bool (1)
 
-void __cdecl Content_FinalizeMounting(int param_1)
+void __cdecl Content_FinalizeMounting(int controllerIndex)
 
 {
   s_isContentEnumerationFinished = true;
-  CL_PlayerData_SetMountedDLCBits(param_1);
+  CL_PlayerData_SetMountedDLCBits(controllerIndex);
   return;
 }
 
@@ -1038,7 +1038,7 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
 IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::GetMany
           (void *this,
           WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-          *param_1)
+          *dest)
 
 {
   uint uVar1;
@@ -1048,7 +1048,7 @@ IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     uVar1 = VectorGetMany<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
                       (*(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-                         **)((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),param_1);
+                         **)((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),dest);
     *(int *)((longlong)this + 0x4c) = *(int *)((longlong)this + 0x4c) + uVar1;
     return uVar1;
   }
@@ -1140,11 +1140,11 @@ int __cdecl Content_GetKnownContentPackCount(void)
 // 14185CCD0  Content_GetIndexedContentPackID  (universal/dlc.cpp:417)
 // global knownContentPackCount 14f920bb4 HighGlobal int (4)
 
-int __cdecl Content_GetIndexedContentPackID(int param_1)
+int __cdecl Content_GetIndexedContentPackID(int index)
 
 {
-  if (param_1 < knownContentPackCount) {
-    return knownContentPackData[param_1].contentPack;
+  if (index < knownContentPackCount) {
+    return knownContentPackData[index].contentPack;
   }
   return 1;
 }
@@ -1152,7 +1152,7 @@ int __cdecl Content_GetIndexedContentPackID(int param_1)
 
 // 14185CD80  Content_GetIndexedContentStrRef  (universal/dlc.cpp:427)
 
-char * __cdecl Content_GetIndexedContentStrRef(int param_1)
+char * __cdecl Content_GetIndexedContentStrRef(int index)
 
 {
   int *piVar1;
@@ -1161,7 +1161,7 @@ char * __cdecl Content_GetIndexedContentStrRef(int param_1)
   iVar2 = 0;
   piVar1 = &gameContentPackInfo[0].contentPack;
   do {
-    if (*piVar1 == param_1) {
+    if (*piVar1 == index) {
       if (gameContentPackInfo[iVar2].contentStrRef == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x1b0,
@@ -1181,15 +1181,15 @@ char * __cdecl Content_GetIndexedContentStrRef(int param_1)
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>_>
           (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000141857b38. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1201,15 +1201,15 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::TypedEventHandler<Windows::
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::Collections::VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>_>
           (VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000141857b48. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1220,13 +1220,13 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::Collections::VectorChangedE
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Xbox::Management::Deployment::DownloadableContentPackageInstallCompletedEventHandler>
-          (DownloadableContentPackageInstallCompletedEventHandler *param_1)
+          (DownloadableContentPackageInstallCompletedEventHandler *__objArg)
 
 {
-  if (param_1 != (DownloadableContentPackageInstallCompletedEventHandler *)0x0) {
+  if (__objArg != (DownloadableContentPackageInstallCompletedEventHandler *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000141857b58. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1235,7 +1235,7 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Xbox::Management::Deployment::Downloada
 
 // 14185C590  Content_GetContentIDFromPackName  (universal/dlc.cpp:443)
 
-int __cdecl Content_GetContentIDFromPackName(char *param_1)
+int __cdecl Content_GetContentIDFromPackName(char *packName)
 
 {
   int iVar1;
@@ -1251,7 +1251,7 @@ int __cdecl Content_GetContentIDFromPackName(char *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x1c3,
                            ASSERT_TYPE_ASSERT,"(contentPackName)","%s");
       }
-      iVar1 = I_strnicmp(param_1,*ppcVar2,0x7fffffff);
+      iVar1 = I_strnicmp(packName,*ppcVar2,0x7fffffff);
       if (iVar1 == 0) {
         return gameContentPackInfo[iVar3].contentPack;
       }
@@ -1308,19 +1308,19 @@ IIterable<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]
 // ptradd PTRSUB 14f90df58 40 1
 // ptradd PTRSUB 14f90df58 40 1
 
-bool __cdecl Content_DoWeHaveContentPack(int param_1)
+bool __cdecl Content_DoWeHaveContentPack(int contentPack)
 
 {
   int iVar1;
   int *piVar2;
   
   if ((bypassDLCCheck == (dvar_t *)0x0) || ((bypassDLCCheck->current).enabled == false)) {
-    if (param_1 != 2) {
+    if (contentPack != 2) {
       iVar1 = 0;
       if (0 < knownContentPackCount) {
         piVar2 = &knownContentPackData[0].contentPack;
         do {
-          if (*piVar2 == param_1) {
+          if (*piVar2 == contentPack) {
             if ((bypassDLCCheck != (dvar_t *)0x0) && ((bypassDLCCheck->current).enabled != false)) {
               return true;
             }
@@ -1355,7 +1355,7 @@ Platform::Collections::
 VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Windows::Foundation::Collections::
 IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::GetAt
-          (void *this,uint param_1)
+          (void *this,uint index)
 
 {
   longlong lVar1;
@@ -1373,10 +1373,10 @@ IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
   lVar1 = **(longlong **)((longlong)this + 0x40);
-  if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 5)) {
+  if ((ulonglong)index < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 5)) {
     pIVar2 = Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Get
                        ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                         *)(lVar1 + (ulonglong)param_1 * 0x20));
+                         *)(lVar1 + (ulonglong)index * 0x20));
     return pIVar2;
   }
   local_res18 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -1418,19 +1418,19 @@ Platform::Collections::
 VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Windows::Foundation::Collections::
 IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::IndexOf
-          (void *this,IDownloadableContentPackage *param_1,uint *param_2)
+          (void *this,IDownloadableContentPackage *value,uint *index)
 
 {
   bool bVar1;
   void *local_res8 [2];
   ChangedStateException *local_res18;
   
-  *param_2 = 0;
+  *index = 0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     bVar1 = Collections::Details::
             VectorIndexOf<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>_>
                       (*(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-                         **)((longlong)this + 0x40),param_1,param_2);
+                         **)((longlong)this + 0x40),value,index);
     return bVar1;
   }
   local_res18 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -1448,14 +1448,14 @@ Platform::Collections::
 VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Windows::Foundation::Collections::
 IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::GetMany
-          (void *this,uint param_1,
+          (void *this,uint startIndex,
           WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-          *param_2)
+          *dest)
 
 {
   vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-  *pvVar1;
-  uint uVar2;
+  *v;
+  uint uVar1;
   void *local_res8 [3];
   OutOfBoundsException *local_res20;
   
@@ -1468,14 +1468,13 @@ IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
-  pvVar1 = *(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-             **)((longlong)this + 0x40);
-  if ((ulonglong)param_1 <= (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 5))
-  {
-    uVar2 = Collections::Details::
+  v = *(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
+        **)((longlong)this + 0x40);
+  if ((ulonglong)startIndex <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 5)) {
+    uVar1 = Collections::Details::
             VectorGetMany<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-                      (pvVar1,param_1,param_2);
-    return uVar2;
+                      (v,startIndex,dest);
+    return uVar1;
   }
   local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
   local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
@@ -1528,9 +1527,9 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,
 ::
 VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>,1>
           (VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>,1>
-           *this,shared_ptr<unsigned_int> *param_1,
+           *this,shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
-          *param_2)
+          *vec)
 
 {
   int *piVar1;
@@ -1571,32 +1570,32 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_vec = 0;
   *(undefined8 *)&(this->m_vec).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&vec->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&vec->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_vec = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_vec = *(undefined8 *)vec;
+  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&vec->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   return this;
 }
 
 
 // 14185E2F0  Content_SkipFastFilePrefixes  (universal/dlc.cpp:565)
 
-void __cdecl Content_SkipFastFilePrefixes(char **param_1)
+void __cdecl Content_SkipFastFilePrefixes(char **name)
 
 {
   byte bVar1;
@@ -1611,20 +1610,20 @@ void __cdecl Content_SkipFastFilePrefixes(char **param_1)
   longlong lVar10;
   int iVar11;
   
-  if (param_1 == (char **)0x0) {
+  if (name == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
   pbVar6 = &s_dev_;
-  if (*param_1 == (char *)0x0) {
+  if (*name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar10 = 4;
   while( true ) {
-    bVar1 = (*param_1 + -0x143e02bd0)[(longlong)pbVar6];
+    bVar1 = (*name + -0x143e02bd0)[(longlong)pbVar6];
     uVar5 = (uint)bVar1;
     iVar8 = 0;
     bVar2 = *pbVar6;
@@ -1652,7 +1651,7 @@ void __cdecl Content_SkipFastFilePrefixes(char **param_1)
     lVar10 = lVar10 + -1;
     if (uVar5 == 0) break;
   }
-  pcVar9 = *param_1;
+  pcVar9 = *name;
   if (iVar3 != 0) {
     pcVar7 = "techsets_";
     if (pcVar9 == (char *)0x0) {
@@ -1688,9 +1687,9 @@ void __cdecl Content_SkipFastFilePrefixes(char **param_1)
       lVar10 = lVar10 + -1;
       if (uVar5 == 0) break;
     }
-    pcVar9 = *param_1;
+    pcVar9 = *name;
     if (iVar3 == 0) {
-      *param_1 = pcVar9 + 9;
+      *name = pcVar9 + 9;
       return;
     }
     pbVar6 = &s_srv_;
@@ -1728,7 +1727,7 @@ void __cdecl Content_SkipFastFilePrefixes(char **param_1)
       iVar3 = iVar8;
       if (uVar5 == 0) break;
     }
-    pcVar9 = *param_1;
+    pcVar9 = *name;
     if (iVar3 != 0) {
       pbVar6 = &s_dbgshd_;
       if (pcVar9 == (char *)0x0) {
@@ -1758,21 +1757,21 @@ void __cdecl Content_SkipFastFilePrefixes(char **param_1)
         }
         lVar10 = lVar10 + -1;
       } while (uVar5 != 0);
-      *param_1 = *param_1 + 7;
+      *name = *name + 7;
       return;
     }
   }
-  *param_1 = pcVar9 + 4;
+  *name = pcVar9 + 4;
   return;
 }
 
 
 // 141857020  operator==<IUnknown>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/winrt/wrl/client.h:573)
 
-bool __cdecl Microsoft::WRL::operator==<IUnknown>(ComPtr<IUnknown> *param_1,void *param_2)
+bool __cdecl Microsoft::WRL::operator==<IUnknown>(ComPtr<IUnknown> *a,void *__formal)
 
 {
-  return param_1->ptr_ == (IUnknown *)0x0;
+  return a->ptr_ == (IUnknown *)0x0;
 }
 
 
@@ -1844,141 +1843,141 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std:
 
 // 14185E6C0  Content_StripWorldTransientFastfile  (universal/dlc.cpp:588)
 
-void __cdecl Content_StripWorldTransientFastfile(char *param_1,char **param_2)
+void __cdecl Content_StripWorldTransientFastfile(char *nameStart,char **nameEnd)
 
 {
   char *pcVar1;
-  char *pcVar2;
+  char *_Buffer;
+  byte bVar2;
   byte bVar3;
-  byte bVar4;
+  char *pcVar4;
   char *pcVar5;
-  char *pcVar6;
-  int iVar7;
+  int iVar6;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
-  byte *pbVar10;
-  longlong lVar11;
-  char *pcVar12;
+  byte *pbVar9;
+  longlong lVar10;
+  char *pcVar11;
   
-  if (param_1 == (char *)0x0) {
+  if (nameStart == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x251,
                        ASSERT_TYPE_ASSERT,"(nameStart)","%s");
   }
-  if (param_2 == (char **)0x0) {
+  if (nameEnd == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x252,
                        ASSERT_TYPE_ASSERT,"(nameEnd)","%s");
   }
-  if (*param_2 == (char *)0x0) {
+  if (*nameEnd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x253,
                        ASSERT_TYPE_ASSERT,"(*nameEnd)","%s");
   }
-  if (**param_2 == '\0') {
+  if (**nameEnd == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x254,
                        ASSERT_TYPE_ASSERT,"(**nameEnd)","%s");
   }
-  pcVar12 = *param_2;
-  if (9 < (ulonglong)((longlong)pcVar12 - (longlong)param_1)) {
-    pcVar1 = pcVar12 + -9;
-    pcVar2 = pcVar12 + -8;
-    if (pcVar1 <= param_1) {
+  pcVar11 = *nameEnd;
+  if (9 < (ulonglong)((longlong)pcVar11 - (longlong)nameStart)) {
+    pcVar1 = pcVar11 + -9;
+    _Buffer = pcVar11 + -8;
+    if (pcVar1 <= nameStart) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x267,
                          ASSERT_TYPE_ASSERT,"( transientUnderscoreBeforeDigits ) > ( nameStart )",
                          "%s > %s\n\t%p, %p");
     }
     if (*pcVar1 == '_') {
-      pcVar5 = *param_2;
-      pbVar10 = &s__tr;
-      if (pcVar5 == (char *)0x3) {
+      pcVar4 = *nameEnd;
+      pbVar9 = &s__tr;
+      if (pcVar4 == (char *)0x3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar11 = 3;
+      lVar10 = 3;
       do {
-        bVar3 = (pcVar5 + -0x143e023db)[(longlong)pbVar10];
-        uVar9 = (uint)bVar3;
-        bVar4 = *pbVar10;
-        pbVar10 = pbVar10 + 1;
-        pcVar6 = pcVar2;
-        if (lVar11 == 0) break;
-        if ((uint)bVar3 != (uint)bVar4) {
-          uVar9 = bVar3 + 0x20;
+        bVar2 = (pcVar4 + -0x143e023db)[(longlong)pbVar9];
+        uVar8 = (uint)bVar2;
+        bVar3 = *pbVar9;
+        pbVar9 = pbVar9 + 1;
+        pcVar5 = _Buffer;
+        if (lVar10 == 0) break;
+        if ((uint)bVar2 != (uint)bVar3) {
+          uVar8 = bVar2 + 0x20;
+          if (0x19 < bVar2 - 0x41) {
+            uVar8 = (uint)bVar2;
+          }
+          uVar7 = bVar3 + 0x20;
           if (0x19 < bVar3 - 0x41) {
-            uVar9 = (uint)bVar3;
+            uVar7 = (uint)bVar3;
           }
-          uVar8 = bVar4 + 0x20;
-          if (0x19 < bVar4 - 0x41) {
-            uVar8 = (uint)bVar4;
-          }
-          if (uVar9 != uVar8) {
+          if (uVar8 != uVar7) {
             return;
           }
         }
-        lVar11 = lVar11 + -1;
-      } while (uVar9 != 0);
-      for (; pcVar6 < pcVar5 + -3; pcVar6 = pcVar6 + 1) {
-        if (9 < (byte)(*pcVar6 - 0x30U)) {
+        lVar10 = lVar10 + -1;
+      } while (uVar8 != 0);
+      for (; pcVar5 < pcVar4 + -3; pcVar5 = pcVar5 + 1) {
+        if (9 < (byte)(*pcVar5 - 0x30U)) {
           return;
         }
       }
-      pcVar5 = pcVar12 + -0xc;
-      if (param_1 < pcVar5) {
-        pbVar10 = &s__cg_;
-        if (pcVar5 == (char *)0x0) {
+      pcVar4 = pcVar11 + -0xc;
+      if (nameStart < pcVar4) {
+        pbVar9 = &s__cg_;
+        if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar11 = 4;
+        lVar10 = 4;
         do {
-          bVar3 = (pcVar12 + -0x14416fcf4)[(longlong)pbVar10];
-          uVar9 = (uint)bVar3;
-          bVar4 = *pbVar10;
-          pbVar10 = pbVar10 + 1;
-          if (lVar11 == 0) break;
-          if ((uint)bVar3 != (uint)bVar4) {
-            uVar9 = bVar3 + 0x20;
+          bVar2 = (pcVar11 + -0x14416fcf4)[(longlong)pbVar9];
+          uVar8 = (uint)bVar2;
+          bVar3 = *pbVar9;
+          pbVar9 = pbVar9 + 1;
+          if (lVar10 == 0) break;
+          if ((uint)bVar2 != (uint)bVar3) {
+            uVar8 = bVar2 + 0x20;
+            if (0x19 < bVar2 - 0x41) {
+              uVar8 = (uint)bVar2;
+            }
+            uVar7 = bVar3 + 0x20;
             if (0x19 < bVar3 - 0x41) {
-              uVar9 = (uint)bVar3;
+              uVar7 = (uint)bVar3;
             }
-            uVar8 = bVar4 + 0x20;
-            if (0x19 < bVar4 - 0x41) {
-              uVar8 = (uint)bVar4;
-            }
-            if (uVar9 != uVar8) goto LAB_14185e9fc;
+            if (uVar8 != uVar7) goto LAB_14185e9fc;
           }
-          lVar11 = lVar11 + -1;
-        } while (uVar9 != 0);
-        *param_2 = pcVar5;
-        iVar7 = sscanf(pcVar5,"_cg_%05u_tr%*s");
-        if (iVar7 == 1) {
+          lVar10 = lVar10 + -1;
+        } while (uVar8 != 0);
+        *nameEnd = pcVar4;
+        iVar6 = sscanf(pcVar4,"_cg_%05u_tr%*s");
+        if (iVar6 == 1) {
           return;
         }
-        sscanf(pcVar5,"_cg_%05u_tr%*s");
-        pcVar12 = 
+        sscanf(pcVar4,"_cg_%05u_tr%*s");
+        pcVar11 = 
         "( sscanf( cgSuffixStart, \"_cg_\" \"%05u_tr\" \"%*s\", &scanAssertNumber ) ) == ( 1 )";
-        iVar7 = 0x287;
+        iVar6 = 0x287;
       }
       else {
 LAB_14185e9fc:
-        *param_2 = pcVar1;
-        iVar7 = sscanf(pcVar2,"%05u_tr%*s");
-        if (iVar7 == 1) {
+        *nameEnd = pcVar1;
+        iVar6 = sscanf(_Buffer,"%05u_tr%*s");
+        if (iVar6 == 1) {
           return;
         }
-        sscanf(pcVar2,"%05u_tr%*s");
-        pcVar12 = 
+        sscanf(_Buffer,"%05u_tr%*s");
+        pcVar11 = 
         "( sscanf( transientDigitsStart, \"%05u_tr\" \"%*s\", &scanAssertNumber ) ) == ( 1 )";
-        iVar7 = 0x28d;
+        iVar6 = 0x28d;
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",iVar7,
-                         ASSERT_TYPE_ASSERT,pcVar12,"%s == %s\n\t%i, %i");
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",iVar6,
+                         ASSERT_TYPE_ASSERT,pcVar11,"%s == %s\n\t%i, %i");
     }
   }
   return;
@@ -2016,7 +2015,7 @@ Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::GetAt
-          (void *this,uint param_1)
+          (void *this,uint index)
 
 {
   longlong lVar1;
@@ -2025,10 +2024,10 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::
   OutOfBoundsException *local_res18;
   
   lVar1 = **(longlong **)((longlong)this + 0x48);
-  if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 5)) {
+  if ((ulonglong)index < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 5)) {
     pIVar2 = Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Get
                        ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                         *)(lVar1 + (ulonglong)param_1 * 0x20));
+                         *)(lVar1 + (ulonglong)index * 0x20));
     return pIVar2;
   }
   local_res18 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -2060,16 +2059,16 @@ Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::IndexOf
-          (void *this,IDownloadableContentPackage *param_1,uint *param_2)
+          (void *this,IDownloadableContentPackage *value,uint *index)
 
 {
   bool bVar1;
   
-  *param_2 = 0;
+  *index = 0;
   bVar1 = Collections::Details::
           VectorIndexOf<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>_>
                     (*(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-                       **)((longlong)this + 0x48),param_1,param_2);
+                       **)((longlong)this + 0x48),value,index);
   return bVar1;
 }
 
@@ -2081,25 +2080,24 @@ Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::GetMany
-          (void *this,uint param_1,
+          (void *this,uint startIndex,
           WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-          *param_2)
+          *dest)
 
 {
   vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-  *pvVar1;
-  uint uVar2;
+  *v;
+  uint uVar1;
   void *local_res8 [3];
   OutOfBoundsException *local_res20;
   
-  pvVar1 = *(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-             **)((longlong)this + 0x48);
-  if ((ulonglong)param_1 <= (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 5))
-  {
-    uVar2 = Collections::Details::
+  v = *(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
+        **)((longlong)this + 0x48);
+  if ((ulonglong)startIndex <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 5)) {
+    uVar1 = Collections::Details::
             VectorGetMany<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-                      (pvVar1,param_1,param_2);
-    return uVar2;
+                      (v,startIndex,dest);
+    return uVar1;
   }
   local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
   local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
@@ -2140,28 +2138,28 @@ Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::SetAt
-          (void *this,uint param_1,IDownloadableContentPackage *param_2)
+          (void *this,uint index,IDownloadableContentPackage *item)
 
 {
   longlong lVar1;
   OutOfBoundsException *this_00;
-  Object *pOVar2;
+  Object *__objArg;
   void *local_28 [3];
   undefined8 local_10;
   
   local_10 = 0xfffffffffffffffe;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   lVar1 = **(longlong **)((longlong)this + 0x48);
-  if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 5)) {
+  if ((ulonglong)index < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 5)) {
     Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::operator=
               ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
-               ((ulonglong)param_1 * 0x20 + lVar1),param_2);
-    Notify(this,ItemChanged,param_1);
+               ((ulonglong)index * 0x20 + lVar1),item);
+    Notify(this,ItemChanged,index);
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar2 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_28[0] = __abi_winrt_ptr_ctor(pOVar2);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_28[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_28,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -2177,15 +2175,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2202,15 +2200,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2223,7 +2221,7 @@ Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::InsertAt
-          (void *this,uint param_1,IDownloadableContentPackage *param_2)
+          (void *this,uint index,IDownloadableContentPackage *item)
 
 {
   vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
@@ -2235,25 +2233,24 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::
   undefined8 local_18;
   
   local_18 = 0xfffffffffffffffe;
-  if (param_2 != (IDownloadableContentPackage *)0x0) {
-    (**(code **)((longlong)*param_2 + 8))(param_2);
+  if (item != (IDownloadableContentPackage *)0x0) {
+    (**(code **)((longlong)*item + 8))(item);
   }
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   this_00 = *(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
               **)((longlong)this + 0x48);
   uVar1 = *(longlong *)&this_00->field_0x8 - *(longlong *)this_00 >> 5;
-  if (param_1 <= uVar1) {
+  if (index <= uVar1) {
     if (uVar1 + 1 < 0x80000000) {
       std::
       vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>_>
       ::emplace<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___&>
                 (this_00,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
                           *)&local_res8,
-                 (IDownloadableContentPackage **)((ulonglong)param_1 * 0x20 + *(longlong *)this_00))
-      ;
-      Notify(this,ItemInserted,param_1);
-      if (param_2 != (IDownloadableContentPackage *)0x0) {
-        (**(code **)((longlong)*param_2 + 0x10))();
+                 (IDownloadableContentPackage **)((ulonglong)index * 0x20 + *(longlong *)this_00));
+      Notify(this,ItemInserted,index);
+      if (item != (IDownloadableContentPackage *)0x0) {
+        (**(code **)((longlong)*item + 0x10))();
       }
       return;
     }
@@ -2277,7 +2274,8 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::
 // global content_debug_hashtable 14f90df68 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14f90df68 40 1
 
-void __cdecl Content_TrimFileNameForHash(char *param_1,char *param_2,uint param_3)
+void __cdecl
+Content_TrimFileNameForHash(char *originalName,char *sanitizedBuffer,uint sanitizedBufferLen)
 
 {
   char *pcVar1;
@@ -2285,30 +2283,30 @@ void __cdecl Content_TrimFileNameForHash(char *param_1,char *param_2,uint param_
   char *local_res8;
   char *local_res10;
   
-  if (param_1 == (char *)0x0) {
+  if (originalName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",699,
                        ASSERT_TYPE_ASSERT,"(originalName)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (sanitizedBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",700,
                        ASSERT_TYPE_ASSERT,"(sanitizedBuffer)","%s");
   }
-  if (param_3 == 0) {
+  if (sanitizedBufferLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x2bd,
                        ASSERT_TYPE_ASSERT,"(sanitizedBufferLen)","%s");
   }
   rdtsc();
-  local_res10 = param_1;
-  if (param_1 == (char *)0x0) {
+  local_res10 = originalName;
+  if (originalName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x294,
                        ASSERT_TYPE_ASSERT,"(nameStart)","%s");
   }
-  cVar2 = *param_1;
-  local_res8 = param_1;
+  cVar2 = *originalName;
+  local_res8 = originalName;
   if (cVar2 == '\0') {
 LAB_14185ecda:
     if (*local_res8 != '\0') {
@@ -2340,7 +2338,8 @@ LAB_14185ecda:
   Content_SkipFastFilePrefixes(&local_res10);
   pcVar1 = local_res10;
   Content_StripWorldTransientFastfile(local_res10,&local_res8);
-  Core_strncpy(param_2,(ulonglong)param_3,pcVar1,(longlong)local_res8 - (longlong)pcVar1);
+  Core_strncpy(sanitizedBuffer,(ulonglong)sanitizedBufferLen,pcVar1,
+               (longlong)local_res8 - (longlong)pcVar1);
   if ((content_debug_hashtable->current).enabled != false) {
     rdtsc();
     Com_Printf(0x10,"Content_TrimFileNameForHash %.2f usec ( \'%s\' -> \'%s\' )\n");
@@ -2359,15 +2358,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2384,15 +2383,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x38) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x38) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x38),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2405,55 +2404,54 @@ Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::Append
-          (void *this,IDownloadableContentPackage *param_1)
+          (void *this,IDownloadableContentPackage *item)
 
 {
   vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
   *this_00;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this_01;
-  OutOfMemoryException *this_02;
-  Object *pOVar1;
-  longlong lVar2;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_Whereptr;
+  OutOfMemoryException *this_01;
+  Object *__objArg;
+  longlong lVar1;
   IDownloadableContentPackage *local_res10;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
-  if (param_1 != (IDownloadableContentPackage *)0x0) {
-    local_res10 = param_1;
-    (**(code **)((longlong)*param_1 + 8))(param_1);
+  if (item != (IDownloadableContentPackage *)0x0) {
+    local_res10 = item;
+    (**(code **)((longlong)*item + 8))(item);
   }
-  local_res10 = param_1;
+  local_res10 = item;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   this_00 = *(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
               **)((longlong)this + 0x48);
-  this_01 = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-             &this_00->field_0x8;
-  lVar2 = (longlong)this_01 - *(longlong *)this_00 >> 5;
-  if (lVar2 + 1U < 0x80000000) {
+  _Whereptr = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
+               &this_00->field_0x8;
+  lVar1 = (longlong)_Whereptr - *(longlong *)this_00 >> 5;
+  if (lVar1 + 1U < 0x80000000) {
     if (*(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-         &this_00->field_0x10 == this_01) {
+         &this_00->field_0x10 == _Whereptr) {
       std::
       vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>_>
       ::_Emplace_reallocate<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___&>
-                (this_00,this_01,&local_res10);
-      param_1 = local_res10;
+                (this_00,_Whereptr,&local_res10);
+      item = local_res10;
     }
     else {
       Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
-      Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(this_01,param_1)
-      ;
+      Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(_Whereptr,item);
       *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x20;
     }
-    Notify(this,ItemInserted,(uint)lVar2);
-    if (param_1 != (IDownloadableContentPackage *)0x0) {
-      (**(code **)((longlong)*param_1 + 0x10))(param_1);
+    Notify(this,ItemInserted,(uint)lVar1);
+    if (item != (IDownloadableContentPackage *)0x0) {
+      (**(code **)((longlong)*item + 0x10))(item);
     }
     return;
   }
-  this_02 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar1 = (Object *)OutOfMemoryException::OutOfMemoryException(this_02);
-  local_38[0] = __abi_winrt_ptr_ctor(pOVar1);
+  this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
+  __objArg = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
+  local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
 }
@@ -2469,15 +2467,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2494,15 +2492,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2515,16 +2513,16 @@ Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::RemoveAt
-          (void *this,uint param_1)
+          (void *this,uint index)
 
 {
   longlong *plVar1;
   IUnknown *pIVar2;
   OutOfBoundsException *this_00;
-  Object *pOVar3;
-  longlong lVar4;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar5;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar6;
+  Object *__objArg;
+  longlong lVar3;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar4;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *object;
   void *local_68 [3];
   undefined8 local_50;
   undefined1 local_48 [16];
@@ -2534,31 +2532,31 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::
   local_50 = 0xfffffffffffffffe;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   plVar1 = *(longlong **)((longlong)this + 0x48);
-  pAVar5 = (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
+  pAVar4 = (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
            plVar1[1];
-  if ((ulonglong)((longlong)pAVar5 - *plVar1 >> 5) <= (ulonglong)param_1) {
+  if ((ulonglong)((longlong)pAVar4 - *plVar1 >> 5) <= (ulonglong)index) {
     this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-    pOVar3 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-    local_68[0] = __abi_winrt_ptr_ctor(pOVar3);
+    __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+    local_68[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_68,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
   }
-  lVar4 = (ulonglong)param_1 * 0x20 + *plVar1;
-  pAVar6 = (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
-           (lVar4 + 0x20);
-  if (pAVar6 != pAVar5) {
-    lVar4 = lVar4 - (longlong)pAVar6;
+  lVar3 = (ulonglong)index * 0x20 + *plVar1;
+  object = (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
+           (lVar3 + 0x20);
+  if (object != pAVar4) {
+    lVar3 = lVar3 - (longlong)object;
     do {
       local_48 = (undefined1  [16])0x0;
       local_38 = 0;
       local_30 = Unknown;
       Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Swap
                 ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
-                 local_48,pAVar6);
+                 local_48,object);
       Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Swap
                 ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
                  local_48,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                           *)(lVar4 + (longlong)pAVar6));
+                           *)(lVar3 + (longlong)object));
       Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Release
                 ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
                  local_48);
@@ -2568,23 +2566,23 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::
       if ((IDownloadableContentPackage *)local_48._0_8_ != (IDownloadableContentPackage *)0x0) {
         (**(code **)((longlong)*(IDownloadableContentPackage *)local_48._0_8_ + 0x10))();
       }
-      pAVar6 = pAVar6 + 1;
-    } while (pAVar6 != pAVar5);
-    pAVar5 = (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
+      object = object + 1;
+    } while (object != pAVar4);
+    pAVar4 = (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
              plVar1[1];
   }
   Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Release
-            (pAVar5 + -1);
-  pIVar2 = pAVar5[-1]._contextCallback.ptr_;
+            (pAVar4 + -1);
+  pIVar2 = pAVar4[-1]._contextCallback.ptr_;
   if (pIVar2 != (IUnknown *)0x0) {
-    pAVar5[-1]._contextCallback.ptr_ = (IUnknown *)0x0;
+    pAVar4[-1]._contextCallback.ptr_ = (IUnknown *)0x0;
     (**(code **)((longlong)*pIVar2 + 0x10))();
   }
-  if (pAVar5[-1]._object != (IDownloadableContentPackage *)0x0) {
-    (**(code **)((longlong)*pAVar5[-1]._object + 0x10))();
+  if (pAVar4[-1]._object != (IDownloadableContentPackage *)0x0) {
+    (**(code **)((longlong)*pAVar4[-1]._object + 0x10))();
   }
   plVar1[1] = plVar1[1] + -0x20;
-  Notify(this,ItemRemoved,param_1);
+  Notify(this,ItemRemoved,index);
   return;
 }
 
@@ -2599,15 +2597,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x90) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x90) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x90) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2624,15 +2622,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x90) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x90) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x90) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2652,7 +2650,7 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::
   longlong lVar2;
   longlong *plVar3;
   OutOfBoundsException *this_00;
-  Object *pOVar4;
+  Object *__objArg;
   void *local_28 [3];
   undefined8 local_10;
   
@@ -2679,8 +2677,8 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_28[0] = __abi_winrt_ptr_ctor(pOVar4);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_28[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_28,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -2688,7 +2686,7 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::
 
 // 14185E1A0  Content_SanitizeHashFilePath  (universal/dlc.cpp:727)
 
-void __cdecl Content_SanitizeHashFilePath(char *param_1,uint param_2)
+void __cdecl Content_SanitizeHashFilePath(char *path,uint pathSize)
 
 {
   char cVar1;
@@ -2696,13 +2694,13 @@ void __cdecl Content_SanitizeHashFilePath(char *param_1,uint param_2)
   ulonglong uVar3;
   
   uVar3 = 0;
-  if (*param_1 == '\0') {
-    *param_1 = '\0';
+  if (*path == '\0') {
+    *path = '\0';
     return;
   }
   do {
-    if (param_2 - 1 <= (uint)uVar3) break;
-    iVar2 = tolower((int)param_1[uVar3]);
+    if (pathSize - 1 <= (uint)uVar3) break;
+    iVar2 = tolower((int)path[uVar3]);
     if (0xff < iVar2 + 0x80U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -2712,10 +2710,10 @@ void __cdecl Content_SanitizeHashFilePath(char *param_1,uint param_2)
     if ((char)iVar2 == '\\') {
       cVar1 = '/';
     }
-    param_1[uVar3] = cVar1;
+    path[uVar3] = cVar1;
     uVar3 = (ulonglong)((uint)uVar3 + 1);
-  } while (param_1[uVar3] != '\0');
-  param_1[uVar3] = '\0';
+  } while (path[uVar3] != '\0');
+  path[uVar3] = '\0';
   return;
 }
 
@@ -2730,15 +2728,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2755,15 +2753,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2779,17 +2777,17 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::
 
 {
   allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
-  *paVar1;
+  *_Al;
   
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
-  paVar1 = *(allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
-             **)((longlong)this + 0x48);
+  _Al = *(allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
+          **)((longlong)this + 0x48);
   std::
   _Destroy_range<std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-            (*(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-              paVar1,*(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                       **)(paVar1 + 8),paVar1);
-  *(undefined8 *)(paVar1 + 8) = *(undefined8 *)paVar1;
+            (*(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)_Al,
+             *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
+              (_Al + 8),_Al);
+  *(undefined8 *)(_Al + 8) = *(undefined8 *)_Al;
   Notify(this,Reset,0);
   return;
 }
@@ -2805,15 +2803,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x20) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x20) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x20),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2830,15 +2828,15 @@ void `Platform::IVector<Windows::Xbox::Management::Deployment::IDownloadableCont
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2852,66 +2850,66 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std:
 ::[Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::ReplaceAll
           (void *this,
-          Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *param_1)
+          Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *arr)
 
 {
   uint uVar1;
   vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
   *this_00;
-  IDownloadableContentPackage **ppIVar2;
-  ulonglong uVar3;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar4;
+  IDownloadableContentPackage **_First;
+  ulonglong uVar2;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar3;
   OutOfMemoryException *this_01;
-  Object *pOVar5;
-  ulonglong uVar6;
-  ulonglong uVar7;
-  IDownloadableContentPackage **ppIVar8;
+  Object *__objArg;
+  ulonglong uVar4;
+  ulonglong _Count;
+  IDownloadableContentPackage **_Last;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
-  uVar1 = (uint)param_1->_padding_;
+  uVar1 = (uint)arr->_padding_;
   if (0x7fffffff < uVar1) {
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-    pOVar5 = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
-    local_38[0] = __abi_winrt_ptr_ctor(pOVar5);
+    __objArg = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
+    local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
   }
   this_00 = *(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
               **)((longlong)this + 0x48);
-  ppIVar2 = (IDownloadableContentPackage **)param_1->_padding_;
-  if (ppIVar2 == (IDownloadableContentPackage **)0x0) {
-    ppIVar8 = (IDownloadableContentPackage **)0x0;
+  _First = (IDownloadableContentPackage **)arr->_padding_;
+  if (_First == (IDownloadableContentPackage **)0x0) {
+    _Last = (IDownloadableContentPackage **)0x0;
   }
   else {
-    ppIVar8 = ppIVar2 + uVar1;
+    _Last = _First + uVar1;
   }
-  uVar6 = (longlong)ppIVar8 - (longlong)ppIVar2 >> 3;
-  pAVar4 = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
+  uVar4 = (longlong)_Last - (longlong)_First >> 3;
+  pAVar3 = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
             this_00;
-  uVar3 = (longlong)
+  uVar2 = (longlong)
           *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-           &this_00->field_0x8 - (longlong)pAVar4 >> 5;
-  uVar7 = *(longlong *)&this_00->field_0x10 - (longlong)pAVar4 >> 5;
-  if (uVar7 < uVar6) {
-    if (0x7ffffffffffffff < uVar6) {
+           &this_00->field_0x8 - (longlong)pAVar3 >> 5;
+  _Count = *(longlong *)&this_00->field_0x10 - (longlong)pAVar3 >> 5;
+  if (_Count < uVar4) {
+    if (0x7ffffffffffffff < uVar4) {
                     /* WARNING: Subroutine does not return */
       std::
       vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>_>
       ::_Xlength();
     }
-    uVar3 = uVar6;
-    if ((uVar7 <= 0x7ffffffffffffff - (uVar7 >> 1)) && (uVar3 = (uVar7 >> 1) + uVar7, uVar3 < uVar6)
-       ) {
-      uVar3 = uVar6;
+    uVar2 = uVar4;
+    if ((_Count <= 0x7ffffffffffffff - (_Count >> 1)) &&
+       (uVar2 = (_Count >> 1) + _Count, uVar2 < uVar4)) {
+      uVar2 = uVar4;
     }
-    if (pAVar4 != (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
+    if (pAVar3 != (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
                   0x0) {
       std::
       _Destroy_range<std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-                (pAVar4,*(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
+                (pAVar3,*(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
                           **)&this_00->field_0x8,
                  (allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
                   *)this_00);
@@ -2920,63 +2918,63 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::
       ::deallocate((allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
                     *)this_00,
                    *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                     **)this_00,uVar7);
+                     **)this_00,_Count);
     }
     *(undefined8 *)this_00 = 0;
     *(undefined8 *)&this_00->field_0x8 = 0;
     *(undefined8 *)&this_00->field_0x10 = 0;
-    if (uVar3 != 0) {
-      if (0x7ffffffffffffff < uVar3) {
+    if (uVar2 != 0) {
+      if (0x7ffffffffffffff < uVar2) {
                     /* WARNING: Subroutine does not return */
         std::
         vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>_>
         ::_Xlength();
       }
-      pAVar4 = std::
+      pAVar3 = std::
                allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>
                ::allocate((allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
-                           *)this_00,uVar3);
+                           *)this_00,uVar2);
       *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)this_00 =
-           pAVar4;
+           pAVar3;
       *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-       &this_00->field_0x8 = pAVar4;
-      *(ulonglong *)&this_00->field_0x10 = uVar3 * 0x20 + *(longlong *)this_00;
+       &this_00->field_0x8 = pAVar3;
+      *(ulonglong *)&this_00->field_0x10 = uVar2 * 0x20 + *(longlong *)this_00;
     }
-    pAVar4 = std::
+    pAVar3 = std::
              vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>_>
              ::_Ucopy<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___*>
-                       (this_00,ppIVar2,ppIVar8,
+                       (this_00,_First,_Last,
                         *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
                           **)this_00);
     *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-     &this_00->field_0x8 = pAVar4;
+     &this_00->field_0x8 = pAVar3;
   }
-  else if (uVar3 < uVar6) {
+  else if (uVar2 < uVar4) {
     std::
     _Copy_unchecked<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___*,Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_*>
-              (ppIVar2,ppIVar2 + uVar3,pAVar4);
-    pAVar4 = std::
+              (_First,_First + uVar2,pAVar3);
+    pAVar3 = std::
              vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>_>
              ::_Ucopy<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___*>
-                       (this_00,ppIVar2 + uVar3,ppIVar8,
+                       (this_00,_First + uVar2,_Last,
                         *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
                           **)&this_00->field_0x8);
     *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-     &this_00->field_0x8 = pAVar4;
+     &this_00->field_0x8 = pAVar3;
   }
   else {
     std::
     _Copy_unchecked<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___*,Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_*>
-              (ppIVar2,ppIVar8,pAVar4);
+              (_First,_Last,pAVar3);
     std::
     _Destroy_range<std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-              (pAVar4 + uVar6,
+              (pAVar3 + uVar4,
                *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
                 &this_00->field_0x8,
                (allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
                 *)this_00);
     *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-     &this_00->field_0x8 = pAVar4 + uVar6;
+     &this_00->field_0x8 = pAVar3 + uVar4;
   }
   Notify(this,Reset,0);
   return;
@@ -2995,15 +2993,15 @@ void Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -3022,15 +3020,15 @@ void Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -3045,7 +3043,7 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std:
 IObservableVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::
 VectorChanged]::add(void *this,
                    VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-                   *param_1)
+                   *e)
 
 {
   EventRegistrationToken EVar1;
@@ -3054,8 +3052,8 @@ VectorChanged]::add(void *this,
   *(undefined1 *)((longlong)this + 0x58) = 1;
   EVar1 = Platform::Details::EventSourceAdd
                     ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),in_R8);
-  param_1->_padding_ = EVar1.Value;
-  return (EventRegistrationToken)(long64)param_1;
+  e->_padding_ = EVar1.Value;
+  return (EventRegistrationToken)(long64)e;
 }
 
 
@@ -3066,13 +3064,13 @@ Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::VectorChanged::[Windows::Foundation::Collections::
 IObservableVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::
-VectorChanged]::remove(void *this,EventRegistrationToken param_1)
+VectorChanged]::remove(void *this,EventRegistrationToken t)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014186599b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   Platform::Details::EventSourceRemove
-            ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),param_1);
+            ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),t);
   return;
 }
 
@@ -3086,7 +3084,7 @@ VectorChanged]::remove(void *this,EventRegistrationToken param_1)
 // ptradd PTRSUB 14f90df80 40 1
 // ptradd PTRSUB 14f90df78 40 1
 
-AddDLCHashResult __cdecl Content_AddFileHash(char *param_1,char *param_2,int param_3)
+AddDLCHashResult __cdecl Content_AddFileHash(char *hashPath,char *devPath,int contentPack)
 
 {
   byte *pbVar1;
@@ -3100,24 +3098,24 @@ AddDLCHashResult __cdecl Content_AddFileHash(char *param_1,char *param_2,int par
   ulonglong uVar9;
   uint uVar10;
   
-  if (param_1 == (char *)0x0) {
+  if (hashPath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x300,
                        ASSERT_TYPE_ASSERT,"(hashPath)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (devPath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x301,
                        ASSERT_TYPE_ASSERT,"(devPath)","%s");
   }
-  if (param_3 == 1) {
+  if (contentPack == 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x302,
                        ASSERT_TYPE_ASSERT,"(contentPack != (1 << 0))","%s");
   }
   uVar10 = 0;
-  bVar3 = *param_1;
-  pbVar1 = (byte *)param_1;
+  bVar3 = *hashPath;
+  pbVar1 = (byte *)hashPath;
   while (bVar3 != 0) {
     pbVar1 = pbVar1 + 1;
     uVar10 = uVar10 * 0x1000193 ^ (uint)bVar3;
@@ -3128,7 +3126,7 @@ AddDLCHashResult __cdecl Content_AddFileHash(char *param_1,char *param_2,int par
       uVar5 = s_dlcHashNodes[uVar5].nextNodeIndex) {
     if (s_dlcHashNodes[uVar5].key == uVar10) {
       if (uVar5 != 0xffffffff) {
-        iVar8 = I_strnicmp(s_hashFileNames[uVar5],param_1,0x7fffffff);
+        iVar8 = I_strnicmp(s_hashFileNames[uVar5],hashPath,0x7fffffff);
         if (iVar8 != 0) {
           if ((content_assert_hash_collisions->current).enabled == false) {
             Com_PrintError(10,
@@ -3140,9 +3138,9 @@ AddDLCHashResult __cdecl Content_AddFileHash(char *param_1,char *param_2,int par
           }
         }
         if (1 < s_hashBufferContentPack[uVar5]) {
-          if (s_hashBufferContentPack[uVar5] != param_3) {
+          if (s_hashBufferContentPack[uVar5] != contentPack) {
             bVar4 = (assertFileInMultipleDLCPacks->current).enabled;
-            Content_GetIndexedContentStrRef(param_3);
+            Content_GetIndexedContentStrRef(contentPack);
             Content_GetIndexedContentStrRef(s_hashBufferContentPack[uVar5]);
             if (bVar4 != false) {
               Sys_Error((ObfuscateErrorText)0x144170440);
@@ -3172,8 +3170,8 @@ AddDLCHashResult __cdecl Content_AddFileHash(char *param_1,char *param_2,int par
                          "( s_hashBufferContentPack[s_hashBufferIndex] ) == ( 0 )",
                          "%s == %s\n\t%i, %i");
     }
-    s_hashBufferContentPack[uVar9] = param_3;
-    Core_strcpy(s_hashFileNames[uVar9],0x100,param_1);
+    s_hashBufferContentPack[uVar9] = contentPack;
+    Core_strcpy(s_hashFileNames[uVar9],0x100,hashPath);
     uVar6 = s_hashBufferIndex;
     uVar9 = (ulonglong)s_hashBufferIndex;
     for (uVar5 = pIVar2->headNodeIndex; uVar5 != 0xffffffff;
@@ -3215,7 +3213,7 @@ void __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::Notify(Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>,1>
-         *this,CollectionChange param_1,uint param_2)
+         *this,CollectionChange change,uint index)
 
 {
   VectorChangedEventArgs *pVVar1;
@@ -3226,7 +3224,7 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std:
   if (this->m_observed != false) {
     pVVar1 = Platform::Details::Heap::Allocate(0x30,0x40);
     pVVar1 = Collections::Details::VectorChangedEventArgs::VectorChangedEventArgs
-                       (pVVar1,param_1,param_2);
+                       (pVVar1,change,index);
     if (pVVar1 != (VectorChangedEventArgs *)0x0) {
       (**(code **)(pVVar1->_padding_ + 8))(pVVar1);
       (**(code **)(pVVar1->_padding_ + 0x10))(pVVar1);
@@ -3266,10 +3264,10 @@ void __thiscall Platform::Details::__abi_CaptureBase::~__abi_CaptureBase(__abi_C
 
 // 14185CC50  Content_GetIndexedContentPackFilenameIdentifier  (universal/dlc.cpp:855)
 
-char * __cdecl Content_GetIndexedContentPackFilenameIdentifier(int param_1)
+char * __cdecl Content_GetIndexedContentPackFilenameIdentifier(int index)
 
 {
-  if (10 < (uint)param_1) {
+  if (10 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x358,
                        ASSERT_TYPE_ASSERT,
@@ -3277,16 +3275,16 @@ char * __cdecl Content_GetIndexedContentPackFilenameIdentifier(int param_1)
                        "index doesn\'t index Content_GetGameContentPackCount()\n\t%i not in [0, %i)"
                       );
   }
-  return gameContentPackInfo[param_1].packName;
+  return gameContentPackInfo[index].packName;
 }
 
 
 // 14185CD00  Content_GetIndexedContentPackTrialFilenameIdentifier  (universal/dlc.cpp:862)
 
-char * __cdecl Content_GetIndexedContentPackTrialFilenameIdentifier(int param_1)
+char * __cdecl Content_GetIndexedContentPackTrialFilenameIdentifier(int index)
 
 {
-  if (10 < (uint)param_1) {
+  if (10 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x35f,
                        ASSERT_TYPE_ASSERT,
@@ -3294,7 +3292,7 @@ char * __cdecl Content_GetIndexedContentPackTrialFilenameIdentifier(int param_1)
                        "index doesn\'t index Content_GetGameContentPackCount()\n\t%i not in [0, %i)"
                       );
   }
-  return gameContentPackInfo[param_1].trialName;
+  return gameContentPackInfo[index].trialName;
 }
 
 
@@ -3340,10 +3338,10 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_c7bd41fa649a370d8216e86f9c7012a9>,void,Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^>
 ::Invoke(__abi_FunctorCapture<<lambda_c7bd41fa649a370d8216e86f9c7012a9>,void,Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-         *this,IDownloadableContentPackage *param_1,ILicenseTerminatedEventArgs *param_2)
+         *this,IDownloadableContentPackage *<__args_0>,ILicenseTerminatedEventArgs *<__args_1>)
 
 {
-  <lambda_c7bd41fa649a370d8216e86f9c7012a9>::operator()(&this->functor,param_1,param_2);
+  <lambda_c7bd41fa649a370d8216e86f9c7012a9>::operator()(&this->functor,<__args_0>,<__args_1>);
   return;
 }
 
@@ -3356,61 +3354,61 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
 ::_Emplace_reallocate<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___&>
           (vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
            *this,Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                 *param_1,IDownloadableContentPackage **param_2)
+                 *_Whereptr,IDownloadableContentPackage **<_Val_0>)
 
 {
   Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this_00;
   longlong lVar1;
   void *pvVar2;
   ulonglong uVar3;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar4;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar5;
-  void *pvVar6;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar7;
-  ulong64 uVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  ulonglong uVar11;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar12;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_Dest;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_First;
+  void *ptr;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_Last;
+  ulong64 size;
+  longlong lVar4;
+  ulonglong uVar5;
+  ulonglong _Count;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_Dest_00;
   
   lVar1 = *(longlong *)this;
-  lVar9 = *(longlong *)&this->field_0x8 - lVar1 >> 5;
-  if (lVar9 == 0x7ffffffffffffff) {
+  lVar4 = *(longlong *)&this->field_0x8 - lVar1 >> 5;
+  if (lVar4 == 0x7ffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
-  uVar10 = lVar9 + 1;
+  uVar5 = lVar4 + 1;
   uVar3 = *(longlong *)&this->field_0x10 - lVar1 >> 5;
-  uVar11 = uVar10;
-  if ((uVar3 <= 0x7ffffffffffffff - (uVar3 >> 1)) &&
-     (uVar11 = (uVar3 >> 1) + uVar3, uVar11 < uVar10)) {
-    uVar11 = uVar10;
+  _Count = uVar5;
+  if ((uVar3 <= 0x7ffffffffffffff - (uVar3 >> 1)) && (_Count = (uVar3 >> 1) + uVar3, _Count < uVar5)
+     ) {
+    _Count = uVar5;
   }
-  pAVar4 = allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>
-           ::allocate((allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
-                       *)this,uVar11);
-  uVar3 = (longlong)param_1 - lVar1 & 0xffffffffffffffe0;
+  _Dest = allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>
+          ::allocate((allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
+                      *)this,_Count);
+  uVar3 = (longlong)_Whereptr - lVar1 & 0xffffffffffffffe0;
   this_00 = (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
-            ((longlong)&pAVar4->_object + uVar3);
+            ((longlong)&_Dest->_object + uVar3);
   Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(this_00,*param_2);
-  pAVar7 = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-            &this->field_0x8;
-  pAVar5 = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)this;
-  pAVar12 = pAVar4;
-  if (param_1 != pAVar7) {
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(this_00,*<_Val_0>);
+  _Last = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
+           &this->field_0x8;
+  _First = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != _Last) {
     _Uninitialized_move<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_*,Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_*,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
               (*(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-                this,param_1,pAVar4,
+                this,_Whereptr,_Dest,
                (allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
                 *)this);
-    pAVar7 = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-              &this->field_0x8;
-    pAVar12 = this_00 + 1;
-    pAVar5 = param_1;
+    _Last = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
+             &this->field_0x8;
+    _Dest_00 = this_00 + 1;
+    _First = _Whereptr;
   }
   _Uninitialized_move<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_*,Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_*,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-            (pAVar5,pAVar7,pAVar12,
+            (_First,_Last,_Dest_00,
              (allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
               *)this);
   if (*(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)this !=
@@ -3422,23 +3420,23 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
                (allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
                 *)this);
     pvVar2 = *(void **)this;
-    uVar8 = *(longlong *)&this->field_0x10 - (longlong)pvVar2 & 0xffffffffffffffe0;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar8) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar8 = uVar8 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar2 & 0xffffffffffffffe0;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar8);
+    ::operator_delete(ptr,size);
   }
-  *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)this = pAVar4;
+  *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)this = _Dest;
   *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-   &this->field_0x8 = pAVar4 + uVar10;
+   &this->field_0x8 = _Dest + uVar5;
   *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-   &this->field_0x10 = pAVar4 + uVar11;
+   &this->field_0x10 = _Dest + _Count;
   return (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
          (*(longlong *)this + uVar3);
 }
@@ -3453,15 +3451,15 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
 ::emplace<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___&>
           (vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
            *this,_Vector_const_iterator<std::_Vector_val<std::_Simple_types<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
-                 param_1,IDownloadableContentPackage **param_2)
+                 _Where,IDownloadableContentPackage **<_Val_0>)
 
 {
   IDownloadableContentPackage *This;
   ComPtr<IUnknown> CVar1;
-  HRESULT HVar2;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar3;
-  longlong lVar4;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar5;
+  HRESULT __hrArg;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar2;
+  longlong lVar3;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *object;
   IDownloadableContentPackage **in_R9;
   ulong64 local_res8;
   Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> local_70;
@@ -3469,48 +3467,48 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
   ulong64 local_40;
   AgileState local_38;
   
-  pAVar3 = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
+  pAVar2 = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
             &this->field_0x8;
   if (*(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-       &this->field_0x10 == pAVar3) {
-    pAVar3 = _Emplace_reallocate<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___&>
+       &this->field_0x10 == pAVar2) {
+    pAVar2 = _Emplace_reallocate<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___&>
                        (this,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                              *)param_2,in_R9);
-    (param_1._Ptr)->_object = (IDownloadableContentPackage *)pAVar3;
+                              *)<_Val_0>,in_R9);
+    (_Where._Ptr)->_object = (IDownloadableContentPackage *)pAVar2;
   }
-  else if ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)param_2
-           == pAVar3) {
+  else if ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)<_Val_0>
+           == pAVar2) {
     Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
-    Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(pAVar3,*in_R9);
+    Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(pAVar2,*in_R9);
     *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 0x20;
-    (param_1._Ptr)->_object = (IDownloadableContentPackage *)param_2;
+    (_Where._Ptr)->_object = (IDownloadableContentPackage *)<_Val_0>;
   }
   else {
     Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
     Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(&local_70,*in_R9);
-    pAVar5 = pAVar3 + -1;
-    pAVar3->_object = (IDownloadableContentPackage *)0x0;
-    (pAVar3->_contextCallback).ptr_ = (IUnknown *)0x0;
-    pAVar3->_contextToken = 0;
-    pAVar3->_agileState = Unknown;
+    object = pAVar2 + -1;
+    pAVar2->_object = (IDownloadableContentPackage *)0x0;
+    (pAVar2->_contextCallback).ptr_ = (IUnknown *)0x0;
+    pAVar2->_contextToken = 0;
+    pAVar2->_agileState = Unknown;
     Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Swap
-              (pAVar3,pAVar5);
+              (pAVar2,object);
     *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 0x20;
-    if ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)param_2 !=
-        pAVar5) {
-      lVar4 = (longlong)pAVar3 - (longlong)pAVar5;
+    if ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)<_Val_0> !=
+        object) {
+      lVar3 = (longlong)pAVar2 - (longlong)object;
       do {
-        pAVar5 = pAVar5 + -1;
+        object = object + -1;
         local_50 = (undefined1  [16])0x0;
         local_40 = 0;
         local_38 = Unknown;
         Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
         Swap((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
-             local_50,pAVar5);
+             local_50,object);
         Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
         Swap((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
              local_50,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                       *)(lVar4 + (longlong)pAVar5));
+                       *)(lVar3 + (longlong)object));
         Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
         Release((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
                 local_50);
@@ -3520,8 +3518,8 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
         if ((IDownloadableContentPackage *)local_50._0_8_ != (IDownloadableContentPackage *)0x0) {
           (**(code **)((longlong)*(IDownloadableContentPackage *)local_50._0_8_ + 0x10))();
         }
-      } while (pAVar5 != (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                          *)param_2);
+      } while (object != (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
+                          *)<_Val_0>);
     }
     local_50 = (undefined1  [16])0x0;
     local_40 = 0;
@@ -3531,15 +3529,15 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
                local_50,&local_70);
     Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
     operator=((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
-              param_2,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                       *)local_50);
+              <_Val_0>,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
+                        *)local_50);
     This = local_70._object;
     if (local_70._object != (IDownloadableContentPackage *)0x0) {
       local_70._object = (IDownloadableContentPackage *)0x0;
-      HVar2 = CoGetContextToken(&local_res8);
-      if (HVar2 < 0) {
+      __hrArg = CoGetContextToken(&local_res8);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(HVar2);
+        __abi_WinRTraiseException(__hrArg);
       }
       if (((local_70._contextToken == 0) || (local_70._contextCallback.ptr_ == (IUnknown *)0x0)) ||
          (local_70._contextToken == local_res8)) {
@@ -3565,10 +3563,10 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
     if (local_70._object != (IDownloadableContentPackage *)0x0) {
       (*(*(IUnknownVtbl **)local_70._object)->Release)((IUnknown *)local_70._object);
     }
-    (param_1._Ptr)->_object = (IDownloadableContentPackage *)param_2;
+    (_Where._Ptr)->_object = (IDownloadableContentPackage *)<_Val_0>;
   }
   return (_Vector_iterator<std::_Vector_val<std::_Simple_types<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
-          )param_1._Ptr;
+          )_Where._Ptr;
 }
 
 
@@ -3579,24 +3577,24 @@ std::
 allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>
 ::deallocate(allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
              *this,Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar1;
-  ulong64 uVar2;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x20;
-  pAVar1 = param_1;
-  if (0xfff < uVar2) {
-    pAVar1 = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
-              &param_1[-1]._agileState;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pAVar1))) {
+  size = _Count * 0x20;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
+           &_Ptr[-1]._agileState;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pAVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -3607,37 +3605,37 @@ Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> * 
 std::
 allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>
 ::allocate(allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
-           *this,ulong64 param_1)
+           *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *pAVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 << 5;
-  if (param_1 < 0x800000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        pAVar3 = ::operator_new(uVar1);
-        return pAVar3;
+  size = _Count << 5;
+  if (_Count < 0x800000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        pAVar2 = ::operator_new(size);
+        return pAVar2;
       }
       return (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    pAVar3 = (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
-             ((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&pAVar3[-1]._agileState = pvVar2;
-    return pAVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    pAVar2 = (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
+             ((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&pAVar2[-1]._agileState = pvVar1;
+    return pAVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -3694,9 +3692,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>,std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
           (shared_ptr<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
-           *param_1,
+           *__formal,
           vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -3709,9 +3707,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>,std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
           (shared_ptr<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
-           *param_1,
-          vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-          *param_2)
+           *_This,vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -3720,13 +3717,13 @@ _Enable_shared_from_this<std::vector<Platform::Agile<Windows::Xbox::Management::
 
 // 141859AB0  Content_CheckIfFileExists  (universal/dlc.cpp:1050)
 
-bool __cdecl Content_CheckIfFileExists(char *param_1,int param_2)
+bool __cdecl Content_CheckIfFileExists(char *driveName,int index)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *name;
   
-  if (10 < (uint)param_2) {
+  if (10 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x358,
                        ASSERT_TYPE_ASSERT,
@@ -3734,8 +3731,8 @@ bool __cdecl Content_CheckIfFileExists(char *param_1,int param_2)
                        "index doesn\'t index Content_GetGameContentPackCount()\n\t%i not in [0, %i)"
                       );
   }
-  pcVar2 = va("%s\\%s.id");
-  bVar1 = Sys_FileExists(pcVar2);
+  name = va("%s\\%s.id");
+  bVar1 = Sys_FileExists(name);
   return bVar1;
 }
 
@@ -3745,7 +3742,7 @@ bool __cdecl Content_CheckIfFileExists(char *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Content_BuildFileList(char *param_1,char *param_2,int param_3)
+int __cdecl Content_BuildFileList(char *basePath,char *subPath,int contentPack)
 
 {
   AddDLCHashResult AVar1;
@@ -3761,14 +3758,14 @@ int __cdecl Content_BuildFileList(char *param_1,char *param_2,int param_3)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  if (param_1 == (char *)0x0) {
+  if (basePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x452,
                        ASSERT_TYPE_ASSERT,"(basePath)","%s");
   }
-  if (param_3 != 1) {
+  if (contentPack != 1) {
     iVar4 = 0;
-    if (param_2 == (char *)0x0) {
+    if (subPath == (char *)0x0) {
       Com_sprintf(local_348,0x100,"%s\\*");
     }
     else {
@@ -3789,20 +3786,20 @@ int __cdecl Content_BuildFileList(char *param_1,char *param_2,int param_3)
                ((pcVar3 = I_stristr(local_488.cFileName,"EndChunkFile.txt"), pcVar3 == (char *)0x0
                 && (pcVar3 = I_stristr(local_488.cFileName,".bin"), pcVar3 == (char *)0x0)))))) {
           Content_TrimFileNameForHash(local_488.cFileName,local_248,0x100);
-          if (param_2 == (char *)0x0) {
+          if (subPath == (char *)0x0) {
             Com_sprintf(local_348,0x100,"%s");
           }
           else {
             Com_sprintf(local_348,0x100,"%s\\%s");
           }
           Content_SanitizeHashFilePath(local_348,0x100);
-          if (param_2 == (char *)0x0) {
+          if (subPath == (char *)0x0) {
             Com_sprintf(local_148,0x100,"%s");
           }
           else {
             Com_sprintf(local_148,0x100,"%s\\%s");
           }
-          AVar1 = Content_AddFileHash(local_348,local_148,param_3);
+          AVar1 = Content_AddFileHash(local_348,local_148,contentPack);
           if (AVar1 != DLC_HASH_ERROR_FULL) {
             if (AVar1 == DLC_HASH_ADDED) {
               iVar4 = iVar4 + 1;
@@ -3832,24 +3829,24 @@ int __cdecl Content_BuildFileList(char *param_1,char *param_2,int param_3)
 void __cdecl
 std::
 _Destroy_range<std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-          (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *param_1,
-          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *param_2,
+          (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_First,
+          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_Last,
           allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
-          *param_3)
+          *_Al)
 
 {
   IUnknown *pIVar1;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
+  for (; _First != _Last; _First = _First + 1) {
     Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Release
-              (param_1);
-    pIVar1 = (param_1->_contextCallback).ptr_;
+              (_First);
+    pIVar1 = (_First->_contextCallback).ptr_;
     if (pIVar1 != (IUnknown *)0x0) {
-      (param_1->_contextCallback).ptr_ = (IUnknown *)0x0;
+      (_First->_contextCallback).ptr_ = (IUnknown *)0x0;
       (**(code **)((longlong)*pIVar1 + 0x10))();
     }
-    if (param_1->_object != (IDownloadableContentPackage *)0x0) {
-      (**(code **)((longlong)*param_1->_object + 0x10))();
+    if (_First->_object != (IDownloadableContentPackage *)0x0) {
+      (**(code **)((longlong)*_First->_object + 0x10))();
     }
   }
   return;
@@ -3921,36 +3918,36 @@ void __cdecl Content_CheckOngoingSessionTasks(void)
 bool __cdecl Content_IsSPAvailable(void)
 
 {
-  int iVar1;
-  bool bVar2;
-  int *piVar3;
-  ContentPackList *pCVar4;
-  longlong lVar5;
-  int iVar6;
+  int contentPack;
+  bool bVar1;
+  int *piVar2;
+  ContentPackList *pCVar3;
+  longlong lVar4;
+  int iVar5;
   
   if ((checkReleaseDLC->current).enabled == false) {
     return true;
   }
-  pCVar4 = contentPacks;
-  iVar6 = 0;
-  lVar5 = 0x40;
+  pCVar3 = contentPacks;
+  iVar5 = 0;
+  lVar4 = 0x40;
   do {
-    iVar1 = pCVar4->contentPack;
-    piVar3 = s_contentSpDLCPacks;
+    contentPack = pCVar3->contentPack;
+    piVar2 = s_contentSpDLCPacks;
     do {
-      if ((*piVar3 == iVar1) && (iVar1 != 1)) {
-        bVar2 = Content_DoWeHaveContentPack(iVar1);
-        if (bVar2) {
-          iVar6 = iVar6 + 1;
+      if ((*piVar2 == contentPack) && (contentPack != 1)) {
+        bVar1 = Content_DoWeHaveContentPack(contentPack);
+        if (bVar1) {
+          iVar5 = iVar5 + 1;
         }
         break;
       }
-      piVar3 = piVar3 + 1;
-    } while ((longlong)piVar3 < 0x14416e334);
-    pCVar4 = pCVar4 + 1;
-    lVar5 = lVar5 + -1;
-    if (lVar5 == 0) {
-      return iVar6 == 3;
+      piVar2 = piVar2 + 1;
+    } while ((longlong)piVar2 < 0x14416e334);
+    pCVar3 = pCVar3 + 1;
+    lVar4 = lVar4 + -1;
+    if (lVar4 == 0) {
+      return iVar5 == 3;
     }
   } while( true );
 }
@@ -3963,36 +3960,36 @@ bool __cdecl Content_IsSPAvailable(void)
 bool __cdecl Content_IsMPAvailable(void)
 
 {
-  int iVar1;
-  bool bVar2;
-  int *piVar3;
-  ContentPackList *pCVar4;
-  longlong lVar5;
-  int iVar6;
+  int contentPack;
+  bool bVar1;
+  int *piVar2;
+  ContentPackList *pCVar3;
+  longlong lVar4;
+  int iVar5;
   
   if ((checkReleaseDLC->current).enabled == false) {
     return true;
   }
-  pCVar4 = contentPacks;
-  iVar6 = 0;
-  lVar5 = 0x40;
+  pCVar3 = contentPacks;
+  iVar5 = 0;
+  lVar4 = 0x40;
   do {
-    iVar1 = pCVar4->contentPack;
-    piVar3 = s_contentMpDLCPacks;
+    contentPack = pCVar3->contentPack;
+    piVar2 = s_contentMpDLCPacks;
     do {
-      if ((*piVar3 == iVar1) && (iVar1 != 1)) {
-        bVar2 = Content_DoWeHaveContentPack(iVar1);
-        if (bVar2) {
-          iVar6 = iVar6 + 1;
+      if ((*piVar2 == contentPack) && (contentPack != 1)) {
+        bVar1 = Content_DoWeHaveContentPack(contentPack);
+        if (bVar1) {
+          iVar5 = iVar5 + 1;
         }
         break;
       }
-      piVar3 = piVar3 + 1;
-    } while ((longlong)piVar3 < 0x14416e348);
-    pCVar4 = pCVar4 + 1;
-    lVar5 = lVar5 + -1;
-    if (lVar5 == 0) {
-      return iVar6 == 4;
+      piVar2 = piVar2 + 1;
+    } while ((longlong)piVar2 < 0x14416e348);
+    pCVar3 = pCVar3 + 1;
+    lVar4 = lVar4 + -1;
+    if (lVar4 == 0) {
+      return iVar5 == 4;
     }
   } while( true );
 }
@@ -4005,36 +4002,36 @@ bool __cdecl Content_IsMPAvailable(void)
 bool __cdecl Content_IsCPAvailable(void)
 
 {
-  int iVar1;
-  bool bVar2;
-  int *piVar3;
-  ContentPackList *pCVar4;
-  longlong lVar5;
-  int iVar6;
+  int contentPack;
+  bool bVar1;
+  int *piVar2;
+  ContentPackList *pCVar3;
+  longlong lVar4;
+  int iVar5;
   
   if ((checkReleaseDLC->current).enabled == false) {
     return true;
   }
-  pCVar4 = contentPacks;
-  iVar6 = 0;
-  lVar5 = 0x40;
+  pCVar3 = contentPacks;
+  iVar5 = 0;
+  lVar4 = 0x40;
   do {
-    iVar1 = pCVar4->contentPack;
-    piVar3 = s_contentCpDLCPacks;
+    contentPack = pCVar3->contentPack;
+    piVar2 = s_contentCpDLCPacks;
     do {
-      if ((*piVar3 == iVar1) && (iVar1 != 1)) {
-        bVar2 = Content_DoWeHaveContentPack(iVar1);
-        if (bVar2) {
-          iVar6 = iVar6 + 1;
+      if ((*piVar2 == contentPack) && (contentPack != 1)) {
+        bVar1 = Content_DoWeHaveContentPack(contentPack);
+        if (bVar1) {
+          iVar5 = iVar5 + 1;
         }
         break;
       }
-      piVar3 = piVar3 + 1;
-    } while ((longlong)piVar3 < 0x14416e354);
-    pCVar4 = pCVar4 + 1;
-    lVar5 = lVar5 + -1;
-    if (lVar5 == 0) {
-      return iVar6 == 3;
+      piVar2 = piVar2 + 1;
+    } while ((longlong)piVar2 < 0x14416e354);
+    pCVar3 = pCVar3 + 1;
+    lVar4 = lVar4 + -1;
+    if (lVar4 == 0) {
+      return iVar5 == 3;
     }
   } while( true );
 }
@@ -4047,36 +4044,36 @@ bool __cdecl Content_IsCPAvailable(void)
 bool __cdecl Content_IsBRAvailable(void)
 
 {
-  int iVar1;
-  bool bVar2;
-  int *piVar3;
-  ContentPackList *pCVar4;
-  longlong lVar5;
-  int iVar6;
+  int contentPack;
+  bool bVar1;
+  int *piVar2;
+  ContentPackList *pCVar3;
+  longlong lVar4;
+  int iVar5;
   
   if ((checkReleaseDLC->current).enabled == false) {
     return true;
   }
-  pCVar4 = contentPacks;
-  iVar6 = 0;
-  lVar5 = 0x40;
+  pCVar3 = contentPacks;
+  iVar5 = 0;
+  lVar4 = 0x40;
   do {
-    iVar1 = pCVar4->contentPack;
-    piVar3 = s_contentBrDLCPacks;
+    contentPack = pCVar3->contentPack;
+    piVar2 = s_contentBrDLCPacks;
     do {
-      if ((*piVar3 == iVar1) && (iVar1 != 1)) {
-        bVar2 = Content_DoWeHaveContentPack(iVar1);
-        if (bVar2) {
-          iVar6 = iVar6 + 1;
+      if ((*piVar2 == contentPack) && (contentPack != 1)) {
+        bVar1 = Content_DoWeHaveContentPack(contentPack);
+        if (bVar1) {
+          iVar5 = iVar5 + 1;
         }
         break;
       }
-      piVar3 = piVar3 + 1;
-    } while ((longlong)piVar3 < 0x14416e338);
-    pCVar4 = pCVar4 + 1;
-    lVar5 = lVar5 + -1;
-    if (lVar5 == 0) {
-      return iVar6 == 1;
+      piVar2 = piVar2 + 1;
+    } while ((longlong)piVar2 < 0x14416e338);
+    pCVar3 = pCVar3 + 1;
+    lVar4 = lVar4 + -1;
+    if (lVar4 == 0) {
+      return iVar5 == 1;
     }
   } while( true );
 }
@@ -4091,34 +4088,34 @@ _Ref_count_obj<std::vector<Platform::Agile<Windows::Xbox::Management::Deployment
            *this)
 
 {
-  _Align_type<double,24> *p_Var1;
-  void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  _Align_type<double,24> *_Al;
+  void *pvVar1;
+  void *ptr;
+  ulong64 size;
   
-  p_Var1 = &this->_Storage;
-  if ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)p_Var1->_Val
-      != (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)0x0) {
+  _Al = &this->_Storage;
+  if ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)_Al->_Val !=
+      (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)0x0) {
     _Destroy_range<std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
               ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
-               p_Var1->_Val,
+               _Al->_Val,
                *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
                 ((longlong)&this->_Storage + 8),
                (allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
-                *)p_Var1->_Pad);
-    pvVar2 = *(void **)p_Var1;
-    uVar4 = *(longlong *)((longlong)&this->_Storage + 0x10) - (longlong)pvVar2 & 0xffffffffffffffe0;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      uVar4 = uVar4 + 0x27;
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+                *)_Al->_Pad);
+    pvVar1 = *(void **)_Al;
+    size = *(longlong *)((longlong)&this->_Storage + 0x10) - (longlong)pvVar1 & 0xffffffffffffffe0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
-    p_Var1->_Val = 0.0;
+    ::operator_delete(ptr,size);
+    _Al->_Val = 0.0;
     *(undefined8 *)((longlong)&this->_Storage + 8) = 0;
     *(undefined8 *)((longlong)&this->_Storage + 0x10) = 0;
   }
@@ -4153,33 +4150,32 @@ std::
 vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>_>_>
 ::_Ucopy<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___*>
           (vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-           *this,IDownloadableContentPackage **param_1,IDownloadableContentPackage **param_2,
-          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *param_3)
+           *this,IDownloadableContentPackage **_First,IDownloadableContentPackage **_Last,
+          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_Dest)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
   uVar2 = 0;
-  uVar1 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar1 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar1 = uVar2;
   }
   if (uVar1 != 0) {
     do {
       Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
-      Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                (param_3,*param_1);
-      param_3 = param_3 + 1;
-      param_1 = param_1 + 1;
+      Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(_Dest,*_First);
+      _Dest = _Dest + 1;
+      _First = _First + 1;
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar1);
   }
   _Destroy_range<std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-            (param_3,param_3,
+            (_Dest,_Dest,
              (allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>
               *)this);
-  return param_3;
+  return _Dest;
 }
 
 
@@ -4202,7 +4198,7 @@ ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackag
 Platform::ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
 ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
           (ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-           *this,IDownloadableContentPackage **param_1,uint param_2,bool param_3)
+           *this,IDownloadableContentPackage **__dataArg,uint __sizeArg,bool __needsInitArg)
 
 {
   code *pcVar1;
@@ -4249,19 +4245,19 @@ ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackag
   *(undefined ***)(this->__data + 0x78) =
        &Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___ptr64,1>::
         _vftable__for__Platform__Object_s__Platform__Details__IWeakReferenceSource__;
-  if (param_3) {
-    if (0x1fffffff < param_2) {
+  if (__needsInitArg) {
+    if (0x1fffffff < __sizeArg) {
       __abi_WinRTraiseInvalidArgumentException();
       pcVar1 = (code *)swi(3);
       pAVar2 = (ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
                 *)(*pcVar1)();
       return pAVar2;
     }
-    memset(param_1,0,(ulonglong)param_2 << 3);
+    memset(__dataArg,0,(ulonglong)__sizeArg << 3);
   }
   if ((*(int *)(this->__data + 0x48) == 0) && (*(longlong *)(this->__data + 0x50) == 0)) {
-    *(uint *)(this->__data + 0x48) = param_2;
-    *(IDownloadableContentPackage ***)(this->__data + 0x50) = param_1;
+    *(uint *)(this->__data + 0x48) = __sizeArg;
+    *(IDownloadableContentPackage ***)(this->__data + 0x50) = __dataArg;
     this->__data[0x4c] = '\x01';
     return this;
   }
@@ -4280,7 +4276,7 @@ WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackag
 Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
 WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
           (WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-           *this,IDownloadableContentPackage **param_1,uint param_2)
+           *this,IDownloadableContentPackage **__dataArg,uint __sizeArg)
 
 {
   IDownloadableContentPackage **ppIVar1;
@@ -4314,10 +4310,10 @@ WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackag
   this->__size = 0;
   this->__fastpassflag = false;
   this->__data = (IDownloadableContentPackage **)0x0;
-  if (param_2 != 0) {
-    ppIVar1 = AllocateAndCopyElements(param_1,param_2);
+  if (__sizeArg != 0) {
+    ppIVar1 = AllocateAndCopyElements(__dataArg,__sizeArg);
     this->__data = ppIVar1;
-    this->__size = param_2;
+    this->__size = __sizeArg;
   }
   return this;
 }
@@ -4361,13 +4357,13 @@ Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableCon
 // 14185CE70  Content_GetProgress  (universal/dlc.cpp:2231)
 // global knownContentPackCount 14f920bb4 HighGlobal int (4)
 
-ContentProgressState __cdecl Content_GetProgress(int param_1,double *param_2)
+ContentProgressState __cdecl Content_GetProgress(int pack,double *progress)
 
 {
   int *piVar1;
   int iVar2;
   
-  if (param_2 == (double *)0x0) {
+  if (progress == (double *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x8b8,
                        ASSERT_TYPE_ASSERT,"(progress)","%s");
@@ -4376,8 +4372,8 @@ ContentProgressState __cdecl Content_GetProgress(int param_1,double *param_2)
   if (0 < knownContentPackCount) {
     piVar1 = &knownContentPackData[0].contentPack;
     do {
-      if (*piVar1 == param_1) {
-        *param_2 = 1.0;
+      if (*piVar1 == pack) {
+        *progress = 1.0;
         return eCONTENT_PROGRESS_STATE_INSTALLED;
       }
       iVar2 = iVar2 + 1;
@@ -4428,7 +4424,7 @@ int * __cdecl Content_GetCpDLCPacks(void)
 
 IDownloadableContentPackage ** __cdecl
 Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
-AllocateAndCopyElements(IDownloadableContentPackage **param_1,uint param_2)
+AllocateAndCopyElements(IDownloadableContentPackage **__srcArg,uint __countArg)
 
 {
   IDownloadableContentPackage *pIVar1;
@@ -4438,12 +4434,12 @@ AllocateAndCopyElements(IDownloadableContentPackage **param_1,uint param_2)
   IDownloadableContentPackage **ppIVar5;
   ulonglong uVar6;
   
-  uVar6 = (ulonglong)param_2;
-  if (param_2 == 0) {
+  uVar6 = (ulonglong)__countArg;
+  if (__countArg == 0) {
     ppIVar3 = (IDownloadableContentPackage **)0x0;
   }
   else {
-    if (0x1fffffff < param_2) {
+    if (0x1fffffff < __countArg) {
       __abi_WinRTraiseInvalidCastException();
       pcVar2 = (code *)swi(3);
       ppIVar3 = (IDownloadableContentPackage **)(*pcVar2)();
@@ -4457,11 +4453,11 @@ AllocateAndCopyElements(IDownloadableContentPackage **param_1,uint param_2)
       return ppIVar3;
     }
     memset(ppIVar3,0,uVar6 * 8);
-    if (param_2 != 0) {
+    if (__countArg != 0) {
       ppIVar5 = ppIVar3;
       do {
         pIVar1 = *(IDownloadableContentPackage **)
-                  (((longlong)param_1 - (longlong)ppIVar3) + (longlong)ppIVar5);
+                  (((longlong)__srcArg - (longlong)ppIVar3) + (longlong)ppIVar5);
         pIVar4 = *ppIVar5;
         if (pIVar1 != pIVar4) {
           if (pIVar1 != (IDownloadableContentPackage *)0x0) {
@@ -4510,117 +4506,117 @@ void __cdecl Content_InitDownloadableContentPackageManager(void)
 
 {
   IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-  *pTVar3;
-  DownloadableContentPackageInstallCompletedEventHandler *pDVar4;
+  *pTVar2;
+  DownloadableContentPackageInstallCompletedEventHandler *pDVar3;
   TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-  *pTVar5;
-  IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *pIVar6;
+  *pTVar4;
+  IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *pIVar5;
   TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
   *local_res8;
   DownloadableContentPackageInstallCompletedEventHandler *local_res10;
   
-  pIVar6 = (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0;
+  pIVar5 = (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0;
   if (sDLCPM == (DownloadableContentPackageManager *)0x0) {
     local_res8 = (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
                   *)0x0;
-    pTVar3 = (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
+    pTVar2 = (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
               *)Windows::Xbox::Management::Deployment::DownloadableContentPackageManager::
                 DownloadableContentPackageManager((DownloadableContentPackageManager *)0x0);
-    pTVar5 = (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
+    pTVar4 = (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
               *)sDLCPM;
-    local_res8 = pTVar3;
-    if (pTVar3 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
+    local_res8 = pTVar2;
+    if (pTVar2 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
                    *)sDLCPM) {
-      if (pTVar3 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
+      if (pTVar2 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
                      *)0x0) {
-        (**(code **)(pTVar3->_padding_ + 8))(pTVar3);
+        (**(code **)(pTVar2->_padding_ + 8))(pTVar2);
       }
-      pTVar5 = pTVar3;
+      pTVar4 = pTVar2;
       if (sDLCPM != (DownloadableContentPackageManager *)0x0) {
         (**(code **)(*(longlong *)sDLCPM + 0x10))();
       }
     }
-    sDLCPM = (DownloadableContentPackageManager *)pTVar5;
-    if (pTVar3 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
+    sDLCPM = (DownloadableContentPackageManager *)pTVar4;
+    if (pTVar2 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
                    *)0x0) {
-      (**(code **)(pTVar3->_padding_ + 0x10))(pTVar3);
+      (**(code **)(pTVar2->_padding_ + 0x10))(pTVar2);
     }
     local_res10 = Platform::Details::Heap::Allocate(0x18,0x130);
-    pDVar4 = Windows::Xbox::Management::Deployment::
+    pDVar3 = Windows::Xbox::Management::Deployment::
              DownloadableContentPackageInstallCompletedEventHandler::
              DownloadableContentPackageInstallCompletedEventHandler<<lambda_a7b512f9dc5897689313a4187a6077a2>_>
                        (local_res10,(<lambda_a7b512f9dc5897689313a4187a6077a2>)0x0,Any,false);
     local_res8 = (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
                   *)0x0;
-    local_res10 = pDVar4;
-    iVar2 = (**(code **)(*(longlong *)sDLCPM + 0x38))(sDLCPM,pDVar4,&local_res8);
-    if (iVar2 < 0) {
+    local_res10 = pDVar3;
+    __hrArg = (**(code **)(*(longlong *)sDLCPM + 0x38))(sDLCPM,pDVar3,&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
-    if (pDVar4 != (DownloadableContentPackageInstallCompletedEventHandler *)0x0) {
-      (**(code **)(pDVar4->_padding_ + 0x10))(pDVar4);
+    if (pDVar3 != (DownloadableContentPackageInstallCompletedEventHandler *)0x0) {
+      (**(code **)(pDVar3->_padding_ + 0x10))(pDVar3);
     }
     local_res8 = Platform::Details::Heap::Allocate(0x18,0x130);
-    pTVar3 = Windows::Foundation::
+    pTVar2 = Windows::Foundation::
              TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^>
              ::
              TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__><<lambda_c7bd41fa649a370d8216e86f9c7012a9>_>
                        (local_res8,(<lambda_c7bd41fa649a370d8216e86f9c7012a9>)0x0,Any,false);
-    pTVar5 = s_licenseTerminatedEventHandler;
-    local_res8 = pTVar3;
-    if (pTVar3 != s_licenseTerminatedEventHandler) {
-      if (pTVar3 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
+    pTVar4 = s_licenseTerminatedEventHandler;
+    local_res8 = pTVar2;
+    if (pTVar2 != s_licenseTerminatedEventHandler) {
+      if (pTVar2 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
                      *)0x0) {
-        (**(code **)(pTVar3->_padding_ + 8))(pTVar3);
+        (**(code **)(pTVar2->_padding_ + 8))(pTVar2);
       }
-      pTVar5 = pTVar3;
+      pTVar4 = pTVar2;
       if (s_licenseTerminatedEventHandler !=
           (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
            *)0x0) {
         (**(code **)(s_licenseTerminatedEventHandler->_padding_ + 0x10))();
       }
     }
-    s_licenseTerminatedEventHandler = pTVar5;
-    if (pTVar3 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
+    s_licenseTerminatedEventHandler = pTVar4;
+    if (pTVar2 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
                    *)0x0) {
-      (**(code **)(pTVar3->_padding_ + 0x10))(pTVar3);
+      (**(code **)(pTVar2->_padding_ + 0x10))(pTVar2);
     }
   }
   if (s_localDlcPackageList ==
       (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0) {
     local_res8 = Platform::Details::Heap::Allocate(0x68,0x90);
-    pTVar5 = (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
+    pTVar4 = (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
               *)Platform::Collections::
                 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
                 ::
                 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>,1>
                           ((Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>,1>
                             *)local_res8);
-    if (pTVar5 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
+    if (pTVar4 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
                    *)0x0) {
-      pIVar6 = (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)
-               &pTVar5->_padding_;
+      pIVar5 = (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)
+               &pTVar4->_padding_;
     }
     pIVar1 = s_localDlcPackageList;
-    local_res8 = pTVar5;
-    if (pIVar6 != s_localDlcPackageList) {
-      if (pIVar6 != (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *
+    local_res8 = pTVar4;
+    if (pIVar5 != s_localDlcPackageList) {
+      if (pIVar5 != (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *
                     )0x0) {
-        (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
+        (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
       }
-      pIVar1 = pIVar6;
+      pIVar1 = pIVar5;
       if (s_localDlcPackageList !=
           (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0) {
         (**(code **)(*(longlong *)s_localDlcPackageList + 0x10))();
       }
     }
     s_localDlcPackageList = pIVar1;
-    if (pTVar5 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
+    if (pTVar4 != (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
                    *)0x0) {
-      (**(code **)(pTVar5->_padding_ + 0x10))(pTVar5);
+      (**(code **)(pTVar4->_padding_ + 0x10))(pTVar4);
     }
   }
   return;
@@ -4643,7 +4639,7 @@ Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> * 
 Platform::Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
 Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
           (Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this,
-          IDownloadableContentPackage **param_1,uint param_2)
+          IDownloadableContentPackage **__dataArg,uint __sizeArg)
 
 {
   void *pvVar1;
@@ -4651,7 +4647,7 @@ Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
   WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
   WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
             ((WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-              *)&this->_padding_,param_1,param_2);
+              *)&this->_padding_,__dataArg,__sizeArg);
   this->_padding_ =
        (longlong)
        &Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___ptr64,1>::
@@ -4716,7 +4712,7 @@ Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
 
 void __thiscall
 <lambda_c7bd41fa649a370d8216e86f9c7012a9>::operator()
-          (void *this,IDownloadableContentPackage *param_1,ILicenseTerminatedEventArgs *param_2)
+          (void *this,IDownloadableContentPackage *eventPackage,ILicenseTerminatedEventArgs *args)
 
 {
   bool bVar1;
@@ -4728,15 +4724,14 @@ void __thiscall
   undefined8 local_res20;
   
   local_res18 = (String *)((ulonglong)local_res18 & 0xffffffff00000000);
-  iVar2 = (**(code **)((longlong)*param_2 + 0x30))
-                    (param_2,&local_res18,param_2,in_R9,0xfffffffffffffffe);
+  iVar2 = (**(code **)((longlong)*args + 0x30))(args,&local_res18,args,in_R9,0xfffffffffffffffe);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
   Com_Printf(0x10,"DLCLicenseTerminatedEventHandler: License Terminated 0x%x\n");
   local_res18 = (String *)0x0;
-  iVar2 = (**(code **)((longlong)*param_2 + 0x38))(param_2,&local_res18);
+  iVar2 = (**(code **)((longlong)*args + 0x38))(args,&local_res18);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
@@ -4753,25 +4748,25 @@ void __thiscall
   Com_Printf(0x10,"   Name:      %S\n");
   __Platform_WindowsDeleteString(uVar4);
   pSVar3 = Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs::
-           UserXuidIfCausedBySignout::get(param_2);
+           UserXuidIfCausedBySignout::get(args);
   local_res18 = pSVar3;
   __Platform_WindowsDeleteString(pSVar3);
   if (pSVar3 != (String *)0x0) {
     pSVar3 = Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs::
-             UserXuidIfCausedBySignout::get(param_2);
+             UserXuidIfCausedBySignout::get(args);
     local_res18 = pSVar3;
     __Platform_WindowsGetStringRawBuffer(pSVar3,0);
     Com_Printf(0x10,"   Reason:    User %S signed out\n");
     __Platform_WindowsDeleteString(pSVar3);
   }
-  iVar2 = (**(code **)((longlong)*param_1 + 0x58))(param_1,&local_res18);
+  iVar2 = (**(code **)((longlong)*eventPackage + 0x58))(eventPackage,&local_res18);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
   if ((char)local_res18 != '\0') {
     local_res18 = Windows::Xbox::Management::Deployment::IDownloadableContentPackage::
-                  PackageFullName::get(param_1);
+                  PackageFullName::get(eventPackage);
     __Platform_WindowsGetStringRawBuffer(local_res18,0);
     Com_Printf(0x10,
                "DLCLicenseTerminatedEventHandler: %S is currently mounted, unmount when appropriate in game flow\n"
@@ -4822,7 +4817,7 @@ undefined * `Content_InitDownloadableContentPackageManager'::__l1::catch_9(void)
 
 // 14185DD40  Content_MountPackage  (universal/dlc.cpp:2408)
 
-bool __cdecl Content_MountPackage(IDownloadableContentPackage *param_1)
+bool __cdecl Content_MountPackage(IDownloadableContentPackage *package)
 
 {
   int iVar1;
@@ -4832,15 +4827,15 @@ bool __cdecl Content_MountPackage(IDownloadableContentPackage *param_1)
   longlong local_res10;
   undefined8 local_res18 [2];
   
-  local_res8 = (String *)param_1;
-  iVar1 = (**(code **)((longlong)*param_1 + 0x58))(param_1,&local_res10);
+  local_res8 = (String *)package;
+  iVar1 = (**(code **)((longlong)*package + 0x58))(package,&local_res10);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   if ((char)local_res10 != '\0') {
     pSVar2 = Windows::Xbox::Management::Deployment::IDownloadableContentPackage::DisplayName::get
-                       (param_1);
+                       (package);
     local_res8 = pSVar2;
     __Platform_WindowsGetStringRawBuffer(pSVar2,0);
     Com_Printf(0x10,"Content_MountPackage: package %S already mounted\n");
@@ -4848,7 +4843,7 @@ bool __cdecl Content_MountPackage(IDownloadableContentPackage *param_1)
     return false;
   }
   local_res10 = 0;
-  iVar1 = (**(code **)((longlong)*param_1 + 0x88))(param_1,&local_res10);
+  iVar1 = (**(code **)((longlong)*package + 0x88))(package,&local_res10);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
@@ -4862,13 +4857,13 @@ bool __cdecl Content_MountPackage(IDownloadableContentPackage *param_1)
   }
   __Platform_WindowsDeleteString(local_res10);
   __Platform_WindowsDeleteString(uVar3);
-  iVar1 = (**(code **)((longlong)*param_1 + 0x58))(param_1,&local_res10);
+  iVar1 = (**(code **)((longlong)*package + 0x58))(package,&local_res10);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   if ((char)local_res10 != '\0') {
-    iVar1 = (**(code **)((longlong)*param_1 + 0x58))(param_1,&local_res8);
+    iVar1 = (**(code **)((longlong)*package + 0x58))(package,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -4908,33 +4903,33 @@ undefined * `Content_MountPackage'::__l1::catch_5(undefined8 param_1,longlong pa
 Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> * __cdecl
 std::
 _Copy_unchecked<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___*,Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_*>
-          (IDownloadableContentPackage **param_1,IDownloadableContentPackage **param_2,
-          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *param_3)
+          (IDownloadableContentPackage **_First,IDownloadableContentPackage **_Last,
+          Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *_Dest)
 
 {
   IDownloadableContentPackage *This;
   ComPtr<IUnknown> CVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this;
   ulong64 local_res8;
   Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> local_40;
   
   do {
-    if (param_1 == param_2) {
-      return param_3;
+    if (_First == _Last) {
+      return _Dest;
     }
     this = Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
            Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                     (&local_40,*param_1);
+                     (&local_40,*_First);
     Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Swap
-              (this,param_3);
+              (this,_Dest);
     This = local_40._object;
     if (local_40._object != (IDownloadableContentPackage *)0x0) {
       local_40._object = (IDownloadableContentPackage *)0x0;
-      HVar2 = CoGetContextToken(&local_res8);
-      if (HVar2 < 0) {
+      __hrArg = CoGetContextToken(&local_res8);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(HVar2);
+        __abi_WinRTraiseException(__hrArg);
       }
       if (((local_40._contextToken == 0) || (local_40._contextCallback.ptr_ == (IUnknown *)0x0)) ||
          (local_40._contextToken == local_res8)) {
@@ -4960,15 +4955,15 @@ _Copy_unchecked<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
     if (local_40._object != (IDownloadableContentPackage *)0x0) {
       (*(*(IUnknownVtbl **)local_40._object)->Release)((IUnknown *)local_40._object);
     }
-    param_3 = param_3 + 1;
-    param_1 = param_1 + 1;
+    _Dest = _Dest + 1;
+    _First = _First + 1;
   } while( true );
 }
 
 
 // 14185F0A0  Content_UnmountPackage  (universal/dlc.cpp:2432)
 
-void __cdecl Content_UnmountPackage(IDownloadableContentPackage *param_1)
+void __cdecl Content_UnmountPackage(IDownloadableContentPackage *package)
 
 {
   int iVar1;
@@ -4977,20 +4972,20 @@ void __cdecl Content_UnmountPackage(IDownloadableContentPackage *param_1)
   undefined8 in_R9;
   String *local_res10;
   
-  iVar1 = (**(code **)((longlong)*param_1 + 0x58))
-                    (param_1,&local_res10,in_R8,in_R9,0xfffffffffffffffe);
+  iVar1 = (**(code **)((longlong)*package + 0x58))
+                    (package,&local_res10,in_R8,in_R9,0xfffffffffffffffe);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   if ((char)local_res10 != '\0') {
     pSVar2 = Windows::Xbox::Management::Deployment::IDownloadableContentPackage::DisplayName::get
-                       (param_1);
+                       (package);
     local_res10 = pSVar2;
     __Platform_WindowsGetStringRawBuffer(pSVar2,0);
     Com_Printf(0x10,"Content_UnmountPackage: Unmounting package %S\n");
     __Platform_WindowsDeleteString(pSVar2);
-    iVar1 = (**(code **)((longlong)*param_1 + 0x90))(param_1);
+    iVar1 = (**(code **)((longlong)*package + 0x90))(package);
     if (-1 < iVar1) {
       return;
     }
@@ -4998,7 +4993,7 @@ void __cdecl Content_UnmountPackage(IDownloadableContentPackage *param_1)
     __abi_WinRTraiseException(iVar1);
   }
   pSVar2 = Windows::Xbox::Management::Deployment::IDownloadableContentPackage::DisplayName::get
-                     (param_1);
+                     (package);
   __Platform_WindowsGetStringRawBuffer(pSVar2,0);
   Com_Printf(0x10,"Content_UnmountPackage: package %S was already unmounted\n");
   __Platform_WindowsDeleteString(pSVar2);
@@ -5040,7 +5035,7 @@ undefined8 `Content_UnmountPackage'::__l1::catch_4(undefined8 param_1,longlong p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Content_EnumerateXB3_WorkerCmd(void *param_1)
+void __cdecl Content_EnumerateXB3_WorkerCmd(void *data)
 
 {
   IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *pIVar1;
@@ -6298,14 +6293,14 @@ LAB_14185b873:
 void __thiscall
 Platform::EventSource::
 DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>,<lambda_4f9ab4ee0ede1985ac4c9afb3ddc7856>_>
-          (EventSource *this,PSRWLOCK param_1,longlong *param_3)
+          (EventSource *this,PSRWLOCK __lockArg,longlong *param_3)
 
 {
   uint uVar1;
-  int iVar2;
+  int __hrArg;
+  longlong *plVar2;
   longlong *plVar3;
-  longlong *plVar4;
-  uint uVar5;
+  uint uVar4;
   __int64 local_80;
   longlong *local_78;
   longlong *local_70;
@@ -6313,43 +6308,43 @@ DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<Windows
   EventLock local_50;
   
   local_60 = 0xfffffffffffffffe;
-  uVar5 = 0;
+  uVar4 = 0;
   local_78 = (longlong *)0x0;
   local_50.__targetsLock = (void *)0x0;
   local_50.__addRemoveLock = (void *)0x0;
-  __Platform_AcquireSRWLockShared(param_1);
-  plVar3 = Platform::Details::EventSourceGetTargetArray(this->__targets,&local_50);
-  __Platform_ReleaseSRWLockShared(param_1);
-  local_78 = plVar3;
-  if (plVar3 != (longlong *)0x0) {
-    uVar1 = Platform::Details::EventSourceGetTargetArraySize(plVar3);
-    for (; uVar5 < uVar1; uVar5 = uVar5 + 1) {
+  __Platform_AcquireSRWLockShared(__lockArg);
+  plVar2 = Platform::Details::EventSourceGetTargetArray(this->__targets,&local_50);
+  __Platform_ReleaseSRWLockShared(__lockArg);
+  local_78 = plVar2;
+  if (plVar2 != (longlong *)0x0) {
+    uVar1 = Platform::Details::EventSourceGetTargetArraySize(plVar2);
+    for (; uVar4 < uVar1; uVar4 = uVar4 + 1) {
       local_80 = 0;
       local_70 = (longlong *)0x0;
-      plVar4 = Platform::Details::EventSourceGetTargetArrayEvent
-                         (plVar3,uVar5,
+      plVar3 = Platform::Details::EventSourceGetTargetArrayEvent
+                         (plVar2,uVar4,
                           &
                           __uuidof__AV__VectorChangedEventHandler_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows__
                           ,&local_80);
-      local_70 = plVar4;
-      if ((undefined **)*plVar4 ==
+      local_70 = plVar3;
+      if ((undefined **)*plVar3 ==
           &Windows::Foundation::Collections::
            VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___ptr64>
            ::_vftable__for____abi_IUnknown__) {
-        (**(code **)(*(longlong *)plVar4[0x25] + 8))();
+        (**(code **)(*(longlong *)plVar3[0x25] + 8))();
       }
       else {
-        iVar2 = (*(code *)((undefined **)*plVar4)[3])(plVar4,*param_3,param_3[1]);
-        if (iVar2 < 0) {
+        __hrArg = (*(code *)((undefined **)*plVar3)[3])(plVar3,*param_3,param_3[1]);
+        if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar2);
+          __abi_WinRTraiseException(__hrArg);
         }
       }
-      (**(code **)(*plVar4 + 0x10))(plVar4);
+      (**(code **)(*plVar3 + 0x10))(plVar3);
     }
   }
-  if (plVar3 != (longlong *)0x0) {
-    (**(code **)(*plVar3 + 0x10))(plVar3);
+  if (plVar2 != (longlong *)0x0) {
+    (**(code **)(*plVar2 + 0x10))(plVar2);
   }
   if ((longlong *)param_3[1] != (longlong *)0x0) {
     (**(code **)(*(longlong *)param_3[1] + 0x10))();
@@ -6470,7 +6465,7 @@ undefined * `Content_EnumerateXB3_WorkerCmd'::__l1::catch_95(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl Content_IsEnumerateXB3Ready(void *param_1)
+bool __cdecl Content_IsEnumerateXB3Ready(void *userData)
 
 {
   bool bVar1;
@@ -6493,12 +6488,12 @@ bool __cdecl Content_IsEnumerateXB3Ready(void *param_1)
 /* WARNING: Removing unreachable block (ram,0x00014185a207) */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Content_EnumerateXB3(int param_1)
+void __cdecl Content_EnumerateXB3(int controllerIndex)
 
 {
   int local_res8 [2];
   
-  local_res8[0] = param_1;
+  local_res8[0] = controllerIndex;
   while (s_unmountableContentLock != 0) {
     Sys_Sleep(0);
   }
@@ -6508,7 +6503,7 @@ void __cdecl Content_EnumerateXB3(int param_1)
   Sys_AddWorkerCmd(WRKCMD_ENUMERATE_CONTENT,local_res8);
   Sys_ProcessWorkerCmdsWithTimeout(Content_IsEnumerateXB3Ready,(void *)0x0);
   s_isContentEnumerationFinished = true;
-  CL_PlayerData_SetMountedDLCBits(param_1);
+  CL_PlayerData_SetMountedDLCBits(controllerIndex);
   LOCK();
   s_unmountableContentLock = 0;
   UNLOCK();
@@ -6538,7 +6533,7 @@ void __cdecl Content_PackageInstallCompleted(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Content_UpdateEnumerateIfNeeded(int param_1)
+void __cdecl Content_UpdateEnumerateIfNeeded(int controllerIndex)
 
 {
   bool bVar1;
@@ -6547,7 +6542,7 @@ void __cdecl Content_UpdateEnumerateIfNeeded(int param_1)
   if (s_packageInstallationCompleted != false) {
     bVar1 = Com_FrontEnd_IsInFrontEnd();
     if (bVar1) {
-      Content_EnumerateXB3(param_1);
+      Content_EnumerateXB3(controllerIndex);
       s_packageInstallationCompleted = false;
       bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"dlc_install_state_change",LUI_luaVM);
       if (bVar1) {
@@ -6564,7 +6559,7 @@ void __cdecl Content_UpdateEnumerateIfNeeded(int param_1)
 
 // 14185C3D0  Content_FindContentPacks  (universal/dlc.cpp:3010)
 
-void __cdecl Content_FindContentPacks(int param_1)
+void __cdecl Content_FindContentPacks(int controllerIndex)
 
 {
   int iVar1;
@@ -6573,7 +6568,7 @@ void __cdecl Content_FindContentPacks(int param_1)
   if (iVar1 == 0) {
     R_BeginRemoteScreenUpdateWithAnimatedTexture();
   }
-  Content_EnumerateXB3(param_1);
+  Content_EnumerateXB3(controllerIndex);
   if (iVar1 == 0) {
     R_EndRemoteScreenUpdateWithAnimatedTexture();
   }
@@ -6584,7 +6579,7 @@ void __cdecl Content_FindContentPacks(int param_1)
 // 14185D770  Content_MountContent  (universal/dlc.cpp:3080)
 // global s_localDlcPackageList 14fa24bc0 HighGlobal IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^> * (8)
 
-ulong __cdecl Content_MountContent(ContentPackList *param_1,void *param_2)
+ulong __cdecl Content_MountContent(ContentPackList *contentPack,void *unused)
 
 {
   String *pSVar1;
@@ -6661,18 +6656,19 @@ LAB_14185dae9:
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar8);
       }
-      bVar3 = Content_MountPackage(param_1->package);
+      bVar3 = Content_MountPackage(contentPack->package);
       if (!bVar3) {
         return 1;
       }
       iVar8 = (**(code **)(*(longlong *)s_localDlcPackageList + 0x68))
-                        (s_localDlcPackageList,param_1->package);
+                        (s_localDlcPackageList,contentPack->package);
       if (-1 < iVar8) {
         pSVar5 = Windows::Xbox::Management::Deployment::IDownloadableContentPackage::MountPath::get
-                           (param_1->package);
+                           (contentPack->package);
         local_res18 = pSVar5;
         pWVar6 = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(pSVar5,0);
-        WideCharToMultiByte(0xfde9,0,pWVar6,-1,param_1->mountPoint,0x40,(LPCSTR)0x0,(LPBOOL)0x0);
+        WideCharToMultiByte(0xfde9,0,pWVar6,-1,contentPack->mountPoint,0x40,(LPCSTR)0x0,(LPBOOL)0x0)
+        ;
         __Platform_WindowsDeleteString(pSVar5);
         return 0;
       }
@@ -6709,7 +6705,7 @@ LAB_14185dae9:
     __Platform_WindowsDeleteString(local_70);
     local_68 = 0;
     local_58 = pSVar5;
-    iVar4 = (**(code **)((longlong)*param_1->package + 0x38))(param_1->package,&local_68);
+    iVar4 = (**(code **)((longlong)*contentPack->package + 0x38))(contentPack->package,&local_68);
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
@@ -6760,27 +6756,28 @@ LAB_14185dae9:
             (**(code **)(local_res18->_padding_ + 0x10))();
           }
           local_res20 = pSVar5;
-          pSVar7 = (String *)param_1->package;
+          pSVar7 = (String *)contentPack->package;
           if (pSVar5 != pSVar7) {
             if (pSVar5 != (String *)0x0) {
               (**(code **)(pSVar5->_padding_ + 8))(pSVar5);
-              pSVar7 = (String *)param_1->package;
+              pSVar7 = (String *)contentPack->package;
             }
             if (pSVar7 != (String *)0x0) {
               (**(code **)(pSVar7->_padding_ + 0x10))();
             }
-            param_1->package = (IDownloadableContentPackage *)pSVar5;
+            contentPack->package = (IDownloadableContentPackage *)pSVar5;
             pSVar7 = pSVar5;
           }
           if (pSVar5 != (String *)0x0) {
             (**(code **)(pSVar5->_padding_ + 0x10))(pSVar5);
-            pSVar7 = (String *)param_1->package;
+            pSVar7 = (String *)contentPack->package;
           }
           pSVar5 = Windows::Xbox::Management::Deployment::IDownloadableContentPackage::MountPath::
                    get(pSVar7);
           local_res18 = pSVar5;
           pWVar6 = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(pSVar5,0);
-          WideCharToMultiByte(0xfde9,0,pWVar6,-1,param_1->mountPoint,0x40,(LPCSTR)0x0,(LPBOOL)0x0);
+          WideCharToMultiByte(0xfde9,0,pWVar6,-1,contentPack->mountPoint,0x40,(LPCSTR)0x0,
+                              (LPBOOL)0x0);
           __Platform_WindowsDeleteString(pSVar5);
           (**(code **)(pSVar1->_padding_ + 0x10))(pSVar1);
           return 0;
@@ -6803,22 +6800,22 @@ LAB_14185dae9:
 
 // 14185EE60  Content_Unmount  (universal/dlc.cpp:3129)
 
-void __cdecl Content_Unmount(ContentPackList *param_1)
+void __cdecl Content_Unmount(ContentPackList *contentPack)
 
 {
-  if (param_1 == (ContentPackList *)0x0) {
+  if (contentPack == (ContentPackList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0xc3a,
                        ASSERT_TYPE_ASSERT,"(contentPack)","%s");
   }
   Com_Printf(0x10,"Closing content pack %s (%d)\n");
-  if (param_1->package == (IDownloadableContentPackage *)0x0) {
+  if (contentPack->package == (IDownloadableContentPackage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0xc3c,
                        ASSERT_TYPE_ASSERT,"(contentPack->package)","%s");
   }
-  Content_UnmountPackage(param_1->package);
-  param_1->mountPoint[0] = '\0';
+  Content_UnmountPackage(contentPack->package);
+  contentPack->mountPoint[0] = '\0';
   return;
 }
 
@@ -7021,20 +7018,20 @@ void __cdecl Content_Init(void)
 /* WARNING: Removing unreachable block (ram,0x00014185c924) */
 /* WARNING: Removing unreachable block (ram,0x00014185c94e) */
 
-ContentPackList * __cdecl Content_GetContentPackForFile(Sys_Folder param_1,char *param_2)
+ContentPackList * __cdecl Content_GetContentPackForFile(Sys_Folder folder,char *fileName)
 
 {
   byte *pbVar1;
   uint uVar2;
-  int iVar3;
-  bool bVar4;
-  ulong uVar5;
-  ContentPackList *pCVar6;
-  int iVar7;
-  ContentPackList *pCVar8;
-  uint uVar9;
-  ContentPackList *pCVar10;
-  ContentPackList *pCVar11;
+  int contentPack;
+  bool bVar3;
+  ulong uVar4;
+  ContentPackList *pCVar5;
+  int iVar6;
+  ContentPackList *pCVar7;
+  uint uVar8;
+  ContentPackList *contentPack_00;
+  ContentPackList *pCVar9;
   undefined1 auStackY_1f8 [32];
   byte local_198;
   byte local_197 [79];
@@ -7042,28 +7039,28 @@ ContentPackList * __cdecl Content_GetContentPackForFile(Sys_Folder param_1,char 
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  Content_TrimFileNameForHash(param_2,local_148,0x100);
-  Sys_GetDlcFolder(param_1);
+  Content_TrimFileNameForHash(fileName,local_148,0x100);
+  Sys_GetDlcFolder(folder);
   Com_sprintf((char *)&local_198,0x46,"%s%s");
   Content_SanitizeHashFilePath((char *)&local_198,0x46);
   pbVar1 = &local_198;
-  pCVar11 = (ContentPackList *)0x0;
-  uVar9 = 0;
-  pCVar8 = pCVar11;
+  pCVar9 = (ContentPackList *)0x0;
+  uVar8 = 0;
+  pCVar7 = pCVar9;
   while (local_198 != 0) {
     pbVar1 = pbVar1 + 1;
-    uVar9 = (int)pCVar8 * 0x1000193 ^ (uint)local_198;
-    pCVar8 = (ContentPackList *)(ulonglong)uVar9;
+    uVar8 = (int)pCVar7 * 0x1000193 ^ (uint)local_198;
+    pCVar7 = (ContentPackList *)(ulonglong)uVar8;
     local_198 = *pbVar1;
   }
-  uVar2 = s_dlcHashTable.buckets[uVar9 & 0xfff].headNodeIndex;
+  uVar2 = s_dlcHashTable.buckets[uVar8 & 0xfff].headNodeIndex;
 joined_r0x00014185c78c:
   if (uVar2 == 0xffffffff) {
 LAB_14185c7b9:
     Com_Printf(0x10,"\t\tFAILED TO FIND CONTENT PACK for path \'%s\' (full name \'%s\')\n");
     return (ContentPackList *)0x0;
   }
-  if (s_dlcHashNodes[uVar2].key != uVar9) {
+  if (s_dlcHashNodes[uVar2].key != uVar8) {
     uVar2 = s_dlcHashNodes[uVar2].nextNodeIndex;
     goto joined_r0x00014185c78c;
   }
@@ -7084,10 +7081,10 @@ LAB_14185c7b9:
                        "( s_hashBufferContentPack[existingHashIndex] ) > ( (1 << 0) )",
                        "%s > %s\n\t%i, %i");
   }
-  iVar3 = s_hashBufferContentPack[uVar2];
-  if (iVar3 == 1) goto LAB_14185c7b9;
-  bVar4 = Content_DoWeHaveContentPack(iVar3);
-  if (!bVar4) {
+  contentPack = s_hashBufferContentPack[uVar2];
+  if (contentPack == 1) goto LAB_14185c7b9;
+  bVar3 = Content_DoWeHaveContentPack(contentPack);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0xde4,
                        ASSERT_TYPE_ASSERT,"( Content_DoWeHaveContentPack( contentSource ) )",
@@ -7099,37 +7096,37 @@ LAB_14185c7b9:
   LOCK();
   s_unmountableContentLock = 1;
   UNLOCK();
-  pCVar6 = contentPacks;
-  pCVar8 = pCVar11;
+  pCVar5 = contentPacks;
+  pCVar7 = pCVar9;
   do {
-    iVar7 = (int)pCVar8;
-    if (pCVar6->contentPack == iVar3) {
-      pCVar10 = contentPacks + iVar7;
-      if (contentPacks[iVar7].mounted == false) {
-        uVar5 = Content_MountContent(pCVar10,(void *)0x0);
-        if (uVar5 != 0) {
+    iVar6 = (int)pCVar7;
+    if (pCVar5->contentPack == contentPack) {
+      contentPack_00 = contentPacks + iVar6;
+      if (contentPacks[iVar6].mounted == false) {
+        uVar4 = Content_MountContent(contentPack_00,(void *)0x0);
+        if (uVar4 != 0) {
           Com_PrintError(0x10,"Content_MountContentPack: Failed to mount content pack %d\n");
-          pCVar10 = pCVar11;
+          contentPack_00 = pCVar9;
         }
-        contentPacks[iVar7].mounted = uVar5 == 0;
+        contentPacks[iVar6].mounted = uVar4 == 0;
       }
       break;
     }
-    pCVar8 = (ContentPackList *)(ulonglong)(iVar7 + 1);
-    pCVar6 = pCVar6 + 1;
-    pCVar10 = pCVar11;
-  } while ((longlong)pCVar6 < 0x14f9167a0);
+    pCVar7 = (ContentPackList *)(ulonglong)(iVar6 + 1);
+    pCVar5 = pCVar5 + 1;
+    contentPack_00 = pCVar9;
+  } while ((longlong)pCVar5 < 0x14f9167a0);
   LOCK();
   s_unmountableContentLock = 0;
   UNLOCK();
-  if (pCVar10 == (ContentPackList *)0x0) {
+  if (contentPack_00 == (ContentPackList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0xdf7,
                        ASSERT_TYPE_ASSERT,"",
                        "Content_GetContentPackForFile: Failure in intended execution logic - should not reach this point. filePath \'%s\', fileName \'%s"
                       );
   }
-  uVar2 = s_dlcHashTable.buckets[uVar9 & 0xfff].headNodeIndex;
+  uVar2 = s_dlcHashTable.buckets[uVar8 & 0xfff].headNodeIndex;
   do {
     if (uVar2 == 0xffffffff) {
 LAB_14185ca6e:
@@ -7140,11 +7137,11 @@ LAB_14185ca6e:
                          "Result from Content_FindContentSourceForHash does not match Content_PackListContainsFile. filePath \'%s\', fileName \'%s"
                         );
     }
-    if (s_dlcHashNodes[uVar2].key == uVar9) {
-      if (((uVar2 != 0xffffffff) && (pCVar10->startHashIndex <= uVar2)) &&
-         (uVar2 < pCVar10->startHashIndex + pCVar10->hashCount)) {
+    if (s_dlcHashNodes[uVar2].key == uVar8) {
+      if (((uVar2 != 0xffffffff) && (contentPack_00->startHashIndex <= uVar2)) &&
+         (uVar2 < contentPack_00->startHashIndex + contentPack_00->hashCount)) {
         s_unmountableContentLock = 0;
-        return pCVar10;
+        return contentPack_00;
       }
       goto LAB_14185ca6e;
     }
@@ -7159,7 +7156,7 @@ LAB_14185ca6e:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-sysFileHandle_t __cdecl Content_CreateFile(Sys_Folder param_1,char *param_2,int param_3)
+sysFileHandle_t __cdecl Content_CreateFile(Sys_Folder folder,char *fileName,int flags)
 
 {
   ContentPackList *pCVar1;
@@ -7172,11 +7169,11 @@ sysFileHandle_t __cdecl Content_CreateFile(Sys_Folder param_1,char *param_2,int 
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
   if ((com_allowReadContentPacks != 0) &&
-     (pCVar1 = Content_GetContentPackForFile(param_1,param_2), pCVar1 != (ContentPackList *)0x0)) {
-    local_138 = Sys_GetDlcFolder(param_1);
-    local_130 = param_2;
+     (pCVar1 = Content_GetContentPackForFile(folder,fileName), pCVar1 != (ContentPackList *)0x0)) {
+    local_138 = Sys_GetDlcFolder(folder);
+    local_130 = fileName;
     Com_sprintf(local_128,0x100,"%s\\%s%s");
-    sVar2 = Sys_OpenFileReliable(local_128,param_3);
+    sVar2 = Sys_OpenFileReliable(local_128,flags);
     return (sysFileHandle_t)sVar2.handle;
   }
   return (sysFileHandle_t)-1;
@@ -7191,7 +7188,7 @@ sysFileHandle_t __cdecl Content_CreateFile(Sys_Folder param_1,char *param_2,int 
 // ptradd PTRSUB 14f90df58 40 1
 // ptradd PTRSUB 14f90df58 40 1
 
-bool __cdecl Content_DoWeHaveDLCPackByName(char *param_1)
+bool __cdecl Content_DoWeHaveDLCPackByName(char *name)
 
 {
   dvar_t *pdVar1;
@@ -7203,7 +7200,7 @@ bool __cdecl Content_DoWeHaveDLCPackByName(char *param_1)
   uint uVar7;
   ulonglong uVar8;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0xe1b,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
@@ -7217,7 +7214,7 @@ bool __cdecl Content_DoWeHaveDLCPackByName(char *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0x1c3,
                            ASSERT_TYPE_ASSERT,"(contentPackName)","%s");
       }
-      iVar2 = I_strnicmp(param_1,*ppcVar5,0x7fffffff);
+      iVar2 = I_strnicmp(name,*ppcVar5,0x7fffffff);
       if (iVar2 == 0) {
         uVar7 = gameContentPackInfo[iVar6].contentPack;
         goto LAB_141859f1a;
@@ -7276,17 +7273,17 @@ LAB_141859f1a:
 
 // 141859DD0  Content_DoWeHaveContentPackByName  (universal/dlc.cpp:3655)
 
-bool __cdecl Content_DoWeHaveContentPackByName(int param_1,char *param_2)
+bool __cdecl Content_DoWeHaveContentPackByName(int controllerIndex,char *name)
 
 {
   bool bVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dlc.cpp",0xe48,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  bVar1 = Content_DoWeHaveDLCPackByName(param_2);
+  bVar1 = Content_DoWeHaveDLCPackByName(name);
   return bVar1;
 }
 
@@ -7314,20 +7311,20 @@ bool __cdecl Content_IsEnumerationDone(void)
 // global s_isContentEnumerationFinished 14fa24bc9 HighGlobal bool (1)
 // ptradd PTRSUB 14f90df50 40 1
 
-void __cdecl Content_UpdateTrialFind(int param_1)
+void __cdecl Content_UpdateTrialFind(int controllerIndex)
 
 {
   int iVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_1;
+  uVar2 = (ulonglong)controllerIndex;
   if ((s_trialFindContent[uVar2] != false) &&
      (((disableDLC->current).enabled != false || (s_isContentEnumerationFinished)))) {
     iVar1 = R_IsInRemoteScreenUpdate();
     if (iVar1 == 0) {
       R_BeginRemoteScreenUpdateWithAnimatedTexture();
     }
-    Content_EnumerateXB3(param_1);
+    Content_EnumerateXB3(controllerIndex);
     if (iVar1 == 0) {
       R_EndRemoteScreenUpdateWithAnimatedTexture();
     }
@@ -7476,7 +7473,8 @@ DownloadableContentPackageInstallCompletedEventHandler * __thiscall
 Windows::Xbox::Management::Deployment::DownloadableContentPackageInstallCompletedEventHandler::
 DownloadableContentPackageInstallCompletedEventHandler<<lambda_a7b512f9dc5897689313a4187a6077a2>_>
           (DownloadableContentPackageInstallCompletedEventHandler *this,
-          <lambda_a7b512f9dc5897689313a4187a6077a2> param_1,CallbackContext param_2,bool param_3)
+          <lambda_a7b512f9dc5897689313a4187a6077a2> __param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -7485,7 +7483,8 @@ DownloadableContentPackageInstallCompletedEventHandler<<lambda_a7b512f9dc5897689
   this->_padding_ = (longlong)&_vftable__for____abi_IUnknown__;
   this->_padding_ = (longlong)&_vftable__for__Platform__Object__;
   this->_padding_ = (longlong)&_vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -7511,8 +7510,8 @@ TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPac
 ::
 TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__><<lambda_c7bd41fa649a370d8216e86f9c7012a9>_>
           (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-           *this,<lambda_c7bd41fa649a370d8216e86f9c7012a9> param_1,CallbackContext param_2,
-          bool param_3)
+           *this,<lambda_c7bd41fa649a370d8216e86f9c7012a9> __param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -7530,7 +7529,8 @@ TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPac
        (longlong)
        &TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___ptr64,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^___ptr64>
         ::_vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -7713,17 +7713,17 @@ void __thiscall
 Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::Append
           (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *this,
-          IDownloadableContentPackage *param_1)
+          IDownloadableContentPackage *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x68))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x68))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7759,21 +7759,21 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___pt
 
 bool __thiscall
 Windows::Xbox::Management::Deployment::IDownloadableContentPackage::CheckLicense
-          (IDownloadableContentPackage *this,bool *param_1)
+          (IDownloadableContentPackage *this,bool *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined1 local_res8 [32];
   
-  if (param_1 != (bool *)0x0) {
-    *param_1 = false;
+  if (__param0 != (bool *)0x0) {
+    *__param0 = false;
   }
-  iVar1 = (**(code **)((longlong)*this + 0x98))(this,param_1,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x98))(this,__param0,local_res8);
+  if (-1 < __hrArg) {
     return (bool)local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7785,14 +7785,14 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::C
           (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x78))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x78))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7831,16 +7831,16 @@ IIterable<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>:
 
 {
   IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *local_res8 [4];
   
   local_res8[0] =
        (IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
@@ -7852,7 +7852,7 @@ IIterable<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>:
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7926,21 +7926,21 @@ IDownloadableContentPackage * __thiscall
 Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::GetAt
           (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *this,
-          uint param_1)
+          uint __param0)
 
 {
   IDownloadableContentPackage *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   IDownloadableContentPackage *local_res8 [4];
   
   local_res8[0] = (IDownloadableContentPackage *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IDownloadableContentPackage *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -7950,7 +7950,7 @@ IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::G
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8340,10 +8340,10 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^>
 ::Invoke(TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-         *this,IDownloadableContentPackage *param_1,ILicenseTerminatedEventArgs *param_2)
+         *this,IDownloadableContentPackage *__param0,ILicenseTerminatedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___ptr64,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^___ptr64>
@@ -8353,10 +8353,10 @@ TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPac
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -8369,10 +8369,10 @@ Windows::Foundation::Collections::
 VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::
 Invoke(VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
        *this,IObservableVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-             *param_1,IVectorChangedEventArgs *param_2)
+             *__param0,IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___ptr64>
@@ -8382,10 +8382,10 @@ Invoke(VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloa
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -8398,7 +8398,7 @@ Windows::Xbox::Management::Deployment::DownloadableContentPackageInstallComplete
 Invoke(DownloadableContentPackageInstallCompletedEventHandler *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ == &_vftable__for____abi_IUnknown__) {
                     /* WARNING: Could not recover jumptable at 0x000141860121. Too many branches */
@@ -8406,10 +8406,10 @@ Invoke(DownloadableContentPackageInstallCompletedEventHandler *this)
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -8421,18 +8421,18 @@ void __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^>
 ::__abi_IDelegate::Invoke
-          (__abi_IDelegate *this,IDownloadableContentPackage *param_1,
-          ILicenseTerminatedEventArgs *param_2)
+          (__abi_IDelegate *this,IDownloadableContentPackage *__param0,
+          ILicenseTerminatedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8444,17 +8444,17 @@ VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableCo
 __abi_IDelegate::Invoke
           (__abi_IDelegate *this,
           IObservableVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-          *param_1,IVectorChangedEventArgs *param_2)
+          *__param0,IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8465,14 +8465,14 @@ Windows::Xbox::Management::Deployment::DownloadableContentPackageInstallComplete
 __abi_IDelegate::Invoke(__abi_IDelegate *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8516,15 +8516,15 @@ IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>:
           (IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *this)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined1 local_res8 [32];
   
-  iVar1 = (**(code **)((longlong)*this + 0x40))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x40))(this,local_res8);
+  if (-1 < __hrArg) {
     return (bool)local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8534,17 +8534,17 @@ void __thiscall
 Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::RemoveAt
           (IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *this,
-          uint param_1)
+          uint __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x60))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x60))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -8668,14 +8668,14 @@ Windows::Xbox::Management::Deployment::IDownloadableContentPackage::Unmount
           (IDownloadableContentPackage *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x90))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x90))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -9550,7 +9550,7 @@ long __thiscall
 Windows::Foundation::
 TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^>
 ::__abi_GetIids(TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -9570,7 +9570,7 @@ TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPac
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -9632,7 +9632,7 @@ TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPac
 
 long __thiscall
 Platform::Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::[Platform::
-Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -9674,7 +9674,7 @@ Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(4,param_1,&local_58,param_2);
+  lVar1 = __winRT::__getIids(4,__param0,&local_58,__param1);
   return lVar1;
 }
 
@@ -9855,7 +9855,7 @@ Platform::Array<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
 long __thiscall
 Platform::Collections::Details::
 IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::
-[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -9889,7 +9889,7 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -9968,7 +9968,7 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
 long __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
-::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -10002,7 +10002,7 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std:
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -10130,7 +10130,7 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___pt
 long __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
-::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -10164,7 +10164,7 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -10268,7 +10268,7 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^_
 
 long __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
-[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -10302,7 +10302,7 @@ Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableCon
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -10380,8 +10380,8 @@ WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackag
 
 long __thiscall
 Windows::Xbox::Management::Deployment::DownloadableContentPackageInstallCompletedEventHandler::
-__abi_GetIids(DownloadableContentPackageInstallCompletedEventHandler *this,ulong *param_1,
-             Guid **param_2)
+__abi_GetIids(DownloadableContentPackageInstallCompletedEventHandler *this,ulong *__param0,
+             Guid **__param1)
 
 {
   long lVar1;
@@ -10401,7 +10401,7 @@ __abi_GetIids(DownloadableContentPackageInstallCompletedEventHandler *this,ulong
   local_28.Data4[5] = 0xde;
   local_28.Data4[6] = '\x14';
   local_28.Data4[7] = 0xba;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -10455,14 +10455,14 @@ Windows::Foundation::
 TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^>
 ::__abi_GetRuntimeClassName
           (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.TypedEventHandler`2<Windows.Xbox.Management.Deployment.IDownloadableContentPackage, Windows.Xbox.Management.Deployment.ILicenseTerminatedEventArgs>"
-                     ,0xa6,param_1);
+                     ,0xa6,__param0);
   return lVar1;
 }
 
@@ -10523,14 +10523,14 @@ TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPac
 
 long __thiscall
 Platform::Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::[Platform::
-Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.IReferenceArray`1<Windows.Xbox.Management.Deployment.IDownloadableContentPackage>"
-                     ,100,param_1);
+                     ,100,__param0);
   return lVar1;
 }
 
@@ -10708,14 +10708,14 @@ Platform::Array<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
 long __thiscall
 Platform::Collections::Details::
 IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::
-[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IIterator`1<Windows.Xbox.Management.Deployment.IDownloadableContentPackage>"
-                     ,0x6a,param_1);
+                     ,0x6a,__param0);
   return lVar1;
 }
 
@@ -10791,14 +10791,14 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
 long __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
-::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IObservableVector`1<Windows.Xbox.Management.Deployment.IDownloadableContentPackage>"
-                     ,0x72,param_1);
+                     ,0x72,__param0);
   return lVar1;
 }
 
@@ -10923,14 +10923,14 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___pt
 long __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
-::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IVectorView`1<Windows.Xbox.Management.Deployment.IDownloadableContentPackage>"
-                     ,0x6c,param_1);
+                     ,0x6c,__param0);
   return lVar1;
 }
 
@@ -11031,14 +11031,14 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^_
 
 long __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
-[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Platform.?$WriteOnlyArray@PE$AAUIDownloadableContentPackage@Deployment@Management@Xbox@Windows@@$00"
-                     ,99,param_1);
+                     ,99,__param0);
   return lVar1;
 }
 
@@ -11114,14 +11114,14 @@ WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackag
 long __thiscall
 Windows::Xbox::Management::Deployment::DownloadableContentPackageInstallCompletedEventHandler::
 __abi_GetRuntimeClassName
-          (DownloadableContentPackageInstallCompletedEventHandler *this,HSTRING__ **param_1)
+          (DownloadableContentPackageInstallCompletedEventHandler *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Xbox.Management.Deployment.DownloadableContentPackageInstallCompletedEventHandler"
-                     ,0x59,param_1);
+                     ,0x59,__param0);
   return lVar1;
 }
 
@@ -11175,10 +11175,10 @@ Windows::Foundation::
 TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^>
 ::__abi_GetTrustLevel
           (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -11237,10 +11237,10 @@ TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPac
 
 long __thiscall
 Platform::Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::[Platform::
-Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -11418,10 +11418,10 @@ Platform::Array<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
 long __thiscall
 Platform::Collections::Details::
 IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::
-[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -11497,10 +11497,10 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
 long __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
-::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -11625,10 +11625,10 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___pt
 long __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
-::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -11729,10 +11729,10 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^_
 
 long __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
-[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -11808,10 +11808,10 @@ WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackag
 long __thiscall
 Windows::Xbox::Management::Deployment::DownloadableContentPackageInstallCompletedEventHandler::
 __abi_GetTrustLevel(DownloadableContentPackageInstallCompletedEventHandler *this,
-                   __abi_TrustLevel *param_1)
+                   __abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -11860,7 +11860,8 @@ __abi_GetTrustLevel_adjustor_16__
 
 long __thiscall
 ___abi_Platform___IBoxArray_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_get_Value__Q__IBoxArray_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Platform____Array_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___00_2_UE_AAAJPEAIPEAPEAPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Z
-          (void *this,uint *param_1,IDownloadableContentPackage ***param_2)
+          (void *this,uint *__abi_returnValue_length,
+          IDownloadableContentPackage ***__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11876,17 +11877,17 @@ ___abi_Platform___IBoxArray_PE_AAUIDownloadableContentPackage_Deployment_Managem
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
-  *param_2 = (IDownloadableContentPackage **)0x0;
+  *__abi_returnValue_length = 0;
+  *__abi_returnValue = (IDownloadableContentPackage **)0x0;
   plVar3 = (longlong *)(**(code **)(*(longlong *)this + 0x38))();
   if (plVar3 == (longlong *)0x0) {
-    *param_2 = (IDownloadableContentPackage **)0x0;
-    *param_1 = 0;
+    *__abi_returnValue = (IDownloadableContentPackage **)0x0;
+    *__abi_returnValue_length = 0;
   }
   else {
     if ((int)plVar3[9] == 0) {
-      *param_2 = (IDownloadableContentPackage **)0x0;
-      *param_1 = 0;
+      *__abi_returnValue = (IDownloadableContentPackage **)0x0;
+      *__abi_returnValue_length = 0;
     }
     else {
       plVar4 = plVar3;
@@ -11896,8 +11897,8 @@ ___abi_Platform___IBoxArray_PE_AAUIDownloadableContentPackage_Deployment_Managem
       }
       if (((*(char *)((longlong)plVar4 + 0x4c) == '\0') && (plVar4[0xb] != 0)) &&
          (*(int *)(plVar3[0xb] + 0xc) == 1)) {
-        *param_2 = (IDownloadableContentPackage **)plVar3[10];
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = (IDownloadableContentPackage **)plVar3[10];
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
         *(undefined4 *)(plVar3 + 9) = 0;
         *(undefined1 *)((longlong)plVar3 + 0x4c) = 0;
         plVar3[10] = 0;
@@ -11911,8 +11912,8 @@ ___abi_Platform___IBoxArray_PE_AAUIDownloadableContentPackage_Deployment_Managem
                   WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>
                   ::AllocateAndCopyElements
                             ((IDownloadableContentPackage **)plVar3[10],*(uint *)(plVar3 + 9));
-        *param_2 = ppIVar5;
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = ppIVar5;
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
       }
     }
     (**(code **)(*plVar3 + 0x10))(plVar3);
@@ -11926,7 +11927,7 @@ ___abi_Platform___IBoxArray_PE_AAUIDownloadableContentPackage_Deployment_Managem
 long __thiscall
 Platform::Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::[Platform::
 Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -11939,14 +11940,14 @@ Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____a
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -12004,7 +12005,7 @@ Platform::Collections::Details::
 IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::
 [Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -12017,14 +12018,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x50);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -12060,7 +12061,7 @@ Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -12073,14 +12074,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x68);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -12117,7 +12118,7 @@ Platform::Collections::
 VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
 ::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -12130,14 +12131,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -12173,7 +12174,7 @@ long __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
 [Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -12186,9 +12187,9 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar3 = (IWeakReference *)(**(code **)(*(longlong *)((longlong)this + 0x18) + 0x20))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -12318,7 +12319,7 @@ Windows::Foundation::
 TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^>
 ::__abi_QueryInterface
           (TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -12337,32 +12338,32 @@ TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPac
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xebf31420 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x52204f68)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x6faaeb90 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x4345ff22)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xebf31420 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x52204f68)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x6faaeb90 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x4345ff22)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c534 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c534 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -12378,7 +12379,7 @@ TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPac
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -12446,7 +12447,7 @@ Windows::Foundation::Collections::
 VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::
 __abi_QueryInterface
           (VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -12465,32 +12466,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x637ad86f &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5ec47acc)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x111179b1 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x547ea9f4)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x637ad86f &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5ec47acc)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x111179b1 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x547ea9f4)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xc051752 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4c709fbf &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == 0x4c0e0caa)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x61a7d982)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xc051752 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4c709fbf &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == 0x4c0e0caa)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x61a7d982)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -12506,7 +12507,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -12519,7 +12520,7 @@ __abi_QueryInterface
 
 long __thiscall
 Platform::Array<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::[Platform::
-Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -12555,32 +12556,32 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar31;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if ((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-        (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-        iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-       (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-       iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if ((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+        (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+        iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+       (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+       iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
       ((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xe6643326 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x587170bd)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x62bd4445 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x7ce3dcfb)))))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x587170bd)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x62bd4445 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x7ce3dcfb)))))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -12591,66 +12592,66 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    uVar2 = param_1->__a;
+    uVar2 = __param0->__a;
     if (((uVar2 != 0x4bd682dd) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40e97554)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x65829b9a ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x627ede4e)))) {
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40e97554)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x65829b9a ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x627ede4e)))) {
       if ((((uVar2 == 0x30d5a829) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x40267fa4)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x5bd7bb83)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x6156b152)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x40267fa4)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x5bd7bb83)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x6156b152)) {
         pvVar31 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x38) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0xc0 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x46000000)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0xc0 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x46000000)))) {
         pvVar31 = (void *)((longlong)this + 0x70);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xd65df9ce) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x306ae393)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == -0x4786244b &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == 0x7e8c7332)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x306ae393)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == -0x4786244b &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == 0x7e8c7332)))) {
         pvVar31 = (void *)((longlong)this + 0x20);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if ((((uVar2 == 0x1515860c) &&
-           (iVar27._0_2_ = param_1->__b, iVar27._2_2_ = param_1->__c, iVar27 == 0x350b8002)) &&
-          (iVar28._0_1_ = param_1->__d, iVar28._1_1_ = param_1->__e, iVar28._2_1_ = param_1->__f,
-          iVar28._3_1_ = param_1->__g, iVar28 == -0x1d63fd55)) &&
-         (iVar29._0_1_ = param_1->__h, iVar29._1_1_ = param_1->__i, iVar29._2_1_ = param_1->__j,
-         iVar29._3_1_ = param_1->__k, iVar29 == 0x78ce7c6)) {
+           (iVar27._0_2_ = __param0->__b, iVar27._2_2_ = __param0->__c, iVar27 == 0x350b8002)) &&
+          (iVar28._0_1_ = __param0->__d, iVar28._1_1_ = __param0->__e, iVar28._2_1_ = __param0->__f,
+          iVar28._3_1_ = __param0->__g, iVar28 == -0x1d63fd55)) &&
+         (iVar29._0_1_ = __param0->__h, iVar29._1_1_ = __param0->__i, iVar29._2_1_ = __param0->__j,
+         iVar29._3_1_ = __param0->__k, iVar29 == 0x78ce7c6)) {
         pvVar31 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -12658,21 +12659,21 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar30 == 0) {
           return 0;
         }
       }
       lVar30 = WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>
                ::[Platform::Object]::__abi_QueryInterface
-                         ((void *)((longlong)this + 0x20),param_1,param_2);
+                         ((void *)((longlong)this + 0x20),__param0,__param1);
       return lVar30;
     }
     pvVar31 = (void *)((longlong)this + 8);
     if (this == (void *)0x0) {
       pvVar31 = (void *)0x0;
     }
-    *param_2 = pvVar31;
+    *__param1 = pvVar31;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -12894,7 +12895,7 @@ Platform::Array<Windows::Xbox::Management::Deployment::IDownloadableContentPacka
 long __thiscall
 Platform::Collections::Details::
 IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::
-[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -12921,32 +12922,32 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xd9775d8f &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x55d2666f)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x79e16049 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x4c642441)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x55d2666f)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x79e16049 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x4c642441)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x50),
-         *(longlong *)((longlong)this + 0x58) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x58) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x50) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x50) + 0xc))) {
       LOCK();
@@ -12957,23 +12958,23 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
-      if ((((param_1->__a == 0x21af282e) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x3f13f5ab)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x450d2976)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x6002a1d1)) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
+      if ((((__param0->__a == 0x21af282e) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x3f13f5ab)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x450d2976)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x6002a1d1)) {
         pvVar22 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -12981,7 +12982,7 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
         if (*(longlong *)((longlong)this + 0x58) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -12992,7 +12993,7 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -13092,7 +13093,7 @@ IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableConten
 long __thiscall
 Platform::Collections::
 Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
-::[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -13125,32 +13126,32 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std:
   void *pvVar28;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x64b6fece &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5f17f6c1)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == 0x42fb3e96 &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == -0x60e199bb)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5f17f6c1)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == 0x42fb3e96 &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == -0x60e199bb)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x68),
-        *(longlong *)((longlong)this + 0x70) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x70) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x68) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x68) + 0xc))) {
       LOCK();
@@ -13161,51 +13162,52 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std:
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0x92939d28) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x53071c23)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x6bc8182)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x6c2efb2a)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x53071c23)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x6bc8182)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x6c2efb2a)) {
         pvVar28 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x356e4a78) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x51c247de)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == -0x4ed78554 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == -0x1b2dda9)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x51c247de)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == -0x4ed78554 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == -0x1b2dda9)))) {
         pvVar28 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xd81d9ced) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x3f784ade)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == 0x5a4964bf &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == -0x64ecab51)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x3f784ade)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == 0x5a4964bf &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == -0x64ecab51)))) {
         pvVar28 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -13213,7 +13215,7 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std:
         if (*(longlong *)((longlong)this + 0x70) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar27 == 0) {
           return 0;
         }
@@ -13224,7 +13226,7 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std:
     if (this == (void *)0x0) {
       pvVar28 = (void *)0x0;
     }
-    *param_2 = pvVar28;
+    *__param1 = pvVar28;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -13374,7 +13376,7 @@ Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^___pt
 long __thiscall
 Platform::Collections::
 VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
-::[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -13404,32 +13406,32 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,
   void *pvVar25;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0xa4bc9ce8 &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5781d7a3)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == 0x72d2b48d &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == 0x72a85707)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5781d7a3)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == 0x72d2b48d &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == 0x72a85707)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -13440,37 +13442,38 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0x356e4a78) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x51c247de)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x4ed78554)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x1b2dda9)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x51c247de)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x4ed78554)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x1b2dda9)) {
         pvVar25 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x894f49d0) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x33e4e73d)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0x3bccebb4 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == -0x21cc9f36)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x33e4e73d)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0x3bccebb4 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == -0x21cc9f36)))) {
         pvVar25 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -13478,7 +13481,7 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar24 == 0) {
           return 0;
         }
@@ -13489,7 +13492,7 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,
     if (this == (void *)0x0) {
       pvVar25 = (void *)0x0;
     }
-    *param_2 = pvVar25;
+    *__param1 = pvVar25;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -13615,7 +13618,7 @@ VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^_
 
 long __thiscall
 Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
-[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -13642,32 +13645,32 @@ Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableCon
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xd65df9ce &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x306ae393)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x4786244b &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x7e8c7332)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x306ae393)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x4786244b &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x7e8c7332)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-         *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -13678,23 +13681,23 @@ Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableCon
     }
   }
   else {
-    if (((param_1->__a != 0x30d5a829) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40267fa4)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x5bd7bb83 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != -0x6156b152)))) {
-      if ((((param_1->__a == 0x38) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0xc0)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x46000000)) {
+    if (((__param0->__a != 0x30d5a829) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40267fa4)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x5bd7bb83 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != -0x6156b152)))) {
+      if ((((__param0->__a == 0x38) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0xc0)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x46000000)) {
         pvVar22 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -13702,7 +13705,7 @@ Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableCon
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -13713,7 +13716,7 @@ Platform::WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableCon
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -13813,8 +13816,8 @@ WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackag
 long __thiscall
 Windows::Xbox::Management::Deployment::DownloadableContentPackageInstallCompletedEventHandler::
 __abi_QueryInterface
-          (DownloadableContentPackageInstallCompletedEventHandler *this,Guid *param_1,void **param_2
-          )
+          (DownloadableContentPackageInstallCompletedEventHandler *this,Guid *__param0,
+          void **__param1)
 
 {
   long *plVar1;
@@ -13833,32 +13836,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x3b180d59 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x4a712ea3)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x13e85995 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x45eb219e)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x3b180d59 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x4a712ea3)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x13e85995 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x45eb219e)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x3b180d59 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4a712ea3 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == 0x13e85995)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x45eb219e)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x3b180d59 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4a712ea3 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == 0x13e85995)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x45eb219e)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -13874,7 +13877,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -15055,10 +15058,10 @@ __abi_Release_adjustor_16__(DownloadableContentPackageInstallCompletedEventHandl
 
 long __thiscall
 ___abi_Windows_Foundation___TypedEventHandler_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__PE_AAUILicenseTerminatedEventArgs_2345____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___TypedEventHandler_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__PE_AAUILicenseTerminatedEventArgs_2345__Foundation_Windows__234_UE_AAAJPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4_PE_AAUILicenseTerminatedEventArgs_6784__Z
-          (void *this,IDownloadableContentPackage *param_1,ILicenseTerminatedEventArgs *param_2)
+          (void *this,IDownloadableContentPackage *__param0,ILicenseTerminatedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -15067,10 +15070,10 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAUIDownloadableContentPackage_
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -15082,7 +15085,8 @@ ___abi_Windows_Foundation___TypedEventHandler_PE_AAUIDownloadableContentPackage_
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_First__Q__IIterable_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___234__Z
           (void *this,
-          IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> **param_1)
+          IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
+          **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15091,8 +15095,8 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAUIDownloadableContentPack
   *pIVar3;
   
   if (*(char *)((longlong)this + 0x88) == '\0') {
-    *param_1 = (IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)
-               0x0;
+    *__abi_returnValue =
+         (IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0;
     pIVar3 = Platform::Details::Heap::Allocate(0x50,0x68);
     pIVar3 = Platform::Collections::Details::
              IteratorForVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>
@@ -15106,8 +15110,8 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAUIDownloadableContentPack
       (**(code **)(pIVar3->_padding_ + 8))(pIVar3);
       (**(code **)(pIVar3->_padding_ + 0x10))(pIVar3);
     }
-    *param_1 = (IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)
-               pIVar3;
+    *__abi_returnValue =
+         (IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)pIVar3;
     return 0;
   }
   __abi_WinRTraiseObjectDisposedException();
@@ -15136,7 +15140,8 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAUIDownloadableConten
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_First__Q__IIterable_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____VectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___234__Z
           (void *this,
-          IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> **param_1)
+          IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
+          **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15149,13 +15154,14 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAUIDownloadableContentPack
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0;
+  *__abi_returnValue =
+       (IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0;
   pIVar3 = Platform::Collections::
            VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
            ::[Windows::Foundation::Collections::
            IIterable<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::First
                      (this);
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -15181,7 +15187,8 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAUIDownloadableConten
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_GetMany__Q__IIterator_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____IteratorForVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Details_2Platform__UE_AAAJIPEAPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4_PEAI_Z
-          (void *this,uint param_1,IDownloadableContentPackage **param_2,uint *param_3)
+          (void *this,uint __param_length0,IDownloadableContentPackage **__param0,
+          uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15202,11 +15209,11 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPack
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_3 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
   ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
             ((ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-              *)local_b8,param_2,param_1,true);
+              *)local_b8,__param0,__param_length0,true);
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     uVar3 = Platform::Collections::Details::
             VectorGetMany<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
@@ -15215,7 +15222,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPack
                        (WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
                         *)(local_b8 + 0x20));
     *(int *)((longlong)this + 0x4c) = *(int *)((longlong)this + 0x4c) + uVar3;
-    *param_3 = uVar3;
+    *__abi_returnValue = uVar3;
     return 0;
   }
   local_d8 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -15231,7 +15238,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPack
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_MoveNext__Q__IIterator_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____IteratorForVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   longlong *plVar1;
@@ -15252,13 +15259,13 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPack
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     plVar1 = *(longlong **)((longlong)this + 0x38);
     if ((ulonglong)*(uint *)((longlong)this + 0x4c) < (ulonglong)(plVar1[1] - *plVar1 >> 5)) {
       uVar4 = *(uint *)((longlong)this + 0x4c) + 1;
       *(uint *)((longlong)this + 0x4c) = uVar4;
-      *param_1 = (ulonglong)uVar4 < (ulonglong)(plVar1[1] - *plVar1 >> 5);
+      *__abi_returnValue = (ulonglong)uVar4 < (ulonglong)(plVar1[1] - *plVar1 >> 5);
       return 0;
     }
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -15279,7 +15286,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPack
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_get_Current__Q__IIterator_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____IteratorForVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Details_2Platform__UE_AAAJPEAPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4__Z
-          (void *this,IDownloadableContentPackage **param_1)
+          (void *this,IDownloadableContentPackage **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15292,9 +15299,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPack
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IDownloadableContentPackage *)0x0;
+  *__abi_returnValue = (IDownloadableContentPackage *)0x0;
   pIVar3 = (IDownloadableContentPackage *)(**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -15303,7 +15310,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPack
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_get_HasCurrent__Q__IIterator_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____IteratorForVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15316,9 +15323,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAUIDownloadableContentPack
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   bVar2 = (bool)(**(code **)(*(longlong *)this + 0x58))();
-  *param_1 = bVar2;
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -15332,7 +15339,7 @@ long __thiscall
 ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_add_VectorChanged__Q__IObservableVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJPE_AAV__VectorChangedEventHandler_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___234_PEAVEventRegistrationToken_34__Z
           (void *this,
           VectorChangedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-          *param_1,EventRegistrationToken *param_2)
+          *__param0,EventRegistrationToken *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15351,9 +15358,9 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAUIDownloadableCon
     return lVar2;
   }
   memset(&local_30,0,8);
-  param_2->Value = (long64)local_30;
-  (**(code **)(*(longlong *)this + 0x40))(this,&local_30,param_1);
-  param_2->Value = (long64)local_30;
+  __abi_returnValue->Value = (long64)local_30;
+  (**(code **)(*(longlong *)this + 0x40))(this,&local_30,__param0);
+  __abi_returnValue->Value = (long64)local_30;
   return 0;
 }
 
@@ -15362,7 +15369,7 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAUIDownloadableCon
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_remove_VectorChanged__Q__IObservableVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJVEventRegistrationToken_34__Z
-          (void *this,EventRegistrationToken param_1)
+          (void *this,EventRegistrationToken __param0)
 
 {
   code *pcVar1;
@@ -15383,7 +15390,7 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAUIDownloadableCon
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_Append__Q__IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4__Z
-          (void *this,IDownloadableContentPackage *param_1)
+          (void *this,IDownloadableContentPackage *__param0)
 
 {
   code *pcVar1;
@@ -15399,7 +15406,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
   Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
   ::[Windows::Foundation::Collections::
   IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::Append
-            (this,param_1);
+            (this,__param0);
   return 0;
 }
 
@@ -15456,7 +15463,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentP
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_GetAt__Q__IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJIPEAPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4__Z
-          (void *this,uint param_1,IDownloadableContentPackage **param_2)
+          (void *this,uint __param0,IDownloadableContentPackage **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15469,13 +15476,13 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_2 = (IDownloadableContentPackage *)0x0;
+  *__abi_returnValue = (IDownloadableContentPackage *)0x0;
   pIVar3 = Platform::Collections::
            Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
            ::[Windows::Foundation::Collections::
            IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::GetAt
-                     (this,param_1);
-  *param_2 = pIVar3;
+                     (this,__param0);
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -15499,7 +15506,8 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentP
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_GetMany__Q__IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJIIPEAPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4_PEAI_Z
-          (void *this,uint param_1,uint param_2,IDownloadableContentPackage **param_3,uint *param_4)
+          (void *this,uint __param0,uint __param_length1,IDownloadableContentPackage **__param1,
+          uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15518,19 +15526,19 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_4 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
   ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
             ((ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-              *)local_c8,param_3,param_2,true);
+              *)local_c8,__param1,__param_length1,true);
   uVar3 = Platform::Collections::
           Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
           ::[Windows::Foundation::Collections::
           IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::GetMany
-                    (this,param_1,
+                    (this,__param0,
                      (WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
                       *)(local_c8 + 0x20));
-  *param_4 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -15554,7 +15562,7 @@ long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_GetView__Q__IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJPEAPE_AAU__IVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___234__Z
           (void *this,
           IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-          **param_1)
+          **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15563,8 +15571,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
   *pVVar3;
   
   if (*(char *)((longlong)this + 0x88) == '\0') {
-    *param_1 = (IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)
-               0x0;
+    *__abi_returnValue =
+         (IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0;
     pVVar3 = Platform::Details::Heap::Allocate(0x58,0x70);
     pVVar3 = Platform::Collections::
              VectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
@@ -15578,8 +15586,9 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
       (**(code **)(pVVar3->_padding_ + 8))(pVVar3);
       (**(code **)(pVVar3->_padding_ + 0x10))(pVVar3);
     }
-    *param_1 = (IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)
-               pVVar3;
+    *__abi_returnValue =
+         (IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)pVVar3
+    ;
     return 0;
   }
   __abi_WinRTraiseObjectDisposedException();
@@ -15607,7 +15616,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentP
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_IndexOf__Q__IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4_PEAIPEA_N_Z
-          (void *this,IDownloadableContentPackage *param_1,uint *param_2,bool *param_3)
+          (void *this,IDownloadableContentPackage *__param0,uint *__param1,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15620,13 +15629,13 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_3 = false;
-  *param_2 = 0;
+  *__abi_returnValue = false;
+  *__param1 = 0;
   bVar2 = Platform::Collections::Details::
           VectorIndexOf<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>_>
                     (*(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-                       **)((longlong)this + 0x48),param_1,param_2);
-  *param_3 = bVar2;
+                       **)((longlong)this + 0x48),__param0,__param1);
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -15647,7 +15656,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentP
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_InsertAt__Q__IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJIPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4__Z
-          (void *this,uint param_1,IDownloadableContentPackage *param_2)
+          (void *this,uint __param0,IDownloadableContentPackage *__param1)
 
 {
   code *pcVar1;
@@ -15663,7 +15672,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
   Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
   ::[Windows::Foundation::Collections::
   IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::InsertAt
-            (this,param_1,param_2);
+            (this,__param0,__param1);
   return 0;
 }
 
@@ -15684,7 +15693,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentP
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_RemoveAt__Q__IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJI_Z
-          (void *this,uint param_1)
+          (void *this,uint __param0)
 
 {
   code *pcVar1;
@@ -15700,7 +15709,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
   Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
   ::[Windows::Foundation::Collections::
   IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::RemoveAt
-            (this,param_1);
+            (this,__param0);
   return 0;
 }
 
@@ -15760,7 +15769,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentP
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_ReplaceAll__Q__IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJIPEAPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4__Z
-          (void *this,uint param_1,IDownloadableContentPackage **param_2)
+          (void *this,uint __param_length0,IDownloadableContentPackage **__param0)
 
 {
   code *pcVar1;
@@ -15842,8 +15851,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
         _vftable__for__Platform__Object_s__Platform__Details__IWeakReferenceSource__;
   if (((uint)local_b8._padding_ == 0) && (local_b8._padding_ == 0)) {
     local_b8._padding_._4_1_ = 1;
-    local_b8._padding_._0_4_ = param_1;
-    local_b8._padding_ = (longlong)param_2;
+    local_b8._padding_._0_4_ = __param_length0;
+    local_b8._padding_ = (longlong)__param0;
     Platform::Collections::
     Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
     ::[Windows::Foundation::Collections::
@@ -15874,7 +15883,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentP
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_SetAt__Q__IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJIPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4__Z
-          (void *this,uint param_1,IDownloadableContentPackage *param_2)
+          (void *this,uint __param0,IDownloadableContentPackage *__param1)
 
 {
   code *pcVar1;
@@ -15890,7 +15899,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
   Vector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>,1>
   ::[Windows::Foundation::Collections::
   IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>]::SetAt
-            (this,param_1,param_2);
+            (this,__param0,__param1);
   return 0;
 }
 
@@ -15911,7 +15920,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentP
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_get_Size__Q__IVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____Vector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -15924,9 +15933,9 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentPackag
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)((longlong)this + 8) + 0x90))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -15947,7 +15956,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAUIDownloadableContentP
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_GetAt__Q__IVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____VectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJIPEAPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4__Z
-          (void *this,uint param_1,IDownloadableContentPackage **param_2)
+          (void *this,uint __param0,IDownloadableContentPackage **__abi_returnValue)
 
 {
   longlong lVar1;
@@ -15968,21 +15977,22 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPa
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_2 = (IDownloadableContentPackage *)0x0;
+  *__abi_returnValue = (IDownloadableContentPackage *)0x0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     lVar1 = **(longlong **)((longlong)this + 0x40);
-    if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 5)) {
+    if ((ulonglong)__param0 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 5))
+    {
       pIVar4 = Platform::
                Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Get
                          ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                           *)(lVar1 + (ulonglong)param_1 * 0x20));
+                           *)(lVar1 + (ulonglong)__param0 * 0x20));
       if (pIVar4 != (IDownloadableContentPackage *)0x0) {
         (**(code **)((longlong)*pIVar4 + 8))(pIVar4);
         (**(code **)((longlong)*pIVar4 + 0x10))(pIVar4);
         (**(code **)((longlong)*pIVar4 + 8))(pIVar4);
         (**(code **)((longlong)*pIVar4 + 0x10))(pIVar4);
       }
-      *param_2 = pIVar4;
+      *__abi_returnValue = pIVar4;
       return 0;
     }
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -16006,14 +16016,15 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPa
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_GetMany__Q__IVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____VectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJIIPEAPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4_PEAI_Z
-          (void *this,uint param_1,uint param_2,IDownloadableContentPackage **param_3,uint *param_4)
+          (void *this,uint __param0,uint __param_length1,IDownloadableContentPackage **__param1,
+          uint *__abi_returnValue)
 
 {
   vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-  *pvVar1;
-  code *pcVar2;
-  long lVar3;
-  uint uVar4;
+  *v;
+  code *pcVar1;
+  long lVar2;
+  uint uVar3;
   undefined1 auStack_108 [32];
   ChangedStateException *local_e8;
   void *local_e0;
@@ -16026,26 +16037,25 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPa
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
   if (*(char *)((longlong)this + 0x68) != '\0') {
     __abi_WinRTraiseObjectDisposedException();
-    pcVar2 = (code *)swi(3);
-    lVar3 = (*pcVar2)();
-    return lVar3;
+    pcVar1 = (code *)swi(3);
+    lVar2 = (*pcVar1)();
+    return lVar2;
   }
-  *param_4 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
   ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
             ((ArrayReference<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-              *)local_c8,param_3,param_2,true);
+              *)local_c8,__param1,__param_length1,true);
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
-    pvVar1 = *(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-               **)((longlong)this + 0x40);
-    if ((ulonglong)param_1 <=
-        (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 5)) {
-      uVar4 = Platform::Collections::Details::
+    v = *(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
+          **)((longlong)this + 0x40);
+    if ((ulonglong)__param0 <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 5)) {
+      uVar3 = Platform::Collections::Details::
               VectorGetMany<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-                        (pvVar1,param_1,
+                        (v,__param0,
                          (WriteOnlyArray<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
                           *)(local_c8 + 0x20));
-      *param_4 = uVar4;
+      *__abi_returnValue = uVar3;
       return 0;
     }
     local_e8 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -16069,14 +16079,14 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPa
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_IndexOf__Q__IVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____VectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJPE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_4_PEAIPEA_N_Z
-          (void *this,IDownloadableContentPackage *param_1,uint *param_2,bool *param_3)
+          (void *this,IDownloadableContentPackage *__param0,uint *__param1,bool *__abi_returnValue)
 
 {
   code *pcVar1;
   bool bVar2;
   long lVar3;
   ChangedStateException *this_00;
-  Object *pOVar4;
+  Object *__objArg;
   void *local_18;
   undefined8 local_10;
   
@@ -16087,19 +16097,19 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPa
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_3 = false;
-  *param_2 = 0;
+  *__abi_returnValue = false;
+  *__param1 = 0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     bVar2 = Platform::Collections::Details::
             VectorIndexOf<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,std::equal_to<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>_>
                       (*(vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
-                         **)((longlong)this + 0x40),param_1,param_2);
-    *param_3 = bVar2;
+                         **)((longlong)this + 0x40),__param0,__param1);
+    *__abi_returnValue = bVar2;
     return 0;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
-  local_18 = __abi_winrt_ptr_ctor(pOVar4);
+  __objArg = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
+  local_18 = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_18,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
 }
@@ -16109,7 +16119,7 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPa
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows______abi_get_Size__Q__IVectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows____VectorView_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows__U__equal_to_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___std___00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -16122,9 +16132,9 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAUIDownloadableContentPa
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -16135,10 +16145,10 @@ long __thiscall
 ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___VectorChangedEventHandler_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___Collections_Foundation_Windows__2345_UE_AAAJPE_AAU__IObservableVector_PE_AAUIDownloadableContentPackage_Deployment_Management_Xbox_Windows___345_PE_AAUIVectorChangedEventArgs_345__Z
           (void *this,
           IObservableVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__>
-          *param_1,IVectorChangedEventArgs *param_2)
+          *__param0,IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::Collections::
@@ -16147,10 +16157,10 @@ ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAUIDownloa
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -16167,17 +16177,17 @@ __abi_Windows_Xbox_Management_Deployment_DownloadableContentPackageInstallComple
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &DownloadableContentPackageInstallCompletedEventHandler::_vftable__for____abi_IUnknown__) {
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -16189,18 +16199,18 @@ __abi_Windows_Xbox_Management_Deployment_DownloadableContentPackageInstallComple
 EventRegistrationToken __thiscall
 Windows::Xbox::Management::Deployment::IDownloadableContentPackageManager::
 DownloadableContentPackageInstallCompleted::add
-          (void *this,DownloadableContentPackageInstallCompletedEventHandler *param_1)
+          (void *this,DownloadableContentPackageInstallCompletedEventHandler *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16210,18 +16220,18 @@ EventRegistrationToken __thiscall
 Windows::Xbox::Management::Deployment::IDownloadableContentPackage::LicenseTerminated::add
           (void *this,
           TypedEventHandler<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0xa0))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0xa0))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16290,15 +16300,15 @@ uint __thiscall
 Windows::Xbox::Management::Deployment::IDownloadableContentPackage::ContentType::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x60))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x60))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16311,15 +16321,15 @@ IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>:
 
 {
   IDownloadableContentPackage *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IDownloadableContentPackage *local_res8 [4];
   
   local_res8[0] = (IDownloadableContentPackage *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IDownloadableContentPackage *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -16329,7 +16339,7 @@ IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>:
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16372,15 +16382,15 @@ IIterator<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>:
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined1 local_res8 [32];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return (bool)local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16390,15 +16400,15 @@ bool __thiscall
 Windows::Xbox::Management::Deployment::IDownloadableContentPackage::IsMounted::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined1 local_res8 [32];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x58))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x58))(this,local_res8);
+  if (-1 < __hrArg) {
     return (bool)local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16501,16 +16511,16 @@ HResult __thiscall
 Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs::Reason::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined4 *in_RDX;
   
   *in_RDX = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return (HResult)(int)in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -16521,15 +16531,15 @@ Windows::Foundation::Collections::
 IVector<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

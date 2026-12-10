@@ -21,7 +21,7 @@
 void __cdecl `dynamic_initializer_for_'GameLobbySessionHSM::s_sessionHSMInstance__(void)
 
 {
-  XUID XVar1;
+  XUID xuid;
   
   gameLobbySessionHSM_base::gameLobbySessionHSM_base
             ((gameLobbySessionHSM_base *)&GameLobbySessionHSM::s_sessionHSMInstance);
@@ -53,9 +53,9 @@ void __cdecl `dynamic_initializer_for_'GameLobbySessionHSM::s_sessionHSMInstance
   GameLobbySessionHSM::s_sessionHSMInstance.m_targetSessionParams.m_createSessionForPartyRequest =
        (CreateSessionForPartyRequestDataStruct *)0x0;
   GameLobbySessionHSM::s_sessionHSMInstance.m_targetSessionParams.m_lobbyId = 0;
-  XVar1 = XUID::NullXUID();
+  xuid = XUID::NullXUID();
   XUID::operator=(&GameLobbySessionHSM::s_sessionHSMInstance.m_targetSessionParams.m_hostXUID,
-                  (XUID *)XVar1.m_id);
+                  (XUID *)xuid.m_id);
   GameLobbySessionHSM::s_sessionHSMInstance.m_targetSessionParams.
   m_platformSessionHandledByPartyHost = false;
   GameLobbySessionHSM::s_sessionHSMInstance.m_targetSessionParams.m_isMatchReady = false;
@@ -262,11 +262,10 @@ void __thiscall GameLobbySessionHSM::ComErrorCleanup(GameLobbySessionHSM *this)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall
-GameLobbySessionHSM::PlatformSessionsHSMUpdate(GameLobbySessionHSM *this,int param_1)
+void __thiscall GameLobbySessionHSM::PlatformSessionsHSMUpdate(GameLobbySessionHSM *this,int dt)
 
 {
-  gameLobbySessionHSM_base::HSM_Update((gameLobbySessionHSM_base *)this,param_1);
+  gameLobbySessionHSM_base::HSM_Update((gameLobbySessionHSM_base *)this,dt);
   this->m_firstPartyRemovedSession = false;
   return;
 }
@@ -279,13 +278,12 @@ GameLobbySessionHSM::PlatformSessionsHSMUpdate(GameLobbySessionHSM *this,int par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall
-GameLobbySessionHSM::TriggerComErrorAndForceUpdate(GameLobbySessionHSM *this,int param_1)
+void __thiscall GameLobbySessionHSM::TriggerComErrorAndForceUpdate(GameLobbySessionHSM *this,int dt)
 
 {
   this->m_mainControllerIndex = -1;
   gameLobbySessionHSM_base::HSM_TriggerEvent((gameLobbySessionHSM_base *)this,COM_ERROR_TRIGGERED);
-  gameLobbySessionHSM_base::HSM_Update((gameLobbySessionHSM_base *)this,param_1);
+  gameLobbySessionHSM_base::HSM_Update((gameLobbySessionHSM_base *)this,dt);
   return;
 }
 
@@ -330,7 +328,7 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ComErrorEntered(GameLobby
 void __thiscall sessionParameters::Clear(sessionParameters *this)
 
 {
-  XUID XVar1;
+  XUID xuid;
   
   this->m_mainController = -1;
   this->m_secondaryController = -1;
@@ -353,8 +351,8 @@ void __thiscall sessionParameters::Clear(sessionParameters *this)
   (this->xb3SessionId).Data4[7] = '\0';
   this->m_createSessionForPartyRequest = (CreateSessionForPartyRequestDataStruct *)0x0;
   this->m_lobbyId = 0;
-  XVar1 = XUID::NullXUID();
-  XUID::operator=(&this->m_hostXUID,(XUID *)XVar1.m_id);
+  xuid = XUID::NullXUID();
+  XUID::operator=(&this->m_hostXUID,(XUID *)xuid.m_id);
   this->m_platformSessionHandledByPartyHost = false;
   this->m_isMatchReady = false;
   return;
@@ -378,7 +376,7 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_InactiveFrame(GameLobbySe
   int iVar3;
   PartyJoinState PVar4;
   PrivatePartySessionHSM *pPVar5;
-  eHSMEvents eVar6;
+  eHSMEvents event;
   
   this->m_frameStatusCode = INACTIVE_FRAME_DEFAULT;
   Core_strcpy(this->m_frameStatusString,0x100,"None");
@@ -503,13 +501,13 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_InactiveFrame(GameLobbySe
       if (bVar2) {
         sessionParameters::operator=
                   (&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-        eVar6 = FOLLOW_PRIVATE_PARTY_HOST_TO_GAME_LOBBY;
+        event = FOLLOW_PRIVATE_PARTY_HOST_TO_GAME_LOBBY;
       }
       else {
         Com_Printf(0x19,
                    "GameLobbySessionHSM::HandleHSMCallback_InactiveFrame : Leaving private party session, because we as a client is joining some other host\n"
                   );
-        eVar6 = LEAVE_PRIVATE_PARTY_SESSION;
+        event = LEAVE_PRIVATE_PARTY_SESSION;
       }
     }
     else {
@@ -524,9 +522,9 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_InactiveFrame(GameLobbySe
                 );
       sessionParameters::operator=
                 (&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-      eVar6 = JOIN_GAME_LOBBY_SESSION;
+      event = JOIN_GAME_LOBBY_SESSION;
     }
-    gameLobbySessionHSM_base::HSM_TriggerEvent((gameLobbySessionHSM_base *)this,eVar6);
+    gameLobbySessionHSM_base::HSM_TriggerEvent((gameLobbySessionHSM_base *)this,event);
     return;
   }
   bVar2 = Plat_CheckIfGameLobbySessionExistsForController(this->m_mainControllerIndex);
@@ -609,9 +607,9 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_HostFrame(GameLobbySessio
   bool bVar3;
   PartyJoinState PVar4;
   PrivatePartySessionHSM *this_00;
-  eHSMEvents eVar5;
-  char *pcVar6;
-  int iVar7;
+  eHSMEvents event;
+  char *fmt;
+  int controllerIndex;
   undefined1 auStackY_278 [32];
   char local_228 [256];
   char local_128 [256];
@@ -635,18 +633,18 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_HostFrame(GameLobbySessio
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_platform_sessions_manager_game_lobby_enabled);
   if ((pdVar2->current).enabled == false) {
-    pcVar6 = 
+    fmt = 
     "GameLobbySessionHSM::HandleHSMCallback_HostFrame : Leaving session because the game lobby session is not enabled\n"
     ;
 LAB_14147c208:
-    Com_Printf(0x19,pcVar6);
+    Com_Printf(0x19,fmt);
     gameLobbySessionHSM_base::HSM_TriggerEvent
               ((gameLobbySessionHSM_base *)this,LEAVE_GAME_LOBBY_SESSION);
     return;
   }
   bVar3 = Live_HasNetConnection();
   if (!bVar3) {
-    pcVar6 = 
+    fmt = 
     "GameLobbySessionHSM::HandleHSMCallback_HostFrame : Leaving session because there is no internet\n"
     ;
     goto LAB_14147c208;
@@ -660,20 +658,20 @@ LAB_14147c208:
   }
   bVar3 = LeavePendingFromFirstPartySessionRemoval(this);
   if (bVar3) {
-    pcVar6 = 
+    fmt = 
     "GameLobbySessionHSM::HandleHSMCallback_HostFrame, leaving because first party removed the session\n"
     ;
     goto LAB_14147c208;
   }
   PVar1 = (this->m_targetSessionParams).m_activeSessionType;
   if (PVar1 == NO_SESSION) {
-    pcVar6 = 
+    fmt = 
     "GameLobbySessionHSM::HandleHSMCallback_HostFrame : Leaving session because NO_SESSION is active\n"
     ;
     goto LAB_14147c208;
   }
   if (PVar1 == PRIVATE_PARTY_SESSION) {
-    pcVar6 = 
+    fmt = 
     "GameLobbySessionHSM::HandleHSMCallback_HostFrame : Leaving session because PRIVATE_PARTY_SESSION is active\n"
     ;
     goto LAB_14147c208;
@@ -696,19 +694,19 @@ LAB_14147c208:
                       );
   }
   if ((this->m_targetSessionParams).m_isHost == false) {
-    pcVar6 = 
+    fmt = 
     "GameLobbySessionHSM::HandleHSMCallback_HostFrame : Leaving game lobby session because we are not the host anymore\n"
     ;
     goto LAB_14147c208;
   }
   if ((this->m_targetSessionParams).m_platformSessionHandledByPartyHost != false) {
-    pcVar6 = 
+    fmt = 
     "GameLobbySessionHSM::HandleHSMCallback_HostFrame : Leaving game lobby session because the host is going to handle the sessions for us\n"
     ;
     goto LAB_14147c208;
   }
   if ((this->m_targetSessionParams).m_partyVersionNumber != this->m_partyVersionNumber) {
-    pcVar6 = 
+    fmt = 
     "GameLobbySessionHSM::HandleHSMCallback_HostFrame, leaving because a new party version number does not match as game lobby target\n"
     ;
     goto LAB_14147c208;
@@ -746,10 +744,10 @@ LAB_14147c208:
                       );
   }
   if ((this->m_targetSessionParams).m_secondaryController == -1) {
-    iVar7 = 0;
+    controllerIndex = 0;
     do {
-      if ((iVar7 != this->m_mainControllerIndex) &&
-         (bVar3 = Plat_CheckIfGameLobbySessionExistsForController(iVar7), bVar3)) {
+      if ((controllerIndex != this->m_mainControllerIndex) &&
+         (bVar3 = Plat_CheckIfGameLobbySessionExistsForController(controllerIndex), bVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\gamelobbysessionhsm.cpp"
                            ,0x260,ASSERT_TYPE_ASSERT,
@@ -757,8 +755,8 @@ LAB_14147c208:
                            "%s\n\tGameLobbySessionHSM::HandleHSMCallback_HostFrame, game lobby session found for controller %d, when not expected"
                           );
       }
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < 8);
+      controllerIndex = controllerIndex + 1;
+    } while (controllerIndex < 8);
   }
   else {
     if (this->m_secondaryControllerIndex == -1) {
@@ -779,7 +777,7 @@ LAB_14147c208:
       sessionParameters::operator=
                 (&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
       Com_Printf(0x19,"GameLobbySessionHSM::HandleHSMCallback_HostFrame : Adding splitscreen %d\n");
-      eVar5 = ADD_SPLITSCREEN_USER_TO_SESSION;
+      event = ADD_SPLITSCREEN_USER_TO_SESSION;
       goto LAB_14147be66;
     }
     bVar3 = Plat_CheckIfPrivatePartySessionExistsForController(this->m_secondaryControllerIndex);
@@ -843,7 +841,7 @@ LAB_14147c208:
                          "(!Plat_IsSessionIdValid( &m_sessionParamsForCurrentTask ))","%s");
     }
     sessionParameters::operator=(&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-    eVar5 = UPDATE_SESSION_INFO;
+    event = UPDATE_SESSION_INFO;
   }
   else {
     bVar3 = Plat_CanMakePlatformSessionCall();
@@ -860,10 +858,10 @@ LAB_14147c208:
                          "(!Plat_IsSessionIdValid( &m_sessionParamsForCurrentTask ))","%s");
     }
     sessionParameters::operator=(&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-    eVar5 = UPDATE_SESSION_DATA;
+    event = UPDATE_SESSION_DATA;
   }
 LAB_14147be66:
-  gameLobbySessionHSM_base::HSM_TriggerEvent((gameLobbySessionHSM_base *)this,eVar5);
+  gameLobbySessionHSM_base::HSM_TriggerEvent((gameLobbySessionHSM_base *)this,event);
   return;
 }
 
@@ -912,15 +910,15 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_OnExitClientState(GameLob
 void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySessionHSM *this)
 
 {
-  sessionParameters *psVar1;
-  int *piVar2;
-  PlatformSessionType PVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  PartyJoinState PVar6;
+  sessionParameters *params;
+  int *piVar1;
+  PlatformSessionType PVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  PartyJoinState PVar5;
   PrivatePartySessionHSM *this_00;
-  char *pcVar7;
-  int iVar8;
+  char *fmt;
+  int controllerIndex;
   undefined1 auStackY_278 [32];
   char local_228 [256];
   char local_128 [256];
@@ -936,31 +934,31 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                       );
   }
   Core_strcpy(this->m_frameStatusString,0x100,"None");
-  pdVar4 = DVARBOOL_online_platform_sessions_manager_game_lobby_enabled;
+  pdVar3 = DVARBOOL_online_platform_sessions_manager_game_lobby_enabled;
   if (DVARBOOL_online_platform_sessions_manager_game_lobby_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_platform_sessions_manager_game_lobby_enabled);
-  if ((pdVar4->current).enabled == false) {
-    pcVar7 = 
+  if ((pdVar3->current).enabled == false) {
+    fmt = 
     "GameLobbySessionHSM::HandleHSMCallback_ClientFrame : Leaving session because the game lobby session is not enabled\n"
     ;
   }
   else {
-    bVar5 = Live_HasNetConnection();
-    if (bVar5) {
-      bVar5 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
-      if ((bVar5) ||
-         (PVar6 = PartyAtomic_GetJoinState(&g_partyJoinInfo), PVar6 != PARTYJOIN_INACTIVE)) {
+    bVar4 = Live_HasNetConnection();
+    if (bVar4) {
+      bVar4 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
+      if ((bVar4) ||
+         (PVar5 = PartyAtomic_GetJoinState(&g_partyJoinInfo), PVar5 != PARTYJOIN_INACTIVE)) {
         Core_strcpy(this->m_frameStatusString,0x100,"Joining");
         this->m_frameStatusCode = CLIENT_FRAME_JOIN_IN_PROGRESS;
         return;
       }
       this_00 = PrivatePartySessionHSM::GetInstance();
-      bVar5 = PrivatePartySessionHSM::IsAsleep(this_00);
-      if (!bVar5) {
+      bVar4 = PrivatePartySessionHSM::IsAsleep(this_00);
+      if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\gamelobbysessionhsm.cpp"
                            ,0x2d9,ASSERT_TYPE_ASSERT,
@@ -968,26 +966,26 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                            "%s\n\tGameLobbySessionHSM::HandleHSMCallback_ClientFrame, The private party session is not asleep"
                           );
       }
-      bVar5 = LeavePendingFromFirstPartySessionRemoval(this);
-      if (bVar5) {
-        pcVar7 = 
+      bVar4 = LeavePendingFromFirstPartySessionRemoval(this);
+      if (bVar4) {
+        fmt = 
         "GameLobbySessionHSM::HandleHSMCallback_ClientFrame, leaving because first party removed the session\n"
         ;
       }
       else {
-        PVar3 = (this->m_targetSessionParams).m_activeSessionType;
-        if (PVar3 == NO_SESSION) {
-          pcVar7 = 
+        PVar2 = (this->m_targetSessionParams).m_activeSessionType;
+        if (PVar2 == NO_SESSION) {
+          fmt = 
           "GameLobbySessionHSM::HandleHSMCallback_ClientFrame : Leaving game lobby session because NO_SESSION is active\n"
           ;
         }
-        else if (PVar3 == PRIVATE_PARTY_SESSION) {
-          pcVar7 = 
+        else if (PVar2 == PRIVATE_PARTY_SESSION) {
+          fmt = 
           "GameLobbySessionHSM::HandleHSMCallback_ClientFrame : Leaving game lobby session because PRIVATE_PARTY_SESSION is active\n"
           ;
         }
         else {
-          if (PVar3 != GAME_LOBBY_SESSION) {
+          if (PVar2 != GAME_LOBBY_SESSION) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\gamelobbysessionhsm.cpp"
                                ,0x385,ASSERT_TYPE_ASSERT,"",
@@ -996,9 +994,9 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
           }
           if ((this->m_targetSessionParams).m_isHost == false) {
             if ((this->m_targetSessionParams).m_platformSessionHandledByPartyHost == false) {
-              psVar1 = &this->m_targetSessionParams;
-              bVar5 = Plat_IsSessionIdValid(psVar1);
-              if (!bVar5) {
+              params = &this->m_targetSessionParams;
+              bVar4 = Plat_IsSessionIdValid(params);
+              if (!bVar4) {
                 Com_Printf(0x19,
                            "GameLobbySessionHSM::HandleHSMCallback_ClientFrame : Leaving game lobby session because the session id in the party was invalid\n"
                           );
@@ -1006,15 +1004,15 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                           ((gameLobbySessionHSM_base *)this,LEAVE_GAME_LOBBY_SESSION);
                 return;
               }
-              piVar2 = &this->m_mainControllerIndex;
-              bVar5 = Plat_IsSessionIdValid(psVar1);
-              if ((bVar5) &&
-                 (bVar5 = Plat_CheckIfSessionIdMatchesCurrentSessionIdInGameLobbySession
-                                    (*piVar2,psVar1), !bVar5)) {
+              piVar1 = &this->m_mainControllerIndex;
+              bVar4 = Plat_IsSessionIdValid(params);
+              if ((bVar4) &&
+                 (bVar4 = Plat_CheckIfSessionIdMatchesCurrentSessionIdInGameLobbySession
+                                    (*piVar1,params), !bVar4)) {
                 memset(local_128,0,0x100);
                 memset(local_228,0,0x100);
-                GetCurrentGameLobbySessionIdString(*piVar2,local_128);
-                ConvertSessionIdInParamsToString(psVar1,local_228);
+                GetCurrentGameLobbySessionIdString(*piVar1,local_128);
+                ConvertSessionIdInParamsToString(params,local_228);
                 Com_Printf(0x19,
                            "GameLobbySessionHSM::HandleHSMCallback_ClientFrame : Leaving game lobby session because we are the client of another party now cached session %s and target session %s\n"
                           );
@@ -1023,10 +1021,11 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                 return;
               }
               if ((this->m_targetSessionParams).m_secondaryController == -1) {
-                iVar8 = 0;
+                controllerIndex = 0;
                 do {
-                  if ((iVar8 != *piVar2) &&
-                     (bVar5 = Plat_CheckIfPrivatePartySessionExistsForController(iVar8), bVar5)) {
+                  if ((controllerIndex != *piVar1) &&
+                     (bVar4 = Plat_CheckIfPrivatePartySessionExistsForController(controllerIndex),
+                     bVar4)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\gamelobbysessionhsm.cpp"
                                        ,0x373,ASSERT_TYPE_ASSERT,
@@ -1035,23 +1034,23 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                                        "%s\n\tPrivatePartySessionHSM::HandleHSMCallback_ClientFrame, cached session id doesn\'t match the one in the party for controller %d"
                                       );
                   }
-                  iVar8 = iVar8 + 1;
-                } while (iVar8 < 8);
+                  controllerIndex = controllerIndex + 1;
+                } while (controllerIndex < 8);
               }
               else {
                 if (this->m_secondaryControllerIndex == -1) {
-                  bVar5 = Plat_CanMakePlatformSessionCall();
-                  if (!bVar5) {
+                  bVar4 = Plat_CanMakePlatformSessionCall();
+                  if (!bVar4) {
                     Core_strcpy(this->m_frameStatusString,0x100,
                                 "Throttled on become adding splitscreen");
                     this->m_frameStatusCode = CLIENT_FRAME_THROTTLED_ON_ADDING_SPLITSCREEN;
                     return;
                   }
-                  bVar5 = Plat_IsSessionIdValid(&this->m_sessionParamsForCurrentTask);
-                  if (!bVar5) {
+                  bVar4 = Plat_IsSessionIdValid(&this->m_sessionParamsForCurrentTask);
+                  if (!bVar4) {
                     this->m_secondaryControllerIndex =
                          (this->m_targetSessionParams).m_secondaryController;
-                    sessionParameters::operator=(&this->m_sessionParamsForCurrentTask,psVar1);
+                    sessionParameters::operator=(&this->m_sessionParamsForCurrentTask,params);
                     gameLobbySessionHSM_base::HSM_TriggerEvent
                               ((gameLobbySessionHSM_base *)this,ADD_SPLITSCREEN_USER_TO_SESSION);
                     return;
@@ -1062,9 +1061,9 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                                      "(!Plat_IsSessionIdValid( &m_sessionParamsForCurrentTask ))",
                                      "%s");
                 }
-                bVar5 = Plat_CheckIfPrivatePartySessionExistsForController
+                bVar4 = Plat_CheckIfPrivatePartySessionExistsForController
                                   (this->m_secondaryControllerIndex);
-                if (!bVar5) {
+                if (!bVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\gamelobbysessionhsm.cpp"
                                      ,0x35c,ASSERT_TYPE_ASSERT,
@@ -1073,9 +1072,9 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                                      "%s\n\tGameLobbySessionHSM::HandleHSMCallback_ClientFrame, private party session cache not found"
                                     );
                 }
-                bVar5 = Plat_CheckIfGameLobbySessionExistsForController
+                bVar4 = Plat_CheckIfGameLobbySessionExistsForController
                                   (this->m_secondaryControllerIndex);
-                if (!bVar5) {
+                if (!bVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\gamelobbysessionhsm.cpp"
                                      ,0x35d,ASSERT_TYPE_ASSERT,
@@ -1084,9 +1083,9 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                                      "%s\n\tGameLobbySessionHSM::HandleHSMCallback_ClientFrame, private party session cache not found"
                                     );
                 }
-                bVar5 = Plat_CheckIfSessionIdMatchesInGameLobbySessionForControllers
+                bVar4 = Plat_CheckIfSessionIdMatchesInGameLobbySessionForControllers
                                   (this->m_mainControllerIndex,this->m_secondaryControllerIndex);
-                if (!bVar5) {
+                if (!bVar4) {
                   GetCurrentGameLobbySessionIdString(this->m_mainControllerIndex,local_228);
                   GetCurrentGameLobbySessionIdString(this->m_secondaryControllerIndex,local_128);
                     /* WARNING: Subroutine does not return */
@@ -1096,8 +1095,8 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                                     );
                 }
               }
-              bVar5 = Dvar_GetBool_Internal_DebugName(DVARBOOL_onlinegame,"onlinegame");
-              if (!bVar5) {
+              bVar4 = Dvar_GetBool_Internal_DebugName(DVARBOOL_onlinegame,"onlinegame");
+              if (!bVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\gamelobbysessionhsm.cpp"
                                    ,0x379,ASSERT_TYPE_ASSERT,
@@ -1106,8 +1105,8 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                                    "%s\n\tGameLobbySessionHSM::HandleHSMCallback_ClientFrame, onlinegame dvar is not set"
                                   );
               }
-              bVar5 = Plat_IsSessionIdValid(psVar1);
-              if (!bVar5) {
+              bVar4 = Plat_IsSessionIdValid(params);
+              if (!bVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\gamelobbysessionhsm.cpp"
                                    ,0x37a,ASSERT_TYPE_ASSERT,
@@ -1115,7 +1114,7 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                                    "%s\n\tGameLobbySessionHSM::HandleHSMCallback_ClientFrame, invalid Platform session id found in the target session params"
                                   );
               }
-              if (psVar1->m_mainController != *piVar2) {
+              if (params->m_mainController != *piVar1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\gamelobbysessionhsm.cpp"
                                    ,0x37c,ASSERT_TYPE_ASSERT,
@@ -1124,10 +1123,10 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                                    "%s\n\tGameLobbySessionHSM::HandleHSMCallback_ClientFrame, invalid controller index found"
                                   );
               }
-              bVar5 = Plat_CheckIfPrivatePartySessionExistsForController(*piVar2);
-              if (bVar5) {
-                bVar5 = Plat_CheckIfGameLobbySessionExistsForController(*piVar2);
-                if (!bVar5) {
+              bVar4 = Plat_CheckIfPrivatePartySessionExistsForController(*piVar1);
+              if (bVar4) {
+                bVar4 = Plat_CheckIfGameLobbySessionExistsForController(*piVar1);
+                if (!bVar4) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\gamelobbysessionhsm.cpp"
                                      ,0x37f,ASSERT_TYPE_ASSERT,
@@ -1136,9 +1135,9 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                                      "%s\n\tGameLobbySessionHSM::HandleHSMCallback_ClientFrame, game lobby session cache not found"
                                     );
                 }
-                bVar5 = Plat_CheckIfSessionIdMatchesCurrentSessionIdInGameLobbySession
-                                  (*piVar2,psVar1);
-                if (bVar5) {
+                bVar4 = Plat_CheckIfSessionIdMatchesCurrentSessionIdInGameLobbySession
+                                  (*piVar1,params);
+                if (bVar4) {
                   return;
                 }
                     /* WARNING: Subroutine does not return */
@@ -1157,22 +1156,22 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
                                  "%s\n\tGameLobbySessionHSM::HandleHSMCallback_ClientFrame, private party session cache not found"
                                 );
             }
-            pcVar7 = 
+            fmt = 
             "GameLobbySessionHSM::HandleHSMCallback_ClientFrame : Leaving game lobby session because the host is going to handle the sessions for us\n"
             ;
           }
           else {
-            bVar5 = Plat_IsSessionIdValid(&this->m_targetSessionParams);
-            if ((bVar5) &&
-               (bVar5 = Plat_CheckIfSessionIdMatchesCurrentSessionIdInGameLobbySession
-                                  (this->m_mainControllerIndex,&this->m_targetSessionParams), bVar5)
+            bVar4 = Plat_IsSessionIdValid(&this->m_targetSessionParams);
+            if ((bVar4) &&
+               (bVar4 = Plat_CheckIfSessionIdMatchesCurrentSessionIdInGameLobbySession
+                                  (this->m_mainControllerIndex,&this->m_targetSessionParams), bVar4)
                ) {
               this->m_partyVersionNumber = (this->m_targetSessionParams).m_partyVersionNumber;
               gameLobbySessionHSM_base::HSM_TriggerEvent
                         ((gameLobbySessionHSM_base *)this,BECOME_HOST_AFTER_MIGRATION);
               return;
             }
-            pcVar7 = 
+            fmt = 
             "GameLobbySessionHSM::HandleHSMCallback_ClientFrame : Leaving game lobby session because we are the host now\n"
             ;
           }
@@ -1180,12 +1179,12 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
       }
     }
     else {
-      pcVar7 = 
+      fmt = 
       "GameLobbySessionHSM::HandleHSMCallback_ClientFrame : Leaving session because there is no internet\n"
       ;
     }
   }
-  Com_Printf(0x19,pcVar7);
+  Com_Printf(0x19,fmt);
   gameLobbySessionHSM_base::HSM_TriggerEvent
             ((gameLobbySessionHSM_base *)this,LEAVE_GAME_LOBBY_SESSION);
   return;
@@ -1201,7 +1200,7 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_ClientFrame(GameLobbySess
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-GameLobbySessionHSM::setSessionParams(GameLobbySessionHSM *this,sessionParameters *param_1)
+GameLobbySessionHSM::setSessionParams(GameLobbySessionHSM *this,sessionParameters *sessionParams)
 
 {
   undefined1 auStack_48 [32];
@@ -1211,10 +1210,12 @@ GameLobbySessionHSM::setSessionParams(GameLobbySessionHSM *this,sessionParameter
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
-  sessionParameters::operator=(&this->m_targetSessionParams,param_1);
-  bdSecurityKey::~bdSecurityKey(&(param_1->m_joinInfo).communicationInfo.session.m_security.m_key);
-  bdSecurityID::~bdSecurityID(&(param_1->m_joinInfo).communicationInfo.session.m_security.m_id);
+  local_20 = sessionParams;
+  sessionParameters::operator=(&this->m_targetSessionParams,sessionParams);
+  bdSecurityKey::~bdSecurityKey
+            (&(sessionParams->m_joinInfo).communicationInfo.session.m_security.m_key);
+  bdSecurityID::~bdSecurityID
+            (&(sessionParams->m_joinInfo).communicationInfo.session.m_security.m_id);
   return;
 }
 
@@ -1240,7 +1241,7 @@ uint __thiscall GameLobbySessionHSM::GetCurrentSessionVersion(GameLobbySessionHS
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 bool __thiscall
-GameLobbySessionHSM::GetCurrentSessionIdIfActiveAndHost(GameLobbySessionHSM *this,_GUID *param_1)
+GameLobbySessionHSM::GetCurrentSessionIdIfActiveAndHost(GameLobbySessionHSM *this,_GUID *sessionId)
 
 {
   bool bVar1;
@@ -1249,7 +1250,7 @@ GameLobbySessionHSM::GetCurrentSessionIdIfActiveAndHost(GameLobbySessionHSM *thi
   if (bVar1) {
     bVar1 = Plat_CheckIfGameLobbySessionExistsForController(this->m_mainControllerIndex);
     if (bVar1) {
-      Plat_GetCurrentGameLobbySessionId(this->m_mainControllerIndex,param_1);
+      Plat_GetCurrentGameLobbySessionId(this->m_mainControllerIndex,sessionId);
       return true;
     }
   }
@@ -1626,15 +1627,15 @@ void __thiscall GameLobbySessionHSM::HandleHSMCallback_UpdateSessionInfo(GameLob
 void __thiscall GameLobbySessionHSM::LeaveSession_CompletedSuccessfully(GameLobbySessionHSM *this)
 
 {
-  eHSMEvents eVar1;
+  eHSMEvents event;
   
   Com_Printf(0x19,"GameLobbySessionHSM::LeaveSession_CompletedSuccessfully\n");
   this->m_sessionVersionNumber = this->m_sessionVersionNumber + 1;
-  eVar1 = REMOVE_SPLITSCREEN_USER_FROM_SESSION;
+  event = REMOVE_SPLITSCREEN_USER_FROM_SESSION;
   if (this->m_secondaryControllerIndex == -1) {
-    eVar1 = LEAVE_SESSION_COMPLETE;
+    event = LEAVE_SESSION_COMPLETE;
   }
-  gameLobbySessionHSM_base::HSM_TriggerEvent((gameLobbySessionHSM_base *)this,eVar1);
+  gameLobbySessionHSM_base::HSM_TriggerEvent((gameLobbySessionHSM_base *)this,event);
   return;
 }
 
@@ -2077,7 +2078,8 @@ GameLobbySessionHSM::LeavePendingFromFirstPartySessionRemoval(GameLobbySessionHS
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall GameLobbySessionHSM::HSM_PrintDebugInfo(GameLobbySessionHSM *this,char *param_1)
+void __thiscall
+GameLobbySessionHSM::HSM_PrintDebugInfo(GameLobbySessionHSM *this,char *pDebugString)
 
 {
   Com_Printf(0x10,"GameLobbySessionHSM HSM DEBUG: %s");
@@ -2095,12 +2097,12 @@ void __thiscall GameLobbySessionHSM::HSM_PrintDebugInfo(GameLobbySessionHSM *thi
 char * __thiscall GameLobbySessionHSM::GetCurrentStateString(GameLobbySessionHSM *this)
 
 {
-  eHSMStates eVar1;
-  char *pcVar2;
+  eHSMStates state;
+  char *pcVar1;
   
-  eVar1 = gameLobbySessionHSM_base::HSM_GetCurrentState((gameLobbySessionHSM_base *)this);
-  pcVar2 = gameLobbySessionHSM_base::ConvertStateToString((gameLobbySessionHSM_base *)this,eVar1);
-  return pcVar2;
+  state = gameLobbySessionHSM_base::HSM_GetCurrentState((gameLobbySessionHSM_base *)this);
+  pcVar1 = gameLobbySessionHSM_base::ConvertStateToString((gameLobbySessionHSM_base *)this,state);
+  return pcVar1;
 }
 
 
@@ -2112,7 +2114,7 @@ char * __thiscall GameLobbySessionHSM::GetCurrentStateString(GameLobbySessionHSM
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 void __thiscall
-GameLobbySessionHSM::GetCurrentSessionIdString(GameLobbySessionHSM *this,char *param_1)
+GameLobbySessionHSM::GetCurrentSessionIdString(GameLobbySessionHSM *this,char *sessionIdStringOut)
 
 {
   bool bVar1;
@@ -2123,7 +2125,7 @@ GameLobbySessionHSM::GetCurrentSessionIdString(GameLobbySessionHSM *this,char *p
      !bVar1)) {
     return;
   }
-  GetCurrentGameLobbySessionIdString(this->m_mainControllerIndex,param_1);
+  GetCurrentGameLobbySessionIdString(this->m_mainControllerIndex,sessionIdStringOut);
   return;
 }
 
@@ -2148,42 +2150,40 @@ char * __thiscall GameLobbySessionHSM::GetCurrentFrameStatusString(GameLobbySess
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 sessionParameters * __thiscall
-sessionParameters::operator=(sessionParameters *this,sessionParameters *param_1)
+sessionParameters::operator=(sessionParameters *this,sessionParameters *__that)
 
 {
   undefined8 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  this->m_mainController = param_1->m_mainController;
-  this->m_secondaryController = param_1->m_secondaryController;
-  this->m_isHost = param_1->m_isHost;
-  this->m_isInviteOnly = param_1->m_isInviteOnly;
-  this->m_numSlots = param_1->m_numSlots;
-  XSESSION_INFO::operator=((XSESSION_INFO *)&this->m_joinInfo,(XSESSION_INFO *)&param_1->m_joinInfo)
-  ;
-  (this->m_joinInfo).gameMode = (param_1->m_joinInfo).gameMode;
-  (this->m_joinInfo).isInMatchmakingArea = (param_1->m_joinInfo).isInMatchmakingArea;
-  (this->m_joinInfo).clientPlatform = (param_1->m_joinInfo).clientPlatform;
-  (this->m_joinInfo).matchmakingLobbyId = (param_1->m_joinInfo).matchmakingLobbyId;
-  (this->m_joinInfo).tournamentId = (param_1->m_joinInfo).tournamentId;
-  (this->m_joinInfo).isJoinerInInvitersBlocklist = (param_1->m_joinInfo).isJoinerInInvitersBlocklist
-  ;
-  this->m_sessionName = param_1->m_sessionName;
-  this->m_activeSessionType = param_1->m_activeSessionType;
-  uVar2 = (param_1->xb3SessionId).Data2;
-  uVar3 = (param_1->xb3SessionId).Data3;
-  uVar1 = *(undefined8 *)(param_1->xb3SessionId).Data4;
-  (this->xb3SessionId).Data1 = (param_1->xb3SessionId).Data1;
+  this->m_mainController = __that->m_mainController;
+  this->m_secondaryController = __that->m_secondaryController;
+  this->m_isHost = __that->m_isHost;
+  this->m_isInviteOnly = __that->m_isInviteOnly;
+  this->m_numSlots = __that->m_numSlots;
+  XSESSION_INFO::operator=((XSESSION_INFO *)&this->m_joinInfo,(XSESSION_INFO *)&__that->m_joinInfo);
+  (this->m_joinInfo).gameMode = (__that->m_joinInfo).gameMode;
+  (this->m_joinInfo).isInMatchmakingArea = (__that->m_joinInfo).isInMatchmakingArea;
+  (this->m_joinInfo).clientPlatform = (__that->m_joinInfo).clientPlatform;
+  (this->m_joinInfo).matchmakingLobbyId = (__that->m_joinInfo).matchmakingLobbyId;
+  (this->m_joinInfo).tournamentId = (__that->m_joinInfo).tournamentId;
+  (this->m_joinInfo).isJoinerInInvitersBlocklist = (__that->m_joinInfo).isJoinerInInvitersBlocklist;
+  this->m_sessionName = __that->m_sessionName;
+  this->m_activeSessionType = __that->m_activeSessionType;
+  uVar2 = (__that->xb3SessionId).Data2;
+  uVar3 = (__that->xb3SessionId).Data3;
+  uVar1 = *(undefined8 *)(__that->xb3SessionId).Data4;
+  (this->xb3SessionId).Data1 = (__that->xb3SessionId).Data1;
   (this->xb3SessionId).Data2 = uVar2;
   (this->xb3SessionId).Data3 = uVar3;
   *(undefined8 *)(this->xb3SessionId).Data4 = uVar1;
-  this->m_createSessionForPartyRequest = param_1->m_createSessionForPartyRequest;
-  this->m_lobbyId = param_1->m_lobbyId;
-  XUID::operator=(&this->m_hostXUID,&param_1->m_hostXUID);
-  this->m_platformSessionHandledByPartyHost = param_1->m_platformSessionHandledByPartyHost;
-  this->m_partyVersionNumber = param_1->m_partyVersionNumber;
-  this->m_isMatchReady = param_1->m_isMatchReady;
+  this->m_createSessionForPartyRequest = __that->m_createSessionForPartyRequest;
+  this->m_lobbyId = __that->m_lobbyId;
+  XUID::operator=(&this->m_hostXUID,&__that->m_hostXUID);
+  this->m_platformSessionHandledByPartyHost = __that->m_platformSessionHandledByPartyHost;
+  this->m_partyVersionNumber = __that->m_partyVersionNumber;
+  this->m_isMatchReady = __that->m_isMatchReady;
   return this;
 }
 

@@ -50,8 +50,8 @@ hkpFixedConstraintData::hkpFixedConstraintData(hkpFixedConstraintData *this)
 
 void __thiscall
 hkpFixedConstraintData::setInWorldSpace
-          (hkpFixedConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkTransformf *param_3)
+          (hkpFixedConstraintData *this,hkTransformf *bodyATransform,hkTransformf *bodyBTransform,
+          hkTransformf *pivot)
 
 {
   hkVector4f *phVar1;
@@ -62,58 +62,59 @@ hkpFixedConstraintData::setInWorldSpace
   __m128 *p_Var6;
   longlong lVar7;
   
-  phVar1 = &param_3->m_translation;
+  phVar1 = &pivot->m_translation;
   _Var2 = phVar1->m_quad;
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,(undefined1  [16])_Var2
-                     ,0x72);
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,(undefined1  [16])_Var2,0x71);
-  auVar5 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,(undefined1  [16])_Var2
-                     ,0x74);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,
+                     (undefined1  [16])_Var2,0x72);
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,(undefined1  [16])_Var2,0x71)
+  ;
+  auVar5 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,
+                     (undefined1  [16])_Var2,0x74);
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad =
        (__m128)(auVar3 | auVar4 | auVar5);
-  auVar3 = *(undefined1 (*) [16])&(param_3->m_rotation).field_0x20;
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar3,0x72);
-  auVar5 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar3,0x71);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar3,0x74);
+  auVar3 = *(undefined1 (*) [16])&(pivot->m_rotation).field_0x20;
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar3,0x72);
+  auVar5 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar3,0x71);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar3,0x74);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
        auVar4 | auVar5 | auVar3;
-  auVar3 = *(undefined1 (*) [16])&(param_3->m_rotation).field_0x10;
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar3,0x72);
-  auVar5 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar3,0x71);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar3,0x74);
+  auVar3 = *(undefined1 (*) [16])&(pivot->m_rotation).field_0x10;
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar3,0x72);
+  auVar5 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar3,0x71);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar3,0x74);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 =
        auVar4 | auVar5 | auVar3;
-  auVar3 = *(undefined1 (*) [16])&param_3->m_rotation;
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar3,0x72);
-  auVar5 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar3,0x71);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar3,0x74);
+  auVar3 = *(undefined1 (*) [16])&pivot->m_rotation;
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar3,0x72);
+  auVar5 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar3,0x71);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar3,0x74);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation =
        auVar4 | auVar5 | auVar3;
   auVar5 = vsubps_avx((undefined1  [16])phVar1->m_quad,
-                      (undefined1  [16])(param_1->m_translation).m_quad);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar5,0x71);
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar5,0x72);
+                      (undefined1  [16])(bodyATransform->m_translation).m_quad);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar5,0x71);
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar5,0x72);
   lVar7 = 3;
-  auVar5 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar5,0x74);
+  auVar5 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar5,0x74);
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad =
        (__m128)(auVar4 | auVar3 | auVar5);
   p_Var6 = &(this->m_atoms).m_transforms.m_transformB.m_translation.m_quad;
   do {
     lVar7 = lVar7 + -1;
     auVar3 = *(undefined1 (*) [16])
-              (((longlong)param_3 - (longlong)&(this->m_atoms).m_transforms.m_transformB) +
+              (((longlong)pivot - (longlong)&(this->m_atoms).m_transforms.m_transformB) +
               (longlong)p_Var6);
-    auVar4 = vdpps_avx(*(undefined1 (*) [16])&param_2->m_rotation,auVar3,0x71);
-    auVar5 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x10,auVar3,0x72);
-    auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x20,auVar3,0x74);
+    auVar4 = vdpps_avx(*(undefined1 (*) [16])&bodyBTransform->m_rotation,auVar3,0x71);
+    auVar5 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10,auVar3,0x72);
+    auVar3 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20,auVar3,0x74);
     *p_Var6 = (__m128)(auVar5 | auVar4 | auVar3);
     p_Var6 = p_Var6 + -1;
   } while (-1 < lVar7);
   auVar5 = vsubps_avx((undefined1  [16])phVar1->m_quad,
-                      (undefined1  [16])(param_2->m_translation).m_quad);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&param_2->m_rotation,auVar5,0x71);
-  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x10,auVar5,0x72);
-  auVar5 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x20,auVar5,0x74);
+                      (undefined1  [16])(bodyBTransform->m_translation).m_quad);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&bodyBTransform->m_rotation,auVar5,0x71);
+  auVar4 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10,auVar5,0x72);
+  auVar5 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20,auVar5,0x74);
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad =
        (__m128)(auVar4 | auVar3 | auVar5);
   return;
@@ -126,43 +127,43 @@ hkpFixedConstraintData::setInWorldSpace
 
 void __thiscall
 hkpFixedConstraintData::setInBodySpace
-          (hkpFixedConstraintData *this,hkTransformf *param_1,hkTransformf *param_2)
+          (hkpFixedConstraintData *this,hkTransformf *pivotA,hkTransformf *pivotB)
 
 {
   undefined8 uVar1;
   ulong64 uVar2;
   
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x8;
+  uVar1 = *(undefined8 *)&(pivotA->m_rotation).field_0x8;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation =
-       *(undefined8 *)&param_1->m_rotation;
+       *(undefined8 *)&pivotA->m_rotation;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x18;
+  uVar1 = *(undefined8 *)&(pivotA->m_rotation).field_0x18;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 =
-       *(undefined8 *)&(param_1->m_rotation).field_0x10;
+       *(undefined8 *)&(pivotA->m_rotation).field_0x10;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x28;
+  uVar1 = *(undefined8 *)&(pivotA->m_rotation).field_0x28;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
-       *(undefined8 *)&(param_1->m_rotation).field_0x20;
+       *(undefined8 *)&(pivotA->m_rotation).field_0x20;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x28 = uVar1;
-  uVar2 = (param_1->m_translation).m_quad.m128_u64[1];
+  uVar2 = (pivotA->m_translation).m_quad.m128_u64[1];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-       (param_1->m_translation).m_quad.m128_u64[0];
+       (pivotA->m_translation).m_quad.m128_u64[0];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x8;
+  uVar1 = *(undefined8 *)&(pivotB->m_rotation).field_0x8;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation =
-       *(undefined8 *)&param_2->m_rotation;
+       *(undefined8 *)&pivotB->m_rotation;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x18;
+  uVar1 = *(undefined8 *)&(pivotB->m_rotation).field_0x18;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10 =
-       *(undefined8 *)&(param_2->m_rotation).field_0x10;
+       *(undefined8 *)&(pivotB->m_rotation).field_0x10;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x28;
+  uVar1 = *(undefined8 *)&(pivotB->m_rotation).field_0x28;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 =
-       *(undefined8 *)&(param_2->m_rotation).field_0x20;
+       *(undefined8 *)&(pivotB->m_rotation).field_0x20;
   *(undefined8 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x28 = uVar1;
-  uVar2 = (param_2->m_translation).m_quad.m128_u64[1];
+  uVar2 = (pivotB->m_translation).m_quad.m128_u64[1];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-       (param_2->m_translation).m_quad.m128_u64[0];
+       (pivotB->m_translation).m_quad.m128_u64[0];
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
   return;
 }
@@ -171,11 +172,11 @@ hkpFixedConstraintData::setInBodySpace
 // 14309D170  setMaximumLinearImpulse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/fixed/hkpfixedconstraintdata.cpp:37)
 
 void __thiscall
-hkpFixedConstraintData::setMaximumLinearImpulse(hkpFixedConstraintData *this,float param_1)
+hkpFixedConstraintData::setMaximumLinearImpulse(hkpFixedConstraintData *this,float maxLinearImpulse)
 
 {
-  (this->m_atoms).m_setupStabilization.m_maxLinImpulse = param_1;
-  (this->m_atoms).m_ballSocket.m_enableLinearImpulseLimit.m_bool = param_1 < 3.40282e+38;
+  (this->m_atoms).m_setupStabilization.m_maxLinImpulse = maxLinearImpulse;
+  (this->m_atoms).m_ballSocket.m_enableLinearImpulseLimit.m_bool = maxLinearImpulse < 3.40282e+38;
   return;
 }
 
@@ -183,10 +184,11 @@ hkpFixedConstraintData::setMaximumLinearImpulse(hkpFixedConstraintData *this,flo
 // 14309D160  setMaximumAngularImpulse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/fixed/hkpfixedconstraintdata.cpp:44)
 
 void __thiscall
-hkpFixedConstraintData::setMaximumAngularImpulse(hkpFixedConstraintData *this,float param_1)
+hkpFixedConstraintData::setMaximumAngularImpulse
+          (hkpFixedConstraintData *this,float maxAngularImpulse)
 
 {
-  (this->m_atoms).m_setupStabilization.m_maxAngImpulse = param_1;
+  (this->m_atoms).m_setupStabilization.m_maxAngImpulse = maxAngularImpulse;
   return;
 }
 
@@ -211,10 +213,10 @@ float __thiscall hkpFixedConstraintData::getMaximumAngularImpulse(hkpFixedConstr
 
 // 14309CE80  setBodyToNotify  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/fixed/hkpfixedconstraintdata.cpp:59)
 
-void __thiscall hkpFixedConstraintData::setBodyToNotify(hkpFixedConstraintData *this,int param_1)
+void __thiscall hkpFixedConstraintData::setBodyToNotify(hkpFixedConstraintData *this,int bodyIdx)
 
 {
-  (this->m_atoms).m_ballSocket.m_bodiesToNotify = '\x01' << ((byte)param_1 & 0x1f);
+  (this->m_atoms).m_ballSocket.m_bodiesToNotify = '\x01' << ((byte)bodyIdx & 0x1f);
   return;
 }
 
@@ -231,10 +233,10 @@ uchar __thiscall hkpFixedConstraintData::getNotifiedBodyIndex(hkpFixedConstraint
 // 14309CD90  getConstraintInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/fixed/hkpfixedconstraintdata.cpp:72)
 
 void __thiscall
-hkpFixedConstraintData::getConstraintInfo(hkpFixedConstraintData *this,ConstraintInfo *param_1)
+hkpFixedConstraintData::getConstraintInfo(hkpFixedConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xd0,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xd0,infoOut);
   return;
 }
 
@@ -243,16 +245,17 @@ hkpFixedConstraintData::getConstraintInfo(hkpFixedConstraintData *this,Constrain
 
 void __thiscall
 hkpFixedConstraintData::getRuntimeInfo
-          (hkpFixedConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpFixedConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  if ((param_1.m_bool == '\0') && ((this->m_atoms).m_ballSocket.m_breachImpulse == 3.40282e+38)) {
-    param_2->m_sizeOfExternalRuntime = 0;
-    param_2->m_numSolverResults = 0;
+  if ((wantRuntime.m_bool == '\0') && ((this->m_atoms).m_ballSocket.m_breachImpulse == 3.40282e+38))
+  {
+    infoOut->m_sizeOfExternalRuntime = 0;
+    infoOut->m_numSolverResults = 0;
     return;
   }
-  param_2->m_numSolverResults = 6;
-  param_2->m_sizeOfExternalRuntime = 0x30;
+  infoOut->m_numSolverResults = 6;
+  infoOut->m_sizeOfExternalRuntime = 0x30;
   return;
 }
 
@@ -286,14 +289,14 @@ int __thiscall hkpFixedConstraintData::getType(hkpFixedConstraintData *this)
 // 14309D190  setSolvingMethod  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/fixed/hkpfixedconstraintdata.cpp:108)
 
 void __thiscall
-hkpFixedConstraintData::setSolvingMethod(hkpFixedConstraintData *this,SolvingMethod param_1)
+hkpFixedConstraintData::setSolvingMethod(hkpFixedConstraintData *this,SolvingMethod method)
 
 {
-  if (param_1 == METHOD_STABILIZED) {
+  if (method == METHOD_STABILIZED) {
     (this->m_atoms).m_setupStabilization.m_enabled.m_bool = '\x01';
     (this->m_atoms).m_ballSocket.m_solvingMethod.m_storage = '\0';
   }
-  else if (param_1 == METHOD_OLD) {
+  else if (method == METHOD_OLD) {
     (this->m_atoms).m_setupStabilization.m_enabled.m_bool = '\0';
     (this->m_atoms).m_ballSocket.m_solvingMethod.m_storage = '\x01';
     return;
@@ -305,21 +308,23 @@ hkpFixedConstraintData::setSolvingMethod(hkpFixedConstraintData *this,SolvingMet
 // 14309CDB0  getInertiaStabilizationFactor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/fixed/hkpfixedconstraintdata.cpp:134)
 
 hkResult __thiscall
-hkpFixedConstraintData::getInertiaStabilizationFactor(hkpFixedConstraintData *this,float *param_1)
+hkpFixedConstraintData::getInertiaStabilizationFactor
+          (hkpFixedConstraintData *this,float *inertiaStabilizationFactorOut)
 
 {
   float *in_R8;
   
   *in_R8 = (this->m_atoms).m_ballSocket.m_inertiaStabilizationFactor;
-  *param_1 = 0.0;
-  return (hkResult)(int)param_1;
+  *inertiaStabilizationFactorOut = 0.0;
+  return (hkResult)(int)inertiaStabilizationFactorOut;
 }
 
 
 // 14309D120  setInertiaStabilizationFactor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/fixed/hkpfixedconstraintdata.cpp:140)
 
 hkResult __thiscall
-hkpFixedConstraintData::setInertiaStabilizationFactor(hkpFixedConstraintData *this,float param_1)
+hkpFixedConstraintData::setInertiaStabilizationFactor
+          (hkpFixedConstraintData *this,float inertiaStabilizationFactorIn)
 
 {
   undefined4 *in_RDX;
@@ -344,8 +349,8 @@ hkpFixedConstraintData::setInertiaStabilizationFactor(hkpFixedConstraintData *th
 
 void __thiscall
 hkpFixedConstraintData::getAppliedLinearImpulse
-          (hkpFixedConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpFixedConstraintData *this,hkTransformf *worldFromBodyA,hkTransformf *worldFromBodyB,
+          hkpConstraintRuntime *runtimeIn,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
@@ -353,10 +358,10 @@ hkpFixedConstraintData::getAppliedLinearImpulse
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)param_3),0);
-  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 8)),0x10);
-  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416(*(uint *)(param_3 + 0x10)),0x20);
-  param_4->m_quad = _Var1;
+  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)runtimeIn),0);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtimeIn + 8)),0x10);
+  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416(*(uint *)(runtimeIn + 0x10)),0x20);
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -365,7 +370,7 @@ hkpFixedConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpFixedConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpFixedConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkpFixedConstraintData *this,hkpConstraintRuntime *runtime,AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -374,16 +379,16 @@ hkpFixedConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_ballSocket,(hkpSolverResults *)param_1,param_2,
-             local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_ballSocket,(hkpSolverResults *)runtime,
+             impulseOut,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_ang,(hkpSolverResults *)(param_1 + 0x18),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_ang,(hkpSolverResults *)(runtime + 0x18),
+             impulseOut,local_res10,local_res8);
   return;
 }
 

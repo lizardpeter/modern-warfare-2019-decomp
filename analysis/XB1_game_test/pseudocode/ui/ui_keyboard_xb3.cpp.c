@@ -23,20 +23,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __cdecl XB3_KeyboardUpdate(void)
 
 {
-  LocalClientNum_t LVar1;
-  xb3_keyboard_store *pxVar2;
+  LocalClientNum_t localClientNum;
+  xb3_keyboard_store *resultString;
   
   if (s_xb3KeyboardStore.isComplete != false) {
-    LVar1 = CL_Mgr_GetClientFromController(s_xb3KeyboardStore.controllerIndex);
+    localClientNum = CL_Mgr_GetClientFromController(s_xb3KeyboardStore.controllerIndex);
     if (s_xb3KeyboardStore.wasCanceled == false) {
-      pxVar2 = &s_xb3KeyboardStore;
+      resultString = &s_xb3KeyboardStore;
       if (s_xb3KeyboardStore.wasError != false) {
-        pxVar2 = (xb3_keyboard_store *)0x0;
+        resultString = (xb3_keyboard_store *)0x0;
       }
-      UI_CallKeyboardCallback(LVar1,pxVar2->str);
+      UI_CallKeyboardCallback(localClientNum,resultString->str);
     }
     else {
-      UI_CallKeyboardCallbackCancelled(LVar1);
+      UI_CallKeyboardCallbackCancelled(localClientNum);
     }
     s_xb3KeyboardStore.isComplete = false;
     s_xb3KeyboardStore.wasError = false;
@@ -55,17 +55,17 @@ void __cdecl XB3_KeyboardUpdate(void)
 
 void __cdecl
 UI_ShowKeyboard_Impl
-          (int param_1,char *param_2,char *param_3,int param_4,UI_KEYBOARD_TYPE param_5,bool param_6
-          ,bool param_7)
+          (int controllerIndex,char *title,char *defaultText,int maxlen,UI_KEYBOARD_TYPE type,
+          bool openAsModal,bool useAutoAlign)
 
 {
   longlong *plVar1;
   int iVar2;
-  long lVar3;
-  KeyboardOptions *pKVar4;
-  String *pSVar5;
-  AsyncOperationCompletedHandler<Platform::String__> *pAVar6;
-  undefined4 uVar7;
+  long __hrArg;
+  KeyboardOptions *pKVar3;
+  String *pSVar4;
+  AsyncOperationCompletedHandler<Platform::String__> *pAVar5;
+  undefined4 uVar6;
   undefined1 auStackY_4c8 [32];
   longlong *local_490;
   Guid local_488;
@@ -81,28 +81,28 @@ UI_ShowKeyboard_Impl
   
   local_468 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_4c8;
-  MultiByteToWideChar(0xfde9,0,param_2,-1,local_248,0x100);
+  MultiByteToWideChar(0xfde9,0,title,-1,local_248,0x100);
   local_4a = 0;
-  if (param_5 == UI_KEYBOARD_TYPE_NUMBER_EMPTY) {
+  if (type == UI_KEYBOARD_TYPE_NUMBER_EMPTY) {
     MultiByteToWideChar(0xfde9,0,"",-1,local_448,0x100);
   }
   else {
-    MultiByteToWideChar(0xfde9,0,param_3,-1,local_448,0x100);
+    MultiByteToWideChar(0xfde9,0,defaultText,-1,local_448,0x100);
     local_24a = 0;
-    uVar7 = 0;
-    if (param_5 == UI_KEYBOARD_TYPE_EMAIL) {
-      uVar7 = 5;
+    uVar6 = 0;
+    if (type == UI_KEYBOARD_TYPE_EMAIL) {
+      uVar6 = 5;
       goto LAB_1427808b7;
     }
-    if (param_5 == UI_KEYBOARD_TYPE_PASSWORD) {
-      uVar7 = 0x1f;
+    if (type == UI_KEYBOARD_TYPE_PASSWORD) {
+      uVar6 = 0x1f;
       goto LAB_1427808b7;
     }
-    if (param_5 != UI_KEYBOARD_TYPE_NUMBER) goto LAB_1427808b7;
+    if (type != UI_KEYBOARD_TYPE_NUMBER) goto LAB_1427808b7;
   }
-  uVar7 = 0x1d;
+  uVar6 = 0x1d;
 LAB_1427808b7:
-  if (0xff < param_4) {
+  if (0xff < maxlen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_keyboard_xb3.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"(maxlen < 256)","%s");
@@ -110,41 +110,41 @@ LAB_1427808b7:
   s_xb3KeyboardStore.isComplete = false;
   s_xb3KeyboardStore.wasError = false;
   s_xb3KeyboardStore.wasCanceled = false;
-  s_xb3KeyboardStore.controllerIndex = param_1;
+  s_xb3KeyboardStore.controllerIndex = controllerIndex;
   memset(&s_xb3KeyboardStore,0,0x100);
-  pKVar4 = Windows::Xbox::UI::KeyboardOptions::KeyboardOptions((KeyboardOptions *)0x0);
+  pKVar3 = Windows::Xbox::UI::KeyboardOptions::KeyboardOptions((KeyboardOptions *)0x0);
   local_490 = (longlong *)0x0;
-  local_460 = pKVar4;
-  pSVar5 = Platform::String::String((String *)0x0,local_448);
-  iVar2 = (**(code **)(*(longlong *)pKVar4 + 0x38))(pKVar4,pSVar5);
+  local_460 = pKVar3;
+  pSVar4 = Platform::String::String((String *)0x0,local_448);
+  iVar2 = (**(code **)(*(longlong *)pKVar3 + 0x38))(pKVar3,pSVar4);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
   __Platform_WindowsDeleteString();
-  pSVar5 = Platform::String::String((String *)0x0,local_248);
-  iVar2 = (**(code **)(*(longlong *)pKVar4 + 0x48))(pKVar4,pSVar5);
+  pSVar4 = Platform::String::String((String *)0x0,local_248);
+  iVar2 = (**(code **)(*(longlong *)pKVar3 + 0x48))(pKVar3,pSVar4);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
-  __Platform_WindowsDeleteString(pSVar5);
+  __Platform_WindowsDeleteString(pSVar4);
   iVar2 = __Platform_WindowsCreateStringReference(L"",0,&local_488);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
-  iVar2 = (**(code **)(*(longlong *)pKVar4 + 0x58))(pKVar4,local_490);
+  iVar2 = (**(code **)(*(longlong *)pKVar3 + 0x58))(pKVar3,local_490);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
-  iVar2 = (**(code **)(*(longlong *)pKVar4 + 0x98))(pKVar4,uVar7);
+  iVar2 = (**(code **)(*(longlong *)pKVar3 + 0x98))(pKVar3,uVar6);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
-  iVar2 = (**(code **)(*(longlong *)pKVar4 + 0x68))(pKVar4,param_4);
+  iVar2 = (**(code **)(*(longlong *)pKVar3 + 0x68))(pKVar3,maxlen);
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
@@ -161,11 +161,11 @@ LAB_1427808b7:
   local_488.__j = 0xa7;
   local_488.__k = 'J';
   local_490 = (longlong *)0x0;
-  lVar3 = __winRT::__getActivationFactoryByPCWSTR(L"Windows.Xbox.UI.SystemUI",&local_488,&local_490)
-  ;
-  if (-1 < lVar3) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.UI.SystemUI",&local_488,&local_490);
+  if (-1 < __hrArg) {
     local_470 = (longlong *)0x0;
-    iVar2 = (**(code **)(*local_490 + 0x30))(local_490,pKVar4,&local_470);
+    iVar2 = (**(code **)(*local_490 + 0x30))(local_490,pKVar3,&local_470);
     plVar1 = local_470;
     if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -181,24 +181,24 @@ LAB_1427808b7:
       (**(code **)(*local_490 + 0x10))();
     }
     local_458 = plVar1;
-    pAVar6 = Platform::Details::Heap::Allocate(0x18,0x130);
-    pAVar6 = Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::
+    pAVar5 = Platform::Details::Heap::Allocate(0x18,0x130);
+    pAVar5 = Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::
              AsyncOperationCompletedHandler<Platform::String__><<lambda_2aedc0b2fd20ae6733201255f147c300>_>
-                       (pAVar6,(<lambda_2aedc0b2fd20ae6733201255f147c300>)param_4,Any,false);
-    iVar2 = (**(code **)(*plVar1 + 0x30))(plVar1,pAVar6);
+                       (pAVar5,(<lambda_2aedc0b2fd20ae6733201255f147c300>)maxlen,Any,false);
+    iVar2 = (**(code **)(*plVar1 + 0x30))(plVar1,pAVar5);
     if (-1 < iVar2) {
-      if (pAVar6 != (AsyncOperationCompletedHandler<Platform::String__> *)0x0) {
-        (**(code **)(pAVar6->_padding_ + 0x10))(pAVar6);
+      if (pAVar5 != (AsyncOperationCompletedHandler<Platform::String__> *)0x0) {
+        (**(code **)(pAVar5->_padding_ + 0x10))(pAVar5);
       }
       (**(code **)(*plVar1 + 0x10))(plVar1);
-      (**(code **)(*(longlong *)pKVar4 + 0x10))(pKVar4);
+      (**(code **)(*(longlong *)pKVar3 + 0x10))(pKVar3);
       return;
     }
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(lVar3);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -206,7 +206,7 @@ LAB_1427808b7:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UI_KeyboardUpdate(LocalClientNum_t param_1)
+void __cdecl UI_KeyboardUpdate(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -215,22 +215,23 @@ void __cdecl UI_KeyboardUpdate(LocalClientNum_t param_1)
 
 // 142780730  UI_ClanKeyboard_callback  (ui/ui_keyboard_xb3.cpp:148)
 
-void __cdecl UI_ClanKeyboard_callback(int param_1,bool param_2,char *param_3)
+void __cdecl
+UI_ClanKeyboard_callback(int localControllerIndex,bool changeConfirmed,char *resultString)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *clanName;
   
-  if (param_2) {
-    pcVar2 = stripSpaces(param_3);
-    CL_PlayerData_SanitizeClanName(pcVar2);
-    bVar1 = CL_PlayerData_ValidateActivisionClanNames(param_1,pcVar2);
+  if (changeConfirmed) {
+    clanName = stripSpaces(resultString);
+    CL_PlayerData_SanitizeClanName(clanName);
+    bVar1 = CL_PlayerData_ValidateActivisionClanNames(localControllerIndex,clanName);
     if (!bVar1) {
       Com_SetErrorMessage("PATCH_MENU/CLANTAG_NOTALLOWED");
       return;
     }
   }
-  Live_OnClanTagEnteredByUser(param_1,param_2,param_3);
+  Live_OnClanTagEnteredByUser(localControllerIndex,changeConfirmed,resultString);
   return;
 }
 
@@ -239,13 +240,13 @@ void __cdecl UI_ClanKeyboard_callback(int param_1,bool param_2,char *param_3)
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Platform::String__>_>
-          (AsyncOperationCompletedHandler<Platform::String__> *param_1)
+          (AsyncOperationCompletedHandler<Platform::String__> *__objArg)
 
 {
-  if (param_1 != (AsyncOperationCompletedHandler<Platform::String__> *)0x0) {
+  if (__objArg != (AsyncOperationCompletedHandler<Platform::String__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142780218. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -259,7 +260,7 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_2aedc0b2fd20ae6733201255f147c300>,void,Windows::Foundation::IAsyncOperation<Platform::String_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Platform::String__> *param_1,AsyncStatus param_2)
+::Invoke(void *this,IAsyncOperation<Platform::String__> *<__args_0>,AsyncStatus <__args_1>)
 
 {
   int cbMultiByte;
@@ -269,10 +270,10 @@ __abi_FunctorCapture<<lambda_2aedc0b2fd20ae6733201255f147c300>,void,Windows::Fou
   longlong local_res8;
   undefined8 local_res10;
   
-  if (param_2 == Completed) {
+  if (<__args_1> == Completed) {
     cbMultiByte = *(int *)((longlong)this + 8);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)<__args_0> + 0x40))(<__args_0>,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -298,14 +299,14 @@ __abi_FunctorCapture<<lambda_2aedc0b2fd20ae6733201255f147c300>,void,Windows::Fou
     s_xb3KeyboardStore.wasCanceled = false;
     return;
   }
-  if (param_2 == Canceled) {
+  if (<__args_1> == Canceled) {
     s_xb3KeyboardStore.str[0] = '\0';
     s_xb3KeyboardStore.isComplete = true;
     s_xb3KeyboardStore.wasError = false;
     s_xb3KeyboardStore.wasCanceled = true;
     return;
   }
-  if (param_2 == Error) {
+  if (<__args_1> == Error) {
     s_xb3KeyboardStore.str[0] = '\0';
     s_xb3KeyboardStore.isComplete = true;
     s_xb3KeyboardStore.wasError = true;
@@ -325,7 +326,8 @@ AsyncOperationCompletedHandler<Platform::String__> * __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::
 AsyncOperationCompletedHandler<Platform::String__><<lambda_2aedc0b2fd20ae6733201255f147c300>_>
           (AsyncOperationCompletedHandler<Platform::String__> *this,
-          <lambda_2aedc0b2fd20ae6733201255f147c300> param_1,CallbackContext param_2,bool param_3)
+          <lambda_2aedc0b2fd20ae6733201255f147c300> __param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -340,7 +342,8 @@ AsyncOperationCompletedHandler<Platform::String__><<lambda_2aedc0b2fd20ae6733201
         _vftable__for__Platform__Object__;
   this->_padding_ = (longlong)&AsyncOperationCompletedHandler<Platform::String_^___ptr64>::_vftable_
   ;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -351,7 +354,7 @@ AsyncOperationCompletedHandler<Platform::String__><<lambda_2aedc0b2fd20ae6733201
          (char *)&Platform::Details::
                   __abi_FunctorCapture<<lambda_2aedc0b2fd20ae6733201255f147c300>,void,Windows::Foundation::IAsyncOperation<Platform::String_^>_^,enum_Windows::Foundation::AsyncStatus>
                   ::_vftable_;
-    *(int *)((this->__capture).smallCapture + 1) = param_1.maxlen;
+    *(int *)((this->__capture).smallCapture + 1) = __param0.maxlen;
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   return this;
@@ -365,9 +368,9 @@ Windows::Xbox::UI::KeyboardOptions::KeyboardOptions(KeyboardOptions *this)
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  KeyboardOptions *pKVar4;
+  long __hrArg;
+  int iVar2;
+  KeyboardOptions *pKVar3;
   longlong *local_res10;
   longlong *local_res18;
   KeyboardOptions *local_res20;
@@ -385,16 +388,16 @@ Windows::Xbox::UI::KeyboardOptions::KeyboardOptions(KeyboardOptions *this)
   local_30.__j = '\0';
   local_30.__k = 'F';
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.UI.KeyboardOptions",&local_30,&local_res18);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.UI.KeyboardOptions",&local_30,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  iVar2 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
   plVar1 = local_res10;
-  if (-1 < iVar3) {
+  if (-1 < iVar2) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 8))();
     }
@@ -402,31 +405,31 @@ Windows::Xbox::UI::KeyboardOptions::KeyboardOptions(KeyboardOptions *this)
       (**(code **)(*local_res10 + 0x10))();
     }
     local_res20 = (KeyboardOptions *)0x0;
-    pKVar4 = (KeyboardOptions *)0x0;
+    pKVar3 = (KeyboardOptions *)0x0;
     if ((plVar1 != (longlong *)0x0) &&
-       (iVar3 = (**(code **)*plVar1)
+       (iVar2 = (**(code **)*plVar1)
                           (plVar1,&__uuidof__AVKeyboardOptions_UI_Xbox_Windows__,&local_res20),
-       iVar3 == 0)) {
-      pKVar4 = local_res20;
+       iVar2 == 0)) {
+      pKVar3 = local_res20;
     }
-    if (pKVar4 != (KeyboardOptions *)0x0) {
-      (**(code **)(*(longlong *)pKVar4 + 8))(pKVar4);
-      (**(code **)(*(longlong *)pKVar4 + 0x10))(pKVar4);
+    if (pKVar3 != (KeyboardOptions *)0x0) {
+      (**(code **)(*(longlong *)pKVar3 + 8))(pKVar3);
+      (**(code **)(*(longlong *)pKVar3 + 0x10))(pKVar3);
     }
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    if (pKVar4 != (KeyboardOptions *)0x0) {
-      (**(code **)(*(longlong *)pKVar4 + 8))(pKVar4);
-      (**(code **)(*(longlong *)pKVar4 + 0x10))(pKVar4);
+    if (pKVar3 != (KeyboardOptions *)0x0) {
+      (**(code **)(*(longlong *)pKVar3 + 8))(pKVar3);
+      (**(code **)(*(longlong *)pKVar3 + 0x10))(pKVar3);
     }
     if (local_res18 != (longlong *)0x0) {
       (**(code **)(*local_res18 + 0x10))();
     }
-    return pKVar4;
+    return pKVar3;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(iVar2);
 }
 
 
@@ -483,10 +486,10 @@ Windows::Foundation::IAsyncOperation<Platform::String_^>::GetResults
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::Invoke
           (AsyncOperationCompletedHandler<Platform::String__> *this,
-          IAsyncOperation<Platform::String__> *param_1,AsyncStatus param_2)
+          IAsyncOperation<Platform::String__> *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Platform::String_^___ptr64>::_vftable__for____abi_IUnknown__)
@@ -496,10 +499,10 @@ Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::Invoke
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -509,17 +512,17 @@ Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::Invoke
 
 void __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::__abi_IDelegate::Invoke
-          (__abi_IDelegate *this,IAsyncOperation<Platform::String__> *param_1,AsyncStatus param_2)
+          (__abi_IDelegate *this,IAsyncOperation<Platform::String__> *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -527,18 +530,19 @@ Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::__abi_I
 
 IAsyncOperation<Platform::String__> * __thiscall
 Windows::Xbox::UI::ISystemUIStatics7::ShowVirtualKeyboardWithOptionsAsync
-          (ISystemUIStatics7 *this,KeyboardOptions *param_1)
+          (ISystemUIStatics7 *this,KeyboardOptions *__param0)
 
 {
   IAsyncOperation<Platform::String__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncOperation<Platform::String__> *local_res8 [4];
   
   local_res8[0] = (IAsyncOperation<Platform::String__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAsyncOperation<Platform::String__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -548,7 +552,7 @@ Windows::Xbox::UI::ISystemUIStatics7::ShowVirtualKeyboardWithOptionsAsync
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -620,7 +624,7 @@ __abi_AddRef_adjustor_16__(AsyncOperationCompletedHandler<Platform::String_____p
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::__abi_GetIids
-          (AsyncOperationCompletedHandler<Platform::String__> *this,ulong *param_1,Guid **param_2)
+          (AsyncOperationCompletedHandler<Platform::String__> *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -640,7 +644,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::__abi_G
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -693,13 +697,13 @@ __abi_GetIids_adjustor_16__
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::__abi_GetRuntimeClassName
-          (AsyncOperationCompletedHandler<Platform::String__> *this,HSTRING__ **param_1)
+          (AsyncOperationCompletedHandler<Platform::String__> *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.AsyncOperationCompletedHandler`1<String>",0x3b,param_1);
+                    (L"Windows.Foundation.AsyncOperationCompletedHandler`1<String>",0x3b,__param0);
   return lVar1;
 }
 
@@ -748,10 +752,10 @@ __abi_GetRuntimeClassName_adjustor_16__
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::__abi_GetTrustLevel
-          (AsyncOperationCompletedHandler<Platform::String__> *this,__abi_TrustLevel *param_1)
+          (AsyncOperationCompletedHandler<Platform::String__> *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -802,7 +806,7 @@ __abi_GetTrustLevel_adjustor_16__
 
 long __thiscall
 Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::__abi_QueryInterface
-          (AsyncOperationCompletedHandler<Platform::String__> *this,Guid *param_1,void **param_2)
+          (AsyncOperationCompletedHandler<Platform::String__> *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -821,32 +825,32 @@ Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::__abi_Q
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xb79a741f &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x50ae7fb5)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x1291999e &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x413dec01)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xb79a741f &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x50ae7fb5)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x1291999e &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x413dec01)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -862,7 +866,7 @@ Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^>::__abi_Q
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -1000,10 +1004,10 @@ __abi_Release_adjustor_16__(AsyncOperationCompletedHandler<Platform::String_____
 
 long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVString_Platform_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAVString_Platform___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAVString_Platform___34_W4AsyncStatus_34__Z
-          (void *this,IAsyncOperation<Platform::String__> *param_1,AsyncStatus param_2)
+          (void *this,IAsyncOperation<Platform::String__> *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::AsyncOperationCompletedHandler<Platform::String_^___ptr64>::
@@ -1011,10 +1015,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVString_Platform
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -1025,99 +1029,99 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVString_Platform
 
 void __thiscall
 Windows::Foundation::IAsyncOperation<Platform::String_^>::Completed::set
-          (void *this,AsyncOperationCompletedHandler<Platform::String__> *param_1)
+          (void *this,AsyncOperationCompletedHandler<Platform::String__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 142781150  set  (line unknown)
 
-void __thiscall Windows::Xbox::UI::IKeyboardOptions::DefaultText::set(void *this,String *param_1)
+void __thiscall Windows::Xbox::UI::IKeyboardOptions::DefaultText::set(void *this,String *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 142781180  set  (line unknown)
 
 void __thiscall
-Windows::Xbox::UI::IKeyboardOptions::DescriptionText::set(void *this,String *param_1)
+Windows::Xbox::UI::IKeyboardOptions::DescriptionText::set(void *this,String *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x58))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x58))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 1427811B0  set  (line unknown)
 
 void __thiscall
-Windows::Xbox::UI::IKeyboardOptions::InputScope::set(void *this,VirtualKeyboardInputScope param_1)
+Windows::Xbox::UI::IKeyboardOptions::InputScope::set(void *this,VirtualKeyboardInputScope __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x98))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x98))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 1427811E0  set  (line unknown)
 
-void __thiscall Windows::Xbox::UI::IKeyboardOptions::MaxLength::set(void *this,uint param_1)
+void __thiscall Windows::Xbox::UI::IKeyboardOptions::MaxLength::set(void *this,uint __param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x68))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x68))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 142781210  set  (line unknown)
 
-void __thiscall Windows::Xbox::UI::IKeyboardOptions::TitleText::set(void *this,String *param_1)
+void __thiscall Windows::Xbox::UI::IKeyboardOptions::TitleText::set(void *this,String *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x48))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x48))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

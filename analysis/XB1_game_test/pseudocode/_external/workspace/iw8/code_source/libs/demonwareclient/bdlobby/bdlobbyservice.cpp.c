@@ -2,10 +2,10 @@
 
 // 1435F40D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdanticheatchallenges.h:19)
 
-void __cdecl bdAntiCheatChallenges::operator_delete(void *param_1)
+void __cdecl bdAntiCheatChallenges::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -15,15 +15,15 @@ void __cdecl bdAntiCheatChallenges::operator_delete(void *param_1)
 bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::
 bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>
-          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -32,10 +32,10 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -49,14 +49,14 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>
 
 bdHashMap<bdString,bdMail_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdMail_*,bdHashingClass>::bdHashMap<bdString,bdMail_*,bdHashingClass>
-          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMail *,class bdHashingClass>::createMap",0x1e6,
@@ -64,10 +64,10 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::bdHashMap<bdString,bdMail_*,bdHashi
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -82,14 +82,15 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::bdHashMap<bdString,bdMail_*,bdHashi
 bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::
 bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>
-          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -98,10 +99,10 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -116,14 +117,15 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>
 bdHashMap<bdString,bdMarketplace_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::
 bdHashMap<bdString,bdMarketplace_*,bdHashingClass>
-          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMarketplace *,class bdHashingClass>::createMap",
@@ -131,10 +133,10 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -149,14 +151,15 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>
 bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::
 bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>
-          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMatchMaking *,class bdHashingClass>::createMap",
@@ -164,10 +167,10 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -179,14 +182,15 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>
 
 bdHashMap<bdString,bdPlayerVote_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>
-          (bdHashMap<bdString,bdPlayerVote_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdPlayerVote_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdPlayerVote *,class bdHashingClass>::createMap",
@@ -194,10 +198,10 @@ bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::bdHashMap<bdString,bdPlayerVo
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -212,15 +216,15 @@ bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::bdHashMap<bdString,bdPlayerVo
 bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::
 bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>
-          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -229,10 +233,10 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -247,15 +251,15 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>
 bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::
 bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>
-          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -264,10 +268,10 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -281,14 +285,15 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>
 
 bdHashMap<bdString,bdReward_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdReward_*,bdHashingClass>::bdHashMap<bdString,bdReward_*,bdHashingClass>
-          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,uint initialCapacity,float loadFactor
+          )
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdReward *,class bdHashingClass>::createMap",0x1e6
@@ -296,10 +301,10 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::bdHashMap<bdString,bdReward_*,bdH
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -314,15 +319,15 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::bdHashMap<bdString,bdReward_*,bdH
 bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::
 bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>
-          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -331,10 +336,10 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -346,14 +351,15 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>
 
 bdHashMap<bdString,bdService_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdService_*,bdHashingClass>::bdHashMap<bdString,bdService_*,bdHashingClass>
-          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdService *,class bdHashingClass>::createMap",
@@ -361,10 +367,10 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::bdHashMap<bdString,bdService_*,b
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -378,14 +384,15 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::bdHashMap<bdString,bdService_*,b
 
 bdHashMap<bdString,bdStorage_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdStorage_*,bdHashingClass>::bdHashMap<bdString,bdStorage_*,bdHashingClass>
-          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdStorage *,class bdHashingClass>::createMap",
@@ -393,10 +400,10 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::bdHashMap<bdString,bdStorage_*,b
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -411,14 +418,15 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::bdHashMap<bdString,bdStorage_*,b
 bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::
 bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>
-          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdTeamShowcase *,class bdHashingClass>::createMap"
@@ -426,10 +434,10 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -443,14 +451,14 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>
 
 bdHashMap<bdString,bdTeams_*,bdHashingClass> * __thiscall
 bdHashMap<bdString,bdTeams_*,bdHashingClass>::bdHashMap<bdString,bdTeams_*,bdHashingClass>
-          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdTeams *,class bdHashingClass>::createMap",0x1e6,
@@ -458,10 +466,10 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::bdHashMap<bdString,bdTeams_*,bdHas
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -474,14 +482,14 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::bdHashMap<bdString,bdTeams_*,bdHas
 bdHashMap<bdEventType,bdPushMessageHandler_*,bdHashingClass> * __thiscall
 bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::
 bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>
-          (void *this,uint param_1,float param_2)
+          (void *this,uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   void *_Dst;
   
   *(undefined4 *)((longlong)this + 0x1c) = 0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -490,10 +498,10 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>
     *(undefined4 *)((longlong)this + 8) = 0x3f400000;
   }
   *(undefined4 *)this = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   *(uint *)((longlong)this + 4) = uVar1;
-  *(int *)((longlong)this + 0xc) = (int)(longlong)((float)uVar1 * param_2);
-  *(float *)((longlong)this + 8) = param_2;
+  *(int *)((longlong)this + 0xc) = (int)(longlong)((float)uVar1 * loadFactor);
+  *(float *)((longlong)this + 8) = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   *(void **)((longlong)this + 0x10) = _Dst;
   memset(_Dst,0,(ulonglong)*(uint *)((longlong)this + 4) << 3);
@@ -503,170 +511,170 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>
 
 // 1435F4310  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdesportsprovider/bdmlg.h:22)
 
-void __cdecl bdMLG::operator_delete(void *param_1)
+void __cdecl bdMLG::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4690  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bduserlogoffrecords/bduserlogoffrecordsservice.h:25)
 
-void __cdecl bdUserLogoffRecordsService::operator_delete(void *param_1)
+void __cdecl bdUserLogoffRecordsService::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F44D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdregulations/bdregulations.h:28)
 
-void __cdecl bdRegulations::operator_delete(void *param_1)
+void __cdecl bdRegulations::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F41F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrosstitlelocalizedstrings/bdcrosstitlelocalizedstrings.h:29)
 
-void __cdecl bdCrossTitleLocalizedStrings::operator_delete(void *param_1)
+void __cdecl bdCrossTitleLocalizedStrings::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F42F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlootgeneration/bdlootgeneration.h:29)
 
-void __cdecl bdLootGeneration::operator_delete(void *param_1)
+void __cdecl bdLootGeneration::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F43D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchscheduler/bdmatchscheduler.h:29)
 
-void __cdecl bdMatchScheduler::operator_delete(void *param_1)
+void __cdecl bdMatchScheduler::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4490  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdresttaskmanager.h:29)
 
-void __cdecl bdRESTTaskManager::operator_delete(void *param_1)
+void __cdecl bdRESTTaskManager::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4210  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdddl/bdddl.h:30)
 
-void __cdecl bdDDL::operator_delete(void *param_1)
+void __cdecl bdDDL::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F44B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeemablecodeservice.h:30)
 
-void __cdecl bdRedeemableCodeService::operator_delete(void *param_1)
+void __cdecl bdRedeemableCodeService::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4110  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcodo/bdcodoteammarketplace.h:31)
 
-void __cdecl bdCODOTeamMarketplace::operator_delete(void *param_1)
+void __cdecl bdCODOTeamMarketplace::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4590  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdsingleidentitybase.h:32)
 
-void __cdecl bdSingleIdentityBase::operator_delete(void *param_1)
+void __cdecl bdSingleIdentityBase::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4290  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdgroup/bdgroup.h:33)
 
-void __cdecl bdGroup::operator_delete(void *param_1)
+void __cdecl bdGroup::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4250  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdeventlog/bdeventlog.h:34)
 
-void __cdecl bdEventLog::operator_delete(void *param_1)
+void __cdecl bdEventLog::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4350  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmail/bdmail.h:35)
 
-void __cdecl bdMail::operator_delete(void *param_1)
+void __cdecl bdMail::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4510  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdremotetaskmanager/bdremotetaskmanager.h:35)
 
-void __cdecl bdRemoteTaskManager::operator_delete(void *param_1)
+void __cdecl bdRemoteTaskManager::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4070  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementclient.h:36)
 
-void __cdecl bdAchievementClient::operator_delete(void *param_1)
+void __cdecl bdAchievementClient::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F42B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdkeyarchive/bdkeyarchive.h:36)
 
-void __cdecl bdKeyArchive::operator_delete(void *param_1)
+void __cdecl bdKeyArchive::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -758,33 +766,33 @@ bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  ulonglong uVar4;
-  uint uVar5;
+  Node *p;
+  ulonglong uVar3;
+  uint uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdPlayerVote *,class bdHashingClass>::clear",0x3a,
                  "bdHashMap::clear, another iterator is being held while clearing the hashmap");
-  uVar4 = 0;
+  uVar3 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar4];
-      if (ppNVar2[uVar4] != (Node *)0x0) {
+      p = ppNVar2[uVar3];
+      if (ppNVar2[uVar3] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar4] = (Node *)0x0;
-      uVar5 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar5;
-    } while (uVar5 < this->m_capacity);
+      ppNVar2[uVar3] = (Node *)0x0;
+      uVar4 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar4;
+    } while (uVar4 < this->m_capacity);
   }
   this->m_size = 0;
   bdMemory::deallocate(this->m_map);
@@ -929,240 +937,240 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::
 
 // 1435F4050  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdabtesting/bdabtesting.h:37)
 
-void __cdecl bdABTesting::operator_delete(void *param_1)
+void __cdecl bdABTesting::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4090  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementsengineservice.h:37)
 
-void __cdecl bdAchievementsEngineService::operator_delete(void *param_1)
+void __cdecl bdAchievementsEngineService::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4150  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcounter/bdcounter.h:37)
 
-void __cdecl bdCounter::operator_delete(void *param_1)
+void __cdecl bdCounter::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4230  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bddml/bddml.h:37)
 
-void __cdecl bdDML::operator_delete(void *param_1)
+void __cdecl bdDML::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F41D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/bdcrossplatformuserlists.h:40)
 
-void __cdecl bdCrossPlatformUserLists::operator_delete(void *param_1)
+void __cdecl bdCrossPlatformUserLists::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4370  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketingcomms/bdmarketingcomms.h:41)
 
-void __cdecl bdMarketingComms::operator_delete(void *param_1)
+void __cdecl bdMarketingComms::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4530  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bdreward.h:41)
 
-void __cdecl bdReward::operator_delete(void *param_1)
+void __cdecl bdReward::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F40B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdanticheat.h:42)
 
-void __cdecl bdAntiCheat::operator_delete(void *param_1)
+void __cdecl bdAntiCheat::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4450  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofiles.h:42)
 
-void __cdecl bdProfiles::operator_delete(void *param_1)
+void __cdecl bdProfiles::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4470  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdpublishervariables/bdpublishervariables.h:42)
 
-void __cdecl bdPublisherVariables::operator_delete(void *param_1)
+void __cdecl bdPublisherVariables::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4190  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdcrossplatformidentity.h:43)
 
-void __cdecl bdCrossPlatformIdentity::operator_delete(void *param_1)
+void __cdecl bdCrossPlatformIdentity::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4610  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdteamshowcase/bdteamshowcase.h:43)
 
-void __cdecl bdTeamShowcase::operator_delete(void *param_1)
+void __cdecl bdTeamShowcase::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4430  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdpooledstorage/bdpooledstorage.h:44)
 
-void __cdecl bdPooledStorage::operator_delete(void *param_1)
+void __cdecl bdPooledStorage::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F45F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtags/bdtags.h:44)
 
-void __cdecl bdTags::operator_delete(void *param_1)
+void __cdecl bdTags::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4270  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdfeatureban/bdfeatureban.h:45)
 
-void __cdecl bdFeatureBan::operator_delete(void *param_1)
+void __cdecl bdFeatureBan::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4570  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdserverinventory/bdserverinventory.h:45)
 
-void __cdecl bdServerInventory::operator_delete(void *param_1)
+void __cdecl bdServerInventory::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F46B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdvoterank/bdvoterank.h:49)
 
-void __cdecl bdVoteRank::operator_delete(void *param_1)
+void __cdecl bdVoteRank::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F40F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcodo/bdcodo.h:50)
 
-void __cdecl bdCODO::operator_delete(void *param_1)
+void __cdecl bdCODO::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4170  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/bdcrossplatformfriends.h:50)
 
-void __cdecl bdCrossPlatformFriends::operator_delete(void *param_1)
+void __cdecl bdCrossPlatformFriends::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F41B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/bdcrossplatformpresence.h:51)
 
-void __cdecl bdCrossPlatformPresence::operator_delete(void *param_1)
+void __cdecl bdCrossPlatformPresence::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F45D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdstorage/bdstorage.h:54)
 
-void __cdecl bdStorage::operator_delete(void *param_1)
+void __cdecl bdStorage::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F44F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrelayservice/bdrelayservice.h:55)
 
-void __cdecl bdRelayService::operator_delete(void *param_1)
+void __cdecl bdRelayService::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4670  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtitleutilities/bdtitleutilities.h:55)
 
-void __cdecl bdTitleUtilities::operator_delete(void *param_1)
+void __cdecl bdTitleUtilities::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4550  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrichpresence/bdrichpresenceservice.h:56)
 
-void __cdecl bdRichPresenceService::operator_delete(void *param_1)
+void __cdecl bdRichPresenceService::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -1176,9 +1184,9 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1187,24 +1195,24 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::clear
                  "bdHashMap<class bdString,class bdDemonataPushMessageHandler *,class bdHashingClass>::clear"
                  ,0x3a,"bdHashMap::clear, another iterator is being held while clearing the hashmap"
                 );
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1222,33 +1230,33 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMail *,class bdHashingClass>::clear",0x3a,
                  "bdHashMap::clear, another iterator is being held while clearing the hashmap");
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1266,9 +1274,9 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1276,24 +1284,24 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::clear
                  ,"bdHashMap<class bdString,class bdMarketingComms *,class bdHashingClass>::clear",
                  0x3a,"bdHashMap::clear, another iterator is being held while clearing the hashmap")
   ;
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1311,33 +1319,33 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMarketplace *,class bdHashingClass>::clear",0x3a
                  ,"bdHashMap::clear, another iterator is being held while clearing the hashmap");
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1355,33 +1363,33 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMatchMaking *,class bdHashingClass>::clear",0x3a
                  ,"bdHashMap::clear, another iterator is being held while clearing the hashmap");
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1397,33 +1405,33 @@ bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdPlayerVote *,class bdHashingClass>::clear",0x3a,
                  "bdHashMap::clear, another iterator is being held while clearing the hashmap");
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1441,9 +1449,9 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1452,24 +1460,24 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::clear
                  "bdHashMap<class bdString,class bdPublisherVariables *,class bdHashingClass>::clear"
                  ,0x3a,"bdHashMap::clear, another iterator is being held while clearing the hashmap"
                 );
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1487,9 +1495,9 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1498,24 +1506,24 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::clear
                  "bdHashMap<class bdString,class bdRedeemableCodeService *,class bdHashingClass>::clear"
                  ,0x3a,"bdHashMap::clear, another iterator is being held while clearing the hashmap"
                 );
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1533,33 +1541,33 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdReward *,class bdHashingClass>::clear",0x3a,
                  "bdHashMap::clear, another iterator is being held while clearing the hashmap");
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1577,9 +1585,9 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1588,24 +1596,24 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::clear
                  "bdHashMap<class bdString,class bdRichPresenceService *,class bdHashingClass>::clear"
                  ,0x3a,"bdHashMap::clear, another iterator is being held while clearing the hashmap"
                 );
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1621,33 +1629,33 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdService *,class bdHashingClass>::clear",0x3a,
                  "bdHashMap::clear, another iterator is being held while clearing the hashmap");
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1665,33 +1673,33 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdStorage *,class bdHashingClass>::clear",0x3a,
                  "bdHashMap::clear, another iterator is being held while clearing the hashmap");
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1709,9 +1717,9 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1719,24 +1727,24 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::clear
                  ,"bdHashMap<class bdString,class bdTeamShowcase *,class bdHashingClass>::clear",
                  0x3a,"bdHashMap::clear, another iterator is being held while clearing the hashmap")
   ;
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1754,33 +1762,33 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  Node *p;
+  uint uVar3;
+  ulonglong uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdTeams *,class bdHashingClass>::clear",0x3a,
                  "bdHashMap::clear, another iterator is being held while clearing the hashmap");
-  uVar5 = 0;
+  uVar4 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar5];
-      if (ppNVar2[uVar5] != (Node *)0x0) {
+      p = ppNVar2[uVar4];
+      if (ppNVar2[uVar4] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdString::~bdString(&pNVar3->m_key);
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdString::~bdString(&p->m_key);
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar5] = (Node *)0x0;
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < this->m_capacity);
+      ppNVar2[uVar4] = (Node *)0x0;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -1794,9 +1802,9 @@ void __thiscall bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
-  uint uVar5;
+  void *p;
+  ulonglong uVar3;
+  uint uVar4;
   
   bdHandleAssert(*(int *)((longlong)this + 0x1c) == 0,"(m_numIterators == 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1804,23 +1812,23 @@ void __thiscall bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass
                  "bdHashMap<enum bdEventType,class bdPushMessageHandler *,class bdHashingClass>::clear"
                  ,0x3a,"bdHashMap::clear, another iterator is being held while clearing the hashmap"
                 );
-  uVar4 = 0;
+  uVar3 = 0;
   if (*(int *)((longlong)this + 4) != 0) {
     do {
       lVar2 = *(longlong *)((longlong)this + 0x10);
-      pvVar3 = *(void **)(uVar4 * 8 + lVar2);
-      if (pvVar3 != (void *)0x0) {
+      p = *(void **)(uVar3 * 8 + lVar2);
+      if (p != (void *)0x0) {
         do {
-          pvVar1 = *(void **)((longlong)pvVar3 + 0x10);
-          bdMemory::deallocate(pvVar3);
-          pvVar3 = pvVar1;
+          pvVar1 = *(void **)((longlong)p + 0x10);
+          bdMemory::deallocate(p);
+          p = pvVar1;
         } while (pvVar1 != (void *)0x0);
         lVar2 = *(longlong *)((longlong)this + 0x10);
       }
-      *(undefined8 *)(uVar4 * 8 + lVar2) = 0;
-      uVar5 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar5;
-    } while (uVar5 < *(uint *)((longlong)this + 4));
+      *(undefined8 *)(uVar3 * 8 + lVar2) = 0;
+      uVar4 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar4;
+    } while (uVar4 < *(uint *)((longlong)this + 4));
   }
   *(undefined4 *)this = 0;
   return;
@@ -1829,50 +1837,50 @@ void __thiscall bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass
 
 // 1435F43B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdmatchmaking.h:65)
 
-void __cdecl bdMatchMaking::operator_delete(void *param_1)
+void __cdecl bdMatchMaking::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4650  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtencent/bdtencent.h:66)
 
-void __cdecl bdTencent::operator_delete(void *param_1)
+void __cdecl bdTencent::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F45B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdstats/bdstats.h:72)
 
-void __cdecl bdStats::operator_delete(void *param_1)
+void __cdecl bdStats::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4130  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdcontentstreaming.h:76)
 
-void __cdecl bdContentStreaming::operator_delete(void *param_1)
+void __cdecl bdContentStreaming::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4330  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdmw4service.h:77)
 
-void __cdecl bdMW4Service::operator_delete(void *param_1)
+void __cdecl bdMW4Service::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -1881,8 +1889,8 @@ void __cdecl bdMW4Service::operator_delete(void *param_1)
 
 bool __thiscall
 bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,bdString *param_1
-          ,bdDemonataPushMessageHandler **param_2)
+          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,bdString *key,
+          bdDemonataPushMessageHandler **value)
 
 {
   Node *pNVar1;
@@ -1890,10 +1898,10 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::get
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -1902,7 +1910,7 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::get
         if (pNVar1 == (Node *)0x0) {
           return false;
         }
-        *param_2 = pNVar1->m_data;
+        *value = pNVar1->m_data;
         bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                        "m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1929,14 +1937,14 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdMail_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,bdString *param_1,bdMail **param_2)
+          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,bdString *key,bdMail **value)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = getIterator(this,param_1);
+  puVar1 = getIterator(this,key);
   if (puVar1 != (undefined8 *)0x0) {
-    *param_2 = (bdMail *)*puVar1;
+    *value = (bdMail *)*puVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1959,15 +1967,15 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,bdString *param_1,
-          bdMarketingComms **param_2)
+          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,bdString *key,
+          bdMarketingComms **value)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = getIterator(this,param_1);
+  puVar1 = getIterator(this,key);
   if (puVar1 != (undefined8 *)0x0) {
-    *param_2 = (bdMarketingComms *)*puVar1;
+    *value = (bdMarketingComms *)*puVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1991,15 +1999,15 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,bdString *param_1,
-          bdMarketplace **param_2)
+          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,bdString *key,
+          bdMarketplace **value)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = getIterator(this,param_1);
+  puVar1 = getIterator(this,key);
   if (puVar1 != (undefined8 *)0x0) {
-    *param_2 = (bdMarketplace *)*puVar1;
+    *value = (bdMarketplace *)*puVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2023,8 +2031,8 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,bdString *param_1,
-          bdMatchMaking **param_2)
+          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,bdString *key,
+          bdMatchMaking **value)
 
 {
   Node *pNVar1;
@@ -2032,10 +2040,10 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::get
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -2044,7 +2052,7 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::get
         if (pNVar1 == (Node *)0x0) {
           return false;
         }
-        *param_2 = pNVar1->m_data;
+        *value = pNVar1->m_data;
         bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                        "m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2071,15 +2079,15 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,bdString *param_1,
-          bdPublisherVariables **param_2)
+          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,bdString *key,
+          bdPublisherVariables **value)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = getIterator(this,param_1);
+  puVar1 = getIterator(this,key);
   if (puVar1 != (undefined8 *)0x0) {
-    *param_2 = (bdPublisherVariables *)*puVar1;
+    *value = (bdPublisherVariables *)*puVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2103,15 +2111,15 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,bdString *param_1,
-          bdRedeemableCodeService **param_2)
+          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,bdString *key,
+          bdRedeemableCodeService **value)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = getIterator(this,param_1);
+  puVar1 = getIterator(this,key);
   if (puVar1 != (undefined8 *)0x0) {
-    *param_2 = (bdRedeemableCodeService *)*puVar1;
+    *value = (bdRedeemableCodeService *)*puVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2135,14 +2143,14 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdReward_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,bdString *param_1,bdReward **param_2)
+          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,bdString *key,bdReward **value)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = getIterator(this,param_1);
+  puVar1 = getIterator(this,key);
   if (puVar1 != (undefined8 *)0x0) {
-    *param_2 = (bdReward *)*puVar1;
+    *value = (bdReward *)*puVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2166,15 +2174,15 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,bdString *param_1,
-          bdRichPresenceService **param_2)
+          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,bdString *key,
+          bdRichPresenceService **value)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = getIterator(this,param_1);
+  puVar1 = getIterator(this,key);
   if (puVar1 != (undefined8 *)0x0) {
-    *param_2 = (bdRichPresenceService *)*puVar1;
+    *value = (bdRichPresenceService *)*puVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2198,15 +2206,14 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdStorage_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,bdString *param_1,
-          bdStorage **param_2)
+          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,bdString *key,bdStorage **value)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = getIterator(this,param_1);
+  puVar1 = getIterator(this,key);
   if (puVar1 != (undefined8 *)0x0) {
-    *param_2 = (bdStorage *)*puVar1;
+    *value = (bdStorage *)*puVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2230,15 +2237,15 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,bdString *param_1,
-          bdTeamShowcase **param_2)
+          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,bdString *key,
+          bdTeamShowcase **value)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = getIterator(this,param_1);
+  puVar1 = getIterator(this,key);
   if (puVar1 != (undefined8 *)0x0) {
-    *param_2 = (bdTeamShowcase *)*puVar1;
+    *value = (bdTeamShowcase *)*puVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2262,14 +2269,14 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<bdString,bdTeams_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,bdString *param_1,bdTeams **param_2)
+          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,bdString *key,bdTeams **value)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = getIterator(this,param_1);
+  puVar1 = getIterator(this,key);
   if (puVar1 != (undefined8 *)0x0) {
-    *param_2 = (bdTeams *)*puVar1;
+    *value = (bdTeams *)*puVar1;
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -2291,7 +2298,7 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::get
 
 bool __thiscall
 bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::get
-          (void *this,bdEventType *param_1,bdPushMessageHandler **param_2)
+          (void *this,bdEventType *key,bdPushMessageHandler **value)
 
 {
   undefined8 *puVar1;
@@ -2301,16 +2308,16 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::get
                 (*(longlong *)((longlong)this + 0x10) +
                 (ulonglong)
                 (*(int *)((longlong)this + 4) - 1U &
-                ((uint)*(byte *)((longlong)param_1 + 3) ^
-                (((uint)(byte)(char)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193)) * 8),
+                ((uint)*(byte *)((longlong)key + 3) ^
+                (((uint)(byte)(char)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) *
+                 0x1000193 ^ (uint)*(byte *)((longlong)key + 2)) * 0x1000193)) * 8),
      puVar1 != (undefined8 *)0x0)) {
     do {
-      if (*param_1 == *(bdEventType *)(puVar1 + 1)) {
+      if (*key == *(bdEventType *)(puVar1 + 1)) {
         LOCK();
         *(int *)((longlong)this + 0x1c) = *(int *)((longlong)this + 0x1c) + 1;
         UNLOCK();
-        *param_2 = (bdPushMessageHandler *)*puVar1;
+        *value = (bdPushMessageHandler *)*puVar1;
         bdHandleAssert(*(int *)((longlong)this + 0x1c) != 0,"m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                        ,
@@ -2332,20 +2339,20 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::get
 
 // 1435F42D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdlobbyconnection.h:82)
 
-void __cdecl bdLobbyConnection::operator_delete(void *param_1)
+void __cdecl bdLobbyConnection::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4410  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstore.h:84)
 
-void __cdecl bdObjectStore::operator_delete(void *param_1)
+void __cdecl bdObjectStore::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -2354,8 +2361,8 @@ void __cdecl bdObjectStore::operator_delete(void *param_1)
 
 bool __thiscall
 bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,bdString *param_1
-          ,bdDemonataPushMessageHandler **param_2)
+          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,bdString *key,
+          bdDemonataPushMessageHandler **value)
 
 {
   Node *pNVar1;
@@ -2367,7 +2374,7 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -2375,19 +2382,19 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::put
                  ,
                  "bdHashMap<class bdString,class bdDemonataPushMessageHandler *,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -2403,7 +2410,7 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -2417,7 +2424,7 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -2430,8 +2437,8 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -2445,7 +2452,7 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdMail_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,bdString *param_1,bdMail **param_2)
+          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,bdString *key,bdMail **value)
 
 {
   Node *pNVar1;
@@ -2457,26 +2464,26 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMail *,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -2492,7 +2499,7 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -2506,7 +2513,7 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -2519,8 +2526,8 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -2534,8 +2541,8 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,bdString *param_1,
-          bdMarketingComms **param_2)
+          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,bdString *key,
+          bdMarketingComms **value)
 
 {
   Node *pNVar1;
@@ -2547,26 +2554,26 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMarketingComms *,class bdHashingClass>::put",100
                  ,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -2582,7 +2589,7 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -2596,7 +2603,7 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -2609,8 +2616,8 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -2624,8 +2631,8 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,bdString *param_1,
-          bdMarketplace **param_2)
+          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,bdString *key,
+          bdMarketplace **value)
 
 {
   Node *pNVar1;
@@ -2637,26 +2644,26 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMarketplace *,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -2672,7 +2679,7 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -2686,7 +2693,7 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -2699,8 +2706,8 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -2714,8 +2721,8 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,bdString *param_1,
-          bdMatchMaking **param_2)
+          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,bdString *key,
+          bdMatchMaking **value)
 
 {
   Node *pNVar1;
@@ -2727,26 +2734,26 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMatchMaking *,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -2762,7 +2769,7 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -2776,7 +2783,7 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -2789,8 +2796,8 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -2804,8 +2811,8 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,bdString *param_1,
-          bdPublisherVariables **param_2)
+          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,bdString *key,
+          bdPublisherVariables **value)
 
 {
   Node *pNVar1;
@@ -2817,26 +2824,26 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdPublisherVariables *,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -2852,7 +2859,7 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -2866,7 +2873,7 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -2879,8 +2886,8 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -2894,8 +2901,8 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,bdString *param_1,
-          bdRedeemableCodeService **param_2)
+          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,bdString *key,
+          bdRedeemableCodeService **value)
 
 {
   Node *pNVar1;
@@ -2907,7 +2914,7 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -2915,19 +2922,19 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::put
                  ,
                  "bdHashMap<class bdString,class bdRedeemableCodeService *,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -2943,7 +2950,7 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -2957,7 +2964,7 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -2970,8 +2977,8 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -2985,7 +2992,7 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdReward_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,bdString *param_1,bdReward **param_2)
+          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,bdString *key,bdReward **value)
 
 {
   Node *pNVar1;
@@ -2997,26 +3004,26 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdReward *,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -3032,7 +3039,7 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -3046,7 +3053,7 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -3059,8 +3066,8 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -3074,8 +3081,8 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,bdString *param_1,
-          bdRichPresenceService **param_2)
+          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,bdString *key,
+          bdRichPresenceService **value)
 
 {
   Node *pNVar1;
@@ -3087,7 +3094,7 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -3095,19 +3102,19 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::put
                  ,
                  "bdHashMap<class bdString,class bdRichPresenceService *,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -3123,7 +3130,7 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -3137,7 +3144,7 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -3150,8 +3157,8 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -3165,8 +3172,7 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdStorage_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,bdString *param_1,
-          bdStorage **param_2)
+          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,bdString *key,bdStorage **value)
 
 {
   Node *pNVar1;
@@ -3178,26 +3184,26 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdStorage *,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -3213,7 +3219,7 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -3227,7 +3233,7 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -3240,8 +3246,8 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -3255,8 +3261,8 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,bdString *param_1,
-          bdTeamShowcase **param_2)
+          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,bdString *key,
+          bdTeamShowcase **value)
 
 {
   Node *pNVar1;
@@ -3268,26 +3274,26 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdTeamShowcase *,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -3303,7 +3309,7 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -3317,7 +3323,7 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -3330,8 +3336,8 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -3345,7 +3351,7 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<bdString,bdTeams_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,bdString *param_1,bdTeams **param_2)
+          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,bdString *key,bdTeams **value)
 
 {
   Node *pNVar1;
@@ -3357,26 +3363,26 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdTeams *,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -3392,7 +3398,7 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -3406,7 +3412,7 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -3419,8 +3425,8 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -3432,99 +3438,98 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::put
-          (void *this,bdEventType *param_1,bdPushMessageHandler **param_2)
+          (void *this,bdEventType *key,bdPushMessageHandler **value)
 
 {
   uint uVar1;
   bdPushMessageHandler *pbVar2;
   undefined8 uVar3;
-  bdPushMessageHandler *pbVar4;
-  uint uVar5;
+  bdPushMessageHandler *value_00;
+  uint uVar4;
   void *_Dst;
-  undefined8 *puVar6;
-  int iVar7;
-  longlong lVar8;
-  uint uVar9;
+  undefined8 *puVar5;
+  int iVar6;
+  longlong lVar7;
+  uint uVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
-  undefined8 *puVar12;
-  uint uVar13;
+  undefined8 *puVar11;
+  uint uVar12;
   
   bdHandleAssert(*(int *)((longlong)this + 0x1c) == 0,"(m_numIterators == 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
                  "bdHashMap<enum bdEventType,class bdPushMessageHandler *,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar13 = (((uint)(byte)(char)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-            0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 3);
+  uVar12 = (((uint)(byte)(char)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+           (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3);
   uVar1 = *(uint *)((longlong)this + 4);
-  uVar11 = (ulonglong)uVar1;
-  uVar10 = (ulonglong)(uVar1 - 1 & uVar13);
-  puVar6 = *(undefined8 **)((longlong)this + 0x10);
-  lVar8 = puVar6[uVar10];
-  if (lVar8 != 0) {
+  uVar10 = (ulonglong)uVar1;
+  uVar9 = (ulonglong)(uVar1 - 1 & uVar12);
+  puVar5 = *(undefined8 **)((longlong)this + 0x10);
+  lVar7 = puVar5[uVar9];
+  if (lVar7 != 0) {
     do {
-      if (*param_1 == *(bdEventType *)(lVar8 + 8)) {
+      if (*key == *(bdEventType *)(lVar7 + 8)) {
         return false;
       }
-      lVar8 = *(longlong *)(lVar8 + 0x10);
-    } while (lVar8 != 0);
+      lVar7 = *(longlong *)(lVar7 + 0x10);
+    } while (lVar7 != 0);
   }
-  iVar7 = *(int *)this;
-  if (*(uint *)((longlong)this + 0xc) < iVar7 + 1U) {
-    uVar5 = bdBitOperations::nextPowerOf2(uVar1 * 2);
-    uVar9 = *(uint *)((longlong)this + 4);
-    if (uVar9 < uVar5) {
-      *(uint *)((longlong)this + 4) = uVar5;
+  iVar6 = *(int *)this;
+  if (*(uint *)((longlong)this + 0xc) < iVar6 + 1U) {
+    uVar4 = bdBitOperations::nextPowerOf2(uVar1 * 2);
+    uVar8 = *(uint *)((longlong)this + 4);
+    if (uVar8 < uVar4) {
+      *(uint *)((longlong)this + 4) = uVar4;
       *(int *)((longlong)this + 0xc) =
-           (int)(longlong)((float)uVar5 * *(float *)((longlong)this + 8));
-      _Dst = bdMemory::allocate((ulonglong)uVar5 * 8);
+           (int)(longlong)((float)uVar4 * *(float *)((longlong)this + 8));
+      _Dst = bdMemory::allocate((ulonglong)uVar4 * 8);
       *(void **)((longlong)this + 0x10) = _Dst;
       *(undefined4 *)this = 0;
       memset(_Dst,0,(ulonglong)*(uint *)((longlong)this + 4) << 3);
-      puVar12 = puVar6;
+      puVar11 = puVar5;
       if (uVar1 != 0) {
         do {
-          pbVar4 = (bdPushMessageHandler *)*puVar12;
-          while (pbVar4 != (bdPushMessageHandler *)0x0) {
-            put(this,(bdEventType *)(pbVar4 + 1),(bdPushMessageHandler **)pbVar4);
-            pbVar2 = *(bdPushMessageHandler **)(pbVar4 + 2);
-            bdMemory::deallocate(pbVar4);
-            pbVar4 = pbVar2;
+          value_00 = (bdPushMessageHandler *)*puVar11;
+          while (value_00 != (bdPushMessageHandler *)0x0) {
+            put(this,(bdEventType *)(value_00 + 1),(bdPushMessageHandler **)value_00);
+            pbVar2 = *(bdPushMessageHandler **)(value_00 + 2);
+            bdMemory::deallocate(value_00);
+            value_00 = pbVar2;
           }
-          uVar11 = uVar11 - 1;
-          puVar12 = puVar12 + 1;
-        } while (uVar11 != 0);
+          uVar10 = uVar10 - 1;
+          puVar11 = puVar11 + 1;
+        } while (uVar10 != 0);
       }
-      bdMemory::deallocate(puVar6);
-      uVar9 = *(uint *)((longlong)this + 4);
+      bdMemory::deallocate(puVar5);
+      uVar8 = *(uint *)((longlong)this + 4);
     }
-    uVar10 = (ulonglong)(uVar9 - 1 & uVar13);
-    iVar7 = *(int *)this;
+    uVar9 = (ulonglong)(uVar8 - 1 & uVar12);
+    iVar6 = *(int *)this;
   }
-  *(int *)this = iVar7 + 1;
-  puVar6 = bdMemory::allocate(0x18);
-  if (puVar6 == (undefined8 *)0x0) {
-    puVar6 = (undefined8 *)0x0;
+  *(int *)this = iVar6 + 1;
+  puVar5 = bdMemory::allocate(0x18);
+  if (puVar5 == (undefined8 *)0x0) {
+    puVar5 = (undefined8 *)0x0;
   }
   else {
-    uVar3 = *(undefined8 *)(*(longlong *)((longlong)this + 0x10) + uVar10 * 8);
-    *puVar6 = *param_2;
-    *(bdEventType *)(puVar6 + 1) = *param_1;
-    puVar6[2] = uVar3;
+    uVar3 = *(undefined8 *)(*(longlong *)((longlong)this + 0x10) + uVar9 * 8);
+    *puVar5 = *value;
+    *(bdEventType *)(puVar5 + 1) = *key;
+    puVar5[2] = uVar3;
   }
-  *(undefined8 **)(*(longlong *)((longlong)this + 0x10) + uVar10 * 8) = puVar6;
+  *(undefined8 **)(*(longlong *)((longlong)this + 0x10) + uVar9 * 8) = puVar5;
   return true;
 }
 
 
 // 1435F43F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdmessaging.h:113)
 
-void __cdecl bdMessaging::operator_delete(void *param_1)
+void __cdecl bdMessaging::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -3532,54 +3537,50 @@ void __cdecl bdMessaging::operator_delete(void *param_1)
 // 1435F3ED0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
 void __cdecl
-bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::Node::operator_delete
-          (void *param_1)
+bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F3EF0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl bdHashMap<bdString,bdMail_*,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdString,bdMail_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F3F10  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl
-bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F3F30  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl
-bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F3F50  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl
-bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -3587,10 +3588,10 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::Node::operator_delete(void *
 // 1435F3F70  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
 void __cdecl
-bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::Node::operator_delete(void *param_1)
+bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -3598,20 +3599,20 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::Node::operator_delete
 // 1435F3F90  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
 void __cdecl
-bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::Node::operator_delete(void *param_1)
+bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F3FB0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl bdHashMap<bdString,bdReward_*,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdString,bdReward_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -3619,41 +3620,40 @@ void __cdecl bdHashMap<bdString,bdReward_*,bdHashingClass>::Node::operator_delet
 // 1435F3FD0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
 void __cdecl
-bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::Node::operator_delete(void *param_1)
+bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F3FF0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl bdHashMap<bdString,bdStorage_*,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdString,bdStorage_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4010  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl
-bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1435F4030  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl bdHashMap<bdString,bdTeams_*,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdString,bdTeams_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -3663,31 +3663,32 @@ void __cdecl bdHashMap<bdString,bdTeams_*,bdHashingClass>::Node::operator_delete
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdLobbyService * __thiscall
-bdLobbyService::bdLobbyService(bdLobbyService *this,bdLobbyServicesConnectionInfo *param_1)
+bdLobbyService::bdLobbyService(bdLobbyService *this,bdLobbyServicesConnectionInfo *connectionInfo)
 
 {
   ushort uVar1;
-  char *pcVar2;
-  bdGetHostByNameConfig *pbVar3;
-  float fVar4;
+  char *src;
+  bdGetHostByNameConfig *pbVar2;
+  float loadFactor;
   bdGetHostByNameConfig local_res18 [2];
   
   bdLobbyConnectionListener::bdLobbyConnectionListener((bdLobbyConnectionListener *)this);
   this->_padding_ = (longlong)&_vftable_;
   this->m_taskManager = (bdRemoteTaskManager *)0x0;
   this->m_restTaskManager = (bdRESTTaskManager *)0x0;
-  fVar4 = 0.75;
+  loadFactor = 0.75;
   bdHashMap<bdString,bdService_*,bdHashingClass>::bdHashMap<bdString,bdService_*,bdHashingClass>
             (&this->m_services,4,0.75);
   bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::
-  bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>(&this->m_pushHandlers,4,fVar4);
+  bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>
+            (&this->m_pushHandlers,4,loadFactor);
   bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::
   bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>
-            (&this->m_demonataPushHandlers,4,fVar4);
+            (&this->m_demonataPushHandlers,4,loadFactor);
   this->m_profiles = (bdProfiles *)0x0;
   this->m_messaging = (bdMessaging *)0x0;
   bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::
-  bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>(&this->m_matchmakings,4,fVar4);
+  bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>(&this->m_matchmakings,4,loadFactor);
   this->m_statsManager = (bdStats *)0x0;
   this->m_titleUtilitiesManager = (bdTitleUtilities *)0x0;
   this->m_eventLogManager = (bdEventLog *)0x0;
@@ -3721,35 +3722,37 @@ bdLobbyService::bdLobbyService(bdLobbyService *this,bdLobbyServicesConnectionInf
   this->m_CODOTeamMarketplace = (bdCODOTeamMarketplace *)0x0;
   this->m_relayService = (bdRelayService *)0x0;
   bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::
-  bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>(&this->m_marketingCommsManagers,4,fVar4);
+  bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>
+            (&this->m_marketingCommsManagers,4,loadFactor);
   this->m_DDL = (bdDDL *)0x0;
   this->m_serverInventory = (bdServerInventory *)0x0;
   bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::
   bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>
-            (&this->m_redeemableCodeServiceManagers,4,fVar4);
+            (&this->m_redeemableCodeServiceManagers,4,loadFactor);
   this->m_matchScheduler = (bdMatchScheduler *)0x0;
   this->m_mlg = (bdMLG *)0x0;
   bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::
-  bdHashMap<bdString,bdMarketplace_*,bdHashingClass>(&this->m_marketplaceManagers,4,fVar4);
+  bdHashMap<bdString,bdMarketplace_*,bdHashingClass>(&this->m_marketplaceManagers,4,loadFactor);
   bdHashMap<bdString,bdReward_*,bdHashingClass>::bdHashMap<bdString,bdReward_*,bdHashingClass>
-            (&this->m_rewardManagers,4,fVar4);
+            (&this->m_rewardManagers,4,loadFactor);
   bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::
   bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>
-            (&this->m_publisherVariablesManagers,4,fVar4);
+            (&this->m_publisherVariablesManagers,4,loadFactor);
   bdHashMap<bdString,bdStorage_*,bdHashingClass>::bdHashMap<bdString,bdStorage_*,bdHashingClass>
-            (&this->m_storageManagers,4,fVar4);
+            (&this->m_storageManagers,4,loadFactor);
   bdHashMap<bdString,bdTeams_*,bdHashingClass>::bdHashMap<bdString,bdTeams_*,bdHashingClass>
-            (&this->m_teamsManagers,4,fVar4);
+            (&this->m_teamsManagers,4,loadFactor);
   bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::
-  bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>(&this->m_teamShowcaseManagers,4,fVar4);
+  bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>(&this->m_teamShowcaseManagers,4,loadFactor);
   bdHashMap<bdString,bdMail_*,bdHashingClass>::bdHashMap<bdString,bdMail_*,bdHashingClass>
-            (&this->m_mailManagers,4,fVar4);
+            (&this->m_mailManagers,4,loadFactor);
   bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::
-  bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>(&this->m_richPresenceManagers,4,fVar4);
+  bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>
+            (&this->m_richPresenceManagers,4,loadFactor);
   bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::
-  bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>(&this->m_playerVoteManagers,4,fVar4);
+  bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>(&this->m_playerVoteManagers,4,loadFactor);
   bdGetHostByName::bdGetHostByName(&this->m_LSGLookup,0);
-  uVar1 = bdLobbyServicesConnectionInfo::getPort(param_1);
+  uVar1 = bdLobbyServicesConnectionInfo::getPort(connectionInfo);
   this->m_LSGPort = uVar1;
   bdAddr::bdAddr(&this->m_resolvedLSGAddress);
   this->m_isResolved = false;
@@ -3841,22 +3844,22 @@ bdLobbyService::bdLobbyService(bdLobbyService *this,bdLobbyServicesConnectionInf
   this->m_uploadThrottled = false;
   this->m_uploadThrottleBytesPerMs = 100;
   this->m_uploadThrottleBucketSize = 10000;
-  pcVar2 = bdLobbyServicesConnectionInfo::getAddress(param_1);
-  bdStrlcpy(this->m_LSGAddress,pcVar2,0xff);
+  src = bdLobbyServicesConnectionInfo::getAddress(connectionInfo);
+  bdStrlcpy(this->m_LSGAddress,src,0xff);
   this->m_lastPumpTime = 0;
-  pbVar3 = bdGetHostByNameConfig::bdGetHostByNameConfig(local_res18);
+  pbVar2 = bdGetHostByNameConfig::bdGetHostByNameConfig(local_res18);
   bdGetHostByName::start
-            (&this->m_LSGLookup,this->m_LSGAddress,(bdGetHostByNameConfig)pbVar3->m_timeout);
+            (&this->m_LSGLookup,this->m_LSGAddress,(bdGetHostByNameConfig)pbVar2->m_timeout);
   return this;
 }
 
 
 // 1435F4630  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdteams/bdteams.h:158)
 
-void __cdecl bdTeams::operator_delete(void *param_1)
+void __cdecl bdTeams::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -3865,15 +3868,14 @@ void __cdecl bdTeams::operator_delete(void *param_1)
 
 bool __thiscall
 bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::remove
-          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,bdString *param_1
-          )
+          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,bdString *key)
 
 {
+  Node *p;
   Node *pNVar1;
   Node *pNVar2;
-  Node *pNVar3;
-  bool bVar4;
-  uint uVar5;
+  bool bVar3;
+  uint uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -3882,28 +3884,28 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::remove
                  "bdHashMap<class bdString,class bdDemonataPushMessageHandler *,class bdHashingClass>::remove"
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
-  uVar5 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
-  uVar5 = this->m_capacity - 1 & uVar5;
-  pNVar3 = this->m_map[uVar5];
-  pNVar2 = (Node *)0x0;
+  uVar4 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
+  uVar4 = this->m_capacity - 1 & uVar4;
+  pNVar2 = this->m_map[uVar4];
+  pNVar1 = (Node *)0x0;
   while( true ) {
-    pNVar1 = pNVar3;
-    if (pNVar1 == (Node *)0x0) {
+    p = pNVar2;
+    if (p == (Node *)0x0) {
       return false;
     }
-    bVar4 = bdString::operator==(param_1,&pNVar1->m_key);
-    if (bVar4) break;
-    pNVar3 = pNVar1->m_next;
-    pNVar2 = pNVar1;
+    bVar3 = bdString::operator==(key,&p->m_key);
+    if (bVar3) break;
+    pNVar2 = p->m_next;
+    pNVar1 = p;
   }
-  if (pNVar2 == (Node *)0x0) {
-    this->m_map[uVar5] = pNVar1->m_next;
+  if (pNVar1 == (Node *)0x0) {
+    this->m_map[uVar4] = p->m_next;
   }
   else {
-    pNVar2->m_next = pNVar1->m_next;
+    pNVar1->m_next = p->m_next;
   }
-  bdString::~bdString(&pNVar1->m_key);
-  bdMemory::deallocate(pNVar1);
+  bdString::~bdString(&p->m_key);
+  bdMemory::deallocate(p);
   this->m_size = this->m_size - 1;
   return true;
 }
@@ -3913,13 +3915,13 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::remove
 
 bool __thiscall
 bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::remove
-          (void *this,bdEventType *param_1)
+          (void *this,bdEventType *key)
 
 {
   longlong *plVar1;
   void *pvVar2;
+  void *p;
   void *pvVar3;
-  void *pvVar4;
   
   bdHandleAssert(*(int *)((longlong)this + 0x1c) == 0,"(m_numIterators == 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -3930,28 +3932,28 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::remove
   plVar1 = (longlong *)
            (*(longlong *)((longlong)this + 0x10) +
            (ulonglong)
-           (((((uint)(byte)(char)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-              0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-            (uint)*(byte *)((longlong)param_1 + 3)) & *(int *)((longlong)this + 4) - 1U) * 8);
+           (((((uint)(byte)(char)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193
+             ^ (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3))
+           & *(int *)((longlong)this + 4) - 1U) * 8);
   pvVar2 = (void *)*plVar1;
   if (pvVar2 != (void *)0x0) {
-    pvVar4 = (void *)0x0;
+    pvVar3 = (void *)0x0;
     do {
-      pvVar3 = pvVar2;
-      if (*param_1 == *(bdEventType *)((longlong)pvVar3 + 8)) {
-        if (pvVar4 == (void *)0x0) {
-          *plVar1 = *(longlong *)((longlong)pvVar3 + 0x10);
+      p = pvVar2;
+      if (*key == *(bdEventType *)((longlong)p + 8)) {
+        if (pvVar3 == (void *)0x0) {
+          *plVar1 = *(longlong *)((longlong)p + 0x10);
         }
         else {
-          *(longlong *)((longlong)pvVar4 + 0x10) = *(longlong *)((longlong)pvVar3 + 0x10);
+          *(longlong *)((longlong)pvVar3 + 0x10) = *(longlong *)((longlong)p + 0x10);
         }
-        bdMemory::deallocate(pvVar3);
+        bdMemory::deallocate(p);
         *(int *)this = *(int *)this + -1;
         return true;
       }
-      pvVar2 = *(void **)((longlong)pvVar3 + 0x10);
-      pvVar4 = pvVar3;
-    } while (*(void **)((longlong)pvVar3 + 0x10) != (void *)0x0);
+      pvVar2 = *(void **)((longlong)p + 0x10);
+      pvVar3 = p;
+    } while (*(void **)((longlong)p + 0x10) != (void *)0x0);
   }
   return false;
 }
@@ -3963,7 +3965,7 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::remove
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdLobbyService::pumpLSGLookup(bdLobbyService *this,bdStatus *param_1)
+bool __thiscall bdLobbyService::pumpLSGLookup(bdLobbyService *this,bdStatus *status)
 
 {
   bdStatus bVar1;
@@ -3977,8 +3979,8 @@ bool __thiscall bdLobbyService::pumpLSGLookup(bdLobbyService *this,bdStatus *par
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_f8;
   pbVar3 = local_b8;
-  if (param_1 != (bdStatus *)0x0) {
-    pbVar3 = param_1;
+  if (status != (bdStatus *)0x0) {
+    pbVar3 = status;
   }
   if (this->m_isResolved != false) {
     return this->m_isResolved;
@@ -4019,19 +4021,20 @@ LAB_14360f859:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdLobbyService::connect(bdLobbyService *this,bdAuthInfo *param_1,bool param_2)
+bool __thiscall
+bdLobbyService::connect(bdLobbyService *this,bdAuthInfo *authInfo,bool useEncryption)
 
 {
   bool bVar1;
-  bdAddr *pbVar2;
+  bdAddr *lobbyServiceAddr;
   bdAddr local_a8;
   
   if (this->m_isResolved == false) {
     bVar1 = false;
   }
   else {
-    pbVar2 = bdAddr::bdAddr(&local_a8,&this->m_resolvedLSGAddress);
-    bVar1 = connect(this,pbVar2,param_1,0xffff,0xffff,param_2);
+    lobbyServiceAddr = bdAddr::bdAddr(&local_a8,&this->m_resolvedLSGAddress);
+    bVar1 = connect(this,lobbyServiceAddr,authInfo,0xffff,0xffff,useEncryption);
   }
   return bVar1;
 }
@@ -4043,8 +4046,8 @@ bool __thiscall bdLobbyService::connect(bdLobbyService *this,bdAuthInfo *param_1
 
 bool __thiscall
 bdLobbyService::connect
-          (bdLobbyService *this,bdAddr *param_1,bdAuthInfo *param_2,ulong64 param_3,ulong64 param_4,
-          bool param_5)
+          (bdLobbyService *this,bdAddr *lobbyServiceAddr,bdAuthInfo *authInfo,ulong64 maxSendBufSize
+          ,ulong64 maxRecvBufSize,bool useEncryption)
 
 {
   longlong *plVar1;
@@ -4054,11 +4057,11 @@ bdLobbyService::connect
   longlong lVar5;
   bool bVar6;
   bdLobbyConnection *pbVar7;
-  bdAddr *pbVar8;
-  bdTokenBucket *pbVar9;
+  bdAddr *lobbyAddr;
+  bdTokenBucket *pbVar8;
   bdAddr local_d8;
   
-  if (param_2 == (bdAuthInfo *)0x0) {
+  if (authInfo == (bdAuthInfo *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","lobby service",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
                  ,"bdLobbyService::connect",0xd5,"No authentication info specified");
@@ -4070,70 +4073,70 @@ bdLobbyService::connect
       bdLobbyConnection::disconnect(pbVar7);
       cleanup(this);
     }
-    this->m_encryptedConnection = param_5;
-    uVar4 = param_2->m_IVSeed;
-    uVar3 = *(undefined8 *)param_2->m_data;
-    (this->m_authInfo).m_titleID = param_2->m_titleID;
+    this->m_encryptedConnection = useEncryption;
+    uVar4 = authInfo->m_IVSeed;
+    uVar3 = *(undefined8 *)authInfo->m_data;
+    (this->m_authInfo).m_titleID = authInfo->m_titleID;
     (this->m_authInfo).m_IVSeed = uVar4;
     *(undefined8 *)(this->m_authInfo).m_data = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_data + 0x10);
-    *(undefined8 *)((this->m_authInfo).m_data + 8) = *(undefined8 *)(param_2->m_data + 8);
+    uVar3 = *(undefined8 *)(authInfo->m_data + 0x10);
+    *(undefined8 *)((this->m_authInfo).m_data + 8) = *(undefined8 *)(authInfo->m_data + 8);
     *(undefined8 *)((this->m_authInfo).m_data + 0x10) = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_data + 0x20);
-    *(undefined8 *)((this->m_authInfo).m_data + 0x18) = *(undefined8 *)(param_2->m_data + 0x18);
+    uVar3 = *(undefined8 *)(authInfo->m_data + 0x20);
+    *(undefined8 *)((this->m_authInfo).m_data + 0x18) = *(undefined8 *)(authInfo->m_data + 0x18);
     *(undefined8 *)((this->m_authInfo).m_data + 0x20) = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_data + 0x30);
-    *(undefined8 *)((this->m_authInfo).m_data + 0x28) = *(undefined8 *)(param_2->m_data + 0x28);
+    uVar3 = *(undefined8 *)(authInfo->m_data + 0x30);
+    *(undefined8 *)((this->m_authInfo).m_data + 0x28) = *(undefined8 *)(authInfo->m_data + 0x28);
     *(undefined8 *)((this->m_authInfo).m_data + 0x30) = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_data + 0x40);
-    *(undefined8 *)((this->m_authInfo).m_data + 0x38) = *(undefined8 *)(param_2->m_data + 0x38);
+    uVar3 = *(undefined8 *)(authInfo->m_data + 0x40);
+    *(undefined8 *)((this->m_authInfo).m_data + 0x38) = *(undefined8 *)(authInfo->m_data + 0x38);
     *(undefined8 *)((this->m_authInfo).m_data + 0x40) = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_data + 0x50);
-    *(undefined8 *)((this->m_authInfo).m_data + 0x48) = *(undefined8 *)(param_2->m_data + 0x48);
+    uVar3 = *(undefined8 *)(authInfo->m_data + 0x50);
+    *(undefined8 *)((this->m_authInfo).m_data + 0x48) = *(undefined8 *)(authInfo->m_data + 0x48);
     *(undefined8 *)((this->m_authInfo).m_data + 0x50) = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_data + 0x60);
-    *(undefined8 *)((this->m_authInfo).m_data + 0x58) = *(undefined8 *)(param_2->m_data + 0x58);
+    uVar3 = *(undefined8 *)(authInfo->m_data + 0x60);
+    *(undefined8 *)((this->m_authInfo).m_data + 0x58) = *(undefined8 *)(authInfo->m_data + 0x58);
     *(undefined8 *)((this->m_authInfo).m_data + 0x60) = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_data + 0x70);
-    *(undefined8 *)((this->m_authInfo).m_data + 0x68) = *(undefined8 *)(param_2->m_data + 0x68);
+    uVar3 = *(undefined8 *)(authInfo->m_data + 0x70);
+    *(undefined8 *)((this->m_authInfo).m_data + 0x68) = *(undefined8 *)(authInfo->m_data + 0x68);
     *(undefined8 *)((this->m_authInfo).m_data + 0x70) = uVar3;
-    uVar3 = *(undefined8 *)param_2->m_sessionKey;
-    *(undefined8 *)((this->m_authInfo).m_data + 0x78) = *(undefined8 *)(param_2->m_data + 0x78);
+    uVar3 = *(undefined8 *)authInfo->m_sessionKey;
+    *(undefined8 *)((this->m_authInfo).m_data + 0x78) = *(undefined8 *)(authInfo->m_data + 0x78);
     *(undefined8 *)(this->m_authInfo).m_sessionKey = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_sessionKey + 0x10);
+    uVar3 = *(undefined8 *)(authInfo->m_sessionKey + 0x10);
     *(undefined8 *)((this->m_authInfo).m_sessionKey + 8) =
-         *(undefined8 *)(param_2->m_sessionKey + 8);
+         *(undefined8 *)(authInfo->m_sessionKey + 8);
     *(undefined8 *)((this->m_authInfo).m_sessionKey + 0x10) = uVar3;
-    uVar3 = *(undefined8 *)param_2->m_accountType;
-    (this->m_authInfo).m_userID = param_2->m_userID;
+    uVar3 = *(undefined8 *)authInfo->m_accountType;
+    (this->m_authInfo).m_userID = authInfo->m_userID;
     *(undefined8 *)(this->m_authInfo).m_accountType = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_clientID + 6);
+    uVar3 = *(undefined8 *)(authInfo->m_clientID + 6);
     *(undefined8 *)((this->m_authInfo).m_accountType + 8) =
-         *(undefined8 *)(param_2->m_accountType + 8);
+         *(undefined8 *)(authInfo->m_accountType + 8);
     *(undefined8 *)((this->m_authInfo).m_clientID + 6) = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_clientID + 0x16);
+    uVar3 = *(undefined8 *)(authInfo->m_clientID + 0x16);
     *(undefined8 *)((this->m_authInfo).m_clientID + 0xe) =
-         *(undefined8 *)(param_2->m_clientID + 0xe);
+         *(undefined8 *)(authInfo->m_clientID + 0xe);
     *(undefined8 *)((this->m_authInfo).m_clientID + 0x16) = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_clientID + 0x26);
+    uVar3 = *(undefined8 *)(authInfo->m_clientID + 0x26);
     *(undefined8 *)((this->m_authInfo).m_clientID + 0x1e) =
-         *(undefined8 *)(param_2->m_clientID + 0x1e);
+         *(undefined8 *)(authInfo->m_clientID + 0x1e);
     *(undefined8 *)((this->m_authInfo).m_clientID + 0x26) = uVar3;
-    uVar3 = *(undefined8 *)(param_2->m_clientID + 0x36);
+    uVar3 = *(undefined8 *)(authInfo->m_clientID + 0x36);
     *(undefined8 *)((this->m_authInfo).m_clientID + 0x2e) =
-         *(undefined8 *)(param_2->m_clientID + 0x2e);
+         *(undefined8 *)(authInfo->m_clientID + 0x2e);
     *(undefined8 *)((this->m_authInfo).m_clientID + 0x36) = uVar3;
     *(undefined8 *)((this->m_authInfo).m_clientID + 0x3e) =
-         *(undefined8 *)(param_2->m_clientID + 0x3e);
+         *(undefined8 *)(authInfo->m_clientID + 0x3e);
     pbVar7 = bdMemory::allocate(0x798);
     if (pbVar7 == (bdLobbyConnection *)0x0) {
       pbVar7 = (bdLobbyConnection *)0x0;
     }
     else {
-      pbVar8 = bdAddr::bdAddr(&local_d8,param_1);
+      lobbyAddr = bdAddr::bdAddr(&local_d8,lobbyServiceAddr);
       pbVar7 = bdLobbyConnection::bdLobbyConnection
-                         (pbVar7,pbVar8,(bdLobbyConnectionListener *)this,true,!param_5,param_3,
-                          param_4);
+                         (pbVar7,lobbyAddr,(bdLobbyConnectionListener *)this,true,!useEncryption,
+                          maxSendBufSize,maxRecvBufSize);
     }
     pbVar2 = (this->m_lobbyConnection).m_ptr;
     if (pbVar2 != (bdLobbyConnection *)0x0) {
@@ -4157,13 +4160,13 @@ bdLobbyService::connect
     bVar6 = bdLobbyConnection::connect((this->m_lobbyConnection).m_ptr,&this->m_authInfo);
     pbVar7 = (this->m_lobbyConnection).m_ptr;
     if (pbVar7 != (bdLobbyConnection *)0x0) {
-      pbVar9 = bdLobbyConnection::getThrottleBucket(pbVar7);
-      bdTokenBucket::setTokensRestricted(pbVar9,this->m_uploadThrottled);
-      pbVar9 = bdLobbyConnection::getThrottleBucket((this->m_lobbyConnection).m_ptr);
+      pbVar8 = bdLobbyConnection::getThrottleBucket(pbVar7);
+      bdTokenBucket::setTokensRestricted(pbVar8,this->m_uploadThrottled);
+      pbVar8 = bdLobbyConnection::getThrottleBucket((this->m_lobbyConnection).m_ptr);
       bdTokenBucket::setRates
-                (pbVar9,this->m_uploadThrottleBytesPerMs,this->m_uploadThrottleBucketSize);
-      pbVar9 = bdLobbyConnection::getThrottleBucket((this->m_lobbyConnection).m_ptr);
-      bdTokenBucket::setMinFragment(pbVar9,600);
+                (pbVar8,this->m_uploadThrottleBytesPerMs,this->m_uploadThrottleBucketSize);
+      pbVar8 = bdLobbyConnection::getThrottleBucket((this->m_lobbyConnection).m_ptr);
+      bdTokenBucket::setMinFragment(pbVar8,600);
       bdLobbyConnection::setTasksAreThrottled
                 ((this->m_lobbyConnection).m_ptr,this->m_markTasksThrottled);
     }
@@ -4177,16 +4180,17 @@ bdLobbyService::connect
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::connect(bdLobbyService *this,bdAddr *param_1,bdAuthInfo *param_2,bool param_3)
+bdLobbyService::connect
+          (bdLobbyService *this,bdAddr *lobbyServiceAddr,bdAuthInfo *authInfo,bool useEncryption)
 
 {
   bool bVar1;
-  bdAddr *pbVar2;
+  bdAddr *lobbyServiceAddr_00;
   bdAddr local_b8;
   
   this->m_isResolved = true;
-  pbVar2 = bdAddr::bdAddr(&local_b8,param_1);
-  bVar1 = connect(this,pbVar2,param_2,0xffff,0xffff,param_3);
+  lobbyServiceAddr_00 = bdAddr::bdAddr(&local_b8,lobbyServiceAddr);
+  bVar1 = connect(this,lobbyServiceAddr_00,authInfo,0xffff,0xffff,useEncryption);
   return bVar1;
 }
 
@@ -4197,16 +4201,16 @@ bdLobbyService::connect(bdLobbyService *this,bdAddr *param_1,bdAuthInfo *param_2
 
 bool __thiscall
 bdLobbyService::connect
-          (bdLobbyService *this,bdAddr *param_1,bdAuthInfo *param_2,void *param_3,ulong64 param_4,
-          void *param_5,ulong64 param_6,bool param_7)
+          (bdLobbyService *this,bdAddr *lobbyServiceAddr,bdAuthInfo *authInfo,void *__formal,
+          ulong64 sendBufSize,void *__formal_2,ulong64 recvBufSize,bool useEncryption)
 
 {
   bool bVar1;
-  bdAddr *pbVar2;
+  bdAddr *lobbyServiceAddr_00;
   bdAddr local_a8;
   
-  pbVar2 = bdAddr::bdAddr(&local_a8,param_1);
-  bVar1 = connect(this,pbVar2,param_2,param_4,param_6,param_7);
+  lobbyServiceAddr_00 = bdAddr::bdAddr(&local_a8,lobbyServiceAddr);
+  bVar1 = connect(this,lobbyServiceAddr_00,authInfo,sendBufSize,recvBufSize,useEncryption);
   return bVar1;
 }
 
@@ -4217,7 +4221,7 @@ bdLobbyService::connect
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdLobbyService::pumpDNSLookup(bdLobbyService *this,bdStatus *param_1)
+bool __thiscall bdLobbyService::pumpDNSLookup(bdLobbyService *this,bdStatus *status)
 
 {
   bdStatus bVar1;
@@ -4232,7 +4236,7 @@ bool __thiscall bdLobbyService::pumpDNSLookup(bdLobbyService *this,bdStatus *par
     return this->m_isResolved;
   }
   bVar1 = bdGetHostByName::getStatus(&this->m_LSGLookup);
-  *param_1 = bVar1;
+  *status = bVar1;
   if (bVar1 == BD_LOOKUP_UNINITIALIZED) {
 LAB_14360f5f6:
     bdLogMessage(BD_LOG_ERROR,"err/","lobby service",
@@ -4737,8 +4741,7 @@ bool __thiscall bdLobbyService::isConnected(bdLobbyService *this)
 
 void * __thiscall
 bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,bdString *param_1
-          )
+          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -4746,10 +4749,10 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -4769,7 +4772,7 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdMail_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -4777,10 +4780,10 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -4800,7 +4803,7 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -4808,10 +4811,10 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -4831,7 +4834,7 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -4839,10 +4842,10 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -4862,7 +4865,7 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -4870,10 +4873,10 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -4893,7 +4896,7 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -4901,10 +4904,10 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -4924,7 +4927,7 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -4932,10 +4935,10 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -4955,7 +4958,7 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdReward_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -4963,10 +4966,10 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -4986,7 +4989,7 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -4994,10 +4997,10 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -5017,7 +5020,7 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdStorage_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -5025,10 +5028,10 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -5048,7 +5051,7 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -5056,10 +5059,10 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -5079,7 +5082,7 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<bdString,bdTeams_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -5087,10 +5090,10 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -5108,7 +5111,7 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::getIterator
 
 void * __thiscall
 bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::getIterator
-          (void *this,bdEventType *param_1)
+          (void *this,bdEventType *key)
 
 {
   void *pvVar1;
@@ -5117,13 +5120,12 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::getIterator
      (pvVar1 = *(void **)(*(longlong *)((longlong)this + 0x10) +
                          (ulonglong)
                          (*(int *)((longlong)this + 4) - 1U &
-                         ((uint)*(byte *)((longlong)param_1 + 3) ^
-                         (((uint)(byte)(char)*param_1 * 0x1000193 ^
-                          (uint)*(byte *)((longlong)param_1 + 1)) * 0x1000193 ^
-                         (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193)) * 8),
+                         ((uint)*(byte *)((longlong)key + 3) ^
+                         (((uint)(byte)(char)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1))
+                          * 0x1000193 ^ (uint)*(byte *)((longlong)key + 2)) * 0x1000193)) * 8),
      pvVar1 != (void *)0x0)) {
     do {
-      if (*param_1 == *(bdEventType *)((longlong)pvVar1 + 8)) {
+      if (*key == *(bdEventType *)((longlong)pvVar1 + 8)) {
         LOCK();
         *(int *)((longlong)this + 0x1c) = *(int *)((longlong)this + 0x1c) + 1;
         UNLOCK();
@@ -5154,7 +5156,7 @@ void __thiscall bdLobbyService::pump(bdLobbyService *this)
   bdLobbyErrorCode local_res10 [2];
   bdReference<bdByteBuffer> local_res18;
   bdByteBuffer *local_res20;
-  char *pcVar7;
+  char *format;
   ulong64 local_68;
   bdByteBuffer *local_60;
   bdByteBuffer *local_58;
@@ -5184,7 +5186,7 @@ void __thiscall bdLobbyService::pump(bdLobbyService *this)
                      "Received message of type: BD_LOBBY_SERVICE_TASK_REPLY");
         pbVar2 = this->m_taskManager;
         if ((pbVar2 == (bdRemoteTaskManager *)0x0) || (local_res18.m_ptr == (bdByteBuffer *)0x0)) {
-          pcVar7 = "Null message or no task manager.";
+          format = "Null message or no task manager.";
           uVar5 = 0x198;
           goto LAB_14360f3fb;
         }
@@ -5210,7 +5212,7 @@ void __thiscall bdLobbyService::pump(bdLobbyService *this)
       else if (local_res8[0] == '\x03') {
         bVar4 = bdByteBuffer::readUInt32(local_res18.m_ptr,local_res10);
         if (!bVar4) {
-          pcVar7 = "Received LSG error message, but cannot read out errorCode.";
+          format = "Received LSG error message, but cannot read out errorCode.";
           uVar5 = 0x1ac;
           goto LAB_14360f3fb;
         }
@@ -5230,17 +5232,17 @@ void __thiscall bdLobbyService::pump(bdLobbyService *this)
             this->m_lobbyConnectionEstablished = true;
             goto LAB_14360f411;
           }
-          pcVar7 = "No task manager to assign connection ID to.";
+          format = "No task manager to assign connection ID to.";
           uVar5 = 0x1bd;
         }
         else {
-          pcVar7 = "Received LSG connection ID header, but couldn\'t read ID.";
+          format = "Received LSG connection ID header, but couldn\'t read ID.";
           uVar5 = 0x1c2;
         }
 LAB_14360f3fb:
         bdLogMessage(BD_LOG_WARNING,"warn/","lobby service",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
-                     ,"bdLobbyService::pump",uVar5,pcVar7);
+                     ,"bdLobbyService::pump",uVar5,format);
       }
       else if (local_res8[0] == '\x05') {
         bdLogMessage(BD_LOG_INFO,"info/","lobby service",
@@ -5249,7 +5251,7 @@ LAB_14360f3fb:
                      "Received message of type: BD_LSG_SERVICE_TASK_REPLY");
         pbVar2 = this->m_taskManager;
         if ((pbVar2 == (bdRemoteTaskManager *)0x0) || (local_res18.m_ptr == (bdByteBuffer *)0x0)) {
-          pcVar7 = "Null message or no task manager.";
+          format = "Null message or no task manager.";
           uVar5 = 0x18a;
           goto LAB_14360f3fb;
         }
@@ -5292,10 +5294,10 @@ LAB_14360f411:
 
 void __thiscall
 bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5318,10 +5320,10 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::releaseIterat
 
 void __thiscall
 bdHashMap<bdString,bdMail_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5343,10 +5345,10 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5369,10 +5371,10 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5395,10 +5397,10 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5421,10 +5423,10 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5447,10 +5449,10 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5473,10 +5475,10 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdReward_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5499,10 +5501,10 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5525,10 +5527,10 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdStorage_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5551,10 +5553,10 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5577,10 +5579,10 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<bdString,bdTeams_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -5601,10 +5603,10 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::releaseIterator
 
 void __thiscall
 bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::releaseIterator
-          (void *this,void *param_1)
+          (void *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert(*(int *)((longlong)this + 0x1c) != 0,"m_numIterators != 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                    ,
@@ -5621,10 +5623,10 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::releaseIterat
 
 // 1435F4390  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplace.h:394)
 
-void __cdecl bdMarketplace::operator_delete(void *param_1)
+void __cdecl bdMarketplace::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -5635,32 +5637,32 @@ void __cdecl bdMarketplace::operator_delete(void *param_1)
 
 void __thiscall
 bdHashMap<bdString,bdMail_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -5674,32 +5676,32 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -5713,32 +5715,32 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -5752,32 +5754,32 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -5791,32 +5793,32 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -5830,32 +5832,32 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -5869,32 +5871,32 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdReward_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -5908,32 +5910,32 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -5945,32 +5947,32 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdService_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -5984,32 +5986,32 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdStorage_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -6023,32 +6025,32 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -6062,32 +6064,32 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<bdString,bdTeams_*,bdHashingClass>::next
-          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,void **param_1)
+          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x10);
+  pvVar2 = *(void **)((longlong)*iterator + 0x10);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,(bdString *)((longlong)*param_1 + 8))
-  ;
+  uVar3 = bdHashingClass::getHash<bdString>
+                    (&this->m_hashClass,(bdString *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -6121,14 +6123,14 @@ Status __thiscall bdLobbyService::getStatus(bdLobbyService *this)
 
 void __thiscall
 bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -6137,10 +6139,10 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6154,13 +6156,13 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdMail_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMail *,class bdHashingClass>::createMap",0x1e6,
@@ -6168,10 +6170,10 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6185,13 +6187,14 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -6200,10 +6203,10 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6217,13 +6220,14 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMarketplace *,class bdHashingClass>::createMap",
@@ -6231,10 +6235,10 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6248,13 +6252,14 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdMatchMaking *,class bdHashingClass>::createMap",
@@ -6262,10 +6267,10 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6277,13 +6282,14 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdPlayerVote_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdPlayerVote_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdPlayerVote *,class bdHashingClass>::createMap",
@@ -6291,10 +6297,10 @@ bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6308,14 +6314,14 @@ bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -6324,10 +6330,10 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6341,14 +6347,14 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -6357,10 +6363,10 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6374,13 +6380,14 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdReward_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,uint initialCapacity,float loadFactor
+          )
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdReward *,class bdHashingClass>::createMap",0x1e6
@@ -6388,10 +6395,10 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6405,14 +6412,14 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -6421,10 +6428,10 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6436,13 +6443,14 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdService_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdService *,class bdHashingClass>::createMap",
@@ -6450,10 +6458,10 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6467,13 +6475,14 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdStorage_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdStorage *,class bdHashingClass>::createMap",
@@ -6481,10 +6490,10 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6498,13 +6507,14 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdTeamShowcase *,class bdHashingClass>::createMap"
@@ -6512,10 +6522,10 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6529,13 +6539,13 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<bdString,bdTeams_*,bdHashingClass>::createMap
-          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdTeams *,class bdHashingClass>::createMap",0x1e6,
@@ -6543,10 +6553,10 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -6558,13 +6568,13 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::createMap
 
 void __thiscall
 bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::createMap
-          (void *this,uint param_1,float param_2)
+          (void *this,uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   void *_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -6573,10 +6583,10 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::createMap
     *(undefined4 *)((longlong)this + 8) = 0x3f400000;
   }
   *(undefined4 *)this = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   *(uint *)((longlong)this + 4) = uVar1;
-  *(int *)((longlong)this + 0xc) = (int)(longlong)((float)uVar1 * param_2);
-  *(float *)((longlong)this + 8) = param_2;
+  *(int *)((longlong)this + 0xc) = (int)(longlong)((float)uVar1 * loadFactor);
+  *(float *)((longlong)this + 8) = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   *(void **)((longlong)this + 0x10) = _Dst;
   memset(_Dst,0,(ulonglong)*(uint *)((longlong)this + 4) << 3);
@@ -6589,7 +6599,7 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::createMap
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::registerPushMessageHandler(bdLobbyService *this,bdPushMessageHandler *param_1)
+bdLobbyService::registerPushMessageHandler(bdLobbyService *this,bdPushMessageHandler *handler)
 
 {
   Node *pNVar1;
@@ -6602,8 +6612,8 @@ bdLobbyService::registerPushMessageHandler(bdLobbyService *this,bdPushMessageHan
   ulonglong uVar8;
   ulonglong uVar9;
   ulonglong uVar10;
-  Node **ppNVar11;
-  uint uVar12;
+  Node **p;
+  uint uVar11;
   uint local_res18 [2];
   Node *local_res20;
   longlong local_68;
@@ -6612,14 +6622,14 @@ bdLobbyService::registerPushMessageHandler(bdLobbyService *this,bdPushMessageHan
   
   local_58 = 0xfffffffffffffffe;
   bVar3 = true;
-  if (param_1 == (bdPushMessageHandler *)0x0) {
+  if (handler == (bdPushMessageHandler *)0x0) {
     bVar3 = false;
   }
   else {
     uVar10 = 0;
     local_68 = 0;
     local_res18[0] = 0;
-    (**(code **)((longlong)*param_1 + 8))(param_1,&local_68,local_res18);
+    (**(code **)((longlong)*handler + 8))(handler,&local_68,local_res18);
     if (local_res18[0] != 0) {
       do {
         lVar2 = local_68;
@@ -6641,12 +6651,12 @@ LAB_143611ae6:
                   (uint)*(byte *)(lVar2 + 2 + uVar10 * 4)) * 0x1000193 ^
                   (uint)*(byte *)(lVar2 + 3 + uVar10 * 4);
           local_res20 = (Node *)CONCAT44(local_res20._4_4_,uVar6);
-          uVar12 = (this->m_pushHandlers).m_capacity;
-          uVar9 = (ulonglong)uVar12;
-          uVar8 = (ulonglong)(uVar12 - 1 & uVar6);
-          ppNVar11 = (this->m_pushHandlers).m_map;
-          pNVar7 = ppNVar11[uVar8];
-          local_60 = ppNVar11;
+          uVar11 = (this->m_pushHandlers).m_capacity;
+          uVar9 = (ulonglong)uVar11;
+          uVar8 = (ulonglong)(uVar11 - 1 & uVar6);
+          p = (this->m_pushHandlers).m_map;
+          pNVar7 = p[uVar8];
+          local_60 = p;
           if (pNVar7 != (Node *)0x0) {
             do {
               if (*(bdEventType *)(lVar2 + uVar10 * 4) == pNVar7->m_key) goto LAB_143611ae6;
@@ -6655,7 +6665,7 @@ LAB_143611ae6:
           }
           uVar6 = (this->m_pushHandlers).m_size;
           if ((this->m_pushHandlers).m_threshold < uVar6 + 1) {
-            uVar4 = bdBitOperations::nextPowerOf2(uVar12 * 2);
+            uVar4 = bdBitOperations::nextPowerOf2(uVar11 * 2);
             uVar6 = (this->m_pushHandlers).m_capacity;
             if (uVar6 < uVar4) {
               (this->m_pushHandlers).m_capacity = uVar4;
@@ -6665,24 +6675,24 @@ LAB_143611ae6:
               (this->m_pushHandlers).m_map = ppNVar5;
               (this->m_pushHandlers).m_size = 0;
               memset(ppNVar5,0,(ulonglong)(this->m_pushHandlers).m_capacity << 3);
-              ppNVar5 = ppNVar11;
-              if (uVar12 != 0) {
+              ppNVar5 = p;
+              if (uVar11 != 0) {
                 do {
                   pNVar7 = *ppNVar5;
-                  ppNVar11 = local_60;
-                  while (local_60 = ppNVar11, pNVar7 != (Node *)0x0) {
+                  p = local_60;
+                  while (local_60 = p, pNVar7 != (Node *)0x0) {
                     bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::put
                               (&this->m_pushHandlers,&pNVar7->m_key,&pNVar7->m_data);
                     pNVar1 = pNVar7->m_next;
                     bdMemory::deallocate(pNVar7);
                     pNVar7 = pNVar1;
-                    ppNVar11 = local_60;
+                    p = local_60;
                   }
                   uVar9 = uVar9 - 1;
                   ppNVar5 = ppNVar5 + 1;
                 } while (uVar9 != 0);
               }
-              bdMemory::deallocate(ppNVar11);
+              bdMemory::deallocate(p);
               uVar6 = (this->m_pushHandlers).m_capacity;
             }
             uVar8 = (ulonglong)(uVar6 - 1 & (uint)local_res20);
@@ -6696,16 +6706,16 @@ LAB_143611ae6:
           }
           else {
             pNVar7 = (this->m_pushHandlers).m_map[uVar8];
-            local_res20->m_data = param_1;
+            local_res20->m_data = handler;
             local_res20->m_key = *(bdEventType *)(lVar2 + uVar10 * 4);
             local_res20->m_next = pNVar7;
             (this->m_pushHandlers).m_map[uVar8] = local_res20;
             bVar3 = true;
           }
         }
-        uVar12 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar12;
-      } while (uVar12 < local_res18[0]);
+        uVar11 = (int)uVar10 + 1;
+        uVar10 = (ulonglong)uVar11;
+      } while (uVar11 < local_res18[0]);
     }
   }
   return bVar3;
@@ -6715,20 +6725,21 @@ LAB_143611ae6:
 // 1435FF440  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
 uint __cdecl
-bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::getNextCapacity(uint param_1)
+bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::getNextCapacity
+          (uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6737,20 +6748,20 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::getNextCapaci
 
 // 1435FF450  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdMail_*,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl bdHashMap<bdString,bdMail_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6759,20 +6770,21 @@ uint __cdecl bdHashMap<bdString,bdMail_*,bdHashingClass>::getNextCapacity(uint p
 
 // 1435FF460  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl
+bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6781,20 +6793,21 @@ uint __cdecl bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::getNextCapac
 
 // 1435FF470  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl
+bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6803,20 +6816,21 @@ uint __cdecl bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::getNextCapacity
 
 // 1435FF480  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl
+bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6825,20 +6839,20 @@ uint __cdecl bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::getNextCapacity
 
 // 1435FF490  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6848,20 +6862,20 @@ uint __cdecl bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::getNextCapacity(
 // 1435FF4A0  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
 uint __cdecl
-bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::getNextCapacity(uint param_1)
+bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6871,20 +6885,20 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::getNextCapacity(uint 
 // 1435FF4B0  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
 uint __cdecl
-bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::getNextCapacity(uint param_1)
+bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6893,20 +6907,20 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::getNextCapacity(ui
 
 // 1435FF4C0  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdReward_*,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl bdHashMap<bdString,bdReward_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6916,20 +6930,20 @@ uint __cdecl bdHashMap<bdString,bdReward_*,bdHashingClass>::getNextCapacity(uint
 // 1435FF4D0  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
 uint __cdecl
-bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::getNextCapacity(uint param_1)
+bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6938,20 +6952,20 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::getNextCapacity(uint
 
 // 1435FF4E0  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdStorage_*,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl bdHashMap<bdString,bdStorage_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6960,20 +6974,21 @@ uint __cdecl bdHashMap<bdString,bdStorage_*,bdHashingClass>::getNextCapacity(uin
 
 // 1435FF4F0  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl
+bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -6982,20 +6997,20 @@ uint __cdecl bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::getNextCapacit
 
 // 1435FF500  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdTeams_*,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl bdHashMap<bdString,bdTeams_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -7005,20 +7020,21 @@ uint __cdecl bdHashMap<bdString,bdTeams_*,bdHashingClass>::getNextCapacity(uint 
 // 1435FF510  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
 uint __cdecl
-bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::getNextCapacity(uint param_1)
+bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::getNextCapacity
+          (uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -7030,34 +7046,34 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::getNextCapaci
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::unregisterPushMessageHandler(bdLobbyService *this,bdPushMessageHandler *param_1)
+bdLobbyService::unregisterPushMessageHandler(bdLobbyService *this,bdPushMessageHandler *handler)
 
 {
   bdEventType *pbVar1;
   Node **ppNVar2;
   Node *pNVar3;
+  Node *p;
   Node *pNVar4;
-  Node *pNVar5;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  uint uVar7;
+  ulonglong uVar8;
   uint local_res10 [2];
   longlong local_res18 [2];
   
-  bVar7 = true;
   bVar6 = true;
-  if (param_1 == (bdPushMessageHandler *)0x0) {
+  bVar5 = true;
+  if (handler == (bdPushMessageHandler *)0x0) {
     return false;
   }
   local_res18[0] = 0;
   local_res10[0] = 0;
-  (**(code **)((longlong)*param_1 + 8))(param_1,local_res18,local_res10);
-  uVar9 = 0;
+  (**(code **)((longlong)*handler + 8))(handler,local_res18,local_res10);
+  uVar8 = 0;
   if (local_res10[0] != 0) {
     do {
-      if (bVar7 != false) {
-        pbVar1 = (bdEventType *)(local_res18[0] + uVar9 * 4);
+      if (bVar6 != false) {
+        pbVar1 = (bdEventType *)(local_res18[0] + uVar8 * 4);
         bdHandleAssert((this->m_pushHandlers).m_numIterators.m_value == (atomic<unsigned_int>)0x0,
                        "(m_numIterators == 0)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -7072,34 +7088,34 @@ bdLobbyService::unregisterPushMessageHandler(bdLobbyService *this,bdPushMessageH
                    (uint)*(byte *)((longlong)pbVar1 + 3)) & (this->m_pushHandlers).m_capacity - 1);
         pNVar3 = *ppNVar2;
         if (pNVar3 != (Node *)0x0) {
-          pNVar5 = (Node *)0x0;
+          pNVar4 = (Node *)0x0;
           do {
-            pNVar4 = pNVar3;
-            if (*pbVar1 == pNVar4->m_key) {
-              if (pNVar5 == (Node *)0x0) {
-                *ppNVar2 = pNVar4->m_next;
+            p = pNVar3;
+            if (*pbVar1 == p->m_key) {
+              if (pNVar4 == (Node *)0x0) {
+                *ppNVar2 = p->m_next;
               }
               else {
-                pNVar5->m_next = pNVar4->m_next;
+                pNVar4->m_next = p->m_next;
               }
-              bdMemory::deallocate(pNVar4);
+              bdMemory::deallocate(p);
               (this->m_pushHandlers).m_size = (this->m_pushHandlers).m_size - 1;
-              bVar6 = true;
+              bVar5 = true;
               goto LAB_143613597;
             }
-            pNVar3 = pNVar4->m_next;
-            pNVar5 = pNVar4;
-          } while (pNVar4->m_next != (Node *)0x0);
+            pNVar3 = p->m_next;
+            pNVar4 = p;
+          } while (p->m_next != (Node *)0x0);
         }
       }
-      bVar6 = false;
+      bVar5 = false;
 LAB_143613597:
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-      bVar7 = bVar6;
-    } while (uVar8 < local_res10[0]);
+      uVar7 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+      bVar6 = bVar5;
+    } while (uVar7 < local_res10[0]);
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -7107,44 +7123,44 @@ LAB_143613597:
 
 void __thiscall
 bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7156,44 +7172,44 @@ bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdMail_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdMail_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7205,44 +7221,44 @@ bdHashMap<bdString,bdMail_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdMarketingComms_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7254,44 +7270,44 @@ bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdMarketplace_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7303,44 +7319,44 @@ bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdMatchMaking_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7352,44 +7368,44 @@ bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7401,44 +7417,44 @@ bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7450,44 +7466,44 @@ bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdReward_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdReward_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7499,44 +7515,44 @@ bdHashMap<bdString,bdReward_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7548,44 +7564,44 @@ bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdStorage_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdStorage_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7597,44 +7613,44 @@ bdHashMap<bdString,bdStorage_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7646,44 +7662,44 @@ bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::resize
 
 void __thiscall
 bdHashMap<bdString,bdTeams_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdTeams_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7692,44 +7708,44 @@ bdHashMap<bdString,bdTeams_*,bdHashingClass>::resize
 // 143613280  resize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:528)
 
 void __thiscall
-bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::resize(void *this,uint param_1)
+bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::resize(void *this,uint newSize)
 
 {
   uint uVar1;
-  undefined8 *puVar2;
-  bdPushMessageHandler *pbVar3;
-  bdPushMessageHandler *pbVar4;
-  uint uVar5;
+  undefined8 *p;
+  bdPushMessageHandler *pbVar2;
+  bdPushMessageHandler *value;
+  uint uVar3;
   void *_Dst;
-  ulonglong uVar6;
-  undefined8 *puVar7;
+  ulonglong uVar4;
+  undefined8 *puVar5;
   
-  puVar2 = *(undefined8 **)((longlong)this + 0x10);
+  p = *(undefined8 **)((longlong)this + 0x10);
   uVar1 = *(uint *)((longlong)this + 4);
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (*(uint *)((longlong)this + 4) < uVar5) {
-    *(uint *)((longlong)this + 4) = uVar5;
-    *(int *)((longlong)this + 0xc) = (int)(longlong)((float)uVar5 * *(float *)((longlong)this + 8));
-    _Dst = bdMemory::allocate((ulonglong)uVar5 * 8);
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (*(uint *)((longlong)this + 4) < uVar3) {
+    *(uint *)((longlong)this + 4) = uVar3;
+    *(int *)((longlong)this + 0xc) = (int)(longlong)((float)uVar3 * *(float *)((longlong)this + 8));
+    _Dst = bdMemory::allocate((ulonglong)uVar3 * 8);
     *(void **)((longlong)this + 0x10) = _Dst;
     *(undefined4 *)this = 0;
     memset(_Dst,0,(ulonglong)*(uint *)((longlong)this + 4) << 3);
     if (uVar1 != 0) {
-      uVar6 = (ulonglong)uVar1;
-      puVar7 = puVar2;
+      uVar4 = (ulonglong)uVar1;
+      puVar5 = p;
       do {
-        pbVar4 = (bdPushMessageHandler *)*puVar7;
-        while (pbVar4 != (bdPushMessageHandler *)0x0) {
-          put(this,(bdEventType *)(pbVar4 + 1),(bdPushMessageHandler **)pbVar4);
-          pbVar3 = *(bdPushMessageHandler **)(pbVar4 + 2);
-          bdMemory::deallocate(pbVar4);
-          pbVar4 = pbVar3;
+        value = (bdPushMessageHandler *)*puVar5;
+        while (value != (bdPushMessageHandler *)0x0) {
+          put(this,(bdEventType *)(value + 1),(bdPushMessageHandler **)value);
+          pbVar2 = *(bdPushMessageHandler **)(value + 2);
+          bdMemory::deallocate(value);
+          value = pbVar2;
         }
-        puVar7 = puVar7 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        puVar5 = puVar5 + 1;
+        uVar4 = uVar4 - 1;
+      } while (uVar4 != 0);
     }
-    bdMemory::deallocate(puVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -7741,16 +7757,16 @@ bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::resize(void *
 
 bool __thiscall
 bdLobbyService::registerPushMessageHandler
-          (bdLobbyService *this,bdString param_1,bdDemonataPushMessageHandler *param_2)
+          (bdLobbyService *this,bdString sender,bdDemonataPushMessageHandler *handler)
 
 {
   bool bVar1;
   bdDemonataPushMessageHandler *local_res18 [2];
   
-  local_res18[0] = param_2;
-  if (param_2 != (bdDemonataPushMessageHandler *)0x0) {
+  local_res18[0] = handler;
+  if (handler != (bdDemonataPushMessageHandler *)0x0) {
     bVar1 = bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::put
-                      (&this->m_demonataPushHandlers,(bdString *)param_1.m_string,local_res18);
+                      (&this->m_demonataPushHandlers,(bdString *)sender.m_string,local_res18);
     if (bVar1) {
       bVar1 = true;
       goto LAB_143611bfd;
@@ -7758,7 +7774,7 @@ bdLobbyService::registerPushMessageHandler
   }
   bVar1 = false;
 LAB_143611bfd:
-  bdString::~bdString((bdString *)param_1.m_string);
+  bdString::~bdString((bdString *)sender.m_string);
   return bVar1;
 }
 
@@ -7767,14 +7783,14 @@ LAB_143611bfd:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdLobbyService::unregisterPushMessageHandler(bdLobbyService *this,bdString param_1)
+bool __thiscall bdLobbyService::unregisterPushMessageHandler(bdLobbyService *this,bdString sender)
 
 {
+  Node *p;
   Node *pNVar1;
   Node *pNVar2;
-  Node *pNVar3;
-  bool bVar4;
-  uint uVar5;
+  bool bVar3;
+  uint uVar4;
   
   bdHandleAssert((this->m_demonataPushHandlers).m_numIterators.m_value == (atomic<unsigned_int>)0x0,
                  "(m_numIterators == 0)",
@@ -7783,35 +7799,35 @@ bool __thiscall bdLobbyService::unregisterPushMessageHandler(bdLobbyService *thi
                  "bdHashMap<class bdString,class bdDemonataPushMessageHandler *,class bdHashingClass>::remove"
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
-  uVar5 = bdHashingClass::getHash<bdString>
-                    (&(this->m_demonataPushHandlers).m_hashClass,(bdString *)param_1.m_string);
-  uVar5 = (this->m_demonataPushHandlers).m_capacity - 1 & uVar5;
-  pNVar3 = (this->m_demonataPushHandlers).m_map[uVar5];
-  pNVar2 = (Node *)0x0;
+  uVar4 = bdHashingClass::getHash<bdString>
+                    (&(this->m_demonataPushHandlers).m_hashClass,(bdString *)sender.m_string);
+  uVar4 = (this->m_demonataPushHandlers).m_capacity - 1 & uVar4;
+  pNVar2 = (this->m_demonataPushHandlers).m_map[uVar4];
+  pNVar1 = (Node *)0x0;
   do {
-    pNVar1 = pNVar3;
-    if (pNVar1 == (Node *)0x0) {
-      bVar4 = false;
+    p = pNVar2;
+    if (p == (Node *)0x0) {
+      bVar3 = false;
 LAB_1436136e7:
-      bdString::~bdString((bdString *)param_1.m_string);
-      return bVar4;
+      bdString::~bdString((bdString *)sender.m_string);
+      return bVar3;
     }
-    bVar4 = bdString::operator==((bdString *)param_1.m_string,&pNVar1->m_key);
-    if (bVar4) {
-      if (pNVar2 == (Node *)0x0) {
-        (this->m_demonataPushHandlers).m_map[uVar5] = pNVar1->m_next;
+    bVar3 = bdString::operator==((bdString *)sender.m_string,&p->m_key);
+    if (bVar3) {
+      if (pNVar1 == (Node *)0x0) {
+        (this->m_demonataPushHandlers).m_map[uVar4] = p->m_next;
       }
       else {
-        pNVar2->m_next = pNVar1->m_next;
+        pNVar1->m_next = p->m_next;
       }
-      bdString::~bdString(&pNVar1->m_key);
-      bdMemory::deallocate(pNVar1);
+      bdString::~bdString(&p->m_key);
+      bdMemory::deallocate(p);
       (this->m_demonataPushHandlers).m_size = (this->m_demonataPushHandlers).m_size - 1;
-      bVar4 = true;
+      bVar3 = true;
       goto LAB_1436136e7;
     }
-    pNVar3 = pNVar1->m_next;
-    pNVar2 = pNVar1;
+    pNVar2 = p->m_next;
+    pNVar1 = p;
   } while( true );
 }
 
@@ -7821,10 +7837,10 @@ LAB_1436136e7:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLobbyService::registerEventHandler(bdLobbyService *this,bdLobbyEventHandler *param_1)
+bdLobbyService::registerEventHandler(bdLobbyService *this,bdLobbyEventHandler *eventHandler)
 
 {
-  this->m_eventHandler = param_1;
+  this->m_eventHandler = eventHandler;
   return;
 }
 
@@ -7901,7 +7917,7 @@ bdMessaging * __thiscall bdLobbyService::getMessaging(bdLobbyService *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMatchMaking * __thiscall bdLobbyService::getMatchMaking(bdLobbyService *this,char *param_1)
+bdMatchMaking * __thiscall bdLobbyService::getMatchMaking(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -7928,7 +7944,7 @@ bdMatchMaking * __thiscall bdLobbyService::getMatchMaking(bdLobbyService *this,c
                  ,"bdLobbyService::getMatchMaking",0x248,"Not connected.");
     return (bdMatchMaking *)0x0;
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,context);
   pbVar7 = (bdMatchMaking *)0x0;
   uVar9 = 0;
   if ((this->m_matchmakings).m_size != 0) {
@@ -7979,10 +7995,10 @@ LAB_1435ff079:
   local_res8[0].m_string = bdMemory::allocate(0x18);
   if ((bdMatchMaking *)local_res8[0].m_string != (bdMatchMaking *)0x0) {
     pbVar7 = bdMatchMaking::bdMatchMaking
-                       ((bdMatchMaking *)local_res8[0].m_string,this->m_taskManager,param_1);
+                       ((bdMatchMaking *)local_res8[0].m_string,this->m_taskManager,context);
   }
   local_res18 = pbVar7;
-  bdString::bdString(&local_res20,param_1);
+  bdString::bdString(&local_res20,context);
   bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::put
             (&this->m_matchmakings,&local_res20,&local_res18);
   bdString::~bdString(&local_res20);
@@ -8028,7 +8044,7 @@ bdStats * __thiscall bdLobbyService::getStats(bdLobbyService *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdTeams * __thiscall bdLobbyService::getTeams(bdLobbyService *this,char *param_1)
+bdTeams * __thiscall bdLobbyService::getTeams(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -8062,7 +8078,7 @@ bdTeams * __thiscall bdLobbyService::getTeams(bdLobbyService *this,char *param_1
                  ,"bdLobbyService::getTeams",0x271,"Not connected.");
     return (bdTeams *)0x0;
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,context);
   uVar11 = 0;
   pbVar9 = pbVar6;
   if ((this->m_teamsManagers).m_size != 0) {
@@ -8108,14 +8124,14 @@ bdTeams * __thiscall bdLobbyService::getTeams(bdLobbyService *this,char *param_1
   if (pbVar9 == (bdTeams *)0x0) {
     local_res18 = bdMemory::allocate(0x20);
     if (local_res18 != (bdTeams *)0x0) {
-      pbVar6 = bdTeams::bdTeams(local_res18,this->m_taskManager,param_1);
+      pbVar6 = bdTeams::bdTeams(local_res18,this->m_taskManager,context);
     }
     local_res18 = pbVar6;
-    pbVar7 = bdString::bdString(&local_res20,param_1);
+    pbVar7 = bdString::bdString(&local_res20,context);
     bdHashMap<bdString,bdTeams_*,bdHashingClass>::put(&this->m_teamsManagers,pbVar7,&local_res18);
     bdString::~bdString(&local_res20);
   }
-  pbVar7 = bdString::bdString(&local_48,param_1);
+  pbVar7 = bdString::bdString(&local_48,context);
   plVar8 = bdHashMap<bdString,bdTeams_*,bdHashingClass>::getIterator(&this->m_teamsManagers,pbVar7);
   if (plVar8 != (longlong *)0x0) {
     local_res18 = (bdTeams *)*plVar8;
@@ -8140,7 +8156,7 @@ bdTeams * __thiscall bdLobbyService::getTeams(bdLobbyService *this,char *param_1
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdTeamShowcase * __thiscall bdLobbyService::getTeamShowcase(bdLobbyService *this,char *param_1)
+bdTeamShowcase * __thiscall bdLobbyService::getTeamShowcase(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -8174,7 +8190,7 @@ bdTeamShowcase * __thiscall bdLobbyService::getTeamShowcase(bdLobbyService *this
                  ,"bdLobbyService::getTeamShowcase",0x283,"Not connected.");
     return (bdTeamShowcase *)0x0;
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,context);
   uVar11 = 0;
   pbVar9 = pbVar6;
   if ((this->m_teamShowcaseManagers).m_size != 0) {
@@ -8221,15 +8237,15 @@ bdTeamShowcase * __thiscall bdLobbyService::getTeamShowcase(bdLobbyService *this
   if (pbVar9 == (bdTeamShowcase *)0x0) {
     local_res18 = bdMemory::allocate(0x20);
     if (local_res18 != (bdTeamShowcase *)0x0) {
-      pbVar6 = bdTeamShowcase::bdTeamShowcase(local_res18,this->m_taskManager,param_1);
+      pbVar6 = bdTeamShowcase::bdTeamShowcase(local_res18,this->m_taskManager,context);
     }
     local_res18 = pbVar6;
-    pbVar7 = bdString::bdString(&local_res20,param_1);
+    pbVar7 = bdString::bdString(&local_res20,context);
     bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::put
               (&this->m_teamShowcaseManagers,pbVar7,&local_res18);
     bdString::~bdString(&local_res20);
   }
-  pbVar7 = bdString::bdString(&local_48,param_1);
+  pbVar7 = bdString::bdString(&local_48,context);
   plVar8 = bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::getIterator
                      (&this->m_teamShowcaseManagers,pbVar7);
   if (plVar8 != (longlong *)0x0) {
@@ -8255,7 +8271,7 @@ bdTeamShowcase * __thiscall bdLobbyService::getTeamShowcase(bdLobbyService *this
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdStorage * __thiscall bdLobbyService::getStorage(bdLobbyService *this,char *param_1)
+bdStorage * __thiscall bdLobbyService::getStorage(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -8289,7 +8305,7 @@ bdStorage * __thiscall bdLobbyService::getStorage(bdLobbyService *this,char *par
                  ,"bdLobbyService::getStorage",0x297,"Not connected.");
     return (bdStorage *)0x0;
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,context);
   uVar11 = 0;
   pbVar9 = pbVar6;
   if ((this->m_storageManagers).m_size != 0) {
@@ -8336,15 +8352,15 @@ bdStorage * __thiscall bdLobbyService::getStorage(bdLobbyService *this,char *par
   if (pbVar9 == (bdStorage *)0x0) {
     local_res18 = bdMemory::allocate(0x20);
     if (local_res18 != (bdStorage *)0x0) {
-      pbVar6 = bdStorage::bdStorage(local_res18,this->m_taskManager,param_1);
+      pbVar6 = bdStorage::bdStorage(local_res18,this->m_taskManager,context);
     }
     local_res18 = pbVar6;
-    pbVar7 = bdString::bdString(&local_res20,param_1);
+    pbVar7 = bdString::bdString(&local_res20,context);
     bdHashMap<bdString,bdStorage_*,bdHashingClass>::put
               (&this->m_storageManagers,pbVar7,&local_res18);
     bdString::~bdString(&local_res20);
   }
-  pbVar7 = bdString::bdString(&local_48,param_1);
+  pbVar7 = bdString::bdString(&local_48,context);
   plVar8 = bdHashMap<bdString,bdStorage_*,bdHashingClass>::getIterator
                      (&this->m_storageManagers,pbVar7);
   if (plVar8 != (longlong *)0x0) {
@@ -8370,7 +8386,7 @@ bdStorage * __thiscall bdLobbyService::getStorage(bdLobbyService *this,char *par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMail * __thiscall bdLobbyService::getMail(bdLobbyService *this,char *param_1)
+bdMail * __thiscall bdLobbyService::getMail(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -8404,7 +8420,7 @@ bdMail * __thiscall bdLobbyService::getMail(bdLobbyService *this,char *param_1)
                  ,"bdLobbyService::getMail",0x2aa,"Not connected.");
     return (bdMail *)0x0;
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,context);
   uVar11 = 0;
   pbVar9 = pbVar6;
   if ((this->m_mailManagers).m_size != 0) {
@@ -8450,14 +8466,14 @@ bdMail * __thiscall bdLobbyService::getMail(bdLobbyService *this,char *param_1)
   if (pbVar9 == (bdMail *)0x0) {
     local_res18 = bdMemory::allocate(0x20);
     if (local_res18 != (bdMail *)0x0) {
-      pbVar6 = bdMail::bdMail(local_res18,this->m_taskManager,param_1);
+      pbVar6 = bdMail::bdMail(local_res18,this->m_taskManager,context);
     }
     local_res18 = pbVar6;
-    pbVar7 = bdString::bdString(&local_res20,param_1);
+    pbVar7 = bdString::bdString(&local_res20,context);
     bdHashMap<bdString,bdMail_*,bdHashingClass>::put(&this->m_mailManagers,pbVar7,&local_res18);
     bdString::~bdString(&local_res20);
   }
-  pbVar7 = bdString::bdString(&local_48,param_1);
+  pbVar7 = bdString::bdString(&local_48,context);
   plVar8 = bdHashMap<bdString,bdMail_*,bdHashingClass>::getIterator(&this->m_mailManagers,pbVar7);
   if (plVar8 != (longlong *)0x0) {
     local_res18 = (bdMail *)*plVar8;
@@ -8893,7 +8909,8 @@ bdDML * __thiscall bdLobbyService::getDML(bdLobbyService *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdObjectStore * __thiscall bdLobbyService::getObjectStore(bdLobbyService *this,char *param_1)
+bdObjectStore * __thiscall
+bdLobbyService::getObjectStore(bdLobbyService *this,char *certificateAuthorityPath)
 
 {
   bdLobbyConnection *this_00;
@@ -8911,7 +8928,8 @@ bdObjectStore * __thiscall bdLobbyService::getObjectStore(bdLobbyService *this,c
     this_01 = bdMemory::allocate(0x508);
     pbVar2 = (bdObjectStore *)0x0;
     if (this_01 != (bdObjectStore *)0x0) {
-      pbVar2 = bdObjectStore::bdObjectStore(this_01,this->m_taskManager,this,param_1);
+      pbVar2 = bdObjectStore::bdObjectStore
+                         (this_01,this->m_taskManager,this,certificateAuthorityPath);
     }
     this->m_objectStore = pbVar2;
     return pbVar2;
@@ -8964,7 +8982,7 @@ bdLobbyService::getAchievementsEngineService(bdLobbyService *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdAchievementClient * __thiscall
-bdLobbyService::getAchievementsEngineClientService(bdLobbyService *this,char *param_1)
+bdLobbyService::getAchievementsEngineClientService(bdLobbyService *this,char *context)
 
 {
   bdLobbyConnection *this_00;
@@ -8993,7 +9011,7 @@ bdLobbyService::getAchievementsEngineClientService(bdLobbyService *this,char *pa
         this_01 = bdMemory::allocate(0x920d8);
         if (this_01 != (bdAchievementClient *)0x0) {
           pbVar3 = bdAchievementClient::bdAchievementClient
-                             (this_01,this->m_achievementsEngineService,param_1,5.0,3);
+                             (this_01,this->m_achievementsEngineService,context,5.0,3);
         }
         this->m_achievementsEngineClientService = pbVar3;
       }
@@ -9403,7 +9421,7 @@ bdRegulations * __thiscall bdLobbyService::getRegulations(bdLobbyService *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdRichPresenceService * __thiscall
-bdLobbyService::getRichPresence(bdLobbyService *this,char *param_1)
+bdLobbyService::getRichPresence(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -9437,7 +9455,7 @@ bdLobbyService::getRichPresence(bdLobbyService *this,char *param_1)
                  ,"bdLobbyService::getRichPresence",0x460,"Not connected.");
     return (bdRichPresenceService *)0x0;
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,context);
   uVar11 = 0;
   pNVar9 = pNVar6;
   if ((this->m_richPresenceManagers).m_size != 0) {
@@ -9483,15 +9501,15 @@ bdLobbyService::getRichPresence(bdLobbyService *this,char *param_1)
     local_res18 = bdMemory::allocate(0x18);
     if (local_res18 != (Node *)0x0) {
       pNVar6 = (Node *)bdRichPresenceService::bdRichPresenceService
-                                 ((bdRichPresenceService *)local_res18,this->m_taskManager,param_1);
+                                 ((bdRichPresenceService *)local_res18,this->m_taskManager,context);
     }
     local_res18 = pNVar6;
-    pbVar7 = bdString::bdString(&local_res20,param_1);
+    pbVar7 = bdString::bdString(&local_res20,context);
     bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::put
               (&this->m_richPresenceManagers,pbVar7,(bdRichPresenceService **)&local_res18);
     bdString::~bdString(&local_res20);
   }
-  pbVar7 = bdString::bdString(&local_48,param_1);
+  pbVar7 = bdString::bdString(&local_48,context);
   plVar8 = bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::getIterator
                      (&this->m_richPresenceManagers,pbVar7);
   if (plVar8 != (longlong *)0x0) {
@@ -9517,7 +9535,7 @@ bdLobbyService::getRichPresence(bdLobbyService *this,char *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMarketplace * __thiscall bdLobbyService::getMarketplace(bdLobbyService *this,char *param_1)
+bdMarketplace * __thiscall bdLobbyService::getMarketplace(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -9551,7 +9569,7 @@ bdMarketplace * __thiscall bdLobbyService::getMarketplace(bdLobbyService *this,c
                  ,"bdLobbyService::getMarketplace",0x472,"Not connected.");
     return (bdMarketplace *)0x0;
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,context);
   uVar11 = 0;
   pNVar9 = pNVar6;
   if ((this->m_marketplaceManagers).m_size != 0) {
@@ -9597,15 +9615,15 @@ bdMarketplace * __thiscall bdLobbyService::getMarketplace(bdLobbyService *this,c
     local_res18 = bdMemory::allocate(0x18);
     if (local_res18 != (Node *)0x0) {
       pNVar6 = (Node *)bdMarketplace::bdMarketplace
-                                 ((bdMarketplace *)local_res18,this->m_taskManager,param_1);
+                                 ((bdMarketplace *)local_res18,this->m_taskManager,context);
     }
     local_res18 = pNVar6;
-    pbVar7 = bdString::bdString(&local_res20,param_1);
+    pbVar7 = bdString::bdString(&local_res20,context);
     bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::put
               (&this->m_marketplaceManagers,pbVar7,(bdMarketplace **)&local_res18);
     bdString::~bdString(&local_res20);
   }
-  pbVar7 = bdString::bdString(&local_48,param_1);
+  pbVar7 = bdString::bdString(&local_48,context);
   plVar8 = bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::getIterator
                      (&this->m_marketplaceManagers,pbVar7);
   if (plVar8 != (longlong *)0x0) {
@@ -9801,7 +9819,7 @@ bdRelayService * __thiscall bdLobbyService::getRelayService(bdLobbyService *this
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMarketingComms * __thiscall bdLobbyService::getMarketingComms(bdLobbyService *this,char *param_1)
+bdMarketingComms * __thiscall bdLobbyService::getMarketingComms(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -9833,8 +9851,8 @@ bdMarketingComms * __thiscall bdLobbyService::getMarketingComms(bdLobbyService *
     local_res20 = (Node *)0x0;
   }
   else {
-    bdString::bdString(&local_res8,param_1);
-    bdString::bdString(&local_res18,param_1);
+    bdString::bdString(&local_res8,context);
+    bdString::bdString(&local_res18,context);
     pNVar6 = pNVar8;
     if ((this->m_marketingCommsManagers).m_size != 0) {
       uVar4 = bdString::getLength(&local_res18);
@@ -9881,7 +9899,7 @@ bdMarketingComms * __thiscall bdLobbyService::getMarketingComms(bdLobbyService *
       pNVar6 = pNVar8;
       if (local_res20 != (Node *)0x0) {
         pNVar6 = (Node *)bdMarketingComms::bdMarketingComms
-                                   ((bdMarketingComms *)local_res20,this->m_taskManager,param_1);
+                                   ((bdMarketingComms *)local_res20,this->m_taskManager,context);
       }
       local_res20 = pNVar6;
       bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::put
@@ -9934,7 +9952,7 @@ bdMarketingComms * __thiscall bdLobbyService::getMarketingComms(bdLobbyService *
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReward * __thiscall bdLobbyService::getRewards(bdLobbyService *this,char *param_1)
+bdReward * __thiscall bdLobbyService::getRewards(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -9968,7 +9986,7 @@ bdReward * __thiscall bdLobbyService::getRewards(bdLobbyService *this,char *para
                  ,"bdLobbyService::getRewards",0x4fb,"Not connected.");
     return (bdReward *)0x0;
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,context);
   uVar11 = 0;
   pNVar9 = pNVar6;
   if ((this->m_rewardManagers).m_size != 0) {
@@ -10012,15 +10030,15 @@ bdReward * __thiscall bdLobbyService::getRewards(bdLobbyService *this,char *para
   if (pNVar9 == (Node *)0x0) {
     local_res18 = bdMemory::allocate(0x18);
     if (local_res18 != (Node *)0x0) {
-      pNVar6 = (Node *)bdReward::bdReward((bdReward *)local_res18,this->m_taskManager,param_1);
+      pNVar6 = (Node *)bdReward::bdReward((bdReward *)local_res18,this->m_taskManager,context);
     }
     local_res18 = pNVar6;
-    pbVar7 = bdString::bdString(&local_res20,param_1);
+    pbVar7 = bdString::bdString(&local_res20,context);
     bdHashMap<bdString,bdReward_*,bdHashingClass>::put
               (&this->m_rewardManagers,pbVar7,(bdReward **)&local_res18);
     bdString::~bdString(&local_res20);
   }
-  pbVar7 = bdString::bdString(&local_48,param_1);
+  pbVar7 = bdString::bdString(&local_48,context);
   plVar8 = bdHashMap<bdString,bdReward_*,bdHashingClass>::getIterator
                      (&this->m_rewardManagers,pbVar7);
   if (plVar8 != (longlong *)0x0) {
@@ -10047,7 +10065,7 @@ bdReward * __thiscall bdLobbyService::getRewards(bdLobbyService *this,char *para
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdPublisherVariables * __thiscall
-bdLobbyService::getPublisherVariables(bdLobbyService *this,char *param_1)
+bdLobbyService::getPublisherVariables(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -10081,7 +10099,7 @@ bdLobbyService::getPublisherVariables(bdLobbyService *this,char *param_1)
                  ,"bdLobbyService::getPublisherVariables",0x50d,"Not connected.");
     return (bdPublisherVariables *)0x0;
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,context);
   uVar11 = 0;
   pbVar9 = pbVar6;
   if ((this->m_publisherVariablesManagers).m_size != 0) {
@@ -10129,15 +10147,15 @@ bdLobbyService::getPublisherVariables(bdLobbyService *this,char *param_1)
   if (pbVar9 == (bdPublisherVariables *)0x0) {
     local_res18 = bdMemory::allocate(0x70);
     if (local_res18 != (bdPublisherVariables *)0x0) {
-      pbVar6 = bdPublisherVariables::bdPublisherVariables(local_res18,this->m_taskManager,param_1);
+      pbVar6 = bdPublisherVariables::bdPublisherVariables(local_res18,this->m_taskManager,context);
     }
     local_res18 = pbVar6;
-    pbVar7 = bdString::bdString(&local_res20,param_1);
+    pbVar7 = bdString::bdString(&local_res20,context);
     bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::put
               (&this->m_publisherVariablesManagers,pbVar7,&local_res18);
     bdString::~bdString(&local_res20);
   }
-  pbVar7 = bdString::bdString(&local_48,param_1);
+  pbVar7 = bdString::bdString(&local_48,context);
   plVar8 = bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::getIterator
                      (&this->m_publisherVariablesManagers,pbVar7);
   if (plVar8 != (longlong *)0x0) {
@@ -10232,7 +10250,7 @@ bdServerInventory * __thiscall bdLobbyService::getServerInventory(bdLobbyService
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdRedeemableCodeService * __thiscall
-bdLobbyService::getRedeemableCodeService(bdLobbyService *this,char *param_1)
+bdLobbyService::getRedeemableCodeService(bdLobbyService *this,char *context)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -10266,7 +10284,7 @@ bdLobbyService::getRedeemableCodeService(bdLobbyService *this,char *param_1)
                  ,"bdLobbyService::getRedeemableCodeService",0x53d,"Not connected.");
     return (bdRedeemableCodeService *)0x0;
   }
-  bdString::bdString(local_res8,param_1);
+  bdString::bdString(local_res8,context);
   uVar11 = 0;
   pbVar9 = pbVar6;
   if ((this->m_redeemableCodeServiceManagers).m_size != 0) {
@@ -10315,16 +10333,16 @@ bdLobbyService::getRedeemableCodeService(bdLobbyService *this,char *param_1)
     if (local_res18 != (bdRemoteTaskManager *)0x0) {
       pbVar6 = (bdRemoteTaskManager *)
                bdRedeemableCodeService::bdRedeemableCodeService
-                         ((bdRedeemableCodeService *)local_res18,this->m_taskManager,param_1);
+                         ((bdRedeemableCodeService *)local_res18,this->m_taskManager,context);
     }
     local_res18 = pbVar6;
-    pbVar7 = bdString::bdString(&local_res20,param_1);
+    pbVar7 = bdString::bdString(&local_res20,context);
     bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::put
               (&this->m_redeemableCodeServiceManagers,pbVar7,
                (bdRedeemableCodeService **)&local_res18);
     bdString::~bdString(&local_res20);
   }
-  pbVar7 = bdString::bdString(&local_48,param_1);
+  pbVar7 = bdString::bdString(&local_48,context);
   plVar8 = bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::getIterator
                      (&this->m_redeemableCodeServiceManagers,pbVar7);
   if (plVar8 != (longlong *)0x0) {
@@ -10465,7 +10483,7 @@ bdLobbyErrorCode __thiscall bdLobbyService::getErrorCode(bdLobbyService *this)
 
 void __thiscall
 bdLobbyService::getHandleInfo
-          (bdLobbyService *this,int *param_1,bool *param_2,bool *param_3,float *param_4)
+          (bdLobbyService *this,int *handle,bool *read,bool *write,float *timeout)
 
 {
   bdLobbyConnection *pbVar1;
@@ -10479,28 +10497,28 @@ bdLobbyService::getHandleInfo
   
   pbVar1 = (this->m_lobbyConnection).m_ptr;
   if (pbVar1 == (bdLobbyConnection *)0x0) {
-    *param_1 = -1;
-    *param_2 = false;
-    *param_3 = false;
-    *param_4 = -1.0;
+    *handle = -1;
+    *read = false;
+    *write = false;
+    *timeout = -1.0;
     return;
   }
   if (pbVar1->m_status - BD_CONNECTING < 2) {
     iVar4 = bdStreamSocket::getHandle(&pbVar1->m_socket);
-    *param_1 = iVar4;
+    *handle = iVar4;
     SVar5 = pbVar1->m_status;
     if (SVar5 == BD_CONNECTED) {
-      *param_2 = true;
+      *read = true;
       SVar5 = pbVar1->m_status;
     }
     if ((SVar5 == BD_CONNECTING) || ((pbVar1->m_outgoingBuffers).m_list.m_size != 0)) {
-      *param_3 = true;
+      *write = true;
     }
   }
   else {
-    *param_1 = -1;
-    *param_2 = false;
-    *param_3 = false;
+    *handle = -1;
+    *read = false;
+    *write = false;
   }
   if (pbVar1->m_status == BD_CONNECTED) {
     fVar6 = bdStopwatch::getElapsedTimeInSeconds(&pbVar1->m_keepAliveTimer);
@@ -10511,10 +10529,10 @@ bdLobbyService::getHandleInfo
     auVar7._12_4_ = 0;
     auVar2 = vcmpss_avx(auVar3,auVar7,1);
     auVar2 = vblendvps_avx(auVar3,auVar7,auVar2);
-    *param_4 = auVar2._0_4_;
+    *timeout = auVar2._0_4_;
     return;
   }
-  *param_4 = -1.0;
+  *timeout = -1.0;
   return;
 }
 
@@ -10526,24 +10544,25 @@ bdLobbyService::getHandleInfo
 bdLobbyService * __thiscall bdLobbyService::bdLobbyService(bdLobbyService *this)
 
 {
-  float fVar1;
+  float loadFactor;
   
   bdLobbyConnectionListener::bdLobbyConnectionListener((bdLobbyConnectionListener *)this);
   this->_padding_ = (longlong)&_vftable_;
   this->m_taskManager = (bdRemoteTaskManager *)0x0;
   this->m_restTaskManager = (bdRESTTaskManager *)0x0;
-  fVar1 = 0.75;
+  loadFactor = 0.75;
   bdHashMap<bdString,bdService_*,bdHashingClass>::bdHashMap<bdString,bdService_*,bdHashingClass>
             (&this->m_services,4,0.75);
   bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::
-  bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>(&this->m_pushHandlers,4,fVar1);
+  bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>
+            (&this->m_pushHandlers,4,loadFactor);
   bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::
   bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>
-            (&this->m_demonataPushHandlers,4,fVar1);
+            (&this->m_demonataPushHandlers,4,loadFactor);
   this->m_profiles = (bdProfiles *)0x0;
   this->m_messaging = (bdMessaging *)0x0;
   bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::
-  bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>(&this->m_matchmakings,4,fVar1);
+  bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>(&this->m_matchmakings,4,loadFactor);
   this->m_statsManager = (bdStats *)0x0;
   this->m_titleUtilitiesManager = (bdTitleUtilities *)0x0;
   this->m_eventLogManager = (bdEventLog *)0x0;
@@ -10577,33 +10596,35 @@ bdLobbyService * __thiscall bdLobbyService::bdLobbyService(bdLobbyService *this)
   this->m_CODOTeamMarketplace = (bdCODOTeamMarketplace *)0x0;
   this->m_relayService = (bdRelayService *)0x0;
   bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::
-  bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>(&this->m_marketingCommsManagers,4,fVar1);
+  bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>
+            (&this->m_marketingCommsManagers,4,loadFactor);
   this->m_DDL = (bdDDL *)0x0;
   this->m_serverInventory = (bdServerInventory *)0x0;
   bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::
   bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>
-            (&this->m_redeemableCodeServiceManagers,4,fVar1);
+            (&this->m_redeemableCodeServiceManagers,4,loadFactor);
   this->m_matchScheduler = (bdMatchScheduler *)0x0;
   this->m_mlg = (bdMLG *)0x0;
   bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::
-  bdHashMap<bdString,bdMarketplace_*,bdHashingClass>(&this->m_marketplaceManagers,4,fVar1);
+  bdHashMap<bdString,bdMarketplace_*,bdHashingClass>(&this->m_marketplaceManagers,4,loadFactor);
   bdHashMap<bdString,bdReward_*,bdHashingClass>::bdHashMap<bdString,bdReward_*,bdHashingClass>
-            (&this->m_rewardManagers,4,fVar1);
+            (&this->m_rewardManagers,4,loadFactor);
   bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::
   bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>
-            (&this->m_publisherVariablesManagers,4,fVar1);
+            (&this->m_publisherVariablesManagers,4,loadFactor);
   bdHashMap<bdString,bdStorage_*,bdHashingClass>::bdHashMap<bdString,bdStorage_*,bdHashingClass>
-            (&this->m_storageManagers,4,fVar1);
+            (&this->m_storageManagers,4,loadFactor);
   bdHashMap<bdString,bdTeams_*,bdHashingClass>::bdHashMap<bdString,bdTeams_*,bdHashingClass>
-            (&this->m_teamsManagers,4,fVar1);
+            (&this->m_teamsManagers,4,loadFactor);
   bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::
-  bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>(&this->m_teamShowcaseManagers,4,fVar1);
+  bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>(&this->m_teamShowcaseManagers,4,loadFactor);
   bdHashMap<bdString,bdMail_*,bdHashingClass>::bdHashMap<bdString,bdMail_*,bdHashingClass>
-            (&this->m_mailManagers,4,fVar1);
+            (&this->m_mailManagers,4,loadFactor);
   bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::
-  bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>(&this->m_richPresenceManagers,4,fVar1);
+  bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>
+            (&this->m_richPresenceManagers,4,loadFactor);
   bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::
-  bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>(&this->m_playerVoteManagers,4,fVar1);
+  bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>(&this->m_playerVoteManagers,4,loadFactor);
   bdGetHostByName::bdGetHostByName(&this->m_LSGLookup,0);
   this->m_LSGPort = 0;
   bdAddr::bdAddr(&this->m_resolvedLSGAddress);
@@ -10706,29 +10727,30 @@ bdLobbyService * __thiscall bdLobbyService::bdLobbyService(bdLobbyService *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdLobbyService * __thiscall
-bdLobbyService::bdLobbyService(bdLobbyService *this,char *param_1,ushort param_2)
+bdLobbyService::bdLobbyService(bdLobbyService *this,char *lsgAddress,ushort lsgPort)
 
 {
   bdGetHostByNameConfig *pbVar1;
-  float fVar2;
+  float loadFactor;
   bdGetHostByNameConfig local_res18 [2];
   
   bdLobbyConnectionListener::bdLobbyConnectionListener((bdLobbyConnectionListener *)this);
   this->_padding_ = (longlong)&_vftable_;
   this->m_taskManager = (bdRemoteTaskManager *)0x0;
   this->m_restTaskManager = (bdRESTTaskManager *)0x0;
-  fVar2 = 0.75;
+  loadFactor = 0.75;
   bdHashMap<bdString,bdService_*,bdHashingClass>::bdHashMap<bdString,bdService_*,bdHashingClass>
             (&this->m_services,4,0.75);
   bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>::
-  bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>(&this->m_pushHandlers,4,fVar2);
+  bdHashMap<enum_bdEventType,bdPushMessageHandler_*,bdHashingClass>
+            (&this->m_pushHandlers,4,loadFactor);
   bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>::
   bdHashMap<bdString,bdDemonataPushMessageHandler_*,bdHashingClass>
-            (&this->m_demonataPushHandlers,4,fVar2);
+            (&this->m_demonataPushHandlers,4,loadFactor);
   this->m_profiles = (bdProfiles *)0x0;
   this->m_messaging = (bdMessaging *)0x0;
   bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>::
-  bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>(&this->m_matchmakings,4,fVar2);
+  bdHashMap<bdString,bdMatchMaking_*,bdHashingClass>(&this->m_matchmakings,4,loadFactor);
   this->m_statsManager = (bdStats *)0x0;
   this->m_titleUtilitiesManager = (bdTitleUtilities *)0x0;
   this->m_eventLogManager = (bdEventLog *)0x0;
@@ -10762,35 +10784,37 @@ bdLobbyService::bdLobbyService(bdLobbyService *this,char *param_1,ushort param_2
   this->m_CODOTeamMarketplace = (bdCODOTeamMarketplace *)0x0;
   this->m_relayService = (bdRelayService *)0x0;
   bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::
-  bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>(&this->m_marketingCommsManagers,4,fVar2);
+  bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>
+            (&this->m_marketingCommsManagers,4,loadFactor);
   this->m_DDL = (bdDDL *)0x0;
   this->m_serverInventory = (bdServerInventory *)0x0;
   bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>::
   bdHashMap<bdString,bdRedeemableCodeService_*,bdHashingClass>
-            (&this->m_redeemableCodeServiceManagers,4,fVar2);
+            (&this->m_redeemableCodeServiceManagers,4,loadFactor);
   this->m_matchScheduler = (bdMatchScheduler *)0x0;
   this->m_mlg = (bdMLG *)0x0;
   bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::
-  bdHashMap<bdString,bdMarketplace_*,bdHashingClass>(&this->m_marketplaceManagers,4,fVar2);
+  bdHashMap<bdString,bdMarketplace_*,bdHashingClass>(&this->m_marketplaceManagers,4,loadFactor);
   bdHashMap<bdString,bdReward_*,bdHashingClass>::bdHashMap<bdString,bdReward_*,bdHashingClass>
-            (&this->m_rewardManagers,4,fVar2);
+            (&this->m_rewardManagers,4,loadFactor);
   bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>::
   bdHashMap<bdString,bdPublisherVariables_*,bdHashingClass>
-            (&this->m_publisherVariablesManagers,4,fVar2);
+            (&this->m_publisherVariablesManagers,4,loadFactor);
   bdHashMap<bdString,bdStorage_*,bdHashingClass>::bdHashMap<bdString,bdStorage_*,bdHashingClass>
-            (&this->m_storageManagers,4,fVar2);
+            (&this->m_storageManagers,4,loadFactor);
   bdHashMap<bdString,bdTeams_*,bdHashingClass>::bdHashMap<bdString,bdTeams_*,bdHashingClass>
-            (&this->m_teamsManagers,4,fVar2);
+            (&this->m_teamsManagers,4,loadFactor);
   bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::
-  bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>(&this->m_teamShowcaseManagers,4,fVar2);
+  bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>(&this->m_teamShowcaseManagers,4,loadFactor);
   bdHashMap<bdString,bdMail_*,bdHashingClass>::bdHashMap<bdString,bdMail_*,bdHashingClass>
-            (&this->m_mailManagers,4,fVar2);
+            (&this->m_mailManagers,4,loadFactor);
   bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::
-  bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>(&this->m_richPresenceManagers,4,fVar2);
+  bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>
+            (&this->m_richPresenceManagers,4,loadFactor);
   bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>::
-  bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>(&this->m_playerVoteManagers,4,fVar2);
+  bdHashMap<bdString,bdPlayerVote_*,bdHashingClass>(&this->m_playerVoteManagers,4,loadFactor);
   bdGetHostByName::bdGetHostByName(&this->m_LSGLookup,0);
-  this->m_LSGPort = param_2;
+  this->m_LSGPort = lsgPort;
   bdAddr::bdAddr(&this->m_resolvedLSGAddress);
   this->m_isResolved = false;
   this->m_titleID = 0;
@@ -10881,7 +10905,7 @@ bdLobbyService::bdLobbyService(bdLobbyService *this,char *param_1,ushort param_2
   this->m_uploadThrottled = false;
   this->m_uploadThrottleBytesPerMs = 100;
   this->m_uploadThrottleBucketSize = 10000;
-  bdStrlcpy(this->m_LSGAddress,param_1,0xff);
+  bdStrlcpy(this->m_LSGAddress,lsgAddress,0xff);
   this->m_lastPumpTime = 0;
   pbVar1 = bdGetHostByNameConfig::bdGetHostByNameConfig(local_res18);
   bdGetHostByName::start
@@ -10966,21 +10990,21 @@ void __thiscall bdLobbyService::~bdLobbyService(bdLobbyService *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLobbyService::onConnect(bdLobbyService *this,bdReference<bdLobbyConnection> param_1)
+bdLobbyService::onConnect(bdLobbyService *this,bdReference<bdLobbyConnection> connection)
 
 {
   int *piVar1;
   int iVar2;
-  bool bVar3;
-  undefined8 *puVar4;
+  bool useEncryption;
+  undefined8 *puVar3;
   bdRemoteTaskManager *this_00;
-  bdRESTTaskManager *pbVar5;
+  bdRESTTaskManager *restTaskManager;
   longlong local_res8;
   bdLobbyConnection *local_res10;
   bdRemoteTaskManager *local_res18;
   
   this->m_lobbyConnectionEstablished = false;
-  local_res10 = param_1.m_ptr;
+  local_res10 = connection.m_ptr;
   bdHandleAssert(this->m_taskManager == (bdRemoteTaskManager *)0x0,"m_taskManager == BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
                  ,"bdLobbyService::onConnect",0x625,
@@ -10990,43 +11014,43 @@ bdLobbyService::onConnect(bdLobbyService *this,bdReference<bdLobbyConnection> pa
     this_00 = (bdRemoteTaskManager *)0x0;
   }
   else {
-    bVar3 = this->m_encryptedConnection;
-    local_res8 = (param_1.m_ptr)->_padding_;
+    useEncryption = this->m_encryptedConnection;
+    local_res8 = (connection.m_ptr)->_padding_;
     if (local_res8 != 0) {
       LOCK();
       *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
       UNLOCK();
     }
     this_00 = bdRemoteTaskManager::bdRemoteTaskManager
-                        (local_res18,(bdLobbyConnection *)&local_res8,bVar3);
+                        (local_res18,(bdLobbyConnection *)&local_res8,useEncryption);
   }
   this->m_taskManager = this_00;
-  pbVar5 = this->m_restTaskManager;
-  if (pbVar5 == (bdRESTTaskManager *)0x0) {
+  restTaskManager = this->m_restTaskManager;
+  if (restTaskManager == (bdRESTTaskManager *)0x0) {
     local_res18 = bdMemory::allocate(0x30);
-    pbVar5 = (bdRESTTaskManager *)0x0;
+    restTaskManager = (bdRESTTaskManager *)0x0;
     if (local_res18 != (bdRemoteTaskManager *)0x0) {
-      pbVar5 = bdRESTTaskManager::bdRESTTaskManager
-                         ((bdRESTTaskManager *)local_res18,&restConfig,this);
+      restTaskManager =
+           bdRESTTaskManager::bdRESTTaskManager((bdRESTTaskManager *)local_res18,&restConfig,this);
     }
-    this->m_restTaskManager = pbVar5;
+    this->m_restTaskManager = restTaskManager;
   }
-  bdRemoteTaskManager::setRESTTaskManager(this_00,pbVar5);
+  bdRemoteTaskManager::setRESTTaskManager(this_00,restTaskManager);
   bdLogMessage(BD_LOG_INFO,"info/","lobby service",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
                ,"bdLobbyService::onConnect",0x628,"Connected to MatchMaking Service.");
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((connection.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((connection.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
-      if (puVar4 != (undefined8 *)0x0) {
-        (**(code **)*puVar4)(puVar4,1);
+      puVar3 = (undefined8 *)(connection.m_ptr)->_padding_;
+      if (puVar3 != (undefined8 *)0x0) {
+        (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (connection.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -11038,7 +11062,7 @@ bdLobbyService::onConnect(bdLobbyService *this,bdReference<bdLobbyConnection> pa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLobbyService::onDisconnect(bdLobbyService *this,bdReference<bdLobbyConnection> param_1)
+bdLobbyService::onDisconnect(bdLobbyService *this,bdReference<bdLobbyConnection> __formal)
 
 {
   int *piVar1;
@@ -11048,18 +11072,18 @@ bdLobbyService::onDisconnect(bdLobbyService *this,bdReference<bdLobbyConnection>
   bdLogMessage(BD_LOG_INFO,"info/","lobby service",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
                ,"bdLobbyService::onDisconnect",0x62e,"Disconnected from MatchMaking Service.");
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((__formal.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((__formal.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(__formal.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (__formal.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -11090,32 +11114,33 @@ void __thiscall bdLobbyService::cleanup(bdLobbyService *this)
   bdAntiCheat *this_11;
   bdDML *this_12;
   bdObjectStore *this_13;
-  bdAchievementsEngineService *pbVar4;
+  bdAchievementsEngineService *p;
   bdAchievementClient *this_14;
   bdABTesting *this_15;
   bdLootGeneration *this_16;
-  bdUmbrella *pbVar5;
-  bdUno *pbVar6;
+  bdUmbrella *pbVar4;
+  bdUno *pbVar5;
   bdFeatureBan *this_17;
   bdTencent *this_18;
-  bdCODO *pbVar7;
+  bdCODO *pbVar6;
   bdRelayService *this_19;
   bdDDL *this_20;
-  bdServerInventory *pbVar8;
+  bdServerInventory *pbVar7;
   bdMatchScheduler *this_21;
   bdMLG *this_22;
   bdRedeemableCodeService *this_23;
   bdMarketingComms *this_24;
   bdMarketplace *this_25;
   bdReward *this_26;
-  bdStorage *pbVar9;
-  bdTeams *pbVar10;
-  bdTeamShowcase *pbVar11;
-  bdMail *pbVar12;
+  bdStorage *pbVar8;
+  bdTeams *pbVar9;
+  bdTeamShowcase *pbVar10;
+  bdMail *pbVar11;
   bdPublisherVariables *this_27;
   bdRichPresenceService *this_28;
-  bdLobbyConnection *pbVar13;
-  longlong lVar14;
+  bdLobbyConnection *pbVar12;
+  longlong lVar13;
+  Node *pNVar14;
   Node *pNVar15;
   Node *pNVar16;
   Node *pNVar17;
@@ -11127,38 +11152,37 @@ void __thiscall bdLobbyService::cleanup(bdLobbyService *this)
   Node *pNVar23;
   Node *pNVar24;
   Node *pNVar25;
-  Node *pNVar26;
-  void *pvVar27;
-  uint uVar28;
-  ulonglong uVar30;
-  Node **ppNVar31;
-  Node *pNVar32;
-  Node **ppNVar33;
-  Node *pNVar34;
-  Node **ppNVar35;
-  Node *pNVar36;
-  Node **ppNVar37;
-  Node *pNVar38;
-  Node **ppNVar39;
-  Node *pNVar40;
-  Node **ppNVar41;
-  Node *pNVar42;
-  Node **ppNVar43;
-  Node *pNVar44;
-  Node **ppNVar45;
-  Node *pNVar46;
-  Node **ppNVar47;
-  Node *pNVar48;
-  Node **ppNVar49;
-  Node *pNVar50;
-  Node **ppNVar51;
-  Node *pNVar52;
-  Node **ppNVar53;
-  Node *pNVar54;
+  void *pvVar26;
+  uint uVar27;
   ulonglong uVar29;
+  Node **ppNVar30;
+  Node *pNVar31;
+  Node **ppNVar32;
+  Node *pNVar33;
+  Node **ppNVar34;
+  Node *pNVar35;
+  Node **ppNVar36;
+  Node *pNVar37;
+  Node **ppNVar38;
+  Node *pNVar39;
+  Node **ppNVar40;
+  Node *pNVar41;
+  Node **ppNVar42;
+  Node *pNVar43;
+  Node **ppNVar44;
+  Node *pNVar45;
+  Node **ppNVar46;
+  Node *pNVar47;
+  Node **ppNVar48;
+  Node *pNVar49;
+  Node **ppNVar50;
+  Node *pNVar51;
+  Node **ppNVar52;
+  Node *pNVar53;
+  ulonglong uVar28;
   
   this_00 = this->m_restTaskManager;
-  uVar30 = 0;
+  uVar29 = 0;
   if (this_00 != (bdRESTTaskManager *)0x0) {
     bdRESTTaskManager::~bdRESTTaskManager(this_00);
     bdMemory::deallocate(this_00);
@@ -11170,34 +11194,34 @@ void __thiscall bdLobbyService::cleanup(bdLobbyService *this)
   }
   if ((this->m_services).m_size != 0) {
     uVar3 = (this->m_services).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_services).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_services).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar31 = (this->m_services).m_map;
-    if (ppNVar31[uVar29] != (Node *)0x0) {
+    ppNVar30 = (this->m_services).m_map;
+    if (ppNVar30[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_services).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar31 = (this->m_services).m_map;
+      ppNVar30 = (this->m_services).m_map;
     }
-    pNVar26 = ppNVar31[uVar29];
-    while (pNVar32 = pNVar26, pNVar32 != (Node *)0x0) {
+    pNVar25 = ppNVar30[uVar28];
+    while (pNVar31 = pNVar25, pNVar31 != (Node *)0x0) {
       while( true ) {
-        if (pNVar32->m_data != (bdService *)0x0) {
-          (**(code **)*pNVar32->m_data)();
+        if (pNVar31->m_data != (bdService *)0x0) {
+          (**(code **)*pNVar31->m_data)();
         }
-        pNVar26 = pNVar32->m_next;
-        if (pNVar32->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>(&(this->m_services).m_hashClass,&pNVar32->m_key);
+        pNVar25 = pNVar31->m_next;
+        if (pNVar31->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>(&(this->m_services).m_hashClass,&pNVar31->m_key);
         uVar3 = (this->m_services).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f80af:
           LOCK();
           pbVar1 = &(this->m_services).m_numIterators;
@@ -11205,9 +11229,9 @@ LAB_1435f80af:
           UNLOCK();
           goto LAB_1435f80b7;
         }
-        while (pNVar32 = (this->m_services).m_map[uVar28], pNVar32 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f80af;
+        while (pNVar31 = (this->m_services).m_map[uVar27], pNVar31 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f80af;
         }
       }
     }
@@ -11231,37 +11255,37 @@ LAB_1435f80b7:
   }
   if ((this->m_matchmakings).m_size != 0) {
     uVar3 = (this->m_matchmakings).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_matchmakings).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_matchmakings).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar33 = (this->m_matchmakings).m_map;
-    if (ppNVar33[uVar29] != (Node *)0x0) {
+    ppNVar32 = (this->m_matchmakings).m_map;
+    if (ppNVar32[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_matchmakings).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar33 = (this->m_matchmakings).m_map;
+      ppNVar32 = (this->m_matchmakings).m_map;
     }
-    pNVar25 = ppNVar33[uVar29];
-    while (pNVar34 = pNVar25, pNVar34 != (Node *)0x0) {
+    pNVar24 = ppNVar32[uVar28];
+    while (pNVar33 = pNVar24, pNVar33 != (Node *)0x0) {
       while( true ) {
-        this_03 = pNVar34->m_data;
+        this_03 = pNVar33->m_data;
         if (this_03 != (bdMatchMaking *)0x0) {
           bdMatchMaking::~bdMatchMaking(this_03);
           bdMemory::deallocate(this_03);
         }
-        pNVar25 = pNVar34->m_next;
-        if (pNVar34->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_matchmakings).m_hashClass,&pNVar34->m_key);
+        pNVar24 = pNVar33->m_next;
+        if (pNVar33->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_matchmakings).m_hashClass,&pNVar33->m_key);
         uVar3 = (this->m_matchmakings).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f81ef:
           LOCK();
           pbVar1 = &(this->m_matchmakings).m_numIterators;
@@ -11269,9 +11293,9 @@ LAB_1435f81ef:
           UNLOCK();
           goto LAB_1435f81fa;
         }
-        while (pNVar34 = (this->m_matchmakings).m_map[uVar28], pNVar34 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f81ef;
+        while (pNVar33 = (this->m_matchmakings).m_map[uVar27], pNVar33 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f81ef;
         }
       }
     }
@@ -11350,20 +11374,20 @@ LAB_1435f81fa:
     bdMemory::deallocate(this_13);
     this->m_objectStore = (bdObjectStore *)0x0;
   }
-  pbVar4 = this->m_achievementsEngineService;
-  if (pbVar4 != (bdAchievementsEngineService *)0x0) {
-    pvVar27 = memchr(&pbVar4->m_abTestingToken,0,0x1001);
-    uVar29 = 0x1001;
-    if (pvVar27 != (void *)0x0) {
-      uVar29 = (longlong)pvVar27 - (longlong)&pbVar4->m_abTestingToken;
+  p = this->m_achievementsEngineService;
+  if (p != (bdAchievementsEngineService *)0x0) {
+    pvVar26 = memchr(&p->m_abTestingToken,0,0x1001);
+    uVar28 = 0x1001;
+    if (pvVar26 != (void *)0x0) {
+      uVar28 = (longlong)pvVar26 - (longlong)&p->m_abTestingToken;
     }
-    bdHandleAssert(uVar29 < 0x1001,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+    bdHandleAssert(uVar28 < 0x1001,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                    ,"bdStructFixedSizeString<4096>::~bdStructFixedSizeString",0x1f,
                    "Buffer overrun detected");
-    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&pbVar4->m_reportEventsResponse);
-    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&pbVar4->m_responseDummy);
-    bdMemory::deallocate(pbVar4);
+    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&p->m_reportEventsResponse);
+    bdRESTResponse::~bdRESTResponse((bdRESTResponse *)&p->m_responseDummy);
+    bdMemory::deallocate(p);
     this->m_achievementsEngineService = (bdAchievementsEngineService *)0x0;
   }
   this_14 = this->m_achievementsEngineClientService;
@@ -11416,14 +11440,14 @@ LAB_1435f81fa:
     bdMemory::deallocate(this->m_regulations);
     this->m_regulations = (bdRegulations *)0x0;
   }
-  pbVar5 = this->m_umbrella;
-  if (pbVar5 != (bdUmbrella *)0x0) {
-    (*(code *)**(undefined8 **)pbVar5)(pbVar5,1);
+  pbVar4 = this->m_umbrella;
+  if (pbVar4 != (bdUmbrella *)0x0) {
+    (*(code *)**(undefined8 **)pbVar4)(pbVar4,1);
     this->m_umbrella = (bdUmbrella *)0x0;
   }
-  pbVar6 = this->m_uno;
-  if (pbVar6 != (bdUno *)0x0) {
-    (**(code **)pbVar6->_padding_)(pbVar6,1);
+  pbVar5 = this->m_uno;
+  if (pbVar5 != (bdUno *)0x0) {
+    (**(code **)pbVar5->_padding_)(pbVar5,1);
     this->m_uno = (bdUno *)0x0;
   }
   this_17 = this->m_featureBan;
@@ -11438,9 +11462,9 @@ LAB_1435f81fa:
     bdMemory::deallocate(this_18);
     this->m_tencent = (bdTencent *)0x0;
   }
-  pbVar7 = this->m_CODO;
-  if (pbVar7 != (bdCODO *)0x0) {
-    (**(code **)pbVar7->_padding_)(pbVar7,1);
+  pbVar6 = this->m_CODO;
+  if (pbVar6 != (bdCODO *)0x0) {
+    (**(code **)pbVar6->_padding_)(pbVar6,1);
     this->m_CODO = (bdCODO *)0x0;
   }
   if (this->m_CODOTeamMarketplace != (bdCODOTeamMarketplace *)0x0) {
@@ -11459,9 +11483,9 @@ LAB_1435f81fa:
     bdMemory::deallocate(this_20);
     this->m_DDL = (bdDDL *)0x0;
   }
-  pbVar8 = this->m_serverInventory;
-  if (pbVar8 != (bdServerInventory *)0x0) {
-    (**(code **)pbVar8->_padding_)(pbVar8,1);
+  pbVar7 = this->m_serverInventory;
+  if (pbVar7 != (bdServerInventory *)0x0) {
+    (**(code **)pbVar7->_padding_)(pbVar7,1);
     this->m_serverInventory = (bdServerInventory *)0x0;
   }
   this_21 = this->m_matchScheduler;
@@ -11478,37 +11502,37 @@ LAB_1435f81fa:
   }
   if ((this->m_redeemableCodeServiceManagers).m_size != 0) {
     uVar3 = (this->m_redeemableCodeServiceManagers).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_redeemableCodeServiceManagers).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_redeemableCodeServiceManagers).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar35 = (this->m_redeemableCodeServiceManagers).m_map;
-    if (ppNVar35[uVar29] != (Node *)0x0) {
+    ppNVar34 = (this->m_redeemableCodeServiceManagers).m_map;
+    if (ppNVar34[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_redeemableCodeServiceManagers).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar35 = (this->m_redeemableCodeServiceManagers).m_map;
+      ppNVar34 = (this->m_redeemableCodeServiceManagers).m_map;
     }
-    pNVar24 = ppNVar35[uVar29];
-    while (pNVar36 = pNVar24, pNVar36 != (Node *)0x0) {
+    pNVar23 = ppNVar34[uVar28];
+    while (pNVar35 = pNVar23, pNVar35 != (Node *)0x0) {
       while( true ) {
-        this_23 = pNVar36->m_data;
+        this_23 = pNVar35->m_data;
         if (this_23 != (bdRedeemableCodeService *)0x0) {
           bdRedeemableCodeService::~bdRedeemableCodeService(this_23);
           bdMemory::deallocate(this_23);
         }
-        pNVar24 = pNVar36->m_next;
-        if (pNVar36->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_redeemableCodeServiceManagers).m_hashClass,&pNVar36->m_key);
+        pNVar23 = pNVar35->m_next;
+        if (pNVar35->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_redeemableCodeServiceManagers).m_hashClass,&pNVar35->m_key);
         uVar3 = (this->m_redeemableCodeServiceManagers).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f87cf:
           LOCK();
           pbVar1 = &(this->m_redeemableCodeServiceManagers).m_numIterators;
@@ -11516,10 +11540,10 @@ LAB_1435f87cf:
           UNLOCK();
           goto LAB_1435f87da;
         }
-        while (pNVar36 = (this->m_redeemableCodeServiceManagers).m_map[uVar28],
-              pNVar36 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f87cf;
+        while (pNVar35 = (this->m_redeemableCodeServiceManagers).m_map[uVar27],
+              pNVar35 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f87cf;
         }
       }
     }
@@ -11529,37 +11553,37 @@ LAB_1435f87da:
             (&this->m_redeemableCodeServiceManagers);
   if ((this->m_marketingCommsManagers).m_size != 0) {
     uVar3 = (this->m_marketingCommsManagers).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_marketingCommsManagers).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_marketingCommsManagers).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar37 = (this->m_marketingCommsManagers).m_map;
-    if (ppNVar37[uVar29] != (Node *)0x0) {
+    ppNVar36 = (this->m_marketingCommsManagers).m_map;
+    if (ppNVar36[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_marketingCommsManagers).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar37 = (this->m_marketingCommsManagers).m_map;
+      ppNVar36 = (this->m_marketingCommsManagers).m_map;
     }
-    pNVar23 = ppNVar37[uVar29];
-    while (pNVar38 = pNVar23, pNVar38 != (Node *)0x0) {
+    pNVar22 = ppNVar36[uVar28];
+    while (pNVar37 = pNVar22, pNVar37 != (Node *)0x0) {
       while( true ) {
-        this_24 = pNVar38->m_data;
+        this_24 = pNVar37->m_data;
         if (this_24 != (bdMarketingComms *)0x0) {
           bdMarketingComms::~bdMarketingComms(this_24);
           bdMemory::deallocate(this_24);
         }
-        pNVar23 = pNVar38->m_next;
-        if (pNVar38->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_marketingCommsManagers).m_hashClass,&pNVar38->m_key);
+        pNVar22 = pNVar37->m_next;
+        if (pNVar37->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_marketingCommsManagers).m_hashClass,&pNVar37->m_key);
         uVar3 = (this->m_marketingCommsManagers).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f88af:
           LOCK();
           pbVar1 = &(this->m_marketingCommsManagers).m_numIterators;
@@ -11567,9 +11591,9 @@ LAB_1435f88af:
           UNLOCK();
           goto LAB_1435f88ba;
         }
-        while (pNVar38 = (this->m_marketingCommsManagers).m_map[uVar28], pNVar38 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f88af;
+        while (pNVar37 = (this->m_marketingCommsManagers).m_map[uVar27], pNVar37 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f88af;
         }
       }
     }
@@ -11578,37 +11602,37 @@ LAB_1435f88ba:
   bdHashMap<bdString,bdMarketingComms_*,bdHashingClass>::clear(&this->m_marketingCommsManagers);
   if ((this->m_marketplaceManagers).m_size != 0) {
     uVar3 = (this->m_marketplaceManagers).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_marketplaceManagers).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_marketplaceManagers).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar39 = (this->m_marketplaceManagers).m_map;
-    if (ppNVar39[uVar29] != (Node *)0x0) {
+    ppNVar38 = (this->m_marketplaceManagers).m_map;
+    if (ppNVar38[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_marketplaceManagers).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar39 = (this->m_marketplaceManagers).m_map;
+      ppNVar38 = (this->m_marketplaceManagers).m_map;
     }
-    pNVar22 = ppNVar39[uVar29];
-    while (pNVar40 = pNVar22, pNVar40 != (Node *)0x0) {
+    pNVar21 = ppNVar38[uVar28];
+    while (pNVar39 = pNVar21, pNVar39 != (Node *)0x0) {
       while( true ) {
-        this_25 = pNVar40->m_data;
+        this_25 = pNVar39->m_data;
         if (this_25 != (bdMarketplace *)0x0) {
           bdMarketplace::~bdMarketplace(this_25);
           bdMemory::deallocate(this_25);
         }
-        pNVar22 = pNVar40->m_next;
-        if (pNVar40->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_marketplaceManagers).m_hashClass,&pNVar40->m_key);
+        pNVar21 = pNVar39->m_next;
+        if (pNVar39->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_marketplaceManagers).m_hashClass,&pNVar39->m_key);
         uVar3 = (this->m_marketplaceManagers).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f898f:
           LOCK();
           pbVar1 = &(this->m_marketplaceManagers).m_numIterators;
@@ -11616,9 +11640,9 @@ LAB_1435f898f:
           UNLOCK();
           goto LAB_1435f899a;
         }
-        while (pNVar40 = (this->m_marketplaceManagers).m_map[uVar28], pNVar40 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f898f;
+        while (pNVar39 = (this->m_marketplaceManagers).m_map[uVar27], pNVar39 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f898f;
         }
       }
     }
@@ -11627,37 +11651,37 @@ LAB_1435f899a:
   bdHashMap<bdString,bdMarketplace_*,bdHashingClass>::clear(&this->m_marketplaceManagers);
   if ((this->m_rewardManagers).m_size != 0) {
     uVar3 = (this->m_rewardManagers).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_rewardManagers).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_rewardManagers).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar41 = (this->m_rewardManagers).m_map;
-    if (ppNVar41[uVar29] != (Node *)0x0) {
+    ppNVar40 = (this->m_rewardManagers).m_map;
+    if (ppNVar40[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_rewardManagers).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar41 = (this->m_rewardManagers).m_map;
+      ppNVar40 = (this->m_rewardManagers).m_map;
     }
-    pNVar21 = ppNVar41[uVar29];
-    while (pNVar42 = pNVar21, pNVar42 != (Node *)0x0) {
+    pNVar20 = ppNVar40[uVar28];
+    while (pNVar41 = pNVar20, pNVar41 != (Node *)0x0) {
       while( true ) {
-        this_26 = pNVar42->m_data;
+        this_26 = pNVar41->m_data;
         if (this_26 != (bdReward *)0x0) {
           bdReward::~bdReward(this_26);
           bdMemory::deallocate(this_26);
         }
-        pNVar21 = pNVar42->m_next;
-        if (pNVar42->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_rewardManagers).m_hashClass,&pNVar42->m_key);
+        pNVar20 = pNVar41->m_next;
+        if (pNVar41->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_rewardManagers).m_hashClass,&pNVar41->m_key);
         uVar3 = (this->m_rewardManagers).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f8a6f:
           LOCK();
           pbVar1 = &(this->m_rewardManagers).m_numIterators;
@@ -11665,9 +11689,9 @@ LAB_1435f8a6f:
           UNLOCK();
           goto LAB_1435f8a7a;
         }
-        while (pNVar42 = (this->m_rewardManagers).m_map[uVar28], pNVar42 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f8a6f;
+        while (pNVar41 = (this->m_rewardManagers).m_map[uVar27], pNVar41 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f8a6f;
         }
       }
     }
@@ -11676,36 +11700,36 @@ LAB_1435f8a7a:
   bdHashMap<bdString,bdReward_*,bdHashingClass>::clear(&this->m_rewardManagers);
   if ((this->m_storageManagers).m_size != 0) {
     uVar3 = (this->m_storageManagers).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_storageManagers).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_storageManagers).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar43 = (this->m_storageManagers).m_map;
-    if (ppNVar43[uVar29] != (Node *)0x0) {
+    ppNVar42 = (this->m_storageManagers).m_map;
+    if (ppNVar42[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_storageManagers).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar43 = (this->m_storageManagers).m_map;
+      ppNVar42 = (this->m_storageManagers).m_map;
     }
-    pNVar20 = ppNVar43[uVar29];
-    while (pNVar44 = pNVar20, pNVar44 != (Node *)0x0) {
+    pNVar19 = ppNVar42[uVar28];
+    while (pNVar43 = pNVar19, pNVar43 != (Node *)0x0) {
       while( true ) {
-        pbVar9 = pNVar44->m_data;
-        if (pbVar9 != (bdStorage *)0x0) {
-          (**(code **)pbVar9->_padding_)(pbVar9,1);
+        pbVar8 = pNVar43->m_data;
+        if (pbVar8 != (bdStorage *)0x0) {
+          (**(code **)pbVar8->_padding_)(pbVar8,1);
         }
-        pNVar20 = pNVar44->m_next;
-        if (pNVar44->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_storageManagers).m_hashClass,&pNVar44->m_key);
+        pNVar19 = pNVar43->m_next;
+        if (pNVar43->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_storageManagers).m_hashClass,&pNVar43->m_key);
         uVar3 = (this->m_storageManagers).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f8b4f:
           LOCK();
           pbVar1 = &(this->m_storageManagers).m_numIterators;
@@ -11713,9 +11737,9 @@ LAB_1435f8b4f:
           UNLOCK();
           goto LAB_1435f8b5a;
         }
-        while (pNVar44 = (this->m_storageManagers).m_map[uVar28], pNVar44 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f8b4f;
+        while (pNVar43 = (this->m_storageManagers).m_map[uVar27], pNVar43 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f8b4f;
         }
       }
     }
@@ -11724,36 +11748,36 @@ LAB_1435f8b5a:
   bdHashMap<bdString,bdStorage_*,bdHashingClass>::clear(&this->m_storageManagers);
   if ((this->m_teamsManagers).m_size != 0) {
     uVar3 = (this->m_teamsManagers).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_teamsManagers).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_teamsManagers).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar45 = (this->m_teamsManagers).m_map;
-    if (ppNVar45[uVar29] != (Node *)0x0) {
+    ppNVar44 = (this->m_teamsManagers).m_map;
+    if (ppNVar44[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_teamsManagers).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar45 = (this->m_teamsManagers).m_map;
+      ppNVar44 = (this->m_teamsManagers).m_map;
     }
-    pNVar19 = ppNVar45[uVar29];
-    while (pNVar46 = pNVar19, pNVar46 != (Node *)0x0) {
+    pNVar18 = ppNVar44[uVar28];
+    while (pNVar45 = pNVar18, pNVar45 != (Node *)0x0) {
       while( true ) {
-        pbVar10 = pNVar46->m_data;
-        if (pbVar10 != (bdTeams *)0x0) {
-          (**(code **)pbVar10->_padding_)(pbVar10,1);
+        pbVar9 = pNVar45->m_data;
+        if (pbVar9 != (bdTeams *)0x0) {
+          (**(code **)pbVar9->_padding_)(pbVar9,1);
         }
-        pNVar19 = pNVar46->m_next;
-        if (pNVar46->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_teamsManagers).m_hashClass,&pNVar46->m_key);
+        pNVar18 = pNVar45->m_next;
+        if (pNVar45->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_teamsManagers).m_hashClass,&pNVar45->m_key);
         uVar3 = (this->m_teamsManagers).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f8c2f:
           LOCK();
           pbVar1 = &(this->m_teamsManagers).m_numIterators;
@@ -11761,9 +11785,9 @@ LAB_1435f8c2f:
           UNLOCK();
           goto LAB_1435f8c3a;
         }
-        while (pNVar46 = (this->m_teamsManagers).m_map[uVar28], pNVar46 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f8c2f;
+        while (pNVar45 = (this->m_teamsManagers).m_map[uVar27], pNVar45 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f8c2f;
         }
       }
     }
@@ -11772,36 +11796,36 @@ LAB_1435f8c3a:
   bdHashMap<bdString,bdTeams_*,bdHashingClass>::clear(&this->m_teamsManagers);
   if ((this->m_teamShowcaseManagers).m_size != 0) {
     uVar3 = (this->m_teamShowcaseManagers).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_teamShowcaseManagers).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_teamShowcaseManagers).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar47 = (this->m_teamShowcaseManagers).m_map;
-    if (ppNVar47[uVar29] != (Node *)0x0) {
+    ppNVar46 = (this->m_teamShowcaseManagers).m_map;
+    if (ppNVar46[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_teamShowcaseManagers).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar47 = (this->m_teamShowcaseManagers).m_map;
+      ppNVar46 = (this->m_teamShowcaseManagers).m_map;
     }
-    pNVar18 = ppNVar47[uVar29];
-    while (pNVar48 = pNVar18, pNVar48 != (Node *)0x0) {
+    pNVar17 = ppNVar46[uVar28];
+    while (pNVar47 = pNVar17, pNVar47 != (Node *)0x0) {
       while( true ) {
-        pbVar11 = pNVar48->m_data;
-        if (pbVar11 != (bdTeamShowcase *)0x0) {
-          (**(code **)pbVar11->_padding_)(pbVar11,1);
+        pbVar10 = pNVar47->m_data;
+        if (pbVar10 != (bdTeamShowcase *)0x0) {
+          (**(code **)pbVar10->_padding_)(pbVar10,1);
         }
-        pNVar18 = pNVar48->m_next;
-        if (pNVar48->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_teamShowcaseManagers).m_hashClass,&pNVar48->m_key);
+        pNVar17 = pNVar47->m_next;
+        if (pNVar47->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_teamShowcaseManagers).m_hashClass,&pNVar47->m_key);
         uVar3 = (this->m_teamShowcaseManagers).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f8d0f:
           LOCK();
           pbVar1 = &(this->m_teamShowcaseManagers).m_numIterators;
@@ -11809,9 +11833,9 @@ LAB_1435f8d0f:
           UNLOCK();
           goto LAB_1435f8d1a;
         }
-        while (pNVar48 = (this->m_teamShowcaseManagers).m_map[uVar28], pNVar48 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f8d0f;
+        while (pNVar47 = (this->m_teamShowcaseManagers).m_map[uVar27], pNVar47 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f8d0f;
         }
       }
     }
@@ -11820,36 +11844,36 @@ LAB_1435f8d1a:
   bdHashMap<bdString,bdTeamShowcase_*,bdHashingClass>::clear(&this->m_teamShowcaseManagers);
   if ((this->m_mailManagers).m_size != 0) {
     uVar3 = (this->m_mailManagers).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_mailManagers).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_mailManagers).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar49 = (this->m_mailManagers).m_map;
-    if (ppNVar49[uVar29] != (Node *)0x0) {
+    ppNVar48 = (this->m_mailManagers).m_map;
+    if (ppNVar48[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_mailManagers).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar49 = (this->m_mailManagers).m_map;
+      ppNVar48 = (this->m_mailManagers).m_map;
     }
-    pNVar17 = ppNVar49[uVar29];
-    while (pNVar50 = pNVar17, pNVar50 != (Node *)0x0) {
+    pNVar16 = ppNVar48[uVar28];
+    while (pNVar49 = pNVar16, pNVar49 != (Node *)0x0) {
       while( true ) {
-        pbVar12 = pNVar50->m_data;
-        if (pbVar12 != (bdMail *)0x0) {
-          (**(code **)pbVar12->_padding_)(pbVar12,1);
+        pbVar11 = pNVar49->m_data;
+        if (pbVar11 != (bdMail *)0x0) {
+          (**(code **)pbVar11->_padding_)(pbVar11,1);
         }
-        pNVar17 = pNVar50->m_next;
-        if (pNVar50->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_mailManagers).m_hashClass,&pNVar50->m_key);
+        pNVar16 = pNVar49->m_next;
+        if (pNVar49->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_mailManagers).m_hashClass,&pNVar49->m_key);
         uVar3 = (this->m_mailManagers).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f8def:
           LOCK();
           pbVar1 = &(this->m_mailManagers).m_numIterators;
@@ -11857,9 +11881,9 @@ LAB_1435f8def:
           UNLOCK();
           goto LAB_1435f8dfa;
         }
-        while (pNVar50 = (this->m_mailManagers).m_map[uVar28], pNVar50 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f8def;
+        while (pNVar49 = (this->m_mailManagers).m_map[uVar27], pNVar49 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f8def;
         }
       }
     }
@@ -11868,37 +11892,37 @@ LAB_1435f8dfa:
   bdHashMap<bdString,bdMail_*,bdHashingClass>::clear(&this->m_mailManagers);
   if ((this->m_publisherVariablesManagers).m_size != 0) {
     uVar3 = (this->m_publisherVariablesManagers).m_capacity;
-    uVar29 = uVar30;
+    uVar28 = uVar29;
     if (uVar3 != 0) {
       do {
-        if ((this->m_publisherVariablesManagers).m_map[uVar29] != (Node *)0x0) break;
-        uVar28 = (int)uVar29 + 1;
-        uVar29 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_publisherVariablesManagers).m_map[uVar28] != (Node *)0x0) break;
+        uVar27 = (int)uVar28 + 1;
+        uVar28 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar51 = (this->m_publisherVariablesManagers).m_map;
-    if (ppNVar51[uVar29] != (Node *)0x0) {
+    ppNVar50 = (this->m_publisherVariablesManagers).m_map;
+    if (ppNVar50[uVar28] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_publisherVariablesManagers).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar51 = (this->m_publisherVariablesManagers).m_map;
+      ppNVar50 = (this->m_publisherVariablesManagers).m_map;
     }
-    pNVar16 = ppNVar51[uVar29];
-    while (pNVar52 = pNVar16, pNVar52 != (Node *)0x0) {
+    pNVar15 = ppNVar50[uVar28];
+    while (pNVar51 = pNVar15, pNVar51 != (Node *)0x0) {
       while( true ) {
-        this_27 = pNVar52->m_data;
+        this_27 = pNVar51->m_data;
         if (this_27 != (bdPublisherVariables *)0x0) {
           bdPublisherVariables::~bdPublisherVariables(this_27);
           bdMemory::deallocate(this_27);
         }
-        pNVar16 = pNVar52->m_next;
-        if (pNVar52->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_publisherVariablesManagers).m_hashClass,&pNVar52->m_key);
+        pNVar15 = pNVar51->m_next;
+        if (pNVar51->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_publisherVariablesManagers).m_hashClass,&pNVar51->m_key);
         uVar3 = (this->m_publisherVariablesManagers).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f8ecf:
           LOCK();
           pbVar1 = &(this->m_publisherVariablesManagers).m_numIterators;
@@ -11906,10 +11930,10 @@ LAB_1435f8ecf:
           UNLOCK();
           goto LAB_1435f8eda;
         }
-        while (pNVar52 = (this->m_publisherVariablesManagers).m_map[uVar28], pNVar52 == (Node *)0x0)
+        while (pNVar51 = (this->m_publisherVariablesManagers).m_map[uVar27], pNVar51 == (Node *)0x0)
         {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f8ecf;
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f8ecf;
         }
       }
     }
@@ -11921,34 +11945,34 @@ LAB_1435f8eda:
     uVar3 = (this->m_richPresenceManagers).m_capacity;
     if (uVar3 != 0) {
       do {
-        if ((this->m_richPresenceManagers).m_map[uVar30] != (Node *)0x0) break;
-        uVar28 = (int)uVar30 + 1;
-        uVar30 = (ulonglong)uVar28;
-      } while (uVar28 < uVar3);
+        if ((this->m_richPresenceManagers).m_map[uVar29] != (Node *)0x0) break;
+        uVar27 = (int)uVar29 + 1;
+        uVar29 = (ulonglong)uVar27;
+      } while (uVar27 < uVar3);
     }
-    ppNVar53 = (this->m_richPresenceManagers).m_map;
-    if (ppNVar53[uVar30] != (Node *)0x0) {
+    ppNVar52 = (this->m_richPresenceManagers).m_map;
+    if (ppNVar52[uVar29] != (Node *)0x0) {
       LOCK();
       pbVar1 = &(this->m_richPresenceManagers).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      ppNVar53 = (this->m_richPresenceManagers).m_map;
+      ppNVar52 = (this->m_richPresenceManagers).m_map;
     }
-    pNVar15 = ppNVar53[uVar30];
-    while (pNVar54 = pNVar15, pNVar54 != (Node *)0x0) {
+    pNVar14 = ppNVar52[uVar29];
+    while (pNVar53 = pNVar14, pNVar53 != (Node *)0x0) {
       while( true ) {
-        this_28 = pNVar54->m_data;
+        this_28 = pNVar53->m_data;
         if (this_28 != (bdRichPresenceService *)0x0) {
           bdRichPresenceService::~bdRichPresenceService(this_28);
           bdMemory::deallocate(this_28);
         }
-        pNVar15 = pNVar54->m_next;
-        if (pNVar54->m_next != (Node *)0x0) break;
-        uVar28 = bdHashingClass::getHash<bdString>
-                           (&(this->m_richPresenceManagers).m_hashClass,&pNVar54->m_key);
+        pNVar14 = pNVar53->m_next;
+        if (pNVar53->m_next != (Node *)0x0) break;
+        uVar27 = bdHashingClass::getHash<bdString>
+                           (&(this->m_richPresenceManagers).m_hashClass,&pNVar53->m_key);
         uVar3 = (this->m_richPresenceManagers).m_capacity;
-        uVar28 = (uVar3 - 1 & uVar28) + 1;
-        if (uVar3 <= uVar28) {
+        uVar27 = (uVar3 - 1 & uVar27) + 1;
+        if (uVar3 <= uVar27) {
 LAB_1435f8faf:
           LOCK();
           pbVar1 = &(this->m_richPresenceManagers).m_numIterators;
@@ -11956,25 +11980,25 @@ LAB_1435f8faf:
           UNLOCK();
           goto LAB_1435f8fba;
         }
-        while (pNVar54 = (this->m_richPresenceManagers).m_map[uVar28], pNVar54 == (Node *)0x0) {
-          uVar28 = uVar28 + 1;
-          if (uVar3 <= uVar28) goto LAB_1435f8faf;
+        while (pNVar53 = (this->m_richPresenceManagers).m_map[uVar27], pNVar53 == (Node *)0x0) {
+          uVar27 = uVar27 + 1;
+          if (uVar3 <= uVar27) goto LAB_1435f8faf;
         }
       }
     }
   }
 LAB_1435f8fba:
   bdHashMap<bdString,bdRichPresenceService_*,bdHashingClass>::clear(&this->m_richPresenceManagers);
-  pbVar13 = (this->m_lobbyConnection).m_ptr;
-  if (pbVar13 != (bdLobbyConnection *)0x0) {
+  pbVar12 = (this->m_lobbyConnection).m_ptr;
+  if (pbVar12 != (bdLobbyConnection *)0x0) {
     LOCK();
-    plVar2 = &pbVar13->_padding_;
-    lVar14 = *plVar2;
+    plVar2 = &pbVar12->_padding_;
+    lVar13 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
-    if (((int)lVar14 == 1) &&
-       (pbVar13 = (this->m_lobbyConnection).m_ptr, pbVar13 != (bdLobbyConnection *)0x0)) {
-      (**(code **)pbVar13->_padding_)(pbVar13,1);
+    if (((int)lVar13 == 1) &&
+       (pbVar12 = (this->m_lobbyConnection).m_ptr, pbVar12 != (bdLobbyConnection *)0x0)) {
+      (**(code **)pbVar12->_padding_)(pbVar12,1);
     }
   }
   (this->m_lobbyConnection).m_ptr = (bdLobbyConnection *)0x0;
@@ -11991,7 +12015,7 @@ LAB_1435f8fba:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLobbyService::handlePushMessage(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handlePushMessage(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -12017,7 +12041,7 @@ bdLobbyService::handlePushMessage(bdLobbyService *this,bdReference<bdByteBuffer>
   void *pvVar19;
   uint uVar20;
   undefined1 auStackY_68f8 [32];
-  char *pcVar21;
+  char *format;
   uchar uStack_68a0;
   bool bStack_689f;
   bool bStack_689e;
@@ -12262,36 +12286,36 @@ bdLobbyService::handlePushMessage(bdLobbyService *this,bdReference<bdByteBuffer>
   local_48 = __security_cookie ^ (ulonglong)auStackY_68f8;
   pbVar18 = (bdTencent *)0x0;
   local_6898[0] = 0;
-  local_64c8 = param_1.m_ptr;
-  bVar14 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_6898);
+  local_64c8 = message.m_ptr;
+  bVar14 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_6898);
   if (!bVar14) {
     bdLogMessage(BD_LOG_WARNING,"warn/","lobby service",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
                  ,"bdLobbyService::handlePushMessage",0x792,
                  "Failed to deserialize the bdEventType of Push Message.");
 LAB_143607ff1:
-    if ((param_1.m_ptr)->_padding_ == 0) {
+    if ((message.m_ptr)->_padding_ == 0) {
       return;
     }
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar4 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar4 != 1) {
       return;
     }
-    puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+    puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
     if (puVar5 != (undefined8 *)0x0) {
       (**(code **)*puVar5)(puVar5,1);
     }
-    (param_1.m_ptr)->_padding_ = 0;
+    (message.m_ptr)->_padding_ = 0;
     return;
   }
   local_689c = local_6898[0];
   if (local_6898[0] == BD_ASYNCHRONOUS_RESULT) {
     this_00 = this->m_taskManager;
-    local_6628 = (param_1.m_ptr)->_padding_;
+    local_6628 = (message.m_ptr)->_padding_;
     if (local_6628 != 0) {
       LOCK();
       *(int *)(local_6628 + 8) = *(int *)(local_6628 + 8) + 1;
@@ -12302,7 +12326,7 @@ LAB_143607ff1:
   }
   if (local_6898[0] == BD_DEMONATA_PUSH_MESSAGE) {
     bdDemonataPushMessage::bdDemonataPushMessage((bdDemonataPushMessage *)(auStack_5650 + 0x18));
-    local_6620 = (param_1.m_ptr)->_padding_;
+    local_6620 = (message.m_ptr)->_padding_;
     if (local_6620 != 0) {
       LOCK();
       *(int *)(local_6620 + 8) = *(int *)(local_6620 + 8) + 1;
@@ -12315,7 +12339,7 @@ LAB_143607ff1:
   }
   if (local_6898[0] == BD_DEMONATA_PROTOBUF_PUSH_MESSAGE) {
     bdDemonataPushMessage::bdDemonataPushMessage(&local_4d18);
-    local_6600 = (param_1.m_ptr)->_padding_;
+    local_6600 = (message.m_ptr)->_padding_;
     if (local_6600 != 0) {
       LOCK();
       *(int *)(local_6600 + 8) = *(int *)(local_6600 + 8) + 1;
@@ -12326,7 +12350,7 @@ LAB_143607ff1:
     goto LAB_14360a8e2;
   }
   if (local_6898[0] == BD_EVENT_LOG_FILTERED_CATEGORIES) {
-    local_6828 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    local_6828 = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (local_6828 != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&local_6828->_padding_ = (int)local_6828->_padding_ + 1;
@@ -12413,7 +12437,7 @@ LAB_14360818b:
         pbVar3->m_value = (atomic<unsigned_int>)((int)pbVar3->m_value + -1);
         UNLOCK();
         pcVar8 = *(code **)((longlong)*pbVar7 + 0x10);
-        local_65f0 = (param_1.m_ptr)->_padding_;
+        local_65f0 = (message.m_ptr)->_padding_;
         if (local_65f0 != 0) {
           LOCK();
           *(int *)(local_65f0 + 8) = *(int *)(local_65f0 + 8) + 1;
@@ -12426,7 +12450,7 @@ LAB_14360818b:
   }
   if (this->m_eventHandler == (bdLobbyEventHandler *)0x0) {
     bdEventTypeToString(local_6898[0]);
-    pcVar21 = 
+    format = 
     "Received Push Message of type[%d][%s], but no bdLobbyEventHandler registered - ignoring";
     uVar20 = 0x7c6;
     goto LAB_14360a8c2;
@@ -12439,7 +12463,7 @@ LAB_14360818b:
   if (0x3e9 < (int)bVar13) {
     switch(local_689c) {
     case BD_TENCENT_ANTIBOT_PUNISH:
-      lStack_6500 = (param_1.m_ptr)->_padding_;
+      lStack_6500 = (message.m_ptr)->_padding_;
       if (lStack_6500 != 0) {
         LOCK();
         *(int *)(lStack_6500 + 8) = *(int *)(lStack_6500 + 8) + 1;
@@ -12448,7 +12472,7 @@ LAB_14360818b:
       bVar14 = handleTencentAntiBotPunish(this,(bdByteBuffer *)&lStack_6500);
       break;
     case BD_TENCENT_REWARD:
-      bStack_6870.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+      bStack_6870.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
       if (bStack_6870.m_ptr != (bdByteBuffer *)0x0) {
         LOCK();
         *(int *)&(bStack_6870.m_ptr)->_padding_ = (int)(bStack_6870.m_ptr)->_padding_ + 1;
@@ -12476,7 +12500,7 @@ LAB_14360818b:
       bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6870);
       break;
     case BD_TENCENT_ANTIBOT_SERVER_READY:
-      bStack_6778.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+      bStack_6778.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
       if (bStack_6778.m_ptr != (bdByteBuffer *)0x0) {
         LOCK();
         *(int *)&(bStack_6778.m_ptr)->_padding_ = (int)(bStack_6778.m_ptr)->_padding_ + 1;
@@ -12520,7 +12544,7 @@ LAB_14360a393:
       bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6778);
       break;
     case BD_TENCENT_NAME_CHANGED:
-      pbVar11 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+      pbVar11 = (bdByteBuffer *)(message.m_ptr)->_padding_;
       if (pbVar11 != (bdByteBuffer *)0x0) {
         LOCK();
         *(int *)&pbVar11->_padding_ = (int)pbVar11->_padding_ + 1;
@@ -12549,7 +12573,7 @@ LAB_14360a393:
       bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6718);
       break;
     case BD_TENCENT_USER_LEAVE_REASON:
-      lStack_64f8 = (param_1.m_ptr)->_padding_;
+      lStack_64f8 = (message.m_ptr)->_padding_;
       if (lStack_64f8 != 0) {
         LOCK();
         *(int *)(lStack_64f8 + 8) = *(int *)(lStack_64f8 + 8) + 1;
@@ -12558,7 +12582,7 @@ LAB_14360a393:
       bVar14 = handleTencentUserLeaveReason(this,(bdByteBuffer *)&lStack_64f8);
       break;
     case BD_TENCENT_LOUDSPEAKER_MESSAGE:
-      lStack_64f0 = (param_1.m_ptr)->_padding_;
+      lStack_64f0 = (message.m_ptr)->_padding_;
       if (lStack_64f0 != 0) {
         LOCK();
         *(int *)(lStack_64f0 + 8) = *(int *)(lStack_64f0 + 8) + 1;
@@ -12567,7 +12591,7 @@ LAB_14360a393:
       bVar14 = handleTencentLoudSpeakerMessage(this,(bdByteBuffer *)&lStack_64f0);
       break;
     case BD_TENCENT_NO_REWARD:
-      bStack_6830.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+      bStack_6830.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
       if (bStack_6830.m_ptr != (bdByteBuffer *)0x0) {
         LOCK();
         *(int *)&(bStack_6830.m_ptr)->_padding_ = (int)(bStack_6830.m_ptr)->_padding_ + 1;
@@ -12592,7 +12616,7 @@ LAB_14360a393:
       bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6830);
       break;
     case BD_TENCENT_SECURITY_RATING:
-      bStack_6720.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+      bStack_6720.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
       if ((bdTencent *)bStack_6720.m_ptr != (bdTencent *)0x0) {
         LOCK();
         *(int *)((bdTencent *)bStack_6720.m_ptr)->m_antibotBatchBuffer =
@@ -12631,7 +12655,7 @@ switchD_143608452_caseD_e:
     goto switchD_143608452_caseD_14;
   }
   if (bVar13 == BD_TENCENT_ANTIBOT_DATA) {
-    local_6508 = (param_1.m_ptr)->_padding_;
+    local_6508 = (message.m_ptr)->_padding_;
     if (local_6508 != 0) {
       LOCK();
       *(int *)(local_6508 + 8) = *(int *)(local_6508 + 8) + 1;
@@ -12652,7 +12676,7 @@ switchD_143608452_caseD_e:
     break;
   case BD_FRIEND_CONNECTED:
   case BD_FRIEND_DISCONNECTED:
-    pbStack_6820 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    pbStack_6820 = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (pbStack_6820 != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&pbStack_6820->_padding_ = (int)pbStack_6820->_padding_ + 1;
@@ -12692,7 +12716,7 @@ joined_r0x0001436086f5:
     }
     break;
   case BD_SESSION_INVITATION:
-    pbStack_67b0 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    pbStack_67b0 = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (pbStack_67b0 != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&pbStack_67b0->_padding_ = (int)pbStack_67b0->_padding_ + 1;
@@ -12731,7 +12755,7 @@ joined_r0x0001436086f5:
     break;
   case BD_CHANNEL_CHAT_BROADCAST_MSG:
   case BD_CHANNEL_CHAT_WHISPER_MSG:
-    pbStack_6880 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    pbStack_6880 = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (pbStack_6880 != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&pbStack_6880->_padding_ = (int)pbStack_6880->_padding_ + 1;
@@ -12787,7 +12811,7 @@ LAB_143608947:
     break;
   case BD_CHANNEL_USER_SUBSCRIBED:
   case BD_CHANNEL_USER_UNSUBSCRIBED:
-    lStack_66a8 = (param_1.m_ptr)->_padding_;
+    lStack_66a8 = (message.m_ptr)->_padding_;
     if (lStack_66a8 != 0) {
       LOCK();
       *(int *)(lStack_66a8 + 8) = *(int *)(lStack_66a8 + 8) + 1;
@@ -12797,7 +12821,7 @@ LAB_143608947:
     break;
   case BD_TEAMMEMBER_CONNECTED:
   case BD_TEAMMEMBER_DISCONNECTED:
-    pbStack_6878 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    pbStack_6878 = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (pbStack_6878 != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&pbStack_6878->_padding_ = (int)pbStack_6878->_padding_ + 1;
@@ -12855,7 +12879,7 @@ LAB_143608637:
     }
     break;
   case BD_FRIEND_RICH_PRESENCE_UPDATED:
-    bStack_6810.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6810.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6810.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6810.m_ptr)->_padding_ = (int)(bStack_6810.m_ptr)->_padding_ + 1;
@@ -12890,7 +12914,7 @@ LAB_143608ce7:
   default:
     goto switchD_143608452_caseD_e;
   case BD_FRIEND_CHAT_MSG:
-    bStack_6818.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6818.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6818.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6818.m_ptr)->_padding_ = (int)(bStack_6818.m_ptr)->_padding_ + 1;
@@ -12927,7 +12951,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6818);
     break;
   case BD_TEAM_CHAT_MSG:
-    lStack_6670 = (param_1.m_ptr)->_padding_;
+    lStack_6670 = (message.m_ptr)->_padding_;
     if (lStack_6670 != 0) {
       LOCK();
       *(int *)(lStack_6670 + 8) = *(int *)(lStack_6670 + 8) + 1;
@@ -12936,7 +12960,7 @@ LAB_143608ce7:
     bVar14 = handleTeamChatMsg(this,(bdByteBuffer *)&lStack_6670);
     break;
   case BD_NOTIFY_LEAVE:
-    bStack_6808.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6808.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6808.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6808.m_ptr)->_padding_ = (int)(bStack_6808.m_ptr)->_padding_ + 1;
@@ -12987,7 +13011,7 @@ LAB_143608ce7:
     (**(code **)((longlong)*this->m_eventHandler + 0x80))();
     goto LAB_14360a8e2;
   case BD_CHALLENGES_RECEIVED:
-    lStack_6658 = (param_1.m_ptr)->_padding_;
+    lStack_6658 = (message.m_ptr)->_padding_;
     if (lStack_6658 != 0) {
       LOCK();
       *(int *)(lStack_6658 + 8) = *(int *)(lStack_6658 + 8) + 1;
@@ -12999,7 +13023,7 @@ LAB_143608ce7:
   case BD_DEMONATA_PUSH_MESSAGE:
     break;
   case BD_GLOBAL_INSTANT_MESSAGE:
-    local_67f8.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    local_67f8.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (local_67f8.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(local_67f8.m_ptr)->_padding_ = (int)(local_67f8.m_ptr)->_padding_ + 1;
@@ -13037,7 +13061,7 @@ LAB_143608ce7:
     break;
   case BD_CHANNEL_CHAT_BROADCAST_MSG_V2:
   case BD_CHANNEL_CHAT_WHISPER_MSG_V2:
-    lStack_66b0 = (param_1.m_ptr)->_padding_;
+    lStack_66b0 = (message.m_ptr)->_padding_;
     if (lStack_66b0 != 0) {
       LOCK();
       *(int *)(lStack_66b0 + 8) = *(int *)(lStack_66b0 + 8) + 1;
@@ -13047,7 +13071,7 @@ LAB_143608ce7:
     break;
   case BD_CHANNEL_USER_SUBSCRIBED_V2:
   case BD_CHANNEL_USER_UNSUBSCRIBED_V2:
-    lStack_66a0 = (param_1.m_ptr)->_padding_;
+    lStack_66a0 = (message.m_ptr)->_padding_;
     if (lStack_66a0 != 0) {
       LOCK();
       *(int *)(lStack_66a0 + 8) = *(int *)(lStack_66a0 + 8) + 1;
@@ -13056,7 +13080,7 @@ LAB_143608ce7:
     bVar14 = handleChannelUserSubscriptionV2(this,(bdByteBuffer *)&lStack_66a0,local_689c);
     break;
   case BD_CHANNEL_USER_PROMOTED_V2:
-    lStack_6690 = (param_1.m_ptr)->_padding_;
+    lStack_6690 = (message.m_ptr)->_padding_;
     if (lStack_6690 != 0) {
       LOCK();
       *(int *)(lStack_6690 + 8) = *(int *)(lStack_6690 + 8) + 1;
@@ -13065,7 +13089,7 @@ LAB_143608ce7:
     bVar14 = handleChannelUserPromotedV2(this,(bdByteBuffer *)&lStack_6690);
     break;
   case BD_CHANNEL_USER_KICKED_V2:
-    lStack_6680 = (param_1.m_ptr)->_padding_;
+    lStack_6680 = (message.m_ptr)->_padding_;
     if (lStack_6680 != 0) {
       LOCK();
       *(int *)(lStack_6680 + 8) = *(int *)(lStack_6680 + 8) + 1;
@@ -13074,7 +13098,7 @@ LAB_143608ce7:
     bVar14 = handleChannelUserKickedV2(this,(bdByteBuffer *)&lStack_6680);
     break;
   case BD_MULTIPLE_LOGONS:
-    bStack_6708.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6708.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6708.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6708.m_ptr)->_padding_ = (int)(bStack_6708.m_ptr)->_padding_ + 1;
@@ -13088,7 +13112,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6708);
     break;
   case BD_PLAYER_BANNED:
-    bStack_6850.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6850.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6850.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6850.m_ptr)->_padding_ = (int)(bStack_6850.m_ptr)->_padding_ + 1;
@@ -13112,7 +13136,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6850);
     break;
   case BD_CHANNEL_USER_PROMOTED:
-    lStack_6698 = (param_1.m_ptr)->_padding_;
+    lStack_6698 = (message.m_ptr)->_padding_;
     if (lStack_6698 != 0) {
       LOCK();
       *(int *)(lStack_6698 + 8) = *(int *)(lStack_6698 + 8) + 1;
@@ -13121,7 +13145,7 @@ LAB_143608ce7:
     bVar14 = handleChannelUserPromoted(this,(bdByteBuffer *)&lStack_6698);
     break;
   case BD_CHANNEL_USER_KICKED:
-    lStack_6688 = (param_1.m_ptr)->_padding_;
+    lStack_6688 = (message.m_ptr)->_padding_;
     if (lStack_6688 != 0) {
       LOCK();
       *(int *)(lStack_6688 + 8) = *(int *)(lStack_6688 + 8) + 1;
@@ -13130,7 +13154,7 @@ LAB_143608ce7:
     bVar14 = handleChannelUserKicked(this,(bdByteBuffer *)&lStack_6688);
     break;
   case BD_FEATURE_BAN:
-    bStack_6848.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6848.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6848.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6848.m_ptr)->_padding_ = (int)(bStack_6848.m_ptr)->_padding_ + 1;
@@ -13179,7 +13203,7 @@ LAB_143608ce7:
     break;
   case BD_GMSG_GROUP_MESSAGE:
   case BD_GMSG_BROADCAST:
-    pbVar11 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    pbVar11 = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (pbVar11 != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&pbVar11->_padding_ = (int)pbVar11->_padding_ + 1;
@@ -13214,7 +13238,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6840);
     break;
   case BD_TENCENT_AAS_RECORD:
-    bStack_6748.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6748.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6748.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6748.m_ptr)->_padding_ = (int)(bStack_6748.m_ptr)->_padding_ + 1;
@@ -13244,7 +13268,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6748);
     break;
   case BD_NOT_WHITE_LISTED:
-    bStack_6750.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6750.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6750.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6750.m_ptr)->_padding_ = (int)(bStack_6750.m_ptr)->_padding_ + 1;
@@ -13258,7 +13282,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6750);
     break;
   case BD_CHANNEL_USER_MUTED:
-    bStack_6798.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6798.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6798.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6798.m_ptr)->_padding_ = (int)(bStack_6798.m_ptr)->_padding_ + 1;
@@ -13278,7 +13302,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6798);
     break;
   case BD_STABILISED:
-    bStack_6790.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6790.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6790.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6790.m_ptr)->_padding_ = (int)(bStack_6790.m_ptr)->_padding_ + 1;
@@ -13298,7 +13322,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6790);
     break;
   case BD_CONSOLE_BANNED:
-    bStack_6768.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6768.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6768.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6768.m_ptr)->_padding_ = (int)(bStack_6768.m_ptr)->_padding_ + 1;
@@ -13312,7 +13336,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6768);
     break;
   case BD_MULTIPLE_LINKED_ACCOUNT_LOGONS:
-    bStack_6760.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6760.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6760.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6760.m_ptr)->_padding_ = (int)(bStack_6760.m_ptr)->_padding_ + 1;
@@ -13338,7 +13362,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6760);
     break;
   case BD_LINKED_ACCOUNT_STATUS_CHANGE:
-    bStack_6758.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6758.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6758.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6758.m_ptr)->_padding_ = (int)(bStack_6758.m_ptr)->_padding_ + 1;
@@ -13365,7 +13389,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6758);
     break;
   case BD_MARKETPLACE_COUPONS_GRANTED:
-    lStack_65c8 = (param_1.m_ptr)->_padding_;
+    lStack_65c8 = (message.m_ptr)->_padding_;
     if (lStack_65c8 != 0) {
       LOCK();
       *(int *)(lStack_65c8 + 8) = *(int *)(lStack_65c8 + 8) + 1;
@@ -13374,7 +13398,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceCouponsGranted(this,(bdByteBuffer *)&lStack_65c8);
     break;
   case BD_TOTP_CHALLENGE:
-    bStack_6710.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6710.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6710.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6710.m_ptr)->_padding_ = (int)(bStack_6710.m_ptr)->_padding_ + 1;
@@ -13388,7 +13412,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6710);
     break;
   case BD_MARKETPLACE_ITEMS_EXPIRED:
-    lStack_65c0 = (param_1.m_ptr)->_padding_;
+    lStack_65c0 = (message.m_ptr)->_padding_;
     if (lStack_65c0 != 0) {
       LOCK();
       *(int *)(lStack_65c0 + 8) = *(int *)(lStack_65c0 + 8) + 1;
@@ -13397,7 +13421,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceItemsExpired(this,(bdByteBuffer *)&lStack_65c0);
     break;
   case BD_MARKETPLACE_ITEMS_UPDATED:
-    lStack_65b8 = (param_1.m_ptr)->_padding_;
+    lStack_65b8 = (message.m_ptr)->_padding_;
     if (lStack_65b8 != 0) {
       LOCK();
       *(int *)(lStack_65b8 + 8) = *(int *)(lStack_65b8 + 8) + 1;
@@ -13406,7 +13430,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceItemsUpdated(this,(bdByteBuffer *)&lStack_65b8);
     break;
   case BD_MARKETPLACE_COUPONS_UPDATED:
-    lStack_65b0 = (param_1.m_ptr)->_padding_;
+    lStack_65b0 = (message.m_ptr)->_padding_;
     if (lStack_65b0 != 0) {
       LOCK();
       *(int *)(lStack_65b0 + 8) = *(int *)(lStack_65b0 + 8) + 1;
@@ -13415,7 +13439,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceCouponsUpdated(this,(bdByteBuffer *)&lStack_65b0);
     break;
   case BD_REWARD_ACHIEVEMENT_CLAIMED:
-    lStack_6580 = (param_1.m_ptr)->_padding_;
+    lStack_6580 = (message.m_ptr)->_padding_;
     if (lStack_6580 != 0) {
       LOCK();
       *(int *)(lStack_6580 + 8) = *(int *)(lStack_6580 + 8) + 1;
@@ -13424,7 +13448,7 @@ LAB_143608ce7:
     bVar14 = handleClaimAchievement(this,(bdByteBuffer *)&lStack_6580);
     break;
   case BD_MARKETPLACE_BALANCE_UPDATED:
-    lStack_6590 = (param_1.m_ptr)->_padding_;
+    lStack_6590 = (message.m_ptr)->_padding_;
     if (lStack_6590 != 0) {
       LOCK();
       *(int *)(lStack_6590 + 8) = *(int *)(lStack_6590 + 8) + 1;
@@ -13433,7 +13457,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceBalanceUpdated(this,(bdByteBuffer *)&lStack_6590);
     break;
   case BD_MARKETPLACE_DEPOSIT_GRANTED:
-    lStack_6578 = (param_1.m_ptr)->_padding_;
+    lStack_6578 = (message.m_ptr)->_padding_;
     if (lStack_6578 != 0) {
       LOCK();
       *(int *)(lStack_6578 + 8) = *(int *)(lStack_6578 + 8) + 1;
@@ -13442,7 +13466,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceDepositGranted(this,(bdByteBuffer *)&lStack_6578);
     break;
   case BD_MARKETPLACE_ITEMS_GRANTED:
-    lStack_6570 = (param_1.m_ptr)->_padding_;
+    lStack_6570 = (message.m_ptr)->_padding_;
     if (lStack_6570 != 0) {
       LOCK();
       *(int *)(lStack_6570 + 8) = *(int *)(lStack_6570 + 8) + 1;
@@ -13451,7 +13475,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceItemsGranted(this,(bdByteBuffer *)&lStack_6570);
     break;
   case BD_MARKETPLACE_ENTITLEMENTS_GRANTED:
-    lStack_6560 = (param_1.m_ptr)->_padding_;
+    lStack_6560 = (message.m_ptr)->_padding_;
     if (lStack_6560 != 0) {
       LOCK();
       *(int *)(lStack_6560 + 8) = *(int *)(lStack_6560 + 8) + 1;
@@ -13460,7 +13484,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceEntitlementsGranted(this,(bdByteBuffer *)&lStack_6560);
     break;
   case BD_STORAGE_WEBSERVICE_WRITE:
-    lStack_6558 = (param_1.m_ptr)->_padding_;
+    lStack_6558 = (message.m_ptr)->_padding_;
     if (lStack_6558 != 0) {
       LOCK();
       *(int *)(lStack_6558 + 8) = *(int *)(lStack_6558 + 8) + 1;
@@ -13469,7 +13493,7 @@ LAB_143608ce7:
     bVar14 = handleWebserviceStorageFileWrite(this,(bdByteBuffer *)&lStack_6558);
     break;
   case BD_REWARD_EVENT_MESSAGE:
-    lStack_6550 = (param_1.m_ptr)->_padding_;
+    lStack_6550 = (message.m_ptr)->_padding_;
     if (lStack_6550 != 0) {
       LOCK();
       *(int *)(lStack_6550 + 8) = *(int *)(lStack_6550 + 8) + 1;
@@ -13481,7 +13505,7 @@ LAB_143608ce7:
     (**(code **)((longlong)*this->m_eventHandler + 0x1f0))();
     goto LAB_14360a8e2;
   case BD_PUBLISHER_VARIABLES_UPDATE_MESSAGE:
-    lStack_6538 = (param_1.m_ptr)->_padding_;
+    lStack_6538 = (message.m_ptr)->_padding_;
     if (lStack_6538 != 0) {
       LOCK();
       *(int *)(lStack_6538 + 8) = *(int *)(lStack_6538 + 8) + 1;
@@ -13490,7 +13514,7 @@ LAB_143608ce7:
     bVar14 = handlePublisherVariablesUpdateMessage(this,(bdByteBuffer *)&lStack_6538);
     break;
   case BD_MARKETPLACE_COUPONS_UPDATED_V2:
-    lStack_65a8 = (param_1.m_ptr)->_padding_;
+    lStack_65a8 = (message.m_ptr)->_padding_;
     if (lStack_65a8 != 0) {
       LOCK();
       *(int *)(lStack_65a8 + 8) = *(int *)(lStack_65a8 + 8) + 1;
@@ -13499,7 +13523,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceCouponsUpdatedV2(this,(bdByteBuffer *)&lStack_65a8);
     break;
   case BD_MARKETPLACE_ITEMS_GRANTED_WITH_INVENTORY_QUANTITY:
-    lStack_6568 = (param_1.m_ptr)->_padding_;
+    lStack_6568 = (message.m_ptr)->_padding_;
     if (lStack_6568 != 0) {
       LOCK();
       *(int *)(lStack_6568 + 8) = *(int *)(lStack_6568 + 8) + 1;
@@ -13508,7 +13532,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceItemsGrantedWithInventoryQuantity(this,(bdByteBuffer *)&lStack_6568);
     break;
   case BD_USER_PRIVATE_PROFILE_UPDATED:
-    bStack_6738.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6738.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6738.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6738.m_ptr)->_padding_ = (int)(bStack_6738.m_ptr)->_padding_ + 1;
@@ -13529,7 +13553,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6738);
     break;
   case BD_TEAM_MEMBER_RICH_PRESENCE_UPDATED:
-    bStack_6838.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6838.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6838.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6838.m_ptr)->_padding_ = (int)(bStack_6838.m_ptr)->_padding_ + 1;
@@ -13556,7 +13580,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6838);
     break;
   case BD_TITLE_VERSION_DISABLED:
-    bStack_6730.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6730.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6730.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6730.m_ptr)->_padding_ = (int)(bStack_6730.m_ptr)->_padding_ + 1;
@@ -13570,7 +13594,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6730);
     break;
   case BD_TEAM_MEMBER_USER_NAME_UPDATED:
-    bStack_6788.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6788.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6788.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6788.m_ptr)->_padding_ = (int)(bStack_6788.m_ptr)->_padding_ + 1;
@@ -13594,7 +13618,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6788);
     break;
   case BD_MARKETPLACE_COUPONS_UPDATED_V3:
-    lStack_65a0 = (param_1.m_ptr)->_padding_;
+    lStack_65a0 = (message.m_ptr)->_padding_;
     if (lStack_65a0 != 0) {
       LOCK();
       *(int *)(lStack_65a0 + 8) = *(int *)(lStack_65a0 + 8) + 1;
@@ -13603,7 +13627,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceCouponsUpdatedV3(this,(bdByteBuffer *)&lStack_65a0);
     break;
   case BD_REWARD_ACHIEVEMENT_MESSAGE:
-    lStack_6548 = (param_1.m_ptr)->_padding_;
+    lStack_6548 = (message.m_ptr)->_padding_;
     if (lStack_6548 != 0) {
       LOCK();
       *(int *)(lStack_6548 + 8) = *(int *)(lStack_6548 + 8) + 1;
@@ -13612,7 +13636,7 @@ LAB_143608ce7:
     bVar14 = handleRewardAchievementMessage(this,(bdByteBuffer *)&lStack_6548);
     break;
   case BD_PLAYER_DISCONNECTED:
-    bStack_67a8.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_67a8.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_67a8.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_67a8.m_ptr)->_padding_ = (int)(bStack_67a8.m_ptr)->_padding_ + 1;
@@ -13632,7 +13656,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_67a8);
     break;
   case BD_CODO_TEAM_MARKETPLACE_LEVEL_CHANGED:
-    bStack_6800.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6800.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6800.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6800.m_ptr)->_padding_ = (int)(bStack_6800.m_ptr)->_padding_ + 1;
@@ -13654,7 +13678,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6800);
     break;
   case BD_SUBSCRIBED_RICH_PRESENCE_UPDATED:
-    lStack_6510 = (param_1.m_ptr)->_padding_;
+    lStack_6510 = (message.m_ptr)->_padding_;
     if (lStack_6510 != 0) {
       LOCK();
       *(int *)(lStack_6510 + 8) = *(int *)(lStack_6510 + 8) + 1;
@@ -13663,7 +13687,7 @@ LAB_143608ce7:
     bVar14 = handleSubscribedRichPresenceUpdated(this,(bdByteBuffer *)&lStack_6510);
     break;
   case BD_PLAYER_LOGON_TIME_PROHIBITED:
-    pbVar11 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    pbVar11 = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (pbVar11 != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&pbVar11->_padding_ = (int)pbVar11->_padding_ + 1;
@@ -13680,7 +13704,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6728);
     break;
   case BD_PLAYER_LOGON_TIME_PROHIBITED_WARNING:
-    pbVar11 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    pbVar11 = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (pbVar11 != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&pbVar11->_padding_ = (int)pbVar11->_padding_ + 1;
@@ -13703,7 +13727,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_6780);
     break;
   case BD_MARKETPLACE_COUPONS_UPDATED_V4:
-    lStack_6598 = (param_1.m_ptr)->_padding_;
+    lStack_6598 = (message.m_ptr)->_padding_;
     if (lStack_6598 != 0) {
       LOCK();
       *(int *)(lStack_6598 + 8) = *(int *)(lStack_6598 + 8) + 1;
@@ -13712,7 +13736,7 @@ LAB_143608ce7:
     bVar14 = handleMarketplaceCouponsUpdatedV4(this,(bdByteBuffer *)&lStack_6598);
     break;
   case BD_NOT_WHITE_LISTED_WITH_MESSAGE:
-    bStack_67a0.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_67a0.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_67a0.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_67a0.m_ptr)->_padding_ = (int)(bStack_67a0.m_ptr)->_padding_ + 1;
@@ -13733,7 +13757,7 @@ LAB_143608ce7:
     bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>(&bStack_67a0);
     break;
   case BD_ACHIEVEMENTS_UPDATED:
-    lStack_6540 = (param_1.m_ptr)->_padding_;
+    lStack_6540 = (message.m_ptr)->_padding_;
     if (lStack_6540 != 0) {
       LOCK();
       *(int *)(lStack_6540 + 8) = *(int *)(lStack_6540 + 8) + 1;
@@ -13742,7 +13766,7 @@ LAB_143608ce7:
     bVar14 = handleAchievementsUpdated(this,(bdByteBuffer *)&lStack_6540);
     break;
   case BD_MARKETPLACE_BALANCE_UPDATED_V2:
-    bStack_6740.m_ptr = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+    bStack_6740.m_ptr = (bdByteBuffer *)(message.m_ptr)->_padding_;
     if (bStack_6740.m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&(bStack_6740.m_ptr)->_padding_ = (int)(bStack_6740.m_ptr)->_padding_ + 1;
@@ -13775,15 +13799,15 @@ LAB_143608ce7:
 switchD_143608452_caseD_14:
   if (bVar14 == false) {
     bdEventTypeToString(local_689c);
-    pcVar21 = "Error handling Push Message of type[%d][%s]";
+    format = "Error handling Push Message of type[%d][%s]";
     uVar20 = 0x8bd;
 LAB_14360a8c2:
     bdLogMessage(BD_LOG_WARNING,"warn/","lobby service",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
-                 ,"bdLobbyService::handlePushMessage",uVar20,pcVar21);
+                 ,"bdLobbyService::handlePushMessage",uVar20,format);
   }
 LAB_14360a8e2:
-  bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>((bdReference<bdByteBuffer> *)param_1.m_ptr);
+  bdReference<bdByteBuffer>::~bdReference<bdByteBuffer>((bdReference<bdByteBuffer> *)message.m_ptr);
   return;
 }
 
@@ -13796,7 +13820,7 @@ LAB_14360a8e2:
 
 bool __thiscall
 bdLobbyService::handleFriendDisconnected
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1,bdEventType param_2)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message,bdEventType eventType)
 
 {
   int *piVar1;
@@ -13812,8 +13836,8 @@ bdLobbyService::handleFriendDisconnected
   local_98[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_b8;
   local_98[0] = 0;
-  local_88 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_98);
+  local_88 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_98);
   local_78[0] = '\0';
   local_78[1] = '\0';
   local_78[2] = '\0';
@@ -13880,28 +13904,28 @@ bdLobbyService::handleFriendDisconnected
   local_78[0x3f] = '\0';
   local_78[0x40] = 0;
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_78,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_78,0x40);
     if (bVar4) {
       bVar4 = true;
       (**(code **)((longlong)*this->m_eventHandler + 8))
-                (this->m_eventHandler,local_98[0],local_78,param_2 == BD_FRIEND_CONNECTED);
+                (this->m_eventHandler,local_98[0],local_78,eventType == BD_FRIEND_CONNECTED);
       goto LAB_143604170;
     }
   }
   bVar4 = false;
 LAB_143604170:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -13916,7 +13940,7 @@ LAB_143604170:
 
 bool __thiscall
 bdLobbyService::handleTeamMemberConnection
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1,bdEventType param_2)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message,bdEventType eventType)
 
 {
   int *piVar1;
@@ -13936,8 +13960,8 @@ bdLobbyService::handleTeamMemberConnection
   local_f0[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_128;
   local_f0[0] = 0;
-  local_e0 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_f0);
+  local_e0 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_f0);
   local_88[0] = '\0';
   local_88[1] = '\0';
   local_88[2] = '\0';
@@ -14004,10 +14028,10 @@ bdLobbyService::handleTeamMemberConnection
   local_88[0x3f] = '\0';
   local_88[0x40] = 0;
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_88,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_88,0x40);
     if (!bVar4) goto LAB_14360c9bd;
     local_f8 = 0;
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_f8);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_f8);
     if (!bVar4) goto LAB_14360c9c2;
     bVar4 = true;
   }
@@ -14083,10 +14107,10 @@ LAB_14360c9c2:
   local_d8[0x3f] = '\0';
   local_d8[0x40] = 0;
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_d8,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_d8,0x40);
     if (bVar4) {
       bVar4 = true;
-      local_100 = param_2 == BD_TEAMMEMBER_CONNECTED;
+      local_100 = eventType == BD_TEAMMEMBER_CONNECTED;
       local_108 = local_d8;
       (**(code **)((longlong)*this->m_eventHandler + 0x10))
                 (this->m_eventHandler,local_f0[0],local_88,local_f8);
@@ -14095,18 +14119,18 @@ LAB_14360c9c2:
   }
   bVar4 = false;
 LAB_14360ca38:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -14120,7 +14144,7 @@ LAB_14360ca38:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleSessionInvitation(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleSessionInvitation(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -14135,9 +14159,9 @@ bdLobbyService::handleSessionInvitation(bdLobbyService *this,bdReference<bdByteB
   
   local_4e8[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_528;
-  local_4d8 = param_1.m_ptr;
+  local_4d8 = message.m_ptr;
   bdSessionInvite::bdSessionInvite((bdSessionInvite *)local_4c8);
-  local_4e8[0] = (param_1.m_ptr)->_padding_;
+  local_4e8[0] = (message.m_ptr)->_padding_;
   if (local_4e8[0] != 0) {
     LOCK();
     *(int *)(local_4e8[0] + 8) = *(int *)(local_4e8[0] + 8) + 1;
@@ -14154,18 +14178,18 @@ bdLobbyService::handleSessionInvitation(bdLobbyService *this,bdReference<bdByteB
   }
   bdSessionInvite::~bdSessionInvite((bdSessionInvite *)&stack0xffffffffffffffd0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd0);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -14179,7 +14203,7 @@ bdLobbyService::handleSessionInvitation(bdLobbyService *this,bdReference<bdByteB
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleChannelChatMsg(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleChannelChatMsg(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -14201,8 +14225,8 @@ bdLobbyService::handleChannelChatMsg(bdLobbyService *this,bdReference<bdByteBuff
   local_488[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_4d8;
   local_488[0] = 0;
-  local_478 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_488);
+  local_478 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_488);
   local_468[0] = '\0';
   local_468[1] = '\0';
   local_468[2] = '\0';
@@ -14268,10 +14292,10 @@ bdLobbyService::handleChannelChatMsg(bdLobbyService *this,bdReference<bdByteBuff
   local_468[0x3e] = '\0';
   local_468[0x3f] = '\0';
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_468,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_468,0x40);
     if (!bVar4) goto LAB_143601f7f;
     local_490 = 0;
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_490);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_490);
     if (!bVar4) goto LAB_143601f84;
     bVar4 = true;
   }
@@ -14285,11 +14309,11 @@ LAB_143601f84:
   local_494 = 0x400;
   if (bVar4) {
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uchar *)(local_468 + 0x40),
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,(uchar *)(local_468 + 0x40),
                        &local_494);
     if (!bVar4) goto LAB_14360200e;
     local_498 = 0;
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_498);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_498);
     if (bVar4) {
       bVar4 = true;
       local_4a8 = local_494;
@@ -14306,18 +14330,18 @@ LAB_14360200e:
   }
   bVar4 = false;
 LAB_143602016:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -14331,7 +14355,7 @@ LAB_143602016:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleChannelChatMsgV2(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleChannelChatMsgV2(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -14355,8 +14379,8 @@ bdLobbyService::handleChannelChatMsgV2(bdLobbyService *this,bdReference<bdByteBu
   local_498[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_4e8;
   local_498[0] = 0;
-  local_488 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_498);
+  local_488 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_498);
   local_468[0] = '\0';
   local_468[1] = '\0';
   local_468[2] = '\0';
@@ -14422,7 +14446,7 @@ bdLobbyService::handleChannelChatMsgV2(bdLobbyService *this,bdReference<bdByteBu
   local_468[0x3e] = '\0';
   local_468[0x3f] = '\0';
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_468,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_468,0x40);
     if (!bVar4) goto LAB_143602175;
     bVar4 = true;
   }
@@ -14447,10 +14471,10 @@ LAB_143602175:
   local_480[0xe] = '\0';
   local_480[0xf] = '\0';
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_480,0x10);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_480,0x10);
     if (!bVar4) goto LAB_1436021b7;
     local_4a0 = 0;
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_4a0);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_4a0);
     if (!bVar4) goto LAB_1436021bc;
     bVar4 = true;
   }
@@ -14464,11 +14488,11 @@ LAB_1436021bc:
   local_4a4 = 0x400;
   if (bVar4) {
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uchar *)(local_468 + 0x40),
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,(uchar *)(local_468 + 0x40),
                        &local_4a4);
     if (!bVar4) goto LAB_14360224f;
     local_4a8 = 0;
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_4a8);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_4a8);
     if (bVar4) {
       bVar4 = true;
       local_4b0 = local_4a4;
@@ -14486,18 +14510,18 @@ LAB_14360224f:
   }
   bVar4 = false;
 LAB_143602257:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -14512,7 +14536,7 @@ LAB_143602257:
 
 bool __thiscall
 bdLobbyService::handleChannelUserSubscription
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1,bdEventType param_2)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message,bdEventType eventType)
 
 {
   int *piVar1;
@@ -14533,15 +14557,15 @@ bdLobbyService::handleChannelUserSubscription
   
   local_120[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
-  local_110 = param_1.m_ptr;
+  local_110 = message.m_ptr;
   bdChannelMember::bdChannelMember((bdChannelMember *)(local_b8 + 0x10));
   bdChannelInfo::bdChannelInfo((bdChannelInfo *)local_108);
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_88);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_88);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_80,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_80,0x40);
     if (!bVar4) goto LAB_143602f92;
     bVar4 = bdByteBuffer::readUInt64
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(ulong64 *)(local_108 + 0x30));
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,(ulong64 *)(local_108 + 0x30));
     if (!bVar4) goto LAB_143602f92;
     bVar4 = true;
   }
@@ -14551,11 +14575,11 @@ LAB_143602f92:
   }
   local_128[0] = 0;
   if (bVar4 == false) goto LAB_143603023;
-  bVar5 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_128);
+  bVar5 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,local_128);
   if ((bVar5) && (1 < local_128[0])) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_40);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_40);
     if (bVar4) {
-      local_120[0] = (param_1.m_ptr)->_padding_;
+      local_120[0] = (message.m_ptr)->_padding_;
       if (local_120[0] != 0) {
         LOCK();
         *(int *)(local_120[0] + 8) = *(int *)(local_120[0] + 8) + 1;
@@ -14572,26 +14596,26 @@ LAB_143602f92:
   else {
 LAB_143603004:
     (**(code **)((longlong)*this->m_eventHandler + 0x20))
-              (this->m_eventHandler,local_108,local_b8 + 0x10,param_2 == BD_CHANNEL_USER_SUBSCRIBED)
-    ;
+              (this->m_eventHandler,local_108,local_b8 + 0x10,
+               eventType == BD_CHANNEL_USER_SUBSCRIBED);
   }
 LAB_143603023:
   bdChannelInfo::~bdChannelInfo((bdChannelInfo *)local_b8);
   bdReferencable::~bdReferencable((bdReferencable *)local_b8);
   bdChannelMember::~bdChannelMember((bdChannelMember *)&stack0xffffffffffffffc8);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffc8);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -14606,7 +14630,7 @@ LAB_143603023:
 
 bool __thiscall
 bdLobbyService::handleChannelUserSubscriptionV2
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1,bdEventType param_2)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message,bdEventType eventType)
 
 {
   int *piVar1;
@@ -14625,18 +14649,18 @@ bdLobbyService::handleChannelUserSubscriptionV2
   
   local_128[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_118 = param_1.m_ptr;
+  local_118 = message.m_ptr;
   bdChannelMember::bdChannelMember((bdChannelMember *)(local_b8 + 0x10));
   bdChannelInfo::bdChannelInfo((bdChannelInfo *)local_108);
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_88);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_88);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_80,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_80,0x40);
     if (!bVar4) goto LAB_1436031ef;
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_108 + 0x20,0x10);
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,local_108 + 0x20,0x10);
     if (!bVar4) goto LAB_1436031ef;
     bVar4 = bdByteBuffer::readUInt64
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(ulong64 *)(local_108 + 0x30));
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,(ulong64 *)(local_108 + 0x30));
     if (!bVar4) goto LAB_1436031ef;
     bVar4 = true;
   }
@@ -14645,9 +14669,9 @@ LAB_1436031ef:
     bVar4 = false;
   }
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_40);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_40);
     if (bVar4) {
-      local_128[0] = (param_1.m_ptr)->_padding_;
+      local_128[0] = (message.m_ptr)->_padding_;
       if (local_128[0] != 0) {
         LOCK();
         *(int *)(local_128[0] + 8) = *(int *)(local_128[0] + 8) + 1;
@@ -14659,7 +14683,7 @@ LAB_1436031ef:
         bVar4 = true;
         (**(code **)((longlong)*this->m_eventHandler + 0x20))
                   (this->m_eventHandler,local_108,local_b8 + 0x10,
-                   param_2 == BD_CHANNEL_USER_SUBSCRIBED_V2);
+                   eventType == BD_CHANNEL_USER_SUBSCRIBED_V2);
         goto LAB_1436032a0;
       }
     }
@@ -14674,18 +14698,18 @@ LAB_1436032a0:
   bdReferencable::~bdReferencable((bdReferencable *)local_b8);
   bdChannelMember::~bdChannelMember((bdChannelMember *)&stack0xffffffffffffffc8);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffc8);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -14699,7 +14723,7 @@ LAB_1436032a0:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleChannelUserPromoted(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleChannelUserPromoted(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -14719,14 +14743,14 @@ bdLobbyService::handleChannelUserPromoted(bdLobbyService *this,bdReference<bdByt
   
   local_1a0[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_190 = param_1.m_ptr;
+  local_190 = message.m_ptr;
   bdChannelInfo::bdChannelInfo((bdChannelInfo *)local_188);
   bdChannelMember::bdChannelMember((bdChannelMember *)(local_b8 + 0x10));
   bdChannelMember::bdChannelMember((bdChannelMember *)(local_138 + 0x10));
   local_1b8[0] = 0;
-  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1b8);
+  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,local_1b8);
   if ((bVar4) && (1 < local_1b8[0])) {
-    local_1a0[0] = (param_1.m_ptr)->_padding_;
+    local_1a0[0] = (message.m_ptr)->_padding_;
     if (local_1a0[0] != 0) {
       LOCK();
       *(int *)(local_1a0[0] + 8) = *(int *)(local_1a0[0] + 8) + 1;
@@ -14734,7 +14758,7 @@ bdLobbyService::handleChannelUserPromoted(bdLobbyService *this,bdReference<bdByt
     }
     bVar4 = bdChannelInfo::deserialize((bdChannelInfo *)local_188,(bdByteBuffer *)local_1a0);
     if (bVar4) {
-      local_1a8 = (param_1.m_ptr)->_padding_;
+      local_1a8 = (message.m_ptr)->_padding_;
       if (local_1a8 != 0) {
         LOCK();
         *(int *)(local_1a8 + 8) = *(int *)(local_1a8 + 8) + 1;
@@ -14743,7 +14767,7 @@ bdLobbyService::handleChannelUserPromoted(bdLobbyService *this,bdReference<bdByt
       bVar4 = bdChannelMember::deserialize
                         ((bdChannelMember *)(local_b8 + 0x10),(bdByteBuffer *)&local_1a8);
       if (bVar4) {
-        local_1b0 = (param_1.m_ptr)->_padding_;
+        local_1b0 = (message.m_ptr)->_padding_;
         if (local_1b0 != 0) {
           LOCK();
           *(int *)(local_1b0 + 8) = *(int *)(local_1b0 + 8) + 1;
@@ -14774,18 +14798,18 @@ LAB_143602b76:
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffc8);
   bdChannelInfo::~bdChannelInfo((bdChannelInfo *)local_138);
   bdReferencable::~bdReferencable((bdReferencable *)local_138);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -14799,7 +14823,7 @@ LAB_143602b76:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleChannelUserPromotedV2(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleChannelUserPromotedV2(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -14818,11 +14842,11 @@ bdLobbyService::handleChannelUserPromotedV2(bdLobbyService *this,bdReference<bdB
   
   local_1a8[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_198 = param_1.m_ptr;
+  local_198 = message.m_ptr;
   bdChannelInfo::bdChannelInfo((bdChannelInfo *)local_188);
   bdChannelMember::bdChannelMember((bdChannelMember *)(local_b8 + 0x10));
   bdChannelMember::bdChannelMember((bdChannelMember *)(local_138 + 0x10));
-  local_1a8[0] = (param_1.m_ptr)->_padding_;
+  local_1a8[0] = (message.m_ptr)->_padding_;
   if (local_1a8[0] != 0) {
     LOCK();
     *(int *)(local_1a8[0] + 8) = *(int *)(local_1a8[0] + 8) + 1;
@@ -14831,7 +14855,7 @@ bdLobbyService::handleChannelUserPromotedV2(bdLobbyService *this,bdReference<bdB
   bVar4 = bdChannelInfo::deserializeWithCategory
                     ((bdChannelInfo *)local_188,(bdByteBuffer *)local_1a8);
   if (bVar4) {
-    local_1b0 = (param_1.m_ptr)->_padding_;
+    local_1b0 = (message.m_ptr)->_padding_;
     if (local_1b0 != 0) {
       LOCK();
       *(int *)(local_1b0 + 8) = *(int *)(local_1b0 + 8) + 1;
@@ -14840,7 +14864,7 @@ bdLobbyService::handleChannelUserPromotedV2(bdLobbyService *this,bdReference<bdB
     bVar4 = bdChannelMember::deserialize
                       ((bdChannelMember *)(local_b8 + 0x10),(bdByteBuffer *)&local_1b0);
     if (bVar4) {
-      local_1b8 = (param_1.m_ptr)->_padding_;
+      local_1b8 = (message.m_ptr)->_padding_;
       if (local_1b8 != 0) {
         LOCK();
         *(int *)(local_1b8 + 8) = *(int *)(local_1b8 + 8) + 1;
@@ -14868,18 +14892,18 @@ LAB_143602ddc:
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffc8);
   bdChannelInfo::~bdChannelInfo((bdChannelInfo *)local_138);
   bdReferencable::~bdReferencable((bdReferencable *)local_138);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -14893,7 +14917,7 @@ LAB_143602ddc:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleChannelUserKicked(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleChannelUserKicked(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -14915,16 +14939,16 @@ bdLobbyService::handleChannelUserKicked(bdLobbyService *this,bdReference<bdByteB
   
   local_1a0[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_190 = param_1.m_ptr;
+  local_190 = message.m_ptr;
   bdChannelInfo::bdChannelInfo((bdChannelInfo *)local_188);
   bdChannelMember::bdChannelMember((bdChannelMember *)(local_b8 + 0x10));
   bdChannelMember::bdChannelMember((bdChannelMember *)(local_138 + 0x10));
   local_1b4 = 0;
   local_1b7[0] = false;
   local_1b8 = 0;
-  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_1b8);
+  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,&local_1b8);
   if ((bVar4) && (1 < local_1b8)) {
-    local_1a0[0] = (param_1.m_ptr)->_padding_;
+    local_1a0[0] = (message.m_ptr)->_padding_;
     if (local_1a0[0] != 0) {
       LOCK();
       *(int *)(local_1a0[0] + 8) = *(int *)(local_1a0[0] + 8) + 1;
@@ -14932,7 +14956,7 @@ bdLobbyService::handleChannelUserKicked(bdLobbyService *this,bdReference<bdByteB
     }
     bVar4 = bdChannelInfo::deserialize((bdChannelInfo *)local_188,(bdByteBuffer *)local_1a0);
     if (bVar4) {
-      local_1a8 = (param_1.m_ptr)->_padding_;
+      local_1a8 = (message.m_ptr)->_padding_;
       if (local_1a8 != 0) {
         LOCK();
         *(int *)(local_1a8 + 8) = *(int *)(local_1a8 + 8) + 1;
@@ -14941,7 +14965,7 @@ bdLobbyService::handleChannelUserKicked(bdLobbyService *this,bdReference<bdByteB
       bVar4 = bdChannelMember::deserialize
                         ((bdChannelMember *)(local_b8 + 0x10),(bdByteBuffer *)&local_1a8);
       if (bVar4) {
-        local_1b0 = (param_1.m_ptr)->_padding_;
+        local_1b0 = (message.m_ptr)->_padding_;
         if (local_1b0 != 0) {
           LOCK();
           *(int *)(local_1b0 + 8) = *(int *)(local_1b0 + 8) + 1;
@@ -14950,9 +14974,9 @@ bdLobbyService::handleChannelUserKicked(bdLobbyService *this,bdReference<bdByteB
         bVar4 = bdChannelMember::deserialize
                           ((bdChannelMember *)(local_138 + 0x10),(bdByteBuffer *)&local_1b0);
         if (bVar4) {
-          bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_1b4);
+          bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_1b4);
           if (bVar4) {
-            bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1b7);
+            bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(message.m_ptr)->_padding_,local_1b7);
             if (bVar4) {
               bVar4 = true;
               (**(code **)((longlong)*this->m_eventHandler + 0x48))
@@ -14980,18 +15004,18 @@ LAB_14360250b:
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffc8);
   bdChannelInfo::~bdChannelInfo((bdChannelInfo *)local_138);
   bdReferencable::~bdReferencable((bdReferencable *)local_138);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -15005,7 +15029,7 @@ LAB_14360250b:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleChannelUserKickedV2(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleChannelUserKickedV2(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -15026,13 +15050,13 @@ bdLobbyService::handleChannelUserKickedV2(bdLobbyService *this,bdReference<bdByt
   
   local_1a0[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_190 = param_1.m_ptr;
+  local_190 = message.m_ptr;
   bdChannelInfo::bdChannelInfo((bdChannelInfo *)local_188);
   bdChannelMember::bdChannelMember((bdChannelMember *)(local_b8 + 0x10));
   bdChannelMember::bdChannelMember((bdChannelMember *)(local_138 + 0x10));
   local_1b4 = 0;
   local_1b8[0] = false;
-  local_1a0[0] = (param_1.m_ptr)->_padding_;
+  local_1a0[0] = (message.m_ptr)->_padding_;
   if (local_1a0[0] != 0) {
     LOCK();
     *(int *)(local_1a0[0] + 8) = *(int *)(local_1a0[0] + 8) + 1;
@@ -15041,7 +15065,7 @@ bdLobbyService::handleChannelUserKickedV2(bdLobbyService *this,bdReference<bdByt
   bVar4 = bdChannelInfo::deserializeWithCategory
                     ((bdChannelInfo *)local_188,(bdByteBuffer *)local_1a0);
   if (bVar4) {
-    local_1a8 = (param_1.m_ptr)->_padding_;
+    local_1a8 = (message.m_ptr)->_padding_;
     if (local_1a8 != 0) {
       LOCK();
       *(int *)(local_1a8 + 8) = *(int *)(local_1a8 + 8) + 1;
@@ -15050,7 +15074,7 @@ bdLobbyService::handleChannelUserKickedV2(bdLobbyService *this,bdReference<bdByt
     bVar4 = bdChannelMember::deserialize
                       ((bdChannelMember *)(local_b8 + 0x10),(bdByteBuffer *)&local_1a8);
     if (bVar4) {
-      local_1b0 = (param_1.m_ptr)->_padding_;
+      local_1b0 = (message.m_ptr)->_padding_;
       if (local_1b0 != 0) {
         LOCK();
         *(int *)(local_1b0 + 8) = *(int *)(local_1b0 + 8) + 1;
@@ -15059,9 +15083,9 @@ bdLobbyService::handleChannelUserKickedV2(bdLobbyService *this,bdReference<bdByt
       bVar4 = bdChannelMember::deserialize
                         ((bdChannelMember *)(local_138 + 0x10),(bdByteBuffer *)&local_1b0);
       if (bVar4) {
-        bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_1b4);
+        bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_1b4);
         if (bVar4) {
-          bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1b8);
+          bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(message.m_ptr)->_padding_,local_1b8);
           if (bVar4) {
             bVar4 = true;
             (**(code **)((longlong)*this->m_eventHandler + 0x48))
@@ -15086,18 +15110,18 @@ LAB_1436027f1:
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffc8);
   bdChannelInfo::~bdChannelInfo((bdChannelInfo *)local_138);
   bdReferencable::~bdReferencable((bdReferencable *)local_138);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -15111,7 +15135,7 @@ LAB_1436027f1:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleFriendChatMsg(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleFriendChatMsg(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -15130,8 +15154,8 @@ bdLobbyService::handleFriendChatMsg(bdLobbyService *this,bdReference<bdByteBuffe
   local_470[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_4a8;
   local_470[0] = 0;
-  local_460 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_470);
+  local_460 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_470);
   local_458[0] = '\0';
   local_458[1] = '\0';
   local_458[2] = '\0';
@@ -15197,7 +15221,7 @@ bdLobbyService::handleFriendChatMsg(bdLobbyService *this,bdReference<bdByteBuffe
   local_458[0x3e] = '\0';
   local_458[0x3f] = '\0';
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_458,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_458,0x40);
     if (!bVar4) goto LAB_143603f7d;
     bVar4 = true;
   }
@@ -15209,7 +15233,7 @@ LAB_143603f7d:
   local_478[0] = 0x400;
   if (bVar4) {
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uchar *)(local_458 + 0x40),
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,(uchar *)(local_458 + 0x40),
                        local_478);
     if (bVar4) {
       bVar4 = true;
@@ -15222,18 +15246,18 @@ LAB_143603f7d:
   }
   bVar4 = false;
 LAB_143603ff7:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -15247,7 +15271,7 @@ LAB_143603ff7:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleTeamChatMsg(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleTeamChatMsg(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -15268,8 +15292,8 @@ bdLobbyService::handleTeamChatMsg(bdLobbyService *this,bdReference<bdByteBuffer>
   local_4d8[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_518;
   local_4d8[0] = 0;
-  local_4c8 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_4d8);
+  local_4c8 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_4d8);
   local_4b8[0] = '\0';
   local_4b8[1] = '\0';
   local_4b8[2] = '\0';
@@ -15335,10 +15359,10 @@ bdLobbyService::handleTeamChatMsg(bdLobbyService *this,bdReference<bdByteBuffer>
   local_4b8[0x3e] = '\0';
   local_4b8[0x3f] = '\0';
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_4b8,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_4b8,0x40);
     if (!bVar4) goto LAB_14360c790;
     local_4e0 = 0;
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_4e0);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_4e0);
     if (!bVar4) goto LAB_14360c795;
     bVar4 = true;
   }
@@ -15415,7 +15439,7 @@ LAB_14360c795:
   local_4b8[0x80] = 0;
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_4b8 + 0x40,0x40);
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,local_4b8 + 0x40,0x40);
     if (!bVar4) goto LAB_14360c7d9;
     bVar4 = true;
   }
@@ -15426,7 +15450,7 @@ LAB_14360c7d9:
   memset(local_428,0,0x400);
   local_4e8[0] = 0x400;
   if (bVar4) {
-    bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_428,local_4e8);
+    bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(message.m_ptr)->_padding_,local_428,local_4e8);
     if (bVar4) {
       bVar4 = true;
       local_4f0 = local_4e0;
@@ -15438,18 +15462,18 @@ LAB_14360c7d9:
   }
   bVar4 = false;
 LAB_14360c848:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -15464,7 +15488,7 @@ LAB_14360c848:
 
 bool __thiscall
 bdLobbyService::handleFriendRichPresenceUpdated
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -15483,8 +15507,8 @@ bdLobbyService::handleFriendRichPresenceUpdated
   local_470[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_4a8;
   local_470[0] = 0;
-  local_460 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_470);
+  local_460 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_470);
   local_458[0] = '\0';
   local_458[1] = '\0';
   local_458[2] = '\0';
@@ -15550,11 +15574,11 @@ bdLobbyService::handleFriendRichPresenceUpdated
   local_458[0x3e] = '\0';
   local_458[0x3f] = '\0';
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_458,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_458,0x40);
     if (!bVar4) goto LAB_143604302;
     local_478[0] = 0x400;
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uchar *)(local_458 + 0x40),
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,(uchar *)(local_458 + 0x40),
                        local_478);
     if (bVar4) {
       bVar4 = true;
@@ -15571,18 +15595,18 @@ LAB_143604302:
   }
   bVar4 = false;
 LAB_14360430d:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -15596,7 +15620,7 @@ LAB_14360430d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleNotifyLeave(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleNotifyLeave(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -15619,8 +15643,8 @@ bdLobbyService::handleNotifyLeave(bdLobbyService *this,bdReference<bdByteBuffer>
   local_100[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_148;
   local_100[0] = 0;
-  local_f0 = param_1.m_ptr;
-  bVar6 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_100);
+  local_f0 = message.m_ptr;
+  bVar6 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_100);
   local_68[0] = '\0';
   local_68[1] = '\0';
   local_68[2] = '\0';
@@ -15686,7 +15710,7 @@ bdLobbyService::handleNotifyLeave(bdLobbyService *this,bdReference<bdByteBuffer>
   local_68[0x3e] = '\0';
   local_68[0x3f] = '\0';
   if (bVar6) {
-    bVar6 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_68,0x40);
+    bVar6 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_68,0x40);
     if (!bVar6) goto LAB_143607830;
     bVar6 = true;
   }
@@ -15697,7 +15721,7 @@ LAB_143607830:
   bdSessionID::bdSessionID((bdSessionID *)local_a8);
   local_108[0] = 8;
   if (bVar6) {
-    bVar6 = bdByteBuffer::readBlob((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_88,local_108);
+    bVar6 = bdByteBuffer::readBlob((bdByteBuffer *)(message.m_ptr)->_padding_,local_88,local_108);
     if (bVar6) {
       bVar6 = true;
       pbVar3 = this->m_eventHandler;
@@ -15717,18 +15741,18 @@ LAB_1436078d9:
   bdSerializable::~bdSerializable((bdSerializable *)local_88);
   bdTaskResult::~bdTaskResult((bdTaskResult *)(local_a8 + 0x10));
   bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 8));
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -15754,7 +15778,7 @@ bool __thiscall bdLobbyService::handleNewMail(bdLobbyService *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleChallengesReceived(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleChallengesReceived(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   longlong *plVar1;
@@ -15778,8 +15802,8 @@ bdLobbyService::handleChallengesReceived(bdLobbyService *this,bdReference<bdByte
   local_88[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
   local_88[0] = 0;
-  local_78 = param_1.m_ptr;
-  bVar8 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_88);
+  local_78 = message.m_ptr;
+  bVar8 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_88);
   local_68[0] = '\0';
   local_68[1] = '\0';
   local_68[2] = '\0';
@@ -15845,7 +15869,7 @@ bdLobbyService::handleChallengesReceived(bdLobbyService *this,bdReference<bdByte
   local_68[0x3e] = '\0';
   local_68[0x3f] = '\0';
   if (bVar8) {
-    bVar8 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_68,0x40);
+    bVar8 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_68,0x40);
     if (!bVar8) goto LAB_143601ce9;
     bVar8 = true;
   }
@@ -15867,7 +15891,7 @@ LAB_143601ce9:
   }
   local_70 = this_00;
   if (bVar8) {
-    local_90 = (param_1.m_ptr)->_padding_;
+    local_90 = (message.m_ptr)->_padding_;
     if (local_90 != 0) {
       LOCK();
       *(int *)(local_90 + 8) = *(int *)(local_90 + 8) + 1;
@@ -15903,18 +15927,18 @@ LAB_143601dca:
       (**(code **)this_00->_padding_)(this_00,1);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar6 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar6 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar6 != (undefined8 *)0x0) {
         (**(code **)*puVar6)(puVar6,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar8;
@@ -15926,7 +15950,7 @@ LAB_143601dca:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleMultipleLogons(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleMultipleLogons(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -15940,23 +15964,23 @@ bdLobbyService::handleMultipleLogons(bdLobbyService *this,bdReference<bdByteBuff
   
   uVar6 = 0xfffffffffffffffe;
   local_res18 = 0;
-  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res18);
+  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_res18);
   if (bVar5) {
     pcVar3 = *(code **)((longlong)*this->m_eventHandler + 0x88);
     (*pcVar3)(this->m_eventHandler,local_res18,pcVar3,in_R9,uVar6);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -15968,7 +15992,7 @@ bdLobbyService::handleMultipleLogons(bdLobbyService *this,bdReference<bdByteBuff
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handlePlayerDisconnected(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handlePlayerDisconnected(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -15983,9 +16007,9 @@ bdLobbyService::handlePlayerDisconnected(bdLobbyService *this,bdReference<bdByte
   uVar5 = 0xfffffffffffffffe;
   local_res20 = 0;
   local_res18[0] = 0;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res20);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_res20);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_res18);
     if (bVar4) {
       bVar4 = true;
       (**(code **)((longlong)*this->m_eventHandler + 0x98))
@@ -15995,18 +16019,18 @@ bdLobbyService::handlePlayerDisconnected(bdLobbyService *this,bdReference<bdByte
   }
   bVar4 = false;
 LAB_143607b7e:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -16018,7 +16042,7 @@ LAB_143607b7e:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handlePlayerBanned(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handlePlayerBanned(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16035,13 +16059,13 @@ bdLobbyService::handlePlayerBanned(bdLobbyService *this,bdReference<bdByteBuffer
   local_res20[0] = 0;
   local_48 = -1;
   local_res18[0] = 0;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_40);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_40);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res20);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_res20);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_48);
+      bVar4 = bdByteBuffer::readInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_48);
       if (bVar4) {
-        bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18);
+        bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_res18);
         if (bVar4) {
           bVar4 = true;
           (**(code **)((longlong)*this->m_eventHandler + 0xa0))
@@ -16053,18 +16077,18 @@ bdLobbyService::handlePlayerBanned(bdLobbyService *this,bdReference<bdByteBuffer
   }
   bVar4 = false;
 LAB_143607a8b:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -16076,7 +16100,7 @@ LAB_143607a8b:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleConsoleBanned(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleConsoleBanned(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16090,23 +16114,23 @@ bdLobbyService::handleConsoleBanned(bdLobbyService *this,bdReference<bdByteBuffe
   
   uVar6 = 0xfffffffffffffffe;
   local_res18 = 0;
-  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res18);
+  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_res18);
   if (bVar5) {
     pcVar3 = *(code **)((longlong)*this->m_eventHandler + 0xa8);
     (*pcVar3)(this->m_eventHandler,local_res18,pcVar3,in_R9,uVar6);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -16121,7 +16145,7 @@ bdLobbyService::handleConsoleBanned(bdLobbyService *this,bdReference<bdByteBuffe
 
 bool __thiscall
 bdLobbyService::handleMultipleLinkedAccountLogons
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16140,9 +16164,9 @@ bdLobbyService::handleMultipleLinkedAccountLogons
   
   local_e8[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_108;
-  local_d8 = param_1.m_ptr;
+  local_d8 = message.m_ptr;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_78);
-  local_e8[0] = (param_1.m_ptr)->_padding_;
+  local_e8[0] = (message.m_ptr)->_padding_;
   if (local_e8[0] != 0) {
     LOCK();
     *(int *)(local_e8[0] + 8) = *(int *)(local_e8[0] + 8) + 1;
@@ -16157,18 +16181,18 @@ bdLobbyService::handleMultipleLinkedAccountLogons
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&stack0xffffffffffffffc0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffc0);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -16183,7 +16207,7 @@ bdLobbyService::handleMultipleLinkedAccountLogons
 
 bool __thiscall
 bdLobbyService::handleLinkedAccountStatusChange
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16202,9 +16226,9 @@ bdLobbyService::handleLinkedAccountStatusChange
   
   local_e8[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_108;
-  local_d8 = param_1.m_ptr;
+  local_d8 = message.m_ptr;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_78);
-  local_e8[0] = (param_1.m_ptr)->_padding_;
+  local_e8[0] = (message.m_ptr)->_padding_;
   if (local_e8[0] != 0) {
     LOCK();
     *(int *)(local_e8[0] + 8) = *(int *)(local_e8[0] + 8) + 1;
@@ -16219,18 +16243,18 @@ bdLobbyService::handleLinkedAccountStatusChange
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&stack0xffffffffffffffc0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffc0);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -16242,7 +16266,7 @@ bdLobbyService::handleLinkedAccountStatusChange
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleNotWhiteListed(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleNotWhiteListed(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16256,23 +16280,23 @@ bdLobbyService::handleNotWhiteListed(bdLobbyService *this,bdReference<bdByteBuff
   
   uVar6 = 0xfffffffffffffffe;
   local_res18 = 0;
-  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res18);
+  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_res18);
   if (bVar5) {
     pcVar3 = *(code **)((longlong)*this->m_eventHandler + 0xb0);
     (*pcVar3)(this->m_eventHandler,local_res18,pcVar3,in_R9,uVar6);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -16287,7 +16311,7 @@ bdLobbyService::handleNotWhiteListed(bdLobbyService *this,bdReference<bdByteBuff
 
 bool __thiscall
 bdLobbyService::handleNotWhiteListedWithMessage
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16303,11 +16327,11 @@ bdLobbyService::handleNotWhiteListedWithMessage
   local_c8[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
   local_c8[0] = 0;
-  local_b8 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_c8);
+  local_b8 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_c8);
   memset(local_a8,0,0x8d);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_a8,0x8c);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_a8,0x8c);
     if (bVar4) {
       bVar4 = true;
       (**(code **)((longlong)*this->m_eventHandler + 0xb8))
@@ -16317,18 +16341,18 @@ bdLobbyService::handleNotWhiteListedWithMessage
   }
   bVar4 = false;
 LAB_1436076ff:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -16340,7 +16364,7 @@ LAB_1436076ff:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleTOTPMessage(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleTOTPMessage(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16354,23 +16378,23 @@ bdLobbyService::handleTOTPMessage(bdLobbyService *this,bdReference<bdByteBuffer>
   
   uVar6 = 0xfffffffffffffffe;
   local_res18 = 0;
-  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res18);
+  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_res18);
   if (bVar5) {
     pcVar3 = *(code **)((longlong)*this->m_eventHandler + 0xc0);
     (*pcVar3)(this->m_eventHandler,local_res18,pcVar3,in_R9,uVar6);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -16385,7 +16409,7 @@ bdLobbyService::handleTOTPMessage(bdLobbyService *this,bdReference<bdByteBuffer>
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleGlobalInstantMessage(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleGlobalInstantMessage(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16405,8 +16429,8 @@ bdLobbyService::handleGlobalInstantMessage(bdLobbyService *this,bdReference<bdBy
   local_1070[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_10a8;
   local_1070[0] = 0;
-  local_1060 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1070);
+  local_1060 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_1070);
   local_1058[0] = '\0';
   local_1058[1] = '\0';
   local_1058[2] = '\0';
@@ -16472,7 +16496,7 @@ bdLobbyService::handleGlobalInstantMessage(bdLobbyService *this,bdReference<bdBy
   local_1058[0x3e] = '\0';
   local_1058[0x3f] = '\0';
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1058,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_1058,0x40);
     if (!bVar4) goto LAB_143604669;
     bVar4 = true;
   }
@@ -16484,7 +16508,7 @@ LAB_143604669:
   local_1078[0] = 0x1000;
   if (bVar4) {
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uchar *)(local_1058 + 0x40),
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,(uchar *)(local_1058 + 0x40),
                        local_1078);
     if (bVar4) {
       bVar4 = true;
@@ -16496,18 +16520,18 @@ LAB_143604669:
   }
   bVar4 = false;
 LAB_1436046dd:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -16519,7 +16543,7 @@ LAB_1436046dd:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleFeatureBan(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleFeatureBan(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16535,10 +16559,10 @@ bdLobbyService::handleFeatureBan(bdLobbyService *this,bdReference<bdByteBuffer> 
   
   local_58[1] = 0xfffffffffffffffe;
   local_res18[0] = '\0';
-  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18);
+  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,local_res18);
   local_res20[0] = 0;
   if ((bVar4) &&
-     (bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res20),
+     (bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_res20),
      bVar4)) {
     bVar4 = true;
   }
@@ -16553,7 +16577,7 @@ bdLobbyService::handleFeatureBan(bdLobbyService *this,bdReference<bdByteBuffer> 
         bVar4 = false;
         if (bVar6) break;
         bdFeatureBanInfo::bdFeatureBanInfo((bdFeatureBanInfo *)local_48);
-        local_58[0] = (param_1.m_ptr)->_padding_;
+        local_58[0] = (message.m_ptr)->_padding_;
         if (local_58[0] != 0) {
           LOCK();
           *(int *)(local_58[0] + 8) = *(int *)(local_58[0] + 8) + 1;
@@ -16576,18 +16600,18 @@ bdLobbyService::handleFeatureBan(bdLobbyService *this,bdReference<bdByteBuffer> 
                  ,"bdLobbyService::handleFeatureBan",0xaff,
                  "Unsupported feature ban message version.");
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -16602,7 +16626,7 @@ bdLobbyService::handleFeatureBan(bdLobbyService *this,bdReference<bdByteBuffer> 
 
 bool __thiscall
 bdLobbyService::handleGMSGBroadcast
-          (bdLobbyService *this,bdEventType param_1,bdReference<bdByteBuffer> param_2)
+          (bdLobbyService *this,bdEventType eventType,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16622,19 +16646,19 @@ bdLobbyService::handleGMSGBroadcast
   local_28 = __security_cookie ^ (ulonglong)auStackY_4c8;
   local_480[0] = 0;
   local_468[0] = '\0';
-  local_470 = param_2.m_ptr;
+  local_470 = message.m_ptr;
   memset(local_428,0,0x400);
   local_488[0] = 0x400;
-  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_2.m_ptr)->_padding_,local_480);
+  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_480);
   if (bVar5) {
-    bVar5 = bdByteBuffer::readString((bdByteBuffer *)(param_2.m_ptr)->_padding_,local_468,0x40);
+    bVar5 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_468,0x40);
     if (bVar5) {
-      bVar5 = bdByteBuffer::readBlob((bdByteBuffer *)(param_2.m_ptr)->_padding_,local_428,local_488)
+      bVar5 = bdByteBuffer::readBlob((bdByteBuffer *)(message.m_ptr)->_padding_,local_428,local_488)
       ;
       if (bVar5) {
         bVar5 = true;
         bVar3 = *this->m_eventHandler;
-        if (param_1 == BD_GMSG_GROUP_MESSAGE) {
+        if (eventType == BD_GMSG_GROUP_MESSAGE) {
           (**(code **)((longlong)bVar3 + 0xe8))();
         }
         else {
@@ -16651,18 +16675,18 @@ bdLobbyService::handleGMSGBroadcast
                ,"bdLobbyService::handleGMSGBroadcast",0xb1f,
                "Failed to deserialize group messaging message.");
 LAB_1436044f6:
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -16674,7 +16698,7 @@ LAB_1436044f6:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleTencentAASRecord(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleTencentAASRecord(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16685,7 +16709,7 @@ bdLobbyService::handleTencentAASRecord(bdLobbyService *this,bdReference<bdByteBu
   undefined1 local_40 [40];
   
   bdTencentAASRecord::bdTencentAASRecord((bdTencentAASRecord *)local_40);
-  local_res18 = (param_1.m_ptr)->_padding_;
+  local_res18 = (message.m_ptr)->_padding_;
   if (local_res18 != 0) {
     LOCK();
     *(int *)(local_res18 + 8) = *(int *)(local_res18 + 8) + 1;
@@ -16704,18 +16728,18 @@ bdLobbyService::handleTencentAASRecord(bdLobbyService *this,bdReference<bdByteBu
   }
   bdTencentAASRecord::~bdTencentAASRecord((bdTencentAASRecord *)&stack0xffffffffffffffe8);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffe8);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -16730,15 +16754,15 @@ bdLobbyService::handleTencentAASRecord(bdLobbyService *this,bdReference<bdByteBu
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleTencentAntiBotData(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleTencentAntiBotData(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   bool bVar4;
-  uint uVar5;
-  void *pvVar6;
+  uint srcLen;
+  void *pvVar5;
   undefined1 auStackY_12b28 [32];
   uchar auStack_12ae8 [4];
   uint auStack_12ae4 [3];
@@ -16754,12 +16778,12 @@ bdLobbyService::handleTencentAntiBotData(bdLobbyService *this,bdReference<bdByte
   local_18 = __security_cookie ^ (ulonglong)auStackY_12b28;
   auStack_12ae4[0] = 0;
   auStack_12ae8[0] = '\0';
-  pbStack_12ad8 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,auStack_12ae8);
+  pbStack_12ad8 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,auStack_12ae8);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_aac8,0xaaad);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_aac8,0xaaad);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,auStack_12ae4);
+      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,auStack_12ae4);
       if (bVar4) {
         bVar4 = true;
         goto LAB_14360d016;
@@ -16769,16 +16793,16 @@ bdLobbyService::handleTencentAntiBotData(bdLobbyService *this,bdReference<bdByte
   bVar4 = false;
 LAB_14360d016:
   memset(asStack_12ac8,0,0x8000);
-  pvVar6 = memchr(local_aac8,0,0xaaad);
-  if (pvVar6 == (void *)0x0) {
-    uVar5 = 0xaaad;
+  pvVar5 = memchr(local_aac8,0,0xaaad);
+  if (pvVar5 == (void *)0x0) {
+    srcLen = 0xaaad;
   }
   else {
-    uVar5 = (int)pvVar6 - (int)local_aac8;
+    srcLen = (int)pvVar5 - (int)local_aac8;
   }
   if (bVar4 != false) {
     if (auStack_12ae8[0] == '\x01') {
-      bdBase64::decode(local_aac8,uVar5,asStack_12ac8,0x8000);
+      bdBase64::decode(local_aac8,srcLen,asStack_12ac8,0x8000);
       (**(code **)((longlong)*this->m_eventHandler + 0x100))
                 (this->m_eventHandler,asStack_12ac8,auStack_12ae4[0]);
     }
@@ -16789,18 +16813,18 @@ LAB_14360d016:
                    "Invalid Tencent antibot data version.");
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -16815,7 +16839,7 @@ LAB_14360d016:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleTencentAntiBotPunish(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleTencentAntiBotPunish(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16823,8 +16847,8 @@ bdLobbyService::handleTencentAntiBotPunish(bdLobbyService *this,bdReference<bdBy
   undefined8 *puVar3;
   bool bVar4;
   void *pvVar5;
-  uint uVar6;
-  uint uVar7;
+  uint srcLen;
+  uint srcLen_00;
   undefined1 auStackY_9608 [32];
   uchar local_95c8 [4];
   uint local_95c4 [5];
@@ -16845,24 +16869,24 @@ bdLobbyService::handleTencentAntiBotPunish(bdLobbyService *this,bdReference<bdBy
   local_95c4[1] = 0;
   local_95c4[0] = 0;
   local_95c8[0] = '\0';
-  local_95a8 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_95c8);
+  local_95a8 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,local_95c8);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_95c4 + 3);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_95c4 + 3);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_95c4 + 2);
+      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_95c4 + 2);
       if (bVar4) {
         bVar4 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_5598,0x2aad);
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,local_5598,0x2aad);
         if (bVar4) {
           bVar4 = bdByteBuffer::readUInt32
-                            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_95c4 + 1);
+                            ((bdByteBuffer *)(message.m_ptr)->_padding_,local_95c4 + 1);
           if (bVar4) {
             bVar4 = bdByteBuffer::readString
-                              ((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_2ae8,0x2aad);
+                              ((bdByteBuffer *)(message.m_ptr)->_padding_,local_2ae8,0x2aad);
             if (bVar4) {
               bVar4 = bdByteBuffer::readUInt32
-                                ((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_95c4);
+                                ((bdByteBuffer *)(message.m_ptr)->_padding_,local_95c4);
               if (bVar4) {
                 bVar4 = true;
                 goto LAB_14360d29e;
@@ -16878,23 +16902,23 @@ LAB_14360d29e:
   memset(local_7598,0,0x2000);
   pvVar5 = memchr(local_5598,0,0x2aad);
   if (pvVar5 == (void *)0x0) {
-    uVar6 = 0x2aad;
+    srcLen = 0x2aad;
   }
   else {
-    uVar6 = (int)pvVar5 - (int)local_5598;
+    srcLen = (int)pvVar5 - (int)local_5598;
   }
   memset(local_9598,0,0x2000);
   pvVar5 = memchr(local_2ae8,0,0x2aad);
   if (pvVar5 == (void *)0x0) {
-    uVar7 = 0x2aad;
+    srcLen_00 = 0x2aad;
   }
   else {
-    uVar7 = (int)pvVar5 - (int)local_2ae8;
+    srcLen_00 = (int)pvVar5 - (int)local_2ae8;
   }
   if (bVar4 != false) {
     if (local_95c8[0] == '\x01') {
-      bdBase64::decode(local_5598,uVar6,local_7598,0x2000);
-      bdBase64::decode(local_2ae8,uVar7,local_9598,0x2000);
+      bdBase64::decode(local_5598,srcLen,local_7598,0x2000);
+      bdBase64::decode(local_2ae8,srcLen_00,local_9598,0x2000);
       (**(code **)((longlong)*this->m_eventHandler + 0x108))
                 (this->m_eventHandler,local_95c4[3],local_95c4[2],local_7598);
     }
@@ -16905,18 +16929,18 @@ LAB_14360d29e:
                    "Invalid Tencent antibot punish info version.");
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -16929,7 +16953,7 @@ LAB_14360d29e:
 
 bool __thiscall
 bdLobbyService::handleTencentAntibotServerReady
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -16945,10 +16969,10 @@ bdLobbyService::handleTencentAntibotServerReady
   bdTencent *local_res20;
   
   local_res8[0] = '\0';
-  local_res10 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8);
+  local_res10 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,local_res8);
   local_res18[0] = 0x1e;
-  bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18);
+  bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_res18);
   this_00 = (this->m_lobbyConnection).m_ptr;
   if (this_00 != (bdLobbyConnection *)0x0) {
     SVar5 = bdLobbyConnection::getStatus(this_00);
@@ -16982,18 +17006,18 @@ LAB_14360d5e6:
                    "Invalid antibot server ready message version.");
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -17007,7 +17031,7 @@ LAB_14360d5e6:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleTencentUserLeaveReason(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleTencentUserLeaveReason(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17031,8 +17055,8 @@ bdLobbyService::handleTencentUserLeaveReason(bdLobbyService *this,bdReference<bd
   local_110[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_158;
   local_110[0] = 0;
-  local_100 = param_1.m_ptr;
-  bVar7 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_110);
+  local_100 = message.m_ptr;
+  bVar7 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_110);
   local_78[0] = '\0';
   local_78[1] = '\0';
   local_78[2] = '\0';
@@ -17098,7 +17122,7 @@ bdLobbyService::handleTencentUserLeaveReason(bdLobbyService *this,bdReference<bd
   local_78[0x3e] = '\0';
   local_78[0x3f] = '\0';
   if (bVar7) {
-    bVar7 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_78,0x40);
+    bVar7 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_78,0x40);
     if (!bVar7) goto LAB_14360df14;
     bVar7 = true;
   }
@@ -17110,10 +17134,10 @@ LAB_14360df14:
   local_118[1] = 8;
   if (bVar7) {
     bVar7 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_98,local_118 + 1);
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,local_98,local_118 + 1);
     if (!bVar7) goto LAB_14360df9a;
     local_118[0] = 0;
-    bVar7 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_118);
+    bVar7 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_118);
     uVar6 = local_118[0];
     if (bVar7) {
       bVar7 = true;
@@ -17138,18 +17162,18 @@ LAB_14360dfe2:
   bdSerializable::~bdSerializable((bdSerializable *)local_98);
   bdTaskResult::~bdTaskResult((bdTaskResult *)(local_b8 + 0x10));
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 8));
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar7;
@@ -17165,7 +17189,7 @@ LAB_14360dfe2:
 
 bool __thiscall
 bdLobbyService::handleTencentLoudSpeakerMessage
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17250,17 +17274,17 @@ bdLobbyService::handleTencentLoudSpeakerMessage
   local_1058[0x3e] = '\0';
   local_1058[0x3f] = '\0';
   local_1074 = 0;
-  local_1060 = param_1.m_ptr;
+  local_1060 = message.m_ptr;
   memset(local_1058 + 0x40,0,0x1000);
   local_1078 = 0x1000;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1070);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_1070);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1058,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_1058,0x40);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_1074);
+      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_1074);
       if (bVar4) {
         bVar4 = bdByteBuffer::readBlob
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uchar *)(local_1058 + 0x40),
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,(uchar *)(local_1058 + 0x40),
                            &local_1078);
         if (bVar4) {
           bVar4 = true;
@@ -17277,18 +17301,18 @@ bdLobbyService::handleTencentLoudSpeakerMessage
                ,"bdLobbyService::handleTencentLoudSpeakerMessage",0xbd7,
                "Failed to read data from Tencent LoudSpeaker push message.");
 LAB_14360d867:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -17300,7 +17324,7 @@ LAB_14360d867:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleChannelUserMuted(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleChannelUserMuted(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17315,9 +17339,9 @@ bdLobbyService::handleChannelUserMuted(bdLobbyService *this,bdReference<bdByteBu
   uVar5 = 0xfffffffffffffffe;
   local_res20 = 0;
   local_res18 = 0;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res20);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_res20);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res18);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_res18);
     if (bVar4) {
       bVar4 = true;
       (**(code **)((longlong)*this->m_eventHandler + 0x128))
@@ -17327,18 +17351,18 @@ bdLobbyService::handleChannelUserMuted(bdLobbyService *this,bdReference<bdByteBu
   }
   bVar4 = false;
 LAB_14360298f:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -17350,7 +17374,7 @@ LAB_14360298f:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleStabilised(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleStabilised(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17365,9 +17389,9 @@ bdLobbyService::handleStabilised(bdLobbyService *this,bdReference<bdByteBuffer> 
   uVar5 = 0xfffffffffffffffe;
   local_res20 = 0;
   local_res18 = 0;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res20);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_res20);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res18);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_res18);
     if (bVar4) {
       bVar4 = true;
       (**(code **)((longlong)*this->m_eventHandler + 0x130))
@@ -17377,18 +17401,18 @@ bdLobbyService::handleStabilised(bdLobbyService *this,bdReference<bdByteBuffer> 
   }
   bVar4 = false;
 LAB_14360c1af:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -17403,7 +17427,7 @@ LAB_14360c1af:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleTencentReward(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleTencentReward(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17426,17 +17450,17 @@ bdLobbyService::handleTencentReward(bdLobbyService *this,bdReference<bdByteBuffe
   local_1070[0] = 0;
   local_1074 = 0;
   local_1078 = 0;
-  local_1060 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1070);
+  local_1060 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_1070);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_1074);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_1074);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1058,0x2d);
+      bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_1058,0x2d);
       if (bVar4) {
-        bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_1078);
+        bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_1078);
         if ((bVar4) && (local_1078 < 0x1001)) {
           bVar4 = bdByteBuffer::readBlob
-                            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_1028,&local_1078);
+                            ((bdByteBuffer *)(message.m_ptr)->_padding_,local_1028,&local_1078);
           if (bVar4) {
             bVar4 = true;
             (**(code **)((longlong)*this->m_eventHandler + 0x138))
@@ -17452,18 +17476,18 @@ bdLobbyService::handleTencentReward(bdLobbyService *this,bdReference<bdByteBuffe
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
                ,"bdLobbyService::handleTencentReward",0xc0d,"Failed to parse reward message");
 LAB_14360ddc1:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -17478,7 +17502,7 @@ LAB_14360ddc1:
 
 bool __thiscall
 bdLobbyService::handleTencentNoRewardReceived
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17496,12 +17520,12 @@ bdLobbyService::handleTencentNoRewardReceived
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
   local_60[0] = 0;
   local_68[0] = 0;
-  local_50 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_60);
+  local_50 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_60);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_68);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_68);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_48,0x2d);
+      bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_48,0x2d);
       if (bVar4) {
         bVar4 = true;
         (**(code **)((longlong)*this->m_eventHandler + 0x140))
@@ -17516,18 +17540,18 @@ bdLobbyService::handleTencentNoRewardReceived
                ,"bdLobbyService::handleTencentNoRewardReceived",0xc22,
                "Failed to parse reward message");
 LAB_14360dbd6:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -17541,7 +17565,7 @@ LAB_14360dbd6:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleTSSResponse(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleTSSResponse(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17556,9 +17580,9 @@ bdLobbyService::handleTSSResponse(bdLobbyService *this,bdReference<bdByteBuffer>
   
   local_468[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  local_458 = param_1.m_ptr;
+  local_458 = message.m_ptr;
   bdTSSStructMessage::bdTSSStructMessage((bdTSSStructMessage *)local_448);
-  local_468[0] = (param_1.m_ptr)->_padding_;
+  local_468[0] = (message.m_ptr)->_padding_;
   if (local_468[0] != 0) {
     LOCK();
     *(int *)(local_468[0] + 8) = *(int *)(local_468[0] + 8) + 1;
@@ -17576,18 +17600,18 @@ bdLobbyService::handleTSSResponse(bdLobbyService *this,bdReference<bdByteBuffer>
   }
   bdTSSStructMessage::~bdTSSStructMessage((bdTSSStructMessage *)&stack0xffffffffffffffd0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd0);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -17601,7 +17625,7 @@ bdLobbyService::handleTSSResponse(bdLobbyService *this,bdReference<bdByteBuffer>
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleTencentNameChanged(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleTencentNameChanged(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17617,7 +17641,7 @@ bdLobbyService::handleTencentNameChanged(bdLobbyService *this,bdReference<bdByte
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_478;
   memset(local_428,0,0x400);
-  bVar6 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_428,0x400);
+  bVar6 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_428,0x400);
   if (bVar6) {
     pbVar3 = this->m_eventHandler;
     pcVar4 = *(code **)((longlong)*pbVar3 + 0x150);
@@ -17635,18 +17659,18 @@ bdLobbyService::handleTencentNameChanged(bdLobbyService *this,bdReference<bdByte
                  ,"bdLobbyService::handleTencentNameChanged",0xc44,
                  "Failed to parse name change connection data");
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -17659,7 +17683,7 @@ bdLobbyService::handleTencentNameChanged(bdLobbyService *this,bdReference<bdByte
 
 bool __thiscall
 bdLobbyService::handleEventLogFilteredCategories
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17673,7 +17697,7 @@ bdLobbyService::handleEventLogFilteredCategories
   
   local_res8[0] = 0;
   local_res18[0] = 0;
-  local_res10 = param_1.m_ptr;
+  local_res10 = message.m_ptr;
   if (this->m_eventLogManager == (bdEventLog *)0x0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","lobby service",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
@@ -17682,7 +17706,7 @@ bdLobbyService::handleEventLogFilteredCategories
   }
   else {
     bdEventLog::resetFilteredCategories(this->m_eventLogManager);
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_res8);
     if (bVar4) {
       bVar4 = true;
       goto LAB_143603baa;
@@ -17698,7 +17722,7 @@ LAB_143603c05:
         bVar4 = false;
       }
       else {
-        bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18);
+        bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_res18);
         if (!bVar4) goto LAB_143603c05;
         bVar4 = bdEventLog::addFilteredCategory(this->m_eventLogManager,local_res18[0]);
         if (!bVar4) goto LAB_143603c05;
@@ -17716,18 +17740,18 @@ LAB_143603c05:
   else {
     bdEventLog::setReceivedCategoryData(this->m_eventLogManager,true);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -17743,7 +17767,7 @@ LAB_143603c05:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceCouponsGranted
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17767,7 +17791,7 @@ bdLobbyService::handleMarketplaceCouponsGranted
   
   local_1a8[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_198 = param_1.m_ptr;
+  local_198 = message.m_ptr;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_138);
   local_100[0]._24_8_ = 0;
   local_100[0].m_accountType[0] = '\0';
@@ -17781,14 +17805,14 @@ bdLobbyService::handleMarketplaceCouponsGranted
   local_1b4 = 0;
   local_1b8 = 0;
   memset(local_100[0].m_accountType + 8,0,0x96);
-  local_1a8[0] = (param_1.m_ptr)->_padding_;
+  local_1a8[0] = (message.m_ptr)->_padding_;
   if (local_1a8[0] != 0) {
     LOCK();
     *(int *)(local_1a8[0] + 8) = *(int *)(local_1a8[0] + 8) + 1;
     UNLOCK();
   }
   ContextSerialization::readUserID((bdByteBuffer *)local_1a8,(bdUserAccountID *)local_138);
-  local_1b0 = (param_1.m_ptr)->_padding_;
+  local_1b0 = (message.m_ptr)->_padding_;
   if (local_1b0 != 0) {
     LOCK();
     *(int *)(local_1b0 + 8) = *(int *)(local_1b0 + 8) + 1;
@@ -17797,9 +17821,9 @@ bdLobbyService::handleMarketplaceCouponsGranted
   bVar6 = ContextSerialization::readContext
                     ((bdByteBuffer *)&local_1b0,&local_100[0].field_0x18,0x10);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_1b4);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_1b4);
     if (bVar6) {
-      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_1b8);
+      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_1b8);
       if (bVar6) {
         bVar6 = true;
         goto LAB_14360514a;
@@ -17817,7 +17841,7 @@ LAB_14360517a:
       }
       else {
         bVar6 = bdByteBuffer::readString
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,
                            local_100[0].m_accountType + (ulonglong)uVar8 * 0x19 + 8,0x19);
         if (!bVar6) goto LAB_14360517a;
         bVar6 = true;
@@ -17840,18 +17864,18 @@ LAB_14360517a:
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_138 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_138 + 0x38));
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -17867,7 +17891,7 @@ LAB_14360517a:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceItemsExpired
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -17893,7 +17917,7 @@ bdLobbyService::handleMarketplaceItemsExpired
   
   local_308[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_358;
-  local_2f8 = param_1.m_ptr;
+  local_2f8 = message.m_ptr;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_298);
   local_48[0] = '\0';
   local_48[1] = '\0';
@@ -17914,14 +17938,14 @@ bdLobbyService::handleMarketplaceItemsExpired
   local_314 = 0;
   local_318 = 0;
   memset(&local_260[0].field_0x18,0,0x200);
-  local_308[0] = (param_1.m_ptr)->_padding_;
+  local_308[0] = (message.m_ptr)->_padding_;
   if (local_308[0] != 0) {
     LOCK();
     *(int *)(local_308[0] + 8) = *(int *)(local_308[0] + 8) + 1;
     UNLOCK();
   }
   ContextSerialization::readUserID((bdByteBuffer *)local_308,(bdUserAccountID *)local_298);
-  local_310 = (param_1.m_ptr)->_padding_;
+  local_310 = (message.m_ptr)->_padding_;
   if (local_310 != 0) {
     LOCK();
     *(int *)(local_310 + 8) = *(int *)(local_310 + 8) + 1;
@@ -17929,9 +17953,9 @@ bdLobbyService::handleMarketplaceItemsExpired
   }
   bVar6 = ContextSerialization::readContext((bdByteBuffer *)&local_310,local_48,0x10);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_314);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_314);
     if (bVar6) {
-      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_318);
+      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_318);
       if (bVar6) {
         bVar6 = true;
         goto LAB_1436067f3;
@@ -17949,7 +17973,7 @@ LAB_143606817:
       }
       else {
         bVar6 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,
                            (uint *)(local_260[0].m_accountType + uVar9 * 4 + -8));
         if (!bVar6) goto LAB_143606817;
         bVar6 = true;
@@ -17973,18 +17997,18 @@ LAB_143606817:
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_298 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_298 + 0x38));
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -17999,7 +18023,7 @@ LAB_143606817:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceItemsUpdated
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -18026,7 +18050,7 @@ bdLobbyService::handleMarketplaceItemsUpdated
   
   local_6b0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_728;
-  local_6a8 = param_1.m_ptr;
+  local_6a8 = message.m_ptr;
   _eh_vector_vbase_constructor_iterator_
             (local_5d0 + 0x18,0xe8,6,bdMarketplaceInventory::bdMarketplaceInventory,
              bdMarketplaceInventory::_vbase_destructor_);
@@ -18048,14 +18072,14 @@ bdLobbyService::handleMarketplaceItemsUpdated
   local_48[0xe] = '\0';
   local_48[0xf] = '\0';
   local_6d8[0] = 0;
-  local_6c0[0] = (param_1.m_ptr)->_padding_;
+  local_6c0[0] = (message.m_ptr)->_padding_;
   if (local_6c0[0] != 0) {
     LOCK();
     *(int *)(local_6c0[0] + 8) = *(int *)(local_6c0[0] + 8) + 1;
     UNLOCK();
   }
   ContextSerialization::readUserID((bdByteBuffer *)local_6c0,(bdUserAccountID *)local_608);
-  local_6d0 = (param_1.m_ptr)->_padding_;
+  local_6d0 = (message.m_ptr)->_padding_;
   if (local_6d0 != 0) {
     LOCK();
     *(int *)(local_6d0 + 8) = *(int *)(local_6d0 + 8) + 1;
@@ -18063,7 +18087,7 @@ bdLobbyService::handleMarketplaceItemsUpdated
   }
   bVar6 = ContextSerialization::readContext((bdByteBuffer *)&local_6d0,local_48,0x10);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_6d8);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_6d8);
     if (bVar6) {
       bVar6 = true;
       goto LAB_143607090;
@@ -18087,7 +18111,7 @@ LAB_14360714d:
       }
       else {
         pbVar7 = bdUserAccountID::bdUserAccountID(&local_6a0,(bdUserAccountID *)local_608);
-        local_6c8 = (param_1.m_ptr)->_padding_;
+        local_6c8 = (message.m_ptr)->_padding_;
         if (local_6c8 != 0) {
           LOCK();
           *(int *)(local_6c8 + 8) = *(int *)(local_6c8 + 8) + 1;
@@ -18119,18 +18143,18 @@ LAB_14360714d:
   bdReferencable::~bdReferencable((bdReferencable *)local_5d0);
   _eh_vector_destructor_iterator_
             (local_5d0 + 0x18,0xe8,6,bdMarketplaceInventory::_vbase_destructor_);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -18145,7 +18169,7 @@ LAB_14360714d:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceCouponsUpdated
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -18170,7 +18194,7 @@ bdLobbyService::handleMarketplaceCouponsUpdated
   
   local_8b0[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_918;
-  local_8a0 = param_1.m_ptr;
+  local_8a0 = message.m_ptr;
   _eh_vector_vbase_constructor_iterator_
             (local_810 + 0x18,0x148,6,bdMarketplaceCouponInventory::bdMarketplaceCouponInventory,
              bdMarketplaceCouponInventory::_vbase_destructor_);
@@ -18192,14 +18216,14 @@ bdLobbyService::handleMarketplaceCouponsUpdated
   local_48[0xe] = '\0';
   local_48[0xf] = '\0';
   local_8c8[0] = 0;
-  local_8b0[0] = (param_1.m_ptr)->_padding_;
+  local_8b0[0] = (message.m_ptr)->_padding_;
   if (local_8b0[0] != 0) {
     LOCK();
     *(int *)(local_8b0[0] + 8) = *(int *)(local_8b0[0] + 8) + 1;
     UNLOCK();
   }
   ContextSerialization::readUserID((bdByteBuffer *)local_8b0,(bdUserAccountID *)local_848);
-  local_8b8 = (param_1.m_ptr)->_padding_;
+  local_8b8 = (message.m_ptr)->_padding_;
   if (local_8b8 != 0) {
     LOCK();
     *(int *)(local_8b8 + 8) = *(int *)(local_8b8 + 8) + 1;
@@ -18207,7 +18231,7 @@ bdLobbyService::handleMarketplaceCouponsUpdated
   }
   bVar6 = ContextSerialization::readContext((bdByteBuffer *)&local_8b8,local_48,0x10);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_8c8);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_8c8);
     if (bVar6) {
       bVar6 = true;
       goto LAB_143605421;
@@ -18230,7 +18254,7 @@ LAB_1436054c4:
         bVar6 = false;
       }
       else {
-        local_8c0 = (param_1.m_ptr)->_padding_;
+        local_8c0 = (message.m_ptr)->_padding_;
         if (local_8c0 != 0) {
           LOCK();
           *(int *)(local_8c0 + 8) = *(int *)(local_8c0 + 8) + 1;
@@ -18263,18 +18287,18 @@ LAB_1436054c4:
   bdReferencable::~bdReferencable((bdReferencable *)local_810);
   _eh_vector_destructor_iterator_
             (local_810 + 0x18,0x148,6,bdMarketplaceCouponInventory::_vbase_destructor_);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -18289,7 +18313,7 @@ LAB_1436054c4:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceCouponsUpdatedV2
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -18314,7 +18338,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV2
   
   local_8b0[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_918;
-  local_8a0 = param_1.m_ptr;
+  local_8a0 = message.m_ptr;
   _eh_vector_vbase_constructor_iterator_
             (local_810 + 0x18,0x148,6,bdMarketplaceCouponInventoryV2::bdMarketplaceCouponInventoryV2
              ,bdMarketplaceCouponInventoryV2::_vbase_destructor_);
@@ -18336,7 +18360,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV2
   local_48[0xe] = '\0';
   local_48[0xf] = '\0';
   local_8c8[0] = 0;
-  local_8b0[0] = (param_1.m_ptr)->_padding_;
+  local_8b0[0] = (message.m_ptr)->_padding_;
   if (local_8b0[0] != 0) {
     LOCK();
     *(int *)(local_8b0[0] + 8) = *(int *)(local_8b0[0] + 8) + 1;
@@ -18344,7 +18368,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV2
   }
   bVar6 = ContextSerialization::readUserID((bdByteBuffer *)local_8b0,(bdUserAccountID *)local_848);
   if (bVar6) {
-    local_8b8 = (param_1.m_ptr)->_padding_;
+    local_8b8 = (message.m_ptr)->_padding_;
     if (local_8b8 != 0) {
       LOCK();
       *(int *)(local_8b8 + 8) = *(int *)(local_8b8 + 8) + 1;
@@ -18352,7 +18376,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV2
     }
     bVar6 = ContextSerialization::readContext((bdByteBuffer *)&local_8b8,local_48,0x10);
     if (bVar6) {
-      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_8c8);
+      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_8c8);
       if (bVar6) {
         bVar6 = true;
         goto LAB_143605795;
@@ -18376,7 +18400,7 @@ LAB_143605838:
         bVar6 = false;
       }
       else {
-        local_8c0 = (param_1.m_ptr)->_padding_;
+        local_8c0 = (message.m_ptr)->_padding_;
         if (local_8c0 != 0) {
           LOCK();
           *(int *)(local_8c0 + 8) = *(int *)(local_8c0 + 8) + 1;
@@ -18409,18 +18433,18 @@ LAB_143605838:
   bdReferencable::~bdReferencable((bdReferencable *)local_810);
   _eh_vector_destructor_iterator_
             (local_810 + 0x18,0x148,6,bdMarketplaceCouponInventoryV2::_vbase_destructor_);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -18435,7 +18459,7 @@ LAB_143605838:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceCouponsUpdatedV3
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -18460,7 +18484,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV3
   
   local_8e0[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_948;
-  local_8d0 = param_1.m_ptr;
+  local_8d0 = message.m_ptr;
   _eh_vector_vbase_constructor_iterator_
             (local_840 + 0x18,0x150,6,bdMarketplaceCouponInventoryV3::bdMarketplaceCouponInventoryV3
              ,bdMarketplaceCouponInventoryV3::_vbase_destructor_);
@@ -18482,7 +18506,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV3
   local_48[0xe] = '\0';
   local_48[0xf] = '\0';
   local_8f8[0] = 0;
-  local_8e0[0] = (param_1.m_ptr)->_padding_;
+  local_8e0[0] = (message.m_ptr)->_padding_;
   if (local_8e0[0] != 0) {
     LOCK();
     *(int *)(local_8e0[0] + 8) = *(int *)(local_8e0[0] + 8) + 1;
@@ -18490,7 +18514,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV3
   }
   bVar6 = ContextSerialization::readUserID((bdByteBuffer *)local_8e0,(bdUserAccountID *)local_878);
   if (bVar6) {
-    local_8e8 = (param_1.m_ptr)->_padding_;
+    local_8e8 = (message.m_ptr)->_padding_;
     if (local_8e8 != 0) {
       LOCK();
       *(int *)(local_8e8 + 8) = *(int *)(local_8e8 + 8) + 1;
@@ -18498,7 +18522,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV3
     }
     bVar6 = ContextSerialization::readContext((bdByteBuffer *)&local_8e8,local_48,0x10);
     if (bVar6) {
-      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_8f8);
+      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_8f8);
       if (bVar6) {
         bVar6 = true;
         goto LAB_143605b15;
@@ -18522,7 +18546,7 @@ LAB_143605bb8:
         bVar6 = false;
       }
       else {
-        local_8f0 = (param_1.m_ptr)->_padding_;
+        local_8f0 = (message.m_ptr)->_padding_;
         if (local_8f0 != 0) {
           LOCK();
           *(int *)(local_8f0 + 8) = *(int *)(local_8f0 + 8) + 1;
@@ -18554,18 +18578,18 @@ LAB_143605bb8:
   bdReferencable::~bdReferencable((bdReferencable *)local_840);
   _eh_vector_destructor_iterator_
             (local_840 + 0x18,0x150,6,bdMarketplaceCouponInventoryV3::_vbase_destructor_);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -18580,7 +18604,7 @@ LAB_143605bb8:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceCouponsUpdatedV4
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -18605,7 +18629,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV4
   
   local_8e0[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_948;
-  local_8d0 = param_1.m_ptr;
+  local_8d0 = message.m_ptr;
   _eh_vector_vbase_constructor_iterator_
             (local_840 + 0x18,0x150,6,bdMarketplaceCouponInventoryV4::bdMarketplaceCouponInventoryV4
              ,bdMarketplaceCouponInventoryV4::_vbase_destructor_);
@@ -18627,7 +18651,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV4
   local_48[0xe] = '\0';
   local_48[0xf] = '\0';
   local_8f8[0] = 0;
-  local_8e0[0] = (param_1.m_ptr)->_padding_;
+  local_8e0[0] = (message.m_ptr)->_padding_;
   if (local_8e0[0] != 0) {
     LOCK();
     *(int *)(local_8e0[0] + 8) = *(int *)(local_8e0[0] + 8) + 1;
@@ -18635,7 +18659,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV4
   }
   bVar6 = ContextSerialization::readUserID((bdByteBuffer *)local_8e0,(bdUserAccountID *)local_878);
   if (bVar6) {
-    local_8e8 = (param_1.m_ptr)->_padding_;
+    local_8e8 = (message.m_ptr)->_padding_;
     if (local_8e8 != 0) {
       LOCK();
       *(int *)(local_8e8 + 8) = *(int *)(local_8e8 + 8) + 1;
@@ -18643,7 +18667,7 @@ bdLobbyService::handleMarketplaceCouponsUpdatedV4
     }
     bVar6 = ContextSerialization::readContext((bdByteBuffer *)&local_8e8,local_48,0x10);
     if (bVar6) {
-      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_8f8);
+      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_8f8);
       if (bVar6) {
         bVar6 = true;
         goto LAB_143605e95;
@@ -18667,7 +18691,7 @@ LAB_143605f38:
         bVar6 = false;
       }
       else {
-        local_8f0 = (param_1.m_ptr)->_padding_;
+        local_8f0 = (message.m_ptr)->_padding_;
         if (local_8f0 != 0) {
           LOCK();
           *(int *)(local_8f0 + 8) = *(int *)(local_8f0 + 8) + 1;
@@ -18699,18 +18723,18 @@ LAB_143605f38:
   bdReferencable::~bdReferencable((bdReferencable *)local_840);
   _eh_vector_destructor_iterator_
             (local_840 + 0x18,0x150,6,bdMarketplaceCouponInventoryV4::_vbase_destructor_);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -18725,7 +18749,7 @@ LAB_143605f38:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceBalanceUpdated
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -18748,13 +18772,13 @@ bdLobbyService::handleMarketplaceBalanceUpdated
   
   local_248[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  local_238 = param_1.m_ptr;
+  local_238 = message.m_ptr;
   _eh_vector_vbase_constructor_iterator_
             (local_1a0 + 0x18,0x38,6,bdMarketplaceCurrency::bdMarketplaceCurrency,
              bdMarketplaceCurrency::_vbase_destructor_);
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_1d8);
   local_258[0] = 0;
-  local_248[0] = (param_1.m_ptr)->_padding_;
+  local_248[0] = (message.m_ptr)->_padding_;
   if (local_248[0] != 0) {
     LOCK();
     *(int *)(local_248[0] + 8) = *(int *)(local_248[0] + 8) + 1;
@@ -18762,7 +18786,7 @@ bdLobbyService::handleMarketplaceBalanceUpdated
   }
   bVar6 = ContextSerialization::readUserID((bdByteBuffer *)local_248,(bdUserAccountID *)local_1d8);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_258);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_258);
     if (bVar6) {
       bVar6 = true;
       goto LAB_143604c65;
@@ -18785,7 +18809,7 @@ LAB_143604d05:
         bVar6 = false;
       }
       else {
-        local_250 = (param_1.m_ptr)->_padding_;
+        local_250 = (message.m_ptr)->_padding_;
         if (local_250 != 0) {
           LOCK();
           *(int *)(local_250 + 8) = *(int *)(local_250 + 8) + 1;
@@ -18817,18 +18841,18 @@ LAB_143604d05:
   bdReferencable::~bdReferencable((bdReferencable *)local_1a0);
   _eh_vector_destructor_iterator_(local_1a0 + 0x18,0x38,6,bdMarketplaceCurrency::_vbase_destructor_)
   ;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -18843,7 +18867,7 @@ LAB_143604d05:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceBalanceUpdatedV2
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -18858,10 +18882,10 @@ bdLobbyService::handleMarketplaceBalanceUpdatedV2
   
   local_3c8[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_408;
-  local_3b8 = param_1.m_ptr;
+  local_3b8 = message.m_ptr;
   bdMarketplaceBalanceUpdatePushMessage::bdMarketplaceBalanceUpdatePushMessage
             ((bdMarketplaceBalanceUpdatePushMessage *)local_3a8);
-  local_3c8[0] = (param_1.m_ptr)->_padding_;
+  local_3c8[0] = (message.m_ptr)->_padding_;
   if (local_3c8[0] != 0) {
     LOCK();
     *(int *)(local_3c8[0] + 8) = *(int *)(local_3c8[0] + 8) + 1;
@@ -18881,18 +18905,18 @@ bdLobbyService::handleMarketplaceBalanceUpdatedV2
   bdMarketplaceBalanceUpdatePushMessage::~bdMarketplaceBalanceUpdatePushMessage
             ((bdMarketplaceBalanceUpdatePushMessage *)&stack0xffffffffffffffd0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd0);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -18907,7 +18931,7 @@ bdLobbyService::handleMarketplaceBalanceUpdatedV2
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleClaimAchievement(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleClaimAchievement(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -18937,7 +18961,7 @@ bdLobbyService::handleClaimAchievement(bdLobbyService *this,bdReference<bdByteBu
   local_30 = 0x1436033cb;
   local_1e40 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1eb8;
-  local_1e38 = param_1.m_ptr;
+  local_1e38 = message.m_ptr;
   _eh_vector_vbase_constructor_iterator_
             (local_1d60 + 0x18,0xe8,0x20,bdMarketplaceInventory::bdMarketplaceInventory,
              bdMarketplaceInventory::_vbase_destructor_);
@@ -18960,14 +18984,14 @@ bdLobbyService::handleClaimAchievement(bdLobbyService *this,bdReference<bdByteBu
   local_48[0xf] = '\0';
   local_1e64 = 0;
   local_1e68 = 0;
-  local_1e50[0] = (param_1.m_ptr)->_padding_;
+  local_1e50[0] = (message.m_ptr)->_padding_;
   if (local_1e50[0] != 0) {
     LOCK();
     *(int *)(local_1e50[0] + 8) = *(int *)(local_1e50[0] + 8) + 1;
     UNLOCK();
   }
   ContextSerialization::readUserID((bdByteBuffer *)local_1e50,(bdUserAccountID *)local_1d98);
-  local_1e60 = (param_1.m_ptr)->_padding_;
+  local_1e60 = (message.m_ptr)->_padding_;
   if (local_1e60 != 0) {
     LOCK();
     *(int *)(local_1e60 + 8) = *(int *)(local_1e60 + 8) + 1;
@@ -18975,9 +18999,9 @@ bdLobbyService::handleClaimAchievement(bdLobbyService *this,bdReference<bdByteBu
   }
   bVar6 = ContextSerialization::readContext((bdByteBuffer *)&local_1e60,local_48,0x10);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_1e64);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_1e64);
     if (bVar6) {
-      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_1e68);
+      bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_1e68);
       if (bVar6) {
         bVar6 = true;
         goto LAB_1436034d6;
@@ -19002,7 +19026,7 @@ LAB_143603591:
       }
       else {
         pbVar7 = bdUserAccountID::bdUserAccountID(&local_1e30,(bdUserAccountID *)local_1d98);
-        local_1e58 = (param_1.m_ptr)->_padding_;
+        local_1e58 = (message.m_ptr)->_padding_;
         if (local_1e58 != 0) {
           LOCK();
           *(int *)(local_1e58 + 8) = *(int *)(local_1e58 + 8) + 1;
@@ -19034,18 +19058,18 @@ LAB_143603591:
   bdReferencable::~bdReferencable((bdReferencable *)local_1d60);
   _eh_vector_destructor_iterator_
             (local_1d60 + 0x18,0xe8,0x20,bdMarketplaceInventory::_vbase_destructor_);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -19060,7 +19084,7 @@ LAB_143603591:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceDepositGranted
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -19083,13 +19107,13 @@ bdLobbyService::handleMarketplaceDepositGranted
   
   local_248[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  local_238 = param_1.m_ptr;
+  local_238 = message.m_ptr;
   _eh_vector_vbase_constructor_iterator_
             (local_1a0 + 0x18,0x38,6,bdMarketplaceCurrency::bdMarketplaceCurrency,
              bdMarketplaceCurrency::_vbase_destructor_);
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_1d8);
   local_258[0] = 0;
-  local_248[0] = (param_1.m_ptr)->_padding_;
+  local_248[0] = (message.m_ptr)->_padding_;
   if (local_248[0] != 0) {
     LOCK();
     *(int *)(local_248[0] + 8) = *(int *)(local_248[0] + 8) + 1;
@@ -19097,7 +19121,7 @@ bdLobbyService::handleMarketplaceDepositGranted
   }
   bVar6 = ContextSerialization::readUserID((bdByteBuffer *)local_248,(bdUserAccountID *)local_1d8);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_258);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_258);
     if (bVar6) {
       bVar6 = true;
       goto LAB_1436061d5;
@@ -19120,7 +19144,7 @@ LAB_143606275:
         bVar6 = false;
       }
       else {
-        local_250 = (param_1.m_ptr)->_padding_;
+        local_250 = (message.m_ptr)->_padding_;
         if (local_250 != 0) {
           LOCK();
           *(int *)(local_250 + 8) = *(int *)(local_250 + 8) + 1;
@@ -19152,18 +19176,18 @@ LAB_143606275:
   bdReferencable::~bdReferencable((bdReferencable *)local_1a0);
   _eh_vector_destructor_iterator_(local_1a0 + 0x18,0x38,6,bdMarketplaceCurrency::_vbase_destructor_)
   ;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -19179,7 +19203,7 @@ LAB_143606275:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceItemsGranted
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -19202,19 +19226,19 @@ bdLobbyService::handleMarketplaceItemsGranted
   
   local_118[1] = 0xfffffffffffffffe;
   local_70._64_8_ = __security_cookie ^ (ulonglong)auStackY_178;
-  local_108 = param_1.m_ptr;
+  local_108 = message.m_ptr;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8);
   local_70.m_userID = 0;
   local_70._56_8_ = 0;
   local_128[0] = 0;
-  local_118[0] = (param_1.m_ptr)->_padding_;
+  local_118[0] = (message.m_ptr)->_padding_;
   if (local_118[0] != 0) {
     LOCK();
     *(int *)(local_118[0] + 8) = *(int *)(local_118[0] + 8) + 1;
     UNLOCK();
   }
   ContextSerialization::readUserID((bdByteBuffer *)local_118,(bdUserAccountID *)local_a8);
-  local_120 = (param_1.m_ptr)->_padding_;
+  local_120 = (message.m_ptr)->_padding_;
   if (local_120 != 0) {
     LOCK();
     *(int *)(local_120 + 8) = *(int *)(local_120 + 8) + 1;
@@ -19223,7 +19247,7 @@ bdLobbyService::handleMarketplaceItemsGranted
   bVar6 = ContextSerialization::readContext
                     ((bdByteBuffer *)&local_120,(char *)&local_70.m_userID,0x10);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_128);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_128);
     if (bVar6) {
       bVar6 = true;
       goto LAB_143606a88;
@@ -19247,7 +19271,7 @@ LAB_143606b09:
       }
       else {
         bVar6 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,
                            (uint *)(local_70.m_accountType + uVar9 * 4 + -8));
         if (!bVar6) goto LAB_143606b09;
         bVar6 = true;
@@ -19271,18 +19295,18 @@ LAB_143606b09:
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -19298,7 +19322,7 @@ LAB_143606b09:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceItemsGrantedWithInventoryQuantity
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -19323,7 +19347,7 @@ bdLobbyService::handleMarketplaceItemsGrantedWithInventoryQuantity
   
   local_138[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
-  local_128 = param_1.m_ptr;
+  local_128 = message.m_ptr;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_c8);
   local_48[0] = '\0';
   local_48[1] = '\0';
@@ -19342,14 +19366,14 @@ bdLobbyService::handleMarketplaceItemsGrantedWithInventoryQuantity
   local_48[0xe] = '\0';
   local_48[0xf] = '\0';
   local_148[0] = 0;
-  local_138[0] = (param_1.m_ptr)->_padding_;
+  local_138[0] = (message.m_ptr)->_padding_;
   if (local_138[0] != 0) {
     LOCK();
     *(int *)(local_138[0] + 8) = *(int *)(local_138[0] + 8) + 1;
     UNLOCK();
   }
   ContextSerialization::readUserID((bdByteBuffer *)local_138,(bdUserAccountID *)local_c8);
-  local_140 = (param_1.m_ptr)->_padding_;
+  local_140 = (message.m_ptr)->_padding_;
   if (local_140 != 0) {
     LOCK();
     *(int *)(local_140 + 8) = *(int *)(local_140 + 8) + 1;
@@ -19357,7 +19381,7 @@ bdLobbyService::handleMarketplaceItemsGrantedWithInventoryQuantity
   }
   bVar6 = ContextSerialization::readContext((bdByteBuffer *)&local_140,local_48,0x10);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_148);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_148);
     if (bVar6) {
       bVar6 = true;
       goto LAB_143606d5b;
@@ -19381,11 +19405,11 @@ LAB_143606ded:
       }
       else {
         bVar6 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,
                            (uint *)(local_90.m_accountType + uVar9 * 4 + 0x10));
         if (!bVar6) goto LAB_143606ded;
         bVar6 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,
                            (uint *)(local_90.m_accountType + uVar9 * 4 + -8));
         if (!bVar6) goto LAB_143606ded;
         bVar6 = true;
@@ -19409,18 +19433,18 @@ LAB_143606ded:
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_c8 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_c8 + 0x38));
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -19436,7 +19460,7 @@ LAB_143606ded:
 
 bool __thiscall
 bdLobbyService::handleMarketplaceEntitlementsGranted
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -19459,19 +19483,19 @@ bdLobbyService::handleMarketplaceEntitlementsGranted
   
   local_118[1] = 0xfffffffffffffffe;
   local_70._64_8_ = __security_cookie ^ (ulonglong)auStackY_178;
-  local_108 = param_1.m_ptr;
+  local_108 = message.m_ptr;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8);
   local_70.m_userID = 0;
   local_70._56_8_ = 0;
   local_128[0] = 0;
-  local_118[0] = (param_1.m_ptr)->_padding_;
+  local_118[0] = (message.m_ptr)->_padding_;
   if (local_118[0] != 0) {
     LOCK();
     *(int *)(local_118[0] + 8) = *(int *)(local_118[0] + 8) + 1;
     UNLOCK();
   }
   ContextSerialization::readUserID((bdByteBuffer *)local_118,(bdUserAccountID *)local_a8);
-  local_120 = (param_1.m_ptr)->_padding_;
+  local_120 = (message.m_ptr)->_padding_;
   if (local_120 != 0) {
     LOCK();
     *(int *)(local_120 + 8) = *(int *)(local_120 + 8) + 1;
@@ -19480,7 +19504,7 @@ bdLobbyService::handleMarketplaceEntitlementsGranted
   bVar6 = ContextSerialization::readContext
                     ((bdByteBuffer *)&local_120,(char *)&local_70.m_userID,0x10);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_128);
+    bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_128);
     if (bVar6) {
       bVar6 = true;
       goto LAB_1436064e8;
@@ -19504,7 +19528,7 @@ LAB_143606569:
       }
       else {
         bVar6 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                          ((bdByteBuffer *)(message.m_ptr)->_padding_,
                            (uint *)(local_70.m_accountType + uVar9 * 4 + -8));
         if (!bVar6) goto LAB_143606569;
         bVar6 = true;
@@ -19528,18 +19552,18 @@ LAB_143606569:
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -19554,7 +19578,7 @@ LAB_143606569:
 
 bool __thiscall
 bdLobbyService::handleWebserviceStorageFileWrite
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -19576,8 +19600,8 @@ bdLobbyService::handleWebserviceStorageFileWrite
   local_c8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_128;
   local_d8[0] = '\0';
-  local_c0 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_d8);
+  local_c0 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,local_d8);
   if (local_d8[0] != '\x01') {
     bVar4 = false;
     bdLogMessage(BD_LOG_WARNING,"warn/","lobby service",
@@ -19592,7 +19616,7 @@ LAB_14360e302:
     local_d4 = 0;
   }
   else {
-    local_d0 = (param_1.m_ptr)->_padding_;
+    local_d0 = (message.m_ptr)->_padding_;
     if (local_d0 != 0) {
       LOCK();
       *(int *)(local_d0 + 8) = *(int *)(local_d0 + 8) + 1;
@@ -19601,7 +19625,7 @@ LAB_14360e302:
     bVar4 = ContextSerialization::readContext((bdByteBuffer *)&local_d0,(char *)&local_b8,0x10);
     if (!bVar4) goto LAB_14360e302;
     local_d4 = 0;
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_d4);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_d4);
     if (bVar4) {
       bVar4 = true;
       if (0x40 < local_d4) {
@@ -19625,18 +19649,18 @@ LAB_14360e365:
                    ,"bdLobbyService::handleWebserviceStorageFileWrite",0xe74,
                    "Failed to parse webservice storage file write message.");
 LAB_14360e39e:
-      if ((param_1.m_ptr)->_padding_ != 0) {
+      if ((message.m_ptr)->_padding_ != 0) {
         LOCK();
-        piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+        piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
         iVar2 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
         if (iVar2 == 1) {
-          puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+          puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
           if (puVar3 != (undefined8 *)0x0) {
             (**(code **)*puVar3)(puVar3,1);
           }
-          (param_1.m_ptr)->_padding_ = 0;
+          (message.m_ptr)->_padding_ = 0;
         }
       }
       return bVar4;
@@ -19646,7 +19670,7 @@ LAB_14360e39e:
       goto LAB_14360e365;
     }
     if ((bVar4 == false) ||
-       (bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_a8,0x80),
+       (bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_a8,0x80),
        !bVar4)) {
       bVar4 = false;
     }
@@ -19667,7 +19691,7 @@ LAB_14360e39e:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleRewardEventMessage(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleRewardEventMessage(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -19677,8 +19701,8 @@ bdLobbyService::handleRewardEventMessage(bdLobbyService *this,bdReference<bdByte
   undefined8 *puVar5;
   bool bVar6;
   bdUserAccountID *pbVar7;
-  char *pcVar8;
-  uint uVar9;
+  char *jsonData;
+  uint uVar8;
   undefined1 auStackY_a48 [32];
   uchar local_9f8 [4];
   uint local_9f4;
@@ -19700,17 +19724,17 @@ bdLobbyService::handleRewardEventMessage(bdLobbyService *this,bdReference<bdByte
   local_9c8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_a48;
   local_9f8[0] = '\0';
-  local_9c0 = param_1.m_ptr;
+  local_9c0 = message.m_ptr;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_8e8);
   local_58 = 0;
   local_50 = 0;
-  uVar9 = 0;
+  uVar8 = 0;
   local_9f0[0] = 0;
   local_9f4 = 0;
-  bVar6 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_9f8);
+  bVar6 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,local_9f8);
   if (local_9f8[0] == '\x01') {
     if (bVar6) {
-      local_9d8[0] = (param_1.m_ptr)->_padding_;
+      local_9d8[0] = (message.m_ptr)->_padding_;
       if (local_9d8[0] != 0) {
         LOCK();
         *(int *)(local_9d8[0] + 8) = *(int *)(local_9d8[0] + 8) + 1;
@@ -19719,7 +19743,7 @@ bdLobbyService::handleRewardEventMessage(bdLobbyService *this,bdReference<bdByte
       bVar6 = ContextSerialization::readUserID
                         ((bdByteBuffer *)local_9d8,(bdUserAccountID *)local_8e8);
       if (bVar6) {
-        local_9e0 = (param_1.m_ptr)->_padding_;
+        local_9e0 = (message.m_ptr)->_padding_;
         if (local_9e0 != 0) {
           LOCK();
           *(int *)(local_9e0 + 8) = *(int *)(local_9e0 + 8) + 1;
@@ -19728,9 +19752,9 @@ bdLobbyService::handleRewardEventMessage(bdLobbyService *this,bdReference<bdByte
         bVar6 = ContextSerialization::readContext
                           ((bdByteBuffer *)&local_9e0,(char *)&stack0xffffffffffffffa8,0x10);
         if (((bVar6) &&
-            (bVar6 = bdByteBuffer::readInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_9f0),
+            (bVar6 = bdByteBuffer::readInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_9f0),
             bVar6)) &&
-           (bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_9f4),
+           (bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_9f4),
            bVar6)) {
           bVar6 = true;
           goto LAB_14360bb6b;
@@ -19762,7 +19786,7 @@ LAB_14360bd09:
           bVar6 = false;
         }
         else {
-          local_9e8 = (param_1.m_ptr)->_padding_;
+          local_9e8 = (message.m_ptr)->_padding_;
           if (local_9e8 != 0) {
             LOCK();
             *(int *)(local_9e8 + 8) = *(int *)(local_9e8 + 8) + 1;
@@ -19786,8 +19810,8 @@ LAB_14360bd09:
                              ((bdUserAccountID *)(local_988 + 0x10),(bdUserAccountID *)local_8e8);
           (*pcVar4)(pbVar3,pbVar7,&stack0xffffffffffffffa8,local_9b8);
           bdRewardEventJSON::bdRewardEventJSON((bdRewardEventJSON *)(local_8b0 + 0x18));
-          pcVar8 = bdRewardEventJSONV2::getJsonData((bdRewardEventJSONV2 *)local_9b8);
-          bdRewardEventJSON::set((bdRewardEventJSON *)(local_8b0 + 0x18),pcVar8);
+          jsonData = bdRewardEventJSONV2::getJsonData((bdRewardEventJSONV2 *)local_9b8);
+          bdRewardEventJSON::set((bdRewardEventJSON *)(local_8b0 + 0x18),jsonData);
           pbVar3 = this->m_eventHandler;
           pcVar4 = *(code **)((longlong)*pbVar3 + 0x1d8);
           pbVar7 = bdUserAccountID::bdUserAccountID(&local_930,(bdUserAccountID *)local_8e8);
@@ -19797,8 +19821,8 @@ LAB_14360bd09:
         }
         bdRewardEventJSONV2::~bdRewardEventJSONV2((bdRewardEventJSONV2 *)local_988);
         bdReferencable::~bdReferencable((bdReferencable *)local_988);
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < local_9f4);
+        uVar8 = uVar8 + 1;
+      } while (uVar8 < local_9f4);
     }
   }
   else {
@@ -19810,18 +19834,18 @@ LAB_14360bd09:
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_8b0);
   bdReferencable::~bdReferencable((bdReferencable *)local_8b0);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -19836,7 +19860,7 @@ LAB_14360bd09:
 
 bool __thiscall
 bdLobbyService::handleRewardAchievementMessage
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -19846,8 +19870,8 @@ bdLobbyService::handleRewardAchievementMessage
   undefined8 *puVar5;
   bool bVar6;
   bdUserAccountID *pbVar7;
-  char *pcVar8;
-  uint uVar9;
+  char *jsonData;
+  uint uVar8;
   undefined1 auStackY_a38 [32];
   uchar local_9e8 [4];
   uint local_9e4;
@@ -19869,16 +19893,16 @@ bdLobbyService::handleRewardAchievementMessage
   local_9b8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_a38;
   local_9e8[0] = '\0';
-  local_9b0 = param_1.m_ptr;
+  local_9b0 = message.m_ptr;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_8d8);
   local_48 = 0;
   local_40 = 0;
   local_9e0[0] = 0;
   local_9e4 = 0;
-  bVar6 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_9e8);
+  bVar6 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,local_9e8);
   if (local_9e8[0] == '\x01') {
     if (bVar6) {
-      local_9c8[0] = (param_1.m_ptr)->_padding_;
+      local_9c8[0] = (message.m_ptr)->_padding_;
       if (local_9c8[0] != 0) {
         LOCK();
         *(int *)(local_9c8[0] + 8) = *(int *)(local_9c8[0] + 8) + 1;
@@ -19887,7 +19911,7 @@ bdLobbyService::handleRewardAchievementMessage
       bVar6 = ContextSerialization::readUserID
                         ((bdByteBuffer *)local_9c8,(bdUserAccountID *)local_8d8);
       if (bVar6) {
-        local_9d0 = (param_1.m_ptr)->_padding_;
+        local_9d0 = (message.m_ptr)->_padding_;
         if (local_9d0 != 0) {
           LOCK();
           *(int *)(local_9d0 + 8) = *(int *)(local_9d0 + 8) + 1;
@@ -19896,9 +19920,9 @@ bdLobbyService::handleRewardAchievementMessage
         bVar6 = ContextSerialization::readContext
                           ((bdByteBuffer *)&local_9d0,(char *)&stack0xffffffffffffffb8,0x10);
         if (bVar6) {
-          bVar6 = bdByteBuffer::readInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_9e0);
+          bVar6 = bdByteBuffer::readInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_9e0);
           if (bVar6) {
-            bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_9e4);
+            bVar6 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_9e4);
             if (bVar6) {
               bVar6 = true;
               goto LAB_14360b6b9;
@@ -19924,7 +19948,7 @@ LAB_14360b6b9:
                  "Too many[%d] bdRewardAchievements in push message. Maximum[%d]");
   }
   if (local_9e0[0] == 1) {
-    uVar9 = 0;
+    uVar8 = 0;
     if (local_9e4 != 0) {
       do {
         bdRewardEventJSONV2::bdRewardEventJSONV2((bdRewardEventJSONV2 *)local_9a8);
@@ -19933,7 +19957,7 @@ LAB_14360b850:
           bVar6 = false;
         }
         else {
-          local_9d8 = (param_1.m_ptr)->_padding_;
+          local_9d8 = (message.m_ptr)->_padding_;
           if (local_9d8 != 0) {
             LOCK();
             *(int *)(local_9d8 + 8) = *(int *)(local_9d8 + 8) + 1;
@@ -19951,8 +19975,8 @@ LAB_14360b850:
                              ((bdUserAccountID *)(local_978 + 0x10),(bdUserAccountID *)local_8d8);
           (*pcVar4)(pbVar3,pbVar7,&stack0xffffffffffffffb8,local_9a8);
           bdRewardEventJSON::bdRewardEventJSON((bdRewardEventJSON *)(local_8a0 + 0x18));
-          pcVar8 = bdRewardEventJSONV2::getJsonData((bdRewardEventJSONV2 *)local_9a8);
-          bdRewardEventJSON::set((bdRewardEventJSON *)(local_8a0 + 0x18),pcVar8);
+          jsonData = bdRewardEventJSONV2::getJsonData((bdRewardEventJSONV2 *)local_9a8);
+          bdRewardEventJSON::set((bdRewardEventJSON *)(local_8a0 + 0x18),jsonData);
           pbVar3 = this->m_eventHandler;
           pcVar4 = *(code **)((longlong)*pbVar3 + 0x1e8);
           pbVar7 = bdUserAccountID::bdUserAccountID(&local_920,(bdUserAccountID *)local_8d8);
@@ -19962,8 +19986,8 @@ LAB_14360b850:
         }
         bdRewardEventJSONV2::~bdRewardEventJSONV2((bdRewardEventJSONV2 *)local_978);
         bdReferencable::~bdReferencable((bdReferencable *)local_978);
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < local_9e4);
+        uVar8 = uVar8 + 1;
+      } while (uVar8 < local_9e4);
     }
   }
   else {
@@ -19975,18 +19999,18 @@ LAB_14360b850:
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_8a0);
   bdReferencable::~bdReferencable((bdReferencable *)local_8a0);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -19998,7 +20022,7 @@ LAB_14360b850:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleAchievementsUpdated(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleAchievementsUpdated(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -20017,7 +20041,7 @@ bdLobbyService::handleAchievementsUpdated(bdLobbyService *this,bdReference<bdByt
   
   bdAchievementsUpdatedPushMessage::bdAchievementsUpdatedPushMessage
             ((bdAchievementsUpdatedPushMessage *)local_70);
-  local_res18[0] = (param_1.m_ptr)->_padding_;
+  local_res18[0] = (message.m_ptr)->_padding_;
   if (local_res18[0] != 0) {
     LOCK();
     *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
@@ -20059,18 +20083,18 @@ bdLobbyService::handleAchievementsUpdated(bdLobbyService *this,bdReference<bdByt
   bdStructBufferSerializable::~bdStructBufferSerializable
             ((bdStructBufferSerializable *)(local_70 + 0x10));
   bdReferencable::~bdReferencable(&local_50);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -20097,7 +20121,7 @@ bool __thiscall bdLobbyService::handleMarketingCommsAssignmentsAvailable(bdLobby
 
 bool __thiscall
 bdLobbyService::handlePublisherVariablesUpdateMessage
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -20140,21 +20164,21 @@ bdLobbyService::handlePublisherVariablesUpdateMessage
   local_28 = 0;
   local_20 = 0;
   local_68[0] = false;
-  local_60[0] = (param_1.m_ptr)->_padding_;
+  local_60[0] = (message.m_ptr)->_padding_;
   if (local_60[0] != 0) {
     LOCK();
     *(int *)(local_60[0] + 8) = *(int *)(local_60[0] + 8) + 1;
     UNLOCK();
   }
-  local_50 = param_1.m_ptr;
+  local_50 = message.m_ptr;
   bVar4 = ContextSerialization::readContext((bdByteBuffer *)local_60,local_48,0x10);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(char *)&local_38,0x20);
+                      ((bdByteBuffer *)(message.m_ptr)->_padding_,(char *)&local_38,0x20);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_64);
+      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_64);
       if (bVar4) {
-        bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_68);
+        bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(message.m_ptr)->_padding_,local_68);
         if (bVar4) {
           bVar4 = true;
           (**(code **)((longlong)*this->m_eventHandler + 0x1f8))
@@ -20170,18 +20194,18 @@ bdLobbyService::handlePublisherVariablesUpdateMessage
                ,"bdLobbyService::handlePublisherVariablesUpdateMessage",0xf35,
                "Failed to parse bdPublisherVariables message");
 LAB_143607e64:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -20196,7 +20220,7 @@ LAB_143607e64:
 
 bool __thiscall
 bdLobbyService::handleTeamMemberRichPresenceUpdated
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -20216,12 +20240,12 @@ bdLobbyService::handleTeamMemberRichPresenceUpdated
   local_430[0] = 0;
   local_434 = 0x400;
   local_438[0] = false;
-  local_420 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_430);
+  local_420 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_430);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_418,&local_434);
+    bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(message.m_ptr)->_padding_,local_418,&local_434);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_438);
+      bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(message.m_ptr)->_padding_,local_438);
       if (bVar4) {
         bVar4 = true;
         (**(code **)((longlong)*this->m_eventHandler + 0x208))
@@ -20236,18 +20260,18 @@ bdLobbyService::handleTeamMemberRichPresenceUpdated
                ,"bdLobbyService::handleTeamMemberRichPresenceUpdated",0xf4c,
                "Failed to parse bdTeamsService (RichPresence Updated) push message");
 LAB_14360cbeb:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -20262,7 +20286,7 @@ LAB_14360cbeb:
 
 bool __thiscall
 bdLobbyService::handleTeamMemberUserNameUpdated
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -20278,10 +20302,10 @@ bdLobbyService::handleTeamMemberUserNameUpdated
   local_88[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
   local_88[0] = 0;
-  local_78 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_88);
+  local_78 = message.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_88);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_68,0x40);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(message.m_ptr)->_padding_,local_68,0x40);
     if (bVar4) {
       bVar4 = true;
       (**(code **)((longlong)*this->m_eventHandler + 0x210))
@@ -20295,18 +20319,18 @@ bdLobbyService::handleTeamMemberUserNameUpdated
                ,"bdLobbyService::handleTeamMemberUserNameUpdated",0xf60,
                "Failed to parse bdTeamsService (User Name Changed) push message");
 LAB_14360cd6a:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -20318,7 +20342,7 @@ LAB_14360cd6a:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handlePrivateProfileUpdate(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handlePrivateProfileUpdate(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -20329,9 +20353,9 @@ bdLobbyService::handlePrivateProfileUpdate(bdLobbyService *this,bdReference<bdBy
   bdByteBuffer *local_res10;
   
   local_res8[0] = false;
-  local_res10 = param_1.m_ptr;
+  local_res10 = message.m_ptr;
   (**(code **)((longlong)*this->m_eventHandler + 0x200))();
-  bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8);
+  bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(message.m_ptr)->_padding_,local_res8);
   if (bVar4) {
     (**(code **)((longlong)*this->m_eventHandler + 0x220))(this->m_eventHandler,local_res8[0]);
   }
@@ -20341,18 +20365,18 @@ bdLobbyService::handlePrivateProfileUpdate(bdLobbyService *this,bdReference<bdBy
                  ,"bdLobbyService::handlePrivateProfileUpdate",0xf74,
                  "Failed to parse bdProfileService (Private profile updated) push message");
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -20364,7 +20388,7 @@ bdLobbyService::handlePrivateProfileUpdate(bdLobbyService *this,bdReference<bdBy
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleTitleVersionDisabled(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleTitleVersionDisabled(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -20378,23 +20402,23 @@ bdLobbyService::handleTitleVersionDisabled(bdLobbyService *this,bdReference<bdBy
   
   uVar6 = 0xfffffffffffffffe;
   local_res18 = 0;
-  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_res18);
+  bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,&local_res18);
   if (bVar5) {
     pcVar3 = *(code **)((longlong)*this->m_eventHandler + 0x218);
     (*pcVar3)(this->m_eventHandler,local_res18,pcVar3,in_R9,uVar6);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -20407,7 +20431,7 @@ bdLobbyService::handleTitleVersionDisabled(bdLobbyService *this,bdReference<bdBy
 
 bool __thiscall
 bdLobbyService::handleCODOTeamMarketplaceLevelChange
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -20422,11 +20446,11 @@ bdLobbyService::handleCODOTeamMarketplaceLevelChange
   local_28[0] = 0;
   local_res20[0] = 0;
   local_res18[0] = 0;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_28);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(message.m_ptr)->_padding_,local_28);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res20);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_res20);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18);
+      bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_res18);
       if (bVar4) {
         bVar4 = true;
         (**(code **)((longlong)*this->m_eventHandler + 0x228))
@@ -20437,18 +20461,18 @@ bdLobbyService::handleCODOTeamMarketplaceLevelChange
   }
   bVar4 = false;
 LAB_143601bc5:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -20463,7 +20487,7 @@ LAB_143601bc5:
 
 bool __thiscall
 bdLobbyService::handleSubscribedRichPresenceUpdated
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -20503,9 +20527,9 @@ bdLobbyService::handleSubscribedRichPresenceUpdated
   local_38[0xf] = '\0';
   local_164 = 0;
   local_168[0] = '\0';
-  local_148 = param_1.m_ptr;
+  local_148 = message.m_ptr;
   bdRichPresenceData::bdRichPresenceData((bdRichPresenceData *)local_138);
-  local_158[0] = (param_1.m_ptr)->_padding_;
+  local_158[0] = (message.m_ptr)->_padding_;
   if (local_158[0] != 0) {
     LOCK();
     *(int *)(local_158[0] + 8) = *(int *)(local_158[0] + 8) + 1;
@@ -20513,11 +20537,11 @@ bdLobbyService::handleSubscribedRichPresenceUpdated
   }
   bVar4 = ContextSerialization::readContext((bdByteBuffer *)local_158,local_38,0x10);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_164);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,&local_164);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_168);
+      bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(message.m_ptr)->_padding_,local_168);
       if (bVar4) {
-        local_160 = (param_1.m_ptr)->_padding_;
+        local_160 = (message.m_ptr)->_padding_;
         if (local_160 != 0) {
           LOCK();
           *(int *)(local_160 + 8) = *(int *)(local_160 + 8) + 1;
@@ -20545,18 +20569,18 @@ LAB_14360c36c:
   bdSerializable::~bdSerializable(&local_118);
   bdTaskResult::~bdTaskResult((bdTaskResult *)(local_138 + 0x10));
   bdReferencable::~bdReferencable(&local_48);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -20570,7 +20594,7 @@ LAB_14360c36c:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleLogonTimeProhibited(bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+bdLobbyService::handleLogonTimeProhibited(bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -20586,26 +20610,26 @@ bdLobbyService::handleLogonTimeProhibited(bdLobbyService *this,bdReference<bdByt
   
   local_430 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_458;
-  local_428 = param_1.m_ptr;
+  local_428 = message.m_ptr;
   memset(local_418,0,0x400);
   local_438[0] = 0x400;
-  bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_418,local_438);
+  bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(message.m_ptr)->_padding_,local_418,local_438);
   if (bVar4) {
     (**(code **)((longlong)*this->m_eventHandler + 0x238))
               (this->m_eventHandler,local_418,local_438[0]);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -20620,7 +20644,7 @@ bdLobbyService::handleLogonTimeProhibited(bdLobbyService *this,bdReference<bdByt
 
 bool __thiscall
 bdLobbyService::handleLogonTimeProhibitedWarning
-          (bdLobbyService *this,bdReference<bdByteBuffer> param_1)
+          (bdLobbyService *this,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -20638,12 +20662,12 @@ bdLobbyService::handleLogonTimeProhibitedWarning
   local_434[2] = 0xffffffff;
   local_18 = __security_cookie ^ (ulonglong)auStack_458;
   local_434[0] = 0;
-  local_428 = param_1.m_ptr;
+  local_428 = message.m_ptr;
   memset(local_418,0,0x400);
   local_438 = 0x400;
-  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_434);
+  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(message.m_ptr)->_padding_,local_434);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_418,&local_438);
+    bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(message.m_ptr)->_padding_,local_418,&local_438);
     if (bVar4) {
       bVar4 = true;
       (**(code **)((longlong)*this->m_eventHandler + 0x240))
@@ -20653,18 +20677,18 @@ bdLobbyService::handleLogonTimeProhibitedWarning
   }
   bVar4 = false;
 LAB_143604ad6:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -20676,7 +20700,7 @@ LAB_143604ad6:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::handleDemonataPushMessage(bdLobbyService *this,bdDemonataPushMessage *param_1)
+bdLobbyService::handleDemonataPushMessage(bdLobbyService *this,bdDemonataPushMessage *parsedMessage)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -20691,14 +20715,14 @@ bdLobbyService::handleDemonataPushMessage(bdLobbyService *this,bdDemonataPushMes
   bdString local_res8;
   bdDemonataPushMessageHandler *pbVar10;
   
-  bdDemonataPushMessage::getSchema(param_1);
-  bdDemonataPushMessage::getSender(param_1);
+  bdDemonataPushMessage::getSchema(parsedMessage);
+  bdDemonataPushMessage::getSender(parsedMessage);
   bdLogMessage(BD_LOG_INFO,"info/","lobby service",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
                ,"bdLobbyService::handleDemonataPushMessage",0xfd4,
                "Received Push Message from sender [%s] of schema [%s]");
   pbVar8 = (bdDemonataPushMessageHandler *)0x0;
-  pcVar5 = bdDemonataPushMessage::getSender(param_1);
+  pcVar5 = bdDemonataPushMessage::getSender(parsedMessage);
   bdString::bdString(&local_res8,pcVar5);
   uVar9 = 0;
   if ((this->m_demonataPushHandlers).m_size != 0) {
@@ -20745,14 +20769,14 @@ bdLobbyService::handleDemonataPushMessage(bdLobbyService *this,bdDemonataPushMes
 LAB_143603972:
   bdString::~bdString(&local_res8);
   if (bVar3) {
-    (**(code **)((longlong)*pbVar8 + 8))(pbVar8,param_1);
+    (**(code **)((longlong)*pbVar8 + 8))(pbVar8,parsedMessage);
     bVar3 = true;
   }
   else {
-    pcVar5 = bdDemonataPushMessage::getContentType(param_1);
+    pcVar5 = bdDemonataPushMessage::getContentType(parsedMessage);
     iVar4 = _stricmp(pcVar5,"application/json");
     if (iVar4 == 0) {
-      bdDemonataPushMessage::getBodyRaw(param_1);
+      bdDemonataPushMessage::getBodyRaw(parsedMessage);
       bdLogMessage(BD_LOG_INFO,"info/","lobby service",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbyservice.cpp"
                    ,"bdLobbyService::handleDemonataPushMessage",0xfde,
@@ -20774,10 +20798,10 @@ LAB_143603972:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLobbyService::setTasksAreThrottled(bdLobbyService *this,bool param_1)
+void __thiscall bdLobbyService::setTasksAreThrottled(bdLobbyService *this,bool areThrottled)
 
 {
-  this->m_markTasksThrottled = param_1;
+  this->m_markTasksThrottled = areThrottled;
   updateConnectionThrottleParams(this);
   return;
 }
@@ -20787,17 +20811,17 @@ void __thiscall bdLobbyService::setTasksAreThrottled(bdLobbyService *this,bool p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdLobbyService::setUploadThrottle(bdLobbyService *this,bool param_1)
+void __thiscall bdLobbyService::setUploadThrottle(bdLobbyService *this,bool isEnabled)
 
 {
   bdLobbyConnection *this_00;
   bdTokenBucket *this_01;
   
-  this->m_uploadThrottled = param_1;
+  this->m_uploadThrottled = isEnabled;
   this_00 = (this->m_lobbyConnection).m_ptr;
   if (this_00 != (bdLobbyConnection *)0x0) {
     this_01 = bdLobbyConnection::getThrottleBucket(this_00);
-    bdTokenBucket::setTokensRestricted(this_01,param_1);
+    bdTokenBucket::setTokensRestricted(this_01,isEnabled);
     return;
   }
   return;
@@ -20811,7 +20835,7 @@ void __thiscall bdLobbyService::setUploadThrottle(bdLobbyService *this,bool para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl bdLobbyErrorCodeToString(bdLobbyErrorCode param_1)
+char * __cdecl bdLobbyErrorCodeToString(bdLobbyErrorCode code)
 
 {
   bool bVar1;
@@ -21854,7 +21878,7 @@ char * __cdecl bdLobbyErrorCodeToString(bdLobbyErrorCode param_1)
     if (0x2e8 < (uint)uVar2) {
       return pcVar3;
     }
-    if (local_bc8[uVar2] == param_1) {
+    if (local_bc8[uVar2] == code) {
       pcVar3 = local_2318[uVar2];
       bVar1 = true;
     }
@@ -21869,21 +21893,21 @@ char * __cdecl bdLobbyErrorCodeToString(bdLobbyErrorCode param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdLobbyService::setUploadThrottleRate(bdLobbyService *this,uint param_1,uint param_2)
+bdLobbyService::setUploadThrottleRate(bdLobbyService *this,uint bytesPerSecond,uint bucketSizeBytes)
 
 {
   uint uVar1;
   
-  if (param_1 < 2000) {
+  if (bytesPerSecond < 2000) {
     uVar1 = 1;
   }
   else {
-    uVar1 = param_1 / 1000;
+    uVar1 = bytesPerSecond / 1000;
   }
   this->m_uploadThrottleBytesPerMs = uVar1;
   uVar1 = 600;
-  if (600 < param_2) {
-    uVar1 = param_2;
+  if (600 < bucketSizeBytes) {
+    uVar1 = bucketSizeBytes;
   }
   this->m_uploadThrottleBucketSize = uVar1;
   updateConnectionThrottleParams(this);
@@ -21945,13 +21969,14 @@ char * __thiscall bdLobbyService::getABTestingToken(bdLobbyService *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdLobbyService::setABTestingTokenAndExpiry(bdLobbyService *this,char *param_1,ulong64 param_2)
+bdLobbyService::setABTestingTokenAndExpiry
+          (bdLobbyService *this,char *abTestingToken,ulong64 abTestingTokenExpiresInSeconds)
 
 {
   ulong64 uVar1;
   
-  this->m_abTestingTokenExpiresInSeconds = param_2;
-  uVar1 = bdStrlcpy(this->m_abTestingToken,param_1,0x1000);
+  this->m_abTestingTokenExpiresInSeconds = abTestingTokenExpiresInSeconds;
+  uVar1 = bdStrlcpy(this->m_abTestingToken,abTestingToken,0x1000);
   return uVar1 < 0x1000;
 }
 
@@ -21967,31 +21992,31 @@ bdAchievementsUpdatedPushMessage::_vbase_destructor_(bdAchievementsUpdatedPushMe
   longlong lVar2;
   longlong lVar3;
   longlong lVar4;
-  bdAchievementState *pbVar5;
+  bdAchievementState *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  ulonglong uVar6;
-  undefined8 uVar7;
+  ulonglong uVar5;
+  undefined8 uVar6;
   
-  uVar7 = 0xfffffffffffffffe;
+  uVar6 = 0xfffffffffffffffe;
   this_00 = &this->m_states;
   uVar1 = (this->m_states).m_size;
-  pbVar5 = this_00->m_data;
+  p = this_00->m_data;
   if (uVar1 != 0) {
     lVar4 = 0;
     lVar3 = 0;
-    uVar6 = (ulonglong)uVar1;
+    uVar5 = (ulonglong)uVar1;
     do {
-      lVar2 = (longlong)*(int *)(*(longlong *)((pbVar5->m_name).m_buffer + lVar4 + -0x10) + 4);
-      (*(code *)**(undefined8 **)((pbVar5->m_name).m_buffer + lVar2 + lVar4 + -0x10))
-                ((pbVar5->m_name).m_buffer + lVar2 + lVar3 + -0x10,0,in_R8,in_R9,uVar7);
+      lVar2 = (longlong)*(int *)(*(longlong *)((p->m_name).m_buffer + lVar4 + -0x10) + 4);
+      (*(code *)**(undefined8 **)((p->m_name).m_buffer + lVar2 + lVar4 + -0x10))
+                ((p->m_name).m_buffer + lVar2 + lVar3 + -0x10,0,in_R8,in_R9,uVar6);
       lVar3 = lVar3 + 0x228;
       lVar4 = lVar4 + 0x228;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
-    pbVar5 = this_00->m_data;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
+    p = this_00->m_data;
   }
-  bdMemory::deallocate(pbVar5);
+  bdMemory::deallocate(p);
   this_00->m_data = (bdAchievementState *)0x0;
   (this->m_states).m_capacity = 0;
   (this->m_states).m_size = 0;

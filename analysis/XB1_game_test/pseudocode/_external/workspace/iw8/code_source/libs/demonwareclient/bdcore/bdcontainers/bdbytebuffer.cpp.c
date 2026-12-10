@@ -5,16 +5,16 @@
 void __thiscall bdByteBuffer::~bdByteBuffer(bdByteBuffer *this)
 
 {
-  bool bVar1;
+  bool expr;
   
   this->_padding_ = (longlong)&_vftable_;
   if ((this->m_data == (uchar *)0x0) || (this->m_allocatedData != false)) {
-    bVar1 = true;
+    expr = true;
   }
   else {
-    bVar1 = false;
+    expr = false;
   }
-  bdHandleAssert(bVar1,"m_data == BD_NULL || m_allocatedData",
+  bdHandleAssert(expr,"m_data == BD_NULL || m_allocatedData",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                  ,"bdByteBuffer::~bdByteBuffer",0x10,
                  "Potential deallocation error with derived class");
@@ -65,19 +65,19 @@ void __thiscall bdByteBuffer::allocateBuffer(bdByteBuffer *this)
 
 // 14358FFE0  write  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:49)
 
-bool __thiscall bdByteBuffer::write(bdByteBuffer *this,void *param_1,uint param_2)
+bool __thiscall bdByteBuffer::write(bdByteBuffer *this,void *data,uint size)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint destSize;
   uint local_res8 [2];
   
   if (this->m_data == (uchar *)0x0) {
-    this->m_size = this->m_size + param_2;
+    this->m_size = this->m_size + size;
     return true;
   }
-  uVar2 = ((int)this->m_data - *(int *)&this->m_writePtr) + this->m_size;
-  if (uVar2 < param_2) {
+  destSize = ((int)this->m_data - *(int *)&this->m_writePtr) + this->m_size;
+  if (destSize < size) {
     bdHandleAssert(false,"false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::write",0x44,
@@ -87,7 +87,7 @@ bool __thiscall bdByteBuffer::write(bdByteBuffer *this,void *param_1,uint param_
                  ,"bdByteBuffer::write",0x47,"Could not write data to buffer. Insufficient space.");
   }
   else {
-    bVar1 = bdBytePacker::appendBuffer(this->m_writePtr,uVar2,0,local_res8,param_1,param_2);
+    bVar1 = bdBytePacker::appendBuffer(this->m_writePtr,destSize,0,local_res8,data,size);
     if (bVar1) {
       this->m_writePtr = this->m_writePtr + local_res8[0];
       return true;
@@ -100,19 +100,19 @@ bool __thiscall bdByteBuffer::write(bdByteBuffer *this,void *param_1,uint param_
 // 143590120  writeArrayStart  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:77)
 
 bool __thiscall
-bdByteBuffer::writeArrayStart(bdByteBuffer *this,uchar param_1,uint param_2,uint param_3)
+bdByteBuffer::writeArrayStart(bdByteBuffer *this,uchar type,uint numElements,uint elementSize)
 
 {
   bool bVar1;
   char local_res10 [8];
   
-  local_res10[0] = param_1 + 'd';
+  local_res10[0] = type + 'd';
   this->m_typeCheckedCopy = this->m_typeChecked;
   this->m_typeChecked = false;
   bVar1 = write(this,local_res10,1);
   this->m_typeChecked = true;
   if (bVar1) {
-    bVar1 = writeUInt32(this,param_2 * param_3);
+    bVar1 = writeUInt32(this,numElements * elementSize);
     if (bVar1) {
       bVar1 = true;
       goto LAB_143590183;
@@ -122,7 +122,7 @@ bdByteBuffer::writeArrayStart(bdByteBuffer *this,uchar param_1,uint param_2,uint
 LAB_143590183:
   this->m_typeChecked = false;
   if (bVar1) {
-    bVar1 = writeUInt32(this,param_2);
+    bVar1 = writeUInt32(this,numElements);
     if (bVar1) {
       return true;
     }
@@ -143,7 +143,8 @@ void __thiscall bdByteBuffer::writeArrayEnd(bdByteBuffer *this)
 
 // 14358E780  readArrayStart  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:99)
 
-bool __thiscall bdByteBuffer::readArrayStart(bdByteBuffer *this,uchar param_1,uint *param_2)
+bool __thiscall
+bdByteBuffer::readArrayStart(bdByteBuffer *this,uchar expectedType,uint *numElements)
 
 {
   bool bVar1;
@@ -154,7 +155,7 @@ bool __thiscall bdByteBuffer::readArrayStart(bdByteBuffer *this,uchar param_1,ui
   this->m_typeChecked = false;
   bVar1 = readUByte8(this,local_res8);
   if (bVar1) {
-    if (local_res8[0] - 100 != (uint)param_1) {
+    if (local_res8[0] - 100 != (uint)expectedType) {
       bdLogMessage(BD_LOG_ERROR,"err/","err",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::readArrayStart",0x75,
@@ -166,7 +167,7 @@ bool __thiscall bdByteBuffer::readArrayStart(bdByteBuffer *this,uchar param_1,ui
     if (bVar1) {
       bVar1 = readUInt32(this,(uint *)local_res8);
       if (bVar1) {
-        bVar1 = readUInt32(this,param_2);
+        bVar1 = readUInt32(this,numElements);
         if (bVar1) {
           return true;
         }
@@ -177,7 +178,7 @@ bool __thiscall bdByteBuffer::readArrayStart(bdByteBuffer *this,uchar param_1,ui
     bdLogMessage(BD_LOG_WARNING,"warn/","warn",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                  ,"bdByteBuffer::readArrayStart",0x6e,"readArrayStart: No array %d\n");
-    *param_2 = 0;
+    *numElements = 0;
   }
   return false;
 }
@@ -195,7 +196,7 @@ void __thiscall bdByteBuffer::readArrayEnd(bdByteBuffer *this)
 
 // 143590290  writeBool  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:139)
 
-bool __thiscall bdByteBuffer::writeBool(bdByteBuffer *this,bool param_1)
+bool __thiscall bdByteBuffer::writeBool(bdByteBuffer *this,bool b)
 
 {
   bool bVar1;
@@ -205,7 +206,7 @@ bool __thiscall bdByteBuffer::writeBool(bdByteBuffer *this,bool param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res8,1), !bVar1)) {
     return false;
   }
-  local_res8[0] = param_1;
+  local_res8[0] = b;
   bVar1 = write(this,local_res8,1);
   if (!bVar1) {
     return false;
@@ -216,7 +217,7 @@ bool __thiscall bdByteBuffer::writeBool(bdByteBuffer *this,bool param_1)
 
 // 143590790  writeNChar8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:147)
 
-bool __thiscall bdByteBuffer::writeNChar8(bdByteBuffer *this,char param_1)
+bool __thiscall bdByteBuffer::writeNChar8(bdByteBuffer *this,char c)
 
 {
   bool bVar1;
@@ -226,7 +227,7 @@ bool __thiscall bdByteBuffer::writeNChar8(bdByteBuffer *this,char param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res8,1), !bVar1)) {
     return false;
   }
-  local_res8[0] = param_1;
+  local_res8[0] = c;
   bVar1 = write(this,local_res8,1);
   if (!bVar1) {
     return false;
@@ -237,7 +238,7 @@ bool __thiscall bdByteBuffer::writeNChar8(bdByteBuffer *this,char param_1)
 
 // 143590310  writeByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:155)
 
-bool __thiscall bdByteBuffer::writeByte8(bdByteBuffer *this,schar param_1)
+bool __thiscall bdByteBuffer::writeByte8(bdByteBuffer *this,schar b)
 
 {
   bool bVar1;
@@ -247,7 +248,7 @@ bool __thiscall bdByteBuffer::writeByte8(bdByteBuffer *this,schar param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res8,1), !bVar1)) {
     return false;
   }
-  local_res8[0] = param_1;
+  local_res8[0] = b;
   bVar1 = write(this,local_res8,1);
   if (!bVar1) {
     return false;
@@ -258,7 +259,7 @@ bool __thiscall bdByteBuffer::writeByte8(bdByteBuffer *this,schar param_1)
 
 // 143590C00  writeUByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:163)
 
-bool __thiscall bdByteBuffer::writeUByte8(bdByteBuffer *this,uchar param_1)
+bool __thiscall bdByteBuffer::writeUByte8(bdByteBuffer *this,uchar b)
 
 {
   bool bVar1;
@@ -268,7 +269,7 @@ bool __thiscall bdByteBuffer::writeUByte8(bdByteBuffer *this,uchar param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res8,1), !bVar1)) {
     return false;
   }
-  local_res8[0] = param_1;
+  local_res8[0] = b;
   bVar1 = write(this,local_res8,1);
   if (!bVar1) {
     return false;
@@ -279,7 +280,7 @@ bool __thiscall bdByteBuffer::writeUByte8(bdByteBuffer *this,uchar param_1)
 
 // 143590530  writeInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:171)
 
-bool __thiscall bdByteBuffer::writeInt16(bdByteBuffer *this,short param_1)
+bool __thiscall bdByteBuffer::writeInt16(bdByteBuffer *this,short i)
 
 {
   bool bVar1;
@@ -289,7 +290,7 @@ bool __thiscall bdByteBuffer::writeInt16(bdByteBuffer *this,short param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res8,1), !bVar1)) {
     return false;
   }
-  local_res8[0] = param_1;
+  local_res8[0] = i;
   bVar1 = write(this,local_res8,2);
   if (!bVar1) {
     return false;
@@ -300,7 +301,7 @@ bool __thiscall bdByteBuffer::writeInt16(bdByteBuffer *this,short param_1)
 
 // 143590C80  writeUInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:179)
 
-bool __thiscall bdByteBuffer::writeUInt16(bdByteBuffer *this,ushort param_1)
+bool __thiscall bdByteBuffer::writeUInt16(bdByteBuffer *this,ushort u)
 
 {
   bool bVar1;
@@ -310,7 +311,7 @@ bool __thiscall bdByteBuffer::writeUInt16(bdByteBuffer *this,ushort param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res8,1), !bVar1)) {
     return false;
   }
-  local_res8[0] = param_1;
+  local_res8[0] = u;
   bVar1 = write(this,local_res8,2);
   if (!bVar1) {
     return false;
@@ -321,13 +322,13 @@ bool __thiscall bdByteBuffer::writeUInt16(bdByteBuffer *this,ushort param_1)
 
 // 1435905B0  writeInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:187)
 
-bool __thiscall bdByteBuffer::writeInt32(bdByteBuffer *this,int param_1)
+bool __thiscall bdByteBuffer::writeInt32(bdByteBuffer *this,int i)
 
 {
   bool bVar1;
   int local_res10 [6];
   
-  if (param_1 == 0x7fffffff) {
+  if (i == 0x7fffffff) {
     bVar1 = writeNAN(this);
     return bVar1;
   }
@@ -335,7 +336,7 @@ bool __thiscall bdByteBuffer::writeInt32(bdByteBuffer *this,int param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res10,1), !bVar1)) {
     return false;
   }
-  local_res10[0] = param_1;
+  local_res10[0] = i;
   bVar1 = write(this,local_res10,4);
   if (!bVar1) {
     return false;
@@ -346,13 +347,13 @@ bool __thiscall bdByteBuffer::writeInt32(bdByteBuffer *this,int param_1)
 
 // 143590D00  writeUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:202)
 
-bool __thiscall bdByteBuffer::writeUInt32(bdByteBuffer *this,uint param_1)
+bool __thiscall bdByteBuffer::writeUInt32(bdByteBuffer *this,uint u)
 
 {
   bool bVar1;
   uint local_res10 [6];
   
-  if (param_1 == 0xffffffff) {
+  if (u == 0xffffffff) {
     bVar1 = writeNAN(this);
     return bVar1;
   }
@@ -360,7 +361,7 @@ bool __thiscall bdByteBuffer::writeUInt32(bdByteBuffer *this,uint param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res10,1), !bVar1)) {
     return false;
   }
-  local_res10[0] = param_1;
+  local_res10[0] = u;
   bVar1 = write(this,local_res10,4);
   if (!bVar1) {
     return false;
@@ -413,13 +414,13 @@ bool __thiscall bdByteBuffer::writeNoType(bdByteBuffer *this)
 
 // 143590650  writeInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:245)
 
-bool __thiscall bdByteBuffer::writeInt64(bdByteBuffer *this,long64 param_1)
+bool __thiscall bdByteBuffer::writeInt64(bdByteBuffer *this,long64 i)
 
 {
   bool bVar1;
   long64 local_res10 [3];
   
-  if (param_1 == 0x7fffffffffffffff) {
+  if (i == 0x7fffffffffffffff) {
     bVar1 = writeNAN(this);
     return bVar1;
   }
@@ -427,7 +428,7 @@ bool __thiscall bdByteBuffer::writeInt64(bdByteBuffer *this,long64 param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res10,1), !bVar1)) {
     return false;
   }
-  local_res10[0] = param_1;
+  local_res10[0] = i;
   bVar1 = write(this,local_res10,8);
   if (!bVar1) {
     return false;
@@ -438,13 +439,13 @@ bool __thiscall bdByteBuffer::writeInt64(bdByteBuffer *this,long64 param_1)
 
 // 143590DA0  writeUInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:260)
 
-bool __thiscall bdByteBuffer::writeUInt64(bdByteBuffer *this,ulong64 param_1)
+bool __thiscall bdByteBuffer::writeUInt64(bdByteBuffer *this,ulong64 u)
 
 {
   bool bVar1;
   ulong64 local_res10 [3];
   
-  if (param_1 == 0xffffffffffffffff) {
+  if (u == 0xffffffffffffffff) {
     bVar1 = writeNAN(this);
     return bVar1;
   }
@@ -452,7 +453,7 @@ bool __thiscall bdByteBuffer::writeUInt64(bdByteBuffer *this,ulong64 param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res10,1), !bVar1)) {
     return false;
   }
-  local_res10[0] = param_1;
+  local_res10[0] = u;
   bVar1 = write(this,local_res10,8);
   if (!bVar1) {
     return false;
@@ -463,13 +464,13 @@ bool __thiscall bdByteBuffer::writeUInt64(bdByteBuffer *this,ulong64 param_1)
 
 // 1435903D0  writeFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:275)
 
-bool __thiscall bdByteBuffer::writeFloat32(bdByteBuffer *this,float param_1)
+bool __thiscall bdByteBuffer::writeFloat32(bdByteBuffer *this,float f)
 
 {
   bool bVar1;
   float local_res10 [6];
   
-  if (param_1 == 2.1474836e+09) {
+  if (f == 2.1474836e+09) {
     bVar1 = writeNAN(this);
     return bVar1;
   }
@@ -477,7 +478,7 @@ bool __thiscall bdByteBuffer::writeFloat32(bdByteBuffer *this,float param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res10,1), !bVar1)) {
     return false;
   }
-  local_res10[0] = param_1;
+  local_res10[0] = f;
   bVar1 = write(this,local_res10,4);
   if (!bVar1) {
     return false;
@@ -488,13 +489,13 @@ bool __thiscall bdByteBuffer::writeFloat32(bdByteBuffer *this,float param_1)
 
 // 143590480  writeFloat64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:290)
 
-bool __thiscall bdByteBuffer::writeFloat64(bdByteBuffer *this,double param_1)
+bool __thiscall bdByteBuffer::writeFloat64(bdByteBuffer *this,double f)
 
 {
   bool bVar1;
   double local_res10 [3];
   
-  if (param_1 == 9.223372036854776e+18) {
+  if (f == 9.223372036854776e+18) {
     bVar1 = writeNAN(this);
     return bVar1;
   }
@@ -502,7 +503,7 @@ bool __thiscall bdByteBuffer::writeFloat64(bdByteBuffer *this,double param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res10,1), !bVar1)) {
     return false;
   }
-  local_res10[0] = param_1;
+  local_res10[0] = f;
   bVar1 = write(this,local_res10,8);
   if (!bVar1) {
     return false;
@@ -513,16 +514,16 @@ bool __thiscall bdByteBuffer::writeFloat64(bdByteBuffer *this,double param_1)
 
 // 143590A20  writeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:306)
 
-bool __thiscall bdByteBuffer::writeString(bdByteBuffer *this,char *param_1,ulong64 param_2)
+bool __thiscall bdByteBuffer::writeString(bdByteBuffer *this,char *s,ulong64 maxLen)
 
 {
   bool bVar1;
   bool bVar2;
   void *pvVar3;
-  uint uVar4;
+  uint size;
   undefined1 local_res10 [8];
   
-  if (param_1 == (char *)0x0) {
+  if (s == (char *)0x0) {
     bVar2 = writeNAN(this);
     return bVar2;
   }
@@ -531,9 +532,9 @@ bool __thiscall bdByteBuffer::writeString(bdByteBuffer *this,char *param_1,ulong
   if (this->m_typeChecked != false) {
     bVar2 = write(this,local_res10,1);
   }
-  pvVar3 = memchr(param_1,0,param_2);
-  if ((pvVar3 == (void *)0x0) || (param_2 <= (ulonglong)((longlong)pvVar3 - (longlong)param_1))) {
-    uVar4 = (int)param_2 - 1;
+  pvVar3 = memchr(s,0,maxLen);
+  if ((pvVar3 == (void *)0x0) || (maxLen <= (ulonglong)((longlong)pvVar3 - (longlong)s))) {
+    size = (int)maxLen - 1;
     bVar1 = true;
     bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
@@ -541,11 +542,11 @@ bool __thiscall bdByteBuffer::writeString(bdByteBuffer *this,char *param_1,ulong
                  "String was not null terminated. Data will be truncated.");
   }
   else {
-    uVar4 = (int)((longlong)pvVar3 - (longlong)param_1) + 1;
+    size = (int)((longlong)pvVar3 - (longlong)s) + 1;
     bVar1 = false;
   }
   if (bVar2 != false) {
-    bVar2 = write(this,param_1,uVar4);
+    bVar2 = write(this,s,size);
     if (bVar2) {
       bVar2 = true;
       goto LAB_143590af8;
@@ -569,7 +570,7 @@ LAB_143590af8:
 
 // 1435908A0  writeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:350)
 
-bool __thiscall bdByteBuffer::writeString(bdByteBuffer *this,bdString *param_1)
+bool __thiscall bdByteBuffer::writeString(bdByteBuffer *this,bdString *s)
 
 {
   ulonglong _MaxCount;
@@ -578,13 +579,13 @@ bool __thiscall bdByteBuffer::writeString(bdByteBuffer *this,bdString *param_1)
   ulong64 uVar3;
   char *_Buf;
   void *pvVar4;
-  uint uVar5;
+  uint size;
   undefined1 local_res18 [8];
   undefined1 local_res20 [8];
   
-  uVar3 = bdString::getLength(param_1);
+  uVar3 = bdString::getLength(s);
   _MaxCount = uVar3 + 1;
-  _Buf = bdString::getBuffer(param_1);
+  _Buf = bdString::getBuffer(s);
   if (_Buf == (char *)0x0) {
     bVar2 = writeNAN(this);
     return bVar2;
@@ -596,7 +597,7 @@ bool __thiscall bdByteBuffer::writeString(bdByteBuffer *this,bdString *param_1)
   }
   pvVar4 = memchr(_Buf,0,_MaxCount);
   if ((pvVar4 == (void *)0x0) || (_MaxCount <= (ulonglong)((longlong)pvVar4 - (longlong)_Buf))) {
-    uVar5 = (int)_MaxCount - 1;
+    size = (int)_MaxCount - 1;
     bVar1 = true;
     bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
@@ -604,11 +605,11 @@ bool __thiscall bdByteBuffer::writeString(bdByteBuffer *this,bdString *param_1)
                  "String was not null terminated. Data will be truncated.");
   }
   else {
-    uVar5 = (int)((longlong)pvVar4 - (longlong)_Buf) + 1;
+    size = (int)((longlong)pvVar4 - (longlong)_Buf) + 1;
     bVar1 = false;
   }
   if (bVar2 != false) {
-    bVar2 = write(this,_Buf,uVar5);
+    bVar2 = write(this,_Buf,size);
     if (bVar2) {
       bVar2 = true;
       goto LAB_143590992;
@@ -632,7 +633,7 @@ LAB_143590992:
 
 // 1435901F0  writeBlob  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:356)
 
-bool __thiscall bdByteBuffer::writeBlob(bdByteBuffer *this,void *param_1,uint param_2)
+bool __thiscall bdByteBuffer::writeBlob(bdByteBuffer *this,void *blob,uint length)
 
 {
   bool bVar1;
@@ -642,8 +643,8 @@ bool __thiscall bdByteBuffer::writeBlob(bdByteBuffer *this,void *param_1,uint pa
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res8,1), !bVar1)) {
     return false;
   }
-  bVar1 = writeUInt32(this,param_2);
-  if ((bVar1) && (bVar1 = write(this,param_1,param_2), bVar1)) {
+  bVar1 = writeUInt32(this,length);
+  if ((bVar1) && (bVar1 = write(this,blob,length), bVar1)) {
     return true;
   }
   return false;
@@ -652,7 +653,7 @@ bool __thiscall bdByteBuffer::writeBlob(bdByteBuffer *this,void *param_1,uint pa
 
 // 143590B90  writeStructStart  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:365)
 
-bool __thiscall bdByteBuffer::writeStructStart(bdByteBuffer *this,uint param_1)
+bool __thiscall bdByteBuffer::writeStructStart(bdByteBuffer *this,uint dataLen)
 
 {
   bool bVar1;
@@ -662,7 +663,7 @@ bool __thiscall bdByteBuffer::writeStructStart(bdByteBuffer *this,uint param_1)
   if ((this->m_typeChecked != false) && (bVar1 = write(this,local_res8,1), !bVar1)) {
     return false;
   }
-  bVar1 = writeUInt32(this,param_1);
+  bVar1 = writeUInt32(this,dataLen);
   if (!bVar1) {
     return false;
   }
@@ -681,17 +682,17 @@ bool __thiscall bdByteBuffer::writeStructEnd(bdByteBuffer *this)
 
 // 14358E400  read  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:378)
 
-bool __thiscall bdByteBuffer::read(bdByteBuffer *this,void *param_1,uint param_2)
+bool __thiscall bdByteBuffer::read(bdByteBuffer *this,void *data,uint size)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   uint local_res18 [4];
   
-  uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-  if (param_2 <= uVar2) {
-    bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res18,param_1,param_2);
-    this->m_readPtr = this->m_readPtr + param_2;
+  srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+  if (size <= srcSize) {
+    bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res18,data,size);
+    this->m_readPtr = this->m_readPtr + size;
     return bVar1;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
@@ -704,33 +705,33 @@ bool __thiscall bdByteBuffer::read(bdByteBuffer *this,void *param_1,uint param_2
 
 // 14358EAE0  readBool  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:395)
 
-bool __thiscall bdByteBuffer::readBool(bdByteBuffer *this,bool *param_1)
+bool __thiscall bdByteBuffer::readBool(bdByteBuffer *this,bool *b)
 
 {
   bool bVar1;
   bool bVar2;
-  uint uVar3;
+  uint srcSize;
   char local_res18 [8];
   uint local_res20 [2];
   
   bVar1 = readDataType(this,BD_BB_BOOL_TYPE);
   bVar2 = false;
   if (bVar1) {
-    uVar3 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
     bVar2 = false;
     local_res18[0] = '\0';
-    if (uVar3 == 0) {
+    if (srcSize == 0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar2 = bdBytePacker::removeBuffer(this->m_readPtr,uVar3,0,local_res20,local_res18,1);
+      bVar2 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res20,local_res18,1);
       this->m_readPtr = this->m_readPtr + 1;
     }
     if (bVar2 != false) {
-      *param_1 = local_res18[0] != '\0';
+      *b = local_res18[0] != '\0';
     }
   }
   return bVar2;
@@ -739,28 +740,28 @@ bool __thiscall bdByteBuffer::readBool(bdByteBuffer *this,bool *param_1)
 
 // 14358F7F0  readNChar8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:421)
 
-bool __thiscall bdByteBuffer::readNChar8(bdByteBuffer *this,char *param_1)
+bool __thiscall bdByteBuffer::readNChar8(bdByteBuffer *this,char *c)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   char local_res18 [8];
   uint local_res20 [2];
   
   bVar1 = readDataType(this,BD_BB_SIGNED_CHAR8_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 == 0) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize == 0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res20,local_res18,1);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res20,local_res18,1);
       this->m_readPtr = this->m_readPtr + 1;
       if (bVar1) {
-        *param_1 = local_res18[0];
+        *c = local_res18[0];
         return true;
       }
     }
@@ -771,28 +772,28 @@ bool __thiscall bdByteBuffer::readNChar8(bdByteBuffer *this,char *param_1)
 
 // 14358EBE0  readByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:429)
 
-bool __thiscall bdByteBuffer::readByte8(bdByteBuffer *this,schar *param_1)
+bool __thiscall bdByteBuffer::readByte8(bdByteBuffer *this,schar *b)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   schar local_res18 [8];
   uint local_res20 [2];
   
   bVar1 = readDataType(this,BD_BB_SIGNED_CHAR8_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 == 0) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize == 0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res20,local_res18,1);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res20,local_res18,1);
       this->m_readPtr = this->m_readPtr + 1;
       if (bVar1) {
-        *param_1 = local_res18[0];
+        *b = local_res18[0];
         return true;
       }
     }
@@ -803,28 +804,28 @@ bool __thiscall bdByteBuffer::readByte8(bdByteBuffer *this,schar *param_1)
 
 // 14358FBC0  readUByte8  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:436)
 
-bool __thiscall bdByteBuffer::readUByte8(bdByteBuffer *this,uchar *param_1)
+bool __thiscall bdByteBuffer::readUByte8(bdByteBuffer *this,uchar *b)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   uchar local_res18 [8];
   uint local_res20 [2];
   
   bVar1 = readDataType(this,BD_BB_UNSIGNED_CHAR8_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 == 0) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize == 0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res20,local_res18,1);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res20,local_res18,1);
       this->m_readPtr = this->m_readPtr + 1;
       if (bVar1) {
-        *param_1 = local_res18[0];
+        *b = local_res18[0];
         return true;
       }
     }
@@ -835,28 +836,28 @@ bool __thiscall bdByteBuffer::readUByte8(bdByteBuffer *this,uchar *param_1)
 
 // 14358F4A0  readInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:443)
 
-bool __thiscall bdByteBuffer::readInt16(bdByteBuffer *this,short *param_1)
+bool __thiscall bdByteBuffer::readInt16(bdByteBuffer *this,short *i)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   short local_res18 [4];
   uint local_res20 [2];
   
   bVar1 = readDataType(this,BD_BB_SIGNED_INTEGER16_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 < 2) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize < 2) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res20,local_res18,2);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res20,local_res18,2);
       this->m_readPtr = this->m_readPtr + 2;
       if (bVar1) {
-        *param_1 = local_res18[0];
+        *i = local_res18[0];
         return true;
       }
     }
@@ -867,28 +868,28 @@ bool __thiscall bdByteBuffer::readInt16(bdByteBuffer *this,short *param_1)
 
 // 14358FCB0  readUInt16  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:451)
 
-bool __thiscall bdByteBuffer::readUInt16(bdByteBuffer *this,ushort *param_1)
+bool __thiscall bdByteBuffer::readUInt16(bdByteBuffer *this,ushort *u)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   ushort local_res18 [4];
   uint local_res20 [2];
   
   bVar1 = readDataType(this,BD_BB_UNSIGNED_INTEGER16_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 < 2) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize < 2) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res20,local_res18,2);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res20,local_res18,2);
       this->m_readPtr = this->m_readPtr + 2;
       if (bVar1) {
-        *param_1 = local_res18[0];
+        *u = local_res18[0];
         return true;
       }
     }
@@ -899,28 +900,28 @@ bool __thiscall bdByteBuffer::readUInt16(bdByteBuffer *this,ushort *param_1)
 
 // 14358F590  readInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:459)
 
-bool __thiscall bdByteBuffer::readInt32(bdByteBuffer *this,int *param_1)
+bool __thiscall bdByteBuffer::readInt32(bdByteBuffer *this,int *i)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   int local_res18 [2];
   uint local_res20 [2];
   
   bVar1 = readDataType(this,BD_BB_SIGNED_INTEGER32_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 < 4) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize < 4) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res20,local_res18,4);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res20,local_res18,4);
       this->m_readPtr = this->m_readPtr + 4;
       if (bVar1) {
-        *param_1 = local_res18[0];
+        *i = local_res18[0];
         return true;
       }
     }
@@ -931,28 +932,28 @@ bool __thiscall bdByteBuffer::readInt32(bdByteBuffer *this,int *param_1)
 
 // 14358FDA0  readUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:466)
 
-bool __thiscall bdByteBuffer::readUInt32(bdByteBuffer *this,uint *param_1)
+bool __thiscall bdByteBuffer::readUInt32(bdByteBuffer *this,uint *u)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   uint local_res18 [2];
   uint local_res20 [2];
   
   bVar1 = readDataType(this,BD_BB_UNSIGNED_INTEGER32_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 < 4) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize < 4) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res20,local_res18,4);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res20,local_res18,4);
       this->m_readPtr = this->m_readPtr + 4;
       if (bVar1) {
-        *param_1 = local_res18[0];
+        *u = local_res18[0];
         return true;
       }
     }
@@ -963,28 +964,28 @@ bool __thiscall bdByteBuffer::readUInt32(bdByteBuffer *this,uint *param_1)
 
 // 14358F680  readInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:473)
 
-bool __thiscall bdByteBuffer::readInt64(bdByteBuffer *this,long64 *param_1)
+bool __thiscall bdByteBuffer::readInt64(bdByteBuffer *this,long64 *i)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   uint local_res18 [2];
   long64 local_res20;
   
   bVar1 = readDataType(this,BD_BB_SIGNED_INTEGER64_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 < 8) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize < 8) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res18,&local_res20,8);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res18,&local_res20,8);
       this->m_readPtr = this->m_readPtr + 8;
       if (bVar1) {
-        *param_1 = local_res20;
+        *i = local_res20;
         return true;
       }
     }
@@ -995,28 +996,28 @@ bool __thiscall bdByteBuffer::readInt64(bdByteBuffer *this,long64 *param_1)
 
 // 14358FE90  readUInt64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:480)
 
-bool __thiscall bdByteBuffer::readUInt64(bdByteBuffer *this,ulong64 *param_1)
+bool __thiscall bdByteBuffer::readUInt64(bdByteBuffer *this,ulong64 *u)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   uint local_res18 [2];
   ulong64 local_res20;
   
   bVar1 = readDataType(this,BD_BB_UNSIGNED_INTEGER64_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 < 8) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize < 8) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res18,&local_res20,8);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res18,&local_res20,8);
       this->m_readPtr = this->m_readPtr + 8;
       if (bVar1) {
-        *param_1 = local_res20;
+        *u = local_res20;
         return true;
       }
     }
@@ -1027,28 +1028,28 @@ bool __thiscall bdByteBuffer::readUInt64(bdByteBuffer *this,ulong64 *param_1)
 
 // 14358F2C0  readFloat32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:487)
 
-bool __thiscall bdByteBuffer::readFloat32(bdByteBuffer *this,float *param_1)
+bool __thiscall bdByteBuffer::readFloat32(bdByteBuffer *this,float *f)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   float local_res18 [2];
   uint local_res20 [2];
   
   bVar1 = readDataType(this,BD_BB_FLOAT32_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 < 4) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize < 4) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res20,local_res18,4);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res20,local_res18,4);
       this->m_readPtr = this->m_readPtr + 4;
       if (bVar1) {
-        *param_1 = local_res18[0];
+        *f = local_res18[0];
         return true;
       }
     }
@@ -1059,28 +1060,28 @@ bool __thiscall bdByteBuffer::readFloat32(bdByteBuffer *this,float *param_1)
 
 // 14358F3B0  readFloat64  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:494)
 
-bool __thiscall bdByteBuffer::readFloat64(bdByteBuffer *this,double *param_1)
+bool __thiscall bdByteBuffer::readFloat64(bdByteBuffer *this,double *f)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   uint local_res18 [2];
   double local_res20;
   
   bVar1 = readDataType(this,BD_BB_FLOAT64_TYPE);
   if (bVar1) {
-    uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar2 < 8) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize < 8) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
     }
     else {
-      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res18,&local_res20,8);
+      bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res18,&local_res20,8);
       this->m_readPtr = this->m_readPtr + 8;
       if (bVar1) {
-        *param_1 = local_res20;
+        *f = local_res20;
         return true;
       }
     }
@@ -1091,20 +1092,20 @@ bool __thiscall bdByteBuffer::readFloat64(bdByteBuffer *this,double *param_1)
 
 // 14358E1D0  getStringLength  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:501)
 
-bool __thiscall bdByteBuffer::getStringLength(bdByteBuffer *this,uint *param_1)
+bool __thiscall bdByteBuffer::getStringLength(bdByteBuffer *this,uint *length)
 
 {
   uchar *puVar1;
   bool bVar2;
   bool bVar3;
+  uint srcSize;
   uint uVar4;
-  uint uVar5;
   char local_res8 [8];
   uint local_res18 [4];
   
   puVar1 = this->m_readPtr;
   bVar2 = readDataType(this,BD_BB_SIGNED_CHAR8_STRING_TYPE);
-  uVar5 = 0;
+  uVar4 = 0;
   do {
     local_res8[0] = '\0';
     if (bVar2 == false) {
@@ -1113,65 +1114,65 @@ LAB_14358e284:
 LAB_14358e286:
       this->m_readPtr = puVar1;
       if (bVar3 != false) {
-        *param_1 = uVar5;
+        *length = uVar4;
       }
       return bVar3;
     }
-    uVar4 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
-    if (uVar4 == 0) {
+    srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+    if (srcSize == 0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                    ,"bdByteBuffer::read",0x185,
                    "Could not read data from buffer. Insufficient data available.\n");
       goto LAB_14358e284;
     }
-    bVar2 = bdBytePacker::removeBuffer(this->m_readPtr,uVar4,0,local_res18,local_res8,1);
+    bVar2 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res18,local_res8,1);
     this->m_readPtr = this->m_readPtr + 1;
     if (!bVar2) goto LAB_14358e284;
     bVar2 = true;
     bVar3 = true;
     if (local_res8[0] == '\0') goto LAB_14358e286;
-    uVar5 = uVar5 + 1;
+    uVar4 = uVar4 + 1;
   } while( true );
 }
 
 
 // 14358F9E0  readString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:532)
 
-bool __thiscall bdByteBuffer::readString(bdByteBuffer *this,char *param_1,ulong64 param_2)
+bool __thiscall bdByteBuffer::readString(bdByteBuffer *this,char *s,ulong64 maxLen)
 
 {
   bool bVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  uint srcSize;
+  ulonglong uVar2;
   char local_res20 [8];
   uint local_38 [4];
   
   bVar1 = readDataType(this,BD_BB_SIGNED_CHAR8_STRING_TYPE);
-  if ((bVar1) && (param_1 != (char *)0x0)) {
-    uVar3 = 0;
+  if ((bVar1) && (s != (char *)0x0)) {
+    uVar2 = 0;
     while( true ) {
       bVar1 = false;
-      uVar2 = (*(int *)&this->m_data - *(int *)&this->m_readPtr) + this->m_size;
+      srcSize = (*(int *)&this->m_data - *(int *)&this->m_readPtr) + this->m_size;
       local_res20[0] = '\0';
-      if (uVar2 == 0) {
+      if (srcSize == 0) {
         bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                      ,"bdByteBuffer::read",0x185,
                      "Could not read data from buffer. Insufficient data available.\n");
       }
       else {
-        bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_38,local_res20,1);
+        bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_38,local_res20,1);
         this->m_readPtr = this->m_readPtr + 1;
       }
-      if (uVar3 < param_2) {
-        param_1[uVar3] = local_res20[0];
+      if (uVar2 < maxLen) {
+        s[uVar2] = local_res20[0];
       }
       if ((bVar1 == false) || (local_res20[0] == '\0')) break;
-      uVar3 = (ulonglong)((int)uVar3 + 1);
+      uVar2 = (ulonglong)((int)uVar2 + 1);
     }
-    if (param_2 != 0) {
-      param_1[param_2 - 1] = '\0';
+    if (maxLen != 0) {
+      s[maxLen - 1] = '\0';
     }
   }
   return bVar1;
@@ -1180,16 +1181,16 @@ bool __thiscall bdByteBuffer::readString(bdByteBuffer *this,char *param_1,ulong6
 
 // 14358F8E0  readString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:570)
 
-bool __thiscall bdByteBuffer::readString(bdByteBuffer *this,bdString *param_1)
+bool __thiscall bdByteBuffer::readString(bdByteBuffer *this,bdString *s)
 
 {
   bool bVar1;
   uint uVar2;
   void *pvVar3;
-  bdString *pbVar4;
-  ulong64 uVar5;
+  bdString *s_00;
+  ulong64 uVar4;
   ulonglong _MaxCount;
-  uint uVar6;
+  uint uVar5;
   bdString local_res18;
   
   bVar1 = readDataType(this,BD_BB_SIGNED_CHAR8_STRING_TYPE);
@@ -1199,14 +1200,14 @@ bool __thiscall bdByteBuffer::readString(bdByteBuffer *this,bdString *param_1)
     if (pvVar3 != (void *)0x0) {
       _MaxCount = (longlong)pvVar3 - (longlong)this->m_readPtr;
     }
-    pbVar4 = bdString::bdString(&local_res18,(char *)this->m_readPtr,_MaxCount);
-    bdString::operator=(param_1,pbVar4);
+    s_00 = bdString::bdString(&local_res18,(char *)this->m_readPtr,_MaxCount);
+    bdString::operator=(s,s_00);
     bdString::~bdString(&local_res18);
-    uVar5 = bdString::getLength(param_1);
-    uVar2 = (int)uVar5 + 1;
-    uVar6 = (*(int *)&this->m_data - *(int *)&this->m_readPtr) + this->m_size;
-    if (uVar6 < uVar2) {
-      this->m_readPtr = this->m_readPtr + uVar6;
+    uVar4 = bdString::getLength(s);
+    uVar2 = (int)uVar4 + 1;
+    uVar5 = (*(int *)&this->m_data - *(int *)&this->m_readPtr) + this->m_size;
+    if (uVar5 < uVar2) {
+      this->m_readPtr = this->m_readPtr + uVar5;
       bVar1 = false;
     }
     else {
@@ -1219,13 +1220,13 @@ bool __thiscall bdByteBuffer::readString(bdByteBuffer *this,bdString *param_1)
 
 // 14358E920  readBlob  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:596)
 
-bool __thiscall bdByteBuffer::readBlob(bdByteBuffer *this,uchar *param_1,uint *param_2)
+bool __thiscall bdByteBuffer::readBlob(bdByteBuffer *this,uchar *blob,uint *length)
 
 {
   uint uVar1;
   bool bVar2;
   bool bVar3;
-  uint uVar4;
+  uint size;
   uint local_res20 [2];
   
   bVar2 = readDataType(this,BD_BB_BLOB_TYPE);
@@ -1234,20 +1235,20 @@ bool __thiscall bdByteBuffer::readBlob(bdByteBuffer *this,uchar *param_1,uint *p
     local_res20[0] = 0;
     bVar3 = readUInt32(this,local_res20);
     uVar1 = local_res20[0];
-    if ((bVar3) && (param_1 != (uchar *)0x0)) {
-      uVar4 = local_res20[0];
-      if (*param_2 < local_res20[0]) {
-        uVar4 = *param_2;
+    if ((bVar3) && (blob != (uchar *)0x0)) {
+      size = local_res20[0];
+      if (*length < local_res20[0]) {
+        size = *length;
       }
-      bVar3 = read(this,param_1,uVar4);
-      if (*param_2 < uVar1) {
+      bVar3 = read(this,blob,size);
+      if (*length < uVar1) {
         bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                      ,"bdByteBuffer::readBlob",0x263,
                      "Reading BLOB (%u bytes) buffer too small (%u bytes).");
       }
     }
-    *param_2 = uVar1;
+    *length = uVar1;
   }
   return bVar3;
 }
@@ -1255,66 +1256,65 @@ bool __thiscall bdByteBuffer::readBlob(bdByteBuffer *this,uchar *param_1,uint *p
 
 // 14358EA40  readBlobPointer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:625)
 
-bool __thiscall bdByteBuffer::readBlobPointer(bdByteBuffer *this,uchar **param_1,uint *param_2)
+bool __thiscall bdByteBuffer::readBlobPointer(bdByteBuffer *this,uchar **blob,uint *length)
 
 {
   bool bVar1;
   
   bVar1 = readDataType(this,BD_BB_BLOB_TYPE);
   if (bVar1) {
-    bVar1 = readUInt32(this,param_2);
-    if ((bVar1) && (*param_2 <= (*(int *)&this->m_data - *(int *)&this->m_readPtr) + this->m_size))
-    {
+    bVar1 = readUInt32(this,length);
+    if ((bVar1) && (*length <= (*(int *)&this->m_data - *(int *)&this->m_readPtr) + this->m_size)) {
       bVar1 = true;
       goto LAB_14358ea88;
     }
   }
   bVar1 = false;
 LAB_14358ea88:
-  *param_1 = this->m_readPtr;
+  *blob = this->m_readPtr;
   if (bVar1 != false) {
-    this->m_readPtr = this->m_readPtr + *param_2;
+    this->m_readPtr = this->m_readPtr + *length;
     return bVar1;
   }
-  *param_2 = 0;
-  *param_1 = (uchar *)0x0;
+  *length = 0;
+  *blob = (uchar *)0x0;
   return bVar1;
 }
 
 
 // 14358E4D0  readAndAllocateBlob  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:647)
 
-bool __thiscall bdByteBuffer::readAndAllocateBlob(bdByteBuffer *this,uchar **param_1,uint *param_2)
+bool __thiscall bdByteBuffer::readAndAllocateBlob(bdByteBuffer *this,uchar **blob,uint *length)
 
 {
-  uint uVar1;
-  bool bVar2;
-  uchar *puVar3;
+  uint size;
+  bool bVar1;
+  uchar *data;
   uint local_res20 [2];
   
-  puVar3 = (uchar *)0x0;
+  data = (uchar *)0x0;
   local_res20[0] = 0;
-  bVar2 = readDataType(this,BD_BB_BLOB_TYPE);
-  if ((bVar2) && (bVar2 = readUInt32(this,local_res20), uVar1 = local_res20[0], bVar2)) {
-    puVar3 = bdMemory::allocate((ulonglong)local_res20[0]);
-    bVar2 = true;
-    if (puVar3 != (uchar *)0x0) {
-      bVar2 = read(this,puVar3,uVar1);
+  bVar1 = readDataType(this,BD_BB_BLOB_TYPE);
+  if ((bVar1) && (bVar1 = readUInt32(this,local_res20), size = local_res20[0], bVar1)) {
+    data = bdMemory::allocate((ulonglong)local_res20[0]);
+    bVar1 = true;
+    if (data != (uchar *)0x0) {
+      bVar1 = read(this,data,size);
     }
-    if (bVar2 != false) {
-      *param_1 = puVar3;
-      *param_2 = uVar1;
-      return bVar2;
+    if (bVar1 != false) {
+      *blob = data;
+      *length = size;
+      return bVar1;
     }
   }
-  bdMemory::deallocate(puVar3);
+  bdMemory::deallocate(data);
   return false;
 }
 
 
 // 14358FB60  readStructStart  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:682)
 
-bool __thiscall bdByteBuffer::readStructStart(bdByteBuffer *this,uint *param_1)
+bool __thiscall bdByteBuffer::readStructStart(bdByteBuffer *this,uint *dataLen)
 
 {
   bool bVar1;
@@ -1327,7 +1327,7 @@ bool __thiscall bdByteBuffer::readStructStart(bdByteBuffer *this,uint *param_1)
     local_res18[0] = 0;
     bVar2 = readUInt32(this,local_res18);
     if (bVar2) {
-      *param_1 = local_res18[0];
+      *dataLen = local_res18[0];
     }
   }
   return bVar2;
@@ -1347,67 +1347,67 @@ bool __thiscall bdByteBuffer::readStructEnd(bdByteBuffer *this)
 
 bool __thiscall
 bdByteBuffer::readAndAllocateCompressedMsg
-          (bdByteBuffer *this,uchar **param_1,uint *param_2,uint *param_3)
+          (bdByteBuffer *this,uchar **msg,uint *length,uint *compressedLength)
 
 {
   uint uVar1;
   bool bVar2;
   bool bVar3;
-  void *pvVar4;
-  void *pvVar5;
-  uint uVar6;
-  char *pcVar7;
+  void *data;
+  void *p;
+  uint uVar4;
+  char *format;
   uint local_38;
   uint local_34;
   uint local_30 [2];
   
   local_34 = 0;
-  pvVar5 = (void *)0x0;
+  p = (void *)0x0;
   local_38 = 0;
   local_30[0] = 0;
   bVar2 = readUInt32(this,local_30);
   bVar3 = false;
-  pvVar4 = (void *)0x0;
+  data = (void *)0x0;
   if (bVar2) {
     bVar2 = readUInt32(this,&local_34);
     bVar3 = false;
     if (bVar2) {
       bVar3 = readUInt32(this,&local_38);
-      uVar6 = local_38;
-      pvVar4 = (void *)0x0;
+      uVar4 = local_38;
+      data = (void *)0x0;
       if (bVar3) {
-        pvVar4 = bdMemory::allocate((ulonglong)local_38);
+        data = bdMemory::allocate((ulonglong)local_38);
         uVar1 = local_34;
-        pvVar5 = bdMemory::allocate((ulonglong)local_34);
-        if (pvVar4 != (void *)0x0) {
-          bVar3 = read(this,pvVar4,uVar6);
+        p = bdMemory::allocate((ulonglong)local_34);
+        if (data != (void *)0x0) {
+          bVar3 = read(this,data,uVar4);
         }
         if (bVar3 != false) {
-          if (pvVar5 == (void *)0x0) {
-            *param_1 = (uchar *)0x0;
-            *param_2 = uVar1;
-            *param_3 = uVar6;
+          if (p == (void *)0x0) {
+            *msg = (uchar *)0x0;
+            *length = uVar1;
+            *compressedLength = uVar4;
             goto LAB_14358e6b4;
           }
           if (local_30[0] == 0x32) {
-            pcVar7 = "Zlib compression is not supported by this platform.";
-            uVar6 = 0x2e8;
+            format = "Zlib compression is not supported by this platform.";
+            uVar4 = 0x2e8;
           }
           else {
-            pcVar7 = "Unsupported compression type.";
-            uVar6 = 0x2ef;
+            format = "Unsupported compression type.";
+            uVar4 = 0x2ef;
           }
           bdLogMessage(BD_LOG_ERROR,"err/","core/bytebuffer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
-                       ,"bdByteBuffer::readAndAllocateCompressedMsg",uVar6,pcVar7);
+                       ,"bdByteBuffer::readAndAllocateCompressedMsg",uVar4,format);
           bVar3 = false;
         }
       }
     }
   }
-  bdMemory::deallocate(pvVar5);
+  bdMemory::deallocate(p);
 LAB_14358e6b4:
-  bdMemory::deallocate(pvVar4);
+  bdMemory::deallocate(data);
   return bVar3;
 }
 
@@ -1433,10 +1433,10 @@ bool __thiscall bdByteBuffer::readNAN(bdByteBuffer *this)
 
 // 14358FFD0  setTypeCheck  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:826)
 
-void __thiscall bdByteBuffer::setTypeCheck(bdByteBuffer *this,bool param_1)
+void __thiscall bdByteBuffer::setTypeCheck(bdByteBuffer *this,bool flag)
 
 {
-  this->m_typeChecked = param_1;
+  this->m_typeChecked = flag;
   return;
 }
 
@@ -1447,7 +1447,7 @@ bdBitBufferDataType __thiscall bdByteBuffer::readDataType(bdByteBuffer *this)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint srcSize;
   byte local_res8 [8];
   uint local_res10 [6];
   
@@ -1456,16 +1456,16 @@ bdBitBufferDataType __thiscall bdByteBuffer::readDataType(bdByteBuffer *this)
                ,"bdByteBuffer::readDataType",0x341,
                "bdByteBuffer::readDataType with no parameters is unsafe and deprecated. Use bdByteBuffer::inspectDataType instead."
               );
-  uVar2 = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
+  srcSize = (*(int *)&this->m_data + this->m_size) - *(int *)&this->m_readPtr;
   local_res8[0] = 0;
-  if (uVar2 == 0) {
+  if (srcSize == 0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","core/bytebuffer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                  ,"bdByteBuffer::read",0x185,
                  "Could not read data from buffer. Insufficient data available.\n");
   }
   else {
-    bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,uVar2,0,local_res10,local_res8,1);
+    bVar1 = bdBytePacker::removeBuffer(this->m_readPtr,srcSize,0,local_res10,local_res8,1);
     this->m_readPtr = this->m_readPtr + 1;
     if (bVar1) {
       return (bdBitBufferDataType)local_res8[0];
@@ -1513,13 +1513,13 @@ bdBitBufferDataType __thiscall bdByteBuffer::inspectDataType(bdByteBuffer *this)
 
 // 143590390  writeDataType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:870)
 
-bool __thiscall bdByteBuffer::writeDataType(bdByteBuffer *this,bdBitBufferDataType param_1)
+bool __thiscall bdByteBuffer::writeDataType(bdByteBuffer *this,bdBitBufferDataType dataType)
 
 {
   bool bVar1;
   undefined1 local_res10 [24];
   
-  local_res10[0] = (undefined1)param_1;
+  local_res10[0] = (undefined1)dataType;
   if (this->m_typeChecked != false) {
     bVar1 = write(this,local_res10,1);
     return bVar1;
@@ -1533,23 +1533,23 @@ bool __thiscall bdByteBuffer::writeDataType(bdByteBuffer *this,bdBitBufferDataTy
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdByteBuffer::readDataType(bdByteBuffer *this,bdBitBufferDataType param_1)
+bool __thiscall bdByteBuffer::readDataType(bdByteBuffer *this,bdBitBufferDataType expectedDataType)
 
 {
   uint uVar1;
   bool bVar2;
   bool bVar3;
   void *pvVar4;
-  void *_Src;
+  void *p;
   uint uVar5;
   ulonglong uVar6;
   int iVar7;
   uint uVar8;
-  bdBitBufferDataType bVar9;
-  ulonglong uVar10;
-  void *pvVar11;
+  bdBitBufferDataType type;
+  ulonglong uVar9;
+  void *pvVar10;
   undefined1 auStackY_108 [32];
-  char *pcVar12;
+  char *format;
   byte local_b8 [4];
   uint local_b4;
   uint local_b0;
@@ -1581,13 +1581,13 @@ bool __thiscall bdByteBuffer::readDataType(bdByteBuffer *this,bdBitBufferDataTyp
   if (bVar2 == false) {
     return false;
   }
-  bVar9 = (bdBitBufferDataType)local_b8[0];
+  type = (bdBitBufferDataType)local_b8[0];
   if (local_b8[0] != BD_COMPRESSED_BB_PAYLOAD_TYPE) {
-    if (local_b8[0] == param_1) {
+    if (local_b8[0] == expectedDataType) {
       return true;
     }
-    bdBitBuffer::typeToString(param_1,local_70,0x28);
-    bdBitBuffer::typeToString(bVar9,local_98,0x28);
+    bdBitBuffer::typeToString(expectedDataType,local_70,0x28);
+    bdBitBuffer::typeToString(type,local_98,0x28);
     bdLogMessage(BD_LOG_ERROR,"err/","core/bytebuffer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                  ,"bdByteBuffer::readDataType",0x3b1,"Expected: %s, read: %s ");
@@ -1596,7 +1596,7 @@ bool __thiscall bdByteBuffer::readDataType(bdByteBuffer *this,bdBitBufferDataTyp
                    ,"bdByteBuffer::readDataType",0x3b2,"Expected: %s, read: %s ");
     return false;
   }
-  pvVar11 = (void *)0x0;
+  pvVar10 = (void *)0x0;
   local_ac = 0;
   local_a8 = 0;
   local_b0 = 0;
@@ -1604,18 +1604,18 @@ bool __thiscall bdByteBuffer::readDataType(bdByteBuffer *this,bdBitBufferDataTyp
   local_a0 = (ulonglong)local_a0._4_4_ << 0x20;
   bVar3 = readUInt32(this,(uint *)&local_a0);
   bVar2 = false;
-  pvVar4 = pvVar11;
-  _Src = pvVar11;
+  pvVar4 = pvVar10;
+  p = pvVar10;
   uVar5 = 0;
   if (bVar3) {
     bVar3 = readUInt32(this,&local_b0);
     bVar2 = false;
     pvVar4 = (void *)0x0;
-    _Src = (void *)0x0;
+    p = (void *)0x0;
     uVar5 = 0;
     if ((bVar3) && (bVar2 = readUInt32(this,&local_b4), uVar5 = local_b4, bVar2)) {
       pvVar4 = bdMemory::allocate((ulonglong)local_b4);
-      _Src = bdMemory::allocate((ulonglong)local_b0);
+      p = bdMemory::allocate((ulonglong)local_b0);
     }
   }
   if (bVar2 != false) {
@@ -1623,29 +1623,29 @@ bool __thiscall bdByteBuffer::readDataType(bdByteBuffer *this,bdBitBufferDataTyp
       bVar2 = read(this,pvVar4,uVar5);
     }
     if (bVar2 != false) {
-      if (_Src == (void *)0x0) {
+      if (p == (void *)0x0) {
         local_ac = local_b0;
         local_a8 = uVar5;
         goto LAB_14358eea8;
       }
       if ((uint)local_a0 == 0x32) {
-        pcVar12 = "Zlib compression is not supported by this platform.";
+        format = "Zlib compression is not supported by this platform.";
         uVar5 = 0x2e8;
       }
       else {
-        pcVar12 = "Unsupported compression type.";
+        format = "Unsupported compression type.";
         uVar5 = 0x2ef;
       }
       bdLogMessage(BD_LOG_ERROR,"err/","core/bytebuffer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
-                   ,"bdByteBuffer::readAndAllocateCompressedMsg",uVar5,pcVar12);
+                   ,"bdByteBuffer::readAndAllocateCompressedMsg",uVar5,format);
       bVar2 = false;
     }
   }
-  bdMemory::deallocate(_Src);
+  bdMemory::deallocate(p);
 LAB_14358eea8:
   if (bVar2 == false) {
-    _Src = pvVar11;
+    p = pvVar10;
   }
   bdMemory::deallocate(pvVar4);
   bdHandleAssert(bVar2,"hasReadCompressedMsg",
@@ -1659,39 +1659,39 @@ LAB_14358eea8:
   uVar1 = local_ac;
   uVar6 = (ulonglong)local_ac;
   (**(code **)(this->_padding_ + 0x18))(this,(this->m_size - local_a8) + local_ac);
-  uVar10 = local_a0 & 0xffffffff;
+  uVar9 = local_a0 & 0xffffffff;
   memcpy(this->m_data,pvVar4,local_a0 & 0xffffffff);
-  memcpy(this->m_data + uVar10,_Src,(ulonglong)uVar1);
-  memcpy(this->m_data + uVar6 + uVar10,(void *)((ulonglong)uVar8 + (longlong)pvVar4),
+  memcpy(this->m_data + uVar9,p,(ulonglong)uVar1);
+  memcpy(this->m_data + uVar6 + uVar9,(void *)((ulonglong)uVar8 + (longlong)pvVar4),
          (ulonglong)(uVar5 - uVar8));
   bdMemory::deallocate(pvVar4);
-  bdMemory::deallocate(_Src);
-  this->m_readPtr = this->m_data + uVar10;
-  bVar2 = readDataType(this,param_1);
+  bdMemory::deallocate(p);
+  this->m_readPtr = this->m_data + uVar9;
+  bVar2 = readDataType(this,expectedDataType);
   return bVar2;
 }
 
 
 // 14358FF80  resizeToFit  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:955)
 
-void __thiscall bdByteBuffer::resizeToFit(bdByteBuffer *this,uint param_1)
+void __thiscall bdByteBuffer::resizeToFit(bdByteBuffer *this,uint newDataSize)
 
 {
   uchar *puVar1;
   
   bdMemory::deallocate(this->m_data);
-  puVar1 = bdMemory::allocate((ulonglong)param_1);
+  puVar1 = bdMemory::allocate((ulonglong)newDataSize);
   this->m_data = puVar1;
   this->m_readPtr = puVar1;
   this->m_writePtr = puVar1;
-  this->m_size = param_1;
+  this->m_size = newDataSize;
   return;
 }
 
 
 // 14358DF30  expand  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.cpp:964)
 
-bool __thiscall bdByteBuffer::expand(bdByteBuffer *this,uint param_1)
+bool __thiscall bdByteBuffer::expand(bdByteBuffer *this,uint increaseSize)
 
 {
   uint uVar1;
@@ -1706,7 +1706,7 @@ bool __thiscall bdByteBuffer::expand(bdByteBuffer *this,uint param_1)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.cpp"
                  ,"bdByteBuffer::expand",0x407,
                  "Expanding unallocated buffer; allocating with %u Bytes.");
-    this->m_size = param_1;
+    this->m_size = increaseSize;
     (**(code **)(this->_padding_ + 8))();
     if (this->m_data == (uchar *)0x0) {
       bdHandleAssert(false,"false",
@@ -1729,7 +1729,7 @@ bool __thiscall bdByteBuffer::expand(bdByteBuffer *this,uint param_1)
                   );
   }
   else {
-    this->m_size = param_1 + uVar1;
+    this->m_size = increaseSize + uVar1;
     this->m_data = (uchar *)0x0;
     this->m_allocatedData = false;
     (**(code **)(this->_padding_ + 8))();

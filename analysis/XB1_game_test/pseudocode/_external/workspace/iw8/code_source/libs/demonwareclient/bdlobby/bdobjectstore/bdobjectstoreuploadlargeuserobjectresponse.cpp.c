@@ -78,12 +78,12 @@ bdObjectStoreUploadLargeUserObjectResponse::bdObjectStoreUploadLargeUserObjectRe
 
 void __thiscall
 bdObjectStoreUploadLargeUserObjectResponse::setRequestData
-          (bdObjectStoreUploadLargeUserObjectResponse *this,char *param_1,ulong64 param_2,
-          bdObjectStoreMetadata *param_3)
+          (bdObjectStoreUploadLargeUserObjectResponse *this,char *context,ulong64 contentSize,
+          bdObjectStoreMetadata *metadata)
 
 {
   bdObjectStoreCompleteUploadSessionRequest::setRequestData
-            (&this->m_completeRequest,param_1,this->m_sessionID,param_2,param_3);
+            (&this->m_completeRequest,context,this->m_sessionID,contentSize,metadata);
   return;
 }
 
@@ -187,7 +187,8 @@ bdObjectStoreUploadLargeUserObjectResponse::getSessionID
 
 bool __thiscall
 bdObjectStoreUploadLargeUserObjectResponse::deserialize
-          (bdObjectStoreUploadLargeUserObjectResponse *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreUploadLargeUserObjectResponse *this,bdStructBufferDeserializer *deserializer
+          )
 
 {
   bool bVar1;
@@ -195,7 +196,7 @@ bdObjectStoreUploadLargeUserObjectResponse::deserialize
   
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
   bVar1 = bdObjectStoreJSONResponseBase::getJSONObjectFromJSONResponse
-                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x2270,&local_30,param_1,
+                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x2270,&local_30,deserializer,
                      &this->field_0x10);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::getString
@@ -222,7 +223,7 @@ LAB_1436e4838:
 
 bool __thiscall
 bdObjectStoreUploadLargeUserObjectResponse::serialize
-          (bdObjectStoreUploadLargeUserObjectResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreUploadLargeUserObjectResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",

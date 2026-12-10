@@ -5,7 +5,7 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_findEntry
           (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *this,
-          hkPropertyId *param_1)
+          hkPropertyId *item)
 
 {
   hkPropertyDesc *phVar1;
@@ -16,7 +16,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_findEntry
   uint uVar6;
   uint uVar7;
   
-  phVar1 = (param_1->m_desc).m_ptrAndInt;
+  phVar1 = (item->m_desc).m_ptrAndInt;
   uVar3 = (uint)phVar1 & 0xfffffffe;
   uVar7 = uVar3 * -0x61c8864f;
   pEVar2 = (this->m_index).m_entries;
@@ -65,16 +65,15 @@ int __thiscall hkDefaultPropertyBag::getSize(hkDefaultPropertyBag *this)
 
 // 142BCBDE0  hasProperty  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkdefaultpropertybag.cpp:24)
 
-bool __thiscall hkDefaultPropertyBag::hasProperty(hkDefaultPropertyBag *this,hkPropertyId param_1)
+bool __thiscall hkDefaultPropertyBag::hasProperty(hkDefaultPropertyBag *this,hkPropertyId id)
 
 {
   hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *this_00;
   Entry *pEVar1;
   hkPropertyId local_res10 [3];
   
-  local_res10[0].m_desc.m_ptrAndInt = param_1.m_desc.m_ptrAndInt;
-  this_00 = (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *)
-            getMap(this,param_1);
+  local_res10[0].m_desc.m_ptrAndInt = id.m_desc.m_ptrAndInt;
+  this_00 = (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *)getMap(this,id);
   pEVar1 = hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_findEntry
                      (this_00,local_res10);
   if (pEVar1 != (Entry *)0x0) {
@@ -87,10 +86,10 @@ bool __thiscall hkDefaultPropertyBag::hasProperty(hkDefaultPropertyBag *this,hkP
 // 142BCBCF0  getMap  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkdefaultpropertybag.cpp:29)
 
 hkHashMap<hkPropertyId,hkReflect::Any> * __thiscall
-hkDefaultPropertyBag::getMap(hkDefaultPropertyBag *this,hkPropertyId param_1)
+hkDefaultPropertyBag::getMap(hkDefaultPropertyBag *this,hkPropertyId id)
 
 {
-  if ((~*(byte *)(((ulonglong)param_1.m_desc.m_ptrAndInt & 0xfffffffffffffffe) + 0x10) & 1) == 0) {
+  if ((~*(byte *)(((ulonglong)id.m_desc.m_ptrAndInt & 0xfffffffffffffffe) + 0x10) & 1) == 0) {
     this = (hkDefaultPropertyBag *)&this->m_transientPropertyMap;
   }
   return &this->m_propertyMap;
@@ -100,10 +99,10 @@ hkDefaultPropertyBag::getMap(hkDefaultPropertyBag *this,hkPropertyId param_1)
 // 142BCBD10  getMap  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkdefaultpropertybag.cpp:34)
 
 hkHashMap<hkPropertyId,hkReflect::Any> * __thiscall
-hkDefaultPropertyBag::getMap(hkDefaultPropertyBag *this,hkPropertyId param_1)
+hkDefaultPropertyBag::getMap(hkDefaultPropertyBag *this,hkPropertyId id)
 
 {
-  if ((~*(byte *)(((ulonglong)param_1.m_desc.m_ptrAndInt & 0xfffffffffffffffe) + 0x10) & 1) == 0) {
+  if ((~*(byte *)(((ulonglong)id.m_desc.m_ptrAndInt & 0xfffffffffffffffe) + 0x10) & 1) == 0) {
     this = (hkDefaultPropertyBag *)&this->m_transientPropertyMap;
   }
   return &this->m_propertyMap;
@@ -113,18 +112,18 @@ hkDefaultPropertyBag::getMap(hkDefaultPropertyBag *this,hkPropertyId param_1)
 // 142BCBB90  atIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkdefaultpropertybag.cpp:39)
 
 MapTuple<hkPropertyId,hkReflect::Any> * __thiscall
-hkDefaultPropertyBag::atIndex(hkDefaultPropertyBag *this,int param_1)
+hkDefaultPropertyBag::atIndex(hkDefaultPropertyBag *this,int i)
 
 {
   int iVar1;
   
   iVar1 = *(int *)&(this->m_propertyMap).field_0x8;
-  if (param_1 < iVar1) {
+  if (i < iVar1) {
     return (MapTuple<hkPropertyId,hkReflect::Any> *)
-           ((longlong)param_1 * 0x30 + *(longlong *)&this->m_propertyMap);
+           ((longlong)i * 0x30 + *(longlong *)&this->m_propertyMap);
   }
   return (MapTuple<hkPropertyId,hkReflect::Any> *)
-         ((longlong)(param_1 - iVar1) * 0x30 + *(longlong *)&this->m_transientPropertyMap);
+         ((longlong)(i - iVar1) * 0x30 + *(longlong *)&this->m_transientPropertyMap);
 }
 
 
@@ -134,7 +133,7 @@ hkDefaultPropertyBag::atIndex(hkDefaultPropertyBag *this,int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __thiscall
-hkDefaultPropertyBag::addChecked(hkDefaultPropertyBag *this,hkPropertyId param_1,Var *param_2)
+hkDefaultPropertyBag::addChecked(hkDefaultPropertyBag *this,hkPropertyId id,Var *var)
 
 {
   Any *this_00;
@@ -151,7 +150,7 @@ hkDefaultPropertyBag::addChecked(hkDefaultPropertyBag *this,hkPropertyId param_1
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_res18.m_type = (Type *)param_2;
+  local_res18.m_type = (Type *)var;
   if (this->m_locked != false) {
     bVar3 = hkAssert::Detail::assertFailed
                       (0,"Types\\Properties\\hkDefaultPropertyBag.cpp",0x38,
@@ -164,7 +163,7 @@ hkDefaultPropertyBag::addChecked(hkDefaultPropertyBag *this,hkPropertyId param_1
       return (hkResult)iVar4;
     }
   }
-  this_01 = getMap(this,(hkPropertyId)param_2);
+  this_01 = getMap(this,(hkPropertyId)var);
   local_58._0_8_ = (Type *)0x0;
   local_58[8] = '\0';
   hkHashMap<hkPropertyId,hkReflect::Any>::findOrInsertKey<hkPropertyId>
@@ -174,31 +173,30 @@ hkDefaultPropertyBag::addChecked(hkDefaultPropertyBag *this,hkPropertyId param_1
                    (longlong)(int)local_68[0].m_desc.m_ptrAndInt * 0x30);
   if (*(char *)(*(longlong *)this_01 + 0x18 + (longlong)(int)local_68[0].m_desc.m_ptrAndInt * 0x30)
       == '\0') {
-    pTVar1 = *(Type **)((ulonglong)param_2 & 0xfffffffffffffffe);
+    pTVar1 = *(Type **)((ulonglong)var & 0xfffffffffffffffe);
     hkReflect::Any::clear(this_00);
     (this_00->m_type).m_type = pTVar1;
     hkReflect::Any::initInternal(this_00);
   }
   this_02 = hkReflect::Any::var(this_00,(Var *)local_58);
-  hkReflect::Var::assign(this_02,(Var *)param_1.m_desc.m_ptrAndInt);
+  hkReflect::Var::assign(this_02,(Var *)id.m_desc.m_ptrAndInt);
   if ((local_58._16_8_ & 1) != 0) {
     hkReflect::Detail::Impl::removeReference((Impl *)(local_58._16_8_ & 0xfffffffffffffffe));
   }
-  return (hkResult)param_1.m_desc.m_ptrAndInt._0_4_;
+  return (hkResult)id.m_desc.m_ptrAndInt._0_4_;
 }
 
 
 // 142BCBE50  removeChecked  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkdefaultpropertybag.cpp:75)
 
-hkResult __thiscall
-hkDefaultPropertyBag::removeChecked(hkDefaultPropertyBag *this,hkPropertyId param_1)
+hkResult __thiscall hkDefaultPropertyBag::removeChecked(hkDefaultPropertyBag *this,hkPropertyId id)
 
 {
   code *pcVar1;
   bool bVar2;
   int iVar3;
   hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *this_00;
-  Entry *pEVar4;
+  Entry *emptySlot;
   hkPropertyId in_R8;
   hkPropertyId local_res18 [2];
   
@@ -216,23 +214,22 @@ hkDefaultPropertyBag::removeChecked(hkDefaultPropertyBag *this,hkPropertyId para
   }
   this_00 = (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *)
             getMap(this,in_R8);
-  pEVar4 = hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_findEntry
-                     (this_00,local_res18);
-  if (pEVar4 != (Entry *)0x0) {
-    hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_remove(this_00,pEVar4);
-    *(undefined4 *)param_1.m_desc.m_ptrAndInt = 0;
-    return (hkResult)(int)param_1.m_desc.m_ptrAndInt;
+  emptySlot = hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_findEntry
+                        (this_00,local_res18);
+  if (emptySlot != (Entry *)0x0) {
+    hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_remove(this_00,emptySlot);
+    *(undefined4 *)id.m_desc.m_ptrAndInt = 0;
+    return (hkResult)(int)id.m_desc.m_ptrAndInt;
   }
-  *(undefined4 *)param_1.m_desc.m_ptrAndInt = 0x80040200;
-  return (hkResult)(int)param_1.m_desc.m_ptrAndInt;
+  *(undefined4 *)id.m_desc.m_ptrAndInt = 0x80040200;
+  return (hkResult)(int)id.m_desc.m_ptrAndInt;
 }
 
 
 // 142BCBD40  getValueAddressChecked  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkdefaultpropertybag.cpp:82)
 
 void * __thiscall
-hkDefaultPropertyBag::getValueAddressChecked
-          (hkDefaultPropertyBag *this,Type *param_1,hkPropertyId param_2)
+hkDefaultPropertyBag::getValueAddressChecked(hkDefaultPropertyBag *this,Type *type,hkPropertyId id)
 
 {
   void *pvVar1;
@@ -242,9 +239,8 @@ hkDefaultPropertyBag::getValueAddressChecked
   hkPropertyId local_res18 [2];
   Var local_28;
   
-  local_res18[0].m_desc.m_ptrAndInt = param_2.m_desc.m_ptrAndInt;
-  this_00 = (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *)
-            getMap(this,param_2);
+  local_res18[0].m_desc.m_ptrAndInt = id.m_desc.m_ptrAndInt;
+  this_00 = (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *)getMap(this,id);
   pEVar2 = hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_findEntry
                      (this_00,local_res18);
   if ((pEVar2 != (Entry *)0x0) && (-1 < pEVar2->idx)) {
@@ -265,7 +261,8 @@ hkDefaultPropertyBag::getValueAddressChecked
 
 void __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_remove
-          (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *this,Entry *param_1)
+          (hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_> *this,
+          Entry *emptySlot)
 
 {
   int iVar1;
@@ -279,7 +276,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_remove
   longlong lVar9;
   ulonglong uVar10;
   
-  iVar1 = param_1->idx;
+  iVar1 = emptySlot->idx;
   iVar2 = *(int *)&(this->m_items).field_0x8;
   if (iVar1 != iVar2 + -1) {
     pEVar5 = _findEntry(this,(hkPropertyId *)
@@ -302,17 +299,17 @@ hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_remove
   }
   pEVar3 = (this->m_index).m_entries;
   uVar10 = (ulonglong)(this->m_index).m_hashMod;
-  uVar7 = ((longlong)param_1 - (longlong)pEVar3 >> 3) + 1U & uVar10;
+  uVar7 = ((longlong)emptySlot - (longlong)pEVar3 >> 3) + 1U & uVar10;
   pEVar5 = pEVar3 + uVar7;
   iVar1 = pEVar3[uVar7].idx;
   while (-1 < iVar1) {
     uVar7 = (ulonglong)(this->m_index).m_hashMod;
-    if (((longlong)param_1 - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff)) >>
-         3 & uVar7) <
+    if (((longlong)emptySlot - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff))
+         >> 3 & uVar7) <
         ((longlong)pEVar5 - (longlong)(pEVar3 + ((ulonglong)pEVar5->hash & uVar10 & 0xffffffff)) >>
          3 & uVar7)) {
-      *param_1 = *pEVar5;
-      param_1 = pEVar5;
+      *emptySlot = *pEVar5;
+      emptySlot = pEVar5;
     }
     pEVar3 = (this->m_index).m_entries;
     uVar10 = (ulonglong)(this->m_index).m_hashMod;
@@ -320,7 +317,7 @@ hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_remove
     pEVar5 = pEVar3 + uVar7;
     iVar1 = pEVar3[uVar7].idx;
   }
-  param_1->idx = -1;
+  emptySlot->idx = -1;
   return;
 }
 
@@ -328,11 +325,11 @@ hkHashBase<hkHashMapDetail::MapTuple<hkPropertyId,hkReflect::Any>_>::_remove
 // 142BCBCB0  copyProperties  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkdefaultpropertybag.cpp:101)
 
 void __thiscall
-hkDefaultPropertyBag::copyProperties(hkDefaultPropertyBag *this,hkDefaultPropertyBag *param_1)
+hkDefaultPropertyBag::copyProperties(hkDefaultPropertyBag *this,hkDefaultPropertyBag *other)
 
 {
-  copyProperties(this,&param_1->m_propertyMap);
-  copyProperties(this,&param_1->m_transientPropertyMap);
+  copyProperties(this,&other->m_propertyMap);
+  copyProperties(this,&other->m_transientPropertyMap);
   return;
 }
 
@@ -341,7 +338,7 @@ hkDefaultPropertyBag::copyProperties(hkDefaultPropertyBag *this,hkDefaultPropert
 
 void __thiscall
 hkDefaultPropertyBag::copyProperties
-          (hkDefaultPropertyBag *this,hkHashMap<hkPropertyId,hkReflect::Any> *param_1)
+          (hkDefaultPropertyBag *this,hkHashMap<hkPropertyId,hkReflect::Any> *src)
 
 {
   longlong lVar1;
@@ -352,15 +349,15 @@ hkDefaultPropertyBag::copyProperties
   undefined1 local_res18 [8];
   Var local_38;
   
-  iVar4 = *(int *)&param_1->field_0x8 + -1;
-  if (0 < *(int *)&param_1->field_0x8) {
+  iVar4 = *(int *)&src->field_0x8 + -1;
+  if (0 < *(int *)&src->field_0x8) {
     lVar3 = (longlong)iVar4 * 0x30;
     do {
-      lVar1 = *(longlong *)param_1;
+      lVar1 = *(longlong *)src;
       uVar2 = *(ulonglong *)(lVar1 + lVar3) & 0xfffffffffffffffe;
       if ((uVar2 != 0) && ((~(byte)(*(uint *)(uVar2 + 0x10) >> 2) & 1) != 0)) {
         removeChecked(this,(hkPropertyId)local_res10);
-        hkReflect::Any::var((Any *)(lVar3 + 0x10 + *(longlong *)param_1),&local_38);
+        hkReflect::Any::var((Any *)(lVar3 + 0x10 + *(longlong *)src),&local_38);
         addChecked(this,(hkPropertyId)local_res18,*(Var **)(lVar1 + lVar3));
         if (((ulonglong)local_38.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
@@ -379,88 +376,88 @@ hkDefaultPropertyBag::copyProperties
 
 Iterator __thiscall
 hkHashMap<hkPropertyId,hkReflect::Any>::findOrInsertKey<hkPropertyId>
-          (hkHashMap<hkPropertyId,hkReflect::Any> *this,hkPropertyId *param_1,Any *param_2)
+          (hkHashMap<hkPropertyId,hkReflect::Any> *this,hkPropertyId *key,Any *def)
 
 {
   Type *pTVar1;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  Var *pVVar4;
-  ulonglong uVar5;
-  undefined8 *puVar6;
-  int iVar7;
-  uint uVar8;
-  longlong lVar9;
-  uint *puVar10;
-  uint uVar11;
+  hkMemoryAllocator *mem;
+  Var *rhs;
+  ulonglong uVar3;
+  undefined8 *puVar4;
+  int iVar5;
+  uint uVar6;
+  longlong lVar7;
+  uint *puVar8;
+  uint uVar9;
   Any *in_R9;
-  longlong lVar12;
-  uint uVar13;
+  longlong lVar10;
+  uint uVar11;
   Var local_48;
   
-  uVar13 = *(uint *)&this->field_0x18;
-  iVar7 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar13 * 2) < iVar7 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar7);
-    uVar13 = *(uint *)&this->field_0x18;
+  uVar11 = *(uint *)&this->field_0x18;
+  iVar5 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar11 * 2) < iVar5 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar5);
+    uVar11 = *(uint *)&this->field_0x18;
   }
-  pTVar1 = (param_2->m_type).m_type;
+  pTVar1 = (def->m_type).m_type;
   uVar2 = (uint)pTVar1 & 0xfffffffe;
-  uVar11 = uVar2 * -0x61c8864f;
-  iVar7 = (int)((ulonglong)pTVar1 >> 0x20);
-  uVar8 = iVar7 * -0x61c8864f;
-  uVar11 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 | uVar2 * -0x4f000000;
-  uVar2 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar7 * -0x4f000000;
-  lVar12 = *(longlong *)&this->field_0x10;
-  uVar2 = (uVar11 >> 2) + 0x9e3779b9 + uVar2 * 0x40 + uVar11 ^ uVar2;
-  uVar5 = (ulonglong)(uVar2 & uVar13);
-  iVar7 = *(int *)(lVar12 + 4 + uVar5 * 8);
-  puVar10 = (uint *)(lVar12 + uVar5 * 8);
-  if (-1 < iVar7) {
+  uVar9 = uVar2 * -0x61c8864f;
+  iVar5 = (int)((ulonglong)pTVar1 >> 0x20);
+  uVar6 = iVar5 * -0x61c8864f;
+  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | uVar2 * -0x4f000000;
+  uVar2 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | iVar5 * -0x4f000000;
+  lVar10 = *(longlong *)&this->field_0x10;
+  uVar2 = (uVar9 >> 2) + 0x9e3779b9 + uVar2 * 0x40 + uVar9 ^ uVar2;
+  uVar3 = (ulonglong)(uVar2 & uVar11);
+  iVar5 = *(int *)(lVar10 + 4 + uVar3 * 8);
+  puVar8 = (uint *)(lVar10 + uVar3 * 8);
+  if (-1 < iVar5) {
     do {
-      lVar9 = (longlong)puVar10 - lVar12 >> 3;
-      if (*(Type **)(*(longlong *)this + (longlong)iVar7 * 0x30) == pTVar1) {
-        *(int *)&(param_1->m_desc).m_ptrAndInt = iVar7;
+      lVar7 = (longlong)puVar8 - lVar10 >> 3;
+      if (*(Type **)(*(longlong *)this + (longlong)iVar5 * 0x30) == pTVar1) {
+        *(int *)&(key->m_desc).m_ptrAndInt = iVar5;
         goto LAB_142bcb735;
       }
-      uVar5 = (longlong)*(int *)&this->field_0x18 & lVar9 + 1U;
-      iVar7 = *(int *)(lVar12 + 4 + uVar5 * 8);
-      puVar10 = (uint *)(lVar12 + uVar5 * 8);
-    } while (-1 < iVar7);
+      uVar3 = (longlong)*(int *)&this->field_0x18 & lVar7 + 1U;
+      iVar5 = *(int *)(lVar10 + 4 + uVar3 * 8);
+      puVar8 = (uint *)(lVar10 + uVar3 * 8);
+    } while (-1 < iVar5);
   }
-  uVar13 = *(uint *)&this->field_0x8;
-  *puVar10 = uVar2;
-  puVar10[1] = uVar13;
-  phVar3 = hkMemHeapAllocator();
+  uVar11 = *(uint *)&this->field_0x8;
+  *puVar8 = uVar2;
+  puVar8[1] = uVar11;
+  mem = hkMemHeapAllocator();
   uVar2 = *(uint *)&this->field_0x8;
   if (uVar2 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,this,0x30);
+    hkArrayUtil::_reserveMore(mem,this,0x30);
     uVar2 = *(uint *)&this->field_0x8;
   }
-  lVar12 = *(longlong *)this;
-  puVar6 = (undefined8 *)((longlong)(int)uVar2 * 0x30 + lVar12);
-  if (puVar6 != (undefined8 *)0x0) {
-    *puVar6 = 0;
-    puVar6[2] = 0;
-    *(undefined1 *)(puVar6 + 3) = 0;
+  lVar10 = *(longlong *)this;
+  puVar4 = (undefined8 *)((longlong)(int)uVar2 * 0x30 + lVar10);
+  if (puVar4 != (undefined8 *)0x0) {
+    *puVar4 = 0;
+    puVar4[2] = 0;
+    *(undefined1 *)(puVar4 + 3) = 0;
     uVar2 = *(uint *)&this->field_0x8;
-    lVar12 = *(longlong *)this;
+    lVar10 = *(longlong *)this;
   }
   *(uint *)&this->field_0x8 = uVar2 + 1;
-  puVar6 = (undefined8 *)((longlong)(int)uVar2 * 0x30 + lVar12);
-  *puVar6 = (param_2->m_type).m_type;
-  pVVar4 = hkReflect::Any::var(in_R9,&local_48);
-  hkReflect::Any::setFromVarContent((Any *)(puVar6 + 2),pVVar4);
+  puVar4 = (undefined8 *)((longlong)(int)uVar2 * 0x30 + lVar10);
+  *puVar4 = (def->m_type).m_type;
+  rhs = hkReflect::Any::var(in_R9,&local_48);
+  hkReflect::Any::setFromVarContent((Any *)(puVar4 + 2),rhs);
   if (((ulonglong)local_48.m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)local_48.m_impl & 0xfffffffffffffffe));
   }
-  lVar12 = *(longlong *)&this->field_0x10;
-  *(uint *)&(param_1->m_desc).m_ptrAndInt = uVar13;
-  lVar9 = (longlong)puVar10 - lVar12 >> 3;
+  lVar10 = *(longlong *)&this->field_0x10;
+  *(uint *)&(key->m_desc).m_ptrAndInt = uVar11;
+  lVar7 = (longlong)puVar8 - lVar10 >> 3;
 LAB_142bcb735:
-  *(int *)((longlong)&(param_1->m_desc).m_ptrAndInt + 4) = (int)lVar9;
-  return (Iterator)param_1;
+  *(int *)((longlong)&(key->m_desc).m_ptrAndInt + 4) = (int)lVar7;
+  return (Iterator)key;
 }
 
 

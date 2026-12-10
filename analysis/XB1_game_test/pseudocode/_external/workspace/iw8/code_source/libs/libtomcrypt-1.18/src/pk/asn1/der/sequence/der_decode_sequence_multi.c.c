@@ -4,20 +4,20 @@
 // global ltc_calloc 148741550 HighGlobal _func___cdecl_void_ptr_ulong64_ulong64 * (8)
 // global ltc_free 148741558 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl der_decode_sequence_multi(uchar *param_1,ulong param_2)
+int __cdecl der_decode_sequence_multi(uchar *in,ulong inlen)
 
 {
   ltc_asn1_type_ lVar1;
   ltc_asn1_type_ *plVar2;
-  ulong uVar3;
-  int iVar4;
-  ltc_asn1_list_ *plVar5;
+  ulong outlen;
+  int iVar3;
+  ltc_asn1_list_ *list;
   ltc_asn1_type_ in_R8D;
   ltc_asn1_type_ in_R9D;
-  ulong uVar6;
+  ulong uVar4;
   void *in_stack_00000028;
   
-  iVar4 = 0;
+  iVar3 = 0;
   plVar2 = (ltc_asn1_type_ *)&stack0x00000030;
   lVar1 = in_R8D;
   while (lVar1 != LTC_ASN1_EOL) {
@@ -46,34 +46,34 @@ int __cdecl der_decode_sequence_multi(uchar *param_1,ulong param_2)
     case LTC_ASN1_RAW_BIT_STRING:
     case LTC_ASN1_TELETEX_STRING:
     case LTC_ASN1_GENERALIZEDTIME:
-      iVar4 = iVar4 + 1;
+      iVar3 = iVar3 + 1;
     }
     lVar1 = *plVar2;
     plVar2 = plVar2 + 6;
   }
-  if (iVar4 != 0) {
-    plVar5 = (*ltc_calloc)(0x38,(ulong64)iVar4);
-    if (plVar5 != (ltc_asn1_list_ *)0x0) {
+  if (iVar3 != 0) {
+    list = (*ltc_calloc)(0x38,(ulong64)iVar3);
+    if (list != (ltc_asn1_list_ *)0x0) {
       plVar2 = (ltc_asn1_type_ *)&stack0x00000030;
-      uVar3 = 0;
+      outlen = 0;
       while (in_R8D != LTC_ASN1_EOL) {
         if ((in_R8D - LTC_ASN1_BOOLEAN < 0x11) ||
-           (uVar6 = uVar3, in_R8D == LTC_ASN1_GENERALIZEDTIME)) {
-          uVar6 = uVar3 + 1;
-          plVar5[(int)uVar3].type = in_R8D;
-          plVar5[(int)uVar3].data = in_stack_00000028;
-          plVar5[(int)uVar3].size = in_R9D;
-          plVar5[(int)uVar3].used = 0;
+           (uVar4 = outlen, in_R8D == LTC_ASN1_GENERALIZEDTIME)) {
+          uVar4 = outlen + 1;
+          list[(int)outlen].type = in_R8D;
+          list[(int)outlen].data = in_stack_00000028;
+          list[(int)outlen].size = in_R9D;
+          list[(int)outlen].used = 0;
         }
         in_R9D = plVar2[2];
         in_stack_00000028 = *(void **)(plVar2 + 4);
         in_R8D = *plVar2;
         plVar2 = plVar2 + 6;
-        uVar3 = uVar6;
+        outlen = uVar4;
       }
-      iVar4 = der_decode_sequence_ex(param_1,param_2,plVar5,uVar3,1);
-      (*ltc_free)(plVar5);
-      return iVar4;
+      iVar3 = der_decode_sequence_ex(in,inlen,list,outlen,1);
+      (*ltc_free)(list);
+      return iVar3;
     }
     return 0xd;
   }

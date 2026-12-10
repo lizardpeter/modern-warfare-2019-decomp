@@ -23,11 +23,11 @@ void __cdecl FenceManager_Init(void)
 
 {
   FenceObject **ppFVar1;
+  int fenceIndex;
   int iVar2;
-  int iVar3;
-  int iVar4;
+  int controllerIndex;
   
-  iVar3 = 0;
+  iVar2 = 0;
   s_fenceManagerInitState = FENCE_MANAGER_INITING;
   s_failedFlags[0] = 0;
   ppFVar1 = s_fenceObjects[0] + 2;
@@ -81,16 +81,16 @@ void __cdecl FenceManager_Init(void)
     ppFVar1 = ppFVar1 + 0x1f;
   } while ((longlong)ppFVar1 < 0x149ee6970);
   FenceObjects_Init();
-  iVar2 = iVar3;
-  iVar4 = iVar3;
+  fenceIndex = iVar2;
+  controllerIndex = iVar2;
   do {
     do {
-      FenceManager_ResetFenceObjectForControllerByIndex(iVar4,iVar2,true);
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 0x1f);
-    iVar4 = iVar4 + 1;
-    iVar2 = iVar3;
-  } while (iVar4 < 8);
+      FenceManager_ResetFenceObjectForControllerByIndex(controllerIndex,fenceIndex,true);
+      fenceIndex = fenceIndex + 1;
+    } while (fenceIndex < 0x1f);
+    controllerIndex = controllerIndex + 1;
+    fenceIndex = iVar2;
+  } while (controllerIndex < 8);
   s_fenceManagerInitState = FENCE_MANAGER_INITED;
   return;
 }
@@ -98,13 +98,13 @@ void __cdecl FenceManager_Init(void)
 
 // 140B76BD0  FenceManager_GetFenceIndexForFenceType  (online/fence_manager.cpp:110)
 
-int __cdecl FenceManager_GetFenceIndexForFenceType(FenceType param_1)
+int __cdecl FenceManager_GetFenceIndexForFenceType(FenceType fenceType)
 
 {
   float fVar1;
   
-  fVar1 = (float)(longlong)param_1;
-  if ((longlong)param_1 < 0) {
+  fVar1 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
     fVar1 = fVar1 + 1.8446744e+19;
   }
   fVar1 = (float)log2f(fVar1);
@@ -117,46 +117,48 @@ int __cdecl FenceManager_GetFenceIndexForFenceType(FenceType param_1)
 void __cdecl FenceManager_ResetAllControllers(void)
 
 {
-  int iVar1;
-  int iVar2;
+  int fenceIndex;
+  int controllerIndex;
   
-  iVar2 = 0;
+  controllerIndex = 0;
   do {
-    iVar1 = 0;
+    fenceIndex = 0;
     do {
-      FenceManager_ResetFenceObjectForControllerByIndex(iVar2,iVar1,true);
-      iVar1 = iVar1 + 1;
-    } while (iVar1 < 0x1f);
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
+      FenceManager_ResetFenceObjectForControllerByIndex(controllerIndex,fenceIndex,true);
+      fenceIndex = fenceIndex + 1;
+    } while (fenceIndex < 0x1f);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return;
 }
 
 
 // 140B78960  FenceManager_ResetFenceObjectForControllers  (online/fence_manager.cpp:125)
 
-void __cdecl FenceManager_ResetFenceObjectForControllers(FenceType param_1,bool param_2)
+void __cdecl
+FenceManager_ResetFenceObjectForControllers(FenceType fenceType,bool shouldClearCallbacks)
 
 {
-  int iVar1;
-  float fVar2;
+  int controllerIndex;
+  float fVar1;
   
-  fVar2 = (float)(longlong)param_1;
-  if ((longlong)param_1 < 0) {
-    fVar2 = fVar2 + 1.8446744e+19;
+  fVar1 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
+    fVar1 = fVar1 + 1.8446744e+19;
   }
-  fVar2 = (float)log2f(fVar2);
-  if (0x1e < (uint)(int)(fVar2 + 0.5)) {
+  fVar1 = (float)log2f(fVar1);
+  if (0x1e < (uint)(int)(fVar1 + 0.5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( fenceIndex ) < (unsigned)( 31 )",
                        "fenceIndex doesn\'t index FENCE_COUNT\n\t%i not in [0, %i)");
   }
-  iVar1 = 0;
+  controllerIndex = 0;
   do {
-    FenceManager_ResetFenceObjectForControllerByIndex(iVar1,(int)(fVar2 + 0.5),param_2);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 8);
+    FenceManager_ResetFenceObjectForControllerByIndex
+              (controllerIndex,(int)(fVar1 + 0.5),shouldClearCallbacks);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return;
 }
 
@@ -164,7 +166,8 @@ void __cdecl FenceManager_ResetFenceObjectForControllers(FenceType param_1,bool 
 // 140B78A30  FenceManager_ResetFenceObjectsForController  (online/fence_manager.cpp:137)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-void __cdecl FenceManager_ResetFenceObjectsForController(int param_1,bool param_2)
+void __cdecl
+FenceManager_ResetFenceObjectsForController(int controllerIndex,bool shouldClearCallbacks)
 
 {
   FenceObject *pFVar1;
@@ -172,7 +175,7 @@ void __cdecl FenceManager_ResetFenceObjectsForController(int param_1,bool param_
   FenceObject **ppFVar3;
   
   uVar2 = 0;
-  ppFVar3 = s_fenceObjects[param_1];
+  ppFVar3 = s_fenceObjects[controllerIndex];
   while( true ) {
     if ((int)s_fenceManagerInitState < 1) {
                     /* WARNING: Subroutine does not return */
@@ -180,7 +183,7 @@ void __cdecl FenceManager_ResetFenceObjectsForController(int param_1,bool param_
                          ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState >= FENCE_MANAGER_INITING)",
                          "%s");
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x9d,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -199,7 +202,7 @@ void __cdecl FenceManager_ResetFenceObjectsForController(int param_1,bool param_
     pFVar1->m_errorCode = 0;
     pFVar1->m_failed = false;
     pFVar1->m_failureDrawTime = 0;
-    if (param_2) {
+    if (shouldClearCallbacks) {
       pFVar1->m_callbacks[0] = (_func___cdecl_void_int_bool *)0x0;
       pFVar1->m_callbacks[1] = (_func___cdecl_void_int_bool *)0x0;
       pFVar1->m_callbacks[2] = (_func___cdecl_void_int_bool *)0x0;
@@ -222,13 +225,14 @@ void __cdecl FenceManager_ResetFenceObjectsForController(int param_1,bool param_
 // 140B788A0  FenceManager_ResetFenceObjectForControllerByType  (online/fence_manager.cpp:146)
 
 void __cdecl
-FenceManager_ResetFenceObjectForControllerByType(int param_1,FenceType param_2,bool param_3)
+FenceManager_ResetFenceObjectForControllerByType
+          (int controllerIndex,FenceType fenceType,bool shouldClearCallbacks)
 
 {
   float fVar1;
   
-  fVar1 = (float)(longlong)param_2;
-  if ((longlong)param_2 < 0) {
+  fVar1 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
     fVar1 = fVar1 + 1.8446744e+19;
   }
   fVar1 = (float)log2f(fVar1);
@@ -238,7 +242,8 @@ FenceManager_ResetFenceObjectForControllerByType(int param_1,FenceType param_2,b
                        ASSERT_TYPE_ASSERT,"(unsigned)( fenceIndex ) < (unsigned)( 31 )",
                        "fenceIndex doesn\'t index FENCE_COUNT\n\t%i not in [0, %i)");
   }
-  FenceManager_ResetFenceObjectForControllerByIndex(param_1,(int)(fVar1 + 0.5),param_3);
+  FenceManager_ResetFenceObjectForControllerByIndex
+            (controllerIndex,(int)(fVar1 + 0.5),shouldClearCallbacks);
   return;
 }
 
@@ -246,7 +251,9 @@ FenceManager_ResetFenceObjectForControllerByType(int param_1,FenceType param_2,b
 // 140B786C0  FenceManager_ResetFenceObjectForControllerByIndex  (online/fence_manager.cpp:155)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-void __cdecl FenceManager_ResetFenceObjectForControllerByIndex(int param_1,int param_2,bool param_3)
+void __cdecl
+FenceManager_ResetFenceObjectForControllerByIndex
+          (int controllerIndex,int fenceIndex,bool shouldClearCallbacks)
 
 {
   FenceObject *pFVar1;
@@ -257,32 +264,32 @@ void __cdecl FenceManager_ResetFenceObjectForControllerByIndex(int param_1,int p
                        ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState >= FENCE_MANAGER_INITING)","%s")
     ;
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x1e < (uint)param_2) {
+  if (0x1e < (uint)fenceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( fenceIndex ) < (unsigned)( 31 )",
                        "fenceIndex doesn\'t index FENCE_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_fenceObjects[param_1][param_2] == (FenceObject *)0x0) {
+  if (s_fenceObjects[controllerIndex][fenceIndex] == (FenceObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(s_fenceObjects[controllerIndex][fenceIndex])",
                        "%s\n\tFenceManager_ResetFenceObjectForControllerByIndex : Fence index %d (%s) is not registered with the fence manager"
                       );
   }
-  pFVar1 = s_fenceObjects[param_1][param_2];
+  pFVar1 = s_fenceObjects[controllerIndex][fenceIndex];
   pFVar1->m_dependenciesMet = false;
   pFVar1->m_isPassing = false;
   pFVar1->m_errorCode = 0;
   pFVar1->m_failed = false;
   pFVar1->m_failureDrawTime = 0;
-  if (param_3) {
+  if (shouldClearCallbacks) {
     pFVar1->m_callbacks[0] = (_func___cdecl_void_int_bool *)0x0;
     pFVar1->m_callbacks[1] = (_func___cdecl_void_int_bool *)0x0;
     pFVar1->m_callbacks[2] = (_func___cdecl_void_int_bool *)0x0;
@@ -297,7 +304,7 @@ void __cdecl FenceManager_ResetFenceObjectForControllerByIndex(int param_1,int p
 
 void __cdecl
 FenceManager_RegisterForFenceDependenciesUpdatesForAllControllers
-          (FenceType param_1,_func___cdecl_void_int_bool *param_2)
+          (FenceType fenceType,_func___cdecl_void_int_bool *callback)
 
 {
   longlong lVar1;
@@ -311,9 +318,9 @@ FenceManager_RegisterForFenceDependenciesUpdatesForAllControllers
   float fVar9;
   
   uVar5 = 0;
-  auVar8 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(longlong)param_1));
-  if ((longlong)param_1 < 0) {
-    auVar8 = ZEXT464((uint)((float)(longlong)param_1 + 1.8446744e+19));
+  auVar8 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(longlong)fenceType));
+  if ((longlong)fenceType < 0) {
+    auVar8 = ZEXT464((uint)((float)(longlong)fenceType + 1.8446744e+19));
   }
   fVar9 = 0.5;
   lVar6 = 0;
@@ -354,7 +361,7 @@ FenceManager_RegisterForFenceDependenciesUpdatesForAllControllers
       pp_Var2 = pp_Var2 + 1;
       if (3 < lVar3) goto LAB_140b782e0;
     }
-    s_fenceObjects[0][lVar1]->m_callbacks[lVar3] = param_2;
+    s_fenceObjects[0][lVar1]->m_callbacks[lVar3] = callback;
     if (iVar4 < 0) break;
     uVar5 = uVar5 + 1;
     lVar6 = lVar6 + 0x1f;
@@ -376,7 +383,7 @@ LAB_140b782e0:
 
 void __cdecl
 FenceManager_RegisterForFenceDependenciesUpdatesForController
-          (int param_1,FenceType param_2,_func___cdecl_void_int_bool *param_3)
+          (int controllerIndex,FenceType fenceType,_func___cdecl_void_int_bool *callback)
 
 {
   _func___cdecl_void_int_bool **pp_Var1;
@@ -391,14 +398,14 @@ FenceManager_RegisterForFenceDependenciesUpdatesForController
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState == FENCE_MANAGER_INITED)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  fVar6 = (float)(longlong)param_2;
-  if ((longlong)param_2 < 0) {
+  fVar6 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
     fVar6 = fVar6 + 1.8446744e+19;
   }
   fVar6 = (float)log2f(fVar6);
@@ -409,7 +416,7 @@ FenceManager_RegisterForFenceDependenciesUpdatesForController
                        ASSERT_TYPE_ASSERT,"(unsigned)( fenceIndex ) < (unsigned)( 31 )",
                        "fenceIndex doesn\'t index FENCE_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_fenceObjects[param_1][(int)uVar5] == (FenceObject *)0x0) {
+  if (s_fenceObjects[controllerIndex][(int)uVar5] == (FenceObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(s_fenceObjects[controllerIndex][fenceIndex])",
@@ -417,12 +424,12 @@ FenceManager_RegisterForFenceDependenciesUpdatesForController
                       );
   }
   uVar2 = 0;
-  pp_Var1 = s_fenceObjects[param_1][(int)uVar5]->m_callbacks;
+  pp_Var1 = s_fenceObjects[controllerIndex][(int)uVar5]->m_callbacks;
   uVar4 = uVar2;
   do {
     iVar3 = (int)uVar4;
     if (*pp_Var1 == (_func___cdecl_void_int_bool *)0x0) {
-      s_fenceObjects[param_1][(int)uVar5]->m_callbacks[iVar3] = param_3;
+      s_fenceObjects[controllerIndex][(int)uVar5]->m_callbacks[iVar3] = callback;
       if (-1 < iVar3) {
         return;
       }
@@ -443,7 +450,7 @@ FenceManager_RegisterForFenceDependenciesUpdatesForController
 // 140B77F40  FenceManager_RegisterFence  (online/fence_manager.cpp:202)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-void __cdecl FenceManager_RegisterFence(FenceType param_1,FenceObject *param_2)
+void __cdecl FenceManager_RegisterFence(FenceType fenceType,FenceObject *fence)
 
 {
   uint uVar1;
@@ -455,7 +462,7 @@ void __cdecl FenceManager_RegisterFence(FenceType param_1,FenceObject *param_2)
                        ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState >= FENCE_MANAGER_INITING)","%s")
     ;
   }
-  if (7 < (uint)param_2->m_controllerIndex) {
+  if (7 < (uint)fence->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( fence->m_controllerIndex ) < (unsigned)( 8 )"
@@ -463,8 +470,8 @@ void __cdecl FenceManager_RegisterFence(FenceType param_1,FenceObject *param_2)
                        "fence->m_controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  fVar2 = (float)(longlong)param_1;
-  if ((longlong)param_1 < 0) {
+  fVar2 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
     fVar2 = fVar2 + 1.8446744e+19;
   }
   fVar2 = (float)log2f(fVar2);
@@ -475,14 +482,14 @@ void __cdecl FenceManager_RegisterFence(FenceType param_1,FenceObject *param_2)
                        ASSERT_TYPE_ASSERT,"(unsigned)( fenceIndex ) < (unsigned)( 31 )",
                        "fenceIndex doesn\'t index FENCE_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_fenceObjects[param_2->m_controllerIndex][(int)uVar1] != (FenceObject *)0x0) {
+  if (s_fenceObjects[fence->m_controllerIndex][(int)uVar1] != (FenceObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,"",
                        "FenceManager_RegisterFence : fence index %d (%s) already has a registered object for controller %d\n"
                       );
   }
-  s_fenceObjects[param_2->m_controllerIndex][(int)uVar1] = param_2;
+  s_fenceObjects[fence->m_controllerIndex][(int)uVar1] = fence;
   return;
 }
 
@@ -490,7 +497,7 @@ void __cdecl FenceManager_RegisterFence(FenceType param_1,FenceObject *param_2)
 // 140B77590  FenceManager_IsFenceComplete  (online/fence_manager.cpp:224)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-bool __cdecl FenceManager_IsFenceComplete(int param_1,FenceType param_2)
+bool __cdecl FenceManager_IsFenceComplete(int controllerIndex,FenceType fenceType)
 
 {
   bool bVar1;
@@ -502,14 +509,14 @@ bool __cdecl FenceManager_IsFenceComplete(int param_1,FenceType param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState == FENCE_MANAGER_INITED)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  fVar3 = (float)(longlong)param_2;
-  if ((longlong)param_2 < 0) {
+  fVar3 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
     fVar3 = fVar3 + 1.8446744e+19;
   }
   fVar3 = (float)log2f(fVar3);
@@ -520,14 +527,14 @@ bool __cdecl FenceManager_IsFenceComplete(int param_1,FenceType param_2)
                        ASSERT_TYPE_ASSERT,"(unsigned)( fenceIndex ) < (unsigned)( 31 )",
                        "fenceIndex doesn\'t index FENCE_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_fenceObjects[param_1][(int)uVar2] == (FenceObject *)0x0) {
+  if (s_fenceObjects[controllerIndex][(int)uVar2] == (FenceObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(s_fenceObjects[controllerIndex][fenceIndex])",
                        "%s\n\tFenceManager_IsFencePassing : Fence index %d (%s) is not registered with the fence manager"
                       );
   }
-  bVar1 = FenceObject::IsComplete(s_fenceObjects[param_1][(int)uVar2]);
+  bVar1 = FenceObject::IsComplete(s_fenceObjects[controllerIndex][(int)uVar2]);
   return bVar1;
 }
 
@@ -535,7 +542,7 @@ bool __cdecl FenceManager_IsFenceComplete(int param_1,FenceType param_2)
 // 140B779A0  FenceManager_IsFencePassing  (online/fence_manager.cpp:238)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-bool __cdecl FenceManager_IsFencePassing(int param_1,FenceType param_2)
+bool __cdecl FenceManager_IsFencePassing(int controllerIndex,FenceType fenceType)
 
 {
   bool bVar1;
@@ -547,14 +554,14 @@ bool __cdecl FenceManager_IsFencePassing(int param_1,FenceType param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState == FENCE_MANAGER_INITED)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  fVar3 = (float)(longlong)param_2;
-  if ((longlong)param_2 < 0) {
+  fVar3 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
     fVar3 = fVar3 + 1.8446744e+19;
   }
   fVar3 = (float)log2f(fVar3);
@@ -565,15 +572,15 @@ bool __cdecl FenceManager_IsFencePassing(int param_1,FenceType param_2)
                        ASSERT_TYPE_ASSERT,"(unsigned)( fenceIndex ) < (unsigned)( 31 )",
                        "fenceIndex doesn\'t index FENCE_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_fenceObjects[param_1][(int)uVar2] == (FenceObject *)0x0) {
+  if (s_fenceObjects[controllerIndex][(int)uVar2] == (FenceObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"(s_fenceObjects[controllerIndex][fenceIndex])",
                        "%s\n\tFenceManager_IsFencePassing : Fence index %d (%s) is not registered with the fence manager"
                       );
   }
-  if (s_fenceObjects[param_1][(int)uVar2] != (FenceObject *)0x0) {
-    bVar1 = FenceObject::IsPassing(s_fenceObjects[param_1][(int)uVar2]);
+  if (s_fenceObjects[controllerIndex][(int)uVar2] != (FenceObject *)0x0) {
+    bVar1 = FenceObject::IsPassing(s_fenceObjects[controllerIndex][(int)uVar2]);
     return bVar1;
   }
   return false;
@@ -616,7 +623,7 @@ bool __thiscall FenceObject::IsComplete(FenceObject *this)
 // 140B77BA0  FenceManager_IsFencePassingForAllControllers  (online/fence_manager.cpp:257)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-bool __cdecl FenceManager_IsFencePassingForAllControllers(FenceType param_1)
+bool __cdecl FenceManager_IsFencePassingForAllControllers(FenceType fenceType)
 
 {
   longlong lVar1;
@@ -634,9 +641,9 @@ bool __cdecl FenceManager_IsFencePassingForAllControllers(FenceType param_1)
                        ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState == FENCE_MANAGER_INITED)","%s");
   }
   uVar4 = 0;
-  auVar7 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(longlong)param_1));
-  if ((longlong)param_1 < 0) {
-    auVar7 = ZEXT464((uint)((float)(longlong)param_1 + 1.8446744e+19));
+  auVar7 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(longlong)fenceType));
+  if ((longlong)fenceType < 0) {
+    auVar7 = ZEXT464((uint)((float)(longlong)fenceType + 1.8446744e+19));
   }
   fVar8 = 0.5;
   uVar5 = uVar4;
@@ -722,7 +729,7 @@ bool __thiscall FenceObject::IsFailed(FenceObject *this)
 // 140B77770  FenceManager_IsFenceFailed  (online/fence_manager.cpp:273)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-bool __cdecl FenceManager_IsFenceFailed(int param_1,FenceType param_2)
+bool __cdecl FenceManager_IsFenceFailed(int controllerIndex,FenceType fenceType)
 
 {
   uint uVar1;
@@ -733,14 +740,14 @@ bool __cdecl FenceManager_IsFenceFailed(int param_1,FenceType param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x112,
                        ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState == FENCE_MANAGER_INITED)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x113,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  fVar2 = (float)(longlong)param_2;
-  if ((longlong)param_2 < 0) {
+  fVar2 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
     fVar2 = fVar2 + 1.8446744e+19;
   }
   fVar2 = (float)log2f(fVar2);
@@ -751,27 +758,27 @@ bool __cdecl FenceManager_IsFenceFailed(int param_1,FenceType param_2)
                        ASSERT_TYPE_ASSERT,"(unsigned)( fenceIndex ) < (unsigned)( 31 )",
                        "fenceIndex doesn\'t index FENCE_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_fenceObjects[param_1][(int)uVar1] == (FenceObject *)0x0) {
+  if (s_fenceObjects[controllerIndex][(int)uVar1] == (FenceObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x118,
                        ASSERT_TYPE_ASSERT,"(s_fenceObjects[controllerIndex][fenceIndex])",
                        "%s\n\tFenceManager_IsFencePassing : Fence index %d (%s) is not registered with the fence manager"
                       );
   }
-  if (7 < (uint)s_fenceObjects[param_1][(int)uVar1]->m_controllerIndex) {
+  if (7 < (uint)s_fenceObjects[controllerIndex][(int)uVar1]->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.h",0x109,
                        ASSERT_TYPE_ASSERT,"(unsigned)( m_controllerIndex ) < (unsigned)( 8 )",
                        "m_controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_fenceObjects[param_1][(int)uVar1]->m_failed;
+  return s_fenceObjects[controllerIndex][(int)uVar1]->m_failed;
 }
 
 
 // 140B75D90  FenceManager_AreDependenciesMetForAllControllers  (online/fence_manager.cpp:287)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-bool __cdecl FenceManager_AreDependenciesMetForAllControllers(FenceType param_1)
+bool __cdecl FenceManager_AreDependenciesMetForAllControllers(FenceType fenceType)
 
 {
   longlong lVar1;
@@ -783,8 +790,8 @@ bool __cdecl FenceManager_AreDependenciesMetForAllControllers(FenceType param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x120,
                        ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState == FENCE_MANAGER_INITED)","%s");
   }
-  fVar3 = (float)(longlong)param_1;
-  if ((longlong)param_1 < 0) {
+  fVar3 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
     fVar3 = fVar3 + 1.8446744e+19;
   }
   fVar3 = (float)log2f(fVar3);
@@ -817,7 +824,7 @@ bool __cdecl FenceManager_AreDependenciesMetForAllControllers(FenceType param_1)
 // 140B75C30  FenceManager_AreDependenciesMet  (online/fence_manager.cpp:307)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-bool __cdecl FenceManager_AreDependenciesMet(int param_1,FenceType param_2)
+bool __cdecl FenceManager_AreDependenciesMet(int controllerIndex,FenceType fenceType)
 
 {
   float fVar1;
@@ -827,8 +834,8 @@ bool __cdecl FenceManager_AreDependenciesMet(int param_1,FenceType param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x134,
                        ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState == FENCE_MANAGER_INITED)","%s");
   }
-  fVar1 = (float)(longlong)param_2;
-  if ((longlong)param_2 < 0) {
+  fVar1 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
     fVar1 = fVar1 + 1.8446744e+19;
   }
   fVar1 = (float)log2f(fVar1);
@@ -838,20 +845,20 @@ bool __cdecl FenceManager_AreDependenciesMet(int param_1,FenceType param_2)
                        ASSERT_TYPE_ASSERT,"(unsigned)( fenceIndex ) < (unsigned)( 31 )",
                        "fenceIndex doesn\'t index FENCE_COUNT\n\t%i not in [0, %i)");
   }
-  if (7 < (uint)s_fenceObjects[param_1][(int)(fVar1 + 0.5)]->m_controllerIndex) {
+  if (7 < (uint)s_fenceObjects[controllerIndex][(int)(fVar1 + 0.5)]->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.h",0xf7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( m_controllerIndex ) < (unsigned)( 8 )",
                        "m_controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_fenceObjects[param_1][(int)(fVar1 + 0.5)]->m_dependenciesMet;
+  return s_fenceObjects[controllerIndex][(int)(fVar1 + 0.5)]->m_dependenciesMet;
 }
 
 
 // 140B76AB0  FenceManager_GetErrorCode  (online/fence_manager.cpp:319)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-int __cdecl FenceManager_GetErrorCode(int param_1,FenceType param_2)
+int __cdecl FenceManager_GetErrorCode(int controllerIndex,FenceType fenceType)
 
 {
   int iVar1;
@@ -862,8 +869,8 @@ int __cdecl FenceManager_GetErrorCode(int param_1,FenceType param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.cpp",0x140,
                        ASSERT_TYPE_ASSERT,"(s_fenceManagerInitState == FENCE_MANAGER_INITED)","%s");
   }
-  fVar2 = (float)(longlong)param_2;
-  if ((longlong)param_2 < 0) {
+  fVar2 = (float)(longlong)fenceType;
+  if ((longlong)fenceType < 0) {
     fVar2 = fVar2 + 1.8446744e+19;
   }
   fVar2 = (float)log2f(fVar2);
@@ -875,7 +882,7 @@ int __cdecl FenceManager_GetErrorCode(int param_1,FenceType param_2)
   }
                     /* WARNING: Could not recover jumptable at 0x000140b76b88. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (**(code **)s_fenceObjects[param_1][(int)(fVar2 + 0.5)]->_padding_)();
+  iVar1 = (**(code **)s_fenceObjects[controllerIndex][(int)(fVar2 + 0.5)]->_padding_)();
   return iVar1;
 }
 
@@ -1084,7 +1091,7 @@ void __cdecl FenceManager_Frame(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FenceManager_GetRetailDebug(char *param_1,int param_2)
+void __cdecl FenceManager_GetRetailDebug(char *destString,int maxLength)
 
 {
   FenceObject *pFVar1;
@@ -1142,7 +1149,7 @@ LAB_140b76ceb:
         pcVar3 = "Fence %i: Active\n";
 LAB_140b76d79:
         pcVar3 = va(pcVar3);
-        I_strcat_truncate(param_1,(longlong)param_2,pcVar3);
+        I_strcat_truncate(destString,(longlong)maxLength,pcVar3);
       }
       iVar5 = iVar5 + 1;
       ppFVar4 = ppFVar4 + 1;
@@ -1159,112 +1166,112 @@ LAB_140b76d79:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl FenceManager_DrawDebug(int param_1,CgDrawDebug *param_2)
+void __cdecl FenceManager_DrawDebug(int controllerIndex,CgDrawDebug *drawDebug)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   int iVar3;
-  vec4_t *pvVar4;
-  char **ppcVar5;
-  ScreenPlacement *pSVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
-  float fVar9;
-  undefined1 auVar10 [64];
+  vec4_t *color;
+  char **ppcVar4;
+  ScreenPlacement *sP;
+  float fVar5;
+  undefined1 auVar6 [64];
+  float labelWidth;
+  undefined1 auVar7 [64];
   undefined1 auStackY_f8 [32];
-  char *pcVar11;
+  char *pcVar8;
   char local_b8 [64];
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar6 = &scrPlaceFull;
+    sP = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
         iVar3 = 0x7f;
-        pcVar11 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        pcVar8 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
         iVar3 = 0x82;
-        pcVar11 = "Unsupported activeScreenPlacementMode";
+        pcVar8 = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar3,
-                         ASSERT_TYPE_ASSERT,"",pcVar11);
+                         ASSERT_TYPE_ASSERT,"",pcVar8);
     }
-    pSVar6 = scrPlaceViewDisplay + (int)LVar2;
+    sP = scrPlaceViewDisplay + (int)LVar2;
   }
-  auVar8 = ZEXT464(0x41a00000);
-  fVar9 = 50.0;
-  auVar10 = ZEXT464(0x42960000);
-  ppcVar5 = s_fenceNames;
+  auVar6 = ZEXT464(0x41a00000);
+  labelWidth = 50.0;
+  auVar7 = ZEXT464(0x42960000);
+  ppcVar4 = s_fenceNames;
   do {
-    pcVar11 = ppcVar5[(longlong)param_1 * 0x1f + 0x4dbfcc];
-    if (7 < *(uint *)(pcVar11 + 8)) {
+    pcVar8 = ppcVar4[(longlong)controllerIndex * 0x1f + 0x4dbfcc];
+    if (7 < *(uint *)(pcVar8 + 8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.h",0xfd,
                          ASSERT_TYPE_ASSERT,"(unsigned)( m_controllerIndex ) < (unsigned)( 8 )",
                          "m_controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if ((pcVar11[0xd] == '\0') && (pcVar11[0xe] == '\0')) {
+    if ((pcVar8[0xd] == '\0') && (pcVar8[0xe] == '\0')) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
     if (bVar1) {
-      if (7 < *(uint *)(pcVar11 + 8)) {
+      if (7 < *(uint *)(pcVar8 + 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.h",0x109,
                            ASSERT_TYPE_ASSERT,"(unsigned)( m_controllerIndex ) < (unsigned)( 8 )",
                            "m_controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
       }
-      if (pcVar11[0xe] != '\0') {
-        if (*(int *)(pcVar11 + 0x48) == 0) {
+      if (pcVar8[0xe] != '\0') {
+        if (*(int *)(pcVar8 + 0x48) == 0) {
           iVar3 = Sys_Milliseconds();
-          *(int *)(pcVar11 + 0x48) = iVar3;
+          *(int *)(pcVar8 + 0x48) = iVar3;
         }
         iVar3 = Sys_Milliseconds();
-        if (iVar3 - *(int *)(pcVar11 + 0x48) < 5000) {
-          (*(code *)**(undefined8 **)pcVar11)(pcVar11);
+        if (iVar3 - *(int *)(pcVar8 + 0x48) < 5000) {
+          (*(code *)**(undefined8 **)pcVar8)(pcVar8);
           Com_sprintf<64>(&local_b8,"Failed %d  ");
-          pvVar4 = &colorRed;
+          color = &colorRed;
           goto LAB_140b761a1;
         }
       }
     }
     else {
-      pcVar11[0x48] = '\0';
-      pcVar11[0x49] = '\0';
-      pcVar11[0x4a] = '\0';
-      pcVar11[0x4b] = '\0';
-      if (7 < *(uint *)(pcVar11 + 8)) {
+      pcVar8[0x48] = '\0';
+      pcVar8[0x49] = '\0';
+      pcVar8[0x4a] = '\0';
+      pcVar8[0x4b] = '\0';
+      if (7 < *(uint *)(pcVar8 + 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.h",0xf7,
                            ASSERT_TYPE_ASSERT,"(unsigned)( m_controllerIndex ) < (unsigned)( 8 )",
                            "m_controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
       }
-      if (pcVar11[0xc] == '\0') {
-        (*(code *)**(undefined8 **)pcVar11)(pcVar11);
+      if (pcVar8[0xc] == '\0') {
+        (*(code *)**(undefined8 **)pcVar8)(pcVar8);
         Com_sprintf<64>(&local_b8,"Pending %d  ");
-        pvVar4 = &colorWhite;
+        color = &colorWhite;
       }
       else {
-        (*(code *)**(undefined8 **)pcVar11)();
+        (*(code *)**(undefined8 **)pcVar8)();
         Com_sprintf<64>(&local_b8,"Active %d  ");
-        pvVar4 = &colorGreen;
+        color = &colorGreen;
       }
 LAB_140b761a1:
-      fVar7 = CgDrawDebug::CornerPrint
-                        (param_2,pSVar6,auVar10._0_4_,auVar8._0_4_,fVar9,local_b8,*ppcVar5,pvVar4);
-      auVar8 = ZEXT464((uint)(auVar8._0_4_ + fVar7));
+      fVar5 = CgDrawDebug::CornerPrint
+                        (drawDebug,sP,auVar7._0_4_,auVar6._0_4_,labelWidth,local_b8,*ppcVar4,color);
+      auVar6 = ZEXT464((uint)(auVar6._0_4_ + fVar5));
     }
-    ppcVar5 = ppcVar5 + 1;
-    if (0x147806437 < (longlong)ppcVar5) {
+    ppcVar4 = ppcVar4 + 1;
+    if (0x147806437 < (longlong)ppcVar4) {
       return;
     }
   } while( true );
@@ -1274,15 +1281,16 @@ LAB_140b761a1:
 // 140B77200  FenceManager_GetStatusStringForFenceIndex  (online/fence_manager.cpp:473)
 
 void __cdecl
-FenceManager_GetStatusStringForFenceIndex(int param_1,int param_2,char *param_3,int param_4)
+FenceManager_GetStatusStringForFenceIndex
+          (int controllerIndex,int fenceIndex,char *fenceStatusString,int maxLength)
 
 {
   FenceObject *this;
   bool bVar1;
   char *pcVar2;
   
-  if ((uint)param_2 < 0x1f) {
-    this = s_fenceObjects[param_1][param_2];
+  if ((uint)fenceIndex < 0x1f) {
+    this = s_fenceObjects[controllerIndex][fenceIndex];
     bVar1 = FenceObject::IsComplete(this);
     if (bVar1) {
       bVar1 = FenceObject::IsFailed(this);
@@ -1292,7 +1300,7 @@ FenceManager_GetStatusStringForFenceIndex(int param_1,int param_2,char *param_3,
       }
       (**(code **)this->_padding_)(this);
       pcVar2 = va(pcVar2);
-      I_strcat_truncate(param_3,(longlong)param_4,pcVar2);
+      I_strcat_truncate(fenceStatusString,(longlong)maxLength,pcVar2);
       return;
     }
     bVar1 = FenceObject::AreDependenciesMet(this);
@@ -1305,7 +1313,7 @@ FenceManager_GetStatusStringForFenceIndex(int param_1,int param_2,char *param_3,
       pcVar2 = "2%d ";
     }
     pcVar2 = va(pcVar2);
-    I_strcat_truncate(param_3,(longlong)param_4,pcVar2);
+    I_strcat_truncate(fenceStatusString,(longlong)maxLength,pcVar2);
   }
   return;
 }
@@ -1313,7 +1321,8 @@ FenceManager_GetStatusStringForFenceIndex(int param_1,int param_2,char *param_3,
 
 // 140B770E0  FenceManager_GetStatusStringForAllFences  (online/fence_manager.cpp:507)
 
-void __cdecl FenceManager_GetStatusStringForAllFences(int param_1,char *param_2,int param_3)
+void __cdecl
+FenceManager_GetStatusStringForAllFences(int controllerIndex,char *fenceStatusString,int maxLength)
 
 {
   FenceObject *this;
@@ -1324,7 +1333,7 @@ void __cdecl FenceManager_GetStatusStringForAllFences(int param_1,char *param_2,
   uVar3 = 0;
   do {
     if (uVar3 < 0x1f) {
-      this = s_fenceObjects[param_1][uVar3];
+      this = s_fenceObjects[controllerIndex][uVar3];
       bVar1 = FenceObject::IsComplete(this);
       if (bVar1) {
         bVar1 = FenceObject::IsFailed(this);
@@ -1346,7 +1355,7 @@ void __cdecl FenceManager_GetStatusStringForAllFences(int param_1,char *param_2,
         }
       }
       pcVar2 = va(pcVar2);
-      I_strcat_truncate(param_2,(longlong)param_3,pcVar2);
+      I_strcat_truncate(fenceStatusString,(longlong)maxLength,pcVar2);
     }
     uVar3 = uVar3 + 1;
   } while ((longlong)uVar3 < 0x1f);
@@ -1359,21 +1368,21 @@ void __cdecl FenceManager_GetStatusStringForAllFences(int param_1,char *param_2,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl FenceManager_PrintStatusStringForAllFences(int param_1)
+void __cdecl FenceManager_PrintStatusStringForAllFences(int controllerIndex)
 
 {
-  int iVar1;
+  int fenceIndex;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
   memset(local_418,0,0x400);
-  iVar1 = 0;
+  fenceIndex = 0;
   do {
-    FenceManager_GetStatusStringForFenceIndex(param_1,iVar1,local_418,0x400);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 0x1f);
+    FenceManager_GetStatusStringForFenceIndex(controllerIndex,fenceIndex,local_418,0x400);
+    fenceIndex = fenceIndex + 1;
+  } while (fenceIndex < 0x1f);
   Com_Printf(0x19,"FenceManager_PrintStatusStringForAllFences\n");
   Com_Printf(0x19,"%s\n");
   return;
@@ -1383,7 +1392,7 @@ void __cdecl FenceManager_PrintStatusStringForAllFences(int param_1)
 // 140B76E30  FenceManager_GetRootFenceNotPassingForFenceType  (online/fence_manager.cpp:588)
 // global s_fenceManagerInitState 149ee6180 HighGlobal FenceManagerInitState (4)
 
-int __cdecl FenceManager_GetRootFenceNotPassingForFenceType(int param_1,FenceType param_2)
+int __cdecl FenceManager_GetRootFenceNotPassingForFenceType(int controllerIndex,FenceType fenceType)
 
 {
   Online_ErrorReporting *this;
@@ -1397,30 +1406,31 @@ int __cdecl FenceManager_GetRootFenceNotPassingForFenceType(int param_1,FenceTyp
   float fVar8;
   
   if (s_fenceManagerInitState == FENCE_MANAGER_INITED) {
-    fVar8 = (float)(longlong)param_2;
-    if ((longlong)param_2 < 0) {
+    fVar8 = (float)(longlong)fenceType;
+    if ((longlong)fenceType < 0) {
       fVar8 = fVar8 + 1.8446744e+19;
     }
     fVar8 = (float)log2f(fVar8);
     uVar7 = (uint)(fVar8 + 0.5);
     if (uVar7 < 0x1f) {
       lVar5 = (longlong)(int)uVar7;
-      if (7 < (uint)s_fenceObjects[param_1][lVar5]->m_controllerIndex) {
+      if (7 < (uint)s_fenceObjects[controllerIndex][lVar5]->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.h",0x103,
                            ASSERT_TYPE_ASSERT,"(unsigned)( m_controllerIndex ) < (unsigned)( 8 )",
                            "m_controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
       }
-      if (s_fenceObjects[param_1][lVar5]->m_isPassing == false) {
-        if (s_fenceObjects[param_1][lVar5]->m_fenceDependencies != 0) {
+      if (s_fenceObjects[controllerIndex][lVar5]->m_isPassing == false) {
+        if (s_fenceObjects[controllerIndex][lVar5]->m_fenceDependencies != 0) {
           iVar6 = 0;
 LAB_140b76f46:
           uVar2 = 0;
           lVar3 = 0;
-          ppFVar4 = s_fenceObjects[param_1];
+          ppFVar4 = s_fenceObjects[controllerIndex];
           do {
             uVar1 = (uint)uVar2;
-            if ((s_fenceObjects[param_1][lVar5]->m_fenceDependencies >> (uVar2 & 0x3f) & 1) != 0) {
+            if ((s_fenceObjects[controllerIndex][lVar5]->m_fenceDependencies >> (uVar2 & 0x3f) & 1)
+                != 0) {
               if (7 < (uint)(*ppFVar4)->m_controllerIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\fence_manager.h",
@@ -1457,7 +1467,7 @@ LAB_140b76fc4:
   lVar5 = lVar3;
   uVar7 = uVar1;
   iVar6 = iVar6 + 1;
-  if (s_fenceObjects[param_1][lVar3]->m_fenceDependencies == 0) {
+  if (s_fenceObjects[controllerIndex][lVar3]->m_fenceDependencies == 0) {
     return uVar1;
   }
   goto LAB_140b76f46;
@@ -1468,17 +1478,18 @@ LAB_140b76fc4:
 
 void __cdecl
 FenceManager_GetStatusStringForRootFenceNotPassing
-          (int param_1,FenceType param_2,char *param_3,int param_4)
+          (int controllerIndex,FenceType fenceType,char *fenceStatusString,int maxLength)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int fenceIndex;
+  char *src;
   
-  iVar1 = FenceManager_GetRootFenceNotPassingForFenceType(param_1,param_2);
-  pcVar2 = va("%02d");
-  I_strcat_truncate(param_3,(longlong)param_4,pcVar2);
-  if (-1 < iVar1) {
-    FenceManager_GetStatusStringForFenceIndex(param_1,iVar1,param_3,param_4);
+  fenceIndex = FenceManager_GetRootFenceNotPassingForFenceType(controllerIndex,fenceType);
+  src = va("%02d");
+  I_strcat_truncate(fenceStatusString,(longlong)maxLength,src);
+  if (-1 < fenceIndex) {
+    FenceManager_GetStatusStringForFenceIndex
+              (controllerIndex,fenceIndex,fenceStatusString,maxLength);
   }
   return;
 }

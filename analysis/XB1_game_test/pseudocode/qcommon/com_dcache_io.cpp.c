@@ -18,14 +18,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-uchar * __cdecl DCache_IO_GetBlockBuffer(BlockBufferType param_1)
+uchar * __cdecl DCache_IO_GetBlockBuffer(BlockBufferType type)
 
 {
   ThreadContext TVar1;
   
   TVar1 = Sys_GetCurrentThreadContext();
   if (TVar1 == THREAD_CONTEXT_DATABASE) {
-    return s_dbDcacheBlockBuf[(int)param_1];
+    return s_dbDcacheBlockBuf[(int)type];
   }
   if (TVar1 != THREAD_CONTEXT_FILE_STREAM) {
     if (TVar1 != THREAD_CONTEXT_MAIN) {
@@ -34,9 +34,9 @@ uchar * __cdecl DCache_IO_GetBlockBuffer(BlockBufferType param_1)
                          ASSERT_TYPE_ASSERT,"( currentThread ) == ( THREAD_CONTEXT_MAIN )",
                          "%s == %s\n\t%i, %i");
     }
-    return s_mainDcacheBlockBuf[(int)param_1];
+    return s_mainDcacheBlockBuf[(int)type];
   }
-  return s_fsDcacheBlockBuf[(int)param_1];
+  return s_fsDcacheBlockBuf[(int)type];
 }
 
 
@@ -46,19 +46,19 @@ uchar * __cdecl DCache_IO_GetBlockBuffer(BlockBufferType param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dcacheFileResult_t __cdecl
-DCache_IO_CreateFile(dcacheType_t param_1,char *param_2,int param_3,fileHandle_t *param_4)
+DCache_IO_CreateFile(dcacheType_t cacheType,char *fileName,int fileSize,fileHandle_t *handle)
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int iVar2;
   LPCWSTR lpWideCharStr;
-  longlong lVar4;
-  Online_ErrorReporting *pOVar5;
+  longlong lVar3;
+  Online_ErrorReporting *pOVar4;
+  longlong *plVar5;
   longlong *plVar6;
-  longlong *plVar7;
-  dcacheFileResult_t dVar8;
-  longlong *plVar9;
+  dcacheFileResult_t dVar7;
+  longlong *plVar8;
   undefined1 auStackY_4e8 [32];
   longlong *local_4a8;
   longlong *local_4a0;
@@ -78,27 +78,27 @@ DCache_IO_CreateFile(dcacheType_t param_1,char *param_2,int param_3,fileHandle_t
   
   local_458 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_4e8;
-  dVar8 = DCACHE_FILERESULT_CREATED;
-  local_460 = param_2;
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  dVar7 = DCACHE_FILERESULT_CREATED;
+  local_460 = fileName;
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_4 == (fileHandle_t *)0x0) {
+  if (handle == (fileHandle_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(handle)","%s");
   }
-  plVar6 = (longlong *)0x0;
+  plVar5 = (longlong *)0x0;
   local_478 = (longlong *)0x0;
-  plVar7 = (longlong *)0x0;
+  plVar6 = (longlong *)0x0;
   local_470 = (longlong *)0x0;
-  plVar9 = (longlong *)0x0;
+  plVar8 = (longlong *)0x0;
   local_480 = (longlong *)0x0;
-  if (param_1 == DCACHE_TYPE_PERSISTENT) {
+  if (cacheType == DCACHE_TYPE_PERSISTENT) {
     local_498.__a = 0x5612147b;
     local_498.__b = 0xe843;
     local_498.__c = 0x45e3;
@@ -111,18 +111,18 @@ DCache_IO_CreateFile(dcacheType_t param_1,char *param_2,int param_3,fileHandle_t
     local_498.__j = 0x8e;
     local_498.__k = '\x17';
     local_4a8 = (longlong *)0x0;
-    lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                      (L"Windows.Storage.ApplicationData",&local_498,&local_4a8);
-    if (lVar2 < 0) {
+    __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                        (L"Windows.Storage.ApplicationData",&local_498,&local_4a8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(lVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     local_4a0 = (longlong *)0x0;
-    iVar3 = (**(code **)(*local_4a8 + 0x30))(local_4a8,&local_4a0);
+    iVar2 = (**(code **)(*local_4a8 + 0x30))(local_4a8,&local_4a0);
     plVar1 = local_4a0;
-    if (iVar3 < 0) {
+    if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(iVar2);
     }
     if (local_4a0 != (longlong *)0x0) {
       (**(code **)(*local_4a0 + 8))();
@@ -148,14 +148,14 @@ DCache_IO_CreateFile(dcacheType_t param_1,char *param_2,int param_3,fileHandle_t
       (**(code **)(*plVar1 + 8))(plVar1);
       local_478 = plVar1;
       (**(code **)(*plVar1 + 0x10))(plVar1);
-      plVar6 = plVar1;
+      plVar5 = plVar1;
     }
     local_4a8 = (longlong *)0x0;
-    iVar3 = (**(code **)(*plVar6 + 0x30))(plVar6,&local_4a8);
+    iVar2 = (**(code **)(*plVar5 + 0x30))(plVar5,&local_4a8);
     plVar1 = local_4a8;
-    if (iVar3 < 0) {
+    if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(iVar2);
     }
     if (local_4a8 != (longlong *)0x0) {
       (**(code **)(*local_4a8 + 8))();
@@ -168,54 +168,54 @@ DCache_IO_CreateFile(dcacheType_t param_1,char *param_2,int param_3,fileHandle_t
       (**(code **)(*plVar1 + 8))(plVar1);
       local_470 = plVar1;
       (**(code **)(*plVar1 + 0x10))(plVar1);
-      plVar7 = plVar1;
+      plVar6 = plVar1;
     }
     local_4a0 = (longlong *)0x0;
-    if ((plVar7 != (longlong *)0x0) &&
-       (iVar3 = (**(code **)*plVar7)(plVar7,&__uuidof__AUIStorageItem_Storage_Windows__,&local_4a0),
-       iVar3 < 0)) {
+    if ((plVar6 != (longlong *)0x0) &&
+       (iVar2 = (**(code **)*plVar6)(plVar6,&__uuidof__AUIStorageItem_Storage_Windows__,&local_4a0),
+       iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(iVar2);
     }
     plVar1 = local_4a0;
     local_4a8 = (longlong *)0x0;
     local_450 = local_4a0;
-    iVar3 = (**(code **)(*local_4a0 + 0x38))(local_4a0,&local_4a8);
-    if (iVar3 < 0) {
+    iVar2 = (**(code **)(*local_4a0 + 0x38))(local_4a0,&local_4a8);
+    if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(iVar2);
     }
-    lVar4 = 0;
+    lVar3 = 0;
     if ((local_4a8 != (longlong *)0x0) &&
-       (iVar3 = __Platform_WindowsDuplicateString(local_4a8,&local_468), lVar4 = local_468,
-       iVar3 < 0)) {
+       (iVar2 = __Platform_WindowsDuplicateString(local_4a8,&local_468), lVar3 = local_468,
+       iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(iVar2);
     }
     __Platform_WindowsDeleteString(local_4a8);
-    local_498._0_8_ = lVar4;
-    if (lVar4 != 0) {
+    local_498._0_8_ = lVar3;
+    if (lVar3 != 0) {
       local_480 = (longlong *)0x0;
-      iVar3 = __Platform_WindowsDuplicateString(lVar4,&local_488);
-      if (iVar3 < 0) {
+      iVar2 = __Platform_WindowsDuplicateString(lVar3,&local_488);
+      if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(iVar2);
       }
       local_480 = local_488;
-      plVar9 = local_488;
+      plVar8 = local_488;
     }
-    __Platform_WindowsDeleteString(lVar4);
+    __Platform_WindowsDeleteString(lVar3);
     (**(code **)(*plVar1 + 0x10))(plVar1);
-    lpWideCharStr = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(plVar9,0);
-    iVar3 = WideCharToMultiByte(0xfde9,0,lpWideCharStr,-1,local_348,0x100,(LPCSTR)0x0,(LPBOOL)0x0);
-    if (iVar3 == 0) {
-      pOVar5 = Online_ErrorReporting::GetInstancePtr();
-      Online_ErrorReporting::ReportError(pOVar5,IO_CREATE_FILE_PERSISTENT_PATH,(char *)0x0);
-      __Platform_WindowsDeleteString(plVar9);
-      if (plVar7 != (longlong *)0x0) {
-        (**(code **)(*plVar7 + 0x10))(plVar7);
+    lpWideCharStr = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(plVar8,0);
+    iVar2 = WideCharToMultiByte(0xfde9,0,lpWideCharStr,-1,local_348,0x100,(LPCSTR)0x0,(LPBOOL)0x0);
+    if (iVar2 == 0) {
+      pOVar4 = Online_ErrorReporting::GetInstancePtr();
+      Online_ErrorReporting::ReportError(pOVar4,IO_CREATE_FILE_PERSISTENT_PATH,(char *)0x0);
+      __Platform_WindowsDeleteString(plVar8);
+      if (plVar6 != (longlong *)0x0) {
+        (**(code **)(*plVar6 + 0x10))(plVar6);
       }
-      (**(code **)(*plVar6 + 0x10))(plVar6);
+      (**(code **)(*plVar5 + 0x10))(plVar5);
       return DCACHE_FILERESULT_ERROR;
     }
     Com_sprintf<256>(&local_448,"%s\\%s");
@@ -224,70 +224,70 @@ DCache_IO_CreateFile(dcacheType_t param_1,char *param_2,int param_3,fileHandle_t
     Com_sprintf<256>(&local_448,"T:\\%s");
   }
   MultiByteToWideChar(0xfde9,0,local_448,-1,local_248,0x100);
-  (param_4->handle).handle = -1;
-  lVar4 = CreateFile2(local_248,0xc0000000,0,1);
-  if ((lVar4 + 1U & 0xfffffffffffffffe) == 0) {
-    lVar4 = CreateFile2(local_248,0xc0000000,0,3);
-    dVar8 = DCACHE_FILERESULT_OPENED;
-    if (0xfffffffffffffffd < lVar4 - 1U) {
-      pOVar5 = Online_ErrorReporting::GetInstancePtr();
-      Online_ErrorReporting::ReportError(pOVar5,IO_CREATE_FILE,(char *)0x0);
-      __Platform_WindowsDeleteString(plVar9);
-      if (plVar7 != (longlong *)0x0) {
-        (**(code **)(*plVar7 + 0x10))(plVar7);
-      }
+  (handle->handle).handle = -1;
+  lVar3 = CreateFile2(local_248,0xc0000000,0,1);
+  if ((lVar3 + 1U & 0xfffffffffffffffe) == 0) {
+    lVar3 = CreateFile2(local_248,0xc0000000,0,3);
+    dVar7 = DCACHE_FILERESULT_OPENED;
+    if (0xfffffffffffffffd < lVar3 - 1U) {
+      pOVar4 = Online_ErrorReporting::GetInstancePtr();
+      Online_ErrorReporting::ReportError(pOVar4,IO_CREATE_FILE,(char *)0x0);
+      __Platform_WindowsDeleteString(plVar8);
       if (plVar6 != (longlong *)0x0) {
         (**(code **)(*plVar6 + 0x10))(plVar6);
+      }
+      if (plVar5 != (longlong *)0x0) {
+        (**(code **)(*plVar5 + 0x10))(plVar5);
       }
       return DCACHE_FILERESULT_ERROR;
     }
   }
-  (param_4->handle).handle = lVar4;
-  __Platform_WindowsDeleteString(plVar9);
-  if (plVar7 != (longlong *)0x0) {
-    (**(code **)(*plVar7 + 0x10))(plVar7);
-  }
+  (handle->handle).handle = lVar3;
+  __Platform_WindowsDeleteString(plVar8);
   if (plVar6 != (longlong *)0x0) {
     (**(code **)(*plVar6 + 0x10))(plVar6);
   }
-  return dVar8;
+  if (plVar5 != (longlong *)0x0) {
+    (**(code **)(*plVar5 + 0x10))(plVar5);
+  }
+  return dVar7;
 }
 
 
 // 14139B330  DCache_IO_ReadBytes  (qcommon/com_dcache_io.cpp:287)
 
-int __cdecl DCache_IO_ReadBytes(fileHandle_t param_1,int param_2,int param_3,uchar *param_4)
+int __cdecl DCache_IO_ReadBytes(fileHandle_t handle,int offset,int length,uchar *buffer)
 
 {
   BOOL BVar1;
   Online_ErrorReporting *pOVar2;
-  Online_Error_CAT_DCACHE_IO_t OVar3;
+  Online_Error_CAT_DCACHE_IO_t errorCode;
   DWORD local_res18 [2];
   
-  if (param_3 == 0) {
+  if (length == 0) {
     pOVar2 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar2,IO_READ_BYTES_ZERO_LENGTH,(char *)0x0);
   }
   local_res18[0] = 0;
-  if (param_1.handle.handle == -1) {
+  if (handle.handle.handle == -1) {
     pOVar2 = Online_ErrorReporting::GetInstancePtr();
-    OVar3 = IO_READ_BYTES_HANDLE;
+    errorCode = IO_READ_BYTES_HANDLE;
   }
   else {
-    BVar1 = SetFilePointerEx((HANDLE)param_1.handle.handle,(LARGE_INTEGER)(longlong)param_2,
+    BVar1 = SetFilePointerEx((HANDLE)handle.handle.handle,(LARGE_INTEGER)(longlong)offset,
                              (PLARGE_INTEGER)0x0,0);
     if (BVar1 == 0) {
       pOVar2 = Online_ErrorReporting::GetInstancePtr();
-      OVar3 = IO_READ_BYTES_MOVE;
+      errorCode = IO_READ_BYTES_MOVE;
     }
     else {
-      BVar1 = ReadFile((HANDLE)param_1.handle.handle,param_4,param_3,local_res18,(LPOVERLAPPED)0x0);
+      BVar1 = ReadFile((HANDLE)handle.handle.handle,buffer,length,local_res18,(LPOVERLAPPED)0x0);
       if (BVar1 != 0) goto LAB_14139b3f0;
       pOVar2 = Online_ErrorReporting::GetInstancePtr();
-      OVar3 = IO_READ_BYTES_READ;
+      errorCode = IO_READ_BYTES_READ;
     }
   }
-  Online_ErrorReporting::ReportError(pOVar2,OVar3,(char *)0x0);
+  Online_ErrorReporting::ReportError(pOVar2,errorCode,(char *)0x0);
 LAB_14139b3f0:
   if (local_res18[0] == 0) {
     pOVar2 = Online_ErrorReporting::GetInstancePtr();
@@ -299,39 +299,38 @@ LAB_14139b3f0:
 
 // 14139CB90  DCache_IO_WriteBytes  (qcommon/com_dcache_io.cpp:388)
 
-int __cdecl DCache_IO_WriteBytes(fileHandle_t param_1,int param_2,int param_3,uchar *param_4)
+int __cdecl DCache_IO_WriteBytes(fileHandle_t handle,int fileOffset,int length,uchar *buffer)
 
 {
   BOOL BVar1;
   Online_ErrorReporting *pOVar2;
-  Online_Error_CAT_DCACHE_IO_t OVar3;
+  Online_Error_CAT_DCACHE_IO_t errorCode;
   DWORD local_res18 [2];
   
-  if (param_3 == 0) {
+  if (length == 0) {
     pOVar2 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar2,IO_WRITE_BYTES_ZERO_LENGTH,(char *)0x0);
   }
   local_res18[0] = 0;
-  if (param_1.handle.handle == -1) {
+  if (handle.handle.handle == -1) {
     pOVar2 = Online_ErrorReporting::GetInstancePtr();
-    OVar3 = IO_WRITE_BYTES_HANDLE;
+    errorCode = IO_WRITE_BYTES_HANDLE;
   }
   else {
-    BVar1 = SetFilePointerEx((HANDLE)param_1.handle.handle,(LARGE_INTEGER)(longlong)param_2,
+    BVar1 = SetFilePointerEx((HANDLE)handle.handle.handle,(LARGE_INTEGER)(longlong)fileOffset,
                              (PLARGE_INTEGER)0x0,0);
     if (BVar1 == 0) {
       pOVar2 = Online_ErrorReporting::GetInstancePtr();
-      OVar3 = IO_WRITE_BYTES_MOVE;
+      errorCode = IO_WRITE_BYTES_MOVE;
     }
     else {
-      BVar1 = WriteFile((HANDLE)param_1.handle.handle,param_4,param_3,local_res18,(LPOVERLAPPED)0x0)
-      ;
+      BVar1 = WriteFile((HANDLE)handle.handle.handle,buffer,length,local_res18,(LPOVERLAPPED)0x0);
       if (BVar1 != 0) goto LAB_14139cc50;
       pOVar2 = Online_ErrorReporting::GetInstancePtr();
-      OVar3 = IO_WRITE_BYTES_WRITE;
+      errorCode = IO_WRITE_BYTES_WRITE;
     }
   }
-  Online_ErrorReporting::ReportError(pOVar2,OVar3,(char *)0x0);
+  Online_ErrorReporting::ReportError(pOVar2,errorCode,(char *)0x0);
 LAB_14139cc50:
   if (local_res18[0] == 0) {
     pOVar2 = Online_ErrorReporting::GetInstancePtr();
@@ -343,7 +342,7 @@ LAB_14139cc50:
 
 // 141399BA0  CalculateBlockChecksum  (qcommon/com_dcache_io.cpp:499)
 
-uint __cdecl CalculateBlockChecksum(dcacheType_t param_1,uchar *param_2,int param_3)
+uint __cdecl CalculateBlockChecksum(dcacheType_t cacheType,uchar *buffer,int byteCount)
 
 {
   byte bVar1;
@@ -351,30 +350,30 @@ uint __cdecl CalculateBlockChecksum(dcacheType_t param_1,uchar *param_2,int para
   uint uVar3;
   ulonglong uVar4;
   
-  lVar2 = (longlong)param_3;
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  lVar2 = (longlong)byteCount;
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",500,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_3 < 1) {
+  if (byteCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"( byteCount ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  if (0x20000 < param_3) {
+  if (0x20000 < byteCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"( byteCount ) <= ( ( 128 * 1024 ) )","%s <= %s\n\t%i, %i"
                       );
   }
-  if (0 < param_3) {
+  if (0 < byteCount) {
     uVar4 = 0xffffffff;
     do {
-      bVar1 = *param_2;
-      param_2 = param_2 + 1;
+      bVar1 = *buffer;
+      buffer = buffer + 1;
       uVar3 = g_crc32Table[uVar4 & 0xff ^ (ulonglong)bVar1] ^ (uint)(uVar4 >> 8);
       uVar4 = (ulonglong)uVar3;
       lVar2 = lVar2 + -1;
@@ -387,133 +386,134 @@ uint __cdecl CalculateBlockChecksum(dcacheType_t param_1,uchar *param_2,int para
 
 // 14139D0D0  IsChecksumValid  (qcommon/com_dcache_io.cpp:514)
 
-bool __cdecl IsChecksumValid(dcacheType_t param_1,int param_2,uchar *param_3,uint param_4)
+bool __cdecl IsChecksumValid(dcacheType_t cacheType,int blockIndex,uchar *buffer,uint bufferSize)
 
 {
   uint uVar1;
   dcacheTOC_t *pdVar2;
   
-  if (param_3 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x203,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_4 == 0) {
+  if (bufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x204,
                        ASSERT_TYPE_ASSERT,"(bufferSize > 0)","%s");
   }
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x205,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  pdVar2 = DCache_TOC_GetTOC(param_1);
-  if (param_4 < pdVar2->m_checksumByteCount[param_2]) {
+  pdVar2 = DCache_TOC_GetTOC(cacheType);
+  if (bufferSize < pdVar2->m_checksumByteCount[blockIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x208,
                        ASSERT_TYPE_ASSERT,
                        "( bufferSize ) >= ( toc->m_checksumByteCount[blockIndex] )",
                        "%s >= %s\n\t%u, %u");
   }
-  uVar1 = CalculateBlockChecksum(param_1,param_3,pdVar2->m_checksumByteCount[param_2]);
-  return uVar1 == pdVar2->m_checksum[param_2];
+  uVar1 = CalculateBlockChecksum(cacheType,buffer,pdVar2->m_checksumByteCount[blockIndex]);
+  return uVar1 == pdVar2->m_checksum[blockIndex];
 }
 
 
 // 14139AF30  DCache_IO_ReadBlock  (qcommon/com_dcache_io.cpp:537)
 
 int __cdecl
-DCache_IO_ReadBlock(dcacheType_t param_1,int param_2,uchar *param_3,DCacheChecksumConfig param_4)
+DCache_IO_ReadBlock(dcacheType_t cacheType,int blockIndex,uchar *outBuffer,
+                   DCacheChecksumConfig checksumState)
 
 {
   bool bVar1;
-  uint uVar2;
-  DCacheChecksumConfig DVar3;
-  dcacheTOC_t *pdVar4;
-  char *pcVar5;
+  uint bufferSize;
+  DCacheChecksumConfig DVar2;
+  dcacheTOC_t *pdVar3;
+  char *contextString;
   Online_ErrorReporting *this;
-  uint uVar6;
+  uint uVar4;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = DCache_TOC_IsBlockReserved(param_1,param_2);
+  bVar1 = DCache_TOC_IsBlockReserved(cacheType,blockIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x220,
                        ASSERT_TYPE_ASSERT,"(DCache_TOC_IsBlockReserved( cacheType, blockIndex ))",
                        "%s");
   }
-  uVar2 = DCache_IO_ReadBytes((fileHandle_t)s_dcacheFileHandle[(int)param_1].handle.handle,
-                              param_2 << 0x11,0x20000,param_3);
-  pdVar4 = DCache_TOC_GetTOC(param_1);
-  uVar6 = 0;
-  if (pdVar4 == (dcacheTOC_t *)0x0) {
-    DVar3 = CHECKSUM_NO_ACTION;
+  bufferSize = DCache_IO_ReadBytes((fileHandle_t)s_dcacheFileHandle[(int)cacheType].handle.handle,
+                                   blockIndex << 0x11,0x20000,outBuffer);
+  pdVar3 = DCache_TOC_GetTOC(cacheType);
+  uVar4 = 0;
+  if (pdVar3 == (dcacheTOC_t *)0x0) {
+    DVar2 = CHECKSUM_NO_ACTION;
   }
   else {
-    DVar3 = (pdVar4->m_additionalData).m_checksumConfig;
+    DVar2 = (pdVar3->m_additionalData).m_checksumConfig;
   }
-  if ((param_4 & DVar3) != CHECKSUM_NO_ACTION) {
-    bVar1 = IsChecksumValid(param_1,param_2,param_3,uVar2);
+  if ((checksumState & DVar2) != CHECKSUM_NO_ACTION) {
+    bVar1 = IsChecksumValid(cacheType,blockIndex,outBuffer,bufferSize);
     if (!bVar1) {
-      if (pdVar4 != (dcacheTOC_t *)0x0) {
-        uVar6 = (pdVar4->m_additionalData).m_corruptionConfig;
+      if (pdVar3 != (dcacheTOC_t *)0x0) {
+        uVar4 = (pdVar3->m_additionalData).m_corruptionConfig;
       }
-      DCache_OnCorruption(param_1,CORRUPTION_READ_OFFSET);
-      pcVar5 = va("On DCache corruption: %d, %d, %d, %d");
+      DCache_OnCorruption(cacheType,CORRUPTION_READ_OFFSET);
+      contextString = va("On DCache corruption: %d, %d, %d, %d");
       this = Online_ErrorReporting::GetInstancePtr();
-      Online_ErrorReporting::ReportError(this,IO_READ_CHECKSUM,pcVar5);
-      if ((uVar6 & 3) != 0) {
+      Online_ErrorReporting::ReportError(this,IO_READ_CHECKSUM,contextString);
+      if ((uVar4 & 3) != 0) {
         Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x143fff518);
       }
     }
   }
-  return uVar2;
+  return bufferSize;
 }
 
 
 // 14139D2A0  SetBlockChecksum  (qcommon/com_dcache_io.cpp:580)
 
-void __cdecl SetBlockChecksum(dcacheType_t param_1,int param_2,int param_3)
+void __cdecl SetBlockChecksum(dcacheType_t cacheType,int blockIndex,int byteCount)
 
 {
   int iVar1;
   uint uVar2;
   dcacheTOC_t *pdVar3;
-  uchar *_Dst;
+  uchar *outBuffer;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x247,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  pdVar3 = DCache_TOC_GetTOC(param_1);
-  _Dst = DCache_IO_GetBlockBuffer(DCACHE_BLOCK_READ);
-  memset(_Dst,0,0x20000);
-  iVar1 = DCache_IO_ReadBlock(param_1,param_2,_Dst,CHECKSUM_NO_ACTION);
+  pdVar3 = DCache_TOC_GetTOC(cacheType);
+  outBuffer = DCache_IO_GetBlockBuffer(DCACHE_BLOCK_READ);
+  memset(outBuffer,0,0x20000);
+  iVar1 = DCache_IO_ReadBlock(cacheType,blockIndex,outBuffer,CHECKSUM_NO_ACTION);
   if (iVar1 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"( bytesRead ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  if (iVar1 < param_3) {
+  if (iVar1 < byteCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x250,
                        ASSERT_TYPE_ASSERT,"( bytesRead ) >= ( byteCount )","%s >= %s\n\t%i, %i");
   }
-  uVar2 = CalculateBlockChecksum(param_1,_Dst,param_3);
-  pdVar3->m_checksumByteCount[param_2] = param_3;
-  pdVar3->m_checksum[param_2] = uVar2;
+  uVar2 = CalculateBlockChecksum(cacheType,outBuffer,byteCount);
+  pdVar3->m_checksumByteCount[blockIndex] = byteCount;
+  pdVar3->m_checksum[blockIndex] = uVar2;
   return;
 }
 
@@ -521,33 +521,33 @@ void __cdecl SetBlockChecksum(dcacheType_t param_1,int param_2,int param_3)
 // 14139CA60  DCache_IO_WriteBlock  (qcommon/com_dcache_io.cpp:605)
 
 int __cdecl
-DCache_IO_WriteBlock(dcacheType_t param_1,int param_2,uchar *param_3,int param_4,bool param_5)
+DCache_IO_WriteBlock(dcacheType_t cacheType,int blockIndex,uchar *data,int length,bool calcChecksum)
 
 {
   bool bVar1;
-  int iVar2;
+  int byteCount;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x25e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = DCache_TOC_IsBlockReserved(param_1,param_2);
+  bVar1 = DCache_TOC_IsBlockReserved(cacheType,blockIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x264,
                        ASSERT_TYPE_ASSERT,"(DCache_TOC_IsBlockReserved( cacheType, blockIndex ))",
                        "%s");
   }
-  iVar2 = DCache_IO_WriteBytes
-                    ((fileHandle_t)s_dcacheFileHandle[(int)param_1].handle.handle,param_2 << 0x11,
-                     param_4,param_3);
-  if (param_5) {
-    SetBlockChecksum(param_1,param_2,iVar2);
+  byteCount = DCache_IO_WriteBytes
+                        ((fileHandle_t)s_dcacheFileHandle[(int)cacheType].handle.handle,
+                         blockIndex << 0x11,length,data);
+  if (calcChecksum) {
+    SetBlockChecksum(cacheType,blockIndex,byteCount);
   }
-  return iVar2;
+  return byteCount;
 }
 
 
@@ -555,77 +555,77 @@ DCache_IO_WriteBlock(dcacheType_t param_1,int param_2,uchar *param_3,int param_4
 
 int __cdecl
 DCache_IO_ReadBlockWithOffset
-          (dcacheType_t param_1,int param_2,int param_3,uchar *param_4,int param_5,
-          DCacheChecksumConfig param_6)
+          (dcacheType_t cacheType,int blockIndex,int offset,uchar *data,int length,
+          DCacheChecksumConfig checksumState)
 
 {
   bool bVar1;
   int iVar2;
-  uchar *_Dst;
+  uchar *outBuffer;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x280,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = DCache_TOC_IsBlockReserved(param_1,param_2);
+  bVar1 = DCache_TOC_IsBlockReserved(cacheType,blockIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x286,
                        ASSERT_TYPE_ASSERT,"(DCache_TOC_IsBlockReserved( cacheType, blockIndex ))",
                        "%s");
   }
-  if (0x20000 - param_3 < param_5) {
+  if (0x20000 - offset < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x287,
                        ASSERT_TYPE_ASSERT,"(length <= ( ( 128 * 1024 ) - offset ))","%s");
   }
-  _Dst = DCache_IO_GetBlockBuffer(DCACHE_BLOCK_READ);
-  memset(_Dst,0,0x20000);
-  iVar2 = DCache_IO_ReadBlock(param_1,param_2,_Dst,param_6);
+  outBuffer = DCache_IO_GetBlockBuffer(DCACHE_BLOCK_READ);
+  memset(outBuffer,0,0x20000);
+  iVar2 = DCache_IO_ReadBlock(cacheType,blockIndex,outBuffer,checksumState);
   if (iVar2 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x28e,
                        ASSERT_TYPE_ASSERT,"( bytesRead ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  if (iVar2 < param_5) {
-    param_5 = iVar2;
+  if (iVar2 < length) {
+    length = iVar2;
   }
-  memcpy(param_4,_Dst + param_3,(longlong)param_5);
-  return param_5;
+  memcpy(data,outBuffer + offset,(longlong)length);
+  return length;
 }
 
 
 // 14139A890  DCache_IO_GetBlockIndexForOffset  (qcommon/com_dcache_io.cpp:662)
 
-int __cdecl DCache_IO_GetBlockIndexForOffset(dcacheType_t param_1,int param_2,int param_3)
+int __cdecl DCache_IO_GetBlockIndexForOffset(dcacheType_t cacheType,int fileIndex,int offset)
 
 {
   bool bVar1;
+  int index;
   int iVar2;
-  int iVar3;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x297,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  iVar3 = 0;
   iVar2 = 0;
+  index = 0;
   do {
-    bVar1 = DCache_TOC_IsBitSet(param_1,param_2,iVar2);
+    bVar1 = DCache_TOC_IsBitSet(cacheType,fileIndex,index);
     if (bVar1) {
-      if (iVar3 == (int)((param_3 >> 0x1f & 0x1ffffU) + param_3) >> 0x11) {
-        return iVar2;
+      if (iVar2 == (int)((offset >> 0x1f & 0x1ffffU) + offset) >> 0x11) {
+        return index;
       }
-      iVar3 = iVar3 + 1;
+      iVar2 = iVar2 + 1;
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 0x868);
+    index = index + 1;
+  } while (index < 0x868);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x2a8,
                      ASSERT_TYPE_ASSERT,"",
@@ -636,7 +636,7 @@ int __cdecl DCache_IO_GetBlockIndexForOffset(dcacheType_t param_1,int param_2,in
 // 14139C170  DCache_IO_StreamFileData  (qcommon/com_dcache_io.cpp:691)
 
 int __cdecl
-DCache_IO_StreamFileData(dcacheType_t param_1,int param_2,int param_3,int param_4,uchar *param_5)
+DCache_IO_StreamFileData(dcacheType_t cacheType,int fileIndex,int offset,int size,uchar *data)
 
 {
   bool bVar1;
@@ -647,22 +647,22 @@ DCache_IO_StreamFileData(dcacheType_t param_1,int param_2,int param_3,int param_
   uint uVar6;
   int iVar7;
   int iVar8;
+  int length;
   int iVar9;
-  int iVar10;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x2b4,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  uVar6 = param_3 & 0x8001ffff;
+  uVar6 = offset & 0x8001ffff;
   if ((int)uVar6 < 0) {
     uVar6 = (uVar6 - 1 | 0xfffe0000) + 1;
   }
-  iVar2 = DCache_IO_GetBlockIndexForOffset(param_1,param_2,param_3);
-  bVar1 = DCache_TOC_IsBitSet(param_1,param_2,iVar2);
+  iVar2 = DCache_IO_GetBlockIndexForOffset(cacheType,fileIndex,offset);
+  bVar1 = DCache_TOC_IsBitSet(cacheType,fileIndex,iVar2);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",700,
@@ -671,10 +671,10 @@ DCache_IO_StreamFileData(dcacheType_t param_1,int param_2,int param_3,int param_
   }
   iVar7 = 0x20000 - uVar6;
   iVar8 = iVar7;
-  if (param_4 < iVar7) {
-    iVar8 = param_4;
+  if (size < iVar7) {
+    iVar8 = size;
   }
-  bVar1 = DCache_TOC_IsBlockReserved(param_1,iVar2);
+  bVar1 = DCache_TOC_IsBlockReserved(cacheType,iVar2);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x277,
@@ -687,40 +687,40 @@ DCache_IO_StreamFileData(dcacheType_t param_1,int param_2,int param_3,int param_
                        ASSERT_TYPE_ASSERT,"(length <= ( ( 128 * 1024 ) - offset ))","%s");
   }
   iVar2 = DCache_IO_WriteBytes
-                    ((fileHandle_t)s_dcacheFileHandle[(int)param_1].handle.handle,
-                     uVar6 + iVar2 * 0x20000,iVar8,param_5);
+                    ((fileHandle_t)s_dcacheFileHandle[(int)cacheType].handle.handle,
+                     uVar6 + iVar2 * 0x20000,iVar8,data);
   if (0 < iVar2) {
-    iVar8 = param_4 - iVar2;
+    iVar8 = size - iVar2;
     iVar7 = iVar2;
     if (0 < iVar8) {
       uVar5 = iVar8 >> 0x1f & 0x1ffff;
       uVar6 = iVar8 + uVar5;
       iVar4 = (int)uVar6 >> 0x11;
-      iVar10 = iVar4 + 1;
+      iVar9 = iVar4 + 1;
       if ((uVar6 & 0x1ffff) == uVar5) {
-        iVar10 = iVar4;
+        iVar9 = iVar4;
       }
       iVar4 = 0;
-      if (0 < iVar10) {
+      if (0 < iVar9) {
         do {
           if (iVar8 < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                                0x2d5,ASSERT_TYPE_ASSERT,"(size > 0)","%s");
           }
-          iVar3 = DCache_IO_GetBlockIndexForOffset(param_1,param_2,param_3 + iVar7);
-          bVar1 = DCache_TOC_IsBitSet(param_1,param_2,iVar3);
+          iVar3 = DCache_IO_GetBlockIndexForOffset(cacheType,fileIndex,offset + iVar7);
+          bVar1 = DCache_TOC_IsBitSet(cacheType,fileIndex,iVar3);
           if (!bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                                0x2d8,ASSERT_TYPE_ASSERT,
                                "(DCache_TOC_IsBitSet( cacheType, fileIndex, blockIndex ))","%s");
           }
-          iVar9 = 0x20000;
+          length = 0x20000;
           if (iVar8 < 0x20000) {
-            iVar9 = iVar8;
+            length = iVar8;
           }
-          iVar3 = DCache_IO_WriteBlock(param_1,iVar3,param_5 + iVar2,iVar9,false);
+          iVar3 = DCache_IO_WriteBlock(cacheType,iVar3,data + iVar2,length,false);
           if (iVar3 < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
@@ -730,7 +730,7 @@ DCache_IO_StreamFileData(dcacheType_t param_1,int param_2,int param_3,int param_
           iVar8 = iVar8 - iVar3;
           iVar7 = iVar7 + iVar3;
           iVar4 = iVar4 + 1;
-        } while (iVar4 < iVar10);
+        } while (iVar4 < iVar9);
       }
     }
     if (iVar8 == 0) {
@@ -748,7 +748,7 @@ DCache_IO_StreamFileData(dcacheType_t param_1,int param_2,int param_3,int param_
 
 // 14139CCD0  DCache_IO_WriteFileData  (qcommon/com_dcache_io.cpp:756)
 
-bool __cdecl DCache_IO_WriteFileData(dcacheType_t param_1,int param_2,int param_3,uchar *param_4)
+bool __cdecl DCache_IO_WriteFileData(dcacheType_t cacheType,int fileIndex,int size,uchar *data)
 
 {
   int *piVar1;
@@ -759,74 +759,74 @@ bool __cdecl DCache_IO_WriteFileData(dcacheType_t param_1,int param_2,int param_
   Online_ErrorReporting *pOVar6;
   int iVar7;
   uint uVar8;
+  int offset;
+  int length;
   int iVar9;
-  int iVar10;
-  int iVar11;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x2f5,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  pdVar5 = DCache_TOC_GetTOC(param_1);
-  uVar8 = param_3 >> 0x1f & 0x1ffff;
-  uVar3 = param_3 + uVar8;
+  pdVar5 = DCache_TOC_GetTOC(cacheType);
+  uVar8 = size >> 0x1f & 0x1ffff;
+  uVar3 = size + uVar8;
   iVar7 = (int)uVar3 >> 0x11;
-  iVar11 = iVar7 + 1;
+  iVar9 = iVar7 + 1;
   if ((uVar3 & 0x1ffff) == uVar8) {
-    iVar11 = iVar7;
+    iVar9 = iVar7;
   }
-  piVar1 = &pdVar5->m_fileInfo[param_2].m_details.m_size;
-  if (*piVar1 != param_3) {
+  piVar1 = &pdVar5->m_fileInfo[fileIndex].m_details.m_size;
+  if (*piVar1 != size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x300,
                        ASSERT_TYPE_ASSERT,"(toc->m_fileInfo[ fileIndex ].m_details.m_size == size)",
                        "%s");
   }
-  iVar7 = DCache_TOC_GetBlocksUsed(param_1,param_2);
-  if (iVar7 != iVar11) {
+  iVar7 = DCache_TOC_GetBlocksUsed(cacheType,fileIndex);
+  if (iVar7 != iVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x301,
                        ASSERT_TYPE_ASSERT,
                        "(DCache_TOC_GetBlocksUsed( cacheType, fileIndex ) == numBlocksRequired)",
                        "%s");
   }
-  if (*piVar1 == param_3) {
-    iVar7 = DCache_TOC_GetBlocksUsed(param_1,param_2);
-    if (iVar7 == iVar11) {
-      iVar9 = 0;
+  if (*piVar1 == size) {
+    iVar7 = DCache_TOC_GetBlocksUsed(cacheType,fileIndex);
+    if (iVar7 == iVar9) {
+      offset = 0;
       iVar7 = 0;
-      if (0 < iVar11) {
+      if (0 < iVar9) {
         do {
-          if (param_3 < 1) {
+          if (size < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                                0x31a,ASSERT_TYPE_ASSERT,"(size > 0)","%s");
           }
-          iVar4 = DCache_IO_GetBlockIndexForOffset(param_1,param_2,iVar9);
-          bVar2 = DCache_TOC_IsBitSet(param_1,param_2,iVar4);
+          iVar4 = DCache_IO_GetBlockIndexForOffset(cacheType,fileIndex,offset);
+          bVar2 = DCache_TOC_IsBitSet(cacheType,fileIndex,iVar4);
           if (!bVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                                0x321,ASSERT_TYPE_ASSERT,
                                "(DCache_TOC_IsBitSet( cacheType, fileIndex, blockIndex ))","%s");
           }
-          iVar10 = 0x20000;
-          if (param_3 < 0x20000) {
-            iVar10 = param_3;
+          length = 0x20000;
+          if (size < 0x20000) {
+            length = size;
           }
-          iVar4 = DCache_IO_WriteBlock(param_1,iVar4,param_4 + iVar9,iVar10,true);
+          iVar4 = DCache_IO_WriteBlock(cacheType,iVar4,data + offset,length,true);
           if (iVar4 == 0) {
             pOVar6 = Online_ErrorReporting::GetInstancePtr();
             Online_ErrorReporting::ReportError(pOVar6,IO_WRITE_WRITTEN_ZERO_BYTES,(char *)0x0);
             return false;
           }
-          iVar9 = iVar9 + iVar4;
-          param_3 = param_3 - iVar4;
+          offset = offset + iVar4;
+          size = size - iVar4;
           iVar7 = iVar7 + 1;
-        } while (iVar7 < iVar11);
+        } while (iVar7 < iVar9);
       }
       bVar2 = true;
     }
@@ -849,28 +849,28 @@ bool __cdecl DCache_IO_WriteFileData(dcacheType_t param_1,int param_2,int param_
 
 bool __cdecl
 DCache_IO_WriteToCache
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,int param_4,uchar *param_5)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,int length,uchar *buffer)
 
 {
   bool bVar1;
-  int iVar2;
+  int fileIndex;
   Online_ErrorReporting *this;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x37d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  iVar2 = DCache_GetFileIndex(param_1,param_2,param_3);
-  if (iVar2 == -1) {
+  fileIndex = DCache_GetFileIndex(cacheType,fileID,location);
+  if (fileIndex == -1) {
     this = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(this,IO_WRITE_FILE_INDEX,(char *)0x0);
     bVar1 = false;
   }
   else {
-    bVar1 = DCache_IO_WriteFileData(param_1,iVar2,param_4,param_5);
+    bVar1 = DCache_IO_WriteFileData(cacheType,fileIndex,length,buffer);
   }
   return bVar1;
 }
@@ -880,28 +880,28 @@ DCache_IO_WriteToCache
 
 int __cdecl
 DCache_IO_StreamToCache
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,int param_4,int param_5,
-          uchar *param_6)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,int offset,int length,
+          uchar *buffer)
 
 {
   int iVar1;
   Online_ErrorReporting *this;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x391,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  iVar1 = DCache_GetFileIndex(param_1,param_2,param_3);
+  iVar1 = DCache_GetFileIndex(cacheType,fileID,location);
   if (iVar1 == -1) {
     this = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(this,IO_STREAM_FILE_INDEX,(char *)0x0);
     iVar1 = 0;
   }
   else {
-    iVar1 = DCache_IO_StreamFileData(param_1,iVar1,param_4,param_5,param_6);
+    iVar1 = DCache_IO_StreamFileData(cacheType,iVar1,offset,length,buffer);
   }
   return iVar1;
 }
@@ -911,104 +911,104 @@ DCache_IO_StreamToCache
 
 bool __cdecl
 DCache_IO_CalculateHash
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,
-          cccHashValueSHA256_t *param_4)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          cccHashValueSHA256_t *outHash)
 
 {
-  uint uVar1;
-  bool bVar2;
-  uint uVar3;
-  uchar *_Dst;
-  dcacheTOC_t *pdVar4;
-  CachedContentCrypto *pCVar5;
+  uint size;
+  bool bVar1;
+  uint uVar2;
+  uchar *outBuffer;
+  dcacheTOC_t *pdVar3;
+  CachedContentCrypto *pCVar4;
   Online_ErrorReporting *this;
-  Online_Error_CAT_DCACHE_IO_t OVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  int iVar9;
-  uint uVar10;
+  Online_Error_CAT_DCACHE_IO_t errorCode;
+  ulonglong uVar5;
+  uint uVar6;
+  int index;
+  uint uVar7;
   uint local_res8 [2];
   
-  if (param_4 == (cccHashValueSHA256_t *)0x0) {
+  if (outHash == (cccHashValueSHA256_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x3cb,
                        ASSERT_TYPE_ASSERT,"(outHash)","%s");
   }
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x3cc,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  _Dst = DCache_IO_GetBlockBuffer(DCACHE_BLOCK_READ);
-  pdVar4 = DCache_TOC_GetTOC(param_1);
-  iVar9 = 0;
-  uVar10 = 0;
-  if (pdVar4 != (dcacheTOC_t *)0x0) {
-    uVar10 = (pdVar4->m_additionalData).m_genericConfig;
+  outBuffer = DCache_IO_GetBlockBuffer(DCACHE_BLOCK_READ);
+  pdVar3 = DCache_TOC_GetTOC(cacheType);
+  index = 0;
+  uVar7 = 0;
+  if (pdVar3 != (dcacheTOC_t *)0x0) {
+    uVar7 = (pdVar3->m_additionalData).m_genericConfig;
   }
-  bVar2 = DCache_TOC_GetIndex(param_1,param_2,param_3,(int *)local_res8);
-  if (bVar2) {
-    pCVar5 = CachedContentCrypto::GetInstance();
-    bVar2 = CachedContentCrypto::Hash_SHA256Init(pCVar5);
-    if (bVar2) {
-      uVar7 = (ulonglong)(int)local_res8[0];
-      uVar8 = pdVar4->m_fileInfo[uVar7].m_details.m_size;
+  bVar1 = DCache_TOC_GetIndex(cacheType,fileID,location,(int *)local_res8);
+  if (bVar1) {
+    pCVar4 = CachedContentCrypto::GetInstance();
+    bVar1 = CachedContentCrypto::Hash_SHA256Init(pCVar4);
+    if (bVar1) {
+      uVar5 = (ulonglong)(int)local_res8[0];
+      uVar6 = pdVar3->m_fileInfo[uVar5].m_details.m_size;
       do {
-        bVar2 = DCache_TOC_IsBitSet(param_1,(int)uVar7,iVar9);
-        if (bVar2) {
-          memset(_Dst,0,0x20000);
-          uVar3 = DCache_IO_ReadBlock(param_1,iVar9,_Dst,CHECKSUM_READ_CHECK);
-          if ((int)uVar3 < 1) {
+        bVar1 = DCache_TOC_IsBitSet(cacheType,(int)uVar5,index);
+        if (bVar1) {
+          memset(outBuffer,0,0x20000);
+          uVar2 = DCache_IO_ReadBlock(cacheType,index,outBuffer,CHECKSUM_READ_CHECK);
+          if ((int)uVar2 < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                                0x3ea,ASSERT_TYPE_ASSERT,"( bytesRead ) > ( 0 )","%s > %s\n\t%i, %i")
             ;
           }
-          if ((int)uVar8 < 1) {
+          if ((int)uVar6 < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                                0x3eb,ASSERT_TYPE_ASSERT,"( fileSizeRemaining ) > ( 0 )",
                                "%s > %s\n\t%i, %i");
           }
-          pCVar5 = CachedContentCrypto::GetInstance();
-          uVar1 = uVar3;
-          if ((int)uVar8 < (int)uVar3) {
-            uVar1 = uVar8;
+          pCVar4 = CachedContentCrypto::GetInstance();
+          size = uVar2;
+          if ((int)uVar6 < (int)uVar2) {
+            size = uVar6;
           }
-          bVar2 = CachedContentCrypto::Hash_SHA256Process(pCVar5,_Dst,uVar1);
-          if (!bVar2) {
+          bVar1 = CachedContentCrypto::Hash_SHA256Process(pCVar4,outBuffer,size);
+          if (!bVar1) {
             this = Online_ErrorReporting::GetInstancePtr();
-            OVar6 = IO_HASH_CRYPTO_PROCESS;
+            errorCode = IO_HASH_CRYPTO_PROCESS;
             goto LAB_141399fbf;
           }
-          uVar8 = uVar8 - uVar3;
-          if (((uVar10 & 1) != 0) && ((int)uVar8 < 1)) goto LAB_141399f91;
+          uVar6 = uVar6 - uVar2;
+          if (((uVar7 & 1) != 0) && ((int)uVar6 < 1)) goto LAB_141399f91;
         }
-        iVar9 = iVar9 + 1;
-        if (0x867 < iVar9) goto LAB_141399f91;
-        uVar7 = (ulonglong)local_res8[0];
+        index = index + 1;
+        if (0x867 < index) goto LAB_141399f91;
+        uVar5 = (ulonglong)local_res8[0];
       } while( true );
     }
     this = Online_ErrorReporting::GetInstancePtr();
-    OVar6 = IO_HASH_CRYPTO_INIT;
+    errorCode = IO_HASH_CRYPTO_INIT;
   }
   else {
     this = Online_ErrorReporting::GetInstancePtr();
-    OVar6 = IO_HASH_FILE_INDEX;
+    errorCode = IO_HASH_FILE_INDEX;
   }
 LAB_141399fbf:
-  Online_ErrorReporting::ReportError(this,OVar6,(char *)0x0);
+  Online_ErrorReporting::ReportError(this,errorCode,(char *)0x0);
   return false;
 LAB_141399f91:
-  pCVar5 = CachedContentCrypto::GetInstance();
-  bVar2 = CachedContentCrypto::Hash_SHA256Done(pCVar5,param_4);
-  if (bVar2) {
+  pCVar4 = CachedContentCrypto::GetInstance();
+  bVar1 = CachedContentCrypto::Hash_SHA256Done(pCVar4,outHash);
+  if (bVar1) {
     return true;
   }
   this = Online_ErrorReporting::GetInstancePtr();
-  OVar6 = IO_HASH_CRYPTO_DONE;
+  errorCode = IO_HASH_CRYPTO_DONE;
   goto LAB_141399fbf;
 }
 
@@ -1017,82 +1017,82 @@ LAB_141399f91:
 
 bool __cdecl
 DCache_IO_StreamToCacheComplete
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,int param_4,uint param_5,
-          uint param_6)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,int finalSize,
+          uint createTime,uint modifiedTime)
 
 {
   bool bVar1;
   int iVar2;
-  dcacheTOC_t *pdVar3;
-  Online_ErrorReporting *pOVar4;
-  dcacheTOC_t *pdVar5;
-  ulonglong uVar6;
-  int iVar7;
-  int iVar8;
-  int iVar9;
+  dcacheTOC_t *toc;
+  Online_ErrorReporting *pOVar3;
+  dcacheTOC_t *pdVar4;
+  ulonglong uVar5;
+  int index;
+  int iVar6;
+  int byteCount;
   uint local_res8 [2];
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x421,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  iVar2 = DCache_GetFileIndex(param_1,param_2,param_3);
-  pdVar3 = DCache_TOC_GetTOC(param_1);
+  iVar2 = DCache_GetFileIndex(cacheType,fileID,location);
+  toc = DCache_TOC_GetTOC(cacheType);
   if (iVar2 == -1) {
-    pOVar4 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(pOVar4,IO_STREAM_COMPLETE_FILE_INDEX,(char *)0x0);
+    pOVar3 = Online_ErrorReporting::GetInstancePtr();
+    Online_ErrorReporting::ReportError(pOVar3,IO_STREAM_COMPLETE_FILE_INDEX,(char *)0x0);
     return false;
   }
-  pdVar3->m_fileInfo[iVar2].m_details.m_serverCreateTime = param_5;
-  pdVar3->m_fileInfo[iVar2].m_details.m_serverModifiedTime = param_6;
-  pdVar3->m_fileInfo[iVar2].m_details.m_size = param_4;
-  pdVar3->m_fileInfo[iVar2].m_details.m_streamingInProgress = false;
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  toc->m_fileInfo[iVar2].m_details.m_serverCreateTime = createTime;
+  toc->m_fileInfo[iVar2].m_details.m_serverModifiedTime = modifiedTime;
+  toc->m_fileInfo[iVar2].m_details.m_size = finalSize;
+  toc->m_fileInfo[iVar2].m_details.m_streamingInProgress = false;
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x3a7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = DCache_TOC_GetIndex(param_1,param_2,param_3,(int *)local_res8);
+  bVar1 = DCache_TOC_GetIndex(cacheType,fileID,location,(int *)local_res8);
   if (bVar1) {
-    pdVar5 = DCache_TOC_GetTOC(param_1);
-    uVar6 = (ulonglong)(int)local_res8[0];
-    iVar7 = 0;
-    iVar8 = pdVar5->m_fileInfo[uVar6].m_details.m_size;
+    pdVar4 = DCache_TOC_GetTOC(cacheType);
+    uVar5 = (ulonglong)(int)local_res8[0];
+    index = 0;
+    iVar6 = pdVar4->m_fileInfo[uVar5].m_details.m_size;
     while( true ) {
-      bVar1 = DCache_TOC_IsBitSet(param_1,(int)uVar6,iVar7);
+      bVar1 = DCache_TOC_IsBitSet(cacheType,(int)uVar5,index);
       if (bVar1) {
-        if (iVar8 < 1) {
+        if (iVar6 < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                              0x3b1,ASSERT_TYPE_ASSERT,"( fileSizeRemaining ) > ( 0 )",
                              "%s > %s\n\t%i, %i");
         }
-        iVar9 = 0x20000;
-        if (iVar8 < 0x20000) {
-          iVar9 = iVar8;
+        byteCount = 0x20000;
+        if (iVar6 < 0x20000) {
+          byteCount = iVar6;
         }
-        SetBlockChecksum(param_1,iVar7,iVar9);
-        iVar8 = iVar8 + -0x20000;
+        SetBlockChecksum(cacheType,index,byteCount);
+        iVar6 = iVar6 + -0x20000;
       }
-      iVar7 = iVar7 + 1;
-      if (0x867 < iVar7) break;
-      uVar6 = (ulonglong)local_res8[0];
+      index = index + 1;
+      if (0x867 < index) break;
+      uVar5 = (ulonglong)local_res8[0];
     }
   }
   else {
-    pOVar4 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(pOVar4,IO_CHECKSUM_FILE_INDEX,(char *)0x0);
+    pOVar3 = Online_ErrorReporting::GetInstancePtr();
+    Online_ErrorReporting::ReportError(pOVar3,IO_CHECKSUM_FILE_INDEX,(char *)0x0);
   }
   DCache_IO_CalculateHash
-            (param_1,param_2,param_3,&pdVar3->m_fileInfo[iVar2].m_details.m_computedHashValue);
-  if (pdVar3->m_versionMajor == 0xb) {
-    if (pdVar3->m_versionMinor == 9) {
-      DCache_IO_SerializeTOC(param_1,pdVar3);
+            (cacheType,fileID,location,&toc->m_fileInfo[iVar2].m_details.m_computedHashValue);
+  if (toc->m_versionMajor == 0xb) {
+    if (toc->m_versionMinor == 9) {
+      DCache_IO_SerializeTOC(cacheType,toc);
       return true;
     }
                     /* WARNING: Subroutine does not return */
@@ -1109,8 +1109,8 @@ DCache_IO_StreamToCacheComplete
 
 bool __cdecl
 DCache_IO_ReadFromCacheByOffset
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,int param_4,int param_5,
-          uchar *param_6,int *param_7,bool param_8)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,int startOffset,
+          int endOffset,uchar *buffer,int *numBytesRead,bool validateChecksum)
 
 {
   bool bVar1;
@@ -1126,37 +1126,37 @@ DCache_IO_ReadFromCacheByOffset
   int iVar10;
   int iVar11;
   
-  uVar9 = param_4 & 0x8001ffff;
+  uVar9 = startOffset & 0x8001ffff;
   if ((int)uVar9 < 0) {
     uVar9 = (uVar9 - 1 | 0xfffe0000) + 1;
   }
-  iVar8 = param_5 - param_4;
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  iVar8 = endOffset - startOffset;
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x451,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_6 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x452,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  iVar2 = DCache_GetFileIndex(param_1,param_2,param_3);
+  iVar2 = DCache_GetFileIndex(cacheType,fileID,location);
   if (iVar2 == -1) {
     this = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(this,IO_READ_OFFSET_FILE_INDEX,(char *)0x0);
     bVar1 = false;
   }
   else {
-    pdVar4 = DCache_TOC_GetTOC(param_1);
+    pdVar4 = DCache_TOC_GetTOC(cacheType);
     iVar10 = 0;
     iVar3 = pdVar4->m_fileInfo[iVar2].m_details.m_size;
-    if (iVar3 < param_5) {
-      iVar8 = iVar3 - param_4;
+    if (iVar3 < endOffset) {
+      iVar8 = iVar3 - startOffset;
       if (iVar8 < 1) {
-        *param_7 = 0;
+        *numBytesRead = 0;
         return false;
       }
     }
@@ -1165,8 +1165,8 @@ DCache_IO_ReadFromCacheByOffset
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x478,
                          ASSERT_TYPE_ASSERT,"( size ) > ( 0 )","%s > %s\n\t%i, %i");
     }
-    iVar3 = DCache_IO_GetBlockIndexForOffset(param_1,iVar2,param_4);
-    bVar1 = DCache_TOC_IsBitSet(param_1,iVar2,iVar3);
+    iVar3 = DCache_IO_GetBlockIndexForOffset(cacheType,iVar2,startOffset);
+    bVar1 = DCache_TOC_IsBitSet(cacheType,iVar2,iVar3);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x485,
@@ -1177,7 +1177,8 @@ DCache_IO_ReadFromCacheByOffset
     if (iVar8 < (int)(0x20000 - uVar9)) {
       iVar11 = iVar8;
     }
-    iVar3 = DCache_IO_ReadBlockWithOffset(param_1,iVar3,uVar9,param_6,iVar11,(uint)param_8);
+    iVar3 = DCache_IO_ReadBlockWithOffset
+                      (cacheType,iVar3,uVar9,buffer,iVar11,(uint)validateChecksum);
     if (iVar3 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x48d,
@@ -1202,15 +1203,16 @@ DCache_IO_ReadFromCacheByOffset
                                0x49f,ASSERT_TYPE_ASSERT,"( size ) > ( 0 )","%s > %s\n\t%i, %i");
           }
           if (iVar8 < 0x20000) break;
-          iVar5 = DCache_IO_GetBlockIndexForOffset(param_1,iVar2,param_4 + iVar11);
-          bVar1 = DCache_TOC_IsBitSet(param_1,iVar2,iVar5);
+          iVar5 = DCache_IO_GetBlockIndexForOffset(cacheType,iVar2,startOffset + iVar11);
+          bVar1 = DCache_TOC_IsBitSet(cacheType,iVar2,iVar5);
           if (!bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                                0x4a4,ASSERT_TYPE_ASSERT,
                                "(DCache_TOC_IsBitSet( cacheType, fileIndex, blockIndex ))","%s");
           }
-          iVar5 = DCache_IO_ReadBlock(param_1,iVar5,param_6 + iVar3,(uint)param_8 + (uint)param_8);
+          iVar5 = DCache_IO_ReadBlock(cacheType,iVar5,buffer + iVar3,
+                                      (uint)validateChecksum + (uint)validateChecksum);
           if (iVar5 < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
@@ -1231,15 +1233,16 @@ DCache_IO_ReadFromCacheByOffset
                              0x4bc,ASSERT_TYPE_ASSERT,"( size ) < ( ( 128 * 1024 ) )",
                              "%s < %s\n\t%i, %i");
         }
-        iVar10 = DCache_IO_GetBlockIndexForOffset(param_1,iVar2,param_4 + iVar11);
-        bVar1 = DCache_TOC_IsBitSet(param_1,iVar2,iVar10);
+        iVar10 = DCache_IO_GetBlockIndexForOffset(cacheType,iVar2,startOffset + iVar11);
+        bVar1 = DCache_TOC_IsBitSet(cacheType,iVar2,iVar10);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                              0x4bf,ASSERT_TYPE_ASSERT,
                              "(DCache_TOC_IsBitSet( cacheType, fileIndex, lastBlockIndex ))","%s");
         }
-        iVar2 = DCache_IO_ReadBlockWithOffset(param_1,iVar10,0,param_6 + iVar3,iVar8,(uint)param_8);
+        iVar2 = DCache_IO_ReadBlockWithOffset
+                          (cacheType,iVar10,0,buffer + iVar3,iVar8,(uint)validateChecksum);
         iVar11 = iVar11 + iVar2;
         bVar1 = iVar8 == iVar2;
       }
@@ -1249,7 +1252,7 @@ DCache_IO_ReadFromCacheByOffset
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x4c8,
                          ASSERT_TYPE_ASSERT,"( size ) == ( 0 )","%s == %s\n\t%i, %i");
     }
-    *param_7 = iVar11;
+    *numBytesRead = iVar11;
     bVar1 = true;
   }
   return bVar1;
@@ -1260,102 +1263,103 @@ DCache_IO_ReadFromCacheByOffset
 
 bool __cdecl
 DCache_IO_ReadFromCache
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,int param_4,uchar *param_5)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,int length,uchar *buffer)
 
 {
   bool bVar1;
-  int iVar2;
-  uint uVar3;
-  int iVar4;
-  int iVar5;
-  Online_ErrorReporting *pOVar6;
-  dcacheTOC_t *pdVar7;
+  int fileIndex;
+  uint uVar2;
+  int iVar3;
+  int length_00;
+  Online_ErrorReporting *pOVar4;
+  dcacheTOC_t *pdVar5;
+  int iVar6;
+  uint uVar7;
+  int offset;
+  Online_Error_CAT_DCACHE_IO_t errorCode;
   int iVar8;
-  uint uVar9;
-  int iVar10;
-  Online_Error_CAT_DCACHE_IO_t OVar11;
-  int iVar12;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x4d6,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  iVar2 = DCache_GetFileIndex(param_1,param_2,param_3);
-  if (iVar2 == -1) {
-    pOVar6 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(pOVar6,IO_READ_FILE_INDEX,(char *)0x0);
+  fileIndex = DCache_GetFileIndex(cacheType,fileID,location);
+  if (fileIndex == -1) {
+    pOVar4 = Online_ErrorReporting::GetInstancePtr();
+    Online_ErrorReporting::ReportError(pOVar4,IO_READ_FILE_INDEX,(char *)0x0);
   }
   else {
-    if (param_5 == (uchar *)0x0) {
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x4e4,
                          ASSERT_TYPE_ASSERT,"(buffer)","%s");
     }
-    if (param_4 < 1) {
+    if (length < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x4ef,
                          ASSERT_TYPE_ASSERT,"(length > 0)","%s");
     }
-    if (DCACHE_TYPE_PERSISTENT < param_1) {
+    if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x33d,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                          "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    uVar9 = param_4 >> 0x1f & 0x1ffff;
-    uVar3 = param_4 + uVar9;
-    iVar8 = (int)uVar3 >> 0x11;
-    iVar12 = iVar8 + 1;
-    if ((uVar3 & 0x1ffff) == uVar9) {
-      iVar12 = iVar8;
+    uVar7 = length >> 0x1f & 0x1ffff;
+    uVar2 = length + uVar7;
+    iVar6 = (int)uVar2 >> 0x11;
+    iVar8 = iVar6 + 1;
+    if ((uVar2 & 0x1ffff) == uVar7) {
+      iVar8 = iVar6;
     }
-    pdVar7 = DCache_TOC_GetTOC(param_1);
-    if (pdVar7->m_fileInfo[iVar2].m_details.m_size == param_4) {
-      iVar8 = DCache_TOC_GetBlocksUsed(param_1,iVar2);
-      if (iVar8 == iVar12) {
-        iVar10 = 0;
-        iVar8 = iVar10;
-        if (0 < iVar12) {
+    pdVar5 = DCache_TOC_GetTOC(cacheType);
+    if (pdVar5->m_fileInfo[fileIndex].m_details.m_size == length) {
+      iVar6 = DCache_TOC_GetBlocksUsed(cacheType,fileIndex);
+      if (iVar6 == iVar8) {
+        offset = 0;
+        iVar6 = offset;
+        if (0 < iVar8) {
           do {
-            iVar4 = DCache_IO_GetBlockIndexForOffset(param_1,iVar2,iVar10);
-            bVar1 = DCache_TOC_IsBitSet(param_1,iVar2,iVar4);
+            iVar3 = DCache_IO_GetBlockIndexForOffset(cacheType,fileIndex,offset);
+            bVar1 = DCache_TOC_IsBitSet(cacheType,fileIndex,iVar3);
             if (!bVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                                  0x362,ASSERT_TYPE_ASSERT,
                                  "(DCache_TOC_IsBitSet( cacheType, fileIndex, blockIndex ))","%s");
             }
-            iVar5 = 0x20000;
-            if (param_4 < 0x20000) {
-              iVar5 = param_4;
+            length_00 = 0x20000;
+            if (length < 0x20000) {
+              length_00 = length;
             }
-            iVar4 = DCache_IO_ReadBlockWithOffset
-                              (param_1,iVar4,0,param_5 + iVar10,iVar5,CHECKSUM_READ_OFFSET_CHECK);
-            if (iVar4 == 0) {
-              OVar11 = IO_READ_READ_ZERO_BYTES;
+            iVar3 = DCache_IO_ReadBlockWithOffset
+                              (cacheType,iVar3,0,buffer + offset,length_00,
+                               CHECKSUM_READ_OFFSET_CHECK);
+            if (iVar3 == 0) {
+              errorCode = IO_READ_READ_ZERO_BYTES;
               goto LAB_14139b716;
             }
-            iVar10 = iVar10 + iVar4;
-            param_4 = param_4 - iVar4;
-            iVar8 = iVar8 + 1;
-          } while (iVar8 < iVar12);
+            offset = offset + iVar3;
+            length = length - iVar3;
+            iVar6 = iVar6 + 1;
+          } while (iVar6 < iVar8);
         }
         return true;
       }
-      OVar11 = IO_READ_FILE_BLOCK_MISMATCH;
+      errorCode = IO_READ_FILE_BLOCK_MISMATCH;
     }
     else {
-      OVar11 = IO_READ_FILE_SIZE_MISMATCH;
+      errorCode = IO_READ_FILE_SIZE_MISMATCH;
     }
 LAB_14139b716:
-    pOVar6 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(pOVar6,OVar11,(char *)0x0);
-    pOVar6 = Online_ErrorReporting::GetInstancePtr();
-    Online_ErrorReporting::ReportError(pOVar6,IO_READ,(char *)0x0);
+    pOVar4 = Online_ErrorReporting::GetInstancePtr();
+    Online_ErrorReporting::ReportError(pOVar4,errorCode,(char *)0x0);
+    pOVar4 = Online_ErrorReporting::GetInstancePtr();
+    Online_ErrorReporting::ReportError(pOVar4,IO_READ,(char *)0x0);
   }
   return false;
 }
@@ -1363,50 +1367,50 @@ LAB_14139b716:
 
 // 14139BF10  DCache_IO_SerializeTOC  (qcommon/com_dcache_io.cpp:1336)
 
-bool __cdecl DCache_IO_SerializeTOC(dcacheType_t param_1,dcacheTOC_t *param_2)
+bool __cdecl DCache_IO_SerializeTOC(dcacheType_t cacheType,dcacheTOC_t *toc)
 
 {
   dcacheTOC_t *pdVar1;
   int iVar2;
   Online_ErrorReporting *this;
-  char *pcVar3;
-  uint uVar4;
-  ulonglong uVar5;
-  longlong lVar6;
+  char *contextString;
+  uint uVar3;
+  ulonglong uVar4;
+  longlong lVar5;
   
-  if (DCACHE_TYPE_PERSISTENT < param_1) {
+  if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x53b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                        "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  uVar5 = 0xffffffff;
-  lVar6 = 0x3c11f;
-  pdVar1 = param_2;
+  uVar4 = 0xffffffff;
+  lVar5 = 0x3c11f;
+  pdVar1 = toc;
   do {
-    uVar4 = g_crc32Table[uVar5 & 0xff ^ (ulonglong)(byte)pdVar1->m_versionMajor] ^
-            (uint)(uVar5 >> 8);
-    uVar4 = g_crc32Table
-            [(ulonglong)(uVar4 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pdVar1->m_versionMajor + 1)
-            ] ^ uVar4 >> 8;
-    uVar4 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)(byte)pdVar1->m_versionMinor] ^
-            uVar4 >> 8;
-    uVar4 = g_crc32Table
-            [(ulonglong)(uVar4 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pdVar1->m_versionMinor + 1)
-            ] ^ uVar4 >> 8;
-    uVar5 = (ulonglong)uVar4;
-    lVar6 = lVar6 + -1;
+    uVar3 = g_crc32Table[uVar4 & 0xff ^ (ulonglong)(byte)pdVar1->m_versionMajor] ^
+            (uint)(uVar4 >> 8);
+    uVar3 = g_crc32Table
+            [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pdVar1->m_versionMajor + 1)
+            ] ^ uVar3 >> 8;
+    uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)pdVar1->m_versionMinor] ^
+            uVar3 >> 8;
+    uVar3 = g_crc32Table
+            [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pdVar1->m_versionMinor + 1)
+            ] ^ uVar3 >> 8;
+    uVar4 = (ulonglong)uVar3;
+    lVar5 = lVar5 + -1;
     pdVar1 = (dcacheTOC_t *)&pdVar1->m_versionMajor;
-  } while (lVar6 != 0);
-  param_2->m_tocChecksum = ~uVar4;
+  } while (lVar5 != 0);
+  toc->m_tocChecksum = ~uVar3;
   iVar2 = DCache_IO_WriteBytes
-                    ((fileHandle_t)s_dcacheTOCFileHandle[(int)param_1].handle.handle,0,0xf0480,
-                     (uchar *)param_2);
+                    ((fileHandle_t)s_dcacheTOCFileHandle[(int)cacheType].handle.handle,0,0xf0480,
+                     (uchar *)toc);
   if (iVar2 != 0xf0480) {
     this = Online_ErrorReporting::GetInstancePtr();
-    pcVar3 = va("%d,%d,%zu");
-    Online_ErrorReporting::ReportError(this,IO_SERIALIZE_TOC,pcVar3);
+    contextString = va("%d,%d,%zu");
+    Online_ErrorReporting::ReportError(this,IO_SERIALIZE_TOC,contextString);
     return false;
   }
   return true;
@@ -1415,7 +1419,7 @@ bool __cdecl DCache_IO_SerializeTOC(dcacheType_t param_1,dcacheTOC_t *param_2)
 
 // 14139CA50  DCache_IO_ValidateTOCFileHandle  (qcommon/com_dcache_io.cpp:1376)
 
-bool __cdecl DCache_IO_ValidateTOCFileHandle(dcacheType_t param_1,bool param_2)
+bool __cdecl DCache_IO_ValidateTOCFileHandle(dcacheType_t cacheType,bool generateError)
 
 {
   return true;
@@ -1424,7 +1428,7 @@ bool __cdecl DCache_IO_ValidateTOCFileHandle(dcacheType_t param_1,bool param_2)
 
 // 14139CA40  DCache_IO_ValidateDataFileHandle  (qcommon/com_dcache_io.cpp:1406)
 
-bool __cdecl DCache_IO_ValidateDataFileHandle(dcacheType_t param_1,bool param_2)
+bool __cdecl DCache_IO_ValidateDataFileHandle(dcacheType_t cacheType,bool generateError)
 
 {
   return true;
@@ -1436,145 +1440,145 @@ bool __cdecl DCache_IO_ValidateDataFileHandle(dcacheType_t param_1,bool param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DCache_IO_Init(bool param_1)
+bool __cdecl DCache_IO_Init(bool purgeCache)
 
 {
-  fileHandle_t *pfVar1;
-  dcacheTOC_t *pdVar2;
-  dcacheFileResult_t dVar3;
-  int iVar4;
-  dcacheTOC_t *pdVar5;
-  Online_ErrorReporting *pOVar6;
-  char *pcVar7;
-  uint uVar8;
-  Online_Error_CAT_DCACHE_IO_t OVar9;
-  dcacheType_t dVar10;
-  bool bVar11;
-  ulonglong uVar12;
-  longlong lVar13;
-  longlong lVar14;
-  bool bVar15;
+  fileHandle_t *handle;
+  dcacheTOC_t *pdVar1;
+  dcacheFileResult_t dVar2;
+  int iVar3;
+  dcacheTOC_t *pdVar4;
+  Online_ErrorReporting *pOVar5;
+  char *pcVar6;
+  uint uVar7;
+  Online_Error_CAT_DCACHE_IO_t OVar8;
+  dcacheType_t cacheType;
+  bool bVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  longlong lVar12;
+  bool keepAdditionalData;
   undefined1 auStackY_b8 [32];
   char local_78 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  dVar10 = DCACHE_TYPE_TEMPORARY;
-  lVar14 = 0;
-  bVar11 = true;
+  cacheType = DCACHE_TYPE_TEMPORARY;
+  lVar12 = 0;
+  bVar9 = true;
   do {
-    pdVar5 = DCache_TOC_GetTOC(dVar10);
-    if (pdVar5 == (dcacheTOC_t *)0x0) {
+    pdVar4 = DCache_TOC_GetTOC(cacheType);
+    if (pdVar4 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",0x5a7,
                          ASSERT_TYPE_ASSERT,"(DCache_TOC_GetTOC( cacheType ))","%s");
     }
-    pdVar5 = DCache_TOC_GetTOC(dVar10);
-    if (pdVar5 == (dcacheTOC_t *)0x0) {
-      pOVar6 = Online_ErrorReporting::GetInstancePtr();
-      pcVar7 = va("%d");
-      OVar9 = IO_INIT_TOC;
+    pdVar4 = DCache_TOC_GetTOC(cacheType);
+    if (pdVar4 == (dcacheTOC_t *)0x0) {
+      pOVar5 = Online_ErrorReporting::GetInstancePtr();
+      pcVar6 = va("%d");
+      OVar8 = IO_INIT_TOC;
 LAB_14139acf7:
-      Online_ErrorReporting::ReportError(pOVar6,OVar9,pcVar7);
-      bVar11 = false;
+      Online_ErrorReporting::ReportError(pOVar5,OVar8,pcVar6);
+      bVar9 = false;
     }
     else {
       Com_sprintf<64>(&local_78,"%s%d.%s");
-      pfVar1 = (fileHandle_t *)((longlong)&s_dcacheTOCFileHandle[0].handle.handle + lVar14);
-      dVar3 = DCache_IO_CreateFile(dVar10,local_78,0xf0480,pfVar1);
-      if (dVar3 == DCACHE_FILERESULT_ERROR) {
-        pOVar6 = Online_ErrorReporting::GetInstancePtr();
-        pcVar7 = va("%d,%zu");
-        OVar9 = IO_INIT_TOC_FILE_CREATE;
+      handle = (fileHandle_t *)((longlong)&s_dcacheTOCFileHandle[0].handle.handle + lVar12);
+      dVar2 = DCache_IO_CreateFile(cacheType,local_78,0xf0480,handle);
+      if (dVar2 == DCACHE_FILERESULT_ERROR) {
+        pOVar5 = Online_ErrorReporting::GetInstancePtr();
+        pcVar6 = va("%d,%zu");
+        OVar8 = IO_INIT_TOC_FILE_CREATE;
         goto LAB_14139acf7;
       }
-      if (dVar3 == DCACHE_FILERESULT_OPENED) {
-        pdVar5 = DCache_TOC_GetTOC(dVar10);
-        if (DCACHE_TYPE_PERSISTENT < dVar10) {
+      if (dVar2 == DCACHE_FILERESULT_OPENED) {
+        pdVar4 = DCache_TOC_GetTOC(cacheType);
+        if (DCACHE_TYPE_PERSISTENT < cacheType) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_io.cpp",
                              0x523,ASSERT_TYPE_ASSERT,
                              "(unsigned)( cacheType ) < (unsigned)( DCACHE_TYPE_COUNT )",
                              "cacheType doesn\'t index DCACHE_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        iVar4 = DCache_IO_ReadBytes((fileHandle_t)(pfVar1->handle).handle,0,0xf0480,(uchar *)pdVar5)
+        iVar3 = DCache_IO_ReadBytes((fileHandle_t)(handle->handle).handle,0,0xf0480,(uchar *)pdVar4)
         ;
-        if (iVar4 != 0xf0480) {
-          pOVar6 = Online_ErrorReporting::GetInstancePtr();
-          pcVar7 = va("%d,%d,%zu");
-          Online_ErrorReporting::ReportError(pOVar6,IO_DESERIALIZE_TOC,pcVar7);
+        if (iVar3 != 0xf0480) {
+          pOVar5 = Online_ErrorReporting::GetInstancePtr();
+          pcVar6 = va("%d,%d,%zu");
+          Online_ErrorReporting::ReportError(pOVar5,IO_DESERIALIZE_TOC,pcVar6);
         }
-        if (!param_1) {
-          if (iVar4 == 0xf0480) {
-            uVar12 = 0xffffffff;
-            lVar13 = 0x3c11f;
-            pdVar2 = pdVar5;
+        if (!purgeCache) {
+          if (iVar3 == 0xf0480) {
+            uVar10 = 0xffffffff;
+            lVar11 = 0x3c11f;
+            pdVar1 = pdVar4;
             do {
-              uVar8 = g_crc32Table[uVar12 & 0xff ^ (ulonglong)(byte)pdVar2->m_versionMajor] ^
-                      (uint)(uVar12 >> 8);
-              uVar8 = g_crc32Table
-                      [(ulonglong)(uVar8 & 0xff) ^
-                       (ulonglong)*(byte *)((longlong)&pdVar2->m_versionMajor + 1)] ^ uVar8 >> 8;
-              uVar8 = g_crc32Table
-                      [(ulonglong)(uVar8 & 0xff) ^ (ulonglong)(byte)pdVar2->m_versionMinor] ^
-                      uVar8 >> 8;
-              uVar8 = g_crc32Table
-                      [(ulonglong)(uVar8 & 0xff) ^
-                       (ulonglong)*(byte *)((longlong)&pdVar2->m_versionMinor + 1)] ^ uVar8 >> 8;
-              uVar12 = (ulonglong)uVar8;
-              lVar13 = lVar13 + -1;
-              pdVar2 = (dcacheTOC_t *)&pdVar2->m_versionMajor;
-            } while (lVar13 != 0);
-            if (~uVar8 == pdVar5->m_tocChecksum) {
-              bVar15 = false;
-              if (pdVar5->m_versionMajor == 0xb) {
-                if (pdVar5->m_versionMinor == 9) goto LAB_14139ac8c;
-                bVar15 = true;
+              uVar7 = g_crc32Table[uVar10 & 0xff ^ (ulonglong)(byte)pdVar1->m_versionMajor] ^
+                      (uint)(uVar10 >> 8);
+              uVar7 = g_crc32Table
+                      [(ulonglong)(uVar7 & 0xff) ^
+                       (ulonglong)*(byte *)((longlong)&pdVar1->m_versionMajor + 1)] ^ uVar7 >> 8;
+              uVar7 = g_crc32Table
+                      [(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pdVar1->m_versionMinor] ^
+                      uVar7 >> 8;
+              uVar7 = g_crc32Table
+                      [(ulonglong)(uVar7 & 0xff) ^
+                       (ulonglong)*(byte *)((longlong)&pdVar1->m_versionMinor + 1)] ^ uVar7 >> 8;
+              uVar10 = (ulonglong)uVar7;
+              lVar11 = lVar11 + -1;
+              pdVar1 = (dcacheTOC_t *)&pdVar1->m_versionMajor;
+            } while (lVar11 != 0);
+            if (~uVar7 == pdVar4->m_tocChecksum) {
+              keepAdditionalData = false;
+              if (pdVar4->m_versionMajor == 0xb) {
+                if (pdVar4->m_versionMinor == 9) goto LAB_14139ac8c;
+                keepAdditionalData = true;
               }
-              DCache_TOC_FlushTOC(dVar10,bVar15);
-              DCache_IO_SerializeTOC(dVar10,pdVar5);
-              pOVar6 = Online_ErrorReporting::GetInstancePtr();
-              pcVar7 = va("%d,%d,%d,%d,%d");
-              OVar9 = IO_INIT_TOC_VERSION;
+              DCache_TOC_FlushTOC(cacheType,keepAdditionalData);
+              DCache_IO_SerializeTOC(cacheType,pdVar4);
+              pOVar5 = Online_ErrorReporting::GetInstancePtr();
+              pcVar6 = va("%d,%d,%d,%d,%d");
+              OVar8 = IO_INIT_TOC_VERSION;
             }
             else {
-              DCache_TOC_FlushTOC(dVar10,false);
-              DCache_IO_SerializeTOC(dVar10,pdVar5);
-              pOVar6 = Online_ErrorReporting::GetInstancePtr();
-              pcVar7 = va("%d,%u,%u");
-              OVar9 = IO_INIT_TOC_CHECKSUM;
+              DCache_TOC_FlushTOC(cacheType,false);
+              DCache_IO_SerializeTOC(cacheType,pdVar4);
+              pOVar5 = Online_ErrorReporting::GetInstancePtr();
+              pcVar6 = va("%d,%u,%u");
+              OVar8 = IO_INIT_TOC_CHECKSUM;
             }
-            Online_ErrorReporting::ReportError(pOVar6,OVar9,pcVar7);
+            Online_ErrorReporting::ReportError(pOVar5,OVar8,pcVar6);
             goto LAB_14139ac8c;
           }
-          pOVar6 = Online_ErrorReporting::GetInstancePtr();
-          pcVar7 = va("%d");
-          Online_ErrorReporting::ReportError(pOVar6,IO_INIT_TOC_DESERIALIZE,pcVar7);
+          pOVar5 = Online_ErrorReporting::GetInstancePtr();
+          pcVar6 = va("%d");
+          Online_ErrorReporting::ReportError(pOVar5,IO_INIT_TOC_DESERIALIZE,pcVar6);
         }
-        DCache_TOC_FlushTOC(dVar10,false);
-        DCache_IO_SerializeTOC(dVar10,pdVar5);
+        DCache_TOC_FlushTOC(cacheType,false);
+        DCache_IO_SerializeTOC(cacheType,pdVar4);
       }
       else {
-        DCache_TOC_FlushTOC(dVar10,false);
-        pdVar5 = DCache_TOC_GetTOC(dVar10);
-        DCache_IO_SerializeTOC(dVar10,pdVar5);
+        DCache_TOC_FlushTOC(cacheType,false);
+        pdVar4 = DCache_TOC_GetTOC(cacheType);
+        DCache_IO_SerializeTOC(cacheType,pdVar4);
       }
 LAB_14139ac8c:
       Com_sprintf<64>(&local_78,"%s%d.%s");
-      dVar3 = DCache_IO_CreateFile
-                        (dVar10,local_78,0x10d00000,
-                         (fileHandle_t *)((longlong)&s_dcacheFileHandle[0].handle.handle + lVar14));
-      if (dVar3 == DCACHE_FILERESULT_ERROR) {
-        pOVar6 = Online_ErrorReporting::GetInstancePtr();
-        pcVar7 = va("%d,%d");
-        OVar9 = IO_INIT_DATA_FILE_CREATE;
+      dVar2 = DCache_IO_CreateFile
+                        (cacheType,local_78,0x10d00000,
+                         (fileHandle_t *)((longlong)&s_dcacheFileHandle[0].handle.handle + lVar12));
+      if (dVar2 == DCACHE_FILERESULT_ERROR) {
+        pOVar5 = Online_ErrorReporting::GetInstancePtr();
+        pcVar6 = va("%d,%d");
+        OVar8 = IO_INIT_DATA_FILE_CREATE;
         goto LAB_14139acf7;
       }
     }
-    dVar10 = dVar10 + DCACHE_TYPE_PERSISTENT;
-    lVar14 = lVar14 + 8;
-    if (1 < (int)dVar10) {
-      return bVar11;
+    cacheType = cacheType + DCACHE_TYPE_PERSISTENT;
+    lVar12 = lVar12 + 8;
+    if (1 < (int)cacheType) {
+      return bVar9;
     }
   } while( true );
 }
@@ -1618,18 +1622,18 @@ void __cdecl DCache_IO_Shutdown(void)
 
 // 14139A710  DCache_IO_DebugIsChecksumValid  (qcommon/com_dcache_io.cpp:1614)
 
-bool __cdecl DCache_IO_DebugIsChecksumValid(dcacheType_t param_1,int param_2)
+bool __cdecl DCache_IO_DebugIsChecksumValid(dcacheType_t cacheType,int blockIndex)
 
 {
   bool bVar1;
-  uint uVar2;
-  uchar *_Dst;
+  uint bufferSize;
+  uchar *buffer;
   
-  _Dst = DCache_IO_GetBlockBuffer(DCACHE_BLOCK_READ);
-  memset(_Dst,0,0x20000);
-  uVar2 = DCache_IO_ReadBytes((fileHandle_t)s_dcacheFileHandle[(int)param_1].handle.handle,
-                              param_2 << 0x11,0x20000,_Dst);
-  bVar1 = IsChecksumValid(param_1,param_2,_Dst,uVar2);
+  buffer = DCache_IO_GetBlockBuffer(DCACHE_BLOCK_READ);
+  memset(buffer,0,0x20000);
+  bufferSize = DCache_IO_ReadBytes((fileHandle_t)s_dcacheFileHandle[(int)cacheType].handle.handle,
+                                   blockIndex << 0x11,0x20000,buffer);
+  bVar1 = IsChecksumValid(cacheType,blockIndex,buffer,bufferSize);
   return bVar1;
 }
 
@@ -1640,15 +1644,15 @@ ApplicationData * __thiscall Windows::Storage::IApplicationDataStatics::Current:
 
 {
   ApplicationData *pAVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   ApplicationData *local_res8 [4];
   
   local_res8[0] = (ApplicationData *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pAVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (ApplicationData *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1658,7 +1662,7 @@ ApplicationData * __thiscall Windows::Storage::IApplicationDataStatics::Current:
     return pAVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1668,15 +1672,15 @@ StorageFolder * __thiscall Windows::Storage::IApplicationData::LocalFolder::get(
 
 {
   StorageFolder *pSVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   StorageFolder *local_res8 [4];
   
   local_res8[0] = (StorageFolder *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pSVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (StorageFolder *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1686,7 +1690,7 @@ StorageFolder * __thiscall Windows::Storage::IApplicationData::LocalFolder::get(
     return pSVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

@@ -7,14 +7,15 @@
 
 ClConnectionMP * __thiscall
 ClConnectionMP::ClConnectionMP
-          (ClConnectionMP *this,LocalClientNum_t param_1,ClOutPacketMP *param_2,int param_3)
+          (ClConnectionMP *this,LocalClientNum_t localClientNum,ClOutPacketMP *packetBackupData,
+          int packetBackupCount)
 
 {
   DLogTDigest<20,8> *this_00;
   Stat *this_01;
   longlong lVar1;
   
-  ClConnection::ClConnection((ClConnection *)this,param_1);
+  ClConnection::ClConnection((ClConnection *)this,localClientNum);
   this->_padding_ = (longlong)&_vftable_;
   *(undefined1 *)((longlong)&(this->m_connectionData)._padding_ + 4) = 0xff;
   *(undefined4 *)&(this->m_connectionData)._padding_ = 0;
@@ -47,9 +48,9 @@ ClConnectionMP::ClConnectionMP
   (this->m_connectionData).netchan.clientTelemetry.m_lastMessageTx.m_started = false;
   (this->m_connectionData).netchan.clientTelemetry.m_lastMessageRx.m_ticks = 0;
   (this->m_connectionData).netchan.clientTelemetry.m_lastMessageRx.m_started = false;
-  this->m_packetBackupData = param_2;
-  this->m_packetBackupCount = param_3;
-  if (param_2 == (ClOutPacketMP *)0x0) {
+  this->m_packetBackupData = packetBackupData;
+  this->m_packetBackupCount = packetBackupCount;
+  if (packetBackupData == (ClOutPacketMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(m_packetBackupData != nullptr)","%s");
@@ -72,21 +73,23 @@ ClConnectionMP::ClConnectionMP
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClConnectionMP::AllocateClientConnections(HunkUser *param_1,int param_2,int param_3)
+void __cdecl
+ClConnectionMP::AllocateClientConnections
+          (HunkUser *hunkUser,int maxLocalClients,int packetBackupCount)
 
 {
   ClConnectionMP *this;
-  ClOutPacketMP *pCVar1;
-  ClConnectionMP *pCVar2;
-  LocalClientNum_t LVar3;
-  ClConnection **ppCVar4;
+  ClOutPacketMP *packetBackupData;
+  ClConnectionMP *pCVar1;
+  LocalClientNum_t localClientNum;
+  ClConnection **ppCVar2;
   
   if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(ms_activeConnectionType == GameModeType::NONE)","%s");
   }
-  if (1 < param_2 - 1U) {
+  if (1 < maxLocalClients - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0x21,
                        ASSERT_TYPE_ASSERT,
@@ -95,22 +98,23 @@ void __cdecl ClConnectionMP::AllocateClientConnections(HunkUser *param_1,int par
     ;
   }
   this = Mem_HunkUser_AllocInternal
-                   (param_1,(longlong)param_2 * 0x914e8,8,
+                   (hunkUser,(longlong)maxLocalClients * 0x914e8,8,
                     "ClConnectionMP::AllocateClientConnections");
-  pCVar1 = Mem_HunkUser_AllocInternal
-                     (param_1,(longlong)param_3 * (longlong)param_2 * 0x10,4,
-                      "ClConnectionMP::AllocateClientConnections");
-  LVar3 = LOCAL_CLIENT_0;
-  if (0 < param_2) {
-    ppCVar4 = ClConnection::ms_connections;
+  packetBackupData =
+       Mem_HunkUser_AllocInternal
+                 (hunkUser,(longlong)packetBackupCount * (longlong)maxLocalClients * 0x10,4,
+                  "ClConnectionMP::AllocateClientConnections");
+  localClientNum = LOCAL_CLIENT_0;
+  if (0 < maxLocalClients) {
+    ppCVar2 = ClConnection::ms_connections;
     do {
-      pCVar2 = ClConnectionMP(this,LVar3,pCVar1,param_3);
-      LVar3 = LVar3 + LOCAL_CLIENT_1;
-      *ppCVar4 = (ClConnection *)pCVar2;
-      pCVar1 = pCVar1 + param_3;
-      ppCVar4 = ppCVar4 + 1;
+      pCVar1 = ClConnectionMP(this,localClientNum,packetBackupData,packetBackupCount);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      *ppCVar2 = (ClConnection *)pCVar1;
+      packetBackupData = packetBackupData + packetBackupCount;
+      ppCVar2 = ppCVar2 + 1;
       this = this + 1;
-    } while ((int)LVar3 < param_2);
+    } while ((int)localClientNum < maxLocalClients);
   }
   ClConnection::ms_activeConnectionType = MP;
   return;
@@ -176,47 +180,47 @@ void __cdecl ClConnectionMP::FreeClientConnections(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl ClConnectionMP::ClearClientConnection(LocalClientNum_t param_1)
+void __cdecl ClConnectionMP::ClearClientConnection(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
-  ClOutPacketMP *pCVar2;
-  bool bVar3;
-  ClConnectionMP *pCVar4;
+  int packetBackupCount;
+  ClOutPacketMP *packetBackupData;
+  bool bVar1;
+  ClConnectionMP *pCVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( cl_maxLocalClients )",
                        "localClientNum doesn\'t index cl_maxLocalClients\n\t%i not in [0, %i)");
   }
-  bVar3 = BG_GameInterface_GameModeIsMP(ClConnection::ms_activeConnectionType);
-  if (!bVar3) {
+  bVar1 = BG_GameInterface_GameModeIsMP(ClConnection::ms_activeConnectionType);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0x50,
                        ASSERT_TYPE_ASSERT,
                        "(BG_GameInterface_GameModeIsMP( ms_activeConnectionType ))","%s");
   }
-  pCVar4 = (ClConnectionMP *)ClConnection::ms_connections[(int)param_1];
-  if (pCVar4 == (ClConnectionMP *)0x0) {
+  pCVar2 = (ClConnectionMP *)ClConnection::ms_connections[(int)localClientNum];
+  if (pCVar2 == (ClConnectionMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"(connectionBuffer)","%s");
   }
-  pCVar2 = pCVar4->m_packetBackupData;
-  iVar1 = pCVar4->m_packetBackupCount;
-  NetConnection::Close(&(pCVar4->m_connectionData).serverConnection,NET_CLOSE_SOFT);
-  (**(code **)pCVar4->_padding_)(pCVar4,0);
-  pCVar4 = ClConnectionMP(pCVar4,param_1,pCVar2,iVar1);
-  ClConnection::ms_connections[(int)param_1] = (ClConnection *)pCVar4;
+  packetBackupData = pCVar2->m_packetBackupData;
+  packetBackupCount = pCVar2->m_packetBackupCount;
+  NetConnection::Close(&(pCVar2->m_connectionData).serverConnection,NET_CLOSE_SOFT);
+  (**(code **)pCVar2->_padding_)(pCVar2,0);
+  pCVar2 = ClConnectionMP(pCVar2,localClientNum,packetBackupData,packetBackupCount);
+  ClConnection::ms_connections[(int)localClientNum] = (ClConnection *)pCVar2;
   return;
 }
 
@@ -239,14 +243,14 @@ ClConnectionData * __thiscall ClConnectionMP::GetConnectionData(ClConnectionMP *
 
 void __thiscall
 ClConnectionMP::AddReliableCommandInternal
-          (ClConnectionMP *this,uchar *param_1,int param_2,ReliableCommandType param_3)
+          (ClConnectionMP *this,uchar *commandBuffer,int reliableCmdSize,ReliableCommandType type)
 
 {
   bool bVar1;
   ulonglong uVar2;
   int iVar3;
   
-  if (param_1 == (uchar *)0x0) {
+  if (commandBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(commandBuffer)","%s");
@@ -269,8 +273,8 @@ ClConnectionMP::AddReliableCommandInternal
     *(uint *)&(this->m_connectionData)._padding_ = iVar3 + 1U;
     CircularEntryBuffer<128,131072,int,0>::SetDataAndType
               ((CircularEntryBuffer<128,131072,int,0> *)
-               ((longlong)&(this->m_connectionData)._padding_ + 4),iVar3 + 1U & 0x7f,param_1,param_2
-               ,param_3);
+               ((longlong)&(this->m_connectionData)._padding_ + 4),iVar3 + 1U & 0x7f,commandBuffer,
+               reliableCmdSize,type);
     uVar2 = (ulonglong)((int)(this->m_connectionData)._padding_ + 1U & 0x7f);
     if ((0x20000 < (uint)((int)(this->m_connectionData)._padding_ -
                          (int)(&(this->m_connectionData)._padding_)[uVar2])) ||
@@ -289,8 +293,8 @@ ClConnectionMP::AddReliableCommandInternal
 
 void __thiscall
 CircularEntryBuffer<128,131072,int,0>::SetDataAndType
-          (CircularEntryBuffer<128,131072,int,0> *this,uint param_1,uchar *param_2,uint param_3,
-          uchar param_4)
+          (CircularEntryBuffer<128,131072,int,0> *this,uint entryIndex,uchar *data,uint dataSize,
+          uchar type)
 
 {
   ushort uVar1;
@@ -298,22 +302,22 @@ CircularEntryBuffer<128,131072,int,0>::SetDataAndType
   uchar *_Dst;
   uint uVar3;
   
-  if (param_2 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_3 == 0) {
+  if (dataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(dataSize > 0)","%s");
   }
-  if (0x20000 < param_3) {
+  if (0x20000 < dataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7c,
                        ASSERT_TYPE_ASSERT,"(dataSize <= sizeof( m_buffer ))","%s");
   }
-  if (0x7f < param_1) {
+  if (0x7f < entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7d,
                        ASSERT_TYPE_ASSERT,
@@ -322,7 +326,7 @@ CircularEntryBuffer<128,131072,int,0>::SetDataAndType
   }
   uVar2 = this->m_bufferNextIndex & 0x1ffff;
   uVar3 = 0x20000 - uVar2;
-  if (uVar3 < param_3) {
+  if (uVar3 < dataSize) {
     uVar3 = this->m_bufferNextIndex + uVar3;
     this->m_bufferNextIndex = uVar3;
     if ((uVar3 & 0x1ffff) != 0) {
@@ -336,12 +340,12 @@ CircularEntryBuffer<128,131072,int,0>::SetDataAndType
   else {
     _Dst = this->m_buffer + uVar2;
   }
-  memcpy(_Dst,param_2,(ulonglong)param_3);
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_3);
-  this->m_entries[param_1].size = uVar1;
-  this->m_entries[param_1].offset = this->m_bufferNextIndex;
-  this->m_entries[param_1].type = param_4;
-  this->m_bufferNextIndex = this->m_bufferNextIndex + param_3;
+  memcpy(_Dst,data,(ulonglong)dataSize);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(dataSize);
+  this->m_entries[entryIndex].size = uVar1;
+  this->m_entries[entryIndex].offset = this->m_bufferNextIndex;
+  this->m_entries[entryIndex].type = type;
+  this->m_bufferNextIndex = this->m_bufferNextIndex + dataSize;
   return;
 }
 
@@ -352,27 +356,27 @@ CircularEntryBuffer<128,131072,int,0>::SetDataAndType
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall ClConnectionMP::AddReliableCommand(ClConnectionMP *this,char *param_1)
+void __thiscall ClConnectionMP::AddReliableCommand(ClConnectionMP *this,char *cmd)
 
 {
-  uint uVar1;
+  uint reliableCmdSize;
   undefined1 auStackY_448 [32];
   uchar local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-  if (param_1 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*cmd == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(cmd[0])","%s");
   }
-  uVar1 = MSG_WriteReliableCommandToBuffer(param_1,(char *)local_418,0x400);
-  AddReliableCommandInternal(this,local_418,uVar1,COMMAND_STRING);
+  reliableCmdSize = MSG_WriteReliableCommandToBuffer(cmd,(char *)local_418,0x400);
+  AddReliableCommandInternal(this,local_418,reliableCmdSize,COMMAND_STRING);
   return;
 }
 
@@ -384,7 +388,7 @@ void __thiscall ClConnectionMP::AddReliableCommand(ClConnectionMP *this,char *pa
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-ClConnectionMP::AddReliableBinaryCommand(ClConnectionMP *this,uchar *param_1,int param_2)
+ClConnectionMP::AddReliableBinaryCommand(ClConnectionMP *this,uchar *cmd,int cmdSize)
 
 {
   undefined1 auStackY_498 [32];
@@ -393,12 +397,12 @@ ClConnectionMP::AddReliableBinaryCommand(ClConnectionMP *this,uchar *param_1,int
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_498;
-  if (param_1 == (uchar *)0x0) {
+  if (cmd == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (0x400 < param_2) {
+  if (0x400 < cmdSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0xa9,
                        ASSERT_TYPE_ASSERT,"(cmdSize <= 1024)","%s");
@@ -407,7 +411,7 @@ ClConnectionMP::AddReliableBinaryCommand(ClConnectionMP *this,uchar *param_1,int
   MSG_Init(&local_468,local_428,0x3fc);
   MSG_WriteByte(&local_468,0x59);
   MSG_WriteByte(&local_468,0);
-  MSG_WriteShort(&local_468,param_2);
+  MSG_WriteShort(&local_468,cmdSize);
   if (local_468.cursize != 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0xb4,
@@ -415,7 +419,7 @@ ClConnectionMP::AddReliableBinaryCommand(ClConnectionMP *this,uchar *param_1,int
                        "%s\n\tChange BINARY_RELIABLE_COMMAND_OVERHEAD if this assert hits.");
   }
   Com_Printf(0xe,"%s: Sending binary cmd to server with size %i\n");
-  MSG_WriteData(&local_468,param_1,param_2);
+  MSG_WriteData(&local_468,cmd,cmdSize);
   if (local_468.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",0xb9,
@@ -444,8 +448,7 @@ ClConnectionMP::AddReliableBinaryCommand(ClConnectionMP *this,uchar *param_1,int
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 bool __thiscall
-ClConnectionMP::ConnectedPacketEvent
-          (ClConnectionMP *this,netadr_t *param_1,msg_t *param_2,int param_3)
+ClConnectionMP::ConnectedPacketEvent(ClConnectionMP *this,netadr_t *from,msg_t *msg,int time)
 
 {
   int *piVar1;
@@ -462,7 +465,7 @@ ClConnectionMP::ConnectedPacketEvent
   uint uVar12;
   netadr_t local_58;
   
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.cpp",199,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
@@ -477,24 +480,24 @@ ClConnectionMP::ConnectedPacketEvent
   }
   bVar7 = NetConnection::IsOpened(&(this->m_connectionData).serverConnection);
   if (bVar7) {
-    bVar7 = NetConnection::CompareAddr(&(this->m_connectionData).serverConnection,param_1);
+    bVar7 = NetConnection::CompareAddr(&(this->m_connectionData).serverConnection,from);
     if (!bVar7) {
-      local_58.type = param_1->type;
-      local_58.ip[0] = param_1->ip[0];
-      local_58.ip[1] = param_1->ip[1];
-      local_58.ip[2] = param_1->ip[2];
-      local_58.ip[3] = param_1->ip[3];
-      local_58.port = param_1->port;
-      local_58.flags = param_1->flags;
-      local_58.localNetID = param_1->localNetID;
-      local_58._13_3_ = *(undefined3 *)&param_1->field_0xd;
-      local_58.addrHandleIndex = param_1->addrHandleIndex;
+      local_58.type = from->type;
+      local_58.ip[0] = from->ip[0];
+      local_58.ip[1] = from->ip[1];
+      local_58.ip[2] = from->ip[2];
+      local_58.ip[3] = from->ip[3];
+      local_58.port = from->port;
+      local_58.flags = from->flags;
+      local_58.localNetID = from->localNetID;
+      local_58._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_58.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_58);
       Com_Printf(0xe,"%s:sequenced packet without connection\n");
       return false;
     }
     (this->m_connectionData).lastPacketTime = cls.realtime;
-    iVar8 = Netchan_Process(&(this->m_connectionData).netchan,param_2);
+    iVar8 = Netchan_Process(&(this->m_connectionData).netchan,msg);
     if (iVar8 != 0) {
       piVar1 = (int *)((longlong)&this->_padding_ + 4);
       *piVar1 = *piVar1 + 1;
@@ -518,7 +521,7 @@ ClConnectionMP::ConnectedPacketEvent
         (this->m_connectionData).serverMessageConsecutiveValid = 0;
       }
       (this->m_connectionData).serverMessageSequence = iVar8;
-      uVar9 = MSG_ReadLong(param_2);
+      uVar9 = MSG_ReadLong(msg);
       iVar8 = *(int *)((longlong)&(this->m_connectionData)._padding_ + 4);
       lVar6 = (this->m_connectionData)._padding_;
       *(uint *)((longlong)&(this->m_connectionData)._padding_ + 4) = uVar9 & 0x3fffffff;
@@ -555,11 +558,11 @@ ClConnectionMP::ConnectedPacketEvent
         *(undefined4 *)((longlong)&(this->m_connectionData)._padding_ + 4) = uVar2;
       }
       else {
-        param_2->compressionFlags = uVar9 & 0xc0000000;
+        msg->compressionFlags = uVar9 & 0xc0000000;
         Sys_ProfBeginNamedEvent(0xffffffff,"parse msg");
-        CL_ParseMP_ParseServerMessage((LocalClientNum_t)this->_padding_,param_2);
+        CL_ParseMP_ParseServerMessage((LocalClientNum_t)this->_padding_,msg);
         Sys_ProfEndNamedEvent();
-        if (param_2->overflowed == 0) {
+        if (msg->overflowed == 0) {
           bVar7 = true;
         }
         else {
@@ -587,7 +590,7 @@ ClConnectionMP::ConnectedPacketEvent
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall ClConnectionMP::ConnectionLessPacketProfile(ClConnectionMP *this,int param_1)
+void __thiscall ClConnectionMP::ConnectionLessPacketProfile(ClConnectionMP *this,int iLength)
 
 {
   if (net_profile == (dvar_t *)0x0) {
@@ -597,7 +600,7 @@ void __thiscall ClConnectionMP::ConnectionLessPacketProfile(ClConnectionMP *this
   }
   if ((net_profile->current).integer != 0) {
     NetProf_PrepProfiling(&(this->m_connectionData).OOBProf);
-    NetProf_AddPacket(&(this->m_connectionData).OOBProf.send,param_1,0);
+    NetProf_AddPacket(&(this->m_connectionData).OOBProf.send,iLength,0);
   }
   return;
 }

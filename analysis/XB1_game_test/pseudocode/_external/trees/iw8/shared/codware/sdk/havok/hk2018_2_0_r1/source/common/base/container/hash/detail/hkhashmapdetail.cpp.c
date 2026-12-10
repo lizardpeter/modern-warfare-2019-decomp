@@ -8,17 +8,17 @@ void __thiscall hkHashMapDetail::Index::~Index(Index *this)
 
 {
   int iVar1;
-  Entry *pEVar2;
-  hkMemoryRouter *phVar3;
+  Entry *p;
+  hkMemoryRouter *phVar2;
   
-  pEVar2 = this->m_entries;
-  if ((pEVar2 != (Entry *)0x0) && (pEVar2->idx != -2)) {
+  p = this->m_entries;
+  if ((p != (Entry *)0x0) && (p->idx != -2)) {
     iVar1 = this->m_hashMod;
-    phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryAllocator::blockFree2(phVar3->m_heap,pEVar2,8,iVar1 + 1);
+    hkMemoryAllocator::blockFree2(phVar2->m_heap,p,8,iVar1 + 1);
     setSentinel(this);
   }
   return;
@@ -40,76 +40,76 @@ void __thiscall hkHashMapDetail::Index::setSentinel(Index *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hkHashMapDetail::Index::reserve2(Index *this,int param_1)
+void __thiscall hkHashMapDetail::Index::reserve2(Index *this,int n)
 
 {
   int iVar1;
+  Entry *p;
   Entry *pEVar2;
-  Entry *pEVar3;
-  undefined1 auVar4 [16];
-  hkMemoryRouter *phVar5;
-  Entry *pEVar6;
-  ulonglong uVar7;
-  int *piVar8;
-  uint uVar9;
-  longlong lVar10;
-  int iVar11;
+  undefined1 auVar3 [16];
+  hkMemoryRouter *phVar4;
+  Entry *pEVar5;
+  ulonglong uVar6;
+  int *piVar7;
+  uint uVar8;
+  longlong lVar9;
+  int num;
   
-  auVar4 = vpmaxsd_avx(ZEXT416((uint)param_1),ZEXT416(4));
-  uVar9 = auVar4._0_4_ * 2 - 1;
-  uVar9 = uVar9 | uVar9 >> 0x10;
-  uVar9 = uVar9 | uVar9 >> 8;
-  uVar9 = uVar9 | uVar9 >> 4;
-  uVar9 = uVar9 | uVar9 >> 2;
-  uVar9 = uVar9 >> 1 | uVar9;
-  phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar5 == (hkMemoryRouter *)0x0) {
-    phVar5 = hkMemoryRouter::s_fallbackRouter;
+  auVar3 = vpmaxsd_avx(ZEXT416((uint)n),ZEXT416(4));
+  uVar8 = auVar3._0_4_ * 2 - 1;
+  uVar8 = uVar8 | uVar8 >> 0x10;
+  uVar8 = uVar8 | uVar8 >> 8;
+  uVar8 = uVar8 | uVar8 >> 4;
+  uVar8 = uVar8 | uVar8 >> 2;
+  uVar8 = uVar8 >> 1 | uVar8;
+  phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar4 == (hkMemoryRouter *)0x0) {
+    phVar4 = hkMemoryRouter::s_fallbackRouter;
   }
-  pEVar6 = hkMemoryAllocator::blockAlloc2(phVar5->m_heap,8,uVar9 + 1);
-  lVar10 = (longlong)(int)uVar9 + 1;
-  if (0 < lVar10) {
-    piVar8 = &pEVar6->idx;
+  pEVar5 = hkMemoryAllocator::blockAlloc2(phVar4->m_heap,8,uVar8 + 1);
+  lVar9 = (longlong)(int)uVar8 + 1;
+  if (0 < lVar9) {
+    piVar7 = &pEVar5->idx;
     do {
-      *piVar8 = -1;
-      piVar8 = piVar8 + 2;
-      lVar10 = lVar10 + -1;
-    } while (lVar10 != 0);
+      *piVar7 = -1;
+      piVar7 = piVar7 + 2;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
   }
-  pEVar2 = this->m_entries;
-  if ((pEVar2 != (Entry *)0x0) && (pEVar2->idx != -2)) {
-    iVar11 = this->m_hashMod + 1;
-    this->m_hashMod = uVar9;
-    this->m_entries = pEVar6;
-    if (0 < iVar11) {
-      lVar10 = 0;
+  p = this->m_entries;
+  if ((p != (Entry *)0x0) && (p->idx != -2)) {
+    num = this->m_hashMod + 1;
+    this->m_hashMod = uVar8;
+    this->m_entries = pEVar5;
+    if (0 < num) {
+      lVar9 = 0;
       do {
-        iVar1 = pEVar2[lVar10].idx;
+        iVar1 = p[lVar9].idx;
         if (-1 < iVar1) {
-          pEVar3 = this->m_entries;
-          uVar9 = this->m_hashMod & pEVar2[lVar10].hash;
-          pEVar6 = pEVar3 + uVar9;
-          if (-1 < pEVar3[uVar9].idx) {
+          pEVar2 = this->m_entries;
+          uVar8 = this->m_hashMod & p[lVar9].hash;
+          pEVar5 = pEVar2 + uVar8;
+          if (-1 < pEVar2[uVar8].idx) {
             do {
-              uVar7 = ((longlong)pEVar6 - (longlong)pEVar3 >> 3) + 1U & (longlong)this->m_hashMod;
-              pEVar6 = pEVar3 + uVar7;
-            } while (-1 < pEVar3[uVar7].idx);
+              uVar6 = ((longlong)pEVar5 - (longlong)pEVar2 >> 3) + 1U & (longlong)this->m_hashMod;
+              pEVar5 = pEVar2 + uVar6;
+            } while (-1 < pEVar2[uVar6].idx);
           }
-          pEVar6->hash = pEVar2[lVar10].hash;
-          pEVar6->idx = iVar1;
+          pEVar5->hash = p[lVar9].hash;
+          pEVar5->idx = iVar1;
         }
-        lVar10 = lVar10 + 1;
-      } while (lVar10 < iVar11);
+        lVar9 = lVar9 + 1;
+      } while (lVar9 < num);
     }
-    phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar5 == (hkMemoryRouter *)0x0) {
-      phVar5 = hkMemoryRouter::s_fallbackRouter;
+    phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar4 == (hkMemoryRouter *)0x0) {
+      phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryAllocator::blockFree2(phVar5->m_heap,pEVar2,8,iVar11);
+    hkMemoryAllocator::blockFree2(phVar4->m_heap,p,8,num);
     return;
   }
-  this->m_hashMod = uVar9;
-  this->m_entries = pEVar6;
+  this->m_hashMod = uVar8;
+  this->m_entries = pEVar5;
   return;
 }
 
@@ -143,17 +143,17 @@ void __thiscall hkHashMapDetail::Index::clearAndDeallocate(Index *this)
 
 {
   int iVar1;
-  Entry *pEVar2;
-  hkMemoryRouter *phVar3;
+  Entry *p;
+  hkMemoryRouter *phVar2;
   
-  pEVar2 = this->m_entries;
-  if ((pEVar2 != (Entry *)0x0) && (pEVar2->idx != -2)) {
+  p = this->m_entries;
+  if ((p != (Entry *)0x0) && (p->idx != -2)) {
     iVar1 = this->m_hashMod;
-    phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryAllocator::blockFree2(phVar3->m_heap,pEVar2,8,iVar1 + 1);
+    hkMemoryAllocator::blockFree2(phVar2->m_heap,p,8,iVar1 + 1);
     setSentinel(this);
   }
   return;
@@ -174,12 +174,12 @@ Index * __thiscall hkReflect::Var::dynCast<hkHashMapDetail::Index>(Var *this)
 
 // 142B5CD80  upCast<hkHashMapDetail::Index,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-Index * __cdecl hkReflect::upCast<hkHashMapDetail::Index,void>(void *param_1,Type *param_2)
+Index * __cdecl hkReflect::upCast<hkHashMapDetail::Index,void>(void *object,Type *srcType)
 
 {
   Index *pIVar1;
   
-  pIVar1 = upCast<void>(param_1,param_2,(Type *)&hkHashMapDetail::Index::typeData);
+  pIVar1 = upCast<void>(object,srcType,(Type *)&hkHashMapDetail::Index::typeData);
   return pIVar1;
 }
 
@@ -188,26 +188,26 @@ Index * __cdecl hkReflect::upCast<hkHashMapDetail::Index,void>(void *param_1,Typ
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkHashMapDetail::dupIndex(Index *param_1,Index *param_2)
+void __cdecl hkHashMapDetail::dupIndex(Index *dst,Index *src)
 
 {
   int iVar1;
   hkMemoryRouter *phVar2;
-  Entry *pEVar3;
+  Entry *dst_00;
   
-  if (param_2->m_entries->idx == -2) {
-    Index::setSentinel(param_1);
+  if (src->m_entries->idx == -2) {
+    Index::setSentinel(dst);
     return;
   }
-  param_1->m_hashMod = param_2->m_hashMod;
-  iVar1 = param_2->m_hashMod;
+  dst->m_hashMod = src->m_hashMod;
+  iVar1 = src->m_hashMod;
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar2 == (hkMemoryRouter *)0x0) {
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
-  pEVar3 = hkMemoryAllocator::blockAlloc2(phVar2->m_heap,8,iVar1 + 1);
-  param_1->m_entries = pEVar3;
-  hkMemUtil::memCpy(pEVar3,param_2->m_entries,(longlong)(param_2->m_hashMod + 1) << 3);
+  dst_00 = hkMemoryAllocator::blockAlloc2(phVar2->m_heap,8,iVar1 + 1);
+  dst->m_entries = dst_00;
+  hkMemUtil::memCpy(dst_00,src->m_entries,(longlong)(src->m_hashMod + 1) << 3);
   return;
 }
 
@@ -226,34 +226,34 @@ Index * __thiscall hkReflect::Var::upCast<hkHashMapDetail::Index>(Var *this)
 
 // 142B5CDC0  Index  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/detail/hkhashmapdetail.cpp:111)
 
-Index * __thiscall hkHashMapDetail::Index::Index(Index *this,Index *param_1)
+Index * __thiscall hkHashMapDetail::Index::Index(Index *this,Index *other)
 
 {
-  dupIndex(this,param_1);
+  dupIndex(this,other);
   return this;
 }
 
 
 // 142B5CD90  Index  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/detail/hkhashmapdetail.cpp:116)
 
-Index * __thiscall hkHashMapDetail::Index::Index(Index *this,Index *param_1)
+Index * __thiscall hkHashMapDetail::Index::Index(Index *this,Index *other)
 
 {
-  this->m_entries = param_1->m_entries;
-  this->m_hashMod = param_1->m_hashMod;
-  setSentinel(param_1);
+  this->m_entries = other->m_entries;
+  this->m_hashMod = other->m_hashMod;
+  setSentinel(other);
   return this;
 }
 
 
 // 142B5CE40  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/detail/hkhashmapdetail.cpp:123)
 
-void __thiscall hkHashMapDetail::Index::operator=(Index *this,Index *param_1)
+void __thiscall hkHashMapDetail::Index::operator=(Index *this,Index *other)
 
 {
-  if (param_1 != this) {
+  if (other != this) {
     clearAndDeallocate(this);
-    dupIndex(this,param_1);
+    dupIndex(this,other);
   }
   return;
 }
@@ -261,11 +261,11 @@ void __thiscall hkHashMapDetail::Index::operator=(Index *this,Index *param_1)
 
 // 142B5CDF0  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/detail/hkhashmapdetail.cpp:132)
 
-void __thiscall hkHashMapDetail::Index::operator=(Index *this,Index *param_1)
+void __thiscall hkHashMapDetail::Index::operator=(Index *this,Index *other)
 
 {
-  if ((param_1 != this) && (~Index(this), this != (Index *)0x0)) {
-    Index(this,param_1);
+  if ((other != this) && (~Index(this), this != (Index *)0x0)) {
+    Index(this,other);
   }
   return;
 }
@@ -273,18 +273,18 @@ void __thiscall hkHashMapDetail::Index::operator=(Index *this,Index *param_1)
 
 // 142B5D2A0  swap  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/detail/hkhashmapdetail.cpp:141)
 
-void __thiscall hkHashMapDetail::Index::swap(Index *this,Index *param_1)
+void __thiscall hkHashMapDetail::Index::swap(Index *this,Index *other)
 
 {
   int iVar1;
   Entry *pEVar2;
   
   pEVar2 = this->m_entries;
-  this->m_entries = param_1->m_entries;
-  param_1->m_entries = pEVar2;
+  this->m_entries = other->m_entries;
+  other->m_entries = pEVar2;
   iVar1 = this->m_hashMod;
-  this->m_hashMod = param_1->m_hashMod;
-  param_1->m_hashMod = iVar1;
+  this->m_hashMod = other->m_hashMod;
+  other->m_hashMod = iVar1;
   return;
 }
 
@@ -292,20 +292,20 @@ void __thiscall hkHashMapDetail::Index::swap(Index *this,Index *param_1)
 // 142B5D010  hkHashMapDetailIndexHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/hash/detail/hkhashmapdetail.cpp:148)
 
 void __cdecl
-hkReflect::Tracker::hkHashMapDetailIndexHandler(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+hkReflect::Tracker::hkHashMapDetailIndexHandler(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   Index *pIVar1;
   Block local_28;
   
-  pIVar1 = upCast<hkHashMapDetail::Index,void>(param_1->m_addr,(param_1->m_type).m_type);
+  pIVar1 = upCast<hkHashMapDetail::Index,void>(var->m_addr,(var->m_type).m_type);
   if (pIVar1->m_hashMod != 0) {
     local_28.m_ptr = pIVar1->m_entries;
     local_28.m_size = pIVar1->m_hashMod * 8 + 8;
     local_28.m_name = "buffer_hkHashMapDetail::Index";
     local_28.m_type = (Type *)0x0;
     local_28.m_num = -1;
-    hkMemoryTrackerSnapshot::addLinkedBlock(param_2,&local_28,true);
+    hkMemoryTrackerSnapshot::addLinkedBlock(snapshot,&local_28,true);
   }
   return;
 }

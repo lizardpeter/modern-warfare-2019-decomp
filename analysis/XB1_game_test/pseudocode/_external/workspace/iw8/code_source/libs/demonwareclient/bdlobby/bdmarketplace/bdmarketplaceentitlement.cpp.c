@@ -53,7 +53,8 @@ bdMarketplaceEntitlement::bdMarketplaceEntitlement(bdMarketplaceEntitlement *thi
 
 bdMarketplaceEntitlement * __thiscall
 bdMarketplaceEntitlement::bdMarketplaceEntitlement
-          (bdMarketplaceEntitlement *this,bdUserAccountID *param_1,ushort param_2,uint *param_3)
+          (bdMarketplaceEntitlement *this,bdUserAccountID *playerId,ushort numPlayerEntitlements,
+          uint *playerEntitlementIds)
 
 {
   uint uVar1;
@@ -75,7 +76,7 @@ bdMarketplaceEntitlement::bdMarketplaceEntitlement
   }
   local_58 = (uint)(in_stack_00000028 != 0);
   local_48 = this;
-  local_40 = param_1;
+  local_40 = playerId;
   bdTaskResult::bdTaskResult((bdTaskResult *)this);
   bdSerializable::bdSerializable((bdSerializable *)&this->field_0x10);
   *(undefined ***)this = &_vftable__for__bdTaskResult__;
@@ -83,17 +84,17 @@ bdMarketplaceEntitlement::bdMarketplaceEntitlement
   *(undefined ***)
    ((this->m_playerId).m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x38
    ) = &_vftable__for__bdReferencable__;
-  bdUserAccountID::bdUserAccountID(&this->m_playerId,param_1);
-  this->m_numPlayerEntitlements = param_2;
+  bdUserAccountID::bdUserAccountID(&this->m_playerId,playerId);
+  this->m_numPlayerEntitlements = numPlayerEntitlements;
   memset(this->m_playerEntitlements,0,4000);
   uVar1 = 1000;
-  if (param_2 < 1000) {
-    uVar1 = (uint)param_2;
+  if (numPlayerEntitlements < 1000) {
+    uVar1 = (uint)numPlayerEntitlements;
   }
-  memcpy(this->m_playerEntitlements,param_3,(ulonglong)uVar1 << 2);
+  memcpy(this->m_playerEntitlements,playerEntitlementIds,(ulonglong)uVar1 << 2);
   memset(this->m_playerEntitlementLevels,0,4000);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
   return this;
 }
 
@@ -105,8 +106,8 @@ bdMarketplaceEntitlement::bdMarketplaceEntitlement
 
 bdMarketplaceEntitlement * __thiscall
 bdMarketplaceEntitlement::bdMarketplaceEntitlement
-          (bdMarketplaceEntitlement *this,bdUserAccountID *param_1,ushort param_2,uint *param_3,
-          uint *param_4)
+          (bdMarketplaceEntitlement *this,bdUserAccountID *playerId,ushort numPlayerEntitlements,
+          uint *playerEntitlementIds,uint *playerEntitlementLevels)
 
 {
   uint uVar1;
@@ -128,7 +129,7 @@ bdMarketplaceEntitlement::bdMarketplaceEntitlement
   }
   local_78 = (uint)(in_stack_00000030 != 0);
   local_68 = this;
-  local_60 = param_1;
+  local_60 = playerId;
   bdTaskResult::bdTaskResult((bdTaskResult *)this);
   bdSerializable::bdSerializable((bdSerializable *)&this->field_0x10);
   *(undefined ***)this = &_vftable__for__bdTaskResult__;
@@ -136,22 +137,22 @@ bdMarketplaceEntitlement::bdMarketplaceEntitlement
   *(undefined ***)
    ((this->m_playerId).m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x38
    ) = &_vftable__for__bdReferencable__;
-  bdUserAccountID::bdUserAccountID(&this->m_playerId,param_1);
-  this->m_numPlayerEntitlements = param_2;
+  bdUserAccountID::bdUserAccountID(&this->m_playerId,playerId);
+  this->m_numPlayerEntitlements = numPlayerEntitlements;
   memset(this->m_playerEntitlements,0,4000);
-  uVar1 = (uint)param_2;
-  if (999 < param_2) {
+  uVar1 = (uint)numPlayerEntitlements;
+  if (999 < numPlayerEntitlements) {
     uVar1 = 1000;
   }
-  memcpy(this->m_playerEntitlements,param_3,(ulonglong)uVar1 << 2);
+  memcpy(this->m_playerEntitlements,playerEntitlementIds,(ulonglong)uVar1 << 2);
   memset(this->m_playerEntitlementLevels,0,4000);
   uVar1 = 1000;
-  if (param_2 < 1000) {
-    uVar1 = (uint)param_2;
+  if (numPlayerEntitlements < 1000) {
+    uVar1 = (uint)numPlayerEntitlements;
   }
-  memcpy(this->m_playerEntitlementLevels,param_4,(ulonglong)uVar1 << 2);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  memcpy(this->m_playerEntitlementLevels,playerEntitlementLevels,(ulonglong)uVar1 << 2);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
   return this;
 }
 
@@ -159,7 +160,7 @@ bdMarketplaceEntitlement::bdMarketplaceEntitlement
 // 14371D780  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplaceentitlement.cpp:50)
 
 bool __thiscall
-bdMarketplaceEntitlement::serialize(bdMarketplaceEntitlement *this,bdByteBuffer *param_1)
+bdMarketplaceEntitlement::serialize(bdMarketplaceEntitlement *this,bdByteBuffer *buffer)
 
 {
   ushort uVar1;
@@ -169,16 +170,16 @@ bdMarketplaceEntitlement::serialize(bdMarketplaceEntitlement *this,bdByteBuffer 
   ushort uVar5;
   bdByteBuffer *local_res8;
   
-  if (param_1 != (bdByteBuffer *)0x0) {
+  if (buffer != (bdByteBuffer *)0x0) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&buffer->_padding_ = (int)buffer->_padding_ + 1;
     UNLOCK();
   }
-  local_res8 = param_1;
+  local_res8 = buffer;
   bVar2 = ContextSerialization::writeUserID
                     ((bdByteBuffer *)&local_res8,(bdUserAccountID *)&this->field_0x10);
   if (bVar2) {
-    bVar2 = bdByteBuffer::writeUInt32(param_1,(uint)*(ushort *)&(this->m_playerId).field_0x38);
+    bVar2 = bdByteBuffer::writeUInt32(buffer,(uint)*(ushort *)&(this->m_playerId).field_0x38);
     if (bVar2) {
       bVar2 = true;
       goto LAB_14371d7d4;
@@ -197,7 +198,7 @@ LAB_14371d7df:
     }
     if (uVar3 <= uVar5) break;
     if (bVar2) {
-      bVar2 = bdByteBuffer::writeUInt32(param_1,this->m_playerEntitlements[(ulonglong)uVar5 - 4]);
+      bVar2 = bdByteBuffer::writeUInt32(buffer,this->m_playerEntitlements[(ulonglong)uVar5 - 4]);
       if (bVar2) {
         bVar2 = true;
         uVar5 = uVar5 + 1;
@@ -208,7 +209,7 @@ LAB_14371d7df:
     uVar5 = uVar5 + 1;
   } while( true );
   if (bVar2) {
-    bVar2 = bdByteBuffer::writeUInt32(param_1,(uint)uVar1);
+    bVar2 = bdByteBuffer::writeUInt32(buffer,(uint)uVar1);
     if (bVar2) {
       bVar2 = true;
       uVar4 = 0;
@@ -226,8 +227,8 @@ LAB_14371d834:
       return bVar2;
     }
     if (bVar2 != false) {
-      bVar2 = bdByteBuffer::writeUInt32
-                        (param_1,this->m_playerEntitlements[(ulonglong)uVar4 + 0x3e4]);
+      bVar2 = bdByteBuffer::writeUInt32(buffer,this->m_playerEntitlements[(ulonglong)uVar4 + 0x3e4])
+      ;
       if (bVar2) {
         bVar2 = true;
         uVar4 = uVar4 + 1;
@@ -244,7 +245,7 @@ LAB_14371d834:
 
 bool __thiscall
 bdMarketplaceEntitlement::deserialize
-          (bdMarketplaceEntitlement *this,bdReference<bdByteBuffer> param_1)
+          (bdMarketplaceEntitlement *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -263,27 +264,27 @@ bdMarketplaceEntitlement::deserialize
   uVar7 = 0xfffffffffffffffe;
   pcVar3 = *(code **)(*(longlong *)this + 0x10);
   local_res18 = 0xffffffffffffffff;
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   pbVar6 = bdUserAccountID::bdUserAccountID(&local_60,&local_res18);
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (buffer.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
   uVar5 = (*pcVar3)(this,&local_res8,pbVar6,in_R9,uVar7);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return (bool)uVar5;
@@ -297,7 +298,7 @@ bdMarketplaceEntitlement::deserialize
 
 bool __thiscall
 bdMarketplaceEntitlement::deserialize
-          (bdMarketplaceEntitlement *this,bdReference<bdByteBuffer> param_1,bdUserAccountID *param_2
+          (bdMarketplaceEntitlement *this,bdReference<bdByteBuffer> buffer,bdUserAccountID *playerId
           )
 
 {
@@ -319,14 +320,14 @@ bdMarketplaceEntitlement::deserialize
   local_c0[2] = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_e8;
   local_c0[1] = 0xffffffffffffffff;
-  local_a8 = param_1.m_ptr;
-  local_a0 = param_2;
+  local_a8 = buffer.m_ptr;
+  local_a0 = playerId;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98,(ulong64 *)(local_c0 + 1));
-  bVar4 = bdUserAccountID::operator==(param_2,(bdUserAccountID *)local_98);
+  bVar4 = bdUserAccountID::operator==(playerId,(bdUserAccountID *)local_98);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
   if (bVar4) {
-    local_c0[0] = (param_1.m_ptr)->_padding_;
+    local_c0[0] = (buffer.m_ptr)->_padding_;
     if (local_c0[0] != 0) {
       LOCK();
       *(int *)(local_c0[0] + 8) = *(int *)(local_c0[0] + 8) + 1;
@@ -338,10 +339,10 @@ bdMarketplaceEntitlement::deserialize
     local_c8[0] = 0;
   }
   else {
-    bdUserAccountID::operator=(&this->m_playerId,param_2);
+    bdUserAccountID::operator=(&this->m_playerId,playerId);
 LAB_14371d562:
     local_c8[0] = 0;
-    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_c8);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_c8);
     uVar5 = (ushort)local_c8[0];
     if (bVar4) {
       bVar4 = true;
@@ -366,7 +367,7 @@ LAB_14371d5bb:
           uVar6 = 999;
         }
         bVar4 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,
                            this->m_playerEntitlements + uVar6);
         if (!bVar4) goto LAB_14371d5bb;
         uVar6 = 999;
@@ -374,7 +375,7 @@ LAB_14371d5bb:
           uVar6 = (ulonglong)uVar7;
         }
         bVar4 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,
                            this->m_playerEntitlementLevels + uVar6);
         if (!bVar4) goto LAB_14371d5bb;
         bVar4 = true;
@@ -382,22 +383,22 @@ LAB_14371d5bb:
       uVar7 = uVar7 + 1;
     } while (uVar7 < this->m_numPlayerEntitlements);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
   return bVar4;
 }
 

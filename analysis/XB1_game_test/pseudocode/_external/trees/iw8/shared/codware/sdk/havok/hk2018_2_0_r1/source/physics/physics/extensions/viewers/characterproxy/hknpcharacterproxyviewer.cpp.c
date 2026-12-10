@@ -4,7 +4,7 @@
 
 Var * __thiscall
 hkReflect::Var::Var<hknpCharacterProxy_const_>
-          (Var *this,hknpCharacterProxy *param_1,UnusedType param_2)
+          (Var *this,hknpCharacterProxy *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -16,12 +16,12 @@ hkReflect::Var::Var<hknpCharacterProxy_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hknpCharacterProxy *)0x0) {
+  if (addr == (hknpCharacterProxy *)0x0) {
     local_18 = (undefined1  [16])0x0;
     puVar2 = (undefined8 *)local_18;
   }
   else {
-    puVar2 = (undefined8 *)(*(code *)**(undefined8 **)param_1)(param_1,local_18);
+    puVar2 = (undefined8 *)(*(code *)**(undefined8 **)addr)(addr,local_18);
   }
   pvVar1 = (void *)*puVar2;
   this_00 = (Type *)puVar2[1];
@@ -45,7 +45,7 @@ hkReflect::Var::Var<hknpCharacterProxy_const_>
 
 Var * __thiscall
 hkReflect::Var::Var<hknpVdbCharacterDisplayMarker>
-          (Var *this,hknpVdbCharacterDisplayMarker *param_1,UnusedType param_2)
+          (Var *this,hknpVdbCharacterDisplayMarker *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -57,13 +57,13 @@ hkReflect::Var::Var<hknpVdbCharacterDisplayMarker>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hknpVdbCharacterDisplayMarker *)0x0) {
+  if (addr == (hknpVdbCharacterDisplayMarker *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpVdbCharacterDisplayMarker::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpVdbCharacterDisplayMarker::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -87,7 +87,7 @@ hkReflect::Var::Var<hknpVdbCharacterDisplayMarker>
 
 Var * __thiscall
 hkReflect::Var::Var<hknpVdbCharacterProxies>
-          (Var *this,hknpVdbCharacterProxies *param_1,UnusedType param_2)
+          (Var *this,hknpVdbCharacterProxies *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -99,13 +99,13 @@ hkReflect::Var::Var<hknpVdbCharacterProxies>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hknpVdbCharacterProxies *)0x0) {
+  if (addr == (hknpVdbCharacterProxies *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpVdbCharacterProxies::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpVdbCharacterProxies::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -150,7 +150,7 @@ int __thiscall hknpCharacterProxyViewer::getProcessTag(hknpCharacterProxyViewer 
 
 void __thiscall
 hknpCharacterProxyViewerEx::addCharacterProxyToObjectHandler
-          (hknpCharacterProxyViewerEx *this,WorldId param_1,hknpCharacterProxy *param_2)
+          (hknpCharacterProxyViewerEx *this,WorldId worldId,hknpCharacterProxy *proxy)
 
 {
   QualifiedType<hkReflect::Type> *pQVar1;
@@ -168,17 +168,16 @@ hknpCharacterProxyViewerEx::addCharacterProxyToObjectHandler
   hkArrayView<hkReflect::Var> local_68;
   Var local_58;
   
-  local_88 = param_2;
+  local_88 = proxy;
   hVar4 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::get
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)&this->field_0x70,&local_res18,(ulong64 *)&local_88);
   if ((-1 < *(int *)CONCAT44(extraout_var,hVar4.m_code)) && (*(longlong *)&this->field_0x38 != 0)) {
-    local_res8[0] = param_1.m_value;
+    local_res8[0] = worldId.m_value;
     bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hknpVdbCharacterProxies::typeData);
-    hkReflect::Var::Var<hknpCharacterProxy_const_>
-              (&local_58,param_2,(UnusedType)local_res8[0]._0_1_);
+    hkReflect::Var::Var<hknpCharacterProxy_const_>(&local_58,proxy,(UnusedType)local_res8[0]._0_1_);
     local_78.m_begin = &local_58;
     local_78.m_end = (Var *)&stack0xffffffffffffffc0;
     local_68.m_begin = local_80;
@@ -195,10 +194,10 @@ hknpCharacterProxyViewerEx::addCharacterProxyToObjectHandler
               ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x28),
                ((ulonglong)bVar3 << 0x26) + uVar5,(hkArrayView<unsigned___int64> *)&local_68,
                hknpCharacterProxyViewer::s_tag);
-    uVar2 = (param_2->m_bodyId).m_serialAndIndex;
+    uVar2 = (proxy->m_bodyId).m_serialAndIndex;
     if ((uVar2 & 0xffffff) != 0xffffff) {
       local_res8[0]._0_4_ = uVar2;
-      local_78.m_begin = (Var *)param_1.m_value;
+      local_78.m_begin = (Var *)worldId.m_value;
       bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                         (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                          (Type *)&hknpVdbBody::typeData);
@@ -271,7 +270,7 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
 ::call(MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-       *this,hknpWorld *param_1,hknpCharacterProxy *param_2)
+       *this,hknpWorld *p0,hknpCharacterProxy *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ffa50b. Too many branches */
@@ -289,7 +288,7 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
 ::call(MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
-       *this,hknpWorld *param_1,hknpCharacterProxy *param_2)
+       *this,hknpWorld *p0,hknpCharacterProxy *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ffa52b. Too many branches */
@@ -305,20 +304,20 @@ uint __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
 ::matchMethod(MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -331,20 +330,20 @@ uint __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
 ::matchMethod(MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -369,7 +368,7 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
 ::subscribe(MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-            *this,hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *param_1)
+            *this,hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *signal)
 
 {
   pmf_a502ebdb local_18;
@@ -377,7 +376,7 @@ MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-            (param_1,(hknpCharacterProxyViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpCharacterProxyViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -388,7 +387,7 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
 ::subscribe(MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
-            *this,hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *param_1)
+            *this,hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *signal)
 
 {
   pmf_f729d29a local_18;
@@ -396,7 +395,7 @@ MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
-            (param_1,(hknpCharacterProxyViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpCharacterProxyViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -407,11 +406,11 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
 ::getMethod(MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -422,11 +421,11 @@ void __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
 ::getMethod(MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -435,9 +434,9 @@ MemberSlot<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::
 
 void __thiscall
 hknpCharacterProxyListener::processConstraintsCallback
-          (hknpCharacterProxyListener *this,hknpCharacterProxy *param_1,
-          hkArray<hknpCharacterProxy::Contact,hkContainerHeapAllocator> *param_2,
-          hkSimplexSolverInput *param_3)
+          (hknpCharacterProxyListener *this,hknpCharacterProxy *proxy,
+          hkArray<hknpCharacterProxy::Contact,hkContainerHeapAllocator> *manifold,
+          hkSimplexSolverInput *input)
 
 {
   return;
@@ -448,7 +447,7 @@ hknpCharacterProxyListener::processConstraintsCallback
 
 void __thiscall
 hknpCharacterProxyListener::contactAddedCallback
-          (hknpCharacterProxyListener *this,hknpCharacterProxy *param_1,Contact *param_2)
+          (hknpCharacterProxyListener *this,hknpCharacterProxy *proxy,Contact *contact)
 
 {
   return;
@@ -459,7 +458,7 @@ hknpCharacterProxyListener::contactAddedCallback
 
 void __thiscall
 hknpCharacterProxyListener::contactRemovedCallback
-          (hknpCharacterProxyListener *this,hknpCharacterProxy *param_1,Contact *param_2)
+          (hknpCharacterProxyListener *this,hknpCharacterProxy *proxy,Contact *contact)
 
 {
   return;
@@ -470,8 +469,8 @@ hknpCharacterProxyListener::contactRemovedCallback
 
 void __thiscall
 hknpCharacterProxyListener::characterInteractionCallback
-          (hknpCharacterProxyListener *this,hknpCharacterProxy *param_1,hknpCharacterProxy *param_2,
-          hkContactPoint *param_3)
+          (hknpCharacterProxyListener *this,hknpCharacterProxy *proxy,hknpCharacterProxy *otherProxy
+          ,hkContactPoint *contact)
 
 {
   return;
@@ -482,9 +481,8 @@ hknpCharacterProxyListener::characterInteractionCallback
 
 void __thiscall
 hknpCharacterProxyListener::objectInteractionCallback
-          (hknpCharacterProxyListener *this,hknpCharacterProxy *param_1,
-          hknpCharacterObjectInteractionEvent *param_2,hknpCharacterObjectInteractionResult *param_3
-          )
+          (hknpCharacterProxyListener *this,hknpCharacterProxy *proxy,
+          hknpCharacterObjectInteractionEvent *input,hknpCharacterObjectInteractionResult *output)
 
 {
   return;
@@ -495,7 +493,7 @@ hknpCharacterProxyListener::objectInteractionCallback
 
 void __thiscall
 hknpCharacterProxyListener::shapeChangedCallback
-          (hknpCharacterProxyListener *this,hknpCharacterProxy *param_1)
+          (hknpCharacterProxyListener *this,hknpCharacterProxy *proxy)
 
 {
   return;
@@ -506,7 +504,7 @@ hknpCharacterProxyListener::shapeChangedCallback
 
 void __thiscall
 hknpCharacterProxyListener::characterCallback
-          (hknpCharacterProxyListener *this,hknpCharacterProxy *param_1)
+          (hknpCharacterProxyListener *this,hknpCharacterProxy *proxy)
 
 {
   return;
@@ -520,7 +518,7 @@ hknpCharacterProxyListener::characterCallback
 
 void __thiscall
 hknpCharacterProxyViewerEx::removeCharacterProxyFromObjectHandler
-          (hknpCharacterProxyViewerEx *this,WorldId param_1,hknpCharacterProxy *param_2)
+          (hknpCharacterProxyViewerEx *this,WorldId worldId,hknpCharacterProxy *proxy)
 
 {
   hkResult hVar1;
@@ -536,7 +534,7 @@ hknpCharacterProxyViewerEx::removeCharacterProxyFromObjectHandler
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  local_30 = param_2;
+  local_30 = proxy;
   hVar1 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::get
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)&this->field_0x70,&local_38,(ulong64 *)&local_30);
@@ -561,8 +559,8 @@ hknpCharacterProxyViewerEx::removeCharacterProxyFromObjectHandler
 
 void __thiscall
 hknpCharacterProxyListener::triggerVolumeInteractionCallback
-          (hknpCharacterProxyListener *this,hknpCharacterProxy *param_1,TriggerInteraction *param_2,
-          Status param_3)
+          (hknpCharacterProxyListener *this,hknpCharacterProxy *proxy,TriggerInteraction *trigger,
+          Status status)
 
 {
   return;
@@ -573,7 +571,7 @@ hknpCharacterProxyListener::triggerVolumeInteractionCallback
 
 void __thiscall
 hknpCharacterProxyListener::monitorStreamCallback
-          (hknpCharacterProxyListener *this,hknpCharacterProxy *param_1)
+          (hknpCharacterProxyListener *this,hknpCharacterProxy *proxy)
 
 {
   return;
@@ -586,7 +584,7 @@ hknpCharacterProxyListener::monitorStreamCallback
 
 void __thiscall
 hknpCharacterProxyViewerEx::addCharacterProxyToObjectHandler2
-          (hknpCharacterProxyViewerEx *this,hknpWorld *param_1,hknpCharacterProxy *param_2)
+          (hknpCharacterProxyViewerEx *this,hknpWorld *world,hknpCharacterProxy *proxy)
 
 {
   int iVar1;
@@ -601,9 +599,9 @@ hknpCharacterProxyViewerEx::addCharacterProxyToObjectHandler2
     plVar2 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
     uVar4 = uVar3;
     do {
-      if ((hknpWorld *)*plVar2 == param_1) {
+      if ((hknpWorld *)*plVar2 == world) {
         addCharacterProxyToObjectHandler
-                  (this,(WorldId)(((uint)uVar3 ^ (uint)local_res8) & 0xf ^ local_res8),param_2);
+                  (this,(WorldId)(((uint)uVar3 ^ (uint)local_res8) & 0xf ^ local_res8),proxy);
         return;
       }
       uVar3 = (ulonglong)((uint)uVar3 + 1);
@@ -611,7 +609,7 @@ hknpCharacterProxyViewerEx::addCharacterProxyToObjectHandler2
       plVar2 = plVar2 + 2;
     } while ((longlong)uVar4 < (longlong)iVar1);
   }
-  addCharacterProxyToObjectHandler(this,(WorldId)(local_res8 | 0xf),param_2);
+  addCharacterProxyToObjectHandler(this,(WorldId)(local_res8 | 0xf),proxy);
   return;
 }
 
@@ -622,12 +620,12 @@ bool __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 hasSubscription<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
           (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *this,
-          hknpCharacterProxyViewerEx *param_1,pmf_a502ebdb *param_2)
+          hknpCharacterProxyViewerEx *object,pmf_a502ebdb *method)
 
 {
   hkSlot *phVar1;
   
-  phVar1 = hkSignal::find((hkSignal *)this,param_1,param_2,0x10);
+  phVar1 = hkSignal::find((hkSignal *)this,object,method,0x10);
   return phVar1 != (hkSlot *)0x0;
 }
 
@@ -638,7 +636,7 @@ hasSubscription<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewe
 
 void __thiscall
 hknpCharacterProxyViewerEx::removeCharacterProxyFromObjectHandler2
-          (hknpCharacterProxyViewerEx *this,hknpWorld *param_1,hknpCharacterProxy *param_2)
+          (hknpCharacterProxyViewerEx *this,hknpWorld *world,hknpCharacterProxy *proxy)
 
 {
   int iVar1;
@@ -653,9 +651,9 @@ hknpCharacterProxyViewerEx::removeCharacterProxyFromObjectHandler2
     plVar2 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
     uVar4 = uVar3;
     do {
-      if ((hknpWorld *)*plVar2 == param_1) {
+      if ((hknpWorld *)*plVar2 == world) {
         removeCharacterProxyFromObjectHandler
-                  (this,(WorldId)(((uint)uVar3 ^ (uint)local_res8) & 0xf ^ local_res8),param_2);
+                  (this,(WorldId)(((uint)uVar3 ^ (uint)local_res8) & 0xf ^ local_res8),proxy);
         return;
       }
       uVar3 = (ulonglong)((uint)uVar3 + 1);
@@ -663,7 +661,7 @@ hknpCharacterProxyViewerEx::removeCharacterProxyFromObjectHandler2
       plVar2 = plVar2 + 2;
     } while ((longlong)uVar4 < (longlong)iVar1);
   }
-  removeCharacterProxyFromObjectHandler(this,(WorldId)(local_res8 | 0xf),param_2);
+  removeCharacterProxyFromObjectHandler(this,(WorldId)(local_res8 | 0xf),proxy);
   return;
 }
 
@@ -676,7 +674,7 @@ Slot * __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 subscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
           (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *this,
-          hknpCharacterProxyViewerEx *param_1,pmf_a502ebdb *param_2,char *param_3)
+          hknpCharacterProxyViewerEx *object,pmf_a502ebdb *method,char *name)
 
 {
   undefined8 uVar1;
@@ -690,11 +688,11 @@ subscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpCharacterProxyViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpCharacterProxyViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>)
             ((ulonglong)*this | (ulonglong)pSVar4);
@@ -718,7 +716,7 @@ Slot * __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 subscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
           (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *this,
-          hknpCharacterProxyViewerEx *param_1,pmf_f729d29a *param_2,char *param_3)
+          hknpCharacterProxyViewerEx *object,pmf_f729d29a *method,char *name)
 
 {
   undefined8 uVar1;
@@ -732,11 +730,11 @@ subscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpCharacterProxyViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hknpCharacterProxyViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>)
             ((ulonglong)*this | (ulonglong)pSVar4);
@@ -755,11 +753,11 @@ subscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*
 // 142FFAE60  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/characterproxy/hknpcharacterproxyviewer.cpp:145)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpCharacterProxyViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpCharacterProxyViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Character Proxies",create,(hkProcessRegisterFlags)0x0);
+                    (factory,"Physics/Character Proxies",create,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -770,13 +768,13 @@ hkBool __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 unsubscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
           (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *this,
-          hknpCharacterProxyViewerEx *param_1,pmf_a502ebdb *param_2)
+          hknpCharacterProxyViewerEx *object,pmf_a502ebdb *method)
 
 {
   int in_R9D;
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,param_2,in_R9D);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,method,in_R9D);
+  return (hkBool)(char)object;
 }
 
 
@@ -786,13 +784,13 @@ hkBool __thiscall
 hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
 unsubscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_const_*)>
           (hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *this,
-          hknpCharacterProxyViewerEx *param_1,pmf_f729d29a *param_2)
+          hknpCharacterProxyViewerEx *object,pmf_f729d29a *method)
 
 {
   int in_R9D;
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,param_2,in_R9D);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,method,in_R9D);
+  return (hkBool)(char)object;
 }
 
 
@@ -801,7 +799,7 @@ unsubscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx:
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpCharacterProxyViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpCharacterProxyViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -816,7 +814,7 @@ hknpCharacterProxyViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloc
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,200);
   phVar3 = (hknpCharacterProxyViewer *)0x0;
   if (phVar2 != (hknpCharacterProxyViewer *)0x0) {
-    phVar3 = hknpCharacterProxyViewer(phVar2,param_1);
+    phVar3 = hknpCharacterProxyViewer(phVar2,contexts);
   }
   phVar2 = (hknpCharacterProxyViewer *)&phVar3->_padding_;
   if (phVar3 == (hknpCharacterProxyViewer *)0x0) {
@@ -833,7 +831,7 @@ hknpCharacterProxyViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloc
 hknpCharacterProxyViewer * __thiscall
 hknpCharacterProxyViewer::hknpCharacterProxyViewer
           (hknpCharacterProxyViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -841,8 +839,8 @@ hknpCharacterProxyViewer::hknpCharacterProxyViewer
   CharacterProxyListener *pCVar3;
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
@@ -964,7 +962,7 @@ void __thiscall hknpCharacterProxyViewer::~hknpCharacterProxyViewer(hknpCharacte
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpCharacterProxyViewer::worldAddedCallback(hknpCharacterProxyViewer *this,hknpWorld *param_1)
+hknpCharacterProxyViewer::worldAddedCallback(hknpCharacterProxyViewer *this,hknpWorld *world)
 
 {
   bool bVar1;
@@ -975,13 +973,13 @@ hknpCharacterProxyViewer::worldAddedCallback(hknpCharacterProxyViewer *this,hknp
   undefined4 uStack_10;
   undefined4 uStack_c;
   
-  phVar2 = hknpWorld::getCharacterProxyManager(param_1);
+  phVar2 = hknpWorld::getCharacterProxyManager(world);
   iVar4 = 0;
   if (0 < *(int *)&(phVar2->m_characterProxies).field_0x8) {
     lVar3 = 0;
     do {
       hknpCharacterProxyViewerEx::onCharacterProxyAdded
-                ((hknpCharacterProxyViewerEx *)this,param_1,
+                ((hknpCharacterProxyViewerEx *)this,world,
                  *(hknpCharacterProxy **)(*(longlong *)&phVar2->m_characterProxies + lVar3));
       iVar4 = iVar4 + 1;
       lVar3 = lVar3 + 8;
@@ -1008,7 +1006,7 @@ hknpCharacterProxyViewer::worldAddedCallback(hknpCharacterProxyViewer *this,hknp
                &(phVar2->m_signals).m_characterDestroyed,(hknpCharacterProxyViewerEx *)this,
                (pmf_a502ebdb *)&local_18,"CharacterProxyViewer");
   }
-  hknpViewer::worldAddedCallback((hknpViewer *)this,param_1);
+  hknpViewer::worldAddedCallback((hknpViewer *)this,world);
   return;
 }
 
@@ -1018,14 +1016,14 @@ hknpCharacterProxyViewer::worldAddedCallback(hknpCharacterProxyViewer *this,hknp
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpCharacterProxyViewer::worldRemovedCallback(hknpCharacterProxyViewer *this,hknpWorld *param_1)
+hknpCharacterProxyViewer::worldRemovedCallback(hknpCharacterProxyViewer *this,hknpWorld *world)
 
 {
   hknpCharacterProxyManager *phVar1;
   longlong lVar2;
   int iVar3;
   
-  phVar1 = hknpWorld::getCharacterProxyManager(param_1);
+  phVar1 = hknpWorld::getCharacterProxyManager(world);
   iVar3 = 0;
   hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*>::
   unsubscribe<hknpCharacterProxyViewerEx,void_(__cdecl_hknpCharacterProxyViewerEx::*)(hknpWorld_const_*,hknpCharacterProxy_*)>
@@ -1036,12 +1034,12 @@ hknpCharacterProxyViewer::worldRemovedCallback(hknpCharacterProxyViewer *this,hk
             ((hkSignal2<hknpWorld_const_*,hknpCharacterProxy_*> *)
              &(phVar1->m_signals).m_characterDestroyed,
              (hknpCharacterProxyViewerEx *)&stack0x00000008,(pmf_a502ebdb *)this);
-  hknpViewer::worldRemovedCallback((hknpViewer *)this,param_1);
+  hknpViewer::worldRemovedCallback((hknpViewer *)this,world);
   if (0 < *(int *)&(phVar1->m_characterProxies).field_0x8) {
     lVar2 = 0;
     do {
       hknpCharacterProxyViewerEx::onCharacterProxyDestroyed
-                ((hknpCharacterProxyViewerEx *)this,param_1,
+                ((hknpCharacterProxyViewerEx *)this,world,
                  *(hknpCharacterProxy **)(*(longlong *)&phVar1->m_characterProxies + lVar2));
       hknpCharacterProxy::removeListener
                 (*(hknpCharacterProxy **)(*(longlong *)&phVar1->m_characterProxies + lVar2),
@@ -1062,7 +1060,7 @@ hknpCharacterProxyViewer::worldRemovedCallback(hknpCharacterProxyViewer *this,hk
 
 void __thiscall
 hknpCharacterProxyViewerEx::onCharacterProxyAdded
-          (hknpCharacterProxyViewerEx *this,hknpWorld *param_1,hknpCharacterProxy *param_2)
+          (hknpCharacterProxyViewerEx *this,hknpWorld *world,hknpCharacterProxy *characterProxy)
 
 {
   int iVar1;
@@ -1072,10 +1070,10 @@ hknpCharacterProxyViewerEx::onCharacterProxyAdded
   longlong *plVar5;
   longlong *plVar6;
   ulong64 uVar7;
-  hkMemoryAllocator *phVar8;
+  hkMemoryAllocator *alloc;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  hkPackInt<4> hVar11;
+  hkPackInt<4> hVar10;
   longlong *local_res8 [2];
   hkPackInt<8> local_res18;
   hkPackInt<4> local_res20;
@@ -1085,11 +1083,11 @@ hknpCharacterProxyViewerEx::onCharacterProxyAdded
     phVar4 = hkMemoryRouter::s_fallbackRouter;
   }
   plVar5 = (longlong *)(**(code **)((longlong)*phVar4->m_heap + 8))(phVar4->m_heap,0x18);
-  local_res18 = (hkPackInt<8>)param_2;
+  local_res18 = (hkPackInt<8>)characterProxy;
   uVar3 = hkObjectIdRegistry<unsigned___int64,unsigned_short,1>::getOrCreateIdInternal
                     ((hkObjectIdRegistry<unsigned___int64,unsigned_short,1> *)&this->field_0x90,
                      (ulong64 *)&local_res18,(uint *)local_res8,1);
-  uVar9 = 0;
+  uVar8 = 0;
   local_res8[0] = (longlong *)CONCAT62(local_res8[0]._2_6_,uVar3);
   if (*(longlong *)&this->field_0x38 == 0) {
     *plVar5 = 0;
@@ -1099,32 +1097,32 @@ hknpCharacterProxyViewerEx::onCharacterProxyAdded
     iVar1 = *(int *)(*(longlong *)&this->field_0x58 + 0x30);
     if (0 < iVar1) {
       plVar6 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x28);
-      uVar10 = uVar9;
+      uVar9 = uVar8;
       do {
-        if ((hknpWorld *)*plVar6 == param_1) {
-          hVar11 = (hkPackInt<4>)
-                   ((ulonglong)(((uint)uVar10 ^ (uint)local_res8[0]) & 0xf) ^
+        if ((hknpWorld *)*plVar6 == world) {
+          hVar10 = (hkPackInt<4>)
+                   ((ulonglong)(((uint)uVar9 ^ (uint)local_res8[0]) & 0xf) ^
                    (ulonglong)local_res8[0]);
           goto LAB_142ffa7bf;
         }
-        uVar10 = (ulonglong)((uint)uVar10 + 1);
-        uVar9 = uVar9 + 1;
+        uVar9 = (ulonglong)((uint)uVar9 + 1);
+        uVar8 = uVar8 + 1;
         plVar6 = plVar6 + 2;
-      } while ((longlong)uVar9 < (longlong)iVar1);
+      } while ((longlong)uVar8 < (longlong)iVar1);
     }
-    hVar11 = (hkPackInt<4>)((ulonglong)local_res8[0] | 0xf);
+    hVar10 = (hkPackInt<4>)((ulonglong)local_res8[0] | 0xf);
 LAB_142ffa7bf:
     bVar2 = (**(code **)(*(longlong *)&this->field_0x18 + 0x10))(&this->field_0x18);
     local_res18 = (hkPackInt<8>)
                   ((ulonglong)local_res18 ^ (ulonglong)(byte)(bVar2 ^ local_res18.m_value));
-    local_res20 = hVar11;
+    local_res20 = hVar10;
     bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hknpCharacterProxy::typeData);
     uVar7 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<8>,unsigned_short>
                       (&local_res20,&local_res18,(ushort *)local_res8);
     *plVar5 = ((ulonglong)bVar2 << 0x26) + uVar7;
-    local_res20 = hVar11;
+    local_res20 = hVar10;
     local_res8[0]._0_2_ = uVar3 * 2;
     bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
@@ -1133,22 +1131,22 @@ LAB_142ffa7bf:
                       (&local_res20,&local_res18,(ushort *)local_res8);
     plVar5[1] = ((ulonglong)bVar2 << 0x26) + uVar7;
     local_res8[0] = (longlong *)CONCAT62(local_res8[0]._2_6_,uVar3 * 2 + 1);
-    local_res20 = hVar11;
+    local_res20 = hVar10;
     bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hknpVdbCharacterDisplayMarker::typeData);
     uVar7 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<8>,unsigned_short>
                       (&local_res20,&local_res18,(ushort *)local_res8);
-    uVar9 = ((ulonglong)bVar2 << 0x26) + uVar7;
+    uVar8 = ((ulonglong)bVar2 << 0x26) + uVar7;
   }
-  plVar5[2] = uVar9;
+  plVar5[2] = uVar8;
   local_res8[0] = plVar5;
-  local_res18 = (hkPackInt<8>)param_2;
-  phVar8 = hkMemHeapAllocator();
+  local_res18 = (hkPackInt<8>)characterProxy;
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-             &this->field_0x70,phVar8,(ulong64 *)&local_res18,(ulong64 *)local_res8);
-  hknpCharacterProxy::addListener(param_2,*(hknpCharacterProxyListener **)&this->field_0x68);
+             &this->field_0x70,alloc,(ulong64 *)&local_res18,(ulong64 *)local_res8);
+  hknpCharacterProxy::addListener(characterProxy,*(hknpCharacterProxyListener **)&this->field_0x68);
   return;
 }
 
@@ -1161,36 +1159,36 @@ LAB_142ffa7bf:
 
 void __thiscall
 hknpCharacterProxyViewerEx::onCharacterProxyDestroyed
-          (hknpCharacterProxyViewerEx *this,hknpWorld *param_1,hknpCharacterProxy *param_2)
+          (hknpCharacterProxyViewerEx *this,hknpWorld *world,hknpCharacterProxy *characterProxy)
 
 {
   longlong lVar1;
-  Dummy *pDVar2;
-  hkMemoryRouter *phVar3;
+  Dummy *it;
+  hkMemoryRouter *phVar2;
   uint local_res8 [4];
   hknpCharacterProxy *local_res18;
   hknpCharacterProxy *local_res20;
   
-  local_res18 = param_2;
-  pDVar2 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
-                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                       *)&this->field_0x70,(ulong64 *)&local_res18);
-  if ((int)pDVar2 <= *(int *)&this->field_0x7c) {
-    lVar1 = *(longlong *)(*(longlong *)&this->field_0x70 + 8 + (longlong)(int)pDVar2 * 0x10);
+  local_res18 = characterProxy;
+  it = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
+                 ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *
+                  )&this->field_0x70,(ulong64 *)&local_res18);
+  if ((int)it <= *(int *)&this->field_0x7c) {
+    lVar1 = *(longlong *)(*(longlong *)&this->field_0x70 + 8 + (longlong)(int)it * 0x10);
     (**(code **)(**(longlong **)&this->field_0x30 + 0x88))
               (*(longlong **)&this->field_0x30,local_res8,*(undefined8 *)(lVar1 + 8));
-    local_res20 = param_2;
+    local_res20 = characterProxy;
     hkObjectIdRegistry<unsigned___int64,unsigned_short,1>::freeId
               ((hkObjectIdRegistry<unsigned___int64,unsigned_short,1> *)&this->field_0x90,
                (ulong64 *)&local_res20,local_res8);
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-               &this->field_0x70,pDVar2);
-    phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar3 == (hkMemoryRouter *)0x0) {
-      phVar3 = hkMemoryRouter::s_fallbackRouter;
+               &this->field_0x70,it);
+    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar2 == (hkMemoryRouter *)0x0) {
+      phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar3->m_heap + 0x10))(phVar3->m_heap,lVar1,0x18);
+    (**(code **)((longlong)*phVar2->m_heap + 0x10))(phVar2->m_heap,lVar1,0x18);
   }
   return;
 }
@@ -1207,7 +1205,7 @@ hknpCharacterProxyViewerEx::onCharacterProxyDestroyed
 
 void __thiscall
 hknpCharacterProxyViewerEx::registerCharacter
-          (hknpCharacterProxyViewerEx *this,hknpCharacterProxy *param_1)
+          (hknpCharacterProxyViewerEx *this,hknpCharacterProxy *proxy)
 
 {
   hkDisplayGeometry *phVar1;
@@ -1222,7 +1220,7 @@ hknpCharacterProxyViewerEx::registerCharacter
   hkMemoryAllocator *phVar9;
   longlong *plVar10;
   uint uVar11;
-  hkDisplayGeometry *this_00;
+  hkDisplayGeometry *geom;
   undefined1 auStack_128 [32];
   hkTransformf *local_108;
   undefined4 local_100;
@@ -1248,7 +1246,7 @@ hknpCharacterProxyViewerEx::registerCharacter
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_128;
-  local_c0 = param_1;
+  local_c0 = proxy;
   hVar4 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::get
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)&this->field_0x70,&local_c8,(ulong64 *)&local_c0);
@@ -1256,7 +1254,7 @@ hknpCharacterProxyViewerEx::registerCharacter
     (**(code **)(**(longlong **)&this->field_0x30 + 0x88))
               (*(longlong **)&this->field_0x30,&local_e8,*(undefined8 *)(local_b8 + 8));
     local_b0 = *(longlong **)&this->field_0x30;
-    phVar1 = (hkDisplayGeometry *)param_1->m_shape;
+    phVar1 = (hkDisplayGeometry *)proxy->m_shape;
     phVar8 = (hkDisplayGeometry *)0x0;
     local_e8 = (hkDisplayGeometry *)0x0;
     local_e0 = phVar1;
@@ -1271,7 +1269,7 @@ hknpCharacterProxyViewerEx::registerCharacter
       phVar6 = hkMemoryRouter::s_fallbackRouter;
     }
     phVar7 = (hkDisplayGeometry *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x38);
-    this_00 = phVar8;
+    geom = phVar8;
     if (phVar7 != (hkDisplayGeometry *)0x0) {
       *(undefined8 *)&phVar7->field_0x8 = 0;
       *(undefined4 *)&phVar7->field_0x10 = 0x1ffff;
@@ -1282,7 +1280,7 @@ hknpCharacterProxyViewerEx::registerCharacter
       *(undefined8 *)&phVar7->field_0x28 = 0;
       *(undefined4 *)&(phVar7->m_transform).m_rotation = 0;
       *(undefined4 *)&(phVar7->m_transform).m_rotation.field_0x4 = 0x80000000;
-      this_00 = phVar7;
+      geom = phVar7;
     }
     local_88 = g_vectorfConstants[6];
     local_a4 = 0;
@@ -1293,7 +1291,7 @@ hknpCharacterProxyViewerEx::registerCharacter
     local_68 = g_vectorfConstants[5];
     local_a8 = 0;
     local_108 = (hkTransformf *)0x0;
-    (**(code **)(*(longlong *)&phVar1->field_0x0 + 0xe8))(phVar1,&local_e8,&local_a8,this_00);
+    (**(code **)(*(longlong *)&phVar1->field_0x0 + 0xe8))(phVar1,&local_e8,&local_a8,geom);
     phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar6 == (hkMemoryRouter *)0x0) {
       phVar6 = hkMemoryRouter::s_fallbackRouter;
@@ -1301,9 +1299,9 @@ hknpCharacterProxyViewerEx::registerCharacter
     phVar7 = (hkDisplayGeometry *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x80);
     if (phVar7 != (hkDisplayGeometry *)0x0) {
       phVar8 = hkDisplayGeometry::hkDisplayGeometry
-                         (phVar7,(hkGeometry *)this_00,(hkGeometryDecorations *)0x0);
+                         (phVar7,(hkGeometry *)geom,(hkGeometryDecorations *)0x0);
     }
-    hkReferencedObject::removeReference((hkReferencedObject *)this_00);
+    hkReferencedObject::removeReference((hkReferencedObject *)geom);
     local_e8 = phVar1;
     local_e0 = phVar8;
     phVar9 = hkMemHeapAllocator();
@@ -1336,8 +1334,8 @@ hknpCharacterProxyViewerEx::registerCharacter
                  (*(longlong *)(lVar2 + 0x48) + -8 + (longlong)*(int *)(lVar2 + 0x50) * 8);
     }
     lVar2 = *local_b0;
-    local_100 = (**(code **)(*plVar10 + 0x18))(plVar10,param_1,0);
-    local_108 = &param_1->m_transform;
+    local_100 = (**(code **)(*plVar10 + 0x18))(plVar10,proxy,0);
+    local_108 = &proxy->m_transform;
     local_f0 = hknpCharacterProxyViewer::s_tag;
     local_f8 = 7;
     (**(code **)(lVar2 + 0x28))(plVar3,&local_e8,*(undefined8 *)(local_b8 + 8),&local_d8);
@@ -1357,7 +1355,7 @@ hknpCharacterProxyViewerEx::registerCharacter
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpCharacterProxyViewer::addToObjectHandler(hknpCharacterProxyViewer *this,hknpWorld *param_1)
+hknpCharacterProxyViewer::addToObjectHandler(hknpCharacterProxyViewer *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -1368,9 +1366,9 @@ hknpCharacterProxyViewer::addToObjectHandler(hknpCharacterProxyViewer *this,hknp
   ulong64 uVar6;
   longlong *plVar7;
   ulonglong uVar8;
-  WorldId WVar9;
-  ulonglong uVar10;
-  uint uVar11;
+  WorldId worldId;
+  ulonglong uVar9;
+  uint uVar10;
   Signals *this_00;
   hkPackInt<4> local_res8 [2];
   ulong64 local_res18;
@@ -1379,16 +1377,17 @@ hknpCharacterProxyViewer::addToObjectHandler(hknpCharacterProxyViewer *this,hknp
   hkArrayView<unsigned___int64> local_68;
   Var local_58;
   
-  phVar4 = hknpWorld::getCharacterProxyManager(param_1);
-  uVar10 = 0;
+  phVar4 = hknpWorld::getCharacterProxyManager(world);
+  uVar9 = 0;
   iVar1 = *(int *)(this->_padding_ + 0x30);
   if (0 < iVar1) {
     plVar7 = *(longlong **)(this->_padding_ + 0x28);
-    uVar5 = uVar10;
-    uVar8 = uVar10;
+    uVar5 = uVar9;
+    uVar8 = uVar9;
     do {
-      if ((hknpWorld *)*plVar7 == param_1) {
-        WVar9.m_value = (ulonglong)(((uint)uVar5 ^ ZPULL(local_res8[0],0,4)) & 0xf) ^ local_res8[0];
+      if ((hknpWorld *)*plVar7 == world) {
+        worldId.m_value =
+             (ulonglong)(((uint)uVar5 ^ ZPULL(local_res8[0],0,4)) & 0xf) ^ local_res8[0];
         goto LAB_142ffa204;
       }
       uVar5 = (ulonglong)((uint)uVar5 + 1);
@@ -1396,9 +1395,9 @@ hknpCharacterProxyViewer::addToObjectHandler(hknpCharacterProxyViewer *this,hknp
       plVar7 = plVar7 + 2;
     } while ((longlong)uVar8 < (longlong)iVar1);
   }
-  WVar9.m_value = local_res8[0] | 0xf;
+  worldId.m_value = local_res8[0] | 0xf;
 LAB_142ffa204:
-  local_res8[0] = WVar9.m_value;
+  local_res8[0] = worldId.m_value;
   bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
                      (Type *)&hknpVdbCharacterProxies::typeData);
@@ -1413,7 +1412,7 @@ LAB_142ffa204:
   hkServerObjectHandler::addObjects
             ((hkServerObjectHandler *)(this->_padding_ + 0x20),&local_68,&local_78,
              (hkObjectFlags)0xb,s_tag);
-  local_res20 = WVar9.m_value;
+  local_res20 = worldId.m_value;
   bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
                      (Type *)&hknpVdbWorld::typeData);
@@ -1427,16 +1426,16 @@ LAB_142ffa204:
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)local_58.m_impl & 0xfffffffffffffffe));
   }
-  uVar5 = uVar10;
+  uVar5 = uVar9;
   if (0 < *(int *)&(phVar4->m_characterProxies).field_0x8) {
     do {
       hknpCharacterProxyViewerEx::addCharacterProxyToObjectHandler
-                ((hknpCharacterProxyViewerEx *)this,WVar9,
-                 *(hknpCharacterProxy **)(uVar10 + *(longlong *)&phVar4->m_characterProxies));
-      uVar11 = (int)uVar5 + 1;
-      uVar10 = uVar10 + 8;
-      uVar5 = (ulonglong)uVar11;
-    } while ((int)uVar11 < *(int *)&(phVar4->m_characterProxies).field_0x8);
+                ((hknpCharacterProxyViewerEx *)this,worldId,
+                 *(hknpCharacterProxy **)(uVar9 + *(longlong *)&phVar4->m_characterProxies));
+      uVar10 = (int)uVar5 + 1;
+      uVar9 = uVar9 + 8;
+      uVar5 = (ulonglong)uVar10;
+    } while ((int)uVar10 < *(int *)&(phVar4->m_characterProxies).field_0x8);
   }
   local_68.m_end = (ulong64 *)((ulonglong)local_68.m_end & 0xffffffff00000000);
   this_00 = &phVar4->m_signals;
@@ -1490,7 +1489,7 @@ LAB_142ffa204:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpCharacterProxyViewer::removeFromObjectHandler(hknpCharacterProxyViewer *this,hknpWorld *param_1)
+hknpCharacterProxyViewer::removeFromObjectHandler(hknpCharacterProxyViewer *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -1515,14 +1514,14 @@ hknpCharacterProxyViewer::removeFromObjectHandler(hknpCharacterProxyViewer *this
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_c8;
-  phVar3 = hknpWorld::getCharacterProxyManager(param_1);
+  phVar3 = hknpWorld::getCharacterProxyManager(world);
   uVar7 = 0;
   iVar1 = *(int *)(this->_padding_ + 0x30);
   if (0 < iVar1) {
     plVar4 = *(longlong **)(this->_padding_ + 0x28);
     uVar5 = uVar7;
     do {
-      if ((hknpWorld *)*plVar4 == param_1) break;
+      if ((hknpWorld *)*plVar4 == world) break;
       uVar5 = uVar5 + 1;
       plVar4 = plVar4 + 2;
     } while ((longlong)uVar5 < (longlong)iVar1);
@@ -1585,27 +1584,27 @@ hknpCharacterProxyViewer::removeFromObjectHandler(hknpCharacterProxyViewer *this
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpCharacterProxyViewer::step(hknpCharacterProxyViewer *this,float param_1)
+void __thiscall hknpCharacterProxyViewer::step(hknpCharacterProxyViewer *this,float deltaTime)
 
 {
   float *pfVar1;
   float fVar2;
-  hknpCharacterProxy *phVar3;
-  ulong64 *puVar4;
-  longlong lVar5;
-  undefined1 auVar6 [16];
-  undefined8 uVar7;
+  hknpCharacterProxy *addr;
+  ulong64 *puVar3;
+  longlong lVar4;
+  undefined1 auVar5 [16];
+  undefined8 uVar6;
   hkMonitorStream *this_00;
-  longlong *plVar8;
-  longlong lVar9;
-  UnusedType UVar10;
-  int iVar11;
-  int iVar12;
+  longlong *plVar7;
+  longlong lVar8;
+  UnusedType __formal;
+  int iVar9;
+  int iVar10;
   undefined1 in_register_00001244 [60];
-  undefined4 uVar13;
-  undefined1 auVar14 [64];
-  float fVar15;
-  float fVar16;
+  undefined4 uVar11;
+  undefined1 auVar12 [64];
+  float fVar13;
+  float fVar14;
   undefined1 auStack_1e8 [32];
   undefined8 *local_1c8;
   undefined4 local_1c0;
@@ -1629,45 +1628,45 @@ void __thiscall hknpCharacterProxyViewer::step(hknpCharacterProxyViewer *this,fl
   hkStringBuf local_108;
   ulonglong local_78;
   
-  auVar14._4_60_ = in_register_00001244;
-  auVar14._0_4_ = param_1;
+  auVar12._4_60_ = in_register_00001244;
+  auVar12._0_4_ = deltaTime;
   local_78 = __security_cookie ^ (ulonglong)auStack_1e8;
-  auVar14 = ZEXT1664(auVar14._0_16_);
+  auVar12 = ZEXT1664(auVar12._0_16_);
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  fVar15 = auVar14._0_4_;
+  fVar13 = auVar12._0_4_;
   local_180 = this_00;
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtCharacterProxyViewer");
-    fVar15 = auVar14._0_4_;
+    fVar13 = auVar12._0_4_;
   }
-  hknpViewer::step((hknpViewer *)this,fVar15);
-  iVar12 = *(int *)((longlong)&this->_padding_ + 4);
-  iVar11 = 0;
-  if (-1 < iVar12) {
-    lVar9 = 0;
-    plVar8 = (longlong *)this->_padding_;
+  hknpViewer::step((hknpViewer *)this,fVar13);
+  iVar10 = *(int *)((longlong)&this->_padding_ + 4);
+  iVar9 = 0;
+  if (-1 < iVar10) {
+    lVar8 = 0;
+    plVar7 = (longlong *)this->_padding_;
     do {
-      if (*plVar8 != -1) break;
-      iVar11 = iVar11 + 1;
-      lVar9 = lVar9 + 1;
-      plVar8 = plVar8 + 2;
-    } while (lVar9 <= iVar12);
+      if (*plVar7 != -1) break;
+      iVar9 = iVar9 + 1;
+      lVar8 = lVar8 + 1;
+      plVar7 = plVar7 + 2;
+    } while (lVar8 <= iVar10);
   }
-  if (iVar11 <= *(int *)((longlong)&this->_padding_ + 4)) {
-    uVar13 = 0x3f000000;
-    fVar16 = -1.1920929e-07;
-    fVar15 = 0.0;
-    UVar10 = local_198;
+  if (iVar9 <= *(int *)((longlong)&this->_padding_ + 4)) {
+    uVar11 = 0x3f000000;
+    fVar14 = -1.1920929e-07;
+    fVar13 = 0.0;
+    __formal = local_198;
     do {
-      phVar3 = *(hknpCharacterProxy **)(this->_padding_ + (longlong)iVar11 * 0x10);
-      puVar4 = *(ulong64 **)(this->_padding_ + 8 + (longlong)iVar11 * 0x10);
-      local_148._0_8_ = phVar3;
+      addr = *(hknpCharacterProxy **)(this->_padding_ + (longlong)iVar9 * 0x10);
+      puVar3 = *(ulong64 **)(this->_padding_ + 8 + (longlong)iVar9 * 0x10);
+      local_148._0_8_ = addr;
       if (this->_padding_ != 0) {
-        hkReflect::Var::Var<hknpCharacterProxy_const_>(&local_138,phVar3,UVar10);
+        hkReflect::Var::Var<hknpCharacterProxy_const_>(&local_138,addr,__formal);
         local_178.m_begin = &local_138;
         local_178.m_end = (Var *)local_120;
-        local_168.m_end = puVar4 + 1;
-        local_168.m_begin = puVar4;
+        local_168.m_end = puVar3 + 1;
+        local_168.m_begin = puVar3;
         hkServerObjectHandler::updateObjects
                   ((hkServerObjectHandler *)(this->_padding_ + 0x20),&local_168,&local_178);
         if (((ulonglong)local_138.m_impl & 1) != 0) {
@@ -1676,43 +1675,43 @@ void __thiscall hknpCharacterProxyViewer::step(hknpCharacterProxyViewer *this,fl
         }
       }
       (**(code **)(*(longlong *)this->_padding_ + 0x60))
-                ((longlong *)this->_padding_,local_194,puVar4[1],&phVar3->m_transform);
-      iVar12 = 0;
-      if (0 < *(int *)&(phVar3->m_manifold).field_0x8) {
-        uVar7 = local_148._0_8_;
-        lVar9 = 0;
+                ((longlong *)this->_padding_,local_194,puVar3[1],&addr->m_transform);
+      iVar10 = 0;
+      if (0 < *(int *)&(addr->m_manifold).field_0x8) {
+        uVar6 = local_148._0_8_;
+        lVar8 = 0;
         do {
-          lVar5 = *(longlong *)(uVar7 + 0x18);
-          plVar8 = (longlong *)this->_padding_;
+          lVar4 = *(longlong *)(uVar6 + 0x18);
+          plVar7 = (longlong *)this->_padding_;
           local_120._8_16_ =
-               vblendps_avx(*(undefined1 (*) [16])(lVar9 + 0x10 + lVar5),
+               vblendps_avx(*(undefined1 (*) [16])(lVar8 + 0x10 + lVar4),
                             (undefined1  [16])g_vectorfConstants[5],8);
-          local_158 = *(undefined8 *)(lVar9 + lVar5);
-          uStack_150 = ((undefined8 *)(lVar9 + lVar5))[1];
+          local_158 = *(undefined8 *)(lVar8 + lVar4);
+          uStack_150 = ((undefined8 *)(lVar8 + lVar4))[1];
           local_1b0 = (float)s_tag;
           local_1b8 = -1;
           local_1c8 = &local_158;
-          local_1c0 = uVar13;
-          if (fVar15 == *(float *)(lVar9 + 0x24 + lVar5)) {
-            (**(code **)(*plVar8 + 0x138))(plVar8,local_190);
-            if (*(float *)(lVar9 + 0x20 + lVar5) < fVar16) {
-              auVar6._8_8_ = uStack_150;
-              auVar6._0_8_ = local_158;
-              fVar2 = *(float *)(lVar9 + 0x20 + lVar5);
-              pfVar1 = (float *)(lVar9 + 0x10 + lVar5);
+          local_1c0 = uVar11;
+          if (fVar13 == *(float *)(lVar8 + 0x24 + lVar4)) {
+            (**(code **)(*plVar7 + 0x138))(plVar7,local_190);
+            if (*(float *)(lVar8 + 0x20 + lVar4) < fVar14) {
+              auVar5._8_8_ = uStack_150;
+              auVar5._0_8_ = local_158;
+              fVar2 = *(float *)(lVar8 + 0x20 + lVar4);
+              pfVar1 = (float *)(lVar8 + 0x10 + lVar4);
               local_1a8 = s_tag;
               local_138.m_addr._0_4_ = fVar2 * *pfVar1 + (float)local_158;
               local_138.m_addr._4_4_ = fVar2 * pfVar1[1] + (float)((ulonglong)local_158 >> 0x20);
               local_138.m_type.m_type._0_4_ = fVar2 * pfVar1[2] + (float)uStack_150;
               local_138.m_type.m_type._4_4_ =
                    fVar2 * pfVar1[3] + (float)((ulonglong)uStack_150 >> 0x20);
-              local_148 = vsubps_avx(auVar6,(undefined1  [16])local_138._0_16_);
+              local_148 = vsubps_avx(auVar5,(undefined1  [16])local_138._0_16_);
               local_1b8 = 1;
               local_1c0 = 0xffff0000;
               local_1c8 = (undefined8 *)local_148;
-              local_1b0 = fVar15;
+              local_1b0 = fVar13;
               (**(code **)(*(longlong *)this->_padding_ + 0xb8))
-                        ((longlong *)this->_padding_,local_18c,puVar4[2],&local_138);
+                        ((longlong *)this->_padding_,local_18c,puVar3[2],&local_138);
               local_108.m_string._padding_ = (longlong)&local_108.m_string.m_storage;
               local_108.m_string._padding_._4_4_ = 0x80000080;
               local_108.m_string._padding_._0_4_ = 1;
@@ -1722,7 +1721,7 @@ void __thiscall hknpCharacterProxyViewer::step(hknpCharacterProxyViewer *this,fl
               local_1c0 = 0xffff0000;
               local_1c8 = &local_158;
               (**(code **)(*(longlong *)this->_padding_ + 0xd8))
-                        ((longlong *)this->_padding_,local_188,puVar4[2],
+                        ((longlong *)this->_padding_,local_188,puVar3[2],
                          local_108.m_string._padding_);
               local_108.m_string._padding_._0_4_ = 0;
               if (-1 < (int)local_108.m_string._padding_._4_4_) {
@@ -1734,27 +1733,27 @@ void __thiscall hknpCharacterProxyViewer::step(hknpCharacterProxyViewer *this,fl
             }
           }
           else {
-            (**(code **)(*plVar8 + 0x138))(plVar8,local_184,puVar4[2],local_120 + 8);
+            (**(code **)(*plVar7 + 0x138))(plVar7,local_184,puVar3[2],local_120 + 8);
           }
-          iVar12 = iVar12 + 1;
-          lVar9 = lVar9 + 0x40;
-          UVar10 = local_198;
-        } while (iVar12 < *(int *)(uVar7 + 0x20));
+          iVar10 = iVar10 + 1;
+          lVar8 = lVar8 + 0x40;
+          __formal = local_198;
+        } while (iVar10 < *(int *)(uVar6 + 0x20));
       }
-      iVar12 = *(int *)((longlong)&this->_padding_ + 4);
-      iVar11 = iVar11 + 1;
-      if (iVar11 <= iVar12) {
-        lVar9 = (longlong)iVar11;
-        plVar8 = (longlong *)(lVar9 * 0x10 + this->_padding_);
+      iVar10 = *(int *)((longlong)&this->_padding_ + 4);
+      iVar9 = iVar9 + 1;
+      if (iVar9 <= iVar10) {
+        lVar8 = (longlong)iVar9;
+        plVar7 = (longlong *)(lVar8 * 0x10 + this->_padding_);
         do {
-          if (*plVar8 != -1) break;
-          iVar11 = iVar11 + 1;
-          lVar9 = lVar9 + 1;
-          plVar8 = plVar8 + 2;
-        } while (lVar9 <= iVar12);
+          if (*plVar7 != -1) break;
+          iVar9 = iVar9 + 1;
+          lVar8 = lVar8 + 1;
+          plVar7 = plVar7 + 2;
+        } while (lVar8 <= iVar10);
       }
       this_00 = local_180;
-    } while (iVar11 <= *(int *)((longlong)&this->_padding_ + 4));
+    } while (iVar9 <= *(int *)((longlong)&this->_padding_ + 4));
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
@@ -1767,10 +1766,10 @@ void __thiscall hknpCharacterProxyViewer::step(hknpCharacterProxyViewer *this,fl
 
 void __thiscall
 hknpCharacterProxyViewer::CharacterProxyListener::shapeChangedCallback
-          (CharacterProxyListener *this,hknpCharacterProxy *param_1)
+          (CharacterProxyListener *this,hknpCharacterProxy *proxy)
 
 {
-  hknpCharacterProxyViewerEx::registerCharacter(this->m_characterProxyViewer,param_1);
+  hknpCharacterProxyViewerEx::registerCharacter(this->m_characterProxyViewer,proxy);
   return;
 }
 

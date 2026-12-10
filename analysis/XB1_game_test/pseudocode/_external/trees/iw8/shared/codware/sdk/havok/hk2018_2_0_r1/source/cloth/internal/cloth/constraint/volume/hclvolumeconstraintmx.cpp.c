@@ -4,7 +4,7 @@
 
 void __thiscall
 hclVolumeConstraintMx::_calculateSinglesFramePosition
-          (hclVolumeConstraintMx *this,hkTransformf *param_1,hkVector4f *param_2)
+          (hclVolumeConstraintMx *this,hkTransformf *instanceTransform,hkVector4f *positionsIn)
 
 {
   hkVector4f *phVar1;
@@ -32,7 +32,7 @@ hclVolumeConstraintMx::_calculateSinglesFramePosition
       uVar3 = *puVar7;
       fVar2 = *(float *)(puVar7 + 2);
       puVar7 = puVar7 + 0x10;
-      phVar1 = param_2 + uVar3;
+      phVar1 = positionsIn + uVar3;
       fVar9 = fVar2 * (phVar1->m_quad).m128_f32[0] + fVar9;
       fVar10 = fVar2 * (phVar1->m_quad).m128_f32[1] + fVar10;
       fVar11 = fVar2 * (phVar1->m_quad).m128_f32[2] + fVar11;
@@ -40,13 +40,14 @@ hclVolumeConstraintMx::_calculateSinglesFramePosition
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
   }
-  fVar2 = (param_1->m_translation).m_quad.m128_f32[1];
-  fVar5 = (param_1->m_translation).m_quad.m128_f32[2];
-  fVar6 = (param_1->m_translation).m_quad.m128_f32[3];
-  (param_1->m_translation).m_quad.m128_f32[0] = fVar9 + (param_1->m_translation).m_quad.m128_f32[0];
-  (param_1->m_translation).m_quad.m128_f32[1] = fVar10 + fVar2;
-  (param_1->m_translation).m_quad.m128_f32[2] = fVar11 + fVar5;
-  (param_1->m_translation).m_quad.m128_f32[3] = fVar12 + fVar6;
+  fVar2 = (instanceTransform->m_translation).m_quad.m128_f32[1];
+  fVar5 = (instanceTransform->m_translation).m_quad.m128_f32[2];
+  fVar6 = (instanceTransform->m_translation).m_quad.m128_f32[3];
+  (instanceTransform->m_translation).m_quad.m128_f32[0] =
+       fVar9 + (instanceTransform->m_translation).m_quad.m128_f32[0];
+  (instanceTransform->m_translation).m_quad.m128_f32[1] = fVar10 + fVar2;
+  (instanceTransform->m_translation).m_quad.m128_f32[2] = fVar11 + fVar5;
+  (instanceTransform->m_translation).m_quad.m128_f32[3] = fVar12 + fVar6;
   return;
 }
 
@@ -58,8 +59,8 @@ hclVolumeConstraintMx::_calculateSinglesFramePosition
 
 void __thiscall
 hclVolumeConstraintMx::_applySinglesForces
-          (hclVolumeConstraintMx *this,hkTransformf *param_1,hkVector4f *param_2,
-          hkSimdFloat32 *param_3)
+          (hclVolumeConstraintMx *this,hkTransformf *instanceTransform,hkVector4f *positionsInOut,
+          hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -70,37 +71,39 @@ hclVolumeConstraintMx::_applySinglesForces
   float fVar6;
   float fVar7;
   hkVector4f *phVar8;
-  hkVector4f *phVar9;
-  ulonglong uVar10;
-  undefined1 auVar11 [16];
+  hkVector4f *b;
+  ulonglong uVar9;
+  undefined1 auVar10 [16];
   undefined1 auStack_68 [32];
   __m128 local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
   uVar3 = *(uint *)&(this->m_applySingleDatas).field_0x8;
-  phVar9 = *(hkVector4f **)&this->m_applySingleDatas;
+  b = *(hkVector4f **)&this->m_applySingleDatas;
   if (0 < (int)uVar3) {
-    uVar10 = (ulonglong)uVar3;
+    uVar9 = (ulonglong)uVar3;
     do {
-      hkVector4f::setTransformedPos((hkVector4f *)&local_48,param_1,phVar9);
-      uVar2 = phVar9[1].m_quad.m128_u16[0];
-      phVar8 = phVar9 + 1;
-      phVar9 = phVar9 + 2;
-      auVar11 = ZEXT416((uint)((param_3->m_real).m128_f32[0] * (phVar8->m_quad).m128_f32[1]));
-      auVar11 = vshufps_avx(auVar11,auVar11,0);
-      auVar4 = vsubps_avx((undefined1  [16])local_48,(undefined1  [16])param_2[uVar2].m_quad);
-      phVar8 = param_2 + uVar2;
+      hkVector4f::setTransformedPos((hkVector4f *)&local_48,instanceTransform,b);
+      uVar2 = b[1].m_quad.m128_u16[0];
+      phVar8 = b + 1;
+      b = b + 2;
+      auVar10 = ZEXT416((uint)((constraintStiffness->m_real).m128_f32[0] *
+                              (phVar8->m_quad).m128_f32[1]));
+      auVar10 = vshufps_avx(auVar10,auVar10,0);
+      auVar4 = vsubps_avx((undefined1  [16])local_48,(undefined1  [16])positionsInOut[uVar2].m_quad)
+      ;
+      phVar8 = positionsInOut + uVar2;
       fVar5 = (phVar8->m_quad).m128_f32[1];
       fVar6 = (phVar8->m_quad).m128_f32[2];
       fVar7 = (phVar8->m_quad).m128_f32[3];
-      phVar1 = param_2 + uVar2;
-      (phVar1->m_quad).m128_f32[0] = auVar11._0_4_ * auVar4._0_4_ + (phVar8->m_quad).m128_f32[0];
-      (phVar1->m_quad).m128_f32[1] = auVar11._4_4_ * auVar4._4_4_ + fVar5;
-      (phVar1->m_quad).m128_f32[2] = auVar11._8_4_ * auVar4._8_4_ + fVar6;
-      (phVar1->m_quad).m128_f32[3] = auVar11._12_4_ * auVar4._12_4_ + fVar7;
-      uVar10 = uVar10 - 1;
-    } while (uVar10 != 0);
+      phVar1 = positionsInOut + uVar2;
+      (phVar1->m_quad).m128_f32[0] = auVar10._0_4_ * auVar4._0_4_ + (phVar8->m_quad).m128_f32[0];
+      (phVar1->m_quad).m128_f32[1] = auVar10._4_4_ * auVar4._4_4_ + fVar5;
+      (phVar1->m_quad).m128_f32[2] = auVar10._8_4_ * auVar4._8_4_ + fVar6;
+      (phVar1->m_quad).m128_f32[3] = auVar10._12_4_ * auVar4._12_4_ + fVar7;
+      uVar9 = uVar9 - 1;
+    } while (uVar9 != 0);
   }
   return;
 }
@@ -112,8 +115,8 @@ hclVolumeConstraintMx::_applySinglesForces
 
 void __thiscall
 hclVolumeConstraintMx::_calculateSinglesOptimalRigidTransform
-          (hclVolumeConstraintMx *this,hkTransformf *param_1,hkMatrix3Impl<float> *param_2,
-          hkVector4f *param_3)
+          (hclVolumeConstraintMx *this,hkTransformf *instanceTransform,
+          hkMatrix3Impl<float> *rigidTransform,hkVector4f *positionsIn)
 
 {
   undefined1 (*pauVar1) [16];
@@ -153,8 +156,8 @@ hclVolumeConstraintMx::_calculateSinglesOptimalRigidTransform
       pauVar11 = pauVar11 + 2;
       auVar5 = vpshufb_avx(auVar3,hkVector4f_indexToComponent32_SSE3._16_16_);
       auVar6 = vpshufb_avx(auVar3,hkVector4f_indexToComponent32_SSE3._32_16_);
-      auVar7 = vsubps_avx((undefined1  [16])param_3[*(ushort *)*pauVar1].m_quad,
-                          (undefined1  [16])(param_1->m_translation).m_quad);
+      auVar7 = vsubps_avx((undefined1  [16])positionsIn[*(ushort *)*pauVar1].m_quad,
+                          (undefined1  [16])(instanceTransform->m_translation).m_quad);
       auVar3 = vpshufb_avx(auVar3,hkVector4f_indexToComponent32_SSE3._0_16_);
       fVar12 = auVar7._0_4_;
       fVar13 = auVar7._4_4_;
@@ -178,27 +181,30 @@ hclVolumeConstraintMx::_calculateSinglesOptimalRigidTransform
       _Var9 = _Var19;
     } while (uVar10 != 0);
   }
-  fVar2 = (param_2->m_col0).m_quad.m128_f32[1];
-  fVar12 = (param_2->m_col0).m_quad.m128_f32[2];
-  fVar13 = (param_2->m_col0).m_quad.m128_f32[3];
-  (param_2->m_col0).m_quad.m128_f32[0] = _Var17.m128_f32[0] + (param_2->m_col0).m_quad.m128_f32[0];
-  (param_2->m_col0).m_quad.m128_f32[1] = _Var17.m128_f32[1] + fVar2;
-  (param_2->m_col0).m_quad.m128_f32[2] = _Var17.m128_f32[2] + fVar12;
-  (param_2->m_col0).m_quad.m128_f32[3] = _Var17.m128_f32[3] + fVar13;
-  fVar2 = (param_2->m_col1).m_quad.m128_f32[1];
-  fVar12 = (param_2->m_col1).m_quad.m128_f32[2];
-  fVar13 = (param_2->m_col1).m_quad.m128_f32[3];
-  (param_2->m_col1).m_quad.m128_f32[0] = _Var18.m128_f32[0] + (param_2->m_col1).m_quad.m128_f32[0];
-  (param_2->m_col1).m_quad.m128_f32[1] = _Var18.m128_f32[1] + fVar2;
-  (param_2->m_col1).m_quad.m128_f32[2] = _Var18.m128_f32[2] + fVar12;
-  (param_2->m_col1).m_quad.m128_f32[3] = _Var18.m128_f32[3] + fVar13;
-  fVar2 = (param_2->m_col2).m_quad.m128_f32[1];
-  fVar12 = (param_2->m_col2).m_quad.m128_f32[2];
-  fVar13 = (param_2->m_col2).m_quad.m128_f32[3];
-  (param_2->m_col2).m_quad.m128_f32[0] = _Var19.m128_f32[0] + (param_2->m_col2).m_quad.m128_f32[0];
-  (param_2->m_col2).m_quad.m128_f32[1] = _Var19.m128_f32[1] + fVar2;
-  (param_2->m_col2).m_quad.m128_f32[2] = _Var19.m128_f32[2] + fVar12;
-  (param_2->m_col2).m_quad.m128_f32[3] = _Var19.m128_f32[3] + fVar13;
+  fVar2 = (rigidTransform->m_col0).m_quad.m128_f32[1];
+  fVar12 = (rigidTransform->m_col0).m_quad.m128_f32[2];
+  fVar13 = (rigidTransform->m_col0).m_quad.m128_f32[3];
+  (rigidTransform->m_col0).m_quad.m128_f32[0] =
+       _Var17.m128_f32[0] + (rigidTransform->m_col0).m_quad.m128_f32[0];
+  (rigidTransform->m_col0).m_quad.m128_f32[1] = _Var17.m128_f32[1] + fVar2;
+  (rigidTransform->m_col0).m_quad.m128_f32[2] = _Var17.m128_f32[2] + fVar12;
+  (rigidTransform->m_col0).m_quad.m128_f32[3] = _Var17.m128_f32[3] + fVar13;
+  fVar2 = (rigidTransform->m_col1).m_quad.m128_f32[1];
+  fVar12 = (rigidTransform->m_col1).m_quad.m128_f32[2];
+  fVar13 = (rigidTransform->m_col1).m_quad.m128_f32[3];
+  (rigidTransform->m_col1).m_quad.m128_f32[0] =
+       _Var18.m128_f32[0] + (rigidTransform->m_col1).m_quad.m128_f32[0];
+  (rigidTransform->m_col1).m_quad.m128_f32[1] = _Var18.m128_f32[1] + fVar2;
+  (rigidTransform->m_col1).m_quad.m128_f32[2] = _Var18.m128_f32[2] + fVar12;
+  (rigidTransform->m_col1).m_quad.m128_f32[3] = _Var18.m128_f32[3] + fVar13;
+  fVar2 = (rigidTransform->m_col2).m_quad.m128_f32[1];
+  fVar12 = (rigidTransform->m_col2).m_quad.m128_f32[2];
+  fVar13 = (rigidTransform->m_col2).m_quad.m128_f32[3];
+  (rigidTransform->m_col2).m_quad.m128_f32[0] =
+       _Var19.m128_f32[0] + (rigidTransform->m_col2).m_quad.m128_f32[0];
+  (rigidTransform->m_col2).m_quad.m128_f32[1] = _Var19.m128_f32[1] + fVar2;
+  (rigidTransform->m_col2).m_quad.m128_f32[2] = _Var19.m128_f32[2] + fVar12;
+  (rigidTransform->m_col2).m_quad.m128_f32[3] = _Var19.m128_f32[3] + fVar13;
   return;
 }
 

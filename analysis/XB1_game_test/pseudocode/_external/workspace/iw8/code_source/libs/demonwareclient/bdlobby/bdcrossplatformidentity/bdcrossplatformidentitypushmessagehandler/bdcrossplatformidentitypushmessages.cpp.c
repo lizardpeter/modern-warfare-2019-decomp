@@ -43,7 +43,7 @@ bdCrossPlatformIdentityAccountBannedPushMessage::bdCrossPlatformIdentityAccountB
 
 bool __thiscall
 bdCrossPlatformIdentityUsernameChangedPushMessage::initFromMessage
-          (bdCrossPlatformIdentityUsernameChangedPushMessage *this,bdDemonataPushMessage *param_1)
+          (bdCrossPlatformIdentityUsernameChangedPushMessage *this,bdDemonataPushMessage *message)
 
 {
   bool bVar1;
@@ -58,11 +58,11 @@ bdCrossPlatformIdentityUsernameChangedPushMessage::initFromMessage
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_1a8;
   memset(local_88,0,0x61);
-  pcVar4 = bdDemonataPushMessage::getContentType(param_1);
+  pcVar4 = bdDemonataPushMessage::getContentType(message);
   iVar3 = _stricmp(pcVar4,"application/json");
   if (iVar3 == 0) {
     bdJSONDeserializer::bdJSONDeserializer(&local_160);
-    bVar1 = bdDemonataPushMessage::getBodyAsJSON(param_1,&local_160);
+    bVar1 = bdDemonataPushMessage::getBodyAsJSON(message,&local_160);
     bVar2 = false;
     if (bVar1) {
       bVar2 = bdJSONDeserializer::getString(&local_160,"username",local_88,0x61);
@@ -70,11 +70,11 @@ bdCrossPlatformIdentityUsernameChangedPushMessage::initFromMessage
     bdJSONDeserializer::~bdJSONDeserializer(&local_160);
   }
   else {
-    pcVar4 = bdDemonataPushMessage::getContentType(param_1);
+    pcVar4 = bdDemonataPushMessage::getContentType(message);
     iVar3 = _stricmp(pcVar4,"application/protobuf");
     if (iVar3 == 0) {
       bdStructBufferDeserializer::bdStructBufferDeserializer(&local_138);
-      bVar2 = bdDemonataPushMessage::getBodyAsStructBuffer(param_1,&local_138);
+      bVar2 = bdDemonataPushMessage::getBodyAsStructBuffer(message,&local_138);
       if (bVar2) {
         bVar2 = bdStructBufferDeserializer::readString(&local_138,1,local_88,0x61);
       }
@@ -103,7 +103,7 @@ bdCrossPlatformIdentityUsernameChangedPushMessage::initFromMessage
 
 bool __thiscall
 bdCrossPlatformIdentityAccountBannedPushMessage::initFromMessage
-          (bdCrossPlatformIdentityAccountBannedPushMessage *this,bdDemonataPushMessage *param_1)
+          (bdCrossPlatformIdentityAccountBannedPushMessage *this,bdDemonataPushMessage *message)
 
 {
   bool bVar1;
@@ -116,11 +116,11 @@ bdCrossPlatformIdentityAccountBannedPushMessage::initFromMessage
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_138;
-  pcVar4 = bdDemonataPushMessage::getContentType(param_1);
+  pcVar4 = bdDemonataPushMessage::getContentType(message);
   iVar3 = _stricmp(pcVar4,"application/json");
   if (iVar3 == 0) {
     bdJSONDeserializer::bdJSONDeserializer(&local_f0);
-    bVar1 = bdDemonataPushMessage::getBodyAsJSON(param_1,&local_f0);
+    bVar1 = bdDemonataPushMessage::getBodyAsJSON(message,&local_f0);
     bVar2 = false;
     if (bVar1) {
       bVar2 = bdJSONDeserializer::getString(&local_f0,"platform",this->m_platform,0xd);
@@ -128,11 +128,11 @@ bdCrossPlatformIdentityAccountBannedPushMessage::initFromMessage
     bdJSONDeserializer::~bdJSONDeserializer(&local_f0);
   }
   else {
-    pcVar4 = bdDemonataPushMessage::getContentType(param_1);
+    pcVar4 = bdDemonataPushMessage::getContentType(message);
     iVar3 = _stricmp(pcVar4,"application/protobuf");
     if (iVar3 == 0) {
       bdStructBufferDeserializer::bdStructBufferDeserializer(&local_c8);
-      bVar2 = bdDemonataPushMessage::getBodyAsStructBuffer(param_1,&local_c8);
+      bVar2 = bdDemonataPushMessage::getBodyAsStructBuffer(message,&local_c8);
       if (bVar2) {
         bVar2 = bdStructBufferDeserializer::readString(&local_c8,1,this->m_platform,0xd);
       }
@@ -160,7 +160,7 @@ bdCrossPlatformIdentityAccountBannedPushMessage::initFromMessage
 
 bool __thiscall
 bdCrossPlatformIdentityAccountUnlinkedPushMessage::initFromMessage
-          (bdCrossPlatformIdentityAccountUnlinkedPushMessage *this,bdDemonataPushMessage *param_1)
+          (bdCrossPlatformIdentityAccountUnlinkedPushMessage *this,bdDemonataPushMessage *message)
 
 {
   bool bVar1;
@@ -175,11 +175,11 @@ bdCrossPlatformIdentityAccountUnlinkedPushMessage::initFromMessage
   
   local_d8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_138;
-  pcVar4 = bdDemonataPushMessage::getContentType(param_1);
+  pcVar4 = bdDemonataPushMessage::getContentType(message);
   iVar3 = _stricmp(pcVar4,"application/json");
   if (iVar3 == 0) {
     bdJSONDeserializer::bdJSONDeserializer(&local_f8);
-    bVar1 = bdDemonataPushMessage::getBodyAsJSON(param_1,&local_f8);
+    bVar1 = bdDemonataPushMessage::getBodyAsJSON(message,&local_f8);
     bVar2 = false;
     if (bVar1) {
       bVar2 = bdJSONDeserializer::getUInt64(&local_f8,"userID",(ulong64 *)&(this->user).field_0x30);
@@ -195,11 +195,11 @@ bdCrossPlatformIdentityAccountUnlinkedPushMessage::initFromMessage
     bdJSONDeserializer::~bdJSONDeserializer(&local_f8);
     return bVar2;
   }
-  pcVar4 = bdDemonataPushMessage::getContentType(param_1);
+  pcVar4 = bdDemonataPushMessage::getContentType(message);
   iVar3 = _stricmp(pcVar4,"application/protobuf");
   if (iVar3 == 0) {
     bdStructBufferDeserializer::bdStructBufferDeserializer(&local_c8);
-    bVar2 = bdDemonataPushMessage::getBodyAsStructBuffer(param_1,&local_c8);
+    bVar2 = bdDemonataPushMessage::getBodyAsStructBuffer(message,&local_c8);
     if (((bVar2) &&
         (bVar2 = bdStructBufferDeserializer::readString(&local_c8,1,&(this->user).field_0x20,0xb),
         bVar2)) &&

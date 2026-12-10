@@ -22,10 +22,10 @@ bdDataChannelManagerStandardImpl::bdDataChannelManagerStandardImpl
 
 // 143560CC0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelstandard.h:31)
 
-void __cdecl bdDataChannelStandard::operator_delete(void *param_1)
+void __cdecl bdDataChannelStandard::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -83,25 +83,25 @@ void __thiscall bdDataChannelManagerStandardImpl::destroy(bdDataChannelManagerSt
 
 bool __thiscall
 bdDataChannelManagerStandardImpl::init
-          (bdDataChannelManagerStandardImpl *this,char *param_1,char *param_2,ulong64 param_3,
-          bdDataChannelUserInfoV2 *param_4,char *param_5,ulong64 param_6,bdHTTP *param_7)
+          (bdDataChannelManagerStandardImpl *this,char *endpoint,char *client,ulong64 titleId,
+          bdDataChannelUserInfoV2 *userInfo,char *authToken,ulong64 tokenExpiry,bdHTTP *http)
 
 {
   bool bVar1;
-  ulong64 uVar2;
-  char *pcVar3;
+  ulong64 userId;
+  char *src;
   
   *(undefined1 *)((longlong)&this->_padding_ + 4) = 1;
-  bdHandleAssert(param_3 != 0,"titleId > 0",
+  bdHandleAssert(titleId != 0,"titleId > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                  ,"bdDataChannelManagerStandardImpl::init",0x35,
                  "The \'titleId\' must be valid and non-zero.");
-  bdDataChannelManagerBase::setUserInfo((bdDataChannelManagerBase *)this,param_4);
-  uVar2 = bdDataChannelUserInfoV2::getUserId(param_4);
+  bdDataChannelManagerBase::setUserInfo((bdDataChannelManagerBase *)this,userInfo);
+  userId = bdDataChannelUserInfoV2::getUserId(userInfo);
   bVar1 = bdDataChannelManagerBase::populateEndpointAndClient
-                    ((bdDataChannelManagerBase *)this,param_1,param_2,uVar2,param_7);
+                    ((bdDataChannelManagerBase *)this,endpoint,client,userId,http);
   if (bVar1) {
-    bdDataChannelManagerBase::setAuthToken((bdDataChannelManagerBase *)this,param_5,param_6);
+    bdDataChannelManagerBase::setAuthToken((bdDataChannelManagerBase *)this,authToken,tokenExpiry);
     bdLogMessage(BD_LOG_INFO,"info/","bdOutOfBand/bdDataChannelEventManagerImpl",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                  ,"bdDataChannelManagerStandardImpl::init",0x3c,
@@ -139,9 +139,9 @@ bdDataChannelManagerStandardImpl::init
   this->m_userAcctType[0x1d] = '\0';
   this->m_userAcctType[0x1e] = '\0';
   this->m_userAcctType[0x1f] = '\0';
-  pcVar3 = bdDataChannelUserInfoV2::acctTypeEnumToString(param_4);
-  bdStrlcpy(this->m_userAcctType,pcVar3,0x20);
-  this->m_titleId = param_3;
+  src = bdDataChannelUserInfoV2::acctTypeEnumToString(userInfo);
+  bdStrlcpy(this->m_userAcctType,src,0x20);
+  this->m_titleId = titleId;
   return (int)this->_padding_ == 1;
 }
 
@@ -179,8 +179,8 @@ bdReference<bdDataChannelStandard>::~bdReference<bdDataChannelStandard>
 
 bool __thiscall
 bdDataChannelManagerStandardImpl::init
-          (bdDataChannelManagerStandardImpl *this,char *param_1,char *param_2,ulong64 param_3,
-          char *param_4,ulong64 param_5,ulong64 param_6,char *param_7,bdHTTP *param_8)
+          (bdDataChannelManagerStandardImpl *this,char *endpoint,char *client,ulong64 userId,
+          char *authToken,ulong64 tokenExpiry,ulong64 titleId,char *userAcctType,bdHTTP *http)
 
 {
   bool bVar1;
@@ -189,36 +189,36 @@ bdDataChannelManagerStandardImpl::init
   ulonglong uVar4;
   
   *(undefined1 *)((longlong)&this->_padding_ + 4) = 1;
-  bdHandleAssert(param_6 != 0,"titleId > 0",
+  bdHandleAssert(titleId != 0,"titleId > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                  ,"bdDataChannelManagerStandardImpl::init",0x55,
                  "The \'titleId\' must be valid and non-zero.");
-  bdHandleAssert(param_7 != (char *)0x0,"userAcctType != BD_NULL",
+  bdHandleAssert(userAcctType != (char *)0x0,"userAcctType != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                  ,"bdDataChannelManagerStandardImpl::init",0x56,
                  "The \'userAcctType\' must not be null.");
   bVar1 = bdDataChannelManagerBase::populateEndpointAndClient
-                    ((bdDataChannelManagerBase *)this,param_1,param_2,param_3,param_8);
+                    ((bdDataChannelManagerBase *)this,endpoint,client,userId,http);
   if (bVar1) {
-    bdDataChannelManagerBase::setAuthToken((bdDataChannelManagerBase *)this,param_4,param_5);
+    bdDataChannelManagerBase::setAuthToken((bdDataChannelManagerBase *)this,authToken,tokenExpiry);
     bdLogMessage(BD_LOG_INFO,"info/","bdOutOfBand/bdDataChannelEventManagerImpl",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                  ,"bdDataChannelManagerStandardImpl::init",0x5a,
                  "Authorization token: \'%s\', Token expiry: \'%llu\'");
   }
-  bdHandleAssert(param_7 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(userAcctType != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar3 = 0xffffffffffffffff;
   do {
     uVar4 = uVar3;
     uVar3 = uVar4 + 1;
-  } while (param_7[uVar3] != '\0');
+  } while (userAcctType[uVar3] != '\0');
   bdHandleAssert(uVar3 < 0x21,"acctTypeStringLength <= BD_DATACHANNEL_MAX_USER_ACCOUNT_TYPE_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                  ,"bdDataChannelManagerStandardImpl::init",0x5f,
                  "The \'userAcctType\' must not be longer than 32 in length.");
-  uVar2 = bdStrlcpy(this->m_userAcctType,param_7,uVar4 + 2);
+  uVar2 = bdStrlcpy(this->m_userAcctType,userAcctType,uVar4 + 2);
   if (uVar3 != uVar2) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdOutOfBand/bdDataChannelEventManagerImpl",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
@@ -227,7 +227,7 @@ bdDataChannelManagerStandardImpl::init
     bdDataChannelManagerBase::setFailedOperation
               ((bdDataChannelManagerBase *)this,BD_DATACHANNEL_FAILURE_SET_CLIENT);
   }
-  this->m_titleId = param_6;
+  this->m_titleId = titleId;
   return (int)this->_padding_ == 1;
 }
 
@@ -236,14 +236,14 @@ bdDataChannelManagerStandardImpl::init
 
 bdReference<bdDataChannelStandard> * __thiscall
 bdReference<bdDataChannelStandard>::operator=
-          (bdReference<bdDataChannelStandard> *this,bdReference<bdDataChannelStandard> *param_1)
+          (bdReference<bdDataChannelStandard> *this,bdReference<bdDataChannelStandard> *other)
 
 {
   longlong *plVar1;
   bdDataChannelStandard *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdDataChannelStandard *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -254,7 +254,7 @@ bdReference<bdDataChannelStandard>::operator=
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdDataChannelStandard *)0x0) {
       LOCK();
@@ -271,14 +271,14 @@ bdReference<bdDataChannelStandard>::operator=
 
 bdReference<bdDataChannelStandard> * __thiscall
 bdArray<bdReference<bdDataChannelStandard>_>::operator[]
-          (bdArray<bdReference<bdDataChannelStandard>_> *this,uint param_1)
+          (bdArray<bdReference<bdDataChannelStandard>_> *this,uint i)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"rangeCheck(i)",
+  bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdReference<class bdDataChannelStandard> >::operator []",0x68,
                  "bdArray<T>::operator[], rangecheck failed");
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -300,15 +300,15 @@ void __thiscall bdDataChannelManagerStandardImpl::reset(bdDataChannelManagerStan
   bdDataChannelState bVar1;
   uint uVar2;
   ulonglong uVar3;
-  bool bVar4;
+  bool expr;
   
   *(undefined1 *)((longlong)&this->_padding_ + 5) = 1;
   bdDataChannelManagerBase::setSuccessfulOperation((bdDataChannelManagerBase *)this);
   uVar3 = 0;
   if ((this->m_dataChannels).m_size != 0) {
-    bVar4 = (this->m_dataChannels).m_size != 0;
+    expr = (this->m_dataChannels).m_size != 0;
     do {
-      bdHandleAssert(bVar4,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdReference<class bdDataChannelStandard> >::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
@@ -325,7 +325,7 @@ void __thiscall bdDataChannelManagerStandardImpl::reset(bdDataChannelManagerStan
       }
       uVar2 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-      bVar4 = true;
+      expr = true;
     } while (uVar2 < (this->m_dataChannels).m_size);
   }
   return;
@@ -336,8 +336,8 @@ void __thiscall bdDataChannelManagerStandardImpl::reset(bdDataChannelManagerStan
 
 bdReference<bdDataChannelStandard> __thiscall
 bdDataChannelManagerStandardImpl::getChannel
-          (bdDataChannelManagerStandardImpl *this,char *param_1,schar *param_2,uint param_3,
-          bool *param_4)
+          (bdDataChannelManagerStandardImpl *this,char *msgName,schar *msgSchemaGuid,
+          uint msgSchemaGuidSize,bool *created)
 
 {
   longlong *plVar1;
@@ -352,22 +352,23 @@ bdDataChannelManagerStandardImpl::getChannel
   bdDataChannelStandard *pbVar8;
   bdDataChannelStandard *pbVar9;
   undefined4 in_register_0000008c;
-  schar *_Buf2;
+  schar *msgSchemaGuid_00;
   undefined1 *in_stack_00000030;
   uint uVar10;
   bdReference<bdDataChannelStandard> local_48;
   undefined8 local_40;
   
-  _Buf2 = (schar *)CONCAT44(in_register_0000008c,param_3);
+  msgSchemaGuid_00 = (schar *)CONCAT44(in_register_0000008c,msgSchemaGuidSize);
   local_40 = 0xfffffffffffffffe;
   *in_stack_00000030 = 0;
-  if (((param_2 == (schar *)0x0) || (pvVar5 = memchr(param_2,0,0x40), pvVar5 == (void *)0x0)) ||
-     (0x3f < (ulonglong)((longlong)pvVar5 - (longlong)param_2))) {
+  if (((msgSchemaGuid == (schar *)0x0) ||
+      (pvVar5 = memchr(msgSchemaGuid,0,0x40), pvVar5 == (void *)0x0)) ||
+     (0x3f < (ulonglong)((longlong)pvVar5 - (longlong)msgSchemaGuid))) {
     pcVar7 = "Message name provided is either NULL or has exceeded the maximum length.";
     uVar10 = 0x89;
   }
   else {
-    if ((_Buf2 != (schar *)0x0) && ((uint)param_4 < 0x21)) {
+    if ((msgSchemaGuid_00 != (schar *)0x0) && ((uint)created < 0x21)) {
       uVar10 = (this->m_dataChannels).m_size;
       pbVar9 = (bdDataChannelStandard *)0x0;
       pbVar8 = pbVar9;
@@ -383,18 +384,18 @@ bdDataChannelManagerStandardImpl::getChannel
             UNLOCK();
           }
           pcVar7 = bdDataChannelStandard::getMsgName(this_00);
-          iVar3 = strncmp(pcVar7,param_2,0x40);
+          iVar3 = strncmp(pcVar7,msgSchemaGuid,0x40);
           if ((iVar3 == 0) &&
-             (uVar4 = bdDataChannelStandard::getMsgSchemaGuidSize(this_00), uVar4 == (uint)param_4))
+             (uVar4 = bdDataChannelStandard::getMsgSchemaGuidSize(this_00), uVar4 == (uint)created))
           {
             _Buf1 = bdDataChannelStandard::getMsgSchemaGuid(this_00);
-            iVar3 = memcmp(_Buf1,_Buf2,(ulonglong)param_4 & 0xffffffff);
+            iVar3 = memcmp(_Buf1,msgSchemaGuid_00,(ulonglong)created & 0xffffffff);
             if (iVar3 == 0) {
               bdDataChannelStandard::setChannelInfo
                         (this_00,this->_padding_,this->m_userAcctType,this->m_titleId);
-              *(bdDataChannelStandard **)param_1 = this_00;
+              *(bdDataChannelStandard **)msgName = this_00;
               if (this_00 == (bdDataChannelStandard *)0x0) {
-                return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)param_1;
+                return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)msgName;
               }
               LOCK();
               *(int *)plVar1 = (int)*plVar1 + 1;
@@ -404,10 +405,10 @@ bdDataChannelManagerStandardImpl::getChannel
               *(int *)plVar1 = (int)*plVar1 + -1;
               UNLOCK();
               if ((int)lVar2 != 1) {
-                return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)param_1;
+                return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)msgName;
               }
               (**(code **)this_00->_padding_)(this_00,1);
-              return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)param_1;
+              return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)msgName;
             }
           }
           if (this_00 != (bdDataChannelStandard *)0x0) {
@@ -428,7 +429,8 @@ bdDataChannelManagerStandardImpl::getChannel
       if (pbVar8 != (bdDataChannelStandard *)0x0) {
         pbVar9 = bdDataChannelStandard::bdDataChannelStandard
                            (pbVar8,(bdDataChannelManagerBase *)this,this->_padding_,
-                            this->m_userAcctType,this->m_titleId,param_2,_Buf2,(uint)param_4);
+                            this->m_userAcctType,this->m_titleId,msgSchemaGuid,msgSchemaGuid_00,
+                            (uint)created);
       }
       if (pbVar9 != (bdDataChannelStandard *)0x0) {
         LOCK();
@@ -438,9 +440,9 @@ bdDataChannelManagerStandardImpl::getChannel
       local_48.m_ptr = pbVar9;
       bdArray<bdReference<bdDataChannelStandard>_>::pushBack(&this->m_dataChannels,&local_48);
       *in_stack_00000030 = 1;
-      *(bdDataChannelStandard **)param_1 = pbVar9;
+      *(bdDataChannelStandard **)msgName = pbVar9;
       if (pbVar9 == (bdDataChannelStandard *)0x0) {
-        return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)param_1;
+        return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)msgName;
       }
       LOCK();
       *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
@@ -451,10 +453,10 @@ bdDataChannelManagerStandardImpl::getChannel
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
       if ((int)lVar2 != 1) {
-        return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)param_1;
+        return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)msgName;
       }
       (**(code **)pbVar9->_padding_)(pbVar9,1);
-      return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)param_1;
+      return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)msgName;
     }
     pcVar7 = "Message schema GUID provided is either NULL or has exceeded the maximum length.";
     uVar10 = 0x8f;
@@ -462,15 +464,15 @@ bdDataChannelManagerStandardImpl::getChannel
   bdLogMessage(BD_LOG_ERROR,"err/","bdOutOfBand/bdDataChannelEventManagerImpl",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                ,"bdDataChannelManagerStandardImpl::getChannel",uVar10,pcVar7);
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)param_1;
+  msgName[0] = '\0';
+  msgName[1] = '\0';
+  msgName[2] = '\0';
+  msgName[3] = '\0';
+  msgName[4] = '\0';
+  msgName[5] = '\0';
+  msgName[6] = '\0';
+  msgName[7] = '\0';
+  return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)msgName;
 }
 
 
@@ -478,10 +480,10 @@ bdDataChannelManagerStandardImpl::getChannel
 
 void __thiscall
 bdDataChannelManagerStandardImpl::setMaxMessageTransferRetries
-          (bdDataChannelManagerStandardImpl *this,ushort param_1)
+          (bdDataChannelManagerStandardImpl *this,ushort retries)
 
 {
-  this->m_maxMesgRetries = param_1;
+  this->m_maxMesgRetries = retries;
   return;
 }
 
@@ -490,10 +492,10 @@ bdDataChannelManagerStandardImpl::setMaxMessageTransferRetries
 
 void __thiscall
 bdDataChannelManagerStandardImpl::setMessageTransferRetryDelay
-          (bdDataChannelManagerStandardImpl *this,uint param_1)
+          (bdDataChannelManagerStandardImpl *this,uint retryAfterInSeconds)
 
 {
-  this->m_msgRetryDelayInSeconds = param_1;
+  this->m_msgRetryDelayInSeconds = retryAfterInSeconds;
   return;
 }
 
@@ -502,7 +504,7 @@ bdDataChannelManagerStandardImpl::setMessageTransferRetryDelay
 
 bool __thiscall
 bdDataChannelManagerStandardImpl::checkChannelAvailable
-          (bdDataChannelManagerStandardImpl *this,bdReference<bdDataChannelStandard> param_1)
+          (bdDataChannelManagerStandardImpl *this,bdReference<bdDataChannelStandard> channel)
 
 {
   int *piVar1;
@@ -517,56 +519,56 @@ bdDataChannelManagerStandardImpl::checkChannelAvailable
   undefined8 uVar8;
   
   uVar8 = 0xfffffffffffffffe;
-  bVar4 = bdDataChannelBase::isEmpty((bdDataChannelBase *)(param_1.m_ptr)->_padding_);
+  bVar4 = bdDataChannelBase::isEmpty((bdDataChannelBase *)(channel.m_ptr)->_padding_);
   if (!bVar4) {
-    bVar5 = bdDataChannelBase::getState((bdDataChannelBase *)(param_1.m_ptr)->_padding_);
+    bVar5 = bdDataChannelBase::getState((bdDataChannelBase *)(channel.m_ptr)->_padding_);
     if (bVar5 == BD_DATACHANNEL_STATE_OK) {
-      if ((param_1.m_ptr)->_padding_ != 0) {
+      if ((channel.m_ptr)->_padding_ != 0) {
         LOCK();
-        piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+        piVar1 = (int *)((channel.m_ptr)->_padding_ + 8);
         iVar2 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
         if (iVar2 == 1) {
-          puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+          puVar3 = (undefined8 *)(channel.m_ptr)->_padding_;
           if (puVar3 != (undefined8 *)0x0) {
             (**(code **)*puVar3)(puVar3,1,in_R8,in_R9,uVar8);
           }
-          (param_1.m_ptr)->_padding_ = 0;
+          (channel.m_ptr)->_padding_ = 0;
         }
       }
       return true;
     }
   }
   lVar6 = bdPlatformTiming::getPOSIXTimestamp();
-  bVar4 = bdDataChannelBase::isEmpty((bdDataChannelBase *)(param_1.m_ptr)->_padding_);
+  bVar4 = bdDataChannelBase::isEmpty((bdDataChannelBase *)(channel.m_ptr)->_padding_);
   if (!bVar4) {
-    bVar5 = bdDataChannelBase::getState((bdDataChannelBase *)(param_1.m_ptr)->_padding_);
+    bVar5 = bdDataChannelBase::getState((bdDataChannelBase *)(channel.m_ptr)->_padding_);
     if (bVar5 == BD_DATACHANNEL_STATE_THROTTLED) {
-      lVar7 = (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 8))();
+      lVar7 = (**(code **)(*(longlong *)(channel.m_ptr)->_padding_ + 8))();
       if (lVar7 <= lVar6) {
         bdDataChannelBase::setState
-                  ((bdDataChannelBase *)(param_1.m_ptr)->_padding_,BD_DATACHANNEL_STATE_OK);
-        (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 0x10))
-                  ((longlong *)(param_1.m_ptr)->_padding_,0);
+                  ((bdDataChannelBase *)(channel.m_ptr)->_padding_,BD_DATACHANNEL_STATE_OK);
+        (**(code **)(*(longlong *)(channel.m_ptr)->_padding_ + 0x10))
+                  ((longlong *)(channel.m_ptr)->_padding_,0);
         bdReference<bdDataChannelStandard>::~bdReference<bdDataChannelStandard>
-                  ((bdReference<bdDataChannelStandard> *)param_1.m_ptr);
+                  ((bdReference<bdDataChannelStandard> *)channel.m_ptr);
         return true;
       }
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((channel.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((channel.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(channel.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (channel.m_ptr)->_padding_ = 0;
     }
   }
   return false;
@@ -583,33 +585,33 @@ bdArray<bdReference<bdDataChannelStandard>_>::clear
   longlong *plVar1;
   bdDataChannelStandard *pbVar2;
   longlong lVar3;
-  bdReference<bdDataChannelStandard> *pbVar4;
-  ulonglong uVar5;
+  bdReference<bdDataChannelStandard> *p;
+  ulonglong uVar4;
   
-  pbVar4 = this->m_data;
+  p = this->m_data;
   if (this->m_size != 0) {
-    uVar5 = (ulonglong)this->m_size;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      if (pbVar4->m_ptr != (bdDataChannelStandard *)0x0) {
+      if (p->m_ptr != (bdDataChannelStandard *)0x0) {
         LOCK();
-        plVar1 = &pbVar4->m_ptr->_padding_;
+        plVar1 = &p->m_ptr->_padding_;
         lVar3 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar3 == 1) {
-          pbVar2 = pbVar4->m_ptr;
+          pbVar2 = p->m_ptr;
           if (pbVar2 != (bdDataChannelStandard *)0x0) {
             (**(code **)pbVar2->_padding_)(pbVar2,1);
           }
-          pbVar4->m_ptr = (bdDataChannelStandard *)0x0;
+          p->m_ptr = (bdDataChannelStandard *)0x0;
         }
       }
-      pbVar4 = pbVar4 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pbVar4 = this->m_data;
+      p = p + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar4);
+  bdMemory::deallocate(p);
   this->m_data = (bdReference<bdDataChannelStandard> *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -621,7 +623,7 @@ bdArray<bdReference<bdDataChannelStandard>_>::clear
 
 bool __thiscall
 bdDataChannelManagerStandardImpl::hasMessageOnChannel
-          (bdDataChannelManagerStandardImpl *this,bdReference<bdDataChannelStandard> param_1)
+          (bdDataChannelManagerStandardImpl *this,bdReference<bdDataChannelStandard> channel)
 
 {
   int *piVar1;
@@ -634,7 +636,7 @@ bdDataChannelManagerStandardImpl::hasMessageOnChannel
   uchar *puVar7;
   ulong64 uVar8;
   
-  this_00 = bdDataChannelBase::peekQueuedData((bdDataChannelBase *)(param_1.m_ptr)->_padding_);
+  this_00 = bdDataChannelBase::peekQueuedData((bdDataChannelBase *)(channel.m_ptr)->_padding_);
   if (this_00 != (bdDataChannelPacket *)0x0) {
     lVar6 = bdPlatformTiming::getPOSIXTimestamp();
     puVar7 = bdDataChannelBase::bdDataChannelPacket::getData(this_00);
@@ -645,33 +647,33 @@ bdDataChannelManagerStandardImpl::hasMessageOnChannel
        (uVar8 = bdDataChannelBase::bdDataChannelPacket::getNextRetryTime(this_00),
        (longlong)uVar8 <= lVar6)) {
       bdReference<bdDataChannelStandard>::~bdReference<bdDataChannelStandard>
-                ((bdReference<bdDataChannelStandard> *)param_1.m_ptr);
+                ((bdReference<bdDataChannelStandard> *)channel.m_ptr);
       return true;
     }
     puVar7 = bdDataChannelBase::bdDataChannelPacket::getData(this_00);
     if ((puVar7 == (uchar *)0x0) ||
        (uVar5 = bdDataChannelBase::bdDataChannelPacket::getSize(this_00), uVar5 == 0)) {
-      bdDataChannelStandard::getMsgName((bdDataChannelStandard *)(param_1.m_ptr)->_padding_);
+      bdDataChannelStandard::getMsgName((bdDataChannelStandard *)(channel.m_ptr)->_padding_);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdOutOfBand/bdDataChannelEventManagerImpl",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                    ,"bdDataChannelManagerStandardImpl::hasMessageOnChannel",0xe6,
                    "Invalid/null data found in the message queues, skipping this message. Message name is [%s]"
                   );
-      bdDataChannelBase::dequeData((bdDataChannelBase *)(param_1.m_ptr)->_padding_,true);
+      bdDataChannelBase::dequeData((bdDataChannelBase *)(channel.m_ptr)->_padding_,true);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((channel.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((channel.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(channel.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (channel.m_ptr)->_padding_ = 0;
     }
   }
   return false;
@@ -860,8 +862,8 @@ bdDataChannelManagerStandardImpl::internalUpdate(bdDataChannelManagerStandardImp
   uint uVar12;
   bdDataChannelPacket *pbVar13;
   long64 lVar14;
-  uchar *puVar15;
-  char *pcVar16;
+  uchar *buffer;
+  char *msgName;
   undefined1 auStackY_588 [32];
   bdReference<bdDataChannelStandard> bStack_538;
   undefined8 uStack_530;
@@ -1019,11 +1021,11 @@ LAB_143562747:
      (pbVar13 = bdDataChannelBase::peekQueuedData((bdDataChannelBase *)bStack_538.m_ptr),
      pbVar13 != (bdDataChannelPacket *)0x0)) {
     uVar12 = bdDataChannelBase::bdDataChannelPacket::getSize(pbVar13);
-    puVar15 = bdDataChannelBase::bdDataChannelPacket::getData(pbVar13);
-    pcVar16 = bdDataChannelStandard::getMsgName(this_00.m_ptr);
+    buffer = bdDataChannelBase::bdDataChannelPacket::getData(pbVar13);
+    msgName = bdDataChannelStandard::getMsgName(this_00.m_ptr);
     bdDataChannelUtilities::buildEndpointURLV2
               (acStack_428,(char *)&this->_padding_,(char *)&this->_padding_,this->_padding_,
-               this->m_titleId,this->m_userAcctType,pcVar16,
+               this->m_titleId,this->m_userAcctType,msgName,
                bdDataChannelUtilities::DEFAULT_MESSAGE_STREAM_NAME);
     cVar5 = (**(code **)(*(longlong *)this->_padding_ + 8))
                       ((longlong *)this->_padding_,3,acStack_428);
@@ -1038,7 +1040,7 @@ LAB_143562747:
          (cVar5 = (**(code **)(*(longlong *)this->_padding_ + 0x18))
                             ((longlong *)this->_padding_,"Content-Type","application/octet-stream"),
          cVar5 == '\0')) ||
-        (bVar6 = bdHTTP::setUploadData((bdHTTP *)this->_padding_,puVar15,uVar12), !bVar6)) ||
+        (bVar6 = bdHTTP::setUploadData((bdHTTP *)this->_padding_,buffer,uVar12), !bVar6)) ||
        ((bVar6 = bdHTTP::setDownloadBuffer((bdHTTP *)this->_padding_,(char *)&this->_padding_,0x400)
         , !bVar6 || (iVar8 = (**(code **)(*(longlong *)this->_padding_ + 0x50))(), iVar8 != 3)))) {
       bVar6 = false;
@@ -1098,8 +1100,8 @@ bdDataChannelManagerStandardImpl::internalUpdate_v2(bdDataChannelManagerStandard
   uint uVar12;
   bdDataChannelPacket *pbVar13;
   long64 lVar14;
-  uchar *puVar15;
-  char *pcVar16;
+  uchar *buffer;
+  char *msgName;
   undefined1 auStackY_588 [32];
   bdReference<bdDataChannelStandard> local_538;
   undefined8 local_530;
@@ -1257,11 +1259,11 @@ LAB_143562747:
      (pbVar13 = bdDataChannelBase::peekQueuedData((bdDataChannelBase *)local_538.m_ptr),
      pbVar13 != (bdDataChannelPacket *)0x0)) {
     uVar12 = bdDataChannelBase::bdDataChannelPacket::getSize(pbVar13);
-    puVar15 = bdDataChannelBase::bdDataChannelPacket::getData(pbVar13);
-    pcVar16 = bdDataChannelStandard::getMsgName(this_00.m_ptr);
+    buffer = bdDataChannelBase::bdDataChannelPacket::getData(pbVar13);
+    msgName = bdDataChannelStandard::getMsgName(this_00.m_ptr);
     bdDataChannelUtilities::buildEndpointURLV2
               (local_428,(char *)&this->_padding_,(char *)&this->_padding_,this->_padding_,
-               this->m_titleId,this->m_userAcctType,pcVar16,
+               this->m_titleId,this->m_userAcctType,msgName,
                bdDataChannelUtilities::DEFAULT_MESSAGE_STREAM_NAME);
     cVar5 = (**(code **)(*(longlong *)this->_padding_ + 8))((longlong *)this->_padding_,3,local_428)
     ;
@@ -1276,7 +1278,7 @@ LAB_143562747:
          (cVar5 = (**(code **)(*(longlong *)this->_padding_ + 0x18))
                             ((longlong *)this->_padding_,"Content-Type","application/octet-stream"),
          cVar5 == '\0')) ||
-        (bVar6 = bdHTTP::setUploadData((bdHTTP *)this->_padding_,puVar15,uVar12), !bVar6)) ||
+        (bVar6 = bdHTTP::setUploadData((bdHTTP *)this->_padding_,buffer,uVar12), !bVar6)) ||
        ((bVar6 = bdHTTP::setDownloadBuffer((bdHTTP *)this->_padding_,(char *)&this->_padding_,0x400)
         , !bVar6 || (iVar8 = (**(code **)(*(longlong *)this->_padding_ + 0x50))(), iVar8 != 3)))) {
       bVar6 = false;
@@ -1316,7 +1318,7 @@ LAB_143562747:
 void __thiscall
 bdArray<bdReference<bdDataChannelStandard>_>::pushBack
           (bdArray<bdReference<bdDataChannelStandard>_> *this,
-          bdReference<bdDataChannelStandard> *param_1)
+          bdReference<bdDataChannelStandard> *value)
 
 {
   longlong *plVar1;
@@ -1394,7 +1396,7 @@ bdArray<bdReference<bdDataChannelStandard>_>::pushBack
     pbVar5 = this->m_data;
   }
   if (pbVar5 + this->m_size != (bdReference<bdDataChannelStandard> *)0x0) {
-    pbVar3 = param_1->m_ptr;
+    pbVar3 = value->m_ptr;
     pbVar5[this->m_size].m_ptr = pbVar3;
     if (pbVar3 != (bdDataChannelStandard *)0x0) {
       LOCK();
@@ -1415,7 +1417,7 @@ bdArray<bdReference<bdDataChannelStandard>_>::pushBack
 
 bool __thiscall
 bdDataChannelManagerStandardImpl::sendData
-          (bdDataChannelManagerStandardImpl *this,char *param_1,uchar *param_2,uint param_3)
+          (bdDataChannelManagerStandardImpl *this,char *msgName,uchar *data,uint dataSize)
 
 {
   char cVar1;
@@ -1428,7 +1430,7 @@ bdDataChannelManagerStandardImpl::sendData
   local_38 = __security_cookie ^ (ulonglong)auStackY_488;
   bdDataChannelUtilities::buildEndpointURLV2
             (local_438,(char *)&this->_padding_,(char *)&this->_padding_,this->_padding_,
-             this->m_titleId,this->m_userAcctType,param_1,
+             this->m_titleId,this->m_userAcctType,msgName,
              bdDataChannelUtilities::DEFAULT_MESSAGE_STREAM_NAME);
   cVar1 = (**(code **)(*(longlong *)this->_padding_ + 8))((longlong *)this->_padding_,3,local_438);
   if (*(char *)((longlong)&this->_padding_ + 4) == '\0') {
@@ -1442,7 +1444,7 @@ bdDataChannelManagerStandardImpl::sendData
     cVar1 = (**(code **)(*(longlong *)this->_padding_ + 0x18))
                       ((longlong *)this->_padding_,"Content-Type","application/octet-stream");
     if (cVar1 != '\0') {
-      bVar2 = bdHTTP::setUploadData((bdHTTP *)this->_padding_,param_2,param_3);
+      bVar2 = bdHTTP::setUploadData((bdHTTP *)this->_padding_,data,dataSize);
       if (bVar2) {
         bVar2 = bdHTTP::setDownloadBuffer((bdHTTP *)this->_padding_,(char *)&this->_padding_,0x400);
         if (bVar2) {
@@ -1509,18 +1511,18 @@ bdDataChannelManagerStandardImpl::internalUpdate_v1(bdDataChannelManagerStandard
   bdReference<bdDataChannelStandard> *pbVar2;
   bdDataChannelStandard *pbVar3;
   code *pcVar4;
-  char *pcVar5;
-  bool bVar6;
-  char cVar7;
-  int iVar8;
-  undefined4 uVar9;
-  uint uVar10;
-  bdDataChannelState bVar11;
-  long64 lVar12;
-  longlong lVar13;
-  char *pcVar14;
-  bdDataChannelFailureCode bVar15;
-  bdReference<bdDataChannelStandard> *pbVar16;
+  char *streamName;
+  bool bVar5;
+  char cVar6;
+  int iVar7;
+  undefined4 uVar8;
+  uint uVar9;
+  bdDataChannelState bVar10;
+  long64 lVar11;
+  longlong lVar12;
+  char *msgName;
+  bdDataChannelFailureCode reason;
+  bdReference<bdDataChannelStandard> *other;
   undefined1 auStackY_588 [32];
   uint local_538 [2];
   uchar *local_530;
@@ -1529,26 +1531,26 @@ bdDataChannelManagerStandardImpl::internalUpdate_v1(bdDataChannelManagerStandard
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_588;
-  iVar8 = (**(code **)(*(longlong *)this->_padding_ + 0x58))();
-  uVar9 = (**(code **)(*(longlong *)this->_padding_ + 0x68))();
-  cVar7 = *(char *)((longlong)&this->_padding_ + 5);
-  *(undefined4 *)&this->_padding_ = uVar9;
-  if ((cVar7 != '\0') && (iVar8 == 6)) {
-    iVar8 = 5;
+  iVar7 = (**(code **)(*(longlong *)this->_padding_ + 0x58))();
+  uVar8 = (**(code **)(*(longlong *)this->_padding_ + 0x68))();
+  cVar6 = *(char *)((longlong)&this->_padding_ + 5);
+  *(undefined4 *)&this->_padding_ = uVar8;
+  if ((cVar6 != '\0') && (iVar7 == 6)) {
+    iVar7 = 5;
   }
-  if (iVar8 != 1) {
-    if (iVar8 == 3) {
+  if (iVar7 != 1) {
+    if (iVar7 == 3) {
       *(undefined4 *)&this->_padding_ = 2;
       return;
     }
-    if (iVar8 != 5) {
+    if (iVar7 != 5) {
       (**(code **)(*(longlong *)this->_padding_ + 0x70))();
       bdLogMessage(BD_LOG_INFO,"info/","bdOutOfBand/bdDataChannelEventManagerImpl",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                    ,"bdDataChannelManagerStandardImpl::internalUpdate_v1",0x23d,
                    "Failed to transfer. Error %d - internal error %d");
-      iVar8 = (int)this->_padding_;
-      if (iVar8 == 0x191) {
+      iVar7 = (int)this->_padding_;
+      if (iVar7 == 0x191) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdOutOfBand/bdDataChannelEventManagerImpl",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                      ,"bdDataChannelManagerStandardImpl::internalUpdate_v1",0x254,
@@ -1558,17 +1560,17 @@ bdDataChannelManagerStandardImpl::internalUpdate_v1(bdDataChannelManagerStandard
         if (pbVar3 != (bdDataChannelStandard *)0x0) {
           bdDataChannelBase::setState((bdDataChannelBase *)pbVar3,BD_DATACHANNEL_STATE_ERROR);
         }
-        bVar15 = BD_DATACHANNEL_FAILURE_AUTHENTICATION;
+        reason = BD_DATACHANNEL_FAILURE_AUTHENTICATION;
       }
       else {
-        if (iVar8 == 0x1ad) {
+        if (iVar7 == 0x1ad) {
           if ((this->m_activeDataChannel).m_ptr != (bdDataChannelStandard *)0x0) {
             memset(local_528,0,0xff);
             (**(code **)(*(longlong *)this->_padding_ + 0x20))
                       ((longlong *)this->_padding_,"Retry-After",local_528,0xff);
-            uVar10 = atoi(local_528);
-            if (uVar10 == 0) {
-              uVar10 = this->m_msgRetryDelayInSeconds;
+            uVar9 = atoi(local_528);
+            if (uVar9 == 0) {
+              uVar9 = this->m_msgRetryDelayInSeconds;
             }
             bdLogMessage(BD_LOG_INFO,"info/","bdOutOfBand/bdDataChannelEventManagerImpl",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
@@ -1579,22 +1581,22 @@ bdDataChannelManagerStandardImpl::internalUpdate_v1(bdDataChannelManagerStandard
                        BD_DATACHANNEL_STATE_THROTTLED);
             pbVar3 = (this->m_activeDataChannel).m_ptr;
             pcVar4 = *(code **)(pbVar3->_padding_ + 0x10);
-            lVar12 = bdPlatformTiming::getPOSIXTimestamp();
-            (*pcVar4)(pbVar3,lVar12 + (int)uVar10);
+            lVar11 = bdPlatformTiming::getPOSIXTimestamp();
+            (*pcVar4)(pbVar3,lVar11 + (int)uVar9);
           }
         }
         else {
           pbVar3 = (this->m_activeDataChannel).m_ptr;
           if (pbVar3 != (bdDataChannelStandard *)0x0) {
             bdDataChannelBase::setState((bdDataChannelBase *)pbVar3,BD_DATACHANNEL_STATE_ERROR);
-            bVar15 = BD_DATACHANNEL_FAILURE_HTTP_TRANSMIT;
+            reason = BD_DATACHANNEL_FAILURE_HTTP_TRANSMIT;
             goto LAB_1435621ad;
           }
         }
-        bVar15 = BD_DATACHANNEL_FAILURE_HTTP_TRANSMIT;
+        reason = BD_DATACHANNEL_FAILURE_HTTP_TRANSMIT;
       }
 LAB_1435621ad:
-      bdDataChannelManagerBase::setFailedOperation((bdDataChannelManagerBase *)this,bVar15);
+      bdDataChannelManagerBase::setFailedOperation((bdDataChannelManagerBase *)this,reason);
       pbVar3 = (this->m_activeDataChannel).m_ptr;
       if (pbVar3 != (bdDataChannelStandard *)0x0) {
         bdDataChannelBase::dequeData((bdDataChannelBase *)pbVar3,false);
@@ -1603,10 +1605,10 @@ LAB_1435621ad:
       if (pbVar3 != (bdDataChannelStandard *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
-        lVar13 = *plVar1;
+        lVar12 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar13 == 1) &&
+        if (((int)lVar12 == 1) &&
            (pbVar3 = (this->m_activeDataChannel).m_ptr, pbVar3 != (bdDataChannelStandard *)0x0)) {
           (**(code **)pbVar3->_padding_)(pbVar3,1);
         }
@@ -1627,45 +1629,45 @@ LAB_1435621ad:
   if (pbVar3 != (bdDataChannelStandard *)0x0) {
     LOCK();
     plVar1 = &pbVar3->_padding_;
-    lVar13 = *plVar1;
+    lVar12 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar13 == 1) &&
+    if (((int)lVar12 == 1) &&
        (pbVar3 = (this->m_activeDataChannel).m_ptr, pbVar3 != (bdDataChannelStandard *)0x0)) {
       (**(code **)pbVar3->_padding_)(pbVar3,1);
     }
   }
   (this->m_activeDataChannel).m_ptr = (bdDataChannelStandard *)0x0;
-  pbVar16 = (this->m_dataChannels).m_data;
+  other = (this->m_dataChannels).m_data;
   local_530 = (uchar *)0x0;
   local_538[0] = 0;
-  pbVar2 = pbVar16 + (this->m_dataChannels).m_size;
-  lVar12 = bdPlatformTiming::getPOSIXTimestamp();
+  pbVar2 = other + (this->m_dataChannels).m_size;
+  lVar11 = bdPlatformTiming::getPOSIXTimestamp();
   while( true ) {
-    if (pbVar16 == pbVar2) {
+    if (other == pbVar2) {
       return;
     }
-    bVar11 = bdDataChannelBase::getState((bdDataChannelBase *)pbVar16->m_ptr);
-    if ((bVar11 == BD_DATACHANNEL_STATE_THROTTLED) &&
-       (lVar13 = (**(code **)(pbVar16->m_ptr->_padding_ + 8))(), lVar13 < lVar12)) {
-      bdDataChannelBase::setState((bdDataChannelBase *)pbVar16->m_ptr,BD_DATACHANNEL_STATE_OK);
-      (**(code **)(pbVar16->m_ptr->_padding_ + 0x10))(pbVar16->m_ptr,0);
+    bVar10 = bdDataChannelBase::getState((bdDataChannelBase *)other->m_ptr);
+    if ((bVar10 == BD_DATACHANNEL_STATE_THROTTLED) &&
+       (lVar12 = (**(code **)(other->m_ptr->_padding_ + 8))(), lVar12 < lVar11)) {
+      bdDataChannelBase::setState((bdDataChannelBase *)other->m_ptr,BD_DATACHANNEL_STATE_OK);
+      (**(code **)(other->m_ptr->_padding_ + 0x10))(other->m_ptr,0);
     }
-    bVar11 = bdDataChannelBase::getState((bdDataChannelBase *)pbVar16->m_ptr);
-    if ((((bVar11 == BD_DATACHANNEL_STATE_OK) &&
-         (bVar6 = bdDataChannelBase::peekQueuedData
-                            ((bdDataChannelBase *)pbVar16->m_ptr,&local_530,local_538), bVar6)) &&
+    bVar10 = bdDataChannelBase::getState((bdDataChannelBase *)other->m_ptr);
+    if ((((bVar10 == BD_DATACHANNEL_STATE_OK) &&
+         (bVar5 = bdDataChannelBase::peekQueuedData
+                            ((bdDataChannelBase *)other->m_ptr,&local_530,local_538), bVar5)) &&
         (local_530 != (uchar *)0x0)) && (local_538[0] != 0)) break;
-    pbVar16 = pbVar16 + 1;
+    other = other + 1;
   }
   *(undefined1 *)((longlong)&this->_padding_ + 5) = 0;
-  pcVar5 = bdDataChannelUtilities::DEFAULT_MESSAGE_STREAM_NAME;
-  pcVar14 = bdDataChannelStandard::getMsgName(pbVar16->m_ptr);
+  streamName = bdDataChannelUtilities::DEFAULT_MESSAGE_STREAM_NAME;
+  msgName = bdDataChannelStandard::getMsgName(other->m_ptr);
   bdDataChannelUtilities::buildEndpointURLV2
             (local_428,(char *)&this->_padding_,(char *)&this->_padding_,this->_padding_,
-             this->m_titleId,this->m_userAcctType,pcVar14,pcVar5);
-  cVar7 = (**(code **)(*(longlong *)this->_padding_ + 8))((longlong *)this->_padding_,3,local_428);
-  if (cVar7 == '\0') {
+             this->m_titleId,this->m_userAcctType,msgName,streamName);
+  cVar6 = (**(code **)(*(longlong *)this->_padding_ + 8))((longlong *)this->_padding_,3,local_428);
+  if (cVar6 == '\0') {
     *(undefined4 *)&this->_padding_ = 3;
     return;
   }
@@ -1685,8 +1687,8 @@ LAB_1435621ad:
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
                ,"bdDataChannelManagerStandardImpl::internalUpdate_v1",0x224,
                "bdDataChannelManagerStandardImpl::sendData dataSize:%u, endpoint:%s");
-  iVar8 = (**(code **)(*(longlong *)this->_padding_ + 0x58))();
-  if (iVar8 == 6) {
+  iVar7 = (**(code **)(*(longlong *)this->_padding_ + 0x58))();
+  if (iVar7 == 6) {
     (**(code **)(*(longlong *)this->_padding_ + 0x70))();
     bdLogMessage(BD_LOG_ERROR,"err/","bdOutOfBand/bdDataChannelEventManagerImpl",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelmanagerstandard.cpp"
@@ -1697,8 +1699,8 @@ LAB_1435621ad:
     return;
   }
   *(undefined4 *)&this->_padding_ = 2;
-  bdDataChannelBase::setState((bdDataChannelBase *)pbVar16->m_ptr,BD_DATACHANNEL_STATE_INTRANSIT);
-  bdReference<bdDataChannelStandard>::operator=(&this->m_activeDataChannel,pbVar16);
+  bdDataChannelBase::setState((bdDataChannelBase *)other->m_ptr,BD_DATACHANNEL_STATE_INTRANSIT);
+  bdReference<bdDataChannelStandard>::operator=(&this->m_activeDataChannel,other);
   return;
 }
 

@@ -33,30 +33,30 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Scriptable_SaveLinkedScriptableInfo(ScriptableMyChangesSaveState *param_1)
+void __cdecl Scriptable_SaveLinkedScriptableInfo(ScriptableMyChangesSaveState *savedState)
 
 {
   uint uVar1;
   bool bVar2;
   ScriptableInstanceContext *pSVar3;
   ScriptableInstanceContext *pSVar4;
-  ScriptableSavedReservedInstance *pSVar5;
-  uint uVar6;
+  ScriptableSavedReservedInstance *dest;
+  uint uVar5;
   
-  if (param_1 == (ScriptableMyChangesSaveState *)0x0) {
+  if (savedState == (ScriptableMyChangesSaveState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_mychanges.cpp",
                        0x44,ASSERT_TYPE_ASSERT,"( savedState )","%s");
   }
-  uVar6 = 0;
-  param_1->svReservedCount = 0;
-  param_1->mapLinkCount = 0;
+  uVar5 = 0;
+  savedState->svReservedCount = 0;
+  savedState->mapLinkCount = 0;
   ScriptableCommon_AssertCountsInitialized();
   if (g_scriptableWorldCounts.runtimeInstanceCount != 0) {
     do {
-      bVar2 = ScriptableSv_GetInstanceInUse(uVar6);
+      bVar2 = ScriptableSv_GetInstanceInUse(uVar5);
       if (bVar2) {
-        if (0x7ff < param_1->svReservedCount) {
+        if (0x7ff < savedState->svReservedCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_mychanges.cpp"
                              ,0x4e,ASSERT_TYPE_ASSERT,
@@ -65,45 +65,45 @@ void __cdecl Scriptable_SaveLinkedScriptableInfo(ScriptableMyChangesSaveState *p
                              "savedState->svReservedCount doesn\'t index ARRAY_COUNT( savedState->svReserves )\n\t%i not in [0, %i)"
                             );
         }
-        pSVar5 = param_1->svReserves + param_1->svReservedCount;
-        pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar6);
+        dest = savedState->svReserves + savedState->svReservedCount;
+        pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar5);
         if (*(longlong *)pSVar3 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_mychanges.cpp"
                              ,0x30,ASSERT_TYPE_ASSERT,"( context.def != nullptr )","%s");
         }
-        pSVar5->scriptableIndex = uVar6;
-        pSVar4 = ScriptableSv_GetInstanceCommonContext(uVar6);
-        pSVar5->linkedObjectType = pSVar4->field_0x5f;
-        pSVar4 = ScriptableSv_GetInstanceCommonContext(uVar6);
-        pSVar5->linkedObjectIndex = *(uint *)&pSVar4->field_0x40;
-        (pSVar5->origin).v[0] = *(float *)&pSVar3->field_0x20;
-        (pSVar5->origin).v[1] = *(float *)&pSVar3->field_0x24;
-        (pSVar5->origin).v[2] = *(float *)&pSVar3->field_0x28;
-        (pSVar5->angles).v[0] = *(float *)&pSVar3->field_0x2c;
-        (pSVar5->angles).v[1] = *(float *)&pSVar3->field_0x30;
-        (pSVar5->angles).v[2] = *(float *)&pSVar3->field_0x34;
-        pSVar5->payload = *(ushort *)&pSVar3->field_0x5a;
-        pSVar5->extraPayload = *(ushort *)&pSVar3->field_0x5c;
-        Core_strcpy(pSVar5->defName,100,(char *)**(undefined8 **)pSVar3);
+        dest->scriptableIndex = uVar5;
+        pSVar4 = ScriptableSv_GetInstanceCommonContext(uVar5);
+        dest->linkedObjectType = pSVar4->field_0x5f;
+        pSVar4 = ScriptableSv_GetInstanceCommonContext(uVar5);
+        dest->linkedObjectIndex = *(uint *)&pSVar4->field_0x40;
+        (dest->origin).v[0] = *(float *)&pSVar3->field_0x20;
+        (dest->origin).v[1] = *(float *)&pSVar3->field_0x24;
+        (dest->origin).v[2] = *(float *)&pSVar3->field_0x28;
+        (dest->angles).v[0] = *(float *)&pSVar3->field_0x2c;
+        (dest->angles).v[1] = *(float *)&pSVar3->field_0x30;
+        (dest->angles).v[2] = *(float *)&pSVar3->field_0x34;
+        dest->payload = *(ushort *)&pSVar3->field_0x5a;
+        dest->extraPayload = *(ushort *)&pSVar3->field_0x5c;
+        Core_strcpy(dest->defName,100,(char *)**(undefined8 **)pSVar3);
         Com_Printf(0x1d,
                    "[mychanges] Saving reserved server scriptable instance: %u link: %d->%d def: %s\n"
                   );
-        param_1->svReservedCount = param_1->svReservedCount + 1;
+        savedState->svReservedCount = savedState->svReservedCount + 1;
       }
-      uVar6 = uVar6 + 1;
+      uVar5 = uVar5 + 1;
       ScriptableCommon_AssertCountsInitialized();
-    } while (uVar6 < g_scriptableWorldCounts.runtimeInstanceCount);
+    } while (uVar5 < g_scriptableWorldCounts.runtimeInstanceCount);
   }
   Com_Printf(0x1d,"[mychanges] Saved %u sv reserved scriptables.\n");
   ScriptableCommon_AssertCountsInitialized();
-  uVar6 = g_scriptableWorldCounts.runtimeInstanceCount;
+  uVar5 = g_scriptableWorldCounts.runtimeInstanceCount;
   ScriptableCommon_AssertCountsInitialized();
-  if (uVar6 < g_scriptableWorldCounts.serverInstanceCount) {
+  if (uVar5 < g_scriptableWorldCounts.serverInstanceCount) {
     do {
-      pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar6);
+      pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar5);
       if (pSVar3->field_0x5f == '\x01') {
-        if (0x7ff < param_1->mapLinkCount) {
+        if (0x7ff < savedState->mapLinkCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_mychanges.cpp"
                              ,99,ASSERT_TYPE_ASSERT,
@@ -112,17 +112,17 @@ void __cdecl Scriptable_SaveLinkedScriptableInfo(ScriptableMyChangesSaveState *p
                              "savedState->mapLinkCount doesn\'t index ARRAY_COUNT( savedState->mapLinkObjects )\n\t%i not in [0, %i)"
                             );
         }
-        uVar1 = param_1->mapLinkCount;
-        param_1->mapLinkObjects[uVar1].scriptableIndex = uVar6;
-        pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar6);
-        param_1->mapLinkObjects[uVar1].linkObjectIndex = *(uint *)&pSVar3->field_0x40;
+        uVar1 = savedState->mapLinkCount;
+        savedState->mapLinkObjects[uVar1].scriptableIndex = uVar5;
+        pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar5);
+        savedState->mapLinkObjects[uVar1].linkObjectIndex = *(uint *)&pSVar3->field_0x40;
         if (g_scriptableSv_instanceContexts == (ScriptableInstanceServerContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
                              ,0x51,ASSERT_TYPE_ASSERT,"( g_scriptableSv_instanceContexts )","%s");
         }
         ScriptableCommon_AssertCountsInitialized();
-        if (g_scriptableWorldCounts.serverInstanceCount <= uVar6) {
+        if (g_scriptableWorldCounts.serverInstanceCount <= uVar5) {
           ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -135,11 +135,11 @@ void __cdecl Scriptable_SaveLinkedScriptableInfo(ScriptableMyChangesSaveState *p
         Com_Printf(0x1d,
                    "[mychanges] Saving map-based entity scriptable instance: %u link: %u def: %s\n")
         ;
-        param_1->mapLinkCount = param_1->mapLinkCount + 1;
+        savedState->mapLinkCount = savedState->mapLinkCount + 1;
       }
-      uVar6 = uVar6 + 1;
+      uVar5 = uVar5 + 1;
       ScriptableCommon_AssertCountsInitialized();
-    } while (uVar6 < g_scriptableWorldCounts.serverInstanceCount);
+    } while (uVar5 < g_scriptableWorldCounts.serverInstanceCount);
   }
   Com_Printf(0x1d,"[mychanges] Saved %u map scriptables.\n");
   return;
@@ -176,16 +176,16 @@ void __cdecl Scriptable_ShutdownPhysics(void)
   bool bVar3;
   ScriptableInstanceContext *pSVar4;
   ScriptableInstanceContextSecure *pSVar5;
-  LocalClientNum_t LVar6;
-  ScriptableInstanceClientContext **ppSVar7;
-  uint uVar8;
+  LocalClientNum_t localClientNum;
+  ScriptableInstanceClientContext **ppSVar6;
+  uint scriptableIndex;
   
   ScriptableCommon_AssertCountsInitialized();
-  uVar8 = g_scriptableWorldCounts.runtimeInstanceCount;
+  scriptableIndex = g_scriptableWorldCounts.runtimeInstanceCount;
   ScriptableCommon_AssertCountsInitialized();
-  if (uVar8 < g_scriptableWorldCounts.serverInstanceCount) {
+  if (scriptableIndex < g_scriptableWorldCounts.serverInstanceCount) {
     do {
-      pSVar4 = ScriptableSv_GetInstanceCommonContext(uVar8);
+      pSVar4 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
       if (*(longlong *)pSVar4 != 0) {
         if (g_scriptableSv_instanceContexts == (ScriptableInstanceServerContext *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -194,7 +194,7 @@ void __cdecl Scriptable_ShutdownPhysics(void)
         }
         ScriptableCommon_AssertCountsInitialized();
         pSVar2 = g_scriptableSv_instanceContexts;
-        if (g_scriptableWorldCounts.serverInstanceCount <= uVar8) {
+        if (g_scriptableWorldCounts.serverInstanceCount <= scriptableIndex) {
           ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -204,21 +204,22 @@ void __cdecl Scriptable_ShutdownPhysics(void)
                              "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                             );
         }
-        *(undefined8 *)&g_scriptableSv_instanceContexts[uVar8].commonContext.field_0x50 = 0;
-        pSVar2[uVar8].commonContext.field_0x59 = 0;
-        bVar3 = ScriptableSv_GetInstanceHasEntity(uVar8);
+        *(undefined8 *)&g_scriptableSv_instanceContexts[scriptableIndex].commonContext.field_0x50 =
+             0;
+        pSVar2[scriptableIndex].commonContext.field_0x59 = 0;
+        bVar3 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
         if (bVar3) {
-          ScriptableSv_UpdateModel(uVar8,false,false);
+          ScriptableSv_UpdateModel(scriptableIndex,false,false);
         }
       }
       if (0 < cl_maxLocalClients) {
-        ppSVar7 = g_scriptableCl_instanceContexts;
-        LVar6 = LOCAL_CLIENT_0;
+        ppSVar6 = g_scriptableCl_instanceContexts;
+        localClientNum = LOCAL_CLIENT_0;
         do {
-          pSVar5 = ScriptableCl_GetInstanceCommonContext(LVar6,uVar8);
+          pSVar5 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
           if (pSVar5->def != (ScriptableDef *)0x0) {
             ScriptableCommon_AssertCountsInitialized();
-            if (g_scriptableWorldCounts.totalInstanceCount <= uVar8) {
+            if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
               ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
@@ -228,7 +229,7 @@ void __cdecl Scriptable_ShutdownPhysics(void)
                                  "scriptableId doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                                 );
             }
-            if (LOCAL_CLIENT_1 < LVar6) {
+            if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                                  ,0x72,ASSERT_TYPE_ASSERT,
@@ -237,24 +238,24 @@ void __cdecl Scriptable_ShutdownPhysics(void)
                                  "localClientNum doesn\'t index g_scriptableCl_instanceContexts\n\t%i not in [0, %i)"
                                 );
             }
-            if (*ppSVar7 == (ScriptableInstanceClientContext *)0x0) {
+            if (*ppSVar6 == (ScriptableInstanceClientContext *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_utility.h"
                                  ,0x73,ASSERT_TYPE_ASSERT,
                                  "(g_scriptableCl_instanceContexts[localClientNum])","%s");
             }
-            pSVar1 = *ppSVar7;
-            pSVar1[uVar8].commonContext.data.compositeModel = (XCompositeModelDef *)0x0;
-            pSVar1[uVar8].commonContext.dataType = SCRIPTABLE_DATA_TYPE_INVALID;
-            ScriptableCl_ClearModel(LVar6,uVar8);
+            pSVar1 = *ppSVar6;
+            pSVar1[scriptableIndex].commonContext.data.compositeModel = (XCompositeModelDef *)0x0;
+            pSVar1[scriptableIndex].commonContext.dataType = SCRIPTABLE_DATA_TYPE_INVALID;
+            ScriptableCl_ClearModel(localClientNum,scriptableIndex);
           }
-          LVar6 = LVar6 + LOCAL_CLIENT_1;
-          ppSVar7 = ppSVar7 + 1;
-        } while ((int)LVar6 < cl_maxLocalClients);
+          localClientNum = localClientNum + LOCAL_CLIENT_1;
+          ppSVar6 = ppSVar6 + 1;
+        } while ((int)localClientNum < cl_maxLocalClients);
       }
-      uVar8 = uVar8 + 1;
+      scriptableIndex = scriptableIndex + 1;
       ScriptableCommon_AssertCountsInitialized();
-    } while (uVar8 < g_scriptableWorldCounts.serverInstanceCount);
+    } while (scriptableIndex < g_scriptableWorldCounts.serverInstanceCount);
   }
   return;
 }
@@ -283,7 +284,7 @@ void __cdecl Scriptable_ShutdownPhysics(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Scriptable_MyChangesSave(ScriptableMyChangesSaveState *param_1)
+void __cdecl Scriptable_MyChangesSave(ScriptableMyChangesSaveState *savedState)
 
 {
   dvar_t *pdVar1;
@@ -297,7 +298,7 @@ void __cdecl Scriptable_MyChangesSave(ScriptableMyChangesSaveState *param_1)
      ((bVar2 = Com_IsAnyLocalServerRunning(), bVar2 && (bVar2 = ScriptableSv_IsInitialized(), bVar2)
       ))) {
     s_scriptable_pendingMyChanges = true;
-    Scriptable_SaveLinkedScriptableInfo(param_1);
+    Scriptable_SaveLinkedScriptableInfo(savedState);
   }
   return;
 }
@@ -333,7 +334,7 @@ void __cdecl Scriptable_MyChangesShutdown(void)
 {
   dvar_t *pdVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t localClientNum;
   
   pdVar1 = DVARBOOL_scriptable_debug_mychanges;
   if ((((cm.mapEnts != (MapEnts *)0x0) && (DVARBOOL_scriptable_debug_mychanges != (dvar_t *)0x0)) &&
@@ -348,12 +349,12 @@ void __cdecl Scriptable_MyChangesShutdown(void)
     }
     Scriptable_ShutdownPhysics();
     ScriptableSv_ShutdownMyChanges();
-    LVar3 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     if (0 < cl_maxLocalClients) {
       do {
-        ScriptableCl_Shutdown(LVar3);
-        LVar3 = LVar3 + LOCAL_CLIENT_1;
-      } while ((int)LVar3 < cl_maxLocalClients);
+        ScriptableCl_Shutdown(localClientNum);
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+      } while ((int)localClientNum < cl_maxLocalClients);
     }
   }
   return;
@@ -395,71 +396,71 @@ void __cdecl Scriptable_MyChangesShutdown(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scriptable_MyChangesRestoreState(ScriptableMyChangesSaveState *param_1)
+void __cdecl Scriptable_MyChangesRestoreState(ScriptableMyChangesSaveState *scriptableSaveState)
 
 {
   ScriptableLinkType SVar1;
   char *pcVar2;
   bool bVar3;
   char cVar4;
-  uint uVar5;
-  ScriptableReplicatedInstance *pSVar6;
-  ScriptablePartWorldState *pSVar7;
-  ScriptableReplicatedLimits *pSVar8;
-  ulonglong uVar9;
-  ScriptableSavedReservedInstance *pSVar10;
-  ulonglong uVar11;
-  ScriptableSavedReservedInstance *pSVar12;
-  longlong lVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  fixed_vector<ScriptableDef_*,1024,0> *pfVar16;
-  ScriptableDef *pSVar17;
+  uint instanceCount;
+  ScriptableReplicatedInstance *instances;
+  ScriptablePartWorldState *partWorldState;
+  ScriptableReplicatedLimits *limits;
+  ulonglong uVar5;
+  ScriptableSavedReservedInstance *pSVar6;
+  ulonglong uVar7;
+  ScriptableSavedReservedInstance *defName;
+  longlong lVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  fixed_vector<ScriptableDef_*,1024,0> *pfVar11;
+  ScriptableDef *scriptableDef;
   uint local_res10;
   
-  uVar15 = 0;
-  if (param_1 == (ScriptableMyChangesSaveState *)0x0) {
+  uVar10 = 0;
+  if (scriptableSaveState == (ScriptableMyChangesSaveState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_mychanges.cpp",
                        0xe4,ASSERT_TYPE_ASSERT,"( scriptableSaveState )","%s");
   }
   Com_Printf(0x1d,"[mychanges] Restoring %u reserved scriptables.\n");
   local_res10 = 0;
-  uVar9 = uVar15;
-  if (param_1->svReservedCount != 0) {
+  uVar5 = uVar10;
+  if (scriptableSaveState->svReservedCount != 0) {
     do {
-      pSVar12 = param_1->svReserves + uVar9;
-      for (pfVar16 = &g_scriptableDefVector;
+      defName = scriptableSaveState->svReserves + uVar5;
+      for (pfVar11 = &g_scriptableDefVector;
           (fixed_vector<ScriptableDef_*,1024,0> *)
-          (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) != pfVar16;
-          pfVar16 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar16->field_0x8) {
-        pSVar17 = *(ScriptableDef **)pfVar16;
-        if (pSVar17->name == (char *)0x0) {
+          (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) != pfVar11;
+          pfVar11 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar11->field_0x8) {
+        scriptableDef = *(ScriptableDef **)pfVar11;
+        if (scriptableDef->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (pSVar12 == (ScriptableSavedReservedInstance *)0x0) {
+        if (defName == (ScriptableSavedReservedInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pSVar10 = pSVar12;
-        lVar13 = 0x7fffffff;
+        pSVar6 = defName;
+        lVar8 = 0x7fffffff;
         while( true ) {
-          cVar4 = *(char *)((longlong)pSVar10 + ((longlong)pSVar17->name - (longlong)pSVar12));
-          pcVar2 = pSVar10->defName;
-          pSVar10 = (ScriptableSavedReservedInstance *)(pSVar10->defName + 1);
-          if (lVar13 == 0) goto LAB_141452ab9;
+          cVar4 = *(char *)((longlong)pSVar6 + ((longlong)scriptableDef->name - (longlong)defName));
+          pcVar2 = pSVar6->defName;
+          pSVar6 = (ScriptableSavedReservedInstance *)(pSVar6->defName + 1);
+          if (lVar8 == 0) goto LAB_141452ab9;
           if (cVar4 != *pcVar2) break;
-          lVar13 = lVar13 + -1;
+          lVar8 = lVar8 + -1;
           if (cVar4 == '\0') goto LAB_141452ab9;
         }
       }
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144040da0);
-      pSVar17 = (ScriptableDef *)0x0;
+      scriptableDef = (ScriptableDef *)0x0;
 LAB_141452ab9:
-      if (SCRIPTABLE_LINK_CLIENTMODEL < pSVar12->linkedObjectType) {
+      if (SCRIPTABLE_LINK_CLIENTMODEL < defName->linkedObjectType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_mychanges.cpp"
                            ,0xed,ASSERT_TYPE_ASSERT,
@@ -470,12 +471,12 @@ LAB_141452ab9:
       }
       Com_Printf(0x1d,
                  "[mychanges] Restoring reserved scriptable instance: %u link: %d->%d def: %s\n");
-      SVar1 = pSVar12->linkedObjectType;
+      SVar1 = defName->linkedObjectType;
       if (SVar1 == SCRIPTABLE_LINK_NONE) {
 LAB_141452c1d:
         ScriptableSv_MyChangesRestoreStandaloneInstance
-                  (pSVar12->scriptableIndex,pSVar12->defName,&pSVar12->origin,&pSVar12->angles,
-                   pSVar12->payload,pSVar12->extraPayload);
+                  (defName->scriptableIndex,defName->defName,&defName->origin,&defName->angles,
+                   defName->payload,defName->extraPayload);
       }
       else {
         if (SVar1 != SCRIPTABLE_LINK_ENTITY) {
@@ -486,7 +487,7 @@ LAB_141452c1d:
           }
           goto LAB_141452c1d;
         }
-        if (0x7ff < pSVar12->linkedObjectIndex) {
+        if (0x7ff < defName->linkedObjectIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -498,22 +499,23 @@ LAB_141452c1d:
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
         ScriptableSv_LinkReservedScriptableEntity
-                  (g_entities + (int)pSVar12->linkedObjectIndex,pSVar17,pSVar12->scriptableIndex);
+                  (g_entities + (int)defName->linkedObjectIndex,scriptableDef,
+                   defName->scriptableIndex);
       }
       local_res10 = local_res10 + 1;
-      uVar9 = (ulonglong)local_res10;
-    } while (local_res10 < param_1->svReservedCount);
+      uVar5 = (ulonglong)local_res10;
+    } while (local_res10 < scriptableSaveState->svReservedCount);
   }
-  pSVar6 = ScriptableSv_GetReplicatedInstances();
-  uVar5 = ScriptableSv_GetReplicatedInstanceLimit();
-  pSVar7 = ScriptableSv_GetPartWorldState();
+  instances = ScriptableSv_GetReplicatedInstances();
+  instanceCount = ScriptableSv_GetReplicatedInstanceLimit();
+  partWorldState = ScriptableSv_GetPartWorldState();
   bVar3 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-  uVar9 = uVar15;
+  uVar5 = uVar10;
   if (bVar3) {
-    pSVar8 = ScriptableSv_GetReplicatedLimits();
-    ScriptableMsgWrite_UpdateClientBuffersMyChanges(pSVar6,uVar5,pSVar7,pSVar8);
-    uVar11 = uVar15;
-    uVar9 = 0;
+    limits = ScriptableSv_GetReplicatedLimits();
+    ScriptableMsgWrite_UpdateClientBuffersMyChanges(instances,instanceCount,partWorldState,limits);
+    uVar7 = uVar10;
+    uVar5 = 0;
     if (0 < (int)SvClient::ms_clientCount) {
       do {
         if (SvClient::ms_allocatedType == NONE) {
@@ -521,29 +523,30 @@ LAB_141452c1d:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_client.h",99,
                              ASSERT_TYPE_ASSERT,"( ms_allocatedType != GameModeType::NONE )","%s");
         }
-        uVar14 = (uint)uVar11;
-        if (SvClient::ms_clientCount <= uVar14) {
+        uVar9 = (uint)uVar7;
+        if (SvClient::ms_clientCount <= uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_client.h",100,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( clientNum ) < (unsigned)( ms_clientCount )",
                              "clientNum doesn\'t index ms_clientCount\n\t%i not in [0, %i)");
         }
-        cVar4 = (**(code **)(SvClient::ms_clients[uVar11]->_padding_ + 0x20))();
+        cVar4 = (**(code **)(SvClient::ms_clients[uVar7]->_padding_ + 0x20))();
         if (cVar4 != '\0') {
-          uVar9 = ScriptableMsgWrite_GetChangeWriteIndex(uVar14);
+          uVar5 = ScriptableMsgWrite_GetChangeWriteIndex(uVar9);
           break;
         }
-        uVar11 = (ulonglong)(uVar14 + 1);
-      } while ((int)(uVar14 + 1) < (int)SvClient::ms_clientCount);
+        uVar7 = (ulonglong)(uVar9 + 1);
+      } while ((int)(uVar9 + 1) < (int)SvClient::ms_clientCount);
     }
   }
   if (0 < cl_maxLocalClients) {
     do {
-      ScriptableCL_SetWorldStateMyChanges((LocalClientNum_t)uVar15,pSVar6,uVar5,pSVar7,uVar9);
-      uVar14 = (LocalClientNum_t)uVar15 + LOCAL_CLIENT_1;
-      uVar15 = (ulonglong)uVar14;
-    } while ((int)uVar14 < cl_maxLocalClients);
+      ScriptableCL_SetWorldStateMyChanges
+                ((LocalClientNum_t)uVar10,instances,instanceCount,partWorldState,uVar5);
+      uVar9 = (LocalClientNum_t)uVar10 + LOCAL_CLIENT_1;
+      uVar10 = (ulonglong)uVar9;
+    } while ((int)uVar9 < cl_maxLocalClients);
   }
   return;
 }
@@ -566,8 +569,8 @@ void __cdecl Scriptable_MyChangesStartInit(void)
   longlong lVar2;
   GStatic *pGVar3;
   bool bVar4;
-  LocalClientNum_t LVar5;
-  ulonglong uVar6;
+  LocalClientNum_t localClientNum;
+  ulonglong uVar5;
   
   bVar4 = Com_IsAnyLocalServerRunning();
   pGVar3 = GStatic::ms_gameStatics;
@@ -586,30 +589,30 @@ void __cdecl Scriptable_MyChangesStartInit(void)
                          "%s\n\tTrying to set the active bgs to the server game static but the server game static has not been allocated"
                         );
     }
-    uVar6 = (ulonglong)_tls_index;
-    if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x110) != 0)
+    uVar5 = (ulonglong)_tls_index;
+    if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x110) != 0)
     {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x69,
                          ASSERT_TYPE_ASSERT,"( ( ms_activeBgs == 0 ) )",
                          "%s\n\t( ms_activeBgs ) = %p");
     }
-    lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8);
+    lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8);
     uVar1 = *(undefined4 *)(lVar2 + 0x41c);
     *(undefined4 *)(lVar2 + 0x41c) = 0xffffedff;
     *(GStatic **)(lVar2 + 0x110) = pGVar3;
     ScriptableBg_InitNetConstStringDefs(true);
     bVar4 = Com_FrontEndScene_IsActive();
     ScriptableSv_InitMyChanges(bVar4);
-    LVar5 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     if (0 < cl_maxLocalClients) {
       do {
-        ScriptableCl_InitMyChanges(LVar5);
-        LVar5 = LVar5 + LOCAL_CLIENT_1;
-      } while ((int)LVar5 < cl_maxLocalClients);
+        ScriptableCl_InitMyChanges(localClientNum);
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+      } while ((int)localClientNum < cl_maxLocalClients);
     }
     bVar4 = GStatic::ms_allocatedType == NONE;
-    *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x41c) = uVar1;
+    *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x41c) = uVar1;
     if (bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x71,
@@ -624,14 +627,14 @@ void __cdecl Scriptable_MyChangesStartInit(void)
                          "%s\n\tTrying to clear the active bgs from the server game static but the server game static has not been allocated"
                         );
     }
-    if (*(GStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x110) !=
+    if (*(GStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x110) !=
         GStatic::ms_gameStatics) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x73,
                          ASSERT_TYPE_ASSERT,"( ( ms_activeBgs == ms_gameStatics ) )",
                          "%s\n\t( ms_activeBgs ) = %p");
     }
-    *(undefined8 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x110) = 0;
+    *(undefined8 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x110) = 0;
   }
   return;
 }
@@ -639,10 +642,10 @@ void __cdecl Scriptable_MyChangesStartInit(void)
 
 // 141452890  Core_strcpy<100>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<100>(char (*param_1) [100],char *param_2)
+void __cdecl Core_strcpy<100>(char (*dest) [100],char *src)
 
 {
-  Core_strcpy(*param_1,100,param_2);
+  Core_strcpy(*dest,100,src);
   return;
 }
 
@@ -650,15 +653,15 @@ void __cdecl Core_strcpy<100>(char (*param_1) [100],char *param_2)
 // 1414528A0  Scriptable_MyChangesFinishInitAndLoad  (scriptable/scriptable_mychanges.cpp:324)
 // global s_scriptable_pendingMyChanges 14d2d7880 HighGlobal bool (1)
 
-void __cdecl Scriptable_MyChangesFinishInitAndLoad(ScriptableMyChangesSaveState *param_1)
+void __cdecl Scriptable_MyChangesFinishInitAndLoad(ScriptableMyChangesSaveState *savedState)
 
 {
   bool bVar1;
   
   bVar1 = Com_IsAnyLocalServerRunning();
   if ((bVar1) && (s_scriptable_pendingMyChanges != false)) {
-    ScriptableSv_InitServerInstancesMyChanges(param_1);
-    Scriptable_MyChangesRestoreState(param_1);
+    ScriptableSv_InitServerInstancesMyChanges(savedState);
+    Scriptable_MyChangesRestoreState(savedState);
     return;
   }
   return;

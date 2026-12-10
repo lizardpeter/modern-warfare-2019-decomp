@@ -17,7 +17,7 @@ void __cdecl `dynamic_initializer_for_'hkScalarF_FloatImpl::s_instance__(void)
 
 hkResult __thiscall
 hkScalarF_FloatImpl::setValue
-          (hkScalarF_FloatImpl *this,void *param_1,FloatType *param_2,FloatValue param_3)
+          (hkScalarF_FloatImpl *this,void *addr,FloatType *__formal,FloatValue val)
 
 {
   FloatType FVar1;
@@ -28,9 +28,9 @@ hkScalarF_FloatImpl::setValue
   auVar2._0_8_ = in_stack_00000028;
   auVar2 = vcvtpd2ps_avx(auVar2);
   FVar1 = (FloatType)vshufps_avx(auVar2,auVar2,0);
-  *param_2 = FVar1;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *__formal = FVar1;
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 
@@ -38,16 +38,16 @@ hkScalarF_FloatImpl::setValue
 
 hkResult __thiscall
 hkScalarF_FloatImpl::getValue
-          (hkScalarF_FloatImpl *this,void *param_1,FloatType *param_2,FloatValue *param_3)
+          (hkScalarF_FloatImpl *this,void *addr,FloatType *__formal,FloatValue *val)
 
 {
   float fVar1;
   double *in_stack_00000028;
   
-  fVar1 = *(float *)param_2;
-  *(undefined4 *)param_1 = 0;
+  fVar1 = *(float *)__formal;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = (double)fVar1;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 

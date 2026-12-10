@@ -28,7 +28,7 @@
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 GfxVertex * __cdecl
-RB_InitOcclusionQueryBatch(GfxCmdBufContext *param_1,GfxColor param_2,bool param_3)
+RB_InitOcclusionQueryBatch(GfxCmdBufContext *gfxContext,GfxColor color,bool setTechnique)
 
 {
   ushort uVar1;
@@ -36,17 +36,17 @@ RB_InitOcclusionQueryBatch(GfxCmdBufContext *param_1,GfxColor param_2,bool param
   GfxVertex *pGVar3;
   GfxCmdBufContext local_18;
   
-  if (param_3) {
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
+  if (setTechnique) {
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
     RB_SetIdentity(&local_18);
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
     RB_SetTessTechnique(&local_18,rgp.occlusionQueryMaterial,TECHNIQUE_DEFAULT,
                         GFX_PRIM_STATS_COUNT_GEO);
   }
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   pmVar2 = R_GetTess(&local_18);
   if (pmVar2->vertexCount != 0) {
                     /* WARNING: Subroutine does not return */
@@ -68,18 +68,18 @@ RB_InitOcclusionQueryBatch(GfxCmdBufContext *param_1,GfxColor param_2,bool param
   pGVar3 = pmVar2->verts + uVar1;
   (pGVar3->normal).packed = 0x3ffe7f7f;
   pGVar3->texCoord = (vec2_t)0x0;
-  pGVar3->color = param_2;
+  pGVar3->color = color;
   pGVar3[1].normal.packed = 0x3ffe7f7f;
   pGVar3[1].texCoord = (vec2_t)0x3f800000;
-  pGVar3[1].color = param_2;
+  pGVar3[1].color = color;
   pGVar3[2].normal.packed = 0x3ffe7f7f;
   pGVar3[2].texCoord.v[0] = 1.0;
   pGVar3[2].texCoord.v[1] = 1.0;
-  pGVar3[2].color = param_2;
+  pGVar3[2].color = color;
   pGVar3[3].normal.packed = 0x3ffe7f7f;
   pGVar3[3].texCoord.v[0] = 0.0;
   pGVar3[3].texCoord.v[1] = 1.0;
-  pGVar3[3].color = param_2;
+  pGVar3[3].color = color;
   pmVar2->vertexCount = pmVar2->vertexCount + 4;
   pmVar2->indexCount = pmVar2->indexCount + 6;
   return pGVar3;
@@ -118,9 +118,10 @@ RB_InitOcclusionQueryBatch(GfxCmdBufContext *param_1,GfxColor param_2,bool param
 
 void __cdecl
 RB_TessRectBillboard
-          (GfxCmdBufContext *param_1,vec3_t *param_2,bool param_3,bool param_4,float param_5,
-          float param_6,GfxColor param_7,float param_8,GfxViewport *param_9,bool param_10,
-          uint *param_11,bool *param_12)
+          (GfxCmdBufContext *gfxContext,vec3_t *inPos,bool isWorldPos,bool isWorldWidthHeight,
+          float widthInPixels,float heightInPixels,GfxColor color,float depthBias,
+          GfxViewport *viewport,bool setTechnique,uint *outSamplesCovered,
+          bool *outAnyPortionOffscreen)
 
 {
   GfxCmdBufSourceState *pGVar1;
@@ -146,33 +147,33 @@ RB_TessRectBillboard
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_108;
-  *param_11 = 0;
-  pGVar1 = param_1->source;
-  fVar6 = param_2->v[0];
-  if (param_3) {
+  *outSamplesCovered = 0;
+  pGVar1 = gfxContext->source;
+  fVar6 = inPos->v[0];
+  if (isWorldPos) {
     if ((((longlong)(fVar6 * 4096.0) + 0x80000000U < 0x100000000) &&
-        ((longlong)(param_2->v[1] * 4096.0) + 0x80000000U < 0x100000000)) &&
-       ((longlong)(param_2->v[2] * 4096.0) + 0x80000000U < 0x100000000)) {
-      fVar7 = (float)((int)(param_2->v[1] * 4096.0) -
+        ((longlong)(inPos->v[1] * 4096.0) + 0x80000000U < 0x100000000)) &&
+       ((longlong)(inPos->v[2] * 4096.0) + 0x80000000U < 0x100000000)) {
+      fVar7 = (float)((int)(inPos->v[1] * 4096.0) -
                      (int)((pGVar1->viewParms3D).camera.origin.v[1] * 4096.0)) * 0.00024414062;
       fVar6 = (float)((int)(fVar6 * 4096.0) -
                      (int)((pGVar1->viewParms3D).camera.origin.v[0] * 4096.0)) * 0.00024414062;
-      fVar9 = (float)((int)(param_2->v[2] * 4096.0) -
+      fVar9 = (float)((int)(inPos->v[2] * 4096.0) -
                      (int)((pGVar1->viewParms3D).camera.origin.v[2] * 4096.0)) * 0.00024414062;
     }
     else {
       R_WarnOncePerFrame(R_WARN_PRECISE_COORD_OUTSIDE_INTEGER_RANGE);
-      fVar6 = param_2->v[0] - (pGVar1->viewParms3D).camera.origin.v[0];
-      fVar9 = param_2->v[2] - (pGVar1->viewParms3D).camera.origin.v[2];
-      fVar7 = param_2->v[1] - (pGVar1->viewParms3D).camera.origin.v[1];
+      fVar6 = inPos->v[0] - (pGVar1->viewParms3D).camera.origin.v[0];
+      fVar9 = inPos->v[2] - (pGVar1->viewParms3D).camera.origin.v[2];
+      fVar7 = inPos->v[1] - (pGVar1->viewParms3D).camera.origin.v[1];
     }
-    fVar6 = fVar6 + param_8 * *(float *)&(pGVar1->viewParms3D).camera.axis;
-    fVar9 = fVar9 + param_8 * *(float *)((longlong)&(pGVar1->viewParms3D).camera.axis + 8);
-    fVar7 = fVar7 + param_8 * *(float *)((longlong)&(pGVar1->viewParms3D).camera.axis + 4);
+    fVar6 = fVar6 + depthBias * *(float *)&(pGVar1->viewParms3D).camera.axis;
+    fVar9 = fVar9 + depthBias * *(float *)((longlong)&(pGVar1->viewParms3D).camera.axis + 8);
+    fVar7 = fVar7 + depthBias * *(float *)((longlong)&(pGVar1->viewParms3D).camera.axis + 4);
   }
   else {
-    fVar7 = param_2->v[1];
-    fVar9 = param_2->v[2];
+    fVar7 = inPos->v[1];
+    fVar9 = inPos->v[2];
   }
   if (rgp.world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -191,7 +192,7 @@ RB_TessRectBillboard
   local_ac = fVar6 * *(float *)((longlong)&(pGVar1->viewParms3D).viewProjectionMatrix.m + 0xc) +
              fVar7 * *(float *)((longlong)&(pGVar1->viewParms3D).viewProjectionMatrix.m + 0x1c) +
              fVar9 * *(float *)((longlong)&(pGVar1->viewParms3D).viewProjectionMatrix.m + 0x2c);
-  if (param_3) {
+  if (isWorldPos) {
     local_b8 = local_b8 + *(float *)((longlong)&(pGVar1->viewParms3D).viewProjectionMatrix.m + 0x30)
     ;
     local_b4 = local_b4 + *(float *)((longlong)&(pGVar1->viewParms3D).viewProjectionMatrix.m + 0x34)
@@ -207,11 +208,12 @@ RB_TessRectBillboard
   if (local_b0 * fVar9 < 0.0) {
     return;
   }
-  if (param_4) {
-    fVar11 = param_5 * *(float *)&(param_1->source->viewParms3D).projectionMatrix.m * 0.5;
+  if (isWorldWidthHeight) {
+    fVar11 = widthInPixels * *(float *)&(gfxContext->source->viewParms3D).projectionMatrix.m * 0.5;
     fVar8 = fVar11 * fVar9;
-    fVar10 = param_6 * *(float *)((longlong)&(param_1->source->viewParms3D).projectionMatrix.m +
-                                 0x14) * 0.5;
+    fVar10 = heightInPixels *
+             *(float *)((longlong)&(gfxContext->source->viewParms3D).projectionMatrix.m + 0x14) *
+             0.5;
     fVar9 = fVar10 * fVar9;
     if (((((0.0 <= fVar8) && (0.0 <= fVar9)) && (fVar2 = fVar6 + fVar8, -1.0 <= fVar2)) &&
         ((fVar6 = fVar6 - fVar8, fVar6 <= 1.0 && (fVar8 = fVar7 + fVar9, -1.0 <= fVar8)))) &&
@@ -222,9 +224,9 @@ RB_TessRectBillboard
       else {
         bVar4 = false;
       }
-      *param_12 = bVar4;
-      fVar9 = (float)param_9->width * 0.5;
-      fVar3 = (float)param_9->height * 0.5;
+      *outAnyPortionOffscreen = bVar4;
+      fVar9 = (float)viewport->width * 0.5;
+      fVar3 = (float)viewport->height * 0.5;
       auVar14 = ZEXT464((uint)(fVar3 - fVar3 * fVar7));
       auVar13 = ZEXT464((uint)(fVar3 - fVar3 * fVar8));
       auVar12 = ZEXT464((uint)((fVar2 + 1.0) * fVar9));
@@ -234,13 +236,13 @@ RB_TessRectBillboard
       fVar8 = (float)roundf(auVar13._0_8_);
       fVar6 = (fVar9 - fVar8) * (fVar7 - fVar6);
 LAB_142403f92:
-      *param_11 = (uint)(longlong)fVar6;
+      *outSamplesCovered = (uint)(longlong)fVar6;
       if ((uint)(longlong)fVar6 == 0) {
         return;
       }
-      local_c8.source = param_1->source;
-      local_c8.state = param_1->state;
-      pGVar5 = RB_InitOcclusionQueryBatch(&local_c8,param_7,param_10);
+      local_c8.source = gfxContext->source;
+      local_c8.state = gfxContext->state;
+      pGVar5 = RB_InitOcclusionQueryBatch(&local_c8,color,setTechnique);
       (pGVar5->xyzw).v[0] = local_b8;
       (pGVar5->xyzw).v[1] = local_b4;
       (pGVar5->xyzw).v[2] = local_b0;
@@ -269,8 +271,8 @@ LAB_142403f92:
     }
   }
   else {
-    fVar11 = param_5 / (float)param_9->width;
-    fVar10 = param_6 / (float)param_9->height;
+    fVar11 = widthInPixels / (float)viewport->width;
+    fVar10 = heightInPixels / (float)viewport->height;
     if (((-1.0 <= fVar6 + fVar11) && (fVar6 - fVar11 <= 1.0)) &&
        ((-1.0 <= fVar7 + fVar10 && (fVar7 - fVar10 <= 1.0)))) {
       if (((1.0 <= fVar6 + fVar11) || (fVar6 - fVar11 <= -1.0)) ||
@@ -280,14 +282,14 @@ LAB_142403f92:
       else {
         bVar4 = false;
       }
-      *param_12 = bVar4;
+      *outAnyPortionOffscreen = bVar4;
       fVar10 = local_ac * fVar10;
-      fVar6 = param_5 * param_6;
+      fVar6 = widthInPixels * heightInPixels;
       fVar11 = local_ac * fVar11;
       goto LAB_142403f92;
     }
   }
-  *param_12 = true;
+  *outAnyPortionOffscreen = true;
   return;
 }
 
@@ -321,7 +323,8 @@ LAB_142403f92:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-RB_GetSampleRectRelativeArea(GfxCmdBufSourceState *param_1,vec3_t *param_2,int param_3,int param_4)
+RB_GetSampleRectRelativeArea
+          (GfxCmdBufSourceState *gfxSource,vec3_t *position,int widthInPixels,int heightInPixels)
 
 {
   float fVar1;
@@ -342,25 +345,25 @@ RB_GetSampleRectRelativeArea(GfxCmdBufSourceState *param_1,vec3_t *param_2,int p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  fVar1 = param_2->v[1];
-  fVar2 = param_2->v[0];
-  fVar3 = param_2->v[2];
-  fVar4 = fVar2 * *(float *)((longlong)&(param_1->viewParms3D).viewProjectionMatrix.m + 0xc) +
-          fVar1 * *(float *)((longlong)&(param_1->viewParms3D).viewProjectionMatrix.m + 0x1c) +
-          fVar3 * *(float *)((longlong)&(param_1->viewParms3D).viewProjectionMatrix.m + 0x2c);
+  fVar1 = position->v[1];
+  fVar2 = position->v[0];
+  fVar3 = position->v[2];
+  fVar4 = fVar2 * *(float *)((longlong)&(gfxSource->viewParms3D).viewProjectionMatrix.m + 0xc) +
+          fVar1 * *(float *)((longlong)&(gfxSource->viewParms3D).viewProjectionMatrix.m + 0x1c) +
+          fVar3 * *(float *)((longlong)&(gfxSource->viewParms3D).viewProjectionMatrix.m + 0x2c);
   if (0.0 < fVar4) {
     auVar5 = vcvtdq2ps_avx(ZEXT416(vidConfig.displayWidth));
     auVar12._0_12_ = ZEXT812(0);
     auVar12._12_4_ = 0;
-    auVar6 = vcvtdq2ps_avx(ZEXT416((uint)param_3));
+    auVar6 = vcvtdq2ps_avx(ZEXT416((uint)widthInPixels));
     auVar5 = vroundss_avx(auVar12,ZEXT416((uint)((((fVar1 * *(float *)((longlong)
-                                                                       &(param_1->viewParms3D).
+                                                                       &(gfxSource->viewParms3D).
                                                                         viewProjectionMatrix.m +
                                                                       0x10) +
-                                                    fVar2 * *(float *)&(param_1->viewParms3D).
+                                                    fVar2 * *(float *)&(gfxSource->viewParms3D).
                                                                        viewProjectionMatrix.m +
                                                    fVar3 * *(float *)((longlong)
-                                                                      &(param_1->viewParms3D).
+                                                                      &(gfxSource->viewParms3D).
                                                                        viewProjectionMatrix.m + 0x20
                                                                      )) / fVar4 + 1.0) *
                                                   auVar5._0_4_ - auVar6._0_4_) * 0.5 + 0.5)),1);
@@ -371,19 +374,19 @@ RB_GetSampleRectRelativeArea(GfxCmdBufSourceState *param_1,vec3_t *param_2,int p
       iVar10 = iVar11;
     }
     uVar7 = vidConfig.displayWidth;
-    if (iVar11 + param_3 <= (int)vidConfig.displayWidth) {
-      uVar7 = iVar11 + param_3;
+    if (iVar11 + widthInPixels <= (int)vidConfig.displayWidth) {
+      uVar7 = iVar11 + widthInPixels;
     }
-    auVar6 = vcvtdq2ps_avx(ZEXT416((uint)param_4));
+    auVar6 = vcvtdq2ps_avx(ZEXT416((uint)heightInPixels));
     auVar5 = vroundss_avx(auVar12,ZEXT416((uint)((((fVar2 * *(float *)((longlong)
-                                                                       &(param_1->viewParms3D).
+                                                                       &(gfxSource->viewParms3D).
                                                                         viewProjectionMatrix.m + 4)
                                                     + fVar1 * *(float *)((longlong)
-                                                                         &(param_1->viewParms3D).
+                                                                         &(gfxSource->viewParms3D).
                                                                           viewProjectionMatrix.m +
                                                                         0x14) +
                                                    fVar3 * *(float *)((longlong)
-                                                                      &(param_1->viewParms3D).
+                                                                      &(gfxSource->viewParms3D).
                                                                        viewProjectionMatrix.m + 0x24
                                                                      )) / fVar4 + 1.0) *
                                                   auVar5._0_4_ - auVar6._0_4_) * 0.5 + 0.5)),1);
@@ -393,11 +396,12 @@ RB_GetSampleRectRelativeArea(GfxCmdBufSourceState *param_1,vec3_t *param_2,int p
       iVar11 = iVar9;
     }
     uVar8 = vidConfig.displayHeight;
-    if (iVar9 + param_4 <= (int)vidConfig.displayHeight) {
-      uVar8 = iVar9 + param_4;
+    if (iVar9 + heightInPixels <= (int)vidConfig.displayHeight) {
+      uVar8 = iVar9 + heightInPixels;
     }
     if ((iVar10 < (int)uVar7) && (iVar11 < (int)uVar8)) {
-      return (float)(int)((uVar8 - iVar11) * (uVar7 - iVar10)) / (float)(param_3 * param_4);
+      return (float)(int)((uVar8 - iVar11) * (uVar7 - iVar10)) /
+             (float)(widthInPixels * heightInPixels);
     }
   }
   return 0.0;
@@ -436,35 +440,36 @@ RB_GetSampleRectRelativeArea(GfxCmdBufSourceState *param_1,vec3_t *param_2,int p
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
 void __cdecl
-RB_DrawOcclusionQuerySprite(GfxCmdBufContext *param_1,GfxViewInfo *param_2,OcclusionQuery *param_3)
+RB_DrawOcclusionQuerySprite
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,OcclusionQuery *occlusionQuery)
 
 {
-  GfxCamera *pGVar1;
-  uint *puVar2;
-  ulonglong *puVar3;
-  GfxMatrix *pGVar4;
-  uint uVar5;
-  GfxCmdBufSourceState *pGVar6;
-  undefined8 uVar7;
-  ulong64 *puVar8;
-  bool bVar9;
-  char cVar10;
-  int iVar11;
-  ThreadContext TVar12;
-  uint uVar13;
-  void *pvVar14;
-  GfxCmdBufState *pGVar15;
-  GfxDepthRangeType GVar16;
-  uint uVar17;
-  ulong64 uVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
+  GfxCamera *start;
+  uint *puVar1;
+  ulonglong *puVar2;
+  GfxMatrix *in1;
+  uint uVar3;
+  GfxCmdBufSourceState *pGVar4;
+  undefined8 uVar5;
+  ulong64 *puVar6;
+  bool bVar7;
+  char cVar8;
+  int iVar9;
+  ThreadContext threadContext;
+  uint uVar10;
+  void *pvVar11;
+  GfxCmdBufState *state;
+  GfxDepthRangeType depthRangeType;
+  uint uVar12;
+  ulong64 uVar13;
+  float fVar14;
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [16];
+  float fVar17;
+  float fVar18;
+  float heightInPixels;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [64];
   undefined1 auStackY_198 [32];
   bool local_138 [4];
   uint local_134 [3];
@@ -478,19 +483,19 @@ RB_DrawOcclusionQuerySprite(GfxCmdBufContext *param_1,GfxViewInfo *param_2,Occlu
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_198;
   local_138[0] = false;
-  if (param_3 == (OcclusionQuery *)0x0) {
+  if (occlusionQuery == (OcclusionQuery *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x22f,
                        ASSERT_TYPE_ASSERT,"(occlusionQuery)","%s");
   }
-  if (param_3->isValidPos == 0) {
+  if (occlusionQuery->isValidPos == 0) {
     return;
   }
-  uVar17 = r_glob.backEndFrameCount & 0x80000001;
-  if ((int)uVar17 < 0) {
-    uVar17 = (uVar17 - 1 | 0xfffffffe) + 1;
+  uVar12 = r_glob.backEndFrameCount & 0x80000001;
+  if ((int)uVar12 < 0) {
+    uVar12 = (uVar12 - 1 | 0xfffffffe) + 1;
   }
-  if (1 < uVar17) {
+  if (1 < uVar12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x235,
                        ASSERT_TYPE_ASSERT,
@@ -499,28 +504,30 @@ RB_DrawOcclusionQuerySprite(GfxCmdBufContext *param_1,GfxViewInfo *param_2,Occlu
                        "queryIndex doesn\'t index ARRAY_COUNT( occlusionQuery->query )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3->query[(int)uVar17] == 0) {
-    pGVar6 = param_1->source;
-    fVar19 = RB_GetSampleRectRelativeArea(pGVar6,&param_3->position,0x10,0x10);
-    param_3->lastVisibility = fVar19;
-    if (fVar19 == 0.0) {
+  if (occlusionQuery->query[(int)uVar12] == 0) {
+    pGVar4 = gfxContext->source;
+    fVar14 = RB_GetSampleRectRelativeArea(pGVar4,&occlusionQuery->position,0x10,0x10);
+    occlusionQuery->lastVisibility = fVar14;
+    if (fVar14 == 0.0) {
       return;
     }
-    pGVar1 = &(pGVar6->viewParms3D).camera;
-    local_e8.v[0] = (param_3->position).v[0] * 262144.0 + (pGVar1->origin).v[0];
-    local_e8.v[1] = (param_3->position).v[1] * 262144.0 + (pGVar6->viewParms3D).camera.origin.v[1];
-    local_e8.v[2] = (param_3->position).v[2] * 262144.0 + (pGVar6->viewParms3D).camera.origin.v[2];
-    iVar11 = R_LightSightTrace(param_3->hitNum,&pGVar1->origin,&local_e8,0,0x2003);
-    param_3->hitNum = iVar11;
-    if (iVar11 == 0) {
+    start = &(pGVar4->viewParms3D).camera;
+    local_e8.v[0] = (occlusionQuery->position).v[0] * 262144.0 + (start->origin).v[0];
+    local_e8.v[1] =
+         (occlusionQuery->position).v[1] * 262144.0 + (pGVar4->viewParms3D).camera.origin.v[1];
+    local_e8.v[2] =
+         (occlusionQuery->position).v[2] * 262144.0 + (pGVar4->viewParms3D).camera.origin.v[2];
+    iVar9 = R_LightSightTrace(occlusionQuery->hitNum,&start->origin,&local_e8,0,0x2003);
+    occlusionQuery->hitNum = iVar9;
+    if (iVar9 == 0) {
       return;
     }
-    param_3->lastVisibility = 0.0;
+    occlusionQuery->lastVisibility = 0.0;
     return;
   }
-  pvVar14 = Sys_GetValue(0);
-  puVar2 = (uint *)((longlong)pvVar14 + 0x1910);
-  if (2 < *puVar2 + 1) {
+  pvVar11 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar11 + 0x1910);
+  if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
                        ASSERT_TYPE_ASSERT,
@@ -529,9 +536,9 @@ RB_DrawOcclusionQuerySprite(GfxCmdBufContext *param_1,GfxViewInfo *param_2,Occlu
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar13 = *puVar2;
-  *puVar2 = uVar13 + 1;
-  if (2 < uVar13 + 1) {
+  uVar10 = *puVar1;
+  *puVar1 = uVar10 + 1;
+  if (2 < uVar10 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -540,57 +547,57 @@ RB_DrawOcclusionQuerySprite(GfxCmdBufContext *param_1,GfxViewInfo *param_2,Occlu
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar3 = (ulonglong *)((longlong)pvVar14 + 0x828);
-  if (*puVar3 < (longlong)pvVar14 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar11 + 0x828);
+  if (*puVar2 < (longlong)pvVar11 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
                        "%s");
   }
-  *puVar3 = *puVar3 + 8;
-  if (puVar3 <= (ulonglong *)*puVar3) {
+  *puVar2 = *puVar2 + 8;
+  if (puVar2 <= (ulonglong *)*puVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x65,
                        ASSERT_TYPE_ASSERT,
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
-  *(uint **)*puVar3 = puVar2;
-  if (*puVar3 <= (longlong)pvVar14 + 0x28U) {
+  *(uint **)*puVar2 = puVar1;
+  if (*puVar2 <= (longlong)pvVar11 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar7 = rdtsc();
-  *(int *)((longlong)pvVar14 + (longlong)(int)*puVar2 * 4 + 0x1918) = (int)uVar7;
-  bVar9 = Sys_HasValidCurrentThreadContext();
-  if (bVar9) {
-    TVar12 = Sys_GetCurrentThreadContext();
+  uVar5 = rdtsc();
+  *(int *)((longlong)pvVar11 + (longlong)(int)*puVar1 * 4 + 0x1918) = (int)uVar5;
+  bVar7 = Sys_HasValidCurrentThreadContext();
+  if (bVar7) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar12 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  uVar13 = 0;
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar12,0x6c,(char *)0x0,0);
-  cVar10 = (char)*(undefined4 *)param_3;
-  pGVar6 = param_1->source;
-  if (((undefined4 *)param_3)->isValidSize == 0) {
-    R_GetViewport(pGVar6,&local_f8);
-    fVar19 = (float)local_f8.width * 0.008333334;
-    fVar24 = (float)local_f8.height * 0.014814815;
-    cVar10 = (char)*(undefined4 *)param_3;
+  uVar10 = 0;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x6c,(char *)0x0,0);
+  cVar8 = (char)*(undefined4 *)occlusionQuery;
+  pGVar4 = gfxContext->source;
+  if (((undefined4 *)occlusionQuery)->isValidSize == 0) {
+    R_GetViewport(pGVar4,&local_f8);
+    fVar14 = (float)local_f8.width * 0.008333334;
+    heightInPixels = (float)local_f8.height * 0.014814815;
+    cVar8 = (char)*(undefined4 *)occlusionQuery;
   }
   else {
-    fVar19 = param_3->width;
-    fVar24 = param_3->height;
+    fVar14 = occlusionQuery->width;
+    heightInPixels = occlusionQuery->height;
   }
-  auVar26 = ZEXT464(0x3f800000);
-  if (cVar10 < '\0') {
-    pGVar4 = &(pGVar6->viewParms3D).viewProjectionMatrix;
-    fVar22 = *(float *)((longlong)&param_2->field0_0x0 + 0x130) /
-             *(float *)((longlong)&param_2->field0_0x0 + 0x138);
-    fVar23 = *(float *)((longlong)&param_2->field0_0x0 + 0x134) /
-             *(float *)((longlong)&param_2->field0_0x0 + 0x13c);
+  auVar20 = ZEXT464(0x3f800000);
+  if (cVar8 < '\0') {
+    in1 = &(pGVar4->viewParms3D).viewProjectionMatrix;
+    fVar17 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x130) /
+             *(float *)((longlong)&viewInfo->field0_0x0 + 0x138);
+    fVar18 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x134) /
+             *(float *)((longlong)&viewInfo->field0_0x0 + 0x13c);
     local_d8._4_8_ = 0;
     local_d8._40_4_ = 0x3f800000;
     local_d8._60_4_ = 0x3f800000;
@@ -599,155 +606,156 @@ RB_DrawOcclusionQuerySprite(GfxCmdBufContext *param_1,GfxViewInfo *param_2,Occlu
     local_d8._32_8_ = 0;
     local_d8._44_8_ = 0;
     local_d8._52_8_ = 0;
-    local_d8._0_4_ = fVar22;
-    local_d8._20_4_ = fVar23;
-    MatrixMultiply44(&pGVar4->m,&local_d8,&pGVar4->m);
-    pGVar15 = param_1->state;
-    *(float *)&(pGVar6->viewParms3D).projectionMatrix.m =
-         fVar22 * *(float *)&(pGVar6->viewParms3D).projectionMatrix.m;
-    *(float *)((longlong)&(pGVar6->viewParms3D).projectionMatrix.m + 0x14) =
-         fVar23 * *(float *)((longlong)&(pGVar6->viewParms3D).projectionMatrix.m + 0x14);
-    if (pGVar15->depthRangeType != GFX_DEPTH_RANGE_VIEWMODEL) {
-      GVar16 = GFX_DEPTH_RANGE_VIEWMODEL;
+    local_d8._0_4_ = fVar17;
+    local_d8._20_4_ = fVar18;
+    MatrixMultiply44(&in1->m,&local_d8,&in1->m);
+    state = gfxContext->state;
+    *(float *)&(pGVar4->viewParms3D).projectionMatrix.m =
+         fVar17 * *(float *)&(pGVar4->viewParms3D).projectionMatrix.m;
+    *(float *)((longlong)&(pGVar4->viewParms3D).projectionMatrix.m + 0x14) =
+         fVar18 * *(float *)((longlong)&(pGVar4->viewParms3D).projectionMatrix.m + 0x14);
+    if (state->depthRangeType != GFX_DEPTH_RANGE_VIEWMODEL) {
+      depthRangeType = GFX_DEPTH_RANGE_VIEWMODEL;
 LAB_142401e5b:
-      R_ChangeDepthRange(pGVar15,GVar16);
+      R_ChangeDepthRange(state,depthRangeType);
     }
   }
   else {
-    pGVar15 = param_1->state;
-    if (pGVar15->depthRangeType != GFX_DEPTH_RANGE_SCENE) {
-      GVar16 = GFX_DEPTH_RANGE_SCENE;
+    state = gfxContext->state;
+    if (state->depthRangeType != GFX_DEPTH_RANGE_SCENE) {
+      depthRangeType = GFX_DEPTH_RANGE_SCENE;
       goto LAB_142401e5b;
     }
   }
-  bVar9 = pGVar6->isVrs;
-  R_GetViewport(pGVar6,&local_f8);
-  local_118.source = param_1->source;
-  local_118.state = param_1->state;
-  local_f8.width = local_f8.width << bVar9;
-  local_f8.height = local_f8.height << bVar9;
+  bVar7 = pGVar4->isVrs;
+  R_GetViewport(pGVar4,&local_f8);
+  local_118.source = gfxContext->source;
+  local_118.state = gfxContext->state;
+  local_f8.width = local_f8.width << bVar7;
+  local_f8.height = local_f8.height << bVar7;
   local_128.height = local_f8.height;
   local_128.width = local_f8.width;
   local_128.x = local_f8.x;
   local_128.y = local_f8.y;
   RB_TessRectBillboard
-            (&local_118,&param_3->position,param_3->isWorldPos,
-             param_3->isWorldPos == 1 && param_3->isValidSize == 1,fVar19,fVar24,
-             (GfxColor)0xff000000,param_3->depthBias,&local_128,true,local_134,local_138);
-  puVar8 = g_dx.occlusionQueryHeap.fences;
-  if (param_3->issued[(int)uVar17] == false) {
-    uVar13 = *(uint *)param_3 | 0x40;
-    fVar19 = 0.0;
+            (&local_118,&occlusionQuery->position,occlusionQuery->isWorldPos,
+             occlusionQuery->isWorldPos == 1 && occlusionQuery->isValidSize == 1,fVar14,
+             heightInPixels,(GfxColor)0xff000000,occlusionQuery->depthBias,&local_128,true,local_134
+             ,local_138);
+  puVar6 = g_dx.occlusionQueryHeap.fences;
+  if (occlusionQuery->issued[(int)uVar12] == false) {
+    uVar10 = *(uint *)occlusionQuery | 0x40;
+    fVar14 = 0.0;
     goto LAB_14240203a;
   }
-  uVar5 = param_3->query[(int)uVar17];
+  uVar3 = occlusionQuery->query[(int)uVar12];
   g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue =
        (**(code **)(*(longlong *)g_dx.immediateCommandQueue.fence + 0x40))();
-  auVar25 = auVar26._0_16_;
-  if (g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue < puVar8[(int)uVar5]) {
-    uVar18 = 0xffffffff;
+  auVar19 = auVar20._0_16_;
+  if (g_dx.immediateCommandQueue.lastQueriedCompletedFenceValue < puVar6[(int)uVar3]) {
+    uVar13 = 0xffffffff;
 LAB_142401f97:
-    param_3->error = 1;
+    occlusionQuery->error = 1;
   }
   else {
-    if (g_dx.occlusionQueryHeap.numQueries <= uVar5) {
+    if (g_dx.occlusionQueryHeap.numQueries <= uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0xfb,
                          ASSERT_TYPE_ASSERT,
                          "( ( static_cast<uint>( query ) < handle->numQueries ) )","( query ) = %i")
       ;
     }
-    uVar18 = g_dx.occlusionQueryHeap.data[(int)uVar5];
-    if (uVar18 == 0xffffffff) goto LAB_142401f97;
+    uVar13 = g_dx.occlusionQueryHeap.data[(int)uVar3];
+    if (uVar13 == 0xffffffff) goto LAB_142401f97;
   }
-  uVar5 = param_3->samplesCovered[(int)uVar17];
-  if (uVar5 == 0) {
+  uVar3 = occlusionQuery->samplesCovered[(int)uVar12];
+  if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"( ( spriteSamples > 0 ) )","( spriteSamples ) = %i");
   }
-  if (uVar5 < uVar18) {
-    param_3->error = 1;
+  if (uVar3 < uVar13) {
+    occlusionQuery->error = 1;
     R_WarnOncePerFrame(R_WARN_OCCLUSION_QUERY);
-    auVar25 = auVar26._0_16_;
+    auVar19 = auVar20._0_16_;
   }
-  auVar20._0_4_ = (float)(longlong)uVar18;
-  auVar20._4_8_ = SUB128(ZEXT812(0),4);
-  auVar20._12_4_ = 0;
-  if ((longlong)uVar18 < 0) {
-    auVar20 = ZEXT416((uint)(auVar20._0_4_ + 1.8446744e+19));
+  auVar15._0_4_ = (float)(longlong)uVar13;
+  auVar15._4_8_ = SUB128(ZEXT812(0),4);
+  auVar15._12_4_ = 0;
+  if ((longlong)uVar13 < 0) {
+    auVar15 = ZEXT416((uint)(auVar15._0_4_ + 1.8446744e+19));
   }
-  auVar21._0_4_ = auVar20._0_4_ / (float)uVar5;
-  auVar21._4_12_ = auVar20._4_12_;
-  auVar25 = vminss_avx(auVar21,auVar25);
-  fVar19 = auVar25._0_4_;
-  if ((param_3->anyPortionOffscreen[(int)uVar17] != false) || (local_138[0] != false)) {
-    uVar13 = 0x40;
+  auVar16._0_4_ = auVar15._0_4_ / (float)uVar3;
+  auVar16._4_12_ = auVar15._4_12_;
+  auVar19 = vminss_avx(auVar16,auVar19);
+  fVar14 = auVar19._0_4_;
+  if ((occlusionQuery->anyPortionOffscreen[(int)uVar12] != false) || (local_138[0] != false)) {
+    uVar10 = 0x40;
   }
-  uVar13 = *(uint *)param_3 & 0xffffffbf | uVar13;
+  uVar10 = *(uint *)occlusionQuery & 0xffffffbf | uVar10;
 LAB_14240203a:
-  if ((uVar13 & 2) == 0) {
-    param_3->lastVisibility = fVar19;
+  if ((uVar10 & 2) == 0) {
+    occlusionQuery->lastVisibility = fVar14;
   }
-  *(uint *)param_3 = uVar13 & 0xfffffffd;
-  param_3->samplesCovered[(int)uVar17] = local_134[0];
-  param_3->anyPortionOffscreen[(int)uVar17] = local_138[0];
+  *(uint *)occlusionQuery = uVar10 & 0xfffffffd;
+  occlusionQuery->samplesCovered[(int)uVar12] = local_134[0];
+  occlusionQuery->anyPortionOffscreen[(int)uVar12] = local_138[0];
   if (local_134[0] == 0) {
-    bVar9 = false;
+    bVar7 = false;
   }
   else {
-    uVar13 = param_3->query[(int)uVar17];
+    uVar10 = occlusionQuery->query[(int)uVar12];
     if (g_dx.occlusionQueryHeap.heap == (ID3D12QueryHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0xc0,
                          ASSERT_TYPE_ASSERT,"(handle->heap)","%s");
     }
-    if (g_dx.occlusionQueryHeap.numQueries <= uVar13) {
+    if (g_dx.occlusionQueryHeap.numQueries <= uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0xc1,
                          ASSERT_TYPE_ASSERT,
                          "( ( static_cast<uint>( query ) < handle->numQueries ) )","( query ) = %i")
       ;
     }
-    bVar9 = R_IsLockedGfxImmediateContext();
-    if (!bVar9) {
+    bVar7 = R_IsLockedGfxImmediateContext();
+    if (!bVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                          ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
     }
     (**(code **)(*(longlong *)g_dx.immediateContext + 0xe0))
               (g_dx.immediateContext,g_dx.occlusionQueryHeap.heap,g_dx.occlusionQueryHeap.queryType,
-               uVar13);
-    local_108.source = param_1->source;
-    local_108.state = param_1->state;
+               uVar10);
+    local_108.source = gfxContext->source;
+    local_108.state = gfxContext->state;
     RB_EndTessSurfaceWithScissorInternal
-              (&local_108,&param_2->scissorGeoViewport,
+              (&local_108,&viewInfo->scissorGeoViewport,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp(673)");
-    uVar13 = param_3->query[(int)uVar17];
+    uVar10 = occlusionQuery->query[(int)uVar12];
     if (g_dx.occlusionQueryHeap.heap == (ID3D12QueryHeap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0xcc,
                          ASSERT_TYPE_ASSERT,"(handle->heap)","%s");
     }
-    if (g_dx.occlusionQueryHeap.numQueries <= uVar13) {
+    if (g_dx.occlusionQueryHeap.numQueries <= uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0xcd,
                          ASSERT_TYPE_ASSERT,
                          "( ( static_cast<uint>( query ) < handle->numQueries ) )","( query ) = %i")
       ;
     }
-    bVar9 = R_IsLockedGfxImmediateContext();
-    if (!bVar9) {
+    bVar7 = R_IsLockedGfxImmediateContext();
+    if (!bVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                          ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
     }
     (**(code **)(*(longlong *)g_dx.immediateContext + 0xe8))
               (g_dx.immediateContext,g_dx.occlusionQueryHeap.heap,g_dx.occlusionQueryHeap.queryType,
-               uVar13);
-    bVar9 = true;
+               uVar10);
+    bVar7 = true;
   }
-  param_3->issued[(int)uVar17] = bVar9;
+  occlusionQuery->issued[(int)uVar12] = bVar7;
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -780,7 +788,7 @@ LAB_14240203a:
 
 void __cdecl
 RB_FinishSpriteOcclusionQueries
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,OcclusionQuery *param_3)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,OcclusionQuery *occlusionQuery)
 
 {
   LocalClientNum_t LVar1;
@@ -799,7 +807,7 @@ RB_FinishSpriteOcclusionQueries
   uint uVar14;
   
   uVar9 = 0;
-  LVar1 = param_2->clientIndex;
+  LVar1 = viewInfo->clientIndex;
   uVar4 = r_glob.backEndFrameCount & 0x80000001;
   if ((int)uVar4 < 0) {
     uVar4 = (uVar4 - 1 | 0xfffffffe) + 1;
@@ -886,14 +894,14 @@ RB_FinishSpriteOcclusionQueries
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl RB_HaveAnyOcclusionQueries(LocalClientNum_t param_1)
+bool __cdecl RB_HaveAnyOcclusionQueries(LocalClientNum_t localClientNum)
 
 {
   OcclusionQuery *pOVar1;
   
   if ((s_occlusionQueriesInited) && (s_occlusionQueriesAllocated)) {
     pOVar1 = occlusionQueryArray;
-    while ((pOVar1->enabled == 0 || (pOVar1->localClientNum != param_1))) {
+    while ((pOVar1->enabled == 0 || (pOVar1->localClientNum != localClientNum))) {
       pOVar1 = pOVar1 + 1;
       if (pOVar1 == (OcclusionQuery *)&marker_rb_query) {
         return false;
@@ -938,16 +946,16 @@ bool __cdecl RB_HaveAnyOcclusionQueries(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_DrawOcclusionQueries(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_DrawOcclusionQueries(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   LocalClientNum_t LVar1;
   OcclusionQuery *pOVar2;
   materialCommands_t *pmVar3;
-  OcclusionQuery *pOVar4;
+  OcclusionQuery *occlusionQuery;
   GfxCmdBufContext local_38;
   
-  LVar1 = param_2->clientIndex;
+  LVar1 = viewInfo->clientIndex;
   if ((!s_occlusionQueriesInited) || (!s_occlusionQueriesAllocated)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x2f8,
@@ -967,18 +975,18 @@ void __cdecl RB_DrawOcclusionQueries(GfxCmdBufContext *param_1,GfxViewInfo *para
                        "localClientNum doesn\'t index gfxCfg.maxClientRenderViews\n\t%i not in [0, %i)"
                       );
   }
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
   RB_SetIdentity(&local_38);
   pOVar2 = occlusionQueryArray;
   do {
-    pOVar4 = pOVar2;
-    if ((pOVar4->enabled != 0) && (pOVar4->localClientNum == LVar1)) {
-      local_38.source = param_1->source;
-      local_38.state = param_1->state;
-      RB_DrawOcclusionQuerySprite(&local_38,param_2,pOVar4);
-      local_38.source = param_1->source;
-      local_38.state = param_1->state;
+    occlusionQuery = pOVar2;
+    if ((occlusionQuery->enabled != 0) && (occlusionQuery->localClientNum == LVar1)) {
+      local_38.source = gfxContext->source;
+      local_38.state = gfxContext->state;
+      RB_DrawOcclusionQuerySprite(&local_38,viewInfo,occlusionQuery);
+      local_38.source = gfxContext->source;
+      local_38.state = gfxContext->state;
       pmVar3 = R_GetTess(&local_38);
       if (pmVar3->vertexCount == 0) {
         if (pmVar3->indexCount != 0) {
@@ -990,17 +998,17 @@ void __cdecl RB_DrawOcclusionQueries(GfxCmdBufContext *param_1,GfxViewInfo *para
         pmVar3->primStatsTarget = GFX_PRIM_STATS_INVALID;
       }
       else {
-        local_38.source = param_1->source;
-        local_38.state = param_1->state;
+        local_38.source = gfxContext->source;
+        local_38.state = gfxContext->state;
         RB_EndTessSurfaceInternal
                   (&local_38,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(162)");
       }
     }
-    pOVar2 = pOVar4 + 1;
-  } while ((longlong)(pOVar4 + 1) < 0x1544b3720);
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
-  RB_FinishSpriteOcclusionQueries(&local_38,param_2,pOVar4);
+    pOVar2 = occlusionQuery + 1;
+  } while ((longlong)(occlusionQuery + 1) < 0x1544b3720);
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
+  RB_FinishSpriteOcclusionQueries(&local_38,viewInfo,occlusionQuery);
   return;
 }
 
@@ -1068,13 +1076,13 @@ void __cdecl RB_InitOcclusionQueries(void)
 void __cdecl RB_AllocOcclusionQueries(void)
 
 {
-  int iVar1;
-  uint uVar2;
-  bool *pbVar3;
+  int hr;
+  uint uVar1;
+  bool *pbVar2;
+  longlong lVar3;
   longlong lVar4;
   longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
   undefined1 auStackY_d8 [32];
   GfxBufferCreationContext local_98;
   ID3D12QueryHeap *local_88;
@@ -1094,10 +1102,10 @@ void __cdecl RB_AllocOcclusionQueries(void)
   local_7c = 0x402;
   local_80 = 0;
   local_78 = 1;
-  iVar1 = (**(code **)((g_dx.d3d12device)->_padding_ + 0x138))
-                    (g_dx.d3d12device,&local_80,&_GUID_0d9658ae_ed45_469e_a61d_970ec583cab4);
-  if (iVar1 < 0) {
-    R_ErrorDescription(iVar1);
+  hr = (**(code **)((g_dx.d3d12device)->_padding_ + 0x138))
+                 (g_dx.d3d12device,&local_80,&_GUID_0d9658ae_ed45_469e_a61d_970ec583cab4);
+  if (hr < 0) {
+    R_ErrorDescription(hr);
     Sys_Error((ObfuscateErrorText)0x1444552c0);
   }
   g_dx.occlusionQueryHeap.heap = local_88;
@@ -1124,12 +1132,12 @@ void __cdecl RB_AllocOcclusionQueries(void)
   g_dx.occlusionQueryHeap.fences =
        PMem_Alloc(0x2010,8,MEM_POOL_MAIN,PMEM_STACK_GAME,"query heap fences");
   memset(g_dx.occlusionQueryHeap.fences,0,0x2010);
-  lVar4 = 0x30;
-  lVar6 = 0x2c;
-  lVar7 = 2;
+  lVar3 = 0x30;
+  lVar5 = 0x2c;
+  lVar6 = 2;
   do {
-    pbVar3 = occlusionQueryArray[0].issued + lVar6 + -0x2c;
-    lVar5 = 0x200;
+    pbVar2 = occlusionQueryArray[0].issued + lVar5 + -0x2c;
+    lVar4 = 0x200;
     do {
       if (g_dx.occlusionQueryHeap.numQueries <= g_dx.occlusionQueryHeap.used) {
                     /* WARNING: Subroutine does not return */
@@ -1137,17 +1145,17 @@ void __cdecl RB_AllocOcclusionQueries(void)
                            ASSERT_TYPE_ASSERT,"( ( handle->used < handle->numQueries ) )",
                            "( handle->used ) = %u");
       }
-      uVar2 = g_dx.occlusionQueryHeap.used + 1;
-      *(uint *)(pbVar3 + (lVar4 - lVar6)) = g_dx.occlusionQueryHeap.used;
-      *pbVar3 = false;
-      pbVar3 = pbVar3 + 0x44;
-      lVar5 = lVar5 + -1;
-      g_dx.occlusionQueryHeap.used = uVar2;
-    } while (lVar5 != 0);
-    lVar4 = lVar4 + 4;
-    lVar6 = lVar6 + 1;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+      uVar1 = g_dx.occlusionQueryHeap.used + 1;
+      *(uint *)(pbVar2 + (lVar3 - lVar5)) = g_dx.occlusionQueryHeap.used;
+      *pbVar2 = false;
+      pbVar2 = pbVar2 + 0x44;
+      lVar4 = lVar4 + -1;
+      g_dx.occlusionQueryHeap.used = uVar1;
+    } while (lVar4 != 0);
+    lVar3 = lVar3 + 4;
+    lVar5 = lVar5 + 1;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   s_occlusionQueriesAllocated = true;
   Sys_LeaveCriticalSection(CRITSECT_OCCLUSION_QUERY);
   return;
@@ -1163,7 +1171,8 @@ void __cdecl RB_AllocOcclusionQueries(void)
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
 ushort __cdecl
-RB_AllocOcclusionQuery(LocalClientNum_t param_1,vec3_t *param_2,bool param_3,float param_4)
+RB_AllocOcclusionQuery
+          (LocalClientNum_t localClientNum,vec3_t *position,bool isWorldPos,float depthBias)
 
 {
   undefined4 uVar1;
@@ -1178,20 +1187,20 @@ RB_AllocOcclusionQuery(LocalClientNum_t param_1,vec3_t *param_2,bool param_3,flo
       pOVar4 = occlusionQueryArray + uVar3;
       uVar1 = *(undefined4 *)pOVar4;
       if (((undefined4 *)pOVar4)->enabled == 0) {
-        if (param_2 == (vec3_t *)0x0) {
-          uVar2 = (uint)param_3 << 2 | uVar1 & 0xfffffff1 | 1;
+        if (position == (vec3_t *)0x0) {
+          uVar2 = (uint)isWorldPos << 2 | uVar1 & 0xfffffff1 | 1;
         }
         else {
-          *(uint *)pOVar4 = (uint)param_3 << 2 | uVar1 & 0xfffffff9 | 9;
-          occlusionQueryArray[uVar3].position.v[0] = param_2->v[0];
-          occlusionQueryArray[uVar3].position.v[1] = param_2->v[1];
-          occlusionQueryArray[uVar3].position.v[2] = param_2->v[2];
+          *(uint *)pOVar4 = (uint)isWorldPos << 2 | uVar1 & 0xfffffff9 | 9;
+          occlusionQueryArray[uVar3].position.v[0] = position->v[0];
+          occlusionQueryArray[uVar3].position.v[1] = position->v[1];
+          occlusionQueryArray[uVar3].position.v[2] = position->v[2];
           uVar2 = *(uint *)pOVar4;
         }
         occlusionQueryArray[uVar3].lastVisibility = 0.0;
         *(uint *)pOVar4 = uVar2 & 0xffffff1f;
-        occlusionQueryArray[uVar3].depthBias = param_4;
-        occlusionQueryArray[uVar3].localClientNum = param_1;
+        occlusionQueryArray[uVar3].depthBias = depthBias;
+        occlusionQueryArray[uVar3].localClientNum = localClientNum;
         occlusionQueryArray[uVar3].hitNum = 0;
         occlusionQueryArray[uVar3].offscreenRaycastHandle = 0;
         occlusionQueryArray[uVar3].issued[0] = false;
@@ -1218,12 +1227,12 @@ RB_AllocOcclusionQuery(LocalClientNum_t param_1,vec3_t *param_2,bool param_3,flo
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl RB_FreeOcclusionQuery(ushort param_1)
+void __cdecl RB_FreeOcclusionQuery(ushort handle)
 
 {
   OcclusionQuery *pOVar1;
   
-  if (0x1ff < param_1) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x3b7,
                        ASSERT_TYPE_ASSERT,
@@ -1234,7 +1243,7 @@ void __cdecl RB_FreeOcclusionQuery(ushort param_1)
   }
   Sys_EnterCriticalSection(CRITSECT_OCCLUSION_QUERY);
   if ((s_occlusionQueriesInited != false) && (s_occlusionQueriesAllocated != false)) {
-    pOVar1 = occlusionQueryArray + param_1;
+    pOVar1 = occlusionQueryArray + handle;
     if (pOVar1->enabled == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x3bd,
@@ -1253,54 +1262,55 @@ void __cdecl RB_FreeOcclusionQuery(ushort param_1)
 
 // 142404530  R_UpdateOverTime  (gfx_d3d/rb_query.cpp:966)
 
-float __cdecl R_UpdateOverTime(float param_1,float param_2,int param_3,int param_4,int param_5)
+float __cdecl
+R_UpdateOverTime(float fCurrent,float fGoal,int iFadeInTime,int iFadeOutTime,int frametime)
 
 {
-  if (param_5 < 0) {
+  if (frametime < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"( ( frametime >= 0 ) )","( frametime ) = %i");
   }
-  if (param_3 < 0) {
+  if (iFadeInTime < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( ( iFadeInTime >= 0 ) )","( iFadeInTime ) = %i");
   }
-  if (param_4 < 0) {
+  if (iFadeOutTime < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x3c9,
                        ASSERT_TYPE_ASSERT,"( ( iFadeOutTime >= 0 ) )","( iFadeOutTime ) = %i");
   }
-  if (param_2 <= param_1) {
-    if (param_2 < param_1) {
-      if (param_4 < 1) {
-        return param_2;
+  if (fGoal <= fCurrent) {
+    if (fGoal < fCurrent) {
+      if (iFadeOutTime < 1) {
+        return fGoal;
       }
-      param_1 = param_1 - (float)param_5 / (float)param_4;
-      if (param_1 < param_2) {
-        return param_2;
+      fCurrent = fCurrent - (float)frametime / (float)iFadeOutTime;
+      if (fCurrent < fGoal) {
+        return fGoal;
       }
     }
   }
   else {
-    if (param_3 < 1) {
-      return param_2;
+    if (iFadeInTime < 1) {
+      return fGoal;
     }
-    param_1 = param_1 + (float)param_5 / (float)param_3;
-    if (param_2 < param_1) {
-      return param_2;
+    fCurrent = fCurrent + (float)frametime / (float)iFadeInTime;
+    if (fGoal < fCurrent) {
+      return fGoal;
     }
   }
-  return param_1;
+  return fCurrent;
 }
 
 
 // 1424033E0  RB_OcclusionQueryOffscreenRaycastSent  (gfx_d3d/rb_query.cpp:994)
 
-void __cdecl RB_OcclusionQueryOffscreenRaycastSent(ushort param_1,uint param_2)
+void __cdecl RB_OcclusionQueryOffscreenRaycastSent(ushort handle,uint raycastHandle)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x3e5,
                        ASSERT_TYPE_ASSERT,
@@ -1309,23 +1319,23 @@ void __cdecl RB_OcclusionQueryOffscreenRaycastSent(ushort param_1,uint param_2)
                        "handle doesn\'t index ARRAY_COUNT( occlusionQueryArray )\n\t%i not in [0, %i)"
                       );
   }
-  if (occlusionQueryArray[param_1].enabled == 0) {
+  if (occlusionQueryArray[handle].enabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x3e6,
                        ASSERT_TYPE_ASSERT,"(occlusionQueryArray[handle].enabled)","%s");
   }
-  occlusionQueryArray[param_1].sentFirstOffscreenRaycast = 1;
-  occlusionQueryArray[param_1].offscreenRaycastHandle = param_2;
+  occlusionQueryArray[handle].sentFirstOffscreenRaycast = 1;
+  occlusionQueryArray[handle].offscreenRaycastHandle = raycastHandle;
   return;
 }
 
 
 // 142403830  RB_SetOcclusionQueryPosition  (gfx_d3d/rb_query.cpp:1006)
 
-void __cdecl RB_SetOcclusionQueryPosition(ushort param_1,vec3_t *param_2)
+void __cdecl RB_SetOcclusionQueryPosition(ushort handle,vec3_t *position)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x3f3,
                        ASSERT_TYPE_ASSERT,
@@ -1334,25 +1344,25 @@ void __cdecl RB_SetOcclusionQueryPosition(ushort param_1,vec3_t *param_2)
                        "handle doesn\'t index ARRAY_COUNT( occlusionQueryArray )\n\t%i not in [0, %i)"
                       );
   }
-  if (occlusionQueryArray[param_1].enabled == 0) {
+  if (occlusionQueryArray[handle].enabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x3f4,
                        ASSERT_TYPE_ASSERT,"(occlusionQueryArray[handle].enabled)","%s");
   }
-  occlusionQueryArray[param_1].position.v[0] = param_2->v[0];
-  occlusionQueryArray[param_1].position.v[1] = param_2->v[1];
-  occlusionQueryArray[param_1].position.v[2] = param_2->v[2];
-  occlusionQueryArray[param_1].isValidPos = 1;
+  occlusionQueryArray[handle].position.v[0] = position->v[0];
+  occlusionQueryArray[handle].position.v[1] = position->v[1];
+  occlusionQueryArray[handle].position.v[2] = position->v[2];
+  occlusionQueryArray[handle].isValidPos = 1;
   return;
 }
 
 
 // 142403930  RB_SetOcclusionQuerySize  (gfx_d3d/rb_query.cpp:1022)
 
-void __cdecl RB_SetOcclusionQuerySize(ushort param_1,float param_2,float param_3)
+void __cdecl RB_SetOcclusionQuerySize(ushort handle,float width,float height)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x401,
                        ASSERT_TYPE_ASSERT,
@@ -1361,26 +1371,26 @@ void __cdecl RB_SetOcclusionQuerySize(ushort param_1,float param_2,float param_3
                        "handle doesn\'t index ARRAY_COUNT( occlusionQueryArray )\n\t%i not in [0, %i)"
                       );
   }
-  if (occlusionQueryArray[param_1].enabled == 0) {
+  if (occlusionQueryArray[handle].enabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x402,
                        ASSERT_TYPE_ASSERT,"(occlusionQueryArray[handle].enabled)","%s");
   }
-  occlusionQueryArray[param_1].isValidSize = 1;
-  occlusionQueryArray[param_1].width = param_2;
-  occlusionQueryArray[param_1].height = param_3;
+  occlusionQueryArray[handle].isValidSize = 1;
+  occlusionQueryArray[handle].width = width;
+  occlusionQueryArray[handle].height = height;
   return;
 }
 
 
 // 142403310  RB_InvalidateOcclusionQuerySize  (gfx_d3d/rb_query.cpp:1035)
 
-void __cdecl RB_InvalidateOcclusionQuerySize(ushort param_1)
+void __cdecl RB_InvalidateOcclusionQuerySize(ushort handle)
 
 {
   OcclusionQuery *pOVar1;
   
-  if (0x1ff < param_1) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x40e,
                        ASSERT_TYPE_ASSERT,
@@ -1389,7 +1399,7 @@ void __cdecl RB_InvalidateOcclusionQuerySize(ushort param_1)
                        "handle doesn\'t index ARRAY_COUNT( occlusionQueryArray )\n\t%i not in [0, %i)"
                       );
   }
-  pOVar1 = occlusionQueryArray + param_1;
+  pOVar1 = occlusionQueryArray + handle;
   if (pOVar1->enabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x40f,
@@ -1402,12 +1412,12 @@ void __cdecl RB_InvalidateOcclusionQuerySize(ushort param_1)
 
 // 142403740  RB_SetOcclusionQueryDepthHack  (gfx_d3d/rb_query.cpp:1046)
 
-void __cdecl RB_SetOcclusionQueryDepthHack(ushort param_1,bool param_2)
+void __cdecl RB_SetOcclusionQueryDepthHack(ushort handle,bool inDepthHack)
 
 {
   OcclusionQuery *pOVar1;
   
-  if (0x1ff < param_1) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x419,
                        ASSERT_TYPE_ASSERT,
@@ -1416,24 +1426,24 @@ void __cdecl RB_SetOcclusionQueryDepthHack(ushort param_1,bool param_2)
                        "handle doesn\'t index ARRAY_COUNT( occlusionQueryArray )\n\t%i not in [0, %i)"
                       );
   }
-  pOVar1 = occlusionQueryArray + param_1;
+  pOVar1 = occlusionQueryArray + handle;
   if (pOVar1->enabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x41a,
                        ASSERT_TYPE_ASSERT,"(occlusionQueryArray[handle].enabled)","%s");
   }
   pOVar1->inDepthHack = 0;
-  *(uint *)pOVar1 = *(uint *)pOVar1 | (uint)param_2 << 7;
+  *(uint *)pOVar1 = *(uint *)pOVar1 | (uint)inDepthHack << 7;
   return;
 }
 
 
 // 142402AE0  RB_GetOcclusionQueryVisibility  (gfx_d3d/rb_query.cpp:1057)
 
-float __cdecl RB_GetOcclusionQueryVisibility(ushort param_1)
+float __cdecl RB_GetOcclusionQueryVisibility(ushort handle)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x426,
                        ASSERT_TYPE_ASSERT,
@@ -1442,21 +1452,21 @@ float __cdecl RB_GetOcclusionQueryVisibility(ushort param_1)
                        "handle doesn\'t index ARRAY_COUNT( occlusionQueryArray )\n\t%i not in [0, %i)"
                       );
   }
-  if (occlusionQueryArray[param_1].enabled == 0) {
+  if (occlusionQueryArray[handle].enabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x427,
                        ASSERT_TYPE_ASSERT,"(occlusionQueryArray[handle].enabled)","%s");
   }
-  return occlusionQueryArray[param_1].lastVisibility;
+  return occlusionQueryArray[handle].lastVisibility;
 }
 
 
 // 142402A10  RB_GetOcclusionQueryOffscreenRaycastSent  (gfx_d3d/rb_query.cpp:1071)
 
-bool __cdecl RB_GetOcclusionQueryOffscreenRaycastSent(ushort param_1)
+bool __cdecl RB_GetOcclusionQueryOffscreenRaycastSent(ushort handle)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x432,
                        ASSERT_TYPE_ASSERT,
@@ -1465,21 +1475,21 @@ bool __cdecl RB_GetOcclusionQueryOffscreenRaycastSent(ushort param_1)
                        "handle doesn\'t index ARRAY_COUNT( occlusionQueryArray )\n\t%i not in [0, %i)"
                       );
   }
-  if (occlusionQueryArray[param_1].enabled == 0) {
+  if (occlusionQueryArray[handle].enabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x433,
                        ASSERT_TYPE_ASSERT,"(occlusionQueryArray[handle].enabled)","%s");
   }
-  return occlusionQueryArray[param_1].sentFirstOffscreenRaycast;
+  return occlusionQueryArray[handle].sentFirstOffscreenRaycast;
 }
 
 
 // 142402930  RB_GetOcclusionQueryOffscreenRaycastHandle  (gfx_d3d/rb_query.cpp:1082)
 
-uint __cdecl RB_GetOcclusionQueryOffscreenRaycastHandle(ushort param_1)
+uint __cdecl RB_GetOcclusionQueryOffscreenRaycastHandle(ushort handle)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x43d,
                        ASSERT_TYPE_ASSERT,
@@ -1488,21 +1498,21 @@ uint __cdecl RB_GetOcclusionQueryOffscreenRaycastHandle(ushort param_1)
                        "handle doesn\'t index ARRAY_COUNT( occlusionQueryArray )\n\t%i not in [0, %i)"
                       );
   }
-  if (occlusionQueryArray[param_1].enabled == 0) {
+  if (occlusionQueryArray[handle].enabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x43e,
                        ASSERT_TYPE_ASSERT,"(occlusionQueryArray[handle].enabled)","%s");
   }
-  return occlusionQueryArray[param_1].offscreenRaycastHandle;
+  return occlusionQueryArray[handle].offscreenRaycastHandle;
 }
 
 
 // 1424034D0  RB_OcclusionQueryUseOffscreenRaycastResult  (gfx_d3d/rb_query.cpp:1093)
 
-bool __cdecl RB_OcclusionQueryUseOffscreenRaycastResult(ushort param_1)
+bool __cdecl RB_OcclusionQueryUseOffscreenRaycastResult(ushort handle)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x448,
                        ASSERT_TYPE_ASSERT,
@@ -1511,30 +1521,30 @@ bool __cdecl RB_OcclusionQueryUseOffscreenRaycastResult(ushort param_1)
                        "handle doesn\'t index ARRAY_COUNT( occlusionQueryArray )\n\t%i not in [0, %i)"
                       );
   }
-  if (occlusionQueryArray[param_1].enabled == 0) {
+  if (occlusionQueryArray[handle].enabled == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_query.cpp",0x449,
                        ASSERT_TYPE_ASSERT,"(occlusionQueryArray[handle].enabled)","%s");
   }
-  return occlusionQueryArray[param_1].useOffscreenRaycastResult;
+  return occlusionQueryArray[handle].useOffscreenRaycastResult;
 }
 
 
 // 142403660  RB_Query_Restore  (gfx_d3d/rb_query.cpp:1105)
 
-void __cdecl RB_Query_Restore(MemoryFile *param_1)
+void __cdecl RB_Query_Restore(MemoryFile *memFile)
 
 {
   longlong lVar1;
   longlong lVar2;
-  OcclusionQuery *pOVar3;
+  OcclusionQuery *p;
   
   lVar1 = 0x1544aaf4d;
-  pOVar3 = occlusionQueryArray;
+  p = occlusionQueryArray;
   lVar2 = 0x200;
   do {
-    MemFile_ReadData(param_1,0x2c,pOVar3);
-    pOVar3 = pOVar3 + 1;
+    MemFile_ReadData(memFile,0x2c,p);
+    p = p + 1;
     *(undefined2 *)(lVar1 + -1) = 0;
     lVar1 = lVar1 + 0x44;
     lVar2 = lVar2 + -1;
@@ -1545,52 +1555,52 @@ void __cdecl RB_Query_Restore(MemoryFile *param_1)
 
 // 1424036E0  RB_Query_Save  (gfx_d3d/rb_query.cpp:1127)
 
-void __cdecl RB_Query_Save(MemoryFile *param_1)
+void __cdecl RB_Query_Save(MemoryFile *memFile)
 
 {
-  OcclusionQuery *pOVar1;
-  longlong lVar2;
+  OcclusionQuery *p;
+  longlong lVar1;
   
-  pOVar1 = occlusionQueryArray;
-  lVar2 = 0x200;
+  p = occlusionQueryArray;
+  lVar1 = 0x200;
   do {
-    MemFile_WriteData(param_1,0x2c,pOVar1);
-    pOVar1 = pOVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    MemFile_WriteData(memFile,0x2c,p);
+    p = p + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
 
 // 1424035A0  RB_Query_Archive  (gfx_d3d/rb_query.cpp:1138)
 
-void __cdecl RB_Query_Archive(MemoryFile *param_1)
+void __cdecl RB_Query_Archive(MemoryFile *memFile)
 
 {
   bool bVar1;
-  OcclusionQuery *pOVar2;
+  OcclusionQuery *p;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
   
-  bVar1 = MemFile_IsWriting(param_1);
-  pOVar2 = occlusionQueryArray;
-  lVar4 = 0x200;
+  bVar1 = MemFile_IsWriting(memFile);
+  p = occlusionQueryArray;
+  lVar3 = 0x200;
   if (bVar1) {
     do {
-      MemFile_WriteData(param_1,0x2c,pOVar2);
-      pOVar2 = pOVar2 + 1;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      MemFile_WriteData(memFile,0x2c,p);
+      p = p + 1;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
     return;
   }
-  lVar3 = 0x1544aaf4d;
+  lVar2 = 0x1544aaf4d;
   do {
-    MemFile_ReadData(param_1,0x2c,pOVar2);
-    pOVar2 = pOVar2 + 1;
-    *(undefined2 *)(lVar3 + -1) = 0;
-    lVar3 = lVar3 + 0x44;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    MemFile_ReadData(memFile,0x2c,p);
+    p = p + 1;
+    *(undefined2 *)(lVar2 + -1) = 0;
+    lVar2 = lVar2 + 0x44;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   return;
 }
 
@@ -1634,7 +1644,7 @@ void __cdecl RB_AllocFrameDurationQueries(void)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl RB_WriteTimestamp(void *param_1)
+void __cdecl RB_WriteTimestamp(void *address)
 
 {
   bool bVar1;
@@ -1649,7 +1659,7 @@ void __cdecl RB_WriteTimestamp(void *param_1)
                        0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
   }
   (**(code **)(*(longlong *)g_dx.immediateContext + 0x230))
-            (g_dx.immediateContext,param_1,0,0,CONCAT44(uVar2,1));
+            (g_dx.immediateContext,address,0,0,CONCAT44(uVar2,1));
   return;
 }
 

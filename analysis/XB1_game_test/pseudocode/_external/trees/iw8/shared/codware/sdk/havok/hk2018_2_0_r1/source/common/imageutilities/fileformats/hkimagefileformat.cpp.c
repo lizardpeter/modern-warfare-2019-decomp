@@ -3,7 +3,7 @@
 // 142E06A00  getReader  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkimagefileformat.cpp:16)
 // global s_firstInstance 1564b7860 HighGlobal hkImageFileFormat * (8)
 
-hkImageFileFormat * __cdecl hkImageFileFormat::getReader(char *param_1)
+hkImageFileFormat * __cdecl hkImageFileFormat::getReader(char *extension)
 
 {
   hkImageFileFormat *this;
@@ -14,7 +14,7 @@ hkImageFileFormat * __cdecl hkImageFileFormat::getReader(char *param_1)
     if (this == (hkImageFileFormat *)0x0) {
       return (hkImageFileFormat *)0x0;
     }
-    bVar1 = canReadFileType(this,param_1);
+    bVar1 = canReadFileType(this,extension);
     if (bVar1) break;
     this = *(hkImageFileFormat **)&this->field_0x8;
   }
@@ -25,7 +25,7 @@ hkImageFileFormat * __cdecl hkImageFileFormat::getReader(char *param_1)
 // 142E06A60  getWriter  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkimagefileformat.cpp:29)
 // global s_firstInstance 1564b7860 HighGlobal hkImageFileFormat * (8)
 
-hkImageFileFormat * __cdecl hkImageFileFormat::getWriter(char *param_1)
+hkImageFileFormat * __cdecl hkImageFileFormat::getWriter(char *extension)
 
 {
   hkImageFileFormat *this;
@@ -36,7 +36,7 @@ hkImageFileFormat * __cdecl hkImageFileFormat::getWriter(char *param_1)
     if (this == (hkImageFileFormat *)0x0) {
       return (hkImageFileFormat *)0x0;
     }
-    bVar1 = canWriteFileType(this,param_1);
+    bVar1 = canWriteFileType(this,extension);
     if (bVar1) break;
     this = *(hkImageFileFormat **)&this->field_0x8;
   }
@@ -48,15 +48,16 @@ hkImageFileFormat * __cdecl hkImageFileFormat::getWriter(char *param_1)
 // global s_firstInstance 1564b7860 HighGlobal hkImageFileFormat * (8)
 
 void __cdecl
-hkImageFileFormat::getAllReadableExtensions(hkArray<char_const_*,hkContainerHeapAllocator> *param_1)
+hkImageFileFormat::getAllReadableExtensions
+          (hkArray<char_const_*,hkContainerHeapAllocator> *extensions)
 
 {
   undefined8 uVar1;
   hkImageFileFormat *phVar2;
   undefined8 *puVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
   undefined8 *local_18;
   undefined8 *local_10;
   
@@ -64,16 +65,16 @@ hkImageFileFormat::getAllReadableExtensions(hkArray<char_const_*,hkContainerHeap
       ; phVar2 = *(hkImageFileFormat **)&phVar2->field_0x8) {
     (**(code **)(*(longlong *)phVar2 + 0x18))(phVar2,&local_18);
     puVar3 = local_10;
-    for (puVar6 = local_18; puVar6 != puVar3; puVar6 = puVar6 + 1) {
-      uVar1 = *puVar6;
-      phVar4 = hkMemHeapAllocator();
-      uVar5 = *(uint *)&param_1->field_0x8;
-      if (uVar5 == (*(uint *)&param_1->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar4,param_1,8);
-        uVar5 = *(uint *)&param_1->field_0x8;
+    for (puVar5 = local_18; puVar5 != puVar3; puVar5 = puVar5 + 1) {
+      uVar1 = *puVar5;
+      mem = hkMemHeapAllocator();
+      uVar4 = *(uint *)&extensions->field_0x8;
+      if (uVar4 == (*(uint *)&extensions->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,extensions,8);
+        uVar4 = *(uint *)&extensions->field_0x8;
       }
-      *(undefined8 *)(*(longlong *)param_1 + (longlong)(int)uVar5 * 8) = uVar1;
-      *(int *)&param_1->field_0x8 = *(int *)&param_1->field_0x8 + 1;
+      *(undefined8 *)(*(longlong *)extensions + (longlong)(int)uVar4 * 8) = uVar1;
+      *(int *)&extensions->field_0x8 = *(int *)&extensions->field_0x8 + 1;
     }
   }
   return;
@@ -85,15 +86,15 @@ hkImageFileFormat::getAllReadableExtensions(hkArray<char_const_*,hkContainerHeap
 
 void __cdecl
 hkImageFileFormat::getAllWriteableExtensions
-          (hkArray<char_const_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<char_const_*,hkContainerHeapAllocator> *extensions)
 
 {
   undefined8 uVar1;
   hkImageFileFormat *phVar2;
   undefined8 *puVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
   undefined8 *local_18;
   undefined8 *local_10;
   
@@ -101,16 +102,16 @@ hkImageFileFormat::getAllWriteableExtensions
       ; phVar2 = *(hkImageFileFormat **)&phVar2->field_0x8) {
     (**(code **)(*(longlong *)phVar2 + 0x20))(phVar2,&local_18);
     puVar3 = local_10;
-    for (puVar6 = local_18; puVar6 != puVar3; puVar6 = puVar6 + 1) {
-      uVar1 = *puVar6;
-      phVar4 = hkMemHeapAllocator();
-      uVar5 = *(uint *)&param_1->field_0x8;
-      if (uVar5 == (*(uint *)&param_1->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar4,param_1,8);
-        uVar5 = *(uint *)&param_1->field_0x8;
+    for (puVar5 = local_18; puVar5 != puVar3; puVar5 = puVar5 + 1) {
+      uVar1 = *puVar5;
+      mem = hkMemHeapAllocator();
+      uVar4 = *(uint *)&extensions->field_0x8;
+      if (uVar4 == (*(uint *)&extensions->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,extensions,8);
+        uVar4 = *(uint *)&extensions->field_0x8;
       }
-      *(undefined8 *)(*(longlong *)param_1 + (longlong)(int)uVar5 * 8) = uVar1;
-      *(int *)&param_1->field_0x8 = *(int *)&param_1->field_0x8 + 1;
+      *(undefined8 *)(*(longlong *)extensions + (longlong)(int)uVar4 * 8) = uVar1;
+      *(int *)&extensions->field_0x8 = *(int *)&extensions->field_0x8 + 1;
     }
   }
   return;
@@ -119,7 +120,7 @@ hkImageFileFormat::getAllWriteableExtensions
 
 // 142E06720  canReadFileType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkimagefileformat.cpp:64)
 
-bool __thiscall hkImageFileFormat::canReadFileType(hkImageFileFormat *this,char *param_1)
+bool __thiscall hkImageFileFormat::canReadFileType(hkImageFileFormat *this,char *extension)
 
 {
   int iVar1;
@@ -131,7 +132,7 @@ bool __thiscall hkImageFileFormat::canReadFileType(hkImageFileFormat *this,char 
     if (local_18 == local_10) {
       return false;
     }
-    iVar1 = hkString::strCmp((char *)*local_18,param_1);
+    iVar1 = hkString::strCmp((char *)*local_18,extension);
     if (iVar1 == 0) break;
     local_18 = local_18 + 1;
   }
@@ -141,7 +142,7 @@ bool __thiscall hkImageFileFormat::canReadFileType(hkImageFileFormat *this,char 
 
 // 142E067B0  canWriteFileType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/fileformats/hkimagefileformat.cpp:77)
 
-bool __thiscall hkImageFileFormat::canWriteFileType(hkImageFileFormat *this,char *param_1)
+bool __thiscall hkImageFileFormat::canWriteFileType(hkImageFileFormat *this,char *extension)
 
 {
   int iVar1;
@@ -153,7 +154,7 @@ bool __thiscall hkImageFileFormat::canWriteFileType(hkImageFileFormat *this,char
     if (local_18 == local_10) {
       return false;
     }
-    iVar1 = hkString::strCmp((char *)*local_18,param_1);
+    iVar1 = hkString::strCmp((char *)*local_18,extension);
     if (iVar1 == 0) break;
     local_18 = local_18 + 1;
   }

@@ -43,7 +43,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-ParticleSystemDef * __cdecl ParticleSystem_Register_FastFile(char *param_1)
+ParticleSystemDef * __cdecl ParticleSystem_Register_FastFile(char *name)
 
 {
   byte bVar1;
@@ -55,14 +55,14 @@ ParticleSystemDef * __cdecl ParticleSystem_Register_FastFile(char *param_1)
   longlong lVar7;
   
   pbVar6 = &s_vfx_;
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 4;
   do {
-    bVar1 = (param_1 + -0x143fd132c)[(longlong)pbVar6];
+    bVar1 = (name + -0x143fd132c)[(longlong)pbVar6];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -85,7 +85,7 @@ ParticleSystemDef * __cdecl ParticleSystem_Register_FastFile(char *param_1)
     }
     lVar7 = lVar7 + -1;
   } while (uVar3 != 0);
-  XVar4 = DB_FindXAssetHeader(ASSET_TYPE_VFX,param_1,1);
+  XVar4 = DB_FindXAssetHeader(ASSET_TYPE_VFX,name,1);
   return (ParticleSystemDef *)XVar4.physicsLibrary;
 }
 
@@ -107,7 +107,7 @@ ParticleSystemDef * __cdecl ParticleSystem_Register_FastFile(char *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-ParticleSystemDef * __cdecl ParticleSystem_Register(char *param_1)
+ParticleSystemDef * __cdecl ParticleSystem_Register(char *name)
 
 {
   byte bVar1;
@@ -120,8 +120,7 @@ ParticleSystemDef * __cdecl ParticleSystem_Register(char *param_1)
   char *pcVar8;
   longlong lVar9;
   
-  if (((param_1 != (char *)0x0) && (*param_1 != '\0')) &&
-     (iVar3 = isspace((int)*param_1), iVar3 != 0)) {
+  if (((name != (char *)0x0) && (*name != '\0')) && (iVar3 = isspace((int)*name), iVar3 != 0)) {
     Com_PrintError(0x15,
                    "ERROR: Effect name starts with a white-space character: \'%s\'. The default effect will be used instead.\n"
                   );
@@ -129,14 +128,14 @@ ParticleSystemDef * __cdecl ParticleSystem_Register(char *param_1)
     return pPVar4;
   }
   pbVar7 = &s_vfx_;
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar9 = 4;
   do {
-    bVar1 = (param_1 + -0x143fd132c)[(longlong)pbVar7];
+    bVar1 = (name + -0x143fd132c)[(longlong)pbVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pbVar7;
     pbVar7 = pbVar7 + 1;
@@ -152,7 +151,7 @@ ParticleSystemDef * __cdecl ParticleSystem_Register(char *param_1)
       }
       if (uVar6 != uVar5) {
         pbVar7 = &s_vfx_;
-        if (param_1 == (char *)0x0) {
+        if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -176,7 +175,7 @@ ParticleSystemDef * __cdecl ParticleSystem_Register(char *param_1)
       }
       if (uVar6 != uVar5) {
         pcVar8 = "default";
-        if (param_1 == (char *)0x0) {
+        if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -188,7 +187,7 @@ ParticleSystemDef * __cdecl ParticleSystem_Register(char *param_1)
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_1427abeb7:
-    bVar1 = (param_1 + -0x1444ffdbc)[(longlong)pbVar7];
+    bVar1 = (name + -0x1444ffdbc)[(longlong)pbVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pbVar7;
     pbVar7 = pbVar7 + 1;
@@ -207,7 +206,7 @@ LAB_1427abeb7:
       }
       if (uVar6 != uVar5) {
         pbVar7 = &s_void;
-        if (param_1 == (char *)0x0) {
+        if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -219,7 +218,7 @@ LAB_1427abeb7:
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_1427abf42:
-    bVar1 = (param_1 + -0x143d628f0)[(longlong)pcVar8];
+    bVar1 = (name + -0x143d628f0)[(longlong)pcVar8];
     uVar6 = (uint)bVar1;
     bVar2 = *pcVar8;
     pcVar8 = pcVar8 + 1;
@@ -240,21 +239,21 @@ LAB_1427abf42:
         Com_PrintError(0x15,
                        "ERROR: Trying to register an invalid effect: \'%s\'. The default effect will be used instead.\n"
                       );
-        param_1 = "vfx/code/missing_vfx";
+        name = "vfx/code/missing_vfx";
         break;
       }
     }
     lVar9 = lVar9 + -1;
     if (uVar6 == 0) break;
 LAB_1427abfca:
-    bVar1 = (param_1 + -0x143cb7b0c)[(longlong)pbVar7];
+    bVar1 = (name + -0x143cb7b0c)[(longlong)pbVar7];
     uVar6 = (uint)bVar1;
     bVar2 = *pbVar7;
     pbVar7 = pbVar7 + 1;
     if (lVar9 == 0) break;
   }
 LAB_1427abe57:
-  pPVar4 = ParticleSystem_Register_FastFile(param_1);
+  pPVar4 = ParticleSystem_Register_FastFile(name);
   return pPVar4;
 }
 
@@ -264,7 +263,7 @@ LAB_1427abe57:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ParticleStringHash __cdecl Particle_HashString(char *param_1,ulong64 param_2)
+ParticleStringHash __cdecl Particle_HashString(char *name,ulong64 nameLen)
 
 {
   ulong64 uVar1;
@@ -273,24 +272,24 @@ ParticleStringHash __cdecl Particle_HashString(char *param_1,ulong64 param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == 0) {
+  if (nameLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleloadobj.cpp",
                        0x115,ASSERT_TYPE_ASSERT,"(nameLen > 0)","%s");
   }
-  Core_strncpy(local_128,0x104,param_1,param_2);
+  Core_strncpy(local_128,0x104,name,nameLen);
   I_strlwr(local_128);
-  uVar1 = CoD_XXH64(local_128,param_2,0);
+  uVar1 = CoD_XXH64(local_128,nameLen,0);
   return (ParticleStringHash)uVar1 ^ (ParticleStringHash)(uVar1 >> 0x20);
 }
 
 
 // 1427ABD40  Core_strncpy<260>  (<external>/workspace/iw8/shared/codware/core/core_string.h:357)
 
-void __cdecl Core_strncpy<260>(char (*param_1) [260],char *param_2,ulong64 param_3)
+void __cdecl Core_strncpy<260>(char (*dest) [260],char *src,ulong64 count)
 
 {
-  Core_strncpy(*param_1,0x104,param_2,param_3);
+  Core_strncpy(*dest,0x104,src,count);
   return;
 }
 

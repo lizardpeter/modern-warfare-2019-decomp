@@ -2,7 +2,7 @@
 
 // 1437A9900  register_prng  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/crypt/crypt_register_prng.c:22)
 
-int __cdecl register_prng(ltc_prng_descriptor *param_1)
+int __cdecl register_prng(ltc_prng_descriptor *prng)
 
 {
   longlong lVar1;
@@ -21,7 +21,7 @@ int __cdecl register_prng(ltc_prng_descriptor *param_1)
   iVar12 = 0;
   iVar11 = 0;
   do {
-    iVar8 = memcmp(&prng_descriptor + (longlong)iVar11 * 0x50,param_1,0x50);
+    iVar8 = memcmp(&prng_descriptor + (longlong)iVar11 * 0x50,prng,0x50);
     if (iVar8 == 0) {
       return iVar11;
     }
@@ -30,26 +30,26 @@ int __cdecl register_prng(ltc_prng_descriptor *param_1)
   plVar9 = (longlong *)&prng_descriptor;
   do {
     if (*plVar9 == 0) {
-      uVar3 = *(undefined8 *)&param_1->export_size;
-      p_Var4 = param_1->start;
-      p_Var5 = param_1->add_entropy;
+      uVar3 = *(undefined8 *)&prng->export_size;
+      p_Var4 = prng->start;
+      p_Var5 = prng->add_entropy;
       lVar10 = (longlong)iVar12;
       lVar1 = lVar10 * 0x50;
-      *(char **)(&prng_descriptor + lVar1) = param_1->name;
+      *(char **)(&prng_descriptor + lVar1) = prng->name;
       *(undefined8 *)(lVar1 + 0x156677838) = uVar3;
       *(_func___cdecl_int_prng_state_ptr **)(lVar1 + 0x156677840) = p_Var4;
       *(_func___cdecl_int_uchar_ptr_ulong_prng_state_ptr **)(lVar1 + 0x156677848) = p_Var5;
-      p_Var6 = param_1->read;
-      p_Var4 = param_1->done;
-      p_Var7 = param_1->pexport;
+      p_Var6 = prng->read;
+      p_Var4 = prng->done;
+      p_Var7 = prng->pexport;
       lVar1 = lVar10 * 0x50;
-      *(_func___cdecl_int_prng_state_ptr **)(&DAT_156677850 + lVar1) = param_1->ready;
+      *(_func___cdecl_int_prng_state_ptr **)(&DAT_156677850 + lVar1) = prng->ready;
       *(_func___cdecl_ulong_uchar_ptr_ulong_prng_state_ptr **)(&DAT_156677858 + lVar1) = p_Var6;
       *(_func___cdecl_int_prng_state_ptr **)(lVar1 + 0x156677860) = p_Var4;
       *(_func___cdecl_int_uchar_ptr_ulong_ptr_prng_state_ptr **)(lVar1 + 0x156677868) = p_Var7;
-      p_Var2 = param_1->test;
+      p_Var2 = prng->test;
       *(_func___cdecl_int_uchar_ptr_ulong_prng_state_ptr **)(&DAT_156677870 + lVar10 * 0x50) =
-           param_1->pimport;
+           prng->pimport;
       *(_func___cdecl_int **)(lVar10 * 0x50 + 0x156677878) = p_Var2;
       return iVar12;
     }

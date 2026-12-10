@@ -8,59 +8,59 @@
 // global ltc_free 148741558 HighGlobal _func___cdecl_void_void_ptr * (8)
 
 int __cdecl
-rsa_decrypt_key_ex(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4,uchar *param_5,
-                  ulong param_6,int param_7,int param_8,int *param_9,Rsa_key *param_10)
+rsa_decrypt_key_ex(uchar *in,ulong inlen,uchar *out,ulong *outlen,uchar *lparam,ulong lparamlen,
+                  int hash_idx,int padding,int *stat,Rsa_key *key)
 
 {
   int iVar1;
-  int *piVar2;
-  Rsa_key *pRVar3;
-  int iVar4;
-  ulong uVar5;
-  ulong uVar6;
-  uchar *puVar7;
+  int *is_valid;
+  Rsa_key *pRVar2;
+  int iVar3;
+  ulong modulus_bitlen;
+  ulong uVar4;
+  uchar *msg;
   
-  piVar2 = param_9;
-  iVar1 = param_8;
-  *param_9 = 0;
-  if (param_8 != 1) {
-    if (param_8 != 2) {
+  is_valid = stat;
+  iVar1 = padding;
+  *stat = 0;
+  if (padding != 1) {
+    if (padding != 2) {
       return 0x18;
     }
-    iVar4 = hash_is_valid(param_7);
-    if (iVar4 != 0) {
-      return iVar4;
+    iVar3 = hash_is_valid(hash_idx);
+    if (iVar3 != 0) {
+      return iVar3;
     }
   }
-  pRVar3 = param_10;
-  uVar5 = (*ltc_mp.count_bits)(param_10->N);
-  uVar6 = (*ltc_mp.unsigned_size)(pRVar3->N);
-  if (uVar6 == param_2) {
-    puVar7 = (*ltc_malloc)((ulonglong)param_2);
-    if (puVar7 == (uchar *)0x0) {
-      iVar4 = 0xd;
+  pRVar2 = key;
+  modulus_bitlen = (*ltc_mp.count_bits)(key->N);
+  uVar4 = (*ltc_mp.unsigned_size)(pRVar2->N);
+  if (uVar4 == inlen) {
+    msg = (*ltc_malloc)((ulonglong)inlen);
+    if (msg == (uchar *)0x0) {
+      iVar3 = 0xd;
     }
     else {
-      param_8 = param_2;
-      iVar4 = (*ltc_mp.rsa_me)(param_1,param_2,puVar7,(ulong *)&param_8,1,param_10);
-      if (iVar4 == 0) {
+      padding = inlen;
+      iVar3 = (*ltc_mp.rsa_me)(in,inlen,msg,(ulong *)&padding,1,key);
+      if (iVar3 == 0) {
         if (iVar1 == 2) {
-          iVar4 = pkcs_1_oaep_decode(puVar7,param_8,param_5,param_6,uVar5,param_7,param_3,param_4,
-                                     piVar2);
+          iVar3 = pkcs_1_oaep_decode(msg,padding,lparam,lparamlen,modulus_bitlen,hash_idx,out,outlen
+                                     ,is_valid);
         }
         else {
-          iVar4 = pkcs_1_v1_5_decode(puVar7,param_8,2,uVar5,param_3,param_4,piVar2);
+          iVar3 = pkcs_1_v1_5_decode(msg,padding,2,modulus_bitlen,out,outlen,is_valid);
         }
-        (*ltc_free)(puVar7);
+        (*ltc_free)(msg);
       }
       else {
-        (*ltc_free)(puVar7);
+        (*ltc_free)(msg);
       }
     }
   }
   else {
-    iVar4 = 7;
+    iVar3 = 7;
   }
-  return iVar4;
+  return iVar3;
 }
 

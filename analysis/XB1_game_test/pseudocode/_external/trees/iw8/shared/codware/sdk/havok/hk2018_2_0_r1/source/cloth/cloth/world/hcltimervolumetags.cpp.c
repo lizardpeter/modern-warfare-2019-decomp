@@ -81,7 +81,7 @@ void __thiscall hclTimerVolumeTags::~hclTimerVolumeTags(hclTimerVolumeTags *this
 
 bool __thiscall
 hclTimerVolumeTags::addMonitorStreamTag
-          (hclTimerVolumeTags *this,hkMonitorStream *param_1,VolumeType param_2)
+          (hclTimerVolumeTags *this,hkMonitorStream *monitorStream,VolumeType type)
 
 {
   undefined4 uVar1;
@@ -99,9 +99,9 @@ hclTimerVolumeTags::addMonitorStreamTag
   local_38 = (undefined4 *)0x0;
   local_30 = 0;
   local_2c = 0x80000000;
-  bVar2 = getViewerTags(this,param_2,(hkArray<int,hkContainerHeapAllocator> *)&local_38);
+  bVar2 = getViewerTags(this,type,(hkArray<int,hkContainerHeapAllocator> *)&local_38);
   if (bVar2) {
-    if ((param_1->m_end < param_1->m_capacityMinus16) && (local_30 != 0)) {
+    if ((monitorStream->m_end < monitorStream->m_capacityMinus16) && (local_30 != 0)) {
       uVar4 = (ulonglong)((longlong)(local_38 + local_30) + (3 - (longlong)local_38)) >> 2;
       if (local_38 + local_30 < local_38) {
         uVar4 = uVar3;
@@ -113,7 +113,7 @@ hclTimerVolumeTags::addMonitorStreamTag
           uVar1 = *puVar5;
           local_res20 = (undefined4 *)0x0;
           hkMonitorStream::monitorAddStruct
-                    (param_1,"As",&local_res20,(Type *)hkTimerVolumeTag::typeData,4,4);
+                    (monitorStream,"As",&local_res20,(Type *)hkTimerVolumeTag::typeData,4,4);
           if (local_res20 != (undefined4 *)0x0) {
             *local_res20 = uVar1;
           }
@@ -143,43 +143,43 @@ hclTimerVolumeTags::addMonitorStreamTag
 
 bool __thiscall
 hclTimerVolumeTags::getViewerTags
-          (hclTimerVolumeTags *this,VolumeType param_1,
-          hkArray<int,hkContainerHeapAllocator> *param_2)
+          (hclTimerVolumeTags *this,VolumeType type,
+          hkArray<int,hkContainerHeapAllocator> *viewerTagsOut)
 
 {
-  hkMemoryAllocator *phVar1;
-  int *piVar2;
-  int iVar3;
+  hkMemoryAllocator *mem;
+  int *src;
+  int numElem;
   
-  if (param_1 == EXECUTE_OPERATORS) {
-    iVar3 = *(int *)&(this->m_executeOperators).field_0x8;
-    piVar2 = *(int **)&this->m_executeOperators;
+  if (type == EXECUTE_OPERATORS) {
+    numElem = *(int *)&(this->m_executeOperators).field_0x8;
+    src = *(int **)&this->m_executeOperators;
   }
-  else if (param_1 == SIMULATE_OPERATORS) {
-    iVar3 = *(int *)&(this->m_simulateOperators).field_0x8;
-    piVar2 = *(int **)&this->m_simulateOperators;
+  else if (type == SIMULATE_OPERATORS) {
+    numElem = *(int *)&(this->m_simulateOperators).field_0x8;
+    src = *(int **)&this->m_simulateOperators;
   }
-  else if (param_1 == COLLIDE_AND_SOLVE) {
-    iVar3 = *(int *)&(this->m_collideAndSolve).field_0x8;
-    piVar2 = *(int **)&this->m_collideAndSolve;
+  else if (type == COLLIDE_AND_SOLVE) {
+    numElem = *(int *)&(this->m_collideAndSolve).field_0x8;
+    src = *(int **)&this->m_collideAndSolve;
   }
-  else if (param_1 == UPDATE_CLOTH_SENSORS) {
-    iVar3 = *(int *)&(this->m_updateClothSensors).field_0x8;
-    piVar2 = *(int **)&this->m_updateClothSensors;
+  else if (type == UPDATE_CLOTH_SENSORS) {
+    numElem = *(int *)&(this->m_updateClothSensors).field_0x8;
+    src = *(int **)&this->m_updateClothSensors;
   }
   else {
-    if (param_1 != COMPUTE_CONTACT_PLANES) {
+    if (type != COMPUTE_CONTACT_PLANES) {
       return false;
     }
-    iVar3 = *(int *)&(this->m_computeContactPlanes).field_0x8;
-    piVar2 = *(int **)&this->m_computeContactPlanes;
+    numElem = *(int *)&(this->m_computeContactPlanes).field_0x8;
+    src = *(int **)&this->m_computeContactPlanes;
   }
-  phVar1 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&param_2->field_0xc & 0x3fffffff) < iVar3) {
-    hkArrayUtil::_reserve(phVar1,param_2,iVar3,4);
+  mem = hkMemHeapAllocator();
+  if ((int)(*(uint *)&viewerTagsOut->field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(mem,viewerTagsOut,numElem,4);
   }
-  hkArrayBase<int>::copy<int>(*(int **)param_2,piVar2,iVar3);
-  *(int *)&param_2->field_0x8 = iVar3;
+  hkArrayBase<int>::copy<int>(*(int **)viewerTagsOut,src,numElem);
+  *(int *)&viewerTagsOut->field_0x8 = numElem;
   return true;
 }
 

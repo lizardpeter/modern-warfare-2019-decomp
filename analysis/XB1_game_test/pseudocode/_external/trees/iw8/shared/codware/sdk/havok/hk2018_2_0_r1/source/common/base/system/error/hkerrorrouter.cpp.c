@@ -27,14 +27,14 @@ void __cdecl `dynamic_initializer_for_'hkErrorRouter::singletonEntry__(void)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::initWith<hkErrorRouter,hkErrorRouter>(hkRefPtr<hkErrorRouter> *param_1)
+hkSingletonUtil::initWith<hkErrorRouter,hkErrorRouter>(hkRefPtr<hkErrorRouter> *ptr)
 
 {
   hkErrorRouter *this;
   hkMemoryRouter *phVar1;
   hkErrorRouter *phVar2;
   
-  if (param_1->m_ptr == (hkErrorRouter *)0x0) {
+  if (ptr->m_ptr == (hkErrorRouter *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -46,12 +46,12 @@ hkSingletonUtil::initWith<hkErrorRouter,hkErrorRouter>(hkRefPtr<hkErrorRouter> *
     else {
       phVar2 = hkErrorRouter::hkErrorRouter(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkErrorRouter *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -130,31 +130,31 @@ void __thiscall hkErrorRouter::~hkErrorRouter(hkErrorRouter *this)
 
 // 142BCB2E0  addHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/error/hkerrorrouter.cpp:27)
 
-void __thiscall hkErrorRouter::addHandler(hkErrorRouter *this,hkError *param_1)
+void __thiscall hkErrorRouter::addHandler(hkErrorRouter *this,hkError *errorHandler)
 
 {
   undefined1 *puVar1;
   undefined8 *puVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
+  hkMemoryAllocator *mem;
+  uint uVar3;
   
-  if (param_1 != (hkError *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (errorHandler != (hkError *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)errorHandler);
   }
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_registeredHandlers).field_0x8;
-  if (uVar4 == (*(uint *)&(this->m_registeredHandlers).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,&this->m_registeredHandlers,8);
-    uVar4 = *(uint *)&(this->m_registeredHandlers).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_registeredHandlers).field_0x8;
+  if (uVar3 == (*(uint *)&(this->m_registeredHandlers).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_registeredHandlers,8);
+    uVar3 = *(uint *)&(this->m_registeredHandlers).field_0x8;
   }
-  puVar2 = (undefined8 *)(*(longlong *)&this->m_registeredHandlers + (longlong)(int)uVar4 * 8);
-  if ((puVar2 != (undefined8 *)0x0) && (*puVar2 = param_1, param_1 != (hkError *)0x0)) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  puVar2 = (undefined8 *)(*(longlong *)&this->m_registeredHandlers + (longlong)(int)uVar3 * 8);
+  if ((puVar2 != (undefined8 *)0x0) && (*puVar2 = errorHandler, errorHandler != (hkError *)0x0)) {
+    hkReferencedObject::addReference((hkReferencedObject *)errorHandler);
   }
   puVar1 = &(this->m_registeredHandlers).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
-  if (param_1 != (hkError *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  if (errorHandler != (hkError *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)errorHandler);
   }
   return;
 }
@@ -164,14 +164,14 @@ void __thiscall hkErrorRouter::addHandler(hkErrorRouter *this,hkError *param_1)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkResult __cdecl hkSingletonUtil::init<hkErrorRouter>(hkRefPtr<hkErrorRouter> *param_1)
+hkResult __cdecl hkSingletonUtil::init<hkErrorRouter>(hkRefPtr<hkErrorRouter> *ptr)
 
 {
   hkErrorRouter *this;
   hkMemoryRouter *phVar1;
   hkErrorRouter *phVar2;
   
-  if (param_1->m_ptr == (hkErrorRouter *)0x0) {
+  if (ptr->m_ptr == (hkErrorRouter *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -183,12 +183,12 @@ hkResult __cdecl hkSingletonUtil::init<hkErrorRouter>(hkRefPtr<hkErrorRouter> *p
     else {
       phVar2 = hkErrorRouter::hkErrorRouter(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkErrorRouter *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -198,7 +198,7 @@ hkResult __cdecl hkSingletonUtil::init<hkErrorRouter>(hkRefPtr<hkErrorRouter> *p
 
 // 142BCB4C0  removeHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/error/hkerrorrouter.cpp:32)
 
-void __thiscall hkErrorRouter::removeHandler(hkErrorRouter *this,hkError *param_1)
+void __thiscall hkErrorRouter::removeHandler(hkErrorRouter *this,hkError *errorHandler)
 
 {
   int iVar1;
@@ -209,8 +209,8 @@ void __thiscall hkErrorRouter::removeHandler(hkErrorRouter *this,hkError *param_
   int iVar5;
   ulonglong uVar6;
   
-  if (param_1 != (hkError *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (errorHandler != (hkError *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)errorHandler);
   }
   iVar1 = *(int *)&(this->m_registeredHandlers).field_0x8;
   uVar4 = 0;
@@ -219,7 +219,7 @@ void __thiscall hkErrorRouter::removeHandler(hkErrorRouter *this,hkError *param_
     uVar6 = uVar4;
     do {
       iVar5 = (int)uVar6;
-      if ((hkError *)*plVar3 == param_1) goto LAB_142bcb518;
+      if ((hkError *)*plVar3 == errorHandler) goto LAB_142bcb518;
       uVar6 = (ulonglong)(iVar5 + 1);
       uVar4 = uVar4 + 1;
       plVar3 = plVar3 + 1;
@@ -227,8 +227,8 @@ void __thiscall hkErrorRouter::removeHandler(hkErrorRouter *this,hkError *param_
   }
   iVar5 = -1;
 LAB_142bcb518:
-  if (param_1 != (hkError *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  if (errorHandler != (hkError *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)errorHandler);
   }
   if (-1 < iVar5) {
     this_00 = *(hkReferencedObject **)
@@ -250,22 +250,22 @@ LAB_142bcb518:
 
 // 142BCB040  quit<hkErrorRouter>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hkErrorRouter>(hkRefPtr<hkErrorRouter> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hkErrorRouter>(hkRefPtr<hkErrorRouter> *ptr)
 
 {
   hkErrorRouter *this;
   hkErrorRouter *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (hkErrorRouter *)0x0;
   if (this != (hkErrorRouter *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (hkErrorRouter *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (hkErrorRouter *)0x0;
+  ptr->m_ptr = (hkErrorRouter *)0x0;
   if (this != (hkErrorRouter *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -278,8 +278,7 @@ hkResult __cdecl hkSingletonUtil::quit<hkErrorRouter>(hkRefPtr<hkErrorRouter> *p
 /* WARNING: Enum "Message": Some values do not have unique names */
 
 int __thiscall
-hkErrorRouter::message
-          (hkErrorRouter *this,Message param_1,int param_2,char *param_3,char *param_4,int param_5)
+hkErrorRouter::message(hkErrorRouter *this,Message msg,int id,char *description,char *file,int line)
 
 {
   longlong *plVar1;
@@ -296,7 +295,7 @@ hkErrorRouter::message
       do {
         this->m_handlingMessage = true;
         plVar1 = *(longlong **)(lVar4 + *(longlong *)&this->m_registeredHandlers);
-        iVar2 = (**(code **)(*plVar1 + 0x18))(plVar1,param_1,param_2,param_3,param_4,param_5);
+        iVar2 = (**(code **)(*plVar1 + 0x18))(plVar1,msg,id,description,file,line);
         iVar3 = iVar3 + 1;
         this->m_handlingMessage = false;
         lVar4 = lVar4 + 8;
@@ -311,7 +310,7 @@ hkErrorRouter::message
 
 // 142BCB5A0  setEnabled  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/error/hkerrorrouter.cpp:69)
 
-void __thiscall hkErrorRouter::setEnabled(hkErrorRouter *this,int param_1,hkBool param_2)
+void __thiscall hkErrorRouter::setEnabled(hkErrorRouter *this,int id,hkBool enabled)
 
 {
   return;
@@ -320,13 +319,13 @@ void __thiscall hkErrorRouter::setEnabled(hkErrorRouter *this,int param_1,hkBool
 
 // 142BCB3A0  isEnabled  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/error/hkerrorrouter.cpp:74)
 
-hkBool __thiscall hkErrorRouter::isEnabled(hkErrorRouter *this,int param_1)
+hkBool __thiscall hkErrorRouter::isEnabled(hkErrorRouter *this,int id)
 
 {
   undefined4 in_register_00000014;
   
-  *(undefined1 *)CONCAT44(in_register_00000014,param_1) = 1;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)CONCAT44(in_register_00000014,id) = 1;
+  return (hkBool)(char)id;
 }
 
 

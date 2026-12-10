@@ -45,8 +45,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl
-G_VehicleSP_UpdateOrientToVelocity(Vehicle *param_1,VehicleOrientTo *param_2,int param_3)
+void __cdecl G_VehicleSP_UpdateOrientToVelocity(Vehicle *veh,VehicleOrientTo *orientTo,int angles)
 
 {
   undefined1 auVar1 [16];
@@ -60,27 +59,27 @@ G_VehicleSP_UpdateOrientToVelocity(Vehicle *param_1,VehicleOrientTo *param_2,int
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_2 != (VehicleOrientTo *)0x0) {
+  if (orientTo != (VehicleOrientTo *)0x0) {
     auVar6 = ZEXT464(0x3f800000);
     fVar2 = 1.0;
-    if (0.0 < param_1->orientToStartTime) {
-      fVar2 = I_fclamp(param_1->orientToTime / param_1->orientToStartTime,0.0,1.0);
+    if (0.0 < veh->orientToStartTime) {
+      fVar2 = I_fclamp(veh->orientToTime / veh->orientToStartTime,0.0,1.0);
       fVar2 = auVar6._0_4_ - fVar2;
     }
     auVar5 = auVar6._0_16_;
     fVar2 = fVar2 * 0.7 + 0.3;
-    if (param_3 == 0) {
-      local_58.v[0] = (param_2->target).v[0] - (param_2->current).v[0];
-      local_58.v[2] = (param_2->target).v[2] - (param_2->current).v[2];
-      local_58.v[1] = (param_2->target).v[1] - (param_2->current).v[1];
+    if (angles == 0) {
+      local_58.v[0] = (orientTo->target).v[0] - (orientTo->current).v[0];
+      local_58.v[2] = (orientTo->target).v[2] - (orientTo->current).v[2];
+      local_58.v[1] = (orientTo->target).v[1] - (orientTo->current).v[1];
     }
     else {
-      AnglesSubtract(&param_2->target,&param_2->current,&local_58);
+      AnglesSubtract(&orientTo->target,&orientTo->current,&local_58);
       auVar5 = auVar6._0_16_;
     }
     fVar4 = SQRT(local_58.v[1] * local_58.v[1] + local_58.v[0] * local_58.v[0] +
@@ -91,14 +90,14 @@ G_VehicleSP_UpdateOrientToVelocity(Vehicle *param_1,VehicleOrientTo *param_2,int
     local_58.v[0] = local_58.v[0] * fVar3;
     local_58.v[1] = local_58.v[1] * fVar3;
     local_58.v[2] = local_58.v[2] * fVar3;
-    fVar2 = ((fVar4 * 2.0) / param_1->orientToTime - param_2->tgtSpeed) * fVar2 +
-            (auVar5._0_4_ - fVar2) * param_2->speed;
-    param_2->speed = fVar2;
+    fVar2 = ((fVar4 * 2.0) / veh->orientToTime - orientTo->tgtSpeed) * fVar2 +
+            (auVar5._0_4_ - fVar2) * orientTo->speed;
+    orientTo->speed = fVar2;
     if (level.frameDuration != 0) {
       fVar3 = (float)level.frameDuration;
-      (param_2->current).v[0] = fVar3 * local_58.v[0] * fVar2 * 0.001 + (param_2->current).v[0];
-      (param_2->current).v[1] = fVar3 * local_58.v[1] * fVar2 * 0.001 + (param_2->current).v[1];
-      (param_2->current).v[2] = fVar3 * local_58.v[2] * fVar2 * 0.001 + (param_2->current).v[2];
+      (orientTo->current).v[0] = fVar3 * local_58.v[0] * fVar2 * 0.001 + (orientTo->current).v[0];
+      (orientTo->current).v[1] = fVar3 * local_58.v[1] * fVar2 * 0.001 + (orientTo->current).v[1];
+      (orientTo->current).v[2] = fVar3 * local_58.v[2] * fVar2 * 0.001 + (orientTo->current).v[2];
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -129,23 +128,23 @@ G_VehicleSP_UpdateOrientToVelocity(Vehicle *param_1,VehicleOrientTo *param_2,int
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_VehicleSP_IsVehicleScriptedAnimRunning(Vehicle *param_1)
+int __cdecl G_VehicleSP_IsVehicleScriptedAnimRunning(Vehicle *veh)
 
 {
   EntityAnimScript *pEVar1;
   bool bVar2;
-  XAnimTree *pXVar3;
-  XAnim_s *pXVar4;
+  XAnimTree *tree;
+  XAnim_s *anims;
+  float fVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
   
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"( veh )","%s");
   }
-  pEVar1 = param_1->ent->scripted;
+  pEVar1 = veh->ent->scripted;
   if ((pEVar1 == (EntityAnimScript *)0x0) || (pEVar1->anim == 0)) {
     return 0;
   }
@@ -157,19 +156,19 @@ int __cdecl G_VehicleSP_IsVehicleScriptedAnimRunning(Vehicle *param_1)
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_SCRIPTED_ANIMATION ) )"
                        ,"%s");
   }
-  pXVar3 = G_Utils_GetEntAnimTree(param_1->ent);
-  if (pXVar3 != (XAnimTree *)0x0) {
-    pXVar4 = XAnimGetAnims(pXVar3);
-    if (pXVar4 == (XAnim_s *)0x0) {
+  tree = G_Utils_GetEntAnimTree(veh->ent);
+  if (tree != (XAnimTree *)0x0) {
+    anims = XAnimGetAnims(tree);
+    if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x99,
                          ASSERT_TYPE_ASSERT,"( anims )","%s");
     }
-    fVar5 = XAnimGetTime(pXVar3,0,XANIM_SUBTREE_DEFAULT,(uint)pEVar1->anim);
-    fVar6 = G_Vehicle_GetDeltaTime();
-    fVar7 = XAnimGetLength(pXVar4,(uint)pEVar1->anim);
-    if ((fVar7 * (1.0 - fVar5) < fVar6) &&
-       (bVar2 = XAnimIsLooped(pXVar4,(uint)pEVar1->anim), !bVar2)) {
+    fVar3 = XAnimGetTime(tree,0,XANIM_SUBTREE_DEFAULT,(uint)pEVar1->anim);
+    fVar4 = G_Vehicle_GetDeltaTime();
+    fVar5 = XAnimGetLength(anims,(uint)pEVar1->anim);
+    if ((fVar5 * (1.0 - fVar3) < fVar4) && (bVar2 = XAnimIsLooped(anims,(uint)pEVar1->anim), !bVar2)
+       ) {
       return 0;
     }
     return 1;
@@ -198,50 +197,50 @@ int __cdecl G_VehicleSP_IsVehicleScriptedAnimRunning(Vehicle *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleSP_FinishAnimatedFrameExtras(Vehicle *param_1,bool param_2,float param_3)
+void __cdecl G_VehicleSP_FinishAnimatedFrameExtras(Vehicle *veh,bool waitNodeHit,float prevSpeed)
 
 {
   float fVar1;
-  gentity_s *pgVar2;
-  bool bVar3;
+  gentity_s *ent;
+  bool bVar2;
   
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0xbf,
                        ASSERT_TYPE_ASSERT,"( veh )","%s");
   }
-  bVar3 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-  if (!bVar3) {
+  bVar2 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_SCRIPTED_ANIMATION ) )"
                        ,"%s");
   }
-  pgVar2 = param_1->ent;
-  G_Vehicle_CalcPhysVelFromPrevState(param_1);
-  if ((param_2) && (-1 < param_1->waitNode)) {
-    GScr_Notify(pgVar2,scr_const.reached_wait_node,0);
+  ent = veh->ent;
+  G_Vehicle_CalcPhysVelFromPrevState(veh);
+  if ((waitNodeHit) && (-1 < veh->waitNode)) {
+    GScr_Notify(ent,scr_const.reached_wait_node,0);
   }
-  bVar3 = G_VehiclePath_IsEndOfPath(&param_1->pathPos);
-  if (bVar3) {
-    GScr_Notify(pgVar2,scr_const.reached_end_node,0);
+  bVar2 = G_VehiclePath_IsEndOfPath(&veh->pathPos);
+  if (bVar2) {
+    GScr_Notify(ent,scr_const.reached_end_node,0);
   }
-  fVar1 = param_1->waitSpeed;
+  fVar1 = veh->waitSpeed;
   if (fVar1 < 0.0) {
     return;
   }
-  if (param_3 <= fVar1) {
-    if (fVar1 <= param_1->pathSpeed) goto LAB_14209c2a6;
-    if (param_3 < fVar1) {
+  if (prevSpeed <= fVar1) {
+    if (fVar1 <= veh->pathSpeed) goto LAB_14209c2a6;
+    if (prevSpeed < fVar1) {
       return;
     }
   }
-  if (fVar1 < param_1->pathSpeed) {
+  if (fVar1 < veh->pathSpeed) {
     return;
   }
 LAB_14209c2a6:
-  GScr_Notify(pgVar2,scr_const.reached_wait_speed,0);
+  GScr_Notify(ent,scr_const.reached_wait_speed,0);
   return;
 }
 
@@ -264,7 +263,7 @@ LAB_14209c2a6:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __cdecl
-G_VehicleSP_UpdateAnimatedSubState(Vehicle *param_1,VehiclePathPos *param_2,bool *param_3)
+G_VehicleSP_UpdateAnimatedSubState(Vehicle *veh,VehiclePathPos *nextVpp,bool *waitNodeHit)
 
 {
   uint *puVar1;
@@ -287,7 +286,7 @@ G_VehicleSP_UpdateAnimatedSubState(Vehicle *param_1,VehiclePathPos *param_2,bool
   VehicleOrientTo *pVVar18;
   undefined1 auVar19 [16];
   
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"( veh )","%s");
@@ -300,46 +299,46 @@ G_VehicleSP_UpdateAnimatedSubState(Vehicle *param_1,VehiclePathPos *param_2,bool
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_SCRIPTED_ANIMATION ) )"
                        ,"%s");
   }
-  pgVar2 = param_1->ent;
+  pgVar2 = veh->ent;
   puVar1 = &(pgVar2->s).lerp.u.primaryLight.packedColorB_Fov;
   *puVar1 = *puVar1 & 0xffffff7f;
-  if (ABS(param_1->orientToTime) <= 0.001) {
-    iVar16 = G_VehicleSP_IsVehicleScriptedAnimRunning(param_1);
+  if (ABS(veh->orientToTime) <= 0.001) {
+    iVar16 = G_VehicleSP_IsVehicleScriptedAnimRunning(veh);
     if (iVar16 == 0) {
-      if ((param_2 != (VehiclePathPos *)0x0) && ((param_2->flags & 2) != 0)) {
-        bVar15 = G_VehiclePath_IsEndOfPath(param_2);
+      if ((nextVpp != (VehiclePathPos *)0x0) && ((nextVpp->flags & 2) != 0)) {
+        bVar15 = G_VehiclePath_IsEndOfPath(nextVpp);
         if (bVar15) {
           return 1;
         }
-        param_2->flags = param_2->flags & 0xfffd;
+        nextVpp->flags = nextVpp->flags & 0xfffd;
       }
       return 0;
     }
     G_Animscripted_Think(pgVar2);
-    (param_1->phys).origin.v[0] = (pgVar2->r).currentOrigin.v[0];
-    (param_1->phys).origin.v[1] = (pgVar2->r).currentOrigin.v[1];
-    (param_1->phys).origin.v[2] = (pgVar2->r).currentOrigin.v[2];
-    (param_1->phys).angles.v[0] = (pgVar2->r).currentAngles.v[0];
-    (param_1->phys).angles.v[1] = (pgVar2->r).currentAngles.v[1];
-    (param_1->phys).angles.v[2] = (pgVar2->r).currentAngles.v[2];
+    (veh->phys).origin.v[0] = (pgVar2->r).currentOrigin.v[0];
+    (veh->phys).origin.v[1] = (pgVar2->r).currentOrigin.v[1];
+    (veh->phys).origin.v[2] = (pgVar2->r).currentOrigin.v[2];
+    (veh->phys).angles.v[0] = (pgVar2->r).currentAngles.v[0];
+    (veh->phys).angles.v[1] = (pgVar2->r).currentAngles.v[1];
+    (veh->phys).angles.v[2] = (pgVar2->r).currentAngles.v[2];
     puVar1 = &(pgVar2->s).lerp.u.primaryLight.packedColorB_Fov;
     *puVar1 = *puVar1 | 0x80;
-    if (param_2 == (VehiclePathPos *)0x0) {
+    if (nextVpp == (VehiclePathPos *)0x0) {
       return 1;
     }
-    bVar15 = G_VehiclePath_IsEndOfPath(param_2);
+    bVar15 = G_VehiclePath_IsEndOfPath(nextVpp);
     if (bVar15) {
-      param_2->flags = param_2->flags | 2;
+      nextVpp->flags = nextVpp->flags | 2;
     }
   }
   else {
-    G_VehicleSP_UpdateOrientToVelocity(param_1,&param_1->orientToOrigin,0);
-    (param_1->phys).origin.v[0] = (param_1->orientToOrigin).current.v[0];
-    (param_1->phys).origin.v[1] = (param_1->orientToOrigin).current.v[1];
-    (param_1->phys).origin.v[2] = (param_1->orientToOrigin).current.v[2];
-    G_VehicleSP_UpdateOrientToVelocity(param_1,&param_1->orientToAngles,1);
+    G_VehicleSP_UpdateOrientToVelocity(veh,&veh->orientToOrigin,0);
+    (veh->phys).origin.v[0] = (veh->orientToOrigin).current.v[0];
+    (veh->phys).origin.v[1] = (veh->orientToOrigin).current.v[1];
+    (veh->phys).origin.v[2] = (veh->orientToOrigin).current.v[2];
+    G_VehicleSP_UpdateOrientToVelocity(veh,&veh->orientToAngles,1);
     uVar17 = 0;
-    pVVar18 = &param_1->orientToAngles;
+    pVVar18 = &veh->orientToAngles;
     auVar19._0_12_ = ZEXT812(0);
     auVar19._12_4_ = 0;
     do {
@@ -363,11 +362,11 @@ G_VehicleSP_UpdateAnimatedSubState(Vehicle *param_1,VehiclePathPos *param_2,bool
       pVVar18 = (VehicleOrientTo *)((longlong)&pVVar18->current + 4);
       uVar17 = uVar17 + 1;
     } while ((int)uVar17 < 3);
-    (param_1->phys).angles.v[0] = (param_1->orientToAngles).current.v[0];
-    (param_1->phys).angles.v[1] = (param_1->orientToAngles).current.v[1];
-    (param_1->phys).angles.v[2] = (param_1->orientToAngles).current.v[2];
+    (veh->phys).angles.v[0] = (veh->orientToAngles).current.v[0];
+    (veh->phys).angles.v[1] = (veh->orientToAngles).current.v[1];
+    (veh->phys).angles.v[2] = (veh->orientToAngles).current.v[2];
   }
-  if (param_2 != (VehiclePathPos *)0x0) {
+  if (nextVpp != (VehiclePathPos *)0x0) {
     bVar15 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
     if (!bVar15) {
                     /* WARNING: Subroutine does not return */
@@ -376,98 +375,98 @@ G_VehicleSP_UpdateAnimatedSubState(Vehicle *param_1,VehiclePathPos *param_2,bool
                          "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_SCRIPTED_ANIMATION ) )"
                          ,"%s");
     }
-    pgVar2 = param_1->ent;
-    G_VehiclePath_UpdatePathPosAnimated(param_2,&(param_1->phys).origin,&(param_1->phys).angles);
+    pgVar2 = veh->ent;
+    G_VehiclePath_UpdatePathPosAnimated(nextVpp,&(veh->phys).origin,&(veh->phys).angles);
     bVar15 = G_VehiclePath_UpdatePathPosNotifies
-                       (&param_1->pathPos,param_2,(int)(pgVar2->s).number,param_1->waitNode,
+                       (&veh->pathPos,nextVpp,(int)(pgVar2->s).number,veh->waitNode,
                         VEH_PATH_NOTIFY_SCRIPT,VEH_PATH_FORWARD);
-    *param_3 = bVar15;
-    sVar6 = param_2->flags;
-    fVar3 = param_2->frac;
-    fVar7 = param_2->speed;
-    fVar8 = param_2->speedOverride;
-    (param_1->pathPos).nodeIdx = param_2->nodeIdx;
-    (param_1->pathPos).flags = sVar6;
-    (param_1->pathPos).frac = fVar3;
-    (param_1->pathPos).speed = fVar7;
-    (param_1->pathPos).speedOverride = fVar8;
-    uVar5 = *(undefined8 *)((longlong)&param_2->origin + 4);
-    *(undefined8 *)&(param_1->pathPos).lookAhead = *(undefined8 *)&param_2->lookAhead;
-    *(undefined8 *)((longlong)&(param_1->pathPos).origin + 4) = uVar5;
-    uVar5 = *(undefined8 *)((longlong)&param_2->angles + 8);
-    *(undefined8 *)&(param_1->pathPos).angles = *(undefined8 *)&param_2->angles;
-    *(undefined8 *)((longlong)&(param_1->pathPos).angles + 8) = uVar5;
-    uVar5 = *(undefined8 *)&param_2->driftOffset;
-    *(undefined8 *)((longlong)&(param_1->pathPos).lookPos + 4) =
-         *(undefined8 *)((longlong)&param_2->lookPos + 4);
-    *(undefined8 *)&(param_1->pathPos).driftOffset = uVar5;
-    sVar9 = param_2->switchNode[0].target;
-    sVar10 = param_2->switchNode[0].script_linkname;
-    *(undefined8 *)((longlong)&(param_1->pathPos).driftOffset + 8) =
-         *(undefined8 *)((longlong)&param_2->driftOffset + 8);
-    (param_1->pathPos).switchNode[0].target = sVar9;
-    (param_1->pathPos).switchNode[0].script_linkname = sVar10;
-    sVar6 = param_2->switchNode[0].index;
-    sVar11 = param_2->switchNode[0].flags;
-    fVar3 = param_2->switchNode[0].speed;
-    fVar7 = param_2->switchNode[0].lookAhead;
-    (param_1->pathPos).switchNode[0].script_noteworthy = param_2->switchNode[0].script_noteworthy;
-    (param_1->pathPos).switchNode[0].index = sVar6;
-    (param_1->pathPos).switchNode[0].flags = sVar11;
-    (param_1->pathPos).switchNode[0].speed = fVar3;
-    (param_1->pathPos).switchNode[0].lookAhead = fVar7;
-    uVar5 = *(undefined8 *)((longlong)&param_2->switchNode[0].origin + 8);
-    *(undefined8 *)&(param_1->pathPos).switchNode[0].origin =
-         *(undefined8 *)&param_2->switchNode[0].origin;
-    *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[0].origin + 8) = uVar5;
-    uVar5 = *(undefined8 *)&param_2->switchNode[0].angles;
-    *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[0].dir + 4) =
-         *(undefined8 *)((longlong)&param_2->switchNode[0].dir + 4);
-    *(undefined8 *)&(param_1->pathPos).switchNode[0].angles = uVar5;
-    sVar6 = param_2->switchNode[0].nextIdx;
-    sVar11 = param_2->switchNode[0].prevIdx;
-    sVar12 = param_2->switchNode[0].notifyIdx;
-    uVar13 = *(undefined2 *)&param_2->switchNode[0].field_0x4a;
-    *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[0].angles + 8) =
-         *(undefined8 *)((longlong)&param_2->switchNode[0].angles + 8);
-    (param_1->pathPos).switchNode[0].nextIdx = sVar6;
-    (param_1->pathPos).switchNode[0].prevIdx = sVar11;
-    (param_1->pathPos).switchNode[0].notifyIdx = sVar12;
-    *(undefined2 *)&(param_1->pathPos).switchNode[0].field_0x4a = uVar13;
-    sVar9 = param_2->switchNode[1].target;
-    sVar10 = param_2->switchNode[1].script_linkname;
-    sVar14 = param_2->switchNode[1].script_noteworthy;
-    (param_1->pathPos).switchNode[1].name = param_2->switchNode[1].name;
-    (param_1->pathPos).switchNode[1].target = sVar9;
-    (param_1->pathPos).switchNode[1].script_linkname = sVar10;
-    (param_1->pathPos).switchNode[1].script_noteworthy = sVar14;
-    sVar6 = param_2->switchNode[1].flags;
-    fVar3 = param_2->switchNode[1].speed;
-    uVar5 = *(undefined8 *)&param_2->switchNode[1].lookAhead;
-    (param_1->pathPos).switchNode[1].index = param_2->switchNode[1].index;
-    (param_1->pathPos).switchNode[1].flags = sVar6;
-    (param_1->pathPos).switchNode[1].speed = fVar3;
-    *(undefined8 *)&(param_1->pathPos).switchNode[1].lookAhead = uVar5;
-    uVar5 = *(undefined8 *)&param_2->switchNode[1].dir;
-    *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[1].origin + 4) =
-         *(undefined8 *)((longlong)&param_2->switchNode[1].origin + 4);
-    *(undefined8 *)&(param_1->pathPos).switchNode[1].dir = uVar5;
-    uVar5 = *(undefined8 *)((longlong)&param_2->switchNode[1].angles + 4);
-    *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[1].dir + 8) =
-         *(undefined8 *)((longlong)&param_2->switchNode[1].dir + 8);
-    *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[1].angles + 4) = uVar5;
-    sVar6 = param_2->switchNode[1].nextIdx;
-    sVar11 = param_2->switchNode[1].prevIdx;
-    (param_1->pathPos).switchNode[1].length = param_2->switchNode[1].length;
-    (param_1->pathPos).switchNode[1].nextIdx = sVar6;
-    (param_1->pathPos).switchNode[1].prevIdx = sVar11;
-    uVar13 = *(undefined2 *)&param_2->switchNode[1].field_0x4a;
-    (param_1->pathPos).switchNode[1].notifyIdx = param_2->switchNode[1].notifyIdx;
-    *(undefined2 *)&(param_1->pathPos).switchNode[1].field_0x4a = uVar13;
-    param_1->manualTime = 0.0;
-    bVar15 = G_VehiclePath_IsEndOfPath(&param_1->pathPos);
+    *waitNodeHit = bVar15;
+    sVar6 = nextVpp->flags;
+    fVar3 = nextVpp->frac;
+    fVar7 = nextVpp->speed;
+    fVar8 = nextVpp->speedOverride;
+    (veh->pathPos).nodeIdx = nextVpp->nodeIdx;
+    (veh->pathPos).flags = sVar6;
+    (veh->pathPos).frac = fVar3;
+    (veh->pathPos).speed = fVar7;
+    (veh->pathPos).speedOverride = fVar8;
+    uVar5 = *(undefined8 *)((longlong)&nextVpp->origin + 4);
+    *(undefined8 *)&(veh->pathPos).lookAhead = *(undefined8 *)&nextVpp->lookAhead;
+    *(undefined8 *)((longlong)&(veh->pathPos).origin + 4) = uVar5;
+    uVar5 = *(undefined8 *)((longlong)&nextVpp->angles + 8);
+    *(undefined8 *)&(veh->pathPos).angles = *(undefined8 *)&nextVpp->angles;
+    *(undefined8 *)((longlong)&(veh->pathPos).angles + 8) = uVar5;
+    uVar5 = *(undefined8 *)&nextVpp->driftOffset;
+    *(undefined8 *)((longlong)&(veh->pathPos).lookPos + 4) =
+         *(undefined8 *)((longlong)&nextVpp->lookPos + 4);
+    *(undefined8 *)&(veh->pathPos).driftOffset = uVar5;
+    sVar9 = nextVpp->switchNode[0].target;
+    sVar10 = nextVpp->switchNode[0].script_linkname;
+    *(undefined8 *)((longlong)&(veh->pathPos).driftOffset + 8) =
+         *(undefined8 *)((longlong)&nextVpp->driftOffset + 8);
+    (veh->pathPos).switchNode[0].target = sVar9;
+    (veh->pathPos).switchNode[0].script_linkname = sVar10;
+    sVar6 = nextVpp->switchNode[0].index;
+    sVar11 = nextVpp->switchNode[0].flags;
+    fVar3 = nextVpp->switchNode[0].speed;
+    fVar7 = nextVpp->switchNode[0].lookAhead;
+    (veh->pathPos).switchNode[0].script_noteworthy = nextVpp->switchNode[0].script_noteworthy;
+    (veh->pathPos).switchNode[0].index = sVar6;
+    (veh->pathPos).switchNode[0].flags = sVar11;
+    (veh->pathPos).switchNode[0].speed = fVar3;
+    (veh->pathPos).switchNode[0].lookAhead = fVar7;
+    uVar5 = *(undefined8 *)((longlong)&nextVpp->switchNode[0].origin + 8);
+    *(undefined8 *)&(veh->pathPos).switchNode[0].origin =
+         *(undefined8 *)&nextVpp->switchNode[0].origin;
+    *(undefined8 *)((longlong)&(veh->pathPos).switchNode[0].origin + 8) = uVar5;
+    uVar5 = *(undefined8 *)&nextVpp->switchNode[0].angles;
+    *(undefined8 *)((longlong)&(veh->pathPos).switchNode[0].dir + 4) =
+         *(undefined8 *)((longlong)&nextVpp->switchNode[0].dir + 4);
+    *(undefined8 *)&(veh->pathPos).switchNode[0].angles = uVar5;
+    sVar6 = nextVpp->switchNode[0].nextIdx;
+    sVar11 = nextVpp->switchNode[0].prevIdx;
+    sVar12 = nextVpp->switchNode[0].notifyIdx;
+    uVar13 = *(undefined2 *)&nextVpp->switchNode[0].field_0x4a;
+    *(undefined8 *)((longlong)&(veh->pathPos).switchNode[0].angles + 8) =
+         *(undefined8 *)((longlong)&nextVpp->switchNode[0].angles + 8);
+    (veh->pathPos).switchNode[0].nextIdx = sVar6;
+    (veh->pathPos).switchNode[0].prevIdx = sVar11;
+    (veh->pathPos).switchNode[0].notifyIdx = sVar12;
+    *(undefined2 *)&(veh->pathPos).switchNode[0].field_0x4a = uVar13;
+    sVar9 = nextVpp->switchNode[1].target;
+    sVar10 = nextVpp->switchNode[1].script_linkname;
+    sVar14 = nextVpp->switchNode[1].script_noteworthy;
+    (veh->pathPos).switchNode[1].name = nextVpp->switchNode[1].name;
+    (veh->pathPos).switchNode[1].target = sVar9;
+    (veh->pathPos).switchNode[1].script_linkname = sVar10;
+    (veh->pathPos).switchNode[1].script_noteworthy = sVar14;
+    sVar6 = nextVpp->switchNode[1].flags;
+    fVar3 = nextVpp->switchNode[1].speed;
+    uVar5 = *(undefined8 *)&nextVpp->switchNode[1].lookAhead;
+    (veh->pathPos).switchNode[1].index = nextVpp->switchNode[1].index;
+    (veh->pathPos).switchNode[1].flags = sVar6;
+    (veh->pathPos).switchNode[1].speed = fVar3;
+    *(undefined8 *)&(veh->pathPos).switchNode[1].lookAhead = uVar5;
+    uVar5 = *(undefined8 *)&nextVpp->switchNode[1].dir;
+    *(undefined8 *)((longlong)&(veh->pathPos).switchNode[1].origin + 4) =
+         *(undefined8 *)((longlong)&nextVpp->switchNode[1].origin + 4);
+    *(undefined8 *)&(veh->pathPos).switchNode[1].dir = uVar5;
+    uVar5 = *(undefined8 *)((longlong)&nextVpp->switchNode[1].angles + 4);
+    *(undefined8 *)((longlong)&(veh->pathPos).switchNode[1].dir + 8) =
+         *(undefined8 *)((longlong)&nextVpp->switchNode[1].dir + 8);
+    *(undefined8 *)((longlong)&(veh->pathPos).switchNode[1].angles + 4) = uVar5;
+    sVar6 = nextVpp->switchNode[1].nextIdx;
+    sVar11 = nextVpp->switchNode[1].prevIdx;
+    (veh->pathPos).switchNode[1].length = nextVpp->switchNode[1].length;
+    (veh->pathPos).switchNode[1].nextIdx = sVar6;
+    (veh->pathPos).switchNode[1].prevIdx = sVar11;
+    uVar13 = *(undefined2 *)&nextVpp->switchNode[1].field_0x4a;
+    (veh->pathPos).switchNode[1].notifyIdx = nextVpp->switchNode[1].notifyIdx;
+    *(undefined2 *)&(veh->pathPos).switchNode[1].field_0x4a = uVar13;
+    veh->manualTime = 0.0;
+    bVar15 = G_VehiclePath_IsEndOfPath(&veh->pathPos);
     if (bVar15) {
-      param_1->pathSpeed = 0.0;
+      veh->pathSpeed = 0.0;
     }
   }
   return 1;
@@ -505,7 +504,7 @@ G_VehicleSP_UpdateAnimatedSubState(Vehicle *param_1,VehiclePathPos *param_2,bool
 
 void __cdecl
 G_VehicleSP_OrientTo_Init
-          (Vehicle *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,float param_5)
+          (Vehicle *veh,vec3_t *tgtOrigin,vec3_t *tgtAngles,float tgtSpeed,float tgtAngleSpeed)
 
 {
   float fVar1;
@@ -516,35 +515,35 @@ G_VehicleSP_OrientTo_Init
   float fVar6;
   undefined1 auVar7 [64];
   
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x126,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  (param_1->orientToOrigin).current.v[0] = (param_1->phys).origin.v[0];
-  (param_1->orientToOrigin).current.v[1] = (param_1->phys).origin.v[1];
-  (param_1->orientToOrigin).current.v[2] = (param_1->phys).origin.v[2];
-  (param_1->orientToOrigin).target.v[0] = param_2->v[0];
-  (param_1->orientToOrigin).target.v[1] = param_2->v[1];
-  (param_1->orientToOrigin).target.v[2] = param_2->v[2];
-  fVar6 = param_1->speed;
-  (param_1->orientToOrigin).tgtSpeed = param_4 * 17.6;
-  (param_1->orientToOrigin).speed = fVar6;
-  (param_1->orientToAngles).current.v[0] = (param_1->phys).angles.v[0];
-  (param_1->orientToAngles).current.v[1] = (param_1->phys).angles.v[1];
-  (param_1->orientToAngles).current.v[2] = (param_1->phys).angles.v[2];
-  (param_1->orientToAngles).target.v[0] = param_3->v[0];
-  (param_1->orientToAngles).target.v[1] = param_3->v[1];
-  (param_1->orientToAngles).target.v[2] = param_3->v[2];
-  fVar6 = (param_1->phys).rotVel.v[0];
-  fVar5 = (param_1->phys).rotVel.v[1];
-  fVar1 = (param_1->phys).rotVel.v[2];
-  (param_1->orientToAngles).tgtSpeed = param_5;
-  (param_1->orientToAngles).speed = SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar1 * fVar1);
-  fVar5 = (param_1->orientToOrigin).target.v[0] - (param_1->orientToOrigin).current.v[0];
-  fVar1 = (param_1->orientToOrigin).target.v[1] - (param_1->orientToOrigin).current.v[1];
-  fVar4 = (param_1->orientToOrigin).target.v[2] - (param_1->orientToOrigin).current.v[2];
-  fVar6 = (param_1->orientToOrigin).tgtSpeed + (param_1->orientToOrigin).speed;
+  (veh->orientToOrigin).current.v[0] = (veh->phys).origin.v[0];
+  (veh->orientToOrigin).current.v[1] = (veh->phys).origin.v[1];
+  (veh->orientToOrigin).current.v[2] = (veh->phys).origin.v[2];
+  (veh->orientToOrigin).target.v[0] = tgtOrigin->v[0];
+  (veh->orientToOrigin).target.v[1] = tgtOrigin->v[1];
+  (veh->orientToOrigin).target.v[2] = tgtOrigin->v[2];
+  fVar6 = veh->speed;
+  (veh->orientToOrigin).tgtSpeed = tgtSpeed * 17.6;
+  (veh->orientToOrigin).speed = fVar6;
+  (veh->orientToAngles).current.v[0] = (veh->phys).angles.v[0];
+  (veh->orientToAngles).current.v[1] = (veh->phys).angles.v[1];
+  (veh->orientToAngles).current.v[2] = (veh->phys).angles.v[2];
+  (veh->orientToAngles).target.v[0] = tgtAngles->v[0];
+  (veh->orientToAngles).target.v[1] = tgtAngles->v[1];
+  (veh->orientToAngles).target.v[2] = tgtAngles->v[2];
+  fVar6 = (veh->phys).rotVel.v[0];
+  fVar5 = (veh->phys).rotVel.v[1];
+  fVar1 = (veh->phys).rotVel.v[2];
+  (veh->orientToAngles).tgtSpeed = tgtAngleSpeed;
+  (veh->orientToAngles).speed = SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar1 * fVar1);
+  fVar5 = (veh->orientToOrigin).target.v[0] - (veh->orientToOrigin).current.v[0];
+  fVar1 = (veh->orientToOrigin).target.v[1] - (veh->orientToOrigin).current.v[1];
+  fVar4 = (veh->orientToOrigin).target.v[2] - (veh->orientToOrigin).current.v[2];
+  fVar6 = (veh->orientToOrigin).tgtSpeed + (veh->orientToOrigin).speed;
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
@@ -554,17 +553,17 @@ G_VehicleSP_OrientTo_Init
   fVar3 = (float)level.frameDuration * 0.001;
   auVar7 = ZEXT464((uint)fVar3);
   if (fVar6 == 0.0) {
-    param_1->orientToTime = fVar3;
-    param_1->orientToStartTime = fVar3;
+    veh->orientToTime = fVar3;
+    veh->orientToStartTime = fVar3;
   }
   else {
-    param_1->orientToTime = (SQRT(fVar5 * fVar5 + fVar1 * fVar1 + fVar4 * fVar4) * 2.0) / fVar6;
+    veh->orientToTime = (SQRT(fVar5 * fVar5 + fVar1 * fVar1 + fVar4 * fVar4) * 2.0) / fVar6;
     fVar5 = G_Vehicle_GetDeltaTime();
-    fVar6 = param_1->orientToTime;
+    fVar6 = veh->orientToTime;
     fVar5 = fmodf(fVar6,fVar5);
     auVar2 = vmaxss_avx(ZEXT416((uint)(fVar6 - fVar5)),auVar7._0_16_);
-    param_1->orientToTime = auVar2._0_4_;
-    param_1->orientToStartTime = auVar2._0_4_;
+    veh->orientToTime = auVar2._0_4_;
+    veh->orientToStartTime = auVar2._0_4_;
   }
   return;
 }
@@ -600,107 +599,107 @@ G_VehicleSP_OrientTo_Init
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleSP_Think(gentity_s *param_1)
+void __cdecl G_VehicleSP_Think(gentity_s *pSelf)
 
 {
   uint *puVar1;
-  Vehicle *pVVar2;
-  undefined1 auVar3 [16];
-  bool bVar4;
-  int iVar5;
-  VehicleDef *pVVar6;
-  gentity_s *pgVar7;
-  float fVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
-  uint uVar11;
-  float fVar12;
+  Vehicle *veh;
+  undefined1 auVar2 [16];
+  bool bVar3;
+  int iVar4;
+  VehicleDef *vehDef;
+  gentity_s *pgVar5;
+  float fVar6;
+  float fVar7;
+  undefined1 auVar8 [64];
+  uint uVar9;
+  float fVar10;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (pSelf == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x188,
                        ASSERT_TYPE_ASSERT,"( pSelf )","%s");
   }
-  pVVar2 = param_1->vehicle;
-  pVVar6 = G_Vehicle_GetServerDef(pVVar2->defIndex);
-  G_Vehicle_SetEntityStateTeam(param_1,(team_t)pVVar2->team);
-  pgVar7 = G_Vehicle_GetPlayer(param_1);
-  if ((pgVar7 != (gentity_s *)0x0) &&
-     ((pgVar7->client->ps).vehicleState.entity == (int)(param_1->s).number)) {
-    G_ActiveSP_TouchTriggers(param_1);
-    iVar5 = G_Vehicle_GetNextThinkTime();
-    param_1->nextthink = iVar5;
-    G_Vehicle_UpdateCameraState(param_1->vehicle);
+  veh = pSelf->vehicle;
+  vehDef = G_Vehicle_GetServerDef(veh->defIndex);
+  G_Vehicle_SetEntityStateTeam(pSelf,(team_t)veh->team);
+  pgVar5 = G_Vehicle_GetPlayer(pSelf);
+  if ((pgVar5 != (gentity_s *)0x0) &&
+     ((pgVar5->client->ps).vehicleState.entity == (int)(pSelf->s).number)) {
+    G_ActiveSP_TouchTriggers(pSelf);
+    iVar4 = G_Vehicle_GetNextThinkTime();
+    pSelf->nextthink = iVar4;
+    G_Vehicle_UpdateCameraState(pSelf->vehicle);
     return;
   }
-  auVar10 = ZEXT1264(ZEXT812(0));
-  if (pVVar2->speed < 0.0) {
+  auVar8 = ZEXT1264(ZEXT812(0));
+  if (veh->speed < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x19d,
                        ASSERT_TYPE_ASSERT,"( ( vehicle->speed >= 0.0f ) )",
                        "%s\n\t( vehicle->speed ) = %g");
   }
-  puVar1 = &(param_1->s).lerp.u.primaryLight.packedColorB_Fov;
+  puVar1 = &(pSelf->s).lerp.u.primaryLight.packedColorB_Fov;
   *puVar1 = *puVar1 & 0xfffffffd;
-  bVar4 = BGVehicles::PhysicsIsValid(pVVar2->physicsVehicle);
-  uVar11 = 0x7fffffff;
-  fVar12 = 0.001;
-  if ((((!bVar4) || (pVVar2->ent->scripted != (EntityAnimScript *)0x0)) ||
-      (0.001 < ABS(pVVar2->orientToTime))) || (param_1->tagInfo != (EntityTagInfo *)0x0)) {
-    if (pVVar2->drivingState == VEH_DRIVE_PATH_CONSTRAINED) {
-      pVVar2->speed = pVVar2->pathSpeed;
+  bVar3 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
+  uVar9 = 0x7fffffff;
+  fVar10 = 0.001;
+  if ((((!bVar3) || (veh->ent->scripted != (EntityAnimScript *)0x0)) ||
+      (0.001 < ABS(veh->orientToTime))) || (pSelf->tagInfo != (EntityTagInfo *)0x0)) {
+    if (veh->drivingState == VEH_DRIVE_PATH_CONSTRAINED) {
+      veh->speed = veh->pathSpeed;
     }
   }
   else {
-    G_Vehicle_UpdatePhysics(param_1,pgVar7);
+    G_Vehicle_UpdatePhysics(pSelf,pgVar5);
   }
-  G_Vehicle_UpdatePhysicsLinkEntity(param_1);
-  G_Vehicle_UpdatePosition(param_1,pgVar7);
-  G_ActiveSP_TouchTriggers(param_1);
-  G_Vehicle_DrawDebugOrigin(pVVar6,&pVVar2->phys);
-  (pVVar2->turret).barrelBlocked = 0;
-  G_Vehicle_UpdatePlayerControlledWeapon(param_1);
-  G_Vehicle_UpdateAim(param_1);
-  G_Vehicle_UpdateBody(pVVar2);
-  G_Vehicle_UpdateSteering(param_1);
-  G_Vehicle_UpdateSounds(param_1);
-  bVar4 = fVar12 < (float)((uint)pVVar2->orientToTime & uVar11);
-  iVar5 = G_VehicleSP_IsVehicleScriptedAnimRunning(pVVar2);
-  if (iVar5 == 0) {
-    if (!bVar4) goto LAB_14209d0fb;
+  G_Vehicle_UpdatePhysicsLinkEntity(pSelf);
+  G_Vehicle_UpdatePosition(pSelf,pgVar5);
+  G_ActiveSP_TouchTriggers(pSelf);
+  G_Vehicle_DrawDebugOrigin(vehDef,&veh->phys);
+  (veh->turret).barrelBlocked = 0;
+  G_Vehicle_UpdatePlayerControlledWeapon(pSelf);
+  G_Vehicle_UpdateAim(pSelf);
+  G_Vehicle_UpdateBody(veh);
+  G_Vehicle_UpdateSteering(pSelf);
+  G_Vehicle_UpdateSounds(pSelf);
+  bVar3 = fVar10 < (float)((uint)veh->orientToTime & uVar9);
+  iVar4 = G_VehicleSP_IsVehicleScriptedAnimRunning(veh);
+  if (iVar4 == 0) {
+    if (!bVar3) goto LAB_14209d0fb;
 LAB_14209d045:
-    if (pVVar2->orientToStartTime <= auVar10._0_4_) goto LAB_14209d076;
-    fVar8 = I_fclamp(pVVar2->orientToTime / pVVar2->orientToStartTime,0.0,1.0);
+    if (veh->orientToStartTime <= auVar8._0_4_) goto LAB_14209d076;
+    fVar6 = I_fclamp(veh->orientToTime / veh->orientToStartTime,0.0,1.0);
   }
   else {
-    if (bVar4) goto LAB_14209d045;
+    if (bVar3) goto LAB_14209d045;
 LAB_14209d076:
-    fVar8 = 0.0;
+    fVar6 = 0.0;
   }
-  pgVar7 = pVVar2->ent;
-  (pgVar7->s).lerp.u.primaryLight.radius = fVar8 * (pgVar7->s).lerp.u.primaryLight.radius;
-  (pgVar7->s).lerp.u.primaryLight.intensity = fVar8 * (pgVar7->s).lerp.u.primaryLight.intensity;
-  (pgVar7->s).lerp.u.primaryLight.uvIntensity = fVar8 * (pgVar7->s).lerp.u.primaryLight.uvIntensity;
-  (pVVar2->phys).bodyVel.v[0] = fVar8 * (pVVar2->phys).bodyVel.v[0];
-  (pVVar2->phys).bodyVel.v[1] = fVar8 * (pVVar2->phys).bodyVel.v[1];
-  (pVVar2->phys).bodyVel.v[2] = fVar8 * (pVVar2->phys).bodyVel.v[2];
-  (pVVar2->phys).bodyAccel.v[0] = fVar8 * (pVVar2->phys).bodyAccel.v[0];
-  (pVVar2->phys).bodyAccel.v[1] = fVar8 * (pVVar2->phys).bodyAccel.v[1];
-  (pVVar2->phys).bodyAccel.v[2] = fVar8 * (pVVar2->phys).bodyAccel.v[2];
+  pgVar5 = veh->ent;
+  (pgVar5->s).lerp.u.primaryLight.radius = fVar6 * (pgVar5->s).lerp.u.primaryLight.radius;
+  (pgVar5->s).lerp.u.primaryLight.intensity = fVar6 * (pgVar5->s).lerp.u.primaryLight.intensity;
+  (pgVar5->s).lerp.u.primaryLight.uvIntensity = fVar6 * (pgVar5->s).lerp.u.primaryLight.uvIntensity;
+  (veh->phys).bodyVel.v[0] = fVar6 * (veh->phys).bodyVel.v[0];
+  (veh->phys).bodyVel.v[1] = fVar6 * (veh->phys).bodyVel.v[1];
+  (veh->phys).bodyVel.v[2] = fVar6 * (veh->phys).bodyVel.v[2];
+  (veh->phys).bodyAccel.v[0] = fVar6 * (veh->phys).bodyAccel.v[0];
+  (veh->phys).bodyAccel.v[1] = fVar6 * (veh->phys).bodyAccel.v[1];
+  (veh->phys).bodyAccel.v[2] = fVar6 * (veh->phys).bodyAccel.v[2];
 LAB_14209d0fb:
-  fVar8 = pVVar2->orientToTime;
-  if (fVar12 < (float)((uint)fVar8 & uVar11)) {
-    fVar9 = G_Vehicle_GetDeltaTime();
-    auVar3 = vmaxss_avx(ZEXT416((uint)(fVar8 - fVar9)),auVar10._0_16_);
-    pVVar2->orientToTime = auVar3._0_4_;
-    if ((float)((uint)auVar3._0_4_ & uVar11) <= fVar12) {
-      pVVar2->orientToTime = 0.0;
-      GScr_Notify(pVVar2->ent,scr_const.orientto_complete,0);
+  fVar6 = veh->orientToTime;
+  if (fVar10 < (float)((uint)fVar6 & uVar9)) {
+    fVar7 = G_Vehicle_GetDeltaTime();
+    auVar2 = vmaxss_avx(ZEXT416((uint)(fVar6 - fVar7)),auVar8._0_16_);
+    veh->orientToTime = auVar2._0_4_;
+    if ((float)((uint)auVar2._0_4_ & uVar9) <= fVar10) {
+      veh->orientToTime = 0.0;
+      GScr_Notify(veh->ent,scr_const.orientto_complete,0);
     }
   }
-  (param_1->s).time2 = (int)((pVVar6->vehiclePhysicsDef).suspensionTravel * 1000.0);
-  iVar5 = G_Vehicle_GetNextThinkTime();
-  param_1->nextthink = iVar5;
+  (pSelf->s).time2 = (int)((vehDef->vehiclePhysicsDef).suspensionTravel * 1000.0);
+  iVar4 = G_Vehicle_GetNextThinkTime();
+  pSelf->nextthink = iVar4;
   return;
 }
 
@@ -733,27 +732,27 @@ LAB_14209d0fb:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleSP_CancelAIMove(gentity_s *param_1)
+void __cdecl G_VehicleSP_CancelAIMove(gentity_s *ent)
 
 {
   Vehicle *pVVar1;
   VehicleDef *pVVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",500,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_1->vehicle == (Vehicle *)0x0) {
+  if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
   }
-  pVVar1 = param_1->vehicle;
+  pVVar1 = ent->vehicle;
   pVVar2 = G_Vehicle_GetServerDef(pVVar1->defIndex);
   pVVar1->drivingState = VEH_DRIVE_NONE;
   if (pVVar2->type == VEH_HELICOPTER) {
-    G_VehicleHeli_CancelAiMove(param_1);
+    G_VehicleHeli_CancelAiMove(ent);
   }
   return;
 }
@@ -776,29 +775,29 @@ void __cdecl G_VehicleSP_CancelAIMove(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleSP_WriteSaveGame(MemoryFile *param_1)
+void __cdecl G_VehicleSP_WriteSaveGame(MemoryFile *memFile)
 
 {
-  Vehicle *pVVar1;
-  uint uVar2;
+  Vehicle *veh;
+  uint vehIndex;
   uint local_res8 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x203,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  uVar2 = 0;
+  vehIndex = 0;
   do {
-    pVVar1 = G_Vehicle_Get(uVar2);
-    local_res8[0] = (uint)(pVVar1->ent != (gentity_s *)0x0);
-    MemFile_WriteData(param_1,4,local_res8);
+    veh = G_Vehicle_Get(vehIndex);
+    local_res8[0] = (uint)(veh->ent != (gentity_s *)0x0);
+    MemFile_WriteData(memFile,4,local_res8);
     if (local_res8[0] != 0) {
-      G_SaveSP_WriteVehicleStruct(param_1,SP_VEHICLE_SAVE_FIELDS,pVVar1);
-      G_Vehicle_WriteVehiclePhysics(param_1,pVVar1);
+      G_SaveSP_WriteVehicleStruct(memFile,SP_VEHICLE_SAVE_FIELDS,veh);
+      G_Vehicle_WriteVehiclePhysics(memFile,veh);
     }
-    uVar2 = uVar2 + 1;
-  } while (uVar2 < 0x80);
+    vehIndex = vehIndex + 1;
+  } while (vehIndex < 0x80);
   return;
 }
 
@@ -820,29 +819,29 @@ void __cdecl G_VehicleSP_WriteSaveGame(MemoryFile *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleSP_ReadSaveGame(SaveGame *param_1)
+void __cdecl G_VehicleSP_ReadSaveGame(SaveGame *save)
 
 {
-  Vehicle *pVVar1;
-  uint uVar2;
+  Vehicle *veh;
+  uint vehIndex;
   int local_res8 [2];
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x21f,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  uVar2 = 0;
+  vehIndex = 0;
   do {
-    pVVar1 = G_Vehicle_Get(uVar2);
+    veh = G_Vehicle_Get(vehIndex);
     local_res8[0] = 0;
-    SaveMemory_LoadRead(local_res8,4,param_1);
+    SaveMemory_LoadRead(local_res8,4,save);
     if (local_res8[0] != 0) {
-      G_SaveSP_ReadVehicleStruct(param_1,SP_VEHICLE_SAVE_FIELDS,pVVar1);
-      G_Vehicle_ReadVehiclePhysics(param_1,pVVar1);
+      G_SaveSP_ReadVehicleStruct(save,SP_VEHICLE_SAVE_FIELDS,veh);
+      G_Vehicle_ReadVehiclePhysics(save,veh);
     }
-    uVar2 = uVar2 + 1;
-  } while (uVar2 < 0x80);
+    vehIndex = vehIndex + 1;
+  } while (vehIndex < 0x80);
   return;
 }
 
@@ -885,7 +884,7 @@ void __cdecl G_VehicleSP_ReadSaveGame(SaveGame *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleSP_EntInfo(gentity_s *param_1,vec3_t *param_2)
+void __cdecl G_VehicleSP_EntInfo(gentity_s *self,vec3_t *source)
 
 {
   float fVar1;
@@ -899,12 +898,12 @@ void __cdecl G_VehicleSP_EntInfo(gentity_s *param_1,vec3_t *param_2)
   VehicleDef *pVVar9;
   char *pcVar10;
   uint uVar11;
-  vec4_t *pvVar12;
-  float *pfVar13;
-  longlong lVar14;
+  vec4_t *color;
+  float *pfVar12;
+  longlong lVar13;
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
   undefined1 auStackY_118 [32];
   vec3_t local_d8;
   vec3_t local_c8;
@@ -915,17 +914,17 @@ void __cdecl G_VehicleSP_EntInfo(gentity_s *param_1,vec3_t *param_2)
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_118;
-  misc_EntInfo(param_1,param_2);
+  misc_EntInfo(self,source);
   pdVar6 = DVARFLT_g_entinfo_maxdist;
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  fVar17 = (param_1->r).currentOrigin.v[0] - param_2->v[0];
-  fVar15 = (param_1->r).currentOrigin.v[1] - param_2->v[1];
-  fVar16 = (param_1->r).currentOrigin.v[2] - param_2->v[2];
-  fVar17 = SQRT(fVar15 * fVar15 + fVar17 * fVar17 + fVar16 * fVar16);
+  fVar16 = (self->r).currentOrigin.v[0] - source->v[0];
+  fVar14 = (self->r).currentOrigin.v[1] - source->v[1];
+  fVar15 = (self->r).currentOrigin.v[2] - source->v[2];
+  fVar16 = SQRT(fVar14 * fVar14 + fVar16 * fVar16 + fVar15 * fVar15);
   if (DVARFLT_g_entinfo_maxdist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -933,7 +932,7 @@ void __cdecl G_VehicleSP_EntInfo(gentity_s *param_1,vec3_t *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_g_entinfo_maxdist);
   pdVar7 = DVARFLT_g_entinfo_maxdist;
-  fVar15 = 0.0;
+  fVar14 = 0.0;
   if (0.0 < (pdVar6->current).value) {
     if (DVARFLT_g_entinfo_maxdist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -941,11 +940,11 @@ void __cdecl G_VehicleSP_EntInfo(gentity_s *param_1,vec3_t *param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_g_entinfo_maxdist);
-    if ((pdVar7->current).value < fVar17) {
+    if ((pdVar7->current).value < fVar16) {
       return;
     }
   }
-  pVVar5 = param_1->vehicle;
+  pVVar5 = self->vehicle;
   if (pVVar5 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x248,
@@ -960,10 +959,10 @@ void __cdecl G_VehicleSP_EntInfo(gentity_s *param_1,vec3_t *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARINT_bg_entinfo);
   if ((pdVar6->current).integer == 3) goto LAB_14209b87a;
-  AngleVectors(&(param_1->r).currentAngles,(vec3_t *)local_a8,&local_9c,&local_90);
-  fVar16 = 5.0;
+  AngleVectors(&(self->r).currentAngles,(vec3_t *)local_a8,&local_9c,&local_90);
+  fVar15 = 5.0;
   uVar11 = 0;
-  pfVar13 = (float *)(local_a8 + 8);
+  pfVar12 = (float *)(local_a8 + 8);
   do {
     if (2 < uVar11) {
                     /* WARNING: Subroutine does not return */
@@ -972,9 +971,9 @@ void __cdecl G_VehicleSP_EntInfo(gentity_s *param_1,vec3_t *param_2)
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
     }
-    local_b8.v[0] = fVar16 * pfVar13[-2] + (param_1->r).currentOrigin.v[0];
-    local_b8.v[1] = fVar16 * pfVar13[-1] + (param_1->r).currentOrigin.v[1];
-    local_b8.v[2] = fVar16 * *pfVar13 + (param_1->r).currentOrigin.v[2];
+    local_b8.v[0] = fVar15 * pfVar12[-2] + (self->r).currentOrigin.v[0];
+    local_b8.v[1] = fVar15 * pfVar12[-1] + (self->r).currentOrigin.v[1];
+    local_b8.v[2] = fVar15 * *pfVar12 + (self->r).currentOrigin.v[2];
     if (2 < uVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
@@ -982,18 +981,18 @@ void __cdecl G_VehicleSP_EntInfo(gentity_s *param_1,vec3_t *param_2)
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
     }
-    local_c8.v[0] = (param_1->r).currentOrigin.v[0] - fVar16 * pfVar13[-2];
-    local_c8.v[1] = (param_1->r).currentOrigin.v[1] - fVar16 * pfVar13[-1];
-    local_c8.v[2] = (param_1->r).currentOrigin.v[2] - fVar16 * *pfVar13;
+    local_c8.v[0] = (self->r).currentOrigin.v[0] - fVar15 * pfVar12[-2];
+    local_c8.v[1] = (self->r).currentOrigin.v[1] - fVar15 * pfVar12[-1];
+    local_c8.v[2] = (self->r).currentOrigin.v[2] - fVar15 * *pfVar12;
     G_DebugLine(&local_b8,&local_c8,&colorWhite,0);
     uVar11 = uVar11 + 1;
-    pfVar13 = pfVar13 + 3;
+    pfVar12 = pfVar12 + 3;
   } while ((int)uVar11 < 3);
   if ((pVVar9->type - VEH_HELICOPTER & 0xfb) == 0) {
     fVar1 = (pVVar5->heliPathPos).goalPosition.v[2];
     fVar2 = (pVVar5->heliPathPos).goalPosition.v[1];
     local_d8.v[0] = (pVVar5->heliPathPos).goalPosition.v[0];
-    if (fVar15 < local_d8.v[0] * local_d8.v[0] + fVar2 * fVar2 + fVar1 * fVar1) {
+    if (fVar14 < local_d8.v[0] * local_d8.v[0] + fVar2 * fVar2 + fVar1 * fVar1) {
       VVar4 = pVVar5->drivingState;
       local_d8.v[1] = (pVVar5->heliPathPos).goalPosition.v[1];
       local_d8.v[2] = (pVVar5->heliPathPos).goalPosition.v[2];
@@ -1002,29 +1001,29 @@ void __cdecl G_VehicleSP_EntInfo(gentity_s *param_1,vec3_t *param_2)
   }
   else {
     local_d8.v[0] = (pVVar5->goalPosition).v[0];
-    if (fVar15 < local_d8.v[0] * local_d8.v[0] +
+    if (fVar14 < local_d8.v[0] * local_d8.v[0] +
                  (pVVar5->goalPosition).v[1] * (pVVar5->goalPosition).v[1] +
                  (pVVar5->goalPosition).v[2] * (pVVar5->goalPosition).v[2]) {
       VVar4 = pVVar5->drivingState;
       local_d8.v[1] = (pVVar5->goalPosition).v[1];
       local_d8.v[2] = (pVVar5->goalPosition).v[2];
 LAB_14209b596:
-      pvVar12 = &colorBlack;
+      color = &colorBlack;
       if (VVar4 == VEH_DRIVE_AI) {
-        pvVar12 = &colorMagenta;
+        color = &colorMagenta;
       }
-      G_DebugLine(&(param_1->r).currentOrigin,&local_d8,pvVar12,0);
-      G_DebugCircle(&local_d8,64.0,pvVar12,0,1,0);
+      G_DebugLine(&(self->r).currentOrigin,&local_d8,color,0);
+      G_DebugCircle(&local_d8,64.0,color,0,1,0);
     }
   }
-  local_d8.v[0] = (param_1->r).currentOrigin.v[0] + (pVVar5->phys).vel.v[0];
-  local_d8.v[1] = (param_1->r).currentOrigin.v[1] + (pVVar5->phys).vel.v[1];
-  local_d8.v[2] = (param_1->r).currentOrigin.v[2] + (pVVar5->phys).vel.v[2];
-  G_DebugLine(&(param_1->r).currentOrigin,&local_d8,&colorBlue,0);
-  local_d8.v[0] = fVar16 * (pVVar5->phys).accel.v[0] + (param_1->r).currentOrigin.v[0];
-  local_d8.v[1] = fVar16 * (pVVar5->phys).accel.v[1] + (param_1->r).currentOrigin.v[1];
-  local_d8.v[2] = fVar16 * (pVVar5->phys).accel.v[2] + (param_1->r).currentOrigin.v[2];
-  G_DebugLine(&(param_1->r).currentOrigin,&local_d8,&colorRed,0);
+  local_d8.v[0] = (self->r).currentOrigin.v[0] + (pVVar5->phys).vel.v[0];
+  local_d8.v[1] = (self->r).currentOrigin.v[1] + (pVVar5->phys).vel.v[1];
+  local_d8.v[2] = (self->r).currentOrigin.v[2] + (pVVar5->phys).vel.v[2];
+  G_DebugLine(&(self->r).currentOrigin,&local_d8,&colorBlue,0);
+  local_d8.v[0] = fVar15 * (pVVar5->phys).accel.v[0] + (self->r).currentOrigin.v[0];
+  local_d8.v[1] = fVar15 * (pVVar5->phys).accel.v[1] + (self->r).currentOrigin.v[1];
+  local_d8.v[2] = fVar15 * (pVVar5->phys).accel.v[2] + (self->r).currentOrigin.v[2];
+  G_DebugLine(&(self->r).currentOrigin,&local_d8,&colorRed,0);
   iVar8 = EntHandle::isDefined(&pVVar5->lookAtEnt);
   if (iVar8 != 0) {
     if (0x7fe < (pVVar5->lookAtEnt).number - 1) {
@@ -1046,21 +1045,21 @@ LAB_14209b596:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar14 = (ulonglong)uVar3 - 1;
-    if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
+    lVar13 = (ulonglong)uVar3 - 1;
+    if (g_entities[lVar13].r.isInUse != g_entityIsInUse[lVar13]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar14] == '\0') {
+    if (g_entityIsInUse[lVar13] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe0,
                          ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    G_DebugLine(&(param_1->r).currentOrigin,
+    G_DebugLine(&(self->r).currentOrigin,
                 &g_entities[(ulonglong)(pVVar5->lookAtEnt).number - 1].r.currentOrigin,&colorWhite,0
                );
   }
@@ -1069,51 +1068,51 @@ LAB_14209b87a:
   if (DVARINT_bg_entinfo != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_bg_entinfo);
     if ((pdVar6->current).integer < 4) {
-      fVar15 = G_GetEntInfoScale();
-      local_d8.v[0] = (param_1->r).absBox.midPoint.v[0];
-      fVar17 = fVar15 * 0.75 * fVar17 * 0.0026041667;
-      local_d8.v[1] = (param_1->r).absBox.midPoint.v[1];
-      fVar15 = fVar17 * 12.0;
-      local_d8.v[2] = (param_1->r).absBox.midPoint.v[2] - fVar15;
+      fVar14 = G_GetEntInfoScale();
+      local_d8.v[0] = (self->r).absBox.midPoint.v[0];
+      fVar16 = fVar14 * 0.75 * fVar16 * 0.0026041667;
+      local_d8.v[1] = (self->r).absBox.midPoint.v[1];
+      fVar14 = fVar16 * 12.0;
+      local_d8.v[2] = (self->r).absBox.midPoint.v[2] - fVar14;
       pcVar10 = va("speed cur: %0.1f, goal: %0.1f");
-      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
-      local_d8.v[2] = local_d8.v[2] - fVar15;
+      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
+      local_d8.v[2] = local_d8.v[2] - fVar14;
       pcVar10 = va("accel: %0.1f maxAccel %0.1f maxDecel %0.1f");
-      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
-      local_d8.v[2] = local_d8.v[2] - fVar15;
+      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
+      local_d8.v[2] = local_d8.v[2] - fVar14;
       pcVar10 = va("<%0.1f %0.1f %0.1f> distToGoal: %0.1f");
-      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
-      local_d8.v[2] = local_d8.v[2] - fVar15;
+      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
+      local_d8.v[2] = local_d8.v[2] - fVar14;
       pcVar10 = va("yaw speed: %0.1f, goal: %0.1f");
-      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
-      local_d8.v[2] = local_d8.v[2] - fVar15;
+      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
+      local_d8.v[2] = local_d8.v[2] - fVar14;
       pcVar10 = va("yaw accel: %0.1f, decel: %0.1f");
-      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
-      local_d8.v[2] = local_d8.v[2] - fVar15;
+      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
+      local_d8.v[2] = local_d8.v[2] - fVar14;
       pcVar10 = va("yaw overshoot: %0.1f%s");
-      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
+      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
       if ((pVVar5->heliPathPos).hasTargetYaw != 0) {
-        local_d8.v[2] = local_d8.v[2] - fVar15;
+        local_d8.v[2] = local_d8.v[2] - fVar14;
         pcVar10 = va("targetyaw %0.1f, current %0.1f");
-        G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
+        G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
       }
       if ((pVVar5->heliPathPos).hasGoalYaw != 0) {
-        local_d8.v[2] = local_d8.v[2] - fVar15;
+        local_d8.v[2] = local_d8.v[2] - fVar14;
         pcVar10 = va("goalyaw %0.1f, current %0.1f");
-        G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
+        G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
       }
-      local_d8.v[2] = local_d8.v[2] - fVar15;
+      local_d8.v[2] = local_d8.v[2] - fVar14;
       pcVar10 = va("cur pitch: %0.1f cur roll: %0.1f");
-      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
-      local_d8.v[2] = local_d8.v[2] - fVar15;
+      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
+      local_d8.v[2] = local_d8.v[2] - fVar14;
       pcVar10 = va("max pitch: %0.1f max roll: %0.1f");
-      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
-      local_d8.v[2] = local_d8.v[2] - fVar15;
+      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
+      local_d8.v[2] = local_d8.v[2] - fVar14;
       pcVar10 = va("hover radius: %0.1f, speed: %0.1f, accel: %0.1f");
-      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,pcVar10);
+      G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,pcVar10);
       if ((pVVar5->heliPathPos).stopAtGoal != 0) {
-        local_d8.v[2] = local_d8.v[2] - fVar15;
-        G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar17,"stopAtGoal");
+        local_d8.v[2] = local_d8.v[2] - fVar14;
+        G_Main_AddDebugString(&local_d8,&colorLtGrey,fVar16,"stopAtGoal");
       }
     }
     return;
@@ -1154,21 +1153,21 @@ LAB_14209b87a:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleSP_Init(gentity_s *param_1)
+void __cdecl G_VehicleSP_Init(gentity_s *pSelf)
 
 {
-  vehicle_physic_t *pvVar1;
-  VehicleType VVar2;
-  Vehicle *pVVar3;
-  bool bVar4;
-  VehicleDef *pVVar5;
-  int iVar6;
-  float *pfVar7;
-  int *piVar8;
-  longlong lVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [64];
+  vehicle_physic_t *origin;
+  VehicleType VVar1;
+  Vehicle *pVVar2;
+  bool bVar3;
+  VehicleDef *pVVar4;
+  int iVar5;
+  float *pfVar6;
+  int *piVar7;
+  longlong lVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [64];
   undefined1 auStackY_b8 [32];
   vec3_t local_88;
   vec3_t local_78;
@@ -1176,111 +1175,111 @@ void __cdecl G_VehicleSP_Init(gentity_s *param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pVVar3 = param_1->vehicle;
-  if (pVVar3 == (Vehicle *)0x0) {
+  pVVar2 = pSelf->vehicle;
+  if (pVVar2 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x2dd,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  pVVar5 = G_Vehicle_GetServerDef(pVVar3->defIndex);
-  fVar10 = 0.0;
-  pvVar1 = &pVVar3->phys;
+  pVVar4 = G_Vehicle_GetServerDef(pVVar2->defIndex);
+  fVar9 = 0.0;
+  origin = &pVVar2->phys;
   local_68[0] = 0.0;
   local_68[1] = 0.0;
   local_68[2] = 0.0;
-  bVar4 = VecNCompareCustomEpsilon((pVVar3->phys).bounds.halfSize.v,local_68,0.001,3);
-  if (bVar4) {
-    iVar6 = 0;
-    if (2 < (byte)(pVVar5->type - VEH_PLANE)) {
-      piVar8 = (pVVar3->boneIndex).wheel;
-      auVar12 = ZEXT1264(ZEXT812(0));
+  bVar3 = VecNCompareCustomEpsilon((pVVar2->phys).bounds.halfSize.v,local_68,0.001,3);
+  if (bVar3) {
+    iVar5 = 0;
+    if (2 < (byte)(pVVar4->type - VEH_PLANE)) {
+      piVar7 = (pVVar2->boneIndex).wheel;
+      auVar11 = ZEXT1264(ZEXT812(0));
       do {
-        if (-1 < *piVar8) {
-          G_Vehicle_GetWheelOrigin(param_1,iVar6,&local_88);
-          auVar11 = vmaxss_avx(ZEXT416((uint)(local_88.v[0] * local_88.v[0] +
+        if (-1 < *piVar7) {
+          G_Vehicle_GetWheelOrigin(pSelf,iVar5,&local_88);
+          auVar10 = vmaxss_avx(ZEXT416((uint)(local_88.v[0] * local_88.v[0] +
                                               local_88.v[1] * local_88.v[1] +
-                                             local_88.v[2] * local_88.v[2])),auVar12._0_16_);
-          auVar12 = ZEXT1664(auVar11);
+                                             local_88.v[2] * local_88.v[2])),auVar11._0_16_);
+          auVar11 = ZEXT1664(auVar10);
         }
-        iVar6 = iVar6 + 1;
-        piVar8 = piVar8 + 1;
-      } while (iVar6 < 0xc);
-      VVar2 = pVVar5->type;
-      if (auVar12._0_4_ <= fVar10) {
-        auVar11 = vminss_avx(ZEXT416((uint)(param_1->r).box.halfSize.v[1]),
-                             ZEXT416((uint)(param_1->r).box.halfSize.v[0]));
-        auVar11 = vminss_avx(auVar11,ZEXT416((uint)(param_1->r).box.halfSize.v[2]));
-        *(undefined8 *)&(pVVar3->phys).bounds.midPoint = 0;
-        (pVVar3->phys).bounds.midPoint.v[2] = 0.0;
-        fVar10 = auVar11._0_4_;
-        (pVVar3->phys).bounds.halfSize.v[0] = fVar10;
-        (pVVar3->phys).bounds.halfSize.v[1] = fVar10;
-        (pVVar3->phys).bounds.halfSize.v[2] = fVar10;
+        iVar5 = iVar5 + 1;
+        piVar7 = piVar7 + 1;
+      } while (iVar5 < 0xc);
+      VVar1 = pVVar4->type;
+      if (auVar11._0_4_ <= fVar9) {
+        auVar10 = vminss_avx(ZEXT416((uint)(pSelf->r).box.halfSize.v[1]),
+                             ZEXT416((uint)(pSelf->r).box.halfSize.v[0]));
+        auVar10 = vminss_avx(auVar10,ZEXT416((uint)(pSelf->r).box.halfSize.v[2]));
+        *(undefined8 *)&(pVVar2->phys).bounds.midPoint = 0;
+        (pVVar2->phys).bounds.midPoint.v[2] = 0.0;
+        fVar9 = auVar10._0_4_;
+        (pVVar2->phys).bounds.halfSize.v[0] = fVar9;
+        (pVVar2->phys).bounds.halfSize.v[1] = fVar9;
+        (pVVar2->phys).bounds.halfSize.v[2] = fVar9;
       }
       else {
-        auVar11 = ZEXT416((uint)(SQRT(auVar12._0_4_) + 1.0));
-        auVar11 = vshufps_avx(auVar11,auVar11,0);
-        if ((VVar2 == VEH_WHEELS_4) || (VVar2 == VEH_TREADED)) {
-          *(undefined8 *)&(pVVar3->phys).bounds.midPoint = 0;
-          *(undefined1 (*) [16])((longlong)&(pVVar3->phys).bounds.midPoint + 8) = auVar11;
+        auVar10 = ZEXT416((uint)(SQRT(auVar11._0_4_) + 1.0));
+        auVar10 = vshufps_avx(auVar10,auVar10,0);
+        if ((VVar1 == VEH_WHEELS_4) || (VVar1 == VEH_TREADED)) {
+          *(undefined8 *)&(pVVar2->phys).bounds.midPoint = 0;
+          *(undefined1 (*) [16])((longlong)&(pVVar2->phys).bounds.midPoint + 8) = auVar10;
         }
-        else if (VVar2 == VEH_HELICOPTER) {
-          *(undefined8 *)&(pVVar3->phys).bounds.midPoint = 0;
-          (pVVar3->phys).bounds.midPoint.v[2] = 0.0;
-          fVar10 = auVar11._0_4_;
-          (pVVar3->phys).bounds.halfSize.v[0] = fVar10;
-          (pVVar3->phys).bounds.halfSize.v[1] = fVar10;
-          (pVVar3->phys).bounds.halfSize.v[2] = fVar10;
+        else if (VVar1 == VEH_HELICOPTER) {
+          *(undefined8 *)&(pVVar2->phys).bounds.midPoint = 0;
+          (pVVar2->phys).bounds.midPoint.v[2] = 0.0;
+          fVar9 = auVar10._0_4_;
+          (pVVar2->phys).bounds.halfSize.v[0] = fVar9;
+          (pVVar2->phys).bounds.halfSize.v[1] = fVar9;
+          (pVVar2->phys).bounds.halfSize.v[2] = fVar9;
         }
       }
     }
-    if (pVVar5->type == VEH_BOAT) {
-      auVar11 = vminss_avx(ZEXT416((uint)(param_1->r).box.halfSize.v[1]),
-                           ZEXT416((uint)(param_1->r).box.halfSize.v[0]));
-      fVar10 = auVar11._0_4_;
-      (pVVar3->phys).bounds.midPoint.v[2] = fVar10 + 0.01;
-      *(undefined8 *)&(pVVar3->phys).bounds.midPoint = 0;
-      (pVVar3->phys).bounds.halfSize.v[0] = fVar10;
-      (pVVar3->phys).bounds.halfSize.v[1] = fVar10;
-      (pVVar3->phys).bounds.halfSize.v[2] = fVar10;
+    if (pVVar4->type == VEH_BOAT) {
+      auVar10 = vminss_avx(ZEXT416((uint)(pSelf->r).box.halfSize.v[1]),
+                           ZEXT416((uint)(pSelf->r).box.halfSize.v[0]));
+      fVar9 = auVar10._0_4_;
+      (pVVar2->phys).bounds.midPoint.v[2] = fVar9 + 0.01;
+      *(undefined8 *)&(pVVar2->phys).bounds.midPoint = 0;
+      (pVVar2->phys).bounds.halfSize.v[0] = fVar9;
+      (pVVar2->phys).bounds.halfSize.v[1] = fVar9;
+      (pVVar2->phys).bounds.halfSize.v[2] = fVar9;
     }
   }
-  pfVar7 = (pVVar3->phys).wheelZPos;
-  lVar9 = 0xc;
+  pfVar6 = (pVVar2->phys).wheelZPos;
+  lVar8 = 0xc;
   do {
-    iVar6 = *(int *)((longlong)pVVar3 + (0x640 - (longlong)pvVar1) + (longlong)pfVar7);
-    if (-1 < iVar6) {
-      G_Utils_DObjGetWorldBoneIndexPos(param_1,iVar6,&local_78);
-      *pfVar7 = local_78.v[2];
+    iVar5 = *(int *)((longlong)pVVar2 + (0x640 - (longlong)origin) + (longlong)pfVar6);
+    if (-1 < iVar5) {
+      G_Utils_DObjGetWorldBoneIndexPos(pSelf,iVar5,&local_78);
+      *pfVar6 = local_78.v[2];
     }
-    pfVar7 = pfVar7 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  iVar6 = (pVVar3->boneIndex).flash[0];
-  if ((-1 < iVar6) && (-1 < (pVVar3->boneIndex).barrel)) {
-    G_Utils_DObjGetWorldBoneIndexPos(param_1,iVar6,&local_88);
-    G_Utils_DObjGetWorldBoneIndexPos(param_1,(pVVar3->boneIndex).barrel,&local_78);
-    (pVVar3->turret).barrelOffset =
+    pfVar6 = pfVar6 + 1;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
+  iVar5 = (pVVar2->boneIndex).flash[0];
+  if ((-1 < iVar5) && (-1 < (pVVar2->boneIndex).barrel)) {
+    G_Utils_DObjGetWorldBoneIndexPos(pSelf,iVar5,&local_88);
+    G_Utils_DObjGetWorldBoneIndexPos(pSelf,(pVVar2->boneIndex).barrel,&local_78);
+    (pVVar2->turret).barrelOffset =
          SQRT((local_88.v[1] - local_78.v[1]) * (local_88.v[1] - local_78.v[1]) +
               (local_88.v[0] - local_78.v[0]) * (local_88.v[0] - local_78.v[0]) +
               (local_88.v[2] - local_78.v[2]) * (local_88.v[2] - local_78.v[2]));
   }
-  if ((pVVar5->type == VEH_WHEELS_4) || (pVVar5->type == VEH_TREADED)) {
-    G_Vehicle_GroundPlant(param_1,pvVar1,0);
+  if ((pVVar4->type == VEH_WHEELS_4) || (pVVar4->type == VEH_TREADED)) {
+    G_Vehicle_GroundPlant(pSelf,origin,0);
   }
-  G_Vehicle_SetPosition(param_1,&pvVar1->origin,&(pVVar3->phys).vel,&(pVVar3->phys).angles,true);
-  (pVVar3->phys).prevOrigin.v[0] = (pvVar1->origin).v[0];
-  (pVVar3->phys).prevOrigin.v[1] = (pVVar3->phys).origin.v[1];
-  (pVVar3->phys).prevOrigin.v[2] = (pVVar3->phys).origin.v[2];
-  (pVVar3->phys).prevAngles.v[0] = (pVVar3->phys).angles.v[0];
-  (pVVar3->phys).prevAngles.v[1] = (pVVar3->phys).angles.v[1];
-  (pVVar3->phys).prevAngles.v[2] = (pVVar3->phys).angles.v[2];
-  G_Vehicle_TouchEntities(param_1);
-  G_ActiveSP_TouchTriggers(param_1);
-  if (param_1->handler == '\x19') {
-    param_1->handler = '\x18';
-    iVar6 = G_Vehicle_GetNextThinkTime();
-    param_1->nextthink = iVar6;
+  G_Vehicle_SetPosition(pSelf,&origin->origin,&(pVVar2->phys).vel,&(pVVar2->phys).angles,true);
+  (pVVar2->phys).prevOrigin.v[0] = (origin->origin).v[0];
+  (pVVar2->phys).prevOrigin.v[1] = (pVVar2->phys).origin.v[1];
+  (pVVar2->phys).prevOrigin.v[2] = (pVVar2->phys).origin.v[2];
+  (pVVar2->phys).prevAngles.v[0] = (pVVar2->phys).angles.v[0];
+  (pVVar2->phys).prevAngles.v[1] = (pVVar2->phys).angles.v[1];
+  (pVVar2->phys).prevAngles.v[2] = (pVVar2->phys).angles.v[2];
+  G_Vehicle_TouchEntities(pSelf);
+  G_ActiveSP_TouchTriggers(pSelf);
+  if (pSelf->handler == '\x19') {
+    pSelf->handler = '\x18';
+    iVar5 = G_Vehicle_GetNextThinkTime();
+    pSelf->nextthink = iVar5;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1319,99 +1318,99 @@ void __cdecl G_VehicleSP_Init(gentity_s *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __thiscall GVehiclesSP::UpdatePathConstrainedMove(GVehiclesSP *this,Vehicle *param_1)
+void __thiscall GVehiclesSP::UpdatePathConstrainedMove(GVehiclesSP *this,Vehicle *veh)
 
 {
   bool bVar1;
   int iVar2;
-  float fVar3;
+  float prevSpeed;
   undefined1 auStackY_148 [32];
   bool local_118 [16];
   VehiclePathPos local_108;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x33b,
                        ASSERT_TYPE_ASSERT,"( veh )","%s");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(param_1->physicsVehicle);
+  bVar1 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   if (!bVar1) {
-    G_Vehicle_GetServerDef(param_1->defIndex);
-    if (param_1->ent == (gentity_s *)0x0) {
+    G_Vehicle_GetServerDef(veh->defIndex);
+    if (veh->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x1d3,
                          ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
-    local_108.nodeIdx = (param_1->pathPos).nodeIdx;
-    local_108.flags = (param_1->pathPos).flags;
-    local_108.frac = (param_1->pathPos).frac;
-    local_108.speed = (param_1->pathPos).speed;
-    local_108.speedOverride = (param_1->pathPos).speedOverride;
-    local_108._16_8_ = *(undefined8 *)&(param_1->pathPos).lookAhead;
-    local_108.origin._4_8_ = *(undefined8 *)((longlong)&(param_1->pathPos).origin + 4);
+    local_108.nodeIdx = (veh->pathPos).nodeIdx;
+    local_108.flags = (veh->pathPos).flags;
+    local_108.frac = (veh->pathPos).frac;
+    local_108.speed = (veh->pathPos).speed;
+    local_108.speedOverride = (veh->pathPos).speedOverride;
+    local_108._16_8_ = *(undefined8 *)&(veh->pathPos).lookAhead;
+    local_108.origin._4_8_ = *(undefined8 *)((longlong)&(veh->pathPos).origin + 4);
     local_108.switchNode[0]._60_8_ =
-         *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[0].angles + 8);
-    local_108.switchNode[0].nextIdx = (param_1->pathPos).switchNode[0].nextIdx;
-    local_108.switchNode[0].prevIdx = (param_1->pathPos).switchNode[0].prevIdx;
-    local_108.switchNode[0].notifyIdx = (param_1->pathPos).switchNode[0].notifyIdx;
-    local_108.switchNode[0]._74_2_ = *(undefined2 *)&(param_1->pathPos).switchNode[0].field_0x4a;
-    local_108.switchNode[1].name = (param_1->pathPos).switchNode[1].name;
-    local_108.switchNode[1].target = (param_1->pathPos).switchNode[1].target;
-    local_108.switchNode[1].script_linkname = (param_1->pathPos).switchNode[1].script_linkname;
-    local_108.switchNode[1].script_noteworthy = (param_1->pathPos).switchNode[1].script_noteworthy;
-    local_108.switchNode[1].length = (param_1->pathPos).switchNode[1].length;
-    local_108.switchNode[1].nextIdx = (param_1->pathPos).switchNode[1].nextIdx;
-    local_108.switchNode[1].prevIdx = (param_1->pathPos).switchNode[1].prevIdx;
-    fVar3 = param_1->pathSpeed;
-    local_108.angles._0_8_ = *(undefined8 *)&(param_1->pathPos).angles;
-    local_108._40_8_ = *(undefined8 *)((longlong)&(param_1->pathPos).angles + 8);
-    local_108.lookPos._4_8_ = *(undefined8 *)((longlong)&(param_1->pathPos).lookPos + 4);
-    local_108.driftOffset._0_8_ = *(undefined8 *)&(param_1->pathPos).driftOffset;
-    local_108._64_8_ = *(undefined8 *)((longlong)&(param_1->pathPos).driftOffset + 8);
-    local_108.switchNode[0].target = (param_1->pathPos).switchNode[0].target;
-    local_108.switchNode[0].script_linkname = (param_1->pathPos).switchNode[0].script_linkname;
-    local_108.switchNode[0].script_noteworthy = (param_1->pathPos).switchNode[0].script_noteworthy;
-    local_108.switchNode[0].index = (param_1->pathPos).switchNode[0].index;
-    local_108.switchNode[0].flags = (param_1->pathPos).switchNode[0].flags;
-    local_108.switchNode[0].speed = (param_1->pathPos).switchNode[0].speed;
-    local_108.switchNode[0].lookAhead = (param_1->pathPos).switchNode[0].lookAhead;
-    local_108.switchNode[0].origin._0_8_ = *(undefined8 *)&(param_1->pathPos).switchNode[0].origin;
+         *(undefined8 *)((longlong)&(veh->pathPos).switchNode[0].angles + 8);
+    local_108.switchNode[0].nextIdx = (veh->pathPos).switchNode[0].nextIdx;
+    local_108.switchNode[0].prevIdx = (veh->pathPos).switchNode[0].prevIdx;
+    local_108.switchNode[0].notifyIdx = (veh->pathPos).switchNode[0].notifyIdx;
+    local_108.switchNode[0]._74_2_ = *(undefined2 *)&(veh->pathPos).switchNode[0].field_0x4a;
+    local_108.switchNode[1].name = (veh->pathPos).switchNode[1].name;
+    local_108.switchNode[1].target = (veh->pathPos).switchNode[1].target;
+    local_108.switchNode[1].script_linkname = (veh->pathPos).switchNode[1].script_linkname;
+    local_108.switchNode[1].script_noteworthy = (veh->pathPos).switchNode[1].script_noteworthy;
+    local_108.switchNode[1].length = (veh->pathPos).switchNode[1].length;
+    local_108.switchNode[1].nextIdx = (veh->pathPos).switchNode[1].nextIdx;
+    local_108.switchNode[1].prevIdx = (veh->pathPos).switchNode[1].prevIdx;
+    prevSpeed = veh->pathSpeed;
+    local_108.angles._0_8_ = *(undefined8 *)&(veh->pathPos).angles;
+    local_108._40_8_ = *(undefined8 *)((longlong)&(veh->pathPos).angles + 8);
+    local_108.lookPos._4_8_ = *(undefined8 *)((longlong)&(veh->pathPos).lookPos + 4);
+    local_108.driftOffset._0_8_ = *(undefined8 *)&(veh->pathPos).driftOffset;
+    local_108._64_8_ = *(undefined8 *)((longlong)&(veh->pathPos).driftOffset + 8);
+    local_108.switchNode[0].target = (veh->pathPos).switchNode[0].target;
+    local_108.switchNode[0].script_linkname = (veh->pathPos).switchNode[0].script_linkname;
+    local_108.switchNode[0].script_noteworthy = (veh->pathPos).switchNode[0].script_noteworthy;
+    local_108.switchNode[0].index = (veh->pathPos).switchNode[0].index;
+    local_108.switchNode[0].flags = (veh->pathPos).switchNode[0].flags;
+    local_108.switchNode[0].speed = (veh->pathPos).switchNode[0].speed;
+    local_108.switchNode[0].lookAhead = (veh->pathPos).switchNode[0].lookAhead;
+    local_108.switchNode[0].origin._0_8_ = *(undefined8 *)&(veh->pathPos).switchNode[0].origin;
     local_108.switchNode[0]._36_8_ =
-         *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[0].origin + 8);
+         *(undefined8 *)((longlong)&(veh->pathPos).switchNode[0].origin + 8);
     local_108.switchNode[0].dir._4_8_ =
-         *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[0].dir + 4);
-    local_108.switchNode[0].angles._0_8_ = *(undefined8 *)&(param_1->pathPos).switchNode[0].angles;
-    local_108.switchNode[1].index = (param_1->pathPos).switchNode[1].index;
-    local_108.switchNode[1].flags = (param_1->pathPos).switchNode[1].flags;
-    local_108.switchNode[1].speed = (param_1->pathPos).switchNode[1].speed;
-    local_108.switchNode[1]._24_8_ = *(undefined8 *)&(param_1->pathPos).switchNode[1].lookAhead;
+         *(undefined8 *)((longlong)&(veh->pathPos).switchNode[0].dir + 4);
+    local_108.switchNode[0].angles._0_8_ = *(undefined8 *)&(veh->pathPos).switchNode[0].angles;
+    local_108.switchNode[1].index = (veh->pathPos).switchNode[1].index;
+    local_108.switchNode[1].flags = (veh->pathPos).switchNode[1].flags;
+    local_108.switchNode[1].speed = (veh->pathPos).switchNode[1].speed;
+    local_108.switchNode[1]._24_8_ = *(undefined8 *)&(veh->pathPos).switchNode[1].lookAhead;
     local_108.switchNode[1].origin._4_8_ =
-         *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[1].origin + 4);
-    local_108.switchNode[1].dir._0_8_ = *(undefined8 *)&(param_1->pathPos).switchNode[1].dir;
+         *(undefined8 *)((longlong)&(veh->pathPos).switchNode[1].origin + 4);
+    local_108.switchNode[1].dir._0_8_ = *(undefined8 *)&(veh->pathPos).switchNode[1].dir;
     local_108.switchNode[1]._48_8_ =
-         *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[1].dir + 8);
+         *(undefined8 *)((longlong)&(veh->pathPos).switchNode[1].dir + 8);
     local_108.switchNode[1].angles._4_8_ =
-         *(undefined8 *)((longlong)&(param_1->pathPos).switchNode[1].angles + 4);
-    local_108.switchNode[1].notifyIdx = (param_1->pathPos).switchNode[1].notifyIdx;
-    local_108.switchNode[1]._74_2_ = *(undefined2 *)&(param_1->pathPos).switchNode[1].field_0x4a;
+         *(undefined8 *)((longlong)&(veh->pathPos).switchNode[1].angles + 4);
+    local_108.switchNode[1].notifyIdx = (veh->pathPos).switchNode[1].notifyIdx;
+    local_108.switchNode[1]._74_2_ = *(undefined2 *)&(veh->pathPos).switchNode[1].field_0x4a;
     local_118[0] = false;
     if (-1 < local_108.nodeIdx) {
-      G_Vehicle_UpdatePathSpeed(param_1);
-      if (param_1->pathSpeed < 0.0) {
+      G_Vehicle_UpdatePathSpeed(veh);
+      if (veh->pathSpeed < 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x1de,
                            ASSERT_TYPE_ASSERT,"(veh->pathSpeed >= 0.0f)","%s");
       }
-      iVar2 = G_VehicleSP_UpdateAnimatedSubState(param_1,&local_108,local_118);
+      iVar2 = G_VehicleSP_UpdateAnimatedSubState(veh,&local_108,local_118);
       bVar1 = local_118[0];
       if (iVar2 == 0) {
-        bVar1 = G_Vehicle_UpdatePathPosition(param_1);
+        bVar1 = G_Vehicle_UpdatePathPosition(veh);
       }
-      G_Vehicle_DrawDebugLookahead(param_1);
-      G_Vehicle_CalcPhysVelFromPrevState(param_1);
-      G_Vehicle_UpdatePathScript(param_1,fVar3,bVar1);
+      G_Vehicle_DrawDebugLookahead(veh);
+      G_Vehicle_CalcPhysVelFromPrevState(veh);
+      G_Vehicle_UpdatePathScript(veh,prevSpeed,bVar1);
     }
   }
   return;
@@ -1435,15 +1434,15 @@ void __thiscall GVehiclesSP::UpdatePathConstrainedMove(GVehiclesSP *this,Vehicle
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GVehiclesSP::UpdatePathFollowMove(GVehiclesSP *this,Vehicle *param_1)
+void __thiscall GVehiclesSP::UpdatePathFollowMove(GVehiclesSP *this,Vehicle *veh)
 
 {
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x347,
                        ASSERT_TYPE_ASSERT,"( veh )","%s");
   }
-  BGVehicles::PhysicsIsValid(param_1->physicsVehicle);
+  BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   return;
 }
 
@@ -1466,84 +1465,84 @@ void __thiscall GVehiclesSP::UpdatePathFollowMove(GVehiclesSP *this,Vehicle *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GVehiclesSP::UpdateHelicopterAIMove(GVehiclesSP *this,Vehicle *param_1)
+void __thiscall GVehiclesSP::UpdateHelicopterAIMove(GVehiclesSP *this,Vehicle *veh)
 
 {
   float fVar1;
-  gentity_s *pgVar2;
-  bool bVar3;
-  int iVar4;
-  float fVar5;
+  gentity_s *ent;
+  bool bVar2;
+  int iVar3;
+  float fVar4;
   bool local_res10 [24];
   
-  G_VehicleHeli_PathFromVeh(&param_1->heliPathPos,param_1);
-  iVar4 = G_VehicleSP_UpdateAnimatedSubState(param_1,(VehiclePathPos *)0x0,local_res10);
-  if (iVar4 == 0) {
-    G_VehicleHeli_UpdateAiMoveInternal(&param_1->heliPathPos);
-    (param_1->phys).origin.v[0] = (param_1->heliPathPos).origin.v[0];
-    (param_1->phys).origin.v[1] = (param_1->heliPathPos).origin.v[1];
-    (param_1->phys).origin.v[2] = (param_1->heliPathPos).origin.v[2];
-    (param_1->phys).angles.v[0] = (param_1->heliPathPos).angles.v[0];
-    (param_1->phys).angles.v[1] = (param_1->heliPathPos).angles.v[1];
-    (param_1->phys).angles.v[2] = (param_1->heliPathPos).angles.v[2];
-    (param_1->phys).vel.v[0] = (param_1->heliPathPos).vel.v[0];
-    (param_1->phys).vel.v[1] = (param_1->heliPathPos).vel.v[1];
-    (param_1->phys).vel.v[2] = (param_1->heliPathPos).vel.v[2];
-    (param_1->phys).rotVel.v[0] = (param_1->heliPathPos).rotVel.v[0];
-    (param_1->phys).rotVel.v[1] = (param_1->heliPathPos).rotVel.v[1];
-    (param_1->phys).rotVel.v[2] = (param_1->heliPathPos).rotVel.v[2];
-    (param_1->phys).accel.v[0] = (param_1->heliPathPos).accel.v[0];
-    (param_1->phys).accel.v[1] = (param_1->heliPathPos).accel.v[1];
-    (param_1->phys).accel.v[2] = (param_1->heliPathPos).accel.v[2];
-    param_1->speed = (param_1->heliPathPos).speed;
+  G_VehicleHeli_PathFromVeh(&veh->heliPathPos,veh);
+  iVar3 = G_VehicleSP_UpdateAnimatedSubState(veh,(VehiclePathPos *)0x0,local_res10);
+  if (iVar3 == 0) {
+    G_VehicleHeli_UpdateAiMoveInternal(&veh->heliPathPos);
+    (veh->phys).origin.v[0] = (veh->heliPathPos).origin.v[0];
+    (veh->phys).origin.v[1] = (veh->heliPathPos).origin.v[1];
+    (veh->phys).origin.v[2] = (veh->heliPathPos).origin.v[2];
+    (veh->phys).angles.v[0] = (veh->heliPathPos).angles.v[0];
+    (veh->phys).angles.v[1] = (veh->heliPathPos).angles.v[1];
+    (veh->phys).angles.v[2] = (veh->heliPathPos).angles.v[2];
+    (veh->phys).vel.v[0] = (veh->heliPathPos).vel.v[0];
+    (veh->phys).vel.v[1] = (veh->heliPathPos).vel.v[1];
+    (veh->phys).vel.v[2] = (veh->heliPathPos).vel.v[2];
+    (veh->phys).rotVel.v[0] = (veh->heliPathPos).rotVel.v[0];
+    (veh->phys).rotVel.v[1] = (veh->heliPathPos).rotVel.v[1];
+    (veh->phys).rotVel.v[2] = (veh->heliPathPos).rotVel.v[2];
+    (veh->phys).accel.v[0] = (veh->heliPathPos).accel.v[0];
+    (veh->phys).accel.v[1] = (veh->heliPathPos).accel.v[1];
+    (veh->phys).accel.v[2] = (veh->heliPathPos).accel.v[2];
+    veh->speed = (veh->heliPathPos).speed;
     return;
   }
-  fVar5 = param_1->pathSpeed;
-  bVar3 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-  if (!bVar3) {
+  fVar4 = veh->pathSpeed;
+  bVar2 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_SCRIPTED_ANIMATION ) )"
                        ,"%s");
   }
-  pgVar2 = param_1->ent;
-  G_Vehicle_CalcPhysVelFromPrevState(param_1);
-  if ((local_res10[0] != false) && (-1 < param_1->waitNode)) {
-    GScr_Notify(pgVar2,scr_const.reached_wait_node,0);
+  ent = veh->ent;
+  G_Vehicle_CalcPhysVelFromPrevState(veh);
+  if ((local_res10[0] != false) && (-1 < veh->waitNode)) {
+    GScr_Notify(ent,scr_const.reached_wait_node,0);
   }
-  bVar3 = G_VehiclePath_IsEndOfPath(&param_1->pathPos);
-  if (bVar3) {
-    GScr_Notify(pgVar2,scr_const.reached_end_node,0);
+  bVar2 = G_VehiclePath_IsEndOfPath(&veh->pathPos);
+  if (bVar2) {
+    GScr_Notify(ent,scr_const.reached_end_node,0);
   }
-  fVar1 = param_1->waitSpeed;
+  fVar1 = veh->waitSpeed;
   if (fVar1 < 0.0) goto LAB_14209ee02;
-  if (fVar1 < fVar5) {
+  if (fVar1 < fVar4) {
 LAB_14209ede7:
-    if (fVar1 < param_1->pathSpeed) goto LAB_14209ee02;
+    if (fVar1 < veh->pathSpeed) goto LAB_14209ee02;
   }
-  else if (param_1->pathSpeed < fVar1) {
-    if (fVar5 < fVar1) goto LAB_14209ee02;
+  else if (veh->pathSpeed < fVar1) {
+    if (fVar4 < fVar1) goto LAB_14209ee02;
     goto LAB_14209ede7;
   }
-  GScr_Notify(pgVar2,scr_const.reached_wait_speed,0);
+  GScr_Notify(ent,scr_const.reached_wait_speed,0);
 LAB_14209ee02:
-  (param_1->heliPathPos).origin.v[0] = (param_1->phys).origin.v[0];
-  (param_1->heliPathPos).origin.v[1] = (param_1->phys).origin.v[1];
-  (param_1->heliPathPos).origin.v[2] = (param_1->phys).origin.v[2];
-  (param_1->heliPathPos).angles.v[0] = (param_1->phys).angles.v[0];
-  (param_1->heliPathPos).angles.v[1] = (param_1->phys).angles.v[1];
-  (param_1->heliPathPos).angles.v[2] = (param_1->phys).angles.v[2];
-  (param_1->heliPathPos).vel.v[0] = (param_1->phys).vel.v[0];
-  (param_1->heliPathPos).vel.v[1] = (param_1->phys).vel.v[1];
-  (param_1->heliPathPos).vel.v[2] = (param_1->phys).vel.v[2];
-  (param_1->heliPathPos).rotVel.v[0] = (param_1->phys).rotVel.v[0];
-  (param_1->heliPathPos).rotVel.v[1] = (param_1->phys).rotVel.v[1];
-  (param_1->heliPathPos).rotVel.v[2] = (param_1->phys).rotVel.v[2];
-  (param_1->heliPathPos).accel.v[0] = (param_1->phys).accel.v[0];
-  (param_1->heliPathPos).accel.v[1] = (param_1->phys).accel.v[1];
-  (param_1->heliPathPos).accel.v[2] = (param_1->phys).accel.v[2];
-  (param_1->heliPathPos).speed = param_1->speed;
+  (veh->heliPathPos).origin.v[0] = (veh->phys).origin.v[0];
+  (veh->heliPathPos).origin.v[1] = (veh->phys).origin.v[1];
+  (veh->heliPathPos).origin.v[2] = (veh->phys).origin.v[2];
+  (veh->heliPathPos).angles.v[0] = (veh->phys).angles.v[0];
+  (veh->heliPathPos).angles.v[1] = (veh->phys).angles.v[1];
+  (veh->heliPathPos).angles.v[2] = (veh->phys).angles.v[2];
+  (veh->heliPathPos).vel.v[0] = (veh->phys).vel.v[0];
+  (veh->heliPathPos).vel.v[1] = (veh->phys).vel.v[1];
+  (veh->heliPathPos).vel.v[2] = (veh->phys).vel.v[2];
+  (veh->heliPathPos).rotVel.v[0] = (veh->phys).rotVel.v[0];
+  (veh->heliPathPos).rotVel.v[1] = (veh->phys).rotVel.v[1];
+  (veh->heliPathPos).rotVel.v[2] = (veh->phys).rotVel.v[2];
+  (veh->heliPathPos).accel.v[0] = (veh->phys).accel.v[0];
+  (veh->heliPathPos).accel.v[1] = (veh->phys).accel.v[1];
+  (veh->heliPathPos).accel.v[2] = (veh->phys).accel.v[2];
+  (veh->heliPathPos).speed = veh->speed;
   return;
 }
 
@@ -1565,10 +1564,10 @@ LAB_14209ee02:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GVehiclesSP::UpdateSubmarinePlayerMove(GVehiclesSP *this,Vehicle *param_1)
+void __thiscall GVehiclesSP::UpdateSubmarinePlayerMove(GVehiclesSP *this,Vehicle *veh)
 
 {
-  G_VehicleSubmarine_UpdatePlayerMove(param_1);
+  G_VehicleSubmarine_UpdatePlayerMove(veh);
   return;
 }
 
@@ -1590,10 +1589,10 @@ void __thiscall GVehiclesSP::UpdateSubmarinePlayerMove(GVehiclesSP *this,Vehicle
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GVehiclesSP::UpdateUGVPlayerMove(GVehiclesSP *this,Vehicle *param_1)
+void __thiscall GVehiclesSP::UpdateUGVPlayerMove(GVehiclesSP *this,Vehicle *veh)
 
 {
-  G_VehicleUGV_UpdatePlayerMove(param_1);
+  G_VehicleUGV_UpdatePlayerMove(veh);
   return;
 }
 
@@ -1615,15 +1614,15 @@ void __thiscall GVehiclesSP::UpdateUGVPlayerMove(GVehiclesSP *this,Vehicle *para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GVehiclesSP::FreeVehicle(GVehiclesSP *this,gentity_s *param_1)
+void __thiscall GVehiclesSP::FreeVehicle(GVehiclesSP *this,gentity_s *ent)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x37e,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  param_1->handler = '\x1a';
+  ent->handler = '\x1a';
   return;
 }
 
@@ -1647,28 +1646,28 @@ void __thiscall GVehiclesSP::FreeVehicle(GVehiclesSP *this,gentity_s *param_1)
 
 void __thiscall
 GVehiclesSP::SetVehiclePosition
-          (GVehiclesSP *this,gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          bool param_5)
+          (GVehiclesSP *this,gentity_s *ent,vec3_t *origin,vec3_t *angles,vec3_t *velocity,
+          bool warpPhysics)
 
 {
   Sys_ProfBeginNamedEvent(0xffff0000,"GVehiclesSP SetVehiclePosition");
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x387,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (((param_1->s).eType - ET_HELICOPTER & 0xfffd) != 0) {
+  if (((ent->s).eType - ET_HELICOPTER & 0xfffd) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x388,
                        ASSERT_TYPE_ASSERT,"( BG_IsVehicleEntity( &ent->s ) )","%s");
   }
-  G_SetOriginAndAngle(param_1,param_2,param_3,param_5,false);
-  *(undefined4 *)&(param_1->s).lerp.pos = 1;
-  *(undefined4 *)&(param_1->s).lerp.apos = 1;
-  (param_1->s).lerp.pos.trDelta.v[0] = param_4->v[0];
-  (param_1->s).lerp.pos.trDelta.v[1] = param_4->v[1];
-  (param_1->s).lerp.pos.trDelta.v[2] = param_4->v[2];
-  SV_LinkEntity(param_1);
+  G_SetOriginAndAngle(ent,origin,angles,warpPhysics,false);
+  *(undefined4 *)&(ent->s).lerp.pos = 1;
+  *(undefined4 *)&(ent->s).lerp.apos = 1;
+  (ent->s).lerp.pos.trDelta.v[0] = velocity->v[0];
+  (ent->s).lerp.pos.trDelta.v[1] = velocity->v[1];
+  (ent->s).lerp.pos.trDelta.v[2] = velocity->v[2];
+  SV_LinkEntity(ent);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1702,18 +1701,17 @@ GVehiclesSP::SetVehiclePosition
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall
-GVehiclesSP::SetVehicleType(GVehiclesSP *this,gentity_s *param_1,VehicleDef *param_2)
+void __thiscall GVehiclesSP::SetVehicleType(GVehiclesSP *this,gentity_s *ent,VehicleDef *vehDef)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  (param_1->s).eType = ET_VEHICLE;
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x80000240;
-  param_1->handler = '\x19';
+  (ent->s).eType = ET_VEHICLE;
+  (ent->flags).m_flags[0] = (ent->flags).m_flags[0] | 0x80000240;
+  ent->handler = '\x19';
   return;
 }
 
@@ -1726,15 +1724,15 @@ GVehiclesSP::SetVehicleType(GVehiclesSP *this,gentity_s *param_1,VehicleDef *par
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __thiscall
-GVehiclesSP::SetPlayerVehicleType(GVehiclesSP *this,playerState_s *param_1,VehicleType param_2)
+GVehiclesSP::SetPlayerVehicleType(GVehiclesSP *this,playerState_s *ps,VehicleType vehType)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x3a9,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  param_1->vehicleType = param_2;
+  ps->vehicleType = vehType;
   return;
 }
 
@@ -1770,18 +1768,18 @@ GVehiclesSP::SetPlayerVehicleType(GVehiclesSP *this,playerState_s *param_1,Vehic
 
 void __thiscall
 GVehiclesSP::GetVehicleViewlockAngles
-          (GVehiclesSP *this,gentity_s *param_1,VehicleDef *param_2,vec3_t *param_3)
+          (GVehiclesSP *this,gentity_s *playerEnt,VehicleDef *vehDef,vec3_t *outAngles)
 
 {
   bool bVar1;
   playerState_s *ppVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (playerEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x3b1,
                        ASSERT_TYPE_ASSERT,"( playerEnt )","%s");
   }
-  ppVar2 = G_GetEntityPlayerStateConst(param_1);
+  ppVar2 = G_GetEntityPlayerStateConst(playerEnt);
   if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x3b4,
@@ -1789,8 +1787,8 @@ GVehiclesSP::GetVehicleViewlockAngles
   }
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
           ::TestFlagInternal(&ppVar2->eFlags,GameModeFlagValues::ms_spValue,0x1c);
-  if ((!bVar1) && (param_2->type != VEH_HELICOPTER)) {
-    param_3->v[1] = (ppVar2->viewangles).v[1];
+  if ((!bVar1) && (vehDef->type != VEH_HELICOPTER)) {
+    outAngles->v[1] = (ppVar2->viewangles).v[1];
   }
   return;
 }
@@ -1850,7 +1848,7 @@ float __thiscall GVehiclesSP::GetVehicleBoatRockingScale(GVehiclesSP *this)
 
 void __thiscall
 GVehiclesSP::GetVehicleHeliPlayerMove
-          (GVehiclesSP *this,Vehicle *param_1,gentity_s *param_2,char *param_3)
+          (GVehiclesSP *this,Vehicle *veh,gentity_s *player,char *outMove)
 
 {
   dvar_t *pdVar1;
@@ -1862,17 +1860,17 @@ GVehiclesSP::GetVehicleHeliPlayerMove
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"( veh )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (player->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( player->client )","%s");
@@ -1885,39 +1883,39 @@ GVehiclesSP::GetVehicleHeliPlayerMove
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_REMOTE_CONTROL ) )"
                        ,"%s");
   }
-  pVVar4 = G_Vehicle_GetServerDef(param_1->defIndex);
-  G_Utils_GetClientCommonUserCommand(param_2->client,&local_148);
+  pVVar4 = G_Vehicle_GetServerDef(veh->defIndex);
+  G_Utils_GetClientCommonUserCommand(player->client,&local_148);
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-  ::SetFlagInternal(&(param_2->client->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
-  param_2->client->linkAnglesFrac = 0.0;
-  iVar3 = EntHandle::isDefined(&param_1->ent->remoteControlledOwner);
+  ::SetFlagInternal(&(player->client->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
+  player->client->linkAnglesFrac = 0.0;
+  iVar3 = EntHandle::isDefined(&veh->ent->remoteControlledOwner);
   if (iVar3 == 0) {
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&(param_2->client->ps).pm_flags,ACTIVE,0x10);
+            TestFlagInternal(&(player->client->ps).pm_flags,ACTIVE,0x10);
     if (bVar2) {
       return;
     }
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&(param_2->client->ps).pm_flags,ACTIVE,0xf);
+            TestFlagInternal(&(player->client->ps).pm_flags,ACTIVE,0xf);
     if (bVar2) {
       return;
     }
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::ClearFlagInternal(&(param_2->client->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
-    *param_3 = local_148.forwardmove;
-    param_3[1] = local_148.rightmove;
-    (param_2->client->link_viewClamp).min.goal.v[1] = -pVVar4->turretHorizSpanRight;
-    (param_2->client->link_viewClamp).max.goal.v[1] = pVVar4->turretHorizSpanLeft;
-    (param_2->client->link_viewClamp).min.goal.v[0] = -pVVar4->turretVertSpanUp;
-    (param_2->client->link_viewClamp).max.goal.v[0] = pVVar4->turretVertSpanDown;
+    ::ClearFlagInternal(&(player->client->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
+    *outMove = local_148.forwardmove;
+    outMove[1] = local_148.rightmove;
+    (player->client->link_viewClamp).min.goal.v[1] = -pVVar4->turretHorizSpanRight;
+    (player->client->link_viewClamp).max.goal.v[1] = pVVar4->turretHorizSpanLeft;
+    (player->client->link_viewClamp).min.goal.v[0] = -pVVar4->turretVertSpanUp;
+    (player->client->link_viewClamp).max.goal.v[0] = pVVar4->turretVertSpanDown;
     bVar2 = Com_GameMode_SupportsFeature(VIEW_CONE_RESISTANCE);
     if (bVar2) {
-      (param_2->client->link_viewClamp).resistMin.goal.v[1] = pVVar4->turretHorizResistLeft;
-      (param_2->client->link_viewClamp).resistMax.goal.v[1] = pVVar4->turretHorizResistRight;
-      (param_2->client->link_viewClamp).resistMin.goal.v[0] = pVVar4->turretVertResistDown;
-      (param_2->client->link_viewClamp).resistMax.goal.v[0] = pVVar4->turretVertResistUp;
+      (player->client->link_viewClamp).resistMin.goal.v[1] = pVVar4->turretHorizResistLeft;
+      (player->client->link_viewClamp).resistMax.goal.v[1] = pVVar4->turretHorizResistRight;
+      (player->client->link_viewClamp).resistMin.goal.v[0] = pVVar4->turretVertResistDown;
+      (player->client->link_viewClamp).resistMax.goal.v[0] = pVVar4->turretVertResistUp;
     }
-    G_SnapToViewAngleClampGoal(&param_2->client->link_viewClamp);
+    G_SnapToViewAngleClampGoal(&player->client->link_viewClamp);
     pdVar1 = DVARINT_vehHelicopterControlsAltitude;
     if (DVARINT_vehHelicopterControlsAltitude == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1927,30 +1925,30 @@ GVehiclesSP::GetVehicleHeliPlayerMove
     Dvar_CheckFrontendServerThread(DVARINT_vehHelicopterControlsAltitude);
     iVar3 = (pdVar1->current).integer;
     if (iVar3 == 0) {
-      param_3[2] = local_148.pitchmove;
+      outMove[2] = local_148.pitchmove;
     }
     else if (iVar3 == 1) {
       if ((local_148.buttons >> 0xc & 1) != 0) {
-        param_3[2] = '\x7f';
+        outMove[2] = '\x7f';
       }
       if ((local_148.buttons >> 0xd & 1) != 0) {
-        param_3[2] = param_3[2] + -0x7f;
+        outMove[2] = outMove[2] + -0x7f;
       }
     }
     else if (iVar3 == 2) {
       if ((local_148.buttons >> 0xd & 1) != 0) {
-        param_3[2] = '\x7f';
+        outMove[2] = '\x7f';
       }
       if ((local_148.buttons >> 9 & 1) != 0) {
-        param_3[2] = param_3[2] + -0x7f;
+        outMove[2] = outMove[2] + -0x7f;
       }
     }
     else if (iVar3 == 3) {
       if ((local_148.buttons >> 8 & 1) != 0) {
-        param_3[2] = '\x7f';
+        outMove[2] = '\x7f';
       }
       if ((local_148.buttons & 0x4c0) != 0) {
-        param_3[2] = param_3[2] + -0x7f;
+        outMove[2] = outMove[2] + -0x7f;
       }
     }
     pdVar1 = DVARBOOL_vehHelicopterInvertUpDown;
@@ -1963,13 +1961,13 @@ GVehiclesSP::GetVehicleHeliPlayerMove
     if ((pdVar1->current).enabled == false) {
       return;
     }
-    local_148.remoteControlMove[2] = -param_3[2];
+    local_148.remoteControlMove[2] = -outMove[2];
   }
   else {
-    *param_3 = local_148.remoteControlMove[0];
-    param_3[1] = local_148.remoteControlMove[1];
+    *outMove = local_148.remoteControlMove[0];
+    outMove[1] = local_148.remoteControlMove[1];
   }
-  param_3[2] = local_148.remoteControlMove[2];
+  outMove[2] = local_148.remoteControlMove[2];
   return;
 }
 
@@ -1977,8 +1975,7 @@ GVehiclesSP::GetVehicleHeliPlayerMove
 // 14209E240  GetVehicleSubPlayerMove  (game_sp/g_vehicle_sp.cpp:1054)
 // global DVARINT_vehSubmarineControls 151a961a0 HighGlobal dvar_t * (8)
 
-void __thiscall
-GVehiclesSP::GetVehicleSubPlayerMove(GVehiclesSP *this,usercmd_s *param_1,char *param_2)
+void __thiscall GVehiclesSP::GetVehicleSubPlayerMove(GVehiclesSP *this,usercmd_s *cmd,char *move)
 
 {
   int iVar1;
@@ -1987,12 +1984,12 @@ GVehiclesSP::GetVehicleSubPlayerMove(GVehiclesSP *this,usercmd_s *param_1,char *
   ulonglong uVar4;
   
   pdVar2 = DVARINT_vehSubmarineControls;
-  if (param_1 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x41f,
                        ASSERT_TYPE_ASSERT,"( cmd )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (move == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x420,
                        ASSERT_TYPE_ASSERT,"( move )","%s");
@@ -2005,19 +2002,19 @@ GVehiclesSP::GetVehicleSubPlayerMove(GVehiclesSP *this,usercmd_s *param_1,char *
   Dvar_CheckFrontendServerThread(DVARINT_vehSubmarineControls);
   iVar1 = (pdVar2->current).integer;
   if (iVar1 == 0) {
-    *param_2 = param_1->forwardmove;
-    param_2[1] = param_1->rightmove;
-    uVar3 = param_1->upmove;
+    *move = cmd->forwardmove;
+    move[1] = cmd->rightmove;
+    uVar3 = cmd->upmove;
   }
   else {
     if (iVar1 == 1) {
-      *param_2 = param_1->forwardmove;
-      param_2[1] = param_1->rightmove;
-      param_2[2] = param_1->upmove;
-      uVar4 = param_1->buttons;
+      *move = cmd->forwardmove;
+      move[1] = cmd->rightmove;
+      move[2] = cmd->upmove;
+      uVar4 = cmd->buttons;
       if ((uVar4 >> 0xc & 1) != 0) {
-        param_2[3] = '\x7f';
-        uVar4 = param_1->buttons;
+        move[3] = '\x7f';
+        uVar4 = cmd->buttons;
       }
       uVar4 = uVar4 & 0x2000;
       goto LAB_14209e3bd;
@@ -2025,20 +2022,20 @@ GVehiclesSP::GetVehicleSubPlayerMove(GVehiclesSP *this,usercmd_s *param_1,char *
     if (iVar1 != 2) {
       return;
     }
-    *param_2 = param_1->pitchmove;
-    param_2[1] = -param_1->yawmove;
-    uVar3 = param_1->forwardmove;
+    *move = cmd->pitchmove;
+    move[1] = -cmd->yawmove;
+    uVar3 = cmd->forwardmove;
   }
-  param_2[2] = uVar3;
-  uVar4 = param_1->buttons;
+  move[2] = uVar3;
+  uVar4 = cmd->buttons;
   if ((uVar4 >> 0xd & 1) != 0) {
-    param_2[3] = '\x7f';
-    uVar4 = param_1->buttons;
+    move[3] = '\x7f';
+    uVar4 = cmd->buttons;
   }
   uVar4 = uVar4 & 0x200;
 LAB_14209e3bd:
   if (uVar4 != 0) {
-    param_2[3] = param_2[3] + -0x7f;
+    move[3] = move[3] + -0x7f;
   }
   return;
 }
@@ -2046,15 +2043,15 @@ LAB_14209e3bd:
 
 // 14209E440  GetVehicleTankPlayerThrottle  (game_sp/g_vehicle_sp.cpp:1106)
 
-float __thiscall GVehiclesSP::GetVehicleTankPlayerThrottle(GVehiclesSP *this,usercmd_s *param_1)
+float __thiscall GVehiclesSP::GetVehicleTankPlayerThrottle(GVehiclesSP *this,usercmd_s *cmd)
 
 {
-  if (param_1 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x453,
                        ASSERT_TYPE_ASSERT,"( cmd )","%s");
   }
-  return (float)param_1->upmove * 0.007874016;
+  return (float)cmd->upmove * 0.007874016;
 }
 
 
@@ -2090,51 +2087,51 @@ float __thiscall GVehiclesSP::GetVehicleTankPlayerThrottle(GVehiclesSP *this,use
 
 void __thiscall
 GVehiclesSP::GetVehicleTurretTrace
-          (GVehiclesSP *this,gentity_s *param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4,
-          int *param_5)
+          (GVehiclesSP *this,gentity_s *vehicleEnt,gentity_s *owner,vec3_t *outOrigin,
+          vec3_t *outDirection,int *outTurretEnt)
 
 {
   Vehicle *pVVar1;
-  gclient_s *pgVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  int iVar5;
-  VehicleDef *pVVar6;
+  gclient_s *ps;
+  dvar_t *pdVar2;
+  bool bVar3;
+  int iVar4;
+  VehicleDef *pVVar5;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (vehicleEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x45b,
                        ASSERT_TYPE_ASSERT,"( vehicleEnt )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x45c,
                        ASSERT_TYPE_ASSERT,"( owner )","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (outTurretEnt == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x45d,
                        ASSERT_TYPE_ASSERT,"( outTurretEnt )","%s");
   }
-  pVVar1 = param_1->vehicle;
+  pVVar1 = vehicleEnt->vehicle;
   if (pVVar1 == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"( veh )","%s");
   }
-  pgVar2 = param_2->client;
-  if (pgVar2 == (gclient_s *)0x0) {
+  ps = owner->client;
+  if (ps == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x463,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  iVar5 = EntHandle::isDefined(&param_1->remoteControlledOwner);
-  if (iVar5 != 0) {
-    bVar4 = Com_GameMode_SupportsFeature(VEHICLE_REMOTE_CONTROL);
-    if (bVar4) {
-      G_Utils_DObjGetWorldBoneIndexPos(param_1,(pVVar1->boneIndex).player,param_3);
-      AngleVectors(&(param_1->r).currentAngles,param_4,(vec3_t *)0x0,(vec3_t *)0x0);
-      *param_5 = (int)(param_1->s).number;
+  iVar4 = EntHandle::isDefined(&vehicleEnt->remoteControlledOwner);
+  if (iVar4 != 0) {
+    bVar3 = Com_GameMode_SupportsFeature(VEHICLE_REMOTE_CONTROL);
+    if (bVar3) {
+      G_Utils_DObjGetWorldBoneIndexPos(vehicleEnt,(pVVar1->boneIndex).player,outOrigin);
+      AngleVectors(&(vehicleEnt->r).currentAngles,outDirection,(vec3_t *)0x0,(vec3_t *)0x0);
+      *outTurretEnt = (int)(vehicleEnt->s).number;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2143,31 +2140,31 @@ GVehiclesSP::GetVehicleTurretTrace
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_REMOTE_CONTROL ) )"
                        ,"%s");
   }
-  pVVar6 = G_Vehicle_GetServerDef(pVVar1->defIndex);
-  if (pVVar6 == (VehicleDef *)0x0) {
+  pVVar5 = G_Vehicle_GetServerDef(pVVar1->defIndex);
+  if (pVVar5 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_sp.cpp",0x470,
                        ASSERT_TYPE_ASSERT,"( vehDef )","%s");
   }
-  G_Client_GetViewOrigin(&pgVar2->ps,param_3);
-  bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(pgVar2->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
-  pdVar3 = DVARBOOL_vehHelicopterHeadSwayDontSwayTheTurret;
-  if (bVar4) {
+  G_Client_GetViewOrigin(&ps->ps,outOrigin);
+  bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+          ::TestFlagInternal(&(ps->ps).eFlags,GameModeFlagValues::ms_spValue,0x1c);
+  pdVar2 = DVARBOOL_vehHelicopterHeadSwayDontSwayTheTurret;
+  if (bVar3) {
     if (DVARBOOL_vehHelicopterHeadSwayDontSwayTheTurret == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_vehHelicopterHeadSwayDontSwayTheTurret);
-    if (((pdVar3->current).enabled != false) && (pVVar6->type == VEH_HELICOPTER)) {
-      AngleVectors(&(param_1->r).currentAngles,param_4,(vec3_t *)0x0,(vec3_t *)0x0);
+    if (((pdVar2->current).enabled != false) && (pVVar5->type == VEH_HELICOPTER)) {
+      AngleVectors(&(vehicleEnt->r).currentAngles,outDirection,(vec3_t *)0x0,(vec3_t *)0x0);
       goto LAB_14209e79a;
     }
   }
-  G_Client_GetViewDirection(param_2,param_4,(vec3_t *)0x0,(vec3_t *)0x0);
+  G_Client_GetViewDirection(owner,outDirection,(vec3_t *)0x0,(vec3_t *)0x0);
 LAB_14209e79a:
-  *param_5 = (int)(param_2->s).number;
+  *outTurretEnt = (int)(owner->s).number;
   return;
 }
 
@@ -2208,14 +2205,14 @@ void __thiscall GVehiclesSP::ResetMouseSensitivity(GVehiclesSP *this)
 
 void __thiscall
 GVehiclesSP::FinishVehicleDamage
-          (GVehiclesSP *this,gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,
-          vec3_t *param_4,vec3_t *param_5,int param_6,int param_7,int param_8,Weapon *param_9,
-          bool param_10,hitLocation_t param_11,uint param_12,scr_string_t param_13,int param_14)
+          (GVehiclesSP *this,gentity_s *targ,gentity_s *inflictor,gentity_s *attacker,vec3_t *dir,
+          vec3_t *point,int damage,int dFlags,int mod,Weapon *r_weapon,bool isAlternate,
+          hitLocation_t hitLoc,uint modelIndex,scr_string_t partName,int timeOffset)
 
 {
   G_Vehicle_FinishDamage
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,param_10,
-             param_11,param_12,param_13,param_14);
+            (targ,inflictor,attacker,dir,point,damage,dFlags,mod,r_weapon,isAlternate,hitLoc,
+             modelIndex,partName,timeOffset);
   return;
 }
 
@@ -2237,17 +2234,17 @@ GVehiclesSP::FinishVehicleDamage
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __thiscall GVehiclesSP::SetIgnoreDObjTransfer(GVehiclesSP *this,DObj *param_1,bool param_2)
+void __thiscall GVehiclesSP::SetIgnoreDObjTransfer(GVehiclesSP *this,DObj *obj,bool hasPlayerState)
 
 {
   byte bVar1;
   
-  BGVehicles::SetIgnoreDObjTransfer((BGVehicles *)this,param_1,param_2);
-  bVar1 = param_1->flags | 1;
-  if (!param_2) {
-    bVar1 = param_1->flags & 0xfe;
+  BGVehicles::SetIgnoreDObjTransfer((BGVehicles *)this,obj,hasPlayerState);
+  bVar1 = obj->flags | 1;
+  if (!hasPlayerState) {
+    bVar1 = obj->flags & 0xfe;
   }
-  param_1->flags = bVar1;
+  obj->flags = bVar1;
   return;
 }
 
@@ -2269,24 +2266,24 @@ void __thiscall GVehiclesSP::SetIgnoreDObjTransfer(GVehiclesSP *this,DObj *param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GVehiclesSP::UpdateSpaceshipAnimscriptedMove(GVehiclesSP *this,Vehicle *param_1)
+bool __thiscall GVehiclesSP::UpdateSpaceshipAnimscriptedMove(GVehiclesSP *this,Vehicle *veh)
 
 {
   uint *puVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  pgVar2 = param_1->ent;
-  puVar1 = &(pgVar2->s).lerp.u.primaryLight.packedColorB_Fov;
+  ent = veh->ent;
+  puVar1 = &(ent->s).lerp.u.primaryLight.packedColorB_Fov;
   *puVar1 = *puVar1 & 0xffffff7f;
-  if (pgVar2->scripted != (EntityAnimScript *)0x0) {
-    G_Animscripted_Think(pgVar2);
-    (param_1->phys).origin.v[0] = (pgVar2->r).currentOrigin.v[0];
-    (param_1->phys).origin.v[1] = (pgVar2->r).currentOrigin.v[1];
-    (param_1->phys).origin.v[2] = (pgVar2->r).currentOrigin.v[2];
-    (param_1->phys).angles.v[0] = (pgVar2->r).currentAngles.v[0];
-    (param_1->phys).angles.v[1] = (pgVar2->r).currentAngles.v[1];
-    (param_1->phys).angles.v[2] = (pgVar2->r).currentAngles.v[2];
-    puVar1 = &(pgVar2->s).lerp.u.primaryLight.packedColorB_Fov;
+  if (ent->scripted != (EntityAnimScript *)0x0) {
+    G_Animscripted_Think(ent);
+    (veh->phys).origin.v[0] = (ent->r).currentOrigin.v[0];
+    (veh->phys).origin.v[1] = (ent->r).currentOrigin.v[1];
+    (veh->phys).origin.v[2] = (ent->r).currentOrigin.v[2];
+    (veh->phys).angles.v[0] = (ent->r).currentAngles.v[0];
+    (veh->phys).angles.v[1] = (ent->r).currentAngles.v[1];
+    (veh->phys).angles.v[2] = (ent->r).currentAngles.v[2];
+    puVar1 = &(ent->s).lerp.u.primaryLight.packedColorB_Fov;
     *puVar1 = *puVar1 | 0x80;
     return true;
   }

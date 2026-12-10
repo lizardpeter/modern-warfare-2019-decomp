@@ -5,7 +5,7 @@
 /* WARNING: Enum "hclConstraintSetType": Some values do not have unique names */
 
 hclConstraintSet * __thiscall
-hclConstraintSet::hclConstraintSet(hclConstraintSet *this,hclConstraintSetType param_1)
+hclConstraintSet::hclConstraintSet(hclConstraintSet *this,hclConstraintSetType type)
 
 {
   this->_padding_ = 0;
@@ -13,7 +13,7 @@ hclConstraintSet::hclConstraintSet(hclConstraintSet *this,hclConstraintSetType p
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   hkStringPtr::hkStringPtr(&this->m_name,"Unnamed");
   (this->m_constraintId).m_value = 0x7fffffff;
-  (this->m_type).m_storage = param_1;
+  (this->m_type).m_storage = type;
   return this;
 }
 
@@ -33,7 +33,7 @@ void __thiscall hclConstraintSet::~hclConstraintSet(hclConstraintSet *this)
 // 142D1AB40  createInstanceData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/constraint/hclconstraintset.cpp:27)
 
 hkReferencedObject * __thiscall
-hclConstraintSet::createInstanceData(hclConstraintSet *this,hclSimClothInstance *param_1)
+hclConstraintSet::createInstanceData(hclConstraintSet *this,hclSimClothInstance *__formal)
 
 {
   return (hkReferencedObject *)0x0;
@@ -43,7 +43,7 @@ hclConstraintSet::createInstanceData(hclConstraintSet *this,hclSimClothInstance 
 // 142D1AB50  getBufferUsage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/constraint/hclconstraintset.cpp:32)
 
 void __thiscall
-hclConstraintSet::getBufferUsage(hclConstraintSet *this,hclBufferUsageTracker *param_1)
+hclConstraintSet::getBufferUsage(hclConstraintSet *this,hclBufferUsageTracker *tracker)
 
 {
   return;
@@ -53,7 +53,7 @@ hclConstraintSet::getBufferUsage(hclConstraintSet *this,hclBufferUsageTracker *p
 // 142D1AB60  getTransformSetUsage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/constraint/hclconstraintset.cpp:37)
 
 void __thiscall
-hclConstraintSet::getTransformSetUsage(hclConstraintSet *this,hclTransformSetUsageTracker *param_1)
+hclConstraintSet::getTransformSetUsage(hclConstraintSet *this,hclTransformSetUsageTracker *tracker)
 
 {
   return;

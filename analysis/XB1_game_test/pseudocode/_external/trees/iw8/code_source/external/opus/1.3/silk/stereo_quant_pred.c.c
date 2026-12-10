@@ -2,7 +2,7 @@
 
 // 143521F80  silk_stereo_quant_pred  (<external>/trees/iw8/code_source/external/opus/1.3/silk/stereo_quant_pred.c:39)
 
-void __cdecl silk_stereo_quant_pred(int *param_1,char (*param_2) [3])
+void __cdecl silk_stereo_quant_pred(int *pred_Q13,char (*ix) [3])
 
 {
   short sVar1;
@@ -18,7 +18,7 @@ void __cdecl silk_stereo_quant_pred(int *param_1,char (*param_2) [3])
   int iVar11;
   int iVar12;
   
-  cVar7 = (*param_2)[0];
+  cVar7 = (*ix)[0];
   iVar11 = 0;
   iVar9 = 0x7fffffff;
   iVar12 = 0x7fffffff;
@@ -33,15 +33,15 @@ void __cdecl silk_stereo_quant_pred(int *param_1,char (*param_2) [3])
       iVar11 = (int)(short)((short)iVar6 * 2 + 1) *
                (int)(short)((ulonglong)(uint)((int)sVar2 - (int)sVar1) * 0x199a >> 0x10) +
                (int)sVar1;
-      iVar12 = *param_1 - iVar11;
-      if (*param_1 - iVar11 < 1) {
-        iVar12 = iVar11 - *param_1;
+      iVar12 = *pred_Q13 - iVar11;
+      if (*pred_Q13 - iVar11 < 1) {
+        iVar12 = iVar11 - *pred_Q13;
       }
       if (iVar4 <= iVar12) goto LAB_143522026;
-      (*param_2)[1] = (char)iVar6;
+      (*ix)[1] = (char)iVar6;
       iVar6 = iVar6 + 1;
       cVar7 = (char)iVar8;
-      (*param_2)[0] = cVar7;
+      (*ix)[0] = cVar7;
       iVar4 = iVar12;
       iVar10 = iVar11;
     } while (iVar6 < 5);
@@ -51,10 +51,10 @@ LAB_143522026:
   lVar3 = (longlong)(int)cVar7;
   cVar5 = (char)((ulonglong)(lVar3 * 0x55555556) >> 0x20) +
           (char)((lVar3 / 3 + (lVar3 >> 0x3f) & 0xffffffffU) >> 0x1f);
-  (*param_2)[2] = cVar5;
-  (*param_2)[0] = cVar7 + cVar5 * -3;
+  (*ix)[2] = cVar5;
+  (*ix)[0] = cVar7 + cVar5 * -3;
   iVar12 = 0;
-  *param_1 = iVar10;
+  *pred_Q13 = iVar10;
   do {
     iVar4 = 0;
     sVar1 = silk_stereo_pred_quant_Q13[iVar12];
@@ -65,28 +65,28 @@ LAB_143522026:
       iVar10 = (int)(short)((short)iVar4 * 2 + 1) *
                (int)(short)((ulonglong)(uint)((int)sVar2 - (int)sVar1) * 0x199a >> 0x10) +
                (int)sVar1;
-      iVar9 = param_1[1] - iVar10;
-      if (param_1[1] - iVar10 < 1) {
-        iVar9 = iVar10 - param_1[1];
+      iVar9 = pred_Q13[1] - iVar10;
+      if (pred_Q13[1] - iVar10 < 1) {
+        iVar9 = iVar10 - pred_Q13[1];
       }
       if (iVar11 <= iVar9) goto LAB_1435220bc;
-      param_2[1][1] = (char)iVar4;
+      ix[1][1] = (char)iVar4;
       iVar4 = iVar4 + 1;
-      param_2[1][0] = (char)iVar12;
+      ix[1][0] = (char)iVar12;
       iVar8 = iVar10;
       iVar11 = iVar9;
     } while (iVar4 < 5);
     iVar12 = iVar12 + 1;
   } while (iVar12 < 0xf);
 LAB_1435220bc:
-  cVar7 = param_2[1][0];
+  cVar7 = ix[1][0];
   lVar3 = (longlong)(int)cVar7;
   cVar5 = (char)((ulonglong)(lVar3 * 0x55555556) >> 0x20) +
           (char)((lVar3 / 3 + (lVar3 >> 0x3f) & 0xffffffffU) >> 0x1f);
-  param_2[1][2] = cVar5;
-  param_2[1][0] = cVar7 + cVar5 * -3;
-  param_1[1] = iVar8;
-  *param_1 = *param_1 - iVar8;
+  ix[1][2] = cVar5;
+  ix[1][0] = cVar7 + cVar5 * -3;
+  pred_Q13[1] = iVar8;
+  *pred_Q13 = *pred_Q13 - iVar8;
   return;
 }
 

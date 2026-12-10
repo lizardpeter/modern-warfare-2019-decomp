@@ -18,23 +18,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Commerce::ControllerFrame(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::ControllerFrame(Online_Commerce *this,int controllerIndex)
 
 {
   bool bVar1;
   Online_Loot *this_00;
   
-  if ((this->m_storeEntitlements[param_1].fromSignIn != false) &&
-     (this->m_signInExchangeState[param_1] == 0)) {
+  if ((this->m_storeEntitlements[controllerIndex].fromSignIn != false) &&
+     (this->m_signInExchangeState[controllerIndex] == 0)) {
     this_00 = Online_Loot::GetInstance();
-    bVar1 = Online_Loot::HasInventory(this_00,param_1);
+    bVar1 = Online_Loot::HasInventory(this_00,controllerIndex);
     if (bVar1) {
-      this->m_signInExchangeState[param_1] = 1;
+      this->m_signInExchangeState[controllerIndex] = 1;
       this->m_inventoryState = INVENTORY_STATE_CONSUMABLE;
-      ExchangeItems(this,param_1);
+      ExchangeItems(this,controllerIndex);
     }
   }
-  LUI_DataBindingLive_UpdateCommerce(param_1);
+  LUI_DataBindingLive_UpdateCommerce(controllerIndex);
   return;
 }
 
@@ -45,15 +45,15 @@ void __thiscall Online_Commerce::ControllerFrame(Online_Commerce *this,int param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnXboxOneTransferConsumableComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnXboxOneTransferConsumableComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  Online_Commerce *pOVar2;
-  wchar_t *pwVar3;
-  String *pSVar4;
-  char *pcVar5;
-  undefined8 uVar6;
+  int __hrArg;
+  Online_Commerce *pOVar1;
+  wchar_t *pwVar2;
+  String *pSVar3;
+  char *context;
+  undefined8 uVar4;
   undefined1 auStack_98 [32];
   undefined8 local_78;
   undefined8 local_70;
@@ -64,51 +64,51 @@ void __cdecl OnXboxOneTransferConsumableComplete(GenericTask *param_1,eTaskManag
   
   local_60 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"OnXboxOneTransferConsumableComplete complete\n");
-    pOVar2 = Online_Commerce::GetInstance();
-    if (pOVar2->m_currentExchangeProductID == (String *)0x0) {
-      uVar6 = 0;
+    pOVar1 = Online_Commerce::GetInstance();
+    if (pOVar1->m_currentExchangeProductID == (String *)0x0) {
+      uVar4 = 0;
     }
     else {
-      iVar1 = __Platform_WindowsDuplicateString(pOVar2->m_currentExchangeProductID,&local_70);
-      uVar6 = local_70;
-      if (iVar1 < 0) {
+      __hrArg = __Platform_WindowsDuplicateString(pOVar1->m_currentExchangeProductID,&local_70);
+      uVar4 = local_70;
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar1);
+        __abi_WinRTraiseException(__hrArg);
       }
     }
     local_68 = 0;
-    local_78 = uVar6;
-    pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar6,0);
-    pSVar4 = Platform::String::String((String *)0x0,pwVar3);
+    local_78 = uVar4;
+    pwVar2 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar4,0);
+    pSVar3 = Platform::String::String((String *)0x0,pwVar2);
     local_78 = 0;
     __Platform_WindowsDeleteString(0);
-    pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
-    wcstombs(local_58,pwVar3,0x40);
-    __Platform_WindowsDeleteString(pSVar4);
-    __Platform_WindowsDeleteString(uVar6);
-    pOVar2 = Online_Commerce::GetInstance();
-    Online_Commerce::UpdateInventory(pOVar2,param_1->m_controllerIndex,local_58,5);
-    pOVar2 = Online_Commerce::GetInstance();
-    if (pOVar2->m_storeEntitlements[param_1->m_controllerIndex].taskState ==
+    pwVar2 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar3,0);
+    wcstombs(local_58,pwVar2,0x40);
+    __Platform_WindowsDeleteString(pSVar3);
+    __Platform_WindowsDeleteString(uVar4);
+    pOVar1 = Online_Commerce::GetInstance();
+    Online_Commerce::UpdateInventory(pOVar1,pTask->m_controllerIndex,local_58,5);
+    pOVar1 = Online_Commerce::GetInstance();
+    if (pOVar1->m_storeEntitlements[pTask->m_controllerIndex].taskState ==
         ENTITLEMENT_STATE_EXCHANGING) {
-      pOVar2 = Online_Commerce::GetInstance();
-      Online_Commerce::GetEntitlements(pOVar2,param_1->m_controllerIndex);
+      pOVar1 = Online_Commerce::GetInstance();
+      Online_Commerce::GetEntitlements(pOVar1,pTask->m_controllerIndex);
     }
     else {
-      pOVar2 = Online_Commerce::GetInstance();
-      Online_Commerce::GetCurrency(pOVar2,param_1->m_controllerIndex);
+      pOVar1 = Online_Commerce::GetInstance();
+      Online_Commerce::GetCurrency(pOVar1,pTask->m_controllerIndex);
     }
   }
   else {
-    pOVar2 = Online_Commerce::GetInstance();
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar5 = va("%d");
+    pOVar1 = Online_Commerce::GetInstance();
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
+    context = va("%d");
     Online_Commerce::ExchangeFailed
-              (pOVar2,param_1->m_controllerIndex,COMMERCE_XB3_CONSUMABLE_COMPLETE,pcVar5);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+              (pOVar1,pTask->m_controllerIndex,COMMERCE_XB3_CONSUMABLE_COMPLETE,context);
+    bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_PrintWarning(0x19,"Error: OnXboxOneTransferConsumableComplete %d (%llu)\n");
   }
   return;
@@ -121,15 +121,15 @@ void __cdecl OnXboxOneTransferConsumableComplete(GenericTask *param_1,eTaskManag
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnXboxOneProcessProductComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnXboxOneProcessProductComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  Online_Commerce *pOVar2;
-  wchar_t *pwVar3;
-  String *pSVar4;
-  char *pcVar5;
-  undefined8 uVar6;
+  int __hrArg;
+  Online_Commerce *pOVar1;
+  wchar_t *pwVar2;
+  String *pSVar3;
+  char *context;
+  undefined8 uVar4;
   undefined1 auStack_98 [32];
   undefined8 local_78;
   undefined8 local_70;
@@ -140,47 +140,47 @@ void __cdecl OnXboxOneProcessProductComplete(GenericTask *param_1,eTaskManagerTa
   
   local_60 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"OnXboxOneProcessProductComplete complete\n");
-    pOVar2 = Online_Commerce::GetInstance();
-    if (pOVar2->m_currentExchangeProductID == (String *)0x0) {
-      uVar6 = 0;
+    pOVar1 = Online_Commerce::GetInstance();
+    if (pOVar1->m_currentExchangeProductID == (String *)0x0) {
+      uVar4 = 0;
     }
     else {
-      iVar1 = __Platform_WindowsDuplicateString(pOVar2->m_currentExchangeProductID,&local_70);
-      uVar6 = local_70;
-      if (iVar1 < 0) {
+      __hrArg = __Platform_WindowsDuplicateString(pOVar1->m_currentExchangeProductID,&local_70);
+      uVar4 = local_70;
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar1);
+        __abi_WinRTraiseException(__hrArg);
       }
     }
     local_68 = 0;
-    local_78 = uVar6;
-    pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar6,0);
-    pSVar4 = Platform::String::String((String *)0x0,pwVar3);
+    local_78 = uVar4;
+    pwVar2 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar4,0);
+    pSVar3 = Platform::String::String((String *)0x0,pwVar2);
     local_78 = 0;
     __Platform_WindowsDeleteString(0);
-    pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
-    wcstombs(local_58,pwVar3,0x40);
-    __Platform_WindowsDeleteString(pSVar4);
-    __Platform_WindowsDeleteString(uVar6);
-    pOVar2 = Online_Commerce::GetInstance();
-    Online_Commerce::UpdateInventory(pOVar2,param_1->m_controllerIndex,local_58,5);
-    pOVar2 = Online_Commerce::GetInstance();
-    if (pOVar2->m_storeEntitlements[param_1->m_controllerIndex].taskState ==
+    pwVar2 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar3,0);
+    wcstombs(local_58,pwVar2,0x40);
+    __Platform_WindowsDeleteString(pSVar3);
+    __Platform_WindowsDeleteString(uVar4);
+    pOVar1 = Online_Commerce::GetInstance();
+    Online_Commerce::UpdateInventory(pOVar1,pTask->m_controllerIndex,local_58,5);
+    pOVar1 = Online_Commerce::GetInstance();
+    if (pOVar1->m_storeEntitlements[pTask->m_controllerIndex].taskState ==
         ENTITLEMENT_STATE_EXCHANGING) {
-      pOVar2 = Online_Commerce::GetInstance();
-      Online_Commerce::GetEntitlements(pOVar2,param_1->m_controllerIndex);
+      pOVar1 = Online_Commerce::GetInstance();
+      Online_Commerce::GetEntitlements(pOVar1,pTask->m_controllerIndex);
     }
   }
   else {
-    pOVar2 = Online_Commerce::GetInstance();
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar5 = va("%d");
+    pOVar1 = Online_Commerce::GetInstance();
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
+    context = va("%d");
     Online_Commerce::ExchangeFailed
-              (pOVar2,param_1->m_controllerIndex,COMMERCE_XB3_PROCESS_PRODUCT_COMPLETE,pcVar5);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+              (pOVar1,pTask->m_controllerIndex,COMMERCE_XB3_PROCESS_PRODUCT_COMPLETE,context);
+    bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_PrintWarning(0x19,"Error: OnXboxOneProcessProductComplete %d (%llu)\n");
   }
   return;
@@ -191,7 +191,7 @@ void __cdecl OnXboxOneProcessProductComplete(GenericTask *param_1,eTaskManagerTa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GetInventoryComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl GetInventoryComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> **ppIVar1;
@@ -223,9 +223,9 @@ void __cdecl GetInventoryComplete(GenericTask *param_1,eTaskManagerTaskState par
   longlong *local_40;
   
   local_68 = 0xfffffffffffffffe;
-  iVar6 = param_1->m_controllerIndex;
+  iVar6 = pTask->m_controllerIndex;
   local_res10 = iVar6;
-  if (param_2 != TASKSTATE_SUCCESS) {
+  if (taskState != TASKSTATE_SUCCESS) {
     pOVar8 = Online_Commerce::GetInstance();
     Online_Commerce::ExchangeFailed(pOVar8,iVar6,COMMERCE_XB3_INVENTORY_DATA,"complete_failed");
     return;
@@ -253,7 +253,7 @@ void __cdecl GetInventoryComplete(GenericTask *param_1,eTaskManagerTaskState par
                  *)0x0) {
     (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
   }
-  pIVar2 = param_1->m_asyncInfo;
+  pIVar2 = pTask->m_asyncInfo;
   local_70 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
               *)0x0;
   if ((pIVar2 != (IAsyncInfo *)0x0) &&
@@ -406,7 +406,7 @@ undefined8 `GetInventoryComplete'::__l1::catch_15(undefined8 param_1,longlong pa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Commerce::GetInventory(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::GetInventory(Online_Commerce *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -442,14 +442,14 @@ void __thiscall Online_Commerce::GetInventory(Online_Commerce *this,int param_1)
   local_c8.m_timeoutInSeconds = 0;
   local_50.m_localTaskId = 0;
   local_50.m_task = (GenericTask *)0x0;
-  pXVar8 = Live_GetUsersXboxLiveContext(param_1);
+  pXVar8 = Live_GetUsersXboxLiveContext(controllerIndex);
   local_78 = pXVar8;
   if (pXVar8 != (XboxLiveContext *)0x0) {
     local_res18 = pXVar8;
     (**(code **)(*(longlong *)pXVar8 + 8))(pXVar8);
     (**(code **)(*(longlong *)pXVar8 + 0x10))(pXVar8);
   }
-  local_c8.m_controllerIndex = param_1;
+  local_c8.m_controllerIndex = controllerIndex;
   local_c8.m_onCompletionCallback = GetInventoryComplete;
   local_res18 = (XboxLiveContext *)0x0;
   iVar7 = (**(code **)(*(longlong *)pXVar8 + 200))(pXVar8,&local_res18);
@@ -506,7 +506,7 @@ void __thiscall Online_Commerce::GetInventory(Online_Commerce *this,int param_1)
     this_00 = TaskManager::GetInstance();
     bVar6 = TaskManager::CreateTask(this_00,&local_c8,&local_50);
     if (!bVar6) {
-      ExchangeFailed(this,param_1,COMMERCE_XB3_INVENTORY,"task_failed");
+      ExchangeFailed(this,controllerIndex,COMMERCE_XB3_INVENTORY,"task_failed");
       Com_Printf(0x19,"GetInventoryItemsAsync: Task Failed to Start");
     }
     (**(code **)(*(longlong *)pXVar8 + 0x10))(pXVar8);
@@ -551,16 +551,16 @@ undefined8 `Online_Commerce::GetInventory'::__l1::catch_13(undefined8 param_1,lo
 {
   Message *this;
   String *pSVar1;
-  char *pcVar2;
+  char *context;
   
   this = *(Message **)(param_2 + 0x90);
   pSVar1 = Platform::Exception::Message::get(this);
   *(String **)(param_2 + 0x100) = pSVar1;
   __Platform_WindowsGetStringRawBuffer(pSVar1,0);
-  pcVar2 = va("%0.8X, %ls");
+  context = ::va("%0.8X, %ls");
   Online_Commerce::ExchangeFailed
             (*(Online_Commerce **)(param_2 + 0xf0),*(int *)(param_2 + 0xf8),COMMERCE_XB3_INVENTORY,
-             pcVar2);
+             context);
   __Platform_WindowsDeleteString(pSVar1);
   pSVar1 = Platform::Exception::Message::get(this);
   *(String **)(param_2 + 0x100) = pSVar1;
@@ -577,7 +577,7 @@ undefined8 `Online_Commerce::GetInventory'::__l1::catch_13(undefined8 param_1,lo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Commerce::FinishProcessProduct(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::FinishProcessProduct(Online_Commerce *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -645,8 +645,8 @@ void __thiscall Online_Commerce::FinishProcessProduct(Online_Commerce *this,int 
   __Platform_WindowsDeleteString(pSVar6);
   if (this->m_currentExchangeType == GameConsumable) {
     while( true ) {
-      iVar4 = (**(code **)(*(longlong *)this->m_inventoryItemDetails[param_1] + 0x38))
-                        (this->m_inventoryItemDetails[param_1],local_240);
+      iVar4 = (**(code **)(*(longlong *)this->m_inventoryItemDetails[controllerIndex] + 0x38))
+                        (this->m_inventoryItemDetails[controllerIndex],local_240);
       if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
@@ -654,8 +654,8 @@ void __thiscall Online_Commerce::FinishProcessProduct(Online_Commerce *this,int 
       pSVar6 = local_238;
       if (local_240[0] <= uVar17) break;
       local_1e0 = (String *)0x0;
-      iVar4 = (**(code **)(*(longlong *)this->m_inventoryItemDetails[param_1] + 0x30))
-                        (this->m_inventoryItemDetails[param_1],uVar17,&local_1e0);
+      iVar4 = (**(code **)(*(longlong *)this->m_inventoryItemDetails[controllerIndex] + 0x30))
+                        (this->m_inventoryItemDetails[controllerIndex],uVar17,&local_1e0);
       pSVar6 = local_1e0;
       if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -753,10 +753,10 @@ LAB_142664f10:
       uVar17 = uVar17 + 1;
     }
     pDVar10 = DWServicesAccess::GetInstance();
-    pDVar11 = DWServicesAccess::GetMarketPlace(pDVar10,param_1);
+    pDVar11 = DWServicesAccess::GetMarketPlace(pDVar10,controllerIndex);
     bVar12 = DWMarketplace::xboxOneTransferConsumable
                        (pDVar11,(char *)&local_238,(this->m_exchangeTransactionId).m_result,
-                        this->m_delegationToken[param_1],(char *)pSVar6,
+                        this->m_delegationToken[controllerIndex],(char *)pSVar6,
                         (bdExchangeTransactionResultV2 *)productID);
     if (bVar12.m_ptr != (bdRemoteTask *)(local_228 + 0x20)) {
       if ((bdRemoteTask *)local_228._32_8_ != (bdRemoteTask *)0x0) {
@@ -788,10 +788,10 @@ LAB_142664f10:
       }
     }
     if ((bdRemoteTask *)local_228._32_8_ == (bdRemoteTask *)0x0) {
-      ExchangeFailed(this,param_1,COMMERCE_XB3_CONSUMABLE_COMPLETE,"call_failed");
+      ExchangeFailed(this,controllerIndex,COMMERCE_XB3_CONSUMABLE_COMPLETE,"call_failed");
     }
     else {
-      local_228._0_4_ = param_1;
+      local_228._0_4_ = controllerIndex;
       local_200 = OnXboxOneTransferConsumableComplete;
       pTVar13 = TaskManager::GetInstance();
       bVar3 = TaskManager::CreateTask(pTVar13,(TaskCreateRequest *)local_228,&local_1c0);
@@ -801,7 +801,7 @@ LAB_142664f10:
                   );
       }
       else {
-        ExchangeFailed(this,param_1,COMMERCE_XB3_CONSUMABLE_COMPLETE,"task_failed");
+        ExchangeFailed(this,controllerIndex,COMMERCE_XB3_CONSUMABLE_COMPLETE,"task_failed");
         Com_PrintError(0x19,
                        "xboxOneTransferConsumable() - CreateTask failed for controllerIndex %d!\n");
       }
@@ -809,17 +809,17 @@ LAB_142664f10:
   }
   else {
     if ((this->m_currentExchangeType - GameV2 & 0xfffffffd) != 0) {
-      ExchangeFailed(this,param_1,COMMERCE_XB3_UNKNOWN_COMMERCE_TYPE,productID);
+      ExchangeFailed(this,controllerIndex,COMMERCE_XB3_UNKNOWN_COMMERCE_TYPE,productID);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commerce_xb3.cpp",
                          0x100,ASSERT_TYPE_ASSERT,"","Unknown Commerce type.");
     }
     pDVar10 = DWServicesAccess::GetInstance();
-    pDVar11 = DWServicesAccess::GetMarketPlace(pDVar10,param_1);
+    pDVar11 = DWServicesAccess::GetMarketPlace(pDVar10,controllerIndex);
     bVar12 = DWMarketplace::xboxOneProcessProduct
                        (pDVar11,(char *)&local_248,(this->m_exchangeTransactionId).m_result,
-                        this->m_delegationToken[param_1],(bdExchangeTransactionResultV2 *)productID)
-    ;
+                        this->m_delegationToken[controllerIndex],
+                        (bdExchangeTransactionResultV2 *)productID);
     if (bVar12.m_ptr != (bdRemoteTask *)(local_228 + 0x20)) {
       if ((bdRemoteTask *)local_228._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
@@ -850,10 +850,10 @@ LAB_142664f10:
       }
     }
     if ((bdRemoteTask *)local_228._32_8_ == (bdRemoteTask *)0x0) {
-      ExchangeFailed(this,param_1,COMMERCE_XB3_PROCESS_PRODUCT_COMPLETE,"call_failed");
+      ExchangeFailed(this,controllerIndex,COMMERCE_XB3_PROCESS_PRODUCT_COMPLETE,"call_failed");
     }
     else {
-      local_228._0_4_ = param_1;
+      local_228._0_4_ = controllerIndex;
       local_200 = OnXboxOneProcessProductComplete;
       pTVar13 = TaskManager::GetInstance();
       bVar3 = TaskManager::CreateTask(pTVar13,(TaskCreateRequest *)local_228,&local_1c0);
@@ -862,7 +862,7 @@ LAB_142664f10:
                    "xboxOneProcessProduct() - CreateTask created task id %d controllerIndex %d!\n");
       }
       else {
-        ExchangeFailed(this,param_1,COMMERCE_XB3_PROCESS_PRODUCT_COMPLETE,"task_failed");
+        ExchangeFailed(this,controllerIndex,COMMERCE_XB3_PROCESS_PRODUCT_COMPLETE,"task_failed");
         Com_PrintError(0x19,"xboxOneProcessProduct() - CreateTask failed for controllerIndex %d!\n")
         ;
       }
@@ -900,7 +900,7 @@ LAB_142664f10:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl StartProcessProductComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl StartProcessProductComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   IAsyncInfo *pIVar1;
@@ -910,9 +910,9 @@ void __cdecl StartProcessProductComplete(GenericTask *param_1,eTaskManagerTaskSt
   int iVar5;
   wchar_t *_Src;
   Online_Commerce *pOVar6;
-  char *pcVar7;
+  char *context;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   longlong *local_res8;
   int local_res10 [2];
   longlong local_res18;
@@ -925,20 +925,20 @@ void __cdecl StartProcessProductComplete(GenericTask *param_1,eTaskManagerTaskSt
   longlong local_48;
   
   local_60[1] = 0xfffffffffffffffe;
-  iVar5 = param_1->m_controllerIndex;
+  iVar5 = pTask->m_controllerIndex;
   local_res10[0] = iVar5;
-  if (param_2 != TASKSTATE_SUCCESS) {
+  if (taskState != TASKSTATE_SUCCESS) {
     pOVar6 = Online_Commerce::GetInstance();
     local_res10[0] = 0;
-    iVar4 = (**(code **)((longlong)*param_1->m_asyncInfo + 0x40))(param_1->m_asyncInfo,local_res10);
+    iVar4 = (**(code **)((longlong)*pTask->m_asyncInfo + 0x40))(pTask->m_asyncInfo,local_res10);
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
-    pcVar7 = va("%X");
-    Online_Commerce::ExchangeFailed(pOVar6,iVar5,COMMERCE_XB3_AUTH_TOKEN_COMPLETE,pcVar7);
+    context = va("%X");
+    Online_Commerce::ExchangeFailed(pOVar6,iVar5,COMMERCE_XB3_AUTH_TOKEN_COMPLETE,context);
     local_res10[0] = 0;
-    iVar5 = (**(code **)((longlong)*param_1->m_asyncInfo + 0x40))(param_1->m_asyncInfo,local_res10);
+    iVar5 = (**(code **)((longlong)*pTask->m_asyncInfo + 0x40))(pTask->m_asyncInfo,local_res10);
     if (-1 < iVar5) {
       Com_Printf(0x19,"GetTokenAndSignatureAsync(): Failure Microsoft Error Code: [0x%X]\n");
       return;
@@ -946,7 +946,7 @@ void __cdecl StartProcessProductComplete(GenericTask *param_1,eTaskManagerTaskSt
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar5);
   }
-  pIVar1 = param_1->m_asyncInfo;
+  pIVar1 = pTask->m_asyncInfo;
   local_res20 = (longlong *)0x0;
   if ((pIVar1 != (IAsyncInfo *)0x0) &&
      (iVar4 = (**(code **)*pIVar1)
@@ -982,29 +982,29 @@ void __cdecl StartProcessProductComplete(GenericTask *param_1,eTaskManagerTaskSt
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
-    lVar8 = 0;
+    lVar7 = 0;
     if ((local_res18 != 0) &&
-       (iVar4 = __Platform_WindowsDuplicateString(local_res18,&local_78), lVar8 = local_78,
+       (iVar4 = __Platform_WindowsDuplicateString(local_res18,&local_78), lVar7 = local_78,
        iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
     __Platform_WindowsDeleteString(local_res18);
-    lVar9 = 0;
-    local_48 = lVar8;
-    if ((lVar8 != 0) &&
-       (iVar4 = __Platform_WindowsDuplicateString(lVar8,&local_70), lVar9 = local_70, iVar4 < 0)) {
+    lVar8 = 0;
+    local_48 = lVar7;
+    if ((lVar7 != 0) &&
+       (iVar4 = __Platform_WindowsDuplicateString(lVar7,&local_70), lVar8 = local_70, iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
-    local_68 = (longlong *)lVar9;
-    __Platform_WindowsDeleteString(lVar8);
+    local_68 = (longlong *)lVar8;
+    __Platform_WindowsDeleteString(lVar7);
     (**(code **)(*plVar2 + 0x10))(plVar2);
-    _Src = (wchar_t *)__Platform_WindowsGetStringRawBuffer(lVar9,0);
+    _Src = (wchar_t *)__Platform_WindowsGetStringRawBuffer(lVar8,0);
     pOVar6 = Online_Commerce::GetInstance();
     wcstombs_s(local_60,pOVar6->m_delegationToken[iVar5],0x2000,_Src,0x2000);
     pOVar6 = Online_Commerce::GetInstance();
-    iVar4 = __Platform_WindowsGetStringLen(lVar9);
+    iVar4 = __Platform_WindowsGetStringLen(lVar8);
     pOVar6->m_delegationTokenLength[iVar5] = iVar4 + 1;
     Online_Commerce::GetInstance();
     Com_Printf(0x19,"DelegationToken %s\n");
@@ -1017,7 +1017,7 @@ void __cdecl StartProcessProductComplete(GenericTask *param_1,eTaskManagerTaskSt
       pOVar6 = Online_Commerce::GetInstance();
       Online_Commerce::GetInventory(pOVar6,iVar5);
     }
-    __Platform_WindowsDeleteString(lVar9);
+    __Platform_WindowsDeleteString(lVar8);
     (**(code **)(*plVar3 + 0x10))(plVar3);
     return;
   }
@@ -1032,12 +1032,12 @@ undefined8 `StartProcessProductComplete'::__l1::catch_7(undefined8 param_1,longl
 
 {
   Online_Commerce *this;
-  char *pcVar1;
+  char *context;
   
   this = Online_Commerce::GetInstance();
-  pcVar1 = va("%0.8X");
+  context = ::va("%0.8X");
   Online_Commerce::ExchangeFailed
-            (this,*(int *)(param_2 + 0xb8),COMMERCE_XB3_AUTH_TOKEN_COMPLETE_DATA,pcVar1);
+            (this,*(int *)(param_2 + 0xb8),COMMERCE_XB3_AUTH_TOKEN_COMPLETE_DATA,context);
   Com_Printf(0x19,"GetTokenAndSignatureAsync failed with error: 0x%0.8X\n");
   return 0x142668986;
 }
@@ -1047,7 +1047,7 @@ undefined8 `StartProcessProductComplete'::__l1::catch_7(undefined8 param_1,longl
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Commerce::StartProcessProduct(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::StartProcessProduct(Online_Commerce *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -1098,7 +1098,7 @@ void __thiscall Online_Commerce::StartProcessProduct(Online_Commerce *this,int p
   local_148.m_timeoutInSeconds = 0;
   local_98.m_localTaskId = 0;
   local_98.m_task = (GenericTask *)0x0;
-  pUVar11 = GetUserFromControllerIndex(param_1);
+  pUVar11 = GetUserFromControllerIndex(controllerIndex);
   local_res18 = pUVar11;
   local_b8 = pUVar11;
   if (pUVar11 != (User *)0x0) {
@@ -1158,7 +1158,7 @@ void __thiscall Online_Commerce::StartProcessProduct(Online_Commerce *this,int p
     local_c8 = local_d0;
   }
   uVar7 = local_c8;
-  local_148.m_controllerIndex = param_1;
+  local_148.m_controllerIndex = controllerIndex;
   local_148.m_onCompletionCallback = StartProcessProductComplete;
   local_res18 = (User *)0x0;
   iVar10 = (**(code **)(*(longlong *)pUVar11 + 0x80))(pUVar11,uVar5,local_c8,uVar6,&local_res18);
@@ -1201,7 +1201,7 @@ void __thiscall Online_Commerce::StartProcessProduct(Online_Commerce *this,int p
     this_00 = TaskManager::GetInstance();
     bVar9 = TaskManager::CreateTask(this_00,&local_148,&local_98);
     if (!bVar9) {
-      ExchangeFailed(this,param_1,COMMERCE_XB3_AUTH_TOKEN_START,"task_failed");
+      ExchangeFailed(this,controllerIndex,COMMERCE_XB3_AUTH_TOKEN_START,"task_failed");
       Com_Printf(0x19,"Unable to retrieve delegation token\n");
     }
     __Platform_WindowsDeleteString(uVar7);
@@ -1248,12 +1248,12 @@ undefined8
 `Online_Commerce::StartProcessProduct'::__l1::catch_12(undefined8 param_1,longlong param_2)
 
 {
-  char *pcVar1;
+  char *context;
   
-  pcVar1 = va("%0.8X");
+  context = ::va("%0.8X");
   Online_Commerce::ExchangeFailed
             (*(Online_Commerce **)(param_2 + 0x180),*(int *)(param_2 + 0x188),
-             COMMERCE_XB3_AUTH_TOKEN_START,pcVar1);
+             COMMERCE_XB3_AUTH_TOKEN_START,context);
   Com_Printf(0x19,"Unable to retrieve delegation token\n");
   return 0x1426685f0;
 }
@@ -1265,7 +1265,7 @@ undefined8
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GetEntitlementsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl GetEntitlementsComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> **ppIVar1;
@@ -1316,9 +1316,9 @@ void __cdecl GetEntitlementsComplete(GenericTask *param_1,eTaskManagerTaskState 
   bVar15 = false;
   local_e0 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
               *)((ulonglong)local_e0 & 0xffffffff00000000);
-  iVar5 = param_1->m_controllerIndex;
+  iVar5 = pTask->m_controllerIndex;
   local_d8 = iVar5;
-  if (param_2 != TASKSTATE_SUCCESS) {
+  if (taskState != TASKSTATE_SUCCESS) {
     pOVar7 = Online_Commerce::GetInstance();
     Online_Commerce::SetEntitlementTaskState(pOVar7,iVar5,ENTITLEMENT_STATE_ERROR);
     pOVar7 = Online_Commerce::GetInstance();
@@ -1376,7 +1376,7 @@ LAB_142665ae5:
                    *)0x0) {
       (**(code **)(pVVar6->_padding_ + 0x10))(pVVar6);
     }
-    pIVar2 = param_1->m_asyncInfo;
+    pIVar2 = pTask->m_asyncInfo;
     local_b8 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
                 *)0x0;
     if ((pIVar2 != (IAsyncInfo *)0x0) &&
@@ -1637,17 +1637,17 @@ LAB_142665ae5:
 undefined8 `GetEntitlementsComplete'::__l1::catch_24(undefined8 param_1,longlong param_2)
 
 {
-  int iVar1;
-  Online_Commerce *pOVar2;
+  int controllerIndex;
+  Online_Commerce *pOVar1;
   Online_ErrorReporting *this;
   
-  pOVar2 = Online_Commerce::GetInstance();
-  iVar1 = *(int *)(param_2 + 0x40);
-  Online_Commerce::SetEntitlementTaskState(pOVar2,iVar1,ENTITLEMENT_STATE_ERROR);
-  pOVar2 = Online_Commerce::GetInstance();
-  if (pOVar2->m_storeEntitlements[iVar1].fromSignIn != false) {
-    pOVar2 = Online_Commerce::GetInstance();
-    Online_Commerce::ExchangeItemsError(pOVar2,iVar1);
+  pOVar1 = Online_Commerce::GetInstance();
+  controllerIndex = *(int *)(param_2 + 0x40);
+  Online_Commerce::SetEntitlementTaskState(pOVar1,controllerIndex,ENTITLEMENT_STATE_ERROR);
+  pOVar1 = Online_Commerce::GetInstance();
+  if (pOVar1->m_storeEntitlements[controllerIndex].fromSignIn != false) {
+    pOVar1 = Online_Commerce::GetInstance();
+    Online_Commerce::ExchangeItemsError(pOVar1,controllerIndex);
   }
   this = Online_ErrorReporting::GetInstancePtr();
   Online_ErrorReporting::ReportError(this,COMMERCE_XB3_LIST_ENTITLEMENT_TASK_FAILED,(char *)0x0);
@@ -1659,7 +1659,7 @@ undefined8 `GetEntitlementsComplete'::__l1::catch_24(undefined8 param_1,longlong
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Commerce::GetEntitlements(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::GetEntitlements(Online_Commerce *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -1686,18 +1686,18 @@ void __thiscall Online_Commerce::GetEntitlements(Online_Commerce *this,int param
   TaskCreateResult local_58;
   
   local_88 = 0xfffffffffffffffe;
-  this_00 = Live_GetUsersXboxLiveContext(param_1);
+  this_00 = Live_GetUsersXboxLiveContext(controllerIndex);
   local_res18 = this_00;
   local_80 = this_00;
   if (this_00 != (XboxLiveContext *)0x0) {
     (**(code **)(*(longlong *)this_00 + 8))(this_00);
     (**(code **)(*(longlong *)this_00 + 0x10))(this_00);
   }
-  bVar6 = Live_IsUserSignedIn(param_1);
+  bVar6 = Live_IsUserSignedIn(controllerIndex);
   if ((!bVar6) || (this_00 == (XboxLiveContext *)0x0)) {
-    this->m_storeEntitlements[param_1].taskState = ENTITLEMENT_STATE_ERROR;
-    if (this->m_storeEntitlements[param_1].fromSignIn != false) {
-      ExchangeItemsError(this,param_1);
+    this->m_storeEntitlements[controllerIndex].taskState = ENTITLEMENT_STATE_ERROR;
+    if (this->m_storeEntitlements[controllerIndex].fromSignIn != false) {
+      ExchangeItemsError(this,controllerIndex);
     }
     pOVar9 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar9,COMMERCE_XB3_LIST_ENTITLEMENT_TASK_FAILED,(char *)0x0)
@@ -1727,7 +1727,7 @@ LAB_142665702:
     goto LAB_142665702;
   }
   local_c8.m_onCompletionCallback = GetEntitlementsComplete;
-  local_c8.m_controllerIndex = param_1;
+  local_c8.m_controllerIndex = controllerIndex;
   pIVar8 = Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::InventoryService::get
                      (this_00);
   local_res18 = (XboxLiveContext *)0x0;
@@ -1778,9 +1778,9 @@ LAB_142665702:
   this_01 = TaskManager::GetInstance();
   bVar6 = TaskManager::CreateTask(this_01,&local_c8,&local_58);
   if (!bVar6) {
-    this->m_storeEntitlements[param_1].taskState = ENTITLEMENT_STATE_ERROR;
-    if (this->m_storeEntitlements[param_1].fromSignIn != false) {
-      ExchangeItemsError(this,param_1);
+    this->m_storeEntitlements[controllerIndex].taskState = ENTITLEMENT_STATE_ERROR;
+    if (this->m_storeEntitlements[controllerIndex].fromSignIn != false) {
+      ExchangeItemsError(this,controllerIndex);
     }
     pOVar9 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar9,COMMERCE_XB3_LIST_ENTITLEMENT_TASK_FAILED,(char *)0x0)
@@ -1825,24 +1825,24 @@ LAB_142665957:
 undefined8 `Online_Commerce::GetEntitlements'::__l1::catch_11(undefined8 param_1,longlong param_2)
 
 {
-  int iVar1;
+  int controllerIndex;
   Online_Commerce *this;
   Online_ErrorReporting *this_00;
-  String *pSVar2;
+  String *pSVar1;
   
-  iVar1 = *(int *)(param_2 + 0x108);
+  controllerIndex = *(int *)(param_2 + 0x108);
   this = *(Online_Commerce **)(param_2 + 0x100);
-  this->m_storeEntitlements[iVar1].taskState = ENTITLEMENT_STATE_ERROR;
-  if (this->m_storeEntitlements[iVar1].fromSignIn != false) {
-    Online_Commerce::ExchangeItemsError(this,iVar1);
+  this->m_storeEntitlements[controllerIndex].taskState = ENTITLEMENT_STATE_ERROR;
+  if (this->m_storeEntitlements[controllerIndex].fromSignIn != false) {
+    Online_Commerce::ExchangeItemsError(this,controllerIndex);
   }
   this_00 = Online_ErrorReporting::GetInstancePtr();
   Online_ErrorReporting::ReportError(this_00,COMMERCE_XB3_LIST_ENTITLEMENT_TASK_FAILED,(char *)0x0);
-  pSVar2 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x98));
-  *(String **)(param_2 + 0x110) = pSVar2;
-  __Platform_WindowsGetStringRawBuffer(pSVar2,0);
+  pSVar1 = Platform::Exception::Message::get(*(Message **)(param_2 + 0x98));
+  *(String **)(param_2 + 0x110) = pSVar1;
+  __Platform_WindowsGetStringRawBuffer(pSVar1,0);
   Com_Printf(0x19,"GetInventoryItemsAsync exception (0x%0.8X %ls).\n");
-  __Platform_WindowsDeleteString(pSVar2);
+  __Platform_WindowsDeleteString(pSVar1);
   return 0x142665966;
 }
 
@@ -1851,7 +1851,7 @@ undefined8 `Online_Commerce::GetEntitlements'::__l1::catch_11(undefined8 param_1
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GetPaidEntitlementComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl GetPaidEntitlementComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   short sVar1;
@@ -1859,21 +1859,21 @@ void __cdecl GetPaidEntitlementComplete(GenericTask *param_1,eTaskManagerTaskSta
   IAsyncInfo *pIVar3;
   bool bVar4;
   IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar5;
-  IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar6;
+  IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *item;
+  int iVar6;
   int iVar7;
-  int iVar8;
   InventoryItemsResult *this;
-  IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar9;
-  short *psVar10;
-  Online_Commerce *pOVar11;
-  Online_ErrorReporting *pOVar12;
+  IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar8;
+  short *psVar9;
+  Online_Commerce *pOVar10;
+  Online_ErrorReporting *pOVar11;
+  IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar12;
   IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar13;
-  IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar14;
-  longlong lVar15;
+  longlong lVar14;
   IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *this_00;
-  uint uVar16;
-  IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar17;
-  bool bVar18;
+  uint uVar15;
+  IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar16;
+  bool bVar17;
   GenericTask *local_res8;
   int local_res10;
   IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *local_res18;
@@ -1892,29 +1892,29 @@ void __cdecl GetPaidEntitlementComplete(GenericTask *param_1,eTaskManagerTaskSta
   InventoryItem *local_40;
   
   local_50 = 0xfffffffffffffffe;
-  pIVar14 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-  iVar7 = param_1->m_controllerIndex;
-  local_res8 = param_1;
-  local_res10 = iVar7;
-  if (param_2 != TASKSTATE_SUCCESS) {
-    pOVar11 = Online_Commerce::GetInstance();
-    Online_Commerce::SetPaidEntitlementTaskState(pOVar11,iVar7,ENTITLEMENT_STATE_ERROR);
-    pOVar12 = Online_ErrorReporting::GetInstancePtr();
+  pIVar13 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
+  iVar6 = pTask->m_controllerIndex;
+  local_res8 = pTask;
+  local_res10 = iVar6;
+  if (taskState != TASKSTATE_SUCCESS) {
+    pOVar10 = Online_Commerce::GetInstance();
+    Online_Commerce::SetPaidEntitlementTaskState(pOVar10,iVar6,ENTITLEMENT_STATE_ERROR);
+    pOVar11 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError
-              (pOVar12,COMMERCE_XB3_LIST_ENTITLEMENT_TASK_FAILED,(char *)0x0);
+              (pOVar11,COMMERCE_XB3_LIST_ENTITLEMENT_TASK_FAILED,(char *)0x0);
     return;
   }
-  pIVar3 = param_1->m_asyncInfo;
+  pIVar3 = pTask->m_asyncInfo;
   local_res20 = (IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *)
                 0x0;
   local_60 = (IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *)0x0;
   if ((pIVar3 != (IAsyncInfo *)0x0) &&
-     (iVar7 = (**(code **)*pIVar3)
+     (iVar6 = (**(code **)*pIVar3)
                         (pIVar3,&
                                 __uuidof__AU__IAsyncOperation_PE_AAVInventoryItemsResult_Marketplace_Services_Xbox_Microsoft___Foundation_Windows__
-                         ,&local_60), iVar7 < 0)) {
+                         ,&local_60), iVar6 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar7);
+    __abi_WinRTraiseException(iVar6);
   }
   this_00 = local_60;
   local_res18 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)local_60;
@@ -1930,27 +1930,27 @@ void __cdecl GetPaidEntitlementComplete(GenericTask *param_1,eTaskManagerTaskSta
          IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_^>::GetResults
                    (this_00);
   local_78 = this;
-  pIVar9 = Microsoft::Xbox::Services::Marketplace::__IInventoryItemsResultPublicNonVirtuals::Items::
+  pIVar8 = Microsoft::Xbox::Services::Marketplace::__IInventoryItemsResultPublicNonVirtuals::Items::
            get(this);
-  local_80 = pIVar9;
-  iVar7 = (**(code **)(*(longlong *)pIVar9 + 0x38))(pIVar9,&local_res18);
-  if (iVar7 < 0) {
+  local_80 = pIVar8;
+  iVar6 = (**(code **)(*(longlong *)pIVar8 + 0x38))(pIVar8,&local_res18);
+  if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar7);
+    __abi_WinRTraiseException(iVar6);
   }
   Com_Printf(0x19,"Online_Commerce::GetPaidEntitlement() controller=%d found %d inventory items\n");
-  (**(code **)(*(longlong *)pIVar9 + 0x10))(pIVar9);
-  pIVar9 = pIVar14;
+  (**(code **)(*(longlong *)pIVar8 + 0x10))(pIVar8);
+  pIVar8 = pIVar13;
   if (this != (InventoryItemsResult *)0x0) {
     (**(code **)(*(longlong *)this + 0x10))(this);
   }
   while( true ) {
     local_88 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-    iVar7 = (**(code **)(*(longlong *)this_00 + 0x40))(this_00,&local_88);
-    pIVar13 = local_88;
-    if (iVar7 < 0) {
+    iVar6 = (**(code **)(*(longlong *)this_00 + 0x40))(this_00,&local_88);
+    pIVar12 = local_88;
+    if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
     if (local_88 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
       (**(code **)(*(longlong *)local_88 + 8))();
@@ -1958,13 +1958,13 @@ void __cdecl GetPaidEntitlementComplete(GenericTask *param_1,eTaskManagerTaskSta
     if (local_88 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
       (**(code **)(*(longlong *)local_88 + 0x10))();
     }
-    local_78 = (InventoryItemsResult *)pIVar13;
+    local_78 = (InventoryItemsResult *)pIVar12;
     local_98 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-    iVar7 = (**(code **)(*(longlong *)pIVar13 + 0x30))(pIVar13,&local_98);
-    pIVar17 = local_98;
-    if (iVar7 < 0) {
+    iVar6 = (**(code **)(*(longlong *)pIVar12 + 0x30))(pIVar12,&local_98);
+    pIVar16 = local_98;
+    if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
     if (local_98 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
       (**(code **)(*(longlong *)local_98 + 8))();
@@ -1972,23 +1972,23 @@ void __cdecl GetPaidEntitlementComplete(GenericTask *param_1,eTaskManagerTaskSta
     if (local_98 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
       (**(code **)(*(longlong *)local_98 + 0x10))();
     }
-    local_90 = pIVar17;
-    iVar7 = (**(code **)(*(longlong *)pIVar17 + 0x38))(pIVar17,&local_res18);
-    if (iVar7 < 0) {
+    local_90 = pIVar16;
+    iVar6 = (**(code **)(*(longlong *)pIVar16 + 0x38))(pIVar16,&local_res18);
+    if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
-    bVar18 = (uint)local_res18 <= (uint)pIVar9;
-    (**(code **)(*(longlong *)pIVar17 + 0x10))(pIVar17);
-    (**(code **)(*(longlong *)pIVar13 + 0x10))(pIVar13);
-    iVar7 = local_res10;
-    if (bVar18) break;
+    bVar17 = (uint)local_res18 <= (uint)pIVar8;
+    (**(code **)(*(longlong *)pIVar16 + 0x10))(pIVar16);
+    (**(code **)(*(longlong *)pIVar12 + 0x10))(pIVar12);
+    iVar6 = local_res10;
+    if (bVar17) break;
     local_98 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-    iVar7 = (**(code **)(*(longlong *)this_00 + 0x40))(this_00,&local_98);
-    pIVar13 = local_98;
-    if (iVar7 < 0) {
+    iVar6 = (**(code **)(*(longlong *)this_00 + 0x40))(this_00,&local_98);
+    pIVar12 = local_98;
+    if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
     if (local_98 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
       (**(code **)(*(longlong *)local_98 + 8))();
@@ -1996,13 +1996,13 @@ void __cdecl GetPaidEntitlementComplete(GenericTask *param_1,eTaskManagerTaskSta
     if (local_98 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
       (**(code **)(*(longlong *)local_98 + 0x10))();
     }
-    local_78 = (InventoryItemsResult *)pIVar13;
+    local_78 = (InventoryItemsResult *)pIVar12;
     local_88 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-    iVar7 = (**(code **)(*(longlong *)pIVar13 + 0x30))(pIVar13,&local_88);
-    pIVar17 = local_88;
-    if (iVar7 < 0) {
+    iVar6 = (**(code **)(*(longlong *)pIVar12 + 0x30))(pIVar12,&local_88);
+    pIVar16 = local_88;
+    if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
     if (local_88 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
       (**(code **)(*(longlong *)local_88 + 8))();
@@ -2010,13 +2010,13 @@ void __cdecl GetPaidEntitlementComplete(GenericTask *param_1,eTaskManagerTaskSta
     if (local_88 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
       (**(code **)(*(longlong *)local_88 + 0x10))();
     }
-    local_70 = pIVar17;
+    local_70 = pIVar16;
     local_90 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-    iVar7 = (**(code **)(*(longlong *)pIVar17 + 0x30))(pIVar17,pIVar9,&local_90);
+    iVar6 = (**(code **)(*(longlong *)pIVar16 + 0x30))(pIVar16,pIVar8,&local_90);
     pIVar5 = local_90;
-    if (iVar7 < 0) {
+    if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
     if (local_90 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
       (**(code **)(*(longlong *)local_90 + 8))();
@@ -2032,59 +2032,59 @@ void __cdecl GetPaidEntitlementComplete(GenericTask *param_1,eTaskManagerTaskSta
     if (pIVar5 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
       (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
     }
-    (**(code **)(*(longlong *)pIVar17 + 0x10))(pIVar17);
-    (**(code **)(*(longlong *)pIVar13 + 0x10))(pIVar13);
+    (**(code **)(*(longlong *)pIVar16 + 0x10))(pIVar16);
+    (**(code **)(*(longlong *)pIVar12 + 0x10))(pIVar12);
     local_98 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-    iVar7 = (**(code **)(*(longlong *)pIVar5 + 0x48))(pIVar5,&local_98);
-    if (iVar7 < 0) {
+    iVar6 = (**(code **)(*(longlong *)pIVar5 + 0x48))(pIVar5,&local_98);
+    if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
-    pIVar13 = pIVar14;
+    pIVar12 = pIVar13;
     if ((local_98 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) &&
-       (iVar7 = __Platform_WindowsDuplicateString(local_98,&local_80), pIVar13 = local_80, iVar7 < 0
+       (iVar6 = __Platform_WindowsDuplicateString(local_98,&local_80), pIVar12 = local_80, iVar6 < 0
        )) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
     __Platform_WindowsDeleteString(local_98);
-    local_70 = pIVar13;
-    __Platform_WindowsGetStringRawBuffer(pIVar13,0);
+    local_70 = pIVar12;
+    __Platform_WindowsGetStringRawBuffer(pIVar12,0);
     Com_Printf(0x19,"%S\n");
-    __Platform_WindowsDeleteString(pIVar13);
+    __Platform_WindowsDeleteString(pIVar12);
     (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
-    pIVar9 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)
-             (ulonglong)((uint)pIVar9 + 1);
+    pIVar8 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)
+             (ulonglong)((uint)pIVar8 + 1);
   }
-  bVar18 = Live_IsUserSignedIn(local_res10);
-  pIVar9 = pIVar14;
-  if (bVar18) {
+  bVar17 = Live_IsUserSignedIn(local_res10);
+  pIVar8 = pIVar13;
+  if (bVar17) {
     local_res18 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)
-                  Live_GetUsersXboxLiveContext(iVar7);
-    pIVar9 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x1;
+                  Live_GetUsersXboxLiveContext(iVar6);
+    pIVar8 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x1;
     if (local_res18 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0)
     {
-      bVar18 = true;
+      bVar17 = true;
       goto LAB_1426673ad;
     }
   }
-  bVar18 = false;
+  bVar17 = false;
 LAB_1426673ad:
-  if ((pIVar9 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) &&
+  if ((pIVar8 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) &&
      (local_res18 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0)) {
     (**(code **)(*(longlong *)local_res18 + 0x10))();
   }
   bVar4 = false;
-  pIVar9 = pIVar14;
-  pIVar13 = local_90;
-  if (bVar18) {
+  pIVar8 = pIVar13;
+  pIVar12 = local_90;
+  if (bVar17) {
     while( true ) {
       local_90 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-      iVar7 = (**(code **)(*(longlong *)local_res20 + 0x40))(local_res20,&local_90);
-      pIVar17 = local_90;
-      if (iVar7 < 0) {
+      iVar6 = (**(code **)(*(longlong *)local_res20 + 0x40))(local_res20,&local_90);
+      pIVar16 = local_90;
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar7);
+        __abi_WinRTraiseException(iVar6);
       }
       if (local_90 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
         (**(code **)(*(longlong *)local_90 + 8))();
@@ -2092,13 +2092,13 @@ LAB_1426673ad:
       if (local_90 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
         (**(code **)(*(longlong *)local_90 + 0x10))();
       }
-      local_68 = pIVar17;
+      local_68 = pIVar16;
       local_98 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-      iVar7 = (**(code **)(*(longlong *)pIVar17 + 0x30))(pIVar17,&local_98);
+      iVar6 = (**(code **)(*(longlong *)pIVar16 + 0x30))(pIVar16,&local_98);
       pIVar5 = local_98;
-      if (iVar7 < 0) {
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar7);
+        __abi_WinRTraiseException(iVar6);
       }
       if (local_98 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
         (**(code **)(*(longlong *)local_98 + 8))();
@@ -2107,22 +2107,22 @@ LAB_1426673ad:
         (**(code **)(*(longlong *)local_98 + 0x10))();
       }
       local_70 = pIVar5;
-      iVar7 = (**(code **)(*(longlong *)pIVar5 + 0x38))(pIVar5,&local_res18);
-      if (iVar7 < 0) {
+      iVar6 = (**(code **)(*(longlong *)pIVar5 + 0x38))(pIVar5,&local_res18);
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar7);
+        __abi_WinRTraiseException(iVar6);
       }
-      bVar18 = (uint)local_res18 <= (uint)pIVar9;
+      bVar17 = (uint)local_res18 <= (uint)pIVar8;
       (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
-      (**(code **)(*(longlong *)pIVar17 + 0x10))(pIVar17);
-      iVar7 = local_res10;
-      if (bVar18) break;
+      (**(code **)(*(longlong *)pIVar16 + 0x10))(pIVar16);
+      iVar6 = local_res10;
+      if (bVar17) break;
       local_90 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-      iVar7 = (**(code **)(*(longlong *)local_res20 + 0x40))(local_res20,&local_90);
-      pIVar17 = local_90;
-      if (iVar7 < 0) {
+      iVar6 = (**(code **)(*(longlong *)local_res20 + 0x40))(local_res20,&local_90);
+      pIVar16 = local_90;
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar7);
+        __abi_WinRTraiseException(iVar6);
       }
       if (local_90 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
         (**(code **)(*(longlong *)local_90 + 8))();
@@ -2130,13 +2130,13 @@ LAB_1426673ad:
       if (local_90 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
         (**(code **)(*(longlong *)local_90 + 0x10))();
       }
-      local_68 = pIVar17;
+      local_68 = pIVar16;
       local_98 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-      iVar7 = (**(code **)(*(longlong *)pIVar17 + 0x30))(pIVar17,&local_98);
+      iVar6 = (**(code **)(*(longlong *)pIVar16 + 0x30))(pIVar16,&local_98);
       pIVar5 = local_98;
-      if (iVar7 < 0) {
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar7);
+        __abi_WinRTraiseException(iVar6);
       }
       if (local_98 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
         (**(code **)(*(longlong *)local_98 + 8))();
@@ -2146,11 +2146,11 @@ LAB_1426673ad:
       }
       local_70 = pIVar5;
       local_88 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-      iVar7 = (**(code **)(*(longlong *)pIVar5 + 0x30))(pIVar5,pIVar9,&local_88);
-      pIVar6 = local_88;
-      if (iVar7 < 0) {
+      iVar6 = (**(code **)(*(longlong *)pIVar5 + 0x30))(pIVar5,pIVar8,&local_88);
+      item = local_88;
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar7);
+        __abi_WinRTraiseException(iVar6);
       }
       if (local_88 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
         (**(code **)(*(longlong *)local_88 + 8))();
@@ -2158,106 +2158,105 @@ LAB_1426673ad:
       if (local_88 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
         (**(code **)(*(longlong *)local_88 + 0x10))();
       }
-      local_58 = pIVar6;
-      if (pIVar6 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
-        (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
+      local_58 = item;
+      if (item != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
+        (**(code **)(*(longlong *)item + 8))(item);
       }
-      local_40 = (InventoryItem *)pIVar6;
-      if (pIVar6 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
-        (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
+      local_40 = (InventoryItem *)item;
+      if (item != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
+        (**(code **)(*(longlong *)item + 0x10))(item);
       }
       (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
-      (**(code **)(*(longlong *)pIVar17 + 0x10))(pIVar17);
-      pIVar17 = pIVar14;
-      while (uVar16 = (uint)pIVar17, uVar16 < 9) {
-        bVar18 = UserOwnsInventoryItem(local_res8->m_controllerIndex,(InventoryItem *)pIVar6);
-        if (bVar18) {
+      (**(code **)(*(longlong *)pIVar16 + 0x10))(pIVar16);
+      pIVar16 = pIVar13;
+      while (uVar15 = (uint)pIVar16, uVar15 < 9) {
+        bVar17 = UserOwnsInventoryItem(local_res8->m_controllerIndex,(InventoryItem *)item);
+        if (bVar17) {
           local_80 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-          iVar7 = (**(code **)(*(longlong *)pIVar6 + 0x48))(pIVar6,&local_80);
+          iVar6 = (**(code **)(*(longlong *)item + 0x48))(item,&local_80);
+          if (iVar6 < 0) {
+                    /* WARNING: Subroutine does not return */
+            __abi_WinRTraiseException(iVar6);
+          }
+          pIVar12 = pIVar13;
+          if ((local_80 !=
+               (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) &&
+             (iVar6 = __Platform_WindowsDuplicateString(local_80,&local_78),
+             pIVar12 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)
+                       local_78, iVar6 < 0)) {
+                    /* WARNING: Subroutine does not return */
+            __abi_WinRTraiseException(iVar6);
+          }
+          __Platform_WindowsDeleteString(local_80);
+          bVar4 = true;
+          local_90 = pIVar12;
+          psVar9 = (short *)__Platform_WindowsGetStringRawBuffer(pIVar12,0);
+          lVar14 = (longlong)XB3_PAID_PRODUCT_IDS[(int)uVar15] - (longlong)psVar9;
+          do {
+            sVar1 = *psVar9;
+            sVar2 = *(short *)((longlong)psVar9 + lVar14);
+            if (sVar1 != sVar2) break;
+            psVar9 = psVar9 + 1;
+          } while (sVar2 != 0);
+          if (sVar1 != sVar2) goto LAB_14266765d;
+          bVar17 = true;
+        }
+        else {
+LAB_14266765d:
+          bVar17 = false;
+        }
+        if (bVar4) {
+          bVar4 = false;
+          __Platform_WindowsDeleteString(pIVar12);
+        }
+        if (bVar17) {
+          pOVar10 = Online_Commerce::GetInstance();
+          iVar6 = local_res10;
+          Online_Commerce::SetHavePaidEntitlement(pOVar10,local_res10,true);
+          local_res8 = (GenericTask *)0x0;
+          iVar7 = (**(code **)(*(longlong *)item + 0x48))(item,&local_res8);
           if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar7);
           }
-          pIVar13 = pIVar14;
-          if ((local_80 !=
-               (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) &&
-             (iVar7 = __Platform_WindowsDuplicateString(local_80,&local_78),
-             pIVar13 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)
-                       local_78, iVar7 < 0)) {
+          if ((local_res8 != (GenericTask *)0x0) &&
+             (iVar7 = __Platform_WindowsDuplicateString(local_res8,&local_res18),
+             pIVar13 = local_res18, iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar7);
           }
-          __Platform_WindowsDeleteString(local_80);
-          bVar4 = true;
-          local_90 = pIVar13;
-          psVar10 = (short *)__Platform_WindowsGetStringRawBuffer(pIVar13,0);
-          lVar15 = (longlong)XB3_PAID_PRODUCT_IDS[(int)uVar16] - (longlong)psVar10;
-          do {
-            sVar1 = *psVar10;
-            sVar2 = *(short *)((longlong)psVar10 + lVar15);
-            if (sVar1 != sVar2) break;
-            psVar10 = psVar10 + 1;
-          } while (sVar2 != 0);
-          if (sVar1 != sVar2) goto LAB_14266765d;
-          bVar18 = true;
-        }
-        else {
-LAB_14266765d:
-          bVar18 = false;
-        }
-        if (bVar4) {
-          bVar4 = false;
-          __Platform_WindowsDeleteString(pIVar13);
-        }
-        if (bVar18) {
-          pOVar11 = Online_Commerce::GetInstance();
-          iVar7 = local_res10;
-          Online_Commerce::SetHavePaidEntitlement(pOVar11,local_res10,true);
-          local_res8 = (GenericTask *)0x0;
-          iVar8 = (**(code **)(*(longlong *)pIVar6 + 0x48))(pIVar6,&local_res8);
-          if (iVar8 < 0) {
-                    /* WARNING: Subroutine does not return */
-            __abi_WinRTraiseException(iVar8);
-          }
-          if ((local_res8 != (GenericTask *)0x0) &&
-             (iVar8 = __Platform_WindowsDuplicateString(local_res8,&local_res18),
-             pIVar14 = local_res18, iVar8 < 0)) {
-                    /* WARNING: Subroutine does not return */
-            __abi_WinRTraiseException(iVar8);
-          }
           __Platform_WindowsDeleteString(local_res8);
-          local_58 = pIVar14;
-          __Platform_WindowsGetStringRawBuffer(pIVar14,0);
+          local_58 = pIVar13;
+          __Platform_WindowsGetStringRawBuffer(pIVar13,0);
           Com_Printf(0x19,
                      "Online_Commerce::GetPaidEntitlement() controller=%d has paid entitlement %S\n"
                     );
-          __Platform_WindowsDeleteString(pIVar14);
-          if (pIVar6 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0)
-          {
-            (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
+          __Platform_WindowsDeleteString(pIVar13);
+          if (item != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
+            (**(code **)(*(longlong *)item + 0x10))(item);
           }
           goto LAB_142667751;
         }
-        pIVar17 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)
-                  (ulonglong)(uVar16 + 1);
+        pIVar16 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)
+                  (ulonglong)(uVar15 + 1);
       }
-      if (pIVar6 != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
-        (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
+      if (item != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
+        (**(code **)(*(longlong *)item + 0x10))(item);
       }
-      pIVar9 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)
-               (ulonglong)((uint)pIVar9 + 1);
+      pIVar8 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)
+               (ulonglong)((uint)pIVar8 + 1);
     }
 LAB_142667751:
-    pOVar11 = Online_Commerce::GetInstance();
-    Online_Commerce::SetPaidEntitlementTaskState(pOVar11,iVar7,ENTITLEMENT_STATE_COMPLETE);
+    pOVar10 = Online_Commerce::GetInstance();
+    Online_Commerce::SetPaidEntitlementTaskState(pOVar10,iVar6,ENTITLEMENT_STATE_COMPLETE);
     this_00 = local_res20;
   }
   else {
-    pOVar11 = Online_Commerce::GetInstance();
-    Online_Commerce::SetPaidEntitlementTaskState(pOVar11,iVar7,ENTITLEMENT_STATE_ERROR);
-    pOVar12 = Online_ErrorReporting::GetInstancePtr();
+    pOVar10 = Online_Commerce::GetInstance();
+    Online_Commerce::SetPaidEntitlementTaskState(pOVar10,iVar6,ENTITLEMENT_STATE_ERROR);
+    pOVar11 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError
-              (pOVar12,COMMERCE_XB3_LIST_ENTITLEMENT_TASK_FAILED,(char *)0x0);
+              (pOVar11,COMMERCE_XB3_LIST_ENTITLEMENT_TASK_FAILED,(char *)0x0);
   }
   if (this_00 !=
       (IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *)0x0) {
@@ -2288,7 +2287,7 @@ undefined8 `GetPaidEntitlementComplete'::__l1::catch_33(undefined8 param_1,longl
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Commerce::GetPaidEntitlement(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::GetPaidEntitlement(Online_Commerce *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -2314,14 +2313,14 @@ void __thiscall Online_Commerce::GetPaidEntitlement(Online_Commerce *this,int pa
   TaskCreateResult local_58;
   
   local_88 = 0xfffffffffffffffe;
-  this_00 = Live_GetUsersXboxLiveContext(param_1);
+  this_00 = Live_GetUsersXboxLiveContext(controllerIndex);
   local_res18 = this_00;
   local_80 = this_00;
   if (this_00 != (XboxLiveContext *)0x0) {
     (**(code **)(*(longlong *)this_00 + 8))(this_00);
     (**(code **)(*(longlong *)this_00 + 0x10))(this_00);
   }
-  bVar6 = Live_IsUserSignedIn(param_1);
+  bVar6 = Live_IsUserSignedIn(controllerIndex);
   if ((bVar6) && (this_00 != (XboxLiveContext *)0x0)) {
     local_c8.m_asyncInfo = (IAsyncInfo *)0x0;
     local_c8.m_remoteDemonwareTask.m_ptr = (bdRemoteTask *)0x0;
@@ -2335,9 +2334,9 @@ void __thiscall Online_Commerce::GetPaidEntitlement(Online_Commerce *this,int pa
     local_58.m_localTaskId = 0;
     local_58.m_task = (GenericTask *)0x0;
     local_c8.m_onCompletionCallback = GetPaidEntitlementComplete;
-    local_c8.m_controllerIndex = param_1;
+    local_c8.m_controllerIndex = controllerIndex;
     this_01 = GetInstance();
-    SetHavePaidEntitlement(this_01,param_1,false);
+    SetHavePaidEntitlement(this_01,controllerIndex,false);
     pIVar8 = Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::InventoryService::get
                        (this_00);
     local_res18 = (XboxLiveContext *)0x0;
@@ -2388,10 +2387,10 @@ void __thiscall Online_Commerce::GetPaidEntitlement(Online_Commerce *this,int pa
     this_02 = TaskManager::GetInstance();
     bVar6 = TaskManager::CreateTask(this_02,&local_c8,&local_58);
     if (bVar6) {
-      this->m_paidEntitlementTaskState[param_1] = ENTITLEMENT_STATE_WORKING;
+      this->m_paidEntitlementTaskState[controllerIndex] = ENTITLEMENT_STATE_WORKING;
     }
     else {
-      this->m_paidEntitlementTaskState[param_1] = ENTITLEMENT_STATE_ERROR;
+      this->m_paidEntitlementTaskState[controllerIndex] = ENTITLEMENT_STATE_ERROR;
       pOVar9 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError
                 (pOVar9,COMMERCE_XB3_LIST_ENTITLEMENT_TASK_FAILED,(char *)0x0);
@@ -2426,7 +2425,7 @@ void __thiscall Online_Commerce::GetPaidEntitlement(Online_Commerce *this,int pa
     }
   }
   else {
-    this->m_paidEntitlementTaskState[param_1] = ENTITLEMENT_STATE_ERROR;
+    this->m_paidEntitlementTaskState[controllerIndex] = ENTITLEMENT_STATE_ERROR;
     pOVar9 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar9,COMMERCE_XB3_LIST_ENTITLEMENT_TASK_FAILED,(char *)0x0)
     ;
@@ -2468,7 +2467,7 @@ undefined8
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl UserOwnsInventoryItem(int param_1,InventoryItem *param_2)
+bool __cdecl UserOwnsInventoryItem(int controllerIndex,InventoryItem *item)
 
 {
   dvar_t *pdVar1;
@@ -2500,7 +2499,7 @@ bool __cdecl UserOwnsInventoryItem(int param_1,InventoryItem *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_commerce_check_ownership);
   if ((pdVar1->current).enabled == true) {
-    pXVar4 = Live_GetUsersXboxLiveContext(param_1);
+    pXVar4 = Live_GetUsersXboxLiveContext(controllerIndex);
     local_288 = (longlong *)0x0;
     if (pXVar4 == (XboxLiveContext *)0x0) {
       return false;
@@ -2539,7 +2538,7 @@ bool __cdecl UserOwnsInventoryItem(int param_1,InventoryItem *param_2)
     __Platform_WindowsDeleteString(pSVar6);
     (**(code **)(*plVar2 + 0x10))(plVar2);
     local_288 = (longlong *)0x0;
-    iVar3 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2,&local_288);
+    iVar3 = (**(code **)(*(longlong *)item + 0x30))(item,&local_288);
     plVar2 = local_288;
     if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -2569,7 +2568,7 @@ bool __cdecl UserOwnsInventoryItem(int param_1,InventoryItem *param_2)
     pcVar8 = strstr(local_148,local_258);
     if (pcVar8 == (char *)0x0) {
       pSVar6 = Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals::ProductId
-               ::get(param_2);
+               ::get(item);
       local_270 = pSVar6;
       __Platform_WindowsGetStringRawBuffer(pSVar6,0);
       Com_Printf(0x10,"entitlement %S ignored, URL does not contain user\'s own xuid \'%s\'\n");
@@ -2590,7 +2589,7 @@ bool __cdecl UserOwnsInventoryItem(int param_1,InventoryItem *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Commerce::ExchangeItems(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::ExchangeItems(Online_Commerce *this,int controllerIndex)
 
 {
   INVENTORY_STATE IVar1;
@@ -2624,12 +2623,12 @@ void __thiscall Online_Commerce::ExchangeItems(Online_Commerce *this,int param_1
   
   local_a0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_b8 = this->m_storeEntitlements + param_1;
-  if ((local_b8->fromSignIn != false) && (this->m_signInExchangeState[param_1] == -1)) {
-    this->m_signInExchangeState[param_1] = 0;
+  local_b8 = this->m_storeEntitlements + controllerIndex;
+  if ((local_b8->fromSignIn != false) && (this->m_signInExchangeState[controllerIndex] == -1)) {
+    this->m_signInExchangeState[controllerIndex] = 0;
     return;
   }
-  pIVar12 = this->m_inventoryItemDetails[param_1];
+  pIVar12 = this->m_inventoryItemDetails[controllerIndex];
   pSVar13 = (String *)0x0;
   do {
     while( true ) {
@@ -2649,12 +2648,12 @@ void __thiscall Online_Commerce::ExchangeItems(Online_Commerce *this,int param_1
             if (IVar1 == INVENTORY_STATE_GAMEV2) {
               this->m_inventoryState = INVENTORY_STATE_CONSUMABLE;
               Com_Printf(0x19,"Exchanging Items Complete\n");
-              SetEntitlementTaskState(this,param_1,ENTITLEMENT_STATE_COMPLETE);
+              SetEntitlementTaskState(this,controllerIndex,ENTITLEMENT_STATE_COMPLETE);
               if (local_b8->fromSignIn != false) {
-                this->m_signInExchangeState[param_1] = 2;
+                this->m_signInExchangeState[controllerIndex] = 2;
                 local_b8->fromSignIn = false;
               }
-              GetCurrency(this,param_1);
+              GetCurrency(this,controllerIndex);
               return;
             }
                     /* WARNING: Subroutine does not return */
@@ -2663,12 +2662,12 @@ void __thiscall Online_Commerce::ExchangeItems(Online_Commerce *this,int param_1
           }
           this->m_inventoryState = INVENTORY_STATE_GAMEV2;
         }
-        GetEntitlements(this,param_1);
+        GetEntitlements(this,controllerIndex);
         return;
       }
       local_c0 = (String *)0x0;
-      iVar4 = (**(code **)(*(longlong *)this->m_inventoryItemDetails[param_1] + 0x30))
-                        (this->m_inventoryItemDetails[param_1],pSVar13);
+      iVar4 = (**(code **)(*(longlong *)this->m_inventoryItemDetails[controllerIndex] + 0x30))
+                        (this->m_inventoryItemDetails[controllerIndex],pSVar13);
       pSVar13 = local_c0;
       if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -2719,7 +2718,7 @@ void __thiscall Online_Commerce::ExchangeItems(Online_Commerce *this,int param_1
           __Platform_WindowsDeleteString(pSVar8);
           __Platform_WindowsDeleteString(pSVar10);
           if (local_b8->fromSignIn != false) {
-            this->m_signInExchangeState[param_1] = 1;
+            this->m_signInExchangeState[controllerIndex] = 1;
           }
           pSVar10 = Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals::
                     ProductId::get(pSVar13);
@@ -2744,7 +2743,7 @@ void __thiscall Online_Commerce::ExchangeItems(Online_Commerce *this,int param_1
           if (-1 < iVar4) {
             this->m_currentExchangeType = local_e0[0];
             pOVar11 = GetInstance();
-            StartExchangeTransaction(pOVar11,param_1);
+            StartExchangeTransaction(pOVar11,controllerIndex);
             (**(code **)(pSVar13->_padding_ + 0x10))(pSVar13);
             return;
           }
@@ -2770,15 +2769,15 @@ LAB_1426647ad:
       if (pSVar13 == (String *)0x0) {
 LAB_14266472a:
         pSVar13 = (String *)(ulonglong)(MVar6 + Game);
-        pIVar12 = this->m_inventoryItemDetails[param_1];
+        pIVar12 = this->m_inventoryItemDetails[controllerIndex];
       }
       else {
         (**(code **)(pSVar13->_padding_ + 0x10))(pSVar13);
         pSVar13 = (String *)(ulonglong)(MVar6 + Game);
-        pIVar12 = this->m_inventoryItemDetails[param_1];
+        pIVar12 = this->m_inventoryItemDetails[controllerIndex];
       }
     }
-    bVar3 = UserOwnsInventoryItem(param_1,(InventoryItem *)pSVar13);
+    bVar3 = UserOwnsInventoryItem(controllerIndex,(InventoryItem *)pSVar13);
     if (bVar3) {
       local_e8 = 0;
       iVar4 = (**(code **)(pSVar13->_padding_ + 0x48))(pSVar13,&local_e8);
@@ -2823,15 +2822,15 @@ LAB_14266472a:
         StringTable_GetAsset("loot/dlc_ids.csv",&local_a8);
         _Str = StringTable_Lookup(local_a8,5,local_88,0);
         pOVar9 = Online_Loot::GetInstance();
-        bVar3 = Online_Loot::HasInventory(pOVar9,param_1);
+        bVar3 = Online_Loot::HasInventory(pOVar9,controllerIndex);
         if (((bVar3) && (_Str != (char *)0x0)) && (*_Str != '\0')) {
           pOVar9 = Online_Loot::GetInstance();
           iVar4 = atoi(_Str);
-          uVar5 = Online_Loot::GetItemQuantity(pOVar9,param_1,iVar4 + 1000);
+          uVar5 = Online_Loot::GetItemQuantity(pOVar9,controllerIndex,iVar4 + 1000);
           if (uVar5 == 0) {
             Com_Printf(0x19,"Found: %s (%s) and it\'s not in our inventory\n");
             if (local_b8->fromSignIn != false) {
-              this->m_signInExchangeState[param_1] = 1;
+              this->m_signInExchangeState[controllerIndex] = 1;
             }
             pSVar10 = Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals::
                       ProductId::get(pSVar13);
@@ -2842,7 +2841,7 @@ LAB_14266472a:
                     MediaItemType::get(pSVar13);
             this->m_currentExchangeType = MVar6;
             pOVar11 = GetInstance();
-            StartExchangeTransaction(pOVar11,param_1);
+            StartExchangeTransaction(pOVar11,controllerIndex);
             if (pSVar13 == (String *)0x0) {
               return;
             }
@@ -2867,7 +2866,7 @@ LAB_14266472a:
     }
     (**(code **)(pSVar13->_padding_ + 0x10))(pSVar13);
     pSVar13 = (String *)(ulonglong)(MVar6 + Game);
-    pIVar12 = this->m_inventoryItemDetails[param_1];
+    pIVar12 = this->m_inventoryItemDetails[controllerIndex];
   } while( true );
 }
 
@@ -2878,15 +2877,15 @@ LAB_14266472a:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-Online_Commerce::ShowFirstPartyStore(Online_Commerce *this,int param_1,char *param_2)
+Online_Commerce::ShowFirstPartyStore(Online_Commerce *this,int controllerIndex,char *data)
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  ulong64 uVar4;
-  User *pUVar5;
-  String *pSVar6;
+  long __hrArg;
+  int __hrArg_00;
+  ulong64 platformId;
+  User *pUVar2;
+  String *pSVar3;
   undefined1 auStack_188 [32];
   longlong *local_168;
   undefined8 local_160;
@@ -2900,15 +2899,15 @@ Online_Commerce::ShowFirstPartyStore(Online_Commerce *this,int param_1,char *par
   
   local_140 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_188;
-  uVar4 = Live_GetPlatformUserId(param_1);
-  pUVar5 = Users_GetUserByPlatformId(uVar4);
+  platformId = Live_GetPlatformUserId(controllerIndex);
+  pUVar2 = Users_GetUserByPlatformId(platformId);
   local_168 = (longlong *)0x0;
-  local_138 = pUVar5;
-  ConvertCharArrayToWideCharArray(param_2,local_128,0x80);
+  local_138 = pUVar2;
+  ConvertCharArrayToWideCharArray(data,local_128,0x80);
   local_160 = 0;
-  pSVar6 = Platform::String::String((String *)0x0,local_128);
+  pSVar3 = Platform::String::String((String *)0x0,local_128);
   local_168 = (longlong *)0x0;
-  local_130 = pSVar6;
+  local_130 = pSVar3;
   __Platform_WindowsDeleteString(0);
   local_158.__a = 0x76efb705;
   local_158.__b = 0xbdd4;
@@ -2922,16 +2921,16 @@ Online_Commerce::ShowFirstPartyStore(Online_Commerce *this,int param_1,char *par
   local_158.__j = 0xaf;
   local_158.__k = 0xe7;
   local_168 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.ApplicationModel.Store.Product",&local_158,&local_168);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.ApplicationModel.Store.Product",&local_158,&local_168);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_148 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_168 + 0x38))(local_168,pUVar5,pSVar6,&local_148);
+  __hrArg_00 = (**(code **)(*local_168 + 0x38))(local_168,pUVar2,pSVar3,&local_148);
   plVar1 = local_148;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_148 != (longlong *)0x0) {
       (**(code **)(*local_148 + 8))();
     }
@@ -2945,20 +2944,20 @@ Online_Commerce::ShowFirstPartyStore(Online_Commerce *this,int param_1,char *par
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    __Platform_WindowsDeleteString(pSVar6);
-    if (pUVar5 != (User *)0x0) {
-      (**(code **)(*(longlong *)pUVar5 + 0x10))(pUVar5);
+    __Platform_WindowsDeleteString(pSVar3);
+    if (pUVar2 != (User *)0x0) {
+      (**(code **)(*(longlong *)pUVar2 + 0x10))(pUVar2);
     }
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
 // 142667BC0  HasSeasonPass  (online/online_commerce_xb3.cpp:717)
 
-bool __thiscall Online_Commerce::HasSeasonPass(Online_Commerce *this,int param_1)
+bool __thiscall Online_Commerce::HasSeasonPass(Online_Commerce *this,int controllerIndex)
 
 {
   return false;
@@ -2970,15 +2969,15 @@ bool __thiscall Online_Commerce::HasSeasonPass(Online_Commerce *this,int param_1
 String * __thiscall Platform::String::ToString(String *this)
 
 {
-  wchar_t *pwVar1;
-  String *pSVar2;
+  wchar_t *__strArg;
+  String *pSVar1;
   undefined8 in_R8;
   undefined8 in_R9;
   
-  pwVar1 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(this,0,in_R8,in_R9,0xfffffffffffffffe);
-  pSVar2 = String((String *)0x0,pwVar1);
+  __strArg = (wchar_t *)__Platform_WindowsGetStringRawBuffer(this,0,in_R8,in_R9,0xfffffffffffffffe);
+  pSVar1 = String((String *)0x0,__strArg);
   __Platform_WindowsDeleteString(0);
-  return pSVar2;
+  return pSVar1;
 }
 
 
@@ -2986,18 +2985,18 @@ String * __thiscall Platform::String::ToString(String *this)
 
 void __thiscall
 Windows::Foundation::Collections::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::
-Append(IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,InventoryItem *param_1
-      )
+Append(IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,
+      InventoryItem *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x68))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x68))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3005,21 +3004,21 @@ Append(IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,In
 
 InventoryItem * __thiscall
 Windows::Foundation::Collections::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::
-GetAt(IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,uint param_1)
+GetAt(IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,uint __param0)
 
 {
   InventoryItem *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   InventoryItem *local_res8 [4];
   
   local_res8[0] = (InventoryItem *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (InventoryItem *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3029,7 +3028,7 @@ GetAt(IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,uin
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3037,22 +3036,22 @@ GetAt(IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,uin
 
 IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> * __thiscall
 Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals::GetInventoryItemsAsync
-          (__IInventoryServicePublicNonVirtuals *this,MediaItemType param_1)
+          (__IInventoryServicePublicNonVirtuals *this,MediaItemType __param0)
 
 {
   IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *local_res8 [4];
   
   local_res8[0] =
        (IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)((longlong)*this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -3064,7 +3063,7 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals::Ge
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3072,21 +3071,21 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals::Ge
 
 IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> * __thiscall
 Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals::GetInventoryItemsAsync
-          (__IInventoryServicePublicNonVirtuals *this,MediaItemType param_1,bool param_2,
-          bool param_3)
+          (__IInventoryServicePublicNonVirtuals *this,MediaItemType __param0,bool __param1,
+          bool __param2)
 
 {
   IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *local_res8 [4];
   
   local_res8[0] =
        (IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x40))
-                    (this,CONCAT44(in_register_00000014,param_1),param_2,param_3,local_res8);
+  __hrArg = (**(code **)((longlong)*this + 0x40))
+                      (this,CONCAT44(in_register_00000014,__param0),__param1,__param2,local_res8);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -3098,7 +3097,7 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals::Ge
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3110,15 +3109,15 @@ GetResults(IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> 
 
 {
   GetTokenAndSignatureResult *pGVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   GetTokenAndSignatureResult *local_res8 [4];
   
   local_res8[0] = (GetTokenAndSignatureResult *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pGVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (GetTokenAndSignatureResult *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3128,7 +3127,7 @@ GetResults(IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> 
     return pGVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3139,15 +3138,15 @@ GetResults(IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> 
 
 IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Windows::Xbox::System::IUser::GetTokenAndSignatureAsync
-          (IUser *this,String *param_1,String *param_2,String *param_3)
+          (IUser *this,String *__param0,String *__param1,String *__param2)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x80))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x80))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
 }
@@ -3190,15 +3189,15 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals::Consu
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x80))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x80))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3210,15 +3209,15 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals::Consu
 
 {
   Uri *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   Uri *local_res8 [4];
   
   local_res8[0] = (Uri *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x78))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x78))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (Uri *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3228,7 +3227,7 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals::Consu
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3239,16 +3238,16 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals::Inven
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   InventoryItemState local_res8 [8];
   
   local_res8[0] = Unknown;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3259,16 +3258,16 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals::Media
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   MediaItemType local_res8 [8];
   
   local_res8[0] = Unknown;
-  iVar1 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3279,15 +3278,15 @@ Windows::Foundation::Collections::IVector<Microsoft::Xbox::Services::Marketplace
 Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3328,15 +3327,15 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals::Url::
 
 {
   Uri *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   Uri *local_res8 [4];
   
   local_res8[0] = (Uri *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (Uri *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3346,7 +3345,7 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals::Url::
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3357,15 +3356,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::User::get(void *
 
 {
   User *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   User *local_res8 [4];
   
   local_res8[0] = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (User *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3375,7 +3374,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::User::get(void *
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

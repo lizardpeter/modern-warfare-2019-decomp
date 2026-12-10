@@ -2,7 +2,7 @@
 
 // 1418CB8B0  LocalQuatMultiplyReverseEquals  (xanim/dobj_skel.cpp:24)
 
-void __cdecl LocalQuatMultiplyReverseEquals(vec4_t *param_1,vec4_t *param_2)
+void __cdecl LocalQuatMultiplyReverseEquals(vec4_t *in,vec4_t *inout)
 
 {
   float fVar1;
@@ -14,18 +14,18 @@ void __cdecl LocalQuatMultiplyReverseEquals(vec4_t *param_1,vec4_t *param_2)
   float fVar7;
   float fVar8;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_2->v[2];
-  fVar3 = param_2->v[1];
-  fVar4 = param_1->v[3];
-  fVar5 = param_2->v[0];
-  fVar6 = param_2->v[3];
-  fVar7 = param_1->v[0];
-  fVar8 = param_1->v[2];
-  param_2->v[0] = (fVar5 * fVar4 + fVar7 * fVar6 + fVar3 * fVar8) - fVar2 * fVar1;
-  param_2->v[1] = (fVar1 * fVar6 - fVar8 * fVar5) + fVar3 * fVar4 + fVar2 * fVar7;
-  param_2->v[3] = ((fVar4 * fVar6 - fVar5 * fVar7) - fVar1 * fVar3) - fVar2 * fVar8;
-  param_2->v[2] = ((fVar1 * fVar5 + fVar8 * fVar6) - fVar3 * fVar7) + fVar2 * fVar4;
+  fVar1 = in->v[1];
+  fVar2 = inout->v[2];
+  fVar3 = inout->v[1];
+  fVar4 = in->v[3];
+  fVar5 = inout->v[0];
+  fVar6 = inout->v[3];
+  fVar7 = in->v[0];
+  fVar8 = in->v[2];
+  inout->v[0] = (fVar5 * fVar4 + fVar7 * fVar6 + fVar3 * fVar8) - fVar2 * fVar1;
+  inout->v[1] = (fVar1 * fVar6 - fVar8 * fVar5) + fVar3 * fVar4 + fVar2 * fVar7;
+  inout->v[3] = ((fVar4 * fVar6 - fVar5 * fVar7) - fVar1 * fVar3) - fVar2 * fVar8;
+  inout->v[2] = ((fVar1 * fVar5 + fVar8 * fVar6) - fVar3 * fVar7) + fVar2 * fVar4;
   return;
 }
 
@@ -66,8 +66,9 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 GetControlAndDuplicatePartBits
-          (DObj *param_1,DObjPartBits *param_2,DObjPartBitsAligned *param_3,DObjPartBits *param_4,
-          DObjPartBitsAligned *param_5,DObjPartBitsAligned *param_6,DObjPartBitsAligned *param_7)
+          (DObj *obj,DObjPartBits *partBits,DObjPartBitsAligned *ignorePartBits,
+          DObjPartBits *savedDuplicatePartBits,DObjPartBitsAligned *calcPartBits,
+          DObjPartBitsAligned *controlPartBits,DObjPartBitsAligned *worldCtrlPartBits)
 
 {
   undefined8 *puVar1;
@@ -79,7 +80,7 @@ GetControlAndDuplicatePartBits
   DObjPartBits *pDVar7;
   longlong lVar8;
   
-  if (param_1 == (DObj *)0xffffffffffffffc8) {
+  if (obj == (DObj *)0xffffffffffffffc8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(skel)","%s");
@@ -87,23 +88,25 @@ GetControlAndDuplicatePartBits
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
   orAllBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
             ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-             &(param_1->skel).partBits.skel,
-             (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)param_2
-            );
+             &(obj->skel).partBits.skel,
+             (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+             partBits);
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::
   copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-            ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)param_6
-             ,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-              &(param_1->skel).partBits.control);
+            ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+             controlPartBits,
+             (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+             &(obj->skel).partBits.control);
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::
   copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-            ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)param_7
-             ,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-              &(param_1->skel).partBits.worldCtrl);
+            ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+             worldCtrlPartBits,
+             (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+             &(obj->skel).partBits.worldCtrl);
   uVar5 = 0;
-  pDVar6 = param_5;
+  pDVar6 = calcPartBits;
   do {
-    puVar1 = (undefined8 *)(((longlong)param_3 - (longlong)param_5) + (longlong)pDVar6);
+    puVar1 = (undefined8 *)(((longlong)ignorePartBits - (longlong)calcPartBits) + (longlong)pDVar6);
     uVar3 = puVar1[1];
     if (1 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -117,8 +120,8 @@ GetControlAndDuplicatePartBits
     uVar5 = uVar5 + 1;
   } while (uVar5 < 2);
   uVar5 = 0;
-  pDVar7 = param_4;
-  pDVar6 = param_5;
+  pDVar7 = savedDuplicatePartBits;
+  pDVar6 = calcPartBits;
   do {
     auVar2 = vlddqu_avx(*(undefined1 (*) [16])pDVar7);
     if (1 < uVar5) {
@@ -147,30 +150,33 @@ GetControlAndDuplicatePartBits
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                          "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
     }
-    *(ulonglong *)param_5 = *(ulonglong *)param_5 ^ 0xffffffffffffffff;
-    *(ulonglong *)&param_5->field_0x8 = *(ulonglong *)&param_5->field_0x8 ^ 0xffffffffffffffff;
-    param_5 = (DObjPartBitsAligned *)&param_5->field_0x10;
+    *(ulonglong *)calcPartBits = *(ulonglong *)calcPartBits ^ 0xffffffffffffffff;
+    *(ulonglong *)&calcPartBits->field_0x8 =
+         *(ulonglong *)&calcPartBits->field_0x8 ^ 0xffffffffffffffff;
+    calcPartBits = (DObjPartBitsAligned *)&calcPartBits->field_0x10;
     uVar5 = uVar5 + 1;
   } while (uVar5 < 2);
   lVar8 = 8;
-  pDVar6 = param_6;
-  while ((*(uint *)pDVar6 & *(uint *)(((longlong)param_4 - (longlong)param_6) + (longlong)pDVar6))
-         == 0) {
+  pDVar6 = controlPartBits;
+  while ((*(uint *)pDVar6 &
+         *(uint *)(((longlong)savedDuplicatePartBits - (longlong)controlPartBits) + (longlong)pDVar6
+                  )) == 0) {
     pDVar6 = (DObjPartBitsAligned *)&pDVar6->field_0x4;
     lVar8 = lVar8 + -1;
     if (lVar8 == 0) {
       return;
     }
   }
-  DObjDumpInfo(param_1);
+  DObjDumpInfo(obj);
   iVar4 = 0;
-  if (param_1->numBones != 0) {
+  if (obj->numBones != 0) {
     do {
       uVar5 = 0x80000000 >> ((byte)iVar4 & 0x1f);
-      if (((*(uint *)(&param_6->field_0x0 + ((longlong)iVar4 >> 5) * 4) & uVar5) != 0) &&
-         ((*(uint *)(&param_4->field_0x0 + ((longlong)iVar4 >> 5) * 4) & uVar5) != 0)) break;
+      if (((*(uint *)(&controlPartBits->field_0x0 + ((longlong)iVar4 >> 5) * 4) & uVar5) != 0) &&
+         ((*(uint *)(&savedDuplicatePartBits->field_0x0 + ((longlong)iVar4 >> 5) * 4) & uVar5) != 0)
+         ) break;
       iVar4 = iVar4 + 1;
-    } while (iVar4 < (int)(uint)param_1->numBones);
+    } while (iVar4 < (int)(uint)obj->numBones);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x5f,
@@ -200,8 +206,9 @@ GetControlAndDuplicatePartBits
 
 DObjDuplicatePair * __cdecl
 CalcSkelDuplicateBones
-          (XModel *param_1,DSkel *param_2,int param_3,bool param_4,vec3_t *param_5,vec4_t *param_6,
-          DObjDuplicatePair *param_7,DObjPartBitsAligned *param_8)
+          (XModel *model,DSkel *skel,int minBoneIndex,bool isCompositeModel,
+          vec3_t *modelAttachOffset,vec4_t *modelAttachQuat,DObjDuplicatePair *pos,
+          DObjPartBitsAligned *calcPartBits)
 
 {
   ushort *puVar1;
@@ -214,32 +221,32 @@ CalcSkelDuplicateBones
   undefined8 uVar8;
   undefined8 uVar9;
   undefined8 uVar10;
-  vec4_t *pvVar11;
+  vec4_t *inout;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
-  undefined1 auVar14 [16];
+  undefined1 auVar13 [16];
   undefined1 auStackY_88 [32];
   vec3_t local_50;
   vec4_t local_40;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar13 = (uint)param_1->numBones + param_3;
-  pDVar6 = param_2->mat;
-  uVar12 = param_7->child - 1;
-  if (uVar12 < uVar13) {
-    if ((int)uVar12 < (int)(uint)param_7->parent) {
+  uVar12 = (uint)model->numBones + minBoneIndex;
+  pDVar6 = skel->mat;
+  uVar11 = pos->child - 1;
+  if (uVar11 < uVar12) {
+    if ((int)uVar11 < (int)(uint)pos->parent) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x7e,
                          ASSERT_TYPE_ASSERT,"(parentIndex < boneIndex)","%s");
     }
-    if ((param_4) &&
-       ((*(uint *)(&param_8->field_0x0 + (longlong)((int)uVar12 >> 5) * 4) &
-        0x80000000U >> ((byte)uVar12 & 0x1f)) != 0)) {
-      local_40.v[0] = param_6->v[0];
-      local_40.v[1] = param_6->v[1];
-      local_40.v[2] = param_6->v[2];
-      local_40.v[3] = param_6->v[3];
+    if ((isCompositeModel) &&
+       ((*(uint *)(&calcPartBits->field_0x0 + (longlong)((int)uVar11 >> 5) * 4) &
+        0x80000000U >> ((byte)uVar11 & 0x1f)) != 0)) {
+      local_40.v[0] = modelAttachQuat->v[0];
+      local_40.v[1] = modelAttachQuat->v[1];
+      local_40.v[2] = modelAttachQuat->v[2];
+      local_40.v[3] = modelAttachQuat->v[3];
       if ((((((uint)local_40.v[0] & 0x7f800000) == 0x7f800000) ||
            (((uint)local_40.v[1] & 0x7f800000) == 0x7f800000)) ||
           (((uint)local_40.v[2] & 0x7f800000) == 0x7f800000)) ||
@@ -250,72 +257,71 @@ CalcSkelDuplicateBones
                            "( !IS_NAN( ( parentRotationQuat )[0] ) && !IS_NAN( ( parentRotationQuat )[1] ) && !IS_NAN( ( parentRotationQuat )[2] ) && !IS_NAN( ( parentRotationQuat )[3] ) )"
                            ,"%s");
       }
-      MatrixTransformVectorQuatTrans(param_5,pDVar6 + ((ulonglong)param_7->parent - 1),&local_50);
-      uVar5 = param_7->child;
-      while (uVar12 = uVar5 - 1, uVar12 < uVar13) {
-        puVar1 = &param_7->parent;
-        if ((int)uVar12 < (int)(uint)*puVar1) {
+      MatrixTransformVectorQuatTrans
+                (modelAttachOffset,pDVar6 + ((ulonglong)pos->parent - 1),&local_50);
+      uVar5 = pos->child;
+      while (uVar11 = uVar5 - 1, uVar11 < uVar12) {
+        puVar1 = &pos->parent;
+        if ((int)uVar11 < (int)(uint)*puVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x91,
                              ASSERT_TYPE_ASSERT,"(parentIndex < boneIndex)","%s");
         }
-        param_7 = param_7 + 1;
-        pvVar11 = &pDVar6[(int)uVar12].quat;
+        pos = pos + 1;
+        inout = &pDVar6[(int)uVar11].quat;
         pDVar2 = pDVar6 + ((ulonglong)*puVar1 - 1);
         uVar8 = *(undefined8 *)((longlong)&pDVar2->quat + 8);
         uVar9 = *(undefined8 *)&pDVar2->trans;
         uVar10 = *(undefined8 *)((longlong)&pDVar2->trans + 8);
-        *(undefined8 *)pvVar11 = *(undefined8 *)&pDVar2->quat;
-        *(undefined8 *)(pvVar11->v + 2) = uVar8;
-        *(undefined8 *)(pvVar11 + 1) = uVar9;
-        *(undefined8 *)((longlong)pvVar11 + 0x18) = uVar10;
-        if ((*(uint *)(&param_8->field_0x0 + (longlong)((int)uVar12 >> 5) * 4) &
-            0x80000000U >> ((byte)uVar12 & 0x1f)) != 0) {
-          pvVar11[1].v[0] = local_50.v[0] + pvVar11[1].v[0];
-          *(float *)((longlong)pvVar11 + 0x14) =
-               local_50.v[1] + *(float *)((longlong)pvVar11 + 0x14);
-          *(float *)((longlong)pvVar11 + 0x18) =
-               local_50.v[2] + *(float *)((longlong)pvVar11 + 0x18);
-          LocalQuatMultiplyReverseEquals(&local_40,pvVar11);
-          vVar4 = pvVar11->_s_1;
-          auVar14._0_4_ = vVar4.x * vVar4.x;
-          auVar14._4_4_ = vVar4.y * vVar4.y;
-          auVar14._8_4_ = vVar4.z * vVar4.z;
-          auVar14._12_4_ = vVar4.w * vVar4.w;
-          auVar14 = vhaddps_avx(auVar14,auVar14);
-          auVar14 = vhaddps_avx(auVar14,auVar14);
-          auVar14 = vsqrtps_avx(auVar14);
-          vVar7._s_1 = (vec4_t_s_1)vdivps_avx(vVar4,auVar14);
-          *pvVar11 = vVar7;
-          *(undefined4 *)((longlong)pvVar11 + 0x1c) = 0x40000000;
+        *(undefined8 *)inout = *(undefined8 *)&pDVar2->quat;
+        *(undefined8 *)(inout->v + 2) = uVar8;
+        *(undefined8 *)(inout + 1) = uVar9;
+        *(undefined8 *)((longlong)inout + 0x18) = uVar10;
+        if ((*(uint *)(&calcPartBits->field_0x0 + (longlong)((int)uVar11 >> 5) * 4) &
+            0x80000000U >> ((byte)uVar11 & 0x1f)) != 0) {
+          inout[1].v[0] = local_50.v[0] + inout[1].v[0];
+          *(float *)((longlong)inout + 0x14) = local_50.v[1] + *(float *)((longlong)inout + 0x14);
+          *(float *)((longlong)inout + 0x18) = local_50.v[2] + *(float *)((longlong)inout + 0x18);
+          LocalQuatMultiplyReverseEquals(&local_40,inout);
+          vVar4 = inout->_s_1;
+          auVar13._0_4_ = vVar4.x * vVar4.x;
+          auVar13._4_4_ = vVar4.y * vVar4.y;
+          auVar13._8_4_ = vVar4.z * vVar4.z;
+          auVar13._12_4_ = vVar4.w * vVar4.w;
+          auVar13 = vhaddps_avx(auVar13,auVar13);
+          auVar13 = vhaddps_avx(auVar13,auVar13);
+          auVar13 = vsqrtps_avx(auVar13);
+          vVar7._s_1 = (vec4_t_s_1)vdivps_avx(vVar4,auVar13);
+          *inout = vVar7;
+          *(undefined4 *)((longlong)inout + 0x1c) = 0x40000000;
         }
-        uVar5 = param_7->child;
+        uVar5 = pos->child;
       }
     }
     else {
-      uVar5 = param_7->child;
-      while (uVar12 = uVar5 - 1, uVar12 < uVar13) {
-        puVar1 = &param_7->parent;
-        if ((int)uVar12 < (int)(uint)*puVar1) {
+      uVar5 = pos->child;
+      while (uVar11 = uVar5 - 1, uVar11 < uVar12) {
+        puVar1 = &pos->parent;
+        if ((int)uVar11 < (int)(uint)*puVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0xa7,
                              ASSERT_TYPE_ASSERT,"(parentIndex < boneIndex)","%s");
         }
-        param_7 = param_7 + 1;
+        pos = pos + 1;
         pDVar3 = pDVar6 + ((ulonglong)*puVar1 - 1);
         uVar8 = *(undefined8 *)((longlong)&pDVar3->quat + 8);
         uVar9 = *(undefined8 *)&pDVar3->trans;
         uVar10 = *(undefined8 *)((longlong)&pDVar3->trans + 8);
-        pDVar2 = pDVar6 + (int)uVar12;
+        pDVar2 = pDVar6 + (int)uVar11;
         *(undefined8 *)&pDVar2->quat = *(undefined8 *)&pDVar3->quat;
         *(undefined8 *)((longlong)&pDVar2->quat + 8) = uVar8;
         *(undefined8 *)&pDVar2->trans = uVar9;
         *(undefined8 *)((longlong)&pDVar2->trans + 8) = uVar10;
-        uVar5 = param_7->child;
+        uVar5 = pos->child;
       }
     }
   }
-  return param_7;
+  return pos;
 }
 
 
@@ -330,9 +336,9 @@ DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_s
 bitComplement<bitarray_traits_simd128<bitarray_memory_traits_simd128u>,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
           (DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
            *this,DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                 *param_1,
+                 *bitSet0,
           DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-          *param_2)
+          *bitSet1)
 
 {
   undefined1 auVar1 [16];
@@ -344,17 +350,17 @@ bitComplement<bitarray_traits_simd128<bitarray_memory_traits_simd128u>,bitarray_
   
   auVar3 = ___xmm_ffffffffffffffffffffffffffffffff;
   uVar4 = 0;
-  lVar6 = (longlong)param_1 - (longlong)param_2;
+  lVar6 = (longlong)bitSet0 - (longlong)bitSet1;
   bVar5 = true;
   while( true ) {
-    auVar1 = vlddqu_avx(*(undefined1 (*) [16])(lVar6 + (longlong)param_2));
+    auVar1 = vlddqu_avx(*(undefined1 (*) [16])(lVar6 + (longlong)bitSet1));
     if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                          "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
     }
-    auVar2 = vlddqu_avx(*(undefined1 (*) [16])param_2);
+    auVar2 = vlddqu_avx(*(undefined1 (*) [16])bitSet1);
     auVar1 = vpor_avx(auVar2,auVar1 ^ auVar3);
     if (1 < uVar4) break;
     if ((auVar3 & auVar1) != (undefined1  [16])0x0) {
@@ -362,8 +368,8 @@ bitComplement<bitarray_traits_simd128<bitarray_memory_traits_simd128u>,bitarray_
     }
     uVar4 = uVar4 + 1;
     *(undefined1 (*) [16])this = auVar1;
-    param_2 = (DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-               *)&param_2->field_0x10;
+    bitSet1 = (DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
+               *)&bitSet1->field_0x10;
     this = (DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
             *)&this->field_0x10;
     if (1 < uVar4) {
@@ -396,7 +402,7 @@ bitComplement<bitarray_traits_simd128<bitarray_memory_traits_simd128u>,bitarray_
 
 void __cdecl
 CalcSkelRootBonesNoParentOrDuplicate
-          (XModel *param_1,DSkel *param_2,int param_3,DObjPartBitsAligned *param_4)
+          (XModel *model,DSkel *skel,int minBoneIndex,DObjPartBitsAligned *calcPartBits)
 
 {
   int iVar1;
@@ -413,14 +419,14 @@ CalcSkelRootBonesNoParentOrDuplicate
   int iVar12;
   undefined1 auVar13 [16];
   
-  pDVar3 = param_2->mat;
-  iVar6 = (uint)param_1->numRootBones + param_3;
-  iVar12 = param_3 >> 5;
+  pDVar3 = skel->mat;
+  iVar6 = (uint)model->numRootBones + minBoneIndex;
+  iVar12 = minBoneIndex >> 5;
   iVar7 = iVar6 + iVar12 * -0x20;
   lVar10 = (longlong)(iVar6 + -1 >> 5);
   lVar5 = (longlong)iVar12;
   if (lVar5 <= lVar10) {
-    puVar8 = (uint *)(&param_4->field_0x0 + lVar5 * 4);
+    puVar8 = (uint *)(&calcPartBits->field_0x0 + lVar5 * 4);
     iVar12 = iVar12 << 5;
     lVar5 = (lVar10 - lVar5) + 1;
     do {
@@ -507,9 +513,9 @@ CalcSkelRootBonesNoParentOrDuplicate
 
 void __cdecl
 CalcSkelRootBonesWithParent
-          (XModel *param_1,DSkel *param_2,uint param_3,uint param_4,bool param_5,vec3_t *param_6,
-          vec4_t *param_7,DObjPartBitsAligned *param_8,DObjPartBitsAligned *param_9,
-          DObjPartBitsAligned *param_10)
+          (XModel *model,DSkel *skel,uint minBoneIndex,uint modelParent,bool isCompositeModel,
+          vec3_t *modelAttachOffset,vec4_t *modelAttachQuat,DObjPartBitsAligned *calcPartBits,
+          DObjPartBitsAligned *controlPartBits,DObjPartBitsAligned *worldControlPartBits)
 
 {
   uint uVar1;
@@ -540,17 +546,17 @@ CalcSkelRootBonesWithParent
   uint uVar26;
   uint uVar27;
   uint uVar28;
-  DObjAnimMat *pDVar29;
-  float fVar30;
+  DObjAnimMat *mat;
+  float fVar29;
+  undefined1 auVar30 [16];
   undefined1 auVar31 [16];
-  undefined1 auVar32 [16];
+  float fVar32;
   float fVar33;
-  float fVar34;
-  undefined1 auVar35 [16];
+  undefined1 auVar34 [16];
+  float fVar35;
   float fVar36;
-  float fVar37;
-  undefined1 auVar38 [64];
-  float fVar39;
+  undefined1 auVar37 [64];
+  float fVar38;
   undefined1 auStackY_1c8 [32];
   float local_138;
   float fStack_134;
@@ -562,28 +568,28 @@ CalcSkelRootBonesWithParent
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  iVar22 = param_1->numRootBones + param_3;
-  fVar2 = param_1->scale;
-  auVar38 = ZEXT464((uint)fVar2);
-  uVar26 = param_3 >> 5;
+  iVar22 = model->numRootBones + minBoneIndex;
+  fVar2 = model->scale;
+  auVar37 = ZEXT464((uint)fVar2);
+  uVar26 = minBoneIndex >> 5;
   uVar23 = iVar22 + uVar26 * -0x20;
   uVar27 = iVar22 - 1U >> 5;
-  pDVar12 = param_2->mat;
-  pDVar29 = pDVar12 + param_4;
-  uVar9 = *(undefined8 *)param_6;
-  fVar11 = param_6->v[2];
-  uVar18 = *(undefined8 *)param_7;
-  uVar19 = *(undefined8 *)(param_7->v + 2);
+  pDVar12 = skel->mat;
+  mat = pDVar12 + modelParent;
+  uVar9 = *(undefined8 *)modelAttachOffset;
+  fVar11 = modelAttachOffset->v[2];
+  uVar18 = *(undefined8 *)modelAttachQuat;
+  uVar19 = *(undefined8 *)(modelAttachQuat->v + 2);
   if (uVar26 <= uVar27) {
     do {
-      uVar28 = *(uint *)(&param_8->field_0x0 + (ulonglong)uVar26 * 4);
+      uVar28 = *(uint *)(&calcPartBits->field_0x0 + (ulonglong)uVar26 * 4);
       uVar20 = 0x20;
       if ((int)uVar23 < 0x20) {
         uVar20 = uVar23;
       }
       uVar24 = LZCOUNT(uVar28);
       if (uVar24 < uVar20) {
-        uVar21 = 0x80000000 >> ((byte)param_4 & 0x1f);
+        uVar21 = 0x80000000 >> ((byte)modelParent & 0x1f);
         do {
           uVar1 = uVar26 * 0x20 + uVar24;
           if (0x1f < uVar24) {
@@ -599,8 +605,8 @@ CalcSkelRootBonesWithParent
                                ASSERT_TYPE_ASSERT,"(bits & boneBit)","%s");
           }
           uVar28 = uVar28 & ~uVar24;
-          *(uint *)(&param_8->field_0x0 + (ulonglong)uVar26 * 4) = uVar28;
-          if (uVar1 <= param_4) {
+          *(uint *)(&calcPartBits->field_0x0 + (ulonglong)uVar26 * 4) = uVar28;
+          if (uVar1 <= modelParent) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x116,
                                ASSERT_TYPE_ASSERT,"(modelParent < boneIndex)","%s");
@@ -611,110 +617,110 @@ CalcSkelRootBonesWithParent
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(&(param_2->partBits).anim.field_0x0 + (ulonglong)(uVar1 >> 5) * 4) &
+          if ((*(uint *)(&(skel->partBits).anim.field_0x0 + (ulonglong)(uVar1 >> 5) * 4) &
               0x80000000U >> ((byte)uVar1 & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x117,
                                ASSERT_TYPE_ASSERT,"(skel->partBits.anim.testBit( boneIndex ))","%s")
             ;
           }
-          if (0xff < param_4) {
+          if (0xff < modelParent) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(&(param_2->partBits).skel.field_0x0 + (ulonglong)(param_4 >> 5) * 4) &
+          if ((*(uint *)(&(skel->partBits).skel.field_0x0 + (ulonglong)(modelParent >> 5) * 4) &
               uVar21) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x118,
                                ASSERT_TYPE_ASSERT,"(skel->partBits.skel.testBit( modelParent ))",
                                "%s");
           }
-          if (0xff < param_4) {
+          if (0xff < modelParent) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(&(param_2->partBits).anim.field_0x0 + (ulonglong)(param_4 >> 5) * 4) &
+          if ((*(uint *)(&(skel->partBits).anim.field_0x0 + (ulonglong)(modelParent >> 5) * 4) &
               uVar21) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x119,
                                ASSERT_TYPE_ASSERT,"(skel->partBits.anim.testBit( modelParent ))",
                                "%s");
           }
-          pDVar25 = param_2->mat + uVar1;
-          if ((*(uint *)(&param_10->field_0x0 + (ulonglong)uVar26 * 4) & uVar24) == 0) {
-            if ((*(uint *)(&param_9->field_0x0 + (ulonglong)uVar26 * 4) & uVar24) == 0) {
-              fVar36 = (pDVar25->quat).v[3];
-              fVar3 = (pDVar29->quat).v[0];
-              fVar4 = (pDVar29->quat).v[3];
+          pDVar25 = skel->mat + uVar1;
+          if ((*(uint *)(&worldControlPartBits->field_0x0 + (ulonglong)uVar26 * 4) & uVar24) == 0) {
+            if ((*(uint *)(&controlPartBits->field_0x0 + (ulonglong)uVar26 * 4) & uVar24) == 0) {
+              fVar35 = (pDVar25->quat).v[3];
+              fVar3 = (mat->quat).v[0];
+              fVar4 = (mat->quat).v[3];
               fVar5 = (pDVar25->quat).v[0];
-              fVar30 = (pDVar29->quat).v[1];
+              fVar29 = (mat->quat).v[1];
               fVar6 = (pDVar25->quat).v[2];
-              fVar33 = (pDVar29->quat).v[2];
+              fVar32 = (mat->quat).v[2];
               fVar7 = (pDVar25->quat).v[1];
-              fVar39 = (fVar4 * fVar5 + fVar3 * fVar36 + fVar30 * fVar6) - fVar33 * fVar7;
-              fVar37 = (fVar4 * fVar7 - fVar3 * fVar6) + fVar30 * fVar36 + fVar33 * fVar5;
-              fVar34 = fVar4 * fVar36 - fVar3 * fVar5;
-              fVar36 = ((fVar3 * fVar7 + fVar4 * fVar6) - fVar30 * fVar5) + fVar33 * fVar36;
-              fVar33 = fVar33 * fVar6;
-              fVar30 = fVar30 * fVar7;
+              fVar38 = (fVar4 * fVar5 + fVar3 * fVar35 + fVar29 * fVar6) - fVar32 * fVar7;
+              fVar36 = (fVar4 * fVar7 - fVar3 * fVar6) + fVar29 * fVar35 + fVar32 * fVar5;
+              fVar33 = fVar4 * fVar35 - fVar3 * fVar5;
+              fVar35 = ((fVar3 * fVar7 + fVar4 * fVar6) - fVar29 * fVar5) + fVar32 * fVar35;
+              fVar32 = fVar32 * fVar6;
+              fVar29 = fVar29 * fVar7;
             }
             else {
-              if (-1 < *(int *)&(param_2->partBits).skel) {
+              if (-1 < *(int *)&(skel->partBits).skel) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",
                                    0x125,ASSERT_TYPE_ASSERT,"(skel->partBits.skel.testBit( 0 ))",
                                    "%s");
               }
-              if (-1 < *(int *)&(param_2->partBits).anim) {
+              if (-1 < *(int *)&(skel->partBits).anim) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",
                                    0x126,ASSERT_TYPE_ASSERT,"(skel->partBits.anim.testBit( 0 ))",
                                    "%s");
               }
-              fVar30 = (pDVar29->quat).v[0];
-              fVar33 = (pDVar29->quat).v[3];
-              fVar36 = (pDVar29->quat).v[1];
-              fVar3 = (pDVar29->quat).v[2];
-              fVar37 = (pDVar12->quat).v[3];
+              fVar29 = (mat->quat).v[0];
+              fVar32 = (mat->quat).v[3];
+              fVar35 = (mat->quat).v[1];
+              fVar3 = (mat->quat).v[2];
+              fVar36 = (pDVar12->quat).v[3];
               fVar4 = (pDVar12->quat).v[0];
               fVar5 = (pDVar12->quat).v[1];
-              fVar39 = (pDVar12->quat).v[2];
-              fVar13 = ((fVar30 * fVar37 - fVar33 * fVar4) - fVar3 * fVar5) + fVar36 * fVar39;
-              fVar15 = ((fVar3 * fVar4 + fVar36 * fVar37) - fVar33 * fVar5) - fVar30 * fVar39;
-              fVar34 = (pDVar25->quat).v[1];
-              fVar16 = ((fVar3 * fVar37 - fVar36 * fVar4) + fVar30 * fVar5) - fVar33 * fVar39;
+              fVar38 = (pDVar12->quat).v[2];
+              fVar13 = ((fVar29 * fVar36 - fVar32 * fVar4) - fVar3 * fVar5) + fVar35 * fVar38;
+              fVar15 = ((fVar3 * fVar4 + fVar35 * fVar36) - fVar32 * fVar5) - fVar29 * fVar38;
+              fVar33 = (pDVar25->quat).v[1];
+              fVar16 = ((fVar3 * fVar36 - fVar35 * fVar4) + fVar29 * fVar5) - fVar32 * fVar38;
               fVar6 = (pDVar25->quat).v[2];
               fVar7 = (pDVar25->quat).v[3];
               fVar8 = (pDVar25->quat).v[0];
-              fVar30 = fVar30 * fVar4 + fVar33 * fVar37 + fVar36 * fVar5 + fVar3 * fVar39;
-              fVar17 = (fVar8 * fVar30 + fVar7 * fVar13 + fVar34 * fVar16) - fVar6 * fVar15;
-              fVar4 = (fVar7 * fVar15 - fVar8 * fVar16) + fVar34 * fVar30 + fVar6 * fVar13;
-              fVar5 = ((fVar7 * fVar16 + fVar8 * fVar15) - fVar34 * fVar13) + fVar6 * fVar30;
+              fVar29 = fVar29 * fVar4 + fVar32 * fVar36 + fVar35 * fVar5 + fVar3 * fVar38;
+              fVar17 = (fVar8 * fVar29 + fVar7 * fVar13 + fVar33 * fVar16) - fVar6 * fVar15;
+              fVar4 = (fVar7 * fVar15 - fVar8 * fVar16) + fVar33 * fVar29 + fVar6 * fVar13;
+              fVar5 = ((fVar7 * fVar16 + fVar8 * fVar15) - fVar33 * fVar13) + fVar6 * fVar29;
               (pDVar25->quat).v[2] = fVar5;
               (pDVar25->quat).v[1] = fVar4;
               (pDVar25->quat).v[0] = fVar17;
-              fVar6 = ((fVar7 * fVar30 - fVar8 * fVar13) - fVar34 * fVar15) - fVar6 * fVar16;
+              fVar6 = ((fVar7 * fVar29 - fVar8 * fVar13) - fVar33 * fVar15) - fVar6 * fVar16;
               (pDVar25->quat).v[3] = fVar6;
-              fVar36 = (pDVar12->quat).v[3];
+              fVar35 = (pDVar12->quat).v[3];
               fVar3 = (pDVar12->quat).v[0];
-              fVar30 = (pDVar12->quat).v[1];
-              fVar33 = (pDVar12->quat).v[2];
-              fVar39 = (fVar6 * fVar3 + fVar36 * fVar17 + fVar30 * fVar5) - fVar33 * fVar4;
-              fVar37 = (fVar36 * fVar4 - fVar3 * fVar5) + fVar6 * fVar30 + fVar33 * fVar17;
-              fVar34 = fVar6 * fVar36 - fVar3 * fVar17;
-              fVar36 = ((fVar3 * fVar4 + fVar36 * fVar5) - fVar30 * fVar17) + fVar6 * fVar33;
-              fVar33 = fVar33 * fVar5;
-              fVar30 = fVar30 * fVar4;
+              fVar29 = (pDVar12->quat).v[1];
+              fVar32 = (pDVar12->quat).v[2];
+              fVar38 = (fVar6 * fVar3 + fVar35 * fVar17 + fVar29 * fVar5) - fVar32 * fVar4;
+              fVar36 = (fVar35 * fVar4 - fVar3 * fVar5) + fVar6 * fVar29 + fVar32 * fVar17;
+              fVar33 = fVar6 * fVar35 - fVar3 * fVar17;
+              fVar35 = ((fVar3 * fVar4 + fVar35 * fVar5) - fVar29 * fVar17) + fVar6 * fVar32;
+              fVar32 = fVar32 * fVar5;
+              fVar29 = fVar29 * fVar4;
             }
-            (pDVar25->quat).v[1] = fVar37;
-            auVar38 = ZEXT464((uint)fVar2);
-            (pDVar25->quat).v[2] = fVar36;
-            (pDVar25->quat).v[0] = fVar39;
-            (pDVar25->quat).v[3] = (fVar34 - fVar30) - fVar33;
+            (pDVar25->quat).v[1] = fVar36;
+            auVar37 = ZEXT464((uint)fVar2);
+            (pDVar25->quat).v[2] = fVar35;
+            (pDVar25->quat).v[0] = fVar38;
+            (pDVar25->quat).v[3] = (fVar33 - fVar29) - fVar32;
           }
           if ((((((uint)(pDVar25->quat).v[0] & 0x7f800000) == 0x7f800000) ||
                (((uint)(pDVar25->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
@@ -736,20 +742,20 @@ CalcSkelRootBonesWithParent
                                ,"%s");
           }
           vVar10 = (pDVar25->quat)._s_1;
-          auVar31._0_4_ = vVar10.x * vVar10.x;
-          auVar31._4_4_ = vVar10.y * vVar10.y;
-          auVar31._8_4_ = vVar10.z * vVar10.z;
-          auVar31._12_4_ = vVar10.w * vVar10.w;
-          auVar31 = vhaddps_avx(auVar31,auVar31);
-          auVar31 = vhaddps_avx(auVar31,auVar31);
-          auVar31 = vsqrtps_avx(auVar31);
-          vVar14._s_1 = (vec4_t_s_1)vdivps_avx(vVar10,auVar31);
+          auVar30._0_4_ = vVar10.x * vVar10.x;
+          auVar30._4_4_ = vVar10.y * vVar10.y;
+          auVar30._8_4_ = vVar10.z * vVar10.z;
+          auVar30._12_4_ = vVar10.w * vVar10.w;
+          auVar30 = vhaddps_avx(auVar30,auVar30);
+          auVar30 = vhaddps_avx(auVar30,auVar30);
+          auVar30 = vsqrtps_avx(auVar30);
+          vVar14._s_1 = (vec4_t_s_1)vdivps_avx(vVar10,auVar30);
           pDVar25->quat = vVar14;
           pDVar25->transWeight = 2.0;
-          auVar31 = vpcmpeqd_avx(ZEXT416(param_1->noScalePartBits[uVar26] & uVar24),ZEXT416(0));
-          auVar31 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar38._0_16_,auVar31);
-          fVar30 = auVar31._0_4_;
-          if (param_5) {
+          auVar30 = vpcmpeqd_avx(ZEXT416(model->noScalePartBits[uVar26] & uVar24),ZEXT416(0));
+          auVar30 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar37._0_16_,auVar30);
+          fVar29 = auVar30._0_4_;
+          if (isCompositeModel) {
             local_138 = (float)uVar18;
             if (((((uint)local_138 & 0x7f800000) == 0x7f800000) ||
                 (fStack_134 = (float)((ulonglong)uVar18 >> 0x20),
@@ -764,80 +770,80 @@ CalcSkelRootBonesWithParent
                                  ,"%s");
             }
             local_128 = (float)uVar9;
-            fVar33 = (local_128 + (pDVar25->trans).v[0]) * fVar30;
+            fVar32 = (local_128 + (pDVar25->trans).v[0]) * fVar29;
             fStack_124 = (float)((ulonglong)uVar9 >> 0x20);
-            fVar36 = (fStack_124 + (pDVar25->trans).v[1]) * fVar30;
-            fVar30 = (fVar11 + (pDVar25->trans).v[2]) * fVar30;
-            if ((((((uint)(pDVar29->quat).v[0] & 0x7f800000) == 0x7f800000) ||
-                 (((uint)(pDVar29->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
-                (((uint)(pDVar29->quat).v[2] & 0x7f800000) == 0x7f800000)) ||
-               (((uint)(pDVar29->quat).v[3] & 0x7f800000) == 0x7f800000)) {
+            fVar35 = (fStack_124 + (pDVar25->trans).v[1]) * fVar29;
+            fVar29 = (fVar11 + (pDVar25->trans).v[2]) * fVar29;
+            if ((((((uint)(mat->quat).v[0] & 0x7f800000) == 0x7f800000) ||
+                 (((uint)(mat->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
+                (((uint)(mat->quat).v[2] & 0x7f800000) == 0x7f800000)) ||
+               (((uint)(mat->quat).v[3] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x49a
                                  ,ASSERT_TYPE_SANITY,
                                  "( !IS_NAN( ( mat->quat )[0] ) && !IS_NAN( ( mat->quat )[1] ) && !IS_NAN( ( mat->quat )[2] ) && !IS_NAN( ( mat->quat )[3] ) )"
                                  ,"%s");
             }
-            if (((uint)pDVar29->transWeight & 0x7f800000) == 0x7f800000) {
+            if (((uint)mat->transWeight & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x49b
                                  ,ASSERT_TYPE_SANITY,"( !IS_NAN( mat->transWeight ) )","%s");
             }
-            fVar3 = (pDVar29->quat).v[2];
-            fVar37 = pDVar29->transWeight;
-            fVar39 = fVar37 * (pDVar29->quat).v[0];
-            fVar34 = fVar39 * (pDVar29->quat).v[0];
-            fVar4 = (pDVar29->quat).v[1];
-            fVar6 = fVar4 * fVar37;
-            fVar5 = (pDVar29->quat).v[3];
-            fVar7 = fVar3 * fVar37 * fVar5;
-            fVar37 = fVar3 * fVar37 * fVar3;
+            fVar3 = (mat->quat).v[2];
+            fVar36 = mat->transWeight;
+            fVar38 = fVar36 * (mat->quat).v[0];
+            fVar33 = fVar38 * (mat->quat).v[0];
+            fVar4 = (mat->quat).v[1];
+            fVar6 = fVar4 * fVar36;
+            fVar5 = (mat->quat).v[3];
+            fVar7 = fVar3 * fVar36 * fVar5;
+            fVar36 = fVar3 * fVar36 * fVar3;
             (pDVar25->trans).v[0] =
-                 (fVar4 * fVar39 - fVar7) * fVar36 + (1.0 - (fVar37 + fVar6 * fVar4)) * fVar33 +
-                 (fVar5 * fVar6 + fVar3 * fVar39) * fVar30 + (pDVar29->trans).v[0];
+                 (fVar4 * fVar38 - fVar7) * fVar35 + (1.0 - (fVar36 + fVar6 * fVar4)) * fVar32 +
+                 (fVar5 * fVar6 + fVar3 * fVar38) * fVar29 + (mat->trans).v[0];
             (pDVar25->trans).v[1] =
-                 (1.0 - (fVar37 + fVar34)) * fVar36 + (fVar7 + fVar4 * fVar39) * fVar33 +
-                 (fVar6 * fVar3 - fVar5 * fVar39) * fVar30 + (pDVar29->trans).v[1];
+                 (1.0 - (fVar36 + fVar33)) * fVar35 + (fVar7 + fVar4 * fVar38) * fVar32 +
+                 (fVar6 * fVar3 - fVar5 * fVar38) * fVar29 + (mat->trans).v[1];
             (pDVar25->trans).v[2] =
-                 (fVar6 * fVar3 + fVar5 * fVar39) * fVar36 +
-                 fVar33 * (fVar3 * fVar39 - fVar5 * fVar6) +
-                 (1.0 - (fVar6 * fVar4 + fVar34)) * fVar30 + (pDVar29->trans).v[2];
-            fVar30 = (pDVar25->quat).v[3];
-            fVar33 = (pDVar25->quat).v[0];
-            fVar36 = (pDVar25->quat).v[1];
+                 (fVar6 * fVar3 + fVar5 * fVar38) * fVar35 +
+                 fVar32 * (fVar3 * fVar38 - fVar5 * fVar6) +
+                 (1.0 - (fVar6 * fVar4 + fVar33)) * fVar29 + (mat->trans).v[2];
+            fVar29 = (pDVar25->quat).v[3];
+            fVar32 = (pDVar25->quat).v[0];
+            fVar35 = (pDVar25->quat).v[1];
             fVar3 = (pDVar25->quat).v[2];
-            auVar31 = ZEXT416((uint)(((fVar30 * fStack_12c - fVar33 * local_138) -
-                                     fVar36 * fStack_134) - fVar3 * fStack_130));
-            auVar31 = vshufps_avx(auVar31,auVar31,0);
-            auVar35._4_12_ = auVar31._4_12_;
-            auVar35._0_4_ =
-                 (fVar33 * fStack_12c + fVar30 * local_138 + fVar36 * fStack_130) -
+            auVar30 = ZEXT416((uint)(((fVar29 * fStack_12c - fVar32 * local_138) -
+                                     fVar35 * fStack_134) - fVar3 * fStack_130));
+            auVar30 = vshufps_avx(auVar30,auVar30,0);
+            auVar34._4_12_ = auVar30._4_12_;
+            auVar34._0_4_ =
+                 (fVar32 * fStack_12c + fVar29 * local_138 + fVar35 * fStack_130) -
                  fVar3 * fStack_134;
-            auVar31 = vinsertps_avx(auVar35,ZEXT416((uint)((fVar30 * fStack_134 -
-                                                           fVar33 * fStack_130) +
-                                                           fVar36 * fStack_12c + fVar3 * local_138))
+            auVar30 = vinsertps_avx(auVar34,ZEXT416((uint)((fVar29 * fStack_134 -
+                                                           fVar32 * fStack_130) +
+                                                           fVar35 * fStack_12c + fVar3 * local_138))
                                     ,0x10);
-            auVar38 = ZEXT464((uint)fVar2);
-            auVar35 = vinsertps_avx(auVar31,ZEXT416((uint)(((fVar33 * fStack_134 +
-                                                            fVar30 * fStack_130) -
-                                                           fVar36 * local_138) + fVar3 * fStack_12c)
+            auVar37 = ZEXT464((uint)fVar2);
+            auVar34 = vinsertps_avx(auVar30,ZEXT416((uint)(((fVar32 * fStack_134 +
+                                                            fVar29 * fStack_130) -
+                                                           fVar35 * local_138) + fVar3 * fStack_12c)
                                                    ),0x20);
-            auVar32._0_4_ = auVar35._0_4_ * auVar35._0_4_;
-            auVar32._4_4_ = auVar35._4_4_ * auVar35._4_4_;
-            auVar32._8_4_ = auVar35._8_4_ * auVar35._8_4_;
-            auVar32._12_4_ = auVar35._12_4_ * auVar35._12_4_;
-            auVar31 = vhaddps_avx(auVar32,auVar32);
-            auVar31 = vhaddps_avx(auVar31,auVar31);
-            auVar31 = vsqrtps_avx(auVar31);
-            vVar14 = (vec4_t)vdivps_avx(auVar35,auVar31);
+            auVar31._0_4_ = auVar34._0_4_ * auVar34._0_4_;
+            auVar31._4_4_ = auVar34._4_4_ * auVar34._4_4_;
+            auVar31._8_4_ = auVar34._8_4_ * auVar34._8_4_;
+            auVar31._12_4_ = auVar34._12_4_ * auVar34._12_4_;
+            auVar30 = vhaddps_avx(auVar31,auVar31);
+            auVar30 = vhaddps_avx(auVar30,auVar30);
+            auVar30 = vsqrtps_avx(auVar30);
+            vVar14 = (vec4_t)vdivps_avx(auVar34,auVar30);
             pDVar25->quat = vVar14;
             pDVar25->transWeight = 2.0;
           }
           else {
-            local_118[0]._0_4_ = fVar30 * (pDVar25->trans).v[0];
-            local_118[0]._4_4_ = fVar30 * (pDVar25->trans).v[1];
-            local_118[0]._8_4_ = fVar30 * (pDVar25->trans).v[2];
-            LocalMatrixTransformVectorQuatTrans(local_118,pDVar29,&pDVar25->trans);
+            local_118[0]._0_4_ = fVar29 * (pDVar25->trans).v[0];
+            local_118[0]._4_4_ = fVar29 * (pDVar25->trans).v[1];
+            local_118[0]._8_4_ = fVar29 * (pDVar25->trans).v[2];
+            LocalMatrixTransformVectorQuatTrans(local_118,mat,&pDVar25->trans);
           }
           if (((((uint)(pDVar25->trans).v[0] & 0x7f800000) == 0x7f800000) ||
               (((uint)(pDVar25->trans).v[1] & 0x7f800000) == 0x7f800000)) ||
@@ -879,8 +885,8 @@ CalcSkelRootBonesWithParent
 
 void __cdecl
 CalcSkelNonRootBones
-          (XModel *param_1,DSkel *param_2,int param_3,DObjPartBitsAligned *param_4,
-          DObjPartBitsAligned *param_5,DObjPartBitsAligned *param_6)
+          (XModel *model,DSkel *skel,int minBoneIndex,DObjPartBitsAligned *calcPartBits,
+          DObjPartBitsAligned *controlPartBits,DObjPartBitsAligned *worldControlPartBits)
 
 {
   float fVar1;
@@ -920,16 +926,16 @@ CalcSkelNonRootBones
   undefined1 auVar35 [16];
   float fVar36;
   
-  pDVar12 = param_2->mat;
-  iVar23 = ((uint)param_1->numBones - (uint)param_1->numRootBones) + param_3;
-  fVar1 = param_1->scale;
-  iVar31 = param_3 >> 5;
+  pDVar12 = skel->mat;
+  iVar23 = ((uint)model->numBones - (uint)model->numRootBones) + minBoneIndex;
+  fVar1 = model->scale;
+  iVar31 = minBoneIndex >> 5;
   iVar24 = iVar23 + iVar31 * -0x20;
   lVar32 = (longlong)(iVar23 + -1 >> 5);
   lVar22 = (longlong)iVar31;
   if (lVar22 <= lVar32) {
     lVar32 = (lVar32 - lVar22) + 1;
-    puVar28 = (uint *)(&param_4->field_0x0 + lVar22 * 4);
+    puVar28 = (uint *)(&calcPartBits->field_0x0 + lVar22 * 4);
     do {
       uVar33 = *puVar28;
       iVar23 = 0x20;
@@ -952,12 +958,12 @@ CalcSkelNonRootBones
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x17d,
                                ASSERT_TYPE_ASSERT,"(bits & boneBit)","%s");
           }
-          bVar10 = param_1->numBones;
+          bVar10 = model->numBones;
           uVar33 = uVar33 & ~uVar25;
-          bVar11 = param_1->numRootBones;
+          bVar11 = model->numRootBones;
           pDVar26 = pDVar12 + (int)uVar30;
           *puVar28 = uVar33;
-          uVar34 = uVar30 - param_3;
+          uVar34 = uVar30 - minBoneIndex;
           if ((uint)bVar10 - (uint)bVar11 <= uVar34) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x184,
@@ -967,21 +973,21 @@ CalcSkelNonRootBones
                                "boneOffset doesn\'t index model->numBones - model->numRootBones\n\t%i not in [0, %i)"
                               );
           }
-          pDVar29 = pDVar26 + -(ulonglong)param_1->parentList[(int)uVar34];
+          pDVar29 = pDVar26 + -(ulonglong)model->parentList[(int)uVar34];
           if (0xff < uVar30) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(&(param_2->partBits).anim.field_0x0 + (ulonglong)(uVar30 >> 5) * 4) &
+          if ((*(uint *)(&(skel->partBits).anim.field_0x0 + (ulonglong)(uVar30 >> 5) * 4) &
               0x80000000U >> ((byte)uVar30 & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x18a,
                                ASSERT_TYPE_ASSERT,"(skel->partBits.anim.testBit( boneIndex ))","%s")
             ;
           }
-          uVar30 = uVar30 - param_1->parentList[(int)uVar34];
+          uVar30 = uVar30 - model->parentList[(int)uVar34];
           if (0xff < uVar30) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -989,8 +995,8 @@ CalcSkelNonRootBones
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
           uVar27 = 0x80000000 >> ((byte)uVar30 & 0x1f);
-          if ((*(uint *)(&(param_2->partBits).skel.field_0x0 + (ulonglong)(uVar30 >> 5) * 4) &
-              uVar27) == 0) {
+          if ((*(uint *)(&(skel->partBits).skel.field_0x0 + (ulonglong)(uVar30 >> 5) * 4) & uVar27)
+              == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x18b,
                                ASSERT_TYPE_ASSERT,
@@ -1002,17 +1008,17 @@ CalcSkelNonRootBones
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(&(param_2->partBits).anim.field_0x0 + (ulonglong)(uVar30 >> 5) * 4) &
-              uVar27) == 0) {
+          if ((*(uint *)(&(skel->partBits).anim.field_0x0 + (ulonglong)(uVar30 >> 5) * 4) & uVar27)
+              == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x18c,
                                ASSERT_TYPE_ASSERT,
                                "(skel->partBits.anim.testBit( boneIndex - parentOffset ))","%s");
           }
-          if ((*(uint *)((longlong)puVar28 + ((longlong)param_6 - (longlong)param_4)) & uVar25) == 0
-             ) {
-            if ((*(uint *)((longlong)puVar28 + ((longlong)param_5 - (longlong)param_4)) & uVar25) ==
-                0) {
+          if ((*(uint *)((longlong)puVar28 +
+                        ((longlong)worldControlPartBits - (longlong)calcPartBits)) & uVar25) == 0) {
+            if ((*(uint *)((longlong)puVar28 + ((longlong)controlPartBits - (longlong)calcPartBits))
+                & uVar25) == 0) {
               fVar2 = (pDVar29->quat).v[0];
               fVar3 = (pDVar29->quat).v[3];
               fVar36 = (pDVar29->quat).v[1];
@@ -1031,13 +1037,13 @@ CalcSkelNonRootBones
                    ((fVar2 * fVar8 + fVar3 * fVar7) - fVar36 * fVar6) + fVar4 * fVar5;
             }
             else {
-              if (-1 < *(int *)&(param_2->partBits).skel) {
+              if (-1 < *(int *)&(skel->partBits).skel) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",
                                    0x196,ASSERT_TYPE_ASSERT,"(skel->partBits.skel.testBit( 0 ))",
                                    "%s");
               }
-              if (-1 < *(int *)&(param_2->partBits).anim) {
+              if (-1 < *(int *)&(skel->partBits).anim) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",
                                    0x197,ASSERT_TYPE_ASSERT,"(skel->partBits.anim.testBit( 0 ))",
@@ -1112,7 +1118,7 @@ CalcSkelNonRootBones
           vVar15._s_1 = (vec4_t_s_1)vdivps_avx(vVar9,auVar35);
           pDVar26->quat = vVar15;
           pDVar26->transWeight = 2.0;
-          pfVar13 = param_1->trans;
+          pfVar13 = model->trans;
           if (((((uint)pfVar13[lVar22] & 0x7f800000) == 0x7f800000) ||
               (((uint)pfVar13[lVar22 + 1] & 0x7f800000) == 0x7f800000)) ||
              (((uint)pfVar13[lVar22 + 2] & 0x7f800000) == 0x7f800000)) {
@@ -1122,8 +1128,8 @@ CalcSkelNonRootBones
                                "( !IS_NAN( ( trans )[0] ) && !IS_NAN( ( trans )[1] ) && !IS_NAN( ( trans )[2] ) )"
                                ,"%s");
           }
-          auVar35 = vpcmpeqd_avx(ZEXT416(*(uint *)((longlong)param_1 + (0x58 - (longlong)param_4) +
-                                                  (longlong)puVar28) & uVar25),ZEXT416(0));
+          auVar35 = vpcmpeqd_avx(ZEXT416(*(uint *)((longlong)model + (0x58 - (longlong)calcPartBits)
+                                                  + (longlong)puVar28) & uVar25),ZEXT416(0));
           auVar35 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),ZEXT416((uint)fVar1),auVar35);
           fVar36 = auVar35._0_4_;
           fVar2 = fVar36 * (pDVar26->trans).v[0] + pfVar13[lVar22];
@@ -1207,7 +1213,8 @@ CalcSkelNonRootBones
 
 void __cdecl
 CalcSkelClientBonesNoDuplicates
-          (int param_1,int param_2,DObjAnimMat *param_3,XModel *param_4,int param_5,int param_6)
+          (int startBoneIndex,int endBoneIndex,DObjAnimMat *mats,XModel *model,
+          int firstModelClientBoneIndex,int clientToModelOffset)
 
 {
   float fVar1;
@@ -1245,19 +1252,19 @@ CalcSkelClientBonesNoDuplicates
   undefined1 local_f8 [16];
   
   auVar9 = ___xmm_40000000400000004000000040000000;
-  lVar18 = (longlong)param_1;
-  if (param_1 < param_2) {
-    puVar7 = param_4->parentList;
-    bVar4 = param_4->numBones;
-    bVar5 = param_4->numRootBones;
-    fVar1 = param_4->scale;
-    if (lVar18 < param_2) {
-      lVar14 = ((ulonglong)bVar4 - (ulonglong)bVar5) - (longlong)param_5;
-      uVar17 = ((param_1 - (uint)bVar5) - param_5) + (uint)bVar4;
-      pvVar15 = &param_3[lVar18].trans;
-      pfVar16 = param_4->trans + (lVar18 + lVar14) * 3 + 2;
+  lVar18 = (longlong)startBoneIndex;
+  if (startBoneIndex < endBoneIndex) {
+    puVar7 = model->parentList;
+    bVar4 = model->numBones;
+    bVar5 = model->numRootBones;
+    fVar1 = model->scale;
+    if (lVar18 < endBoneIndex) {
+      lVar14 = ((ulonglong)bVar4 - (ulonglong)bVar5) - (longlong)firstModelClientBoneIndex;
+      uVar17 = ((startBoneIndex - (uint)bVar5) - firstModelClientBoneIndex) + (uint)bVar4;
+      pvVar15 = &mats[lVar18].trans;
+      pfVar16 = model->trans + (lVar18 + lVar14) * 3 + 2;
       do {
-        if (((uint)param_4->numBones + (uint)param_4->numClientBones) - (uint)bVar5 <= uVar17) {
+        if (((uint)model->numBones + (uint)model->numClientBones) - (uint)bVar5 <= uVar17) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x1ce,
                              ASSERT_TYPE_ASSERT,
@@ -1270,7 +1277,7 @@ CalcSkelClientBonesNoDuplicates
         bVar6 = puVar7[lVar18 + lVar14];
         uVar10 = ((uint)bVar5 - (uint)bVar4) + uVar17;
         auVar23 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar2,0xd2);
-        uVar12 = param_6 + (uint)bVar6;
+        uVar12 = clientToModelOffset + (uint)bVar6;
         if (bVar6 == uVar10 || (int)(uint)bVar6 < (int)uVar10) {
           uVar12 = (uint)bVar6;
         }
@@ -1424,7 +1431,7 @@ CalcSkelClientBonesNoDuplicates
         lVar18 = lVar18 + 1;
         pfVar16 = pfVar16 + 3;
         pvVar15 = (vec3_t *)((longlong)pvVar15 + 0x20);
-      } while (lVar18 < param_2);
+      } while (lVar18 < endBoneIndex);
     }
   }
   return;
@@ -1449,58 +1456,63 @@ CalcSkelClientBonesNoDuplicates
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 DObjDuplicatePair * __cdecl
-CalcSkelClientBones(XModel *param_1,DSkel *param_2,int param_3,int param_4,
-                   DObjPartBitsAligned *param_5,DObjDuplicatePair *param_6)
+CalcSkelClientBones(XModel *model,DSkel *skel,int modelFirstBoneIndex,int modelFirstClientBoneIndex,
+                   DObjPartBitsAligned *calcPartBits,DObjDuplicatePair *duplicatePair)
 
 {
-  int iVar1;
-  ushort *puVar2;
-  int iVar3;
-  DObjAnimMat *pDVar4;
-  DObjAnimMat *pDVar5;
-  ushort uVar6;
-  DObjAnimMat *pDVar7;
-  undefined8 uVar8;
-  undefined8 uVar9;
-  undefined8 uVar10;
-  uint uVar11;
-  int iVar12;
-  uint uVar13;
+  int startBoneIndex;
+  ushort *puVar1;
+  int endBoneIndex;
+  DObjAnimMat *pDVar2;
+  DObjAnimMat *pDVar3;
+  ushort uVar4;
+  DObjAnimMat *mats;
+  undefined8 uVar5;
+  undefined8 uVar6;
+  undefined8 uVar7;
+  uint endBoneIndex_00;
+  int clientToModelOffset;
+  uint uVar8;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x8f,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  iVar12 = (param_4 - (uint)param_1->numBones) - param_3;
-  if (-1 < iVar12) {
-    if (iVar12 <= param_4) {
-      iVar3 = (uint)param_1->numClientBones + param_4;
-      pDVar7 = param_2->mat;
-      uVar13 = *(uint *)&param_5->field_0x1c >> 1;
-      iVar1 = param_4;
-      while ((((iVar1 < iVar3 && (uVar6 = param_6->child, uVar6 != 0)) && ((short)uVar6 < 0)) &&
-             (uVar11 = uVar6 - 1 & 0x7fff, (int)uVar11 < iVar3))) {
-        if ((iVar1 < (int)uVar11) && ((uVar13 & 1) != 0)) {
-          CalcSkelClientBonesNoDuplicates(iVar1,uVar11,pDVar7,param_1,param_4,iVar12);
+  clientToModelOffset = (modelFirstClientBoneIndex - (uint)model->numBones) - modelFirstBoneIndex;
+  if (-1 < clientToModelOffset) {
+    if (clientToModelOffset <= modelFirstClientBoneIndex) {
+      endBoneIndex = (uint)model->numClientBones + modelFirstClientBoneIndex;
+      mats = skel->mat;
+      uVar8 = *(uint *)&calcPartBits->field_0x1c >> 1;
+      startBoneIndex = modelFirstClientBoneIndex;
+      while ((((startBoneIndex < endBoneIndex && (uVar4 = duplicatePair->child, uVar4 != 0)) &&
+              ((short)uVar4 < 0)) &&
+             (endBoneIndex_00 = uVar4 - 1 & 0x7fff, (int)endBoneIndex_00 < endBoneIndex))) {
+        if ((startBoneIndex < (int)endBoneIndex_00) && ((uVar8 & 1) != 0)) {
+          CalcSkelClientBonesNoDuplicates
+                    (startBoneIndex,endBoneIndex_00,mats,model,modelFirstClientBoneIndex,
+                     clientToModelOffset);
         }
-        puVar2 = &param_6->parent;
-        param_6 = param_6 + 1;
-        pDVar4 = pDVar7 + (*puVar2 - 1 & 0x7fff);
-        uVar8 = *(undefined8 *)((longlong)&pDVar4->quat + 8);
-        uVar9 = *(undefined8 *)&pDVar4->trans;
-        uVar10 = *(undefined8 *)((longlong)&pDVar4->trans + 8);
-        iVar1 = uVar11 + 1;
-        pDVar5 = pDVar7 + uVar11;
-        *(undefined8 *)&pDVar5->quat = *(undefined8 *)&pDVar4->quat;
-        *(undefined8 *)((longlong)&pDVar5->quat + 8) = uVar8;
-        *(undefined8 *)&pDVar5->trans = uVar9;
-        *(undefined8 *)((longlong)&pDVar5->trans + 8) = uVar10;
+        puVar1 = &duplicatePair->parent;
+        duplicatePair = duplicatePair + 1;
+        pDVar2 = mats + (*puVar1 - 1 & 0x7fff);
+        uVar5 = *(undefined8 *)((longlong)&pDVar2->quat + 8);
+        uVar6 = *(undefined8 *)&pDVar2->trans;
+        uVar7 = *(undefined8 *)((longlong)&pDVar2->trans + 8);
+        startBoneIndex = endBoneIndex_00 + 1;
+        pDVar3 = mats + endBoneIndex_00;
+        *(undefined8 *)&pDVar3->quat = *(undefined8 *)&pDVar2->quat;
+        *(undefined8 *)((longlong)&pDVar3->quat + 8) = uVar5;
+        *(undefined8 *)&pDVar3->trans = uVar6;
+        *(undefined8 *)((longlong)&pDVar3->trans + 8) = uVar7;
       }
-      if ((uVar13 & 1) != 0) {
-        CalcSkelClientBonesNoDuplicates(iVar1,iVar3,pDVar7,param_1,param_4,iVar12);
+      if ((uVar8 & 1) != 0) {
+        CalcSkelClientBonesNoDuplicates
+                  (startBoneIndex,endBoneIndex,mats,model,modelFirstClientBoneIndex,
+                   clientToModelOffset);
       }
-      return param_6;
+      return duplicatePair;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x228,
@@ -1533,7 +1545,7 @@ CalcSkelClientBones(XModel *param_1,DSkel *param_2,int param_3,int param_4,
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl DObjCalcAnimUseStack(DObj *param_1,DObjPartBits *param_2,XAnimIKCalcInfo *param_3)
+void __cdecl DObjCalcAnimUseStack(DObj *obj,DObjPartBits *partBits,XAnimIKCalcInfo *ikCalcInfo)
 
 {
   undefined1 auStack_cf28 [32];
@@ -1543,8 +1555,8 @@ void __cdecl DObjCalcAnimUseStack(DObj *param_1,DObjPartBits *param_2,XAnimIKCal
   
   uStack_8 = 0x1418c93da;
   local_18 = __security_cookie ^ (ulonglong)auStack_cf28;
-  local_cf08.ikCalcInfo = param_3;
-  DObjCalcAnim(param_1,param_2,&local_cf08);
+  local_cf08.ikCalcInfo = ikCalcInfo;
+  DObjCalcAnim(obj,partBits,&local_cf08);
   return;
 }
 
@@ -1571,31 +1583,31 @@ void __cdecl DObjCalcAnimUseStack(DObj *param_1,DObjPartBits *param_2,XAnimIKCal
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl DObjCalcSkel(DObj *param_1,DObjPartBits *param_2)
+void __cdecl DObjCalcSkel(DObj *obj,DObjPartBits *partBits)
 
 {
   byte bVar1;
   XAnimTree *pXVar2;
-  XModel *pXVar3;
-  DObjAnimMat *pDVar4;
-  undefined1 auVar5 [16];
+  XModel *model;
+  DObjAnimMat *pDVar3;
+  undefined1 auVar4 [16];
+  bool bVar5;
   bool bVar6;
   bool bVar7;
-  bool bVar8;
-  byte bVar9;
-  int iVar10;
-  DObjDuplicateParts *pDVar11;
-  uint uVar12;
-  longlong lVar13;
+  byte bVar8;
+  int iVar9;
+  DObjDuplicateParts *savedDuplicatePartBits;
+  uint uVar10;
+  longlong lVar11;
+  ulonglong uVar12;
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar13;
+  vec4_t *modelAttachQuat;
   ulonglong uVar14;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *pbVar15;
-  vec4_t *pvVar16;
-  ulonglong uVar17;
-  ulonglong uVar18;
-  DSkel *pDVar19;
-  int iVar20;
-  ulonglong uVar21;
-  uint uVar22;
+  ulonglong uVar15;
+  DSkel *skel;
+  int boneIndex;
+  ulonglong uVar16;
+  uint boneIndex_00;
   undefined1 auStackY_308 [32];
   int local_2b0;
   DObjDuplicatePair *local_2a8;
@@ -1617,235 +1629,234 @@ void __cdecl DObjCalcSkel(DObj *param_1,DObjPartBits *param_2)
   local_58 = __security_cookie ^ (ulonglong)auStackY_308;
   local_298.ikData = (XAnimIKData *)0x0;
   local_298.dObjData = (XAnimIKDObjData *)0x0;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x2b1,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (DObjPartBits *)0x0) {
+  if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x2b2,
                        ASSERT_TYPE_ASSERT,"(partBits)","%s");
   }
-  if (param_1 == (DObj *)0xffffffffffffffc8) {
+  if (obj == (DObj *)0xffffffffffffffc8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x2b5,
                        ASSERT_TYPE_ASSERT,"(skel)","%s");
   }
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x270,
                        ASSERT_TYPE_ASSERT,"(obj != nullptr)","%s");
   }
-  bVar6 = DObjHasClientFlag(param_1);
-  if (((bVar6) && ((param_1->skel).partBits.animCalculated == false)) &&
-     (pXVar2 = param_1->tree, pXVar2 != (XAnimTree *)0x0)) {
+  bVar5 = DObjHasClientFlag(obj);
+  if (((bVar5) && ((obj->skel).partBits.animCalculated == false)) &&
+     (pXVar2 = obj->tree, pXVar2 != (XAnimTree *)0x0)) {
     (pXVar2->lodState).calcLod = (pXVar2->lodState).lod;
   }
-  bVar6 = DObjHasClientOnlyBones(param_1);
-  if (!bVar6) {
-    *(uint *)&param_2->field_0x1c = *(uint *)&param_2->field_0x1c & 0xfffffffd;
+  bVar5 = DObjHasClientOnlyBones(obj);
+  if (!bVar5) {
+    *(uint *)&partBits->field_0x1c = *(uint *)&partBits->field_0x1c & 0xfffffffd;
   }
-  bVar7 = XAnimIKIsPreCacheEnabled();
-  if (bVar7) {
-    bVar7 = XAnimIKGetDObjDataCache(param_1,&local_238,&local_1b8);
+  bVar6 = XAnimIKIsPreCacheEnabled();
+  if (bVar6) {
+    bVar6 = XAnimIKGetDObjDataCache(obj,&local_238,&local_1b8);
   }
   else {
-    bVar7 = XAnimIKExtractDObjData(param_1,&local_1b8);
+    bVar6 = XAnimIKExtractDObjData(obj,&local_1b8);
   }
   local_238.calculatedWeights = false;
   Sys_ProfBeginNamedEvent(0xff8000ff,"XAnimIKPreCalc");
-  if (bVar7 != false) {
-    XAnimIKPreCalc(param_1,&local_238,&local_1b8,param_2);
+  if (bVar6 != false) {
+    XAnimIKPreCalc(obj,&local_238,&local_1b8,partBits);
     local_298.dObjData = &local_1b8;
     local_298.ikData = &local_238;
   }
   Sys_ProfEndNamedEvent();
-  bVar8 = DObjHasProceduralBones(param_1);
-  uVar17 = 0;
-  if ((bVar8) &&
-     (bVar8 = XAnimPublicNodeOfTypeWillBeLodCulled(param_1->tree,scr_const.proc_node), !bVar8)) {
+  bVar7 = DObjHasProceduralBones(obj);
+  uVar14 = 0;
+  if ((bVar7) &&
+     (bVar7 = XAnimPublicNodeOfTypeWillBeLodCulled(obj->tree,scr_const.proc_node), !bVar7)) {
     bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::
     copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
               (&local_218,
                (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-               param_2);
-    XAnimProceduralBonesAddPartBits(param_1,param_2);
+               partBits);
+    XAnimProceduralBonesAddPartBits(obj,partBits);
     bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::
     copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
               (&local_258,
                (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-               param_2);
-    uVar18 = uVar17;
-    uVar14 = uVar17;
+               partBits);
+    uVar15 = uVar14;
+    uVar12 = uVar14;
     do {
-      uVar12 = (uint)uVar18;
-      if (1 < uVar12) {
+      uVar10 = (uint)uVar15;
+      if (1 < uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      auVar5 = vpandn_avx(*(undefined1 (*) [16])(&local_218.field_0x0 + uVar14),
-                          *(undefined1 (*) [16])(&local_258.field_0x0 + uVar14));
-      if (1 < uVar12) {
+      auVar4 = vpandn_avx(*(undefined1 (*) [16])(&local_218.field_0x0 + uVar12),
+                          *(undefined1 (*) [16])(&local_258.field_0x0 + uVar12));
+      if (1 < uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      *(undefined1 (*) [16])(&local_258.field_0x0 + uVar14) = auVar5;
-      uVar14 = uVar14 + 0x10;
-      uVar18 = (ulonglong)(uVar12 + 1);
-    } while (uVar12 + 1 < 2);
-    if (bVar7 != false) {
-      pbVar15 = &local_258;
-      uVar18 = uVar17;
+      *(undefined1 (*) [16])(&local_258.field_0x0 + uVar12) = auVar4;
+      uVar12 = uVar12 + 0x10;
+      uVar15 = (ulonglong)(uVar10 + 1);
+    } while (uVar10 + 1 < 2);
+    if (bVar6 != false) {
+      pbVar13 = &local_258;
+      uVar15 = uVar14;
       do {
-        if (1 < (uint)uVar18) {
+        if (1 < (uint)uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar5 = vlddqu_avx(*(undefined1 (*) [16])(&local_1b8.partBits[4].field_0x0 + uVar18 * 0x10)
+        auVar4 = vlddqu_avx(*(undefined1 (*) [16])(&local_1b8.partBits[4].field_0x0 + uVar15 * 0x10)
                            );
-        auVar5 = vpand_avx(auVar5,*(undefined1 (*) [16])pbVar15);
-        if (auVar5 != (undefined1  [16])0x0) {
+        auVar4 = vpand_avx(auVar4,*(undefined1 (*) [16])pbVar13);
+        if (auVar4 != (undefined1  [16])0x0) {
           Sys_ProfBeginNamedEvent(0xfff000ff,"XAnimIKPreCalc2");
-          XAnimIKPreCalc(param_1,&local_238,&local_1b8,param_2);
+          XAnimIKPreCalc(obj,&local_238,&local_1b8,partBits);
           Sys_ProfEndNamedEvent();
-          XAnimProceduralBonesAddPartBits(param_1,param_2);
+          XAnimProceduralBonesAddPartBits(obj,partBits);
           break;
         }
-        uVar12 = (uint)uVar18 + 1;
-        uVar18 = (ulonglong)uVar12;
-        pbVar15 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
-                  &pbVar15->field_0x10;
-      } while (uVar12 < 2);
+        uVar10 = (uint)uVar15 + 1;
+        uVar15 = (ulonglong)uVar10;
+        pbVar13 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
+                  &pbVar13->field_0x10;
+      } while (uVar10 < 2);
     }
   }
-  pDVar19 = &param_1->skel;
-  bVar7 = DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
+  skel = &obj->skel;
+  bVar6 = DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
           ::
           bitComplement<bitarray_traits_simd128<bitarray_memory_traits_simd128u>,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                     (&local_1f8,
                      (DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                      *)param_2,
+                      *)partBits,
                      (DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                      *)&(param_1->skel).partBits.skel);
-  if (!bVar7) {
-    Profile_Begin((*(uint *)&param_2->field_0x1c >> 1 & 1) + 0x19f);
-    DObjCalcAnimUseStack(param_1,param_2,&local_298);
-    (param_1->skel).partBits.animCalculated = true;
+                      *)&(obj->skel).partBits.skel);
+  if (!bVar6) {
+    Profile_Begin((*(uint *)&partBits->field_0x1c >> 1 & 1) + 0x19f);
+    DObjCalcAnimUseStack(obj,partBits,&local_298);
+    (obj->skel).partBits.animCalculated = true;
     DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>::
     bitComplement<bitarray_traits_simd128<bitarray_memory_traits_simd128u>,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
               (&local_1f8,
                (DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                *)param_2,
+                *)partBits,
                (DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                *)&(param_1->skel).partBits.skel);
-    pDVar11 = DObjGetDuplicateParts(param_1);
+                *)&(obj->skel).partBits.skel);
+    savedDuplicatePartBits = DObjGetDuplicateParts(obj);
     GetControlAndDuplicatePartBits
-              (param_1,param_2,(DObjPartBitsAligned *)&local_1f8,&pDVar11->partBits,
+              (obj,partBits,(DObjPartBitsAligned *)&local_1f8,&savedDuplicatePartBits->partBits,
                (DObjPartBitsAligned *)&local_258,(DObjPartBitsAligned *)&local_218,&local_1d8);
-    uVar18 = (ulonglong)param_1->numModels;
-    local_2b0 = DObjNumBones(param_1);
-    local_2a8 = pDVar11->pairs;
-    local_288 = param_1->models;
-    local_280 = local_288 + uVar18;
-    local_278 = param_1->offsets;
-    local_270 = param_1->quats;
-    if ((((uint)local_258._28_4_ >> 1 & 1) != 0) && (!bVar6)) {
+    uVar15 = (ulonglong)obj->numModels;
+    local_2b0 = DObjNumBones(obj);
+    local_2a8 = savedDuplicatePartBits->pairs;
+    local_288 = obj->models;
+    local_280 = local_288 + uVar15;
+    local_278 = obj->offsets;
+    local_270 = obj->quats;
+    if ((((uint)local_258._28_4_ >> 1 & 1) != 0) && (!bVar5)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x317,
                          ASSERT_TYPE_ASSERT,"(!calcPartBits.testClientBit() || hasClientBones)","%s"
                         );
     }
-    if ((((uint)local_1f8._28_4_ >> 1 & 1) == 0) && (!bVar6)) {
+    if ((((uint)local_1f8._28_4_ >> 1 & 1) == 0) && (!bVar5)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x318,
                          ASSERT_TYPE_ASSERT,"(ignorePartBits.testClientBit() || hasClientBones)",
                          "%s");
     }
-    uVar14 = uVar17;
-    uVar21 = uVar17;
-    if (uVar18 != 0) {
+    uVar12 = uVar14;
+    uVar16 = uVar14;
+    if (uVar15 != 0) {
       do {
-        uVar12 = (uint)uVar14;
-        iVar10 = (int)uVar21;
-        pXVar3 = local_288[uVar17];
-        bVar1 = *(byte *)(uVar17 + (longlong)local_280);
-        local_268 = local_278 + iVar10;
-        pvVar16 = local_270 + iVar10;
-        bVar9 = param_1->flags >> 5;
+        uVar10 = (uint)uVar12;
+        iVar9 = (int)uVar16;
+        model = local_288[uVar14];
+        bVar1 = *(byte *)(uVar14 + (longlong)local_280);
+        local_268 = local_278 + iVar9;
+        modelAttachQuat = local_270 + iVar9;
+        bVar8 = obj->flags >> 5;
         local_2a8 = CalcSkelDuplicateBones
-                              (pXVar3,pDVar19,uVar12,(bool)(bVar9 & 1),local_268,pvVar16,local_2a8,
-                               (DObjPartBitsAligned *)&local_258);
+                              (model,skel,uVar10,(bool)(bVar8 & 1),local_268,modelAttachQuat,
+                               local_2a8,(DObjPartBitsAligned *)&local_258);
         if (bVar1 == 0xff) {
-          CalcSkelRootBonesNoParentOrDuplicate
-                    (pXVar3,pDVar19,uVar12,(DObjPartBitsAligned *)&local_258);
+          CalcSkelRootBonesNoParentOrDuplicate(model,skel,uVar10,(DObjPartBitsAligned *)&local_258);
         }
         else {
           CalcSkelRootBonesWithParent
-                    (pXVar3,pDVar19,uVar12,(uint)bVar1,(bool)(bVar9 & 1),local_268,pvVar16,
+                    (model,skel,uVar10,(uint)bVar1,(bool)(bVar8 & 1),local_268,modelAttachQuat,
                      (DObjPartBitsAligned *)&local_258,(DObjPartBitsAligned *)&local_218,&local_1d8)
           ;
         }
         CalcSkelNonRootBones
-                  (pXVar3,pDVar19,pXVar3->numRootBones + uVar12,(DObjPartBitsAligned *)&local_258,
+                  (model,skel,model->numRootBones + uVar10,(DObjPartBitsAligned *)&local_258,
                    (DObjPartBitsAligned *)&local_218,&local_1d8);
-        if (bVar6) {
-          local_2a8 = CalcSkelClientBones(pXVar3,pDVar19,uVar12,local_2b0,
+        if (bVar5) {
+          local_2a8 = CalcSkelClientBones(model,skel,uVar10,local_2b0,
                                           (DObjPartBitsAligned *)&local_258,local_2a8);
         }
-        uVar17 = uVar17 + 1;
-        local_2b0 = local_2b0 + (uint)pXVar3->numClientBones;
-        uVar14 = (ulonglong)(uVar12 + pXVar3->numBones);
-        uVar21 = (ulonglong)(iVar10 + 1);
-      } while ((longlong)uVar17 < (longlong)uVar18);
+        uVar14 = uVar14 + 1;
+        local_2b0 = local_2b0 + (uint)model->numClientBones;
+        uVar12 = (ulonglong)(uVar10 + model->numBones);
+        uVar16 = (ulonglong)(iVar9 + 1);
+      } while ((longlong)uVar14 < (longlong)uVar15);
     }
-    uVar17 = 0;
+    uVar14 = 0;
     if (local_2a8->child != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x32f,
                          ASSERT_TYPE_ASSERT,"(!pos->child)","%s");
     }
-    uVar12 = DObjNumBones(param_1);
-    uVar21 = (ulonglong)(int)uVar12;
-    uVar18 = uVar21;
-    uVar14 = uVar17;
-    if (0 < (int)uVar12) {
+    uVar10 = DObjNumBones(obj);
+    uVar16 = (ulonglong)(int)uVar10;
+    uVar15 = uVar16;
+    uVar12 = uVar14;
+    if (0 < (int)uVar10) {
       do {
-        uVar22 = (uint)uVar14;
-        if (0xff < uVar22) {
+        boneIndex_00 = (uint)uVar12;
+        if (0xff < boneIndex_00) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((*(uint *)(&(pDVar19->partBits).anim.field_0x0 + (uVar14 >> 5) * 4) &
-            0x80000000U >> ((byte)uVar14 & 0x1f)) != 0) {
-          pDVar4 = (param_1->skel).mat;
-          if (((((*(uint *)((longlong)&pDVar4->quat + uVar17) & 0x7f800000) == 0x7f800000) ||
-               ((*(uint *)((longlong)&pDVar4->quat + uVar17 + 4) & 0x7f800000) == 0x7f800000)) ||
-              ((*(uint *)((longlong)&pDVar4->quat + uVar17 + 8) & 0x7f800000) == 0x7f800000)) ||
-             ((*(uint *)((longlong)&pDVar4->quat + uVar17 + 0xc) & 0x7f800000) == 0x7f800000)) {
-            DObjGetBoneName(param_1,uVar22);
+        if ((*(uint *)(&(skel->partBits).anim.field_0x0 + (uVar12 >> 5) * 4) &
+            0x80000000U >> ((byte)uVar12 & 0x1f)) != 0) {
+          pDVar3 = (obj->skel).mat;
+          if (((((*(uint *)((longlong)&pDVar3->quat + uVar14) & 0x7f800000) == 0x7f800000) ||
+               ((*(uint *)((longlong)&pDVar3->quat + uVar14 + 4) & 0x7f800000) == 0x7f800000)) ||
+              ((*(uint *)((longlong)&pDVar3->quat + uVar14 + 8) & 0x7f800000) == 0x7f800000)) ||
+             ((*(uint *)((longlong)&pDVar3->quat + uVar14 + 0xc) & 0x7f800000) == 0x7f800000)) {
+            DObjGetBoneName(obj,boneIndex_00);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x337,
                                ASSERT_TYPE_ASSERT,
                                "( ( !IS_NAN( ( skel->mat[boneId].quat )[0] ) && !IS_NAN( ( skel->mat[boneId].quat )[1] ) && !IS_NAN( ( skel->mat[boneId].quat )[2] ) && !IS_NAN( ( skel->mat[boneId].quat )[3] ) ) )"
                                ,"entity:%d boneName:%s boneIndex:%d");
           }
-          pDVar4 = (param_1->skel).mat;
-          if ((((*(uint *)((longlong)&pDVar4->trans + uVar17) & 0x7f800000) == 0x7f800000) ||
-              ((*(uint *)((longlong)&pDVar4->trans + uVar17 + 4) & 0x7f800000) == 0x7f800000)) ||
-             ((*(uint *)((longlong)&pDVar4->trans + uVar17 + 8) & 0x7f800000) == 0x7f800000)) {
-            DObjGetBoneName(param_1,uVar22);
+          pDVar3 = (obj->skel).mat;
+          if ((((*(uint *)((longlong)&pDVar3->trans + uVar14) & 0x7f800000) == 0x7f800000) ||
+              ((*(uint *)((longlong)&pDVar3->trans + uVar14 + 4) & 0x7f800000) == 0x7f800000)) ||
+             ((*(uint *)((longlong)&pDVar3->trans + uVar14 + 8) & 0x7f800000) == 0x7f800000)) {
+            DObjGetBoneName(obj,boneIndex_00);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x338,
                                ASSERT_TYPE_ASSERT,
@@ -1853,50 +1864,50 @@ void __cdecl DObjCalcSkel(DObj *param_1,DObjPartBits *param_2)
                                ,"entity:%d boneName:%s boneIndex:%d");
           }
         }
-        uVar17 = uVar17 + 0x20;
-        uVar18 = uVar18 - 1;
-        uVar14 = (ulonglong)(uVar22 + 1);
-      } while (uVar18 != 0);
-      uVar18 = (ulonglong)uVar12;
+        uVar14 = uVar14 + 0x20;
+        uVar15 = uVar15 - 1;
+        uVar12 = (ulonglong)(boneIndex_00 + 1);
+      } while (uVar15 != 0);
+      uVar15 = (ulonglong)uVar10;
     }
-    if ((*(uint *)&(param_1->skel).partBits.anim.field_0x1c >> 1 & 1) != 0) {
-      iVar10 = DObjNumClientOnlyBones(param_1);
-      iVar10 = iVar10 + (int)uVar18;
-      if ((int)uVar18 < iVar10) {
-        lVar13 = uVar21 << 5;
+    if ((*(uint *)&(obj->skel).partBits.anim.field_0x1c >> 1 & 1) != 0) {
+      iVar9 = DObjNumClientOnlyBones(obj);
+      iVar9 = iVar9 + (int)uVar15;
+      if ((int)uVar15 < iVar9) {
+        lVar11 = uVar16 << 5;
         do {
-          pDVar4 = (param_1->skel).mat;
-          iVar20 = (int)uVar18;
-          if ((((*(uint *)((longlong)&pDVar4->quat + lVar13) & 0x7f800000) == 0x7f800000) ||
-              ((*(uint *)((longlong)&pDVar4->quat + lVar13 + 4) & 0x7f800000) == 0x7f800000)) ||
-             (((*(uint *)((longlong)&pDVar4->quat + lVar13 + 8) & 0x7f800000) == 0x7f800000 ||
-              ((*(uint *)((longlong)&pDVar4->quat + lVar13 + 0xc) & 0x7f800000) == 0x7f800000)))) {
-            DObjGetBoneName(param_1,iVar20);
+          pDVar3 = (obj->skel).mat;
+          boneIndex = (int)uVar15;
+          if ((((*(uint *)((longlong)&pDVar3->quat + lVar11) & 0x7f800000) == 0x7f800000) ||
+              ((*(uint *)((longlong)&pDVar3->quat + lVar11 + 4) & 0x7f800000) == 0x7f800000)) ||
+             (((*(uint *)((longlong)&pDVar3->quat + lVar11 + 8) & 0x7f800000) == 0x7f800000 ||
+              ((*(uint *)((longlong)&pDVar3->quat + lVar11 + 0xc) & 0x7f800000) == 0x7f800000)))) {
+            DObjGetBoneName(obj,boneIndex);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x341,
                                ASSERT_TYPE_ASSERT,
                                "( ( !IS_NAN( ( skel->mat[boneId].quat )[0] ) && !IS_NAN( ( skel->mat[boneId].quat )[1] ) && !IS_NAN( ( skel->mat[boneId].quat )[2] ) && !IS_NAN( ( skel->mat[boneId].quat )[3] ) ) )"
                                ,"entity:%d boneName:%s skelBoneIndex:%d");
           }
-          pDVar4 = (param_1->skel).mat;
-          if ((((*(uint *)((longlong)&pDVar4->trans + lVar13) & 0x7f800000) == 0x7f800000) ||
-              ((*(uint *)((longlong)&pDVar4->trans + lVar13 + 4) & 0x7f800000) == 0x7f800000)) ||
-             ((*(uint *)((longlong)&pDVar4->trans + lVar13 + 8) & 0x7f800000) == 0x7f800000)) {
-            DObjGetBoneName(param_1,iVar20);
+          pDVar3 = (obj->skel).mat;
+          if ((((*(uint *)((longlong)&pDVar3->trans + lVar11) & 0x7f800000) == 0x7f800000) ||
+              ((*(uint *)((longlong)&pDVar3->trans + lVar11 + 4) & 0x7f800000) == 0x7f800000)) ||
+             ((*(uint *)((longlong)&pDVar3->trans + lVar11 + 8) & 0x7f800000) == 0x7f800000)) {
+            DObjGetBoneName(obj,boneIndex);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x342,
                                ASSERT_TYPE_ASSERT,
                                "( ( !IS_NAN( ( skel->mat[boneId].trans )[0] ) && !IS_NAN( ( skel->mat[boneId].trans )[1] ) && !IS_NAN( ( skel->mat[boneId].trans )[2] ) ) )"
                                ,"entity:%d boneName:%s skelBoneIndex:%d");
           }
-          if (*(float *)((longlong)&((param_1->skel).mat)->transWeight + lVar13) != 2.0) {
+          if (*(float *)((longlong)&((obj->skel).mat)->transWeight + lVar11) != 2.0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x343,
                                ASSERT_TYPE_ASSERT,"(skel->mat[boneId].transWeight == 2.0f)","%s");
           }
-          uVar18 = (ulonglong)(iVar20 + 1U);
-          lVar13 = lVar13 + 0x20;
-        } while ((int)(iVar20 + 1U) < iVar10);
+          uVar15 = (ulonglong)(boneIndex + 1U);
+          lVar11 = lVar11 + 0x20;
+        } while ((int)(boneIndex + 1U) < iVar9);
       }
     }
     Profile_EndInternal((double *)0x0);
@@ -1913,7 +1924,7 @@ void __thiscall
 bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>::
 copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
           (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *this,
-          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *param_1)
+          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *otherBitSet)
 
 {
   undefined1 auVar1 [16];
@@ -1921,7 +1932,7 @@ copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
   
   uVar2 = 0;
   do {
-    auVar1 = vlddqu_avx(*(undefined1 (*) [16])param_1);
+    auVar1 = vlddqu_avx(*(undefined1 (*) [16])otherBitSet);
     if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
@@ -1932,8 +1943,8 @@ copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
     this = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_> *)
            &this->field_0x10;
     uVar2 = uVar2 + 1;
-    param_1 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-              &param_1->field_0x10;
+    otherBitSet = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                  &otherBitSet->field_0x10;
   } while (uVar2 < 2);
   return;
 }
@@ -1947,7 +1958,7 @@ void __thiscall
 bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
 orAllBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
           (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *this,
-          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *param_1)
+          bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *otherBitSet)
 
 {
   undefined1 auVar1 [16];
@@ -1955,7 +1966,7 @@ orAllBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
   uint uVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)param_1 - (longlong)this;
+  lVar4 = (longlong)otherBitSet - (longlong)this;
   uVar3 = 0;
   while( true ) {
     auVar1 = vlddqu_avx(*(undefined1 (*) [16])(lVar4 + (longlong)this));
@@ -2007,10 +2018,10 @@ orAllBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl DObjCalcSkelNoAnim(DObj *param_1,DObjPartBits *param_2)
+void __cdecl DObjCalcSkelNoAnim(DObj *obj,DObjPartBits *partBits)
 
 {
-  DSkel *this;
+  DSkel *otherBitSet;
   byte bVar1;
   vec3_t *pvVar2;
   vec4_t *pvVar3;
@@ -2019,24 +2030,24 @@ void __cdecl DObjCalcSkelNoAnim(DObj *param_1,DObjPartBits *param_2)
   undefined1 auVar6 [16];
   bool bVar7;
   bool bVar8;
-  uint uVar9;
-  undefined8 *puVar10;
-  DObjDuplicateParts *pDVar11;
-  DObjDuplicatePair *pDVar12;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar13;
-  XModel **ppXVar14;
-  uint uVar15;
-  float *pfVar16;
-  undefined1 (*pauVar17) [16];
-  uint uVar18;
-  ulonglong uVar19;
-  ulonglong uVar20;
-  int iVar21;
-  ulonglong uVar22;
-  DObjAnimMat *pDVar23;
-  DObjAnimMat *pDVar24;
-  byte bVar25;
-  vec4_t vVar26;
+  uint modelParent;
+  undefined8 *puVar9;
+  DObjDuplicateParts *savedDuplicatePartBits;
+  DObjDuplicatePair *pos;
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar10;
+  XModel **ppXVar11;
+  uint uVar12;
+  float *pfVar13;
+  undefined1 (*pauVar14) [16];
+  uint minBoneIndex;
+  ulonglong uVar15;
+  ulonglong uVar16;
+  int iVar17;
+  ulonglong uVar18;
+  DObjAnimMat *pDVar19;
+  DObjAnimMat *pDVar20;
+  byte bVar21;
+  vec4_t vVar22;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined8 unaff_XMM7_Qa;
@@ -2057,238 +2068,239 @@ void __cdecl DObjCalcSkelNoAnim(DObj *param_1,DObjPartBits *param_2)
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_178;
   Profile_Begin(0x19f);
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x36f,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (DObjPartBits *)0x0) {
+  if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x370,
                        ASSERT_TYPE_ASSERT,"(partBits)","%s");
   }
-  this = &param_1->skel;
-  if (this == (DSkel *)0x0) {
+  otherBitSet = &obj->skel;
+  if (otherBitSet == (DSkel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x373,
                        ASSERT_TYPE_ASSERT,"(skel)","%s");
   }
-  bVar7 = DObjHasClientOnlyBones(param_1);
+  bVar7 = DObjHasClientOnlyBones(obj);
   bVar8 = DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128a>_>_>
           ::
           bitComplement<bitarray_traits_simd128<bitarray_memory_traits_simd128u>,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                     (&local_88,
                      (DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                      *)param_2,
+                      *)partBits,
                      (DObjPartBitsT<bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>_>
-                      *)&(param_1->skel).partBits.skel);
+                      *)&(obj->skel).partBits.skel);
   if (!bVar8) {
-    uVar19 = 0;
-    pbVar13 = &local_e8;
+    uVar15 = 0;
+    pbVar10 = &local_e8;
     local_48 = unaff_XMM6_Qa;
     uStack_40 = unaff_XMM6_Qb;
     local_58 = unaff_XMM7_Qa;
     uStack_50 = unaff_XMM7_Qb;
-    uVar20 = uVar19;
+    uVar16 = uVar15;
     do {
       auVar5 = vlddqu_avx(*(undefined1 (*) [16])
-                           ((longlong)pbVar13 + ((longlong)param_2 - (longlong)&local_e8)));
-      if (1 < (uint)uVar20) {
+                           ((longlong)pbVar10 + ((longlong)partBits - (longlong)&local_e8)));
+      if (1 < (uint)uVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      *(undefined1 (*) [16])pbVar13 = auVar5;
-      pbVar13 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar13->field_0x10;
-      uVar15 = (uint)uVar20 + 1;
-      uVar20 = (ulonglong)uVar15;
-    } while (uVar15 < 2);
-    pbVar13 = &local_e8;
-    uVar20 = uVar19;
+      *(undefined1 (*) [16])pbVar10 = auVar5;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar12 = (uint)uVar16 + 1;
+      uVar16 = (ulonglong)uVar12;
+    } while (uVar12 < 2);
+    pbVar10 = &local_e8;
+    uVar16 = uVar15;
     do {
-      auVar5 = vlddqu_avx(*(undefined1 (*) [16])pbVar13);
-      if (1 < (uint)uVar20) {
+      auVar5 = vlddqu_avx(*(undefined1 (*) [16])pbVar10);
+      if (1 < (uint)uVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      *(undefined1 (*) [16])pbVar13 = auVar5 ^ ___xmm_ffffffffffffffffffffffffffffffff;
-      pbVar13 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar13->field_0x10;
-      uVar15 = (uint)uVar20 + 1;
-      uVar20 = (ulonglong)uVar15;
-    } while (uVar15 < 2);
+      *(undefined1 (*) [16])pbVar10 = auVar5 ^ ___xmm_ffffffffffffffffffffffffffffffff;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x10;
+      uVar12 = (uint)uVar16 + 1;
+      uVar16 = (ulonglong)uVar12;
+    } while (uVar12 < 2);
     bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
     orAllBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
               (&local_e8,
-               (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)this)
-    ;
-    pbVar13 = &local_e8;
-    uVar20 = uVar19;
+               (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+               otherBitSet);
+    pbVar10 = &local_e8;
+    uVar16 = uVar15;
     do {
-      if (*(int *)pbVar13 != -1) {
+      if (*(int *)pbVar10 != -1) {
         bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
         orAllBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                   ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                   this,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                         *)param_2);
-        uVar15 = DObjGetClientBoneOffset(param_1);
-        ppXVar14 = param_1->models;
-        pDVar24 = (param_1->skel).mat;
-        pDVar23 = pDVar24 + uVar15;
-        if (ppXVar14 == (XModel **)0x0) {
+                   otherBitSet,
+                   (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                   partBits);
+        uVar12 = DObjGetClientBoneOffset(obj);
+        ppXVar11 = obj->models;
+        pDVar20 = (obj->skel).mat;
+        pDVar19 = pDVar20 + uVar12;
+        if (ppXVar11 == (XModel **)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x390,
                              ASSERT_TYPE_ASSERT,"(obj->models != 0)","%s");
         }
         local_124 = 0;
-        uVar20 = uVar19;
-        local_108 = pDVar23;
-        if (param_1->numModels != '\0') {
+        uVar16 = uVar15;
+        local_108 = pDVar19;
+        if (obj->numModels != '\0') {
           do {
-            pXVar4 = *ppXVar14;
-            uVar15 = (uint)pXVar4->numRootBones;
+            pXVar4 = *ppXVar11;
+            uVar12 = (uint)pXVar4->numRootBones;
             if (pXVar4->numRootBones != 0) {
-              pfVar16 = (pDVar24->trans).v + 2;
+              pfVar13 = (pDVar20->trans).v + 2;
               do {
-                if (0xff < (uint)uVar20) {
+                if (0xff < (uint)uVar16) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x101,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
-                if ((*(uint *)(&local_e8.field_0x0 + (uVar20 >> 5) * 4) &
-                    0x80000000U >> ((byte)uVar20 & 0x1f)) == 0) {
-                  (pDVar24->quat).v[0] = 0.0;
-                  pfVar16[-5] = 0.0;
-                  pfVar16[-4] = 0.0;
-                  pfVar16[-3] = 1.0;
-                  pfVar16[-2] = 0.0;
-                  pfVar16[-1] = 0.0;
-                  pfVar16[0] = 0.0;
-                  pfVar16[1] = 0.0;
+                if ((*(uint *)(&local_e8.field_0x0 + (uVar16 >> 5) * 4) &
+                    0x80000000U >> ((byte)uVar16 & 0x1f)) == 0) {
+                  (pDVar20->quat).v[0] = 0.0;
+                  pfVar13[-5] = 0.0;
+                  pfVar13[-4] = 0.0;
+                  pfVar13[-3] = 1.0;
+                  pfVar13[-2] = 0.0;
+                  pfVar13[-1] = 0.0;
+                  pfVar13[0] = 0.0;
+                  pfVar13[1] = 0.0;
                 }
-                pDVar24 = pDVar24 + 1;
-                pfVar16 = pfVar16 + 8;
-                uVar20 = (ulonglong)((uint)uVar20 + 1);
-                uVar15 = uVar15 - 1;
-              } while (uVar15 != 0);
-              uVar15 = (uint)pXVar4->numRootBones;
+                pDVar20 = pDVar20 + 1;
+                pfVar13 = pfVar13 + 8;
+                uVar16 = (ulonglong)((uint)uVar16 + 1);
+                uVar12 = uVar12 - 1;
+              } while (uVar12 != 0);
+              uVar12 = (uint)pXVar4->numRootBones;
             }
-            pauVar17 = (undefined1 (*) [16])pXVar4->quats;
-            iVar21 = pXVar4->numBones - uVar15;
-            if (iVar21 != 0) {
-              puVar10 = (undefined8 *)((longlong)&pDVar24->trans + 8);
+            pauVar14 = (undefined1 (*) [16])pXVar4->quats;
+            iVar17 = pXVar4->numBones - uVar12;
+            if (iVar17 != 0) {
+              puVar9 = (undefined8 *)((longlong)&pDVar20->trans + 8);
               do {
-                if (0xff < (uint)uVar20) {
+                if (0xff < (uint)uVar16) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x101,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
-                if ((*(uint *)(&local_e8.field_0x0 + (uVar20 >> 5) * 4) &
-                    0x80000000U >> ((byte)uVar20 & 0x1f)) == 0) {
-                  auVar5 = vlddqu_avx(*pauVar17);
+                if ((*(uint *)(&local_e8.field_0x0 + (uVar16 >> 5) * 4) &
+                    0x80000000U >> ((byte)uVar16 & 0x1f)) == 0) {
+                  auVar5 = vlddqu_avx(*pauVar14);
                   auVar5 = vpmovsxwd_avx(auVar5);
                   auVar5 = vcvtdq2ps_avx(auVar5);
-                  (pDVar24->quat).v[0] = auVar5._0_4_ * 3.051851e-05;
-                  (pDVar24->quat).v[1] = auVar5._4_4_ * 3.051851e-05;
-                  (pDVar24->quat).v[2] = auVar5._8_4_ * 3.051851e-05;
-                  (pDVar24->quat).v[3] = auVar5._12_4_ * 3.051851e-05;
-                  puVar10[-1] = 0;
-                  *puVar10 = 0;
+                  (pDVar20->quat).v[0] = auVar5._0_4_ * 3.051851e-05;
+                  (pDVar20->quat).v[1] = auVar5._4_4_ * 3.051851e-05;
+                  (pDVar20->quat).v[2] = auVar5._8_4_ * 3.051851e-05;
+                  (pDVar20->quat).v[3] = auVar5._12_4_ * 3.051851e-05;
+                  puVar9[-1] = 0;
+                  *puVar9 = 0;
                 }
-                pDVar24 = pDVar24 + 1;
-                puVar10 = puVar10 + 4;
-                uVar20 = (ulonglong)((uint)uVar20 + 1);
-                pauVar17 = (undefined1 (*) [16])(*pauVar17 + 8);
-                iVar21 = iVar21 + -1;
-                pDVar23 = local_108;
-              } while (iVar21 != 0);
+                pDVar20 = pDVar20 + 1;
+                puVar9 = puVar9 + 4;
+                uVar16 = (ulonglong)((uint)uVar16 + 1);
+                pauVar14 = (undefined1 (*) [16])(*pauVar14 + 8);
+                iVar17 = iVar17 + -1;
+                pDVar19 = local_108;
+              } while (iVar17 != 0);
             }
             auVar5 = ___xmm_38000100380001003800010038000100;
             if ((((uint)local_e8._28_4_ >> 1 & 1) == 0) &&
-               (uVar15 = (uint)pXVar4->numClientBones, pXVar4->numClientBones != 0)) {
-              puVar10 = (undefined8 *)((longlong)&pDVar23->trans + 8);
+               (uVar12 = (uint)pXVar4->numClientBones, pXVar4->numClientBones != 0)) {
+              puVar9 = (undefined8 *)((longlong)&pDVar19->trans + 8);
               do {
-                auVar6 = vlddqu_avx(*pauVar17);
+                auVar6 = vlddqu_avx(*pauVar14);
                 auVar6 = vpmovsxwd_avx(auVar6);
                 auVar6 = vcvtdq2ps_avx(auVar6);
-                vVar26._0_4_ = auVar6._0_4_ * auVar5._0_4_;
-                vVar26._4_4_ = auVar6._4_4_ * auVar5._4_4_;
-                vVar26._8_4_ = auVar6._8_4_ * auVar5._8_4_;
-                vVar26._12_4_ = auVar6._12_4_ * auVar5._12_4_;
-                pDVar23->quat = vVar26;
-                pDVar23 = pDVar23 + 1;
-                puVar10[-1] = 0;
-                *puVar10 = 0;
-                puVar10 = puVar10 + 4;
-                pauVar17 = (undefined1 (*) [16])(*pauVar17 + 8);
-                uVar15 = uVar15 - 1;
-                local_108 = pDVar23;
-              } while (uVar15 != 0);
+                vVar22._0_4_ = auVar6._0_4_ * auVar5._0_4_;
+                vVar22._4_4_ = auVar6._4_4_ * auVar5._4_4_;
+                vVar22._8_4_ = auVar6._8_4_ * auVar5._8_4_;
+                vVar22._12_4_ = auVar6._12_4_ * auVar5._12_4_;
+                pDVar19->quat = vVar22;
+                pDVar19 = pDVar19 + 1;
+                puVar9[-1] = 0;
+                *puVar9 = 0;
+                puVar9 = puVar9 + 4;
+                pauVar14 = (undefined1 (*) [16])(*pauVar14 + 8);
+                uVar12 = uVar12 - 1;
+                local_108 = pDVar19;
+              } while (uVar12 != 0);
             }
             local_124 = local_124 + 1;
-            ppXVar14 = ppXVar14 + 1;
-          } while (local_124 < (int)(uint)param_1->numModels);
+            ppXVar11 = ppXVar11 + 1;
+          } while (local_124 < (int)(uint)obj->numModels);
         }
         break;
       }
-      uVar15 = (int)uVar20 + 1;
-      uVar20 = (ulonglong)uVar15;
-      pbVar13 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                &pbVar13->field_0x4;
-    } while (uVar15 < 8);
-    pDVar11 = DObjGetDuplicateParts(param_1);
+      uVar12 = (int)uVar16 + 1;
+      uVar16 = (ulonglong)uVar12;
+      pbVar10 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+                &pbVar10->field_0x4;
+    } while (uVar12 < 8);
+    savedDuplicatePartBits = DObjGetDuplicateParts(obj);
     GetControlAndDuplicatePartBits
-              (param_1,param_2,(DObjPartBitsAligned *)&local_88,&pDVar11->partBits,
+              (obj,partBits,(DObjPartBitsAligned *)&local_88,&savedDuplicatePartBits->partBits,
                (DObjPartBitsAligned *)&local_e8,&local_a8,&local_c8);
-    bVar1 = param_1->numModels;
-    uVar15 = DObjGetClientBoneOffset(param_1);
-    ppXVar14 = param_1->models;
-    pvVar2 = param_1->offsets;
-    pDVar12 = pDVar11->pairs;
-    pvVar3 = param_1->quats;
-    uVar20 = uVar19;
-    uVar22 = uVar19;
+    bVar1 = obj->numModels;
+    uVar12 = DObjGetClientBoneOffset(obj);
+    ppXVar11 = obj->models;
+    pvVar2 = obj->offsets;
+    pos = savedDuplicatePartBits->pairs;
+    pvVar3 = obj->quats;
+    uVar16 = uVar15;
+    uVar18 = uVar15;
     if (bVar1 != 0) {
       do {
-        pXVar4 = ppXVar14[uVar20];
-        uVar9 = (uint)*(byte *)((longlong)ppXVar14 + uVar20 + (ulonglong)bVar1 * 8);
-        iVar21 = (int)uVar22;
-        bVar25 = param_1->flags >> 5;
-        uVar18 = (uint)uVar19;
-        pDVar12 = CalcSkelDuplicateBones
-                            (pXVar4,&param_1->skel,uVar18,(bool)(bVar25 & 1),pvVar2 + iVar21,
-                             pvVar3 + iVar21,pDVar12,(DObjPartBitsAligned *)&local_e8);
-        if (uVar9 == 0xff) {
+        pXVar4 = ppXVar11[uVar16];
+        modelParent = (uint)*(byte *)((longlong)ppXVar11 + uVar16 + (ulonglong)bVar1 * 8);
+        iVar17 = (int)uVar18;
+        bVar21 = obj->flags >> 5;
+        minBoneIndex = (uint)uVar15;
+        pos = CalcSkelDuplicateBones
+                        (pXVar4,&obj->skel,minBoneIndex,(bool)(bVar21 & 1),pvVar2 + iVar17,
+                         pvVar3 + iVar17,pos,(DObjPartBitsAligned *)&local_e8);
+        if (modelParent == 0xff) {
           CalcSkelRootBonesNoParentOrDuplicate
-                    (pXVar4,&param_1->skel,uVar18,(DObjPartBitsAligned *)&local_e8);
+                    (pXVar4,&obj->skel,minBoneIndex,(DObjPartBitsAligned *)&local_e8);
         }
         else {
           CalcSkelRootBonesWithParent
-                    (pXVar4,&param_1->skel,uVar18,uVar9,(bool)(bVar25 & 1),pvVar2 + iVar21,
-                     pvVar3 + iVar21,(DObjPartBitsAligned *)&local_e8,&local_a8,&local_c8);
+                    (pXVar4,&obj->skel,minBoneIndex,modelParent,(bool)(bVar21 & 1),pvVar2 + iVar17,
+                     pvVar3 + iVar17,(DObjPartBitsAligned *)&local_e8,&local_a8,&local_c8);
         }
         CalcSkelNonRootBones
-                  (pXVar4,&param_1->skel,pXVar4->numRootBones + uVar18,
+                  (pXVar4,&obj->skel,pXVar4->numRootBones + minBoneIndex,
                    (DObjPartBitsAligned *)&local_e8,&local_a8,&local_c8);
         if (bVar7) {
-          pDVar12 = CalcSkelClientBones(pXVar4,&param_1->skel,uVar18,uVar15,
-                                        (DObjPartBitsAligned *)&local_e8,pDVar12);
+          pos = CalcSkelClientBones(pXVar4,&obj->skel,minBoneIndex,uVar12,
+                                    (DObjPartBitsAligned *)&local_e8,pos);
         }
-        uVar19 = (ulonglong)(uVar18 + pXVar4->numBones);
-        uVar20 = uVar20 + 1;
-        uVar15 = uVar15 + pXVar4->numClientBones;
-        uVar22 = (ulonglong)(iVar21 + 1);
-      } while ((longlong)uVar20 < (longlong)(ulonglong)bVar1);
+        uVar15 = (ulonglong)(minBoneIndex + pXVar4->numBones);
+        uVar16 = uVar16 + 1;
+        uVar12 = uVar12 + pXVar4->numClientBones;
+        uVar18 = (ulonglong)(iVar17 + 1);
+      } while ((longlong)uVar16 < (longlong)(ulonglong)bVar1);
     }
-    if (pDVar12->child != 0) {
+    if (pos->child != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",999,
                          ASSERT_TYPE_ASSERT,"(!pos->child)","%s");
@@ -2316,7 +2328,7 @@ void __cdecl DObjCalcSkelNoAnim(DObj *param_1,DObjPartBits *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl DObjCalcBaseAnim(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *param_3)
+void __cdecl DObjCalcBaseAnim(DObj *obj,DObjAnimMat *mat,DObjPartBits *partBits)
 
 {
   short *psVar1;
@@ -2333,29 +2345,29 @@ void __cdecl DObjCalcBaseAnim(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
   uint local_res10;
   longlong local_res20;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x3f6,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 != (DObjAnimMat *)0x0) {
-    iVar4 = DObjNumBones(param_1);
+  if (mat != (DObjAnimMat *)0x0) {
+    iVar4 = DObjNumBones(obj);
     uVar8 = 0;
-    pDVar9 = param_2 + iVar4;
+    pDVar9 = mat + iVar4;
     local_res10 = 0;
-    if (param_1->numModels != '\0') {
+    if (obj->numModels != '\0') {
       local_res20 = 0;
       uVar10 = uVar8;
       do {
-        lVar3 = *(longlong *)(local_res20 + (longlong)param_1->models);
+        lVar3 = *(longlong *)(local_res20 + (longlong)obj->models);
         bVar2 = *(byte *)(lVar3 + 0x15);
         uVar6 = (uint)bVar2;
         if (bVar2 != 0) {
-          pfVar5 = (param_2->trans).v + 2;
+          pfVar5 = (mat->trans).v + 2;
           uVar10 = (ulonglong)((int)uVar10 + (uint)bVar2);
           do {
-            (param_2->quat).v[0] = 0.0;
-            param_2 = param_2 + 1;
+            (mat->quat).v[0] = 0.0;
+            mat = mat + 1;
             pfVar5[-5] = 0.0;
             pfVar5[-4] = 0.0;
             pfVar5[-3] = 1.0;
@@ -2371,7 +2383,7 @@ void __cdecl DObjCalcBaseAnim(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
         iVar4 = *(byte *)(lVar3 + 0x14) - uVar6;
         uVar6 = (uint)uVar8;
         if (iVar4 != 0) {
-          pfVar5 = (param_2->trans).v + 2;
+          pfVar5 = (mat->trans).v + 2;
           do {
             if (0xff < (uint)uVar10) {
                     /* WARNING: Subroutine does not return */
@@ -2379,9 +2391,9 @@ void __cdecl DObjCalcBaseAnim(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if ((*(uint *)(&param_3->field_0x0 + (uVar10 >> 5) * 4) &
+            if ((*(uint *)(&partBits->field_0x0 + (uVar10 >> 5) * 4) &
                 0x80000000U >> ((byte)uVar10 & 0x1f)) != 0) {
-              (param_2->quat).v[0] = (float)(int)*psVar11 * 3.051851e-05;
+              (mat->quat).v[0] = (float)(int)*psVar11 * 3.051851e-05;
               pfVar5[-5] = (float)(int)psVar11[1] * 3.051851e-05;
               pfVar5[-4] = (float)(int)psVar11[2] * 3.051851e-05;
               pfVar5[-3] = (float)(int)psVar11[3] * 3.051851e-05;
@@ -2389,7 +2401,7 @@ void __cdecl DObjCalcBaseAnim(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
               pfVar5[-1] = 0.0;
               *pfVar5 = 0.0;
             }
-            param_2 = param_2 + 1;
+            mat = mat + 1;
             pfVar5 = pfVar5 + 8;
             uVar10 = (ulonglong)((uint)uVar10 + 1);
             psVar11 = psVar11 + 4;
@@ -2397,7 +2409,7 @@ void __cdecl DObjCalcBaseAnim(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
             uVar6 = local_res10;
           } while (iVar4 != 0);
         }
-        if (((*(uint *)&param_3->field_0x1c >> 1 & 1) != 0) &&
+        if (((*(uint *)&partBits->field_0x1c >> 1 & 1) != 0) &&
            (uVar7 = (uint)*(ushort *)(lVar3 + 0x16), *(ushort *)(lVar3 + 0x16) != 0)) {
           do {
             if (psVar11 == (short *)0x0) {
@@ -2423,7 +2435,7 @@ void __cdecl DObjCalcBaseAnim(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
         local_res10 = uVar6 + 1;
         uVar8 = (ulonglong)local_res10;
         local_res20 = local_res20 + 8;
-      } while ((int)local_res10 < (int)(uint)param_1->numModels);
+      } while ((int)local_res10 < (int)(uint)obj->numModels);
     }
     return;
   }
@@ -2452,7 +2464,7 @@ void __cdecl DObjCalcBaseAnim(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl DObjCalcBaseSkel(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *param_3)
+void __cdecl DObjCalcBaseSkel(DObj *obj,DObjAnimMat *mat,DObjPartBits *partBits)
 
 {
   uint uVar1;
@@ -2464,16 +2476,16 @@ void __cdecl DObjCalcBaseSkel(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
   XModel **ppXVar7;
   vec3_t *pvVar8;
   vec4_t *pvVar9;
-  XModel *pXVar10;
-  bool bVar11;
-  int iVar12;
-  DObjDuplicateParts *pDVar13;
-  DObjDuplicatePair *pDVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  byte bVar18;
-  longlong lVar19;
+  XModel *model;
+  bool bVar10;
+  int modelFirstClientBoneIndex;
+  DObjDuplicateParts *pDVar11;
+  DObjDuplicatePair *pos;
+  uint uVar12;
+  ulonglong uVar13;
+  uint uVar14;
+  byte bVar15;
+  longlong lVar16;
   undefined1 auStackY_1d8 [32];
   int local_184;
   DSkel local_138;
@@ -2483,12 +2495,12 @@ void __cdecl DObjCalcBaseSkel(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x45f,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (DObjAnimMat *)0x0) {
+  if (mat == (DObjAnimMat *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\dobj_skel.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"(mat)","%s");
@@ -2496,13 +2508,13 @@ void __cdecl DObjCalcBaseSkel(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
   local_138.timeStamp = 0;
   local_138.partBits.control._0_8_ = 0;
   local_138.partBits.worldCtrl._0_8_ = 0;
-  uVar17 = *(uint *)param_3;
-  uVar15 = *(uint *)&param_3->field_0x8;
-  uVar1 = *(uint *)&param_3->field_0xc;
-  uVar2 = *(uint *)&param_3->field_0x10;
-  uVar3 = *(uint *)&param_3->field_0x14;
-  uVar4 = *(uint *)&param_3->field_0x18;
-  uVar5 = *(uint *)&param_3->field_0x1c;
+  uVar14 = *(uint *)partBits;
+  uVar12 = *(uint *)&partBits->field_0x8;
+  uVar1 = *(uint *)&partBits->field_0xc;
+  uVar2 = *(uint *)&partBits->field_0x10;
+  uVar3 = *(uint *)&partBits->field_0x14;
+  uVar4 = *(uint *)&partBits->field_0x18;
+  uVar5 = *(uint *)&partBits->field_0x1c;
   local_68._0_8_ = 0;
   local_88._0_8_ = 0;
   local_138.partBits.control._8_8_ = 0;
@@ -2517,70 +2529,70 @@ void __cdecl DObjCalcBaseSkel(DObj *param_1,DObjAnimMat *param_2,DObjPartBits *p
   local_138.partBits.worldCtrl._24_8_ = 0;
   local_68._24_8_ = 0;
   local_88._24_8_ = 0;
-  uVar6 = *(uint *)&param_3->field_0x4;
-  local_138.partBits.anim._0_4_ = uVar17;
+  uVar6 = *(uint *)&partBits->field_0x4;
+  local_138.partBits.anim._0_4_ = uVar14;
   local_138.partBits.anim._4_4_ = uVar6;
-  local_138.partBits.anim._8_4_ = uVar15;
+  local_138.partBits.anim._8_4_ = uVar12;
   local_138.partBits.anim._12_4_ = uVar1;
   local_138.partBits.anim._16_4_ = uVar2;
   local_138.partBits.anim._20_4_ = uVar3;
   local_138.partBits.anim._24_4_ = uVar4;
   local_138.partBits.anim._28_4_ = uVar5;
-  local_138.partBits.skel._0_4_ = uVar17;
+  local_138.partBits.skel._0_4_ = uVar14;
   local_138.partBits.skel._4_4_ = uVar6;
-  local_138.partBits.skel._8_4_ = uVar15;
+  local_138.partBits.skel._8_4_ = uVar12;
   local_138.partBits.skel._12_4_ = uVar1;
   local_138.partBits.skel._16_4_ = uVar2;
   local_138.partBits.skel._20_4_ = uVar3;
   local_138.partBits.skel._24_4_ = uVar4;
   local_138.partBits.skel._28_4_ = uVar5;
-  local_138.mat = param_2;
-  DObjCalcBaseAnim(param_1,param_2,param_3);
-  pDVar13 = DObjGetDuplicateParts(param_1);
-  local_a8._0_4_ = ~(~uVar17 | *(uint *)&pDVar13->partBits);
-  local_a8._4_4_ = ~(*(uint *)&(pDVar13->partBits).field_0x4 | ~uVar6);
-  local_a8._8_4_ = ~(*(uint *)&(pDVar13->partBits).field_0x8 | ~uVar15);
-  local_a8._12_4_ = ~(*(uint *)&(pDVar13->partBits).field_0xc | ~uVar1);
-  local_a8._16_4_ = ~(*(uint *)&(pDVar13->partBits).field_0x10 | ~uVar2);
-  local_a8._20_4_ = ~(*(uint *)&(pDVar13->partBits).field_0x14 | ~uVar3);
-  uVar16 = (ulonglong)param_1->numModels;
-  local_a8._24_4_ = ~(*(uint *)&(pDVar13->partBits).field_0x18 | ~uVar4);
-  local_a8._28_4_ = ~(*(uint *)&(pDVar13->partBits).field_0x1c | ~uVar5);
-  iVar12 = DObjNumBones(param_1);
-  ppXVar7 = param_1->models;
-  pDVar14 = pDVar13->pairs;
-  pvVar8 = param_1->offsets;
-  pvVar9 = param_1->quats;
-  bVar11 = DObjHasClientOnlyBones(param_1);
-  uVar17 = 0;
+  local_138.mat = mat;
+  DObjCalcBaseAnim(obj,mat,partBits);
+  pDVar11 = DObjGetDuplicateParts(obj);
+  local_a8._0_4_ = ~(~uVar14 | *(uint *)&pDVar11->partBits);
+  local_a8._4_4_ = ~(*(uint *)&(pDVar11->partBits).field_0x4 | ~uVar6);
+  local_a8._8_4_ = ~(*(uint *)&(pDVar11->partBits).field_0x8 | ~uVar12);
+  local_a8._12_4_ = ~(*(uint *)&(pDVar11->partBits).field_0xc | ~uVar1);
+  local_a8._16_4_ = ~(*(uint *)&(pDVar11->partBits).field_0x10 | ~uVar2);
+  local_a8._20_4_ = ~(*(uint *)&(pDVar11->partBits).field_0x14 | ~uVar3);
+  uVar13 = (ulonglong)obj->numModels;
+  local_a8._24_4_ = ~(*(uint *)&(pDVar11->partBits).field_0x18 | ~uVar4);
+  local_a8._28_4_ = ~(*(uint *)&(pDVar11->partBits).field_0x1c | ~uVar5);
+  modelFirstClientBoneIndex = DObjNumBones(obj);
+  ppXVar7 = obj->models;
+  pos = pDVar11->pairs;
+  pvVar8 = obj->offsets;
+  pvVar9 = obj->quats;
+  bVar10 = DObjHasClientOnlyBones(obj);
+  uVar14 = 0;
   local_184 = 0;
-  if (uVar16 != 0) {
-    lVar19 = 0;
+  if (uVar13 != 0) {
+    lVar16 = 0;
     do {
-      pXVar10 = ppXVar7[lVar19];
-      bVar18 = param_1->flags >> 5;
-      uVar15 = (uint)*(byte *)((longlong)ppXVar7 + lVar19 + uVar16 * 8);
-      pDVar14 = CalcSkelDuplicateBones
-                          (pXVar10,&local_138,uVar17,(bool)(bVar18 & 1),pvVar8 + local_184,
-                           pvVar9 + local_184,pDVar14,&local_a8);
-      if (uVar15 == 0xff) {
-        CalcSkelRootBonesNoParentOrDuplicate(pXVar10,&local_138,uVar17,&local_a8);
+      model = ppXVar7[lVar16];
+      bVar15 = obj->flags >> 5;
+      uVar12 = (uint)*(byte *)((longlong)ppXVar7 + lVar16 + uVar13 * 8);
+      pos = CalcSkelDuplicateBones
+                      (model,&local_138,uVar14,(bool)(bVar15 & 1),pvVar8 + local_184,
+                       pvVar9 + local_184,pos,&local_a8);
+      if (uVar12 == 0xff) {
+        CalcSkelRootBonesNoParentOrDuplicate(model,&local_138,uVar14,&local_a8);
       }
       else {
         CalcSkelRootBonesWithParent
-                  (pXVar10,&local_138,uVar17,uVar15,(bool)(bVar18 & 1),pvVar8 + local_184,
+                  (model,&local_138,uVar14,uVar12,(bool)(bVar15 & 1),pvVar8 + local_184,
                    pvVar9 + local_184,&local_a8,&local_68,&local_88);
       }
       CalcSkelNonRootBones
-                (pXVar10,&local_138,pXVar10->numRootBones + uVar17,&local_a8,&local_68,&local_88);
-      if (bVar11) {
-        pDVar14 = CalcSkelClientBones(pXVar10,&local_138,uVar17,iVar12,&local_a8,pDVar14);
+                (model,&local_138,model->numRootBones + uVar14,&local_a8,&local_68,&local_88);
+      if (bVar10) {
+        pos = CalcSkelClientBones(model,&local_138,uVar14,modelFirstClientBoneIndex,&local_a8,pos);
       }
-      lVar19 = lVar19 + 1;
-      uVar17 = uVar17 + pXVar10->numBones;
+      lVar16 = lVar16 + 1;
+      uVar14 = uVar14 + model->numBones;
       local_184 = local_184 + 1;
-      iVar12 = iVar12 + (uint)pXVar10->numClientBones;
-    } while (lVar19 < (longlong)uVar16);
+      modelFirstClientBoneIndex = modelFirstClientBoneIndex + (uint)model->numClientBones;
+    } while (lVar16 < (longlong)uVar13);
   }
   return;
 }

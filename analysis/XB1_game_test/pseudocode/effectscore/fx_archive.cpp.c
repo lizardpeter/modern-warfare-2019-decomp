@@ -21,7 +21,7 @@
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_Restore(int param_1,MemoryFile *param_2)
+void __cdecl FX_Restore(int clientIndex,MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -30,24 +30,24 @@ void __cdecl FX_Restore(int param_1,MemoryFile *param_2)
   Sys_ProfBeginNamedEvent(0xffff0000,"FX_Restore");
   Sys_Milliseconds();
   Com_Printf(0x15,"FX_Restore: start\n");
-  pFVar2 = FX_GetSystem(param_1);
+  pFVar2 = FX_GetSystem(clientIndex);
   if (pFVar2 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_archive.cpp",0x1d,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
-  if (1 < (uint)param_1) {
+  if (1 < (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  g_particleManager[param_1].m_pFxSystem = pFVar2;
-  ParticleManager::Restore(g_particleManager + param_1,param_2);
+  g_particleManager[clientIndex].m_pFxSystem = pFVar2;
+  ParticleManager::Restore(g_particleManager + clientIndex,memFile);
   bVar1 = Com_GameMode_SupportsFeature(FX_ARCHIVE_DISMEMBERMENT);
   if (bVar1) {
-    FX_Dismemberment_Restore(param_1,param_2);
+    FX_Dismemberment_Restore(clientIndex,memFile);
   }
   Sys_Milliseconds();
   Com_Printf(0x15,"FX_Restore: end (%d ms)\n");
@@ -91,22 +91,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_Save(int param_1,MemoryFile *param_2)
+void __cdecl FX_Save(int clientIndex,MemoryFile *memFile)
 
 {
   bool bVar1;
   
-  if (1 < (uint)param_1) {
+  if (1 < (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  ParticleManager::Save(g_particleManager + param_1,param_2);
+  ParticleManager::Save(g_particleManager + clientIndex,memFile);
   bVar1 = Com_GameMode_SupportsFeature(FX_ARCHIVE_DISMEMBERMENT);
   if (bVar1) {
-    FX_Dismemberment_Save(param_1,param_2);
+    FX_Dismemberment_Save(clientIndex,memFile);
   }
   return;
 }
@@ -133,49 +133,49 @@ void __cdecl FX_Save(int param_1,MemoryFile *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl FX_Archive(int param_1,MemoryFile *param_2)
+void __cdecl FX_Archive(int clientIndex,MemoryFile *memFile)
 
 {
   bool bVar1;
   FxSystem *pFVar2;
   
-  bVar1 = MemFile_IsWriting(param_2);
+  bVar1 = MemFile_IsWriting(memFile);
   if (bVar1) {
-    if (1 < (uint)param_1) {
+    if (1 < (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                          0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    ParticleManager::Save(g_particleManager + param_1,param_2);
+    ParticleManager::Save(g_particleManager + clientIndex,memFile);
     bVar1 = Com_GameMode_SupportsFeature(FX_ARCHIVE_DISMEMBERMENT);
     if (bVar1) {
-      FX_Dismemberment_Save(param_1,param_2);
+      FX_Dismemberment_Save(clientIndex,memFile);
     }
   }
   else {
     Sys_ProfBeginNamedEvent(0xffff0000,"FX_Restore");
     Sys_Milliseconds();
     Com_Printf(0x15,"FX_Restore: start\n");
-    pFVar2 = FX_GetSystem(param_1);
+    pFVar2 = FX_GetSystem(clientIndex);
     if (pFVar2 == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_archive.cpp",0x1d,
                          ASSERT_TYPE_ASSERT,"(system)","%s");
     }
-    if (1 < (uint)param_1) {
+    if (1 < (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                          0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    g_particleManager[param_1].m_pFxSystem = pFVar2;
-    ParticleManager::Restore(g_particleManager + param_1,param_2);
+    g_particleManager[clientIndex].m_pFxSystem = pFVar2;
+    ParticleManager::Restore(g_particleManager + clientIndex,memFile);
     bVar1 = Com_GameMode_SupportsFeature(FX_ARCHIVE_DISMEMBERMENT);
     if (bVar1) {
-      FX_Dismemberment_Restore(param_1,param_2);
+      FX_Dismemberment_Restore(clientIndex,memFile);
     }
     Sys_Milliseconds();
     Com_Printf(0x15,"FX_Restore: end (%d ms)\n");
@@ -183,7 +183,7 @@ void __cdecl FX_Archive(int param_1,MemoryFile *param_2)
   }
   bVar1 = Com_GameMode_SupportsFeature(FX_ARCHIVE_DISMEMBERMENT);
   if (bVar1) {
-    FX_Dismemberment_Archive(param_1,param_2);
+    FX_Dismemberment_Archive(clientIndex,memFile);
   }
   return;
 }

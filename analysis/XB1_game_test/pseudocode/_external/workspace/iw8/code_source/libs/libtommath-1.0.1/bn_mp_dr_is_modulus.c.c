@@ -2,19 +2,19 @@
 
 // 1437BD120  mp_dr_is_modulus  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_dr_is_modulus.c:20)
 
-int __cdecl mp_dr_is_modulus(mp_int *param_1)
+int __cdecl mp_dr_is_modulus(mp_int *a)
 
 {
   int iVar1;
   uint *puVar2;
   longlong lVar3;
   
-  iVar1 = param_1->used;
+  iVar1 = a->used;
   if (iVar1 < 2) {
     return 0;
   }
   if (1 < iVar1) {
-    puVar2 = param_1->dp;
+    puVar2 = a->dp;
     lVar3 = 1;
     do {
       puVar2 = puVar2 + 1;

@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BG_ContextMount_QuantizeBasis(tmat33_t<vec3_t> *param_1)
+void __cdecl BG_ContextMount_QuantizeBasis(tmat33_t<vec3_t> *basis)
 
 {
   undefined1 auStack_58 [32];
@@ -14,9 +14,9 @@ void __cdecl BG_ContextMount_QuantizeBasis(tmat33_t<vec3_t> *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  AxisToPackedQuat(param_1,&local_38);
+  AxisToPackedQuat(basis,&local_38);
   PackedQuatToUnitQuat(&local_38,&local_28);
-  QuatToAxis(&local_28,param_1);
+  QuatToAxis(&local_28,basis);
   return;
 }
 
@@ -37,28 +37,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14026E1F0  BG_ContextMount_QuantizeViewHeight  (bgame/bg_context_mount.cpp:40)
 
-float __cdecl BG_ContextMount_QuantizeViewHeight(float param_1)
+float __cdecl BG_ContextMount_QuantizeViewHeight(float viewHeight)
 
 {
-  int iVar1;
-  float fVar2;
+  int value;
+  float fVar1;
   
-  fVar2 = I_fclamp(param_1,-90.0,90.0);
-  iVar1 = MSG_PackSignedFloat(fVar2,90.0,0xb);
-  fVar2 = MSG_UnpackSignedFloat(iVar1,90.0,0xb);
-  return fVar2;
+  fVar1 = I_fclamp(viewHeight,-90.0,90.0);
+  value = MSG_PackSignedFloat(fVar1,90.0,0xb);
+  fVar1 = MSG_UnpackSignedFloat(value,90.0,0xb);
+  return fVar1;
 }
 
 
 // 14026E0F0  BG_ContextMount_QuantizeFloat01Byte  (bgame/bg_context_mount.cpp:49)
 
-float __cdecl BG_ContextMount_QuantizeFloat01Byte(float param_1)
+float __cdecl BG_ContextMount_QuantizeFloat01Byte(float value)
 
 {
   byte bVar1;
   undefined1 auVar2 [16];
   
-  if ((param_1 < 0.0) || (1.0 < param_1)) {
+  if ((value < 0.0) || (1.0 < value)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x480,
                        ASSERT_TYPE_ASSERT,"( 0.f ) <= ( value ) && ( value ) <= ( 1.f )",
@@ -66,7 +66,7 @@ float __cdecl BG_ContextMount_QuantizeFloat01Byte(float param_1)
   }
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(param_1 * 256.0)),1);
+  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(value * 256.0)),1);
   bVar1 = (byte)(int)auVar2._0_4_;
   if (0xff < (int)auVar2._0_4_) {
     bVar1 = 0xff;
@@ -80,19 +80,19 @@ float __cdecl BG_ContextMount_QuantizeFloat01Byte(float param_1)
 
 // 14026B4D0  BG_ContextMount_CanMount  (bgame/bg_context_mount.cpp:57)
 
-bool __cdecl BG_ContextMount_CanMount(ContextMountState *param_1)
+bool __cdecl BG_ContextMount_CanMount(ContextMountState *r_mountState)
 
 {
-  return (bool)((byte)((uint)param_1->flags >> 5) & 1);
+  return (bool)((byte)((uint)r_mountState->flags >> 5) & 1);
 }
 
 
 // 14026CDE0  BG_ContextMount_IsActive  (bgame/bg_context_mount.cpp:63)
 
-bool __cdecl BG_ContextMount_IsActive(int param_1,int param_2)
+bool __cdecl BG_ContextMount_IsActive(int startTime,int endTime)
 
 {
-  if ((param_1 != 0) && (param_2 < param_1)) {
+  if ((startTime != 0) && (endTime < startTime)) {
     return true;
   }
   return false;
@@ -101,7 +101,7 @@ bool __cdecl BG_ContextMount_IsActive(int param_1,int param_2)
 
 // 140273B10  PackedQuatToUnitQuat  (universal/com_quat_inline.h:74)
 
-void __cdecl PackedQuatToUnitQuat(vec3_t *param_1,vec4_t *param_2)
+void __cdecl PackedQuatToUnitQuat(vec3_t *quatPacked,vec4_t *outQuat)
 
 {
   float fVar1;
@@ -112,26 +112,26 @@ void __cdecl PackedQuatToUnitQuat(vec3_t *param_1,vec4_t *param_2)
   float fVar6;
   undefined1 auVar7 [16];
   
-  fVar1 = param_1->v[0];
+  fVar1 = quatPacked->v[0];
   bVar4 = 2.0 <= fVar1;
-  param_2->v[0] = fVar1;
-  fVar2 = param_1->v[1];
-  param_2->v[1] = fVar2;
-  fVar3 = param_1->v[2];
-  param_2->v[2] = fVar3;
+  outQuat->v[0] = fVar1;
+  fVar2 = quatPacked->v[1];
+  outQuat->v[1] = fVar2;
+  fVar3 = quatPacked->v[2];
+  outQuat->v[2] = fVar3;
   if (bVar4) {
     fVar1 = fVar1 - 4.0;
-    param_2->v[0] = fVar1;
+    outQuat->v[0] = fVar1;
   }
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
   auVar7 = vmaxss_avx(ZEXT416((uint)(1.0 - (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3))),auVar7)
   ;
   fVar6 = SQRT(auVar7._0_4_);
-  param_2->v[3] = fVar6;
+  outQuat->v[3] = fVar6;
   if (bVar4) {
     fVar6 = -fVar6;
-    param_2->v[3] = fVar6;
+    outQuat->v[3] = fVar6;
   }
   if (0.008 <= ABS((fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3 + fVar6 * fVar6) - 1.0)) {
                     /* WARNING: Subroutine does not return */
@@ -140,17 +140,17 @@ void __cdecl PackedQuatToUnitQuat(vec3_t *param_1,vec4_t *param_2)
                        "%s\n\tPackedQuatToUnitQuat: !isCloseToNormal -- %f >= %f -- (%f, %f, %f, %f)"
                       );
   }
-  fVar1 = param_2->v[1];
-  fVar2 = param_2->v[0];
-  fVar3 = param_2->v[2];
-  fVar6 = param_2->v[3];
+  fVar1 = outQuat->v[1];
+  fVar2 = outQuat->v[0];
+  fVar3 = outQuat->v[2];
+  fVar6 = outQuat->v[3];
   fVar5 = SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 + fVar6 * fVar6);
   if (fVar5 != 0.0) {
     fVar5 = 1.0 / fVar5;
-    param_2->v[0] = fVar2 * fVar5;
-    param_2->v[1] = fVar1 * fVar5;
-    param_2->v[2] = fVar3 * fVar5;
-    param_2->v[3] = fVar6 * fVar5;
+    outQuat->v[0] = fVar2 * fVar5;
+    outQuat->v[1] = fVar1 * fVar5;
+    outQuat->v[2] = fVar3 * fVar5;
+    outQuat->v[3] = fVar6 * fVar5;
   }
   return;
 }
@@ -163,21 +163,21 @@ void __cdecl PackedQuatToUnitQuat(vec3_t *param_1,vec4_t *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_ContextMount_IsActive(playerState_s *param_1)
+bool __cdecl BG_ContextMount_IsActive(playerState_s *ps)
 
 {
   int iVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar1 = (param_1->mountState).startTime;
+  iVar1 = (ps->mountState).startTime;
   if (iVar1 == 0) {
     return false;
   }
-  return (param_1->mountState).endTime < iVar1;
+  return (ps->mountState).endTime < iVar1;
 }
 
 
@@ -191,27 +191,27 @@ bool __cdecl BG_ContextMount_IsActive(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_ContextMount_IsStanceEnabled(playerState_s *param_1)
+bool __cdecl BG_ContextMount_IsStanceEnabled(playerState_s *ps)
 
 {
-  dvar_t *pdVar1;
-  EffectiveStance EVar2;
+  dvar_t *dvar;
+  EffectiveStance EVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  EVar2 = PM_GetEffectiveStance(param_1);
-  pdVar1 = DCONST_DVARBOOL_mount_stance_allow_mount_stand;
-  if (((EVar2 != PM_EFF_STANCE_DEFAULT) &&
-      (pdVar1 = DCONST_DVARBOOL_mount_stance_allow_mount_prone, EVar2 != PM_EFF_STANCE_PRONE)) &&
-     (pdVar1 = DCONST_DVARBOOL_mount_stance_allow_mount_crouch, EVar2 != PM_EFF_STANCE_DUCKED)) {
+  EVar1 = PM_GetEffectiveStance(ps);
+  dvar = DCONST_DVARBOOL_mount_stance_allow_mount_stand;
+  if (((EVar1 != PM_EFF_STANCE_DEFAULT) &&
+      (dvar = DCONST_DVARBOOL_mount_stance_allow_mount_prone, EVar1 != PM_EFF_STANCE_PRONE)) &&
+     (dvar = DCONST_DVARBOOL_mount_stance_allow_mount_crouch, EVar1 != PM_EFF_STANCE_DUCKED)) {
     return true;
   }
-  if (pdVar1 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar1);
-    return (pdVar1->current).enabled;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    return (dvar->current).enabled;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -224,7 +224,7 @@ bool __cdecl BG_ContextMount_IsStanceEnabled(playerState_s *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl AxisToPackedQuat(tmat33_t<vec3_t> *param_1,vec3_t *param_2)
+void __cdecl AxisToPackedQuat(tmat33_t<vec3_t> *axis,vec3_t *outQuatPacked)
 
 {
   uint uVar1;
@@ -238,44 +238,44 @@ void __cdecl AxisToPackedQuat(tmat33_t<vec3_t> *param_1,vec3_t *param_2)
   fVar2 = 1.0;
   uVar1 = 0x7fffffff;
   fVar3 = 0.002;
-  if (0.002 <= ABS((*(float *)param_1 * *(float *)param_1 +
-                    (param_1->_s_1).row0.v[1] * (param_1->_s_1).row0.v[1] +
-                   (param_1->_s_1).row0.v[2] * (param_1->_s_1).row0.v[2]) - 1.0)) {
+  if (0.002 <= ABS((*(float *)axis * *(float *)axis +
+                    (axis->_s_1).row0.v[1] * (axis->_s_1).row0.v[1] +
+                   (axis->_s_1).row0.v[2] * (axis->_s_1).row0.v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_quat_inline.h",0x70,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( axis[0] ) )","(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_1->m[1].v[0] * param_1->m[1].v[0] +
-                    (param_1->_s_1).row1.v[1] * (param_1->_s_1).row1.v[1] +
-                   (param_1->_s_1).row1.v[2] * (param_1->_s_1).row1.v[2]) - 1.0)) {
+  if (0.002 <= ABS((axis->m[1].v[0] * axis->m[1].v[0] +
+                    (axis->_s_1).row1.v[1] * (axis->_s_1).row1.v[1] +
+                   (axis->_s_1).row1.v[2] * (axis->_s_1).row1.v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_quat_inline.h",0x71,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( axis[1] ) )","(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_1->m[2].v[0] * param_1->m[2].v[0] +
-                    (param_1->_s_1).row2.v[1] * (param_1->_s_1).row2.v[1] +
-                   (param_1->_s_1).row2.v[2] * (param_1->_s_1).row2.v[2]) - 1.0)) {
+  if (0.002 <= ABS((axis->m[2].v[0] * axis->m[2].v[0] +
+                    (axis->_s_1).row2.v[1] * (axis->_s_1).row2.v[1] +
+                   (axis->_s_1).row2.v[2] * (axis->_s_1).row2.v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_quat_inline.h",0x72,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( axis[2] ) )","(%g, %g, %g) len %g");
   }
-  if (0.001 <= ABS((param_1->_s_1).row0.v[1] * (param_1->_s_1).row1.v[1] +
-                   *(float *)param_1 * param_1->m[1].v[0] +
-                   (param_1->_s_1).row0.v[2] * (param_1->_s_1).row1.v[2])) {
+  if (0.001 <= ABS((axis->_s_1).row0.v[1] * (axis->_s_1).row1.v[1] +
+                   *(float *)axis * axis->m[1].v[0] +
+                   (axis->_s_1).row0.v[2] * (axis->_s_1).row1.v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_quat_inline.h",0x73,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( axis[0], axis[1] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (0.001 <= ABS((param_1->_s_1).row0.v[1] * (param_1->_s_1).row2.v[1] +
-                   param_1->m[2].v[0] * *(float *)param_1 +
-                   (param_1->_s_1).row0.v[2] * (param_1->_s_1).row2.v[2])) {
+  if (0.001 <= ABS((axis->_s_1).row0.v[1] * (axis->_s_1).row2.v[1] +
+                   axis->m[2].v[0] * *(float *)axis +
+                   (axis->_s_1).row0.v[2] * (axis->_s_1).row2.v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_quat_inline.h",0x74,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( axis[0], axis[2] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  AxisToQuat(param_1,&local_88);
+  AxisToQuat(axis,&local_88);
   if (fVar3 <= (float)((uint)((local_88.v[0] * local_88.v[0] + local_88.v[1] * local_88.v[1] +
                                local_88.v[2] * local_88.v[2] + local_88.v[3] * local_88.v[3]) -
                              fVar2) & uVar1)) {
@@ -292,11 +292,11 @@ void __cdecl AxisToPackedQuat(tmat33_t<vec3_t> *param_1,vec3_t *param_2)
                        ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )","(%g, %g, %g, %g) len: %g")
     ;
   }
-  param_2->v[0] = local_88.v[0];
-  param_2->v[1] = local_88.v[1];
-  param_2->v[2] = local_88.v[2];
+  outQuatPacked->v[0] = local_88.v[0];
+  outQuatPacked->v[1] = local_88.v[1];
+  outQuatPacked->v[2] = local_88.v[2];
   if (local_88.v[3] < 0.0) {
-    param_2->v[0] = local_88.v[0] + 4.0;
+    outQuatPacked->v[0] = local_88.v[0] + 4.0;
   }
   return;
 }
@@ -310,19 +310,19 @@ void __cdecl AxisToPackedQuat(tmat33_t<vec3_t> *param_1,vec3_t *param_2)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 Weapon * __cdecl
-BG_ContextMount_GetWeapon(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3)
+BG_ContextMount_GetWeapon(BgWeaponMap *weaponMap,playerState_s *ps,Weapon *cmdWeapon)
 
 {
   bool bVar1;
   Weapon *pWVar2;
   
-  if (param_2->weapState[0].weaponState == 0x18) {
-    bVar1 = BG_IsWeaponValid(param_1,param_2,param_3);
+  if (ps->weapState[0].weaponState == 0x18) {
+    bVar1 = BG_IsWeaponValid(weaponMap,ps,cmdWeapon);
     if (bVar1) {
-      return param_3;
+      return cmdWeapon;
     }
   }
-  pWVar2 = BG_GetCurrentWeaponForPlayer(param_1,param_2);
+  pWVar2 = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
   return pWVar2;
 }
 
@@ -340,7 +340,7 @@ BG_ContextMount_GetWeapon(BgWeaponMap *param_1,playerState_s *param_2,Weapon *pa
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_ContextMount_ButtonEnterMount(pmove_t *param_1)
+bool __cdecl PM_ContextMount_ButtonEnterMount(pmove_t *pm)
 
 {
   UserCommandStateFlags UVar1;
@@ -349,7 +349,7 @@ bool __cdecl PM_ContextMount_ButtonEnterMount(pmove_t *param_1)
   ulonglong uVar4;
   
   pdVar2 = DCONST_DVARBOOL_mount_cancels_slide_enabled;
-  UVar1 = (param_1->cmd).stateFlags;
+  UVar1 = (pm->cmd).stateFlags;
   if (DCONST_DVARBOOL_mount_cancels_slide_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -358,7 +358,7 @@ bool __cdecl PM_ContextMount_ButtonEnterMount(pmove_t *param_1)
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_cancels_slide_enabled);
   if ((pdVar2->current).enabled != false) {
     bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&param_1->ps->pm_flags,ACTIVE,0x1d);
+            TestFlagInternal(&pm->ps->pm_flags,ACTIVE,0x1d);
     if (bVar3) {
       bVar3 = true;
       goto LAB_14026f57a;
@@ -367,10 +367,10 @@ bool __cdecl PM_ContextMount_ButtonEnterMount(pmove_t *param_1)
   bVar3 = false;
 LAB_14026f57a:
   if (((UVar1 >> 3 & 1) != 0) || (bVar3)) {
-    uVar4 = (param_1->cmd).buttons;
+    uVar4 = (pm->cmd).buttons;
   }
   else {
-    uVar4 = ~(param_1->oldcmd).buttons & (param_1->cmd).buttons;
+    uVar4 = ~(pm->oldcmd).buttons & (pm->cmd).buttons;
   }
   return (bool)((byte)(uVar4 >> 0x2b) & 1);
 }
@@ -388,13 +388,13 @@ LAB_14026f57a:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl PM_ContextMount_ButtonExitMount(pmove_t *param_1)
+bool __cdecl PM_ContextMount_ButtonExitMount(pmove_t *pm)
 
 {
-  if (((param_1->cmd).stateFlags >> 3 & 1) != 0) {
-    return (~(uint)((param_1->cmd).buttons >> 0x2b) & 1) != 0;
+  if (((pm->cmd).stateFlags >> 3 & 1) != 0) {
+    return (~(uint)((pm->cmd).buttons >> 0x2b) & 1) != 0;
   }
-  return (~(param_1->oldcmd).buttons & (param_1->cmd).buttons & 0x80000000000) != 0;
+  return (~(pm->oldcmd).buttons & (pm->cmd).buttons & 0x80000000000) != 0;
 }
 
 
@@ -416,13 +416,14 @@ bool __cdecl PM_ContextMount_ButtonExitMount(pmove_t *param_1)
 
 bool __cdecl
 PM_ContextMount_ClampViewAngles
-          (MountPlayerProperties *param_1,MountSurfaceDetailedProperties *param_2,pmove_t *param_3)
+          (MountPlayerProperties *player,MountSurfaceDetailedProperties *mountProperties,pmove_t *pm
+          )
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  float fVar4;
+  float fVar3;
   undefined1 auStackY_118 [32];
   int local_d8;
   int local_d4;
@@ -444,43 +445,43 @@ PM_ContextMount_ClampViewAngles
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_3 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_3->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   BG_GetMountEnterExitDuration
-            ((ContextMountType)(param_2->mount)._padding_,&param_1->weapon,param_1->isAlternate,
-             &local_d8,&local_d4);
-  pdVar2 = DCONST_DVARINT_mount_viewclamp_accel_duration_ms;
+            ((ContextMountType)(mountProperties->mount)._padding_,&player->weapon,
+             player->isAlternate,&local_d8,&local_d4);
+  pdVar1 = DCONST_DVARINT_mount_viewclamp_accel_duration_ms;
   if (DCONST_DVARINT_mount_viewclamp_accel_duration_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mount_viewclamp_accel_duration_ms);
-  pdVar3 = DCONST_DVARINT_mount_viewclamp_decel_duration_ms;
-  fVar4 = 0.001;
-  local_58 = (float)(pdVar2->current).integer * 0.001;
+  pdVar2 = DCONST_DVARINT_mount_viewclamp_decel_duration_ms;
+  fVar3 = 0.001;
+  local_58 = (float)(pdVar1->current).integer * 0.001;
   if (DCONST_DVARINT_mount_viewclamp_decel_duration_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mount_viewclamp_decel_duration_ms);
-  local_54 = (float)(pdVar3->current).integer * fVar4;
-  local_50 = (float)local_d8 * fVar4;
-  local_4c = (float)(ppVar1->mountState).startTime * fVar4;
-  local_b8[0] = (ppVar1->mountState).startViewAngles;
-  local_a0 = (ppVar1->mountState).startViewAngles;
-  local_a8 = param_2->minClampDeg;
-  local_90 = param_2->maxClampDeg;
+  local_54 = (float)(pdVar2->current).integer * fVar3;
+  local_50 = (float)local_d8 * fVar3;
+  local_4c = (float)(ps->mountState).startTime * fVar3;
+  local_b8[0] = (ps->mountState).startViewAngles;
+  local_a0 = (ps->mountState).startViewAngles;
+  local_a8 = mountProperties->minClampDeg;
+  local_90 = mountProperties->maxClampDeg;
   local_70 = 0;
   local_6c = 0;
   local_88 = 0;
@@ -488,11 +489,10 @@ PM_ContextMount_ClampViewAngles
   local_d0[0].v[0] = 0.0;
   local_d0[0].v[1] = 0.0;
   local_d0[0].v[2] = 0.0;
-  local_60 = param_2->minResistDeg;
-  local_78 = param_2->maxResistDeg;
+  local_60 = mountProperties->minResistDeg;
+  local_78 = mountProperties->maxResistDeg;
   BG_UpdateViewAngleClamp
-            ((float)(param_3->cmd).serverTime * fVar4,local_d0,(viewClampState *)&local_b8[0]._s_1,
-             ppVar1);
+            ((float)(pm->cmd).serverTime * fVar3,local_d0,(viewClampState *)&local_b8[0]._s_1,ps);
   return true;
 }
 
@@ -508,8 +508,8 @@ PM_ContextMount_ClampViewAngles
 
 void __cdecl
 BG_ContextMount_CalcIconType
-          (playerState_s *param_1,BgWeaponMap *param_2,BgHandler *param_3,ContextMountType param_4,
-          vec3_t *param_5,ContextMountIconType *param_6)
+          (playerState_s *ps,BgWeaponMap *weaponMap,BgHandler *handler,ContextMountType mountType,
+          vec3_t *mountPoint,ContextMountIconType *outIconType)
 
 {
   ContextMountIconType CVar1;
@@ -519,17 +519,17 @@ BG_ContextMount_CalcIconType
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_a8;
-  *param_6 = MOUNT_ICON_TYPE_NONE;
-  AnglesToAxis(&param_1->viewangles,(tmat33_t<vec3_t> *)local_78);
-  BG_GetPlayerEyePosition(param_2,param_1,(vec3_t *)(local_78 + 0x24),param_3);
-  MatrixTransposeTransformVector43(param_5,(tmat43_t<vec3_t> *)local_78,&local_88);
-  if (param_4 == MOUNT_TYPE_TOP) {
+  *outIconType = MOUNT_ICON_TYPE_NONE;
+  AnglesToAxis(&ps->viewangles,(tmat33_t<vec3_t> *)local_78);
+  BG_GetPlayerEyePosition(weaponMap,ps,(vec3_t *)(local_78 + 0x24),handler);
+  MatrixTransposeTransformVector43(mountPoint,(tmat43_t<vec3_t> *)local_78,&local_88);
+  if (mountType == MOUNT_TYPE_TOP) {
     CVar1 = (local_88.v[2] < 0.0) + MOUNT_ICON_TYPE_UP;
   }
   else {
     CVar1 = (0.0 <= local_88.v[1]) + MOUNT_ICON_TYPE_RIGHT;
   }
-  *param_6 = CVar1;
+  *outIconType = CVar1;
   return;
 }
 
@@ -548,98 +548,98 @@ BG_ContextMount_CalcIconType
 
 void __cdecl
 PM_ContextMount_SetEdgeState
-          (pmove_t *param_1,pml_t *param_2,MountSurfaceProperties *param_3,bool param_4,
-          ContextMountState *param_5)
+          (pmove_t *pm,pml_t *pml,MountSurfaceProperties *mountProperties,bool justStartedMount,
+          ContextMountState *inOutMountState)
 
 {
-  playerState_s *ppVar1;
-  undefined1 auVar2 [16];
+  playerState_s *ps;
+  undefined1 auVar1 [16];
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
+  undefined4 uVar4;
   undefined4 uVar5;
   undefined4 uVar6;
-  undefined4 uVar7;
-  bool bVar8;
-  int iVar9;
-  EffectiveStance EVar10;
-  float fVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  bool bVar7;
+  int value;
+  EffectiveStance EVar8;
+  float fVar9;
+  float maxAbsValueSize;
+  undefined1 auVar10 [16];
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0xf8,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_5 == (ContextMountState *)0x0) {
+  if (inOutMountState == (ContextMountState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0xfa,
                        ASSERT_TYPE_ASSERT,"(inOutMountState)","%s");
   }
-  if (param_1 != (pmove_t *)0x0) {
-    ppVar1 = param_1->ps;
-    if (ppVar1 == (playerState_s *)0x0) {
+  if (pm != (pmove_t *)0x0) {
+    ps = pm->ps;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0xfb,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if ((int)param_3->_padding_ != 0) {
-      uVar5 = *(undefined4 *)((longlong)&param_3->_padding_ + 4);
-      lVar3 = param_3->_padding_;
-      uVar6 = *(undefined4 *)&param_3->_padding_;
-      uVar7 = *(undefined4 *)((longlong)&param_3->_padding_ + 4);
-      lVar4 = param_3->_padding_;
-      (param_5->surface).type = *(undefined4 *)&param_3->_padding_;
-      (param_5->surface).id.m_edgeIndex = uVar5;
-      *(longlong *)&(param_5->surface).id.m_entityIndex = lVar3;
-      (param_5->surface).normalFaceIndex = uVar6;
-      (param_5->surface).adjId.m_edgeIndex = uVar7;
-      *(longlong *)&(param_5->surface).adjId.m_entityIndex = lVar4;
-      uVar5 = *(undefined4 *)((longlong)&param_3->_padding_ + 4);
-      lVar3 = param_3->_padding_;
-      (param_5->surface).transitionType = *(undefined4 *)&param_3->_padding_;
-      (param_5->surface).packedRelYawClamp[0] = uVar5;
-      *(longlong *)((param_5->surface).packedRelYawClamp + 1) = lVar3;
-      if (param_4) {
-        fVar12 = 90.0;
-        param_5->startTime = (param_1->cmd).serverTime;
-        param_5->flags = 0;
-        param_5->pullbackStartTime = 0;
-        param_5->pullsideStartTime = 0;
-        fVar11 = I_fclamp(ppVar1->viewHeightCurrent,-90.0,90.0);
-        iVar9 = MSG_PackSignedFloat(fVar11,fVar12,0xb);
-        fVar11 = MSG_UnpackSignedFloat(iVar9,fVar12,0xb);
-        param_5->mountViewHeight = fVar11;
-        EVar10 = PM_GetEffectiveStance(ppVar1);
-        if ((EVar10 != PM_EFF_STANCE_DEFAULT) ||
-           (bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                    ::TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0x1d), bVar8)) {
-          param_5->flags = param_5->flags | 0x10;
+    if ((int)mountProperties->_padding_ != 0) {
+      uVar4 = *(undefined4 *)((longlong)&mountProperties->_padding_ + 4);
+      lVar2 = mountProperties->_padding_;
+      uVar5 = *(undefined4 *)&mountProperties->_padding_;
+      uVar6 = *(undefined4 *)((longlong)&mountProperties->_padding_ + 4);
+      lVar3 = mountProperties->_padding_;
+      (inOutMountState->surface).type = *(undefined4 *)&mountProperties->_padding_;
+      (inOutMountState->surface).id.m_edgeIndex = uVar4;
+      *(longlong *)&(inOutMountState->surface).id.m_entityIndex = lVar2;
+      (inOutMountState->surface).normalFaceIndex = uVar5;
+      (inOutMountState->surface).adjId.m_edgeIndex = uVar6;
+      *(longlong *)&(inOutMountState->surface).adjId.m_entityIndex = lVar3;
+      uVar4 = *(undefined4 *)((longlong)&mountProperties->_padding_ + 4);
+      lVar2 = mountProperties->_padding_;
+      (inOutMountState->surface).transitionType = *(undefined4 *)&mountProperties->_padding_;
+      (inOutMountState->surface).packedRelYawClamp[0] = uVar4;
+      *(longlong *)((inOutMountState->surface).packedRelYawClamp + 1) = lVar2;
+      if (justStartedMount) {
+        maxAbsValueSize = 90.0;
+        inOutMountState->startTime = (pm->cmd).serverTime;
+        inOutMountState->flags = 0;
+        inOutMountState->pullbackStartTime = 0;
+        inOutMountState->pullsideStartTime = 0;
+        fVar9 = I_fclamp(ps->viewHeightCurrent,-90.0,90.0);
+        value = MSG_PackSignedFloat(fVar9,maxAbsValueSize,0xb);
+        fVar9 = MSG_UnpackSignedFloat(value,maxAbsValueSize,0xb);
+        inOutMountState->mountViewHeight = fVar9;
+        EVar8 = PM_GetEffectiveStance(ps);
+        if ((EVar8 != PM_EFF_STANCE_DEFAULT) ||
+           (bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                    ::TestFlagInternal(&ps->pm_flags,ACTIVE,0x1d), bVar7)) {
+          inOutMountState->flags = inOutMountState->flags | 0x10;
         }
-        fVar11 = (ppVar1->viewangles).v[0];
-        (param_5->startViewAngles).v[0] = fVar11;
-        (param_5->startViewAngles).v[1] = (ppVar1->viewangles).v[1];
-        auVar13._0_12_ = ZEXT812(0);
-        auVar13._12_4_ = 0;
-        auVar2 = vroundss_avx(auVar13,ZEXT416((uint)(fVar11 * 182.04445 + 0.5)),1);
-        auVar2 = vcvtdq2ps_avx(ZEXT416((int)auVar2._0_4_ & 0xffff));
-        fVar11 = auVar2._0_4_ * 1.5258789e-05;
-        auVar2 = vroundss_avx(auVar13,ZEXT416((uint)(fVar11 + 0.5)),1);
-        (param_5->startViewAngles).v[0] = (fVar11 - auVar2._0_4_) * 360.0;
-        auVar2 = vroundss_avx(auVar13,ZEXT416((uint)((param_5->startViewAngles).v[1] * 182.04445 +
-                                                    0.5)),1);
-        auVar2 = vcvtdq2ps_avx(ZEXT416((int)auVar2._0_4_ & 0xffff));
-        fVar11 = auVar2._0_4_ * 1.5258789e-05;
-        auVar2 = vroundss_avx(auVar13,ZEXT416((uint)(fVar11 + 0.5)),1);
-        (param_5->startViewAngles).v[1] = (fVar11 - auVar2._0_4_) * 360.0;
+        fVar9 = (ps->viewangles).v[0];
+        (inOutMountState->startViewAngles).v[0] = fVar9;
+        (inOutMountState->startViewAngles).v[1] = (ps->viewangles).v[1];
+        auVar10._0_12_ = ZEXT812(0);
+        auVar10._12_4_ = 0;
+        auVar1 = vroundss_avx(auVar10,ZEXT416((uint)(fVar9 * 182.04445 + 0.5)),1);
+        auVar1 = vcvtdq2ps_avx(ZEXT416((int)auVar1._0_4_ & 0xffff));
+        fVar9 = auVar1._0_4_ * 1.5258789e-05;
+        auVar1 = vroundss_avx(auVar10,ZEXT416((uint)(fVar9 + 0.5)),1);
+        (inOutMountState->startViewAngles).v[0] = (fVar9 - auVar1._0_4_) * 360.0;
+        auVar1 = vroundss_avx(auVar10,ZEXT416((uint)((inOutMountState->startViewAngles).v[1] *
+                                                     182.04445 + 0.5)),1);
+        auVar1 = vcvtdq2ps_avx(ZEXT416((int)auVar1._0_4_ & 0xffff));
+        fVar9 = auVar1._0_4_ * 1.5258789e-05;
+        auVar1 = vroundss_avx(auVar10,ZEXT416((uint)(fVar9 + 0.5)),1);
+        (inOutMountState->startViewAngles).v[1] = (fVar9 - auVar1._0_4_) * 360.0;
         BG_AddPredictableEventToPlayerstate
-                  (EV_MOUNT_ENTER,(param_5->surface).type,(param_1->cmd).serverTime,
-                   param_1->weaponMap,param_1->ps);
+                  (EV_MOUNT_ENTER,(inOutMountState->surface).type,(pm->cmd).serverTime,pm->weaponMap
+                   ,pm->ps);
         return;
       }
       return;
@@ -664,111 +664,111 @@ PM_ContextMount_SetEdgeState
 
 bool __cdecl
 BG_ContextMount_IsViewangleTooShallow
-          (ContextMountType param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_3,vec3_t *param_4)
+          (ContextMountType type,tmat33_t<vec3_t> *viewBasis,vec3_t *entityUp,vec3_t *edgeParallel)
 
 {
   undefined1 auVar1 [16];
-  dvar_t *pdVar2;
+  dvar_t *dvar;
+  float fVar2;
   float fVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
-  undefined1 auVar6 [64];
-  uint uVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [64];
+  uint uVar6;
+  float fVar7;
+  undefined1 auVar8 [64];
   undefined1 auStackY_e8 [32];
   vec3_t local_98;
   vec3_t local_88;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (MOUNT_TYPE_RIGHT < param_1) {
+  if (MOUNT_TYPE_RIGHT < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( COUNT_MOUNT_TYPE )",
                        "type doesn\'t index COUNT_MOUNT_TYPE\n\t%i not in [0, %i)");
   }
-  uVar7 = 0x7fffffff;
-  if (param_1 == MOUNT_TYPE_NONE) {
+  uVar6 = 0x7fffffff;
+  if (type == MOUNT_TYPE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,"(type != MOUNT_TYPE_NONE)","%s");
   }
-  if (param_1 == MOUNT_TYPE_TOP) {
-    auVar6 = ZEXT464(0x3f800000);
-    auVar9 = ZEXT464(0x80000000);
-    if (ABS(ABS(param_3->v[1] * (param_2->_s_1).row0.v[1] + param_3->v[0] * *(float *)param_2 +
-                param_3->v[2] * (param_2->_s_1).row0.v[2]) - 1.0) < 0.001) {
-      local_88.v[0] = -param_2->m[2].v[0];
-      local_88.v[1] = -(param_2->_s_1).row2.v[1];
-      local_88.v[2] = -(param_2->_s_1).row2.v[2];
+  if (type == MOUNT_TYPE_TOP) {
+    auVar5 = ZEXT464(0x3f800000);
+    auVar8 = ZEXT464(0x80000000);
+    if (ABS(ABS(entityUp->v[1] * (viewBasis->_s_1).row0.v[1] + entityUp->v[0] * *(float *)viewBasis
+                + entityUp->v[2] * (viewBasis->_s_1).row0.v[2]) - 1.0) < 0.001) {
+      local_88.v[0] = -viewBasis->m[2].v[0];
+      local_88.v[1] = -(viewBasis->_s_1).row2.v[1];
+      local_88.v[2] = -(viewBasis->_s_1).row2.v[2];
     }
     else {
-      ProjectPointOnPlane(param_2->m,param_3,&local_88);
-      auVar5 = ZEXT416((uint)SQRT(local_88.v[0] * local_88.v[0] + local_88.v[1] * local_88.v[1] +
+      ProjectPointOnPlane(viewBasis->m,entityUp,&local_88);
+      auVar4 = ZEXT416((uint)SQRT(local_88.v[0] * local_88.v[0] + local_88.v[1] * local_88.v[1] +
                                   local_88.v[2] * local_88.v[2]));
-      auVar1 = vcmpss_avx(auVar5,auVar9._0_16_,2);
-      auVar1 = vblendvps_avx(auVar5,auVar6._0_16_,auVar1);
-      fVar4 = auVar6._0_4_ / auVar1._0_4_;
-      local_88.v[0] = local_88.v[0] * fVar4;
-      local_88.v[2] = local_88.v[2] * fVar4;
-      local_88.v[1] = local_88.v[1] * fVar4;
+      auVar1 = vcmpss_avx(auVar4,auVar8._0_16_,2);
+      auVar1 = vblendvps_avx(auVar4,auVar5._0_16_,auVar1);
+      fVar3 = auVar5._0_4_ / auVar1._0_4_;
+      local_88.v[0] = local_88.v[0] * fVar3;
+      local_88.v[2] = local_88.v[2] * fVar3;
+      local_88.v[1] = local_88.v[1] * fVar3;
     }
-    ProjectPointOnPlane(param_4,param_3,&local_98);
-    auVar5 = ZEXT416((uint)SQRT(local_98.v[0] * local_98.v[0] + local_98.v[1] * local_98.v[1] +
+    ProjectPointOnPlane(edgeParallel,entityUp,&local_98);
+    auVar4 = ZEXT416((uint)SQRT(local_98.v[0] * local_98.v[0] + local_98.v[1] * local_98.v[1] +
                                 local_98.v[2] * local_98.v[2]));
-    auVar1 = vcmpss_avx(auVar5,auVar9._0_16_,2);
-    auVar1 = vblendvps_avx(auVar5,auVar6._0_16_,auVar1);
-    fVar4 = auVar6._0_4_ / auVar1._0_4_;
-    local_98.v[0] = local_98.v[0] * fVar4;
-    local_98.v[2] = local_98.v[2] * fVar4;
-    local_98.v[1] = local_98.v[1] * fVar4;
-    pdVar2 = DCONST_DVARFLT_mount_top_max_yaw;
+    auVar1 = vcmpss_avx(auVar4,auVar8._0_16_,2);
+    auVar1 = vblendvps_avx(auVar4,auVar5._0_16_,auVar1);
+    fVar3 = auVar5._0_4_ / auVar1._0_4_;
+    local_98.v[0] = local_98.v[0] * fVar3;
+    local_98.v[2] = local_98.v[2] * fVar3;
+    local_98.v[1] = local_98.v[1] * fVar3;
+    dvar = DCONST_DVARFLT_mount_top_max_yaw;
   }
   else {
-    local_88.v[0] = (float)*(undefined4 *)param_2;
-    local_88.v[1] = (param_2->_s_1).row0.v[1];
-    local_88.v[2] = (param_2->_s_1).row0.v[2];
-    ProjectPointOnPlane(param_4,param_2->m + 1,&local_98);
-    auVar6 = ZEXT464(0x3f800000);
-    auVar5 = ZEXT416((uint)SQRT(local_98.v[0] * local_98.v[0] + local_98.v[1] * local_98.v[1] +
+    local_88.v[0] = (float)*(undefined4 *)viewBasis;
+    local_88.v[1] = (viewBasis->_s_1).row0.v[1];
+    local_88.v[2] = (viewBasis->_s_1).row0.v[2];
+    ProjectPointOnPlane(edgeParallel,viewBasis->m + 1,&local_98);
+    auVar5 = ZEXT464(0x3f800000);
+    auVar4 = ZEXT416((uint)SQRT(local_98.v[0] * local_98.v[0] + local_98.v[1] * local_98.v[1] +
                                 local_98.v[2] * local_98.v[2]));
-    auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
-    auVar1 = vblendvps_avx(auVar5,auVar6._0_16_,auVar1);
-    fVar4 = 1.0 / auVar1._0_4_;
-    local_98.v[0] = local_98.v[0] * fVar4;
-    local_98.v[2] = local_98.v[2] * fVar4;
-    local_98.v[1] = local_98.v[1] * fVar4;
-    pdVar2 = DCONST_DVARMPFLT_mount_side_max_pitch;
+    auVar1 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar4,auVar5._0_16_,auVar1);
+    fVar3 = 1.0 / auVar1._0_4_;
+    local_98.v[0] = local_98.v[0] * fVar3;
+    local_98.v[2] = local_98.v[2] * fVar3;
+    local_98.v[1] = local_98.v[1] * fVar3;
+    dvar = DCONST_DVARMPFLT_mount_side_max_pitch;
   }
-  if (pdVar2 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar2);
-  fVar4 = (pdVar2->current).value;
-  fVar3 = auVar6._0_4_;
+  Dvar_CheckFrontendServerThread(dvar);
+  fVar3 = (dvar->current).value;
+  fVar2 = auVar5._0_4_;
   if (0.002 <= (float)((uint)((local_88.v[0] * local_88.v[0] + local_88.v[1] * local_88.v[1] +
-                              local_88.v[2] * local_88.v[2]) - fVar3) & uVar7)) {
+                              local_88.v[2] * local_88.v[2]) - fVar2) & uVar6)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( viewForward ) )",
                        "(%g, %g, %g) len %g");
   }
   if (0.002 <= (float)((uint)((local_98.v[0] * local_98.v[0] + local_98.v[1] * local_98.v[1] +
-                              local_98.v[2] * local_98.v[2]) - fVar3) & uVar7)) {
+                              local_98.v[2] * local_98.v[2]) - fVar2) & uVar6)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( projectedEdge ) )",
                        "(%g, %g, %g) len %g");
   }
-  fVar8 = 90.0;
-  if ((0.0 <= fVar4) && (fVar4 <= 90.0)) {
-    fVar3 = I_fclamp(local_98.v[0] * local_88.v[0] + local_98.v[1] * local_88.v[1] +
-                     local_98.v[2] * local_88.v[2],-1.0,fVar3);
-    fVar3 = acosf(fVar3);
-    return fVar4 < (float)((uint)(fVar8 - fVar3 * 57.295776) & uVar7);
+  fVar7 = 90.0;
+  if ((0.0 <= fVar3) && (fVar3 <= 90.0)) {
+    fVar2 = I_fclamp(local_98.v[0] * local_88.v[0] + local_98.v[1] * local_88.v[1] +
+                     local_98.v[2] * local_88.v[2],-1.0,fVar2);
+    fVar2 = acosf(fVar2);
+    return fVar3 < (float)((uint)(fVar7 - fVar2 * 57.295776) & uVar6);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x13d,
@@ -803,8 +803,8 @@ BG_ContextMount_IsViewangleTooShallow
 
 bool __cdecl
 BG_ContextMount_UpdatePlayerPullingAway
-          (pmove_t *param_1,pml_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec3_t *param_6)
+          (pmove_t *pm,pml_t *pml,vec3_t *entityUp,vec3_t *edgeParallel,vec3_t *edgeNormal,
+          vec3_t *edgeBelow)
 
 {
   ContextMountType CVar1;
@@ -816,23 +816,23 @@ BG_ContextMount_UpdatePlayerPullingAway
   dvar_t *pdVar7;
   uint uVar8;
   int iVar9;
-  char *pcVar10;
-  uint uVar11;
-  undefined1 auVar12 [16];
-  float fVar13;
-  undefined1 auVar14 [16];
+  char *dvarName;
+  uint uVar10;
+  undefined1 auVar11 [16];
+  float fVar12;
+  undefined1 auVar13 [16];
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
-  double dVar19;
+  undefined1 auVar17 [64];
+  double dVar18;
+  uint uVar19;
   uint uVar20;
   uint uVar21;
   uint uVar22;
-  uint uVar23;
-  undefined1 auVar24 [64];
+  undefined1 auVar23 [64];
+  float fVar24;
   float fVar25;
-  float fVar26;
   undefined1 auStackY_128 [32];
   float local_e0;
   float fStack_dc;
@@ -842,23 +842,23 @@ BG_ContextMount_UpdatePlayerPullingAway
   
   pdVar7 = DCONST_DVARBOOL_mount_pull_away_enabled;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_128;
-  _local_e0 = param_5;
-  if (param_1 == (pmove_t *)0x0) {
+  _local_e0 = edgeNormal;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x147,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x148,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x149,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
+  ppVar3 = pm->ps;
   if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x149,
@@ -884,16 +884,16 @@ BG_ContextMount_UpdatePlayerPullingAway
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_pull_away_enabled);
   pdVar5 = DCONST_DVARBOOL_mount_controls_project_input_desires;
-  if (((pdVar7->current).enabled == false) || (((param_1->cmd).buttons & 0x80000000000000) != 0)) {
+  if (((pdVar7->current).enabled == false) || (((pm->cmd).buttons & 0x80000000000000) != 0)) {
     (ppVar3->mountState).pullbackStartTime = 0;
     (ppVar3->mountState).pullsideStartTime = 0;
     return false;
   }
   CVar1 = (ppVar3->mountState).surface.type;
-  uVar20 = 0x7fffffff;
+  uVar19 = 0x7fffffff;
+  uVar20 = 0;
   uVar21 = 0;
   uVar22 = 0;
-  uVar23 = 0;
   if (CVar1 == MOUNT_TYPE_TOP) {
     if (DCONST_DVARBOOL_mount_controls_project_input_desires == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -902,33 +902,33 @@ BG_ContextMount_UpdatePlayerPullingAway
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_controls_project_input_desires);
     if ((pdVar5->current).enabled != false) {
-      uVar8 = (uint)(param_1->cmd).rightmove;
-      uVar11 = (uint)(param_1->cmd).forwardmove;
-      fVar15 = SQRT((float)(int)(uVar11 * uVar11 + uVar8 * uVar8));
-      if (1e-06 < fVar15) {
-        auVar18 = ZEXT464(0x3f800000);
+      uVar8 = (uint)(pm->cmd).rightmove;
+      uVar10 = (uint)(pm->cmd).forwardmove;
+      fVar14 = SQRT((float)(int)(uVar10 * uVar10 + uVar8 * uVar8));
+      if (1e-06 < fVar14) {
+        auVar17 = ZEXT464(0x3f800000);
         auVar4 = vcvtdq2ps_avx(ZEXT416(uVar8));
-        fVar13 = auVar4._0_4_;
-        auVar12._0_4_ = (uint)fVar13 & uVar20;
-        auVar12._4_4_ = auVar4._4_4_ & uVar21;
-        auVar12._8_4_ = auVar4._8_4_ & uVar22;
-        auVar12._12_4_ = auVar4._12_4_ & uVar23;
-        auVar4 = vcvtdq2ps_avx(ZEXT416(uVar11));
-        fVar16 = auVar4._0_4_;
-        auVar14._0_4_ = (uint)fVar16 & uVar20;
-        auVar14._4_4_ = auVar4._4_4_ & uVar21;
-        auVar14._8_4_ = auVar4._8_4_ & uVar22;
-        auVar14._12_4_ = auVar4._12_4_ & uVar23;
-        auVar4 = vmaxss_avx(auVar14,auVar12);
-        fVar26 = auVar4._0_4_ * (0.007874016 / fVar15);
-        fVar17 = (fVar13 * (param_2->right).v[0] + fVar16 * (param_2->forward).v[0]) * fVar26;
-        fVar25 = (fVar13 * (param_2->right).v[1] + fVar16 * (param_2->forward).v[1]) * fVar26;
-        fVar26 = (fVar13 * (param_2->right).v[2] + fVar16 * (param_2->forward).v[2]) * fVar26;
-        if (0.001 <= (float)((uint)((float)((uint)(param_3->v[1] * *(float *)(_local_e0 + 4) +
-                                                   param_3->v[0] * *(float *)_local_e0 +
-                                                  param_3->v[2] * *(float *)(_local_e0 + 8)) &
-                                           uVar20) - 1.0) & uVar20)) {
-          ProjectPointOnPlane((vec3_t *)_local_e0,param_3,(vec3_t *)&local_e0);
+        fVar12 = auVar4._0_4_;
+        auVar11._0_4_ = (uint)fVar12 & uVar19;
+        auVar11._4_4_ = auVar4._4_4_ & uVar20;
+        auVar11._8_4_ = auVar4._8_4_ & uVar21;
+        auVar11._12_4_ = auVar4._12_4_ & uVar22;
+        auVar4 = vcvtdq2ps_avx(ZEXT416(uVar10));
+        fVar15 = auVar4._0_4_;
+        auVar13._0_4_ = (uint)fVar15 & uVar19;
+        auVar13._4_4_ = auVar4._4_4_ & uVar20;
+        auVar13._8_4_ = auVar4._8_4_ & uVar21;
+        auVar13._12_4_ = auVar4._12_4_ & uVar22;
+        auVar4 = vmaxss_avx(auVar13,auVar11);
+        fVar25 = auVar4._0_4_ * (0.007874016 / fVar14);
+        fVar16 = (fVar12 * (pml->right).v[0] + fVar15 * (pml->forward).v[0]) * fVar25;
+        fVar24 = (fVar12 * (pml->right).v[1] + fVar15 * (pml->forward).v[1]) * fVar25;
+        fVar25 = (fVar12 * (pml->right).v[2] + fVar15 * (pml->forward).v[2]) * fVar25;
+        if (0.001 <= (float)((uint)((float)((uint)(entityUp->v[1] * *(float *)(_local_e0 + 4) +
+                                                   entityUp->v[0] * *(float *)_local_e0 +
+                                                  entityUp->v[2] * *(float *)(_local_e0 + 8)) &
+                                           uVar19) - 1.0) & uVar19)) {
+          ProjectPointOnPlane((vec3_t *)_local_e0,entityUp,(vec3_t *)&local_e0);
           if (local_e0 * local_e0 + fStack_dc * fStack_dc + (float)local_d8 * (float)local_d8 <=
               1e-12) {
             iVar9 = 0x179;
@@ -936,16 +936,16 @@ BG_ContextMount_UpdatePlayerPullingAway
           }
         }
         else {
-          if ((float)((uint)((float)((uint)(param_3->v[1] * param_6->v[1] +
-                                            param_3->v[0] * param_6->v[0] +
-                                           param_3->v[2] * param_6->v[2]) & uVar20) - 1.0) & uVar20)
-              < 0.001) {
+          if ((float)((uint)((float)((uint)(entityUp->v[1] * edgeBelow->v[1] +
+                                            entityUp->v[0] * edgeBelow->v[0] +
+                                           entityUp->v[2] * edgeBelow->v[2]) & uVar19) - 1.0) &
+                     uVar19) < 0.001) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",
                                0x170,ASSERT_TYPE_ASSERT,"(!Vec3IsParallel( edgeBelow, entityUp ))",
                                "%s");
           }
-          ProjectPointOnPlane(param_6,param_3,(vec3_t *)&local_e0);
+          ProjectPointOnPlane(edgeBelow,entityUp,(vec3_t *)&local_e0);
           if (local_e0 * local_e0 + fStack_dc * fStack_dc + (float)local_d8 * (float)local_d8 <=
               1e-12) {
             iVar9 = 0x172;
@@ -956,51 +956,51 @@ LAB_14026e73b:
                                "((1.0E-6 * 1.0E-6) < Vec3LengthSq( projectedWallNormal ))","%s");
           }
         }
-        dVar19 = 1e-12;
-        auVar24 = ZEXT464(0x80000000);
-        auVar12 = ZEXT416((uint)SQRT(local_e0 * local_e0 + fStack_dc * fStack_dc +
+        dVar18 = 1e-12;
+        auVar23 = ZEXT464(0x80000000);
+        auVar11 = ZEXT416((uint)SQRT(local_e0 * local_e0 + fStack_dc * fStack_dc +
                                      (float)local_d8 * (float)local_d8));
-        auVar4 = vcmpss_avx(auVar12,auVar24._0_16_,2);
-        auVar4 = vblendvps_avx(auVar12,auVar18._0_16_,auVar4);
-        fVar15 = auVar18._0_4_ / auVar4._0_4_;
-        local_d8 = (float)local_d8 * fVar15;
-        fStack_dc = fStack_dc * fVar15;
-        local_e0 = local_e0 * fVar15;
-        if ((float)((uint)((float)((uint)(param_4->v[1] * param_3->v[1] +
-                                          param_3->v[0] * param_4->v[0] +
-                                         param_4->v[2] * param_3->v[2]) & uVar20) - auVar18._0_4_) &
-                   uVar20) < 0.001) {
+        auVar4 = vcmpss_avx(auVar11,auVar23._0_16_,2);
+        auVar4 = vblendvps_avx(auVar11,auVar17._0_16_,auVar4);
+        fVar14 = auVar17._0_4_ / auVar4._0_4_;
+        local_d8 = (float)local_d8 * fVar14;
+        fStack_dc = fStack_dc * fVar14;
+        local_e0 = local_e0 * fVar14;
+        if ((float)((uint)((float)((uint)(edgeParallel->v[1] * entityUp->v[1] +
+                                          entityUp->v[0] * edgeParallel->v[0] +
+                                         edgeParallel->v[2] * entityUp->v[2]) & uVar19) -
+                          auVar17._0_4_) & uVar19) < 0.001) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",
                              0x17e,ASSERT_TYPE_ASSERT,"(!Vec3IsParallel( edgeParallel, entityUp ))",
                              "%s");
         }
-        ProjectPointOnPlane(param_4,param_3,&local_d0);
+        ProjectPointOnPlane(edgeParallel,entityUp,&local_d0);
         if ((double)(local_d0.v[0] * local_d0.v[0] + local_d0.v[1] * local_d0.v[1] +
-                    local_d0.v[2] * local_d0.v[2]) <= dVar19) {
+                    local_d0.v[2] * local_d0.v[2]) <= dVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",
                              0x180,ASSERT_TYPE_ASSERT,
                              "((1.0E-6 * 1.0E-6) < Vec3LengthSq( projectedEdgeLeft ))","%s");
         }
-        auVar12 = ZEXT416((uint)SQRT(local_d0.v[0] * local_d0.v[0] + local_d0.v[1] * local_d0.v[1] +
+        auVar11 = ZEXT416((uint)SQRT(local_d0.v[0] * local_d0.v[0] + local_d0.v[1] * local_d0.v[1] +
                                      local_d0.v[2] * local_d0.v[2]));
-        auVar4 = vcmpss_avx(auVar12,auVar24._0_16_,2);
-        auVar4 = vblendvps_avx(auVar12,auVar18._0_16_,auVar4);
-        fVar13 = auVar18._0_4_ / auVar4._0_4_;
-        fVar15 = fVar17 * local_e0 + fVar25 * fStack_dc + fVar26 * (float)local_d8;
-        fVar17 = (float)((uint)(local_d0.v[0] * fVar13 * fVar17 + local_d0.v[1] * fVar13 * fVar25 +
-                               local_d0.v[2] * fVar13 * fVar26) & uVar20);
+        auVar4 = vcmpss_avx(auVar11,auVar23._0_16_,2);
+        auVar4 = vblendvps_avx(auVar11,auVar17._0_16_,auVar4);
+        fVar12 = auVar17._0_4_ / auVar4._0_4_;
+        fVar14 = fVar16 * local_e0 + fVar24 * fStack_dc + fVar25 * (float)local_d8;
+        fVar16 = (float)((uint)(local_d0.v[0] * fVar12 * fVar16 + local_d0.v[1] * fVar12 * fVar24 +
+                               local_d0.v[2] * fVar12 * fVar25) & uVar19);
       }
       else {
-        fVar15 = 0.0;
-        fVar17 = 0.0;
+        fVar14 = 0.0;
+        fVar16 = 0.0;
       }
       goto LAB_14026e97f;
     }
   }
-  fVar15 = (float)(int)(param_1->cmd).forwardmove * -0.007874016;
-  fVar17 = (float)(int)(param_1->cmd).rightmove * 0.007874016;
+  fVar14 = (float)(int)(pm->cmd).forwardmove * -0.007874016;
+  fVar16 = (float)(int)(pm->cmd).rightmove * 0.007874016;
 LAB_14026e97f:
   pdVar7 = DCONST_DVARBOOL_mount_pullforward_enabled;
   if (DCONST_DVARBOOL_mount_pullforward_enabled == (dvar_t *)0x0) {
@@ -1011,7 +1011,7 @@ LAB_14026e97f:
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_pullforward_enabled);
   pdVar5 = DCONST_DVARFLT_mount_pullback_forward_move_fraction;
   if ((pdVar7->current).enabled != false) {
-    fVar15 = (float)((uint)fVar15 & uVar20);
+    fVar14 = (float)((uint)fVar14 & uVar19);
   }
   if (DCONST_DVARFLT_mount_pullback_forward_move_fraction == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1019,9 +1019,9 @@ LAB_14026e97f:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_pullback_forward_move_fraction);
-  if ((pdVar5->current).value < fVar15) {
+  if ((pdVar5->current).value < fVar14) {
     if ((ppVar3->mountState).pullbackStartTime == 0) {
-      (ppVar3->mountState).pullbackStartTime = (param_1->cmd).serverTime;
+      (ppVar3->mountState).pullbackStartTime = (pm->cmd).serverTime;
     }
   }
   else {
@@ -1037,17 +1037,17 @@ LAB_14026e97f:
   pdVar5 = DCONST_DVARFLT_mount_pullside_side_move_fraction;
   if ((pdVar7->current).enabled == false) {
     if ((ppVar3->mountState).surface.type == MOUNT_TYPE_LEFT) {
-      fVar17 = -fVar17;
+      fVar16 = -fVar16;
     }
   }
   else {
-    fVar17 = (float)((uint)fVar17 & uVar20);
+    fVar16 = (float)((uint)fVar16 & uVar19);
   }
   if (DCONST_DVARFLT_mount_pullside_side_move_fraction != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_pullside_side_move_fraction);
-    if ((pdVar5->current).value < fVar17) {
+    if ((pdVar5->current).value < fVar16) {
       if ((ppVar3->mountState).pullsideStartTime == 0) {
-        (ppVar3->mountState).pullsideStartTime = (param_1->cmd).serverTime;
+        (ppVar3->mountState).pullsideStartTime = (pm->cmd).serverTime;
       }
     }
     else {
@@ -1056,7 +1056,7 @@ LAB_14026e97f:
     pdVar7 = DCONST_DVARINT_mount_pullback_time_ms;
     iVar9 = (ppVar3->mountState).pullbackStartTime;
     if (0 < iVar9) {
-      iVar2 = (param_1->cmd).serverTime;
+      iVar2 = (pm->cmd).serverTime;
       if (DCONST_DVARINT_mount_pullback_time_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1070,16 +1070,16 @@ LAB_14026e97f:
     }
     iVar9 = (ppVar3->mountState).pullsideStartTime;
     if (0 < iVar9) {
-      iVar2 = (param_1->cmd).serverTime;
+      iVar2 = (pm->cmd).serverTime;
       if (CVar1 == MOUNT_TYPE_TOP) {
-        pcVar10 = "mount_pullside_top_time_ms";
+        dvarName = "mount_pullside_top_time_ms";
         pdVar7 = DCONST_DVARINT_mount_pullside_top_time_ms;
       }
       else {
-        pcVar10 = "mount_pullside_side_time_ms";
+        dvarName = "mount_pullside_side_time_ms";
         pdVar7 = DCONST_DVARINT_mount_pullside_side_time_ms;
       }
-      iVar6 = Dvar_GetInt_Internal_DebugName(pdVar7,pcVar10);
+      iVar6 = Dvar_GetInt_Internal_DebugName(pdVar7,dvarName);
       if (iVar6 < iVar2 - iVar9) {
         return true;
       }
@@ -1100,10 +1100,10 @@ LAB_14026e97f:
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,int,char_const_*,int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,int param_4,char *param_5,int param_6,
-          char *param_7,char *param_8,char *param_9,float param_10,char *param_11,float param_12,
-          char *param_13,float param_14,char *param_15,float param_16,char *param_17,float param_18,
-          char *param_19,float param_20,char *param_21,int param_22)
+          (ulong64 userId,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,char *<args_5>,char *<args_6>,float <args_7>,char *<args_8>,float <args_9>,
+          char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,char *<args_14>,
+          float <args_15>,char *<args_16>,float <args_17>,char *<args_18>,int <args_19>)
 
 {
   bool bVar1;
@@ -1121,27 +1121,27 @@ DLog_RecordEvent<4096,char_const_*,int,char_const_*,int,char_const_*,char_const_
   
   uStack_48 = 0x1402692a7;
   local_58 = __security_cookie ^ (ulonglong)auStack_1208;
-  local_11e0 = param_7;
-  local_11e8 = param_8;
-  local_11d8 = param_15;
-  local_11d0 = param_17;
-  local_11c8 = param_19;
-  local_11c0 = param_21;
+  local_11e0 = <args_4>;
+  local_11e8 = <args_5>;
+  local_11d8 = <args_12>;
+  local_11d0 = <args_14>;
+  local_11c8 = <args_16>;
+  local_11c0 = <args_18>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_Int32(&local_11b8,param_5,param_6), bVar1 &&
+    if ((((bVar1) && (bVar1 = DLog_Int32(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_Int32(&local_11b8,<args_2>,<args_3>), bVar1 &&
          ((bVar1 = DLog_String(&local_11b8,local_11e0,local_11e8,false), bVar1 &&
-          (bVar1 = DLog_Float32(&local_11b8,param_9,param_10), bVar1)))))) &&
-       ((bVar1 = DLog_Float32(&local_11b8,param_11,param_12), bVar1 &&
-        (((((bVar1 = DLog_Float32(&local_11b8,param_13,param_14), bVar1 &&
-            (bVar1 = DLog_Float32(&local_11b8,local_11d8,param_16), bVar1)) &&
-           (bVar1 = DLog_Float32(&local_11b8,local_11d0,param_18), bVar1)) &&
-          ((bVar1 = DLog_Float32(&local_11b8,local_11c8,param_20), bVar1 &&
-           (bVar1 = DLog_Int32(&local_11b8,local_11c0,param_22), bVar1)))) &&
+          (bVar1 = DLog_Float32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+       ((bVar1 = DLog_Float32(&local_11b8,<args_8>,<args_9>), bVar1 &&
+        (((((bVar1 = DLog_Float32(&local_11b8,<args_10>,<args_11>), bVar1 &&
+            (bVar1 = DLog_Float32(&local_11b8,local_11d8,<args_13>), bVar1)) &&
+           (bVar1 = DLog_Float32(&local_11b8,local_11d0,<args_15>), bVar1)) &&
+          ((bVar1 = DLog_Float32(&local_11b8,local_11c8,<args_17>), bVar1 &&
+           (bVar1 = DLog_Int32(&local_11b8,local_11c0,<args_19>), bVar1)))) &&
          (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))))) {
       return true;
     }
@@ -1154,47 +1154,47 @@ DLog_RecordEvent<4096,char_const_*,int,char_const_*,int,char_const_*,char_const_
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,int,char_const_*,int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,int param_4,char *param_5,int param_6,
-          char *param_7,char *param_8,char *param_9,float param_10,char *param_11,float param_12,
-          char *param_13,float param_14,char *param_15,float param_16,char *param_17,float param_18,
-          char *param_19,float param_20,char *param_21,int param_22)
+          (ulong64 userId,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,char *<args_5>,char *<args_6>,float <args_7>,char *<args_8>,float <args_9>,
+          char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,char *<args_14>,
+          float <args_15>,char *<args_16>,float <args_17>,char *<args_18>,int <args_19>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_RecordEvent<4096,char_const_*,int,char_const_*,int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,int>
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                     param_10,param_11,param_12,param_13,param_14,param_15,param_16,param_17,
-                     param_18,param_19,param_20,param_21,param_22);
+                    (userId,name,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                     <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                     <args_15>,<args_16>,<args_17>,<args_18>,<args_19>);
   return bVar1;
 }
 
 
 // 1402696D0  truncate_cast<short,int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-short __cdecl truncate_cast<short,int>(int param_1)
+short __cdecl truncate_cast<short,int>(int val)
 
 {
-  if (0xffff < param_1 + 0x8000U) {
+  if (0xffff < val + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (short)param_1;
+  return (short)val;
 }
 
 
 // 140269770  truncate_cast<unsigned_short,unsigned_int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-ushort __cdecl truncate_cast<unsigned_short,unsigned_int>(uint param_1)
+ushort __cdecl truncate_cast<unsigned_short,unsigned_int>(uint val)
 
 {
-  if (0xffff < param_1) {
+  if (0xffff < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (ushort)param_1;
+  return (ushort)val;
 }
 
 
@@ -1205,18 +1205,18 @@ ushort __cdecl truncate_cast<unsigned_short,unsigned_int>(uint param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_ContextMount_IsBlendingToMount(playerState_s *param_1)
+bool __cdecl BG_ContextMount_IsBlendingToMount(playerState_s *ps)
 
 {
   float fVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x1cd,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((((param_1->mountState).endTime <= (param_1->mountState).startTime) &&
-      (fVar1 = (param_1->mountState).mountFraction, 0.0 < fVar1)) && (fVar1 < 1.0)) {
+  if ((((ps->mountState).endTime <= (ps->mountState).startTime) &&
+      (fVar1 = (ps->mountState).mountFraction, 0.0 < fVar1)) && (fVar1 < 1.0)) {
     return true;
   }
   return false;
@@ -1251,20 +1251,20 @@ bool __cdecl BG_ContextMount_IsBlendingToMount(playerState_s *param_1)
 
 void __cdecl
 BG_ContextMount_Cancel
-          (BgWeaponMap *param_1,playerState_s *param_2,int param_3,bool param_4,BgHandler *param_5,
-          char *param_6,bool param_7)
+          (BgWeaponMap *weaponMap,playerState_s *ps,int gameTime,bool cancelToLowerStance,
+          BgHandler *handler,char *debugString,bool putMountOnCooldown)
 
 {
   int *piVar1;
   float fVar2;
-  ContextMountType CVar3;
-  dvar_t *pdVar4;
-  char cVar5;
-  int iVar6;
-  SuitDef *pSVar7;
-  entity_event_t eVar8;
-  float fVar9;
-  float fVar10;
+  ContextMountType eventParm;
+  dvar_t *pdVar3;
+  char cVar4;
+  int iVar5;
+  SuitDef *pSVar6;
+  entity_event_t newEvent;
+  float fVar7;
+  float maxAbsValueSize;
   undefined1 auStackY_e8 [32];
   vec3_t local_a8;
   vec3_t local_98;
@@ -1272,68 +1272,68 @@ BG_ContextMount_Cancel
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x1d8,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar6 = (param_2->mountState).startTime;
-  if ((param_2->mountState).endTime < iVar6) {
-    (**(code **)((longlong)*param_5 + 0x198))(param_5,param_2->clientNum,iVar6,param_3);
-    WorldUpReferenceFrame::WorldUpReferenceFrame(&local_88,param_2,param_5);
+  iVar5 = (ps->mountState).startTime;
+  if ((ps->mountState).endTime < iVar5) {
+    (**(code **)((longlong)*handler + 0x198))(handler,ps->clientNum,iVar5,gameTime);
+    WorldUpReferenceFrame::WorldUpReferenceFrame(&local_88,ps,handler);
     WorldUpReferenceFrame::GetUpVector(&local_88,&local_a8);
-    BG_GetPlayerEyePosition(param_1,param_2,&local_98,param_5);
-    fVar9 = (param_2->origin).v[1];
-    fVar2 = (param_2->origin).v[2];
-    fVar10 = 90.0;
-    piVar1 = &(param_2->mountState).flags;
+    BG_GetPlayerEyePosition(weaponMap,ps,&local_98,handler);
+    fVar7 = (ps->origin).v[1];
+    fVar2 = (ps->origin).v[2];
+    maxAbsValueSize = 90.0;
+    piVar1 = &(ps->mountState).flags;
     *piVar1 = *piVar1 | 8;
-    fVar9 = I_fclamp((local_a8.v[0] * local_98.v[0] + local_a8.v[1] * local_98.v[1] +
+    fVar7 = I_fclamp((local_a8.v[0] * local_98.v[0] + local_a8.v[1] * local_98.v[1] +
                      local_a8.v[2] * local_98.v[2]) -
-                     (local_a8.v[1] * fVar9 + local_a8.v[0] * (param_2->origin).v[0] +
+                     (local_a8.v[1] * fVar7 + local_a8.v[0] * (ps->origin).v[0] +
                      local_a8.v[2] * fVar2),-90.0,90.0);
-    iVar6 = MSG_PackSignedFloat(fVar9,fVar10,0xb);
-    fVar9 = MSG_UnpackSignedFloat(iVar6,fVar10,0xb);
-    (param_2->mountState).mountViewHeight = fVar9;
-    param_2->viewHeightLerpTime = 0;
-    if (param_7) {
-      piVar1 = &(param_2->mountState).flags;
+    iVar5 = MSG_PackSignedFloat(fVar7,maxAbsValueSize,0xb);
+    fVar7 = MSG_UnpackSignedFloat(iVar5,maxAbsValueSize,0xb);
+    (ps->mountState).mountViewHeight = fVar7;
+    ps->viewHeightLerpTime = 0;
+    if (putMountOnCooldown) {
+      piVar1 = &(ps->mountState).flags;
       *piVar1 = *piVar1 | 2;
     }
-    if (param_4) {
-      iVar6 = (param_2->mountState).startTime;
-      if ((iVar6 == 0) || (iVar6 <= (param_2->mountState).endTime)) {
+    if (cancelToLowerStance) {
+      iVar5 = (ps->mountState).startTime;
+      if ((iVar5 == 0) || (iVar5 <= (ps->mountState).endTime)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x6a8
                            ,ASSERT_TYPE_ASSERT,"(BG_ContextMount_IsActive( ps ))",
                            "%s\n\tContext mount must be active when invoking GetViewHeightTarget()")
         ;
       }
-      fVar9 = (local_a8.v[1] * (param_2->mountState).eyePoint.v[1] +
-               local_a8.v[0] * (param_2->mountState).eyePoint.v[0] +
-              local_a8.v[2] * (param_2->mountState).eyePoint.v[2]) -
-              (local_a8.v[1] * (param_2->origin).v[1] + local_a8.v[0] * (param_2->origin).v[0] +
-              local_a8.v[2] * (param_2->origin).v[2]);
-      pSVar7 = BG_GetSuitDef(param_2->suitIndex);
-      eVar8 = EV_STANCE_FORCE_CROUCH;
-      if (fVar9 <= (float)pSVar7->viewheight_crouch) {
-        eVar8 = EV_STANCE_FORCE_PRONE;
+      fVar7 = (local_a8.v[1] * (ps->mountState).eyePoint.v[1] +
+               local_a8.v[0] * (ps->mountState).eyePoint.v[0] +
+              local_a8.v[2] * (ps->mountState).eyePoint.v[2]) -
+              (local_a8.v[1] * (ps->origin).v[1] + local_a8.v[0] * (ps->origin).v[0] +
+              local_a8.v[2] * (ps->origin).v[2]);
+      pSVar6 = BG_GetSuitDef(ps->suitIndex);
+      newEvent = EV_STANCE_FORCE_CROUCH;
+      if (fVar7 <= (float)pSVar6->viewheight_crouch) {
+        newEvent = EV_STANCE_FORCE_PRONE;
       }
-      BG_AddPredictableEventToPlayerstate(eVar8,0,param_3,param_1,param_2);
+      BG_AddPredictableEventToPlayerstate(newEvent,0,gameTime,weaponMap,ps);
     }
-    CVar3 = (param_2->mountState).surface.type;
-    (param_2->mountState).endTime = param_3;
-    BG_AddPredictableEventToPlayerstate(EV_MOUNT_EXIT,CVar3,param_3,param_1,param_2);
-    pdVar4 = DCONST_DVARINT_mount_debug;
+    eventParm = (ps->mountState).surface.type;
+    (ps->mountState).endTime = gameTime;
+    BG_AddPredictableEventToPlayerstate(EV_MOUNT_EXIT,eventParm,gameTime,weaponMap,ps);
+    pdVar3 = DCONST_DVARINT_mount_debug;
     if (DCONST_DVARINT_mount_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_mount_debug);
-    if ((pdVar4->current).integer != 0) {
-      cVar5 = (**(code **)((longlong)*param_5 + 0x1c0))(param_5);
-      if (cVar5 != '\0') {
+    if ((pdVar3->current).integer != 0) {
+      cVar4 = (**(code **)((longlong)*handler + 0x1c0))(handler);
+      if (cVar4 != '\0') {
         Com_Printf(0x11,"Context Mount Cancelled: %s\n");
       }
     }
@@ -1346,23 +1346,24 @@ BG_ContextMount_Cancel
 
 float __cdecl
 BG_ContextMount_CalculateMountFraction
-          (ContextMountType param_1,int param_2,int param_3,int param_4,int param_5,int param_6)
+          (ContextMountType mountType,int enterDurationMs,int exitDurationMs,int serverTime,
+          int mountStartTime,int mountEndTime)
 
 {
   int iVar1;
   float fVar2;
   
-  if (param_5 == 0) {
+  if (mountStartTime == 0) {
     fVar2 = BG_ContextMount_QuantizeFloat01Byte(0.0);
     return fVar2;
   }
-  iVar1 = param_4;
-  if (param_5 < param_6) {
-    iVar1 = param_6;
+  iVar1 = serverTime;
+  if (mountStartTime < mountEndTime) {
+    iVar1 = mountEndTime;
   }
-  fVar2 = I_fclamp((float)(iVar1 - param_5) / (float)param_2,0.0,1.0);
-  if (param_5 <= param_6) {
-    fVar2 = I_fclamp(fVar2 - (float)(param_4 - param_6) / (float)param_3,0.0,1.0);
+  fVar2 = I_fclamp((float)(iVar1 - mountStartTime) / (float)enterDurationMs,0.0,1.0);
+  if (mountStartTime <= mountEndTime) {
+    fVar2 = I_fclamp(fVar2 - (float)(serverTime - mountEndTime) / (float)exitDurationMs,0.0,1.0);
   }
   fVar2 = BG_ContextMount_QuantizeFloat01Byte(fVar2);
   return fVar2;
@@ -1371,12 +1372,12 @@ BG_ContextMount_CalculateMountFraction
 
 // 140268820  DLog_Columns<int>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:536)
 
-bool __cdecl DLog_Columns<int>(DLogContext *param_1,char *param_2,int param_3)
+bool __cdecl DLog_Columns<int>(DLogContext *context,char *name,int value)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   return bVar1;
 }
 
@@ -1385,33 +1386,33 @@ bool __cdecl DLog_Columns<int>(DLogContext *param_1,char *param_2,int param_3)
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,int param_5,char *param_6,
-          char *param_7,char *param_8,float param_9,char *param_10,float param_11,char *param_12,
-          float param_13,char *param_14,float param_15,char *param_16,float param_17,char *param_18,
-          float param_19,char *param_20,int param_21)
+          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,float <args_15>,char *<args_16>,int <args_17>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Float32(param_1,param_16,param_17);
+                bVar1 = DLog_Float32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Float32(param_1,param_18,param_19);
+                  bVar1 = DLog_Float32(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_Int32(param_1,param_20,param_21);
+                    bVar1 = DLog_Int32(context,<args_16>,<args_17>);
                     if (bVar1) {
                       return true;
                     }
@@ -1432,31 +1433,31 @@ DLog_Columns<int,char_const_*,int,char_const_*,char_const_*,char_const_*,float,c
 
 bool __cdecl
 DLog_Columns<int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,char *param_5,char *param_6,
-          float param_7,char *param_8,float param_9,char *param_10,float param_11,char *param_12,
-          float param_13,char *param_14,float param_15,char *param_16,float param_17,char *param_18,
-          int param_19)
+          (DLogContext *context,char *name,int value,char *<args_0>,char *<args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,
+          char *<args_14>,int <args_15>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Float32(param_1,param_16,param_17);
+                bVar1 = DLog_Float32(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_Int32(param_1,param_18,param_19);
+                  bVar1 = DLog_Int32(context,<args_14>,<args_15>);
                   if (bVar1) {
                     return true;
                   }
@@ -1476,14 +1477,14 @@ DLog_Columns<int,char_const_*,char_const_*,char_const_*,float,char_const_*,float
 
 bool __cdecl
 DLog_Columns<float,char_const_*,int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,int param_5)
+          (DLogContext *context,char *name,float value,char *<args_0>,int <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -1496,17 +1497,17 @@ DLog_Columns<float,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,int param_7)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          int <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -1520,19 +1521,19 @@ DLog_Columns<float,char_const_*,float,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,int param_9)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,int <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -1547,21 +1548,21 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,int param_11)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,int <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -1577,24 +1578,24 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,float param_11,
-          char *param_12,int param_13)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          int <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int32(param_1,param_12,param_13);
+            bVar1 = DLog_Int32(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -1611,26 +1612,26 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char
 
 bool __cdecl
 DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,float param_11,
-          char *param_12,float param_13,char *param_14,int param_15)
+          (DLogContext *context,char *name,float value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,int <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Int32(param_1,param_14,param_15);
+              bVar1 = DLog_Int32(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -1648,28 +1649,28 @@ DLog_Columns<float,char_const_*,float,char_const_*,float,char_const_*,float,char
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,float param_5,
-          char *param_6,float param_7,char *param_8,float param_9,char *param_10,float param_11,
-          char *param_12,float param_13,char *param_14,float param_15,char *param_16,int param_17)
+          (DLogContext *context,char *name,char *value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,float <args_11>,char *<args_12>,int <args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Float32(param_1,param_12,param_13);
+            bVar1 = DLog_Float32(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_Float32(param_1,param_14,param_15);
+              bVar1 = DLog_Float32(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_Int32(param_1,param_16,param_17);
+                bVar1 = DLog_Int32(context,<args_12>,<args_13>);
                 if (bVar1) {
                   return true;
                 }
@@ -1686,7 +1687,7 @@ DLog_Columns<char_const_*,char_const_*,float,char_const_*,float,char_const_*,flo
 
 // 140268810  DLog_Columns<>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:545)
 
-bool __cdecl DLog_Columns<>(DLogContext *param_1)
+bool __cdecl DLog_Columns<>(DLogContext *__formal)
 
 {
   return true;
@@ -1697,33 +1698,33 @@ bool __cdecl DLog_Columns<>(DLogContext *param_1)
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,int,char_const_*,char_const_*,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,float,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,int param_4,char *param_5,int param_6,
-          char *param_7,char *param_8,char *param_9,float param_10,char *param_11,float param_12,
-          char *param_13,float param_14,char *param_15,float param_16,char *param_17,float param_18,
-          char *param_19,float param_20,char *param_21,int param_22)
+          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,char *<args_5>,char *<args_6>,float <args_7>,char *<args_8>,float <args_9>,
+          char *<args_10>,float <args_11>,char *<args_12>,float <args_13>,char *<args_14>,
+          float <args_15>,char *<args_16>,float <args_17>,char *<args_18>,int <args_19>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((((bVar1) && (bVar1 = DLog_Int32(param_1,param_3,param_4), bVar1)) &&
-          (bVar1 = DLog_Int32(param_1,param_5,param_6), bVar1)) &&
-         ((bVar1 = DLog_String(param_1,param_7,param_8,false), bVar1 &&
-          (bVar1 = DLog_Float32(param_1,param_9,param_10), bVar1)))) &&
-        ((bVar1 = DLog_Float32(param_1,param_11,param_12), bVar1 &&
-         ((bVar1 = DLog_Float32(param_1,param_13,param_14), bVar1 &&
-          (bVar1 = DLog_Float32(param_1,param_15,param_16), bVar1)))))) &&
-       ((bVar1 = DLog_Float32(param_1,param_17,param_18), bVar1 &&
-        ((bVar1 = DLog_Float32(param_1,param_19,param_20), bVar1 &&
-         (bVar1 = DLog_Int32(param_1,param_21,param_22), bVar1)))))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) &&
+          (bVar1 = DLog_Int32(context,<args_2>,<args_3>), bVar1)) &&
+         ((bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1 &&
+          (bVar1 = DLog_Float32(context,<args_6>,<args_7>), bVar1)))) &&
+        ((bVar1 = DLog_Float32(context,<args_8>,<args_9>), bVar1 &&
+         ((bVar1 = DLog_Float32(context,<args_10>,<args_11>), bVar1 &&
+          (bVar1 = DLog_Float32(context,<args_12>,<args_13>), bVar1)))))) &&
+       ((bVar1 = DLog_Float32(context,<args_14>,<args_15>), bVar1 &&
+        ((bVar1 = DLog_Float32(context,<args_16>,<args_17>), bVar1 &&
+         (bVar1 = DLog_Int32(context,<args_18>,<args_19>), bVar1)))))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1746,112 +1747,113 @@ DLog_Event<char_const_*,int,char_const_*,int,char_const_*,char_const_*,char_cons
 
 bool __cdecl
 PM_ContextMount_UpdateGesture
-          (pmove_t *param_1,Weapon *param_2,bool param_3,bool param_4,bool param_5,
-          gestureAnimType_t param_6,bool param_7)
+          (pmove_t *pm,Weapon *weapon,bool isAlternate,bool isDualWielding,bool shouldBePlaying,
+          gestureAnimType_t gestureType,bool synchronizeWithMount)
 
 {
-  playerState_s *ppVar1;
-  undefined8 uVar2;
+  playerState_s *ps;
+  undefined8 uVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  uint uVar5;
-  int iVar6;
-  Gesture *pGVar7;
-  GesturePlayRequest *pGVar8;
-  GestureAnimationSettings *pGVar9;
-  float fVar10;
+  uint gestureIndex;
+  int iVar4;
+  Gesture *gesture;
+  GesturePlayRequest *pGVar5;
+  GestureAnimationSettings *pGVar6;
+  float fVar7;
   uint local_res8 [2];
   int local_a8;
   int local_a4;
   GesturePlayRequest local_a0;
   GesturePlayRequest local_68;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 != (playerState_s *)0x0) {
-    pGVar7 = BG_Suit_GetGesture(ppVar1,WEAPON_HAND_DEFAULT,param_2,param_3,param_4,param_6);
-    if (pGVar7 == (Gesture *)0x0) {
-      bVar3 = false;
+  ps = pm->ps;
+  if (ps != (playerState_s *)0x0) {
+    gesture = BG_Suit_GetGesture(ps,WEAPON_HAND_DEFAULT,weapon,isAlternate,isDualWielding,
+                                 gestureType);
+    if (gesture == (Gesture *)0x0) {
+      bVar2 = false;
     }
     else {
-      uVar5 = BG_Gesture_GetIndexFromGesture(pGVar7);
-      if (uVar5 == 0x100) {
+      gestureIndex = BG_Gesture_GetIndexFromGesture(gesture);
+      if (gestureIndex == 0x100) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x256
                            ,ASSERT_TYPE_ASSERT,"(gestureIdx != (1<<8))","%s");
       }
       local_res8[0] = 2;
-      bVar3 = BG_Gesture_IsPlayingByIndex(ppVar1,uVar5,local_res8);
-      bVar4 = BG_Gesture_IsStoppingByIndex(ppVar1,uVar5);
-      if (param_5) {
-        if ((!bVar3) || (bVar4)) {
-          pGVar8 = BG_GesturePriority_SetupRequest
-                             (&local_68,param_1->weaponMap,ppVar1,param_1->m_bgHandler,uVar5,
-                              (param_1->cmd).serverTime);
-          local_a0.weaponMap = pGVar8->weaponMap;
-          local_a0.ps = pGVar8->ps;
-          local_a0.pmHandler = pGVar8->pmHandler;
-          local_a0.gestureIndex = pGVar8->gestureIndex;
-          local_a0.gameTime = pGVar8->gameTime;
-          local_a0.startTime = pGVar8->startTime;
-          local_a0.slotBlendDuration = pGVar8->slotBlendDuration;
-          local_a0.targetEntNumber = pGVar8->targetEntNumber;
-          local_a0.ignoreGamePlayState = pGVar8->ignoreGamePlayState;
-          local_a0.checkStateAkimboHands = pGVar8->checkStateAkimboHands;
-          local_a0.stopAllGestures = pGVar8->stopAllGestures;
-          local_a0.slotBlend = pGVar8->slotBlend;
-          local_a0.cancelTransitions = pGVar8->cancelTransitions;
-          local_a0._49_7_ = *(undefined7 *)&pGVar8->field_0x31;
-          if (param_7) {
+      bVar2 = BG_Gesture_IsPlayingByIndex(ps,gestureIndex,local_res8);
+      bVar3 = BG_Gesture_IsStoppingByIndex(ps,gestureIndex);
+      if (shouldBePlaying) {
+        if ((!bVar2) || (bVar3)) {
+          pGVar5 = BG_GesturePriority_SetupRequest
+                             (&local_68,pm->weaponMap,ps,pm->m_bgHandler,gestureIndex,
+                              (pm->cmd).serverTime);
+          local_a0.weaponMap = pGVar5->weaponMap;
+          local_a0.ps = pGVar5->ps;
+          local_a0.pmHandler = pGVar5->pmHandler;
+          local_a0.gestureIndex = pGVar5->gestureIndex;
+          local_a0.gameTime = pGVar5->gameTime;
+          local_a0.startTime = pGVar5->startTime;
+          local_a0.slotBlendDuration = pGVar5->slotBlendDuration;
+          local_a0.targetEntNumber = pGVar5->targetEntNumber;
+          local_a0.ignoreGamePlayState = pGVar5->ignoreGamePlayState;
+          local_a0.checkStateAkimboHands = pGVar5->checkStateAkimboHands;
+          local_a0.stopAllGestures = pGVar5->stopAllGestures;
+          local_a0.slotBlend = pGVar5->slotBlend;
+          local_a0.cancelTransitions = pGVar5->cancelTransitions;
+          local_a0._49_7_ = *(undefined7 *)&pGVar5->field_0x31;
+          if (synchronizeWithMount) {
             BG_GetMountEnterExitDuration
-                      ((ppVar1->mountState).surface.type,param_2,param_3,&local_a8,&local_a4);
-            fVar10 = I_fclamp(1.0 - (ppVar1->mountState).mountFraction,0.0,1.0);
-            pGVar9 = BG_Gesture_GetAnimationSettings(pGVar7);
-            uVar2 = local_a0._40_8_;
-            if (pGVar9 == (GestureAnimationSettings *)0x0) {
+                      ((ps->mountState).surface.type,weapon,isAlternate,&local_a8,&local_a4);
+            fVar7 = I_fclamp(1.0 - (ps->mountState).mountFraction,0.0,1.0);
+            pGVar6 = BG_Gesture_GetAnimationSettings(gesture);
+            uVar1 = local_a0._40_8_;
+            if (pGVar6 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp"
                                  ,0x26c,ASSERT_TYPE_ASSERT,"(animSettings)","%s");
             }
-            iVar6 = pGVar9->mountContactTime - (int)(fVar10 * (float)local_a8);
+            iVar4 = pGVar6->mountContactTime - (int)(fVar7 * (float)local_a8);
             local_a0.startTime = 0;
-            if (0 < iVar6) {
-              local_a0.startTime = iVar6;
+            if (0 < iVar4) {
+              local_a0.startTime = iVar4;
             }
             local_a0.slotBlendDuration = blendDurationMs;
             local_a0.slotBlend = 0 < local_a0.startTime;
-            if (pGVar9->mountContactTime <= local_a0.startTime) {
+            if (pGVar6->mountContactTime <= local_a0.startTime) {
               local_a0.startTime = 0;
               local_a0.slotBlendDuration = 0;
-              local_a0._40_8_ = uVar2 & 0xffffffffffffff;
+              local_a0._40_8_ = uVar1 & 0xffffffffffffff;
             }
           }
-          bVar4 = BG_GesturePriority_TryPlay(&local_a0,(uint *)0x0,(GestureError *)0x0);
-          bVar3 = bVar4 || bVar3;
+          bVar3 = BG_GesturePriority_TryPlay(&local_a0,(uint *)0x0,(GestureError *)0x0);
+          bVar2 = bVar3 || bVar2;
         }
       }
-      else if ((bVar3) && (!bVar4)) {
-        iVar6 = 0;
-        if ((param_7) &&
-           (bVar4 = Dvar_GetBool_Internal_DebugName
-                              (DCONST_DVARMPBOOL_mount_anim_sync_out,"mount_anim_sync_out"), bVar4))
+      else if ((bVar2) && (!bVar3)) {
+        iVar4 = 0;
+        if ((synchronizeWithMount) &&
+           (bVar3 = Dvar_GetBool_Internal_DebugName
+                              (DCONST_DVARMPBOOL_mount_anim_sync_out,"mount_anim_sync_out"), bVar3))
         {
-          bVar4 = true;
+          bVar3 = true;
           BG_GetMountEnterExitDuration
-                    ((ppVar1->mountState).surface.type,param_2,param_3,&local_a4,&local_a8);
-          iVar6 = (int)((float)local_a8 * (ppVar1->mountState).mountFraction);
+                    ((ps->mountState).surface.type,weapon,isAlternate,&local_a4,&local_a8);
+          iVar4 = (int)((float)local_a8 * (ps->mountState).mountFraction);
         }
         else {
-          bVar4 = false;
+          bVar3 = false;
         }
-        BG_Gesture_StopBySlot(ppVar1,local_res8[0],(param_1->cmd).serverTime,bVar4,iVar6,false);
+        BG_Gesture_StopBySlot(ps,local_res8[0],(pm->cmd).serverTime,bVar3,iVar4,false);
       }
     }
-    return bVar3;
+    return bVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x24d,
@@ -1867,7 +1869,7 @@ PM_ContextMount_UpdateGesture
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_148a5f73c 148a5f73c HighGlobal int (4)
 // global eyeRadius register:00001240 HighGlobal float (4)
-// global auVar4 register:00001240 HighGlobal float (4)
+// global auVar2 register:00001240 HighGlobal float (4)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "UsableClass": Some values do not have unique names */
@@ -1880,20 +1882,20 @@ PM_ContextMount_UpdateGesture
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_ContextMount_Debug(pmove_t *param_1)
+void __cdecl PM_ContextMount_Debug(pmove_t *pm)
 
 {
-  playerState_s *ppVar1;
-  BgWeaponMap *pBVar2;
-  Bounds *pBVar3;
-  undefined1 auVar4 [16];
-  dvar_t *pdVar5;
-  char cVar6;
-  bool bVar7;
-  Weapon *pWVar8;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  Bounds *pBVar1;
+  undefined1 auVar2 [16];
+  dvar_t *pdVar3;
+  char cVar4;
+  bool bVar5;
+  Weapon *r_weapon;
   undefined1 extraout_var [60];
-  undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
+  undefined1 auVar6 [64];
+  undefined1 auVar7 [64];
   undefined1 auStackY_178 [32];
   vec3_t local_130;
   vec3_t local_120;
@@ -1915,15 +1917,15 @@ void __cdecl PM_ContextMount_Debug(pmove_t *param_1)
   ulonglong local_48;
   undefined1 extraout_var_00 [60];
   
-  pdVar5 = DCONST_DVARINT_mount_debug;
+  pdVar3 = DCONST_DVARINT_mount_debug;
   local_48 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x2b8,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x2b8,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -1934,69 +1936,67 @@ void __cdecl PM_ContextMount_Debug(pmove_t *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mount_debug);
-  if ((pdVar5->current).integer == 2) {
-    cVar6 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))();
-    if (cVar6 == '\0') {
+  if ((pdVar3->current).integer == 2) {
+    cVar4 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))();
+    if (cVar4 == '\0') {
       return;
     }
-    if (param_1->isExtrapolation == false) {
-      if (param_1->initialCall == false) {
-        if (0.0 < (ppVar1->mountState).mountFraction) {
-          MountSurfaceProperties::Initialize
-                    (&local_80,param_1->m_bgHandler,&(ppVar1->mountState).surface);
-          BG_ContextMount_CalcMountPoint(param_1->m_bgHandler,&local_80,&local_c8);
-          (**(code **)((longlong)*param_1->m_bgHandler + 0x168))
-                    (param_1->m_bgHandler,&local_c8,mountRadius,&colorRed);
+    if (pm->isExtrapolation == false) {
+      if (pm->initialCall == false) {
+        if (0.0 < (ps->mountState).mountFraction) {
+          MountSurfaceProperties::Initialize(&local_80,pm->m_bgHandler,&(ps->mountState).surface);
+          BG_ContextMount_CalcMountPoint(pm->m_bgHandler,&local_80,&local_c8);
+          (**(code **)((longlong)*pm->m_bgHandler + 0x168))
+                    (pm->m_bgHandler,&local_c8,mountRadius,&colorRed);
         }
-        pWVar8 = &(param_1->cmd).weapon;
-        pBVar2 = param_1->weaponMap;
-        if ((ppVar1->weapState[0].weaponState != 0x18) ||
-           (bVar7 = BG_IsWeaponValid(pBVar2,ppVar1,pWVar8), !bVar7)) {
-          pWVar8 = BG_GetCurrentWeaponForPlayer(pBVar2,ppVar1);
+        r_weapon = &(pm->cmd).weapon;
+        weaponMap = pm->weaponMap;
+        if ((ps->weapState[0].weaponState != 0x18) ||
+           (bVar5 = BG_IsWeaponValid(weaponMap,ps,r_weapon), !bVar5)) {
+          r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
         }
-        bVar7 = BG_UsingAlternate(ppVar1);
-        local_130._0_8_ = *(undefined8 *)&ppVar1->origin;
-        local_130.v[2] = (ppVar1->origin).v[2];
-        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_a8,ppVar1,param_1->m_bgHandler);
+        bVar5 = BG_UsingAlternate(ps);
+        local_130._0_8_ = *(undefined8 *)&ps->origin;
+        local_130.v[2] = (ps->origin).v[2];
+        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_a8,ps,pm->m_bgHandler);
         WorldUpReferenceFrame::GetUpVector(&local_a8,&local_b8);
-        WorldUpReferenceFrame::AddUpContribution(&local_a8,ppVar1->viewHeightCurrent,&local_130);
+        WorldUpReferenceFrame::AddUpContribution(&local_a8,ps->viewHeightCurrent,&local_130);
         BG_ContextMount_GetEyePoint
-                  (param_1->m_bgHandler,&ppVar1->mountState,&local_b8,pWVar8,bVar7,&local_130);
+                  (pm->m_bgHandler,&ps->mountState,&local_b8,r_weapon,bVar5,&local_130);
         if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
                      + 0x6ec) < DAT_148a5f73c) &&
            (_Init_thread_header(&DAT_148a5f73c), DAT_148a5f73c == -1)) {
-          auVar10._0_4_ = BG_ContextMount_CalcCameraMinDistToMountBrush();
-          auVar10._4_60_ = extraout_var;
-          auVar10 = ZEXT1664(auVar10._0_16_);
-          auVar9._0_4_ = BG_ContextMount_CalcCameraMinDistToPlayerClip();
-          auVar9._4_60_ = extraout_var_00;
-          auVar4 = vmaxss_avx(auVar10._0_16_,auVar9._0_16_);
-          eyeRadius = auVar4._0_4_;
+          auVar7._0_4_ = BG_ContextMount_CalcCameraMinDistToMountBrush();
+          auVar7._4_60_ = extraout_var;
+          auVar7 = ZEXT1664(auVar7._0_16_);
+          auVar6._0_4_ = BG_ContextMount_CalcCameraMinDistToPlayerClip();
+          auVar6._4_60_ = extraout_var_00;
+          auVar2 = vmaxss_avx(auVar7._0_16_,auVar6._0_16_);
+          eyeRadius = auVar2._0_4_;
           _Init_thread_footer(&DAT_148a5f73c);
         }
-        (**(code **)((longlong)*param_1->m_bgHandler + 0x168))
-                  (param_1->m_bgHandler,&local_130,eyeRadius);
-        AngleVectors(&ppVar1->viewangles,&local_120,(vec3_t *)0x0,(vec3_t *)0x0);
+        (**(code **)((longlong)*pm->m_bgHandler + 0x168))(pm->m_bgHandler,&local_130,eyeRadius);
+        AngleVectors(&ps->viewangles,&local_120,(vec3_t *)0x0,(vec3_t *)0x0);
         local_110 = local_120.v[0] * 24.0 + local_130.v[0];
         local_10c = local_120.v[1] * 24.0 + local_130.v[1];
         local_108 = local_120.v[2] * 24.0 + local_130.v[2];
-        (**(code **)((longlong)*param_1->m_bgHandler + 0x120))
-                  (param_1->m_bgHandler,&local_130,&local_110,&colorOrange);
-        (**(code **)((longlong)*param_1->m_bgHandler + 0x168))
-                  (param_1->m_bgHandler,&ppVar1->origin,0x40000000,&colorBlue);
-        pBVar3 = param_1->bounds;
-        local_e0._0_8_ = *(undefined8 *)&pBVar3->midPoint;
-        unique0x10000254 = *(undefined8 *)((longlong)&pBVar3->midPoint + 8);
-        vStack_d4._4_8_ = *(undefined8 *)((longlong)&pBVar3->halfSize + 4);
+        (**(code **)((longlong)*pm->m_bgHandler + 0x120))
+                  (pm->m_bgHandler,&local_130,&local_110,&colorOrange);
+        (**(code **)((longlong)*pm->m_bgHandler + 0x168))
+                  (pm->m_bgHandler,&ps->origin,0x40000000,&colorBlue);
+        pBVar1 = pm->bounds;
+        local_e0._0_8_ = *(undefined8 *)&pBVar1->midPoint;
+        unique0x10000254 = *(undefined8 *)((longlong)&pBVar1->midPoint + 8);
+        vStack_d4._4_8_ = *(undefined8 *)((longlong)&pBVar1->halfSize + 4);
         BG_PlayerCollision_AdjustCapsuleBoundsForStickSystem((Bounds *)&local_e0._s_1);
-        local_f0 = local_e0.v[0] + (ppVar1->origin).v[0];
-        local_ec = local_e0.v[1] + (ppVar1->origin).v[1];
-        local_e8 = local_e0.v[2] + (ppVar1->origin).v[2] + vStack_d4.v[2];
-        local_100 = local_e0.v[0] + (ppVar1->origin).v[0];
-        local_fc = local_e0.v[1] + (ppVar1->origin).v[1];
-        local_f8 = (local_e0.v[2] + (ppVar1->origin).v[2]) - vStack_d4.v[2];
-        (**(code **)((longlong)*param_1->m_bgHandler + 0x158))
-                  (param_1->m_bgHandler,&local_f0,&local_100,vStack_d4.v[0]);
+        local_f0 = local_e0.v[0] + (ps->origin).v[0];
+        local_ec = local_e0.v[1] + (ps->origin).v[1];
+        local_e8 = local_e0.v[2] + (ps->origin).v[2] + vStack_d4.v[2];
+        local_100 = local_e0.v[0] + (ps->origin).v[0];
+        local_fc = local_e0.v[1] + (ps->origin).v[1];
+        local_f8 = (local_e0.v[2] + (ps->origin).v[2]) - vStack_d4.v[2];
+        (**(code **)((longlong)*pm->m_bgHandler + 0x158))
+                  (pm->m_bgHandler,&local_f0,&local_100,vStack_d4.v[0]);
         return;
       }
       return;
@@ -2025,29 +2025,29 @@ void __cdecl PM_ContextMount_Debug(pmove_t *param_1)
 
 void __cdecl
 PM_ContextMount_Finalize
-          (pmove_t *param_1,pml_t *param_2,ContextMountType param_3,vec3_t *param_4,EdgeId *param_5,
-          bool param_6,bool param_7)
+          (pmove_t *pm,pml_t *pml,ContextMountType iconType,vec3_t *iconPos,EdgeId *iconEdge,
+          bool foundValidEdge,bool isEarlyOut)
 
 {
   int *piVar1;
-  playerState_s *ppVar2;
-  BgWeaponMap *pBVar3;
-  playerState_s *ppVar4;
-  MountHintProperties *pMVar5;
-  BgHandler *pBVar6;
-  dvar_t *pdVar7;
+  playerState_s *ps;
+  BgWeaponMap *pBVar2;
+  playerState_s *ppVar3;
+  MountHintProperties *pMVar4;
+  BgHandler *handler;
+  dvar_t *pdVar5;
+  bool bVar6;
+  bool bVar7;
   bool bVar8;
   bool bVar9;
-  bool bVar10;
-  bool bVar11;
-  uint uVar12;
-  int iVar13;
-  Weapon *pWVar14;
-  ContextMountIconType CVar15;
-  bool bVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
+  uint uVar10;
+  int iVar11;
+  Weapon *r_weapon;
+  ContextMountIconType CVar12;
+  bool isDualWielding;
+  float fVar13;
+  float fVar14;
+  float fVar15;
   undefined1 auStackY_138 [32];
   int local_e4;
   int local_e0;
@@ -2059,185 +2059,183 @@ PM_ContextMount_Finalize
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_d0 = param_4;
-  if (param_1 == (pmove_t *)0x0) {
+  local_d0 = iconPos;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x2f4,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x2f4,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar14 = &(param_1->cmd).weapon;
-  pBVar3 = param_1->weaponMap;
-  if (ppVar2->weapState[0].weaponState == 0x18) {
-    bVar8 = BG_IsWeaponValid(pBVar3,ppVar2,pWVar14);
-    if (!bVar8) goto LAB_140270a82;
+  r_weapon = &(pm->cmd).weapon;
+  pBVar2 = pm->weaponMap;
+  if (ps->weapState[0].weaponState == 0x18) {
+    bVar6 = BG_IsWeaponValid(pBVar2,ps,r_weapon);
+    if (!bVar6) goto LAB_140270a82;
   }
   else {
 LAB_140270a82:
-    pWVar14 = BG_GetCurrentWeaponForPlayer(pBVar3,ppVar2);
+    r_weapon = BG_GetCurrentWeaponForPlayer(pBVar2,ps);
   }
-  bVar8 = BG_UsingAlternate(ppVar2);
-  iVar13 = (param_1->cmd).serverTime;
-  fVar19 = 0.0;
-  if ((ppVar2->mountState).startTime == 0) {
-    fVar17 = BG_ContextMount_QuantizeFloat01Byte(0.0);
+  bVar6 = BG_UsingAlternate(ps);
+  iVar11 = (pm->cmd).serverTime;
+  fVar15 = 0.0;
+  if ((ps->mountState).startTime == 0) {
+    fVar13 = BG_ContextMount_QuantizeFloat01Byte(0.0);
   }
   else {
-    BG_GetMountEnterExitDuration
-              ((ppVar2->mountState).surface.type,pWVar14,bVar8,&local_e0,&local_e4);
-    fVar17 = BG_ContextMount_CalculateMountFraction
-                       ((ppVar2->mountState).surface.type,local_e0,local_e4,iVar13,
-                        (ppVar2->mountState).startTime,(ppVar2->mountState).endTime);
+    BG_GetMountEnterExitDuration((ps->mountState).surface.type,r_weapon,bVar6,&local_e0,&local_e4);
+    fVar13 = BG_ContextMount_CalculateMountFraction
+                       ((ps->mountState).surface.type,local_e0,local_e4,iVar11,
+                        (ps->mountState).startTime,(ps->mountState).endTime);
   }
-  (ppVar2->mountState).mountFraction = fVar17;
-  bVar9 = BG_ContextMount_IsActive(ppVar2);
-  if ((!bVar9) && ((ppVar2->mountState).mountFraction <= fVar19)) {
-    (ppVar2->mountState).surface.type = MOUNT_TYPE_NONE;
+  (ps->mountState).mountFraction = fVar13;
+  bVar7 = BG_ContextMount_IsActive(ps);
+  if ((!bVar7) && ((ps->mountState).mountFraction <= fVar15)) {
+    (ps->mountState).surface.type = MOUNT_TYPE_NONE;
   }
-  if (!param_7) {
-    uVar12 = (ppVar2->mountState).flags;
-    if (param_6) {
-      uVar12 = uVar12 | 0x20;
+  if (!isEarlyOut) {
+    uVar10 = (ps->mountState).flags;
+    if (foundValidEdge) {
+      uVar10 = uVar10 | 0x20;
     }
     else {
-      uVar12 = uVar12 & 0xffffffdf;
+      uVar10 = uVar10 & 0xffffffdf;
     }
-    (ppVar2->mountState).flags = uVar12;
+    (ps->mountState).flags = uVar10;
   }
-  PM_GameInterface_ContextMount_Finalize(param_1,param_2);
-  pdVar7 = DCONST_DVARINT_mount_controls_cooldown_duration;
-  ppVar4 = param_1->ps;
-  if (ppVar4 == (playerState_s *)0x0) {
+  PM_GameInterface_ContextMount_Finalize(pm,pml);
+  pdVar5 = DCONST_DVARINT_mount_controls_cooldown_duration;
+  ppVar3 = pm->ps;
+  if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x23b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (((ppVar4->mountState).flags & 2) != 0) {
+  if (((ppVar3->mountState).flags & 2) != 0) {
     if (DCONST_DVARINT_mount_controls_cooldown_duration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_mount_controls_cooldown_duration);
-    if ((ppVar4->mountState).endTime + (pdVar7->current).integer < (param_1->cmd).serverTime) {
-      piVar1 = &(ppVar4->mountState).flags;
+    if ((ppVar3->mountState).endTime + (pdVar5->current).integer < (pm->cmd).serverTime) {
+      piVar1 = &(ppVar3->mountState).flags;
       *piVar1 = *piVar1 & 0xfffffffd;
     }
   }
-  ppVar4 = param_1->ps;
-  if (ppVar4 == (playerState_s *)0x0) {
+  ppVar3 = pm->ps;
+  if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x298,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar9 = BG_ContextMount_IsActive(ppVar4);
-  iVar13 = BG_PlayerDualWielding(ppVar4);
-  bVar16 = iVar13 != 0;
-  if (bVar9) {
-    if ((ppVar4->mountState).surface.type != MOUNT_TYPE_TOP) goto LAB_140270c7a;
-    bVar10 = true;
+  bVar7 = BG_ContextMount_IsActive(ppVar3);
+  iVar11 = BG_PlayerDualWielding(ppVar3);
+  isDualWielding = iVar11 != 0;
+  if (bVar7) {
+    if ((ppVar3->mountState).surface.type != MOUNT_TYPE_TOP) goto LAB_140270c7a;
+    bVar8 = true;
   }
   else {
-    if (((ppVar4->mountState).flags & 4) == 0) goto LAB_140270d4c;
+    if (((ppVar3->mountState).flags & 4) == 0) goto LAB_140270d4c;
 LAB_140270c7a:
-    bVar10 = false;
+    bVar8 = false;
   }
-  if ((bVar9) && ((ppVar4->mountState).surface.type == MOUNT_TYPE_LEFT)) {
-    bVar11 = true;
-  }
-  else {
-    bVar11 = false;
-  }
-  if ((bVar9) && ((ppVar4->mountState).surface.type == MOUNT_TYPE_RIGHT)) {
+  if ((bVar7) && ((ppVar3->mountState).surface.type == MOUNT_TYPE_LEFT)) {
     bVar9 = true;
   }
   else {
     bVar9 = false;
   }
-  bVar10 = PM_ContextMount_UpdateGesture
-                     (param_1,pWVar14,bVar8,bVar16,bVar10,GESTUREANIMTYPE_MOUNT_TOP,true);
-  bVar11 = PM_ContextMount_UpdateGesture
-                     (param_1,pWVar14,bVar8,bVar16,bVar11,GESTUREANIMTYPE_MOUNT_LEFT,true);
-  bVar9 = PM_ContextMount_UpdateGesture
-                    (param_1,pWVar14,bVar8,bVar16,bVar9,GESTUREANIMTYPE_MOUNT_RIGHT,true);
-  uVar12 = (ppVar4->mountState).flags;
-  if (bVar9 || (bVar10 || bVar11)) {
-    uVar12 = uVar12 | 4;
+  if ((bVar7) && ((ppVar3->mountState).surface.type == MOUNT_TYPE_RIGHT)) {
+    bVar7 = true;
   }
   else {
-    uVar12 = uVar12 & 0xfffffffb;
+    bVar7 = false;
   }
-  (ppVar4->mountState).flags = uVar12;
+  bVar8 = PM_ContextMount_UpdateGesture
+                    (pm,r_weapon,bVar6,isDualWielding,bVar8,GESTUREANIMTYPE_MOUNT_TOP,true);
+  bVar9 = PM_ContextMount_UpdateGesture
+                    (pm,r_weapon,bVar6,isDualWielding,bVar9,GESTUREANIMTYPE_MOUNT_LEFT,true);
+  bVar7 = PM_ContextMount_UpdateGesture
+                    (pm,r_weapon,bVar6,isDualWielding,bVar7,GESTUREANIMTYPE_MOUNT_RIGHT,true);
+  uVar10 = (ppVar3->mountState).flags;
+  if (bVar7 || (bVar8 || bVar9)) {
+    uVar10 = uVar10 | 4;
+  }
+  else {
+    uVar10 = uVar10 & 0xfffffffb;
+  }
+  (ppVar3->mountState).flags = uVar10;
 LAB_140270d4c:
-  if (!param_7) {
-    ppVar4 = param_1->ps;
-    if (ppVar4 == (playerState_s *)0x0) {
+  if (!isEarlyOut) {
+    ppVar3 = pm->ps;
+    if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0xdb,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (param_1->mountHint != (MountHintProperties *)0x0) {
-      if (MOUNT_TYPE_RIGHT < param_3) {
+    if (pm->mountHint != (MountHintProperties *)0x0) {
+      if (MOUNT_TYPE_RIGHT < iconType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0xe2,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( mountType ) < (unsigned)( COUNT_MOUNT_TYPE )",
                            "mountType doesn\'t index COUNT_MOUNT_TYPE\n\t%i not in [0, %i)");
       }
-      param_1->mountHint->type = param_3;
-      pMVar5 = param_1->mountHint;
-      (pMVar5->origin).v[0] = local_d0->v[0];
-      (pMVar5->origin).v[1] = local_d0->v[1];
-      (pMVar5->origin).v[2] = local_d0->v[2];
-      if (param_3 == MOUNT_TYPE_NONE) {
-        param_1->mountHint->reticleIconType = MOUNT_ICON_TYPE_NONE;
+      pm->mountHint->type = iconType;
+      pMVar4 = pm->mountHint;
+      (pMVar4->origin).v[0] = local_d0->v[0];
+      (pMVar4->origin).v[1] = local_d0->v[1];
+      (pMVar4->origin).v[2] = local_d0->v[2];
+      if (iconType == MOUNT_TYPE_NONE) {
+        pm->mountHint->reticleIconType = MOUNT_ICON_TYPE_NONE;
       }
       else {
-        param_1->mountHint->edgeId = *param_5;
-        pBVar6 = param_1->m_bgHandler;
-        pBVar3 = param_1->weaponMap;
-        AnglesToAxis(&ppVar4->viewangles,(tmat33_t<vec3_t> *)local_b8);
-        BG_GetPlayerEyePosition(pBVar3,ppVar4,(vec3_t *)(local_b8 + 0x24),pBVar6);
+        pm->mountHint->edgeId = *iconEdge;
+        handler = pm->m_bgHandler;
+        pBVar2 = pm->weaponMap;
+        AnglesToAxis(&ppVar3->viewangles,(tmat33_t<vec3_t> *)local_b8);
+        BG_GetPlayerEyePosition(pBVar2,ppVar3,(vec3_t *)(local_b8 + 0x24),handler);
         MatrixTransposeTransformVector43(local_d0,(tmat43_t<vec3_t> *)local_b8,&local_c8);
-        if (param_3 == MOUNT_TYPE_TOP) {
-          CVar15 = (local_c8.v[2] < fVar19) + MOUNT_ICON_TYPE_UP;
+        if (iconType == MOUNT_TYPE_TOP) {
+          CVar12 = (local_c8.v[2] < fVar15) + MOUNT_ICON_TYPE_UP;
         }
         else {
-          CVar15 = (fVar19 <= local_c8.v[1]) + MOUNT_ICON_TYPE_RIGHT;
+          CVar12 = (fVar15 <= local_c8.v[1]) + MOUNT_ICON_TYPE_RIGHT;
         }
-        param_1->mountHint->reticleIconType = CVar15;
-        param_1->mountHint->commandTime = ppVar4->commandTime;
+        pm->mountHint->reticleIconType = CVar12;
+        pm->mountHint->commandTime = ppVar3->commandTime;
       }
     }
   }
-  PM_ContextMount_Debug(param_1);
-  BG_GetMountEnterExitDuration((ppVar2->mountState).surface.type,pWVar14,bVar8,local_d8,&local_dc);
-  iVar13 = (param_1->cmd).serverTime;
-  if ((ppVar2->mountState).startTime == 0) {
-    fVar17 = BG_ContextMount_QuantizeFloat01Byte(0.0);
+  PM_ContextMount_Debug(pm);
+  BG_GetMountEnterExitDuration((ps->mountState).surface.type,r_weapon,bVar6,local_d8,&local_dc);
+  iVar11 = (pm->cmd).serverTime;
+  if ((ps->mountState).startTime == 0) {
+    fVar13 = BG_ContextMount_QuantizeFloat01Byte(0.0);
   }
   else {
-    BG_GetMountEnterExitDuration
-              ((ppVar2->mountState).surface.type,pWVar14,bVar8,&local_e4,&local_e0);
-    fVar17 = BG_ContextMount_CalculateMountFraction
-                       ((ppVar2->mountState).surface.type,local_e4,local_e0,iVar13,
-                        (ppVar2->mountState).startTime,(ppVar2->mountState).endTime);
+    BG_GetMountEnterExitDuration((ps->mountState).surface.type,r_weapon,bVar6,&local_e4,&local_e0);
+    fVar13 = BG_ContextMount_CalculateMountFraction
+                       ((ps->mountState).surface.type,local_e4,local_e0,iVar11,
+                        (ps->mountState).startTime,(ps->mountState).endTime);
   }
-  fVar18 = BG_ContextMount_CalculateMountFraction
-                     ((ppVar2->mountState).surface.type,local_d8[0],local_dc,ppVar2->serverTime,
-                      (ppVar2->mountState).startTime,(ppVar2->mountState).endTime);
-  if (fVar17 != fVar18) {
+  fVar14 = BG_ContextMount_CalculateMountFraction
+                     ((ps->mountState).surface.type,local_d8[0],local_dc,ps->serverTime,
+                      (ps->mountState).startTime,(ps->mountState).endTime);
+  if (fVar13 != fVar14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x32b,
                        ASSERT_TYPE_ASSERT,"( mountFractionPs ) == ( mountFraction )",
                        "%s == %s\n\t%g, %g");
   }
-  if ((fVar19 < fVar18) && ((ppVar2->mountState).surface.type == MOUNT_TYPE_NONE)) {
+  if ((fVar15 < fVar14) && ((ps->mountState).surface.type == MOUNT_TYPE_NONE)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x330,
                        ASSERT_TYPE_ASSERT,"",
@@ -2286,7 +2284,7 @@ void __thiscall MountFailureResult::Reset(MountFailureResult *this)
 
 bool __cdecl
 BG_ContextMount_IsValidMountState
-          (BgWeaponMap *param_1,playerState_s *param_2,MountFailureResult *param_3)
+          (BgWeaponMap *weaponMap,playerState_s *ps,MountFailureResult *outResults)
 
 {
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *this;
@@ -2304,10 +2302,10 @@ BG_ContextMount_IsValidMountState
   char *_Source;
   longlong lVar12;
   
-  param_3->cancelToLower = false;
-  param_3->putOnCooldown = false;
-  param_3->failReason[0] = '\0';
-  bVar4 = BG_ContextMount_IsActive(param_2);
+  outResults->cancelToLower = false;
+  outResults->putOnCooldown = false;
+  outResults->failReason[0] = '\0';
+  bVar4 = BG_ContextMount_IsActive(ps);
   pdVar3 = DCONST_DVARFLT_mount_tuning_min_fraction;
   if (!bVar4) {
     if (DCONST_DVARFLT_mount_tuning_min_fraction == (dvar_t *)0x0) {
@@ -2316,8 +2314,8 @@ BG_ContextMount_IsValidMountState
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_tuning_min_fraction);
-    if ((pdVar3->current).value < (param_2->mountState).mountFraction) {
-      strncpy(param_3->failReason,
+    if ((pdVar3->current).value < (ps->mountState).mountFraction) {
+      strncpy(outResults->failReason,
               "can only initiate mount at \'mount_tuning_min_fraction\' fraction",0x80);
       return false;
     }
@@ -2330,19 +2328,18 @@ BG_ContextMount_IsValidMountState
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mount_enable);
   if ((pdVar3->current).enabled == false) {
-    strncpy(param_3->failReason,"mount is disabled",0x80);
+    strncpy(outResults->failReason,"mount is disabled",0x80);
     return false;
   }
-  bVar5 = BG_IsPlayerLinkedToAnything(param_2);
+  bVar5 = BG_IsPlayerLinkedToAnything(ps);
   if (((bVar5) ||
       (bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-               ::TestFlagInternal(&param_2->otherFlags,ACTIVE,0xb), bVar5)) ||
-     (6 < param_2->pm_type)) {
+               ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xb), bVar5)) || (6 < ps->pm_type)) {
 LAB_14026d286:
-    strncpy(param_3->failReason,"player is not permitted to enter mount in current state",0x80);
+    strncpy(outResults->failReason,"player is not permitted to enter mount in current state",0x80);
     return false;
   }
-  this = &param_2->eFlags;
+  this = &ps->eFlags;
   if (this == (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
                *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2367,18 +2364,18 @@ LAB_14026d286:
     }
     goto LAB_14026d286;
   }
-  bVar5 = BG_IsInAir(param_2,false);
+  bVar5 = BG_IsInAir(ps,false);
   if (bVar5) {
-    param_3->putOnCooldown = true;
-    strncpy(param_3->failReason,"player in air",0x80);
+    outResults->putOnCooldown = true;
+    strncpy(outResults->failReason,"player in air",0x80);
     return false;
   }
-  bVar6 = BG_ContextMount_IsActive(param_2);
+  bVar6 = BG_ContextMount_IsActive(ps);
   bVar2 = true;
   bVar5 = false;
-  PVar7 = BG_PlayerLastWeaponHand(param_1,param_2);
+  PVar7 = BG_PlayerLastWeaponHand(weaponMap,ps);
   if (-1 < (int)PVar7) {
-    piVar11 = &param_2->weapState[0].weaponState;
+    piVar11 = &ps->weapState[0].weaponState;
     lVar12 = (longlong)(int)PVar7 + 1;
     do {
       if ((bVar5) || (*piVar11 == 0x18)) {
@@ -2398,26 +2395,25 @@ LAB_14026d34c:
       lVar12 = lVar12 + -1;
     } while (lVar12 != 0);
     if (!bVar2) {
-      param_3->putOnCooldown = true;
+      outResults->putOnCooldown = true;
       _Source = "invalid weapon state";
       goto LAB_14026d370;
     }
   }
   bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&param_2->pm_flags,ACTIVE,0x10);
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0x10);
   if (bVar5) {
     _Source = "controls are frozen";
   }
   else {
     bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&param_2->pm_flags,ACTIVE,0x15);
+            TestFlagInternal(&ps->pm_flags,ACTIVE,0x15);
     if ((bVar5) &&
-       (psVar10 = BG_GetShellshockParms(param_2->shellshockIndex), (psVar10->mount).affect != false)
-       ) {
+       (psVar10 = BG_GetShellshockParms(ps->shellshockIndex), (psVar10->mount).affect != false)) {
       _Source = "shellshocked";
     }
     else {
-      EVar8 = PM_GetEffectiveStance(param_2);
+      EVar8 = PM_GetEffectiveStance(ps);
       pdVar3 = DCONST_DVARBOOL_mount_stance_allow_mount_stand;
       if ((EVar8 == PM_EFF_STANCE_DEFAULT) ||
          ((pdVar3 = DCONST_DVARBOOL_mount_stance_allow_mount_prone, EVar8 == PM_EFF_STANCE_PRONE ||
@@ -2435,11 +2431,11 @@ LAB_14026d34c:
           goto LAB_14026d370;
         }
       }
-      iVar9 = BG_PlayerDualWielding(param_2);
+      iVar9 = BG_PlayerDualWielding(ps);
       if (iVar9 != 0) {
         return false;
       }
-      bVar4 = BG_IsUsingOffhandGestureWeaponADSSupport(param_1,param_2);
+      bVar4 = BG_IsUsingOffhandGestureWeaponADSSupport(weaponMap,ps);
       if (!bVar4) {
         return true;
       }
@@ -2447,7 +2443,7 @@ LAB_14026d34c:
     }
   }
 LAB_14026d370:
-  strncpy(param_3->failReason,_Source,0x80);
+  strncpy(outResults->failReason,_Source,0x80);
   return false;
 }
 
@@ -2461,65 +2457,65 @@ LAB_14026d370:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-Weapon * __cdecl BG_GetCurrentWeaponForPlayer(BgWeaponMap *param_1,playerState_s *param_2)
+Weapon * __cdecl BG_GetCurrentWeaponForPlayer(BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
-  uint uVar1;
-  ushort uVar2;
+  uint val;
+  ushort uVar1;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x376,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  uVar1 = (param_2->weapCommon).weaponHandle.m_mapEntryId;
-  if (param_1->m_entries == (WeaponMapEntry *)0x0) {
+  val = (ps->weapCommon).weaponHandle.m_mapEntryId;
+  if (weaponMap->m_entries == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                        ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar1);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(val);
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  if (BgWeaponMap::ms_runtimeSize <= uVar2) {
+  if (BgWeaponMap::ms_runtimeSize <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(mapEntryIndex < BgWeaponMap::GetRuntimeSize())",
                        "%s\n\tHandle supplied to BgWeaponMap::GetWeapon does not index the map.");
   }
-  if (param_1->m_entries[uVar2].index != uVar2) {
+  if (weaponMap->m_entries[uVar1].index != uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xad,
                        ASSERT_TYPE_ASSERT,"(IsEntryValid( mapEntryId ))",
                        "%s\n\tTrying to retrieve an invalid weapon entry from the weapon map.");
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar1);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(val);
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  if (BgWeaponMap::ms_runtimeSize <= uVar2) {
+  if (BgWeaponMap::ms_runtimeSize <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xb1,
                        ASSERT_TYPE_ASSERT,"(mapEntryIndex < BgWeaponMap::GetRuntimeSize())",
                        "%s\n\tHandle supplied to BgWeaponMap::GetWeapon does not index the map.");
   }
-  if (param_1->m_entries[uVar2].index != uVar2) {
+  if (weaponMap->m_entries[uVar1].index != uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xb2,
                        ASSERT_TYPE_ASSERT,"(m_entries[mapEntryIndex].index == mapEntryIndex)",
                        "%s\n\tHandle points to invalid entry in map.");
   }
-  return &param_1->m_entries[uVar2].weapon;
+  return &weaponMap->m_entries[uVar1].weapon;
 }
 
 
@@ -2539,17 +2535,17 @@ Weapon * __cdecl BG_GetCurrentWeaponForPlayer(BgWeaponMap *param_1,playerState_s
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-PM_ContextMount_CheckValidMountState(pmove_t *param_1,pml_t *param_2,MountFailureResult *param_3)
+PM_ContextMount_CheckValidMountState(pmove_t *pm,pml_t *pml,MountFailureResult *outResults)
 
 {
-  playerState_s *ppVar1;
-  BgWeaponMap *pBVar2;
-  int iVar3;
-  bool bVar4;
-  bool bVar5;
-  Weapon *pWVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  int iVar1;
+  bool bVar2;
+  bool bVar3;
+  Weapon *r_weapon;
+  ulonglong uVar4;
+  ulonglong uVar5;
   undefined1 auStackY_148 [32];
   float local_f8;
   float local_f4;
@@ -2565,113 +2561,109 @@ PM_ContextMount_CheckValidMountState(pmove_t *param_1,pml_t *param_2,MountFailur
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_148;
-  local_e8 = param_2;
-  if (param_1 == (pmove_t *)0x0) {
+  local_e8 = pml;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x3c1,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x3c1,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (MountFailureResult *)0x0) {
+  if (outResults == (MountFailureResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x3c2,
                        ASSERT_TYPE_ASSERT,"( outResults ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  param_3->cancelToLower = false;
-  param_3->putOnCooldown = false;
-  param_3->failReason[0] = '\0';
-  bVar4 = BG_ContextMount_IsActive(ppVar1);
-  iVar3 = (ppVar1->mountState).flags;
-  if (bVar4) {
-    pWVar6 = &(param_1->cmd).weapon;
-    pBVar2 = param_1->weaponMap;
-    if ((ppVar1->weapState[0].weaponState != 0x18) ||
-       (bVar4 = BG_IsWeaponValid(pBVar2,ppVar1,pWVar6), !bVar4)) {
-      pWVar6 = BG_GetCurrentWeaponForPlayer(pBVar2,ppVar1);
+  outResults->cancelToLower = false;
+  outResults->putOnCooldown = false;
+  outResults->failReason[0] = '\0';
+  bVar2 = BG_ContextMount_IsActive(ps);
+  iVar1 = (ps->mountState).flags;
+  if (bVar2) {
+    r_weapon = &(pm->cmd).weapon;
+    weaponMap = pm->weaponMap;
+    if ((ps->weapState[0].weaponState != 0x18) ||
+       (bVar2 = BG_IsWeaponValid(weaponMap,ps,r_weapon), !bVar2)) {
+      r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
     }
-    bVar4 = BG_UsingAlternate(ppVar1);
-    uVar7 = (param_1->cmd).buttons;
-    if ((uVar7 >> 9 & 1) == 0) {
-      param_3->cancelToLower = false;
-      param_3->putOnCooldown = false;
-      strncpy(param_3->failReason,"player released ADS",0x80);
+    bVar2 = BG_UsingAlternate(ps);
+    uVar4 = (pm->cmd).buttons;
+    if ((uVar4 >> 9 & 1) == 0) {
+      outResults->cancelToLower = false;
+      outResults->putOnCooldown = false;
+      strncpy(outResults->failReason,"player released ADS",0x80);
       return false;
     }
-    uVar8 = ~(param_1->oldcmd).buttons & uVar7;
-    if (((param_1->cmd).stateFlags >> 3 & 1) == 0) {
-      uVar7 = uVar8 & 0x80000000000;
+    uVar5 = ~(pm->oldcmd).buttons & uVar4;
+    if (((pm->cmd).stateFlags >> 3 & 1) == 0) {
+      uVar4 = uVar5 & 0x80000000000;
     }
     else {
-      uVar7 = (ulonglong)(~(uint)(uVar7 >> 0x2b) & 1);
+      uVar4 = (ulonglong)(~(uint)(uVar4 >> 0x2b) & 1);
     }
-    if ((uVar7 != 0) || ((uVar8 & 0x5c0) != 0)) {
-      bVar4 = (uVar8 & 0x4c0) != 0;
-      param_3->cancelToLower = bVar4;
-      param_3->putOnCooldown = bVar4;
-      strncpy(param_3->failReason,"player button press cancelled mount",0x80);
+    if ((uVar4 != 0) || ((uVar5 & 0x5c0) != 0)) {
+      bVar2 = (uVar5 & 0x4c0) != 0;
+      outResults->cancelToLower = bVar2;
+      outResults->putOnCooldown = bVar2;
+      strncpy(outResults->failReason,"player button press cancelled mount",0x80);
       return false;
     }
-    BG_GetMountEdgeToEyeDistance((ppVar1->mountState).surface.type,pWVar6,bVar4,&local_f8,&local_f4)
-    ;
+    BG_GetMountEdgeToEyeDistance((ps->mountState).surface.type,r_weapon,bVar2,&local_f8,&local_f4);
     if ((local_f8 <= 0.0) || (local_f4 <= 0.0)) {
-      strncpy(param_3->failReason,"weapon has invalid edgeToEyeDistance",0x80);
+      strncpy(outResults->failReason,"weapon has invalid edgeToEyeDistance",0x80);
       return false;
     }
-    if ((iVar3 & 1) != 0) {
-      BG_GetMountEnterExitDuration
-                ((ppVar1->mountState).surface.type,pWVar6,bVar4,&local_f0,&local_ec);
-      WorldUpReferenceFrame::GetUpVector((WorldUpReferenceFrame *)&param_1->refFrame,&local_d0);
-      AnglesToAxis(&ppVar1->viewangles,&local_a0);
-      MountSurfaceProperties::Initialize
-                (&local_78,param_1->m_bgHandler,&(ppVar1->mountState).surface);
-      BG_ContextMount_CalcMountVectors(param_1->m_bgHandler,&local_78,&local_b0,&local_e0,&local_c0)
+    if ((iVar1 & 1) != 0) {
+      BG_GetMountEnterExitDuration((ps->mountState).surface.type,r_weapon,bVar2,&local_f0,&local_ec)
       ;
-      bVar5 = BG_ContextMount_UpdatePlayerPullingAway
-                        (param_1,local_e8,&local_d0,&local_e0,&local_b0,&local_c0);
-      if (bVar5) {
-        param_3->putOnCooldown = true;
-        strncpy(param_3->failReason,"player pulled back from edge",0x80);
+      WorldUpReferenceFrame::GetUpVector((WorldUpReferenceFrame *)&pm->refFrame,&local_d0);
+      AnglesToAxis(&ps->viewangles,&local_a0);
+      MountSurfaceProperties::Initialize(&local_78,pm->m_bgHandler,&(ps->mountState).surface);
+      BG_ContextMount_CalcMountVectors(pm->m_bgHandler,&local_78,&local_b0,&local_e0,&local_c0);
+      bVar3 = BG_ContextMount_UpdatePlayerPullingAway
+                        (pm,local_e8,&local_d0,&local_e0,&local_b0,&local_c0);
+      if (bVar3) {
+        outResults->putOnCooldown = true;
+        strncpy(outResults->failReason,"player pulled back from edge",0x80);
         return false;
       }
-      if ((((ppVar1->mountState).surface.type != MOUNT_TYPE_TOP) ||
-          (bVar4 = BG_IsTopMountYawClamped(pWVar6,bVar4), !bVar4)) &&
-         (bVar4 = BG_ContextMount_IsViewangleTooShallow
-                            ((ppVar1->mountState).surface.type,&local_a0,&local_d0,&local_e0), bVar4
-         )) {
-        param_3->putOnCooldown = true;
-        strncpy(param_3->failReason,"view vector nearly parallel to mount edge",0x80);
+      if ((((ps->mountState).surface.type != MOUNT_TYPE_TOP) ||
+          (bVar2 = BG_IsTopMountYawClamped(r_weapon,bVar2), !bVar2)) &&
+         (bVar2 = BG_ContextMount_IsViewangleTooShallow
+                            ((ps->mountState).surface.type,&local_a0,&local_d0,&local_e0), bVar2)) {
+        outResults->putOnCooldown = true;
+        strncpy(outResults->failReason,"view vector nearly parallel to mount edge",0x80);
         return false;
       }
-      if ((1.0 <= (ppVar1->weapCommon).fWeaponPosFrac) ||
-         ((ppVar1->weapCommon).fWeaponPosFracIn != false)) {
-        bVar4 = false;
+      if ((1.0 <= (ps->weapCommon).fWeaponPosFrac) || ((ps->weapCommon).fWeaponPosFracIn != false))
+      {
+        bVar2 = false;
       }
       else {
-        bVar4 = true;
+        bVar2 = true;
       }
-      if (((ppVar1->mountState).startTime + gracePeriodMs + local_f0 < (param_1->cmd).serverTime) &&
-         (bVar4)) {
-        param_3->cancelToLower = false;
-        param_3->putOnCooldown = false;
-        strncpy(param_3->failReason,"player not in ADS",0x80);
+      if (((ps->mountState).startTime + gracePeriodMs + local_f0 < (pm->cmd).serverTime) && (bVar2))
+      {
+        outResults->cancelToLower = false;
+        outResults->putOnCooldown = false;
+        strncpy(outResults->failReason,"player not in ADS",0x80);
         return false;
       }
     }
   }
-  bVar4 = PM_CalcIsAdsAllowed(param_1);
-  if (bVar4) {
-    bVar4 = BG_ContextMount_IsValidMountState(param_1->weaponMap,ppVar1,param_3);
+  bVar2 = PM_CalcIsAdsAllowed(pm);
+  if (bVar2) {
+    bVar2 = BG_ContextMount_IsValidMountState(pm->weaponMap,ps,outResults);
   }
   else {
-    strncpy(param_3->failReason,"player is not permitted to enter ADS in current state",0x80);
-    bVar4 = false;
+    strncpy(outResults->failReason,"player is not permitted to enter ADS in current state",0x80);
+    bVar2 = false;
   }
-  return bVar4;
+  return bVar2;
 }
 
 
@@ -2681,7 +2673,7 @@ PM_ContextMount_CheckValidMountState(pmove_t *param_1,pml_t *param_2,MountFailur
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-PM_ContextMount_GetMoverTransform(BgHandler *param_1,short param_2,tmat43_t<vec3_t> *param_3)
+PM_ContextMount_GetMoverTransform(BgHandler *handler,short entId,tmat43_t<vec3_t> *outMoverToWorld)
 
 {
   int iVar1;
@@ -2691,27 +2683,26 @@ PM_ContextMount_GetMoverTransform(BgHandler *param_1,short param_2,tmat43_t<vec3
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (BgHandler *)0x0) {
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x42a,
                        ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  if (param_2 == 0x7ff) {
+  if (entId == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x42b,
                        ASSERT_TYPE_ASSERT,"( entId ) != ( ENTITYNUM_NONE )","%s != %s\n\t%i, %i");
   }
-  if (0x7ff < (ushort)param_2) {
+  if (0x7ff < (ushort)entId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x42c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entId ) < (unsigned)( ( 2048 ) )",
                        "entId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  iVar1 = (**(code **)((longlong)*param_1 + 8))(param_1,(int)param_2,&local_48);
+  iVar1 = (**(code **)((longlong)*handler + 8))(handler,(int)entId,&local_48);
   if ((iVar1 != 0) &&
-     (iVar1 = (**(code **)((longlong)*param_1 + 0x10))(param_1,(int)param_2,&local_38), iVar1 != 0))
-  {
-    AnglesAndOriginToMatrix43(&local_38,&local_48,param_3);
+     (iVar1 = (**(code **)((longlong)*handler + 0x10))(handler,(int)entId,&local_38), iVar1 != 0)) {
+    AnglesAndOriginToMatrix43(&local_38,&local_48,outMoverToWorld);
     return true;
   }
   return false;
@@ -2729,7 +2720,7 @@ PM_ContextMount_GetMoverTransform(BgHandler *param_1,short param_2,tmat43_t<vec3
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-PM_ContextMount_UpdateMoverEyePoint(MountPlayerProperties *param_1,ContextMountState *param_2)
+PM_ContextMount_UpdateMoverEyePoint(MountPlayerProperties *player,ContextMountState *mountState)
 
 {
   dvar_t *pdVar1;
@@ -2742,7 +2733,7 @@ PM_ContextMount_UpdateMoverEyePoint(MountPlayerProperties *param_1,ContextMountS
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (ContextMountState *)0x0) {
+  if (mountState == (ContextMountState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x441,
                        ASSERT_TYPE_ASSERT,"(mountState)","%s");
@@ -2757,21 +2748,20 @@ PM_ContextMount_UpdateMoverEyePoint(MountPlayerProperties *param_1,ContextMountS
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_mount_mover_fix_enabled);
     if (((pdVar1->current).enabled != false) &&
-       (iVar4 = BGMovingPlatformPS::IsOnMovingPlatform(&param_1->ps->movingPlatforms), iVar4 != 0))
-    {
-      sVar3 = truncate_cast<short,int>((param_1->ps->movingPlatforms).m_movingPlatformEntity);
-      bVar2 = PM_ContextMount_GetMoverTransform(param_1->handler,sVar3,&local_78);
+       (iVar4 = BGMovingPlatformPS::IsOnMovingPlatform(&player->ps->movingPlatforms), iVar4 != 0)) {
+      sVar3 = truncate_cast<short,int>((player->ps->movingPlatforms).m_movingPlatformEntity);
+      bVar2 = PM_ContextMount_GetMoverTransform(player->handler,sVar3,&local_78);
       if (bVar2) {
         MatrixInverseOrthogonal43(&local_78,&local_48);
-        param_2->flags = param_2->flags | 0x40;
-        sVar3 = truncate_cast<short,int>((param_1->ps->movingPlatforms).m_movingPlatformEntity);
-        param_2->moverId = sVar3;
-        MatrixTransformVector43(&param_2->eyePoint,&local_48,&param_2->eyePointMover);
+        mountState->flags = mountState->flags | 0x40;
+        sVar3 = truncate_cast<short,int>((player->ps->movingPlatforms).m_movingPlatformEntity);
+        mountState->moverId = sVar3;
+        MatrixTransformVector43(&mountState->eyePoint,&local_48,&mountState->eyePointMover);
         return;
       }
     }
   }
-  param_2->flags = param_2->flags & 0xffffffbf;
+  mountState->flags = mountState->flags & 0xffffffbf;
   return;
 }
 
@@ -2783,17 +2773,17 @@ PM_ContextMount_UpdateMoverEyePoint(MountPlayerProperties *param_1,ContextMountS
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_UsingAlternate(playerState_s *param_1)
+bool __cdecl BG_UsingAlternate(playerState_s *ps)
 
 {
   bool bVar1;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
     this = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)0x728;
   }
   else {
-    this = &(param_1->weapCommon).weapFlags;
+    this = &(ps->weapCommon).weapFlags;
     bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
             ::TestFlagInternal(this,ACTIVE,0x22);
     if (bVar1) {
@@ -2805,7 +2795,7 @@ bool __cdecl BG_UsingAlternate(playerState_s *param_1)
       return true;
     }
   }
-  if ((param_1 != (playerState_s *)0x0) &&
+  if ((ps != (playerState_s *)0x0) &&
      (bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
               ::TestFlagInternal(this,ACTIVE,0x1b), bVar1)) {
     return true;
@@ -2828,14 +2818,13 @@ bool __cdecl BG_UsingAlternate(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl
-PM_ContextMount_TryMaintainEdge(pmove_t *param_1,pml_t *param_2,MountFailureResult *param_3)
+bool __cdecl PM_ContextMount_TryMaintainEdge(pmove_t *pm,pml_t *pml,MountFailureResult *outResults)
 
 {
-  playerState_s *ppVar1;
-  BgWeaponMap *pBVar2;
-  bool bVar3;
-  Weapon *pWVar4;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  bool bVar1;
+  Weapon *r_weapon;
   undefined1 auStackY_1d8 [32];
   vec3_t local_178;
   undefined8 local_16c;
@@ -2858,102 +2847,102 @@ PM_ContextMount_TryMaintainEdge(pmove_t *param_1,pml_t *param_2,MountFailureResu
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x461,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x461,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (MountFailureResult *)0x0) {
+  if (outResults == (MountFailureResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x462,
                        ASSERT_TYPE_ASSERT,"( outResults ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  param_3->cancelToLower = false;
-  param_3->putOnCooldown = false;
-  param_3->failReason[0] = '\0';
+  outResults->cancelToLower = false;
+  outResults->putOnCooldown = false;
+  outResults->failReason[0] = '\0';
   MountPlayerProperties::MountPlayerProperties((MountPlayerProperties *)&local_178._s_1);
-  local_178._0_8_ = *(undefined8 *)&ppVar1->origin;
-  local_178.v[2] = (ppVar1->origin).v[2];
-  MatrixCopy33((tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_13c);
-  local_16c = *(undefined8 *)&(ppVar1->mountState).eyePoint;
-  local_164 = (ppVar1->mountState).eyePoint.v[2];
-  AnglesToAxis(&ppVar1->viewangles,&local_160);
-  pWVar4 = &(param_1->cmd).weapon;
-  pBVar2 = param_1->weaponMap;
-  if (ppVar1->weapState[0].weaponState == 0x18) {
-    bVar3 = BG_IsWeaponValid(pBVar2,ppVar1,pWVar4);
-    if (bVar3) goto LAB_14027197c;
+  local_178._0_8_ = *(undefined8 *)&ps->origin;
+  local_178.v[2] = (ps->origin).v[2];
+  MatrixCopy33((tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_13c);
+  local_16c = *(undefined8 *)&(ps->mountState).eyePoint;
+  local_164 = (ps->mountState).eyePoint.v[2];
+  AnglesToAxis(&ps->viewangles,&local_160);
+  r_weapon = &(pm->cmd).weapon;
+  weaponMap = pm->weaponMap;
+  if (ps->weapState[0].weaponState == 0x18) {
+    bVar1 = BG_IsWeaponValid(weaponMap,ps,r_weapon);
+    if (bVar1) goto LAB_14027197c;
   }
-  pWVar4 = BG_GetCurrentWeaponForPlayer(pBVar2,ppVar1);
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
 LAB_14027197c:
-  local_118._0_2_ = pWVar4->weaponIdx;
-  local_118._2_2_ = pWVar4->stickerIndices[0];
-  local_118._4_2_ = pWVar4->stickerIndices[1];
-  local_118._6_2_ = pWVar4->stickerIndices[2];
-  uStack_110 = *(undefined8 *)(pWVar4->stickerIndices + 3);
-  uStack_108 = *(undefined8 *)(pWVar4->weaponAttachments + 2);
-  uStack_100 = *(undefined8 *)(pWVar4->weaponAttachments + 10);
-  local_f8 = *(undefined8 *)(pWVar4->attachmentVariationIndices + 5);
-  uStack_f0 = *(undefined8 *)(pWVar4->attachmentVariationIndices + 0xd);
-  local_e8 = *(undefined8 *)(pWVar4->attachmentVariationIndices + 0x15);
-  local_e0._0_1_ = pWVar4->weaponCamo;
-  local_e0._1_1_ = pWVar4->weaponLootId;
-  local_e0._2_1_ = pWVar4->scopeVariation;
-  local_e0._3_1_ = pWVar4->visualAttachmentHighAddr;
-  local_dc = BG_UsingAlternate(ppVar1);
-  local_d8 = param_1->m_bgHandler;
-  local_d0 = ppVar1;
-  AnglesToAxis(&(param_2->mountState).previousViewangles,&local_68);
+  local_118._0_2_ = r_weapon->weaponIdx;
+  local_118._2_2_ = r_weapon->stickerIndices[0];
+  local_118._4_2_ = r_weapon->stickerIndices[1];
+  local_118._6_2_ = r_weapon->stickerIndices[2];
+  uStack_110 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  uStack_108 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  uStack_100 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  local_f8 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+  uStack_f0 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+  local_e8 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  local_e0._0_1_ = r_weapon->weaponCamo;
+  local_e0._1_1_ = r_weapon->weaponLootId;
+  local_e0._2_1_ = r_weapon->scopeVariation;
+  local_e0._3_1_ = r_weapon->visualAttachmentHighAddr;
+  local_dc = BG_UsingAlternate(ps);
+  local_d8 = pm->m_bgHandler;
+  local_d0 = ps;
+  AnglesToAxis(&(pml->mountState).previousViewangles,&local_68);
   MountSurfaceDetailedProperties::MountSurfaceDetailedProperties(&local_c8);
-  bVar3 = PM_ContextMount_FindMountEdge_Maintain
-                    ((MountPlayerProperties *)&local_178._s_1,param_2,&local_68,&local_c8);
-  if (bVar3) {
+  bVar1 = PM_ContextMount_FindMountEdge_Maintain
+                    ((MountPlayerProperties *)&local_178._s_1,pml,&local_68,&local_c8);
+  if (bVar1) {
     if ((int)local_c8.mount._padding_ == 0) {
-      param_3->cancelToLower = false;
-      param_3->putOnCooldown = true;
-      strncpy(param_3->failReason,"unexpected failure to maintain edge",0x80);
-      bVar3 = false;
+      outResults->cancelToLower = false;
+      outResults->putOnCooldown = true;
+      strncpy(outResults->failReason,"unexpected failure to maintain edge",0x80);
+      bVar1 = false;
     }
     else {
-      PM_ContextMount_SetEdgeState(param_1,param_2,&local_c8.mount,false,&ppVar1->mountState);
-      bVar3 = PM_ContextMount_ClampViewAngles
-                        ((MountPlayerProperties *)&local_178._s_1,&local_c8,param_1);
-      if (bVar3) {
-        PM_UpdateViewAngles_RangeLimited(ppVar1,(ppVar1->viewangles).v[1]);
-        bVar3 = PM_ContextMount_CalcMountEyePoint
+      PM_ContextMount_SetEdgeState(pm,pml,&local_c8.mount,false,&ps->mountState);
+      bVar1 = PM_ContextMount_ClampViewAngles((MountPlayerProperties *)&local_178._s_1,&local_c8,pm)
+      ;
+      if (bVar1) {
+        PM_UpdateViewAngles_RangeLimited(ps,(ps->viewangles).v[1]);
+        bVar1 = PM_ContextMount_CalcMountEyePoint
                           (&local_c8,(MountPlayerProperties *)&local_178._s_1,
-                           &(ppVar1->mountState).eyePoint);
-        if (bVar3) {
+                           &(ps->mountState).eyePoint);
+        if (bVar1) {
           PM_ContextMount_UpdateMoverEyePoint
-                    ((MountPlayerProperties *)&local_178._s_1,&ppVar1->mountState);
-          bVar3 = true;
+                    ((MountPlayerProperties *)&local_178._s_1,&ps->mountState);
+          bVar1 = true;
         }
         else {
-          strncpy(param_3->failReason,"clamped eye parallel player up",0x80);
-          bVar3 = false;
+          strncpy(outResults->failReason,"clamped eye parallel player up",0x80);
+          bVar1 = false;
         }
       }
       else {
-        param_3->cancelToLower = false;
-        param_3->putOnCooldown = false;
-        strncpy(param_3->failReason,"player exceeded view clamp range",0x80);
-        bVar3 = false;
+        outResults->cancelToLower = false;
+        outResults->putOnCooldown = false;
+        strncpy(outResults->failReason,"player exceeded view clamp range",0x80);
+        bVar1 = false;
       }
     }
   }
   else {
-    param_3->cancelToLower = false;
-    param_3->putOnCooldown = true;
-    strncpy(param_3->failReason,"could not maintain mount on new edge",0x80);
-    bVar3 = false;
+    outResults->cancelToLower = false;
+    outResults->putOnCooldown = true;
+    strncpy(outResults->failReason,"could not maintain mount on new edge",0x80);
+    bVar1 = false;
   }
-  return bVar3;
+  return bVar1;
 }
 
 
@@ -2966,8 +2955,9 @@ LAB_14027197c:
 
 bool __cdecl
 BG_ContextMount_FindMountEdge
-          (BgHandler *param_1,playerState_s *param_2,tmat33_t<vec3_t> *param_3,Weapon *param_4,
-          MountPlayerProperties *param_5,MountSurfaceDetailedProperties *param_6)
+          (BgHandler *handler,playerState_s *ps,tmat33_t<vec3_t> *worldBasis,Weapon *weapon,
+          MountPlayerProperties *outPlayerProperties,
+          MountSurfaceDetailedProperties *outMountProperties)
 
 {
   float fVar1;
@@ -2983,48 +2973,48 @@ BG_ContextMount_FindMountEdge
   bool bVar11;
   
   Sys_ProfBeginNamedEvent(0xff808080,"BG_ContextMount_FindMountEdge");
-  *(undefined8 *)&param_5->origin = *(undefined8 *)&param_2->origin;
-  (param_5->origin).v[2] = (param_2->origin).v[2];
-  MatrixCopy33(param_3,&param_5->worldBasis);
-  fVar1 = param_2->viewHeightCurrent;
-  (param_5->eyeOrigin).v[0] =
-       fVar1 * *(float *)((longlong)&param_5->worldBasis + 0x18) + (param_2->origin).v[0];
-  (param_5->eyeOrigin).v[1] =
-       fVar1 * *(float *)((longlong)&param_5->worldBasis + 0x1c) + (param_2->origin).v[1];
-  (param_5->eyeOrigin).v[2] =
-       fVar1 * *(float *)((longlong)&param_5->worldBasis + 0x20) + (param_2->origin).v[2];
-  AnglesToAxis(&param_2->viewangles,&param_5->eyeBasis);
-  uVar5 = param_4->stickerIndices[0];
-  uVar6 = param_4->stickerIndices[1];
-  uVar7 = param_4->stickerIndices[2];
-  uVar2 = *(undefined8 *)(param_4->stickerIndices + 3);
-  uVar3 = *(undefined8 *)(param_4->weaponAttachments + 2);
-  uVar4 = *(undefined8 *)(param_4->weaponAttachments + 10);
-  (param_5->weapon).weaponIdx = param_4->weaponIdx;
-  (param_5->weapon).stickerIndices[0] = uVar5;
-  (param_5->weapon).stickerIndices[1] = uVar6;
-  (param_5->weapon).stickerIndices[2] = uVar7;
-  *(undefined8 *)((param_5->weapon).stickerIndices + 3) = uVar2;
-  *(undefined8 *)((param_5->weapon).weaponAttachments + 2) = uVar3;
-  *(undefined8 *)((param_5->weapon).weaponAttachments + 10) = uVar4;
-  uVar2 = *(undefined8 *)(param_4->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((param_5->weapon).attachmentVariationIndices + 5) =
-       *(undefined8 *)(param_4->attachmentVariationIndices + 5);
-  *(undefined8 *)((param_5->weapon).attachmentVariationIndices + 0xd) = uVar2;
-  *(undefined8 *)((param_5->weapon).attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(param_4->attachmentVariationIndices + 0x15);
-  uVar8 = param_4->weaponLootId;
-  uVar9 = param_4->scopeVariation;
-  uVar10 = param_4->visualAttachmentHighAddr;
-  (param_5->weapon).weaponCamo = param_4->weaponCamo;
-  (param_5->weapon).weaponLootId = uVar8;
-  (param_5->weapon).scopeVariation = uVar9;
-  (param_5->weapon).visualAttachmentHighAddr = uVar10;
-  bVar11 = BG_UsingAlternate(param_2);
-  param_5->isAlternate = bVar11;
-  param_5->handler = param_1;
-  param_5->ps = param_2;
-  bVar11 = PM_ContextMount_FindMountEdge_Initial(param_5,param_6);
+  *(undefined8 *)&outPlayerProperties->origin = *(undefined8 *)&ps->origin;
+  (outPlayerProperties->origin).v[2] = (ps->origin).v[2];
+  MatrixCopy33(worldBasis,&outPlayerProperties->worldBasis);
+  fVar1 = ps->viewHeightCurrent;
+  (outPlayerProperties->eyeOrigin).v[0] =
+       fVar1 * *(float *)((longlong)&outPlayerProperties->worldBasis + 0x18) + (ps->origin).v[0];
+  (outPlayerProperties->eyeOrigin).v[1] =
+       fVar1 * *(float *)((longlong)&outPlayerProperties->worldBasis + 0x1c) + (ps->origin).v[1];
+  (outPlayerProperties->eyeOrigin).v[2] =
+       fVar1 * *(float *)((longlong)&outPlayerProperties->worldBasis + 0x20) + (ps->origin).v[2];
+  AnglesToAxis(&ps->viewangles,&outPlayerProperties->eyeBasis);
+  uVar5 = weapon->stickerIndices[0];
+  uVar6 = weapon->stickerIndices[1];
+  uVar7 = weapon->stickerIndices[2];
+  uVar2 = *(undefined8 *)(weapon->stickerIndices + 3);
+  uVar3 = *(undefined8 *)(weapon->weaponAttachments + 2);
+  uVar4 = *(undefined8 *)(weapon->weaponAttachments + 10);
+  (outPlayerProperties->weapon).weaponIdx = weapon->weaponIdx;
+  (outPlayerProperties->weapon).stickerIndices[0] = uVar5;
+  (outPlayerProperties->weapon).stickerIndices[1] = uVar6;
+  (outPlayerProperties->weapon).stickerIndices[2] = uVar7;
+  *(undefined8 *)((outPlayerProperties->weapon).stickerIndices + 3) = uVar2;
+  *(undefined8 *)((outPlayerProperties->weapon).weaponAttachments + 2) = uVar3;
+  *(undefined8 *)((outPlayerProperties->weapon).weaponAttachments + 10) = uVar4;
+  uVar2 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((outPlayerProperties->weapon).attachmentVariationIndices + 5) =
+       *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+  *(undefined8 *)((outPlayerProperties->weapon).attachmentVariationIndices + 0xd) = uVar2;
+  *(undefined8 *)((outPlayerProperties->weapon).attachmentVariationIndices + 0x15) =
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+  uVar8 = weapon->weaponLootId;
+  uVar9 = weapon->scopeVariation;
+  uVar10 = weapon->visualAttachmentHighAddr;
+  (outPlayerProperties->weapon).weaponCamo = weapon->weaponCamo;
+  (outPlayerProperties->weapon).weaponLootId = uVar8;
+  (outPlayerProperties->weapon).scopeVariation = uVar9;
+  (outPlayerProperties->weapon).visualAttachmentHighAddr = uVar10;
+  bVar11 = BG_UsingAlternate(ps);
+  outPlayerProperties->isAlternate = bVar11;
+  outPlayerProperties->handler = handler;
+  outPlayerProperties->ps = ps;
+  bVar11 = PM_ContextMount_FindMountEdge_Initial(outPlayerProperties,outMountProperties);
   Sys_ProfEndNamedEvent();
   return bVar11;
 }
@@ -3046,23 +3036,23 @@ BG_ContextMount_FindMountEdge
 
 bool __cdecl
 PM_ContextMount_TryMountEdge
-          (pmove_t *param_1,pml_t *param_2,ContextMountType *param_3,vec3_t *param_4,EdgeId *param_5
-          ,bool *param_6)
+          (pmove_t *pm,pml_t *pml,ContextMountType *outIconType,vec3_t *outIconPos,
+          EdgeId *outIconEdge,bool *outFoundEdge)
 
 {
-  ContextMountState *pCVar1;
-  float fVar2;
-  playerState_s *ppVar3;
-  BgWeaponMap *pBVar4;
-  BgHandler *pBVar5;
-  bool bVar6;
-  bool bVar7;
-  PlayerHandIndex PVar8;
-  EffectiveStance EVar9;
-  Weapon *pWVar10;
-  PlayerHandIndex PVar11;
-  longlong lVar12;
-  int *piVar13;
+  ContextMountState *inOutMountState;
+  float fVar1;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  BgHandler *pBVar2;
+  bool bVar3;
+  bool bVar4;
+  PlayerHandIndex PVar5;
+  EffectiveStance EVar6;
+  Weapon *r_weapon;
+  PlayerHandIndex hand;
+  longlong lVar7;
+  int *piVar8;
   undefined1 auStackY_1d8 [32];
   vec3_t local_168;
   float local_15c;
@@ -3085,90 +3075,91 @@ PM_ContextMount_TryMountEdge
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x4c0,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 != (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps != (playerState_s *)0x0) {
     MountPlayerProperties::MountPlayerProperties((MountPlayerProperties *)&local_168._s_1);
     MountSurfaceDetailedProperties::MountSurfaceDetailedProperties(&local_b8);
-    pWVar10 = &(param_1->cmd).weapon;
-    pBVar4 = param_1->weaponMap;
-    piVar13 = &ppVar3->weapState[0].weaponState;
-    if ((*piVar13 != 0x18) || (bVar6 = BG_IsWeaponValid(pBVar4,ppVar3,pWVar10), !bVar6)) {
-      pWVar10 = BG_GetCurrentWeaponForPlayer(pBVar4,ppVar3);
+    r_weapon = &(pm->cmd).weapon;
+    weaponMap = pm->weaponMap;
+    piVar8 = &ps->weapState[0].weaponState;
+    if ((*piVar8 != 0x18) || (bVar3 = BG_IsWeaponValid(weaponMap,ps,r_weapon), !bVar3)) {
+      r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
     }
-    pBVar5 = param_1->m_bgHandler;
+    pBVar2 = pm->m_bgHandler;
     Sys_ProfBeginNamedEvent(0xff808080,"BG_ContextMount_FindMountEdge");
-    local_168._0_8_ = *(undefined8 *)&ppVar3->origin;
-    local_168.v[2] = (ppVar3->origin).v[2];
-    MatrixCopy33((tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_12c);
-    fVar2 = ppVar3->viewHeightCurrent;
-    local_15c = fVar2 * (float)local_12c._24_4_ + (ppVar3->origin).v[0];
-    local_158 = fVar2 * (float)local_12c._28_4_ + (ppVar3->origin).v[1];
-    local_154 = fVar2 * (float)local_12c._32_4_ + (ppVar3->origin).v[2];
-    AnglesToAxis(&ppVar3->viewangles,&local_150);
-    local_108._0_2_ = pWVar10->weaponIdx;
-    local_108._2_2_ = pWVar10->stickerIndices[0];
-    local_108._4_2_ = pWVar10->stickerIndices[1];
-    local_108._6_2_ = pWVar10->stickerIndices[2];
-    uStack_100 = *(undefined8 *)(pWVar10->stickerIndices + 3);
-    uStack_f8 = *(undefined8 *)(pWVar10->weaponAttachments + 2);
-    uStack_f0 = *(undefined8 *)(pWVar10->weaponAttachments + 10);
-    local_e8 = *(undefined8 *)(pWVar10->attachmentVariationIndices + 5);
-    uStack_e0 = *(undefined8 *)(pWVar10->attachmentVariationIndices + 0xd);
-    local_d8 = *(undefined8 *)(pWVar10->attachmentVariationIndices + 0x15);
-    local_d0._0_1_ = pWVar10->weaponCamo;
-    local_d0._1_1_ = pWVar10->weaponLootId;
-    local_d0._2_1_ = pWVar10->scopeVariation;
-    local_d0._3_1_ = pWVar10->visualAttachmentHighAddr;
-    local_cc = BG_UsingAlternate(ppVar3);
-    local_c8 = pBVar5;
-    local_c0 = ppVar3;
-    bVar7 = PM_ContextMount_FindMountEdge_Initial
+    local_168._0_8_ = *(undefined8 *)&ps->origin;
+    local_168.v[2] = (ps->origin).v[2];
+    MatrixCopy33((tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_12c);
+    fVar1 = ps->viewHeightCurrent;
+    local_15c = fVar1 * (float)local_12c._24_4_ + (ps->origin).v[0];
+    local_158 = fVar1 * (float)local_12c._28_4_ + (ps->origin).v[1];
+    local_154 = fVar1 * (float)local_12c._32_4_ + (ps->origin).v[2];
+    AnglesToAxis(&ps->viewangles,&local_150);
+    local_108._0_2_ = r_weapon->weaponIdx;
+    local_108._2_2_ = r_weapon->stickerIndices[0];
+    local_108._4_2_ = r_weapon->stickerIndices[1];
+    local_108._6_2_ = r_weapon->stickerIndices[2];
+    uStack_100 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+    uStack_f8 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+    uStack_f0 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+    local_e8 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+    uStack_e0 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+    local_d8 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+    local_d0._0_1_ = r_weapon->weaponCamo;
+    local_d0._1_1_ = r_weapon->weaponLootId;
+    local_d0._2_1_ = r_weapon->scopeVariation;
+    local_d0._3_1_ = r_weapon->visualAttachmentHighAddr;
+    local_cc = BG_UsingAlternate(ps);
+    local_c8 = pBVar2;
+    local_c0 = ps;
+    bVar4 = PM_ContextMount_FindMountEdge_Initial
                       ((MountPlayerProperties *)&local_168._s_1,&local_b8);
     Sys_ProfEndNamedEvent();
-    *param_6 = bVar7;
-    bVar6 = false;
-    if (bVar7) {
-      BG_ContextMount_CalcMountPoint(param_1->m_bgHandler,&local_b8.mount,param_4);
-      *param_3 = (ContextMountType)local_b8.mount._padding_;
-      *param_5 = (EdgeId)local_b8.mount._4_8_;
-      bVar6 = *param_6;
+    *outFoundEdge = bVar4;
+    bVar3 = false;
+    if (bVar4) {
+      BG_ContextMount_CalcMountPoint(pm->m_bgHandler,&local_b8.mount,outIconPos);
+      *outIconType = (ContextMountType)local_b8.mount._padding_;
+      *outIconEdge = (EdgeId)local_b8.mount._4_8_;
+      bVar3 = *outFoundEdge;
     }
-    pCVar1 = &ppVar3->mountState;
-    PM_GameInterface_ContextMount_TryMountEdge(param_1,param_2,&local_b8.mount,bVar6,pCVar1);
-    bVar6 = PM_ContextMount_ButtonEnterMount(param_1);
-    if ((*param_6 != false) && (bVar6)) {
-      PVar11 = WEAPON_HAND_DEFAULT;
-      PVar8 = BG_PlayerLastWeaponHand(param_1->weaponMap,ppVar3);
-      if (-1 < (int)PVar8) {
-        lVar12 = (longlong)(int)PVar8 + 1;
+    inOutMountState = &ps->mountState;
+    PM_GameInterface_ContextMount_TryMountEdge(pm,pml,&local_b8.mount,bVar3,inOutMountState);
+    bVar3 = PM_ContextMount_ButtonEnterMount(pm);
+    if ((*outFoundEdge != false) && (bVar3)) {
+      hand = WEAPON_HAND_DEFAULT;
+      PVar5 = BG_PlayerLastWeaponHand(pm->weaponMap,ps);
+      if (-1 < (int)PVar5) {
+        lVar7 = (longlong)(int)PVar5 + 1;
         do {
-          if (*piVar13 == 0x18) {
-            PM_Weapon_MeleeEnd(param_1,param_2,false,PVar11,false,false,false);
+          if (*piVar8 == 0x18) {
+            PM_Weapon_MeleeEnd(pm,pml,false,hand,false,false,false);
           }
-          PVar11 = PVar11 + WEAPON_HAND_LEFT;
-          piVar13 = piVar13 + 0x14;
-          lVar12 = lVar12 + -1;
-        } while (lVar12 != 0);
+          hand = hand + WEAPON_HAND_LEFT;
+          piVar8 = piVar8 + 0x14;
+          lVar7 = lVar7 + -1;
+        } while (lVar7 != 0);
       }
-      EVar9 = PM_GetEffectiveStance(ppVar3);
-      if (EVar9 == PM_EFF_STANCE_PRONE) {
+      EVar6 = PM_GetEffectiveStance(ps);
+      if (EVar6 == PM_EFF_STANCE_PRONE) {
         BG_AddPredictableEventToPlayerstate
-                  (EV_STANCE_FORCE_CROUCH,0,(param_1->cmd).serverTime,param_1->weaponMap,ppVar3);
+                  (EV_STANCE_FORCE_CROUCH,0,(pm->cmd).serverTime,pm->weaponMap,ps);
       }
-      PM_ContextMount_SetEdgeState(param_1,param_2,&local_b8.mount,true,pCVar1);
-      bVar6 = PM_ContextMount_CalcMountEyePoint
+      PM_ContextMount_SetEdgeState(pm,pml,&local_b8.mount,true,inOutMountState);
+      bVar3 = PM_ContextMount_CalcMountEyePoint
                         (&local_b8,(MountPlayerProperties *)&local_168._s_1,
-                         &(ppVar3->mountState).eyePoint);
-      if ((bVar6) &&
-         (bVar6 = PM_ContextMount_ClampViewAngles
-                            ((MountPlayerProperties *)&local_168._s_1,&local_b8,param_1), bVar6)) {
-        PM_ContextMount_UpdateMoverEyePoint((MountPlayerProperties *)&local_168._s_1,pCVar1);
-        if (*param_3 < COUNT_MOUNT_TYPE) {
+                         &(ps->mountState).eyePoint);
+      if ((bVar3) &&
+         (bVar3 = PM_ContextMount_ClampViewAngles
+                            ((MountPlayerProperties *)&local_168._s_1,&local_b8,pm), bVar3)) {
+        PM_ContextMount_UpdateMoverEyePoint
+                  ((MountPlayerProperties *)&local_168._s_1,inOutMountState);
+        if (*outIconType < COUNT_MOUNT_TYPE) {
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -3201,15 +3192,15 @@ PM_ContextMount_TryMountEdge
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_ContextMount_UpdateState(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_ContextMount_UpdateState(pmove_t *pm,pml_t *pml)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  char cVar5;
-  ContextMountType CVar6;
+  char cVar4;
+  ContextMountType iconType;
   undefined1 auStackY_158 [32];
   bool local_118 [4];
   ContextMountType local_114;
@@ -3219,42 +3210,42 @@ void __cdecl PM_ContextMount_UpdateState(pmove_t *param_1,pml_t *param_2)
   vec3_t local_f0 [2];
   MountFailureResult local_d8;
   ulonglong local_40;
-  ContextMountType CVar7;
+  ContextMountType CVar5;
   
   local_f8 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x4ff,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x500,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x500,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_2->mountState).isMoveUpdated != false) {
+  if ((pml->mountState).isMoveUpdated != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x503,
                        ASSERT_TYPE_ASSERT,"(!pml->mountState.isMoveUpdated)","%s");
   }
-  (param_2->mountState).isStateUpdated = true;
+  (pml->mountState).isStateUpdated = true;
   Sys_ProfBeginNamedEvent(0xff808080,"PM_ContextMount_UpdateState");
-  CVar6 = MOUNT_TYPE_NONE;
-  CVar7 = MOUNT_TYPE_NONE;
+  iconType = MOUNT_TYPE_NONE;
+  CVar5 = MOUNT_TYPE_NONE;
   local_114 = MOUNT_TYPE_NONE;
   local_f0[0]._0_8_ = 0;
   local_f0[0].v[2] = 0.0;
   EdgeId::Clear(&local_110);
-  bVar3 = BG_ContextMount_IsActive(ppVar1);
-  bVar4 = PM_ContextMount_ButtonEnterMount(param_1);
-  pdVar2 = DCONST_DVARBOOL_mount_do_edge_query_on_server;
+  bVar2 = BG_ContextMount_IsActive(ps);
+  bVar3 = PM_ContextMount_ButtonEnterMount(pm);
+  pdVar1 = DCONST_DVARBOOL_mount_do_edge_query_on_server;
   local_118[0] = false;
   if (DCONST_DVARBOOL_mount_do_edge_query_on_server == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3262,65 +3253,65 @@ void __cdecl PM_ContextMount_UpdateState(pmove_t *param_1,pml_t *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_do_edge_query_on_server);
-  if ((pdVar2->current).enabled == false) {
+  if ((pdVar1->current).enabled == false) {
 LAB_1402733dd:
-    if ((bVar3) || (bVar4)) goto LAB_1402733e7;
+    if ((bVar2) || (bVar3)) goto LAB_1402733e7;
   }
   else {
-    cVar5 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))();
-    if ((cVar5 != '\0') || (param_1->isExtrapolation != false)) goto LAB_1402733dd;
+    cVar4 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))();
+    if ((cVar4 != '\0') || (pm->isExtrapolation != false)) goto LAB_1402733dd;
 LAB_1402733e7:
-    if (param_1->isBot == false) {
-      if (bVar3) {
+    if (pm->isBot == false) {
+      if (bVar2) {
         local_d8.cancelToLower = false;
         local_d8.putOnCooldown = false;
         local_d8.failReason[0] = '\0';
-        bVar3 = PM_ContextMount_CheckValidMountState(param_1,param_2,&local_d8);
-        if (bVar3) {
-          if ((param_2->mountState).isPreviousViewangleValid == false) {
+        bVar2 = PM_ContextMount_CheckValidMountState(pm,pml,&local_d8);
+        if (bVar2) {
+          if ((pml->mountState).isPreviousViewangleValid == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",
                                0x527,ASSERT_TYPE_ASSERT,"(pml->mountState.isPreviousViewangleValid)"
                                ,"%s");
           }
-          bVar3 = PM_ContextMount_TryMaintainEdge(param_1,param_2,&local_d8);
-          if (bVar3) goto LAB_1402734fa;
+          bVar2 = PM_ContextMount_TryMaintainEdge(pm,pml,&local_d8);
+          if (bVar2) goto LAB_1402734fa;
         }
         BG_ContextMount_Cancel
-                  (param_1->weaponMap,ppVar1,(param_1->cmd).serverTime,local_d8.cancelToLower,
-                   param_1->m_bgHandler,local_d8.failReason,local_d8.putOnCooldown);
-        CVar6 = CVar7;
+                  (pm->weaponMap,ps,(pm->cmd).serverTime,local_d8.cancelToLower,pm->m_bgHandler,
+                   local_d8.failReason,local_d8.putOnCooldown);
+        iconType = CVar5;
       }
       else {
-        CVar6 = CVar7;
-        if (bVar4) {
+        iconType = CVar5;
+        if (bVar3) {
           local_d8.cancelToLower = false;
           local_d8.putOnCooldown = false;
           local_d8.failReason[0] = '\0';
-          bVar3 = PM_ContextMount_CheckValidMountState(param_1,param_2,&local_d8);
-          if (bVar3) {
-            PM_ContextMount_TryMountEdge(param_1,param_2,&local_114,local_f0,&local_110,local_118);
-            CVar6 = local_114;
+          bVar2 = PM_ContextMount_CheckValidMountState(pm,pml,&local_d8);
+          if (bVar2) {
+            PM_ContextMount_TryMountEdge(pm,pml,&local_114,local_f0,&local_110,local_118);
+            iconType = local_114;
           }
         }
       }
 LAB_1402734fa:
-      if (MOUNT_TYPE_RIGHT < CVar6) {
+      if (MOUNT_TYPE_RIGHT < iconType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x53b
                            ,ASSERT_TYPE_ASSERT,
                            "(unsigned)( iconType ) < (unsigned)( COUNT_MOUNT_TYPE )",
                            "iconType doesn\'t index COUNT_MOUNT_TYPE\n\t%i not in [0, %i)");
       }
-      bVar3 = false;
+      bVar2 = false;
       goto LAB_14027353c;
     }
   }
-  bVar3 = true;
+  bVar2 = true;
 LAB_14027353c:
   local_108.v[2] = (float)local_f0[0]._8_4_;
   local_108._0_8_ = local_f0[0]._0_8_;
-  PM_ContextMount_Finalize(param_1,param_2,CVar6,&local_108,&local_110,local_118[0],bVar3);
+  PM_ContextMount_Finalize(pm,pml,iconType,&local_108,&local_110,local_118[0],bVar2);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -3340,15 +3331,15 @@ LAB_14027353c:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_ContextMount_UpdateState_Extrapolation(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_ContextMount_UpdateState_Extrapolation(pmove_t *pm,pml_t *pml)
 
 {
-  int iVar1;
-  playerState_s *ppVar2;
-  BgWeaponMap *pBVar3;
-  bool bVar4;
-  Weapon *pWVar5;
-  float fVar6;
+  int serverTime;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  bool bVar1;
+  Weapon *r_weapon;
+  float fVar2;
   undefined1 auStackY_1d8 [32];
   int local_1a8;
   int local_1a4 [3];
@@ -3375,96 +3366,91 @@ void __cdecl PM_ContextMount_UpdateState_Extrapolation(pmove_t *param_1,pml_t *p
   local_1a4[1] = -2;
   local_1a4[2] = -1;
   local_20 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x545,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_1->isExtrapolation == false) {
+  if (pm->isExtrapolation == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x547,
                        ASSERT_TYPE_ASSERT,"(pm->isExtrapolation)","%s");
   }
-  if ((param_2->mountState).isStateUpdated != false) {
+  if ((pml->mountState).isStateUpdated != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x548,
                        ASSERT_TYPE_ASSERT,"(!pml->mountState.isStateUpdated)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"PM_ContextMount_UpdateState_Extrapolation");
-  pWVar5 = &(param_1->cmd).weapon;
-  pBVar3 = param_1->weaponMap;
-  if (ppVar2->weapState[0].weaponState == 0x18) {
-    bVar4 = BG_IsWeaponValid(pBVar3,ppVar2,pWVar5);
-    if (bVar4) goto LAB_140273849;
+  r_weapon = &(pm->cmd).weapon;
+  weaponMap = pm->weaponMap;
+  if (ps->weapState[0].weaponState == 0x18) {
+    bVar1 = BG_IsWeaponValid(weaponMap,ps,r_weapon);
+    if (bVar1) goto LAB_140273849;
   }
-  pWVar5 = BG_GetCurrentWeaponForPlayer(pBVar3,ppVar2);
+  r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
 LAB_140273849:
-  bVar4 = BG_UsingAlternate(ppVar2);
-  iVar1 = (param_1->cmd).serverTime;
-  if ((ppVar2->mountState).startTime == 0) {
-    fVar6 = BG_ContextMount_QuantizeFloat01Byte(0.0);
+  bVar1 = BG_UsingAlternate(ps);
+  serverTime = (pm->cmd).serverTime;
+  if ((ps->mountState).startTime == 0) {
+    fVar2 = BG_ContextMount_QuantizeFloat01Byte(0.0);
   }
   else {
-    BG_GetMountEnterExitDuration
-              ((ppVar2->mountState).surface.type,pWVar5,bVar4,local_1a4,&local_1a8);
-    fVar6 = BG_ContextMount_CalculateMountFraction
-                      ((ppVar2->mountState).surface.type,local_1a4[0],local_1a8,iVar1,
-                       (ppVar2->mountState).startTime,(ppVar2->mountState).endTime);
+    BG_GetMountEnterExitDuration((ps->mountState).surface.type,r_weapon,bVar1,local_1a4,&local_1a8);
+    fVar2 = BG_ContextMount_CalculateMountFraction
+                      ((ps->mountState).surface.type,local_1a4[0],local_1a8,serverTime,
+                       (ps->mountState).startTime,(ps->mountState).endTime);
   }
-  (ppVar2->mountState).mountFraction = fVar6;
-  bVar4 = BG_ContextMount_IsActive(ppVar2);
-  if (bVar4) {
+  (ps->mountState).mountFraction = fVar2;
+  bVar1 = BG_ContextMount_IsActive(ps);
+  if (bVar1) {
     MountSurfaceDetailedProperties::MountSurfaceDetailedProperties(&local_e8);
-    MountSurfaceProperties::Initialize
-              (&local_e8.mount,param_1->m_bgHandler,&(ppVar2->mountState).surface);
+    MountSurfaceProperties::Initialize(&local_e8.mount,pm->m_bgHandler,&(ps->mountState).surface);
     MountPlayerProperties::MountPlayerProperties((MountPlayerProperties *)&local_198._s_1);
-    local_198._0_8_ = *(undefined8 *)&ppVar2->origin;
-    local_198.v[2] = (ppVar2->origin).v[2];
-    MatrixCopy33((tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_15c);
-    local_18c = *(undefined8 *)&(ppVar2->mountState).eyePoint;
-    local_184 = (ppVar2->mountState).eyePoint.v[2];
-    AnglesToAxis(&ppVar2->viewangles,&local_180);
-    local_138._0_2_ = pWVar5->weaponIdx;
-    local_138._2_2_ = pWVar5->stickerIndices[0];
-    local_138._4_2_ = pWVar5->stickerIndices[1];
-    local_138._6_2_ = pWVar5->stickerIndices[2];
-    uStack_130 = *(undefined8 *)(pWVar5->stickerIndices + 3);
-    uStack_128 = *(undefined8 *)(pWVar5->weaponAttachments + 2);
-    uStack_120 = *(undefined8 *)(pWVar5->weaponAttachments + 10);
-    local_118 = *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
-    uStack_110 = *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
-    local_108 = *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
-    local_100._0_1_ = pWVar5->weaponCamo;
-    local_100._1_1_ = pWVar5->weaponLootId;
-    local_100._2_1_ = pWVar5->scopeVariation;
-    local_100._3_1_ = pWVar5->visualAttachmentHighAddr;
-    local_fc = BG_UsingAlternate(ppVar2);
-    local_f8 = param_1->m_bgHandler;
-    local_f0 = ppVar2;
+    local_198._0_8_ = *(undefined8 *)&ps->origin;
+    local_198.v[2] = (ps->origin).v[2];
+    MatrixCopy33((tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_15c);
+    local_18c = *(undefined8 *)&(ps->mountState).eyePoint;
+    local_184 = (ps->mountState).eyePoint.v[2];
+    AnglesToAxis(&ps->viewangles,&local_180);
+    local_138._0_2_ = r_weapon->weaponIdx;
+    local_138._2_2_ = r_weapon->stickerIndices[0];
+    local_138._4_2_ = r_weapon->stickerIndices[1];
+    local_138._6_2_ = r_weapon->stickerIndices[2];
+    uStack_130 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+    uStack_128 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+    uStack_120 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+    local_118 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+    uStack_110 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+    local_108 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+    local_100._0_1_ = r_weapon->weaponCamo;
+    local_100._1_1_ = r_weapon->weaponLootId;
+    local_100._2_1_ = r_weapon->scopeVariation;
+    local_100._3_1_ = r_weapon->visualAttachmentHighAddr;
+    local_fc = BG_UsingAlternate(ps);
+    local_f8 = pm->m_bgHandler;
+    local_f0 = ps;
     MountEdgeProperties::MountEdgeProperties(&local_88);
     MountEdgeProperties::Initialize
-              (&local_88,local_f8,(ppVar2->mountState).surface.id,
-               (ppVar2->mountState).surface.fraction,
-               (ulonglong)(ppVar2->mountState).surface.normalFaceIndex,
-               (ppVar2->mountState).surface.type);
-    bVar4 = PM_ContextMount_CalcFinalClampAngles
+              (&local_88,local_f8,(ps->mountState).surface.id,(ps->mountState).surface.fraction,
+               (ulonglong)(ps->mountState).surface.normalFaceIndex,(ps->mountState).surface.type);
+    bVar1 = PM_ContextMount_CalcFinalClampAngles
                       ((MountPlayerProperties *)&local_198._s_1,&local_88,&local_e8);
-    if (bVar4) {
+    if (bVar1) {
       PM_ContextMount_CalcMountEyePoint
-                (&local_e8,(MountPlayerProperties *)&local_198._s_1,&(ppVar2->mountState).eyePoint);
-      PM_ContextMount_UpdateMoverEyePoint
-                ((MountPlayerProperties *)&local_198._s_1,&ppVar2->mountState);
+                (&local_e8,(MountPlayerProperties *)&local_198._s_1,&(ps->mountState).eyePoint);
+      PM_ContextMount_UpdateMoverEyePoint((MountPlayerProperties *)&local_198._s_1,&ps->mountState);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -3479,21 +3465,21 @@ LAB_140273849:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_PlayerDualWielding(playerState_s *param_1)
+int __cdecl BG_PlayerDualWielding(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x556,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_Skydive_IsSkydiving(param_1);
+  bVar1 = BG_Skydive_IsSkydiving(ps);
   if (!bVar1) {
-    bVar1 = BG_Ladder_IsDualWieldingAllowed(param_1);
+    bVar1 = BG_Ladder_IsDualWieldingAllowed(ps);
     if (bVar1) {
-      return (int)((param_1->weapCommon).lastWeaponHand == WEAPON_HAND_LEFT);
+      return (int)((ps->weapCommon).lastWeaponHand == WEAPON_HAND_LEFT);
     }
   }
   return 0;
@@ -3515,8 +3501,7 @@ int __cdecl BG_PlayerDualWielding(playerState_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl
-BG_ContextMount_MoveToPoint(pmove_t *param_1,pml_t *param_2,float param_3,vec3_t *param_4)
+bool __cdecl BG_ContextMount_MoveToPoint(pmove_t *pm,pml_t *pml,float max2DSpeed,vec3_t *goalPoint)
 
 {
   playerState_s *ppVar1;
@@ -3535,33 +3520,33 @@ BG_ContextMount_MoveToPoint(pmove_t *param_1,pml_t *param_2,float param_3,vec3_t
   ulonglong local_98;
   
   auVar5._4_60_ = in_register_00001284;
-  auVar5._0_4_ = param_3;
+  auVar5._0_4_ = max2DSpeed;
   local_98 = __security_cookie ^ (ulonglong)auStackY_f8;
   auVar5 = ZEXT1664(auVar5._0_16_);
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x571,
                        ASSERT_TYPE_ASSERT,"(pm != 0)","%s");
   }
-  if (param_1->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x572,
                        ASSERT_TYPE_ASSERT,"(pm->ps != 0)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   fVar8 = (ppVar1->origin).v[0];
   fVar9 = (ppVar1->origin).v[1];
   fVar10 = (ppVar1->origin).v[2];
-  fVar4 = param_4->v[0] - fVar8;
-  fVar7 = param_4->v[2] - fVar10;
-  fVar6 = param_4->v[1] - fVar9;
+  fVar4 = goalPoint->v[0] - fVar8;
+  fVar7 = goalPoint->v[2] - fVar10;
+  fVar6 = goalPoint->v[1] - fVar9;
   fVar3 = SQRT(fVar6 * fVar6 + fVar4 * fVar4 + fVar7 * fVar7);
   if (1e-06 < fVar3) {
     local_a8.v[0] = fVar4 / fVar3;
     local_a8.v[2] = fVar7 / fVar3;
     local_a8.v[1] = fVar6 / fVar3;
-    PM_ProjectVelocity(param_1,&local_a8,&(param_1->ground->trace).normal,&local_a8);
-    if (0.0 < param_2->frametime) {
+    PM_ProjectVelocity(pm,&local_a8,&(pm->ground->trace).normal,&local_a8);
+    if (0.0 < pml->frametime) {
       if (0.002 <= ABS((local_a8.v[1] * local_a8.v[1] + local_a8.v[0] * local_a8.v[0] +
                        local_a8.v[2] * local_a8.v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
@@ -3570,17 +3555,16 @@ BG_ContextMount_MoveToPoint(pmove_t *param_1,pml_t *param_2,float param_3,vec3_t
                            "(%g, %g, %g) len %g");
       }
       auVar2 = vminss_avx(ZEXT416((uint)((local_a8.v[1] * fVar6 + local_a8.v[0] * fVar4 +
-                                         local_a8.v[2] * fVar7) / param_2->frametime)),auVar5._0_16_
-                         );
+                                         local_a8.v[2] * fVar7) / pml->frametime)),auVar5._0_16_);
       auVar5 = ZEXT1664(auVar2);
     }
-    ppVar1 = param_1->ps;
+    ppVar1 = pm->ps;
     fVar4 = auVar5._0_4_;
     (ppVar1->velocity).v[0] = local_a8.v[0] * fVar4;
     (ppVar1->velocity).v[1] = fVar4 * local_a8.v[1];
     (ppVar1->velocity).v[2] = fVar4 * local_a8.v[2];
-    PM_UpdatePlayerCollision(param_1,param_2,0,1,0,true);
-    ppVar1 = param_1->ps;
+    PM_UpdatePlayerCollision(pm,pml,0,1,0,true);
+    ppVar1 = pm->ps;
     fVar4 = (ppVar1->origin).v[0] - fVar8;
     fVar7 = (ppVar1->origin).v[1] - fVar9;
     fVar6 = (ppVar1->origin).v[2] - fVar10;
@@ -3589,7 +3573,7 @@ BG_ContextMount_MoveToPoint(pmove_t *param_1,pml_t *param_2,float param_3,vec3_t
       (ppVar1->origin).v[1] = fVar9;
       (ppVar1->origin).v[2] = fVar10;
     }
-    PM_GroundTrace(param_1,param_2,false);
+    PM_GroundTrace(pm,pml,false);
   }
   return true;
 }
@@ -3628,29 +3612,29 @@ BG_ContextMount_MoveToPoint(pmove_t *param_1,pml_t *param_2,float param_3,vec3_t
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "PlayerAnimScriptMoveType": Some values do not have unique names */
 
-void __cdecl PM_ContextMount_UpdateMove(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_ContextMount_UpdateMove(pmove_t *pm,pml_t *pml)
 
 {
   int *piVar1;
   ContextMountType CVar2;
-  playerState_s *ppVar3;
-  Bounds *pBVar4;
-  BgWeaponMap *pBVar5;
-  playerState_s *ppVar6;
-  float fVar7;
-  float fVar8;
-  dvar_t *pdVar9;
-  char cVar10;
-  bool bVar11;
-  SuitDef *pSVar12;
-  Weapon *pWVar13;
-  int iVar14;
-  PlayerAnimScriptMoveType PVar15;
-  undefined1 auVar16 [16];
-  float fVar17;
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
+  playerState_s *ps;
+  Bounds *pBVar3;
+  BgWeaponMap *weaponMap;
+  playerState_s *ppVar4;
+  float fVar5;
+  float fVar6;
+  dvar_t *pdVar7;
+  char cVar8;
+  bool bVar9;
+  SuitDef *pSVar10;
+  Weapon *r_weapon;
+  int iVar11;
+  PlayerAnimScriptMoveType codeMoveType;
+  undefined1 auVar12 [16];
+  float fVar13;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
   undefined1 auStackY_168 [32];
   float local_124;
   int local_120 [2];
@@ -3675,50 +3659,49 @@ void __cdecl PM_ContextMount_UpdateMove(pmove_t *param_1,pml_t *param_2)
   
   local_118 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x5af,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x5b0,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x5b0,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar14 = (ppVar3->mountState).startTime;
-  if ((iVar14 == 0) || (iVar14 <= (ppVar3->mountState).endTime)) {
+  iVar11 = (ps->mountState).startTime;
+  if ((iVar11 == 0) || (iVar11 <= (ps->mountState).endTime)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x5b1,
                        ASSERT_TYPE_ASSERT,"(BG_ContextMount_IsActive( ps ))","%s");
   }
-  if ((param_2->mountState).isPreviousViewangleValid == false) {
+  if ((pml->mountState).isPreviousViewangleValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x5b4,
                        ASSERT_TYPE_ASSERT,"(pml->mountState.isPreviousViewangleValid)","%s");
   }
-  if ((param_1->isExtrapolation == false) && ((param_2->mountState).isStateUpdated == false)) {
+  if ((pm->isExtrapolation == false) && ((pml->mountState).isStateUpdated == false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x5b6,
                        ASSERT_TYPE_ASSERT,"(pm->isExtrapolation || pml->mountState.isStateUpdated)",
                        "%s");
   }
-  (param_2->mountState).isMoveUpdated = true;
+  (pml->mountState).isMoveUpdated = true;
   Sys_ProfBeginNamedEvent(0xff808080,"PM_ContextMount_UpdateMove");
-  WorldUpReferenceFrame::GetUpVector((WorldUpReferenceFrame *)&param_1->refFrame,&local_b8);
+  WorldUpReferenceFrame::GetUpVector((WorldUpReferenceFrame *)&pm->refFrame,&local_b8);
   Edge_CalculateVectors
-            (param_1->m_bgHandler,(ppVar3->mountState).surface.id,
-             (ppVar3->mountState).surface.fraction,
-             (ulonglong)(ppVar3->mountState).surface.normalFaceIndex,&local_a8,local_78,&local_88);
-  Edge_CalculatePoint(param_1->m_bgHandler,(ppVar3->mountState).surface.id,
-                      (ppVar3->mountState).surface.fraction,&local_98);
-  pSVar12 = BG_GetSuitDef(ppVar3->suitIndex);
-  auVar20 = ZEXT464(0x3f800000);
+            (pm->m_bgHandler,(ps->mountState).surface.id,(ps->mountState).surface.fraction,
+             (ulonglong)(ps->mountState).surface.normalFaceIndex,&local_a8,local_78,&local_88);
+  Edge_CalculatePoint(pm->m_bgHandler,(ps->mountState).surface.id,(ps->mountState).surface.fraction,
+                      &local_98);
+  pSVar10 = BG_GetSuitDef(ps->suitIndex);
+  auVar16 = ZEXT464(0x3f800000);
   if (ABS(ABS(local_a8.v[0] * local_b8.v[0] + local_a8.v[1] * local_b8.v[1] +
               local_a8.v[2] * local_b8.v[2]) - 1.0) < 0.001) {
                     /* WARNING: Subroutine does not return */
@@ -3726,42 +3709,42 @@ void __cdecl PM_ContextMount_UpdateMove(pmove_t *param_1,pml_t *param_2)
                        ASSERT_TYPE_ASSERT,"(!Vec3IsParallel( edgeNormalVec, entityUp ))","%s");
   }
   ProjectPointOnPlane(&local_a8,&vec3_origin,&local_b8,&local_100);
-  auVar18 = ZEXT416((uint)SQRT(local_100.v[0] * local_100.v[0] + local_100.v[1] * local_100.v[1] +
+  auVar14 = ZEXT416((uint)SQRT(local_100.v[0] * local_100.v[0] + local_100.v[1] * local_100.v[1] +
                                local_100.v[2] * local_100.v[2]));
-  auVar16 = vcmpss_avx(auVar18,ZEXT416(0x80000000),2);
-  auVar16 = vblendvps_avx(auVar18,auVar20._0_16_,auVar16);
-  local_124 = auVar16._0_4_;
-  fVar17 = auVar20._0_4_ / local_124;
-  local_100.v[0] = local_100.v[0] * fVar17;
-  local_100.v[1] = local_100.v[1] * fVar17;
-  local_100.v[2] = local_100.v[2] * fVar17;
-  ProjectPointOnPlane(&(ppVar3->mountState).eyePoint,&local_98,&local_100,&local_110);
-  fVar17 = local_110.v[0] - (ppVar3->mountState).eyePoint.v[0];
-  fVar7 = local_110.v[1] - (ppVar3->mountState).eyePoint.v[1];
-  fVar8 = local_110.v[2] - (ppVar3->mountState).eyePoint.v[2];
-  auVar19 = ZEXT464((uint)SQRT(fVar7 * fVar7 + fVar17 * fVar17 + fVar8 * fVar8));
-  ProjectPointOnPlane(&local_110,&ppVar3->origin,&local_b8,&local_110);
-  pdVar9 = DCONST_DVARINT_mount_debug;
-  auVar16._0_4_ = (float)pSVar12->bounds_radius;
-  auVar16._4_8_ = SUB128(ZEXT812(0),4);
-  auVar16._12_4_ = 0;
-  auVar16 = vmaxss_avx(auVar16,auVar19._0_16_);
-  fVar17 = auVar16._0_4_;
-  local_110.v[0] = fVar17 * local_100.v[0] + local_110.v[0];
-  local_110.v[1] = fVar17 * local_100.v[1] + local_110.v[1];
-  local_110.v[2] = fVar17 * local_100.v[2] + local_110.v[2];
+  auVar12 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+  auVar12 = vblendvps_avx(auVar14,auVar16._0_16_,auVar12);
+  local_124 = auVar12._0_4_;
+  fVar13 = auVar16._0_4_ / local_124;
+  local_100.v[0] = local_100.v[0] * fVar13;
+  local_100.v[1] = local_100.v[1] * fVar13;
+  local_100.v[2] = local_100.v[2] * fVar13;
+  ProjectPointOnPlane(&(ps->mountState).eyePoint,&local_98,&local_100,&local_110);
+  fVar13 = local_110.v[0] - (ps->mountState).eyePoint.v[0];
+  fVar5 = local_110.v[1] - (ps->mountState).eyePoint.v[1];
+  fVar6 = local_110.v[2] - (ps->mountState).eyePoint.v[2];
+  auVar15 = ZEXT464((uint)SQRT(fVar5 * fVar5 + fVar13 * fVar13 + fVar6 * fVar6));
+  ProjectPointOnPlane(&local_110,&ps->origin,&local_b8,&local_110);
+  pdVar7 = DCONST_DVARINT_mount_debug;
+  auVar12._0_4_ = (float)pSVar10->bounds_radius;
+  auVar12._4_8_ = SUB128(ZEXT812(0),4);
+  auVar12._12_4_ = 0;
+  auVar12 = vmaxss_avx(auVar12,auVar15._0_16_);
+  fVar13 = auVar12._0_4_;
+  local_110.v[0] = fVar13 * local_100.v[0] + local_110.v[0];
+  local_110.v[1] = fVar13 * local_100.v[1] + local_110.v[1];
+  local_110.v[2] = fVar13 * local_100.v[2] + local_110.v[2];
   if (DCONST_DVARINT_mount_debug != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_mount_debug);
-    auVar19 = ZEXT464(0x40000000);
-    if (((((pdVar9->current).integer == 2) &&
-         (cVar10 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))(), cVar10 != '\0')) &&
-        (param_1->isExtrapolation == false)) && (param_1->initialCall == false)) {
-      (**(code **)((longlong)*param_1->m_bgHandler + 0x168))
-                (param_1->m_bgHandler,&local_110,auVar19._0_8_,&colorGreen);
-      pBVar4 = param_1->bounds;
-      local_d0._0_8_ = *(undefined8 *)&pBVar4->midPoint;
-      unique0x100006f9 = *(undefined8 *)((longlong)&pBVar4->midPoint + 8);
-      local_c0 = *(undefined8 *)((longlong)&pBVar4->halfSize + 4);
+    auVar15 = ZEXT464(0x40000000);
+    if (((((pdVar7->current).integer == 2) &&
+         (cVar8 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))(), cVar8 != '\0')) &&
+        (pm->isExtrapolation == false)) && (pm->initialCall == false)) {
+      (**(code **)((longlong)*pm->m_bgHandler + 0x168))
+                (pm->m_bgHandler,&local_110,auVar15._0_8_,&colorGreen);
+      pBVar3 = pm->bounds;
+      local_d0._0_8_ = *(undefined8 *)&pBVar3->midPoint;
+      unique0x100006f9 = *(undefined8 *)((longlong)&pBVar3->midPoint + 8);
+      local_c0 = *(undefined8 *)((longlong)&pBVar3->halfSize + 4);
       BG_PlayerCollision_AdjustCapsuleBoundsForStickSystem((Bounds *)local_d0);
       local_f0 = (float)local_d0._0_4_ + local_110.v[0];
       local_ec = (float)local_d0._4_4_ + local_110.v[1];
@@ -3769,57 +3752,56 @@ void __cdecl PM_ContextMount_UpdateMove(pmove_t *param_1,pml_t *param_2)
       local_e8 = ((float)local_d0._8_4_ + local_110.v[2]) - (float)local_c0._4_4_;
       local_e0 = local_f0;
       local_dc = local_ec;
-      (**(code **)((longlong)*param_1->m_bgHandler + 0x158))
-                (param_1->m_bgHandler,&local_e0,&local_f0,uStack_c4);
+      (**(code **)((longlong)*pm->m_bgHandler + 0x158))
+                (pm->m_bgHandler,&local_e0,&local_f0,uStack_c4);
     }
-    if (((ppVar3->mountState).flags & 1) == 0) {
-      pWVar13 = &(param_1->cmd).weapon;
-      pBVar5 = param_1->weaponMap;
-      if ((ppVar3->weapState[0].weaponState != 0x18) ||
-         (bVar11 = BG_IsWeaponValid(pBVar5,ppVar3,pWVar13), !bVar11)) {
-        pWVar13 = BG_GetCurrentWeaponForPlayer(pBVar5,ppVar3);
+    if (((ps->mountState).flags & 1) == 0) {
+      r_weapon = &(pm->cmd).weapon;
+      weaponMap = pm->weaponMap;
+      if ((ps->weapState[0].weaponState != 0x18) ||
+         (bVar9 = BG_IsWeaponValid(weaponMap,ps,r_weapon), !bVar9)) {
+        r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
       }
-      bVar11 = BG_UsingAlternate(ppVar3);
+      bVar9 = BG_UsingAlternate(ps);
       BG_GetMountEnterExitDuration
-                ((ppVar3->mountState).surface.type,pWVar13,bVar11,(int *)&local_124,local_120);
-      fVar17 = auVar20._0_4_;
-      iVar14 = (int)local_124 - ((param_1->cmd).serverTime - (ppVar3->mountState).startTime);
-      if (iVar14 < 0) {
-        iVar14 = 0;
+                ((ps->mountState).surface.type,r_weapon,bVar9,(int *)&local_124,local_120);
+      fVar13 = auVar16._0_4_;
+      iVar11 = (int)local_124 - ((pm->cmd).serverTime - (ps->mountState).startTime);
+      if (iVar11 < 0) {
+        iVar11 = 0;
       }
-      if (0 < iVar14) {
-        fVar17 = I_fclamp((1000.0 / (float)iVar14) * param_2->frametime,0.0,fVar17);
+      if (0 < iVar11) {
+        fVar13 = I_fclamp((1000.0 / (float)iVar11) * pml->frametime,0.0,fVar13);
       }
-      local_110.v[0] = (local_110.v[0] - (ppVar3->origin).v[0]) * fVar17 + (ppVar3->origin).v[0];
-      local_110.v[1] = (local_110.v[1] - (ppVar3->origin).v[1]) * fVar17 + (ppVar3->origin).v[1];
-      local_110.v[2] = (local_110.v[2] - (ppVar3->origin).v[2]) * fVar17 + (ppVar3->origin).v[2];
-      BG_ContextMount_MoveToPoint(param_1,param_2,max2DSpeed,&local_110);
-      if (iVar14 < 1) {
-        piVar1 = &(ppVar3->mountState).flags;
+      local_110.v[0] = (local_110.v[0] - (ps->origin).v[0]) * fVar13 + (ps->origin).v[0];
+      local_110.v[1] = (local_110.v[1] - (ps->origin).v[1]) * fVar13 + (ps->origin).v[1];
+      local_110.v[2] = (local_110.v[2] - (ps->origin).v[2]) * fVar13 + (ps->origin).v[2];
+      BG_ContextMount_MoveToPoint(pm,pml,max2DSpeed,&local_110);
+      if (iVar11 < 1) {
+        piVar1 = &(ps->mountState).flags;
         *piVar1 = *piVar1 | 1;
         BG_AddPredictableEventToPlayerstate
-                  (EV_MOUNT,(ppVar3->mountState).surface.type,(param_1->cmd).serverTime,
-                   param_1->weaponMap,ppVar3);
-        ppVar6 = param_1->ps;
-        *(undefined8 *)&ppVar6->velocity = 0;
-        (ppVar6->velocity).v[2] = 0.0;
+                  (EV_MOUNT,(ps->mountState).surface.type,(pm->cmd).serverTime,pm->weaponMap,ps);
+        ppVar4 = pm->ps;
+        *(undefined8 *)&ppVar4->velocity = 0;
+        (ppVar4->velocity).v[2] = 0.0;
       }
     }
     else {
-      BG_ContextMount_MoveToPoint(param_1,param_2,max2DSpeed,&local_110);
+      BG_ContextMount_MoveToPoint(pm,pml,max2DSpeed,&local_110);
     }
-    pdVar9 = DCONST_DVARINT_mount_debug;
+    pdVar7 = DCONST_DVARINT_mount_debug;
     if (DCONST_DVARINT_mount_debug != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_mount_debug);
-      if ((((pdVar9->current).integer == 2) &&
-          (cVar10 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1b8))(), cVar10 != '\0')) &&
-         ((param_1->isExtrapolation == false && (param_1->initialCall == false)))) {
-        (**(code **)((longlong)*param_1->m_bgHandler + 0x168))
-                  (param_1->m_bgHandler,&local_110,auVar19._0_8_,&colorCyan);
-        pBVar4 = param_1->bounds;
-        local_d0._0_8_ = *(undefined8 *)&pBVar4->midPoint;
-        unique0x10000719 = *(undefined8 *)((longlong)&pBVar4->midPoint + 8);
-        local_c0 = *(undefined8 *)((longlong)&pBVar4->halfSize + 4);
+      if ((((pdVar7->current).integer == 2) &&
+          (cVar8 = (**(code **)((longlong)*pm->m_bgHandler + 0x1b8))(), cVar8 != '\0')) &&
+         ((pm->isExtrapolation == false && (pm->initialCall == false)))) {
+        (**(code **)((longlong)*pm->m_bgHandler + 0x168))
+                  (pm->m_bgHandler,&local_110,auVar15._0_8_,&colorCyan);
+        pBVar3 = pm->bounds;
+        local_d0._0_8_ = *(undefined8 *)&pBVar3->midPoint;
+        unique0x10000719 = *(undefined8 *)((longlong)&pBVar3->midPoint + 8);
+        local_c0 = *(undefined8 *)((longlong)&pBVar3->halfSize + 4);
         BG_PlayerCollision_AdjustCapsuleBoundsForStickSystem((Bounds *)local_d0);
         local_f0 = (float)local_d0._0_4_ + local_110.v[0];
         local_ec = (float)local_d0._4_4_ + local_110.v[1];
@@ -3827,19 +3809,19 @@ void __cdecl PM_ContextMount_UpdateMove(pmove_t *param_1,pml_t *param_2)
         local_d8 = ((float)local_d0._8_4_ + local_110.v[2]) - (float)local_c0._4_4_;
         local_e0 = local_f0;
         local_dc = local_ec;
-        (**(code **)((longlong)*param_1->m_bgHandler + 0x158))
-                  (param_1->m_bgHandler,&local_f0,&local_e0,uStack_c4);
+        (**(code **)((longlong)*pm->m_bgHandler + 0x158))
+                  (pm->m_bgHandler,&local_f0,&local_e0,uStack_c4);
       }
-      bVar11 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-      if (bVar11) {
-        BG_UpdateMovementDir(param_1,param_2,0);
-        CVar2 = (ppVar3->mountState).surface.type;
+      bVar9 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+      if (bVar9) {
+        BG_UpdateMovementDir(pm,pml,0);
+        CVar2 = (ps->mountState).surface.type;
         if (CVar2 != MOUNT_TYPE_NONE) {
           if (CVar2 == MOUNT_TYPE_TOP) {
-            PVar15 = ANIM_MT_MOUNTED_TOP;
+            codeMoveType = ANIM_MT_MOUNTED_TOP;
           }
           else if (CVar2 == MOUNT_TYPE_LEFT) {
-            PVar15 = ANIM_MT_MOUNTED_LEFT;
+            codeMoveType = ANIM_MT_MOUNTED_LEFT;
           }
           else {
             if (CVar2 != MOUNT_TYPE_RIGHT) {
@@ -3847,9 +3829,9 @@ void __cdecl PM_ContextMount_UpdateMove(pmove_t *param_1,pml_t *param_2)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp"
                                  ,0x645,ASSERT_TYPE_ASSERT,"","invalid mount type %d");
             }
-            PVar15 = ANIM_MT_MOUNTED_RIGHT;
+            codeMoveType = ANIM_MT_MOUNTED_RIGHT;
           }
-          BG_AnimScriptAnimation(param_1->m_bgHandler,ppVar3,AISTATE_COMBAT,PVar15,0,0);
+          BG_AnimScriptAnimation(pm->m_bgHandler,ps,AISTATE_COMBAT,codeMoveType,0,0);
         }
       }
       Sys_ProfEndNamedEvent();
@@ -3877,41 +3859,41 @@ void __cdecl PM_ContextMount_UpdateMove(pmove_t *param_1,pml_t *param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_ContextMount_CachePrevViewAngles(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_ContextMount_CachePrevViewAngles(pmove_t *pm,pml_t *pml)
 
 {
   playerState_s *ppVar1;
   
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x64d,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x64e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x64e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_2->mountState).isStateUpdated != false) {
+  if ((pml->mountState).isStateUpdated != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x652,
                        ASSERT_TYPE_ASSERT,"(!pml->mountState.isStateUpdated)","%s");
   }
-  if ((param_2->mountState).isMoveUpdated != false) {
+  if ((pml->mountState).isMoveUpdated != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x653,
                        ASSERT_TYPE_ASSERT,"(!pml->mountState.isMoveUpdated)","%s");
   }
-  (param_2->mountState).isPreviousViewangleValid = true;
-  ppVar1 = param_1->ps;
-  (param_2->mountState).previousViewangles.v[0] = (ppVar1->viewangles).v[0];
-  (param_2->mountState).previousViewangles.v[1] = (ppVar1->viewangles).v[1];
-  (param_2->mountState).previousViewangles.v[2] = (ppVar1->viewangles).v[2];
+  (pml->mountState).isPreviousViewangleValid = true;
+  ppVar1 = pm->ps;
+  (pml->mountState).previousViewangles.v[0] = (ppVar1->viewangles).v[0];
+  (pml->mountState).previousViewangles.v[1] = (ppVar1->viewangles).v[1];
+  (pml->mountState).previousViewangles.v[2] = (ppVar1->viewangles).v[2];
   return;
 }
 
@@ -3925,8 +3907,8 @@ void __cdecl PM_ContextMount_CachePrevViewAngles(pmove_t *param_1,pml_t *param_2
 
 void __cdecl
 BG_ContextMount_GetEyePoint
-          (BgHandler *param_1,ContextMountState *param_2,vec3_t *param_3,Weapon *param_4,
-          bool param_5,vec3_t *param_6)
+          (BgHandler *handler,ContextMountState *r_mountState,vec3_t *playerUp,Weapon *r_weapon,
+          bool isAlternate,vec3_t *inOutEyePos)
 
 {
   dvar_t *pdVar1;
@@ -3935,8 +3917,8 @@ BG_ContextMount_GetEyePoint
   float fVar4;
   float fVar5;
   float fVar6;
+  float max;
   float fVar7;
-  float fVar8;
   undefined1 auStackY_108 [32];
   int local_c8;
   int local_c4;
@@ -3945,13 +3927,13 @@ BG_ContextMount_GetEyePoint
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_108;
-  fVar4 = param_2->mountFraction;
-  fVar8 = 0.0;
+  fVar4 = r_mountState->mountFraction;
+  fVar7 = 0.0;
   if (0.0 < fVar4) {
-    local_c0.v[0] = (param_2->eyePoint).v[0];
-    local_c0.v[1] = (param_2->eyePoint).v[1];
-    local_c0.v[2] = (param_2->eyePoint).v[2];
-    if (((param_2->flags & 0x40) != 0) &&
+    local_c0.v[0] = (r_mountState->eyePoint).v[0];
+    local_c0.v[1] = (r_mountState->eyePoint).v[1];
+    local_c0.v[2] = (r_mountState->eyePoint).v[2];
+    if (((r_mountState->flags & 0x40) != 0) &&
        (bVar2 = Com_GameMode_SupportsFeature(POST_LAUNCH_COLLISION_FIXES),
        pdVar1 = DVARBOOL_killswitch_mount_mover_fix_enabled, bVar2)) {
       if (DVARBOOL_killswitch_mount_mover_fix_enabled == (dvar_t *)0x0) {
@@ -3962,51 +3944,52 @@ BG_ContextMount_GetEyePoint
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_mount_mover_fix_enabled);
       if (((pdVar1->current).enabled != false) &&
-         (bVar2 = PM_ContextMount_GetMoverTransform(param_1,param_2->moverId,&local_b0), bVar2)) {
-        MatrixTransformVector43(&param_2->eyePointMover,&local_b0,&local_c0);
+         (bVar2 = PM_ContextMount_GetMoverTransform(handler,r_mountState->moverId,&local_b0), bVar2)
+         ) {
+        MatrixTransformVector43(&r_mountState->eyePointMover,&local_b0,&local_c0);
       }
     }
-    if (fVar4 <= fVar8) {
+    if (fVar4 <= fVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x677,
                          ASSERT_TYPE_ASSERT,"(0.0f < mountFraction)","%s");
     }
-    fVar7 = 1.0;
+    max = 1.0;
     if (fVar4 < 1.0) {
       fVar3 = ((fVar4 * 6.0 - 15.0) * fVar4 + 10.0) * fVar4 * fVar4 * fVar4;
-      param_6->v[0] = (local_c0.v[0] - param_6->v[0]) * fVar3 + param_6->v[0];
-      param_6->v[1] = (local_c0.v[1] - param_6->v[1]) * fVar3 + param_6->v[1];
-      param_6->v[2] = (local_c0.v[2] - param_6->v[2]) * fVar3 + param_6->v[2];
-      if ((param_2->surface).type == MOUNT_TYPE_TOP) {
-        if (param_2->endTime < param_2->startTime) {
+      inOutEyePos->v[0] = (local_c0.v[0] - inOutEyePos->v[0]) * fVar3 + inOutEyePos->v[0];
+      inOutEyePos->v[1] = (local_c0.v[1] - inOutEyePos->v[1]) * fVar3 + inOutEyePos->v[1];
+      inOutEyePos->v[2] = (local_c0.v[2] - inOutEyePos->v[2]) * fVar3 + inOutEyePos->v[2];
+      if ((r_mountState->surface).type == MOUNT_TYPE_TOP) {
+        if (r_mountState->endTime < r_mountState->startTime) {
           fVar3 = Dvar_GetFloat_Internal_DebugName
                             (DCONST_DVARFLT_mount_top_enter_up_delta,"mount_top_enter_up_delta");
           fVar4 = sinf(fVar4 * 3.1415927);
           fVar3 = fVar3 * fVar4;
         }
         else {
-          BG_GetMountEnterExitDuration(MOUNT_TYPE_TOP,param_4,param_5,&local_c8,&local_c4);
-          fVar5 = I_fclamp((float)(param_2->endTime - param_2->startTime) / (float)local_c8,0.0,
-                           fVar7);
+          BG_GetMountEnterExitDuration(MOUNT_TYPE_TOP,r_weapon,isAlternate,&local_c8,&local_c4);
+          fVar5 = I_fclamp((float)(r_mountState->endTime - r_mountState->startTime) /
+                           (float)local_c8,0.0,max);
           fVar3 = Dvar_GetFloat_Internal_DebugName
                             (DCONST_DVARFLT_mount_top_enter_up_delta,"mount_top_enter_up_delta");
           fVar6 = sinf(fVar5 * 3.1415927);
           fVar3 = fVar3 * fVar6;
-          fVar6 = fVar7;
-          if (fVar8 < fVar5) {
-            fVar7 = I_fclamp((fVar5 - fVar4) / fVar5,0.0,fVar7);
+          fVar6 = max;
+          if (fVar7 < fVar5) {
+            max = I_fclamp((fVar5 - fVar4) / fVar5,0.0,max);
           }
-          fVar3 = (fVar6 - fVar7) * fVar3;
+          fVar3 = (fVar6 - max) * fVar3;
         }
-        param_6->v[0] = fVar3 * param_3->v[0] + param_6->v[0];
-        param_6->v[1] = fVar3 * param_3->v[1] + param_6->v[1];
-        param_6->v[2] = fVar3 * param_3->v[2] + param_6->v[2];
+        inOutEyePos->v[0] = fVar3 * playerUp->v[0] + inOutEyePos->v[0];
+        inOutEyePos->v[1] = fVar3 * playerUp->v[1] + inOutEyePos->v[1];
+        inOutEyePos->v[2] = fVar3 * playerUp->v[2] + inOutEyePos->v[2];
       }
     }
     else {
-      param_6->v[0] = local_c0.v[0];
-      param_6->v[2] = local_c0.v[2];
-      param_6->v[1] = local_c0.v[1];
+      inOutEyePos->v[0] = local_c0.v[0];
+      inOutEyePos->v[2] = local_c0.v[2];
+      inOutEyePos->v[1] = local_c0.v[1];
     }
   }
   return;
@@ -4021,23 +4004,23 @@ BG_ContextMount_GetEyePoint
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 float __cdecl
-BG_ContextMount_GetViewHeightTarget(BgWeaponMap *param_1,playerState_s *param_2,vec3_t *param_3)
+BG_ContextMount_GetViewHeightTarget(BgWeaponMap *weaponMap,playerState_s *ps,vec3_t *entityUp)
 
 {
   int iVar1;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x6a7,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar1 = (param_2->mountState).startTime;
-  if ((iVar1 != 0) && ((param_2->mountState).endTime < iVar1)) {
-    return (param_3->v[1] * (param_2->mountState).eyePoint.v[1] +
-            param_3->v[0] * (param_2->mountState).eyePoint.v[0] +
-           param_3->v[2] * (param_2->mountState).eyePoint.v[2]) -
-           (param_3->v[1] * (param_2->origin).v[1] + param_3->v[0] * (param_2->origin).v[0] +
-           param_3->v[2] * (param_2->origin).v[2]);
+  iVar1 = (ps->mountState).startTime;
+  if ((iVar1 != 0) && ((ps->mountState).endTime < iVar1)) {
+    return (entityUp->v[1] * (ps->mountState).eyePoint.v[1] +
+            entityUp->v[0] * (ps->mountState).eyePoint.v[0] +
+           entityUp->v[2] * (ps->mountState).eyePoint.v[2]) -
+           (entityUp->v[1] * (ps->origin).v[1] + entityUp->v[0] * (ps->origin).v[0] +
+           entityUp->v[2] * (ps->origin).v[2]);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x6a8,
@@ -4056,13 +4039,13 @@ BG_ContextMount_GetViewHeightTarget(BgWeaponMap *param_1,playerState_s *param_2,
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl BG_ContextMount_GetMountEdgeHeight(playerState_s *param_1,BgHandler *param_2)
+float __cdecl BG_ContextMount_GetMountEdgeHeight(playerState_s *ps,BgHandler *handler)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
-  float fVar4;
+  uint edgeIndex;
+  float fVar3;
   undefined1 auStackY_d8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -4071,15 +4054,15 @@ float __cdecl BG_ContextMount_GetMountEdgeHeight(playerState_s *param_1,BgHandle
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x6b1,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar2 = EdgeId::IsValid(&(param_1->mountState).surface.id);
+  bVar2 = EdgeId::IsValid(&(ps->mountState).surface.id);
   if (bVar2) {
-    uVar3 = EdgeId::GetEdgeIndex(&(param_1->mountState).surface.id);
-    bVar2 = MapEdgeList_IsLoaded(uVar3);
+    edgeIndex = EdgeId::GetEdgeIndex(&(ps->mountState).surface.id);
+    bVar2 = MapEdgeList_IsLoaded(edgeIndex);
     pdVar1 = DCONST_DVARBOOL_mount_edge_fallback_debug_enable;
     if (bVar2) {
       if (DCONST_DVARBOOL_mount_edge_fallback_debug_enable == (dvar_t *)0x0) {
@@ -4090,15 +4073,15 @@ float __cdecl BG_ContextMount_GetMountEdgeHeight(playerState_s *param_1,BgHandle
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_edge_fallback_debug_enable);
       if ((pdVar1->current).enabled == false) {
-        MountSurfaceProperties::Initialize(&local_50,param_2,&(param_1->mountState).surface);
-        BG_ContextMount_CalcMountPoint(param_2,&local_50,&local_98);
-        local_88.v[0] = local_98.v[0] - (param_1->origin).v[0];
-        local_88.v[1] = local_98.v[1] - (param_1->origin).v[1];
-        local_88.v[2] = local_98.v[2] - (param_1->origin).v[2];
-        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_78,param_1,param_2);
-        fVar4 = WorldUpReferenceFrame::GetUpContribution(&local_78,&local_88);
-        fVar4 = I_fclamp(fVar4,0.0,90.0);
-        return fVar4;
+        MountSurfaceProperties::Initialize(&local_50,handler,&(ps->mountState).surface);
+        BG_ContextMount_CalcMountPoint(handler,&local_50,&local_98);
+        local_88.v[0] = local_98.v[0] - (ps->origin).v[0];
+        local_88.v[1] = local_98.v[1] - (ps->origin).v[1];
+        local_88.v[2] = local_98.v[2] - (ps->origin).v[2];
+        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_78,ps,handler);
+        fVar3 = WorldUpReferenceFrame::GetUpContribution(&local_78,&local_88);
+        fVar3 = I_fclamp(fVar3,0.0,90.0);
+        return fVar3;
       }
     }
   }
@@ -4115,7 +4098,7 @@ float __cdecl BG_ContextMount_GetMountEdgeHeight(playerState_s *param_1,BgHandle
 
 void __cdecl
 BG_ContextMount_InterpolateMountState
-          (playerState_s *param_1,playerState_s *param_2,float param_3,ContextMountState *param_4)
+          (playerState_s *prevPs,playerState_s *nextPs,float fraction,ContextMountState *r_out)
 
 {
   int iVar1;
@@ -4129,167 +4112,167 @@ BG_ContextMount_InterpolateMountState
   undefined8 uVar9;
   float fVar10;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (prevPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x6ce,
                        ASSERT_TYPE_ASSERT,"(prevPs)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (nextPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x6cf,
                        ASSERT_TYPE_ASSERT,"(nextPs)","%s");
   }
-  memset(param_4,0,0x70);
-  if (param_2->pm_type - 7U < 2) {
+  memset(r_out,0,0x70);
+  if (nextPs->pm_type - 7U < 2) {
     return;
   }
-  bVar5 = BG_ContextMount_IsActive(param_1);
-  if (((bVar5) && ((param_1->mountState).surface.type != MOUNT_TYPE_NONE)) &&
-     (bVar5 = BG_IsPlayerLinkedToAnything(param_1), bVar5)) {
+  bVar5 = BG_ContextMount_IsActive(prevPs);
+  if (((bVar5) && ((prevPs->mountState).surface.type != MOUNT_TYPE_NONE)) &&
+     (bVar5 = BG_IsPlayerLinkedToAnything(prevPs), bVar5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x6e3,
                        ASSERT_TYPE_ASSERT,"(!BG_IsPlayerLinkedToAnything( prevPs ))",
                        "%s\n\tPlayer should not be mounted while linked.");
   }
-  bVar5 = BG_ContextMount_IsActive(param_2);
-  if (((bVar5) && ((param_2->mountState).surface.type != MOUNT_TYPE_NONE)) &&
-     (bVar5 = BG_IsPlayerLinkedToAnything(param_2), bVar5)) {
+  bVar5 = BG_ContextMount_IsActive(nextPs);
+  if (((bVar5) && ((nextPs->mountState).surface.type != MOUNT_TYPE_NONE)) &&
+     (bVar5 = BG_IsPlayerLinkedToAnything(nextPs), bVar5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x6e7,
                        ASSERT_TYPE_ASSERT,"(!BG_IsPlayerLinkedToAnything( nextPs ))",
                        "%s\n\tPlayer should not be mounted while linked.");
   }
-  param_4->flags = (param_2->mountState).flags & 0x60;
-  if (param_2->serverTime <= param_1->serverTime) {
-    uVar2 = (param_2->mountState).surface.id.m_edgeIndex;
-    uVar8 = *(undefined8 *)&(param_2->mountState).surface.id.m_entityIndex;
-    uVar3 = (param_2->mountState).surface.normalFaceIndex;
-    uVar4 = (param_2->mountState).surface.adjId.m_edgeIndex;
-    uVar9 = *(undefined8 *)&(param_2->mountState).surface.adjId.m_entityIndex;
-    (param_4->surface).type = (param_2->mountState).surface.type;
-    (param_4->surface).id.m_edgeIndex = uVar2;
-    *(undefined8 *)&(param_4->surface).id.m_entityIndex = uVar8;
-    (param_4->surface).normalFaceIndex = uVar3;
-    (param_4->surface).adjId.m_edgeIndex = uVar4;
-    *(undefined8 *)&(param_4->surface).adjId.m_entityIndex = uVar9;
-    iVar7 = (param_2->mountState).surface.packedRelYawClamp[0];
-    uVar8 = *(undefined8 *)((param_2->mountState).surface.packedRelYawClamp + 1);
-    (param_4->surface).transitionType = (param_2->mountState).surface.transitionType;
-    (param_4->surface).packedRelYawClamp[0] = iVar7;
-    *(undefined8 *)((param_4->surface).packedRelYawClamp + 1) = uVar8;
-    param_4->startTime = (param_2->mountState).startTime;
-    param_4->endTime = (param_2->mountState).endTime;
-    param_4->mountFraction = (param_2->mountState).mountFraction;
-    (param_4->eyePoint).v[0] = (param_2->mountState).eyePoint.v[0];
-    (param_4->eyePoint).v[1] = (param_2->mountState).eyePoint.v[1];
-    (param_4->eyePoint).v[2] = (param_2->mountState).eyePoint.v[2];
-    (param_4->eyePointMover).v[0] = (param_2->mountState).eyePointMover.v[0];
-    (param_4->eyePointMover).v[1] = (param_2->mountState).eyePointMover.v[1];
-    (param_4->eyePointMover).v[2] = (param_2->mountState).eyePointMover.v[2];
-    param_4->moverId = (param_2->mountState).moverId;
+  r_out->flags = (nextPs->mountState).flags & 0x60;
+  if (nextPs->serverTime <= prevPs->serverTime) {
+    uVar2 = (nextPs->mountState).surface.id.m_edgeIndex;
+    uVar8 = *(undefined8 *)&(nextPs->mountState).surface.id.m_entityIndex;
+    uVar3 = (nextPs->mountState).surface.normalFaceIndex;
+    uVar4 = (nextPs->mountState).surface.adjId.m_edgeIndex;
+    uVar9 = *(undefined8 *)&(nextPs->mountState).surface.adjId.m_entityIndex;
+    (r_out->surface).type = (nextPs->mountState).surface.type;
+    (r_out->surface).id.m_edgeIndex = uVar2;
+    *(undefined8 *)&(r_out->surface).id.m_entityIndex = uVar8;
+    (r_out->surface).normalFaceIndex = uVar3;
+    (r_out->surface).adjId.m_edgeIndex = uVar4;
+    *(undefined8 *)&(r_out->surface).adjId.m_entityIndex = uVar9;
+    iVar7 = (nextPs->mountState).surface.packedRelYawClamp[0];
+    uVar8 = *(undefined8 *)((nextPs->mountState).surface.packedRelYawClamp + 1);
+    (r_out->surface).transitionType = (nextPs->mountState).surface.transitionType;
+    (r_out->surface).packedRelYawClamp[0] = iVar7;
+    *(undefined8 *)((r_out->surface).packedRelYawClamp + 1) = uVar8;
+    r_out->startTime = (nextPs->mountState).startTime;
+    r_out->endTime = (nextPs->mountState).endTime;
+    r_out->mountFraction = (nextPs->mountState).mountFraction;
+    (r_out->eyePoint).v[0] = (nextPs->mountState).eyePoint.v[0];
+    (r_out->eyePoint).v[1] = (nextPs->mountState).eyePoint.v[1];
+    (r_out->eyePoint).v[2] = (nextPs->mountState).eyePoint.v[2];
+    (r_out->eyePointMover).v[0] = (nextPs->mountState).eyePointMover.v[0];
+    (r_out->eyePointMover).v[1] = (nextPs->mountState).eyePointMover.v[1];
+    (r_out->eyePointMover).v[2] = (nextPs->mountState).eyePointMover.v[2];
+    r_out->moverId = (nextPs->mountState).moverId;
     return;
   }
-  fVar10 = (param_1->mountState).mountFraction;
-  param_4->mountFraction = ((param_2->mountState).mountFraction - fVar10) * param_3 + fVar10;
-  fVar10 = (param_1->mountState).eyePoint.v[0];
-  (param_4->eyePoint).v[0] = ((param_2->mountState).eyePoint.v[0] - fVar10) * param_3 + fVar10;
-  fVar10 = (param_1->mountState).eyePoint.v[1];
-  (param_4->eyePoint).v[1] = ((param_2->mountState).eyePoint.v[1] - fVar10) * param_3 + fVar10;
-  fVar10 = (param_1->mountState).eyePoint.v[2];
-  (param_4->eyePoint).v[2] = ((param_2->mountState).eyePoint.v[2] - fVar10) * param_3 + fVar10;
-  param_4->moverId = (param_2->mountState).moverId;
-  if ((param_1->mountState).moverId == (param_2->mountState).moverId) {
-    fVar10 = (param_1->mountState).eyePointMover.v[0];
-    (param_4->eyePointMover).v[0] =
-         ((param_2->mountState).eyePointMover.v[0] - fVar10) * param_3 + fVar10;
-    fVar10 = (param_1->mountState).eyePointMover.v[1];
-    (param_4->eyePointMover).v[1] =
-         ((param_2->mountState).eyePointMover.v[1] - fVar10) * param_3 + fVar10;
-    fVar10 = (param_1->mountState).eyePointMover.v[2];
-    fVar10 = ((param_2->mountState).eyePointMover.v[2] - fVar10) * param_3 + fVar10;
+  fVar10 = (prevPs->mountState).mountFraction;
+  r_out->mountFraction = ((nextPs->mountState).mountFraction - fVar10) * fraction + fVar10;
+  fVar10 = (prevPs->mountState).eyePoint.v[0];
+  (r_out->eyePoint).v[0] = ((nextPs->mountState).eyePoint.v[0] - fVar10) * fraction + fVar10;
+  fVar10 = (prevPs->mountState).eyePoint.v[1];
+  (r_out->eyePoint).v[1] = ((nextPs->mountState).eyePoint.v[1] - fVar10) * fraction + fVar10;
+  fVar10 = (prevPs->mountState).eyePoint.v[2];
+  (r_out->eyePoint).v[2] = ((nextPs->mountState).eyePoint.v[2] - fVar10) * fraction + fVar10;
+  r_out->moverId = (nextPs->mountState).moverId;
+  if ((prevPs->mountState).moverId == (nextPs->mountState).moverId) {
+    fVar10 = (prevPs->mountState).eyePointMover.v[0];
+    (r_out->eyePointMover).v[0] =
+         ((nextPs->mountState).eyePointMover.v[0] - fVar10) * fraction + fVar10;
+    fVar10 = (prevPs->mountState).eyePointMover.v[1];
+    (r_out->eyePointMover).v[1] =
+         ((nextPs->mountState).eyePointMover.v[1] - fVar10) * fraction + fVar10;
+    fVar10 = (prevPs->mountState).eyePointMover.v[2];
+    fVar10 = ((nextPs->mountState).eyePointMover.v[2] - fVar10) * fraction + fVar10;
   }
   else {
-    (param_4->eyePointMover).v[0] = (param_2->mountState).eyePointMover.v[0];
-    (param_4->eyePointMover).v[1] = (param_2->mountState).eyePointMover.v[1];
-    fVar10 = (param_2->mountState).eyePointMover.v[2];
+    (r_out->eyePointMover).v[0] = (nextPs->mountState).eyePointMover.v[0];
+    (r_out->eyePointMover).v[1] = (nextPs->mountState).eyePointMover.v[1];
+    fVar10 = (nextPs->mountState).eyePointMover.v[2];
   }
-  (param_4->eyePointMover).v[2] = fVar10;
-  iVar7 = param_2->serverTime - param_1->serverTime;
+  (r_out->eyePointMover).v[2] = fVar10;
+  iVar7 = nextPs->serverTime - prevPs->serverTime;
   if (iVar7 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x70a,
                        ASSERT_TYPE_ASSERT,"(0 < snapDeltaDuration)","%s");
   }
-  iVar6 = param_1->serverTime;
-  param_4->startTime = (param_1->mountState).startTime;
-  iVar1 = (param_2->mountState).startTime;
-  iVar7 = (int)((float)iVar7 * param_3 + (float)iVar6);
-  if ((iVar1 < (param_1->mountState).startTime) || (iVar7 < iVar1)) {
+  iVar6 = prevPs->serverTime;
+  r_out->startTime = (prevPs->mountState).startTime;
+  iVar1 = (nextPs->mountState).startTime;
+  iVar7 = (int)((float)iVar7 * fraction + (float)iVar6);
+  if ((iVar1 < (prevPs->mountState).startTime) || (iVar7 < iVar1)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
-    param_4->startTime = iVar1;
+    r_out->startTime = iVar1;
   }
-  iVar6 = (param_1->mountState).endTime;
-  param_4->endTime = iVar6;
-  iVar1 = (param_2->mountState).endTime;
-  if (((param_1->mountState).endTime <= iVar1) && (iVar1 <= iVar7)) {
-    param_4->endTime = iVar1;
+  iVar6 = (prevPs->mountState).endTime;
+  r_out->endTime = iVar6;
+  iVar1 = (nextPs->mountState).endTime;
+  if (((prevPs->mountState).endTime <= iVar1) && (iVar1 <= iVar7)) {
+    r_out->endTime = iVar1;
     iVar6 = iVar1;
   }
   if (bVar5) {
-    uVar2 = (param_2->mountState).surface.id.m_edgeIndex;
-    uVar8 = *(undefined8 *)&(param_2->mountState).surface.id.m_entityIndex;
-    uVar3 = (param_2->mountState).surface.normalFaceIndex;
-    uVar4 = (param_2->mountState).surface.adjId.m_edgeIndex;
-    uVar9 = *(undefined8 *)&(param_2->mountState).surface.adjId.m_entityIndex;
-    (param_4->surface).type = (param_2->mountState).surface.type;
-    (param_4->surface).id.m_edgeIndex = uVar2;
-    *(undefined8 *)&(param_4->surface).id.m_entityIndex = uVar8;
-    (param_4->surface).normalFaceIndex = uVar3;
-    (param_4->surface).adjId.m_edgeIndex = uVar4;
-    *(undefined8 *)&(param_4->surface).adjId.m_entityIndex = uVar9;
-    uVar8._0_4_ = (param_2->mountState).surface.transitionType;
-    uVar8._4_4_ = (param_2->mountState).surface.packedRelYawClamp[0];
-    uVar9 = *(undefined8 *)((param_2->mountState).surface.packedRelYawClamp + 1);
+    uVar2 = (nextPs->mountState).surface.id.m_edgeIndex;
+    uVar8 = *(undefined8 *)&(nextPs->mountState).surface.id.m_entityIndex;
+    uVar3 = (nextPs->mountState).surface.normalFaceIndex;
+    uVar4 = (nextPs->mountState).surface.adjId.m_edgeIndex;
+    uVar9 = *(undefined8 *)&(nextPs->mountState).surface.adjId.m_entityIndex;
+    (r_out->surface).type = (nextPs->mountState).surface.type;
+    (r_out->surface).id.m_edgeIndex = uVar2;
+    *(undefined8 *)&(r_out->surface).id.m_entityIndex = uVar8;
+    (r_out->surface).normalFaceIndex = uVar3;
+    (r_out->surface).adjId.m_edgeIndex = uVar4;
+    *(undefined8 *)&(r_out->surface).adjId.m_entityIndex = uVar9;
+    uVar8._0_4_ = (nextPs->mountState).surface.transitionType;
+    uVar8._4_4_ = (nextPs->mountState).surface.packedRelYawClamp[0];
+    uVar9 = *(undefined8 *)((nextPs->mountState).surface.packedRelYawClamp + 1);
   }
   else {
-    if (param_4->mountFraction <= 0.0) {
-      (param_4->surface).type = MOUNT_TYPE_NONE;
+    if (r_out->mountFraction <= 0.0) {
+      (r_out->surface).type = MOUNT_TYPE_NONE;
       goto LAB_14026cbdb;
     }
-    uVar2 = (param_1->mountState).surface.id.m_edgeIndex;
-    uVar8 = *(undefined8 *)&(param_1->mountState).surface.id.m_entityIndex;
-    uVar3 = (param_1->mountState).surface.normalFaceIndex;
-    uVar4 = (param_1->mountState).surface.adjId.m_edgeIndex;
-    uVar9 = *(undefined8 *)&(param_1->mountState).surface.adjId.m_entityIndex;
-    (param_4->surface).type = (param_1->mountState).surface.type;
-    (param_4->surface).id.m_edgeIndex = uVar2;
-    *(undefined8 *)&(param_4->surface).id.m_entityIndex = uVar8;
-    (param_4->surface).normalFaceIndex = uVar3;
-    (param_4->surface).adjId.m_edgeIndex = uVar4;
-    *(undefined8 *)&(param_4->surface).adjId.m_entityIndex = uVar9;
-    uVar8._0_4_ = (param_1->mountState).surface.transitionType;
-    uVar8._4_4_ = (param_1->mountState).surface.packedRelYawClamp[0];
-    uVar9 = *(undefined8 *)((param_1->mountState).surface.packedRelYawClamp + 1);
+    uVar2 = (prevPs->mountState).surface.id.m_edgeIndex;
+    uVar8 = *(undefined8 *)&(prevPs->mountState).surface.id.m_entityIndex;
+    uVar3 = (prevPs->mountState).surface.normalFaceIndex;
+    uVar4 = (prevPs->mountState).surface.adjId.m_edgeIndex;
+    uVar9 = *(undefined8 *)&(prevPs->mountState).surface.adjId.m_entityIndex;
+    (r_out->surface).type = (prevPs->mountState).surface.type;
+    (r_out->surface).id.m_edgeIndex = uVar2;
+    *(undefined8 *)&(r_out->surface).id.m_entityIndex = uVar8;
+    (r_out->surface).normalFaceIndex = uVar3;
+    (r_out->surface).adjId.m_edgeIndex = uVar4;
+    *(undefined8 *)&(r_out->surface).adjId.m_entityIndex = uVar9;
+    uVar8._0_4_ = (prevPs->mountState).surface.transitionType;
+    uVar8._4_4_ = (prevPs->mountState).surface.packedRelYawClamp[0];
+    uVar9 = *(undefined8 *)((prevPs->mountState).surface.packedRelYawClamp + 1);
   }
-  (param_4->surface).transitionType = (int)uVar8;
-  (param_4->surface).packedRelYawClamp[0] = (int)((ulonglong)uVar8 >> 0x20);
-  *(undefined8 *)((param_4->surface).packedRelYawClamp + 1) = uVar9;
+  (r_out->surface).transitionType = (int)uVar8;
+  (r_out->surface).packedRelYawClamp[0] = (int)((ulonglong)uVar8 >> 0x20);
+  *(undefined8 *)((r_out->surface).packedRelYawClamp + 1) = uVar9;
 LAB_14026cbdb:
-  param_4->pullbackStartTime = (param_1->mountState).pullbackStartTime;
-  iVar1 = (param_2->mountState).pullbackStartTime;
-  if (((param_1->mountState).pullbackStartTime < iVar1) && (iVar1 <= iVar7)) {
-    param_4->pullbackStartTime = iVar1;
+  r_out->pullbackStartTime = (prevPs->mountState).pullbackStartTime;
+  iVar1 = (nextPs->mountState).pullbackStartTime;
+  if (((prevPs->mountState).pullbackStartTime < iVar1) && (iVar1 <= iVar7)) {
+    r_out->pullbackStartTime = iVar1;
   }
-  param_4->pullsideStartTime = (param_1->mountState).pullsideStartTime;
-  iVar1 = (param_2->mountState).pullsideStartTime;
-  if (((param_1->mountState).pullsideStartTime < iVar1) && (iVar1 <= iVar7)) {
-    param_4->pullsideStartTime = iVar1;
+  r_out->pullsideStartTime = (prevPs->mountState).pullsideStartTime;
+  iVar1 = (nextPs->mountState).pullsideStartTime;
+  if (((prevPs->mountState).pullsideStartTime < iVar1) && (iVar1 <= iVar7)) {
+    r_out->pullsideStartTime = iVar1;
   }
-  if (((iVar6 < param_4->startTime) && (0.0 < param_4->mountFraction)) &&
-     ((param_4->surface).type == MOUNT_TYPE_NONE)) {
+  if (((iVar6 < r_out->startTime) && (0.0 < r_out->mountFraction)) &&
+     ((r_out->surface).type == MOUNT_TYPE_NONE)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x73a,
                        ASSERT_TYPE_ASSERT,"( r_out.surface.type ) != ( MOUNT_TYPE_NONE )",
@@ -4309,79 +4292,79 @@ LAB_14026cbdb:
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-BG_ContextMount_CalculateWeaponMovement(WeaponMovementParams *param_1,WeaponMovementState *param_2)
+BG_ContextMount_CalculateWeaponMovement(WeaponMovementParams *params,WeaponMovementState *inOutWs)
 
 {
-  vec3_t *pvVar1;
-  playerState_s *ppVar2;
-  BgWeaponMap *pBVar3;
-  undefined1 auVar4 [16];
-  dvar_t *pdVar5;
-  bool bVar6;
-  Weapon *pWVar7;
-  float fVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
+  vec3_t *cur;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  bool bVar3;
+  Weapon *r_weapon;
+  float fVar4;
+  float fVar5;
+  undefined1 auVar6 [64];
   float local_res8 [2];
   float local_res10 [2];
   float local_res18 [4];
   
-  if (param_1 == (WeaponMovementParams *)0x0) {
+  if (params == (WeaponMovementParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x742,
                        ASSERT_TYPE_ASSERT,"(params)","%s");
   }
-  if (param_2 == (WeaponMovementState *)0x0) {
+  if (inOutWs == (WeaponMovementState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x743,
                        ASSERT_TYPE_ASSERT,"(inOutWs)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  ps = params->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x746,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pBVar3 = param_1->weaponMap;
-  if (pBVar3 != (BgWeaponMap *)0x0) {
-    pvVar1 = &param_2->mountAngles;
-    *(undefined8 *)pvVar1 = 0;
-    (param_2->mountAngles).v[2] = 0.0;
-    fVar9 = (ppVar2->mountState).mountFraction;
-    if (((ppVar2->mountState).surface.type != MOUNT_TYPE_TOP) ||
-       (bVar6 = BG_HasDualFOVEquipped(pBVar3,ppVar2),
-       pdVar5 = DCONST_DVARFLT_mount_top_enter_pitch_blend_out_rate, bVar6)) {
-      if ((ppVar2->mountState).surface.type - MOUNT_TYPE_LEFT < 2) {
-        pWVar7 = BG_GetCurrentWeaponForPlayer(pBVar3,ppVar2);
-        bVar6 = BG_UsingAlternate(ppVar2);
-        BG_GetMountSideRoll(pWVar7,bVar6,local_res18,local_res8,local_res10);
+  weaponMap = params->weaponMap;
+  if (weaponMap != (BgWeaponMap *)0x0) {
+    cur = &inOutWs->mountAngles;
+    *(undefined8 *)cur = 0;
+    (inOutWs->mountAngles).v[2] = 0.0;
+    fVar5 = (ps->mountState).mountFraction;
+    if (((ps->mountState).surface.type != MOUNT_TYPE_TOP) ||
+       (bVar3 = BG_HasDualFOVEquipped(weaponMap,ps),
+       pdVar2 = DCONST_DVARFLT_mount_top_enter_pitch_blend_out_rate, bVar3)) {
+      if ((ps->mountState).surface.type - MOUNT_TYPE_LEFT < 2) {
+        r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+        bVar3 = BG_UsingAlternate(ps);
+        BG_GetMountSideRoll(r_weapon,bVar3,local_res18,local_res8,local_res10);
         if (local_res10[0] - local_res8[0] <= 1e-06) {
-          fVar9 = 0.0;
+          fVar5 = 0.0;
         }
         else {
-          fVar9 = (fVar9 - local_res8[0]) / (local_res10[0] - local_res8[0]);
+          fVar5 = (fVar5 - local_res8[0]) / (local_res10[0] - local_res8[0]);
         }
-        auVar10 = ZEXT464(0x3f800000);
-        fVar9 = I_fclamp(fVar9,0.0,1.0);
-        auVar4 = vpcmpeqd_avx(ZEXT416((ppVar2->mountState).surface.type),ZEXT416(2));
-        auVar4 = vblendvps_avx(auVar10._0_16_,SUB6416(ZEXT464(0xbf800000),0),auVar4);
-        (param_2->mountAngles).v[2] =
-             ((fVar9 * 6.0 - 15.0) * fVar9 + 10.0) * fVar9 * fVar9 * fVar9 *
-             auVar4._0_4_ * local_res18[0];
+        auVar6 = ZEXT464(0x3f800000);
+        fVar5 = I_fclamp(fVar5,0.0,1.0);
+        auVar1 = vpcmpeqd_avx(ZEXT416((ps->mountState).surface.type),ZEXT416(2));
+        auVar1 = vblendvps_avx(auVar6._0_16_,SUB6416(ZEXT464(0xbf800000),0),auVar1);
+        (inOutWs->mountAngles).v[2] =
+             ((fVar5 * 6.0 - 15.0) * fVar5 + 10.0) * fVar5 * fVar5 * fVar5 *
+             auVar1._0_4_ * local_res18[0];
       }
       return;
     }
-    if (((ppVar2->mountState).endTime < (ppVar2->mountState).startTime) && (0.0 < fVar9)) {
-      fVar8 = Dvar_GetFloat_Internal_DebugName
+    if (((ps->mountState).endTime < (ps->mountState).startTime) && (0.0 < fVar5)) {
+      fVar4 = Dvar_GetFloat_Internal_DebugName
                         (DCONST_DVARMPFLT_mount_top_enter_pitch_delta,"mount_top_enter_pitch_delta")
       ;
-      fVar9 = sinf(((fVar9 * 18.849556 - 47.12389) * fVar9 + 31.415928) * fVar9 * fVar9 * fVar9);
-      pvVar1->v[0] = fVar8 * fVar9 + pvVar1->v[0];
+      fVar5 = sinf(((fVar5 * 18.849556 - 47.12389) * fVar5 + 31.415928) * fVar5 * fVar5 * fVar5);
+      cur->v[0] = fVar4 * fVar5 + cur->v[0];
       return;
     }
     if (DCONST_DVARFLT_mount_top_enter_pitch_blend_out_rate != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_mount_top_enter_pitch_blend_out_rate);
-      DiffTrackAngles(&vec3_origin,pvVar1,(pdVar5->current).value,param_1->updateTime,pvVar1);
+      DiffTrackAngles(&vec3_origin,cur,(pdVar2->current).value,params->updateTime,cur);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -4398,23 +4381,23 @@ BG_ContextMount_CalculateWeaponMovement(WeaponMovementParams *param_1,WeaponMove
 
 void __cdecl
 BG_ContextMount_ApplyWeaponMovement_Angles
-          (WeaponMovementState *param_1,vec3_t *param_2,vec3_t *param_3)
+          (WeaponMovementState *ws,vec3_t *outMountAngles,vec3_t *inOutCombinedAngles)
 
 {
   float fVar1;
   
-  if (param_1 == (WeaponMovementState *)0x0) {
+  if (ws == (WeaponMovementState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x775,
                        ASSERT_TYPE_ASSERT,"(ws)","%s");
   }
-  fVar1 = (param_1->mountAngles).v[0];
-  param_2->v[0] = fVar1;
-  param_2->v[1] = (param_1->mountAngles).v[1];
-  param_2->v[2] = (param_1->mountAngles).v[2];
-  param_3->v[0] = fVar1 + param_3->v[0];
-  param_3->v[1] = param_2->v[1] + param_3->v[1];
-  param_3->v[2] = param_2->v[2] + param_3->v[2];
+  fVar1 = (ws->mountAngles).v[0];
+  outMountAngles->v[0] = fVar1;
+  outMountAngles->v[1] = (ws->mountAngles).v[1];
+  outMountAngles->v[2] = (ws->mountAngles).v[2];
+  inOutCombinedAngles->v[0] = fVar1 + inOutCombinedAngles->v[0];
+  inOutCombinedAngles->v[1] = outMountAngles->v[1] + inOutCombinedAngles->v[1];
+  inOutCombinedAngles->v[2] = outMountAngles->v[2] + inOutCombinedAngles->v[2];
   return;
 }
 
@@ -4428,47 +4411,48 @@ BG_ContextMount_ApplyWeaponMovement_Angles
 
 void __cdecl
 BG_ContextMount_ApplyWeaponMovement_Origin
-          (WeaponMovementParams *param_1,WeaponMovementState *param_2,vec3_t *param_3)
+          (WeaponMovementParams *params,WeaponMovementState *ws,vec3_t *inOutOrigin)
 
 {
-  playerState_s *ppVar1;
-  BgWeaponMap *pBVar2;
-  bool bVar3;
-  Weapon *pWVar4;
-  float fVar5;
-  float fVar6;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  bool bVar1;
+  Weapon *r_weapon;
+  float fVar2;
+  float fVar3;
   
-  if (param_1 == (WeaponMovementParams *)0x0) {
+  if (params == (WeaponMovementParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x77e,
                        ASSERT_TYPE_ASSERT,"(params)","%s");
   }
-  if (param_2 == (WeaponMovementState *)0x0) {
+  if (ws == (WeaponMovementState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x77f,
                        ASSERT_TYPE_ASSERT,"(ws)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = params->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x782,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pBVar2 = param_1->weaponMap;
-  if (pBVar2 == (BgWeaponMap *)0x0) {
+  weaponMap = params->weaponMap;
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x785,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  fVar6 = (ppVar1->mountState).mountFraction;
-  if (0.0 < fVar6) {
-    bVar3 = BG_HasDualFOVEquipped(pBVar2,ppVar1);
-    if (!bVar3) {
-      pWVar4 = BG_GetCurrentWeaponForPlayer(pBVar2,ppVar1);
-      bVar3 = BG_UsingAlternate(ppVar1);
-      fVar5 = BG_GetMountViewmodelOffset(pWVar4,bVar3);
-      param_3->v[0] =
-           fVar5 * ((fVar6 * 6.0 - 15.0) * fVar6 + 10.0) * fVar6 * fVar6 * fVar6 + param_3->v[0];
+  fVar3 = (ps->mountState).mountFraction;
+  if (0.0 < fVar3) {
+    bVar1 = BG_HasDualFOVEquipped(weaponMap,ps);
+    if (!bVar1) {
+      r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+      bVar1 = BG_UsingAlternate(ps);
+      fVar2 = BG_GetMountViewmodelOffset(r_weapon,bVar1);
+      inOutOrigin->v[0] =
+           fVar2 * ((fVar3 * 6.0 - 15.0) * fVar3 + 10.0) * fVar3 * fVar3 * fVar3 + inOutOrigin->v[0]
+      ;
     }
   }
   return;
@@ -4487,15 +4471,16 @@ BG_ContextMount_ApplyWeaponMovement_Origin
 
 void __cdecl
 BG_ContextMount_GetWorldmodelProperties
-          (BgHandler *param_1,playerState_s *param_2,MountWorldmodelAbbreviatedProperties *param_3)
+          (BgHandler *handler,playerState_s *ps,
+          MountWorldmodelAbbreviatedProperties *outWorldmodelProps)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
-  int iVar4;
-  float fVar5;
-  float fVar6;
+  uint edgeIndex;
+  int value;
+  float fVar3;
+  float fVar4;
   undefined1 auStackY_118 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -4504,39 +4489,39 @@ BG_ContextMount_GetWorldmodelProperties
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_3 == (MountWorldmodelAbbreviatedProperties *)0x0) {
+  if (outWorldmodelProps == (MountWorldmodelAbbreviatedProperties *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x796,
                        ASSERT_TYPE_ASSERT,"(outWorldmodelProps)","%s");
   }
-  param_3->type = (param_2->mountState).surface.type;
-  param_3->startTime = (param_2->mountState).startTime;
-  param_3->endTime = (param_2->mountState).endTime;
-  param_3->sideLow = (uint)(param_2->mountState).flags >> 4 & 1;
-  param_3->edge = (param_2->mountState).surface.id;
-  fVar5 = BG_ContextMount_QuantizeFloat01Byte((param_2->mountState).surface.fraction);
-  param_3->edgeFraction = fVar5;
-  param_3->normalIndex = (param_2->mountState).surface.normalFaceIndex != 0;
-  bVar2 = BG_ContextMount_IsActive(param_2);
+  outWorldmodelProps->type = (ps->mountState).surface.type;
+  outWorldmodelProps->startTime = (ps->mountState).startTime;
+  outWorldmodelProps->endTime = (ps->mountState).endTime;
+  outWorldmodelProps->sideLow = (uint)(ps->mountState).flags >> 4 & 1;
+  outWorldmodelProps->edge = (ps->mountState).surface.id;
+  fVar3 = BG_ContextMount_QuantizeFloat01Byte((ps->mountState).surface.fraction);
+  outWorldmodelProps->edgeFraction = fVar3;
+  outWorldmodelProps->normalIndex = (ps->mountState).surface.normalFaceIndex != 0;
+  bVar2 = BG_ContextMount_IsActive(ps);
   if (!bVar2) {
     return;
   }
-  if ((param_2->mountState).surface.type == MOUNT_TYPE_NONE) {
+  if ((ps->mountState).surface.type == MOUNT_TYPE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x7a4,
                        ASSERT_TYPE_ASSERT,"( mountState->surface.type ) != ( MOUNT_TYPE_NONE )",
                        "%s != %s\n\t%i, %i");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x6b1,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar2 = EdgeId::IsValid(&(param_2->mountState).surface.id);
-  fVar5 = 90.0;
+  bVar2 = EdgeId::IsValid(&(ps->mountState).surface.id);
+  fVar3 = 90.0;
   if (bVar2) {
-    uVar3 = EdgeId::GetEdgeIndex(&(param_2->mountState).surface.id);
-    bVar2 = MapEdgeList_IsLoaded(uVar3);
+    edgeIndex = EdgeId::GetEdgeIndex(&(ps->mountState).surface.id);
+    bVar2 = MapEdgeList_IsLoaded(edgeIndex);
     pdVar1 = DCONST_DVARBOOL_mount_edge_fallback_debug_enable;
     if (bVar2) {
       if (DCONST_DVARBOOL_mount_edge_fallback_debug_enable == (dvar_t *)0x0) {
@@ -4547,24 +4532,24 @@ BG_ContextMount_GetWorldmodelProperties
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_edge_fallback_debug_enable);
       if ((pdVar1->current).enabled == false) {
-        MountSurfaceProperties::Initialize(&local_80,param_1,&(param_2->mountState).surface);
-        BG_ContextMount_CalcMountPoint(param_1,&local_80,&local_c8);
-        local_b8.v[0] = local_c8.v[0] - (param_2->origin).v[0];
-        local_b8.v[1] = local_c8.v[1] - (param_2->origin).v[1];
-        local_b8.v[2] = local_c8.v[2] - (param_2->origin).v[2];
-        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_a8,param_2,param_1);
-        fVar6 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&local_b8);
-        fVar6 = I_fclamp(fVar6,0.0,fVar5);
+        MountSurfaceProperties::Initialize(&local_80,handler,&(ps->mountState).surface);
+        BG_ContextMount_CalcMountPoint(handler,&local_80,&local_c8);
+        local_b8.v[0] = local_c8.v[0] - (ps->origin).v[0];
+        local_b8.v[1] = local_c8.v[1] - (ps->origin).v[1];
+        local_b8.v[2] = local_c8.v[2] - (ps->origin).v[2];
+        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_a8,ps,handler);
+        fVar4 = WorldUpReferenceFrame::GetUpContribution(&local_a8,&local_b8);
+        fVar4 = I_fclamp(fVar4,0.0,fVar3);
         goto LAB_14026c6c7;
       }
     }
   }
-  fVar6 = 0.0;
+  fVar4 = 0.0;
 LAB_14026c6c7:
-  fVar6 = I_fclamp(fVar6,-90.0,fVar5);
-  iVar4 = MSG_PackSignedFloat(fVar6,fVar5,0xb);
-  fVar5 = MSG_UnpackSignedFloat(iVar4,fVar5,0xb);
-  param_3->pivotHeight = fVar5;
+  fVar4 = I_fclamp(fVar4,-90.0,fVar3);
+  value = MSG_PackSignedFloat(fVar4,fVar3,0xb);
+  fVar3 = MSG_UnpackSignedFloat(value,fVar3,0xb);
+  outWorldmodelProps->pivotHeight = fVar3;
   return;
 }
 
@@ -4581,9 +4566,10 @@ LAB_14026c6c7:
 
 void __cdecl
 BG_ContextMount_CalcWorldmodelDerivedProperties
-          (BgHandler *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,int param_5,
-          Weapon *param_6,bool param_7,MountWorldmodelAbbreviatedProperties *param_8,
-          MountWorldmodelDerivedProperties *param_9)
+          (BgHandler *handler,int serverTimeMs,vec3_t *playerOrigin,vec3_t *playerAngles,
+          int entityNum,Weapon *weapon,bool isAlternate,
+          MountWorldmodelAbbreviatedProperties *properties,
+          MountWorldmodelDerivedProperties *outDerivedProperties)
 
 {
   code *pcVar1;
@@ -4617,13 +4603,13 @@ BG_ContextMount_CalcWorldmodelDerivedProperties
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_158;
   fVar9 = 0.0;
-  if ((param_2 < param_8->startTime) ||
-     ((param_8->startTime <= param_8->endTime &&
-      (param_8->endTime + maxMountExitDurationMs < param_2)))) {
+  if ((serverTimeMs < properties->startTime) ||
+     ((properties->startTime <= properties->endTime &&
+      (properties->endTime + maxMountExitDurationMs < serverTimeMs)))) {
     fVar7 = 0.0;
   }
   else {
-    BG_GetMountEnterExitDuration(param_8->type,param_6,param_7,local_114,&local_118);
+    BG_GetMountEnterExitDuration(properties->type,weapon,isAlternate,local_114,&local_118);
     if (maxMountExitDurationMs < local_118) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x7b7,
@@ -4632,16 +4618,16 @@ BG_ContextMount_CalcWorldmodelDerivedProperties
                         );
     }
     fVar7 = BG_ContextMount_CalculateMountFraction
-                      (param_8->type,local_114[0],local_118,param_2,param_8->startTime,
-                       param_8->endTime);
+                      (properties->type,local_114[0],local_118,serverTimeMs,properties->startTime,
+                       properties->endTime);
   }
-  param_9->fraction = fVar7;
+  outDerivedProperties->fraction = fVar7;
   if (fVar7 <= fVar9) {
-    param_9->angles = (vec2_t)0x0;
-    param_9->yawVelocity = 0.0;
+    outDerivedProperties->angles = (vec2_t)0x0;
+    outDerivedProperties->yawVelocity = 0.0;
   }
   else {
-    uVar6 = EdgeId::GetEdgeIndex(&param_8->edge);
+    uVar6 = EdgeId::GetEdgeIndex(&properties->edge);
     bVar4 = MapEdgeList_IsLoaded(uVar6);
     pdVar3 = DCONST_DVARBOOL_mount_edge_fallback_debug_enable;
     if (bVar4) {
@@ -4654,19 +4640,20 @@ BG_ContextMount_CalcWorldmodelDerivedProperties
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_mount_edge_fallback_debug_enable);
       if ((pdVar3->current).enabled == false) {
         Edge_CalculateVectors
-                  (param_1,param_8->edge,param_8->edgeFraction,(ulonglong)param_8->normalIndex,
-                   &local_e8,&local_98,&local_c8);
-        Edge_CalculatePoint(param_1,param_8->edge,param_8->edgeFraction,&param_9->pivotPoint);
+                  (handler,properties->edge,properties->edgeFraction,
+                   (ulonglong)properties->normalIndex,&local_e8,&local_98,&local_c8);
+        Edge_CalculatePoint(handler,properties->edge,properties->edgeFraction,
+                            &outDerivedProperties->pivotPoint);
         uVar6 = 0x80000000;
-        (param_9->worldmodelForwardDir).v[0] = -local_e8.v[0];
-        (param_9->worldmodelForwardDir).v[2] = -local_e8.v[2];
-        (param_9->worldmodelForwardDir).v[1] = -local_e8.v[1];
-        ProjectPointOnPlane(&param_9->worldmodelForwardDir,&worldUpDir,
-                            &param_9->worldmodelForwardDir);
-        if ((param_8->type == MOUNT_TYPE_TOP) || (1 < param_8->type - MOUNT_TYPE_LEFT)) {
-          local_108.v[0] = (param_9->worldmodelForwardDir).v[0];
-          local_108.v[1] = (param_9->worldmodelForwardDir).v[1];
-          local_108.v[2] = (param_9->worldmodelForwardDir).v[2];
+        (outDerivedProperties->worldmodelForwardDir).v[0] = -local_e8.v[0];
+        (outDerivedProperties->worldmodelForwardDir).v[2] = -local_e8.v[2];
+        (outDerivedProperties->worldmodelForwardDir).v[1] = -local_e8.v[1];
+        ProjectPointOnPlane(&outDerivedProperties->worldmodelForwardDir,&worldUpDir,
+                            &outDerivedProperties->worldmodelForwardDir);
+        if ((properties->type == MOUNT_TYPE_TOP) || (1 < properties->type - MOUNT_TYPE_LEFT)) {
+          local_108.v[0] = (outDerivedProperties->worldmodelForwardDir).v[0];
+          local_108.v[1] = (outDerivedProperties->worldmodelForwardDir).v[1];
+          local_108.v[2] = (outDerivedProperties->worldmodelForwardDir).v[2];
         }
         else {
           local_108.v[0] = (float)((uint)local_c8.v[0] ^ uVar6);
@@ -4684,7 +4671,7 @@ BG_ContextMount_CalcWorldmodelDerivedProperties
         local_108.v[2] = local_108.v[2] * fVar7;
         local_108.v[1] = local_108.v[1] * fVar7;
         if (fVar9 < fVar11) {
-          AngleVectors(param_4,&local_f8,(vec3_t *)0x0,(vec3_t *)0x0);
+          AngleVectors(playerAngles,&local_f8,(vec3_t *)0x0,(vec3_t *)0x0);
           ProjectPointOnPlane(&local_f8,&worldUpDir,&local_f8);
           auVar10 = ZEXT416((uint)SQRT(local_f8.v[0] * local_f8.v[0] + local_f8.v[1] * local_f8.v[1]
                                        + local_f8.v[2] * local_f8.v[2]));
@@ -4702,18 +4689,19 @@ BG_ContextMount_CalcWorldmodelDerivedProperties
           auVar8._12_4_ = 0;
           auVar8 = vroundss_avx(auVar8,auVar10,1);
           fVar9 = (fVar9 * 0.0027777778 - auVar8._0_4_) * 360.0;
-          (param_9->angles).v[1] = fVar9;
-          if (param_8->type == MOUNT_TYPE_RIGHT) {
-            (param_9->angles).v[1] = (float)((uint)fVar9 ^ uVar6);
+          (outDerivedProperties->angles).v[1] = fVar9;
+          if (properties->type == MOUNT_TYPE_RIGHT) {
+            (outDerivedProperties->angles).v[1] = (float)((uint)fVar9 ^ uVar6);
           }
         }
         else {
-          (param_9->angles).v[1] = 0.0;
+          (outDerivedProperties->angles).v[1] = 0.0;
         }
-        auVar8 = vroundss_avx(ZEXT416(0) << 0x20,ZEXT416((uint)(param_4->v[0] * 0.0027777778 + 0.5))
-                              ,1);
-        (param_9->angles).v[0] = (param_4->v[0] * 0.0027777778 - auVar8._0_4_) * 360.0;
-        param_9->yawVelocity = 0.0;
+        auVar8 = vroundss_avx(ZEXT416(0) << 0x20,
+                              ZEXT416((uint)(playerAngles->v[0] * 0.0027777778 + 0.5)),1);
+        (outDerivedProperties->angles).v[0] =
+             (playerAngles->v[0] * 0.0027777778 - auVar8._0_4_) * 360.0;
+        outDerivedProperties->yawVelocity = 0.0;
         pdVar3 = DCONST_DVARINT_mount_debug;
         if (DCONST_DVARINT_mount_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4725,27 +4713,29 @@ BG_ContextMount_CalcWorldmodelDerivedProperties
         if ((pdVar3->current).integer != 3) {
           return;
         }
-        if (param_5 != 0) {
+        if (entityNum != 0) {
           return;
         }
-        cVar5 = (**(code **)((longlong)*param_1 + 0x1b8))(param_1);
+        cVar5 = (**(code **)((longlong)*handler + 0x1b8))(handler);
         if (cVar5 == '\0') {
           return;
         }
-        (**(code **)((longlong)*param_1 + 0x168))
-                  (param_1,&param_9->pivotPoint,auVar14._0_8_,&colorRed);
-        local_b8 = (param_9->pivotPoint).v[0] - local_e8.v[0] * 12.0;
-        local_b4 = (param_9->pivotPoint).v[1] - local_e8.v[1] * 12.0;
-        local_b0 = (float)((uint)local_e8.v[2] ^ uVar6) * 12.0 + (param_9->pivotPoint).v[2];
-        (**(code **)((longlong)*param_1 + 0x120))(param_1,&param_9->pivotPoint,&local_b8,&colorRed);
-        pcVar1 = *(code **)((longlong)*param_1 + 0x130);
+        (**(code **)((longlong)*handler + 0x168))
+                  (handler,&outDerivedProperties->pivotPoint,auVar14._0_8_,&colorRed);
+        local_b8 = (outDerivedProperties->pivotPoint).v[0] - local_e8.v[0] * 12.0;
+        local_b4 = (outDerivedProperties->pivotPoint).v[1] - local_e8.v[1] * 12.0;
+        local_b0 = (float)((uint)local_e8.v[2] ^ uVar6) * 12.0 +
+                   (outDerivedProperties->pivotPoint).v[2];
+        (**(code **)((longlong)*handler + 0x120))
+                  (handler,&outDerivedProperties->pivotPoint,&local_b8,&colorRed);
+        pcVar1 = *(code **)((longlong)*handler + 0x130);
         va("h|p|y: {%.2f, %.1f, %.1f}");
-        (*pcVar1)(param_1,&param_9->pivotPoint,&colorRed,scale);
+        (*pcVar1)(handler,&outDerivedProperties->pivotPoint,&colorRed,scale);
         return;
       }
     }
-    param_9->fraction = 0.0;
-    AngleVectors(param_4,&local_d8,&local_a8,(vec3_t *)0x0);
+    outDerivedProperties->fraction = 0.0;
+    AngleVectors(playerAngles,&local_d8,&local_a8,(vec3_t *)0x0);
     pdVar3 = DCONST_DVARVEC3_mount_edge_fallback_pivot_offset;
     if (DCONST_DVARVEC3_mount_edge_fallback_pivot_offset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4758,21 +4748,22 @@ BG_ContextMount_CalcWorldmodelDerivedProperties
     fVar9 = (pdVar3->current).value;
     fVar7 = *(float *)((longlong)&pdVar3->current + 4);
     fVar11 = *(float *)((longlong)&pdVar3->current + 8);
-    fVar2 = (float)uVar12 * fVar9 + param_3->v[0];
-    (param_9->pivotPoint).v[0] = fVar2;
-    (param_9->pivotPoint).v[1] = (float)uVar13 * fVar9 + param_3->v[1];
-    (param_9->pivotPoint).v[2] = param_3->v[2];
+    fVar2 = (float)uVar12 * fVar9 + playerOrigin->v[0];
+    (outDerivedProperties->pivotPoint).v[0] = fVar2;
+    (outDerivedProperties->pivotPoint).v[1] = (float)uVar13 * fVar9 + playerOrigin->v[1];
+    (outDerivedProperties->pivotPoint).v[2] = playerOrigin->v[2];
     fVar2 = local_a8.v[0] * fVar7 + fVar2;
-    (param_9->pivotPoint).v[0] = fVar2;
-    (param_9->pivotPoint).v[1] = local_a8.v[1] * fVar7 + (param_9->pivotPoint).v[1];
-    (param_9->pivotPoint).v[2] = (param_9->pivotPoint).v[2];
-    (param_9->pivotPoint).v[0] = fVar2;
-    (param_9->pivotPoint).v[1] = (param_9->pivotPoint).v[1];
-    (param_9->pivotPoint).v[2] = fVar11 + (param_9->pivotPoint).v[2];
-    (param_9->worldmodelForwardDir).v[0] = local_d8.v[0];
-    (param_9->worldmodelForwardDir).v[2] = local_d8.v[2];
-    (param_9->worldmodelForwardDir).v[1] = local_d8.v[1];
-    param_9->angles = (vec2_t)0x0;
+    (outDerivedProperties->pivotPoint).v[0] = fVar2;
+    (outDerivedProperties->pivotPoint).v[1] =
+         local_a8.v[1] * fVar7 + (outDerivedProperties->pivotPoint).v[1];
+    (outDerivedProperties->pivotPoint).v[2] = (outDerivedProperties->pivotPoint).v[2];
+    (outDerivedProperties->pivotPoint).v[0] = fVar2;
+    (outDerivedProperties->pivotPoint).v[1] = (outDerivedProperties->pivotPoint).v[1];
+    (outDerivedProperties->pivotPoint).v[2] = fVar11 + (outDerivedProperties->pivotPoint).v[2];
+    (outDerivedProperties->worldmodelForwardDir).v[0] = local_d8.v[0];
+    (outDerivedProperties->worldmodelForwardDir).v[2] = local_d8.v[2];
+    (outDerivedProperties->worldmodelForwardDir).v[1] = local_d8.v[1];
+    outDerivedProperties->angles = (vec2_t)0x0;
   }
   return;
 }
@@ -4792,7 +4783,7 @@ BG_ContextMount_CalcWorldmodelDerivedProperties
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl PM_ContextMount_CalcPlayerSpeed(pmove_t *param_1,pml_t *param_2)
+float __cdecl PM_ContextMount_CalcPlayerSpeed(pmove_t *pm,pml_t *pml)
 
 {
   int iVar1;
@@ -4804,13 +4795,13 @@ float __cdecl PM_ContextMount_CalcPlayerSpeed(pmove_t *param_1,pml_t *param_2)
   float fVar7;
   
   fVar6 = 0.0;
-  if (0.0 < param_2->frametime) {
-    if (param_1 == (pmove_t *)0x0) {
+  if (0.0 < pml->frametime) {
+    if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x836,
                          ASSERT_TYPE_ASSERT,"(pm)","%s");
     }
-    ppVar2 = param_1->ps;
+    ppVar2 = pm->ps;
     if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x836,
@@ -4822,14 +4813,14 @@ float __cdecl PM_ContextMount_CalcPlayerSpeed(pmove_t *param_1,pml_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x838,
                          ASSERT_TYPE_ASSERT,"(BG_ContextMount_IsActive( ps ))","%s");
     }
-    if ((param_2->mountState).isPreviousViewangleValid == false) {
+    if ((pml->mountState).isPreviousViewangleValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x839,
                          ASSERT_TYPE_ASSERT,"(pml->mountState.isPreviousViewangleValid)","%s");
     }
-    fVar6 = AngleDelta((ppVar2->viewangles).v[1],(param_2->mountState).previousViewangles.v[1]);
+    fVar6 = AngleDelta((ppVar2->viewangles).v[1],(pml->mountState).previousViewangles.v[1]);
     pdVar4 = DCONST_DVARFLT_mount_bob_rate;
-    fVar6 = ABS(fVar6) / param_2->frametime;
+    fVar6 = ABS(fVar6) / pml->frametime;
     if (DCONST_DVARFLT_mount_bob_rate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4858,8 +4849,7 @@ float __cdecl PM_ContextMount_CalcPlayerSpeed(pmove_t *param_1,pml_t *param_2)
 
 void __thiscall
 MountSurfaceProperties::Initialize
-          (MountSurfaceProperties *this,BgHandler *param_1,
-          MountSurfaceAbbreviatedProperties *param_2)
+          (MountSurfaceProperties *this,BgHandler *handler,MountSurfaceAbbreviatedProperties *mount)
 
 {
   bool bVar1;
@@ -4868,27 +4858,27 @@ MountSurfaceProperties::Initialize
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  *(ContextMountType *)&this->_padding_ = param_2->type;
-  *(EdgeId *)((longlong)&this->_padding_ + 4) = param_2->id;
-  *(float *)((longlong)&this->_padding_ + 4) = param_2->fraction;
-  *(uint *)&this->_padding_ = param_2->normalFaceIndex;
-  *(EdgeId *)((longlong)&this->_padding_ + 4) = param_2->adjId;
-  *(float *)((longlong)&this->_padding_ + 4) = param_2->transitionFraction;
-  *(ContextMountTransitionType *)&this->_padding_ = param_2->transitionType;
-  *(int *)((longlong)&this->_padding_ + 4) = param_2->packedRelYawClamp[0];
-  *(int *)&this->_padding_ = param_2->packedRelYawClamp[1];
-  *(ContextMountSurfFlags *)((longlong)&this->_padding_ + 4) = param_2->flags;
+  *(ContextMountType *)&this->_padding_ = mount->type;
+  *(EdgeId *)((longlong)&this->_padding_ + 4) = mount->id;
+  *(float *)((longlong)&this->_padding_ + 4) = mount->fraction;
+  *(uint *)&this->_padding_ = mount->normalFaceIndex;
+  *(EdgeId *)((longlong)&this->_padding_ + 4) = mount->adjId;
+  *(float *)((longlong)&this->_padding_ + 4) = mount->transitionFraction;
+  *(ContextMountTransitionType *)&this->_padding_ = mount->transitionType;
+  *(int *)((longlong)&this->_padding_ + 4) = mount->packedRelYawClamp[0];
+  *(int *)&this->_padding_ = mount->packedRelYawClamp[1];
+  *(ContextMountSurfFlags *)((longlong)&this->_padding_ + 4) = mount->flags;
   this->adjFraction = 0.0;
   this->adjNormalFaceIndex = 0;
   bVar1 = EdgeId::IsValid((EdgeId *)((longlong)&this->_padding_ + 4));
   if (bVar1) {
     MountEdgeProperties::MountEdgeProperties(&local_78);
     MountEdgeProperties::Initialize
-              (&local_78,param_1,*(EdgeId *)((longlong)&this->_padding_ + 4),
+              (&local_78,handler,*(EdgeId *)((longlong)&this->_padding_ + 4),
                *(float *)((longlong)&this->_padding_ + 4),(ulonglong)(uint)this->_padding_,
                (ContextMountType)this->_padding_);
     MountEdgeProperties::TransitionToAdjacent
-              (&local_78,param_1,*(EdgeId *)((longlong)&this->_padding_ + 4),false);
+              (&local_78,handler,*(EdgeId *)((longlong)&this->_padding_ + 4),false);
     this->adjFraction = local_78.fraction;
     this->adjNormalFaceIndex = (uint)local_78.normalFaceIndex;
   }
@@ -4904,18 +4894,18 @@ MountSurfaceProperties::Initialize
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_ContextMount_DrawLegsModel(playerState_s *param_1)
+bool __cdecl BG_ContextMount_DrawLegsModel(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DCONST_DVARBOOL_mount_draw_legs;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x861,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (0.0 < (param_1->mountState).mountFraction) {
+  if (0.0 < (ps->mountState).mountFraction) {
     if (DCONST_DVARBOOL_mount_draw_legs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -4938,26 +4928,26 @@ bool __cdecl BG_ContextMount_DrawLegsModel(playerState_s *param_1)
 
 void __cdecl
 BG_ContextMount_BBPrintCancel
-          (int param_1,int param_2,int param_3,int param_4,vec3_t *param_5,vec3_t *param_6)
+          (int clientIndex,int startTime,int endTime,int type,vec3_t *pos,vec3_t *angles)
 
 {
-  char *pcVar1;
+  char *value;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  bool bVar3;
+  float value_00;
+  float value_01;
+  float value_02;
+  float value_03;
+  float value_04;
+  float value_05;
   undefined1 auStackY_1258 [32];
   DLogContext local_1218;
   undefined1 local_10b8 [4096];
   ulonglong local_b8;
   undefined8 uStack_48;
   
-  pdVar2 = DVARBOOL_mount_bb_analytics;
+  pdVar1 = DVARBOOL_mount_bb_analytics;
   uStack_48 = 0x14026a197;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1258;
   if (DVARBOOL_mount_bb_analytics == (dvar_t *)0x0) {
@@ -4966,43 +4956,43 @@ BG_ContextMount_BBPrintCancel
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_mount_bb_analytics);
-  pdVar3 = DVARSTR_package_type;
-  if ((pdVar2->current).enabled != false) {
+  pdVar2 = DVARSTR_package_type;
+  if ((pdVar1->current).enabled != false) {
     if (DVARSTR_package_type == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARSTR_package_type);
-    if (((pdVar3->current).string != (char *)0x0) && (*(pdVar3->current).string != '\0')) {
-      if (3 < (uint)param_4) {
+    if (((pdVar2->current).string != (char *)0x0) && (*(pdVar2->current).string != '\0')) {
+      if (3 < (uint)type) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_context_mount.cpp",0x886
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( COUNT_MOUNT_TYPE )"
                            ,"type doesn\'t index COUNT_MOUNT_TYPE\n\t%i not in [0, %i)");
       }
-      fVar9 = param_6->v[2];
-      fVar10 = param_6->v[1];
-      fVar8 = param_6->v[0];
-      fVar7 = param_5->v[2];
-      fVar6 = param_5->v[1];
-      fVar5 = param_5->v[0];
-      pcVar1 = bg_contextMountTypeNames_BB[param_4];
-      bVar4 = DLog_IsActive();
-      if (((bVar4) && (bVar4 = DLog_CreateContext(&local_1218,0,local_10b8,0x1000), bVar4)) &&
-         (bVar4 = DLog_IsActive(), bVar4)) {
-        bVar4 = DLog_BeginEvent(&local_1218,"mount");
+      value_04 = angles->v[2];
+      value_05 = angles->v[1];
+      value_03 = angles->v[0];
+      value_02 = pos->v[2];
+      value_01 = pos->v[1];
+      value_00 = pos->v[0];
+      value = bg_contextMountTypeNames_BB[type];
+      bVar3 = DLog_IsActive();
+      if (((bVar3) && (bVar3 = DLog_CreateContext(&local_1218,0,local_10b8,0x1000), bVar3)) &&
+         (bVar3 = DLog_IsActive(), bVar3)) {
+        bVar3 = DLog_BeginEvent(&local_1218,"mount");
         local_1218.autoEndEvent = true;
-        if (((((bVar4) && (bVar4 = DLog_Int32(&local_1218,"start_gametime",param_2), bVar4)) &&
-             ((bVar4 = DLog_Int32(&local_1218,"end_gametime",param_3), bVar4 &&
-              ((bVar4 = DLog_String(&local_1218,"type",pcVar1,false), bVar4 &&
-               (bVar4 = DLog_Float32(&local_1218,"x",fVar5), bVar4)))))) &&
-            (bVar4 = DLog_Float32(&local_1218,"y",fVar6), bVar4)) &&
-           ((((bVar4 = DLog_Float32(&local_1218,"z",fVar7), bVar4 &&
-              (bVar4 = DLog_Float32(&local_1218,"pitch",fVar8), bVar4)) &&
-             (bVar4 = DLog_Float32(&local_1218,"yaw",fVar10), bVar4)) &&
-            ((bVar4 = DLog_Float32(&local_1218,"roll",fVar9), bVar4 &&
-             (bVar4 = DLog_Int32(&local_1218,"clientindex",param_1), bVar4)))))) {
+        if (((((bVar3) && (bVar3 = DLog_Int32(&local_1218,"start_gametime",startTime), bVar3)) &&
+             ((bVar3 = DLog_Int32(&local_1218,"end_gametime",endTime), bVar3 &&
+              ((bVar3 = DLog_String(&local_1218,"type",value,false), bVar3 &&
+               (bVar3 = DLog_Float32(&local_1218,"x",value_00), bVar3)))))) &&
+            (bVar3 = DLog_Float32(&local_1218,"y",value_01), bVar3)) &&
+           ((((bVar3 = DLog_Float32(&local_1218,"z",value_02), bVar3 &&
+              (bVar3 = DLog_Float32(&local_1218,"pitch",value_03), bVar3)) &&
+             (bVar3 = DLog_Float32(&local_1218,"yaw",value_05), bVar3)) &&
+            ((bVar3 = DLog_Float32(&local_1218,"roll",value_04), bVar3 &&
+             (bVar3 = DLog_Int32(&local_1218,"clientindex",clientIndex), bVar3)))))) {
           DLog_RecordContext(&local_1218);
         }
       }
@@ -5019,20 +5009,19 @@ BG_ContextMount_BBPrintCancel
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_IsPlayerLinkedToAnything(playerState_s *param_1)
+bool __cdecl BG_IsPlayerLinkedToAnything(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa6f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (((param_1->pm_type != 1) && (param_1->pm_type != 8)) &&
-     (((param_1->linkFlags).m_flags[0] >> 2 & 1) == 0)) {
+  if (((ps->pm_type != 1) && (ps->pm_type != 8)) && (((ps->linkFlags).m_flags[0] >> 2 & 1) == 0)) {
     bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&param_1->otherFlags,ACTIVE,1);
+            TestFlagInternal(&ps->otherFlags,ACTIVE,1);
     if (!bVar1) {
       return false;
     }

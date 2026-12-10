@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl opt_meth_setoption(lua_State *param_1,t_opt *param_2,ulong64 *param_3)
+int __cdecl opt_meth_setoption(lua_State *L,t_opt *opt,ulong64 *ps)
 
 {
   t_opt *ptVar1;
@@ -20,8 +20,8 @@ int __cdecl opt_meth_setoption(lua_State *param_1,t_opt *param_2,ulong64 *param_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
-  pcVar6 = luaL_checklstring(param_1,2,(ulong64 *)0x0);
-  pcVar4 = param_2->name;
+  pcVar6 = luaL_checklstring(L,2,(ulong64 *)0x0);
+  pcVar4 = opt->name;
   while (pcVar4 != (char *)0x0) {
     pcVar7 = pcVar6;
     do {
@@ -31,17 +31,17 @@ int __cdecl opt_meth_setoption(lua_State *param_1,t_opt *param_2,ulong64 *param_
       pcVar7 = pcVar7 + 1;
     } while (cVar3 != '\0');
     if (cVar2 == cVar3) break;
-    ptVar1 = param_2 + 1;
-    param_2 = param_2 + 1;
+    ptVar1 = opt + 1;
+    opt = opt + 1;
     pcVar4 = ptVar1->name;
   }
-  if (param_2->func != (_func___cdecl_int_lua_State_ptr_ulong64_ptr *)0x0) {
-    iVar5 = (*param_2->func)(param_1,param_3);
+  if (opt->func != (_func___cdecl_int_lua_State_ptr_ulong64_ptr *)0x0) {
+    iVar5 = (*opt->func)(L,ps);
     return iVar5;
   }
   sprintf(local_58,"unsupported option `%.35s\'");
                     /* WARNING: Subroutine does not return */
-  luaL_argerror(param_1,2,local_58);
+  luaL_argerror(L,2,local_58);
 }
 
 
@@ -50,7 +50,7 @@ int __cdecl opt_meth_setoption(lua_State *param_1,t_opt *param_2,ulong64 *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl opt_meth_getoption(lua_State *param_1,t_opt *param_2,ulong64 *param_3)
+int __cdecl opt_meth_getoption(lua_State *L,t_opt *opt,ulong64 *ps)
 
 {
   t_opt *ptVar1;
@@ -65,8 +65,8 @@ int __cdecl opt_meth_getoption(lua_State *param_1,t_opt *param_2,ulong64 *param_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
-  pcVar6 = luaL_checklstring(param_1,2,(ulong64 *)0x0);
-  pcVar4 = param_2->name;
+  pcVar6 = luaL_checklstring(L,2,(ulong64 *)0x0);
+  pcVar4 = opt->name;
   while (pcVar4 != (char *)0x0) {
     pcVar7 = pcVar6;
     do {
@@ -76,35 +76,35 @@ int __cdecl opt_meth_getoption(lua_State *param_1,t_opt *param_2,ulong64 *param_
       pcVar7 = pcVar7 + 1;
     } while (cVar3 != '\0');
     if (cVar2 == cVar3) break;
-    ptVar1 = param_2 + 1;
-    param_2 = param_2 + 1;
+    ptVar1 = opt + 1;
+    opt = opt + 1;
     pcVar4 = ptVar1->name;
   }
-  if (param_2->func != (_func___cdecl_int_lua_State_ptr_ulong64_ptr *)0x0) {
-    iVar5 = (*param_2->func)(param_1,param_3);
+  if (opt->func != (_func___cdecl_int_lua_State_ptr_ulong64_ptr *)0x0) {
+    iVar5 = (*opt->func)(L,ps);
     return iVar5;
   }
   sprintf(local_58,"unsupported option `%.35s\'");
                     /* WARNING: Subroutine does not return */
-  luaL_argerror(param_1,2,local_58);
+  luaL_argerror(L,2,local_58);
 }
 
 
 // 1438ABE10  opt_set_reuseaddr  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:65)
 
-int __cdecl opt_set_reuseaddr(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_reuseaddr(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setboolean(param_1,param_2,0xffff,4);
+  iVar1 = opt_setboolean(L,ps,0xffff,4);
   return iVar1;
 }
 
 
 // 1438AB330  opt_get_reuseaddr  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:70)
 
-int __cdecl opt_get_reuseaddr(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_reuseaddr(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
@@ -113,32 +113,32 @@ int __cdecl opt_get_reuseaddr(lua_State *param_1,ulong64 *param_2)
   
   local_res18[0] = 0;
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0xffff,4,local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,0xffff,4,local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_pushboolean(param_1,local_res18[0]);
+  lua_pushboolean(L,local_res18[0]);
   return 1;
 }
 
 
 // 1438ABE30  opt_set_reuseport  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:76)
 
-int __cdecl opt_set_reuseport(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_reuseport(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setboolean(param_1,param_2,0xffff,4);
+  iVar1 = opt_setboolean(L,ps,0xffff,4);
   return iVar1;
 }
 
 
 // 1438AB3D0  opt_get_reuseport  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:81)
 
-int __cdecl opt_get_reuseport(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_reuseport(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
@@ -147,32 +147,32 @@ int __cdecl opt_get_reuseport(lua_State *param_1,ulong64 *param_2)
   
   local_res18[0] = 0;
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0xffff,4,local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,0xffff,4,local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_pushboolean(param_1,local_res18[0]);
+  lua_pushboolean(L,local_res18[0]);
   return 1;
 }
 
 
 // 1438ABE50  opt_set_tcp_nodelay  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:87)
 
-int __cdecl opt_set_tcp_nodelay(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_tcp_nodelay(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setboolean(param_1,param_2,6,1);
+  iVar1 = opt_setboolean(L,ps,6,1);
   return iVar1;
 }
 
 
 // 1438AB470  opt_get_tcp_nodelay  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:92)
 
-int __cdecl opt_get_tcp_nodelay(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_tcp_nodelay(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
@@ -181,32 +181,32 @@ int __cdecl opt_get_tcp_nodelay(lua_State *param_1,ulong64 *param_2)
   
   local_res18[0] = 0;
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,6,1,local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,6,1,local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_pushboolean(param_1,local_res18[0]);
+  lua_pushboolean(L,local_res18[0]);
   return 1;
 }
 
 
 // 1438ABC40  opt_set_keepalive  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:97)
 
-int __cdecl opt_set_keepalive(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_keepalive(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setboolean(param_1,param_2,0xffff,8);
+  iVar1 = opt_setboolean(L,ps,0xffff,8);
   return iVar1;
 }
 
 
 // 1438AB1A0  opt_get_keepalive  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:102)
 
-int __cdecl opt_get_keepalive(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_keepalive(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
@@ -215,32 +215,32 @@ int __cdecl opt_get_keepalive(lua_State *param_1,ulong64 *param_2)
   
   local_res18[0] = 0;
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0xffff,8,local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,0xffff,8,local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_pushboolean(param_1,local_res18[0]);
+  lua_pushboolean(L,local_res18[0]);
   return 1;
 }
 
 
 // 1438AB9D0  opt_set_dontroute  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:108)
 
-int __cdecl opt_set_dontroute(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_dontroute(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setboolean(param_1,param_2,0xffff,0x10);
+  iVar1 = opt_setboolean(L,ps,0xffff,0x10);
   return iVar1;
 }
 
 
 // 1438AAD90  opt_get_dontroute  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:113)
 
-int __cdecl opt_get_dontroute(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_dontroute(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
@@ -249,32 +249,32 @@ int __cdecl opt_get_dontroute(lua_State *param_1,ulong64 *param_2)
   
   local_res18[0] = 0;
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0xffff,0x10,local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,0xffff,0x10,local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_pushboolean(param_1,local_res18[0]);
+  lua_pushboolean(L,local_res18[0]);
   return 1;
 }
 
 
 // 1438AB9B0  opt_set_broadcast  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:129)
 
-int __cdecl opt_set_broadcast(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_broadcast(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setboolean(param_1,param_2,0xffff,0x20);
+  iVar1 = opt_setboolean(L,ps,0xffff,0x20);
   return iVar1;
 }
 
 
 // 1438AACF0  opt_get_broadcast  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:134)
 
-int __cdecl opt_get_broadcast(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_broadcast(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
@@ -283,80 +283,80 @@ int __cdecl opt_get_broadcast(lua_State *param_1,ulong64 *param_2)
   
   local_res18[0] = 0;
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0xffff,0x20,local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,0xffff,0x20,local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_pushboolean(param_1,local_res18[0]);
+  lua_pushboolean(L,local_res18[0]);
   return 1;
 }
 
 
 // 1438ABA70  opt_set_ip6_unicast_hops  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:140)
 
-int __cdecl opt_set_ip6_unicast_hops(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip6_unicast_hops(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setint(param_1,param_2,0x29,4);
+  iVar1 = opt_setint(L,ps,0x29,4);
   return iVar1;
 }
 
 
 // 1438AAFA0  opt_get_ip6_unicast_hops  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:145)
 
-int __cdecl opt_get_ip6_unicast_hops(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_ip6_unicast_hops(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_getint(param_1,param_2,0x29,4);
+  iVar1 = opt_getint(L,ps,0x29,4);
   return iVar1;
 }
 
 
 // 1438ABA30  opt_set_ip6_multicast_hops  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:150)
 
-int __cdecl opt_set_ip6_multicast_hops(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip6_multicast_hops(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setint(param_1,param_2,0x29,10);
+  iVar1 = opt_setint(L,ps,0x29,10);
   return iVar1;
 }
 
 
 // 1438AAEE0  opt_get_ip6_multicast_hops  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:155)
 
-int __cdecl opt_get_ip6_multicast_hops(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_ip6_multicast_hops(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_getint(param_1,param_2,0x29,10);
+  iVar1 = opt_getint(L,ps,0x29,10);
   return iVar1;
 }
 
 
 // 1438ABC00  opt_set_ip_multicast_loop  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:181)
 
-int __cdecl opt_set_ip_multicast_loop(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip_multicast_loop(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setboolean(param_1,param_2,0,0xb);
+  iVar1 = opt_setboolean(L,ps,0,0xb);
   return iVar1;
 }
 
 
 // 1438AB100  opt_get_ip_multicast_loop  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:186)
 
-int __cdecl opt_get_ip_multicast_loop(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_ip_multicast_loop(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
@@ -365,32 +365,32 @@ int __cdecl opt_get_ip_multicast_loop(lua_State *param_1,ulong64 *param_2)
   
   local_res18[0] = 0;
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0,0xb,local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,0,0xb,local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_pushboolean(param_1,local_res18[0]);
+  lua_pushboolean(L,local_res18[0]);
   return 1;
 }
 
 
 // 1438ABA50  opt_set_ip6_multicast_loop  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:192)
 
-int __cdecl opt_set_ip6_multicast_loop(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip6_multicast_loop(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setboolean(param_1,param_2,0x29,0xb);
+  iVar1 = opt_setboolean(L,ps,0x29,0xb);
   return iVar1;
 }
 
 
 // 1438AAF00  opt_get_ip6_multicast_loop  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:197)
 
-int __cdecl opt_get_ip6_multicast_loop(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_ip6_multicast_loop(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
@@ -399,65 +399,65 @@ int __cdecl opt_get_ip6_multicast_loop(lua_State *param_1,ulong64 *param_2)
   
   local_res18[0] = 0;
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0x29,0xb,local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,0x29,0xb,local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_pushboolean(param_1,local_res18[0]);
+  lua_pushboolean(L,local_res18[0]);
   return 1;
 }
 
 
 // 1438ABC60  opt_set_linger  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:213)
 
-int __cdecl opt_set_linger(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_linger(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
-  char *pcVar2;
-  double dVar3;
+  char *tname;
+  double dVar2;
   undefined2 local_res18;
   undefined2 local_res1a;
   
-  iVar1 = lua_type(param_1,3);
+  iVar1 = lua_type(L,3);
   if (iVar1 != 5) {
-    pcVar2 = lua_typename(param_1,5);
-    auxiliar_typeerror(param_1,3,pcVar2);
+    tname = lua_typename(L,5);
+    auxiliar_typeerror(L,3,tname);
   }
-  lua_pushstring(param_1,"on");
-  lua_gettable(param_1,3);
-  iVar1 = lua_type(param_1,-1);
+  lua_pushstring(L,"on");
+  lua_gettable(L,3);
+  iVar1 = lua_type(L,-1);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_argerror(param_1,3,"boolean \'on\' field expected");
+    luaL_argerror(L,3,"boolean \'on\' field expected");
   }
-  iVar1 = lua_toboolean(param_1,-1);
+  iVar1 = lua_toboolean(L,-1);
   local_res18 = (undefined2)iVar1;
-  lua_pushstring(param_1,"timeout");
-  lua_gettable(param_1,3);
-  iVar1 = lua_isnumber(param_1,-1);
+  lua_pushstring(L,"timeout");
+  lua_gettable(L,3);
+  iVar1 = lua_isnumber(L,-1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_argerror(param_1,3,"number \'timeout\' field expected");
+    luaL_argerror(L,3,"number \'timeout\' field expected");
   }
-  dVar3 = lua_tonumber(param_1,-1);
-  local_res1a = (undefined2)(int)dVar3;
-  iVar1 = Ordinal_21(*param_2,0xffff,0x80,&local_res18,4);
+  dVar2 = lua_tonumber(L,-1);
+  local_res1a = (undefined2)(int)dVar2;
+  iVar1 = Ordinal_21(*ps,0xffff,0x80,&local_res18,4);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"setsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"setsockopt failed");
     return 2;
   }
-  lua_pushnumber(param_1,1.0);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
 
 // 1438AB240  opt_get_linger  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:230)
 
-int __cdecl opt_get_linger(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_linger(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
@@ -466,136 +466,136 @@ int __cdecl opt_get_linger(lua_State *param_1,ulong64 *param_2)
   undefined4 local_res20 [2];
   
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0xffff,0x80,&local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,0xffff,0x80,&local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_createtable(param_1,0,0);
-  lua_pushboolean(param_1,(uint)local_res18);
-  lua_setfield(param_1,-2,"on");
-  lua_pushinteger(param_1,(ulonglong)local_res1a);
-  lua_setfield(param_1,-2,"timeout");
+  lua_createtable(L,0,0);
+  lua_pushboolean(L,(uint)local_res18);
+  lua_setfield(L,-2,"on");
+  lua_pushinteger(L,(ulonglong)local_res1a);
+  lua_setfield(L,-2,"timeout");
   return 1;
 }
 
 
 // 1438ABC20  opt_set_ip_multicast_ttl  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:245)
 
-int __cdecl opt_set_ip_multicast_ttl(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip_multicast_ttl(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setint(param_1,param_2,0,10);
+  iVar1 = opt_setint(L,ps,0,10);
   return iVar1;
 }
 
 
 // 1438ABAF0  opt_set_ip_multicast_if  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:250)
 
-int __cdecl opt_set_ip_multicast_if(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip_multicast_if(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *cp;
   <unnamed_type_S_un> local_res18 [4];
   
-  pcVar2 = luaL_checklstring(param_1,3,(ulong64 *)0x0);
+  cp = luaL_checklstring(L,3,(ulong64 *)0x0);
   local_res18[0].S_addr = Ordinal_8(0);
-  if ((*pcVar2 != '*') || (pcVar2[1] != '\0')) {
-    iVar1 = inet_aton(pcVar2,(in_addr *)&local_res18[0].S_un_b);
+  if ((*cp != '*') || (cp[1] != '\0')) {
+    iVar1 = inet_aton(cp,(in_addr *)&local_res18[0].S_un_b);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_argerror(param_1,3,"ip expected");
+      luaL_argerror(L,3,"ip expected");
     }
   }
-  iVar1 = Ordinal_21(*param_2,0,9,local_res18,4);
+  iVar1 = Ordinal_21(*ps,0,9,local_res18,4);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"setsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"setsockopt failed");
     return 2;
   }
-  lua_pushnumber(param_1,1.0);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
 
 // 1438AB060  opt_get_ip_multicast_if  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:265)
 
-int __cdecl opt_get_ip_multicast_if(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_ip_multicast_if(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *str;
   undefined4 local_res18 [2];
   undefined4 local_res20 [2];
   
   local_res18[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0,9,local_res20,local_res18);
+  iVar1 = Ordinal_7(*ps,0,9,local_res20,local_res18);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  pcVar2 = (char *)Ordinal_12(local_res20[0]);
-  lua_pushstring(param_1,pcVar2);
+  str = (char *)Ordinal_12(local_res20[0]);
+  lua_pushstring(L,str);
   return 1;
 }
 
 
 // 1438ABAB0  opt_set_ip_add_membership  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:282)
 
-int __cdecl opt_set_ip_add_membership(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip_add_membership(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setmembership(param_1,param_2,0,0xc);
+  iVar1 = opt_setmembership(L,ps,0,0xc);
   return iVar1;
 }
 
 
 // 1438ABAD0  opt_set_ip_drop_membersip  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:287)
 
-int __cdecl opt_set_ip_drop_membersip(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip_drop_membersip(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setmembership(param_1,param_2,0,0xd);
+  iVar1 = opt_setmembership(L,ps,0,0xd);
   return iVar1;
 }
 
 
 // 1438AB9F0  opt_set_ip6_add_membership  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:293)
 
-int __cdecl opt_set_ip6_add_membership(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip6_add_membership(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_ip6_setmembership(param_1,param_2,0x29,0xc);
+  iVar1 = opt_ip6_setmembership(L,ps,0x29,0xc);
   return iVar1;
 }
 
 
 // 1438ABA10  opt_set_ip6_drop_membersip  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:298)
 
-int __cdecl opt_set_ip6_drop_membersip(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip6_drop_membersip(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_ip6_setmembership(param_1,param_2,0x29,0xd);
+  iVar1 = opt_ip6_setmembership(L,ps,0x29,0xd);
   return iVar1;
 }
 
 
 // 1438AAFC0  opt_get_ip6_v6only  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:303)
 
-int __cdecl opt_get_ip6_v6only(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_ip6_v6only(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
@@ -604,32 +604,32 @@ int __cdecl opt_get_ip6_v6only(lua_State *param_1,ulong64 *param_2)
   
   local_res18[0] = 0;
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0x29,0x1b,local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,0x29,0x1b,local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_pushboolean(param_1,local_res18[0]);
+  lua_pushboolean(L,local_res18[0]);
   return 1;
 }
 
 
 // 1438ABA90  opt_set_ip6_v6only  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:308)
 
-int __cdecl opt_set_ip6_v6only(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_set_ip6_v6only(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
   
-  iVar1 = opt_setboolean(param_1,param_2,0x29,0x1b);
+  iVar1 = opt_setboolean(L,ps,0x29,0x1b);
   return iVar1;
 }
 
 
 // 1438ABFF0  opt_setmembership  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:337)
 
-int __cdecl opt_setmembership(lua_State *param_1,ulong64 *param_2,int param_3,int param_4)
+int __cdecl opt_setmembership(lua_State *L,ulong64 *ps,int level,int name)
 
 {
   int iVar1;
@@ -637,49 +637,49 @@ int __cdecl opt_setmembership(lua_State *param_1,ulong64 *param_2,int param_3,in
   in_addr local_18;
   <unnamed_type_S_un> local_14 [3];
   
-  iVar1 = lua_type(param_1,3);
+  iVar1 = lua_type(L,3);
   if (iVar1 != 5) {
-    pcVar2 = lua_typename(param_1,5);
-    auxiliar_typeerror(param_1,3,pcVar2);
+    pcVar2 = lua_typename(L,5);
+    auxiliar_typeerror(L,3,pcVar2);
   }
-  lua_pushstring(param_1,"multiaddr");
-  lua_gettable(param_1,3);
-  iVar1 = lua_isstring(param_1,-1);
+  lua_pushstring(L,"multiaddr");
+  lua_gettable(L,3);
+  iVar1 = lua_isstring(L,-1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_argerror(param_1,3,"string \'multiaddr\' field expected");
+    luaL_argerror(L,3,"string \'multiaddr\' field expected");
   }
-  pcVar2 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
+  pcVar2 = lua_tolstring(L,-1,(ulong64 *)0x0);
   iVar1 = inet_aton(pcVar2,&local_18);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_argerror(param_1,3,"invalid \'multiaddr\' ip address");
+    luaL_argerror(L,3,"invalid \'multiaddr\' ip address");
   }
-  lua_pushstring(param_1,"interface");
-  lua_gettable(param_1,3);
-  iVar1 = lua_isstring(param_1,-1);
+  lua_pushstring(L,"interface");
+  lua_gettable(L,3);
+  iVar1 = lua_isstring(L,-1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_argerror(param_1,3,"string \'interface\' field expected");
+    luaL_argerror(L,3,"string \'interface\' field expected");
   }
   local_14[0].S_addr = Ordinal_8(0);
-  pcVar2 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
+  pcVar2 = lua_tolstring(L,-1,(ulong64 *)0x0);
   if ((*pcVar2 != '*') || (pcVar2[1] != '\0')) {
-    pcVar2 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
+    pcVar2 = lua_tolstring(L,-1,(ulong64 *)0x0);
     iVar1 = inet_aton(pcVar2,(in_addr *)&local_14[0].S_un_b);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_argerror(param_1,3,"invalid \'interface\' ip address");
+      luaL_argerror(L,3,"invalid \'interface\' ip address");
     }
   }
-  iVar1 = Ordinal_21(*param_2,param_3,param_4,&local_18,8);
+  iVar1 = Ordinal_21(*ps,level,name,&local_18,8);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"setsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"setsockopt failed");
     iVar1 = 2;
   }
   else {
-    lua_pushnumber(param_1,1.0);
+    lua_pushnumber(L,1.0);
     iVar1 = 1;
   }
   return iVar1;
@@ -691,7 +691,7 @@ int __cdecl opt_setmembership(lua_State *param_1,ulong64 *param_2,int param_3,in
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl opt_ip6_setmembership(lua_State *param_1,ulong64 *param_2,int param_3,int param_4)
+int __cdecl opt_ip6_setmembership(lua_State *L,ulong64 *ps,int level,int name)
 
 {
   int iVar1;
@@ -708,45 +708,45 @@ int __cdecl opt_ip6_setmembership(lua_State *param_1,ulong64 *param_2,int param_
   local_48 = 0;
   local_40 = 0;
   local_38 = 0;
-  iVar1 = lua_type(param_1,3);
+  iVar1 = lua_type(L,3);
   if (iVar1 != 5) {
-    pcVar2 = lua_typename(param_1,5);
-    auxiliar_typeerror(param_1,3,pcVar2);
+    pcVar2 = lua_typename(L,5);
+    auxiliar_typeerror(L,3,pcVar2);
   }
-  lua_pushstring(param_1,"multiaddr");
-  lua_gettable(param_1,3);
-  iVar1 = lua_isstring(param_1,-1);
+  lua_pushstring(L,"multiaddr");
+  lua_gettable(L,3);
+  iVar1 = lua_isstring(L,-1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_argerror(param_1,3,"string \'multiaddr\' field expected");
+    luaL_argerror(L,3,"string \'multiaddr\' field expected");
   }
-  pcVar2 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
+  pcVar2 = lua_tolstring(L,-1,(ulong64 *)0x0);
   iVar1 = inet_pton(0x17,pcVar2,&local_48);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_argerror(param_1,3,"invalid \'multiaddr\' ip address");
+    luaL_argerror(L,3,"invalid \'multiaddr\' ip address");
   }
-  lua_pushstring(param_1,"interface");
-  lua_gettable(param_1,3);
-  iVar1 = lua_type(param_1,-1);
+  lua_pushstring(L,"interface");
+  lua_gettable(L,3);
+  iVar1 = lua_type(L,-1);
   if (iVar1 != 0) {
-    iVar1 = lua_isnumber(param_1,-1);
+    iVar1 = lua_isnumber(L,-1);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_argerror(param_1,-1,"number \'interface\' field expected");
+      luaL_argerror(L,-1,"number \'interface\' field expected");
     }
-    dVar3 = lua_tonumber(param_1,-1);
+    dVar3 = lua_tonumber(L,-1);
     local_38 = (undefined4)(longlong)dVar3;
   }
   local_58 = 0x14;
-  iVar1 = Ordinal_21(*param_2,param_3,param_4,&local_48);
+  iVar1 = Ordinal_21(*ps,level,name,&local_48);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"setsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"setsockopt failed");
     iVar1 = 2;
   }
   else {
-    lua_pushnumber(param_1,1.0);
+    lua_pushnumber(L,1.0);
     iVar1 = 1;
   }
   return iVar1;
@@ -755,45 +755,45 @@ int __cdecl opt_ip6_setmembership(lua_State *param_1,ulong64 *param_2,int param_
 
 // 1438AAE30  opt_get_error  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:426)
 
-int __cdecl opt_get_error(lua_State *param_1,ulong64 *param_2)
+int __cdecl opt_get_error(lua_State *L,ulong64 *ps)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *str;
   int local_res18 [2];
   undefined4 local_res20 [2];
   
   local_res18[0] = 0;
   local_res20[0] = 4;
-  iVar1 = Ordinal_7(*param_2,0xffff,0x1007,local_res18,local_res20);
+  iVar1 = Ordinal_7(*ps,0xffff,0x1007,local_res18,local_res20);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  pcVar2 = socket_strerror(local_res18[0]);
-  lua_pushstring(param_1,pcVar2);
+  str = socket_strerror(local_res18[0]);
+  lua_pushstring(L,str);
   return 1;
 }
 
 
 // 1438ABE70  opt_setboolean  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:439)
 
-int __cdecl opt_setboolean(lua_State *param_1,ulong64 *param_2,int param_3,int param_4)
+int __cdecl opt_setboolean(lua_State *L,ulong64 *ps,int level,int name)
 
 {
   int iVar1;
   int local_18 [4];
   
-  local_18[0] = auxiliar_checkboolean(param_1,3);
-  iVar1 = Ordinal_21(*param_2,param_3,param_4,local_18,4);
+  local_18[0] = auxiliar_checkboolean(L,3);
+  iVar1 = Ordinal_21(*ps,level,name,local_18,4);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"setsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"setsockopt failed");
     iVar1 = 2;
   }
   else {
-    lua_pushnumber(param_1,1.0);
+    lua_pushnumber(L,1.0);
     iVar1 = 1;
   }
   return iVar1;
@@ -804,7 +804,7 @@ int __cdecl opt_setboolean(lua_State *param_1,ulong64 *param_2,int param_3,int p
 
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl opt_getint(lua_State *param_1,ulong64 *param_2,int param_3,int param_4)
+int __cdecl opt_getint(lua_State *L,ulong64 *ps,int level,int name)
 
 {
   int iVar1;
@@ -812,36 +812,36 @@ int __cdecl opt_getint(lua_State *param_1,ulong64 *param_2,int param_3,int param
   
   local_18[0] = 0;
   local_18[1] = 4;
-  iVar1 = Ordinal_7(*param_2,param_3,param_4,local_18,local_18 + 1);
+  iVar1 = Ordinal_7(*ps,level,name,local_18,local_18 + 1);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"getsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"getsockopt failed");
     return 2;
   }
-  lua_pushnumber(param_1,(double)local_18[0]);
+  lua_pushnumber(L,(double)local_18[0]);
   return 1;
 }
 
 
 // 1438ABF30  opt_setint  (<external>/workspace/iw8/code_source/external/luasocket/src/options.c:458)
 
-int __cdecl opt_setint(lua_State *param_1,ulong64 *param_2,int param_3,int param_4)
+int __cdecl opt_setint(lua_State *L,ulong64 *ps,int level,int name)
 
 {
   int iVar1;
   double dVar2;
   int local_18 [4];
   
-  dVar2 = lua_tonumber(param_1,3);
+  dVar2 = lua_tonumber(L,3);
   local_18[0] = (int)dVar2;
-  iVar1 = Ordinal_21(*param_2,param_3,param_4,local_18,4);
+  iVar1 = Ordinal_21(*ps,level,name,local_18,4);
   if (iVar1 < 0) {
-    lua_pushnil(param_1);
-    lua_pushstring(param_1,"setsockopt failed");
+    lua_pushnil(L);
+    lua_pushstring(L,"setsockopt failed");
     iVar1 = 2;
   }
   else {
-    lua_pushnumber(param_1,1.0);
+    lua_pushnumber(L,1.0);
     iVar1 = 1;
   }
   return iVar1;

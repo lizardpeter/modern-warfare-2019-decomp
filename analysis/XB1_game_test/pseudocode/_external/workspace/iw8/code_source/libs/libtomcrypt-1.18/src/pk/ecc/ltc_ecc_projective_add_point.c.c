@@ -8,8 +8,7 @@
 // global ltc_mp 156674668 HighGlobal _func___cdecl_ulong_void_ptr_int * (8)
 
 int __cdecl
-ltc_ecc_projective_add_point
-          (ecc_point *param_1,ecc_point *param_2,ecc_point *param_3,void *param_4,void *param_5)
+ltc_ecc_projective_add_point(ecc_point *P,ecc_point *Q,ecc_point *R,void *modulus,void *mp)
 
 {
   int iVar1;
@@ -22,102 +21,91 @@ ltc_ecc_projective_add_point
   
   iVar1 = ltc_init_multi(&local_48);
   if (iVar1 == 0) {
-    iVar1 = (*ltc_mp.sub)(param_4,param_2->y,local_48);
+    iVar1 = (*ltc_mp.sub)(modulus,Q->y,local_48);
     if (iVar1 == 0) {
-      iVar1 = (*ltc_mp.compare)(param_1->x,param_2->x);
-      if ((((iVar1 == 0) && (param_2->z != (void *)0x0)) &&
-          (iVar1 = (*ltc_mp.compare)(param_1->z,param_2->z), iVar1 == 0)) &&
-         ((iVar1 = (*ltc_mp.compare)(param_1->y,param_2->y), iVar1 == 0 ||
-          (iVar1 = (*ltc_mp.compare)(param_1->y,local_48), iVar1 == 0)))) {
+      iVar1 = (*ltc_mp.compare)(P->x,Q->x);
+      if ((((iVar1 == 0) && (Q->z != (void *)0x0)) &&
+          (iVar1 = (*ltc_mp.compare)(P->z,Q->z), iVar1 == 0)) &&
+         ((iVar1 = (*ltc_mp.compare)(P->y,Q->y), iVar1 == 0 ||
+          (iVar1 = (*ltc_mp.compare)(P->y,local_48), iVar1 == 0)))) {
         ltc_deinit_multi(local_48);
-        iVar1 = ltc_ecc_projective_dbl_point(param_1,param_3,param_4,param_5);
+        iVar1 = ltc_ecc_projective_dbl_point(P,R,modulus,mp);
         return iVar1;
       }
-      iVar1 = (*ltc_mp.copy)(param_1->x,local_40);
-      if (((((iVar1 == 0) && (iVar1 = (*ltc_mp.copy)(param_1->y,local_30), iVar1 == 0)) &&
-           (iVar1 = (*ltc_mp.copy)(param_1->z,local_28), iVar1 == 0)) &&
-          ((param_2->z == (void *)0x0 ||
-           ((((iVar1 = (*ltc_mp.sqr)(param_2->z,local_48), iVar1 == 0 &&
-              (iVar1 = (*ltc_mp.montgomery_reduce)(local_48,param_4,param_5), iVar1 == 0)) &&
+      iVar1 = (*ltc_mp.copy)(P->x,local_40);
+      if (((((iVar1 == 0) && (iVar1 = (*ltc_mp.copy)(P->y,local_30), iVar1 == 0)) &&
+           (iVar1 = (*ltc_mp.copy)(P->z,local_28), iVar1 == 0)) &&
+          ((Q->z == (void *)0x0 ||
+           ((((iVar1 = (*ltc_mp.sqr)(Q->z,local_48), iVar1 == 0 &&
+              (iVar1 = (*ltc_mp.montgomery_reduce)(local_48,modulus,mp), iVar1 == 0)) &&
              (iVar1 = (*ltc_mp.mul)(local_48,local_40,local_40), iVar1 == 0)) &&
-            (((iVar1 = (*ltc_mp.montgomery_reduce)(local_40,param_4,param_5), iVar1 == 0 &&
-              (iVar1 = (*ltc_mp.mul)(param_2->z,local_48,local_48), iVar1 == 0)) &&
-             ((iVar1 = (*ltc_mp.montgomery_reduce)(local_48,param_4,param_5), iVar1 == 0 &&
+            (((iVar1 = (*ltc_mp.montgomery_reduce)(local_40,modulus,mp), iVar1 == 0 &&
+              (iVar1 = (*ltc_mp.mul)(Q->z,local_48,local_48), iVar1 == 0)) &&
+             ((iVar1 = (*ltc_mp.montgomery_reduce)(local_48,modulus,mp), iVar1 == 0 &&
               ((iVar1 = (*ltc_mp.mul)(local_48,local_30,local_30), iVar1 == 0 &&
-               (iVar1 = (*ltc_mp.montgomery_reduce)(local_30,param_4,param_5), iVar1 == 0)))))))))))
-          ) && ((((((iVar1 = (*ltc_mp.sqr)(local_28,local_48), iVar1 == 0 &&
-                    (((((iVar1 = (*ltc_mp.montgomery_reduce)(local_48,param_4,param_5), iVar1 == 0
-                        && (iVar1 = (*ltc_mp.mul)(param_2->x,local_48,local_38), iVar1 == 0)) &&
-                       (iVar1 = (*ltc_mp.montgomery_reduce)(local_38,param_4,param_5), iVar1 == 0))
-                      && ((iVar1 = (*ltc_mp.mul)(local_28,local_48,local_48), iVar1 == 0 &&
-                          (iVar1 = (*ltc_mp.montgomery_reduce)(local_48,param_4,param_5), iVar1 == 0
-                          )))) && (iVar1 = (*ltc_mp.mul)(param_2->y,local_48,local_48), iVar1 == 0))
-                    )) && ((iVar1 = (*ltc_mp.montgomery_reduce)(local_48,param_4,param_5),
-                           iVar1 == 0 &&
-                           (iVar1 = (*ltc_mp.sub)(local_30,local_48,local_30), iVar1 == 0)))) &&
-                  ((((iVar1 = (*ltc_mp.compare_d)(local_30,0), iVar1 != -1 ||
-                     (iVar1 = (*ltc_mp.add)(local_30,param_4,local_30), iVar1 == 0)) &&
-                    (iVar1 = (*ltc_mp.add)(local_48,local_48,local_48), iVar1 == 0)) &&
-                   (((((((iVar1 = (*ltc_mp.compare)(local_48,param_4), iVar1 == -1 ||
-                         (iVar1 = (*ltc_mp.sub)(local_48,param_4,local_48), iVar1 == 0)) &&
-                        (iVar1 = (*ltc_mp.add)(local_48,local_30,local_48), iVar1 == 0)) &&
-                       (((iVar1 = (*ltc_mp.compare)(local_48,param_4), iVar1 == -1 ||
-                         (iVar1 = (*ltc_mp.sub)(local_48,param_4,local_48), iVar1 == 0)) &&
-                        ((iVar1 = (*ltc_mp.sub)(local_40,local_38,local_40), iVar1 == 0 &&
-                         ((iVar1 = (*ltc_mp.compare_d)(local_40,0), iVar1 != -1 ||
-                          (iVar1 = (*ltc_mp.add)(local_40,param_4,local_40), iVar1 == 0)))))))) &&
-                      (iVar1 = (*ltc_mp.add)(local_38,local_38,local_38), iVar1 == 0)) &&
-                     (((iVar1 = (*ltc_mp.compare)(local_38,param_4), iVar1 == -1 ||
-                       (iVar1 = (*ltc_mp.sub)(local_38,param_4,local_38), iVar1 == 0)) &&
-                      (iVar1 = (*ltc_mp.add)(local_38,local_40,local_38), iVar1 == 0)))) &&
-                    ((((iVar1 = (*ltc_mp.compare)(local_38,param_4), iVar1 == -1 ||
-                       (iVar1 = (*ltc_mp.sub)(local_38,param_4,local_38), iVar1 == 0)) &&
-                      ((param_2->z == (void *)0x0 ||
-                       ((iVar1 = (*ltc_mp.mul)(local_28,param_2->z,local_28), iVar1 == 0 &&
-                        (iVar1 = (*ltc_mp.montgomery_reduce)(local_28,param_4,param_5), iVar1 == 0))
-                       )))) && ((iVar1 = (*ltc_mp.mul)(local_28,local_40,local_28), iVar1 == 0 &&
-                                (((((((iVar1 = (*ltc_mp.montgomery_reduce)(local_28,param_4,param_5)
-                                      , iVar1 == 0 &&
-                                      (iVar1 = (*ltc_mp.mul)(local_48,local_40,local_48), iVar1 == 0
-                                      )) && (iVar1 = (*ltc_mp.montgomery_reduce)
-                                                               (local_48,param_4,param_5),
-                                            iVar1 == 0)) &&
-                                    ((iVar1 = (*ltc_mp.sqr)(local_40,local_40), iVar1 == 0 &&
-                                     (iVar1 = (*ltc_mp.montgomery_reduce)(local_40,param_4,param_5),
-                                     iVar1 == 0)))) &&
-                                   ((iVar1 = (*ltc_mp.mul)(local_38,local_40,local_38), iVar1 == 0
-                                    && ((iVar1 = (*ltc_mp.montgomery_reduce)
-                                                           (local_38,param_4,param_5), iVar1 == 0 &&
-                                        (iVar1 = (*ltc_mp.mul)(local_48,local_40,local_48),
-                                        iVar1 == 0)))))) &&
-                                  (iVar1 = (*ltc_mp.montgomery_reduce)(local_48,param_4,param_5),
-                                  iVar1 == 0)) &&
-                                 ((((iVar1 = (*ltc_mp.sqr)(local_30,local_40), iVar1 == 0 &&
-                                    (iVar1 = (*ltc_mp.montgomery_reduce)(local_40,param_4,param_5),
-                                    iVar1 == 0)) &&
-                                   (iVar1 = (*ltc_mp.sub)(local_40,local_38,local_40), iVar1 == 0))
-                                  && (((iVar1 = (*ltc_mp.compare_d)(local_40,0), iVar1 != -1 ||
-                                       (iVar1 = (*ltc_mp.add)(local_40,param_4,local_40), iVar1 == 0
-                                       )) && ((iVar1 = (*ltc_mp.sub)(local_38,local_40,local_38),
-                                              iVar1 == 0 &&
-                                              ((iVar1 = (*ltc_mp.compare_d)(local_38,0), iVar1 != -1
-                                               || (iVar1 = (*ltc_mp.add)(local_38,param_4,local_38),
-                                                  iVar1 == 0)))))))))))))))))))) &&
-                 ((iVar1 = (*ltc_mp.sub)(local_38,local_40,local_38), iVar1 == 0 &&
-                  ((((iVar1 = (*ltc_mp.compare_d)(local_38,0), iVar1 != -1 ||
-                     (iVar1 = (*ltc_mp.add)(local_38,param_4,local_38), iVar1 == 0)) &&
-                    (iVar1 = (*ltc_mp.mul)(local_38,local_30,local_38), iVar1 == 0)) &&
-                   ((iVar1 = (*ltc_mp.montgomery_reduce)(local_38,param_4,param_5), iVar1 == 0 &&
-                    (iVar1 = (*ltc_mp.sub)(local_38,local_48,local_30), iVar1 == 0)))))))) &&
-                (((iVar1 = (*ltc_mp.compare_d)(local_30,0), iVar1 != -1 ||
-                  (iVar1 = (*ltc_mp.add)(local_30,param_4,local_30), iVar1 == 0)) &&
-                 ((((iVar1 = (*ltc_mp.get_digit_count)(local_30), iVar1 < 1 ||
-                    (uVar2 = (*ltc_mp.get_digit)(local_30,0), (uVar2 & 1) == 0)) ||
-                   (iVar1 = (*ltc_mp.add)(local_30,param_4,local_30), iVar1 == 0)) &&
-                  (((iVar1 = (*ltc_mp.div_2)(local_30,local_30), iVar1 == 0 &&
-                    (iVar1 = (*ltc_mp.copy)(local_40,param_3->x), iVar1 == 0)) &&
-                   (iVar1 = (*ltc_mp.copy)(local_30,param_3->y), iVar1 == 0)))))))))) {
-        iVar1 = (*ltc_mp.copy)(local_28,param_3->z);
+               (iVar1 = (*ltc_mp.montgomery_reduce)(local_30,modulus,mp), iVar1 == 0)))))))))))) &&
+         ((((((iVar1 = (*ltc_mp.sqr)(local_28,local_48), iVar1 == 0 &&
+              (((((iVar1 = (*ltc_mp.montgomery_reduce)(local_48,modulus,mp), iVar1 == 0 &&
+                  (iVar1 = (*ltc_mp.mul)(Q->x,local_48,local_38), iVar1 == 0)) &&
+                 (iVar1 = (*ltc_mp.montgomery_reduce)(local_38,modulus,mp), iVar1 == 0)) &&
+                ((iVar1 = (*ltc_mp.mul)(local_28,local_48,local_48), iVar1 == 0 &&
+                 (iVar1 = (*ltc_mp.montgomery_reduce)(local_48,modulus,mp), iVar1 == 0)))) &&
+               (iVar1 = (*ltc_mp.mul)(Q->y,local_48,local_48), iVar1 == 0)))) &&
+             ((iVar1 = (*ltc_mp.montgomery_reduce)(local_48,modulus,mp), iVar1 == 0 &&
+              (iVar1 = (*ltc_mp.sub)(local_30,local_48,local_30), iVar1 == 0)))) &&
+            ((((iVar1 = (*ltc_mp.compare_d)(local_30,0), iVar1 != -1 ||
+               (iVar1 = (*ltc_mp.add)(local_30,modulus,local_30), iVar1 == 0)) &&
+              (iVar1 = (*ltc_mp.add)(local_48,local_48,local_48), iVar1 == 0)) &&
+             (((((((iVar1 = (*ltc_mp.compare)(local_48,modulus), iVar1 == -1 ||
+                   (iVar1 = (*ltc_mp.sub)(local_48,modulus,local_48), iVar1 == 0)) &&
+                  (iVar1 = (*ltc_mp.add)(local_48,local_30,local_48), iVar1 == 0)) &&
+                 (((iVar1 = (*ltc_mp.compare)(local_48,modulus), iVar1 == -1 ||
+                   (iVar1 = (*ltc_mp.sub)(local_48,modulus,local_48), iVar1 == 0)) &&
+                  ((iVar1 = (*ltc_mp.sub)(local_40,local_38,local_40), iVar1 == 0 &&
+                   ((iVar1 = (*ltc_mp.compare_d)(local_40,0), iVar1 != -1 ||
+                    (iVar1 = (*ltc_mp.add)(local_40,modulus,local_40), iVar1 == 0)))))))) &&
+                (iVar1 = (*ltc_mp.add)(local_38,local_38,local_38), iVar1 == 0)) &&
+               (((iVar1 = (*ltc_mp.compare)(local_38,modulus), iVar1 == -1 ||
+                 (iVar1 = (*ltc_mp.sub)(local_38,modulus,local_38), iVar1 == 0)) &&
+                (iVar1 = (*ltc_mp.add)(local_38,local_40,local_38), iVar1 == 0)))) &&
+              ((((iVar1 = (*ltc_mp.compare)(local_38,modulus), iVar1 == -1 ||
+                 (iVar1 = (*ltc_mp.sub)(local_38,modulus,local_38), iVar1 == 0)) &&
+                ((Q->z == (void *)0x0 ||
+                 ((iVar1 = (*ltc_mp.mul)(local_28,Q->z,local_28), iVar1 == 0 &&
+                  (iVar1 = (*ltc_mp.montgomery_reduce)(local_28,modulus,mp), iVar1 == 0)))))) &&
+               ((iVar1 = (*ltc_mp.mul)(local_28,local_40,local_28), iVar1 == 0 &&
+                (((((((iVar1 = (*ltc_mp.montgomery_reduce)(local_28,modulus,mp), iVar1 == 0 &&
+                      (iVar1 = (*ltc_mp.mul)(local_48,local_40,local_48), iVar1 == 0)) &&
+                     (iVar1 = (*ltc_mp.montgomery_reduce)(local_48,modulus,mp), iVar1 == 0)) &&
+                    ((iVar1 = (*ltc_mp.sqr)(local_40,local_40), iVar1 == 0 &&
+                     (iVar1 = (*ltc_mp.montgomery_reduce)(local_40,modulus,mp), iVar1 == 0)))) &&
+                   ((iVar1 = (*ltc_mp.mul)(local_38,local_40,local_38), iVar1 == 0 &&
+                    ((iVar1 = (*ltc_mp.montgomery_reduce)(local_38,modulus,mp), iVar1 == 0 &&
+                     (iVar1 = (*ltc_mp.mul)(local_48,local_40,local_48), iVar1 == 0)))))) &&
+                  (iVar1 = (*ltc_mp.montgomery_reduce)(local_48,modulus,mp), iVar1 == 0)) &&
+                 ((((iVar1 = (*ltc_mp.sqr)(local_30,local_40), iVar1 == 0 &&
+                    (iVar1 = (*ltc_mp.montgomery_reduce)(local_40,modulus,mp), iVar1 == 0)) &&
+                   (iVar1 = (*ltc_mp.sub)(local_40,local_38,local_40), iVar1 == 0)) &&
+                  (((iVar1 = (*ltc_mp.compare_d)(local_40,0), iVar1 != -1 ||
+                    (iVar1 = (*ltc_mp.add)(local_40,modulus,local_40), iVar1 == 0)) &&
+                   ((iVar1 = (*ltc_mp.sub)(local_38,local_40,local_38), iVar1 == 0 &&
+                    ((iVar1 = (*ltc_mp.compare_d)(local_38,0), iVar1 != -1 ||
+                     (iVar1 = (*ltc_mp.add)(local_38,modulus,local_38), iVar1 == 0))))))))))))))))))
+            )) && ((iVar1 = (*ltc_mp.sub)(local_38,local_40,local_38), iVar1 == 0 &&
+                   ((((iVar1 = (*ltc_mp.compare_d)(local_38,0), iVar1 != -1 ||
+                      (iVar1 = (*ltc_mp.add)(local_38,modulus,local_38), iVar1 == 0)) &&
+                     (iVar1 = (*ltc_mp.mul)(local_38,local_30,local_38), iVar1 == 0)) &&
+                    ((iVar1 = (*ltc_mp.montgomery_reduce)(local_38,modulus,mp), iVar1 == 0 &&
+                     (iVar1 = (*ltc_mp.sub)(local_38,local_48,local_30), iVar1 == 0)))))))) &&
+          (((iVar1 = (*ltc_mp.compare_d)(local_30,0), iVar1 != -1 ||
+            (iVar1 = (*ltc_mp.add)(local_30,modulus,local_30), iVar1 == 0)) &&
+           ((((iVar1 = (*ltc_mp.get_digit_count)(local_30), iVar1 < 1 ||
+              (uVar2 = (*ltc_mp.get_digit)(local_30,0), (uVar2 & 1) == 0)) ||
+             (iVar1 = (*ltc_mp.add)(local_30,modulus,local_30), iVar1 == 0)) &&
+            (((iVar1 = (*ltc_mp.div_2)(local_30,local_30), iVar1 == 0 &&
+              (iVar1 = (*ltc_mp.copy)(local_40,R->x), iVar1 == 0)) &&
+             (iVar1 = (*ltc_mp.copy)(local_30,R->y), iVar1 == 0)))))))))) {
+        iVar1 = (*ltc_mp.copy)(local_28,R->z);
       }
     }
     ltc_deinit_multi(local_48);

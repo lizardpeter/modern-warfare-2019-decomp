@@ -24,8 +24,8 @@ void __thiscall hkFreeList::~hkFreeList(hkFreeList *this)
 
 hkFreeListAllocator * __thiscall
 hkFreeListAllocator::hkFreeListAllocator
-          (hkFreeListAllocator *this,hkMemoryAllocator *param_1,ExtendedInterface *param_2,
-          Cinfo *param_3)
+          (hkFreeListAllocator *this,hkMemoryAllocator *server,ExtendedInterface *allocatorExtended,
+          Cinfo *info)
 
 {
   longlong lVar1;
@@ -34,8 +34,8 @@ hkFreeListAllocator::hkFreeListAllocator
   this->_padding_ = (longlong)vftable_for_hkMemoryAllocator_;
   this->_padding_ = (longlong)vftable_for_hkMemoryAllocator__ExtendedInterface_;
   hkCriticalSection::hkCriticalSection(&this->m_criticalSection,4000);
-  this->m_allocator = param_1;
-  this->m_allocatorExtended = param_2;
+  this->m_allocator = server;
+  this->m_allocatorExtended = allocatorExtended;
   (this->m_blockAllocator)._padding_ = (longlong)hkFixedSizeAllocator::vftable;
   hkFreeList::hkFreeList(&(this->m_blockAllocator).m_freeList);
   this->m_numFreeLists = 0;
@@ -46,7 +46,7 @@ hkFreeListAllocator::hkFreeListAllocator
     this_00 = this_00 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  _construct(this,param_3);
+  _construct(this,info);
   return this;
 }
 
@@ -55,60 +55,60 @@ hkFreeListAllocator::hkFreeListAllocator
 
 void __cdecl
 hkAlgorithm::quickSortRecursive<void_*,hkAlgorithm::less<void_*>_>
-          (void **param_1,int param_2,int param_3,less<void_*> param_4)
+          (void **pArr,int d,int h,less<void_*> cmpLess)
 
 {
   void *pvVar1;
   void *pvVar2;
-  int iVar3;
-  uint uVar4;
+  int d_00;
+  uint uVar3;
+  ulonglong uVar4;
+  int h_00;
   ulonglong uVar5;
-  int iVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
+  ulonglong uVar6;
   
-  uVar8 = (ulonglong)param_2;
-  uVar5 = uVar8;
+  uVar6 = (ulonglong)d;
+  uVar4 = uVar6;
   do {
-    iVar3 = (int)uVar5;
-    uVar5 = uVar5 & 0xffffffff;
-    pvVar1 = param_1[(longlong)(iVar3 + param_3) >> 1];
-    uVar7 = (longlong)param_3;
-    iVar6 = param_3;
+    d_00 = (int)uVar4;
+    uVar4 = uVar4 & 0xffffffff;
+    pvVar1 = pArr[(longlong)(d_00 + h) >> 1];
+    uVar5 = (longlong)h;
+    h_00 = h;
     do {
-      uVar4 = (uint)uVar5;
-      pvVar2 = param_1[uVar8];
+      uVar3 = (uint)uVar4;
+      pvVar2 = pArr[uVar6];
       while (pvVar2 < pvVar1) {
-        uVar8 = uVar8 + 1;
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-        pvVar2 = param_1[uVar8];
+        uVar6 = uVar6 + 1;
+        uVar3 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar3;
+        pvVar2 = pArr[uVar6];
       }
-      pvVar2 = param_1[uVar7];
+      pvVar2 = pArr[uVar5];
       while (pvVar1 < pvVar2) {
-        uVar7 = uVar7 - 1;
-        iVar6 = iVar6 + -1;
-        pvVar2 = param_1[uVar7];
+        uVar5 = uVar5 - 1;
+        h_00 = h_00 + -1;
+        pvVar2 = pArr[uVar5];
       }
-      if ((longlong)uVar7 < (longlong)uVar8) break;
-      if (uVar7 != uVar8) {
-        pvVar2 = param_1[uVar7];
-        param_1[uVar7] = param_1[uVar8];
-        param_1[uVar8] = pvVar2;
+      if ((longlong)uVar5 < (longlong)uVar6) break;
+      if (uVar5 != uVar6) {
+        pvVar2 = pArr[uVar5];
+        pArr[uVar5] = pArr[uVar6];
+        pArr[uVar6] = pvVar2;
       }
-      iVar6 = iVar6 + -1;
-      uVar7 = uVar7 - 1;
-      uVar4 = uVar4 + 1;
-      uVar5 = (ulonglong)uVar4;
-      uVar8 = uVar8 + 1;
-    } while ((longlong)uVar8 <= (longlong)uVar7);
-    if (iVar3 < iVar6) {
-      quickSortRecursive<void_*,hkAlgorithm::less<void_*>_>(param_1,iVar3,iVar6,param_4);
+      h_00 = h_00 + -1;
+      uVar5 = uVar5 - 1;
+      uVar3 = uVar3 + 1;
+      uVar4 = (ulonglong)uVar3;
+      uVar6 = uVar6 + 1;
+    } while ((longlong)uVar6 <= (longlong)uVar5);
+    if (d_00 < h_00) {
+      quickSortRecursive<void_*,hkAlgorithm::less<void_*>_>(pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar4) {
+    if (h <= (int)uVar3) {
       return;
     }
-    uVar5 = (ulonglong)uVar4;
+    uVar4 = (ulonglong)uVar3;
   } while( true );
 }
 
@@ -144,13 +144,13 @@ hkFreeListAllocator * __thiscall hkFreeListAllocator::hkFreeListAllocator(hkFree
 
 void __thiscall
 hkFreeListAllocator::init
-          (hkFreeListAllocator *this,hkMemoryAllocator *param_1,ExtendedInterface *param_2,
-          Cinfo *param_3)
+          (hkFreeListAllocator *this,hkMemoryAllocator *allocator,
+          ExtendedInterface *allocatorExtended,Cinfo *info)
 
 {
-  this->m_allocator = param_1;
-  this->m_allocatorExtended = param_2;
-  _construct(this,param_3);
+  this->m_allocator = allocator;
+  this->m_allocatorExtended = allocatorExtended;
+  _construct(this,info);
   return;
 }
 
@@ -160,7 +160,7 @@ hkFreeListAllocator::init
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkFreeListAllocator::_construct(hkFreeListAllocator *this,Cinfo *param_1)
+void __thiscall hkFreeListAllocator::_construct(hkFreeListAllocator *this,Cinfo *infoIn)
 
 {
   ulong64 *puVar1;
@@ -169,7 +169,7 @@ void __thiscall hkFreeListAllocator::_construct(hkFreeListAllocator *this,Cinfo 
   uint uVar4;
   hkFreeList *phVar5;
   FreeListCinfo *pFVar6;
-  ulong64 uVar7;
+  ulong64 allocatorBlockSize;
   undefined1 auStackY_458 [32];
   undefined1 local_428 [16];
   Cinfo local_418;
@@ -183,15 +183,15 @@ void __thiscall hkFreeListAllocator::_construct(hkFreeListAllocator *this,Cinfo 
   (**(code **)(this->_padding_ + 0x18))(&this->_padding_,local_428,0x7fffffff);
   local_418.m_preferedBlockSize = 0;
   local_418.m_numInfos = 0;
-  if (param_1 == (Cinfo *)0x0) {
+  if (infoIn == (Cinfo *)0x0) {
     setFixedSizeCinfo(0x2000,&local_418);
-    param_1 = &local_418;
+    infoIn = &local_418;
   }
-  uVar7 = param_1->m_preferedBlockSize;
-  if (uVar7 == 0) {
-    uVar7 = 0x400;
+  allocatorBlockSize = infoIn->m_preferedBlockSize;
+  if (allocatorBlockSize == 0) {
+    allocatorBlockSize = 0x400;
   }
-  hkFixedSizeAllocator::init(&this->m_blockAllocator,0x20,8,uVar7,this->m_allocator);
+  hkFixedSizeAllocator::init(&this->m_blockAllocator,0x20,8,allocatorBlockSize,this->m_allocator);
   this->m_topFreeList = this->m_freeListMemory;
   this->m_lastFreeList = (hkFreeList *)&this->m_softLimit;
   this->m_sizeToFreeList[0] = (hkFreeList *)0x0;
@@ -235,8 +235,8 @@ void __thiscall hkFreeListAllocator::_construct(hkFreeListAllocator *this,Cinfo 
   this->m_sizeToFreeList[0x26] = (hkFreeList *)0x0;
   this->m_sizeToFreeList[0x27] = (hkFreeList *)0x0;
   this->m_sizeToFreeList[0x28] = (hkFreeList *)0x0;
-  if (0 < param_1->m_numInfos) {
-    pFVar6 = param_1->m_infos;
+  if (0 < infoIn->m_numInfos) {
+    pFVar6 = infoIn->m_infos;
     do {
       phVar2 = _newFreeList(this,pFVar6->m_elementSize,pFVar6->m_alignment,pFVar6->m_blockSize);
       puVar1 = &pFVar6->m_elementSize;
@@ -244,7 +244,7 @@ void __thiscall hkFreeListAllocator::_construct(hkFreeListAllocator *this,Cinfo 
       uVar4 = (int)phVar5 + 1;
       phVar5 = (hkFreeList *)(ulonglong)uVar4;
       this->m_sizeToFreeList[*puVar1 >> 4] = phVar2;
-    } while ((int)uVar4 < param_1->m_numInfos);
+    } while ((int)uVar4 < infoIn->m_numInfos);
     phVar5 = this->m_sizeToFreeList[0x28];
   }
   lVar3 = 0x210;
@@ -321,7 +321,7 @@ void __thiscall hkFreeListAllocator::~hkFreeListAllocator(hkFreeListAllocator *t
 
 // 142B592C0  canAllocTotal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:242)
 
-bool __thiscall hkFreeListAllocator::canAllocTotal(hkFreeListAllocator *this,int param_1)
+bool __thiscall hkFreeListAllocator::canAllocTotal(hkFreeListAllocator *this,int size)
 
 {
   longlong lVar1;
@@ -336,7 +336,7 @@ bool __thiscall hkFreeListAllocator::canAllocTotal(hkFreeListAllocator *this,int
       uVar3 = uVar2;
     }
     this->m_totalBytesInFreeLists = uVar3;
-    return uVar2 < this->m_freeListMemory[0x28].m_numFreeElements - (longlong)param_1;
+    return uVar2 < this->m_freeListMemory[0x28].m_numFreeElements - (longlong)size;
   }
   return true;
 }
@@ -363,11 +363,11 @@ ulong64 __thiscall hkFreeListAllocator::getApproxTotalAllocated(hkFreeListAlloca
 // global s_fillReturnedToUser unique:10000032 HighGlobal uint (4)
 
 void __thiscall
-hkFreeListAllocator::setScrubValues(hkFreeListAllocator *this,uint param_1,uint param_2)
+hkFreeListAllocator::setScrubValues(hkFreeListAllocator *this,uint allocValue,uint __formal)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->_padding_);
-  s_fillReturnedToUser = param_1;
+  s_fillReturnedToUser = allocValue;
                     /* WARNING: Could not recover jumptable at 0x000142b59cdc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->_padding_);
@@ -377,7 +377,7 @@ hkFreeListAllocator::setScrubValues(hkFreeListAllocator *this,uint param_1,uint 
 
 // 142B59340  findInfoIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:283)
 
-int __thiscall hkFreeListAllocator::Cinfo::findInfoIndex(Cinfo *this,ulong64 param_1)
+int __thiscall hkFreeListAllocator::Cinfo::findInfoIndex(Cinfo *this,ulong64 elementSize)
 
 {
   FreeListCinfo *pFVar1;
@@ -389,7 +389,7 @@ int __thiscall hkFreeListAllocator::Cinfo::findInfoIndex(Cinfo *this,ulong64 par
     pFVar1 = this->m_infos;
     uVar3 = uVar2;
     do {
-      if (param_1 == pFVar1->m_elementSize) {
+      if (elementSize == pFVar1->m_elementSize) {
         return (int)uVar3;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -404,37 +404,37 @@ int __thiscall hkFreeListAllocator::Cinfo::findInfoIndex(Cinfo *this,ulong64 par
 // 142B58BF0  add  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:296)
 
 void __thiscall
-hkFreeListAllocator::Cinfo::add(Cinfo *this,ulong64 param_1,ulong64 param_2,ulong64 param_3)
+hkFreeListAllocator::Cinfo::add(Cinfo *this,ulong64 elementSize,ulong64 alignment,ulong64 blockSize)
 
 {
   int iVar1;
   
-  iVar1 = findInfoIndex(this,param_1);
+  iVar1 = findInfoIndex(this,elementSize);
   if (iVar1 < 0) {
     iVar1 = this->m_numInfos;
     this->m_numInfos = iVar1 + 1;
   }
-  this->m_infos[iVar1].m_alignment = param_2;
-  this->m_infos[iVar1].m_blockSize = param_3;
-  this->m_infos[iVar1].m_elementSize = param_1;
+  this->m_infos[iVar1].m_alignment = alignment;
+  this->m_infos[iVar1].m_blockSize = blockSize;
+  this->m_infos[iVar1].m_elementSize = elementSize;
   return;
 }
 
 
 // 142B598D0  removeAt  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:315)
 
-void __thiscall hkFreeListAllocator::Cinfo::removeAt(Cinfo *this,int param_1)
+void __thiscall hkFreeListAllocator::Cinfo::removeAt(Cinfo *this,int index)
 
 {
   int iVar1;
   ulong64 uVar2;
   
   iVar1 = this->m_numInfos;
-  if (param_1 != iVar1 + -1) {
+  if (index != iVar1 + -1) {
     uVar2 = this->m_infos[(longlong)iVar1 + -1].m_alignment;
-    this->m_infos[param_1].m_elementSize = this->m_infos[(longlong)iVar1 + -1].m_elementSize;
-    this->m_infos[param_1].m_alignment = uVar2;
-    this->m_infos[param_1].m_blockSize = this->m_infos[(longlong)iVar1 + -1].m_blockSize;
+    this->m_infos[index].m_elementSize = this->m_infos[(longlong)iVar1 + -1].m_elementSize;
+    this->m_infos[index].m_alignment = uVar2;
+    this->m_infos[index].m_blockSize = this->m_infos[(longlong)iVar1 + -1].m_blockSize;
     this->m_numInfos = this->m_numInfos + -1;
     return;
   }
@@ -445,21 +445,21 @@ void __thiscall hkFreeListAllocator::Cinfo::removeAt(Cinfo *this,int param_1)
 
 // 142B59AF0  setFixedSizeCinfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:325)
 
-void __cdecl hkFreeListAllocator::setFixedSizeCinfo(ulong64 param_1,Cinfo *param_2)
+void __cdecl hkFreeListAllocator::setFixedSizeCinfo(ulong64 blockSize,Cinfo *info)
 
 {
   int iVar1;
   ulonglong uVar2;
   longlong lVar3;
   ulonglong uVar4;
-  ulong64 uVar5;
+  ulong64 alignment;
   
-  param_2->m_preferedBlockSize = param_1;
+  info->m_preferedBlockSize = blockSize;
   uVar2 = 0x200;
-  Cinfo::add(param_2,0x200,0x80,param_1);
-  Cinfo::add(param_2,0x100,0x20,param_1);
-  Cinfo::add(param_2,0,8,param_1);
-  Cinfo::add(param_2,0x280,0x80,param_1);
+  Cinfo::add(info,0x200,0x80,blockSize);
+  Cinfo::add(info,0x100,0x20,blockSize);
+  Cinfo::add(info,0,8,blockSize);
+  Cinfo::add(info,0x280,0x80,blockSize);
   lVar3 = 0x20;
   do {
     if (uVar2 < 0x100) {
@@ -471,14 +471,14 @@ void __cdecl hkFreeListAllocator::setFixedSizeCinfo(ulong64 param_1,Cinfo *param
     else {
       uVar4 = uVar2 & 0xffffffffffffffc0;
     }
-    uVar5 = 0x20;
+    alignment = 0x20;
     if (uVar4 < 0x40) {
-      uVar5 = 0x10;
+      alignment = 0x10;
     }
-    uVar4 = (uVar5 - 1) + uVar4 & ~(uVar5 - 1);
-    iVar1 = Cinfo::findInfoIndex(param_2,uVar4);
+    uVar4 = (alignment - 1) + uVar4 & ~(alignment - 1);
+    iVar1 = Cinfo::findInfoIndex(info,uVar4);
     if (iVar1 < 0) {
-      Cinfo::add(param_2,uVar4,uVar5,param_1);
+      Cinfo::add(info,uVar4,alignment,blockSize);
     }
     uVar2 = uVar2 - 0x10;
     lVar3 = lVar3 + -1;
@@ -489,24 +489,24 @@ void __cdecl hkFreeListAllocator::setFixedSizeCinfo(ulong64 param_1,Cinfo *param
 
 // 142B59970  setDefaultCinfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:388)
 
-void __cdecl hkFreeListAllocator::setDefaultCinfo(Cinfo *param_1)
+void __cdecl hkFreeListAllocator::setDefaultCinfo(Cinfo *info)
 
 {
   int iVar1;
   ulonglong uVar2;
   ulonglong uVar3;
-  ulong64 uVar4;
-  ulonglong uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
+  ulong64 alignment;
+  ulonglong uVar4;
+  ulonglong blockSize;
+  longlong lVar5;
   
   uVar2 = 0x200;
-  Cinfo::add(param_1,0x200,0x80,0x4000);
-  Cinfo::add(param_1,0x100,0x20,0x4000);
-  Cinfo::add(param_1,0,8,0x100);
-  Cinfo::add(param_1,0x280,0x80,0x4000);
-  lVar7 = 0x20;
-  uVar5 = 0x2000;
+  Cinfo::add(info,0x200,0x80,0x4000);
+  Cinfo::add(info,0x100,0x20,0x4000);
+  Cinfo::add(info,0,8,0x100);
+  Cinfo::add(info,0x280,0x80,0x4000);
+  lVar5 = 0x20;
+  uVar4 = 0x2000;
   do {
     if (uVar2 < 0x100) {
       uVar3 = uVar2;
@@ -517,22 +517,22 @@ void __cdecl hkFreeListAllocator::setDefaultCinfo(Cinfo *param_1)
     else {
       uVar3 = uVar2 & 0xffffffffffffffc0;
     }
-    if ((uVar3 == 0) || (uVar6 = uVar5, uVar5 < 0x1000)) {
-      uVar6 = 0x1000;
+    if ((uVar3 == 0) || (blockSize = uVar4, uVar4 < 0x1000)) {
+      blockSize = 0x1000;
     }
-    uVar4 = 0x20;
+    alignment = 0x20;
     if (uVar3 < 0x40) {
-      uVar4 = 0x10;
+      alignment = 0x10;
     }
-    uVar3 = (uVar4 - 1) + uVar3 & ~(uVar4 - 1);
-    iVar1 = Cinfo::findInfoIndex(param_1,uVar3);
+    uVar3 = (alignment - 1) + uVar3 & ~(alignment - 1);
+    iVar1 = Cinfo::findInfoIndex(info,uVar3);
     if (iVar1 < 0) {
-      Cinfo::add(param_1,uVar3,uVar4,uVar6);
+      Cinfo::add(info,uVar3,alignment,blockSize);
     }
     uVar2 = uVar2 - 0x10;
-    uVar5 = uVar5 - 0x100;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+    uVar4 = uVar4 - 0x100;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
   return;
 }
 
@@ -540,7 +540,7 @@ void __cdecl hkFreeListAllocator::setDefaultCinfo(Cinfo *param_1)
 // 142B59540  getMemoryStatistics  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:458)
 
 void __thiscall
-hkFreeListAllocator::getMemoryStatistics(hkFreeListAllocator *this,MemoryStatistics *param_1)
+hkFreeListAllocator::getMemoryStatistics(hkFreeListAllocator *this,MemoryStatistics *stats)
 
 {
   hkFreeList *this_00;
@@ -559,7 +559,7 @@ hkFreeListAllocator::getMemoryStatistics(hkFreeListAllocator *this,MemoryStatist
   ulonglong uVar3;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  (**(code **)((longlong)*this->m_allocator + 0x40))(this->m_allocator,param_1);
+  (**(code **)((longlong)*this->m_allocator + 0x40))(this->m_allocator,stats);
   uVar6 = 0;
   uVar4 = uVar6;
   uVar1 = uVar6;
@@ -576,8 +576,8 @@ hkFreeListAllocator::getMemoryStatistics(hkFreeListAllocator *this,MemoryStatist
       local_88.m_largestBlock = -1;
       hkFreeList::getMemoryStatistics(this_00,&local_88);
       if (((this_00->m_free != (Element *)0x0) || (this_00->m_top < this_00->m_blockEnd)) &&
-         ((ulonglong)(uint)param_1->m_largestBlock < this_00->m_elementSize)) {
-        param_1->m_largestBlock = this_00->m_elementSize;
+         ((ulonglong)(uint)stats->m_largestBlock < this_00->m_elementSize)) {
+        stats->m_largestBlock = this_00->m_elementSize;
       }
       uVar6 = uVar6 + local_88.m_inUse;
       uVar2 = (int)uVar3 + 1;
@@ -594,9 +594,9 @@ hkFreeListAllocator::getMemoryStatistics(hkFreeListAllocator *this,MemoryStatist
   local_38 = 0xffffffffffffffff;
   uStack_30 = 0xffffffffffffffff;
   (**(code **)((this->m_blockAllocator)._padding_ + 0x40))(&this->m_blockAllocator,&local_58);
-  param_1->m_available = param_1->m_available + uVar4;
-  param_1->m_inUse = param_1->m_inUse + ((uVar6 - uVar1) - local_58) + lStack_50;
-  param_1->m_peakInUse = this->m_peakInUse;
+  stats->m_available = stats->m_available + uVar4;
+  stats->m_inUse = stats->m_inUse + ((uVar6 - uVar1) - local_58) + lStack_50;
+  stats->m_peakInUse = this->m_peakInUse;
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   return;
 }
@@ -660,7 +660,7 @@ hkBool __thiscall hkFreeListAllocator::isOk(hkFreeListAllocator *this)
 
 hkFreeList * __thiscall
 hkFreeListAllocator::_newFreeList
-          (hkFreeListAllocator *this,ulong64 param_1,ulong64 param_2,ulong64 param_3)
+          (hkFreeListAllocator *this,ulong64 elementSize,ulong64 alignment,ulong64 blockSize)
 
 {
   int iVar1;
@@ -678,7 +678,7 @@ hkFreeListAllocator::_newFreeList
   this->m_topFreeList = phVar3 + 1;
   if (phVar3 != (hkFreeList *)0x0) {
     hkFreeList::hkFreeList
-              (phVar3,param_1,param_2,param_3,this->m_allocator,
+              (phVar3,elementSize,alignment,blockSize,this->m_allocator,
                (hkMemoryAllocator *)&this->m_blockAllocator);
   }
   iVar1 = this->m_numFreeLists;
@@ -702,11 +702,11 @@ hkFreeListAllocator::_newFreeList
 
 // 142B58AA0  _deleteFreeList  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:566)
 
-void __thiscall hkFreeListAllocator::_deleteFreeList(hkFreeListAllocator *this,hkFreeList *param_1)
+void __thiscall hkFreeListAllocator::_deleteFreeList(hkFreeListAllocator *this,hkFreeList *freeList)
 
 {
-  hkFreeList::freeAllMemory(param_1);
-  if (param_1 + 1 == this->m_topFreeList) {
+  hkFreeList::freeAllMemory(freeList);
+  if (freeList + 1 == this->m_topFreeList) {
     this->m_topFreeList = this->m_topFreeList + -1;
   }
   return;
@@ -715,18 +715,17 @@ void __thiscall hkFreeListAllocator::_deleteFreeList(hkFreeListAllocator *this,h
 
 // 142B594A0  getAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:576)
 
-int __thiscall
-hkFreeListAllocator::getAllocatedSize(hkFreeListAllocator *this,void *param_1,int param_2)
+int __thiscall hkFreeListAllocator::getAllocatedSize(hkFreeListAllocator *this,void *p,int nbytes)
 
 {
   int iVar1;
   
-  if (param_2 < 0x281) {
-    if (param_2 == 0) {
+  if (nbytes < 0x281) {
+    if (nbytes == 0) {
       return 0;
     }
-    if (this->m_sizeToFreeList[(longlong)param_2 + 0xf >> 4] != (hkFreeList *)0x0) {
-      return (int)this->m_sizeToFreeList[(longlong)param_2 + 0xf >> 4]->m_elementSize;
+    if (this->m_sizeToFreeList[(longlong)nbytes + 0xf >> 4] != (hkFreeList *)0x0) {
+      return (int)this->m_sizeToFreeList[(longlong)nbytes + 0xf >> 4]->m_elementSize;
     }
   }
                     /* WARNING: Could not recover jumptable at 0x000142b594d7. Too many branches */
@@ -738,7 +737,7 @@ hkFreeListAllocator::getAllocatedSize(hkFreeListAllocator *this,void *param_1,in
 
 // 142B59160  bufAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:594)
 
-void * __thiscall hkFreeListAllocator::bufAlloc(hkFreeListAllocator *this,int *param_1)
+void * __thiscall hkFreeListAllocator::bufAlloc(hkFreeListAllocator *this,int *reqNumInOut)
 
 {
   hkFreeList *this_00;
@@ -750,8 +749,8 @@ void * __thiscall hkFreeListAllocator::bufAlloc(hkFreeListAllocator *this,int *p
   ulonglong uVar6;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  if (*param_1 < 0x281) {
-    this_00 = this->m_sizeToFreeList[(longlong)*param_1 + 0xf >> 4];
+  if (*reqNumInOut < 0x281) {
+    this_00 = this->m_sizeToFreeList[(longlong)*reqNumInOut + 0xf >> 4];
     pEVar2 = this_00->m_free;
     uVar1 = this_00->m_numFreeElements;
     if (pEVar2 == (Element *)0x0) {
@@ -775,7 +774,7 @@ void * __thiscall hkFreeListAllocator::bufAlloc(hkFreeListAllocator *this,int *p
     this->m_totalBytesInFreeLists =
          this->m_totalBytesInFreeLists +
          (this_00->m_numFreeElements - uVar1) * this_00->m_elementSize;
-    *param_1 = (int)this_00->m_elementSize;
+    *reqNumInOut = (int)this_00->m_elementSize;
   }
   else {
     pEVar2 = (Element *)(**(code **)((longlong)*this->m_allocator + 8))();
@@ -799,13 +798,13 @@ void * __thiscall hkFreeListAllocator::bufAlloc(hkFreeListAllocator *this,int *p
 
 // 142B58D70  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:634)
 
-void * __thiscall hkFreeListAllocator::blockAlloc(hkFreeListAllocator *this,int param_1)
+void * __thiscall hkFreeListAllocator::blockAlloc(hkFreeListAllocator *this,int nbytes)
 
 {
   void *pvVar1;
   int local_res10 [6];
   
-  local_res10[0] = param_1;
+  local_res10[0] = nbytes;
   pvVar1 = (void *)(**(code **)(this->_padding_ + 0x18))(this,local_res10);
   return pvVar1;
 }
@@ -815,7 +814,7 @@ void * __thiscall hkFreeListAllocator::blockAlloc(hkFreeListAllocator *this,int 
 
 void __thiscall
 hkFreeListAllocator::blockAllocBatch
-          (hkFreeListAllocator *this,void **param_1,int param_2,int param_3)
+          (hkFreeListAllocator *this,void **blocksOut,int nblocks,int nbytes)
 
 {
   void **ppvVar1;
@@ -833,11 +832,11 @@ hkFreeListAllocator::blockAllocBatch
   void **ppvVar12;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  if (param_3 < 0x281) {
-    ppvVar1 = param_1 + param_2;
-    this_00 = this->m_sizeToFreeList[(longlong)param_3 + 0xf >> 4];
+  if (nbytes < 0x281) {
+    ppvVar1 = blocksOut + nblocks;
+    this_00 = this->m_sizeToFreeList[(longlong)nbytes + 0xf >> 4];
     uVar2 = this_00->m_numFreeElements;
-    ppvVar11 = param_1;
+    ppvVar11 = blocksOut;
     for (pEVar3 = this_00->m_free;
         (pEVar5 = pEVar3, ppvVar11 < ppvVar1 && (pEVar5 = (Element *)0x0, pEVar3 != (Element *)0x0))
         ; pEVar3 = pEVar3->m_next) {
@@ -846,7 +845,7 @@ hkFreeListAllocator::blockAllocBatch
     }
     this_00->m_free = pEVar5;
     this_00->m_numFreeElements =
-         this_00->m_numFreeElements - ((longlong)ppvVar11 - (longlong)param_1 >> 3);
+         this_00->m_numFreeElements - ((longlong)ppvVar11 - (longlong)blocksOut >> 3);
     uVar4 = this_00->m_numFreeElements;
     while (ppvVar11 < ppvVar1) {
       puVar6 = this_00->m_top;
@@ -873,13 +872,13 @@ hkFreeListAllocator::blockAllocBatch
     this->m_totalBytesInFreeLists =
          this->m_totalBytesInFreeLists + (uVar4 - uVar2) * this_00->m_elementSize;
   }
-  else if (0 < param_2) {
+  else if (0 < nblocks) {
     lVar8 = 0;
     do {
-      pvVar7 = (void *)(**(code **)((longlong)*this->m_allocator + 8))(this->m_allocator,param_3);
-      param_1[lVar8] = pvVar7;
+      pvVar7 = (void *)(**(code **)((longlong)*this->m_allocator + 8))(this->m_allocator,nbytes);
+      blocksOut[lVar8] = pvVar7;
       lVar8 = lVar8 + 1;
-    } while (lVar8 < param_2);
+    } while (lVar8 < nblocks);
   }
   if (this->m_allocatorExtended != (ExtendedInterface *)0x0) {
     lVar8 = (**(code **)((longlong)*this->m_allocatorExtended + 0x38))();
@@ -902,26 +901,26 @@ hkFreeListAllocator::blockAllocBatch
 
 // 142B58F80  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:678)
 
-void __thiscall hkFreeListAllocator::blockFree(hkFreeListAllocator *this,void *param_1,int param_2)
+void __thiscall hkFreeListAllocator::blockFree(hkFreeListAllocator *this,void *p,int nbytes)
 
 {
   hkFreeList *phVar1;
   ulong64 uVar2;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    if (param_2 < 0x281) {
-      phVar1 = this->m_sizeToFreeList[(longlong)param_2 + 0xf >> 4];
+    if (nbytes < 0x281) {
+      phVar1 = this->m_sizeToFreeList[(longlong)nbytes + 0xf >> 4];
       uVar2 = phVar1->m_numFreeElements;
       phVar1->m_numFreeElements = uVar2 + 1;
-      *(Element **)param_1 = phVar1->m_free;
-      phVar1->m_free = param_1;
+      *(Element **)p = phVar1->m_free;
+      phVar1->m_free = p;
       this->m_totalBytesInFreeLists =
            this->m_totalBytesInFreeLists +
            (phVar1->m_numFreeElements - uVar2) * phVar1->m_elementSize;
     }
     else {
-      (**(code **)((longlong)*this->m_allocator + 0x10))(this->m_allocator,param_1,param_2);
+      (**(code **)((longlong)*this->m_allocator + 0x10))(this->m_allocator,p,nbytes);
     }
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
@@ -932,8 +931,7 @@ void __thiscall hkFreeListAllocator::blockFree(hkFreeListAllocator *this,void *p
 // 142B59050  blockFreeBatch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:700)
 
 void __thiscall
-hkFreeListAllocator::blockFreeBatch
-          (hkFreeListAllocator *this,void **param_1,int param_2,int param_3)
+hkFreeListAllocator::blockFreeBatch(hkFreeListAllocator *this,void **blocks,int nblocks,int nbytes)
 
 {
   ulong64 uVar1;
@@ -944,15 +942,15 @@ hkFreeListAllocator::blockFreeBatch
   Element *pEVar6;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  if (param_3 < 0x281) {
-    phVar2 = this->m_sizeToFreeList[(longlong)param_3 + 0xf >> 4];
+  if (nbytes < 0x281) {
+    phVar2 = this->m_sizeToFreeList[(longlong)nbytes + 0xf >> 4];
     uVar3 = phVar2->m_numFreeElements;
     pEVar6 = phVar2->m_free;
-    uVar1 = uVar3 + (longlong)param_2;
+    uVar1 = uVar3 + (longlong)nblocks;
     phVar2->m_numFreeElements = uVar1;
-    while (param_2 = param_2 + -1, -1 < param_2) {
-      pEVar4 = *param_1;
-      param_1 = param_1 + 1;
+    while (nblocks = nblocks + -1, -1 < nblocks) {
+      pEVar4 = *blocks;
+      blocks = blocks + 1;
       if (pEVar4 == (Element *)0x0) {
         phVar2->m_numFreeElements = phVar2->m_numFreeElements - 1;
       }
@@ -966,15 +964,14 @@ hkFreeListAllocator::blockFreeBatch
     this->m_totalBytesInFreeLists =
          this->m_totalBytesInFreeLists + (uVar1 - uVar3) * phVar2->m_elementSize;
   }
-  else if (0 < param_2) {
+  else if (0 < nblocks) {
     lVar5 = 0;
     do {
-      if (param_1[lVar5] != (void *)0x0) {
-        (**(code **)((longlong)*this->m_allocator + 0x10))(this->m_allocator,param_1[lVar5],param_3)
-        ;
+      if (blocks[lVar5] != (void *)0x0) {
+        (**(code **)((longlong)*this->m_allocator + 0x10))(this->m_allocator,blocks[lVar5],nbytes);
       }
       lVar5 = lVar5 + 1;
-    } while (lVar5 < param_2);
+    } while (lVar5 < nblocks);
   }
                     /* WARNING: Could not recover jumptable at 0x000142b59122. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -985,8 +982,7 @@ hkFreeListAllocator::blockFreeBatch
 
 // 142B586D0  _Callback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:771)
 
-void __cdecl
-WalkInfo::_Callback(void *param_1,ulong64 param_2,bool param_3,int param_4,void *param_5)
+void __cdecl WalkInfo::_Callback(void *block,ulong64 size,bool allocated,int pool,void *param)
 
 {
   longlong lVar1;
@@ -994,15 +990,15 @@ WalkInfo::_Callback(void *param_1,ulong64 param_2,bool param_3,int param_4,void 
   int iVar3;
   int iVar4;
   
-  if (param_3) {
-    lVar1 = *(longlong *)((longlong)param_5 + 8);
-    iVar4 = *(int *)((longlong)param_5 + 0x10);
+  if (allocated) {
+    lVar1 = *(longlong *)((longlong)param + 8);
+    iVar4 = *(int *)((longlong)param + 0x10);
     while (iVar3 = iVar4, 0 < iVar3) {
       iVar4 = iVar3 / 2;
       pvVar2 = *(void **)(lVar1 + (longlong)iVar4 * 8);
-      if (pvVar2 <= param_1) {
-        if (param_1 <= pvVar2) {
-          if (-1 < (int)(lVar1 - *(longlong *)((longlong)param_5 + 8) >> 3) + iVar4) {
+      if (pvVar2 <= block) {
+        if (block <= pvVar2) {
+          if (-1 < (int)(lVar1 - *(longlong *)((longlong)param + 8) >> 3) + iVar4) {
             return;
           }
           break;
@@ -1012,8 +1008,8 @@ WalkInfo::_Callback(void *param_1,ulong64 param_2,bool param_3,int param_4,void 
       }
     }
   }
-  (**(code **)((longlong)param_5 + 0x18))
-            (param_1,param_2,param_3,0,*(undefined8 *)((longlong)param_5 + 0x20));
+  (**(code **)((longlong)param + 0x18))
+            (block,size,allocated,0,*(undefined8 *)((longlong)param + 0x20));
   return;
 }
 
@@ -1026,8 +1022,8 @@ WalkInfo::_Callback(void *param_1,ulong64 param_2,bool param_3,int param_4,void 
 
 hkResult __thiscall
 hkFreeListAllocator::walkMemory
-          (hkFreeListAllocator *this,_func___cdecl_void_void_ptr_ulong64_bool_int_void_ptr *param_1,
-          void *param_2)
+          (hkFreeListAllocator *this,_func___cdecl_void_void_ptr_ulong64_bool_int_void_ptr *callback
+          ,void *param)
 
 {
   undefined8 *puVar1;
@@ -1037,12 +1033,12 @@ hkFreeListAllocator::walkMemory
   longlong lVar5;
   longlong *plVar6;
   undefined8 *puVar7;
-  int iVar8;
-  longlong lVar9;
-  longlong *plVar10;
+  int pool;
+  longlong lVar8;
+  longlong *plVar9;
   void *in_R9;
-  hkFreeList **pphVar11;
-  longlong lVar12;
+  hkFreeList **src;
+  longlong lVar10;
   undefined1 auStack_218 [32];
   less<void_*> local_1f8;
   int local_1f4;
@@ -1059,15 +1055,15 @@ hkFreeListAllocator::walkMemory
   
   local_58 = __security_cookie ^ (ulonglong)auStack_218;
   if (this->m_allocator == (hkMemoryAllocator *)0x0) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)callback = 0x80040200;
   }
   else {
     local_1c0 = (LPCRITICAL_SECTION)&this->_padding_;
     local_1c8 = in_R9;
-    local_1b8 = param_2;
+    local_1b8 = param;
     EnterCriticalSection(local_1c0);
-    pphVar11 = this->m_sizeToFreeList + 0x28;
-    hkString::memCpy(local_1a8,pphVar11,*(int *)(this->m_freeLists + 0x28) << 3);
+    src = this->m_sizeToFreeList + 0x28;
+    hkString::memCpy(local_1a8,src,*(int *)(this->m_freeLists + 0x28) << 3);
     phVar2 = hkMallocAllocator::m_defaultMallocAllocator;
     local_1b0 = (hkFreeList *)&this->m_blockAllocator;
     local_1f0 = hkMallocAllocator::m_defaultMallocAllocator;
@@ -1075,39 +1071,39 @@ hkFreeListAllocator::walkMemory
     local_1a8[*(int *)(this->m_freeLists + 0x28)] = (longlong)local_1b0;
     local_1e8 = (void **)0x0;
     local_1e0 = 0;
-    lVar12 = (longlong)iVar3;
-    local_1d8 = param_2;
+    lVar10 = (longlong)iVar3;
+    local_1d8 = param;
     if (0 < iVar3) {
-      lVar9 = 0;
+      lVar8 = 0;
       do {
-        lVar5 = local_1a8[lVar9];
+        lVar5 = local_1a8[lVar8];
         iVar3 = hkFreeList::calcNumBlocks(*(Block **)(lVar5 + 0x18));
         local_1e0 = local_1e0 + iVar3;
         iVar3 = hkFreeList::calcNumBlocks(*(Block **)(lVar5 + 0x20));
-        lVar9 = lVar9 + 1;
+        lVar8 = lVar8 + 1;
         local_1e0 = local_1e0 + iVar3;
-        param_2 = local_1b8;
-      } while (lVar9 < lVar12);
+        param = local_1b8;
+      } while (lVar8 < lVar10);
     }
     local_1e8 = (void **)(**(code **)(*(longlong *)phVar2 + 8))(phVar2);
     if (local_1e8 != (void **)0x0) {
-      if (0 < lVar12) {
-        lVar9 = 0;
+      if (0 < lVar10) {
+        lVar8 = 0;
         ppvVar4 = local_1e8;
         do {
-          lVar5 = local_1a8[lVar9];
-          plVar10 = *(longlong **)(lVar5 + 0x18);
-          if (plVar10 != (longlong *)0x0) {
+          lVar5 = local_1a8[lVar8];
+          plVar9 = *(longlong **)(lVar5 + 0x18);
+          if (plVar9 != (longlong *)0x0) {
             do {
-              plVar6 = plVar10;
-              if ((longlong *)plVar10[1] != (longlong *)0x0) {
-                plVar6 = (longlong *)plVar10[1];
+              plVar6 = plVar9;
+              if ((longlong *)plVar9[1] != (longlong *)0x0) {
+                plVar6 = (longlong *)plVar9[1];
               }
               *ppvVar4 = plVar6;
               ppvVar4 = ppvVar4 + 1;
-              plVar10 = (longlong *)*plVar10;
-            } while (plVar10 != (longlong *)0x0);
-            lVar5 = local_1a8[lVar9];
+              plVar9 = (longlong *)*plVar9;
+            } while (plVar9 != (longlong *)0x0);
+            lVar5 = local_1a8[lVar8];
           }
           for (puVar1 = *(undefined8 **)(lVar5 + 0x20); puVar1 != (undefined8 *)0x0;
               puVar1 = (undefined8 *)*puVar1) {
@@ -1118,8 +1114,8 @@ hkFreeListAllocator::walkMemory
             *ppvVar4 = puVar7;
             ppvVar4 = ppvVar4 + 1;
           }
-          lVar9 = lVar9 + 1;
-        } while (lVar9 < lVar12);
+          lVar8 = lVar8 + 1;
+        } while (lVar8 < lVar10);
       }
       if (1 < local_1e0) {
         hkAlgorithm::quickSortRecursive<void_*,hkAlgorithm::less<void_*>_>
@@ -1129,7 +1125,7 @@ hkFreeListAllocator::walkMemory
     (**(code **)((longlong)*this->m_allocator + 0x30))
               (this->m_allocator,&local_1f4,WalkInfo::_Callback,&local_1f0);
     if (local_1f4 < 0) {
-      *(int *)param_1 = local_1f4;
+      *(int *)callback = local_1f4;
       if (local_1e8 != (void **)0x0) {
         (**(code **)(*(longlong *)local_1f0 + 0x10))(local_1f0,local_1e8,local_1e0 * 8);
       }
@@ -1139,21 +1135,21 @@ hkFreeListAllocator::walkMemory
         (**(code **)(*(longlong *)local_1f0 + 0x10))(local_1f0,local_1e8,local_1e0 * 8);
       }
       iVar3 = *(int *)(this->m_freeLists + 0x28);
-      iVar8 = 0;
+      pool = 0;
       if (0 < iVar3) {
         do {
-          iVar8 = iVar8 + 1;
-          hkFreeList::walkMemory(*pphVar11,param_2,iVar8,local_1c8);
+          pool = pool + 1;
+          hkFreeList::walkMemory(*src,param,pool,local_1c8);
           iVar3 = *(int *)(this->m_freeLists + 0x28);
-          pphVar11 = pphVar11 + 1;
-        } while (iVar8 < iVar3);
+          src = src + 1;
+        } while (pool < iVar3);
       }
-      hkFreeList::walkMemory(local_1b0,param_2,iVar3 + 1,local_1c8);
-      *(undefined4 *)param_1 = 0;
+      hkFreeList::walkMemory(local_1b0,param,iVar3 + 1,local_1c8);
+      *(undefined4 *)callback = 0;
     }
     LeaveCriticalSection(local_1c0);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)callback;
 }
 
 
@@ -1211,7 +1207,7 @@ void __thiscall hkFreeListAllocator::garbageCollect(hkFreeListAllocator *this)
 // 142B596F0  incrementalGarbageCollect  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:944)
 
 void __thiscall
-hkFreeListAllocator::incrementalGarbageCollect(hkFreeListAllocator *this,int param_1)
+hkFreeListAllocator::incrementalGarbageCollect(hkFreeListAllocator *this,int numBlocksIn)
 
 {
   ulong64 *puVar1;
@@ -1230,10 +1226,10 @@ hkFreeListAllocator::incrementalGarbageCollect(hkFreeListAllocator *this,int par
   int local_res18;
   ulonglong uVar9;
   
-  local_res10 = param_1;
+  local_res10 = numBlocksIn;
   EnterCriticalSection((LPCRITICAL_SECTION)&this->_padding_);
   uVar8 = (ulonglong)(int)this->m_softLimit;
-  auVar4 = vpmaxsd_avx(ZEXT416(1),ZEXT416((uint)param_1));
+  auVar4 = vpmaxsd_avx(ZEXT416(1),ZEXT416((uint)numBlocksIn));
   uVar10 = auVar4._0_4_;
   uVar6 = uVar8;
   uVar9 = uVar8;
@@ -1270,16 +1266,16 @@ hkFreeListAllocator::incrementalGarbageCollect(hkFreeListAllocator *this,int par
 // 142B59C40  setMemorySoftLimit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:992)
 
 hkResult __thiscall
-hkFreeListAllocator::setMemorySoftLimit(hkFreeListAllocator *this,ulong64 param_1)
+hkFreeListAllocator::setMemorySoftLimit(hkFreeListAllocator *this,ulong64 maxMemory)
 
 {
   ulong64 in_R8;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->_padding_);
   this->m_freeListMemory[0x28].m_numFreeElements = in_R8;
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)maxMemory = 0;
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->_padding_);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)maxMemory;
 }
 
 
@@ -1295,40 +1291,40 @@ ulong64 __thiscall hkFreeListAllocator::getMemorySoftLimit(hkFreeListAllocator *
 // 142B58C70  addToSnapshot  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfreelistallocator.cpp:1005)
 
 int __thiscall
-hkFreeListAllocator::addToSnapshot(hkFreeListAllocator *this,hkMemorySnapshot *param_1,int param_2)
+hkFreeListAllocator::addToSnapshot(hkFreeListAllocator *this,hkMemorySnapshot *snap,int parentId)
 
 {
   hkMemoryAllocator *phVar1;
-  int iVar2;
-  hkFreeList **pphVar3;
-  int iVar4;
+  int parentId_00;
+  hkFreeList **pphVar2;
+  int iVar3;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->_padding_);
   phVar1 = this->m_allocator;
   if (phVar1 != (hkMemoryAllocator *)0x0) {
-    param_2 = (**(code **)((longlong)*phVar1 + 0x48))(phVar1,param_1,param_2);
-    if (param_2 == -1) {
-      iVar2 = -1;
+    parentId = (**(code **)((longlong)*phVar1 + 0x48))(phVar1,snap,parentId);
+    if (parentId == -1) {
+      parentId_00 = -1;
       goto LAB_142b58d16;
     }
   }
-  iVar2 = hkMemorySnapshot::addProvider(param_1,"hkFreeListAllocator",param_2);
-  iVar4 = 0;
+  parentId_00 = hkMemorySnapshot::addProvider(snap,"hkFreeListAllocator",parentId);
+  iVar3 = 0;
   if (0 < *(int *)(this->m_freeLists + 0x28)) {
-    pphVar3 = this->m_sizeToFreeList + 0x28;
+    pphVar2 = this->m_sizeToFreeList + 0x28;
     do {
       hkFreeList::addToSnapshot
-                (*pphVar3,param_1,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,iVar2);
-      iVar4 = iVar4 + 1;
-      pphVar3 = pphVar3 + 1;
-    } while (iVar4 < *(int *)(this->m_freeLists + 0x28));
+                (*pphVar2,snap,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,parentId_00);
+      iVar3 = iVar3 + 1;
+      pphVar2 = pphVar2 + 1;
+    } while (iVar3 < *(int *)(this->m_freeLists + 0x28));
   }
   hkFreeList::addToSnapshot
-            ((hkFreeList *)&this->m_blockAllocator,param_1,
-             (hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,iVar2);
+            ((hkFreeList *)&this->m_blockAllocator,snap,
+             (hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,parentId_00);
 LAB_142b58d16:
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->_padding_);
-  return iVar2;
+  return parentId_00;
 }
 
 

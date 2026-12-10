@@ -60,7 +60,7 @@ void __thiscall GMovingPlatformsSP::UpdateAllPlatformTracesForAgents(GMovingPlat
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __thiscall
-GMovingPlatformsSP::ShouldAllowPlatformMovement(GMovingPlatformsSP *this,gentity_s *param_1)
+GMovingPlatformsSP::ShouldAllowPlatformMovement(GMovingPlatformsSP *this,gentity_s *character)
 
 {
   return 1;
@@ -71,7 +71,7 @@ GMovingPlatformsSP::ShouldAllowPlatformMovement(GMovingPlatformsSP *this,gentity
 // global ms_allocatedType 1491c1350 HighGlobal GameModeType (1)
 // global ms_gSystem 1491c1348 HighGlobal GPredictedEntitySystem * (8)
 
-void __cdecl GPredictedEntitySystem::AllocateMemory<GPredictedEntitySystemSP>(HunkUser *param_1)
+void __cdecl GPredictedEntitySystem::AllocateMemory<GPredictedEntitySystemSP>(HunkUser *hunkUser)
 
 {
   BgPredictedEntitySystem *this;
@@ -86,7 +86,7 @@ void __cdecl GPredictedEntitySystem::AllocateMemory<GPredictedEntitySystemSP>(Hu
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_predictedentity.h",0x3a,
                        ASSERT_TYPE_ASSERT,"( ms_gSystem == 0 )","%s");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x10,8,"GPredictedEntitySystem::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x10,8,"GPredictedEntitySystem::AllocateMemory");
   this->_padding_ = 0;
   *(undefined8 *)&this->m_currentPredictionIndex = 0;
   BgPredictedEntitySystem::BgPredictedEntitySystem(this);
@@ -173,7 +173,7 @@ void __cdecl GPredictedEntitySystem::FreeMemory<GPredictedEntitySystemSP>(void)
 // global ms_allocatedType 1491c1408 HighGlobal GameModeType (1)
 // global ms_instance 1491c1400 HighGlobal GTargetAssist * (8)
 
-void __cdecl GTargetAssist::AllocateMemory<GTargetAssistSP>(HunkUser *param_1)
+void __cdecl GTargetAssist::AllocateMemory<GTargetAssistSP>(HunkUser *hunkUser)
 
 {
   GTargetAssistSP *this;
@@ -188,7 +188,7 @@ void __cdecl GTargetAssist::AllocateMemory<GTargetAssistSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.h",0x50,
                        ASSERT_TYPE_ASSERT,"( ms_instance == 0 )","%s");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x330,8,"GTargetAssist::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x330,8,"GTargetAssist::AllocateMemory");
   memset(this,0,0x330);
   ms_instance = (GTargetAssist *)GTargetAssistSP::GTargetAssistSP(this);
   ms_allocatedType = SP;
@@ -261,7 +261,7 @@ uint __cdecl GWeapon::GetMemorySize<GWeaponSP>(void)
 // global ms_allocatedType 14ba63858 HighGlobal GameModeType (1)
 // global ms_gConfigStrings 14ba63850 HighGlobal GConfigStrings * (8)
 
-void __cdecl GConfigStrings::AllocateConfigStringsMemoryCommon<GConfigStringsSP>(HunkUser *param_1)
+void __cdecl GConfigStrings::AllocateConfigStringsMemoryCommon<GConfigStringsSP>(HunkUser *hunkUser)
 
 {
   if (ms_allocatedType != NONE) {
@@ -275,7 +275,7 @@ void __cdecl GConfigStrings::AllocateConfigStringsMemoryCommon<GConfigStringsSP>
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings == 0 )","%s");
   }
   ms_gConfigStrings =
-       Mem_HunkUser_AllocInternal(param_1,8,8,"GConfigStrings::AllocateConfigStringsMemoryCommon");
+       Mem_HunkUser_AllocInternal(hunkUser,8,8,"GConfigStrings::AllocateConfigStringsMemoryCommon");
   *ms_gConfigStrings = (GConfigStrings)&GConfigStringsSP::_vftable_;
   ms_allocatedType = SP;
   return;
@@ -286,7 +286,7 @@ void __cdecl GConfigStrings::AllocateConfigStringsMemoryCommon<GConfigStringsSP>
 // global ms_allocatedType 14c977514 HighGlobal GameModeType (1)
 // global ms_gWeaponSystem 14c977518 HighGlobal GWeapon * (8)
 
-void __cdecl GWeapon::AllocateMemory<GWeaponSP>(HunkUser *param_1)
+void __cdecl GWeapon::AllocateMemory<GWeaponSP>(HunkUser *hunkUser)
 
 {
   if (ms_allocatedType != NONE) {
@@ -299,7 +299,7 @@ void __cdecl GWeapon::AllocateMemory<GWeaponSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon.h",0x5d,
                        ASSERT_TYPE_ASSERT,"( ms_gWeaponSystem == 0 )","%s");
   }
-  ms_gWeaponSystem = Mem_HunkUser_AllocInternal(param_1,8,8,"GWeapon::AllocateMemory");
+  ms_gWeaponSystem = Mem_HunkUser_AllocInternal(hunkUser,8,8,"GWeapon::AllocateMemory");
   *ms_gWeaponSystem = (GWeapon)&GWeaponSP::_vftable_;
   ms_allocatedType = SP;
   return;
@@ -407,7 +407,7 @@ void __cdecl GTargetAssist::FreeMemory<GTargetAssistSP>(void)
 // global ms_allocatedType 14c96e884 HighGlobal GameModeType (1)
 // global ms_gItemsSystem 14c96e888 HighGlobal GItems * (8)
 
-void __cdecl GItems::AllocateMemory<GItemsSP>(HunkUser *param_1)
+void __cdecl GItems::AllocateMemory<GItemsSP>(HunkUser *hunkUser)
 
 {
   if (ms_allocatedType != NONE) {
@@ -420,7 +420,7 @@ void __cdecl GItems::AllocateMemory<GItemsSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.h",0x65,
                        ASSERT_TYPE_ASSERT,"( ms_gItemsSystem == 0 )","%s");
   }
-  ms_gItemsSystem = Mem_HunkUser_AllocInternal(param_1,0x10,8,"GItems::AllocateMemory");
+  ms_gItemsSystem = Mem_HunkUser_AllocInternal(hunkUser,0x10,8,"GItems::AllocateMemory");
   *(undefined8 *)&ms_gItemsSystem->m_shouldUpdateDObjOnSpawn = 0;
   ms_gItemsSystem->_padding_ = (longlong)&GItemsSP::_vftable_;
   ms_gItemsSystem->m_shouldUpdateDObjOnSpawn = true;
@@ -434,7 +434,7 @@ void __cdecl GItems::AllocateMemory<GItemsSP>(HunkUser *param_1)
 // global ms_gSave 14a6274e8 HighGlobal GSave * (8)
 // global ms_weaponNameSize 14a6274f0 HighGlobal uint (4)
 
-void __cdecl GSave::AllocateMemory<GSaveSP>(HunkUser *param_1)
+void __cdecl GSave::AllocateMemory<GSaveSP>(HunkUser *hunkUser)
 
 {
   if (ms_allocatedType != NONE) {
@@ -447,7 +447,7 @@ void __cdecl GSave::AllocateMemory<GSaveSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_save.h",0x65,
                        ASSERT_TYPE_ASSERT,"( ms_gSave == 0 )","%s");
   }
-  ms_gSave = Mem_HunkUser_AllocInternal(param_1,8,8,"GSave::AllocateMemory");
+  ms_gSave = Mem_HunkUser_AllocInternal(hunkUser,8,8,"GSave::AllocateMemory");
   *ms_gSave = (GSave)&GSaveSP::_vftable_;
   ms_weaponNameSize = 0x100;
   ms_allocatedType = SP;
@@ -459,7 +459,7 @@ void __cdecl GSave::AllocateMemory<GSaveSP>(HunkUser *param_1)
 // global ms_allocatedType 14916a5e8 HighGlobal GameModeType (1)
 // global ms_gBallisticsSystem 14916a5e0 HighGlobal GBallistics * (8)
 
-void __cdecl GBallistics::AllocateMemory<GBallisticsSP>(HunkUser *param_1)
+void __cdecl GBallistics::AllocateMemory<GBallisticsSP>(HunkUser *hunkUser)
 
 {
   GBallistics *pGVar1;
@@ -474,7 +474,7 @@ void __cdecl GBallistics::AllocateMemory<GBallisticsSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ballistics.h",0x67,
                        ASSERT_TYPE_ASSERT,"( ms_gBallisticsSystem == 0 )","%s");
   }
-  pGVar1 = Mem_HunkUser_AllocInternal(param_1,0x29060,8,"GBallistics::AllocateMemory");
+  pGVar1 = Mem_HunkUser_AllocInternal(hunkUser,0x29060,8,"GBallistics::AllocateMemory");
   *(undefined8 *)&pGVar1->field_0x29048 = 0;
   *(undefined8 *)&pGVar1->field_0x29050 = 0;
   *(undefined8 *)&pGVar1->field_0x29058 = 0;
@@ -490,7 +490,8 @@ void __cdecl GBallistics::AllocateMemory<GBallisticsSP>(HunkUser *param_1)
 // global ms_allocatedType 14a626628 HighGlobal GameModeType (1)
 // global ms_gScriptData 14a626620 HighGlobal GameScriptData * (8)
 
-void __cdecl GameScriptData::AllocateGameScriptDataMemoryCommon<GameScriptDataSP>(HunkUser *param_1)
+void __cdecl
+GameScriptData::AllocateGameScriptDataMemoryCommon<GameScriptDataSP>(HunkUser *hunkUser)
 
 {
   GameScriptData *pGVar1;
@@ -506,7 +507,7 @@ void __cdecl GameScriptData::AllocateGameScriptDataMemoryCommon<GameScriptDataSP
                        ASSERT_TYPE_ASSERT,"( ms_gScriptData == 0 )","%s");
   }
   pGVar1 = Mem_HunkUser_AllocInternal
-                     (param_1,0x3980,8,"GameScriptData::AllocateGameScriptDataMemoryCommon");
+                     (hunkUser,0x3980,8,"GameScriptData::AllocateGameScriptDataMemoryCommon");
   memset(pGVar1 + 1,0,0x393c);
   pGVar1->levelscript = 0;
   pGVar1->delete_ = 0;
@@ -762,7 +763,7 @@ uint __cdecl GUtils::GetMemorySize<GUtilsSP>(void)
 // global ms_allocatedType 14a6bd218 HighGlobal GameModeType (1)
 // global ms_gUtils 14a6bd210 HighGlobal GUtils * (8)
 
-void __cdecl GUtils::AllocateMemory<GUtilsSP>(HunkUser *param_1)
+void __cdecl GUtils::AllocateMemory<GUtilsSP>(HunkUser *hunkUser)
 
 {
   GUtilsSP *this;
@@ -777,7 +778,7 @@ void __cdecl GUtils::AllocateMemory<GUtilsSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x83,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils == 0 )","%s");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x10,8,"GUtils::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x10,8,"GUtils::AllocateMemory");
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   ms_gUtils = (GUtils *)GUtilsSP::GUtilsSP(this);
@@ -893,7 +894,7 @@ uint __cdecl GScript::GetMemorySize<GScriptSP>(void)
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl GCombat::AllocateMemory<GCombatSP>(HunkUser *param_1)
+void __cdecl GCombat::AllocateMemory<GCombatSP>(HunkUser *hunkUser)
 
 {
   GCombatSP *this;
@@ -908,7 +909,7 @@ void __cdecl GCombat::AllocateMemory<GCombatSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_combat.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( ms_gCombatSystem == 0 )","%s");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x107f8,8,"GCombat::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x107f8,8,"GCombat::AllocateMemory");
   memset(this,0,0x107f8);
   ms_gCombatSystem = (GCombat *)GCombatSP::GCombatSP(this);
   ms_allocatedType = SP;
@@ -929,7 +930,7 @@ uint __cdecl GBullet::GetMemorySize<GBulletSP>(void)
 // global ms_allocatedType 14c9767f8 HighGlobal GameModeType (1)
 // global ms_gScriptSystem 14c9767f0 HighGlobal GScript * (8)
 
-void __cdecl GScript::AllocateMemory<GScriptSP>(HunkUser *param_1)
+void __cdecl GScript::AllocateMemory<GScriptSP>(HunkUser *hunkUser)
 
 {
   if (ms_allocatedType != NONE) {
@@ -942,7 +943,7 @@ void __cdecl GScript::AllocateMemory<GScriptSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main.h",0xca,
                        ASSERT_TYPE_ASSERT,"( ms_gScriptSystem == 0 )","%s");
   }
-  ms_gScriptSystem = Mem_HunkUser_AllocInternal(param_1,8,8,"GScript::AllocateMemory");
+  ms_gScriptSystem = Mem_HunkUser_AllocInternal(hunkUser,8,8,"GScript::AllocateMemory");
   *ms_gScriptSystem = (GScript)&GScriptSP::_vftable_;
   ms_allocatedType = SP;
   return;
@@ -955,7 +956,7 @@ void __cdecl GScript::AllocateMemory<GScriptSP>(HunkUser *param_1)
 
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl GBullet::AllocateMemory<GBulletSP>(HunkUser *param_1)
+void __cdecl GBullet::AllocateMemory<GBulletSP>(HunkUser *hunkUser)
 
 {
   GBullet *this;
@@ -970,7 +971,7 @@ void __cdecl GBullet::AllocateMemory<GBulletSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_bullet.h",0xcf,
                        ASSERT_TYPE_ASSERT,"( ms_gBulletSystem == 0 )","%s");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x13c8,8,"GBullet::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x13c8,8,"GBullet::AllocateMemory");
   memset(this,0,0x13c8);
   GBullet(this);
   this->m_reduceSpreadShotCount = true;
@@ -1076,14 +1077,14 @@ uint __cdecl GAntiLag::GetAntiLagMemorySizeCommon<GAntiLagSP>(void)
 
 // 14203F000  GetMemorySize<GSaveMemorySP>  (game/savememory.h:217)
 
-uint __cdecl GSaveMemory::GetMemorySize<GSaveMemorySP>(uint param_1)
+uint __cdecl GSaveMemory::GetMemorySize<GSaveMemorySP>(uint currentSize)
 
 {
   uint uVar1;
   
   uVar1 = truncate_cast<unsigned_int,unsigned___int64>
-                    ((((ulonglong)param_1 + 0x7f & 0xffffffffffffff80) - (ulonglong)param_1) +
-                     0x17e0b00);
+                    ((((ulonglong)currentSize + 0x7f & 0xffffffffffffff80) - (ulonglong)currentSize)
+                     + 0x17e0b00);
   return uVar1;
 }
 
@@ -1092,7 +1093,8 @@ uint __cdecl GSaveMemory::GetMemorySize<GSaveMemorySP>(uint param_1)
 // global ms_instance 14ad9e680 HighGlobal GMovingPlatforms * (8)
 // global ms_allocatedType 14ad9e67d HighGlobal GameModeType (1)
 
-void __cdecl GMovingPlatforms::AllocateMemory<GMovingPlatformsSP>(HunkUser *param_1,uint param_2)
+void __cdecl
+GMovingPlatforms::AllocateMemory<GMovingPlatformsSP>(HunkUser *hunkUser,uint moverClientCount)
 
 {
   GMovingPlatforms *this;
@@ -1102,12 +1104,12 @@ void __cdecl GMovingPlatforms::AllocateMemory<GMovingPlatformsSP>(HunkUser *para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                        ,0xe1,ASSERT_TYPE_ASSERT,"( ms_instance == 0 )","%s");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x5550,8,"GMovingPlatforms::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x5550,8,"GMovingPlatforms::AllocateMemory");
   memset(this,0,0x5550);
   GMovingPlatforms(this);
   this->_padding_ = (longlong)&GMovingPlatformsSP::_vftable_;
   ms_instance = this;
-  if (0xf8 < param_2) {
+  if (0xf8 < moverClientCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                        ,0xe7,ASSERT_TYPE_ASSERT,
@@ -1116,7 +1118,7 @@ void __cdecl GMovingPlatforms::AllocateMemory<GMovingPlatformsSP>(HunkUser *para
                        "moverClientCount <= ARRAY_COUNT( ms_instance->m_moverClientArray )\n\t%i, %i"
                       );
   }
-  this->m_moverClientCount = param_2;
+  this->m_moverClientCount = moverClientCount;
   ms_allocatedType = SP;
   return;
 }
@@ -1167,7 +1169,7 @@ void __cdecl GBullet::FreeMemory<GBulletSP>(void)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl GAntiLag::AllocateAntiLagMemoryCommon<GAntiLagSP>(HunkUser *param_1)
+void __cdecl GAntiLag::AllocateAntiLagMemoryCommon<GAntiLagSP>(HunkUser *hunkUser)
 
 {
   GAntiLagSP *this;
@@ -1182,7 +1184,7 @@ void __cdecl GAntiLag::AllocateAntiLagMemoryCommon<GAntiLagSP>(HunkUser *param_1
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.h",0xe4,
                        ASSERT_TYPE_ASSERT,"( ms_gAntiLagData == 0 )","%s");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x195400,8,"GAntiLag::AllocateAntiLagMemoryCommon");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x195400,8,"GAntiLag::AllocateAntiLagMemoryCommon");
   ms_gAntiLagData = (GAntiLag *)GAntiLagSP::GAntiLagSP(this);
   ms_allocatedType = SP;
   return;
@@ -1193,7 +1195,7 @@ void __cdecl GAntiLag::AllocateAntiLagMemoryCommon<GAntiLagSP>(HunkUser *param_1
 // global ms_allocatedType 14a6bb8d8 HighGlobal GameModeType (1)
 // global ms_gSaveMemory 14a6bb8d0 HighGlobal GSaveMemory * (8)
 
-void __cdecl GSaveMemory::AllocateMemory<GSaveMemorySP>(HunkUser *param_1)
+void __cdecl GSaveMemory::AllocateMemory<GSaveMemorySP>(HunkUser *hunkUser)
 
 {
   GSaveMemory *pGVar1;
@@ -1208,7 +1210,7 @@ void __cdecl GSaveMemory::AllocateMemory<GSaveMemorySP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savememory.h",0xe8,
                        ASSERT_TYPE_ASSERT,"( ms_gSaveMemory == 0 )","%s");
   }
-  pGVar1 = Mem_HunkUser_AllocInternal(param_1,0x17e0b00,0x80,"GSaveMemory::AllocateMemory");
+  pGVar1 = Mem_HunkUser_AllocInternal(hunkUser,0x17e0b00,0x80,"GSaveMemory::AllocateMemory");
   memset(pGVar1 + 1,0,0x17e0af8);
   *pGVar1 = (GSaveMemory)&GSaveMemorySP::_vftable_;
   ms_gSaveMemory = pGVar1;
@@ -1296,7 +1298,7 @@ void __cdecl GAntiLag::FreeAntiLagMemoryCommon<GAntiLagSP>(void)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl GTurret::AllocateMemory<GTurretSP>(HunkUser *param_1)
+void __cdecl GTurret::AllocateMemory<GTurretSP>(HunkUser *hunkUser)
 
 {
   void *_Dst;
@@ -1309,7 +1311,7 @@ void __cdecl GTurret::AllocateMemory<GTurretSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_turret.h",0xf8,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == GameModeType::NONE )","%s");
   }
-  _Dst = Mem_HunkUser_AllocInternal(param_1,0xa000,8,"GTurret::AllocateMemory");
+  _Dst = Mem_HunkUser_AllocInternal(hunkUser,0xa000,8,"GTurret::AllocateMemory");
   memset(_Dst,0,0xa000);
   uVar2 = 0;
   ppGVar3 = ms_turretArray;
@@ -1460,7 +1462,7 @@ void __cdecl GTurret::FreeMemory<GTurretSP>(void)
 // global ms_allocatedType 14c976244 HighGlobal GameModeType (1)
 // global ms_gMissileSystem 14c976248 HighGlobal GMissile * (8)
 
-void __cdecl GMissile::AllocateMemory<GMissileSP>(HunkUser *param_1)
+void __cdecl GMissile::AllocateMemory<GMissileSP>(HunkUser *hunkUser)
 
 {
   GMissileSP *this;
@@ -1475,7 +1477,7 @@ void __cdecl GMissile::AllocateMemory<GMissileSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_missile.h",0x114,
                        ASSERT_TYPE_ASSERT,"( ms_gMissileSystem == 0 )","%s");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x18,8,"GMissile::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x18,8,"GMissile::AllocateMemory");
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
@@ -1533,10 +1535,10 @@ void __cdecl GMissile::FreeMemory<GMissileSP>(void)
 
 // 14203EFA0  GetMemorySize<GClientSystemSP>  (game/g_client.h:451)
 
-uint __cdecl GClientSystem::GetMemorySize<GClientSystemSP>(uint param_1)
+uint __cdecl GClientSystem::GetMemorySize<GClientSystemSP>(uint maxClients)
 
 {
-  return param_1 * 0xfc50 + 0x18;
+  return maxClients * 0xfc50 + 0x18;
 }
 
 
@@ -1555,11 +1557,11 @@ uint __cdecl GClientSystem::GetMemorySize<GClientSystemSP>(uint param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl GClientSystem::AllocateMemory<GClientSystemSP>(HunkUser *param_1,uint param_2)
+void __cdecl GClientSystem::AllocateMemory<GClientSystemSP>(HunkUser *hunkUser,uint maxClients)
 
 {
   GClientSystem *pGVar1;
-  gclient_s *pgVar2;
+  gclient_s *mem;
   
   if (ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -1571,18 +1573,18 @@ void __cdecl GClientSystem::AllocateMemory<GClientSystemSP>(HunkUser *param_1,ui
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.h",0x1dc,
                        ASSERT_TYPE_ASSERT,"( ms_gClientSystem == 0 )","%s");
   }
-  pGVar1 = Mem_HunkUser_AllocInternal(param_1,0x18,8,"GClientSystem::AllocateMemory");
+  pGVar1 = Mem_HunkUser_AllocInternal(hunkUser,0x18,8,"GClientSystem::AllocateMemory");
   pGVar1->_padding_ = 0;
   pGVar1->m_clientsData = (gclient_s *)0x0;
   *(undefined8 *)&pGVar1->m_clientsDataCount = 0;
-  pgVar2 = Mem_HunkUser_AllocInternal
-                     (param_1,(ulonglong)param_2 * 0xfc50,8,"GClientSystem::AllocateMemory");
-  DebugWipe(pgVar2,(ulonglong)param_2 * 0xfc50);
+  mem = Mem_HunkUser_AllocInternal
+                  (hunkUser,(ulonglong)maxClients * 0xfc50,8,"GClientSystem::AllocateMemory");
+  DebugWipe(mem,(ulonglong)maxClients * 0xfc50);
   *(undefined8 *)&pGVar1->m_clientsDataCount = 0;
   pGVar1->_padding_ = (longlong)&GClientSystemSP::_vftable_;
   ms_gClientSystem = pGVar1;
-  pGVar1->m_clientsData = pgVar2;
-  ms_gClientSystem->m_clientsDataCount = param_2;
+  pGVar1->m_clientsData = mem;
+  ms_gClientSystem->m_clientsDataCount = maxClients;
   ms_allocatedType = SP;
   return;
 }
@@ -1664,7 +1666,7 @@ uint __cdecl GVehicles::GetMemorySize<GVehiclesSP>(void)
 // global ms_allocatedType 14acca584 HighGlobal GameModeType (1)
 // global ms_gVehiclesSystem 14acca588 HighGlobal GVehicles * (8)
 
-void __cdecl GVehicles::AllocateMemory<GVehiclesSP>(HunkUser *param_1)
+void __cdecl GVehicles::AllocateMemory<GVehiclesSP>(HunkUser *hunkUser)
 
 {
   GVehicles *this;
@@ -1679,7 +1681,7 @@ void __cdecl GVehicles::AllocateMemory<GVehiclesSP>(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x251,
                        ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem == 0 )","%s");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x109638,8,"GVehicles::AllocateMemory");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x109638,8,"GVehicles::AllocateMemory");
   memset(&this->m_vehiclePhysicsManager,0,0x109630);
   this->_padding_ = (longlong)&_vftable_;
   BgVehicleEventSystem::BgVehicleEventSystem((BgVehicleEventSystem *)&this->m_vehicleEventSystem);
@@ -1939,41 +1941,41 @@ void __cdecl G_MainSP_RegisterDvars(void)
   float fVar1;
   float fVar2;
   float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  float value;
+  float max;
+  float max_00;
+  float value_00;
   
   ProfLoad_Begin("register game dvars");
   DVARINT_g_player_maxhealth =
        Dvar_RegisterInt("LTNTMKKTPN",100,10,2000,0x2082,"Player\'s maximum health");
-  fVar5 = 1000.0;
-  fVar7 = 1.0;
+  max = 1000.0;
+  value_00 = 1.0;
   DVARFLT_player_damageMultiplier =
        Dvar_RegisterFloat("NLSMMKNMTN",1.0,0.0,1000.0,0xc4,
                           "Player damage is scaled by this amount used by script for setting difficulty level"
                          );
   DVARFLT_player_radiusDamageMultiplier =
-       Dvar_RegisterFloat("NNMKTTLLLN",fVar7,0.0,fVar5,0xc4,
+       Dvar_RegisterFloat("NNMKTTLLLN",value_00,0.0,max,0xc4,
                           "Radius damage to the player is scaled by this amount used by script for setting difficulty level"
                          );
   DVARFLT_player_meleeDamageMultiplier =
-       Dvar_RegisterFloat("MSRSPQNQKP",fVar7,0.0,fVar5,0xc4,
+       Dvar_RegisterFloat("MSRSPQNQKP",value_00,0.0,max,0xc4,
                           "Melee damage to the player is scaled by this amount used by script for setting difficulty level"
                          );
   DVARFLT_player_healthArmorRatio =
-       Dvar_RegisterFloat("LOLTKOLKON",0.0,0.0,fVar7,0xc4,
+       Dvar_RegisterFloat("LOLTKOLKON",0.0,0.0,value_00,0xc4,
                           "Ratio of player\'s maxHealth that should be considered armor for the purpose of drawing on-screen damage indicators."
                          );
-  fVar6 = 3.4028235e+38;
+  max_00 = 3.4028235e+38;
   DVARFLT_g_grenadeDamageMaxHeight =
        Dvar_RegisterFloat("MSKKQLOTT",104.0,0.0,3.4028235e+38,0x84,
                           "Maximum vertical distance at which a grenade will do damage when exploding"
                          );
   DVARFLT_g_changelevel_time =
-       Dvar_RegisterFloat("MLNSOLLMTT",4.0,0.0,fVar6,0x80,"Time for change level fade out");
+       Dvar_RegisterFloat("MLNSOLLMTT",4.0,0.0,max_00,0x80,"Time for change level fade out");
   DVARFLT_g_friendlyfireDamageScale =
-       Dvar_RegisterFloat("LNTOSQKRNR",fVar7,0.0,fVar5,0xc4,
+       Dvar_RegisterFloat("LNTOSQKRNR",value_00,0.0,max,0xc4,
                           "Scales player damage from other players");
   DVARBOOL_player_deathInvulnerableToMelee =
        Dvar_RegisterBool("MRKNTLRQSL",false,0xc4,
@@ -1984,7 +1986,7 @@ void __cdecl G_MainSP_RegisterDvars(void)
                          "The player is invulnerable to projectile attacks during death invulnerability"
                         );
   DVARFLT_turretPlayerAvoidScale =
-       Dvar_RegisterFloat("LSMQTPLRRT",1.7,0.0,fVar6,0x84,
+       Dvar_RegisterFloat("LSMQTPLRRT",1.7,0.0,max_00,0x84,
                           "Auto turrets will try to avoid the player.  They will not choose a target that is within a cone around the player.  The diameter of the cone is the player\'s height, so the cone is smaller, the farther the player is from the turret.  Use this dvar to scale the cone size."
                          );
   DVARBOOL_turretSentryRestrictUsageToOwner =
@@ -1999,9 +2001,9 @@ void __cdecl G_MainSP_RegisterDvars(void)
   DVARINT_g_entinfo_type =
        Dvar_RegisterEnum("MPKQPPKTRP",g_entinfoSP_typeNames,1,4,
                          "Type of entities to display information");
-  fVar4 = 10.0;
+  value = 10.0;
   DVARFLT_g_entinfo_scale =
-       Dvar_RegisterFloat("NSTNNNRRPL",fVar7,0.0,10.0,4,"Scale of the entity information text");
+       Dvar_RegisterFloat("NSTNNNRRPL",value_00,0.0,10.0,4,"Scale of the entity information text");
   DVARINT_g_drawEntBBoxes = Dvar_RegisterInt("MPNTPKSLLT",0,0,4,4,"Draw entity bounding boxes");
   DCONST_DVARBOOL_g_lookAtEntityDebugTrace =
        Dvar_RegisterBool("g_lookAtEntityDebugTrace",false,0x40004,
@@ -2021,28 +2023,28 @@ void __cdecl G_MainSP_RegisterDvars(void)
   fVar2 = 0.0001;
   fVar1 = 0.95;
   DVARFLT_vehSubmarineYawDampening =
-       Dvar_RegisterFloat("NTKQMSSMNS",0.95,0.0001,fVar7,0xc4,"The submarine yaw dampening fraction"
-                         );
+       Dvar_RegisterFloat("NTKQMSSMNS",0.95,0.0001,value_00,0xc4,
+                          "The submarine yaw dampening fraction");
   DVARFLT_vehSubmarinePitchDampening =
-       Dvar_RegisterFloat("PKNLPTTQR",0.9,fVar2,fVar7,0xc4,"The submarine pitch dampening fraction")
-  ;
+       Dvar_RegisterFloat("PKNLPTTQR",0.9,fVar2,value_00,0xc4,
+                          "The submarine pitch dampening fraction");
   DVARFLT_vehSubmarineRollDampening =
-       Dvar_RegisterFloat("LMTSOOOKQO",0.9,fVar2,fVar7,0xc4,"The submarine roll dampening fraction")
-  ;
+       Dvar_RegisterFloat("LMTSOOOKQO",0.9,fVar2,value_00,0xc4,
+                          "The submarine roll dampening fraction");
   DVARFLT_vehSubmarinePitchRestore =
-       Dvar_RegisterFloat("MRNLSNRTLQ",0.99,fVar2,fVar7,0xc4,
+       Dvar_RegisterFloat("MRNLSNRTLQ",0.99,fVar2,value_00,0xc4,
                           "The submarine pitch restore fraction when not moving");
   DVARFLT_vehSubmarineRollRestore =
-       Dvar_RegisterFloat("OMLKOQKTRL",fVar1,fVar2,fVar7,0xc4,
+       Dvar_RegisterFloat("OMLKOQKTRL",fVar1,fVar2,value_00,0xc4,
                           "The submarine roll restore fraction when not moving");
   DVARFLT_vehSubmarineMinVelNoRestore =
-       Dvar_RegisterFloat("NOKKSLLNNO",5.0,0.0,fVar5,0xc4,
+       Dvar_RegisterFloat("NOKKSLLNNO",5.0,0.0,max,0xc4,
                           "The minimum velocity the submarine has when restore is enabled");
   DVARFLT_vehSubmarineForwardDampening =
-       Dvar_RegisterFloat("LSTNKTRSQM",fVar1,fVar2,fVar7,0xc4,
+       Dvar_RegisterFloat("LSTNKTRSQM",fVar1,fVar2,value_00,0xc4,
                           "The submarine forward dampening fraction");
   DVARFLT_vehSubmarineLateralDampening =
-       Dvar_RegisterFloat("OLTTKMTNPO",fVar1,fVar2,fVar7,0xc4,
+       Dvar_RegisterFloat("OLTTKMTNPO",fVar1,fVar2,value_00,0xc4,
                           "The submarine lateral dampening fraction");
   fVar2 = 90.0;
   DVARFLT_vehSubmarineMaxUpPitch =
@@ -2052,59 +2054,59 @@ void __cdecl G_MainSP_RegisterDvars(void)
        Dvar_RegisterFloat("LSLKLPLQPO",fVar3,0.0,fVar2,0xc4,
                           "The max pitch down allowed for the submarine");
   DVARFLT_vehSubmarineMaxRoll =
-       Dvar_RegisterFloat("LLRPLSNSQR",fVar4,0.0,fVar2,0xc4,"The max roll allowed for the submarine"
+       Dvar_RegisterFloat("LLRPLSNSQR",value,0.0,fVar2,0xc4,"The max roll allowed for the submarine"
                          );
   fVar3 = 200.0;
   DVARFLT_vehSubmarineMaxForwardAccel =
-       Dvar_RegisterFloat("NPQLRNMSSL",200.0,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("NPQLRNMSSL",200.0,0.0,max_00,0xc4,
                           "The max forward acceleration allowed for the submarine");
   fVar1 = 20.0;
   DVARFLT_vehSubmarineMaxReverseAccel =
-       Dvar_RegisterFloat("MONMNPPTQM",20.0,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("MONMNPPTQM",20.0,0.0,max_00,0xc4,
                           "The max reverse acceleration allowed for the submarine");
   DVARFLT_vehSubmarineMinForwardVel =
-       Dvar_RegisterFloat("MONQNPLPOS",0.0,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("MONQNPLPOS",0.0,0.0,max_00,0xc4,
                           "The min forward velocity allowed for the submarine (only active when non-zero)"
                          );
   DVARFLT_vehSubmarineMaxForwardVel =
-       Dvar_RegisterFloat("OMNMMMKLNK",fVar3,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("OMNMMMKLNK",fVar3,0.0,max_00,0xc4,
                           "The max forward velocity allowed for the submarine");
   DVARFLT_vehSubmarineMaxReverseVel =
-       Dvar_RegisterFloat("MNKNOSQLQT",fVar1,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("MNKNOSQLQT",fVar1,0.0,max_00,0xc4,
                           "The max reverse velocity allowed for the submarine");
   DVARFLT_vehSubmarineMaxLateralVel =
-       Dvar_RegisterFloat("NLOOTQLMRS",fVar1,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("NLOOTQLMRS",fVar1,0.0,max_00,0xc4,
                           "The max lateral velocity allowed for the submarine");
   DVARFLT_vehSubmarineMaxPositiveBuoyancy =
-       Dvar_RegisterFloat("MSRMSSQNML",40.0,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("MSRMSSQNML",40.0,0.0,max_00,0xc4,
                           "The max positive buoyancy allowed for the submarine");
   DVARFLT_vehSubmarineMaxNegativeBuoyancy =
-       Dvar_RegisterFloat("MOOQQMPQKT",40.0,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("MOOQQMPQKT",40.0,0.0,max_00,0xc4,
                           "The max negative buoyancy allowed for the submarine");
   DVARFLT_vehSubmarineStoppedVel =
-       Dvar_RegisterFloat("OSSMSLRM",0.4,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("OSSMSLRM",0.4,0.0,max_00,0xc4,
                           "The threshold velocity to determine the submarine is stopped");
   DVARFLT_vehSubmarineMaxForwardPitchAccel =
-       Dvar_RegisterFloat("LLOONPKNRL",fVar4,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("LLOONPKNRL",value,0.0,max_00,0xc4,
                           "The max pitch acceleration when moving forward for the submarine");
   DVARFLT_vehSubmarineMaxForwardYawAccel =
-       Dvar_RegisterFloat("MRPQNLKMSM",fVar4,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("MRPQNLKMSM",value,0.0,max_00,0xc4,
                           "The max yaw acceleration when moving forward for the submarine");
   DVARFLT_vehSubmarineMaxReversePitchAccel =
-       Dvar_RegisterFloat("NLKPSNQPOS",5.0,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("NLKPSNQPOS",5.0,0.0,max_00,0xc4,
                           "The max pitch acceleration when moving backwards for the submarine");
   DVARFLT_vehSubmarineMaxReverseYawAccel =
-       Dvar_RegisterFloat("NLPQTPKLN",5.0,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("NLPQTPKLN",5.0,0.0,max_00,0xc4,
                           "The max yaw acceleration when moving backwards for the submarine");
   fVar1 = 3.0;
   DVARFLT_vehSubmarineMaxStoppedPitchAccel =
-       Dvar_RegisterFloat("TPQTTLRNN",3.0,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("TPQTTLRNN",3.0,0.0,max_00,0xc4,
                           "The max pitch acceleration when stopped for the submarine");
   DVARFLT_vehSubmarineMaxStoppedYawAccel =
-       Dvar_RegisterFloat("MLLOKOQTSS",fVar1,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("MLLOKOQTSS",fVar1,0.0,max_00,0xc4,
                           "The max yaw acceleration when stopped for the submarine");
   DVARFLT_vehSubmarineMaxRollAccel =
-       Dvar_RegisterFloat("NRLPQQPNPT",fVar1,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("NRLPQQPNPT",fVar1,0.0,max_00,0xc4,
                           "The max roll acceleration for the submarine");
   DVARINT_vehSubmarineControls =
        Dvar_RegisterInt("LPSMMMLPS",0,0,2,0xc4,
@@ -2117,43 +2119,43 @@ void __cdecl G_MainSP_RegisterDvars(void)
                          "Allow in solid.  Dangerous! Used to push the submarine with a collision brushmodel."
                         );
   DVARFLT_vehSubmarineSideProbeMinDist =
-       Dvar_RegisterFloat("LQNOQSSPMN",24.0,0.0,fVar6,0x84,
+       Dvar_RegisterFloat("LQNOQSSPMN",24.0,0.0,max_00,0x84,
                           "Min distance for the submarine side probe");
   DVARFLT_vehSubmarineSideProbeMaxDist =
-       Dvar_RegisterFloat("NMPOQPSKQL",fVar2,0.0,fVar6,0x84,
+       Dvar_RegisterFloat("NMPOQPSKQL",fVar2,0.0,max_00,0x84,
                           "Max distance for the submarine side probe");
   DVARFLT_vehSubmarineFwdProbeTime =
-       Dvar_RegisterFloat("NLTQPPPSO",1.25,0.0,fVar6,0x84,"The time for the submarine forward probe"
-                         );
+       Dvar_RegisterFloat("NLTQPPPSO",1.25,0.0,max_00,0x84,
+                          "The time for the submarine forward probe");
   fVar1 = 500.0;
   DVARFLT_vehSubmarineSideCollMaxAngAccel =
-       Dvar_RegisterFloat("NNSTQKKKLN",500.0,0.0,fVar6,0x84,"Submarine side probe max angular accel"
-                         );
+       Dvar_RegisterFloat("NNSTQKKKLN",500.0,0.0,max_00,0x84,
+                          "Submarine side probe max angular accel");
   DVARFLT_vehSubmarineSideCollMaxAccel =
-       Dvar_RegisterFloat("OMNTTRKLOP",fVar5,0.0,fVar6,0x84,"Submarine side probe max accel");
+       Dvar_RegisterFloat("OMNTTRKLOP",max,0.0,max_00,0x84,"Submarine side probe max accel");
   DVARFLT_vehSubmarineFwdCollMaxAngAccel =
-       Dvar_RegisterFloat("LTQOKPT",fVar3,0.0,fVar6,0x84,"Submarine forward probe max angular accel"
-                         );
+       Dvar_RegisterFloat("LTQOKPT",fVar3,0.0,max_00,0x84,
+                          "Submarine forward probe max angular accel");
   DVARFLT_vehSubmarineFwdCollMaxAccel =
-       Dvar_RegisterFloat("LKOMSQRTTL",100.0,0.0,fVar6,0x84,"Submarine forward probe max accel");
+       Dvar_RegisterFloat("LKOMSQRTTL",100.0,0.0,max_00,0x84,"Submarine forward probe max accel");
   DVARFLT_vehSubmarineMaxFwdVelRef =
-       Dvar_RegisterFloat("LPLLPQKSOP",fVar1,0.0,fVar6,0x84,
+       Dvar_RegisterFloat("LPLLPQKSOP",fVar1,0.0,max_00,0x84,
                           "Submarine max forward velocity reference for coll adjust");
   DVARFLT_vehSubmarineHorizControlGamma =
-       Dvar_RegisterFloat("MRKQORPPPQ",fVar7,0.0,4.0,0x84,
+       Dvar_RegisterFloat("MRKQORPPPQ",value_00,0.0,4.0,0x84,
                           "Submarine gamma for input on horizontal input");
   DVARFLT_vehSubmarineVertControlGamma =
-       Dvar_RegisterFloat("PNPLPTSMN",fVar7,0.0,4.0,0x84,
+       Dvar_RegisterFloat("PNPLPTSMN",value_00,0.0,4.0,0x84,
                           "Submarine gamma for input on vertical input");
   DVARINT_vehSubmarineBodyRelRotation =
        Dvar_RegisterInt("OMPOPSSLNR",1,0,7,0xc4,
                         "Submarine Body Relative Rotation (0 == world, 1 == body coupled, 2 == horz is roll only, 3 == horz is world yaw, add 4 for camera relative)"
                        );
   DVARFLT_vehSubmarineRollDrivenYaw =
-       Dvar_RegisterFloat("MOSRNTSSOQ",0.0,0.0,fVar6,0xc4,
+       Dvar_RegisterFloat("MOSRNTSSOQ",0.0,0.0,max_00,0xc4,
                           "Submarine roll drives applied yaw (0 mean don\'t scale yaw)");
   DVARFLT_vehBoatRockingScale =
-       Dvar_RegisterFloat("MNLLRPRONL",fVar7,0.0,2.0,0xc4,
+       Dvar_RegisterFloat("MNLLRPRONL",value_00,0.0,2.0,0xc4,
                           "Scale of the boat rocking (usually used to turn off rocking during cinematics)"
                          );
   DVARINT_ai_corpseCount =
@@ -2431,18 +2433,18 @@ void __cdecl G_MainSP_DeregisterDvars(void)
 void __cdecl G_MainSP_FreeEntities(void)
 
 {
-  actor_s *paVar1;
-  bool bVar2;
-  int iVar3;
-  actor_s *paVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  EntHandle *pEVar7;
+  actor_s *pActor;
+  bool bVar1;
+  int iVar2;
+  actor_s *paVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  EntHandle *pEVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  uint *puVar11;
-  ulonglong uVar12;
+  longlong lVar9;
+  uint *puVar10;
+  ulonglong uVar11;
   undefined1 auStackY_20a8 [32];
   AIActorInterface local_2068;
   AIActorInterface *local_2048;
@@ -2450,16 +2452,16 @@ void __cdecl G_MainSP_FreeEntities(void)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_20a8;
-  uVar6 = 0;
-  iVar3 = 0;
+  uVar5 = 0;
+  iVar2 = 0;
   if (0 < level.num_entities) {
-    puVar11 = local_2038;
-    uVar8 = uVar6;
-    uVar9 = uVar6;
-    uVar12 = uVar6;
+    puVar10 = local_2038;
+    uVar7 = uVar5;
+    uVar8 = uVar5;
+    uVar11 = uVar5;
     do {
-      uVar5 = (uint)uVar6;
-      if (0x7ff < uVar5) {
+      uVar4 = (uint)uVar5;
+      if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2470,19 +2472,19 @@ void __cdecl G_MainSP_FreeEntities(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar8] != g_entityIsInUse[uVar9]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar7] != g_entityIsInUse[uVar8]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[uVar9] != '\0') {
-        bVar2 = Path_EntIsNodeParent(uVar5);
-        if (bVar2) {
-          uVar12 = (ulonglong)((int)uVar12 + 1);
-          *puVar11 = uVar5;
-          puVar11 = puVar11 + 1;
+      if (g_entityIsInUse[uVar8] != '\0') {
+        bVar1 = Path_EntIsNodeParent(uVar4);
+        if (bVar1) {
+          uVar11 = (ulonglong)((int)uVar11 + 1);
+          *puVar10 = uVar4;
+          puVar10 = puVar10 + 1;
         }
         else {
           if (GUtils::ms_gUtils == (GUtils *)0x0) {
@@ -2493,17 +2495,17 @@ void __cdecl G_MainSP_FreeEntities(void)
           (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))();
         }
       }
-      iVar3 = (int)uVar12;
-      uVar6 = (ulonglong)(uVar5 + 1);
-      uVar9 = uVar9 + 1;
-      uVar8 = uVar8 + 0x5b0;
-    } while ((int)(uVar5 + 1) < level.num_entities);
+      iVar2 = (int)uVar11;
+      uVar5 = (ulonglong)(uVar4 + 1);
+      uVar8 = uVar8 + 1;
+      uVar7 = uVar7 + 0x5b0;
+    } while ((int)(uVar4 + 1) < level.num_entities);
   }
-  lVar10 = 0;
-  if (0 < iVar3) {
+  lVar9 = 0;
+  if (0 < iVar2) {
     do {
-      uVar5 = local_2038[lVar10];
-      if (0x7ff < uVar5) {
+      uVar4 = local_2038[lVar9];
+      if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2514,14 +2516,14 @@ void __cdecl G_MainSP_FreeEntities(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if (g_entities[(int)uVar5].r.isInUse != g_entityIsInUse[(int)uVar5]) {
+      if (g_entities[(int)uVar4].r.isInUse != g_entityIsInUse[(int)uVar4]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[(int)uVar5] != '\0') {
+      if (g_entityIsInUse[(int)uVar4] != '\0') {
         if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
@@ -2529,43 +2531,43 @@ void __cdecl G_MainSP_FreeEntities(void)
         }
         (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))();
       }
-      lVar10 = lVar10 + 1;
-    } while (lVar10 < iVar3);
+      lVar9 = lVar9 + 1;
+    } while (lVar9 < iVar2);
   }
-  lVar10 = 0;
-  iVar3 = G_IsEntityInUse(0x7fe);
-  if (iVar3 != 0) {
+  lVar9 = 0;
+  iVar2 = G_IsEntityInUse(0x7fe);
+  if (iVar2 != 0) {
     G_FreeEntity(g_entities + 0x7fe);
   }
-  paVar4 = level.actors;
+  paVar3 = level.actors;
   if (level.actors != (actor_s *)0x0) {
     do {
-      paVar1 = (actor_s *)((longlong)&paVar4->_padding_ + lVar10);
-      if (paVar1->inuse != false) {
+      pActor = (actor_s *)((longlong)&paVar3->_padding_ + lVar9);
+      if (pActor->inuse != false) {
         AIActorInterface::AIActorInterface(&local_2068);
         local_2048 = (AIActorInterface *)0x0;
-        AIActorInterface::SetActor(&local_2068,paVar1);
+        AIActorInterface::SetActor(&local_2068,pActor);
         local_2048 = &local_2068;
         (**(code **)(local_2068._padding_ + 0x278))(&local_2068);
-        paVar4 = level.actors;
+        paVar3 = level.actors;
       }
-      lVar10 = lVar10 + 0xee0;
-    } while (lVar10 < 0x23540);
+      lVar9 = lVar9 + 0xee0;
+    } while (lVar9 < 0x23540);
   }
-  pEVar7 = level.droppedWeaponCue;
-  lVar10 = 0x20;
+  pEVar6 = level.droppedWeaponCue;
+  lVar9 = 0x20;
   do {
-    EntHandle::setEnt(pEVar7,(gentity_s *)0x0);
-    pEVar7 = pEVar7 + 1;
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
-  pEVar7 = level.droppedEquipmentCue;
-  lVar10 = 8;
+    EntHandle::setEnt(pEVar6,(gentity_s *)0x0);
+    pEVar6 = pEVar6 + 1;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  pEVar6 = level.droppedEquipmentCue;
+  lVar9 = 8;
   do {
-    EntHandle::setEnt(pEVar7,(gentity_s *)0x0);
-    pEVar7 = pEVar7 + 1;
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
+    EntHandle::setEnt(pEVar6,(gentity_s *)0x0);
+    pEVar6 = pEVar6 + 1;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   G_Targets_RemoveAll();
   if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2644,7 +2646,7 @@ void __cdecl G_MainSP_FreeEntities(void)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
+void __cdecl G_MainSP_AllocateGameMemory(HunkUser *hunkUser,uint maxClients)
 
 {
   actor_s *paVar1;
@@ -2655,18 +2657,18 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
   GMovingPlatforms *this_01;
   GBullet *this_02;
   GClientSystem *pGVar4;
-  gclient_s *pgVar5;
+  gclient_s *mem;
   GCombatSP *this_03;
-  GBallistics *pGVar6;
+  GBallistics *pGVar5;
   GMissileSP *this_04;
   GUtilsSP *this_05;
   GVehicles *this_06;
-  GSaveMemory *pGVar7;
+  GSaveMemory *pGVar6;
   GTargetAssistSP *this_07;
   BgPredictedEntitySystem *this_08;
-  GTurret *pGVar8;
-  uint uVar9;
-  GTurret **ppGVar10;
+  GTurret *pGVar7;
+  uint uVar8;
+  GTurret **ppGVar9;
   
   if (GStatic::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -2678,7 +2680,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.h",0x55,
                        ASSERT_TYPE_ASSERT,"( ms_gameStatics == 0 )","%s");
   }
-  this = Mem_HunkUser_AllocInternal(param_1,0x8708,8,"GStaticSP::AllocateMemorySP");
+  this = Mem_HunkUser_AllocInternal(hunkUser,0x8708,8,"GStaticSP::AllocateMemorySP");
   GStatic::ms_gameStatics = (GStatic *)GStaticSP::GStaticSP(this);
   GStatic::ms_allocatedType = SP;
   if (GameScriptData::ms_allocatedType != NONE) {
@@ -2692,9 +2694,9 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,"( ms_gScriptData == 0 )","%s");
   }
   pGVar2 = Mem_HunkUser_AllocInternal
-                     (param_1,0x3980,8,"GameScriptData::AllocateGameScriptDataMemoryCommon");
+                     (hunkUser,0x3980,8,"GameScriptData::AllocateGameScriptDataMemoryCommon");
   memset(pGVar2 + 1,0,0x393c);
-  uVar9 = 0;
+  uVar8 = 0;
   pGVar2->levelscript = 0;
   pGVar2->delete_ = 0;
   pGVar2->initstructs = 0;
@@ -2724,7 +2726,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.h",0xe4,
                        ASSERT_TYPE_ASSERT,"( ms_gAntiLagData == 0 )","%s");
   }
-  this_00 = Mem_HunkUser_AllocInternal(param_1,0x195400,8,"GAntiLag::AllocateAntiLagMemoryCommon");
+  this_00 = Mem_HunkUser_AllocInternal(hunkUser,0x195400,8,"GAntiLag::AllocateAntiLagMemoryCommon");
   GAntiLag::ms_gAntiLagData = (GAntiLag *)GAntiLagSP::GAntiLagSP(this_00);
   GAntiLag::ms_allocatedType = SP;
   if (GTurret::ms_allocatedType != NONE) {
@@ -2732,34 +2734,34 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_turret.h",0xf8,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == GameModeType::NONE )","%s");
   }
-  pvVar3 = Mem_HunkUser_AllocInternal(param_1,0xa000,8,"GTurret::AllocateMemory");
+  pvVar3 = Mem_HunkUser_AllocInternal(hunkUser,0xa000,8,"GTurret::AllocateMemory");
   memset(pvVar3,0,0xa000);
-  ppGVar10 = GTurret::ms_turretArray;
+  ppGVar9 = GTurret::ms_turretArray;
   do {
-    if (*ppGVar10 != (GTurret *)0x0) {
+    if (*ppGVar9 != (GTurret *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_turret.h",0x100,
                          ASSERT_TYPE_ASSERT,"( !ms_turretArray[turretIndex] )","%s");
     }
-    pGVar8 = (GTurret *)((longlong)(int)uVar9 + (longlong)pvVar3);
-    memset(&pGVar8->m_inuse,0,0x138);
-    uVar9 = uVar9 + 0x140;
-    pGVar8->_padding_ = (longlong)&GTurretSP::_vftable_;
-    *ppGVar10 = pGVar8;
-    ppGVar10 = ppGVar10 + 1;
-  } while (uVar9 < 0xa000);
+    pGVar7 = (GTurret *)((longlong)(int)uVar8 + (longlong)pvVar3);
+    memset(&pGVar7->m_inuse,0,0x138);
+    uVar8 = uVar8 + 0x140;
+    pGVar7->_padding_ = (longlong)&GTurretSP::_vftable_;
+    *ppGVar9 = pGVar7;
+    ppGVar9 = ppGVar9 + 1;
+  } while (uVar8 < 0xa000);
   GTurret::ms_allocatedType = SP;
   if (GMovingPlatforms::ms_instance != (GMovingPlatforms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                        ,0xe1,ASSERT_TYPE_ASSERT,"( ms_instance == 0 )","%s");
   }
-  this_01 = Mem_HunkUser_AllocInternal(param_1,0x5550,8,"GMovingPlatforms::AllocateMemory");
+  this_01 = Mem_HunkUser_AllocInternal(hunkUser,0x5550,8,"GMovingPlatforms::AllocateMemory");
   memset(this_01,0,0x5550);
   GMovingPlatforms::GMovingPlatforms(this_01);
   this_01->_padding_ = (longlong)&GMovingPlatformsSP::_vftable_;
   GMovingPlatforms::ms_instance = this_01;
-  if (0xf8 < param_2) {
+  if (0xf8 < maxClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                        ,0xe7,ASSERT_TYPE_ASSERT,
@@ -2768,7 +2770,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
                        "moverClientCount <= ARRAY_COUNT( ms_instance->m_moverClientArray )\n\t%i, %i"
                       );
   }
-  this_01->m_moverClientCount = param_2;
+  this_01->m_moverClientCount = maxClients;
   GMovingPlatforms::ms_allocatedType = SP;
   if (GConfigStrings::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -2781,7 +2783,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings == 0 )","%s");
   }
   GConfigStrings::ms_gConfigStrings =
-       Mem_HunkUser_AllocInternal(param_1,8,8,"GConfigStrings::AllocateConfigStringsMemoryCommon");
+       Mem_HunkUser_AllocInternal(hunkUser,8,8,"GConfigStrings::AllocateConfigStringsMemoryCommon");
   *GConfigStrings::ms_gConfigStrings = (GConfigStrings)&GConfigStringsSP::_vftable_;
   GConfigStrings::ms_allocatedType = SP;
   if (GBullet::ms_allocatedType != NONE) {
@@ -2794,7 +2796,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_bullet.h",0xcf,
                        ASSERT_TYPE_ASSERT,"( ms_gBulletSystem == 0 )","%s");
   }
-  this_02 = Mem_HunkUser_AllocInternal(param_1,0x13c8,8,"GBullet::AllocateMemory");
+  this_02 = Mem_HunkUser_AllocInternal(hunkUser,0x13c8,8,"GBullet::AllocateMemory");
   memset(this_02,0,0x13c8);
   GBullet::GBullet(this_02);
   this_02->m_reduceSpreadShotCount = true;
@@ -2811,18 +2813,18 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client.h",0x1dc,
                        ASSERT_TYPE_ASSERT,"( ms_gClientSystem == 0 )","%s");
   }
-  pGVar4 = Mem_HunkUser_AllocInternal(param_1,0x18,8,"GClientSystem::AllocateMemory");
+  pGVar4 = Mem_HunkUser_AllocInternal(hunkUser,0x18,8,"GClientSystem::AllocateMemory");
   pGVar4->_padding_ = 0;
   pGVar4->m_clientsData = (gclient_s *)0x0;
   *(undefined8 *)&pGVar4->m_clientsDataCount = 0;
-  pgVar5 = Mem_HunkUser_AllocInternal
-                     (param_1,(ulonglong)param_2 * 0xfc50,8,"GClientSystem::AllocateMemory");
-  DebugWipe(pgVar5,(ulonglong)param_2 * 0xfc50);
+  mem = Mem_HunkUser_AllocInternal
+                  (hunkUser,(ulonglong)maxClients * 0xfc50,8,"GClientSystem::AllocateMemory");
+  DebugWipe(mem,(ulonglong)maxClients * 0xfc50);
   *(undefined8 *)&pGVar4->m_clientsDataCount = 0;
   pGVar4->_padding_ = (longlong)&GClientSystemSP::_vftable_;
   GClientSystem::ms_gClientSystem = pGVar4;
-  pGVar4->m_clientsData = pgVar5;
-  GClientSystem::ms_gClientSystem->m_clientsDataCount = param_2;
+  pGVar4->m_clientsData = mem;
+  GClientSystem::ms_gClientSystem->m_clientsDataCount = maxClients;
   GClientSystem::ms_allocatedType = SP;
   if (GCombat::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
@@ -2834,7 +2836,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_combat.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( ms_gCombatSystem == 0 )","%s");
   }
-  this_03 = Mem_HunkUser_AllocInternal(param_1,0x107f8,8,"GCombat::AllocateMemory");
+  this_03 = Mem_HunkUser_AllocInternal(hunkUser,0x107f8,8,"GCombat::AllocateMemory");
   memset(this_03,0,0x107f8);
   GCombat::ms_gCombatSystem = (GCombat *)GCombatSP::GCombatSP(this_03);
   GCombat::ms_allocatedType = SP;
@@ -2848,7 +2850,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_items.h",0x65,
                        ASSERT_TYPE_ASSERT,"( ms_gItemsSystem == 0 )","%s");
   }
-  GItems::ms_gItemsSystem = Mem_HunkUser_AllocInternal(param_1,0x10,8,"GItems::AllocateMemory");
+  GItems::ms_gItemsSystem = Mem_HunkUser_AllocInternal(hunkUser,0x10,8,"GItems::AllocateMemory");
   *(undefined8 *)&GItems::ms_gItemsSystem->m_shouldUpdateDObjOnSpawn = 0;
   GItems::ms_gItemsSystem->_padding_ = (longlong)&GItemsSP::_vftable_;
   GItems::ms_gItemsSystem->m_shouldUpdateDObjOnSpawn = true;
@@ -2863,14 +2865,14 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ballistics.h",0x67,
                        ASSERT_TYPE_ASSERT,"( ms_gBallisticsSystem == 0 )","%s");
   }
-  pGVar6 = Mem_HunkUser_AllocInternal(param_1,0x29060,8,"GBallistics::AllocateMemory");
-  *(undefined8 *)&pGVar6->field_0x29048 = 0;
-  *(undefined8 *)&pGVar6->field_0x29050 = 0;
-  *(undefined8 *)&pGVar6->field_0x29058 = 0;
-  memset(&pGVar6->field_0x8,0,0x29040);
-  *(undefined ***)pGVar6 = &GBallisticsSP::_vftable_;
+  pGVar5 = Mem_HunkUser_AllocInternal(hunkUser,0x29060,8,"GBallistics::AllocateMemory");
+  *(undefined8 *)&pGVar5->field_0x29048 = 0;
+  *(undefined8 *)&pGVar5->field_0x29050 = 0;
+  *(undefined8 *)&pGVar5->field_0x29058 = 0;
+  memset(&pGVar5->field_0x8,0,0x29040);
+  *(undefined ***)pGVar5 = &GBallisticsSP::_vftable_;
   GBallistics::ms_allocatedType = SP;
-  GBallistics::ms_gBallisticsSystem = pGVar6;
+  GBallistics::ms_gBallisticsSystem = pGVar5;
   if (GMissile::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_missile.h",0x113,
@@ -2881,7 +2883,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_missile.h",0x114,
                        ASSERT_TYPE_ASSERT,"( ms_gMissileSystem == 0 )","%s");
   }
-  this_04 = Mem_HunkUser_AllocInternal(param_1,0x18,8,"GMissile::AllocateMemory");
+  this_04 = Mem_HunkUser_AllocInternal(hunkUser,0x18,8,"GMissile::AllocateMemory");
   *(undefined8 *)this_04 = 0;
   *(undefined8 *)&this_04->field_0x8 = 0;
   *(undefined8 *)&this_04->field_0x10 = 0;
@@ -2898,7 +2900,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x83,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils == 0 )","%s");
   }
-  this_05 = Mem_HunkUser_AllocInternal(param_1,0x10,8,"GUtils::AllocateMemory");
+  this_05 = Mem_HunkUser_AllocInternal(hunkUser,0x10,8,"GUtils::AllocateMemory");
   *(undefined8 *)this_05 = 0;
   *(undefined8 *)&this_05->field_0x8 = 0;
   GUtils::ms_gUtils = (GUtils *)GUtilsSP::GUtilsSP(this_05);
@@ -2913,10 +2915,10 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon.h",0x5d,
                        ASSERT_TYPE_ASSERT,"( ms_gWeaponSystem == 0 )","%s");
   }
-  GWeapon::ms_gWeaponSystem = Mem_HunkUser_AllocInternal(param_1,8,8,"GWeapon::AllocateMemory");
+  GWeapon::ms_gWeaponSystem = Mem_HunkUser_AllocInternal(hunkUser,8,8,"GWeapon::AllocateMemory");
   *GWeapon::ms_gWeaponSystem = (GWeapon)&GWeaponSP::_vftable_;
   GWeapon::ms_allocatedType = SP;
-  GWeaponMap::AllocateMemory(param_1);
+  GWeaponMap::AllocateMemory(hunkUser);
   if (GVehicles::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x250,
@@ -2927,7 +2929,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x251,
                        ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem == 0 )","%s");
   }
-  this_06 = Mem_HunkUser_AllocInternal(param_1,0x109638,8,"GVehicles::AllocateMemory");
+  this_06 = Mem_HunkUser_AllocInternal(hunkUser,0x109638,8,"GVehicles::AllocateMemory");
   memset(&this_06->m_vehiclePhysicsManager,0,0x109630);
   this_06->_padding_ = (longlong)&GVehicles::_vftable_;
   BgVehicleEventSystem::BgVehicleEventSystem((BgVehicleEventSystem *)&this_06->m_vehicleEventSystem)
@@ -2950,7 +2952,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_save.h",0x65,
                        ASSERT_TYPE_ASSERT,"( ms_gSave == 0 )","%s");
   }
-  GSave::ms_gSave = Mem_HunkUser_AllocInternal(param_1,8,8,"GSave::AllocateMemory");
+  GSave::ms_gSave = Mem_HunkUser_AllocInternal(hunkUser,8,8,"GSave::AllocateMemory");
   *GSave::ms_gSave = (GSave)&GSaveSP::_vftable_;
   GSave::ms_weaponNameSize = 0x100;
   GSave::ms_allocatedType = SP;
@@ -2964,11 +2966,11 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savememory.h",0xe8,
                        ASSERT_TYPE_ASSERT,"( ms_gSaveMemory == 0 )","%s");
   }
-  pGVar7 = Mem_HunkUser_AllocInternal(param_1,0x17e0b00,0x80,"GSaveMemory::AllocateMemory");
-  memset(pGVar7 + 1,0,0x17e0af8);
-  *pGVar7 = (GSaveMemory)&GSaveMemorySP::_vftable_;
+  pGVar6 = Mem_HunkUser_AllocInternal(hunkUser,0x17e0b00,0x80,"GSaveMemory::AllocateMemory");
+  memset(pGVar6 + 1,0,0x17e0af8);
+  *pGVar6 = (GSaveMemory)&GSaveMemorySP::_vftable_;
   GSaveMemory::ms_allocatedType = SP;
-  GSaveMemory::ms_gSaveMemory = pGVar7;
+  GSaveMemory::ms_gSaveMemory = pGVar6;
   if (GScript::ms_allocatedType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main.h",0xc9,
@@ -2979,7 +2981,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_main.h",0xca,
                        ASSERT_TYPE_ASSERT,"( ms_gScriptSystem == 0 )","%s");
   }
-  GScript::ms_gScriptSystem = Mem_HunkUser_AllocInternal(param_1,8,8,"GScript::AllocateMemory");
+  GScript::ms_gScriptSystem = Mem_HunkUser_AllocInternal(hunkUser,8,8,"GScript::AllocateMemory");
   *GScript::ms_gScriptSystem = (GScript)&GScriptSP::_vftable_;
   GScript::ms_allocatedType = SP;
   if (GTargetAssist::ms_allocatedType != NONE) {
@@ -2992,7 +2994,7 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.h",0x50,
                        ASSERT_TYPE_ASSERT,"( ms_instance == 0 )","%s");
   }
-  this_07 = Mem_HunkUser_AllocInternal(param_1,0x330,8,"GTargetAssist::AllocateMemory");
+  this_07 = Mem_HunkUser_AllocInternal(hunkUser,0x330,8,"GTargetAssist::AllocateMemory");
   memset(this_07,0,0x330);
   GTargetAssist::ms_instance = (GTargetAssist *)GTargetAssistSP::GTargetAssistSP(this_07);
   GTargetAssist::ms_allocatedType = SP;
@@ -3006,26 +3008,26 @@ void __cdecl G_MainSP_AllocateGameMemory(HunkUser *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_predictedentity.h",0x3a,
                        ASSERT_TYPE_ASSERT,"( ms_gSystem == 0 )","%s");
   }
-  this_08 = Mem_HunkUser_AllocInternal(param_1,0x10,8,"GPredictedEntitySystem::AllocateMemory");
+  this_08 = Mem_HunkUser_AllocInternal(hunkUser,0x10,8,"GPredictedEntitySystem::AllocateMemory");
   this_08->_padding_ = 0;
   *(undefined8 *)&this_08->m_currentPredictionIndex = 0;
   BgPredictedEntitySystem::BgPredictedEntitySystem(this_08);
   this_08->_padding_ = (longlong)&GPredictedEntitySystemSP::_vftable_;
   GPredictedEntitySystem::ms_allocatedType = SP;
   GPredictedEntitySystem::ms_gSystem = (GPredictedEntitySystem *)this_08;
-  Ai_Asm::AllocateMemory(param_1);
-  GPlayer_Asm::AllocateMemory(param_1,param_2);
-  Nav_AllocNavPower(param_1);
-  G_GameInterface_OnAllocateGameMemory(param_1);
-  G_PlayerUse_Allocate(param_1);
-  G_Main_AllocateEntities(param_1);
+  Ai_Asm::AllocateMemory(hunkUser);
+  GPlayer_Asm::AllocateMemory(hunkUser,maxClients);
+  Nav_AllocNavPower(hunkUser);
+  G_GameInterface_OnAllocateGameMemory(hunkUser);
+  G_PlayerUse_Allocate(hunkUser);
+  G_Main_AllocateEntities(hunkUser);
   if (s_actors != (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x358,
                        ASSERT_TYPE_ASSERT,"( s_actors == nullptr )","%s");
   }
-  s_actors = Mem_HunkUser_AllocInternal(param_1,0x23540,8,"G_MainSP_AllocateInternalMemory");
-  pvVar3 = Mem_HunkUser_AllocInternal(param_1,0x2a280,8,"G_MainSP_AllocateInternalMemory");
+  s_actors = Mem_HunkUser_AllocInternal(hunkUser,0x23540,8,"G_MainSP_AllocateInternalMemory");
+  pvVar3 = Mem_HunkUser_AllocInternal(hunkUser,0x2a280,8,"G_MainSP_AllocateInternalMemory");
   paVar1 = s_actors;
   s_actors->_padding_ = (longlong)pvVar3;
   paVar1[1]._padding_ = (longlong)pvVar3 + 0x11c0;
@@ -3660,14 +3662,14 @@ void __cdecl G_MainSP_ShutdownGameMemory(void)
 
 // 142043A60  G_MainSP_GetGameMemoryAllocationSize  (game_sp/g_main_sp.cpp:996)
 
-uint __cdecl G_MainSP_GetGameMemoryAllocationSize(uint param_1)
+uint __cdecl G_MainSP_GetGameMemoryAllocationSize(uint maxClients)
 
 {
   uint uVar1;
   int iVar2;
   uint local_res8 [8];
   
-  local_res8[0] = param_1 * 0xfc50 + 0x1eb658;
+  local_res8[0] = maxClients * 0xfc50 + 0x1eb658;
   uVar1 = GWeaponMap::GetMemorySize();
   local_res8[0] = local_res8[0] + 0x109640 + uVar1;
   uVar1 = truncate_cast<unsigned_int,unsigned___int64>
@@ -3775,13 +3777,13 @@ bool __cdecl G_MainSP_ShouldLoadScripts(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_MainSP_LoadScriptsAndAnims(char *param_1,int param_2,bool param_3)
+void __cdecl G_MainSP_LoadScriptsAndAnims(char *mapName,int savegame,bool isFullInit)
 
 {
   bool bVar1;
   void *_Dst;
-  scrContext_t *psVar2;
-  GameScriptDataSP *pGVar3;
+  scrContext_t *scrContext;
+  GameScriptDataSP *pGVar2;
   undefined1 auStackY_7db8 [32];
   ScriptFunctions local_7d88;
   undefined8 local_7d78;
@@ -3809,7 +3811,7 @@ void __cdecl G_MainSP_LoadScriptsAndAnims(char *param_1,int param_2,bool param_3
   local_7d88.address = local_7d70.m_ptr;
   Scr_Mem_AcquireScriptLocks();
   local_7d58.count = 0;
-  GScrSP_LoadScripts(param_1,&local_7d88,param_2,&local_7d58);
+  GScrSP_LoadScripts(mapName,&local_7d88,savegame,&local_7d58);
   local_7d88._0_8_ = (ulonglong)local_7d88._0_8_ >> 0x20;
   ProfLoad_Begin("GScr_SetScripts");
   GScrSP_SetScripts(&local_7d88,&local_7d58);
@@ -3839,15 +3841,15 @@ void __cdecl G_MainSP_LoadScriptsAndAnims(char *param_1,int param_2,bool param_3
                          ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
     }
     BG_VehicleAnim_FindAnims((BGVehicles *)GVehicles::ms_gVehiclesSystem);
-    Animset_InitAnims(1,param_3);
+    Animset_InitAnims(1,isFullInit);
     bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
     if (bVar1) {
       BG_AnimationMP_FindAnims();
     }
     ScriptableBg_FindAnimations(1);
     BG_TurretAnim_FindAnims(1);
-    psVar2 = ScriptContext_GetFromAnimUser(1);
-    Scr_EmitScriptBundlesAnimations(psVar2);
+    scrContext = ScriptContext_GetFromAnimUser(1);
+    Scr_EmitScriptBundlesAnimations(scrContext);
     Scr_PrecacheAnimTrees(G_Main_HunkAllocXAnimServer,1,MAIN);
     bVar1 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
     if (bVar1) {
@@ -3866,63 +3868,63 @@ void __cdecl G_MainSP_LoadScriptsAndAnims(char *param_1,int param_2,bool param_3
     }
     Animset_FindAnimTrees(1);
     Scr_EndLoadAnimTrees(1);
-    pGVar3 = GameScriptDataSP::GetGameScriptDataSP();
-    pGVar3->actorCorpseInfo[0].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0].entnum = -1;
-    pGVar3->actorCorpseInfo[1].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[1].entnum = -1;
-    pGVar3->actorCorpseInfo[2].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[2].entnum = -1;
-    pGVar3->actorCorpseInfo[3].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[3].entnum = -1;
-    pGVar3->actorCorpseInfo[4].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[4].entnum = -1;
-    pGVar3->actorCorpseInfo[5].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[5].entnum = -1;
-    pGVar3->actorCorpseInfo[6].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[6].entnum = -1;
-    pGVar3->actorCorpseInfo[7].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[7].entnum = -1;
-    pGVar3->actorCorpseInfo[8].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[8].entnum = -1;
-    pGVar3->actorCorpseInfo[9].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[9].entnum = -1;
-    pGVar3->actorCorpseInfo[10].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[10].entnum = -1;
-    pGVar3->actorCorpseInfo[0xb].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0xb].entnum = -1;
-    pGVar3->actorCorpseInfo[0xc].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0xc].entnum = -1;
-    pGVar3->actorCorpseInfo[0xd].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0xd].entnum = -1;
-    pGVar3->actorCorpseInfo[0xe].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0xe].entnum = -1;
-    pGVar3->actorCorpseInfo[0xf].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0xf].entnum = -1;
-    pGVar3->actorCorpseInfo[0x10].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x10].entnum = -1;
-    pGVar3->actorCorpseInfo[0x11].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x11].entnum = -1;
-    pGVar3->actorCorpseInfo[0x12].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x12].entnum = -1;
-    pGVar3->actorCorpseInfo[0x13].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x13].entnum = -1;
-    pGVar3->actorCorpseInfo[0x14].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x14].entnum = -1;
-    pGVar3->actorCorpseInfo[0x15].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x15].entnum = -1;
-    pGVar3->actorCorpseInfo[0x16].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x16].entnum = -1;
-    pGVar3->actorCorpseInfo[0x17].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x17].entnum = -1;
-    pGVar3->actorCorpseInfo[0x18].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x18].entnum = -1;
-    pGVar3->actorCorpseInfo[0x19].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x19].entnum = -1;
-    pGVar3->actorCorpseInfo[0x1a].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x1a].entnum = -1;
-    pGVar3->actorCorpseInfo[0x1b].tree = (XAnimTree *)0x0;
-    pGVar3->actorCorpseInfo[0x1b].entnum = -1;
+    pGVar2 = GameScriptDataSP::GetGameScriptDataSP();
+    pGVar2->actorCorpseInfo[0].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0].entnum = -1;
+    pGVar2->actorCorpseInfo[1].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[1].entnum = -1;
+    pGVar2->actorCorpseInfo[2].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[2].entnum = -1;
+    pGVar2->actorCorpseInfo[3].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[3].entnum = -1;
+    pGVar2->actorCorpseInfo[4].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[4].entnum = -1;
+    pGVar2->actorCorpseInfo[5].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[5].entnum = -1;
+    pGVar2->actorCorpseInfo[6].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[6].entnum = -1;
+    pGVar2->actorCorpseInfo[7].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[7].entnum = -1;
+    pGVar2->actorCorpseInfo[8].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[8].entnum = -1;
+    pGVar2->actorCorpseInfo[9].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[9].entnum = -1;
+    pGVar2->actorCorpseInfo[10].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[10].entnum = -1;
+    pGVar2->actorCorpseInfo[0xb].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0xb].entnum = -1;
+    pGVar2->actorCorpseInfo[0xc].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0xc].entnum = -1;
+    pGVar2->actorCorpseInfo[0xd].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0xd].entnum = -1;
+    pGVar2->actorCorpseInfo[0xe].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0xe].entnum = -1;
+    pGVar2->actorCorpseInfo[0xf].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0xf].entnum = -1;
+    pGVar2->actorCorpseInfo[0x10].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x10].entnum = -1;
+    pGVar2->actorCorpseInfo[0x11].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x11].entnum = -1;
+    pGVar2->actorCorpseInfo[0x12].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x12].entnum = -1;
+    pGVar2->actorCorpseInfo[0x13].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x13].entnum = -1;
+    pGVar2->actorCorpseInfo[0x14].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x14].entnum = -1;
+    pGVar2->actorCorpseInfo[0x15].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x15].entnum = -1;
+    pGVar2->actorCorpseInfo[0x16].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x16].entnum = -1;
+    pGVar2->actorCorpseInfo[0x17].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x17].entnum = -1;
+    pGVar2->actorCorpseInfo[0x18].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x18].entnum = -1;
+    pGVar2->actorCorpseInfo[0x19].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x19].entnum = -1;
+    pGVar2->actorCorpseInfo[0x1a].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x1a].entnum = -1;
+    pGVar2->actorCorpseInfo[0x1b].tree = (XAnimTree *)0x0;
+    pGVar2->actorCorpseInfo[0x1b].entnum = -1;
     PlayerAnimset_ValidateAnimTrees();
   }
   Scr_Mem_ReleaseScriptLocks();
@@ -4011,31 +4013,31 @@ void __cdecl G_MainSP_LoadScriptsAndAnims(char *param_1,int param_2,bool param_3
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
 int __cdecl
-G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,SaveGame **param_6,
-                 int param_7)
+G_MainSP_InitGame(uint randomSeed,int restart,int checksum,int loadScripts,int *savegame,
+                 SaveGame **save,int frameDuration)
 
 {
-  XAnim_s *pXVar1;
+  XAnim_s *anims;
   GSaveMemory *this;
-  MapEnts *pMVar2;
+  MapEnts *pMVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  char *pcVar5;
-  bool bVar6;
-  bool bVar7;
-  int iVar8;
-  scrContext_t *psVar9;
+  char *mapName;
+  bool bVar4;
+  bool bVar5;
+  int iVar6;
+  scrContext_t *psVar7;
   GUtils *this_00;
-  GStatic *pGVar10;
-  longlong lVar11;
-  XAnimTree *pXVar12;
+  GStatic *pGVar8;
+  longlong lVar9;
+  XAnimTree *pXVar10;
   GPlayer_Asm *this_01;
-  SaveHeader *pSVar13;
-  SaveGame *pSVar14;
-  Physics_WorldId PVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  bool bVar18;
+  SaveHeader *pSVar11;
+  SaveGame *pSVar12;
+  Physics_WorldId worldId;
+  uint uVar13;
+  ulonglong uVar14;
+  bool isFullInit;
   undefined1 auStackY_c8 [32];
   uint local_88 [2];
   uint local_80 [2];
@@ -4047,13 +4049,13 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_80[0] = param_1;
-  if (param_7 == 0) {
+  local_80[0] = randomSeed;
+  if (frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x54a,
                        ASSERT_TYPE_ASSERT,"( frameDuration )","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (savegame == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x54b,
                        ASSERT_TYPE_ASSERT,"(savegame)","%s");
@@ -4079,36 +4081,36 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
     GAntiLag::ms_gAntiLagData =
          (GAntiLag *)GAntiLagSP::GAntiLagSP((GAntiLagSP *)GAntiLag::ms_gAntiLagData);
   }
-  bVar18 = param_4 != 0;
+  isFullInit = loadScripts != 0;
   level.cachedTagMat.entnum = 0x7ff;
   level.cachedEntTargetTagMat.entnum = 0x7ff;
   level.currentEntityThink = -1;
   level.initializing = 1;
   level.scriptPrintChannel = 0x18;
-  level.frameDuration = param_7;
-  if ((param_4 == 0) && (param_2 == 0)) {
+  level.frameDuration = frameDuration;
+  if ((loadScripts == 0) && (restart == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x560,
                        ASSERT_TYPE_ASSERT,"(isFullInit || restart)",
                        "%s\n\tShould only not be a full init for fast_restart");
   }
-  psVar9 = ScriptContext_Server();
-  local_78 = psVar9;
-  GScr_Weapon_Init(psVar9,bVar18);
+  psVar7 = ScriptContext_Server();
+  local_78 = psVar7;
+  GScr_Weapon_Init(psVar7,isFullInit);
   PIP_InitAll();
   G_Door_Reset();
   G_Vehicle_ClearServerDefs();
   G_FXEntity_ClearSystem();
   G_SoundEntity_ClearSystem();
   memset(level.mayhemEnts,0,0x100);
-  pMVar2 = cm.mapEnts;
-  uVar17 = 0;
+  pMVar1 = cm.mapEnts;
+  uVar14 = 0;
   if ((cm.mapEnts)->numMayhemScenes != 0) {
     do {
-      level.mayhemEnts[uVar17].targetName = pMVar2->mayhemScenes[uVar17].scriptName;
-      uVar16 = (int)uVar17 + 1;
-      uVar17 = (ulonglong)uVar16;
-    } while (uVar16 < pMVar2->numMayhemScenes);
+      level.mayhemEnts[uVar14].targetName = pMVar1->mayhemScenes[uVar14].scriptName;
+      uVar13 = (int)uVar14 + 1;
+      uVar14 = (ulonglong)uVar13;
+    } while (uVar13 < pMVar1->numMayhemScenes);
   }
   G_LogDebugEntInfoInit();
   g_nextMap = 0;
@@ -4125,9 +4127,9 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
   local_70 = SV_Game_GetMapName();
   Dvar_SetString_Internal(DVARSTR_mapname,local_70);
   Dvar_SetInt_Internal(DVARINT_reloading,0);
-  Path_Init(param_2,true);
-  local_88[0] = (uint)(param_4 == 0);
-  Scr_SetUseCodePosMap(psVar9,0);
+  Path_Init(restart,true);
+  local_88[0] = (uint)(loadScripts == 0);
+  Scr_SetUseCodePosMap(psVar7,0);
   this = GSaveMemory::ms_gSaveMemory;
   if (GSaveMemory::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -4140,61 +4142,61 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
                        ASSERT_TYPE_ASSERT,"( ms_gSaveMemory )","%s");
   }
   (**(code **)((longlong)*GSaveMemory::ms_gSaveMemory + 0x10))(GSaveMemory::ms_gSaveMemory);
-  psVar9 = local_78;
-  if (*param_5 == 0) {
+  psVar7 = local_78;
+  if (*savegame == 0) {
     (**(code **)((longlong)*this + 8))(this);
     GSaveMemorySP::InitializeSaveSystem((GSaveMemorySP *)this);
-    pSVar14 = (SaveGame *)0x0;
-    *param_6 = (SaveGame *)0x0;
-    psVar9 = local_78;
+    pSVar12 = (SaveGame *)0x0;
+    *save = (SaveGame *)0x0;
+    psVar7 = local_78;
   }
   else {
     Scr_ShutdownCodeOffsetMap(local_78);
-    iVar8 = G_SaveSP_PreLoadGame(param_3,(int *)local_88,(uint)(param_2 == 0),param_6);
-    if (iVar8 == 0) {
+    iVar6 = G_SaveSP_PreLoadGame(checksum,(int *)local_88,(uint)(restart == 0),save);
+    if (iVar6 == 0) {
       level.initializing = 0;
       return 0;
     }
-    if (*param_6 == (SaveGame *)0x0) {
+    if (*save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x59f,
                          ASSERT_TYPE_ASSERT,"(*save)","%s");
     }
-    pSVar14 = *param_6;
+    pSVar12 = *save;
   }
-  PVar15 = PHYSICS_WORLD_ID_FIRST;
-  if ((uint)(pSVar14 != (SaveGame *)0x0) != *param_5) {
+  worldId = PHYSICS_WORLD_ID_FIRST;
+  if ((uint)(pSVar12 != (SaveGame *)0x0) != *savegame) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x5a8,
                        ASSERT_TYPE_ASSERT,"((*save != 0) == *savegame)","%s");
   }
-  SV_DemoSP_InitSavegame(param_6);
-  pSVar14 = *param_6;
-  uVar16 = (uint)(pSVar14 != (SaveGame *)0x0);
-  *param_5 = uVar16;
-  if (pSVar14 == (SaveGame *)0x0) {
+  SV_DemoSP_InitSavegame(save);
+  pSVar12 = *save;
+  uVar13 = (uint)(pSVar12 != (SaveGame *)0x0);
+  *savegame = uVar13;
+  if (pSVar12 == (SaveGame *)0x0) {
     SV_DemoSP_Init(local_80);
-    uVar16 = *param_5;
+    uVar13 = *savegame;
   }
-  if ((*param_6 != (SaveGame *)0x0) != uVar16) {
+  if ((*save != (SaveGame *)0x0) != uVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x5b2,
                        ASSERT_TYPE_ASSERT,"((*save != 0) == *savegame)","%s");
   }
-  if (*param_5 == 0) {
-    Scr_ShutdownCodeOffsetMap(psVar9);
+  if (*savegame == 0) {
+    Scr_ShutdownCodeOffsetMap(psVar7);
   }
   G_srand(local_80[0]);
   G_ClientFieldsSP_Init();
   BG_LookAt_Init();
   XAnimIKInit(true);
-  CL_Cameraman_Init(bVar18);
-  if (param_4 != 0) {
+  CL_Cameraman_Init(isFullInit);
+  if (loadScripts != 0) {
     NetConstStrings_CallForCommonShockStrings(G_Main_PrecacheServerShellshock);
   }
-  BG_Camo_InitNCS(bVar18);
+  BG_Camo_InitNCS(isFullInit);
   ProfLoad_Begin("G_SetupWeaponDef");
-  bVar6 = G_Weapon_SetupWeaponDef(true);
+  bVar4 = G_Weapon_SetupWeaponDef(true);
   ProfLoad_End();
   level.openScriptIOFileHandles[0].handle.handle = (fileHandle_t)(sysFileHandle_t)0xffffffffffffffff
   ;
@@ -4207,21 +4209,21 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
   level.currentScriptIOLineMark[0].backup_text = (char *)0x0;
   level.soundAliasFirst = 0x100;
   level.soundAliasLast = 0x100;
-  level.loading = (*param_5 != 0) + LOADING_LEVEL;
-  CL_PreloadSP_InitGame(*param_5 != 0);
-  G_Main_InitSuits(bVar18);
-  bVar7 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-  if (bVar7) {
-    BG_AnimationMP_RegisterSuitAnimIndexes(bVar18);
+  level.loading = (*savegame != 0) + LOADING_LEVEL;
+  CL_PreloadSP_InitGame(*savegame != 0);
+  G_Main_InitSuits(isFullInit);
+  bVar5 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+  if (bVar5) {
+    BG_AnimationMP_RegisterSuitAnimIndexes(isFullInit);
   }
-  Rumble_Init(bVar18);
-  BG_Gesture_InitGestures(bVar18);
-  BG_Camera_Init(bVar18);
-  XAnimCurve_InitCurves(bVar18);
-  BG_BlendSpace2D_InitDefs(bVar18);
-  BG_CarryObject_InitDefs(bVar18);
-  BG_HudOutline_InitDefs(bVar18);
-  BG_Accessory_InitAssets(bVar18);
+  Rumble_Init(isFullInit);
+  BG_Gesture_InitGestures(isFullInit);
+  BG_Camera_Init(isFullInit);
+  XAnimCurve_InitCurves(isFullInit);
+  BG_BlendSpace2D_InitDefs(isFullInit);
+  BG_CarryObject_InitDefs(isFullInit);
+  BG_HudOutline_InitDefs(isFullInit);
+  BG_Accessory_InitAssets(isFullInit);
   if ((local_88[0] == 0) && (GameScriptData::ms_allocatedType != NONE)) {
     if (GameScriptData::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -4266,34 +4268,34 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
   Physics_CreateServerWorlds(1);
   G_Utils_PhysicsCheckPostAssetChangeEmpty();
   do {
-    WorldCollision_InstantiateCollision(PVar15);
-    StaticModels_InstantiateCollision(PVar15);
-    PVar15 = PVar15 + PHYSICS_WORLD_ID_SERVER_DETAIL;
-  } while ((int)PVar15 < 2);
+    WorldCollision_InstantiateCollision(worldId);
+    StaticModels_InstantiateCollision(worldId);
+    worldId = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL;
+  } while ((int)worldId < 2);
   G_Vehicle_InitSystem();
   G_CoverWall_InitSystem();
   G_PlayerUse_InitSystem();
   G_Trigger_InitSystem();
   GMissile::ClearMissileRegistry();
   GMissile::ClearMissileEventRegistry();
-  pdVar3 = DVARINT_ai_corpseLimit;
+  pdVar2 = DVARINT_ai_corpseLimit;
   if (DVARINT_ai_corpseLimit == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_ai_corpseLimit);
-  pdVar4 = DVARINT_ai_corpseCount;
-  iVar8 = (pdVar3->current).integer;
+  pdVar3 = DVARINT_ai_corpseCount;
+  iVar6 = (pdVar2->current).integer;
   if (DVARINT_ai_corpseCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_ai_corpseCount);
-  level.actorCorpseCount = iVar8;
-  if ((pdVar4->current).integer < iVar8) {
-    level.actorCorpseCount = (pdVar4->current).integer;
+  level.actorCorpseCount = iVar6;
+  if ((pdVar3->current).integer < iVar6) {
+    level.actorCorpseCount = (pdVar3->current).integer;
   }
   if (0x1b < level.actorCorpseCount - 1U) {
                     /* WARNING: Subroutine does not return */
@@ -4302,71 +4304,71 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
                        "( level.actorCorpseCount >= 1 && level.actorCorpseCount <= 28 )","%s");
   }
   GStatic::SetActiveStatics();
-  G_Weapon_SetupLevelWeaponDef(bVar6);
-  if (param_4 != 0) {
+  G_Weapon_SetupLevelWeaponDef(bVar4);
+  if (loadScripts != 0) {
     NetConstStrings_CallForLevelShockStrings(G_Main_PrecacheServerShellshock);
   }
-  ScriptableBg_InitNetConstStringDefs(bVar18);
+  ScriptableBg_InitNetConstStringDefs(isFullInit);
   ProfLoad_Begin("Load scripts and anims");
-  pcVar5 = local_70;
+  mapName = local_70;
   if (local_88[0] == 0) {
-    G_MainSP_LoadScriptsAndAnims(local_70,*param_5,bVar18);
-    bVar6 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
-    if ((bVar6) &&
-       ((bVar6 = PlayerASM_IsEnabled(), !bVar6 || (bVar6 = PlayerASM_IsConnectingPaths(), !bVar6))))
+    G_MainSP_LoadScriptsAndAnims(local_70,*savegame,isFullInit);
+    bVar4 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
+    if ((bVar4) &&
+       ((bVar4 = PlayerASM_IsEnabled(), !bVar4 || (bVar4 = PlayerASM_IsConnectingPaths(), !bVar4))))
     {
-      pGVar10 = GStatic::GetGameStatics();
-      lVar11 = (**(code **)((longlong)*pGVar10 + 0x10))();
-      if (lVar11 == 0) {
+      pGVar8 = GStatic::GetGameStatics();
+      lVar9 = (**(code **)((longlong)*pGVar8 + 0x10))();
+      if (lVar9 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x425,
                            ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
       }
-      pXVar1 = *(XAnim_s **)(lVar11 + 0x4530);
-      if (pXVar1 == (XAnim_s *)0x0) {
-        bVar6 = G_Main_ExitAfterToolComplete();
-        if (!bVar6) {
+      anims = *(XAnim_s **)(lVar9 + 0x4530);
+      if (anims == (XAnim_s *)0x0) {
+        bVar4 = G_Main_ExitAfterToolComplete();
+        if (!bVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x434,
                              ASSERT_TYPE_ASSERT,"(!G_MainSP_ShouldLoadScripts())","%s");
         }
       }
       else {
-        iVar8 = 0;
+        iVar6 = 0;
         if (0 < level.maxclients) {
           do {
-            lVar11 = (**(code **)((longlong)*pGVar10 + 0xe0))(pGVar10,iVar8);
-            pXVar12 = XAnimCreateTree(pXVar1,G_Main_HunkAllocXAnimServer,SERVER);
-            iVar8 = iVar8 + 1;
-            *(XAnimTree **)(lVar11 + 0x7f8) = pXVar12;
-          } while (iVar8 < level.maxclients);
+            lVar9 = (**(code **)((longlong)*pGVar8 + 0xe0))(pGVar8,iVar6);
+            pXVar10 = XAnimCreateTree(anims,G_Main_HunkAllocXAnimServer,SERVER);
+            iVar6 = iVar6 + 1;
+            *(XAnimTree **)(lVar9 + 0x7f8) = pXVar10;
+          } while (iVar6 < level.maxclients);
         }
       }
     }
     Ai_Asm::Init(false);
-    bVar6 = PlayerASM_IsEnabled();
-    if (bVar6) {
+    bVar4 = PlayerASM_IsEnabled();
+    if (bVar4) {
       this_01 = GPlayer_Asm::Singleton();
-      BgPlayer_Asm::Init((BgPlayer_Asm *)this_01,bVar18,false);
+      BgPlayer_Asm::Init((BgPlayer_Asm *)this_01,isFullInit,false);
     }
   }
-  psVar9 = local_78;
+  psVar7 = local_78;
   Scr_GetChecksum(local_78,&local_68);
-  if (*param_5 != 0) {
+  if (*savegame != 0) {
     ProfLoad_Begin("Savegame");
-    pSVar13 = G_SaveMemorySP_GetHeader(*param_6);
-    if (((local_68 != pSVar13->scrCheckSum[0]) || (local_64 != pSVar13->scrCheckSum[1])) ||
-       (local_60 != pSVar13->scrCheckSum[2])) {
+    pSVar11 = G_SaveMemorySP_GetHeader(*save);
+    if (((local_68 != pSVar11->scrCheckSum[0]) || (local_64 != pSVar11->scrCheckSum[1])) ||
+       (local_60 != pSVar11->scrCheckSum[2])) {
       if (local_88[0] != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x627,
                            ASSERT_TYPE_ASSERT,"(!useLoadedScripts)","%s");
       }
-      iVar8 = G_SaveSP_GenerateCodePosMap();
-      if (iVar8 == 0) {
+      iVar6 = G_SaveSP_GenerateCodePosMap();
+      if (iVar6 == 0) {
         Com_Printf(0xf,"Save game saved with different script files\n");
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144355870);
-        G_SaveMemorySP_MoveToSegment(*param_6,-1);
+        G_SaveMemorySP_MoveToSegment(*save,-1);
         GStatic::ClearActiveStatics();
         level.loading = LOADING_DONE;
         level.initializing = 0;
@@ -4391,7 +4393,7 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
     level.damageNotifyQueued = false;
     level.introCameraActive = false;
     level.gentities[0x7ff].flags.m_flags[0] = level.gentities[0x7ff].flags.m_flags[0] | 0x100;
-    if (*param_5 == 0) {
+    if (*savegame == 0) {
       BG_Omnvar_LoadGamescopeDefaults((level.gameOmnvars)->omnvars);
     }
     level.actors = s_actors;
@@ -4420,7 +4422,7 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
     ScriptableSv_Init(false);
     Path_PreSpawnInitPaths();
     G_TacGraph_Init();
-    G_InitGlass(pcVar5);
+    G_InitGlass(mapName);
     G_LightSampler_Init();
     ProfLoad_Begin("G_Spawn_EntitiesFromString");
     G_Spawn_EntitiesFromString(true);
@@ -4430,7 +4432,7 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
     G_Spawn_SpawnableNodes();
     Path_ResolveParentIndices();
     Path_PrintAllNodeErrors();
-    Path_PostSpawnInitPaths(false,*param_5 != 0);
+    Path_PostSpawnInitPaths(false,*savegame != 0);
     G_UpdateTrackExtraNodes();
     G_DropActorSpawnersToFloor();
     G_Vehicle_SetupSystem();
@@ -4466,7 +4468,7 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
     if (level.maxclients == 1) {
       AimTarget_Init(0);
       if (level.loading - LOADING_LEVEL < 2) {
-        Scr_FreeEntityList(psVar9);
+        Scr_FreeEntityList(psVar7);
         G_MotionWarp_Reset();
         GStatic::ClearActiveStatics();
         level.initializing = 0;
@@ -4527,20 +4529,20 @@ G_MainSP_InitGame(uint param_1,int param_2,int param_3,int param_4,int *param_5,
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_MainSP_ShutdownGame(int param_1,bool param_2)
+void __cdecl G_MainSP_ShutdownGame(int clearScripts,bool clearDvars)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  scrContext_t *psVar4;
+  uint clientNum;
+  scrContext_t *scrContext;
   Ai_Asm *this;
   GPlayer_Asm *this_00;
-  longlong lVar5;
-  Physics_WorldId PVar6;
+  longlong lVar3;
+  Physics_WorldId worldId;
   
   SV_Demo_ResetDemo();
-  psVar4 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   Com_DPrintf(0xf,"ShutdownGame:\n");
   Com_DPrintf(0xf,"------------------------------------------------------------\n");
   Cmd_UnregisterAllNotifications();
@@ -4550,7 +4552,7 @@ void __cdecl G_MainSP_ShutdownGame(int param_1,bool param_2)
     G_MainSP_FreeEntities();
   }
   G_FXEntitiesFreeAll();
-  GScr_SoundEntity_FreeAll(psVar4);
+  GScr_SoundEntity_FreeAll(scrContext);
   G_HudElem_DestroyAll();
   PIP_DestroyAll();
   if (iVar2 != 0) {
@@ -4565,17 +4567,17 @@ void __cdecl G_MainSP_ShutdownGame(int param_1,bool param_2)
   G_Vehicle_ShutdownSystem();
   G_CoverWall_ShutdownSystem();
   ScriptableSv_Shutdown();
-  GScr_Weapon_Shutdown(psVar4,param_1 != 0);
+  GScr_Weapon_Shutdown(scrContext,clearScripts != 0);
   G_Utils_PhysicsClearPostAssetChange();
   G_MotionWarp_Reset();
   bVar1 = Physics_AreServerWorldsCreated();
   if (bVar1) {
-    PVar6 = PHYSICS_WORLD_ID_SERVER_DETAIL;
+    worldId = PHYSICS_WORLD_ID_SERVER_DETAIL;
     do {
-      StaticModels_ShutdownCollision(PVar6);
-      WorldCollision_ShutdownCollision(PVar6);
-      PVar6 = PVar6 - PHYSICS_WORLD_ID_SERVER_DETAIL;
-    } while (-1 < (int)PVar6);
+      StaticModels_ShutdownCollision(worldId);
+      WorldCollision_ShutdownCollision(worldId);
+      worldId = worldId - PHYSICS_WORLD_ID_SERVER_DETAIL;
+    } while (-1 < (int)worldId);
   }
   iVar2 = G_LoadErrorCleanup();
   bVar1 = Physics_AreServerWorldsCreated();
@@ -4590,24 +4592,24 @@ void __cdecl G_MainSP_ShutdownGame(int param_1,bool param_2)
       G_PhysicsCharacterProxy_RemoveAllCharacters();
       Physics_DestroyServerWorlds();
     }
-    Scr_Abort(psVar4);
+    Scr_Abort(scrContext);
     Com_Printf(0xf,"G_ShutdownGame: save game failed to load\n");
   }
   G_ShutdownGlass();
-  uVar3 = SvClientSP::GetSpClientNum();
-  G_WorldStreaming_ClientDisconnect(uVar3);
+  clientNum = SvClientSP::GetSpClientNum();
+  G_WorldStreaming_ClientDisconnect(clientNum);
   AICommonInterface::ClearThreatBiasGroups();
   Scr_SetString(&level.cachedTagMat.name,0);
   Scr_SetString(&level.cachedEntTargetTagMat.name,0);
-  if ((param_1 == 0) || (level.savepersist == 0)) {
+  if ((clearScripts == 0) || (level.savepersist == 0)) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  Scr_ShutdownSystem(psVar4,'\x01',bVar1,true);
+  Scr_ShutdownSystem(scrContext,'\x01',bVar1,true);
   CL_MainSP_ClearState();
-  if (param_1 != 0) {
+  if (clearScripts != 0) {
     AI_BT_Shutdown();
     Ai_Asm::Shutdown();
     bVar1 = PlayerASM_IsEnabled();
@@ -4626,10 +4628,10 @@ void __cdecl G_MainSP_ShutdownGame(int param_1,bool param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x40,
                            ASSERT_TYPE_ASSERT,"( ms_gameStatics )","%s");
       }
-      lVar5 = (**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))();
-      if (*(XAnimTree **)(lVar5 + 0x7f8) != (XAnimTree *)0x0) {
-        XAnimFreeTree(*(XAnimTree **)(lVar5 + 0x7f8),(_func___cdecl_void_void_ptr_ulong64 *)0x0);
-        *(undefined8 *)(lVar5 + 0x7f8) = 0;
+      lVar3 = (**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))();
+      if (*(XAnimTree **)(lVar3 + 0x7f8) != (XAnimTree *)0x0) {
+        XAnimFreeTree(*(XAnimTree **)(lVar3 + 0x7f8),(_func___cdecl_void_void_ptr_ulong64 *)0x0);
+        *(undefined8 *)(lVar3 + 0x7f8) = 0;
       }
     }
     GScrSP_ClearAITypeScriptTable();
@@ -4654,11 +4656,11 @@ void __cdecl G_MainSP_ShutdownGame(int param_1,bool param_2)
   if (iVar2 == 0) {
     EntHandle::Shutdown();
   }
-  if (param_2) {
+  if (clearDvars) {
     G_MainSP_DeregisterDvars();
     Dvar_ResetDvars(0x40,DVAR_SOURCE_INTERNAL);
   }
-  G_Main_ShutdownCommon(param_1 != 0,param_2);
+  G_Main_ShutdownCommon(clearScripts != 0,clearDvars);
   return;
 }
 
@@ -4684,10 +4686,10 @@ bool __cdecl G_MainSP_IsNextMapWaiting(void)
 
 // 14204A3D0  G_MainSP_SetNextMap  (game_sp/g_main_sp.cpp:1991)
 
-void __cdecl G_MainSP_SetNextMap(char *param_1)
+void __cdecl G_MainSP_SetNextMap(char *mapname)
 
 {
-  Core_strcpy(&g_nextMap,0x40,param_1);
+  Core_strcpy(&g_nextMap,0x40,mapname);
   return;
 }
 
@@ -4955,34 +4957,34 @@ void __cdecl G_MainSP_CheckReloadStatus(void)
 void __cdecl G_MainSP_ShowEntityInfo(void)
 
 {
-  bool bVar1;
-  actor_s *paVar2;
+  bool isLeakDisplay;
+  actor_s *paVar1;
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
+  dvar_t *pdVar5;
   dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
-  ushort uVar9;
+  bool bVar7;
+  ushort uVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  int iVar12;
-  cg_t *pcVar13;
-  GEntityHandlerList *pGVar14;
-  char *pcVar15;
-  uint uVar16;
-  RefdefViewOrg *pRVar17;
-  gentity_s *pgVar18;
-  longlong lVar19;
-  longlong lVar20;
-  float fVar21;
+  int iVar11;
+  cg_t *pcVar12;
+  GEntityHandlerList *pGVar13;
+  char *text;
+  uint uVar14;
+  RefdefViewOrg *pRVar15;
+  gentity_s *pgVar16;
+  longlong lVar17;
+  longlong lVar18;
+  float fVar19;
   undefined1 auStackY_118 [32];
   vec3_t local_d0;
   vec3_t local_c0 [2];
   trace_t local_a8;
   ulonglong local_48;
   
-  pdVar6 = DVARBOOL_entityLeakDisplay;
+  pdVar5 = DVARBOOL_entityLeakDisplay;
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
   if (DVARBOOL_entityLeakDisplay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4990,46 +4992,46 @@ void __cdecl G_MainSP_ShowEntityInfo(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_entityLeakDisplay);
-  pdVar7 = DVARINT_bg_entinfo;
-  bVar1 = (pdVar6->current).enabled;
+  pdVar6 = DVARINT_bg_entinfo;
+  isLeakDisplay = (pdVar5->current).enabled;
   if (DVARINT_bg_entinfo == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_bg_entinfo);
-  if (((pdVar7->current).integer == 0) && (bVar1 == false)) {
+  if (((pdVar6->current).integer == 0) && (isLeakDisplay == false)) {
     return;
   }
-  pcVar13 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pdVar6 = DVARINT_bg_entinfo;
-  if (pcVar13 == (cg_t *)0xffffffffffff96d0) {
+  pcVar12 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+  pdVar5 = DVARINT_bg_entinfo;
+  if (pcVar12 == (cg_t *)0xffffffffffff96d0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                        ASSERT_TYPE_ASSERT,"(refdefView)","%s");
   }
-  uVar16 = (pcVar13->refdef).view.refdefViewOrg_aab;
-  pRVar17 = &(pcVar13->refdef).view.org;
-  if (pRVar17 == (RefdefViewOrg *)0x0) {
+  uVar14 = (pcVar12->refdef).view.refdefViewOrg_aab;
+  pRVar15 = &(pcVar12->refdef).view.org;
+  if (pRVar15 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
-  uVar10 = (uint)pRVar17 ^ uVar16;
-  uVar11 = (int)pcVar13 + 0x693cU ^ uVar16;
-  local_d0.v[0] = (float)((uVar10 + 2) * uVar10 ^ (uint)(pRVar17->org).v[0]);
-  local_d0.v[1] = (float)((uVar11 + 2) * uVar11 ^ (uint)(pcVar13->refdef).view.org.org.v[1]);
-  uVar16 = (int)pcVar13 + 0x6940U ^ uVar16;
-  local_d0.v[2] = (float)((uVar16 + 2) * uVar16 ^ (uint)(pcVar13->refdef).view.org.org.v[2]);
-  if (bVar1 == false) {
+  uVar9 = (uint)pRVar15 ^ uVar14;
+  uVar10 = (int)pcVar12 + 0x693cU ^ uVar14;
+  local_d0.v[0] = (float)((uVar9 + 2) * uVar9 ^ (uint)(pRVar15->org).v[0]);
+  local_d0.v[1] = (float)((uVar10 + 2) * uVar10 ^ (uint)(pcVar12->refdef).view.org.org.v[1]);
+  uVar14 = (int)pcVar12 + 0x6940U ^ uVar14;
+  local_d0.v[2] = (float)((uVar14 + 2) * uVar14 ^ (uint)(pcVar12->refdef).view.org.org.v[2]);
+  if (isLeakDisplay == false) {
     if (DVARINT_bg_entinfo == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_bg_entinfo);
-    pdVar7 = DVARINT_bg_entinfo;
-    if ((pdVar6->current).integer != 2) {
+    pdVar6 = DVARINT_bg_entinfo;
+    if ((pdVar5->current).integer != 2) {
       if (DVARINT_bg_entinfo == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5037,73 +5039,73 @@ void __cdecl G_MainSP_ShowEntityInfo(void)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_bg_entinfo);
-      if (((((pdVar7->current).integer != 3) &&
-           (iVar12 = Dvar_GetInt_Internal_DebugName(DVARINT_bg_entinfo,"bg_entinfo"), iVar12 != 5))
-          && (iVar12 = Dvar_GetInt_Internal_DebugName(DVARINT_bg_entinfo,"bg_entinfo"), iVar12 != 7)
-          ) && (iVar12 = Dvar_GetInt_Internal_DebugName(DVARINT_bg_entinfo,"bg_entinfo"),
-               iVar12 != 8)) goto LAB_14204a89c;
+      if (((((pdVar6->current).integer != 3) &&
+           (iVar11 = Dvar_GetInt_Internal_DebugName(DVARINT_bg_entinfo,"bg_entinfo"), iVar11 != 5))
+          && (iVar11 = Dvar_GetInt_Internal_DebugName(DVARINT_bg_entinfo,"bg_entinfo"), iVar11 != 7)
+          ) && (iVar11 = Dvar_GetInt_Internal_DebugName(DVARINT_bg_entinfo,"bg_entinfo"),
+               iVar11 != 8)) goto LAB_14204a89c;
     }
-    pcVar13 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    pdVar6 = DVARINT_g_entinfo_type;
-    local_c0[0]._0_4_ = *(float *)&(pcVar13->refdef).view.axis * 16000.0 + local_d0.v[0];
+    pcVar12 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+    pdVar5 = DVARINT_g_entinfo_type;
+    local_c0[0]._0_4_ = *(float *)&(pcVar12->refdef).view.axis * 16000.0 + local_d0.v[0];
     local_c0[0]._4_4_ =
-         *(float *)((longlong)&(pcVar13->refdef).view.axis + 4) * 16000.0 + local_d0.v[1];
+         *(float *)((longlong)&(pcVar12->refdef).view.axis + 4) * 16000.0 + local_d0.v[1];
     local_c0[0]._8_4_ =
-         *(float *)((longlong)&(pcVar13->refdef).view.axis + 8) * 16000.0 + local_d0.v[2];
+         *(float *)((longlong)&(pcVar12->refdef).view.axis + 8) * 16000.0 + local_d0.v[2];
     if (DVARINT_g_entinfo_type == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_g_entinfo_type);
-    if ((pdVar6->current).integer == 1) {
-      iVar12 = 0x2004000;
+    if ((pdVar5->current).integer == 1) {
+      iVar11 = 0x2004000;
     }
-    else if ((pdVar6->current).integer == 2) {
-      iVar12 = 0x800000;
+    else if ((pdVar5->current).integer == 2) {
+      iVar11 = 0x800000;
     }
     else {
-      iVar12 = 0x2806080;
+      iVar11 = 0x2806080;
     }
-    G_Main_TraceCapsule(&local_a8,&local_d0,local_c0,&bounds_origin,0,iVar12);
-    uVar9 = Trace_GetEntityHitId(&local_a8);
-    pGVar14 = G_Main_GetEntHandlerList(g_entities + uVar9);
-    if (pGVar14->entinfo != (_func___cdecl_void_gentity_s_ptr_vec3_t_ptr *)0x0) {
-      Dvar_SetInt_Internal(DVARINT_ai_debugEntIndex,(uint)uVar9);
+    G_Main_TraceCapsule(&local_a8,&local_d0,local_c0,&bounds_origin,0,iVar11);
+    uVar8 = Trace_GetEntityHitId(&local_a8);
+    pGVar13 = G_Main_GetEntHandlerList(g_entities + uVar8);
+    if (pGVar13->entinfo != (_func___cdecl_void_gentity_s_ptr_vec3_t_ptr *)0x0) {
+      Dvar_SetInt_Internal(DVARINT_ai_debugEntIndex,(uint)uVar8);
       lastEntTime = level.time;
     }
-    pdVar6 = DVARINT_ai_debugEntIndex;
+    pdVar5 = DVARINT_ai_debugEntIndex;
     if (DVARINT_ai_debugEntIndex == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-    pgVar18 = g_entities;
-    if (((pdVar6->current).integer != -1) && (level.time < lastEntTime + 30000)) {
-      iVar12 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_debugEntIndex,"ai_debugEntIndex");
-      pgVar18 = pgVar18 + iVar12;
-      if ((pgVar18->actor != (actor_s *)0x0) &&
-         (iVar12 = Dvar_GetInt_Internal_DebugName
-                             (DVARINT_ai_debugCoverEntityNum,"ai_debugCoverEntityNum"), 0 < iVar12))
+    pgVar16 = g_entities;
+    if (((pdVar5->current).integer != -1) && (level.time < lastEntTime + 30000)) {
+      iVar11 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_debugEntIndex,"ai_debugEntIndex");
+      pgVar16 = pgVar16 + iVar11;
+      if ((pgVar16->actor != (actor_s *)0x0) &&
+         (iVar11 = Dvar_GetInt_Internal_DebugName
+                             (DVARINT_ai_debugCoverEntityNum,"ai_debugCoverEntityNum"), 0 < iVar11))
       {
-        Dvar_SetInt_Internal(DVARINT_ai_debugCoverEntityNum,(int)(pgVar18->s).number);
+        Dvar_SetInt_Internal(DVARINT_ai_debugCoverEntityNum,(int)(pgVar16->s).number);
       }
-      pGVar14 = G_Main_GetEntHandlerList(pgVar18);
-      if (pGVar14->entinfo != (_func___cdecl_void_gentity_s_ptr_vec3_t_ptr *)0x0) {
-        (*pGVar14->entinfo)(pgVar18,&local_d0);
+      pGVar13 = G_Main_GetEntHandlerList(pgVar16);
+      if (pGVar13->entinfo != (_func___cdecl_void_gentity_s_ptr_vec3_t_ptr *)0x0) {
+        (*pGVar13->entinfo)(pgVar16,&local_d0);
       }
     }
   }
   else {
 LAB_14204a89c:
-    uVar16 = 0;
+    uVar14 = 0;
     if (0 < level.num_entities) {
-      fVar21 = 262144.0;
-      lVar19 = 0;
-      lVar20 = 0;
+      fVar19 = 262144.0;
+      lVar17 = 0;
+      lVar18 = 0;
       do {
-        if (0x7ff < uVar16) {
+        if (0x7ff < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -5114,7 +5116,7 @@ LAB_14204a89c:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar20] != g_entityIsInUse[lVar19])
+        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar18] != g_entityIsInUse[lVar17])
         {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
@@ -5122,28 +5124,28 @@ LAB_14204a89c:
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (((g_entityIsInUse[lVar19] != '\0') &&
-            ((pgVar18 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar20),
-             bVar1 != false || ((pgVar18->r).isLinked != '\0')))) &&
-           ((short)(pgVar18->s).eType < 0x1d)) {
-          if (bVar1 != false) {
-            bVar8 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
-                    ::TestFlagInternal(&pgVar18->flags,ACTIVE,0x1e);
-            if (bVar8) goto LAB_14204ab3f;
-            local_c0[0]._0_4_ = (pgVar18->r).currentOrigin.v[0];
-            local_c0[0]._4_4_ = (pgVar18->r).currentOrigin.v[1];
-            local_c0[0]._8_4_ = (pgVar18->r).currentOrigin.v[2];
-            G_GetEntityTypeName(pgVar18);
-            pcVar15 = va("%i %s");
-            G_Utils_DisplayInfoLine(local_c0,pcVar15,&colorRed);
-            fVar3 = local_d0.v[0] - (pgVar18->r).currentOrigin.v[0];
-            fVar4 = local_d0.v[1] - (pgVar18->r).currentOrigin.v[1];
-            fVar5 = local_d0.v[2] - (pgVar18->r).currentOrigin.v[2];
-            if (fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 <= fVar21) {
-              G_Utils_DisplayEntityInfo(pgVar18,&colorRed,bVar1,local_c0);
+        if (((g_entityIsInUse[lVar17] != '\0') &&
+            ((pgVar16 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar18),
+             isLeakDisplay != false || ((pgVar16->r).isLinked != '\0')))) &&
+           ((short)(pgVar16->s).eType < 0x1d)) {
+          if (isLeakDisplay != false) {
+            bVar7 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
+                    ::TestFlagInternal(&pgVar16->flags,ACTIVE,0x1e);
+            if (bVar7) goto LAB_14204ab3f;
+            local_c0[0]._0_4_ = (pgVar16->r).currentOrigin.v[0];
+            local_c0[0]._4_4_ = (pgVar16->r).currentOrigin.v[1];
+            local_c0[0]._8_4_ = (pgVar16->r).currentOrigin.v[2];
+            G_GetEntityTypeName(pgVar16);
+            text = va("%i %s");
+            G_Utils_DisplayInfoLine(local_c0,text,&colorRed);
+            fVar2 = local_d0.v[0] - (pgVar16->r).currentOrigin.v[0];
+            fVar3 = local_d0.v[1] - (pgVar16->r).currentOrigin.v[1];
+            fVar4 = local_d0.v[2] - (pgVar16->r).currentOrigin.v[2];
+            if (fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 <= fVar19) {
+              G_Utils_DisplayEntityInfo(pgVar16,&colorRed,isLeakDisplay,local_c0);
             }
           }
-          pdVar6 = DVARINT_g_entinfo_type;
+          pdVar5 = DVARINT_g_entinfo_type;
           if (DVARINT_g_entinfo_type == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5151,25 +5153,25 @@ LAB_14204a89c:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARINT_g_entinfo_type);
-          if ((pdVar6->current).integer == 1) {
-            paVar2 = pgVar18->actor;
+          if ((pdVar5->current).integer == 1) {
+            paVar1 = pgVar16->actor;
 joined_r0x00014204ab1b:
-            if (paVar2 == (actor_s *)0x0) goto LAB_14204ab3f;
+            if (paVar1 == (actor_s *)0x0) goto LAB_14204ab3f;
           }
-          else if ((pdVar6->current).integer == 2) {
-            paVar2 = (actor_s *)pgVar18->vehicle;
+          else if ((pdVar5->current).integer == 2) {
+            paVar1 = (actor_s *)pgVar16->vehicle;
             goto joined_r0x00014204ab1b;
           }
-          pGVar14 = G_Main_GetEntHandlerList(pgVar18);
-          if (pGVar14->entinfo != (_func___cdecl_void_gentity_s_ptr_vec3_t_ptr *)0x0) {
-            (*pGVar14->entinfo)(pgVar18,&local_d0);
+          pGVar13 = G_Main_GetEntHandlerList(pgVar16);
+          if (pGVar13->entinfo != (_func___cdecl_void_gentity_s_ptr_vec3_t_ptr *)0x0) {
+            (*pGVar13->entinfo)(pgVar16,&local_d0);
           }
         }
 LAB_14204ab3f:
-        uVar16 = uVar16 + 1;
-        lVar19 = lVar19 + 1;
-        lVar20 = lVar20 + 0x5b0;
-      } while ((int)uVar16 < level.num_entities);
+        uVar14 = uVar14 + 1;
+        lVar17 = lVar17 + 1;
+        lVar18 = lVar18 + 0x5b0;
+      } while ((int)uVar14 < level.num_entities);
     }
   }
   return;
@@ -5384,7 +5386,7 @@ void __cdecl G_MainSP_DebugDumpAnims(void)
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   gentity_s *pgVar3;
-  char *pcVar4;
+  char *header;
   
   pdVar1 = DVARINT_g_dumpAnims;
   if (DVARINT_g_dumpAnims == (dvar_t *)0x0) {
@@ -5408,7 +5410,7 @@ void __cdecl G_MainSP_DebugDumpAnims(void)
                          "( Dvar_GetInt_Internal_DebugName( DVARINT_g_dumpAnims, \"g_dumpAnims\" ) < ( 2048 ) )"
                          ,"%s");
     }
-    pcVar4 = va("server: (level time:%d)\n");
+    header = va("server: (level time:%d)\n");
     pgVar3 = level.gentities;
     pdVar1 = DVARINT_g_dumpAnims;
     if (DVARINT_g_dumpAnims == (dvar_t *)0x0) {
@@ -5417,7 +5419,7 @@ void __cdecl G_MainSP_DebugDumpAnims(void)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_g_dumpAnims);
-    SV_Game_DObjDisplayAnim(pgVar3 + (pdVar1->current).integer,pcVar4);
+    SV_Game_DObjDisplayAnim(pgVar3 + (pdVar1->current).integer,header);
   }
   if (g_animSP_lastDumpCommandTime == level.time) {
     Com_Printf(0x13,"\n");
@@ -5484,9 +5486,9 @@ void __cdecl G_MainSP_LoadLevel(void)
 
 {
   bool bVar1;
-  int iVar2;
-  ServerFrameSmoothStatus SVar3;
-  scrContext_t *psVar4;
+  int clientNum;
+  ServerFrameSmoothStatus SVar2;
+  scrContext_t *scrContext;
   
   if (1 < level.loading - LOADING_LEVEL) {
                     /* WARNING: Subroutine does not return */
@@ -5505,7 +5507,7 @@ void __cdecl G_MainSP_LoadLevel(void)
   }
   GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,"defaultactor");
   ProfLoad_End();
-  psVar4 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   ProfLoad_Begin("Scr_InitSystem");
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
@@ -5519,13 +5521,13 @@ void __cdecl G_MainSP_LoadLevel(void)
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  Scr_InitSystem(psVar4,1,MAIN,level.frameDuration,level.frameDuration);
+  Scr_InitSystem(scrContext,1,MAIN,level.frameDuration,level.frameDuration);
   ProfLoad_End();
   ProfLoad_Begin("Scr_SetLoading 1");
-  Scr_SetLoading(psVar4,1);
+  Scr_SetLoading(scrContext,1);
   ProfLoad_End();
   ProfLoad_Begin("Scr_AllocGameVariable");
-  Scr_AllocGameVariable(psVar4);
+  Scr_AllocGameVariable(scrContext);
   ProfLoad_End();
   bVar1 = Com_GameMode_SupportsFeature(SOUND_SERVER_CULL);
   if (!bVar1) {
@@ -5541,8 +5543,8 @@ void __cdecl G_MainSP_LoadLevel(void)
   level.bMissionForceFailed = 0;
   Physics_AddPendingBodies(PHYSICS_WORLD_ID_FIRST);
   Physics_AddPendingBodies(PHYSICS_WORLD_ID_SERVER_DETAIL);
-  iVar2 = SvClientSP::GetSpClientNum();
-  G_ClientSP_ClientBegin(iVar2);
+  clientNum = SvClientSP::GetSpClientNum();
+  G_ClientSP_ClientBegin(clientNum);
   ProfLoad_End();
   bVar1 = G_Main_ExitAfterToolComplete();
   if (!bVar1) {
@@ -5561,9 +5563,9 @@ void __cdecl G_MainSP_LoadLevel(void)
   ProfLoad_End();
   ProfLoad_Begin("G_RunFrame");
   Profile_Begin(0x25c);
-  SVar3 = G_MainSP_RunFrame_Internal(SV_FRAME_DO_ALL,0);
+  SVar2 = G_MainSP_RunFrame_Internal(SV_FRAME_DO_ALL,0);
   Profile_EndInternal((double *)0x0);
-  if (SVar3 == SV_FRAME_SMOOTH_DONE) {
+  if (SVar2 == SV_FRAME_SMOOTH_DONE) {
     Profile_Begin(0x25d);
     if (GAntiLag::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -5604,9 +5606,9 @@ void __cdecl G_MainSP_LoadLevel(void)
   CL_PreloadSP_LoadLevelDone(level.loading == LOADING_SAVEGAME);
   ScriptableSv_InitServerInstances();
   ProfLoad_Begin("Scr_SetLoading 0");
-  Scr_SetLoading(psVar4,0);
+  Scr_SetLoading(scrContext,0);
   ProfLoad_End();
-  Scr_InitUsageAnalysis(psVar4);
+  Scr_InitUsageAnalysis(scrContext);
   GScr_ResetOpcodeProfile();
   if ((level.gentities)->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5667,18 +5669,18 @@ void __cdecl G_MainSP_LoadLevel(void)
 void __cdecl G_MainSP_UpdateLevelStartPlayerStreaming(void)
 
 {
-  uint uVar1;
-  int iVar2;
-  playerState_s *ppVar3;
-  XModel *pXVar4;
+  uint clientIndex;
+  int iVar1;
+  playerState_s *ps;
+  XModel *handModel;
   undefined1 auStackY_78 [32];
   vec3_t local_38;
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  uVar1 = SvClientSP::GetSpClientNum();
-  if (0x7ff < uVar1) {
+  clientIndex = SvClientSP::GetSpClientNum();
+  if (0x7ff < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -5689,51 +5691,51 @@ void __cdecl G_MainSP_UpdateLevelStartPlayerStreaming(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[(int)uVar1].r.isInUse != g_entityIsInUse[(int)uVar1]) {
+  if (g_entities[(int)clientIndex].r.isInUse != g_entityIsInUse[(int)clientIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[(int)uVar1] == '\0') {
+  if (g_entityIsInUse[(int)clientIndex] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x981,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( clientNum ))","%s");
   }
-  ppVar3 = G_GetEntityPlayerState(g_entities + (int)uVar1);
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerState(g_entities + (int)clientIndex);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x984,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar2 = BGVehicles::IsRemoteDrivingVehicle(ppVar3);
-  if (iVar2 == 0) {
-    local_28.v[0] = g_entities[(int)uVar1].r.currentOrigin.v[0];
-    local_28.v[1] = g_entities[(int)uVar1].r.currentOrigin.v[1];
-    local_28.v[2] = g_entities[(int)uVar1].r.currentOrigin.v[2];
-    local_38.v[0] = g_entities[(int)uVar1].r.currentAngles.v[0];
-    local_38.v[1] = g_entities[(int)uVar1].r.currentAngles.v[1];
-    local_38.v[2] = g_entities[(int)uVar1].r.currentAngles.v[2];
+  iVar1 = BGVehicles::IsRemoteDrivingVehicle(ps);
+  if (iVar1 == 0) {
+    local_28.v[0] = g_entities[(int)clientIndex].r.currentOrigin.v[0];
+    local_28.v[1] = g_entities[(int)clientIndex].r.currentOrigin.v[1];
+    local_28.v[2] = g_entities[(int)clientIndex].r.currentOrigin.v[2];
+    local_38.v[0] = g_entities[(int)clientIndex].r.currentAngles.v[0];
+    local_38.v[1] = g_entities[(int)clientIndex].r.currentAngles.v[1];
+    local_38.v[2] = g_entities[(int)clientIndex].r.currentAngles.v[2];
   }
   else {
-    local_28.v[0] = (ppVar3->vehicleState).origin.v[0];
-    local_28.v[1] = (ppVar3->vehicleState).origin.v[1];
-    local_28.v[2] = (ppVar3->vehicleState).origin.v[2];
-    local_38.v[0] = (ppVar3->vehicleState).angles.v[0];
-    local_38.v[1] = (ppVar3->vehicleState).angles.v[1];
-    local_38.v[2] = (ppVar3->vehicleState).angles.v[2];
+    local_28.v[0] = (ps->vehicleState).origin.v[0];
+    local_28.v[1] = (ps->vehicleState).origin.v[1];
+    local_28.v[2] = (ps->vehicleState).origin.v[2];
+    local_38.v[0] = (ps->vehicleState).angles.v[0];
+    local_38.v[1] = (ps->vehicleState).angles.v[1];
+    local_38.v[2] = (ps->vehicleState).angles.v[2];
   }
-  iVar2 = level.clients[(int)uVar1].ps.viewmodelIndex;
-  if (iVar2 == 0) {
-    pXVar4 = (XModel *)0x0;
+  iVar1 = level.clients[(int)clientIndex].ps.viewmodelIndex;
+  if (iVar1 == 0) {
+    handModel = (XModel *)0x0;
   }
   else {
-    pXVar4 = G_Utils_GetModel(iVar2);
+    handModel = G_Utils_GetModel(iVar1);
   }
   CL_StreamViewsSP_SetAutoView
-            (DEFAULT,uVar1,&local_28,&local_38,1.0,0.0,&level.clients[(int)uVar1].streamWeapon,
-             pXVar4);
+            (DEFAULT,clientIndex,&local_28,&local_38,1.0,0.0,
+             &level.clients[(int)clientIndex].streamWeapon,handModel);
   return;
 }
 
@@ -5769,13 +5771,13 @@ void __cdecl G_MainSP_UpdateLevelStartPlayerStreaming(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_MainSP_CheckLoadGame(int param_1,SaveGame *param_2)
+void __cdecl G_MainSP_CheckLoadGame(int checksum,SaveGame *save)
 
 {
-  bool bVar1;
+  bool hasSaveGame;
   
   if (level.loading == LOADING_LEVEL) {
-    bVar1 = false;
+    hasSaveGame = false;
   }
   else {
     if (level.loading != LOADING_SAVEGAME) {
@@ -5785,18 +5787,18 @@ void __cdecl G_MainSP_CheckLoadGame(int param_1,SaveGame *param_2)
                          "((level.loading == LOADING_LEVEL) || (level.loading == LOADING_SAVEGAME))"
                          ,"%s");
     }
-    if (param_2 == (SaveGame *)0x0) {
+    if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x9a2,
                          ASSERT_TYPE_ASSERT,"(save)","%s");
     }
     SV_SaveSP_ClearPendingSaves();
     ProfLoad_Begin("G_LoadGame");
-    G_SaveSP_LoadGame(param_1,param_2);
+    G_SaveSP_LoadGame(checksum,save);
     ProfLoad_End();
-    bVar1 = level.loading == LOADING_SAVEGAME;
+    hasSaveGame = level.loading == LOADING_SAVEGAME;
   }
-  CL_MainSP_SetCurrentMapHasSaveGame(bVar1);
+  CL_MainSP_SetCurrentMapHasSaveGame(hasSaveGame);
   SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,"snd_fade 1 0");
   SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,"scr_fade 0 0 0");
   SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,"clear_blur");
@@ -5834,31 +5836,31 @@ void __cdecl G_MainSP_CheckLoadGame(int param_1,SaveGame *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_MainSP_XAnimUpdateEnt(gentity_s *param_1)
+void __cdecl G_MainSP_XAnimUpdateEnt(gentity_s *ent)
 
 {
   longlong lVar1;
   bool bVar2;
   int iVar3;
-  scrContext_t *psVar4;
-  ushort uVar5;
+  scrContext_t *scrContext;
+  ushort uVar4;
   
-  psVar4 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   while( true ) {
     if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+    lVar1 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
     if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                          "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    uVar5 = (ushort)lVar1;
-    if (0x7ff < uVar5) {
+    uVar4 = (ushort)lVar1;
+    if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -5869,24 +5871,24 @@ void __cdecl G_MainSP_XAnimUpdateEnt(gentity_s *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (g_entities[(short)uVar5].r.isInUse != g_entityIsInUse[(short)uVar5]) {
+    if (g_entities[(short)uVar4].r.isInUse != g_entityIsInUse[(short)uVar4]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(short)uVar5] == '\0') {
+    if (g_entityIsInUse[(short)uVar4] == '\0') {
       return;
     }
     bVar2 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
-            ::TestFlagInternal(&param_1->flags,ACTIVE,0xb);
+            ::TestFlagInternal(&ent->flags,ACTIVE,0xb);
     if (bVar2) {
       return;
     }
-    iVar3 = G_UtilsSP_DObjUpdateServerTime(param_1,1);
+    iVar3 = G_UtilsSP_DObjUpdateServerTime(ent,1);
     if (iVar3 == 0) break;
-    Scr_RunCurrentThreads(psVar4);
+    Scr_RunCurrentThreads(scrContext);
   }
   return;
 }
@@ -5914,46 +5916,46 @@ void __cdecl G_MainSP_XAnimUpdateEnt(gentity_s *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_MainSP_ClientDoPerFrameNotifies(gentity_s *param_1)
+void __cdecl G_MainSP_ClientDoPerFrameNotifies(gentity_s *ent)
 
 {
   GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *this;
   uint *puVar1;
   FrameNotifyState *_Buf2;
-  gclient_s *pgVar2;
+  gclient_s *ps;
+  undefined8 uVar2;
   undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
+  ushort uVar5;
   ushort uVar6;
   ushort uVar7;
-  ushort uVar8;
+  uchar uVar8;
   uchar uVar9;
   uchar uVar10;
-  uchar uVar11;
-  scr_string_t sVar12;
-  bool bVar13;
+  scr_string_t sVar11;
+  bool bVar12;
+  byte bVar13;
   byte bVar14;
-  byte bVar15;
+  bool bVar15;
   bool bVar16;
-  bool bVar17;
-  int iVar18;
+  int iVar17;
   GWeaponMap *this_00;
-  Weapon *_Buf1;
+  Weapon *r_weapon;
   Weapon *_Buf2_00;
-  scrContext_t *psVar19;
+  scrContext_t *scrContext;
+  uint uVar18;
+  scr_string_t sVar19;
   uint uVar20;
-  scr_string_t sVar21;
-  uint uVar22;
-  byte bVar23;
+  byte bVar21;
   bool local_res10;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x9da,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pgVar2 = param_1->client;
-  if (pgVar2 == (gclient_s *)0x0) {
+  ps = ent->client;
+  if (ps == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x9de,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
@@ -5964,22 +5966,22 @@ void __cdecl G_MainSP_ClientDoPerFrameNotifies(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (pgVar2 == (gclient_s *)0x0) {
+  if (ps == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x376,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  _Buf1 = BgWeaponMap::GetWeapon
-                    ((BgWeaponMap *)this_00,
-                     (BgWeaponHandle)(pgVar2->ps).weapCommon.weaponHandle.m_mapEntryId);
-  uVar22 = 0;
+  r_weapon = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)this_00,
+                        (BgWeaponHandle)(ps->ps).weapCommon.weaponHandle.m_mapEntryId);
+  uVar20 = 0;
   do {
     if (this_00 == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (0xe < uVar22) {
+    if (0xe < uVar20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                          ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
@@ -5987,209 +5989,209 @@ void __cdecl G_MainSP_ClientDoPerFrameNotifies(gentity_s *param_1)
     }
     _Buf2_00 = BgWeaponMap::GetWeapon
                          ((BgWeaponMap *)this_00,
-                          (BgWeaponHandle)(pgVar2->ps).weaponsEquipped[(int)uVar22].m_mapEntryId);
-    iVar18 = memcmp(_Buf1,_Buf2_00,0x3c);
-  } while ((iVar18 != 0) && (uVar22 = uVar22 + 1, uVar22 < 0xf));
-  if ((_Buf1->weaponIdx == 0) ||
-     ((uVar22 == 0xf || (bVar13 = BG_HasUnderbarrelAmmo(_Buf1), !bVar13)))) {
-    bVar13 = false;
+                          (BgWeaponHandle)(ps->ps).weaponsEquipped[(int)uVar20].m_mapEntryId);
+    iVar17 = memcmp(r_weapon,_Buf2_00,0x3c);
+  } while ((iVar17 != 0) && (uVar20 = uVar20 + 1, uVar20 < 0xf));
+  if ((r_weapon->weaponIdx == 0) ||
+     ((uVar20 == 0xf || (bVar12 = BG_HasUnderbarrelAmmo(r_weapon), !bVar12)))) {
+    bVar12 = false;
   }
   else {
-    bVar13 = (pgVar2->ps).weapEquippedData[uVar22].inAltMode;
+    bVar12 = (ps->ps).weapEquippedData[uVar20].inAltMode;
   }
-  _Buf2 = &pgVar2->ns;
+  _Buf2 = &ps->ns;
   if (_Buf2 == (FrameNotifyState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3ae,
                        ASSERT_TYPE_ASSERT,"( notifyState )","%s");
   }
-  iVar18 = memcmp(_Buf1,_Buf2,0x3c);
-  if ((iVar18 != 0) || (bVar13 != (bool)((byte)(pgVar2->ns).lastStateFlags & 1))) {
-    psVar19 = ScriptContext_Server();
-    GScr_Weapon_AddParam(psVar19,_Buf1,bVar13);
-    GScr_Notify(param_1,scr_const.weapon_change,1);
-    uVar6 = _Buf1->stickerIndices[0];
-    uVar7 = _Buf1->stickerIndices[1];
-    uVar8 = _Buf1->stickerIndices[2];
-    uVar3 = *(undefined8 *)(_Buf1->stickerIndices + 3);
-    uVar4 = *(undefined8 *)(_Buf1->weaponAttachments + 2);
-    uVar5 = *(undefined8 *)(_Buf1->weaponAttachments + 10);
-    (_Buf2->lastWeapon).weaponIdx = _Buf1->weaponIdx;
-    (_Buf2->lastWeapon).stickerIndices[0] = uVar6;
-    (_Buf2->lastWeapon).stickerIndices[1] = uVar7;
-    (_Buf2->lastWeapon).stickerIndices[2] = uVar8;
-    *(undefined8 *)((pgVar2->ns).lastWeapon.stickerIndices + 3) = uVar3;
-    *(undefined8 *)((pgVar2->ns).lastWeapon.weaponAttachments + 2) = uVar4;
-    *(undefined8 *)((pgVar2->ns).lastWeapon.weaponAttachments + 10) = uVar5;
-    uVar3 = *(undefined8 *)(_Buf1->attachmentVariationIndices + 0xd);
-    *(undefined8 *)((pgVar2->ns).lastWeapon.attachmentVariationIndices + 5) =
-         *(undefined8 *)(_Buf1->attachmentVariationIndices + 5);
-    *(undefined8 *)((pgVar2->ns).lastWeapon.attachmentVariationIndices + 0xd) = uVar3;
-    *(undefined8 *)((pgVar2->ns).lastWeapon.attachmentVariationIndices + 0x15) =
-         *(undefined8 *)(_Buf1->attachmentVariationIndices + 0x15);
-    uVar9 = _Buf1->weaponLootId;
-    uVar10 = _Buf1->scopeVariation;
-    uVar11 = _Buf1->visualAttachmentHighAddr;
-    (pgVar2->ns).lastWeapon.weaponCamo = _Buf1->weaponCamo;
-    (pgVar2->ns).lastWeapon.weaponLootId = uVar9;
-    (pgVar2->ns).lastWeapon.scopeVariation = uVar10;
-    (pgVar2->ns).lastWeapon.visualAttachmentHighAddr = uVar11;
+  iVar17 = memcmp(r_weapon,_Buf2,0x3c);
+  if ((iVar17 != 0) || (bVar12 != (bool)((byte)(ps->ns).lastStateFlags & 1))) {
+    scrContext = ScriptContext_Server();
+    GScr_Weapon_AddParam(scrContext,r_weapon,bVar12);
+    GScr_Notify(ent,scr_const.weapon_change,1);
+    uVar5 = r_weapon->stickerIndices[0];
+    uVar6 = r_weapon->stickerIndices[1];
+    uVar7 = r_weapon->stickerIndices[2];
+    uVar2 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+    uVar3 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+    uVar4 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+    (_Buf2->lastWeapon).weaponIdx = r_weapon->weaponIdx;
+    (_Buf2->lastWeapon).stickerIndices[0] = uVar5;
+    (_Buf2->lastWeapon).stickerIndices[1] = uVar6;
+    (_Buf2->lastWeapon).stickerIndices[2] = uVar7;
+    *(undefined8 *)((ps->ns).lastWeapon.stickerIndices + 3) = uVar2;
+    *(undefined8 *)((ps->ns).lastWeapon.weaponAttachments + 2) = uVar3;
+    *(undefined8 *)((ps->ns).lastWeapon.weaponAttachments + 10) = uVar4;
+    uVar2 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+    *(undefined8 *)((ps->ns).lastWeapon.attachmentVariationIndices + 5) =
+         *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+    *(undefined8 *)((ps->ns).lastWeapon.attachmentVariationIndices + 0xd) = uVar2;
+    *(undefined8 *)((ps->ns).lastWeapon.attachmentVariationIndices + 0x15) =
+         *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+    uVar8 = r_weapon->weaponLootId;
+    uVar9 = r_weapon->scopeVariation;
+    uVar10 = r_weapon->visualAttachmentHighAddr;
+    (ps->ns).lastWeapon.weaponCamo = r_weapon->weaponCamo;
+    (ps->ns).lastWeapon.weaponLootId = uVar8;
+    (ps->ns).lastWeapon.scopeVariation = uVar9;
+    (ps->ns).lastWeapon.visualAttachmentHighAddr = uVar10;
     if (_Buf2 == (FrameNotifyState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3b7,
                          ASSERT_TYPE_ASSERT,"( notifyState )","%s");
     }
-    uVar22 = (pgVar2->ns).lastStateFlags;
-    if (bVar13 == false) {
-      uVar22 = uVar22 & 0xfffffffe;
+    uVar20 = (ps->ns).lastStateFlags;
+    if (bVar12 == false) {
+      uVar20 = uVar20 & 0xfffffffe;
     }
     else {
-      uVar22 = uVar22 | 1;
+      uVar20 = uVar20 | 1;
     }
-    (pgVar2->ns).lastStateFlags = uVar22;
+    (ps->ns).lastStateFlags = uVar20;
   }
-  iVar18 = (pgVar2->ps).weapState[1].weaponState;
+  iVar17 = (ps->ps).weapState[1].weaponState;
   if (_Buf2 != (FrameNotifyState *)0x0) {
-    bVar14 = (byte)((pgVar2->ns).lastStateFlags >> 1) & 1;
-    if (((pgVar2->ps).weapState[0].weaponState == 0x10) && ((pgVar2->ps).pm_type < 7)) {
-      bVar15 = 1;
+    bVar13 = (byte)((ps->ns).lastStateFlags >> 1) & 1;
+    if (((ps->ps).weapState[0].weaponState == 0x10) && ((ps->ps).pm_type < 7)) {
+      bVar14 = 1;
     }
     else {
-      bVar15 = 0;
+      bVar14 = 0;
     }
-    if (bVar15 != bVar14) {
-      sVar21 = scr_const.end_firing;
-      if (bVar15 != 0) {
-        sVar21 = scr_const.begin_firing;
+    if (bVar14 != bVar13) {
+      sVar19 = scr_const.end_firing;
+      if (bVar14 != 0) {
+        sVar19 = scr_const.begin_firing;
       }
-      GScr_Notify(param_1,sVar21,0);
-      bVar14 = bVar15;
+      GScr_Notify(ent,sVar19,0);
+      bVar13 = bVar14;
     }
     if (_Buf2 == (FrameNotifyState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3ae,
                          ASSERT_TYPE_ASSERT,"( notifyState )","%s");
     }
-    bVar15 = (byte)((pgVar2->ns).lastStateFlags >> 2) & 1;
-    if ((iVar18 == 0x10) && ((pgVar2->ps).pm_type < 7)) {
-      bVar23 = 1;
+    bVar14 = (byte)((ps->ns).lastStateFlags >> 2) & 1;
+    if ((iVar17 == 0x10) && ((ps->ps).pm_type < 7)) {
+      bVar21 = 1;
     }
     else {
-      bVar23 = 0;
+      bVar21 = 0;
     }
-    if (bVar23 != bVar15) {
-      sVar21 = scr_const.end_firing_left;
-      if (bVar23 != 0) {
-        sVar21 = scr_const.begin_firing_left;
+    if (bVar21 != bVar14) {
+      sVar19 = scr_const.end_firing_left;
+      if (bVar21 != 0) {
+        sVar19 = scr_const.begin_firing_left;
       }
-      GScr_Notify(param_1,sVar21,0);
-      bVar15 = bVar23;
+      GScr_Notify(ent,sVar19,0);
+      bVar14 = bVar21;
     }
-    sVar21 = scr_const.sprint_end;
-    sVar12 = scr_const.sprint_begin;
+    sVar19 = scr_const.sprint_end;
+    sVar11 = scr_const.sprint_begin;
     if (_Buf2 == (FrameNotifyState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3ae,
                          ASSERT_TYPE_ASSERT,"( notifyState )","%s");
     }
-    bVar13 = (bool)((byte)((pgVar2->ns).lastStateFlags >> 4) & 1);
-    bVar16 = PM_IsSprinting(&pgVar2->ps);
-    if (bVar16 != bVar13) {
-      if (bVar16) {
-        sVar21 = sVar12;
+    bVar12 = (bool)((byte)((ps->ns).lastStateFlags >> 4) & 1);
+    bVar15 = PM_IsSprinting(&ps->ps);
+    if (bVar15 != bVar12) {
+      if (bVar15) {
+        sVar19 = sVar11;
       }
-      GScr_Notify(param_1,sVar21,0);
-      bVar13 = bVar16;
+      GScr_Notify(ent,sVar19,0);
+      bVar12 = bVar15;
     }
-    this = &(pgVar2->ps).pm_flags;
-    bVar16 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+    this = &(ps->ps).pm_flags;
+    bVar15 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
              TestFlagInternal(this,ACTIVE,0x1d);
     if (_Buf2 == (FrameNotifyState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3ae,
                          ASSERT_TYPE_ASSERT,"( notifyState )","%s");
     }
-    local_res10 = (bool)((byte)((pgVar2->ns).lastStateFlags >> 5) & 1);
-    if (bVar16 != local_res10) {
-      sVar21 = scr_const.sprint_slide_end;
-      if (bVar16) {
-        sVar21 = scr_const.sprint_slide_begin;
+    local_res10 = (bool)((byte)((ps->ns).lastStateFlags >> 5) & 1);
+    if (bVar15 != local_res10) {
+      sVar19 = scr_const.sprint_slide_end;
+      if (bVar15) {
+        sVar19 = scr_const.sprint_slide_begin;
       }
-      GScr_Notify(param_1,sVar21,0);
-      local_res10 = bVar16;
+      GScr_Notify(ent,sVar19,0);
+      local_res10 = bVar15;
     }
-    bVar16 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+    bVar15 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
              TestFlagInternal(this,ACTIVE,5);
     if (_Buf2 == (FrameNotifyState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3ae,
                          ASSERT_TYPE_ASSERT,"( notifyState )","%s");
     }
-    bVar17 = (bool)((byte)((pgVar2->ns).lastStateFlags >> 9) & 1);
-    if (bVar16 != bVar17) {
-      sVar21 = scr_const.mantle_end;
-      if (bVar16) {
-        sVar21 = scr_const.mantle_start;
+    bVar16 = (bool)((byte)((ps->ns).lastStateFlags >> 9) & 1);
+    if (bVar15 != bVar16) {
+      sVar19 = scr_const.mantle_end;
+      if (bVar15) {
+        sVar19 = scr_const.mantle_start;
       }
-      GScr_Notify(param_1,sVar21,0);
-      bVar17 = bVar16;
+      GScr_Notify(ent,sVar19,0);
+      bVar16 = bVar15;
     }
     if (_Buf2 != (FrameNotifyState *)0x0) {
-      uVar22 = (pgVar2->ns).lastStateFlags;
-      uVar20 = uVar22 | 2;
+      uVar20 = (ps->ns).lastStateFlags;
+      uVar18 = uVar20 | 2;
+      if (bVar13 == 0) {
+        uVar18 = uVar20 & 0xfffffffd;
+      }
+      (ps->ns).lastStateFlags = uVar18;
+      if (_Buf2 == (FrameNotifyState *)0x0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3b7,
+                           ASSERT_TYPE_ASSERT,"( notifyState )","%s");
+      }
+      uVar20 = (ps->ns).lastStateFlags;
+      uVar18 = uVar20 | 4;
       if (bVar14 == 0) {
-        uVar20 = uVar22 & 0xfffffffd;
+        uVar18 = uVar20 & 0xfffffffb;
       }
-      (pgVar2->ns).lastStateFlags = uVar20;
+      (ps->ns).lastStateFlags = uVar18;
       if (_Buf2 == (FrameNotifyState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3b7,
                            ASSERT_TYPE_ASSERT,"( notifyState )","%s");
       }
-      uVar22 = (pgVar2->ns).lastStateFlags;
-      uVar20 = uVar22 | 4;
-      if (bVar15 == 0) {
-        uVar20 = uVar22 & 0xfffffffb;
+      uVar20 = (ps->ns).lastStateFlags;
+      uVar18 = uVar20 | 0x10;
+      if (bVar12 == false) {
+        uVar18 = uVar20 & 0xffffffef;
       }
-      (pgVar2->ns).lastStateFlags = uVar20;
-      if (_Buf2 == (FrameNotifyState *)0x0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3b7,
-                           ASSERT_TYPE_ASSERT,"( notifyState )","%s");
-      }
-      uVar22 = (pgVar2->ns).lastStateFlags;
-      uVar20 = uVar22 | 0x10;
-      if (bVar13 == false) {
-        uVar20 = uVar22 & 0xffffffef;
-      }
-      (pgVar2->ns).lastStateFlags = uVar20;
+      (ps->ns).lastStateFlags = uVar18;
       if (_Buf2 != (FrameNotifyState *)0x0) {
-        uVar22 = (pgVar2->ns).lastStateFlags;
-        uVar20 = uVar22 | 0x20;
+        uVar20 = (ps->ns).lastStateFlags;
+        uVar18 = uVar20 | 0x20;
         if (local_res10 == false) {
-          uVar20 = uVar22 & 0xffffffdf;
+          uVar18 = uVar20 & 0xffffffdf;
         }
-        (pgVar2->ns).lastStateFlags = uVar20;
+        (ps->ns).lastStateFlags = uVar18;
         if (_Buf2 == (FrameNotifyState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3b7,
                              ASSERT_TYPE_ASSERT,"( notifyState )","%s");
         }
-        uVar22 = (pgVar2->ns).lastStateFlags;
-        uVar20 = uVar22 | 0x200;
-        if (bVar17 == false) {
-          uVar20 = uVar22 & 0xfffffdff;
+        uVar20 = (ps->ns).lastStateFlags;
+        uVar18 = uVar20 | 0x200;
+        if (bVar16 == false) {
+          uVar18 = uVar20 & 0xfffffdff;
         }
-        (pgVar2->ns).lastStateFlags = uVar20;
-        bVar13 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                 ::TestFlagInternal(&(pgVar2->ps).weapCommon.weapFlags,ACTIVE,7);
-        if (bVar13) {
+        (ps->ns).lastStateFlags = uVar18;
+        bVar12 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                 ::TestFlagInternal(&(ps->ps).weapCommon.weapFlags,ACTIVE,7);
+        if (bVar12) {
           if (_Buf2 == (FrameNotifyState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3ae,
                                ASSERT_TYPE_ASSERT,"( notifyState )","%s");
           }
-          if (((pgVar2->ns).lastStateFlags >> 3 & 1) != 0) {
+          if (((ps->ns).lastStateFlags >> 3 & 1) != 0) {
             return;
           }
           if (_Buf2 == (FrameNotifyState *)0x0) {
@@ -6197,9 +6199,9 @@ void __cdecl G_MainSP_ClientDoPerFrameNotifies(gentity_s *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3b7,
                                ASSERT_TYPE_ASSERT,"( notifyState )","%s");
           }
-          puVar1 = &(pgVar2->ns).lastStateFlags;
+          puVar1 = &(ps->ns).lastStateFlags;
           *puVar1 = *puVar1 | 8;
-          sVar21 = scr_const.night_vision_on;
+          sVar19 = scr_const.night_vision_on;
         }
         else {
           if (_Buf2 == (FrameNotifyState *)0x0) {
@@ -6207,7 +6209,7 @@ void __cdecl G_MainSP_ClientDoPerFrameNotifies(gentity_s *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3ae,
                                ASSERT_TYPE_ASSERT,"( notifyState )","%s");
           }
-          if (((pgVar2->ns).lastStateFlags >> 3 & 1) == 0) {
+          if (((ps->ns).lastStateFlags >> 3 & 1) == 0) {
             return;
           }
           if (_Buf2 == (FrameNotifyState *)0x0) {
@@ -6215,11 +6217,11 @@ void __cdecl G_MainSP_ClientDoPerFrameNotifies(gentity_s *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_local.h",0x3b7,
                                ASSERT_TYPE_ASSERT,"( notifyState )","%s");
           }
-          puVar1 = &(pgVar2->ns).lastStateFlags;
+          puVar1 = &(ps->ns).lastStateFlags;
           *puVar1 = *puVar1 & 0xfffffff7;
-          sVar21 = scr_const.night_vision_off;
+          sVar19 = scr_const.night_vision_off;
         }
-        GScr_Notify(param_1,sVar21,0);
+        GScr_Notify(ent,sVar19,0);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -6266,7 +6268,7 @@ void __cdecl G_MainSP_ClientDoPerFrameNotifies(gentity_s *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_MainSP_RunFrameForEntityInternal(gentity_s *param_1)
+void __cdecl G_MainSP_RunFrameForEntityInternal(gentity_s *ent)
 
 {
   trajectory_t_secure *ptVar1;
@@ -6275,86 +6277,86 @@ void __cdecl G_MainSP_RunFrameForEntityInternal(gentity_s *param_1)
   bool bVar4;
   entityType_s eVar5;
   
-  if ((0x1c < (short)(param_1->s).eType) && (bVar4 = G_Main_IsEventValid(param_1), !bVar4)) {
+  if ((0x1c < (short)(ent->s).eType) && (bVar4 = G_Main_IsEventValid(ent), !bVar4)) {
 LAB_14204798d:
-    G_FreeEntity(param_1);
+    G_FreeEntity(ent);
     return;
   }
-  iVar3 = (param_1->r).eventTime;
+  iVar3 = (ent->r).eventTime;
   if ((iVar3 != 0) && (300 < level.time - iVar3)) {
-    bVar2 = (param_1->r).eventTypeFlags;
+    bVar2 = (ent->r).eventTypeFlags;
     if ((bVar2 & 1) != 0) goto LAB_14204798d;
     if ((bVar2 & 2) != 0) {
-      (param_1->r).eventTypeFlags = bVar2 & 0xfd;
-      SV_UnlinkEntity(param_1);
+      (ent->r).eventTypeFlags = bVar2 & 0xfd;
+      SV_UnlinkEntity(ent);
     }
-    (param_1->r).eventTime = 0;
+    (ent->r).eventTime = 0;
   }
-  eVar5 = (param_1->s).eType;
+  eVar5 = (ent->s).eType;
   if (eVar5 == ET_MISSILE) {
-    G_Missile_RunMissile(param_1);
+    G_Missile_RunMissile(ent);
     return;
   }
   if (eVar5 == ET_ITEM) {
-    if (param_1->tagInfo == (EntityTagInfo *)0x0) {
+    if (ent->tagInfo == (EntityTagInfo *)0x0) {
 LAB_142047a52:
-      G_Items_RunItem(param_1);
+      G_Items_RunItem(ent);
       return;
     }
   }
   else {
-    ptVar1 = &(param_1->s).lerp.pos;
+    ptVar1 = &(ent->s).lerp.pos;
     if (ptVar1 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.h",0x8d7,
                          ASSERT_TYPE_ASSERT,"(trajectory)","%s");
     }
     if (*(int *)ptVar1 - 0x17U < 6) goto LAB_1420479e7;
-    if (param_1->physicsObject != '\0') goto LAB_142047a52;
-    eVar5 = (param_1->s).eType;
+    if (ent->physicsObject != '\0') goto LAB_142047a52;
+    eVar5 = (ent->s).eType;
     if ((eVar5 - ET_SCRIPTMOVER & 0xfffb) == 0) {
-      GMovingPlatforms::UpdateMovingPlatformEntity(param_1);
+      GMovingPlatforms::UpdateMovingPlatformEntity(ent);
       return;
     }
     if (eVar5 == ET_PHYSICS_CHILD) {
       Profile_Begin(0x27f);
-      G_PhysicsObject_UpdatePhysicsChild(PHYSICS_WORLD_ID_FIRST,param_1);
+      G_PhysicsObject_UpdatePhysicsChild(PHYSICS_WORLD_ID_FIRST,ent);
       Profile_EndInternal((double *)0x0);
       return;
     }
     if (eVar5 == ET_BEAM) {
-      G_BeamEntity_Update(param_1);
+      G_BeamEntity_Update(ent);
       return;
     }
     if (eVar5 == ET_RAGDOLL_CONSTRAINT) {
-      G_RagdollConstraintEntity_Update(param_1);
+      G_RagdollConstraintEntity_Update(ent);
       return;
     }
     if (eVar5 == ET_PHYSICS_VOLUME) {
-      if (param_1->tagInfo != (EntityTagInfo *)0x0) {
-        G_GeneralLink(param_1);
+      if (ent->tagInfo != (EntityTagInfo *)0x0) {
+        G_GeneralLink(ent);
       }
-      G_PhysicsVolume_Update(param_1);
+      G_PhysicsVolume_Update(ent);
       return;
     }
     if (eVar5 == ET_COVERWALL) {
-      G_CoverWall_Update(param_1);
+      G_CoverWall_Update(ent);
       return;
     }
-    if (param_1->client != (gclient_s *)0x0) {
+    if (ent->client != (gclient_s *)0x0) {
       return;
     }
     if (eVar5 == ET_FIRST) {
-      if (param_1->tagInfo == (EntityTagInfo *)0x0) goto LAB_1420479e7;
-      G_GeneralLink(param_1);
-      eVar5 = (param_1->s).eType;
+      if (ent->tagInfo == (EntityTagInfo *)0x0) goto LAB_1420479e7;
+      G_GeneralLink(ent);
+      eVar5 = (ent->s).eType;
     }
-    if ((eVar5 != ET_INFO_VOLUME_GRAPPLE) || (param_1->tagInfo == (EntityTagInfo *)0x0))
+    if ((eVar5 != ET_INFO_VOLUME_GRAPPLE) || (ent->tagInfo == (EntityTagInfo *)0x0))
     goto LAB_1420479e7;
   }
-  G_GeneralLink(param_1);
+  G_GeneralLink(ent);
 LAB_1420479e7:
-  G_Main_RunThink(param_1);
+  G_Main_RunThink(ent);
   return;
 }
 
@@ -6440,17 +6442,17 @@ void __cdecl G_MainSP_CheckSoundsFinish(void)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl G_MainSP_RunFrameForEntity(gentity_s *param_1)
+void __cdecl G_MainSP_RunFrameForEntity(gentity_s *ent)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  gentity_s *pgVar3;
-  longlong lVar4;
-  AIActorInterface *pAVar5;
-  ushort uVar6;
-  uint uVar7;
-  char *pcVar8;
+  gentity_s *ent_00;
+  longlong lVar3;
+  AIActorInterface *pAVar4;
+  ushort uVar5;
+  uint uVar6;
+  char *expr;
   undefined1 auStackY_c8 [32];
   vec3_t local_68;
   vec3_t local_58;
@@ -6459,26 +6461,26 @@ void __cdecl G_MainSP_RunFrameForEntity(gentity_s *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_58.v[0] = (param_1->r).currentOrigin.v[0];
-  local_58.v[1] = (param_1->r).currentOrigin.v[1];
-  local_58.v[2] = (param_1->r).currentOrigin.v[2];
-  local_68.v[0] = (param_1->r).currentAngles.v[0];
-  local_68.v[1] = (param_1->r).currentAngles.v[1];
-  local_68.v[2] = (param_1->r).currentAngles.v[2];
+  local_58.v[0] = (ent->r).currentOrigin.v[0];
+  local_58.v[1] = (ent->r).currentOrigin.v[1];
+  local_58.v[2] = (ent->r).currentOrigin.v[2];
+  local_68.v[0] = (ent->r).currentAngles.v[0];
+  local_68.v[1] = (ent->r).currentAngles.v[1];
+  local_68.v[2] = (ent->r).currentAngles.v[2];
   if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar4 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
-  if (0x7ff < (uint)lVar4) {
+  lVar3 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
+  if (0x7ff < (uint)lVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                        "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  uVar6 = (ushort)lVar4;
-  if (0x7ff < uVar6) {
+  uVar5 = (ushort)lVar3;
+  if (0x7ff < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -6489,95 +6491,95 @@ void __cdecl G_MainSP_RunFrameForEntity(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[(short)uVar6].r.isInUse != g_entityIsInUse[(short)uVar6]) {
+  if (g_entities[(short)uVar5].r.isInUse != g_entityIsInUse[(short)uVar5]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[(short)uVar6] == '\0') {
+  if (g_entityIsInUse[(short)uVar5] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xaea,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( G_GetEntityIndex( ent ) ))","%s");
   }
-  if (param_1->processedFrame != level.framenum) {
-    param_1->processedFrame = level.framenum;
-    if (param_1->tagInfo != (EntityTagInfo *)0x0) {
-      if (param_1->tagInfo->parent == (gentity_s *)0x0) {
+  if (ent->processedFrame != level.framenum) {
+    ent->processedFrame = level.framenum;
+    if (ent->tagInfo != (EntityTagInfo *)0x0) {
+      if (ent->tagInfo->parent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xb2b,
                            ASSERT_TYPE_ASSERT,"(ent->tagInfo->parent)","%s");
       }
-      G_MainSP_RunFrameForEntity(param_1->tagInfo->parent);
+      G_MainSP_RunFrameForEntity(ent->tagInfo->parent);
     }
     AIActorInterface::AIActorInterface(&local_48);
-    uVar7 = 0;
+    uVar6 = 0;
     local_28 = (AIActorInterface *)0x0;
-    if (param_1->actor != (actor_s *)0x0) {
-      AIActorInterface::SetActor(&local_48,param_1->actor);
+    if (ent->actor != (actor_s *)0x0) {
+      AIActorInterface::SetActor(&local_48,ent->actor);
       local_28 = &local_48;
-      pgVar3 = AIScriptedInterface::GetUpdateDependency((AIScriptedInterface *)&local_48);
-      if (pgVar3 != (gentity_s *)0x0) {
-        G_MainSP_RunFrameForEntity(pgVar3);
+      ent_00 = AIScriptedInterface::GetUpdateDependency((AIScriptedInterface *)&local_48);
+      if (ent_00 != (gentity_s *)0x0) {
+        G_MainSP_RunFrameForEntity(ent_00);
       }
     }
-    G_Util_FlushInvalidOtherEnt(param_1);
-    if (((param_1->r).svFlags & 6) == 6) {
+    G_Util_FlushInvalidOtherEnt(ent);
+    if (((ent->r).svFlags & 6) == 6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xb00,
                          ASSERT_TYPE_ASSERT,
                          "( ( (ent->r.svFlags & ((1 << 1) | (1 << 2))) != ((1 << 1) | (1 << 2)) ) )"
                          ,"( ent->s.number ) = %i");
     }
-    if ((param_1->r).box.halfSize.v[0] < 0.0) {
-      SL_ConvertToString(param_1->classname);
+    if ((ent->r).box.halfSize.v[0] < 0.0) {
+      SL_ConvertToString(ent->classname);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xb02,
                          ASSERT_TYPE_ASSERT,"(ent->r.box.halfSize[0] >= 0.0f)",
                          "%s\n\tentnum: %d, origin: %g %g %g, classname: %s");
     }
-    if ((param_1->r).box.halfSize.v[1] < 0.0) {
-      SL_ConvertToString(param_1->classname);
+    if ((ent->r).box.halfSize.v[1] < 0.0) {
+      SL_ConvertToString(ent->classname);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xb03,
                          ASSERT_TYPE_ASSERT,"(ent->r.box.halfSize[1] >= 0.0f)",
                          "%s\n\tentnum: %d, origin: %g %g %g, classname: %s");
     }
-    if ((param_1->r).box.halfSize.v[2] < 0.0) {
-      SL_ConvertToString(param_1->classname);
+    if ((ent->r).box.halfSize.v[2] < 0.0) {
+      SL_ConvertToString(ent->classname);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xb04,
                          ASSERT_TYPE_ASSERT,"(ent->r.box.halfSize[2] >= 0.0f)",
                          "%s\n\tentnum: %d, origin: %g %g %g, classname: %s");
     }
-    if (param_1->vehicle == (Vehicle *)0x0) {
-      if ((param_1->s).eType == ET_VEHICLE) {
+    if (ent->vehicle == (Vehicle *)0x0) {
+      if ((ent->s).eType == ET_VEHICLE) {
         iVar2 = 0xb0f;
-        pcVar8 = "(ent->s.eType != ET_VEHICLE)";
+        expr = "(ent->s.eType != ET_VEHICLE)";
         goto LAB_142047630;
       }
     }
     else {
-      lVar4 = (longlong)param_1->vehicle - (longlong)level.vehicles;
-      lVar4 = SUB168(SEXT816(-0x16c69ae01d272ca3) * SEXT816(lVar4),8) + lVar4;
-      if (0x7f < (uint)((int)(lVar4 >> 0xb) - (int)(lVar4 >> 0x3f))) {
+      lVar3 = (longlong)ent->vehicle - (longlong)level.vehicles;
+      lVar3 = SUB168(SEXT816(-0x16c69ae01d272ca3) * SEXT816(lVar3),8) + lVar3;
+      if (0x7f < (uint)((int)(lVar3 >> 0xb) - (int)(lVar3 >> 0x3f))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xb0a,
                            ASSERT_TYPE_ASSERT,
                            "((unsigned)( ent->vehicle - level.vehicles ) < (1 << 7))","%s");
       }
-      if (param_1->vehicle->ent == (gentity_s *)0x0) {
+      if (ent->vehicle->ent == (gentity_s *)0x0) {
         iVar2 = 0xb0b;
-        pcVar8 = "(ent->vehicle->ent)";
+        expr = "(ent->vehicle->ent)";
 LAB_142047630:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",iVar2,
-                           ASSERT_TYPE_ASSERT,pcVar8,"%s");
+                           ASSERT_TYPE_ASSERT,expr,"%s");
       }
     }
-    G_MainSP_RunFrameForEntityInternal(param_1);
-    GMovingPlatforms::UpdateEntityMoveFlag(param_1,&local_58,&local_68);
+    G_MainSP_RunFrameForEntityInternal(ent);
+    GMovingPlatforms::UpdateEntityMoveFlag(ent,&local_58,&local_68);
     pdVar1 = DVARINT_g_debugLocDamage;
     if (DVARINT_g_debugLocDamage == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6585,17 +6587,17 @@ LAB_142047630:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_g_debugLocDamage);
-    if (((pdVar1->current).integer == (int)(param_1->s).number) &&
-       (iVar2 = SV_Game_DObjExists(param_1), iVar2 != 0)) {
-      pAVar5 = &local_48;
+    if (((pdVar1->current).integer == (int)(ent->s).number) &&
+       (iVar2 = SV_Game_DObjExists(ent), iVar2 != 0)) {
+      pAVar4 = &local_48;
       do {
-        pAVar5->_padding_ = -1;
-        pAVar5->_padding_ = -1;
-        pAVar5 = (AIActorInterface *)&pAVar5->_padding_;
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < 2);
-      G_Utils_DObjCalcPose(param_1,(DObjPartBits *)&local_48);
-      SV_Game_XModelDebugBoxes(param_1,&colorWhite,0);
+        pAVar4->_padding_ = -1;
+        pAVar4->_padding_ = -1;
+        pAVar4 = (AIActorInterface *)&pAVar4->_padding_;
+        uVar6 = uVar6 + 1;
+      } while (uVar6 < 2);
+      G_Utils_DObjCalcPose(ent,(DObjPartBits *)&local_48);
+      SV_Game_XModelDebugBoxes(ent,&colorWhite,0);
     }
   }
   return;
@@ -6968,20 +6970,20 @@ int __cdecl G_GameSP_NotifyTriggers(void)
   int iVar8;
   trigger_info_t *ptVar9;
   trigger_info_t *ptVar10;
-  gentity_s *pgVar11;
-  int iVar12;
-  gentity_s *pgVar13;
+  gentity_s *ent;
+  int iVar11;
+  gentity_s *ed;
   
   level.triggerIndex = level.triggerIndex + '\x01';
-  iVar12 = 0;
+  iVar11 = 0;
   iVar8 = 0;
   if (0 < level.currentTriggerListSize) {
     ptVar9 = level.currentTriggerList;
     do {
       uVar2 = ptVar9->entnum;
       uVar6 = (uint)uVar2;
-      pgVar13 = g_entities + uVar2;
-      if (pgVar13->useCount == ptVar9->useCount) {
+      ed = g_entities + uVar2;
+      if (ed->useCount == ptVar9->useCount) {
         if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -7005,8 +7007,8 @@ int __cdecl G_GameSP_NotifyTriggers(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xbc3,
                              ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( entnum ))","%s");
         }
-        pgVar11 = g_entities + ptVar9->otherEntnum;
-        if (pgVar11->useCount != ptVar9->otherUseCount) goto LAB_14203f732;
+        ent = g_entities + ptVar9->otherEntnum;
+        if (ent->useCount != ptVar9->otherUseCount) goto LAB_14203f732;
         uVar7 = (uint)ptVar9->otherEntnum;
         if (0x7ff < uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -7035,15 +7037,15 @@ int __cdecl G_GameSP_NotifyTriggers(void)
         if (level.entTriggerIndex[uVar6] != level.triggerIndex) {
           level.entTriggerIndex[uVar6] = level.triggerIndex;
           bVar4 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
-                  ::TestFlagInternal(&pgVar13->flags,ACTIVE,0x11);
+                  ::TestFlagInternal(&ed->flags,ACTIVE,0x11);
           if (bVar4) {
-            G_Utils_FreeEntityDelay(pgVar13);
+            G_Utils_FreeEntityDelay(ed);
           }
-          GScr_AddEntity(pgVar11);
-          GScr_Notify(pgVar13,scr_const.trigger,1);
+          GScr_AddEntity(ent);
+          GScr_Notify(ed,scr_const.trigger,1);
           goto LAB_14203f732;
         }
-        iVar12 = 1;
+        iVar11 = 1;
         ptVar10 = ptVar9;
       }
       else {
@@ -7064,7 +7066,7 @@ LAB_14203f732:
       ptVar9 = ptVar10 + 1;
     } while (iVar8 < level.currentTriggerListSize);
   }
-  return iVar12;
+  return iVar11;
 }
 
 
@@ -7104,17 +7106,17 @@ LAB_14203f732:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-G_MainSP_UpdateSortedEntityGroup(int *param_1,int param_2,ServerFrameExtent param_3,uint param_4)
+G_MainSP_UpdateSortedEntityGroup(int *thinkList,int count,ServerFrameExtent extent,uint timeCap)
 
 {
   uint uVar1;
-  gentity_s *pgVar2;
-  longlong lVar3;
+  gentity_s *ent;
+  longlong lVar2;
   
-  if (0 < param_2) {
-    lVar3 = 0;
+  if (0 < count) {
+    lVar2 = 0;
     do {
-      uVar1 = param_1[lVar3];
+      uVar1 = thinkList[lVar2];
       if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -7134,13 +7136,13 @@ G_MainSP_UpdateSortedEntityGroup(int *param_1,int param_2,ServerFrameExtent para
                            "%s");
       }
       if (g_entityIsInUse[(int)uVar1] != '\0') {
-        pgVar2 = g_entities + param_1[lVar3];
-        level.currentEntityThink = (int)(pgVar2->s).number;
-        G_MainSP_RunFrameForEntity(pgVar2);
-        G_UpdateLinkInfoForClients(pgVar2);
+        ent = g_entities + thinkList[lVar2];
+        level.currentEntityThink = (int)(ent->s).number;
+        G_MainSP_RunFrameForEntity(ent);
+        G_UpdateLinkInfoForClients(ent);
       }
-      lVar3 = lVar3 + 1;
-    } while (lVar3 < param_2);
+      lVar2 = lVar2 + 1;
+    } while (lVar2 < count);
   }
   return 1;
 }
@@ -7191,7 +7193,7 @@ G_MainSP_UpdateSortedEntityGroup(int *param_1,int param_2,ServerFrameExtent para
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __cdecl G_MainSP_UpdateSortedEntities(ServerFrameExtent param_1,uint param_2)
+int __cdecl G_MainSP_UpdateSortedEntities(ServerFrameExtent extent,uint timeCap)
 
 {
   uchar uVar1;
@@ -7203,7 +7205,7 @@ int __cdecl G_MainSP_UpdateSortedEntities(ServerFrameExtent param_1,uint param_2
   longlong lVar7;
   gentity_s *pgVar8;
   longlong lVar9;
-  int iVar10;
+  int count;
   undefined1 auStackY_f7d8 [32];
   int local_f784;
   int local_f780;
@@ -7246,7 +7248,7 @@ int __cdecl G_MainSP_UpdateSortedEntities(ServerFrameExtent param_1,uint param_2
   
   local_30 = 0x14204ce1a;
   local_38 = __security_cookie ^ (ulonglong)auStackY_f7d8;
-  iVar10 = 0;
+  count = 0;
   pgVar8 = g_entities + level.currentEntityThink;
   iVar4 = 0;
   local_f784 = 0;
@@ -7330,7 +7332,7 @@ int __cdecl G_MainSP_UpdateSortedEntities(ServerFrameExtent param_1,uint param_2
           local_f718 = local_f718 + 1;
           break;
         case ET_MISSILE:
-          if (0x758 < iVar10) {
+          if (0x758 < count) {
             iVar4 = 0xcc2;
 LAB_14204d575:
                     /* WARNING: Subroutine does not return */
@@ -7339,14 +7341,14 @@ LAB_14204d575:
                                "missileCount < MAX_MISSILES\n\t%i, %i");
           }
 LAB_14204d5a9:
-          iVar10 = iVar10 + 1;
+          count = count + 1;
           *local_f750 = (int)(pgVar8->s).number;
           local_f750 = local_f750 + 1;
           break;
         default:
           uVar1 = pgVar8->handler;
           if ((uVar1 == '\n') || (uVar1 == '\f')) {
-            if (0x758 < iVar10) {
+            if (0x758 < count) {
               iVar4 = 0xce6;
               goto LAB_14204d575;
             }
@@ -7470,7 +7472,7 @@ LAB_14204d551:
     if (0 < iVar3) {
       pcVar5 = va("Vehicle Think: %d");
       Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-      iVar3 = G_MainSP_UpdateSortedEntityGroup(local_f5b8,iVar3,param_1,param_2);
+      iVar3 = G_MainSP_UpdateSortedEntityGroup(local_f5b8,iVar3,extent,timeCap);
       Sys_ProfEndNamedEvent();
       if (iVar3 == 0) {
         return 0;
@@ -7479,7 +7481,7 @@ LAB_14204d551:
     if (0 < local_f784) {
       pcVar5 = va("Mover Think: %d");
       Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-      iVar3 = G_MainSP_UpdateSortedEntityGroup(local_ebb8,local_f784,param_1,param_2);
+      iVar3 = G_MainSP_UpdateSortedEntityGroup(local_ebb8,local_f784,extent,timeCap);
       if (iVar3 == 0) goto LAB_14204d80e;
       Physics_UpdateBroadphase(PHYSICS_WORLD_ID_FIRST,true);
       Physics_UpdateBroadphase(PHYSICS_WORLD_ID_SERVER_DETAIL,true);
@@ -7514,7 +7516,7 @@ LAB_14204d551:
     Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
     GMovingPlatforms::PredictPositions();
     AIScheduler::Update();
-    iVar3 = G_MainSP_UpdateSortedEntityGroup(local_f658,local_f780,param_1,param_2);
+    iVar3 = G_MainSP_UpdateSortedEntityGroup(local_f658,local_f780,extent,timeCap);
     Sys_ProfBeginNamedEvent(0xff008008,"proxy teleport update");
     Physics_UpdateBroadphase(PHYSICS_WORLD_ID_FIRST,true);
     Physics_UpdateBroadphase(PHYSICS_WORLD_ID_SERVER_DETAIL,true);
@@ -7529,7 +7531,7 @@ LAB_14204d551:
   if (0 < local_f77c) {
     pcVar5 = va("Mover Think2: %d");
     Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-    iVar3 = G_MainSP_UpdateSortedEntityGroup(local_ce48,local_f77c,param_1,param_2);
+    iVar3 = G_MainSP_UpdateSortedEntityGroup(local_ce48,local_f77c,extent,timeCap);
     if (iVar3 == 0) {
 LAB_14204d80e:
       Sys_ProfEndNamedEvent();
@@ -7542,7 +7544,7 @@ LAB_14204d80e:
   if (0 < iVar4) {
     pcVar5 = va("Spawner Think: %d");
     Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_f3b8,iVar4,param_1,param_2);
+    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_f3b8,iVar4,extent,timeCap);
     Sys_ProfEndNamedEvent();
     if (iVar4 == 0) {
       return 0;
@@ -7551,16 +7553,16 @@ LAB_14204d80e:
   if (0 < local_f778) {
     pcVar5 = va("Primary Light Think: %d");
     Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_b0d8,local_f778,param_1,param_2);
+    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_b0d8,local_f778,extent,timeCap);
     Sys_ProfEndNamedEvent();
     if (iVar4 == 0) {
       return 0;
     }
   }
-  if (0 < iVar10) {
+  if (0 < count) {
     pcVar5 = va("Missile Think: %d");
     Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_9368,iVar10,param_1,param_2);
+    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_9368,count,extent,timeCap);
     Sys_ProfEndNamedEvent();
     if (iVar4 == 0) {
       return 0;
@@ -7569,7 +7571,7 @@ LAB_14204d80e:
   if (0 < local_f774) {
     pcVar5 = va("Turret Think: %d");
     Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_75f8,local_f774,param_1,param_2);
+    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_75f8,local_f774,extent,timeCap);
     Sys_ProfEndNamedEvent();
     if (iVar4 == 0) {
       return 0;
@@ -7578,7 +7580,7 @@ LAB_14204d80e:
   if (0 < local_f770) {
     pcVar5 = va("Item Think: %d");
     Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_5888,local_f770,param_1,param_2);
+    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_5888,local_f770,extent,timeCap);
     Sys_ProfEndNamedEvent();
     if (iVar4 == 0) {
       return 0;
@@ -7587,7 +7589,7 @@ LAB_14204d80e:
   if (0 < local_f76c) {
     pcVar5 = va("Corpse Think: %d");
     Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_f6c8,local_f76c,param_1,param_2);
+    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_f6c8,local_f76c,extent,timeCap);
     Sys_ProfEndNamedEvent();
     if (iVar4 == 0) {
       return 0;
@@ -7596,7 +7598,7 @@ LAB_14204d80e:
   if (0 < local_f768) {
     pcVar5 = va("CoverWall Think: %d");
     Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_3b18,local_f768,param_1,param_2);
+    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_3b18,local_f768,extent,timeCap);
     Sys_ProfEndNamedEvent();
     if (iVar4 == 0) {
       return 0;
@@ -7607,7 +7609,7 @@ LAB_14204d80e:
     Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
     Physics_SetNoBroadphaseQueriesAllowed(PHYSICS_WORLD_ID_FIRST,true);
     Physics_SetNoBroadphaseQueriesAllowed(PHYSICS_WORLD_ID_SERVER_DETAIL,true);
-    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_1da8,local_f764,param_1,param_2);
+    iVar4 = G_MainSP_UpdateSortedEntityGroup(local_1da8,local_f764,extent,timeCap);
     Physics_SetNoBroadphaseQueriesAllowed(PHYSICS_WORLD_ID_FIRST,false);
     Physics_SetNoBroadphaseQueriesAllowed(PHYSICS_WORLD_ID_SERVER_DETAIL,false);
     Sys_ProfEndNamedEvent();
@@ -7710,37 +7712,37 @@ LAB_14204d80e:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame_Internal(ServerFrameExtent param_1,uint param_2)
+ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame_Internal(ServerFrameExtent extent,uint timeCap)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
   int iVar4;
-  scrContext_t *psVar5;
-  gentity_s *pgVar6;
-  GWeaponMap *pGVar7;
-  DObj *pDVar8;
-  entityState_t *peVar9;
-  ushort uVar10;
-  uint uVar11;
-  uint uVar12;
+  scrContext_t *scrContext;
+  gentity_s *pgVar5;
+  GWeaponMap *pGVar6;
+  DObj *obj;
+  entityState_t *es;
+  ushort uVar7;
+  uint uVar8;
+  uint entityIndex;
+  ulonglong uVar9;
+  longlong lVar10;
+  ulonglong uVar11;
+  GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *this;
+  ulonglong uVar12;
   ulonglong uVar13;
   longlong lVar14;
-  ulonglong uVar15;
-  GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *this;
-  ulonglong uVar16;
-  ulonglong uVar17;
-  longlong lVar18;
-  float fVar19;
+  float fVar15;
   
-  psVar5 = ScriptContext_Server();
-  if (param_1 != SV_FRAME_DO_ALL) {
+  scrContext = ScriptContext_Server();
+  if (extent != SV_FRAME_DO_ALL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xdf8,
                        ASSERT_TYPE_ASSERT,"(extent == SV_FRAME_DO_ALL)","%s");
   }
-  if (param_2 != 0) {
+  if (timeCap != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xdf9,
                        ASSERT_TYPE_ASSERT,"(!timeCap)","%s");
@@ -7755,11 +7757,11 @@ ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame_Internal(ServerFrameExtent par
   Profile_Begin(0x1ab);
   Profile_BeginCSV(0xd);
   G_LogDebugEntInfoStart();
-  pgVar6 = g_entities + level.currentIndex;
+  pgVar5 = g_entities + level.currentIndex;
   if (level.currentIndex < level.num_entities) {
-    fVar19 = 0.001;
+    fVar15 = 0.001;
     do {
-      lVar14 = (longlong)level.currentIndex;
+      lVar10 = (longlong)level.currentIndex;
       if (0x7ff < (uint)level.currentIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -7771,42 +7773,42 @@ ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame_Internal(ServerFrameExtent par
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
+      if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar14] != '\0') {
-        if ((pgVar6->s).number != level.currentIndex) {
-          SL_ConvertToString(pgVar6->classname);
+      if (g_entityIsInUse[lVar10] != '\0') {
+        if ((pgVar5->s).number != level.currentIndex) {
+          SL_ConvertToString(pgVar5->classname);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xe2f,
                              ASSERT_TYPE_ASSERT,"(ent->s.number == level.currentIndex)",
                              "%s\n\ts.number = %i, level.currentIndex = %i, classname = %s");
         }
-        G_LogDebugEntInfo(pgVar6);
+        G_LogDebugEntInfo(pgVar5);
         if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                              "%s\n\tAccessing frame duration before it\'s been set");
         }
-        SV_Game_DObjInitServerTime(pgVar6,(float)level.frameDuration * fVar19);
+        SV_Game_DObjInitServerTime(pgVar5,(float)level.frameDuration * fVar15);
       }
       level.currentIndex = level.currentIndex + 1;
-      pgVar6 = pgVar6 + 1;
+      pgVar5 = pgVar5 + 1;
     } while (level.currentIndex < level.num_entities);
   }
-  uVar15 = 0;
+  uVar11 = 0;
   G_LogDebugEntInfoEnd();
   Profile_EndCSV(0xd);
   Profile_EndInternal((double *)0x0);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffba55d3,"script threads1");
   Profile_BeginCSV(0xe);
-  Scr_RunCurrentThreads(psVar5);
+  Scr_RunCurrentThreads(scrContext);
   Profile_EndCSV(0xe);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffff1493,"update player1");
@@ -7848,12 +7850,12 @@ ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame_Internal(ServerFrameExtent par
     G_DrawTriggers((pdVar2->current).unsignedInt);
   }
   G_LightSampler_ProcessResults();
-  Scr_RunCurrentThreads(psVar5);
+  Scr_RunCurrentThreads(scrContext);
   Profile_EndCSV(0x10);
   Profile_BeginCSV(0x10);
   do {
     iVar4 = G_GameSP_NotifyTriggers();
-    Scr_RunCurrentThreads(psVar5);
+    Scr_RunCurrentThreads(scrContext);
   } while (iVar4 != 0);
   if (level.currentTriggerListSize != 0) {
                     /* WARNING: Subroutine does not return */
@@ -7871,12 +7873,12 @@ ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame_Internal(ServerFrameExtent par
     if (level.actorCount <= (pdVar1->current).integer) break;
     AIActorInterface::FreeExpendable();
   }
-  uVar17 = uVar15;
-  uVar13 = uVar15;
+  uVar13 = uVar11;
+  uVar9 = uVar11;
   if (0 < level.maxclients) {
     do {
-      uVar11 = (uint)uVar15;
-      if (0x7ff < uVar11) {
+      uVar8 = (uint)uVar11;
+      if (0x7ff < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -7887,22 +7889,22 @@ ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame_Internal(ServerFrameExtent par
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar17] != g_entityIsInUse[uVar13]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar13] != g_entityIsInUse[uVar9]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[uVar13] != '\0') {
-        G_MainSP_ClientDoPerFrameNotifies(g_entities + (int)uVar11);
+      if (g_entityIsInUse[uVar9] != '\0') {
+        G_MainSP_ClientDoPerFrameNotifies(g_entities + (int)uVar8);
       }
-      uVar15 = (ulonglong)(uVar11 + 1);
-      uVar17 = uVar17 + 0x5b0;
-      uVar13 = uVar13 + 1;
-    } while ((int)(uVar11 + 1) < level.maxclients);
+      uVar11 = (ulonglong)(uVar8 + 1);
+      uVar13 = uVar13 + 0x5b0;
+      uVar9 = uVar9 + 1;
+    } while ((int)(uVar8 + 1) < level.maxclients);
   }
-  Scr_RunCurrentThreads(psVar5);
+  Scr_RunCurrentThreads(scrContext);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffcd5c5c,"update anim2");
   level.currentIndex = 0;
@@ -7910,11 +7912,11 @@ ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame_Internal(ServerFrameExtent par
   Profile_EndCSV(0x10);
   Profile_Begin(0x1ab);
   Profile_BeginCSV(0x11);
-  pgVar6 = g_entities + level.currentIndex;
+  pgVar5 = g_entities + level.currentIndex;
   if (level.currentIndex < level.num_entities) {
     do {
       while( true ) {
-        lVar14 = (longlong)level.currentIndex;
+        lVar10 = (longlong)level.currentIndex;
         if (0x7ff < (uint)level.currentIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -7926,32 +7928,32 @@ ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame_Internal(ServerFrameExtent par
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
+        if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (((g_entityIsInUse[lVar14] == '\0') ||
+        if (((g_entityIsInUse[lVar10] == '\0') ||
             (bVar3 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
-                     ::TestFlagInternal(&pgVar6->flags,ACTIVE,0xb), bVar3)) ||
-           (iVar4 = G_UtilsSP_DObjUpdateServerTime(pgVar6,1), iVar4 == 0)) break;
-        Scr_RunCurrentThreads(psVar5);
+                     ::TestFlagInternal(&pgVar5->flags,ACTIVE,0xb), bVar3)) ||
+           (iVar4 = G_UtilsSP_DObjUpdateServerTime(pgVar5,1), iVar4 == 0)) break;
+        Scr_RunCurrentThreads(scrContext);
         level.checkAnimChange = true;
       }
-      pgVar6 = pgVar6 + 1;
+      pgVar5 = pgVar5 + 1;
       level.currentIndex = level.currentIndex + 1;
     } while (level.currentIndex < level.num_entities);
   }
-  while (pgVar6 = g_entities, g_entities = pgVar6, level.checkAnimChange != false) {
+  while (pgVar5 = g_entities, g_entities = pgVar5, level.checkAnimChange != false) {
     level.currentIndex = 0;
     level.checkAnimChange = false;
     if (level.num_entities < 1) break;
-    this = &pgVar6->flags;
+    this = &pgVar5->flags;
 LAB_142048528:
     do {
-      lVar14 = (longlong)level.currentIndex;
+      lVar10 = (longlong)level.currentIndex;
       if (0x7ff < (uint)level.currentIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -7963,14 +7965,14 @@ LAB_142048528:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
+      if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar14] != '\0') {
+      if (g_entityIsInUse[lVar10] != '\0') {
         if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",
@@ -7982,13 +7984,13 @@ LAB_142048528:
         if (((bVar3) &&
             (bVar3 = GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
                      ::TestFlagInternal(this,ACTIVE,0xb), !bVar3)) &&
-           (iVar4 = G_UtilsSP_DObjUpdateServerTime(pgVar6,1), iVar4 != 0)) {
-          Scr_RunCurrentThreads(psVar5);
+           (iVar4 = G_UtilsSP_DObjUpdateServerTime(pgVar5,1), iVar4 != 0)) {
+          Scr_RunCurrentThreads(scrContext);
           level.checkAnimChange = true;
           goto LAB_142048528;
         }
       }
-      pgVar6 = pgVar6 + 1;
+      pgVar5 = pgVar5 + 1;
       level.currentIndex = level.currentIndex + 1;
       this = this + 0xb6;
     } while (level.currentIndex < level.num_entities);
@@ -8014,16 +8016,16 @@ LAB_142048528:
 LAB_14204876e:
     iVar4 = 1;
   }
-  Scr_SetRecordScriptPlace(psVar5,iVar4);
+  Scr_SetRecordScriptPlace(scrContext,iVar4);
   Actor_EventListener_NotifyExecute();
   G_ActorCorpse_PhysicsOriginFrameRead();
-  Scr_IncTime(psVar5);
+  Scr_IncTime(scrContext);
   Sys_ProfEndNamedEvent();
   SV_Game_ResetSkeletonCache();
   XAnimProceduralBonesAllocator_BeginServerFrame();
   Profile_EndCSV(0x12);
 LAB_1420487b4:
-  uVar15 = 0;
+  uVar11 = 0;
   SV_DemoSP_UpdateDemo();
   iVar4 = SV_DemoSP_CheckAutoSaveHistory();
   if (iVar4 != 0) {
@@ -8041,22 +8043,22 @@ LAB_1420487b4:
   Profile_Begin(0x117);
   G_Main_RunPreThinkForEntities();
   Profile_EndInternal((double *)0x0);
-  pgVar6 = G_Vehicle_GetPlayerVehicle(level.gentities);
-  if (pgVar6 != (gentity_s *)0x0) {
+  pgVar5 = G_Vehicle_GetPlayerVehicle(level.gentities);
+  if (pgVar5 != (gentity_s *)0x0) {
     if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar14 = ((longlong)pgVar6 - (longlong)g_entities) / 0x5b0;
-    if (0x7ff < (uint)lVar14) {
+    lVar10 = ((longlong)pgVar5 - (longlong)g_entities) / 0x5b0;
+    if (0x7ff < (uint)lVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                          "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    uVar10 = (ushort)lVar14;
-    if (0x7ff < uVar10) {
+    uVar7 = (ushort)lVar10;
+    if (0x7ff < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -8067,19 +8069,19 @@ LAB_1420487b4:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (g_entities[(short)uVar10].r.isInUse != g_entityIsInUse[(short)uVar10]) {
+    if (g_entities[(short)uVar7].r.isInUse != g_entityIsInUse[(short)uVar7]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(short)uVar10] == '\0') {
+    if (g_entityIsInUse[(short)uVar7] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0xf4f,
                          ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( G_GetEntityIndex( vehEnt ) ))","%s");
     }
-    G_MainSP_RunFrameForEntity(pgVar6);
+    G_MainSP_RunFrameForEntity(pgVar5);
   }
   Sys_ProfEndNamedEvent();
   if (level.currentEntityThink != -1) {
@@ -8095,12 +8097,12 @@ LAB_1420487b4:
   G_MainSP_UpdateSortedEntities(SV_FRAME_DO_ALL,0);
   Sys_ProfEndNamedEvent();
   level.currentEntityThink = -1;
-  uVar17 = uVar15;
-  uVar13 = uVar15;
-  uVar16 = uVar15;
+  uVar13 = uVar11;
+  uVar9 = uVar11;
+  uVar12 = uVar11;
   if (0 < level.num_entities) {
     do {
-      if (0x7ff < (uint)uVar17) {
+      if (0x7ff < (uint)uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -8111,32 +8113,32 @@ LAB_1420487b4:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar13] != g_entityIsInUse[uVar16]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar9] != g_entityIsInUse[uVar12]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if ((g_entityIsInUse[uVar16] != '\0') &&
-         (peVar9 = (entityState_t *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar13),
-         peVar9->eType == ET_ACTOR)) {
+      if ((g_entityIsInUse[uVar12] != '\0') &&
+         (es = (entityState_t *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar9),
+         es->eType == ET_ACTOR)) {
         BG_AnimationState_Update
-                  (peVar9,(characterAnimState_t *)
-                          (*(longlong *)((longlong)&peVar9[1].lerp.u + 0x20) + 0xecc),
-                   *(XAnimTree **)&peVar9[2].partBits.field_0x8,(int *)0x0,0);
+                  (es,(characterAnimState_t *)
+                      (*(longlong *)((longlong)&es[1].lerp.u + 0x20) + 0xecc),
+                   *(XAnimTree **)&es[2].partBits.field_0x8,(int *)0x0,0);
       }
-      uVar11 = (uint)uVar17 + 1;
-      uVar17 = (ulonglong)uVar11;
-      uVar13 = uVar13 + 0x5b0;
-      uVar16 = uVar16 + 1;
-    } while ((int)uVar11 < level.num_entities);
+      uVar8 = (uint)uVar13 + 1;
+      uVar13 = (ulonglong)uVar8;
+      uVar9 = uVar9 + 0x5b0;
+      uVar12 = uVar12 + 1;
+    } while ((int)uVar8 < level.num_entities);
   }
-  uVar17 = uVar15;
-  uVar13 = uVar15;
+  uVar13 = uVar11;
+  uVar9 = uVar11;
   if (0 < level.num_entities) {
     do {
-      if (0x7ff < (uint)uVar15) {
+      if (0x7ff < (uint)uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -8147,27 +8149,27 @@ LAB_1420487b4:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar13] != g_entityIsInUse[uVar17]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar9] != g_entityIsInUse[uVar13]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if ((g_entityIsInUse[uVar17] != '\0') &&
-         ((pgVar6 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar13),
-          (pgVar6->s).eType == ET_ACTOR ||
+      if ((g_entityIsInUse[uVar13] != '\0') &&
+         ((pgVar5 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar9),
+          (pgVar5->s).eType == ET_ACTOR ||
           (bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                   ::TestFlagInternal(&(pgVar6->s).lerp,ACTIVE,8), bVar3)))) {
-        AimTargetSP_ProcessEntity(pgVar6);
+                   ::TestFlagInternal(&(pgVar5->s).lerp,ACTIVE,8), bVar3)))) {
+        AimTargetSP_ProcessEntity(pgVar5);
       }
-      uVar11 = (uint)uVar15 + 1;
-      uVar15 = (ulonglong)uVar11;
-      uVar17 = uVar17 + 1;
-      uVar13 = uVar13 + 0x5b0;
-    } while ((int)uVar11 < level.num_entities);
+      uVar8 = (uint)uVar11 + 1;
+      uVar11 = (ulonglong)uVar8;
+      uVar13 = uVar13 + 1;
+      uVar9 = uVar9 + 0x5b0;
+    } while ((int)uVar8 < level.num_entities);
   }
-  uVar15 = 0;
+  uVar11 = 0;
   if (GBallistics::ms_gBallisticsSystem == (GBallistics *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ballistics.h",0x4f,
@@ -8202,12 +8204,12 @@ LAB_1420487b4:
     Sys_ProfBeginNamedEvent(0xffe0ffff,"update client");
     Profile_BeginCSV(0x15);
     G_PlayerUse_CacheGatherDataForFrame();
-    uVar17 = uVar15;
-    uVar13 = uVar15;
+    uVar13 = uVar11;
+    uVar9 = uVar11;
     if (0 < level.maxclients) {
       do {
-        uVar11 = (uint)uVar17;
-        if (0x7ff < uVar11) {
+        uVar8 = (uint)uVar13;
+        if (0x7ff < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -8218,7 +8220,7 @@ LAB_1420487b4:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar13] != g_entityIsInUse[uVar15])
+        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar9] != g_entityIsInUse[uVar11])
         {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
@@ -8226,35 +8228,35 @@ LAB_1420487b4:
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[uVar15] != '\0') {
-          pgVar6 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar13);
-          G_HudElemSP_UpdateClient((int)(pgVar6->s).number);
-          G_ActiveSP_ClientEndFrame(pgVar6);
-          if ((pgVar6->health < 1) && (bVar3 = CL_StreamViewsSP_IsAutoViewSet(SAVED,uVar11), bVar3))
+        if (g_entityIsInUse[uVar11] != '\0') {
+          pgVar5 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar9);
+          G_HudElemSP_UpdateClient((int)(pgVar5->s).number);
+          G_ActiveSP_ClientEndFrame(pgVar5);
+          if ((pgVar5->health < 1) && (bVar3 = CL_StreamViewsSP_IsAutoViewSet(SAVED,uVar8), bVar3))
           {
-            CL_StreamViewsSP_CopyAutoView(SAVED,DEFAULT,uVar11);
+            CL_StreamViewsSP_CopyAutoView(SAVED,DEFAULT,uVar8);
           }
           else {
-            CL_StreamViewsSP_ClearAutoView(DEFAULT,uVar11);
+            CL_StreamViewsSP_ClearAutoView(DEFAULT,uVar8);
           }
         }
-        uVar15 = uVar15 + 1;
-        uVar17 = (ulonglong)(uVar11 + 1);
-        uVar13 = uVar13 + 0x5b0;
-      } while ((int)(uVar11 + 1) < level.maxclients);
+        uVar11 = uVar11 + 1;
+        uVar13 = (ulonglong)(uVar8 + 1);
+        uVar9 = uVar9 + 0x5b0;
+      } while ((int)(uVar8 + 1) < level.maxclients);
     }
-    uVar13 = 0;
+    uVar9 = 0;
     Profile_EndCSV(0x15);
     Sys_ProfEndNamedEvent();
     Sys_ProfBeginNamedEvent(0xffeee8aa,"AI common process");
     AIActorInterface::ActorCommonProcess();
     Sys_ProfEndNamedEvent();
-    uVar11 = 0;
-    uVar15 = uVar13;
-    uVar17 = uVar13;
+    uVar8 = 0;
+    uVar11 = uVar9;
+    uVar13 = uVar9;
     do {
-      uVar12 = (uint)uVar13;
-      if (0x7ff < uVar11) {
+      entityIndex = (uint)uVar9;
+      if (0x7ff < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -8265,15 +8267,15 @@ LAB_1420487b4:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar15] != g_entityIsInUse[uVar17]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar11] != g_entityIsInUse[uVar13]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[uVar17] != '\0') {
-        if (0x7ff < uVar12) {
+      if (g_entityIsInUse[uVar13] != '\0') {
+        if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -8284,17 +8286,17 @@ LAB_1420487b4:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        pgVar6 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar15);
-        if (((pgVar6->s).eType == ET_MISSILE) && (bVar3 = G_Missile_HasEntityNotify(pgVar6), bVar3))
+        pgVar5 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + uVar11);
+        if (((pgVar5->s).eType == ET_MISSILE) && (bVar3 = G_Missile_HasEntityNotify(pgVar5), bVar3))
         {
-          G_Main_ProcessEntityNotifies(uVar12);
+          G_Main_ProcessEntityNotifies(entityIndex);
         }
       }
-      uVar11 = uVar12 + 1;
-      uVar13 = (ulonglong)uVar11;
-      uVar17 = uVar17 + 1;
-      uVar15 = uVar15 + 0x5b0;
-    } while ((int)uVar11 < 0x800);
+      uVar8 = entityIndex + 1;
+      uVar9 = (ulonglong)uVar8;
+      uVar13 = uVar13 + 1;
+      uVar11 = uVar11 + 0x5b0;
+    } while ((int)uVar8 < 0x800);
     DamageParts_Update();
     G_Glass_Update();
     G_ActorVisSP_Update();
@@ -8307,7 +8309,7 @@ LAB_1420487b4:
     G_MainSP_DrawEntityBBoxes();
     G_DrawGrenadeHints();
     pdVar1 = DVARBOOL_g_listEntity;
-    uVar11 = 0;
+    uVar8 = 0;
     if (DVARBOOL_g_listEntity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -8316,10 +8318,10 @@ LAB_1420487b4:
     Dvar_CheckFrontendServerThread(DVARBOOL_g_listEntity);
     if ((pdVar1->current).enabled != false) {
       Dvar_SetBool_Internal(DVARBOOL_g_listEntity,false);
+      lVar10 = 0;
       lVar14 = 0;
-      lVar18 = 0;
       do {
-        if (0x7ff < uVar11) {
+        if (0x7ff < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -8330,7 +8332,7 @@ LAB_1420487b4:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar18] != g_entityIsInUse[lVar14])
+        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar14] != g_entityIsInUse[lVar10])
         {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
@@ -8338,22 +8340,22 @@ LAB_1420487b4:
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar14] != '\0') {
+        if (g_entityIsInUse[lVar10] != '\0') {
           SL_ConvertToString(*(scr_string_t *)
-                              ((longlong)(g_entities->flags).m_flags + lVar18 + -0x24));
+                              ((longlong)(g_entities->flags).m_flags + lVar14 + -0x24));
           Com_Printf(0xf,"%4i: %s\n");
         }
-        uVar11 = uVar11 + 1;
-        lVar14 = lVar14 + 1;
-        lVar18 = lVar18 + 0x5b0;
-      } while ((int)uVar11 < 0x800);
+        uVar8 = uVar8 + 1;
+        lVar10 = lVar10 + 1;
+        lVar14 = lVar14 + 0x5b0;
+      } while ((int)uVar8 < 0x800);
     }
     G_MainSP_ShowEntityInfo();
     G_DebugDrawTagInfoCount();
-    pGVar7 = GWeaponMap::GetInstance();
-    GWeaponMap::DrawWeaponMap(pGVar7);
-    pGVar7 = GWeaponMap::GetInstance();
-    GWeaponMap::ValidateReferences(pGVar7);
+    pGVar6 = GWeaponMap::GetInstance();
+    GWeaponMap::DrawWeaponMap(pGVar6);
+    pGVar6 = GWeaponMap::GetInstance();
+    GWeaponMap::ValidateReferences(pGVar6);
     G_MainSP_DebugDumpAnims();
     pdVar1 = DVARINT_g_dobjdump;
     if (DVARINT_g_dobjdump == (dvar_t *)0x0) {
@@ -8370,9 +8372,9 @@ LAB_1420487b4:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x8f0,
                            ASSERT_TYPE_SANITY,"( dumpDObj < ( 2048 ) )","%s");
       }
-      pDVar8 = Com_GetServerDObjForEnt(level.gentities + iVar4);
-      if (pDVar8 != (DObj *)0x0) {
-        DObjDumpInfo(pDVar8);
+      obj = Com_GetServerDObjForEnt(level.gentities + iVar4);
+      if (obj != (DObj *)0x0) {
+        DObjDumpInfo(obj);
       }
     }
     pdVar1 = DVARBOOL_g_aiEventListenerDump;
@@ -8400,15 +8402,15 @@ LAB_1420487b4:
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame(ServerFrameExtent param_1,uint param_2)
+ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame(ServerFrameExtent extent,uint timeCap)
 
 {
   ServerFrameSmoothStatus SVar1;
   
   Profile_Begin(0x25c);
-  SVar1 = G_MainSP_RunFrame_Internal(param_1,param_2);
+  SVar1 = G_MainSP_RunFrame_Internal(extent,timeCap);
   Profile_EndInternal((double *)0x0);
-  if ((param_1 == SV_FRAME_DO_ALL) && (SVar1 == SV_FRAME_SMOOTH_DONE)) {
+  if ((extent == SV_FRAME_DO_ALL) && (SVar1 == SV_FRAME_SMOOTH_DONE)) {
     Profile_Begin(0x25d);
     if (GAntiLag::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -8455,7 +8457,7 @@ ServerFrameSmoothStatus __cdecl G_MainSP_RunFrame(ServerFrameExtent param_1,uint
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_MainSP_CopyProneInfoToCGame(int param_1,actor_prone_info_t *param_2)
+void __cdecl G_MainSP_CopyProneInfoToCGame(int index,actor_prone_info_t *newProneInfo)
 
 {
   actor_prone_info_t *paVar1;
@@ -8467,48 +8469,48 @@ void __cdecl G_MainSP_CopyProneInfoToCGame(int param_1,actor_prone_info_t *param
   float fVar7;
   actor_prone_info_t_u_20 aVar8;
   
-  if (param_2 == (actor_prone_info_t *)0x0) {
+  if (newProneInfo == (actor_prone_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x1007,
                        ASSERT_TYPE_ASSERT,"(newProneInfo)","%s");
   }
-  if (level.cgameData.prevActorProneInfo[param_1].iProneTime == param_2->iProneTime) {
-    if (param_2->bCorpseOrientation == false) {
-      level.cgameData.prevActorProneInfo[param_1].iProneTime = -1;
+  if (level.cgameData.prevActorProneInfo[index].iProneTime == newProneInfo->iProneTime) {
+    if (newProneInfo->bCorpseOrientation == false) {
+      level.cgameData.prevActorProneInfo[index].iProneTime = -1;
     }
     else {
-      level.cgameData.prevActorProneInfo[param_1].fBodyHeight =
-           level.cgameData.actorProneInfo[param_1].fBodyHeight;
-      level.cgameData.prevActorProneInfo[param_1].fBodyPitch =
-           (float)level.cgameData.actorProneInfo[param_1].field6_0x10;
-      level.cgameData.prevActorProneInfo[param_1].fBodyRoll =
-           (float)level.cgameData.actorProneInfo[param_1].field7_0x14;
+      level.cgameData.prevActorProneInfo[index].fBodyHeight =
+           level.cgameData.actorProneInfo[index].fBodyHeight;
+      level.cgameData.prevActorProneInfo[index].fBodyPitch =
+           (float)level.cgameData.actorProneInfo[index].field6_0x10;
+      level.cgameData.prevActorProneInfo[index].fBodyRoll =
+           (float)level.cgameData.actorProneInfo[index].field7_0x14;
     }
   }
-  else if (param_2->bCorpseOrientation != false) {
-    level.cgameData.prevActorProneInfo[param_1].fBodyHeight = param_2->fBodyHeight;
-    level.cgameData.prevActorProneInfo[param_1].fBodyPitch = (float)param_2->field6_0x10;
-    level.cgameData.prevActorProneInfo[param_1].fBodyRoll = (float)param_2->field7_0x14;
-    level.cgameData.prevActorProneInfo[param_1].iProneTime = param_2->iProneTime;
+  else if (newProneInfo->bCorpseOrientation != false) {
+    level.cgameData.prevActorProneInfo[index].fBodyHeight = newProneInfo->fBodyHeight;
+    level.cgameData.prevActorProneInfo[index].fBodyPitch = (float)newProneInfo->field6_0x10;
+    level.cgameData.prevActorProneInfo[index].fBodyRoll = (float)newProneInfo->field7_0x14;
+    level.cgameData.prevActorProneInfo[index].iProneTime = newProneInfo->iProneTime;
   }
-  bVar2 = param_2->orientPitch;
-  bVar3 = param_2->prone;
-  uVar4 = param_2->field_0x3;
-  iVar5 = param_2->iProneTime;
-  iVar6 = param_2->iProneTrans;
-  fVar7 = param_2->fBodyHeight;
-  paVar1 = level.cgameData.actorProneInfo + param_1;
-  paVar1->bCorpseOrientation = param_2->bCorpseOrientation;
+  bVar2 = newProneInfo->orientPitch;
+  bVar3 = newProneInfo->prone;
+  uVar4 = newProneInfo->field_0x3;
+  iVar5 = newProneInfo->iProneTime;
+  iVar6 = newProneInfo->iProneTrans;
+  fVar7 = newProneInfo->fBodyHeight;
+  paVar1 = level.cgameData.actorProneInfo + index;
+  paVar1->bCorpseOrientation = newProneInfo->bCorpseOrientation;
   paVar1->orientPitch = bVar2;
   paVar1->prone = bVar3;
   paVar1->field_0x3 = uVar4;
   paVar1->iProneTime = iVar5;
-  paVar1 = level.cgameData.actorProneInfo + param_1;
+  paVar1 = level.cgameData.actorProneInfo + index;
   paVar1->iProneTrans = iVar6;
   paVar1->fBodyHeight = fVar7;
-  aVar8 = param_2->field7_0x14;
-  paVar1 = level.cgameData.actorProneInfo + param_1;
-  paVar1->field6_0x10 = param_2->field6_0x10;
+  aVar8 = newProneInfo->field7_0x14;
+  paVar1 = level.cgameData.actorProneInfo + index;
+  paVar1->field6_0x10 = newProneInfo->field6_0x10;
   paVar1->field7_0x14 = aVar8;
   return;
 }
@@ -8558,16 +8560,16 @@ void __cdecl G_MainSP_SendClientMessages(void)
   ulonglong uVar9;
   ulonglong uVar10;
   undefined8 *puVar11;
-  actor_prone_info_t *paVar12;
-  longlong lVar13;
-  uchar *puVar14;
+  actor_prone_info_t *newProneInfo;
+  longlong lVar12;
+  uchar *puVar13;
   ulonglong uVar8;
   
   level.cgameData.snapTime = level.time;
   memset(&level.cgameData,0xff,0x800);
   AimTargetSP_UpdateCachedTargets();
   uVar9 = 0;
-  puVar14 = level.cgameData.actorTeam;
+  puVar13 = level.cgameData.actorTeam;
   uVar8 = uVar9;
   uVar10 = uVar9;
   do {
@@ -8576,9 +8578,9 @@ void __cdecl G_MainSP_SendClientMessages(void)
       level.cgameData.specialIndex[*(short *)*puVar11] = (uchar)uVar8;
       G_MainSP_CopyProneInfoToCGame((int)uVar8,(actor_prone_info_t *)(puVar11 + 0x176));
       bVar3 = AIActorInterface::ShouldDrawActorOnCompass((int)*(short *)*puVar11);
-      puVar14[-0x26] = bVar3;
+      puVar13[-0x26] = bVar3;
       bVar1 = *(byte *)(puVar11[1] + 0x10);
-      *puVar14 = bVar1;
+      *puVar13 = bVar1;
       if ((uint)bVar1 != *(uint *)(puVar11[1] + 0x10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_main_sp.cpp",0x1048,
@@ -8590,20 +8592,20 @@ void __cdecl G_MainSP_SendClientMessages(void)
     uVar7 = (int)uVar8 + 1;
     uVar8 = (ulonglong)uVar7;
     uVar10 = uVar10 + 0xee0;
-    puVar14 = puVar14 + 1;
+    puVar13 = puVar13 + 1;
   } while ((int)uVar7 < 0x26);
   pGVar4 = GameScriptDataSP::GetGameScriptDataSP();
-  paVar12 = &pGVar4->actorCorpseInfo[0].proneInfo;
+  newProneInfo = &pGVar4->actorCorpseInfo[0].proneInfo;
   do {
-    if (-1 < (int)paVar12[-1].field7_0x14) {
-      level.cgameData.specialIndex[(int)paVar12[-1].field7_0x14] = (char)uVar9 + '&';
-      G_MainSP_CopyProneInfoToCGame((int)uVar9 + 0x26,paVar12);
+    if (-1 < (int)newProneInfo[-1].field7_0x14) {
+      level.cgameData.specialIndex[(int)newProneInfo[-1].field7_0x14] = (char)uVar9 + '&';
+      G_MainSP_CopyProneInfoToCGame((int)uVar9 + 0x26,newProneInfo);
     }
     uVar7 = (int)uVar9 + 1;
     uVar9 = (ulonglong)uVar7;
-    paVar12 = paVar12 + 2;
+    newProneInfo = newProneInfo + 2;
   } while ((int)uVar7 < 0x1c);
-  lVar13 = 2;
+  lVar12 = 2;
   pbVar5 = &level.cgameData.entFxMarkClearRequests;
   pbVar6 = &level.entFxMarkClearRequests;
   do {
@@ -8631,11 +8633,11 @@ void __cdecl G_MainSP_SendClientMessages(void)
     uVar2 = *(undefined8 *)(pbVar6->array + 0x1e);
     *(undefined8 *)(pbVar5->array + 0x1c) = *(undefined8 *)(pbVar6->array + 0x1c);
     *(undefined8 *)(pbVar5->array + 0x1e) = uVar2;
-    lVar13 = lVar13 + -1;
+    lVar12 = lVar12 + -1;
     pbVar5 = (bitarray<2048> *)(pbVar5->array + 0x20);
     pbVar6 = (bitarray<2048> *)(pbVar6->array + 0x20);
-  } while (lVar13 != 0);
-  lVar13 = 4;
+  } while (lVar12 != 0);
+  lVar12 = 4;
   pbVar5 = &level.entFxMarkClearRequests;
   do {
     pbVar5->array[0] = 0;
@@ -8654,9 +8656,9 @@ void __cdecl G_MainSP_SendClientMessages(void)
     pbVar5->array[0xd] = 0;
     pbVar5->array[0xe] = 0;
     pbVar5->array[0xf] = 0;
-    lVar13 = lVar13 + -1;
+    lVar12 = lVar12 + -1;
     pbVar5 = (bitarray<2048> *)(pbVar5->array + 0x10);
-  } while (lVar13 != 0);
+  } while (lVar12 != 0);
   return;
 }
 

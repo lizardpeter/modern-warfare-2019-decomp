@@ -6,7 +6,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl TacGraph_DebugDraw_Point(tacpoint_t *param_1,vec4_t *param_2,int param_3)
+void __cdecl TacGraph_DebugDraw_Point(tacpoint_t *pPoint,vec4_t *color,int duration)
 
 {
   dvar_t *pdVar1;
@@ -19,28 +19,28 @@ void __cdecl TacGraph_DebugDraw_Point(tacpoint_t *param_1,vec4_t *param_2,int pa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_88.v[1] = (param_1->m_Pos).v[1];
-  local_88.v[2] = (param_1->m_Pos).v[2];
+  local_88.v[1] = (pPoint->m_Pos).v[1];
+  local_88.v[2] = (pPoint->m_Pos).v[2];
   fVar2 = 4.0;
-  local_78.v[0] = (param_1->m_Pos).v[0] - 4.0;
-  local_88.v[0] = (param_1->m_Pos).v[0] + 4.0;
+  local_78.v[0] = (pPoint->m_Pos).v[0] - 4.0;
+  local_88.v[0] = (pPoint->m_Pos).v[0] + 4.0;
   local_78.v[1] = local_88.v[1];
   local_78.v[2] = local_88.v[2];
-  G_DebugLineWithDuration(&local_78,&local_88,param_2,0,param_3);
-  local_88.v[0] = (param_1->m_Pos).v[0];
-  local_88.v[2] = (param_1->m_Pos).v[2];
-  local_78.v[1] = (param_1->m_Pos).v[1] - fVar2;
-  local_88.v[1] = (param_1->m_Pos).v[1] + fVar2;
+  G_DebugLineWithDuration(&local_78,&local_88,color,0,duration);
+  local_88.v[0] = (pPoint->m_Pos).v[0];
+  local_88.v[2] = (pPoint->m_Pos).v[2];
+  local_78.v[1] = (pPoint->m_Pos).v[1] - fVar2;
+  local_88.v[1] = (pPoint->m_Pos).v[1] + fVar2;
   local_78.v[0] = local_88.v[0];
   local_78.v[2] = local_88.v[2];
-  G_DebugLineWithDuration(&local_78,&local_88,param_2,0,param_3);
-  local_88.v[0] = (param_1->m_Pos).v[0];
-  local_88.v[1] = (param_1->m_Pos).v[1];
-  local_78.v[2] = (param_1->m_Pos).v[2] - fVar2;
-  local_88.v[2] = (param_1->m_Pos).v[2] + fVar2;
+  G_DebugLineWithDuration(&local_78,&local_88,color,0,duration);
+  local_88.v[0] = (pPoint->m_Pos).v[0];
+  local_88.v[1] = (pPoint->m_Pos).v[1];
+  local_78.v[2] = (pPoint->m_Pos).v[2] - fVar2;
+  local_88.v[2] = (pPoint->m_Pos).v[2] + fVar2;
   local_78.v[0] = local_88.v[0];
   local_78.v[1] = local_88.v[1];
-  G_DebugLineWithDuration(&local_78,&local_88,param_2,0,param_3);
+  G_DebugLineWithDuration(&local_78,&local_88,color,0,duration);
   pdVar1 = DVARBOOL_ai_showTacGraphIDs;
   if (DVARBOOL_ai_showTacGraphIDs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -49,12 +49,12 @@ void __cdecl TacGraph_DebugDraw_Point(tacpoint_t *param_1,vec4_t *param_2,int pa
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_showTacGraphIDs);
   if ((pdVar1->current).enabled != false) {
-    TacGraph_GetPointIndex(param_1);
-    local_68.v[0] = (param_1->m_Pos).v[0];
-    local_68.v[1] = (param_1->m_Pos).v[1];
-    local_68.v[2] = fVar2 + (param_1->m_Pos).v[2];
+    TacGraph_GetPointIndex(pPoint);
+    local_68.v[0] = (pPoint->m_Pos).v[0];
+    local_68.v[1] = (pPoint->m_Pos).v[1];
+    local_68.v[2] = fVar2 + (pPoint->m_Pos).v[2];
     Com_sprintf(local_58,0x10,"%d");
-    G_Main_AddDebugStringWithDuration(&local_68,param_2,0.75,local_58,param_3);
+    G_Main_AddDebugStringWithDuration(&local_68,color,0.75,local_58,duration);
   }
   return;
 }
@@ -79,7 +79,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl TacGraph_DebugDraw_Area(tacpoint_t *param_1,vec4_t *param_2)
+void __cdecl TacGraph_DebugDraw_Area(tacpoint_t *pPoint,vec4_t *color)
 
 {
   bool bVar1;
@@ -96,7 +96,7 @@ void __cdecl TacGraph_DebugDraw_Area(tacpoint_t *param_1,vec4_t *param_2)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_88;
-  this = TacGraph_GetAreaForPoint(param_1);
+  this = TacGraph_GetAreaForPoint(pPoint);
   bVar1 = bfx::AreaHandle::IsValid(this);
   if (bVar1) {
     iVar2 = bfx::AreaHandle::GetNumEdges(this);
@@ -113,7 +113,7 @@ void __cdecl TacGraph_DebugDraw_Area(tacpoint_t *param_1,vec4_t *param_2)
         local_40.v[1] = pVVar3->m_y;
         local_50.v[2] = fVar5 + local_50.v[2];
         local_40.v[2] = fVar5 + pVVar3->m_z;
-        G_DebugLine(&local_50,&local_40,param_2,0);
+        G_DebugLine(&local_50,&local_40,color,0);
         iVar4 = iVar4 + 1;
       } while (iVar4 < iVar2);
     }
@@ -124,17 +124,17 @@ void __cdecl TacGraph_DebugDraw_Area(tacpoint_t *param_1,vec4_t *param_2)
 
 // 140A15AC0  TacGraphSearch_GetMaxDepth_r  (game/ai/tactical_graph_debug.cpp:146)
 
-int __cdecl TacGraphSearch_GetMaxDepth_r(tacpoint_search_node_t *param_1)
+int __cdecl TacGraphSearch_GetMaxDepth_r(tacpoint_search_node_t *pNode)
 
 {
   int iVar1;
   int iVar2;
   longlong lVar3;
   
-  if (param_1->m_ChildNodes == (tacpoint_search_node_t **)0x0) {
+  if (pNode->m_ChildNodes == (tacpoint_search_node_t **)0x0) {
     return 1;
   }
-  if (param_1->m_PointListRoot != 0xffff) {
+  if (pNode->m_PointListRoot != 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\tactical_graph_debug.cpp",
                        0x96,ASSERT_TYPE_ASSERT,"(pNode->m_PointListRoot == cTacPoint_InvalidIndex)",
@@ -144,7 +144,7 @@ int __cdecl TacGraphSearch_GetMaxDepth_r(tacpoint_search_node_t *param_1)
   lVar3 = 0;
   do {
     iVar1 = TacGraphSearch_GetMaxDepth_r
-                      (*(tacpoint_search_node_t **)(lVar3 + (longlong)param_1->m_ChildNodes));
+                      (*(tacpoint_search_node_t **)(lVar3 + (longlong)pNode->m_ChildNodes));
     if (iVar2 < iVar1) {
       iVar2 = iVar1;
     }
@@ -157,7 +157,7 @@ int __cdecl TacGraphSearch_GetMaxDepth_r(tacpoint_search_node_t *param_1)
 // 140A15BA0  TacGraphSearch_GetMostPointsInNode_r  (game/ai/tactical_graph_debug.cpp:163)
 
 int __cdecl
-TacGraphSearch_GetMostPointsInNode_r(TacticalGraph *param_1,tacpoint_search_node_t *param_2)
+TacGraphSearch_GetMostPointsInNode_r(TacticalGraph *pGraph,tacpoint_search_node_t *pNode)
 
 {
   ushort uVar1;
@@ -166,16 +166,16 @@ TacGraphSearch_GetMostPointsInNode_r(TacticalGraph *param_1,tacpoint_search_node
   ulonglong uVar5;
   ulonglong uVar4;
   
-  uVar1 = param_2->m_PointListRoot;
+  uVar1 = pNode->m_PointListRoot;
   uVar4 = 0;
   iVar2 = 0;
   if (uVar1 == 0xffff) {
     uVar5 = uVar4;
-    if (param_2->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
+    if (pNode->m_ChildNodes != (tacpoint_search_node_t **)0x0) {
       do {
         uVar3 = TacGraphSearch_GetMostPointsInNode_r
-                          (param_1,*(tacpoint_search_node_t **)
-                                    (uVar5 + (longlong)param_2->m_ChildNodes));
+                          (pGraph,*(tacpoint_search_node_t **)
+                                   (uVar5 + (longlong)pNode->m_ChildNodes));
         if ((int)uVar4 < (int)uVar3) {
           uVar4 = (ulonglong)uVar3;
         }
@@ -188,7 +188,7 @@ TacGraphSearch_GetMostPointsInNode_r(TacticalGraph *param_1,tacpoint_search_node
   do {
     uVar3 = (int)uVar4 + 1;
     uVar4 = (ulonglong)uVar3;
-    uVar1 = param_1->m_Points[uVar1].m_SearchNext;
+    uVar1 = pGraph->m_Points[uVar1].m_SearchNext;
   } while (uVar1 != 0xffff);
   return uVar3;
 }
@@ -199,55 +199,55 @@ TacGraphSearch_GetMostPointsInNode_r(TacticalGraph *param_1,tacpoint_search_node
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl TacGraph_DebugDraw_Stats(TacticalGraphData *param_1)
+void __cdecl TacGraph_DebugDraw_Stats(TacticalGraphData *pTacData)
 
 {
   int iVar1;
-  TacticalGraph *pTVar2;
-  longlong lVar3;
+  TacticalGraph *pGraph;
+  longlong lVar2;
+  float fVar3;
+  float scale;
+  float x;
   float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
   undefined1 auStackY_298 [32];
   char local_268 [512];
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_298;
-  fVar5 = 1.0;
-  fVar6 = 30.0;
+  scale = 1.0;
+  x = 30.0;
   G_Main_AddDebugString2D(30.0,50.0,&colorYellow,1.0,"TacGraph Stats");
-  fVar4 = 68.0;
+  fVar3 = 68.0;
   iVar1 = 0;
-  if (0 < param_1->m_NumTacGraphs) {
-    lVar3 = 0;
-    fVar7 = 18.0;
+  if (0 < pTacData->m_NumTacGraphs) {
+    lVar2 = 0;
+    fVar4 = 18.0;
     do {
-      pTVar2 = (TacticalGraph *)((longlong)&param_1->m_TacGraphs->m_Points + lVar3);
-      fVar4 = fVar4 + fVar7;
+      pGraph = (TacticalGraph *)((longlong)&pTacData->m_TacGraphs->m_Points + lVar2);
+      fVar3 = fVar3 + fVar4;
       Com_sprintf(local_268,0x200,"TacGraph %d");
-      G_Main_AddDebugString2D(fVar6,fVar4,&colorYellow,fVar5,local_268);
-      fVar4 = fVar4 + fVar7;
+      G_Main_AddDebugString2D(x,fVar3,&colorYellow,scale,local_268);
+      fVar3 = fVar3 + fVar4;
       Com_sprintf(local_268,0x200,"Num tacpoints: %d");
-      G_Main_AddDebugString2D(fVar6,fVar4,&colorYellow,fVar5,local_268);
-      fVar4 = fVar4 + fVar7;
+      G_Main_AddDebugString2D(x,fVar3,&colorYellow,scale,local_268);
+      fVar3 = fVar3 + fVar4;
       Com_sprintf(local_268,0x200,"Tacpoints bytes: %zu");
-      G_Main_AddDebugString2D(fVar6,fVar4,&colorYellow,fVar5,local_268);
-      fVar4 = fVar4 + fVar7;
+      G_Main_AddDebugString2D(x,fVar3,&colorYellow,scale,local_268);
+      fVar3 = fVar3 + fVar4;
       Com_sprintf(local_268,0x200,"Vis bytes: %d");
-      G_Main_AddDebugString2D(fVar6,fVar4,&colorYellow,fVar5,local_268);
-      fVar4 = fVar4 + fVar7;
-      TacGraphSearch_GetMaxDepth_r(&pTVar2->m_SearchRoot);
+      G_Main_AddDebugString2D(x,fVar3,&colorYellow,scale,local_268);
+      fVar3 = fVar3 + fVar4;
+      TacGraphSearch_GetMaxDepth_r(&pGraph->m_SearchRoot);
       Com_sprintf(local_268,0x200,"Max search depth: %d");
-      G_Main_AddDebugString2D(fVar6,fVar4,&colorYellow,fVar5,local_268);
-      fVar4 = fVar4 + fVar7;
-      TacGraphSearch_GetMostPointsInNode_r(pTVar2,&pTVar2->m_SearchRoot);
+      G_Main_AddDebugString2D(x,fVar3,&colorYellow,scale,local_268);
+      fVar3 = fVar3 + fVar4;
+      TacGraphSearch_GetMostPointsInNode_r(pGraph,&pGraph->m_SearchRoot);
       Com_sprintf(local_268,0x200,"Most points in search node: %d");
-      G_Main_AddDebugString2D(fVar6,fVar4,&colorYellow,fVar5,local_268);
+      G_Main_AddDebugString2D(x,fVar3,&colorYellow,scale,local_268);
       iVar1 = iVar1 + 1;
-      lVar3 = lVar3 + 0x38;
-      fVar4 = fVar4 + fVar7;
-    } while (iVar1 < param_1->m_NumTacGraphs);
+      lVar2 = lVar2 + 0x38;
+      fVar3 = fVar3 + fVar4;
+    } while (iVar1 < pTacData->m_NumTacGraphs);
   }
   return;
 }
@@ -293,7 +293,7 @@ void __cdecl TacGraph_DebugDraw_Stats(TacticalGraphData *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-void __cdecl TacGraph_DebugDraw(TacticalGraphData *param_1)
+void __cdecl TacGraph_DebugDraw(TacticalGraphData *pTacData)
 
 {
   RefdefView *pRVar1;
@@ -308,15 +308,15 @@ void __cdecl TacGraph_DebugDraw(TacticalGraphData *param_1)
   int iVar10;
   vec3_t *pvVar11;
   cg_t *pcVar12;
-  nav_space_s *pnVar13;
-  vec4_t *pvVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  sentient_s *psVar18;
-  RefdefViewOrg *pRVar19;
-  TacticalGraph *pTVar20;
-  float fVar21;
-  float fVar22;
+  nav_space_s *pSpace;
+  vec4_t *color;
+  ulonglong uVar13;
+  uint uVar14;
+  sentient_s *pSelf;
+  RefdefViewOrg *pRVar16;
+  TacticalGraph *pGraph;
+  float fVar17;
+  float scale;
   undefined1 auStackY_1378 [32];
   AreaHandle local_1328;
   undefined8 local_1318;
@@ -330,7 +330,7 @@ void __cdecl TacGraph_DebugDraw(TacticalGraphData *param_1)
   char local_268 [16];
   char local_258 [512];
   ulonglong local_58;
-  ulonglong uVar17;
+  ulonglong uVar15;
   
   pdVar4 = DVARBOOL_ai_showNearestTacPoints;
   local_1318 = 0xfffffffffffffffe;
@@ -341,7 +341,7 @@ void __cdecl TacGraph_DebugDraw(TacticalGraphData *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_showNearestTacPoints);
-  uVar15 = 0;
+  uVar13 = 0;
   if (((pdVar4->current).enabled != false) && (bVar5 = Nav_IsRunning(), bVar5)) {
     if (level.sentients == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -349,20 +349,20 @@ void __cdecl TacGraph_DebugDraw(TacticalGraphData *param_1)
                          0xfb,ASSERT_TYPE_ASSERT,"(level.sentients != 0)","%s");
     }
     if (level.maxSentients != 0) {
-      fVar21 = -5.0;
-      uVar17 = uVar15;
+      fVar17 = -5.0;
+      uVar15 = uVar13;
       do {
-        psVar18 = level.sentients + uVar17;
-        if (((psVar18->inuse != false) && ((psVar18->ent->s).eType != ET_INVISIBLE)) &&
-           (pvVar11 = &Sentient_NearestTacPoint(psVar18)->m_Pos, pvVar11 != (vec3_t *)0x0)) {
-          Sentient_GetDebugEyePosition(psVar18,&local_1300);
-          local_1300.v[2] = fVar21 + local_1300.v[2];
+        pSelf = level.sentients + uVar15;
+        if (((pSelf->inuse != false) && ((pSelf->ent->s).eType != ET_INVISIBLE)) &&
+           (pvVar11 = &Sentient_NearestTacPoint(pSelf)->m_Pos, pvVar11 != (vec3_t *)0x0)) {
+          Sentient_GetDebugEyePosition(pSelf,&local_1300);
+          local_1300.v[2] = fVar17 + local_1300.v[2];
           G_DebugLine(&local_1300,pvVar11,&colorGreen,1);
           TacGraph_DebugDraw_Point((tacpoint_t *)&pvVar11->_s_1,&colorGreen,0);
         }
-        uVar16 = (int)uVar17 + 1;
-        uVar17 = (ulonglong)uVar16;
-      } while (uVar16 < level.maxSentients);
+        uVar14 = (int)uVar15 + 1;
+        uVar15 = (ulonglong)uVar14;
+      } while (uVar14 < level.maxSentients);
     }
   }
   pdVar4 = DVARINT_ai_showTacGraph;
@@ -390,20 +390,20 @@ void __cdecl TacGraph_DebugDraw(TacticalGraphData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                        ASSERT_TYPE_ASSERT,"(refdefView)","%s");
   }
-  uVar16 = (pcVar12->refdef).view.refdefViewOrg_aab;
-  pRVar19 = &(pcVar12->refdef).view.org;
-  if (pRVar19 == (RefdefViewOrg *)0x0) {
+  uVar14 = (pcVar12->refdef).view.refdefViewOrg_aab;
+  pRVar16 = &(pcVar12->refdef).view.org;
+  if (pRVar16 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
-  uVar9 = (uint)pRVar19 ^ uVar16;
-  local_1310.v[0] = (float)((uVar9 + 2) * uVar9 ^ (uint)(pRVar19->org).v[0]);
+  uVar9 = (uint)pRVar16 ^ uVar14;
+  local_1310.v[0] = (float)((uVar9 + 2) * uVar9 ^ (uint)(pRVar16->org).v[0]);
   iVar3 = (int)pRVar1;
-  uVar9 = iVar3 + 0xcU ^ uVar16;
+  uVar9 = iVar3 + 0xcU ^ uVar14;
   local_1310.v[1] = (float)((uVar9 + 2) * uVar9 ^ (uint)(pcVar12->refdef).view.org.org.v[1]);
-  uVar16 = iVar3 + 0x10U ^ uVar16;
-  local_1310.v[2] = (float)((uVar16 + 2) * uVar16 ^ (uint)(pcVar12->refdef).view.org.org.v[2]);
+  uVar14 = iVar3 + 0x10U ^ uVar14;
+  local_1310.v[2] = (float)((uVar14 + 2) * uVar14 ^ (uint)(pcVar12->refdef).view.org.org.v[2]);
   pcVar12 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
   local_12f0.v[0] = (float)*(undefined4 *)&(pcVar12->refdef).view.axis;
   local_12f0.v[1] = *(float *)((longlong)&(pcVar12->refdef).view.axis + 4);
@@ -415,44 +415,44 @@ void __cdecl TacGraph_DebugDraw(TacticalGraphData *param_1)
   local_12c8.m_areaPenaltyFlags = 0xffffffff;
   local_12c8.m_linkUsageFlags = 0xffffffff;
   local_12c8.m_usePathSharingPenalty = false;
-  fVar21 = 0.0;
+  fVar17 = 0.0;
   local_12c8.m_pathSharingPenalty = 0.0;
   local_12c8.m_maxPathSharingPenalty = 0.0;
   local_12c8.m_maxSearchDist = 0.0;
   bfx::PenaltyTable::PenaltyTable(&local_12c8.m_penaltyTable);
   local_12c8.m_snapMode = SNAP_CLOSEST;
   local_12c8._4_8_ = local_12c8._4_8_ & 0xffffffff00000000;
-  pnVar13 = Nav_FindMostLikelySpaceWithRadius(&local_1310,15.0,NAV_LAYER_DOG,(nav_space_s *)0x0);
-  if ((pnVar13 != (nav_space_s *)0x0) ||
-     (pnVar13 = Nav_GetDefaultSpace(), pnVar13 != (nav_space_s *)0x0)) {
-    Nav_GetSpaceUp(pnVar13,local_12e0);
+  pSpace = Nav_FindMostLikelySpaceWithRadius(&local_1310,15.0,NAV_LAYER_DOG,(nav_space_s *)0x0);
+  if ((pSpace != (nav_space_s *)0x0) ||
+     (pSpace = Nav_GetDefaultSpace(), pSpace != (nav_space_s *)0x0)) {
+    Nav_GetSpaceUp(pSpace,local_12e0);
     Nav_GetClosestVerticalPos
-              (&local_1310,local_12e0,0,&pnVar13->hSpace,&local_12c8,&local_1278,&local_1328);
+              (&local_1310,local_12e0,0,&pSpace->hSpace,&local_12c8,&local_1278,&local_1328);
     pvVar11 = &TacGraphSearch_FindClosestPointWithStaticNavLos
-                         (param_1,&local_1310,&local_1310,&local_1328)->m_Pos;
+                         (pTacData,&local_1310,&local_1310,&local_1328)->m_Pos;
     if (pvVar11 != (vec3_t *)0x0) {
       Com_sprintf(local_258,0x200,"tacgraph %d");
       G_Main_AddDebugString2D(30.0,650.0,&colorBlue,1.2,local_258);
-      pTVar20 = param_1->m_TacGraphs + *(byte *)((longlong)pvVar11 + 0xe);
+      pGraph = pTacData->m_TacGraphs + *(byte *)((longlong)pvVar11 + 0xe);
       if (iVar10 == 1) {
         uVar7 = TacGraph_GetPointIndex((tacpoint_t *)&pvVar11->_s_1);
         TacGraph_DebugDraw_Point((tacpoint_t *)&pvVar11->_s_1,&colorYellow,0);
         TacGraph_DebugDraw_Area((tacpoint_t *)&pvVar11->_s_1,&colorYellow);
         iVar10 = TacGraphSearch_FindPointsInRadiusWithinCone
-                           (pTVar20,&local_1310,512.0,&local_12f0,fVar21,local_1268,0x200);
+                           (pGraph,&local_1310,512.0,&local_12f0,fVar17,local_1268,0x200);
         if (0 < iVar10) {
           do {
-            if (pvVar11 != &local_1268[uVar15]->m_Pos) {
-              uVar8 = TacGraph_GetPointIndex((tacpoint_t *)&(local_1268[uVar15]->m_Pos)._s_1);
-              bVar5 = TacVisGraph_HasVis(pTVar20,uVar7,uVar8);
-              pvVar14 = &colorRed;
+            if (pvVar11 != &local_1268[uVar13]->m_Pos) {
+              uVar8 = TacGraph_GetPointIndex((tacpoint_t *)&(local_1268[uVar13]->m_Pos)._s_1);
+              bVar5 = TacVisGraph_HasVis(pGraph,uVar7,uVar8);
+              color = &colorRed;
               if (bVar5) {
-                pvVar14 = &colorGreen;
+                color = &colorGreen;
               }
-              TacGraph_DebugDraw_Point(local_1268[uVar15],pvVar14,0);
+              TacGraph_DebugDraw_Point(local_1268[uVar13],color,0);
             }
-            uVar15 = uVar15 + 1;
-          } while ((longlong)uVar15 < (longlong)iVar10);
+            uVar13 = uVar13 + 1;
+          } while ((longlong)uVar13 < (longlong)iVar10);
         }
         goto LAB_140a162f1;
       }
@@ -469,34 +469,34 @@ void __cdecl TacGraph_DebugDraw(TacticalGraphData *param_1)
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_ai_showTacGraphIDs);
         bVar5 = (pdVar4->current).enabled;
-        if (pTVar20->m_NumPoints != 0) {
-          fVar21 = 6.0;
-          fVar22 = 1.0;
+        if (pGraph->m_NumPoints != 0) {
+          fVar17 = 6.0;
+          scale = 1.0;
           do {
-            uVar8 = (ushort)uVar15;
-            if ((uVar8 != uVar7) && (bVar6 = TacVisGraph_HasVis(pTVar20,uVar8,uVar7), bVar6)) {
+            uVar8 = (ushort)uVar13;
+            if ((uVar8 != uVar7) && (bVar6 = TacVisGraph_HasVis(pGraph,uVar8,uVar7), bVar6)) {
               if (iVar10 == 2) {
-                G_DebugLine(pvVar11,&pTVar20->m_Points[uVar15].m_Pos,&colorGreen,0);
+                G_DebugLine(pvVar11,&pGraph->m_Points[uVar13].m_Pos,&colorGreen,0);
                 if (bVar5 != false) {
-                  ptVar2 = pTVar20->m_Points;
-                  local_1300.v[0] = ptVar2[uVar15].m_Pos.v[0];
-                  local_1300.v[1] = ptVar2[uVar15].m_Pos.v[1];
-                  local_1300.v[2] = fVar21 + ptVar2[uVar15].m_Pos.v[2];
+                  ptVar2 = pGraph->m_Points;
+                  local_1300.v[0] = ptVar2[uVar13].m_Pos.v[0];
+                  local_1300.v[1] = ptVar2[uVar13].m_Pos.v[1];
+                  local_1300.v[2] = fVar17 + ptVar2[uVar13].m_Pos.v[2];
                   Com_sprintf(local_268,0x10,"%d");
-                  G_Main_AddDebugString(&local_1300,&colorYellow,fVar22,local_268);
+                  G_Main_AddDebugString(&local_1300,&colorYellow,scale,local_268);
                 }
               }
               else {
-                TacGraph_DebugDraw_Point(pTVar20->m_Points + uVar15,&colorGreen,0);
+                TacGraph_DebugDraw_Point(pGraph->m_Points + uVar13,&colorGreen,0);
               }
             }
-            uVar15 = (ulonglong)(ushort)(uVar8 + 1);
-          } while ((ushort)(uVar8 + 1) < pTVar20->m_NumPoints);
+            uVar13 = (ulonglong)(ushort)(uVar8 + 1);
+          } while ((ushort)(uVar8 + 1) < pGraph->m_NumPoints);
         }
       }
     }
     if (iVar10 == 4) {
-      TacGraph_DebugDraw_Stats(param_1);
+      TacGraph_DebugDraw_Stats(pTacData);
     }
   }
 LAB_140a162f1:

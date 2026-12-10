@@ -23,10 +23,10 @@ hkMemoryTracker * __cdecl hkMemoryTracker::getInstance(void)
 // 142B498E0  setInstance  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/tracker/hkmemorytracker.cpp:25)
 // global s_singleton 1564ad1d8 HighGlobal hkMemoryTracker * (8)
 
-void __cdecl hkMemoryTracker::setInstance(hkMemoryTracker *param_1)
+void __cdecl hkMemoryTracker::setInstance(hkMemoryTracker *tracker)
 
 {
-  s_singleton = param_1;
+  s_singleton = tracker;
   return;
 }
 

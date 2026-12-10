@@ -79,16 +79,16 @@ bdGetUserListRequest::bdGetUserListRequest(bdGetUserListRequest *this)
 
 bdGetUserListRequest * __thiscall
 bdGetUserListRequest::bdGetUserListRequest
-          (bdGetUserListRequest *this,char *param_1,char *param_2,SortOrder param_3,char *param_4,
-          ushort param_5)
+          (bdGetUserListRequest *this,char *context,char *listName,SortOrder sortOrder,
+          char *pageToken,ushort maxUsersInResponse)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
-  bdStructFixedSizeString<100>::copy(&this->m_listName,param_2);
-  this->m_sortOrder = param_3;
-  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,param_4);
-  this->m_maxUsersInResponse = param_5;
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
+  bdStructFixedSizeString<100>::copy(&this->m_listName,listName);
+  this->m_sortOrder = sortOrder;
+  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,pageToken);
+  this->m_maxUsersInResponse = maxUsersInResponse;
   return this;
 }
 
@@ -97,8 +97,8 @@ bdGetUserListRequest::bdGetUserListRequest
 
 bool __thiscall
 bdRESTURI::formatPath<char_const_*,char_[10],unsigned___int64,char_const_*>
-          (bdRESTURI *this,char *param_1,char **param_2,char (*param_3) [10],ulong64 *param_4,
-          char **param_5)
+          (bdRESTURI *this,char *formatString,char **arg0,char (*arg1) [10],ulong64 *arg2,
+          char **arg3)
 
 {
   bool bVar1;
@@ -107,15 +107,15 @@ bdRESTURI::formatPath<char_const_*,char_[10],unsigned___int64,char_const_*>
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10 = param_1;
+  local_res10 = formatString;
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_3);
+  operator<<(this,*arg1);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_4);
+  operator<<(this,*arg2);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_5);
+  operator<<(this,*arg3);
   appendNextBlock(this,&local_res10);
   operator<<(this,local_res8);
   appendNextBlock(this,&local_res10);
@@ -134,10 +134,10 @@ bdRESTURI::formatPath<char_const_*,char_[10],unsigned___int64,char_const_*>
 
 // 143678220  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bdgetuserlistrequest.cpp:35)
 
-void __thiscall bdGetUserListRequest::setContext(bdGetUserListRequest *this,char *param_1)
+void __thiscall bdGetUserListRequest::setContext(bdGetUserListRequest *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   return;
 }
 
@@ -146,8 +146,8 @@ void __thiscall bdGetUserListRequest::setContext(bdGetUserListRequest *this,char
 
 bool __thiscall
 bdRESTURI::formatPath<char_const_*,char_[10],unsigned___int64,char_const_*,bdRESTURI::bdDummyArg>
-          (bdRESTURI *this,char *param_1,char **param_2,char (*param_3) [10],ulong64 *param_4,
-          char **param_5,bdDummyArg *param_6)
+          (bdRESTURI *this,char *formatString,char **arg0,char (*arg1) [10],ulong64 *arg2,
+          char **arg3,bdDummyArg *arg4)
 
 {
   bool bVar1;
@@ -155,17 +155,17 @@ bdRESTURI::formatPath<char_const_*,char_[10],unsigned___int64,char_const_*,bdRES
   
   this->m_path[0] = '\0';
   this->m_pathLength = 0;
-  local_res10 = param_1;
+  local_res10 = formatString;
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_2);
+  operator<<(this,*arg0);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_3);
+  operator<<(this,*arg1);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_4);
+  operator<<(this,*arg2);
   appendNextBlock(this,&local_res10);
-  operator<<(this,*param_5);
+  operator<<(this,*arg3);
   appendNextBlock(this,&local_res10);
-  operator<<(this,param_6);
+  operator<<(this,arg4);
   appendNextBlock(this,&local_res10);
   bVar1 = isOK(this);
   if (!bVar1) {
@@ -182,30 +182,30 @@ bdRESTURI::formatPath<char_const_*,char_[10],unsigned___int64,char_const_*,bdRES
 
 // 143678230  setListName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bdgetuserlistrequest.cpp:40)
 
-void __thiscall bdGetUserListRequest::setListName(bdGetUserListRequest *this,char *param_1)
+void __thiscall bdGetUserListRequest::setListName(bdGetUserListRequest *this,char *listName)
 
 {
-  bdStructFixedSizeString<100>::copy(&this->m_listName,param_1);
+  bdStructFixedSizeString<100>::copy(&this->m_listName,listName);
   return;
 }
 
 
 // 143678260  setSortOrder  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bdgetuserlistrequest.cpp:45)
 
-void __thiscall bdGetUserListRequest::setSortOrder(bdGetUserListRequest *this,SortOrder param_1)
+void __thiscall bdGetUserListRequest::setSortOrder(bdGetUserListRequest *this,SortOrder sortOrder)
 
 {
-  this->m_sortOrder = param_1;
+  this->m_sortOrder = sortOrder;
   return;
 }
 
 
 // 143678250  setPageToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bdgetuserlistrequest.cpp:50)
 
-void __thiscall bdGetUserListRequest::setPageToken(bdGetUserListRequest *this,char *param_1)
+void __thiscall bdGetUserListRequest::setPageToken(bdGetUserListRequest *this,char *pageToken)
 
 {
-  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,param_1);
+  bdStructFixedSizeString<1024>::copy(&this->m_pageToken,pageToken);
   return;
 }
 
@@ -213,10 +213,10 @@ void __thiscall bdGetUserListRequest::setPageToken(bdGetUserListRequest *this,ch
 // 143678240  setMaxUsersInResponse  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bdgetuserlistrequest.cpp:55)
 
 void __thiscall
-bdGetUserListRequest::setMaxUsersInResponse(bdGetUserListRequest *this,ushort param_1)
+bdGetUserListRequest::setMaxUsersInResponse(bdGetUserListRequest *this,ushort maxUsersInResponse)
 
 {
-  this->m_maxUsersInResponse = param_1;
+  this->m_maxUsersInResponse = maxUsersInResponse;
   return;
 }
 
@@ -224,12 +224,12 @@ bdGetUserListRequest::setMaxUsersInResponse(bdGetUserListRequest *this,ushort pa
 // 143678270  sortOrderToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bdgetuserlistrequest.cpp:61)
 
 char * __thiscall
-bdGetUserListRequest::sortOrderToString(bdGetUserListRequest *this,SortOrder *param_1)
+bdGetUserListRequest::sortOrderToString(bdGetUserListRequest *this,SortOrder *sortOrder)
 
 {
   char *pcVar1;
   
-  if ((*param_1 == ASCENDING) || (pcVar1 = "DESCENDING", *param_1 != DESCENDING)) {
+  if ((*sortOrder == ASCENDING) || (pcVar1 = "DESCENDING", *sortOrder != DESCENDING)) {
     pcVar1 = "ASCENDING";
   }
   return pcVar1;
@@ -242,24 +242,24 @@ bdGetUserListRequest::sortOrderToString(bdGetUserListRequest *this,SortOrder *pa
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bool __thiscall
-bdGetUserListRequest::restSerializeRequest(bdGetUserListRequest *this,bdRESTRequestBuilder *param_1)
+bdGetUserListRequest::restSerializeRequest(bdGetUserListRequest *this,bdRESTRequestBuilder *builder)
 
 {
-  bdStructFixedSizeString<1024> *_Buf;
+  bdStructFixedSizeString<1024> *value;
   bool bVar1;
   bdRESTHeaders *this_00;
   bdLobbyService *this_01;
   bdAuthInfo *pbVar2;
   bdRESTURI *pbVar3;
   undefined1 *puVar4;
-  char *pcVar5;
+  char *value_00;
   bdDummyArg local_res18 [8];
   char *local_res20;
   
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"social-service");
-  if (((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_GET), bVar1)) &&
-     (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"UserLists","get_user_list"), bVar1)) {
-    this_00 = bdRESTRequestBuilder::headers(param_1);
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"social-service");
+  if (((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_GET), bVar1)) &&
+     (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"UserLists","get_user_list"), bVar1)) {
+    this_00 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldAccept(this_00,BD_MIME_JSON);
     if (bVar1) {
       bVar1 = true;
@@ -268,10 +268,10 @@ bdGetUserListRequest::restSerializeRequest(bdGetUserListRequest *this,bdRESTRequ
   }
   bVar1 = false;
 LAB_143677ef2:
-  this_01 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_01 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar2 = bdLobbyService::getAuthInfo(this_01);
   if (bVar1) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
     local_res20 = "/{api_version}/user/{account_type}-{user_id}/list/{list_name}/";
     pbVar3->m_path[0] = '\0';
     pbVar3->m_pathLength = 0;
@@ -297,33 +297,33 @@ LAB_143677ef2:
     }
     bVar1 = bdRESTURI::isOK(pbVar3);
     if (bVar1) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
       bVar1 = bdRESTURI::addQueryParam(pbVar3,"context",(this->m_context).m_buffer);
       if (bVar1) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
         bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar2->m_clientID);
         if (bVar1) {
-          pbVar3 = bdRESTRequestBuilder::uri(param_1);
+          pbVar3 = bdRESTRequestBuilder::uri(builder);
           bVar1 = bdRESTURI::addQueryParam(pbVar3,"titleID",pbVar2->m_titleID);
           if (bVar1) {
-            pbVar3 = bdRESTRequestBuilder::uri(param_1);
+            pbVar3 = bdRESTRequestBuilder::uri(builder);
             if ((this->m_sortOrder == ASCENDING) ||
-               (pcVar5 = "DESCENDING", this->m_sortOrder != DESCENDING)) {
-              pcVar5 = "ASCENDING";
+               (value_00 = "DESCENDING", this->m_sortOrder != DESCENDING)) {
+              value_00 = "ASCENDING";
             }
-            bVar1 = bdRESTURI::addQueryParam(pbVar3,"sortOrder",pcVar5);
+            bVar1 = bdRESTURI::addQueryParam(pbVar3,"sortOrder",value_00);
             if (bVar1) {
-              _Buf = &this->m_pageToken;
-              puVar4 = memchr(_Buf,0,0x400);
-              if ((puVar4 == (undefined1 *)0x0) || ((bdStructFixedSizeString<1024> *)puVar4 != _Buf)
-                 ) {
-                pbVar3 = bdRESTRequestBuilder::uri(param_1);
-                bVar1 = bdRESTURI::addQueryParam(pbVar3,"pageToken",_Buf->m_buffer);
+              value = &this->m_pageToken;
+              puVar4 = memchr(value,0,0x400);
+              if ((puVar4 == (undefined1 *)0x0) ||
+                 ((bdStructFixedSizeString<1024> *)puVar4 != value)) {
+                pbVar3 = bdRESTRequestBuilder::uri(builder);
+                bVar1 = bdRESTURI::addQueryParam(pbVar3,"pageToken",value->m_buffer);
                 if (!bVar1) {
                   return false;
                 }
               }
-              pbVar3 = bdRESTRequestBuilder::uri(param_1);
+              pbVar3 = bdRESTRequestBuilder::uri(builder);
               bVar1 = bdRESTURI::addQueryParam
                                 (pbVar3,"maxUsersInResponse",this->m_maxUsersInResponse);
               if (bVar1) {

@@ -34,25 +34,25 @@ bdObjectStoreCompleteUploadSessionResponse::bdObjectStoreCompleteUploadSessionRe
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdObjectStoreHTTPHeader>
-          (bdStructBufferDeserializer *this,uint param_1,bdArray<bdObjectStoreHTTPHeader> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdArray<bdObjectStoreHTTPHeader> *objects)
 
 {
-  bdStructBufferSerializable *pbVar1;
-  longlong *plVar2;
+  bdStructBufferSerializable *__formal;
+  longlong *plVar1;
+  longlong lVar2;
   longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  bool bVar6;
-  bdReadResult bVar7;
-  uint uVar8;
-  uint uVar9;
-  longlong *plVar10;
-  ulonglong uVar11;
+  bool bVar5;
+  bdReadResult bVar6;
+  uint n;
+  uint uVar7;
+  longlong *plVar8;
+  ulonglong uVar9;
+  longlong lVar10;
+  char cVar11;
   longlong lVar12;
-  char cVar13;
-  longlong lVar14;
-  uint uVar15;
-  bdObjectStoreHTTPHeader *pbVar16;
+  uint uVar13;
+  bdObjectStoreHTTPHeader *pbVar14;
   undefined1 auStack_1148 [32];
   byte local_1128;
   char local_1127;
@@ -85,194 +85,193 @@ bdStructBufferDeserializer::readObjectArray<bdObjectStoreHTTPHeader>
   uStack_40 = 0x1436ff236;
   local_10f8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_1148;
-  uVar9 = 0;
+  uVar7 = 0;
   local_1124 = 0;
-  cVar13 = '\x01';
-  local_1120 = param_1;
-  local_1118 = param_2;
+  cVar11 = '\x01';
+  local_1120 = tag;
+  local_1118 = objects;
   local_1108 = this;
-  bdArray<bdObjectStoreHTTPHeader>::destruct(param_2,param_2->m_data,param_2->m_size);
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (bdObjectStoreHTTPHeader *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  bdArray<bdObjectStoreHTTPHeader>::destruct(objects,objects->m_data,objects->m_size);
+  bdMemory::deallocate(objects->m_data);
+  objects->m_data = (bdObjectStoreHTTPHeader *)0x0;
+  objects->m_capacity = 0;
+  objects->m_size = 0;
   local_1128 = 0;
-  uVar15 = uVar9;
+  uVar13 = uVar7;
   do {
-    if ((char)uVar9 != '\0') {
-      return (bool)cVar13;
+    if ((char)uVar7 != '\0') {
+      return (bool)cVar11;
     }
     bdObjectStoreHTTPHeader::bdObjectStoreHTTPHeader((bdObjectStoreHTTPHeader *)local_10d8);
-    if ((cVar13 == '\0') ||
-       (bVar6 = readObject(this,param_1,(bdStructBufferSerializable *)local_10d8), !bVar6)) {
-      cVar13 = '\0';
+    if ((cVar11 == '\0') ||
+       (bVar5 = readObject(this,tag,(bdStructBufferSerializable *)local_10d8), !bVar5)) {
+      cVar11 = '\0';
     }
     else {
-      cVar13 = '\x01';
+      cVar11 = '\x01';
       local_1127 = '\x01';
-      bVar7 = getLastReadResult(this);
-      if (bVar7 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
-        uVar9 = 1;
+      bVar6 = getLastReadResult(this);
+      if (bVar6 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
+        uVar7 = 1;
         local_1128 = 1;
       }
       else {
-        uVar8 = param_2->m_size;
-        uVar9 = param_2->m_capacity;
-        if (uVar8 == uVar9) {
-          local_111c = uVar9;
-          if (uVar9 == 0) {
+        n = objects->m_size;
+        uVar7 = objects->m_capacity;
+        if (n == uVar7) {
+          local_111c = uVar7;
+          if (uVar7 == 0) {
             local_111c = 1;
           }
-          local_111c = local_111c + uVar9;
-          pbVar16 = (bdObjectStoreHTTPHeader *)0x0;
+          local_111c = local_111c + uVar7;
+          pbVar14 = (bdObjectStoreHTTPHeader *)0x0;
           if (local_111c != 0) {
             local_1110 = bdMemory::allocate((ulonglong)local_111c * 0x1088);
-            uVar8 = 0;
-            pbVar16 = local_1110;
-            if (param_2->m_size != 0) {
-              plVar10 = (longlong *)&local_1110->field_0x8;
-              lVar14 = (longlong)local_1110 + (0x1070 - (longlong)param_2->m_data);
-              lVar12 = (longlong)param_2->m_data - (longlong)local_1110;
-              uVar11 = (ulonglong)param_2->m_size;
-              uVar15 = local_1124;
+            n = 0;
+            pbVar14 = local_1110;
+            if (objects->m_size != 0) {
+              plVar8 = (longlong *)&local_1110->field_0x8;
+              lVar12 = (longlong)local_1110 + (0x1070 - (longlong)objects->m_data);
+              lVar10 = (longlong)objects->m_data - (longlong)local_1110;
+              uVar9 = (ulonglong)objects->m_size;
+              uVar13 = local_1124;
               do {
-                pbVar16 = (bdObjectStoreHTTPHeader *)(plVar10 + -1);
-                local_1100 = pbVar16;
-                local_10f0 = pbVar16;
-                if (pbVar16 != (bdObjectStoreHTTPHeader *)0x0) {
-                  *plVar10 = (longlong)&bdObjectStoreHTTPHeader::_vbtable_;
-                  pbVar1 = (bdStructBufferSerializable *)(lVar12 + -8 + (longlong)plVar10);
+                pbVar14 = (bdObjectStoreHTTPHeader *)(plVar8 + -1);
+                local_1100 = pbVar14;
+                local_10f0 = pbVar14;
+                if (pbVar14 != (bdObjectStoreHTTPHeader *)0x0) {
+                  *plVar8 = (longlong)&bdObjectStoreHTTPHeader::_vbtable_;
+                  __formal = (bdStructBufferSerializable *)(lVar10 + -8 + (longlong)plVar8);
                   bdReferencable::bdReferencable
-                            ((bdReferencable *)(lVar12 + (longlong)plVar10 + lVar14),
+                            ((bdReferencable *)(lVar10 + (longlong)plVar8 + lVar12),
                              (bdReferencable *)
-                             (&pbVar1->field_0x8 +
-                             *(int *)(*(longlong *)(lVar12 + (longlong)plVar10) + 4)));
-                  uVar15 = uVar15 | 1;
-                  local_1124 = uVar15;
+                             (&__formal->field_0x8 +
+                             *(int *)(*(longlong *)(lVar10 + (longlong)plVar8) + 4)));
+                  uVar13 = uVar13 | 1;
+                  local_1124 = uVar13;
                   bdStructBufferSerializable::bdStructBufferSerializable
-                            ((bdStructBufferSerializable *)pbVar16,pbVar1);
-                  *(undefined ***)pbVar16 =
+                            ((bdStructBufferSerializable *)pbVar14,__formal);
+                  *(undefined ***)pbVar14 =
                        &bdObjectStoreHTTPHeader::_vftable__for__bdStructBufferSerializable__;
-                  *(undefined ***)(&pbVar16->field_0x8 + *(int *)(*plVar10 + 4)) =
+                  *(undefined ***)(&pbVar14->field_0x8 + *(int *)(*plVar8 + 4)) =
                        &bdObjectStoreHTTPHeader::_vftable__for__bdReferencable__;
-                  plVar2 = (longlong *)(lVar12 + 8 + (longlong)plVar10);
-                  lVar3 = plVar2[1];
-                  lVar4 = plVar2[2];
-                  lVar5 = plVar2[3];
-                  plVar10[1] = *plVar2;
-                  plVar10[2] = lVar3;
-                  plVar10[3] = lVar4;
-                  plVar10[4] = lVar5;
-                  plVar2 = (longlong *)(lVar12 + 0x28 + (longlong)plVar10);
-                  lVar3 = plVar2[1];
-                  lVar4 = plVar2[2];
-                  lVar5 = plVar2[3];
-                  plVar10[5] = *plVar2;
-                  plVar10[6] = lVar3;
-                  plVar10[7] = lVar4;
-                  plVar10[8] = lVar5;
-                  plVar2 = (longlong *)(lVar12 + 0x48 + (longlong)plVar10);
-                  lVar3 = plVar2[1];
-                  lVar4 = plVar2[2];
-                  lVar5 = plVar2[3];
-                  plVar10[9] = *plVar2;
-                  plVar10[10] = lVar3;
-                  plVar10[0xb] = lVar4;
-                  plVar10[0xc] = lVar5;
-                  *(undefined4 *)(plVar10 + 0xd) =
-                       *(undefined4 *)(lVar12 + 0x68 + (longlong)plVar10);
-                  memcpy((void *)((longlong)plVar10 + 0x6c),
-                         (void *)(lVar12 + 0x6c + (longlong)plVar10),0x1000);
+                  plVar1 = (longlong *)(lVar10 + 8 + (longlong)plVar8);
+                  lVar2 = plVar1[1];
+                  lVar3 = plVar1[2];
+                  lVar4 = plVar1[3];
+                  plVar8[1] = *plVar1;
+                  plVar8[2] = lVar2;
+                  plVar8[3] = lVar3;
+                  plVar8[4] = lVar4;
+                  plVar1 = (longlong *)(lVar10 + 0x28 + (longlong)plVar8);
+                  lVar2 = plVar1[1];
+                  lVar3 = plVar1[2];
+                  lVar4 = plVar1[3];
+                  plVar8[5] = *plVar1;
+                  plVar8[6] = lVar2;
+                  plVar8[7] = lVar3;
+                  plVar8[8] = lVar4;
+                  plVar1 = (longlong *)(lVar10 + 0x48 + (longlong)plVar8);
+                  lVar2 = plVar1[1];
+                  lVar3 = plVar1[2];
+                  lVar4 = plVar1[3];
+                  plVar8[9] = *plVar1;
+                  plVar8[10] = lVar2;
+                  plVar8[0xb] = lVar3;
+                  plVar8[0xc] = lVar4;
+                  *(undefined4 *)(plVar8 + 0xd) = *(undefined4 *)(lVar10 + 0x68 + (longlong)plVar8);
+                  memcpy((void *)((longlong)plVar8 + 0x6c),
+                         (void *)(lVar10 + 0x6c + (longlong)plVar8),0x1000);
                 }
-                plVar10 = plVar10 + 0x211;
-                uVar11 = uVar11 - 1;
-              } while (uVar11 != 0);
-              uVar8 = local_1118->m_size;
+                plVar8 = plVar8 + 0x211;
+                uVar9 = uVar9 - 1;
+              } while (uVar9 != 0);
+              n = local_1118->m_size;
               this = local_1108;
-              param_2 = local_1118;
-              pbVar16 = local_1110;
-              param_1 = local_1120;
-              cVar13 = local_1127;
-              uVar15 = local_1124;
+              objects = local_1118;
+              pbVar14 = local_1110;
+              tag = local_1120;
+              cVar11 = local_1127;
+              uVar13 = local_1124;
             }
           }
-          bdArray<bdObjectStoreHTTPHeader>::destruct(param_2,param_2->m_data,uVar8);
-          bdMemory::deallocate(param_2->m_data);
-          param_2->m_data = pbVar16;
-          param_2->m_capacity = local_111c;
-          uVar8 = param_2->m_size;
+          bdArray<bdObjectStoreHTTPHeader>::destruct(objects,objects->m_data,n);
+          bdMemory::deallocate(objects->m_data);
+          objects->m_data = pbVar14;
+          objects->m_capacity = local_111c;
+          n = objects->m_size;
         }
         else {
-          pbVar16 = param_2->m_data;
+          pbVar14 = objects->m_data;
         }
-        pbVar16 = pbVar16 + uVar8;
-        local_1100 = pbVar16;
-        local_10e8 = pbVar16;
-        if (pbVar16 != (bdObjectStoreHTTPHeader *)0x0) {
-          *(undefined1 **)&pbVar16->field_0x8 = &bdObjectStoreHTTPHeader::_vbtable_;
+        pbVar14 = pbVar14 + n;
+        local_1100 = pbVar14;
+        local_10e8 = pbVar14;
+        if (pbVar14 != (bdObjectStoreHTTPHeader *)0x0) {
+          *(undefined1 **)&pbVar14->field_0x8 = &bdObjectStoreHTTPHeader::_vbtable_;
           bdReferencable::bdReferencable
-                    ((bdReferencable *)(pbVar16->m_value + 0x1004),
+                    ((bdReferencable *)(pbVar14->m_value + 0x1004),
                      (bdReferencable *)(local_10d8 + (longlong)*(int *)(local_10d8._8_8_ + 4) + 8));
-          uVar15 = uVar15 | 2;
-          local_1124 = uVar15;
+          uVar13 = uVar13 | 2;
+          local_1124 = uVar13;
           bdStructBufferSerializable::bdStructBufferSerializable
-                    ((bdStructBufferSerializable *)pbVar16,(bdStructBufferSerializable *)local_10d8)
+                    ((bdStructBufferSerializable *)pbVar14,(bdStructBufferSerializable *)local_10d8)
           ;
-          *(undefined ***)pbVar16 =
+          *(undefined ***)pbVar14 =
                &bdObjectStoreHTTPHeader::_vftable__for__bdStructBufferSerializable__;
-          *(undefined ***)(&pbVar16->field_0x8 + *(int *)(*(longlong *)&pbVar16->field_0x8 + 4)) =
+          *(undefined ***)(&pbVar14->field_0x8 + *(int *)(*(longlong *)&pbVar14->field_0x8 + 4)) =
                &bdObjectStoreHTTPHeader::_vftable__for__bdReferencable__;
-          pbVar16->m_key[0] = local_10c8._0_1_;
-          pbVar16->m_key[1] = local_10c8._1_1_;
-          pbVar16->m_key[2] = local_10c8._2_1_;
-          pbVar16->m_key[3] = local_10c8._3_1_;
-          pbVar16->m_key[4] = local_10c8._4_1_;
-          pbVar16->m_key[5] = local_10c8._5_1_;
-          pbVar16->m_key[6] = local_10c8._6_1_;
-          pbVar16->m_key[7] = local_10c8._7_1_;
-          pbVar16->m_key[8] = local_10c8._8_1_;
-          pbVar16->m_key[9] = local_10c8._9_1_;
-          pbVar16->m_key[10] = local_10c8._10_1_;
-          pbVar16->m_key[0xb] = local_10c8._11_1_;
-          pbVar16->m_key[0xc] = local_10c8._12_1_;
-          pbVar16->m_key[0xd] = local_10c8._13_1_;
-          pbVar16->m_key[0xe] = local_10c8._14_1_;
-          pbVar16->m_key[0xf] = local_10c8._15_1_;
-          pbVar16->m_key[0x10] = local_10c8._16_1_;
-          pbVar16->m_key[0x11] = local_10c8._17_1_;
-          pbVar16->m_key[0x12] = local_10c8._18_1_;
-          pbVar16->m_key[0x13] = local_10c8._19_1_;
-          pbVar16->m_key[0x14] = local_10c8._20_1_;
-          pbVar16->m_key[0x15] = local_10c8._21_1_;
-          pbVar16->m_key[0x16] = local_10c8._22_1_;
-          pbVar16->m_key[0x17] = local_10c8._23_1_;
-          pbVar16->m_key[0x18] = local_10c8._24_1_;
-          pbVar16->m_key[0x19] = local_10c8._25_1_;
-          pbVar16->m_key[0x1a] = local_10c8._26_1_;
-          pbVar16->m_key[0x1b] = local_10c8._27_1_;
-          pbVar16->m_key[0x1c] = local_10c8._28_1_;
-          pbVar16->m_key[0x1d] = local_10c8._29_1_;
-          pbVar16->m_key[0x1e] = local_10c8._30_1_;
-          pbVar16->m_key[0x1f] = local_10c8._31_1_;
-          *(char (*) [8])(pbVar16->m_key + 0x20) = local_10a8;
-          *(char (*) [8])(pbVar16->m_key + 0x28) = acStack_10a0;
-          *(char (*) [8])(pbVar16->m_key + 0x30) = acStack_1098;
-          *(char (*) [8])(pbVar16->m_key + 0x38) = acStack_1090;
-          *(char (*) [8])(pbVar16->m_key + 0x40) = local_1088;
-          *(char (*) [8])(pbVar16->m_key + 0x48) = acStack_1080;
-          *(char (*) [8])(pbVar16->m_key + 0x50) = acStack_1078;
-          *(char (*) [8])(pbVar16->m_key + 0x58) = acStack_1070;
-          *(char (*) [4])(pbVar16->m_key + 0x60) = local_1068;
-          memcpy(pbVar16->m_key + 100,local_1064,0x1000);
-          uVar8 = param_2->m_size;
+          pbVar14->m_key[0] = local_10c8._0_1_;
+          pbVar14->m_key[1] = local_10c8._1_1_;
+          pbVar14->m_key[2] = local_10c8._2_1_;
+          pbVar14->m_key[3] = local_10c8._3_1_;
+          pbVar14->m_key[4] = local_10c8._4_1_;
+          pbVar14->m_key[5] = local_10c8._5_1_;
+          pbVar14->m_key[6] = local_10c8._6_1_;
+          pbVar14->m_key[7] = local_10c8._7_1_;
+          pbVar14->m_key[8] = local_10c8._8_1_;
+          pbVar14->m_key[9] = local_10c8._9_1_;
+          pbVar14->m_key[10] = local_10c8._10_1_;
+          pbVar14->m_key[0xb] = local_10c8._11_1_;
+          pbVar14->m_key[0xc] = local_10c8._12_1_;
+          pbVar14->m_key[0xd] = local_10c8._13_1_;
+          pbVar14->m_key[0xe] = local_10c8._14_1_;
+          pbVar14->m_key[0xf] = local_10c8._15_1_;
+          pbVar14->m_key[0x10] = local_10c8._16_1_;
+          pbVar14->m_key[0x11] = local_10c8._17_1_;
+          pbVar14->m_key[0x12] = local_10c8._18_1_;
+          pbVar14->m_key[0x13] = local_10c8._19_1_;
+          pbVar14->m_key[0x14] = local_10c8._20_1_;
+          pbVar14->m_key[0x15] = local_10c8._21_1_;
+          pbVar14->m_key[0x16] = local_10c8._22_1_;
+          pbVar14->m_key[0x17] = local_10c8._23_1_;
+          pbVar14->m_key[0x18] = local_10c8._24_1_;
+          pbVar14->m_key[0x19] = local_10c8._25_1_;
+          pbVar14->m_key[0x1a] = local_10c8._26_1_;
+          pbVar14->m_key[0x1b] = local_10c8._27_1_;
+          pbVar14->m_key[0x1c] = local_10c8._28_1_;
+          pbVar14->m_key[0x1d] = local_10c8._29_1_;
+          pbVar14->m_key[0x1e] = local_10c8._30_1_;
+          pbVar14->m_key[0x1f] = local_10c8._31_1_;
+          *(char (*) [8])(pbVar14->m_key + 0x20) = local_10a8;
+          *(char (*) [8])(pbVar14->m_key + 0x28) = acStack_10a0;
+          *(char (*) [8])(pbVar14->m_key + 0x30) = acStack_1098;
+          *(char (*) [8])(pbVar14->m_key + 0x38) = acStack_1090;
+          *(char (*) [8])(pbVar14->m_key + 0x40) = local_1088;
+          *(char (*) [8])(pbVar14->m_key + 0x48) = acStack_1080;
+          *(char (*) [8])(pbVar14->m_key + 0x50) = acStack_1078;
+          *(char (*) [8])(pbVar14->m_key + 0x58) = acStack_1070;
+          *(char (*) [4])(pbVar14->m_key + 0x60) = local_1068;
+          memcpy(pbVar14->m_key + 100,local_1064,0x1000);
+          n = objects->m_size;
         }
-        param_2->m_size = uVar8 + 1;
-        uVar9 = (uint)local_1128;
+        objects->m_size = n + 1;
+        uVar7 = (uint)local_1128;
       }
     }
     bdStructBufferSerializable::~bdStructBufferSerializable(&local_10c8);
     bdReferencable::~bdReferencable(&local_60);
-  } while (cVar13 != '\0');
+  } while (cVar11 != '\0');
   return false;
 }
 
@@ -290,7 +289,7 @@ bdObjectStoreCompleteUploadSessionResponse::reset(bdObjectStoreCompleteUploadSes
 
 // 1436FF7B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstorehttpheader.h:22)
 
-void __cdecl bdObjectStoreHTTPHeader::operator_delete(void *param_1,void *param_2)
+void __cdecl bdObjectStoreHTTPHeader::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -301,7 +300,8 @@ void __cdecl bdObjectStoreHTTPHeader::operator_delete(void *param_1,void *param_
 
 bool __thiscall
 bdObjectStoreCompleteUploadSessionResponse::deserialize
-          (bdObjectStoreCompleteUploadSessionResponse *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreCompleteUploadSessionResponse *this,bdStructBufferDeserializer *deserializer
+          )
 
 {
   bdObjectStoreHTTPHeader *pbVar1;
@@ -325,10 +325,10 @@ LAB_1436ff956:
   }
   else {
     bVar2 = bdStructBufferDeserializer::readObjectArray<bdObjectStoreHTTPHeader>
-                      (param_1,1,&local_30);
+                      (deserializer,1,&local_30);
     if (!bVar2) goto LAB_1436ff956;
     local_res8[0] = 0;
-    bVar2 = bdStructBufferDeserializer::readUInt32(param_1,2,local_res8);
+    bVar2 = bdStructBufferDeserializer::readUInt32(deserializer,2,local_res8);
     if (bVar2) {
       if (local_res8[0] - 200 < 100) {
         bVar2 = bdObjectStoreJSONResponseBase::populateMetadataFromHeaders
@@ -388,7 +388,7 @@ bdArray<bdObjectStoreHTTPHeader>::~bdArray<bdObjectStoreHTTPHeader>
 
 bool __thiscall
 bdObjectStoreCompleteUploadSessionResponse::serialize
-          (bdObjectStoreCompleteUploadSessionResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreCompleteUploadSessionResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",
@@ -403,10 +403,10 @@ bdObjectStoreCompleteUploadSessionResponse::serialize
 
 void __thiscall
 bdObjectStoreCompleteUploadSessionResponse::setMetadata
-          (bdObjectStoreCompleteUploadSessionResponse *this,bdObjectStoreMetadata *param_1)
+          (bdObjectStoreCompleteUploadSessionResponse *this,bdObjectStoreMetadata *metadata)
 
 {
-  this->m_metadata = param_1;
+  this->m_metadata = metadata;
   return;
 }
 
@@ -415,7 +415,7 @@ bdObjectStoreCompleteUploadSessionResponse::setMetadata
 
 void __thiscall
 bdArray<bdObjectStoreHTTPHeader>::destruct
-          (bdArray<bdObjectStoreHTTPHeader> *this,bdObjectStoreHTTPHeader *param_1,uint param_2)
+          (bdArray<bdObjectStoreHTTPHeader> *this,bdObjectStoreHTTPHeader *src,uint n)
 
 {
   longlong lVar1;
@@ -423,14 +423,14 @@ bdArray<bdObjectStoreHTTPHeader>::destruct
   ulonglong uVar3;
   longlong lVar4;
   
-  if (param_2 != 0) {
+  if (n != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)n;
     lVar4 = lVar2;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(param_1->m_key + lVar2 + -8) + 4);
-      (*(code *)**(undefined8 **)(param_1->m_key + lVar1 + lVar2 + -8))
-                (param_1->m_key + lVar1 + lVar4 + -8,0);
+      lVar1 = (longlong)*(int *)(*(longlong *)(src->m_key + lVar2 + -8) + 4);
+      (*(code *)**(undefined8 **)(src->m_key + lVar1 + lVar2 + -8))
+                (src->m_key + lVar1 + lVar4 + -8,0);
       lVar4 = lVar4 + 0x1088;
       lVar2 = lVar2 + 0x1088;
       uVar3 = uVar3 - 1;

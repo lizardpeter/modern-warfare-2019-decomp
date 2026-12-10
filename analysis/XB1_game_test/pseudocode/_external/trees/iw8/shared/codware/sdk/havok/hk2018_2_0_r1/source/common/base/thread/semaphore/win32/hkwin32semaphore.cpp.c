@@ -3,12 +3,13 @@
 // 142BD0070  hkSemaphore  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/semaphore/win32/hkwin32semaphore.cpp:17)
 
 hkSemaphore * __thiscall
-hkSemaphore::hkSemaphore(hkSemaphore *this,int param_1,int param_2,int param_3)
+hkSemaphore::hkSemaphore(hkSemaphore *this,int initialCount,int maxCount,int numSpinIterations)
 
 {
   HANDLE pvVar1;
   
-  pvVar1 = CreateSemaphoreExW((LPSECURITY_ATTRIBUTES)0x0,param_1,param_2,(LPCWSTR)0x0,0,0x1f0002);
+  pvVar1 = CreateSemaphoreExW((LPSECURITY_ATTRIBUTES)0x0,initialCount,maxCount,(LPCWSTR)0x0,0,
+                              0x1f0002);
   this->m_semaphore = pvVar1;
   return this;
 }
@@ -58,19 +59,19 @@ hkResult __thiscall hkSemaphore::tryAcquire(hkSemaphore *this)
 
 // 142BD00F0  release  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/semaphore/win32/hkwin32semaphore.cpp:71)
 
-void __thiscall hkSemaphore::release(hkSemaphore *this,int param_1)
+void __thiscall hkSemaphore::release(hkSemaphore *this,int count)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142bd00f6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  ReleaseSemaphore(this->m_semaphore,param_1,(LPLONG)0x0);
+  ReleaseSemaphore(this->m_semaphore,count,(LPLONG)0x0);
   return;
 }
 
 
 // 142BD0160  tryRelease  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/semaphore/win32/hkwin32semaphore.cpp:79)
 
-hkResult __thiscall hkSemaphore::tryRelease(hkSemaphore *this,int param_1)
+hkResult __thiscall hkSemaphore::tryRelease(hkSemaphore *this,int count)
 
 {
   BOOL BVar1;
@@ -79,34 +80,34 @@ hkResult __thiscall hkSemaphore::tryRelease(hkSemaphore *this,int param_1)
   
   BVar1 = ReleaseSemaphore(this->m_semaphore,in_R8D,(LPLONG)0x0);
   if (BVar1 == 0) {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-    return (hkResult)param_1;
+    *(undefined4 *)CONCAT44(in_register_00000014,count) = 0x80040200;
+    return (hkResult)count;
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,count) = 0;
+  return (hkResult)count;
 }
 
 
 // 142BD00E0  acquire  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/semaphore/win32/hkwin32semaphore.cpp:95)
 
-void __cdecl hkSemaphore::acquire(hkSemaphore *param_1)
+void __cdecl hkSemaphore::acquire(hkSemaphore *semaphore)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142bd00cb. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  WaitForSingleObjectEx(param_1->m_semaphore,0xffffffff,0);
+  WaitForSingleObjectEx(semaphore->m_semaphore,0xffffffff,0);
   return;
 }
 
 
 // 142BD0100  release  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/semaphore/win32/hkwin32semaphore.cpp:101)
 
-void __cdecl hkSemaphore::release(hkSemaphore *param_1,int param_2)
+void __cdecl hkSemaphore::release(hkSemaphore *semaphore,int count)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142bd00f6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  ReleaseSemaphore(param_1->m_semaphore,param_2,(LPLONG)0x0);
+  ReleaseSemaphore(semaphore->m_semaphore,count,(LPLONG)0x0);
   return;
 }
 

@@ -11,7 +11,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl rgb_ycc_start(jpeg_compress_struct *param_1)
+void __cdecl rgb_ycc_start(jpeg_compress_struct *cinfo)
 
 {
   jpeg_color_converter *pjVar1;
@@ -29,8 +29,8 @@ void __cdecl rgb_ycc_start(jpeg_compress_struct *param_1)
   code *pcVar13;
   uint uVar14;
   
-  pjVar1 = param_1->cconvert;
-  p_Var12 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x2000);
+  pjVar1 = cinfo->cconvert;
+  p_Var12 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x2000);
   auVar11 = ___xmm_ffffeb2fffffeb2fffffeb2fffffeb2f;
   auVar10 = ___xmm_ffffd4cdffffd4cdffffd4cdffffd4cd;
   auVar9 = ___xmm_ffffab33ffffab33ffffab33ffffab33;
@@ -79,8 +79,8 @@ void __cdecl rgb_ycc_start(jpeg_compress_struct *param_1)
 // 143867C70  rgb_ycc_convert  (<external>/workspace/iw8/code_source/libs/libjpeg/jccolor.c:133)
 
 void __cdecl
-rgb_ycc_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,uint param_4,
-               int param_5)
+rgb_ycc_convert(jpeg_compress_struct *cinfo,uchar **input_buf,uchar ***output_buf,uint output_row,
+               int num_rows)
 
 {
   uchar *puVar1;
@@ -97,16 +97,16 @@ rgb_ycc_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,u
   uchar *puVar12;
   uint uVar13;
   
-  uVar2 = param_1->image_width;
-  p_Var3 = param_1->cconvert[1].start_pass;
-  while (param_5 = param_5 + -1, -1 < param_5) {
-    puVar12 = *param_2;
-    param_2 = param_2 + 1;
-    uVar13 = param_4 + 1;
-    puVar4 = (*param_3)[param_4];
-    puVar5 = param_3[1][param_4];
-    puVar6 = param_3[2][param_4];
-    param_4 = uVar13;
+  uVar2 = cinfo->image_width;
+  p_Var3 = cinfo->cconvert[1].start_pass;
+  while (num_rows = num_rows + -1, -1 < num_rows) {
+    puVar12 = *input_buf;
+    input_buf = input_buf + 1;
+    uVar13 = output_row + 1;
+    puVar4 = (*output_buf)[output_row];
+    puVar5 = output_buf[1][output_row];
+    puVar6 = output_buf[2][output_row];
+    output_row = uVar13;
     if (uVar2 != 0) {
       pbVar7 = puVar12 + 1;
       uVar8 = (ulonglong)uVar2;
@@ -140,8 +140,8 @@ rgb_ycc_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,u
 // 143867B80  rgb_gray_convert  (<external>/workspace/iw8/code_source/libs/libjpeg/jccolor.c:189)
 
 void __cdecl
-rgb_gray_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,uint param_4,
-                int param_5)
+rgb_gray_convert(jpeg_compress_struct *cinfo,uchar **input_buf,uchar ***output_buf,uint output_row,
+                int num_rows)
 
 {
   byte *pbVar1;
@@ -154,17 +154,17 @@ rgb_gray_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,
   ulonglong uVar8;
   uchar *puVar9;
   
-  uVar4 = param_1->image_width;
-  p_Var5 = param_1->cconvert[1].start_pass;
-  while (param_5 = param_5 + -1, -1 < param_5) {
-    uVar7 = (ulonglong)param_4;
-    puVar9 = *param_2;
-    param_2 = param_2 + 1;
-    param_4 = param_4 + 1;
+  uVar4 = cinfo->image_width;
+  p_Var5 = cinfo->cconvert[1].start_pass;
+  while (num_rows = num_rows + -1, -1 < num_rows) {
+    uVar7 = (ulonglong)output_row;
+    puVar9 = *input_buf;
+    input_buf = input_buf + 1;
+    output_row = output_row + 1;
     if (uVar4 != 0) {
       pbVar6 = puVar9 + 1;
       uVar8 = (ulonglong)uVar4;
-      puVar9 = (*param_3)[uVar7];
+      puVar9 = (*output_buf)[uVar7];
       do {
         pbVar1 = pbVar6 + -1;
         bVar3 = *pbVar6;
@@ -185,8 +185,8 @@ rgb_gray_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,
 // 143867520  cmyk_ycck_convert  (<external>/workspace/iw8/code_source/libs/libjpeg/jccolor.c:228)
 
 void __cdecl
-cmyk_ycck_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,uint param_4,
-                 int param_5)
+cmyk_ycck_convert(jpeg_compress_struct *cinfo,uchar **input_buf,uchar ***output_buf,uint output_row,
+                 int num_rows)
 
 {
   byte *pbVar1;
@@ -207,17 +207,17 @@ cmyk_ycck_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3
   ulonglong uVar16;
   byte *pbVar17;
   
-  uVar5 = param_1->image_width;
-  p_Var6 = param_1->cconvert[1].start_pass;
-  while (param_5 = param_5 + -1, -1 < param_5) {
-    puVar11 = *param_2;
-    param_2 = param_2 + 1;
-    uVar14 = param_4 + 1;
-    puVar7 = param_3[1][param_4];
-    puVar8 = (*param_3)[param_4];
-    puVar9 = param_3[2][param_4];
-    puVar10 = param_3[3][param_4];
-    param_4 = uVar14;
+  uVar5 = cinfo->image_width;
+  p_Var6 = cinfo->cconvert[1].start_pass;
+  while (num_rows = num_rows + -1, -1 < num_rows) {
+    puVar11 = *input_buf;
+    input_buf = input_buf + 1;
+    uVar14 = output_row + 1;
+    puVar7 = output_buf[1][output_row];
+    puVar8 = (*output_buf)[output_row];
+    puVar9 = output_buf[2][output_row];
+    puVar10 = output_buf[3][output_row];
+    output_row = uVar14;
     if (uVar5 != 0) {
       pbVar17 = puVar11 + 2;
       uVar16 = (ulonglong)uVar5;
@@ -255,8 +255,8 @@ cmyk_ycck_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3
 // 143867740  grayscale_convert  (<external>/workspace/iw8/code_source/libs/libjpeg/jccolor.c:283)
 
 void __cdecl
-grayscale_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,uint param_4,
-                 int param_5)
+grayscale_convert(jpeg_compress_struct *cinfo,uchar **input_buf,uchar ***output_buf,uint output_row,
+                 int num_rows)
 
 {
   uchar uVar1;
@@ -266,14 +266,14 @@ grayscale_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3
   ulonglong uVar5;
   uchar *puVar6;
   
-  uVar2 = param_1->image_width;
-  iVar3 = param_1->input_components;
-  while (param_5 = param_5 + -1, -1 < param_5) {
-    puVar6 = *param_2;
-    param_2 = param_2 + 1;
-    uVar5 = (ulonglong)param_4;
-    param_4 = param_4 + 1;
-    puVar4 = (*param_3)[uVar5];
+  uVar2 = cinfo->image_width;
+  iVar3 = cinfo->input_components;
+  while (num_rows = num_rows + -1, -1 < num_rows) {
+    puVar6 = *input_buf;
+    input_buf = input_buf + 1;
+    uVar5 = (ulonglong)output_row;
+    output_row = output_row + 1;
+    puVar4 = (*output_buf)[uVar5];
     uVar5 = (ulonglong)uVar2;
     if (uVar2 != 0) {
       do {
@@ -292,8 +292,8 @@ grayscale_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3
 // 143867AA0  null_convert  (<external>/workspace/iw8/code_source/libs/libjpeg/jccolor.c:312)
 
 void __cdecl
-null_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,uint param_4,int param_5
-            )
+null_convert(jpeg_compress_struct *cinfo,uchar **input_buf,uchar ***output_buf,uint output_row,
+            int num_rows)
 
 {
   uchar uVar1;
@@ -304,15 +304,15 @@ null_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,uint
   longlong lVar6;
   longlong lVar7;
   
-  uVar2 = param_1->image_width;
-  lVar7 = (longlong)param_1->num_components;
-  while (param_5 = param_5 + -1, -1 < param_5) {
+  uVar2 = cinfo->image_width;
+  lVar7 = (longlong)cinfo->num_components;
+  while (num_rows = num_rows + -1, -1 < num_rows) {
     lVar6 = 0;
     if (0 < lVar7) {
       do {
-        puVar3 = param_3[lVar6][param_4];
+        puVar3 = output_buf[lVar6][output_row];
         if (uVar2 != 0) {
-          puVar4 = *param_2 + lVar6;
+          puVar4 = *input_buf + lVar6;
           uVar5 = (ulonglong)uVar2;
           do {
             uVar1 = *puVar4;
@@ -325,8 +325,8 @@ null_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,uint
         lVar6 = lVar6 + 1;
       } while (lVar6 < lVar7);
     }
-    param_2 = param_2 + 1;
-    param_4 = param_4 + 1;
+    input_buf = input_buf + 1;
+    output_row = output_row + 1;
   }
   return;
 }
@@ -334,7 +334,7 @@ null_convert(jpeg_compress_struct *param_1,uchar **param_2,uchar ***param_3,uint
 
 // 143867B70  null_method  (<external>/workspace/iw8/code_source/libs/libjpeg/jccolor.c:342)
 
-void __cdecl null_method(jpeg_compress_struct *param_1)
+void __cdecl null_method(jpeg_compress_struct *cinfo)
 
 {
   return;
@@ -343,47 +343,47 @@ void __cdecl null_method(jpeg_compress_struct *param_1)
 
 // 1438677D0  jinit_color_converter  (<external>/workspace/iw8/code_source/libs/libjpeg/jccolor.c:353)
 
-void __cdecl jinit_color_converter(jpeg_compress_struct *param_1)
+void __cdecl jinit_color_converter(jpeg_compress_struct *cinfo)
 
 {
   J_COLOR_SPACE JVar1;
   jpeg_color_converter *pjVar2;
   bool bVar3;
   
-  pjVar2 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x18);
-  param_1->cconvert = pjVar2;
+  pjVar2 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x18);
+  cinfo->cconvert = pjVar2;
   pjVar2->start_pass = null_method;
-  JVar1 = param_1->in_color_space;
+  JVar1 = cinfo->in_color_space;
   if (JVar1 == JCS_GRAYSCALE) {
-    bVar3 = param_1->input_components == 1;
+    bVar3 = cinfo->input_components == 1;
 LAB_14386782c:
     if (!bVar3) {
 LAB_14386782e:
-      param_1->err->msg_code = 9;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 9;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
   }
   else {
     if (1 < (int)JVar1) {
       if ((int)JVar1 < 4) {
-        bVar3 = param_1->input_components == 3;
+        bVar3 = cinfo->input_components == 3;
       }
       else {
         if (5 < (int)JVar1) goto LAB_143867820;
-        bVar3 = param_1->input_components == 4;
+        bVar3 = cinfo->input_components == 4;
       }
       goto LAB_14386782c;
     }
 LAB_143867820:
-    if (param_1->input_components < 1) goto LAB_14386782e;
+    if (cinfo->input_components < 1) goto LAB_14386782e;
   }
-  JVar1 = param_1->jpeg_color_space;
+  JVar1 = cinfo->jpeg_color_space;
   if (JVar1 == JCS_GRAYSCALE) {
-    if (param_1->num_components != 1) {
-      param_1->err->msg_code = 10;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if (cinfo->num_components != 1) {
+      cinfo->err->msg_code = 10;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    JVar1 = param_1->in_color_space;
+    JVar1 = cinfo->in_color_space;
     if (JVar1 != JCS_GRAYSCALE) {
       if (JVar1 == JCS_RGB) {
         pjVar2->start_pass = rgb_ycc_start;
@@ -396,54 +396,53 @@ LAB_143867820:
     return;
   }
   if (JVar1 == JCS_RGB) {
-    if (param_1->num_components != 3) {
-      param_1->err->msg_code = 10;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if (cinfo->num_components != 3) {
+      cinfo->err->msg_code = 10;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    if (param_1->in_color_space != JCS_RGB) {
+    if (cinfo->in_color_space != JCS_RGB) {
 LAB_14386797d:
-      param_1->err->msg_code = 0x1b;
+      cinfo->err->msg_code = 0x1b;
                     /* WARNING: Could not recover jumptable at 0x000143867997. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
       return;
     }
   }
   else if (JVar1 == JCS_YCbCr) {
-    if (param_1->num_components != 3) {
-      param_1->err->msg_code = 10;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if (cinfo->num_components != 3) {
+      cinfo->err->msg_code = 10;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    if (param_1->in_color_space == JCS_RGB) {
+    if (cinfo->in_color_space == JCS_RGB) {
       pjVar2->start_pass = rgb_ycc_start;
       pjVar2->color_convert = rgb_ycc_convert;
       return;
     }
-    if (param_1->in_color_space != JCS_YCbCr) goto LAB_14386797d;
+    if (cinfo->in_color_space != JCS_YCbCr) goto LAB_14386797d;
   }
   else if (JVar1 == JCS_CMYK) {
-    if (param_1->num_components != 4) {
-      param_1->err->msg_code = 10;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if (cinfo->num_components != 4) {
+      cinfo->err->msg_code = 10;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    if (param_1->in_color_space != JCS_CMYK) goto LAB_14386797d;
+    if (cinfo->in_color_space != JCS_CMYK) goto LAB_14386797d;
   }
   else if (JVar1 == JCS_YCCK) {
-    if (param_1->num_components != 4) {
-      param_1->err->msg_code = 10;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if (cinfo->num_components != 4) {
+      cinfo->err->msg_code = 10;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    if (param_1->in_color_space == JCS_CMYK) {
+    if (cinfo->in_color_space == JCS_CMYK) {
       pjVar2->start_pass = rgb_ycc_start;
       pjVar2->color_convert = cmyk_ycck_convert;
       return;
     }
-    if (param_1->in_color_space != JCS_YCCK) goto LAB_14386797d;
+    if (cinfo->in_color_space != JCS_YCCK) goto LAB_14386797d;
   }
-  else if ((JVar1 != param_1->in_color_space) ||
-          (param_1->num_components != param_1->input_components)) {
-    param_1->err->msg_code = 0x1b;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  else if ((JVar1 != cinfo->in_color_space) || (cinfo->num_components != cinfo->input_components)) {
+    cinfo->err->msg_code = 0x1b;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
   pjVar2->color_convert = null_convert;
   return;

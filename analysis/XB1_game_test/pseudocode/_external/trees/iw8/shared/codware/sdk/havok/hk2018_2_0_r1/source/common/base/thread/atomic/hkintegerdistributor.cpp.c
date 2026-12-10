@@ -3,7 +3,7 @@
 // 1438D93F0  resetIterator  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/atomic/hkintegerdistributor.cpp:17)
 
 void __thiscall
-hkParallel::IteratorContext::resetIterator(IteratorContext *this,int param_1,int param_2)
+hkParallel::IteratorContext::resetIterator(IteratorContext *this,int numItems,int minBatchSize)
 
 {
   undefined1 auVar1 [16];
@@ -16,9 +16,9 @@ hkParallel::IteratorContext::resetIterator(IteratorContext *this,int param_1,int
   int iVar8;
   
   iVar8 = (int)(this->m_threadData)._padding_ + -1;
-  uVar5 = param_1;
+  uVar5 = numItems;
   if (iVar8 != 1) {
-    uVar5 = param_2;
+    uVar5 = minBatchSize;
   }
   if ((int)uVar5 < 0) {
     this->m_minBatchSize = 1;
@@ -35,7 +35,7 @@ hkParallel::IteratorContext::resetIterator(IteratorContext *this,int param_1,int
         lVar2 = lVar2 + -0x40;
       } while (0 < lVar4);
     }
-    *(ulonglong *)(this->m_queues)._padding_ = (ulonglong)(uint)param_1 << 0x20;
+    *(ulonglong *)(this->m_queues)._padding_ = (ulonglong)(uint)numItems << 0x20;
     *(undefined4 *)(this->m_threadData)._padding_ = 0;
     return;
   }
@@ -43,14 +43,14 @@ hkParallel::IteratorContext::resetIterator(IteratorContext *this,int param_1,int
   iVar6 = 0;
   this->m_enableBatchWorkStealing = 1;
   this->m_onlyUseQueue0 = 0;
-  uVar3 = (longlong)param_1 / (longlong)iVar8 & 0xffffffff;
-  auVar1 = vpmaxsd_avx(ZEXT416(1),ZEXT416((uint)((longlong)param_1 / (longlong)iVar8)));
+  uVar3 = (longlong)numItems / (longlong)iVar8 & 0xffffffff;
+  auVar1 = vpmaxsd_avx(ZEXT416(1),ZEXT416((uint)((longlong)numItems / (longlong)iVar8)));
   this->m_maxBatchSize = auVar1._0_4_;
   if (0 < iVar8) {
     lVar4 = (longlong)iVar8 << 6;
     iVar7 = iVar6;
     do {
-      uVar5 = param_1 - iVar7;
+      uVar5 = numItems - iVar7;
       if (iVar8 != 1) {
         uVar5 = (uint)uVar3;
       }
@@ -63,7 +63,7 @@ hkParallel::IteratorContext::resetIterator(IteratorContext *this,int param_1,int
       iVar7 = iVar6;
     } while (0 < iVar8);
   }
-  *(ulonglong *)(this->m_queues)._padding_ = CONCAT44(param_1,iVar6);
+  *(ulonglong *)(this->m_queues)._padding_ = CONCAT44(numItems,iVar6);
   *(undefined4 *)(this->m_threadData)._padding_ = 1;
   return;
 }
@@ -84,7 +84,7 @@ hkViewPtr<hkSemaphore>::hkViewPtr<hkSemaphore>(hkViewPtr<hkSemaphore> *this)
 
 IteratorContext * __thiscall
 hkParallel::IteratorContext::IteratorContext
-          (IteratorContext *this,int param_1,int param_2,int param_3)
+          (IteratorContext *this,int maxNumThreads,int initialMaxCounter,int minBatchSize)
 
 {
   (this->m_threadData)._padding_ = (longlong)&(this->m_threadData).m_storage;
@@ -93,7 +93,7 @@ hkParallel::IteratorContext::IteratorContext
   *(undefined4 *)&(this->m_queues)._padding_ = 0;
   (this->m_queues)._padding_ = (longlong)&(this->m_queues).m_storage;
   *(undefined4 *)((longlong)&(this->m_queues)._padding_ + 4) = 0x80000011;
-  initThreadInfo(this,param_1,param_2,param_3);
+  initThreadInfo(this,maxNumThreads,initialMaxCounter,minBatchSize);
   return this;
 }
 
@@ -102,7 +102,7 @@ hkParallel::IteratorContext::IteratorContext
 
 void __thiscall
 hkParallel::IteratorContext::initThreadInfo
-          (IteratorContext *this,int param_1,int param_2,int param_3)
+          (IteratorContext *this,int maxNumThreads,int numItems,int minBatchSize)
 
 {
   uint uVar1;
@@ -110,7 +110,7 @@ hkParallel::IteratorContext::initThreadInfo
   uint uVar3;
   uint uVar4;
   
-  uVar4 = param_1 + 1;
+  uVar4 = maxNumThreads + 1;
   phVar2 = hkMemHeapAllocator();
   uVar3 = *(uint *)((longlong)&(this->m_threadData)._padding_ + 4) & 0x3fffffff;
   if ((int)uVar3 < (int)uVar4) {
@@ -139,14 +139,14 @@ hkParallel::IteratorContext::initThreadInfo
     hkArrayUtil::_reserve(phVar2,&this->m_queues,uVar1,0x40);
   }
   *(uint *)&(this->m_queues)._padding_ = uVar4;
-  resetIterator(this,param_2,param_3);
+  resetIterator(this,numItems,minBatchSize);
   return;
 }
 
 
 // 1438D8A20  addMoreItems  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/atomic/hkintegerdistributor.cpp:88)
 
-void __thiscall hkParallel::IteratorContext::addMoreItems(IteratorContext *this,int param_1)
+void __thiscall hkParallel::IteratorContext::addMoreItems(IteratorContext *this,int numItems)
 
 {
   ulonglong uVar1;
@@ -170,7 +170,7 @@ void __thiscall hkParallel::IteratorContext::addMoreItems(IteratorContext *this,
     LOCK();
     uVar1 = *puVar2;
     if (uVar3 == uVar1) {
-      *puVar2 = uVar4 & 0xffffffff | (ulonglong)(uVar7 + param_1) << 0x20;
+      *puVar2 = uVar4 & 0xffffffff | (ulonglong)(uVar7 + numItems) << 0x20;
     }
     UNLOCK();
     if (uVar3 == uVar1) break;
@@ -181,7 +181,7 @@ void __thiscall hkParallel::IteratorContext::addMoreItems(IteratorContext *this,
       uVar7 = uVar6;
     }
   }
-  if ((this->m_enableBatchWorkStealing == 0) && (0xf < param_1)) {
+  if ((this->m_enableBatchWorkStealing == 0) && (0xf < numItems)) {
     this->m_enableBatchWorkStealing = 1;
     LOCK();
     UNLOCK();
@@ -194,7 +194,7 @@ void __thiscall hkParallel::IteratorContext::addMoreItems(IteratorContext *this,
 
 uint __thiscall
 hkParallel::IteratorContext::refillLocalQueueAndGetItems
-          (IteratorContext *this,int param_1,int param_2,uint *param_3)
+          (IteratorContext *this,int queueIndex,int batchSize,uint *indexOut)
 
 {
   undefined8 uVar1;
@@ -238,7 +238,7 @@ hkParallel::IteratorContext::refillLocalQueueAndGetItems
       if (0xf < (int)uVar4) {
         plVar7 = (longlong *)(lVar14 * 0x40 + (this->m_queues)._padding_);
         auVar2 = vpminsd_avx(ZEXT416((uint)((int)uVar4 >> 1)),ZEXT416((uint)(iVar9 >> 3)));
-        auVar2 = vpmaxsd_avx(ZEXT416(auVar2._0_4_),ZEXT416((uint)param_2));
+        auVar2 = vpmaxsd_avx(ZEXT416(auVar2._0_4_),ZEXT416((uint)batchSize));
         uVar8 = auVar2._0_4_;
         LOCK();
         lVar14 = *plVar7;
@@ -252,12 +252,12 @@ hkParallel::IteratorContext::refillLocalQueueAndGetItems
           uVar6 = uVar11;
         }
         if (uVar4 < uVar6) {
-          if (param_2 < (int)uVar8) {
-            lVar14 = (longlong)param_1 * 0x40;
-            *(ulonglong *)(lVar14 + (this->m_queues)._padding_) = CONCAT44(uVar6,uVar4 + param_2);
-            *(int *)(lVar14 + (this->m_threadData)._padding_) = param_1;
+          if (batchSize < (int)uVar8) {
+            lVar14 = (longlong)queueIndex * 0x40;
+            *(ulonglong *)(lVar14 + (this->m_queues)._padding_) = CONCAT44(uVar6,uVar4 + batchSize);
+            *(int *)(lVar14 + (this->m_threadData)._padding_) = queueIndex;
           }
-          *param_3 = uVar4;
+          *indexOut = uVar4;
           return uVar8;
         }
         goto LAB_1438d922e;
@@ -270,7 +270,7 @@ LAB_1438d922e:
     iVar9 = (int)(this->m_threadData)._padding_;
     lVar14 = (longlong)iVar9;
     iVar13 = 1;
-    lVar15 = (longlong)param_1 * 0x40;
+    lVar15 = (longlong)queueIndex * 0x40;
     iVar12 = *(int *)(lVar15 + (this->m_threadData)._padding_) + 1;
     if (1 < iVar9) {
       lVar5 = (longlong)iVar12;
@@ -287,13 +287,13 @@ LAB_1438d922e:
         if ((uint)*plVar7 < (uint)((ulonglong)*plVar7 >> 0x20)) {
           LOCK();
           lVar5 = *plVar7;
-          *plVar7 = *plVar7 + (longlong)param_2;
+          *plVar7 = *plVar7 + (longlong)batchSize;
           UNLOCK();
           uVar8 = (uint)((ulonglong)lVar5 >> 0x20);
           uVar4 = (uint)lVar5;
           if (uVar4 < uVar8) {
             *(int *)(lVar15 + (this->m_threadData)._padding_) = iVar3;
-            *param_3 = uVar4;
+            *indexOut = uVar4;
             return uVar8 - uVar4;
           }
         }
@@ -309,7 +309,7 @@ LAB_1438d922e:
 
 // 1438D8C90  getItems  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/atomic/hkintegerdistributor.cpp:238)
 
-hkResult __thiscall hkParallel::IteratorContext::getItems(IteratorContext *this,Iterator *param_1)
+hkResult __thiscall hkParallel::IteratorContext::getItems(IteratorContext *this,Iterator *iter)
 
 {
   int iVar1;
@@ -346,13 +346,13 @@ hkResult __thiscall hkParallel::IteratorContext::getItems(IteratorContext *this,
   if (uVar3 <= uVar6) {
     uVar4 = refillLocalQueueAndGetItems(this,iVar1 + 1,uVar5,(uint *)(in_R8 + 8));
     if (uVar4 == 0) {
-      *(undefined4 *)&param_1->m_context = 0x80040200;
+      *(undefined4 *)&iter->m_context = 0x80040200;
       goto LAB_1438d8d6a;
     }
     uVar7 = (ulonglong)*(uint *)(in_R8 + 8);
   }
   uVar3 = this->m_maxBatchSize;
-  *(undefined4 *)&param_1->m_context = 0;
+  *(undefined4 *)&iter->m_context = 0;
   if ((int)uVar4 < (int)uVar5) {
     uVar5 = uVar4;
   }
@@ -367,16 +367,16 @@ hkResult __thiscall hkParallel::IteratorContext::getItems(IteratorContext *this,
   }
   *(uint *)(in_R8 + 0x10) = uVar3;
 LAB_1438d8d6a:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)iter;
 }
 
 
 // 1438D93E0  resetIterator  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/atomic/hkintegerdistributor.cpp:283)
 
-void __thiscall hkParallel::Iterator::resetIterator(Iterator *this,int param_1,int param_2)
+void __thiscall hkParallel::Iterator::resetIterator(Iterator *this,int newCount,int minBatchSize)
 
 {
-  IteratorContext::resetIterator(this->m_context,param_1,param_2);
+  IteratorContext::resetIterator(this->m_context,newCount,minBatchSize);
   return;
 }
 
@@ -385,13 +385,13 @@ void __thiscall hkParallel::Iterator::resetIterator(Iterator *this,int param_1,i
 
 CoordinatorContext * __thiscall
 hkParallel::CoordinatorContext::CoordinatorContext
-          (CoordinatorContext *this,hkSemaphore *param_1,hkSemaphore *param_2,int param_3)
+          (CoordinatorContext *this,hkSemaphore *semaphore,hkSemaphore *semaphoreB,int spinCount)
 
 {
   (this->m_barrierControl).m_combined = 0;
-  this->m_semaphores[0].m_ptr = param_1;
-  this->m_semaphores[1].m_ptr = param_2;
-  this->m_spinCount = param_3;
+  this->m_semaphores[0].m_ptr = semaphore;
+  this->m_semaphores[1].m_ptr = semaphoreB;
+  this->m_spinCount = spinCount;
   return this;
 }
 
@@ -400,9 +400,9 @@ hkParallel::CoordinatorContext::CoordinatorContext
 
 Coordinator * __thiscall
 hkParallel::Coordinator::Coordinator
-          (Coordinator *this,CoordinatorContext *param_1,
-          hkHandle<unsigned_int,4294967295,hkParallel::ThreadIndexDiscriminant> param_2,
-          ThreadMode param_3)
+          (Coordinator *this,CoordinatorContext *controlData,
+          hkHandle<unsigned_int,4294967295,hkParallel::ThreadIndexDiscriminant> threadIndex,
+          ThreadMode mode)
 
 {
   BarrierControl *pBVar1;
@@ -411,18 +411,18 @@ hkParallel::Coordinator::Coordinator
   uint uVar4;
   bool bVar5;
   
-  (this->m_threadIndex).m_value = param_2.m_value;
-  this->m_context = param_1;
+  (this->m_threadIndex).m_value = threadIndex.m_value;
+  this->m_context = controlData;
   this->m_localAreaIndex = 0;
-  if (param_3 != MULTI_THREADED_MODE) {
-    (param_1->m_barrierControl).m_combined = 1;
+  if (mode != MULTI_THREADED_MODE) {
+    (controlData->m_barrierControl).m_combined = 1;
     this->m_mode = SINGLE_THREADED;
     this->m_lastAreaIndexCached = 0;
     return this;
   }
   this->m_mode = BARRIER;
-  bVar2 = (byte)(param_1->m_barrierControl).m_combined;
-  uVar3 = (param_1->m_barrierControl).m_combined;
+  bVar2 = (byte)(controlData->m_barrierControl).m_combined;
+  uVar3 = (controlData->m_barrierControl).m_combined;
   while ((bVar2 & 0x7f) < 0x7f) {
     pBVar1 = &this->m_context->m_barrierControl;
     LOCK();
@@ -448,15 +448,16 @@ LAB_1438d8846:
 
 CoordinatorWithIterator * __thiscall
 hkParallel::CoordinatorWithIterator::CoordinatorWithIterator
-          (CoordinatorWithIterator *this,CoordinatorContext *param_1,IteratorContext *param_2,
-          hkHandle<unsigned_int,4294967295,hkParallel::ThreadIndexDiscriminant> param_3,
-          ThreadMode param_4)
+          (CoordinatorWithIterator *this,CoordinatorContext *coordinatorContext,
+          IteratorContext *iteratorContext,
+          hkHandle<unsigned_int,4294967295,hkParallel::ThreadIndexDiscriminant> threadId,
+          ThreadMode mode)
 
 {
-  Coordinator::Coordinator((Coordinator *)this,param_1,param_3,MULTI_THREADED_MODE);
-  (this->m_iterator).m_threadId.m_value = param_3.m_value;
-  (this->m_iterator).m_context = param_2;
-  if (param_4 == SINGLE_THREADED_MODE) {
+  Coordinator::Coordinator((Coordinator *)this,coordinatorContext,threadId,MULTI_THREADED_MODE);
+  (this->m_iterator).m_threadId.m_value = threadId.m_value;
+  (this->m_iterator).m_context = iteratorContext;
+  if (mode == SINGLE_THREADED_MODE) {
     (this->m_iterator).m_current = 0;
     (this->m_iterator).m_max = 0;
     (this->m_iterator).m_context = (IteratorContext *)0x0;
@@ -470,22 +471,22 @@ hkParallel::CoordinatorWithIterator::CoordinatorWithIterator
 
 CoordinatorWithIterator * __thiscall
 hkParallel::CoordinatorWithIterator::CoordinatorWithIterator
-          (CoordinatorWithIterator *this,CoordinatorWithIteratorContext *param_1,
-          hkHandle<unsigned_int,4294967295,hkParallel::ThreadIndexDiscriminant> param_2,
-          ThreadMode param_3)
+          (CoordinatorWithIterator *this,CoordinatorWithIteratorContext *context,
+          hkHandle<unsigned_int,4294967295,hkParallel::ThreadIndexDiscriminant> threadId,
+          ThreadMode mode)
 
 {
   IteratorContext *pIVar1;
   
   Coordinator::Coordinator
-            ((Coordinator *)this,(CoordinatorContext *)param_1,param_2,MULTI_THREADED_MODE);
-  (this->m_iterator).m_threadId.m_value = param_2.m_value;
-  pIVar1 = (IteratorContext *)&param_1->field_0xa0;
-  if (param_1 == (CoordinatorWithIteratorContext *)0x0) {
+            ((Coordinator *)this,(CoordinatorContext *)context,threadId,MULTI_THREADED_MODE);
+  (this->m_iterator).m_threadId.m_value = threadId.m_value;
+  pIVar1 = (IteratorContext *)&context->field_0xa0;
+  if (context == (CoordinatorWithIteratorContext *)0x0) {
     pIVar1 = (IteratorContext *)0x0;
   }
   (this->m_iterator).m_context = pIVar1;
-  if (param_3 == SINGLE_THREADED_MODE) {
+  if (mode == SINGLE_THREADED_MODE) {
     (this->m_iterator).m_current = 0;
     (this->m_iterator).m_max = 0;
     (this->m_iterator).m_context = (IteratorContext *)0x0;
@@ -524,7 +525,7 @@ bool __thiscall hkParallel::Coordinator::parallel(Coordinator *this)
 
 Iterator * __thiscall
 hkParallel::CoordinatorWithIterator::parallelFor
-          (CoordinatorWithIterator *this,int param_1,int param_2)
+          (CoordinatorWithIterator *this,int numItems,int minBatchSize)
 
 {
   bool bVar1;
@@ -533,7 +534,7 @@ hkParallel::CoordinatorWithIterator::parallelFor
   
   uVar2 = *(uint *)((longlong)&this->_padding_ + 4);
   if (uVar2 == 1) {
-    (this->m_iterator).m_max = param_1;
+    (this->m_iterator).m_max = numItems;
     (this->m_iterator).m_current = 0;
     (this->m_iterator).m_context = (IteratorContext *)0x0;
     return &this->m_iterator;
@@ -543,7 +544,7 @@ hkParallel::CoordinatorWithIterator::parallelFor
     uVar2 = *(uint *)((longlong)&this->_padding_ + 4);
   }
   if (uVar2 == 0x10) {
-    resetIterator(this,param_1,param_2,(Coordinator *)0x0);
+    resetIterator(this,numItems,minBatchSize,(Coordinator *)0x0);
   }
   bVar1 = Coordinator::parallel((Coordinator *)this);
   pIVar3 = &this->m_iterator;
@@ -749,25 +750,25 @@ void __thiscall hkParallel::Coordinator::barrier(Coordinator *this)
 
 void __thiscall
 hkParallel::CoordinatorWithIterator::resetIteratorContextUnchecked
-          (CoordinatorWithIterator *this,int param_1,int param_2)
+          (CoordinatorWithIterator *this,int newCount,int minBatchSize)
 
 {
   IteratorContext *this_00;
   
   if (*(int *)((longlong)&this->_padding_ + 4) == 1) {
-    if (param_1 == 0) {
-      param_1 = (this->m_iterator).m_max;
+    if (newCount == 0) {
+      newCount = (this->m_iterator).m_max;
     }
-    (this->m_iterator).m_max = param_1;
+    (this->m_iterator).m_max = newCount;
     (this->m_iterator).m_current = 0;
     (this->m_iterator).m_context = (IteratorContext *)0x0;
     return;
   }
   this_00 = (this->m_iterator).m_context;
-  if (param_1 == 0) {
-    param_1 = (int)((ulonglong)*(undefined8 *)(this_00->m_queues)._padding_ >> 0x20);
+  if (newCount == 0) {
+    newCount = (int)((ulonglong)*(undefined8 *)(this_00->m_queues)._padding_ >> 0x20);
   }
-  IteratorContext::resetIterator(this_00,param_1,param_2);
+  IteratorContext::resetIterator(this_00,newCount,minBatchSize);
   return;
 }
 
@@ -776,25 +777,25 @@ hkParallel::CoordinatorWithIterator::resetIteratorContextUnchecked
 
 void __thiscall
 hkParallel::CoordinatorWithIterator::resetIterator
-          (CoordinatorWithIterator *this,int param_1,int param_2,Coordinator *param_3)
+          (CoordinatorWithIterator *this,int newCount,int minBatchSize,Coordinator *forChecking)
 
 {
   IteratorContext *this_00;
   
   if (*(int *)((longlong)&this->_padding_ + 4) == 1) {
-    if (param_1 == 0) {
-      param_1 = (this->m_iterator).m_max;
+    if (newCount == 0) {
+      newCount = (this->m_iterator).m_max;
     }
-    (this->m_iterator).m_max = param_1;
+    (this->m_iterator).m_max = newCount;
     (this->m_iterator).m_current = 0;
     (this->m_iterator).m_context = (IteratorContext *)0x0;
     return;
   }
   this_00 = (this->m_iterator).m_context;
-  if (param_1 == 0) {
-    param_1 = (int)((ulonglong)*(undefined8 *)(this_00->m_queues)._padding_ >> 0x20);
+  if (newCount == 0) {
+    newCount = (int)((ulonglong)*(undefined8 *)(this_00->m_queues)._padding_ >> 0x20);
   }
-  IteratorContext::resetIterator(this_00,param_1,param_2);
+  IteratorContext::resetIterator(this_00,newCount,minBatchSize);
   return;
 }
 

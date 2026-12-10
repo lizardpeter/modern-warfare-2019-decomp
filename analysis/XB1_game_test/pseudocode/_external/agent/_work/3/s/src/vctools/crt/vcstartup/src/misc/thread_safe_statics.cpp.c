@@ -32,7 +32,7 @@ void __cdecl __scrt_initialize_thread_safe_statics_platform_specific(void)
 
 // 1438AD500  __scrt_is_event_api_used  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/misc/thread_safe_statics.cpp:66)
 
-bool __cdecl __scrt_is_event_api_used(void *param_1)
+bool __cdecl __scrt_is_event_api_used(void *__formal)
 
 {
   return false;
@@ -114,7 +114,7 @@ void __cdecl _Init_thread_unlock(void)
 
 // 1438AD6A4  _Init_thread_wait  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/misc/thread_safe_statics.cpp:162)
 
-void __cdecl _Init_thread_wait(ulong param_1)
+void __cdecl _Init_thread_wait(ulong timeout)
 
 {
   _guard_dispatch_icall_nop();
@@ -137,20 +137,20 @@ void __cdecl _Init_thread_notify(void)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global _Init_global_epoch 14888ec88 HighGlobal int (4)
 
-void __cdecl _Init_thread_header(int *param_1)
+void __cdecl _Init_thread_header(int *pOnce)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&_Tss_mutex);
   do {
-    if (*param_1 == 0) {
-      *param_1 = -1;
+    if (*pOnce == 0) {
+      *pOnce = -1;
 LAB_1438ad620:
                     /* WARNING: Could not recover jumptable at 0x0001438ad62c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       LeaveCriticalSection((LPCRITICAL_SECTION)&_Tss_mutex);
       return;
     }
-    if (*param_1 != -1) {
+    if (*pOnce != -1) {
       *(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) = _Init_global_epoch;
       goto LAB_1438ad620;
@@ -162,11 +162,11 @@ LAB_1438ad620:
 
 // 1438AD518  _Init_thread_abort  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/misc/thread_safe_statics.cpp:231)
 
-void __cdecl _Init_thread_abort(int *param_1)
+void __cdecl _Init_thread_abort(int *pOnce)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&_Tss_mutex);
-  *param_1 = 0;
+  *pOnce = 0;
   LeaveCriticalSection((LPCRITICAL_SECTION)&_Tss_mutex);
   _Init_thread_notify();
   return;
@@ -178,7 +178,7 @@ void __cdecl _Init_thread_abort(int *param_1)
 // global _Init_global_epoch register:00000000 HighGlobal int (4)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 
-void __cdecl _Init_thread_footer(int *param_1)
+void __cdecl _Init_thread_footer(int *pOnce)
 
 {
   ulonglong uVar1;
@@ -186,7 +186,7 @@ void __cdecl _Init_thread_footer(int *param_1)
   EnterCriticalSection((LPCRITICAL_SECTION)&_Tss_mutex);
   uVar1 = (ulonglong)_tls_index;
   _Init_global_epoch = _Init_global_epoch + 1;
-  *param_1 = _Init_global_epoch;
+  *pOnce = _Init_global_epoch;
   *(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar1 * 8) + 0x6ec) =
        _Init_global_epoch;
   LeaveCriticalSection((LPCRITICAL_SECTION)&_Tss_mutex);
@@ -197,13 +197,13 @@ void __cdecl _Init_thread_footer(int *param_1)
 
 // 1438AD474  __crt_rotate_pointer_value  (<external>/agent/_work/3/s/src/vctools/crt/vcruntime/inc/internal_shared.h:497)
 
-ulong64 __cdecl __crt_rotate_pointer_value(ulong64 param_1,int param_2)
+ulong64 __cdecl __crt_rotate_pointer_value(ulong64 value,int shift)
 
 {
   byte bVar1;
   
-  bVar1 = (byte)param_2 & 0x3f;
-  return param_1 >> bVar1 | param_1 << 0x40 - bVar1;
+  bVar1 = (byte)shift & 0x3f;
+  return value >> bVar1 | value << 0x40 - bVar1;
 }
 
 
@@ -212,15 +212,15 @@ ulong64 __cdecl __crt_rotate_pointer_value(ulong64 param_1,int param_2)
 
 _func___cdecl_int__RTL_CONDITION_VARIABLE_ptr__RTL_CRITICAL_SECTION_ptr_ulong * __cdecl
 __crt_fast_decode_pointer<int_(__cdecl*)(_RTL_CONDITION_VARIABLE_*,_RTL_CRITICAL_SECTION_*,unsigned_long)>
-          (_func___cdecl_int__RTL_CONDITION_VARIABLE_ptr__RTL_CRITICAL_SECTION_ptr_ulong *param_1)
+          (_func___cdecl_int__RTL_CONDITION_VARIABLE_ptr__RTL_CRITICAL_SECTION_ptr_ulong *p)
 
 {
   byte bVar1;
   
   bVar1 = (byte)__security_cookie & 0x3f;
   return (_func___cdecl_int__RTL_CONDITION_VARIABLE_ptr__RTL_CRITICAL_SECTION_ptr_ulong *)
-         ((__security_cookie ^ (ulonglong)param_1) >> bVar1 |
-         (__security_cookie ^ (ulonglong)param_1) << 0x40 - bVar1);
+         ((__security_cookie ^ (ulonglong)p) >> bVar1 |
+         (__security_cookie ^ (ulonglong)p) << 0x40 - bVar1);
 }
 
 
@@ -229,15 +229,15 @@ __crt_fast_decode_pointer<int_(__cdecl*)(_RTL_CONDITION_VARIABLE_*,_RTL_CRITICAL
 
 _func___cdecl_void__RTL_CONDITION_VARIABLE_ptr * __cdecl
 __crt_fast_decode_pointer<void_(__cdecl*)(_RTL_CONDITION_VARIABLE_*)>
-          (_func___cdecl_void__RTL_CONDITION_VARIABLE_ptr *param_1)
+          (_func___cdecl_void__RTL_CONDITION_VARIABLE_ptr *p)
 
 {
   byte bVar1;
   
   bVar1 = (byte)__security_cookie & 0x3f;
   return (_func___cdecl_void__RTL_CONDITION_VARIABLE_ptr *)
-         ((__security_cookie ^ (ulonglong)param_1) >> bVar1 |
-         (__security_cookie ^ (ulonglong)param_1) << 0x40 - bVar1);
+         ((__security_cookie ^ (ulonglong)p) >> bVar1 |
+         (__security_cookie ^ (ulonglong)p) << 0x40 - bVar1);
 }
 
 
@@ -246,14 +246,14 @@ __crt_fast_decode_pointer<void_(__cdecl*)(_RTL_CONDITION_VARIABLE_*)>
 
 _func___cdecl_int__RTL_CONDITION_VARIABLE_ptr__RTL_CRITICAL_SECTION_ptr_ulong * __cdecl
 __crt_fast_encode_pointer<int_(__cdecl*)(_RTL_CONDITION_VARIABLE_*,_RTL_CRITICAL_SECTION_*,unsigned_long)>
-          (_func___cdecl_int__RTL_CONDITION_VARIABLE_ptr__RTL_CRITICAL_SECTION_ptr_ulong *param_1)
+          (_func___cdecl_int__RTL_CONDITION_VARIABLE_ptr__RTL_CRITICAL_SECTION_ptr_ulong *p)
 
 {
   byte bVar1;
   
   bVar1 = 0x40 - ((byte)__security_cookie & 0x3f) & 0x3f;
   return (_func___cdecl_int__RTL_CONDITION_VARIABLE_ptr__RTL_CRITICAL_SECTION_ptr_ulong *)
-         (((ulonglong)param_1 >> bVar1 | (longlong)param_1 << 0x40 - bVar1) ^ __security_cookie);
+         (((ulonglong)p >> bVar1 | (longlong)p << 0x40 - bVar1) ^ __security_cookie);
 }
 
 
@@ -262,13 +262,13 @@ __crt_fast_encode_pointer<int_(__cdecl*)(_RTL_CONDITION_VARIABLE_*,_RTL_CRITICAL
 
 _func___cdecl_void__RTL_CONDITION_VARIABLE_ptr * __cdecl
 __crt_fast_encode_pointer<void_(__cdecl*)(_RTL_CONDITION_VARIABLE_*)>
-          (_func___cdecl_void__RTL_CONDITION_VARIABLE_ptr *param_1)
+          (_func___cdecl_void__RTL_CONDITION_VARIABLE_ptr *p)
 
 {
   byte bVar1;
   
   bVar1 = 0x40 - ((byte)__security_cookie & 0x3f) & 0x3f;
   return (_func___cdecl_void__RTL_CONDITION_VARIABLE_ptr *)
-         (((ulonglong)param_1 >> bVar1 | (longlong)param_1 << 0x40 - bVar1) ^ __security_cookie);
+         (((ulonglong)p >> bVar1 | (longlong)p << 0x40 - bVar1) ^ __security_cookie);
 }
 

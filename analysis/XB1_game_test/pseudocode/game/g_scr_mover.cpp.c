@@ -43,7 +43,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl G_ScrMover_UpdateMove(trajectory_t_secure *param_1,mover_positions_t *param_2)
+int __cdecl G_ScrMover_UpdateMove(trajectory_t_secure *pTr,mover_positions_t *positionControl)
 
 {
   float fVar1;
@@ -63,7 +63,7 @@ int __cdecl G_ScrMover_UpdateMove(trajectory_t_secure *param_1,mover_positions_t
   undefined8 local_40;
   
   local_40 = 0xfffffffffffffffe;
-  if (*(int *)param_1 == 0x16) {
+  if (*(int *)pTr == 0x16) {
     bVar7 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (bVar7) {
                     /* WARNING: Subroutine does not return */
@@ -77,27 +77,27 @@ int __cdecl G_ScrMover_UpdateMove(trajectory_t_secure *param_1,mover_positions_t
                        ,"%s");
   }
   fVar11 = 1000.0;
-  iVar9 = (int)(param_2->midTime * 1000.0);
-  iVar4 = *(int *)param_1;
+  iVar9 = (int)(positionControl->midTime * 1000.0);
+  iVar4 = *(int *)pTr;
   if (iVar4 == 8) {
     if (0 < iVar9) {
-      param_1->trTime = level.time;
-      param_1->trDuration = iVar9;
-      Trajectory_SetTrBase(param_1,&param_2->pos1);
-      fVar1 = (param_2->pos2).v[1];
-      fVar2 = (param_2->pos1).v[1];
-      fVar3 = (param_2->pos2).v[2];
-      fVar12 = (param_2->pos1).v[2];
+      pTr->trTime = level.time;
+      pTr->trDuration = iVar9;
+      Trajectory_SetTrBase(pTr,&positionControl->pos1);
+      fVar1 = (positionControl->pos2).v[1];
+      fVar2 = (positionControl->pos1).v[1];
+      fVar3 = (positionControl->pos2).v[2];
+      fVar12 = (positionControl->pos1).v[2];
       fVar11 = fVar11 / (float)iVar9;
-      fVar6 = ((param_2->pos2).v[0] - (param_2->pos1).v[0]) * fVar11;
-      (param_1->trDelta).v[0] = fVar6;
+      fVar6 = ((positionControl->pos2).v[0] - (positionControl->pos1).v[0]) * fVar11;
+      (pTr->trDelta).v[0] = fVar6;
       fVar1 = (fVar1 - fVar2) * fVar11;
-      (param_1->trDelta).v[1] = fVar1;
+      (pTr->trDelta).v[1] = fVar1;
       fVar11 = (fVar3 - fVar12) * fVar11;
-      (param_1->trDelta).v[2] = fVar11;
+      (pTr->trDelta).v[2] = fVar11;
       if (((((uint)fVar6 & 0x7f800000) != 0x7f800000) && (((uint)fVar1 & 0x7f800000) != 0x7f800000))
          && (((uint)fVar11 & 0x7f800000) != 0x7f800000)) {
-        *(undefined4 *)param_1 = 3;
+        *(undefined4 *)pTr = 3;
         return 0;
       }
                     /* WARNING: Subroutine does not return */
@@ -108,27 +108,27 @@ int __cdecl G_ScrMover_UpdateMove(trajectory_t_secure *param_1,mover_positions_t
     }
   }
   else if (iVar4 != 3) goto LAB_14134eb89;
-  if (0.0 < param_2->decelTime) {
-    param_1->trTime = level.time;
-    param_1->trDuration = (int)(param_2->decelTime * 1000.0);
-    Trajectory_SetTrBase(param_1,&param_2->pos2);
-    fVar1 = (param_2->pos3).v[0] - (param_2->pos2).v[0];
-    fVar2 = (param_2->pos3).v[1] - (param_2->pos2).v[1];
-    fVar3 = (param_2->pos3).v[2] - (param_2->pos2).v[2];
+  if (0.0 < positionControl->decelTime) {
+    pTr->trTime = level.time;
+    pTr->trDuration = (int)(positionControl->decelTime * 1000.0);
+    Trajectory_SetTrBase(pTr,&positionControl->pos2);
+    fVar1 = (positionControl->pos3).v[0] - (positionControl->pos2).v[0];
+    fVar2 = (positionControl->pos3).v[1] - (positionControl->pos2).v[1];
+    fVar3 = (positionControl->pos3).v[2] - (positionControl->pos2).v[2];
     auVar13 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3));
     auVar5 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
     auVar5 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar5);
     fVar12 = 1.0 / auVar5._0_4_;
-    fVar11 = param_2->speed;
+    fVar11 = positionControl->speed;
     fVar1 = fVar1 * fVar12 * fVar11;
     fVar2 = fVar2 * fVar12 * fVar11;
     fVar11 = fVar3 * fVar12 * fVar11;
-    (param_1->trDelta).v[0] = fVar1;
-    (param_1->trDelta).v[1] = fVar2;
-    (param_1->trDelta).v[2] = fVar11;
+    (pTr->trDelta).v[0] = fVar1;
+    (pTr->trDelta).v[1] = fVar2;
+    (pTr->trDelta).v[2] = fVar11;
     if (((((uint)fVar1 & 0x7f800000) != 0x7f800000) && (((uint)fVar2 & 0x7f800000) != 0x7f800000))
        && (((uint)fVar11 & 0x7f800000) != 0x7f800000)) {
-      *(undefined4 *)param_1 = 9;
+      *(undefined4 *)pTr = 9;
       return 0;
     }
                     /* WARNING: Subroutine does not return */
@@ -139,16 +139,16 @@ int __cdecl G_ScrMover_UpdateMove(trajectory_t_secure *param_1,mover_positions_t
   }
 LAB_14134eb89:
   if ((iVar4 == 6) || (iVar4 - 0x18U < 2)) {
-    BgTrajectory::LegacyEvaluateTrajectory(param_1,level.time,&local_50);
+    BgTrajectory::LegacyEvaluateTrajectory(pTr,level.time,&local_50);
   }
   else {
-    local_50.v[0] = (param_2->pos3).v[0];
-    local_50.v[1] = (param_2->pos3).v[1];
-    local_50.v[2] = (param_2->pos3).v[2];
+    local_50.v[0] = (positionControl->pos3).v[0];
+    local_50.v[1] = (positionControl->pos3).v[1];
+    local_50.v[2] = (positionControl->pos3).v[2];
   }
-  Trajectory_SetTrBase(param_1,&local_50);
-  param_1->trTime = level.time;
-  *(undefined4 *)param_1 = 0;
+  Trajectory_SetTrBase(pTr,&local_50);
+  pTr->trTime = level.time;
+  *(undefined4 *)pTr = 0;
   pvVar10 = &local_50;
   for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
     *(undefined1 *)pvVar10 = 0;
@@ -175,22 +175,22 @@ LAB_14134eb89:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-TagInfoLinkedRotation * __cdecl G_GetTagInfoLinkedRotation(gentity_s *param_1)
+TagInfoLinkedRotation * __cdecl G_GetTagInfoLinkedRotation(gentity_s *ent)
 
 {
   bool bVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_tag.h",0x3a,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (param_1->tagInfo == (EntityTagInfo *)0x0) {
+  if (ent->tagInfo == (EntityTagInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_tag.h",0x3b,
                        ASSERT_TYPE_ASSERT,"( ent->tagInfo )","%s");
   }
-  if (param_1->tagInfo->animScriptedDataInUse != false) {
+  if (ent->tagInfo->animScriptedDataInUse != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_entity_tag.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(!ent->tagInfo->animScriptedDataInUse)",
@@ -205,7 +205,7 @@ TagInfoLinkedRotation * __cdecl G_GetTagInfoLinkedRotation(gentity_s *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_LINKED_ROTATION ))"
                        ,"%s\n\tLinked rotation data is not available in this game mode");
   }
-  return (TagInfoLinkedRotation *)&param_1->tagInfo->extraDataUnion;
+  return (TagInfoLinkedRotation *)&ent->tagInfo->extraDataUnion;
 }
 
 
@@ -226,16 +226,16 @@ TagInfoLinkedRotation * __cdecl G_GetTagInfoLinkedRotation(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-mover_positions_t * __cdecl G_ScrMover_GetPositionController(gentity_s *param_1)
+mover_positions_t * __cdecl G_ScrMover_GetPositionController(gentity_s *ent)
 
 {
-  if (((param_1->flags).m_flags[0] >> 0x13 & 1) != 0) {
+  if (((ent->flags).m_flags[0] >> 0x13 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,
                        "( !ent->flags.TestFlag( BgEntityFlagsCommon::MOVER_SLIDE ) )","%s");
   }
-  return (mover_positions_t *)&param_1->c;
+  return (mover_positions_t *)&ent->c;
 }
 
 
@@ -257,24 +257,24 @@ mover_positions_t * __cdecl G_ScrMover_GetPositionController(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_ScrMover_NotifyScriptItemPickup(gentity_s *param_1,gentity_s *param_2)
+void __cdecl G_ScrMover_NotifyScriptItemPickup(gentity_s *ent,gentity_s *other)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (other == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"( other )","%s");
   }
-  GScr_AddEntity(param_2);
-  GScr_Notify(param_1,scr_const.trigger,1);
-  if (param_2->client != (gclient_s *)0x0) {
-    GScr_AddEntity(param_1);
-    GScr_Notify(param_2,scr_const.pickup,1);
+  GScr_AddEntity(other);
+  GScr_Notify(ent,scr_const.trigger,1);
+  if (other->client != (gclient_s *)0x0) {
+    GScr_AddEntity(ent);
+    GScr_Notify(other,scr_const.pickup,1);
   }
   return;
 }
@@ -298,35 +298,34 @@ void __cdecl G_ScrMover_NotifyScriptItemPickup(gentity_s *param_1,gentity_s *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_ScrMover_Touch(gentity_s *param_1,gentity_s *param_2,int param_3)
+void __cdecl G_ScrMover_Touch(gentity_s *ent,gentity_s *other,int bTouched)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x88,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (other == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x89,
                        ASSERT_TYPE_ASSERT,"( other )","%s");
   }
-  if ((((param_3 == 0) || (param_2->client == (gclient_s *)0x0)) ||
-      (param_2->client->bDisableAutoPickup == 0)) &&
-     (((param_1->flags).m_flags[0] >> 0x19 & 1) != 0)) {
-    if (param_2 == (gentity_s *)0x0) {
+  if ((((bTouched == 0) || (other->client == (gclient_s *)0x0)) ||
+      (other->client->bDisableAutoPickup == 0)) && (((ent->flags).m_flags[0] >> 0x19 & 1) != 0)) {
+    if (other == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x79,
                          ASSERT_TYPE_ASSERT,"( other )","%s");
     }
-    GScr_AddEntity(param_2);
-    GScr_Notify(param_1,scr_const.trigger,1);
-    if (param_2->client != (gclient_s *)0x0) {
-      GScr_AddEntity(param_1);
-      GScr_Notify(param_2,scr_const.pickup,1);
+    GScr_AddEntity(other);
+    GScr_Notify(ent,scr_const.trigger,1);
+    if (other->client != (gclient_s *)0x0) {
+      GScr_AddEntity(ent);
+      GScr_Notify(other,scr_const.pickup,1);
     }
-    if ((param_1->spawnflags & 0x10) == 0) {
-      G_FreeEntity(param_1);
+    if ((ent->spawnflags & 0x10) == 0) {
+      G_FreeEntity(ent);
     }
   }
   return;
@@ -363,53 +362,52 @@ void __cdecl G_ScrMover_Touch(gentity_s *param_1,gentity_s *param_2,int param_3)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMover_Reached(gentity_s *param_1)
+void __cdecl G_ScrMover_Reached(gentity_s *pEnt)
 
 {
   EntityTagInfo *pEVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  TagInfoLinkedRotation *pTVar5;
-  DObj *pDVar6;
-  XAnimTree *pXVar7;
-  XAnim_s *pXVar8;
-  mover_positions_t *pmVar9;
-  char *pcVar10;
-  int iVar11;
-  char *pcVar12;
-  trajectory_t_secure *ptVar13;
-  float fVar14;
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
+  TagInfoLinkedRotation *pTr;
+  DObj *obj;
+  XAnimTree *tree;
+  XAnim_s *anims;
+  mover_positions_t *positionControl;
+  char *filename;
+  int iVar5;
+  char *expr;
+  trajectory_t_secure *pTr_00;
+  float fVar6;
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [16];
   GTrajectory local_58;
-  undefined1 auVar17 [64];
+  undefined1 auVar9 [64];
   
-  pEVar1 = param_1->tagInfo;
+  pEVar1 = pEnt->tagInfo;
   bVar2 = Com_GameMode_SupportsFeature(ENTITY_LINKED_ROTATION);
   iVar4 = 1;
   if ((bVar2) && (pEVar1 != (EntityTagInfo *)0x0)) {
-    pTVar5 = G_GetTagInfoLinkedRotation(param_1);
-    if (pTVar5 == (TagInfoLinkedRotation *)0x0) {
+    pTr = G_GetTagInfoLinkedRotation(pEnt);
+    if (pTr == (TagInfoLinkedRotation *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xa7,
                          ASSERT_TYPE_ASSERT,"( linkedRotationData )","%s");
     }
-    iVar3 = *(int *)&(param_1->s).lerp.pos;
+    iVar3 = *(int *)&(pEnt->s).lerp.pos;
 LAB_14134bfbc:
-    iVar11 = 0;
+    iVar5 = 0;
   }
   else {
-    iVar3 = *(int *)&(param_1->s).lerp.pos;
-    pTVar5 = (TagInfoLinkedRotation *)&(param_1->s).lerp.apos;
+    iVar3 = *(int *)&(pEnt->s).lerp.pos;
+    pTr = (TagInfoLinkedRotation *)&(pEnt->s).lerp.apos;
     if ((iVar3 == 0) ||
-       (iVar11 = 1, level.time < (param_1->s).lerp.pos.trDuration + (param_1->s).lerp.pos.trTime))
+       (iVar5 = 1, level.time < (pEnt->s).lerp.pos.trDuration + (pEnt->s).lerp.pos.trTime))
     goto LAB_14134bfbc;
   }
-  ptVar13 = &(param_1->s).lerp.pos;
-  if ((*(int *)&pTVar5->aposLocal == 0) ||
-     (level.time < *(int *)&(pTVar5->aposLocal).field_0x8 + *(int *)&(pTVar5->aposLocal).field_0x4))
-  {
+  pTr_00 = &(pEnt->s).lerp.pos;
+  if ((*(int *)&pTr->aposLocal == 0) ||
+     (level.time < *(int *)&(pTr->aposLocal).field_0x8 + *(int *)&(pTr->aposLocal).field_0x4)) {
     iVar4 = 0;
   }
   if (iVar3 == 0x16) {
@@ -421,115 +419,114 @@ LAB_14134bfbc:
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    if (*(int *)&pTVar5->aposLocal == 0x16) {
+    if (*(int *)&pTr->aposLocal == 0x16) {
       bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
       if (bVar2) {
-        if (iVar11 != iVar4) {
+        if (iVar5 != iVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xbb,
                              ASSERT_TYPE_ASSERT,"( reachedPositionMove == reachedRotationMove )",
                              "%s");
         }
-        pDVar6 = Com_GetServerDObjForEnt(param_1);
-        if (pDVar6 == (DObj *)0x0) {
+        obj = Com_GetServerDObjForEnt(pEnt);
+        if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xbe,
                              ASSERT_TYPE_ASSERT,"( dObj )","%s");
         }
-        pXVar7 = DObjGetTree(pDVar6);
-        if (pXVar7 == (XAnimTree *)0x0) {
+        tree = DObjGetTree(obj);
+        if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xc1,
                              ASSERT_TYPE_ASSERT,"( tree )","%s");
         }
-        iVar3 = XAnimIsSimpleBlendTree(pXVar7);
-        pXVar8 = XAnimGetAnims(pXVar7);
-        bVar2 = XAnimIsLooped(pXVar8,(iVar3 != 0) + 1);
+        iVar3 = XAnimIsSimpleBlendTree(tree);
+        anims = XAnimGetAnims(tree);
+        bVar2 = XAnimIsLooped(anims,(iVar3 != 0) + 1);
         if (bVar2) {
           return;
         }
-        if ((iVar11 == 0) && (iVar4 == 0)) {
+        if ((iVar5 == 0) && (iVar4 == 0)) {
           return;
         }
-        G_ScrMover_ClearAnimatedTrajectory(param_1);
-        if (*(int *)ptVar13 != 0) {
+        G_ScrMover_ClearAnimatedTrajectory(pEnt);
+        if (*(int *)pTr_00 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xcd,
                              ASSERT_TYPE_ASSERT,"( pEnt->s.lerp.pos.trType == TR_STATIONARY )","%s")
           ;
         }
-        if (*(int *)&(param_1->s).lerp.apos != 0) {
+        if (*(int *)&(pEnt->s).lerp.apos != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xce,
                              ASSERT_TYPE_ASSERT,"( pEnt->s.lerp.apos.trType == TR_STATIONARY )","%s"
                             );
         }
-        SV_LinkEntity(param_1);
-        fVar14 = (param_1->r).currentAngles.v[0] * 0.0027777778;
-        auVar15._0_12_ = ZEXT812(0);
-        auVar15._12_4_ = 0;
-        auVar17 = ZEXT1664(auVar15);
-        auVar16 = vroundss_avx(auVar15,ZEXT416((uint)(fVar14 + 0.5)),1);
-        (param_1->r).currentAngles.v[0] = (fVar14 - auVar16._0_4_) * 360.0;
-        fVar14 = AngleNormalize360((param_1->r).currentAngles.v[1]);
-        (param_1->r).currentAngles.v[1] = fVar14;
-        fVar14 = (param_1->r).currentAngles.v[2] * 0.0027777778;
-        auVar16 = vroundss_avx(auVar17._0_16_,ZEXT416((uint)(fVar14 + 0.5)),1);
-        (param_1->r).currentAngles.v[2] = (fVar14 - auVar16._0_4_) * 360.0;
-        GScr_Notify(param_1,scr_const.movedone,0);
+        SV_LinkEntity(pEnt);
+        fVar6 = (pEnt->r).currentAngles.v[0] * 0.0027777778;
+        auVar7._0_12_ = ZEXT812(0);
+        auVar7._12_4_ = 0;
+        auVar9 = ZEXT1664(auVar7);
+        auVar8 = vroundss_avx(auVar7,ZEXT416((uint)(fVar6 + 0.5)),1);
+        (pEnt->r).currentAngles.v[0] = (fVar6 - auVar8._0_4_) * 360.0;
+        fVar6 = AngleNormalize360((pEnt->r).currentAngles.v[1]);
+        (pEnt->r).currentAngles.v[1] = fVar6;
+        fVar6 = (pEnt->r).currentAngles.v[2] * 0.0027777778;
+        auVar8 = vroundss_avx(auVar9._0_16_,ZEXT416((uint)(fVar6 + 0.5)),1);
+        (pEnt->r).currentAngles.v[2] = (fVar6 - auVar8._0_4_) * 360.0;
+        GScr_Notify(pEnt,scr_const.movedone,0);
         goto LAB_14134c3b8;
       }
-      pcVar12 = "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))";
+      expr = "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))";
       iVar4 = 0x5a;
-      pcVar10 = "c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.h";
+      filename = "c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.h";
     }
     else {
       iVar4 = 0xba;
-      pcVar12 = "( BgTrajectory::IsAnimatedTrajectory( angularTrajectory ) )";
-      pcVar10 = "c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp";
+      expr = "( BgTrajectory::IsAnimatedTrajectory( angularTrajectory ) )";
+      filename = "c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp";
     }
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler(pcVar10,iVar4,ASSERT_TYPE_ASSERT,pcVar12,"%s");
+    CoreAssert_Handler(filename,iVar4,ASSERT_TYPE_ASSERT,expr,"%s");
   }
-  if (iVar11 != 0) {
-    pmVar9 = G_ScrMover_GetPositionController(param_1);
-    iVar3 = G_ScrMover_UpdateMove(ptVar13,pmVar9);
-    GTrajectory::GTrajectory(&local_58,param_1);
+  if (iVar5 != 0) {
+    positionControl = G_ScrMover_GetPositionController(pEnt);
+    iVar3 = G_ScrMover_UpdateMove(pTr_00,positionControl);
+    GTrajectory::GTrajectory(&local_58,pEnt);
     BgTrajectory::EvaluatePosTrajectory
-              ((BgTrajectory *)&local_58,level.time,&(param_1->r).currentOrigin);
-    SV_LinkEntity(param_1);
+              ((BgTrajectory *)&local_58,level.time,&(pEnt->r).currentOrigin);
+    SV_LinkEntity(pEnt);
     if (iVar3 != 0) {
-      GScr_Notify(param_1,scr_const.movedone,0);
+      GScr_Notify(pEnt,scr_const.movedone,0);
     }
   }
   if (iVar4 == 0) {
     return;
   }
-  iVar4 = G_ScrMover_UpdateMove((trajectory_t_secure *)pTVar5,&(param_1->c).mover.angle);
+  iVar4 = G_ScrMover_UpdateMove((trajectory_t_secure *)pTr,&(pEnt->c).mover.angle);
   BgTrajectory::LegacyEvaluateTrajectory
-            ((trajectory_t_secure *)pTVar5,level.time,&(param_1->r).currentAngles);
+            ((trajectory_t_secure *)pTr,level.time,&(pEnt->r).currentAngles);
   bVar2 = Com_GameMode_SupportsFeature(ENTITY_LINKED_ROTATION);
   if ((bVar2) && (pEVar1 != (EntityTagInfo *)0x0)) {
-    G_CalcTagConvertLocalToWorldAngles
-              (param_1,&(param_1->r).currentAngles,&(param_1->r).currentAngles);
+    G_CalcTagConvertLocalToWorldAngles(pEnt,&(pEnt->r).currentAngles,&(pEnt->r).currentAngles);
   }
-  SV_LinkEntity(param_1);
+  SV_LinkEntity(pEnt);
   if (iVar4 == 0) {
     return;
   }
-  fVar14 = (param_1->r).currentAngles.v[0] * 0.0027777778;
-  auVar16._0_12_ = ZEXT812(0);
-  auVar16._12_4_ = 0;
-  auVar17 = ZEXT1664(auVar16);
-  auVar16 = vroundss_avx(auVar16,ZEXT416((uint)(fVar14 + 0.5)),1);
-  (param_1->r).currentAngles.v[0] = (fVar14 - auVar16._0_4_) * 360.0;
-  fVar14 = AngleNormalize360((param_1->r).currentAngles.v[1]);
-  (param_1->r).currentAngles.v[1] = fVar14;
-  fVar14 = (param_1->r).currentAngles.v[2] * 0.0027777778;
-  auVar16 = vroundss_avx(auVar17._0_16_,ZEXT416((uint)(fVar14 + 0.5)),1);
-  (param_1->r).currentAngles.v[2] = (fVar14 - auVar16._0_4_) * 360.0;
+  fVar6 = (pEnt->r).currentAngles.v[0] * 0.0027777778;
+  auVar8._0_12_ = ZEXT812(0);
+  auVar8._12_4_ = 0;
+  auVar9 = ZEXT1664(auVar8);
+  auVar8 = vroundss_avx(auVar8,ZEXT416((uint)(fVar6 + 0.5)),1);
+  (pEnt->r).currentAngles.v[0] = (fVar6 - auVar8._0_4_) * 360.0;
+  fVar6 = AngleNormalize360((pEnt->r).currentAngles.v[1]);
+  (pEnt->r).currentAngles.v[1] = fVar6;
+  fVar6 = (pEnt->r).currentAngles.v[2] * 0.0027777778;
+  auVar8 = vroundss_avx(auVar9._0_16_,ZEXT416((uint)(fVar6 + 0.5)),1);
+  (pEnt->r).currentAngles.v[2] = (fVar6 - auVar8._0_4_) * 360.0;
 LAB_14134c3b8:
-  GScr_Notify(param_1,scr_const.rotatedone,0);
+  GScr_Notify(pEnt,scr_const.rotatedone,0);
   return;
 }
 
@@ -565,8 +562,8 @@ LAB_14134c3b8:
 
 void __cdecl
 G_ScrMover_SetupMove
-          (trajectory_t_secure *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,
-          vec3_t *param_6,mover_positions_t *param_7)
+          (trajectory_t_secure *pTr,vec3_t *vPos,float fTotalTime,float fAccelTime,float fDecelTime,
+          vec3_t *inOutCurrPos,mover_positions_t *positionControl)
 
 {
   undefined1 auVar1 [16];
@@ -579,7 +576,7 @@ G_ScrMover_SetupMove
   float fVar8;
   float fVar9;
   
-  if (*(int *)param_1 == 0x16) {
+  if (*(int *)pTr == 0x16) {
     bVar4 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -598,27 +595,27 @@ G_ScrMover_SetupMove
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  if ((float)level.frameDuration * 0.001 < param_3 - 0.001) {
-    if (*(int *)param_1 != 0) {
-      BgTrajectory::LegacyEvaluateTrajectory(param_1,level.time,param_6);
+  if ((float)level.frameDuration * 0.001 < fTotalTime - 0.001) {
+    if (*(int *)pTr != 0) {
+      BgTrajectory::LegacyEvaluateTrajectory(pTr,level.time,inOutCurrPos);
     }
-    fVar6 = param_2->v[0] - param_6->v[0];
-    fVar7 = param_2->v[1] - param_6->v[1];
-    fVar8 = param_2->v[2] - param_6->v[2];
+    fVar6 = vPos->v[0] - inOutCurrPos->v[0];
+    fVar7 = vPos->v[1] - inOutCurrPos->v[1];
+    fVar8 = vPos->v[2] - inOutCurrPos->v[2];
   }
   else {
-    fVar6 = param_2->v[0] - param_6->v[0];
-    fVar7 = param_2->v[1] - param_6->v[1];
-    fVar8 = param_2->v[2] - param_6->v[2];
-    if (*(int *)param_1 != 0) {
-      BgTrajectory::LegacyEvaluateTrajectory(param_1,level.time,param_6);
+    fVar6 = vPos->v[0] - inOutCurrPos->v[0];
+    fVar7 = vPos->v[1] - inOutCurrPos->v[1];
+    fVar8 = vPos->v[2] - inOutCurrPos->v[2];
+    if (*(int *)pTr != 0) {
+      BgTrajectory::LegacyEvaluateTrajectory(pTr,level.time,inOutCurrPos);
     }
   }
-  if ((0.002 <= param_4) || (0.002 <= param_5)) {
-    param_7->midTime = (param_3 - param_4) - param_5;
+  if ((0.002 <= fAccelTime) || (0.002 <= fDecelTime)) {
+    positionControl->midTime = (fTotalTime - fAccelTime) - fDecelTime;
     fVar9 = SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8);
-    fVar5 = (param_3 * 2.0 - param_4) - param_5;
-    param_7->decelTime = param_5;
+    fVar5 = (fTotalTime * 2.0 - fAccelTime) - fDecelTime;
+    positionControl->decelTime = fDecelTime;
     if (fVar5 == 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x144,
@@ -631,20 +628,20 @@ G_ScrMover_SetupMove
     fVar9 = 1.0 / auVar1._0_4_;
     fVar6 = fVar6 * fVar9 * fVar5;
     fVar7 = fVar7 * fVar9 * fVar5;
-    param_7->speed = fVar5;
+    positionControl->speed = fVar5;
     fVar5 = fVar8 * fVar9 * fVar5;
-    if (param_4 <= 0.002) {
-      (param_7->pos1).v[0] = param_6->v[0];
-      (param_7->pos1).v[1] = param_6->v[1];
-      (param_7->pos1).v[2] = param_6->v[2];
-      fVar8 = param_7->midTime;
-      param_1->trTime = level.time;
+    if (fAccelTime <= 0.002) {
+      (positionControl->pos1).v[0] = inOutCurrPos->v[0];
+      (positionControl->pos1).v[1] = inOutCurrPos->v[1];
+      (positionControl->pos1).v[2] = inOutCurrPos->v[2];
+      fVar8 = positionControl->midTime;
+      pTr->trTime = level.time;
       if (fVar8 <= 0.002) {
-        param_1->trDuration = (int)(param_7->decelTime * 1000.0);
-        Trajectory_SetTrBase(param_1,param_6);
-        (param_1->trDelta).v[0] = fVar6;
-        (param_1->trDelta).v[1] = fVar7;
-        (param_1->trDelta).v[2] = fVar5;
+        pTr->trDuration = (int)(positionControl->decelTime * 1000.0);
+        Trajectory_SetTrBase(pTr,inOutCurrPos);
+        (pTr->trDelta).v[0] = fVar6;
+        (pTr->trDelta).v[1] = fVar7;
+        (pTr->trDelta).v[2] = fVar5;
         if (((((uint)fVar6 & 0x7f800000) == 0x7f800000) ||
             (((uint)fVar7 & 0x7f800000) == 0x7f800000)) ||
            (((uint)fVar5 & 0x7f800000) == 0x7f800000)) {
@@ -654,25 +651,25 @@ G_ScrMover_SetupMove
                              "( !IS_NAN( ( pTr->trDelta )[0] ) && !IS_NAN( ( pTr->trDelta )[1] ) && !IS_NAN( ( pTr->trDelta )[2] ) )"
                              ,"%s");
         }
-        *(undefined4 *)param_1 = 9;
+        *(undefined4 *)pTr = 9;
       }
       else {
         fVar9 = 1000.0;
-        param_1->trDuration = (int)(param_7->midTime * 1000.0);
-        Trajectory_SetTrBase(param_1,param_6);
-        fVar8 = param_7->midTime;
-        if (param_1->trDuration == 0) {
+        pTr->trDuration = (int)(positionControl->midTime * 1000.0);
+        Trajectory_SetTrBase(pTr,inOutCurrPos);
+        fVar8 = positionControl->midTime;
+        if (pTr->trDuration == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x161,
                              ASSERT_TYPE_ASSERT,"( pTr->trDuration )","%s");
         }
-        fVar9 = fVar9 / (float)param_1->trDuration;
+        fVar9 = fVar9 / (float)pTr->trDuration;
         fVar2 = fVar8 * fVar6 * fVar9;
         fVar3 = fVar8 * fVar7 * fVar9;
         fVar9 = fVar8 * fVar5 * fVar9;
-        (param_1->trDelta).v[0] = fVar2;
-        (param_1->trDelta).v[1] = fVar3;
-        (param_1->trDelta).v[2] = fVar9;
+        (pTr->trDelta).v[0] = fVar2;
+        (pTr->trDelta).v[1] = fVar3;
+        (pTr->trDelta).v[2] = fVar9;
         if (((((uint)fVar2 & 0x7f800000) == 0x7f800000) ||
             (((uint)fVar3 & 0x7f800000) == 0x7f800000)) ||
            (((uint)fVar9 & 0x7f800000) == 0x7f800000)) {
@@ -682,16 +679,16 @@ G_ScrMover_SetupMove
                              "( !IS_NAN( ( pTr->trDelta )[0] ) && !IS_NAN( ( pTr->trDelta )[1] ) && !IS_NAN( ( pTr->trDelta )[2] ) )"
                              ,"%s");
         }
-        *(undefined4 *)param_1 = 3;
+        *(undefined4 *)pTr = 3;
       }
     }
     else {
-      param_1->trTime = level.time;
-      param_1->trDuration = (int)(param_4 * 1000.0);
-      Trajectory_SetTrBase(param_1,param_6);
-      (param_1->trDelta).v[0] = fVar6;
-      (param_1->trDelta).v[1] = fVar7;
-      (param_1->trDelta).v[2] = fVar5;
+      pTr->trTime = level.time;
+      pTr->trDuration = (int)(fAccelTime * 1000.0);
+      Trajectory_SetTrBase(pTr,inOutCurrPos);
+      (pTr->trDelta).v[0] = fVar6;
+      (pTr->trDelta).v[1] = fVar7;
+      (pTr->trDelta).v[2] = fVar5;
       if (((((uint)fVar6 & 0x7f800000) == 0x7f800000) || (((uint)fVar7 & 0x7f800000) == 0x7f800000))
          || (((uint)fVar5 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
@@ -700,44 +697,44 @@ G_ScrMover_SetupMove
                            "( !IS_NAN( ( pTr->trDelta )[0] ) && !IS_NAN( ( pTr->trDelta )[1] ) && !IS_NAN( ( pTr->trDelta )[2] ) )"
                            ,"%s");
       }
-      *(undefined4 *)param_1 = 8;
+      *(undefined4 *)pTr = 8;
       BgTrajectory::LegacyEvaluateTrajectory
-                (param_1,level.time + param_1->trDuration,&param_7->pos1);
+                (pTr,level.time + pTr->trDuration,&positionControl->pos1);
     }
-    fVar8 = param_7->midTime;
-    (param_7->pos2).v[0] = fVar8 * fVar6 + (param_7->pos1).v[0];
-    (param_7->pos2).v[1] = fVar8 * fVar7 + (param_7->pos1).v[1];
-    (param_7->pos2).v[2] = fVar8 * fVar5 + (param_7->pos1).v[2];
-    (param_7->pos3).v[0] = param_2->v[0];
-    (param_7->pos3).v[1] = param_2->v[1];
-    (param_7->pos3).v[2] = param_2->v[2];
-    if (param_1->trTime == 0) {
-      param_1->trTime = 1;
-      if (1 < param_1->trDuration) {
-        param_1->trDuration = param_1->trDuration + -1;
+    fVar8 = positionControl->midTime;
+    (positionControl->pos2).v[0] = fVar8 * fVar6 + (positionControl->pos1).v[0];
+    (positionControl->pos2).v[1] = fVar8 * fVar7 + (positionControl->pos1).v[1];
+    (positionControl->pos2).v[2] = fVar8 * fVar5 + (positionControl->pos1).v[2];
+    (positionControl->pos3).v[0] = vPos->v[0];
+    (positionControl->pos3).v[1] = vPos->v[1];
+    (positionControl->pos3).v[2] = vPos->v[2];
+    if (pTr->trTime == 0) {
+      pTr->trTime = 1;
+      if (1 < pTr->trDuration) {
+        pTr->trDuration = pTr->trDuration + -1;
       }
     }
-    BgTrajectory::LegacyEvaluateTrajectory(param_1,level.time,param_6);
+    BgTrajectory::LegacyEvaluateTrajectory(pTr,level.time,inOutCurrPos);
   }
   else {
     fVar5 = 1000.0;
-    param_1->trTime = level.time;
-    param_1->trDuration = (int)(param_3 * 1000.0);
-    param_7->midTime = param_3;
-    param_7->decelTime = 0.0;
-    (param_7->pos3).v[0] = param_2->v[0];
-    (param_7->pos3).v[1] = param_2->v[1];
-    (param_7->pos3).v[2] = param_2->v[2];
-    Trajectory_SetTrBase(param_1,param_6);
-    if (param_1->trDuration == 0) {
+    pTr->trTime = level.time;
+    pTr->trDuration = (int)(fTotalTime * 1000.0);
+    positionControl->midTime = fTotalTime;
+    positionControl->decelTime = 0.0;
+    (positionControl->pos3).v[0] = vPos->v[0];
+    (positionControl->pos3).v[1] = vPos->v[1];
+    (positionControl->pos3).v[2] = vPos->v[2];
+    Trajectory_SetTrBase(pTr,inOutCurrPos);
+    if (pTr->trDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x12d,
                          ASSERT_TYPE_ASSERT,"( pTr->trDuration )","%s");
     }
-    fVar5 = fVar5 / (float)param_1->trDuration;
-    (param_1->trDelta).v[0] = fVar6 * fVar5;
-    (param_1->trDelta).v[1] = fVar7 * fVar5;
-    (param_1->trDelta).v[2] = fVar8 * fVar5;
+    fVar5 = fVar5 / (float)pTr->trDuration;
+    (pTr->trDelta).v[0] = fVar6 * fVar5;
+    (pTr->trDelta).v[1] = fVar7 * fVar5;
+    (pTr->trDelta).v[2] = fVar8 * fVar5;
     if (((((uint)(fVar6 * fVar5) & 0x7f800000) == 0x7f800000) ||
         (((uint)(fVar7 * fVar5) & 0x7f800000) == 0x7f800000)) ||
        (((uint)(fVar8 * fVar5) & 0x7f800000) == 0x7f800000)) {
@@ -747,12 +744,12 @@ G_ScrMover_SetupMove
                          "( !IS_NAN( ( pTr->trDelta )[0] ) && !IS_NAN( ( pTr->trDelta )[1] ) && !IS_NAN( ( pTr->trDelta )[2] ) )"
                          ,"%s");
     }
-    *(undefined4 *)param_1 = 3;
-    BgTrajectory::LegacyEvaluateTrajectory(param_1,level.time,param_6);
-    if (param_1->trTime == 0) {
-      param_1->trTime = 1;
-      if (1 < param_1->trDuration) {
-        param_1->trDuration = param_1->trDuration + -1;
+    *(undefined4 *)pTr = 3;
+    BgTrajectory::LegacyEvaluateTrajectory(pTr,level.time,inOutCurrPos);
+    if (pTr->trTime == 0) {
+      pTr->trTime = 1;
+      if (1 < pTr->trDuration) {
+        pTr->trDuration = pTr->trDuration + -1;
       }
     }
   }
@@ -793,23 +790,23 @@ G_ScrMover_SetupMove
 
 void __cdecl
 G_ScrMover_SetupMoveSpeed
-          (trajectory_t *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,
-          vec3_t *param_6,mover_positions_t *param_7)
+          (trajectory_t *pTr,vec3_t *vSpeed,float fTotalTime,float fAccelTime,float fDecelTime,
+          vec3_t *inOutCurrPos,mover_positions_t *positionControl)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   bool bVar4;
-  int iVar5;
+  int atTime;
+  float fVar5;
   float fVar6;
-  float fVar7;
   undefined1 auStackY_b8 [32];
   trajectory_t_secure local_80;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (*(int *)param_1 == 0x16) {
+  if (*(int *)pTr == 0x16) {
     bVar4 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -822,137 +819,137 @@ G_ScrMover_SetupMoveSpeed
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                        ,"%s");
   }
-  if (*(int *)param_1 != 0) {
-    BgTrajectory::LegacyEvaluateTrajectory((trajectory_t_secure *)param_1,level.time,param_6);
+  if (*(int *)pTr != 0) {
+    BgTrajectory::LegacyEvaluateTrajectory((trajectory_t_secure *)pTr,level.time,inOutCurrPos);
   }
-  fVar6 = 0.0;
-  if ((param_4 == 0.0) && (param_5 == 0.0)) {
-    *(int *)&param_1->field_0x4 = level.time;
-    *(int *)&param_1->field_0x8 = (int)(param_3 * 1000.0);
-    param_7->midTime = param_3;
-    param_7->decelTime = 0.0;
-    *(float *)&param_1->field_0xc = param_6->v[0];
-    *(float *)&param_1->field_0x10 = param_6->v[1];
-    *(float *)&param_1->field_0x14 = param_6->v[2];
-    fVar6 = param_2->v[0];
-    *(float *)&param_1->field_0x18 = fVar6;
-    *(float *)&param_1->field_0x1c = param_2->v[1];
-    *(float *)&param_1->field_0x20 = param_2->v[2];
-    if (((((uint)fVar6 & 0x7f800000) == 0x7f800000) ||
-        ((*(uint *)&param_1->field_0x1c & 0x7f800000) == 0x7f800000)) ||
-       ((*(uint *)&param_1->field_0x20 & 0x7f800000) == 0x7f800000)) {
+  fVar5 = 0.0;
+  if ((fAccelTime == 0.0) && (fDecelTime == 0.0)) {
+    *(int *)&pTr->field_0x4 = level.time;
+    *(int *)&pTr->field_0x8 = (int)(fTotalTime * 1000.0);
+    positionControl->midTime = fTotalTime;
+    positionControl->decelTime = 0.0;
+    *(float *)&pTr->field_0xc = inOutCurrPos->v[0];
+    *(float *)&pTr->field_0x10 = inOutCurrPos->v[1];
+    *(float *)&pTr->field_0x14 = inOutCurrPos->v[2];
+    fVar5 = vSpeed->v[0];
+    *(float *)&pTr->field_0x18 = fVar5;
+    *(float *)&pTr->field_0x1c = vSpeed->v[1];
+    *(float *)&pTr->field_0x20 = vSpeed->v[2];
+    if (((((uint)fVar5 & 0x7f800000) == 0x7f800000) ||
+        ((*(uint *)&pTr->field_0x1c & 0x7f800000) == 0x7f800000)) ||
+       ((*(uint *)&pTr->field_0x20 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x1b5,
                          ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( pTr->trDelta )[0] ) && !IS_NAN( ( pTr->trDelta )[1] ) && !IS_NAN( ( pTr->trDelta )[2] ) )"
                          ,"%s");
     }
-    *(undefined4 *)param_1 = 3;
-    BgTrajectory::LegacyEvaluateTrajectory((trajectory_t_secure *)param_1,level.time,param_6);
-    param_6 = &param_7->pos3;
-    iVar5 = *(int *)&param_1->field_0x8 + level.time;
+    *(undefined4 *)pTr = 3;
+    BgTrajectory::LegacyEvaluateTrajectory((trajectory_t_secure *)pTr,level.time,inOutCurrPos);
+    inOutCurrPos = &positionControl->pos3;
+    atTime = *(int *)&pTr->field_0x8 + level.time;
   }
   else {
-    param_7->decelTime = param_5;
-    fVar7 = 1000.0;
-    param_7->midTime = (param_3 - param_4) - param_5;
-    param_7->speed =
-         SQRT(param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-              param_2->v[2] * param_2->v[2]);
-    if (param_4 == 0.0) {
-      (param_7->pos1).v[0] = param_6->v[0];
-      (param_7->pos1).v[1] = param_6->v[1];
-      (param_7->pos1).v[2] = param_6->v[2];
-      fVar1 = param_7->midTime;
-      *(int *)&param_1->field_0x4 = level.time;
+    positionControl->decelTime = fDecelTime;
+    fVar6 = 1000.0;
+    positionControl->midTime = (fTotalTime - fAccelTime) - fDecelTime;
+    positionControl->speed =
+         SQRT(vSpeed->v[0] * vSpeed->v[0] + vSpeed->v[1] * vSpeed->v[1] +
+              vSpeed->v[2] * vSpeed->v[2]);
+    if (fAccelTime == 0.0) {
+      (positionControl->pos1).v[0] = inOutCurrPos->v[0];
+      (positionControl->pos1).v[1] = inOutCurrPos->v[1];
+      (positionControl->pos1).v[2] = inOutCurrPos->v[2];
+      fVar1 = positionControl->midTime;
+      *(int *)&pTr->field_0x4 = level.time;
       if (fVar1 == 0.0) {
-        *(int *)&param_1->field_0x8 = (int)(param_7->decelTime * 1000.0);
-        *(float *)&param_1->field_0xc = param_6->v[0];
-        *(float *)&param_1->field_0x10 = param_6->v[1];
-        *(float *)&param_1->field_0x14 = param_6->v[2];
-        fVar1 = param_2->v[0];
-        *(float *)&param_1->field_0x18 = fVar1;
-        *(float *)&param_1->field_0x1c = param_2->v[1];
-        *(float *)&param_1->field_0x20 = param_2->v[2];
+        *(int *)&pTr->field_0x8 = (int)(positionControl->decelTime * 1000.0);
+        *(float *)&pTr->field_0xc = inOutCurrPos->v[0];
+        *(float *)&pTr->field_0x10 = inOutCurrPos->v[1];
+        *(float *)&pTr->field_0x14 = inOutCurrPos->v[2];
+        fVar1 = vSpeed->v[0];
+        *(float *)&pTr->field_0x18 = fVar1;
+        *(float *)&pTr->field_0x1c = vSpeed->v[1];
+        *(float *)&pTr->field_0x20 = vSpeed->v[2];
         if (((((uint)fVar1 & 0x7f800000) == 0x7f800000) ||
-            ((*(uint *)&param_1->field_0x1c & 0x7f800000) == 0x7f800000)) ||
-           ((*(uint *)&param_1->field_0x20 & 0x7f800000) == 0x7f800000)) {
+            ((*(uint *)&pTr->field_0x1c & 0x7f800000) == 0x7f800000)) ||
+           ((*(uint *)&pTr->field_0x20 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x1e6,
                              ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( pTr->trDelta )[0] ) && !IS_NAN( ( pTr->trDelta )[1] ) && !IS_NAN( ( pTr->trDelta )[2] ) )"
                              ,"%s");
         }
-        *(undefined4 *)param_1 = 9;
+        *(undefined4 *)pTr = 9;
       }
       else {
-        *(int *)&param_1->field_0x8 = (int)(param_7->midTime * 1000.0);
-        *(float *)&param_1->field_0xc = param_6->v[0];
-        *(float *)&param_1->field_0x10 = param_6->v[1];
-        *(float *)&param_1->field_0x14 = param_6->v[2];
-        fVar1 = param_2->v[0];
-        *(float *)&param_1->field_0x18 = fVar1;
-        *(float *)&param_1->field_0x1c = param_2->v[1];
-        *(float *)&param_1->field_0x20 = param_2->v[2];
+        *(int *)&pTr->field_0x8 = (int)(positionControl->midTime * 1000.0);
+        *(float *)&pTr->field_0xc = inOutCurrPos->v[0];
+        *(float *)&pTr->field_0x10 = inOutCurrPos->v[1];
+        *(float *)&pTr->field_0x14 = inOutCurrPos->v[2];
+        fVar1 = vSpeed->v[0];
+        *(float *)&pTr->field_0x18 = fVar1;
+        *(float *)&pTr->field_0x1c = vSpeed->v[1];
+        *(float *)&pTr->field_0x20 = vSpeed->v[2];
         if (((((uint)fVar1 & 0x7f800000) == 0x7f800000) ||
-            ((*(uint *)&param_1->field_0x1c & 0x7f800000) == 0x7f800000)) ||
-           ((*(uint *)&param_1->field_0x20 & 0x7f800000) == 0x7f800000)) {
+            ((*(uint *)&pTr->field_0x1c & 0x7f800000) == 0x7f800000)) ||
+           ((*(uint *)&pTr->field_0x20 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x1dc,
                              ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( pTr->trDelta )[0] ) && !IS_NAN( ( pTr->trDelta )[1] ) && !IS_NAN( ( pTr->trDelta )[2] ) )"
                              ,"%s");
         }
-        *(undefined4 *)param_1 = 3;
+        *(undefined4 *)pTr = 3;
       }
     }
     else {
-      *(int *)&param_1->field_0x4 = level.time;
-      *(int *)&param_1->field_0x8 = (int)(param_4 * 1000.0);
-      *(float *)&param_1->field_0xc = param_6->v[0];
-      *(float *)&param_1->field_0x10 = param_6->v[1];
-      *(float *)&param_1->field_0x14 = param_6->v[2];
-      fVar6 = param_2->v[0];
-      *(float *)&param_1->field_0x18 = fVar6;
-      *(float *)&param_1->field_0x1c = param_2->v[1];
-      *(float *)&param_1->field_0x20 = param_2->v[2];
-      if (((((uint)fVar6 & 0x7f800000) == 0x7f800000) ||
-          ((*(uint *)&param_1->field_0x1c & 0x7f800000) == 0x7f800000)) ||
-         ((*(uint *)&param_1->field_0x20 & 0x7f800000) == 0x7f800000)) {
+      *(int *)&pTr->field_0x4 = level.time;
+      *(int *)&pTr->field_0x8 = (int)(fAccelTime * 1000.0);
+      *(float *)&pTr->field_0xc = inOutCurrPos->v[0];
+      *(float *)&pTr->field_0x10 = inOutCurrPos->v[1];
+      *(float *)&pTr->field_0x14 = inOutCurrPos->v[2];
+      fVar5 = vSpeed->v[0];
+      *(float *)&pTr->field_0x18 = fVar5;
+      *(float *)&pTr->field_0x1c = vSpeed->v[1];
+      *(float *)&pTr->field_0x20 = vSpeed->v[2];
+      if (((((uint)fVar5 & 0x7f800000) == 0x7f800000) ||
+          ((*(uint *)&pTr->field_0x1c & 0x7f800000) == 0x7f800000)) ||
+         ((*(uint *)&pTr->field_0x20 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x1cb,
                            ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( pTr->trDelta )[0] ) && !IS_NAN( ( pTr->trDelta )[1] ) && !IS_NAN( ( pTr->trDelta )[2] ) )"
                            ,"%s");
       }
-      *(undefined4 *)param_1 = 8;
-      fVar6 = 0.0;
-      fVar7 = 1000.0;
+      *(undefined4 *)pTr = 8;
+      fVar5 = 0.0;
+      fVar6 = 1000.0;
       BgTrajectory::LegacyEvaluateTrajectory
-                ((trajectory_t_secure *)param_1,level.time + *(int *)&param_1->field_0x8,
-                 &param_7->pos1);
+                ((trajectory_t_secure *)pTr,level.time + *(int *)&pTr->field_0x8,
+                 &positionControl->pos1);
     }
-    fVar1 = param_7->midTime;
-    fVar2 = fVar1 * param_2->v[0] + (param_7->pos1).v[0];
-    (param_7->pos2).v[0] = fVar2;
-    fVar3 = fVar1 * param_2->v[1] + (param_7->pos1).v[1];
-    (param_7->pos2).v[1] = fVar3;
-    fVar1 = fVar1 * param_2->v[2] + (param_7->pos1).v[2];
-    (param_7->pos2).v[2] = fVar1;
-    if (param_7->decelTime == fVar6) {
-      (param_7->pos3).v[0] = fVar2;
-      (param_7->pos3).v[1] = (param_7->pos2).v[1];
-      (param_7->pos3).v[2] = (param_7->pos2).v[2];
-      iVar5 = level.time;
+    fVar1 = positionControl->midTime;
+    fVar2 = fVar1 * vSpeed->v[0] + (positionControl->pos1).v[0];
+    (positionControl->pos2).v[0] = fVar2;
+    fVar3 = fVar1 * vSpeed->v[1] + (positionControl->pos1).v[1];
+    (positionControl->pos2).v[1] = fVar3;
+    fVar1 = fVar1 * vSpeed->v[2] + (positionControl->pos1).v[2];
+    (positionControl->pos2).v[2] = fVar1;
+    if (positionControl->decelTime == fVar5) {
+      (positionControl->pos3).v[0] = fVar2;
+      (positionControl->pos3).v[1] = (positionControl->pos2).v[1];
+      (positionControl->pos3).v[2] = (positionControl->pos2).v[2];
+      atTime = level.time;
     }
     else {
-      local_80.trDelta.v[1] = param_2->v[1];
+      local_80.trDelta.v[1] = vSpeed->v[1];
       local_80.trTime = level.time;
-      local_80.trDuration = (int)(param_7->decelTime * fVar7);
-      local_80.trDelta.v[0] = param_2->v[0];
+      local_80.trDuration = (int)(positionControl->decelTime * fVar6);
+      local_80.trDelta.v[0] = vSpeed->v[0];
       local_80.trType = TR_DECELERATE;
       local_80._1_3_ = 0;
-      local_80.trDelta.v[2] = param_2->v[2];
+      local_80.trDelta.v[2] = vSpeed->v[2];
       local_80.trBase.v[0] = fVar2;
       local_80.trBase.v[1] = fVar3;
       local_80.trBase.v[2] = fVar1;
@@ -966,11 +963,11 @@ G_ScrMover_SetupMoveSpeed
                            ,"%s");
       }
       BgTrajectory::LegacyEvaluateTrajectory
-                (&local_80,level.time + local_80.trDuration,&param_7->pos3);
-      iVar5 = level.time;
+                (&local_80,level.time + local_80.trDuration,&positionControl->pos3);
+      atTime = level.time;
     }
   }
-  BgTrajectory::LegacyEvaluateTrajectory((trajectory_t_secure *)param_1,iVar5,param_6);
+  BgTrajectory::LegacyEvaluateTrajectory((trajectory_t_secure *)pTr,atTime,inOutCurrPos);
   return;
 }
 
@@ -995,22 +992,23 @@ G_ScrMover_SetupMoveSpeed
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_ScrMover_Move(gentity_s *param_1,vec3_t *param_2,float param_3,float param_4,float param_5)
+G_ScrMover_Move(gentity_s *pEnt,vec3_t *vPos,float fTotalTime,float fAccelTime,float fDecelTime)
 
 {
-  mover_positions_t *pmVar1;
+  mover_positions_t *positionControl;
   undefined1 auStackY_88 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] & 0xfff7ffff;
-  local_48.v[0] = (param_1->r).currentOrigin.v[0];
-  local_48.v[1] = (param_1->r).currentOrigin.v[1];
-  local_48.v[2] = (param_1->r).currentOrigin.v[2];
-  pmVar1 = G_ScrMover_GetPositionController(param_1);
-  G_ScrMover_SetupMove(&(param_1->s).lerp.pos,param_2,param_3,param_4,param_5,&local_48,pmVar1);
-  SV_LinkEntity(param_1);
+  (pEnt->flags).m_flags[0] = (pEnt->flags).m_flags[0] & 0xfff7ffff;
+  local_48.v[0] = (pEnt->r).currentOrigin.v[0];
+  local_48.v[1] = (pEnt->r).currentOrigin.v[1];
+  local_48.v[2] = (pEnt->r).currentOrigin.v[2];
+  positionControl = G_ScrMover_GetPositionController(pEnt);
+  G_ScrMover_SetupMove
+            (&(pEnt->s).lerp.pos,vPos,fTotalTime,fAccelTime,fDecelTime,&local_48,positionControl);
+  SV_LinkEntity(pEnt);
   return;
 }
 
@@ -1044,28 +1042,28 @@ G_ScrMover_Move(gentity_s *param_1,vec3_t *param_2,float param_3,float param_4,f
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMover_GravityMove(gentity_s *param_1,vec3_t *param_2,float param_3)
+void __cdecl G_ScrMover_GravityMove(gentity_s *mover,vec3_t *velocity,float totalTime)
 
 {
   float fVar1;
   bool bVar2;
   GTrajectory local_48;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (mover == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x217,
                        ASSERT_TYPE_ASSERT,"( mover )","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)velocity->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)velocity->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)velocity->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x218,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( velocity )[0] ) && !IS_NAN( ( velocity )[1] ) && !IS_NAN( ( velocity )[2] ) )"
                        ,"%s");
   }
-  if (*(int *)&(param_1->s).lerp.pos == 0x16) {
+  if (*(int *)&(mover->s).lerp.pos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1079,21 +1077,21 @@ void __cdecl G_ScrMover_GravityMove(gentity_s *param_1,vec3_t *param_2,float par
                        ASSERT_TYPE_ASSERT,"( !BgTrajectory::IsAnimatedTrajectory( trajectory ) )",
                        "%s");
   }
-  (param_1->s).lerp.pos.trTime = level.time;
-  Trajectory_SetTrBase(&(param_1->s).lerp.pos,&(param_1->r).currentOrigin);
-  fVar1 = param_2->v[0];
-  (param_1->s).lerp.pos.trDelta.v[0] = fVar1;
-  (param_1->s).lerp.pos.trDelta.v[1] = param_2->v[1];
-  (param_1->s).lerp.pos.trDelta.v[2] = param_2->v[2];
+  (mover->s).lerp.pos.trTime = level.time;
+  Trajectory_SetTrBase(&(mover->s).lerp.pos,&(mover->r).currentOrigin);
+  fVar1 = velocity->v[0];
+  (mover->s).lerp.pos.trDelta.v[0] = fVar1;
+  (mover->s).lerp.pos.trDelta.v[1] = velocity->v[1];
+  (mover->s).lerp.pos.trDelta.v[2] = velocity->v[2];
   if (((((uint)fVar1 & 0x7f800000) != 0x7f800000) &&
-      (((uint)(param_1->s).lerp.pos.trDelta.v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)(param_1->s).lerp.pos.trDelta.v[2] & 0x7f800000) != 0x7f800000)) {
-    (param_1->s).lerp.pos.trDuration = (int)(param_3 * 1000.0);
-    *(undefined4 *)&(param_1->s).lerp.pos = 6;
-    GTrajectory::GTrajectory(&local_48,param_1);
+      (((uint)(mover->s).lerp.pos.trDelta.v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)(mover->s).lerp.pos.trDelta.v[2] & 0x7f800000) != 0x7f800000)) {
+    (mover->s).lerp.pos.trDuration = (int)(totalTime * 1000.0);
+    *(undefined4 *)&(mover->s).lerp.pos = 6;
+    GTrajectory::GTrajectory(&local_48,mover);
     BgTrajectory::EvaluatePosTrajectory
-              ((BgTrajectory *)&local_48,level.time,&(param_1->r).currentOrigin);
-    SV_LinkEntity(param_1);
+              ((BgTrajectory *)&local_48,level.time,&(mover->r).currentOrigin);
+    SV_LinkEntity(mover);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1125,14 +1123,14 @@ void __cdecl G_ScrMover_GravityMove(gentity_s *param_1,vec3_t *param_2,float par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMover_SetSlideVelocity(scrContext_t *param_1,gentity_s *param_2,int param_3)
+void __cdecl G_ScrMover_SetSlideVelocity(scrContext_t *scrContext,gentity_s *ent,int offset)
 
 {
-  if (((param_2->flags).m_flags[0] >> 0x13 & 1) == 0) {
-    Scr_Error(COM_ERR_2328,param_1,
+  if (((ent->flags).m_flags[0] >> 0x13 & 1) == 0) {
+    Scr_Error(COM_ERR_2328,scrContext,
               "Cannot set slide velocity on an entity which is not doing MoveSlide()");
   }
-  Scr_GetVector(param_1,0,(vec3_t *)((longlong)&(param_2->c).missile.surfaceNormal + 8));
+  Scr_GetVector(scrContext,0,(vec3_t *)((longlong)&(ent->c).missile.surfaceNormal + 8));
   return;
 }
 
@@ -1158,14 +1156,14 @@ void __cdecl G_ScrMover_SetSlideVelocity(scrContext_t *param_1,gentity_s *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_ScrMover_GetSlideVelocity(scrContext_t *param_1,gentity_s *param_2,int param_3)
+void __cdecl G_ScrMover_GetSlideVelocity(scrContext_t *scrContext,gentity_s *ent,int offset)
 
 {
-  if (((param_2->flags).m_flags[0] >> 0x13 & 1) == 0) {
-    Scr_AddVector(param_1,vec3_origin.v);
+  if (((ent->flags).m_flags[0] >> 0x13 & 1) == 0) {
+    Scr_AddVector(scrContext,vec3_origin.v);
     return;
   }
-  Scr_AddVector(param_1,(float *)((longlong)&param_2->c + 0x18));
+  Scr_AddVector(scrContext,(float *)((longlong)&ent->c + 0x18));
   return;
 }
 
@@ -1190,7 +1188,7 @@ void __cdecl G_ScrMover_GetSlideVelocity(scrContext_t *param_1,gentity_s *param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_ScrMover_Rotate(gentity_s *param_1,vec3_t *param_2,float param_3,float param_4,float param_5)
+G_ScrMover_Rotate(gentity_s *pEnt,vec3_t *vRot,float fTotalTime,float fAccelTime,float fDecelTime)
 
 {
   uint uVar1;
@@ -1201,14 +1199,14 @@ G_ScrMover_Rotate(gentity_s *param_1,vec3_t *param_2,float param_3,float param_4
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  local_48.v[0] = (param_1->r).currentAngles.v[0];
-  local_48.v[1] = (param_1->r).currentAngles.v[1];
-  local_48.v[2] = (param_1->r).currentAngles.v[2];
+  local_48.v[0] = (pEnt->r).currentAngles.v[0];
+  local_48.v[1] = (pEnt->r).currentAngles.v[1];
+  local_48.v[2] = (pEnt->r).currentAngles.v[2];
   G_ScrMover_SetupMove
-            ((trajectory_t_secure *)&(param_1->s).lerp.apos,param_2,param_3,param_4,param_5,
-             &local_48,&(param_1->c).mover.angle);
+            ((trajectory_t_secure *)&(pEnt->s).lerp.apos,vRot,fTotalTime,fAccelTime,fDecelTime,
+             &local_48,&(pEnt->c).mover.angle);
   uVar1 = 0;
-  pfVar2 = (float *)&(param_1->s).lerp.apos.field_0xc;
+  pfVar2 = (float *)&(pEnt->s).lerp.apos.field_0xc;
   while( true ) {
     if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1223,7 +1221,7 @@ G_ScrMover_Rotate(gentity_s *param_1,vec3_t *param_2,float param_3,float param_4
     pfVar2 = pfVar2 + 1;
     uVar1 = uVar1 + 1;
     if (2 < (int)uVar1) {
-      SV_LinkEntity(param_1);
+      SV_LinkEntity(pEnt);
       return;
     }
   }
@@ -1256,22 +1254,22 @@ G_ScrMover_Rotate(gentity_s *param_1,vec3_t *param_2,float param_3,float param_4
 
 void __cdecl
 G_ScrMover_RotateLinked
-          (gentity_s *param_1,vec3_t *param_2,float param_3,float param_4,float param_5)
+          (gentity_s *pEnt,vec3_t *vRot,float fTotalTime,float fAccelTime,float fDecelTime)
 
 {
   bool bVar1;
-  TagInfoLinkedRotation *pTVar2;
+  TagInfoLinkedRotation *pTr;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1->tagInfo == (EntityTagInfo *)0x0) {
+  if (pEnt->tagInfo == (EntityTagInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x26e,
                        ASSERT_TYPE_ASSERT,"( pEnt->tagInfo )","%s");
   }
-  if ((param_1->s).eType != ET_SCRIPTMOVER) {
+  if ((pEnt->s).eType != ET_SCRIPTMOVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x26f,
                        ASSERT_TYPE_ASSERT,"( pEnt->s.eType == ET_SCRIPTMOVER )","%s");
@@ -1284,19 +1282,19 @@ G_ScrMover_RotateLinked
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_LINKED_ROTATION ) )"
                        ,"%s");
   }
-  pTVar2 = G_GetTagInfoLinkedRotation(param_1);
-  if (pTVar2->hasLinkedRotation == false) {
+  pTr = G_GetTagInfoLinkedRotation(pEnt);
+  if (pTr->hasLinkedRotation == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x273,
                        ASSERT_TYPE_ASSERT,"( linkedRotationData->hasLinkedRotation )","%s");
   }
-  local_58.v[0] = (param_1->r).currentAngles.v[0];
-  local_58.v[1] = (param_1->r).currentAngles.v[1];
-  local_58.v[2] = (param_1->r).currentAngles.v[2];
+  local_58.v[0] = (pEnt->r).currentAngles.v[0];
+  local_58.v[1] = (pEnt->r).currentAngles.v[1];
+  local_58.v[2] = (pEnt->r).currentAngles.v[2];
   G_ScrMover_SetupMove
-            ((trajectory_t_secure *)pTVar2,param_2,param_3,param_4,param_5,&local_58,
-             &(param_1->c).mover.angle);
-  SV_LinkEntity(param_1);
+            ((trajectory_t_secure *)pTr,vRot,fTotalTime,fAccelTime,fDecelTime,&local_58,
+             &(pEnt->c).mover.angle);
+  SV_LinkEntity(pEnt);
   return;
 }
 
@@ -1318,16 +1316,16 @@ G_ScrMover_RotateLinked
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_ScrMover_EnableScriptedAnim(gentity_s *param_1)
+void __cdecl G_ScrMover_EnableScriptedAnim(gentity_s *gent)
 
 {
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x80000000;
-  if (param_1->handler != '\b') {
+  (gent->flags).m_flags[0] = (gent->flags).m_flags[0] | 0x80000000;
+  if (gent->handler != '\b') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x288,
                        ASSERT_TYPE_ASSERT,"(gent->handler == ENT_HANDLER_SCRIPT_MOVER)","%s");
   }
-  param_1->handler = '\t';
+  gent->handler = '\t';
   return;
 }
 
@@ -1361,37 +1359,37 @@ void __cdecl G_ScrMover_EnableScriptedAnim(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMover_InitScriptMover(gentity_s *param_1)
+void __cdecl G_ScrMover_InitScriptMover(gentity_s *mSelf)
 
 {
   int local_res8 [2];
   
-  param_1->handler = '\b';
-  (param_1->hint).hintString = 0;
-  (param_1->hint).ownerHintString = 0;
-  (param_1->s).eType = ET_SCRIPTMOVER;
-  *(undefined8 *)((longlong)&(param_1->s).lerp.u + 0xc) = 0;
-  (param_1->s).lerp.u.anonymous.data[5] = 0;
-  (param_1->s).lerp.u.anonymous.data[2] = 0;
-  (param_1->s).staticState.turret.carrierEntNum = 0;
-  (param_1->r).svFlags = '\0';
-  (param_1->s).lerp.u.anonymous.data[0] = 0x7ff;
-  (param_1->s).lerp.u.anonymous.data[6] = 1000;
-  Trajectory_SetTrBase(&(param_1->s).lerp.pos,&(param_1->r).currentOrigin);
-  *(undefined4 *)&(param_1->s).lerp.pos = 0;
-  *(float *)&(param_1->s).lerp.apos.field_0xc = (param_1->r).currentAngles.v[0];
-  *(float *)&(param_1->s).lerp.apos.field_0x10 = (param_1->r).currentAngles.v[1];
-  *(float *)&(param_1->s).lerp.apos.field_0x14 = (param_1->r).currentAngles.v[2];
-  *(undefined4 *)&(param_1->s).lerp.apos = 0;
-  (param_1->s).un.scriptMoverType = 0;
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x200;
+  mSelf->handler = '\b';
+  (mSelf->hint).hintString = 0;
+  (mSelf->hint).ownerHintString = 0;
+  (mSelf->s).eType = ET_SCRIPTMOVER;
+  *(undefined8 *)((longlong)&(mSelf->s).lerp.u + 0xc) = 0;
+  (mSelf->s).lerp.u.anonymous.data[5] = 0;
+  (mSelf->s).lerp.u.anonymous.data[2] = 0;
+  (mSelf->s).staticState.turret.carrierEntNum = 0;
+  (mSelf->r).svFlags = '\0';
+  (mSelf->s).lerp.u.anonymous.data[0] = 0x7ff;
+  (mSelf->s).lerp.u.anonymous.data[6] = 1000;
+  Trajectory_SetTrBase(&(mSelf->s).lerp.pos,&(mSelf->r).currentOrigin);
+  *(undefined4 *)&(mSelf->s).lerp.pos = 0;
+  *(float *)&(mSelf->s).lerp.apos.field_0xc = (mSelf->r).currentAngles.v[0];
+  *(float *)&(mSelf->s).lerp.apos.field_0x10 = (mSelf->r).currentAngles.v[1];
+  *(float *)&(mSelf->s).lerp.apos.field_0x14 = (mSelf->r).currentAngles.v[2];
+  *(undefined4 *)&(mSelf->s).lerp.apos = 0;
+  (mSelf->s).un.scriptMoverType = 0;
+  (mSelf->flags).m_flags[0] = (mSelf->flags).m_flags[0] | 0x200;
   local_res8[0] = 0;
   if (level.spawnVar.spawnVarsValid != false) {
     G_SpawnInt(0x259,"0",local_res8);
-    (param_1->s).lerp.u.anonymous.data[7] = local_res8[0];
+    (mSelf->s).lerp.u.anonymous.data[7] = local_res8[0];
     return;
   }
-  (param_1->s).lerp.u.anonymous.data[7] = 0;
+  (mSelf->s).lerp.u.anonymous.data[7] = 0;
   return;
 }
 
@@ -1413,7 +1411,7 @@ void __cdecl G_ScrMover_InitScriptMover(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_ScrMover_SpawnBrushModel(gentity_s *param_1)
+void __cdecl G_ScrMover_SpawnBrushModel(gentity_s *self)
 
 {
   bool bVar1;
@@ -1421,12 +1419,12 @@ void __cdecl G_ScrMover_SpawnBrushModel(gentity_s *param_1)
   vec3_t *pvVar3;
   vec3_t local_20 [2];
   
-  bVar1 = SV_Game_SetBrushModel(param_1);
+  bVar1 = SV_Game_SetBrushModel(self);
   if (!bVar1) {
-    Trajectory_GetTrBase(&(param_1->s).lerp.pos,local_20);
+    Trajectory_GetTrBase(&(self->s).lerp.pos,local_20);
     Com_PrintError(1,"Killing script_brushmodel at (%f %f %f) because the brush model is invalid.\n"
                   );
-    G_FreeEntity(param_1);
+    G_FreeEntity(self);
     pvVar3 = local_20;
     for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
       *(undefined1 *)pvVar3 = 0;
@@ -1434,10 +1432,10 @@ void __cdecl G_ScrMover_SpawnBrushModel(gentity_s *param_1)
     }
     return;
   }
-  G_ScrMover_InitScriptMover(param_1);
-  SV_LinkEntity(param_1);
-  if ((param_1->spawnflags & 1) != 0) {
-    (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0xc0;
+  G_ScrMover_InitScriptMover(self);
+  SV_LinkEntity(self);
+  if ((self->spawnflags & 1) != 0) {
+    (self->flags).m_flags[0] = (self->flags).m_flags[0] | 0xc0;
   }
   return;
 }
@@ -1461,20 +1459,20 @@ void __cdecl G_ScrMover_SpawnBrushModel(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_ScrMover_SpawnScriptModel(gentity_s *param_1)
+void __cdecl G_ScrMover_SpawnScriptModel(gentity_s *mSelf)
 
 {
   uchar *puVar1;
   
-  G_ScrMover_InitScriptMover(param_1);
-  puVar1 = &(param_1->r).svFlags;
+  G_ScrMover_InitScriptMover(mSelf);
+  puVar1 = &(mSelf->r).svFlags;
   *puVar1 = *puVar1 | 4;
-  G_DObjUpdate(param_1,1);
-  if ((param_1->spawnflags & 8) != 0) {
+  G_DObjUpdate(mSelf,1);
+  if ((mSelf->spawnflags & 8) != 0) {
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::SetFlagInternal(&(param_1->s).lerp,GameModeFlagValues::ms_spValue,0x14);
+    ::SetFlagInternal(&(mSelf->s).lerp,GameModeFlagValues::ms_spValue,0x14);
   }
-  G_ScrMover_EnableScriptedAnim(param_1);
+  G_ScrMover_EnableScriptedAnim(mSelf);
   return;
 }
 
@@ -1516,78 +1514,78 @@ void __cdecl G_ScrMover_SpawnScriptModel(gentity_s *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_ScrMover_SpawnArms(gentity_s *param_1)
+void __cdecl G_ScrMover_SpawnArms(gentity_s *mSelf)
 
 {
   uchar *puVar1;
   bool bVar2;
   uint uVar3;
-  scrContext_t *psVar4;
-  char *pcVar5;
-  scr_entref_t sVar6;
-  gentity_s *pgVar7;
+  scrContext_t *scrContext;
+  char *pcVar4;
+  scr_entref_t entref;
+  gentity_s *entity;
   undefined1 auStackY_78 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (gentity_s *)0x0) {
+  if (mSelf == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x308,
                        ASSERT_TYPE_ASSERT,"( ( mSelf != nullptr ) )","%s\n\t( mSelf ) = %p");
   }
-  G_ScrMover_InitScriptMover(param_1);
+  G_ScrMover_InitScriptMover(mSelf);
   if (level.spawnVar.spawnVarsValid != false) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fe7030);
   }
-  psVar4 = ScriptContext_Server();
-  uVar3 = Scr_GetNumParam(psVar4);
+  scrContext = ScriptContext_Server();
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 5) {
-    G_FreeEntity(param_1);
-    pcVar5 = va(
+    G_FreeEntity(mSelf);
+    pcVar4 = va(
                "Spawn() with \'script_arms\' expects 5 arguments, given %d. Usage: Spawn( \"script_arms\", <origin>, <spawnflags>, <forceNoCollision>, <character entity> )\n"
                );
-    Scr_Error(COM_ERR_6224,psVar4,pcVar5);
+    Scr_Error(COM_ERR_6224,scrContext,pcVar4);
   }
-  sVar6 = Scr_GetEntityRef(psVar4,4);
-  pgVar7 = GetEntity(sVar6);
-  if (pgVar7 != (gentity_s *)0x0) {
-    uVar3 = sVar6.entnum;
+  entref = Scr_GetEntityRef(scrContext,4);
+  entity = GetEntity(entref);
+  if (entity != (gentity_s *)0x0) {
+    uVar3 = entref.entnum;
     if ((uVar3 == 0xffffffff) || (level.maxclients <= (int)uVar3)) {
-      G_FreeEntity(param_1);
-      pcVar5 = va(
+      G_FreeEntity(mSelf);
+      pcVar4 = va(
                  "Spawn() with \'script_arms\' called with invalid client id %d (level max is currently %d)\n"
                  );
-      Scr_Error(COM_ERR_6225,psVar4,pcVar5);
+      Scr_Error(COM_ERR_6225,scrContext,pcVar4);
     }
-    bVar2 = G_Utils_IsClientOrAgent(pgVar7);
+    bVar2 = G_Utils_IsClientOrAgent(entity);
     if (!bVar2) {
-      if (pgVar7->targetname != 0) {
-        SL_ConvertToString(pgVar7->targetname);
+      if (entity->targetname != 0) {
+        SL_ConvertToString(entity->targetname);
       }
-      SL_ConvertToString(pgVar7->classname);
-      pcVar5 = va(
+      SL_ConvertToString(entity->classname);
+      pcVar4 = va(
                  "SetOnWallAnimConditional(): Only valid on players or agents; called on entity %i at %.0f %.0f %.0f classname %s targetname %s\n"
                  );
-      Scr_Error(COM_ERR_6226,psVar4,pcVar5);
+      Scr_Error(COM_ERR_6226,scrContext,pcVar4);
     }
     bVar2 = SV_ClientMP_IsClientConnected(uVar3);
     if (!bVar2) {
-      G_FreeEntity(param_1);
-      pcVar5 = va(
+      G_FreeEntity(mSelf);
+      pcVar4 = va(
                  "Spawn() with \'script_arms\' given client %d, which is not currently connected!\n"
                  );
-      Scr_Error(COM_ERR_2603,psVar4,pcVar5);
+      Scr_Error(COM_ERR_2603,scrContext,pcVar4);
     }
-    (param_1->s).staticState.turret.carrierEntNum = uVar3;
-    (param_1->s).clientNum = uVar3;
-    Scr_GetVector(psVar4,1,&local_38);
-    G_SetOrigin(param_1,&local_38,true,true);
-    puVar1 = &(param_1->r).svFlags;
+    (mSelf->s).staticState.turret.carrierEntNum = uVar3;
+    (mSelf->s).clientNum = uVar3;
+    Scr_GetVector(scrContext,1,&local_38);
+    G_SetOrigin(mSelf,&local_38,true,true);
+    puVar1 = &(mSelf->r).svFlags;
     *puVar1 = *puVar1 | 4;
-    (param_1->s).un.scriptMoverType = 4;
-    G_DObjUpdate(param_1,1);
-    G_ScrMover_EnableScriptedAnim(param_1);
+    (mSelf->s).un.scriptMoverType = 4;
+    G_DObjUpdate(mSelf,1);
+    G_ScrMover_EnableScriptedAnim(mSelf);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1631,17 +1629,17 @@ void __cdecl G_ScrMover_SpawnArms(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMover_SpawnWeapon(gentity_s *param_1)
+void __cdecl G_ScrMover_SpawnWeapon(gentity_s *mSelf)
 
 {
   VariableType VVar1;
   int iVar2;
   uint uVar3;
-  scrContext_t *psVar4;
-  Weapon *pWVar5;
-  GWeaponMap *pGVar6;
-  char *pcVar7;
-  DObj *pDVar8;
+  scrContext_t *scrContext;
+  Weapon *pWVar4;
+  GWeaponMap *pGVar5;
+  char *error;
+  DObj *obj;
   undefined1 auStackY_e8 [32];
   uint local_a8;
   bool local_a4 [4];
@@ -1651,50 +1649,50 @@ void __cdecl G_ScrMover_SpawnWeapon(gentity_s *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (mSelf == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x357,
                        ASSERT_TYPE_ASSERT,"( mSelf )","%s");
   }
-  psVar4 = ScriptContext_Server();
-  G_ScrMover_InitScriptMover(param_1);
+  scrContext = ScriptContext_Server();
+  G_ScrMover_InitScriptMover(mSelf);
   if (level.spawnVar.spawnVarsValid == false) {
-    uVar3 = Scr_GetNumParam(psVar4);
+    uVar3 = Scr_GetNumParam(scrContext);
     if (uVar3 < 5) {
-      Scr_Error(COM_ERR_2329,psVar4,
+      Scr_Error(COM_ERR_2329,scrContext,
                 "USAGE: spawn( \"script_weapon\", <origin>, <spawnflags>, <forceNoCollision>, <weaponNameOrId> )"
                );
     }
-    VVar1 = Scr_GetType(psVar4,4);
+    VVar1 = Scr_GetType(scrContext,4);
     if (VVar1 != VAR_INTEGER) {
-      VVar1 = Scr_GetType(psVar4,4);
+      VVar1 = Scr_GetType(scrContext,4);
       if (VVar1 == VAR_UNDEFINED) {
-        Scr_Error(COM_ERR_2331,psVar4,
+        Scr_Error(COM_ERR_2331,scrContext,
                   "USAGE: spawn( \"script_weapon\", <origin>, <spawnflags>, <weaponNameOrId> )\nINVALID ARGUMENT: weaponNameOrId must be a string name of a weapon or an index specifying which client weapon to use\n"
                  );
       }
       else {
-        (param_1->s).un.scriptMoverType = 6;
-        GScr_Main_GetWeaponParam(psVar4,4,&local_58,local_a4);
-        pGVar6 = GWeaponMap::GetInstance();
-        BG_SetWeaponForEntity((BgWeaponMap *)pGVar6,&param_1->s,&local_58);
-        G_DObjUpdate(param_1,1);
-        pDVar8 = Com_GetServerDObjForEnt(param_1);
-        if (pDVar8 == (DObj *)0x0) {
+        (mSelf->s).un.scriptMoverType = 6;
+        GScr_Main_GetWeaponParam(scrContext,4,&local_58,local_a4);
+        pGVar5 = GWeaponMap::GetInstance();
+        BG_SetWeaponForEntity((BgWeaponMap *)pGVar5,&mSelf->s,&local_58);
+        G_DObjUpdate(mSelf,1);
+        obj = Com_GetServerDObjForEnt(mSelf);
+        if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x396,
                              ASSERT_TYPE_ASSERT,"(obj)","%s");
         }
-        BG_UpdateWeaponHidePartBitsForDObj(pDVar8,&local_58,false,0);
-        BG_UpdatedWeaponBones(&local_58,pDVar8,0);
+        BG_UpdateWeaponHidePartBitsForDObj(obj,&local_58,false,0);
+        BG_UpdatedWeaponBones(&local_58,obj,0);
       }
       goto LAB_14134e5d1;
     }
-    (param_1->s).un.scriptMoverType = 5;
-    local_a8 = Scr_GetInt(psVar4,4);
+    (mSelf->s).un.scriptMoverType = 5;
+    local_a8 = Scr_GetInt(scrContext,4);
     if (0x31 < local_a8) {
-      pcVar7 = va("Invalid index specified for client weapon - valid range is [0,%d) value is %d");
-      Scr_Error(COM_ERR_2330,psVar4,pcVar7);
+      error = va("Invalid index specified for client weapon - valid range is [0,%d) value is %d");
+      Scr_Error(COM_ERR_2330,scrContext,error);
     }
   }
   else {
@@ -1705,41 +1703,41 @@ void __cdecl G_ScrMover_SpawnWeapon(gentity_s *param_1)
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fe72b8);
       }
       else {
-        (param_1->s).un.scriptMoverType = 6;
-        pWVar5 = G_Weapon_GetWeaponForName(&local_98,local_a0);
-        local_58.weaponIdx = pWVar5->weaponIdx;
-        local_58.stickerIndices[0] = pWVar5->stickerIndices[0];
-        local_58.stickerIndices[1] = pWVar5->stickerIndices[1];
-        local_58.stickerIndices[2] = pWVar5->stickerIndices[2];
-        local_58._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
-        local_58.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
-        local_58._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
+        (mSelf->s).un.scriptMoverType = 6;
+        pWVar4 = G_Weapon_GetWeaponForName(&local_98,local_a0);
+        local_58.weaponIdx = pWVar4->weaponIdx;
+        local_58.stickerIndices[0] = pWVar4->stickerIndices[0];
+        local_58.stickerIndices[1] = pWVar4->stickerIndices[1];
+        local_58.stickerIndices[2] = pWVar4->stickerIndices[2];
+        local_58._8_8_ = *(undefined8 *)(pWVar4->stickerIndices + 3);
+        local_58.weaponAttachments._2_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 2);
+        local_58._24_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 10);
         local_58.attachmentVariationIndices._5_8_ =
-             *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
+             *(undefined8 *)(pWVar4->attachmentVariationIndices + 5);
         local_58.attachmentVariationIndices._13_8_ =
-             *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
+             *(undefined8 *)(pWVar4->attachmentVariationIndices + 0xd);
         local_58.attachmentVariationIndices._21_8_ =
-             *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
-        local_58.weaponCamo = pWVar5->weaponCamo;
-        local_58.weaponLootId = pWVar5->weaponLootId;
-        local_58.scopeVariation = pWVar5->scopeVariation;
-        local_58.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
-        pGVar6 = GWeaponMap::GetInstance();
-        BG_SetWeaponForEntity((BgWeaponMap *)pGVar6,&param_1->s,&local_58);
-        G_DObjUpdate(param_1,1);
+             *(undefined8 *)(pWVar4->attachmentVariationIndices + 0x15);
+        local_58.weaponCamo = pWVar4->weaponCamo;
+        local_58.weaponLootId = pWVar4->weaponLootId;
+        local_58.scopeVariation = pWVar4->scopeVariation;
+        local_58.visualAttachmentHighAddr = pWVar4->visualAttachmentHighAddr;
+        pGVar5 = GWeaponMap::GetInstance();
+        BG_SetWeaponForEntity((BgWeaponMap *)pGVar5,&mSelf->s,&local_58);
+        G_DObjUpdate(mSelf,1);
       }
       goto LAB_14134e5d1;
     }
-    (param_1->s).un.scriptMoverType = 5;
+    (mSelf->s).un.scriptMoverType = 5;
     if (0x31 < local_a8) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fe7230);
-      (param_1->s).staticState.turret.carrierEntNum = local_a8;
+      (mSelf->s).staticState.turret.carrierEntNum = local_a8;
       goto LAB_14134e5d1;
     }
   }
-  (param_1->s).staticState.turret.carrierEntNum = local_a8;
+  (mSelf->s).staticState.turret.carrierEntNum = local_a8;
 LAB_14134e5d1:
-  SV_LinkEntity(param_1);
+  SV_LinkEntity(mSelf);
   return;
 }
 
@@ -1761,14 +1759,14 @@ LAB_14134e5d1:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_ScrMover_SpawnOrigin(gentity_s *param_1)
+void __cdecl G_ScrMover_SpawnOrigin(gentity_s *mSelf)
 
 {
   uchar *puVar1;
   
-  G_ScrMover_InitScriptMover(param_1);
-  SV_LinkEntity(param_1);
-  puVar1 = &(param_1->r).svFlags;
+  G_ScrMover_InitScriptMover(mSelf);
+  SV_LinkEntity(mSelf);
+  puVar1 = &(mSelf->r).svFlags;
   *puVar1 = *puVar1 | 1;
   return;
 }
@@ -1784,53 +1782,54 @@ void __cdecl G_ScrMover_SpawnOrigin(gentity_s *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_ScrMover_GetCommandTimes(scrContext_t *param_1,float *param_2,float *param_3,float *param_4)
+G_ScrMover_GetCommandTimes
+          (scrContext_t *scrContext,float *pfTotalTime,float *pfAccelTime,float *pfDecelTime)
 
 {
   uint uVar1;
   float fVar2;
   float fVar3;
   
-  fVar2 = Scr_GetFloat(param_1,1);
+  fVar2 = Scr_GetFloat(scrContext,1);
   fVar3 = 0.0;
-  *param_2 = fVar2;
+  *pfTotalTime = fVar2;
   if (fVar2 <= 0.0) {
-    Scr_ParamError(COM_ERR_2332,param_1,1,"total time must be positive");
-    fVar2 = *param_2;
+    Scr_ParamError(COM_ERR_2332,scrContext,1,"total time must be positive");
+    fVar2 = *pfTotalTime;
   }
   if (fVar2 < 0.001) {
-    *param_2 = 0.001;
+    *pfTotalTime = 0.001;
   }
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if ((int)uVar1 < 3) {
-    *param_3 = 0.0;
+    *pfAccelTime = 0.0;
   }
   else {
-    fVar2 = Scr_GetFloat(param_1,2);
-    *param_3 = fVar2;
+    fVar2 = Scr_GetFloat(scrContext,2);
+    *pfAccelTime = fVar2;
     if (fVar2 < fVar3) {
-      Scr_ParamError(COM_ERR_2333,param_1,2,"accel time must be nonnegative");
+      Scr_ParamError(COM_ERR_2333,scrContext,2,"accel time must be nonnegative");
     }
     if (3 < (int)uVar1) {
-      fVar2 = Scr_GetFloat(param_1,3);
-      *param_4 = fVar2;
+      fVar2 = Scr_GetFloat(scrContext,3);
+      *pfDecelTime = fVar2;
       if (fVar2 < fVar3) {
-        Scr_ParamError(COM_ERR_2334,param_1,3,"decel time must be nonnegative");
-        fVar2 = *param_4;
+        Scr_ParamError(COM_ERR_2334,scrContext,3,"decel time must be nonnegative");
+        fVar2 = *pfDecelTime;
       }
       goto LAB_14134b44e;
     }
   }
   fVar2 = 0.0;
-  *param_4 = 0.0;
+  *pfDecelTime = 0.0;
 LAB_14134b44e:
-  if (*param_2 < fVar2 + *param_3) {
-    fVar3 = *param_2 * 1.0000005;
-    if (fVar2 + *param_3 <= fVar3) {
-      *param_2 = fVar3;
+  if (*pfTotalTime < fVar2 + *pfAccelTime) {
+    fVar3 = *pfTotalTime * 1.0000005;
+    if (fVar2 + *pfAccelTime <= fVar3) {
+      *pfTotalTime = fVar3;
     }
     else {
-      Scr_Error(COM_ERR_2335,param_1,"accel time plus decel time is greater than total time");
+      Scr_Error(COM_ERR_2335,scrContext,"accel time plus decel time is greater than total time");
     }
   }
   return;
@@ -1864,13 +1863,13 @@ LAB_14134b44e:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_MoveTo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_MoveTo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   bool bVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *error;
+  gentity_s *pEnt;
   undefined1 auStackY_78 [32];
   float local_48;
   float local_44;
@@ -1879,29 +1878,29 @@ void __cdecl G_ScrMoverCmd_MoveTo(scrContext_t *param_1,scr_entref_t param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x3ff,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar4->classname;
+    pEnt = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pEnt->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    pEnt = (gentity_s *)0x0;
   }
-  if (*(int *)&(pgVar4->s).lerp.pos == 0x16) {
+  if (*(int *)&(pEnt->s).lerp.pos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1910,14 +1909,14 @@ void __cdecl G_ScrMoverCmd_MoveTo(scrContext_t *param_1,scr_entref_t param_2)
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2336,param_1,
+    Scr_Error(COM_ERR_2336,scrContext,
               "Cannot set an entity\'s position while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
   else {
-    Scr_GetVector(param_1,0,&local_38);
-    G_ScrMover_GetCommandTimes(param_1,local_40,&local_44,&local_48);
-    G_ScrMover_Move(pgVar4,&local_38,local_40[0],local_44,local_48);
+    Scr_GetVector(scrContext,0,&local_38);
+    G_ScrMover_GetCommandTimes(scrContext,local_40,&local_44,&local_48);
+    G_ScrMover_Move(pEnt,&local_38,local_40[0],local_44,local_48);
   }
   return;
 }
@@ -1951,63 +1950,64 @@ void __cdecl G_ScrMoverCmd_MoveTo(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_PhysicsWarpTo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_PhysicsWarpTo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
-  uint uVar2;
-  uint uVar3;
-  char *pcVar4;
-  G_PhysicsObject *pGVar5;
-  gentity_s *pgVar6;
+  uint instanceId;
+  uint instanceId_00;
+  char *error;
+  G_PhysicsObject *pGVar2;
+  gentity_s *ent;
   undefined1 auStackY_68 [32];
   vec4_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x41f,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar6->classname;
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = ent->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar4 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar4);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    ent = (gentity_s *)0x0;
   }
-  pGVar5 = G_PhysicsObject_Get(pgVar6);
-  if (pGVar5 == (G_PhysicsObject *)0x0) {
+  pGVar2 = G_PhysicsObject_Get(ent);
+  if (pGVar2 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x423,
                        ASSERT_TYPE_ASSERT,"(physicsObject)","%s");
   }
-  uVar2 = *(uint *)((longlong)&pGVar5->_padding_ + 4);
-  uVar3 = (uint)pGVar5->_padding_;
-  if (uVar2 == 0xffffffff) {
-    Scr_Error(COM_ERR_2337,param_1,"PhysicsWarpTo operating on gentity with no physics instance.\n")
-    ;
+  instanceId = *(uint *)((longlong)&pGVar2->_padding_ + 4);
+  instanceId_00 = (uint)pGVar2->_padding_;
+  if (instanceId == 0xffffffff) {
+    Scr_Error(COM_ERR_2337,scrContext,
+              "PhysicsWarpTo operating on gentity with no physics instance.\n");
   }
-  else if (uVar3 == 0xffffffff) {
-    Scr_Error(COM_ERR_2338,param_1,
+  else if (instanceId_00 == 0xffffffff) {
+    Scr_Error(COM_ERR_2338,scrContext,
               "PhysicsWarpTo operating on gentity with no detail physics instance.\n");
   }
   else {
-    AnglesToQuat(&(pgVar6->r).currentAngles,&local_38);
-    Physics_WarpInstanceTo(PHYSICS_WORLD_ID_FIRST,uVar2,&(pgVar6->r).currentOrigin,&local_38,true);
+    AnglesToQuat(&(ent->r).currentAngles,&local_38);
+    Physics_WarpInstanceTo(PHYSICS_WORLD_ID_FIRST,instanceId,&(ent->r).currentOrigin,&local_38,true)
+    ;
     Physics_WarpInstanceTo
-              (PHYSICS_WORLD_ID_SERVER_DETAIL,uVar3,&(pgVar6->r).currentOrigin,&local_38,true);
+              (PHYSICS_WORLD_ID_SERVER_DETAIL,instanceId_00,&(ent->r).currentOrigin,&local_38,true);
   }
   return;
 }
@@ -2040,27 +2040,27 @@ void __cdecl G_ScrMoverCmd_PhysicsWarpTo(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_GravityMove(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_GravityMove(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   bool bVar2;
   char *pcVar3;
-  gentity_s *pgVar4;
-  float fVar5;
+  gentity_s *mover;
+  float totalTime;
   undefined1 auStackY_68 [32];
   vec3_t local_30;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x44f,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar4->classname;
+    mover = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = mover->classname;
     if (((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
          (sVar1 != scr_const.script_origin)) &&
         ((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)))) &&
@@ -2068,21 +2068,21 @@ void __cdecl G_ScrMoverCmd_GravityMove(scrContext_t *param_1,scr_entref_t param_
       pcVar3 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    mover = (gentity_s *)0x0;
   }
-  Scr_GetVector(param_1,0,&local_30);
+  Scr_GetVector(scrContext,0,&local_30);
   if (((((uint)local_30.v[0] & 0x7f800000) == 0x7f800000) ||
       (((uint)local_30.v[1] & 0x7f800000) == 0x7f800000)) ||
      (((uint)local_30.v[2] & 0x7f800000) == 0x7f800000)) {
     pcVar3 = va("invalid velocity parameter in movegravity command: %f %f %f");
-    Scr_Error(COM_ERR_2339,param_1,pcVar3);
+    Scr_Error(COM_ERR_2339,scrContext,pcVar3);
   }
-  if (*(int *)&(pgVar4->s).lerp.pos == 0x16) {
+  if (*(int *)&(mover->s).lerp.pos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2091,13 +2091,13 @@ void __cdecl G_ScrMoverCmd_GravityMove(scrContext_t *param_1,scr_entref_t param_
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2340,param_1,
+    Scr_Error(COM_ERR_2340,scrContext,
               "Cannot set an entity\'s position while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
   else {
-    fVar5 = Scr_GetFloat(param_1,1);
-    G_ScrMover_GravityMove(pgVar4,&local_30,fVar5);
+    totalTime = Scr_GetFloat(scrContext,1);
+    G_ScrMover_GravityMove(mover,&local_30,totalTime);
   }
   return;
 }
@@ -2130,7 +2130,7 @@ void __cdecl G_ScrMoverCmd_GravityMove(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_MoveSlide(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_MoveSlide(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
@@ -2144,13 +2144,13 @@ void __cdecl G_ScrMoverCmd_MoveSlide(scrContext_t *param_1,scr_entref_t param_2)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x473,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
+    pgVar4 = g_entities + ((ulonglong)entref & 0xffffffff);
     sVar1 = pgVar4->classname;
     if (((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
          (sVar1 != scr_const.script_origin)) &&
@@ -2159,21 +2159,21 @@ void __cdecl G_ScrMoverCmd_MoveSlide(scrContext_t *param_1,scr_entref_t param_2)
       pcVar3 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar3);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
     pgVar4 = (gentity_s *)0x0;
   }
-  Scr_GetVector(param_1,0,&local_40);
-  fVar5 = Scr_GetFloat(param_1,1);
-  Scr_GetVector(param_1,2,&local_50);
+  Scr_GetVector(scrContext,0,&local_40);
+  fVar5 = Scr_GetFloat(scrContext,1);
+  Scr_GetVector(scrContext,2,&local_50);
   if (((((uint)local_50.v[0] & 0x7f800000) == 0x7f800000) ||
       (((uint)local_50.v[1] & 0x7f800000) == 0x7f800000)) ||
      (((uint)local_50.v[2] & 0x7f800000) == 0x7f800000)) {
     pcVar3 = va("invalid velocity parameter in moveslide command: %f %f %f");
-    Scr_Error(COM_ERR_2341,param_1,pcVar3);
+    Scr_Error(COM_ERR_2341,scrContext,pcVar3);
   }
   if (*(int *)&(pgVar4->s).lerp.pos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
@@ -2184,7 +2184,7 @@ void __cdecl G_ScrMoverCmd_MoveSlide(scrContext_t *param_1,scr_entref_t param_2)
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2342,param_1,
+    Scr_Error(COM_ERR_2342,scrContext,
               "Cannot set an entity\'s position while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
@@ -2230,37 +2230,37 @@ void __cdecl G_ScrMoverCmd_MoveSlide(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_StopMoveSlide(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_StopMoveSlide(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   bool bVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *error;
+  gentity_s *pgVar3;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x492,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar4->classname;
+    pgVar3 = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pgVar3->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    pgVar3 = (gentity_s *)0x0;
   }
-  if (*(int *)&(pgVar4->s).lerp.pos == 0x16) {
+  if (*(int *)&(pgVar3->s).lerp.pos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2269,13 +2269,13 @@ void __cdecl G_ScrMoverCmd_StopMoveSlide(scrContext_t *param_1,scr_entref_t para
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2343,param_1,
+    Scr_Error(COM_ERR_2343,scrContext,
               "Cannot set an entity\'s position while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
   else {
-    (pgVar4->flags).m_flags[0] = (pgVar4->flags).m_flags[0] & 0xfff7ffff;
-    *(undefined4 *)&(pgVar4->s).lerp.pos = 0;
+    (pgVar3->flags).m_flags[0] = (pgVar3->flags).m_flags[0] & 0xfff7ffff;
+    *(undefined4 *)&(pgVar3->s).lerp.pos = 0;
   }
   return;
 }
@@ -2308,14 +2308,14 @@ void __cdecl G_ScrMoverCmd_StopMoveSlide(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMover_MoveAxis(scrContext_t *param_1,scr_entref_t param_2,int param_3)
+void __cdecl G_ScrMover_MoveAxis(scrContext_t *scrContext,scr_entref_t entref,int iAxis)
 
 {
   scr_string_t sVar1;
   bool bVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
-  float fVar5;
+  char *error;
+  gentity_s *pEnt;
+  float fVar3;
   undefined1 auStackY_a8 [32];
   float local_68;
   float local_64;
@@ -2324,29 +2324,29 @@ void __cdecl G_ScrMover_MoveAxis(scrContext_t *param_1,scr_entref_t param_2,int 
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x4a6,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar4->classname;
+    pEnt = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pEnt->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    pEnt = (gentity_s *)0x0;
   }
-  if (*(int *)&(pgVar4->s).lerp.pos == 0x16) {
+  if (*(int *)&(pEnt->s).lerp.pos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2355,26 +2355,26 @@ void __cdecl G_ScrMover_MoveAxis(scrContext_t *param_1,scr_entref_t param_2,int 
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2344,param_1,
+    Scr_Error(COM_ERR_2344,scrContext,
               "Cannot set an entity\'s position while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
   else {
-    fVar5 = Scr_GetFloat(param_1,0);
-    G_ScrMover_GetCommandTimes(param_1,local_60,&local_64,&local_68);
-    local_58.v[0] = (pgVar4->r).currentOrigin.v[0];
-    local_58.v[2] = (pgVar4->r).currentOrigin.v[2];
-    local_58.v[1] = (pgVar4->r).currentOrigin.v[1];
-    if (2 < (uint)param_3) {
+    fVar3 = Scr_GetFloat(scrContext,0);
+    G_ScrMover_GetCommandTimes(scrContext,local_60,&local_64,&local_68);
+    local_58.v[0] = (pEnt->r).currentOrigin.v[0];
+    local_58.v[2] = (pEnt->r).currentOrigin.v[2];
+    local_58.v[1] = (pEnt->r).currentOrigin.v[1];
+    if (2 < (uint)iAxis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)((longlong)&local_58 + (longlong)param_3 * 4) =
-         fVar5 + *(float *)((longlong)&local_58 + (longlong)param_3 * 4);
-    G_ScrMover_Move(pgVar4,&local_58,local_60[0],local_64,local_68);
+    *(float *)((longlong)&local_58 + (longlong)iAxis * 4) =
+         fVar3 + *(float *)((longlong)&local_58 + (longlong)iAxis * 4);
+    G_ScrMover_Move(pEnt,&local_58,local_60[0],local_64,local_68);
   }
   return;
 }
@@ -2390,10 +2390,10 @@ void __cdecl G_ScrMover_MoveAxis(scrContext_t *param_1,scr_entref_t param_2,int 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_MoveX(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_MoveX(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_ScrMover_MoveAxis(param_1,param_2,0);
+  G_ScrMover_MoveAxis(scrContext,entref,0);
   return;
 }
 
@@ -2408,10 +2408,10 @@ void __cdecl G_ScrMoverCmd_MoveX(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_MoveY(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_MoveY(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_ScrMover_MoveAxis(param_1,param_2,1);
+  G_ScrMover_MoveAxis(scrContext,entref,1);
   return;
 }
 
@@ -2426,10 +2426,10 @@ void __cdecl G_ScrMoverCmd_MoveY(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_MoveZ(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_MoveZ(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_ScrMover_MoveAxis(param_1,param_2,2);
+  G_ScrMover_MoveAxis(scrContext,entref,2);
   return;
 }
 
@@ -2457,7 +2457,9 @@ void __cdecl G_ScrMoverCmd_MoveZ(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_RotateToInternal(scrContext_t *param_1,gentity_s *param_2,int param_3)
+void __cdecl
+G_ScrMoverCmd_RotateToInternal
+          (scrContext_t *scrContext,gentity_s *mSelf,int calculateLinkedRotation)
 
 {
   float fVar1;
@@ -2505,9 +2507,9 @@ void __cdecl G_ScrMoverCmd_RotateToInternal(scrContext_t *param_1,gentity_s *par
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_148;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_ScrMoverCmd_RotateToInternal");
-  Scr_GetVector(param_1,0,&local_d8);
-  G_ScrMover_GetCommandTimes(param_1,local_100,&local_104,&local_108);
-  if (*(int *)&(param_2->s).lerp.apos == 0x16) {
+  Scr_GetVector(scrContext,0,&local_d8);
+  G_ScrMover_GetCommandTimes(scrContext,local_100,&local_104,&local_108);
+  if (*(int *)&(mSelf->s).lerp.apos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2533,8 +2535,8 @@ void __cdecl G_ScrMoverCmd_RotateToInternal(scrContext_t *param_1,gentity_s *par
   uStack_70 = unaff_XMM10_Qb;
   local_88 = unaff_XMM11_Qa;
   uStack_80 = unaff_XMM11_Qb;
-  if (param_3 == 0) {
-    pvVar5 = &(param_2->r).currentAngles;
+  if (calculateLinkedRotation == 0) {
+    pvVar5 = &(mSelf->r).currentAngles;
     uVar4 = 0;
     lVar7 = (longlong)&local_d8 - (longlong)pvVar5;
     lVar6 = (longlong)&local_e8 - (longlong)pvVar5;
@@ -2575,15 +2577,15 @@ void __cdecl G_ScrMoverCmd_RotateToInternal(scrContext_t *param_1,gentity_s *par
       pvVar5 = (vec3_t *)((longlong)pvVar5 + 4);
       uVar4 = uVar4 + 1;
     } while ((int)uVar4 < 3);
-    G_ScrMover_Rotate(param_2,&local_e8,local_100[0],local_104,local_108);
+    G_ScrMover_Rotate(mSelf,&local_e8,local_100[0],local_104,local_108);
   }
   else {
-    if (param_2->tagInfo == (EntityTagInfo *)0x0) {
+    if (mSelf->tagInfo == (EntityTagInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x509,
                          ASSERT_TYPE_ASSERT,"( mSelf->tagInfo )","%s");
     }
-    if ((param_2->s).eType != ET_SCRIPTMOVER) {
+    if ((mSelf->s).eType != ET_SCRIPTMOVER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x50a,
                          ASSERT_TYPE_ASSERT,"( mSelf->s.eType == ET_SCRIPTMOVER )","%s");
@@ -2596,16 +2598,16 @@ void __cdecl G_ScrMoverCmd_RotateToInternal(scrContext_t *param_1,gentity_s *par
                          "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_LINKED_ROTATION ) )"
                          ,"%s");
     }
-    pTVar3 = G_GetTagInfoLinkedRotation(param_2);
+    pTVar3 = G_GetTagInfoLinkedRotation(mSelf);
     if (pTVar3->hasLinkedRotation == false) {
-      G_CalcFixedLinkTargetAxis(param_2,&local_c8);
-      AxisToAngles((tmat33_t<vec3_t> *)&local_c8,&(param_2->r).currentAngles);
+      G_CalcFixedLinkTargetAxis(mSelf,&local_c8);
+      AxisToAngles((tmat33_t<vec3_t> *)&local_c8,&(mSelf->r).currentAngles);
     }
-    pvVar5 = &(param_2->r).currentAngles;
+    pvVar5 = &(mSelf->r).currentAngles;
     local_f8.v[0] = pvVar5->v[0];
-    local_f8.v[1] = (param_2->r).currentAngles.v[1];
-    local_f8.v[2] = (param_2->r).currentAngles.v[2];
-    G_CalcTagConvertWorldToLocalAngles(param_2,pvVar5,pvVar5);
+    local_f8.v[1] = (mSelf->r).currentAngles.v[1];
+    local_f8.v[2] = (mSelf->r).currentAngles.v[2];
+    G_CalcTagConvertWorldToLocalAngles(mSelf,pvVar5,pvVar5);
     pTVar3->hasLinkedRotation = true;
     lVar7 = (longlong)&local_d8 - (longlong)pvVar5;
     lVar6 = (longlong)&local_e8 - (longlong)pvVar5;
@@ -2647,9 +2649,9 @@ void __cdecl G_ScrMoverCmd_RotateToInternal(scrContext_t *param_1,gentity_s *par
       pvVar5 = (vec3_t *)(pvVar5->v + 1);
       uVar4 = uVar4 + 1;
     } while ((int)uVar4 < 3);
-    G_ScrMover_RotateLinked(param_2,&local_e8,local_100[0],local_104,local_108);
-    G_SetAngle(param_2,&local_f8,true,true);
-    *(undefined4 *)&(param_2->s).lerp.apos = 1;
+    G_ScrMover_RotateLinked(mSelf,&local_e8,local_100[0],local_104,local_108);
+    G_SetAngle(mSelf,&local_f8,true,true);
+    *(undefined4 *)&(mSelf->s).lerp.apos = 1;
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -2679,36 +2681,36 @@ void __cdecl G_ScrMoverCmd_RotateToInternal(scrContext_t *param_1,gentity_s *par
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 int __cdecl
-G_ScrMoverCmd_LinkedRotationSupported(scrContext_t *param_1,gentity_s *param_2,char *param_3)
+G_ScrMoverCmd_LinkedRotationSupported(scrContext_t *scrContext,gentity_s *mSelf,char *funcName)
 
 {
   bool bVar1;
   int iVar2;
   char *pcVar3;
   
-  if (param_2 == (gentity_s *)0x0) {
+  if (mSelf == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x535,
                        ASSERT_TYPE_ASSERT,"( mSelf )","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (funcName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x536,
                        ASSERT_TYPE_ASSERT,"( funcName )","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(ENTITY_LINKED_ROTATION);
   if (bVar1) {
-    if (param_2->tagInfo == (EntityTagInfo *)0x0) {
+    if (mSelf->tagInfo == (EntityTagInfo *)0x0) {
       pcVar3 = va("%s: only use this function on linked entities.");
-      Scr_Error(COM_ERR_2346,param_1,pcVar3);
+      Scr_Error(COM_ERR_2346,scrContext,pcVar3);
       iVar2 = 0;
     }
-    else if ((param_2->classname == scr_const.script_model) ||
-            (param_2->classname == scr_const.script_origin)) {
-      if (param_2->tagInfo->animScriptedDataInUse == false) {
-        bVar1 = BgTrajectory::IsAnimatedTrajectory((trajectory_t_secure *)&(param_2->s).lerp.apos);
+    else if ((mSelf->classname == scr_const.script_model) ||
+            (mSelf->classname == scr_const.script_origin)) {
+      if (mSelf->tagInfo->animScriptedDataInUse == false) {
+        bVar1 = BgTrajectory::IsAnimatedTrajectory((trajectory_t_secure *)&(mSelf->s).lerp.apos);
         if (bVar1) {
-          Scr_Error(COM_ERR_2349,param_1,
+          Scr_Error(COM_ERR_2349,scrContext,
                     "Cannot set an entity\'s angles while it is playing a delta animation. Call scriptmodelclearanim first.\n"
                    );
           iVar2 = 0;
@@ -2719,19 +2721,19 @@ G_ScrMoverCmd_LinkedRotationSupported(scrContext_t *param_1,gentity_s *param_2,c
       }
       else {
         pcVar3 = va("%s: not supporting animscripted entities at the moment.");
-        Scr_Error(COM_ERR_2348,param_1,pcVar3);
+        Scr_Error(COM_ERR_2348,scrContext,pcVar3);
         iVar2 = 0;
       }
     }
     else {
       pcVar3 = va("%s: only supporting script models & script origins at the moment.");
-      Scr_Error(COM_ERR_2347,param_1,pcVar3);
+      Scr_Error(COM_ERR_2347,scrContext,pcVar3);
       iVar2 = 0;
     }
   }
   else {
     pcVar3 = va("%s is not supported in this game mode");
-    Scr_Error(COM_ERR_2345,param_1,pcVar3);
+    Scr_Error(COM_ERR_2345,scrContext,pcVar3);
     iVar2 = 0;
   }
   return iVar2;
@@ -2763,37 +2765,37 @@ G_ScrMoverCmd_LinkedRotationSupported(scrContext_t *param_1,gentity_s *param_2,c
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_RotateTo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_RotateTo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   bool bVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *error;
+  gentity_s *mSelf;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x56a,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar4->classname;
+    mSelf = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = mSelf->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    mSelf = (gentity_s *)0x0;
   }
-  if (*(int *)&(pgVar4->s).lerp.apos == 0x16) {
+  if (*(int *)&(mSelf->s).lerp.apos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2802,12 +2804,12 @@ void __cdecl G_ScrMoverCmd_RotateTo(scrContext_t *param_1,scr_entref_t param_2)
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2350,param_1,
+    Scr_Error(COM_ERR_2350,scrContext,
               "Cannot set an entity\'s angles while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
   else {
-    G_ScrMoverCmd_RotateToInternal(param_1,pgVar4,0);
+    G_ScrMoverCmd_RotateToInternal(scrContext,mSelf,0);
   }
   return;
 }
@@ -2838,39 +2840,39 @@ void __cdecl G_ScrMoverCmd_RotateTo(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_RotateToLinked(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_RotateToLinked(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   int iVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *error;
+  gentity_s *mSelf;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x586,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar4->classname;
+    mSelf = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = mSelf->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    mSelf = (gentity_s *)0x0;
   }
-  iVar2 = G_ScrMoverCmd_LinkedRotationSupported(param_1,pgVar4,"G_ScrMoverCmd_RotateToLinked");
+  iVar2 = G_ScrMoverCmd_LinkedRotationSupported(scrContext,mSelf,"G_ScrMoverCmd_RotateToLinked");
   if (iVar2 != 0) {
-    G_ScrMoverCmd_RotateToInternal(param_1,pgVar4,1);
+    G_ScrMoverCmd_RotateToInternal(scrContext,mSelf,1);
   }
   return;
 }
@@ -2899,7 +2901,9 @@ void __cdecl G_ScrMoverCmd_RotateToLinked(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_RotateByInternal(scrContext_t *param_1,gentity_s *param_2,int param_3)
+void __cdecl
+G_ScrMoverCmd_RotateByInternal
+          (scrContext_t *scrContext,gentity_s *mSelf,int calculateLinkedRotation)
 
 {
   bool bVar1;
@@ -2916,9 +2920,9 @@ void __cdecl G_ScrMoverCmd_RotateByInternal(scrContext_t *param_1,gentity_s *par
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_ScrMoverCmd_RotateByInternal");
-  Scr_GetVector(param_1,0,&local_78);
-  G_ScrMover_GetCommandTimes(param_1,local_90,&local_94,&local_98);
-  if (*(int *)&(param_2->s).lerp.apos == 0x16) {
+  Scr_GetVector(scrContext,0,&local_78);
+  G_ScrMover_GetCommandTimes(scrContext,local_90,&local_94,&local_98);
+  if (*(int *)&(mSelf->s).lerp.apos == 0x16) {
     bVar1 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2932,19 +2936,19 @@ void __cdecl G_ScrMoverCmd_RotateByInternal(scrContext_t *param_1,gentity_s *par
                        ASSERT_TYPE_ASSERT,
                        "( !BgTrajectory::IsAnimatedTrajectory( &mSelf->s.lerp.apos ) )","%s");
   }
-  if (param_3 == 0) {
-    local_88.v[0] = local_78.v[0] + (param_2->r).currentAngles.v[0];
-    local_88.v[1] = local_78.v[1] + (param_2->r).currentAngles.v[1];
-    local_88.v[2] = local_78.v[2] + (param_2->r).currentAngles.v[2];
-    G_ScrMover_Rotate(param_2,&local_88,local_90[0],local_94,local_98);
+  if (calculateLinkedRotation == 0) {
+    local_88.v[0] = local_78.v[0] + (mSelf->r).currentAngles.v[0];
+    local_88.v[1] = local_78.v[1] + (mSelf->r).currentAngles.v[1];
+    local_88.v[2] = local_78.v[2] + (mSelf->r).currentAngles.v[2];
+    G_ScrMover_Rotate(mSelf,&local_88,local_90[0],local_94,local_98);
   }
   else {
-    if (param_2->tagInfo == (EntityTagInfo *)0x0) {
+    if (mSelf->tagInfo == (EntityTagInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x5a3,
                          ASSERT_TYPE_ASSERT,"( mSelf->tagInfo )","%s");
     }
-    if ((param_2->s).eType != ET_SCRIPTMOVER) {
+    if ((mSelf->s).eType != ET_SCRIPTMOVER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x5a4,
                          ASSERT_TYPE_ASSERT,"( mSelf->s.eType == ET_SCRIPTMOVER )","%s");
@@ -2957,23 +2961,22 @@ void __cdecl G_ScrMoverCmd_RotateByInternal(scrContext_t *param_1,gentity_s *par
                          "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_LINKED_ROTATION ) )"
                          ,"%s");
     }
-    pTVar2 = G_GetTagInfoLinkedRotation(param_2);
+    pTVar2 = G_GetTagInfoLinkedRotation(mSelf);
     if (pTVar2->hasLinkedRotation == false) {
-      G_CalcFixedLinkTargetAxis(param_2,&local_58);
-      AxisToAngles((tmat33_t<vec3_t> *)&local_58,&(param_2->r).currentAngles);
+      G_CalcFixedLinkTargetAxis(mSelf,&local_58);
+      AxisToAngles((tmat33_t<vec3_t> *)&local_58,&(mSelf->r).currentAngles);
     }
-    local_68.v[0] = (param_2->r).currentAngles.v[0];
-    local_68.v[1] = (param_2->r).currentAngles.v[1];
-    local_68.v[2] = (param_2->r).currentAngles.v[2];
-    G_CalcTagConvertWorldToLocalAngles
-              (param_2,&(param_2->r).currentAngles,&(param_2->r).currentAngles);
+    local_68.v[0] = (mSelf->r).currentAngles.v[0];
+    local_68.v[1] = (mSelf->r).currentAngles.v[1];
+    local_68.v[2] = (mSelf->r).currentAngles.v[2];
+    G_CalcTagConvertWorldToLocalAngles(mSelf,&(mSelf->r).currentAngles,&(mSelf->r).currentAngles);
     pTVar2->hasLinkedRotation = true;
-    local_88.v[0] = local_78.v[0] + (param_2->r).currentAngles.v[0];
-    local_88.v[1] = local_78.v[1] + (param_2->r).currentAngles.v[1];
-    local_88.v[2] = local_78.v[2] + (param_2->r).currentAngles.v[2];
-    G_ScrMover_RotateLinked(param_2,&local_88,local_90[0],local_94,local_98);
-    G_SetAngle(param_2,&local_68,true,true);
-    *(undefined4 *)&(param_2->s).lerp.apos = 1;
+    local_88.v[0] = local_78.v[0] + (mSelf->r).currentAngles.v[0];
+    local_88.v[1] = local_78.v[1] + (mSelf->r).currentAngles.v[1];
+    local_88.v[2] = local_78.v[2] + (mSelf->r).currentAngles.v[2];
+    G_ScrMover_RotateLinked(mSelf,&local_88,local_90[0],local_94,local_98);
+    G_SetAngle(mSelf,&local_68,true,true);
+    *(undefined4 *)&(mSelf->s).lerp.apos = 1;
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -3005,37 +3008,37 @@ void __cdecl G_ScrMoverCmd_RotateByInternal(scrContext_t *param_1,gentity_s *par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_RotateBy(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_RotateBy(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   bool bVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *error;
+  gentity_s *mSelf;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x5d9,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar4->classname;
+    mSelf = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = mSelf->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    mSelf = (gentity_s *)0x0;
   }
-  if (*(int *)&(pgVar4->s).lerp.apos == 0x16) {
+  if (*(int *)&(mSelf->s).lerp.apos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -3044,12 +3047,12 @@ void __cdecl G_ScrMoverCmd_RotateBy(scrContext_t *param_1,scr_entref_t param_2)
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2351,param_1,
+    Scr_Error(COM_ERR_2351,scrContext,
               "Cannot set an entity\'s angles while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
   else {
-    G_ScrMoverCmd_RotateByInternal(param_1,pgVar4,0);
+    G_ScrMoverCmd_RotateByInternal(scrContext,mSelf,0);
   }
   return;
 }
@@ -3080,39 +3083,39 @@ void __cdecl G_ScrMoverCmd_RotateBy(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_RotateByLinked(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_RotateByLinked(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   int iVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *error;
+  gentity_s *mSelf;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x5f5,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar4->classname;
+    mSelf = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = mSelf->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    mSelf = (gentity_s *)0x0;
   }
-  iVar2 = G_ScrMoverCmd_LinkedRotationSupported(param_1,pgVar4,"G_ScrMoverCmd_RotateByLinked");
+  iVar2 = G_ScrMoverCmd_LinkedRotationSupported(scrContext,mSelf,"G_ScrMoverCmd_RotateByLinked");
   if (iVar2 != 0) {
-    G_ScrMoverCmd_RotateByInternal(param_1,pgVar4,1);
+    G_ScrMoverCmd_RotateByInternal(scrContext,mSelf,1);
   }
   return;
 }
@@ -3145,53 +3148,53 @@ void __cdecl G_ScrMoverCmd_RotateByLinked(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_SetLinkedAngles(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_SetLinkedAngles(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   int iVar2;
-  char *pcVar3;
-  TagInfoLinkedRotation *pTVar4;
-  gentity_s *pgVar5;
+  char *error;
+  TagInfoLinkedRotation *pTVar3;
+  gentity_s *mSelf;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  pgVar5 = (gentity_s *)0x0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  mSelf = (gentity_s *)0x0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x60e,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar5 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar5->classname;
+    mSelf = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = mSelf->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
   }
-  iVar2 = G_ScrMoverCmd_LinkedRotationSupported(param_1,pgVar5,"G_ScrMoverCmd_SetLinkedAngles");
+  iVar2 = G_ScrMoverCmd_LinkedRotationSupported(scrContext,mSelf,"G_ScrMoverCmd_SetLinkedAngles");
   if (iVar2 != 0) {
-    Scr_GetVector(param_1,0,&local_38);
-    pTVar4 = G_GetTagInfoLinkedRotation(pgVar5);
-    pTVar4->hasLinkedRotation = true;
-    *(float *)&(pTVar4->aposLocal).field_0xc = local_38.v[0];
-    *(float *)&(pTVar4->aposLocal).field_0x10 = local_38.v[1];
-    *(float *)&(pTVar4->aposLocal).field_0x14 = local_38.v[2];
-    *(undefined8 *)&(pTVar4->aposLocal).field_0x18 = 0;
-    *(undefined4 *)&(pTVar4->aposLocal).field_0x20 = 0;
-    *(undefined8 *)&(pTVar4->aposLocal).field_0x4 = 0;
-    *(undefined4 *)&pTVar4->aposLocal = 0;
+    Scr_GetVector(scrContext,0,&local_38);
+    pTVar3 = G_GetTagInfoLinkedRotation(mSelf);
+    pTVar3->hasLinkedRotation = true;
+    *(float *)&(pTVar3->aposLocal).field_0xc = local_38.v[0];
+    *(float *)&(pTVar3->aposLocal).field_0x10 = local_38.v[1];
+    *(float *)&(pTVar3->aposLocal).field_0x14 = local_38.v[2];
+    *(undefined8 *)&(pTVar3->aposLocal).field_0x18 = 0;
+    *(undefined4 *)&(pTVar3->aposLocal).field_0x20 = 0;
+    *(undefined8 *)&(pTVar3->aposLocal).field_0x4 = 0;
+    *(undefined4 *)&pTVar3->aposLocal = 0;
   }
   return;
 }
@@ -3224,7 +3227,7 @@ void __cdecl G_ScrMoverCmd_SetLinkedAngles(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMover_AddRotate(scrContext_t *param_1,scr_entref_t param_2,int param_3)
+void __cdecl G_ScrMover_AddRotate(scrContext_t *scrContext,scr_entref_t entref,int iAxis)
 
 {
   scr_string_t sVar1;
@@ -3232,15 +3235,15 @@ void __cdecl G_ScrMover_AddRotate(scrContext_t *param_1,scr_entref_t param_2,int
   vec3_t *pvVar3;
   bool bVar4;
   uint uVar5;
-  char *pcVar6;
-  longlong lVar7;
-  int iVar8;
-  uint uVar9;
-  gentity_s *pgVar10;
-  longlong lVar11;
-  int iVar12;
-  uint uVar13;
-  float fVar14;
+  char *error;
+  longlong lVar6;
+  int iVar7;
+  uint uVar8;
+  gentity_s *pgVar9;
+  longlong lVar10;
+  int iVar11;
+  uint uVar12;
+  float fVar13;
   undefined4 auStackY_118 [8];
   float local_d8;
   float local_d4;
@@ -3255,66 +3258,66 @@ void __cdecl G_ScrMover_AddRotate(scrContext_t *param_1,scr_entref_t param_2,int
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_d0 = param_2;
-  if (2 < (uint)param_3) {
+  local_d0 = entref;
+  if (2 < (uint)iAxis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x629,
                        ASSERT_TYPE_ASSERT,"( iAxis >= 0 && iAxis < 3 )","%s");
   }
-  local_d0.entclass = param_2.entclass;
+  local_d0.entclass = entref.entclass;
   if (local_d0.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x62b,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar10 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar10->classname;
-    local_d0 = (scr_entref_t)pgVar10;
+    pgVar9 = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pgVar9->classname;
+    local_d0 = (scr_entref_t)pgVar9;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar6 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar6);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar10 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    pgVar9 = (gentity_s *)0x0;
     local_d0 = (scr_entref_t)0x0;
   }
-  uVar5 = Scr_GetNumParam(param_1);
+  uVar5 = Scr_GetNumParam(scrContext);
   if (uVar5 == 1) {
-    local_a8 = &(pgVar10->s).lerp.apos;
+    local_a8 = &(pgVar9->s).lerp.apos;
     bVar4 = BgTrajectory::IsAnimatedTrajectory((trajectory_t_secure *)local_a8);
     if (bVar4) {
-      Scr_Error(COM_ERR_2353,param_1,
+      Scr_Error(COM_ERR_2353,scrContext,
                 "Cannot set an entity\'s angles while it is playing a delta animation. Call scriptmodelclearanim first.\n"
                );
     }
     else {
-      fVar14 = Scr_GetFloat(param_1,0);
-      FastSinCos(fVar14 * 0.017453292,&local_d4,&local_d8);
-      local_b0 = &(pgVar10->r).currentAngles;
+      fVar13 = Scr_GetFloat(scrContext,0);
+      FastSinCos(fVar13 * 0.017453292,&local_d4,&local_d8);
+      local_b0 = &(pgVar9->r).currentAngles;
       AnglesToAxis(local_b0,&local_a0);
       pvVar3 = local_b0;
-      local_b8 = (longlong)&local_78 + (longlong)param_3 * 0xc;
+      local_b8 = (longlong)&local_78 + (longlong)iAxis * 0xc;
       uVar5 = 0;
-      iVar8 = param_3 + 1;
-      lVar11 = 0;
-      iVar12 = param_3 + 2;
-      uVar9 = iVar8 + (iVar8 / 3 + (iVar8 >> 0x1f) +
-                      (int)(((longlong)iVar8 / 3 + ((longlong)iVar8 >> 0x3f) & 0xffffffffU) >> 0x1f)
+      iVar7 = iAxis + 1;
+      lVar10 = 0;
+      iVar11 = iAxis + 2;
+      uVar8 = iVar7 + (iVar7 / 3 + (iVar7 >> 0x1f) +
+                      (int)(((longlong)iVar7 / 3 + ((longlong)iVar7 >> 0x3f) & 0xffffffffU) >> 0x1f)
                       ) * -3;
-      uVar13 = iVar12 + (iVar12 / 3 + (iVar12 >> 0x1f) +
-                        (int)(((longlong)iVar12 / 3 + ((longlong)iVar12 >> 0x3f) & 0xffffffffU) >>
+      uVar12 = iVar11 + (iVar11 / 3 + (iVar11 >> 0x1f) +
+                        (int)(((longlong)iVar11 / 3 + ((longlong)iVar11 >> 0x3f) & 0xffffffffU) >>
                              0x1f)) * -3;
-      local_c0 = (longlong)&local_a0 + ((longlong)param_3 * 0xc - local_b8);
+      local_c0 = (longlong)&local_a0 + ((longlong)iAxis * 0xc - local_b8);
       do {
-        if (2 < (uint)param_3) {
+        if (2 < (uint)iAxis) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
                              ASSERT_TYPE_SANITY,
@@ -3328,7 +3331,7 @@ void __cdecl G_ScrMover_AddRotate(scrContext_t *param_1,scr_entref_t param_2,int
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        if (2 < (uint)param_3) {
+        if (2 < (uint)iAxis) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
                              ASSERT_TYPE_SANITY,
@@ -3342,24 +3345,24 @@ void __cdecl G_ScrMover_AddRotate(scrContext_t *param_1,scr_entref_t param_2,int
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *(undefined4 *)(local_b8 + lVar11) = *(undefined4 *)(local_b8 + lVar11 + local_c0);
-        if (2 < uVar9) {
+        *(undefined4 *)(local_b8 + lVar10) = *(undefined4 *)(local_b8 + lVar10 + local_c0);
+        if (2 < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
         }
-        lVar7 = (longlong)(int)uVar9;
-        local_c8 = (longlong)&local_a0 + lVar7 * 0xc;
-        if (2 < uVar13) {
+        lVar6 = (longlong)(int)uVar8;
+        local_c8 = (longlong)&local_a0 + lVar6 * 0xc;
+        if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
         }
-        lVar2 = (longlong)(int)uVar13 * 0xc + -0xa0;
+        lVar2 = (longlong)(int)uVar12 * 0xc + -0xa0;
         if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -3367,31 +3370,7 @@ void __cdecl G_ScrMover_AddRotate(scrContext_t *param_1,scr_entref_t param_2,int
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        if (2 < uVar9) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
-                             ASSERT_TYPE_SANITY,
-                             "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
-                             ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
-        }
-        if (2 < uVar5) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
-                             ASSERT_TYPE_SANITY,
-                             "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
-                             ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
-        }
-        *(float *)((longlong)&local_78 + lVar11 + lVar7 * 0xc) =
-             local_d4 * *(float *)((longlong)&local_a0 + lVar11 + lVar2 + 0xa0) +
-             local_d8 * *(float *)((longlong)&local_a0 + lVar11 + lVar7 * 0xc);
-        if (2 < uVar13) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
-                             ASSERT_TYPE_SANITY,
-                             "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
-                             ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
-        }
-        if (2 < uVar9) {
+        if (2 < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
                              ASSERT_TYPE_SANITY,
@@ -3405,7 +3384,17 @@ void __cdecl G_ScrMover_AddRotate(scrContext_t *param_1,scr_entref_t param_2,int
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        if (2 < uVar13) {
+        *(float *)((longlong)&local_78 + lVar10 + lVar6 * 0xc) =
+             local_d4 * *(float *)((longlong)&local_a0 + lVar10 + lVar2 + 0xa0) +
+             local_d8 * *(float *)((longlong)&local_a0 + lVar10 + lVar6 * 0xc);
+        if (2 < uVar12) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
+                             ASSERT_TYPE_SANITY,
+                             "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
+                             ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
+        }
+        if (2 < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
                              ASSERT_TYPE_SANITY,
@@ -3419,10 +3408,24 @@ void __cdecl G_ScrMover_AddRotate(scrContext_t *param_1,scr_entref_t param_2,int
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *(float *)((longlong)&local_78 + lVar11 + (longlong)(int)uVar13 * 0xc) =
-             local_d8 * *(float *)((longlong)&local_a0 + lVar11 + lVar2 + 0xa0) -
-             local_d4 * *(float *)(local_c8 + lVar11);
-        lVar11 = lVar11 + 4;
+        if (2 < uVar12) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
+                             ASSERT_TYPE_SANITY,
+                             "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
+                             ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
+        }
+        if (2 < uVar5) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
+                             ASSERT_TYPE_SANITY,
+                             "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
+                             ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
+        }
+        *(float *)((longlong)&local_78 + lVar10 + (longlong)(int)uVar12 * 0xc) =
+             local_d8 * *(float *)((longlong)&local_a0 + lVar10 + lVar2 + 0xa0) -
+             local_d4 * *(float *)(local_c8 + lVar10);
+        lVar10 = lVar10 + 4;
         uVar5 = uVar5 + 1;
       } while ((int)uVar5 < 3);
       AxisToAngles(&local_78,local_b0);
@@ -3434,7 +3437,7 @@ void __cdecl G_ScrMover_AddRotate(scrContext_t *param_1,scr_entref_t param_2,int
     }
   }
   else {
-    Scr_Error(COM_ERR_2352,param_1,"G_ScrMover_ProtoAddRotate: expect exactly one parameter.");
+    Scr_Error(COM_ERR_2352,scrContext,"G_ScrMover_ProtoAddRotate: expect exactly one parameter.");
   }
   return;
 }
@@ -3450,10 +3453,10 @@ void __cdecl G_ScrMover_AddRotate(scrContext_t *param_1,scr_entref_t param_2,int
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_AddPitch(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_AddPitch(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_ScrMover_AddRotate(param_1,param_2,1);
+  G_ScrMover_AddRotate(scrContext,entref,1);
   return;
 }
 
@@ -3468,10 +3471,10 @@ void __cdecl G_ScrMoverCmd_AddPitch(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_AddYaw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_AddYaw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_ScrMover_AddRotate(param_1,param_2,2);
+  G_ScrMover_AddRotate(scrContext,entref,2);
   return;
 }
 
@@ -3486,10 +3489,10 @@ void __cdecl G_ScrMoverCmd_AddYaw(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_AddRoll(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_AddRoll(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_ScrMover_AddRotate(param_1,param_2,0);
+  G_ScrMover_AddRotate(scrContext,entref,0);
   return;
 }
 
@@ -3521,14 +3524,14 @@ void __cdecl G_ScrMoverCmd_AddRoll(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMover_RotateAxis(scrContext_t *param_1,scr_entref_t param_2,int param_3)
+void __cdecl G_ScrMover_RotateAxis(scrContext_t *scrContext,scr_entref_t entref,int iAxis)
 
 {
   scr_string_t sVar1;
   bool bVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
-  float fVar5;
+  char *error;
+  gentity_s *pEnt;
+  float fVar3;
   undefined1 auStackY_a8 [32];
   float local_68;
   float local_64;
@@ -3537,29 +3540,29 @@ void __cdecl G_ScrMover_RotateAxis(scrContext_t *param_1,scr_entref_t param_2,in
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x68b,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar4->classname;
+    pEnt = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pEnt->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    pEnt = (gentity_s *)0x0;
   }
-  if (*(int *)&(pgVar4->s).lerp.apos == 0x16) {
+  if (*(int *)&(pEnt->s).lerp.apos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -3568,26 +3571,26 @@ void __cdecl G_ScrMover_RotateAxis(scrContext_t *param_1,scr_entref_t param_2,in
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2354,param_1,
+    Scr_Error(COM_ERR_2354,scrContext,
               "Cannot set an entity\'s angles while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
   else {
-    fVar5 = Scr_GetFloat(param_1,0);
-    G_ScrMover_GetCommandTimes(param_1,local_60,&local_64,&local_68);
-    local_58.v[0] = (pgVar4->r).currentAngles.v[0];
-    local_58.v[2] = (pgVar4->r).currentAngles.v[2];
-    local_58.v[1] = (pgVar4->r).currentAngles.v[1];
-    if (2 < (uint)param_3) {
+    fVar3 = Scr_GetFloat(scrContext,0);
+    G_ScrMover_GetCommandTimes(scrContext,local_60,&local_64,&local_68);
+    local_58.v[0] = (pEnt->r).currentAngles.v[0];
+    local_58.v[2] = (pEnt->r).currentAngles.v[2];
+    local_58.v[1] = (pEnt->r).currentAngles.v[1];
+    if (2 < (uint)iAxis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)((longlong)&local_58 + (longlong)param_3 * 4) =
-         fVar5 + *(float *)((longlong)&local_58 + (longlong)param_3 * 4);
-    G_ScrMover_Rotate(pgVar4,&local_58,local_60[0],local_64,local_68);
+    *(float *)((longlong)&local_58 + (longlong)iAxis * 4) =
+         fVar3 + *(float *)((longlong)&local_58 + (longlong)iAxis * 4);
+    G_ScrMover_Rotate(pEnt,&local_58,local_60[0],local_64,local_68);
   }
   return;
 }
@@ -3603,10 +3606,10 @@ void __cdecl G_ScrMover_RotateAxis(scrContext_t *param_1,scr_entref_t param_2,in
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_RotatePitch(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_RotatePitch(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_ScrMover_RotateAxis(param_1,param_2,0);
+  G_ScrMover_RotateAxis(scrContext,entref,0);
   return;
 }
 
@@ -3621,10 +3624,10 @@ void __cdecl G_ScrMoverCmd_RotatePitch(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_RotateYaw(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_RotateYaw(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_ScrMover_RotateAxis(param_1,param_2,1);
+  G_ScrMover_RotateAxis(scrContext,entref,1);
   return;
 }
 
@@ -3639,10 +3642,10 @@ void __cdecl G_ScrMoverCmd_RotateYaw(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_RotateRoll(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_RotateRoll(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  G_ScrMover_RotateAxis(param_1,param_2,2);
+  G_ScrMover_RotateAxis(scrContext,entref,2);
   return;
 }
 
@@ -3686,94 +3689,94 @@ void __cdecl G_ScrMoverCmd_RotateRoll(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_Vibrate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_Vibrate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   undefined1 auVar2 [16];
   bool bVar3;
   uint uVar4;
-  char *pcVar5;
-  gentity_s *pgVar6;
+  char *error;
+  gentity_s *pgVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
-  float fVar12;
+  undefined1 auVar10 [16];
+  float fVar11;
   undefined1 auStackY_d8 [32];
   vec3_t local_a8;
   tmat33_t<vec3_t> local_98;
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x6f1,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar6->classname;
+    pgVar5 = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pgVar5->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar5 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar5);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    pgVar5 = (gentity_s *)0x0;
   }
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 == 4) {
-    bVar3 = BgTrajectory::IsAnimatedTrajectory((trajectory_t_secure *)&(pgVar6->s).lerp.apos);
+    bVar3 = BgTrajectory::IsAnimatedTrajectory((trajectory_t_secure *)&(pgVar5->s).lerp.apos);
     if (bVar3) {
-      Scr_Error(COM_ERR_2356,param_1,
+      Scr_Error(COM_ERR_2356,scrContext,
                 "Cannot set an entity\'s angles while it is playing a delta animation. Call scriptmodelclearanim first.\n"
                );
     }
     else {
-      Scr_GetVector(param_1,0,&local_a8);
-      fVar7 = Scr_GetFloat(param_1,1);
-      fVar8 = Scr_GetFloat(param_1,2);
-      fVar9 = Scr_GetFloat(param_1,3);
-      auVar11 = ZEXT416((uint)SQRT(local_a8.v[0] * local_a8.v[0] + local_a8.v[1] * local_a8.v[1] +
+      Scr_GetVector(scrContext,0,&local_a8);
+      fVar6 = Scr_GetFloat(scrContext,1);
+      fVar7 = Scr_GetFloat(scrContext,2);
+      fVar8 = Scr_GetFloat(scrContext,3);
+      auVar10 = ZEXT416((uint)SQRT(local_a8.v[0] * local_a8.v[0] + local_a8.v[1] * local_a8.v[1] +
                                    local_a8.v[2] * local_a8.v[2]));
-      auVar2 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-      auVar2 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-      fVar10 = 1.0 / auVar2._0_4_;
-      local_a8.v[2] = local_a8.v[2] * fVar10;
-      local_a8.v[0] = local_a8.v[0] * fVar10;
-      local_a8.v[1] = local_a8.v[1] * fVar10;
-      fVar10 = local_a8.v[0] * fVar7;
-      fVar12 = local_a8.v[1] * fVar7;
-      fVar7 = local_a8.v[2] * fVar7;
-      AnglesToAxis(&(pgVar6->r).currentAngles,&local_98);
-      (pgVar6->c).item[1].clipAmmoCount[0] = (int)(pgVar6->r).currentAngles.v[0];
-      (pgVar6->c).item[1].clipAmmoCount[1] = (int)(pgVar6->r).currentAngles.v[1];
-      (pgVar6->c).mover.angle.pos3.v[2] = (pgVar6->r).currentAngles.v[2];
-      *(int *)&(pgVar6->s).lerp.apos.field_0x8 = (int)(fVar8 * 1000.0);
-      *(int *)&(pgVar6->s).lerp.apos.field_0x4 = level.time - (int)(fVar9 * -1000.0);
-      *(float *)&(pgVar6->s).lerp.apos.field_0xc = (pgVar6->r).currentAngles.v[0];
-      *(float *)&(pgVar6->s).lerp.apos.field_0x10 = (pgVar6->r).currentAngles.v[1];
-      *(float *)&(pgVar6->s).lerp.apos.field_0x14 = (pgVar6->r).currentAngles.v[2];
-      *(float *)&(pgVar6->s).lerp.apos.field_0x18 =
-           fVar12 * (float)local_98._4_4_ + fVar10 * (float)local_98._0_4_ +
-           fVar7 * (float)local_98._8_4_;
-      *(float *)&(pgVar6->s).lerp.apos.field_0x20 =
-           -(fVar12 * (float)local_98._16_4_ + fVar10 * (float)local_98._12_4_ +
-            fVar7 * (float)local_98._20_4_);
-      *(undefined4 *)&(pgVar6->s).lerp.apos.field_0x1c = 0;
-      *(undefined4 *)&(pgVar6->s).lerp.apos = 5;
+      auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+      fVar9 = 1.0 / auVar2._0_4_;
+      local_a8.v[2] = local_a8.v[2] * fVar9;
+      local_a8.v[0] = local_a8.v[0] * fVar9;
+      local_a8.v[1] = local_a8.v[1] * fVar9;
+      fVar9 = local_a8.v[0] * fVar6;
+      fVar11 = local_a8.v[1] * fVar6;
+      fVar6 = local_a8.v[2] * fVar6;
+      AnglesToAxis(&(pgVar5->r).currentAngles,&local_98);
+      (pgVar5->c).item[1].clipAmmoCount[0] = (int)(pgVar5->r).currentAngles.v[0];
+      (pgVar5->c).item[1].clipAmmoCount[1] = (int)(pgVar5->r).currentAngles.v[1];
+      (pgVar5->c).mover.angle.pos3.v[2] = (pgVar5->r).currentAngles.v[2];
+      *(int *)&(pgVar5->s).lerp.apos.field_0x8 = (int)(fVar7 * 1000.0);
+      *(int *)&(pgVar5->s).lerp.apos.field_0x4 = level.time - (int)(fVar8 * -1000.0);
+      *(float *)&(pgVar5->s).lerp.apos.field_0xc = (pgVar5->r).currentAngles.v[0];
+      *(float *)&(pgVar5->s).lerp.apos.field_0x10 = (pgVar5->r).currentAngles.v[1];
+      *(float *)&(pgVar5->s).lerp.apos.field_0x14 = (pgVar5->r).currentAngles.v[2];
+      *(float *)&(pgVar5->s).lerp.apos.field_0x18 =
+           fVar11 * (float)local_98._4_4_ + fVar9 * (float)local_98._0_4_ +
+           fVar6 * (float)local_98._8_4_;
+      *(float *)&(pgVar5->s).lerp.apos.field_0x20 =
+           -(fVar11 * (float)local_98._16_4_ + fVar9 * (float)local_98._12_4_ +
+            fVar6 * (float)local_98._20_4_);
+      *(undefined4 *)&(pgVar5->s).lerp.apos.field_0x1c = 0;
+      *(undefined4 *)&(pgVar5->s).lerp.apos = 5;
     }
   }
   else {
-    Scr_Error(COM_ERR_2355,param_1,"illegal call to vibrate()");
+    Scr_Error(COM_ERR_2355,scrContext,"illegal call to vibrate()");
   }
   return;
 }
@@ -3806,13 +3809,13 @@ void __cdecl G_ScrMoverCmd_Vibrate(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_RotateVelocity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_RotateVelocity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   bool bVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *error;
+  gentity_s *gEnt;
   undefined1 auStackY_88 [32];
   float local_48;
   float local_44;
@@ -3821,29 +3824,29 @@ void __cdecl G_ScrMoverCmd_RotateVelocity(scrContext_t *param_1,scr_entref_t par
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x72e,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar4 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar4->classname;
+    gEnt = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = gEnt->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar4 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    gEnt = (gentity_s *)0x0;
   }
-  if (*(int *)&(pgVar4->s).lerp.apos == 0x16) {
+  if (*(int *)&(gEnt->s).lerp.apos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -3852,17 +3855,17 @@ void __cdecl G_ScrMoverCmd_RotateVelocity(scrContext_t *param_1,scr_entref_t par
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2357,param_1,
+    Scr_Error(COM_ERR_2357,scrContext,
               "Cannot set an entity\'s angles while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
   else {
-    Scr_GetVector(param_1,0,&local_38);
-    G_ScrMover_GetCommandTimes(param_1,local_40,&local_44,&local_48);
+    Scr_GetVector(scrContext,0,&local_38);
+    G_ScrMover_GetCommandTimes(scrContext,local_40,&local_44,&local_48);
     G_ScrMover_SetupMoveSpeed
-              (&(pgVar4->s).lerp.apos,&local_38,local_40[0],local_44,local_48,
-               &(pgVar4->r).currentAngles,&(pgVar4->c).mover.angle);
-    SV_LinkEntity(pgVar4);
+              (&(gEnt->s).lerp.apos,&local_38,local_40[0],local_44,local_48,&(gEnt->r).currentAngles
+               ,&(gEnt->c).mover.angle);
+    SV_LinkEntity(gEnt);
   }
   return;
 }
@@ -3892,7 +3895,7 @@ void __cdecl G_ScrMoverCmd_RotateVelocity(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_SetCanDamage(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_SetCanDamage(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   LerpEntityState *this;
@@ -3901,26 +3904,26 @@ void __cdecl G_ScrMoverCmd_SetCanDamage(scrContext_t *param_1,scr_entref_t param
   gentity_s *pgVar3;
   EntityClass EStackX_14;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_2358,param_1,"illegal call to setcandamage()");
+    Scr_Error(COM_ERR_2358,scrContext,"illegal call to setcandamage()");
     return;
   }
-  EStackX_14 = param_2.entclass;
+  EStackX_14 = entref.entclass;
   if (EStackX_14 == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x754,
                          ASSERT_TYPE_ASSERT,"( entref.entnum < ( 2048 ) )","%s");
     }
-    pgVar3 = g_entities + ((ulonglong)param_2 & 0xffffffff);
+    pgVar3 = g_entities + ((ulonglong)entref & 0xffffffff);
   }
   else {
-    Scr_ObjectError(COM_ERR_2359,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2359,scrContext,"not an entity");
     pgVar3 = (gentity_s *)0x0;
   }
   this = &(pgVar3->s).lerp;
-  iVar2 = Scr_GetInt(param_1,0);
+  iVar2 = Scr_GetInt(scrContext,0);
   if (iVar2 != 0) {
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
     ::SetFlagInternal(this,ACTIVE,0x10);
@@ -3956,7 +3959,7 @@ void __cdecl G_ScrMoverCmd_SetCanDamage(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_SetCanRadiusDamage(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_SetCanRadiusDamage(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
@@ -3964,25 +3967,25 @@ void __cdecl G_ScrMoverCmd_SetCanRadiusDamage(scrContext_t *param_1,scr_entref_t
   gentity_s *pgVar3;
   EntityClass EStackX_14;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_2360,param_1,"illegal call to setcanradiusdamage()");
+    Scr_Error(COM_ERR_2360,scrContext,"illegal call to setcanradiusdamage()");
     return;
   }
-  EStackX_14 = param_2.entclass;
+  EStackX_14 = entref.entclass;
   if (EStackX_14 == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x780,
                          ASSERT_TYPE_ASSERT,"( entref.entnum < ( 2048 ) )","%s");
     }
-    pgVar3 = g_entities + ((ulonglong)param_2 & 0xffffffff);
+    pgVar3 = g_entities + ((ulonglong)entref & 0xffffffff);
   }
   else {
-    Scr_ObjectError(COM_ERR_2361,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2361,scrContext,"not an entity");
     pgVar3 = (gentity_s *)0x0;
   }
-  iVar2 = Scr_GetInt(param_1,0);
+  iVar2 = Scr_GetInt(scrContext,0);
   uVar1 = (pgVar3->flags).m_flags[0];
   if (iVar2 != 0) {
     (pgVar3->flags).m_flags[0] = uVar1 & 0xffffffef;
@@ -4033,7 +4036,7 @@ void __cdecl G_ScrMoverCmd_SetCanRadiusDamage(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_PhysicsLaunchClient(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_PhysicsLaunchClient(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
@@ -4042,7 +4045,7 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchClient(scrContext_t *param_1,scr_entref_
   uint uVar4;
   char *pcVar5;
   PhysicsAsset *pPVar6;
-  gentity_s *pgVar7;
+  gentity_s *ent;
   undefined1 auStackY_c8 [32];
   GTrajectory local_98;
   vec3_t local_78;
@@ -4052,14 +4055,14 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchClient(scrContext_t *param_1,scr_entref_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x7a1,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar7->classname;
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = ent->classname;
     if (((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
          (sVar1 != scr_const.script_origin)) &&
         ((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)))) &&
@@ -4067,14 +4070,14 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchClient(scrContext_t *param_1,scr_entref_
       pcVar5 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar5);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar5);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar7 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    ent = (gentity_s *)0x0;
   }
-  if (*(int *)&(pgVar7->s).lerp.pos == 0x16) {
+  if (*(int *)&(ent->s).lerp.pos == 0x16) {
     bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -4083,14 +4086,14 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchClient(scrContext_t *param_1,scr_entref_
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2362,param_1,
+    Scr_Error(COM_ERR_2362,scrContext,
               "Cannot set an entity\'s position while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 == 2) {
-    Scr_GetVector(param_1,0,&local_78);
-    Scr_GetVector(param_1,1,&local_68);
+    Scr_GetVector(scrContext,0,&local_78);
+    Scr_GetVector(scrContext,1,&local_68);
   }
   else {
     local_78.v[0] = 0.0;
@@ -4100,7 +4103,7 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchClient(scrContext_t *param_1,scr_entref_
     local_68.v[1] = 0.0;
     local_68.v[2] = 0.0;
   }
-  uVar3 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,(int)(pgVar7->s).number);
+  uVar3 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,(int)(ent->s).number);
   if ((uVar3 != 0xffffffff) &&
      (uVar4 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar3), 1 < uVar4)) {
     pPVar6 = Physics_GetInstanceAsset(PHYSICS_WORLD_ID_FIRST,uVar3);
@@ -4108,32 +4111,32 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchClient(scrContext_t *param_1,scr_entref_
       Physics_GetInstanceAsset(PHYSICS_WORLD_ID_FIRST,uVar3);
     }
     pcVar5 = va("PhysicsLaunchClient only supports entities with 1 rigid body - %s has %i.\n");
-    Scr_Error(COM_ERR_2363,param_1,pcVar5);
+    Scr_Error(COM_ERR_2363,scrContext,pcVar5);
   }
-  G_Utils_DestroyEntityPhysics(pgVar7);
-  if (*(int *)&(pgVar7->s).lerp.pos != 0x16) {
-    if (*(int *)&(pgVar7->s).lerp.pos == 0xb) {
-      Scr_Error(COM_ERR_2327,param_1,"physicslaunch called more than once for the same entity.");
+  G_Utils_DestroyEntityPhysics(ent);
+  if (*(int *)&(ent->s).lerp.pos != 0x16) {
+    if (*(int *)&(ent->s).lerp.pos == 0xb) {
+      Scr_Error(COM_ERR_2327,scrContext,"physicslaunch called more than once for the same entity.");
     }
-    (pgVar7->s).lerp.pos.trTime = level.time;
-    (pgVar7->s).lerp.pos.trDuration = 0x7fffffff;
-    GTrajectory::GTrajectory(&local_98,pgVar7);
+    (ent->s).lerp.pos.trTime = level.time;
+    (ent->s).lerp.pos.trDuration = 0x7fffffff;
+    GTrajectory::GTrajectory(&local_98,ent);
     BgTrajectory::EvaluateTrajectories((BgTrajectory *)&local_98,level.time,&local_48,&local_58);
-    Trajectory_SetTrBase(&(pgVar7->s).lerp.pos,&local_48);
-    *(float *)&(pgVar7->s).lerp.apos.field_0xc = local_58.v[0];
-    *(float *)&(pgVar7->s).lerp.apos.field_0x14 = local_58.v[2];
-    *(float *)&(pgVar7->s).lerp.apos.field_0x10 = local_58.v[1];
-    (pgVar7->s).lerp.pos.trDelta.v[0] = local_78.v[0];
-    (pgVar7->s).lerp.pos.trDelta.v[1] = local_78.v[1];
-    (pgVar7->s).lerp.pos.trDelta.v[2] = local_78.v[2];
-    *(float *)&(pgVar7->s).lerp.apos.field_0x18 = local_68.v[0];
-    *(float *)&(pgVar7->s).lerp.apos.field_0x1c = local_68.v[1];
-    *(float *)&(pgVar7->s).lerp.apos.field_0x20 = local_68.v[2];
-    *(undefined4 *)&(pgVar7->s).lerp.pos = 0xb;
-    *(undefined4 *)&(pgVar7->s).lerp.apos = 0xb;
+    Trajectory_SetTrBase(&(ent->s).lerp.pos,&local_48);
+    *(float *)&(ent->s).lerp.apos.field_0xc = local_58.v[0];
+    *(float *)&(ent->s).lerp.apos.field_0x14 = local_58.v[2];
+    *(float *)&(ent->s).lerp.apos.field_0x10 = local_58.v[1];
+    (ent->s).lerp.pos.trDelta.v[0] = local_78.v[0];
+    (ent->s).lerp.pos.trDelta.v[1] = local_78.v[1];
+    (ent->s).lerp.pos.trDelta.v[2] = local_78.v[2];
+    *(float *)&(ent->s).lerp.apos.field_0x18 = local_68.v[0];
+    *(float *)&(ent->s).lerp.apos.field_0x1c = local_68.v[1];
+    *(float *)&(ent->s).lerp.apos.field_0x20 = local_68.v[2];
+    *(undefined4 *)&(ent->s).lerp.pos = 0xb;
+    *(undefined4 *)&(ent->s).lerp.apos = 0xb;
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::ClearFlagInternal(&(pgVar7->s).lerp,ACTIVE,0x10);
-    SV_LinkEntity(pgVar7);
+    ::ClearFlagInternal(&(ent->s).lerp,ACTIVE,0x10);
+    SV_LinkEntity(ent);
     return;
   }
   bVar2 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
@@ -4190,7 +4193,7 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchClient(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_PhysicsLaunchServer(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_PhysicsLaunchServer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
@@ -4202,10 +4205,10 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServer(scrContext_t *param_1,scr_entref_
   DObj *pDVar7;
   PhysicsAsset *pPVar8;
   G_PhysicsObject *pGVar9;
-  gentity_s *pgVar10;
+  gentity_s *ent;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  undefined1 auVar12 [16];
   undefined1 auStackY_e8 [32];
   GTrajectory local_b8;
   vec3_t local_98;
@@ -4214,18 +4217,18 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServer(scrContext_t *param_1,scr_entref_
   vec3_t local_68;
   vec3_t local_58;
   ulonglong local_48;
-  undefined1 auVar14 [64];
+  undefined1 auVar13 [64];
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_ScrMoverCmd_PhysicsLaunchServer");
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x7da,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar10 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar10->classname;
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = ent->classname;
     if (((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
          (sVar1 != scr_const.script_origin)) &&
         ((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)))) &&
@@ -4233,26 +4236,26 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServer(scrContext_t *param_1,scr_entref_
       pcVar6 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar6);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar10 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    ent = (gentity_s *)0x0;
   }
-  if (((pgVar10->s).eType != ET_SCRIPTMOVER) ||
-     ((pgVar10->classname != scr_const.script_model &&
-      (pgVar10->classname != scr_const.script_brushmodel)))) {
-    Scr_Error(COM_ERR_2364,param_1,
+  if (((ent->s).eType != ET_SCRIPTMOVER) ||
+     ((ent->classname != scr_const.script_model && (ent->classname != scr_const.script_brushmodel)))
+     ) {
+    Scr_Error(COM_ERR_2364,scrContext,
               "physicsLaunchServer valid only for script models and script brush models");
   }
-  pDVar7 = Com_GetServerDObjForEnt(pgVar10);
-  if ((pDVar7 == (DObj *)0x0) && ((pgVar10->r).modelType != '\x05')) {
-    Scr_Error(COM_ERR_2365,param_1,
+  pDVar7 = Com_GetServerDObjForEnt(ent);
+  if ((pDVar7 == (DObj *)0x0) && ((ent->r).modelType != '\x05')) {
+    Scr_Error(COM_ERR_2365,scrContext,
               "Ent does not have a model and is not a brush.  Cannot create physics for an ent without a model or that is a brush."
              );
   }
-  if (*(int *)&(pgVar10->s).lerp.pos == 0x16) {
+  if (*(int *)&(ent->s).lerp.pos == 0x16) {
     bVar3 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -4261,12 +4264,12 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServer(scrContext_t *param_1,scr_entref_
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_2366,param_1,
+    Scr_Error(COM_ERR_2366,scrContext,
               "Cannot set an entity\'s position while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  fVar12 = 0.0;
+  uVar4 = Scr_GetNumParam(scrContext);
+  fVar11 = 0.0;
   if (uVar4 < 2) {
     local_98.v[0] = 0.0;
     local_98.v[1] = 0.0;
@@ -4276,26 +4279,26 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServer(scrContext_t *param_1,scr_entref_
     local_88.v[2] = 0.0;
   }
   else {
-    Scr_GetVector(param_1,0,&local_88);
-    Scr_GetVector(param_1,1,&local_98);
+    Scr_GetVector(scrContext,0,&local_88);
+    Scr_GetVector(scrContext,1,&local_98);
   }
-  auVar13 = ZEXT416((uint)SQRT(local_98.v[1] * local_98.v[1] + local_98.v[0] * local_98.v[0] +
+  auVar12 = ZEXT416((uint)SQRT(local_98.v[1] * local_98.v[1] + local_98.v[0] * local_98.v[0] +
                                local_98.v[2] * local_98.v[2]));
-  auVar14 = ZEXT1664(auVar13);
-  auVar2 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar11 = 1.0 / auVar2._0_4_;
-  local_78.v[0] = local_98.v[0] * fVar11;
-  local_78.v[2] = local_98.v[2] * fVar11;
-  local_78.v[1] = local_98.v[1] * fVar11;
-  GTrajectory::GTrajectory(&local_b8,pgVar10);
+  auVar13 = ZEXT1664(auVar12);
+  auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+  fVar10 = 1.0 / auVar2._0_4_;
+  local_78.v[0] = local_98.v[0] * fVar10;
+  local_78.v[2] = local_98.v[2] * fVar10;
+  local_78.v[1] = local_98.v[1] * fVar10;
+  GTrajectory::GTrajectory(&local_b8,ent);
   BgTrajectory::EvaluateTrajectories((BgTrajectory *)&local_b8,level.time,&local_58,&local_68);
-  bVar3 = G_SetOriginAndAngle(pgVar10,&local_58,&local_68,true,false);
+  bVar3 = G_SetOriginAndAngle(ent,&local_58,&local_68,true,false);
   if (bVar3) {
     Physics_SetBroadphaseNeedsRefresh(PHYSICS_WORLD_ID_FIRST,true);
     Physics_SetBroadphaseNeedsRefresh(PHYSICS_WORLD_ID_SERVER_DETAIL,true);
   }
-  uVar4 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,(int)(pgVar10->s).number);
+  uVar4 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,(int)(ent->s).number);
   if ((uVar4 != 0xffffffff) &&
      (uVar5 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar4), 1 < uVar5)) {
     pPVar8 = Physics_GetInstanceAsset(PHYSICS_WORLD_ID_FIRST,uVar4);
@@ -4303,20 +4306,20 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServer(scrContext_t *param_1,scr_entref_
       Physics_GetInstanceAsset(PHYSICS_WORLD_ID_FIRST,uVar4);
     }
     pcVar6 = va("PhysicsLaunchServer only supports entities with 1 rigid body - %s has %i.\n");
-    Scr_Error(COM_ERR_2367,param_1,pcVar6);
+    Scr_Error(COM_ERR_2367,scrContext,pcVar6);
   }
-  G_Items_EnablePhysics(pgVar10);
-  pGVar9 = G_PhysicsObject_Get(pgVar10);
+  G_Items_EnablePhysics(ent);
+  pGVar9 = G_PhysicsObject_Get(ent);
   if (pGVar9 != (G_PhysicsObject *)0x0) {
     if (*(int *)((longlong)&pGVar9->_padding_ + 4) == -1) {
-      Scr_Error(COM_ERR_2368,param_1,"physicsLaunchServer failed to create physics");
+      Scr_Error(COM_ERR_2368,scrContext,"physicsLaunchServer failed to create physics");
     }
-    if (((int)pGVar9->_padding_ == 1) && (fVar12 < auVar14._0_4_)) {
+    if (((int)pGVar9->_padding_ == 1) && (fVar11 < auVar13._0_4_)) {
       uVar4 = Physics_GetRigidBodyID
                         (PHYSICS_WORLD_ID_FIRST,*(uint *)((longlong)&pGVar9->_padding_ + 4),0);
-      Physics_ApplyImpulse(PHYSICS_WORLD_ID_FIRST,uVar4,&local_88,&local_78,auVar14._0_4_);
+      Physics_ApplyImpulse(PHYSICS_WORLD_ID_FIRST,uVar4,&local_88,&local_78,auVar13._0_4_);
     }
-    SV_LinkEntity(pgVar10);
+    SV_LinkEntity(ent);
     Sys_ProfEndNamedEvent();
     return;
   }
@@ -4364,82 +4367,81 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServer(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_PhysicsStopServer(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_PhysicsStopServer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   bool bVar2;
-  char *pcVar3;
-  DObj *pDVar4;
-  longlong lVar5;
-  gentity_s *pgVar6;
-  vec3_t *pvVar7;
+  char *error;
+  DObj *pDVar3;
+  longlong lVar4;
+  gentity_s *ent;
+  vec3_t *pvVar5;
   EntityClass EStackX_14;
   vec3_t local_40;
   GTrajectory local_30;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"G_ScrMoverCmd_PhysicsStopServer");
-  EStackX_14 = param_2.entclass;
+  EStackX_14 = entref.entclass;
   if (EStackX_14 == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x827,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar6->classname;
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = ent->classname;
     if (((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
          (sVar1 != scr_const.script_origin)) &&
         ((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)))) &&
        ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))) {
-      pcVar3 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar3);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    ent = (gentity_s *)0x0;
   }
-  if (((pgVar6->s).eType != ET_SCRIPTMOVER) ||
-     ((pgVar6->classname != scr_const.script_model &&
-      (pgVar6->classname != scr_const.script_brushmodel)))) {
-    Scr_Error(COM_ERR_2369,param_1,
+  if (((ent->s).eType != ET_SCRIPTMOVER) ||
+     ((ent->classname != scr_const.script_model && (ent->classname != scr_const.script_brushmodel)))
+     ) {
+    Scr_Error(COM_ERR_2369,scrContext,
               "PhysicsStopServer valid only for script models and script brush models");
   }
-  pDVar4 = Com_GetServerDObjForEnt(pgVar6);
-  if ((pDVar4 == (DObj *)0x0) && ((pgVar6->r).modelType != '\x05')) {
-    Scr_Error(COM_ERR_2370,param_1,
+  pDVar3 = Com_GetServerDObjForEnt(ent);
+  if ((pDVar3 == (DObj *)0x0) && ((ent->r).modelType != '\x05')) {
+    Scr_Error(COM_ERR_2370,scrContext,
               "Ent does not have a model and is not a brush.  Cannot stop physics for an ent without a model or that is a brush."
              );
   }
-  if ((*(int *)&(pgVar6->s).lerp.pos != 0xc) || (*(int *)&(pgVar6->s).lerp.apos != 0xc)) {
-    Scr_Error(COM_ERR_2371,param_1,
+  if ((*(int *)&(ent->s).lerp.pos != 0xc) || (*(int *)&(ent->s).lerp.apos != 0xc)) {
+    Scr_Error(COM_ERR_2371,scrContext,
               "You can only call PhysicsStopServer on an entity which PhysicsLaunchServer is executed upon."
              );
   }
-  GTrajectory::GTrajectory(&local_30,pgVar6);
-  Trajectory_GetTrBase(&(pgVar6->s).lerp.pos,&local_40);
+  GTrajectory::GTrajectory(&local_30,ent);
+  Trajectory_GetTrBase(&(ent->s).lerp.pos,&local_40);
   BgTrajectory::EvaluateTrajectories
-            ((BgTrajectory *)&local_30,level.time,&local_40,
-             (vec3_t *)&(pgVar6->s).lerp.apos.field_0xc);
-  Trajectory_SetTrBase(&(pgVar6->s).lerp.pos,&local_40);
-  bVar2 = G_SetOriginAndAngle(pgVar6,&local_40,(vec3_t *)&(pgVar6->s).lerp.apos.field_0xc,true,false
-                             );
+            ((BgTrajectory *)&local_30,level.time,&local_40,(vec3_t *)&(ent->s).lerp.apos.field_0xc)
+  ;
+  Trajectory_SetTrBase(&(ent->s).lerp.pos,&local_40);
+  bVar2 = G_SetOriginAndAngle(ent,&local_40,(vec3_t *)&(ent->s).lerp.apos.field_0xc,true,false);
   if (bVar2) {
     Physics_SetBroadphaseNeedsRefresh(PHYSICS_WORLD_ID_FIRST,true);
     Physics_SetBroadphaseNeedsRefresh(PHYSICS_WORLD_ID_SERVER_DETAIL,true);
   }
-  *(undefined4 *)&(pgVar6->s).lerp.pos = 0;
-  *(undefined4 *)&(pgVar6->s).lerp.apos = 0;
-  G_Items_CreatePhysObj(pgVar6);
-  SV_LinkEntity(pgVar6);
+  *(undefined4 *)&(ent->s).lerp.pos = 0;
+  *(undefined4 *)&(ent->s).lerp.apos = 0;
+  G_Items_CreatePhysObj(ent);
+  SV_LinkEntity(ent);
   Sys_ProfEndNamedEvent();
-  pvVar7 = &local_40;
-  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-    *(undefined1 *)pvVar7 = 0;
-    pvVar7 = (vec3_t *)((longlong)pvVar7 + 1);
+  pvVar5 = &local_40;
+  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+    *(undefined1 *)pvVar5 = 0;
+    pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
   }
   return;
 }
@@ -4486,7 +4488,7 @@ void __cdecl G_ScrMoverCmd_PhysicsStopServer(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_PhysicsLaunchServerItem(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_PhysicsLaunchServerItem(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   ushort uVar1;
@@ -4497,9 +4499,9 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServerItem(scrContext_t *param_1,scr_ent
   Weapon *pWVar5;
   DObj *pDVar6;
   G_PhysicsObject *pGVar7;
-  gentity_s *pgVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  gentity_s *ent;
+  float fVar8;
+  undefined1 auVar9 [16];
   undefined1 auStackY_e8 [32];
   GTrajectory local_a8;
   vec3_t local_88;
@@ -4508,18 +4510,18 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServerItem(scrContext_t *param_1,scr_ent
   vec3_t local_58;
   vec3_t local_48;
   ulonglong local_38;
-  undefined1 auVar11 [64];
+  undefined1 auVar10 [64];
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_ScrMoverCmd_PhysicsLaunchServerItem");
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x869,
                          ASSERT_TYPE_ASSERT,"( entref.entnum < ( 2048 ) )","%s");
     }
-    pgVar8 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if ((pgVar8->s).eType == ET_ITEM) {
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    if ((ent->s).eType == ET_ITEM) {
       this = GWeaponMap::GetInstance();
       if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4527,8 +4529,7 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServerItem(scrContext_t *param_1,scr_ent
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
       pWVar5 = BgWeaponMap::GetWeapon
-                         ((BgWeaponMap *)this,(BgWeaponHandle)(pgVar8->s).weaponHandle.m_mapEntryId)
-      ;
+                         ((BgWeaponMap *)this,(BgWeaponHandle)(ent->s).weaponHandle.m_mapEntryId);
       uVar1 = pWVar5->weaponIdx;
       if (uVar1 != 0) {
         if (bg_lastParsedWeaponIndex < uVar1) {
@@ -4545,23 +4546,23 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServerItem(scrContext_t *param_1,scr_ent
       }
     }
     else {
-      Scr_Error(COM_ERR_2373,param_1,"physicsLaunchServerItem valid only for weapons/items");
+      Scr_Error(COM_ERR_2373,scrContext,"physicsLaunchServerItem valid only for weapons/items");
     }
-    pDVar6 = Com_GetServerDObjForEnt(pgVar8);
+    pDVar6 = Com_GetServerDObjForEnt(ent);
     if (pDVar6 == (DObj *)0x0) {
-      Scr_Error(COM_ERR_2374,param_1,
+      Scr_Error(COM_ERR_2374,scrContext,
                 "Ent does not have a model.  Cannot create physics for an ent without a model.");
     }
-    bVar3 = BgTrajectory::IsAnimatedTrajectory(&(pgVar8->s).lerp.pos);
+    bVar3 = BgTrajectory::IsAnimatedTrajectory(&(ent->s).lerp.pos);
     if (bVar3) {
-      Scr_Error(COM_ERR_2375,param_1,
+      Scr_Error(COM_ERR_2375,scrContext,
                 "Cannot set an entity\'s position while it is playing a delta animation. Call scriptmodelclearanim first.\n"
                );
     }
-    uVar4 = Scr_GetNumParam(param_1);
+    uVar4 = Scr_GetNumParam(scrContext);
     if (uVar4 == 2) {
-      Scr_GetVector(param_1,0,&local_78);
-      Scr_GetVector(param_1,1,&local_88);
+      Scr_GetVector(scrContext,0,&local_78);
+      Scr_GetVector(scrContext,1,&local_88);
     }
     else {
       local_78.v[0] = 0.0;
@@ -4571,41 +4572,41 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServerItem(scrContext_t *param_1,scr_ent
       local_88.v[1] = 0.0;
       local_88.v[2] = 0.0;
     }
-    auVar10 = ZEXT416((uint)SQRT(local_88.v[1] * local_88.v[1] + local_88.v[0] * local_88.v[0] +
-                                 local_88.v[2] * local_88.v[2]));
-    auVar11 = ZEXT1664(auVar10);
-    auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-    fVar9 = 1.0 / auVar2._0_4_;
-    local_68.v[0] = local_88.v[0] * fVar9;
-    local_68.v[2] = local_88.v[2] * fVar9;
-    local_68.v[1] = local_88.v[1] * fVar9;
-    GTrajectory::GTrajectory(&local_a8,pgVar8);
+    auVar9 = ZEXT416((uint)SQRT(local_88.v[1] * local_88.v[1] + local_88.v[0] * local_88.v[0] +
+                                local_88.v[2] * local_88.v[2]));
+    auVar10 = ZEXT1664(auVar9);
+    auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+    auVar2 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+    fVar8 = 1.0 / auVar2._0_4_;
+    local_68.v[0] = local_88.v[0] * fVar8;
+    local_68.v[2] = local_88.v[2] * fVar8;
+    local_68.v[1] = local_88.v[1] * fVar8;
+    GTrajectory::GTrajectory(&local_a8,ent);
     BgTrajectory::EvaluateTrajectories((BgTrajectory *)&local_a8,level.time,&local_48,&local_58);
-    bVar3 = G_SetOriginAndAngle(pgVar8,&local_48,&local_58,true,false);
+    bVar3 = G_SetOriginAndAngle(ent,&local_48,&local_58,true,false);
     if (bVar3) {
       Physics_SetBroadphaseNeedsRefresh(PHYSICS_WORLD_ID_FIRST,true);
       Physics_SetBroadphaseNeedsRefresh(PHYSICS_WORLD_ID_SERVER_DETAIL,true);
     }
-    G_Items_EnablePhysics(pgVar8);
-    pGVar7 = G_PhysicsObject_Get(pgVar8);
+    G_Items_EnablePhysics(ent);
+    pGVar7 = G_PhysicsObject_Get(ent);
     if (pGVar7 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x8a0,
                          ASSERT_TYPE_ASSERT,"(physObj)","%s");
     }
     if (*(int *)((longlong)&pGVar7->_padding_ + 4) == -1) {
-      Scr_Error(COM_ERR_2376,param_1,"physicsLaunchServerItem failed to create physics");
+      Scr_Error(COM_ERR_2376,scrContext,"physicsLaunchServerItem failed to create physics");
     }
     if ((int)pGVar7->_padding_ == 1) {
       uVar4 = Physics_GetRigidBodyID
                         (PHYSICS_WORLD_ID_FIRST,*(uint *)((longlong)&pGVar7->_padding_ + 4),0);
-      Physics_ApplyImpulse(PHYSICS_WORLD_ID_FIRST,uVar4,&local_78,&local_68,auVar11._0_4_);
+      Physics_ApplyImpulse(PHYSICS_WORLD_ID_FIRST,uVar4,&local_78,&local_68,auVar10._0_4_);
     }
-    SV_LinkEntity(pgVar8);
+    SV_LinkEntity(ent);
   }
   else {
-    Scr_ObjectError(COM_ERR_2372,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2372,scrContext,"not an entity");
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -4637,7 +4638,8 @@ void __cdecl G_ScrMoverCmd_PhysicsLaunchServerItem(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_CloneBrushModelToScriptModel(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+G_ScrMoverCmd_CloneBrushModelToScriptModel(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint *puVar1;
@@ -4645,62 +4647,63 @@ void __cdecl G_ScrMoverCmd_CloneBrushModelToScriptModel(scrContext_t *param_1,sc
   bool bVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
-  gentity_s *pgVar7;
-  gentity_s *pgVar8;
+  char *error;
+  gentity_s *pgVar6;
+  gentity_s *gEnt;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x8c2,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar8 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar2 = pgVar8->classname;
+    gEnt = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar2 = gEnt->classname;
     if (((((sVar2 != scr_const.script_brushmodel) && (sVar2 != scr_const.script_model)) &&
          (sVar2 != scr_const.script_origin)) &&
         ((sVar2 != scr_const.script_arms && (sVar2 != scr_const.script_weapon)))) &&
        ((sVar2 != scr_const.light && (sVar2 != scr_const.script_vehicle)))) {
-      pcVar6 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar6);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar8 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    gEnt = (gentity_s *)0x0;
   }
-  if (((pgVar8->s).eType != ET_SCRIPTMOVER) || (pgVar8->classname != scr_const.script_model)) {
-    Scr_Error(COM_ERR_2377,param_1,"CloneBrushmodelToScriptmodel valid only for script models\n");
+  if (((gEnt->s).eType != ET_SCRIPTMOVER) || (gEnt->classname != scr_const.script_model)) {
+    Scr_Error(COM_ERR_2377,scrContext,"CloneBrushmodelToScriptmodel valid only for script models\n")
+    ;
   }
-  pgVar7 = GScr_GetEntity(0);
-  if (((pgVar7->r).modelType != '\x05') || ((pgVar7->s).index.brushModel == 0)) {
-    Scr_ParamError(COM_ERR_2378,param_1,0,"Entity has no brushmodel\n");
+  pgVar6 = GScr_GetEntity(0);
+  if (((pgVar6->r).modelType != '\x05') || ((pgVar6->s).index.brushModel == 0)) {
+    Scr_ParamError(COM_ERR_2378,scrContext,0,"Entity has no brushmodel\n");
   }
-  SV_UnlinkEntity(pgVar8);
-  (pgVar8->s).index = (pgVar7->s).index;
-  (pgVar8->r).modelType = '\x05';
-  uVar4 = Scr_GetNumParam(param_1);
+  SV_UnlinkEntity(gEnt);
+  (gEnt->s).index = (pgVar6->s).index;
+  (gEnt->r).modelType = '\x05';
+  uVar4 = Scr_GetNumParam(scrContext);
   if (1 < uVar4) {
-    iVar5 = Scr_GetInt(param_1,1);
+    iVar5 = Scr_GetInt(scrContext,1);
     if (iVar5 != 0) {
-      puVar1 = &(pgVar8->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
+      puVar1 = &(gEnt->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
       *puVar1 = *puVar1 | 0x100;
     }
   }
-  if (pgVar8->model != 0) {
-    Scr_Error(COM_ERR_6151,param_1,
+  if (gEnt->model != 0) {
+    Scr_Error(COM_ERR_6151,scrContext,
               "CloneBrushmodelToScriptmodel will not work properly on an entity with a model defined (will not properly create physics for the entity)\n"
              );
   }
-  bVar3 = SV_Game_SetBrushModel(pgVar8);
+  bVar3 = SV_Game_SetBrushModel(gEnt);
   if (!bVar3) {
     Com_PrintError(0x2000f,
                    "CloneBrushmodelToScriptmodel: SetBrushModel failed because the brush was invalid.\n"
                   );
   }
-  SV_LinkEntity(pgVar8);
+  SV_LinkEntity(gEnt);
   return;
 }
 
@@ -4733,29 +4736,29 @@ void __cdecl G_ScrMoverCmd_CloneBrushModelToScriptModel(scrContext_t *param_1,sc
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMover_ClearServerAnim(gentity_s *param_1)
+void __cdecl G_ScrMover_ClearServerAnim(gentity_s *ent)
 
 {
-  DObj *pDVar1;
-  XAnimTree *pXVar2;
+  DObj *obj;
+  XAnimTree *animTree;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x8f5,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pDVar1 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar1 == (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x8f8,
                        ASSERT_TYPE_ASSERT,"( obj )","%s");
   }
-  pXVar2 = DObjGetTree(pDVar1);
-  if (pXVar2 != (XAnimTree *)0x0) {
-    XAnimFreeAnimTreeByType(pXVar2);
-    DObjSetTree(pDVar1,(XAnimTree *)0x0);
-    if (param_1->pAnimTree == pXVar2) {
-      param_1->pAnimTree = (XAnimTree *)0x0;
+  animTree = DObjGetTree(obj);
+  if (animTree != (XAnimTree *)0x0) {
+    XAnimFreeAnimTreeByType(animTree);
+    DObjSetTree(obj,(XAnimTree *)0x0);
+    if (ent->pAnimTree == animTree) {
+      ent->pAnimTree = (XAnimTree *)0x0;
     }
   }
   return;
@@ -4790,15 +4793,15 @@ void __cdecl G_ScrMover_ClearServerAnim(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMover_ClearAnimatedTrajectory(gentity_s *param_1)
+void __cdecl G_ScrMover_ClearAnimatedTrajectory(gentity_s *ent)
 
 {
   bool bVar1;
-  DObj *pDVar2;
-  XAnimTree *pXVar3;
-  char *pcVar4;
-  int iVar5;
-  char *pcVar6;
+  DObj *obj;
+  XAnimTree *animTree;
+  char *filename;
+  int line;
+  char *expr;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"G_ScrMover_ClearAnimatedTrajectory");
   bVar1 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
@@ -4809,7 +4812,7 @@ void __cdecl G_ScrMover_ClearAnimatedTrajectory(gentity_s *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                        ,"%s");
   }
-  if (*(int *)&(param_1->s).lerp.pos == 0x16) {
+  if (*(int *)&(ent->s).lerp.pos == 0x16) {
     bVar1 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -4818,40 +4821,39 @@ void __cdecl G_ScrMover_ClearAnimatedTrajectory(gentity_s *param_1)
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    if (*(int *)&(param_1->s).lerp.apos == 0x16) {
+    if (*(int *)&(ent->s).lerp.apos == 0x16) {
       bVar1 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
       if (bVar1) {
-        pDVar2 = Com_GetServerDObjForEnt(param_1);
-        if (pDVar2 == (DObj *)0x0) {
+        obj = Com_GetServerDObjForEnt(ent);
+        if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x8f8,
                              ASSERT_TYPE_ASSERT,"( obj )","%s");
         }
-        pXVar3 = DObjGetTree(pDVar2);
-        if (pXVar3 != (XAnimTree *)0x0) {
-          XAnimFreeAnimTreeByType(pXVar3);
-          DObjSetTree(pDVar2,(XAnimTree *)0x0);
-          if (param_1->pAnimTree == pXVar3) {
-            param_1->pAnimTree = (XAnimTree *)0x0;
+        animTree = DObjGetTree(obj);
+        if (animTree != (XAnimTree *)0x0) {
+          XAnimFreeAnimTreeByType(animTree);
+          DObjSetTree(obj,(XAnimTree *)0x0);
+          if (ent->pAnimTree == animTree) {
+            ent->pAnimTree = (XAnimTree *)0x0;
           }
         }
-        *(undefined4 *)&(param_1->s).lerp.pos = 0;
-        *(undefined4 *)&(param_1->s).lerp.apos = 0;
-        G_SetOriginAndAngle(param_1,&(param_1->r).currentOrigin,&(param_1->r).currentAngles,true,
-                            true);
+        *(undefined4 *)&(ent->s).lerp.pos = 0;
+        *(undefined4 *)&(ent->s).lerp.apos = 0;
+        G_SetOriginAndAngle(ent,&(ent->r).currentOrigin,&(ent->r).currentAngles,true,true);
         goto LAB_14134b10e;
       }
-      pcVar6 = "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))";
-      iVar5 = 0x5a;
-      pcVar4 = "c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.h";
+      expr = "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))";
+      line = 0x5a;
+      filename = "c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.h";
     }
     else {
-      iVar5 = 0x91a;
-      pcVar6 = "( BgTrajectory::IsAnimatedTrajectory( &ent->s.lerp.apos ) )";
-      pcVar4 = "c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp";
+      line = 0x91a;
+      expr = "( BgTrajectory::IsAnimatedTrajectory( &ent->s.lerp.apos ) )";
+      filename = "c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp";
     }
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler(pcVar4,iVar5,ASSERT_TYPE_ASSERT,pcVar6,"%s");
+    CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
   }
 LAB_14134b10e:
   Sys_ProfEndNamedEvent();
@@ -4884,43 +4886,43 @@ LAB_14134b10e:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_Solid(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_Solid(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
-  char *pcVar2;
-  gentity_s *pgVar3;
+  char *error;
+  gentity_s *gEnt;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x936,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar3 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar3->classname;
+    gEnt = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = gEnt->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_weapon && (sVar1 != scr_const.light)) &&
         ((sVar1 != scr_const.script_vehicle && (sVar1 != scr_const.misc_turret)))))) {
-      pcVar2 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, light, script_vehicle or misc_turret"
-                 );
-      Scr_ObjectError(COM_ERR_2379,param_1,pcVar2);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, light, script_vehicle or misc_turret"
+                );
+      Scr_ObjectError(COM_ERR_2379,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2380,param_1,"not an entity");
-    pgVar3 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2380,scrContext,"not an entity");
+    gEnt = (gentity_s *)0x0;
   }
-  if (pgVar3->classname == scr_const.script_origin) {
+  if (gEnt->classname == scr_const.script_origin) {
     Com_DPrintf(0x17,
                 "cannot use the solid/notsolid commands on a script_origin entity( number %i )\n");
     return;
   }
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-  ::ClearFlagInternal(&(pgVar3->s).lerp,ACTIVE,0);
-  SV_LinkEntity(pgVar3);
+  ::ClearFlagInternal(&(gEnt->s).lerp,ACTIVE,0);
+  SV_LinkEntity(gEnt);
   return;
 }
 
@@ -4950,43 +4952,43 @@ void __cdecl G_ScrMoverCmd_Solid(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_NotSolid(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_NotSolid(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
-  char *pcVar2;
-  gentity_s *pgVar3;
+  char *error;
+  gentity_s *gEnt;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x965,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar3 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar3->classname;
+    gEnt = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = gEnt->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_weapon && (sVar1 != scr_const.light)) &&
         ((sVar1 != scr_const.script_vehicle && (sVar1 != scr_const.misc_turret)))))) {
-      pcVar2 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, light, script_vehicle or misc_turret"
-                 );
-      Scr_ObjectError(COM_ERR_2381,param_1,pcVar2);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, light, script_vehicle or misc_turret"
+                );
+      Scr_ObjectError(COM_ERR_2381,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2382,param_1,"not an entity");
-    pgVar3 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2382,scrContext,"not an entity");
+    gEnt = (gentity_s *)0x0;
   }
-  if (pgVar3->classname == scr_const.script_origin) {
+  if (gEnt->classname == scr_const.script_origin) {
     Com_DPrintf(0x17,
                 "cannot use the solid/notsolid commands on a script_origin entity( number %i )\n");
     return;
   }
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-  ::SetFlagInternal(&(pgVar3->s).lerp,ACTIVE,0);
-  SV_LinkEntity(pgVar3);
+  ::SetFlagInternal(&(gEnt->s).lerp,ACTIVE,0);
+  SV_LinkEntity(gEnt);
   return;
 }
 
@@ -5018,7 +5020,7 @@ void __cdecl G_ScrMoverCmd_NotSolid(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_SetMoverWeapon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_SetMoverWeapon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
@@ -5026,21 +5028,21 @@ void __cdecl G_ScrMoverCmd_SetMoverWeapon(scrContext_t *param_1,scr_entref_t par
   uint uVar3;
   char *pcVar4;
   GWeaponMap *pGVar5;
-  gentity_s *pgVar6;
+  gentity_s *ent;
   undefined1 auStackY_88 [32];
   bool local_58 [8];
   Weapon local_50;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x991,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar6->classname;
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = ent->classname;
     if (((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
          (sVar1 != scr_const.script_origin)) &&
         ((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)))) &&
@@ -5048,52 +5050,52 @@ void __cdecl G_ScrMoverCmd_SetMoverWeapon(scrContext_t *param_1,scr_entref_t par
       pcVar4 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    ent = (gentity_s *)0x0;
   }
-  if ((pgVar6->s).eType != ET_SCRIPTMOVER) {
-    Scr_Error(COM_ERR_2383,param_1,"Must be called on a script_weapon.\n");
+  if ((ent->s).eType != ET_SCRIPTMOVER) {
+    Scr_Error(COM_ERR_2383,scrContext,"Must be called on a script_weapon.\n");
   }
-  if (2 < (ushort)((pgVar6->s).un.scriptMoverType - 5U)) {
-    Scr_Error(COM_ERR_2384,param_1,"Must be called on a script_weapon.\n");
+  if (2 < (ushort)((ent->s).un.scriptMoverType - 5U)) {
+    Scr_Error(COM_ERR_2384,scrContext,"Must be called on a script_weapon.\n");
   }
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 == 0) {
-    Scr_Error(COM_ERR_2385,param_1,"USAGE: SetClientWeapon( <weaponNameOrId> )");
+    Scr_Error(COM_ERR_2385,scrContext,"USAGE: SetClientWeapon( <weaponNameOrId> )");
   }
-  VVar2 = Scr_GetType(param_1,0);
-  if ((VVar2 == VAR_INTEGER) && ((pgVar6->s).un.scriptMoverType == 5)) {
-    uVar3 = Scr_GetInt(param_1,0);
+  VVar2 = Scr_GetType(scrContext,0);
+  if ((VVar2 == VAR_INTEGER) && ((ent->s).un.scriptMoverType == 5)) {
+    uVar3 = Scr_GetInt(scrContext,0);
     if (0x31 < uVar3) {
       pcVar4 = va("Invalid index specified for client weapon - valid range is [0,%d) value is %d");
-      Scr_Error(COM_ERR_2386,param_1,pcVar4);
+      Scr_Error(COM_ERR_2386,scrContext,pcVar4);
     }
-    (pgVar6->s).staticState.turret.carrierEntNum = uVar3;
+    (ent->s).staticState.turret.carrierEntNum = uVar3;
   }
   else {
-    VVar2 = Scr_GetType(param_1,0);
-    if ((VVar2 == VAR_UNDEFINED) || ((pgVar6->s).un.scriptMoverType != 6)) {
-      VVar2 = Scr_GetType(param_1,0);
-      if ((VVar2 == VAR_UNDEFINED) || ((pgVar6->s).un.scriptMoverType != 7)) {
-        Scr_Error(COM_ERR_2387,param_1,
+    VVar2 = Scr_GetType(scrContext,0);
+    if ((VVar2 == VAR_UNDEFINED) || ((ent->s).un.scriptMoverType != 6)) {
+      VVar2 = Scr_GetType(scrContext,0);
+      if ((VVar2 == VAR_UNDEFINED) || ((ent->s).un.scriptMoverType != 7)) {
+        Scr_Error(COM_ERR_2387,scrContext,
                   "USAGE: spawn( \"script_weapon\", <origin>, <spawnflags>, <weaponNameOrId> )\nINVALID ARGUMENT: weaponNameOrId must be a string name of a weapon or an index specifying which client weapon to use\n"
                  );
       }
       else {
-        GScr_Main_GetWeaponParam(param_1,0,&local_50,local_58);
+        GScr_Main_GetWeaponParam(scrContext,0,&local_50,local_58);
         pGVar5 = GWeaponMap::GetInstance();
-        BG_SetWeaponForEntity((BgWeaponMap *)pGVar5,&pgVar6->s,&local_50);
+        BG_SetWeaponForEntity((BgWeaponMap *)pGVar5,&ent->s,&local_50);
       }
     }
     else {
-      GScr_Main_GetWeaponParam(param_1,0,&local_50,local_58);
+      GScr_Main_GetWeaponParam(scrContext,0,&local_50,local_58);
       pGVar5 = GWeaponMap::GetInstance();
-      BG_SetWeaponForEntity((BgWeaponMap *)pGVar5,&pgVar6->s,&local_50);
-      G_DObjUpdate(pgVar6,1);
+      BG_SetWeaponForEntity((BgWeaponMap *)pGVar5,&ent->s,&local_50);
+      G_DObjUpdate(ent,1);
     }
   }
   return;
@@ -5125,37 +5127,37 @@ void __cdecl G_ScrMoverCmd_SetMoverWeapon(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_SetMoverLaserWeapon(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_SetMoverLaserWeapon(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
-  char *pcVar2;
-  gentity_s *pgVar3;
+  char *error;
+  gentity_s *pgVar2;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x9cc,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar3 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar3->classname;
+    pgVar2 = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pgVar2->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar2 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar2);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar3 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    pgVar2 = (gentity_s *)0x0;
   }
-  (pgVar3->s).un.scriptMoverType = 7;
-  G_ScrMoverCmd_SetMoverWeapon(param_1,param_2);
+  (pgVar2->s).un.scriptMoverType = 7;
+  G_ScrMoverCmd_SetMoverWeapon(scrContext,entref);
   return;
 }
 
@@ -5185,7 +5187,7 @@ void __cdecl G_ScrMoverCmd_SetMoverLaserWeapon(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_SetMoverBehavior(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_SetMoverBehavior(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   StaticEntityStateTypeUnion *pSVar1;
@@ -5194,13 +5196,13 @@ void __cdecl G_ScrMoverCmd_SetMoverBehavior(scrContext_t *param_1,scr_entref_t p
   char *pcVar4;
   gentity_s *pgVar5;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0x9df,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar5 = g_entities + ((ulonglong)param_2 & 0xffffffff);
+    pgVar5 = g_entities + ((ulonglong)entref & 0xffffffff);
     sVar2 = pgVar5->classname;
     if ((((sVar2 != scr_const.script_brushmodel) && (sVar2 != scr_const.script_model)) &&
         (sVar2 != scr_const.script_origin)) &&
@@ -5209,18 +5211,18 @@ void __cdecl G_ScrMoverCmd_SetMoverBehavior(scrContext_t *param_1,scr_entref_t p
       pcVar4 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
     pgVar5 = (gentity_s *)0x0;
   }
-  sVar2 = Scr_GetConstString(param_1,0);
+  sVar2 = Scr_GetConstString(scrContext,0);
   iVar3 = BGMovingPlatforms::IsMovingPlatform((int)(pgVar5->s).number);
   if (iVar3 == 0) {
     pcVar4 = va("Calling SEtMoverBehavior on entity that is not a mover. Entity number %d");
-    Scr_Error(COM_ERR_2388,param_1,pcVar4);
+    Scr_Error(COM_ERR_2388,scrContext,pcVar4);
   }
   if (sVar2 == scr_const.addmoverveltoprojectiles) {
     pSVar1 = &(pgVar5->s).staticState;
@@ -5234,7 +5236,7 @@ void __cdecl G_ScrMoverCmd_SetMoverBehavior(scrContext_t *param_1,scr_entref_t p
   }
   SL_ConvertToString(sVar2);
   pcVar4 = va("Undefined mover behavior %s");
-  Scr_Error(COM_ERR_2389,param_1,pcVar4);
+  Scr_Error(COM_ERR_2389,scrContext,pcVar4);
   return;
 }
 
@@ -5264,7 +5266,7 @@ void __cdecl G_ScrMoverCmd_SetMoverBehavior(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_SetMoverOptimized(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_SetMoverOptimized(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
@@ -5274,13 +5276,13 @@ void __cdecl G_ScrMoverCmd_SetMoverOptimized(scrContext_t *param_1,scr_entref_t 
   uint uVar5;
   gentity_s *pgVar6;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xa04,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
+    pgVar6 = g_entities + ((ulonglong)entref & 0xffffffff);
     sVar1 = pgVar6->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
@@ -5289,19 +5291,19 @@ void __cdecl G_ScrMoverCmd_SetMoverOptimized(scrContext_t *param_1,scr_entref_t 
       pcVar4 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
     pgVar6 = (gentity_s *)0x0;
   }
   iVar3 = BGMovingPlatforms::IsMovingPlatform((int)(pgVar6->s).number);
   if (iVar3 == 0) {
     pcVar4 = va("Calling SetMoverOptimized on entity that is not a mover. Entity number %d");
-    Scr_Error(COM_ERR_6626,param_1,pcVar4);
+    Scr_Error(COM_ERR_6626,scrContext,pcVar4);
   }
-  iVar3 = Scr_GetInt(param_1,0);
+  iVar3 = Scr_GetInt(scrContext,0);
   uVar2 = (pgVar6->s).staticState.turret.xmodel;
   uVar5 = uVar2 & 0xffffffdf;
   if (iVar3 != 0) {
@@ -5337,7 +5339,7 @@ void __cdecl G_ScrMoverCmd_SetMoverOptimized(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_SetMoverAntilagged(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_SetMoverAntilagged(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
@@ -5347,13 +5349,13 @@ void __cdecl G_ScrMoverCmd_SetMoverAntilagged(scrContext_t *param_1,scr_entref_t
   uint uVar5;
   gentity_s *pgVar6;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xa23,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
+    pgVar6 = g_entities + ((ulonglong)entref & 0xffffffff);
     sVar1 = pgVar6->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
@@ -5362,19 +5364,19 @@ void __cdecl G_ScrMoverCmd_SetMoverAntilagged(scrContext_t *param_1,scr_entref_t
       pcVar4 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
     pgVar6 = (gentity_s *)0x0;
   }
   iVar3 = BGMovingPlatforms::IsMovingPlatform((int)(pgVar6->s).number);
   if (iVar3 == 0) {
     pcVar4 = va("Calling SetMoverAntilagged on entity that is not a mover. Entity number %d");
-    Scr_Error(COM_ERR_6633,param_1,pcVar4);
+    Scr_Error(COM_ERR_6633,scrContext,pcVar4);
   }
-  iVar3 = Scr_GetInt(param_1,0);
+  iVar3 = Scr_GetInt(scrContext,0);
   uVar2 = (pgVar6->s).staticState.turret.xmodel;
   uVar5 = uVar2 & 0xffffffbf;
   if (iVar3 != 0) {
@@ -5424,7 +5426,7 @@ void __cdecl G_ScrMoverCmd_SetMoverAntilagged(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_SetMoverAvatar(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_SetMoverAvatar(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
@@ -5433,22 +5435,22 @@ void __cdecl G_ScrMoverCmd_SetMoverAvatar(scrContext_t *param_1,scr_entref_t par
   bool bVar4;
   uint uVar5;
   char *pcVar6;
+  char *name;
   char *pcVar7;
-  char *pcVar8;
-  DObj *pDVar9;
-  XAnimTree *pXVar10;
-  gentity_s *pgVar11;
+  DObj *pDVar8;
+  XAnimTree *pXVar9;
+  gentity_s *ent;
   
-  pgVar11 = (gentity_s *)0x0;
+  ent = (gentity_s *)0x0;
   uVar5 = 0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xa45,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar11 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar11->classname;
+    ent = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = ent->classname;
     if (((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
          (sVar1 != scr_const.script_origin)) &&
         ((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)))) &&
@@ -5456,14 +5458,14 @@ void __cdecl G_ScrMoverCmd_SetMoverAvatar(scrContext_t *param_1,scr_entref_t par
       pcVar6 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar6);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar6);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
   }
-  pcVar6 = Scr_GetString(param_1,0);
-  pcVar7 = Scr_GetString(param_1,1);
+  pcVar6 = Scr_GetString(scrContext,0);
+  name = Scr_GetString(scrContext,1);
   pGVar2 = GUtils::ms_gUtils;
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5472,49 +5474,49 @@ void __cdecl G_ScrMoverCmd_SetMoverAvatar(scrContext_t *param_1,scr_entref_t par
   }
   cVar3 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0x60))(GUtils::ms_gUtils,pcVar6);
   if (cVar3 != '\0') {
-    pcVar8 = va("Can\'t set the body model \'%s\' to a transient model from the server");
-    Scr_Error(COM_ERR_2390,param_1,pcVar8);
+    pcVar7 = va("Can\'t set the body model \'%s\' to a transient model from the server");
+    Scr_Error(COM_ERR_2390,scrContext,pcVar7);
   }
-  cVar3 = (**(code **)(pGVar2->_padding_ + 0x60))(pGVar2,pcVar7);
+  cVar3 = (**(code **)(pGVar2->_padding_ + 0x60))(pGVar2,name);
   if (cVar3 != '\0') {
-    pcVar8 = va("Can\'t set the head model \'%s\' to a transient model from the server");
-    Scr_Error(COM_ERR_2391,param_1,pcVar8);
+    pcVar7 = va("Can\'t set the head model \'%s\' to a transient model from the server");
+    Scr_Error(COM_ERR_2391,scrContext,pcVar7);
   }
-  G_Utils_SetModel(pgVar11,pcVar6);
+  G_Utils_SetModel(ent,pcVar6);
   bVar4 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
   if (bVar4) {
-    pDVar9 = Com_GetServerDObjForEnt(pgVar11);
-    if (pDVar9 != (DObj *)0x0) {
-      pXVar10 = DObjGetTree(pDVar9);
-      if ((pXVar10 != (XAnimTree *)0x0) && (pgVar11->model == 0)) {
-        Scr_Error(COM_ERR_2392,param_1,
+    pDVar8 = Com_GetServerDObjForEnt(ent);
+    if (pDVar8 != (DObj *)0x0) {
+      pXVar9 = DObjGetTree(pDVar8);
+      if ((pXVar9 != (XAnimTree *)0x0) && (ent->model == 0)) {
+        Scr_Error(COM_ERR_2392,scrContext,
                   "Cannot remove an entity\'s model while it is playing an animation. Call scriptmodelclearanim first.\n"
                  );
       }
     }
   }
-  (pgVar11->s).un.scriptMoverType = 8;
-  if (*pcVar7 != '\0') {
+  (ent->s).un.scriptMoverType = 8;
+  if (*name != '\0') {
     if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                          ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
     }
-    uVar5 = GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,pcVar7);
+    uVar5 = GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,name);
     if ((int)uVar5 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
   }
-  (pgVar11->s).staticState.turret.carrierEntNum = uVar5;
-  G_DObjUpdate(pgVar11,1);
-  pDVar9 = Com_GetServerDObjForEnt(pgVar11);
-  if ((pDVar9 != (DObj *)0x0) && ((pDVar9->flags & 0x10) != 0)) {
+  (ent->s).staticState.turret.carrierEntNum = uVar5;
+  G_DObjUpdate(ent,1);
+  pDVar8 = Com_GetServerDObjForEnt(ent);
+  if ((pDVar8 != (DObj *)0x0) && ((pDVar8->flags & 0x10) != 0)) {
     pcVar6 = va(
                "Trying to set model for entity in a way where the existing child models will no longer have the correct attach bones, this will cause child models to appear in front of the camera. %s\n"
                );
-    Scr_Error(COM_ERR_2393,param_1,pcVar6);
+    Scr_Error(COM_ERR_2393,scrContext,pcVar6);
   }
   return;
 }
@@ -5545,36 +5547,36 @@ void __cdecl G_ScrMoverCmd_SetMoverAvatar(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_SetMoverTransparentVolume(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_SetMoverTransparentVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
-  char *pcVar2;
-  gentity_s *pgVar3;
+  char *error;
+  gentity_s *pgVar2;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xa85,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar3 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar3->classname;
+    pgVar2 = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pgVar2->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar2 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar2);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar3 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    pgVar2 = (gentity_s *)0x0;
   }
-  (pgVar3->s).un.scriptMoverType = 0xb;
+  (pgVar2->s).un.scriptMoverType = 0xb;
   return;
 }
 
@@ -5606,52 +5608,52 @@ void __cdecl G_ScrMoverCmd_SetMoverTransparentVolume(scrContext_t *param_1,scr_e
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_BrCircleMoveTo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_BrCircleMoveTo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   undefined1 auVar2 [16];
   bool bVar3;
-  char *pcVar4;
-  gentity_s *pgVar5;
-  float fVar6;
+  char *error;
+  gentity_s *pEnt;
+  float fVar4;
   undefined1 extraout_var [12];
-  undefined1 auVar7 [64];
-  float fVar8;
+  undefined1 auVar5 [64];
+  float fDecelTime;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xa9e,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar5 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar5->classname;
+    pEnt = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pEnt->classname;
     if ((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
         (sVar1 != scr_const.script_origin)) &&
        (((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)) &&
         ((sVar1 != scr_const.light && (sVar1 != scr_const.script_vehicle)))))) {
-      pcVar4 = va(
-                 "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
-                 );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar4);
+      error = va(
+                "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
+                );
+      Scr_ObjectError(COM_ERR_2786,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar5 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    pEnt = (gentity_s *)0x0;
   }
-  if ((pgVar5->s).un.scriptMoverType != 9) {
+  if ((pEnt->s).un.scriptMoverType != 9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xaa0,
                        ASSERT_TYPE_ASSERT,
                        "(mSelf->s.un.scriptMoverType == ScriptMoverType_BrCircle)","%s");
   }
-  if (*(int *)&(pgVar5->s).lerp.pos == 0x16) {
+  if (*(int *)&(pEnt->s).lerp.pos == 0x16) {
     bVar3 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -5660,29 +5662,29 @@ void __cdecl G_ScrMoverCmd_BrCircleMoveTo(scrContext_t *param_1,scr_entref_t par
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                          ,"%s");
     }
-    Scr_Error(COM_ERR_5832,param_1,
+    Scr_Error(COM_ERR_5832,scrContext,
               "Cannot set an entity\'s position while it is playing a delta animation. Call scriptmodelclearanim first.\n"
              );
   }
   else {
-    local_58.v[0] = Scr_GetFloat(param_1,0);
-    local_58.v[1] = Scr_GetFloat(param_1,1);
-    local_58.v[2] = Scr_GetFloat(param_1,2);
-    fVar6 = Scr_GetFloat(param_1,3);
-    fVar8 = 0.0;
-    auVar7 = ZEXT1664(CONCAT124(extraout_var,fVar6));
-    if (0.0 < fVar6) {
+    local_58.v[0] = Scr_GetFloat(scrContext,0);
+    local_58.v[1] = Scr_GetFloat(scrContext,1);
+    local_58.v[2] = Scr_GetFloat(scrContext,2);
+    fVar4 = Scr_GetFloat(scrContext,3);
+    fDecelTime = 0.0;
+    auVar5 = ZEXT1664(CONCAT124(extraout_var,fVar4));
+    if (0.0 < fVar4) {
       auVar2._4_12_ = extraout_var;
-      auVar2._0_4_ = fVar6;
+      auVar2._0_4_ = fVar4;
       auVar2 = vmaxss_avx(auVar2,ZEXT416(0x3a83126f));
-      fVar6 = auVar2._0_4_;
+      fVar4 = auVar2._0_4_;
     }
     else {
-      fVar8 = 0.0;
-      Scr_ParamError(COM_ERR_5833,param_1,3,"total time must be positive");
-      fVar6 = auVar7._0_4_;
+      fDecelTime = 0.0;
+      Scr_ParamError(COM_ERR_5833,scrContext,3,"total time must be positive");
+      fVar4 = auVar5._0_4_;
     }
-    G_ScrMover_Move(pgVar5,&local_58,fVar6,0.0,fVar8);
+    G_ScrMover_Move(pEnt,&local_58,fVar4,0.0,fDecelTime);
   }
   return;
 }
@@ -5713,24 +5715,24 @@ void __cdecl G_ScrMoverCmd_BrCircleMoveTo(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_ScrMoverCmd_EnablePhysicsMoverPush(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_ScrMoverCmd_EnablePhysicsMoverPush(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   scr_string_t sVar1;
   uint uVar2;
   int iVar3;
   char *pcVar4;
-  ComErrorCode CVar5;
-  gentity_s *pgVar6;
+  ComErrorCode uniqueErrorCode;
+  gentity_s *pgVar5;
   
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_mover.cpp",0xac6,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar6 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    sVar1 = pgVar6->classname;
+    pgVar5 = g_entities + ((ulonglong)entref & 0xffffffff);
+    sVar1 = pgVar5->classname;
     if (((((sVar1 != scr_const.script_brushmodel) && (sVar1 != scr_const.script_model)) &&
          (sVar1 != scr_const.script_origin)) &&
         ((sVar1 != scr_const.script_arms && (sVar1 != scr_const.script_weapon)))) &&
@@ -5738,34 +5740,34 @@ void __cdecl G_ScrMoverCmd_EnablePhysicsMoverPush(scrContext_t *param_1,scr_entr
       pcVar4 = va(
                  "entity %i is not a script_brushmodel, script_model, script_origin, script_arms, script_weapon, light or script_vehicle"
                  );
-      Scr_ObjectError(COM_ERR_2786,param_1,pcVar4);
+      Scr_ObjectError(COM_ERR_2786,scrContext,pcVar4);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_2787,param_1,"not an entity");
-    pgVar6 = (gentity_s *)0x0;
+    Scr_ObjectError(COM_ERR_2787,scrContext,"not an entity");
+    pgVar5 = (gentity_s *)0x0;
   }
-  iVar3 = BGMovingPlatforms::IsMovingPlatform((int)(pgVar6->s).number);
+  iVar3 = BGMovingPlatforms::IsMovingPlatform((int)(pgVar5->s).number);
   if (iVar3 == 0) {
     pcVar4 = "EnablePhysicsMoverPUsh must be called on a moving platform.";
-    CVar5 = COM_ERR_6559;
+    uniqueErrorCode = COM_ERR_6559;
   }
   else {
-    if ((*(int *)&(pgVar6->s).lerp.pos == 0xc) && (*(int *)&(pgVar6->s).lerp.apos == 0xc)) {
-      iVar3 = Scr_GetInt(param_1,0);
-      uVar2 = (pgVar6->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
+    if ((*(int *)&(pgVar5->s).lerp.pos == 0xc) && (*(int *)&(pgVar5->s).lerp.apos == 0xc)) {
+      iVar3 = Scr_GetInt(scrContext,0);
+      uVar2 = (pgVar5->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
       if (iVar3 != 0) {
-        (pgVar6->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX = uVar2 | 0x200;
+        (pgVar5->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX = uVar2 | 0x200;
         return;
       }
-      (pgVar6->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX = uVar2 & 0xfffffdff;
+      (pgVar5->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX = uVar2 & 0xfffffdff;
       return;
     }
     pcVar4 = 
     "EnablePhysicsMoverPUsh must be called on a server-authoritative-physics moving platform.";
-    CVar5 = COM_ERR_6560;
+    uniqueErrorCode = COM_ERR_6560;
   }
-  Scr_Error(CVar5,param_1,pcVar4);
+  Scr_Error(uniqueErrorCode,scrContext,pcVar4);
   return;
 }
 

@@ -16,14 +16,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141FABC40  DevGui_GetScreenLeft  (devgui/devgui_util.cpp:47)
 
-int __cdecl DevGui_GetScreenLeft(ScreenPlacement *param_1)
+int __cdecl DevGui_GetScreenLeft(ScreenPlacement *scrPlace)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  fVar1 = ScrPlace_ApplyX(param_1,0.0,1);
+  fVar1 = ScrPlace_ApplyX(scrPlace,0.0,1);
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._0_4_ = fVar1 + 0.5;
   auVar3._12_4_ = 0;
@@ -36,14 +36,14 @@ int __cdecl DevGui_GetScreenLeft(ScreenPlacement *param_1)
 
 // 141FABCE0  DevGui_GetScreenTop  (devgui/devgui_util.cpp:59)
 
-int __cdecl DevGui_GetScreenTop(ScreenPlacement *param_1)
+int __cdecl DevGui_GetScreenTop(ScreenPlacement *scrPlace)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  fVar1 = ScrPlace_ApplyX(param_1,0.0,1);
+  fVar1 = ScrPlace_ApplyX(scrPlace,0.0,1);
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._0_4_ = fVar1 + 0.5;
   auVar3._12_4_ = 0;
@@ -56,14 +56,14 @@ int __cdecl DevGui_GetScreenTop(ScreenPlacement *param_1)
 
 // 141FABC90  DevGui_GetScreenRight  (devgui/devgui_util.cpp:71)
 
-int __cdecl DevGui_GetScreenRight(ScreenPlacement *param_1)
+int __cdecl DevGui_GetScreenRight(ScreenPlacement *scrPlace)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  fVar1 = ScrPlace_ApplyX(param_1,0.0,3);
+  fVar1 = ScrPlace_ApplyX(scrPlace,0.0,3);
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._0_4_ = fVar1 + 0.5;
   auVar3._12_4_ = 0;
@@ -76,14 +76,14 @@ int __cdecl DevGui_GetScreenRight(ScreenPlacement *param_1)
 
 // 141FABBF0  DevGui_GetScreenBottom  (devgui/devgui_util.cpp:92)
 
-int __cdecl DevGui_GetScreenBottom(ScreenPlacement *param_1)
+int __cdecl DevGui_GetScreenBottom(ScreenPlacement *scrPlace)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  fVar1 = ScrPlace_ApplyY(param_1,0.0,3);
+  fVar1 = ScrPlace_ApplyY(scrPlace,0.0,3);
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._0_4_ = fVar1 + 0.5;
   auVar3._12_4_ = 0;
@@ -113,7 +113,7 @@ int __cdecl DevGui_GetScreenBottom(ScreenPlacement *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl DevGui_DrawBox(int param_1,int param_2,int param_3,int param_4,uchar *param_5)
+void __cdecl DevGui_DrawBox(int x,int y,int w,int h,uchar *color)
 
 {
   undefined1 auVar1 [16];
@@ -122,35 +122,34 @@ void __cdecl DevGui_DrawBox(int param_1,int param_2,int param_3,int param_4,ucha
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_3 == 0) {
+  if (w == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_util.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"(w)","%s");
   }
-  if (param_4 == 0) {
+  if (h == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_util.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(h)","%s");
   }
-  auVar1 = vpmovzxbd_avx(ZEXT416(*(uint *)param_5));
+  auVar1 = vpmovzxbd_avx(ZEXT416(*(uint *)color));
   auVar1 = vcvtdq2ps_avx(auVar1);
   local_48.v[0] = auVar1._0_4_ * 0.003921569;
   local_48.v[1] = auVar1._4_4_ * 0.003921569;
   local_48.v[2] = auVar1._8_4_ * 0.003921569;
   local_48.v[3] = auVar1._12_4_ * 0.003921569;
   R_AddCmdDrawStretchPic
-            ((float)param_1,(float)param_2,(float)param_3,(float)param_4,0.0,0.0,0.0,0.0,&local_48,
-             cls.whiteMaterial);
+            ((float)x,(float)y,(float)w,(float)h,0.0,0.0,0.0,0.0,&local_48,cls.whiteMaterial);
   return;
 }
 
 
 // 141FAB5F0  DevGui_DrawBoxCentered  (devgui/devgui_util.cpp:133)
 
-void __cdecl DevGui_DrawBoxCentered(int param_1,int param_2,int param_3,int param_4,uchar *param_5)
+void __cdecl DevGui_DrawBoxCentered(int centerX,int centerY,int w,int h,uchar *color)
 
 {
-  DevGui_DrawBox(param_1 - param_3 / 2,param_2 - param_4 / 2,param_3,param_4,param_5);
+  DevGui_DrawBox(centerX - w / 2,centerY - h / 2,w,h,color);
   return;
 }
 
@@ -174,8 +173,7 @@ void __cdecl DevGui_DrawBoxCentered(int param_1,int param_2,int param_3,int para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl
-DevGui_DrawBevelBox(int param_1,int param_2,int param_3,int param_4,float param_5,uchar *param_6)
+void __cdecl DevGui_DrawBevelBox(int x,int y,int w,int h,float shade,uchar *color)
 
 {
   int iVar1;
@@ -189,7 +187,7 @@ DevGui_DrawBevelBox(int param_1,int param_2,int param_3,int param_4,float param_
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
+  float max;
   undefined1 auStackY_158 [32];
   vec4_t local_128;
   vec2_t local_118;
@@ -202,34 +200,34 @@ DevGui_DrawBevelBox(int param_1,int param_2,int param_3,int param_4,float param_
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_158;
-  if ((float)param_3 < 8.0) {
+  if ((float)w < 8.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_util.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(w >= (4 * 2.0f))","%s");
   }
-  if ((float)param_4 < 8.0) {
+  if ((float)h < 8.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_util.cpp",0x98,
                        ASSERT_TYPE_ASSERT,"(h >= (4 * 2.0f))","%s");
   }
-  local_128.v[0] = (float)*param_6 * 0.003921569;
-  local_128.v[1] = (float)param_6[1] * 0.003921569;
-  local_128.v[2] = (float)param_6[2] * 0.003921569;
-  local_128.v[3] = (float)param_6[3] * 0.003921569;
-  DevGui_DrawBox(param_1,param_2,param_3,param_4,param_6);
-  local_128.v[1] = param_5 * local_128.v[1];
-  local_128.v[2] = param_5 * local_128.v[2];
-  local_128.v[0] = param_5 * local_128.v[0];
-  fVar12 = 1.0;
+  local_128.v[0] = (float)*color * 0.003921569;
+  local_128.v[1] = (float)color[1] * 0.003921569;
+  local_128.v[2] = (float)color[2] * 0.003921569;
+  local_128.v[3] = (float)color[3] * 0.003921569;
+  DevGui_DrawBox(x,y,w,h,color);
+  local_128.v[1] = shade * local_128.v[1];
+  local_128.v[2] = shade * local_128.v[2];
+  local_128.v[0] = shade * local_128.v[0];
+  max = 1.0;
   local_128.v[0] = I_fclamp(local_128.v[0],0.0,1.0);
-  local_128.v[1] = I_fclamp(local_128.v[1],0.0,fVar12);
-  local_128.v[2] = I_fclamp(local_128.v[2],0.0,fVar12);
-  iVar2 = param_4 + param_2;
-  fVar10 = (float)param_1;
-  fVar9 = (float)(param_1 + 4);
+  local_128.v[1] = I_fclamp(local_128.v[1],0.0,max);
+  local_128.v[2] = I_fclamp(local_128.v[2],0.0,max);
+  iVar2 = h + y;
+  fVar10 = (float)x;
+  fVar9 = (float)(x + 4);
   fVar8 = (float)(iVar2 + -4);
-  fVar11 = (float)param_2;
-  fVar6 = (float)(param_2 + 4);
+  fVar11 = (float)y;
+  fVar6 = (float)(y + 4);
   fVar7 = (float)iVar2;
   local_118.v[0] = fVar10;
   local_118.v[1] = fVar11;
@@ -240,13 +238,13 @@ DevGui_DrawBevelBox(int param_1,int param_2,int param_3,int param_4,float param_
   local_100 = fVar10;
   local_fc = fVar7;
   R_AddCmdDrawQuadPic(&local_118,&local_128,cls.whiteMaterial);
-  local_128.v[0] = param_5 * local_128.v[0];
-  local_128.v[1] = param_5 * local_128.v[1];
-  local_128.v[2] = param_5 * local_128.v[2];
-  local_128.v[0] = I_fclamp(local_128.v[0],0.0,fVar12);
-  local_128.v[1] = I_fclamp(local_128.v[1],0.0,fVar12);
-  local_128.v[2] = I_fclamp(local_128.v[2],0.0,fVar12);
-  iVar1 = param_3 + param_1;
+  local_128.v[0] = shade * local_128.v[0];
+  local_128.v[1] = shade * local_128.v[1];
+  local_128.v[2] = shade * local_128.v[2];
+  local_128.v[0] = I_fclamp(local_128.v[0],0.0,max);
+  local_128.v[1] = I_fclamp(local_128.v[1],0.0,max);
+  local_128.v[2] = I_fclamp(local_128.v[2],0.0,max);
+  iVar1 = w + x;
   iVar3 = iVar1 + -4;
   fVar4 = (float)iVar3;
   fVar5 = (float)iVar1;
@@ -259,12 +257,12 @@ DevGui_DrawBevelBox(int param_1,int param_2,int param_3,int param_4,float param_
   local_100 = fVar9;
   local_fc = fVar6;
   R_AddCmdDrawQuadPic(&local_118,&local_128,cls.whiteMaterial);
-  local_128.v[1] = param_5 * local_128.v[1];
-  local_128.v[2] = param_5 * local_128.v[2];
-  local_128.v[0] = param_5 * local_128.v[0];
-  local_128.v[0] = I_fclamp(local_128.v[0],0.0,fVar12);
-  local_128.v[1] = I_fclamp(local_128.v[1],0.0,fVar12);
-  local_128.v[2] = I_fclamp(local_128.v[2],0.0,fVar12);
+  local_128.v[1] = shade * local_128.v[1];
+  local_128.v[2] = shade * local_128.v[2];
+  local_128.v[0] = shade * local_128.v[0];
+  local_128.v[0] = I_fclamp(local_128.v[0],0.0,max);
+  local_128.v[1] = I_fclamp(local_128.v[1],0.0,max);
+  local_128.v[2] = I_fclamp(local_128.v[2],0.0,max);
   local_118.v[0] = fVar10;
   local_118.v[1] = fVar7;
   local_110 = fVar9;
@@ -274,18 +272,18 @@ DevGui_DrawBevelBox(int param_1,int param_2,int param_3,int param_4,float param_
   local_100 = fVar5;
   local_fc = fVar7;
   R_AddCmdDrawQuadPic(&local_118,&local_128,cls.whiteMaterial);
-  local_128.v[0] = param_5 * local_128.v[0];
-  local_128.v[1] = param_5 * local_128.v[1];
-  local_128.v[2] = param_5 * local_128.v[2];
-  local_128.v[0] = I_fclamp(local_128.v[0],0.0,fVar12);
-  local_128.v[1] = I_fclamp(local_128.v[1],0.0,fVar12);
-  local_128.v[2] = I_fclamp(local_128.v[2],0.0,fVar12);
+  local_128.v[0] = shade * local_128.v[0];
+  local_128.v[1] = shade * local_128.v[1];
+  local_128.v[2] = shade * local_128.v[2];
+  local_128.v[0] = I_fclamp(local_128.v[0],0.0,max);
+  local_128.v[1] = I_fclamp(local_128.v[1],0.0,max);
+  local_128.v[2] = I_fclamp(local_128.v[2],0.0,max);
   local_118.v[0] = (float)iVar1;
   local_10c = (float)iVar2;
   local_110 = (float)iVar1;
   local_104 = (float)(iVar2 + -4);
   local_108 = (float)iVar3;
-  local_fc = (float)(param_2 + 4);
+  local_fc = (float)(y + 4);
   local_100 = (float)iVar3;
   local_118.v[1] = fVar11;
   R_AddCmdDrawQuadPic(&local_118,&local_128,cls.whiteMaterial);
@@ -312,7 +310,7 @@ DevGui_DrawBevelBox(int param_1,int param_2,int param_3,int param_4,float param_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl DevGui_DrawLine(vec2_t *param_1,vec2_t *param_2,int param_3,uchar *param_4)
+void __cdecl DevGui_DrawLine(vec2_t *start,vec2_t *end,int width,uchar *color)
 
 {
   undefined1 auVar1 [16];
@@ -330,10 +328,10 @@ void __cdecl DevGui_DrawLine(vec2_t *param_1,vec2_t *param_2,int param_3,uchar *
   undefined1 auVar7 [64];
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_f8;
-  fVar9 = param_2->v[0];
-  fVar10 = param_1->v[0];
-  fVar5 = param_2->v[1];
-  fVar4 = param_1->v[1];
+  fVar9 = end->v[0];
+  fVar10 = start->v[0];
+  fVar5 = end->v[1];
+  fVar4 = start->v[1];
   auVar8 = ZEXT464(0x3f800000);
   auVar6 = vminss_avx(ZEXT416((uint)fVar10),ZEXT416((uint)fVar9));
   fVar2 = fVar9 - fVar10;
@@ -353,15 +351,15 @@ void __cdecl DevGui_DrawLine(vec2_t *param_1,vec2_t *param_2,int param_3,uchar *
   }
   for (; fVar2 < 0.0; fVar2 = fVar2 + 360.0) {
   }
-  auVar1 = vpmovzxbd_avx(ZEXT416(*(uint *)param_4));
+  auVar1 = vpmovzxbd_avx(ZEXT416(*(uint *)color));
   auVar1 = vcvtdq2ps_avx(auVar1);
   local_88.v[0] = auVar1._0_4_ * 0.003921569;
   local_88.v[1] = auVar1._4_4_ * 0.003921569;
   local_88.v[2] = auVar1._8_4_ * 0.003921569;
   local_88.v[3] = auVar1._12_4_ * 0.003921569;
   R_AddCmdDrawStretchPicRotateXY
-            (fVar9 - auVar7._0_4_ * 0.5,fVar10 - (float)(param_3 / 2),auVar7._0_4_,(float)param_3,
-             0.0,0.0,auVar8._0_4_,auVar8._0_4_,fVar2,false,true,&local_88,cls.whiteMaterial);
+            (fVar9 - auVar7._0_4_ * 0.5,fVar10 - (float)(width / 2),auVar7._0_4_,(float)width,0.0,
+             0.0,auVar8._0_4_,auVar8._0_4_,fVar2,false,true,&local_88,cls.whiteMaterial);
   return;
 }
 
@@ -385,31 +383,31 @@ void __cdecl DevGui_DrawLine(vec2_t *param_1,vec2_t *param_2,int param_3,uchar *
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl DevGui_DrawFont(int param_1,int param_2,uchar *param_3,char *param_4)
+void __cdecl DevGui_DrawFont(int x,int y,uchar *color,char *text)
 
 {
   undefined1 auVar1 [16];
-  int iVar2;
+  int fontHeight;
   undefined1 auStackY_88 [32];
   vec4_t local_38;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_4 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_util.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (*param_4 != '\0') {
-    auVar1 = vpmovzxbd_avx(ZEXT416(*(uint *)param_3));
+  if (*text != '\0') {
+    auVar1 = vpmovzxbd_avx(ZEXT416(*(uint *)color));
     auVar1 = vcvtdq2ps_avx(auVar1);
     local_38.v[0] = auVar1._0_4_ * 0.003921569;
     local_38.v[1] = auVar1._4_4_ * 0.003921569;
     local_38.v[2] = auVar1._8_4_ * 0.003921569;
     local_38.v[3] = auVar1._12_4_ * 0.003921569;
-    iVar2 = R_TextHeight(cls.consoleFont);
-    R_AddCmdDrawText(param_4,0x7fffffff,cls.consoleFont,iVar2,(float)param_1,
-                     (float)(param_2 + iVar2),1.0,1.0,0.0,&local_38);
+    fontHeight = R_TextHeight(cls.consoleFont);
+    R_AddCmdDrawText(text,0x7fffffff,cls.consoleFont,fontHeight,(float)x,(float)(y + fontHeight),1.0
+                     ,1.0,0.0,&local_38);
   }
   return;
 }
@@ -434,36 +432,36 @@ void __cdecl DevGui_DrawFont(int param_1,int param_2,uchar *param_3,char *param_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl DevGui_DrawFontCentered(int param_1,int param_2,uchar *param_3,char *param_4)
+void __cdecl DevGui_DrawFontCentered(int x,int y,uchar *color,char *text)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
   int iVar3;
-  int iVar4;
+  int fontHeight;
   undefined1 auStackY_98 [32];
   vec4_t local_48;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_98;
-  if ((param_4 != (char *)0x0) && (*param_4 != '\0')) {
-    iVar2 = R_TextWidth(param_4,0,cls.consoleFont);
+  if ((text != (char *)0x0) && (*text != '\0')) {
+    iVar2 = R_TextWidth(text,0,cls.consoleFont);
     iVar3 = R_TextHeight(cls.consoleFont);
-    if (param_4 == (char *)0x0) {
+    if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_util.cpp",0x121,
                          ASSERT_TYPE_ASSERT,"(text)","%s");
     }
-    if (*param_4 != '\0') {
-      auVar1 = vpmovzxbd_avx(ZEXT416(*(uint *)param_3));
+    if (*text != '\0') {
+      auVar1 = vpmovzxbd_avx(ZEXT416(*(uint *)color));
       auVar1 = vcvtdq2ps_avx(auVar1);
       local_48.v[0] = auVar1._0_4_ * 0.003921569;
       local_48.v[1] = auVar1._4_4_ * 0.003921569;
       local_48.v[2] = auVar1._8_4_ * 0.003921569;
       local_48.v[3] = auVar1._12_4_ * 0.003921569;
-      iVar4 = R_TextHeight(cls.consoleFont);
-      R_AddCmdDrawText(param_4,0x7fffffff,cls.consoleFont,iVar4,(float)(param_1 - iVar2 / 2),
-                       (float)(iVar4 + (param_2 - iVar3 / 2)),1.0,1.0,0.0,&local_48);
+      fontHeight = R_TextHeight(cls.consoleFont);
+      R_AddCmdDrawText(text,0x7fffffff,cls.consoleFont,fontHeight,(float)(x - iVar2 / 2),
+                       (float)(fontHeight + (y - iVar3 / 2)),1.0,1.0,0.0,&local_48);
     }
     return;
   }
@@ -490,12 +488,12 @@ void __cdecl DevGui_DrawFontCentered(int param_1,int param_2,uchar *param_3,char
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl DevGui_GetFontWidth(char *param_1)
+int __cdecl DevGui_GetFontWidth(char *text)
 
 {
   int iVar1;
   
-  iVar1 = R_TextWidth(param_1,0,cls.consoleFont);
+  iVar1 = R_TextWidth(text,0,cls.consoleFont);
   return iVar1;
 }
 
@@ -529,13 +527,13 @@ int __cdecl DevGui_GetFontHeight(void)
 
 // 141FABBD0  DevGui_GetIntDvarValue  (devgui/devgui_util.cpp:370)
 
-int __cdecl DevGui_GetIntDvarValue(char *param_1)
+int __cdecl DevGui_GetIntDvarValue(char *dvarName)
 
 {
   int iVar1;
   char *_Str;
   
-  _Str = Dvar_GetVariantString(param_1);
+  _Str = Dvar_GetVariantString(dvarName);
                     /* WARNING: Could not recover jumptable at 0x000141fabbe0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   iVar1 = atoi(_Str);
@@ -545,55 +543,55 @@ int __cdecl DevGui_GetIntDvarValue(char *param_1)
 
 // 141FABB90  DevGui_GetFloatDvarValue  (devgui/devgui_util.cpp:380)
 
-float __cdecl DevGui_GetFloatDvarValue(char *param_1)
+float __cdecl DevGui_GetFloatDvarValue(char *dvarName)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  float fVar3;
+  uint checksum;
+  dvar_t *pdVar1;
+  float fVar2;
   
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar1 = Dvar_FindMalleableVar(checksum);
+  if (pdVar1 == (dvar_t *)0x0) {
     return 0.0;
   }
-  if ((pdVar2->type != '\x01') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
+  if ((pdVar1->type != '\x01') && ((pdVar1->type != '\t' || ((pdVar1->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa32,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_FLOAT || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->type ) = %i");
   }
-  if (pdVar2->type == '\x01') {
-    return (pdVar2->current).value;
+  if (pdVar1->type == '\x01') {
+    return (pdVar1->current).value;
   }
-  fVar3 = Dvar_StringToFloat((pdVar2->current).string);
-  return fVar3;
+  fVar2 = Dvar_StringToFloat((pdVar1->current).string);
+  return fVar2;
 }
 
 
 // 141FABD80  DevGui_SetIntDvarValue  (devgui/devgui_util.cpp:389)
 
-void __cdecl DevGui_SetIntDvarValue(char *param_1,int param_2)
+void __cdecl DevGui_SetIntDvarValue(char *dvarName,int value)
 
 {
-  char *pcVar1;
+  char *string;
   
-  pcVar1 = va("%i");
-  Dvar_SetFromStringByNameFromSource(param_1,pcVar1,DVAR_SOURCE_DEVGUI);
+  string = va("%i");
+  Dvar_SetFromStringByNameFromSource(dvarName,string,DVAR_SOURCE_DEVGUI);
   return;
 }
 
 
 // 141FABD30  DevGui_SetFloatDvarValue  (devgui/devgui_util.cpp:398)
 
-void __cdecl DevGui_SetFloatDvarValue(char *param_1,float param_2)
+void __cdecl DevGui_SetFloatDvarValue(char *dvarName,float value)
 
 {
-  char *pcVar1;
+  char *string;
   
-  pcVar1 = va("%g");
-  Dvar_SetFromStringByNameFromSource(param_1,pcVar1,DVAR_SOURCE_DEVGUI);
+  string = va("%g");
+  Dvar_SetFromStringByNameFromSource(dvarName,string,DVAR_SOURCE_DEVGUI);
   return;
 }
 

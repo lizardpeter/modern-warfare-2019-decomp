@@ -3,7 +3,7 @@
 // 142B93DB0  setAxisAngle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/quaternion/hkquaterniond.cpp:14)
 
 void __thiscall
-hkQuaterniond::setAxisAngle(hkQuaterniond *this,hkVector4d *param_1,hkSimdDouble64 *param_2)
+hkQuaterniond::setAxisAngle(hkQuaterniond *this,hkVector4d *axis,hkSimdDouble64 *angle)
 
 {
   double dVar1;
@@ -12,13 +12,13 @@ hkQuaterniond::setAxisAngle(hkQuaterniond *this,hkVector4d *param_1,hkSimdDouble
   double dVar4;
   double dVar5;
   
-  dVar4 = g_vectordConstants[0x15].xy.m128d_f64[0] * (param_2->m_real).m128d_f64[0];
+  dVar4 = g_vectordConstants[0x15].xy.m128d_f64[0] * (angle->m_real).m128d_f64[0];
   dVar2 = hkMath::sin(dVar4);
   dVar5 = dVar2;
   dVar3 = hkMath::cos(dVar4);
-  dVar4 = (param_1->m_quad).xy.m128d_f64[0];
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
-  (this->m_vec).m_quad.zw.m128d_f64[0] = dVar2 * (param_1->m_quad).zw.m128d_f64[0];
+  dVar4 = (axis->m_quad).xy.m128d_f64[0];
+  dVar1 = (axis->m_quad).xy.m128d_f64[1];
+  (this->m_vec).m_quad.zw.m128d_f64[0] = dVar2 * (axis->m_quad).zw.m128d_f64[0];
   (this->m_vec).m_quad.zw.m128d_f64[1] = dVar3;
   (this->m_vec).m_quad.xy.m128d_f64[0] = dVar2 * dVar4;
   (this->m_vec).m_quad.xy.m128d_f64[1] = dVar5 * dVar1;
@@ -28,14 +28,14 @@ hkQuaterniond::setAxisAngle(hkQuaterniond *this,hkVector4d *param_1,hkSimdDouble
 
 // 142B93E40  setAxisAngle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/quaternion/hkquaterniond.cpp:25)
 
-void __thiscall hkQuaterniond::setAxisAngle(hkQuaterniond *this,hkVector4d *param_1,double param_2)
+void __thiscall hkQuaterniond::setAxisAngle(hkQuaterniond *this,hkVector4d *axis,double angle)
 
 {
   hkSimdDouble64 local_18;
   
-  local_18.m_real.m128d_f64[0] = param_2;
-  local_18.m_real.m128d_f64[1] = param_2;
-  setAxisAngle(this,param_1,&local_18);
+  local_18.m_real.m128d_f64[0] = angle;
+  local_18.m_real.m128d_f64[1] = angle;
+  setAxisAngle(this,axis,&local_18);
   return;
 }
 
@@ -43,8 +43,7 @@ void __thiscall hkQuaterniond::setAxisAngle(hkQuaterniond *this,hkVector4d *para
 // 142B93E70  setAxisAngle_Approximate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/quaternion/hkquaterniond.cpp:30)
 
 void __thiscall
-hkQuaterniond::setAxisAngle_Approximate
-          (hkQuaterniond *this,hkVector4d *param_1,hkSimdDouble64 *param_2)
+hkQuaterniond::setAxisAngle_Approximate(hkQuaterniond *this,hkVector4d *axis,hkSimdDouble64 *angle)
 
 {
   double dVar1;
@@ -53,13 +52,13 @@ hkQuaterniond::setAxisAngle_Approximate
   double dVar4;
   double dVar5;
   
-  dVar4 = g_vectordConstants[0x15].xy.m128d_f64[0] * (param_2->m_real).m128d_f64[0];
+  dVar4 = g_vectordConstants[0x15].xy.m128d_f64[0] * (angle->m_real).m128d_f64[0];
   dVar2 = hkMath::sin(dVar4);
   dVar5 = dVar2;
   dVar3 = hkMath::cos(dVar4);
-  dVar4 = (param_1->m_quad).xy.m128d_f64[0];
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
-  (this->m_vec).m_quad.zw.m128d_f64[0] = dVar2 * (param_1->m_quad).zw.m128d_f64[0];
+  dVar4 = (axis->m_quad).xy.m128d_f64[0];
+  dVar1 = (axis->m_quad).xy.m128d_f64[1];
+  (this->m_vec).m_quad.zw.m128d_f64[0] = dVar2 * (axis->m_quad).zw.m128d_f64[0];
   (this->m_vec).m_quad.zw.m128d_f64[1] = dVar3;
   (this->m_vec).m_quad.xy.m128d_f64[0] = dVar2 * dVar4;
   (this->m_vec).m_quad.xy.m128d_f64[1] = dVar5 * dVar1;
@@ -71,8 +70,7 @@ hkQuaterniond::setAxisAngle_Approximate
 
 void __thiscall
 hkQuaterniond::setFromEulerAngles
-          (hkQuaterniond *this,hkSimdDouble64 *param_1,hkSimdDouble64 *param_2,
-          hkSimdDouble64 *param_3)
+          (hkQuaterniond *this,hkSimdDouble64 *roll,hkSimdDouble64 *pitch,hkSimdDouble64 *yaw)
 
 {
   double dVar1;
@@ -96,8 +94,8 @@ hkQuaterniond::setFromEulerAngles
   undefined1 auVar15 [64];
   undefined1 extraout_var_01 [56];
   
-  dVar10 = (param_1->m_real).m128d_f64[0];
-  dVar1 = (param_2->m_real).m128d_f64[0];
+  dVar10 = (roll->m_real).m128d_f64[0];
+  dVar1 = (pitch->m_real).m128d_f64[0];
   auVar3._0_8_ = dVar10 * g_vectordConstants[0x15].xy.m128d_f64[0];
   auVar3._8_8_ = dVar10 * g_vectordConstants[0x15].xy.m128d_f64[1];
   auVar8 = ZEXT1664(auVar3);
@@ -120,7 +118,7 @@ hkQuaterniond::setFromEulerAngles
   auVar6 = vunpcklpd_avx(auVar8._0_16_,auVar12._0_16_);
   auVar5 = vunpckhpd_avx(auVar6,auVar6);
   auVar2 = vunpckhpd_avx(auVar3,auVar3);
-  dVar7 = g_vectordConstants[0x15].xy.m128d_f64[0] * (param_3->m_real).m128d_f64[0];
+  dVar7 = g_vectordConstants[0x15].xy.m128d_f64[0] * (yaw->m_real).m128d_f64[0];
   dVar11 = auVar2._0_8_ * auVar5._0_8_;
   dVar13 = auVar3._0_8_ * auVar5._8_8_;
   dVar14 = auVar2._0_8_ * auVar6._0_8_;
@@ -154,19 +152,19 @@ hkQuaterniond::setFromEulerAngles
 // 142B94570  setFromEulerAngles  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/quaternion/hkquaterniond.cpp:85)
 
 void __thiscall
-hkQuaterniond::setFromEulerAngles(hkQuaterniond *this,double param_1,double param_2,double param_3)
+hkQuaterniond::setFromEulerAngles(hkQuaterniond *this,double roll,double pitch,double yaw)
 
 {
   hkSimdDouble64 local_38;
   hkSimdDouble64 local_28;
   hkSimdDouble64 local_18;
   
-  local_38.m_real.m128d_f64[0] = param_3;
-  local_38.m_real.m128d_f64[1] = param_3;
-  local_28.m_real.m128d_f64[0] = param_2;
-  local_28.m_real.m128d_f64[1] = param_2;
-  local_18.m_real.m128d_f64[0] = param_1;
-  local_18.m_real.m128d_f64[1] = param_1;
+  local_38.m_real.m128d_f64[0] = yaw;
+  local_38.m_real.m128d_f64[1] = yaw;
+  local_28.m_real.m128d_f64[0] = pitch;
+  local_28.m_real.m128d_f64[1] = pitch;
+  local_18.m_real.m128d_f64[0] = roll;
+  local_18.m_real.m128d_f64[1] = roll;
   setFromEulerAngles(this,&local_18,&local_28,&local_38);
   return;
 }
@@ -197,7 +195,7 @@ hkQuaterniond::getAngleSr(hkQuaterniond *this,hkSimdDouble64 *__return_storage_p
 // global g_mantissaMaskd 144575a40 HighGlobal ulong64[2] (16)
 // global g_vectordConstants 1486ed320 HighGlobal __m128d (16)
 
-uint __thiscall hkQuaterniond::isOk(hkQuaterniond *this,double param_1)
+uint __thiscall hkQuaterniond::isOk(hkQuaterniond *this,double epsilon)
 
 {
   undefined1 auVar1 [16];
@@ -230,7 +228,7 @@ uint __thiscall hkQuaterniond::isOk(hkQuaterniond *this,double param_1)
   auVar3 = vsubpd_avx(auVar6,(undefined1  [16])g_vectordConstants[6].xy.m128d_f64);
   auVar3 = vpsllq_avx(auVar3,1);
   auVar3 = vpsrlq_avx(auVar3,1);
-  if ((bVar2) && (auVar3._0_8_ < param_1)) {
+  if ((bVar2) && (auVar3._0_8_ < epsilon)) {
     return 1;
   }
   return 0;
@@ -242,7 +240,7 @@ uint __thiscall hkQuaterniond::isOk(hkQuaterniond *this,double param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkQuaterniond::set(hkQuaterniond *this,hkRotationImpl<double> *param_1)
+void __thiscall hkQuaterniond::set(hkQuaterniond *this,hkRotationImpl<double> *r)
 
 {
   int iVar1;
@@ -260,13 +258,12 @@ void __thiscall hkQuaterniond::set(hkQuaterniond *this,hkRotationImpl<double> *p
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_98;
-  if (*(double *)param_1 + *(double *)&param_1->field_0x28 + *(double *)&param_1->field_0x50 <= 0.0)
-  {
+  if (*(double *)r + *(double *)&r->field_0x28 + *(double *)&r->field_0x50 <= 0.0) {
     local_80[0] = 1;
-    uVar3 = (ulonglong)(*(double *)param_1 < *(double *)&param_1->field_0x28);
+    uVar3 = (ulonglong)(*(double *)r < *(double *)&r->field_0x28);
     local_80[1] = 2;
     local_80[2] = 0;
-    if (*(double *)(&param_1->field_0x0 + uVar3 * 0x28) < *(double *)&param_1->field_0x50) {
+    if (*(double *)(&r->field_0x0 + uVar3 * 0x28) < *(double *)&r->field_0x50) {
       uVar3 = 2;
     }
     iVar1 = local_80[uVar3];
@@ -275,37 +272,35 @@ void __thiscall hkQuaterniond::set(hkQuaterniond *this,hkRotationImpl<double> *p
     iVar2 = local_80[lVar9];
     lVar7 = (longlong)iVar2;
     local_60[uVar3] = 0.0;
-    pdVar4 = (double *)(&param_1->field_0x0 + lVar7 * 8 + lVar9 * 0x20);
+    pdVar4 = (double *)(&r->field_0x0 + lVar7 * 8 + lVar9 * 0x20);
     if (1 < iVar2) {
-      pdVar4 = (double *)(&param_1->field_0x10 + (longlong)(iVar2 + -2) * 8 + lVar9 * 0x20);
+      pdVar4 = (double *)(&r->field_0x10 + (longlong)(iVar2 + -2) * 8 + lVar9 * 0x20);
     }
     lVar6 = lVar9 * 8;
     if (1 < iVar1) {
       lVar6 = (longlong)(iVar1 + -2) * 8 + 0x10;
     }
-    local_60[3] = (*pdVar4 - *(double *)(&param_1->field_0x0 + lVar6 + lVar7 * 0x20)) * INFINITY;
+    local_60[3] = (*pdVar4 - *(double *)(&r->field_0x0 + lVar6 + lVar7 * 0x20)) * INFINITY;
     if (iVar1 < 2) {
-      pdVar4 = (double *)(&param_1->field_0x0 + lVar9 * 8 + uVar3 * 0x20);
+      pdVar4 = (double *)(&r->field_0x0 + lVar9 * 8 + uVar3 * 0x20);
     }
     else {
-      pdVar4 = (double *)(&param_1->field_0x10 + (longlong)(iVar1 + -2) * 8 + uVar3 * 0x20);
+      pdVar4 = (double *)(&r->field_0x10 + (longlong)(iVar1 + -2) * 8 + uVar3 * 0x20);
     }
-    pdVar5 = (double *)(&param_1->field_0x0 + lVar7 * 8 + uVar3 * 0x20);
-    local_60[lVar9] = (*(double *)(&param_1->field_0x0 + lVar8 + lVar9 * 0x20) + *pdVar4) * INFINITY
-    ;
+    pdVar5 = (double *)(&r->field_0x0 + lVar7 * 8 + uVar3 * 0x20);
+    local_60[lVar9] = (*(double *)(&r->field_0x0 + lVar8 + lVar9 * 0x20) + *pdVar4) * INFINITY;
     if (1 < iVar2) {
-      pdVar5 = (double *)(&param_1->field_0x10 + (longlong)(iVar2 + -2) * 8 + uVar3 * 0x20);
+      pdVar5 = (double *)(&r->field_0x10 + (longlong)(iVar2 + -2) * 8 + uVar3 * 0x20);
     }
     if (1 < (uint)uVar3) {
       lVar8 = (longlong)(int)(uint)uVar3 << 3;
     }
-    local_60[lVar7] = (*(double *)(&param_1->field_0x0 + lVar8 + lVar7 * 0x20) + *pdVar5) * INFINITY
-    ;
+    local_60[lVar7] = (*(double *)(&r->field_0x0 + lVar8 + lVar7 * 0x20) + *pdVar5) * INFINITY;
   }
   else {
-    local_60[0] = (*(double *)&param_1->field_0x30 - *(double *)&param_1->field_0x48) * INFINITY;
-    local_60[1] = (*(double *)&param_1->field_0x40 - *(double *)&param_1->field_0x10) * INFINITY;
-    local_60[2] = (*(double *)&param_1->field_0x8 - *(double *)&param_1->field_0x20) * INFINITY;
+    local_60[0] = (*(double *)&r->field_0x30 - *(double *)&r->field_0x48) * INFINITY;
+    local_60[1] = (*(double *)&r->field_0x40 - *(double *)&r->field_0x10) * INFINITY;
+    local_60[2] = (*(double *)&r->field_0x8 - *(double *)&r->field_0x20) * INFINITY;
     local_60[3] = 0.0;
   }
   (this->m_vec).m_quad.xy.m128d_f64[0] = local_60[0];
@@ -319,7 +314,7 @@ void __thiscall hkQuaterniond::set(hkQuaterniond *this,hkRotationImpl<double> *p
 // 142B94260  setFlippedRotation  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/quaternion/hkquaterniond.cpp:114)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
-void __thiscall hkQuaterniond::setFlippedRotation(hkQuaterniond *this,hkVector4d *param_1)
+void __thiscall hkQuaterniond::setFlippedRotation(hkQuaterniond *this,hkVector4d *from)
 
 {
   undefined1 auVar1 [16];
@@ -339,8 +334,8 @@ void __thiscall hkQuaterniond::setFlippedRotation(hkQuaterniond *this,hkVector4d
   float fVar15;
   undefined1 auVar16 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
-  dVar4 = (param_1->m_quad).zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(from->m_quad).xy.m128d_f64;
+  dVar4 = (from->m_quad).zw.m128d_f64[0];
   auVar3 = vshufpd_avx(auVar1,auVar1,1);
   auVar16._8_8_ = 0;
   auVar16._0_8_ = dVar4;
@@ -394,9 +389,7 @@ void __thiscall hkQuaterniond::setFlippedRotation(hkQuaterniond *this,hkVector4d
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 void __thiscall
-hkQuaterniond::setSlerp
-          (hkQuaterniond *this,hkQuaterniond *param_1,hkQuaterniond *param_2,hkSimdDouble64 *param_3
-          )
+hkQuaterniond::setSlerp(hkQuaterniond *this,hkQuaterniond *q0,hkQuaterniond *q1,hkSimdDouble64 *t)
 
 {
   double dVar1;
@@ -424,10 +417,10 @@ hkQuaterniond::setSlerp
   undefined1 auVar23 [64];
   undefined1 auVar21 [64];
   
-  auVar15 = *(undefined1 (*) [16])(param_2->m_vec).m_quad.zw.m128d_f64;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_vec).m_quad.zw.m128d_f64;
-  auVar7 = *(undefined1 (*) [16])(param_2->m_vec).m_quad.xy.m128d_f64;
-  auVar6 = *(undefined1 (*) [16])(param_1->m_vec).m_quad.xy.m128d_f64;
+  auVar15 = *(undefined1 (*) [16])(q1->m_vec).m_quad.zw.m128d_f64;
+  auVar2 = *(undefined1 (*) [16])(q0->m_vec).m_quad.zw.m128d_f64;
+  auVar7 = *(undefined1 (*) [16])(q1->m_vec).m_quad.xy.m128d_f64;
+  auVar6 = *(undefined1 (*) [16])(q0->m_vec).m_quad.xy.m128d_f64;
   auVar17 = ZEXT1664((undefined1  [16])g_vectordConstants[6].xy.m128d_f64);
   auVar23._0_16_ = vdppd_avx(auVar2,auVar15,0x33);
   auVar9 = vdppd_avx(auVar6,auVar7,0x33);
@@ -440,7 +433,7 @@ hkQuaterniond::setSlerp
   dVar18 = (double)((ulonglong)auVar5._0_8_ ^ auVar23._0_8_);
   dVar22 = (double)((ulonglong)auVar5._8_8_ ^ auVar23._8_8_);
   if (0.9989999999525025 <= dVar18) {
-    auVar9 = *(undefined1 (*) [16])(param_3->m_real).m128d_f64;
+    auVar9 = *(undefined1 (*) [16])(t->m_real).m128d_f64;
     auVar11 = vsubpd_avx((undefined1  [16])g_vectordConstants[6].xy.m128d_f64,auVar9);
   }
   else {
@@ -449,8 +442,8 @@ hkQuaterniond::setSlerp
     auVar15._0_8_ = dVar1;
     auVar2._0_8_ = dVar18 * dVar18;
     auVar2._8_8_ = dVar22 * dVar22;
-    auVar19._0_8_ = dVar1 * (param_3->m_real).m128d_f64[0];
-    auVar19._8_8_ = dVar1 * (param_3->m_real).m128d_f64[1];
+    auVar19._0_8_ = dVar1 * (t->m_real).m128d_f64[0];
+    auVar19._8_8_ = dVar1 * (t->m_real).m128d_f64[1];
     auVar21 = ZEXT1664(auVar19);
     auVar2 = vsubpd_avx(auVar17._0_16_,auVar2);
     auVar2 = vcvtpd2ps_avx(auVar2);
@@ -473,14 +466,14 @@ hkQuaterniond::setSlerp
     auVar17 = ZEXT1664(auVar2);
     dVar18 = hkMath::sin(auVar6._0_8_);
     dVar22 = hkMath::sin(auVar21._0_8_);
-    auVar2 = *(undefined1 (*) [16])(param_1->m_vec).m_quad.zw.m128d_f64;
-    auVar6 = *(undefined1 (*) [16])(param_1->m_vec).m_quad.xy.m128d_f64;
-    auVar7 = *(undefined1 (*) [16])(param_2->m_vec).m_quad.xy.m128d_f64;
+    auVar2 = *(undefined1 (*) [16])(q0->m_vec).m_quad.zw.m128d_f64;
+    auVar6 = *(undefined1 (*) [16])(q0->m_vec).m_quad.xy.m128d_f64;
+    auVar7 = *(undefined1 (*) [16])(q1->m_vec).m_quad.xy.m128d_f64;
     auVar11._0_8_ = dVar18 * auVar17._0_8_;
     auVar11._8_8_ = dVar18 * auVar17._8_8_;
     auVar9._0_8_ = dVar22 * auVar17._0_8_;
     auVar9._8_8_ = dVar22 * auVar17._8_8_;
-    auVar15 = *(undefined1 (*) [16])(param_2->m_vec).m_quad.zw.m128d_f64;
+    auVar15 = *(undefined1 (*) [16])(q1->m_vec).m_quad.zw.m128d_f64;
   }
   dVar18 = (double)(auVar9._0_8_ ^ auVar23._0_8_);
   dVar22 = (double)(auVar9._8_8_ ^ auVar23._8_8_);
@@ -522,7 +515,7 @@ hkQuaterniond::setSlerp
 // global g_vectordConstants 1486ed720 HighGlobal __m128d (16)
 
 void __thiscall
-hkQuaterniond::setBarycentric(hkQuaterniond *this,hkQuaterniond *param_1,hkVector4d *param_2)
+hkQuaterniond::setBarycentric(hkQuaterniond *this,hkQuaterniond *qVerts,hkVector4d *vLambda)
 
 {
   hkQuadDouble64 hVar1;
@@ -551,8 +544,8 @@ hkQuaterniond::setBarycentric(hkQuaterniond *this,hkQuaterniond *param_1,hkVecto
   hkSimdDouble64 local_a0 [2];
   hkQuaterniond local_80 [3];
   
-  auVar8 = *(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64;
-  auVar14 = *(undefined1 (*) [16])(param_2->m_quad).zw.m128d_f64;
+  auVar8 = *(undefined1 (*) [16])(vLambda->m_quad).xy.m128d_f64;
+  auVar14 = *(undefined1 (*) [16])(vLambda->m_quad).zw.m128d_f64;
   auVar6 = vshufpd_avx(auVar8,auVar14,1);
   auVar9 = vunpcklpd_avx(auVar14,auVar8);
   auVar7 = vunpckhpd_avx(auVar8,auVar14);
@@ -623,13 +616,13 @@ hkQuaterniond::setBarycentric(hkQuaterniond *this,hkQuaterniond *param_1,hkVecto
   auVar12._0_8_ = auVar6._0_8_ * auVar8._0_8_;
   auVar12._8_8_ = auVar6._8_8_ * auVar8._8_8_;
   local_a0[0].m_real.m128d_f64 = (__m128d)vblendvpd_avx(ZEXT816(0) << 0x40,auVar12,auVar14);
-  phVar5 = (hkQuadDouble64 *)(param_1 + (1 << (sbyte)uVar3 & 3));
-  local_c0.m_quad = *(hkQuadDouble64 *)(param_1 + uVar3);
+  phVar5 = (hkQuadDouble64 *)(qVerts + (1 << (sbyte)uVar3 & 3));
+  local_c0.m_quad = *(hkQuadDouble64 *)(qVerts + uVar3);
   local_80[0].m_vec.m_quad.xy.m128d_f64[0] = (((hkQuadDouble64 *)&phVar5->xy)->xy).m128d_f64[0];
   local_80[0].m_vec.m_quad.xy.m128d_f64[1] = (((hkQuadDouble64 *)&phVar5->xy)->xy).m128d_f64[1];
   local_80[0].m_vec.m_quad.zw.m128d_f64[0] = (phVar5->zw).m128d_f64[0];
   local_80[0].m_vec.m_quad.zw.m128d_f64[1] = (phVar5->zw).m128d_f64[1];
-  hVar1 = *(hkQuadDouble64 *)(param_1 + (char)bVar2);
+  hVar1 = *(hkQuadDouble64 *)(qVerts + (char)bVar2);
   auVar8 = vdppd_avx((undefined1  [16])local_c0.m_quad.xy.m128d_f64.m128d_f64,
                      (undefined1  [16])hVar1.xy.m128d_f64.m128d_f64,0x33);
   auVar17 = ZEXT1664((undefined1  [16])hVar1.zw.m128d_f64.m128d_f64);
@@ -644,7 +637,7 @@ hkQuaterniond::setBarycentric(hkQuaterniond *this,hkQuaterniond *param_1,hkVecto
   local_e0.m_vec.m_quad.zw.m128d_f64[0] = (double)((ulonglong)hVar1.zw.m128d_f64[0] ^ auVar8._0_8_);
   local_e0.m_vec.m_quad.zw.m128d_f64[1] = (double)((ulonglong)hVar1.zw.m128d_f64[1] ^ auVar8._8_8_);
   setSlerp(&local_e0,&local_e0,(hkQuaterniond *)&local_c0,local_100);
-  hVar1 = *(hkQuadDouble64 *)(param_1 + (char)bVar2);
+  hVar1 = *(hkQuadDouble64 *)(qVerts + (char)bVar2);
   auVar8 = vdppd_avx((undefined1  [16])(*phVar5).xy.m128d_f64,
                      (undefined1  [16])hVar1.xy.m128d_f64.m128d_f64,0x33);
   auVar14 = vdppd_avx((undefined1  [16])(*phVar5).zw.m128d_f64,auVar17._0_16_,0x33);
@@ -685,7 +678,7 @@ hkQuaterniond::setBarycentric(hkQuaterniond *this,hkQuaterniond *param_1,hkVecto
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 // global g_vectordConstants 1486ed6c0 HighGlobal hkQuadDouble64 (32)
 
-void __thiscall hkQuaterniond::removeAxisComponent(hkQuaterniond *this,hkVector4d *param_1)
+void __thiscall hkQuaterniond::removeAxisComponent(hkQuaterniond *this,hkVector4d *axis)
 
 {
   undefined1 auVar1 [16];
@@ -731,8 +724,8 @@ void __thiscall hkQuaterniond::removeAxisComponent(hkQuaterniond *this,hkVector4
   undefined1 auVar39 [64];
   
   auVar28 = *(undefined1 (*) [16])(this->m_vec).m_quad.zw.m128d_f64;
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
-  auVar26 = *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(axis->m_quad).xy.m128d_f64;
+  auVar26 = *(undefined1 (*) [16])(axis->m_quad).zw.m128d_f64;
   auVar13 = *(undefined1 (*) [16])(this->m_vec).m_quad.xy.m128d_f64;
   auVar36 = vunpckhpd_avx(auVar28,auVar28);
   dVar4 = auVar36._0_8_;
@@ -784,8 +777,8 @@ void __thiscall hkQuaterniond::removeAxisComponent(hkQuaterniond *this,hkVector4
   if (auVar26._0_8_ <= auVar28._0_8_) {
     if (0.0010000000474974513 <= auVar13._0_8_ + g_vectordConstants[6].xy.m128d_f64[0]) {
       local_c0[0].m_real.m128d_f64[0] = hkMath::acos(auVar13._0_8_);
-      auVar28 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
-      auVar1 = *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64;
+      auVar28 = *(undefined1 (*) [16])(axis->m_quad).xy.m128d_f64;
+      auVar1 = *(undefined1 (*) [16])(axis->m_quad).zw.m128d_f64;
       auVar26 = vshufpd_avx(auVar28,auVar1,1);
       auVar16._0_8_ = auVar26._0_8_ * auVar37._0_8_;
       auVar16._8_8_ = auVar26._8_8_ * auVar37._8_8_;
@@ -891,7 +884,7 @@ void __thiscall hkQuaterniond::removeAxisComponent(hkQuaterniond *this,hkVector4
 
 void __thiscall
 hkQuaterniond::decomposeRestAxis
-          (hkQuaterniond *this,hkVector4d *param_1,hkQuaterniond *param_2,hkSimdDouble64 *param_3)
+          (hkQuaterniond *this,hkVector4d *axis,hkQuaterniond *restOut,hkSimdDouble64 *angleOut)
 
 {
   double dVar1;
@@ -928,12 +921,12 @@ hkQuaterniond::decomposeRestAxis
   dVar1 = (this->m_vec).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_vec).m_quad.zw.m128d_f64[0];
   dVar7 = (this->m_vec).m_quad.zw.m128d_f64[1];
-  (param_2->m_vec).m_quad.xy.m128d_f64[0] = (this->m_vec).m_quad.xy.m128d_f64[0];
-  (param_2->m_vec).m_quad.xy.m128d_f64[1] = dVar1;
-  (param_2->m_vec).m_quad.zw.m128d_f64[0] = dVar2;
-  (param_2->m_vec).m_quad.zw.m128d_f64[1] = dVar7;
-  removeAxisComponent(param_2,param_1);
-  hVar3 = (param_2->m_vec).m_quad;
+  (restOut->m_vec).m_quad.xy.m128d_f64[0] = (this->m_vec).m_quad.xy.m128d_f64[0];
+  (restOut->m_vec).m_quad.xy.m128d_f64[1] = dVar1;
+  (restOut->m_vec).m_quad.zw.m128d_f64[0] = dVar2;
+  (restOut->m_vec).m_quad.zw.m128d_f64[1] = dVar7;
+  removeAxisComponent(restOut,axis);
+  hVar3 = (restOut->m_vec).m_quad;
   hVar4 = (this->m_vec).m_quad;
   _Var27 = hVar3.xy.m128d_f64;
   _Var28 = hVar3.zw.m128d_f64;
@@ -953,7 +946,7 @@ hkQuaterniond::decomposeRestAxis
   auVar17._0_8_ = auVar9._0_8_ * hVar4.zw.m128d_f64[0];
   auVar17._8_8_ = auVar9._8_8_ * hVar4.zw.m128d_f64[1];
   auVar6 = vsubpd_avx(auVar17,auVar13);
-  dVar1 = (param_2->m_vec).m_quad.zw.m128d_f64[1];
+  dVar1 = (restOut->m_vec).m_quad.zw.m128d_f64[1];
   auVar9 = vblendpd_avx(auVar5,auVar6,2);
   auVar5 = vshufpd_avx(auVar5,auVar6,1);
   auVar23._0_8_ = hVar4.xy.m128d_f64[0] * dVar1 + auVar5._0_8_;
@@ -998,18 +991,18 @@ hkQuaterniond::decomposeRestAxis
   getAngleSr(local_80,local_a0);
   auVar6._8_8_ = local_80[0].m_vec.m_quad.zw.m128d_f64[1];
   auVar6._0_8_ = local_80[0].m_vec.m_quad.zw.m128d_f64[0];
-  auVar9 = vdppd_avx(auVar6,*(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64,0x13);
+  auVar9 = vdppd_avx(auVar6,*(undefined1 (*) [16])(axis->m_quad).zw.m128d_f64,0x13);
   auVar5._8_8_ = local_80[0].m_vec.m_quad.xy.m128d_f64[1];
   auVar5._0_8_ = local_80[0].m_vec.m_quad.xy.m128d_f64[0];
-  auVar5 = vdppd_avx(auVar5,*(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64,0x33);
+  auVar5 = vdppd_avx(auVar5,*(undefined1 (*) [16])(axis->m_quad).xy.m128d_f64,0x33);
   auVar6 = vunpckhpd_avx(auVar6,auVar6);
   auVar8._0_8_ = (auVar9._0_8_ + auVar5._0_8_) * auVar6._0_8_;
   auVar8._8_8_ = (auVar9._8_8_ + auVar5._8_8_) * auVar6._8_8_;
   auVar9 = vpsrlq_avx(auVar8,0x3f);
   auVar9 = vpsllq_avx(auVar9,0x3f);
-  (param_3->m_real).m128d_f64[0] =
+  (angleOut->m_real).m128d_f64[0] =
        (double)(auVar9._0_8_ ^ (ulonglong)local_a0[0].m_real.m128d_f64[0]);
-  (param_3->m_real).m128d_f64[1] =
+  (angleOut->m_real).m128d_f64[1] =
        (double)(auVar9._8_8_ ^ (ulonglong)local_a0[0].m_real.m128d_f64[1]);
   return;
 }

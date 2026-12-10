@@ -82,7 +82,7 @@ void __thiscall Online_Upsell::OnUnregistered(Online_Upsell *this)
 
 // 140E61E20  OutputCurrentState  (online/online_upsell.cpp:60)
 
-void __thiscall Online_Upsell::OutputCurrentState(Online_Upsell *this,int param_1)
+void __thiscall Online_Upsell::OutputCurrentState(Online_Upsell *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"UPSELL DUMP START controllerIndex %d\n");
@@ -120,7 +120,7 @@ void __thiscall Online_Upsell::Frame(Online_Upsell *this)
 
 // 140E61D90  ControllerFrame  (online/online_upsell.cpp:106)
 
-void __thiscall Online_Upsell::ControllerFrame(Online_Upsell *this,int param_1)
+void __thiscall Online_Upsell::ControllerFrame(Online_Upsell *this,int controllerIndex)
 
 {
   return;
@@ -130,11 +130,11 @@ void __thiscall Online_Upsell::ControllerFrame(Online_Upsell *this,int param_1)
 // 140E61DA0  OnSignedIn  (online/online_upsell.cpp:112)
 
 void __thiscall
-Online_Upsell::OnSignedIn(Online_Upsell *this,int param_1,GenericSignInState param_2)
+Online_Upsell::OnSignedIn(Online_Upsell *this,int controllerIndex,GenericSignInState signinState)
 
 {
-  if (param_2 == SignedInToFirstParty) {
-    GetEntitlements(&s_instance,param_1);
+  if (signinState == SignedInToFirstParty) {
+    GetEntitlements(&s_instance,controllerIndex);
     return;
   }
   return;
@@ -144,7 +144,7 @@ Online_Upsell::OnSignedIn(Online_Upsell *this,int param_1,GenericSignInState par
 // 140E61DC0  OnSignedOut  (online/online_upsell.cpp:121)
 
 void __thiscall
-Online_Upsell::OnSignedOut(Online_Upsell *this,int param_1,GenericSignOutState param_2)
+Online_Upsell::OnSignedOut(Online_Upsell *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -153,7 +153,7 @@ Online_Upsell::OnSignedOut(Online_Upsell *this,int param_1,GenericSignOutState p
 
 // 140E61DD0  OnDisconnect  (online/online_upsell.cpp:127)
 
-void __thiscall Online_Upsell::OnDisconnect(Online_Upsell *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_Upsell::OnDisconnect(Online_Upsell *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -165,9 +165,9 @@ void __thiscall Online_Upsell::OnDisconnect(Online_Upsell *this,ONLINE_DISCONNEC
 void __cdecl
 Platform::Collections::Details::
 Init<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>_>
-          (shared_ptr<unsigned_int> *param_1,
+          (shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>_>
-          *param_2)
+          *sp)
 
 {
   longlong *plVar1;
@@ -187,7 +187,7 @@ Init<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::al
     *(undefined4 *)(local_18 + 2) = 0;
   }
   local_20 = local_18 + 2;
-  std::shared_ptr<unsigned_int>::operator=(param_1,(shared_ptr<unsigned_int> *)&local_20);
+  std::shared_ptr<unsigned_int>::operator=(ctr,(shared_ptr<unsigned_int> *)&local_20);
   plVar4 = local_18;
   if (local_18 != (longlong *)0x0) {
     LOCK();
@@ -218,9 +218,9 @@ Init<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::al
     puVar6[3] = 0;
     puVar6[4] = 0;
   }
-  *(undefined8 **)param_2 = puVar6 + 2;
-  plVar4 = *(longlong **)&param_2->field_0x8;
-  *(undefined8 **)&param_2->field_0x8 = puVar6;
+  *(undefined8 **)sp = puVar6 + 2;
+  plVar4 = *(longlong **)&sp->field_0x8;
+  *(undefined8 **)&sp->field_0x8 = puVar6;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -251,15 +251,15 @@ void `Platform::Collections::Details::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x20) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x20) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x20),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -274,15 +274,15 @@ void `Platform::Collections::Details::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -324,7 +324,7 @@ _Uninitialized_backout_al<Microsoft::Xbox::Services::Marketplace::InventoryItem_
 
 // 140E65640  IncrementCounter  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/collection.h:195)
 
-void __cdecl Platform::Collections::Details::IncrementCounter(shared_ptr<unsigned_int> *param_1)
+void __cdecl Platform::Collections::Details::IncrementCounter(shared_ptr<unsigned_int> *ctr)
 
 {
   longlong *plVar1;
@@ -335,7 +335,7 @@ void __cdecl Platform::Collections::Details::IncrementCounter(shared_ptr<unsigne
   longlong *local_18;
   longlong *local_10;
   
-  piVar3 = *(int **)param_1;
+  piVar3 = *(int **)ctr;
   *piVar3 = *piVar3 + 1;
   if (*piVar3 == -1) {
     local_10 = ::operator_new(0x18);
@@ -349,7 +349,7 @@ void __cdecl Platform::Collections::Details::IncrementCounter(shared_ptr<unsigne
       *(undefined4 *)(local_10 + 2) = 0;
     }
     local_18 = local_10 + 2;
-    std::shared_ptr<unsigned_int>::operator=(param_1,(shared_ptr<unsigned_int> *)&local_18);
+    std::shared_ptr<unsigned_int>::operator=(ctr,(shared_ptr<unsigned_int> *)&local_18);
     plVar5 = local_10;
     if (local_10 != (longlong *)0x0) {
       LOCK();
@@ -379,7 +379,7 @@ void __cdecl Platform::Collections::Details::IncrementCounter(shared_ptr<unsigne
 
 VectorChangedEventArgs * __thiscall
 Platform::Collections::Details::VectorChangedEventArgs::VectorChangedEventArgs
-          (VectorChangedEventArgs *this,CollectionChange param_1,uint param_2)
+          (VectorChangedEventArgs *this,CollectionChange change,uint index)
 
 {
   Object::Object((Object *)&this->_padding_);
@@ -396,8 +396,8 @@ Platform::Collections::Details::VectorChangedEventArgs::VectorChangedEventArgs
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
-  this->m_change = param_1;
-  this->m_index = param_2;
+  this->m_change = change;
+  this->m_index = index;
   return this;
 }
 
@@ -439,8 +439,8 @@ IVectorChangedEventArgs]::get(void *this)
 InventoryItem ** __cdecl
 std::
 _Uninitialized_move<Microsoft::Xbox::Services::Marketplace::InventoryItem___*,Microsoft::Xbox::Services::Marketplace::InventoryItem___*,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-          (InventoryItem **param_1,InventoryItem **param_2,InventoryItem **param_3,
-          allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *param_4)
+          (InventoryItem **_First,InventoryItem **_Last,InventoryItem **_Dest,
+          allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *_Al)
 
 {
   InventoryItem *pIVar1;
@@ -448,23 +448,23 @@ _Uninitialized_move<Microsoft::Xbox::Services::Marketplace::InventoryItem___*,Mi
   ulonglong uVar3;
   
   uVar2 = 0;
-  uVar3 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar3 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar3 = uVar2;
   }
   if (uVar3 != 0) {
     do {
-      pIVar1 = *param_1;
+      pIVar1 = *_First;
       if (pIVar1 != (InventoryItem *)0x0) {
         (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
       }
-      *param_3 = pIVar1;
-      param_3 = param_3 + 1;
-      param_1 = param_1 + 1;
+      *_Dest = pIVar1;
+      _Dest = _Dest + 1;
+      _First = _First + 1;
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar3);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -474,7 +474,7 @@ bool __cdecl
 Platform::Collections::Details::
 VectorIndexOf<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
           (vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-           *param_1,InventoryItem *param_2,uint *param_3)
+           *v,InventoryItem *value,uint *index)
 
 {
   longlong lVar1;
@@ -482,19 +482,19 @@ VectorIndexOf<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal
   longlong *plVar3;
   ulonglong uVar4;
   
-  if (param_2 != (InventoryItem *)0x0) {
-    (**(code **)(*(longlong *)param_2 + 8))(param_2);
+  if (value != (InventoryItem *)0x0) {
+    (**(code **)(*(longlong *)value + 8))(value);
   }
-  for (plVar3 = *(longlong **)param_1;
-      (plVar3 != *(longlong **)&param_1->field_0x8 && ((InventoryItem *)*plVar3 != param_2));
+  for (plVar3 = *(longlong **)v;
+      (plVar3 != *(longlong **)&v->field_0x8 && ((InventoryItem *)*plVar3 != value));
       plVar3 = plVar3 + 1) {
   }
-  uVar4 = (longlong)plVar3 - (longlong)*(longlong **)param_1 >> 3;
-  *param_3 = (uint)uVar4;
-  lVar1 = *(longlong *)&param_1->field_0x8;
-  lVar2 = *(longlong *)param_1;
-  if (param_2 != (InventoryItem *)0x0) {
-    (**(code **)(*(longlong *)param_2 + 0x10))(param_2);
+  uVar4 = (longlong)plVar3 - (longlong)*(longlong **)v >> 3;
+  *index = (uint)uVar4;
+  lVar1 = *(longlong *)&v->field_0x8;
+  lVar2 = *(longlong *)v;
+  if (value != (InventoryItem *)0x0) {
+    (**(code **)(*(longlong *)value + 0x10))(value);
   }
   return (uVar4 & 0xffffffff) < (ulonglong)(lVar1 - lVar2 >> 3);
 }
@@ -506,8 +506,8 @@ uint __cdecl
 Platform::Collections::Details::
 VectorGetMany<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
           (vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-           *param_1,uint param_2,
-          WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *param_3)
+           *v,uint startIndex,
+          WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *dest)
 
 {
   InventoryItem **ppIVar1;
@@ -518,29 +518,29 @@ VectorGetMany<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
   InventoryItem *pIVar6;
   ulonglong uVar7;
   
-  uVar4 = (int)(*(longlong *)&param_1->field_0x8 - *(longlong *)param_1 >> 3) - param_2;
-  uVar5 = param_3->__size;
-  if (uVar4 <= param_3->__size) {
+  uVar4 = (int)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3) - startIndex;
+  uVar5 = dest->__size;
+  if (uVar4 <= dest->__size) {
     uVar5 = uVar4;
   }
   uVar7 = 0;
   if (uVar5 != 0) {
     do {
-      if (param_3->__data == (InventoryItem **)0x0) {
+      if (dest->__data == (InventoryItem **)0x0) {
         __abi_WinRTraiseNullReferenceException();
         pcVar3 = (code *)swi(3);
         uVar5 = (*pcVar3)();
         return uVar5;
       }
       uVar4 = (uint)uVar7;
-      if (param_3->__size <= uVar4) {
+      if (dest->__size <= uVar4) {
         __abi_WinRTraiseOutOfBoundsException();
         pcVar3 = (code *)swi(3);
         uVar5 = (*pcVar3)();
         return uVar5;
       }
-      ppIVar1 = param_3->__data + uVar7;
-      pIVar2 = *(InventoryItem **)(*(longlong *)param_1 + (ulonglong)(uVar4 + param_2) * 8);
+      ppIVar1 = dest->__data + uVar7;
+      pIVar2 = *(InventoryItem **)(*(longlong *)v + (ulonglong)(uVar4 + startIndex) * 8);
       pIVar6 = *ppIVar1;
       if (pIVar2 != pIVar6) {
         if (pIVar2 != (InventoryItem *)0x0) {
@@ -567,9 +567,9 @@ Platform::Collections::Details::
 IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::
 IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
           (IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,
-          shared_ptr<unsigned_int> *param_1,
+          shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>_>
-          *param_2)
+          *vec)
 
 {
   int *piVar1;
@@ -603,25 +603,25 @@ IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_vec = 0;
   *(undefined8 *)&(this->m_vec).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&vec->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&vec->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_vec = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_vec = *(undefined8 *)vec;
+  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&vec->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   this->m_index = 0;
   return this;
 }
@@ -736,30 +736,30 @@ IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl GetEntitlementsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl GetEntitlementsComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   byte bVar1;
   byte bVar2;
-  int iVar3;
-  IAsyncInfo *pIVar4;
+  int controllerIndex;
+  IAsyncInfo *pIVar3;
+  longlong *plVar4;
   longlong *plVar5;
-  longlong *plVar6;
-  ushort uVar7;
-  int iVar8;
-  XboxLiveContext *pXVar9;
+  ushort uVar6;
+  int iVar7;
+  XboxLiveContext *pXVar8;
   Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-  *pVVar10;
+  *pVVar9;
   LPCWSTR lpWideCharStr;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
-  longlong *plVar13;
+  longlong *plVar12;
   Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-  *pVVar14;
-  longlong lVar15;
+  *pVVar13;
+  longlong lVar14;
   Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-  *pVVar16;
-  bool bVar17;
+  *pVVar15;
+  bool bVar16;
   undefined1 auStackY_138 [32];
   byte local_f8;
   byte local_f7;
@@ -786,71 +786,69 @@ void __cdecl GetEntitlementsComplete(GenericTask *param_1,eTaskManagerTaskState 
   
   local_a0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_138;
-  iVar3 = param_1->m_controllerIndex;
+  controllerIndex = pTask->m_controllerIndex;
   local_f8 = 0;
   local_f7 = 0;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    pXVar9 = Live_GetUsersXboxLiveContext(iVar3);
-    if (pXVar9 != (XboxLiveContext *)0x0) {
-      (**(code **)(*(longlong *)pXVar9 + 0x10))(pXVar9);
+  if (taskState == TASKSTATE_SUCCESS) {
+    pXVar8 = Live_GetUsersXboxLiveContext(controllerIndex);
+    if (pXVar8 != (XboxLiveContext *)0x0) {
+      (**(code **)(*(longlong *)pXVar8 + 0x10))(pXVar8);
       local_d8 = Platform::Details::Heap::Allocate(0x68,0x90);
-      pVVar10 = Platform::Collections::
-                Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
-                ::
-                Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-                          (local_d8);
-      local_d8 = pVVar10;
-      if (pVVar10 ==
-          (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-           *)0x0) {
-        plVar13 = (longlong *)0x0;
+      pVVar9 = Platform::Collections::
+               Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
+               ::
+               Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
+                         (local_d8);
+      local_d8 = pVVar9;
+      if (pVVar9 == (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
+                     *)0x0) {
+        plVar12 = (longlong *)0x0;
         local_b0 = (longlong *)0x0;
       }
       else {
-        plVar13 = &pVVar10->_padding_;
-        local_b0 = plVar13;
-        if (plVar13 != (longlong *)0x0) {
-          (**(code **)(*plVar13 + 8))(plVar13);
+        plVar12 = &pVVar9->_padding_;
+        local_b0 = plVar12;
+        if (plVar12 != (longlong *)0x0) {
+          (**(code **)(*plVar12 + 8))(plVar12);
         }
       }
-      pVVar16 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
+      pVVar15 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
                  *)0x0;
-      local_98 = plVar13;
-      if (pVVar10 !=
-          (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-           *)0x0) {
-        (**(code **)(pVVar10->_padding_ + 0x10))(pVVar10);
+      local_98 = plVar12;
+      if (pVVar9 != (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
+                     *)0x0) {
+        (**(code **)(pVVar9->_padding_ + 0x10))(pVVar9);
       }
-      pIVar4 = param_1->m_asyncInfo;
+      pIVar3 = pTask->m_asyncInfo;
       local_b8 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
                   *)0x0;
-      if ((pIVar4 != (IAsyncInfo *)0x0) &&
-         (iVar8 = (**(code **)*pIVar4)
-                            (pIVar4,&
+      if ((pIVar3 != (IAsyncInfo *)0x0) &&
+         (iVar7 = (**(code **)*pIVar3)
+                            (pIVar3,&
                                     __uuidof__AU__IAsyncOperation_PE_AAVInventoryItemsResult_Marketplace_Services_Xbox_Microsoft___Foundation_Windows__
-                             ,&local_b8), iVar8 < 0)) {
+                             ,&local_b8), iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
-      pVVar10 = local_b8;
+      pVVar9 = local_b8;
       local_d8 = local_b8;
       local_90 = local_b8;
       if (local_b8 !=
           (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
            *)0x0) {
         (**(code **)(local_b8->_padding_ + 8))(local_b8);
-        local_90 = pVVar10;
-        (**(code **)(pVVar10->_padding_ + 0x10))(pVVar10);
+        local_90 = pVVar9;
+        (**(code **)(pVVar9->_padding_ + 0x10))(pVVar9);
       }
       local_e0 = 0;
-      pVVar14 = pVVar16;
+      pVVar13 = pVVar15;
 LAB_140e648ea:
       local_f0 = (longlong *)0x0;
-      iVar8 = (**(code **)(pVVar10->_padding_ + 0x40))(pVVar10,&local_f0);
-      plVar13 = local_f0;
-      if (iVar8 < 0) {
+      iVar7 = (**(code **)(pVVar9->_padding_ + 0x40))(pVVar9,&local_f0);
+      plVar12 = local_f0;
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
       if (local_f0 != (longlong *)0x0) {
         (**(code **)(*local_f0 + 8))();
@@ -858,13 +856,13 @@ LAB_140e648ea:
       if (local_f0 != (longlong *)0x0) {
         (**(code **)(*local_f0 + 0x10))();
       }
-      local_c8 = plVar13;
+      local_c8 = plVar12;
       local_e8 = (longlong *)0x0;
-      iVar8 = (**(code **)(*plVar13 + 0x30))(plVar13,&local_e8);
-      plVar5 = local_e8;
-      if (iVar8 < 0) {
+      iVar7 = (**(code **)(*plVar12 + 0x30))(plVar12,&local_e8);
+      plVar4 = local_e8;
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
       if (local_e8 != (longlong *)0x0) {
         (**(code **)(*local_e8 + 8))();
@@ -872,31 +870,31 @@ LAB_140e648ea:
       if (local_e8 != (longlong *)0x0) {
         (**(code **)(*local_e8 + 0x10))();
       }
-      local_d0 = plVar5;
-      iVar8 = (**(code **)(*plVar5 + 0x38))(plVar5,local_c0);
-      if (iVar8 < 0) {
+      local_d0 = plVar4;
+      iVar7 = (**(code **)(*plVar4 + 0x38))(plVar4,local_c0);
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
-      bVar17 = local_c0[0] <= (uint)pVVar14;
-      (**(code **)(*plVar5 + 0x10))(plVar5);
-      (**(code **)(*plVar13 + 0x10))(plVar13);
-      if (bVar17) {
+      bVar16 = local_c0[0] <= (uint)pVVar13;
+      (**(code **)(*plVar4 + 0x10))(plVar4);
+      (**(code **)(*plVar12 + 0x10))(plVar12);
+      if (bVar16) {
         if (local_f7 == 0) {
           if (local_f8 != 0) {
-            Online_Upsell::s_instance.m_upsellType[iVar3] = UPSELL_TYPE_DIGITAL;
+            Online_Upsell::s_instance.m_upsellType[controllerIndex] = UPSELL_TYPE_DIGITAL;
           }
         }
         else {
-          Online_Upsell::s_instance.m_upsellType[iVar3] = UPSELL_TYPE_ALREADY_OWNS;
+          Online_Upsell::s_instance.m_upsellType[controllerIndex] = UPSELL_TYPE_ALREADY_OWNS;
         }
-        uVar7 = LUI_Model_GetGlobalModel();
-        uVar7 = LUI_Model_CreateModelFromPath(uVar7,"alwaysLoaded.hasMWR");
-        LUI_Model_SetBool(uVar7,(bool)(local_f7 | local_f8));
-        Online_Upsell::s_instance.m_retry[iVar3].m_numRetries = 0;
-        Online_Upsell::s_instance.m_retry[iVar3].m_nextRetry = 0;
-        Online_Upsell::s_instance.m_retry[iVar3].m_retrying = false;
-        (**(code **)(pVVar10->_padding_ + 0x10))(pVVar10);
+        uVar6 = LUI_Model_GetGlobalModel();
+        uVar6 = LUI_Model_CreateModelFromPath(uVar6,"alwaysLoaded.hasMWR");
+        LUI_Model_SetBool(uVar6,(bool)(local_f7 | local_f8));
+        Online_Upsell::s_instance.m_retry[controllerIndex].m_numRetries = 0;
+        Online_Upsell::s_instance.m_retry[controllerIndex].m_nextRetry = 0;
+        Online_Upsell::s_instance.m_retry[controllerIndex].m_retrying = false;
+        (**(code **)(pVVar9->_padding_ + 0x10))(pVVar9);
         if (local_b0 == (longlong *)0x0) {
           return;
         }
@@ -904,11 +902,11 @@ LAB_140e648ea:
         return;
       }
       local_e8 = (longlong *)0x0;
-      iVar8 = (**(code **)(pVVar10->_padding_ + 0x40))(pVVar10,&local_e8);
-      plVar13 = local_e8;
-      if (iVar8 < 0) {
+      iVar7 = (**(code **)(pVVar9->_padding_ + 0x40))(pVVar9,&local_e8);
+      plVar12 = local_e8;
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
       if (local_e8 != (longlong *)0x0) {
         (**(code **)(*local_e8 + 8))();
@@ -916,13 +914,13 @@ LAB_140e648ea:
       if (local_e8 != (longlong *)0x0) {
         (**(code **)(*local_e8 + 0x10))();
       }
-      local_88 = plVar13;
+      local_88 = plVar12;
       local_f0 = (longlong *)0x0;
-      iVar8 = (**(code **)(*plVar13 + 0x30))(plVar13,&local_f0);
-      plVar5 = local_f0;
-      if (iVar8 < 0) {
+      iVar7 = (**(code **)(*plVar12 + 0x30))(plVar12,&local_f0);
+      plVar4 = local_f0;
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
       if (local_f0 != (longlong *)0x0) {
         (**(code **)(*local_f0 + 8))();
@@ -930,13 +928,13 @@ LAB_140e648ea:
       if (local_f0 != (longlong *)0x0) {
         (**(code **)(*local_f0 + 0x10))();
       }
-      local_80 = plVar5;
+      local_80 = plVar4;
       local_d0 = (longlong *)0x0;
-      iVar8 = (**(code **)(*plVar5 + 0x30))(plVar5,pVVar14,&local_d0);
-      plVar6 = local_d0;
-      if (iVar8 < 0) {
+      iVar7 = (**(code **)(*plVar4 + 0x30))(plVar4,pVVar13,&local_d0);
+      plVar5 = local_d0;
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
       if (local_d0 != (longlong *)0x0) {
         (**(code **)(*local_d0 + 8))();
@@ -944,166 +942,166 @@ LAB_140e648ea:
       if (local_d0 != (longlong *)0x0) {
         (**(code **)(*local_d0 + 0x10))();
       }
-      local_a8 = plVar6;
+      local_a8 = plVar5;
       local_c8 = (longlong *)0x0;
-      iVar8 = (**(code **)(*plVar6 + 0x48))(plVar6,&local_c8);
-      if (iVar8 < 0) {
+      iVar7 = (**(code **)(*plVar5 + 0x48))(plVar5,&local_c8);
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
-      pVVar14 = pVVar16;
+      pVVar13 = pVVar15;
       if ((local_c8 != (longlong *)0x0) &&
-         (iVar8 = __Platform_WindowsDuplicateString(local_c8,&local_d8), pVVar14 = local_d8,
-         iVar8 < 0)) {
+         (iVar7 = __Platform_WindowsDuplicateString(local_c8,&local_d8), pVVar13 = local_d8,
+         iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
       __Platform_WindowsDeleteString(local_c8);
-      lpWideCharStr = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(pVVar14,0);
+      lpWideCharStr = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(pVVar13,0);
       WideCharToMultiByte(0xfde9,0,lpWideCharStr,-1,(LPSTR)local_78,0x40,(LPCSTR)0x0,(LPBOOL)0x0);
-      __Platform_WindowsDeleteString(pVVar14);
-      (**(code **)(*plVar6 + 0x10))(plVar6);
+      __Platform_WindowsDeleteString(pVVar13);
       (**(code **)(*plVar5 + 0x10))(plVar5);
-      (**(code **)(*plVar13 + 0x10))(plVar13);
-      pVVar14 = pVVar16;
-      lVar15 = 0x7fffffff;
+      (**(code **)(*plVar4 + 0x10))(plVar4);
+      (**(code **)(*plVar12 + 0x10))(plVar12);
+      pVVar13 = pVVar15;
+      lVar14 = 0x7fffffff;
       do {
-        bVar1 = local_78[(longlong)pVVar14];
-        uVar11 = (uint)bVar1;
-        bVar2 = *(byte *)&pVVar14[0x23fd6df].m_ctr;
-        pVVar14 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-                   *)((longlong)&pVVar14->_padding_ + 1);
-        if (lVar15 == 0) break;
+        bVar1 = local_78[(longlong)pVVar13];
+        uVar10 = (uint)bVar1;
+        bVar2 = *(byte *)&pVVar13[0x23fd6df].m_ctr;
+        pVVar13 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
+                   *)((longlong)&pVVar13->_padding_ + 1);
+        if (lVar14 == 0) break;
         if ((uint)bVar1 != (uint)bVar2) {
-          uVar11 = bVar1 + 0x20;
+          uVar10 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
-            uVar11 = (uint)bVar1;
+            uVar10 = (uint)bVar1;
           }
-          uVar12 = bVar2 + 0x20;
+          uVar11 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar12 = (uint)bVar2;
+            uVar11 = (uint)bVar2;
           }
-          if (uVar11 != uVar12) goto LAB_140e64b89;
+          if (uVar10 != uVar11) goto LAB_140e64b89;
         }
-        lVar15 = lVar15 + -1;
-      } while (uVar11 != 0);
+        lVar14 = lVar14 + -1;
+      } while (uVar10 != 0);
       local_f8 = 1;
 LAB_140e64b89:
-      pVVar14 = pVVar16;
-      lVar15 = 0x7fffffff;
+      pVVar13 = pVVar15;
+      lVar14 = 0x7fffffff;
       do {
-        bVar1 = local_78[(longlong)pVVar14];
-        uVar11 = (uint)bVar1;
-        bVar2 = *(byte *)&pVVar14[0x23fd6df].__abi_reference_count.__weakRefSource;
-        pVVar14 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-                   *)((longlong)&pVVar14->_padding_ + 1);
-        if (lVar15 == 0) break;
+        bVar1 = local_78[(longlong)pVVar13];
+        uVar10 = (uint)bVar1;
+        bVar2 = *(byte *)&pVVar13[0x23fd6df].__abi_reference_count.__weakRefSource;
+        pVVar13 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
+                   *)((longlong)&pVVar13->_padding_ + 1);
+        if (lVar14 == 0) break;
         if ((uint)bVar1 != (uint)bVar2) {
-          uVar11 = bVar1 + 0x20;
+          uVar10 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
-            uVar11 = (uint)bVar1;
+            uVar10 = (uint)bVar1;
           }
-          uVar12 = bVar2 + 0x20;
+          uVar11 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar12 = (uint)bVar2;
+            uVar11 = (uint)bVar2;
           }
-          if (uVar11 != uVar12) {
-            pVVar14 = pVVar16;
-            lVar15 = 0x7fffffff;
+          if (uVar10 != uVar11) {
+            pVVar13 = pVVar15;
+            lVar14 = 0x7fffffff;
             goto LAB_140e64bf0;
           }
         }
-        lVar15 = lVar15 + -1;
-      } while (uVar11 != 0);
+        lVar14 = lVar14 + -1;
+      } while (uVar10 != 0);
       goto LAB_140e64cf3;
     }
-    Online_Retry::SetNextRetry(Online_Upsell::s_instance.m_retry + iVar3);
+    Online_Retry::SetNextRetry(Online_Upsell::s_instance.m_retry + controllerIndex);
   }
   else {
-    Online_Retry::SetNextRetry(Online_Upsell::s_instance.m_retry + iVar3);
+    Online_Retry::SetNextRetry(Online_Upsell::s_instance.m_retry + controllerIndex);
   }
   return;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar11 = bVar1 + 0x20;
+      uVar10 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar11 = (uint)bVar1;
+        uVar10 = (uint)bVar1;
       }
-      uVar12 = bVar2 + 0x20;
+      uVar11 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar12 = (uint)bVar2;
+        uVar11 = (uint)bVar2;
       }
-      if (uVar11 != uVar12) {
-        pVVar14 = pVVar16;
-        lVar15 = 0x7fffffff;
+      if (uVar10 != uVar11) {
+        pVVar13 = pVVar15;
+        lVar14 = 0x7fffffff;
         goto LAB_140e64c4e;
       }
     }
-    lVar15 = lVar15 + -1;
-    if (uVar11 == 0) break;
+    lVar14 = lVar14 + -1;
+    if (uVar10 == 0) break;
 LAB_140e64bf0:
-    bVar1 = local_78[(longlong)pVVar14];
-    uVar11 = (uint)bVar1;
-    bVar2 = (byte)pVVar14[0x23fd6e0]._padding_;
-    pVVar14 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-               *)((longlong)&pVVar14->_padding_ + 1);
-    if (lVar15 == 0) break;
+    bVar1 = local_78[(longlong)pVVar13];
+    uVar10 = (uint)bVar1;
+    bVar2 = (byte)pVVar13[0x23fd6e0]._padding_;
+    pVVar13 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
+               *)((longlong)&pVVar13->_padding_ + 1);
+    if (lVar14 == 0) break;
   }
   goto LAB_140e64cf3;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar11 = bVar1 + 0x20;
+      uVar10 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar11 = (uint)bVar1;
+        uVar10 = (uint)bVar1;
       }
-      uVar12 = bVar2 + 0x20;
+      uVar11 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar12 = (uint)bVar2;
+        uVar11 = (uint)bVar2;
       }
-      if (uVar11 != uVar12) {
-        pVVar14 = pVVar16;
-        lVar15 = 0x7fffffff;
+      if (uVar10 != uVar11) {
+        pVVar13 = pVVar15;
+        lVar14 = 0x7fffffff;
         goto LAB_140e64ca8;
       }
     }
-    lVar15 = lVar15 + -1;
-    if (uVar11 == 0) break;
+    lVar14 = lVar14 + -1;
+    if (uVar10 == 0) break;
 LAB_140e64c4e:
-    bVar1 = local_78[(longlong)pVVar14];
-    uVar11 = (uint)bVar1;
-    bVar2 = *(byte *)&pVVar14[0x23fd6e0].m_ctr;
-    pVVar14 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-               *)((longlong)&pVVar14->_padding_ + 1);
-    if (lVar15 == 0) break;
+    bVar1 = local_78[(longlong)pVVar13];
+    uVar10 = (uint)bVar1;
+    bVar2 = *(byte *)&pVVar13[0x23fd6e0].m_ctr;
+    pVVar13 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
+               *)((longlong)&pVVar13->_padding_ + 1);
+    if (lVar14 == 0) break;
   }
   goto LAB_140e64cf3;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar11 = bVar1 + 0x20;
+      uVar10 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar11 = (uint)bVar1;
+        uVar10 = (uint)bVar1;
       }
-      uVar12 = bVar2 + 0x20;
+      uVar11 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar12 = (uint)bVar2;
+        uVar11 = (uint)bVar2;
       }
-      if (uVar11 != uVar12) goto LAB_140e64cf8;
+      if (uVar10 != uVar11) goto LAB_140e64cf8;
     }
-    lVar15 = lVar15 + -1;
-    if (uVar11 == 0) break;
+    lVar14 = lVar14 + -1;
+    if (uVar10 == 0) break;
 LAB_140e64ca8:
-    bVar1 = local_78[(longlong)pVVar14];
-    uVar11 = (uint)bVar1;
-    bVar2 = *(byte *)&pVVar14[0x23fd6e0].__abi_reference_count.__weakRefSource;
-    pVVar14 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-               *)((longlong)&pVVar14->_padding_ + 1);
-    if (lVar15 == 0) break;
+    bVar1 = local_78[(longlong)pVVar13];
+    uVar10 = (uint)bVar1;
+    bVar2 = *(byte *)&pVVar13[0x23fd6e0].__abi_reference_count.__weakRefSource;
+    pVVar13 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
+               *)((longlong)&pVVar13->_padding_ + 1);
+    if (lVar14 == 0) break;
   }
 LAB_140e64cf3:
   local_f7 = 1;
 LAB_140e64cf8:
   local_e0 = local_e0 + 1;
-  pVVar14 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
+  pVVar13 = (Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
              *)(ulonglong)local_e0;
   goto LAB_140e648ea;
 }
@@ -1116,7 +1114,7 @@ Platform::Collections::Details::
 IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::[Windows::Foundation
 ::Collections::IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetMany
           (void *this,
-          WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *param_1)
+          WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *dest)
 
 {
   uint uVar1;
@@ -1126,7 +1124,7 @@ IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     uVar1 = VectorGetMany<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
                       (*(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-                         **)((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),param_1);
+                         **)((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),dest);
     *(int *)((longlong)this + 0x4c) = *(int *)((longlong)this + 0x4c) + uVar1;
     return uVar1;
   }
@@ -1140,13 +1138,13 @@ IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::
 
 // 140E6A7F0  __abi_winrt_ptr_ctor  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:385)
 
-void * __cdecl __abi_winrt_ptr_ctor(Object *param_1)
+void * __cdecl __abi_winrt_ptr_ctor(Object *__objArg)
 
 {
-  if (param_1 != (Object *)0x0) {
-    (**(code **)((longlong)*param_1 + 8))();
+  if (__objArg != (Object *)0x0) {
+    (**(code **)((longlong)*__objArg + 8))();
   }
-  return param_1;
+  return __objArg;
 }
 
 
@@ -1166,7 +1164,7 @@ undefined8 `GetEntitlementsComplete'::__l1::catch_18(undefined8 param_1,longlong
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Upsell::GetEntitlements(Online_Upsell *this,int param_1)
+void __thiscall Online_Upsell::GetEntitlements(Online_Upsell *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -1180,18 +1178,18 @@ void __thiscall Online_Upsell::GetEntitlements(Online_Upsell *this,int param_1)
   bool bVar9;
   ushort uVar10;
   int iVar11;
-  long lVar12;
-  DownloadableContentPackageManager *pDVar13;
+  long __hrArg;
+  DownloadableContentPackageManager *pDVar12;
   LPCWSTR lpWideCharStr;
-  XboxLiveContext *pXVar14;
+  XboxLiveContext *pXVar13;
   TaskManager *this_00;
-  uint uVar15;
-  ulonglong uVar16;
-  DownloadableContentPackageManager *pDVar17;
-  longlong lVar18;
-  uint uVar19;
-  longlong lVar20;
-  ulonglong uVar21;
+  uint uVar14;
+  ulonglong uVar15;
+  DownloadableContentPackageManager *pDVar16;
+  longlong lVar17;
+  uint uVar18;
+  longlong lVar19;
+  ulonglong uVar20;
   undefined1 auStackY_1e8 [32];
   XboxLiveContext *local_1a8;
   undefined4 local_1a0;
@@ -1227,18 +1225,18 @@ void __thiscall Online_Upsell::GetEntitlements(Online_Upsell *this,int param_1)
   local_1a0 = 0;
   bVar9 = false;
   local_190 = (DownloadableContentPackageManager *)0x0;
-  local_19c = param_1;
+  local_19c = controllerIndex;
   local_118 = this;
-  pDVar13 = Windows::Xbox::Management::Deployment::DownloadableContentPackageManager::
+  pDVar12 = Windows::Xbox::Management::Deployment::DownloadableContentPackageManager::
             DownloadableContentPackageManager((DownloadableContentPackageManager *)0x0);
-  local_190 = pDVar13;
-  local_f8 = pDVar13;
-  if (pDVar13 != (DownloadableContentPackageManager *)0x0) {
-    (**(code **)(*(longlong *)pDVar13 + 8))(pDVar13);
-    (**(code **)(*(longlong *)pDVar13 + 0x10))(pDVar13);
+  local_190 = pDVar12;
+  local_f8 = pDVar12;
+  if (pDVar12 != (DownloadableContentPackageManager *)0x0) {
+    (**(code **)(*(longlong *)pDVar12 + 8))(pDVar12);
+    (**(code **)(*(longlong *)pDVar12 + 0x10))(pDVar12);
   }
   local_180 = (DownloadableContentPackageManager *)0x0;
-  iVar11 = (**(code **)(*(longlong *)pDVar13 + 0x30))(pDVar13,2,&local_180);
+  iVar11 = (**(code **)(*(longlong *)pDVar12 + 0x30))(pDVar12,2,&local_180);
   pDVar5 = local_180;
   if (iVar11 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1266,24 +1264,24 @@ void __thiscall Online_Upsell::GetEntitlements(Online_Upsell *this,int param_1)
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar11);
   }
-  uVar21 = (ulonglong)local_188[0];
+  uVar20 = (ulonglong)local_188[0];
   (**(code **)(*(longlong *)pDVar5 + 8))(pDVar5);
   local_b8 = pDVar5;
   local_1a0 = 3;
-  local_b0 = uVar21;
+  local_b0 = uVar20;
   (**(code **)(*(longlong *)pDVar5 + 0x10))(pDVar5);
   (**(code **)(*(longlong *)pDVar5 + 8))(pDVar5);
   local_110 = pDVar5;
   local_108 = 0;
   local_1a0 = 7;
-  if (uVar21 != 0) {
-    uVar16 = 0;
+  if (uVar20 != 0) {
+    uVar15 = 0;
     bVar9 = false;
     do {
       uVar7 = local_108;
       local_198 = (XboxLiveContext *)0x0;
-      iVar11 = (**(code **)(*(longlong *)pDVar5 + 0x30))(pDVar5,uVar16,&local_198);
-      pXVar14 = local_198;
+      iVar11 = (**(code **)(*(longlong *)pDVar5 + 0x30))(pDVar5,uVar15,&local_198);
+      pXVar13 = local_198;
       if (iVar11 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar11);
@@ -1294,84 +1292,84 @@ void __thiscall Online_Upsell::GetEntitlements(Online_Upsell *this,int param_1)
       if (local_198 != (XboxLiveContext *)0x0) {
         (**(code **)(*(longlong *)local_198 + 0x10))();
       }
-      local_1a8 = pXVar14;
-      if (pXVar14 != (XboxLiveContext *)0x0) {
-        (**(code **)(*(longlong *)pXVar14 + 8))(pXVar14);
-        (**(code **)(*(longlong *)pXVar14 + 0x10))(pXVar14);
+      local_1a8 = pXVar13;
+      if (pXVar13 != (XboxLiveContext *)0x0) {
+        (**(code **)(*(longlong *)pXVar13 + 8))(pXVar13);
+        (**(code **)(*(longlong *)pXVar13 + 0x10))(pXVar13);
       }
-      local_1a8 = pXVar14;
-      if (pXVar14 != (XboxLiveContext *)0x0) {
-        (**(code **)(*(longlong *)pXVar14 + 8))(pXVar14);
+      local_1a8 = pXVar13;
+      if (pXVar13 != (XboxLiveContext *)0x0) {
+        (**(code **)(*(longlong *)pXVar13 + 8))(pXVar13);
       }
-      local_1a8 = pXVar14;
-      if (pXVar14 != (XboxLiveContext *)0x0) {
-        (**(code **)(*(longlong *)pXVar14 + 0x10))(pXVar14);
+      local_1a8 = pXVar13;
+      if (pXVar13 != (XboxLiveContext *)0x0) {
+        (**(code **)(*(longlong *)pXVar13 + 0x10))(pXVar13);
       }
       local_178 = 0;
-      iVar11 = (**(code **)(*(longlong *)pXVar14 + 0x40))(pXVar14,&local_178);
+      iVar11 = (**(code **)(*(longlong *)pXVar13 + 0x40))(pXVar13,&local_178);
       if (iVar11 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar11);
       }
-      pDVar17 = (DownloadableContentPackageManager *)0x0;
+      pDVar16 = (DownloadableContentPackageManager *)0x0;
       if ((local_178 != 0) &&
-         (iVar11 = __Platform_WindowsDuplicateString(local_178,&local_190), pDVar17 = local_190,
+         (iVar11 = __Platform_WindowsDuplicateString(local_178,&local_190), pDVar16 = local_190,
          iVar11 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar11);
       }
       __Platform_WindowsDeleteString(local_178);
-      lpWideCharStr = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(pDVar17,0);
+      lpWideCharStr = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(pDVar16,0);
       WideCharToMultiByte(0xfde9,0,lpWideCharStr,-1,(LPSTR)local_88,0x40,(LPCSTR)0x0,(LPBOOL)0x0);
-      __Platform_WindowsDeleteString(pDVar17);
-      lVar18 = 0;
-      lVar20 = 0x7fffffff;
+      __Platform_WindowsDeleteString(pDVar16);
+      lVar17 = 0;
+      lVar19 = 0x7fffffff;
       do {
-        bVar2 = local_88[lVar18];
-        uVar19 = (uint)bVar2;
-        bVar3 = (&s_f8d4e242_2ac0_42ae_ae3b_02b0102)[lVar18];
-        lVar18 = lVar18 + 1;
-        if (lVar20 == 0) break;
+        bVar2 = local_88[lVar17];
+        uVar18 = (uint)bVar2;
+        bVar3 = (&s_f8d4e242_2ac0_42ae_ae3b_02b0102)[lVar17];
+        lVar17 = lVar17 + 1;
+        if (lVar19 == 0) break;
         if ((uint)bVar2 != (uint)bVar3) {
-          uVar19 = bVar2 + 0x20;
+          uVar18 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar19 = (uint)bVar2;
+            uVar18 = (uint)bVar2;
           }
-          uVar15 = bVar3 + 0x20;
+          uVar14 = bVar3 + 0x20;
           if (0x19 < bVar3 - 0x41) {
-            uVar15 = (uint)bVar3;
+            uVar14 = (uint)bVar3;
           }
-          if (uVar19 != uVar15) goto LAB_140e64283;
+          if (uVar18 != uVar14) goto LAB_140e64283;
         }
-        lVar20 = lVar20 + -1;
-      } while (uVar19 != 0);
+        lVar19 = lVar19 + -1;
+      } while (uVar18 != 0);
       bVar9 = true;
 LAB_140e64283:
-      (**(code **)(*(longlong *)pXVar14 + 0x10))(pXVar14);
+      (**(code **)(*(longlong *)pXVar13 + 0x10))(pXVar13);
       local_108 = uVar7 + 1;
-      param_1 = local_19c;
-      if (local_108 == uVar21) break;
-      uVar16 = local_108 & 0xffffffff;
+      controllerIndex = local_19c;
+      if (local_108 == uVar20) break;
+      uVar15 = local_108 & 0xffffffff;
     } while( true );
   }
   (**(code **)(*(longlong *)pDVar5 + 0x10))(pDVar5);
   (**(code **)(*(longlong *)pDVar5 + 0x10))(pDVar5);
   if (bVar9) {
-    s_instance.m_upsellType[param_1] = UPSELL_TYPE_ALREADY_OWNS;
+    s_instance.m_upsellType[controllerIndex] = UPSELL_TYPE_ALREADY_OWNS;
     uVar10 = LUI_Model_GetGlobalModel();
     uVar10 = LUI_Model_CreateModelFromPath(uVar10,"alwaysLoaded.hasMWR");
     LUI_Model_SetBool(uVar10,true);
   }
   else {
-    pXVar14 = Live_GetUsersXboxLiveContext(param_1);
-    local_1a8 = pXVar14;
-    local_e8 = pXVar14;
-    if (pXVar14 != (XboxLiveContext *)0x0) {
-      (**(code **)(*(longlong *)pXVar14 + 8))(pXVar14);
-      (**(code **)(*(longlong *)pXVar14 + 0x10))(pXVar14);
+    pXVar13 = Live_GetUsersXboxLiveContext(controllerIndex);
+    local_1a8 = pXVar13;
+    local_e8 = pXVar13;
+    if (pXVar13 != (XboxLiveContext *)0x0) {
+      (**(code **)(*(longlong *)pXVar13 + 8))(pXVar13);
+      (**(code **)(*(longlong *)pXVar13 + 0x10))(pXVar13);
     }
-    bVar9 = Live_IsUserSignedIn(param_1);
-    if ((bVar9) && (pXVar14 != (XboxLiveContext *)0x0)) {
+    bVar9 = Live_IsUserSignedIn(controllerIndex);
+    if ((bVar9) && (pXVar13 != (XboxLiveContext *)0x0)) {
       local_158.m_asyncInfo = (IAsyncInfo *)0x0;
       local_158.m_remoteDemonwareTask.m_ptr = (bdRemoteTask *)0x0;
       local_158.m_appTaskType = -1;
@@ -1385,8 +1383,8 @@ LAB_140e64283:
       local_a8.m_task = (GenericTask *)0x0;
       local_158.m_onCompletionCallback = GetEntitlementsComplete;
       local_170 = (longlong *)0x0;
-      local_158.m_controllerIndex = param_1;
-      iVar11 = (**(code **)(*(longlong *)pXVar14 + 200))(pXVar14,&local_170);
+      local_158.m_controllerIndex = controllerIndex;
+      iVar11 = (**(code **)(*(longlong *)pXVar13 + 200))(pXVar13,&local_170);
       plVar1 = local_170;
       if (iVar11 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1400,11 +1398,11 @@ LAB_140e64283:
       }
       local_e0 = plVar1;
       local_168 = (longlong *)0x0;
-      lVar12 = (**(code **)(*plVar1 + 0x60))(plVar1,2,1);
+      __hrArg = (**(code **)(*plVar1 + 0x60))(plVar1,2,1);
       plVar6 = local_168;
-      if (lVar12 < 0) {
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar12);
+        __abi_WinRTraiseException(__hrArg);
       }
       if (local_168 != (longlong *)0x0) {
         (**(code **)(*local_168 + 8))();
@@ -1460,10 +1458,10 @@ LAB_140e64283:
       if (local_158.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = &(local_158.m_remoteDemonwareTask.m_ptr)->_padding_;
-        lVar18 = *plVar1;
+        lVar17 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar18 == 1) {
+        if ((int)lVar17 == 1) {
           if (local_158.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
             (**(code **)(local_158.m_remoteDemonwareTask.m_ptr)->_padding_)
                       (local_158.m_remoteDemonwareTask.m_ptr,1);
@@ -1477,14 +1475,14 @@ LAB_140e64283:
     }
     else {
       Com_Printf(0x19,"GetEntitlements: Task Failed to Start NO USER CONTEXT!");
-      Online_Retry::SetNextRetry(local_118->m_retry + param_1);
+      Online_Retry::SetNextRetry(local_118->m_retry + controllerIndex);
     }
-    if (pXVar14 != (XboxLiveContext *)0x0) {
-      (**(code **)(*(longlong *)pXVar14 + 0x10))(pXVar14);
+    if (pXVar13 != (XboxLiveContext *)0x0) {
+      (**(code **)(*(longlong *)pXVar13 + 0x10))(pXVar13);
     }
   }
   (**(code **)(*(longlong *)pDVar5 + 0x10))(pDVar5);
-  (**(code **)(*(longlong *)pDVar13 + 0x10))(pDVar13);
+  (**(code **)(*(longlong *)pDVar12 + 0x10))(pDVar12);
   return;
 }
 
@@ -1494,14 +1492,14 @@ LAB_140e64283:
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::Collections::VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
           (VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000140e62aa8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1541,18 +1539,18 @@ IIterable<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::First(void 
 
 // 140E61EA0  LUI_CoD_LuaCall_DoAction  (online/online_upsell.cpp:489)
 
-int __cdecl LUI_CoD_LuaCall_DoAction(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_DoAction(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_DoAction_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_DoAction_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1562,39 +1560,39 @@ int __cdecl LUI_CoD_LuaCall_DoAction(lua_State *param_1)
 
 // 140E65B20  LUI_CoD_LuaCall_DoAction_impl  (online/online_upsell.cpp:490)
 
-int __cdecl LUI_CoD_LuaCall_DoAction_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_DoAction_impl(lua_State *luaVM)
 
 {
   longlong *plVar1;
   int iVar2;
   long lVar3;
-  ulong64 uVar4;
-  User *pUVar5;
-  double dVar6;
+  ulong64 platformId;
+  User *pUVar4;
+  double dVar5;
   longlong *local_res10;
   longlong *local_res18;
   undefined8 local_res20;
   Guid local_40;
   undefined1 local_30 [24];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Upsell: Upsell.DoAction( <controller> )\n");
+    luaL_error(luaVM,"Upsell: Upsell.DoAction( <controller> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Upsell: Upsell.DoAction( <controller> )\n");
+    luaL_error(luaVM,"Upsell: Upsell.DoAction( <controller> )\n");
   }
-  dVar6 = lua_tonumber(param_1,1);
-  uVar4 = Live_GetPlatformUserId((int)dVar6);
-  pUVar5 = Users_GetUserByPlatformId(uVar4);
+  dVar5 = lua_tonumber(luaVM,1);
+  platformId = Live_GetPlatformUserId((int)dVar5);
+  pUVar4 = Users_GetUserByPlatformId(platformId);
   local_res10 = (longlong *)0x0;
-  if (Online_Upsell::s_instance.m_upsellType[(int)dVar6] == UPSELL_TYPE_ALREADY_OWNS) {
+  if (Online_Upsell::s_instance.m_upsellType[(int)dVar5] == UPSELL_TYPE_ALREADY_OWNS) {
     XB3_StartMWR();
   }
-  else if (Online_Upsell::s_instance.m_upsellType[(int)dVar6] == UPSELL_TYPE_DIGITAL) {
+  else if (Online_Upsell::s_instance.m_upsellType[(int)dVar5] == UPSELL_TYPE_DIGITAL) {
     iVar2 = __Platform_WindowsCreateStringReference
                       (L"d60c8661-e16f-47b4-ae93-99c8187821f0",0x24,local_30,&local_res20);
     if (iVar2 < 0) {
@@ -1620,7 +1618,7 @@ int __cdecl LUI_CoD_LuaCall_DoAction_impl(lua_State *param_1)
       __abi_WinRTraiseException(lVar3);
     }
     local_res10 = (longlong *)0x0;
-    lVar3 = (**(code **)(*local_res18 + 0x38))(local_res18,pUVar5,local_res20,&local_res10);
+    lVar3 = (**(code **)(*local_res18 + 0x38))(local_res18,pUVar4,local_res20,&local_res10);
     plVar1 = local_res10;
     if (lVar3 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1639,8 +1637,8 @@ int __cdecl LUI_CoD_LuaCall_DoAction_impl(lua_State *param_1)
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
   }
-  if (pUVar5 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar5 + 0x10))(pUVar5);
+  if (pUVar4 != (User *)0x0) {
+    (**(code **)(*(longlong *)pUVar4 + 0x10))(pUVar4);
   }
   return 0;
 }
@@ -1652,8 +1650,7 @@ InventoryItem * __thiscall
 Platform::Collections::
 VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
-IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetAt
-          (void *this,uint param_1)
+IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetAt(void *this,uint index)
 
 {
   longlong lVar1;
@@ -1671,8 +1668,8 @@ IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetAt
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
   lVar1 = **(longlong **)((longlong)this + 0x40);
-  if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3)) {
-    pIVar2 = *(InventoryItem **)(lVar1 + (ulonglong)param_1 * 8);
+  if ((ulonglong)index < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3)) {
+    pIVar2 = *(InventoryItem **)(lVar1 + (ulonglong)index * 8);
     if (pIVar2 != (InventoryItem *)0x0) {
       (**(code **)(*(longlong *)pIVar2 + 8))(pIVar2);
     }
@@ -1717,19 +1714,19 @@ Platform::Collections::
 VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::IndexOf
-          (void *this,InventoryItem *param_1,uint *param_2)
+          (void *this,InventoryItem *value,uint *index)
 
 {
   bool bVar1;
   void *local_res8 [2];
   ChangedStateException *local_res18;
   
-  *param_2 = 0;
+  *index = 0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     bVar1 = Collections::Details::
             VectorIndexOf<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
                       (*(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-                         **)((longlong)this + 0x40),param_1,param_2);
+                         **)((longlong)this + 0x40),value,index);
     return bVar1;
   }
   local_res18 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -1747,13 +1744,13 @@ Platform::Collections::
 VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetMany
-          (void *this,uint param_1,
-          WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *param_2)
+          (void *this,uint startIndex,
+          WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *dest)
 
 {
   vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-  *pvVar1;
-  uint uVar2;
+  *v;
+  uint uVar1;
   void *local_res8 [3];
   OutOfBoundsException *local_res20;
   
@@ -1766,14 +1763,13 @@ IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetMany
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
-  pvVar1 = *(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-             **)((longlong)this + 0x40);
-  if ((ulonglong)param_1 <= (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3))
-  {
-    uVar2 = Collections::Details::
+  v = *(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
+        **)((longlong)this + 0x40);
+  if ((ulonglong)startIndex <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+    uVar1 = Collections::Details::
             VectorGetMany<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
-                      (pvVar1,param_1,param_2);
-    return uVar2;
+                      (v,startIndex,dest);
+    return uVar1;
   }
   local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
   local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
@@ -1793,9 +1789,9 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to
 ::
 VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
           (VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-           *this,shared_ptr<unsigned_int> *param_1,
+           *this,shared_ptr<unsigned_int> *ctr,
           shared_ptr<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>_>
-          *param_2)
+          *vec)
 
 {
   int *piVar1;
@@ -1836,54 +1832,54 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_vec = 0;
   *(undefined8 *)&(this->m_vec).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&vec->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&vec->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_vec = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_vec = *(undefined8 *)vec;
+  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&vec->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   return this;
 }
 
 
 // 140E61F00  LUI_CoD_LuaCall_ButtonType  (online/online_upsell.cpp:537)
 
-int __cdecl LUI_CoD_LuaCall_ButtonType(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ButtonType(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Upsell: Upsell.ButtonType( <controller> )\n");
+    luaL_error(luaVM,"Upsell: Upsell.ButtonType( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Upsell: Upsell.ButtonType( <controller> )\n");
+    luaL_error(luaVM,"Upsell: Upsell.ButtonType( <controller> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
-  lua_pushinteger(param_1,(longlong)(int)Online_Upsell::s_instance.m_upsellType[(int)dVar2]);
-  iVar1 = lua_gettop(param_1);
+  dVar2 = lua_tonumber(luaVM,1);
+  lua_pushinteger(luaVM,(longlong)(int)Online_Upsell::s_instance.m_upsellType[(int)dVar2]);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1893,11 +1889,11 @@ int __cdecl LUI_CoD_LuaCall_ButtonType(lua_State *param_1)
 
 // 140E61DE0  RegisterLuaFunctions  (online/online_upsell.cpp:562)
 
-void __thiscall Online_Upsell::RegisterLuaFunctions(Online_Upsell *this,lua_State *param_1)
+void __thiscall Online_Upsell::RegisterLuaFunctions(Online_Upsell *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Upsell",upsell_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Upsell",upsell_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -2020,7 +2016,7 @@ InventoryItem * __thiscall
 Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
-IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetAt(void *this,uint param_1)
+IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetAt(void *this,uint index)
 
 {
   longlong lVar1;
@@ -2029,8 +2025,8 @@ IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetAt(void *t
   OutOfBoundsException *local_res18;
   
   lVar1 = **(longlong **)((longlong)this + 0x48);
-  if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
-    pIVar2 = *(InventoryItem **)(lVar1 + (ulonglong)param_1 * 8);
+  if ((ulonglong)index < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
+    pIVar2 = *(InventoryItem **)(lVar1 + (ulonglong)index * 8);
     if (pIVar2 != (InventoryItem *)0x0) {
       (**(code **)(*(longlong *)pIVar2 + 8))(pIVar2);
     }
@@ -2065,16 +2061,16 @@ Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::IndexOf
-          (void *this,InventoryItem *param_1,uint *param_2)
+          (void *this,InventoryItem *value,uint *index)
 
 {
   bool bVar1;
   
-  *param_2 = 0;
+  *index = 0;
   bVar1 = Collections::Details::
           VectorIndexOf<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
                     (*(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-                       **)((longlong)this + 0x48),param_1,param_2);
+                       **)((longlong)this + 0x48),value,index);
   return bVar1;
 }
 
@@ -2086,24 +2082,23 @@ Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetMany
-          (void *this,uint param_1,
-          WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *param_2)
+          (void *this,uint startIndex,
+          WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *dest)
 
 {
   vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-  *pvVar1;
-  uint uVar2;
+  *v;
+  uint uVar1;
   void *local_res8 [3];
   OutOfBoundsException *local_res20;
   
-  pvVar1 = *(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-             **)((longlong)this + 0x48);
-  if ((ulonglong)param_1 <= (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3))
-  {
-    uVar2 = Collections::Details::
+  v = *(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
+        **)((longlong)this + 0x48);
+  if ((ulonglong)startIndex <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+    uVar1 = Collections::Details::
             VectorGetMany<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
-                      (pvVar1,param_1,param_2);
-    return uVar2;
+                      (v,startIndex,dest);
+    return uVar1;
   }
   local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
   local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
@@ -2143,38 +2138,38 @@ Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::SetAt
-          (void *this,uint param_1,InventoryItem *param_2)
+          (void *this,uint index,InventoryItem *item)
 
 {
   longlong lVar1;
   longlong *plVar2;
   OutOfBoundsException *this_00;
-  Object *pOVar3;
-  ulonglong uVar4;
+  Object *__objArg;
+  ulonglong uVar3;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
-  uVar4 = (ulonglong)param_1;
+  uVar3 = (ulonglong)index;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   lVar1 = **(longlong **)((longlong)this + 0x48);
-  if (uVar4 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
-    if (param_2 != *(InventoryItem **)(lVar1 + uVar4 * 8)) {
-      if (param_2 != (InventoryItem *)0x0) {
-        (**(code **)(*(longlong *)param_2 + 8))(param_2);
+  if (uVar3 < (ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3)) {
+    if (item != *(InventoryItem **)(lVar1 + uVar3 * 8)) {
+      if (item != (InventoryItem *)0x0) {
+        (**(code **)(*(longlong *)item + 8))(item);
       }
-      plVar2 = *(longlong **)(lVar1 + uVar4 * 8);
+      plVar2 = *(longlong **)(lVar1 + uVar3 * 8);
       if (plVar2 != (longlong *)0x0) {
         (**(code **)(*plVar2 + 0x10))();
       }
-      *(InventoryItem **)(lVar1 + uVar4 * 8) = param_2;
+      *(InventoryItem **)(lVar1 + uVar3 * 8) = item;
     }
-    Notify(this,ItemChanged,param_1);
+    Notify(this,ItemChanged,index);
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar3 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_38[0] = __abi_winrt_ptr_ctor(pOVar3);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -2190,15 +2185,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2215,15 +2210,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2236,105 +2231,105 @@ Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::InsertAt
-          (void *this,uint param_1,InventoryItem *param_2)
+          (void *this,uint index,InventoryItem *item)
 
 {
-  InventoryItem **ppIVar1;
+  InventoryItem **_Whereptr;
   vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
   *this_00;
-  InventoryItem *pIVar2;
-  ulonglong uVar3;
+  InventoryItem *pIVar1;
+  ulonglong uVar2;
   OutOfBoundsException *this_01;
   OutOfMemoryException *this_02;
-  Object *pOVar4;
+  Object *pOVar3;
+  InventoryItem **ppIVar4;
   InventoryItem **ppIVar5;
-  InventoryItem **ppIVar6;
   InventoryItem *local_res18 [2];
   void *local_68;
   void *local_60 [3];
   undefined8 local_48;
   
   local_48 = 0xfffffffffffffffe;
-  if (param_2 != (InventoryItem *)0x0) {
-    local_res18[0] = param_2;
-    (**(code **)(*(longlong *)param_2 + 8))(param_2);
+  if (item != (InventoryItem *)0x0) {
+    local_res18[0] = item;
+    (**(code **)(*(longlong *)item + 8))(item);
   }
-  local_res18[0] = param_2;
+  local_res18[0] = item;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   this_00 = *(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
               **)((longlong)this + 0x48);
-  ppIVar5 = *(InventoryItem ***)&this_00->field_0x8;
-  uVar3 = (longlong)ppIVar5 - *(longlong *)this_00 >> 3;
-  if (param_1 <= uVar3) {
-    if (uVar3 + 1 < 0x80000000) {
-      ppIVar1 = (InventoryItem **)(*(longlong *)this_00 + (ulonglong)param_1 * 8);
-      if (*(InventoryItem ***)&this_00->field_0x10 == ppIVar5) {
+  ppIVar4 = *(InventoryItem ***)&this_00->field_0x8;
+  uVar2 = (longlong)ppIVar4 - *(longlong *)this_00 >> 3;
+  if (index <= uVar2) {
+    if (uVar2 + 1 < 0x80000000) {
+      _Whereptr = (InventoryItem **)(*(longlong *)this_00 + (ulonglong)index * 8);
+      if (*(InventoryItem ***)&this_00->field_0x10 == ppIVar4) {
         std::
         vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>_>
         ::_Emplace_reallocate<Microsoft::Xbox::Services::Marketplace::InventoryItem___&>
-                  (this_00,ppIVar1,local_res18);
-        param_2 = local_res18[0];
+                  (this_00,_Whereptr,local_res18);
+        item = local_res18[0];
       }
-      else if (ppIVar1 == ppIVar5) {
-        if (param_2 != (InventoryItem *)0x0) {
-          (**(code **)(*(longlong *)param_2 + 8))(param_2);
+      else if (_Whereptr == ppIVar4) {
+        if (item != (InventoryItem *)0x0) {
+          (**(code **)(*(longlong *)item + 8))(item);
         }
-        *ppIVar5 = param_2;
+        *ppIVar4 = item;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 8;
       }
       else {
-        if (param_2 != (InventoryItem *)0x0) {
-          (**(code **)(*(longlong *)param_2 + 8))(param_2);
+        if (item != (InventoryItem *)0x0) {
+          (**(code **)(*(longlong *)item + 8))(item);
         }
-        ppIVar6 = ppIVar5 + -1;
-        pIVar2 = *ppIVar6;
-        if (pIVar2 != (InventoryItem *)0x0) {
-          (**(code **)(*(longlong *)pIVar2 + 8))(pIVar2);
+        ppIVar5 = ppIVar4 + -1;
+        pIVar1 = *ppIVar5;
+        if (pIVar1 != (InventoryItem *)0x0) {
+          (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
         }
-        *ppIVar5 = pIVar2;
+        *ppIVar4 = pIVar1;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 8;
-        while (ppIVar1 != ppIVar6) {
-          ppIVar6 = ppIVar6 + -1;
+        while (_Whereptr != ppIVar5) {
           ppIVar5 = ppIVar5 + -1;
-          pIVar2 = *ppIVar6;
-          if (pIVar2 != *ppIVar5) {
-            if (pIVar2 != (InventoryItem *)0x0) {
-              (**(code **)(*(longlong *)pIVar2 + 8))(pIVar2);
+          ppIVar4 = ppIVar4 + -1;
+          pIVar1 = *ppIVar5;
+          if (pIVar1 != *ppIVar4) {
+            if (pIVar1 != (InventoryItem *)0x0) {
+              (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
             }
-            if (*ppIVar5 != (InventoryItem *)0x0) {
-              (**(code **)(*(longlong *)*ppIVar5 + 0x10))();
+            if (*ppIVar4 != (InventoryItem *)0x0) {
+              (**(code **)(*(longlong *)*ppIVar4 + 0x10))();
             }
-            *ppIVar5 = pIVar2;
+            *ppIVar4 = pIVar1;
           }
         }
-        if (param_2 != *ppIVar1) {
-          if (param_2 != (InventoryItem *)0x0) {
-            (**(code **)(*(longlong *)param_2 + 8))(param_2);
+        if (item != *_Whereptr) {
+          if (item != (InventoryItem *)0x0) {
+            (**(code **)(*(longlong *)item + 8))(item);
           }
-          if (*ppIVar1 != (InventoryItem *)0x0) {
-            (**(code **)(*(longlong *)*ppIVar1 + 0x10))();
+          if (*_Whereptr != (InventoryItem *)0x0) {
+            (**(code **)(*(longlong *)*_Whereptr + 0x10))();
           }
-          *ppIVar1 = param_2;
+          *_Whereptr = item;
         }
-        if (param_2 != (InventoryItem *)0x0) {
-          (**(code **)(*(longlong *)param_2 + 0x10))(param_2);
+        if (item != (InventoryItem *)0x0) {
+          (**(code **)(*(longlong *)item + 0x10))(item);
         }
       }
-      Notify(this,ItemInserted,param_1);
-      if (param_2 != (InventoryItem *)0x0) {
-        (**(code **)(*(longlong *)param_2 + 0x10))(param_2);
+      Notify(this,ItemInserted,index);
+      if (item != (InventoryItem *)0x0) {
+        (**(code **)(*(longlong *)item + 0x10))(item);
       }
       return;
     }
     this_02 = Platform::Details::Heap::AllocateException(0x68,0x90);
-    pOVar4 = (Object *)OutOfMemoryException::OutOfMemoryException(this_02);
-    local_60[0] = __abi_winrt_ptr_ctor(pOVar4);
+    pOVar3 = (Object *)OutOfMemoryException::OutOfMemoryException(this_02);
+    local_60[0] = __abi_winrt_ptr_ctor(pOVar3);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_60,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
   }
   this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)OutOfBoundsException::OutOfBoundsException(this_01);
-  local_68 = __abi_winrt_ptr_ctor(pOVar4);
+  pOVar3 = (Object *)OutOfBoundsException::OutOfBoundsException(this_01);
+  local_68 = __abi_winrt_ptr_ctor(pOVar3);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_68,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -2350,15 +2345,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x90) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x90) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x90) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2375,15 +2370,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x90) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x90) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x38) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x90) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x38) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x38),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2396,54 +2391,54 @@ Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::Append
-          (void *this,InventoryItem *param_1)
+          (void *this,InventoryItem *item)
 
 {
   vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
   *this_00;
-  InventoryItem **ppIVar1;
+  InventoryItem **_Whereptr;
   OutOfMemoryException *this_01;
-  Object *pOVar2;
-  longlong lVar3;
+  Object *__objArg;
+  longlong lVar1;
   InventoryItem *local_res10;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
-  if (param_1 != (InventoryItem *)0x0) {
-    local_res10 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (item != (InventoryItem *)0x0) {
+    local_res10 = item;
+    (**(code **)(*(longlong *)item + 8))(item);
   }
-  local_res10 = param_1;
+  local_res10 = item;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   this_00 = *(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
               **)((longlong)this + 0x48);
-  ppIVar1 = *(InventoryItem ***)&this_00->field_0x8;
-  lVar3 = (longlong)ppIVar1 - *(longlong *)this_00 >> 3;
-  if (lVar3 + 1U < 0x80000000) {
-    if (*(InventoryItem ***)&this_00->field_0x10 == ppIVar1) {
+  _Whereptr = *(InventoryItem ***)&this_00->field_0x8;
+  lVar1 = (longlong)_Whereptr - *(longlong *)this_00 >> 3;
+  if (lVar1 + 1U < 0x80000000) {
+    if (*(InventoryItem ***)&this_00->field_0x10 == _Whereptr) {
       std::
       vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>_>
       ::_Emplace_reallocate<Microsoft::Xbox::Services::Marketplace::InventoryItem___&>
-                (this_00,ppIVar1,&local_res10);
-      param_1 = local_res10;
+                (this_00,_Whereptr,&local_res10);
+      item = local_res10;
     }
     else {
-      if (param_1 != (InventoryItem *)0x0) {
-        (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      if (item != (InventoryItem *)0x0) {
+        (**(code **)(*(longlong *)item + 8))(item);
       }
-      *ppIVar1 = param_1;
+      *_Whereptr = item;
       *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 8;
     }
-    Notify(this,ItemInserted,(uint)lVar3);
-    if (param_1 != (InventoryItem *)0x0) {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    Notify(this,ItemInserted,(uint)lVar1);
+    if (item != (InventoryItem *)0x0) {
+      (**(code **)(*(longlong *)item + 0x10))(item);
     }
     return;
   }
   this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar2 = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
-  local_38[0] = __abi_winrt_ptr_ctor(pOVar2);
+  __objArg = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
+  local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
 }
@@ -2459,15 +2454,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2484,15 +2479,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2504,16 +2499,16 @@ void __thiscall
 Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
-IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::RemoveAt(void *this,uint param_1)
+IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::RemoveAt(void *this,uint index)
 
 {
   longlong *plVar1;
   longlong *plVar2;
   longlong *plVar3;
   OutOfBoundsException *this_00;
-  Object *pOVar4;
+  Object *__objArg;
+  longlong *plVar4;
   longlong *plVar5;
-  longlong *plVar6;
   void *local_48 [3];
   undefined8 local_30;
   
@@ -2521,32 +2516,32 @@ IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::RemoveAt(void
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   plVar1 = *(longlong **)((longlong)this + 0x48);
   plVar2 = (longlong *)plVar1[1];
-  if ((ulonglong)param_1 < (ulonglong)((longlong)plVar2 - *plVar1 >> 3)) {
-    plVar6 = (longlong *)(*plVar1 + (ulonglong)param_1 * 8);
-    plVar5 = plVar6;
-    while (plVar5 = plVar5 + 1, plVar5 != plVar2) {
-      plVar3 = (longlong *)*plVar5;
-      if (plVar3 != (longlong *)*plVar6) {
+  if ((ulonglong)index < (ulonglong)((longlong)plVar2 - *plVar1 >> 3)) {
+    plVar5 = (longlong *)(*plVar1 + (ulonglong)index * 8);
+    plVar4 = plVar5;
+    while (plVar4 = plVar4 + 1, plVar4 != plVar2) {
+      plVar3 = (longlong *)*plVar4;
+      if (plVar3 != (longlong *)*plVar5) {
         if (plVar3 != (longlong *)0x0) {
           (**(code **)(*plVar3 + 8))(plVar3);
         }
-        if ((longlong *)*plVar6 != (longlong *)0x0) {
-          (**(code **)(*(longlong *)*plVar6 + 0x10))();
+        if ((longlong *)*plVar5 != (longlong *)0x0) {
+          (**(code **)(*(longlong *)*plVar5 + 0x10))();
         }
-        *plVar6 = (longlong)plVar3;
+        *plVar5 = (longlong)plVar3;
       }
-      plVar6 = plVar6 + 1;
+      plVar5 = plVar5 + 1;
     }
     if (*(longlong **)(plVar1[1] + -8) != (longlong *)0x0) {
       (**(code **)(**(longlong **)(plVar1[1] + -8) + 0x10))();
     }
     plVar1[1] = plVar1[1] + -8;
-    Notify(this,ItemRemoved,param_1);
+    Notify(this,ItemRemoved,index);
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_48[0] = __abi_winrt_ptr_ctor(pOVar4);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_48[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_48,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -2562,15 +2557,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2587,15 +2582,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2613,7 +2608,7 @@ IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::RemoveAtEnd(v
   longlong *plVar1;
   longlong *plVar2;
   OutOfBoundsException *this_00;
-  Object *pOVar3;
+  Object *__objArg;
   void *local_28 [3];
   undefined8 local_10;
   
@@ -2632,8 +2627,8 @@ IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::RemoveAtEnd(v
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar3 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_28[0] = __abi_winrt_ptr_ctor(pOVar3);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_28[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_28,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -2649,15 +2644,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2674,15 +2669,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2736,15 +2731,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x20) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x20) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x20),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2761,15 +2756,15 @@ void `Platform::IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2827,7 +2822,7 @@ Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Windows::Foundation::Collections::
 IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::ReplaceAll
-          (void *this,Array<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *param_1)
+          (void *this,Array<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *arr)
 
 {
   uint uVar1;
@@ -2837,47 +2832,47 @@ IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::ReplaceAll
   InventoryItem **ppIVar3;
   InventoryItem **ppIVar4;
   OutOfMemoryException *this_01;
-  Object *pOVar5;
-  ulonglong uVar6;
-  ulonglong uVar7;
-  InventoryItem **ppIVar8;
+  Object *__objArg;
+  ulonglong uVar5;
+  ulonglong _Count;
+  InventoryItem **_Last;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
-  uVar1 = (uint)param_1->_padding_;
+  uVar1 = (uint)arr->_padding_;
   if (0x7fffffff < uVar1) {
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-    pOVar5 = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
-    local_38[0] = __abi_winrt_ptr_ctor(pOVar5);
+    __objArg = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
+    local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
   }
   this_00 = *(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
               **)((longlong)this + 0x48);
-  ppIVar4 = (InventoryItem **)param_1->_padding_;
+  ppIVar4 = (InventoryItem **)arr->_padding_;
   if (ppIVar4 == (InventoryItem **)0x0) {
-    ppIVar8 = (InventoryItem **)0x0;
+    _Last = (InventoryItem **)0x0;
   }
   else {
-    ppIVar8 = ppIVar4 + uVar1;
+    _Last = ppIVar4 + uVar1;
   }
-  uVar6 = (longlong)ppIVar8 - (longlong)ppIVar4 >> 3;
+  uVar5 = (longlong)_Last - (longlong)ppIVar4 >> 3;
   ppIVar3 = *(InventoryItem ***)this_00;
   uVar2 = (longlong)*(InventoryItem ***)&this_00->field_0x8 - (longlong)ppIVar3 >> 3;
-  uVar7 = *(longlong *)&this_00->field_0x10 - (longlong)ppIVar3 >> 3;
-  if (uVar7 < uVar6) {
-    if (0x1fffffffffffffff < uVar6) {
+  _Count = *(longlong *)&this_00->field_0x10 - (longlong)ppIVar3 >> 3;
+  if (_Count < uVar5) {
+    if (0x1fffffffffffffff < uVar5) {
                     /* WARNING: Subroutine does not return */
       std::
       vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>_>
       ::_Xlength();
     }
-    uVar2 = uVar6;
-    if ((uVar7 <= 0x1fffffffffffffff - (uVar7 >> 1)) &&
-       (uVar2 = (uVar7 >> 1) + uVar7, uVar2 < uVar6)) {
-      uVar2 = uVar6;
+    uVar2 = uVar5;
+    if ((_Count <= 0x1fffffffffffffff - (_Count >> 1)) &&
+       (uVar2 = (_Count >> 1) + _Count, uVar2 < uVar5)) {
+      uVar2 = uVar5;
     }
     if (ppIVar3 != (InventoryItem **)0x0) {
       std::
@@ -2885,7 +2880,7 @@ IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::ReplaceAll
       ::_Destroy(this_00,ppIVar3,*(InventoryItem ***)&this_00->field_0x8);
       std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::deallocate
                 ((allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)this_00,
-                 *(InventoryItem ***)this_00,uVar7);
+                 *(InventoryItem ***)this_00,_Count);
     }
     *(undefined8 *)this_00 = 0;
     *(undefined8 *)&this_00->field_0x8 = 0;
@@ -2907,27 +2902,27 @@ IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::ReplaceAll
     ppIVar4 = std::
               vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>_>
               ::_Ucopy<Microsoft::Xbox::Services::Marketplace::InventoryItem___*>
-                        (this_00,ppIVar4,ppIVar8,*(InventoryItem ***)this_00);
+                        (this_00,ppIVar4,_Last,*(InventoryItem ***)this_00);
     *(InventoryItem ***)&this_00->field_0x8 = ppIVar4;
   }
-  else if (uVar2 < uVar6) {
+  else if (uVar2 < uVar5) {
     std::
     _Copy_unchecked<Microsoft::Xbox::Services::Marketplace::InventoryItem___*,Microsoft::Xbox::Services::Marketplace::InventoryItem___*>
               (ppIVar4,ppIVar4 + uVar2,ppIVar3);
     ppIVar4 = std::
               vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>_>
               ::_Ucopy<Microsoft::Xbox::Services::Marketplace::InventoryItem___*>
-                        (this_00,ppIVar4 + uVar2,ppIVar8,*(InventoryItem ***)&this_00->field_0x8);
+                        (this_00,ppIVar4 + uVar2,_Last,*(InventoryItem ***)&this_00->field_0x8);
     *(InventoryItem ***)&this_00->field_0x8 = ppIVar4;
   }
   else {
     std::
     _Copy_unchecked<Microsoft::Xbox::Services::Marketplace::InventoryItem___*,Microsoft::Xbox::Services::Marketplace::InventoryItem___*>
-              (ppIVar4,ppIVar8,ppIVar3);
+              (ppIVar4,_Last,ppIVar3);
     std::
     vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>_>
-    ::_Destroy(this_00,ppIVar3 + uVar6,*(InventoryItem ***)&this_00->field_0x8);
-    *(InventoryItem ***)&this_00->field_0x8 = ppIVar3 + uVar6;
+    ::_Destroy(this_00,ppIVar3 + uVar5,*(InventoryItem ***)&this_00->field_0x8);
+    *(InventoryItem ***)&this_00->field_0x8 = ppIVar3 + uVar5;
   }
   Notify(this,Reset,0);
   return;
@@ -2946,15 +2941,15 @@ void Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_t
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -2973,15 +2968,15 @@ void Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_t
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -2995,8 +2990,7 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Mic
 ::VectorChanged::[Windows::Foundation::Collections::
 IObservableVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::VectorChanged]::add
           (void *this,
-          VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
-          *param_1)
+          VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *e)
 
 {
   EventRegistrationToken EVar1;
@@ -3005,8 +2999,8 @@ IObservableVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::Vect
   *(undefined1 *)((longlong)this + 0x58) = 1;
   EVar1 = Platform::Details::EventSourceAdd
                     ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),in_R8);
-  param_1->_padding_ = EVar1.Value;
-  return (EventRegistrationToken)(long64)param_1;
+  e->_padding_ = EVar1.Value;
+  return (EventRegistrationToken)(long64)e;
 }
 
 
@@ -3038,13 +3032,13 @@ Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::VectorChanged::[Windows::Foundation::Collections::
 IObservableVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::VectorChanged]::remove
-          (void *this,EventRegistrationToken param_1)
+          (void *this,EventRegistrationToken t)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000140e6af0b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   Platform::Details::EventSourceRemove
-            ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),param_1);
+            ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),t);
   return;
 }
 
@@ -3090,7 +3084,7 @@ void __thiscall
 Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::Notify(Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,1>
-         *this,CollectionChange param_1,uint param_2)
+         *this,CollectionChange change,uint index)
 
 {
   VectorChangedEventArgs *pVVar1;
@@ -3101,7 +3095,7 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Mic
   if (this->m_observed != false) {
     pVVar1 = Platform::Details::Heap::Allocate(0x30,0x40);
     pVVar1 = Collections::Details::VectorChangedEventArgs::VectorChangedEventArgs
-                       (pVVar1,param_1,param_2);
+                       (pVVar1,change,index);
     if (pVVar1 != (VectorChangedEventArgs *)0x0) {
       (**(code **)(pVVar1->_padding_ + 8))(pVVar1);
       (**(code **)(pVVar1->_padding_ + 0x10))(pVVar1);
@@ -3140,7 +3134,7 @@ void __thiscall std::_Ref_count_base::~_Ref_count_base(_Ref_count_base *this)
 
 // 140E66800  _Get_deleter  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/memory:868)
 
-void * __thiscall std::_Ref_count_base::_Get_deleter(_Ref_count_base *this,type_info *param_1)
+void * __thiscall std::_Ref_count_base::_Get_deleter(_Ref_count_base *this,type_info *__formal)
 
 {
   return (void *)0x0;
@@ -3154,7 +3148,7 @@ std::
 vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>_>
 ::_Emplace_reallocate<Microsoft::Xbox::Services::Marketplace::InventoryItem___&>
           (vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-           *this,InventoryItem **param_1,InventoryItem **param_2)
+           *this,InventoryItem **_Whereptr,InventoryItem **<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -3162,19 +3156,19 @@ vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Mi
   InventoryItem *pIVar3;
   longlong lVar4;
   ulonglong uVar5;
-  InventoryItem **ppIVar6;
-  InventoryItem **ppIVar7;
-  InventoryItem **ppIVar8;
-  ulong64 uVar9;
-  longlong lVar10;
-  longlong *plVar11;
-  longlong *plVar12;
-  ulonglong uVar13;
-  InventoryItem **ppIVar14;
-  ulonglong uVar15;
+  InventoryItem **_Dest;
+  InventoryItem **_First;
+  InventoryItem **_Last;
+  ulong64 size;
+  longlong lVar6;
+  longlong *plVar7;
+  longlong *ptr;
+  ulonglong uVar8;
+  InventoryItem **_Dest_00;
+  ulonglong _Count;
   
   lVar2 = *(longlong *)this;
-  lVar10 = (longlong)param_1 - lVar2 >> 3;
+  lVar6 = (longlong)_Whereptr - lVar2 >> 3;
   lVar4 = *(longlong *)&this->field_0x8 - lVar2 >> 3;
   if (lVar4 == 0x1fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
@@ -3182,66 +3176,66 @@ vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Mi
   }
   uVar1 = lVar4 + 1;
   uVar5 = *(longlong *)&this->field_0x10 - lVar2 >> 3;
-  uVar15 = uVar1;
+  _Count = uVar1;
   if ((uVar5 <= 0x1fffffffffffffff - (uVar5 >> 1)) &&
-     (uVar15 = (uVar5 >> 1) + uVar5, uVar15 < uVar1)) {
-    uVar15 = uVar1;
+     (_Count = (uVar5 >> 1) + uVar5, _Count < uVar1)) {
+    _Count = uVar1;
   }
-  ppIVar6 = allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::allocate
-                      ((allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)this,
-                       uVar15);
-  pIVar3 = *param_2;
+  _Dest = allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::allocate
+                    ((allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)this,
+                     _Count);
+  pIVar3 = *<_Val_0>;
   if (pIVar3 != (InventoryItem *)0x0) {
     (**(code **)(*(longlong *)pIVar3 + 8))(pIVar3);
   }
-  ppIVar6[lVar10] = pIVar3;
-  ppIVar8 = *(InventoryItem ***)&this->field_0x8;
-  ppIVar7 = *(InventoryItem ***)this;
-  ppIVar14 = ppIVar6;
-  if (param_1 != ppIVar8) {
+  _Dest[lVar6] = pIVar3;
+  _Last = *(InventoryItem ***)&this->field_0x8;
+  _First = *(InventoryItem ***)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != _Last) {
     _Uninitialized_move<Microsoft::Xbox::Services::Marketplace::InventoryItem___*,Microsoft::Xbox::Services::Marketplace::InventoryItem___*,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-              (*(InventoryItem ***)this,param_1,ppIVar6,
+              (*(InventoryItem ***)this,_Whereptr,_Dest,
                (allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)this);
-    ppIVar8 = *(InventoryItem ***)&this->field_0x8;
-    ppIVar14 = ppIVar6 + lVar10 + 1;
-    ppIVar7 = param_1;
+    _Last = *(InventoryItem ***)&this->field_0x8;
+    _Dest_00 = _Dest + lVar6 + 1;
+    _First = _Whereptr;
   }
   _Uninitialized_move<Microsoft::Xbox::Services::Marketplace::InventoryItem___*,Microsoft::Xbox::Services::Marketplace::InventoryItem___*,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-            (ppIVar7,ppIVar8,ppIVar14,
+            (_First,_Last,_Dest_00,
              (allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)this);
-  plVar11 = *(longlong **)this;
-  if (plVar11 != (longlong *)0x0) {
-    uVar13 = 0;
-    uVar5 = (*(longlong *)&this->field_0x8 - (longlong)plVar11) + 7U >> 3;
-    if (*(longlong **)&this->field_0x8 < plVar11) {
-      uVar5 = uVar13;
+  plVar7 = *(longlong **)this;
+  if (plVar7 != (longlong *)0x0) {
+    uVar8 = 0;
+    uVar5 = (*(longlong *)&this->field_0x8 - (longlong)plVar7) + 7U >> 3;
+    if (*(longlong **)&this->field_0x8 < plVar7) {
+      uVar5 = uVar8;
     }
     if (uVar5 != 0) {
       do {
-        if ((longlong *)*plVar11 != (longlong *)0x0) {
-          (**(code **)(*(longlong *)*plVar11 + 0x10))();
+        if ((longlong *)*plVar7 != (longlong *)0x0) {
+          (**(code **)(*(longlong *)*plVar7 + 0x10))();
         }
-        plVar11 = plVar11 + 1;
-        uVar13 = uVar13 + 1;
-      } while (uVar13 != uVar5);
-      plVar11 = *(longlong **)this;
+        plVar7 = plVar7 + 1;
+        uVar8 = uVar8 + 1;
+      } while (uVar8 != uVar5);
+      plVar7 = *(longlong **)this;
     }
-    uVar9 = *(longlong *)&this->field_0x10 - (longlong)plVar11 & 0xfffffffffffffff8;
-    plVar12 = plVar11;
-    if (0xfff < uVar9) {
-      plVar12 = (longlong *)plVar11[-1];
-      uVar9 = uVar9 + 0x27;
-      if (0x1f < (ulonglong)((longlong)plVar11 + (-8 - (longlong)plVar12))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)plVar7 & 0xfffffffffffffff8;
+    ptr = plVar7;
+    if (0xfff < size) {
+      ptr = (longlong *)plVar7[-1];
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)plVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar12,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(InventoryItem ***)this = ppIVar6;
-  *(InventoryItem ***)&this->field_0x8 = ppIVar6 + uVar1;
-  *(InventoryItem ***)&this->field_0x10 = ppIVar6 + uVar15;
-  return (InventoryItem **)(*(longlong *)this + lVar10 * 8);
+  *(InventoryItem ***)this = _Dest;
+  *(InventoryItem ***)&this->field_0x8 = _Dest + uVar1;
+  *(InventoryItem ***)&this->field_0x10 = _Dest + _Count;
+  return (InventoryItem **)(*(longlong *)this + lVar6 * 8);
 }
 
 
@@ -3250,23 +3244,23 @@ vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Mi
 void __thiscall
 std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::deallocate
           (allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,
-          InventoryItem **param_1,ulong64 param_2)
+          InventoryItem **_Ptr,ulong64 _Count)
 
 {
-  InventoryItem *pIVar1;
-  ulonglong uVar2;
+  InventoryItem *ptr;
+  ulonglong size;
   
-  uVar2 = param_2 * 8;
-  pIVar1 = (InventoryItem *)param_1;
-  if (0xfff < uVar2) {
-    pIVar1 = param_1[-1];
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pIVar1))) {
+  size = _Count * 8;
+  ptr = (InventoryItem *)_Ptr;
+  if (0xfff < size) {
+    ptr = _Ptr[-1];
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pIVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -3275,36 +3269,36 @@ std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::dealloc
 
 InventoryItem ** __thiscall
 std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::allocate
-          (allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,ulong64 param_1)
+          (allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  InventoryItem *pIVar2;
-  InventoryItem **ppIVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  InventoryItem *pIVar1;
+  InventoryItem **ppIVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 8;
-  if (param_1 < 0x2000000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        ppIVar3 = ::operator_new(uVar1);
-        return ppIVar3;
+  size = _Count * 8;
+  if (_Count < 0x2000000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        ppIVar2 = ::operator_new(size);
+        return ppIVar2;
       }
       return (InventoryItem **)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pIVar2 = ::operator_new(uVar4);
-  if (pIVar2 != (InventoryItem *)0x0) {
-    ppIVar3 = (InventoryItem **)((ulonglong)&pIVar2[2].field_0x7 & 0xffffffffffffffe0);
-    ppIVar3[-1] = pIVar2;
-    return ppIVar3;
+  pIVar1 = ::operator_new(size_00);
+  if (pIVar1 != (InventoryItem *)0x0) {
+    ppIVar2 = (InventoryItem **)((ulonglong)&pIVar1[2].field_0x7 & 0xffffffffffffffe0);
+    ppIVar2[-1] = pIVar1;
+    return ppIVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -3359,7 +3353,7 @@ Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::
 
 void __cdecl
 std::_Enable_shared_from_this1<unsigned_int,unsigned_int>
-          (shared_ptr<unsigned_int> *param_1,uint *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<unsigned_int> *__formal,uint *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -3372,9 +3366,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>,std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>_>
           (shared_ptr<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>_>
-           *param_1,
+           *__formal,
           vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -3384,8 +3378,7 @@ _Enable_shared_from_this1<std::vector<Microsoft::Xbox::Services::Marketplace::In
 // 140E62900  _Enable_shared_from_this<unsigned_int,unsigned_int>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/memory:1030)
 
 void __cdecl
-std::_Enable_shared_from_this<unsigned_int,unsigned_int>
-          (shared_ptr<unsigned_int> *param_1,uint *param_2)
+std::_Enable_shared_from_this<unsigned_int,unsigned_int>(shared_ptr<unsigned_int> *_This,uint *_Ptr)
 
 {
   return;
@@ -3398,9 +3391,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>,std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>_>
           (shared_ptr<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>_>
-           *param_1,
-          vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-          *param_2)
+           *_This,vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
+                  *_Ptr)
 
 {
   return;
@@ -3486,7 +3478,7 @@ shared_ptr<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,s
 
 shared_ptr<unsigned_int> * __thiscall
 std::shared_ptr<unsigned_int>::operator=
-          (shared_ptr<unsigned_int> *this,shared_ptr<unsigned_int> *param_1)
+          (shared_ptr<unsigned_int> *this,shared_ptr<unsigned_int> *_Right)
 
 {
   longlong *plVar1;
@@ -3497,10 +3489,10 @@ std::shared_ptr<unsigned_int>::operator=
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -3530,44 +3522,44 @@ std::shared_ptr<unsigned_int>::operator=
 // 140E68C50  __abi_QueryInterface  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:1785)
 
 long __thiscall
-__abi_FTMWeakRefData::__abi_QueryInterface(__abi_FTMWeakRefData *this,Guid *param_1,void **param_2)
+__abi_FTMWeakRefData::__abi_QueryInterface(__abi_FTMWeakRefData *this,Guid *__guid,void **__pOut)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
-  HRESULT HVar4;
-  long lVar5;
-  bool bVar6;
+  HRESULT __hrArg;
+  long lVar4;
+  bool bVar5;
   __abi_IUnknown *local_res8;
   
-  if ((((this->__pUnkMarshal != (__abi_IUnknown *)0x0) && (param_1->__a == 3)) &&
-      (iVar1._0_2_ = param_1->__b, iVar1._2_2_ = param_1->__c, iVar1 == 0)) &&
-     ((iVar2._0_1_ = param_1->__d, iVar2._1_1_ = param_1->__e, iVar2._2_1_ = param_1->__f,
-      iVar2._3_1_ = param_1->__g, iVar2 == 0xc0 &&
-      (iVar3._0_1_ = param_1->__h, iVar3._1_1_ = param_1->__i, iVar3._2_1_ = param_1->__j,
-      iVar3._3_1_ = param_1->__k, iVar3 == 0x46000000)))) {
+  if ((((this->__pUnkMarshal != (__abi_IUnknown *)0x0) && (__guid->__a == 3)) &&
+      (iVar1._0_2_ = __guid->__b, iVar1._2_2_ = __guid->__c, iVar1 == 0)) &&
+     ((iVar2._0_1_ = __guid->__d, iVar2._1_1_ = __guid->__e, iVar2._2_1_ = __guid->__f,
+      iVar2._3_1_ = __guid->__g, iVar2 == 0xc0 &&
+      (iVar3._0_1_ = __guid->__h, iVar3._1_1_ = __guid->__i, iVar3._2_1_ = __guid->__j,
+      iVar3._3_1_ = __guid->__k, iVar3 == 0x46000000)))) {
     if (this->__pUnkMarshal == (__abi_IUnknown *)0xffffffffffffffff) {
-      HVar4 = __Platform_CoCreateFreeThreadedMarshaler
-                        ((LPUNKNOWN)this->__weakRefSource->__target,(LPUNKNOWN *)&local_res8);
-      if (HVar4 < 0) {
+      __hrArg = __Platform_CoCreateFreeThreadedMarshaler
+                          ((LPUNKNOWN)this->__weakRefSource->__target,(LPUNKNOWN *)&local_res8);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(HVar4);
+        __abi_WinRTraiseException(__hrArg);
       }
       LOCK();
-      bVar6 = this->__pUnkMarshal == (__abi_IUnknown *)0xffffffffffffffff;
-      if (bVar6) {
+      bVar5 = this->__pUnkMarshal == (__abi_IUnknown *)0xffffffffffffffff;
+      if (bVar5) {
         this->__pUnkMarshal = local_res8;
       }
       UNLOCK();
-      if (!bVar6) {
+      if (!bVar5) {
         (**(code **)((longlong)*local_res8 + 0x10))();
       }
     }
                     /* WARNING: Could not recover jumptable at 0x000140e68cf5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    lVar5 = (**(code **)*this->__pUnkMarshal)(this->__pUnkMarshal,param_1,param_2);
-    return lVar5;
+    lVar4 = (**(code **)*this->__pUnkMarshal)(this->__pUnkMarshal,__guid,__pOut);
+    return lVar4;
   }
   return -0x7fffbffe;
 }
@@ -3593,15 +3585,15 @@ _Ref_count_obj<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem
 {
   ulonglong uVar1;
   longlong *plVar2;
-  longlong *plVar3;
-  ulonglong uVar4;
+  longlong *ptr;
+  ulonglong uVar3;
   
   plVar2 = *(longlong **)&this->_Storage;
   if (plVar2 != (longlong *)0x0) {
-    uVar4 = 0;
+    uVar3 = 0;
     uVar1 = (*(longlong *)((longlong)&this->_Storage + 8) - (longlong)plVar2) + 7U >> 3;
     if (*(longlong **)((longlong)&this->_Storage + 8) < plVar2) {
-      uVar1 = uVar4;
+      uVar1 = uVar3;
     }
     if (uVar1 != 0) {
       do {
@@ -3609,21 +3601,21 @@ _Ref_count_obj<std::vector<Microsoft::Xbox::Services::Marketplace::InventoryItem
           (**(code **)(*(longlong *)*plVar2 + 0x10))();
         }
         plVar2 = plVar2 + 1;
-        uVar4 = uVar4 + 1;
-      } while (uVar4 != uVar1);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 != uVar1);
       plVar2 = *(longlong **)&this->_Storage;
     }
     uVar1 = (*(longlong *)((longlong)&this->_Storage + 0x10) - (longlong)plVar2 >> 3) * 8;
-    plVar3 = plVar2;
+    ptr = plVar2;
     if (0xfff < uVar1) {
       uVar1 = uVar1 + 0x27;
-      plVar3 = (longlong *)plVar2[-1];
-      if (0x1f < (ulonglong)((longlong)plVar2 + (-8 - (longlong)plVar3))) {
+      ptr = (longlong *)plVar2[-1];
+      if (0x1f < (ulonglong)((longlong)plVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar3,uVar1);
+    ::operator_delete(ptr,uVar1);
     (this->_Storage)._Val = 0.0;
     *(undefined8 *)((longlong)&this->_Storage + 8) = 0;
     *(undefined8 *)((longlong)&this->_Storage + 0x10) = 0;
@@ -3674,7 +3666,7 @@ std::
 vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>_>
 ::_Ucopy<Microsoft::Xbox::Services::Marketplace::InventoryItem___*>
           (vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-           *this,InventoryItem **param_1,InventoryItem **param_2,InventoryItem **param_3)
+           *this,InventoryItem **_First,InventoryItem **_Last,InventoryItem **_Dest)
 
 {
   InventoryItem *pIVar1;
@@ -3682,23 +3674,23 @@ vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Mi
   ulonglong uVar3;
   
   uVar2 = 0;
-  uVar3 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar3 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar3 = uVar2;
   }
   if (uVar3 != 0) {
     do {
-      pIVar1 = *param_1;
+      pIVar1 = *_First;
       if (pIVar1 != (InventoryItem *)0x0) {
         (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
       }
-      *param_3 = pIVar1;
-      param_3 = param_3 + 1;
-      param_1 = param_1 + 1;
+      *_Dest = pIVar1;
+      _Dest = _Dest + 1;
+      _First = _First + 1;
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar3);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -3708,23 +3700,23 @@ void __thiscall
 std::
 vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>_>
 ::_Destroy(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-           *this,InventoryItem **param_1,InventoryItem **param_2)
+           *this,InventoryItem **_First,InventoryItem **_Last)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
   uVar2 = 0;
-  uVar1 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar1 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar1 = uVar2;
   }
   if (uVar1 != 0) {
     do {
-      if (*param_1 != (InventoryItem *)0x0) {
-        (**(code **)(*(longlong *)*param_1 + 0x10))();
+      if (*_First != (InventoryItem *)0x0) {
+        (**(code **)(*(longlong *)*_First + 0x10))();
       }
-      param_1 = param_1 + 1;
+      _First = _First + 1;
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar1);
   }
@@ -3751,7 +3743,7 @@ ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> * __th
 Platform::ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::
 ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
           (ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *this,
-          InventoryItem **param_1,uint param_2,bool param_3)
+          InventoryItem **__dataArg,uint __sizeArg,bool __needsInitArg)
 
 {
   code *pcVar1;
@@ -3798,19 +3790,19 @@ ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
   *(undefined ***)(this->__data + 0x78) =
        &Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,1>::
         _vftable__for__Platform__Object_s__Platform__Details__IWeakReferenceSource__;
-  if (param_3) {
-    if (0x1fffffff < param_2) {
+  if (__needsInitArg) {
+    if (0x1fffffff < __sizeArg) {
       __abi_WinRTraiseInvalidArgumentException();
       pcVar1 = (code *)swi(3);
       pAVar2 = (ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *)
                (*pcVar1)();
       return pAVar2;
     }
-    memset(param_1,0,(ulonglong)param_2 << 3);
+    memset(__dataArg,0,(ulonglong)__sizeArg << 3);
   }
   if ((*(int *)(this->__data + 0x48) == 0) && (*(longlong *)(this->__data + 0x50) == 0)) {
-    *(uint *)(this->__data + 0x48) = param_2;
-    *(InventoryItem ***)(this->__data + 0x50) = param_1;
+    *(uint *)(this->__data + 0x48) = __sizeArg;
+    *(InventoryItem ***)(this->__data + 0x50) = __dataArg;
     this->__data[0x4c] = '\x01';
     return this;
   }
@@ -3828,7 +3820,7 @@ WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> * __th
 Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::
 WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
           (WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *this,
-          InventoryItem **param_1,uint param_2)
+          InventoryItem **__dataArg,uint __sizeArg)
 
 {
   InventoryItem **ppIVar1;
@@ -3862,10 +3854,10 @@ WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
   this->__size = 0;
   this->__fastpassflag = false;
   this->__data = (InventoryItem **)0x0;
-  if (param_2 != 0) {
-    ppIVar1 = AllocateAndCopyElements(param_1,param_2);
+  if (__sizeArg != 0) {
+    ppIVar1 = AllocateAndCopyElements(__dataArg,__sizeArg);
     this->__data = ppIVar1;
-    this->__size = param_2;
+    this->__size = __sizeArg;
   }
   return this;
 }
@@ -3908,7 +3900,7 @@ Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^
 
 InventoryItem ** __cdecl
 Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::
-AllocateAndCopyElements(InventoryItem **param_1,uint param_2)
+AllocateAndCopyElements(InventoryItem **__srcArg,uint __countArg)
 
 {
   InventoryItem *pIVar1;
@@ -3918,12 +3910,12 @@ AllocateAndCopyElements(InventoryItem **param_1,uint param_2)
   InventoryItem **ppIVar5;
   ulonglong uVar6;
   
-  uVar6 = (ulonglong)param_2;
-  if (param_2 == 0) {
+  uVar6 = (ulonglong)__countArg;
+  if (__countArg == 0) {
     ppIVar3 = (InventoryItem **)0x0;
   }
   else {
-    if (0x1fffffff < param_2) {
+    if (0x1fffffff < __countArg) {
       __abi_WinRTraiseInvalidCastException();
       pcVar2 = (code *)swi(3);
       ppIVar3 = (InventoryItem **)(*pcVar2)();
@@ -3937,10 +3929,10 @@ AllocateAndCopyElements(InventoryItem **param_1,uint param_2)
       return ppIVar3;
     }
     memset(ppIVar3,0,uVar6 * 8);
-    if (param_2 != 0) {
+    if (__countArg != 0) {
       ppIVar5 = ppIVar3;
       do {
-        pIVar1 = *(InventoryItem **)(((longlong)param_1 - (longlong)ppIVar3) + (longlong)ppIVar5);
+        pIVar1 = *(InventoryItem **)(((longlong)__srcArg - (longlong)ppIVar3) + (longlong)ppIVar5);
         pIVar4 = *ppIVar5;
         if (pIVar1 != pIVar4) {
           if (pIVar1 != (InventoryItem *)0x0) {
@@ -3967,7 +3959,7 @@ Array<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> * __thiscall
 Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::
 Array<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
           (Array<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *this,
-          InventoryItem **param_1,uint param_2)
+          InventoryItem **__dataArg,uint __sizeArg)
 
 {
   void *pvVar1;
@@ -3975,7 +3967,7 @@ Array<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
   WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::
   WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
             ((WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *)
-             &this->_padding_,param_1,param_2);
+             &this->_padding_,__dataArg,__sizeArg);
   this->_padding_ =
        (longlong)
        &Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,1>::
@@ -4061,7 +4053,7 @@ IBoxArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::get(void *t
 InventoryItem ** __cdecl
 std::
 _Copy_unchecked<Microsoft::Xbox::Services::Marketplace::InventoryItem___*,Microsoft::Xbox::Services::Marketplace::InventoryItem___*>
-          (InventoryItem **param_1,InventoryItem **param_2,InventoryItem **param_3)
+          (InventoryItem **_First,InventoryItem **_Last,InventoryItem **_Dest)
 
 {
   InventoryItem *pIVar1;
@@ -4071,30 +4063,30 @@ _Copy_unchecked<Microsoft::Xbox::Services::Marketplace::InventoryItem___*,Micros
   longlong lVar5;
   
   uVar4 = 0;
-  uVar3 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar3 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar3 = uVar4;
   }
   if (uVar3 != 0) {
-    lVar5 = (longlong)param_1 - (longlong)param_3;
+    lVar5 = (longlong)_First - (longlong)_Dest;
     do {
-      pIVar1 = *(InventoryItem **)(lVar5 + (longlong)param_3);
-      pIVar2 = *param_3;
+      pIVar1 = *(InventoryItem **)(lVar5 + (longlong)_Dest);
+      pIVar2 = *_Dest;
       if (pIVar1 != pIVar2) {
         if (pIVar1 != (InventoryItem *)0x0) {
           (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
-          pIVar2 = *param_3;
+          pIVar2 = *_Dest;
         }
         if (pIVar2 != (InventoryItem *)0x0) {
           (**(code **)(*(longlong *)pIVar2 + 0x10))();
         }
-        *param_3 = pIVar1;
+        *_Dest = pIVar1;
       }
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       uVar4 = uVar4 + 1;
     } while (uVar4 != uVar3);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -4113,14 +4105,14 @@ void __thiscall Platform::EventSource::~EventSource(EventSource *this)
 void __thiscall
 Platform::EventSource::
 DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem__>,<lambda_9c1ff53d27e2db3e6f95555c3d542277>_>
-          (EventSource *this,PSRWLOCK param_1,longlong *param_3)
+          (EventSource *this,PSRWLOCK __lockArg,longlong *param_3)
 
 {
   uint uVar1;
-  int iVar2;
+  int __hrArg;
+  longlong *plVar2;
   longlong *plVar3;
-  longlong *plVar4;
-  uint uVar5;
+  uint uVar4;
   __int64 local_80;
   longlong *local_78;
   longlong *local_70;
@@ -4128,43 +4120,43 @@ DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<Microso
   EventLock local_50;
   
   local_60 = 0xfffffffffffffffe;
-  uVar5 = 0;
+  uVar4 = 0;
   local_78 = (longlong *)0x0;
   local_50.__targetsLock = (void *)0x0;
   local_50.__addRemoveLock = (void *)0x0;
-  __Platform_AcquireSRWLockShared(param_1);
-  plVar3 = Platform::Details::EventSourceGetTargetArray(this->__targets,&local_50);
-  __Platform_ReleaseSRWLockShared(param_1);
-  local_78 = plVar3;
-  if (plVar3 != (longlong *)0x0) {
-    uVar1 = Platform::Details::EventSourceGetTargetArraySize(plVar3);
-    for (; uVar5 < uVar1; uVar5 = uVar5 + 1) {
+  __Platform_AcquireSRWLockShared(__lockArg);
+  plVar2 = Platform::Details::EventSourceGetTargetArray(this->__targets,&local_50);
+  __Platform_ReleaseSRWLockShared(__lockArg);
+  local_78 = plVar2;
+  if (plVar2 != (longlong *)0x0) {
+    uVar1 = Platform::Details::EventSourceGetTargetArraySize(plVar2);
+    for (; uVar4 < uVar1; uVar4 = uVar4 + 1) {
       local_80 = 0;
       local_70 = (longlong *)0x0;
-      plVar4 = Platform::Details::EventSourceGetTargetArrayEvent
-                         (plVar3,uVar5,
+      plVar3 = Platform::Details::EventSourceGetTargetArrayEvent
+                         (plVar2,uVar4,
                           &
                           __uuidof__AV__VectorChangedEventHandler_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows__
                           ,&local_80);
-      local_70 = plVar4;
-      if ((undefined **)*plVar4 ==
+      local_70 = plVar3;
+      if ((undefined **)*plVar3 ==
           &Windows::Foundation::Collections::
            VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64>
            ::_vftable__for____abi_IUnknown__) {
-        (**(code **)(*(longlong *)plVar4[0x25] + 8))();
+        (**(code **)(*(longlong *)plVar3[0x25] + 8))();
       }
       else {
-        iVar2 = (*(code *)((undefined **)*plVar4)[3])(plVar4,*param_3,param_3[1]);
-        if (iVar2 < 0) {
+        __hrArg = (*(code *)((undefined **)*plVar3)[3])(plVar3,*param_3,param_3[1]);
+        if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar2);
+          __abi_WinRTraiseException(__hrArg);
         }
       }
-      (**(code **)(*plVar4 + 0x10))(plVar4);
+      (**(code **)(*plVar3 + 0x10))(plVar3);
     }
   }
-  if (plVar3 != (longlong *)0x0) {
-    (**(code **)(*plVar3 + 0x10))(plVar3);
+  if (plVar2 != (longlong *)0x0) {
+    (**(code **)(*plVar2 + 0x10))(plVar2);
   }
   if ((longlong *)param_3[1] != (longlong *)0x0) {
     (**(code **)(*(longlong *)param_3[1] + 0x10))();
@@ -4346,14 +4338,14 @@ Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^
 void __thiscall Platform::IDisposable::<Dispose>(IDisposable *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4365,9 +4357,9 @@ DownloadableContentPackageManager(DownloadableContentPackageManager *this)
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  DownloadableContentPackageManager *pDVar4;
+  long __hrArg;
+  int iVar2;
+  DownloadableContentPackageManager *pDVar3;
   longlong *local_res10;
   longlong *local_res18;
   DownloadableContentPackageManager *local_res20;
@@ -4385,17 +4377,17 @@ DownloadableContentPackageManager(DownloadableContentPackageManager *this)
   local_30.__j = '\0';
   local_30.__k = 'F';
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Management.Deployment.DownloadableContentPackageManager",
-                     &local_30,&local_res18);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Management.Deployment.DownloadableContentPackageManager",
+                       &local_30,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  iVar2 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
   plVar1 = local_res10;
-  if (-1 < iVar3) {
+  if (-1 < iVar2) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 8))();
     }
@@ -4403,32 +4395,32 @@ DownloadableContentPackageManager(DownloadableContentPackageManager *this)
       (**(code **)(*local_res10 + 0x10))();
     }
     local_res20 = (DownloadableContentPackageManager *)0x0;
-    pDVar4 = (DownloadableContentPackageManager *)0x0;
+    pDVar3 = (DownloadableContentPackageManager *)0x0;
     if ((plVar1 != (longlong *)0x0) &&
-       (iVar3 = (**(code **)*plVar1)
+       (iVar2 = (**(code **)*plVar1)
                           (plVar1,&
                                   __uuidof__AVDownloadableContentPackageManager_Deployment_Management_Xbox_Windows__
-                           ,&local_res20), iVar3 == 0)) {
-      pDVar4 = local_res20;
+                           ,&local_res20), iVar2 == 0)) {
+      pDVar3 = local_res20;
     }
-    if (pDVar4 != (DownloadableContentPackageManager *)0x0) {
-      (**(code **)(*(longlong *)pDVar4 + 8))(pDVar4);
-      (**(code **)(*(longlong *)pDVar4 + 0x10))(pDVar4);
+    if (pDVar3 != (DownloadableContentPackageManager *)0x0) {
+      (**(code **)(*(longlong *)pDVar3 + 8))(pDVar3);
+      (**(code **)(*(longlong *)pDVar3 + 0x10))(pDVar3);
     }
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    if (pDVar4 != (DownloadableContentPackageManager *)0x0) {
-      (**(code **)(*(longlong *)pDVar4 + 8))(pDVar4);
-      (**(code **)(*(longlong *)pDVar4 + 0x10))(pDVar4);
+    if (pDVar3 != (DownloadableContentPackageManager *)0x0) {
+      (**(code **)(*(longlong *)pDVar3 + 8))(pDVar3);
+      (**(code **)(*(longlong *)pDVar3 + 0x10))(pDVar3);
     }
     if (local_res18 != (longlong *)0x0) {
       (**(code **)(*local_res18 + 0x10))();
     }
-    return pDVar4;
+    return pDVar3;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(iVar2);
 }
 
 
@@ -4554,22 +4546,22 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::equa
 
 IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> * __thiscall
 Windows::Xbox::Management::Deployment::IDownloadableContentPackageManager::FindPackages
-          (IDownloadableContentPackageManager *this,InstalledPackagesFilter param_1)
+          (IDownloadableContentPackageManager *this,InstalledPackagesFilter __param0)
 
 {
   IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *local_res8 [4];
   
   local_res8[0] =
        (IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)((longlong)*this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -4581,7 +4573,7 @@ Windows::Xbox::Management::Deployment::IDownloadableContentPackageManager::FindP
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4649,21 +4641,21 @@ IDownloadableContentPackage * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^>::GetAt
           (IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__> *this,
-          uint param_1)
+          uint __param0)
 
 {
   IDownloadableContentPackage *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   IDownloadableContentPackage *local_res8 [4];
   
   local_res8[0] = (IDownloadableContentPackage *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IDownloadableContentPackage *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -4673,7 +4665,7 @@ IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4682,21 +4674,21 @@ IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^
 InventoryItem * __thiscall
 Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::GetAt
-          (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,uint param_1)
+          (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,uint __param0)
 
 {
   InventoryItem *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   InventoryItem *local_res8 [4];
   
   local_res8[0] = (InventoryItem *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (InventoryItem *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4706,7 +4698,7 @@ IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::GetAt
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4744,21 +4736,21 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::equa
 IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> * __thiscall
 Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals::
 GetInventoryItemsForAllUsersAsync
-          (__IInventoryServicePublicNonVirtuals *this,MediaItemType param_1,bool param_2,
-          bool param_3)
+          (__IInventoryServicePublicNonVirtuals *this,MediaItemType __param0,bool __param1,
+          bool __param2)
 
 {
   IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *local_res8 [4];
   
   local_res8[0] =
        (IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x60))
-                    (this,CONCAT44(in_register_00000014,param_1),param_2,param_3,local_res8);
+  __hrArg = (**(code **)((longlong)*this + 0x60))
+                      (this,CONCAT44(in_register_00000014,__param0),__param1,__param2,local_res8);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Microsoft::Xbox::Services::Marketplace::InventoryItemsResult__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -4770,7 +4762,7 @@ GetInventoryItemsForAllUsersAsync
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4816,15 +4808,15 @@ Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::Marketplace::Inv
 
 {
   InventoryItemsResult *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   InventoryItemsResult *local_res8 [4];
   
   local_res8[0] = (InventoryItemsResult *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (InventoryItemsResult *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4834,7 +4826,7 @@ Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::Marketplace::Inv
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5186,11 +5178,11 @@ void __thiscall
 Windows::Foundation::Collections::
 VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::Invoke
           (VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,
-          IObservableVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *param_1,
-          IVectorChangedEventArgs *param_2)
+          IObservableVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *__param0,
+          IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64>::
@@ -5200,10 +5192,10 @@ VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem_
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -5215,18 +5207,18 @@ void __thiscall
 Windows::Foundation::Collections::
 VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::__abi_IDelegate
 ::Invoke(__abi_IDelegate *this,
-        IObservableVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *param_1,
-        IVectorChangedEventArgs *param_2)
+        IObservableVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *__param0,
+        IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -5344,15 +5336,15 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::equa
 
 IAsyncAction * __thiscall
 Windows::Xbox::ApplicationModel::Store::IProductStatics::ShowDetailsAsync
-          (IProductStatics *this,IUser *param_1,String *param_2)
+          (IProductStatics *this,IUser *__param0,String *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x38))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x38))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncAction *)0x0;
 }
@@ -6182,7 +6174,7 @@ __abi_AddRef_adjustor_32__(_Platform__Object_ *this)
 
 long __thiscall
 Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform::Object]::
-__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -6224,7 +6216,7 @@ __abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(4,param_1,&local_58,param_2);
+  lVar1 = __winRT::__getIids(4,__param0,&local_58,__param1);
   return lVar1;
 }
 
@@ -6405,7 +6397,7 @@ Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,
 long __thiscall
 Platform::Collections::Details::
 IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::[Platform::Object]::
-__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -6439,7 +6431,7 @@ __abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -6518,7 +6510,7 @@ IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___
 long __thiscall
 Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
-::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -6552,7 +6544,7 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Mic
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -6680,7 +6672,7 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::equa
 long __thiscall
 Platform::Collections::
 VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
-::[Platform::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::[Platform::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -6714,7 +6706,7 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -6818,7 +6810,7 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::
 
 long __thiscall
 Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform::
-Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -6852,7 +6844,7 @@ Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -6927,7 +6919,7 @@ Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^
 
 long __thiscall
 Platform::Collections::Details::VectorChangedEventArgs::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -6961,7 +6953,7 @@ Platform::Collections::Details::VectorChangedEventArgs::[Platform::Object]::__ab
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -7024,14 +7016,14 @@ __abi_GetIids_adjustor_32__(_Platform__Object_ *this,ulong *param_1,Guid **param
 
 long __thiscall
 Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform::Object]::
-__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.IReferenceArray`1<Microsoft.Xbox.Services.Marketplace.InventoryItem>"
-                     ,0x57,param_1);
+                     ,0x57,__param0);
   return lVar1;
 }
 
@@ -7209,14 +7201,14 @@ Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,
 long __thiscall
 Platform::Collections::Details::
 IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::[Platform::Object]::
-__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IIterator`1<Microsoft.Xbox.Services.Marketplace.InventoryItem>"
-                     ,0x5d,param_1);
+                     ,0x5d,__param0);
   return lVar1;
 }
 
@@ -7292,14 +7284,14 @@ IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___
 long __thiscall
 Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
-::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IObservableVector`1<Microsoft.Xbox.Services.Marketplace.InventoryItem>"
-                     ,0x65,param_1);
+                     ,0x65,__param0);
   return lVar1;
 }
 
@@ -7424,14 +7416,14 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::equa
 long __thiscall
 Platform::Collections::
 VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
-::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::[Platform::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.Collections.IVectorView`1<Microsoft.Xbox.Services.Marketplace.InventoryItem>"
-                     ,0x5f,param_1);
+                     ,0x5f,__param0);
   return lVar1;
 }
 
@@ -7532,14 +7524,14 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::
 
 long __thiscall
 Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform::
-Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Platform.?$WriteOnlyArray@PE$AAVInventoryItem@Marketplace@Services@Xbox@Microsoft@@$00"
-                     ,0x56,param_1);
+                     ,0x56,__param0);
   return lVar1;
 }
 
@@ -7611,13 +7603,13 @@ Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^
 
 long __thiscall
 Platform::Collections::Details::VectorChangedEventArgs::[Platform::Object]::
-__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.Collections.IVectorChangedEventArgs",0x36,param_1);
+                    (L"Windows.Foundation.Collections.IVectorChangedEventArgs",0x36,__param0);
   return lVar1;
 }
 
@@ -7682,10 +7674,10 @@ __abi_GetRuntimeClassName_adjustor_32__(_Platform__Object_ *this,HSTRING__ **par
 
 long __thiscall
 Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform::Object]::
-__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -7863,10 +7855,10 @@ Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,
 long __thiscall
 Platform::Collections::Details::
 IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::[Platform::Object]::
-__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -7942,10 +7934,10 @@ IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___
 long __thiscall
 Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
-::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -8070,10 +8062,10 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::equa
 long __thiscall
 Platform::Collections::
 VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
-::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::[Platform::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -8174,10 +8166,10 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::
 
 long __thiscall
 Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform::
-Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -8249,10 +8241,10 @@ Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^
 
 long __thiscall
 Platform::Collections::Details::VectorChangedEventArgs::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -8315,7 +8307,7 @@ __abi_GetTrustLevel_adjustor_32__(_Platform__Object_ *this,__abi_TrustLevel *par
 
 long __thiscall
 ___abi_Platform___IBoxArray_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_get_Value__Q__IBoxArray_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Platform____Array_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___00_2_UE_AAAJPEAIPEAPEAPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Z
-          (void *this,uint *param_1,InventoryItem ***param_2)
+          (void *this,uint *__abi_returnValue_length,InventoryItem ***__abi_returnValue)
 
 {
   code *pcVar1;
@@ -8331,17 +8323,17 @@ ___abi_Platform___IBoxArray_PE_AAVInventoryItem_Marketplace_Services_Xbox_Micros
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
-  *param_2 = (InventoryItem **)0x0;
+  *__abi_returnValue_length = 0;
+  *__abi_returnValue = (InventoryItem **)0x0;
   plVar3 = (longlong *)(**(code **)(*(longlong *)this + 0x38))();
   if (plVar3 == (longlong *)0x0) {
-    *param_2 = (InventoryItem **)0x0;
-    *param_1 = 0;
+    *__abi_returnValue = (InventoryItem **)0x0;
+    *__abi_returnValue_length = 0;
   }
   else {
     if ((int)plVar3[9] == 0) {
-      *param_2 = (InventoryItem **)0x0;
-      *param_1 = 0;
+      *__abi_returnValue = (InventoryItem **)0x0;
+      *__abi_returnValue_length = 0;
     }
     else {
       plVar4 = plVar3;
@@ -8351,8 +8343,8 @@ ___abi_Platform___IBoxArray_PE_AAVInventoryItem_Marketplace_Services_Xbox_Micros
       }
       if (((*(char *)((longlong)plVar4 + 0x4c) == '\0') && (plVar4[0xb] != 0)) &&
          (*(int *)(plVar3[0xb] + 0xc) == 1)) {
-        *param_2 = (InventoryItem **)plVar3[10];
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = (InventoryItem **)plVar3[10];
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
         *(undefined4 *)(plVar3 + 9) = 0;
         *(undefined1 *)((longlong)plVar3 + 0x4c) = 0;
         plVar3[10] = 0;
@@ -8365,8 +8357,8 @@ ___abi_Platform___IBoxArray_PE_AAVInventoryItem_Marketplace_Services_Xbox_Micros
         ppIVar5 = Platform::
                   WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::
                   AllocateAndCopyElements((InventoryItem **)plVar3[10],*(uint *)(plVar3 + 9));
-        *param_2 = ppIVar5;
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = ppIVar5;
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
       }
     }
     (**(code **)(*plVar3 + 0x10))(plVar3);
@@ -8380,7 +8372,7 @@ ___abi_Platform___IBoxArray_PE_AAVInventoryItem_Marketplace_Services_Xbox_Micros
 long __thiscall
 Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform::Details::
 IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -8393,14 +8385,14 @@ IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWea
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -8457,7 +8449,7 @@ long __thiscall
 Platform::Collections::Details::
 IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::[Platform::Details::
 IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -8470,14 +8462,14 @@ IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWea
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x50);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -8513,7 +8505,7 @@ Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -8526,14 +8518,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x68);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -8570,7 +8562,7 @@ Platform::Collections::
 VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
 ::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -8583,14 +8575,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -8625,7 +8617,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_32_
 long __thiscall
 Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform::
 Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -8638,9 +8630,9 @@ Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____a
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar3 = (IWeakReference *)(**(code **)(*(longlong *)((longlong)this + 0x18) + 0x20))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -8673,19 +8665,19 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_24_
 long __thiscall
 Platform::Collections::Details::VectorChangedEventArgs::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
   
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x30);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -8810,7 +8802,7 @@ Windows::Foundation::Collections::
 VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::
 __abi_QueryInterface
           (VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *this,
-          Guid *param_1,void **param_2)
+          Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -8829,32 +8821,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x38e7b0a9 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x51126492)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x4a4dd4d &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x69f3b676)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x38e7b0a9 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x51126492)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x4a4dd4d &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x69f3b676)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xc051752 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4c709fbf &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == 0x4c0e0caa)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x61a7d982)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xc051752 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4c709fbf &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == 0x4c0e0caa)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x61a7d982)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -8870,7 +8862,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -8883,7 +8875,7 @@ __abi_QueryInterface
 
 long __thiscall
 Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform::Object]::
-__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -8919,32 +8911,32 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar31;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if ((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-        (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-        iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-       (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-       iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if ((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+        (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+        iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+       (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+       iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
       ((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0xac01c749 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5cf50887)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x16397d6d &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x3f4a16d8)))))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5cf50887)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x16397d6d &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x3f4a16d8)))))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -8955,66 +8947,66 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    uVar2 = param_1->__a;
+    uVar2 = __param0->__a;
     if (((uVar2 != 0x4bd682dd) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40e97554)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x65829b9a ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x627ede4e)))) {
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40e97554)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x65829b9a ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x627ede4e)))) {
       if ((((uVar2 == 0x30d5a829) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x40267fa4)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x5bd7bb83)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x6156b152)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x40267fa4)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x5bd7bb83)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x6156b152)) {
         pvVar31 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x38) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0xc0 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x46000000)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0xc0 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x46000000)))) {
         pvVar31 = (void *)((longlong)this + 0x70);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x2fe31f23) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x3ffdb9c8)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == 0x380c479b &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == 0x6302e42a)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x3ffdb9c8)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == 0x380c479b &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == 0x6302e42a)))) {
         pvVar31 = (void *)((longlong)this + 0x20);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if ((((uVar2 == 0xdbc3e29d) &&
-           (iVar27._0_2_ = param_1->__b, iVar27._2_2_ = param_1->__c, iVar27 == 0x392643ef)) &&
-          (iVar28._0_1_ = param_1->__d, iVar28._1_1_ = param_1->__e, iVar28._2_1_ = param_1->__f,
-          iVar28._3_1_ = param_1->__g, iVar28 == 0x12f0c4b7)) &&
-         (iVar29._0_1_ = param_1->__h, iVar29._1_1_ = param_1->__i, iVar29._2_1_ = param_1->__j,
-         iVar29._3_1_ = param_1->__k, iVar29 == -0x109609c)) {
+           (iVar27._0_2_ = __param0->__b, iVar27._2_2_ = __param0->__c, iVar27 == 0x392643ef)) &&
+          (iVar28._0_1_ = __param0->__d, iVar28._1_1_ = __param0->__e, iVar28._2_1_ = __param0->__f,
+          iVar28._3_1_ = __param0->__g, iVar28 == 0x12f0c4b7)) &&
+         (iVar29._0_1_ = __param0->__h, iVar29._1_1_ = __param0->__i, iVar29._2_1_ = __param0->__j,
+         iVar29._3_1_ = __param0->__k, iVar29 == -0x109609c)) {
         pvVar31 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -9022,20 +9014,20 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar30 == 0) {
           return 0;
         }
       }
       lVar30 = WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform
-               ::Object]::__abi_QueryInterface((void *)((longlong)this + 0x20),param_1,param_2);
+               ::Object]::__abi_QueryInterface((void *)((longlong)this + 0x20),__param0,__param1);
       return lVar30;
     }
     pvVar31 = (void *)((longlong)this + 8);
     if (this == (void *)0x0) {
       pvVar31 = (void *)0x0;
     }
-    *param_2 = pvVar31;
+    *__param1 = pvVar31;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -9257,7 +9249,7 @@ Platform::Array<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,
 long __thiscall
 Platform::Collections::Details::
 IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::[Platform::Object]::
-__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -9284,32 +9276,32 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x2a5f6137 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5479bacb)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == 0x7cd204ad &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x330e0ffa)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5479bacb)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == 0x7cd204ad &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x330e0ffa)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x50),
-         *(longlong *)((longlong)this + 0x58) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x58) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x50) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x50) + 0xc))) {
       LOCK();
@@ -9320,23 +9312,23 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
-      if ((((param_1->__a == 0x1abc55ed) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x3e331713)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x598833b2)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x136a3424)) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
+      if ((((__param0->__a == 0x1abc55ed) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x3e331713)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x598833b2)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x136a3424)) {
         pvVar22 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -9344,7 +9336,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x58) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -9355,7 +9347,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -9455,7 +9447,7 @@ IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___
 long __thiscall
 Platform::Collections::
 Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
-::[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -9488,32 +9480,32 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Mic
   void *pvVar28;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x5192a599 &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5315e091)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == -0x4c700771 &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == -0x4ac749ae)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5315e091)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == -0x4c700771 &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == -0x4ac749ae)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x68),
-        *(longlong *)((longlong)this + 0x70) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x70) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x68) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x68) + 0xc))) {
       LOCK();
@@ -9524,51 +9516,52 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Mic
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0xd4ee3b2f) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x57821808)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x653e648d)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x1a022208)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x57821808)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x653e648d)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x1a022208)) {
         pvVar28 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x64d1bead) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x53530eed)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == -0x744d896e &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == -0x530d82c0)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x53530eed)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == -0x744d896e &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == -0x530d82c0)))) {
         pvVar28 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xd3f03a5) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x3184e86f)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == 0x2a5b57b8 &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == 0x62458447)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x3184e86f)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == 0x2a5b57b8 &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == 0x62458447)))) {
         pvVar28 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -9576,7 +9569,7 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Mic
         if (*(longlong *)((longlong)this + 0x70) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar27 == 0) {
           return 0;
         }
@@ -9587,7 +9580,7 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Mic
     if (this == (void *)0x0) {
       pvVar28 = (void *)0x0;
     }
-    *param_2 = pvVar28;
+    *__param1 = pvVar28;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -9737,7 +9730,7 @@ Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::equa
 long __thiscall
 Platform::Collections::
 VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
-::[Platform::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::[Platform::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -9767,32 +9760,32 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to
   void *pvVar25;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0xb4f7431b &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x52659626)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == -0x6e168258 &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == -0x245aedcf)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x52659626)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == -0x6e168258 &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == -0x245aedcf)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -9803,37 +9796,38 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0x64d1bead) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x53530eed)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x744d896e)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x530d82c0)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x53530eed)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x744d896e)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x530d82c0)) {
         pvVar25 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xcfab3b0d) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x388edd24)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == -0xcd38b51 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == -0x22f8c452)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x388edd24)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == -0xcd38b51 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == -0x22f8c452)))) {
         pvVar25 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -9841,7 +9835,7 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar24 == 0) {
           return 0;
         }
@@ -9852,7 +9846,7 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to
     if (this == (void *)0x0) {
       pvVar25 = (void *)0x0;
     }
-    *param_2 = pvVar25;
+    *__param1 = pvVar25;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -9978,7 +9972,7 @@ VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^___ptr64,std::
 
 long __thiscall
 Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::[Platform::
-Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -10005,32 +9999,32 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x2fe31f23 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x3ffdb9c8)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == 0x380c479b &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x6302e42a)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x3ffdb9c8)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == 0x380c479b &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x6302e42a)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-         *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -10041,23 +10035,23 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    if (((param_1->__a != 0x30d5a829) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40267fa4)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x5bd7bb83 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != -0x6156b152)))) {
-      if ((((param_1->__a == 0x38) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0xc0)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x46000000)) {
+    if (((__param0->__a != 0x30d5a829) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40267fa4)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x5bd7bb83 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != -0x6156b152)))) {
+      if ((((__param0->__a == 0x38) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0xc0)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x46000000)) {
         pvVar22 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -10065,7 +10059,7 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -10076,7 +10070,7 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -10171,7 +10165,7 @@ Platform::WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem_^
 
 long __thiscall
 Platform::Collections::Details::VectorChangedEventArgs::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -10198,32 +10192,32 @@ Platform::Collections::Details::VectorChangedEventArgs::[Platform::Object]::__ab
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x575933df &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x448034fe)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == 0x690715af &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0x64a2c2e1)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x448034fe)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == 0x690715af &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0x64a2c2e1)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x30),
-         *(longlong *)((longlong)this + 0x38) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x38) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x30) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x30) + 0xc))) {
       LOCK();
@@ -10234,23 +10228,23 @@ Platform::Collections::Details::VectorChangedEventArgs::[Platform::Object]::__ab
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
-      if ((((param_1->__a == 0x401b4a6) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x31364edb)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x16953673)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x90c88f7)) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
+      if ((((__param0->__a == 0x401b4a6) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x31364edb)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x16953673)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x90c88f7)) {
         pvVar22 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -10258,7 +10252,7 @@ Platform::Collections::Details::VectorChangedEventArgs::[Platform::Object]::__ab
         if (*(longlong *)((longlong)this + 0x38) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -10269,7 +10263,7 @@ Platform::Collections::Details::VectorChangedEventArgs::[Platform::Object]::__ab
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -11406,7 +11400,8 @@ __abi_Release_adjustor_32__(_Platform__Object_ *this)
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_First__Q__IIterable_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___234__Z
-          (void *this,IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> **param_1)
+          (void *this,
+          IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11414,7 +11409,7 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVInventoryItem_Marketplac
   IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar3;
   
   if (*(char *)((longlong)this + 0x88) == '\0') {
-    *param_1 = (IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
+    *__abi_returnValue = (IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
     pIVar3 = Platform::Details::Heap::Allocate(0x50,0x68);
     pIVar3 = Platform::Collections::Details::
              IteratorForVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::
@@ -11427,7 +11422,8 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVInventoryItem_Marketplac
       (**(code **)(pIVar3->_padding_ + 8))(pIVar3);
       (**(code **)(pIVar3->_padding_ + 0x10))(pIVar3);
     }
-    *param_1 = (IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)pIVar3;
+    *__abi_returnValue =
+         (IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)pIVar3;
     return 0;
   }
   __abi_WinRTraiseObjectDisposedException();
@@ -11454,7 +11450,8 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAVInventoryItem_Marke
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_First__Q__IIterable_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____VectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___234__Z
-          (void *this,IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> **param_1)
+          (void *this,
+          IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11467,12 +11464,12 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVInventoryItem_Marketplac
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
+  *__abi_returnValue = (IIterator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
   pIVar3 = Platform::Collections::
            VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
            ::[Windows::Foundation::Collections::
            IIterable<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::First(this);
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -11497,7 +11494,7 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAVInventoryItem_Marke
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_GetMany__Q__IIterator_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Details_2Platform__UE_AAAJIPEAPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__PEAI_Z
-          (void *this,uint param_1,InventoryItem **param_2,uint *param_3)
+          (void *this,uint __param_length0,InventoryItem **__param0,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11518,11 +11515,11 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplac
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_3 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::
   ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
             ((ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *)local_b8,
-             param_2,param_1,true);
+             __param0,__param_length0,true);
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     uVar3 = Platform::Collections::Details::
             VectorGetMany<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
@@ -11531,7 +11528,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplac
                        (WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *)
                        (local_b8 + 0x20));
     *(int *)((longlong)this + 0x4c) = *(int *)((longlong)this + 0x4c) + uVar3;
-    *param_3 = uVar3;
+    *__abi_returnValue = uVar3;
     return 0;
   }
   local_d8 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -11547,7 +11544,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplac
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_MoveNext__Q__IIterator_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   longlong *plVar1;
@@ -11568,13 +11565,13 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplac
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     plVar1 = *(longlong **)((longlong)this + 0x38);
     if ((ulonglong)*(uint *)((longlong)this + 0x4c) < (ulonglong)(plVar1[1] - *plVar1 >> 3)) {
       uVar4 = *(uint *)((longlong)this + 0x4c) + 1;
       *(uint *)((longlong)this + 0x4c) = uVar4;
-      *param_1 = (ulonglong)uVar4 < (ulonglong)(plVar1[1] - *plVar1 >> 3);
+      *__abi_returnValue = (ulonglong)uVar4 < (ulonglong)(plVar1[1] - *plVar1 >> 3);
       return 0;
     }
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -11595,7 +11592,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplac
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_get_Current__Q__IIterator_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Details_2Platform__UE_AAAJPEAPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Z
-          (void *this,InventoryItem **param_1)
+          (void *this,InventoryItem **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11608,9 +11605,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplac
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (InventoryItem *)0x0;
+  *__abi_returnValue = (InventoryItem *)0x0;
   pIVar3 = (InventoryItem *)(**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -11619,7 +11616,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplac
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_get_HasCurrent__Q__IIterator_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11632,9 +11629,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVInventoryItem_Marketplac
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   bVar2 = (bool)(**(code **)(*(longlong *)this + 0x58))();
-  *param_1 = bVar2;
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -11648,7 +11645,7 @@ long __thiscall
 ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_add_VectorChanged__Q__IObservableVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJPE_AAV__VectorChangedEventHandler_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___234_PEAVEventRegistrationToken_34__Z
           (void *this,
           VectorChangedEventHandler<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
-          *param_1,EventRegistrationToken *param_2)
+          *__param0,EventRegistrationToken *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11667,9 +11664,9 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVInventoryItem_Ma
     return lVar2;
   }
   memset(&local_30,0,8);
-  param_2->Value = (long64)local_30;
-  (**(code **)(*(longlong *)this + 0x40))(this,&local_30,param_1);
-  param_2->Value = (long64)local_30;
+  __abi_returnValue->Value = (long64)local_30;
+  (**(code **)(*(longlong *)this + 0x40))(this,&local_30,__param0);
+  __abi_returnValue->Value = (long64)local_30;
   return 0;
 }
 
@@ -11678,7 +11675,7 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVInventoryItem_Ma
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_remove_VectorChanged__Q__IObservableVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJVEventRegistrationToken_34__Z
-          (void *this,EventRegistrationToken param_1)
+          (void *this,EventRegistrationToken __param0)
 
 {
   code *pcVar1;
@@ -11699,7 +11696,7 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVInventoryItem_Ma
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_Append__Q__IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Z
-          (void *this,InventoryItem *param_1)
+          (void *this,InventoryItem *__param0)
 
 {
   code *pcVar1;
@@ -11714,7 +11711,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
   Platform::Collections::
   Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
   ::[Windows::Foundation::Collections::
-  IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::Append(this,param_1);
+  IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::Append(this,__param0);
   return 0;
 }
 
@@ -11771,7 +11768,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketp
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_GetAt__Q__IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJIPEAPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Z
-          (void *this,uint param_1,InventoryItem **param_2)
+          (void *this,uint __param0,InventoryItem **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11784,12 +11781,12 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_2 = (InventoryItem *)0x0;
+  *__abi_returnValue = (InventoryItem *)0x0;
   pIVar3 = Platform::Collections::
            Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
            ::[Windows::Foundation::Collections::
-           IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetAt(this,param_1);
-  *param_2 = pIVar3;
+           IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetAt(this,__param0);
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -11813,7 +11810,8 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketp
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_GetMany__Q__IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJIIPEAPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__PEAI_Z
-          (void *this,uint param_1,uint param_2,InventoryItem **param_3,uint *param_4)
+          (void *this,uint __param0,uint __param_length1,InventoryItem **__param1,
+          uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11832,19 +11830,19 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_4 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::
   ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
             ((ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *)local_c8,
-             param_3,param_2,true);
+             __param1,__param_length1,true);
   uVar3 = Platform::Collections::
           Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
           ::[Windows::Foundation::Collections::
           IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::GetMany
-                    (this,param_1,
+                    (this,__param0,
                      (WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *)
                      (local_c8 + 0x20));
-  *param_4 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -11865,8 +11863,8 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketp
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_GetView__Q__IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJPEAPE_AAU__IVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___234__Z
-          (void *this,IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> **param_1
-          )
+          (void *this,
+          IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11875,7 +11873,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
   *pVVar3;
   
   if (*(char *)((longlong)this + 0x88) == '\0') {
-    *param_1 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
+    *__abi_returnValue = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0
+    ;
     pVVar3 = Platform::Details::Heap::Allocate(0x58,0x70);
     pVVar3 = Platform::Collections::
              VectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
@@ -11889,7 +11888,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
       (**(code **)(pVVar3->_padding_ + 8))(pVVar3);
       (**(code **)(pVVar3->_padding_ + 0x10))(pVVar3);
     }
-    *param_1 = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)pVVar3;
+    *__abi_returnValue =
+         (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)pVVar3;
     return 0;
   }
   __abi_WinRTraiseObjectDisposedException();
@@ -11916,7 +11916,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketp
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_IndexOf__Q__IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__PEAIPEA_N_Z
-          (void *this,InventoryItem *param_1,uint *param_2,bool *param_3)
+          (void *this,InventoryItem *__param0,uint *__param1,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -11929,13 +11929,13 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_3 = false;
-  *param_2 = 0;
+  *__abi_returnValue = false;
+  *__param1 = 0;
   bVar2 = Platform::Collections::Details::
           VectorIndexOf<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
                     (*(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-                       **)((longlong)this + 0x48),param_1,param_2);
-  *param_3 = bVar2;
+                       **)((longlong)this + 0x48),__param0,__param1);
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -11956,7 +11956,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketp
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_InsertAt__Q__IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJIPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Z
-          (void *this,uint param_1,InventoryItem *param_2)
+          (void *this,uint __param0,InventoryItem *__param1)
 
 {
   code *pcVar1;
@@ -11971,7 +11971,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
   Platform::Collections::
   Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
   ::[Windows::Foundation::Collections::
-  IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::InsertAt(this,param_1,param_2);
+  IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::InsertAt
+            (this,__param0,__param1);
   return 0;
 }
 
@@ -11992,7 +11993,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketp
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_RemoveAt__Q__IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJI_Z
-          (void *this,uint param_1)
+          (void *this,uint __param0)
 
 {
   code *pcVar1;
@@ -12007,7 +12008,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
   Platform::Collections::
   Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
   ::[Windows::Foundation::Collections::
-  IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::RemoveAt(this,param_1);
+  IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::RemoveAt(this,__param0);
   return 0;
 }
 
@@ -12067,7 +12068,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketp
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_ReplaceAll__Q__IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJIPEAPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Z
-          (void *this,uint param_1,InventoryItem **param_2)
+          (void *this,uint __param_length0,InventoryItem **__param0)
 
 {
   code *pcVar1;
@@ -12140,8 +12141,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
         _vftable__for__Platform__Object_s__Platform__Details__IWeakReferenceSource__;
   if (((uint)local_b8._padding_ == 0) && (local_b8._padding_ == 0)) {
     local_b8._padding_._4_1_ = 1;
-    local_b8._padding_._0_4_ = param_1;
-    local_b8._padding_ = (longlong)param_2;
+    local_b8._padding_._0_4_ = __param_length0;
+    local_b8._padding_ = (longlong)__param0;
     Platform::Collections::
     Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
     ::[Windows::Foundation::Collections::
@@ -12171,7 +12172,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketp
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_SetAt__Q__IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJIPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Z
-          (void *this,uint param_1,InventoryItem *param_2)
+          (void *this,uint __param0,InventoryItem *__param1)
 
 {
   code *pcVar1;
@@ -12186,7 +12187,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
   Platform::Collections::
   Vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>,1>
   ::[Windows::Foundation::Collections::
-  IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::SetAt(this,param_1,param_2);
+  IVector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>]::SetAt(this,__param0,__param1);
   return 0;
 }
 
@@ -12207,7 +12208,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketp
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_get_Size__Q__IVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____Vector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -12220,9 +12221,9 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketplace_
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)((longlong)this + 8) + 0x90))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -12243,7 +12244,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVInventoryItem_Marketp
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_GetAt__Q__IVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____VectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJIPEAPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Z
-          (void *this,uint param_1,InventoryItem **param_2)
+          (void *this,uint __param0,InventoryItem **__abi_returnValue)
 
 {
   longlong lVar1;
@@ -12264,15 +12265,16 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketpl
     lVar4 = (*pcVar3)();
     return lVar4;
   }
-  *param_2 = (InventoryItem *)0x0;
+  *__abi_returnValue = (InventoryItem *)0x0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     lVar1 = **(longlong **)((longlong)this + 0x40);
-    if ((ulonglong)param_1 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3)) {
-      pIVar2 = *(InventoryItem **)(lVar1 + (ulonglong)param_1 * 8);
+    if ((ulonglong)__param0 < (ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3))
+    {
+      pIVar2 = *(InventoryItem **)(lVar1 + (ulonglong)__param0 * 8);
       if (pIVar2 != (InventoryItem *)0x0) {
         (**(code **)(*(longlong *)pIVar2 + 8))(pIVar2);
       }
-      *param_2 = pIVar2;
+      *__abi_returnValue = pIVar2;
       return 0;
     }
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -12296,14 +12298,15 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketpl
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_GetMany__Q__IVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____VectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJIIPEAPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__PEAI_Z
-          (void *this,uint param_1,uint param_2,InventoryItem **param_3,uint *param_4)
+          (void *this,uint __param0,uint __param_length1,InventoryItem **__param1,
+          uint *__abi_returnValue)
 
 {
   vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-  *pvVar1;
-  code *pcVar2;
-  long lVar3;
-  uint uVar4;
+  *v;
+  code *pcVar1;
+  long lVar2;
+  uint uVar3;
   undefined1 auStack_108 [32];
   ChangedStateException *local_e8;
   void *local_e0;
@@ -12316,26 +12319,25 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketpl
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
   if (*(char *)((longlong)this + 0x68) != '\0') {
     __abi_WinRTraiseObjectDisposedException();
-    pcVar2 = (code *)swi(3);
-    lVar3 = (*pcVar2)();
-    return lVar3;
+    pcVar1 = (code *)swi(3);
+    lVar2 = (*pcVar1)();
+    return lVar2;
   }
-  *param_4 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,1>::
   ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
             ((ArrayReference<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1> *)local_c8,
-             param_3,param_2,true);
+             __param1,__param_length1,true);
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
-    pvVar1 = *(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-               **)((longlong)this + 0x40);
-    if ((ulonglong)param_1 <=
-        (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3)) {
-      uVar4 = Platform::Collections::Details::
+    v = *(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
+          **)((longlong)this + 0x40);
+    if ((ulonglong)__param0 <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+      uVar3 = Platform::Collections::Details::
               VectorGetMany<Microsoft::Xbox::Services::Marketplace::InventoryItem__>
-                        (pvVar1,param_1,
+                        (v,__param0,
                          (WriteOnlyArray<Microsoft::Xbox::Services::Marketplace::InventoryItem__,1>
                           *)(local_c8 + 0x20));
-      *param_4 = uVar4;
+      *__abi_returnValue = uVar3;
       return 0;
     }
     local_e8 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -12359,14 +12361,14 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketpl
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_IndexOf__Q__IVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____VectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJPE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__PEAIPEA_N_Z
-          (void *this,InventoryItem *param_1,uint *param_2,bool *param_3)
+          (void *this,InventoryItem *__param0,uint *__param1,bool *__abi_returnValue)
 
 {
   code *pcVar1;
   bool bVar2;
   long lVar3;
   ChangedStateException *this_00;
-  Object *pOVar4;
+  Object *__objArg;
   void *local_18;
   undefined8 local_10;
   
@@ -12377,19 +12379,19 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketpl
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_3 = false;
-  *param_2 = 0;
+  *__abi_returnValue = false;
+  *__param1 = 0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     bVar2 = Platform::Collections::Details::
             VectorIndexOf<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::equal_to<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
                       (*(vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-                         **)((longlong)this + 0x40),param_1,param_2);
-    *param_3 = bVar2;
+                         **)((longlong)this + 0x40),__param0,__param1);
+    *__abi_returnValue = bVar2;
     return 0;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
-  local_18 = __abi_winrt_ptr_ctor(pOVar4);
+  __objArg = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
+  local_18 = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_18,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
 }
@@ -12399,7 +12401,7 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketpl
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft______abi_get_Size__Q__IVectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows____VectorView_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft__U__equal_to_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___std___00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -12412,9 +12414,9 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketpl
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -12424,11 +12426,11 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVInventoryItem_Marketpl
 long __thiscall
 ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___VectorChangedEventHandler_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___Collections_Foundation_Windows__2345_UE_AAAJPE_AAU__IObservableVector_PE_AAVInventoryItem_Marketplace_Services_Xbox_Microsoft___345_PE_AAUIVectorChangedEventArgs_345__Z
           (void *this,
-          IObservableVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *param_1,
-          IVectorChangedEventArgs *param_2)
+          IObservableVector<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *__param0,
+          IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::Collections::
@@ -12437,10 +12439,10 @@ ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAVInventor
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -12453,14 +12455,14 @@ long __thiscall
 Platform::Collections::Details::VectorChangedEventArgs::[Windows::Foundation::Collections::
 IVectorChangedEventArgs]::
 __abi_Windows_Foundation_Collections_IVectorChangedEventArgs____abi_get_CollectionChange
-          (void *this,CollectionChange *param_1)
+          (void *this,CollectionChange *__abi_returnValue)
 
 {
   CollectionChange CVar1;
   
-  *param_1 = Reset;
+  *__abi_returnValue = Reset;
   CVar1 = (**(code **)(*(longlong *)this + 0x40))();
-  *param_1 = CVar1;
+  *__abi_returnValue = CVar1;
   return 0;
 }
 
@@ -12471,14 +12473,14 @@ long __thiscall
 Platform::Collections::Details::VectorChangedEventArgs::[Windows::Foundation::Collections::
 IVectorChangedEventArgs]::
 __abi_Windows_Foundation_Collections_IVectorChangedEventArgs____abi_get_Index
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   uint uVar1;
   
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar1 = (**(code **)(*(longlong *)this + 0x48))();
-  *param_1 = uVar1;
+  *__abi_returnValue = uVar1;
   return 0;
 }
 
@@ -12517,15 +12519,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::InventoryService
 
 {
   InventoryService *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   InventoryService *local_res8 [4];
   
   local_res8[0] = (InventoryService *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 200))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 200))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (InventoryService *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -12535,7 +12537,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::InventoryService
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -12547,15 +12549,15 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryItemsResultPublicNonVirtuals
 
 {
   IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)0x0
        ) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
@@ -12567,7 +12569,7 @@ Microsoft::Xbox::Services::Marketplace::__IInventoryItemsResultPublicNonVirtuals
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -12642,15 +12644,15 @@ IVectorView<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -12661,15 +12663,15 @@ Windows::Foundation::Collections::
 IVectorView<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

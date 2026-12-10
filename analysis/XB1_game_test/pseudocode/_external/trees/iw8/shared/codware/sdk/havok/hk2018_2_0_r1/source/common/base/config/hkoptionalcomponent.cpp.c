@@ -5,16 +5,16 @@
 
 hkOptionalComponent * __thiscall
 hkOptionalComponent::hkOptionalComponent
-          (hkOptionalComponent *this,char *param_1,_func___cdecl_hkResult *param_2,
-          hkOptionalComponent *param_3)
+          (hkOptionalComponent *this,char *name,_func___cdecl_hkResult *onLink,
+          hkOptionalComponent *dependency)
 
 {
   this->m_next = s_components;
   this->m_dstAddr = (void **)0x0;
   this->m_srcValue = (void *)0x0;
-  this->m_name = param_1;
-  this->m_onLink = param_2;
-  this->m_dependency = param_3;
+  this->m_name = name;
+  this->m_onLink = onLink;
+  this->m_dependency = dependency;
   this->m_isUsed = '\0';
   this->m_isRequested = '\0';
   s_components = this;
@@ -68,7 +68,7 @@ hkResult __thiscall hkOptionalComponent::request(hkOptionalComponent *this)
 
 // 142B23040  writeReport  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/config/hkoptionalcomponent.cpp:89)
 
-void __cdecl hkOptionalComponent::writeReport(hkOstream *param_1)
+void __cdecl hkOptionalComponent::writeReport(hkOstream *os)
 
 {
   bool bVar1;
@@ -86,12 +86,11 @@ void __cdecl hkOptionalComponent::writeReport(hkOstream *param_1)
           (uint)((phVar2->m_isRequested).m_bool != '\0')) == uVar3) {
         if (!bVar1) {
           bVar1 = true;
-          hkOstream::printf(param_1,"\n\n========================================================\n"
-                           );
-          hkOstream::printf(param_1,"%s\n");
-          hkOstream::printf(param_1,"--------------------------------------------------------\n");
+          hkOstream::printf(os,"\n\n========================================================\n");
+          hkOstream::printf(os,"%s\n");
+          hkOstream::printf(os,"--------------------------------------------------------\n");
         }
-        hkOstream::printf(param_1,"%s\n");
+        hkOstream::printf(os,"%s\n");
       }
     }
     uVar3 = uVar3 + 1;

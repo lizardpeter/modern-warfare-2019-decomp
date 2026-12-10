@@ -22,26 +22,25 @@ void __cdecl _dynamic_initializer_for__g_broadcastListener__(void)
 
 // 14284E320  GameDVR_OnBroadcastingStateChanged  (xb3/xb3_gamedvr.cpp:24)
 
-void __cdecl
-GameDVR_OnBroadcastingStateChanged(Object *param_1,BroadcastingStateChangedArgs *param_2)
+void __cdecl GameDVR_OnBroadcastingStateChanged(Object *obj,BroadcastingStateChangedArgs *eventArgs)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int __hrArg;
+  char *value;
   int local_res10 [6];
   
   local_res10[0] = 0;
-  iVar1 = (**(code **)(*(longlong *)param_2 + 0x38))(param_2,local_res10);
-  if (-1 < iVar1) {
-    pcVar2 = "Yes";
+  __hrArg = (**(code **)(*(longlong *)eventArgs + 0x38))(eventArgs,local_res10);
+  if (-1 < __hrArg) {
+    value = "Yes";
     if (local_res10[0] != 1) {
-      pcVar2 = "No";
+      value = "No";
     }
-    CrashReport_AddKVP("Broadcasting",pcVar2);
+    CrashReport_AddKVP("Broadcasting",value);
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -69,7 +68,7 @@ void __cdecl GameDVR_InitPlatform(void)
   int iVar2;
   BroadcastListener *pBVar3;
   EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *pEVar4;
-  char *pcVar5;
+  char *value;
   BroadcastListener *local_res8;
   EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *local_res10;
   
@@ -119,11 +118,11 @@ void __cdecl GameDVR_InitPlatform(void)
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
   }
-  pcVar5 = "Yes";
+  value = "Yes";
   if ((int)local_res8 != 1) {
-    pcVar5 = "No";
+    value = "No";
   }
-  CrashReport_AddKVP("Broadcasting",pcVar5);
+  CrashReport_AddKVP("Broadcasting",value);
   GameDVR_ProhibitRecording(false);
   return;
 }
@@ -142,7 +141,7 @@ void __cdecl GameDVR_ShutdownPlatform(void)
 // global gamedvr_active 14b6bb390 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14b6bb390 40 1
 
-void __cdecl GameDVR_ProhibitRecording(bool param_1)
+void __cdecl GameDVR_ProhibitRecording(bool prohibit)
 
 {
   long lVar1;
@@ -155,7 +154,7 @@ void __cdecl GameDVR_ProhibitRecording(bool param_1)
   Guid local_30;
   
   local_res20 = (AsyncActionCompletedHandler *)0x0;
-  if (((gamedvr_active->current).integer == 0) || (param_1)) {
+  if (((gamedvr_active->current).integer == 0) || (prohibit)) {
     local_30.__a = 0x82845b56;
     local_30.__b = 0x3150;
     local_30.__c = 0x4058;
@@ -255,7 +254,7 @@ void __cdecl GameDVR_ProhibitRecording(bool param_1)
 
 void __thiscall
 <lambda_2dbe486307e2772ebc5032fd19d6b63a>::operator()
-          (void *this,IAsyncAction *param_1,AsyncStatus param_2)
+          (void *this,IAsyncAction *action,AsyncStatus status)
 
 {
   longlong *plVar1;
@@ -264,9 +263,9 @@ void __thiscall
   longlong *local_res20;
   
   local_res20 = (longlong *)0x0;
-  if ((param_1 != (IAsyncAction *)0x0) &&
-     (iVar2 = (*(code *)**(undefined8 **)param_1)
-                        (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
+  if ((action != (IAsyncAction *)0x0) &&
+     (iVar2 = (*(code *)**(undefined8 **)action)
+                        (action,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
      iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
@@ -280,7 +279,7 @@ void __thiscall
   }
   Com_Printf(0xe,"CAPTURE: ErrorCode=0x%x\n");
   (**(code **)(*plVar1 + 0x10))(plVar1);
-  if (param_2 == Completed) {
+  if (status == Completed) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -398,7 +397,7 @@ void __cdecl GameDVR_StartRecording(void)
 
 void __thiscall
 <lambda_0a61de03729ff721c0ffaf2de5082cf1>::operator()
-          (void *this,IAsyncAction *param_1,AsyncStatus param_2)
+          (void *this,IAsyncAction *action,AsyncStatus status)
 
 {
   longlong *plVar1;
@@ -407,9 +406,9 @@ void __thiscall
   longlong *local_res20;
   
   local_res20 = (longlong *)0x0;
-  if ((param_1 != (IAsyncAction *)0x0) &&
-     (iVar2 = (*(code *)**(undefined8 **)param_1)
-                        (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
+  if ((action != (IAsyncAction *)0x0) &&
+     (iVar2 = (*(code *)**(undefined8 **)action)
+                        (action,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
      iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
@@ -423,7 +422,7 @@ void __thiscall
   }
   Com_Printf(0xe,"CAPTURE: ErrorCode=0x%x\n");
   (**(code **)(*plVar1 + 0x10))(plVar1);
-  if (param_2 == Completed) {
+  if (status == Completed) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -437,7 +436,7 @@ void __thiscall
 // global g_capture 156440120 HighGlobal ApplicationClipCapture * (8)
 // ptradd PTRSUB 14b6bb390 40 1
 
-void __cdecl GameDVR_StopRecording(bool param_1)
+void __cdecl GameDVR_StopRecording(bool discard)
 
 {
   AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
@@ -445,9 +444,9 @@ void __cdecl GameDVR_StopRecording(bool param_1)
   AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
   *pAVar2;
   int iVar3;
-  String *pSVar4;
+  String *__param0;
   AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-  *pAVar5;
+  *pAVar4;
   AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
   *local_res10;
   AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
@@ -456,7 +455,7 @@ void __cdecl GameDVR_StopRecording(bool param_1)
   *local_res20;
   
   if (((gamedvr_active->current).integer != 0) || (g_capture != (ApplicationClipCapture *)0x0)) {
-    if (!param_1) {
+    if (!discard) {
       if (g_capture == (ApplicationClipCapture *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamedvr.cpp",0x84,
@@ -468,25 +467,25 @@ void __cdecl GameDVR_StopRecording(bool param_1)
                      *)0x0;
       local_res10 = (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
                      *)0x0;
-      pSVar4 = Platform::String::String((String *)0x0,g_clipNameStringId);
-      pAVar5 = (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
+      __param0 = Platform::String::String((String *)0x0,g_clipNameStringId);
+      pAVar4 = (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
                 *)Windows::Xbox::Media::Capture::ApplicationClipInfo::ApplicationClipInfo
-                            ((ApplicationClipInfo *)0x0,pSVar4);
+                            ((ApplicationClipInfo *)0x0,__param0);
       pAVar1 = (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
                 *)0x0;
-      local_res10 = pAVar5;
-      if (pAVar5 != (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
+      local_res10 = pAVar4;
+      if (pAVar4 != (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
                      *)0x0) {
-        (**(code **)(pAVar5->_padding_ + 8))(pAVar5);
-        local_res20 = pAVar5;
-        (**(code **)(pAVar5->_padding_ + 0x10))(pAVar5);
-        pAVar1 = pAVar5;
+        (**(code **)(pAVar4->_padding_ + 8))(pAVar4);
+        local_res20 = pAVar4;
+        (**(code **)(pAVar4->_padding_ + 0x10))(pAVar4);
+        pAVar1 = pAVar4;
       }
-      __Platform_WindowsDeleteString(pSVar4);
+      __Platform_WindowsDeleteString(__param0);
       local_res10 = (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
                      *)0x0;
       iVar3 = (**(code **)(*(longlong *)g_capture + 0x38))(g_capture,pAVar1,&local_res10);
-      pAVar5 = local_res10;
+      pAVar4 = local_res10;
       if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar3);
@@ -503,29 +502,29 @@ void __cdecl GameDVR_StopRecording(bool param_1)
       }
       pAVar2 = (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
                 *)0x0;
-      if (pAVar5 != (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
+      if (pAVar4 != (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
                      *)0x0) {
-        (**(code **)(pAVar5->_padding_ + 8))(pAVar5);
-        local_res18 = pAVar5;
-        (**(code **)(pAVar5->_padding_ + 0x10))(pAVar5);
-        pAVar2 = pAVar5;
+        (**(code **)(pAVar4->_padding_ + 8))(pAVar4);
+        local_res18 = pAVar4;
+        (**(code **)(pAVar4->_padding_ + 0x10))(pAVar4);
+        pAVar2 = pAVar4;
       }
       CrashReport_AddKVP("GameDVR","Stopped");
       local_res10 = Platform::Details::Heap::Allocate(0x18,0x130);
-      pAVar5 = Windows::Foundation::
+      pAVar4 = Windows::Foundation::
                AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip_^,Windows::Xbox::Media::Capture::ApplicationClip_^>
                ::
                AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__><<lambda_b0e9f68fbdd858758dbfa09875d5a0cd>_>
                          (local_res10,(<lambda_b0e9f68fbdd858758dbfa09875d5a0cd>)0x0,Any,false);
-      local_res10 = pAVar5;
-      iVar3 = (**(code **)(pAVar2->_padding_ + 0x40))(pAVar2,pAVar5);
+      local_res10 = pAVar4;
+      iVar3 = (**(code **)(pAVar2->_padding_ + 0x40))(pAVar2,pAVar4);
       if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar3);
       }
-      if (pAVar5 != (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
+      if (pAVar4 != (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
                      *)0x0) {
-        (**(code **)(pAVar5->_padding_ + 0x10))(pAVar5);
+        (**(code **)(pAVar4->_padding_ + 0x10))(pAVar4);
       }
       if (pAVar1 != (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
                      *)0x0) {
@@ -551,7 +550,7 @@ void __thiscall
 <lambda_b0e9f68fbdd858758dbfa09875d5a0cd>::operator()
           (void *this,
           IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-          *param_1,AsyncStatus param_2)
+          *action,AsyncStatus status)
 
 {
   longlong *plVar1;
@@ -560,11 +559,10 @@ void __thiscall
   longlong *local_res20;
   
   local_res20 = (longlong *)0x0;
-  if ((param_1 !=
-       (IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-        *)0x0) &&
-     (iVar2 = (*(code *)**(undefined8 **)param_1)
-                        (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
+  if ((action != (IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
+                  *)0x0) &&
+     (iVar2 = (*(code *)**(undefined8 **)action)
+                        (action,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_res20),
      iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar2);
@@ -578,7 +576,7 @@ void __thiscall
   }
   Com_Printf(0xe,"CAPTURE: ErrorCode=0x%x\n");
   (**(code **)(*plVar1 + 0x10))(plVar1);
-  if (param_2 == Completed) {
+  if (status == Completed) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -598,25 +596,26 @@ undefined * `GameDVR_StopRecording'::__l1::catch_10(void)
 
 // 14284E630  GameDVR_SetVideoMetadata  (xb3/xb3_gamedvr.cpp:166)
 
-void __cdecl GameDVR_SetVideoMetadata(char *param_1,char *param_2,char *param_3,char *param_4)
+void __cdecl
+GameDVR_SetVideoMetadata(char *subtitle,char *description,char *comment,char *copyright)
 
 {
   int cbMultiByte;
-  ulong64 uVar1;
+  ulong64 val;
   
-  uVar1 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
-  cbMultiByte = truncate_cast<int,unsigned___int64>(uVar1);
-  MultiByteToWideChar(0xfde9,0,param_1,cbMultiByte,g_clipNameStringId,0x104);
+    val = val + 1;
+  } while (subtitle[val] != '\0');
+  cbMultiByte = truncate_cast<int,unsigned___int64>(val);
+  MultiByteToWideChar(0xfde9,0,subtitle,cbMultiByte,g_clipNameStringId,0x104);
   return;
 }
 
 
 // 14284E610  GameDVR_ProhibitScreenshots  (xb3/xb3_gamedvr.cpp:172)
 
-void __cdecl GameDVR_ProhibitScreenshots(bool param_1)
+void __cdecl GameDVR_ProhibitScreenshots(bool prohibit)
 
 {
   return;
@@ -625,7 +624,7 @@ void __cdecl GameDVR_ProhibitScreenshots(bool param_1)
 
 // 14284E620  GameDVR_SetScreenshotMetadata  (xb3/xb3_gamedvr.cpp:177)
 
-void __cdecl GameDVR_SetScreenshotMetadata(char *param_1,char *param_2,char *param_3)
+void __cdecl GameDVR_SetScreenshotMetadata(char *game,char *title,char *comment)
 
 {
   return;
@@ -637,15 +636,15 @@ void __cdecl GameDVR_SetScreenshotMetadata(char *param_1,char *param_2,char *par
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>_>
           (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014284d748. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -656,14 +655,14 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationWithProgressC
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__>_>
-          (EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *param_1)
+          (EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *__objArg)
 
 {
-  if (param_1 != (EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *)0x0)
-  {
+  if (__objArg != (EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *)0x0
+     ) {
                     /* WARNING: Could not recover jumptable at 0x00014284d758. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -676,12 +675,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<void_(__cdecl*)(Platform::Object_^,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^),void,Platform::Object_^,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^>
 ::Invoke(__abi_FunctorCapture<void_(__cdecl*)(Platform::Object__,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__),void,Platform::Object__,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__>
-         *this,Object *param_1,BroadcastingStateChangedArgs *param_2)
+         *this,Object *<__args_0>,BroadcastingStateChangedArgs *<__args_1>)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014284eccc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*this->functor)(param_1,param_2);
+  (*this->functor)(<__args_0>,<__args_1>);
   return;
 }
 
@@ -691,11 +690,11 @@ __abi_FunctorCapture<void_(__cdecl*)(Platform::Object_^,Windows::Xbox::Media::Ca
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_0a61de03729ff721c0ffaf2de5082cf1>,void,Windows::Foundation::IAsyncAction_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncAction *param_1,AsyncStatus param_2)
+::Invoke(void *this,IAsyncAction *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_0a61de03729ff721c0ffaf2de5082cf1>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -705,11 +704,11 @@ __abi_FunctorCapture<<lambda_0a61de03729ff721c0ffaf2de5082cf1>,void,Windows::Fou
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_2dbe486307e2772ebc5032fd19d6b63a>,void,Windows::Foundation::IAsyncAction_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncAction *param_1,AsyncStatus param_2)
+::Invoke(void *this,IAsyncAction *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_2dbe486307e2772ebc5032fd19d6b63a>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -721,11 +720,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_b0e9f68fbdd858758dbfa09875d5a0cd>,void,Windows::Foundation::IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip_^,Windows::Xbox::Media::Capture::ApplicationClip_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-        *param_1,AsyncStatus param_2)
+        *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_b0e9f68fbdd858758dbfa09875d5a0cd>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -737,8 +736,8 @@ EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> * __
 Windows::Foundation::EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^>::
 EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__><void_(__cdecl*)(Platform::Object__,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__)>
           (EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *this,
-          _func___cdecl_void_Object_ptr_BroadcastingStateChangedArgs_ptr *param_1,
-          CallbackContext param_2,bool param_3)
+          _func___cdecl_void_Object_ptr_BroadcastingStateChangedArgs_ptr *__param0,
+          CallbackContext __param_context,bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -756,7 +755,8 @@ EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__><void
        (longlong)
        &EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^___ptr64>::
         _vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -767,7 +767,7 @@ EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__><void
          (char *)&Platform::Details::
                   __abi_FunctorCapture<void_(__cdecl*)(Platform::Object_^___ptr64,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^___ptr64),void,Platform::Object_^___ptr64,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^___ptr64>
                   ::_vftable_;
-    (this->__capture).smallCapture[1] = (char *)param_1;
+    (this->__capture).smallCapture[1] = (char *)__param0;
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   return this;
@@ -780,8 +780,8 @@ EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__><void
 AsyncActionCompletedHandler * __thiscall
 Windows::Foundation::AsyncActionCompletedHandler::
 AsyncActionCompletedHandler<<lambda_0a61de03729ff721c0ffaf2de5082cf1>_>
-          (AsyncActionCompletedHandler *this,<lambda_0a61de03729ff721c0ffaf2de5082cf1> param_1,
-          CallbackContext param_2,bool param_3)
+          (AsyncActionCompletedHandler *this,<lambda_0a61de03729ff721c0ffaf2de5082cf1> __param0,
+          CallbackContext __param_context,bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -790,7 +790,8 @@ AsyncActionCompletedHandler<<lambda_0a61de03729ff721c0ffaf2de5082cf1>_>
   this->_padding_ = (longlong)vftable_for___abi_IUnknown_;
   this->_padding_ = (longlong)vftable_for_Platform__Object_;
   this->_padding_ = (longlong)vftable;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -813,8 +814,8 @@ AsyncActionCompletedHandler<<lambda_0a61de03729ff721c0ffaf2de5082cf1>_>
 AsyncActionCompletedHandler * __thiscall
 Windows::Foundation::AsyncActionCompletedHandler::
 AsyncActionCompletedHandler<<lambda_2dbe486307e2772ebc5032fd19d6b63a>_>
-          (AsyncActionCompletedHandler *this,<lambda_2dbe486307e2772ebc5032fd19d6b63a> param_1,
-          CallbackContext param_2,bool param_3)
+          (AsyncActionCompletedHandler *this,<lambda_2dbe486307e2772ebc5032fd19d6b63a> __param0,
+          CallbackContext __param_context,bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -823,7 +824,8 @@ AsyncActionCompletedHandler<<lambda_2dbe486307e2772ebc5032fd19d6b63a>_>
   this->_padding_ = (longlong)vftable_for___abi_IUnknown_;
   this->_padding_ = (longlong)vftable_for_Platform__Object_;
   this->_padding_ = (longlong)vftable;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -850,8 +852,8 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
 ::
 AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__><<lambda_b0e9f68fbdd858758dbfa09875d5a0cd>_>
           (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-           *this,<lambda_b0e9f68fbdd858758dbfa09875d5a0cd> param_1,CallbackContext param_2,
-          bool param_3)
+           *this,<lambda_b0e9f68fbdd858758dbfa09875d5a0cd> __param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -869,7 +871,8 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
        (longlong)
        &AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip_^___ptr64,Windows::Xbox::Media::Capture::ApplicationClip_^___ptr64>
         ::_vftable_;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -894,9 +897,9 @@ Windows::Xbox::Media::Capture::ApplicationClipCapture::ApplicationClipCapture
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  ApplicationClipCapture *pAVar4;
+  long __hrArg;
+  int iVar2;
+  ApplicationClipCapture *pAVar3;
   longlong *local_res10;
   longlong *local_res18;
   ApplicationClipCapture *local_res20;
@@ -914,16 +917,16 @@ Windows::Xbox::Media::Capture::ApplicationClipCapture::ApplicationClipCapture
   local_30.__j = '\0';
   local_30.__k = 'F';
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Media.Capture.ApplicationClipCapture",&local_30,&local_res18);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Media.Capture.ApplicationClipCapture",&local_30,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  iVar2 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
   plVar1 = local_res10;
-  if (-1 < iVar3) {
+  if (-1 < iVar2) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 8))();
     }
@@ -931,31 +934,31 @@ Windows::Xbox::Media::Capture::ApplicationClipCapture::ApplicationClipCapture
       (**(code **)(*local_res10 + 0x10))();
     }
     local_res20 = (ApplicationClipCapture *)0x0;
-    pAVar4 = (ApplicationClipCapture *)0x0;
+    pAVar3 = (ApplicationClipCapture *)0x0;
     if ((plVar1 != (longlong *)0x0) &&
-       (iVar3 = (**(code **)*plVar1)
+       (iVar2 = (**(code **)*plVar1)
                           (plVar1,&__uuidof__AVApplicationClipCapture_Capture_Media_Xbox_Windows__,
-                           &local_res20), iVar3 == 0)) {
-      pAVar4 = local_res20;
+                           &local_res20), iVar2 == 0)) {
+      pAVar3 = local_res20;
     }
-    if (pAVar4 != (ApplicationClipCapture *)0x0) {
-      (**(code **)(*(longlong *)pAVar4 + 8))(pAVar4);
-      (**(code **)(*(longlong *)pAVar4 + 0x10))(pAVar4);
+    if (pAVar3 != (ApplicationClipCapture *)0x0) {
+      (**(code **)(*(longlong *)pAVar3 + 8))(pAVar3);
+      (**(code **)(*(longlong *)pAVar3 + 0x10))(pAVar3);
     }
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    if (pAVar4 != (ApplicationClipCapture *)0x0) {
-      (**(code **)(*(longlong *)pAVar4 + 8))(pAVar4);
-      (**(code **)(*(longlong *)pAVar4 + 0x10))(pAVar4);
+    if (pAVar3 != (ApplicationClipCapture *)0x0) {
+      (**(code **)(*(longlong *)pAVar3 + 8))(pAVar3);
+      (**(code **)(*(longlong *)pAVar3 + 0x10))(pAVar3);
     }
     if (local_res18 != (longlong *)0x0) {
       (**(code **)(*local_res18 + 0x10))();
     }
-    return pAVar4;
+    return pAVar3;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(iVar2);
 }
 
 
@@ -963,19 +966,19 @@ Windows::Xbox::Media::Capture::ApplicationClipCapture::ApplicationClipCapture
 
 ApplicationClipInfo * __thiscall
 Windows::Xbox::Media::Capture::ApplicationClipInfo::ApplicationClipInfo
-          (ApplicationClipInfo *this,String *param_1)
+          (ApplicationClipInfo *this,String *__param0)
 
 {
   ApplicationClipInfo *pAVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   undefined8 in_R9;
   ApplicationClipInfo *local_res18;
   longlong *local_res20;
-  undefined8 uVar4;
+  undefined8 uVar2;
   Guid local_20;
   
-  uVar4 = 0xfffffffffffffffe;
+  uVar2 = 0xfffffffffffffffe;
   local_20.__a = 0x509ccd19;
   local_20.__b = 0xfee4;
   local_20.__c = 0x45ab;
@@ -988,16 +991,16 @@ Windows::Xbox::Media::Capture::ApplicationClipInfo::ApplicationClipInfo
   local_20.__j = 'E';
   local_20.__k = '/';
   local_res20 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Media.Capture.ApplicationClipInfo",&local_20,&local_res20);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Media.Capture.ApplicationClipInfo",&local_20,&local_res20);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res18 = (ApplicationClipInfo *)0x0;
-  iVar3 = (**(code **)(*local_res20 + 0x30))(local_res20,param_1,&local_res18,in_R9,uVar4);
+  __hrArg_00 = (**(code **)(*local_res20 + 0x30))(local_res20,__param0,&local_res18,in_R9,uVar2);
   pAVar1 = local_res18;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res18 != (ApplicationClipInfo *)0x0) {
       (**(code **)(*(longlong *)local_res18 + 8))();
     }
@@ -1011,7 +1014,7 @@ Windows::Xbox::Media::Capture::ApplicationClipInfo::ApplicationClipInfo
     return pAVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -1022,9 +1025,9 @@ Windows::Xbox::Media::Capture::BroadcastListener::BroadcastListener(BroadcastLis
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  BroadcastListener *pBVar4;
+  long __hrArg;
+  int iVar2;
+  BroadcastListener *pBVar3;
   longlong *local_res10;
   longlong *local_res18;
   BroadcastListener *local_res20;
@@ -1042,16 +1045,16 @@ Windows::Xbox::Media::Capture::BroadcastListener::BroadcastListener(BroadcastLis
   local_30.__j = '\0';
   local_30.__k = 'F';
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Media.Capture.BroadcastListener",&local_30,&local_res18);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Media.Capture.BroadcastListener",&local_30,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  iVar2 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
   plVar1 = local_res10;
-  if (-1 < iVar3) {
+  if (-1 < iVar2) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 8))();
     }
@@ -1059,31 +1062,31 @@ Windows::Xbox::Media::Capture::BroadcastListener::BroadcastListener(BroadcastLis
       (**(code **)(*local_res10 + 0x10))();
     }
     local_res20 = (BroadcastListener *)0x0;
-    pBVar4 = (BroadcastListener *)0x0;
+    pBVar3 = (BroadcastListener *)0x0;
     if ((plVar1 != (longlong *)0x0) &&
-       (iVar3 = (**(code **)*plVar1)
+       (iVar2 = (**(code **)*plVar1)
                           (plVar1,&__uuidof__AVBroadcastListener_Capture_Media_Xbox_Windows__,
-                           &local_res20), iVar3 == 0)) {
-      pBVar4 = local_res20;
+                           &local_res20), iVar2 == 0)) {
+      pBVar3 = local_res20;
     }
-    if (pBVar4 != (BroadcastListener *)0x0) {
-      (**(code **)(*(longlong *)pBVar4 + 8))(pBVar4);
-      (**(code **)(*(longlong *)pBVar4 + 0x10))(pBVar4);
+    if (pBVar3 != (BroadcastListener *)0x0) {
+      (**(code **)(*(longlong *)pBVar3 + 8))(pBVar3);
+      (**(code **)(*(longlong *)pBVar3 + 0x10))(pBVar3);
     }
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    if (pBVar4 != (BroadcastListener *)0x0) {
-      (**(code **)(*(longlong *)pBVar4 + 8))(pBVar4);
-      (**(code **)(*(longlong *)pBVar4 + 0x10))(pBVar4);
+    if (pBVar3 != (BroadcastListener *)0x0) {
+      (**(code **)(*(longlong *)pBVar3 + 8))(pBVar3);
+      (**(code **)(*(longlong *)pBVar3 + 0x10))(pBVar3);
     }
     if (local_res18 != (longlong *)0x0) {
       (**(code **)(*local_res18 + 0x10))();
     }
-    return pBVar4;
+    return pBVar3;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(iVar2);
 }
 
 
@@ -1157,18 +1160,19 @@ __abi_FunctorCapture<<lambda_b0e9f68fbdd858758dbfa09875d5a0cd>,void,Windows::Fou
 
 ApplicationClipInfo * __thiscall
 Windows::Xbox::Media::Capture::IApplicationClipInfoFactory::CreateApplicationClipInfo
-          (IApplicationClipInfoFactory *this,String *param_1)
+          (IApplicationClipInfoFactory *this,String *__param0)
 
 {
   ApplicationClipInfo *pAVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   ApplicationClipInfo *local_res8 [4];
   
   local_res8[0] = (ApplicationClipInfo *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pAVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (ApplicationClipInfo *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1178,7 +1182,7 @@ Windows::Xbox::Media::Capture::IApplicationClipInfoFactory::CreateApplicationCli
     return pAVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1190,15 +1194,15 @@ Windows::Xbox::Media::Capture::IApplicationClipCaptureStatics::DisableRecordAsyn
 
 {
   IAsyncAction *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IAsyncAction *local_res8 [4];
   
   local_res8[0] = (IAsyncAction *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAsyncAction *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1208,7 +1212,7 @@ Windows::Xbox::Media::Capture::IApplicationClipCaptureStatics::DisableRecordAsyn
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1220,15 +1224,15 @@ Windows::Xbox::Media::Capture::IApplicationClipCaptureStatics::EnableRecordAsync
 
 {
   IAsyncAction *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IAsyncAction *local_res8 [4];
   
   local_res8[0] = (IAsyncAction *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAsyncAction *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1238,7 +1242,7 @@ Windows::Xbox::Media::Capture::IApplicationClipCaptureStatics::EnableRecordAsync
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1249,10 +1253,10 @@ Windows::Foundation::
 AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip_^,Windows::Xbox::Media::Capture::ApplicationClip_^>
 ::Invoke(AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
          *this,IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-               *param_1,AsyncStatus param_2)
+               *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip_^___ptr64,Windows::Xbox::Media::Capture::ApplicationClip_^___ptr64>
@@ -1262,10 +1266,10 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -1276,10 +1280,10 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^>::
 Invoke(EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *this,
-      Object *param_1,BroadcastingStateChangedArgs *param_2)
+      Object *__param0,BroadcastingStateChangedArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^___ptr64>::
@@ -1289,10 +1293,10 @@ Invoke(EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -1306,17 +1310,17 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
 ::__abi_IDelegate::Invoke
           (__abi_IDelegate *this,
           IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1324,17 +1328,18 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
 
 void __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^>::
-__abi_IDelegate::Invoke(__abi_IDelegate *this,Object *param_1,BroadcastingStateChangedArgs *param_2)
+__abi_IDelegate::Invoke
+          (__abi_IDelegate *this,Object *__param0,BroadcastingStateChangedArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1342,18 +1347,19 @@ __abi_IDelegate::Invoke(__abi_IDelegate *this,Object *param_1,BroadcastingStateC
 
 IAsyncAction * __thiscall
 Windows::Xbox::Media::Capture::IApplicationClipCapture::StartRecordAsync
-          (IApplicationClipCapture *this,User *param_1)
+          (IApplicationClipCapture *this,User *__param0)
 
 {
   IAsyncAction *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncAction *local_res8 [4];
   
   local_res8[0] = (IAsyncAction *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAsyncAction *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1363,7 +1369,7 @@ Windows::Xbox::Media::Capture::IApplicationClipCapture::StartRecordAsync
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1372,12 +1378,12 @@ Windows::Xbox::Media::Capture::IApplicationClipCapture::StartRecordAsync
 IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
 * __thiscall
 Windows::Xbox::Media::Capture::IApplicationClipCapture::StopRecordAsync
-          (IApplicationClipCapture *this,ApplicationClipInfo *param_1)
+          (IApplicationClipCapture *this,ApplicationClipInfo *__param0)
 
 {
   IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
   *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
   *local_res8 [4];
@@ -1385,9 +1391,10 @@ Windows::Xbox::Media::Capture::IApplicationClipCapture::StopRecordAsync
   local_res8[0] =
        (IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
         *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x38))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x38))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
          *)0x0) {
@@ -1401,7 +1408,7 @@ Windows::Xbox::Media::Capture::IApplicationClipCapture::StopRecordAsync
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1558,7 +1565,7 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip_^,Windows::Xbox::Media::Capture::ApplicationClip_^>
 ::__abi_GetIids(AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -1578,7 +1585,7 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
   local_28.Data4[5] = '@';
   local_28.Data4[6] = 0xc6;
   local_28.Data4[7] = '\'';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -1641,7 +1648,7 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^>::
 __abi_GetIids(EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *this,
-             ulong *param_1,Guid **param_2)
+             ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -1661,7 +1668,7 @@ __abi_GetIids(EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChang
   local_28.Data4[5] = 0xbc;
   local_28.Data4[6] = 0xc5;
   local_28.Data4[7] = '?';
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -1721,14 +1728,14 @@ Windows::Foundation::
 AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip_^,Windows::Xbox::Media::Capture::ApplicationClip_^>
 ::__abi_GetRuntimeClassName
           (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationWithProgressCompletedHandler`2<Windows.Xbox.Media.Capture.ApplicationClip, Windows.Xbox.Media.Capture.ApplicationClip>"
-                     ,0x97,param_1);
+                     ,0x97,__param0);
   return lVar1;
 }
 
@@ -1792,14 +1799,14 @@ long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^>::
 __abi_GetRuntimeClassName
           (EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *this,
-          HSTRING__ **param_1)
+          HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.EventHandler`1<Windows.Xbox.Media.Capture.BroadcastingStateChangedArgs>"
-                     ,0x5a,param_1);
+                     ,0x5a,__param0);
   return lVar1;
 }
 
@@ -1861,10 +1868,10 @@ Windows::Foundation::
 AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip_^,Windows::Xbox::Media::Capture::ApplicationClip_^>
 ::__abi_GetTrustLevel
           (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -1926,10 +1933,10 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
 long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^>::
 __abi_GetTrustLevel(EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__>
-                    *this,__abi_TrustLevel *param_1)
+                    *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -1987,7 +1994,7 @@ Windows::Foundation::
 AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip_^,Windows::Xbox::Media::Capture::ApplicationClip_^>
 ::__abi_QueryInterface
           (AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -2006,32 +2013,32 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xc271d715 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x50925308)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x3e6b6d9f &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x48204d1a)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xc271d715 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x50925308)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x3e6b6d9f &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x48204d1a)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xe85df41d &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x46e36aa7 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == 0x9f0e2a8)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x27c640d8)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xe85df41d &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x46e36aa7 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == 0x9f0e2a8)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x27c640d8)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -2047,7 +2054,7 @@ AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::Applic
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -2114,7 +2121,7 @@ long __thiscall
 Windows::Foundation::EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^>::
 __abi_QueryInterface
           (EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *this,
-          Guid *param_1,void **param_2)
+          Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -2133,32 +2140,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x26f169f7 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5e7acaaf)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x35743241 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x4cbc7106)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x26f169f7 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5e7acaaf)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x35743241 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x4cbc7106)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0x9de1c535 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x11e06ae1 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x56e71e7c)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x3fc5bc05)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0x9de1c535 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x11e06ae1 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x56e71e7c)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x3fc5bc05)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -2174,7 +2181,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -2423,10 +2430,10 @@ long __thiscall
 ___abi_Windows_Foundation___AsyncOperationWithProgressCompletedHandler_PE_AAVApplicationClip_Capture_Media_Xbox_Windows__PE_AAV12345____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationWithProgressCompletedHandler_PE_AAVApplicationClip_Capture_Media_Xbox_Windows__PE_AAV12345__Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperationWithProgress_PE_AAVApplicationClip_Capture_Media_Xbox_Windows__PE_AAV12345__34_W4AsyncStatus_34__Z
           (void *this,
           IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -2435,10 +2442,10 @@ ___abi_Windows_Foundation___AsyncOperationWithProgressCompletedHandler_PE_AAVApp
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -2449,10 +2456,10 @@ ___abi_Windows_Foundation___AsyncOperationWithProgressCompletedHandler_PE_AAVApp
 
 long __thiscall
 ___abi_Windows_Foundation___EventHandler_PE_AAVBroadcastingStateChangedArgs_Capture_Media_Xbox_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___EventHandler_PE_AAVBroadcastingStateChangedArgs_Capture_Media_Xbox_Windows___Foundation_Windows__234_UE_AAAJPE_AAVObject_Platform__PE_AAVBroadcastingStateChangedArgs_Capture_Media_Xbox_4__Z
-          (void *this,Object *param_1,BroadcastingStateChangedArgs *param_2)
+          (void *this,Object *__param0,BroadcastingStateChangedArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -2461,10 +2468,10 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVBroadcastingStateChangedArgs_Capt
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -2476,18 +2483,18 @@ ___abi_Windows_Foundation___EventHandler_PE_AAVBroadcastingStateChangedArgs_Capt
 EventRegistrationToken __thiscall
 Windows::Xbox::Media::Capture::IBroadcastListener::BroadcastingStateChanged::add
           (void *this,
-          EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *param_1)
+          EventHandler<Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__> *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  param_1->_padding_ = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))();
-  if (-1 < iVar1) {
-    return (EventRegistrationToken)(long64)param_1;
+  __param0->_padding_ = 0;
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))();
+  if (-1 < __hrArg) {
+    return (EventRegistrationToken)(long64)__param0;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2497,16 +2504,16 @@ BroadcastingState __thiscall
 Windows::Xbox::Media::Capture::IBroadcastListener::BroadcastingState::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   BroadcastingState local_res8 [8];
   
   local_res8[0] = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2516,16 +2523,16 @@ BroadcastingState __thiscall
 Windows::Xbox::Media::Capture::IBroadcastingStateChangedArgs::NewBroadcastingState::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   BroadcastingState local_res8 [8];
   
   local_res8[0] = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2536,17 +2543,17 @@ Windows::Foundation::
 IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip_^,Windows::Xbox::Media::Capture::ApplicationClip_^>
 ::Completed::set(void *this,
                 AsyncOperationWithProgressCompletedHandler<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-                *param_1)
+                *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x40))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

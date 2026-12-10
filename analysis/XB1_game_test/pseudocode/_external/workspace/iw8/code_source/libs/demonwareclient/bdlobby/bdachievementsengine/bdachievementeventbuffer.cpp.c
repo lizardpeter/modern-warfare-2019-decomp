@@ -26,15 +26,16 @@ uint __thiscall bdAchievementEventBuffer::getSize(bdAchievementEventBuffer *this
 // 1436BC120  pushUnprocessed  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementeventbuffer.cpp:24)
 
 bool __thiscall
-bdAchievementEventBuffer::pushUnprocessed(bdAchievementEventBuffer *this,Entry *param_1)
+bdAchievementEventBuffer::pushUnprocessed(bdAchievementEventBuffer *this,Entry *entry)
 
 {
-  bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *pbVar1;
-  undefined8 uVar2;
-  ulong64 uVar3;
-  undefined8 uVar4;
+  bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *a;
+  undefined8 uVar1;
+  ulong64 uVar2;
+  undefined8 uVar3;
+  bdAchievementEvent *pbVar4;
   bdAchievementEvent *pbVar5;
-  bdAchievementEvent *pbVar6;
+  char cVar6;
   char cVar7;
   char cVar8;
   char cVar9;
@@ -65,152 +66,151 @@ bdAchievementEventBuffer::pushUnprocessed(bdAchievementEventBuffer *this,Entry *
   char cVar34;
   char cVar35;
   char cVar36;
-  char cVar37;
   bdUserAccountID *this_00;
   
   if (this->m_size == 0x80) {
     return false;
   }
   this_00 = &this->m_buffer[this->m_head + this->m_size & 0x7f].m_user;
-  bdUserAccountID::operator=(this_00,&param_1->m_user);
-  bdUserAccountID::operator=(this_00 + 1,&param_1->m_firstPartyUser);
-  *(bdPlatformID *)(this_00 + 2) = param_1->m_platform;
+  bdUserAccountID::operator=(this_00,&entry->m_user);
+  bdUserAccountID::operator=(this_00 + 1,&entry->m_firstPartyUser);
+  *(bdPlatformID *)(this_00 + 2) = entry->m_platform;
   bdReferencable::operator=
             ((bdReferencable *)
              (this_00[2].m_accountType +
              (longlong)*(int *)(*(longlong *)&this_00[2].field_0x10 + 4) + -0x10),
              (bdReferencable *)
-             ((param_1->m_event).m_name.m_buffer +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_event).field_0x8 + 4) + -0x10));
-  pbVar1 = &(param_1->m_event).m_keyValues;
-  *(ulong64 *)&this_00[2].field_0x18 = (param_1->m_event).m_id;
-  uVar2 = *(undefined8 *)((param_1->m_event).m_name.m_buffer + 8);
-  uVar3 = *(ulong64 *)((param_1->m_event).m_name.m_buffer + 0x10);
-  pbVar5 = &param_1->m_event;
-  cVar7 = (pbVar5->m_name).m_buffer[0x18];
-  cVar8 = (pbVar5->m_name).m_buffer[0x19];
-  cVar9 = (pbVar5->m_name).m_buffer[0x1a];
-  cVar10 = (pbVar5->m_name).m_buffer[0x1b];
-  cVar11 = (pbVar5->m_name).m_buffer[0x1c];
-  cVar12 = (pbVar5->m_name).m_buffer[0x1d];
-  cVar13 = (pbVar5->m_name).m_buffer[0x1e];
-  cVar14 = (pbVar5->m_name).m_buffer[0x1f];
-  *(undefined8 *)this_00[2].m_accountType = *(undefined8 *)(param_1->m_event).m_name.m_buffer;
-  *(undefined8 *)(this_00[2].m_accountType + 8) = uVar2;
-  this_00[2].m_userID = uVar3;
-  this_00[2].field_0x38 = cVar7;
-  this_00[2].field_0x39 = cVar8;
-  this_00[2].field_0x3a = cVar9;
-  this_00[2].field_0x3b = cVar10;
-  this_00[2].field_0x3c = cVar11;
-  this_00[2].field_0x3d = cVar12;
-  this_00[2].field_0x3e = cVar13;
-  this_00[2].field_0x3f = cVar14;
-  pbVar5 = &param_1->m_event;
-  cVar7 = (pbVar5->m_name).m_buffer[0x21];
-  cVar8 = (pbVar5->m_name).m_buffer[0x22];
-  cVar9 = (pbVar5->m_name).m_buffer[0x23];
-  cVar10 = (pbVar5->m_name).m_buffer[0x24];
-  cVar11 = (pbVar5->m_name).m_buffer[0x25];
-  cVar12 = (pbVar5->m_name).m_buffer[0x26];
-  cVar13 = (pbVar5->m_name).m_buffer[0x27];
-  pbVar6 = &param_1->m_event;
-  cVar14 = (pbVar6->m_name).m_buffer[0x28];
-  cVar15 = (pbVar6->m_name).m_buffer[0x29];
-  cVar16 = (pbVar6->m_name).m_buffer[0x2a];
-  cVar17 = (pbVar6->m_name).m_buffer[0x2b];
-  cVar18 = (pbVar6->m_name).m_buffer[0x2c];
-  cVar19 = (pbVar6->m_name).m_buffer[0x2d];
-  cVar20 = (pbVar6->m_name).m_buffer[0x2e];
-  cVar21 = (pbVar6->m_name).m_buffer[0x2f];
-  pbVar6 = &param_1->m_event;
-  cVar22 = (pbVar6->m_name).m_buffer[0x30];
-  cVar23 = (pbVar6->m_name).m_buffer[0x31];
-  cVar24 = (pbVar6->m_name).m_buffer[0x32];
-  cVar25 = (pbVar6->m_name).m_buffer[0x33];
-  cVar26 = (pbVar6->m_name).m_buffer[0x34];
-  cVar27 = (pbVar6->m_name).m_buffer[0x35];
-  cVar28 = (pbVar6->m_name).m_buffer[0x36];
-  cVar29 = (pbVar6->m_name).m_buffer[0x37];
-  pbVar6 = &param_1->m_event;
-  cVar30 = (pbVar6->m_name).m_buffer[0x38];
-  cVar31 = (pbVar6->m_name).m_buffer[0x39];
-  cVar32 = (pbVar6->m_name).m_buffer[0x3a];
-  cVar33 = (pbVar6->m_name).m_buffer[0x3b];
-  cVar34 = (pbVar6->m_name).m_buffer[0x3c];
-  cVar35 = (pbVar6->m_name).m_buffer[0x3d];
-  cVar36 = (pbVar6->m_name).m_buffer[0x3e];
-  cVar37 = (pbVar6->m_name).m_buffer[0x3f];
-  this_00[2].field_0x40 = (pbVar5->m_name).m_buffer[0x20];
-  this_00[2].field_0x41 = cVar7;
-  this_00[2].field_0x42 = cVar8;
-  this_00[2].field_0x43 = cVar9;
-  this_00[2].field_0x44 = cVar10;
-  this_00[2].field_0x45 = cVar11;
-  this_00[2].field_0x46 = cVar12;
-  this_00[2].field_0x47 = cVar13;
-  this_00[3].field_0x0 = cVar14;
-  this_00[3].field_0x1 = cVar15;
-  this_00[3].field_0x2 = cVar16;
-  this_00[3].field_0x3 = cVar17;
-  this_00[3].field_0x4 = cVar18;
-  this_00[3].field_0x5 = cVar19;
-  this_00[3].field_0x6 = cVar20;
-  this_00[3].field_0x7 = cVar21;
-  this_00[3].field_0x8 = cVar22;
-  this_00[3].field_0x9 = cVar23;
-  this_00[3].field_0xa = cVar24;
-  this_00[3].field_0xb = cVar25;
-  this_00[3].field_0xc = cVar26;
-  this_00[3].field_0xd = cVar27;
-  this_00[3].field_0xe = cVar28;
-  this_00[3].field_0xf = cVar29;
-  this_00[3].field_0x10 = cVar30;
-  this_00[3].field_0x11 = cVar31;
-  this_00[3].field_0x12 = cVar32;
-  this_00[3].field_0x13 = cVar33;
-  this_00[3].field_0x14 = cVar34;
-  this_00[3].field_0x15 = cVar35;
-  this_00[3].field_0x16 = cVar36;
-  this_00[3].field_0x17 = cVar37;
-  pbVar5 = &param_1->m_event;
-  cVar7 = (pbVar5->m_name).m_buffer[0x41];
-  cVar8 = (pbVar5->m_name).m_buffer[0x42];
-  cVar9 = (pbVar5->m_name).m_buffer[0x43];
-  cVar10 = (pbVar5->m_name).m_buffer[0x44];
-  cVar11 = (pbVar5->m_name).m_buffer[0x45];
-  cVar12 = (pbVar5->m_name).m_buffer[0x46];
-  cVar13 = (pbVar5->m_name).m_buffer[0x47];
-  uVar2 = *(undefined8 *)((param_1->m_event).m_name.m_buffer + 0x48);
-  uVar4 = *(undefined8 *)((param_1->m_event).m_name.m_buffer + 0x50);
-  uVar3 = *(ulong64 *)((param_1->m_event).m_name.m_buffer + 0x58);
-  this_00[3].field_0x18 = (pbVar5->m_name).m_buffer[0x40];
-  this_00[3].field_0x19 = cVar7;
-  this_00[3].field_0x1a = cVar8;
-  this_00[3].field_0x1b = cVar9;
-  this_00[3].field_0x1c = cVar10;
-  this_00[3].field_0x1d = cVar11;
-  this_00[3].field_0x1e = cVar12;
-  this_00[3].field_0x1f = cVar13;
-  *(undefined8 *)this_00[3].m_accountType = uVar2;
-  *(undefined8 *)(this_00[3].m_accountType + 8) = uVar4;
-  this_00[3].m_userID = uVar3;
-  pbVar5 = &param_1->m_event;
-  cVar7 = (pbVar5->m_name).m_buffer[0x61];
-  cVar8 = (pbVar5->m_name).m_buffer[0x62];
-  cVar9 = (pbVar5->m_name).m_buffer[99];
-  this_00[3].field_0x38 = (pbVar5->m_name).m_buffer[0x60];
-  this_00[3].field_0x39 = cVar7;
-  this_00[3].field_0x3a = cVar8;
-  this_00[3].field_0x3b = cVar9;
-  this_00[3].field_0x3c = (param_1->m_event).m_name.m_buffer[100];
-  *(ulong64 *)&this_00[3].field_0x40 = (param_1->m_event).m_timestamp;
-  if ((bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *)(this_00 + 4) != pbVar1) {
+             ((entry->m_event).m_name.m_buffer +
+             (longlong)*(int *)(*(longlong *)&(entry->m_event).field_0x8 + 4) + -0x10));
+  a = &(entry->m_event).m_keyValues;
+  *(ulong64 *)&this_00[2].field_0x18 = (entry->m_event).m_id;
+  uVar1 = *(undefined8 *)((entry->m_event).m_name.m_buffer + 8);
+  uVar2 = *(ulong64 *)((entry->m_event).m_name.m_buffer + 0x10);
+  pbVar4 = &entry->m_event;
+  cVar6 = (pbVar4->m_name).m_buffer[0x18];
+  cVar7 = (pbVar4->m_name).m_buffer[0x19];
+  cVar8 = (pbVar4->m_name).m_buffer[0x1a];
+  cVar9 = (pbVar4->m_name).m_buffer[0x1b];
+  cVar10 = (pbVar4->m_name).m_buffer[0x1c];
+  cVar11 = (pbVar4->m_name).m_buffer[0x1d];
+  cVar12 = (pbVar4->m_name).m_buffer[0x1e];
+  cVar13 = (pbVar4->m_name).m_buffer[0x1f];
+  *(undefined8 *)this_00[2].m_accountType = *(undefined8 *)(entry->m_event).m_name.m_buffer;
+  *(undefined8 *)(this_00[2].m_accountType + 8) = uVar1;
+  this_00[2].m_userID = uVar2;
+  this_00[2].field_0x38 = cVar6;
+  this_00[2].field_0x39 = cVar7;
+  this_00[2].field_0x3a = cVar8;
+  this_00[2].field_0x3b = cVar9;
+  this_00[2].field_0x3c = cVar10;
+  this_00[2].field_0x3d = cVar11;
+  this_00[2].field_0x3e = cVar12;
+  this_00[2].field_0x3f = cVar13;
+  pbVar4 = &entry->m_event;
+  cVar6 = (pbVar4->m_name).m_buffer[0x21];
+  cVar7 = (pbVar4->m_name).m_buffer[0x22];
+  cVar8 = (pbVar4->m_name).m_buffer[0x23];
+  cVar9 = (pbVar4->m_name).m_buffer[0x24];
+  cVar10 = (pbVar4->m_name).m_buffer[0x25];
+  cVar11 = (pbVar4->m_name).m_buffer[0x26];
+  cVar12 = (pbVar4->m_name).m_buffer[0x27];
+  pbVar5 = &entry->m_event;
+  cVar13 = (pbVar5->m_name).m_buffer[0x28];
+  cVar14 = (pbVar5->m_name).m_buffer[0x29];
+  cVar15 = (pbVar5->m_name).m_buffer[0x2a];
+  cVar16 = (pbVar5->m_name).m_buffer[0x2b];
+  cVar17 = (pbVar5->m_name).m_buffer[0x2c];
+  cVar18 = (pbVar5->m_name).m_buffer[0x2d];
+  cVar19 = (pbVar5->m_name).m_buffer[0x2e];
+  cVar20 = (pbVar5->m_name).m_buffer[0x2f];
+  pbVar5 = &entry->m_event;
+  cVar21 = (pbVar5->m_name).m_buffer[0x30];
+  cVar22 = (pbVar5->m_name).m_buffer[0x31];
+  cVar23 = (pbVar5->m_name).m_buffer[0x32];
+  cVar24 = (pbVar5->m_name).m_buffer[0x33];
+  cVar25 = (pbVar5->m_name).m_buffer[0x34];
+  cVar26 = (pbVar5->m_name).m_buffer[0x35];
+  cVar27 = (pbVar5->m_name).m_buffer[0x36];
+  cVar28 = (pbVar5->m_name).m_buffer[0x37];
+  pbVar5 = &entry->m_event;
+  cVar29 = (pbVar5->m_name).m_buffer[0x38];
+  cVar30 = (pbVar5->m_name).m_buffer[0x39];
+  cVar31 = (pbVar5->m_name).m_buffer[0x3a];
+  cVar32 = (pbVar5->m_name).m_buffer[0x3b];
+  cVar33 = (pbVar5->m_name).m_buffer[0x3c];
+  cVar34 = (pbVar5->m_name).m_buffer[0x3d];
+  cVar35 = (pbVar5->m_name).m_buffer[0x3e];
+  cVar36 = (pbVar5->m_name).m_buffer[0x3f];
+  this_00[2].field_0x40 = (pbVar4->m_name).m_buffer[0x20];
+  this_00[2].field_0x41 = cVar6;
+  this_00[2].field_0x42 = cVar7;
+  this_00[2].field_0x43 = cVar8;
+  this_00[2].field_0x44 = cVar9;
+  this_00[2].field_0x45 = cVar10;
+  this_00[2].field_0x46 = cVar11;
+  this_00[2].field_0x47 = cVar12;
+  this_00[3].field_0x0 = cVar13;
+  this_00[3].field_0x1 = cVar14;
+  this_00[3].field_0x2 = cVar15;
+  this_00[3].field_0x3 = cVar16;
+  this_00[3].field_0x4 = cVar17;
+  this_00[3].field_0x5 = cVar18;
+  this_00[3].field_0x6 = cVar19;
+  this_00[3].field_0x7 = cVar20;
+  this_00[3].field_0x8 = cVar21;
+  this_00[3].field_0x9 = cVar22;
+  this_00[3].field_0xa = cVar23;
+  this_00[3].field_0xb = cVar24;
+  this_00[3].field_0xc = cVar25;
+  this_00[3].field_0xd = cVar26;
+  this_00[3].field_0xe = cVar27;
+  this_00[3].field_0xf = cVar28;
+  this_00[3].field_0x10 = cVar29;
+  this_00[3].field_0x11 = cVar30;
+  this_00[3].field_0x12 = cVar31;
+  this_00[3].field_0x13 = cVar32;
+  this_00[3].field_0x14 = cVar33;
+  this_00[3].field_0x15 = cVar34;
+  this_00[3].field_0x16 = cVar35;
+  this_00[3].field_0x17 = cVar36;
+  pbVar4 = &entry->m_event;
+  cVar6 = (pbVar4->m_name).m_buffer[0x41];
+  cVar7 = (pbVar4->m_name).m_buffer[0x42];
+  cVar8 = (pbVar4->m_name).m_buffer[0x43];
+  cVar9 = (pbVar4->m_name).m_buffer[0x44];
+  cVar10 = (pbVar4->m_name).m_buffer[0x45];
+  cVar11 = (pbVar4->m_name).m_buffer[0x46];
+  cVar12 = (pbVar4->m_name).m_buffer[0x47];
+  uVar1 = *(undefined8 *)((entry->m_event).m_name.m_buffer + 0x48);
+  uVar3 = *(undefined8 *)((entry->m_event).m_name.m_buffer + 0x50);
+  uVar2 = *(ulong64 *)((entry->m_event).m_name.m_buffer + 0x58);
+  this_00[3].field_0x18 = (pbVar4->m_name).m_buffer[0x40];
+  this_00[3].field_0x19 = cVar6;
+  this_00[3].field_0x1a = cVar7;
+  this_00[3].field_0x1b = cVar8;
+  this_00[3].field_0x1c = cVar9;
+  this_00[3].field_0x1d = cVar10;
+  this_00[3].field_0x1e = cVar11;
+  this_00[3].field_0x1f = cVar12;
+  *(undefined8 *)this_00[3].m_accountType = uVar1;
+  *(undefined8 *)(this_00[3].m_accountType + 8) = uVar3;
+  this_00[3].m_userID = uVar2;
+  pbVar4 = &entry->m_event;
+  cVar6 = (pbVar4->m_name).m_buffer[0x61];
+  cVar7 = (pbVar4->m_name).m_buffer[0x62];
+  cVar8 = (pbVar4->m_name).m_buffer[99];
+  this_00[3].field_0x38 = (pbVar4->m_name).m_buffer[0x60];
+  this_00[3].field_0x39 = cVar6;
+  this_00[3].field_0x3a = cVar7;
+  this_00[3].field_0x3b = cVar8;
+  this_00[3].field_0x3c = (entry->m_event).m_name.m_buffer[100];
+  *(ulong64 *)&this_00[3].field_0x40 = (entry->m_event).m_timestamp;
+  if ((bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *)(this_00 + 4) != a) {
     bdStructFixedSizeArray<bdAchievementEventKeyValue,10>::copy
-              ((bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *)(this_00 + 4),pbVar1);
+              ((bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *)(this_00 + 4),a);
   }
-  *(ulong64 *)&this_00[0xd].field_0x10 = param_1->m_timestamp;
-  *(int *)&this_00[0xd].field_0x18 = param_1->m_timesAttempted;
+  *(ulong64 *)&this_00[0xd].field_0x10 = entry->m_timestamp;
+  *(int *)&this_00[0xd].field_0x18 = entry->m_timesAttempted;
   this->m_size = this->m_size + 1;
   this->m_unprocessedSize = this->m_unprocessedSize + 1;
   return true;
@@ -299,11 +299,11 @@ bool __thiscall bdAchievementEventBuffer::popProcessed(bdAchievementEventBuffer 
 // 1436BBE80  Iterator  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementeventbuffer.cpp:83)
 
 Iterator * __thiscall
-bdAchievementEventBuffer::Iterator::Iterator(Iterator *this,Entry *param_1,uint param_2)
+bdAchievementEventBuffer::Iterator::Iterator(Iterator *this,Entry *buffer,uint offset)
 
 {
-  this->m_buffer = param_1;
-  this->m_offset = param_2;
+  this->m_buffer = buffer;
+  this->m_offset = offset;
   return this;
 }
 
@@ -358,19 +358,19 @@ bdAchievementEventBuffer::Iterator::operator++
 
 // 1436BBFA0  operator-  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementeventbuffer.cpp:110)
 
-int __thiscall bdAchievementEventBuffer::Iterator::operator-(Iterator *this,Iterator *param_1)
+int __thiscall bdAchievementEventBuffer::Iterator::operator-(Iterator *this,Iterator *rhs)
 
 {
-  return this->m_offset - param_1->m_offset;
+  return this->m_offset - rhs->m_offset;
 }
 
 
 // 1436BBEF0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementeventbuffer.cpp:115)
 
-bool __thiscall bdAchievementEventBuffer::Iterator::operator==(Iterator *this,Iterator *param_1)
+bool __thiscall bdAchievementEventBuffer::Iterator::operator==(Iterator *this,Iterator *rhs)
 
 {
-  if ((this->m_buffer == param_1->m_buffer) && (this->m_offset == param_1->m_offset)) {
+  if ((this->m_buffer == rhs->m_buffer) && (this->m_offset == rhs->m_offset)) {
     return true;
   }
   return false;
@@ -379,10 +379,10 @@ bool __thiscall bdAchievementEventBuffer::Iterator::operator==(Iterator *this,It
 
 // 1436BBF10  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementeventbuffer.cpp:120)
 
-bool __thiscall bdAchievementEventBuffer::Iterator::operator!=(Iterator *this,Iterator *param_1)
+bool __thiscall bdAchievementEventBuffer::Iterator::operator!=(Iterator *this,Iterator *rhs)
 
 {
-  if ((this->m_buffer == param_1->m_buffer) && (this->m_offset == param_1->m_offset)) {
+  if ((this->m_buffer == rhs->m_buffer) && (this->m_offset == rhs->m_offset)) {
     return false;
   }
   return true;
@@ -462,8 +462,8 @@ Entry * __thiscall bdAchievementEventBuffer::Entry::Entry(Entry *this)
 
 Entry * __thiscall
 bdAchievementEventBuffer::Entry::Entry
-          (Entry *this,bdUserAccountID *param_1,bdUserAccountID *param_2,bdPlatformID param_3,
-          bdAchievementEvent *param_4,ulong64 param_5,int param_6)
+          (Entry *this,bdUserAccountID *user,bdUserAccountID *firstPartyUser,bdPlatformID platform,
+          bdAchievementEvent *event,ulong64 timestamp,int timesAttempted)
 
 {
   bdAchievementEvent *this_00;
@@ -472,57 +472,57 @@ bdAchievementEventBuffer::Entry::Entry
   undefined8 uVar3;
   bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *this_01;
   
-  bdUserAccountID::bdUserAccountID(&this->m_user,param_1);
-  bdUserAccountID::bdUserAccountID(&this->m_firstPartyUser,param_2);
-  this->m_platform = param_3;
+  bdUserAccountID::bdUserAccountID(&this->m_user,user);
+  bdUserAccountID::bdUserAccountID(&this->m_firstPartyUser,firstPartyUser);
+  this->m_platform = platform;
   this_00 = &this->m_event;
   *(undefined1 **)&(this->m_event).field_0x8 = &bdAchievementEvent::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_event).field_0x310,
              (bdReferencable *)
-             ((param_4->m_name).m_buffer +
-             (longlong)*(int *)(*(longlong *)&param_4->field_0x8 + 4) + -0x10));
+             ((event->m_name).m_buffer +
+             (longlong)*(int *)(*(longlong *)&event->field_0x8 + 4) + -0x10));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)param_4);
+            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)event);
   *(undefined ***)this_00 = &bdAchievementEvent::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_event).field_0x8 + 4)) =
        &bdAchievementEvent::_vftable__for__bdReferencable__;
-  (this->m_event).m_id = param_4->m_id;
-  uVar1 = *(undefined8 *)((param_4->m_name).m_buffer + 8);
-  uVar2 = *(undefined8 *)((param_4->m_name).m_buffer + 0x10);
-  uVar3 = *(undefined8 *)((param_4->m_name).m_buffer + 0x18);
-  *(undefined8 *)(this->m_event).m_name.m_buffer = *(undefined8 *)(param_4->m_name).m_buffer;
+  (this->m_event).m_id = event->m_id;
+  uVar1 = *(undefined8 *)((event->m_name).m_buffer + 8);
+  uVar2 = *(undefined8 *)((event->m_name).m_buffer + 0x10);
+  uVar3 = *(undefined8 *)((event->m_name).m_buffer + 0x18);
+  *(undefined8 *)(this->m_event).m_name.m_buffer = *(undefined8 *)(event->m_name).m_buffer;
   *(undefined8 *)((this->m_event).m_name.m_buffer + 8) = uVar1;
   *(undefined8 *)((this->m_event).m_name.m_buffer + 0x10) = uVar2;
   *(undefined8 *)((this->m_event).m_name.m_buffer + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_4->m_name).m_buffer + 0x28);
-  uVar2 = *(undefined8 *)((param_4->m_name).m_buffer + 0x30);
-  uVar3 = *(undefined8 *)((param_4->m_name).m_buffer + 0x38);
+  uVar1 = *(undefined8 *)((event->m_name).m_buffer + 0x28);
+  uVar2 = *(undefined8 *)((event->m_name).m_buffer + 0x30);
+  uVar3 = *(undefined8 *)((event->m_name).m_buffer + 0x38);
   *(undefined8 *)((this->m_event).m_name.m_buffer + 0x20) =
-       *(undefined8 *)((param_4->m_name).m_buffer + 0x20);
+       *(undefined8 *)((event->m_name).m_buffer + 0x20);
   *(undefined8 *)((this->m_event).m_name.m_buffer + 0x28) = uVar1;
   *(undefined8 *)((this->m_event).m_name.m_buffer + 0x30) = uVar2;
   *(undefined8 *)((this->m_event).m_name.m_buffer + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)((param_4->m_name).m_buffer + 0x48);
-  uVar2 = *(undefined8 *)((param_4->m_name).m_buffer + 0x50);
-  uVar3 = *(undefined8 *)((param_4->m_name).m_buffer + 0x58);
+  uVar1 = *(undefined8 *)((event->m_name).m_buffer + 0x48);
+  uVar2 = *(undefined8 *)((event->m_name).m_buffer + 0x50);
+  uVar3 = *(undefined8 *)((event->m_name).m_buffer + 0x58);
   *(undefined8 *)((this->m_event).m_name.m_buffer + 0x40) =
-       *(undefined8 *)((param_4->m_name).m_buffer + 0x40);
+       *(undefined8 *)((event->m_name).m_buffer + 0x40);
   *(undefined8 *)((this->m_event).m_name.m_buffer + 0x48) = uVar1;
   *(undefined8 *)((this->m_event).m_name.m_buffer + 0x50) = uVar2;
   *(undefined8 *)((this->m_event).m_name.m_buffer + 0x58) = uVar3;
   *(undefined4 *)((this->m_event).m_name.m_buffer + 0x60) =
-       *(undefined4 *)((param_4->m_name).m_buffer + 0x60);
-  (this->m_event).m_name.m_buffer[100] = (param_4->m_name).m_buffer[100];
-  (this->m_event).m_timestamp = param_4->m_timestamp;
+       *(undefined4 *)((event->m_name).m_buffer + 0x60);
+  (this->m_event).m_name.m_buffer[100] = (event->m_name).m_buffer[100];
+  (this->m_event).m_timestamp = event->m_timestamp;
   this_01 = &(this->m_event).m_keyValues;
   _eh_vector_vbase_constructor_iterator_
             (this_01,0x40,10,bdAchievementEventKeyValue::bdAchievementEventKeyValue,
              bdAchievementEventKeyValue::_vbase_destructor_);
   (this->m_event).m_keyValues.m_size = 0;
-  bdStructFixedSizeArray<bdAchievementEventKeyValue,10>::copy(this_01,&param_4->m_keyValues);
-  this->m_timestamp = param_5;
-  this->m_timesAttempted = param_6;
+  bdStructFixedSizeArray<bdAchievementEventKeyValue,10>::copy(this_01,&event->m_keyValues);
+  this->m_timestamp = timestamp;
+  this->m_timesAttempted = timesAttempted;
   return this;
 }
 

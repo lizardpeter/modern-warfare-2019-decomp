@@ -2,7 +2,7 @@
 
 // 1438A94F0  auxiliar_open  (<external>/workspace/iw8/code_source/external/luasocket/src/auxiliar.c:16)
 
-int __cdecl auxiliar_open(lua_State *param_1)
+int __cdecl auxiliar_open(lua_State *L)
 
 {
   return 0;
@@ -11,34 +11,34 @@ int __cdecl auxiliar_open(lua_State *param_1)
 
 // 1438A93E0  auxiliar_newclass  (<external>/workspace/iw8/code_source/external/luasocket/src/auxiliar.c:25)
 
-void __cdecl auxiliar_newclass(lua_State *param_1,char *param_2,luaL_Reg *param_3)
+void __cdecl auxiliar_newclass(lua_State *L,char *classname,luaL_Reg *func)
 
 {
   luaL_Reg *plVar1;
-  char *pcVar2;
-  int iVar3;
+  char *str;
+  int idx;
   
-  luaL_newmetatable(param_1,param_2);
-  lua_pushstring(param_1,"__index");
-  lua_createtable(param_1,0,0);
-  lua_pushstring(param_1,"class");
-  lua_pushstring(param_1,param_2);
-  lua_rawset(param_1,-3);
-  pcVar2 = param_3->name;
-  while (pcVar2 != (char *)0x0) {
-    lua_pushstring(param_1,pcVar2);
-    lua_pushcclosure(param_1,param_3->func,0);
-    iVar3 = -3;
-    if (*param_3->name == '_') {
-      iVar3 = -5;
+  luaL_newmetatable(L,classname);
+  lua_pushstring(L,"__index");
+  lua_createtable(L,0,0);
+  lua_pushstring(L,"class");
+  lua_pushstring(L,classname);
+  lua_rawset(L,-3);
+  str = func->name;
+  while (str != (char *)0x0) {
+    lua_pushstring(L,str);
+    lua_pushcclosure(L,func->func,0);
+    idx = -3;
+    if (*func->name == '_') {
+      idx = -5;
     }
-    lua_rawset(param_1,iVar3);
-    plVar1 = param_3 + 1;
-    param_3 = param_3 + 1;
-    pcVar2 = plVar1->name;
+    lua_rawset(L,idx);
+    plVar1 = func + 1;
+    func = func + 1;
+    str = plVar1->name;
   }
-  lua_rawset(param_1,-3);
-  lua_settop(param_1,-2);
+  lua_rawset(L,-3);
+  lua_settop(L,-2);
   return;
 }
 
@@ -48,7 +48,7 @@ void __cdecl auxiliar_newclass(lua_State *param_1,char *param_2,luaL_Reg *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl auxiliar_tostring(lua_State *param_1)
+int __cdecl auxiliar_tostring(lua_State *L)
 
 {
   int iVar1;
@@ -57,62 +57,62 @@ int __cdecl auxiliar_tostring(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  iVar1 = lua_getmetatable(param_1,1);
+  iVar1 = lua_getmetatable(L,1);
   if (iVar1 != 0) {
-    lua_pushstring(param_1,"__index");
-    lua_gettable(param_1,-2);
-    iVar1 = lua_type(param_1,-1);
+    lua_pushstring(L,"__index");
+    lua_gettable(L,-2);
+    iVar1 = lua_type(L,-1);
     if (iVar1 == 5) {
-      lua_pushstring(param_1,"class");
-      lua_gettable(param_1,-2);
-      iVar1 = lua_isstring(param_1,-1);
+      lua_pushstring(L,"class");
+      lua_gettable(L,-2);
+      iVar1 = lua_isstring(L,-1);
       if (iVar1 != 0) {
-        lua_touserdata(param_1,1);
+        lua_touserdata(L,1);
         sprintf(local_38,"%p");
-        lua_tolstring(param_1,-1,(ulong64 *)0x0);
-        lua_pushfstring(param_1,"%s: %s");
+        lua_tolstring(L,-1,(ulong64 *)0x0);
+        lua_pushfstring(L,"%s: %s");
         return 1;
       }
     }
   }
-  lua_pushstring(param_1,"invalid object passed to \'auxiliar.c:__tostring\'");
+  lua_pushstring(L,"invalid object passed to \'auxiliar.c:__tostring\'");
                     /* WARNING: Subroutine does not return */
-  lua_error(param_1);
+  lua_error(L);
 }
 
 
 // 1438A9070  auxiliar_add2group  (<external>/workspace/iw8/code_source/external/luasocket/src/auxiliar.c:69)
 
-void __cdecl auxiliar_add2group(lua_State *param_1,char *param_2,char *param_3)
+void __cdecl auxiliar_add2group(lua_State *L,char *classname,char *groupname)
 
 {
-  lua_getfield(param_1,-10000,param_2);
-  lua_pushstring(param_1,param_3);
-  lua_pushboolean(param_1,1);
-  lua_rawset(param_1,-3);
-  lua_settop(param_1,-2);
+  lua_getfield(L,-10000,classname);
+  lua_pushstring(L,groupname);
+  lua_pushboolean(L,1);
+  lua_rawset(L,-3);
+  lua_settop(L,-2);
   return;
 }
 
 
 // 1438A90E0  auxiliar_checkboolean  (<external>/workspace/iw8/code_source/external/luasocket/src/auxiliar.c:80)
 
-int __cdecl auxiliar_checkboolean(lua_State *param_1,int param_2)
+int __cdecl auxiliar_checkboolean(lua_State *L,int objidx)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *msg;
   
-  iVar1 = lua_type(param_1,param_2);
+  iVar1 = lua_type(L,objidx);
   if (iVar1 != 1) {
-    lua_typename(param_1,1);
-    iVar1 = lua_type(param_1,param_2);
-    lua_typename(param_1,iVar1);
-    pcVar2 = lua_pushfstring(param_1,"%s expected, got %s");
+    lua_typename(L,1);
+    iVar1 = lua_type(L,objidx);
+    lua_typename(L,iVar1);
+    msg = lua_pushfstring(L,"%s expected, got %s");
                     /* WARNING: Subroutine does not return */
-    luaL_argerror(param_1,param_2,pcVar2);
+    luaL_argerror(L,objidx,msg);
   }
-  iVar1 = lua_toboolean(param_1,param_2);
+  iVar1 = lua_toboolean(L,objidx);
   return iVar1;
 }
 
@@ -122,7 +122,7 @@ int __cdecl auxiliar_checkboolean(lua_State *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void * __cdecl auxiliar_checkclass(lua_State *param_1,char *param_2,int param_3)
+void * __cdecl auxiliar_checkclass(lua_State *L,char *classname,int objidx)
 
 {
   void *pvVar1;
@@ -131,11 +131,11 @@ void * __cdecl auxiliar_checkclass(lua_State *param_1,char *param_2,int param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
-  pvVar1 = luaL_checkudata(param_1,param_3,param_2);
+  pvVar1 = luaL_checkudata(L,objidx,classname);
   if (pvVar1 == (void *)0x0) {
     sprintf(local_58,"%.35s expected");
                     /* WARNING: Subroutine does not return */
-    luaL_argerror(param_1,param_3,local_58);
+    luaL_argerror(L,objidx,local_58);
   }
   return pvVar1;
 }
@@ -146,7 +146,7 @@ void * __cdecl auxiliar_checkclass(lua_State *param_1,char *param_2,int param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void * __cdecl auxiliar_checkgroup(lua_State *param_1,char *param_2,int param_3)
+void * __cdecl auxiliar_checkgroup(lua_State *L,char *groupname,int objidx)
 
 {
   int iVar1;
@@ -156,55 +156,55 @@ void * __cdecl auxiliar_checkgroup(lua_State *param_1,char *param_2,int param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
-  iVar1 = lua_getmetatable(param_1,param_3);
+  iVar1 = lua_getmetatable(L,objidx);
   if (iVar1 != 0) {
-    lua_pushstring(param_1,param_2);
-    lua_rawget(param_1,-2);
-    iVar1 = lua_type(param_1,-1);
-    lua_settop(param_1,-3);
-    if ((iVar1 != 0) && (pvVar2 = lua_touserdata(param_1,param_3), pvVar2 != (void *)0x0)) {
+    lua_pushstring(L,groupname);
+    lua_rawget(L,-2);
+    iVar1 = lua_type(L,-1);
+    lua_settop(L,-3);
+    if ((iVar1 != 0) && (pvVar2 = lua_touserdata(L,objidx), pvVar2 != (void *)0x0)) {
       return pvVar2;
     }
   }
   sprintf(local_58,"%.35s expected");
                     /* WARNING: Subroutine does not return */
-  luaL_argerror(param_1,param_3,local_58);
+  luaL_argerror(L,objidx,local_58);
 }
 
 
 // 1438A9500  auxiliar_setclass  (<external>/workspace/iw8/code_source/external/luasocket/src/auxiliar.c:117)
 
-void __cdecl auxiliar_setclass(lua_State *param_1,char *param_2,int param_3)
+void __cdecl auxiliar_setclass(lua_State *L,char *classname,int objidx)
 
 {
-  int iVar1;
+  int idx;
   
-  lua_getfield(param_1,-10000,param_2);
-  iVar1 = param_3 + -1;
-  if (-1 < param_3) {
-    iVar1 = param_3;
+  lua_getfield(L,-10000,classname);
+  idx = objidx + -1;
+  if (-1 < objidx) {
+    idx = objidx;
   }
-  lua_setmetatable(param_1,iVar1);
+  lua_setmetatable(L,idx);
   return;
 }
 
 
 // 1438A9330  auxiliar_getgroupudata  (<external>/workspace/iw8/code_source/external/luasocket/src/auxiliar.c:127)
 
-void * __cdecl auxiliar_getgroupudata(lua_State *param_1,char *param_2,int param_3)
+void * __cdecl auxiliar_getgroupudata(lua_State *L,char *groupname,int objidx)
 
 {
   int iVar1;
   void *pvVar2;
   
-  iVar1 = lua_getmetatable(param_1,param_3);
+  iVar1 = lua_getmetatable(L,objidx);
   if (iVar1 != 0) {
-    lua_pushstring(param_1,param_2);
-    lua_rawget(param_1,-2);
-    iVar1 = lua_type(param_1,-1);
-    lua_settop(param_1,-3);
+    lua_pushstring(L,groupname);
+    lua_rawget(L,-2);
+    iVar1 = lua_type(L,-1);
+    lua_settop(L,-3);
     if (iVar1 != 0) {
-      pvVar2 = lua_touserdata(param_1,param_3);
+      pvVar2 = lua_touserdata(L,objidx);
       return pvVar2;
     }
   }
@@ -214,28 +214,28 @@ void * __cdecl auxiliar_getgroupudata(lua_State *param_1,char *param_2,int param
 
 // 1438A9320  auxiliar_getclassudata  (<external>/workspace/iw8/code_source/external/luasocket/src/auxiliar.c:145)
 
-void * __cdecl auxiliar_getclassudata(lua_State *param_1,char *param_2,int param_3)
+void * __cdecl auxiliar_getclassudata(lua_State *L,char *classname,int objidx)
 
 {
   void *pvVar1;
   
-  pvVar1 = luaL_checkudata(param_1,param_3,param_2);
+  pvVar1 = luaL_checkudata(L,objidx,classname);
   return pvVar1;
 }
 
 
 // 1438A9690  auxiliar_typeerror  (<external>/workspace/iw8/code_source/external/luasocket/src/auxiliar.c:153)
 
-int __cdecl auxiliar_typeerror(lua_State *param_1,int param_2,char *param_3)
+int __cdecl auxiliar_typeerror(lua_State *L,int narg,char *tname)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int t;
+  char *msg;
   
-  iVar1 = lua_type(param_1,param_2);
-  lua_typename(param_1,iVar1);
-  pcVar2 = lua_pushfstring(param_1,"%s expected, got %s");
+  t = lua_type(L,narg);
+  lua_typename(L,t);
+  msg = lua_pushfstring(L,"%s expected, got %s");
                     /* WARNING: Subroutine does not return */
-  luaL_argerror(param_1,param_2,pcVar2);
+  luaL_argerror(L,narg,msg);
 }
 

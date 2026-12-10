@@ -4,8 +4,8 @@
 
 bdObjectStoreGetUserSummaryObjectsRequest * __thiscall
 bdObjectStoreGetUserSummaryObjectsRequest::bdObjectStoreGetUserSummaryObjectsRequest
-          (bdObjectStoreGetUserSummaryObjectsRequest *this,char *param_1,
-          bdObjectStoreObjectID *param_2,uint param_3)
+          (bdObjectStoreGetUserSummaryObjectsRequest *this,char *context,
+          bdObjectStoreObjectID *objectIDs,uint objectIDsSize)
 
 {
   int in_stack_00000028;
@@ -26,7 +26,7 @@ bdObjectStoreGetUserSummaryObjectsRequest::bdObjectStoreGetUserSummaryObjectsReq
        &_vftable__for__bdReferencable__;
   bdObjectStoreGetUserSummaryObjectRequest::bdObjectStoreGetUserSummaryObjectRequest
             (&this->m_request);
-  init(this,param_1,param_2,param_3);
+  init(this,context,objectIDs,objectIDsSize);
   return this;
 }
 
@@ -35,8 +35,8 @@ bdObjectStoreGetUserSummaryObjectsRequest::bdObjectStoreGetUserSummaryObjectsReq
 
 bdObjectStoreGetUserSummaryObjectsRequest * __thiscall
 bdObjectStoreGetUserSummaryObjectsRequest::bdObjectStoreGetUserSummaryObjectsRequest
-          (bdObjectStoreGetUserSummaryObjectsRequest *this,char *param_1,char *param_2,
-          bdObjectStoreObjectID *param_3,uint param_4)
+          (bdObjectStoreGetUserSummaryObjectsRequest *this,char *client,char *context,
+          bdObjectStoreObjectID *objectIDs,uint objectIDsSize)
 
 {
   int in_stack_00000030;
@@ -57,7 +57,7 @@ bdObjectStoreGetUserSummaryObjectsRequest::bdObjectStoreGetUserSummaryObjectsReq
        &_vftable__for__bdReferencable__;
   bdObjectStoreGetUserSummaryObjectRequest::bdObjectStoreGetUserSummaryObjectRequest
             (&this->m_request);
-  init(this,param_2,param_3,param_4);
+  init(this,context,objectIDs,objectIDsSize);
   return this;
 }
 
@@ -66,8 +66,8 @@ bdObjectStoreGetUserSummaryObjectsRequest::bdObjectStoreGetUserSummaryObjectsReq
 
 void __thiscall
 bdObjectStoreGetUserSummaryObjectsRequest::init
-          (bdObjectStoreGetUserSummaryObjectsRequest *this,char *param_1,
-          bdObjectStoreObjectID *param_2,uint param_3)
+          (bdObjectStoreGetUserSummaryObjectsRequest *this,char *context,
+          bdObjectStoreObjectID *objectIDs,uint objectIDsSize)
 
 {
   bdObjectStoreObjectIDOwnerType bVar1;
@@ -75,16 +75,16 @@ bdObjectStoreGetUserSummaryObjectsRequest::init
   uint uVar2;
   bdObjectStoreObjectID *this_00;
   
-  bdObjectStoreGetUserSummaryObjectRequest::init(&this->m_request,param_1);
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  bdHandleAssert(param_3 - 1 < 0x32,
+  bdObjectStoreGetUserSummaryObjectRequest::init(&this->m_request,context);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bdHandleAssert(objectIDsSize - 1 < 0x32,
                  "objectIDsSize > 0 && objectIDsSize <= BD_OBJECTSTORE_MAX_OBJECT_IDS_PER_REQUEST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetusersummaryobjectsrequest.cpp"
                  ,"bdObjectStoreGetUserSummaryObjectsRequest::init",0x25,
                  "Size of objectIDs should be > 0 and <= %d");
   uVar2 = 0;
-  this_00 = param_2;
-  if (param_3 != 0) {
+  this_00 = objectIDs;
+  if (objectIDsSize != 0) {
     do {
       bVar1 = bdObjectStoreObjectID::getOwnerType(this_00);
       bdHandleAssert((int)CONCAT71(extraout_var,bVar1) == 2,
@@ -96,10 +96,10 @@ bdObjectStoreGetUserSummaryObjectsRequest::init
                     );
       uVar2 = uVar2 + 1;
       this_00 = this_00 + 1;
-    } while (uVar2 < param_3);
+    } while (uVar2 < objectIDsSize);
   }
-  this->m_objectIDsSize = param_3;
-  this->m_objectIDs = param_2;
+  this->m_objectIDsSize = objectIDsSize;
+  this->m_objectIDs = objectIDs;
   return;
 }
 
@@ -122,12 +122,12 @@ bdObjectStoreGetUserSummaryObjectsRequest::reset(bdObjectStoreGetUserSummaryObje
 
 void __thiscall
 bdObjectStoreGetUserSummaryObjectsRequest::setEnvironment
-          (bdObjectStoreGetUserSummaryObjectsRequest *this,bdEnvironment param_1)
+          (bdObjectStoreGetUserSummaryObjectsRequest *this,bdEnvironment environment)
 
 {
   undefined3 in_register_00000011;
   
-  *(uint *)&this->field_0x8 = CONCAT31(in_register_00000011,param_1);
+  *(uint *)&this->field_0x8 = CONCAT31(in_register_00000011,environment);
   return;
 }
 
@@ -158,12 +158,12 @@ bdObjectStoreGetUserSummaryObjectsRequest::getObjectIDsSize
 
 void __thiscall
 bdObjectStoreGetUserSummaryObjectsRequest::setObjectIDForRequest
-          (bdObjectStoreGetUserSummaryObjectsRequest *this,uint param_1)
+          (bdObjectStoreGetUserSummaryObjectsRequest *this,uint objectIDIndex)
 
 {
-  if (param_1 < this->m_objectIDsSize) {
+  if (objectIDIndex < this->m_objectIDsSize) {
     bdObjectStoreGetUserSummaryObjectRequest::setObjectID
-              (&this->m_request,this->m_objectIDs + param_1);
+              (&this->m_request,this->m_objectIDs + objectIDIndex);
     return;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreGetUserSummaryObjectsRequest",
@@ -178,7 +178,7 @@ bdObjectStoreGetUserSummaryObjectsRequest::setObjectIDForRequest
 
 bool __thiscall
 bdObjectStoreGetUserSummaryObjectsRequest::deserialize
-          (bdObjectStoreGetUserSummaryObjectsRequest *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreGetUserSummaryObjectsRequest *this,bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -198,12 +198,12 @@ bdObjectStoreGetUserSummaryObjectsRequest::deserialize
 
 bool __thiscall
 bdObjectStoreGetUserSummaryObjectsRequest::serializeWithLobbyService
-          (bdObjectStoreGetUserSummaryObjectsRequest *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdObjectStoreGetUserSummaryObjectsRequest *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *client;
   undefined1 auStackY_14f8 [32];
   undefined1 local_14b8 [4216];
   bdReferencable local_440;
@@ -213,14 +213,14 @@ bdObjectStoreGetUserSummaryObjectsRequest::serializeWithLobbyService
   
   uStack_20 = 0x1436e222e;
   local_28 = __security_cookie ^ (ulonglong)auStackY_14f8;
-  pcVar2 = bdObjectStoreRequestBase::getClientIDFromAuthInfo
-                     ((bdObjectStoreRequestBase *)&this[-1].m_request.field_0xa0,param_2);
+  client = bdObjectStoreRequestBase::getClientIDFromAuthInfo
+                     ((bdObjectStoreRequestBase *)&this[-1].m_request.field_0xa0,lobbyService);
   bdObjectStoreRequestBase::buildVectorizedUserSummaryObjectMetadataURL
-            ((bdObjectStoreRequestBase *)&this[-1].m_request.field_0xa0,local_428,0x400,pcVar2,
+            ((bdObjectStoreRequestBase *)&this[-1].m_request.field_0xa0,local_428,0x400,client,
              &this[-1].m_request.field_0xac,"contentURL");
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,"GET",0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,"GET",0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,local_428,0x400);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,local_428,0x400);
     if (!bVar1) goto LAB_1436e22d5;
     bVar1 = true;
   }
@@ -236,7 +236,7 @@ LAB_1436e22d5:
                        *(bdObjectStoreObjectID **)&this->field_0x10,*(uint *)&this->field_0x18);
     if (bVar1) {
       bVar1 = bdStructBufferSerializer::writeObject
-                        (param_1,4,(bdStructBufferSerializable *)local_14b8);
+                        (serializer,4,(bdStructBufferSerializable *)local_14b8);
       if (bVar1) {
         bVar1 = true;
         goto LAB_1436e2321;

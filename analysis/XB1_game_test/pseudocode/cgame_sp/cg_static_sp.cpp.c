@@ -9,10 +9,10 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgStaticSP * __thiscall CgStaticSP::CgStaticSP(CgStaticSP *this,LocalClientNum_t param_1)
+CgStaticSP * __thiscall CgStaticSP::CgStaticSP(CgStaticSP *this,LocalClientNum_t localClientNum)
 
 {
-  *(LocalClientNum_t *)&this->_padding_ = param_1;
+  *(LocalClientNum_t *)&this->_padding_ = localClientNum;
   this->_padding_ = (longlong)&_vftable_;
   memset(&this->m_animData,0,0x4c60);
   (this->m_animData).anim_user = 0;
@@ -94,7 +94,7 @@ BgAnimStatic * __thiscall CgStaticSP::GetAnimStatics(CgStaticSP *this)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-clientInfo_t * __thiscall CgStaticSP::GetClientInfo(CgStaticSP *this,int param_1)
+clientInfo_t * __thiscall CgStaticSP::GetClientInfo(CgStaticSP *this,int clientIndex)
 
 {
   return (clientInfo_t *)0x0;
@@ -111,7 +111,7 @@ clientInfo_t * __thiscall CgStaticSP::GetClientInfo(CgStaticSP *this,int param_1
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-clientInfo_t * __thiscall CgStaticSP::GetClientInfo(CgStaticSP *this,int param_1)
+clientInfo_t * __thiscall CgStaticSP::GetClientInfo(CgStaticSP *this,int clientIndex)
 
 {
   return (clientInfo_t *)0x0;
@@ -148,7 +148,7 @@ clientInfo_t * __thiscall CgStaticSP::GetClientInfo(CgStaticSP *this,int param_1
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __thiscall CgStaticSP::HasCharacterInfo(CgStaticSP *this,int param_1)
+bool __thiscall CgStaticSP::HasCharacterInfo(CgStaticSP *this,int entNum)
 
 {
   undefined1 uVar1;
@@ -162,7 +162,7 @@ bool __thiscall CgStaticSP::HasCharacterInfo(CgStaticSP *this,int param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000141f652e4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)(*(longlong *)pcVar2 + 0x48))(pcVar2,param_1);
+  uVar1 = (**(code **)(*(longlong *)pcVar2 + 0x48))(pcVar2,entNum);
   return (bool)uVar1;
 }
 
@@ -200,7 +200,7 @@ bool __thiscall CgStaticSP::HasCharacterInfo(CgStaticSP *this,int param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *this,int param_1)
+characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *this,int entNum)
 
 {
   bool bVar1;
@@ -209,7 +209,7 @@ characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *
   characterInfo_t *pcVar3;
   characterAnimState_t *pcVar4;
   
-  bVar1 = HasCharacterInfo(this,param_1);
+  bVar1 = HasCharacterInfo(this,entNum);
   this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   if (bVar1) {
     if (this_00 == (CgGlobalsSP *)0x0) {
@@ -219,11 +219,11 @@ characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *
     }
     cVar2 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
     if (cVar2 == '\0') {
-      pcVar3 = CgGlobalsSP::GetCharacterInfo(this_00,param_1);
+      pcVar3 = CgGlobalsSP::GetCharacterInfo(this_00,entNum);
     }
     else {
       if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-          (uint)param_1) {
+          (uint)entNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0xc,ASSERT_TYPE_ASSERT,
@@ -233,7 +233,7 @@ characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *
                           );
       }
       pcVar3 = (characterInfo_t *)
-               ((longlong)param_1 * 0x39c8 +
+               ((longlong)entNum * 0x39c8 +
                *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc))
       ;
     }
@@ -255,7 +255,7 @@ characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_static_sp.cpp",0x4a,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    pcVar4 = (characterAnimState_t *)(**(code **)(*(longlong *)this_00 + 0x78))(this_00,param_1);
+    pcVar4 = (characterAnimState_t *)(**(code **)(*(longlong *)this_00 + 0x78))(this_00,entNum);
   }
   return pcVar4;
 }
@@ -284,8 +284,8 @@ characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *
 
 int __thiscall
 CgStaticSP::BuildReferenceCharacterModels
-          (CgStaticSP *this,int param_1,int param_2,DObjModel (*param_3) [32],
-          CharacterModelType (*param_4) [128])
+          (CgStaticSP *this,int entNum,int attachIgnoreCollision,DObjModel (*outDobjModels) [32],
+          CharacterModelType (*outModelTypes) [128])
 
 {
   return 0;
@@ -325,7 +325,7 @@ CgStaticSP::BuildReferenceCharacterModels
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *this,int param_1)
+characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *this,int entNum)
 
 {
   bool bVar1;
@@ -334,7 +334,7 @@ characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *
   characterInfo_t *pcVar3;
   characterAnimState_t *pcVar4;
   
-  bVar1 = HasCharacterInfo(this,param_1);
+  bVar1 = HasCharacterInfo(this,entNum);
   this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals((LocalClientNum_t)this->_padding_);
   if (bVar1) {
     if (this_00 == (CgGlobalsSP *)0x0) {
@@ -344,11 +344,11 @@ characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *
     }
     cVar2 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
     if (cVar2 == '\0') {
-      pcVar3 = CgGlobalsSP::GetCharacterInfo(this_00,param_1);
+      pcVar3 = CgGlobalsSP::GetCharacterInfo(this_00,entNum);
     }
     else {
       if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-          (uint)param_1) {
+          (uint)entNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0x13,ASSERT_TYPE_ASSERT,
@@ -358,7 +358,7 @@ characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *
                           );
       }
       pcVar3 = (characterInfo_t *)
-               ((longlong)param_1 * 0x39c8 +
+               ((longlong)entNum * 0x39c8 +
                *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc))
       ;
     }
@@ -380,7 +380,7 @@ characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_static_sp.cpp",0x5d,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    pcVar4 = (characterAnimState_t *)(**(code **)(*(longlong *)this_00 + 0x70))(this_00,param_1);
+    pcVar4 = (characterAnimState_t *)(**(code **)(*(longlong *)this_00 + 0x70))(this_00,entNum);
   }
   return pcVar4;
 }
@@ -409,8 +409,8 @@ characterAnimState_t * __thiscall CgStaticSP::GetCharacterAnimState(CgStaticSP *
 
 int __thiscall
 CgStaticSP::BuildReferenceCorpseModels
-          (CgStaticSP *this,int param_1,int param_2,DObjModel (*param_3) [32],
-          CharacterModelType (*param_4) [128])
+          (CgStaticSP *this,int entNum,int attachIgnoreCollision,DObjModel (*outDobjModels) [32],
+          CharacterModelType (*outModelTypes) [128])
 
 {
   return 0;
@@ -437,12 +437,12 @@ CgStaticSP::BuildReferenceCorpseModels
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-XModel * __thiscall CgStaticSP::GetXModel(CgStaticSP *this,char *param_1)
+XModel * __thiscall CgStaticSP::GetXModel(CgStaticSP *this,char *name)
 
 {
   XModel *pXVar1;
   
-  pXVar1 = R_RegisterModel(param_1);
+  pXVar1 = R_RegisterModel(name);
   return pXVar1;
 }
 
@@ -472,31 +472,32 @@ XModel * __thiscall CgStaticSP::GetXModel(CgStaticSP *this,char *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 XModel * __thiscall
-CgStaticSP::GetAttachXModel(CgStaticSP *this,characterInfo_t *param_1,int param_2,bool param_3)
+CgStaticSP::GetAttachXModel
+          (CgStaticSP *this,characterInfo_t *ci,int attachModelIndex,bool isReferenceModel)
 
 {
   XModel *pXVar1;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_static_sp.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (8 < (uint)param_2) {
+  if (8 < (uint)attachModelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_static_sp.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( attachModelIndex ) < (unsigned)( 9 )",
                        "attachModelIndex doesn\'t index MAX_CLIENT_ATTACH_MODELS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3) {
+  if (isReferenceModel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_static_sp.cpp",0x6d,
                        ASSERT_TYPE_ASSERT,"( !isReferenceModel )",
                        "SP does not have model customization. isReferenceModel flag cannot be set to true."
                       );
   }
-  pXVar1 = R_RegisterModel(param_1->attachModelNames[param_2]);
+  pXVar1 = R_RegisterModel(ci->attachModelNames[attachModelIndex]);
   return pXVar1;
 }
 
@@ -533,21 +534,21 @@ CgStaticSP::GetAttachXModel(CgStaticSP *this,characterInfo_t *param_1,int param_
 
 DObj * __thiscall
 CgStaticSP::CreateDObj
-          (CgStaticSP *this,DObjModel *param_1,ushort param_2,XAnimTree *param_3,int param_4,
-          int param_5,bool param_6)
+          (CgStaticSP *this,DObjModel *dobjModels,ushort numModels,XAnimTree *tree,int handle,
+          int otherClientNum,bool requiresIKPreCache)
 
 {
   vec3_t *pvVar1;
   uint uVar2;
   bool bVar3;
-  DObj *pDVar4;
-  centity_t *pcVar5;
-  CgEntitySystem *pCVar6;
-  float fVar7;
+  DObj *obj;
+  centity_t *pcVar4;
+  CgEntitySystem *pCVar5;
+  float fVar6;
+  LocalClientNum_t LVar7;
   LocalClientNum_t LVar8;
-  LocalClientNum_t LVar9;
-  longlong lVar10;
-  LocalClientNum_t *pLVar11;
+  longlong lVar9;
+  LocalClientNum_t *pLVar10;
   undefined1 auStackY_a8 [32];
   LocalClientNum_t local_68 [2];
   LocalClientNum_t local_60;
@@ -556,35 +557,35 @@ CgStaticSP::CreateDObj
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pDVar4 = Com_ClientDObjCreate
-                     (param_1,param_2,param_3,param_4,(LocalClientNum_t)this->_padding_,param_6,
-                      param_4);
-  pcVar5 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_4);
-  bVar3 = CG_Entity_ShouldCreatePhysicsOnInit((LocalClientNum_t)this->_padding_,param_4);
+  obj = Com_ClientDObjCreate
+                  (dobjModels,numModels,tree,handle,(LocalClientNum_t)this->_padding_,
+                   requiresIKPreCache,handle);
+  pcVar4 = CG_GetEntity((LocalClientNum_t)this->_padding_,handle);
+  bVar3 = CG_Entity_ShouldCreatePhysicsOnInit((LocalClientNum_t)this->_padding_,handle);
   if (bVar3) {
-    CG_Entity_CreatePhysics((LocalClientNum_t)this->_padding_,param_4,true);
+    CG_Entity_CreatePhysics((LocalClientNum_t)this->_padding_,handle,true);
   }
   bVar3 = CG_Entity_ShouldCreateClothOnInit
-                    ((LocalClientNum_t)this->_padding_,(int)(pcVar5->nextState).number);
+                    ((LocalClientNum_t)this->_padding_,(int)(pcVar4->nextState).number);
   if (bVar3) {
-    CG_Entity_CreateCloth((LocalClientNum_t)this->_padding_,(int)(pcVar5->nextState).number);
+    CG_Entity_CreateCloth((LocalClientNum_t)this->_padding_,(int)(pcVar4->nextState).number);
   }
   local_60 = 0x48000000;
   local_5c = 0x48000000;
   local_58 = 0x48000000;
-  pCVar6 = CgEntitySystem::GetEntitySystem((LocalClientNum_t)this->_padding_);
+  pCVar5 = CgEntitySystem::GetEntitySystem((LocalClientNum_t)this->_padding_);
   uVar2 = s_entity_aab_Z;
-  lVar10 = (longlong)param_5;
-  if ((uint)param_5 < 0x800) {
+  lVar9 = (longlong)otherClientNum;
+  if ((uint)otherClientNum < 0x800) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if ((int)ComCharacterLimits::ms_gameData.m_clientCount < param_5) {
-      *(LocalClientNum_t *)(pCVar6->m_entityOrigin + lVar10) = local_60;
-      *(LocalClientNum_t *)((longlong)pCVar6->m_entityOrigin + lVar10 * 0xc + 4) = local_5c;
-      *(LocalClientNum_t *)((longlong)pCVar6->m_entityOrigin + lVar10 * 0xc + 8) = local_58;
+    if ((int)ComCharacterLimits::ms_gameData.m_clientCount < otherClientNum) {
+      *(LocalClientNum_t *)(pCVar5->m_entityOrigin + lVar9) = local_60;
+      *(LocalClientNum_t *)((longlong)pCVar5->m_entityOrigin + lVar9 * 0xc + 4) = local_5c;
+      *(LocalClientNum_t *)((longlong)pCVar5->m_entityOrigin + lVar9 * 0xc + 8) = local_58;
     }
     else {
       local_68[0] = local_60;
@@ -597,21 +598,21 @@ CgStaticSP::CreateDObj
                            "( !IS_NAN( ( from )[0] ) && !IS_NAN( ( from )[1] ) && !IS_NAN( ( from )[2] ) )"
                            ,"%s");
       }
-      pvVar1 = pCVar6->m_entityOrigin + lVar10;
-      LVar8 = (LocalClientNum_t)pvVar1;
-      LVar9 = ~s_entity_aab_X ^ LVar8 ^ local_60;
-      fVar7 = (float)(LVar8 ^ local_5c ^ LVar9 ^ s_entity_aab_Y);
-      *(LocalClientNum_t *)pvVar1 = LVar9;
-      pvVar1->v[1] = fVar7;
-      pvVar1->v[2] = (float)(LVar8 ^ local_58 ^ (uint)fVar7 ^ uVar2);
-      pLVar11 = local_68;
-      for (lVar10 = 8; lVar10 != 0; lVar10 = lVar10 + -1) {
-        *(undefined1 *)pLVar11 = LOCAL_CLIENT_0;
-        pLVar11 = (LocalClientNum_t *)((longlong)pLVar11 + 1);
+      pvVar1 = pCVar5->m_entityOrigin + lVar9;
+      LVar7 = (LocalClientNum_t)pvVar1;
+      LVar8 = ~s_entity_aab_X ^ LVar7 ^ local_60;
+      fVar6 = (float)(LVar7 ^ local_5c ^ LVar8 ^ s_entity_aab_Y);
+      *(LocalClientNum_t *)pvVar1 = LVar8;
+      pvVar1->v[1] = fVar6;
+      pvVar1->v[2] = (float)(LVar7 ^ local_58 ^ (uint)fVar6 ^ uVar2);
+      pLVar10 = local_68;
+      for (lVar9 = 8; lVar9 != 0; lVar9 = lVar9 + -1) {
+        *(undefined1 *)pLVar10 = LOCAL_CLIENT_0;
+        pLVar10 = (LocalClientNum_t *)((longlong)pLVar10 + 1);
       }
     }
-    DObjSetCamoMaterialOverride(pDVar4,param_1,(uint)param_2);
-    return pDVar4;
+    DObjSetCamoMaterialOverride(obj,dobjModels,(uint)numModels);
+    return obj;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x1cd,
@@ -629,11 +630,11 @@ CgStaticSP::CreateDObj
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgStaticSP::SafeDObjFree(CgStaticSP *this,int param_1)
+void __thiscall CgStaticSP::SafeDObjFree(CgStaticSP *this,int handle)
 
 {
-  CG_Entity_DestroyCloth((LocalClientNum_t)this->_padding_,param_1);
-  Com_SafeClientDObjFree(param_1,(LocalClientNum_t)this->_padding_);
+  CG_Entity_DestroyCloth((LocalClientNum_t)this->_padding_,handle);
+  Com_SafeClientDObjFree(handle,(LocalClientNum_t)this->_padding_);
   return;
 }
 
@@ -679,9 +680,10 @@ bool __thiscall CgStaticSP::WeaponModelLoadStatusMaybeDirtyThisFrame(CgStaticSP 
 
 ushort __thiscall
 CgStaticSP::AttachWeapon
-          (CgStaticSP *this,DObjModel *param_1,ushort param_2,characterInfo_t *param_3,bool param_4,
-          uint *param_5,uint *param_6,int *param_7,int *param_8,int *param_9,
-          CharacterModelType (*param_10) [128])
+          (CgStaticSP *this,DObjModel *dobjModels,ushort numModels,characterInfo_t *ci,
+          bool useReferenceModels,uint *inOutFirstWeaponModelIdx,uint *inOutFirstWeaponBoneIdx,
+          int *heldWeaponModelIdx1,int *heldWeaponModelIdx2,int *stowedWeaponModelIdx,
+          CharacterModelType (*outModelTypes) [128])
 
 {
                     /* WARNING: Subroutine does not return */
@@ -718,8 +720,8 @@ CgStaticSP::AttachWeapon
 
 ushort __thiscall
 CgStaticSP::BodyModel
-          (CgStaticSP *this,DObjModel *param_1,ushort param_2,entityState_t *param_3,
-          characterInfo_t *param_4,bool param_5)
+          (CgStaticSP *this,DObjModel *dobjModels,ushort numModels,entityState_t *es,
+          characterInfo_t *ci,bool isReferenceModel)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -739,20 +741,20 @@ CgStaticSP::BodyModel
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __thiscall CgStaticSP::GetAngles(CgStaticSP *this,int param_1,vec3_t *param_2)
+void __thiscall CgStaticSP::GetAngles(CgStaticSP *this,int entIndex,vec3_t *outAngles)
 
 {
   centity_t *pcVar1;
   
-  pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
+  pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,entIndex);
   if (pcVar1 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_static_sp.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  param_2->v[0] = (pcVar1->pose).angles.v[0];
-  param_2->v[1] = (pcVar1->pose).angles.v[1];
-  param_2->v[2] = (pcVar1->pose).angles.v[2];
+  outAngles->v[0] = (pcVar1->pose).angles.v[0];
+  outAngles->v[1] = (pcVar1->pose).angles.v[1];
+  outAngles->v[2] = (pcVar1->pose).angles.v[2];
   return;
 }
 
@@ -768,15 +770,15 @@ void __thiscall CgStaticSP::GetAngles(CgStaticSP *this,int param_1,vec3_t *param
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-bool __thiscall CgStaticSP::GetCharacterAngles(CgStaticSP *this,int param_1,vec3_t *param_2)
+bool __thiscall CgStaticSP::GetCharacterAngles(CgStaticSP *this,int entityIndex,vec3_t *outAngles)
 
 {
   centity_t *pcVar1;
   
-  pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
-  param_2->v[0] = (pcVar1->pose).angles.v[0];
-  param_2->v[1] = (pcVar1->pose).angles.v[1];
-  param_2->v[2] = (pcVar1->pose).angles.v[2];
+  pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,entityIndex);
+  outAngles->v[0] = (pcVar1->pose).angles.v[0];
+  outAngles->v[1] = (pcVar1->pose).angles.v[1];
+  outAngles->v[2] = (pcVar1->pose).angles.v[2];
   return true;
 }
 

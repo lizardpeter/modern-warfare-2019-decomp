@@ -7,12 +7,13 @@
 
 bool __cdecl
 bdDTLSUtils::deriveSecret
-          (uchar (*param_1) [32],char *param_2,uchar *param_3,uint param_4,uchar (*param_5) [32])
+          (uchar (*inSecret) [32],char *inLabel,uchar *inMessages,uint inMessagesSize,
+          uchar (*outBuffer) [32])
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint writeSize;
   undefined1 auStackY_228 [32];
   uint local_1e8;
   uint local_1e4 [3];
@@ -26,24 +27,24 @@ bdDTLSUtils::deriveSecret
   local_48 = __security_cookie ^ (ulonglong)auStackY_228;
   bdHashSHA256::bdHashSHA256(&local_1d8);
   local_1e4[0] = 0x20;
-  bdHandleAssert(param_3 != (uchar *)0x0,"(inMessages != BD_NULL)",
+  bdHandleAssert(inMessages != (uchar *)0x0,"(inMessages != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsutils.cpp"
                  ,"bdDTLSUtils::deriveSecret",0x25,"Cannot pass NULL inMessages");
-  bVar1 = bdHashSHA256::hash(&local_1d8,param_3,param_4,local_1c0,local_1e4);
+  bVar1 = bdHashSHA256::hash(&local_1d8,inMessages,inMessagesSize,local_1c0,local_1e4);
   if ((bVar1) && (local_1e4[0] == 0x20)) {
-    pvVar2 = memchr(param_2,0,0xf6);
-    uVar3 = 0xf6;
+    pvVar2 = memchr(inLabel,0,0xf6);
+    writeSize = 0xf6;
     if (pvVar2 != (void *)0x0) {
-      uVar3 = (int)pvVar2 - (int)param_2;
+      writeSize = (int)pvVar2 - (int)inLabel;
     }
-    bdHandleAssert(uVar3 < 0xf6,"inLabelSize < BD_DTLS_LABEL_TAIL_MAX_LENGTH",
+    bdHandleAssert(writeSize < 0xf6,"inLabelSize < BD_DTLS_LABEL_TAIL_MAX_LENGTH",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsutils.cpp"
                    ,"bdDTLSUtils::hkdfExpandLabel",0x37,"hkdfExpandLabel inLabel too long");
     bdHandleAssert(true,"(hashLength == BD_SHA256_HASH_SIZE || hashLength == 0)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsutils.cpp"
                    ,"bdDTLSUtils::hkdfExpandLabel",0x38,
                    "hkdfExpandLabel hashLength not 0 or 32 bytes");
-    if (uVar3 < 0xf6) {
+    if (writeSize < 0xf6) {
       local_1e8 = 2;
       bdHandleAssert(true,"ok || (buffer == BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
@@ -52,12 +53,12 @@ bdDTLSUtils::deriveSecret
       local_198[0] = 0x20;
       bVar1 = bdBytePacker::appendBuffer(local_198,0x141,local_1e8,&local_1e8,"jzQ64jiNz",9);
       if (bVar1) {
-        bVar1 = bdBytePacker::appendBuffer(local_198,0x141,local_1e8,&local_1e8,param_2,uVar3);
+        bVar1 = bdBytePacker::appendBuffer(local_198,0x141,local_1e8,&local_1e8,inLabel,writeSize);
         if (bVar1) {
           bVar1 = bdBytePacker::appendBuffer(local_198,0x141,local_1e8,&local_1e8,local_1c0,0x20);
           if (bVar1) {
             bVar1 = bdCryptoUtils::hkdfExpand
-                              (param_1,0x20,local_198,local_1e8,param_5,0x20,BD_HASH_SHA256);
+                              (inSecret,0x20,local_198,local_1e8,outBuffer,0x20,BD_HASH_SHA256);
             if (bVar1) {
               bVar1 = true;
               goto LAB_143764848;
@@ -81,46 +82,48 @@ LAB_143764848:
 
 bool __cdecl
 bdDTLSUtils::hkdfExpandLabel
-          (uchar (*param_1) [32],char *param_2,uchar *param_3,ushort param_4,uchar *param_5,
-          uint param_6)
+          (uchar (*inSecret) [32],char *inLabel,uchar *inHashValue,ushort hashLength,
+          uchar *outBuffer,uint outBufferSize)
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint writeSize;
   undefined1 auStackY_1e8 [32];
   uint local_1a8 [4];
   ushort local_198 [168];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  pvVar2 = memchr(param_2,0,0xf6);
-  uVar3 = 0xf6;
+  pvVar2 = memchr(inLabel,0,0xf6);
+  writeSize = 0xf6;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)param_2;
+    writeSize = (int)pvVar2 - (int)inLabel;
   }
-  bdHandleAssert(uVar3 < 0xf6,"inLabelSize < BD_DTLS_LABEL_TAIL_MAX_LENGTH",
+  bdHandleAssert(writeSize < 0xf6,"inLabelSize < BD_DTLS_LABEL_TAIL_MAX_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsutils.cpp"
                  ,"bdDTLSUtils::hkdfExpandLabel",0x37,"hkdfExpandLabel inLabel too long");
-  bdHandleAssert((param_4 & 0xffdf) == 0,"(hashLength == BD_SHA256_HASH_SIZE || hashLength == 0)",
+  bdHandleAssert((hashLength & 0xffdf) == 0,"(hashLength == BD_SHA256_HASH_SIZE || hashLength == 0)"
+                 ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsutils.cpp"
                  ,"bdDTLSUtils::hkdfExpandLabel",0x38,"hkdfExpandLabel hashLength not 0 or 32 bytes"
                 );
-  if (uVar3 < 0xf6) {
+  if (writeSize < 0xf6) {
     local_1a8[0] = 2;
     bdHandleAssert(true,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    local_198[0] = param_4;
+    local_198[0] = hashLength;
     bVar1 = bdBytePacker::appendBuffer(local_198,0x141,local_1a8[0],local_1a8,"jzQ64jiNz",9);
     if ((((bVar1) &&
-         (bVar1 = bdBytePacker::appendBuffer(local_198,0x141,local_1a8[0],local_1a8,param_2,uVar3),
-         bVar1)) &&
+         (bVar1 = bdBytePacker::appendBuffer
+                            (local_198,0x141,local_1a8[0],local_1a8,inLabel,writeSize), bVar1)) &&
         (bVar1 = bdBytePacker::appendBuffer
-                           (local_198,0x141,local_1a8[0],local_1a8,param_3,(uint)param_4), bVar1))
-       && (bVar1 = bdCryptoUtils::hkdfExpand
-                             (param_1,0x20,local_198,local_1a8[0],param_5,param_6,BD_HASH_SHA256),
-          bVar1)) {
+                           (local_198,0x141,local_1a8[0],local_1a8,inHashValue,(uint)hashLength),
+        bVar1)) &&
+       (bVar1 = bdCryptoUtils::hkdfExpand
+                          (inSecret,0x20,local_198,local_1a8[0],outBuffer,outBufferSize,
+                           BD_HASH_SHA256), bVar1)) {
       return true;
     }
   }

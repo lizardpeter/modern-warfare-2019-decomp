@@ -29,19 +29,19 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_IsInTourname
 
 // 1425B51B0  LUI_LuaCall_LUITournamentPackage_IsInTournament  (lui/lui_cod_tournament.cpp:41)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_IsInTournament(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_IsInTournament(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = OnlineTournament_IsInTournament();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -64,18 +64,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetRoundCoun
 
 // 1425B3E90  LUI_LuaCall_LUITournamentPackage_GetRoundCount  (lui/lui_cod_tournament.cpp:56)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetRoundCount(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetRoundCount(lua_State *luaVM)
 
 {
   int iVar1;
   
   iVar1 = OnlineTournament_GetRoundCount();
-  lua_pushinteger(param_1,(longlong)iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -100,67 +100,67 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetTeamIdFor
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetTeamIdForBracket(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetTeamIdForBracket(lua_State *luaVM)
 
 {
   bool bVar1;
-  team_t tVar2;
-  ushort uVar3;
-  ushort uVar4;
-  int iVar5;
-  uint uVar6;
+  team_t teamId;
+  ushort roundIndex;
+  ushort matchIndex;
+  int iVar2;
+  uint uVar3;
   undefined7 extraout_var;
-  ulonglong uVar7;
-  TournamentTeam TVar8;
+  ulonglong n;
+  TournamentTeam team;
   
-  iVar5 = lua_gettop(param_1);
-  if (iVar5 != 3) {
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 != 3) {
 LAB_1425b4494:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetTeamIdForBracket( round, match, team )");
+    luaL_error(luaVM,"USAGE: Tournament.GetTeamIdForBracket( round, match, team )");
   }
-  iVar5 = lua_isnumber(param_1,1);
-  if (iVar5 == 0) goto LAB_1425b4494;
-  iVar5 = lua_isnumber(param_1,2);
-  if (iVar5 == 0) goto LAB_1425b4494;
-  iVar5 = lua_isnumber(param_1,3);
-  if (iVar5 == 0) goto LAB_1425b4494;
-  iVar5 = lua_gettop(param_1);
-  if (iVar5 == 3) {
-    iVar5 = lua_isnumber(param_1,1);
-    if (iVar5 != 0) {
-      iVar5 = lua_isnumber(param_1,2);
-      if (iVar5 != 0) {
-        iVar5 = lua_isnumber(param_1,3);
-        if (iVar5 != 0) {
-          iVar5 = lui_tointeger32(param_1,1);
-          uVar3 = truncate_cast<unsigned_short,int>(iVar5);
-          iVar5 = lui_tointeger32(param_1,2);
-          uVar4 = truncate_cast<unsigned_short,int>(iVar5);
-          iVar5 = lui_tointeger32(param_1,3);
-          TVar8 = (TournamentTeam)iVar5;
-          bVar1 = OnlineTournament_AreTeamsFlippedForBracket(uVar3,uVar4);
+  iVar2 = lua_isnumber(luaVM,1);
+  if (iVar2 == 0) goto LAB_1425b4494;
+  iVar2 = lua_isnumber(luaVM,2);
+  if (iVar2 == 0) goto LAB_1425b4494;
+  iVar2 = lua_isnumber(luaVM,3);
+  if (iVar2 == 0) goto LAB_1425b4494;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 3) {
+    iVar2 = lua_isnumber(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lua_isnumber(luaVM,2);
+      if (iVar2 != 0) {
+        iVar2 = lua_isnumber(luaVM,3);
+        if (iVar2 != 0) {
+          iVar2 = lui_tointeger32(luaVM,1);
+          roundIndex = truncate_cast<unsigned_short,int>(iVar2);
+          iVar2 = lui_tointeger32(luaVM,2);
+          matchIndex = truncate_cast<unsigned_short,int>(iVar2);
+          iVar2 = lui_tointeger32(luaVM,3);
+          team = (TournamentTeam)iVar2;
+          bVar1 = OnlineTournament_AreTeamsFlippedForBracket(roundIndex,matchIndex);
           if (bVar1) {
-            TVar8 = TVar8 == TEAM_0;
+            team = team == TEAM_0;
           }
-          tVar2 = OnlineTournament_GetTeamIdForBracket(uVar3,uVar4,TVar8);
-          if ((int)CONCAT71(extraout_var,tVar2) != 0) {
-            uVar6 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam(tVar2);
-            uVar7 = (ulonglong)uVar6;
+          teamId = OnlineTournament_GetTeamIdForBracket(roundIndex,matchIndex,team);
+          if ((int)CONCAT71(extraout_var,teamId) != 0) {
+            uVar3 = OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam(teamId);
+            n = (ulonglong)uVar3;
             goto LAB_1425b4587;
           }
         }
       }
     }
   }
-  uVar7 = 0xffffffffffffffff;
+  n = 0xffffffffffffffff;
 LAB_1425b4587:
-  lua_pushinteger(param_1,uVar7);
-  iVar5 = lua_gettop(param_1);
-  if (iVar5 < 1) {
-    lua_gettop(param_1);
+  lua_pushinteger(luaVM,n);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -183,61 +183,61 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetScoreForB
 
 // 1425B3F00  LUI_LuaCall_LUITournamentPackage_GetScoreForBracket  (lui/lui_cod_tournament.cpp:123)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetScoreForBracket(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetScoreForBracket(lua_State *luaVM)
 
 {
   bool bVar1;
   ushort uVar2;
-  ushort uVar3;
-  int iVar4;
-  ulonglong uVar5;
-  TournamentTeam TVar6;
+  ushort matchIndex;
+  int iVar3;
+  ulonglong n;
+  TournamentTeam team;
   
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 != 3) {
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 != 3) {
 LAB_1425b3f44:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetScoreForBracket( round, match, team )");
+    luaL_error(luaVM,"USAGE: Tournament.GetScoreForBracket( round, match, team )");
   }
-  iVar4 = lua_isnumber(param_1,1);
-  if (iVar4 == 0) goto LAB_1425b3f44;
-  iVar4 = lua_isnumber(param_1,2);
-  if (iVar4 == 0) goto LAB_1425b3f44;
-  iVar4 = lua_isnumber(param_1,3);
-  if (iVar4 == 0) goto LAB_1425b3f44;
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 == 3) {
-    iVar4 = lua_isnumber(param_1,1);
-    if (iVar4 != 0) {
-      iVar4 = lua_isnumber(param_1,2);
-      if (iVar4 != 0) {
-        iVar4 = lua_isnumber(param_1,3);
-        if (iVar4 != 0) {
-          iVar4 = lui_tointeger32(param_1,1);
-          uVar2 = truncate_cast<unsigned_short,int>(iVar4);
-          iVar4 = lui_tointeger32(param_1,2);
-          uVar3 = truncate_cast<unsigned_short,int>(iVar4);
-          iVar4 = lui_tointeger32(param_1,3);
-          TVar6 = (TournamentTeam)iVar4;
-          bVar1 = OnlineTournament_AreTeamsFlippedForBracket(uVar2,uVar3);
+  iVar3 = lua_isnumber(luaVM,1);
+  if (iVar3 == 0) goto LAB_1425b3f44;
+  iVar3 = lua_isnumber(luaVM,2);
+  if (iVar3 == 0) goto LAB_1425b3f44;
+  iVar3 = lua_isnumber(luaVM,3);
+  if (iVar3 == 0) goto LAB_1425b3f44;
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 == 3) {
+    iVar3 = lua_isnumber(luaVM,1);
+    if (iVar3 != 0) {
+      iVar3 = lua_isnumber(luaVM,2);
+      if (iVar3 != 0) {
+        iVar3 = lua_isnumber(luaVM,3);
+        if (iVar3 != 0) {
+          iVar3 = lui_tointeger32(luaVM,1);
+          uVar2 = truncate_cast<unsigned_short,int>(iVar3);
+          iVar3 = lui_tointeger32(luaVM,2);
+          matchIndex = truncate_cast<unsigned_short,int>(iVar3);
+          iVar3 = lui_tointeger32(luaVM,3);
+          team = (TournamentTeam)iVar3;
+          bVar1 = OnlineTournament_AreTeamsFlippedForBracket(uVar2,matchIndex);
           if (bVar1) {
-            TVar6 = TVar6 == TEAM_0;
+            team = team == TEAM_0;
           }
-          uVar2 = OnlineTournament_GetScoreForBracket(uVar2,uVar3,TVar6);
-          uVar5 = (ulonglong)uVar2;
+          uVar2 = OnlineTournament_GetScoreForBracket(uVar2,matchIndex,team);
+          n = (ulonglong)uVar2;
           goto LAB_1425b402d;
         }
       }
     }
   }
-  uVar5 = 0xffffffffffffffff;
+  n = 0xffffffffffffffff;
 LAB_1425b402d:
-  lua_pushinteger(param_1,uVar5);
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < 1) {
-    lua_gettop(param_1);
+  lua_pushinteger(luaVM,n);
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -262,74 +262,74 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetWinningTe
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetWinningTeam(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetWinningTeam(lua_State *luaVM)
 
 {
   team_t tVar1;
   bool bVar2;
   team_t tVar3;
-  ushort uVar4;
-  ushort uVar5;
-  int iVar6;
+  ushort roundIndex;
+  ushort matchIndex;
+  int iVar4;
   undefined7 extraout_var;
   undefined7 extraout_var_00;
   undefined7 extraout_var_01;
-  ulonglong uVar7;
-  int iVar8;
+  ulonglong n;
+  int iVar5;
   
-  iVar6 = lua_gettop(param_1);
-  iVar8 = 1;
-  if (iVar6 != 2) {
+  iVar4 = lua_gettop(luaVM);
+  iVar5 = 1;
+  if (iVar4 != 2) {
 LAB_1425b4c86:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetWinningTeam( round, match )");
+    luaL_error(luaVM,"USAGE: Tournament.GetWinningTeam( round, match )");
   }
-  iVar6 = lua_isnumber(param_1,1);
-  if (iVar6 == 0) goto LAB_1425b4c86;
-  iVar6 = lua_isnumber(param_1,2);
-  if (iVar6 == 0) goto LAB_1425b4c86;
-  iVar6 = lua_gettop(param_1);
-  if (iVar6 == 2) {
-    iVar6 = lua_isnumber(param_1,1);
-    if (iVar6 != 0) {
-      iVar6 = lua_isnumber(param_1,2);
-      if (iVar6 != 0) {
-        iVar6 = lui_tointeger32(param_1,1);
-        uVar4 = truncate_cast<unsigned_short,int>(iVar6);
-        iVar6 = lui_tointeger32(param_1,2);
-        uVar5 = truncate_cast<unsigned_short,int>(iVar6);
-        tVar1 = OnlineTournament_GetWinner(uVar4,uVar5);
-        bVar2 = OnlineTournament_AreTeamsFlippedForBracket(uVar4,uVar5);
-        tVar3 = OnlineTournament_GetTeamIdForBracket(uVar4,uVar5,TEAM_0);
-        iVar6 = (int)CONCAT71(extraout_var,tVar1);
-        if (iVar6 == (int)CONCAT71(extraout_var_00,tVar3)) {
-          uVar7 = (ulonglong)bVar2;
+  iVar4 = lua_isnumber(luaVM,1);
+  if (iVar4 == 0) goto LAB_1425b4c86;
+  iVar4 = lua_isnumber(luaVM,2);
+  if (iVar4 == 0) goto LAB_1425b4c86;
+  iVar4 = lua_gettop(luaVM);
+  if (iVar4 == 2) {
+    iVar4 = lua_isnumber(luaVM,1);
+    if (iVar4 != 0) {
+      iVar4 = lua_isnumber(luaVM,2);
+      if (iVar4 != 0) {
+        iVar4 = lui_tointeger32(luaVM,1);
+        roundIndex = truncate_cast<unsigned_short,int>(iVar4);
+        iVar4 = lui_tointeger32(luaVM,2);
+        matchIndex = truncate_cast<unsigned_short,int>(iVar4);
+        tVar1 = OnlineTournament_GetWinner(roundIndex,matchIndex);
+        bVar2 = OnlineTournament_AreTeamsFlippedForBracket(roundIndex,matchIndex);
+        tVar3 = OnlineTournament_GetTeamIdForBracket(roundIndex,matchIndex,TEAM_0);
+        iVar4 = (int)CONCAT71(extraout_var,tVar1);
+        if (iVar4 == (int)CONCAT71(extraout_var_00,tVar3)) {
+          n = (ulonglong)bVar2;
         }
         else {
-          tVar1 = OnlineTournament_GetTeamIdForBracket(uVar4,uVar5,TEAM_1);
-          if (iVar6 == (int)CONCAT71(extraout_var_01,tVar1)) {
-            uVar7 = (ulonglong)!bVar2;
+          tVar1 = OnlineTournament_GetTeamIdForBracket(roundIndex,matchIndex,TEAM_1);
+          if (iVar4 == (int)CONCAT71(extraout_var_01,tVar1)) {
+            n = (ulonglong)!bVar2;
           }
           else {
-            uVar7 = 0xffffffffffffffff;
+            n = 0xffffffffffffffff;
           }
         }
-        lua_pushinteger(param_1,uVar7);
+        lua_pushinteger(luaVM,n);
         goto LAB_1425b4d93;
       }
     }
   }
-  iVar8 = 0;
+  iVar5 = 0;
 LAB_1425b4d93:
-  iVar6 = lua_gettop(param_1);
-  if (iVar6 < iVar8) {
-    lua_gettop(param_1);
+  iVar4 = lua_gettop(luaVM);
+  if (iVar4 < iVar5) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar8;
+  return iVar5;
 }
 
 
@@ -351,42 +351,42 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetTeamName_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetTeamName(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetTeamName(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *str;
   undefined1 auStack_58 [32];
   char local_38 [32];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
 LAB_1425b4660:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.JoinLobby( teamID )");
+    luaL_error(luaVM,"USAGE: Tournament.JoinLobby( teamID )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_1425b4660;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
+      iVar1 = lui_tointeger32(luaVM,1);
       OnlineTournament_GetTeamName(iVar1,local_38,0x20);
-      pcVar2 = local_38;
+      str = local_38;
       goto LAB_1425b46b7;
     }
   }
-  pcVar2 = "<Unknown>";
+  str = "<Unknown>";
 LAB_1425b46b7:
-  lua_pushstring(param_1,pcVar2);
-  iVar1 = lua_gettop(param_1);
+  lua_pushstring(luaVM,str);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -409,44 +409,44 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_SetReadyStat
 
 // 1425B5B90  LUI_LuaCall_LUITournamentPackage_SetReadyStatus  (lui/lui_cod_tournament.cpp:250)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_SetReadyStatus(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_SetReadyStatus(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar2 != 1) {
 LAB_1425b5bb9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.SetReadyStatus( readystatus )");
+    luaL_error(luaVM,"USAGE: Tournament.SetReadyStatus( readystatus )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_1425b5bb9;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lui_tointeger32(param_1,1);
+      iVar2 = lui_tointeger32(luaVM,1);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_tournament.cpp",0x105
                            ,ASSERT_TYPE_ASSERT,"","Tournament: un-readying is not supported.\n");
       }
       bVar1 = OnlineTournament_DoMatchmakingReadyUp();
-      lua_pushboolean(param_1,(uint)bVar1);
+      lua_pushboolean(luaVM,(uint)bVar1);
       goto LAB_1425b5c3c;
     }
   }
   iVar3 = 0;
 LAB_1425b5c3c:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -471,28 +471,28 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_AmIReadyToSt
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_AmIReadyToStart(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_AmIReadyToStart(lua_State *luaVM)
 
 {
   bool bVar1;
-  ushort uVar2;
-  ushort uVar3;
-  int iVar4;
+  ushort matchIndex;
+  ushort roundIndex;
+  int iVar2;
   int local_res10 [2];
   LocalClientNum_t local_res18 [2];
   XUID local_res20;
   
   LUI_CoD_AttemptInferLocalClientAndController(local_res18,local_res10);
   Live_GetXuid((int)&local_res20);
-  uVar2 = OnlineTournament_GetMyCurrentMatch();
-  uVar3 = OnlineTournament_GetMyCurrentRound();
-  bVar1 = OnlineTournament_IsUserReadyToStart(local_res20,uVar3,uVar2);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < 1) {
-    lua_gettop(param_1);
+  matchIndex = OnlineTournament_GetMyCurrentMatch();
+  roundIndex = OnlineTournament_GetMyCurrentRound();
+  bVar1 = OnlineTournament_IsUserReadyToStart(local_res20,roundIndex,matchIndex);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -515,19 +515,19 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_IsMyMatchRea
 
 // 1425B54C0  LUI_LuaCall_LUITournamentPackage_IsMyMatchReadyToStart  (lui/lui_cod_tournament.cpp:305)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_IsMyMatchReadyToStart(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_IsMyMatchReadyToStart(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = OnlineTournament_IsMyMatchReadyToStart();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -552,46 +552,46 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_CanIReadyFor
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_CanIReadyForMyMatch(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_CanIReadyForMyMatch(lua_State *luaVM)
 
 {
   MMTournamentStatus MVar1;
   bool bVar2;
-  ushort uVar3;
-  ushort uVar4;
-  ulong64 uVar5;
-  int iVar6;
+  ushort roundIndex;
+  ushort matchIndex;
+  ulong64 uVar3;
+  int iVar4;
   int local_res10 [2];
   LocalClientNum_t local_res18 [2];
   XUID local_res20;
   
   LUI_CoD_AttemptInferLocalClientAndController(local_res18,local_res10);
-  uVar3 = OnlineTournament_GetMyCurrentRound();
-  uVar4 = OnlineTournament_GetMyCurrentMatch();
+  roundIndex = OnlineTournament_GetMyCurrentRound();
+  matchIndex = OnlineTournament_GetMyCurrentMatch();
   Live_GetXuid((int)&local_res20);
   MVar1 = OnlineTournament_GetMMTournamentStatus();
   if (MVar1 == PLAYING) {
-    bVar2 = OnlineTournament_IsMatchComplete(uVar3,uVar4);
+    bVar2 = OnlineTournament_IsMatchComplete(roundIndex,matchIndex);
     if (!bVar2) {
-      uVar5 = OnlineTournament_GetLobbyId(uVar3,uVar4);
-      if (uVar5 == 0) {
-        iVar6 = 1;
+      uVar3 = OnlineTournament_GetLobbyId(roundIndex,matchIndex);
+      if (uVar3 == 0) {
+        iVar4 = 1;
         goto LAB_1425b2a6b;
       }
     }
   }
-  iVar6 = 0;
+  iVar4 = 0;
 LAB_1425b2a6b:
-  bVar2 = OnlineTournament_AreMatchPrereqsComplete(uVar3,uVar4);
+  bVar2 = OnlineTournament_AreMatchPrereqsComplete(roundIndex,matchIndex);
   if (bVar2) {
-    OnlineTournament_IsUserReadyToStart(local_res20,uVar3,uVar4);
+    OnlineTournament_IsUserReadyToStart(local_res20,roundIndex,matchIndex);
   }
-  lua_pushboolean(param_1,iVar6);
-  iVar6 = lua_gettop(param_1);
-  if (iVar6 < 1) {
-    lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar4);
+  iVar4 = lua_gettop(luaVM);
+  if (iVar4 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -616,7 +616,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetMyTeamId_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyTeamId(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyTeamId(lua_State *luaVM)
 
 {
   int iVar1;
@@ -627,12 +627,12 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyTeamId(lua_State *param_1)
   LUI_CoD_AttemptInferLocalClientAndController(local_res18,local_res10);
   Live_GetXuid((int)&local_res20);
   iVar1 = OnlineTournament_FindTeamForUser(local_res20,(int *)0x0);
-  lua_pushinteger(param_1,(longlong)iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -655,28 +655,28 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_Enter__(void
 
 // 1425B2DD0  LUI_LuaCall_LUITournamentPackage_Enter  (lui/lui_cod_tournament.cpp:372)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_Enter(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_Enter(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          iVar1 = lui_tointeger32(param_1,1);
+          iVar1 = lui_tointeger32(luaVM,1);
           OnlineTournament_Enter(iVar1);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -684,7 +684,7 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_Enter(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Tournament.Enter( controllerIndex )");
+  luaL_error(luaVM,"USAGE: Tournament.Enter( controllerIndex )");
 }
 
 
@@ -705,7 +705,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_HandleRemind
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_HandleReminder(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_HandleReminder(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -713,14 +713,14 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_HandleReminder(lua_State *param_1)
   CLIENT_MANAGER_MODE CVar3;
   OnlinePlayFailureReason local_res10 [6];
   
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 != 1) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.HandleReminder( controllerIndex )");
+    luaL_error(luaVM,"USAGE: Tournament.HandleReminder( controllerIndex )");
   }
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 == 1) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) {
-    iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    iVar2 = lui_tointeger32(luaVM,1);
     CVar3 = CL_Mgr_GetMode();
     if (CVar3 == CLIENT_MANAGER_MODE_NO_CLIENTS) {
       CL_Mgr_ActivateClient(LOCAL_CLIENT_0,iVar2);
@@ -733,13 +733,13 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_HandleReminder(lua_State *param_1)
       Com_SetErrorMessage("ONLINE/UNABLE_TO_PLAY_TOURNAMENT");
     }
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (-1 < iVar2) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -762,45 +762,45 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_Rejoin__(voi
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_Rejoin(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_Rejoin(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   CLIENT_MANAGER_MODE CVar3;
-  LocalClientNum_t LVar4;
+  LocalClientNum_t localClientNum;
   OnlinePlayFailureReason local_res10 [2];
   
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 != 1) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.Rejoin( controllerIndex )");
+    luaL_error(luaVM,"USAGE: Tournament.Rejoin( controllerIndex )");
   }
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 == 1) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) {
-    iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    iVar2 = lui_tointeger32(luaVM,1);
     CVar3 = CL_Mgr_GetMode();
     if (CVar3 == CLIENT_MANAGER_MODE_NO_CLIENTS) {
       CL_Mgr_ActivateClient(LOCAL_CLIENT_0,iVar2);
     }
     bVar1 = Live_CanUserPlayOnline(iVar2,local_res10);
     if (bVar1) {
-      LVar4 = CL_Mgr_GetClientFromController(iVar2);
-      Cbuf_AddText(LVar4,"xstopprivateparty\n");
-      Cbuf_AddText(LVar4,"xstartprivateparty\n");
+      localClientNum = CL_Mgr_GetClientFromController(iVar2);
+      Cbuf_AddText(localClientNum,"xstopprivateparty\n");
+      Cbuf_AddText(localClientNum,"xstartprivateparty\n");
       OnlineTournament_DoRejoinProcess(iVar2);
     }
     else {
       Com_SetErrorMessage("ONLINE/UNABLE_TO_PLAY_TOURNAMENT");
     }
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (-1 < iVar2) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -822,18 +822,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetNavigatio
 
 // 1425B3690  LUI_LuaCall_LUITournamentPackage_GetNavigationDestination  (lui/lui_cod_tournament.cpp:474)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetNavigationDestination(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetNavigationDestination(lua_State *luaVM)
 
 {
   int iVar1;
   
   iVar1 = OnlineTournament_GetNavigationDestination();
-  lua_pushinteger(param_1,(longlong)iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -856,17 +856,17 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_OnNavigation
 
 // 1425B5940  LUI_LuaCall_LUITournamentPackage_OnNavigationComplete  (lui/lui_cod_tournament.cpp:489)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_OnNavigationComplete(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_OnNavigationComplete(lua_State *luaVM)
 
 {
   int iVar1;
   
   OnlineTournament_OnNavigationComplete();
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -889,7 +889,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_JoinLobby__(
 
 // 1425B5850  LUI_LuaCall_LUITournamentPackage_JoinLobby  (lui/lui_cod_tournament.cpp:505)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_JoinLobby(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_JoinLobby(lua_State *luaVM)
 
 {
   int iVar1;
@@ -901,11 +901,11 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_JoinLobby(lua_State *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_tournament.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(OnlineTournament_GetTournamentId() != 0)","%s");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -928,17 +928,17 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_LeaveLobby__
 
 // 1425B58F0  LUI_LuaCall_LUITournamentPackage_LeaveLobby  (lui/lui_cod_tournament.cpp:526)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_LeaveLobby(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_LeaveLobby(lua_State *luaVM)
 
 {
   int iVar1;
   
   OnlineTournament_Leave();
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -962,19 +962,19 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetMyPartici
 
 // 1425B34D0  LUI_LuaCall_LUITournamentPackage_GetMyParticipationStatus  (lui/lui_cod_tournament.cpp:541)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyParticipationStatus(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyParticipationStatus(lua_State *luaVM)
 
 {
   ParticipationStatus PVar1;
   int iVar2;
   
   PVar1 = OnlineTournament_GetMyParticipationStatus();
-  lua_pushinteger(param_1,(ulonglong)PVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(ulonglong)PVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -997,19 +997,19 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_HasBracket__
 
 // 1425B4F30  LUI_LuaCall_LUITournamentPackage_HasBracket  (lui/lui_cod_tournament.cpp:556)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_HasBracket(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_HasBracket(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = OnlineTournament_HasTournamentDoc();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1032,18 +1032,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetMyMatchRe
 
 // 1425B3460  LUI_LuaCall_LUITournamentPackage_GetMyMatchReadyTimer  (lui/lui_cod_tournament.cpp:571)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyMatchReadyTimer(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyMatchReadyTimer(lua_State *luaVM)
 
 {
   int iVar1;
   
   iVar1 = OnlineTournament_GetMyMatchReadyTimer();
-  lua_pushinteger(param_1,(longlong)iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1066,21 +1066,21 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_ForceStartMy
 
 // 1425B2E90  LUI_LuaCall_LUITournamentPackage_ForceStartMyMatch  (lui/lui_cod_tournament.cpp:586)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_ForceStartMyMatch(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_ForceStartMyMatch(lua_State *luaVM)
 
 {
-  ushort uVar1;
-  ushort uVar2;
-  int iVar3;
+  ushort match;
+  ushort round;
+  int iVar1;
   
-  uVar1 = OnlineTournament_GetMyCurrentMatch();
-  uVar2 = OnlineTournament_GetMyCurrentRound();
-  OnlineTournament_MarkMatchReadyToStart(uVar2,uVar1);
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < 0) {
-    lua_gettop(param_1);
+  match = OnlineTournament_GetMyCurrentMatch();
+  round = OnlineTournament_GetMyCurrentRound();
+  OnlineTournament_MarkMatchReadyToStart(round,match);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < 0) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1107,7 +1107,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_IsFetchingBr
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_IsFetchingBracket(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_IsFetchingBracket(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -1135,12 +1135,12 @@ LAB_1425b514b:
     iVar2 = 1;
   }
 LAB_1425b514d:
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1163,31 +1163,31 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetMyCurrent
 
 // 1425B33C0  LUI_LuaCall_LUITournamentPackage_GetMyCurrentRound  (lui/lui_cod_tournament.cpp:623)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyCurrentRound(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyCurrentRound(lua_State *luaVM)
 
 {
   ushort uVar1;
   int iVar2;
   uint uVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetMyCurrentRound()");
+    luaL_error(luaVM,"USAGE: Tournament.GetMyCurrentRound()");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 0) {
     uVar1 = OnlineTournament_GetMyCurrentRound();
-    lua_pushinteger(param_1,(ulonglong)uVar1);
+    lua_pushinteger(luaVM,(ulonglong)uVar1);
   }
   uVar3 = (uint)(iVar2 == 0);
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar2) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1208,31 +1208,31 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetMyCurrent
 
 // 1425B3320  LUI_LuaCall_LUITournamentPackage_GetMyCurrentMatch  (lui/lui_cod_tournament.cpp:642)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyCurrentMatch(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyCurrentMatch(lua_State *luaVM)
 
 {
   ushort uVar1;
   int iVar2;
   uint uVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetMyCurrentMatch()");
+    luaL_error(luaVM,"USAGE: Tournament.GetMyCurrentMatch()");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 0) {
     uVar1 = OnlineTournament_GetMyCurrentMatch();
-    lua_pushinteger(param_1,(ulonglong)uVar1);
+    lua_pushinteger(luaVM,(ulonglong)uVar1);
   }
   uVar3 = (uint)(iVar2 == 0);
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar2) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1253,52 +1253,52 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetRecentEve
 
 // 1425B3B80  LUI_LuaCall_LUITournamentPackage_GetRecentEvents  (lui/lui_cod_tournament.cpp:661)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetRecentEvents(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetRecentEvents(lua_State *luaVM)
 
 {
-  ushort uVar1;
-  ushort uVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
+  ushort matchIndex;
+  ushort roundIndex;
+  int iVar1;
+  int val;
+  int iVar2;
   
-  iVar3 = lua_gettop(param_1);
-  iVar5 = 1;
-  if (iVar3 != 2) {
+  iVar1 = lua_gettop(luaVM);
+  iVar2 = 1;
+  if (iVar1 != 2) {
 LAB_1425b3bb9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetRecentEvents( round, match )");
+    luaL_error(luaVM,"USAGE: Tournament.GetRecentEvents( round, match )");
   }
-  iVar3 = lua_isnumber(param_1,1);
-  if (iVar3 == 0) goto LAB_1425b3bb9;
-  iVar3 = lua_isnumber(param_1,2);
-  if (iVar3 == 0) goto LAB_1425b3bb9;
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 2) {
-    iVar3 = lua_isnumber(param_1,1);
-    if (iVar3 != 0) {
-      iVar3 = lua_isnumber(param_1,2);
-      if (iVar3 != 0) {
-        iVar3 = lui_tointeger32(param_1,1);
-        iVar4 = lui_tointeger32(param_1,2);
-        uVar1 = truncate_cast<unsigned_short,int>(iVar4);
-        uVar2 = truncate_cast<unsigned_short,int>(iVar3);
-        OnlineTournament_PushRecentEventsForMatchToLUI(param_1,uVar2,uVar1);
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 == 0) goto LAB_1425b3bb9;
+  iVar1 = lua_isnumber(luaVM,2);
+  if (iVar1 == 0) goto LAB_1425b3bb9;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 == 2) {
+    iVar1 = lua_isnumber(luaVM,1);
+    if (iVar1 != 0) {
+      iVar1 = lua_isnumber(luaVM,2);
+      if (iVar1 != 0) {
+        iVar1 = lui_tointeger32(luaVM,1);
+        val = lui_tointeger32(luaVM,2);
+        matchIndex = truncate_cast<unsigned_short,int>(val);
+        roundIndex = truncate_cast<unsigned_short,int>(iVar1);
+        OnlineTournament_PushRecentEventsForMatchToLUI(luaVM,roundIndex,matchIndex);
         goto LAB_1425b3c45;
       }
     }
   }
-  iVar5 = 0;
+  iVar2 = 0;
 LAB_1425b3c45:
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar2;
 }
 
 
@@ -1317,54 +1317,54 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_CanSpectateM
 
 // 1425B2BD0  LUI_LuaCall_LUITournamentPackage_CanSpectateMatch  (lui/lui_cod_tournament.cpp:687)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_CanSpectateMatch(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_CanSpectateMatch(lua_State *luaVM)
 
 {
   ParticipationStatus PVar1;
   bool bVar2;
-  ushort uVar3;
-  ushort uVar4;
-  int iVar5;
-  int iVar6;
-  uint uVar7;
+  ushort matchIndex;
+  ushort roundIndex;
+  int iVar3;
+  int val;
+  uint b;
   
-  iVar5 = lua_gettop(param_1);
-  if (iVar5 != 2) {
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 != 2) {
 LAB_1425b2c03:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.CanSpectateMatch( round, match )");
+    luaL_error(luaVM,"USAGE: Tournament.CanSpectateMatch( round, match )");
   }
-  iVar5 = lua_isnumber(param_1,1);
-  if (iVar5 == 0) goto LAB_1425b2c03;
-  iVar5 = lua_isnumber(param_1,2);
-  if (iVar5 == 0) goto LAB_1425b2c03;
-  iVar5 = lua_gettop(param_1);
-  if (iVar5 == 2) {
-    iVar5 = lua_isnumber(param_1,1);
-    if (iVar5 != 0) {
-      iVar5 = lua_isnumber(param_1,2);
-      if (iVar5 != 0) {
+  iVar3 = lua_isnumber(luaVM,1);
+  if (iVar3 == 0) goto LAB_1425b2c03;
+  iVar3 = lua_isnumber(luaVM,2);
+  if (iVar3 == 0) goto LAB_1425b2c03;
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 == 2) {
+    iVar3 = lua_isnumber(luaVM,1);
+    if (iVar3 != 0) {
+      iVar3 = lua_isnumber(luaVM,2);
+      if (iVar3 != 0) {
         PVar1 = OnlineTournament_GetMyParticipationStatus();
         if (PVar1 != ACTIVE) {
-          iVar5 = lui_tointeger32(param_1,1);
-          iVar6 = lui_tointeger32(param_1,2);
-          uVar3 = truncate_cast<unsigned_short,int>(iVar6);
-          uVar4 = truncate_cast<unsigned_short,int>(iVar5);
-          bVar2 = OnlineTournament_IsMatchInProgress(uVar4,uVar3);
-          uVar7 = (uint)bVar2;
+          iVar3 = lui_tointeger32(luaVM,1);
+          val = lui_tointeger32(luaVM,2);
+          matchIndex = truncate_cast<unsigned_short,int>(val);
+          roundIndex = truncate_cast<unsigned_short,int>(iVar3);
+          bVar2 = OnlineTournament_IsMatchInProgress(roundIndex,matchIndex);
+          b = (uint)bVar2;
           goto LAB_1425b2c9b;
         }
       }
     }
   }
-  uVar7 = 0;
+  b = 0;
 LAB_1425b2c9b:
-  lua_pushboolean(param_1,uVar7);
-  iVar5 = lua_gettop(param_1);
-  if (iVar5 < 1) {
-    lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar3 = lua_gettop(luaVM);
+  if (iVar3 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1387,50 +1387,50 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_IsMatchInPro
 
 // 1425B5370  LUI_LuaCall_LUITournamentPackage_IsMatchInProgress  (lui/lui_cod_tournament.cpp:722)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_IsMatchInProgress(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_IsMatchInProgress(lua_State *luaVM)
 
 {
   bool bVar1;
-  ushort uVar2;
-  ushort uVar3;
-  int iVar4;
-  int iVar5;
-  uint uVar6;
+  ushort matchIndex;
+  ushort roundIndex;
+  int iVar2;
+  int val;
+  uint b;
   
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 != 2) {
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 != 2) {
 LAB_1425b53a3:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.IsMatchInProgress( round, match )");
+    luaL_error(luaVM,"USAGE: Tournament.IsMatchInProgress( round, match )");
   }
-  iVar4 = lua_isnumber(param_1,1);
-  if (iVar4 == 0) goto LAB_1425b53a3;
-  iVar4 = lua_isnumber(param_1,2);
-  if (iVar4 == 0) goto LAB_1425b53a3;
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 == 2) {
-    iVar4 = lua_isnumber(param_1,1);
-    if (iVar4 != 0) {
-      iVar4 = lua_isnumber(param_1,2);
-      if (iVar4 != 0) {
-        iVar4 = lui_tointeger32(param_1,1);
-        iVar5 = lui_tointeger32(param_1,2);
-        uVar2 = truncate_cast<unsigned_short,int>(iVar5);
-        uVar3 = truncate_cast<unsigned_short,int>(iVar4);
-        bVar1 = OnlineTournament_IsMatchInProgress(uVar3,uVar2);
-        uVar6 = (uint)bVar1;
+  iVar2 = lua_isnumber(luaVM,1);
+  if (iVar2 == 0) goto LAB_1425b53a3;
+  iVar2 = lua_isnumber(luaVM,2);
+  if (iVar2 == 0) goto LAB_1425b53a3;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 2) {
+    iVar2 = lua_isnumber(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lua_isnumber(luaVM,2);
+      if (iVar2 != 0) {
+        iVar2 = lui_tointeger32(luaVM,1);
+        val = lui_tointeger32(luaVM,2);
+        matchIndex = truncate_cast<unsigned_short,int>(val);
+        roundIndex = truncate_cast<unsigned_short,int>(iVar2);
+        bVar1 = OnlineTournament_IsMatchInProgress(roundIndex,matchIndex);
+        b = (uint)bVar1;
         goto LAB_1425b5432;
       }
     }
   }
-  uVar6 = 0;
+  b = 0;
 LAB_1425b5432:
-  lua_pushboolean(param_1,uVar6);
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < 1) {
-    lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1453,50 +1453,50 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_IsMatchCompl
 
 // 1425B5220  LUI_LuaCall_LUITournamentPackage_IsMatchComplete  (lui/lui_cod_tournament.cpp:749)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_IsMatchComplete(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_IsMatchComplete(lua_State *luaVM)
 
 {
   bool bVar1;
-  ushort uVar2;
-  ushort uVar3;
-  int iVar4;
-  int iVar5;
-  uint uVar6;
+  ushort matchIndex;
+  ushort roundIndex;
+  int iVar2;
+  int val;
+  uint b;
   
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 != 2) {
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 != 2) {
 LAB_1425b5253:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.IsMatchComplete( round, match )");
+    luaL_error(luaVM,"USAGE: Tournament.IsMatchComplete( round, match )");
   }
-  iVar4 = lua_isnumber(param_1,1);
-  if (iVar4 == 0) goto LAB_1425b5253;
-  iVar4 = lua_isnumber(param_1,2);
-  if (iVar4 == 0) goto LAB_1425b5253;
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 == 2) {
-    iVar4 = lua_isnumber(param_1,1);
-    if (iVar4 != 0) {
-      iVar4 = lua_isnumber(param_1,2);
-      if (iVar4 != 0) {
-        iVar4 = lui_tointeger32(param_1,1);
-        iVar5 = lui_tointeger32(param_1,2);
-        uVar2 = truncate_cast<unsigned_short,int>(iVar5);
-        uVar3 = truncate_cast<unsigned_short,int>(iVar4);
-        bVar1 = OnlineTournament_IsMatchComplete(uVar3,uVar2);
-        uVar6 = (uint)bVar1;
+  iVar2 = lua_isnumber(luaVM,1);
+  if (iVar2 == 0) goto LAB_1425b5253;
+  iVar2 = lua_isnumber(luaVM,2);
+  if (iVar2 == 0) goto LAB_1425b5253;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 2) {
+    iVar2 = lua_isnumber(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lua_isnumber(luaVM,2);
+      if (iVar2 != 0) {
+        iVar2 = lui_tointeger32(luaVM,1);
+        val = lui_tointeger32(luaVM,2);
+        matchIndex = truncate_cast<unsigned_short,int>(val);
+        roundIndex = truncate_cast<unsigned_short,int>(iVar2);
+        bVar1 = OnlineTournament_IsMatchComplete(roundIndex,matchIndex);
+        b = (uint)bVar1;
         goto LAB_1425b52e2;
       }
     }
   }
-  uVar6 = 0;
+  b = 0;
 LAB_1425b52e2:
-  lua_pushboolean(param_1,uVar6);
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < 1) {
-    lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < 1) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1519,47 +1519,47 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_SpectateMatc
 
 // 1425B5D50  LUI_LuaCall_LUITournamentPackage_SpectateMatch  (lui/lui_cod_tournament.cpp:776)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_SpectateMatch(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_SpectateMatch(lua_State *luaVM)
 
 {
   ParticipationStatus PVar1;
-  ushort uVar2;
-  ushort uVar3;
-  int iVar4;
-  int iVar5;
+  ushort matchIndex;
+  ushort roundIndex;
+  int iVar2;
+  int val;
   
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 == 2) {
-    iVar4 = lua_isnumber(param_1,1);
-    if (iVar4 != 0) {
-      iVar4 = lua_isnumber(param_1,2);
-      if (iVar4 != 0) {
-        iVar4 = lua_gettop(param_1);
-        if (iVar4 == 2) {
-          iVar4 = lua_isnumber(param_1,1);
-          if (iVar4 != 0) {
-            iVar4 = lua_isnumber(param_1,2);
-            if (iVar4 != 0) {
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 2) {
+    iVar2 = lua_isnumber(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lua_isnumber(luaVM,2);
+      if (iVar2 != 0) {
+        iVar2 = lua_gettop(luaVM);
+        if (iVar2 == 2) {
+          iVar2 = lua_isnumber(luaVM,1);
+          if (iVar2 != 0) {
+            iVar2 = lua_isnumber(luaVM,2);
+            if (iVar2 != 0) {
               PVar1 = OnlineTournament_GetMyParticipationStatus();
               if (PVar1 == ACTIVE) {
                 Com_Printf(0x19,"Tournament: cannot spectate while still active in the tournament\n"
                           );
               }
               else {
-                iVar4 = lui_tointeger32(param_1,1);
-                iVar5 = lui_tointeger32(param_1,2);
-                uVar2 = truncate_cast<unsigned_short,int>(iVar5);
-                uVar3 = truncate_cast<unsigned_short,int>(iVar4);
-                OnlineTournament_JoinMatchToSpectate(uVar3,uVar2);
+                iVar2 = lui_tointeger32(luaVM,1);
+                val = lui_tointeger32(luaVM,2);
+                matchIndex = truncate_cast<unsigned_short,int>(val);
+                roundIndex = truncate_cast<unsigned_short,int>(iVar2);
+                OnlineTournament_JoinMatchToSpectate(roundIndex,matchIndex);
               }
             }
           }
         }
-        iVar4 = lua_gettop(param_1);
-        if (iVar4 < 0) {
-          lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
+        if (iVar2 < 0) {
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -1568,7 +1568,7 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_SpectateMatch(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Tournament.SpectateMatch( round, match )");
+  luaL_error(luaVM,"USAGE: Tournament.SpectateMatch( round, match )");
 }
 
 
@@ -1587,31 +1587,31 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetTeamSize_
 
 // 1425B4740  LUI_LuaCall_LUITournamentPackage_GetTeamSize  (lui/lui_cod_tournament.cpp:807)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetTeamSize(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetTeamSize(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetTeamSize()");
+    luaL_error(luaVM,"USAGE: Tournament.GetTeamSize()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     iVar2 = OnlineTournament_GetTeamSize();
-    lua_pushinteger(param_1,(longlong)iVar2);
+    lua_pushinteger(luaVM,(longlong)iVar2);
   }
   uVar3 = (uint)(iVar1 == 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar1) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1632,45 +1632,45 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetUserByTea
 
 // 1425B4960  LUI_LuaCall_LUITournamentPackage_GetUserByTeam  (lui/lui_cod_tournament.cpp:826)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetUserByTeam(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetUserByTeam(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   XUID local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar2 = 1;
   if (iVar1 != 2) {
 LAB_1425b4999:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetUserByTeam( team, member )");
+    luaL_error(luaVM,"USAGE: Tournament.GetUserByTeam( team, member )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_1425b4999;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_1425b4999;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lui_tointeger32(param_1,1);
-        lui_tointeger32(param_1,2);
+        iVar1 = lui_tointeger32(luaVM,1);
+        lui_tointeger32(luaVM,2);
         OnlineTournament_GetParticipantByTeam((int)&local_res10,iVar1);
-        LUI_PushXUID(param_1,local_res10);
+        LUI_PushXUID(luaVM,local_res10);
         goto LAB_1425b4a17;
       }
     }
   }
   iVar2 = 0;
 LAB_1425b4a17:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1693,18 +1693,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetUserNameB
 
 // 1425B4A90  LUI_LuaCall_LUITournamentPackage_GetUserNameByTeam  (lui/lui_cod_tournament.cpp:851)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetUserNameByTeam(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetUserNameByTeam(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUITournamentPackage_GetUserNameByTeam_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUITournamentPackage_GetUserNameByTeam_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1719,7 +1719,7 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_GetUserNameByTeam(lua_State *param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetUserNameByTeam_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetUserNameByTeam_impl(lua_State *luaVM)
 
 {
   int iVar1;
@@ -1731,20 +1731,20 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_GetUserNameByTeam_impl(lua_State *p
   
   uStack_10 = 0x1425b4afc;
   local_18 = __security_cookie ^ (ulonglong)auStack_b108;
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) ||
-     (iVar1 = lua_isnumber(param_1,2), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) ||
+     (iVar1 = lua_isnumber(luaVM,2), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetUserNameByTeam( team, member )");
+    luaL_error(luaVM,"USAGE: Tournament.GetUserNameByTeam( team, member )");
   }
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 == 2) && (iVar1 = lua_isnumber(param_1,1), iVar1 != 0)) &&
-     (iVar1 = lua_isnumber(param_1,2), iVar1 != 0)) {
-    iVar1 = lui_tointeger32(param_1,1);
-    lui_tointeger32(param_1,2);
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 == 2) && (iVar1 = lua_isnumber(luaVM,1), iVar1 != 0)) &&
+     (iVar1 = lua_isnumber(luaVM,2), iVar1 != 0)) {
+    iVar1 = lui_tointeger32(luaVM,1);
+    lui_tointeger32(luaVM,2);
     OnlineTournament_GetParticipantByTeam((int)local_b0e8,iVar1);
     PlayercardCache_GetPlayercard(local_b0e8[0],"<unknown>",&local_b0d8);
-    lua_pushstring(param_1,local_b0d8.name);
+    lua_pushstring(luaVM,local_b0d8.name);
     return 1;
   }
   return 0;
@@ -1766,53 +1766,53 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetMatchTime
 
 // 1425B31D0  LUI_LuaCall_LUITournamentPackage_GetMatchTime  (lui/lui_cod_tournament.cpp:879)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetMatchTime(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetMatchTime(lua_State *luaVM)
 
 {
-  ushort uVar1;
-  ushort uVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
+  ushort matchIndex;
+  ushort roundIndex;
+  int iVar1;
+  int val;
+  int iVar2;
   
-  iVar3 = lua_gettop(param_1);
-  iVar5 = 1;
-  if (iVar3 != 2) {
+  iVar1 = lua_gettop(luaVM);
+  iVar2 = 1;
+  if (iVar1 != 2) {
 LAB_1425b3209:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetMatchTime( round, match )");
+    luaL_error(luaVM,"USAGE: Tournament.GetMatchTime( round, match )");
   }
-  iVar3 = lua_isnumber(param_1,1);
-  if (iVar3 == 0) goto LAB_1425b3209;
-  iVar3 = lua_isnumber(param_1,2);
-  if (iVar3 == 0) goto LAB_1425b3209;
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 2) {
-    iVar3 = lua_isnumber(param_1,1);
-    if (iVar3 != 0) {
-      iVar3 = lua_isnumber(param_1,2);
-      if (iVar3 != 0) {
-        iVar3 = lui_tointeger32(param_1,1);
-        iVar4 = lui_tointeger32(param_1,2);
-        uVar1 = truncate_cast<unsigned_short,int>(iVar4);
-        uVar2 = truncate_cast<unsigned_short,int>(iVar3);
-        iVar3 = OnlineTournament_GetCurrentMatchTime(uVar2,uVar1);
-        lua_pushnumber(param_1,(double)iVar3);
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 == 0) goto LAB_1425b3209;
+  iVar1 = lua_isnumber(luaVM,2);
+  if (iVar1 == 0) goto LAB_1425b3209;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 == 2) {
+    iVar1 = lua_isnumber(luaVM,1);
+    if (iVar1 != 0) {
+      iVar1 = lua_isnumber(luaVM,2);
+      if (iVar1 != 0) {
+        iVar1 = lui_tointeger32(luaVM,1);
+        val = lui_tointeger32(luaVM,2);
+        matchIndex = truncate_cast<unsigned_short,int>(val);
+        roundIndex = truncate_cast<unsigned_short,int>(iVar1);
+        iVar1 = OnlineTournament_GetCurrentMatchTime(roundIndex,matchIndex);
+        lua_pushnumber(luaVM,(double)iVar1);
         goto LAB_1425b32a1;
       }
     }
   }
-  iVar5 = 0;
+  iVar2 = 0;
 LAB_1425b32a1:
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < iVar5) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar2;
 }
 
 
@@ -1831,69 +1831,69 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_IsUserReady_
 
 // 1425B5650  LUI_LuaCall_LUITournamentPackage_IsUserReady  (lui/lui_cod_tournament.cpp:902)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_IsUserReady(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_IsUserReady(lua_State *luaVM)
 
 {
   bool bVar1;
-  ushort uVar2;
-  ushort uVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  int iVar7;
+  ushort matchIndex;
+  ushort roundIndex;
+  int iVar2;
+  int val;
+  int memberIndex;
+  int iVar3;
   XUID local_res10;
   
-  iVar4 = lua_gettop(param_1);
-  iVar7 = 1;
-  if (iVar4 != 4) {
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
+  if (iVar2 != 4) {
 LAB_1425b56aa:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.IsUserReady( round, match, team, member )");
+    luaL_error(luaVM,"USAGE: Tournament.IsUserReady( round, match, team, member )");
   }
-  iVar4 = lua_isnumber(param_1,1);
-  if (iVar4 == 0) goto LAB_1425b56aa;
-  iVar4 = lua_isnumber(param_1,2);
-  if (iVar4 == 0) goto LAB_1425b56aa;
-  iVar4 = lua_isnumber(param_1,3);
-  if (iVar4 == 0) goto LAB_1425b56aa;
-  iVar4 = lua_isnumber(param_1,4);
-  if (iVar4 == 0) goto LAB_1425b56aa;
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 == 4) {
-    iVar4 = lua_isnumber(param_1,1);
-    if (iVar4 != 0) {
-      iVar4 = lua_isnumber(param_1,2);
-      if (iVar4 != 0) {
-        iVar4 = lua_isnumber(param_1,3);
-        if (iVar4 != 0) {
-          iVar4 = lua_isnumber(param_1,4);
-          if (iVar4 != 0) {
-            iVar4 = lui_tointeger32(param_1,1);
-            iVar5 = lui_tointeger32(param_1,2);
-            iVar6 = lui_tointeger32(param_1,3);
-            lui_tointeger32(param_1,4);
-            OnlineTournament_GetParticipantByTeam((int)&local_res10,iVar6);
-            uVar2 = truncate_cast<unsigned_short,int>(iVar5);
-            uVar3 = truncate_cast<unsigned_short,int>(iVar4);
-            bVar1 = OnlineTournament_IsUserReadyToStart(local_res10,uVar3,uVar2);
-            lua_pushboolean(param_1,(uint)bVar1);
+  iVar2 = lua_isnumber(luaVM,1);
+  if (iVar2 == 0) goto LAB_1425b56aa;
+  iVar2 = lua_isnumber(luaVM,2);
+  if (iVar2 == 0) goto LAB_1425b56aa;
+  iVar2 = lua_isnumber(luaVM,3);
+  if (iVar2 == 0) goto LAB_1425b56aa;
+  iVar2 = lua_isnumber(luaVM,4);
+  if (iVar2 == 0) goto LAB_1425b56aa;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 4) {
+    iVar2 = lua_isnumber(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lua_isnumber(luaVM,2);
+      if (iVar2 != 0) {
+        iVar2 = lua_isnumber(luaVM,3);
+        if (iVar2 != 0) {
+          iVar2 = lua_isnumber(luaVM,4);
+          if (iVar2 != 0) {
+            iVar2 = lui_tointeger32(luaVM,1);
+            val = lui_tointeger32(luaVM,2);
+            memberIndex = lui_tointeger32(luaVM,3);
+            lui_tointeger32(luaVM,4);
+            OnlineTournament_GetParticipantByTeam((int)&local_res10,memberIndex);
+            matchIndex = truncate_cast<unsigned_short,int>(val);
+            roundIndex = truncate_cast<unsigned_short,int>(iVar2);
+            bVar1 = OnlineTournament_IsUserReadyToStart(local_res10,roundIndex,matchIndex);
+            lua_pushboolean(luaVM,(uint)bVar1);
             goto LAB_1425b57b3;
           }
         }
       }
     }
   }
-  iVar7 = 0;
+  iVar3 = 0;
 LAB_1425b57b3:
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < iVar7) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar7;
+  return iVar3;
 }
 
 
@@ -1912,7 +1912,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetParticipa
 
 // 1425B38D0  LUI_LuaCall_LUITournamentPackage_GetParticipantHealth  (lui/lui_cod_tournament.cpp:931)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetParticipantHealth(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetParticipantHealth(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -1920,45 +1920,45 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_GetParticipantHealth(lua_State *par
   int iVar3;
   int iVar4;
   int iVar5;
-  TournamentTeam TVar6;
+  TournamentTeam team;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar5 = 1;
   if (iVar2 != 4) {
 LAB_1425b3927:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.IsUserReady( round, match, team, member )");
+    luaL_error(luaVM,"USAGE: Tournament.IsUserReady( round, match, team, member )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_1425b3927;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_1425b3927;
-  iVar2 = lua_isnumber(param_1,3);
+  iVar2 = lua_isnumber(luaVM,3);
   if (iVar2 == 0) goto LAB_1425b3927;
-  iVar2 = lua_isnumber(param_1,4);
+  iVar2 = lua_isnumber(luaVM,4);
   if (iVar2 == 0) goto LAB_1425b3927;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 4) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isnumber(param_1,3);
+        iVar2 = lua_isnumber(luaVM,3);
         if (iVar2 != 0) {
-          iVar2 = lua_isnumber(param_1,4);
+          iVar2 = lua_isnumber(luaVM,4);
           if (iVar2 != 0) {
-            iVar2 = lui_tointeger32(param_1,1);
-            iVar3 = lui_tointeger32(param_1,2);
-            iVar4 = lui_tointeger32(param_1,3);
-            TVar6 = (TournamentTeam)iVar4;
+            iVar2 = lui_tointeger32(luaVM,1);
+            iVar3 = lui_tointeger32(luaVM,2);
+            iVar4 = lui_tointeger32(luaVM,3);
+            team = (TournamentTeam)iVar4;
             bVar1 = OnlineTournament_AreTeamsFlippedForBracket((ushort)iVar2,(ushort)iVar3);
             if (bVar1) {
-              TVar6 = TVar6 == TEAM_0;
+              team = team == TEAM_0;
             }
-            iVar4 = lui_tointeger32(param_1,4);
+            iVar4 = lui_tointeger32(luaVM,4);
             iVar2 = OnlineTournament_GetParticipantHealthByTeam
-                              ((ushort)iVar2,(ushort)iVar3,TVar6,iVar4);
-            lua_pushinteger(param_1,(longlong)iVar2);
+                              ((ushort)iVar2,(ushort)iVar3,team,iVar4);
+            lua_pushinteger(luaVM,(longlong)iVar2);
             goto LAB_1425b3a27;
           }
         }
@@ -1967,11 +1967,11 @@ LAB_1425b3927:
   }
   iVar5 = 0;
 LAB_1425b3a27:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1994,45 +1994,45 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetMapNameFo
 
 // 1425B30F0  LUI_LuaCall_LUITournamentPackage_GetMapNameForRound  (lui/lui_cod_tournament.cpp:973)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetMapNameForRound(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetMapNameForRound(lua_State *luaVM)
 
 {
-  ushort uVar1;
+  ushort roundIndex;
+  int iVar1;
+  char *str;
   int iVar2;
-  char *pcVar3;
-  int iVar4;
   
-  iVar2 = lua_gettop(param_1);
-  iVar4 = 1;
-  if (iVar2 != 1) {
+  iVar1 = lua_gettop(luaVM);
+  iVar2 = 1;
+  if (iVar1 != 1) {
 LAB_1425b3119:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetMapNameForRound( round )");
+    luaL_error(luaVM,"USAGE: Tournament.GetMapNameForRound( round )");
   }
-  iVar2 = lua_isnumber(param_1,1);
-  if (iVar2 == 0) goto LAB_1425b3119;
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
-    if (iVar2 != 0) {
-      iVar2 = lui_tointeger32(param_1,1);
-      uVar1 = truncate_cast<unsigned_short,int>(iVar2);
-      pcVar3 = OnlineTournament_GetMapNameForRound(uVar1);
-      lua_pushstring(param_1,pcVar3);
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 == 0) goto LAB_1425b3119;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 == 1) {
+    iVar1 = lua_isnumber(luaVM,1);
+    if (iVar1 != 0) {
+      iVar1 = lui_tointeger32(luaVM,1);
+      roundIndex = truncate_cast<unsigned_short,int>(iVar1);
+      str = OnlineTournament_GetMapNameForRound(roundIndex);
+      lua_pushstring(luaVM,str);
       goto LAB_1425b316a;
     }
   }
-  iVar4 = 0;
+  iVar2 = 0;
 LAB_1425b316a:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar2;
 }
 
 
@@ -2052,33 +2052,33 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetPartySize
 // 1425B3AC0  LUI_LuaCall_LUITournamentPackage_GetPartySize  (lui/lui_cod_tournament.cpp:996)
 // global DVARINT_online_tournament_definition_partysize 150a514e8 HighGlobal dvar_t * (8)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetPartySize(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetPartySize(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetPartySize()");
+    luaL_error(luaVM,"USAGE: Tournament.GetPartySize()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     iVar2 = Dvar_GetInt_Internal_DebugName
                       (DVARINT_online_tournament_definition_partysize,
                        "online_tournament_definition_partysize");
-    lua_pushinteger(param_1,(longlong)iVar2);
+    lua_pushinteger(luaVM,(longlong)iVar2);
   }
   uVar3 = (uint)(iVar1 == 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar1) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2100,33 +2100,33 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetNumberOfT
 // 1425B3810  LUI_LuaCall_LUITournamentPackage_GetNumberOfTeams  (lui/lui_cod_tournament.cpp:1015)
 // global DVARINT_online_tournament_definition_teamcount 150a514f0 HighGlobal dvar_t * (8)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetNumberOfTeams(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetNumberOfTeams(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetNumberOfTeams()");
+    luaL_error(luaVM,"USAGE: Tournament.GetNumberOfTeams()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     iVar2 = Dvar_GetInt_Internal_DebugName
                       (DVARINT_online_tournament_definition_teamcount,
                        "online_tournament_definition_teamcount");
-    lua_pushinteger(param_1,(longlong)iVar2);
+    lua_pushinteger(luaVM,(longlong)iVar2);
   }
   uVar3 = (uint)(iVar1 == 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar1) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2147,29 +2147,29 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetAverageDu
 
 // 1425B2F10  LUI_LuaCall_LUITournamentPackage_GetAverageDuration  (lui/lui_cod_tournament.cpp:1034)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetAverageDuration(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetAverageDuration(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetAverageDuration()");
+    luaL_error(luaVM,"USAGE: Tournament.GetAverageDuration()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
-    lua_pushinteger(param_1,10);
+    lua_pushinteger(luaVM,10);
   }
   uVar2 = (uint)(iVar1 == 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar2 <= iVar1) {
     return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2190,31 +2190,31 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_HasValidData
 
 // 1425B4FA0  LUI_LuaCall_LUITournamentPackage_HasValidDatacenter  (lui/lui_cod_tournament.cpp:1054)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_HasValidDatacenter(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_HasValidDatacenter(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.HasValidDatacenter()");
+    luaL_error(luaVM,"USAGE: Tournament.HasValidDatacenter()");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 0) {
     bVar1 = OnlineTournament_HasValidDatacenter();
-    lua_pushboolean(param_1,(uint)bVar1);
+    lua_pushboolean(luaVM,(uint)bVar1);
   }
   uVar3 = (uint)(iVar2 == 0);
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar2) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2235,32 +2235,32 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_IsSignedUp__
 
 // 1425B5530  LUI_LuaCall_LUITournamentPackage_IsSignedUp  (lui/lui_cod_tournament.cpp:1075)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_IsSignedUp(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_IsSignedUp(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.IsSignedUp( controller )");
+    luaL_error(luaVM,"USAGE: Tournament.IsSignedUp( controller )");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    lui_tointeger32(param_1,1);
+    lui_tointeger32(luaVM,1);
     bVar1 = OnlineTournament_IsQueuedUpForNextTournament();
-    lua_pushboolean(param_1,(uint)bVar1);
+    lua_pushboolean(luaVM,(uint)bVar1);
   }
   uVar3 = (uint)(iVar2 == 1);
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar2) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2281,29 +2281,29 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetSignUpCos
 
 // 1425B40D0  LUI_LuaCall_LUITournamentPackage_GetSignUpCost  (lui/lui_cod_tournament.cpp:1099)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetSignUpCost(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetSignUpCost(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetSignUpCost()");
+    luaL_error(luaVM,"USAGE: Tournament.GetSignUpCost()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
-    lua_pushinteger(param_1,200);
+    lua_pushinteger(luaVM,200);
   }
   uVar2 = (uint)(iVar1 == 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar2 <= iVar1) {
     return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2324,32 +2324,32 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_RequestSignU
 
 // 1425B5AD0  LUI_LuaCall_LUITournamentPackage_RequestSignUp  (lui/lui_cod_tournament.cpp:1119)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_RequestSignUp(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_RequestSignUp(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  uint uVar3;
+  int controllerIndex;
+  uint uVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.RequestSignUp( controller )");
+    luaL_error(luaVM,"USAGE: Tournament.RequestSignUp( controller )");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar2 = lui_tointeger32(param_1,1);
-    OnlineTournament_SetQueuedUpForNextTournament(iVar2,true);
-    lua_pushboolean(param_1,1);
+    controllerIndex = lui_tointeger32(luaVM,1);
+    OnlineTournament_SetQueuedUpForNextTournament(controllerIndex,true);
+    lua_pushboolean(luaVM,1);
   }
-  uVar3 = (uint)(iVar1 == 1);
-  iVar1 = lua_gettop(param_1);
-  if ((int)uVar3 <= iVar1) {
-    return uVar3;
+  uVar2 = (uint)(iVar1 == 1);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar2 <= iVar1) {
+    return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2371,38 +2371,38 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetRewards__
 // 1425B3CC0  LUI_LuaCall_LUITournamentPackage_GetRewards  (lui/lui_cod_tournament.cpp:1151)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetRewards(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetRewards(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   longlong lVar3;
-  longlong lVar4;
+  longlong key;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetRewards()");
+    luaL_error(luaVM,"USAGE: Tournament.GetRewards()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
-    lua_createtable(param_1,0,0);
-    LUI_BeginTable("Rewards",param_1);
+    lua_createtable(luaVM,0,0);
+    LUI_BeginTable("Rewards",luaVM);
     iVar1 = 1;
-    lVar4 = 1;
+    key = 1;
     lVar3 = 3;
     do {
-      LUI_BeginTable(lVar4,param_1);
-      LUI_SetTableInt("lootID",0x753c,param_1);
-      LUI_BeginTable("AdditionalRewards",param_1);
-      LUI_SetTableInt("XP",1000,param_1);
-      LUI_SetTableInt("CP",200,param_1);
+      LUI_BeginTable(key,luaVM);
+      LUI_SetTableInt("lootID",0x753c,luaVM);
+      LUI_BeginTable("AdditionalRewards",luaVM);
+      LUI_SetTableInt("XP",1000,luaVM);
+      LUI_SetTableInt("CP",200,luaVM);
       LUI_BeginTable("lootItems",1,0,LUI_luaVM);
       LUI_SetTableInt(1,170000,LUI_luaVM);
       LUI_EndTable(LUI_luaVM);
       LUI_EndTable(LUI_luaVM);
       LUI_EndTable(LUI_luaVM);
-      lVar4 = lVar4 + 1;
+      key = key + 1;
       lVar3 = lVar3 + -1;
     } while (lVar3 != 0);
     LUI_EndTable(LUI_luaVM);
@@ -2410,11 +2410,11 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_GetRewards(lua_State *param_1)
   else {
     iVar1 = 0;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2437,31 +2437,31 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetTimeToSta
 
 // 1425B48C0  LUI_LuaCall_LUITournamentPackage_GetTimeToStart  (lui/lui_cod_tournament.cpp:1190)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetTimeToStart(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetTimeToStart(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetTimeToStart()");
+    luaL_error(luaVM,"USAGE: Tournament.GetTimeToStart()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     iVar2 = OnlineTournament_GetTimeUntilMyTournament();
-    lua_pushinteger(param_1,(longlong)iVar2);
+    lua_pushinteger(luaVM,(longlong)iVar2);
   }
   uVar3 = (uint)(iVar1 == 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar1) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2482,7 +2482,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetMyTournam
 
 // 1425B35E0  LUI_LuaCall_LUITournamentPackage_GetMyTournamentTime  (lui/lui_cod_tournament.cpp:1209)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyTournamentTime(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyTournamentTime(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2490,25 +2490,25 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_GetMyTournamentTime(lua_State *para
   int iVar3;
   uint uVar4;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetMyTournamentTime()");
+    luaL_error(luaVM,"USAGE: Tournament.GetMyTournamentTime()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     iVar2 = OnlineTournament_GetTimeUntilMyTournament();
     iVar3 = Sys_Milliseconds();
-    lua_pushinteger(param_1,(longlong)(iVar3 + iVar2 * 1000));
+    lua_pushinteger(luaVM,(longlong)(iVar3 + iVar2 * 1000));
   }
   uVar4 = (uint)(iVar1 == 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar4 <= iVar1) {
     return uVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2529,32 +2529,32 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_CancelSignUp
 
 // 1425B2D20  LUI_LuaCall_LUITournamentPackage_CancelSignUp  (lui/lui_cod_tournament.cpp:1230)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_CancelSignUp(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_CancelSignUp(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  uint uVar3;
+  int controllerIndex;
+  uint uVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.CancelSignUp( controller )");
+    luaL_error(luaVM,"USAGE: Tournament.CancelSignUp( controller )");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar2 = lui_tointeger32(param_1,1);
-    OnlineTournament_SetQueuedUpForNextTournament(iVar2,false);
-    lua_pushboolean(param_1,1);
+    controllerIndex = lui_tointeger32(luaVM,1);
+    OnlineTournament_SetQueuedUpForNextTournament(controllerIndex,false);
+    lua_pushboolean(luaVM,1);
   }
-  uVar3 = (uint)(iVar1 == 1);
-  iVar1 = lua_gettop(param_1);
-  if ((int)uVar3 <= iVar1) {
-    return uVar3;
+  uVar2 = (uint)(iVar1 == 1);
+  iVar1 = lua_gettop(luaVM);
+  if ((int)uVar2 <= iVar1) {
+    return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2576,7 +2576,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetSignUpEnd
 // 1425B4170  LUI_LuaCall_LUITournamentPackage_GetSignUpEndTime  (lui/lui_cod_tournament.cpp:1251)
 // global DVARINT_online_tournament_registration_cutoff_time 150a51538 HighGlobal dvar_t * (8)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetSignUpEndTime(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetSignUpEndTime(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2584,12 +2584,12 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_GetSignUpEndTime(lua_State *param_1
   int iVar3;
   int iVar4;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetSignUpEndTime()");
+    luaL_error(luaVM,"USAGE: Tournament.GetSignUpEndTime()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     iVar2 = Dvar_GetInt_Internal_DebugName
                       (DVARINT_online_tournament_registration_cutoff_time,
@@ -2600,16 +2600,16 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_GetSignUpEndTime(lua_State *param_1
       iVar3 = OnlineTournament_GetTimeUntilNextTournament(1);
     }
     iVar4 = Sys_Milliseconds();
-    lua_pushinteger(param_1,(longlong)(iVar4 + (iVar3 - iVar2) * 1000));
+    lua_pushinteger(luaVM,(longlong)(iVar4 + (iVar3 - iVar2) * 1000));
   }
   else {
     iVar1 = 0;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2632,68 +2632,68 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetSubMatchW
 
 // 1425B4270  LUI_LuaCall_LUITournamentPackage_GetSubMatchWinner  (lui/lui_cod_tournament.cpp:1281)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetSubMatchWinner(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetSubMatchWinner(lua_State *luaVM)
 
 {
   bool bVar1;
-  ushort uVar2;
-  ushort uVar3;
-  int iVar4;
-  int iVar5;
+  ushort roundIndex;
+  ushort matchIndex;
+  int iVar2;
+  int iVar3;
   
-  iVar4 = lua_gettop(param_1);
-  iVar5 = 1;
-  if (iVar4 != 3) {
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
+  if (iVar2 != 3) {
 LAB_1425b42b8:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetSubMatchWinner( round, match, subMatch )");
+    luaL_error(luaVM,"USAGE: Tournament.GetSubMatchWinner( round, match, subMatch )");
   }
-  iVar4 = lua_isnumber(param_1,1);
-  if (iVar4 == 0) goto LAB_1425b42b8;
-  iVar4 = lua_isnumber(param_1,2);
-  if (iVar4 == 0) goto LAB_1425b42b8;
-  iVar4 = lua_isnumber(param_1,3);
-  if (iVar4 == 0) goto LAB_1425b42b8;
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 == 3) {
-    iVar4 = lua_isnumber(param_1,1);
-    if (iVar4 != 0) {
-      iVar4 = lua_isnumber(param_1,2);
-      if (iVar4 != 0) {
-        iVar4 = lua_isnumber(param_1,3);
-        if (iVar4 != 0) {
-          iVar4 = lui_tointeger32(param_1,1);
-          uVar2 = truncate_cast<unsigned_short,int>(iVar4);
-          iVar4 = lui_tointeger32(param_1,2);
-          uVar3 = truncate_cast<unsigned_short,int>(iVar4);
-          iVar4 = lui_tointeger32(param_1,3);
-          iVar4 = OnlineTournament_GetScoreHistoryEntryForBracket(uVar2,uVar3,iVar4);
-          bVar1 = OnlineTournament_AreTeamsFlippedForBracket(uVar2,uVar3);
+  iVar2 = lua_isnumber(luaVM,1);
+  if (iVar2 == 0) goto LAB_1425b42b8;
+  iVar2 = lua_isnumber(luaVM,2);
+  if (iVar2 == 0) goto LAB_1425b42b8;
+  iVar2 = lua_isnumber(luaVM,3);
+  if (iVar2 == 0) goto LAB_1425b42b8;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 3) {
+    iVar2 = lua_isnumber(luaVM,1);
+    if (iVar2 != 0) {
+      iVar2 = lua_isnumber(luaVM,2);
+      if (iVar2 != 0) {
+        iVar2 = lua_isnumber(luaVM,3);
+        if (iVar2 != 0) {
+          iVar2 = lui_tointeger32(luaVM,1);
+          roundIndex = truncate_cast<unsigned_short,int>(iVar2);
+          iVar2 = lui_tointeger32(luaVM,2);
+          matchIndex = truncate_cast<unsigned_short,int>(iVar2);
+          iVar2 = lui_tointeger32(luaVM,3);
+          iVar2 = OnlineTournament_GetScoreHistoryEntryForBracket(roundIndex,matchIndex,iVar2);
+          bVar1 = OnlineTournament_AreTeamsFlippedForBracket(roundIndex,matchIndex);
           if (bVar1) {
-            if (iVar4 == 0) {
-              iVar4 = 1;
+            if (iVar2 == 0) {
+              iVar2 = 1;
             }
-            else if (iVar4 == 1) {
-              iVar4 = 0;
+            else if (iVar2 == 1) {
+              iVar2 = 0;
             }
           }
-          lua_pushinteger(param_1,(longlong)iVar4);
+          lua_pushinteger(luaVM,(longlong)iVar2);
           goto LAB_1425b43ae;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar3 = 0;
 LAB_1425b43ae:
-  iVar4 = lua_gettop(param_1);
-  if (iVar4 < iVar5) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar3;
 }
 
 
@@ -2712,52 +2712,52 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetCurrentSu
 
 // 1425B2FB0  LUI_LuaCall_LUITournamentPackage_GetCurrentSubMatchIndex  (lui/lui_cod_tournament.cpp:1323)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetCurrentSubMatchIndex(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetCurrentSubMatchIndex(lua_State *luaVM)
 
 {
-  ushort uVar1;
-  ushort uVar2;
-  int iVar3;
-  int iVar4;
+  ushort roundIndex;
+  ushort matchIndex;
+  int iVar1;
+  int iVar2;
   
-  iVar3 = lua_gettop(param_1);
-  iVar4 = 1;
-  if (iVar3 != 2) {
+  iVar1 = lua_gettop(luaVM);
+  iVar2 = 1;
+  if (iVar1 != 2) {
 LAB_1425b2fe9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetSubMatchWinner( round, match )");
+    luaL_error(luaVM,"USAGE: Tournament.GetSubMatchWinner( round, match )");
   }
-  iVar3 = lua_isnumber(param_1,1);
-  if (iVar3 == 0) goto LAB_1425b2fe9;
-  iVar3 = lua_isnumber(param_1,2);
-  if (iVar3 == 0) goto LAB_1425b2fe9;
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 2) {
-    iVar3 = lua_isnumber(param_1,1);
-    if (iVar3 != 0) {
-      iVar3 = lua_isnumber(param_1,2);
-      if (iVar3 != 0) {
-        iVar3 = lui_tointeger32(param_1,1);
-        uVar1 = truncate_cast<unsigned_short,int>(iVar3);
-        iVar3 = lui_tointeger32(param_1,2);
-        uVar2 = truncate_cast<unsigned_short,int>(iVar3);
-        iVar3 = OnlineTournament_GetCurrentSubMatchIndex(uVar1,uVar2);
-        lua_pushinteger(param_1,(longlong)iVar3);
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 == 0) goto LAB_1425b2fe9;
+  iVar1 = lua_isnumber(luaVM,2);
+  if (iVar1 == 0) goto LAB_1425b2fe9;
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 == 2) {
+    iVar1 = lua_isnumber(luaVM,1);
+    if (iVar1 != 0) {
+      iVar1 = lua_isnumber(luaVM,2);
+      if (iVar1 != 0) {
+        iVar1 = lui_tointeger32(luaVM,1);
+        roundIndex = truncate_cast<unsigned_short,int>(iVar1);
+        iVar1 = lui_tointeger32(luaVM,2);
+        matchIndex = truncate_cast<unsigned_short,int>(iVar1);
+        iVar1 = OnlineTournament_GetCurrentSubMatchIndex(roundIndex,matchIndex);
+        lua_pushinteger(luaVM,(longlong)iVar1);
         goto LAB_1425b3070;
       }
     }
   }
-  iVar4 = 0;
+  iVar2 = 0;
 LAB_1425b3070:
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar2;
 }
 
 
@@ -2776,43 +2776,43 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetNumSubMat
 
 // 1425B3700  LUI_LuaCall_LUITournamentPackage_GetNumSubMatches  (lui/lui_cod_tournament.cpp:1350)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetNumSubMatches(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetNumSubMatches(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar2 = 1;
   if (iVar1 != 2) {
 LAB_1425b3739:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetNumSubMatches( round, match )");
+    luaL_error(luaVM,"USAGE: Tournament.GetNumSubMatches( round, match )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_1425b3739;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_1425b3739;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        lui_tointeger32(param_1,1);
-        lui_tointeger32(param_1,2);
-        lua_pushinteger(param_1,8);
+        lui_tointeger32(luaVM,1);
+        lui_tointeger32(luaVM,2);
+        lua_pushinteger(luaVM,8);
         goto LAB_1425b379c;
       }
     }
   }
   iVar2 = 0;
 LAB_1425b379c:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2835,33 +2835,33 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_IsBanned__(v
 
 // 1425B5040  LUI_LuaCall_LUITournamentPackage_IsBanned  (lui/lui_cod_tournament.cpp:1379)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_IsBanned(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_IsBanned(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
-  uint uVar4;
+  int controllerIndex;
+  uint uVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.IsBanned( controller )");
+    luaL_error(luaVM,"USAGE: Tournament.IsBanned( controller )");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar3 = lui_tointeger32(param_1,1);
-    bVar1 = LiveAntiCheat_FeatureIsBanned(iVar3,6);
-    lua_pushboolean(param_1,(uint)bVar1);
+    controllerIndex = lui_tointeger32(luaVM,1);
+    bVar1 = LiveAntiCheat_FeatureIsBanned(controllerIndex,6);
+    lua_pushboolean(luaVM,(uint)bVar1);
   }
-  uVar4 = (uint)(iVar2 == 1);
-  iVar2 = lua_gettop(param_1);
-  if ((int)uVar4 <= iVar2) {
-    return uVar4;
+  uVar3 = (uint)(iVar2 == 1);
+  iVar2 = lua_gettop(luaVM);
+  if ((int)uVar3 <= iVar2) {
+    return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2882,7 +2882,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_GetTimeRemai
 
 // 1425B47E0  LUI_LuaCall_LUITournamentPackage_GetTimeRemainingOnBan  (lui/lui_cod_tournament.cpp:1399)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_GetTimeRemainingOnBan(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_GetTimeRemainingOnBan(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2890,26 +2890,26 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_GetTimeRemainingOnBan(lua_State *pa
   __time64_t _Var3;
   uint uVar4;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.GetTimeRemainingOnBan( controller )");
+    luaL_error(luaVM,"USAGE: Tournament.GetTimeRemainingOnBan( controller )");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar2 = lui_tointeger32(param_1,1);
+    iVar2 = lui_tointeger32(luaVM,1);
     iVar2 = LiveAntiCheat_FeatureGetBanEndTimeLocal(iVar2,6);
     _Var3 = _time64((__time64_t *)0x0);
-    lua_pushinteger(param_1,(longlong)((iVar2 - (int)_Var3) * 1000));
+    lua_pushinteger(luaVM,(longlong)((iVar2 - (int)_Var3) * 1000));
   }
   uVar4 = (uint)(iVar1 == 1);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar4 <= iVar1) {
     return uVar4;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2930,29 +2930,29 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_ShouldShowWa
 
 // 1425B5CB0  LUI_LuaCall_LUITournamentPackage_ShouldShowWarning  (lui/lui_cod_tournament.cpp:1422)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_ShouldShowWarning(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_ShouldShowWarning(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Tournament.ShouldShowWarning( controller )");
+    luaL_error(luaVM,"USAGE: Tournament.ShouldShowWarning( controller )");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    lua_pushboolean(param_1,0);
+    lua_pushboolean(luaVM,0);
   }
   uVar2 = (uint)(iVar1 == 1);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)uVar2 <= iVar1) {
     return uVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2973,19 +2973,19 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_IsSimModeEna
 
 // 1425B55E0  LUI_LuaCall_LUITournamentPackage_IsSimModeEnabled  (lui/lui_cod_tournament.cpp:1443)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_IsSimModeEnabled(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_IsSimModeEnabled(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = OnlineTournamentSim_IsSimModeEnabled();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3008,7 +3008,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_StartSim__(v
 
 // 1425B5EA0  LUI_LuaCall_LUITournamentPackage_StartSim  (lui/lui_cod_tournament.cpp:1463)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_StartSim(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_StartSim(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -3018,11 +3018,11 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_StartSim(lua_State *param_1)
   if (bVar1) {
     OnlineTournament_StartSim();
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3045,7 +3045,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_StartSimMatc
 
 // 1425B5F00  LUI_LuaCall_LUITournamentPackage_StartSimMatchPreview  (lui/lui_cod_tournament.cpp:1484)
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_StartSimMatchPreview(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_StartSimMatchPreview(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -3054,15 +3054,15 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_StartSimMatchPreview(lua_State *par
   
   bVar1 = OnlineTournamentSim_IsSimModeEnabled();
   if (bVar1) {
-    iVar2 = lui_tointeger32(param_1,1);
-    iVar3 = lui_tointeger32(param_1,2);
+    iVar2 = lui_tointeger32(luaVM,1);
+    iVar3 = lui_tointeger32(luaVM,2);
     OnlineTournamentSim_StartFakeMatchPreview((ushort)iVar2,(ushort)iVar3);
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3090,27 +3090,27 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUITournamentPackage_CanPartyEnte
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUITournamentPackage_CanPartyEnterTournament(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUITournamentPackage_CanPartyEnterTournament(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Engine.CanPartyEnterTournament()\n");
+    luaL_error(luaVM,"USAGE: Engine.CanPartyEnterTournament()\n");
   }
   uVar2 = Party_CountUIVisibleMembers(&g_partyData);
   iVar1 = Dvar_GetInt_Internal_DebugName
                     (DVARINT_online_tournament_definition_partysize,
                      "online_tournament_definition_partysize");
-  lua_pushboolean(param_1,(uint)((int)uVar2 <= iVar1));
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)((int)uVar2 <= iVar1));
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3121,30 +3121,30 @@ int __cdecl LUI_LuaCall_LUITournamentPackage_CanPartyEnterTournament(lua_State *
 // 1425B27D0  LUI_CoD_RegisterTournamentFunctions  (lui/lui_cod_tournament.cpp:1517)
 // global list 15478e558 HighGlobal LUIMethod<LUITournamentPackage> * (8)
 
-void __cdecl LUI_CoD_RegisterTournamentFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterTournamentFunctions(lua_State *luaVM)
 
 {
   LUIMethod<LUITournamentPackage> *pLVar1;
   int iVar2;
   
-  lua_getfield(param_1,-0x2712,"Tournament");
-  iVar2 = lua_type(param_1,-1);
+  lua_getfield(luaVM,-0x2712,"Tournament");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 0) {
-    lua_settop(param_1,-2);
-    lua_createtable(param_1,0,0);
-    lua_setfield(param_1,-0x2712,"Tournament");
-    lua_getfield(param_1,-0x2712,"Tournament");
+    lua_settop(luaVM,-2);
+    lua_createtable(luaVM,0,0);
+    lua_setfield(luaVM,-0x2712,"Tournament");
+    lua_getfield(luaVM,-0x2712,"Tournament");
   }
-  iVar2 = lua_type(param_1,-1);
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 5) {
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     for (pLVar1 = LUIMethod<LUITournamentPackage>::list;
         pLVar1 != (LUIMethod<LUITournamentPackage> *)0x0; pLVar1 = pLVar1->next) {
-      lua_pushstring(param_1,pLVar1->name);
-      lua_pushcclosure(param_1,pLVar1->func,0);
-      lua_settable(param_1,iVar2);
+      lua_pushstring(luaVM,pLVar1->name);
+      lua_pushcclosure(luaVM,pLVar1->func,0);
+      lua_settable(luaVM,iVar2);
     }
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
     return;
   }
                     /* WARNING: Subroutine does not return */

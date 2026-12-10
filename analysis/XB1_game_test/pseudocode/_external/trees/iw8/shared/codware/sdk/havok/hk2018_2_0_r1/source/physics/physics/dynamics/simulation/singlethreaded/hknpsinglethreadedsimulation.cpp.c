@@ -9,20 +9,21 @@
 
 void __cdecl
 `anonymous_namespace'::hknpSingleThreadedSimulation_collideInternal
-          (hknpSimulationThreadContext *param_1,hknpCollisionCacheManager *param_2,
-          hknpCdPairStream *param_3,hkBlockStream *param_4,hkBlockStream *param_5,
-          hknpCsContactJacRange *param_6,hknpCsContactJacRange *param_7)
+          (hknpSimulationThreadContext *threadContext,hknpCollisionCacheManager *cacheManager,
+          hknpCdPairStream *activePairStreamOut,hkBlockStream *movingJacStreamOut,
+          hkBlockStream *fixedJacStreamOut,hknpCsContactJacRange *movingJacRangeOut,
+          hknpCsContactJacRange *fixedJacRangeOut)
 
 {
   hknpCollisionCacheStream *phVar1;
   int iVar2;
-  hknpWorld *phVar3;
-  hkThreadLocalBlockStreamAllocator *phVar4;
-  hknpConstraintSolver *phVar5;
+  hknpWorld *world;
+  hkThreadLocalBlockStreamAllocator *phVar3;
+  hknpConstraintSolver *phVar4;
+  SolveStateInfo SVar5;
   SolveStateInfo SVar6;
-  SolveStateInfo SVar7;
-  LPVOID pvVar8;
-  hkMonitorStream *phVar9;
+  LPVOID pvVar7;
+  hkMonitorStream *stream;
   hkMemoryAllocator *this;
   undefined1 auStackY_1008 [32];
   Writer local_f80;
@@ -71,13 +72,13 @@ void __cdecl
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1008;
-  if ((*(int *)&(param_2->m_existingCacheStream).m_caches.field_0x8 != 0) ||
-     (*(int *)&(param_2->m_newCacheStream).m_caches.field_0x8 != 0)) {
-    phVar3 = (hknpWorld *)param_1->m_world;
+  if ((*(int *)&(cacheManager->m_existingCacheStream).m_caches.field_0x8 != 0) ||
+     (*(int *)&(cacheManager->m_newCacheStream).m_caches.field_0x8 != 0)) {
+    world = (hknpWorld *)threadContext->m_world;
     local_e98.m_accessSize.member = 0;
     local_e98.m_blockStream = (hkBlockStream *)0x0;
     hkBlockStream::Writer::setToEndOfStream
-              (&local_e98,param_1->m_blockAllocator,(hkBlockStream *)param_3);
+              (&local_e98,threadContext->m_blockAllocator,(hkBlockStream *)activePairStreamOut);
     local_258._16_8_ = local_228;
     local_158.m_blocks._padding_ = (longlong)local_158.m_blocks.m_storage;
     local_258._0_8_ = (hkBlockStreamAllocator *)0x0;
@@ -87,16 +88,16 @@ void __cdecl
     local_158.m_blocks._padding_._0_4_ = 0;
     local_158.m_blocks._padding_._4_4_ = 0x80000018;
     hknpCollisionCacheStreams::init
-              ((hknpCollisionCacheStreams *)local_258,param_1->m_blockAllocator,
+              ((hknpCollisionCacheStreams *)local_258,threadContext->m_blockAllocator,
                "hknpSingleThreadedSimulation::updatedCacheStream");
     local_d38._36_4_ = 0;
     local_d38._0_8_ = (hkBlockStream *)0x0;
     local_d10.m_accessSize.member = 0;
     local_d10.m_blockStream = (hkBlockStream *)0x0;
-    phVar4 = param_1->m_blockAllocator;
-    hkBlockStream::Writer::setToStartOfStream((Writer *)local_d38,phVar4,(hkBlockStream *)local_258)
+    phVar3 = threadContext->m_blockAllocator;
+    hkBlockStream::Writer::setToStartOfStream((Writer *)local_d38,phVar3,(hkBlockStream *)local_258)
     ;
-    hkBlockStream::Writer::setToStartOfStream(&local_d10,phVar4,&local_158);
+    hkBlockStream::Writer::setToStartOfStream(&local_d10,phVar3,&local_158);
     local_458._16_8_ = local_428;
     local_358.m_blocks._padding_ = (longlong)local_358.m_blocks.m_storage;
     local_458._0_8_ = (hkBlockStreamAllocator *)0x0;
@@ -106,16 +107,16 @@ void __cdecl
     local_358.m_blocks._padding_._0_4_ = 0;
     local_358.m_blocks._padding_._4_4_ = 0x80000018;
     hknpCollisionCacheStreams::init
-              ((hknpCollisionCacheStreams *)local_458,param_1->m_blockAllocator,
+              ((hknpCollisionCacheStreams *)local_458,threadContext->m_blockAllocator,
                "hknpSingleThreadedSimulation::inactiveCacheStream");
-    hknpInternalCollideSharedData::hknpInternalCollideSharedData(&local_4a8,phVar3);
+    hknpInternalCollideSharedData::hknpInternalCollideSharedData(&local_4a8,world);
     local_5a8.m_blocks._padding_ = (longlong)local_5a8.m_blocks.m_storage;
     local_5a8.m_allocator = (hkBlockStreamAllocator *)0x0;
     local_5a8.m_blocks._padding_._0_4_ = 0;
     local_5a8.m_blocks._padding_._4_4_ = 0x80000018;
-    hkBlockStream::init(&local_5a8,param_1->m_blockAllocator,
+    hkBlockStream::init(&local_5a8,threadContext->m_blockAllocator,
                         "hknpSingleThreadedSimulation::rebuildCacheStream");
-    local_e38 = param_1->m_blockAllocator;
+    local_e38 = threadContext->m_blockAllocator;
     local_e68._24_8_ = (hkBlockStream *)0x0;
     local_e30.m_blockStream = (hkBlockStream *)0x0;
     local_e40 = 0;
@@ -124,13 +125,13 @@ void __cdecl
     local_e30.m_blockToConsume = (Block *)0x0;
     local_e30.m_allocator = local_e38;
     hkBlockStream::BatchConsumer::setToStartOfStream
-              ((BatchConsumer *)local_e68,(hkBlockStream *)&param_2->m_existingCacheStream);
-    phVar1 = &(param_2->m_existingCacheStream).m_children;
+              ((BatchConsumer *)local_e68,(hkBlockStream *)&cacheManager->m_existingCacheStream);
+    phVar1 = &(cacheManager->m_existingCacheStream).m_children;
     if ((hkBlockStream *)phVar1 != local_e30.m_blockStream) {
       hkBlockStream::BatchConsumerRangeOnly::setStreamImpl
                 ((BatchConsumerRangeOnly *)&local_e30,(hkBlockStream *)phVar1);
     }
-    local_dc8 = param_1->m_blockAllocator;
+    local_dc8 = threadContext->m_blockAllocator;
     local_df8._24_8_ = (hkBlockStream *)0x0;
     local_dc0.m_blockStream = (hkBlockStream *)0x0;
     local_dd0 = 0;
@@ -139,8 +140,8 @@ void __cdecl
     local_dc0.m_blockToConsume = (Block *)0x0;
     local_dc0.m_allocator = local_dc8;
     hkBlockStream::BatchConsumer::setToStartOfStream
-              ((BatchConsumer *)local_df8,(hkBlockStream *)&param_2->m_newCacheStream);
-    phVar1 = &(param_2->m_newCacheStream).m_children;
+              ((BatchConsumer *)local_df8,(hkBlockStream *)&cacheManager->m_newCacheStream);
+    phVar1 = &(cacheManager->m_newCacheStream).m_children;
     if ((hkBlockStream *)phVar1 != local_dc0.m_blockStream) {
       hkBlockStream::BatchConsumerRangeOnly::setStreamImpl
                 ((BatchConsumerRangeOnly *)&local_dc0,(hkBlockStream *)phVar1);
@@ -149,68 +150,74 @@ void __cdecl
     iStack_f58 = 0;
     local_f80.m_blockStream = (hkBlockStream *)0x0;
     local_f54 = 0;
-    hkBlockStream::Writer::setToEndOfStream(&local_f80,param_1->m_blockAllocator,param_4);
+    hkBlockStream::Writer::setToEndOfStream
+              (&local_f80,threadContext->m_blockAllocator,movingJacStreamOut);
     local_f50.m_accessSize.member = 0;
     iStack_f28 = 0;
     local_f50.m_blockStream = (hkBlockStream *)0x0;
     local_f24 = 0;
-    hkBlockStream::Writer::setToEndOfStream(&local_f50,param_1->m_blockAllocator,param_5);
+    hkBlockStream::Writer::setToEndOfStream
+              (&local_f50,threadContext->m_blockAllocator,fixedJacStreamOut);
     local_f18 = &local_f80;
     local_f10 = &local_f50;
-    phVar5 = param_1->m_modifierManager->m_constraintSolvers[0];
-    (**(code **)(*(longlong *)phVar5 + 0x38))(phVar5,param_1->m_jacInjectors,&local_f18,2);
+    phVar4 = threadContext->m_modifierManager->m_constraintSolvers[0];
+    (**(code **)(*(longlong *)phVar4 + 0x38))(phVar4,threadContext->m_jacInjectors,&local_f18,2);
     local_d88._36_4_ = 0;
     local_d88._0_8_ = (hkBlockStream *)0x0;
     local_d60.m_accessSize.member = 0;
     local_d60.m_blockStream = (hkBlockStream *)0x0;
-    phVar4 = param_1->m_blockAllocator;
-    hkBlockStream::Writer::setToStartOfStream((Writer *)local_d88,phVar4,(hkBlockStream *)local_458)
+    phVar3 = threadContext->m_blockAllocator;
+    hkBlockStream::Writer::setToStartOfStream((Writer *)local_d88,phVar3,(hkBlockStream *)local_458)
     ;
-    hkBlockStream::Writer::setToStartOfStream(&local_d60,phVar4,&local_358);
+    hkBlockStream::Writer::setToStartOfStream(&local_d60,phVar3,&local_358);
     local_ec0.m_accessSize.member = 0;
     local_ec0.m_blockStream = (hkBlockStream *)0x0;
-    hkBlockStream::Writer::setToStartOfStream(&local_ec0,param_1->m_blockAllocator,&local_5a8);
+    hkBlockStream::Writer::setToStartOfStream(&local_ec0,threadContext->m_blockAllocator,&local_5a8)
+    ;
     iVar2 = (local_f80.m_blockStream)->m_numTotalElements;
-    *(Block **)param_6 = local_f80.m_currentBlock;
-    *(undefined2 *)&param_6->field_0x8 = (undefined2)local_f80.m_currentByteOffset;
-    *(undefined2 *)&param_6->field_0xa = (undefined2)local_f80.m_currentBlockNumElems;
-    *(int *)&param_6->field_0xc = -(iVar2 + local_f80.m_currentBlockNumElems);
+    *(Block **)movingJacRangeOut = local_f80.m_currentBlock;
+    *(undefined2 *)&movingJacRangeOut->field_0x8 = (undefined2)local_f80.m_currentByteOffset;
+    *(undefined2 *)&movingJacRangeOut->field_0xa = (undefined2)local_f80.m_currentBlockNumElems;
+    *(int *)&movingJacRangeOut->field_0xc = -(iVar2 + local_f80.m_currentBlockNumElems);
     iStack_f58 = 0;
     local_f54 = 0;
     iVar2 = (local_f50.m_blockStream)->m_numTotalElements;
-    *(Block **)param_7 = local_f50.m_currentBlock;
-    *(undefined2 *)&param_7->field_0x8 = (undefined2)local_f50.m_currentByteOffset;
-    *(undefined2 *)&param_7->field_0xa = (undefined2)local_f50.m_currentBlockNumElems;
-    *(int *)&param_7->field_0xc = -(iVar2 + local_f50.m_currentBlockNumElems);
+    *(Block **)fixedJacRangeOut = local_f50.m_currentBlock;
+    *(undefined2 *)&fixedJacRangeOut->field_0x8 = (undefined2)local_f50.m_currentByteOffset;
+    *(undefined2 *)&fixedJacRangeOut->field_0xa = (undefined2)local_f50.m_currentBlockNumElems;
+    *(int *)&fixedJacRangeOut->field_0xc = -(iVar2 + local_f50.m_currentBlockNumElems);
     iStack_f28 = 0;
     local_f24 = 0;
-    pvVar8 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    pvVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     hknpCollideTimers::clear
               (&local_ce8,
-               *(ulonglong *)((longlong)pvVar8 + 8) < *(ulonglong *)((longlong)pvVar8 + 0x18));
+               *(ulonglong *)((longlong)pvVar7 + 8) < *(ulonglong *)((longlong)pvVar7 + 0x18));
     local_ee8.m_accessSize.member = 0;
     local_ee8.m_blockStream = (hkBlockStream *)0x0;
     hkBlockStream::Writer::setToEndOfStream
-              (&local_ee8,param_1->m_blockAllocator,&param_2->m_deferedManifolds);
+              (&local_ee8,threadContext->m_blockAllocator,&cacheManager->m_deferedManifolds);
     hknpCollidePipeline::mergeAndCollide2Streams
-              (param_1,&local_4a8,0,(hknpCollisionCacheConsumers *)local_e68,ALLOW_REBUILD,
+              (threadContext,&local_4a8,0,(hknpCollisionCacheConsumers *)local_e68,ALLOW_REBUILD,
                (hknpCollisionCacheConsumers *)local_df8,IGNORE_REBUILD,
                (hknpCollisionCacheWriters *)local_d38,(hknpCollisionCacheWriters *)local_d88,
                (hknpCdPairWriter *)&local_e98,(hknpCollisionCacheWriter *)&local_ec0,
-               param_1->m_jacInjectors[0],param_1->m_jacInjectors[1],&local_ee8,&local_ce8);
+               threadContext->m_jacInjectors[0],threadContext->m_jacInjectors[1],&local_ee8,
+               &local_ce8);
     hkBlockStream::Writer::finalize(&local_ee8);
-    if ((param_2->m_deferedManifolds).m_numTotalElements != 0) {
+    if ((cacheManager->m_deferedManifolds).m_numTotalElements != 0) {
       hkBlockStream::Writer::finalize(&local_f80);
       hkBlockStream::Writer::finalize(&local_f50);
-      hkBlockStream::Writer::setToEndOfStream(&local_f80,param_1->m_blockAllocator,param_4);
-      hkBlockStream::Writer::setToEndOfStream(&local_f50,param_1->m_blockAllocator,param_5);
-      phVar5 = param_1->m_modifierManager->m_constraintSolvers[0];
-      (**(code **)(*(longlong *)phVar5 + 0x38))(phVar5,param_1->m_jacInjectors,&local_f18,2);
-      local_efc = (param_2->m_deferedManifolds).m_numTotalElements;
+      hkBlockStream::Writer::setToEndOfStream
+                (&local_f80,threadContext->m_blockAllocator,movingJacStreamOut);
+      hkBlockStream::Writer::setToEndOfStream
+                (&local_f50,threadContext->m_blockAllocator,fixedJacStreamOut);
+      phVar4 = threadContext->m_modifierManager->m_constraintSolvers[0];
+      (**(code **)(*(longlong *)phVar4 + 0x38))(phVar4,threadContext->m_jacInjectors,&local_f18,2);
+      local_efc = (cacheManager->m_deferedManifolds).m_numTotalElements;
       local_f08 = (undefined2 *)0x0;
       local_ef8 = (LinkedRange *)0x0;
       if (local_efc != 0) {
-        local_f08 = *(undefined2 **)(param_2->m_deferedManifolds).m_blocks._padding_;
+        local_f08 = *(undefined2 **)(cacheManager->m_deferedManifolds).m_blocks._padding_;
       }
       local_f00 = 0;
       if (local_efc == 0) {
@@ -220,12 +227,13 @@ void __cdecl
         local_efe = *local_f08;
       }
       hknpCollidePipeline::buildJacobiansForManifoldRange
-                (param_1,(hknpModifierSharedData *)&local_4a8,&param_2->m_deferedManifolds,
-                 (LinkedRange *)&local_f08,param_1->m_jacInjectors[0]);
-      hkBlockStream::reset(&param_2->m_deferedManifolds,param_1->m_blockAllocator);
+                (threadContext,(hknpModifierSharedData *)&local_4a8,
+                 &cacheManager->m_deferedManifolds,(LinkedRange *)&local_f08,
+                 threadContext->m_jacInjectors[0]);
+      hkBlockStream::reset(&cacheManager->m_deferedManifolds,threadContext->m_blockAllocator);
     }
-    phVar9 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    hknpCollideTimers::exportTimers(&local_ce8,phVar9);
+    stream = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    hknpCollideTimers::exportTimers(&local_ce8,stream);
     hkBlockStream::Writer::finalize(&local_ec0);
     hkBlockStream::BatchConsumerBase::finalizeConsumer((BatchConsumerBase *)local_e68);
     hkBlockStream::BatchConsumerBase::finalizeConsumer(&local_e30);
@@ -233,34 +241,37 @@ void __cdecl
     hkBlockStream::BatchConsumerBase::finalizeConsumer(&local_dc0);
     hkBlockStream::Writer::finalize((Writer *)local_d88);
     hkBlockStream::Writer::finalize(&local_d60);
-    hkBlockStream::Range::setEndPoint((Range *)param_6,&local_f80);
-    SVar6.m_maxNumPoints = local_f54;
-    SVar6.m_totalBytes = iStack_f58;
-    param_6->m_solveStateInfo = SVar6;
-    hkBlockStream::Range::setEndPoint((Range *)param_7,&local_f50);
-    SVar7.m_maxNumPoints = local_f24;
-    SVar7.m_totalBytes = iStack_f28;
-    param_7->m_solveStateInfo = SVar7;
+    hkBlockStream::Range::setEndPoint((Range *)movingJacRangeOut,&local_f80);
+    SVar5.m_maxNumPoints = local_f54;
+    SVar5.m_totalBytes = iStack_f58;
+    movingJacRangeOut->m_solveStateInfo = SVar5;
+    hkBlockStream::Range::setEndPoint((Range *)fixedJacRangeOut,&local_f50);
+    SVar6.m_maxNumPoints = local_f24;
+    SVar6.m_totalBytes = iStack_f28;
+    fixedJacRangeOut->m_solveStateInfo = SVar6;
     hkBlockStream::Writer::finalize(&local_f80);
     hkBlockStream::Writer::finalize(&local_f50);
     hkBlockStream::Writer::finalize((Writer *)local_d38);
     hkBlockStream::Writer::finalize(&local_d10);
     hkBlockStream::Writer::finalize(&local_e98);
     hknpCollisionCacheStreams::clearAndSteal
-              (&param_2->m_existingCacheStream,param_1->m_blockAllocator,
+              (&cacheManager->m_existingCacheStream,threadContext->m_blockAllocator,
                (hknpCollisionCacheStreams *)local_258);
     hknpCollisionCacheStreams::clear
-              ((hknpCollisionCacheStreams *)local_258,param_1->m_blockAllocator);
-    hkBlockStream::clear((hkBlockStream *)&param_2->m_newCacheStream,param_1->m_blockAllocator);
+              ((hknpCollisionCacheStreams *)local_258,threadContext->m_blockAllocator);
+    hkBlockStream::clear
+              ((hkBlockStream *)&cacheManager->m_newCacheStream,threadContext->m_blockAllocator);
     hkBlockStream::reset
-              ((hkBlockStream *)&(param_2->m_newCacheStream).m_children,param_1->m_blockAllocator);
+              ((hkBlockStream *)&(cacheManager->m_newCacheStream).m_children,
+               threadContext->m_blockAllocator);
     hkBlockStream::append
-              ((hkBlockStream *)&param_2->m_newCacheStream,param_1->m_blockAllocator,&local_5a8);
+              ((hkBlockStream *)&cacheManager->m_newCacheStream,threadContext->m_blockAllocator,
+               &local_5a8);
     hknpDeactivationManager::addDeactivatedCaches
-              (*(hknpDeactivationManager **)&param_1->m_world->field_0x8e0,param_1,
+              (*(hknpDeactivationManager **)&threadContext->m_world->field_0x8e0,threadContext,
                (hknpCollisionCacheStreams *)local_458);
     hknpCollisionCacheStreams::clear
-              ((hknpCollisionCacheStreams *)local_458,param_1->m_blockAllocator);
+              ((hknpCollisionCacheStreams *)local_458,threadContext->m_blockAllocator);
     if (local_5a8.m_allocator != (hkBlockStreamAllocator *)0x0) {
       hkBlockStream::clear(&local_5a8,(hkThreadLocalBlockStreamAllocator *)0x0);
     }
@@ -295,61 +306,60 @@ hknpCsAbstractJacGrid::hknpCsAbstractJacGrid(hknpCsAbstractJacGrid *this)
 
 void __cdecl
 hkAlgorithm::quickSortRecursive<hknpMotionId,hkAlgorithm::less<hknpMotionId>_>
-          (hknpMotionId *param_1,int param_2,int param_3,less<hknpMotionId> param_4)
+          (hknpMotionId *pArr,int d,int h,less<hknpMotionId> cmpLess)
 
 {
   hknpMotionId hVar1;
   hknpMotionId hVar2;
-  int iVar3;
-  uint uVar4;
+  int d_00;
+  uint uVar3;
+  ulonglong uVar4;
+  int h_00;
   ulonglong uVar5;
-  int iVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
+  ulonglong uVar6;
   
-  uVar8 = (ulonglong)param_2;
-  uVar5 = uVar8;
+  uVar6 = (ulonglong)d;
+  uVar4 = uVar6;
   do {
-    iVar3 = (int)uVar5;
-    uVar5 = uVar5 & 0xffffffff;
-    hVar1 = param_1[(longlong)(iVar3 + param_3) >> 1];
-    uVar7 = (longlong)param_3;
-    iVar6 = param_3;
+    d_00 = (int)uVar4;
+    uVar4 = uVar4 & 0xffffffff;
+    hVar1 = pArr[(longlong)(d_00 + h) >> 1];
+    uVar5 = (longlong)h;
+    h_00 = h;
     do {
-      uVar4 = (uint)uVar5;
-      hVar2 = param_1[uVar8];
+      uVar3 = (uint)uVar4;
+      hVar2 = pArr[uVar6];
       while ((uint)hVar2 < (uint)hVar1) {
-        uVar8 = uVar8 + 1;
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-        hVar2 = param_1[uVar8];
+        uVar6 = uVar6 + 1;
+        uVar3 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar3;
+        hVar2 = pArr[uVar6];
       }
-      hVar2 = param_1[uVar7];
+      hVar2 = pArr[uVar5];
       while ((uint)hVar1 < (uint)hVar2) {
-        uVar7 = uVar7 - 1;
-        iVar6 = iVar6 + -1;
-        hVar2 = param_1[uVar7];
+        uVar5 = uVar5 - 1;
+        h_00 = h_00 + -1;
+        hVar2 = pArr[uVar5];
       }
-      if ((longlong)uVar7 < (longlong)uVar8) break;
-      if (uVar7 != uVar8) {
-        hVar2 = param_1[uVar7];
-        param_1[uVar7] = param_1[uVar8];
-        param_1[uVar8] = hVar2;
+      if ((longlong)uVar5 < (longlong)uVar6) break;
+      if (uVar5 != uVar6) {
+        hVar2 = pArr[uVar5];
+        pArr[uVar5] = pArr[uVar6];
+        pArr[uVar6] = hVar2;
       }
-      iVar6 = iVar6 + -1;
-      uVar7 = uVar7 - 1;
-      uVar4 = uVar4 + 1;
-      uVar5 = (ulonglong)uVar4;
-      uVar8 = uVar8 + 1;
-    } while ((longlong)uVar8 <= (longlong)uVar7);
-    if (iVar3 < iVar6) {
-      quickSortRecursive<hknpMotionId,hkAlgorithm::less<hknpMotionId>_>(param_1,iVar3,iVar6,param_4)
-      ;
+      h_00 = h_00 + -1;
+      uVar5 = uVar5 - 1;
+      uVar3 = uVar3 + 1;
+      uVar4 = (ulonglong)uVar3;
+      uVar6 = uVar6 + 1;
+    } while ((longlong)uVar6 <= (longlong)uVar5);
+    if (d_00 < h_00) {
+      quickSortRecursive<hknpMotionId,hkAlgorithm::less<hknpMotionId>_>(pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar4) {
+    if (h <= (int)uVar3) {
       return;
     }
-    uVar5 = (ulonglong)uVar4;
+    uVar4 = (ulonglong)uVar3;
   } while( true );
 }
 
@@ -365,14 +375,15 @@ hkAlgorithm::quickSortRecursive<hknpMotionId,hkAlgorithm::less<hknpMotionId>_>
 
 void __thiscall
 hknpSingleThreadedSimulation::collide
-          (hknpSingleThreadedSimulation *this,hknpSimulationContext *param_1,hknpTaskGraph *param_2)
+          (hknpSingleThreadedSimulation *this,hknpSimulationContext *simulationContext,
+          hknpTaskGraph *__formal)
 
 {
   undefined1 *puVar1;
   undefined2 uVar2;
   undefined2 uVar3;
   int iVar4;
-  hknpWorld *this_00;
+  hknpWorld *world;
   hkBlockStreamCommandWriter *phVar5;
   undefined8 uVar6;
   hknpCollisionCacheManager *phVar7;
@@ -384,14 +395,14 @@ hknpSingleThreadedSimulation::collide
   undefined8 uVar13;
   undefined8 uVar14;
   bool bVar15;
-  hknpSimulationThreadContext *phVar16;
-  hkMonitorStream *phVar17;
-  hkMemoryAllocator *this_01;
-  hkMemoryRouter *phVar18;
-  hknpSingleThreadedSolverData *this_02;
-  hknpSingleThreadedSolverData *phVar19;
-  undefined8 *puVar20;
-  hknpCdPairStream *phVar21;
+  hknpSimulationThreadContext *tl;
+  hkMonitorStream *phVar16;
+  hkMemoryAllocator *this_00;
+  hkMemoryRouter *phVar17;
+  hknpSingleThreadedSolverData *this_01;
+  hknpSingleThreadedSolverData *phVar18;
+  undefined8 *puVar19;
+  hknpCdPairStream *activePairStreamOut;
   undefined1 auStackY_248 [32];
   Range local_208;
   hknpApplyDragTask local_1f8;
@@ -401,59 +412,58 @@ hknpSingleThreadedSimulation::collide
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  phVar16 = hknpSimulationContext::allocateThreadContext(param_1);
-  this_00 = (hknpWorld *)phVar16->m_world;
-  phVar5 = phVar16->m_commandWriter;
+  tl = hknpSimulationContext::allocateThreadContext(simulationContext);
+  world = (hknpWorld *)tl->m_world;
+  phVar5 = tl->m_commandWriter;
   uVar2 = *(undefined2 *)&(phVar5->m_writer).field_0x18;
   uVar3 = *(undefined2 *)&(phVar5->m_writer).field_0x1c;
   uVar6 = *(undefined8 *)&(phVar5->m_writer).field_0x10;
-  *(int *)&(phVar16->m_currentGridEntryRange).field_0xc =
+  *(int *)&(tl->m_currentGridEntryRange).field_0xc =
        -(*(int *)(*(longlong *)&phVar5->m_writer + 8) + *(int *)&(phVar5->m_writer).field_0x1c);
-  *(undefined8 *)&phVar16->m_currentGridEntryRange = uVar6;
-  *(undefined2 *)&(phVar16->m_currentGridEntryRange).field_0x8 = uVar2;
-  *(undefined2 *)&(phVar16->m_currentGridEntryRange).field_0xa = uVar3;
-  phVar17 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar17 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBeginList(phVar17,"LtCollide","StBroadPhase");
+  *(undefined8 *)&tl->m_currentGridEntryRange = uVar6;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0x8 = uVar2;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0xa = uVar3;
+  phVar16 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar16 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBeginList(phVar16,"LtCollide","StBroadPhase");
   }
   local_148.m_blocks._padding_ = (longlong)local_148.m_blocks.m_storage;
   local_148.m_allocator = (hkBlockStreamAllocator *)0x0;
   local_148.m_blocks._padding_._0_4_ = 0;
   local_148.m_blocks._padding_._4_4_ = 0x80000018;
-  hkBlockStream::init(&local_148,phVar16->m_blockAllocator,
-                      "hknpSingleThreadedSimulation::newPairsStream");
-  (**(code **)(this_00->m_broadPhase->_padding_ + 0x40))(this_00->m_broadPhase,0xfb);
+  hkBlockStream::init(&local_148,tl->m_blockAllocator,"hknpSingleThreadedSimulation::newPairsStream"
+                     );
+  (**(code **)(world->m_broadPhase->_padding_ + 0x40))(world->m_broadPhase,0xfb);
   local_178.m_collisionTolerance.m_real.m128_f32[1] = 0.0;
   local_178.m_lastFrameContactData = (hkBlockStream *)0x0;
-  hkBlockStream::Writer::setToEndOfStream((Writer *)&local_178,phVar16->m_blockAllocator,&local_148)
-  ;
-  (**(code **)(this_00->m_broadPhase->_padding_ + 0x68))
-            (this_00->m_broadPhase,phVar16,*(undefined8 *)&(this_00->m_bodyManager).m_previousAabbs,
+  hkBlockStream::Writer::setToEndOfStream((Writer *)&local_178,tl->m_blockAllocator,&local_148);
+  (**(code **)(world->m_broadPhase->_padding_ + 0x68))
+            (world->m_broadPhase,tl,*(undefined8 *)&(world->m_bodyManager).m_previousAabbs,
              &local_178);
   hkBlockStream::Writer::finalize((Writer *)&local_178);
-  hknpBodyManager::updatePreviousAabbsOfActiveBodies(&this_00->m_bodyManager);
-  phVar7 = this_00->m_collisionCacheManager;
-  if ((this_00->m_deactivationEnabled).m_bool != '\0') {
-    phVar17 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar17 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerSplitList(phVar17,"StActivateIslands");
+  hknpBodyManager::updatePreviousAabbsOfActiveBodies(&world->m_bodyManager);
+  phVar7 = world->m_collisionCacheManager;
+  if ((world->m_deactivationEnabled).m_bool != '\0') {
+    phVar16 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar16 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerSplitList(phVar16,"StActivateIslands");
     }
-    phVar8 = this_00->m_deactivationManager;
-    hknpDeactivationManager::flushActivationEvents(phVar8,phVar16);
+    phVar8 = world->m_deactivationManager;
+    hknpDeactivationManager::flushActivationEvents(phVar8,tl);
     hknpDeactivationManager::buildConstraintGraph(phVar8);
     hknpDeactivationManager::moveActivatedCaches
-              (phVar8,phVar16,&phVar7->m_newCacheStream,
-               (hkTypedBlockStream<hknpBodyIdPair> *)&local_148,(Writer *)0x0,
-               (hknpStreamWorkItemWriter *)0x0,(ConstraintState *)0x0,(ConstraintStateGroups *)0x0);
+              (phVar8,tl,&phVar7->m_newCacheStream,(hkTypedBlockStream<hknpBodyIdPair> *)&local_148,
+               (Writer *)0x0,(hknpStreamWorkItemWriter *)0x0,(ConstraintState *)0x0,
+               (ConstraintStateGroups *)0x0);
   }
-  phVar19 = (hknpSingleThreadedSolverData *)0x0;
-  phVar17 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar17 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerSplitList(phVar17,"StAppendNewBodyPairs");
+  phVar18 = (hknpSingleThreadedSolverData *)0x0;
+  phVar16 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar16 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerSplitList(phVar16,"StAppendNewBodyPairs");
   }
   if (*(int *)&(phVar7->m_forcedNewBodyPairs).field_0x8 != 0) {
     hknpCollisionCacheManager::consumeForcedNewBodyPairs
-              (phVar7,phVar16,(hkTypedBlockStream<hknpBodyIdPair> *)&local_148);
+              (phVar7,tl,(hkTypedBlockStream<hknpBodyIdPair> *)&local_148);
   }
   if (local_148.m_numTotalElements == 0) {
     local_208.m_startBlock = (Block *)0x0;
@@ -470,55 +480,55 @@ hknpSingleThreadedSimulation::collide
   }
   local_208.m_numElements = local_148.m_numTotalElements;
   hknpCollisionCacheManager::dispatchBodyPairs
-            (phVar7,(hknpWorldEx *)this_00,phVar16->m_blockAllocator,&local_208,
+            (phVar7,(hknpWorldEx *)world,tl->m_blockAllocator,&local_208,
              (hkArray<hknpCollisionCacheRange,hkContainerHeapAllocator> *)0x0);
-  hkBlockStream::clear(&local_148,phVar16->m_blockAllocator);
+  hkBlockStream::clear(&local_148,tl->m_blockAllocator);
   if (local_148.m_allocator != (hkBlockStreamAllocator *)0x0) {
     hkBlockStream::clear(&local_148,(hkThreadLocalBlockStreamAllocator *)0x0);
   }
-  this_01 = hkMemHeapAllocator();
+  this_00 = hkMemHeapAllocator();
   local_148.m_blocks._padding_._0_4_ = 0;
   if (-1 < (int)local_148.m_blocks._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
-              (this_01,(void *)local_148.m_blocks._padding_,8,
+              (this_00,(void *)local_148.m_blocks._padding_,8,
                local_148.m_blocks._padding_._4_4_ & 0x3fffffff);
   }
   if (*(hknpSolverData **)&this->field_0x10 == (hknpSolverData *)0x0) {
-    phVar18 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar18 == (hkMemoryRouter *)0x0) {
-      phVar18 = hkMemoryRouter::s_fallbackRouter;
+    phVar17 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar17 == (hkMemoryRouter *)0x0) {
+      phVar17 = hkMemoryRouter::s_fallbackRouter;
     }
-    this_02 = (hknpSingleThreadedSolverData *)
-              (**(code **)((longlong)*phVar18->m_heap + 8))(phVar18->m_heap,0x1c0);
-    if (this_02 == (hknpSingleThreadedSolverData *)0x0) {
+    this_01 = (hknpSingleThreadedSolverData *)
+              (**(code **)((longlong)*phVar17->m_heap + 8))(phVar17->m_heap,0x1c0);
+    if (this_01 == (hknpSingleThreadedSolverData *)0x0) {
       *(undefined8 *)&this->field_0x10 = 0;
     }
     else {
-      phVar19 = hknpSingleThreadedSolverData::hknpSingleThreadedSolverData
-                          (this_02,param_1,phVar16,phVar16->m_blockAllocator);
-      *(hknpSingleThreadedSolverData **)&this->field_0x10 = phVar19;
+      phVar18 = hknpSingleThreadedSolverData::hknpSingleThreadedSolverData
+                          (this_01,simulationContext,tl,tl->m_blockAllocator);
+      *(hknpSingleThreadedSolverData **)&this->field_0x10 = phVar18;
     }
   }
   else {
-    hknpSolverData::beginStep(*(hknpSolverData **)&this->field_0x10,phVar16->m_blockAllocator,1);
-    phVar19 = *(hknpSingleThreadedSolverData **)&this->field_0x10;
+    hknpSolverData::beginStep(*(hknpSolverData **)&this->field_0x10,tl->m_blockAllocator,1);
+    phVar18 = *(hknpSingleThreadedSolverData **)&this->field_0x10;
   }
-  phVar21 = (hknpCdPairStream *)
-            ((longlong)phVar16->m_index * 0x500 + *(longlong *)&phVar19->field_0x1a0);
-  phVar17 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar17 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerSplitList(phVar17,"StNarrowPhase");
+  activePairStreamOut =
+       (hknpCdPairStream *)((longlong)tl->m_index * 0x500 + *(longlong *)&phVar18->field_0x1a0);
+  phVar16 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar16 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerSplitList(phVar16,"StNarrowPhase");
   }
-  phVar7 = this_00->m_collisionCacheManager;
+  phVar7 = world->m_collisionCacheManager;
   if (*(int *)&(phVar7->m_newCacheStream).m_caches.field_0x8 != 0) {
-    phVar17 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar17 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar17,"TtSortNewCaches");
+    phVar16 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar16 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar16,"TtSortNewCaches");
     }
-    hknpCollisionCacheSorter::sortCaches(phVar16,&phVar7->m_newCacheStream);
-    phVar17 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar17 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar17,"Et");
+    hknpCollisionCacheSorter::sortCaches(tl,&phVar7->m_newCacheStream);
+    phVar16 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar16 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar16,"Et");
     }
   }
   local_1b8._12_4_ = 0;
@@ -531,8 +541,9 @@ hknpSingleThreadedSimulation::collide
   local_1f8._padding_ = local_1f8._padding_ & 0xffffffffffffff00;
   local_1f8.m_simulationContext = (hknpSimulationContext *)0x0;
   `anonymous_namespace'::hknpSingleThreadedSimulation_collideInternal
-            (phVar16,phVar7,phVar21,(hkBlockStream *)(phVar21 + 1),(hkBlockStream *)(phVar21 + 2),
-             (hknpCsContactJacRange *)&local_1f8,&local_1b8);
+            (tl,phVar7,activePairStreamOut,(hkBlockStream *)(activePairStreamOut + 1),
+             (hkBlockStream *)(activePairStreamOut + 2),(hknpCsContactJacRange *)&local_1f8,
+             &local_1b8);
   if (local_1b8._12_4_ != 0) {
     puVar9 = *(undefined8 **)(*(longlong *)&this->field_0x10 + 0x40);
     if (*(int *)((longlong)puVar9 + 0xc) == 0) {
@@ -567,35 +578,34 @@ hknpSingleThreadedSimulation::collide
       plVar10[2] = (longlong)&local_1f8;
     }
   }
-  if ((this_00->m_deactivationEnabled).m_bool != '\0') {
-    phVar8 = this_00->m_deactivationManager;
-    hknpModifierSharedData::initSt(&local_178,this_00);
+  if ((world->m_deactivationEnabled).m_bool != '\0') {
+    phVar8 = world->m_deactivationManager;
+    hknpModifierSharedData::initSt(&local_178,world);
     hknpDeactivationManager::postCollideMaintenance
-              (phVar8,phVar16,&local_178,&(phVar7->m_inactiveCacheStream).m_children);
+              (phVar8,tl,&local_178,&(phVar7->m_inactiveCacheStream).m_children);
   }
-  bVar15 = hknpApplyDragTask::doesWorldHaveDrag((hknpWorldEx *)this_00);
+  bVar15 = hknpApplyDragTask::doesWorldHaveDrag((hknpWorldEx *)world);
   if (bVar15) {
-    hknpApplyDragTask::hknpApplyDragTask(&local_1f8,param_1,this_00);
-    hknpApplyDragTask::process(&local_1f8,phVar16);
+    hknpApplyDragTask::hknpApplyDragTask(&local_1f8,simulationContext,world);
+    hknpApplyDragTask::process(&local_1f8,tl);
     local_1f8._padding_ = (longlong)hkTask::vftable;
     hkReferencedObject::~hkReferencedObject((hkReferencedObject *)&local_1f8);
   }
-  phVar17 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar17 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEndList(phVar17,"lt");
+  phVar16 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar16 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEndList(phVar16,"lt");
   }
   hkBlockStream::Range::setEndPoint
-            ((Range *)&phVar16->m_currentGridEntryRange,
-             (Writer *)&phVar16->m_commandWriter->m_writer);
-  phVar5 = phVar16->m_commandWriter;
-  phVar11 = phVar16->m_commandGrid;
-  if (*(int *)&(phVar16->m_currentGridEntryRange).field_0xc != 0) {
+            ((Range *)&tl->m_currentGridEntryRange,(Writer *)&tl->m_commandWriter->m_writer);
+  phVar5 = tl->m_commandWriter;
+  phVar11 = tl->m_commandGrid;
+  if (*(int *)&(tl->m_currentGridEntryRange).field_0xc != 0) {
     puVar9 = (undefined8 *)**(longlong **)&phVar11->field_0x10;
     if (*(int *)((longlong)puVar9 + 0xc) == 0) {
-      uVar6 = *(undefined8 *)&(phVar16->m_currentGridEntryRange).field_0x8;
-      pLVar12 = (phVar16->m_currentGridEntryRange).m_next;
-      uVar13 = *(undefined8 *)&(phVar16->m_currentGridEntryRange).field_0x18;
-      *puVar9 = *(undefined8 *)&phVar16->m_currentGridEntryRange;
+      uVar6 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x8;
+      pLVar12 = (tl->m_currentGridEntryRange).m_next;
+      uVar13 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x18;
+      *puVar9 = *(undefined8 *)&tl->m_currentGridEntryRange;
       puVar9[1] = uVar6;
       puVar9[2] = pLVar12;
       puVar9[3] = uVar13;
@@ -603,20 +613,20 @@ hknpSingleThreadedSimulation::collide
     else {
       iVar4 = *(int *)&(phVar5->m_writer).field_0x18;
       if (iVar4 + 0x20 < 0xee1) {
-        puVar20 = (undefined8 *)
+        puVar19 = (undefined8 *)
                   (*(longlong *)&(phVar5->m_writer).field_0x10 + 0x20 + (longlong)iVar4);
       }
       else {
-        puVar20 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&phVar5->m_writer);
+        puVar19 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&phVar5->m_writer);
       }
-      uVar6 = *(undefined8 *)&phVar16->m_currentGridEntryRange;
-      uVar13 = *(undefined8 *)&(phVar16->m_currentGridEntryRange).field_0x8;
-      pLVar12 = (phVar16->m_currentGridEntryRange).m_next;
-      uVar14 = *(undefined8 *)&(phVar16->m_currentGridEntryRange).field_0x18;
-      *puVar20 = uVar6;
-      puVar20[1] = uVar13;
-      puVar20[2] = pLVar12;
-      puVar20[3] = uVar14;
+      uVar6 = *(undefined8 *)&tl->m_currentGridEntryRange;
+      uVar13 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x8;
+      pLVar12 = (tl->m_currentGridEntryRange).m_next;
+      uVar14 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x18;
+      *puVar19 = uVar6;
+      puVar19[1] = uVar13;
+      puVar19[2] = pLVar12;
+      puVar19[3] = uVar14;
       if (*(int *)((longlong)puVar9 + 0xc) == 0) {
         *puVar9 = uVar6;
         puVar9[1] = uVar13;
@@ -624,27 +634,27 @@ hknpSingleThreadedSimulation::collide
         puVar9[3] = uVar14;
       }
       else {
-        puVar20[2] = puVar9[2];
-        puVar9[2] = puVar20;
+        puVar19[2] = puVar9[2];
+        puVar9[2] = puVar19;
       }
       puVar1 = &(phVar5->m_writer).field_0x18;
       *(int *)puVar1 = *(int *)puVar1 + 0x20;
       puVar1 = &(phVar5->m_writer).field_0x1c;
       *(int *)puVar1 = *(int *)puVar1 + 1;
-      **(undefined8 **)&phVar11->field_0x10 = puVar20;
+      **(undefined8 **)&phVar11->field_0x10 = puVar19;
     }
   }
-  phVar5 = phVar16->m_commandWriter;
+  phVar5 = tl->m_commandWriter;
   uVar2 = *(undefined2 *)&(phVar5->m_writer).field_0x18;
   uVar3 = *(undefined2 *)&(phVar5->m_writer).field_0x1c;
   uVar6 = *(undefined8 *)&(phVar5->m_writer).field_0x10;
-  *(int *)&(phVar16->m_currentGridEntryRange).field_0xc =
+  *(int *)&(tl->m_currentGridEntryRange).field_0xc =
        -(*(int *)(*(longlong *)&phVar5->m_writer + 8) + *(int *)&(phVar5->m_writer).field_0x1c);
-  *(undefined8 *)&phVar16->m_currentGridEntryRange = uVar6;
-  *(undefined2 *)&(phVar16->m_currentGridEntryRange).field_0x8 = uVar2;
-  *(undefined2 *)&(phVar16->m_currentGridEntryRange).field_0xa = uVar3;
-  hknpWorldEx::postCollide((hknpWorldEx *)this_00,phVar16);
-  hknpSimulationContext::freeThreadContext(param_1,phVar16);
+  *(undefined8 *)&tl->m_currentGridEntryRange = uVar6;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0x8 = uVar2;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0xa = uVar3;
+  hknpWorldEx::postCollide((hknpWorldEx *)world,tl);
+  hknpSimulationContext::freeThreadContext(simulationContext,tl);
   return;
 }
 
@@ -665,49 +675,49 @@ hknpSingleThreadedSimulation::collide
 
 void __thiscall
 hknpSingleThreadedSimulation::solve
-          (hknpSingleThreadedSimulation *this,hknpSimulationContext *param_1,hknpTaskGraph *param_2,
-          hkTaskQueue *param_3)
+          (hknpSingleThreadedSimulation *this,hknpSimulationContext *simulationContext,
+          hknpTaskGraph *__formal,hkTaskQueue *__formal_2)
 
 {
   undefined1 *puVar1;
-  less<hknpMotionId> lVar2;
+  less<hknpMotionId> cmpLess;
+  undefined2 uVar2;
   undefined2 uVar3;
-  undefined2 uVar4;
-  int iVar5;
-  undefined4 uVar6;
-  hknpMotionId hVar7;
-  hknpWorld *this_00;
-  ulonglong *puVar8;
-  hkBlockStreamCommandWriter *phVar9;
-  hknpSolverVelBuffer *phVar10;
-  hkPrimaryCommandDispatcher *phVar11;
-  hknpCommandGrid *phVar12;
-  undefined8 *puVar13;
+  int iVar4;
+  undefined4 uVar5;
+  hknpMotionId motionId;
+  hknpWorld *world;
+  ulonglong *puVar6;
+  hkBlockStreamCommandWriter *phVar7;
+  hknpSolverVelBuffer *phVar8;
+  hkPrimaryCommandDispatcher *dispatcherIn;
+  hknpCommandGrid *phVar9;
+  undefined8 *puVar10;
+  undefined8 uVar11;
+  LinkedRange *pLVar12;
+  undefined8 uVar13;
   undefined8 uVar14;
-  LinkedRange *pLVar15;
-  undefined8 uVar16;
-  undefined8 uVar17;
-  hknpMotionId hVar18;
-  hkMonitorStream *this_01;
-  hknpSimulationThreadContext *phVar19;
-  hkMemoryRouter *phVar20;
-  hknpDeactivationStepInfo *phVar21;
-  hknpDeactivationThreadData *phVar22;
-  uchar *puVar23;
-  hkMemoryAllocator *phVar24;
-  undefined8 *puVar25;
-  ulonglong uVar26;
-  ulonglong uVar27;
-  longlong lVar28;
-  ulonglong uVar29;
-  int iVar30;
-  hkBlockStream *phVar31;
-  longlong lVar32;
-  uint uVar33;
-  uint uVar34;
-  Writer *pWVar35;
-  uchar **ppuVar36;
-  longlong lVar37;
+  hknpMotionId hVar15;
+  hkMonitorStream *this_00;
+  hknpSimulationThreadContext *tl;
+  hkMemoryRouter *phVar16;
+  hknpDeactivationStepInfo *phVar17;
+  hknpDeactivationThreadData *phVar18;
+  uchar *puVar19;
+  hkMemoryAllocator *phVar20;
+  undefined8 *puVar21;
+  ulonglong uVar22;
+  ulonglong uVar23;
+  longlong lVar24;
+  ulonglong uVar25;
+  int iVar26;
+  hkBlockStream *blockStream;
+  longlong lVar27;
+  uint uVar28;
+  uint uVar29;
+  Writer *activePairWriter;
+  uchar **ppuVar30;
+  longlong lVar31;
   undefined1 auStackY_8b8 [32];
   Writer local_868;
   uchar **local_838;
@@ -727,59 +737,59 @@ hknpSingleThreadedSimulation::solve
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_8b8;
   local_818 = this;
-  this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  phVar19 = hknpSimulationContext::allocateThreadContext(param_1);
-  this_00 = (hknpWorld *)phVar19->m_world;
-  lVar2 = (less<hknpMotionId>)(this_00->m_deactivationEnabled).m_bool;
-  phVar31 = (hkBlockStream *)
-            ((longlong)phVar19->m_index * 0x500 +
-            *(longlong *)(*(longlong *)&this->field_0x10 + 0x1a0));
-  local_828 = phVar31;
-  hknpWorldEx::preSolve((hknpWorldEx *)this_00,phVar19);
+  this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  tl = hknpSimulationContext::allocateThreadContext(simulationContext);
+  world = (hknpWorld *)tl->m_world;
+  cmpLess = (less<hknpMotionId>)(world->m_deactivationEnabled).m_bool;
+  blockStream = (hkBlockStream *)
+                ((longlong)tl->m_index * 0x500 +
+                *(longlong *)(*(longlong *)&this->field_0x10 + 0x1a0));
+  local_828 = blockStream;
+  hknpWorldEx::preSolve((hknpWorldEx *)world,tl);
   local_820 = (hknpDeactivationStepInfo *)0x0;
-  if (this_01 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBeginList(this_01,"LtPreSolve","StSetupDeactivation");
+  if (this_00 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBeginList(this_00,"LtPreSolve","StSetupDeactivation");
   }
-  if (lVar2 != (less<hknpMotionId>)0x0) {
-    iVar30 = (int)(this_00->m_motionManager).m_activeMotionsPerCell[0]._padding_;
-    phVar20 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar20 == (hkMemoryRouter *)0x0) {
-      phVar20 = hkMemoryRouter::s_fallbackRouter;
+  if (cmpLess != (less<hknpMotionId>)0x0) {
+    iVar26 = (int)(world->m_motionManager).m_activeMotionsPerCell[0]._padding_;
+    phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar16 == (hkMemoryRouter *)0x0) {
+      phVar16 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar21 = (hknpDeactivationStepInfo *)(**(code **)((longlong)*phVar20->m_heap + 8))();
-    if (phVar21 == (hknpDeactivationStepInfo *)0x0) {
-      phVar21 = (hknpDeactivationStepInfo *)0x0;
+    phVar17 = (hknpDeactivationStepInfo *)(**(code **)((longlong)*phVar16->m_heap + 8))();
+    if (phVar17 == (hknpDeactivationStepInfo *)0x0) {
+      phVar17 = (hknpDeactivationStepInfo *)0x0;
     }
     else {
-      phVar21 = hknpDeactivationStepInfo::hknpDeactivationStepInfo(phVar21,iVar30,1);
+      phVar17 = hknpDeactivationStepInfo::hknpDeactivationStepInfo(phVar17,iVar26,1);
     }
-    local_820 = phVar21;
-    phVar22 = hknpDeactivationStepInfo::getThreadData(phVar21,0);
+    local_820 = phVar17;
+    phVar18 = hknpDeactivationStepInfo::getThreadData(phVar17,0);
     hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>::
     setSizeAndFill((hkBitFieldBase<hkBitFieldStorage<hkArray<unsigned_int,hkContainerHeapAllocator>_>_>
-                    *)phVar22,0,(iVar30 + 3U & 0xfffffffc) + 4,0);
-    phVar22 = hknpDeactivationStepInfo::getThreadData(phVar21,0);
-    phVar19->m_deactivationData = phVar22;
-    phVar31 = local_828;
+                    *)phVar18,0,(iVar26 + 3U & 0xfffffffc) + 4,0);
+    phVar18 = hknpDeactivationStepInfo::getThreadData(phVar17,0);
+    tl->m_deactivationData = phVar18;
+    blockStream = local_828;
   }
-  if (this_01 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerSplitList(this_01,"StSetupConstraints");
+  if (this_00 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerSplitList(this_00,"StSetupConstraints");
   }
-  if ((this_00->m_constraintManager->m_constraints).m_numAllocated != 0) {
+  if ((world->m_constraintManager->m_constraints).m_numAllocated != 0) {
     local_868.m_accessSize.member = 0;
     local_868.m_blockStream = (hkBlockStream *)0x0;
-    hkBlockStream::Writer::setToEndOfStream(&local_868,phVar19->m_blockAllocator,phVar31 + 3);
+    hkBlockStream::Writer::setToEndOfStream(&local_868,tl->m_blockAllocator,blockStream + 3);
     local_810.m_accessSize.member = 0;
     local_810.m_blockStream = (hkBlockStream *)0x0;
-    if (lVar2 != (less<hknpMotionId>)0x0) {
-      hkBlockStream::Writer::setToEndOfStream(&local_810,phVar19->m_blockAllocator,phVar31);
+    if (cmpLess != (less<hknpMotionId>)0x0) {
+      hkBlockStream::Writer::setToEndOfStream(&local_810,tl->m_blockAllocator,blockStream);
     }
     local_a8.m_lastEntries = (uchar **)0x0;
     local_88 = (hknpBroadPhase *)CONCAT71(local_88._1_7_,1);
     local_a8._0_8_ = local_868.m_currentBlock;
-    pWVar35 = &local_810;
-    if (lVar2 == (less<hknpMotionId>)0x0) {
-      pWVar35 = (Writer *)0x0;
+    activePairWriter = &local_810;
+    if (cmpLess == (less<hknpMotionId>)0x0) {
+      activePairWriter = (Writer *)0x0;
     }
     local_a8.m_ranges =
          (uchar *)(CONCAT44(-((local_868.m_blockStream)->m_numTotalElements +
@@ -788,200 +798,199 @@ hknpSingleThreadedSimulation::solve
     local_a8.m_ranges._0_4_ =
          CONCAT22((ushort)local_868.m_currentBlockNumElems,(ushort)local_a8.m_ranges);
     hknpConstraintAtomSolver::setupConstraints
-              (this_00->m_constraintAtomSolver,phVar19,&local_868,(hknpCdPairWriter *)pWVar35);
+              (world->m_constraintAtomSolver,tl,&local_868,(hknpCdPairWriter *)activePairWriter);
     hkBlockStream::Range::setEndPoint((Range *)&local_a8,&local_868);
     if (local_a8.m_ranges._4_4_ != 0) {
-      lVar32 = *(longlong *)&local_818->field_0x10;
-      puVar8 = (ulonglong *)**(longlong **)(lVar32 + 0x80);
-      if (*(int *)((longlong)puVar8 + 0xc) == 0) {
-        *puVar8 = local_a8._0_8_;
-        puVar8[1] = (ulonglong)local_a8.m_ranges;
-        puVar8[2] = (ulonglong)local_a8.m_lastEntries;
-        puVar8[3] = (ulonglong)local_a8.m_occupancy;
-        puVar8[4] = (ulonglong)local_88;
-        puVar8[5] = (ulonglong)pvStack_80;
-        phVar31 = local_828;
+      lVar27 = *(longlong *)&local_818->field_0x10;
+      puVar6 = (ulonglong *)**(longlong **)(lVar27 + 0x80);
+      if (*(int *)((longlong)puVar6 + 0xc) == 0) {
+        *puVar6 = local_a8._0_8_;
+        puVar6[1] = (ulonglong)local_a8.m_ranges;
+        puVar6[2] = (ulonglong)local_a8.m_lastEntries;
+        puVar6[3] = (ulonglong)local_a8.m_occupancy;
+        puVar6[4] = (ulonglong)local_88;
+        puVar6[5] = (ulonglong)pvStack_80;
+        blockStream = local_828;
       }
       else {
         if (local_868.m_currentByteOffset + 0x30 < 0xee1) {
-          puVar23 = (local_868.m_currentBlock)->m_data + local_868.m_currentByteOffset;
+          puVar19 = (local_868.m_currentBlock)->m_data + local_868.m_currentByteOffset;
         }
         else {
-          puVar23 = hkBlockStream::Writer::allocateAndAccessNewBlock(&local_868);
+          puVar19 = hkBlockStream::Writer::allocateAndAccessNewBlock(&local_868);
         }
-        *(undefined8 *)puVar23 = local_a8._0_8_;
-        *(uchar **)(puVar23 + 8) = local_a8.m_ranges;
-        *(uchar ***)(puVar23 + 0x10) = local_a8.m_lastEntries;
-        *(hkBool **)(puVar23 + 0x18) = local_a8.m_occupancy;
-        *(hknpBroadPhase **)(puVar23 + 0x20) = local_88;
-        *(void **)(puVar23 + 0x28) = pvStack_80;
-        if (*(int *)((longlong)puVar8 + 0xc) == 0) {
-          *puVar8 = local_a8._0_8_;
-          puVar8[1] = (ulonglong)local_a8.m_ranges;
-          puVar8[2] = (ulonglong)local_a8.m_lastEntries;
-          puVar8[3] = (ulonglong)local_a8.m_occupancy;
-          uVar26 = *(ulonglong *)(puVar23 + 0x28);
-          puVar8[4] = *(ulonglong *)(puVar23 + 0x20);
-          puVar8[5] = uVar26;
+        *(undefined8 *)puVar19 = local_a8._0_8_;
+        *(uchar **)(puVar19 + 8) = local_a8.m_ranges;
+        *(uchar ***)(puVar19 + 0x10) = local_a8.m_lastEntries;
+        *(hkBool **)(puVar19 + 0x18) = local_a8.m_occupancy;
+        *(hknpBroadPhase **)(puVar19 + 0x20) = local_88;
+        *(void **)(puVar19 + 0x28) = pvStack_80;
+        if (*(int *)((longlong)puVar6 + 0xc) == 0) {
+          *puVar6 = local_a8._0_8_;
+          puVar6[1] = (ulonglong)local_a8.m_ranges;
+          puVar6[2] = (ulonglong)local_a8.m_lastEntries;
+          puVar6[3] = (ulonglong)local_a8.m_occupancy;
+          uVar22 = *(ulonglong *)(puVar19 + 0x28);
+          puVar6[4] = *(ulonglong *)(puVar19 + 0x20);
+          puVar6[5] = uVar22;
         }
         else {
-          *(ulonglong *)(puVar23 + 0x10) = puVar8[2];
-          puVar8[2] = (ulonglong)puVar23;
+          *(ulonglong *)(puVar19 + 0x10) = puVar6[2];
+          puVar6[2] = (ulonglong)puVar19;
         }
         local_868.m_currentByteOffset = local_868.m_currentByteOffset + 0x30;
         local_868.m_currentBlockNumElems = local_868.m_currentBlockNumElems + 1;
-        **(undefined8 **)(lVar32 + 0x80) = puVar23;
-        phVar31 = local_828;
+        **(undefined8 **)(lVar27 + 0x80) = puVar19;
+        blockStream = local_828;
       }
     }
-    if (lVar2 != (less<hknpMotionId>)0x0) {
+    if (cmpLess != (less<hknpMotionId>)0x0) {
       hkBlockStream::Writer::finalize(&local_810);
     }
     hkBlockStream::Writer::finalize(&local_868);
   }
-  if (this_01 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEndList(this_01,"lt");
+  if (this_00 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEndList(this_00,"lt");
   }
-  phVar9 = phVar19->m_commandWriter;
-  uVar3 = *(undefined2 *)&(phVar9->m_writer).field_0x18;
-  uVar4 = *(undefined2 *)&(phVar9->m_writer).field_0x1c;
-  iVar30 = *(int *)(*(longlong *)&phVar9->m_writer + 8);
-  iVar5 = *(int *)&(phVar9->m_writer).field_0x1c;
-  *(undefined8 *)&phVar19->m_currentGridEntryRange = *(undefined8 *)&(phVar9->m_writer).field_0x10;
-  *(undefined2 *)&(phVar19->m_currentGridEntryRange).field_0x8 = uVar3;
-  *(undefined2 *)&(phVar19->m_currentGridEntryRange).field_0xa = uVar4;
-  *(int *)&(phVar19->m_currentGridEntryRange).field_0xc = -(iVar30 + iVar5);
-  if (this_01 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBeginList(this_01,"LtPreSolve","StPrepareMotions");
+  phVar7 = tl->m_commandWriter;
+  uVar2 = *(undefined2 *)&(phVar7->m_writer).field_0x18;
+  uVar3 = *(undefined2 *)&(phVar7->m_writer).field_0x1c;
+  iVar26 = *(int *)(*(longlong *)&phVar7->m_writer + 8);
+  iVar4 = *(int *)&(phVar7->m_writer).field_0x1c;
+  *(undefined8 *)&tl->m_currentGridEntryRange = *(undefined8 *)&(phVar7->m_writer).field_0x10;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0x8 = uVar2;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0xa = uVar3;
+  *(int *)&(tl->m_currentGridEntryRange).field_0xc = -(iVar26 + iVar4);
+  if (this_00 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBeginList(this_00,"LtPreSolve","StPrepareMotions");
   }
   hknpMotionUtil::buildSolverVelocities
-            (phVar19,this_00,
-             (hkArray<hknpMotionId,hkContainerHeapAllocator> *)
-             (this_00->m_motionManager).m_activeMotionsPerCell,
-             &this_00->m_solverVelBuffer->m_solverVelocities,
-             &this_00->m_solverVelBuffer->m_solverSumVelocities);
-  if (this_01 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEndList(this_01,"lt");
+            (tl,world,(hkArray<hknpMotionId,hkContainerHeapAllocator> *)
+                      (world->m_motionManager).m_activeMotionsPerCell,
+             &world->m_solverVelBuffer->m_solverVelocities,
+             &world->m_solverVelBuffer->m_solverSumVelocities);
+  if (this_00 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEndList(this_00,"lt");
   }
   local_a8._0_8_ = local_a8._0_8_ & 0xffffffff;
   local_88 = (hknpBroadPhase *)((ulonglong)local_88 & 0xffffffff);
   local_64 = 0;
   hknpSolverUtil::initSolverJacGrids(*(hknpSolverData **)&local_818->field_0x10,&local_a8);
-  phVar10 = this_00->m_solverVelBuffer;
+  phVar8 = world->m_solverVelBuffer;
   hknpSolverUtil::solveSt
-            (param_1,phVar19,&local_a8,*(hknpSolverVelocity **)&phVar10->m_solverVelocities,
-             *(hknpSolverSumVelocity **)&phVar10->m_solverSumVelocities,
-             *(int *)&(phVar10->m_solverVelocities).field_0x8,phVar31 + 4);
-  if (this_01 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBeginList(this_01,"LtPostSolve","StUpdateBodies");
+            (simulationContext,tl,&local_a8,*(hknpSolverVelocity **)&phVar8->m_solverVelocities,
+             *(hknpSolverSumVelocity **)&phVar8->m_solverSumVelocities,
+             *(int *)&(phVar8->m_solverVelocities).field_0x8,blockStream + 4);
+  if (this_00 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBeginList(this_00,"LtPostSolve","StUpdateBodies");
   }
-  iVar30 = *(int *)&(this_00->m_bodyManager).m_activeBodyIds.field_0x8;
-  if (iVar30 != 0) {
+  iVar26 = *(int *)&(world->m_bodyManager).m_activeBodyIds.field_0x8;
+  if (iVar26 != 0) {
     hknpMotionUtil::updateAllBodies
-              (phVar19,*(hknpBodyId **)&(this_00->m_bodyManager).m_activeBodyIds,iVar30);
+              (tl,*(hknpBodyId **)&(world->m_bodyManager).m_activeBodyIds,iVar26);
   }
-  local_a8._0_8_ = *(undefined8 *)&(this_00->m_bodyManager).m_previousAabbs;
-  lVar32 = 0;
-  local_838 = *(uchar ***)&(this_00->m_bodyManager).m_bodies.m_objects;
+  local_a8._0_8_ = *(undefined8 *)&(world->m_bodyManager).m_previousAabbs;
+  lVar27 = 0;
+  local_838 = *(uchar ***)&(world->m_bodyManager).m_bodies.m_objects;
   local_a8.m_ranges =
        (uchar *)((longlong)((Block *)local_a8._0_8_)->m_data +
-                (longlong)*(int *)&(this_00->m_bodyManager).m_previousAabbs.field_0x8 * 0x10 +
+                (longlong)*(int *)&(world->m_bodyManager).m_previousAabbs.field_0x8 * 0x10 +
                 0xffffffffffffffe0U);
   pvStack_80 = (void *)0x0;
-  local_88 = this_00->m_broadPhase;
+  local_88 = world->m_broadPhase;
   phStack_830 = (hkBool *)
                 (local_838 +
-                (ulonglong)*(uint *)&(this_00->m_bodyManager).m_bodies.m_objects.field_0x8 * 0x16);
+                (ulonglong)*(uint *)&(world->m_bodyManager).m_bodies.m_objects.field_0x8 * 0x16);
   local_78 = 0;
   local_74 = 0x80000000;
   local_a8.m_lastEntries = local_838;
   local_a8.m_occupancy = phStack_830;
-  phVar24 = hkMemHeapAllocator();
+  phVar20 = hkMemHeapAllocator();
   if ((local_74 & 0x3fffffff) < 0x100) {
-    hkArrayUtil::_reserve(phVar24,&pvStack_80,0x100,4);
+    hkArrayUtil::_reserve(phVar20,&pvStack_80,0x100,4);
   }
-  lVar37 = (longlong)*(int *)&(this_00->m_bodyManager).m_scheduledBodyChanges.field_0x8;
-  ppuVar36 = *(uchar ***)&(this_00->m_bodyManager).m_bodies.m_objects;
-  local_838 = ppuVar36;
-  uVar34 = local_78;
-  if (0 < lVar37) {
+  lVar31 = (longlong)*(int *)&(world->m_bodyManager).m_scheduledBodyChanges.field_0x8;
+  ppuVar30 = *(uchar ***)&(world->m_bodyManager).m_bodies.m_objects;
+  local_838 = ppuVar30;
+  uVar29 = local_78;
+  if (0 < lVar31) {
     do {
-      lVar28 = *(longlong *)&(this_00->m_bodyManager).m_scheduledBodyChanges;
-      if ((((*(byte *)(lVar28 + 8 + lVar32) & 4) != 0) &&
-          (uVar33 = *(uint *)(lVar28 + lVar32),
-          uVar33 < *(uint *)&(this_00->m_bodyManager).m_bodies.m_objects.field_0x8)) &&
-         (lVar28 = (longlong)(int)uVar33 * 0xb0,
-         uVar33 = *(uint *)(lVar28 + 0x44 + (longlong)ppuVar36),
-         (uVar33 & 1) != 0 && (uVar33 & 3) != 0)) {
-        uVar6 = *(undefined4 *)(lVar28 + 0x70 + (longlong)ppuVar36);
-        phVar24 = hkMemHeapAllocator();
+      lVar24 = *(longlong *)&(world->m_bodyManager).m_scheduledBodyChanges;
+      if ((((*(byte *)(lVar24 + 8 + lVar27) & 4) != 0) &&
+          (uVar28 = *(uint *)(lVar24 + lVar27),
+          uVar28 < *(uint *)&(world->m_bodyManager).m_bodies.m_objects.field_0x8)) &&
+         (lVar24 = (longlong)(int)uVar28 * 0xb0,
+         uVar28 = *(uint *)(lVar24 + 0x44 + (longlong)ppuVar30),
+         (uVar28 & 1) != 0 && (uVar28 & 3) != 0)) {
+        uVar5 = *(undefined4 *)(lVar24 + 0x70 + (longlong)ppuVar30);
+        phVar20 = hkMemHeapAllocator();
         if (local_78 == (local_74 & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar24,&pvStack_80,4);
+          hkArrayUtil::_reserveMore(phVar20,&pvStack_80,4);
         }
-        *(undefined4 *)((longlong)pvStack_80 + (longlong)(int)local_78 * 4) = uVar6;
-        iVar30 = 0;
+        *(undefined4 *)((longlong)pvStack_80 + (longlong)(int)local_78 * 4) = uVar5;
+        iVar26 = 0;
         local_78 = local_78 + 1;
-        ppuVar36 = local_838;
-        uVar34 = local_78;
+        ppuVar30 = local_838;
+        uVar29 = local_78;
         if (local_78 == (local_74 & 0x3fffffff)) {
           if (0 < (int)local_78) {
-            lVar28 = 0;
+            lVar24 = 0;
             do {
-              iVar30 = iVar30 + 1;
-              uVar26 = (ulonglong)(*(uint *)((longlong)pvStack_80 + lVar28) & 0xffffff);
-              puVar23 = local_a8.m_lastEntries[uVar26 * 0x16 + 0xb];
-              local_a8.m_lastEntries[uVar26 * 0x16 + 9] = (uchar *)0x0;
-              puVar13 = (undefined8 *)(local_a8._0_8_ + 0x20 + uVar26 * 0x10 + 0xffffffffffffffe0);
-              *puVar13 = local_a8.m_lastEntries[uVar26 * 0x16 + 10];
-              puVar13[1] = puVar23;
-              lVar28 = lVar28 + 4;
-            } while (iVar30 < (int)local_78);
+              iVar26 = iVar26 + 1;
+              uVar22 = (ulonglong)(*(uint *)((longlong)pvStack_80 + lVar24) & 0xffffff);
+              puVar19 = local_a8.m_lastEntries[uVar22 * 0x16 + 0xb];
+              local_a8.m_lastEntries[uVar22 * 0x16 + 9] = (uchar *)0x0;
+              puVar10 = (undefined8 *)(local_a8._0_8_ + 0x20 + uVar22 * 0x10 + 0xffffffffffffffe0);
+              *puVar10 = local_a8.m_lastEntries[uVar22 * 0x16 + 10];
+              puVar10[1] = puVar19;
+              lVar24 = lVar24 + 4;
+            } while (iVar26 < (int)local_78);
           }
           (**(code **)(local_88->_padding_ + 0x38))(local_88,pvStack_80,local_78,4);
           hkMemHeapAllocator();
           local_78 = 0;
-          ppuVar36 = local_838;
-          uVar34 = local_78;
+          ppuVar30 = local_838;
+          uVar29 = local_78;
         }
       }
-      lVar32 = lVar32 + 0xc;
-      lVar37 = lVar37 + -1;
-    } while (lVar37 != 0);
+      lVar27 = lVar27 + 0xc;
+      lVar31 = lVar31 + -1;
+    } while (lVar31 != 0);
   }
-  uVar26 = 0;
-  if (this_01 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEndList(this_01,"lt");
-    uVar34 = local_78;
+  uVar22 = 0;
+  if (this_00 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEndList(this_00,"lt");
+    uVar29 = local_78;
   }
-  if (uVar34 != 0) {
-    uVar29 = uVar26;
-    uVar27 = uVar26;
-    if (0 < (int)uVar34) {
+  if (uVar29 != 0) {
+    uVar25 = uVar22;
+    uVar23 = uVar22;
+    if (0 < (int)uVar29) {
       do {
-        uVar33 = (int)uVar27 + 1;
-        uVar27 = (ulonglong)(*(uint *)((longlong)pvStack_80 + uVar29) & 0xffffff);
-        puVar23 = local_a8.m_lastEntries[uVar27 * 0x16 + 0xb];
-        local_a8.m_lastEntries[uVar27 * 0x16 + 9] = (uchar *)0x0;
-        puVar13 = (undefined8 *)(local_a8._0_8_ + 0x20 + uVar27 * 0x10 + 0xffffffffffffffe0);
-        *puVar13 = local_a8.m_lastEntries[uVar27 * 0x16 + 10];
-        puVar13[1] = puVar23;
-        uVar29 = uVar29 + 4;
-        uVar27 = (ulonglong)uVar33;
-        uVar34 = local_78;
-      } while ((int)uVar33 < (int)local_78);
+        uVar28 = (int)uVar23 + 1;
+        uVar23 = (ulonglong)(*(uint *)((longlong)pvStack_80 + uVar25) & 0xffffff);
+        puVar19 = local_a8.m_lastEntries[uVar23 * 0x16 + 0xb];
+        local_a8.m_lastEntries[uVar23 * 0x16 + 9] = (uchar *)0x0;
+        puVar10 = (undefined8 *)(local_a8._0_8_ + 0x20 + uVar23 * 0x10 + 0xffffffffffffffe0);
+        *puVar10 = local_a8.m_lastEntries[uVar23 * 0x16 + 10];
+        puVar10[1] = puVar19;
+        uVar25 = uVar25 + 4;
+        uVar23 = (ulonglong)uVar28;
+        uVar29 = local_78;
+      } while ((int)uVar28 < (int)local_78);
     }
-    (**(code **)(local_88->_padding_ + 0x38))(local_88,pvStack_80,uVar34,4);
+    (**(code **)(local_88->_padding_ + 0x38))(local_88,pvStack_80,uVar29,4);
     hkMemHeapAllocator();
     local_78 = 0;
   }
-  phVar24 = hkMemHeapAllocator();
+  phVar20 = hkMemHeapAllocator();
   local_78 = 0;
   if (-1 < (int)local_74) {
-    hkMemoryAllocator::bufFree2(phVar24,pvStack_80,4,local_74 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar20,pvStack_80,4,local_74 & 0x3fffffff);
   }
-  if (lVar2 != (less<hknpMotionId>)0x0) {
-    if (this_01 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBeginList(this_01,"LtPostSolve","StUnionFind");
+  if (cmpLess != (less<hknpMotionId>)0x0) {
+    if (this_00 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBeginList(this_00,"LtPostSolve","StUnionFind");
     }
     local_868.m_blockStream = (hkBlockStream *)0x0;
     local_868.m_tlAllocator._0_4_ = 0;
@@ -989,174 +998,173 @@ hknpSingleThreadedSimulation::solve
     local_868.m_currentBlock = (Block *)0x0;
     local_868.m_currentByteOffset = 0;
     local_868.m_currentBlockNumElems = 0x80000000;
-    phVar24 = hkMemHeapAllocator();
+    phVar20 = hkMemHeapAllocator();
     if ((local_868.m_tlAllocator._4_4_ & 0x3fffffff) == 0) {
-      hkArrayUtil::_reserve(phVar24,&local_868,1,8);
+      hkArrayUtil::_reserve(phVar20,&local_868,1,8);
     }
     local_868.m_tlAllocator._0_4_ = 1;
-    phVar24 = hkMemHeapAllocator();
+    phVar20 = hkMemHeapAllocator();
     if ((local_868.m_currentBlockNumElems & 0x3fffffffU) == 0) {
-      hkArrayUtil::_reserve(phVar24,&local_868.m_currentBlock,1,8);
+      hkArrayUtil::_reserve(phVar20,&local_868.m_currentBlock,1,8);
     }
-    phVar21 = local_820;
+    phVar17 = local_820;
     local_868.m_currentByteOffset = 1;
-    uVar29 = uVar26;
+    uVar25 = uVar22;
     if (0 < (int)local_868.m_tlAllocator) {
       do {
-        uVar34 = (int)uVar29 + 1;
-        puVar23 = ((local_868.m_blockStream)->m_blocks).m_storage + (uVar26 - 0x30);
-        puVar23[0] = 0xff;
-        puVar23[1] = 0xff;
-        puVar23[2] = 0xff;
-        puVar23[3] = 0xff;
-        puVar23 = ((local_868.m_blockStream)->m_blocks).m_storage + (uVar26 - 0x2c);
-        puVar23[0] = '\0';
-        puVar23[1] = '\0';
-        puVar23[2] = '\0';
-        puVar23[3] = '\0';
-        *(uchar **)((local_868.m_currentBlock)->m_data + (uVar26 - 0x20)) =
-             ((local_868.m_blockStream)->m_blocks).m_storage + (longlong)(int)uVar29 * 8 + -0x30;
-        uVar26 = uVar26 + 8;
-        uVar29 = (ulonglong)uVar34;
-      } while ((int)uVar34 < (int)local_868.m_tlAllocator);
+        uVar29 = (int)uVar25 + 1;
+        puVar19 = ((local_868.m_blockStream)->m_blocks).m_storage + (uVar22 - 0x30);
+        puVar19[0] = 0xff;
+        puVar19[1] = 0xff;
+        puVar19[2] = 0xff;
+        puVar19[3] = 0xff;
+        puVar19 = ((local_868.m_blockStream)->m_blocks).m_storage + (uVar22 - 0x2c);
+        puVar19[0] = '\0';
+        puVar19[1] = '\0';
+        puVar19[2] = '\0';
+        puVar19[3] = '\0';
+        *(uchar **)((local_868.m_currentBlock)->m_data + (uVar22 - 0x20)) =
+             ((local_868.m_blockStream)->m_blocks).m_storage + (longlong)(int)uVar25 * 8 + -0x30;
+        uVar22 = uVar22 + 8;
+        uVar25 = (ulonglong)uVar29;
+      } while ((int)uVar29 < (int)local_868.m_tlAllocator);
     }
     local_838 = (uchar **)0x0;
     (local_868.m_blockStream)->m_allocator = (hkBlockStreamAllocator *)0x0;
     hknpDeactivationStepInfo::addActiveBodyPairsBegin(local_820);
     hknpDeactivationStepInfo::addActiveBodyPairs
-              (phVar21,(hknpCdPairStream *)local_828,(hknpGrid<hknpIdxRange> *)&local_868,
-               &this_00->m_motionManager);
-    hknpDeactivationStepInfo::addActiveBodyPairsEnd(phVar21);
+              (phVar17,(hknpCdPairStream *)local_828,(hknpGrid<hknpIdxRange> *)&local_868,
+               &world->m_motionManager);
+    hknpDeactivationStepInfo::addActiveBodyPairsEnd(phVar17);
     hknpDeactivationManager::deactivateBodies
-              (this_00->m_deactivationManager,phVar19,phVar21,
-               &phVar19->m_deactivationData->m_solverVelOkToDeactivate,
+              (world->m_deactivationManager,tl,phVar17,
+               &tl->m_deactivationData->m_solverVelOkToDeactivate,
                (hknpGrid<hknpIdxRange> *)&local_868,
                (hkArray<hknpMotionId,hkContainerHeapAllocator> *)
-               (this_00->m_motionManager).m_activeMotionsPerCell,this_01);
-    if (phVar21 != (hknpDeactivationStepInfo *)0x0) {
-      hknpDeactivationStepInfo::~hknpDeactivationStepInfo(phVar21);
-      phVar20 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar20 == (hkMemoryRouter *)0x0) {
-        phVar20 = hkMemoryRouter::s_fallbackRouter;
+               (world->m_motionManager).m_activeMotionsPerCell,this_00);
+    if (phVar17 != (hknpDeactivationStepInfo *)0x0) {
+      hknpDeactivationStepInfo::~hknpDeactivationStepInfo(phVar17);
+      phVar16 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar16 == (hkMemoryRouter *)0x0) {
+        phVar16 = hkMemoryRouter::s_fallbackRouter;
       }
-      (**(code **)((longlong)*phVar20->m_heap + 0x10))(phVar20->m_heap,phVar21,0x140);
+      (**(code **)((longlong)*phVar16->m_heap + 0x10))(phVar16->m_heap,phVar17,0x140);
     }
-    if (this_01 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEndList(this_01,"lt");
+    if (this_00 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEndList(this_00,"lt");
     }
-    phVar24 = hkMemHeapAllocator();
+    phVar20 = hkMemHeapAllocator();
     local_868.m_currentByteOffset = 0;
     if (-1 < local_868.m_currentBlockNumElems) {
       hkMemoryAllocator::bufFree2
-                (phVar24,local_868.m_currentBlock,8,local_868.m_currentBlockNumElems & 0x3fffffff);
+                (phVar20,local_868.m_currentBlock,8,local_868.m_currentBlockNumElems & 0x3fffffff);
     }
     local_868.m_currentBlock = (Block *)0x0;
     local_868.m_currentBlockNumElems = -0x80000000;
-    phVar24 = hkMemHeapAllocator();
+    phVar20 = hkMemHeapAllocator();
     local_868.m_tlAllocator._0_4_ = 0;
     if (-1 < (int)local_868.m_tlAllocator._4_4_) {
       hkMemoryAllocator::bufFree2
-                (phVar24,local_868.m_blockStream,8,local_868.m_tlAllocator._4_4_ & 0x3fffffff);
+                (phVar20,local_868.m_blockStream,8,local_868.m_tlAllocator._4_4_ & 0x3fffffff);
     }
   }
-  if (this_01 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBegin(this_01,"TtFinalizeSolve");
+  if (this_00 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBegin(this_00,"TtFinalizeSolve");
   }
-  phVar11 = this_00->m_commandDispatcher;
-  (this_00->m_simulationStage).m_storage = 0x40;
+  dispatcherIn = world->m_commandDispatcher;
+  (world->m_simulationStage).m_storage = 0x40;
   hknpSimulationContext::dispatchHighPriorityCommands
-            (*(hknpSimulationContext **)(*(longlong *)&local_818->field_0x10 + 0x1b0),phVar19,
-             phVar11);
-  if (this_01 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEnd(this_01,"Et");
+            (*(hknpSimulationContext **)(*(longlong *)&local_818->field_0x10 + 0x1b0),tl,
+             dispatcherIn);
+  if (this_00 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEnd(this_00,"Et");
   }
-  iVar30 = *(int *)&(phVar19->m_fullCastMotions).field_0x8;
-  if (0 < iVar30) {
-    if (this_01 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(this_01,"TtFullCast");
+  iVar26 = *(int *)&(tl->m_fullCastMotions).field_0x8;
+  if (0 < iVar26) {
+    if (this_00 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(this_00,"TtFullCast");
     }
-    hknpCollideTimers::clear(&local_7e8,this_01->m_end < this_01->m_capacityMinus16);
-    if (1 < iVar30) {
+    hknpCollideTimers::clear(&local_7e8,this_00->m_end < this_00->m_capacityMinus16);
+    if (1 < iVar26) {
       hkAlgorithm::quickSortRecursive<hknpMotionId,hkAlgorithm::less<hknpMotionId>_>
-                (*(hknpMotionId **)&phVar19->m_fullCastMotions,0,iVar30 + -1,lVar2);
+                (*(hknpMotionId **)&tl->m_fullCastMotions,0,iVar26 + -1,cmpLess);
     }
-    hVar18 = (hknpMotionId)0x7fffffff;
-    if (0 < iVar30) {
-      lVar32 = 0;
+    hVar15 = (hknpMotionId)0x7fffffff;
+    if (0 < iVar26) {
+      lVar27 = 0;
       do {
-        hVar7 = *(hknpMotionId *)(*(longlong *)&phVar19->m_fullCastMotions + lVar32 * 4);
-        if (hVar7 != hVar18) {
-          hknpFullCast::castMotion(phVar19,hVar7,&local_7e8);
-          hVar18 = hVar7;
+        motionId = *(hknpMotionId *)(*(longlong *)&tl->m_fullCastMotions + lVar27 * 4);
+        if (motionId != hVar15) {
+          hknpFullCast::castMotion(tl,motionId,&local_7e8);
+          hVar15 = motionId;
         }
-        lVar32 = lVar32 + 1;
-      } while (lVar32 < iVar30);
+        lVar27 = lVar27 + 1;
+      } while (lVar27 < iVar26);
     }
-    hknpCollideTimers::exportTimers(&local_7e8,this_01);
-    *(undefined4 *)&(phVar19->m_fullCastMotions).field_0x8 = 0;
-    hkMonitorStream::timerEnd(this_01,"Et");
+    hknpCollideTimers::exportTimers(&local_7e8,this_00);
+    *(undefined4 *)&(tl->m_fullCastMotions).field_0x8 = 0;
+    hkMonitorStream::timerEnd(this_00,"Et");
   }
   hkBlockStream::Range::setEndPoint
-            ((Range *)&phVar19->m_currentGridEntryRange,
-             (Writer *)&phVar19->m_commandWriter->m_writer);
-  phVar9 = phVar19->m_commandWriter;
-  phVar12 = phVar19->m_commandGrid;
-  if (*(int *)&(phVar19->m_currentGridEntryRange).field_0xc != 0) {
-    puVar13 = (undefined8 *)**(longlong **)&phVar12->field_0x10;
-    if (*(int *)((longlong)puVar13 + 0xc) == 0) {
-      uVar14 = *(undefined8 *)&(phVar19->m_currentGridEntryRange).field_0x8;
-      pLVar15 = (phVar19->m_currentGridEntryRange).m_next;
-      uVar16 = *(undefined8 *)&(phVar19->m_currentGridEntryRange).field_0x18;
-      *puVar13 = *(undefined8 *)&phVar19->m_currentGridEntryRange;
-      puVar13[1] = uVar14;
-      puVar13[2] = pLVar15;
-      puVar13[3] = uVar16;
+            ((Range *)&tl->m_currentGridEntryRange,(Writer *)&tl->m_commandWriter->m_writer);
+  phVar7 = tl->m_commandWriter;
+  phVar9 = tl->m_commandGrid;
+  if (*(int *)&(tl->m_currentGridEntryRange).field_0xc != 0) {
+    puVar10 = (undefined8 *)**(longlong **)&phVar9->field_0x10;
+    if (*(int *)((longlong)puVar10 + 0xc) == 0) {
+      uVar11 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x8;
+      pLVar12 = (tl->m_currentGridEntryRange).m_next;
+      uVar13 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x18;
+      *puVar10 = *(undefined8 *)&tl->m_currentGridEntryRange;
+      puVar10[1] = uVar11;
+      puVar10[2] = pLVar12;
+      puVar10[3] = uVar13;
     }
     else {
-      iVar30 = *(int *)&(phVar9->m_writer).field_0x18;
-      if (iVar30 + 0x20 < 0xee1) {
-        puVar25 = (undefined8 *)
-                  (*(longlong *)&(phVar9->m_writer).field_0x10 + 0x20 + (longlong)iVar30);
+      iVar26 = *(int *)&(phVar7->m_writer).field_0x18;
+      if (iVar26 + 0x20 < 0xee1) {
+        puVar21 = (undefined8 *)
+                  (*(longlong *)&(phVar7->m_writer).field_0x10 + 0x20 + (longlong)iVar26);
       }
       else {
-        puVar25 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&phVar9->m_writer);
+        puVar21 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&phVar7->m_writer);
       }
-      uVar14 = *(undefined8 *)&phVar19->m_currentGridEntryRange;
-      uVar16 = *(undefined8 *)&(phVar19->m_currentGridEntryRange).field_0x8;
-      pLVar15 = (phVar19->m_currentGridEntryRange).m_next;
-      uVar17 = *(undefined8 *)&(phVar19->m_currentGridEntryRange).field_0x18;
-      *puVar25 = uVar14;
-      puVar25[1] = uVar16;
-      puVar25[2] = pLVar15;
-      puVar25[3] = uVar17;
-      if (*(int *)((longlong)puVar13 + 0xc) == 0) {
-        *puVar13 = uVar14;
-        puVar13[1] = uVar16;
-        puVar13[2] = pLVar15;
-        puVar13[3] = uVar17;
+      uVar11 = *(undefined8 *)&tl->m_currentGridEntryRange;
+      uVar13 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x8;
+      pLVar12 = (tl->m_currentGridEntryRange).m_next;
+      uVar14 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x18;
+      *puVar21 = uVar11;
+      puVar21[1] = uVar13;
+      puVar21[2] = pLVar12;
+      puVar21[3] = uVar14;
+      if (*(int *)((longlong)puVar10 + 0xc) == 0) {
+        *puVar10 = uVar11;
+        puVar10[1] = uVar13;
+        puVar10[2] = pLVar12;
+        puVar10[3] = uVar14;
       }
       else {
-        puVar25[2] = puVar13[2];
-        puVar13[2] = puVar25;
+        puVar21[2] = puVar10[2];
+        puVar10[2] = puVar21;
       }
-      puVar1 = &(phVar9->m_writer).field_0x18;
+      puVar1 = &(phVar7->m_writer).field_0x18;
       *(int *)puVar1 = *(int *)puVar1 + 0x20;
-      puVar1 = &(phVar9->m_writer).field_0x1c;
+      puVar1 = &(phVar7->m_writer).field_0x1c;
       *(int *)puVar1 = *(int *)puVar1 + 1;
-      **(undefined8 **)&phVar12->field_0x10 = puVar25;
+      **(undefined8 **)&phVar9->field_0x10 = puVar21;
     }
   }
-  phVar9 = phVar19->m_commandWriter;
-  uVar3 = *(undefined2 *)&(phVar9->m_writer).field_0x18;
-  uVar4 = *(undefined2 *)&(phVar9->m_writer).field_0x1c;
-  uVar14 = *(undefined8 *)&(phVar9->m_writer).field_0x10;
-  *(int *)&(phVar19->m_currentGridEntryRange).field_0xc =
-       -(*(int *)(*(longlong *)&phVar9->m_writer + 8) + *(int *)&(phVar9->m_writer).field_0x1c);
-  *(undefined8 *)&phVar19->m_currentGridEntryRange = uVar14;
-  *(undefined2 *)&(phVar19->m_currentGridEntryRange).field_0x8 = uVar3;
-  *(undefined2 *)&(phVar19->m_currentGridEntryRange).field_0xa = uVar4;
-  hkThreadLocalBlockStreamAllocator::clear(phVar19->m_blockAllocator);
-  hknpWorldEx::postSolve((hknpWorldEx *)this_00,phVar19);
+  phVar7 = tl->m_commandWriter;
+  uVar2 = *(undefined2 *)&(phVar7->m_writer).field_0x18;
+  uVar3 = *(undefined2 *)&(phVar7->m_writer).field_0x1c;
+  uVar11 = *(undefined8 *)&(phVar7->m_writer).field_0x10;
+  *(int *)&(tl->m_currentGridEntryRange).field_0xc =
+       -(*(int *)(*(longlong *)&phVar7->m_writer + 8) + *(int *)&(phVar7->m_writer).field_0x1c);
+  *(undefined8 *)&tl->m_currentGridEntryRange = uVar11;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0x8 = uVar2;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0xa = uVar3;
+  hkThreadLocalBlockStreamAllocator::clear(tl->m_blockAllocator);
+  hknpWorldEx::postSolve((hknpWorldEx *)world,tl);
   return;
 }
 

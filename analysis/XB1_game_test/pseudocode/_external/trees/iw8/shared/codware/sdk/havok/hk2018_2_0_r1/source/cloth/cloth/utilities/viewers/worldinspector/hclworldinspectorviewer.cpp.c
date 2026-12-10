@@ -2,7 +2,7 @@
 
 // 142D2C070  Var<hclVdbCloth>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
-Var * __thiscall hkReflect::Var::Var<hclVdbCloth>(Var *this,hclVdbCloth *param_1,UnusedType param_2)
+Var * __thiscall hkReflect::Var::Var<hclVdbCloth>(Var *this,hclVdbCloth *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -14,13 +14,13 @@ Var * __thiscall hkReflect::Var::Var<hclVdbCloth>(Var *this,hclVdbCloth *param_1
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hclVdbCloth *)0x0) {
+  if (addr == (hclVdbCloth *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVdbCloth::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVdbCloth::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -44,7 +44,7 @@ Var * __thiscall hkReflect::Var::Var<hclVdbCloth>(Var *this,hclVdbCloth *param_1
 
 Var * __thiscall
 hkReflect::Var::Var<hclVdbClothViewerOptions>
-          (Var *this,hclVdbClothViewerOptions *param_1,UnusedType param_2)
+          (Var *this,hclVdbClothViewerOptions *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -56,13 +56,13 @@ hkReflect::Var::Var<hclVdbClothViewerOptions>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hclVdbClothViewerOptions *)0x0) {
+  if (addr == (hclVdbClothViewerOptions *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVdbClothViewerOptions::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVdbClothViewerOptions::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -85,7 +85,7 @@ hkReflect::Var::Var<hclVdbClothViewerOptions>
 // 142D2C1F0  Var<hclVdbSimCloth>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclVdbSimCloth>(Var *this,hclVdbSimCloth *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclVdbSimCloth>(Var *this,hclVdbSimCloth *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -97,13 +97,13 @@ hkReflect::Var::Var<hclVdbSimCloth>(Var *this,hclVdbSimCloth *param_1,UnusedType
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hclVdbSimCloth *)0x0) {
+  if (addr == (hclVdbSimCloth *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVdbSimCloth::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVdbSimCloth::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -126,7 +126,7 @@ hkReflect::Var::Var<hclVdbSimCloth>(Var *this,hclVdbSimCloth *param_1,UnusedType
 // 142D2C2B0  Var<hclVdbSimCloths>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclVdbSimCloths>(Var *this,hclVdbSimCloths *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclVdbSimCloths>(Var *this,hclVdbSimCloths *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -138,13 +138,13 @@ hkReflect::Var::Var<hclVdbSimCloths>(Var *this,hclVdbSimCloths *param_1,UnusedTy
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hclVdbSimCloths *)0x0) {
+  if (addr == (hclVdbSimCloths *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVdbSimCloths::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVdbSimCloths::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -166,7 +166,7 @@ hkReflect::Var::Var<hclVdbSimCloths>(Var *this,hclVdbSimCloths *param_1,UnusedTy
 
 // 142D2C370  Var<hclVdbWorld>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
-Var * __thiscall hkReflect::Var::Var<hclVdbWorld>(Var *this,hclVdbWorld *param_1,UnusedType param_2)
+Var * __thiscall hkReflect::Var::Var<hclVdbWorld>(Var *this,hclVdbWorld *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -178,13 +178,13 @@ Var * __thiscall hkReflect::Var::Var<hclVdbWorld>(Var *this,hclVdbWorld *param_1
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hclVdbWorld *)0x0) {
+  if (addr == (hclVdbWorld *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVdbWorld::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVdbWorld::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -207,7 +207,7 @@ Var * __thiscall hkReflect::Var::Var<hclVdbWorld>(Var *this,hclVdbWorld *param_1
 // 142D2C430  Var<hclVdbWorldCloths>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclVdbWorldCloths>(Var *this,hclVdbWorldCloths *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclVdbWorldCloths>(Var *this,hclVdbWorldCloths *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -219,13 +219,13 @@ hkReflect::Var::Var<hclVdbWorldCloths>(Var *this,hclVdbWorldCloths *param_1,Unus
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hclVdbWorldCloths *)0x0) {
+  if (addr == (hclVdbWorldCloths *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVdbWorldCloths::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVdbWorldCloths::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -249,7 +249,7 @@ hkReflect::Var::Var<hclVdbWorldCloths>(Var *this,hclVdbWorldCloths *param_1,Unus
 
 Var * __thiscall
 hkReflect::Var::Var<hclVdbWorldViewerOptions>
-          (Var *this,hclVdbWorldViewerOptions *param_1,UnusedType param_2)
+          (Var *this,hclVdbWorldViewerOptions *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -261,13 +261,13 @@ hkReflect::Var::Var<hclVdbWorldViewerOptions>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (hclVdbWorldViewerOptions *)0x0) {
+  if (addr == (hclVdbWorldViewerOptions *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclVdbWorldViewerOptions::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclVdbWorldViewerOptions::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -292,7 +292,7 @@ hkReflect::Var::Var<hclVdbWorldViewerOptions>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hclVdbWorld * __thiscall hclVdbWorld::hclVdbWorld(hclVdbWorld *this,WorldId param_1)
+hclVdbWorld * __thiscall hclVdbWorld::hclVdbWorld(hclVdbWorld *this,WorldId id)
 
 {
   undefined1 auStack_c8 [32];
@@ -332,12 +332,12 @@ void __thiscall hkSignal2<hclWorld_*,hclClothInstance_*>::Slot::~Slot(Slot *this
 
 hclVdbClothViewerOptions * __thiscall
 hclVdbClothViewerOptions::hclVdbClothViewerOptions
-          (hclVdbClothViewerOptions *this,hclClothInstance *param_1)
+          (hclVdbClothViewerOptions *this,hclClothInstance *cloth)
 
 {
   this->m_viewersEnabled = true;
-  if (param_1 != (hclClothInstance *)0x0) {
-    this->m_viewersEnabled = param_1->m_viewersEnabled;
+  if (cloth != (hclClothInstance *)0x0) {
+    this->m_viewersEnabled = cloth->m_viewersEnabled;
   }
   return this;
 }
@@ -346,7 +346,7 @@ hclVdbClothViewerOptions::hclVdbClothViewerOptions
 // 142D2C9F0  hclVdbWorldViewerOptions  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/worldinspector/hclworldinspectorviewer.cpp:34)
 
 hclVdbWorldViewerOptions * __thiscall
-hclVdbWorldViewerOptions::hclVdbWorldViewerOptions(hclVdbWorldViewerOptions *this,hclWorld *param_1)
+hclVdbWorldViewerOptions::hclVdbWorldViewerOptions(hclVdbWorldViewerOptions *this,hclWorld *world)
 
 {
   longlong lVar1;
@@ -358,10 +358,10 @@ hclVdbWorldViewerOptions::hclVdbWorldViewerOptions(hclVdbWorldViewerOptions *thi
   longlong *plVar7;
   
   this->m_allClothViewersEnabled = true;
-  if (param_1 != (hclWorld *)0x0) {
-    plVar7 = *(longlong **)&param_1->m_clothInstances;
+  if (world != (hclWorld *)0x0) {
+    plVar7 = *(longlong **)&world->m_clothInstances;
     bVar5 = true;
-    uVar2 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
+    uVar2 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
     uVar4 = 0;
     uVar3 = uVar2 & 0x1fffffffffffffff;
     if (plVar7 + uVar2 < plVar7) {
@@ -392,7 +392,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
 ::call(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
-       *this,hclClothInstance *param_1,bool param_2)
+       *this,hclClothInstance *p0,bool p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d2ddbb. Too many branches */
@@ -408,7 +408,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
 ::call(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-       *this,hclWorld *param_1,hclClothInstance *param_2)
+       *this,hclWorld *p0,hclClothInstance *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d2dddb. Too many branches */
@@ -424,7 +424,7 @@ void __thiscall
 hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
 ::call(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
-       *this,ulong64 param_1,Type *param_2,hkHashMap<hkStringPtr,hkReflect::Var> *param_3)
+       *this,ulong64 p0,Type *p1,hkHashMap<hkStringPtr,hkReflect::Var> *p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d2ddfb. Too many branches */
@@ -440,20 +440,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
 ::matchMethod(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -466,20 +466,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
 ::matchMethod(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -492,20 +492,20 @@ uint __thiscall
 hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
 ::matchMethod(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -528,7 +528,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
 ::subscribe(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
-            *this,hkSignal2<hclClothInstance_*,bool> *param_1)
+            *this,hkSignal2<hclClothInstance_*,bool> *signal)
 
 {
   pmf_44de0484 local_18;
@@ -536,7 +536,7 @@ MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
-            (param_1,(hclWorldInspectorViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclWorldInspectorViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -547,7 +547,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
 ::subscribe(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *param_1)
+            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *signal)
 
 {
   pmf_82a34bb5 local_18;
@@ -555,7 +555,7 @@ MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-            (param_1,(hclWorldInspectorViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclWorldInspectorViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -567,7 +567,7 @@ hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkRefle
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
 ::subscribe(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
             *this,hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_f650093e local_18;
@@ -575,7 +575,7 @@ MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
-            (param_1,(hclWorldInspectorViewerEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclWorldInspectorViewerEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -586,11 +586,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
 ::getMethod(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -601,11 +601,11 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
 ::getMethod(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -616,11 +616,11 @@ void __thiscall
 hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&>::
 MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
 ::getMethod(MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -632,8 +632,8 @@ MemberSlot<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)
 Slot * __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
-          (hkSignal2<hclClothInstance_*,bool> *this,hclWorldInspectorViewerEx *param_1,
-          pmf_44de0484 *param_2,char *param_3)
+          (hkSignal2<hclClothInstance_*,bool> *this,hclWorldInspectorViewerEx *object,
+          pmf_44de0484 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -647,11 +647,11 @@ subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclWorldInspectorViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hclWorldInspectorViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -673,8 +673,8 @@ subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(
 Slot * __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-          (hkSignal2<hclWorld_*,hclClothInstance_*> *this,hclWorldInspectorViewerEx *param_1,
-          pmf_82a34bb5 *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,hclClothInstance_*> *this,hclWorldInspectorViewerEx *object,
+          pmf_82a34bb5 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -688,11 +688,11 @@ subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclWorldInspectorViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hclWorldInspectorViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -715,7 +715,7 @@ Slot * __thiscall
 hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&>::
 subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
           (hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&>
-           *this,hclWorldInspectorViewerEx *param_1,pmf_f650093e *param_2,char *param_3)
+           *this,hclWorldInspectorViewerEx *object,pmf_f650093e *method,char *name)
 
 {
   undefined8 uVar1;
@@ -729,11 +729,11 @@ subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclWorldInspectorViewerEx **)&pSVar4->field_0x10 = param_1;
+    *(hclWorldInspectorViewerEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&>
              )((ulonglong)*this & 3);
     *this = (hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&>
@@ -758,28 +758,28 @@ subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(
 
 void __thiscall
 hclWorldInspectorViewerEx::addCloth
-          (hclWorldInspectorViewerEx *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclWorldInspectorViewerEx *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   int iVar1;
   hclClothContext *this_00;
-  hclSimClothInstance *phVar2;
-  UnusedType UVar3;
-  ImplPtr IVar4;
-  byte bVar5;
-  bool bVar6;
-  ushort uVar7;
-  ulong64 uVar8;
+  hclSimClothInstance *simCloth;
+  UnusedType __formal;
+  ImplPtr IVar2;
+  byte bVar3;
+  bool bVar4;
+  ushort uVar5;
+  ulong64 uVar6;
   ObjectOfTypeTweakedSignal *this_01;
-  ulonglong uVar9;
-  longlong *plVar10;
-  ImplPtr IVar11;
-  hkPackInt<6> hVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  undefined8 *puVar15;
-  hkPackInt<6> hVar16;
-  void *pvVar17;
+  ulonglong uVar7;
+  longlong *plVar8;
+  ImplPtr IVar9;
+  hkPackInt<6> hVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  undefined8 *puVar13;
+  hkPackInt<6> hVar14;
+  void *pvVar15;
   undefined1 local_res8 [8];
   undefined1 local_res10 [8];
   Type local_res18;
@@ -795,54 +795,53 @@ hclWorldInspectorViewerEx::addCloth
   Var local_60;
   
   this_00 = *(hclClothContext **)&this->field_0x58;
-  uVar9 = 0;
+  uVar7 = 0;
   iVar1 = *(int *)&(this_00->m_worlds).field_0x8;
   if (0 < iVar1) {
-    plVar10 = *(longlong **)&this_00->m_worlds;
-    uVar14 = uVar9;
+    plVar8 = *(longlong **)&this_00->m_worlds;
+    uVar12 = uVar7;
     do {
-      uVar13 = (uint)uVar14;
-      if ((hclWorld *)*plVar10 == param_1) {
-        if (uVar13 != 0xffffffff) {
-          hVar12 = (hkPackInt<6>)((ulonglong)((uVar13 ^ (uint)param_2) & 0x3f) ^ (ulonglong)param_2)
-          ;
+      uVar11 = (uint)uVar12;
+      if ((hclWorld *)*plVar8 == world) {
+        if (uVar11 != 0xffffffff) {
+          hVar10 = (hkPackInt<6>)((ulonglong)((uVar11 ^ (uint)cloth) & 0x3f) ^ (ulonglong)cloth);
           goto LAB_142d2cf84;
         }
         break;
       }
-      uVar14 = (ulonglong)(uVar13 + 1);
-      uVar9 = uVar9 + 1;
-      plVar10 = plVar10 + 1;
-    } while ((longlong)uVar9 < (longlong)iVar1);
+      uVar12 = (ulonglong)(uVar11 + 1);
+      uVar7 = uVar7 + 1;
+      plVar8 = plVar8 + 1;
+    } while ((longlong)uVar7 < (longlong)iVar1);
   }
-  hVar12 = (hkPackInt<6>)((ulonglong)param_2 | 0x3f);
+  hVar10 = (hkPackInt<6>)((ulonglong)cloth | 0x3f);
 LAB_142d2cf84:
-  local_res18.m_optional = (ulong64)param_2;
-  uVar7 = hclClothContext::getClothId(this_00,param_2);
-  local_res18.m_parent = (Type *)CONCAT62(local_res18.m_parent._2_6_,uVar7);
-  local_res10 = (undefined1  [8])hVar12;
-  local_res8._0_2_ = uVar7;
-  bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  local_res18.m_optional = (ulong64)cloth;
+  uVar5 = hclClothContext::getClothId(this_00,cloth);
+  local_res18.m_parent = (Type *)CONCAT62(local_res18.m_parent._2_6_,uVar5);
+  local_res10 = (undefined1  [8])hVar10;
+  local_res8._0_2_ = uVar5;
+  bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbCloth::typeData);
-  uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+  uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                     ((hkPackInt<6> *)local_res10,(ushort *)local_res8);
-  pvVar17 = (void *)(((ulonglong)bVar5 << 0x26) + uVar8);
-  local_res8._0_2_ = uVar7;
-  bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  pvVar15 = (void *)(((ulonglong)bVar3 << 0x26) + uVar6);
+  local_res8._0_2_ = uVar5;
+  bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbClothViewerOptions::typeData);
-  uVar8 = hkPack::Pack<unsigned___int64,unsigned_short>((ushort *)local_res8);
-  local_80.m_addr = (void *)(((ulonglong)bVar5 << 0x26) + uVar8);
-  local_res8 = (undefined1  [8])hVar12;
-  bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  uVar6 = hkPack::Pack<unsigned___int64,unsigned_short>((ushort *)local_res8);
+  local_80.m_addr = (void *)(((ulonglong)bVar3 << 0x26) + uVar6);
+  local_res8 = (undefined1  [8])hVar10;
+  bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbWorldCloths::typeData);
-  uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>((hkPackInt<6> *)local_res8);
-  hclVdbCloth::hclVdbCloth((hclVdbCloth *)(local_a0 + 0x10),param_1,param_2,uVar7);
+  uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>((hkPackInt<6> *)local_res8);
+  hclVdbCloth::hclVdbCloth((hclVdbCloth *)(local_a0 + 0x10),world,cloth,uVar5);
   hkReflect::Var::Var<hclVdbCloth>
             (&local_b8,(hclVdbCloth *)(local_a0 + 0x10),local_res18.m_optional._0_1_);
-  IVar11 = local_b8.m_impl;
+  IVar9 = local_b8.m_impl;
   local_res10 = (undefined1  [8])
                 (CONCAT71(local_res10._1_7_,local_b8.m_impl._0_1_) & 0xffffffffffffff01);
   local_d8.m_addr = local_b8.m_addr;
@@ -856,7 +855,7 @@ LAB_142d2cf84:
   local_68 = local_c0;
   local_e8 = (Var *)local_a0;
   pTStack_e0 = (Type *)(local_a0 + 8);
-  local_a0._0_8_ = pvVar17;
+  local_a0._0_8_ = pvVar15;
   (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
             (*(longlong *)&this->field_0x38 + 0x20,&local_e8,&local_80.m_impl,3,
              hclWorldInspectorViewer::s_tag);
@@ -865,39 +864,37 @@ LAB_142d2cf84:
               ((Impl *)((ulonglong)local_d8.m_impl & 0xfffffffffffffffe));
   }
   local_e8 = (Var *)local_a0;
-  plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+  plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
   pTStack_e0 = (Type *)(local_a0 + 8);
-  local_a0._0_8_ = pvVar17;
-  (**(code **)(*plVar10 + 8))(plVar10,((ulonglong)bVar5 << 0x26) + uVar8,&local_e8,0);
-  hclVdbClothViewerOptions::hclVdbClothViewerOptions((hclVdbClothViewerOptions *)local_res8,param_2)
-  ;
+  local_a0._0_8_ = pvVar15;
+  (**(code **)(*plVar8 + 8))(plVar8,((ulonglong)bVar3 << 0x26) + uVar6,&local_e8,0);
+  hclVdbClothViewerOptions::hclVdbClothViewerOptions((hclVdbClothViewerOptions *)local_res8,cloth);
   hkReflect::Var::Var<hclVdbClothViewerOptions>
             (&local_b8,(hclVdbClothViewerOptions *)local_res8,local_res18.m_optional._0_1_);
-  IVar4 = local_b8.m_impl;
+  IVar2 = local_b8.m_impl;
   local_d8.m_addr = local_b8.m_addr;
   local_d8.m_type.m_type = local_b8.m_type.m_type;
   local_d8.m_impl = local_b8.m_impl;
-  uVar9 = (ulonglong)local_b8.m_impl & 1;
+  uVar7 = (ulonglong)local_b8.m_impl & 1;
   if (((ulonglong)local_b8.m_impl & 1) != 0) {
     hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)local_b8.m_impl & 0xfffffffffffffffe))
     ;
   }
   local_a0._0_8_ = local_80.m_addr;
-  plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+  plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
   local_e8 = &local_d8;
   pTStack_e0 = (Type *)local_c0;
   local_80.m_impl = (ImplPtr)local_a0;
   local_68 = local_a0 + 8;
-  (**(code **)(*plVar10 + 0x10))
-            (plVar10,&local_80.m_impl,&local_e8,3,hclWorldInspectorViewer::s_tag);
+  (**(code **)(*plVar8 + 0x10))(plVar8,&local_80.m_impl,&local_e8,3,hclWorldInspectorViewer::s_tag);
   if (((ulonglong)local_d8.m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)local_d8.m_impl & 0xfffffffffffffffe));
   }
-  plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+  plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
   local_e8 = &local_80;
   pTStack_e0 = (Type *)&local_80.m_type;
-  (**(code **)(*plVar10 + 8))(plVar10,pvVar17,&local_e8);
+  (**(code **)(*plVar8 + 8))(plVar8,pvVar15,&local_e8);
   local_e8 = (Var *)onClothViewerOptionsTweaked;
   pTStack_e0 = (Type *)((ulonglong)pTStack_e0 & 0xffffffff00000000);
   local_d8.m_addr = onClothViewerOptionsTweaked;
@@ -909,28 +906,28 @@ LAB_142d2cf84:
   subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
             ((hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&>
               *)this_01,this,(pmf_f650093e *)&local_d8,(char *)0x0);
-  if (uVar9 != 0) {
-    hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar4 & 0xfffffffffffffffe));
+  if (uVar7 != 0) {
+    hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar2 & 0xfffffffffffffffe));
   }
   if (local_res10[0] != '\0') {
-    hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar11 & 0xfffffffffffffffe));
+    hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar9 & 0xfffffffffffffffe));
   }
   hkStringPtr::~hkStringPtr(&local_88);
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    local_res8 = (undefined1  [8])hVar12;
-    bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    local_res8 = (undefined1  [8])hVar10;
+    bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hclVdbSimCloths::typeData);
-    uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+    uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                       ((hkPackInt<6> *)local_res8,(ushort *)((longlong)&local_res18 + 8));
-    hVar16 = (hkPackInt<6>)(((ulonglong)bVar5 << 0x26) + uVar8);
+    hVar14 = (hkPackInt<6>)(((ulonglong)bVar3 << 0x26) + uVar6);
     hkReflect::Var::Var<hclVdbSimCloths>
               (&local_b8,(hclVdbSimCloths *)local_res8,local_res18.m_optional._0_1_);
-    IVar11 = local_b8.m_impl;
+    IVar9 = local_b8.m_impl;
     local_d8.m_addr = local_b8.m_addr;
     local_d8.m_type.m_type = local_b8.m_type.m_type;
     local_d8.m_impl = local_b8.m_impl;
-    uVar9 = (ulonglong)local_b8.m_impl & 1;
+    uVar7 = (ulonglong)local_b8.m_impl & 1;
     if (((ulonglong)local_b8.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::addReference
                 ((Impl *)((ulonglong)local_b8.m_impl & 0xfffffffffffffffe));
@@ -939,7 +936,7 @@ LAB_142d2cf84:
     local_88.m_stringAndFlag = local_c0;
     local_e8 = (Var *)local_res10;
     pTStack_e0 = &local_res18;
-    local_res10 = (undefined1  [8])hVar16;
+    local_res10 = (undefined1  [8])hVar14;
     (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
               (*(longlong *)&this->field_0x38 + 0x20,&local_e8,local_a0 + 0x10,3,
                hclWorldInspectorViewer::s_tag);
@@ -948,52 +945,52 @@ LAB_142d2cf84:
                 ((Impl *)((ulonglong)local_d8.m_impl & 0xfffffffffffffffe));
     }
     local_a0._16_8_ = local_res10;
-    plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+    plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
     local_88.m_stringAndFlag = (char *)&local_res18;
-    local_res10 = (undefined1  [8])hVar16;
-    (**(code **)(*plVar10 + 8))(plVar10,pvVar17,local_a0 + 0x10);
-    if (uVar9 != 0) {
-      hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar11 & 0xfffffffffffffffe));
+    local_res10 = (undefined1  [8])hVar14;
+    (**(code **)(*plVar8 + 8))(plVar8,pvVar15,local_a0 + 0x10);
+    if (uVar7 != 0) {
+      hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar9 & 0xfffffffffffffffe));
     }
-    puVar15 = *(undefined8 **)&param_2->m_simClothInstances;
-    IVar11 = (ImplPtr)0x0;
+    puVar13 = *(undefined8 **)&cloth->m_simClothInstances;
+    IVar9 = (ImplPtr)0x0;
     local_res18.m_parent =
          (Type *)((longlong)*(int *)&((Type *)(local_res18.m_optional + 0x40))->m_parent &
                  0x1fffffffffffffff);
-    if (puVar15 + *(int *)&((Type *)(local_res18.m_optional + 0x40))->m_parent < puVar15) {
-      local_res18.m_parent = (Type *)IVar11;
+    if (puVar13 + *(int *)&((Type *)(local_res18.m_optional + 0x40))->m_parent < puVar13) {
+      local_res18.m_parent = (Type *)IVar9;
     }
-    param_2 = (hclClothInstance *)local_res18.m_optional;
+    cloth = (hclClothInstance *)local_res18.m_optional;
     if ((ImplPtr)local_res18.m_parent != (ImplPtr)0x0) {
-      UVar3 = local_res18.m_optional._0_1_;
-      local_res10 = (undefined1  [8])hVar12;
+      __formal = local_res18.m_optional._0_1_;
+      local_res10 = (undefined1  [8])hVar10;
       do {
-        phVar2 = (hclSimClothInstance *)*puVar15;
-        uVar7 = hclClothContext::getSimClothId(*(hclClothContext **)&this->field_0x58,phVar2);
-        hclVdbSimCloth::hclVdbSimCloth((hclVdbSimCloth *)&local_d8,phVar2,uVar7);
-        hkReflect::Var::Var<hclVdbSimCloth>(&local_60,(hclVdbSimCloth *)&local_d8,UVar3);
-        local_res8._0_2_ = uVar7;
-        bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        simCloth = (hclSimClothInstance *)*puVar13;
+        uVar5 = hclClothContext::getSimClothId(*(hclClothContext **)&this->field_0x58,simCloth);
+        hclVdbSimCloth::hclVdbSimCloth((hclVdbSimCloth *)&local_d8,simCloth,uVar5);
+        hkReflect::Var::Var<hclVdbSimCloth>(&local_60,(hclVdbSimCloth *)&local_d8,__formal);
+        local_res8._0_2_ = uVar5;
+        bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                           (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                            (Type *)&hclVdbSimCloth::typeData);
-        uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+        uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                           ((hkPackInt<6> *)local_res10,(ushort *)local_res8);
-        hVar12 = (hkPackInt<6>)(((ulonglong)bVar5 << 0x26) + uVar8);
-        bVar6 = hkServerObjectHandler::hasObject
+        hVar10 = (hkPackInt<6>)(((ulonglong)bVar3 << 0x26) + uVar6);
+        bVar4 = hkServerObjectHandler::hasObject
                           ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x20),
-                           (ulong64)hVar12);
-        IVar4 = local_60.m_impl;
-        if (bVar6) {
+                           (ulong64)hVar10);
+        IVar2 = local_60.m_impl;
+        if (bVar4) {
           local_80.m_addr = local_res8;
-          plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+          plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
           local_80.m_type.m_type = (Type *)local_res10;
-          local_res8 = (undefined1  [8])hVar12;
-          (**(code **)(*plVar10 + 0x28))(plVar10,&local_80);
+          local_res8 = (undefined1  [8])hVar10;
+          (**(code **)(*plVar8 + 0x28))(plVar8,&local_80);
           local_a0._0_8_ = local_res8;
-          plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+          plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
           local_a0._8_8_ = local_res10;
-          local_res8 = (undefined1  [8])hVar12;
-          (**(code **)(*plVar10 + 0x20))(plVar10,hVar16,local_a0);
+          local_res8 = (undefined1  [8])hVar10;
+          (**(code **)(*plVar8 + 0x20))(plVar8,hVar14,local_a0);
         }
         else {
           local_b8.m_addr = local_60.m_addr;
@@ -1007,7 +1004,7 @@ LAB_142d2cf84:
           local_88.m_stringAndFlag = local_a0;
           local_e8 = (Var *)local_res8;
           pTStack_e0 = (Type *)local_res10;
-          local_res8 = (undefined1  [8])hVar12;
+          local_res8 = (undefined1  [8])hVar10;
           (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
                     (*(longlong *)&this->field_0x38 + 0x20,&local_e8,local_a0 + 0x10,3,
                      hclWorldInspectorViewer::s_tag);
@@ -1016,26 +1013,26 @@ LAB_142d2cf84:
                       ((Impl *)((ulonglong)local_b8.m_impl & 0xfffffffffffffffe));
           }
           local_80.m_impl = (ImplPtr)local_res8;
-          plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+          plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
           local_68 = local_res10;
-          local_res8 = (undefined1  [8])hVar12;
-          (**(code **)(*plVar10 + 8))(plVar10,hVar16,&local_80.m_impl);
+          local_res8 = (undefined1  [8])hVar10;
+          (**(code **)(*plVar8 + 8))(plVar8,hVar14,&local_80.m_impl);
         }
-        if (((ulonglong)IVar4 & 1) != 0) {
-          hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar4 & 0xfffffffffffffffe));
+        if (((ulonglong)IVar2 & 1) != 0) {
+          hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar2 & 0xfffffffffffffffe));
         }
         hkStringPtr::~hkStringPtr((hkStringPtr *)&local_d8.m_type);
-        puVar15 = puVar15 + 1;
-        IVar11 = (ImplPtr)((longlong)IVar11 + 1);
-        param_2 = (hclClothInstance *)local_res18.m_optional;
-      } while (IVar11 != (ImplPtr)local_res18.m_parent);
+        puVar13 = puVar13 + 1;
+        IVar9 = (ImplPtr)((longlong)IVar9 + 1);
+        cloth = (hclClothInstance *)local_res18.m_optional;
+      } while (IVar9 != (ImplPtr)local_res18.m_parent);
     }
   }
   local_d8.m_type.m_type = local_d8.m_type.m_type & 0xffffffff00000000;
   local_d8.m_addr = onViewersEnabled;
   hkSignal2<hclClothInstance_*,bool>::
   subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
-            ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_viewersEnabled,this,
+            ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_viewersEnabled,this,
              (pmf_44de0484 *)&local_d8,(char *)0x0);
   return;
 }
@@ -1045,27 +1042,27 @@ LAB_142d2cf84:
 
 void __thiscall
 hclWorldInspectorViewerEx::removeCloth
-          (hclWorldInspectorViewerEx *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclWorldInspectorViewerEx *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   int iVar1;
   hclClothContext *this_00;
   longlong lVar2;
   longlong lVar3;
-  hclSimClothInstance *phVar4;
-  undefined1 uVar5;
-  byte bVar6;
-  ushort uVar7;
-  ulong64 uVar8;
-  ulonglong uVar9;
-  ulonglong uVar10;
-  longlong *plVar11;
-  hkPackInt<6> hVar12;
-  hkPackInt<6> hVar13;
-  ulonglong uVar14;
-  uint uVar15;
-  hkPackInt<6> hVar16;
-  undefined8 *puVar17;
+  hclSimClothInstance *simCloth;
+  undefined1 __formal;
+  byte bVar4;
+  ushort uVar5;
+  ulong64 uVar6;
+  ulonglong uVar7;
+  ulonglong uVar8;
+  longlong *plVar9;
+  hkPackInt<6> hVar10;
+  hkPackInt<6> hVar11;
+  ulonglong uVar12;
+  uint uVar13;
+  hkPackInt<6> hVar14;
+  undefined8 *puVar15;
   hkPackInt<6> local_res8;
   hkPackInt<6> local_res10;
   hkPackInt<6> local_res18;
@@ -1077,132 +1074,132 @@ hclWorldInspectorViewerEx::removeCloth
   hclVdbSimCloth local_78;
   Var local_68;
   
-  hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_viewersEnabled,this);
+  hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_viewersEnabled,this);
   this_00 = *(hclClothContext **)&this->field_0x58;
-  uVar14 = 0;
+  uVar12 = 0;
   iVar1 = *(int *)&(this_00->m_worlds).field_0x8;
   if (0 < iVar1) {
-    plVar11 = *(longlong **)&this_00->m_worlds;
-    uVar10 = uVar14;
-    uVar9 = uVar14;
+    plVar9 = *(longlong **)&this_00->m_worlds;
+    uVar8 = uVar12;
+    uVar7 = uVar12;
     do {
-      uVar15 = (uint)uVar9;
-      if ((hclWorld *)*plVar11 == param_1) {
-        if (uVar15 != 0xffffffff) {
-          hVar12 = (hkPackInt<6>)
-                   ((ulonglong)((uVar15 ^ local_res8.m_value) & 0x3f) ^ (ulonglong)local_res8);
+      uVar13 = (uint)uVar7;
+      if ((hclWorld *)*plVar9 == world) {
+        if (uVar13 != 0xffffffff) {
+          hVar10 = (hkPackInt<6>)
+                   ((ulonglong)((uVar13 ^ local_res8.m_value) & 0x3f) ^ (ulonglong)local_res8);
           goto LAB_142d2e620;
         }
         break;
       }
-      uVar9 = (ulonglong)(uVar15 + 1);
-      uVar10 = uVar10 + 1;
-      plVar11 = plVar11 + 1;
-    } while ((longlong)uVar10 < (longlong)iVar1);
+      uVar7 = (ulonglong)(uVar13 + 1);
+      uVar8 = uVar8 + 1;
+      plVar9 = plVar9 + 1;
+    } while ((longlong)uVar8 < (longlong)iVar1);
   }
-  hVar12 = (hkPackInt<6>)((ulonglong)local_res8 | 0x3f);
+  hVar10 = (hkPackInt<6>)((ulonglong)local_res8 | 0x3f);
 LAB_142d2e620:
-  uVar7 = hclClothContext::getClothId(this_00,param_2);
-  local_res10._0_2_ = uVar7;
-  local_res18 = hVar12;
-  local_res8._0_2_ = uVar7;
-  bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  uVar5 = hclClothContext::getClothId(this_00,cloth);
+  local_res10._0_2_ = uVar5;
+  local_res18 = hVar10;
+  local_res8._0_2_ = uVar5;
+  bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbCloth::typeData);
-  uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+  uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                     (&local_res18,(ushort *)&local_res8);
-  hVar16 = (hkPackInt<6>)(((ulonglong)bVar6 << 0x26) + uVar8);
-  local_res8._0_2_ = uVar7;
-  local_res20 = hVar16;
-  bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  hVar14 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar6);
+  local_res8._0_2_ = uVar5;
+  local_res20 = hVar14;
+  bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbClothViewerOptions::typeData);
-  uVar8 = hkPack::Pack<unsigned___int64,unsigned_short>((ushort *)&local_res8);
-  hVar13 = (hkPackInt<6>)(((ulonglong)bVar6 << 0x26) + uVar8);
-  local_res18 = hVar12;
-  bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  uVar6 = hkPack::Pack<unsigned___int64,unsigned_short>((ushort *)&local_res8);
+  hVar11 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar6);
+  local_res18 = hVar10;
+  bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbWorldCloths::typeData);
-  plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+  plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
   local_98 = &local_res8;
   local_90 = &local_res10;
-  local_res8 = hVar13;
-  (**(code **)(*plVar11 + 0x28))(plVar11,&local_98);
+  local_res8 = hVar11;
+  (**(code **)(*plVar9 + 0x28))(plVar9,&local_98);
   local_98 = &local_res8;
-  plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+  plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
   local_90 = &local_res10;
-  local_res8 = hVar13;
-  (**(code **)(*plVar11 + 0x20))(plVar11,hVar16,&local_98);
+  local_res8 = hVar11;
+  (**(code **)(*plVar9 + 0x20))(plVar9,hVar14,&local_98);
   local_98 = &local_res8;
-  plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+  plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
   local_90 = &local_res10;
-  local_res8 = hVar16;
-  (**(code **)(*plVar11 + 0x28))(plVar11,&local_98);
+  local_res8 = hVar14;
+  (**(code **)(*plVar9 + 0x28))(plVar9,&local_98);
   local_98 = &local_res8;
   lVar2 = *(longlong *)&this->field_0x38;
   local_90 = &local_res10;
   lVar3 = *(longlong *)(lVar2 + 0x28);
-  local_res8 = hVar16;
-  uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(&local_res18);
-  (**(code **)(lVar3 + 0x20))(lVar2 + 0x28,((ulonglong)bVar6 << 0x26) + uVar8,&local_98);
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    local_res8 = hVar12;
-    bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  local_res8 = hVar14;
+  uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(&local_res18);
+  (**(code **)(lVar3 + 0x20))(lVar2 + 0x28,((ulonglong)bVar4 << 0x26) + uVar6,&local_98);
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    local_res8 = hVar10;
+    bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hclVdbSimCloths::typeData);
-    uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+    uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                       (&local_res8,(ushort *)&local_res10);
-    hVar13 = (hkPackInt<6>)(((ulonglong)bVar6 << 0x26) + uVar8);
-    plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+    hVar11 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar6);
+    plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
     local_98 = &local_res8;
     local_90 = &local_res10;
-    local_res8 = hVar13;
-    local_res18 = hVar13;
-    (**(code **)(*plVar11 + 0x28))(plVar11,&local_98);
+    local_res8 = hVar11;
+    local_res18 = hVar11;
+    (**(code **)(*plVar9 + 0x28))(plVar9,&local_98);
     local_98 = &local_res8;
-    plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+    plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
     local_90 = &local_res10;
-    local_res8 = hVar13;
-    (**(code **)(*plVar11 + 0x20))(plVar11,local_res20,&local_98);
-    puVar17 = *(undefined8 **)&param_2->m_simClothInstances;
-    uVar9 = (ulonglong)*(int *)&(param_2->m_simClothInstances).field_0x8;
-    uVar10 = uVar9 & 0x1fffffffffffffff;
-    if (puVar17 + uVar9 < puVar17) {
-      uVar10 = uVar14;
+    local_res8 = hVar11;
+    (**(code **)(*plVar9 + 0x20))(plVar9,local_res20,&local_98);
+    puVar15 = *(undefined8 **)&cloth->m_simClothInstances;
+    uVar7 = (ulonglong)*(int *)&(cloth->m_simClothInstances).field_0x8;
+    uVar8 = uVar7 & 0x1fffffffffffffff;
+    if (puVar15 + uVar7 < puVar15) {
+      uVar8 = uVar12;
     }
-    if (uVar10 != 0) {
-      uVar5 = local_res8._0_1_;
-      local_res10 = hVar12;
+    if (uVar8 != 0) {
+      __formal = local_res8._0_1_;
+      local_res10 = hVar10;
       do {
-        phVar4 = (hclSimClothInstance *)*puVar17;
-        uVar7 = hclClothContext::getSimClothId(*(hclClothContext **)&this->field_0x58,phVar4);
-        hclVdbSimCloth::hclVdbSimCloth(&local_78,phVar4,uVar7);
-        hkReflect::Var::Var<hclVdbSimCloth>(&local_68,&local_78,(UnusedType)uVar5);
-        local_res8._0_2_ = uVar7;
-        bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        simCloth = (hclSimClothInstance *)*puVar15;
+        uVar5 = hclClothContext::getSimClothId(*(hclClothContext **)&this->field_0x58,simCloth);
+        hclVdbSimCloth::hclVdbSimCloth(&local_78,simCloth,uVar5);
+        hkReflect::Var::Var<hclVdbSimCloth>(&local_68,&local_78,(UnusedType)__formal);
+        local_res8._0_2_ = uVar5;
+        bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                           (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                            (Type *)&hclVdbSimCloth::typeData);
-        uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+        uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                           (&local_res10,(ushort *)&local_res8);
-        hVar12 = (hkPackInt<6>)(((ulonglong)bVar6 << 0x26) + uVar8);
-        plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+        hVar10 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar6);
+        plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
         local_98 = &local_res8;
         local_90 = &local_res10;
-        local_res8 = hVar12;
-        (**(code **)(*plVar11 + 0x28))(plVar11,&local_98);
+        local_res8 = hVar10;
+        (**(code **)(*plVar9 + 0x28))(plVar9,&local_98);
         local_88 = &local_res8;
-        plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+        plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
         local_80 = &local_res10;
-        local_res8 = hVar12;
-        (**(code **)(*plVar11 + 0x20))(plVar11,local_res18,&local_88);
+        local_res8 = hVar10;
+        (**(code **)(*plVar9 + 0x20))(plVar9,local_res18,&local_88);
         if (((ulonglong)local_68.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
                     ((Impl *)((ulonglong)local_68.m_impl & 0xfffffffffffffffe));
         }
         hkStringPtr::~hkStringPtr(&local_78.m_name);
-        puVar17 = puVar17 + 1;
-        uVar14 = uVar14 + 1;
-      } while (uVar14 != uVar10);
+        puVar15 = puVar15 + 1;
+        uVar12 = uVar12 + 1;
+      } while (uVar12 != uVar8);
     }
   }
   return;
@@ -1216,28 +1213,28 @@ LAB_142d2e620:
 
 void __thiscall
 hclWorldInspectorViewerEx::onClothAddedSignal
-          (hclWorldInspectorViewerEx *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclWorldInspectorViewerEx *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   int iVar1;
   hclClothContext *this_00;
-  hclSimClothInstance *phVar2;
-  UnusedType UVar3;
-  ImplPtr IVar4;
-  byte bVar5;
-  bool bVar6;
-  ushort uVar7;
-  ulong64 uVar8;
+  hclSimClothInstance *simCloth;
+  UnusedType __formal;
+  ImplPtr IVar2;
+  byte bVar3;
+  bool bVar4;
+  ushort uVar5;
+  ulong64 uVar6;
   ObjectOfTypeTweakedSignal *this_01;
-  ulonglong uVar9;
-  longlong *plVar10;
-  ImplPtr IVar11;
-  hkPackInt<6> hVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  undefined8 *puVar15;
-  hkPackInt<6> hVar16;
-  void *pvVar17;
+  ulonglong uVar7;
+  longlong *plVar8;
+  ImplPtr IVar9;
+  hkPackInt<6> hVar10;
+  uint uVar11;
+  ulonglong uVar12;
+  undefined8 *puVar13;
+  hkPackInt<6> hVar14;
+  void *pvVar15;
   undefined1 auStackX_8 [8];
   undefined1 auStackX_10 [8];
   Type TStackX_18;
@@ -1253,54 +1250,53 @@ hclWorldInspectorViewerEx::onClothAddedSignal
   Var VStack_60;
   
   this_00 = *(hclClothContext **)&this->field_0x58;
-  uVar9 = 0;
+  uVar7 = 0;
   iVar1 = *(int *)&(this_00->m_worlds).field_0x8;
   if (0 < iVar1) {
-    plVar10 = *(longlong **)&this_00->m_worlds;
-    uVar14 = uVar9;
+    plVar8 = *(longlong **)&this_00->m_worlds;
+    uVar12 = uVar7;
     do {
-      uVar13 = (uint)uVar14;
-      if ((hclWorld *)*plVar10 == param_1) {
-        if (uVar13 != 0xffffffff) {
-          hVar12 = (hkPackInt<6>)((ulonglong)((uVar13 ^ (uint)param_2) & 0x3f) ^ (ulonglong)param_2)
-          ;
+      uVar11 = (uint)uVar12;
+      if ((hclWorld *)*plVar8 == world) {
+        if (uVar11 != 0xffffffff) {
+          hVar10 = (hkPackInt<6>)((ulonglong)((uVar11 ^ (uint)cloth) & 0x3f) ^ (ulonglong)cloth);
           goto LAB_142d2cf84;
         }
         break;
       }
-      uVar14 = (ulonglong)(uVar13 + 1);
-      uVar9 = uVar9 + 1;
-      plVar10 = plVar10 + 1;
-    } while ((longlong)uVar9 < (longlong)iVar1);
+      uVar12 = (ulonglong)(uVar11 + 1);
+      uVar7 = uVar7 + 1;
+      plVar8 = plVar8 + 1;
+    } while ((longlong)uVar7 < (longlong)iVar1);
   }
-  hVar12 = (hkPackInt<6>)((ulonglong)param_2 | 0x3f);
+  hVar10 = (hkPackInt<6>)((ulonglong)cloth | 0x3f);
 LAB_142d2cf84:
-  TStackX_18.m_optional = (ulong64)param_2;
-  uVar7 = hclClothContext::getClothId(this_00,param_2);
-  TStackX_18.m_parent = (Type *)CONCAT62(TStackX_18.m_parent._2_6_,uVar7);
-  auStackX_10 = (undefined1  [8])hVar12;
-  auStackX_8._0_2_ = uVar7;
-  bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  TStackX_18.m_optional = (ulong64)cloth;
+  uVar5 = hclClothContext::getClothId(this_00,cloth);
+  TStackX_18.m_parent = (Type *)CONCAT62(TStackX_18.m_parent._2_6_,uVar5);
+  auStackX_10 = (undefined1  [8])hVar10;
+  auStackX_8._0_2_ = uVar5;
+  bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbCloth::typeData);
-  uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+  uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                     ((hkPackInt<6> *)auStackX_10,(ushort *)auStackX_8);
-  pvVar17 = (void *)(((ulonglong)bVar5 << 0x26) + uVar8);
-  auStackX_8._0_2_ = uVar7;
-  bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  pvVar15 = (void *)(((ulonglong)bVar3 << 0x26) + uVar6);
+  auStackX_8._0_2_ = uVar5;
+  bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbClothViewerOptions::typeData);
-  uVar8 = hkPack::Pack<unsigned___int64,unsigned_short>((ushort *)auStackX_8);
-  VStack_80.m_addr = (void *)(((ulonglong)bVar5 << 0x26) + uVar8);
-  auStackX_8 = (undefined1  [8])hVar12;
-  bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  uVar6 = hkPack::Pack<unsigned___int64,unsigned_short>((ushort *)auStackX_8);
+  VStack_80.m_addr = (void *)(((ulonglong)bVar3 << 0x26) + uVar6);
+  auStackX_8 = (undefined1  [8])hVar10;
+  bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbWorldCloths::typeData);
-  uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>((hkPackInt<6> *)auStackX_8);
-  hclVdbCloth::hclVdbCloth((hclVdbCloth *)(auStack_a0 + 0x10),param_1,param_2,uVar7);
+  uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>((hkPackInt<6> *)auStackX_8);
+  hclVdbCloth::hclVdbCloth((hclVdbCloth *)(auStack_a0 + 0x10),world,cloth,uVar5);
   hkReflect::Var::Var<hclVdbCloth>
             (&VStack_b8,(hclVdbCloth *)(auStack_a0 + 0x10),TStackX_18.m_optional._0_1_);
-  IVar11 = VStack_b8.m_impl;
+  IVar9 = VStack_b8.m_impl;
   auStackX_10 = (undefined1  [8])
                 (CONCAT71(auStackX_10._1_7_,VStack_b8.m_impl._0_1_) & 0xffffffffffffff01);
   VStack_d8.m_addr = VStack_b8.m_addr;
@@ -1314,7 +1310,7 @@ LAB_142d2cf84:
   pcStack_68 = acStack_c0;
   pVStack_e8 = (Var *)auStack_a0;
   pTStack_e0 = (Type *)(auStack_a0 + 8);
-  auStack_a0._0_8_ = pvVar17;
+  auStack_a0._0_8_ = pvVar15;
   (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
             (*(longlong *)&this->field_0x38 + 0x20,&pVStack_e8,&VStack_80.m_impl,3,
              hclWorldInspectorViewer::s_tag);
@@ -1323,39 +1319,38 @@ LAB_142d2cf84:
               ((Impl *)((ulonglong)VStack_d8.m_impl & 0xfffffffffffffffe));
   }
   pVStack_e8 = (Var *)auStack_a0;
-  plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+  plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
   pTStack_e0 = (Type *)(auStack_a0 + 8);
-  auStack_a0._0_8_ = pvVar17;
-  (**(code **)(*plVar10 + 8))(plVar10,((ulonglong)bVar5 << 0x26) + uVar8,&pVStack_e8,0);
-  hclVdbClothViewerOptions::hclVdbClothViewerOptions((hclVdbClothViewerOptions *)auStackX_8,param_2)
-  ;
+  auStack_a0._0_8_ = pvVar15;
+  (**(code **)(*plVar8 + 8))(plVar8,((ulonglong)bVar3 << 0x26) + uVar6,&pVStack_e8,0);
+  hclVdbClothViewerOptions::hclVdbClothViewerOptions((hclVdbClothViewerOptions *)auStackX_8,cloth);
   hkReflect::Var::Var<hclVdbClothViewerOptions>
             (&VStack_b8,(hclVdbClothViewerOptions *)auStackX_8,TStackX_18.m_optional._0_1_);
-  IVar4 = VStack_b8.m_impl;
+  IVar2 = VStack_b8.m_impl;
   VStack_d8.m_addr = VStack_b8.m_addr;
   VStack_d8.m_type.m_type = VStack_b8.m_type.m_type;
   VStack_d8.m_impl = VStack_b8.m_impl;
-  uVar9 = (ulonglong)VStack_b8.m_impl & 1;
+  uVar7 = (ulonglong)VStack_b8.m_impl & 1;
   if (((ulonglong)VStack_b8.m_impl & 1) != 0) {
     hkReflect::Detail::Impl::addReference
               ((Impl *)((ulonglong)VStack_b8.m_impl & 0xfffffffffffffffe));
   }
   auStack_a0._0_8_ = VStack_80.m_addr;
-  plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+  plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
   pVStack_e8 = &VStack_d8;
   pTStack_e0 = (Type *)acStack_c0;
   VStack_80.m_impl = (ImplPtr)auStack_a0;
   pcStack_68 = auStack_a0 + 8;
-  (**(code **)(*plVar10 + 0x10))
-            (plVar10,&VStack_80.m_impl,&pVStack_e8,3,hclWorldInspectorViewer::s_tag);
+  (**(code **)(*plVar8 + 0x10))
+            (plVar8,&VStack_80.m_impl,&pVStack_e8,3,hclWorldInspectorViewer::s_tag);
   if (((ulonglong)VStack_d8.m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)VStack_d8.m_impl & 0xfffffffffffffffe));
   }
-  plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+  plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
   pVStack_e8 = &VStack_80;
   pTStack_e0 = (Type *)&VStack_80.m_type;
-  (**(code **)(*plVar10 + 8))(plVar10,pvVar17,&pVStack_e8);
+  (**(code **)(*plVar8 + 8))(plVar8,pvVar15,&pVStack_e8);
   pVStack_e8 = (Var *)onClothViewerOptionsTweaked;
   pTStack_e0 = (Type *)((ulonglong)pTStack_e0 & 0xffffffff00000000);
   VStack_d8.m_addr = onClothViewerOptionsTweaked;
@@ -1367,28 +1362,28 @@ LAB_142d2cf84:
   subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&)>
             ((hkSignal3<unsigned___int64,hkReflect::Type_const_*,hkHashMap<hkStringPtr,hkReflect::Var>_const_&>
               *)this_01,this,(pmf_f650093e *)&VStack_d8,(char *)0x0);
-  if (uVar9 != 0) {
-    hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar4 & 0xfffffffffffffffe));
+  if (uVar7 != 0) {
+    hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar2 & 0xfffffffffffffffe));
   }
   if (auStackX_10[0] != '\0') {
-    hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar11 & 0xfffffffffffffffe));
+    hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar9 & 0xfffffffffffffffe));
   }
   hkStringPtr::~hkStringPtr(&hStack_88);
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    auStackX_8 = (undefined1  [8])hVar12;
-    bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    auStackX_8 = (undefined1  [8])hVar10;
+    bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hclVdbSimCloths::typeData);
-    uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+    uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                       ((hkPackInt<6> *)auStackX_8,(ushort *)((longlong)&TStackX_18 + 8));
-    hVar16 = (hkPackInt<6>)(((ulonglong)bVar5 << 0x26) + uVar8);
+    hVar14 = (hkPackInt<6>)(((ulonglong)bVar3 << 0x26) + uVar6);
     hkReflect::Var::Var<hclVdbSimCloths>
               (&VStack_b8,(hclVdbSimCloths *)auStackX_8,TStackX_18.m_optional._0_1_);
-    IVar11 = VStack_b8.m_impl;
+    IVar9 = VStack_b8.m_impl;
     VStack_d8.m_addr = VStack_b8.m_addr;
     VStack_d8.m_type.m_type = VStack_b8.m_type.m_type;
     VStack_d8.m_impl = VStack_b8.m_impl;
-    uVar9 = (ulonglong)VStack_b8.m_impl & 1;
+    uVar7 = (ulonglong)VStack_b8.m_impl & 1;
     if (((ulonglong)VStack_b8.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::addReference
                 ((Impl *)((ulonglong)VStack_b8.m_impl & 0xfffffffffffffffe));
@@ -1397,7 +1392,7 @@ LAB_142d2cf84:
     hStack_88.m_stringAndFlag = acStack_c0;
     pVStack_e8 = (Var *)auStackX_10;
     pTStack_e0 = &TStackX_18;
-    auStackX_10 = (undefined1  [8])hVar16;
+    auStackX_10 = (undefined1  [8])hVar14;
     (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
               (*(longlong *)&this->field_0x38 + 0x20,&pVStack_e8,auStack_a0 + 0x10,3,
                hclWorldInspectorViewer::s_tag);
@@ -1406,52 +1401,52 @@ LAB_142d2cf84:
                 ((Impl *)((ulonglong)VStack_d8.m_impl & 0xfffffffffffffffe));
     }
     auStack_a0._16_8_ = auStackX_10;
-    plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+    plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
     hStack_88.m_stringAndFlag = (char *)&TStackX_18;
-    auStackX_10 = (undefined1  [8])hVar16;
-    (**(code **)(*plVar10 + 8))(plVar10,pvVar17,auStack_a0 + 0x10);
-    if (uVar9 != 0) {
-      hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar11 & 0xfffffffffffffffe));
+    auStackX_10 = (undefined1  [8])hVar14;
+    (**(code **)(*plVar8 + 8))(plVar8,pvVar15,auStack_a0 + 0x10);
+    if (uVar7 != 0) {
+      hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar9 & 0xfffffffffffffffe));
     }
-    puVar15 = *(undefined8 **)&param_2->m_simClothInstances;
-    IVar11 = (ImplPtr)0x0;
+    puVar13 = *(undefined8 **)&cloth->m_simClothInstances;
+    IVar9 = (ImplPtr)0x0;
     TStackX_18.m_parent =
          (Type *)((longlong)*(int *)&((Type *)(TStackX_18.m_optional + 0x40))->m_parent &
                  0x1fffffffffffffff);
-    if (puVar15 + *(int *)&((Type *)(TStackX_18.m_optional + 0x40))->m_parent < puVar15) {
-      TStackX_18.m_parent = (Type *)IVar11;
+    if (puVar13 + *(int *)&((Type *)(TStackX_18.m_optional + 0x40))->m_parent < puVar13) {
+      TStackX_18.m_parent = (Type *)IVar9;
     }
-    param_2 = (hclClothInstance *)TStackX_18.m_optional;
+    cloth = (hclClothInstance *)TStackX_18.m_optional;
     if ((ImplPtr)TStackX_18.m_parent != (ImplPtr)0x0) {
-      UVar3 = TStackX_18.m_optional._0_1_;
-      auStackX_10 = (undefined1  [8])hVar12;
+      __formal = TStackX_18.m_optional._0_1_;
+      auStackX_10 = (undefined1  [8])hVar10;
       do {
-        phVar2 = (hclSimClothInstance *)*puVar15;
-        uVar7 = hclClothContext::getSimClothId(*(hclClothContext **)&this->field_0x58,phVar2);
-        hclVdbSimCloth::hclVdbSimCloth((hclVdbSimCloth *)&VStack_d8,phVar2,uVar7);
-        hkReflect::Var::Var<hclVdbSimCloth>(&VStack_60,(hclVdbSimCloth *)&VStack_d8,UVar3);
-        auStackX_8._0_2_ = uVar7;
-        bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        simCloth = (hclSimClothInstance *)*puVar13;
+        uVar5 = hclClothContext::getSimClothId(*(hclClothContext **)&this->field_0x58,simCloth);
+        hclVdbSimCloth::hclVdbSimCloth((hclVdbSimCloth *)&VStack_d8,simCloth,uVar5);
+        hkReflect::Var::Var<hclVdbSimCloth>(&VStack_60,(hclVdbSimCloth *)&VStack_d8,__formal);
+        auStackX_8._0_2_ = uVar5;
+        bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
                           (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                            (Type *)&hclVdbSimCloth::typeData);
-        uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+        uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                           ((hkPackInt<6> *)auStackX_10,(ushort *)auStackX_8);
-        hVar12 = (hkPackInt<6>)(((ulonglong)bVar5 << 0x26) + uVar8);
-        bVar6 = hkServerObjectHandler::hasObject
+        hVar10 = (hkPackInt<6>)(((ulonglong)bVar3 << 0x26) + uVar6);
+        bVar4 = hkServerObjectHandler::hasObject
                           ((hkServerObjectHandler *)(*(longlong *)&this->field_0x38 + 0x20),
-                           (ulong64)hVar12);
-        IVar4 = VStack_60.m_impl;
-        if (bVar6) {
+                           (ulong64)hVar10);
+        IVar2 = VStack_60.m_impl;
+        if (bVar4) {
           VStack_80.m_addr = auStackX_8;
-          plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+          plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
           VStack_80.m_type.m_type = (Type *)auStackX_10;
-          auStackX_8 = (undefined1  [8])hVar12;
-          (**(code **)(*plVar10 + 0x28))(plVar10,&VStack_80);
+          auStackX_8 = (undefined1  [8])hVar10;
+          (**(code **)(*plVar8 + 0x28))(plVar8,&VStack_80);
           auStack_a0._0_8_ = auStackX_8;
-          plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+          plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
           auStack_a0._8_8_ = auStackX_10;
-          auStackX_8 = (undefined1  [8])hVar12;
-          (**(code **)(*plVar10 + 0x20))(plVar10,hVar16,auStack_a0);
+          auStackX_8 = (undefined1  [8])hVar10;
+          (**(code **)(*plVar8 + 0x20))(plVar8,hVar14,auStack_a0);
         }
         else {
           VStack_b8.m_addr = VStack_60.m_addr;
@@ -1465,7 +1460,7 @@ LAB_142d2cf84:
           hStack_88.m_stringAndFlag = auStack_a0;
           pVStack_e8 = (Var *)auStackX_8;
           pTStack_e0 = (Type *)auStackX_10;
-          auStackX_8 = (undefined1  [8])hVar12;
+          auStackX_8 = (undefined1  [8])hVar10;
           (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
                     (*(longlong *)&this->field_0x38 + 0x20,&pVStack_e8,auStack_a0 + 0x10,3,
                      hclWorldInspectorViewer::s_tag);
@@ -1474,26 +1469,26 @@ LAB_142d2cf84:
                       ((Impl *)((ulonglong)VStack_b8.m_impl & 0xfffffffffffffffe));
           }
           VStack_80.m_impl = (ImplPtr)auStackX_8;
-          plVar10 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+          plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
           pcStack_68 = auStackX_10;
-          auStackX_8 = (undefined1  [8])hVar12;
-          (**(code **)(*plVar10 + 8))(plVar10,hVar16,&VStack_80.m_impl);
+          auStackX_8 = (undefined1  [8])hVar10;
+          (**(code **)(*plVar8 + 8))(plVar8,hVar14,&VStack_80.m_impl);
         }
-        if (((ulonglong)IVar4 & 1) != 0) {
-          hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar4 & 0xfffffffffffffffe));
+        if (((ulonglong)IVar2 & 1) != 0) {
+          hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar2 & 0xfffffffffffffffe));
         }
         hkStringPtr::~hkStringPtr((hkStringPtr *)&VStack_d8.m_type);
-        puVar15 = puVar15 + 1;
-        IVar11 = (ImplPtr)((longlong)IVar11 + 1);
-        param_2 = (hclClothInstance *)TStackX_18.m_optional;
-      } while (IVar11 != (ImplPtr)TStackX_18.m_parent);
+        puVar13 = puVar13 + 1;
+        IVar9 = (ImplPtr)((longlong)IVar9 + 1);
+        cloth = (hclClothInstance *)TStackX_18.m_optional;
+      } while (IVar9 != (ImplPtr)TStackX_18.m_parent);
     }
   }
   VStack_d8.m_type.m_type = VStack_d8.m_type.m_type & 0xffffffff00000000;
   VStack_d8.m_addr = onViewersEnabled;
   hkSignal2<hclClothInstance_*,bool>::
   subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclClothInstance_*,bool)>
-            ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_viewersEnabled,this,
+            ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_viewersEnabled,this,
              (pmf_44de0484 *)&VStack_d8,(char *)0x0);
   return;
 }
@@ -1503,27 +1498,27 @@ LAB_142d2cf84:
 
 void __thiscall
 hclWorldInspectorViewerEx::onClothRemovedSignal
-          (hclWorldInspectorViewerEx *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclWorldInspectorViewerEx *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   int iVar1;
   hclClothContext *this_00;
   longlong lVar2;
   longlong lVar3;
-  hclSimClothInstance *phVar4;
-  undefined1 uVar5;
-  byte bVar6;
-  ushort uVar7;
-  ulong64 uVar8;
-  ulonglong uVar9;
-  ulonglong uVar10;
-  longlong *plVar11;
-  hkPackInt<6> hVar12;
-  hkPackInt<6> hVar13;
-  ulonglong uVar14;
-  uint uVar15;
-  hkPackInt<6> hVar16;
-  undefined8 *puVar17;
+  hclSimClothInstance *simCloth;
+  undefined1 __formal;
+  byte bVar4;
+  ushort uVar5;
+  ulong64 uVar6;
+  ulonglong uVar7;
+  ulonglong uVar8;
+  longlong *plVar9;
+  hkPackInt<6> hVar10;
+  hkPackInt<6> hVar11;
+  ulonglong uVar12;
+  uint uVar13;
+  hkPackInt<6> hVar14;
+  undefined8 *puVar15;
   hkPackInt<6> hStackX_8;
   hkPackInt<6> hStackX_10;
   hkPackInt<6> hStackX_18;
@@ -1535,132 +1530,132 @@ hclWorldInspectorViewerEx::onClothRemovedSignal
   hclVdbSimCloth hStack_78;
   Var VStack_68;
   
-  hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_viewersEnabled,this);
+  hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_viewersEnabled,this);
   this_00 = *(hclClothContext **)&this->field_0x58;
-  uVar14 = 0;
+  uVar12 = 0;
   iVar1 = *(int *)&(this_00->m_worlds).field_0x8;
   if (0 < iVar1) {
-    plVar11 = *(longlong **)&this_00->m_worlds;
-    uVar10 = uVar14;
-    uVar9 = uVar14;
+    plVar9 = *(longlong **)&this_00->m_worlds;
+    uVar8 = uVar12;
+    uVar7 = uVar12;
     do {
-      uVar15 = (uint)uVar9;
-      if ((hclWorld *)*plVar11 == param_1) {
-        if (uVar15 != 0xffffffff) {
-          hVar12 = (hkPackInt<6>)
-                   ((ulonglong)((uVar15 ^ hStackX_8.m_value) & 0x3f) ^ (ulonglong)hStackX_8);
+      uVar13 = (uint)uVar7;
+      if ((hclWorld *)*plVar9 == world) {
+        if (uVar13 != 0xffffffff) {
+          hVar10 = (hkPackInt<6>)
+                   ((ulonglong)((uVar13 ^ hStackX_8.m_value) & 0x3f) ^ (ulonglong)hStackX_8);
           goto LAB_142d2e620;
         }
         break;
       }
-      uVar9 = (ulonglong)(uVar15 + 1);
-      uVar10 = uVar10 + 1;
-      plVar11 = plVar11 + 1;
-    } while ((longlong)uVar10 < (longlong)iVar1);
+      uVar7 = (ulonglong)(uVar13 + 1);
+      uVar8 = uVar8 + 1;
+      plVar9 = plVar9 + 1;
+    } while ((longlong)uVar8 < (longlong)iVar1);
   }
-  hVar12 = (hkPackInt<6>)((ulonglong)hStackX_8 | 0x3f);
+  hVar10 = (hkPackInt<6>)((ulonglong)hStackX_8 | 0x3f);
 LAB_142d2e620:
-  uVar7 = hclClothContext::getClothId(this_00,param_2);
-  hStackX_10._0_2_ = uVar7;
-  hStackX_18 = hVar12;
-  hStackX_8._0_2_ = uVar7;
-  bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  uVar5 = hclClothContext::getClothId(this_00,cloth);
+  hStackX_10._0_2_ = uVar5;
+  hStackX_18 = hVar10;
+  hStackX_8._0_2_ = uVar5;
+  bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbCloth::typeData);
-  uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+  uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                     (&hStackX_18,(ushort *)&hStackX_8);
-  hVar16 = (hkPackInt<6>)(((ulonglong)bVar6 << 0x26) + uVar8);
-  hStackX_8._0_2_ = uVar7;
-  hStackX_20 = hVar16;
-  bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  hVar14 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar6);
+  hStackX_8._0_2_ = uVar5;
+  hStackX_20 = hVar14;
+  bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbClothViewerOptions::typeData);
-  uVar8 = hkPack::Pack<unsigned___int64,unsigned_short>((ushort *)&hStackX_8);
-  hVar13 = (hkPackInt<6>)(((ulonglong)bVar6 << 0x26) + uVar8);
-  hStackX_18 = hVar12;
-  bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  uVar6 = hkPack::Pack<unsigned___int64,unsigned_short>((ushort *)&hStackX_8);
+  hVar11 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar6);
+  hStackX_18 = hVar10;
+  bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbWorldCloths::typeData);
-  plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+  plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
   phStack_98 = &hStackX_8;
   phStack_90 = &hStackX_10;
-  hStackX_8 = hVar13;
-  (**(code **)(*plVar11 + 0x28))(plVar11,&phStack_98);
+  hStackX_8 = hVar11;
+  (**(code **)(*plVar9 + 0x28))(plVar9,&phStack_98);
   phStack_98 = &hStackX_8;
-  plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+  plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
   phStack_90 = &hStackX_10;
-  hStackX_8 = hVar13;
-  (**(code **)(*plVar11 + 0x20))(plVar11,hVar16,&phStack_98);
+  hStackX_8 = hVar11;
+  (**(code **)(*plVar9 + 0x20))(plVar9,hVar14,&phStack_98);
   phStack_98 = &hStackX_8;
-  plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+  plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
   phStack_90 = &hStackX_10;
-  hStackX_8 = hVar16;
-  (**(code **)(*plVar11 + 0x28))(plVar11,&phStack_98);
+  hStackX_8 = hVar14;
+  (**(code **)(*plVar9 + 0x28))(plVar9,&phStack_98);
   phStack_98 = &hStackX_8;
   lVar2 = *(longlong *)&this->field_0x38;
   phStack_90 = &hStackX_10;
   lVar3 = *(longlong *)(lVar2 + 0x28);
-  hStackX_8 = hVar16;
-  uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(&hStackX_18);
-  (**(code **)(lVar3 + 0x20))(lVar2 + 0x28,((ulonglong)bVar6 << 0x26) + uVar8,&phStack_98);
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    hStackX_8 = hVar12;
-    bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
+  hStackX_8 = hVar14;
+  uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(&hStackX_18);
+  (**(code **)(lVar3 + 0x20))(lVar2 + 0x28,((ulonglong)bVar4 << 0x26) + uVar6,&phStack_98);
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    hStackX_8 = hVar10;
+    bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hclVdbSimCloths::typeData);
-    uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+    uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                       (&hStackX_8,(ushort *)&hStackX_10);
-    hVar13 = (hkPackInt<6>)(((ulonglong)bVar6 << 0x26) + uVar8);
-    plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+    hVar11 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar6);
+    plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
     phStack_98 = &hStackX_8;
     phStack_90 = &hStackX_10;
-    hStackX_8 = hVar13;
-    hStackX_18 = hVar13;
-    (**(code **)(*plVar11 + 0x28))(plVar11,&phStack_98);
+    hStackX_8 = hVar11;
+    hStackX_18 = hVar11;
+    (**(code **)(*plVar9 + 0x28))(plVar9,&phStack_98);
     phStack_98 = &hStackX_8;
-    plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+    plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
     phStack_90 = &hStackX_10;
-    hStackX_8 = hVar13;
-    (**(code **)(*plVar11 + 0x20))(plVar11,hStackX_20,&phStack_98);
-    puVar17 = *(undefined8 **)&param_2->m_simClothInstances;
-    uVar9 = (ulonglong)*(int *)&(param_2->m_simClothInstances).field_0x8;
-    uVar10 = uVar9 & 0x1fffffffffffffff;
-    if (puVar17 + uVar9 < puVar17) {
-      uVar10 = uVar14;
+    hStackX_8 = hVar11;
+    (**(code **)(*plVar9 + 0x20))(plVar9,hStackX_20,&phStack_98);
+    puVar15 = *(undefined8 **)&cloth->m_simClothInstances;
+    uVar7 = (ulonglong)*(int *)&(cloth->m_simClothInstances).field_0x8;
+    uVar8 = uVar7 & 0x1fffffffffffffff;
+    if (puVar15 + uVar7 < puVar15) {
+      uVar8 = uVar12;
     }
-    if (uVar10 != 0) {
-      uVar5 = hStackX_8._0_1_;
-      hStackX_10 = hVar12;
+    if (uVar8 != 0) {
+      __formal = hStackX_8._0_1_;
+      hStackX_10 = hVar10;
       do {
-        phVar4 = (hclSimClothInstance *)*puVar17;
-        uVar7 = hclClothContext::getSimClothId(*(hclClothContext **)&this->field_0x58,phVar4);
-        hclVdbSimCloth::hclVdbSimCloth(&hStack_78,phVar4,uVar7);
-        hkReflect::Var::Var<hclVdbSimCloth>(&VStack_68,&hStack_78,(UnusedType)uVar5);
-        hStackX_8._0_2_ = uVar7;
-        bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
+        simCloth = (hclSimClothInstance *)*puVar15;
+        uVar5 = hclClothContext::getSimClothId(*(hclClothContext **)&this->field_0x58,simCloth);
+        hclVdbSimCloth::hclVdbSimCloth(&hStack_78,simCloth,uVar5);
+        hkReflect::Var::Var<hclVdbSimCloth>(&VStack_68,&hStack_78,(UnusedType)__formal);
+        hStackX_8._0_2_ = uVar5;
+        bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                           (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                            (Type *)&hclVdbSimCloth::typeData);
-        uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
+        uVar6 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
                           (&hStackX_10,(ushort *)&hStackX_8);
-        hVar12 = (hkPackInt<6>)(((ulonglong)bVar6 << 0x26) + uVar8);
-        plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
+        hVar10 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar6);
+        plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x20);
         phStack_98 = &hStackX_8;
         phStack_90 = &hStackX_10;
-        hStackX_8 = hVar12;
-        (**(code **)(*plVar11 + 0x28))(plVar11,&phStack_98);
+        hStackX_8 = hVar10;
+        (**(code **)(*plVar9 + 0x28))(plVar9,&phStack_98);
         phStack_88 = &hStackX_8;
-        plVar11 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
+        plVar9 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
         phStack_80 = &hStackX_10;
-        hStackX_8 = hVar12;
-        (**(code **)(*plVar11 + 0x20))(plVar11,hStackX_18,&phStack_88);
+        hStackX_8 = hVar10;
+        (**(code **)(*plVar9 + 0x20))(plVar9,hStackX_18,&phStack_88);
         if (((ulonglong)VStack_68.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
                     ((Impl *)((ulonglong)VStack_68.m_impl & 0xfffffffffffffffe));
         }
         hkStringPtr::~hkStringPtr(&hStack_78.m_name);
-        puVar17 = puVar17 + 1;
-        uVar14 = uVar14 + 1;
-      } while (uVar14 != uVar10);
+        puVar15 = puVar15 + 1;
+        uVar12 = uVar12 + 1;
+      } while (uVar12 != uVar8);
     }
   }
   return;
@@ -1671,7 +1666,7 @@ LAB_142d2e620:
 
 void __thiscall
 hclWorldInspectorViewerEx::onViewersEnabled
-          (hclWorldInspectorViewerEx *this,hclClothInstance *param_1,bool param_2)
+          (hclWorldInspectorViewerEx *this,hclClothInstance *cloth,bool enable)
 
 {
   longlong lVar1;
@@ -1688,10 +1683,10 @@ hclWorldInspectorViewerEx::onViewersEnabled
   Var local_40;
   Var local_28;
   
-  hclVdbClothViewerOptions::hclVdbClothViewerOptions(local_res8,param_1);
+  hclVdbClothViewerOptions::hclVdbClothViewerOptions(local_res8,cloth);
   hkReflect::Var::Var<hclVdbClothViewerOptions>
             (&local_40,local_res8,(UnusedType)local_res8[0].m_viewersEnabled);
-  local_res20[0] = hclClothContext::getClothId(*(hclClothContext **)&this->field_0x58,param_1);
+  local_res20[0] = hclClothContext::getClothId(*(hclClothContext **)&this->field_0x58,cloth);
   bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hclVdbClothViewerOptions::typeData);
@@ -1719,25 +1714,25 @@ hclWorldInspectorViewerEx::onViewersEnabled
 
 // 142D2C5B0  Pack<unsigned___int64,unsigned_short>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:250)
 
-ulong64 __cdecl hkPack::Pack<unsigned___int64,unsigned_short>(ushort *param_1)
+ulong64 __cdecl hkPack::Pack<unsigned___int64,unsigned_short>(ushort *head)
 
 {
   ulong64 uVar1;
   
   uVar1 = Pack<unsigned___int64>();
-  return uVar1 + *param_1;
+  return uVar1 + *head;
 }
 
 
 // 142D2C5D0  Pack<unsigned___int64,hkPack::hkPackInt<6>_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:250)
 
-ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(hkPackInt<6> *param_1)
+ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(hkPackInt<6> *head)
 
 {
   ulong64 uVar1;
   
   uVar1 = Pack<unsigned___int64>();
-  return uVar1 + param_1->m_value;
+  return uVar1 + head->m_value;
 }
 
 
@@ -1745,13 +1740,13 @@ ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(hkPackInt<6
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
-          (hkPackInt<6> *param_1,ushort *param_2)
+          (hkPackInt<6> *head,ushort *<tail_0>)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,unsigned_short>(param_2);
-  return uVar1 + param_1->m_value * 0x10000;
+  uVar1 = Pack<unsigned___int64,unsigned_short>(<tail_0>);
+  return uVar1 + head->m_value * 0x10000;
 }
 
 
@@ -1759,11 +1754,11 @@ hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
 
 void __thiscall
 hclWorldInspectorViewerEx::onWorldViewerOptionsTweaked
-          (hclWorldInspectorViewerEx *this,ulong64 param_1,Type *param_2,
-          hkHashMap<hkStringPtr,hkReflect::Var> *param_3)
+          (hclWorldInspectorViewerEx *this,ulong64 id,Type *type,
+          hkHashMap<hkStringPtr,hkReflect::Var> *tweaks)
 
 {
-  hclWorld *this_00;
+  hclWorld *world;
   longlong lVar1;
   uint uVar2;
   ImplPtr IVar3;
@@ -1776,35 +1771,35 @@ hclWorldInspectorViewerEx::onWorldViewerOptionsTweaked
   Var local_68;
   Var local_50;
   
-  local_res10 = param_1 & 0x3fffffffffff;
+  local_res10 = id & 0x3fffffffffff;
   hkPack::Unpack<unsigned___int64,unsigned_char,hkPack::hkPackInt<6>_>
             (&local_res10,&local_res8[0].m_allClothViewersEnabled,&local_78);
   uVar2 = local_78.m_value;
   if (((int)uVar2 < *(int *)(*(longlong *)&this->field_0x58 + 400)) &&
-     (this_00 = *(hclWorld **)
-                 (*(longlong *)(*(longlong *)&this->field_0x58 + 0x188) + (ulonglong)uVar2 * 8),
-     this_00 != (hclWorld *)0x0)) {
-    hclVdbWorldViewerOptions::hclVdbWorldViewerOptions(local_res8,this_00);
-    if (param_2 == (Type *)0x0) {
+     (world = *(hclWorld **)
+               (*(longlong *)(*(longlong *)&this->field_0x58 + 0x188) + (ulonglong)uVar2 * 8),
+     world != (hclWorld *)0x0)) {
+    hclVdbWorldViewerOptions::hclVdbWorldViewerOptions(local_res8,world);
+    if (type == (Type *)0x0) {
       IVar3 = (ImplPtr)0x0;
     }
     else {
-      IVar3 = (ImplPtr)hkReflect::Type::getImpl(param_2);
+      IVar3 = (ImplPtr)hkReflect::Type::getImpl(type);
     }
     if (((ulonglong)IVar3 & 1) != 0) {
       hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar3 & 0xfffffffffffffffe));
     }
     local_68.m_addr = local_res8;
-    local_68.m_type.m_type = param_2;
+    local_68.m_type.m_type = type;
     local_68.m_impl = IVar3;
     if (((ulonglong)IVar3 & 1) != 0) {
       hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar3 & 0xfffffffffffffffe));
     }
-    hkVdbSerialize::applyObjectTweaks(&local_68,param_3);
-    hclWorld::enableViewers(this_00,local_res8[0].m_allClothViewersEnabled);
+    hkVdbSerialize::applyObjectTweaks(&local_68,tweaks);
+    hclWorld::enableViewers(world,local_res8[0].m_allClothViewersEnabled);
     pUVar4 = (UnusedType *)
              hclVdbWorldViewerOptions::hclVdbWorldViewerOptions
-                       ((hclVdbWorldViewerOptions *)&local_res10,this_00);
+                       ((hclVdbWorldViewerOptions *)&local_res10,world);
     lVar1 = *(longlong *)&this->field_0x38;
     local_res8[0].m_allClothViewersEnabled = *(bool *)pUVar4;
     hVar5 = (hkPackInt<6>)
@@ -1813,7 +1808,7 @@ hclWorldInspectorViewerEx::onWorldViewerOptionsTweaked
     local_70 = (Var *)((longlong)hVar5 + 0x18);
     local_68.m_addr = &local_res10;
     local_68.m_type.m_type = (Type *)&stack0x00000018;
-    local_res10 = param_1;
+    local_res10 = id;
     local_78 = hVar5;
     (**(code **)(*(longlong *)(lVar1 + 0x20) + 0x20))(lVar1 + 0x20,&local_68,&local_78);
     if ((*(byte *)((longlong)hVar5 + 0x10) & 1) != 0) {
@@ -1832,12 +1827,12 @@ hclWorldInspectorViewerEx::onWorldViewerOptionsTweaked
 
 void __thiscall
 hclWorldInspectorViewerEx::onClothViewerOptionsTweaked
-          (hclWorldInspectorViewerEx *this,ulong64 param_1,Type *param_2,
-          hkHashMap<hkStringPtr,hkReflect::Var> *param_3)
+          (hclWorldInspectorViewerEx *this,ulong64 id,Type *type,
+          hkHashMap<hkStringPtr,hkReflect::Var> *tweaks)
 
 {
   longlong lVar1;
-  hclClothInstance *this_00;
+  hclClothInstance *cloth;
   ImplPtr IVar2;
   UnusedType *pUVar3;
   Var *pVVar4;
@@ -1848,34 +1843,34 @@ hclWorldInspectorViewerEx::onClothViewerOptionsTweaked
   Var local_68;
   Var local_50;
   
-  local_78 = (Var *)(param_1 & 0x3fffffffffff);
+  local_78 = (Var *)(id & 0x3fffffffffff);
   hkPack::Unpack<unsigned___int64,unsigned_char,unsigned_short>
             ((ulong64 *)&local_78,&local_res8[0].m_viewersEnabled,(ushort *)&local_res10);
-  this_00 = hclClothContext::getCloth(*(hclClothContext **)&this->field_0x58,(ushort)local_res10);
-  if (this_00 != (hclClothInstance *)0x0) {
-    hclVdbClothViewerOptions::hclVdbClothViewerOptions(local_res8,this_00);
-    if (param_2 == (Type *)0x0) {
+  cloth = hclClothContext::getCloth(*(hclClothContext **)&this->field_0x58,(ushort)local_res10);
+  if (cloth != (hclClothInstance *)0x0) {
+    hclVdbClothViewerOptions::hclVdbClothViewerOptions(local_res8,cloth);
+    if (type == (Type *)0x0) {
       IVar2 = (ImplPtr)0x0;
     }
     else {
-      IVar2 = (ImplPtr)hkReflect::Type::getImpl(param_2);
+      IVar2 = (ImplPtr)hkReflect::Type::getImpl(type);
     }
     if (((ulonglong)IVar2 & 1) != 0) {
       hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar2 & 0xfffffffffffffffe));
     }
     local_68.m_addr = local_res8;
-    local_68.m_type.m_type = param_2;
+    local_68.m_type.m_type = type;
     local_68.m_impl = IVar2;
     if (((ulonglong)IVar2 & 1) != 0) {
       hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar2 & 0xfffffffffffffffe));
     }
-    hkVdbSerialize::applyObjectTweaks(&local_68,param_3);
-    if (this_00->m_viewersEnabled != local_res8[0].m_viewersEnabled) {
-      hclClothInstance::enableViewers(this_00,local_res8[0].m_viewersEnabled);
+    hkVdbSerialize::applyObjectTweaks(&local_68,tweaks);
+    if (cloth->m_viewersEnabled != local_res8[0].m_viewersEnabled) {
+      hclClothInstance::enableViewers(cloth,local_res8[0].m_viewersEnabled);
     }
     pUVar3 = (UnusedType *)
              hclVdbClothViewerOptions::hclVdbClothViewerOptions
-                       ((hclVdbClothViewerOptions *)&local_res10,this_00);
+                       ((hclVdbClothViewerOptions *)&local_res10,cloth);
     lVar1 = *(longlong *)&this->field_0x38;
     local_res8[0].m_viewersEnabled = *(bool *)pUVar3;
     pVVar4 = hkReflect::Var::Var<hclVdbClothViewerOptions>
@@ -1883,7 +1878,7 @@ hclWorldInspectorViewerEx::onClothViewerOptionsTweaked
     local_70 = pVVar4 + 1;
     local_68.m_addr = &local_res10;
     local_68.m_type.m_type = (Type *)&stack0x00000018;
-    local_res10 = param_1;
+    local_res10 = id;
     local_78 = pVVar4;
     (**(code **)(*(longlong *)(lVar1 + 0x20) + 0x20))(lVar1 + 0x20,&local_68,&local_78);
     if ((*(byte *)&pVVar4->m_impl & 1) != 0) {
@@ -1902,11 +1897,11 @@ hclWorldInspectorViewerEx::onClothViewerOptionsTweaked
 
 void __cdecl
 hkPack::Unpack<unsigned___int64,unsigned_char,unsigned_short>
-          (ulong64 *param_1,uchar *param_2,ushort *param_3)
+          (ulong64 *pack,uchar *head,ushort *<tail_0>)
 
 {
-  *param_2 = (uchar)((uint)(int)*param_1 >> 0x10);
-  Unpack<unsigned___int64,unsigned_short>(param_1,param_3);
+  *head = (uchar)((uint)(int)*pack >> 0x10);
+  Unpack<unsigned___int64,unsigned_short>(pack,<tail_0>);
   return;
 }
 
@@ -1915,21 +1910,21 @@ hkPack::Unpack<unsigned___int64,unsigned_char,unsigned_short>
 
 void __cdecl
 hkPack::Unpack<unsigned___int64,unsigned_char,hkPack::hkPackInt<6>_>
-          (ulong64 *param_1,uchar *param_2,hkPackInt<6> *param_3)
+          (ulong64 *pack,uchar *head,hkPackInt<6> *<tail_0>)
 
 {
-  *param_2 = (uchar)((uint)*param_1 >> 6);
-  Unpack<unsigned___int64,hkPack::hkPackInt<6>_>(param_1,param_3);
+  *head = (uchar)((uint)*pack >> 6);
+  Unpack<unsigned___int64,hkPack::hkPackInt<6>_>(pack,<tail_0>);
   return;
 }
 
 
 // 142D2C670  Unpack<unsigned___int64,unsigned_short>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:283)
 
-void __cdecl hkPack::Unpack<unsigned___int64,unsigned_short>(ulong64 *param_1,ushort *param_2)
+void __cdecl hkPack::Unpack<unsigned___int64,unsigned_short>(ulong64 *pack,ushort *head)
 
 {
-  *param_2 = (ushort)*param_1;
+  *head = (ushort)*pack;
   return;
 }
 
@@ -1937,12 +1932,12 @@ void __cdecl hkPack::Unpack<unsigned___int64,unsigned_short>(ulong64 *param_1,us
 // 142D2C680  Unpack<unsigned___int64,hkPack::hkPackInt<6>_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:283)
 
 void __cdecl
-hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<6>_>(ulong64 *param_1,hkPackInt<6> *param_2)
+hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<6>_>(ulong64 *pack,hkPackInt<6> *head)
 
 {
   undefined8 local_res8;
   
-  *param_2 = (hkPackInt<6>)(((uint)*param_1 ^ (uint)local_res8) & 0x3f ^ local_res8);
+  *head = (hkPackInt<6>)(((uint)*pack ^ (uint)local_res8) & 0x3f ^ local_res8);
   return;
 }
 
@@ -1950,11 +1945,11 @@ hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<6>_>(ulong64 *param_1,hkPackIn
 // 142D2E570  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/worldinspector/hclworldinspectorviewer.cpp:308)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hclWorldInspectorViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hclWorldInspectorViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Cloth/Inspection/Worlds",create,(hkProcessRegisterFlags)0x0);
+                    (factory,"Cloth/Inspection/Worlds",create,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -1964,7 +1959,7 @@ void __cdecl hclWorldInspectorViewer::registerViewer(hkProcessFactory *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hclWorldInspectorViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hclWorldInspectorViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -1980,8 +1975,8 @@ hclWorldInspectorViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloca
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68);
   phVar3 = (hclWorldInspectorViewer *)0x0;
   if (phVar2 != (hclWorldInspectorViewer *)0x0) {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     phVar3 = hclWorldInspectorViewer(phVar2,&local_18);
   }
   phVar2 = (hclWorldInspectorViewer *)&phVar3->field_0x18;
@@ -1996,7 +1991,7 @@ hclWorldInspectorViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloca
 
 hclWorldInspectorViewer * __thiscall
 hclWorldInspectorViewer::hclWorldInspectorViewer
-          (hclWorldInspectorViewer *this,hkArrayView<hkProcessContext_*> *param_1)
+          (hclWorldInspectorViewer *this,hkArrayView<hkProcessContext_*> *contexts)
 
 {
   hkProcessContext **pphVar1;
@@ -2009,7 +2004,7 @@ hclWorldInspectorViewer::hclWorldInspectorViewer
   uint local_10;
   uint local_c;
   
-  uVar5 = (uint)((longlong)param_1->m_end - (longlong)param_1->m_begin >> 3);
+  uVar5 = (uint)((longlong)contexts->m_end - (longlong)contexts->m_begin >> 3);
   local_res8[0] = uVar5;
   phVar2 = hkMemHeapAllocator();
   local_10 = local_res8[0];
@@ -2024,7 +2019,7 @@ hclWorldInspectorViewer::hclWorldInspectorViewer
     local_c = local_res8[0];
   }
   lVar4 = (longlong)(int)uVar5;
-  pphVar1 = param_1->m_begin;
+  pphVar1 = contexts->m_begin;
   if (0 < (int)uVar5) {
     puVar3 = local_18;
     do {
@@ -2063,7 +2058,7 @@ void __thiscall hclWorldInspectorViewer::~hclWorldInspectorViewer(hclWorldInspec
 // global s_tag 1564b62d0 HighGlobal int (4)
 
 void __thiscall
-hclWorldInspectorViewer::worldAddedCallback(hclWorldInspectorViewer *this,hclWorld *param_1)
+hclWorldInspectorViewer::worldAddedCallback(hclWorldInspectorViewer *this,hclWorld *world)
 
 {
   int iVar1;
@@ -2075,12 +2070,12 @@ hclWorldInspectorViewer::worldAddedCallback(hclWorldInspectorViewer *this,hclWor
   ulonglong uVar6;
   ulonglong uVar7;
   longlong *plVar8;
-  WorldId WVar9;
-  undefined8 *puVar10;
-  hkPackInt<6> hVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  hkPackInt<6> hVar14;
+  WorldId id;
+  undefined8 *puVar9;
+  hkPackInt<6> hVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  hkPackInt<6> hVar13;
   hkPackInt<6> local_res8;
   hkPackInt<6> local_res18;
   undefined8 *local_res20;
@@ -2104,28 +2099,28 @@ hclWorldInspectorViewer::worldAddedCallback(hclWorldInspectorViewer *this,hclWor
       plVar8 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x188);
       uVar6 = uVar7;
       do {
-        uVar13 = (uint)uVar6;
-        if ((hclWorld *)*plVar8 == param_1) {
-          if (uVar13 != 0xffffffff) {
-            WVar9.m_value = (ulonglong)((uVar13 ^ local_res8.m_value) & 0x3f) ^ local_res8;
+        uVar12 = (uint)uVar6;
+        if ((hclWorld *)*plVar8 == world) {
+          if (uVar12 != 0xffffffff) {
+            id.m_value = (ulonglong)((uVar12 ^ local_res8.m_value) & 0x3f) ^ local_res8;
             goto LAB_142d2ef00;
           }
           break;
         }
-        uVar6 = (ulonglong)(uVar13 + 1);
+        uVar6 = (ulonglong)(uVar12 + 1);
         uVar7 = uVar7 + 1;
         plVar8 = plVar8 + 1;
       } while ((longlong)uVar7 < (longlong)iVar1);
     }
-    WVar9.m_value = local_res8 | 0x3f;
+    id.m_value = local_res8 | 0x3f;
 LAB_142d2ef00:
-    local_res8 = WVar9.m_value;
+    local_res8 = id.m_value;
     bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hclVdbWorld::typeData);
     uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(&local_res8);
-    hVar14 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar5);
-    hclVdbWorld::hclVdbWorld(local_48,WVar9);
+    hVar13 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar5);
+    hclVdbWorld::hclVdbWorld(local_48,id);
     hkReflect::Var::Var<hclVdbWorld>(&local_88,local_48,(UnusedType)local_res8._0_1_);
     IVar2 = local_88.m_impl;
     local_b8._0_8_ = local_88.m_addr;
@@ -2140,7 +2135,7 @@ LAB_142d2ef00:
     local_50 = local_a0;
     local_98 = &local_res18;
     local_90 = &local_res20;
-    local_res18 = hVar14;
+    local_res18 = hVar13;
     (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
               (*(longlong *)&this->field_0x38 + 0x20,&local_98,&local_58,0xb,s_tag);
     if (((ulonglong)local_a8 & 1) != 0) {
@@ -2149,13 +2144,13 @@ LAB_142d2ef00:
     local_98 = &local_res18;
     plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
     local_90 = &local_res20;
-    local_res18 = hVar14;
+    local_res18 = hVar13;
     (**(code **)(*plVar8 + 8))(plVar8,0,&local_98,0);
     hclVdbWorldViewerOptions::hclVdbWorldViewerOptions
-              ((hclVdbWorldViewerOptions *)&local_res8,param_1);
+              ((hclVdbWorldViewerOptions *)&local_res8,world);
     hkReflect::Var::Var<hclVdbWorldViewerOptions>
               (&local_88,(hclVdbWorldViewerOptions *)&local_res8,(UnusedType)local_res8._0_1_);
-    local_res18 = WVar9.m_value;
+    local_res18 = id.m_value;
     bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hclVdbWorldViewerOptions::typeData);
@@ -2185,7 +2180,7 @@ LAB_142d2ef00:
     plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
     local_b8._0_8_ = &local_res20;
     local_b8._8_8_ = &stack0x00000028;
-    (**(code **)(*plVar8 + 8))(plVar8,hVar14,local_b8);
+    (**(code **)(*plVar8 + 8))(plVar8,hVar13,local_b8);
     local_b8._8_8_ = local_b8._8_8_ & 0xffffffff00000000;
     local_b8._0_8_ = hclWorldInspectorViewerEx::onWorldViewerOptionsTweaked;
     this_00 = hkServerObjectHandler::getTweakedSignal
@@ -2202,12 +2197,12 @@ LAB_142d2ef00:
       hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar2 & 0xfffffffffffffffe));
     }
     hkStringPtr::~hkStringPtr(&local_48[0].m_name);
-    local_res8 = WVar9.m_value;
+    local_res8 = id.m_value;
     bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hclVdbWorldCloths::typeData);
     uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(&local_res8);
-    hVar11 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar5);
+    hVar10 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar5);
     hkReflect::Var::Var<hclVdbWorldCloths>
               (&local_88,(hclVdbWorldCloths *)&local_res8,(UnusedType)local_res8._0_1_);
     local_70 = (hkPackInt<6>)local_88.m_addr;
@@ -2221,7 +2216,7 @@ LAB_142d2ef00:
     local_b8._8_8_ = &local_58;
     local_98 = &local_res18;
     local_90 = &local_res20;
-    local_res18 = hVar11;
+    local_res18 = hVar10;
     (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
               (*(longlong *)&this->field_0x38 + 0x20,&local_98,local_b8,0xb,s_tag);
     if (((ulonglong)local_60 & 1) != 0) {
@@ -2230,38 +2225,38 @@ LAB_142d2ef00:
     local_b8._0_8_ = &local_res18;
     plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
     local_b8._8_8_ = &local_res20;
-    local_res18 = hVar11;
-    (**(code **)(*plVar8 + 8))(plVar8,hVar14,local_b8);
+    local_res18 = hVar10;
+    (**(code **)(*plVar8 + 8))(plVar8,hVar13,local_b8);
     if (((ulonglong)local_88.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)local_88.m_impl & 0xfffffffffffffffe));
     }
-    uVar6 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
-    uVar12 = 0;
-    puVar10 = *(undefined8 **)&param_1->m_clothInstances;
+    uVar6 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
+    uVar11 = 0;
+    puVar9 = *(undefined8 **)&world->m_clothInstances;
     uVar7 = uVar6 & 0x1fffffffffffffff;
-    if (puVar10 + uVar6 < puVar10) {
-      uVar7 = uVar12;
+    if (puVar9 + uVar6 < puVar9) {
+      uVar7 = uVar11;
     }
     if (uVar7 != 0) {
       do {
         hclWorldInspectorViewerEx::addCloth
-                  ((hclWorldInspectorViewerEx *)this,param_1,(hclClothInstance *)*puVar10);
-        uVar12 = uVar12 + 1;
-        puVar10 = puVar10 + 1;
-      } while (uVar12 != uVar7);
+                  ((hclWorldInspectorViewerEx *)this,world,(hclClothInstance *)*puVar9);
+        uVar11 = uVar11 + 1;
+        puVar9 = puVar9 + 1;
+      } while (uVar11 != uVar7);
     }
     local_b8._8_8_ = local_b8._8_8_ & 0xffffffff00000000;
     local_b8._0_8_ = hclWorldInspectorViewerEx::onClothAddedSignal;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&param_1->m_signals,
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&world->m_signals,
                (hclWorldInspectorViewerEx *)this,(pmf_82a34bb5 *)local_b8,(char *)0x0);
     local_b8._8_8_ = local_b8._8_8_ & 0xffffffff00000000;
     local_b8._0_8_ = hclWorldInspectorViewerEx::onClothRemovedSignal;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(param_1->m_signals).m_clothRemoved,
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(world->m_signals).m_clothRemoved,
                (hclWorldInspectorViewerEx *)this,(pmf_82a34bb5 *)local_b8,(char *)0x0);
   }
   return;
@@ -2270,11 +2265,11 @@ LAB_142d2ef00:
 
 // 142D2DED0  getConsumableCommands  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.h:336)
 
-void __thiscall hclViewer::getConsumableCommands(hclViewer *this,uchar **param_1,int *param_2)
+void __thiscall hclViewer::getConsumableCommands(hclViewer *this,uchar **commands,int *numCommands)
 
 {
-  *param_1 = (uchar *)0x0;
-  *param_2 = 0;
+  *commands = (uchar *)0x0;
+  *numCommands = 0;
   return;
 }
 
@@ -2282,7 +2277,7 @@ void __thiscall hclViewer::getConsumableCommands(hclViewer *this,uchar **param_1
 // 142D2F4C0  worldRemovedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/worldinspector/hclworldinspectorviewer.cpp:336)
 
 void __thiscall
-hclWorldInspectorViewer::worldRemovedCallback(hclWorldInspectorViewer *this,hclWorld *param_1)
+hclWorldInspectorViewer::worldRemovedCallback(hclWorldInspectorViewer *this,hclWorld *world)
 
 {
   int iVar1;
@@ -2309,7 +2304,7 @@ hclWorldInspectorViewer::worldRemovedCallback(hclWorldInspectorViewer *this,hclW
       uVar3 = uVar10;
       do {
         uVar7 = (uint)uVar3;
-        if ((hclWorld *)*plVar6 == param_1) {
+        if ((hclWorld *)*plVar6 == world) {
           if (uVar7 != 0xffffffff) {
             hVar8 = (hkPackInt<6>)
                     ((ulonglong)((uVar7 ^ local_res8.m_value) & 0x3f) ^ (ulonglong)local_res8);
@@ -2324,10 +2319,10 @@ hclWorldInspectorViewer::worldRemovedCallback(hclWorldInspectorViewer *this,hclW
     }
     hVar8 = (hkPackInt<6>)((ulonglong)local_res8 | 0x3f);
 LAB_142d2f540:
-    hkSignal::unsubscribeAll((hkSignal *)&param_1->m_signals,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_clothRemoved,this);
-    uVar3 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
-    puVar9 = *(undefined8 **)&param_1->m_clothInstances;
+    hkSignal::unsubscribeAll((hkSignal *)&world->m_signals,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_clothRemoved,this);
+    uVar3 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
+    puVar9 = *(undefined8 **)&world->m_clothInstances;
     uVar5 = uVar3 & 0x1fffffffffffffff;
     if (puVar9 + uVar3 < puVar9) {
       uVar5 = uVar10;
@@ -2335,7 +2330,7 @@ LAB_142d2f540:
     if (uVar5 != 0) {
       do {
         hclWorldInspectorViewerEx::removeCloth
-                  ((hclWorldInspectorViewerEx *)this,param_1,(hclClothInstance *)*puVar9);
+                  ((hclWorldInspectorViewerEx *)this,world,(hclClothInstance *)*puVar9);
         uVar10 = uVar10 + 1;
         puVar9 = puVar9 + 1;
       } while (uVar10 != uVar5);
@@ -2367,7 +2362,7 @@ LAB_142d2f540:
 
 // 142D2DE10  consumeCommand  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.h:337)
 
-void __thiscall hclViewer::consumeCommand(hclViewer *this,uchar param_1)
+void __thiscall hclViewer::consumeCommand(hclViewer *this,uchar command)
 
 {
   return;
@@ -2378,7 +2373,7 @@ void __thiscall hclViewer::consumeCommand(hclViewer *this,uchar param_1)
 // global s_tag 1564b62d0 HighGlobal int (4)
 
 void __thiscall
-hclWorldInspectorViewer::addToObjectHandler(hclWorldInspectorViewer *this,hclWorld *param_1)
+hclWorldInspectorViewer::addToObjectHandler(hclWorldInspectorViewer *this,hclWorld *world)
 
 {
   int iVar1;
@@ -2390,12 +2385,12 @@ hclWorldInspectorViewer::addToObjectHandler(hclWorldInspectorViewer *this,hclWor
   ulonglong uVar6;
   ulonglong uVar7;
   longlong *plVar8;
-  WorldId WVar9;
-  undefined8 *puVar10;
-  hkPackInt<6> hVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  hkPackInt<6> hVar14;
+  WorldId id;
+  undefined8 *puVar9;
+  hkPackInt<6> hVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  hkPackInt<6> hVar13;
   hkPackInt<6> local_res8;
   hkPackInt<6> local_res18;
   undefined8 *local_res20;
@@ -2419,28 +2414,28 @@ hclWorldInspectorViewer::addToObjectHandler(hclWorldInspectorViewer *this,hclWor
       plVar8 = *(longlong **)(*(longlong *)&this->field_0x58 + 0x188);
       uVar6 = uVar7;
       do {
-        uVar13 = (uint)uVar6;
-        if ((hclWorld *)*plVar8 == param_1) {
-          if (uVar13 != 0xffffffff) {
-            WVar9.m_value = (ulonglong)((uVar13 ^ local_res8.m_value) & 0x3f) ^ local_res8;
+        uVar12 = (uint)uVar6;
+        if ((hclWorld *)*plVar8 == world) {
+          if (uVar12 != 0xffffffff) {
+            id.m_value = (ulonglong)((uVar12 ^ local_res8.m_value) & 0x3f) ^ local_res8;
             goto LAB_142d2d800;
           }
           break;
         }
-        uVar6 = (ulonglong)(uVar13 + 1);
+        uVar6 = (ulonglong)(uVar12 + 1);
         uVar7 = uVar7 + 1;
         plVar8 = plVar8 + 1;
       } while ((longlong)uVar7 < (longlong)iVar1);
     }
-    WVar9.m_value = local_res8 | 0x3f;
+    id.m_value = local_res8 | 0x3f;
 LAB_142d2d800:
-    local_res8 = WVar9.m_value;
+    local_res8 = id.m_value;
     bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hclVdbWorld::typeData);
     uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(&local_res8);
-    hVar14 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar5);
-    hclVdbWorld::hclVdbWorld(local_48,WVar9);
+    hVar13 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar5);
+    hclVdbWorld::hclVdbWorld(local_48,id);
     hkReflect::Var::Var<hclVdbWorld>(&local_88,local_48,(UnusedType)local_res8._0_1_);
     IVar2 = local_88.m_impl;
     local_b8._0_8_ = local_88.m_addr;
@@ -2455,7 +2450,7 @@ LAB_142d2d800:
     local_50 = local_a0;
     local_98 = &local_res18;
     local_90 = &local_res20;
-    local_res18 = hVar14;
+    local_res18 = hVar13;
     (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
               (*(longlong *)&this->field_0x38 + 0x20,&local_98,&local_58,0xb,s_tag);
     if (((ulonglong)local_a8 & 1) != 0) {
@@ -2464,13 +2459,13 @@ LAB_142d2d800:
     local_98 = &local_res18;
     plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
     local_90 = &local_res20;
-    local_res18 = hVar14;
+    local_res18 = hVar13;
     (**(code **)(*plVar8 + 8))(plVar8,0,&local_98,0);
     hclVdbWorldViewerOptions::hclVdbWorldViewerOptions
-              ((hclVdbWorldViewerOptions *)&local_res8,param_1);
+              ((hclVdbWorldViewerOptions *)&local_res8,world);
     hkReflect::Var::Var<hclVdbWorldViewerOptions>
               (&local_88,(hclVdbWorldViewerOptions *)&local_res8,(UnusedType)local_res8._0_1_);
-    local_res18 = WVar9.m_value;
+    local_res18 = id.m_value;
     bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hclVdbWorldViewerOptions::typeData);
@@ -2500,7 +2495,7 @@ LAB_142d2d800:
     plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
     local_b8._0_8_ = &local_res20;
     local_b8._8_8_ = &stack0x00000028;
-    (**(code **)(*plVar8 + 8))(plVar8,hVar14,local_b8);
+    (**(code **)(*plVar8 + 8))(plVar8,hVar13,local_b8);
     local_b8._8_8_ = local_b8._8_8_ & 0xffffffff00000000;
     local_b8._0_8_ = hclWorldInspectorViewerEx::onWorldViewerOptionsTweaked;
     this_00 = hkServerObjectHandler::getTweakedSignal
@@ -2517,12 +2512,12 @@ LAB_142d2d800:
       hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)IVar2 & 0xfffffffffffffffe));
     }
     hkStringPtr::~hkStringPtr(&local_48[0].m_name);
-    local_res8 = WVar9.m_value;
+    local_res8 = id.m_value;
     bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                        (Type *)&hclVdbWorldCloths::typeData);
     uVar5 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(&local_res8);
-    hVar11 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar5);
+    hVar10 = (hkPackInt<6>)(((ulonglong)bVar4 << 0x26) + uVar5);
     hkReflect::Var::Var<hclVdbWorldCloths>
               (&local_88,(hclVdbWorldCloths *)&local_res8,(UnusedType)local_res8._0_1_);
     local_70 = (hkPackInt<6>)local_88.m_addr;
@@ -2536,7 +2531,7 @@ LAB_142d2d800:
     local_b8._8_8_ = &local_58;
     local_98 = &local_res18;
     local_90 = &local_res20;
-    local_res18 = hVar11;
+    local_res18 = hVar10;
     (**(code **)(*(longlong *)(*(longlong *)&this->field_0x38 + 0x20) + 0x10))
               (*(longlong *)&this->field_0x38 + 0x20,&local_98,local_b8,0xb,s_tag);
     if (((ulonglong)local_60 & 1) != 0) {
@@ -2545,38 +2540,38 @@ LAB_142d2d800:
     local_b8._0_8_ = &local_res18;
     plVar8 = (longlong *)(*(longlong *)&this->field_0x38 + 0x28);
     local_b8._8_8_ = &local_res20;
-    local_res18 = hVar11;
-    (**(code **)(*plVar8 + 8))(plVar8,hVar14,local_b8);
+    local_res18 = hVar10;
+    (**(code **)(*plVar8 + 8))(plVar8,hVar13,local_b8);
     if (((ulonglong)local_88.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)local_88.m_impl & 0xfffffffffffffffe));
     }
-    uVar6 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
-    uVar12 = 0;
-    puVar10 = *(undefined8 **)&param_1->m_clothInstances;
+    uVar6 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
+    uVar11 = 0;
+    puVar9 = *(undefined8 **)&world->m_clothInstances;
     uVar7 = uVar6 & 0x1fffffffffffffff;
-    if (puVar10 + uVar6 < puVar10) {
-      uVar7 = uVar12;
+    if (puVar9 + uVar6 < puVar9) {
+      uVar7 = uVar11;
     }
     if (uVar7 != 0) {
       do {
         hclWorldInspectorViewerEx::addCloth
-                  ((hclWorldInspectorViewerEx *)this,param_1,(hclClothInstance *)*puVar10);
-        uVar12 = uVar12 + 1;
-        puVar10 = puVar10 + 1;
-      } while (uVar12 != uVar7);
+                  ((hclWorldInspectorViewerEx *)this,world,(hclClothInstance *)*puVar9);
+        uVar11 = uVar11 + 1;
+        puVar9 = puVar9 + 1;
+      } while (uVar11 != uVar7);
     }
     local_b8._8_8_ = local_b8._8_8_ & 0xffffffff00000000;
     local_b8._0_8_ = hclWorldInspectorViewerEx::onClothAddedSignal;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&param_1->m_signals,
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&world->m_signals,
                (hclWorldInspectorViewerEx *)this,(pmf_82a34bb5 *)local_b8,(char *)0x0);
     local_b8._8_8_ = local_b8._8_8_ & 0xffffffff00000000;
     local_b8._0_8_ = hclWorldInspectorViewerEx::onClothRemovedSignal;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclWorldInspectorViewerEx,void_(__cdecl_hclWorldInspectorViewerEx::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(param_1->m_signals).m_clothRemoved,
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(world->m_signals).m_clothRemoved,
                (hclWorldInspectorViewerEx *)this,(pmf_82a34bb5 *)local_b8,(char *)0x0);
   }
   return;
@@ -2586,7 +2581,7 @@ LAB_142d2d800:
 // 142D2EA20  removeFromObjectHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/worldinspector/hclworldinspectorviewer.cpp:351)
 
 void __thiscall
-hclWorldInspectorViewer::removeFromObjectHandler(hclWorldInspectorViewer *this,hclWorld *param_1)
+hclWorldInspectorViewer::removeFromObjectHandler(hclWorldInspectorViewer *this,hclWorld *world)
 
 {
   int iVar1;
@@ -2613,7 +2608,7 @@ hclWorldInspectorViewer::removeFromObjectHandler(hclWorldInspectorViewer *this,h
       uVar3 = uVar10;
       do {
         uVar7 = (uint)uVar3;
-        if ((hclWorld *)*plVar6 == param_1) {
+        if ((hclWorld *)*plVar6 == world) {
           if (uVar7 != 0xffffffff) {
             hVar8 = (hkPackInt<6>)
                     ((ulonglong)((uVar7 ^ local_res8.m_value) & 0x3f) ^ (ulonglong)local_res8);
@@ -2628,10 +2623,10 @@ hclWorldInspectorViewer::removeFromObjectHandler(hclWorldInspectorViewer *this,h
     }
     hVar8 = (hkPackInt<6>)((ulonglong)local_res8 | 0x3f);
 LAB_142d2eaa0:
-    hkSignal::unsubscribeAll((hkSignal *)&param_1->m_signals,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_clothRemoved,this);
-    uVar3 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
-    puVar9 = *(undefined8 **)&param_1->m_clothInstances;
+    hkSignal::unsubscribeAll((hkSignal *)&world->m_signals,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_clothRemoved,this);
+    uVar3 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
+    puVar9 = *(undefined8 **)&world->m_clothInstances;
     uVar5 = uVar3 & 0x1fffffffffffffff;
     if (puVar9 + uVar3 < puVar9) {
       uVar5 = uVar10;
@@ -2639,7 +2634,7 @@ LAB_142d2eaa0:
     if (uVar5 != 0) {
       do {
         hclWorldInspectorViewerEx::removeCloth
-                  ((hclWorldInspectorViewerEx *)this,param_1,(hclClothInstance *)*puVar9);
+                  ((hclWorldInspectorViewerEx *)this,world,(hclClothInstance *)*puVar9);
         uVar10 = uVar10 + 1;
         puVar9 = puVar9 + 1;
       } while (uVar10 != uVar5);
@@ -2671,14 +2666,14 @@ LAB_142d2eaa0:
 
 // 142D2EC80  step  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/worldinspector/hclworldinspectorviewer.cpp:360)
 
-void __thiscall hclWorldInspectorViewer::step(hclWorldInspectorViewer *this,float param_1)
+void __thiscall hclWorldInspectorViewer::step(hclWorldInspectorViewer *this,float deltaTime)
 
 {
   longlong lVar1;
   longlong lVar2;
   int iVar3;
   
-  hclViewer::step((hclViewer *)this,param_1);
+  hclViewer::step((hclViewer *)this,deltaTime);
   lVar1 = *(longlong *)&this->field_0x40;
   if (((lVar1 != 0) && (*(longlong *)&this->field_0x20 != 0)) && (this->field_0x48 == '\0')) {
     iVar3 = 0;

@@ -86,10 +86,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 HavokPhysics_ProcessClosestPointsCvxCvx
-          (hknpCollisionQueryCollector *param_1,hknpCollisionQueryDispatcher *param_2,
-          hknpClosestPointsQuery *param_3,hknpConvexVertexShape *param_4,
-          hknpQueryFilterData *param_5,hknpShapeQueryInfo *param_6,hknpConvexVertexShape *param_7,
-          hknpQueryFilterData *param_8,hknpShapeQueryInfo *param_9,hkTransformf *param_10)
+          (hknpCollisionQueryCollector *collector,hknpCollisionQueryDispatcher *dispatcher,
+          hknpClosestPointsQuery *initialQuery,hknpConvexVertexShape *query,
+          hknpQueryFilterData *queryFilterData,hknpShapeQueryInfo *queryInfo,
+          hknpConvexVertexShape *target,hknpQueryFilterData *targetFilterData,
+          hknpShapeQueryInfo *targetInfo,hkTransformf *queryToTarget)
 
 {
   longlong lVar1;
@@ -100,13 +101,13 @@ HavokPhysics_ProcessClosestPointsCvxCvx
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if ((((param_3->_padding_ == 0) || (*(char *)(param_3->_padding_ + 0x18) != '\x06')) ||
-      (lVar1 = param_3->_padding_, lVar1 == 0)) ||
+  if ((((initialQuery->_padding_ == 0) || (*(char *)(initialQuery->_padding_ + 0x18) != '\x06')) ||
+      (lVar1 = initialQuery->_padding_, lVar1 == 0)) ||
      ((*(longlong *)(lVar1 + 0x18) == 0 ||
-      (bVar2 = Physics_GetBrushBasisFromUserData(param_8->m_userData), bVar2)))) {
+      (bVar2 = Physics_GetBrushBasisFromUserData(targetFilterData->m_userData), bVar2)))) {
     local_78.m_shape = (hknpConvexShape *)0x0;
-    if ((param_4->m_shape->_padding_ & 1) != 0) {
-      local_78.m_shape = param_4->m_shape;
+    if ((query->m_shape->_padding_ & 1) != 0) {
+      local_78.m_shape = query->m_shape;
     }
   }
   else {
@@ -136,7 +137,8 @@ HavokPhysics_ProcessClosestPointsCvxCvx
   local_b8._padding_._4_1_ = 0xfb;
   hknpCollisionQueryDispatcher::
   _getClosestPointsCvxCvxPreScaledImpl<hknpCollisionQueryCollector,hknpClosestPointsQuery,hknpCollisionResult>
-            (param_2,&local_b8,&local_78,param_5,param_6,param_7,param_8,param_9,param_10,param_1);
+            (dispatcher,&local_b8,&local_78,queryFilterData,queryInfo,target,targetFilterData,
+             targetInfo,queryToTarget,collector);
   return;
 }
 
@@ -231,12 +233,12 @@ void __thiscall HavokPhysicsHitCollector::~HavokPhysicsHitCollector(HavokPhysics
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall HavokPhysicsHitCollector::Reset(HavokPhysicsHitCollector *this,bool param_1)
+void __thiscall HavokPhysicsHitCollector::Reset(HavokPhysicsHitCollector *this,bool clearModifiers)
 
 {
   undefined8 *puVar1;
   
-  if (param_1) {
+  if (clearModifiers) {
     puVar1 = *(undefined8 **)&this->m_modifiers;
     if (puVar1 != puVar1 + *(int *)&(this->m_modifiers).field_0x8) {
       do {
@@ -278,8 +280,8 @@ void __thiscall HavokPhysicsHitCollector::Reset(HavokPhysicsHitCollector *this,b
 
 void __thiscall
 HavokPhysicsHitCollector::SetCollector
-          (HavokPhysicsHitCollector *this,Physics_CollisionQueryCollectionType param_1,
-          hknpCollisionQueryCollector *param_2)
+          (HavokPhysicsHitCollector *this,Physics_CollisionQueryCollectionType collectionType,
+          hknpCollisionQueryCollector *collector)
 
 {
   hknpCollisionQueryCollector *phVar1;
@@ -288,8 +290,8 @@ HavokPhysicsHitCollector::SetCollector
   if (phVar1 != (hknpCollisionQueryCollector *)0x0) {
     (**(code **)(*(longlong *)phVar1 + 8))(phVar1,1);
   }
-  this->m_collectionType = param_1;
-  this->m_collector = param_2;
+  this->m_collectionType = collectionType;
+  this->m_collector = collector;
   return;
 }
 
@@ -347,21 +349,21 @@ bool __thiscall HavokPhysicsHitCollector::HasModifiers(HavokPhysicsHitCollector 
 
 void __thiscall
 HavokPhysicsHitCollector::AddModifier
-          (HavokPhysicsHitCollector *this,HavokPhysicsHitCollector_Modifier *param_1)
+          (HavokPhysicsHitCollector *this,HavokPhysicsHitCollector_Modifier *modifier)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_modifiers).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_modifiers).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_modifiers,8);
-    uVar3 = *(uint *)&(this->m_modifiers).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_modifiers).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_modifiers).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_modifiers,8);
+    uVar2 = *(uint *)&(this->m_modifiers).field_0x8;
   }
   *(HavokPhysicsHitCollector_Modifier **)
-   (*(longlong *)&this->m_modifiers + (longlong)(int)uVar3 * 8) = param_1;
+   (*(longlong *)&this->m_modifiers + (longlong)(int)uVar2 * 8) = modifier;
   puVar1 = &(this->m_modifiers).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   return;
@@ -373,11 +375,11 @@ HavokPhysicsHitCollector::AddModifier
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 HavokPhysicsHitCollector_Modifier * __thiscall
-HavokPhysicsHitCollector::GetModifier(HavokPhysicsHitCollector *this,int param_1)
+HavokPhysicsHitCollector::GetModifier(HavokPhysicsHitCollector *this,int index)
 
 {
   return *(HavokPhysicsHitCollector_Modifier **)
-          (*(longlong *)&this->m_modifiers + (longlong)param_1 * 8);
+          (*(longlong *)&this->m_modifiers + (longlong)index * 8);
 }
 
 
@@ -386,8 +388,7 @@ HavokPhysicsHitCollector::GetModifier(HavokPhysicsHitCollector *this,int param_1
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-HavokPhysicsHitCollector::ApplyModifiers
-          (HavokPhysicsHitCollector *this,hknpCollisionResult *param_1)
+HavokPhysicsHitCollector::ApplyModifiers(HavokPhysicsHitCollector *this,hknpCollisionResult *hit)
 
 {
   undefined8 *puVar1;
@@ -395,7 +396,7 @@ HavokPhysicsHitCollector::ApplyModifiers
   puVar1 = *(undefined8 **)&this->m_modifiers;
   if (puVar1 != puVar1 + *(int *)&(this->m_modifiers).field_0x8) {
     do {
-      (**(code **)(*(longlong *)*puVar1 + 0x18))((longlong *)*puVar1,this,param_1);
+      (**(code **)(*(longlong *)*puVar1 + 0x18))((longlong *)*puVar1,this,hit);
       puVar1 = puVar1 + 1;
     } while (puVar1 != (undefined8 *)
                        (*(longlong *)&this->m_modifiers +
@@ -410,10 +411,10 @@ HavokPhysicsHitCollector::ApplyModifiers
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-HavokPhysicsHitCollector::EnableInsideHits(HavokPhysicsHitCollector *this,bool param_1)
+HavokPhysicsHitCollector::EnableInsideHits(HavokPhysicsHitCollector *this,bool enable)
 
 {
-  this->m_enableInsideHits = param_1;
+  this->m_enableInsideHits = enable;
   return;
 }
 
@@ -435,19 +436,18 @@ bool __thiscall HavokPhysicsHitCollector::AllowsInsideHits(HavokPhysicsHitCollec
 
 void __thiscall
 HavokPhysicsHitCollector::SetRaycastDataForModifiers
-          (HavokPhysicsHitCollector *this,hkVector4f *param_1,hkVector4f *param_2,
-          hknpRayCastQuery *param_3)
+          (HavokPhysicsHitCollector *this,hkVector4f *start,hkVector4f *end,hknpRayCastQuery *query)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_modifierCastStart).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (start->m_quad).m128_u64[1];
+  (this->m_modifierCastStart).m_quad.m128_u64[0] = (start->m_quad).m128_u64[0];
   (this->m_modifierCastStart).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_modifierCastEnd).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (end->m_quad).m128_u64[1];
+  (this->m_modifierCastEnd).m_quad.m128_u64[0] = (end->m_quad).m128_u64[0];
   (this->m_modifierCastEnd).m_quad.m128_u64[1] = uVar1;
-  this->m_modifierRaycastQuery = param_3;
+  this->m_modifierRaycastQuery = query;
   return;
 }
 
@@ -458,20 +458,20 @@ HavokPhysicsHitCollector::SetRaycastDataForModifiers
 
 void __thiscall
 HavokPhysicsHitCollector::SetBatchRaycastDataForModifiers
-          (HavokPhysicsHitCollector *this,hkVector4f *param_1,hkVector4f *param_2,
-          hknpCollisionQuery *param_3,hkFlags<hkcdRayQueryFlags::Enum,unsigned_int> param_4)
+          (HavokPhysicsHitCollector *this,hkVector4f *start,hkVector4f *end,
+          hknpCollisionQuery *query,hkFlags<hkcdRayQueryFlags::Enum,unsigned_int> raycastFlags)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_modifierCastStart).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (start->m_quad).m128_u64[1];
+  (this->m_modifierCastStart).m_quad.m128_u64[0] = (start->m_quad).m128_u64[0];
   (this->m_modifierCastStart).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_modifierCastEnd).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (end->m_quad).m128_u64[1];
+  (this->m_modifierCastEnd).m_quad.m128_u64[0] = (end->m_quad).m128_u64[0];
   (this->m_modifierCastEnd).m_quad.m128_u64[1] = uVar1;
-  this->m_modifierBatchRaycastQuery = param_3;
-  (this->m_modifierBatchRaycastFlags).m_storage = param_4.m_storage;
+  this->m_modifierBatchRaycastQuery = query;
+  (this->m_modifierBatchRaycastFlags).m_storage = raycastFlags.m_storage;
   return;
 }
 
@@ -482,23 +482,23 @@ HavokPhysicsHitCollector::SetBatchRaycastDataForModifiers
 
 void __thiscall
 HavokPhysicsHitCollector::SetShapecastDataForModifiers
-          (HavokPhysicsHitCollector *this,hkVector4f *param_1,hkVector4f *param_2,
-          hkQuaternionf *param_3,hknpShapeCastQuery *param_4)
+          (HavokPhysicsHitCollector *this,hkVector4f *start,hkVector4f *end,hkQuaternionf *rotation,
+          hknpShapeCastQuery *query)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_modifierCastStart).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (start->m_quad).m128_u64[1];
+  (this->m_modifierCastStart).m_quad.m128_u64[0] = (start->m_quad).m128_u64[0];
   (this->m_modifierCastStart).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_modifierCastEnd).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (end->m_quad).m128_u64[1];
+  (this->m_modifierCastEnd).m_quad.m128_u64[0] = (end->m_quad).m128_u64[0];
   (this->m_modifierCastEnd).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_3->m_vec).m_quad.m128_u64[1];
-  (this->m_modifierShapecastRotation).m_vec.m_quad.m128_u64[0] = (param_3->m_vec).m_quad.m128_u64[0]
-  ;
+  uVar1 = (rotation->m_vec).m_quad.m128_u64[1];
+  (this->m_modifierShapecastRotation).m_vec.m_quad.m128_u64[0] =
+       (rotation->m_vec).m_quad.m128_u64[0];
   (this->m_modifierShapecastRotation).m_vec.m_quad.m128_u64[1] = uVar1;
-  this->m_modifierShapecastQuery = param_4;
+  this->m_modifierShapecastQuery = query;
   return;
 }
 
@@ -594,12 +594,12 @@ HavokPhysicsHitCollector::GetModifierShapecastRotation(HavokPhysicsHitCollector 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 bool __thiscall
-HavokPhysicsHitCollector::WillBeIgnored(HavokPhysicsHitCollector *this,hknpCollisionResult *param_1)
+HavokPhysicsHitCollector::WillBeIgnored(HavokPhysicsHitCollector *this,hknpCollisionResult *hit)
 
 {
   Physics_CollisionQueryCollectionType PVar1;
   
-  if (param_1 == (hknpCollisionResult *)0x0) {
+  if (hit == (hknpCollisionResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x11c,ASSERT_TYPE_ASSERT,"(hit)","%s");
@@ -608,13 +608,13 @@ HavokPhysicsHitCollector::WillBeIgnored(HavokPhysicsHitCollector *this,hknpColli
     PVar1 = this->m_collectionType;
     if (PVar1 == PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY) {
       if ((this->m_collector->m_numHits != 0) &&
-         (*(float *)&this->m_collector[1].m_earlyOut <= param_1->m_fraction)) {
+         (*(float *)&this->m_collector[1].m_earlyOut <= hit->m_fraction)) {
         return true;
       }
     }
     else if (PVar1 == PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST) {
       if ((this->m_collector->m_numHits != 0) &&
-         (*(float *)&this->m_collector[1].m_earlyOut <= param_1->m_fraction)) {
+         (*(float *)&this->m_collector[1].m_earlyOut <= hit->m_fraction)) {
         return true;
       }
     }
@@ -638,12 +638,12 @@ HavokPhysicsHitCollector::WillBeIgnored(HavokPhysicsHitCollector *this,hknpColli
 
 bool __thiscall
 HavokPhysicsHitCollector::WillHitReplaceCurrentHit
-          (HavokPhysicsHitCollector *this,hknpCollisionResult *param_1)
+          (HavokPhysicsHitCollector *this,hknpCollisionResult *hit)
 
 {
   Physics_CollisionQueryCollectionType PVar1;
   
-  if (param_1 == (hknpCollisionResult *)0x0) {
+  if (hit == (hknpCollisionResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x157,ASSERT_TYPE_ASSERT,"(hit)","%s");
@@ -656,7 +656,7 @@ HavokPhysicsHitCollector::WillHitReplaceCurrentHit
   PVar1 = this->m_collectionType;
   if (PVar1 == PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_ANY) {
     if ((this->m_collector->m_numHits == 0) ||
-       (param_1->m_fraction < *(float *)&this->m_collector[1].m_earlyOut)) {
+       (hit->m_fraction < *(float *)&this->m_collector[1].m_earlyOut)) {
       return true;
     }
   }
@@ -664,7 +664,7 @@ HavokPhysicsHitCollector::WillHitReplaceCurrentHit
     if (this->m_collector->m_numHits == 0) {
       return true;
     }
-    if (param_1->m_fraction < *(float *)&this->m_collector[1].m_earlyOut) {
+    if (hit->m_fraction < *(float *)&this->m_collector[1].m_earlyOut) {
       return true;
     }
   }
@@ -686,8 +686,8 @@ HavokPhysicsHitCollector::WillHitReplaceCurrentHit
 
 HavokPhysicsAnyHitCollector * __thiscall
 HavokPhysicsAnyHitCollector::HavokPhysicsAnyHitCollector
-          (HavokPhysicsAnyHitCollector *this,HavokPhysicsHitCollector *param_1,
-          Physics_WorldId param_2)
+          (HavokPhysicsAnyHitCollector *this,HavokPhysicsHitCollector *collector,
+          Physics_WorldId worldId)
 
 {
   undefined1 auVar1 [32];
@@ -737,13 +737,13 @@ HavokPhysicsAnyHitCollector::HavokPhysicsAnyHitCollector
   this->_padding_ = (longlong)&hknpAnyHitCollector::_vftable_;
   *(byte *)&this->_padding_ = (byte)this->_padding_ | 1;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (HavokPhysicsHitCollector *)0x0) {
+  if (collector == (HavokPhysicsHitCollector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x191,ASSERT_TYPE_ASSERT,"(collector)","%s");
   }
-  this->m_collector = param_1;
-  this->m_worldId = param_2;
+  this->m_collector = collector;
+  this->m_worldId = worldId;
   *(undefined1 *)&this->_padding_ = 2;
   return this;
 }
@@ -756,7 +756,7 @@ HavokPhysicsAnyHitCollector::HavokPhysicsAnyHitCollector
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-HavokPhysicsAnyHitCollector::addHit(HavokPhysicsAnyHitCollector *this,hknpCollisionResult *param_1)
+HavokPhysicsAnyHitCollector::addHit(HavokPhysicsAnyHitCollector *this,hknpCollisionResult *hit)
 
 {
   float fVar1;
@@ -787,12 +787,12 @@ HavokPhysicsAnyHitCollector::addHit(HavokPhysicsAnyHitCollector *this,hknpCollis
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x19b,ASSERT_TYPE_ASSERT,"(m_collector)","%s");
   }
-  if (((((param_1->m_position).m_quad.m128_u32[0] & 0x7f800000) != 0x7f800000) &&
-      (((param_1->m_position).m_quad.m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
-     (((param_1->m_position).m_quad.m128_u32[2] & 0x7f800000) != 0x7f800000)) {
-    if (((((param_1->m_normal).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
-        (((param_1->m_normal).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
-       (((param_1->m_normal).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((hit->m_position).m_quad.m128_u32[0] & 0x7f800000) != 0x7f800000) &&
+      (((hit->m_position).m_quad.m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
+     (((hit->m_position).m_quad.m128_u32[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((hit->m_normal).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
+        (((hit->m_normal).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
+       (((hit->m_normal).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                          ,0x19d,ASSERT_TYPE_ASSERT,
@@ -800,37 +800,37 @@ HavokPhysicsAnyHitCollector::addHit(HavokPhysicsAnyHitCollector *this,hknpCollis
                          ,"%s");
     }
     pHVar15 = this->m_collector;
-    EVar4 = param_1->m_queryType;
+    EVar4 = hit->m_queryType;
     iVar5 = *(int *)&(pHVar15->m_modifiers).field_0x8;
     if (iVar5 < 1) {
-      if (((param_1->m_fraction < *(float *)&this->_padding_) ||
+      if (((hit->m_fraction < *(float *)&this->_padding_) ||
           (*(int *)((longlong)&this->_padding_ + 4) == 0)) &&
          ((EVar4 != RAY_CAST ||
-          ((pHVar15->m_enableInsideHits != false || (((param_1->m_rayCastResult).m_value & 4) == 0))
-          )))) {
-        uVar16 = (param_1->m_position).m_quad.m128_u64[1];
-        this->_padding_ = (param_1->m_position).m_quad.m128_u64[0];
+          ((pHVar15->m_enableInsideHits != false || (((hit->m_rayCastResult).m_value & 4) == 0))))))
+      {
+        uVar16 = (hit->m_position).m_quad.m128_u64[1];
+        this->_padding_ = (hit->m_position).m_quad.m128_u64[0];
         this->_padding_ = uVar16;
-        uVar16 = (param_1->m_normal).m_quad.m128_u64[1];
-        this->_padding_ = (param_1->m_normal).m_quad.m128_u64[0];
+        uVar16 = (hit->m_normal).m_quad.m128_u64[1];
+        this->_padding_ = (hit->m_normal).m_quad.m128_u64[0];
         this->_padding_ = uVar16;
-        *(float *)&this->_padding_ = param_1->m_fraction;
-        *(uint *)&this->_padding_ = (param_1->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
-        *(uint *)((longlong)&this->_padding_ + 4) = (param_1->m_queryBodyInfo).m_shapeKey.m_value;
-        *(Enum *)&this->_padding_ = (param_1->m_queryBodyInfo).m_levelOfDetail;
-        *(hknpMaterialId *)&this->_padding_ = (param_1->m_queryBodyInfo).m_filterData.m_materialId;
+        *(float *)&this->_padding_ = hit->m_fraction;
+        *(uint *)&this->_padding_ = (hit->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
+        *(uint *)((longlong)&this->_padding_ + 4) = (hit->m_queryBodyInfo).m_shapeKey.m_value;
+        *(Enum *)&this->_padding_ = (hit->m_queryBodyInfo).m_levelOfDetail;
+        *(hknpMaterialId *)&this->_padding_ = (hit->m_queryBodyInfo).m_filterData.m_materialId;
         *(uint *)((longlong)&this->_padding_ + 4) =
-             (param_1->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
-        this->_padding_ = (param_1->m_queryBodyInfo).m_filterData.m_userData;
-        *(uint *)&this->_padding_ = (param_1->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
-        *(uint *)((longlong)&this->_padding_ + 4) = (param_1->m_hitBodyInfo).m_shapeKey.m_value;
-        *(Enum *)&this->_padding_ = (param_1->m_hitBodyInfo).m_levelOfDetail;
-        *(hknpMaterialId *)&this->_padding_ = (param_1->m_hitBodyInfo).m_filterData.m_materialId;
+             (hit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
+        this->_padding_ = (hit->m_queryBodyInfo).m_filterData.m_userData;
+        *(uint *)&this->_padding_ = (hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
+        *(uint *)((longlong)&this->_padding_ + 4) = (hit->m_hitBodyInfo).m_shapeKey.m_value;
+        *(Enum *)&this->_padding_ = (hit->m_hitBodyInfo).m_levelOfDetail;
+        *(hknpMaterialId *)&this->_padding_ = (hit->m_hitBodyInfo).m_filterData.m_materialId;
         *(uint *)((longlong)&this->_padding_ + 4) =
-             (param_1->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
-        this->_padding_ = (param_1->m_hitBodyInfo).m_filterData.m_userData;
-        *(Enum *)&this->_padding_ = param_1->m_queryType;
-        *(uint *)((longlong)&this->_padding_ + 4) = (param_1->m_rayCastResult).m_value;
+             (hit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
+        this->_padding_ = (hit->m_hitBodyInfo).m_filterData.m_userData;
+        *(Enum *)&this->_padding_ = hit->m_queryType;
+        *(uint *)((longlong)&this->_padding_ + 4) = (hit->m_rayCastResult).m_value;
         *(undefined4 *)((longlong)&this->_padding_ + 4) = 1;
         if (((this->_padding_ & 0x7f800000) == 0x7f800000) ||
            (((this->_padding_ & 0x7f80000000000000) == 0x7f80000000000000 ||
@@ -856,24 +856,24 @@ HavokPhysicsAnyHitCollector::addHit(HavokPhysicsAnyHitCollector *this,hknpCollis
       }
     }
     else {
-      uVar6 = (param_1->m_hitBodyInfo).m_shapeKey.m_value;
-      uVar18 = (param_1->m_position).m_quad.m128_u64[0];
-      uVar19 = (param_1->m_position).m_quad.m128_u64[1];
-      uVar20 = (param_1->m_normal).m_quad.m128_u64[0];
-      uVar21 = (param_1->m_normal).m_quad.m128_u64[1];
-      fVar1 = param_1->m_fraction;
-      hVar2 = (param_1->m_queryBodyInfo).m_filterData.m_materialId;
-      uVar7 = (param_1->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
-      uVar8 = (param_1->m_queryBodyInfo).m_shapeKey.m_value;
-      EVar9 = (param_1->m_queryBodyInfo).m_levelOfDetail;
-      uVar10 = (param_1->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
-      EVar11 = (param_1->m_hitBodyInfo).m_levelOfDetail;
-      hVar3 = (param_1->m_hitBodyInfo).m_filterData.m_materialId;
-      uVar12 = (param_1->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
-      uVar16 = (param_1->m_hitBodyInfo).m_filterData.m_userData;
-      uVar13 = (param_1->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
-      uVar17 = (param_1->m_queryBodyInfo).m_filterData.m_userData;
-      uVar14 = (param_1->m_rayCastResult).m_value;
+      uVar6 = (hit->m_hitBodyInfo).m_shapeKey.m_value;
+      uVar18 = (hit->m_position).m_quad.m128_u64[0];
+      uVar19 = (hit->m_position).m_quad.m128_u64[1];
+      uVar20 = (hit->m_normal).m_quad.m128_u64[0];
+      uVar21 = (hit->m_normal).m_quad.m128_u64[1];
+      fVar1 = hit->m_fraction;
+      hVar2 = (hit->m_queryBodyInfo).m_filterData.m_materialId;
+      uVar7 = (hit->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
+      uVar8 = (hit->m_queryBodyInfo).m_shapeKey.m_value;
+      EVar9 = (hit->m_queryBodyInfo).m_levelOfDetail;
+      uVar10 = (hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
+      EVar11 = (hit->m_hitBodyInfo).m_levelOfDetail;
+      hVar3 = (hit->m_hitBodyInfo).m_filterData.m_materialId;
+      uVar12 = (hit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
+      uVar16 = (hit->m_hitBodyInfo).m_filterData.m_userData;
+      uVar13 = (hit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
+      uVar17 = (hit->m_queryBodyInfo).m_filterData.m_userData;
+      uVar14 = (hit->m_rayCastResult).m_value;
       puVar22 = *(undefined8 **)&pHVar15->m_modifiers;
       if (puVar22 != puVar22 + iVar5) {
         do {
@@ -950,10 +950,11 @@ HavokPhysicsAnyHitCollector::addHit(HavokPhysicsAnyHitCollector *this,hknpCollis
 
 void __thiscall
 HavokPhysicsAnyHitCollector::processClosestPointsCvxCvx
-          (HavokPhysicsAnyHitCollector *this,hknpCollisionQueryDispatcher *param_1,
-          hknpClosestPointsQuery *param_2,hknpConvexVertexShape *param_3,
-          hknpQueryFilterData *param_4,hknpShapeQueryInfo *param_5,hknpConvexVertexShape *param_6,
-          hknpQueryFilterData *param_7,hknpShapeQueryInfo *param_8,hkTransformf *param_9)
+          (HavokPhysicsAnyHitCollector *this,hknpCollisionQueryDispatcher *dispatcher,
+          hknpClosestPointsQuery *initialQuery,hknpConvexVertexShape *query,
+          hknpQueryFilterData *queryFilterData,hknpShapeQueryInfo *queryInfo,
+          hknpConvexVertexShape *target,hknpQueryFilterData *targetFilterData,
+          hknpShapeQueryInfo *targetInfo,hkTransformf *queryToTarget)
 
 {
   longlong lVar1;
@@ -964,13 +965,13 @@ HavokPhysicsAnyHitCollector::processClosestPointsCvxCvx
   ulonglong uStack_48;
   
   uStack_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if ((((param_2->_padding_ == 0) || (*(char *)(param_2->_padding_ + 0x18) != '\x06')) ||
-      (lVar1 = param_2->_padding_, lVar1 == 0)) ||
+  if ((((initialQuery->_padding_ == 0) || (*(char *)(initialQuery->_padding_ + 0x18) != '\x06')) ||
+      (lVar1 = initialQuery->_padding_, lVar1 == 0)) ||
      ((*(longlong *)(lVar1 + 0x18) == 0 ||
-      (bVar2 = Physics_GetBrushBasisFromUserData(param_7->m_userData), bVar2)))) {
+      (bVar2 = Physics_GetBrushBasisFromUserData(targetFilterData->m_userData), bVar2)))) {
     hStack_78.m_shape = (hknpConvexShape *)0x0;
-    if ((param_3->m_shape->_padding_ & 1) != 0) {
-      hStack_78.m_shape = param_3->m_shape;
+    if ((query->m_shape->_padding_ & 1) != 0) {
+      hStack_78.m_shape = query->m_shape;
     }
   }
   else {
@@ -1000,8 +1001,8 @@ HavokPhysicsAnyHitCollector::processClosestPointsCvxCvx
   hStack_b8._padding_._4_1_ = 0xfb;
   hknpCollisionQueryDispatcher::
   _getClosestPointsCvxCvxPreScaledImpl<hknpCollisionQueryCollector,hknpClosestPointsQuery,hknpCollisionResult>
-            (param_1,&hStack_b8,&hStack_78,param_4,param_5,param_6,param_7,param_8,param_9,
-             (hknpCollisionQueryCollector *)this);
+            (dispatcher,&hStack_b8,&hStack_78,queryFilterData,queryInfo,target,targetFilterData,
+             targetInfo,queryToTarget,(hknpCollisionQueryCollector *)this);
   return;
 }
 
@@ -1014,8 +1015,8 @@ HavokPhysicsAnyHitCollector::processClosestPointsCvxCvx
 
 HavokPhysicsClosestHitCollector * __thiscall
 HavokPhysicsClosestHitCollector::HavokPhysicsClosestHitCollector
-          (HavokPhysicsClosestHitCollector *this,HavokPhysicsHitCollector *param_1,
-          Physics_WorldId param_2)
+          (HavokPhysicsClosestHitCollector *this,HavokPhysicsHitCollector *collector,
+          Physics_WorldId worldId)
 
 {
   undefined1 auVar1 [32];
@@ -1063,13 +1064,13 @@ HavokPhysicsClosestHitCollector::HavokPhysicsClosestHitCollector
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
   this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (HavokPhysicsHitCollector *)0x0) {
+  if (collector == (HavokPhysicsHitCollector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x1db,ASSERT_TYPE_ASSERT,"(collector)","%s");
   }
-  this->m_collector = param_1;
-  this->m_worldId = param_2;
+  this->m_collector = collector;
+  this->m_worldId = worldId;
   *(undefined1 *)&this->_padding_ = 2;
   return this;
 }
@@ -1083,7 +1084,7 @@ HavokPhysicsClosestHitCollector::HavokPhysicsClosestHitCollector
 
 void __thiscall
 HavokPhysicsClosestHitCollector::addHit
-          (HavokPhysicsClosestHitCollector *this,hknpCollisionResult *param_1)
+          (HavokPhysicsClosestHitCollector *this,hknpCollisionResult *hit)
 
 {
   float fVar1;
@@ -1101,36 +1102,36 @@ HavokPhysicsClosestHitCollector::addHit
   uint uVar13;
   HavokPhysicsHitCollector *pHVar14;
   ulong64 uVar15;
+  ulong64 userData;
   ulong64 uVar16;
   ulong64 uVar17;
   ulong64 uVar18;
   ulong64 uVar19;
-  ulong64 uVar20;
+  bool bVar20;
   bool bVar21;
-  bool bVar22;
-  int iVar23;
-  undefined8 *puVar24;
-  undefined1 auVar25 [16];
-  undefined4 uVar26;
-  undefined1 auVar27 [64];
+  int iVar22;
+  undefined8 *puVar23;
+  undefined1 auVar24 [16];
+  undefined4 uVar25;
+  undefined1 auVar26 [64];
   
   if (this->m_collector == (HavokPhysicsHitCollector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x1e5,ASSERT_TYPE_ASSERT,"(m_collector)","%s");
   }
-  if (((((param_1->m_position).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
-      (((param_1->m_position).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
-     (((param_1->m_position).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((hit->m_position).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
+      (((hit->m_position).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
+     (((hit->m_position).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x1e6,ASSERT_TYPE_ASSERT,
                        "(!IS_NAN( hit.m_position( 0 ) ) && !IS_NAN( hit.m_position( 1 ) ) && !IS_NAN( hit.m_position( 2 ) ))"
                        ,"%s");
   }
-  if (((((param_1->m_normal).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
-      (((param_1->m_normal).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
-     (((param_1->m_normal).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((hit->m_normal).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
+      (((hit->m_normal).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
+     (((hit->m_normal).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x1e7,ASSERT_TYPE_ASSERT,
@@ -1138,51 +1139,51 @@ HavokPhysicsClosestHitCollector::addHit
                        ,"%s");
   }
   pHVar14 = this->m_collector;
-  EVar4 = param_1->m_queryType;
-  auVar27 = ZEXT464(0x3f800000);
-  iVar23 = *(int *)&(pHVar14->m_modifiers).field_0x8;
-  if (iVar23 < 1) {
-    bVar21 = Physics_GetDecalTypeFromUserData(this->_padding_);
-    bVar22 = Physics_GetDecalTypeFromUserData((param_1->m_hitBodyInfo).m_filterData.m_userData);
-    if ((bVar21 == bVar22) || (1e-06 <= ABS(param_1->m_fraction - *(float *)&this->_padding_))) {
-      bVar21 = false;
+  EVar4 = hit->m_queryType;
+  auVar26 = ZEXT464(0x3f800000);
+  iVar22 = *(int *)&(pHVar14->m_modifiers).field_0x8;
+  if (iVar22 < 1) {
+    bVar20 = Physics_GetDecalTypeFromUserData(this->_padding_);
+    bVar21 = Physics_GetDecalTypeFromUserData((hit->m_hitBodyInfo).m_filterData.m_userData);
+    if ((bVar20 == bVar21) || (1e-06 <= ABS(hit->m_fraction - *(float *)&this->_padding_))) {
+      bVar20 = false;
     }
     else {
-      bVar21 = true;
+      bVar20 = true;
     }
     if (*(int *)((longlong)&this->_padding_ + 4) != 0) {
-      if (bVar21) {
-        if (!bVar22) goto LAB_141b97bef;
+      if (bVar20) {
+        if (!bVar21) goto LAB_141b97bef;
       }
-      else if (*(float *)&this->_padding_ <= param_1->m_fraction) goto LAB_141b97bef;
+      else if (*(float *)&this->_padding_ <= hit->m_fraction) goto LAB_141b97bef;
     }
     if (((EVar4 == RAY_CAST) && (this->m_collector->m_enableInsideHits == false)) &&
-       (((param_1->m_rayCastResult).m_value & 4) != 0)) {
+       (((hit->m_rayCastResult).m_value & 4) != 0)) {
       return;
     }
-    uVar15 = (param_1->m_position).m_quad.m128_u64[1];
-    this->_padding_ = (param_1->m_position).m_quad.m128_u64[0];
+    uVar15 = (hit->m_position).m_quad.m128_u64[1];
+    this->_padding_ = (hit->m_position).m_quad.m128_u64[0];
     this->_padding_ = uVar15;
-    uVar15 = (param_1->m_normal).m_quad.m128_u64[1];
-    this->_padding_ = (param_1->m_normal).m_quad.m128_u64[0];
+    uVar15 = (hit->m_normal).m_quad.m128_u64[1];
+    this->_padding_ = (hit->m_normal).m_quad.m128_u64[0];
     this->_padding_ = uVar15;
-    *(float *)&this->_padding_ = param_1->m_fraction;
-    *(uint *)&this->_padding_ = (param_1->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
-    *(uint *)((longlong)&this->_padding_ + 4) = (param_1->m_queryBodyInfo).m_shapeKey.m_value;
-    *(Enum *)&this->_padding_ = (param_1->m_queryBodyInfo).m_levelOfDetail;
-    *(hknpMaterialId *)&this->_padding_ = (param_1->m_queryBodyInfo).m_filterData.m_materialId;
+    *(float *)&this->_padding_ = hit->m_fraction;
+    *(uint *)&this->_padding_ = (hit->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
+    *(uint *)((longlong)&this->_padding_ + 4) = (hit->m_queryBodyInfo).m_shapeKey.m_value;
+    *(Enum *)&this->_padding_ = (hit->m_queryBodyInfo).m_levelOfDetail;
+    *(hknpMaterialId *)&this->_padding_ = (hit->m_queryBodyInfo).m_filterData.m_materialId;
     *(uint *)((longlong)&this->_padding_ + 4) =
-         (param_1->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
-    this->_padding_ = (param_1->m_queryBodyInfo).m_filterData.m_userData;
-    *(uint *)&this->_padding_ = (param_1->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
-    *(uint *)((longlong)&this->_padding_ + 4) = (param_1->m_hitBodyInfo).m_shapeKey.m_value;
-    *(Enum *)&this->_padding_ = (param_1->m_hitBodyInfo).m_levelOfDetail;
-    *(hknpMaterialId *)&this->_padding_ = (param_1->m_hitBodyInfo).m_filterData.m_materialId;
+         (hit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
+    this->_padding_ = (hit->m_queryBodyInfo).m_filterData.m_userData;
+    *(uint *)&this->_padding_ = (hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
+    *(uint *)((longlong)&this->_padding_ + 4) = (hit->m_hitBodyInfo).m_shapeKey.m_value;
+    *(Enum *)&this->_padding_ = (hit->m_hitBodyInfo).m_levelOfDetail;
+    *(hknpMaterialId *)&this->_padding_ = (hit->m_hitBodyInfo).m_filterData.m_materialId;
     *(uint *)((longlong)&this->_padding_ + 4) =
-         (param_1->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
-    this->_padding_ = (param_1->m_hitBodyInfo).m_filterData.m_userData;
-    *(Enum *)&this->_padding_ = param_1->m_queryType;
-    *(uint *)((longlong)&this->_padding_ + 4) = (param_1->m_rayCastResult).m_value;
+         (hit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
+    this->_padding_ = (hit->m_hitBodyInfo).m_filterData.m_userData;
+    *(Enum *)&this->_padding_ = hit->m_queryType;
+    *(uint *)((longlong)&this->_padding_ + 4) = (hit->m_rayCastResult).m_value;
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 1;
     if ((((this->_padding_ & 0x7f800000) == 0x7f800000) ||
         ((this->_padding_ & 0x7f80000000000000) == 0x7f80000000000000)) ||
@@ -1196,51 +1197,51 @@ HavokPhysicsClosestHitCollector::addHit
     if ((((this->_padding_ & 0x7f800000) == 0x7f800000) ||
         ((this->_padding_ & 0x7f80000000000000) == 0x7f80000000000000)) ||
        ((this->_padding_ & 0x7f800000) == 0x7f800000)) {
-      iVar23 = 0x21c;
+      iVar22 = 0x21c;
       goto LAB_141b97ba2;
     }
   }
   else {
-    uVar5 = (param_1->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
-    uVar17 = (param_1->m_position).m_quad.m128_u64[0];
-    uVar18 = (param_1->m_position).m_quad.m128_u64[1];
-    uVar19 = (param_1->m_normal).m_quad.m128_u64[0];
-    uVar20 = (param_1->m_normal).m_quad.m128_u64[1];
-    uVar6 = (param_1->m_queryBodyInfo).m_shapeKey.m_value;
-    EVar7 = (param_1->m_queryBodyInfo).m_levelOfDetail;
-    hVar2 = (param_1->m_queryBodyInfo).m_filterData.m_materialId;
-    uVar8 = (param_1->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
-    uVar15 = (param_1->m_queryBodyInfo).m_filterData.m_userData;
-    uVar9 = (param_1->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
-    uVar10 = (param_1->m_hitBodyInfo).m_shapeKey.m_value;
-    EVar11 = (param_1->m_hitBodyInfo).m_levelOfDetail;
-    hVar3 = (param_1->m_hitBodyInfo).m_filterData.m_materialId;
-    uVar12 = (param_1->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
-    uVar16 = (param_1->m_hitBodyInfo).m_filterData.m_userData;
-    fVar1 = param_1->m_fraction;
-    uVar13 = (param_1->m_rayCastResult).m_value;
-    puVar24 = *(undefined8 **)&pHVar14->m_modifiers;
-    if (puVar24 != puVar24 + iVar23) {
+    uVar5 = (hit->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
+    uVar16 = (hit->m_position).m_quad.m128_u64[0];
+    uVar17 = (hit->m_position).m_quad.m128_u64[1];
+    uVar18 = (hit->m_normal).m_quad.m128_u64[0];
+    uVar19 = (hit->m_normal).m_quad.m128_u64[1];
+    uVar6 = (hit->m_queryBodyInfo).m_shapeKey.m_value;
+    EVar7 = (hit->m_queryBodyInfo).m_levelOfDetail;
+    hVar2 = (hit->m_queryBodyInfo).m_filterData.m_materialId;
+    uVar8 = (hit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
+    uVar15 = (hit->m_queryBodyInfo).m_filterData.m_userData;
+    uVar9 = (hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
+    uVar10 = (hit->m_hitBodyInfo).m_shapeKey.m_value;
+    EVar11 = (hit->m_hitBodyInfo).m_levelOfDetail;
+    hVar3 = (hit->m_hitBodyInfo).m_filterData.m_materialId;
+    uVar12 = (hit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
+    userData = (hit->m_hitBodyInfo).m_filterData.m_userData;
+    fVar1 = hit->m_fraction;
+    uVar13 = (hit->m_rayCastResult).m_value;
+    puVar23 = *(undefined8 **)&pHVar14->m_modifiers;
+    if (puVar23 != puVar23 + iVar22) {
       do {
-        (**(code **)(*(longlong *)*puVar24 + 0x18))((longlong *)*puVar24,pHVar14);
-        puVar24 = puVar24 + 1;
-      } while (puVar24 !=
+        (**(code **)(*(longlong *)*puVar23 + 0x18))((longlong *)*puVar23,pHVar14);
+        puVar23 = puVar23 + 1;
+      } while (puVar23 !=
                (undefined8 *)
                (*(longlong *)&pHVar14->m_modifiers +
                (longlong)*(int *)&(pHVar14->m_modifiers).field_0x8 * 8));
     }
-    if (auVar27._0_4_ <= fVar1) goto LAB_141b97bef;
-    bVar21 = Physics_GetDecalTypeFromUserData(this->_padding_);
-    bVar22 = Physics_GetDecalTypeFromUserData(uVar16);
-    if ((bVar21 == bVar22) || (1e-06 <= ABS(fVar1 - *(float *)&this->_padding_))) {
-      bVar21 = false;
+    if (auVar26._0_4_ <= fVar1) goto LAB_141b97bef;
+    bVar20 = Physics_GetDecalTypeFromUserData(this->_padding_);
+    bVar21 = Physics_GetDecalTypeFromUserData(userData);
+    if ((bVar20 == bVar21) || (1e-06 <= ABS(fVar1 - *(float *)&this->_padding_))) {
+      bVar20 = false;
     }
     else {
-      bVar21 = true;
+      bVar20 = true;
     }
     if (*(int *)((longlong)&this->_padding_ + 4) != 0) {
-      if (bVar21) {
-        if (!bVar22) goto LAB_141b97bef;
+      if (bVar20) {
+        if (!bVar21) goto LAB_141b97bef;
       }
       else if (*(float *)&this->_padding_ <= fVar1) goto LAB_141b97bef;
     }
@@ -1248,10 +1249,10 @@ HavokPhysicsClosestHitCollector::addHit
        ((uVar13 & 5) != 0)) {
       return;
     }
+    this->_padding_ = uVar16;
     this->_padding_ = uVar17;
     this->_padding_ = uVar18;
     this->_padding_ = uVar19;
-    this->_padding_ = uVar20;
     *(float *)&this->_padding_ = fVar1;
     *(uint *)&this->_padding_ = uVar5;
     *(uint *)((longlong)&this->_padding_ + 4) = uVar6;
@@ -1264,7 +1265,7 @@ HavokPhysicsClosestHitCollector::addHit
     *(Enum *)&this->_padding_ = EVar11;
     *(hknpMaterialId *)&this->_padding_ = hVar3;
     *(uint *)((longlong)&this->_padding_ + 4) = uVar12;
-    this->_padding_ = uVar16;
+    this->_padding_ = userData;
     *(uint *)((longlong)&this->_padding_ + 4) = uVar13;
     *(Enum *)&this->_padding_ = EVar4;
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 1;
@@ -1280,30 +1281,30 @@ HavokPhysicsClosestHitCollector::addHit
     if ((((this->_padding_ & 0x7f800000) == 0x7f800000) ||
         ((this->_padding_ & 0x7f80000000000000) == 0x7f80000000000000)) ||
        ((this->_padding_ & 0x7f800000) == 0x7f800000)) {
-      iVar23 = 0x203;
+      iVar22 = 0x203;
 LAB_141b97ba2:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
-                         ,iVar23,ASSERT_TYPE_ASSERT,
+                         ,iVar22,ASSERT_TYPE_ASSERT,
                          "(!IS_NAN( m_hit.m_normal( 0 ) ) && !IS_NAN( m_hit.m_normal( 1 ) ) && !IS_NAN( m_hit.m_normal( 2 ) ))"
                          ,"%s");
     }
   }
-  auVar25 = vminss_avx(ZEXT416((uint)(*(float *)&this->_padding_ + 1e-06)),auVar27._0_16_);
-  uVar26 = auVar25._0_4_;
-  *(undefined4 *)&this->_padding_ = uVar26;
-  *(undefined4 *)((longlong)&this->_padding_ + 4) = uVar26;
-  *(undefined4 *)&this->_padding_ = uVar26;
-  *(undefined4 *)((longlong)&this->_padding_ + 4) = uVar26;
+  auVar24 = vminss_avx(ZEXT416((uint)(*(float *)&this->_padding_ + 1e-06)),auVar26._0_16_);
+  uVar25 = auVar24._0_4_;
+  *(undefined4 *)&this->_padding_ = uVar25;
+  *(undefined4 *)((longlong)&this->_padding_ + 4) = uVar25;
+  *(undefined4 *)&this->_padding_ = uVar25;
+  *(undefined4 *)((longlong)&this->_padding_ + 4) = uVar25;
 LAB_141b97bef:
-  bVar21 = Physics_IsDetailWorld(this->m_worldId);
-  if (bVar21) {
-    auVar25._4_8_ = SUB128(ZEXT812(0),4);
-    auVar25._0_4_ = auVar27._0_4_;
-    auVar25._12_4_ = 0;
-    auVar25 = vshufps_avx(auVar25,auVar25,0);
-    this->_padding_ = auVar25._0_8_;
-    this->_padding_ = auVar25._8_8_;
+  bVar20 = Physics_IsDetailWorld(this->m_worldId);
+  if (bVar20) {
+    auVar24._4_8_ = SUB128(ZEXT812(0),4);
+    auVar24._0_4_ = auVar26._0_4_;
+    auVar24._12_4_ = 0;
+    auVar24 = vshufps_avx(auVar24,auVar24,0);
+    this->_padding_ = auVar24._0_8_;
+    this->_padding_ = auVar24._8_8_;
   }
   return;
 }
@@ -1318,10 +1319,11 @@ LAB_141b97bef:
 
 void __thiscall
 HavokPhysicsClosestHitCollector::processClosestPointsCvxCvx
-          (HavokPhysicsClosestHitCollector *this,hknpCollisionQueryDispatcher *param_1,
-          hknpClosestPointsQuery *param_2,hknpConvexVertexShape *param_3,
-          hknpQueryFilterData *param_4,hknpShapeQueryInfo *param_5,hknpConvexVertexShape *param_6,
-          hknpQueryFilterData *param_7,hknpShapeQueryInfo *param_8,hkTransformf *param_9)
+          (HavokPhysicsClosestHitCollector *this,hknpCollisionQueryDispatcher *dispatcher,
+          hknpClosestPointsQuery *initialQuery,hknpConvexVertexShape *query,
+          hknpQueryFilterData *queryFilterData,hknpShapeQueryInfo *queryInfo,
+          hknpConvexVertexShape *target,hknpQueryFilterData *targetFilterData,
+          hknpShapeQueryInfo *targetInfo,hkTransformf *queryToTarget)
 
 {
   longlong lVar1;
@@ -1332,13 +1334,13 @@ HavokPhysicsClosestHitCollector::processClosestPointsCvxCvx
   ulonglong uStack_48;
   
   uStack_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if ((((param_2->_padding_ == 0) || (*(char *)(param_2->_padding_ + 0x18) != '\x06')) ||
-      (lVar1 = param_2->_padding_, lVar1 == 0)) ||
+  if ((((initialQuery->_padding_ == 0) || (*(char *)(initialQuery->_padding_ + 0x18) != '\x06')) ||
+      (lVar1 = initialQuery->_padding_, lVar1 == 0)) ||
      ((*(longlong *)(lVar1 + 0x18) == 0 ||
-      (bVar2 = Physics_GetBrushBasisFromUserData(param_7->m_userData), bVar2)))) {
+      (bVar2 = Physics_GetBrushBasisFromUserData(targetFilterData->m_userData), bVar2)))) {
     hStack_78.m_shape = (hknpConvexShape *)0x0;
-    if ((param_3->m_shape->_padding_ & 1) != 0) {
-      hStack_78.m_shape = param_3->m_shape;
+    if ((query->m_shape->_padding_ & 1) != 0) {
+      hStack_78.m_shape = query->m_shape;
     }
   }
   else {
@@ -1368,8 +1370,8 @@ HavokPhysicsClosestHitCollector::processClosestPointsCvxCvx
   hStack_b8._padding_._4_1_ = 0xfb;
   hknpCollisionQueryDispatcher::
   _getClosestPointsCvxCvxPreScaledImpl<hknpCollisionQueryCollector,hknpClosestPointsQuery,hknpCollisionResult>
-            (param_1,&hStack_b8,&hStack_78,param_4,param_5,param_6,param_7,param_8,param_9,
-             (hknpCollisionQueryCollector *)this);
+            (dispatcher,&hStack_b8,&hStack_78,queryFilterData,queryInfo,target,targetFilterData,
+             targetInfo,queryToTarget,(hknpCollisionQueryCollector *)this);
   return;
 }
 
@@ -1382,8 +1384,8 @@ HavokPhysicsClosestHitCollector::processClosestPointsCvxCvx
 
 HavokPhysicsAllHitsCollector * __thiscall
 HavokPhysicsAllHitsCollector::HavokPhysicsAllHitsCollector
-          (HavokPhysicsAllHitsCollector *this,HavokPhysicsHitCollector *param_1,
-          Physics_WorldId param_2)
+          (HavokPhysicsAllHitsCollector *this,HavokPhysicsHitCollector *collector,
+          Physics_WorldId worldId)
 
 {
   this->_padding_ = (longlong)hknpCollisionQueryCollector::vftable;
@@ -1401,13 +1403,13 @@ HavokPhysicsAllHitsCollector::HavokPhysicsAllHitsCollector
   *(undefined4 *)&this->_padding_ = 0;
   *(byte *)&this->_padding_ = (byte)this->_padding_ | 0x40;
   this->_padding_ = (longlong)&_vftable_;
-  if (param_1 == (HavokPhysicsHitCollector *)0x0) {
+  if (collector == (HavokPhysicsHitCollector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x237,ASSERT_TYPE_ASSERT,"(collector)","%s");
   }
-  this->m_collector = param_1;
-  this->m_worldId = param_2;
+  this->m_collector = collector;
+  this->m_worldId = worldId;
   *(undefined1 *)&this->_padding_ = 2;
   return this;
 }
@@ -1421,8 +1423,7 @@ HavokPhysicsAllHitsCollector::HavokPhysicsAllHitsCollector
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-HavokPhysicsAllHitsCollector::addHit
-          (HavokPhysicsAllHitsCollector *this,hknpCollisionResult *param_1)
+HavokPhysicsAllHitsCollector::addHit(HavokPhysicsAllHitsCollector *this,hknpCollisionResult *hit)
 
 {
   Enum EVar1;
@@ -1456,18 +1457,18 @@ HavokPhysicsAllHitsCollector::addHit
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x241,ASSERT_TYPE_ASSERT,"(m_collector)","%s");
   }
-  if (((((param_1->m_position).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
-      (((param_1->m_position).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
-     (((param_1->m_position).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((hit->m_position).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
+      (((hit->m_position).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
+     (((hit->m_position).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x242,ASSERT_TYPE_ASSERT,
                        "(!IS_NAN( hit.m_position( 0 ) ) && !IS_NAN( hit.m_position( 1 ) ) && !IS_NAN( hit.m_position( 2 ) ))"
                        ,"%s");
   }
-  if (((((param_1->m_normal).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
-      (((param_1->m_normal).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
-     (((param_1->m_normal).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((hit->m_normal).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
+      (((hit->m_normal).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
+     (((hit->m_normal).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                        ,0x243,ASSERT_TYPE_ASSERT,
@@ -1475,25 +1476,25 @@ HavokPhysicsAllHitsCollector::addHit
                        ,"%s");
   }
   pHVar3 = this->m_collector;
-  EVar1 = param_1->m_queryType;
+  EVar1 = hit->m_queryType;
   iVar2 = *(int *)&(pHVar3->m_modifiers).field_0x8;
   if (iVar2 < 1) {
     if (((EVar1 == RAY_CAST) && (pHVar3->m_enableInsideHits == false)) &&
-       (((param_1->m_rayCastResult).m_value & 4) != 0)) {
+       (((hit->m_rayCastResult).m_value & 4) != 0)) {
       return;
     }
-    if (((((param_1->m_position).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
-        (((param_1->m_position).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
-       (((param_1->m_position).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
+    if (((((hit->m_position).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
+        (((hit->m_position).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
+       (((hit->m_position).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                          ,0x260,ASSERT_TYPE_ASSERT,
                          "(!IS_NAN( hit.m_position( 0 ) ) && !IS_NAN( hit.m_position( 1 ) ) && !IS_NAN( hit.m_position( 2 ) ))"
                          ,"%s");
     }
-    if (((((param_1->m_normal).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
-        (((param_1->m_normal).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
-       (((param_1->m_normal).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
+    if (((((hit->m_normal).m_quad.m128_u32[0] & 0x7f800000) == 0x7f800000) ||
+        (((hit->m_normal).m_quad.m128_u32[1] & 0x7f800000) == 0x7f800000)) ||
+       (((hit->m_normal).m_quad.m128_u32[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicshitcollectors.cpp"
                          ,0x261,ASSERT_TYPE_ASSERT,
@@ -1502,24 +1503,24 @@ HavokPhysicsAllHitsCollector::addHit
     }
   }
   else {
-    local_90 = (param_1->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
-    local_b8.m128_u64[0] = (param_1->m_position).m_quad.m128_u64[0];
-    local_b8.m128_u64[1] = (param_1->m_position).m_quad.m128_u64[1];
-    uStack_a8 = (param_1->m_normal).m_quad.m128_u64[0];
-    uStack_a0 = (param_1->m_normal).m_quad.m128_u64[1];
-    local_8c = (param_1->m_queryBodyInfo).m_shapeKey.m_value;
-    local_88 = (param_1->m_queryBodyInfo).m_levelOfDetail;
-    local_80 = (param_1->m_queryBodyInfo).m_filterData.m_materialId;
-    local_7c = (param_1->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
-    local_78 = (param_1->m_queryBodyInfo).m_filterData.m_userData;
-    local_70 = (param_1->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
-    local_6c = (param_1->m_hitBodyInfo).m_shapeKey.m_value;
-    local_68 = (param_1->m_hitBodyInfo).m_levelOfDetail;
-    local_60 = (param_1->m_hitBodyInfo).m_filterData.m_materialId;
-    local_5c = (param_1->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
-    local_58 = (param_1->m_hitBodyInfo).m_filterData.m_userData;
-    local_98 = param_1->m_fraction;
-    local_4c = (param_1->m_rayCastResult).m_value;
+    local_90 = (hit->m_queryBodyInfo).m_bodyId.m_serialAndIndex;
+    local_b8.m128_u64[0] = (hit->m_position).m_quad.m128_u64[0];
+    local_b8.m128_u64[1] = (hit->m_position).m_quad.m128_u64[1];
+    uStack_a8 = (hit->m_normal).m_quad.m128_u64[0];
+    uStack_a0 = (hit->m_normal).m_quad.m128_u64[1];
+    local_8c = (hit->m_queryBodyInfo).m_shapeKey.m_value;
+    local_88 = (hit->m_queryBodyInfo).m_levelOfDetail;
+    local_80 = (hit->m_queryBodyInfo).m_filterData.m_materialId;
+    local_7c = (hit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
+    local_78 = (hit->m_queryBodyInfo).m_filterData.m_userData;
+    local_70 = (hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex;
+    local_6c = (hit->m_hitBodyInfo).m_shapeKey.m_value;
+    local_68 = (hit->m_hitBodyInfo).m_levelOfDetail;
+    local_60 = (hit->m_hitBodyInfo).m_filterData.m_materialId;
+    local_5c = (hit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
+    local_58 = (hit->m_hitBodyInfo).m_filterData.m_userData;
+    local_98 = hit->m_fraction;
+    local_4c = (hit->m_rayCastResult).m_value;
     puVar4 = *(undefined8 **)&pHVar3->m_modifiers;
     local_50 = EVar1;
     if (puVar4 != puVar4 + iVar2) {
@@ -1555,9 +1556,9 @@ HavokPhysicsAllHitsCollector::addHit
                          "(!IS_NAN( modifiedHit.m_normal( 0 ) ) && !IS_NAN( modifiedHit.m_normal( 1 ) ) && !IS_NAN( modifiedHit.m_normal( 2 ) ))"
                          ,"%s");
     }
-    param_1 = (hknpCollisionResult *)&local_b8;
+    hit = (hknpCollisionResult *)&local_b8;
   }
-  hknpAllHitsCollector::addHit((hknpAllHitsCollector *)this,param_1);
+  hknpAllHitsCollector::addHit((hknpAllHitsCollector *)this,hit);
   return;
 }
 
@@ -1571,10 +1572,11 @@ HavokPhysicsAllHitsCollector::addHit
 
 void __thiscall
 HavokPhysicsAllHitsCollector::processClosestPointsCvxCvx
-          (HavokPhysicsAllHitsCollector *this,hknpCollisionQueryDispatcher *param_1,
-          hknpClosestPointsQuery *param_2,hknpConvexVertexShape *param_3,
-          hknpQueryFilterData *param_4,hknpShapeQueryInfo *param_5,hknpConvexVertexShape *param_6,
-          hknpQueryFilterData *param_7,hknpShapeQueryInfo *param_8,hkTransformf *param_9)
+          (HavokPhysicsAllHitsCollector *this,hknpCollisionQueryDispatcher *dispatcher,
+          hknpClosestPointsQuery *initialQuery,hknpConvexVertexShape *query,
+          hknpQueryFilterData *queryFilterData,hknpShapeQueryInfo *queryInfo,
+          hknpConvexVertexShape *target,hknpQueryFilterData *targetFilterData,
+          hknpShapeQueryInfo *targetInfo,hkTransformf *queryToTarget)
 
 {
   longlong lVar1;
@@ -1585,13 +1587,13 @@ HavokPhysicsAllHitsCollector::processClosestPointsCvxCvx
   ulonglong uStack_48;
   
   uStack_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if ((((param_2->_padding_ == 0) || (*(char *)(param_2->_padding_ + 0x18) != '\x06')) ||
-      (lVar1 = param_2->_padding_, lVar1 == 0)) ||
+  if ((((initialQuery->_padding_ == 0) || (*(char *)(initialQuery->_padding_ + 0x18) != '\x06')) ||
+      (lVar1 = initialQuery->_padding_, lVar1 == 0)) ||
      ((*(longlong *)(lVar1 + 0x18) == 0 ||
-      (bVar2 = Physics_GetBrushBasisFromUserData(param_7->m_userData), bVar2)))) {
+      (bVar2 = Physics_GetBrushBasisFromUserData(targetFilterData->m_userData), bVar2)))) {
     hStack_78.m_shape = (hknpConvexShape *)0x0;
-    if ((param_3->m_shape->_padding_ & 1) != 0) {
-      hStack_78.m_shape = param_3->m_shape;
+    if ((query->m_shape->_padding_ & 1) != 0) {
+      hStack_78.m_shape = query->m_shape;
     }
   }
   else {
@@ -1621,8 +1623,8 @@ HavokPhysicsAllHitsCollector::processClosestPointsCvxCvx
   hStack_b8._padding_._4_1_ = 0xfb;
   hknpCollisionQueryDispatcher::
   _getClosestPointsCvxCvxPreScaledImpl<hknpCollisionQueryCollector,hknpClosestPointsQuery,hknpCollisionResult>
-            (param_1,&hStack_b8,&hStack_78,param_4,param_5,param_6,param_7,param_8,param_9,
-             (hknpCollisionQueryCollector *)this);
+            (dispatcher,&hStack_b8,&hStack_78,queryFilterData,queryInfo,target,targetFilterData,
+             targetInfo,queryToTarget,(hknpCollisionQueryCollector *)this);
   return;
 }
 
@@ -1633,7 +1635,7 @@ HavokPhysicsAllHitsCollector::processClosestPointsCvxCvx
 HavokPhysicsFlippedGetClosestPointsQueryCollector * __thiscall
 HavokPhysicsFlippedGetClosestPointsQueryCollector::HavokPhysicsFlippedGetClosestPointsQueryCollector
           (HavokPhysicsFlippedGetClosestPointsQueryCollector *this,
-          hknpCollisionQueryCollector *param_1)
+          hknpCollisionQueryCollector *childCollector)
 
 {
   undefined1 auVar1 [16];
@@ -1646,18 +1648,18 @@ HavokPhysicsFlippedGetClosestPointsQueryCollector::HavokPhysicsFlippedGetClosest
   *(__m128 *)&this->field_0x10 = g_vectorfConstants[0x25];
   this->field_0x20 = 0;
   *(undefined ***)this = &_vftable_;
-  this->m_childCollector = param_1;
-  this->field_0x8 = (param_1->m_hints).m_storage;
+  this->m_childCollector = childCollector;
+  this->field_0x8 = (childCollector->m_hints).m_storage;
   auVar1 = vminps_avx((undefined1  [16])_Var2,
-                      (undefined1  [16])(param_1->m_earlyOutThreshold).m_real);
+                      (undefined1  [16])(childCollector->m_earlyOutThreshold).m_real);
   *(undefined1 (*) [16])&this->field_0x10 = auVar1;
-  if ((this->field_0x20 == '\0') && ((param_1->m_earlyOut).m_bool == '\0')) {
+  if ((this->field_0x20 == '\0') && ((childCollector->m_earlyOut).m_bool == '\0')) {
     this->field_0x20 = 0;
-    *(int *)&this->field_0xc = param_1->m_numHits;
+    *(int *)&this->field_0xc = childCollector->m_numHits;
     return this;
   }
   this->field_0x20 = 1;
-  *(int *)&this->field_0xc = param_1->m_numHits;
+  *(int *)&this->field_0xc = childCollector->m_numHits;
   return this;
 }
 
@@ -1696,7 +1698,7 @@ HavokPhysicsFlippedGetClosestPointsQueryCollector::reset
 
 void __thiscall
 HavokPhysicsFlippedGetClosestPointsQueryCollector::addHit
-          (HavokPhysicsFlippedGetClosestPointsQueryCollector *this,hknpCollisionResult *param_1)
+          (HavokPhysicsFlippedGetClosestPointsQueryCollector *this,hknpCollisionResult *flippedHit)
 
 {
   float fVar1;
@@ -1732,44 +1734,50 @@ HavokPhysicsFlippedGetClosestPointsQueryCollector::addHit
   undefined6 uVar8;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_68 = *(undefined8 *)&param_1->m_fraction;
-  uVar4 = *(undefined2 *)&(param_1->m_queryBodyInfo).m_filterData.field_0x2;
-  uVar6 = (param_1->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
+  local_68 = *(undefined8 *)&flippedHit->m_fraction;
+  uVar4 = *(undefined2 *)&(flippedHit->m_queryBodyInfo).m_filterData.field_0x2;
+  uVar6 = (flippedHit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo;
   uVar5 = CONCAT42(uVar6,uVar4);
-  uStack_20._0_4_ = param_1->m_queryType;
-  uStack_20._4_4_ = param_1->m_rayCastResult;
-  uVar7 = *(undefined2 *)&(param_1->m_hitBodyInfo).m_filterData.field_0x2;
-  uVar9 = (param_1->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
+  uStack_20._0_4_ = flippedHit->m_queryType;
+  uStack_20._4_4_ = flippedHit->m_rayCastResult;
+  uVar7 = *(undefined2 *)&(flippedHit->m_hitBodyInfo).m_filterData.field_0x2;
+  uVar9 = (flippedHit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo;
   uVar8 = CONCAT42(uVar9,uVar7);
   auVar3 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-  uStack_60._0_4_ = (param_1->m_hitBodyInfo).m_bodyId;
-  uStack_60._4_4_ = (param_1->m_hitBodyInfo).m_shapeKey;
-  _EStack_58 = CONCAT44((int)((ulonglong)*(undefined8 *)&(param_1->m_queryBodyInfo).m_levelOfDetail
-                             >> 0x20),(param_1->m_hitBodyInfo).m_levelOfDetail);
-  _hStack_50 = CONCAT62(uVar5,(param_1->m_hitBodyInfo).m_filterData.m_materialId);
-  _hStack_50 = CONCAT44((param_1->m_hitBodyInfo).m_filterData.m_collisionFilterInfo,_hStack_50);
-  local_48 = (param_1->m_hitBodyInfo).m_filterData.m_userData;
+  uStack_60._0_4_ = (flippedHit->m_hitBodyInfo).m_bodyId;
+  uStack_60._4_4_ = (flippedHit->m_hitBodyInfo).m_shapeKey;
+  _EStack_58 = CONCAT44((int)((ulonglong)
+                              *(undefined8 *)&(flippedHit->m_queryBodyInfo).m_levelOfDetail >> 0x20)
+                        ,(flippedHit->m_hitBodyInfo).m_levelOfDetail);
+  _hStack_50 = CONCAT62(uVar5,(flippedHit->m_hitBodyInfo).m_filterData.m_materialId);
+  _hStack_50 = CONCAT44((flippedHit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo,_hStack_50);
+  local_48 = (flippedHit->m_hitBodyInfo).m_filterData.m_userData;
   auVar3 = vpshufd_avx(auVar3,0x40);
-  fVar1 = param_1->m_fraction;
-  _uStack_78 = CONCAT44(auVar3._4_4_ ^ (param_1->m_normal).m_quad.m128_u32[1],
-                        auVar3._0_4_ ^ (param_1->m_normal).m_quad.m128_u32[0]);
-  _uStack_70 = CONCAT44(auVar3._12_4_ ^ (param_1->m_normal).m_quad.m128_u32[3],
-                        auVar3._8_4_ ^ (param_1->m_normal).m_quad.m128_u32[2]);
+  fVar1 = flippedHit->m_fraction;
+  _uStack_78 = CONCAT44(auVar3._4_4_ ^ (flippedHit->m_normal).m_quad.m128_u32[1],
+                        auVar3._0_4_ ^ (flippedHit->m_normal).m_quad.m128_u32[0]);
+  _uStack_70 = CONCAT44(auVar3._12_4_ ^ (flippedHit->m_normal).m_quad.m128_u32[3],
+                        auVar3._8_4_ ^ (flippedHit->m_normal).m_quad.m128_u32[2]);
   local_88._0_4_ =
-       fVar1 * (param_1->m_normal).m_quad.m128_f32[0] + (param_1->m_position).m_quad.m128_f32[0];
+       fVar1 * (flippedHit->m_normal).m_quad.m128_f32[0] +
+       (flippedHit->m_position).m_quad.m128_f32[0];
   local_88._4_4_ =
-       fVar1 * (param_1->m_normal).m_quad.m128_f32[1] + (param_1->m_position).m_quad.m128_f32[1];
+       fVar1 * (flippedHit->m_normal).m_quad.m128_f32[1] +
+       (flippedHit->m_position).m_quad.m128_f32[1];
   local_88._8_4_ =
-       fVar1 * (param_1->m_normal).m_quad.m128_f32[2] + (param_1->m_position).m_quad.m128_f32[2];
+       fVar1 * (flippedHit->m_normal).m_quad.m128_f32[2] +
+       (flippedHit->m_position).m_quad.m128_f32[2];
   local_88._12_4_ =
-       fVar1 * (param_1->m_normal).m_quad.m128_f32[3] + (param_1->m_position).m_quad.m128_f32[3];
-  uStack_40._0_4_ = (param_1->m_queryBodyInfo).m_bodyId;
-  uStack_40._4_4_ = (param_1->m_queryBodyInfo).m_shapeKey;
-  _EStack_38 = CONCAT44((int)((ulonglong)*(undefined8 *)&(param_1->m_hitBodyInfo).m_levelOfDetail >>
-                             0x20),(param_1->m_queryBodyInfo).m_levelOfDetail);
-  _hStack_30 = CONCAT62(uVar8,(param_1->m_queryBodyInfo).m_filterData.m_materialId);
-  _hStack_30 = CONCAT44((param_1->m_queryBodyInfo).m_filterData.m_collisionFilterInfo,_hStack_30);
-  local_28 = (param_1->m_queryBodyInfo).m_filterData.m_userData;
+       fVar1 * (flippedHit->m_normal).m_quad.m128_f32[3] +
+       (flippedHit->m_position).m_quad.m128_f32[3];
+  uStack_40._0_4_ = (flippedHit->m_queryBodyInfo).m_bodyId;
+  uStack_40._4_4_ = (flippedHit->m_queryBodyInfo).m_shapeKey;
+  _EStack_38 = CONCAT44((int)((ulonglong)*(undefined8 *)&(flippedHit->m_hitBodyInfo).m_levelOfDetail
+                             >> 0x20),(flippedHit->m_queryBodyInfo).m_levelOfDetail);
+  _hStack_30 = CONCAT62(uVar8,(flippedHit->m_queryBodyInfo).m_filterData.m_materialId);
+  _hStack_30 = CONCAT44((flippedHit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo,_hStack_30)
+  ;
+  local_28 = (flippedHit->m_queryBodyInfo).m_filterData.m_userData;
   (**(code **)(*(longlong *)this->m_childCollector + 0x20))(this->m_childCollector,local_88);
   phVar2 = this->m_childCollector;
   auVar3 = vminps_avx(*(undefined1 (*) [16])&this->field_0x10,
@@ -1794,10 +1802,11 @@ HavokPhysicsFlippedGetClosestPointsQueryCollector::addHit
 void __thiscall
 HavokPhysicsFlippedGetClosestPointsQueryCollector::processClosestPointsCvxCvx
           (HavokPhysicsFlippedGetClosestPointsQueryCollector *this,
-          hknpCollisionQueryDispatcher *param_1,hknpClosestPointsQuery *param_2,
-          hknpConvexVertexShape *param_3,hknpQueryFilterData *param_4,hknpShapeQueryInfo *param_5,
-          hknpConvexVertexShape *param_6,hknpQueryFilterData *param_7,hknpShapeQueryInfo *param_8,
-          hkTransformf *param_9)
+          hknpCollisionQueryDispatcher *m_dispatcher,hknpClosestPointsQuery *initialQuery,
+          hknpConvexVertexShape *query,hknpQueryFilterData *queryFilterData,
+          hknpShapeQueryInfo *queryInfo,hknpConvexVertexShape *target,
+          hknpQueryFilterData *targetFilterData,hknpShapeQueryInfo *targetInfo,
+          hkTransformf *queryToTarget)
 
 {
   hknpClosestPointsQuery local_48;
@@ -1814,8 +1823,8 @@ HavokPhysicsFlippedGetClosestPointsQueryCollector::processClosestPointsCvxCvx
   local_48.m_maxDistance = 0.0;
   hknpCollisionQueryDispatcher::
   _getClosestPointsCvxCvxPreScaledImpl<hknpCollisionQueryCollector,hknpClosestPointsQuery,hknpCollisionResult>
-            (param_1,&local_48,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-             (hknpCollisionQueryCollector *)this);
+            (m_dispatcher,&local_48,query,queryFilterData,queryInfo,target,targetFilterData,
+             targetInfo,queryToTarget,(hknpCollisionQueryCollector *)this);
   return;
 }
 

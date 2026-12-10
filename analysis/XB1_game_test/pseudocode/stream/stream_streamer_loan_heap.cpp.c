@@ -61,7 +61,7 @@ void __thiscall Stream_StreamerLoanHeap::EndUse(Stream_StreamerLoanHeap *this)
 // 1417B6730  OneTimeInit  (stream/stream_streamer_loan_heap.cpp:33)
 
 void __thiscall
-Stream_StreamerLoanHeap::OneTimeInit(Stream_StreamerLoanHeap *this,ulong64 param_1,char *param_2)
+Stream_StreamerLoanHeap::OneTimeInit(Stream_StreamerLoanHeap *this,ulong64 size,char *heapName)
 
 {
   Stream_StreamerLoanHeap *pSVar1;
@@ -82,8 +82,8 @@ Stream_StreamerLoanHeap::OneTimeInit(Stream_StreamerLoanHeap *this,ulong64 param
                        "m_baseAddress == nullptr\n\t0x%p, 0x%p");
   }
   BeginUse(this);
-  this->m_vaSpaceSize = param_1;
-  puVar2 = (uchar *)Mem_Paged_ReserveVirtualAddressRange(MEM_POOL_MAIN,param_1,param_2);
+  this->m_vaSpaceSize = size;
+  puVar2 = (uchar *)Mem_Paged_ReserveVirtualAddressRange(MEM_POOL_MAIN,size,heapName);
   this->m_baseAddress = puVar2;
   this->m_lastMappedAddress = puVar2;
   this->m_freeList = this->m_freeBlocksTable;
@@ -112,7 +112,7 @@ Stream_StreamerLoanHeap::OneTimeInit(Stream_StreamerLoanHeap *this,ulong64 param
 
 // 1417B6000  Clear  (stream/stream_streamer_loan_heap.cpp:56)
 
-void __thiscall Stream_StreamerLoanHeap::Clear(Stream_StreamerLoanHeap *this,bool param_1)
+void __thiscall Stream_StreamerLoanHeap::Clear(Stream_StreamerLoanHeap *this,bool releaseMemory)
 
 {
   BeginUse(this);
@@ -135,9 +135,9 @@ void __thiscall Stream_StreamerLoanHeap::Clear(Stream_StreamerLoanHeap *this,boo
                          ,0x3f,ASSERT_TYPE_SANITY,"( m_freeList->m_next ) == ( nullptr )",
                          "m_freeList->m_next == nullptr\n\t0x%p, 0x%p");
     }
-    if ((this->m_committedSize != 0) || (param_1)) {
+    if ((this->m_committedSize != 0) || (releaseMemory)) {
       EndUse(this);
-      Shrink(this,this->m_committedSize,param_1);
+      Shrink(this,this->m_committedSize,releaseMemory);
       BeginUse(this);
       if (this->m_committedSize != 0) {
                     /* WARNING: Subroutine does not return */
@@ -145,7 +145,7 @@ void __thiscall Stream_StreamerLoanHeap::Clear(Stream_StreamerLoanHeap *this,boo
                            ,0x47,ASSERT_TYPE_SANITY,"( m_committedSize ) == ( 0 )",
                            "%s == %s\n\t%llu, %llu");
       }
-      if ((param_1) && (this->m_lastMappedAddress != this->m_baseAddress)) {
+      if ((releaseMemory) && (this->m_lastMappedAddress != this->m_baseAddress)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                            ,0x48,ASSERT_TYPE_SANITY,
@@ -160,7 +160,7 @@ void __thiscall Stream_StreamerLoanHeap::Clear(Stream_StreamerLoanHeap *this,boo
 
 // 1417B6650  Grow  (stream/stream_streamer_loan_heap.cpp:81)
 
-void __thiscall Stream_StreamerLoanHeap::Grow(Stream_StreamerLoanHeap *this,ulong64 param_1)
+void __thiscall Stream_StreamerLoanHeap::Grow(Stream_StreamerLoanHeap *this,ulong64 sizeDiff)
 
 {
   ulong64 uVar1;
@@ -168,14 +168,14 @@ void __thiscall Stream_StreamerLoanHeap::Grow(Stream_StreamerLoanHeap *this,ulon
   
   BeginUse(this);
   uVar1 = this->m_committedSize;
-  if (this->m_vaSpaceSize < uVar1 + param_1) {
+  if (this->m_vaSpaceSize < uVar1 + sizeDiff) {
     Mem_Error_CannotAlloc_Dev
               (STREAMER,"Stream_StreamerLoanHeap::Grow",
                "c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp",0x57,
                "StreamerLoanHeap VA limit hit. %zu + %zu > %zu");
     uVar1 = this->m_committedSize;
   }
-  uVar1 = uVar1 + param_1;
+  uVar1 = uVar1 + sizeDiff;
   this->m_committedSize = uVar1;
   uVar2 = uVar1;
   if (uVar1 < this->m_peakCommittedSize) {
@@ -194,24 +194,24 @@ void __thiscall Stream_StreamerLoanHeap::Grow(Stream_StreamerLoanHeap *this,ulon
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-Stream_StreamerLoanHeap::Shrink(Stream_StreamerLoanHeap *this,ulong64 param_1,bool param_2)
+Stream_StreamerLoanHeap::Shrink(Stream_StreamerLoanHeap *this,ulong64 sizeDiff,bool releaseMemory)
 
 {
-  StreamerMemLoan *pSVar1;
+  StreamerMemLoan *subLoan;
   undefined1 auStackY_88 [32];
   StreamerMemLoan local_30;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (this->m_committedSize < param_1) {
+  if (this->m_committedSize < sizeDiff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                        ,100,ASSERT_TYPE_SANITY,"( m_committedSize ) >= ( sizeDiff )",
                        "%s >= %s\n\t%llu, %llu");
   }
   BeginUse(this);
-  if (param_1 != 0) {
-    this->m_committedSize = this->m_committedSize - param_1;
+  if (sizeDiff != 0) {
+    this->m_committedSize = this->m_committedSize - sizeDiff;
     StreamerMemLoan::TryResize(&this->m_loan,CPU,this->m_committedSize);
   }
   if (this->m_committedSize == 0) {
@@ -233,11 +233,11 @@ Stream_StreamerLoanHeap::Shrink(Stream_StreamerLoanHeap *this,ulong64 param_1,bo
                          ,0x72,ASSERT_TYPE_SANITY,"( m_vaSpaceSize ) == ( m_freeList->m_size )",
                          "%s == %s\n\t%llu, %llu");
     }
-    if (param_2) {
+    if (releaseMemory) {
       if (this->m_baseAddress < this->m_lastMappedAddress) {
-        pSVar1 = Mem_Paged_DecommitSubPageMemory
-                           (&local_30,this->m_baseAddress,this->m_lastMappedAddress);
-        StreamerMemLoan::GiveLoan(&this->m_loan,pSVar1);
+        subLoan = Mem_Paged_DecommitSubPageMemory
+                            (&local_30,this->m_baseAddress,this->m_lastMappedAddress);
+        StreamerMemLoan::GiveLoan(&this->m_loan,subLoan);
         StreamerMemLoan::~StreamerMemLoan(&local_30);
         this->m_lastMappedAddress = this->m_baseAddress;
       }
@@ -257,14 +257,14 @@ Stream_StreamerLoanHeap::Shrink(Stream_StreamerLoanHeap *this,ulong64 param_1,bo
 
 // 1417B5FA0  CheckIfReady  (stream/stream_streamer_loan_heap.cpp:132)
 
-bool __thiscall Stream_StreamerLoanHeap::CheckIfReady(Stream_StreamerLoanHeap *this,bool param_1)
+bool __thiscall Stream_StreamerLoanHeap::CheckIfReady(Stream_StreamerLoanHeap *this,bool forceReady)
 
 {
   StreamerMemLoan *this_00;
   bool bVar1;
   
   this_00 = &this->m_loan;
-  if (param_1) {
+  if (forceReady) {
     bVar1 = StreamerMemLoan::MakeReady(this_00,CPU,this->m_committedSize);
     return bVar1;
   }
@@ -292,7 +292,7 @@ bool __thiscall Stream_StreamerLoanHeap::Ready(Stream_StreamerLoanHeap *this)
 // 1417B5980  Allocate  (stream/stream_streamer_loan_heap.cpp:154)
 
 uchar * __thiscall
-Stream_StreamerLoanHeap::Allocate(Stream_StreamerLoanHeap *this,ulong64 param_1,ulong64 param_2)
+Stream_StreamerLoanHeap::Allocate(Stream_StreamerLoanHeap *this,ulong64 size,ulong64 align)
 
 {
   ulong64 *puVar1;
@@ -300,10 +300,10 @@ Stream_StreamerLoanHeap::Allocate(Stream_StreamerLoanHeap *this,ulong64 param_1,
   uint uVar3;
   uchar *puVar4;
   uchar *puVar5;
-  ulong64 uVar6;
-  FreeBlock *pFVar7;
-  FreeBlock *pFVar8;
-  ulonglong uVar9;
+  ulong64 size_00;
+  FreeBlock *block;
+  FreeBlock *pFVar6;
+  ulonglong uVar7;
   uint local_res8 [2];
   
   bVar2 = StreamerMemLoan::Ready(&this->m_loan);
@@ -312,12 +312,12 @@ Stream_StreamerLoanHeap::Allocate(Stream_StreamerLoanHeap *this,ulong64 param_1,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                        ,0x9b,ASSERT_TYPE_SANITY,"( m_loan.Ready() )","%s");
   }
-  if ((param_2 & param_2 - 1) != 0) {
+  if ((align & align - 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                        ,0x9c,ASSERT_TYPE_SANITY,"( IsPowerOf2( align ) )","%s");
   }
-  pFVar8 = (FreeBlock *)0x0;
+  pFVar6 = (FreeBlock *)0x0;
   if (this->m_freeList == (FreeBlock *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
@@ -325,19 +325,19 @@ Stream_StreamerLoanHeap::Allocate(Stream_StreamerLoanHeap *this,ulong64 param_1,
                        "m_freeList != nullptr\n\t0x%p, 0x%p");
   }
   BeginUse(this);
-  pFVar7 = this->m_freeList;
-  uVar9 = param_1 + 0xf & 0xfffffffffffffff0;
-  puVar5 = pFVar7->m_address;
-  if (param_2 < 0x10) {
-    param_2 = 0x10;
+  block = this->m_freeList;
+  uVar7 = size + 0xf & 0xfffffffffffffff0;
+  puVar5 = block->m_address;
+  if (align < 0x10) {
+    align = 0x10;
   }
-  puVar4 = AlignUp<unsigned_char_*>(puVar5,param_2);
-  uVar6 = (longlong)puVar4 - (longlong)puVar5;
-  if (pFVar7->m_size < uVar6 + uVar9) {
+  puVar4 = AlignUp<unsigned_char_*>(puVar5,align);
+  size_00 = (longlong)puVar4 - (longlong)puVar5;
+  if (block->m_size < size_00 + uVar7) {
     do {
-      pFVar8 = pFVar7;
-      pFVar7 = pFVar8->m_next;
-      if (pFVar7 == (FreeBlock *)0x0) {
+      pFVar6 = block;
+      block = pFVar6->m_next;
+      if (block == (FreeBlock *)0x0) {
         Mem_Error_CannotAlloc_Dev
                   (STREAMER,"Stream_StreamerLoanHeap::Allocate",
                    "c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp",
@@ -345,54 +345,54 @@ Stream_StreamerLoanHeap::Allocate(Stream_StreamerLoanHeap *this,ulong64 param_1,
                    "Exhausted freeblock list in Stream_StreamerLoanHeap::Allocate trying to allocate %zu bytes"
                   );
       }
-      puVar5 = pFVar7->m_address;
-      puVar4 = AlignUp<unsigned_char_*>(puVar5,param_2);
-      uVar6 = (longlong)puVar4 - (longlong)puVar5;
-    } while (pFVar7->m_size < uVar6 + uVar9);
+      puVar5 = block->m_address;
+      puVar4 = AlignUp<unsigned_char_*>(puVar5,align);
+      size_00 = (longlong)puVar4 - (longlong)puVar5;
+    } while (block->m_size < size_00 + uVar7);
   }
-  puVar5 = pFVar7->m_address;
+  puVar5 = block->m_address;
   if (puVar5 != (uchar *)0x0) {
-    puVar4 = puVar5 + uVar6;
-    if ((param_2 == 0) || ((param_2 & param_2 - 1) != 0)) {
+    puVar4 = puVar5 + size_00;
+    if ((align == 0) || ((align & align - 1) != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x29e,
                          ASSERT_TYPE_ASSERT,"(align > 0 && IsPowerOf2( align ))","%s");
     }
-    if (((ulonglong)puVar4 & param_2 - 1) != 0) {
+    if (((ulonglong)puVar4 & align - 1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                          ,0xb6,ASSERT_TYPE_SANITY,"( IsAligned( alignedAddr, align ) )","%s");
     }
-    pFVar7->m_address = pFVar7->m_address + uVar6 + uVar9;
-    puVar1 = &pFVar7->m_size;
-    *puVar1 = *puVar1 - (uVar6 + uVar9);
+    block->m_address = block->m_address + size_00 + uVar7;
+    puVar1 = &block->m_size;
+    *puVar1 = *puVar1 - (size_00 + uVar7);
     if (*puVar1 == 0) {
-      if (pFVar8 == (FreeBlock *)0x0) {
-        if (this->m_freeList != pFVar7) {
+      if (pFVar6 == (FreeBlock *)0x0) {
+        if (this->m_freeList != block) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                              ,0xc2,ASSERT_TYPE_SANITY,"( m_freeList ) == ( freeBlock )",
                              "m_freeList == freeBlock\n\t0x%p, 0x%p");
         }
-        this->m_freeList = pFVar7->m_next;
+        this->m_freeList = block->m_next;
       }
       else {
-        pFVar8->m_next = pFVar7->m_next;
+        pFVar6->m_next = block->m_next;
       }
-      PushUnusedFreeBlock(this,pFVar7);
+      PushUnusedFreeBlock(this,block);
     }
-    if (uVar6 != 0) {
+    if (size_00 != 0) {
       if (puVar5 == puVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                            ,0xcb,ASSERT_TYPE_SANITY,"( addr != alignedAddr )","%s");
       }
       EndUse(this);
-      Deallocate(this,puVar5,uVar6);
+      Deallocate(this,puVar5,size_00);
       BeginUse(this);
     }
-    if (this->m_lastMappedAddress < puVar4 + uVar9) {
-      puVar5 = (uchar *)((ulonglong)(puVar4 + uVar9 + 0xffff) & 0xffffffffffff0000);
+    if (this->m_lastMappedAddress < puVar4 + uVar7) {
+      puVar5 = (uchar *)((ulonglong)(puVar4 + uVar7 + 0xffff) & 0xffffffffffff0000);
       uVar3 = StreamerMemLoan::TotalPages(&this->m_loan);
       local_res8[0] = 0;
       bVar2 = Mem_Paged_CommitSubPageMemory
@@ -426,76 +426,76 @@ Stream_StreamerLoanHeap::Allocate(Stream_StreamerLoanHeap *this,ulong64 param_1,
 // 1417B62A0  Deallocate  (stream/stream_streamer_loan_heap.cpp:233)
 
 void __thiscall
-Stream_StreamerLoanHeap::Deallocate(Stream_StreamerLoanHeap *this,uchar *param_1,ulong64 param_2)
+Stream_StreamerLoanHeap::Deallocate(Stream_StreamerLoanHeap *this,uchar *addr,ulong64 size)
 
 {
   FreeBlock *pFVar1;
   FreeBlock *pFVar2;
+  FreeBlock *block;
   FreeBlock *pFVar3;
-  FreeBlock *pFVar4;
-  ulonglong uVar5;
+  ulonglong uVar4;
   
-  pFVar4 = (FreeBlock *)0x0;
-  if (param_1 == (uchar *)0x0) {
+  pFVar3 = (FreeBlock *)0x0;
+  if (addr == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                        ,0xea,ASSERT_TYPE_SANITY,"( addr ) != ( nullptr )",
                        "addr != nullptr\n\t0x%p, 0x%p");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                        ,0xeb,ASSERT_TYPE_SANITY,"( size ) > ( 0 )","%s > %s\n\t%llu, %llu");
   }
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)addr & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                        ,0xec,ASSERT_TYPE_SANITY,"( IsAligned( addr, MEM_SUB_PAGE_SIZE ) )","%s");
   }
   BeginUse(this);
   pFVar1 = this->m_freeList;
-  uVar5 = param_2 + 0xf & 0xfffffffffffffff0;
-  pFVar3 = pFVar1;
+  uVar4 = size + 0xf & 0xfffffffffffffff0;
+  block = pFVar1;
   if (pFVar1 != (FreeBlock *)0x0) {
     do {
-      pFVar2 = pFVar3;
+      pFVar2 = block;
+      block = pFVar2;
+      if (addr <= pFVar2->m_address) break;
+      block = pFVar2->m_next;
       pFVar3 = pFVar2;
-      if (param_1 <= pFVar2->m_address) break;
-      pFVar3 = pFVar2->m_next;
-      pFVar4 = pFVar2;
-    } while (pFVar3 != (FreeBlock *)0x0);
-    if (pFVar4 != (FreeBlock *)0x0) {
-      if (pFVar4->m_address + pFVar4->m_size == param_1) {
-        pFVar4->m_size = pFVar4->m_size + uVar5;
-        pFVar1 = pFVar4;
+    } while (block != (FreeBlock *)0x0);
+    if (pFVar3 != (FreeBlock *)0x0) {
+      if (pFVar3->m_address + pFVar3->m_size == addr) {
+        pFVar3->m_size = pFVar3->m_size + uVar4;
+        pFVar1 = pFVar3;
       }
       else {
         pFVar1 = PopUnusedFreeBlock(this);
-        pFVar1->m_address = param_1;
-        pFVar1->m_size = uVar5;
-        pFVar1->m_next = pFVar3;
-        pFVar4->m_next = pFVar1;
+        pFVar1->m_address = addr;
+        pFVar1->m_size = uVar4;
+        pFVar1->m_next = block;
+        pFVar3->m_next = pFVar1;
       }
       goto LAB_1417b6466;
     }
   }
-  if (pFVar1 != pFVar3) {
+  if (pFVar1 != block) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                        ,0x10d,ASSERT_TYPE_SANITY,"( m_freeList ) == ( nextBlock )",
                        "m_freeList == nextBlock\n\t0x%p, 0x%p");
   }
   pFVar1 = PopUnusedFreeBlock(this);
-  pFVar1->m_address = param_1;
-  pFVar1->m_size = uVar5;
-  pFVar1->m_next = pFVar3;
+  pFVar1->m_address = addr;
+  pFVar1->m_size = uVar4;
+  pFVar1->m_next = block;
   this->m_freeList = pFVar1;
 LAB_1417b6466:
-  if (pFVar1->m_next == pFVar3) {
-    if ((pFVar3 != (FreeBlock *)0x0) && (pFVar1->m_address + pFVar1->m_size == pFVar3->m_address)) {
-      pFVar1->m_size = pFVar3->m_size + pFVar1->m_size;
-      pFVar1->m_next = pFVar3->m_next;
-      PushUnusedFreeBlock(this,pFVar3);
+  if (pFVar1->m_next == block) {
+    if ((block != (FreeBlock *)0x0) && (pFVar1->m_address + pFVar1->m_size == block->m_address)) {
+      pFVar1->m_size = block->m_size + pFVar1->m_size;
+      pFVar1->m_next = block->m_next;
+      PushUnusedFreeBlock(this,block);
     }
     EndUse(this);
     return;
@@ -510,17 +510,17 @@ LAB_1417b6466:
 // 1417B69B0  PushUnusedFreeBlock  (stream/stream_streamer_loan_heap.cpp:291)
 
 void __thiscall
-Stream_StreamerLoanHeap::PushUnusedFreeBlock(Stream_StreamerLoanHeap *this,FreeBlock *param_1)
+Stream_StreamerLoanHeap::PushUnusedFreeBlock(Stream_StreamerLoanHeap *this,FreeBlock *block)
 
 {
-  if (param_1 == (FreeBlock *)0x0) {
+  if (block == (FreeBlock *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_streamer_loan_heap.cpp"
                        ,0x124,ASSERT_TYPE_SANITY,"( block ) != ( nullptr )",
                        "block != nullptr\n\t0x%p, 0x%p");
   }
-  param_1->m_next = this->m_unusedFreeBlocks;
-  this->m_unusedFreeBlocks = param_1;
+  block->m_next = this->m_unusedFreeBlocks;
+  this->m_unusedFreeBlocks = block;
   return;
 }
 
@@ -546,11 +546,11 @@ FreeBlock * __thiscall Stream_StreamerLoanHeap::PopUnusedFreeBlock(Stream_Stream
 
 // 1417B58E0  AlignUp<unsigned_char_*>  (universal/com_math.h:676)
 
-uchar * __cdecl AlignUp<unsigned_char_*>(uchar *param_1,ulong64 param_2)
+uchar * __cdecl AlignUp<unsigned_char_*>(uchar *value,ulong64 align)
 
 {
-  if ((param_2 != 0) && ((param_2 & param_2 - 1) == 0)) {
-    return (uchar *)((ulonglong)(param_1 + (param_2 - 1)) & ~(param_2 - 1));
+  if ((align != 0) && ((align & align - 1) == 0)) {
+    return (uchar *)((ulonglong)(value + (align - 1)) & ~(align - 1));
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x2a7,

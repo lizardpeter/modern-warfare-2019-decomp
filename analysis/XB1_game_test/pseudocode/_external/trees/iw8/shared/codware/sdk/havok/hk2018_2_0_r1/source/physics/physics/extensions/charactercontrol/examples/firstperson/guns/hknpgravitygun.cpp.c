@@ -47,24 +47,24 @@ void __thiscall hknpGravityGun::afterReflectNew(hknpGravityGun *this)
 
 hknpBodyId __thiscall
 hknpGravityGun::pickBody
-          (hknpGravityGun *this,hkTransformf *param_1,hknpBodyId param_2,hknpWorld *param_3)
+          (hknpGravityGun *this,hkTransformf *viewTransform,hknpBodyId charBodyId,hknpWorld *world)
 
 {
   int iVar1;
   int iVar2;
   longlong lVar3;
   int *piVar4;
-  hkVector4f *phVar5;
+  hkVector4f *b;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   undefined4 in_register_00000084;
-  hkTransformf *phVar8;
-  longlong *plVar9;
+  hkTransformf *a;
+  longlong *plVar7;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
   longlong in_stack_00000028;
   undefined1 auStack_198 [48];
   hkBaseObject local_168;
@@ -99,38 +99,38 @@ hknpGravityGun::pickBody
   undefined4 local_58;
   ulonglong local_48;
   
-  phVar8 = (hkTransformf *)CONCAT44(in_register_00000084,param_2.m_serialAndIndex);
+  a = (hkTransformf *)CONCAT44(in_register_00000084,charBodyId.m_serialAndIndex);
   local_48 = __security_cookie ^ (ulonglong)auStack_198;
-  plVar9 = (longlong *)(in_stack_00000028 + 0x20);
-  lVar3 = (**(code **)(*plVar9 + 0x68))(plVar9,(ulonglong)param_3 & 0xffffffff);
-  uVar6 = 0;
+  plVar7 = (longlong *)(in_stack_00000028 + 0x20);
+  lVar3 = (**(code **)(*plVar7 + 0x68))(plVar7,(ulonglong)world & 0xffffffff);
+  uVar5 = 0;
   local_88 = *(undefined1 (*) [16])(lVar3 + 0x30);
-  auVar10._0_4_ = *(float *)&phVar8->m_rotation * 1.8446726e+19 + local_88._0_4_;
-  auVar10._4_4_ = *(float *)&(phVar8->m_rotation).field_0x4 * 1.8446726e+19 + local_88._4_4_;
-  auVar10._8_4_ = *(float *)&(phVar8->m_rotation).field_0x8 * 1.8446726e+19 + local_88._8_4_;
-  auVar10._12_4_ = *(float *)&(phVar8->m_rotation).field_0xc * 1.8446726e+19 + local_88._12_4_;
-  auVar10 = vsubps_avx(auVar10,local_88);
-  auVar10 = vblendps_avx(auVar10,(undefined1  [16])g_vectorfConstants[6],8);
-  auVar14._0_12_ = ZEXT812(0);
-  auVar14._12_4_ = 0;
-  auVar12 = vcmpps_avx(auVar10,auVar14,0);
-  local_78._0_4_ = (float)(~auVar12._0_4_ & auVar10._0_4_);
-  local_78._4_4_ = (float)(~auVar12._4_4_ & auVar10._4_4_);
-  local_78._8_4_ = (float)(~auVar12._8_4_ & auVar10._8_4_);
-  local_78._12_4_ = (float)(~auVar12._12_4_ & auVar10._12_4_);
-  auVar12 = vrcpps_avx(local_78);
-  auVar11._0_4_ = auVar12._0_4_ * local_78._0_4_;
-  auVar11._4_4_ = auVar12._4_4_ * local_78._4_4_;
-  auVar11._8_4_ = auVar12._8_4_ * local_78._8_4_;
-  auVar11._12_4_ = auVar12._12_4_ * local_78._12_4_;
-  auVar10 = vcmpps_avx(local_78,auVar14,0);
+  auVar8._0_4_ = *(float *)&a->m_rotation * 1.8446726e+19 + local_88._0_4_;
+  auVar8._4_4_ = *(float *)&(a->m_rotation).field_0x4 * 1.8446726e+19 + local_88._4_4_;
+  auVar8._8_4_ = *(float *)&(a->m_rotation).field_0x8 * 1.8446726e+19 + local_88._8_4_;
+  auVar8._12_4_ = *(float *)&(a->m_rotation).field_0xc * 1.8446726e+19 + local_88._12_4_;
+  auVar8 = vsubps_avx(auVar8,local_88);
+  auVar8 = vblendps_avx(auVar8,(undefined1  [16])g_vectorfConstants[6],8);
+  auVar12._0_12_ = ZEXT812(0);
+  auVar12._12_4_ = 0;
+  auVar10 = vcmpps_avx(auVar8,auVar12,0);
+  local_78._0_4_ = (float)(~auVar10._0_4_ & auVar8._0_4_);
+  local_78._4_4_ = (float)(~auVar10._4_4_ & auVar8._4_4_);
+  local_78._8_4_ = (float)(~auVar10._8_4_ & auVar8._8_4_);
+  local_78._12_4_ = (float)(~auVar10._12_4_ & auVar8._12_4_);
+  auVar10 = vrcpps_avx(local_78);
+  auVar9._0_4_ = auVar10._0_4_ * local_78._0_4_;
+  auVar9._4_4_ = auVar10._4_4_ * local_78._4_4_;
+  auVar9._8_4_ = auVar10._8_4_ * local_78._8_4_;
+  auVar9._12_4_ = auVar10._12_4_ * local_78._12_4_;
+  auVar8 = vcmpps_avx(local_78,auVar12,0);
   local_a4 = 0;
-  auVar11 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar11);
-  auVar13._0_4_ = auVar11._0_4_ * auVar12._0_4_;
-  auVar13._4_4_ = auVar11._4_4_ * auVar12._4_4_;
-  auVar13._8_4_ = auVar11._8_4_ * auVar12._8_4_;
-  auVar13._12_4_ = auVar11._12_4_ * auVar12._12_4_;
-  local_68 = vblendvps_avx(auVar13,___xmm_7f7fffee7f7fffee7f7fffee7f7fffee,auVar10);
+  auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar9);
+  auVar11._0_4_ = auVar9._0_4_ * auVar10._0_4_;
+  auVar11._4_4_ = auVar9._4_4_ * auVar10._4_4_;
+  auVar11._8_4_ = auVar9._8_4_ * auVar10._8_4_;
+  auVar11._12_4_ = auVar9._12_4_ * auVar10._12_4_;
+  local_68 = vblendvps_avx(auVar11,___xmm_7f7fffee7f7fffee7f7fffee7f7fffee,auVar8);
   local_a8 = 0xffff;
   local_168 = (hkBaseObject)hknpClosestHitCollector::vftable;
   local_158 = g_vectorfConstants[0x25];
@@ -147,7 +147,7 @@ hknpGravityGun::pickBody
   local_15c = 0;
   local_148 = 0;
   local_d0 = 0;
-  local_138 = ZEXT1632(auVar14);
+  local_138 = ZEXT1632(auVar12);
   local_110 = 0xffffff;
   local_10c = 0xffffffffffffffff;
   local_fc = 0;
@@ -156,43 +156,43 @@ hknpGravityGun::pickBody
   local_ec = 0xffffffffffffffff;
   local_dc = 0;
   local_d8 = 0;
-  (**(code **)(*plVar9 + 0x140))(plVar9,&local_b8,&local_168);
+  (**(code **)(*plVar7 + 0x140))(plVar7,&local_b8,&local_168);
   iVar2 = local_f0;
   if (local_15c != 0) {
     iVar1 = *(int *)&(this->m_grabbedBodies).field_0x8;
     if (0 < iVar1) {
       piVar4 = *(int **)&this->m_grabbedBodies;
-      uVar7 = uVar6;
+      uVar6 = uVar5;
       do {
         if (*piVar4 == local_f0) {
-          if (-1 < (int)uVar7) goto LAB_142fbe5da;
+          if (-1 < (int)uVar6) goto LAB_142fbe5da;
           break;
         }
-        uVar7 = (ulonglong)((int)uVar7 + 1);
-        uVar6 = uVar6 + 1;
+        uVar6 = (ulonglong)((int)uVar6 + 1);
+        uVar5 = uVar5 + 1;
         piVar4 = piVar4 + 1;
-      } while ((longlong)uVar6 < (longlong)iVar1);
+      } while ((longlong)uVar5 < (longlong)iVar1);
     }
-    lVar3 = (**(code **)(*plVar9 + 0x68))(plVar9,local_f0);
-    phVar5 = (hkVector4f *)(**(code **)(*plVar9 + 200))(plVar9,*(undefined4 *)(lVar3 + 0x40));
-    hkVector4f::setTransformedInversePos((hkVector4f *)&local_c8,phVar8,phVar5);
+    lVar3 = (**(code **)(*plVar7 + 0x68))(plVar7,local_f0);
+    b = (hkVector4f *)(**(code **)(*plVar7 + 200))(plVar7,*(undefined4 *)(lVar3 + 0x40));
+    hkVector4f::setTransformedInversePos((hkVector4f *)&local_c8,a,b);
     if ((0.1 <= local_c8.m128_f32[0]) && (local_c8.m128_f32[0] <= this->m_maxDistOfObjectPicked)) {
-      auVar12._8_8_ = 0;
-      auVar12._0_8_ = phVar5[2].m_quad.m128_u64[0];
-      auVar10 = vpunpcklwd_avx((undefined1  [16])0x0,auVar12);
-      auVar10 = vshufps_avx(auVar10,auVar10,0xff);
-      if (this->m_invMaxMassOfObjectPicked <= auVar10._0_4_) {
-        *(int *)&param_1->m_rotation = iVar2;
+      auVar10._8_8_ = 0;
+      auVar10._0_8_ = b[2].m_quad.m128_u64[0];
+      auVar8 = vpunpcklwd_avx((undefined1  [16])0x0,auVar10);
+      auVar8 = vshufps_avx(auVar8,auVar8,0xff);
+      if (this->m_invMaxMassOfObjectPicked <= auVar8._0_4_) {
+        *(int *)&viewTransform->m_rotation = iVar2;
         goto LAB_142fbe5e0;
       }
     }
   }
 LAB_142fbe5da:
-  *(undefined4 *)&param_1->m_rotation = 0xffffff;
+  *(undefined4 *)&viewTransform->m_rotation = 0xffffff;
 LAB_142fbe5e0:
   local_168 = (hkBaseObject)hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject(&local_168);
-  return (hknpBodyId)(uint)param_1;
+  return (hknpBodyId)(uint)viewTransform;
 }
 
 
@@ -201,57 +201,55 @@ LAB_142fbe5e0:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall
-hknpGravityGun::takeObject(hknpGravityGun *this,hknpBodyId param_1,hknpWorld *param_2)
+void __thiscall hknpGravityGun::takeObject(hknpGravityGun *this,hknpBodyId body,hknpWorld *world)
 
 {
   undefined1 *puVar1;
   longlong *plVar2;
   undefined1 auVar3 [16];
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  int iVar6;
-  longlong lVar7;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  int iVar5;
+  longlong lVar6;
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
   
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_grabbedBodies).field_0x8;
-  if (uVar5 == (*(uint *)&(this->m_grabbedBodies).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,&this->m_grabbedBodies,4);
-    uVar5 = *(uint *)&(this->m_grabbedBodies).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_grabbedBodies).field_0x8;
+  if (uVar4 == (*(uint *)&(this->m_grabbedBodies).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_grabbedBodies,4);
+    uVar4 = *(uint *)&(this->m_grabbedBodies).field_0x8;
   }
-  *(uint *)(*(longlong *)&this->m_grabbedBodies + (longlong)(int)uVar5 * 4) =
-       param_1.m_serialAndIndex;
+  *(uint *)(*(longlong *)&this->m_grabbedBodies + (longlong)(int)uVar4 * 4) = body.m_serialAndIndex;
   puVar1 = &(this->m_grabbedBodies).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
-  auVar8._8_8_ = 0;
-  auVar8._0_8_ = *(ulonglong *)
+  auVar7._8_8_ = 0;
+  auVar7._0_8_ = *(ulonglong *)
                   ((ulonglong)
-                   *(uint *)((ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 0xb0 + 0x40 +
-                            *(longlong *)&(param_2->m_bodyManager).m_bodies.m_objects) * 0x80 + 0x20
-                  + *(longlong *)&(param_2->m_motionManager).m_motions.m_objects);
-  auVar8 = vpunpcklwd_avx((undefined1  [16])0x0,auVar8);
-  auVar8 = vshufps_avx(auVar8,auVar8,0xff);
-  auVar3 = vrcpps_avx(auVar8);
-  auVar9._0_4_ = auVar3._0_4_ * auVar8._0_4_;
-  auVar9._4_4_ = auVar3._4_4_ * auVar8._4_4_;
-  auVar9._8_4_ = auVar3._8_4_ * auVar8._8_4_;
-  auVar9._12_4_ = auVar3._12_4_ * auVar8._12_4_;
-  auVar8 = vcmpps_avx(auVar8,ZEXT816(0) << 0x20,0);
-  auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar9);
-  (**(code **)(*(longlong *)&param_2->field_0x18 + 0xf0))
-            (&param_2->field_0x18,param_1.m_serialAndIndex,
-             (float)(~auVar8._0_4_ & (uint)(auVar9._0_4_ * auVar3._0_4_)) * 0.01,0);
-  iVar6 = 0;
+                   *(uint *)((ulonglong)(body.m_serialAndIndex & 0xffffff) * 0xb0 + 0x40 +
+                            *(longlong *)&(world->m_bodyManager).m_bodies.m_objects) * 0x80 + 0x20 +
+                  *(longlong *)&(world->m_motionManager).m_motions.m_objects);
+  auVar7 = vpunpcklwd_avx((undefined1  [16])0x0,auVar7);
+  auVar7 = vshufps_avx(auVar7,auVar7,0xff);
+  auVar3 = vrcpps_avx(auVar7);
+  auVar8._0_4_ = auVar3._0_4_ * auVar7._0_4_;
+  auVar8._4_4_ = auVar3._4_4_ * auVar7._4_4_;
+  auVar8._8_4_ = auVar3._8_4_ * auVar7._8_4_;
+  auVar8._12_4_ = auVar3._12_4_ * auVar7._12_4_;
+  auVar7 = vcmpps_avx(auVar7,ZEXT816(0) << 0x20,0);
+  auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar8);
+  (**(code **)(*(longlong *)&world->field_0x18 + 0xf0))
+            (&world->field_0x18,body.m_serialAndIndex,
+             (float)(~auVar7._0_4_ & (uint)(auVar8._0_4_ * auVar3._0_4_)) * 0.01,0);
+  iVar5 = 0;
   if (0 < (int)this->_padding_) {
-    lVar7 = 0;
+    lVar6 = 0;
     do {
-      plVar2 = *(longlong **)(lVar7 + this->_padding_);
+      plVar2 = *(longlong **)(lVar6 + this->_padding_);
       (**(code **)(*plVar2 + 0x30))(plVar2,this);
-      iVar6 = iVar6 + 1;
-      lVar7 = lVar7 + 8;
-    } while (iVar6 < (int)this->_padding_);
+      iVar5 = iVar5 + 1;
+      lVar6 = lVar6 + 8;
+    } while (iVar5 < (int)this->_padding_);
   }
   return;
 }
@@ -262,8 +260,7 @@ hknpGravityGun::takeObject(hknpGravityGun *this,hknpBodyId param_1,hknpWorld *pa
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpBodyId __thiscall
-hknpGravityGun::dropObject(hknpGravityGun *this,int param_1,hknpWorld *param_2)
+hknpBodyId __thiscall hknpGravityGun::dropObject(hknpGravityGun *this,int index,hknpWorld *world)
 
 {
   uint uVar1;
@@ -278,9 +275,9 @@ hknpGravityGun::dropObject(hknpGravityGun *this,int param_1,hknpWorld *param_2)
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   
-  iVar7 = (int)param_2;
+  iVar7 = (int)world;
   uVar1 = *(uint *)(*(longlong *)&this->m_grabbedBodies + (longlong)iVar7 * 4);
-  *(uint *)CONCAT44(in_register_00000014,param_1) = uVar1;
+  *(uint *)CONCAT44(in_register_00000014,index) = uVar1;
   iVar6 = *(int *)&(this->m_grabbedBodies).field_0x8;
   iVar4 = iVar6 + -1;
   *(int *)&(this->m_grabbedBodies).field_0x8 = iVar4;
@@ -304,7 +301,7 @@ hknpGravityGun::dropObject(hknpGravityGun *this,int param_1,hknpWorld *param_2)
   auVar8 = vcmpps_avx(auVar8,ZEXT816(0) << 0x20,0);
   auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar9);
   (**(code **)(*(longlong *)(in_R9 + 0x18) + 0xf0))
-            ((longlong *)(in_R9 + 0x18),*(uint *)CONCAT44(in_register_00000014,param_1),
+            ((longlong *)(in_R9 + 0x18),*(uint *)CONCAT44(in_register_00000014,index),
              (float)(~auVar8._0_4_ & (uint)(auVar9._0_4_ * auVar3._0_4_)) * 100.0,0);
   iVar6 = 0;
   if (0 < (int)this->_padding_) {
@@ -316,7 +313,7 @@ hknpGravityGun::dropObject(hknpGravityGun *this,int param_1,hknpWorld *param_2)
       lVar5 = lVar5 + 8;
     } while (iVar6 < (int)this->_padding_);
   }
-  return (hknpBodyId)param_1;
+  return (hknpBodyId)index;
 }
 
 
@@ -328,7 +325,8 @@ hknpGravityGun::dropObject(hknpGravityGun *this,int param_1,hknpWorld *param_2)
 
 void __thiscall
 hknpGravityGun::gravityGunPull
-          (hknpGravityGun *this,hkTransformf *param_1,hknpBodyId param_2,hknpWorld *param_3)
+          (hknpGravityGun *this,hkTransformf *viewTransform,hknpBodyId characterBody,
+          hknpWorld *world)
 
 {
   float fVar1;
@@ -342,16 +340,16 @@ hknpGravityGun::gravityGunPull
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
-  local_58 = param_3;
-  pickBody(this,(hkTransformf *)&local_48,(hknpBodyId)(uint)param_1,
-           (hknpWorld *)(ulonglong)param_2.m_serialAndIndex);
+  local_58 = world;
+  pickBody(this,(hkTransformf *)&local_48,(hknpBodyId)(uint)viewTransform,
+           (hknpWorld *)(ulonglong)characterBody.m_serialAndIndex);
   if ((local_48.m_serialAndIndex & 0xffffff) != 0xffffff) {
-    lVar2 = (**(code **)(*(longlong *)&param_3->field_0x20 + 0x68))
-                      (&param_3->field_0x20,local_48.m_serialAndIndex);
+    lVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                      (&world->field_0x20,local_48.m_serialAndIndex);
     auVar3._8_8_ = 0;
     auVar3._0_8_ = *(ulonglong *)
                     ((ulonglong)*(uint *)(lVar2 + 0x40) * 0x80 + 0x20 +
-                    *(longlong *)&(param_3->m_motionManager).m_motions.m_objects);
+                    *(longlong *)&(world->m_motionManager).m_motions.m_objects);
     auVar3 = vpunpcklwd_avx((undefined1  [16])0x0,auVar3);
     auVar3 = vshufps_avx(auVar3,auVar3,0xff);
     if ((1.0 < auVar3._0_4_ * this->m_invMaxMassOfObjectPicked) ||
@@ -362,15 +360,15 @@ hknpGravityGun::gravityGunPull
       auVar4._8_4_ = fVar1;
       auVar4._12_4_ = fVar1;
       auVar3 = vsubps_avx(ZEXT816(0),auVar4);
-      local_38._0_4_ = auVar3._0_4_ * *(float *)&param_1->m_rotation;
-      local_38._4_4_ = auVar3._4_4_ * *(float *)&(param_1->m_rotation).field_0x4;
-      local_38._8_4_ = auVar3._8_4_ * *(float *)&(param_1->m_rotation).field_0x8;
-      local_38._12_4_ = auVar3._12_4_ * *(float *)&(param_1->m_rotation).field_0xc;
-      (**(code **)(*(longlong *)&param_3->field_0x18 + 0xb8))
-                (&param_3->field_0x18,local_48.m_serialAndIndex,local_38,0);
+      local_38._0_4_ = auVar3._0_4_ * *(float *)&viewTransform->m_rotation;
+      local_38._4_4_ = auVar3._4_4_ * *(float *)&(viewTransform->m_rotation).field_0x4;
+      local_38._8_4_ = auVar3._8_4_ * *(float *)&(viewTransform->m_rotation).field_0x8;
+      local_38._12_4_ = auVar3._12_4_ * *(float *)&(viewTransform->m_rotation).field_0xc;
+      (**(code **)(*(longlong *)&world->field_0x18 + 0xb8))
+                (&world->field_0x18,local_48.m_serialAndIndex,local_38,0);
     }
     else {
-      takeObject(this,local_48,param_3);
+      takeObject(this,local_48,world);
     }
   }
   return;
@@ -386,7 +384,8 @@ hknpGravityGun::gravityGunPull
 
 void __thiscall
 hknpGravityGun::gravityGunPush
-          (hknpGravityGun *this,hkTransformf *param_1,hknpBodyId param_2,hknpWorld *param_3)
+          (hknpGravityGun *this,hkTransformf *viewTransform,hknpBodyId characterBody,
+          hknpWorld *world)
 
 {
   undefined1 auVar1 [16];
@@ -413,34 +412,34 @@ hknpGravityGun::gravityGunPush
   
   local_48[0]._0_8_ = __security_cookie ^ (ulonglong)auStack_a8;
   if (*(int *)&(this->m_grabbedBodies).field_0x8 == 0) {
-    local_88 = param_3;
-    pickBody(this,(hkTransformf *)local_78,(hknpBodyId)(uint)param_1,
-             (hknpWorld *)(ulonglong)param_2.m_serialAndIndex);
+    local_88 = world;
+    pickBody(this,(hkTransformf *)local_78,(hknpBodyId)(uint)viewTransform,
+             (hknpWorld *)(ulonglong)characterBody.m_serialAndIndex);
     if ((local_78._0_4_ & 0xffffff) != 0xffffff) {
       fVar5 = this->m_impulseAppliedWhenObjectNotPicked;
-      local_58._0_4_ = fVar5 * *(float *)&param_1->m_rotation;
-      local_58._4_4_ = fVar5 * *(float *)&(param_1->m_rotation).field_0x4;
-      local_58._8_4_ = fVar5 * *(float *)&(param_1->m_rotation).field_0x8;
-      local_58._12_4_ = fVar5 * *(float *)&(param_1->m_rotation).field_0xc;
-      (**(code **)(*(longlong *)&param_3->field_0x18 + 0xb8))
-                (&param_3->field_0x18,local_78._0_4_,local_58,0);
+      local_58._0_4_ = fVar5 * *(float *)&viewTransform->m_rotation;
+      local_58._4_4_ = fVar5 * *(float *)&(viewTransform->m_rotation).field_0x4;
+      local_58._8_4_ = fVar5 * *(float *)&(viewTransform->m_rotation).field_0x8;
+      local_58._12_4_ = fVar5 * *(float *)&(viewTransform->m_rotation).field_0xc;
+      (**(code **)(*(longlong *)&world->field_0x18 + 0xb8))
+                (&world->field_0x18,local_78._0_4_,local_58,0);
     }
   }
   else {
     dropObject(this,(int)(hkTransformf *)local_78,(hknpWorld *)0x0);
     fVar5 = this->m_throwVelocity;
-    auVar6._0_4_ = fVar5 * *(float *)&param_1->m_rotation;
-    auVar6._4_4_ = fVar5 * *(float *)&(param_1->m_rotation).field_0x4;
-    auVar6._8_4_ = fVar5 * *(float *)&(param_1->m_rotation).field_0x8;
-    auVar6._12_4_ = fVar5 * *(float *)&(param_1->m_rotation).field_0xc;
-    lVar4 = *(longlong *)&param_3->field_0x20;
+    auVar6._0_4_ = fVar5 * *(float *)&viewTransform->m_rotation;
+    auVar6._4_4_ = fVar5 * *(float *)&(viewTransform->m_rotation).field_0x4;
+    auVar6._8_4_ = fVar5 * *(float *)&(viewTransform->m_rotation).field_0x8;
+    auVar6._12_4_ = fVar5 * *(float *)&(viewTransform->m_rotation).field_0xc;
+    lVar4 = *(longlong *)&world->field_0x20;
     auVar1 = vshufps_avx(auVar6,auVar6,0x55);
     _fStack_60 = auVar6._8_8_;
     fStack_64 = auVar1._0_4_ + 0.5;
     local_68 = auVar6._0_4_;
     lVar3 = (**(code **)(lVar4 + 0x68))
-                      (&param_3->field_0x20,(hknpWorld *)(ulonglong)param_2.m_serialAndIndex);
-    lVar4 = (**(code **)(lVar4 + 200))(&param_3->field_0x20,*(undefined4 *)(lVar3 + 0x40));
+                      (&world->field_0x20,(hknpWorld *)(ulonglong)characterBody.m_serialAndIndex);
+    lVar4 = (**(code **)(lVar4 + 200))(&world->field_0x20,*(undefined4 *)(lVar3 + 0x40));
     local_88 = (hknpWorld *)((ulonglong)local_88._4_4_ << 0x20);
     fStack_64 = fStack_64 + *(float *)(lVar4 + 0x44);
     local_68 = local_68 + *(float *)(lVar4 + 0x40);
@@ -480,8 +479,8 @@ hknpGravityGun::gravityGunPush
     local_58._4_4_ = fVar8 + fVar8;
     local_58._8_4_ = fVar9 + fVar9;
     local_58._12_4_ = fVar10 + fVar10;
-    (**(code **)(*(longlong *)&param_3->field_0x18 + 0x98))
-              (&param_3->field_0x18,local_78._0_4_,&local_68,local_58);
+    (**(code **)(*(longlong *)&world->field_0x18 + 0x98))
+              (&world->field_0x18,local_78._0_4_,&local_68,local_58);
   }
   return;
 }
@@ -493,7 +492,8 @@ hknpGravityGun::gravityGunPush
 
 void __thiscall
 hknpGravityGun::gravityGunPutDown
-          (hknpGravityGun *this,hkTransformf *param_1,hknpBodyId param_2,hknpWorld *param_3)
+          (hknpGravityGun *this,hkTransformf *viewTransform,hknpBodyId characterBody,
+          hknpWorld *world)
 
 {
   undefined1 local_res8 [32];
@@ -514,8 +514,8 @@ hknpGravityGun::gravityGunPutDown
 
 void __thiscall
 hknpGravityGun::gravityGunStep
-          (hknpGravityGun *this,float param_1,hkTransformf *param_2,hknpBodyId param_3,
-          hknpWorld *param_4)
+          (hknpGravityGun *this,float timeStep,hkTransformf *viewTransform,hknpBodyId characterBody,
+          hknpWorld *world)
 
 {
   undefined4 uVar1;
@@ -555,12 +555,12 @@ hknpGravityGun::gravityGunStep
   ulonglong local_98;
   
   auVar18._4_60_ = in_register_00001244;
-  auVar18._0_4_ = param_1;
+  auVar18._0_4_ = timeStep;
   local_98 = __security_cookie ^ (ulonglong)auStack_118;
   auVar18 = ZEXT1664(auVar18._0_16_);
-  lVar8 = *(longlong *)&param_4->field_0x20;
-  lVar4 = (**(code **)(lVar8 + 0x68))(&param_4->field_0x20,param_3.m_serialAndIndex);
-  local_e0 = (**(code **)(lVar8 + 200))(&param_4->field_0x20,*(undefined4 *)(lVar4 + 0x40));
+  lVar8 = *(longlong *)&world->field_0x20;
+  lVar4 = (**(code **)(lVar8 + 0x68))(&world->field_0x20,characterBody.m_serialAndIndex);
+  local_e0 = (**(code **)(lVar8 + 200))(&world->field_0x20,*(undefined4 *)(lVar4 + 0x40));
   fVar21 = 0.8;
   fVar19 = 0.8;
   fVar20 = 0.8;
@@ -587,12 +587,12 @@ hknpGravityGun::gravityGunStep
       local_b8.m128_f32[3] =
            auVar14._12_4_ * (this->m_capturedObjectsOffset).m_quad.m128_f32[3] +
            (this->m_capturedObjectPosition).m_quad.m128_f32[3];
-      hkVector4f::setTransformedPos((hkVector4f *)&local_a8,param_2,(hkVector4f *)&local_b8);
-      lVar4 = *(longlong *)&param_4->field_0x20;
+      hkVector4f::setTransformedPos((hkVector4f *)&local_a8,viewTransform,(hkVector4f *)&local_b8);
+      lVar4 = *(longlong *)&world->field_0x20;
       uVar1 = *(undefined4 *)(lVar8 + *(longlong *)&this->m_grabbedBodies);
-      lVar5 = (**(code **)(lVar4 + 0x68))(&param_4->field_0x20,uVar1);
+      lVar5 = (**(code **)(lVar4 + 0x68))(&world->field_0x20,uVar1);
       pauVar6 = (undefined1 (*) [16])
-                (**(code **)(lVar4 + 200))(&param_4->field_0x20,*(undefined4 *)(lVar5 + 0x40));
+                (**(code **)(lVar4 + 200))(&world->field_0x20,*(undefined4 *)(lVar5 + 0x40));
       auVar14 = vsubps_avx(*(undefined1 (*) [16])(local_e0 + 0x40),pauVar6[4]);
       auVar16 = vsubps_avx((undefined1  [16])local_a8,*pauVar6);
       local_c8 = auVar16._0_4_ * auVar18._0_4_ + auVar14._0_4_ * fVar19 + *(float *)pauVar6[4];
@@ -645,8 +645,8 @@ hknpGravityGun::gravityGunStep
         local_d8 = auVar16;
       }
       local_f8 = 0;
-      (**(code **)(*(longlong *)&param_4->field_0x18 + 0x98))
-                (&param_4->field_0x18,uVar1,&local_c8,local_d8);
+      (**(code **)(*(longlong *)&world->field_0x18 + 0x98))
+                (&world->field_0x18,uVar1,&local_c8,local_d8);
       uVar7 = uVar7 + 1;
       lVar8 = lVar8 + 4;
     } while ((int)uVar7 < *(int *)&(this->m_grabbedBodies).field_0x8);
@@ -663,16 +663,16 @@ hknpGravityGun::gravityGunStep
 
 void __thiscall
 hknpGravityGun::stepGun
-          (hknpGravityGun *this,float param_1,hknpWorld *param_2,hknpBodyId param_3,
-          hkTransformf *param_4,bool param_5,bool param_6)
+          (hknpGravityGun *this,float timeStep,hknpWorld *world,hknpBodyId bodyId,
+          hkTransformf *viewTransform,bool fire,bool fireRmb)
 
 {
   longlong *plVar1;
   longlong lVar2;
   int iVar3;
   undefined1 in_register_00001244 [60];
-  float fVar4;
-  undefined1 auVar5 [64];
+  float timeStep_00;
+  undefined1 auVar4 [64];
   undefined1 auStackY_98 [32];
   undefined8 local_68;
   undefined8 uStack_60;
@@ -680,16 +680,16 @@ hknpGravityGun::stepGun
   ulong64 uStack_50;
   ulonglong local_48;
   
-  auVar5._4_60_ = in_register_00001244;
-  auVar5._0_4_ = param_1;
+  auVar4._4_60_ = in_register_00001244;
+  auVar4._0_4_ = timeStep;
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  auVar5 = ZEXT1664(auVar5._0_16_);
-  lVar2 = (**(code **)(*(longlong *)&param_2->field_0x20 + 0x68))
-                    (&param_2->field_0x20,param_3.m_serialAndIndex);
-  fVar4 = auVar5._0_4_;
-  if (param_5) {
-    gravityGunPush(this,param_4,param_3,param_2);
-    fVar4 = auVar5._0_4_;
+  auVar4 = ZEXT1664(auVar4._0_16_);
+  lVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                    (&world->field_0x20,bodyId.m_serialAndIndex);
+  timeStep_00 = auVar4._0_4_;
+  if (fire) {
+    gravityGunPush(this,viewTransform,bodyId,world);
+    timeStep_00 = auVar4._0_4_;
     local_68 = *(undefined8 *)(lVar2 + 0x30);
     uStack_60 = *(undefined8 *)(lVar2 + 0x38);
     iVar3 = 0;
@@ -698,16 +698,16 @@ hknpGravityGun::stepGun
       do {
         plVar1 = *(longlong **)(lVar2 + this->_padding_);
         (**(code **)(*plVar1 + 0x28))(plVar1,&local_68,0);
-        fVar4 = auVar5._0_4_;
+        timeStep_00 = auVar4._0_4_;
         iVar3 = iVar3 + 1;
         lVar2 = lVar2 + 8;
       } while (iVar3 < (int)this->_padding_);
     }
   }
-  else if (param_6) {
+  else if (fireRmb) {
     if (*(int *)&(this->m_grabbedBodies).field_0x8 == this->m_maxNumObjectsPicked) {
-      gravityGunPutDown(this,param_4,param_3,param_2);
-      fVar4 = auVar5._0_4_;
+      gravityGunPutDown(this,viewTransform,bodyId,world);
+      timeStep_00 = auVar4._0_4_;
       local_58 = *(ulong64 *)(lVar2 + 0x30);
       uStack_50 = *(ulong64 *)(lVar2 + 0x38);
       iVar3 = 0;
@@ -716,33 +716,33 @@ hknpGravityGun::stepGun
         do {
           plVar1 = *(longlong **)(lVar2 + this->_padding_);
           (**(code **)(*plVar1 + 0x28))(plVar1,&local_58,0);
-          fVar4 = auVar5._0_4_;
+          timeStep_00 = auVar4._0_4_;
           iVar3 = iVar3 + 1;
           lVar2 = lVar2 + 8;
         } while (iVar3 < (int)this->_padding_);
       }
     }
     else {
-      gravityGunPull(this,param_4,param_3,param_2);
-      fVar4 = auVar5._0_4_;
+      gravityGunPull(this,viewTransform,bodyId,world);
+      timeStep_00 = auVar4._0_4_;
       local_68 = *(undefined8 *)(lVar2 + 0x30);
       uStack_60 = *(undefined8 *)(lVar2 + 0x38);
-      local_58 = (param_4->m_translation).m_quad.m128_u64[0];
-      uStack_50 = (param_4->m_translation).m_quad.m128_u64[1];
+      local_58 = (viewTransform->m_translation).m_quad.m128_u64[0];
+      uStack_50 = (viewTransform->m_translation).m_quad.m128_u64[1];
       iVar3 = 0;
       if (0 < (int)this->_padding_) {
         lVar2 = 0;
         do {
           plVar1 = *(longlong **)(lVar2 + this->_padding_);
           (**(code **)(*plVar1 + 0x28))(plVar1,&local_58,&local_68);
-          fVar4 = auVar5._0_4_;
+          timeStep_00 = auVar4._0_4_;
           iVar3 = iVar3 + 1;
           lVar2 = lVar2 + 8;
         } while (iVar3 < (int)this->_padding_);
       }
     }
   }
-  gravityGunStep(this,fVar4,param_4,param_3,param_2);
+  gravityGunStep(this,timeStep_00,viewTransform,bodyId,world);
   return;
 }
 
@@ -751,7 +751,7 @@ hknpGravityGun::stepGun
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpGravityGun::reset(hknpGravityGun *this,hknpWorld *param_1)
+void __thiscall hknpGravityGun::reset(hknpGravityGun *this,hknpWorld *world)
 
 {
   int iVar1;

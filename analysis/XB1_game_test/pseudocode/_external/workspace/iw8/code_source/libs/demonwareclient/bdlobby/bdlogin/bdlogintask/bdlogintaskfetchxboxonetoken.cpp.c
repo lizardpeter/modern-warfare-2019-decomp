@@ -6,14 +6,14 @@
 
 bdLoginTaskFetchXboxOneToken * __thiscall
 bdLoginTaskFetchXboxOneToken::bdLoginTaskFetchXboxOneToken
-          (bdLoginTaskFetchXboxOneToken *this,bdLoginConfig *param_1,bdLoginResult *param_2)
+          (bdLoginTaskFetchXboxOneToken *this,bdLoginConfig *loginConfig,bdLoginResult *loginResult)
 
 {
   this->_padding_ = (longlong)&bdLoginTask::_vftable_;
   bdStopwatch::bdStopwatch((bdStopwatch *)&this->_padding_);
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)loginConfig;
   this->_padding_ = (longlong)&_vftable_;
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)loginResult;
   this->m_fetchXboxOneTokenStatusCode = READY;
   *(undefined4 *)&this->_padding_ = 1;
   (this->m_asyncOp).m_ptr = (bdWinRTPtr *)0x0;
@@ -72,7 +72,7 @@ bdLoginTaskFetchXboxOneToken::~bdLoginTaskFetchXboxOneToken(bdLoginTaskFetchXbox
 // 143700900  getAsyncOp  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdlogintask/bdlogintaskfetchxboxonetoken.cpp:30)
 
 IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __cdecl
-getAsyncOp(bdReference<bdWinRTPtr> param_1)
+getAsyncOp(bdReference<bdWinRTPtr> asyncOp)
 
 {
   int *piVar1;
@@ -81,8 +81,8 @@ getAsyncOp(bdReference<bdWinRTPtr> param_1)
   bool bVar4;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar5;
   
-  if ((bdWinRTPtr *)(param_1.m_ptr)->_padding_ != (bdWinRTPtr *)0x0) {
-    bVar4 = bdWinRTPtr::notNull((bdWinRTPtr *)(param_1.m_ptr)->_padding_);
+  if ((bdWinRTPtr *)(asyncOp.m_ptr)->_padding_ != (bdWinRTPtr *)0x0) {
+    bVar4 = bdWinRTPtr::notNull((bdWinRTPtr *)(asyncOp.m_ptr)->_padding_);
     if (bVar4) {
       bVar4 = true;
       goto LAB_143700932;
@@ -94,22 +94,22 @@ LAB_143700932:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
                  ,"getAsyncOp",0x1f,"The asyncOp must not be null.");
   pIVar5 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)
-           bdWinRTPtr::get((bdWinRTPtr *)(param_1.m_ptr)->_padding_);
+           bdWinRTPtr::get((bdWinRTPtr *)(asyncOp.m_ptr)->_padding_);
   if (pIVar5 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
     (**(code **)((longlong)*(IUnknown *)pIVar5 + 8))(pIVar5);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((asyncOp.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((asyncOp.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(asyncOp.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (asyncOp.m_ptr)->_padding_ = 0;
     }
   }
   return pIVar5;
@@ -118,7 +118,7 @@ LAB_143700932:
 
 // 1437009F0  getAsyncOpStatus  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdlogintask/bdlogintaskfetchxboxonetoken.cpp:36)
 
-AsyncStatus __cdecl getAsyncOpStatus(bdReference<bdWinRTPtr> param_1)
+AsyncStatus __cdecl getAsyncOpStatus(bdReference<bdWinRTPtr> asyncOp)
 
 {
   int *piVar1;
@@ -132,7 +132,7 @@ AsyncStatus __cdecl getAsyncOpStatus(bdReference<bdWinRTPtr> param_1)
   undefined8 uVar6;
   
   uVar6 = 0xfffffffffffffffe;
-  local_res18 = (param_1.m_ptr)->_padding_;
+  local_res18 = (asyncOp.m_ptr)->_padding_;
   if (local_res18 != 0) {
     LOCK();
     *(int *)(local_res18 + 8) = *(int *)(local_res18 + 8) + 1;
@@ -158,18 +158,18 @@ AsyncStatus __cdecl getAsyncOpStatus(bdReference<bdWinRTPtr> param_1)
   if (pIVar5 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
     (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((asyncOp.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((asyncOp.m_ptr)->_padding_ + 8);
     iVar4 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar4 == 1) {
-      puVar2 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar2 = (undefined8 *)(asyncOp.m_ptr)->_padding_;
       if (puVar2 != (undefined8 *)0x0) {
         (**(code **)*puVar2)(puVar2,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (asyncOp.m_ptr)->_padding_ = 0;
     }
   }
   return local_res10[0];
@@ -183,11 +183,11 @@ bdLoginTaskFetchXboxOneToken::discoverEnvironment(bdLoginTaskFetchXboxOneToken *
 
 {
   bool bVar1;
-  long lVar2;
-  int iVar3;
-  wchar_t *pwVar4;
+  long __hrArg;
+  int iVar2;
+  wchar_t *pwVar3;
+  undefined8 uVar4;
   undefined8 uVar5;
-  undefined8 uVar6;
   ulonglong local_res10;
   longlong *local_res18;
   undefined8 local_res20;
@@ -204,26 +204,26 @@ bdLoginTaskFetchXboxOneToken::discoverEnvironment(bdLoginTaskFetchXboxOneToken *
   local_38[0].__i = 0xae;
   local_38[0].__j = 0xa7;
   local_38[0].__k = '\x12';
-  uVar5 = 0;
+  uVar4 = 0;
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Services.XboxLiveConfiguration",local_38,&local_res18);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Services.XboxLiveConfiguration",local_38,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = 0;
-  iVar3 = (**(code **)(*local_res18 + 0x40))(local_res18,&local_res10);
-  if (iVar3 < 0) {
+  iVar2 = (**(code **)(*local_res18 + 0x40))(local_res18,&local_res10);
+  if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(iVar2);
   }
-  uVar6 = uVar5;
+  uVar5 = uVar4;
   if ((local_res10 != 0) &&
-     (iVar3 = __Platform_WindowsDuplicateString(local_res10,&local_res20), uVar6 = local_res20,
-     iVar3 < 0)) {
+     (iVar2 = __Platform_WindowsDuplicateString(local_res10,&local_res20), uVar5 = local_res20,
+     iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(iVar2);
   }
   __Platform_WindowsDeleteString(local_res10);
   __Platform_WindowsDeleteString(0);
@@ -232,40 +232,40 @@ bdLoginTaskFetchXboxOneToken::discoverEnvironment(bdLoginTaskFetchXboxOneToken *
     (**(code **)(*local_res18 + 0x10))();
   }
   local_res10 = 0;
-  local_res20 = uVar6;
+  local_res20 = uVar5;
   __Platform_WindowsDeleteString(0);
-  pwVar4 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar6,0);
-  pwVar4 = wcsstr(pwVar4,L"CERT");
-  if (pwVar4 == (wchar_t *)0x0) {
-    pwVar4 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar6,0);
-    pwVar4 = wcsstr(pwVar4,L".99");
-    if (pwVar4 == (wchar_t *)0x0) {
+  pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar5,0);
+  pwVar3 = wcsstr(pwVar3,L"CERT");
+  if (pwVar3 == (wchar_t *)0x0) {
+    pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar5,0);
+    pwVar3 = wcsstr(pwVar3,L".99");
+    if (pwVar3 == (wchar_t *)0x0) {
       bVar1 = false;
       goto LAB_1437001b6;
     }
   }
   bVar1 = true;
 LAB_1437001b6:
-  iVar3 = __Platform_WindowsCreateStringReference(L"RETAIL",6,local_38,&local_res18);
-  if (iVar3 < 0) {
+  iVar2 = __Platform_WindowsCreateStringReference(L"RETAIL",6,local_38,&local_res18);
+  if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(iVar2);
   }
   local_res10 = local_res10 & 0xffffffff00000000;
-  __Platform_WindowsCompareStringOrdinal(uVar6,local_res18,&local_res10);
+  __Platform_WindowsCompareStringOrdinal(uVar5,local_res18,&local_res10);
   if ((int)local_res10 == 0) {
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
                  ,"bdLoginTaskFetchXboxOneToken::discoverEnvironment",0x30,
                  "Setting environment to Production");
-    uVar5 = 2;
+    uVar4 = 2;
   }
   else if (bVar1) {
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
                  ,"bdLoginTaskFetchXboxOneToken::discoverEnvironment",0x35,
                  "Setting environment to Certification");
-    uVar5 = 1;
+    uVar4 = 1;
   }
   else {
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -273,8 +273,8 @@ LAB_1437001b6:
                  ,"bdLoginTaskFetchXboxOneToken::discoverEnvironment",0x3b,
                  "Setting environment to Development");
   }
-  __Platform_WindowsDeleteString(uVar6);
-  return (bdEnvironment)uVar5;
+  __Platform_WindowsDeleteString(uVar5);
+  return (bdEnvironment)uVar4;
 }
 
 
@@ -292,8 +292,7 @@ void __thiscall bdLoginTask::~bdLoginTask(bdLoginTask *this)
 
 // 1436FFCC0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.inl:64)
 
-void __thiscall
-bdReference<bdWinRTPtr>::operator=(bdReference<bdWinRTPtr> *this,bdWinRTPtr *param_1)
+void __thiscall bdReference<bdWinRTPtr>::operator=(bdReference<bdWinRTPtr> *this,bdWinRTPtr *p)
 
 {
   longlong *plVar1;
@@ -310,10 +309,10 @@ bdReference<bdWinRTPtr>::operator=(bdReference<bdWinRTPtr> *this,bdWinRTPtr *par
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  this->m_ptr = param_1;
-  if (param_1 != (bdWinRTPtr *)0x0) {
+  this->m_ptr = p;
+  if (p != (bdWinRTPtr *)0x0) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&p->_padding_ = (int)p->_padding_ + 1;
     UNLOCK();
   }
   return;
@@ -330,18 +329,18 @@ bdLoginTaskFetchXboxOneToken::processAsyncOpResult(bdLoginTaskFetchXboxOneToken 
 {
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar1;
   longlong *plVar2;
-  bdEnvironment bVar3;
-  int iVar4;
-  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar5;
+  bdEnvironment env;
+  int iVar3;
+  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar4;
   wchar_t *_Src;
   undefined7 extraout_var;
-  undefined8 uVar6;
-  bool bVar7;
+  undefined8 uVar5;
+  bool bVar6;
   undefined8 local_res10;
   int local_res18 [2];
   int local_res20 [2];
-  uint uVar8;
-  char *pcVar9;
+  uint line;
+  char *format;
   undefined4 local_a8 [2];
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *local_a0;
   longlong *local_98;
@@ -362,31 +361,31 @@ bdLoginTaskFetchXboxOneToken::processAsyncOpResult(bdLoginTaskFetchXboxOneToken 
     *(int *)&local_80->_padding_ = (int)local_80->_padding_ + 1;
     UNLOCK();
   }
-  pIVar5 = getAsyncOp((bdWinRTPtr *)&local_80);
-  local_a0 = pIVar5;
-  local_50 = pIVar5;
-  if (pIVar5 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
-    (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+  pIVar4 = getAsyncOp((bdWinRTPtr *)&local_80);
+  local_a0 = pIVar4;
+  local_50 = pIVar4;
+  if (pIVar4 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar4 + 8))(pIVar4);
+    (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
   }
   local_78 = (longlong *)0x0;
-  if ((pIVar5 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
-     (iVar4 = (*(code *)**(undefined8 **)pIVar5)
-                        (pIVar5,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78), iVar4 < 0))
+  if ((pIVar4 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
+     (iVar3 = (*(code *)**(undefined8 **)pIVar4)
+                        (pIVar4,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78), iVar3 < 0))
   {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
   plVar2 = local_78;
   local_res10 = (longlong *)((ulonglong)local_res10._4_4_ << 0x20);
   local_88 = local_78;
-  iVar4 = (**(code **)(*local_78 + 0x38))(local_78,&local_res10);
-  if (iVar4 < 0) {
+  iVar3 = (**(code **)(*local_78 + 0x38))(local_78,&local_res10);
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
   (**(code **)(*plVar2 + 0x10))();
-  iVar4 = (int)local_res10;
+  iVar3 = (int)local_res10;
   if ((int)local_res10 == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
@@ -411,14 +410,14 @@ bdLoginTaskFetchXboxOneToken::processAsyncOpResult(bdLoginTaskFetchXboxOneToken 
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
                ,"bdLoginTaskFetchXboxOneToken::processAsyncOpResult",0x4c,
                "Processing bdLogin fetchXboxOneToken task reply");
-  if (iVar4 == 1) {
+  if (iVar3 == 1) {
     local_70 = 0;
     local_98 = (longlong *)0x0;
-    iVar4 = (**(code **)(*(longlong *)pIVar5 + 0x40))(pIVar5,&local_98);
+    iVar3 = (**(code **)(*(longlong *)pIVar4 + 0x40))(pIVar4,&local_98);
     plVar2 = local_98;
-    if (iVar4 < 0) {
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     if (local_98 != (longlong *)0x0) {
       (**(code **)(*local_98 + 8))();
@@ -428,22 +427,22 @@ bdLoginTaskFetchXboxOneToken::processAsyncOpResult(bdLoginTaskFetchXboxOneToken 
     }
     local_res10 = plVar2;
     local_90 = 0;
-    iVar4 = (**(code **)(*plVar2 + 0x38))(plVar2,&local_90);
-    if (iVar4 < 0) {
+    iVar3 = (**(code **)(*plVar2 + 0x38))(plVar2,&local_90);
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
-    uVar6 = 0;
+    uVar5 = 0;
     if ((local_90 != 0) &&
-       (iVar4 = __Platform_WindowsDuplicateString(local_90,&local_60), uVar6 = local_60, iVar4 < 0))
+       (iVar3 = __Platform_WindowsDuplicateString(local_90,&local_60), uVar5 = local_60, iVar3 < 0))
     {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     __Platform_WindowsDeleteString(local_90);
-    _Src = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar6,0);
+    _Src = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar5,0);
     wcstombs_s(&local_70,this->m_xstsToken,0x1a80,_Src,0x1a80);
-    __Platform_WindowsDeleteString(uVar6);
+    __Platform_WindowsDeleteString(uVar5);
     (**(code **)(*plVar2 + 0x10))(plVar2);
     if (local_70 == 0) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
@@ -454,9 +453,9 @@ bdLoginTaskFetchXboxOneToken::processAsyncOpResult(bdLoginTaskFetchXboxOneToken 
                 (this,"Failed to process Xbox One platform token response.",FAILED);
     }
     else {
-      bVar3 = bdLoginConfig::getEnvironment((bdLoginConfig *)this->_padding_);
-      if ((int)CONCAT71(extraout_var,bVar3) == 3) {
-        bVar3 = discoverEnvironment(this);
+      env = bdLoginConfig::getEnvironment((bdLoginConfig *)this->_padding_);
+      if ((int)CONCAT71(extraout_var,env) == 3) {
+        env = discoverEnvironment(this);
       }
       else {
         bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -464,7 +463,7 @@ bdLoginTaskFetchXboxOneToken::processAsyncOpResult(bdLoginTaskFetchXboxOneToken 
                      ,"bdLoginTaskFetchXboxOneToken::processAsyncOpResult",0x5a,
                      "Using Client specified Environment");
       }
-      bdLoginResult::setEnvironment((bdLoginResult *)this->_padding_,bVar3);
+      bdLoginResult::setEnvironment((bdLoginResult *)this->_padding_,env);
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
                    ,"bdLoginTaskFetchXboxOneToken::processAsyncOpResult",0x61,
@@ -475,71 +474,71 @@ bdLoginTaskFetchXboxOneToken::processAsyncOpResult(bdLoginTaskFetchXboxOneToken 
     goto LAB_143701130;
   }
   local_68 = (longlong *)0x0;
-  if ((pIVar5 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
-     (iVar4 = (*(code *)**(undefined8 **)pIVar5)
-                        (pIVar5,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_68), iVar4 < 0))
+  if ((pIVar4 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
+     (iVar3 = (*(code *)**(undefined8 **)pIVar4)
+                        (pIVar4,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_68), iVar3 < 0))
   {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
   plVar2 = local_68;
   local_res18[0] = 0;
-  iVar4 = (**(code **)(*local_68 + 0x40))(local_68,local_res18);
-  if (iVar4 < 0) {
+  iVar3 = (**(code **)(*local_68 + 0x40))(local_68,local_res18);
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
-  bVar7 = local_res18[0] == -0x7fea23ee;
+  bVar6 = local_res18[0] == -0x7fea23ee;
   (**(code **)(*plVar2 + 0x10))(plVar2);
-  if (bVar7) {
-    pcVar9 = 
+  if (bVar6) {
+    format = 
     "GetTokenAndSignatureAsync failed with error XO_E_CONTENT_ISOLATION. Check XDP & Check SandboxId is correct and User is authorized to access the Sandbox."
     ;
-    uVar8 = 0x74;
+    line = 0x74;
 LAB_143700fce:
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
-                 ,"bdLoginTaskFetchXboxOneToken::processAsyncOpResult",uVar8,pcVar9);
+                 ,"bdLoginTaskFetchXboxOneToken::processAsyncOpResult",line,format);
   }
   else {
     local_88 = (longlong *)0x0;
-    if ((pIVar5 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
-       (iVar4 = (*(code *)**(undefined8 **)pIVar5)
-                          (pIVar5,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88), iVar4 < 0
+    if ((pIVar4 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
+       (iVar3 = (*(code *)**(undefined8 **)pIVar4)
+                          (pIVar4,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88), iVar3 < 0
        )) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     plVar2 = local_88;
     local_res20[0] = 0;
-    iVar4 = (**(code **)(*local_88 + 0x40))(local_88,local_res20);
-    if (iVar4 < 0) {
+    iVar3 = (**(code **)(*local_88 + 0x40))(local_88,local_res20);
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
-    bVar7 = local_res20[0] == -0x7822ffdf;
+    bVar6 = local_res20[0] == -0x7822ffdf;
     (**(code **)(*plVar2 + 0x10))(plVar2);
-    if (bVar7) {
-      pcVar9 = 
+    if (bVar6) {
+      format = 
       "GetTokenAndSignatureAsync failed with error AM_E_NO_TOKEN_REQUIRED. Ensure auth3 url is included in your NSAL configuration."
       ;
-      uVar8 = 0x7a;
+      line = 0x7a;
       goto LAB_143700fce;
     }
     local_a0 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-    if ((pIVar5 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
-       (iVar4 = (*(code *)**(undefined8 **)pIVar5)
-                          (pIVar5,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_a0), iVar4 < 0
+    if ((pIVar4 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
+       (iVar3 = (*(code *)**(undefined8 **)pIVar4)
+                          (pIVar4,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_a0), iVar3 < 0
        )) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     pIVar1 = local_a0;
     local_a8[0] = 0;
-    iVar4 = (**(code **)(*(longlong *)local_a0 + 0x40))(local_a0,local_a8);
-    if (iVar4 < 0) {
+    iVar3 = (**(code **)(*(longlong *)local_a0 + 0x40))(local_a0,local_a8);
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
@@ -549,8 +548,8 @@ LAB_143700fce:
   }
   updateXboxOneFetchTokenStatus(this,"Failed to fetch Xbox One platform token.",FAILED);
 LAB_143701130:
-  if (pIVar5 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+  if (pIVar4 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
   }
   return;
 }
@@ -581,15 +580,15 @@ void __thiscall bdLoginTaskFetchXboxOneToken::executeAsyncOp(bdLoginTaskFetchXbo
 {
   longlong *plVar1;
   longlong lVar2;
-  IUnknown *pIVar3;
+  IUnknown *ptr;
+  undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  int iVar7;
-  IUnknown *pIVar8;
+  bool bVar5;
+  int iVar6;
+  IUnknown *pIVar7;
+  bdWinRTPtr *pbVar8;
+  bdWinRTPtr *p;
   bdWinRTPtr *pbVar9;
-  bdWinRTPtr *pbVar10;
-  bdWinRTPtr *pbVar11;
   IUnknown *local_res10;
   undefined8 local_res18;
   undefined8 local_res20;
@@ -608,66 +607,66 @@ void __thiscall bdLoginTaskFetchXboxOneToken::executeAsyncOp(bdLoginTaskFetchXbo
   undefined1 local_50 [24];
   
   local_a0 = 0xfffffffffffffffe;
-  iVar7 = __Platform_WindowsCreateStringReference(&u_POST,4,local_80,&local_d8);
-  if (iVar7 < 0) {
+  iVar6 = __Platform_WindowsCreateStringReference(&u_POST,4,local_80,&local_d8);
+  if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar7);
+    __abi_WinRTraiseException(iVar6);
   }
   if (local_d8 == 0) {
     local_res18 = 0;
   }
   else {
-    iVar7 = __Platform_WindowsDuplicateString(local_d8,&local_d0);
-    if (iVar7 < 0) {
+    iVar6 = __Platform_WindowsDuplicateString(local_d8,&local_d0);
+    if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
     local_res18 = local_d0;
   }
-  uVar4 = local_res18;
-  pbVar10 = (bdWinRTPtr *)0x0;
-  iVar7 = __Platform_WindowsCreateStringReference
+  uVar3 = local_res18;
+  p = (bdWinRTPtr *)0x0;
+  iVar6 = __Platform_WindowsCreateStringReference
                     (L"Content-Type: application/json",0x1e,local_68,&local_c8);
-  if (iVar7 < 0) {
+  if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar7);
+    __abi_WinRTraiseException(iVar6);
   }
   if (local_c8 == 0) {
     local_res20 = 0;
   }
   else {
-    iVar7 = __Platform_WindowsDuplicateString(local_c8,&local_c0);
-    if (iVar7 < 0) {
+    iVar6 = __Platform_WindowsDuplicateString(local_c8,&local_c0);
+    if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
     local_res20 = local_c0;
   }
-  uVar5 = local_res20;
-  iVar7 = __Platform_WindowsCreateStringReference
+  uVar4 = local_res20;
+  iVar6 = __Platform_WindowsCreateStringReference
                     (L"https://auth3.prod.demonware.net",0x20,local_50,&local_b8);
-  if (-1 < iVar7) {
-    pbVar11 = pbVar10;
+  if (-1 < iVar6) {
+    pbVar9 = p;
     if ((local_b8 != 0) &&
-       (iVar7 = __Platform_WindowsDuplicateString(local_b8,&local_b0), pbVar11 = local_b0, iVar7 < 0
-       )) {
+       (iVar6 = __Platform_WindowsDuplicateString(local_b8,&local_b0), pbVar9 = local_b0, iVar6 < 0)
+       ) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(iVar6);
     }
-    pbVar9 = (this->m_asyncOp).m_ptr;
-    if (pbVar9 != (bdWinRTPtr *)0x0) {
+    pbVar8 = (this->m_asyncOp).m_ptr;
+    if (pbVar8 != (bdWinRTPtr *)0x0) {
       LOCK();
-      plVar1 = &pbVar9->_padding_;
+      plVar1 = &pbVar8->_padding_;
       lVar2 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if (((int)lVar2 == 1) && (pbVar9 = (this->m_asyncOp).m_ptr, pbVar9 != (bdWinRTPtr *)0x0)) {
-        (**(code **)pbVar9->_padding_)(pbVar9,1);
+      if (((int)lVar2 == 1) && (pbVar8 = (this->m_asyncOp).m_ptr, pbVar8 != (bdWinRTPtr *)0x0)) {
+        (**(code **)pbVar8->_padding_)(pbVar8,1);
       }
     }
     (this->m_asyncOp).m_ptr = (bdWinRTPtr *)0x0;
-    pbVar9 = (this->m_user).m_ptr;
-    if ((pbVar9 == (bdWinRTPtr *)0x0) || (bVar6 = bdWinRTPtr::notNull(pbVar9), !bVar6)) {
+    pbVar8 = (this->m_user).m_ptr;
+    if ((pbVar8 == (bdWinRTPtr *)0x0) || (bVar5 = bdWinRTPtr::notNull(pbVar8), !bVar5)) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
                    ,"bdLoginTaskFetchXboxOneToken::executeAsyncOp",0xaf,
@@ -687,18 +686,18 @@ void __thiscall bdLoginTaskFetchXboxOneToken::executeAsyncOp(bdLoginTaskFetchXbo
       *(undefined4 *)&this->_padding_ = 2;
     }
     else {
-      pIVar8 = bdWinRTPtr::get((this->m_user).m_ptr);
-      local_a8 = pIVar8;
-      if (pIVar8 != (IUnknown *)0x0) {
-        (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+      pIVar7 = bdWinRTPtr::get((this->m_user).m_ptr);
+      local_a8 = pIVar7;
+      if (pIVar7 != (IUnknown *)0x0) {
+        (**(code **)((longlong)*pIVar7 + 8))(pIVar7);
       }
       local_res10 = (IUnknown *)0x0;
-      local_98 = pIVar8;
-      iVar7 = (**(code **)((longlong)*pIVar8 + 0x80))(pIVar8,uVar4,pbVar11,uVar5,&local_res10);
-      pIVar3 = local_res10;
-      if (iVar7 < 0) {
+      local_98 = pIVar7;
+      iVar6 = (**(code **)((longlong)*pIVar7 + 0x80))(pIVar7,uVar3,pbVar9,uVar4,&local_res10);
+      ptr = local_res10;
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar7);
+        __abi_WinRTraiseException(iVar6);
       }
       if (local_res10 != (IUnknown *)0x0) {
         (**(code **)((longlong)*local_res10 + 8))();
@@ -706,8 +705,8 @@ void __thiscall bdLoginTaskFetchXboxOneToken::executeAsyncOp(bdLoginTaskFetchXbo
       if (local_res10 != (IUnknown *)0x0) {
         (**(code **)((longlong)*local_res10 + 0x10))();
       }
-      local_90 = pIVar3;
-      if (pIVar3 == (IUnknown *)0x0) {
+      local_90 = ptr;
+      if (ptr == (IUnknown *)0x0) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
                      ,"bdLoginTaskFetchXboxOneToken::executeAsyncOp",0x9c,
@@ -715,11 +714,11 @@ void __thiscall bdLoginTaskFetchXboxOneToken::executeAsyncOp(bdLoginTaskFetchXbo
         updateXboxOneFetchTokenStatus(this,"Failed to fetch Xbox One platform token.",FAILED);
       }
       else {
-        pbVar9 = bdMemory::allocate(0x18);
-        if (pbVar9 != (bdWinRTPtr *)0x0) {
-          pbVar10 = bdWinRTPtr::bdWinRTPtr(pbVar9,pIVar3);
+        pbVar8 = bdMemory::allocate(0x18);
+        if (pbVar8 != (bdWinRTPtr *)0x0) {
+          p = bdWinRTPtr::bdWinRTPtr(pbVar8,ptr);
         }
-        bdReference<bdWinRTPtr>::operator=(&this->m_asyncOp,pbVar10);
+        bdReference<bdWinRTPtr>::operator=(&this->m_asyncOp,p);
         bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
                      ,"bdLoginTaskFetchXboxOneToken::executeAsyncOp",0xa2,
@@ -727,18 +726,18 @@ void __thiscall bdLoginTaskFetchXboxOneToken::executeAsyncOp(bdLoginTaskFetchXbo
         updateXboxOneFetchTokenStatus
                   (this,"Attempting fetch Xbox One platform token.",FETCHING_FIRST_PARTY_TOKEN);
       }
-      if (pIVar3 != (IUnknown *)0x0) {
-        (**(code **)((longlong)*pIVar3 + 0x10))(pIVar3);
+      if (ptr != (IUnknown *)0x0) {
+        (**(code **)((longlong)*ptr + 0x10))(ptr);
       }
-      (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
+      (**(code **)((longlong)*pIVar7 + 0x10))(pIVar7);
     }
-    __Platform_WindowsDeleteString(pbVar11);
-    __Platform_WindowsDeleteString(uVar5);
+    __Platform_WindowsDeleteString(pbVar9);
     __Platform_WindowsDeleteString(uVar4);
+    __Platform_WindowsDeleteString(uVar3);
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar7);
+  __abi_WinRTraiseException(iVar6);
 }
 
 
@@ -770,8 +769,8 @@ void __thiscall bdLoginTaskFetchXboxOneToken::pump(bdLoginTaskFetchXboxOneToken 
   bdWinRTPtr *pbVar4;
   longlong lVar5;
   int iVar6;
-  int iVar7;
-  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar8;
+  int __hrArg;
+  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar7;
   bdPlatformUser this_00;
   int local_res8 [2];
   bdWinRTPtr *local_res10;
@@ -800,12 +799,12 @@ void __thiscall bdLoginTaskFetchXboxOneToken::pump(bdLoginTaskFetchXboxOneToken 
     }
     local_40 = &local_res10;
     local_res20 = local_res10;
-    pIVar8 = getAsyncOp((bdWinRTPtr *)&local_res20);
+    pIVar7 = getAsyncOp((bdWinRTPtr *)&local_res20);
     local_58 = (longlong *)0x0;
-    local_38 = pIVar8;
-    if ((pIVar8 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
-       (iVar6 = (*(code *)**(undefined8 **)pIVar8)
-                          (pIVar8,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_58), iVar6 < 0
+    local_38 = pIVar7;
+    if ((pIVar7 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
+       (iVar6 = (*(code *)**(undefined8 **)pIVar7)
+                          (pIVar7,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_58), iVar6 < 0
        )) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar6);
@@ -813,15 +812,15 @@ void __thiscall bdLoginTaskFetchXboxOneToken::pump(bdLoginTaskFetchXboxOneToken 
     plVar1 = local_58;
     local_res8[0] = 0;
     local_30 = local_58;
-    iVar7 = (**(code **)(*local_58 + 0x38))(local_58,local_res8);
+    __hrArg = (**(code **)(*local_58 + 0x38))(local_58,local_res8);
     iVar6 = local_res8[0];
-    if (iVar7 < 0) {
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar7);
+      __abi_WinRTraiseException(__hrArg);
     }
     (**(code **)(*plVar1 + 0x10))(plVar1);
-    if (pIVar8 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar8 + 0x10))(pIVar8);
+    if (pIVar7 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+      (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
     }
     if (local_res10 != (bdWinRTPtr *)0x0) {
       LOCK();
@@ -893,22 +892,22 @@ LAB_143701508:
 
 void __thiscall
 bdLoginTaskFetchXboxOneToken::updateXboxOneFetchTokenStatus
-          (bdLoginTaskFetchXboxOneToken *this,char *param_1,XboxOneFetchTokenStatusCode param_2)
+          (bdLoginTaskFetchXboxOneToken *this,char *messageInfo,XboxOneFetchTokenStatusCode code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
                  ,"bdLoginTaskFetchXboxOneToken::updateXboxOneFetchTokenStatus",0xca,
                  "Must provide valid message to update auth task status!");
-  this->m_fetchXboxOneTokenStatusCode = param_2;
-  bdStrlcpy(this->m_fetchXboxOneTokenStatusMessage,param_1,0x400);
-  if (param_2 - FAILED < 2) {
+  this->m_fetchXboxOneTokenStatusCode = code;
+  bdStrlcpy(this->m_fetchXboxOneTokenStatusMessage,messageInfo,0x400);
+  if (code - FAILED < 2) {
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchxboxonetoken.cpp"
                  ,"bdLoginTaskFetchXboxOneToken::updateXboxOneFetchTokenStatus",0xd2,
                  "Task finished after %2.1f seconds");
-    *(uint *)&this->_padding_ = (param_2 != FAILED) + 2;
+    *(uint *)&this->_padding_ = (code != FAILED) + 2;
   }
   return;
 }

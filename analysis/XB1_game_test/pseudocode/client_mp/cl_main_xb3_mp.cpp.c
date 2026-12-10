@@ -19,12 +19,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_CheckPlayerIsSignedIn(LocalClientNum_t param_1)
+void __cdecl Live_CheckPlayerIsSignedIn(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
   iVar1 = CL_GetLocalClientSignInState(iVar1);
   if (iVar1 < 1) {
     OnlineErrorManager::SetLastRecordedErrorCode
@@ -41,10 +41,10 @@ void __cdecl Live_CheckPlayerIsSignedIn(LocalClientNum_t param_1)
 void __cdecl CL_Live_ShowMarketplace(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
-  iVar1 = Cmd_LocalControllerIndex();
-  Live_ShowMarketplaceUI(iVar1,0);
+  controllerIndex = Cmd_LocalControllerIndex();
+  Live_ShowMarketplaceUI(controllerIndex,0);
   return;
 }
 
@@ -57,16 +57,16 @@ void __cdecl CL_Live_GetPermissions(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
-  LVar2 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    bVar1 = CL_IsLocalClientActive(LVar2);
+    bVar1 = CL_IsLocalClientActive(localClientNum);
     if (bVar1) {
-      Live_GetPermissions(LVar2);
+      Live_GetPermissions(localClientNum);
     }
-    LVar2 = LVar2 + LOCAL_CLIENT_1;
-  } while ((int)LVar2 < 2);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   return;
 }
 
@@ -86,10 +86,10 @@ void __cdecl CL_Hitch(void)
 void __cdecl CL_ChooseNextPlaylist(void)
 
 {
-  int iVar1;
+  int localControllerIndex;
   
-  iVar1 = Cmd_LocalControllerIndex();
-  Party_ChooseNextPlaylist(iVar1);
+  localControllerIndex = Cmd_LocalControllerIndex();
+  Party_ChooseNextPlaylist(localControllerIndex);
   return;
 }
 

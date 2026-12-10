@@ -43,28 +43,28 @@ bdGetUsersPresenceRequestV3::bdGetUsersPresenceRequestV3(bdGetUsersPresenceReque
 
 bdGetUsersPresenceRequestV3 * __thiscall
 bdGetUsersPresenceRequestV3::bdGetUsersPresenceRequestV3
-          (bdGetUsersPresenceRequestV3 *this,char *param_1,uint param_2,bdUserAccountID *param_3)
+          (bdGetUsersPresenceRequestV3 *this,char *context,uint numUsers,bdUserAccountID *users)
 
 {
   bdUserAccountID *this_00;
   longlong lVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_2;
+  uVar2 = (ulonglong)numUsers;
   this->_padding_ = (longlong)&_vftable_;
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   this_00 = this->m_users;
   _eh_vector_vbase_constructor_iterator_
             (this_00,0x48,0x19,bdUserAccountID::bdUserAccountID,bdUserAccountID::_vbase_destructor_)
   ;
-  this->m_numUsers = param_2;
-  bdHandleAssert(param_2 < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
+  this->m_numUsers = numUsers;
+  bdHandleAssert(numUsers < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bdgetuserspresencerequestv3.cpp"
                  ,"bdGetUsersPresenceRequestV3::setUsers",0x24,
                  "Number of users in the request exceeded the max limit.");
-  this->m_numUsers = param_2;
-  if (param_2 != 0) {
-    lVar1 = (longlong)param_3 - (longlong)this_00;
+  this->m_numUsers = numUsers;
+  if (numUsers != 0) {
+    lVar1 = (longlong)users - (longlong)this_00;
     do {
       bdUserAccountID::operator=(this_00,(bdUserAccountID *)(lVar1 + (longlong)this_00));
       this_00 = this_00 + 1;
@@ -78,10 +78,10 @@ bdGetUsersPresenceRequestV3::bdGetUsersPresenceRequestV3
 // 143665A30  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bdgetuserspresencerequestv3.cpp:29)
 
 void __thiscall
-bdGetUsersPresenceRequestV3::setContext(bdGetUsersPresenceRequestV3 *this,char *param_1)
+bdGetUsersPresenceRequestV3::setContext(bdGetUsersPresenceRequestV3 *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   return;
 }
 
@@ -90,22 +90,22 @@ bdGetUsersPresenceRequestV3::setContext(bdGetUsersPresenceRequestV3 *this,char *
 
 void __thiscall
 bdGetUsersPresenceRequestV3::setUsers
-          (bdGetUsersPresenceRequestV3 *this,uint param_1,bdUserAccountID *param_2)
+          (bdGetUsersPresenceRequestV3 *this,uint numUsers,bdUserAccountID *users)
 
 {
   bdUserAccountID *this_00;
   longlong lVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_1;
-  bdHandleAssert(param_1 < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
+  uVar2 = (ulonglong)numUsers;
+  bdHandleAssert(numUsers < 0x65,"numUsers <= BD_CROSS_PLATFORM_PRESENCE_MAX_NUM_USERS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bdgetuserspresencerequestv3.cpp"
                  ,"bdGetUsersPresenceRequestV3::setUsers",0x24,
                  "Number of users in the request exceeded the max limit.");
-  this->m_numUsers = param_1;
-  if (param_1 != 0) {
+  this->m_numUsers = numUsers;
+  if (numUsers != 0) {
     this_00 = this->m_users;
-    lVar1 = (longlong)param_2 - (longlong)this_00;
+    lVar1 = (longlong)users - (longlong)this_00;
     do {
       bdUserAccountID::operator=(this_00,(bdUserAccountID *)(lVar1 + (longlong)this_00));
       this_00 = this_00 + 1;
@@ -126,7 +126,7 @@ bdGetUsersPresenceRequestV3::setUsers
 
 bool __thiscall
 bdGetUsersPresenceRequestV3::restSerializeRequest
-          (bdGetUsersPresenceRequestV3 *this,bdRESTRequestBuilder *param_1)
+          (bdGetUsersPresenceRequestV3 *this,bdRESTRequestBuilder *builder)
 
 {
   uint uVar1;
@@ -145,17 +145,17 @@ bdGetUsersPresenceRequestV3::restSerializeRequest
   
   uStack_20 = 0x143665792;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1068;
-  bVar2 = bdRESTRequestBuilder::setServiceName(param_1,"social-service");
-  if ((bVar2) && (bVar2 = bdRESTRequestBuilder::setMethod(param_1,BD_GET), bVar2)) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
+  bVar2 = bdRESTRequestBuilder::setServiceName(builder,"social-service");
+  if ((bVar2) && (bVar2 = bdRESTRequestBuilder::setMethod(builder,BD_GET), bVar2)) {
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
     bVar2 = bdRESTURI::formatPath(pbVar3,"/v2/users/presence/");
     if ((bVar2) &&
        (bVar2 = bdRESTRequestBuilder::setResourceName
-                          (param_1,"UsersPresence","get_users_presence_v2"), bVar2)) {
-      this_00 = bdRESTRequestBuilder::headers(param_1);
+                          (builder,"UsersPresence","get_users_presence_v2"), bVar2)) {
+      this_00 = bdRESTRequestBuilder::headers(builder);
       bVar2 = bdRESTHeaders::setFieldAccept(this_00,BD_MIME_JSON);
       if (bVar2) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
         bVar2 = bdRESTURI::addQueryParam(pbVar3,"context",(this->m_context).m_buffer);
         if (bVar2) {
           bVar2 = true;
@@ -166,16 +166,16 @@ bdGetUsersPresenceRequestV3::restSerializeRequest
   }
   bVar2 = false;
 LAB_14366584a:
-  this_01 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_01 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar4 = bdLobbyService::getAuthInfo(this_01);
   if (bVar2) {
-    pbVar3 = bdRESTRequestBuilder::uri(param_1);
+    pbVar3 = bdRESTRequestBuilder::uri(builder);
     bVar2 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar4->m_clientID);
     if (bVar2) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
       bVar2 = bdRESTURI::addQueryParam(pbVar3,"titleID",pbVar4->m_titleID);
       if ((bVar2) && (this->m_numUsers != 0)) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
         uVar1 = this->m_numUsers;
         uVar6 = 0;
         local_1038[0] = 0;
@@ -226,7 +226,7 @@ LAB_143665945:
 
 bool __thiscall
 bdRESTURI::addQueryParam<bdUserAccountID>
-          (bdRESTURI *this,char *param_1,bdUserAccountID *param_2,uint param_3)
+          (bdRESTURI *this,char *key,bdUserAccountID *array,uint count)
 
 {
   bool bVar1;
@@ -244,16 +244,16 @@ bdRESTURI::addQueryParam<bdUserAccountID>
   local_1048[0] = 0;
   bVar1 = true;
   memset(local_1038,0,0x1000);
-  if (param_3 != 0) {
+  if (count != 0) {
     do {
       if (!bVar1) {
         return false;
       }
-      bVar1 = encodeArrayElement(this,param_2 + uVar3,local_1038,local_1048,0x1000);
+      bVar1 = encodeArrayElement(this,array + uVar3,local_1038,local_1048,0x1000);
       if (bVar1) {
         if (0xfff < local_1048[0] + 1) goto LAB_143665407;
         bVar1 = true;
-        if ((int)uVar3 + 1U < param_3) {
+        if ((int)uVar3 + 1U < count) {
           local_1038[local_1048[0]] = ',';
           local_1048[0] = local_1048[0] + 1;
         }
@@ -264,12 +264,12 @@ LAB_143665407:
       }
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_3);
+    } while (uVar2 < count);
     if (!bVar1) {
       return false;
     }
   }
-  bVar1 = addQueryParam(this,param_1,local_1038,BD_DONT_ENCODE);
+  bVar1 = addQueryParam(this,key,local_1038,BD_DONT_ENCODE);
   if (!bVar1) {
     return false;
   }

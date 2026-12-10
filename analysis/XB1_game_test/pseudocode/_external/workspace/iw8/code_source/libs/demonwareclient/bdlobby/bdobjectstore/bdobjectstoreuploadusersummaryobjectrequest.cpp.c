@@ -4,8 +4,8 @@
 
 bdObjectStoreUploadUserSummaryObjectRequest * __thiscall
 bdObjectStoreUploadUserSummaryObjectRequest::bdObjectStoreUploadUserSummaryObjectRequest
-          (bdObjectStoreUploadUserSummaryObjectRequest *this,char *param_1,
-          bdObjectStoreObject *param_2)
+          (bdObjectStoreUploadUserSummaryObjectRequest *this,char *context,
+          bdObjectStoreObject *object)
 
 {
   int in_R9D;
@@ -24,7 +24,7 @@ bdObjectStoreUploadUserSummaryObjectRequest::bdObjectStoreUploadUserSummaryObjec
    ((this->m_object).m_metadata.m_context +
    (longlong)*(int *)(*(longlong *)&this->field_0x28 + 4) + -8) = &_vftable__for__bdReferencable__;
   bdObjectStoreObject::bdObjectStoreObject(&this->m_object);
-  init(this,param_1,param_2);
+  init(this,context,object);
   return this;
 }
 
@@ -33,8 +33,8 @@ bdObjectStoreUploadUserSummaryObjectRequest::bdObjectStoreUploadUserSummaryObjec
 
 bdObjectStoreUploadUserSummaryObjectRequest * __thiscall
 bdObjectStoreUploadUserSummaryObjectRequest::bdObjectStoreUploadUserSummaryObjectRequest
-          (bdObjectStoreUploadUserSummaryObjectRequest *this,char *param_1,char *param_2,
-          bdObjectStoreObject *param_3)
+          (bdObjectStoreUploadUserSummaryObjectRequest *this,char *client,char *context,
+          bdObjectStoreObject *object)
 
 {
   int in_stack_00000028;
@@ -53,7 +53,7 @@ bdObjectStoreUploadUserSummaryObjectRequest::bdObjectStoreUploadUserSummaryObjec
    ((this->m_object).m_metadata.m_context +
    (longlong)*(int *)(*(longlong *)&this->field_0x28 + 4) + -8) = &_vftable__for__bdReferencable__;
   bdObjectStoreObject::bdObjectStoreObject(&this->m_object);
-  init(this,param_2,param_3);
+  init(this,context,object);
   return this;
 }
 
@@ -62,8 +62,8 @@ bdObjectStoreUploadUserSummaryObjectRequest::bdObjectStoreUploadUserSummaryObjec
 
 void __thiscall
 bdObjectStoreUploadUserSummaryObjectRequest::init
-          (bdObjectStoreUploadUserSummaryObjectRequest *this,char *param_1,
-          bdObjectStoreObject *param_2)
+          (bdObjectStoreUploadUserSummaryObjectRequest *this,char *context,
+          bdObjectStoreObject *object)
 
 {
   bdObjectStoreObjectIDOwnerType bVar1;
@@ -71,10 +71,10 @@ bdObjectStoreUploadUserSummaryObjectRequest::init
   bdObjectStoreObjectID *pbVar3;
   undefined7 extraout_var;
   
-  pbVar2 = bdObjectStoreObject::getMetadata(param_2);
+  pbVar2 = bdObjectStoreObject::getMetadata(object);
   pbVar3 = bdObjectStoreMetadata::getObjectID(pbVar2);
   bdObjectStoreObjectID::getOwnerType(pbVar3);
-  pbVar2 = bdObjectStoreObject::getMetadata(param_2);
+  pbVar2 = bdObjectStoreObject::getMetadata(object);
   pbVar3 = bdObjectStoreMetadata::getObjectID(pbVar2);
   bVar1 = bdObjectStoreObjectID::getOwnerType(pbVar3);
   bdHandleAssert((int)CONCAT71(extraout_var,bVar1) == 2,
@@ -83,11 +83,11 @@ bdObjectStoreUploadUserSummaryObjectRequest::init
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoreuploadusersummaryobjectrequest.cpp"
                  ,"bdObjectStoreUploadUserSummaryObjectRequest::init",0x20,
                  "Object passed in is not a UserSummary Object. Type [%d]");
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  bdObjectStoreMetadata::operator=(&(this->m_object).m_metadata,&param_2->m_metadata);
-  (this->m_object).m_contentPtr = param_2->m_contentPtr;
-  (this->m_object).m_contentSize = param_2->m_contentSize;
-  (this->m_object).m_downloadInterceptor = param_2->m_downloadInterceptor;
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bdObjectStoreMetadata::operator=(&(this->m_object).m_metadata,&object->m_metadata);
+  (this->m_object).m_contentPtr = object->m_contentPtr;
+  (this->m_object).m_contentSize = object->m_contentSize;
+  (this->m_object).m_downloadInterceptor = object->m_downloadInterceptor;
   return;
 }
 
@@ -109,7 +109,8 @@ bdObjectStoreUploadUserSummaryObjectRequest::reset
 
 bool __thiscall
 bdObjectStoreUploadUserSummaryObjectRequest::deserialize
-          (bdObjectStoreUploadUserSummaryObjectRequest *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreUploadUserSummaryObjectRequest *this,
+          bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -128,16 +129,16 @@ bdObjectStoreUploadUserSummaryObjectRequest::deserialize
 
 bool __thiscall
 bdObjectStoreUploadUserSummaryObjectRequest::serializeWithLobbyService
-          (bdObjectStoreUploadUserSummaryObjectRequest *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdObjectStoreUploadUserSummaryObjectRequest *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
   bool bVar1;
   bdObjectStoreMetadata *this_00;
   bdObjectStoreObjectID *this_01;
-  char *pcVar2;
-  char *pcVar3;
-  char *pcVar4;
+  char *client;
+  char *objectName;
+  char *owner;
   undefined1 auStackY_478 [32];
   char local_438 [1024];
   ulonglong local_38;
@@ -145,16 +146,16 @@ bdObjectStoreUploadUserSummaryObjectRequest::serializeWithLobbyService
   local_38 = __security_cookie ^ (ulonglong)auStackY_478;
   this_00 = bdObjectStoreObject::getMetadata((bdObjectStoreObject *)&this->field_0x10);
   this_01 = bdObjectStoreMetadata::getObjectID(this_00);
-  pcVar2 = bdObjectStoreRequestBase::getClientIDFromAuthInfo
-                     ((bdObjectStoreRequestBase *)&this[-1].m_object.m_contentSize,param_2);
-  pcVar3 = bdObjectStoreObjectID::getObjectName(this_01);
-  pcVar4 = bdObjectStoreObjectID::getOwner(this_01);
+  client = bdObjectStoreRequestBase::getClientIDFromAuthInfo
+                     ((bdObjectStoreRequestBase *)&this[-1].m_object.m_contentSize,lobbyService);
+  objectName = bdObjectStoreObjectID::getObjectName(this_01);
+  owner = bdObjectStoreObjectID::getOwner(this_01);
   bdObjectStoreRequestBase::buildUserSummaryObjectURL
-            ((bdObjectStoreRequestBase *)&this[-1].m_object.m_contentSize,local_438,0x400,pcVar4,
-             pcVar3,pcVar2,(char *)((longlong)&this[-1].m_object.m_downloadInterceptor + 4));
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,"PUT",0x10);
+            ((bdObjectStoreRequestBase *)&this[-1].m_object.m_contentSize,local_438,0x400,owner,
+             objectName,client,(char *)((longlong)&this[-1].m_object.m_downloadInterceptor + 4));
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,"PUT",0x10);
   if (bVar1) {
-    bdStructBufferSerializer::writeString(param_1,2,local_438,0x400);
+    bdStructBufferSerializer::writeString(serializer,2,local_438,0x400);
   }
   return true;
 }

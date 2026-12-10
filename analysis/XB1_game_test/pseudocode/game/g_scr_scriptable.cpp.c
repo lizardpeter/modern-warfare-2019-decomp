@@ -9,15 +9,15 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableOrigin(uint param_1)
+void __cdecl GScr_GetScriptableOrigin(uint scriptableIndex)
 
 {
-  scrContext_t *psVar1;
-  vec3_t *pvVar2;
+  scrContext_t *scrContext;
+  vec3_t *value;
   
-  psVar1 = ScriptContext_Server();
-  pvVar2 = ScriptableSv_GetInstanceOrigin(param_1);
-  Scr_AddVector(psVar1,pvVar2->v);
+  scrContext = ScriptContext_Server();
+  value = ScriptableSv_GetInstanceOrigin(scriptableIndex);
+  Scr_AddVector(scrContext,value->v);
   return;
 }
 
@@ -48,41 +48,41 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetScriptableOrigin(uint param_1)
+void __cdecl GScr_SetScriptableOrigin(uint scriptableIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
-  vec3_t *pvVar3;
+  scrContext_t *scrContext;
+  vec3_t *angles;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  psVar2 = ScriptContext_Server();
-  bVar1 = ScriptableSv_GetInstanceInUse(param_1);
+  scrContext = ScriptContext_Server();
+  bVar1 = ScriptableSv_GetInstanceInUse(scriptableIndex);
   if (!bVar1) {
-    Scr_ObjectError(COM_ERR_5858,psVar2,"This scriptable is no longer in use.");
+    Scr_ObjectError(COM_ERR_5858,scrContext,"This scriptable is no longer in use.");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= param_1) {
-    Scr_ObjectError(COM_ERR_5859,psVar2,
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= scriptableIndex) {
+    Scr_ObjectError(COM_ERR_5859,scrContext,
                     "Can only set the origin on a reserved scriptable. Scriptable is map-based.");
   }
-  bVar1 = ScriptableSv_GetInstanceHasEntity(param_1);
+  bVar1 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
   if (bVar1) {
-    Scr_ObjectError(COM_ERR_5860,psVar2,
+    Scr_ObjectError(COM_ERR_5860,scrContext,
                     "Can only set the origin on standalone scriptables. Scriptable is attached to an entity."
                    );
   }
-  bVar1 = ScriptableSv_HasParentEntity(param_1);
+  bVar1 = ScriptableSv_HasParentEntity(scriptableIndex);
   if (bVar1) {
-    Scr_ObjectError(COM_ERR_6251,psVar2,
+    Scr_ObjectError(COM_ERR_6251,scrContext,
                     "Can\'t set the origin directly when we have a parent entity");
   }
-  Scr_GetVector(psVar2,0,&local_28);
-  pvVar3 = ScriptableSv_GetInstanceAngles(param_1);
-  ScriptableSv_SetOriginAndAngles(param_1,&local_28,pvVar3);
+  Scr_GetVector(scrContext,0,&local_28);
+  angles = ScriptableSv_GetInstanceAngles(scriptableIndex);
+  ScriptableSv_SetOriginAndAngles(scriptableIndex,&local_28,angles);
   return;
 }
 
@@ -96,15 +96,15 @@ void __cdecl GScr_SetScriptableOrigin(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableCursorHintParm(uint param_1)
+void __cdecl GScr_GetScriptableCursorHintParm(uint scriptableIndex)
 
 {
-  scrContext_t *psVar1;
-  ScriptableServerSpecificContext *pSVar2;
+  scrContext_t *scrContext;
+  ScriptableServerSpecificContext *pSVar1;
   
-  psVar1 = ScriptContext_Server();
-  pSVar2 = ScriptableSv_GetInstanceServerContext(param_1);
-  Scr_AddInt(psVar1,pSVar2->cursorHintParm);
+  scrContext = ScriptContext_Server();
+  pSVar1 = ScriptableSv_GetInstanceServerContext(scriptableIndex);
+  Scr_AddInt(scrContext,pSVar1->cursorHintParm);
   return;
 }
 
@@ -118,17 +118,17 @@ void __cdecl GScr_GetScriptableCursorHintParm(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_SetScriptableCursorHintParm(uint param_1)
+void __cdecl GScr_SetScriptableCursorHintParm(uint scriptableIndex)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
-  ScriptableServerSpecificContext *pSVar3;
+  scrContext_t *scrContext;
+  ScriptableServerSpecificContext *pSVar2;
   
-  psVar2 = ScriptContext_Server();
-  pSVar3 = ScriptableSv_GetInstanceServerContext(param_1);
-  iVar1 = Scr_GetInt(psVar2,0);
-  pSVar3->cursorHintParm = iVar1;
+  scrContext = ScriptContext_Server();
+  pSVar2 = ScriptableSv_GetInstanceServerContext(scriptableIndex);
+  iVar1 = Scr_GetInt(scrContext,0);
+  pSVar2->cursorHintParm = iVar1;
   return;
 }
 
@@ -142,15 +142,15 @@ void __cdecl GScr_SetScriptableCursorHintParm(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableAngles(uint param_1)
+void __cdecl GScr_GetScriptableAngles(uint scriptableIndex)
 
 {
-  scrContext_t *psVar1;
-  vec3_t *pvVar2;
+  scrContext_t *scrContext;
+  vec3_t *value;
   
-  psVar1 = ScriptContext_Server();
-  pvVar2 = ScriptableSv_GetInstanceAngles(param_1);
-  Scr_AddVector(psVar1,pvVar2->v);
+  scrContext = ScriptContext_Server();
+  value = ScriptableSv_GetInstanceAngles(scriptableIndex);
+  Scr_AddVector(scrContext,value->v);
   return;
 }
 
@@ -164,15 +164,15 @@ void __cdecl GScr_GetScriptableAngles(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableType(uint param_1)
+void __cdecl GScr_GetScriptableType(uint scriptableIndex)
 
 {
-  scr_string_t sVar1;
-  scrContext_t *psVar2;
+  scr_string_t value;
+  scrContext_t *scrContext;
   
-  psVar2 = ScriptContext_Server();
-  sVar1 = ScriptableSv_GetInstanceType(param_1);
-  Scr_AddConstString(psVar2,sVar1);
+  scrContext = ScriptContext_Server();
+  value = ScriptableSv_GetInstanceType(scriptableIndex);
+  Scr_AddConstString(scrContext,value);
   return;
 }
 
@@ -197,7 +197,8 @@ void __cdecl GScr_GetScriptableType(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-ScriptableServerSpecificContext * __cdecl ScriptableSv_GetInstanceServerContext(uint param_1)
+ScriptableServerSpecificContext * __cdecl
+ScriptableSv_GetInstanceServerContext(uint scriptableIndex)
 
 {
   if (g_scriptableSv_instanceContexts == (ScriptableInstanceServerContext *)0x0) {
@@ -206,7 +207,7 @@ ScriptableServerSpecificContext * __cdecl ScriptableSv_GetInstanceServerContext(
                        ,99,ASSERT_TYPE_ASSERT,"( g_scriptableSv_instanceContexts )","%s");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.serverInstanceCount <= param_1) {
+  if (g_scriptableWorldCounts.serverInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -216,7 +217,7 @@ ScriptableServerSpecificContext * __cdecl ScriptableSv_GetInstanceServerContext(
                        "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  return &g_scriptableSv_instanceContexts[param_1].serverContext;
+  return &g_scriptableSv_instanceContexts[scriptableIndex].serverContext;
 }
 
 
@@ -230,18 +231,18 @@ ScriptableServerSpecificContext * __cdecl ScriptableSv_GetInstanceServerContext(
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableEntityLink(uint param_1)
+void __cdecl GScr_GetScriptableEntityLink(uint scriptableIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
-  ScriptableInstanceContext *pSVar3;
+  scrContext_t *scrContext;
+  ScriptableInstanceContext *pSVar2;
   
-  psVar2 = ScriptContext_Server();
-  bVar1 = ScriptableSv_GetInstanceHasEntity(param_1);
+  scrContext = ScriptContext_Server();
+  bVar1 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
   if (bVar1) {
-    pSVar3 = ScriptableSv_GetInstanceCommonContext(param_1);
-    Scr_AddEntityNum(psVar2,*(int *)&pSVar3->field_0x40,ENTITY_CLASS_GENTITY);
+    pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+    Scr_AddEntityNum(scrContext,*(int *)&pSVar2->field_0x40,ENTITY_CLASS_GENTITY);
   }
   return;
 }
@@ -268,17 +269,17 @@ void __cdecl GScr_GetScriptableEntityLink(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableLinkName(uint param_1)
+void __cdecl GScr_GetScriptableLinkName(uint scriptableIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   ScriptableInstance *local_res10 [3];
   
-  bVar1 = ScriptableCommon_GetMapInstance(param_1,local_res10);
+  bVar1 = ScriptableCommon_GetMapInstance(scriptableIndex,local_res10);
   if ((bVar1) && (local_res10[0]->script_linkname != 0)) {
-    psVar2 = ScriptContext_Server();
-    Scr_AddConstString(psVar2,local_res10[0]->script_linkname);
+    scrContext = ScriptContext_Server();
+    Scr_AddConstString(scrContext,local_res10[0]->script_linkname);
     return;
   }
   return;
@@ -306,17 +307,17 @@ void __cdecl GScr_GetScriptableLinkName(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableLinkTo(uint param_1)
+void __cdecl GScr_GetScriptableLinkTo(uint scriptableIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   ScriptableInstance *local_res10 [3];
   
-  bVar1 = ScriptableCommon_GetMapInstance(param_1,local_res10);
+  bVar1 = ScriptableCommon_GetMapInstance(scriptableIndex,local_res10);
   if ((bVar1) && (local_res10[0]->script_linkto != 0)) {
-    psVar2 = ScriptContext_Server();
-    Scr_AddConstString(psVar2,local_res10[0]->script_linkto);
+    scrContext = ScriptContext_Server();
+    Scr_AddConstString(scrContext,local_res10[0]->script_linkto);
     return;
   }
   return;
@@ -348,14 +349,14 @@ void __cdecl GScr_GetScriptableLinkTo(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl ScriptableCommon_GetMapInstance(uint param_1,ScriptableInstance **param_2)
+bool __cdecl ScriptableCommon_GetMapInstance(uint scriptableIndex,ScriptableInstance **outInstance)
 
 {
   bool bVar1;
   uint uVar2;
   
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_1) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
@@ -365,7 +366,7 @@ bool __cdecl ScriptableCommon_GetMapInstance(uint param_1,ScriptableInstance **p
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (ScriptableInstance **)0x0) {
+  if (outInstance == (ScriptableInstance **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                        ,0x82,ASSERT_TYPE_ASSERT,"( outInstance )","%s");
@@ -383,12 +384,12 @@ bool __cdecl ScriptableCommon_GetMapInstance(uint param_1,ScriptableInstance **p
   }
   uVar2 = ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
           g_scriptableWorldCounts.runtimeInstanceCount;
-  if (param_1 < uVar2) {
-    *param_2 = (ScriptableInstance *)0x0;
+  if (scriptableIndex < uVar2) {
+    *outInstance = (ScriptableInstance *)0x0;
     bVar1 = false;
   }
   else {
-    uVar2 = param_1 - uVar2;
+    uVar2 = scriptableIndex - uVar2;
     if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
@@ -398,7 +399,7 @@ bool __cdecl ScriptableCommon_GetMapInstance(uint param_1,ScriptableInstance **p
                          "mapInstanceIndex doesn\'t index cm.mapEnts->scriptableMapEnts.mapInstanceCount\n\t%i not in [0, %i)"
                         );
     }
-    *param_2 = ((cm.mapEnts)->scriptableMapEnts).mapInstances + uVar2;
+    *outInstance = ((cm.mapEnts)->scriptableMapEnts).mapInstances + uVar2;
     bVar1 = true;
   }
   return bVar1;
@@ -426,17 +427,17 @@ bool __cdecl ScriptableCommon_GetMapInstance(uint param_1,ScriptableInstance **p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableTarget(uint param_1)
+void __cdecl GScr_GetScriptableTarget(uint scriptableIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   ScriptableInstance *local_res10 [3];
   
-  bVar1 = ScriptableCommon_GetMapInstance(param_1,local_res10);
+  bVar1 = ScriptableCommon_GetMapInstance(scriptableIndex,local_res10);
   if ((bVar1) && (local_res10[0]->target != 0)) {
-    psVar2 = ScriptContext_Server();
-    Scr_AddConstString(psVar2,local_res10[0]->target);
+    scrContext = ScriptContext_Server();
+    Scr_AddConstString(scrContext,local_res10[0]->target);
     return;
   }
   return;
@@ -464,17 +465,17 @@ void __cdecl GScr_GetScriptableTarget(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableTargetname(uint param_1)
+void __cdecl GScr_GetScriptableTargetname(uint scriptableIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   ScriptableInstance *local_res10 [3];
   
-  bVar1 = ScriptableCommon_GetMapInstance(param_1,local_res10);
+  bVar1 = ScriptableCommon_GetMapInstance(scriptableIndex,local_res10);
   if ((bVar1) && (local_res10[0]->targetname != 0)) {
-    psVar2 = ScriptContext_Server();
-    Scr_AddConstString(psVar2,local_res10[0]->targetname);
+    scrContext = ScriptContext_Server();
+    Scr_AddConstString(scrContext,local_res10[0]->targetname);
     return;
   }
   return;
@@ -502,17 +503,17 @@ void __cdecl GScr_GetScriptableTargetname(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableNoteworthy(uint param_1)
+void __cdecl GScr_GetScriptableNoteworthy(uint scriptableIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   ScriptableInstance *local_res10 [3];
   
-  bVar1 = ScriptableCommon_GetMapInstance(param_1,local_res10);
+  bVar1 = ScriptableCommon_GetMapInstance(scriptableIndex,local_res10);
   if ((bVar1) && (local_res10[0]->script_noteworthy != 0)) {
-    psVar2 = ScriptContext_Server();
-    Scr_AddConstString(psVar2,local_res10[0]->script_noteworthy);
+    scrContext = ScriptContext_Server();
+    Scr_AddConstString(scrContext,local_res10[0]->script_noteworthy);
     return;
   }
   return;
@@ -541,20 +542,20 @@ void __cdecl GScr_GetScriptableNoteworthy(uint param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableClassname(uint param_1)
+void __cdecl GScr_GetScriptableClassname(uint scriptableIndex)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   ScriptableInstance *local_res10 [3];
   
-  psVar2 = ScriptContext_Server();
-  bVar1 = ScriptableCommon_GetMapInstance(param_1,local_res10);
+  scrContext = ScriptContext_Server();
+  bVar1 = ScriptableCommon_GetMapInstance(scriptableIndex,local_res10);
   if (bVar1) {
-    Scr_AddConstString(psVar2,local_res10[0]->classname);
+    Scr_AddConstString(scrContext,local_res10[0]->classname);
     return;
   }
-  Scr_AddConstString(psVar2,scr_const.scriptable);
+  Scr_AddConstString(scrContext,scr_const.scriptable);
   return;
 }
 
@@ -568,13 +569,13 @@ void __cdecl GScr_GetScriptableClassname(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetScriptableIndex(uint param_1)
+void __cdecl GScr_GetScriptableIndex(uint scriptableIndex)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_AddInt(psVar1,param_1);
+  scrContext = ScriptContext_Server();
+  Scr_AddInt(scrContext,scriptableIndex);
   return;
 }
 
@@ -603,8 +604,8 @@ void __cdecl GScr_GetScriptableIndex(uint param_1)
 
 void __cdecl
 GScr_GetScriptableArray
-          (scrContext_t *param_1,uint param_2,uint param_3,int *param_4,scr_string_t param_5,
-          vec3_t *param_6,float param_7,scr_string_t param_8)
+          (scrContext_t *scrContext,uint begin,uint end,int *offset,scr_string_t name,
+          vec3_t *fromOrigin,float radius,scr_string_t partName)
 
 {
   bool bVar1;
@@ -612,106 +613,106 @@ GScr_GetScriptableArray
   ScriptableInstanceContext *pSVar3;
   vec3_t *pvVar4;
   ScriptablePartDef *pSVar5;
-  ComErrorCode CVar6;
-  longlong lVar7;
-  undefined *puVar8;
-  char *pcVar9;
-  float fVar10;
+  ComErrorCode uniqueErrorCode;
+  longlong lVar6;
+  undefined *puVar7;
+  char *error;
+  float fVar8;
   float local_50;
   undefined4 uStack_4c;
   
-  if (param_3 < param_2) {
+  if (end < begin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",0x165,
                        ASSERT_TYPE_ASSERT,"( begin <= end )","%s");
   }
-  puVar8 = (undefined *)0x0;
-  fVar10 = param_7 * param_7;
-  if (param_6 != (vec3_t *)0x0) {
-    local_50 = param_6->v[0];
+  puVar7 = (undefined *)0x0;
+  fVar8 = radius * radius;
+  if (fromOrigin != (vec3_t *)0x0) {
+    local_50 = fromOrigin->v[0];
     if (((((uint)local_50 & 0x7f800000) == 0x7f800000) ||
-        (local_50 = param_6->v[1], ((uint)local_50 & 0x7f800000) == 0x7f800000)) ||
-       (local_50 = param_6->v[2], ((uint)local_50 & 0x7f800000) == 0x7f800000)) {
+        (local_50 = fromOrigin->v[1], ((uint)local_50 & 0x7f800000) == 0x7f800000)) ||
+       (local_50 = fromOrigin->v[2], ((uint)local_50 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",0x16c,
                          ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( *fromOrigin )[0] ) && !IS_NAN( ( *fromOrigin )[1] ) && !IS_NAN( ( *fromOrigin )[2] ) )"
                          ,"%s");
     }
-    if (fVar10 < 0.0) {
+    if (fVar8 < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",0x16d,
                          ASSERT_TYPE_ASSERT,"( radiusSq >= 0 )","%s");
     }
   }
-  if (param_4 != (int *)0x0) {
-    if (0xb < (uint)*param_4) {
+  if (offset != (int *)0x0) {
+    if (0xb < (uint)*offset) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",0x173,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( *offset ) < (unsigned)( S_SCRIPTABLE_FIELD_COUNT )",
                          "*offset doesn\'t index S_SCRIPTABLE_FIELD_COUNT\n\t%i not in [0, %i)");
     }
-    lVar7 = (longlong)*param_4 * 0x30;
-    puVar8 = &s_scriptableFields + lVar7;
-    if (*(int *)(&DAT_143d897d8 + lVar7) == 5) {
-      if (*(longlong *)(&DAT_143d897d0 + lVar7) != -1) goto LAB_140a57fc6;
-      pcVar9 = "key cannot be used for lookup";
-      CVar6 = COM_ERR_2780;
+    lVar6 = (longlong)*offset * 0x30;
+    puVar7 = &s_scriptableFields + lVar6;
+    if (*(int *)(&DAT_143d897d8 + lVar6) == 5) {
+      if (*(longlong *)(&DAT_143d897d0 + lVar6) != -1) goto LAB_140a57fc6;
+      error = "key cannot be used for lookup";
+      uniqueErrorCode = COM_ERR_2780;
     }
     else {
-      pcVar9 = "key is not internally a string";
-      CVar6 = COM_ERR_2779;
+      error = "key is not internally a string";
+      uniqueErrorCode = COM_ERR_2779;
     }
-    Scr_ParamError(CVar6,param_1,1,pcVar9);
+    Scr_ParamError(uniqueErrorCode,scrContext,1,error);
   }
 LAB_140a57fc6:
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   do {
-    if (param_3 <= param_2) {
+    if (end <= begin) {
       return;
     }
-    bVar1 = ScriptableSv_GetInstanceInUse(param_2);
+    bVar1 = ScriptableSv_GetInstanceInUse(begin);
     if ((bVar1) &&
-       (pSVar3 = ScriptableSv_GetInstanceCommonContext(param_2), pSVar3->field_0x5f == '\0')) {
-      if (param_4 == (int *)0x0) {
-        if (param_5 != 0) {
-          sVar2 = ScriptableSv_GetInstanceType(param_2);
+       (pSVar3 = ScriptableSv_GetInstanceCommonContext(begin), pSVar3->field_0x5f == '\0')) {
+      if (offset == (int *)0x0) {
+        if (name != 0) {
+          sVar2 = ScriptableSv_GetInstanceType(begin);
 LAB_140a580bd:
-          if (sVar2 != param_5) goto LAB_140a58130;
+          if (sVar2 != name) goto LAB_140a58130;
         }
-        if (((param_6 == (vec3_t *)0x0) ||
-            (pvVar4 = ScriptableSv_GetInstanceOrigin(param_2),
-            (param_6->v[1] - pvVar4->v[1]) * (param_6->v[1] - pvVar4->v[1]) +
-            (param_6->v[0] - pvVar4->v[0]) * (param_6->v[0] - pvVar4->v[0]) +
-            (param_6->v[2] - pvVar4->v[2]) * (param_6->v[2] - pvVar4->v[2]) <= fVar10)) &&
-           ((param_8 == 0 ||
-            (pSVar5 = ScriptableSv_GetPartScriptedDefFromName(param_2,param_8,false),
+        if (((fromOrigin == (vec3_t *)0x0) ||
+            (pvVar4 = ScriptableSv_GetInstanceOrigin(begin),
+            (fromOrigin->v[1] - pvVar4->v[1]) * (fromOrigin->v[1] - pvVar4->v[1]) +
+            (fromOrigin->v[0] - pvVar4->v[0]) * (fromOrigin->v[0] - pvVar4->v[0]) +
+            (fromOrigin->v[2] - pvVar4->v[2]) * (fromOrigin->v[2] - pvVar4->v[2]) <= fVar8)) &&
+           ((partName == 0 ||
+            (pSVar5 = ScriptableSv_GetPartScriptedDefFromName(begin,partName,false),
             pSVar5 != (ScriptablePartDef *)0x0)))) {
-          Scr_AddEntityNum(param_1,param_2,ENTITY_CLASS_SCRIPTABLE);
-          Scr_AddArray(param_1);
+          Scr_AddEntityNum(scrContext,begin,ENTITY_CLASS_SCRIPTABLE);
+          Scr_AddArray(scrContext);
         }
       }
       else {
-        if (puVar8 == (undefined *)0x0) {
+        if (puVar7 == (undefined *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",
                              0x191,ASSERT_TYPE_ASSERT,"( field )","%s");
         }
-        bVar1 = ScriptableCommon_GetMapInstance(param_2,(ScriptableInstance **)&local_50);
+        bVar1 = ScriptableCommon_GetMapInstance(begin,(ScriptableInstance **)&local_50);
         if (bVar1) {
           if (CONCAT44(uStack_4c,local_50) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",
                                0x199,ASSERT_TYPE_ASSERT,"( instance )","%s");
           }
-          sVar2 = *(scr_string_t *)(CONCAT44(uStack_4c,local_50) + *(longlong *)(puVar8 + 0x20));
+          sVar2 = *(scr_string_t *)(CONCAT44(uStack_4c,local_50) + *(longlong *)(puVar7 + 0x20));
           if (sVar2 != 0) goto LAB_140a580bd;
         }
       }
     }
 LAB_140a58130:
-    param_2 = param_2 + 1;
+    begin = begin + 1;
   } while( true );
 }
 
@@ -729,18 +730,19 @@ LAB_140a58130:
 void __cdecl GScr_AddFieldsForScriptable(void)
 
 {
-  scrContext_t *psVar1;
-  undefined8 *puVar2;
-  uint uVar3;
+  scrContext_t *scrContext;
+  undefined8 *puVar1;
+  uint offset;
   
-  psVar1 = ScriptContext_Server();
-  puVar2 = (undefined8 *)&s_scriptableFields;
-  uVar3 = 0;
+  scrContext = ScriptContext_Server();
+  puVar1 = (undefined8 *)&s_scriptableFields;
+  offset = 0;
   do {
-    Scr_AddClassField(psVar1,ENTITY_CLASS_SCRIPTABLE,*(uint *)*puVar2,*(uint *)(puVar2 + 1),uVar3);
-    uVar3 = uVar3 + 1;
-    puVar2 = puVar2 + 6;
-  } while (uVar3 < 0xc);
+    Scr_AddClassField(scrContext,ENTITY_CLASS_SCRIPTABLE,*(uint *)*puVar1,*(uint *)(puVar1 + 1),
+                      offset);
+    offset = offset + 1;
+    puVar1 = puVar1 + 6;
+  } while (offset < 0xc);
   return;
 }
 
@@ -768,111 +770,111 @@ void __cdecl GScr_AddFieldsForScriptable(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Scriptable_GetField(int param_1,int param_2)
+void __cdecl GScr_Scriptable_GetField(int entnum,int offset)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  ScriptableServerSpecificContext *pSVar3;
-  vec3_t *pvVar4;
-  ScriptableInstanceContext *pSVar5;
-  scrContext_t *psVar6;
-  char *pcVar7;
+  scr_string_t value;
+  ScriptableServerSpecificContext *pSVar2;
+  vec3_t *pvVar3;
+  ScriptableInstanceContext *pSVar4;
+  scrContext_t *psVar5;
+  char *error;
   longlong unaff_RSI;
   
-  if (0xb < (uint)param_2) {
+  if (0xb < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",0x1d4,
                        ASSERT_TYPE_ASSERT,
                        "(( unsigned ) offset < ( sizeof( *array_counter( s_scriptableFields ) ) + 0 ))"
                        ,"%s");
   }
-  if ((&switchD_140a583fd::switchdataD_143d897c0)[(longlong)param_2 * 6] == (undefined *)0x0) {
-    psVar6 = ScriptContext_Server();
-    SL_ConvertToString(**(scr_string_t **)(&s_scriptableFields + (longlong)param_2 * 0x30));
-    pcVar7 = va("Scriptable property \'%s\' has no getter function - this should never happen");
-    Scr_Error(COM_ERR_2781,psVar6,pcVar7);
+  if ((&switchD_140a583fd::switchdataD_143d897c0)[(longlong)offset * 6] == (undefined *)0x0) {
+    psVar5 = ScriptContext_Server();
+    SL_ConvertToString(**(scr_string_t **)(&s_scriptableFields + (longlong)offset * 0x30));
+    error = va("Scriptable property \'%s\' has no getter function - this should never happen");
+    Scr_Error(COM_ERR_2781,psVar5,error);
     return;
   }
-  switch(param_2) {
+  switch(offset) {
   case 0:
-    psVar6 = ScriptContext_Server();
-    pvVar4 = ScriptableSv_GetInstanceOrigin(param_1);
-    Scr_AddVector(psVar6,pvVar4->v);
+    psVar5 = ScriptContext_Server();
+    pvVar3 = ScriptableSv_GetInstanceOrigin(entnum);
+    Scr_AddVector(psVar5,pvVar3->v);
     return;
   case 1:
-    psVar6 = ScriptContext_Server();
-    pvVar4 = ScriptableSv_GetInstanceAngles(param_1);
-    Scr_AddVector(psVar6,pvVar4->v);
+    psVar5 = ScriptContext_Server();
+    pvVar3 = ScriptableSv_GetInstanceAngles(entnum);
+    Scr_AddVector(psVar5,pvVar3->v);
     return;
   case 2:
-    psVar6 = ScriptContext_Server();
-    pSVar3 = ScriptableSv_GetInstanceServerContext(param_1);
-    Scr_AddInt(psVar6,pSVar3->cursorHintParm);
+    psVar5 = ScriptContext_Server();
+    pSVar2 = ScriptableSv_GetInstanceServerContext(entnum);
+    Scr_AddInt(psVar5,pSVar2->cursorHintParm);
     return;
   case 3:
-    psVar6 = ScriptContext_Server();
-    sVar2 = ScriptableSv_GetInstanceType(param_1);
-    Scr_AddConstString(psVar6,sVar2);
+    psVar5 = ScriptContext_Server();
+    value = ScriptableSv_GetInstanceType(entnum);
+    Scr_AddConstString(psVar5,value);
     return;
   case 4:
-    psVar6 = ScriptContext_Server();
-    bVar1 = ScriptableSv_GetInstanceHasEntity(param_1);
+    psVar5 = ScriptContext_Server();
+    bVar1 = ScriptableSv_GetInstanceHasEntity(entnum);
     if (bVar1) {
-      pSVar5 = ScriptableSv_GetInstanceCommonContext(param_1);
-      Scr_AddEntityNum(psVar6,*(int *)&pSVar5->field_0x40,ENTITY_CLASS_GENTITY);
+      pSVar4 = ScriptableSv_GetInstanceCommonContext(entnum);
+      Scr_AddEntityNum(psVar5,*(int *)&pSVar4->field_0x40,ENTITY_CLASS_GENTITY);
     }
     return;
   case 6:
-    bVar1 = ScriptableCommon_GetMapInstance(param_1,(ScriptableInstance **)&stack0x00000010);
+    bVar1 = ScriptableCommon_GetMapInstance(entnum,(ScriptableInstance **)&stack0x00000010);
     if ((bVar1) && (*(int *)(unaff_RSI + 0x30) != 0)) {
-      psVar6 = ScriptContext_Server();
-      Scr_AddConstString(psVar6,*(scr_string_t *)(unaff_RSI + 0x30));
+      psVar5 = ScriptContext_Server();
+      Scr_AddConstString(psVar5,*(scr_string_t *)(unaff_RSI + 0x30));
       return;
     }
     return;
   case 7:
-    bVar1 = ScriptableCommon_GetMapInstance(param_1,(ScriptableInstance **)&stack0x00000010);
+    bVar1 = ScriptableCommon_GetMapInstance(entnum,(ScriptableInstance **)&stack0x00000010);
     if ((bVar1) && (*(int *)(unaff_RSI + 0x24) != 0)) {
-      psVar6 = ScriptContext_Server();
-      Scr_AddConstString(psVar6,*(scr_string_t *)(unaff_RSI + 0x24));
+      psVar5 = ScriptContext_Server();
+      Scr_AddConstString(psVar5,*(scr_string_t *)(unaff_RSI + 0x24));
       return;
     }
     return;
   case 8:
-    bVar1 = ScriptableCommon_GetMapInstance(param_1,(ScriptableInstance **)&stack0x00000010);
+    bVar1 = ScriptableCommon_GetMapInstance(entnum,(ScriptableInstance **)&stack0x00000010);
     if ((bVar1) && (*(int *)(unaff_RSI + 0x28) != 0)) {
-      psVar6 = ScriptContext_Server();
-      Scr_AddConstString(psVar6,*(scr_string_t *)(unaff_RSI + 0x28));
+      psVar5 = ScriptContext_Server();
+      Scr_AddConstString(psVar5,*(scr_string_t *)(unaff_RSI + 0x28));
       return;
     }
     return;
   case 9:
-    bVar1 = ScriptableCommon_GetMapInstance(param_1,(ScriptableInstance **)&stack0x00000010);
+    bVar1 = ScriptableCommon_GetMapInstance(entnum,(ScriptableInstance **)&stack0x00000010);
     if ((bVar1) && (*(int *)(unaff_RSI + 0x34) != 0)) {
-      psVar6 = ScriptContext_Server();
-      Scr_AddConstString(psVar6,*(scr_string_t *)(unaff_RSI + 0x34));
+      psVar5 = ScriptContext_Server();
+      Scr_AddConstString(psVar5,*(scr_string_t *)(unaff_RSI + 0x34));
       return;
     }
     return;
   case 10:
-    psVar6 = ScriptContext_Server();
-    bVar1 = ScriptableCommon_GetMapInstance(param_1,(ScriptableInstance **)&stack0x00000010);
+    psVar5 = ScriptContext_Server();
+    bVar1 = ScriptableCommon_GetMapInstance(entnum,(ScriptableInstance **)&stack0x00000010);
     if (!bVar1) {
-      Scr_AddConstString(psVar6,scr_const.scriptable);
+      Scr_AddConstString(psVar5,scr_const.scriptable);
       return;
     }
-    Scr_AddConstString(psVar6,*(scr_string_t *)(unaff_RSI + 0x20));
+    Scr_AddConstString(psVar5,*(scr_string_t *)(unaff_RSI + 0x20));
     return;
   case 0xb:
-    psVar6 = ScriptContext_Server();
-    Scr_AddInt(psVar6,param_1);
+    psVar5 = ScriptContext_Server();
+    Scr_AddInt(psVar5,entnum);
     return;
   }
-  bVar1 = ScriptableCommon_GetMapInstance(param_1,(ScriptableInstance **)&stack0x00000010);
+  bVar1 = ScriptableCommon_GetMapInstance(entnum,(ScriptableInstance **)&stack0x00000010);
   if ((bVar1) && (*(int *)(unaff_RSI + 0x2c) != 0)) {
-    psVar6 = ScriptContext_Server();
-    Scr_AddConstString(psVar6,*(scr_string_t *)(unaff_RSI + 0x2c));
+    psVar5 = ScriptContext_Server();
+    Scr_AddConstString(psVar5,*(scr_string_t *)(unaff_RSI + 0x2c));
     return;
   }
   return;
@@ -892,53 +894,53 @@ void __cdecl GScr_Scriptable_GetField(int param_1,int param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Exceeded maximum restarts with more pending */
 
-void __cdecl GScr_Scriptable_SetField(int param_1,int param_2)
+void __cdecl GScr_Scriptable_SetField(int entnum,int offset)
 
 {
   bool bVar1;
-  vec3_t *pvVar2;
-  scrContext_t *psVar3;
-  char *pcVar4;
+  vec3_t *angles;
+  scrContext_t *psVar2;
+  char *error;
   vec3_t vStackY_28;
   
-  if (0xb < (uint)param_2) {
+  if (0xb < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",0x1e6,
                        ASSERT_TYPE_ASSERT,
                        "(( unsigned ) offset < ( sizeof( *array_counter( s_scriptableFields ) ) + 0 ))"
                        ,"%s");
   }
-  if (*(longlong *)(&DAT_143d897c8 + (longlong)param_2 * 0x30) == 0) {
-    psVar3 = ScriptContext_Server();
-    SL_ConvertToString(**(scr_string_t **)(&s_scriptableFields + (longlong)param_2 * 0x30));
-    pcVar4 = va("Scriptable property \'%s\' is read-only");
-    Scr_Error(COM_ERR_2782,psVar3,pcVar4);
+  if (*(longlong *)(&DAT_143d897c8 + (longlong)offset * 0x30) == 0) {
+    psVar2 = ScriptContext_Server();
+    SL_ConvertToString(**(scr_string_t **)(&s_scriptableFields + (longlong)offset * 0x30));
+    error = va("Scriptable property \'%s\' is read-only");
+    Scr_Error(COM_ERR_2782,psVar2,error);
     return;
   }
-  psVar3 = ScriptContext_Server();
-  bVar1 = ScriptableSv_GetInstanceInUse(param_1);
+  psVar2 = ScriptContext_Server();
+  bVar1 = ScriptableSv_GetInstanceInUse(entnum);
   if (!bVar1) {
-    Scr_ObjectError(COM_ERR_5858,psVar3,"This scriptable is no longer in use.");
+    Scr_ObjectError(COM_ERR_5858,psVar2,"This scriptable is no longer in use.");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.runtimeInstanceCount <= (uint)param_1) {
-    Scr_ObjectError(COM_ERR_5859,psVar3,
+  if (g_scriptableWorldCounts.runtimeInstanceCount <= (uint)entnum) {
+    Scr_ObjectError(COM_ERR_5859,psVar2,
                     "Can only set the origin on a reserved scriptable. Scriptable is map-based.");
   }
-  bVar1 = ScriptableSv_GetInstanceHasEntity(param_1);
+  bVar1 = ScriptableSv_GetInstanceHasEntity(entnum);
   if (bVar1) {
-    Scr_ObjectError(COM_ERR_5860,psVar3,
+    Scr_ObjectError(COM_ERR_5860,psVar2,
                     "Can only set the origin on standalone scriptables. Scriptable is attached to an entity."
                    );
   }
-  bVar1 = ScriptableSv_HasParentEntity(param_1);
+  bVar1 = ScriptableSv_HasParentEntity(entnum);
   if (bVar1) {
-    Scr_ObjectError(COM_ERR_6251,psVar3,
+    Scr_ObjectError(COM_ERR_6251,psVar2,
                     "Can\'t set the origin directly when we have a parent entity");
   }
-  Scr_GetVector(psVar3,0,&vStackY_28);
-  pvVar2 = ScriptableSv_GetInstanceAngles(param_1);
-  ScriptableSv_SetOriginAndAngles(param_1,&vStackY_28,pvVar2);
+  Scr_GetVector(psVar2,0,&vStackY_28);
+  angles = ScriptableSv_GetInstanceAngles(entnum);
+  ScriptableSv_SetOriginAndAngles(entnum,&vStackY_28,angles);
   return;
 }
 
@@ -952,15 +954,15 @@ void __cdecl GScr_Scriptable_SetField(int param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_Scriptable_SetFieldByValue(int param_1,int param_2,VariableValue *param_3)
+void __cdecl GScr_Scriptable_SetFieldByValue(int entnum,int offset,VariableValue *value)
 
 {
-  scrContext_t *psVar1;
-  char *pcVar2;
+  scrContext_t *scrContext;
+  char *error;
   
-  psVar1 = ScriptContext_Server();
-  pcVar2 = va("Scriptable does not support directly being set, implementation needed");
-  Scr_Error(COM_ERR_2783,psVar1,pcVar2);
+  scrContext = ScriptContext_Server();
+  error = va("Scriptable does not support directly being set, implementation needed");
+  Scr_Error(COM_ERR_2783,scrContext,error);
   return;
 }
 
@@ -977,14 +979,14 @@ void __cdecl GScr_Scriptable_SetFieldByValue(int param_1,int param_2,VariableVal
 
 void __cdecl
 GScr_Scriptable_GetEntitylessScriptableArray
-          (scrContext_t *param_1,int *param_2,scr_string_t param_3,vec3_t *param_4,float param_5,
-          scr_string_t param_6)
+          (scrContext_t *scrContext,int *offset,scr_string_t name,vec3_t *fromOrigin,float radius,
+          scr_string_t partName)
 
 {
   ScriptableCommon_AssertCountsInitialized();
   GScr_GetScriptableArray
-            (param_1,0,g_scriptableWorldCounts.serverInstanceCount,param_2,param_3,param_4,param_5,
-             param_6);
+            (scrContext,0,g_scriptableWorldCounts.serverInstanceCount,offset,name,fromOrigin,radius,
+             partName);
   return;
 }
 
@@ -1017,8 +1019,8 @@ GScr_Scriptable_GetEntitylessScriptableArray
 
 void __cdecl
 GScr_Scriptable_GetLootScriptableArray
-          (scrContext_t *param_1,int *param_2,scr_string_t param_3,vec3_t *param_4,float param_5,
-          scr_string_t param_6)
+          (scrContext_t *scrContext,int *offset,scr_string_t name,vec3_t *fromOrigin,float radius,
+          scr_string_t partName)
 
 {
   ScriptableCommon_AssertCountsInitialized();
@@ -1028,9 +1030,9 @@ GScr_Scriptable_GetLootScriptableArray
                        ,0x6a,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
   }
   GScr_GetScriptableArray
-            (param_1,0,
+            (scrContext,0,
              ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount +
-             g_scriptableWorldCounts.runtimeInstanceCount,param_2,param_3,param_4,param_5,param_6);
+             g_scriptableWorldCounts.runtimeInstanceCount,offset,name,fromOrigin,radius,partName);
   return;
 }
 
@@ -1059,16 +1061,16 @@ GScr_Scriptable_GetLootScriptableArray
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_Scriptable_SetParentEntity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Scriptable_SetParentEntity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   undefined4 uVar1;
   undefined4 uVar2;
   bool bVar3;
+  uint instanceIndex;
   uint uVar4;
-  uint uVar5;
-  gentity_s *pgVar6;
-  undefined4 uVar7;
+  gentity_s *parent;
+  undefined4 uVar5;
   undefined1 auStackY_98 [32];
   scr_entref_t local_58;
   vec3_t local_50;
@@ -1076,51 +1078,51 @@ void __cdecl GScr_Scriptable_SetParentEntity(scrContext_t *param_1,scr_entref_t 
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_58 = param_2;
+  local_58 = entref;
   bVar3 = Com_GameMode_SupportsFeature(SCRIPTABLE_PARENT_ENTITIES);
   if (!bVar3) {
-    Scr_Error(COM_ERR_6252,param_1,"ScriptableSetParentEntity not supported in game mode");
+    Scr_Error(COM_ERR_6252,scrContext,"ScriptableSetParentEntity not supported in game mode");
   }
-  uVar4 = GScr_GetStandaloneScriptableIndex(param_1,&local_58);
-  if (uVar4 == 0xffffffff) {
+  instanceIndex = GScr_GetStandaloneScriptableIndex(scrContext,&local_58);
+  if (instanceIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",0x222,
                        ASSERT_TYPE_ASSERT,
                        "( scriptableIndex ) != ( SCRIPTABLE_INVALID_INSTANCE_INDEX )",
                        "scriptableIndex != SCRIPTABLE_INVALID_INSTANCE_INDEX\n\t%i, %i");
   }
-  pgVar6 = GScr_GetEntity(0);
-  if (pgVar6 == (gentity_s *)0x0) {
+  parent = GScr_GetEntity(0);
+  if (parent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",0x225,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if ((pgVar6->r).isInUse != '\0') {
-    uVar5 = Scr_GetNumParam(param_1);
-    uVar7 = 0.0;
-    if (uVar5 < 2) {
+  if ((parent->r).isInUse != '\0') {
+    uVar4 = Scr_GetNumParam(scrContext);
+    uVar5 = 0.0;
+    if (uVar4 < 2) {
       local_40.v[0] = 0.0;
       local_40.v[1] = 0.0;
       local_40.v[2] = 0.0;
     }
     else {
-      Scr_GetVector(param_1,1,&local_40);
+      Scr_GetVector(scrContext,1,&local_40);
     }
-    uVar5 = Scr_GetNumParam(param_1);
-    uVar1 = uVar7;
-    uVar2 = uVar7;
-    if (2 < uVar5) {
-      Scr_GetVector(param_1,2,&local_50);
-      uVar7 = local_50.v[0];
+    uVar4 = Scr_GetNumParam(scrContext);
+    uVar1 = uVar5;
+    uVar2 = uVar5;
+    if (2 < uVar4) {
+      Scr_GetVector(scrContext,2,&local_50);
+      uVar5 = local_50.v[0];
       uVar1 = local_50.v[1];
       uVar2 = local_50.v[2];
     }
     local_50.v[2] = (float)uVar2;
     local_50.v[1] = (float)uVar1;
-    local_50.v[0] = (float)uVar7;
-    bVar3 = ScriptableSv_StandaloneSetParentEntity(uVar4,pgVar6,&local_40,&local_50);
+    local_50.v[0] = (float)uVar5;
+    bVar3 = ScriptableSv_StandaloneSetParentEntity(instanceIndex,parent,&local_40,&local_50);
     if (!bVar3) {
-      Scr_Error(COM_ERR_6253,param_1,"Failed to set parent entity. See log for details.");
+      Scr_Error(COM_ERR_6253,scrContext,"Failed to set parent entity. See log for details.");
     }
     return;
   }
@@ -1140,27 +1142,27 @@ void __cdecl GScr_Scriptable_SetParentEntity(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_Scriptable_ClearParentEntity(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_Scriptable_ClearParentEntity(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint instanceIndex;
   scr_entref_t local_res10 [3];
   
-  local_res10[0] = param_2;
+  local_res10[0] = entref;
   bVar1 = Com_GameMode_SupportsFeature(SCRIPTABLE_PARENT_ENTITIES);
   if (!bVar1) {
-    Scr_Error(COM_ERR_6254,param_1,"ScriptableClearParentEntity not supported in game mode");
+    Scr_Error(COM_ERR_6254,scrContext,"ScriptableClearParentEntity not supported in game mode");
   }
-  uVar2 = GScr_GetStandaloneScriptableIndex(param_1,local_res10);
-  if (uVar2 == 0xffffffff) {
+  instanceIndex = GScr_GetStandaloneScriptableIndex(scrContext,local_res10);
+  if (instanceIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_scr_scriptable.cpp",0x253,
                        ASSERT_TYPE_ASSERT,
                        "( scriptableIndex ) != ( SCRIPTABLE_INVALID_INSTANCE_INDEX )",
                        "scriptableIndex != SCRIPTABLE_INVALID_INSTANCE_INDEX\n\t%i, %i");
   }
-  ScriptableSv_StandaloneClearParentEntity(uVar2);
+  ScriptableSv_StandaloneClearParentEntity(instanceIndex);
   return;
 }
 

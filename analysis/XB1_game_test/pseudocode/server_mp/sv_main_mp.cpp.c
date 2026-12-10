@@ -18,18 +18,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __thiscall
 CircularEntryBuffer<512,131072,int,0>::IsDataAvailable
-          (CircularEntryBuffer<512,131072,int,0> *this,uint param_1)
+          (CircularEntryBuffer<512,131072,int,0> *this,uint entryIndex)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x30,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entryIndex ) < (unsigned)( ( sizeof( *array_counter( m_entries ) ) + 0 ) )"
                        ,"entryIndex doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)");
   }
-  if ((this->m_bufferNextIndex - this->m_entries[param_1].offset < 0x20001) &&
-     (this->m_entries[param_1].size != 0)) {
+  if ((this->m_bufferNextIndex - this->m_entries[entryIndex].offset < 0x20001) &&
+     (this->m_entries[entryIndex].size != 0)) {
     return true;
   }
   return false;
@@ -40,8 +40,8 @@ CircularEntryBuffer<512,131072,int,0>::IsDataAvailable
 
 void __thiscall
 CircularEntryBuffer<512,131072,int,0>::SetDataAndType
-          (CircularEntryBuffer<512,131072,int,0> *this,uint param_1,uchar *param_2,uint param_3,
-          uchar param_4)
+          (CircularEntryBuffer<512,131072,int,0> *this,uint entryIndex,uchar *data,uint dataSize,
+          uchar type)
 
 {
   ushort uVar1;
@@ -49,22 +49,22 @@ CircularEntryBuffer<512,131072,int,0>::SetDataAndType
   uchar *_Dst;
   uint uVar3;
   
-  if (param_2 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_3 == 0) {
+  if (dataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(dataSize > 0)","%s");
   }
-  if (0x20000 < param_3) {
+  if (0x20000 < dataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7c,
                        ASSERT_TYPE_ASSERT,"(dataSize <= sizeof( m_buffer ))","%s");
   }
-  if (0x1ff < param_1) {
+  if (0x1ff < entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x7d,
                        ASSERT_TYPE_ASSERT,
@@ -73,7 +73,7 @@ CircularEntryBuffer<512,131072,int,0>::SetDataAndType
   }
   uVar2 = this->m_bufferNextIndex & 0x1ffff;
   uVar3 = 0x20000 - uVar2;
-  if (uVar3 < param_3) {
+  if (uVar3 < dataSize) {
     uVar3 = this->m_bufferNextIndex + uVar3;
     this->m_bufferNextIndex = uVar3;
     if ((uVar3 & 0x1ffff) != 0) {
@@ -87,12 +87,12 @@ CircularEntryBuffer<512,131072,int,0>::SetDataAndType
   else {
     _Dst = this->m_buffer + uVar2;
   }
-  memcpy(_Dst,param_2,(ulonglong)param_3);
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_3);
-  this->m_entries[param_1].size = uVar1;
-  this->m_entries[param_1].offset = this->m_bufferNextIndex;
-  this->m_entries[param_1].type = param_4;
-  this->m_bufferNextIndex = this->m_bufferNextIndex + param_3;
+  memcpy(_Dst,data,(ulonglong)dataSize);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(dataSize);
+  this->m_entries[entryIndex].size = uVar1;
+  this->m_entries[entryIndex].offset = this->m_bufferNextIndex;
+  this->m_entries[entryIndex].type = type;
+  this->m_bufferNextIndex = this->m_bufferNextIndex + dataSize;
   return;
 }
 
@@ -101,10 +101,10 @@ CircularEntryBuffer<512,131072,int,0>::SetDataAndType
 
 void __thiscall
 CircularEntryBuffer<512,131072,int,0>::Copy
-          (CircularEntryBuffer<512,131072,int,0> *this,uint param_1,uint param_2)
+          (CircularEntryBuffer<512,131072,int,0> *this,uint toentryIndex,uint fromentryIndex)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < toentryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0xb0,
                        ASSERT_TYPE_ASSERT,
@@ -112,7 +112,7 @@ CircularEntryBuffer<512,131072,int,0>::Copy
                        ,"toentryIndex doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)")
     ;
   }
-  if (0x1ff < param_2) {
+  if (0x1ff < fromentryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0xb1,
                        ASSERT_TYPE_ASSERT,
@@ -121,13 +121,13 @@ CircularEntryBuffer<512,131072,int,0>::Copy
                        "fromentryIndex doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 == param_2) {
+  if (toentryIndex == fromentryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0xb2,
                        ASSERT_TYPE_ASSERT,"( toentryIndex ) != ( fromentryIndex )",
                        "%s != %s\n\t%i, %i");
   }
-  this->m_entries[param_1] = this->m_entries[param_2];
+  this->m_entries[toentryIndex] = this->m_entries[fromentryIndex];
   return;
 }
 
@@ -136,62 +136,62 @@ CircularEntryBuffer<512,131072,int,0>::Copy
 
 bool __thiscall
 CircularEntryBuffer<512,131072,int,0>::GetData
-          (CircularEntryBuffer<512,131072,int,0> *this,uint param_1,uchar **param_2)
+          (CircularEntryBuffer<512,131072,int,0> *this,uint entryIndex,uchar **outBuf)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_2 == (uchar **)0x0) {
+  if (outBuf == (uchar **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0xbe,
                        ASSERT_TYPE_ASSERT,"(outBuf)","%s");
   }
-  if (0x1ff < param_1) {
+  if (0x1ff < entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0xbf,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entryIndex ) < (unsigned)( ( sizeof( *array_counter( m_entries ) ) + 0 ) )"
                        ,"entryIndex doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)");
   }
-  bVar1 = IsDataAvailable(this,param_1);
+  bVar1 = IsDataAvailable(this,entryIndex);
   if (!bVar1) {
-    *param_2 = (uchar *)0x0;
+    *outBuf = (uchar *)0x0;
     return false;
   }
-  uVar2 = this->m_entries[param_1].offset & 0x1ffff;
-  if (0x20000 < this->m_entries[param_1].size + uVar2) {
+  uVar2 = this->m_entries[entryIndex].offset & 0x1ffff;
+  if (0x20000 < this->m_entries[entryIndex].size + uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0xca,
                        ASSERT_TYPE_ASSERT,
                        "( bufferIndex + m_entries[entryIndex].size ) <= ( sizeof( m_buffer ) )",
                        "%s <= %s\n\t%i, %i");
   }
-  *param_2 = this->m_buffer + uVar2;
+  *outBuf = this->m_buffer + uVar2;
   return true;
 }
 
 
 // 141694570  SV_IsFirstTokenEqual  (server_mp/sv_main_mp.cpp:292)
 
-bool __cdecl SV_IsFirstTokenEqual(char *param_1,char *param_2)
+bool __cdecl SV_IsFirstTokenEqual(char *str1,char *str2)
 
 {
   byte bVar1;
   byte bVar2;
   
-  bVar1 = *param_1;
+  bVar1 = *str1;
   do {
     if (bVar1 == 0) {
 LAB_1416945a4:
-      if ((*param_2 & 0xdfU) != 0) {
+      if ((*str2 & 0xdfU) != 0) {
         return false;
       }
       return true;
     }
-    bVar2 = *param_2;
+    bVar2 = *str2;
     if (((bVar2 == 0) || (bVar1 == 0x20)) || (bVar2 == 0x20)) {
-      if ((*param_1 & 0xdfU) != 0) {
+      if ((*str1 & 0xdfU) != 0) {
         return false;
       }
       goto LAB_1416945a4;
@@ -199,9 +199,9 @@ LAB_1416945a4:
     if (bVar1 != bVar2) {
       return false;
     }
-    bVar1 = param_1[1];
-    param_1 = param_1 + 1;
-    param_2 = param_2 + 1;
+    bVar1 = str1[1];
+    str1 = str1 + 1;
+    str2 = str2 + 1;
   } while( true );
 }
 
@@ -215,7 +215,7 @@ LAB_1416945a4:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl SV_MainMP_CanReplaceServerCommand(SvClientMP *param_1,uchar *param_2,uint param_3)
+int __cdecl SV_MainMP_CanReplaceServerCommand(SvClientMP *client,uchar *cmd,uint cmdSize)
 
 {
   uchar uVar1;
@@ -223,59 +223,59 @@ int __cdecl SV_MainMP_CanReplaceServerCommand(SvClientMP *param_1,uchar *param_2
   uchar *puVar3;
   bool bVar4;
   int iVar5;
+  uint entryIndex;
   uint uVar6;
-  uint uVar7;
   uchar *local_res8;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"SV_MainMP CanReplaceServerCommand");
-  if (param_2 == (uchar *)0x0) {
+  if (cmd == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x142,
                        ASSERT_TYPE_ASSERT,"( cmd )","%s");
   }
-  if (param_3 == 0) {
+  if (cmdSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x143,
                        ASSERT_TYPE_ASSERT,"( cmdSize >= 1 )","%s");
   }
-  if (param_1 == (SvClientMP *)0x0) {
+  if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x144,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if (param_1->reliableOverflowed != false) {
+  if (client->reliableOverflowed != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x145,
                        ASSERT_TYPE_ASSERT,"( !client->reliableOverflowed )","%s");
   }
-  uVar7 = param_1->reliableSent + 1;
-  if ((int)uVar7 <= param_1->reliableSequence) {
+  uVar6 = client->reliableSent + 1;
+  if ((int)uVar6 <= client->reliableSequence) {
     do {
-      uVar6 = uVar7 & 0x1ff;
-      if (param_1->name[(ulonglong)uVar6 * 8 + 0x2e] != '\x01') {
-        if (param_1->name[(ulonglong)uVar6 * 8 + 0x2e] != '\x02') {
+      entryIndex = uVar6 & 0x1ff;
+      if (client->name[(ulonglong)entryIndex * 8 + 0x2e] != '\x01') {
+        if (client->name[(ulonglong)entryIndex * 8 + 0x2e] != '\x02') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x152
                              ,ASSERT_TYPE_ASSERT,"( ( existingCmdType == SV_CMD_RELIABLE ) )",
                              "( existingCmdType ) = %i");
         }
-        uVar2 = *(ushort *)(param_1->name + (ulonglong)uVar6 * 8 + 0x2c);
+        uVar2 = *(ushort *)(client->name + (ulonglong)entryIndex * 8 + 0x2c);
         bVar4 = CircularEntryBuffer<512,131072,int,0>::GetData
-                          (&(param_1->netBuf).reliableCommands,uVar6,&local_res8);
+                          (&(client->netBuf).reliableCommands,entryIndex,&local_res8);
         puVar3 = local_res8;
-        if ((bVar4) && (uVar1 = *param_2, uVar1 == *local_res8)) {
-          if (((uVar2 == param_3) &&
-              (iVar5 = memcmp(param_2,local_res8,(ulonglong)(uint)uVar2), iVar5 == 0)) ||
-             (uVar1 == 'a')) goto LAB_1416950c2;
+        if ((bVar4) && (uVar1 = *cmd, uVar1 == *local_res8)) {
+          if (((uVar2 == cmdSize) &&
+              (iVar5 = memcmp(cmd,local_res8,(ulonglong)(uint)uVar2), iVar5 == 0)) || (uVar1 == 'a')
+             ) goto LAB_1416950c2;
           if (uVar1 == 'd') {
-            if (param_2[1] != ' ') {
+            if (cmd[1] != ' ') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",
                                  0x17c,ASSERT_TYPE_ASSERT,"(cmd[1] == \' \')","%s");
             }
-            bVar4 = SV_IsFirstTokenEqual((char *)(param_2 + 2),(char *)(puVar3 + 2));
+            bVar4 = SV_IsFirstTokenEqual((char *)(cmd + 2),(char *)(puVar3 + 2));
             if (bVar4) {
-              iVar5 = atoi((char *)(param_2 + 2));
+              iVar5 = atoi((char *)(cmd + 2));
               bVar4 = iVar5 == 1;
               goto LAB_1416950a5;
             }
@@ -283,12 +283,12 @@ int __cdecl SV_MainMP_CanReplaceServerCommand(SvClientMP *param_1,uchar *param_2
           else {
             if (uVar1 == 'l') goto LAB_1416950c2;
             if (uVar1 == 'q') {
-              if (param_2[1] != ' ') {
+              if (cmd[1] != ' ') {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp"
                                    ,0x170,ASSERT_TYPE_ASSERT,"(cmd[1] == \' \')","%s");
               }
-              bVar4 = SV_IsFirstTokenEqual((char *)(param_2 + 2),(char *)(puVar3 + 2));
+              bVar4 = SV_IsFirstTokenEqual((char *)(cmd + 2),(char *)(puVar3 + 2));
               bVar4 = !bVar4;
 LAB_1416950a5:
               if (!bVar4) goto LAB_1416950c2;
@@ -297,23 +297,23 @@ LAB_1416950a5:
           }
         }
       }
-      uVar7 = uVar7 + 1;
-    } while ((int)uVar7 <= param_1->reliableSequence);
+      uVar6 = uVar6 + 1;
+    } while ((int)uVar6 <= client->reliableSequence);
   }
-  uVar7 = 0xffffffff;
+  uVar6 = 0xffffffff;
 LAB_1416950c2:
   Sys_ProfEndNamedEvent();
-  return uVar7;
+  return uVar6;
 }
 
 
 // 141691640  truncate_cast<unsigned_char,enum_svscmd_type>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-uchar __cdecl truncate_cast<unsigned_char,enum_svscmd_type>(svscmd_type param_1)
+uchar __cdecl truncate_cast<unsigned_char,enum_svscmd_type>(svscmd_type val)
 
 {
-  if ((-1 < (int)param_1) && (param_1 < 0x100)) {
-    return (uchar)param_1;
+  if ((-1 < (int)val) && (val < 0x100)) {
+    return (uchar)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -333,29 +333,28 @@ uchar __cdecl truncate_cast<unsigned_char,enum_svscmd_type>(svscmd_type param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-SV_MainMP_WriteReliableCommandStr
-          (SvClientMP *param_1,svscmd_type param_2,char *param_3,uint param_4)
+SV_MainMP_WriteReliableCommandStr(SvClientMP *client,svscmd_type type,char *cmd,uint cmdSize)
 
 {
   uint uVar1;
-  uchar uVar2;
-  uint uVar3;
+  uchar type_00;
+  uint dataSize;
   undefined1 auStackY_478 [32];
   uchar local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_478;
-  uVar1 = param_1->reliableSequence;
-  uVar3 = MSG_WriteReliableCommandToBuffer(param_3,(char *)local_438,0x400);
-  if (param_4 < uVar3) {
+  uVar1 = client->reliableSequence;
+  dataSize = MSG_WriteReliableCommandToBuffer(cmd,(char *)local_438,0x400);
+  if (cmdSize < dataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,"( reliableCmdSize ) <= ( cmdSize )",
                        "reliableCmdSize <= cmdSize\n\t%i, %i");
   }
-  uVar2 = truncate_cast<unsigned_char,enum_svscmd_type>(param_2);
+  type_00 = truncate_cast<unsigned_char,enum_svscmd_type>(type);
   CircularEntryBuffer<512,131072,int,0>::SetDataAndType
-            (&(param_1->netBuf).reliableCommands,uVar1 & 0x1ff,local_438,uVar3,uVar2);
+            (&(client->netBuf).reliableCommands,uVar1 & 0x1ff,local_438,dataSize,type_00);
   return;
 }
 
@@ -371,7 +370,7 @@ SV_MainMP_WriteReliableCommandStr
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl SV_MainMP_ServerCommandOverFlow(SvClientMP *param_1,uchar *param_2,uint param_3)
+void __cdecl SV_MainMP_ServerCommandOverFlow(SvClientMP *client,uchar *cmd,uint cmdSize)
 
 {
   bool bVar1;
@@ -383,18 +382,18 @@ void __cdecl SV_MainMP_ServerCommandOverFlow(SvClientMP *param_1,uchar *param_2,
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_488;
-  if (param_1 == (SvClientMP *)0x0) {
+  if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x209,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  param_1->reliableOverflowed = true;
+  client->reliableOverflowed = true;
   Com_Printf(0xf,"===== pending server commands =====\n");
-  uVar3 = param_1->reliableAcknowledge + 1;
-  if (param_1->reliableAcknowledge < param_1->reliableSequence) {
+  uVar3 = client->reliableAcknowledge + 1;
+  if (client->reliableAcknowledge < client->reliableSequence) {
     do {
       bVar1 = CircularEntryBuffer<512,131072,int,0>::GetData
-                        (&(param_1->netBuf).reliableCommands,uVar3 & 0x1ff,local_448);
+                        (&(client->netBuf).reliableCommands,uVar3 & 0x1ff,local_448);
       if (bVar1) {
         if (*local_448[0] == 'Y') {
           Com_PrintError(0xf,"cmd %5d: (%i) Binary \'%c\'\n");
@@ -407,18 +406,18 @@ void __cdecl SV_MainMP_ServerCommandOverFlow(SvClientMP *param_1,uchar *param_2,
         Com_PrintError(0xf,"cmd %5d: (%i) <overflow>\n");
       }
       uVar3 = uVar3 + 1;
-    } while ((int)uVar3 <= param_1->reliableSequence);
+    } while ((int)uVar3 <= client->reliableSequence);
   }
   Com_PrintError(0xf,"cmd %5d: (%i) %s\n");
-  bVar1 = NetConnection::IsLocal(&param_1->clientConnection);
-  if ((bVar1) && (bVar1 = NetConnection::IsBot(&param_1->clientConnection), !bVar1)) {
+  bVar1 = NetConnection::IsLocal(&client->clientConnection);
+  if ((bVar1) && (bVar1 = NetConnection::IsBot(&client->clientConnection), !bVar1)) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440e9d90);
   }
-  NetConnection::SendUnreliable(&param_1->clientConnection,"disconnect");
-  SV_ClientMP_DelayDropClient(param_1,"EXE/SERVERCOMMANDOVERFLOW");
+  NetConnection::SendUnreliable(&client->clientConnection,"disconnect");
+  SV_ClientMP_DelayDropClient(client,"EXE/SERVERCOMMANDOVERFLOW");
   iVar2 = Com_sprintf(local_438,0x400,"%c \"EXE/SERVERCOMMANDOVERFLOW\"");
   if (-1 < iVar2) {
-    SV_MainMP_WriteReliableCommandStr(param_1,SV_CMD_RELIABLE,local_438,iVar2 + 1);
+    SV_MainMP_WriteReliableCommandStr(client,SV_CMD_RELIABLE,local_438,iVar2 + 1);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -450,112 +449,112 @@ void __cdecl SV_MainMP_ServerCommandOverFlow(SvClientMP *param_1,uchar *param_2,
 
 void __cdecl
 SV_MainMP_AddServerCommandInternal
-          (SvClientMP *param_1,svscmd_type param_2,uchar *param_3,uint param_4,bool param_5)
+          (SvClientMP *client,svscmd_type type,uchar *cmdData,uint cmdSize,bool isString)
 
 {
-  uchar uVar1;
-  bool bVar2;
-  uint uVar3;
-  int iVar4;
-  SvClient *pSVar5;
+  uchar type_00;
+  bool bVar1;
+  uint uVar2;
+  int iVar3;
+  SvClient *pSVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
   undefined1 auStackY_4b8 [32];
   uchar local_458 [1024];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  if (param_1 == (SvClientMP *)0x0) {
+  if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x226,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (cmdData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"( cmdData )","%s");
   }
-  if (param_4 == 0) {
+  if (cmdSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x228,
                        ASSERT_TYPE_ASSERT,"( cmdSize > 0 )","%s");
   }
-  if (param_1->reliableSequence < param_1->reliableSent) {
+  if (client->reliableSequence < client->reliableSent) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x229,
                        ASSERT_TYPE_ASSERT,"( client->reliableSequence ) >= ( client->reliableSent )"
                        ,"client->reliableSequence >= client->reliableSent\n\t%i, %i");
   }
-  if (param_1->reliableSent < param_1->reliableAcknowledge) {
+  if (client->reliableSent < client->reliableAcknowledge) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x22a,
                        ASSERT_TYPE_ASSERT,
                        "( client->reliableSent ) >= ( client->reliableAcknowledge )",
                        "client->reliableSent >= client->reliableAcknowledge\n\t%i, %i");
   }
-  if (param_1->reliableOverflowed != false) {
+  if (client->reliableOverflowed != false) {
     return;
   }
-  uVar3 = SV_Client_GetMpClientIndex(param_1);
-  iVar4 = SV_BotIsBot(uVar3);
-  if (iVar4 != 0) {
+  uVar2 = SV_Client_GetMpClientIndex(client);
+  iVar3 = SV_BotIsBot(uVar2);
+  if (iVar3 != 0) {
     return;
   }
-  if ((0xff < param_1->reliableSequence - param_1->reliableAcknowledge) ||
-     (pSVar5 = SvClient::GetCommonClient(uVar3), pSVar5->state != CS_ACTIVE)) {
-    if (param_2 == SV_CMD_CAN_IGNORE) {
+  if ((0xff < client->reliableSequence - client->reliableAcknowledge) ||
+     (pSVar4 = SvClient::GetCommonClient(uVar2), pSVar4->state != CS_ACTIVE)) {
+    if (type == SV_CMD_CAN_IGNORE) {
       return;
     }
     Sys_ProfBeginNamedEvent(0xffff0000,"SV_MainMP_CullIgnorableServerCommands");
-    uVar7 = param_1->reliableSent + 1;
-    uVar3 = uVar7;
-    if ((int)uVar7 <= param_1->reliableSequence) {
+    uVar6 = client->reliableSent + 1;
+    uVar2 = uVar6;
+    if ((int)uVar6 <= client->reliableSequence) {
       do {
-        uVar6 = uVar3 & 0x1ff;
-        if (param_1->name[(ulonglong)uVar6 * 8 + 0x2e] != '\x01') {
-          if (uVar3 != uVar7) {
-            if ((uVar7 & 0x1ff) == uVar6) {
+        uVar5 = uVar2 & 0x1ff;
+        if (client->name[(ulonglong)uVar5 * 8 + 0x2e] != '\x01') {
+          if (uVar2 != uVar6) {
+            if ((uVar6 & 0x1ff) == uVar5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h"
                                  ,0xb2,ASSERT_TYPE_ASSERT,"( toentryIndex ) != ( fromentryIndex )",
                                  "%s != %s\n\t%i, %i");
             }
-            (param_1->netBuf).reliableCommands.m_entries[uVar7 & 0x1ff] =
-                 (param_1->netBuf).reliableCommands.m_entries[uVar6];
+            (client->netBuf).reliableCommands.m_entries[uVar6 & 0x1ff] =
+                 (client->netBuf).reliableCommands.m_entries[uVar5];
           }
-          uVar7 = uVar7 + 1;
+          uVar6 = uVar6 + 1;
         }
-        uVar3 = uVar3 + 1;
-      } while ((int)uVar3 <= param_1->reliableSequence);
+        uVar2 = uVar2 + 1;
+      } while ((int)uVar2 <= client->reliableSequence);
     }
-    param_1->reliableSequence = uVar7 - 1;
+    client->reliableSequence = uVar6 - 1;
     Sys_ProfEndNamedEvent();
   }
-  uVar3 = SV_MainMP_CanReplaceServerCommand(param_1,param_3,param_4);
-  if ((int)uVar3 < 0) {
-    param_1->reliableSequence = param_1->reliableSequence + 1;
-    uVar3 = param_1->reliableSequence;
-    if (0x200 < (int)(uVar3 - param_1->reliableAcknowledge)) goto LAB_141694bc5;
+  uVar2 = SV_MainMP_CanReplaceServerCommand(client,cmdData,cmdSize);
+  if ((int)uVar2 < 0) {
+    client->reliableSequence = client->reliableSequence + 1;
+    uVar2 = client->reliableSequence;
+    if (0x200 < (int)(uVar2 - client->reliableAcknowledge)) goto LAB_141694bc5;
   }
   else {
-    if ((int)uVar3 <= param_1->reliableSent) {
+    if ((int)uVar2 <= client->reliableSent) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x24d,
                          ASSERT_TYPE_ASSERT,"( to ) > ( client->reliableSent )",
                          "to > client->reliableSent\n\t%i, %i");
     }
     Sys_ProfBeginNamedEvent(0xffff0000,"SV_MainMP Replace Command");
-    uVar7 = uVar3 + 1;
-    if ((int)uVar7 <= param_1->reliableSequence) {
+    uVar6 = uVar2 + 1;
+    if ((int)uVar6 <= client->reliableSequence) {
       do {
         CircularEntryBuffer<512,131072,int,0>::Copy
-                  (&(param_1->netBuf).reliableCommands,uVar3 & 0x1ff,uVar7 & 0x1ff);
-        uVar7 = uVar7 + 1;
-        uVar3 = uVar3 + 1;
-      } while ((int)uVar7 <= param_1->reliableSequence);
+                  (&(client->netBuf).reliableCommands,uVar2 & 0x1ff,uVar6 & 0x1ff);
+        uVar6 = uVar6 + 1;
+        uVar2 = uVar2 + 1;
+      } while ((int)uVar6 <= client->reliableSequence);
     }
     Sys_ProfEndNamedEvent();
-    if (0x200 < param_1->reliableSequence - param_1->reliableAcknowledge) {
+    if (0x200 < client->reliableSequence - client->reliableAcknowledge) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x25d,
                          ASSERT_TYPE_ASSERT,
@@ -564,57 +563,57 @@ SV_MainMP_AddServerCommandInternal
                          "client->reliableSequence - client->reliableAcknowledge <= maxSvReliableCmds\n\t%i, %i"
                         );
     }
-    uVar3 = param_1->reliableSequence;
+    uVar2 = client->reliableSequence;
   }
-  if (param_5) {
-    if (param_3[param_4 - 1] != '\0') {
+  if (isString) {
+    if (cmdData[cmdSize - 1] != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x26d,
                          ASSERT_TYPE_ASSERT,"( cmdData[cmdSize-1] == \'\\0\' )","%s");
     }
-    SV_MainMP_WriteReliableCommandStr(param_1,param_2,(char *)param_3,param_4);
+    SV_MainMP_WriteReliableCommandStr(client,type,(char *)cmdData,cmdSize);
   }
   else {
-    uVar7 = MSG_WriteReliableCommandDataToBuffer(param_3,param_4,(char *)local_458,0x400);
-    if (param_4 < uVar7) {
+    uVar6 = MSG_WriteReliableCommandDataToBuffer(cmdData,cmdSize,(char *)local_458,0x400);
+    if (cmdSize < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x1d4,
                          ASSERT_TYPE_ASSERT,"( reliableCmdSize ) <= ( dataSize )",
                          "reliableCmdSize <= dataSize\n\t%i, %i");
     }
-    uVar1 = truncate_cast<unsigned_char,enum_svscmd_type>(param_2);
+    type_00 = truncate_cast<unsigned_char,enum_svscmd_type>(type);
     CircularEntryBuffer<512,131072,int,0>::SetDataAndType
-              (&(param_1->netBuf).reliableCommands,uVar3 & 0x1ff,local_458,uVar7,uVar1);
+              (&(client->netBuf).reliableCommands,uVar2 & 0x1ff,local_458,uVar6,type_00);
   }
-  if (param_1->reliableSequence <= param_1->reliableSent) {
+  if (client->reliableSequence <= client->reliableSent) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x275,
                        ASSERT_TYPE_ASSERT,"( client->reliableSequence ) > ( client->reliableSent )",
                        "client->reliableSequence > client->reliableSent\n\t%i, %i");
   }
-  bVar2 = CircularEntryBuffer<512,131072,int,0>::IsDataAvailable
-                    (&(param_1->netBuf).reliableCommands,param_1->reliableAcknowledge + 1U & 0x1ff);
-  if (bVar2) {
+  bVar1 = CircularEntryBuffer<512,131072,int,0>::IsDataAvailable
+                    (&(client->netBuf).reliableCommands,client->reliableAcknowledge + 1U & 0x1ff);
+  if (bVar1) {
     return;
   }
 LAB_141694bc5:
-  SV_MainMP_ServerCommandOverFlow(param_1,param_3,param_4);
+  SV_MainMP_ServerCommandOverFlow(client,cmdData,cmdSize);
   return;
 }
 
 
 // 141692750  Dvar_GetInt_Internal  (universal/dvar.h:626)
 
-int __cdecl Dvar_GetInt_Internal(dvar_t *param_1)
+int __cdecl Dvar_GetInt_Internal(dvar_t *dvar)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x273,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(param_1);
-  return (param_1->current).integer;
+  Dvar_CheckFrontendServerThread(dvar);
+  return (dvar->current).integer;
 }
 
 
@@ -627,7 +626,7 @@ int __cdecl Dvar_GetInt_Internal(dvar_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl SV_MainMP_AddServerCommand(SvClientMP *param_1,svscmd_type param_2,char *param_3)
+void __cdecl SV_MainMP_AddServerCommand(SvClientMP *client,svscmd_type type,char *cmd)
 
 {
   longlong lVar1;
@@ -637,8 +636,8 @@ void __cdecl SV_MainMP_AddServerCommand(SvClientMP *param_1,svscmd_type param_2,
   do {
     lVar1 = lVar2 + 1;
     lVar2 = lVar2 + 1;
-  } while (param_3[lVar1] != '\0');
-  SV_MainMP_AddServerCommandInternal(param_1,param_2,(uchar *)param_3,(int)lVar2 + 1,true);
+  } while (cmd[lVar1] != '\0');
+  SV_MainMP_AddServerCommandInternal(client,type,(uchar *)cmd,(int)lVar2 + 1,true);
   return;
 }
 
@@ -652,15 +651,15 @@ void __cdecl SV_MainMP_AddServerCommand(SvClientMP *param_1,svscmd_type param_2,
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl SV_MainMP_AddServerCommandMsg(SvClientMP *param_1,svscmd_type param_2,msg_t *param_3)
+void __cdecl SV_MainMP_AddServerCommandMsg(SvClientMP *client,svscmd_type type,msg_t *msg)
 
 {
-  if (param_3 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x291,
                        ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  SV_MainMP_AddServerCommandInternal(param_1,param_2,param_3->data,param_3->cursize,false);
+  SV_MainMP_AddServerCommandInternal(client,type,msg->data,msg->cursize,false);
   return;
 }
 
@@ -671,7 +670,7 @@ void __cdecl SV_MainMP_AddServerCommandMsg(SvClientMP *param_1,svscmd_type param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_MainMP_ConnectionlessPacket(netadr_t *param_1,msg_t *param_2)
+void __cdecl SV_MainMP_ConnectionlessPacket(netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
@@ -684,20 +683,20 @@ void __cdecl SV_MainMP_ConnectionlessPacket(netadr_t *param_1,msg_t *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_478;
-  local_438.type = param_1->type;
-  local_438.ip[0] = param_1->ip[0];
-  local_438.ip[1] = param_1->ip[1];
-  local_438.ip[2] = param_1->ip[2];
-  local_438.ip[3] = param_1->ip[3];
-  local_438.port = param_1->port;
-  local_438.flags = param_1->flags;
-  local_438.localNetID = param_1->localNetID;
-  local_438._13_3_ = *(undefined3 *)&param_1->field_0xd;
-  local_438.addrHandleIndex = param_1->addrHandleIndex;
-  MSG_BeginReading(param_2);
-  MSG_ReadLong(param_2);
-  SV_Netchan_AddOOBProfilePacket(param_2->cursize);
-  pcVar3 = MSG_ReadStringLine(param_2,local_418,0x400);
+  local_438.type = from->type;
+  local_438.ip[0] = from->ip[0];
+  local_438.ip[1] = from->ip[1];
+  local_438.ip[2] = from->ip[2];
+  local_438.ip[3] = from->ip[3];
+  local_438.port = from->port;
+  local_438.flags = from->flags;
+  local_438.localNetID = from->localNetID;
+  local_438._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_438.addrHandleIndex = from->addrHandleIndex;
+  MSG_BeginReading(msg);
+  MSG_ReadLong(msg);
+  SV_Netchan_AddOOBProfilePacket(msg->cursize);
+  pcVar3 = MSG_ReadStringLine(msg,local_418,0x400);
   SV_Cmd_TokenizeString(pcVar3);
   pcVar3 = SV_Cmd_Argv(0);
   iVar2 = I_stricmp(pcVar3,"getchallenge");
@@ -742,7 +741,7 @@ void __cdecl SV_MainMP_ConnectionlessPacket(netadr_t *param_1,msg_t *param_2)
         local_458.flags = local_438.flags;
         local_458.localNetID = local_438.localNetID;
         local_458._13_3_ = local_438._13_3_;
-        SV_ClientMP_ReceiveStats(&local_458,param_2);
+        SV_ClientMP_ReceiveStats(&local_458,msg);
       }
       else {
         iVar2 = I_stricmp(pcVar3,"mrules");
@@ -757,7 +756,7 @@ void __cdecl SV_MainMP_ConnectionlessPacket(netadr_t *param_1,msg_t *param_2)
           local_458.flags = local_438.flags;
           local_458.localNetID = local_438.localNetID;
           local_458._13_3_ = local_438._13_3_;
-          SV_SendGameStateInfoMessage(&local_458,param_2);
+          SV_SendGameStateInfoMessage(&local_458,msg);
         }
         else {
           iVar2 = I_stricmp(pcVar3,"strt_cmd");
@@ -772,7 +771,7 @@ void __cdecl SV_MainMP_ConnectionlessPacket(netadr_t *param_1,msg_t *param_2)
             local_458.flags = local_438.flags;
             local_458.localNetID = local_438.localNetID;
             local_458._13_3_ = local_438._13_3_;
-            SV_ClientMP_ReceiveStartingCmd(&local_458,param_2);
+            SV_ClientMP_ReceiveStartingCmd(&local_458,msg);
           }
           else {
             iVar2 = I_stricmp(pcVar3,"disconnect");
@@ -789,7 +788,7 @@ void __cdecl SV_MainMP_ConnectionlessPacket(netadr_t *param_1,msg_t *param_2)
                 local_458.flags = local_438.flags;
                 local_458.localNetID = local_438.localNetID;
                 local_458._13_3_ = local_438._13_3_;
-                SV_ClientMP_IHear(&local_458,param_2);
+                SV_ClientMP_IHear(&local_458,msg);
               }
               else {
                 iVar2 = I_stricmp(pcVar3,"icanthear");
@@ -804,14 +803,14 @@ void __cdecl SV_MainMP_ConnectionlessPacket(netadr_t *param_1,msg_t *param_2)
                 local_458._13_3_ = local_438._13_3_;
                 local_458.addrHandleIndex = local_438.addrHandleIndex;
                 if (iVar2 == 0) {
-                  SV_ClientMP_ICantHear(&local_458,param_2);
+                  SV_ClientMP_ICantHear(&local_458,msg);
                 }
                 else {
-                  bVar1 = SV_MigrationPacket(pcVar3,&local_458,param_2);
+                  bVar1 = SV_MigrationPacket(pcVar3,&local_458,msg);
                   if (!bVar1) {
                     bVar1 = Com_IsGameLocalServerRunning();
                     if (bVar1) {
-                      NET_DeferPacketToClient(&local_438,param_2);
+                      NET_DeferPacketToClient(&local_438,msg);
                     }
                     else {
                       local_458.type = local_438.type;
@@ -884,7 +883,7 @@ int __cdecl SV_MainMP_GetDeterministicSystemTime(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_MainMP_PacketEventInternal(netadr_t *param_1,msg_t *param_2,NetPingInfo *param_3)
+void __cdecl SV_MainMP_PacketEventInternal(netadr_t *from,msg_t *msg,NetPingInfo *info)
 
 {
   int *piVar1;
@@ -893,12 +892,12 @@ void __cdecl SV_MainMP_PacketEventInternal(netadr_t *param_1,msg_t *param_2,NetP
   int iVar4;
   uint uVar5;
   SvPersistentGlobalsMP *pSVar6;
-  SvClientMP *pSVar7;
+  SvClientMP *cl;
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
   netadr_t local_58 [2];
-  undefined1 auVar11 [64];
+  undefined1 auVar10 [64];
   
   bVar2 = Com_IsAnyLocalServerRunning();
   if (!bVar2) {
@@ -908,16 +907,16 @@ void __cdecl SV_MainMP_PacketEventInternal(netadr_t *param_1,msg_t *param_2,NetP
   }
   pSVar6 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
   if (pSVar6->frontEndState != INACTIVE) {
-    local_58[0].type = param_1->type;
-    local_58[0].ip[0] = param_1->ip[0];
-    local_58[0].ip[1] = param_1->ip[1];
-    local_58[0].ip[2] = param_1->ip[2];
-    local_58[0].ip[3] = param_1->ip[3];
-    local_58[0].port = param_1->port;
-    local_58[0].flags = param_1->flags;
-    local_58[0].localNetID = param_1->localNetID;
-    local_58[0]._13_3_ = *(undefined3 *)&param_1->field_0xd;
-    local_58[0].addrHandleIndex = param_1->addrHandleIndex;
+    local_58[0].type = from->type;
+    local_58[0].ip[0] = from->ip[0];
+    local_58[0].ip[1] = from->ip[1];
+    local_58[0].ip[2] = from->ip[2];
+    local_58[0].ip[3] = from->ip[3];
+    local_58[0].port = from->port;
+    local_58[0].flags = from->flags;
+    local_58[0].localNetID = from->localNetID;
+    local_58[0]._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_58[0].addrHandleIndex = from->addrHandleIndex;
     iVar3 = NET_IsLocalAddress(local_58);
     if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -933,80 +932,80 @@ void __cdecl SV_MainMP_PacketEventInternal(netadr_t *param_1,msg_t *param_2,NetP
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x3da,
                        ASSERT_TYPE_ASSERT,"(Sys_IsServerThread())","%s");
   }
-  local_58[0].type = param_1->type;
-  local_58[0].ip[0] = param_1->ip[0];
-  local_58[0].ip[1] = param_1->ip[1];
-  local_58[0].ip[2] = param_1->ip[2];
-  local_58[0].ip[3] = param_1->ip[3];
-  local_58[0].port = param_1->port;
-  local_58[0].flags = param_1->flags;
-  local_58[0].localNetID = param_1->localNetID;
-  local_58[0]._13_3_ = *(undefined3 *)&param_1->field_0xd;
-  local_58[0].addrHandleIndex = param_1->addrHandleIndex;
-  SV_DemoMP_RecordPacketEvent(local_58,param_2,param_3);
-  if (((param_2->cursize < 4) || (*(int *)param_2->data != -1)) && ((param_1->flags & 1) == 0)) {
+  local_58[0].type = from->type;
+  local_58[0].ip[0] = from->ip[0];
+  local_58[0].ip[1] = from->ip[1];
+  local_58[0].ip[2] = from->ip[2];
+  local_58[0].ip[3] = from->ip[3];
+  local_58[0].port = from->port;
+  local_58[0].flags = from->flags;
+  local_58[0].localNetID = from->localNetID;
+  local_58[0]._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_58[0].addrHandleIndex = from->addrHandleIndex;
+  SV_DemoMP_RecordPacketEvent(local_58,msg,info);
+  if (((msg->cursize < 4) || (*(int *)msg->data != -1)) && ((from->flags & 1) == 0)) {
     SV_Game_ResetSkeletonCache();
-    pSVar7 = SvClientMP::FindClientAtAddress(param_1);
-    if (pSVar7 == (SvClientMP *)0x0) {
-      local_58[0].type = param_1->type;
-      local_58[0].ip[0] = param_1->ip[0];
-      local_58[0].ip[1] = param_1->ip[1];
-      local_58[0].ip[2] = param_1->ip[2];
-      local_58[0].ip[3] = param_1->ip[3];
-      local_58[0].port = param_1->port;
-      local_58[0].flags = param_1->flags;
-      local_58[0].localNetID = param_1->localNetID;
-      local_58[0]._13_3_ = *(undefined3 *)&param_1->field_0xd;
-      local_58[0].addrHandleIndex = param_1->addrHandleIndex;
+    cl = SvClientMP::FindClientAtAddress(from);
+    if (cl == (SvClientMP *)0x0) {
+      local_58[0].type = from->type;
+      local_58[0].ip[0] = from->ip[0];
+      local_58[0].ip[1] = from->ip[1];
+      local_58[0].ip[2] = from->ip[2];
+      local_58[0].ip[3] = from->ip[3];
+      local_58[0].port = from->port;
+      local_58[0].flags = from->flags;
+      local_58[0].localNetID = from->localNetID;
+      local_58[0]._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_58[0].addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(local_58);
       Com_Printf(0x2000f,"Received packet from unidentified client at %s\n");
       return;
     }
-    iVar3 = pSVar7->deltaMessage;
-    iVar4 = Netchan_Process(&pSVar7->netchan,param_2);
+    iVar3 = cl->deltaMessage;
+    iVar4 = Netchan_Process(&cl->netchan,msg);
     if (iVar4 != 0) {
-      SV_ClientMP_PacketEvent(pSVar7,param_2,param_3);
+      SV_ClientMP_PacketEvent(cl,msg,info);
     }
-    auVar10._0_8_ = (double)((pSVar7->netchan).outgoingSequence - iVar3);
-    auVar10._8_8_ = 0;
-    auVar11 = ZEXT1664(auVar10);
-    uVar5 = (pSVar7->packetBackupDigest).m_unprocessedCentroidBufferIndex;
+    auVar9._0_8_ = (double)((cl->netchan).outgoingSequence - iVar3);
+    auVar9._8_8_ = 0;
+    auVar10 = ZEXT1664(auVar9);
+    uVar5 = (cl->packetBackupDigest).m_unprocessedCentroidBufferIndex;
     if (0x8b < uVar5) {
-      if ((pSVar7->packetBackupDigest).m_disableAutoMerge != false) {
+      if ((cl->packetBackupDigest).m_disableAutoMerge != false) {
         DLog_PrintError("Auto merge disabled - centroid buffer overflow\n");
         return;
       }
-      DLogTDigest<20,8>::ProcessBufferedCentroids(&pSVar7->packetBackupDigest);
-      auVar10 = auVar11._0_16_;
-      uVar5 = (pSVar7->packetBackupDigest).m_unprocessedCentroidBufferIndex;
+      DLogTDigest<20,8>::ProcessBufferedCentroids(&cl->packetBackupDigest);
+      auVar9 = auVar10._0_16_;
+      uVar5 = (cl->packetBackupDigest).m_unprocessedCentroidBufferIndex;
     }
+    auVar7._8_8_ = 0;
+    auVar7._0_8_ = (cl->packetBackupDigest).m_min;
+    auVar7 = vminsd_avx(auVar7,auVar9);
+    (cl->packetBackupDigest).m_min = auVar7._0_8_;
     auVar8._8_8_ = 0;
-    auVar8._0_8_ = (pSVar7->packetBackupDigest).m_min;
-    auVar8 = vminsd_avx(auVar8,auVar10);
-    (pSVar7->packetBackupDigest).m_min = auVar8._0_8_;
-    auVar9._8_8_ = 0;
-    auVar9._0_8_ = (pSVar7->packetBackupDigest).m_max;
-    auVar8 = vmaxsd_avx(auVar9,auVar10);
-    (pSVar7->packetBackupDigest).m_max = auVar8._0_8_;
-    (pSVar7->packetBackupDigest).m_unprocessedCentroidBuffer[(int)uVar5].m_mean = auVar10._0_8_;
-    (pSVar7->packetBackupDigest).m_unprocessedCentroidBuffer[(int)uVar5].m_weight = 1.0;
-    piVar1 = &(pSVar7->packetBackupDigest).m_unprocessedCentroidBufferIndex;
+    auVar8._0_8_ = (cl->packetBackupDigest).m_max;
+    auVar7 = vmaxsd_avx(auVar8,auVar9);
+    (cl->packetBackupDigest).m_max = auVar7._0_8_;
+    (cl->packetBackupDigest).m_unprocessedCentroidBuffer[(int)uVar5].m_mean = auVar9._0_8_;
+    (cl->packetBackupDigest).m_unprocessedCentroidBuffer[(int)uVar5].m_weight = 1.0;
+    piVar1 = &(cl->packetBackupDigest).m_unprocessedCentroidBufferIndex;
     *piVar1 = *piVar1 + 1;
-    (pSVar7->packetBackupDigest).m_unprocessedWeightTotal =
-         (pSVar7->packetBackupDigest).m_unprocessedWeightTotal + 1.0;
+    (cl->packetBackupDigest).m_unprocessedWeightTotal =
+         (cl->packetBackupDigest).m_unprocessedWeightTotal + 1.0;
     return;
   }
-  local_58[0].type = param_1->type;
-  local_58[0].ip[0] = param_1->ip[0];
-  local_58[0].ip[1] = param_1->ip[1];
-  local_58[0].ip[2] = param_1->ip[2];
-  local_58[0].ip[3] = param_1->ip[3];
-  local_58[0].port = param_1->port;
-  local_58[0].flags = param_1->flags;
-  local_58[0].localNetID = param_1->localNetID;
-  local_58[0]._13_3_ = *(undefined3 *)&param_1->field_0xd;
-  local_58[0].addrHandleIndex = param_1->addrHandleIndex;
-  SV_MainMP_ConnectionlessPacket(local_58,param_2);
+  local_58[0].type = from->type;
+  local_58[0].ip[0] = from->ip[0];
+  local_58[0].ip[1] = from->ip[1];
+  local_58[0].ip[2] = from->ip[2];
+  local_58[0].ip[3] = from->ip[3];
+  local_58[0].port = from->port;
+  local_58[0].flags = from->flags;
+  local_58[0].localNetID = from->localNetID;
+  local_58[0]._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_58[0].addrHandleIndex = from->addrHandleIndex;
+  SV_MainMP_ConnectionlessPacket(local_58,msg);
   return;
 }
 
@@ -1048,18 +1047,18 @@ bool __cdecl SV_DoISuckAsHost(void)
   SvClient *pSVar6;
   SvClient *pSVar7;
   BG_SynchronizedPlayerInfo *pBVar8;
-  uint uVar9;
+  uint clientNum;
+  int iVar9;
   int iVar10;
-  int iVar11;
-  float fVar12;
+  float fVar11;
   
   pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
   if ((pSVar5->frontEndState == INACTIVE) &&
      (pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP(),
      pSVar5->badHostDetectionTime <= pSVar5->time)) {
+    iVar9 = 0;
+    clientNum = 0;
     iVar10 = 0;
-    uVar9 = 0;
-    iVar11 = 0;
     if (0 < (int)SvClient::ms_clientCount) {
       do {
         if (SvClient::ms_allocatedType != MP) {
@@ -1067,14 +1066,14 @@ bool __cdecl SV_DoISuckAsHost(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd
                              ,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
         }
-        pSVar6 = SvClient::GetCommonClient(uVar9);
-        pSVar7 = SvClient::GetCommonClient(uVar9);
+        pSVar6 = SvClient::GetCommonClient(clientNum);
+        pSVar7 = SvClient::GetCommonClient(clientNum);
         if (((pSVar7->state == CS_ACTIVE) &&
             ((char)pSVar6[0x25a].lastUsercmd.weapon.weaponIdx != '\0')) &&
            (bVar3 = NetConnection::IsRemote
                               ((NetConnection *)
                                (pSVar6[0x282].lastUsercmd.sightedClientsMask.data + 6)), bVar3)) {
-          pBVar8 = SvClientMP::GetPlayerInfo(uVar9);
+          pBVar8 = SvClientMP::GetPlayerInfo(clientNum);
           if (pBVar8->isHeadless != false) {
             return false;
           }
@@ -1082,30 +1081,30 @@ bool __cdecl SV_DoISuckAsHost(void)
                             (DCONST_DVARINT_badhost_maxHappyPingTime,"badhost_maxHappyPingTime");
           if ((int)pSVar6[0x30f]._padding_ < iVar4) {
 LAB_14169407e:
-            iVar11 = iVar11 + 1;
+            iVar10 = iVar10 + 1;
           }
           else {
-            iVar10 = iVar10 + 1;
+            iVar9 = iVar9 + 1;
           }
         }
         else {
-          pSVar7 = SvClient::GetCommonClient(uVar9);
+          pSVar7 = SvClient::GetCommonClient(clientNum);
           if ((CS_ZOMBIE < pSVar7->state) &&
              (bVar3 = NetConnection::IsRemote
                                 ((NetConnection *)
                                  (pSVar6[0x282].lastUsercmd.sightedClientsMask.data + 6)), bVar3))
           goto LAB_14169407e;
         }
-        uVar9 = uVar9 + 1;
-      } while ((int)uVar9 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
     }
     pdVar1 = DCONST_DVARBOOL_badhost_debug;
-    iVar11 = iVar11 + iVar10;
-    if (iVar11 == 0) {
-      fVar12 = 0.0;
+    iVar10 = iVar10 + iVar9;
+    if (iVar10 == 0) {
+      fVar11 = 0.0;
     }
     else {
-      fVar12 = (float)iVar10 / (float)iVar11;
+      fVar11 = (float)iVar9 / (float)iVar10;
     }
     if (DCONST_DVARBOOL_badhost_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1124,7 +1123,7 @@ LAB_14169407e:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_badhost_minTotalClientsForHappyTest);
     pdVar2 = DCONST_DVARFLT_badhost_minPercentClientsUnhappyToSuck;
-    if ((pdVar1->current).integer <= iVar11) {
+    if ((pdVar1->current).integer <= iVar10) {
       if (DCONST_DVARFLT_badhost_minPercentClientsUnhappyToSuck == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1132,7 +1131,7 @@ LAB_14169407e:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_badhost_minPercentClientsUnhappyToSuck);
-      if ((pdVar2->current).value <= fVar12) {
+      if ((pdVar2->current).value <= fVar11) {
         Com_Printf(0xf,"Out of %i non-local clients, %i are lagged (%f%%)\n");
         return true;
       }
@@ -1280,19 +1279,19 @@ LAB_14169446c:
 
 int __cdecl
 SV_CheckLiveConnectingClient
-          (SvClientMP *param_1,int param_2,PartyData *param_3,bool param_4,int param_5)
+          (SvClientMP *cl,int clientNum,PartyData *party,bool isDemoPlaying,int connectdroppoint)
 
 {
   bool bVar1;
   int iVar2;
   SvPersistentGlobalsMP *pSVar3;
   
-  if (param_1 == (SvClientMP *)0x0) {
+  if (cl == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x4c4,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if (param_3 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x4c5,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
@@ -1303,19 +1302,19 @@ SV_CheckLiveConnectingClient
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x4c6,
                        ASSERT_TYPE_ASSERT,"(!SvPersistentGlobalsMP::IsFrontEndServer())","%s");
   }
-  if (!param_4) {
-    iVar2 = param_1->lastPacketTime;
-    bVar1 = Party_IsMemberRegistered(param_3,param_2);
+  if (!isDemoPlaying) {
+    iVar2 = cl->lastPacketTime;
+    bVar1 = Party_IsMemberRegistered(party,clientNum);
     if (iVar2 == 0) {
       if (bVar1) {
-        SV_Live_AddConnectingClient(param_2);
+        SV_Live_AddConnectingClient(clientNum);
         pSVar3 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
         iVar2 = pSVar3->time;
-        param_1->timeoutCount = 0;
-        param_1->silenceMask = 0;
-        param_1->lastPacketTime = iVar2;
+        cl->timeoutCount = 0;
+        cl->silenceMask = 0;
+        cl->lastPacketTime = iVar2;
         iVar2 = Sys_Milliseconds();
-        param_1->connectStartTime = iVar2;
+        cl->connectStartTime = iVar2;
         return 1;
       }
     }
@@ -1324,26 +1323,26 @@ SV_CheckLiveConnectingClient
         Com_PrintWarning(0xe,
                          "CS_FREE client %i cleared due to session not registered. This is a defensive test that should not happen, report this.\n"
                         );
-        SV_Live_RemoveClient(param_2,"",0,NET_CLOSE_SOFT);
-        param_1->lastPacketTime = 0;
-        param_1->timeoutCount = 0;
+        SV_Live_RemoveClient(clientNum,"",0,NET_CLOSE_SOFT);
+        cl->lastPacketTime = 0;
+        cl->timeoutCount = 0;
         return 0;
       }
-      if (param_5 <= param_1->lastPacketTime) {
-        param_1->timeoutCount = 0;
+      if (connectdroppoint <= cl->lastPacketTime) {
+        cl->timeoutCount = 0;
         return 0;
       }
-      param_1->timeoutCount = param_1->timeoutCount + 1;
-      if (5 < param_1->timeoutCount) {
+      cl->timeoutCount = cl->timeoutCount + 1;
+      if (5 < cl->timeoutCount) {
         Dvar_GetInt_Internal_DebugName(DVARINT_sv_connectTimeout,"sv_connectTimeout");
         SvPersistentGlobalsMP::GetPersistentGlobalsMP();
         Sys_Milliseconds();
         Com_Printf(0x2000e,
                    "CS_FREE client %i cleared due to lastPacketTime < connectdroppoint - no packets in %dms (real), %dms (server), %dms timeout\n"
                   );
-        SV_Live_RemoveClient(param_2,"",0,NET_CLOSE_SOFT);
-        param_1->lastPacketTime = 0;
-        param_1->timeoutCount = 0;
+        SV_Live_RemoveClient(clientNum,"",0,NET_CLOSE_SOFT);
+        cl->lastPacketTime = 0;
+        cl->timeoutCount = 0;
       }
     }
   }
@@ -1361,49 +1360,50 @@ SV_CheckLiveConnectingClient
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __cdecl
-SV_MaintMP_ProcessDemoConnectingClients(int *param_1,int param_2,bool param_3,bool param_4)
+SV_MaintMP_ProcessDemoConnectingClients
+          (int *clientsAdded,int clientsAddedCount,bool isDemoPlaying,bool isDemoRecording)
 
 {
   uint uVar1;
-  BG_SynchronizedPlayerInfo *pBVar2;
-  SvDemo *pSVar3;
-  bool bVar4;
-  byte bVar5;
-  longlong lVar6;
+  BG_SynchronizedPlayerInfo *buf;
+  SvDemo *pSVar2;
+  bool bVar3;
+  byte bVar4;
+  longlong lVar5;
   
-  bVar4 = BG_GameInterface_GameModeIsMP(SvDemo::ms_allocatedType);
-  pSVar3 = SvDemo::ms_gServerDemoSystem;
-  if (!bVar4) {
+  bVar3 = BG_GameInterface_GameModeIsMP(SvDemo::ms_allocatedType);
+  pSVar2 = SvDemo::ms_gServerDemoSystem;
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_demo_mp.h",0xad,
                        ASSERT_TYPE_ASSERT,"( BG_GameInterface_GameModeIsMP( ms_allocatedType ) )",
                        "%s");
   }
-  if (param_3) {
-    bVar5 = (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x38))
+  if (isDemoPlaying) {
+    bVar4 = (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x38))
                       (SvDemo::ms_gServerDemoSystem);
-    while (bVar5 != 0xff) {
+    while (bVar4 != 0xff) {
       if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3df,
                            ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
       }
-      if (SvClient::ms_clientCount <= bVar5) {
+      if (SvClient::ms_clientCount <= bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3e1,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( clientNum ) < (unsigned)( ms_clientCount )",
                            "clientNum doesn\'t index ms_clientCount\n\t%i not in [0, %i)");
       }
-      SV_DemoMP_GetData((uchar *)SvClientMP::ms_playerInfos[bVar5],0x80);
-      bVar5 = (**(code **)((longlong)*pSVar3 + 0x38))(pSVar3);
+      SV_DemoMP_GetData((uchar *)SvClientMP::ms_playerInfos[bVar4],0x80);
+      bVar4 = (**(code **)((longlong)*pSVar2 + 0x38))(pSVar2);
     }
   }
-  else if (param_4) {
-    if (0 < param_2) {
-      lVar6 = 0;
+  else if (isDemoRecording) {
+    if (0 < clientsAddedCount) {
+      lVar5 = 0;
       do {
-        uVar1 = param_1[lVar6];
+        uVar1 = clientsAdded[lVar5];
         if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3df
@@ -1416,8 +1416,8 @@ SV_MaintMP_ProcessDemoConnectingClients(int *param_1,int param_2,bool param_3,bo
                              "(unsigned)( clientNum ) < (unsigned)( ms_clientCount )",
                              "clientNum doesn\'t index ms_clientCount\n\t%i not in [0, %i)");
         }
-        pBVar2 = SvClientMP::ms_playerInfos[uVar1];
-        if (pBVar2 == (BG_SynchronizedPlayerInfo *)0x0) {
+        buf = SvClientMP::ms_playerInfos[uVar1];
+        if (buf == (BG_SynchronizedPlayerInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x515
                              ,ASSERT_TYPE_ASSERT,"(playerInfo != nullptr)","%s");
@@ -1427,12 +1427,12 @@ SV_MaintMP_ProcessDemoConnectingClients(int *param_1,int param_2,bool param_3,bo
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        (**(code **)((longlong)*pSVar3 + 0x30))(pSVar3,uVar1 & 0xff);
-        SV_DemoMP_RecordData((uchar *)pBVar2,0x80);
-        lVar6 = lVar6 + 1;
-      } while (lVar6 < param_2);
+        (**(code **)((longlong)*pSVar2 + 0x30))(pSVar2,uVar1 & 0xff);
+        SV_DemoMP_RecordData((uchar *)buf,0x80);
+        lVar5 = lVar5 + 1;
+      } while (lVar5 < clientsAddedCount);
     }
-    (**(code **)((longlong)*pSVar3 + 0x30))(pSVar3,0xff);
+    (**(code **)((longlong)*pSVar2 + 0x30))(pSVar2,0xff);
   }
   return;
 }
@@ -1475,35 +1475,35 @@ void __cdecl SV_MainMP_CheckTimeouts(void)
   int iVar4;
   dvar_t *pdVar5;
   dvar_t *pdVar6;
+  bool isDemoPlaying;
+  bool isDemoRecording;
   bool bVar7;
-  bool bVar8;
-  bool bVar9;
-  LiveClientDropType LVar10;
-  uint uVar11;
-  CLIENT_MANAGER_MODE CVar12;
-  int iVar13;
-  SvPersistentGlobalsMP *pSVar14;
-  PartyData *pPVar15;
-  SvClientMP *pSVar16;
-  SvClient *pSVar17;
-  char *pcVar18;
-  uint uVar19;
-  int iVar20;
-  uint uVar21;
-  float fVar22;
-  float fVar23;
-  undefined1 auVar24 [64];
+  LiveClientDropType LVar8;
+  uint uVar9;
+  CLIENT_MANAGER_MODE CVar10;
+  int iVar11;
+  SvPersistentGlobalsMP *pSVar12;
+  PartyData *party;
+  SvClientMP *cl;
+  SvClient *pSVar13;
+  char *reason;
+  uint clientsAddedCount;
+  int connectdroppoint;
+  uint clientNum;
+  float fVar14;
+  float fVar15;
+  undefined1 auVar16 [64];
   undefined1 auStackY_3e8 [32];
   uint *local_390;
   uint local_388 [200];
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_3e8;
-  pSVar14 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  if (pSVar14->frontEndState == INACTIVE) {
-    pSVar14 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+  pSVar12 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+  if (pSVar12->frontEndState == INACTIVE) {
+    pSVar12 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
     pdVar5 = DVARINT_sv_timeout;
-    iVar2 = pSVar14->time;
+    iVar2 = pSVar12->time;
     if (DVARINT_sv_timeout == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1519,7 +1519,7 @@ void __cdecl SV_MainMP_CheckTimeouts(void)
     }
     Dvar_CheckFrontendServerThread(DVARINT_sv_connectTimeout);
     pdVar5 = DVARINT_sv_zombietime;
-    iVar20 = iVar2 + (pdVar6->current).integer * -1000;
+    connectdroppoint = iVar2 + (pdVar6->current).integer * -1000;
     if (DVARINT_sv_zombietime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1527,42 +1527,42 @@ void __cdecl SV_MainMP_CheckTimeouts(void)
     }
     Dvar_CheckFrontendServerThread(DVARINT_sv_zombietime);
     iVar4 = (pdVar5->current).integer;
-    bVar7 = SV_IsDemoPlaying();
-    bVar8 = SV_Demo_IsRecording();
-    uVar19 = 0;
-    pPVar15 = Live_GetCurrentParty();
-    uVar21 = 0;
+    isDemoPlaying = SV_IsDemoPlaying();
+    isDemoRecording = SV_Demo_IsRecording();
+    clientsAddedCount = 0;
+    party = Live_GetCurrentParty();
+    clientNum = 0;
     if (0 < (int)SvClient::ms_clientCount) {
       local_390 = local_388;
-      auVar24 = ZEXT464(0x3a83126f);
-      fVar22 = 0.0;
+      auVar16 = ZEXT464(0x3a83126f);
+      fVar14 = 0.0;
       do {
         if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd
                              ,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
         }
-        pSVar16 = (SvClientMP *)SvClient::GetCommonClient(uVar21);
-        if (iVar2 < pSVar16->lastPacketTime) {
-          pSVar16->lastPacketTime = iVar2;
+        cl = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+        if (iVar2 < cl->lastPacketTime) {
+          cl->lastPacketTime = iVar2;
         }
-        pSVar17 = SvClient::GetCommonClient(uVar21);
-        SVar1 = pSVar17->state;
-        if ((pSVar16->testClient != TC_NONE) ||
-           (bVar9 = NetConnection::IsBot(&pSVar16->clientConnection), bVar9)) {
+        pSVar13 = SvClient::GetCommonClient(clientNum);
+        SVar1 = pSVar13->state;
+        if ((cl->testClient != TC_NONE) ||
+           (bVar7 = NetConnection::IsBot(&cl->clientConnection), bVar7)) {
           if (SVar1 == CS_ZOMBIE) {
 LAB_141695494:
-            pSVar14 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-            if (pSVar14->frontEndState != INACTIVE) {
+            pSVar12 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+            if (pSVar12->frontEndState != INACTIVE) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",
                                  0x49c,ASSERT_TYPE_ASSERT,
                                  "(!SvPersistentGlobalsMP::IsFrontEndServer())","%s");
             }
-            LVar10 = SV_Live_GetClientDropRequest(pSVar16);
+            LVar8 = SV_Live_GetClientDropRequest(cl);
             pdVar6 = DVARINT_sv_zombietime;
             pdVar5 = DVARINT_sv_timeout;
-            if (LVar10 == SV_LIVE_DROP_NONE) {
+            if (LVar8 == SV_LIVE_DROP_NONE) {
               if (SVar1 == CS_ZOMBIE) {
                 if (DVARINT_sv_zombietime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1571,18 +1571,18 @@ LAB_141695494:
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DVARINT_sv_zombietime);
-                pSVar16->disconnectPercentage =
-                     (auVar24._0_4_ / (float)(pdVar6->current).integer) *
-                     (float)(iVar2 - pSVar16->lastPacketTime);
-                if (pSVar16->lastPacketTime < iVar2 + iVar4 * -1000) {
+                cl->disconnectPercentage =
+                     (auVar16._0_4_ / (float)(pdVar6->current).integer) *
+                     (float)(iVar2 - cl->lastPacketTime);
+                if (cl->lastPacketTime < iVar2 + iVar4 * -1000) {
                   Com_DPrintf(0xf,"Going from CS_ZOMBIE to CS_FREE for client #%i\n");
-                  *(undefined1 *)&pSVar16->_padding_ = 0;
-                  pSVar16->lastPacketTime = 0;
-                  CVar12 = CL_Mgr_GetMode();
-                  if ((CVar12 == CLIENT_MANAGER_MODE_ONE_CLIENT) && (!bVar7)) {
-                    uVar11 = SV_Client_GetMpClientIndex(pSVar16);
-                    bVar9 = Party_IsHost(pPVar15,uVar11);
-                    if (bVar9) {
+                  *(undefined1 *)&cl->_padding_ = 0;
+                  cl->lastPacketTime = 0;
+                  CVar10 = CL_Mgr_GetMode();
+                  if ((CVar10 == CLIENT_MANAGER_MODE_ONE_CLIENT) && (!isDemoPlaying)) {
+                    uVar9 = SV_Client_GetMpClientIndex(cl);
+                    bVar7 = Party_IsHost(party,uVar9);
+                    if (bVar7) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp"
                                          ,0x5a5,ASSERT_TYPE_ASSERT,
@@ -1590,11 +1590,12 @@ LAB_141695494:
                                          ,"%s");
                     }
                   }
-                  SV_Live_RemoveClient(uVar21,"PLATFORM/DISCONNECTED_FROM_SERVER",1,NET_CLOSE_DTLS);
+                  SV_Live_RemoveClient
+                            (clientNum,"PLATFORM/DISCONNECTED_FROM_SERVER",1,NET_CLOSE_DTLS);
                   goto LAB_1416958fc;
                 }
 LAB_1416958ed:
-                pSVar16->timeoutCount = 0;
+                cl->timeoutCount = 0;
               }
               else if (SVar1 == CS_ACTIVE) {
                 if (DVARINT_sv_timeout == (dvar_t *)0x0) {
@@ -1604,47 +1605,48 @@ LAB_1416958ed:
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DVARINT_sv_timeout);
-                pSVar16->disconnectPercentage =
-                     (auVar24._0_4_ / (float)(pdVar5->current).integer) *
-                     (float)(iVar2 - pSVar16->lastPacketTime);
-                if (iVar2 + iVar3 * -1000 <= pSVar16->lastPacketTime) {
+                cl->disconnectPercentage =
+                     (auVar16._0_4_ / (float)(pdVar5->current).integer) *
+                     (float)(iVar2 - cl->lastPacketTime);
+                if (iVar2 + iVar3 * -1000 <= cl->lastPacketTime) {
 LAB_141695856:
-                  fVar23 = fVar22;
-                  if (iVar20 <= pSVar16->lastPacketTime) goto LAB_141695863;
+                  fVar15 = fVar14;
+                  if (connectdroppoint <= cl->lastPacketTime) goto LAB_141695863;
                 }
-                pSVar16->timeoutCount = pSVar16->timeoutCount + 1;
-                if (0x14 < pSVar16->timeoutCount) {
-                  SV_ClientMP_DropClient(pSVar16,"EXE/TIMEDOUT",true);
+                cl->timeoutCount = cl->timeoutCount + 1;
+                if (0x14 < cl->timeoutCount) {
+                  SV_ClientMP_DropClient(cl,"EXE/TIMEDOUT",true);
                 }
               }
               else {
-                fVar23 = fVar22;
+                fVar15 = fVar14;
                 if (SVar1 < CS_RECONNECTING) {
                   if (SVar1 != CS_FREE) goto LAB_141695845;
-                  if ((pSVar16->lastPacketTime != 0) &&
-                     (bVar9 = Party_IsMemberRegistered(pPVar15,uVar21), bVar9)) {
-                    fVar23 = (float)(iVar2 - pSVar16->lastPacketTime);
-                    iVar13 = Dvar_GetInt_Internal_DebugName
+                  if ((cl->lastPacketTime != 0) &&
+                     (bVar7 = Party_IsMemberRegistered(party,clientNum), bVar7)) {
+                    fVar15 = (float)(iVar2 - cl->lastPacketTime);
+                    iVar11 = Dvar_GetInt_Internal_DebugName
                                        (DVARINT_sv_connectTimeout,"sv_connectTimeout");
-                    pSVar16->disconnectPercentage = (auVar24._0_4_ / (float)iVar13) * fVar23;
+                    cl->disconnectPercentage = (auVar16._0_4_ / (float)iVar11) * fVar15;
                   }
                 }
                 else {
-                  fVar22 = (float)(iVar2 - pSVar16->lastPacketTime);
-                  iVar13 = Dvar_GetInt_Internal_DebugName
+                  fVar14 = (float)(iVar2 - cl->lastPacketTime);
+                  iVar11 = Dvar_GetInt_Internal_DebugName
                                      (DVARINT_sv_connectTimeout,"sv_connectTimeout");
-                  fVar22 = (auVar24._0_4_ / (float)iVar13) * fVar22;
+                  fVar14 = (auVar16._0_4_ / (float)iVar11) * fVar14;
 LAB_141695845:
-                  pSVar16->disconnectPercentage = fVar22;
-                  fVar22 = fVar23;
+                  cl->disconnectPercentage = fVar14;
+                  fVar14 = fVar15;
                   if (CS_ZOMBIE < SVar1) goto LAB_141695856;
 LAB_141695863:
-                  fVar22 = fVar23;
+                  fVar14 = fVar15;
                   if (SVar1 != CS_FREE) goto LAB_1416958ed;
                 }
-                iVar13 = SV_CheckLiveConnectingClient(pSVar16,uVar21,pPVar15,bVar7,iVar20);
-                if ((iVar13 != 0) && (bVar8)) {
-                  if (199 < uVar19) {
+                iVar11 = SV_CheckLiveConnectingClient
+                                   (cl,clientNum,party,isDemoPlaying,connectdroppoint);
+                if ((iVar11 != 0) && (isDemoRecording)) {
+                  if (199 < clientsAddedCount) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp"
                                        ,0x5c4,ASSERT_TYPE_ASSERT,
@@ -1653,43 +1655,43 @@ LAB_141695863:
                                        "clientsAddedCount doesn\'t index ARRAY_COUNT( clientsAdded )\n\t%i not in [0, %i)"
                                       );
                   }
-                  uVar19 = uVar19 + 1;
-                  *local_390 = uVar21;
+                  clientsAddedCount = clientsAddedCount + 1;
+                  *local_390 = clientNum;
                   local_390 = local_390 + 1;
                 }
               }
             }
             else {
-              uVar11 = SV_Client_GetMpClientIndex(pSVar16);
+              uVar9 = SV_Client_GetMpClientIndex(cl);
               Com_Printf(0x2000f,
                          "SV - CheckLiveDropRequest - Processing client request from main thread to drop client %i %s due to %i\n"
                         );
-              if (LVar10 == SV_LIVE_DROP_DISCONNECT) {
-                pcVar18 = "EXE/DISCONNECTED";
+              if (LVar8 == SV_LIVE_DROP_DISCONNECT) {
+                reason = "EXE/DISCONNECTED";
               }
               else {
-                if (LVar10 != SV_LIVE_DROP_RMSG_LOST) {
-                  if (LVar10 != SV_LIVE_DROP_INACTIVE) {
+                if (LVar8 != SV_LIVE_DROP_RMSG_LOST) {
+                  if (LVar8 != SV_LIVE_DROP_INACTIVE) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp"
                                        ,0x4ba,ASSERT_TYPE_ASSERT,"",
                                        "Unhandled drop request type %i for client %i");
                   }
-                  SV_ClientMP_DropIfInactive(uVar11,pSVar16->liveDropRequestReason,false);
-                  SV_Live_ClearDropFlagClient(pSVar16);
+                  SV_ClientMP_DropIfInactive(uVar9,cl->liveDropRequestReason,false);
+                  SV_Live_ClearDropFlagClient(cl);
                   goto LAB_1416958fc;
                 }
-                pcVar18 = "EXE/LOSTRELIABLECOMMANDS";
+                reason = "EXE/LOSTRELIABLECOMMANDS";
               }
-              SV_ClientMP_DropIndex(uVar11,pcVar18,true);
-              SV_Live_ClearDropFlagClient(pSVar16);
+              SV_ClientMP_DropIndex(uVar9,reason,true);
+              SV_Live_ClearDropFlagClient(cl);
             }
           }
         }
         else {
-          bVar9 = NetConnection::IsLoopback(&pSVar16->clientConnection);
+          bVar7 = NetConnection::IsLoopback(&cl->clientConnection);
           pdVar5 = DVARBOOL_no_server_timeout;
-          if (!bVar9) {
+          if (!bVar7) {
             if (DVARBOOL_no_server_timeout == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1701,10 +1703,11 @@ LAB_141695863:
           }
         }
 LAB_1416958fc:
-        uVar21 = uVar21 + 1;
-      } while ((int)uVar21 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
     }
-    SV_MaintMP_ProcessDemoConnectingClients((int *)local_388,uVar19,bVar7,bVar8);
+    SV_MaintMP_ProcessDemoConnectingClients
+              ((int *)local_388,clientsAddedCount,isDemoPlaying,isDemoRecording);
   }
   return;
 }
@@ -1735,28 +1738,28 @@ bool __cdecl SV_IsServerPauseAllowed(void)
   int iVar2;
   int iVar3;
   SvClient *pSVar4;
-  uint uVar5;
+  uint clientNum;
   
   bVar1 = Com_GameMode_SupportsFeature(MP_ALLOW_SERVER_PAUSE_IF_ALONE);
   if (bVar1) {
     iVar2 = G_MainMP_DoesGameStateAllowServerPause();
     if (iVar2 != 0) {
       iVar2 = 0;
-      uVar5 = 0;
+      clientNum = 0;
       if (0 < (int)SvClient::ms_clientCount) {
         do {
-          pSVar4 = SvClient::GetCommonClient(uVar5);
+          pSVar4 = SvClient::GetCommonClient(clientNum);
           if (CS_RECONNECTING < pSVar4->state) {
-            iVar3 = SV_BotIsBot(uVar5);
+            iVar3 = SV_BotIsBot(clientNum);
             if (iVar3 == 0) {
-              iVar3 = SV_ClientMP_IsLocalClient(uVar5);
+              iVar3 = SV_ClientMP_IsLocalClient(clientNum);
               if (iVar3 == 0) {
                 iVar2 = iVar2 + 1;
               }
             }
           }
-          uVar5 = uVar5 + 1;
-        } while ((int)uVar5 < (int)SvClient::ms_clientCount);
+          clientNum = clientNum + 1;
+        } while ((int)clientNum < (int)SvClient::ms_clientCount);
         if (iVar2 != 0) {
           return false;
         }
@@ -1772,32 +1775,35 @@ bool __cdecl SV_IsServerPauseAllowed(void)
 // global s_debugHighestClientVisibleEntityCount 14e942b34 HighGlobal uint (4)
 // global s_debugTotalEntityCount 14e942b3c HighGlobal int (4)
 
-void __cdecl SV_MainMP_GetDebugEntityCounts(uint *param_1,uint *param_2,uint *param_3,uint *param_4)
+void __cdecl
+SV_MainMP_GetDebugEntityCounts
+          (uint *outHighestClientVisibleCount,uint *outTotalCount,uint *outMaxPerSnapshotCount,
+          uint *outMaxPerClientCount)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (outHighestClientVisibleCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x689,
                        ASSERT_TYPE_ASSERT,"(outHighestClientVisibleCount)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (outTotalCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x68a,
                        ASSERT_TYPE_ASSERT,"(outTotalCount)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (outMaxPerSnapshotCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x68b,
                        ASSERT_TYPE_ASSERT,"(outMaxPerSnapshotCount)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (outMaxPerClientCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x68c,
                        ASSERT_TYPE_ASSERT,"(outMaxPerClientCount)","%s");
   }
-  *param_1 = s_debugHighestClientVisibleEntityCount;
-  *param_2 = s_debugTotalEntityCount;
-  SV_SnapshotMP_GetEntityCountLimits(param_3,param_4);
+  *outHighestClientVisibleCount = s_debugHighestClientVisibleEntityCount;
+  *outTotalCount = s_debugTotalEntityCount;
+  SV_SnapshotMP_GetEntityCountLimits(outMaxPerSnapshotCount,outMaxPerClientCount);
   return;
 }
 
@@ -1839,12 +1845,12 @@ void __cdecl SV_MainMP_PostFrame(void)
 {
   bool bVar1;
   uint uVar2;
-  scrContext_t *psVar3;
-  SvPersistentGlobalsMP *pSVar4;
-  PartyData *pPVar5;
-  longlong lVar6;
-  uint *puVar7;
-  ulonglong uVar8;
+  scrContext_t *scrContext;
+  SvPersistentGlobalsMP *pSVar3;
+  PartyData *pPVar4;
+  longlong lVar5;
+  uint *puVar6;
+  ulonglong uVar7;
   undefined1 auStackY_88 [32];
   undefined4 local_58 [2];
   undefined8 local_50;
@@ -1865,52 +1871,52 @@ void __cdecl SV_MainMP_PostFrame(void)
   local_40 = 0;
   SV_Profile_BeginEvent(SVPROF_POST_FRAME);
   G_MainMP_PreDebuggerUpdate();
-  psVar3 = ScriptContext_Server();
-  Scr_UpdateDebugger(psVar3);
+  scrContext = ScriptContext_Server();
+  Scr_UpdateDebugger(scrContext);
   G_MainMP_PostDebuggerUpdate();
-  uVar8 = (ulonglong)_tls_index;
-  if ((*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x41c) & 0x400) ==
+  uVar7 = (ulonglong)_tls_index;
+  if ((*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x41c) & 0x400) ==
       0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x6b2,
                        ASSERT_TYPE_ASSERT,"(dvar_allowedModifiedFlags & (1 << 10))","%s");
   }
-  lVar6 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8);
-  if ((*(uint *)(lVar6 + 0x418) & 0x400) != 0) {
+  lVar5 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8);
+  if ((*(uint *)(lVar5 + 0x418) & 0x400) != 0) {
     local_58[0] = 0x400;
     s_svDvarInfoString[0] = '\0';
     Dvar_ForEach(SV_MainMP_GetDvarInfoString_Single,local_58);
     SV_SetConfigstring(0x210,s_svDvarInfoString);
-    lVar6 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8);
-    *(uint *)(lVar6 + 0x418) = *(uint *)(lVar6 + 0x418) & 0xfffffbff;
+    lVar5 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8);
+    *(uint *)(lVar5 + 0x418) = *(uint *)(lVar5 + 0x418) & 0xfffffbff;
   }
-  if ((*(uint *)(lVar6 + 0x41c) & 0x1000) != 0) {
+  if ((*(uint *)(lVar5 + 0x41c) & 0x1000) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x6ba,
                        ASSERT_TYPE_ASSERT,"(!(dvar_allowedModifiedFlags & (1 << 12)))","%s");
   }
-  if ((*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x418) & 0x1000)
+  if ((*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x418) & 0x1000)
       != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x6bb,
                        ASSERT_TYPE_ASSERT,"(!(dvar_modifiedFlags & (1 << 12)))","%s");
   }
-  if ((*(byte *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x41c) & 8) == 0)
+  if ((*(byte *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x41c) & 8) == 0)
   {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x6bd,
                        ASSERT_TYPE_ASSERT,"(dvar_allowedModifiedFlags & (1 << 3))","%s");
   }
-  puVar7 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x418);
-  uVar2 = *puVar7;
+  puVar6 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x418);
+  uVar2 = *puVar6;
   if ((uVar2 & 8) != 0) {
     NetConstStrings_ForEachCodInfoDvar(SV_MainMP_SetCodInfoDvarValues_Callback);
-    puVar7 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x418);
-    uVar2 = *puVar7 & 0xfffffff7;
+    puVar6 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x418);
+    uVar2 = *puVar6 & 0xfffffff7;
   }
-  *puVar7 = uVar2 & 0xffffff7f;
-  pSVar4 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  if (((pSVar4->frontEndState == INACTIVE) && (g_partyData.inParty != 0)) &&
+  *puVar6 = uVar2 & 0xffffff7f;
+  pSVar3 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+  if (((pSVar3->frontEndState == INACTIVE) && (g_partyData.inParty != 0)) &&
      (g_partyData.backingOut != 0)) {
     bVar1 = Com_IsAnyLocalServerRunning();
     if (!bVar1) {
@@ -1920,8 +1926,8 @@ void __cdecl SV_MainMP_PostFrame(void)
     }
     bVar1 = SV_IsMigrating();
     if (!bVar1) {
-      pPVar5 = Lobby_GetPartyData();
-      if (pPVar5->stopAfterRound == 0) {
+      pPVar4 = Lobby_GetPartyData();
+      if (pPVar4->stopAfterRound == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x671,
                            ASSERT_TYPE_ASSERT,"(Lobby_GetPartyData()->stopAfterRound)",
@@ -1978,7 +1984,8 @@ void __cdecl SV_MainMP_PostFrame(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_UpdatePerformanceFrameMP(float param_1,float param_2,float param_3,float param_4)
+void __cdecl
+SV_UpdatePerformanceFrameMP(float time,float vmTime,float vmBuiltinTime,float entFieldTime)
 
 {
   float fVar1;
@@ -2016,10 +2023,10 @@ void __cdecl SV_UpdatePerformanceFrameMP(float param_1,float param_2,float param
   s_serverDebugFrame = iVar14;
   s_lastWallClockEndTime = iVar7;
   s_serverProfileTimes[iVar8].serverTime = level.time;
-  s_serverProfileTimes[iVar8].frameTime = param_1;
-  s_serverProfileTimes[iVar8].vmFrameTime = param_2;
-  s_serverProfileTimes[iVar8].vmBuiltinTime = param_3;
-  s_serverProfileTimes[iVar8].vmEntFieldTime = param_4;
+  s_serverProfileTimes[iVar8].frameTime = time;
+  s_serverProfileTimes[iVar8].vmFrameTime = vmTime;
+  s_serverProfileTimes[iVar8].vmBuiltinTime = vmBuiltinTime;
+  s_serverProfileTimes[iVar8].vmEntFieldTime = entFieldTime;
   s_serverProfileTimes[iVar8].wallClockTime = (float)iVar9;
   if (9 < iVar14) {
     pSVar10 = SvGameModeApplication::GetActiveServerApplication();
@@ -2061,8 +2068,8 @@ void __cdecl SV_UpdatePerformanceFrameMP(float param_1,float param_2,float param
     } while (lVar12 != 0);
     (pSVar11->profile).frameTime = (pSVar11->profile).frameTime * 0.1;
     (pSVar11->profile).wallClockTime = (pSVar11->profile).wallClockTime * 0.1;
-    (pSVar11->profile).mostRecentFrameTimeMsec = param_1;
-    (pSVar11->profile).serverTimeAccum = param_1 + (pSVar11->profile).serverTimeAccum;
+    (pSVar11->profile).mostRecentFrameTimeMsec = time;
+    (pSVar11->profile).serverTimeAccum = time + (pSVar11->profile).serverTimeAccum;
     iVar7 = s_serverDebugFrame;
     (pSVar11->profile).serverTimeFrames = (pSVar11->profile).serverTimeFrames + 1.0;
     (pSVar11->profile).debugFrameNumber = iVar7;
@@ -2078,7 +2085,7 @@ void __cdecl SV_UpdatePerformanceFrameMP(float param_1,float param_2,float param
     (pSVar11->profile).vmFrameTimeMin = auVar2._0_4_;
     auVar2 = vmaxss_avx(auVar3,auVar15);
     (pSVar11->profile).vmFrameTimeMax = auVar2._0_4_;
-    (pSVar11->profile).vmFrameTimeAccum = param_2 + (pSVar11->profile).vmFrameTimeAccum;
+    (pSVar11->profile).vmFrameTimeAccum = vmTime + (pSVar11->profile).vmFrameTimeAccum;
     (pSVar11->profile).vmFrameTimeMinAccum =
          (pSVar11->profile).vmFrameTimeMinAccum + (pSVar11->profile).vmFrameTimeMin;
     (pSVar11->profile).vmFrameTimeMaxAccum =
@@ -2088,13 +2095,13 @@ void __cdecl SV_UpdatePerformanceFrameMP(float param_1,float param_2,float param
     (pSVar11->profile).vmBuiltinTimeMin = auVar2._0_4_;
     auVar2 = vmaxss_avx(auVar4,auVar15);
     (pSVar11->profile).vmBuiltinTimeMax = auVar2._0_4_;
-    (pSVar11->profile).vmBuiltinTimeAccum = param_3 + (pSVar11->profile).vmBuiltinTimeAccum;
+    (pSVar11->profile).vmBuiltinTimeAccum = vmBuiltinTime + (pSVar11->profile).vmBuiltinTimeAccum;
     (pSVar11->profile).vmBuiltinTimeMinAccum =
          (pSVar11->profile).vmBuiltinTimeMinAccum + (pSVar11->profile).vmBuiltinTimeMin;
     (pSVar11->profile).vmBuiltinTimeMaxAccum =
          (pSVar11->profile).vmBuiltinTimeMaxAccum + (pSVar11->profile).vmBuiltinTimeMax;
     (pSVar11->profile).vmEntFieldTime = (pSVar11->profile).vmEntFieldTime * 0.1;
-    (pSVar11->profile).vmEntFieldTimeAccum = param_4 + (pSVar11->profile).vmEntFieldTimeAccum;
+    (pSVar11->profile).vmEntFieldTimeAccum = entFieldTime + (pSVar11->profile).vmEntFieldTimeAccum;
     if (pSVar10->m_frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_gamemode_app.h",0xa2,
@@ -2135,7 +2142,7 @@ void __cdecl SV_UpdatePerformanceFrameMP(float param_1,float param_2,float param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_MainMP_TestClientMove(SvClientMP *param_1)
+void __cdecl SV_MainMP_TestClientMove(SvClientMP *cl)
 
 {
   float fVar1;
@@ -2143,25 +2150,25 @@ void __cdecl SV_MainMP_TestClientMove(SvClientMP *param_1)
   dvar_t *pdVar3;
   dvar_t *pdVar4;
   bool bVar5;
-  uint uVar6;
+  uint clientNum;
+  int iVar6;
   int iVar7;
-  int iVar8;
   SvGameModeApplication *this;
-  playerState_s *ppVar9;
-  GWeaponMap *pGVar10;
-  Weapon *pWVar11;
-  SvPersistentGlobalsMP *pSVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  undefined1 auVar15 [64];
+  playerState_s *ps;
+  GWeaponMap *weaponMap;
+  Weapon *pWVar8;
+  SvPersistentGlobalsMP *pSVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  undefined1 auVar12 [64];
+  float fVar13;
+  float fVar14;
+  float maxAbsValueSize;
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
   undefined1 auStackY_228 [32];
   uint local_1e8;
   float local_1e4;
@@ -2170,76 +2177,76 @@ void __cdecl SV_MainMP_TestClientMove(SvClientMP *param_1)
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_228;
-  if (param_1->_padding_ != 0) {
+  if (cl->_padding_ != 0) {
     memset(&local_1d8,0,0x108);
-    uVar6 = SV_Client_GetMpClientIndex(param_1);
+    clientNum = SV_Client_GetMpClientIndex(cl);
     this = SvGameModeApplication::GetActiveServerApplication();
-    auVar15 = ZEXT1264(ZEXT812(0));
-    iVar7 = SvGameModeApplication::GetFrameDuration(this);
-    fVar16 = 0.5;
-    auVar2 = vroundss_avx(auVar15._0_16_,ZEXT416((uint)((float)iVar7 * 0.06 + 0.5)),1);
-    uVar13 = (uint)auVar2._0_4_;
-    if (uVar13 == 0) {
+    auVar12 = ZEXT1264(ZEXT812(0));
+    iVar6 = SvGameModeApplication::GetFrameDuration(this);
+    fVar13 = 0.5;
+    auVar2 = vroundss_avx(auVar12._0_16_,ZEXT416((uint)((float)iVar6 * 0.06 + 0.5)),1);
+    uVar10 = (uint)auVar2._0_4_;
+    if (uVar10 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x7ab,
                          ASSERT_TYPE_ASSERT,"(testClientPmoveCount > 0)",
                          "%s\n\tTime frame too small for the desired step, please review");
     }
-    if (6 < uVar13) {
+    if (6 < uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x7ac,
                          ASSERT_TYPE_ASSERT,
                          "(testClientPmoveCount <= TEST_CLIENT_CMD_MAX_PER_FRAME)",
                          "%s\n\tTime frame too large for desired step, please review");
     }
-    if (uVar13 != 0) {
-      iVar7 = 0;
-      fVar17 = 360.0;
-      fVar18 = 180.0;
-      fVar19 = 0.0017453292;
-      fVar20 = 10.0;
-      fVar21 = 0.0027777778;
-      fVar22 = 0.013888889;
-      fVar23 = 2.7777778e-05;
-      uVar14 = (ulonglong)uVar13;
+    if (uVar10 != 0) {
+      iVar6 = 0;
+      fVar14 = 360.0;
+      maxAbsValueSize = 180.0;
+      fVar15 = 0.0017453292;
+      fVar16 = 10.0;
+      fVar17 = 0.0027777778;
+      fVar18 = 0.013888889;
+      fVar19 = 2.7777778e-05;
+      uVar11 = (ulonglong)uVar10;
       do {
-        ppVar9 = SV_GameMP_GetEffectivePlayerstateForClientNum(uVar6);
-        pGVar10 = GWeaponMap::GetInstance();
-        pWVar11 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)pGVar10,ppVar9);
-        local_1d8.weapon.weaponIdx = pWVar11->weaponIdx;
-        local_1d8.weapon.stickerIndices[0] = pWVar11->stickerIndices[0];
-        local_1d8.weapon.stickerIndices[1] = pWVar11->stickerIndices[1];
-        local_1d8.weapon.stickerIndices[2] = pWVar11->stickerIndices[2];
-        local_1d8.weapon._8_8_ = *(undefined8 *)(pWVar11->stickerIndices + 3);
-        local_1d8.weapon.weaponAttachments._2_8_ = *(undefined8 *)(pWVar11->weaponAttachments + 2);
-        local_1d8.weapon._24_8_ = *(undefined8 *)(pWVar11->weaponAttachments + 10);
+        ps = SV_GameMP_GetEffectivePlayerstateForClientNum(clientNum);
+        weaponMap = GWeaponMap::GetInstance();
+        pWVar8 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)weaponMap,ps);
+        local_1d8.weapon.weaponIdx = pWVar8->weaponIdx;
+        local_1d8.weapon.stickerIndices[0] = pWVar8->stickerIndices[0];
+        local_1d8.weapon.stickerIndices[1] = pWVar8->stickerIndices[1];
+        local_1d8.weapon.stickerIndices[2] = pWVar8->stickerIndices[2];
+        local_1d8.weapon._8_8_ = *(undefined8 *)(pWVar8->stickerIndices + 3);
+        local_1d8.weapon.weaponAttachments._2_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 2);
+        local_1d8.weapon._24_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 10);
         local_1d8.weapon.attachmentVariationIndices._5_8_ =
-             *(undefined8 *)(pWVar11->attachmentVariationIndices + 5);
+             *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
         local_1d8.weapon.attachmentVariationIndices._13_8_ =
-             *(undefined8 *)(pWVar11->attachmentVariationIndices + 0xd);
+             *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
         local_1d8.weapon.attachmentVariationIndices._21_8_ =
-             *(undefined8 *)(pWVar11->attachmentVariationIndices + 0x15);
-        local_1d8.weapon.weaponCamo = pWVar11->weaponCamo;
-        local_1d8.weapon.weaponLootId = pWVar11->weaponLootId;
-        local_1d8.weapon.scopeVariation = pWVar11->scopeVariation;
-        local_1d8.weapon.visualAttachmentHighAddr = pWVar11->visualAttachmentHighAddr;
-        pSVar12 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-        local_1d8.serverTime = pSVar12->time + -200 + iVar7;
+             *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
+        local_1d8.weapon.weaponCamo = pWVar8->weaponCamo;
+        local_1d8.weapon.weaponLootId = pWVar8->weaponLootId;
+        local_1d8.weapon.scopeVariation = pWVar8->scopeVariation;
+        local_1d8.weapon.visualAttachmentHighAddr = pWVar8->visualAttachmentHighAddr;
+        pSVar9 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+        local_1d8.serverTime = pSVar9->time + -200 + iVar6;
         local_1d8.commandTime = local_1d8.serverTime;
         local_1d8.inputTime = local_1d8.serverTime;
-        pSVar12 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-        local_1e8 = pSVar12->time + iVar7 + uVar6;
+        pSVar9 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+        local_1e8 = pSVar9->time + iVar6 + clientNum;
         BG_srand(&local_1e8);
-        iVar8 = G_MainMP_GetClientArchiveTime(uVar6);
+        iVar7 = G_MainMP_GetClientArchiveTime(clientNum);
         pdVar3 = DVARBOOL_testClients_watchKillcam;
-        if ((iVar8 == 0) && (0 < *(int *)(param_1->_padding_ + 0x1b8))) {
-          uVar13 = BG_rand(&local_1e8);
+        if ((iVar7 == 0) && (0 < *(int *)(cl->_padding_ + 0x1b8))) {
+          uVar10 = BG_rand(&local_1e8);
           pdVar3 = DVARBOOL_testClients_doAttack;
-          uVar13 = uVar13 & 0x80000001;
-          if ((int)uVar13 < 0) {
-            uVar13 = (uVar13 - 1 | 0xfffffffe) + 1;
+          uVar10 = uVar10 & 0x80000001;
+          if ((int)uVar10 < 0) {
+            uVar10 = (uVar10 - 1 | 0xfffffffe) + 1;
           }
-          if (uVar13 == 0) {
+          if (uVar10 == 0) {
             if (DVARBOOL_testClients_doAttack == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2251,9 +2258,9 @@ void __cdecl SV_MainMP_TestClientMove(SvClientMP *param_1)
               local_1d8.buttons = local_1d8.buttons | 1;
             }
           }
-          iVar8 = BG_rand(&local_1e8);
+          iVar7 = BG_rand(&local_1e8);
           pdVar3 = DVARBOOL_testClients_doReload;
-          if (iVar8 == (iVar8 / 10) * 10) {
+          if (iVar7 == (iVar7 / 10) * 10) {
             if (DVARBOOL_testClients_doReload == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2296,29 +2303,29 @@ void __cdecl SV_MainMP_TestClientMove(SvClientMP *param_1)
           }
           Dvar_CheckFrontendServerThread(DVARBOOL_testClients_doMove);
           if ((pdVar3->current).enabled != false) {
-            pSVar12 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-            iVar8 = pSVar12->time;
-            uVar13 = SV_Client_GetMpClientIndex(param_1);
+            pSVar9 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+            iVar7 = pSVar9->time;
+            uVar10 = SV_Client_GetMpClientIndex(cl);
             local_1d8.forwardmove =
-                 (char)((ulonglong)((uVar13 * 0x22b + iVar8) % 0x639c) / 100) + -0x7f;
-            pSVar12 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-            iVar8 = (pSVar12->time * 2 + 0xfa) % 0x639c;
+                 (char)((ulonglong)((uVar10 * 0x22b + iVar7) % 0x639c) / 100) + -0x7f;
+            pSVar9 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+            iVar7 = (pSVar9->time * 2 + 0xfa) % 0x639c;
             local_1d8.rightmove =
-                 (((char)(iVar8 / 100) + (char)(iVar8 >> 0x1f)) -
-                 (char)((longlong)iVar8 * 0x51eb851f >> 0x3f)) + -0x7f;
-            pSVar12 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-            FastSinCos((float)pSVar12->time * fVar19,&local_1e4,local_1e0);
-            fVar1 = fVar20 * local_1e4 * fVar21 + fVar22;
-            auVar2 = vroundss_avx(auVar15._0_16_,ZEXT416((uint)(fVar1 + fVar16)),1);
-            local_1d8.angles.v[0] = MSG_PackSignedFloat((fVar1 - auVar2._0_4_) * fVar17,fVar18,0x14)
-            ;
-            pSVar12 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-            iVar8 = pSVar12->time;
-            uVar13 = SV_Client_GetMpClientIndex(param_1);
-            fVar1 = (float)(((uVar13 + 2) * iVar8) % 36000) * fVar23;
-            auVar2 = vroundss_avx(auVar15._0_16_,ZEXT416((uint)(fVar1 + fVar16)),1);
-            local_1d8.angles.v[1] = MSG_PackSignedFloat((fVar1 - auVar2._0_4_) * fVar17,fVar18,0x14)
-            ;
+                 (((char)(iVar7 / 100) + (char)(iVar7 >> 0x1f)) -
+                 (char)((longlong)iVar7 * 0x51eb851f >> 0x3f)) + -0x7f;
+            pSVar9 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+            FastSinCos((float)pSVar9->time * fVar15,&local_1e4,local_1e0);
+            fVar1 = fVar16 * local_1e4 * fVar17 + fVar18;
+            auVar2 = vroundss_avx(auVar12._0_16_,ZEXT416((uint)(fVar1 + fVar13)),1);
+            local_1d8.angles.v[0] =
+                 MSG_PackSignedFloat((fVar1 - auVar2._0_4_) * fVar14,maxAbsValueSize,0x14);
+            pSVar9 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+            iVar7 = pSVar9->time;
+            uVar10 = SV_Client_GetMpClientIndex(cl);
+            fVar1 = (float)(((uVar10 + 2) * iVar7) % 36000) * fVar19;
+            auVar2 = vroundss_avx(auVar12._0_16_,ZEXT416((uint)(fVar1 + fVar13)),1);
+            local_1d8.angles.v[1] =
+                 MSG_PackSignedFloat((fVar1 - auVar2._0_4_) * fVar14,maxAbsValueSize,0x14);
           }
         }
         else {
@@ -2330,24 +2337,24 @@ void __cdecl SV_MainMP_TestClientMove(SvClientMP *param_1)
           }
           Dvar_CheckFrontendServerThread(DVARBOOL_testClients_watchKillcam);
           if ((pdVar3->current).enabled == false) {
-            uVar13 = BG_rand(&local_1e8);
-            uVar13 = uVar13 & 0x80000001;
-            if ((int)uVar13 < 0) {
-              uVar13 = (uVar13 - 1 | 0xfffffffe) + 1;
+            uVar10 = BG_rand(&local_1e8);
+            uVar10 = uVar10 & 0x80000001;
+            if ((int)uVar10 < 0) {
+              uVar10 = (uVar10 - 1 | 0xfffffffe) + 1;
             }
-            if (uVar13 == 0) {
+            if (uVar10 == 0) {
               local_1d8.buttons = local_1d8.buttons | 0x20;
             }
           }
         }
-        SvClientMP::SetBotCommandsAcknowledged(param_1);
-        bVar5 = SV_UserMoveWorkersMP_TryQueueClientThinkCmd(uVar6,&local_1d8);
+        SvClientMP::SetBotCommandsAcknowledged(cl);
+        bVar5 = SV_UserMoveWorkersMP_TryQueueClientThinkCmd(clientNum,&local_1d8);
         if (!bVar5) {
-          SV_ClientMP_Think(param_1,&local_1d8);
+          SV_ClientMP_Think(cl,&local_1d8);
         }
-        iVar7 = iVar7 + 0x10;
-        uVar14 = uVar14 - 1;
-      } while (uVar14 != 0);
+        iVar6 = iVar6 + 0x10;
+        uVar11 = uVar11 - 1;
+      } while (uVar11 != 0);
     }
   }
   return;
@@ -2356,10 +2363,10 @@ void __cdecl SV_MainMP_TestClientMove(SvClientMP *param_1)
 
 // 141697670  SV_MainMP_ProcessUserMoveOutput  (server_mp/sv_main_mp.cpp:2049)
 
-void __cdecl SV_MainMP_ProcessUserMoveOutput(bool param_1)
+void __cdecl SV_MainMP_ProcessUserMoveOutput(bool recordDemo)
 
 {
-  if (param_1) {
+  if (recordDemo) {
     SV_DemoMP_RecordProcessUsermoveOutput();
   }
   GStatic::SetActiveStatics();
@@ -2395,9 +2402,9 @@ void __cdecl SV_MainMP_PreFrame(void)
   int iVar1;
   bool bVar2;
   SvGameGlobals *pSVar3;
-  char *pcVar4;
-  SvPersistentGlobalsMP *pSVar5;
-  SvGameModeApplication *pSVar6;
+  char *text;
+  SvPersistentGlobalsMP *pSVar4;
+  SvGameModeApplication *pSVar5;
   
   SV_Profile_BeginEvent(SVPROF_PRE_FRAME);
   SV_Profile_BeginEvent(SVPROF_FINISH_THINK);
@@ -2433,14 +2440,14 @@ void __cdecl SV_MainMP_PreFrame(void)
       Com_PrintWarning(0x19,"We suck as host - ending the game\n");
       Online_SetShouldWeHost(false);
       Live_TrackSuckedAsHost();
-      pcVar4 = va("hostmigration_start %i\n");
-      Cbuf_AddText(LOCAL_CLIENT_0,pcVar4);
+      text = va("hostmigration_start %i\n");
+      Cbuf_AddText(LOCAL_CLIENT_0,text);
     }
   }
-  pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  iVar1 = pSVar5->time;
-  pSVar6 = SvGameModeApplication::GetActiveServerApplication();
-  if (pSVar6->m_svLevelTime <= iVar1) {
+  pSVar4 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+  iVar1 = pSVar4->time;
+  pSVar5 = SvGameModeApplication::GetActiveServerApplication();
+  if (pSVar5->m_svLevelTime <= iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x856,
                        ASSERT_TYPE_ASSERT,
@@ -2500,10 +2507,10 @@ void __cdecl SV_MainMP_RunFrame(void)
   int iVar2;
   SvPersistentGlobalsMP *pSVar3;
   SvClient *pSVar4;
-  SvClientMP *pSVar5;
-  SvGameModeApplication *pSVar6;
-  scrContext_t *psVar7;
-  uint uVar8;
+  SvClientMP *cl;
+  SvGameModeApplication *pSVar5;
+  scrContext_t *scrContext;
+  uint clientNum;
   
   Profile2_UpdateEntry(3);
   LOCK();
@@ -2529,7 +2536,7 @@ void __cdecl SV_MainMP_RunFrame(void)
   }
   g_serverThreadOwnership = 1;
   pSVar3 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  uVar8 = 0;
+  clientNum = 0;
   SV_Profile_BeginEvent(SVPROF_RUN_FRAME);
   SV_Game_ResetSkeletonCache();
   SV_ClientNetPerf_OnFullServerFrame();
@@ -2555,21 +2562,21 @@ void __cdecl SV_MainMP_RunFrame(void)
   SV_Game_ResetSkeletonCache();
   if (0 < (int)SvClient::ms_clientCount) {
     do {
-      pSVar4 = SvClient::GetCommonClient(uVar8);
+      pSVar4 = SvClient::GetCommonClient(clientNum);
       if (pSVar4->state != CS_FREE) {
         if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd
                              ,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
         }
-        pSVar5 = (SvClientMP *)SvClient::GetCommonClient(uVar8);
-        bVar1 = NetConnection::IsBot(&pSVar5->clientConnection);
-        if ((bVar1) && (pSVar5->testClient == TC_TEST_CLIENT)) {
-          SV_MainMP_TestClientMove(pSVar5);
+        cl = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+        bVar1 = NetConnection::IsBot(&cl->clientConnection);
+        if ((bVar1) && (cl->testClient == TC_TEST_CLIENT)) {
+          SV_MainMP_TestClientMove(cl);
         }
       }
-      uVar8 = uVar8 + 1;
-    } while ((int)uVar8 < (int)SvClient::ms_clientCount);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   Profile_EndInternal((double *)0x0);
   Sys_ProfBeginNamedEvent(0xff0000ff,"SV_UserMoveWorkersMP_FinishClientThinkCmds TestClients");
@@ -2579,10 +2586,10 @@ void __cdecl SV_MainMP_RunFrame(void)
   G_MainMP_ProcessUserMoveOutput();
   GStatic::ClearActiveStatics();
   Sys_ProfEndNamedEvent();
-  pSVar6 = SvGameModeApplication::GetActiveServerApplication();
-  if (pSVar6->m_frameDuration != 0) {
-    pSVar3->time = pSVar3->time + pSVar6->m_frameDuration;
-    if (pSVar6->m_frameDuration != 0) {
+  pSVar5 = SvGameModeApplication::GetActiveServerApplication();
+  if (pSVar5->m_frameDuration != 0) {
+    pSVar3->time = pSVar3->time + pSVar5->m_frameDuration;
+    if (pSVar5->m_frameDuration != 0) {
       bVar1 = SV_IsMigrating();
       if (!bVar1) {
         GStatic::SetActiveStatics();
@@ -2590,11 +2597,11 @@ void __cdecl SV_MainMP_RunFrame(void)
         GStatic::ClearActiveStatics();
         SV_StreamSync_RunFrame();
       }
-      psVar7 = ScriptContext_Server();
-      Scr_ProfileUpdate(psVar7);
-      Scr_ProfileBuiltinUpdate(psVar7);
+      scrContext = ScriptContext_Server();
+      Scr_ProfileUpdate(scrContext);
+      Scr_ProfileBuiltinUpdate(scrContext);
       Profile_ResetCounters(1);
-      Profile_ResetScriptCounters(psVar7);
+      Profile_ResetScriptCounters(scrContext);
       Profile2_ServerUpdate();
       CL_UpdateDebugServerData();
       Profile2_UpdateEntry(0x66);
@@ -2853,7 +2860,7 @@ bool __thiscall SvGameModeAppMP::ShouldRunNetworkEvents(SvGameModeAppMP *this)
 // global DCONST_DVARINT_sv_start_check_timeout 14e93dee8 HighGlobal dvar_t * (8)
 // global DCONST_DVARINT_sv_start_check_interval 14e93dee0 HighGlobal dvar_t * (8)
 
-bool __cdecl SvGameModeAppMP::CheckStartServer(ServerTimingState *param_1)
+bool __cdecl SvGameModeAppMP::CheckStartServer(ServerTimingState *timer)
 
 {
   long *plVar1;
@@ -2861,10 +2868,10 @@ bool __cdecl SvGameModeAppMP::CheckStartServer(ServerTimingState *param_1)
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
+  int deltaTime;
   int iVar6;
-  int iVar7;
   SvGameModeAppMP *this;
-  int iVar8;
+  int interval;
   
   bVar4 = BG_GameInterface_GameModeIsOnline(SvGameModeApplication::ms_allocType);
   if (!bVar4) {
@@ -2882,8 +2889,8 @@ bool __cdecl SvGameModeAppMP::CheckStartServer(ServerTimingState *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_enable_server_wake);
-  iVar7 = 0;
-  iVar8 = 1;
+  iVar6 = 0;
+  interval = 1;
   if ((((((pdVar3->current).enabled != false) && (bVar4 = SV_IsDemoPlaying(), !bVar4)) &&
        (bVar4 = Com_ErrorEntered(), !bVar4)) &&
       ((iVar5 = SV_Main_InServerFrame(), iVar5 != 0 &&
@@ -2910,8 +2917,8 @@ bool __cdecl SvGameModeAppMP::CheckStartServer(ServerTimingState *param_1)
     UNLOCK();
     if (iVar5 == 0) {
       iVar5 = Sys_Milliseconds();
-      iVar6 = UpdateServerDeltaTime(this,iVar5);
-      bVar4 = UpdateServerTime(this,iVar5,iVar6);
+      deltaTime = UpdateServerDeltaTime(this,iVar5);
+      bVar4 = UpdateServerTime(this,iVar5,deltaTime);
       if (bVar4) {
         Sys_WakeServerFromServer();
         bVar4 = Sys_IsServerThread();
@@ -2945,22 +2952,22 @@ bool __cdecl SvGameModeAppMP::CheckStartServer(ServerTimingState *param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_sv_start_check_timeout);
     pdVar2 = DCONST_DVARINT_sv_start_check_interval;
-    iVar7 = (pdVar3->current).integer;
+    iVar6 = (pdVar3->current).integer;
     if (DCONST_DVARINT_sv_start_check_interval == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_sv_start_check_interval);
-    iVar8 = (pdVar2->current).integer;
+    interval = (pdVar2->current).integer;
   }
-  iVar7 = Sys_WaitStartServer(iVar7,iVar8);
-  if (iVar7 == 0) {
+  iVar6 = Sys_WaitStartServer(iVar6,interval);
+  if (iVar6 == 0) {
     if ((*(char *)((longlong)&this->_padding_ + 4) == '\0') &&
        (((bVar4 = SV_UserMoveWorkersMP_IsClientThinkWorkPending(), bVar4 ||
          (this->m_allowNetPackets == false)) ||
-        (iVar7 = Sys_Milliseconds(), iVar7 < this->m_svNetworkTime)))) {
-      SV_Timing_BeginIdleWorkers(param_1);
+        (iVar6 = Sys_Milliseconds(), iVar6 < this->m_svNetworkTime)))) {
+      SV_Timing_BeginIdleWorkers(timer);
       return false;
     }
   }
@@ -3000,7 +3007,8 @@ bool __cdecl SV_MainMP_IsAsyncServerStarting(void)
 /* WARNING: Removing unreachable block (ram,0x00014169b25d) */
 /* WARNING: Removing unreachable block (ram,0x00014169b0c2) */
 
-void __thiscall SvGameModeAppMP::StartServer(SvGameModeAppMP *this,SvServerInitSettings *param_1)
+void __thiscall
+SvGameModeAppMP::StartServer(SvGameModeAppMP *this,SvServerInitSettings *r_initSettings)
 
 {
   long lVar1;
@@ -3020,74 +3028,77 @@ void __thiscall SvGameModeAppMP::StartServer(SvGameModeAppMP *this,SvServerInitS
                        ,"%s\n\tExisting requested state active, can\'t start a new one");
   }
   s_svMainMP_serverProcessControl.startTime = Sys_Milliseconds();
-  s_svMainMP_serverProcessControl.settings.mapName._0_8_ = *(undefined8 *)param_1->mapName;
-  s_svMainMP_serverProcessControl.settings.mapName._8_8_ = *(undefined8 *)(param_1->mapName + 8);
-  s_svMainMP_serverProcessControl.settings.mapName._16_8_ = *(undefined8 *)(param_1->mapName + 0x10)
-  ;
-  s_svMainMP_serverProcessControl.settings.mapName._24_8_ = *(undefined8 *)(param_1->mapName + 0x18)
-  ;
-  s_svMainMP_serverProcessControl.settings.mapName._32_8_ = *(undefined8 *)(param_1->mapName + 0x20)
-  ;
-  s_svMainMP_serverProcessControl.settings.mapName._40_8_ = *(undefined8 *)(param_1->mapName + 0x28)
-  ;
-  s_svMainMP_serverProcessControl.settings.mapName._48_8_ = *(undefined8 *)(param_1->mapName + 0x30)
-  ;
-  s_svMainMP_serverProcessControl.settings.mapName._56_8_ = *(undefined8 *)(param_1->mapName + 0x38)
-  ;
-  s_svMainMP_serverProcessControl.settings.gameType._0_8_ = *(undefined8 *)param_1->gameType;
-  s_svMainMP_serverProcessControl.settings.gameType._8_8_ = *(undefined8 *)(param_1->gameType + 8);
+  s_svMainMP_serverProcessControl.settings.mapName._0_8_ = *(undefined8 *)r_initSettings->mapName;
+  s_svMainMP_serverProcessControl.settings.mapName._8_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 8);
+  s_svMainMP_serverProcessControl.settings.mapName._16_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x10);
+  s_svMainMP_serverProcessControl.settings.mapName._24_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x18);
+  s_svMainMP_serverProcessControl.settings.mapName._32_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x20);
+  s_svMainMP_serverProcessControl.settings.mapName._40_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x28);
+  s_svMainMP_serverProcessControl.settings.mapName._48_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x30);
+  s_svMainMP_serverProcessControl.settings.mapName._56_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x38);
+  s_svMainMP_serverProcessControl.settings.gameType._0_8_ = *(undefined8 *)r_initSettings->gameType;
+  s_svMainMP_serverProcessControl.settings.gameType._8_8_ =
+       *(undefined8 *)(r_initSettings->gameType + 8);
   s_svMainMP_serverProcessControl.settings.gameType._16_8_ =
-       *(undefined8 *)(param_1->gameType + 0x10);
+       *(undefined8 *)(r_initSettings->gameType + 0x10);
   s_svMainMP_serverProcessControl.settings.gameType._24_8_ =
-       *(undefined8 *)(param_1->gameType + 0x18);
+       *(undefined8 *)(r_initSettings->gameType + 0x18);
   s_svMainMP_serverProcessControl.settings.gameType._32_8_ =
-       *(undefined8 *)(param_1->gameType + 0x20);
+       *(undefined8 *)(r_initSettings->gameType + 0x20);
   s_svMainMP_serverProcessControl.settings.gameType._40_8_ =
-       *(undefined8 *)(param_1->gameType + 0x28);
+       *(undefined8 *)(r_initSettings->gameType + 0x28);
   s_svMainMP_serverProcessControl.settings.gameType._48_8_ =
-       *(undefined8 *)(param_1->gameType + 0x30);
+       *(undefined8 *)(r_initSettings->gameType + 0x30);
   s_svMainMP_serverProcessControl.settings.gameType._56_8_ =
-       *(undefined8 *)(param_1->gameType + 0x38);
+       *(undefined8 *)(r_initSettings->gameType + 0x38);
   s_svMainMP_serverProcessControl.settings.serverHostName._0_8_ =
-       *(undefined8 *)param_1->serverHostName;
+       *(undefined8 *)r_initSettings->serverHostName;
   s_svMainMP_serverProcessControl.settings.serverHostName._8_8_ =
-       *(undefined8 *)(param_1->serverHostName + 8);
+       *(undefined8 *)(r_initSettings->serverHostName + 8);
   s_svMainMP_serverProcessControl.settings.serverHostName._16_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x10);
+       *(undefined8 *)(r_initSettings->serverHostName + 0x10);
   s_svMainMP_serverProcessControl.settings.serverHostName._24_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x18);
+       *(undefined8 *)(r_initSettings->serverHostName + 0x18);
   s_svMainMP_serverProcessControl.settings.serverHostName._32_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x20);
+       *(undefined8 *)(r_initSettings->serverHostName + 0x20);
   s_svMainMP_serverProcessControl.settings.serverHostName._40_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x28);
+       *(undefined8 *)(r_initSettings->serverHostName + 0x28);
   s_svMainMP_serverProcessControl.settings.serverHostName._48_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x30);
+       *(undefined8 *)(r_initSettings->serverHostName + 0x30);
   s_svMainMP_serverProcessControl.settings.serverHostName._56_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x38);
-  s_svMainMP_serverProcessControl.settings.hardcoreMode = param_1->hardcoreMode;
-  s_svMainMP_serverProcessControl.settings._193_3_ = *(undefined3 *)&param_1->field_0xc1;
-  s_svMainMP_serverProcessControl.settings.maxClientCount = param_1->maxClientCount;
-  s_svMainMP_serverProcessControl.settings.maxAgentCount = param_1->maxAgentCount;
-  s_svMainMP_serverProcessControl.settings.frameDuration = param_1->frameDuration;
+       *(undefined8 *)(r_initSettings->serverHostName + 0x38);
+  s_svMainMP_serverProcessControl.settings.hardcoreMode = r_initSettings->hardcoreMode;
+  s_svMainMP_serverProcessControl.settings._193_3_ = *(undefined3 *)&r_initSettings->field_0xc1;
+  s_svMainMP_serverProcessControl.settings.maxClientCount = r_initSettings->maxClientCount;
+  s_svMainMP_serverProcessControl.settings.maxAgentCount = r_initSettings->maxAgentCount;
+  s_svMainMP_serverProcessControl.settings.frameDuration = r_initSettings->frameDuration;
   s_svMainMP_serverProcessControl.settings.weaponMapLargeRuntimeSize =
-       param_1->weaponMapLargeRuntimeSize;
-  s_svMainMP_serverProcessControl.settings.isMapPreloaded = param_1->isMapPreloaded;
-  s_svMainMP_serverProcessControl.settings.isSaveGame = param_1->isSaveGame;
-  s_svMainMP_serverProcessControl.settings.isRestart = param_1->isRestart;
-  s_svMainMP_serverProcessControl.settings.isFrontEnd = param_1->isFrontEnd;
-  s_svMainMP_serverProcessControl.settings.useCheats = param_1->useCheats;
-  s_svMainMP_serverProcessControl.settings.registerDvars = param_1->registerDvars;
-  s_svMainMP_serverProcessControl.settings.savePersist = param_1->savePersist;
-  s_svMainMP_serverProcessControl.settings.serverThreadStartup = param_1->serverThreadStartup;
-  s_svMainMP_serverProcessControl.settings.isDevMigration = param_1->isDevMigration;
+       r_initSettings->weaponMapLargeRuntimeSize;
+  s_svMainMP_serverProcessControl.settings.isMapPreloaded = r_initSettings->isMapPreloaded;
+  s_svMainMP_serverProcessControl.settings.isSaveGame = r_initSettings->isSaveGame;
+  s_svMainMP_serverProcessControl.settings.isRestart = r_initSettings->isRestart;
+  s_svMainMP_serverProcessControl.settings.isFrontEnd = r_initSettings->isFrontEnd;
+  s_svMainMP_serverProcessControl.settings.useCheats = r_initSettings->useCheats;
+  s_svMainMP_serverProcessControl.settings.registerDvars = r_initSettings->registerDvars;
+  s_svMainMP_serverProcessControl.settings.savePersist = r_initSettings->savePersist;
+  s_svMainMP_serverProcessControl.settings.serverThreadStartup = r_initSettings->serverThreadStartup
+  ;
+  s_svMainMP_serverProcessControl.settings.isDevMigration = r_initSettings->isDevMigration;
   s_svMainMP_serverProcessControl.settings.devMoreSnapshotEntities =
-       param_1->devMoreSnapshotEntities;
-  s_svMainMP_serverProcessControl.settings.loadScripts = param_1->loadScripts;
-  s_svMainMP_serverProcessControl.settings._221_3_ = *(undefined3 *)&param_1->field_0xdd;
+       r_initSettings->devMoreSnapshotEntities;
+  s_svMainMP_serverProcessControl.settings.loadScripts = r_initSettings->loadScripts;
+  s_svMainMP_serverProcessControl.settings._221_3_ = *(undefined3 *)&r_initSettings->field_0xdd;
   Com_SetConnectedPacketsAllowed(false);
-  Com_SetLocalServerStarting((param_1->serverThreadStartup != false) + NORMAL);
-  ServerStart_PreSpawn(this,param_1);
-  SV_Main_RestrictClientAllowedDvarFlags(param_1->isFrontEnd);
+  Com_SetLocalServerStarting((r_initSettings->serverThreadStartup != false) + NORMAL);
+  ServerStart_PreSpawn(this,r_initSettings);
+  SV_Main_RestrictClientAllowedDvarFlags(r_initSettings->isFrontEnd);
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -3111,8 +3122,8 @@ void __thiscall SvGameModeAppMP::StartServer(SvGameModeAppMP *this,SvServerInitS
                        "(Sys_InterlockedExchange( &s_svMainMP_serverProcessControl.requestedState, static_cast<int>( ServerAsyncStartState::START_REQUESTED ) ) == static_cast<int>( ServerAsyncStartState::IDLE ))"
                        ,"%s");
   }
-  com_inServerFrame = (int)param_1->serverThreadStartup;
-  if (param_1->serverThreadStartup == false) {
+  com_inServerFrame = (int)r_initSettings->serverThreadStartup;
+  if (r_initSettings->serverThreadStartup == false) {
     Com_SyncThreads();
     LOCK();
     UNLOCK();
@@ -3254,7 +3265,7 @@ void __thiscall SvGameModeAppMP::ServerStart_Finalize(SvGameModeAppMP *this)
   long lVar1;
   bool bVar2;
   int iVar3;
-  scrContext_t *psVar4;
+  scrContext_t *scrContext;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -3264,8 +3275,8 @@ void __thiscall SvGameModeAppMP::ServerStart_Finalize(SvGameModeAppMP *this)
   }
   Sys_ProfBeginNamedEvent(0xffc0c0c0,"ServerStart_Finalize");
   G_Main_DecommitUnusedXAnimHunkUser();
-  psVar4 = ScriptContext_Server();
-  Scr_Main_DecommitUnusedMemory(psVar4);
+  scrContext = ScriptContext_Server();
+  Scr_Main_DecommitUnusedMemory(scrContext);
   ScriptableSv_DecommitUnusedMemory();
   Mem_HunkDebug_DecommitUnused();
   SV_DemoMP_StartServerFinalize();
@@ -3380,7 +3391,7 @@ bool __cdecl SV_MainMP_IsAsyncServerRestarting(void)
 
 /* WARNING: Removing unreachable block (ram,0x000141697830) */
 
-void __cdecl SV_MainMP_RestartServerAsync(SvServerInitSettings *param_1)
+void __cdecl SV_MainMP_RestartServerAsync(SvServerInitSettings *r_initSettings)
 
 {
   long lVar1;
@@ -3407,70 +3418,73 @@ void __cdecl SV_MainMP_RestartServerAsync(SvServerInitSettings *param_1)
   }
   s_svMainMP_serverProcessControl.startTime = Sys_Milliseconds();
   lVar1 = s_svMainMP_serverProcessControl.requestedState;
-  s_svMainMP_serverProcessControl.settings.mapName._0_8_ = *(undefined8 *)param_1->mapName;
-  s_svMainMP_serverProcessControl.settings.mapName._8_8_ = *(undefined8 *)(param_1->mapName + 8);
-  s_svMainMP_serverProcessControl.settings.mapName._16_8_ = *(undefined8 *)(param_1->mapName + 0x10)
-  ;
-  s_svMainMP_serverProcessControl.settings.mapName._24_8_ = *(undefined8 *)(param_1->mapName + 0x18)
-  ;
-  s_svMainMP_serverProcessControl.settings.mapName._32_8_ = *(undefined8 *)(param_1->mapName + 0x20)
-  ;
-  s_svMainMP_serverProcessControl.settings.mapName._40_8_ = *(undefined8 *)(param_1->mapName + 0x28)
-  ;
-  s_svMainMP_serverProcessControl.settings.mapName._48_8_ = *(undefined8 *)(param_1->mapName + 0x30)
-  ;
-  s_svMainMP_serverProcessControl.settings.mapName._56_8_ = *(undefined8 *)(param_1->mapName + 0x38)
-  ;
-  s_svMainMP_serverProcessControl.settings.gameType._0_8_ = *(undefined8 *)param_1->gameType;
-  s_svMainMP_serverProcessControl.settings.gameType._8_8_ = *(undefined8 *)(param_1->gameType + 8);
+  s_svMainMP_serverProcessControl.settings.mapName._0_8_ = *(undefined8 *)r_initSettings->mapName;
+  s_svMainMP_serverProcessControl.settings.mapName._8_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 8);
+  s_svMainMP_serverProcessControl.settings.mapName._16_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x10);
+  s_svMainMP_serverProcessControl.settings.mapName._24_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x18);
+  s_svMainMP_serverProcessControl.settings.mapName._32_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x20);
+  s_svMainMP_serverProcessControl.settings.mapName._40_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x28);
+  s_svMainMP_serverProcessControl.settings.mapName._48_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x30);
+  s_svMainMP_serverProcessControl.settings.mapName._56_8_ =
+       *(undefined8 *)(r_initSettings->mapName + 0x38);
+  s_svMainMP_serverProcessControl.settings.gameType._0_8_ = *(undefined8 *)r_initSettings->gameType;
+  s_svMainMP_serverProcessControl.settings.gameType._8_8_ =
+       *(undefined8 *)(r_initSettings->gameType + 8);
   s_svMainMP_serverProcessControl.settings.gameType._16_8_ =
-       *(undefined8 *)(param_1->gameType + 0x10);
+       *(undefined8 *)(r_initSettings->gameType + 0x10);
   s_svMainMP_serverProcessControl.settings.gameType._24_8_ =
-       *(undefined8 *)(param_1->gameType + 0x18);
+       *(undefined8 *)(r_initSettings->gameType + 0x18);
   s_svMainMP_serverProcessControl.settings.gameType._32_8_ =
-       *(undefined8 *)(param_1->gameType + 0x20);
+       *(undefined8 *)(r_initSettings->gameType + 0x20);
   s_svMainMP_serverProcessControl.settings.gameType._40_8_ =
-       *(undefined8 *)(param_1->gameType + 0x28);
+       *(undefined8 *)(r_initSettings->gameType + 0x28);
   s_svMainMP_serverProcessControl.settings.gameType._48_8_ =
-       *(undefined8 *)(param_1->gameType + 0x30);
+       *(undefined8 *)(r_initSettings->gameType + 0x30);
   s_svMainMP_serverProcessControl.settings.gameType._56_8_ =
-       *(undefined8 *)(param_1->gameType + 0x38);
+       *(undefined8 *)(r_initSettings->gameType + 0x38);
   s_svMainMP_serverProcessControl.settings.serverHostName._0_8_ =
-       *(undefined8 *)param_1->serverHostName;
+       *(undefined8 *)r_initSettings->serverHostName;
   s_svMainMP_serverProcessControl.settings.serverHostName._8_8_ =
-       *(undefined8 *)(param_1->serverHostName + 8);
+       *(undefined8 *)(r_initSettings->serverHostName + 8);
   s_svMainMP_serverProcessControl.settings.serverHostName._16_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x10);
+       *(undefined8 *)(r_initSettings->serverHostName + 0x10);
   s_svMainMP_serverProcessControl.settings.serverHostName._24_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x18);
+       *(undefined8 *)(r_initSettings->serverHostName + 0x18);
   s_svMainMP_serverProcessControl.settings.serverHostName._32_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x20);
+       *(undefined8 *)(r_initSettings->serverHostName + 0x20);
   s_svMainMP_serverProcessControl.settings.serverHostName._40_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x28);
+       *(undefined8 *)(r_initSettings->serverHostName + 0x28);
   s_svMainMP_serverProcessControl.settings.serverHostName._48_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x30);
+       *(undefined8 *)(r_initSettings->serverHostName + 0x30);
   s_svMainMP_serverProcessControl.settings.serverHostName._56_8_ =
-       *(undefined8 *)(param_1->serverHostName + 0x38);
-  s_svMainMP_serverProcessControl.settings.hardcoreMode = param_1->hardcoreMode;
-  s_svMainMP_serverProcessControl.settings._193_3_ = *(undefined3 *)&param_1->field_0xc1;
-  s_svMainMP_serverProcessControl.settings.maxClientCount = param_1->maxClientCount;
-  s_svMainMP_serverProcessControl.settings.maxAgentCount = param_1->maxAgentCount;
-  s_svMainMP_serverProcessControl.settings.frameDuration = param_1->frameDuration;
+       *(undefined8 *)(r_initSettings->serverHostName + 0x38);
+  s_svMainMP_serverProcessControl.settings.hardcoreMode = r_initSettings->hardcoreMode;
+  s_svMainMP_serverProcessControl.settings._193_3_ = *(undefined3 *)&r_initSettings->field_0xc1;
+  s_svMainMP_serverProcessControl.settings.maxClientCount = r_initSettings->maxClientCount;
+  s_svMainMP_serverProcessControl.settings.maxAgentCount = r_initSettings->maxAgentCount;
+  s_svMainMP_serverProcessControl.settings.frameDuration = r_initSettings->frameDuration;
   s_svMainMP_serverProcessControl.settings.weaponMapLargeRuntimeSize =
-       param_1->weaponMapLargeRuntimeSize;
-  s_svMainMP_serverProcessControl.settings.isMapPreloaded = param_1->isMapPreloaded;
-  s_svMainMP_serverProcessControl.settings.isSaveGame = param_1->isSaveGame;
-  s_svMainMP_serverProcessControl.settings.isRestart = param_1->isRestart;
-  s_svMainMP_serverProcessControl.settings.isFrontEnd = param_1->isFrontEnd;
-  s_svMainMP_serverProcessControl.settings.useCheats = param_1->useCheats;
-  s_svMainMP_serverProcessControl.settings.registerDvars = param_1->registerDvars;
-  s_svMainMP_serverProcessControl.settings.savePersist = param_1->savePersist;
-  s_svMainMP_serverProcessControl.settings.serverThreadStartup = param_1->serverThreadStartup;
-  s_svMainMP_serverProcessControl.settings.isDevMigration = param_1->isDevMigration;
+       r_initSettings->weaponMapLargeRuntimeSize;
+  s_svMainMP_serverProcessControl.settings.isMapPreloaded = r_initSettings->isMapPreloaded;
+  s_svMainMP_serverProcessControl.settings.isSaveGame = r_initSettings->isSaveGame;
+  s_svMainMP_serverProcessControl.settings.isRestart = r_initSettings->isRestart;
+  s_svMainMP_serverProcessControl.settings.isFrontEnd = r_initSettings->isFrontEnd;
+  s_svMainMP_serverProcessControl.settings.useCheats = r_initSettings->useCheats;
+  s_svMainMP_serverProcessControl.settings.registerDvars = r_initSettings->registerDvars;
+  s_svMainMP_serverProcessControl.settings.savePersist = r_initSettings->savePersist;
+  s_svMainMP_serverProcessControl.settings.serverThreadStartup = r_initSettings->serverThreadStartup
+  ;
+  s_svMainMP_serverProcessControl.settings.isDevMigration = r_initSettings->isDevMigration;
   s_svMainMP_serverProcessControl.settings.devMoreSnapshotEntities =
-       param_1->devMoreSnapshotEntities;
-  s_svMainMP_serverProcessControl.settings.loadScripts = param_1->loadScripts;
-  s_svMainMP_serverProcessControl.settings._221_3_ = *(undefined3 *)&param_1->field_0xdd;
+       r_initSettings->devMoreSnapshotEntities;
+  s_svMainMP_serverProcessControl.settings.loadScripts = r_initSettings->loadScripts;
+  s_svMainMP_serverProcessControl.settings._221_3_ = *(undefined3 *)&r_initSettings->field_0xdd;
   LOCK();
   s_svMainMP_serverProcessControl.requestedState = 3;
   UNLOCK();
@@ -3709,7 +3723,7 @@ bool __thiscall SvGameModeAppMP::AsyncServerControl_Wait(SvGameModeAppMP *this)
 // global DCONST_DVARINT_sv_start_check_timeout 14e93dee8 HighGlobal dvar_t * (8)
 // global DCONST_DVARINT_sv_start_check_interval 14e93dee0 HighGlobal dvar_t * (8)
 
-bool __cdecl CheckStartServerTimeout(void *param_1)
+bool __cdecl CheckStartServerTimeout(void *userData)
 
 {
   long *plVar1;
@@ -3717,10 +3731,10 @@ bool __cdecl CheckStartServerTimeout(void *param_1)
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
+  int deltaTime;
   int iVar6;
-  int iVar7;
   SvGameModeAppMP *this;
-  int iVar8;
+  int interval;
   
   bVar4 = BG_GameInterface_GameModeIsOnline(SvGameModeApplication::ms_allocType);
   if (!bVar4) {
@@ -3738,8 +3752,8 @@ bool __cdecl CheckStartServerTimeout(void *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_enable_server_wake);
-  iVar7 = 0;
-  iVar8 = 1;
+  iVar6 = 0;
+  interval = 1;
   if ((((((pdVar3->current).enabled != false) && (bVar4 = SV_IsDemoPlaying(), !bVar4)) &&
        (bVar4 = Com_ErrorEntered(), !bVar4)) &&
       ((iVar5 = SV_Main_InServerFrame(), iVar5 != 0 &&
@@ -3766,8 +3780,8 @@ bool __cdecl CheckStartServerTimeout(void *param_1)
     UNLOCK();
     if (iVar5 == 0) {
       iVar5 = Sys_Milliseconds();
-      iVar6 = SvGameModeAppMP::UpdateServerDeltaTime(this,iVar5);
-      bVar4 = SvGameModeAppMP::UpdateServerTime(this,iVar5,iVar6);
+      deltaTime = SvGameModeAppMP::UpdateServerDeltaTime(this,iVar5);
+      bVar4 = SvGameModeAppMP::UpdateServerTime(this,iVar5,deltaTime);
       if (bVar4) {
         Sys_WakeServerFromServer();
         bVar4 = Sys_IsServerThread();
@@ -3801,22 +3815,22 @@ bool __cdecl CheckStartServerTimeout(void *param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_sv_start_check_timeout);
     pdVar2 = DCONST_DVARINT_sv_start_check_interval;
-    iVar7 = (pdVar3->current).integer;
+    iVar6 = (pdVar3->current).integer;
     if (DCONST_DVARINT_sv_start_check_interval == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_sv_start_check_interval);
-    iVar8 = (pdVar2->current).integer;
+    interval = (pdVar2->current).integer;
   }
-  iVar7 = Sys_WaitStartServer(iVar7,iVar8);
-  if (iVar7 == 0) {
+  iVar6 = Sys_WaitStartServer(iVar6,interval);
+  if (iVar6 == 0) {
     if ((*(char *)((longlong)&this->_padding_ + 4) == '\0') &&
        (((bVar4 = SV_UserMoveWorkersMP_IsClientThinkWorkPending(), bVar4 ||
          (this->m_allowNetPackets == false)) ||
-        (iVar7 = Sys_Milliseconds(), iVar7 < this->m_svNetworkTime)))) {
-      SV_Timing_BeginIdleWorkers(param_1);
+        (iVar6 = Sys_Milliseconds(), iVar6 < this->m_svNetworkTime)))) {
+      SV_Timing_BeginIdleWorkers(userData);
       return false;
     }
   }
@@ -3875,22 +3889,22 @@ void __thiscall SvGameModeAppMP::ServerThreadFrame(SvGameModeAppMP *this)
   int iVar6;
   SvPersistentGlobalsMP *pSVar7;
   SvGameModeApplication *this_00;
-  scrContext_t *psVar8;
-  SvPersistentGlobalsMP *pSVar9;
-  float fVar10;
-  float fVar11;
-  double dVar12;
+  scrContext_t *scrContext;
+  SvPersistentGlobalsMP *pSVar8;
+  float entFieldTime;
+  float fVar9;
+  double dVar10;
   undefined1 extraout_var [60];
-  undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
+  undefined1 auVar11 [64];
+  undefined1 auVar12 [64];
   undefined1 extraout_var_02 [60];
   undefined1 extraout_var_03 [60];
   undefined1 extraout_var_04 [60];
+  undefined1 auVar13 [64];
+  undefined1 auVar14 [64];
   undefined1 auVar15 [64];
   undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  double dVar19;
+  double dVar17;
   undefined1 auStackY_e8 [32];
   ServerTimingState local_a8;
   ulonglong local_90;
@@ -4041,15 +4055,15 @@ void __thiscall SvGameModeAppMP::ServerThreadFrame(SvGameModeAppMP *this)
       else {
         this_00 = SvGameModeApplication::GetActiveServerApplication();
         iVar5 = SvGameModeApplication::GetFrameDuration(this_00);
-        fVar11 = 0.0;
+        fVar9 = 0.0;
         if (com_timescaleValue == 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0xbd7
                              ,ASSERT_TYPE_ASSERT,"(com_timescaleValue != 0.0f)","%s");
         }
         pSVar7 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-        psVar8 = ScriptContext_Server();
-        dVar19 = 1.8446744073709552e+19;
+        scrContext = ScriptContext_Server();
+        dVar17 = 1.8446744073709552e+19;
         while( true ) {
           SV_Timing_Start(&local_a8);
           SV_DemoMP_ReadPacket();
@@ -4077,39 +4091,39 @@ void __thiscall SvGameModeAppMP::ServerThreadFrame(SvGameModeAppMP *this)
           Sys_ProfEndNamedEvent();
           iVar6 = Sys_Milliseconds();
           this->m_endFrameTime = iVar6;
-          pSVar9 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-          if ((int)this->_padding_ < pSVar9->time) {
+          pSVar8 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+          if ((int)this->_padding_ < pSVar8->time) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",
                                0xc05,ASSERT_TYPE_ASSERT,
                                "( SvPersistentGlobalsMP::GetTime() <= m_svLevelTime )","%s");
           }
-          pSVar9 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-          if (((int)this->_padding_ <= pSVar9->time) || (bVar4 = Sys_GetDatabaseStopServer(), bVar4)
+          pSVar8 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+          if (((int)this->_padding_ <= pSVar8->time) || (bVar4 = Sys_GetDatabaseStopServer(), bVar4)
              ) goto LAB_14169a655;
           DecServerThreadOwnsGame(this);
           SV_Timing_End(&local_a8);
           SV_Profile_EndFrame();
           SV_Timing_UpdateFrame(&local_a8,(float)iVar5);
-          auVar17._0_4_ = Scr_GetRunThreadsTime(SCRIPTINSTANCE_SERVER);
-          auVar17._4_60_ = extraout_var;
-          auVar16 = ZEXT1664(auVar17._0_16_);
-          auVar13._0_4_ = Scr_GetBuiltinTime(SCRIPTINSTANCE_SERVER);
-          auVar13._4_60_ = extraout_var_00;
-          auVar18 = ZEXT1664(auVar13._0_16_);
-          fVar10 = Scr_GetEntFieldTime(SCRIPTINSTANCE_SERVER);
-          auVar14._0_4_ = SV_Timing_GetTotalFrameTime();
-          auVar14._4_60_ = extraout_var_01;
-          auVar15 = ZEXT1664(auVar14._0_16_);
-          SV_UpdatePerformanceFrameMP(auVar14._0_4_,auVar16._0_4_,auVar18._0_4_,fVar10);
-          PIXReportCounter(L"Script VM",auVar16._0_8_);
-          PIXReportCounter(L"Script Builtin",auVar18._0_8_);
-          PIXReportCounter(L"Server Frame",auVar15._0_8_);
-          dVar12 = (double)(longlong)local_a8.totalTicks;
+          auVar15._0_4_ = Scr_GetRunThreadsTime(SCRIPTINSTANCE_SERVER);
+          auVar15._4_60_ = extraout_var;
+          auVar14 = ZEXT1664(auVar15._0_16_);
+          auVar11._0_4_ = Scr_GetBuiltinTime(SCRIPTINSTANCE_SERVER);
+          auVar11._4_60_ = extraout_var_00;
+          auVar16 = ZEXT1664(auVar11._0_16_);
+          entFieldTime = Scr_GetEntFieldTime(SCRIPTINSTANCE_SERVER);
+          auVar12._0_4_ = SV_Timing_GetTotalFrameTime();
+          auVar12._4_60_ = extraout_var_01;
+          auVar13 = ZEXT1664(auVar12._0_16_);
+          SV_UpdatePerformanceFrameMP(auVar12._0_4_,auVar14._0_4_,auVar16._0_4_,entFieldTime);
+          PIXReportCounter(L"Script VM",auVar14._0_8_);
+          PIXReportCounter(L"Script Builtin",auVar16._0_8_);
+          PIXReportCounter(L"Server Frame",auVar13._0_8_);
+          dVar10 = (double)(longlong)local_a8.totalTicks;
           if ((longlong)local_a8.totalTicks < 0) {
-            dVar12 = dVar12 + dVar19;
+            dVar10 = dVar10 + dVar17;
           }
-          Profile_TrackUsageAnalysis(psVar8,(float)(dVar12 * msecPerRawTimerTick),false);
+          Profile_TrackUsageAnalysis(scrContext,(float)(dVar10 * msecPerRawTimerTick),false);
           Scr_ResetPerfTimes(SCRIPTINSTANCE_SERVER);
           SV_Timing_Start(&local_a8);
           this->m_frameTime = this->m_endFrameTime;
@@ -4117,7 +4131,7 @@ void __thiscall SvGameModeAppMP::ServerThreadFrame(SvGameModeAppMP *this)
           SV_Timing_End(&local_a8);
           SV_Timing_UpdateEventLoop(&local_a8);
           IncServerThreadOwnsGame(this);
-          if (com_timescaleValue == fVar11) {
+          if (com_timescaleValue == fVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",
                                0xc53,ASSERT_TYPE_ASSERT,"( com_timescaleValue != 0.0f )","%s");
@@ -4129,25 +4143,25 @@ LAB_14169a655:
         SV_Timing_End(&local_a8);
         SV_Profile_EndFrame();
         SV_Timing_UpdateFrame(&local_a8,(float)iVar5);
-        auVar15._0_4_ = Scr_GetRunThreadsTime(SCRIPTINSTANCE_SERVER);
-        auVar15._4_60_ = extraout_var_02;
-        auVar17 = ZEXT1664(auVar15._0_16_);
-        auVar16._0_4_ = Scr_GetBuiltinTime(SCRIPTINSTANCE_SERVER);
-        auVar16._4_60_ = extraout_var_03;
-        auVar16 = ZEXT1664(auVar16._0_16_);
-        fVar11 = Scr_GetEntFieldTime(SCRIPTINSTANCE_SERVER);
-        auVar18._0_4_ = SV_Timing_GetTotalFrameTime();
-        auVar18._4_60_ = extraout_var_04;
-        auVar15 = ZEXT1664(auVar18._0_16_);
-        SV_UpdatePerformanceFrameMP(auVar18._0_4_,auVar17._0_4_,auVar16._0_4_,fVar11);
-        PIXReportCounter(L"Script VM",auVar17._0_8_);
-        PIXReportCounter(L"Script Builtin",auVar16._0_8_);
-        PIXReportCounter(L"Server Frame",auVar15._0_8_);
-        dVar12 = (double)(longlong)local_a8.totalTicks;
+        auVar13._0_4_ = Scr_GetRunThreadsTime(SCRIPTINSTANCE_SERVER);
+        auVar13._4_60_ = extraout_var_02;
+        auVar15 = ZEXT1664(auVar13._0_16_);
+        auVar14._0_4_ = Scr_GetBuiltinTime(SCRIPTINSTANCE_SERVER);
+        auVar14._4_60_ = extraout_var_03;
+        auVar14 = ZEXT1664(auVar14._0_16_);
+        fVar9 = Scr_GetEntFieldTime(SCRIPTINSTANCE_SERVER);
+        auVar16._0_4_ = SV_Timing_GetTotalFrameTime();
+        auVar16._4_60_ = extraout_var_04;
+        auVar13 = ZEXT1664(auVar16._0_16_);
+        SV_UpdatePerformanceFrameMP(auVar16._0_4_,auVar15._0_4_,auVar14._0_4_,fVar9);
+        PIXReportCounter(L"Script VM",auVar15._0_8_);
+        PIXReportCounter(L"Script Builtin",auVar14._0_8_);
+        PIXReportCounter(L"Server Frame",auVar13._0_8_);
+        dVar10 = (double)(longlong)local_a8.totalTicks;
         if ((longlong)local_a8.totalTicks < 0) {
-          dVar12 = dVar12 + dVar19;
+          dVar10 = dVar10 + dVar17;
         }
-        Profile_TrackUsageAnalysis(psVar8,(float)(dVar12 * msecPerRawTimerTick),false);
+        Profile_TrackUsageAnalysis(scrContext,(float)(dVar10 * msecPerRawTimerTick),false);
         Scr_ResetPerfTimes(SCRIPTINSTANCE_SERVER);
       }
       Sys_SleepServer();
@@ -4277,7 +4291,7 @@ void __thiscall SvGameModeAppMP::ResetServerTime(SvGameModeAppMP *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall SvGameModeAppMP::RunFrame(SvGameModeAppMP *this,int param_1)
+void __thiscall SvGameModeAppMP::RunFrame(SvGameModeAppMP *this,int msec)
 
 {
   long *plVar1;
@@ -4285,18 +4299,18 @@ void __thiscall SvGameModeAppMP::RunFrame(SvGameModeAppMP *this,int param_1)
   uint uVar3;
   int iVar4;
   CLPauseReason CVar5;
-  int iVar6;
-  SvGameModeApplication *pSVar7;
-  SvPersistentGlobalsMP *pSVar8;
-  scrContext_t *psVar9;
-  char *pcVar10;
+  int deltaTime;
+  SvGameModeApplication *pSVar6;
+  SvPersistentGlobalsMP *pSVar7;
+  scrContext_t *scrContext;
+  char *finalmsg;
   
   SV_BandwidthProfile_ExportNetFieldConfig();
   if (SvStaticGlobals::ms_svStaticGlobals.killServer != false) {
     if ((SvStaticGlobals::ms_svStaticGlobals.killReason == (char *)0x0) ||
-       (pcVar10 = SvStaticGlobals::ms_svStaticGlobals.killReason,
+       (finalmsg = SvStaticGlobals::ms_svStaticGlobals.killReason,
        *SvStaticGlobals::ms_svStaticGlobals.killReason == '\0')) {
-      pcVar10 = "EXE/SERVERKILLED";
+      finalmsg = "EXE/SERVERKILLED";
     }
     SvStaticGlobals::ms_svStaticGlobals.killServer = false;
     SvStaticGlobals::ms_svStaticGlobals.killReason = (char *)0x0;
@@ -4305,12 +4319,12 @@ void __thiscall SvGameModeAppMP::RunFrame(SvGameModeAppMP *this,int param_1)
       Com_SyncThreads();
       bVar2 = SvGameModeApplication::HasActiveServerApplication();
       if (bVar2) {
-        pSVar7 = SvGameModeApplication::GetActiveServerApplication();
-        (**(code **)(pSVar7->_padding_ + 0x48))(pSVar7,0);
+        pSVar6 = SvGameModeApplication::GetActiveServerApplication();
+        (**(code **)(pSVar6->_padding_ + 0x48))(pSVar6,0);
       }
       CL_Main_ShutdownAll(1,1);
       FakeLag_Shutdown();
-      SV_ServerShutdownCommon(pcVar10);
+      SV_ServerShutdownCommon(finalmsg);
       Com_Restart();
       CL_Main_ShutdownClientMemory();
       CL_Main_InitRenderer();
@@ -4321,7 +4335,7 @@ void __thiscall SvGameModeAppMP::RunFrame(SvGameModeAppMP *this,int param_1)
       Com_SetErrorMessage("EXE/PLAYERKICKED_INACTIVE");
       g_sv_kickedForInactivity = false;
     }
-    Com_Shutdown(pcVar10);
+    Com_Shutdown(finalmsg);
     Com_AssetLoadUI();
     Dvar_SetBool_Internal(DVARBOOL_online_is_devmapping,false);
     return;
@@ -4375,8 +4389,8 @@ void __thiscall SvGameModeAppMP::RunFrame(SvGameModeAppMP *this,int param_1)
       Dvar_SetInt_Internal(sv_paused,0);
     }
   }
-  pSVar8 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  if (pSVar8->frontEndState == INACTIVE) {
+  pSVar7 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+  if (pSVar7->frontEndState == INACTIVE) {
     if ((allow_local_host_pause == (dvar_t *)0x0) ||
        ((allow_local_host_pause->current).integer == 0)) {
       Com_MP_SetShouldLocalServerPause(false);
@@ -4414,8 +4428,8 @@ LAB_141693773:
         UNLOCK();
         if (iVar4 == 0) {
           G_MainMP_PreDebuggerUpdate();
-          psVar9 = ScriptContext_Server();
-          Scr_UpdateDebugger(psVar9);
+          scrContext = ScriptContext_Server();
+          Scr_UpdateDebugger(scrContext);
           G_MainMP_PostDebuggerUpdate();
           return;
         }
@@ -4450,8 +4464,8 @@ LAB_1416938b7:
   UNLOCK();
   if (iVar4 == 0) {
     iVar4 = Sys_Milliseconds();
-    iVar6 = UpdateServerDeltaTime(this,iVar4);
-    bVar2 = UpdateServerTime(this,iVar4,iVar6);
+    deltaTime = UpdateServerDeltaTime(this,iVar4);
+    bVar2 = UpdateServerTime(this,iVar4,deltaTime);
     if (bVar2) {
       sv_demo.serverThreadStarted = true;
       com_inServerFrame = 1;
@@ -4596,13 +4610,13 @@ void __thiscall SvGameModeAppMP::ServerThreadLoop(SvGameModeAppMP *this)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall SvGameModeAppMP::WaitServer(SvGameModeAppMP *this,_func___cdecl_void *param_1)
+void __thiscall SvGameModeAppMP::WaitServer(SvGameModeAppMP *this,_func___cdecl_void *waitFunction)
 
 {
   bool bVar1;
   int iVar2;
-  scrContext_t *psVar3;
-  SvPersistentGlobalsMP *pSVar4;
+  scrContext_t *scrContext;
+  SvPersistentGlobalsMP *pSVar3;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -4610,9 +4624,9 @@ void __thiscall SvGameModeAppMP::WaitServer(SvGameModeAppMP *this,_func___cdecl_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0xd42,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  psVar3 = ScriptContext_Server();
-  iVar2 = Sys_IsRemoteDebugServer(psVar3);
-  if (((iVar2 != 0) || (bVar1 = Scr_NoWaitServer(psVar3), !bVar1)) &&
+  scrContext = ScriptContext_Server();
+  iVar2 = Sys_IsRemoteDebugServer(scrContext);
+  if (((iVar2 != 0) || (bVar1 = Scr_NoWaitServer(scrContext), !bVar1)) &&
      ((com_inServerFrame != 0 || (bVar1 = Com_IsAnyLocalServerStartingAsync(), bVar1)))) {
     com_inServerFrame = 0;
     bVar1 = Com_IsAnyLocalServerRunning();
@@ -4650,8 +4664,8 @@ void __thiscall SvGameModeAppMP::WaitServer(SvGameModeAppMP *this,_func___cdecl_
           (s_svMainMP_serverProcessControl.requestedState != 3)) &&
          (s_svMainMP_serverProcessControl.requestedState != 4)) break;
       Com_CheckSyncFrame();
-      if (param_1 != (_func___cdecl_void *)0x0) {
-        (*param_1)();
+      if (waitFunction != (_func___cdecl_void *)0x0) {
+        (*waitFunction)();
       }
       Sys_Sleep(1);
     }
@@ -4669,8 +4683,8 @@ void __thiscall SvGameModeAppMP::WaitServer(SvGameModeAppMP *this,_func___cdecl_
       iVar2 = Sys_WaitServer();
       while (iVar2 == 0) {
         Com_CheckSyncFrame();
-        if (param_1 != (_func___cdecl_void *)0x0) {
-          (*param_1)();
+        if (waitFunction != (_func___cdecl_void *)0x0) {
+          (*waitFunction)();
         }
         iVar2 = Sys_WaitServer();
       }
@@ -4680,26 +4694,26 @@ void __thiscall SvGameModeAppMP::WaitServer(SvGameModeAppMP *this,_func___cdecl_
       if (bVar1) {
         do {
           Com_CheckSyncFrame();
-          if (param_1 != (_func___cdecl_void *)0x0) {
-            (*param_1)();
+          if (waitFunction != (_func___cdecl_void *)0x0) {
+            (*waitFunction)();
           }
           Sys_Sleep(1);
           bVar1 = SV_UserMoveWorkersMP_IsClientThinkWorkPending();
         } while (bVar1);
       }
       SV_UserMoveWorkersMP_FinishClientThinkCmds();
-      pSVar4 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+      pSVar3 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
       iVar2 = (int)this->_padding_;
-      if (iVar2 < pSVar4->time) {
+      if (iVar2 < pSVar3->time) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0xd8e,
                            ASSERT_TYPE_ASSERT,"(currentTime <= m_svLevelTime)","%s");
       }
-      if ((pSVar4->time == iVar2) || (bVar1 = Com_ErrorEntered(), bVar1)) break;
+      if ((pSVar3->time == iVar2) || (bVar1 = Com_ErrorEntered(), bVar1)) break;
       Sys_WakeServer();
       Com_CheckSyncFrame();
-      if (param_1 != (_func___cdecl_void *)0x0) {
-        (*param_1)();
+      if (waitFunction != (_func___cdecl_void *)0x0) {
+        (*waitFunction)();
       }
       Sys_Sleep(1);
     }
@@ -4770,7 +4784,7 @@ void __thiscall SvGameModeAppMP::FlushLoopbackPackets(SvGameModeAppMP *this)
 
 // 1416917A0  AllowNetPackets  (server_mp/sv_main_mp.cpp:3511)
 
-void __thiscall SvGameModeAppMP::AllowNetPackets(SvGameModeAppMP *this,bool param_1)
+void __thiscall SvGameModeAppMP::AllowNetPackets(SvGameModeAppMP *this,bool allow)
 
 {
   bool bVar1;
@@ -4781,8 +4795,8 @@ void __thiscall SvGameModeAppMP::AllowNetPackets(SvGameModeAppMP *this,bool para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0xdbc,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  this->m_allowNetPackets = param_1;
-  if (!param_1) {
+  this->m_allowNetPackets = allow;
+  if (!allow) {
     Sys_ThreadsMP_WaitServerNetworkCompleted();
     Sys_ThreadsMP_ResetServerAllowNetworkEvent();
   }
@@ -4793,7 +4807,7 @@ void __thiscall SvGameModeAppMP::AllowNetPackets(SvGameModeAppMP *this,bool para
 
 // 141691830  AllowNetPacketsFromServer  (server_mp/sv_main_mp.cpp:3533)
 
-void __thiscall SvGameModeAppMP::AllowNetPacketsFromServer(SvGameModeAppMP *this,bool param_1)
+void __thiscall SvGameModeAppMP::AllowNetPacketsFromServer(SvGameModeAppMP *this,bool allow)
 
 {
   bool bVar1;
@@ -4804,7 +4818,7 @@ void __thiscall SvGameModeAppMP::AllowNetPacketsFromServer(SvGameModeAppMP *this
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0xdcf,
                        ASSERT_TYPE_ASSERT,"(Sys_IsServerThread())","%s");
   }
-  this->m_allowNetPackets = param_1;
+  this->m_allowNetPackets = allow;
   Sys_ThreadsMP_SetServerAllowNetworkEvent();
   return;
 }
@@ -4821,10 +4835,10 @@ void __thiscall SvGameModeAppMP::PacketEvent(SvGameModeAppMP *this)
 
 // 141692530  ClientFrameRateFix  (server_mp/sv_main_mp.cpp:3557)
 
-int __thiscall SvGameModeAppMP::ClientFrameRateFix(SvGameModeAppMP *this,int param_1)
+int __thiscall SvGameModeAppMP::ClientFrameRateFix(SvGameModeAppMP *this,int msec_base)
 
 {
-  return param_1;
+  return msec_base;
 }
 
 
@@ -5012,7 +5026,7 @@ void __cdecl SV_MainMP_KillLocalServer(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __thiscall SvGameModeAppMP::UpdateServerDeltaTime(SvGameModeAppMP *this,int param_1)
+int __thiscall SvGameModeAppMP::UpdateServerDeltaTime(SvGameModeAppMP *this,int currentTime)
 
 {
   int iVar1;
@@ -5024,7 +5038,7 @@ int __thiscall SvGameModeAppMP::UpdateServerDeltaTime(SvGameModeAppMP *this,int 
   int iVar6;
   float fVar7;
   
-  iVar6 = param_1 - this->m_svUpdateTime;
+  iVar6 = currentTime - this->m_svUpdateTime;
   if (iVar6 == 0) {
     return 0;
   }
@@ -5073,10 +5087,10 @@ int __thiscall SvGameModeAppMP::UpdateServerDeltaTime(SvGameModeAppMP *this,int 
 
 // 1416933C0  PreServerSimulation  (server_mp/sv_main_mp.cpp:3683)
 
-void __thiscall SvGameModeAppMP::PreServerSimulation(SvGameModeAppMP *this,int *param_1)
+void __thiscall SvGameModeAppMP::PreServerSimulation(SvGameModeAppMP *this,int *saveDvarFlags)
 
 {
-  if (param_1 == (int *)0x0) {
+  if (saveDvarFlags == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0xe64,
                        ASSERT_TYPE_ASSERT,"( saveDvarFlags )","%s");
@@ -5087,7 +5101,7 @@ void __thiscall SvGameModeAppMP::PreServerSimulation(SvGameModeAppMP *this,int *
 
 // 1416933B0  PostServerSimulation  (server_mp/sv_main_mp.cpp:3696)
 
-void __thiscall SvGameModeAppMP::PostServerSimulation(SvGameModeAppMP *this,int param_1)
+void __thiscall SvGameModeAppMP::PostServerSimulation(SvGameModeAppMP *this,int saveDvarFlags)
 
 {
   return;
@@ -5120,7 +5134,8 @@ void __thiscall SvGameModeAppMP::SetServerReady(SvGameModeAppMP *this)
 
 // 14169B5F0  UpdateServerTime  (server_mp/sv_main_mp.cpp:3753)
 
-bool __thiscall SvGameModeAppMP::UpdateServerTime(SvGameModeAppMP *this,int param_1,int param_2)
+bool __thiscall
+SvGameModeAppMP::UpdateServerTime(SvGameModeAppMP *this,int currentTime,int deltaTime)
 
 {
   int *piVar1;
@@ -5148,15 +5163,15 @@ bool __thiscall SvGameModeAppMP::UpdateServerTime(SvGameModeAppMP *this,int para
                        ASSERT_TYPE_ASSERT,"( m_svResidualTime ) < ( frameDuration )",
                        "m_svResidualTime < frameDuration\n\t%i, %i");
   }
-  if (param_2 < 0) {
+  if (deltaTime < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0xeae,
                        ASSERT_TYPE_ASSERT,"( deltaTime ) >= ( 0 )","deltaTime >= 0\n\t%i, %i");
   }
   piVar1 = (int *)((longlong)&this->_padding_ + 4);
-  *piVar1 = *piVar1 + param_2;
+  *piVar1 = *piVar1 + deltaTime;
   iVar4 = *(int *)((longlong)&this->_padding_ + 4);
-  this->m_svUpdateTime = param_1;
+  this->m_svUpdateTime = currentTime;
   if (iVar4 < iVar2) {
     bVar3 = false;
   }
@@ -5180,13 +5195,13 @@ bool __thiscall SvGameModeAppMP::UpdateServerTime(SvGameModeAppMP *this,int para
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall SvGameModeAppMP::UpdateServerTimeFromClient(SvGameModeAppMP *this,int param_1)
+void __thiscall SvGameModeAppMP::UpdateServerTimeFromClient(SvGameModeAppMP *this,int msec)
 
 {
   long *plVar1;
   bool bVar2;
   int iVar3;
-  int iVar4;
+  int deltaTime;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -5209,8 +5224,8 @@ void __thiscall SvGameModeAppMP::UpdateServerTimeFromClient(SvGameModeAppMP *thi
   UNLOCK();
   if (iVar3 == 0) {
     iVar3 = Sys_Milliseconds();
-    iVar4 = UpdateServerDeltaTime(this,iVar3);
-    bVar2 = UpdateServerTime(this,iVar3,iVar4);
+    deltaTime = UpdateServerDeltaTime(this,iVar3);
+    bVar2 = UpdateServerTime(this,iVar3,deltaTime);
     if (bVar2) {
       sv_demo.serverThreadStarted = true;
       com_inServerFrame = 1;
@@ -5246,7 +5261,7 @@ void __thiscall SvGameModeAppMP::UpdateServerTimeFromServer(SvGameModeAppMP *thi
   long *plVar1;
   bool bVar2;
   int iVar3;
-  int iVar4;
+  int deltaTime;
   
   bVar2 = Sys_IsServerThread();
   if (!bVar2) {
@@ -5269,8 +5284,8 @@ void __thiscall SvGameModeAppMP::UpdateServerTimeFromServer(SvGameModeAppMP *thi
   UNLOCK();
   if (iVar3 == 0) {
     iVar3 = Sys_Milliseconds();
-    iVar4 = UpdateServerDeltaTime(this,iVar3);
-    bVar2 = UpdateServerTime(this,iVar3,iVar4);
+    deltaTime = UpdateServerDeltaTime(this,iVar3);
+    bVar2 = UpdateServerTime(this,iVar3,deltaTime);
     if (bVar2) {
       Sys_WakeServerFromServer();
       bVar2 = Sys_IsServerThread();
@@ -5325,7 +5340,7 @@ bool __thiscall SvGameModeAppMP::ForwardFrame(SvGameModeAppMP *this)
   int iVar6;
   SvGameModeApplication *this_00;
   scrContext_t *psVar7;
-  float fVar8;
+  float value;
   
   if (sv_demo.forwardTime == 0) {
     return false;
@@ -5371,7 +5386,7 @@ bool __thiscall SvGameModeAppMP::ForwardFrame(SvGameModeAppMP *this)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_replay_speed);
-    fVar8 = (float)(pdVar3->current).integer;
+    value = (float)(pdVar3->current).integer;
     Dvar_SetFloat_Internal(DVARFLT_replay_speed,1.0);
     sv_demo.fastForward = true;
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
@@ -5414,7 +5429,7 @@ bool __thiscall SvGameModeAppMP::ForwardFrame(SvGameModeAppMP *this)
     }
     psVar7 = ScriptContext_Server();
     Scr_EnableBreakpoints(psVar7,true);
-    Dvar_SetFloat_Internal(DVARFLT_replay_speed,fVar8);
+    Dvar_SetFloat_Internal(DVARFLT_replay_speed,value);
     bVar4 = true;
   }
   return bVar4;
@@ -5433,15 +5448,15 @@ bool __thiscall SvGameModeAppMP::CheckKillServer(SvGameModeAppMP *this)
   bool bVar1;
   uint uVar2;
   SvGameModeApplication *pSVar3;
-  char *pcVar4;
+  char *finalmsg;
   
   if (!SvStaticGlobals::ms_svStaticGlobals.killServer) {
     return false;
   }
   if ((SvStaticGlobals::ms_svStaticGlobals.killReason == (char *)0x0) ||
-     (pcVar4 = SvStaticGlobals::ms_svStaticGlobals.killReason,
+     (finalmsg = SvStaticGlobals::ms_svStaticGlobals.killReason,
      *SvStaticGlobals::ms_svStaticGlobals.killReason == '\0')) {
-    pcVar4 = "EXE/SERVERKILLED";
+    finalmsg = "EXE/SERVERKILLED";
   }
   SvStaticGlobals::ms_svStaticGlobals.killServer = false;
   SvStaticGlobals::ms_svStaticGlobals.killReason = (char *)0x0;
@@ -5457,7 +5472,7 @@ bool __thiscall SvGameModeAppMP::CheckKillServer(SvGameModeAppMP *this)
       }
       CL_Main_ShutdownAll(1,1);
       FakeLag_Shutdown();
-      SV_ServerShutdownCommon(pcVar4);
+      SV_ServerShutdownCommon(finalmsg);
       Com_Restart();
       CL_Main_ShutdownClientMemory();
       CL_Main_InitRenderer();
@@ -5469,7 +5484,7 @@ bool __thiscall SvGameModeAppMP::CheckKillServer(SvGameModeAppMP *this)
     Com_SetErrorMessage("EXE/PLAYERKICKED_INACTIVE");
     g_sv_kickedForInactivity = false;
   }
-  Com_Shutdown(pcVar4);
+  Com_Shutdown(finalmsg);
   Com_AssetLoadUI();
   Dvar_SetBool_Internal(DVARBOOL_online_is_devmapping,false);
   return true;
@@ -5496,7 +5511,7 @@ bool __thiscall SvGameModeAppMP::CheckKillServer(SvGameModeAppMP *this)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_MainMP_SetWinningTeam(int param_1)
+void __cdecl SV_MainMP_SetWinningTeam(int winner)
 
 {
   bool bVar1;
@@ -5509,11 +5524,11 @@ void __cdecl SV_MainMP_SetWinningTeam(int param_1)
     if (pSVar2->frontEndState == INACTIVE) {
       bVar1 = Lobby_IsInLobby();
       if (bVar1) {
-        if (param_1 == 1) {
+        if (winner == 1) {
           pPVar3 = Lobby_GetPartyData();
           pPVar3->axisWins = pPVar3->axisWins + '\x01';
         }
-        else if (param_1 == 2) {
+        else if (winner == 2) {
           pPVar3 = Lobby_GetPartyData();
           pPVar3->alliesWins = pPVar3->alliesWins + '\x01';
           return;
@@ -5554,23 +5569,23 @@ void __cdecl MatchEnd_Party(void)
 
 {
   bool bVar1;
-  int iVar2;
-  int iVar3;
-  int iVar4;
-  SvPersistentGlobalsMP *pSVar5;
-  SvClient *pSVar6;
-  SvClient *pSVar7;
-  netadr_t *pnVar8;
-  PartyData *pPVar9;
-  uint uVar10;
+  int memberIndex;
+  int deaths;
+  int score;
+  SvPersistentGlobalsMP *pSVar2;
+  SvClient *pSVar3;
+  SvClient *pSVar4;
+  netadr_t *pnVar5;
+  PartyData *pPVar6;
+  uint clientNum;
   undefined1 auStackY_88 [32];
   netadr_t local_58;
   netadr_t local_38;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  if (pSVar5->frontEndState != INACTIVE) {
+  pSVar2 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+  if (pSVar2->frontEndState != INACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0xff5,
                        ASSERT_TYPE_ASSERT,"( !SvPersistentGlobalsMP::IsFrontEndServer() )","%s");
@@ -5584,7 +5599,7 @@ void __cdecl MatchEnd_Party(void)
                          ASSERT_TYPE_ASSERT,"(SV_Game_IsOnlineGame())","%s");
     }
     SV_SnapWorkersMP_WaitSnapshotWorkers();
-    uVar10 = 0;
+    clientNum = 0;
     if (0 < (int)SvClient::ms_clientCount) {
       do {
         if (SvClient::ms_allocatedType != MP) {
@@ -5592,46 +5607,46 @@ void __cdecl MatchEnd_Party(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd
                              ,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
         }
-        pSVar6 = SvClient::GetCommonClient(uVar10);
-        pSVar7 = SvClient::GetCommonClient(uVar10);
-        if (pSVar7->state == CS_ZOMBIE) {
+        pSVar3 = SvClient::GetCommonClient(clientNum);
+        pSVar4 = SvClient::GetCommonClient(clientNum);
+        if (pSVar4->state == CS_ZOMBIE) {
           Com_Printf(0xf,
                      "MatchEnd - Party - Removing ZOMBIE client at index %i. Potentially losing teamRank posting\n"
                     );
-          pSVar6->state = CS_FREE;
-          SV_Live_RemoveClient(uVar10,"PLATFORM/DISCONNECTED_FROM_SERVER",1,NET_CLOSE_DTLS);
+          pSVar3->state = CS_FREE;
+          SV_Live_RemoveClient(clientNum,"PLATFORM/DISCONNECTED_FROM_SERVER",1,NET_CLOSE_DTLS);
         }
         else {
-          pSVar7 = SvClient::GetCommonClient(uVar10);
-          if (pSVar7->state == CS_ACTIVE) {
-            pnVar8 = NetConnection::GetNetadr
+          pSVar4 = SvClient::GetCommonClient(clientNum);
+          if (pSVar4->state == CS_ACTIVE) {
+            pnVar5 = NetConnection::GetNetadr
                                ((NetConnection *)
-                                (pSVar6[0x282].lastUsercmd.sightedClientsMask.data + 6),&local_38);
-            local_58.type = pnVar8->type;
-            local_58.ip[0] = pnVar8->ip[0];
-            local_58.ip[1] = pnVar8->ip[1];
-            local_58.ip[2] = pnVar8->ip[2];
-            local_58.ip[3] = pnVar8->ip[3];
-            local_58.port = pnVar8->port;
-            local_58.flags = pnVar8->flags;
-            local_58.localNetID = pnVar8->localNetID;
-            local_58._13_3_ = *(undefined3 *)&pnVar8->field_0xd;
-            local_58.addrHandleIndex = pnVar8->addrHandleIndex;
-            pPVar9 = Lobby_GetPartyData();
-            iVar2 = Party_FindFirstMemberAtAddr(pPVar9,&local_58);
-            if (iVar2 < 0) {
+                                (pSVar3[0x282].lastUsercmd.sightedClientsMask.data + 6),&local_38);
+            local_58.type = pnVar5->type;
+            local_58.ip[0] = pnVar5->ip[0];
+            local_58.ip[1] = pnVar5->ip[1];
+            local_58.ip[2] = pnVar5->ip[2];
+            local_58.ip[3] = pnVar5->ip[3];
+            local_58.port = pnVar5->port;
+            local_58.flags = pnVar5->flags;
+            local_58.localNetID = pnVar5->localNetID;
+            local_58._13_3_ = *(undefined3 *)&pnVar5->field_0xd;
+            local_58.addrHandleIndex = pnVar5->addrHandleIndex;
+            pPVar6 = Lobby_GetPartyData();
+            memberIndex = Party_FindFirstMemberAtAddr(pPVar6,&local_58);
+            if (memberIndex < 0) {
               Com_PrintError(0xf,"Unable to set last round results for client num: %i\n");
             }
             else {
-              iVar3 = G_MainMP_GetClientDeaths(uVar10);
-              iVar4 = G_MainMP_GetClientScore(uVar10);
-              pPVar9 = Lobby_GetPartyData();
-              PartyHost_SetRoundScores(pPVar9,iVar2,iVar4,iVar3);
+              deaths = G_MainMP_GetClientDeaths(clientNum);
+              score = G_MainMP_GetClientScore(clientNum);
+              pPVar6 = Lobby_GetPartyData();
+              PartyHost_SetRoundScores(pPVar6,memberIndex,score,deaths);
             }
           }
         }
-        uVar10 = uVar10 + 1;
-      } while ((int)uVar10 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
     }
   }
   bVar1 = SV_MigrationLimitReached();
@@ -5639,8 +5654,8 @@ void __cdecl MatchEnd_Party(void)
     SvStaticGlobals::ms_svStaticGlobals.killReason = "EXE/MIGRATIONLIMIT";
   }
   else {
-    pPVar9 = Lobby_GetPartyData();
-    bVar1 = Party_IsStoppingAfterRound(pPVar9);
+    pPVar6 = Lobby_GetPartyData();
+    bVar1 = Party_IsStoppingAfterRound(pPVar6);
     if (bVar1) {
       bVar1 = SV_Game_IsOnlineGame();
       if (bVar1) {
@@ -5656,14 +5671,14 @@ void __cdecl MatchEnd_Party(void)
 
 // 141696640  SV_MainMP_IsMatchResumable  (server_mp/sv_main_mp.cpp:4138)
 
-bool __cdecl SV_MainMP_IsMatchResumable(char *param_1)
+bool __cdecl SV_MainMP_IsMatchResumable(char *killReason)
 
 {
   int iVar1;
   
-  iVar1 = I_strcmp(param_1,"EXE/MATCHENDED");
+  iVar1 = I_strcmp(killReason,"EXE/MATCHENDED");
   if (iVar1 != 0) {
-    iVar1 = I_strcmp(param_1,"hostquit");
+    iVar1 = I_strcmp(killReason,"hostquit");
     if (iVar1 != 0) {
       return false;
     }
@@ -5716,29 +5731,29 @@ void __cdecl SV_MainMP_MatchEnd(void)
 // 141698170  SV_MainMP_SetCodInfoDvarValues_Callback  (server_mp/sv_main_mp.cpp:4190)
 // global ms_data 148a88700 HighGlobal uint (4)
 
-void __cdecl SV_MainMP_SetCodInfoDvarValues_Callback(uint param_1,dvar_t *param_2)
+void __cdecl SV_MainMP_SetCodInfoDvarValues_Callback(uint dvarIndex,dvar_t *dvar)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *val;
   
-  if (param_2 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x105f,
                        ASSERT_TYPE_ASSERT,"( dvar )","%s");
   }
-  if ((param_2->flags & 8) == 0) {
+  if ((dvar->flags & 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x1060,
                        ASSERT_TYPE_ASSERT,"( dvar->flags & (1 << 3) )","%s");
   }
-  if (99 < param_1) {
+  if (99 < dvarIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x1061,
                        ASSERT_TYPE_ASSERT,"(unsigned)( dvarIndex ) < (unsigned)( 100 )",
                        "dvarIndex doesn\'t index MAX_CODINFO\n\t%i not in [0, %i)");
   }
-  pcVar2 = Dvar_DisplayableValue(param_2);
+  val = Dvar_DisplayableValue(dvar);
   bVar1 = BgDynamicLimits::IsValidGameMode();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5760,14 +5775,14 @@ void __cdecl SV_MainMP_SetCodInfoDvarValues_Callback(uint param_1,dvar_t *param_
                        ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                        "%s\n\tAccessing BgDynamicLimits during invalid game mode");
   }
-  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1 + 0x219) {
+  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= dvarIndex + 0x219) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                        ASSERT_TYPE_ASSERT,
                        "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                        ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
   }
-  SV_SetConfigstring(param_1 + 0x219,pcVar2);
+  SV_SetConfigstring(dvarIndex + 0x219,val);
   return;
 }
 
@@ -5787,19 +5802,19 @@ void __cdecl SV_MainMP_SetCodInfoDvarValues(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SV_MainMP_GetDvarInfoString_Single(dvar_t *param_1,void *param_2)
+void __cdecl SV_MainMP_GetDvarInfoString_Single(dvar_t *dvar,void *userData)
 
 {
-  char *pcVar1;
+  char *value;
   undefined1 auStack_48 [32];
   char local_28 [16];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  if ((*(uint *)param_2 & param_1->flags) != 0) {
-    Dvar_GenerateChecksumStringFromChecksum(local_28,0xc,param_1->checksum);
-    pcVar1 = Dvar_DisplayableValue(param_1);
-    Info_SetValueForKey_Big(s_svDvarInfoString,local_28,pcVar1);
+  if ((*(uint *)userData & dvar->flags) != 0) {
+    Dvar_GenerateChecksumStringFromChecksum(local_28,0xc,dvar->checksum);
+    value = Dvar_DisplayableValue(dvar);
+    Info_SetValueForKey_Big(s_svDvarInfoString,local_28,value);
   }
   return;
 }
@@ -5808,13 +5823,13 @@ void __cdecl SV_MainMP_GetDvarInfoString_Single(dvar_t *param_1,void *param_2)
 // 1416961A0  SV_MainMP_GetDvarInfoString  (server_mp/sv_main_mp.cpp:4220)
 // global s_svDvarInfoString 14e93e630 HighGlobal char (1)
 
-char * __cdecl SV_MainMP_GetDvarInfoString(int param_1)
+char * __cdecl SV_MainMP_GetDvarInfoString(int dvarType)
 
 {
   int local_res8 [8];
   
   s_svDvarInfoString[0] = '\0';
-  local_res8[0] = param_1;
+  local_res8[0] = dvarType;
   Dvar_ForEach(SV_MainMP_GetDvarInfoString_Single,local_res8);
   return s_svDvarInfoString;
 }
@@ -5863,7 +5878,7 @@ PartyData * __cdecl SV_MainMP_GetServerLobby(void)
 {
   bool bVar1;
   PartyData *pPVar2;
-  SessionData *pSVar3;
+  SessionData *session;
   
   bVar1 = Com_FrontEndScene_IsActive();
   if (bVar1) {
@@ -5881,11 +5896,11 @@ PartyData * __cdecl SV_MainMP_GetServerLobby(void)
                       );
   }
   bVar1 = SV_Game_IsSystemLink();
-  pSVar3 = &g_partySession;
+  session = &g_partySession;
   if (!bVar1) {
-    pSVar3 = &g_serverSession;
+    session = &g_serverSession;
   }
-  pPVar2 = Party_GetPartyForSession(pSVar3);
+  pPVar2 = Party_GetPartyForSession(session);
   if (((pPVar2->areWeHost == 0) || (pPVar2->inParty == 0)) && (pPVar2->inParty != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_main_mp.cpp",0x109b,

@@ -16,11 +16,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1425B78B0  LUI_CoD_RegisterClientWeaponFunctions  (lui/lui_cod_weapon.cpp:55)
 
-void __cdecl LUI_CoD_RegisterClientWeaponFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterClientWeaponFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"ClientWeapon",ClientWeapon_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"ClientWeapon",ClientWeapon_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -29,47 +29,47 @@ void __cdecl LUI_CoD_RegisterClientWeaponFunctions(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponModel(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponModel(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  float fVar3;
+  char *weaponName;
+  float fVar2;
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponModel expects a weapon index and a weapon specifier string");
+    luaL_error(luaVM,"SetWeaponModel expects a weapon index and a weapon specifier string");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponModel expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponModel expects an integer weapon index");
   }
-  fVar3 = lui_tonumber32(param_1,1);
-  if (0x31 < (uint)(longlong)fVar3) {
+  fVar2 = lui_tonumber32(luaVM,1);
+  if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponModel expects a string weapon specifier");
+    luaL_error(luaVM,"SetWeaponModel expects a string weapon specifier");
   }
-  pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  if (*pcVar2 == '\0') {
+  weaponName = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  if (*weaponName == '\0') {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponModel expects a non-empty string weapon specifier");
+    luaL_error(luaVM,"SetWeaponModel expects a non-empty string weapon specifier");
   }
   LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
-  CL_UIWeapon_SetWeapon(local_res10[0],(uint)(longlong)fVar3,pcVar2);
-  iVar1 = lua_gettop(param_1);
+  CL_UIWeapon_SetWeapon(local_res10[0],(uint)(longlong)fVar2,weaponName);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -81,7 +81,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponModel(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponIsWristwatch(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponIsWristwatch(lua_State *luaVM)
 
 {
   int iVar1;
@@ -89,38 +89,38 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponIsWristwatch(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "SetWeaponIsWristwatch expects a weapon index and boolean value for setting whether the weapon is a wristwatch."
               );
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponIsWristwatch expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponIsWristwatch expects an integer weapon index");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "SetWeaponIsWristwatch expects a boolean value for setting whether the weapon is a wristwatch"
               );
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  iVar1 = lua_toboolean(param_1,2);
+  iVar1 = lua_toboolean(luaVM,2);
   LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   CL_UIWeapon_SetIsWristwatch(local_res10[0],(uint)(longlong)fVar2,iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -134,7 +134,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponIsWristwatch(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponOffset(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponOffset(lua_State *luaVM)
 
 {
   int iVar1;
@@ -146,46 +146,46 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponOffset(lua_State *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 4) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponOffset expects a weapon index and offset 3-vector.");
+    luaL_error(luaVM,"SetWeaponOffset expects a weapon index and offset 3-vector.");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponOffset expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponOffset expects an integer weapon index");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponOffset expects a decimal x coordinate");
+    luaL_error(luaVM,"SetWeaponOffset expects a decimal x coordinate");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponOffset expects a decimal y coordinate");
+    luaL_error(luaVM,"SetWeaponOffset expects a decimal y coordinate");
   }
-  iVar1 = lua_isnumber(param_1,4);
+  iVar1 = lua_isnumber(luaVM,4);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponOffset expects a decimal z coordinate");
+    luaL_error(luaVM,"SetWeaponOffset expects a decimal z coordinate");
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  local_20.v[0] = lui_tonumber32(param_1,2);
-  local_20.v[1] = lui_tonumber32(param_1,3);
-  local_20.v[2] = lui_tonumber32(param_1,4);
+  local_20.v[0] = lui_tonumber32(luaVM,2);
+  local_20.v[1] = lui_tonumber32(luaVM,3);
+  local_20.v[2] = lui_tonumber32(luaVM,4);
   LUI_CoD_AttemptInferLocalClientAndController(&local_28,&local_24);
   CL_UIWeapon_SetOriginOffset(local_28,(uint)(longlong)fVar2,&local_20);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -199,12 +199,12 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponOffset(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponRotation(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponRotation(lua_State *luaVM)
 
 {
   int iVar1;
-  uint uVar2;
-  float fVar3;
+  uint weaponIndex;
+  float fVar2;
   undefined1 auStack_48 [32];
   LocalClientNum_t local_28;
   int local_24;
@@ -212,48 +212,48 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponRotation(lua_State *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 4) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotation expects a weapon index and pitch, yaw, roll 3-vector.");
+    luaL_error(luaVM,"SetWeaponRotation expects a weapon index and pitch, yaw, roll 3-vector.");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotation expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponRotation expects an integer weapon index");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotation expects a decimal pitch value");
+    luaL_error(luaVM,"SetWeaponRotation expects a decimal pitch value");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotation expects a decimal yaw value");
+    luaL_error(luaVM,"SetWeaponRotation expects a decimal yaw value");
   }
-  iVar1 = lua_isnumber(param_1,4);
+  iVar1 = lua_isnumber(luaVM,4);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotation expects a decimal roll value");
+    luaL_error(luaVM,"SetWeaponRotation expects a decimal roll value");
   }
-  fVar3 = lui_tonumber32(param_1,1);
-  uVar2 = (uint)(longlong)fVar3;
-  if (0x31 < uVar2) {
+  fVar2 = lui_tonumber32(luaVM,1);
+  weaponIndex = (uint)(longlong)fVar2;
+  if (0x31 < weaponIndex) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  local_20.v[0] = lui_tonumber32(param_1,2);
-  local_20.v[1] = lui_tonumber32(param_1,3);
-  local_20.v[2] = lui_tonumber32(param_1,4);
+  local_20.v[0] = lui_tonumber32(luaVM,2);
+  local_20.v[1] = lui_tonumber32(luaVM,3);
+  local_20.v[2] = lui_tonumber32(luaVM,4);
   LUI_CoD_AttemptInferLocalClientAndController(&local_28,&local_24);
-  CL_UIWeapon_SetAngleOffset(local_28,uVar2,&local_20);
-  CL_UIWeapon_SetAngleOffsetGoal(local_28,uVar2,&local_20);
-  iVar1 = lua_gettop(param_1);
+  CL_UIWeapon_SetAngleOffset(local_28,weaponIndex,&local_20);
+  CL_UIWeapon_SetAngleOffsetGoal(local_28,weaponIndex,&local_20);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -267,7 +267,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponRotation(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponRotationGoal(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponRotationGoal(lua_State *luaVM)
 
 {
   int iVar1;
@@ -279,47 +279,46 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponRotationGoal(lua_State *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 4) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotationGoal expects a weapon index and pitch, yaw, roll 3-vector."
-              );
+    luaL_error(luaVM,"SetWeaponRotationGoal expects a weapon index and pitch, yaw, roll 3-vector.");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotationGoal expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponRotationGoal expects an integer weapon index");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotationGoal expects a decimal pitch value");
+    luaL_error(luaVM,"SetWeaponRotationGoal expects a decimal pitch value");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotationGoal expects a decimal yaw value");
+    luaL_error(luaVM,"SetWeaponRotationGoal expects a decimal yaw value");
   }
-  iVar1 = lua_isnumber(param_1,4);
+  iVar1 = lua_isnumber(luaVM,4);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotationGoal expects a decimal roll value");
+    luaL_error(luaVM,"SetWeaponRotationGoal expects a decimal roll value");
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  local_20.v[0] = lui_tonumber32(param_1,2);
-  local_20.v[1] = lui_tonumber32(param_1,3);
-  local_20.v[2] = lui_tonumber32(param_1,4);
+  local_20.v[0] = lui_tonumber32(luaVM,2);
+  local_20.v[1] = lui_tonumber32(luaVM,3);
+  local_20.v[2] = lui_tonumber32(luaVM,4);
   LUI_CoD_AttemptInferLocalClientAndController(&local_28,&local_24);
   CL_UIWeapon_SetAngleOffsetGoal(local_28,(uint)(longlong)fVar2,&local_20);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -333,7 +332,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponRotationGoal(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponRotationCenter(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponRotationCenter(lua_State *luaVM)
 
 {
   int iVar1;
@@ -345,46 +344,46 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponRotationCenter(lua_State *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 4) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotationCenter expects a weapon index and offset 3-vector.");
+    luaL_error(luaVM,"SetWeaponRotationCenter expects a weapon index and offset 3-vector.");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotationCenter expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponRotationCenter expects an integer weapon index");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotationCenter expects a decimal x coordinate");
+    luaL_error(luaVM,"SetWeaponRotationCenter expects a decimal x coordinate");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotationCenter expects a decimal y coordinate");
+    luaL_error(luaVM,"SetWeaponRotationCenter expects a decimal y coordinate");
   }
-  iVar1 = lua_isnumber(param_1,4);
+  iVar1 = lua_isnumber(luaVM,4);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponRotationCenter expects a decimal z coordinate");
+    luaL_error(luaVM,"SetWeaponRotationCenter expects a decimal z coordinate");
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  local_20.v[0] = lui_tonumber32(param_1,2);
-  local_20.v[1] = lui_tonumber32(param_1,3);
-  local_20.v[2] = lui_tonumber32(param_1,4);
+  local_20.v[0] = lui_tonumber32(luaVM,2);
+  local_20.v[1] = lui_tonumber32(luaVM,3);
+  local_20.v[2] = lui_tonumber32(luaVM,4);
   LUI_CoD_AttemptInferLocalClientAndController(&local_28,&local_24);
   CL_UIWeapon_SetRotationCenter(local_28,(uint)(longlong)fVar2,&local_20);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -396,7 +395,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponRotationCenter(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponVisible(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponVisible(lua_State *luaVM)
 
 {
   int iVar1;
@@ -404,35 +403,35 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponVisible(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "SetWeaponVisible expects a weapon index and boolean value for setting visibility.");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponVisible expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponVisible expects an integer weapon index");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponVisible expects a boolean value for visibility");
+    luaL_error(luaVM,"SetWeaponVisible expects a boolean value for visibility");
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  iVar1 = lua_toboolean(param_1,2);
+  iVar1 = lua_toboolean(luaVM,2);
   LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   CL_UIWeapon_SetVisible(local_res10[0],(uint)(longlong)fVar2,iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -444,7 +443,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponVisible(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponIsViewModel(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponIsViewModel(lua_State *luaVM)
 
 {
   int iVar1;
@@ -452,36 +451,36 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponIsViewModel(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "SetWeaponIsViewModel expects a weapon index and boolean value for setting whether or not to use the view model."
               );
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponIsViewModel expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponIsViewModel expects an integer weapon index");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponIsViewModel expects a boolean value for using the view model");
+    luaL_error(luaVM,"SetWeaponIsViewModel expects a boolean value for using the view model");
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  iVar1 = lua_toboolean(param_1,2);
+  iVar1 = lua_toboolean(luaVM,2);
   LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   CL_UIWeapon_SetIsViewModel(local_res10[0],(uint)(longlong)fVar2,iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -493,7 +492,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponIsViewModel(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponAllowDefault(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponAllowDefault(lua_State *luaVM)
 
 {
   int iVar1;
@@ -501,37 +500,37 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponAllowDefault(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "SetWeaponAllowDefault expects a weapon index and boolean value for setting whether or not to allow use of the default model."
               );
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponAllowDefault expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponAllowDefault expects an integer weapon index");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "SetWeaponAllowDefault expects a boolean value for allowing the default model");
+    luaL_error(luaVM,"SetWeaponAllowDefault expects a boolean value for allowing the default model")
+    ;
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  iVar1 = lua_toboolean(param_1,2);
+  iVar1 = lua_toboolean(luaVM,2);
   LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   CL_UIWeapon_SetAllowDefault(local_res10[0],(uint)(longlong)fVar2,iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -543,7 +542,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponAllowDefault(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponHideDanglyBits(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponHideDanglyBits(lua_State *luaVM)
 
 {
   int iVar1;
@@ -551,37 +550,37 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponHideDanglyBits(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "SetWeaponHideDanglyBits expects a weapon index and boolean value for setting whether or not to allow use of the default model."
               );
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponHideDanglyBits expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponHideDanglyBits expects an integer weapon index");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "SetWeaponHideDanglyBits expects a boolean value for allowing the default model");
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  iVar1 = lua_toboolean(param_1,2);
+  iVar1 = lua_toboolean(luaVM,2);
   LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
   CL_UIWeapon_SetShowDanglyBits(local_res10[0],(uint)(longlong)fVar2,iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -593,7 +592,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponHideDanglyBits(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetWeaponLoaded(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetWeaponLoaded(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -602,14 +601,14 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponLoaded(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [2];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      fVar3 = lui_tonumber32(param_1,1);
+      fVar3 = lui_tonumber32(luaVM,1);
       if (0x31 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"Weapon index must be in range [0,%d]");
+        luaL_error(luaVM,"Weapon index must be in range [0,%d]");
       }
       LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
       if (LOCAL_CLIENT_1 < local_res10[0]) {
@@ -625,12 +624,12 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponLoaded(lua_State *param_1)
       else {
         bVar1 = false;
       }
-      lua_pushboolean(param_1,(uint)bVar1);
-      iVar2 = lua_gettop(param_1);
+      lua_pushboolean(luaVM,(uint)bVar1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -638,7 +637,7 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponLoaded(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"GetWeaponLoaded expects an integer weapon index");
+  luaL_error(luaVM,"GetWeaponLoaded expects an integer weapon index");
 }
 
 
@@ -646,7 +645,7 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponLoaded(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetWeaponEntityNum(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetWeaponEntityNum(lua_State *luaVM)
 
 {
   short sVar1;
@@ -655,23 +654,23 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponEntityNum(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [4];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      fVar3 = lui_tonumber32(param_1,1);
+      fVar3 = lui_tonumber32(luaVM,1);
       if (0x31 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"Weapon index must be in range [0,%d]");
+        luaL_error(luaVM,"Weapon index must be in range [0,%d]");
       }
       LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
       sVar1 = CL_UIWeapon_GetEntityNum(local_res10[0],(uint)(longlong)fVar3);
-      lua_pushnumber(param_1,(double)(int)sVar1);
-      iVar2 = lua_gettop(param_1);
+      lua_pushnumber(luaVM,(double)(int)sVar1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -679,7 +678,7 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponEntityNum(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"GetWeaponEntityNum expects an integer weapon index");
+  luaL_error(luaVM,"GetWeaponEntityNum expects an integer weapon index");
 }
 
 
@@ -687,7 +686,7 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponEntityNum(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponCollisionPlaneEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponCollisionPlaneEnabled(lua_State *luaVM)
 
 {
   int iVar1;
@@ -695,36 +694,36 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponCollisionPlaneEnabled(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [4];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponCollisionPlaneEnabled expects a weapon number and boolean value");
+    luaL_error(luaVM,"SetWeaponCollisionPlaneEnabled expects a weapon number and boolean value");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"SetWeaponCollisionPlaneEnabled expects an integer weapon index");
+    luaL_error(luaVM,"SetWeaponCollisionPlaneEnabled expects an integer weapon index");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "SetWeaponCollisionPlaneEnabled expects a boolean value for enabling the collision plane"
               );
   }
-  fVar2 = lui_tonumber32(param_1,1);
+  fVar2 = lui_tonumber32(luaVM,1);
   if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
   LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
-  iVar1 = lua_toboolean(param_1,2);
+  iVar1 = lua_toboolean(luaVM,2);
   CL_UIWeapon_SetCollisionPlaneEnabled(local_res10[0],(uint)(longlong)fVar2,iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -736,7 +735,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponCollisionPlaneEnabled(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetWeaponResetDynBones(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetWeaponResetDynBones(lua_State *luaVM)
 
 {
   int iVar1;
@@ -744,28 +743,28 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponResetDynBones(lua_State *param_1)
   LocalClientNum_t local_res10 [2];
   int local_res18 [4];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          fVar2 = lui_tonumber32(param_1,1);
+          fVar2 = lui_tonumber32(luaVM,1);
           if (0x31 < (uint)(longlong)fVar2) {
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,"Weapon index must be in range [0,%d]");
+            luaL_error(luaVM,"Weapon index must be in range [0,%d]");
           }
           LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
           CL_UIWeapon_SetResetDynBones(local_res10[0],(uint)(longlong)fVar2,true);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -773,7 +772,7 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponResetDynBones(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: SetWeaponResetDynBones( <int> )");
+  luaL_error(luaVM,"USAGE: SetWeaponResetDynBones( <int> )");
 }
 
 
@@ -781,63 +780,63 @@ int __cdecl LUI_CoD_LuaCall_SetWeaponResetDynBones(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_PlayWeaponVFX(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PlayWeaponVFX(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  char *pcVar4;
-  float fVar5;
+  char *vfxName;
+  char *tagName;
+  float fVar3;
   LocalClientNum_t local_res10 [2];
   int local_res18 [4];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayWeaponVFX expects a weapon index and two strings");
+    luaL_error(luaVM,"PlayWeaponVFX expects a weapon index and two strings");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayWeaponVFX expects an integer weapon index");
+    luaL_error(luaVM,"PlayWeaponVFX expects an integer weapon index");
   }
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayWeaponVFX expects a string value for the name of the VFX to play");
+    luaL_error(luaVM,"PlayWeaponVFX expects a string value for the name of the VFX to play");
   }
-  iVar2 = lua_isstring(param_1,3);
+  iVar2 = lua_isstring(luaVM,3);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayWeaponVFX expects a string value for a tag on the weapon");
+    luaL_error(luaVM,"PlayWeaponVFX expects a string value for a tag on the weapon");
   }
-  fVar5 = lui_tonumber32(param_1,1);
-  if (0x31 < (uint)(longlong)fVar5) {
+  fVar3 = lui_tonumber32(luaVM,1);
+  if (0x31 < (uint)(longlong)fVar3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Weapon index must be in range [0,%d]");
+    luaL_error(luaVM,"Weapon index must be in range [0,%d]");
   }
-  pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
+  vfxName = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  if ((vfxName == (char *)0x0) || (*vfxName == '\0')) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayWeaponVFX expects a non-empty vfx name");
+    luaL_error(luaVM,"PlayWeaponVFX expects a non-empty vfx name");
   }
-  pcVar4 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-  if ((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) {
+  tagName = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+  if ((tagName == (char *)0x0) || (*tagName == '\0')) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayWeaponVFX expects a non-empty tag name");
+    luaL_error(luaVM,"PlayWeaponVFX expects a non-empty tag name");
   }
   LUI_CoD_AttemptInferLocalClientAndController(local_res10,local_res18);
-  bVar1 = CL_UIWeapon_PlayVFX(local_res10[0],(uint)(longlong)fVar5,pcVar3,pcVar4);
+  bVar1 = CL_UIWeapon_PlayVFX(local_res10[0],(uint)(longlong)fVar3,vfxName,tagName);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"PlayWeaponVFX: VFX \'%s\' not found");
+    luaL_error(luaVM,"PlayWeaponVFX: VFX \'%s\' not found");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -847,18 +846,18 @@ int __cdecl LUI_CoD_LuaCall_PlayWeaponVFX(lua_State *param_1)
 
 // 1425B75D0  LUI_CoD_LuaCall_GetWeaponHyperburstEnabled  (lui/lui_cod_weapon.cpp:581)
 
-int __cdecl LUI_CoD_LuaCall_GetWeaponHyperburstEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetWeaponHyperburstEnabled(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetWeaponHyperburstEnabled_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetWeaponHyperburstEnabled_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -895,27 +894,27 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponHyperburstEnabled(lua_State *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetWeaponHyperburstEnabled_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetWeaponHyperburstEnabled_impl(lua_State *luaVM)
 
 {
   cg_t *pcVar1;
   bool bVar2;
   int iVar3;
-  Weapon *pWVar4;
-  HyperBurstInfo *pHVar5;
-  float fVar6;
+  Weapon *r_weapon;
+  HyperBurstInfo *pHVar4;
+  float fVar5;
   LocalClientNum_t local_res10 [2];
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 == 1) {
-    iVar3 = lua_isnumber(param_1,1);
+    iVar3 = lua_isnumber(luaVM,1);
     if (iVar3 != 0) {
-      iVar3 = lua_gettop(param_1);
+      iVar3 = lua_gettop(luaVM);
       if (iVar3 == 1) {
-        iVar3 = lua_isnumber(param_1,1);
+        iVar3 = lua_isnumber(luaVM,1);
         if (iVar3 != 0) {
-          fVar6 = lui_tonumber32(param_1,1);
-          bVar2 = CL_Mgr_IsControllerMappedToClient((int)fVar6,local_res10);
+          fVar5 = lui_tonumber32(luaVM,1);
+          bVar2 = CL_Mgr_IsControllerMappedToClient((int)fVar5,local_res10);
           if (bVar2) {
             if ((uint)cg_t::ms_allocatedCount <= local_res10[0]) {
                     /* WARNING: Subroutine does not return */
@@ -947,12 +946,12 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponHyperburstEnabled_impl(lua_State *param_1)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c
                                  ,ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
             }
-            pWVar4 = BG_GetCurrentWeaponForPlayer
-                               ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)local_res10[0]],
-                                &pcVar1->predictedPlayerState);
+            r_weapon = BG_GetCurrentWeaponForPlayer
+                                 ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)local_res10[0]],
+                                  &pcVar1->predictedPlayerState);
             bVar2 = CG_GetUsingAltForHud(&pcVar1->predictedPlayerState);
-            pHVar5 = BG_GetHyperBurstInfo(pWVar4,bVar2);
-            lua_pushboolean(param_1,(uint)pHVar5->enabled);
+            pHVar4 = BG_GetHyperBurstInfo(r_weapon,bVar2);
+            lua_pushboolean(luaVM,(uint)pHVar4->enabled);
             return 1;
           }
         }
@@ -961,6 +960,6 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponHyperburstEnabled_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: GetWeaponHyperburstEnabled( <int> )");
+  luaL_error(luaVM,"USAGE: GetWeaponHyperburstEnabled( <int> )");
 }
 

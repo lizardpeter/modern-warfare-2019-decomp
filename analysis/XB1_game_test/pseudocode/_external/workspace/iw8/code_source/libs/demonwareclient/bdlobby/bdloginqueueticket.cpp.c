@@ -14,11 +14,11 @@ bdLoginQueueTicket * __thiscall bdLoginQueueTicket::bdLoginQueueTicket(bdLoginQu
 // 14371DFE0  bdLoginQueueTicket  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdloginqueueticket.cpp:28)
 
 bdLoginQueueTicket * __thiscall
-bdLoginQueueTicket::bdLoginQueueTicket(bdLoginQueueTicket *this,uint param_1,ulong64 param_2)
+bdLoginQueueTicket::bdLoginQueueTicket(bdLoginQueueTicket *this,uint titleID,ulong64 userID)
 
 {
-  this->m_titleID = param_1;
-  this->m_userID = param_2;
+  this->m_titleID = titleID;
+  this->m_userID = userID;
   return this;
 }
 
@@ -34,11 +34,11 @@ void __thiscall bdLoginQueueTicket::~bdLoginQueueTicket(bdLoginQueueTicket *this
 
 // 14371E330  setData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdloginqueueticket.cpp:37)
 
-void __thiscall bdLoginQueueTicket::setData(bdLoginQueueTicket *this,uint *param_1,ulong64 *param_2)
+void __thiscall bdLoginQueueTicket::setData(bdLoginQueueTicket *this,uint *titleID,ulong64 *userID)
 
 {
-  this->m_titleID = *param_1;
-  this->m_userID = *param_2;
+  this->m_titleID = *titleID;
+  this->m_userID = *userID;
   return;
 }
 
@@ -50,8 +50,8 @@ void __thiscall bdLoginQueueTicket::setData(bdLoginQueueTicket *this,uint *param
 
 bool __thiscall
 bdLoginQueueTicket::encrypt
-          (bdLoginQueueTicket *this,uchar (*param_1) [24],uchar *param_2,
-          bdReference<bdBitBuffer> param_3)
+          (bdLoginQueueTicket *this,uchar (*client3DESKey) [24],uchar *iv,
+          bdReference<bdBitBuffer> outDataBuf)
 
 {
   longlong *plVar1;
@@ -76,7 +76,7 @@ bdLoginQueueTicket::encrypt
   
   local_68 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_60 = param_3.m_ptr;
+  local_60 = outDataBuf.m_ptr;
   local_70 = bdMemory::allocate(0x30);
   if (local_70 == (bdBitBuffer *)0x0) {
     this_00 = (bdBitBuffer *)0x0;
@@ -114,9 +114,9 @@ bdLoginQueueTicket::encrypt
                  ,"bdLoginQueueTicket::encrypt",0x42,
                  "Insufficient memory [%u vs %u bytes] for bdLoginQueueTicket encryption");
   if (uVar8 < 0x11) {
-    bdCryptoUtils::encrypt(param_1,param_2,(this_00->m_data).m_data,local_50,uVar8);
+    bdCryptoUtils::encrypt(client3DESKey,iv,(this_00->m_data).m_data,local_50,uVar8);
     bdBitBuffer::writeBits
-              ((bdBitBuffer *)(param_3.m_ptr)->_padding_,local_50,(this_00->m_data).m_size * 8);
+              ((bdBitBuffer *)(outDataBuf.m_ptr)->_padding_,local_50,(this_00->m_data).m_size * 8);
     LOCK();
     plVar1 = &this_00->_padding_;
     lVar6 = *plVar1;
@@ -125,18 +125,18 @@ bdLoginQueueTicket::encrypt
     if ((int)lVar6 == 1) {
       (**(code **)this_00->_padding_)(this_00,1);
     }
-    if ((param_3.m_ptr)->_padding_ != 0) {
+    if ((outDataBuf.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar2 = (int *)((param_3.m_ptr)->_padding_ + 8);
+      piVar2 = (int *)((outDataBuf.m_ptr)->_padding_ + 8);
       iVar3 = *piVar2;
       *piVar2 = *piVar2 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        puVar5 = (undefined8 *)(param_3.m_ptr)->_padding_;
+        puVar5 = (undefined8 *)(outDataBuf.m_ptr)->_padding_;
         if (puVar5 != (undefined8 *)0x0) {
           (**(code **)*puVar5)(puVar5,1);
         }
-        (param_3.m_ptr)->_padding_ = 0;
+        (outDataBuf.m_ptr)->_padding_ = 0;
       }
     }
     bVar7 = true;
@@ -154,18 +154,18 @@ bdLoginQueueTicket::encrypt
     if ((int)lVar6 == 1) {
       (**(code **)this_00->_padding_)(this_00,1);
     }
-    if ((param_3.m_ptr)->_padding_ != 0) {
+    if ((outDataBuf.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar2 = (int *)((param_3.m_ptr)->_padding_ + 8);
+      piVar2 = (int *)((outDataBuf.m_ptr)->_padding_ + 8);
       iVar3 = *piVar2;
       *piVar2 = *piVar2 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        puVar5 = (undefined8 *)(param_3.m_ptr)->_padding_;
+        puVar5 = (undefined8 *)(outDataBuf.m_ptr)->_padding_;
         if (puVar5 != (undefined8 *)0x0) {
           (**(code **)*puVar5)(puVar5,1);
         }
-        (param_3.m_ptr)->_padding_ = 0;
+        (outDataBuf.m_ptr)->_padding_ = 0;
       }
     }
     bVar7 = false;

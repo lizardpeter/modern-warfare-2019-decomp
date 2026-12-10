@@ -22,7 +22,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Com_ExecDefaultConfigs(LocalClientNum_t param_1,int param_2,GameModeType param_3)
+void __cdecl
+Com_ExecDefaultConfigs(LocalClientNum_t localClientNum,int controllerIndex,GameModeType gameMode)
 
 {
   uint uVar1;
@@ -34,12 +35,12 @@ void __cdecl Com_ExecDefaultConfigs(LocalClientNum_t param_1,int param_2,GameMod
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_158;
   Com_sprintf(local_118,0x100,"exec %s\n");
-  Cbuf_ExecuteBufferInternal(param_1,param_2,local_118,false,false);
-  if ((param_3 & ~COUNT) != NONE) {
+  Cbuf_ExecuteBufferInternal(localClientNum,controllerIndex,local_118,false,false);
+  if ((gameMode & ~COUNT) != NONE) {
     Com_sprintf(local_118,0x100,"exec %s\n");
-    Cbuf_ExecuteBufferInternal(param_1,param_2,local_118,false,false);
+    Cbuf_ExecuteBufferInternal(localClientNum,controllerIndex,local_118,false,false);
     pdVar2 = DVARBOOL_ui_is_magma_gamemode;
-    if (param_3 == MP) {
+    if (gameMode == MP) {
       if (DVARBOOL_ui_is_magma_gamemode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -61,7 +62,7 @@ void __cdecl Com_ExecDefaultConfigs(LocalClientNum_t param_1,int param_2,GameMod
       }
       if ((pdVar2->current).enabled != false) {
         Com_sprintf(local_118,0x100,"exec %s\n");
-        Cbuf_ExecuteBufferInternal(param_1,param_2,local_118,false,false);
+        Cbuf_ExecuteBufferInternal(localClientNum,controllerIndex,local_118,false,false);
       }
     }
   }
@@ -77,32 +78,32 @@ void __cdecl Com_ExecDefaultConfigs(LocalClientNum_t param_1,int param_2,GameMod
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Com_ExecConfigsInternal(GameModeType param_1)
+void __cdecl Com_ExecConfigsInternal(GameModeType gameMode)
 
 {
   uint uVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  int iVar4;
-  LocalClientNum_t LVar5;
-  char *pcVar6;
+  int controllerIndex;
+  LocalClientNum_t clientNum;
+  char *pcVar4;
   undefined1 auStackY_178 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
-  LVar5 = LOCAL_CLIENT_0;
+  clientNum = LOCAL_CLIENT_0;
   do {
-    bVar3 = CL_Mgr_IsClientActive(LVar5);
+    bVar3 = CL_Mgr_IsClientActive(clientNum);
     if (bVar3) {
-      iVar4 = CL_Mgr_GetControllerFromClient(LVar5);
+      controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
       Com_sprintf(local_138,0x100,"exec %s\n");
-      Cbuf_ExecuteBufferInternal(LVar5,iVar4,local_138,false,false);
-      if ((param_1 & ~COUNT) != NONE) {
+      Cbuf_ExecuteBufferInternal(clientNum,controllerIndex,local_138,false,false);
+      if ((gameMode & ~COUNT) != NONE) {
         Com_sprintf(local_138,0x100,"exec %s\n");
-        Cbuf_ExecuteBufferInternal(LVar5,iVar4,local_138,false,false);
+        Cbuf_ExecuteBufferInternal(clientNum,controllerIndex,local_138,false,false);
         pdVar2 = DVARBOOL_ui_is_magma_gamemode;
-        if (param_1 == MP) {
+        if (gameMode == MP) {
           if (DVARBOOL_ui_is_magma_gamemode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -124,39 +125,41 @@ void __cdecl Com_ExecConfigsInternal(GameModeType param_1)
           }
           if ((pdVar2->current).enabled != false) {
             Com_sprintf(local_138,0x100,"exec %s\n");
-            Cbuf_ExecuteBufferInternal(LVar5,iVar4,local_138,false,false);
+            Cbuf_ExecuteBufferInternal(clientNum,controllerIndex,local_138,false,false);
           }
         }
       }
-      CL_Keys_LoadBindings(LVar5,iVar4);
+      CL_Keys_LoadBindings(clientNum,controllerIndex);
       Dvar_SetInAutoExec(true);
-      Cbuf_ExecuteBufferInternal(LVar5,iVar4,"exec autoexec_dev_common.cfg\n",false,false);
-      if (param_1 == SP) {
-        pcVar6 = "exec autoexec_dev_sp.cfg\n";
+      Cbuf_ExecuteBufferInternal
+                (clientNum,controllerIndex,"exec autoexec_dev_common.cfg\n",false,false);
+      if (gameMode == SP) {
+        pcVar4 = "exec autoexec_dev_sp.cfg\n";
 LAB_140f48c38:
-        Cbuf_ExecuteBufferInternal(LVar5,iVar4,pcVar6,false,false);
+        Cbuf_ExecuteBufferInternal(clientNum,controllerIndex,pcVar4,false,false);
       }
-      else if ((param_1 == MP) || (param_1 == CP)) {
-        pcVar6 = "exec autoexec_dev_mp.cfg\n";
+      else if ((gameMode == MP) || (gameMode == CP)) {
+        pcVar4 = "exec autoexec_dev_mp.cfg\n";
         goto LAB_140f48c38;
       }
-      Cbuf_ExecuteBufferInternal(LVar5,iVar4,"exec autoexec_console_dev_common.cfg\n",false,false);
-      if (param_1 == SP) {
-        pcVar6 = "exec autoexec_console_dev_sp.cfg\n";
+      Cbuf_ExecuteBufferInternal
+                (clientNum,controllerIndex,"exec autoexec_console_dev_common.cfg\n",false,false);
+      if (gameMode == SP) {
+        pcVar4 = "exec autoexec_console_dev_sp.cfg\n";
 LAB_140f48c80:
-        Cbuf_ExecuteBufferInternal(LVar5,iVar4,pcVar6,false,false);
+        Cbuf_ExecuteBufferInternal(clientNum,controllerIndex,pcVar4,false,false);
       }
-      else if ((param_1 == MP) || (param_1 == CP)) {
-        pcVar6 = "exec autoexec_console_dev_mp.cfg\n";
+      else if ((gameMode == MP) || (gameMode == CP)) {
+        pcVar4 = "exec autoexec_console_dev_mp.cfg\n";
         goto LAB_140f48c80;
       }
       Dvar_SetInAutoExec(false);
-      if (param_1 != NONE) {
-        GamerProfile_ExecControllerBindings(iVar4);
+      if (gameMode != NONE) {
+        GamerProfile_ExecControllerBindings(controllerIndex);
       }
     }
-    LVar5 = LVar5 + LOCAL_CLIENT_1;
-    if (1 < (int)LVar5) {
+    clientNum = clientNum + LOCAL_CLIENT_1;
+    if (1 < (int)clientNum) {
       return;
     }
   } while( true );
@@ -183,32 +186,32 @@ void __cdecl Com_ExecStartupConfigs(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Com_ExecGameModeConfigs(GameModeType param_1)
+void __cdecl Com_ExecGameModeConfigs(GameModeType gameMode)
 
 {
   uint uVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  int iVar4;
-  LocalClientNum_t LVar5;
-  char *pcVar6;
+  int controllerIndex;
+  LocalClientNum_t clientNum;
+  char *pcVar4;
   undefined1 auStackY_178 [32];
   char acStack_138 [256];
   ulonglong uStack_38;
   
   uStack_38 = __security_cookie ^ (ulonglong)auStackY_178;
-  LVar5 = LOCAL_CLIENT_0;
+  clientNum = LOCAL_CLIENT_0;
   do {
-    bVar3 = CL_Mgr_IsClientActive(LVar5);
+    bVar3 = CL_Mgr_IsClientActive(clientNum);
     if (bVar3) {
-      iVar4 = CL_Mgr_GetControllerFromClient(LVar5);
+      controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
       Com_sprintf(acStack_138,0x100,"exec %s\n");
-      Cbuf_ExecuteBufferInternal(LVar5,iVar4,acStack_138,false,false);
-      if ((param_1 & ~COUNT) != NONE) {
+      Cbuf_ExecuteBufferInternal(clientNum,controllerIndex,acStack_138,false,false);
+      if ((gameMode & ~COUNT) != NONE) {
         Com_sprintf(acStack_138,0x100,"exec %s\n");
-        Cbuf_ExecuteBufferInternal(LVar5,iVar4,acStack_138,false,false);
+        Cbuf_ExecuteBufferInternal(clientNum,controllerIndex,acStack_138,false,false);
         pdVar2 = DVARBOOL_ui_is_magma_gamemode;
-        if (param_1 == MP) {
+        if (gameMode == MP) {
           if (DVARBOOL_ui_is_magma_gamemode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -230,39 +233,41 @@ void __cdecl Com_ExecGameModeConfigs(GameModeType param_1)
           }
           if ((pdVar2->current).enabled != false) {
             Com_sprintf(acStack_138,0x100,"exec %s\n");
-            Cbuf_ExecuteBufferInternal(LVar5,iVar4,acStack_138,false,false);
+            Cbuf_ExecuteBufferInternal(clientNum,controllerIndex,acStack_138,false,false);
           }
         }
       }
-      CL_Keys_LoadBindings(LVar5,iVar4);
+      CL_Keys_LoadBindings(clientNum,controllerIndex);
       Dvar_SetInAutoExec(true);
-      Cbuf_ExecuteBufferInternal(LVar5,iVar4,"exec autoexec_dev_common.cfg\n",false,false);
-      if (param_1 == SP) {
-        pcVar6 = "exec autoexec_dev_sp.cfg\n";
+      Cbuf_ExecuteBufferInternal
+                (clientNum,controllerIndex,"exec autoexec_dev_common.cfg\n",false,false);
+      if (gameMode == SP) {
+        pcVar4 = "exec autoexec_dev_sp.cfg\n";
 LAB_140f48c38:
-        Cbuf_ExecuteBufferInternal(LVar5,iVar4,pcVar6,false,false);
+        Cbuf_ExecuteBufferInternal(clientNum,controllerIndex,pcVar4,false,false);
       }
-      else if ((param_1 == MP) || (param_1 == CP)) {
-        pcVar6 = "exec autoexec_dev_mp.cfg\n";
+      else if ((gameMode == MP) || (gameMode == CP)) {
+        pcVar4 = "exec autoexec_dev_mp.cfg\n";
         goto LAB_140f48c38;
       }
-      Cbuf_ExecuteBufferInternal(LVar5,iVar4,"exec autoexec_console_dev_common.cfg\n",false,false);
-      if (param_1 == SP) {
-        pcVar6 = "exec autoexec_console_dev_sp.cfg\n";
+      Cbuf_ExecuteBufferInternal
+                (clientNum,controllerIndex,"exec autoexec_console_dev_common.cfg\n",false,false);
+      if (gameMode == SP) {
+        pcVar4 = "exec autoexec_console_dev_sp.cfg\n";
 LAB_140f48c80:
-        Cbuf_ExecuteBufferInternal(LVar5,iVar4,pcVar6,false,false);
+        Cbuf_ExecuteBufferInternal(clientNum,controllerIndex,pcVar4,false,false);
       }
-      else if ((param_1 == MP) || (param_1 == CP)) {
-        pcVar6 = "exec autoexec_console_dev_mp.cfg\n";
+      else if ((gameMode == MP) || (gameMode == CP)) {
+        pcVar4 = "exec autoexec_console_dev_mp.cfg\n";
         goto LAB_140f48c80;
       }
       Dvar_SetInAutoExec(false);
-      if (param_1 != NONE) {
-        GamerProfile_ExecControllerBindings(iVar4);
+      if (gameMode != NONE) {
+        GamerProfile_ExecControllerBindings(controllerIndex);
       }
     }
-    LVar5 = LVar5 + LOCAL_CLIENT_1;
-    if (1 < (int)LVar5) {
+    clientNum = clientNum + LOCAL_CLIENT_1;
+    if (1 < (int)clientNum) {
       return;
     }
   } while( true );
@@ -273,15 +278,19 @@ LAB_140f48c80:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Com_ExecLobbyDefaultConfigs(LocalClientNum_t param_1,int param_2,GameModeType param_3)
+void __cdecl
+Com_ExecLobbyDefaultConfigs
+          (LocalClientNum_t localClientNum,int controllerIndex,GameModeType gameMode)
 
 {
-  if (param_3 == MP) {
-    Cmd_ExecuteSingleCommand_Internal(param_1,param_2,"exec default_online_mp.cfg",false);
+  if (gameMode == MP) {
+    Cmd_ExecuteSingleCommand_Internal
+              (localClientNum,controllerIndex,"exec default_online_mp.cfg",false);
     return;
   }
-  if (param_3 == CP) {
-    Cmd_ExecuteSingleCommand_Internal(param_1,param_2,"exec default_aliens.cfg",false);
+  if (gameMode == CP) {
+    Cmd_ExecuteSingleCommand_Internal
+              (localClientNum,controllerIndex,"exec default_aliens.cfg",false);
     return;
   }
   return;
@@ -292,24 +301,27 @@ void __cdecl Com_ExecLobbyDefaultConfigs(LocalClientNum_t param_1,int param_2,Ga
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Com_ExecButtonsMenuConfigs(LocalClientNum_t param_1,int param_2,GameModeType param_3)
+void __cdecl
+Com_ExecButtonsMenuConfigs
+          (LocalClientNum_t localClientNum,int controllerIndex,GameModeType gameMode)
 
 {
-  if (param_3 == SP) {
-    Cmd_ExecuteSingleCommand_Internal(param_1,param_2,"exec buttons_menu_sp\n",false);
+  if (gameMode == SP) {
+    Cmd_ExecuteSingleCommand_Internal(localClientNum,controllerIndex,"exec buttons_menu_sp\n",false)
+    ;
     return;
   }
-  if ((param_3 != MP) && (param_3 != CP)) {
+  if ((gameMode != MP) && (gameMode != CP)) {
     return;
   }
-  Cmd_ExecuteSingleCommand_Internal(param_1,param_2,"exec buttons_menu_mp\n",false);
+  Cmd_ExecuteSingleCommand_Internal(localClientNum,controllerIndex,"exec buttons_menu_mp\n",false);
   return;
 }
 
 
 // 140F49060  Com_ResetDvarOption  (qcommon/com_configs.cpp:927)
 
-void __cdecl Com_ResetDvarOption(dvar_t *param_1,void *param_2)
+void __cdecl Com_ResetDvarOption(dvar_t *dvar,void *userdata)
 
 {
   return;
@@ -318,7 +330,7 @@ void __cdecl Com_ResetDvarOption(dvar_t *param_1,void *param_2)
 
 // 140F49040  Com_ResetAllDvarOptions  (qcommon/com_configs.cpp:936)
 
-void __cdecl Com_ResetAllDvarOptions(int param_1)
+void __cdecl Com_ResetAllDvarOptions(int controllerIndex)
 
 {
   Dvar_ForEach(Com_ResetDvarOption,(void *)0x0);

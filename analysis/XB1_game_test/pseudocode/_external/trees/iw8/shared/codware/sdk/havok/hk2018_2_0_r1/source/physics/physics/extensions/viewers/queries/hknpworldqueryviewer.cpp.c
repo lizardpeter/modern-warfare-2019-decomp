@@ -47,7 +47,7 @@ LAB_143067140:
 
 Var * __thiscall
 hkReflect::Var::Var<hknpWorldQueryViewer::Options_const_>
-          (Var *this,Options *param_1,UnusedType param_2)
+          (Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -59,13 +59,13 @@ hkReflect::Var::Var<hknpWorldQueryViewer::Options_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hknpWorldQueryViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hknpWorldQueryViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -90,12 +90,12 @@ hkReflect::Var::Var<hknpWorldQueryViewer::Options_const_>
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorldQueryViewer::worldAddedCallback(hknpWorldQueryViewer *this,hknpWorld *param_1)
+hknpWorldQueryViewer::worldAddedCallback(hknpWorldQueryViewer *this,hknpWorld *world)
 
 {
   hknpProcessContext::addQueryListener
             ((hknpProcessContext *)this->_padding_,(hknpWorld *)&stack0x00000008,
-             (QueryListener *)param_1);
+             (QueryListener *)world);
   return;
 }
 
@@ -105,12 +105,12 @@ hknpWorldQueryViewer::worldAddedCallback(hknpWorldQueryViewer *this,hknpWorld *p
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpWorldQueryViewer::worldRemovedCallback(hknpWorldQueryViewer *this,hknpWorld *param_1)
+hknpWorldQueryViewer::worldRemovedCallback(hknpWorldQueryViewer *this,hknpWorld *world)
 
 {
   hknpProcessContext::removeQueryListener
             ((hknpProcessContext *)this->_padding_,(hknpWorld *)&stack0x00000008,
-             (QueryListener *)param_1);
+             (QueryListener *)world);
   return;
 }
 
@@ -133,19 +133,19 @@ hknpWorldQueryViewer::getProcessOptions(hknpWorldQueryViewer *this,Var *__return
 
 hkResult __thiscall
 hknpWorldQueryViewer::tweakProcessOptions
-          (hknpWorldQueryViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hknpWorldQueryViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
-  Var *pVVar2;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   UnusedType local_res8;
   Var local_28;
   
-  pVVar2 = hkReflect::Var::Var<hknpWorldQueryViewer::Options>
+  object = hkReflect::Var::Var<hknpWorldQueryViewer::Options>
                      (&local_28,(Options *)&this->_padding_,local_res8);
-  hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar2,in_R8);
-  *(int *)param_1 = hVar1.m_code;
-  return (hkResult)(int)param_1;
+  hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
+  *(int *)tweakedValues = hVar1.m_code;
+  return (hkResult)(int)tweakedValues;
 }
 

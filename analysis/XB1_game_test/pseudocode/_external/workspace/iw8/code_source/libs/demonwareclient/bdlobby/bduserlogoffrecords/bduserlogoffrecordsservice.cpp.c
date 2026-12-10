@@ -6,10 +6,10 @@
 
 bdUserLogoffRecordsService * __thiscall
 bdUserLogoffRecordsService::bdUserLogoffRecordsService
-          (bdUserLogoffRecordsService *this,bdRemoteTaskManager *param_1)
+          (bdUserLogoffRecordsService *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -20,8 +20,8 @@ bdUserLogoffRecordsService::bdUserLogoffRecordsService
 
 bdReference<bdRemoteTask> __thiscall
 bdUserLogoffRecordsService::startTask
-          (bdUserLogoffRecordsService *this,uchar param_1,bdStructBufferSerializable *param_2,
-          bdStructBufferSerializable *param_3)
+          (bdUserLogoffRecordsService *this,uchar taskID,bdStructBufferSerializable *request,
+          bdStructBufferSerializable *response)
 
 {
   longlong *plVar1;
@@ -33,7 +33,7 @@ bdUserLogoffRecordsService::startTask
   
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,local_res10,199,(uchar)param_2,param_3,
+                    (this->m_remoteTaskManager,local_res10,199,(uchar)request,response,
                      in_stack_00000028,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdUserLogoffRecordsService",
@@ -41,7 +41,7 @@ bdUserLogoffRecordsService::startTask
                  ,"bdUserLogoffRecordsService::startTask",0x26,
                  "Failed to start bdUserLogoffRecordsService task: %d: Error %i");
   }
-  ((bdRemoteTask *)CONCAT71(in_register_00000011,param_1))->_padding_ =
+  ((bdRemoteTask *)CONCAT71(in_register_00000011,taskID))->_padding_ =
        (longlong)local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -56,7 +56,7 @@ bdUserLogoffRecordsService::startTask
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT71(in_register_00000011,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT71(in_register_00000011,taskID);
 }
 
 
@@ -66,7 +66,7 @@ bdUserLogoffRecordsService::startTask
 
 bdReference<bdRemoteTask> __thiscall
 bdUserLogoffRecordsService::reportLogoff
-          (bdUserLogoffRecordsService *this,bdReportLogoffRequest *param_1)
+          (bdUserLogoffRecordsService *this,bdReportLogoffRequest *request)
 
 {
   longlong *plVar1;
@@ -79,15 +79,15 @@ bdUserLogoffRecordsService::reportLogoff
   bdStructBufferTask *local_res10;
   bdReference<bdStructBufferTask> local_res18 [2];
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = (bdStructBufferTask *)param_1;
+  *(undefined8 *)request = 0;
+  local_res10 = (bdStructBufferTask *)request;
   if (*(int *)&in_R8->field_0x10 == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdUserLogoffRecordsService",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bduserlogoffrecords\\bduserlogoffrecordsservice.cpp"
                  ,"bdUserLogoffRecordsService::reportLogoff",0x33,
                  "Please use a positive reason code when calling bdUserLogoffRecordsService::reportLogoff"
                 );
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
   }
   local_res18[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar6 = bdRemoteTaskManager::startStructTask
@@ -113,20 +113,20 @@ bdUserLogoffRecordsService::reportLogoff
       (**(code **)(local_res18[0].m_ptr)->_padding_)(local_res18[0].m_ptr,1);
     }
   }
-  if ((bdReportLogoffRequest *)&local_res10 != param_1) {
-    if (*(longlong *)param_1 != 0) {
+  if ((bdReportLogoffRequest *)&local_res10 != request) {
+    if (*(longlong *)request != 0) {
       LOCK();
-      piVar2 = (int *)(*(longlong *)param_1 + 8);
+      piVar2 = (int *)(*(longlong *)request + 8);
       iVar3 = *piVar2;
       *piVar2 = *piVar2 + -1;
       UNLOCK();
-      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)param_1, puVar4 != (undefined8 *)0x0)) {
+      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)request, puVar4 != (undefined8 *)0x0)) {
         (**(code **)*puVar4)(puVar4,1);
       }
     }
-    *(bdStructBufferTask **)param_1 = local_res10;
+    *(bdStructBufferTask **)request = local_res10;
     if (local_res10 == (bdStructBufferTask *)0x0) {
-      return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+      return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
     }
     LOCK();
     *(int *)&local_res10->_padding_ = (int)local_res10->_padding_ + 1;
@@ -142,7 +142,7 @@ bdUserLogoffRecordsService::reportLogoff
       (**(code **)local_res10->_padding_)(local_res10,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 

@@ -6,7 +6,7 @@
 
 bdLoginTaskConnectToLSG * __thiscall
 bdLoginTaskConnectToLSG::bdLoginTaskConnectToLSG
-          (bdLoginTaskConnectToLSG *this,bdLoginConfig *param_1,bdLoginResult *param_2)
+          (bdLoginTaskConnectToLSG *this,bdLoginConfig *loginConfig,bdLoginResult *loginResult)
 
 {
   undefined8 uStack_100;
@@ -34,9 +34,9 @@ bdLoginTaskConnectToLSG::bdLoginTaskConnectToLSG
   
   this->_padding_ = (longlong)&bdLoginTask::_vftable_;
   bdStopwatch::bdStopwatch((bdStopwatch *)&this->_padding_);
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)loginResult;
   this->_padding_ = (longlong)&_vftable_;
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)loginConfig;
   *(undefined4 *)&this->_padding_ = 1;
   memset((this->m_authInfo).m_data,0,0x98);
   (this->m_authInfo).m_clientID[8] = '\0';
@@ -382,14 +382,14 @@ void __thiscall bdLoginTaskConnectToLSG::pump(bdLoginTaskConnectToLSG *this)
   bool bVar8;
   Status SVar9;
   uint uVar10;
-  bdLobbyErrorCode bVar11;
-  char *pcVar12;
-  bdLobbyService *pbVar13;
-  bdRemoteTaskManager *pbVar14;
-  ulong64 uVar15;
-  undefined1 auVar16 [16];
+  bdLobbyErrorCode code;
+  char *pcVar11;
+  bdLobbyService *pbVar12;
+  bdRemoteTaskManager *pbVar13;
+  ulong64 uVar14;
+  undefined1 auVar15 [16];
   bdStatus local_res8 [2];
-  char *pcVar17;
+  char *format;
   
   LVar1 = this->m_lsgConnectionState;
   if (LVar1 == NOT_CONNECTED) {
@@ -401,15 +401,15 @@ void __thiscall bdLoginTaskConnectToLSG::pump(bdLoginTaskConnectToLSG *this)
     return;
   }
   if (LVar1 == DNS_LOOKUP) {
-    pbVar13 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-    if (pbVar13 == (bdLobbyService *)0x0) {
-      pcVar17 = "LobbyService should not be null";
-      pcVar12 = "bdLoginTaskConnectToLSG::pumpLobbyDnsLookup";
+    pbVar12 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+    if (pbVar12 == (bdLobbyService *)0x0) {
+      format = "LobbyService should not be null";
+      pcVar11 = "bdLoginTaskConnectToLSG::pumpLobbyDnsLookup";
       uVar10 = 0x7e;
     }
     else {
-      pbVar13 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-      bVar8 = bdLobbyService::pumpDNSLookup(pbVar13,local_res8);
+      pbVar12 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+      bVar8 = bdLobbyService::pumpDNSLookup(pbVar12,local_res8);
       if (!bVar8) {
         return;
       }
@@ -417,17 +417,17 @@ void __thiscall bdLoginTaskConnectToLSG::pump(bdLoginTaskConnectToLSG *this)
         return;
       }
       if (local_res8[0] != BD_LOOKUP_SUCCEEDED) {
-        pcVar12 = this->m_lsgStatusMessage;
-        bdSnprintf(pcVar12,0x400,"Lobby DNS Lookup Error (status: %u)");
+        pcVar11 = this->m_lsgStatusMessage;
+        bdSnprintf(pcVar11,0x400,"Lobby DNS Lookup Error (status: %u)");
         bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
-                     ,"bdLoginTaskConnectToLSG::pumpLobbyDnsLookup",0x94,pcVar12);
-        bdHandleAssert(pcVar12 != (char *)0x0,"(messageInfo != BD_NULL)",
+                     ,"bdLoginTaskConnectToLSG::pumpLobbyDnsLookup",0x94,pcVar11);
+        bdHandleAssert(pcVar11 != (char *)0x0,"(messageInfo != BD_NULL)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
                        ,"bdLoginTaskConnectToLSG::updateLSGStatus",299,
                        "Must provide valid message to update lsg task status!");
         this->m_lsgConnectionState = FAILED;
-        bdStrlcpy(pcVar12,pcVar12,0x400);
+        bdStrlcpy(pcVar11,pcVar11,0x400);
         bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
         bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
@@ -438,13 +438,13 @@ void __thiscall bdLoginTaskConnectToLSG::pump(bdLoginTaskConnectToLSG *this)
       uVar10 = bdLoginResult::getTitleID((bdLoginResult *)this->_padding_);
       pbVar2 = (bdLoginResult *)this->_padding_;
       (this->m_authInfo).m_titleID = uVar10;
-      uVar15 = bdLoginResult::getUserID(pbVar2);
+      uVar14 = bdLoginResult::getUserID(pbVar2);
       pbVar2 = (bdLoginResult *)this->_padding_;
-      (this->m_authInfo).m_userID = uVar15;
-      pcVar12 = bdLoginResult::getAccountType(pbVar2);
-      bdStrlcpy((this->m_authInfo).m_accountType,pcVar12,10);
-      pcVar12 = bdLoginResult::getClientID((bdLoginResult *)this->_padding_);
-      bdStrlcpy((this->m_authInfo).m_clientID,pcVar12,0x40);
+      (this->m_authInfo).m_userID = uVar14;
+      pcVar11 = bdLoginResult::getAccountType(pbVar2);
+      bdStrlcpy((this->m_authInfo).m_accountType,pcVar11,10);
+      pcVar11 = bdLoginResult::getClientID((bdLoginResult *)this->_padding_);
+      bdStrlcpy((this->m_authInfo).m_clientID,pcVar11,0x40);
       lVar3 = this->_padding_;
       uVar5 = *(undefined8 *)(lVar3 + 0x1b10);
       *(undefined8 *)(this->m_authInfo).m_sessionKey = *(undefined8 *)(lVar3 + 0x1b08);
@@ -485,8 +485,8 @@ void __thiscall bdLoginTaskConnectToLSG::pump(bdLoginTaskConnectToLSG *this)
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
                    ,"bdLoginTaskConnectToLSG::startConnecting",0xab,
                    "Connecting to lobby: titleID[%d], userID[%I64u]");
-      pbVar13 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-      bVar8 = bdLobbyService::connect(pbVar13,&this->m_authInfo,true);
+      pbVar12 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+      bVar8 = bdLobbyService::connect(pbVar12,&this->m_authInfo,true);
       if (bVar8) {
         this->m_lsgConnectionState = CONNECTING;
         bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -495,26 +495,26 @@ void __thiscall bdLoginTaskConnectToLSG::pump(bdLoginTaskConnectToLSG *this)
         ;
         return;
       }
-      pcVar17 = "Error starting lobby connection";
+      format = "Error starting lobby connection";
       uVar10 = 0xb3;
-      pcVar12 = "bdLoginTaskConnectToLSG::startConnecting";
+      pcVar11 = "bdLoginTaskConnectToLSG::startConnecting";
     }
 LAB_14370613c:
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
-                 ,pcVar12,uVar10,pcVar17);
+                 ,pcVar11,uVar10,format);
     return;
   }
   if (LVar1 == CONNECTING) {
-    pbVar13 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-    bdLobbyService::pump(pbVar13);
-    pbVar13 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-    SVar9 = bdLobbyService::getStatus(pbVar13);
+    pbVar12 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+    bdLobbyService::pump(pbVar12);
+    pbVar12 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+    SVar9 = bdLobbyService::getStatus(pbVar12);
     if (SVar9 != BD_NOT_CONNECTED) {
       if (SVar9 == BD_CONNECTED) {
-        pbVar13 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-        pbVar14 = bdLobbyService::getTaskManager(pbVar13);
-        bdRemoteTaskManager::getConnectionID(pbVar14);
+        pbVar12 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+        pbVar13 = bdLobbyService::getTaskManager(pbVar12);
+        bdRemoteTaskManager::getConnectionID(pbVar13);
         bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
                      ,"bdLoginTaskConnectToLSG::pumpConnecting",0xcb,"Setting state to CONNECTED");
@@ -533,9 +533,9 @@ LAB_14370613c:
         return;
       }
     }
-    pbVar13 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-    bVar11 = bdLobbyService::getErrorCode(pbVar13);
-    bdLobbyErrorCodeToString(bVar11);
+    pbVar12 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+    code = bdLobbyService::getErrorCode(pbVar12);
+    bdLobbyErrorCodeToString(code);
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
                  ,"bdLoginTaskConnectToLSG::pumpConnecting",0xc2,
@@ -548,24 +548,24 @@ LAB_14370613c:
       {
         return;
       }
-      auVar16 = ZEXT416((uint)(this->m_reconnectAttemptWait * 3.0));
-      auVar4 = vcmpss_avx(SUB6416(ZEXT464(0x42700000),0),auVar16,1);
-      auVar4 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x42700000),0),auVar4);
+      auVar15 = ZEXT416((uint)(this->m_reconnectAttemptWait * 3.0));
+      auVar4 = vcmpss_avx(SUB6416(ZEXT464(0x42700000),0),auVar15,1);
+      auVar4 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x42700000),0),auVar4);
       this->m_reconnectAttemptWait = auVar4._0_4_;
       (**(code **)(this->_padding_ + 0x10))(this);
       startLobbyDnsLookup(this);
       return;
     }
     if (LVar1 != CONNECTED) {
-      pcVar17 = "pumping in an unknown state!";
-      pcVar12 = "bdLoginTaskConnectToLSG::pump";
+      format = "pumping in an unknown state!";
+      pcVar11 = "bdLoginTaskConnectToLSG::pump";
       uVar10 = 0x50;
       goto LAB_14370613c;
     }
-    pbVar13 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-    bdLobbyService::pump(pbVar13);
-    pbVar13 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-    SVar9 = bdLobbyService::getStatus(pbVar13);
+    pbVar12 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+    bdLobbyService::pump(pbVar12);
+    pbVar12 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+    SVar9 = bdLobbyService::getStatus(pbVar12);
     if (SVar9 != BD_NOT_CONNECTED) {
       if (SVar9 == BD_CONNECTING) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdLogin",
@@ -580,15 +580,15 @@ LAB_14370613c:
         return;
       }
       if (1 < SVar9 - BD_DISCONNECTING) {
-        pcVar17 = "Unknown lobby connection state";
-        pcVar12 = "bdLoginTaskConnectToLSG::pumpConnected";
+        format = "Unknown lobby connection state";
+        pcVar11 = "bdLoginTaskConnectToLSG::pumpConnected";
         uVar10 = 0xf1;
         goto LAB_14370613c;
       }
     }
-    pbVar13 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-    pbVar14 = bdLobbyService::getTaskManager(pbVar13);
-    bdRemoteTaskManager::getConnectionID(pbVar14);
+    pbVar12 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+    pbVar13 = bdLobbyService::getTaskManager(pbVar12);
+    bdRemoteTaskManager::getConnectionID(pbVar13);
     bdLogMessage(BD_LOG_WARNING,"warn/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
                  ,"bdLoginTaskConnectToLSG::pumpConnected",0xe4,
@@ -627,12 +627,12 @@ void __thiscall bdLoginTaskConnectToLSG::startLobbyDnsLookup(bdLoginTaskConnectT
   bdLobbyService *pbVar1;
   char *pcVar2;
   bdLobbyService *pbVar3;
-  bdLobbyEventHandler *pbVar4;
-  bdFastArray<bdPushMessageHandler_*> *pbVar5;
-  longlong lVar6;
-  ushort uVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  bdLobbyEventHandler *eventHandler;
+  bdFastArray<bdPushMessageHandler_*> *pbVar4;
+  longlong lVar5;
+  ushort uVar6;
+  ulonglong uVar7;
+  uint line;
   
   this->m_lsgConnectionState = DNS_LOOKUP;
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -650,55 +650,55 @@ void __thiscall bdLoginTaskConnectToLSG::startLobbyDnsLookup(bdLoginTaskConnectT
   bdHandleAssert(pcVar2 != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  lVar6 = -1;
+  lVar5 = -1;
   do {
-    lVar6 = lVar6 + 1;
-  } while (pcVar2[lVar6] != '\0');
-  if (lVar6 == 0) {
+    lVar5 = lVar5 + 1;
+  } while (pcVar2[lVar5] != '\0');
+  if (lVar5 == 0) {
     pbVar1 = bdMemory::allocate(0x1840);
     pbVar3 = (bdLobbyService *)0x0;
     if (pbVar1 != (bdLobbyService *)0x0) {
-      uVar7 = bdLoginConfig::getLSGPort((bdLoginConfig *)this->_padding_);
+      uVar6 = bdLoginConfig::getLSGPort((bdLoginConfig *)this->_padding_);
       pcVar2 = bdLoginConfig::getLSGAddress((bdLoginConfig *)this->_padding_);
-      pbVar3 = bdLobbyService::bdLobbyService(pbVar1,pcVar2,uVar7);
+      pbVar3 = bdLobbyService::bdLobbyService(pbVar1,pcVar2,uVar6);
     }
     *(bdLobbyService **)(this->_padding_ + 0x72b0) = pbVar3;
     pcVar2 = "LSG discovery disabled, using LSG connection configured by login builder";
-    uVar9 = 0x73;
+    line = 0x73;
   }
   else {
     pbVar1 = bdMemory::allocate(0x1840);
     pbVar3 = (bdLobbyService *)0x0;
     if (pbVar1 != (bdLobbyService *)0x0) {
-      uVar7 = this->m_lsgPort;
+      uVar6 = this->m_lsgPort;
       pcVar2 = bdLoginResult::getLSGAddress((bdLoginResult *)this->_padding_);
-      pbVar3 = bdLobbyService::bdLobbyService(pbVar1,pcVar2,uVar7);
+      pbVar3 = bdLobbyService::bdLobbyService(pbVar1,pcVar2,uVar6);
     }
     *(bdLobbyService **)(this->_padding_ + 0x72b0) = pbVar3;
     pcVar2 = "LSG discovery enabled, using LSG connection settings retrieved from Auth";
-    uVar9 = 0x6d;
+    line = 0x6d;
   }
-  uVar8 = 0;
+  uVar7 = 0;
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
-               ,"bdLoginTaskConnectToLSG::startLobbyDnsLookup",uVar9,pcVar2);
+               ,"bdLoginTaskConnectToLSG::startLobbyDnsLookup",line,pcVar2);
   pbVar1 = *(bdLobbyService **)(this->_padding_ + 0x72b0);
-  pbVar4 = bdLoginConfig::getLobbyEventHandler((bdLoginConfig *)this->_padding_);
-  bdLobbyService::registerEventHandler(pbVar1,pbVar4);
-  pbVar5 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
-  if (pbVar5->m_size != 0) {
+  eventHandler = bdLoginConfig::getLobbyEventHandler((bdLoginConfig *)this->_padding_);
+  bdLobbyService::registerEventHandler(pbVar1,eventHandler);
+  pbVar4 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
+  if (pbVar4->m_size != 0) {
     do {
       pbVar1 = *(bdLobbyService **)(this->_padding_ + 0x72b0);
-      pbVar5 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
-      bdHandleAssert((uint)uVar8 < pbVar5->m_size,"rangeCheck(i)",
+      pbVar4 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
+      bdHandleAssert((uint)uVar7 < pbVar4->m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<class bdPushMessageHandler *>::operator []",0x58,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      bdLobbyService::registerPushMessageHandler(pbVar1,pbVar5->m_data[uVar8]);
-      uVar7 = (short)uVar8 + 1;
-      pbVar5 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
-      uVar8 = (ulonglong)uVar7;
-    } while ((uint)uVar7 < pbVar5->m_size);
+      bdLobbyService::registerPushMessageHandler(pbVar1,pbVar4->m_data[uVar7]);
+      uVar6 = (short)uVar7 + 1;
+      pbVar4 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
+      uVar7 = (ulonglong)uVar6;
+    } while ((uint)uVar6 < pbVar4->m_size);
   }
   return;
 }
@@ -711,34 +711,34 @@ void __thiscall bdLoginTaskConnectToLSG::startLobbyDnsLookup(bdLoginTaskConnectT
 bool __thiscall bdLoginTaskConnectToLSG::pumpLobbyDnsLookup(bdLoginTaskConnectToLSG *this)
 
 {
-  char *pcVar1;
-  bool bVar2;
-  bdLobbyService *pbVar3;
+  char *buf;
+  bool bVar1;
+  bdLobbyService *pbVar2;
   bdStatus local_res8 [2];
   
-  pbVar3 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-  if (pbVar3 == (bdLobbyService *)0x0) {
+  pbVar2 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+  if (pbVar2 == (bdLobbyService *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
                  ,"bdLoginTaskConnectToLSG::pumpLobbyDnsLookup",0x7e,
                  "LobbyService should not be null");
   }
   else {
-    pbVar3 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-    bVar2 = bdLobbyService::pumpDNSLookup(pbVar3,local_res8);
-    if ((bVar2) && (local_res8[0] != BD_LOOKUP_PENDING)) {
+    pbVar2 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+    bVar1 = bdLobbyService::pumpDNSLookup(pbVar2,local_res8);
+    if ((bVar1) && (local_res8[0] != BD_LOOKUP_PENDING)) {
       if (local_res8[0] != BD_LOOKUP_SUCCEEDED) {
-        pcVar1 = this->m_lsgStatusMessage;
-        bdSnprintf(pcVar1,0x400,"Lobby DNS Lookup Error (status: %u)");
+        buf = this->m_lsgStatusMessage;
+        bdSnprintf(buf,0x400,"Lobby DNS Lookup Error (status: %u)");
         bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
-                     ,"bdLoginTaskConnectToLSG::pumpLobbyDnsLookup",0x94,pcVar1);
-        bdHandleAssert(pcVar1 != (char *)0x0,"(messageInfo != BD_NULL)",
+                     ,"bdLoginTaskConnectToLSG::pumpLobbyDnsLookup",0x94,buf);
+        bdHandleAssert(buf != (char *)0x0,"(messageInfo != BD_NULL)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
                        ,"bdLoginTaskConnectToLSG::updateLSGStatus",299,
                        "Must provide valid message to update lsg task status!");
         this->m_lsgConnectionState = FAILED;
-        bdStrlcpy(pcVar1,pcVar1,0x400);
+        bdStrlcpy(buf,buf,0x400);
         bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
         bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
@@ -755,10 +755,10 @@ bool __thiscall bdLoginTaskConnectToLSG::pumpLobbyDnsLookup(bdLoginTaskConnectTo
 
 // 1437058E0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyservice.h:150)
 
-void __cdecl bdLobbyService::operator_delete(void *param_1)
+void __cdecl bdLobbyService::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -855,18 +855,18 @@ bool __thiscall bdLoginTaskConnectToLSG::pumpConnecting(bdLoginTaskConnectToLSG 
 
 {
   Status SVar1;
-  bdLobbyErrorCode bVar2;
-  bdLobbyService *pbVar3;
+  bdLobbyErrorCode code;
+  bdLobbyService *pbVar2;
   bdRemoteTaskManager *this_00;
   
-  pbVar3 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-  bdLobbyService::pump(pbVar3);
-  pbVar3 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-  SVar1 = bdLobbyService::getStatus(pbVar3);
+  pbVar2 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+  bdLobbyService::pump(pbVar2);
+  pbVar2 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+  SVar1 = bdLobbyService::getStatus(pbVar2);
   if (SVar1 != BD_NOT_CONNECTED) {
     if (SVar1 == BD_CONNECTED) {
-      pbVar3 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-      this_00 = bdLobbyService::getTaskManager(pbVar3);
+      pbVar2 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+      this_00 = bdLobbyService::getTaskManager(pbVar2);
       bdRemoteTaskManager::getConnectionID(this_00);
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
@@ -882,9 +882,9 @@ bool __thiscall bdLoginTaskConnectToLSG::pumpConnecting(bdLoginTaskConnectToLSG 
       return false;
     }
   }
-  pbVar3 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
-  bVar2 = bdLobbyService::getErrorCode(pbVar3);
-  bdLobbyErrorCodeToString(bVar2);
+  pbVar2 = bdLoginResult::getLobbyService((bdLoginResult *)this->_padding_);
+  code = bdLobbyService::getErrorCode(pbVar2);
+  bdLobbyErrorCodeToString(code);
   bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
                ,"bdLoginTaskConnectToLSG::pumpConnecting",0xc2,"Error connecting to lobby: %s (%u)")
@@ -897,10 +897,10 @@ bool __thiscall bdLoginTaskConnectToLSG::pumpConnecting(bdLoginTaskConnectToLSG 
 // 143706C40  setState  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdlogintask/bdlogintaskconnecttolsg.cpp:213)
 
 void __thiscall
-bdLoginTaskConnectToLSG::setState(bdLoginTaskConnectToLSG *this,LSGConnectionState *param_1)
+bdLoginTaskConnectToLSG::setState(bdLoginTaskConnectToLSG *this,LSGConnectionState *state)
 
 {
-  this->m_lsgConnectionState = *param_1;
+  this->m_lsgConnectionState = *state;
   return;
 }
 
@@ -1042,16 +1042,16 @@ bool __thiscall bdLoginTaskConnectToLSG::pumpReconnectWait(bdLoginTaskConnectToL
 
 void __thiscall
 bdLoginTaskConnectToLSG::updateLSGStatus
-          (bdLoginTaskConnectToLSG *this,char *param_1,LSGConnectionState *param_2)
+          (bdLoginTaskConnectToLSG *this,char *messageInfo,LSGConnectionState *code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
                  ,"bdLoginTaskConnectToLSG::updateLSGStatus",299,
                  "Must provide valid message to update lsg task status!");
-  this->m_lsgConnectionState = *param_2;
-  bdStrlcpy(this->m_lsgStatusMessage,param_1,0x400);
-  if (*param_2 - FAILED < 2) {
+  this->m_lsgConnectionState = *code;
+  bdStrlcpy(this->m_lsgStatusMessage,messageInfo,0x400);
+  if (*code - FAILED < 2) {
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskconnecttolsg.cpp"
@@ -1070,29 +1070,29 @@ void __thiscall bdLoginTaskConnectToLSG::registerHandlers(bdLoginTaskConnectToLS
 
 {
   bdLobbyService *pbVar1;
-  bdLobbyEventHandler *pbVar2;
-  bdFastArray<bdPushMessageHandler_*> *pbVar3;
-  ushort uVar4;
-  ulonglong uVar5;
+  bdLobbyEventHandler *eventHandler;
+  bdFastArray<bdPushMessageHandler_*> *pbVar2;
+  ushort uVar3;
+  ulonglong uVar4;
   
   pbVar1 = *(bdLobbyService **)(this->_padding_ + 0x72b0);
-  pbVar2 = bdLoginConfig::getLobbyEventHandler((bdLoginConfig *)this->_padding_);
-  bdLobbyService::registerEventHandler(pbVar1,pbVar2);
-  uVar5 = 0;
-  pbVar3 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
-  if (pbVar3->m_size != 0) {
+  eventHandler = bdLoginConfig::getLobbyEventHandler((bdLoginConfig *)this->_padding_);
+  bdLobbyService::registerEventHandler(pbVar1,eventHandler);
+  uVar4 = 0;
+  pbVar2 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
+  if (pbVar2->m_size != 0) {
     do {
       pbVar1 = *(bdLobbyService **)(this->_padding_ + 0x72b0);
-      pbVar3 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
-      bdHandleAssert((uint)uVar5 < pbVar3->m_size,"rangeCheck(i)",
+      pbVar2 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
+      bdHandleAssert((uint)uVar4 < pbVar2->m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<class bdPushMessageHandler *>::operator []",0x58,
                      "bdFastArray<T>::operator[], rangecheck failed");
-      bdLobbyService::registerPushMessageHandler(pbVar1,pbVar3->m_data[uVar5]);
-      uVar4 = (short)uVar5 + 1;
-      pbVar3 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
-      uVar5 = (ulonglong)uVar4;
-    } while ((uint)uVar4 < pbVar3->m_size);
+      bdLobbyService::registerPushMessageHandler(pbVar1,pbVar2->m_data[uVar4]);
+      uVar3 = (short)uVar4 + 1;
+      pbVar2 = bdLoginConfig::getLobbyPushMessageHandlers((bdLoginConfig *)this->_padding_);
+      uVar4 = (ulonglong)uVar3;
+    } while ((uint)uVar3 < pbVar2->m_size);
   }
   return;
 }

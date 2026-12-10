@@ -2,7 +2,7 @@
 
 // 1438BCE60  testBitRangeFull  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrabitops.cpp:26)
 
-BitRangeResult __cdecl Umbra::testBitRangeFull(uint *param_1,int param_2,int param_3)
+BitRangeResult __cdecl Umbra::testBitRangeFull(uint *vector,int start,int end)
 
 {
   uint uVar1;
@@ -12,13 +12,13 @@ BitRangeResult __cdecl Umbra::testBitRangeFull(uint *param_1,int param_2,int par
   int iVar5;
   uint *puVar6;
   
-  iVar5 = param_3 - param_2;
-  puVar6 = param_1 + ((longlong)param_2 >> 5);
+  iVar5 = end - start;
+  puVar6 = vector + ((longlong)start >> 5);
   uVar1 = 0;
-  uVar4 = ~((1 << (sbyte)(param_2 & 0x1fU)) - 1U);
+  uVar4 = ~((1 << (sbyte)(start & 0x1fU)) - 1U);
   uVar2 = 0;
-  if ((uVar4 != 0xffffffff) && (uVar2 = 0, ((param_2 ^ param_3) & 0xffffffe0U) != 0)) {
-    iVar5 = iVar5 + -0x20 + (param_2 & 0x1fU);
+  if ((uVar4 != 0xffffffff) && (uVar2 = 0, ((start ^ end) & 0xffffffe0U) != 0)) {
+    iVar5 = iVar5 + -0x20 + (start & 0x1fU);
     uVar1 = *puVar6 & uVar4;
     puVar6 = puVar6 + 1;
     uVar2 = uVar1 ^ uVar4;
@@ -31,7 +31,7 @@ BitRangeResult __cdecl Umbra::testBitRangeFull(uint *param_1,int param_2,int par
     puVar6 = puVar6 + 1;
   }
   if (iVar5 != 0) {
-    uVar4 = uVar4 & (1 << ((byte)param_3 & 0x1f)) - 1U;
+    uVar4 = uVar4 & (1 << ((byte)end & 0x1f)) - 1U;
     uVar3 = *puVar6 & uVar4;
     uVar1 = uVar1 | uVar3;
     uVar2 = uVar2 | uVar3 ^ uVar4;
@@ -45,7 +45,7 @@ BitRangeResult __cdecl Umbra::testBitRangeFull(uint *param_1,int param_2,int par
 
 // 1438BCD60  testAndSetBitRange  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrabitops.cpp:64)
 
-bool __cdecl Umbra::testAndSetBitRange(uint *param_1,int param_2,int param_3)
+bool __cdecl Umbra::testAndSetBitRange(uint *vector,int start,int end)
 
 {
   uint uVar1;
@@ -54,13 +54,13 @@ bool __cdecl Umbra::testAndSetBitRange(uint *param_1,int param_2,int param_3)
   uint *puVar4;
   uint uVar5;
   
-  uVar5 = param_3 - param_2;
-  puVar4 = param_1 + ((longlong)param_2 >> 5);
-  uVar3 = ~((1 << (sbyte)(param_2 & 0x1fU)) - 1U);
+  uVar5 = end - start;
+  puVar4 = vector + ((longlong)start >> 5);
+  uVar3 = ~((1 << (sbyte)(start & 0x1fU)) - 1U);
   uVar1 = 0;
-  if ((uVar3 != 0xffffffff) && (uVar1 = 0, ((param_2 ^ param_3) & 0xffffffe0U) != 0)) {
+  if ((uVar3 != 0xffffffff) && (uVar1 = 0, ((start ^ end) & 0xffffffe0U) != 0)) {
     uVar1 = *puVar4;
-    uVar5 = (uVar5 - 0x20) + (param_2 & 0x1fU);
+    uVar5 = (uVar5 - 0x20) + (start & 0x1fU);
     *puVar4 = uVar1 | uVar3;
     puVar4 = puVar4 + 1;
     uVar1 = uVar1 & uVar3;
@@ -77,7 +77,7 @@ bool __cdecl Umbra::testAndSetBitRange(uint *param_1,int param_2,int param_3)
   }
   if (uVar5 != 0) {
     uVar5 = *puVar4;
-    uVar3 = uVar3 & (1 << ((byte)param_3 & 0x1f)) - 1U;
+    uVar3 = uVar3 & (1 << ((byte)end & 0x1f)) - 1U;
     *puVar4 = uVar5 | uVar3;
     uVar1 = uVar1 | uVar5 & uVar3;
   }
@@ -87,7 +87,7 @@ bool __cdecl Umbra::testAndSetBitRange(uint *param_1,int param_2,int param_3)
 
 // 1438BCC60  testAllAndSetBitRange  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrabitops.cpp:97)
 
-bool __cdecl Umbra::testAllAndSetBitRange(uint *param_1,int param_2,int param_3)
+bool __cdecl Umbra::testAllAndSetBitRange(uint *vector,int start,int end)
 
 {
   uint uVar1;
@@ -97,13 +97,13 @@ bool __cdecl Umbra::testAllAndSetBitRange(uint *param_1,int param_2,int param_3)
   uint uVar5;
   uint uVar6;
   
-  uVar5 = param_3 - param_2;
-  puVar2 = param_1 + ((longlong)param_2 >> 5);
-  uVar6 = ~((1 << (sbyte)(param_2 & 0x1fU)) - 1U);
+  uVar5 = end - start;
+  puVar2 = vector + ((longlong)start >> 5);
+  uVar6 = ~((1 << (sbyte)(start & 0x1fU)) - 1U);
   uVar4 = 0;
-  if ((uVar6 != 0xffffffff) && (uVar4 = 0, ((param_2 ^ param_3) & 0xffffffe0U) != 0)) {
+  if ((uVar6 != 0xffffffff) && (uVar4 = 0, ((start ^ end) & 0xffffffe0U) != 0)) {
     uVar4 = *puVar2;
-    uVar5 = (uVar5 - 0x20) + (param_2 & 0x1fU);
+    uVar5 = (uVar5 - 0x20) + (start & 0x1fU);
     *puVar2 = uVar4 | uVar6;
     puVar2 = puVar2 + 1;
     uVar4 = ~uVar4 & uVar6;
@@ -122,7 +122,7 @@ bool __cdecl Umbra::testAllAndSetBitRange(uint *param_1,int param_2,int param_3)
   }
   if (uVar5 != 0) {
     uVar5 = *puVar2;
-    uVar6 = uVar6 & (1 << ((byte)param_3 & 0x1f)) - 1U;
+    uVar6 = uVar6 & (1 << ((byte)end & 0x1f)) - 1U;
     *puVar2 = uVar5 | uVar6;
     uVar4 = uVar4 | ~uVar5 & uVar6;
   }
@@ -132,7 +132,7 @@ bool __cdecl Umbra::testAllAndSetBitRange(uint *param_1,int param_2,int param_3)
 
 // 1438BCB40  bitPackIntArray  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrabitops.cpp:130)
 
-void __cdecl Umbra::bitPackIntArray(uint *param_1,int param_2,uint *param_3,int param_4)
+void __cdecl Umbra::bitPackIntArray(uint *src,int num,uint *dst,int width)
 
 {
   byte bVar1;
@@ -147,11 +147,11 @@ void __cdecl Umbra::bitPackIntArray(uint *param_1,int param_2,uint *param_3,int 
   int iVar10;
   uint local_res10 [2];
   
-  if (0 < param_2) {
+  if (0 < num) {
     iVar10 = 0;
     lVar6 = 0;
     do {
-      local_res10[0] = param_1[lVar6];
+      local_res10[0] = src[lVar6];
       if (local_res10[0] == 0) {
         iVar2 = 0;
       }
@@ -163,18 +163,18 @@ void __cdecl Umbra::bitPackIntArray(uint *param_1,int param_2,uint *param_3,int 
         }
         iVar2 = iVar2 + 1;
       }
-      if (param_4 < iVar2) {
+      if (width < iVar2) {
         _wassert(L"bitsForValue(val) <= width",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrabitops.cpp",
                  0x87);
       }
       iVar2 = 0;
-      if (param_4 != 0) {
+      if (width != 0) {
         uVar9 = 1;
         bVar1 = (byte)iVar10 & 0x1f;
         uVar3 = 1 << bVar1 | 1U >> 0x20 - bVar1;
         iVar7 = iVar10;
-        iVar8 = param_4;
+        iVar8 = width;
         do {
           lVar4 = (longlong)iVar2;
           iVar8 = iVar8 + -1;
@@ -182,18 +182,18 @@ void __cdecl Umbra::bitPackIntArray(uint *param_1,int param_2,uint *param_3,int 
           uVar5 = local_res10[lVar4 >> 5] & uVar9;
           uVar9 = uVar9 << 1 | (uint)((int)uVar9 < 0);
           if (uVar5 == 0) {
-            param_3[(longlong)iVar7 >> 5] = param_3[(longlong)iVar7 >> 5] & ~uVar3;
+            dst[(longlong)iVar7 >> 5] = dst[(longlong)iVar7 >> 5] & ~uVar3;
           }
           else {
-            param_3[(longlong)iVar7 >> 5] = param_3[(longlong)iVar7 >> 5] | uVar3;
+            dst[(longlong)iVar7 >> 5] = dst[(longlong)iVar7 >> 5] | uVar3;
           }
           uVar3 = uVar3 << 1 | (uint)((int)uVar3 < 0);
           iVar7 = iVar7 + 1;
         } while (iVar8 != 0);
       }
-      iVar10 = iVar10 + param_4;
+      iVar10 = iVar10 + width;
       lVar6 = lVar6 + 1;
-    } while (lVar6 < param_2);
+    } while (lVar6 < num);
   }
   return;
 }

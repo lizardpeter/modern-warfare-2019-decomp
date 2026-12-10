@@ -35,10 +35,10 @@ WorldUpReferenceFrame::WorldUpReferenceFrame(WorldUpReferenceFrame *this)
 
 WorldUpReferenceFrame * __thiscall
 WorldUpReferenceFrame::WorldUpReferenceFrame
-          (WorldUpReferenceFrame *this,playerState_s *param_1,BgHandler *param_2)
+          (WorldUpReferenceFrame *this,playerState_s *ps,BgHandler *handler)
 
 {
-  Init(this,param_1,param_2);
+  Init(this,ps,handler);
   return this;
 }
 
@@ -52,18 +52,18 @@ WorldUpReferenceFrame::WorldUpReferenceFrame
 
 WorldUpReferenceFrame * __thiscall
 WorldUpReferenceFrame::WorldUpReferenceFrame
-          (WorldUpReferenceFrame *this,playerState_s *param_1,BgHandler *param_2,int param_3)
+          (WorldUpReferenceFrame *this,playerState_s *ps,BgHandler *handler,int initFlags)
 
 {
   bool bVar1;
   
   bVar1 = Com_GameMode_SupportsFeature(MP_ARBITRARY_UP);
-  if (((bVar1) && ((param_3 & 1U) != 0)) && (((param_1->linkFlags).m_flags[0] >> 2 & 1) != 0)) {
+  if (((bVar1) && ((initFlags & 1U) != 0)) && (((ps->linkFlags).m_flags[0] >> 2 & 1) != 0)) {
     this->m_axisAdjusted = false;
     MatrixIdentity33(&this->m_axis);
   }
   else {
-    Init(this,param_1,param_2);
+    Init(this,ps,handler);
   }
   return this;
 }
@@ -206,15 +206,15 @@ void __cdecl WorldUpReferenceFrame::InitStandardAxes(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl WorldUpReferenceFrame::HasValidWorldUpEnt(playerState_s *param_1)
+int __cdecl WorldUpReferenceFrame::HasValidWorldUpEnt(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_1->worldUpRefEnt != 0) && (param_1->worldUpRefEnt != 0x7ff)) {
+  if ((ps->worldUpRefEnt != 0) && (ps->worldUpRefEnt != 0x7ff)) {
     return 1;
   }
   return 0;
@@ -228,21 +228,21 @@ int __cdecl WorldUpReferenceFrame::HasValidWorldUpEnt(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl WorldUpReferenceFrame::IsTrackingMover(playerState_s *param_1)
+bool __cdecl WorldUpReferenceFrame::IsTrackingMover(playerState_s *ps)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x99,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,ACTIVE,0xf);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0xf);
   if (bVar1) {
-    iVar2 = BGMovingPlatformPS::IsOnMovingPlatform(&param_1->movingPlatforms);
+    iVar2 = BGMovingPlatformPS::IsOnMovingPlatform(&ps->movingPlatforms);
     if (iVar2 != 0) {
       return true;
     }
@@ -258,17 +258,17 @@ bool __cdecl WorldUpReferenceFrame::IsTrackingMover(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl WorldUpReferenceFrame::HasValidWorldUpAngles(playerState_s *param_1)
+int __cdecl WorldUpReferenceFrame::HasValidWorldUpAngles(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = VecNCompareCustomEpsilon((param_1->worldUpAngles).v,vec3_origin.v,0.001,3);
+  bVar1 = VecNCompareCustomEpsilon((ps->worldUpAngles).v,vec3_origin.v,0.001,3);
   return (int)!bVar1;
 }
 
@@ -280,17 +280,17 @@ int __cdecl WorldUpReferenceFrame::HasValidWorldUpAngles(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl WorldUpReferenceFrame::HasValidWorldUpInPs(playerState_s *param_1)
+int __cdecl WorldUpReferenceFrame::HasValidWorldUpInPs(playerState_s *ps)
 
 {
   bool bVar1;
   int iVar2;
   
-  bVar1 = IsTrackingMover(param_1);
+  bVar1 = IsTrackingMover(ps);
   if (!bVar1) {
-    iVar2 = HasValidWorldUpEnt(param_1);
+    iVar2 = HasValidWorldUpEnt(ps);
     if (iVar2 == 0) {
-      iVar2 = HasValidWorldUpAngles(param_1);
+      iVar2 = HasValidWorldUpAngles(ps);
       if (iVar2 == 0) {
         return 0;
       }
@@ -305,7 +305,7 @@ int __cdecl WorldUpReferenceFrame::HasValidWorldUpInPs(playerState_s *param_1)
 // global m_standardInit 148bd2dc4 HighGlobal bool (1)
 
 int __cdecl
-WorldUpReferenceFrame::GetStandardAxisFromAxis(tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2)
+WorldUpReferenceFrame::GetStandardAxisFromAxis(tmat33_t<vec3_t> *axis,tmat33_t<vec3_t> *resultAxis)
 
 {
   dvar_t *pdVar1;
@@ -328,13 +328,13 @@ WorldUpReferenceFrame::GetStandardAxisFromAxis(tmat33_t<vec3_t> *param_1,tmat33_
     uVar3 = 0;
     pfVar2 = m_standardAxis[0]._s_1.row0.v + 2;
     do {
-      if (((fVar4 < *(float *)param_1 * pfVar2[-2] + (param_1->_s_1).row0.v[1] * pfVar2[-1] +
-                    (param_1->_s_1).row0.v[2] * *pfVar2) &&
-          (fVar4 < (param_1->_s_1).row1.v[1] * pfVar2[2] + pfVar2[1] * param_1->m[1].v[0] +
-                   (param_1->_s_1).row1.v[2] * pfVar2[3])) &&
-         (fVar4 < (param_1->_s_1).row2.v[1] * pfVar2[5] + pfVar2[4] * param_1->m[2].v[0] +
-                  (param_1->_s_1).row2.v[2] * pfVar2[6])) {
-        MatrixCopy33(m_standardAxis + (int)uVar3,param_2);
+      if (((fVar4 < *(float *)axis * pfVar2[-2] + (axis->_s_1).row0.v[1] * pfVar2[-1] +
+                    (axis->_s_1).row0.v[2] * *pfVar2) &&
+          (fVar4 < (axis->_s_1).row1.v[1] * pfVar2[2] + pfVar2[1] * axis->m[1].v[0] +
+                   (axis->_s_1).row1.v[2] * pfVar2[3])) &&
+         (fVar4 < (axis->_s_1).row2.v[1] * pfVar2[5] + pfVar2[4] * axis->m[2].v[0] +
+                  (axis->_s_1).row2.v[2] * pfVar2[6])) {
+        MatrixCopy33(m_standardAxis + (int)uVar3,resultAxis);
         return 1;
       }
       uVar3 = uVar3 + 1;
@@ -350,7 +350,7 @@ WorldUpReferenceFrame::GetStandardAxisFromAxis(tmat33_t<vec3_t> *param_1,tmat33_
 
 bool __thiscall
 GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-TestFlagStrict(void *this,POtherFlagsMP param_1)
+TestFlagStrict(void *this,POtherFlagsMP index)
 
 {
   bool bVar1;
@@ -361,7 +361,7 @@ TestFlagStrict(void *this,POtherFlagsMP param_1)
                        ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                        "%s\n\tThis function must be used in a MP-only context");
   }
-  bVar1 = TestFlagInternal(this,ACTIVE,param_1);
+  bVar1 = TestFlagInternal(this,ACTIVE,index);
   return bVar1;
 }
 
@@ -371,7 +371,7 @@ TestFlagStrict(void *this,POtherFlagsMP param_1)
 // global m_standardInit 148bd2dc4 HighGlobal bool (1)
 
 void __thiscall
-WorldUpReferenceFrame::SetFinalInternalAngles(WorldUpReferenceFrame *this,vec3_t *param_1)
+WorldUpReferenceFrame::SetFinalInternalAngles(WorldUpReferenceFrame *this,vec3_t *angles)
 
 {
   dvar_t *pdVar1;
@@ -380,14 +380,14 @@ WorldUpReferenceFrame::SetFinalInternalAngles(WorldUpReferenceFrame *this,vec3_t
   uint uVar4;
   float fVar5;
   
-  bVar2 = VecNCompareCustomEpsilon(param_1->v,vec3_origin.v,0.001,3);
+  bVar2 = VecNCompareCustomEpsilon(angles->v,vec3_origin.v,0.001,3);
   if (bVar2) {
     this->m_axisAdjusted = false;
     MatrixIdentity33(&this->m_axis);
     return;
   }
   this->m_axisAdjusted = true;
-  AnglesToAxis(param_1,&this->m_axis);
+  AnglesToAxis(angles,&this->m_axis);
   pdVar1 = DVARFLT_pmove_snap_world_up;
   if (DVARFLT_pmove_snap_world_up != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARFLT_pmove_snap_world_up);
@@ -425,16 +425,16 @@ WorldUpReferenceFrame::SetFinalInternalAngles(WorldUpReferenceFrame *this,vec3_t
 
 // 140392890  GetAngles  (bgame/bg_world_up.cpp:218)
 
-void __thiscall WorldUpReferenceFrame::GetAngles(WorldUpReferenceFrame *this,vec3_t *param_1)
+void __thiscall WorldUpReferenceFrame::GetAngles(WorldUpReferenceFrame *this,vec3_t *outAngles)
 
 {
   if (this->m_axisAdjusted == false) {
-    param_1->v[0] = 0.0;
-    param_1->v[1] = 0.0;
-    param_1->v[2] = 0.0;
+    outAngles->v[0] = 0.0;
+    outAngles->v[1] = 0.0;
+    outAngles->v[2] = 0.0;
     return;
   }
-  AxisToAngles(&this->m_axis,param_1);
+  AxisToAngles(&this->m_axis,outAngles);
   return;
 }
 
@@ -452,7 +452,7 @@ void __thiscall WorldUpReferenceFrame::GetAngles(WorldUpReferenceFrame *this,vec
 
 void __thiscall
 WorldUpReferenceFrame::SetAngles
-          (WorldUpReferenceFrame *this,playerState_s *param_1,BgHandler *param_2,vec3_t *param_3)
+          (WorldUpReferenceFrame *this,playerState_s *ps,BgHandler *handler,vec3_t *angles)
 
 {
   dvar_t *pdVar1;
@@ -473,27 +473,27 @@ WorldUpReferenceFrame::SetAngles
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar3 = HasValidWorldUpAngles(param_1);
+  iVar3 = HasValidWorldUpAngles(ps);
   fVar6 = 0.001;
   fVar7 = 0.0;
-  if ((((iVar3 != 0) || (bVar2 = IsTrackingMover(param_1), bVar2)) ||
-      (iVar3 = HasValidWorldUpEnt(param_1), iVar3 != 0)) ||
+  if ((((iVar3 != 0) || (bVar2 = IsTrackingMover(ps), bVar2)) ||
+      (iVar3 = HasValidWorldUpEnt(ps), iVar3 != 0)) ||
      (local_118 = fVar7, local_114 = fVar7, local_110 = fVar7,
-     bVar2 = VecNCompareCustomEpsilon(param_3->v,&local_118,fVar6,3), !bVar2)) {
-    CalculateEntMoverAxis(this,param_1,param_2,&local_108);
+     bVar2 = VecNCompareCustomEpsilon(angles->v,&local_118,fVar6,3), !bVar2)) {
+    CalculateEntMoverAxis(this,ps,handler,&local_108);
     MatrixTranspose(&local_108,&local_e0);
-    AnglesToAxis(param_3,&local_b8);
+    AnglesToAxis(angles,&local_b8);
     MatrixMultiply(&local_b8,&local_e0,&local_90);
-    AxisToAngles(&local_90,&param_1->worldUpAngles);
-    bVar2 = VecNCompareCustomEpsilon(param_3->v,vec3_origin.v,fVar6,3);
+    AxisToAngles(&local_90,&ps->worldUpAngles);
+    bVar2 = VecNCompareCustomEpsilon(angles->v,vec3_origin.v,fVar6,3);
     if (!bVar2) {
       this->m_axisAdjusted = true;
-      AnglesToAxis(param_3,&this->m_axis);
+      AnglesToAxis(angles,&this->m_axis);
       pdVar1 = DVARFLT_pmove_snap_world_up;
       if (DVARFLT_pmove_snap_world_up == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -547,8 +547,8 @@ WorldUpReferenceFrame::SetAngles
 
 void __thiscall
 WorldUpReferenceFrame::SetAnglesAndViewAngles
-          (WorldUpReferenceFrame *this,playerState_s *param_1,BgHandler *param_2,vec3_t *param_3,
-          vec3_t *param_4)
+          (WorldUpReferenceFrame *this,playerState_s *ps,BgHandler *handler,vec3_t *newWorldAngles,
+          vec3_t *newViewAngles)
 
 {
   float fVar1;
@@ -565,57 +565,57 @@ WorldUpReferenceFrame::SetAnglesAndViewAngles
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x107,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  SetAngles(this,param_1,param_2,param_3);
-  local_128.v[0] = param_4->v[0];
-  local_128.v[1] = param_4->v[1];
-  local_128.v[2] = param_4->v[2];
+  SetAngles(this,ps,handler,newWorldAngles);
+  local_128.v[0] = newViewAngles->v[0];
+  local_128.v[1] = newViewAngles->v[1];
+  local_128.v[2] = newViewAngles->v[2];
   if (this->m_axisAdjusted != false) {
     AnglesToAxis(&local_128,&local_f0);
     MatrixTranspose(&this->m_axis,&local_118);
     MatrixMultiply(&local_f0,&local_118,&local_c8);
     AxisToAngles(&local_c8,&local_128);
   }
-  fVar1 = ((param_1->viewangles).v[0] - (param_1->delta_angles).v[0]) * 0.0027777778;
+  fVar1 = ((ps->viewangles).v[0] - (ps->delta_angles).v[0]) * 0.0027777778;
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
   auVar4 = vroundss_avx(auVar6,ZEXT416((uint)(fVar1 + 0.5)),1);
-  fVar2 = ((param_1->viewangles).v[1] - (param_1->delta_angles).v[1]) * 0.0027777778;
+  fVar2 = ((ps->viewangles).v[1] - (ps->delta_angles).v[1]) * 0.0027777778;
   auVar5 = vroundss_avx(auVar6,ZEXT416((uint)(fVar2 + 0.5)),1);
-  fVar3 = ((param_1->viewangles).v[2] - (param_1->delta_angles).v[2]) * 0.0027777778;
-  (param_1->delta_angles).v[1] = local_128.v[1] - (fVar2 - auVar5._0_4_) * 360.0;
+  fVar3 = ((ps->viewangles).v[2] - (ps->delta_angles).v[2]) * 0.0027777778;
+  (ps->delta_angles).v[1] = local_128.v[1] - (fVar2 - auVar5._0_4_) * 360.0;
   auVar5 = vroundss_avx(auVar6,ZEXT416((uint)(fVar3 + 0.5)),1);
-  (param_1->delta_angles).v[2] = (fVar3 - auVar5._0_4_) * -360.0;
+  (ps->delta_angles).v[2] = (fVar3 - auVar5._0_4_) * -360.0;
   auVar4 = vroundss_avx(auVar6,ZEXT416((uint)((local_128.v[0] - (fVar1 - auVar4._0_4_) * 360.0) *
                                               182.04445 + 0.5)),1);
   auVar4 = vcvtdq2ps_avx(ZEXT416((int)auVar4._0_4_ & 0xffff));
   fVar1 = auVar4._0_4_ * 1.5258789e-05;
   auVar4 = vroundss_avx(auVar6,ZEXT416((uint)(fVar1 + 0.5)),1);
-  (param_1->delta_angles).v[0] = (fVar1 - auVar4._0_4_) * 360.0;
-  auVar4 = vroundss_avx(auVar6,ZEXT416((uint)((param_1->delta_angles).v[1] * 182.04445 + 0.5)),1);
+  (ps->delta_angles).v[0] = (fVar1 - auVar4._0_4_) * 360.0;
+  auVar4 = vroundss_avx(auVar6,ZEXT416((uint)((ps->delta_angles).v[1] * 182.04445 + 0.5)),1);
   auVar4 = vcvtdq2ps_avx(ZEXT416((int)auVar4._0_4_ & 0xffff));
   fVar1 = auVar4._0_4_ * 1.5258789e-05;
   auVar4 = vroundss_avx(auVar6,ZEXT416((uint)(fVar1 + 0.5)),1);
-  (param_1->delta_angles).v[1] = (fVar1 - auVar4._0_4_) * 360.0;
-  auVar4 = vroundss_avx(auVar6,ZEXT416((uint)((param_1->delta_angles).v[2] * 182.04445 + 0.5)),1);
+  (ps->delta_angles).v[1] = (fVar1 - auVar4._0_4_) * 360.0;
+  auVar4 = vroundss_avx(auVar6,ZEXT416((uint)((ps->delta_angles).v[2] * 182.04445 + 0.5)),1);
   auVar4 = vcvtdq2ps_avx(ZEXT416((int)auVar4._0_4_ & 0xffff));
   fVar1 = auVar4._0_4_ * 1.5258789e-05;
   auVar4 = vroundss_avx(auVar6,ZEXT416((uint)(fVar1 + 0.5)),1);
-  (param_1->delta_angles).v[2] = (fVar1 - auVar4._0_4_) * 360.0;
+  (ps->delta_angles).v[2] = (fVar1 - auVar4._0_4_) * 360.0;
   auVar4 = vroundss_avx(auVar6,ZEXT416((uint)(local_128.v[0] * 0.0027777778 + 0.5)),1);
-  (param_1->viewangles).v[1] = local_128.v[1];
-  (param_1->viewangles).v[2] = 0.0;
-  fVar1 = (param_1->viewangles).v[1] * 0.0027777778;
-  (param_1->viewangles).v[0] = (local_128.v[0] * 0.0027777778 - auVar4._0_4_) * 360.0;
+  (ps->viewangles).v[1] = local_128.v[1];
+  (ps->viewangles).v[2] = 0.0;
+  fVar1 = (ps->viewangles).v[1] * 0.0027777778;
+  (ps->viewangles).v[0] = (local_128.v[0] * 0.0027777778 - auVar4._0_4_) * 360.0;
   auVar4 = vroundss_avx(auVar6,ZEXT416((uint)(fVar1 + 0.5)),1);
-  fVar2 = (param_1->viewangles).v[2] * 0.0027777778;
+  fVar2 = (ps->viewangles).v[2] * 0.0027777778;
   auVar5 = vroundss_avx(auVar6,ZEXT416((uint)(fVar2 + 0.5)),1);
-  (param_1->viewangles).v[1] = (fVar1 - auVar4._0_4_) * 360.0;
-  (param_1->viewangles).v[2] = (fVar2 - auVar5._0_4_) * 360.0;
+  (ps->viewangles).v[1] = (fVar1 - auVar4._0_4_) * 360.0;
+  (ps->viewangles).v[2] = (fVar2 - auVar5._0_4_) * 360.0;
   return;
 }
 
@@ -631,7 +631,7 @@ WorldUpReferenceFrame::SetAnglesAndViewAngles
 
 void __thiscall
 WorldUpReferenceFrame::SetAnglesAndNormalizeViewAngles
-          (WorldUpReferenceFrame *this,playerState_s *param_1,BgHandler *param_2,vec3_t *param_3)
+          (WorldUpReferenceFrame *this,playerState_s *ps,BgHandler *handler,vec3_t *newWorldAngles)
 
 {
   undefined1 auStackY_c8 [32];
@@ -641,15 +641,15 @@ WorldUpReferenceFrame::SetAnglesAndNormalizeViewAngles
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x11f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  local_98.v[0] = (param_1->viewangles).v[0];
-  local_98.v[1] = (param_1->viewangles).v[1];
-  local_98.v[2] = (param_1->viewangles).v[2];
-  BG_CalcLinkedViewValues(param_1,&local_98);
+  local_98.v[0] = (ps->viewangles).v[0];
+  local_98.v[1] = (ps->viewangles).v[1];
+  local_98.v[2] = (ps->viewangles).v[2];
+  BG_CalcLinkedViewValues(ps,&local_98);
   if (this->m_axisAdjusted != false) {
     AnglesToAxis(&local_98,&local_88);
     if (this->m_axisAdjusted != false) {
@@ -658,7 +658,7 @@ WorldUpReferenceFrame::SetAnglesAndNormalizeViewAngles
     }
     AxisToAngles(&local_88,&local_98);
   }
-  SetAnglesAndViewAngles(this,param_1,param_2,param_3,&local_98);
+  SetAnglesAndViewAngles(this,ps,handler,newWorldAngles,&local_98);
   return;
 }
 
@@ -674,7 +674,7 @@ WorldUpReferenceFrame::SetAnglesAndNormalizeViewAngles
 
 void __thiscall
 WorldUpReferenceFrame::SetEntityAndNormalizeViewAngles
-          (WorldUpReferenceFrame *this,playerState_s *param_1,BgHandler *param_2,short param_3)
+          (WorldUpReferenceFrame *this,playerState_s *ps,BgHandler *handler,short entity)
 
 {
   undefined1 auStackY_d8 [32];
@@ -685,28 +685,28 @@ WorldUpReferenceFrame::SetEntityAndNormalizeViewAngles
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x135,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  local_a8.v[0] = (param_1->viewangles).v[0];
-  local_a8.v[1] = (param_1->viewangles).v[1];
-  local_a8.v[2] = (param_1->viewangles).v[2];
-  BG_CalcLinkedViewValues(param_1,&local_a8);
+  local_a8.v[0] = (ps->viewangles).v[0];
+  local_a8.v[1] = (ps->viewangles).v[1];
+  local_a8.v[2] = (ps->viewangles).v[2];
+  BG_CalcLinkedViewValues(ps,&local_a8);
   AnglesToAxis(&local_a8,&local_88);
   if (this->m_axisAdjusted != false) {
     MatrixMultiply(&local_88,&this->m_axis,&local_60);
     AxisCopy(&local_60,&local_88);
   }
   AxisToAngles(&local_88,&local_a8);
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  param_1->worldUpRefEnt = param_3;
-  Init(this,param_1,param_2);
+  ps->worldUpRefEnt = entity;
+  Init(this,ps,handler);
   if (this->m_axisAdjusted == false) {
     local_98._0_8_ = 0;
     local_98.v[2] = 0.0;
@@ -714,7 +714,7 @@ WorldUpReferenceFrame::SetEntityAndNormalizeViewAngles
   else {
     AxisToAngles(&this->m_axis,&local_98);
   }
-  SetAnglesAndViewAngles(this,param_1,param_2,&local_98,&local_a8);
+  SetAnglesAndViewAngles(this,ps,handler,&local_98,&local_a8);
   return;
 }
 
@@ -727,15 +727,15 @@ WorldUpReferenceFrame::SetEntityAndNormalizeViewAngles
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __thiscall
-WorldUpReferenceFrame::SetEntity(WorldUpReferenceFrame *this,playerState_s *param_1,short param_2)
+WorldUpReferenceFrame::SetEntity(WorldUpReferenceFrame *this,playerState_s *ps,short entity)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  param_1->worldUpRefEnt = param_2;
+  ps->worldUpRefEnt = entity;
   return;
 }
 
@@ -749,8 +749,8 @@ WorldUpReferenceFrame::SetEntity(WorldUpReferenceFrame *this,playerState_s *para
 
 float __thiscall
 WorldUpReferenceFrame::GetEyePosition
-          (WorldUpReferenceFrame *this,playerState_s *param_1,BgWeaponMap *param_2,
-          BgHandler *param_3,vec3_t *param_4)
+          (WorldUpReferenceFrame *this,playerState_s *ps,BgWeaponMap *weaponMap,BgHandler *handler,
+          vec3_t *outEye)
 
 {
   float fVar1;
@@ -760,30 +760,30 @@ WorldUpReferenceFrame::GetEyePosition
   float fVar5;
   float fVar6;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 != (BgWeaponMap *)0x0) {
-    BG_GetPlayerEyePosition(param_2,param_1,param_4,param_3);
-    fVar6 = (param_1->origin).v[1] - param_4->v[1];
-    fVar1 = (param_1->origin).v[0];
-    fVar4 = (param_1->origin).v[2] - param_4->v[2];
-    fVar5 = param_4->v[0];
-    param_4->v[0] = fVar1;
-    fVar2 = (param_1->origin).v[1];
-    param_4->v[1] = fVar2;
-    fVar3 = (param_1->origin).v[2];
-    param_4->v[2] = fVar3;
+  if (weaponMap != (BgWeaponMap *)0x0) {
+    BG_GetPlayerEyePosition(weaponMap,ps,outEye,handler);
+    fVar6 = (ps->origin).v[1] - outEye->v[1];
+    fVar1 = (ps->origin).v[0];
+    fVar4 = (ps->origin).v[2] - outEye->v[2];
+    fVar5 = outEye->v[0];
+    outEye->v[0] = fVar1;
+    fVar2 = (ps->origin).v[1];
+    outEye->v[1] = fVar2;
+    fVar3 = (ps->origin).v[2];
+    outEye->v[2] = fVar3;
     fVar5 = SQRT((fVar1 - fVar5) * (fVar1 - fVar5) + fVar6 * fVar6 + fVar4 * fVar4);
     fVar6 = fVar5;
     if (this->m_axisAdjusted != false) {
-      param_4->v[0] = fVar5 * *(float *)((longlong)&this->m_axis + 0x18) + fVar1;
-      param_4->v[1] = fVar5 * *(float *)((longlong)&this->m_axis + 0x1c) + fVar2;
+      outEye->v[0] = fVar5 * *(float *)((longlong)&this->m_axis + 0x18) + fVar1;
+      outEye->v[1] = fVar5 * *(float *)((longlong)&this->m_axis + 0x1c) + fVar2;
       fVar5 = fVar5 * *(float *)((longlong)&this->m_axis + 0x20);
     }
-    param_4->v[2] = fVar3 + fVar5;
+    outEye->v[2] = fVar3 + fVar5;
     return fVar6;
   }
                     /* WARNING: Subroutine does not return */
@@ -803,8 +803,8 @@ WorldUpReferenceFrame::GetEyePosition
 
 void __thiscall
 WorldUpReferenceFrame::Unlink
-          (WorldUpReferenceFrame *this,playerState_s *param_1,BgWeaponMap *param_2,
-          BgHandler *param_3,int param_4,vec3_t *param_5)
+          (WorldUpReferenceFrame *this,playerState_s *ps,BgWeaponMap *weaponMap,BgHandler *handler,
+          int useParentAngles,vec3_t *parentAngles)
 
 {
   float fVar1;
@@ -819,26 +819,26 @@ WorldUpReferenceFrame::Unlink
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x163,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 != (BgWeaponMap *)0x0) {
-    BG_GetPlayerEyePosition(param_2,param_1,&local_e8,param_3);
-    fVar1 = (param_1->origin).v[1];
-    fVar2 = (param_1->origin).v[0];
-    fVar3 = (param_1->origin).v[2] - local_e8.v[2];
+  if (weaponMap != (BgWeaponMap *)0x0) {
+    BG_GetPlayerEyePosition(weaponMap,ps,&local_e8,handler);
+    fVar1 = (ps->origin).v[1];
+    fVar2 = (ps->origin).v[0];
+    fVar3 = (ps->origin).v[2] - local_e8.v[2];
     fVar4 = SQRT((fVar1 - local_e8.v[1]) * (fVar1 - local_e8.v[1]) +
                  (fVar2 - local_e8.v[0]) * (fVar2 - local_e8.v[0]) + fVar3 * fVar3);
     local_e8.v[0] = fVar2;
@@ -849,11 +849,11 @@ WorldUpReferenceFrame::Unlink
       local_e8.v[1] = fVar4 * *(float *)((longlong)&this->m_axis + 0x1c) + fVar1;
       fVar3 = fVar4 * *(float *)((longlong)&this->m_axis + 0x20);
     }
-    local_e8.v[2] = (param_1->origin).v[2] + fVar3;
-    if ((param_4 == 0) || (param_5 == (vec3_t *)0x0)) {
-      local_d8.v[0] = (param_1->linkAngles).v[0];
-      local_d8.v[1] = (param_1->linkAngles).v[1];
-      local_d8.v[2] = (param_1->linkAngles).v[2];
+    local_e8.v[2] = (ps->origin).v[2] + fVar3;
+    if ((useParentAngles == 0) || (parentAngles == (vec3_t *)0x0)) {
+      local_d8.v[0] = (ps->linkAngles).v[0];
+      local_d8.v[1] = (ps->linkAngles).v[1];
+      local_d8.v[2] = (ps->linkAngles).v[2];
       if (this->m_axisAdjusted != false) {
         AnglesToAxis(&local_d8,&local_c8);
         if (this->m_axisAdjusted != false) {
@@ -862,23 +862,20 @@ WorldUpReferenceFrame::Unlink
         }
         AxisToAngles(&local_c8,&local_d8);
       }
-      param_5 = &local_d8;
+      parentAngles = &local_d8;
     }
-    SetAnglesAndNormalizeViewAngles(this,param_1,param_3,param_5);
+    SetAnglesAndNormalizeViewAngles(this,ps,handler,parentAngles);
     fVar4 = -fVar4;
-    (param_1->origin).v[0] = local_e8.v[0];
-    (param_1->origin).v[2] = local_e8.v[2];
-    (param_1->origin).v[1] = local_e8.v[1];
+    (ps->origin).v[0] = local_e8.v[0];
+    (ps->origin).v[2] = local_e8.v[2];
+    (ps->origin).v[1] = local_e8.v[1];
     if (this->m_axisAdjusted == false) {
-      (param_1->origin).v[2] = fVar4 + local_e8.v[2];
+      (ps->origin).v[2] = fVar4 + local_e8.v[2];
     }
     else {
-      (param_1->origin).v[0] =
-           fVar4 * *(float *)((longlong)&this->m_axis + 0x18) + (param_1->origin).v[0];
-      (param_1->origin).v[1] =
-           fVar4 * *(float *)((longlong)&this->m_axis + 0x1c) + (param_1->origin).v[1];
-      (param_1->origin).v[2] =
-           fVar4 * *(float *)((longlong)&this->m_axis + 0x20) + (param_1->origin).v[2];
+      (ps->origin).v[0] = fVar4 * *(float *)((longlong)&this->m_axis + 0x18) + (ps->origin).v[0];
+      (ps->origin).v[1] = fVar4 * *(float *)((longlong)&this->m_axis + 0x1c) + (ps->origin).v[1];
+      (ps->origin).v[2] = fVar4 * *(float *)((longlong)&this->m_axis + 0x20) + (ps->origin).v[2];
     }
     return;
   }
@@ -899,8 +896,8 @@ WorldUpReferenceFrame::Unlink
 
 void __thiscall
 WorldUpReferenceFrame::CalculateEntMoverAxis
-          (WorldUpReferenceFrame *this,playerState_s *param_1,BgHandler *param_2,
-          tmat33_t<vec3_t> *param_3)
+          (WorldUpReferenceFrame *this,playerState_s *ps,BgHandler *handler,
+          tmat33_t<vec3_t> *outAxis)
 
 {
   bool bVar1;
@@ -912,23 +909,23 @@ WorldUpReferenceFrame::CalculateEntMoverAxis
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  MatrixIdentity33(param_3);
-  bVar1 = IsTrackingMover(param_1);
+  MatrixIdentity33(outAxis);
+  bVar1 = IsTrackingMover(ps);
   if (bVar1) {
-    (**(code **)((longlong)*param_2 + 0x10))
-              (param_2,(param_1->movingPlatforms).m_movingPlatformEntity,&local_88);
+    (**(code **)((longlong)*handler + 0x10))
+              (handler,(ps->movingPlatforms).m_movingPlatformEntity,&local_88);
     if (((local_88.v[0] != 0.0) || (local_88.v[1] != 0.0)) || (local_88.v[2] != 0.0)) {
-      AnglesToAxis(&local_88,param_3);
+      AnglesToAxis(&local_88,outAxis);
     }
   }
   else {
-    iVar2 = HasValidWorldUpEnt(param_1);
+    iVar2 = HasValidWorldUpEnt(ps);
     if (iVar2 != 0) {
-      (**(code **)((longlong)*param_2 + 0x10))(param_2,(int)param_1->worldUpRefEnt,&local_88);
+      (**(code **)((longlong)*handler + 0x10))(handler,(int)ps->worldUpRefEnt,&local_88);
       if (((local_88.v[0] != 0.0) || (local_88.v[1] != 0.0)) || (local_88.v[2] != 0.0)) {
         AnglesToAxis(&local_88,&local_50);
-        AxisCopy(param_3,&local_78);
-        MatrixMultiply(&local_50,&local_78,param_3);
+        AxisCopy(outAxis,&local_78);
+        MatrixMultiply(&local_50,&local_78,outAxis);
       }
     }
   }
@@ -947,8 +944,8 @@ WorldUpReferenceFrame::CalculateEntMoverAxis
 
 void __thiscall
 WorldUpReferenceFrame::CalculateInitialAxis
-          (WorldUpReferenceFrame *this,playerState_s *param_1,BgHandler *param_2,
-          tmat33_t<vec3_t> *param_3)
+          (WorldUpReferenceFrame *this,playerState_s *ps,BgHandler *handler,
+          tmat33_t<vec3_t> *outAxis)
 
 {
   int iVar1;
@@ -958,17 +955,17 @@ WorldUpReferenceFrame::CalculateInitialAxis
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  CalculateEntMoverAxis(this,param_1,param_2,param_3);
-  iVar1 = HasValidWorldUpAngles(param_1);
+  CalculateEntMoverAxis(this,ps,handler,outAxis);
+  iVar1 = HasValidWorldUpAngles(ps);
   if (iVar1 != 0) {
-    AnglesToAxis(&param_1->worldUpAngles,&local_50);
-    AxisCopy(param_3,&local_78);
-    MatrixMultiply(&local_50,&local_78,param_3);
+    AnglesToAxis(&ps->worldUpAngles,&local_50);
+    AxisCopy(outAxis,&local_78);
+    MatrixMultiply(&local_50,&local_78,outAxis);
   }
   return;
 }
@@ -984,7 +981,7 @@ WorldUpReferenceFrame::CalculateInitialAxis
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __thiscall
-WorldUpReferenceFrame::Init(WorldUpReferenceFrame *this,playerState_s *param_1,BgHandler *param_2)
+WorldUpReferenceFrame::Init(WorldUpReferenceFrame *this,playerState_s *ps,BgHandler *handler)
 
 {
   char cVar1;
@@ -996,25 +993,25 @@ WorldUpReferenceFrame::Init(WorldUpReferenceFrame *this,playerState_s *param_1,B
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  cVar1 = (**(code **)((longlong)*param_2 + 0x1c0))(param_2);
+  cVar1 = (**(code **)((longlong)*handler + 0x1c0))(handler);
   if (cVar1 == '\0') {
-    cVar1 = (**(code **)((longlong)*param_2 + 0x1b8))(param_2);
+    cVar1 = (**(code **)((longlong)*handler + 0x1b8))(handler);
     if (cVar1 == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x1bf,
                          ASSERT_TYPE_ASSERT,"(handler->IsServer() || handler->IsClient())","%s");
     }
   }
-  iVar3 = HasValidWorldUpAngles(param_1);
+  iVar3 = HasValidWorldUpAngles(ps);
   if (iVar3 == 0) {
-    bVar2 = IsTrackingMover(param_1);
+    bVar2 = IsTrackingMover(ps);
     if (!bVar2) {
-      iVar3 = HasValidWorldUpEnt(param_1);
+      iVar3 = HasValidWorldUpEnt(ps);
       bVar2 = false;
       if (iVar3 == 0) goto LAB_140393762;
     }
@@ -1023,15 +1020,15 @@ WorldUpReferenceFrame::Init(WorldUpReferenceFrame *this,playerState_s *param_1,B
 LAB_140393762:
   if (bVar2) {
     this->m_axisAdjusted = true;
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x1a7,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    CalculateEntMoverAxis(this,param_1,param_2,&this->m_axis);
-    iVar3 = HasValidWorldUpAngles(param_1);
+    CalculateEntMoverAxis(this,ps,handler,&this->m_axis);
+    iVar3 = HasValidWorldUpAngles(ps);
     if (iVar3 != 0) {
-      AnglesToAxis(&param_1->worldUpAngles,&local_60);
+      AnglesToAxis(&ps->worldUpAngles,&local_60);
       AxisCopy(&this->m_axis,&local_88);
       MatrixMultiply(&local_60,&local_88,&this->m_axis);
     }
@@ -1057,21 +1054,21 @@ void __thiscall WorldUpReferenceFrame::ClearWorldUp(WorldUpReferenceFrame *this)
 
 // 140393890  InitFromNormal  (bgame/bg_world_up.cpp:472)
 
-void __thiscall WorldUpReferenceFrame::InitFromNormal(WorldUpReferenceFrame *this,vec3_t *param_1)
+void __thiscall WorldUpReferenceFrame::InitFromNormal(WorldUpReferenceFrame *this,vec3_t *normal)
 
 {
-  if (0.002 <= ABS((param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-                   param_1->v[2] * param_1->v[2]) - 1.0)) {
+  if (0.002 <= ABS((normal->v[0] * normal->v[0] + normal->v[1] * normal->v[1] +
+                   normal->v[2] * normal->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x1d9,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( normal ))","%s");
   }
-  if (ABS(param_1->v[2] - 1.0) < 0.001) {
+  if (ABS(normal->v[2] - 1.0) < 0.001) {
     this->m_axisAdjusted = false;
     MatrixIdentity33(&this->m_axis);
     return;
   }
-  GenerateAxisFromUpVector(param_1,&identityMatrix33,&this->m_axis);
+  GenerateAxisFromUpVector(normal,&identityMatrix33,&this->m_axis);
   this->m_axisAdjusted = true;
   return;
 }
@@ -1079,23 +1076,19 @@ void __thiscall WorldUpReferenceFrame::InitFromNormal(WorldUpReferenceFrame *thi
 
 // 140393FC0  MatrixTransformVector  (<external>/workspace/iw8/shared/codware/core/core_math.h:477)
 
-void __cdecl MatrixTransformVector(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_3)
+void __cdecl MatrixTransformVector(vec3_t *in1,tmat33_t<vec3_t> *in2,vec3_t *out)
 
 {
-  if (param_1 == param_3) {
+  if (in1 == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  param_3->v[0] =
-       param_2->m[1].v[0] * param_1->v[1] + param_1->v[0] * *(float *)param_2 +
-       param_2->m[2].v[0] * param_1->v[2];
-  param_3->v[1] =
-       (param_2->_s_1).row0.v[1] * param_1->v[0] + (param_2->_s_1).row1.v[1] * param_1->v[1] +
-       (param_2->_s_1).row2.v[1] * param_1->v[2];
-  param_3->v[2] =
-       (param_2->_s_1).row0.v[2] * param_1->v[0] + (param_2->_s_1).row1.v[2] * param_1->v[1] +
-       (param_2->_s_1).row2.v[2] * param_1->v[2];
+  out->v[0] = in2->m[1].v[0] * in1->v[1] + in1->v[0] * *(float *)in2 + in2->m[2].v[0] * in1->v[2];
+  out->v[1] = (in2->_s_1).row0.v[1] * in1->v[0] + (in2->_s_1).row1.v[1] * in1->v[1] +
+              (in2->_s_1).row2.v[1] * in1->v[2];
+  out->v[2] = (in2->_s_1).row0.v[2] * in1->v[0] + (in2->_s_1).row1.v[2] * in1->v[1] +
+              (in2->_s_1).row2.v[2] * in1->v[2];
   return;
 }
 
@@ -1103,68 +1096,65 @@ void __cdecl MatrixTransformVector(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec
 // 140392AC0  GetForwardContribution  (bgame/bg_world_up.cpp:488)
 
 float __thiscall
-WorldUpReferenceFrame::GetForwardContribution(WorldUpReferenceFrame *this,vec3_t *param_1)
+WorldUpReferenceFrame::GetForwardContribution(WorldUpReferenceFrame *this,vec3_t *vec)
 
 {
   if (this->m_axisAdjusted == false) {
-    return param_1->v[0];
+    return vec->v[0];
   }
-  return *(float *)((longlong)&this->m_axis + 4) * param_1->v[1] +
-         *(float *)&this->m_axis * param_1->v[0] +
-         *(float *)((longlong)&this->m_axis + 8) * param_1->v[2];
+  return *(float *)((longlong)&this->m_axis + 4) * vec->v[1] + *(float *)&this->m_axis * vec->v[0] +
+         *(float *)((longlong)&this->m_axis + 8) * vec->v[2];
 }
 
 
 // 140392E40  GetRightContribution  (bgame/bg_world_up.cpp:499)
 
 float __thiscall
-WorldUpReferenceFrame::GetRightContribution(WorldUpReferenceFrame *this,vec3_t *param_1)
+WorldUpReferenceFrame::GetRightContribution(WorldUpReferenceFrame *this,vec3_t *vec)
 
 {
   if (this->m_axisAdjusted == false) {
-    return param_1->v[1];
+    return vec->v[1];
   }
-  return *(float *)((longlong)&this->m_axis + 0x10) * param_1->v[1] +
-         *(float *)((longlong)&this->m_axis + 0xc) * param_1->v[0] +
-         *(float *)((longlong)&this->m_axis + 0x14) * param_1->v[2];
+  return *(float *)((longlong)&this->m_axis + 0x10) * vec->v[1] +
+         *(float *)((longlong)&this->m_axis + 0xc) * vec->v[0] +
+         *(float *)((longlong)&this->m_axis + 0x14) * vec->v[2];
 }
 
 
 // 140393060  GetUpContribution  (bgame/bg_world_up.cpp:510)
 
-float __thiscall
-WorldUpReferenceFrame::GetUpContribution(WorldUpReferenceFrame *this,vec3_t *param_1)
+float __thiscall WorldUpReferenceFrame::GetUpContribution(WorldUpReferenceFrame *this,vec3_t *vec)
 
 {
   if (this->m_axisAdjusted == false) {
-    return param_1->v[2];
+    return vec->v[2];
   }
-  return *(float *)((longlong)&this->m_axis + 0x1c) * param_1->v[1] +
-         *(float *)((longlong)&this->m_axis + 0x18) * param_1->v[0] +
-         *(float *)((longlong)&this->m_axis + 0x20) * param_1->v[2];
+  return *(float *)((longlong)&this->m_axis + 0x1c) * vec->v[1] +
+         *(float *)((longlong)&this->m_axis + 0x18) * vec->v[0] +
+         *(float *)((longlong)&this->m_axis + 0x20) * vec->v[2];
 }
 
 
 // 1403954C0  SetUpContribution  (bgame/bg_world_up.cpp:521)
 
 void __thiscall
-WorldUpReferenceFrame::SetUpContribution(WorldUpReferenceFrame *this,float param_1,vec3_t *param_2)
+WorldUpReferenceFrame::SetUpContribution(WorldUpReferenceFrame *this,float height,vec3_t *vec)
 
 {
   float fVar1;
   float fVar2;
   
   if (this->m_axisAdjusted == false) {
-    param_2->v[2] = param_1;
+    vec->v[2] = height;
     return;
   }
   fVar1 = *(float *)((longlong)&this->m_axis + 0x18);
-  fVar2 = param_1 - (param_2->v[1] * *(float *)((longlong)&this->m_axis + 0x1c) +
-                     fVar1 * param_2->v[0] +
-                    param_2->v[2] * *(float *)((longlong)&this->m_axis + 0x20));
-  param_2->v[0] = fVar2 * fVar1 + param_2->v[0];
-  param_2->v[1] = fVar2 * *(float *)((longlong)&this->m_axis + 0x1c) + param_2->v[1];
-  param_2->v[2] = fVar2 * *(float *)((longlong)&this->m_axis + 0x20) + param_2->v[2];
+  fVar2 = height - (vec->v[1] * *(float *)((longlong)&this->m_axis + 0x1c) + fVar1 * vec->v[0] +
+                   vec->v[2] * *(float *)((longlong)&this->m_axis + 0x20));
+  vec->v[0] = fVar2 * fVar1 + vec->v[0];
+  vec->v[1] = fVar2 * *(float *)((longlong)&this->m_axis + 0x1c) + vec->v[1];
+  vec->v[2] = fVar2 * *(float *)((longlong)&this->m_axis + 0x20) + vec->v[2];
   return;
 }
 
@@ -1172,16 +1162,16 @@ WorldUpReferenceFrame::SetUpContribution(WorldUpReferenceFrame *this,float param
 // 140391760  AddUpContribution  (bgame/bg_world_up.cpp:533)
 
 void __thiscall
-WorldUpReferenceFrame::AddUpContribution(WorldUpReferenceFrame *this,float param_1,vec3_t *param_2)
+WorldUpReferenceFrame::AddUpContribution(WorldUpReferenceFrame *this,float height,vec3_t *vec)
 
 {
   if (this->m_axisAdjusted == false) {
-    param_2->v[2] = param_1 + param_2->v[2];
+    vec->v[2] = height + vec->v[2];
     return;
   }
-  param_2->v[0] = param_1 * *(float *)((longlong)&this->m_axis + 0x18) + param_2->v[0];
-  param_2->v[1] = param_1 * *(float *)((longlong)&this->m_axis + 0x1c) + param_2->v[1];
-  param_2->v[2] = param_1 * *(float *)((longlong)&this->m_axis + 0x20) + param_2->v[2];
+  vec->v[0] = height * *(float *)((longlong)&this->m_axis + 0x18) + vec->v[0];
+  vec->v[1] = height * *(float *)((longlong)&this->m_axis + 0x1c) + vec->v[1];
+  vec->v[2] = height * *(float *)((longlong)&this->m_axis + 0x20) + vec->v[2];
   return;
 }
 
@@ -1192,8 +1182,7 @@ WorldUpReferenceFrame::AddUpContribution(WorldUpReferenceFrame *this,float param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-WorldUpReferenceFrame::ApplyReferenceFrameToAxis
-          (WorldUpReferenceFrame *this,tmat33_t<vec3_t> *param_1)
+WorldUpReferenceFrame::ApplyReferenceFrameToAxis(WorldUpReferenceFrame *this,tmat33_t<vec3_t> *axis)
 
 {
   undefined1 auStack_58 [32];
@@ -1202,8 +1191,8 @@ WorldUpReferenceFrame::ApplyReferenceFrameToAxis
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
   if (this->m_axisAdjusted != false) {
-    MatrixMultiply(param_1,&this->m_axis,&local_38);
-    AxisCopy(&local_38,param_1);
+    MatrixMultiply(axis,&this->m_axis,&local_38);
+    AxisCopy(&local_38,axis);
   }
   return;
 }
@@ -1215,7 +1204,7 @@ WorldUpReferenceFrame::ApplyReferenceFrameToAxis
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-WorldUpReferenceFrame::ApplyReferenceFrameToQuat(WorldUpReferenceFrame *this,vec4_t *param_1)
+WorldUpReferenceFrame::ApplyReferenceFrameToQuat(WorldUpReferenceFrame *this,vec4_t *quat)
 
 {
   float fVar1;
@@ -1230,27 +1219,23 @@ WorldUpReferenceFrame::ApplyReferenceFrameToQuat(WorldUpReferenceFrame *this,vec
   local_b8 = __security_cookie ^ (ulonglong)auStackY_108;
   if (this->m_axisAdjusted != false) {
     AxisToQuat(&this->m_axis,&local_d8);
-    if (param_1 == &local_c8) {
+    if (quat == &local_c8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d2,
                          ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
     }
-    fVar1 = param_1->v[3];
-    fVar2 = param_1->v[0];
-    fVar3 = param_1->v[2];
-    fVar4 = param_1->v[1];
-    param_1->v[0] =
-         (fVar2 * local_d8.v[3] + fVar1 * local_d8.v[0] + fVar3 * local_d8.v[1]) -
-         fVar4 * local_d8.v[2];
-    param_1->v[1] =
-         (fVar4 * local_d8.v[3] - fVar3 * local_d8.v[0]) + fVar1 * local_d8.v[1] +
-         fVar2 * local_d8.v[2];
-    param_1->v[3] =
-         ((fVar1 * local_d8.v[3] - fVar2 * local_d8.v[0]) - fVar4 * local_d8.v[1]) -
-         fVar3 * local_d8.v[2];
-    param_1->v[2] =
-         ((fVar4 * local_d8.v[0] + fVar3 * local_d8.v[3]) - fVar2 * local_d8.v[1]) +
-         fVar1 * local_d8.v[2];
+    fVar1 = quat->v[3];
+    fVar2 = quat->v[0];
+    fVar3 = quat->v[2];
+    fVar4 = quat->v[1];
+    quat->v[0] = (fVar2 * local_d8.v[3] + fVar1 * local_d8.v[0] + fVar3 * local_d8.v[1]) -
+                 fVar4 * local_d8.v[2];
+    quat->v[1] = (fVar4 * local_d8.v[3] - fVar3 * local_d8.v[0]) + fVar1 * local_d8.v[1] +
+                 fVar2 * local_d8.v[2];
+    quat->v[3] = ((fVar1 * local_d8.v[3] - fVar2 * local_d8.v[0]) - fVar4 * local_d8.v[1]) -
+                 fVar3 * local_d8.v[2];
+    quat->v[2] = ((fVar4 * local_d8.v[0] + fVar3 * local_d8.v[3]) - fVar2 * local_d8.v[1]) +
+                 fVar1 * local_d8.v[2];
   }
   return;
 }
@@ -1262,7 +1247,7 @@ WorldUpReferenceFrame::ApplyReferenceFrameToQuat(WorldUpReferenceFrame *this,vec
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-WorldUpReferenceFrame::ApplyReferenceFrameToAngles(WorldUpReferenceFrame *this,vec3_t *param_1)
+WorldUpReferenceFrame::ApplyReferenceFrameToAngles(WorldUpReferenceFrame *this,vec3_t *angles)
 
 {
   undefined1 auStack_88 [32];
@@ -1272,12 +1257,12 @@ WorldUpReferenceFrame::ApplyReferenceFrameToAngles(WorldUpReferenceFrame *this,v
   
   local_18 = __security_cookie ^ (ulonglong)auStack_88;
   if (this->m_axisAdjusted != false) {
-    AnglesToAxis(param_1,&local_68);
+    AnglesToAxis(angles,&local_68);
     if (this->m_axisAdjusted != false) {
       MatrixMultiply(&local_68,&this->m_axis,&local_40);
       AxisCopy(&local_40,&local_68);
     }
-    AxisToAngles(&local_68,param_1);
+    AxisToAngles(&local_68,angles);
   }
   return;
 }
@@ -1286,38 +1271,38 @@ WorldUpReferenceFrame::ApplyReferenceFrameToAngles(WorldUpReferenceFrame *this,v
 // 1403927F0  CrossWithUp  (bgame/bg_world_up.cpp:589)
 
 void __thiscall
-WorldUpReferenceFrame::CrossWithUp(WorldUpReferenceFrame *this,vec3_t *param_1,vec3_t *param_2)
+WorldUpReferenceFrame::CrossWithUp(WorldUpReferenceFrame *this,vec3_t *vec,vec3_t *outVec)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *v0;
   
-  if (param_1 == param_2) {
+  if (vec == outVec) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,"(&vec != &outVec)","%s");
   }
-  pvVar1 = &m_defaultUp;
+  v0 = &m_defaultUp;
   if (this->m_axisAdjusted != false) {
-    pvVar1 = (this->m_axis).m + 2;
+    v0 = (this->m_axis).m + 2;
   }
-  Vec3Cross(pvVar1,param_1,param_2);
+  Vec3Cross(v0,vec,outVec);
   return;
 }
 
 
 // 1403930A0  GetUpVector  (bgame/bg_world_up.cpp:603)
 
-void __thiscall WorldUpReferenceFrame::GetUpVector(WorldUpReferenceFrame *this,vec3_t *param_1)
+void __thiscall WorldUpReferenceFrame::GetUpVector(WorldUpReferenceFrame *this,vec3_t *outUp)
 
 {
   if (this->m_axisAdjusted == false) {
-    *(undefined8 *)param_1 = 0;
-    param_1->v[2] = 1.0;
+    *(undefined8 *)outUp = 0;
+    outUp->v[2] = 1.0;
     return;
   }
-  param_1->v[0] = *(float *)((longlong)&this->m_axis + 0x18);
-  param_1->v[1] = *(float *)((longlong)&this->m_axis + 0x1c);
-  param_1->v[2] = *(float *)((longlong)&this->m_axis + 0x20);
+  outUp->v[0] = *(float *)((longlong)&this->m_axis + 0x18);
+  outUp->v[1] = *(float *)((longlong)&this->m_axis + 0x1c);
+  outUp->v[2] = *(float *)((longlong)&this->m_axis + 0x20);
   return;
 }
 
@@ -1325,7 +1310,7 @@ void __thiscall WorldUpReferenceFrame::GetUpVector(WorldUpReferenceFrame *this,v
 // 1403930E0  GetVerticalDelta  (bgame/bg_world_up.cpp:615)
 
 float __thiscall
-WorldUpReferenceFrame::GetVerticalDelta(WorldUpReferenceFrame *this,vec3_t *param_1,vec3_t *param_2)
+WorldUpReferenceFrame::GetVerticalDelta(WorldUpReferenceFrame *this,vec3_t *vecA,vec3_t *vecB)
 
 {
   float fVar1;
@@ -1333,21 +1318,20 @@ WorldUpReferenceFrame::GetVerticalDelta(WorldUpReferenceFrame *this,vec3_t *para
   float fVar3;
   
   if (this->m_axisAdjusted == false) {
-    return param_1->v[2] - param_2->v[2];
+    return vecA->v[2] - vecB->v[2];
   }
   fVar1 = *(float *)((longlong)&this->m_axis + 0x1c);
   fVar2 = *(float *)((longlong)&this->m_axis + 0x18);
   fVar3 = *(float *)((longlong)&this->m_axis + 0x20);
-  return (fVar1 * param_1->v[1] + fVar2 * param_1->v[0] + fVar3 * param_1->v[2]) -
-         (fVar1 * param_2->v[1] + fVar2 * param_2->v[0] + fVar3 * param_2->v[2]);
+  return (fVar1 * vecA->v[1] + fVar2 * vecA->v[0] + fVar3 * vecA->v[2]) -
+         (fVar1 * vecB->v[1] + fVar2 * vecB->v[0] + fVar3 * vecB->v[2]);
 }
 
 
 // 140392B00  GetHorizontalDistance  (bgame/bg_world_up.cpp:623)
 
 float __thiscall
-WorldUpReferenceFrame::GetHorizontalDistance
-          (WorldUpReferenceFrame *this,vec3_t *param_1,vec3_t *param_2)
+WorldUpReferenceFrame::GetHorizontalDistance(WorldUpReferenceFrame *this,vec3_t *vecA,vec3_t *vecB)
 
 {
   float fVar1;
@@ -1360,10 +1344,10 @@ WorldUpReferenceFrame::GetHorizontalDistance
   float fVar8;
   float fVar9;
   
-  fVar6 = param_1->v[0];
-  fVar7 = param_1->v[1];
-  fVar8 = param_2->v[0];
-  fVar9 = param_2->v[1];
+  fVar6 = vecA->v[0];
+  fVar7 = vecA->v[1];
+  fVar8 = vecB->v[0];
+  fVar9 = vecB->v[1];
   if (this->m_axisAdjusted == false) {
     fVar5 = 0.0;
     fVar3 = 0.0;
@@ -1372,14 +1356,14 @@ WorldUpReferenceFrame::GetHorizontalDistance
     fVar3 = *(float *)((longlong)&this->m_axis + 0x18);
     fVar1 = *(float *)((longlong)&this->m_axis + 0x20);
     fVar2 = *(float *)((longlong)&this->m_axis + 0x1c);
-    fVar4 = -(fVar2 * fVar7 + fVar3 * fVar6 + fVar1 * param_1->v[2]);
+    fVar4 = -(fVar2 * fVar7 + fVar3 * fVar6 + fVar1 * vecA->v[2]);
     fVar6 = fVar3 * fVar4 + fVar6;
-    fVar5 = fVar1 * fVar4 + param_1->v[2];
+    fVar5 = fVar1 * fVar4 + vecA->v[2];
     fVar7 = fVar2 * fVar4 + fVar7;
-    fVar4 = -(fVar9 * fVar2 + fVar3 * fVar8 + param_2->v[2] * fVar1);
+    fVar4 = -(fVar9 * fVar2 + fVar3 * fVar8 + vecB->v[2] * fVar1);
     fVar8 = fVar3 * fVar4 + fVar8;
     fVar9 = fVar4 * fVar2 + fVar9;
-    fVar3 = fVar4 * fVar1 + param_2->v[2];
+    fVar3 = fVar4 * fVar1 + vecB->v[2];
   }
   return SQRT((fVar9 - fVar7) * (fVar9 - fVar7) + (fVar8 - fVar6) * (fVar8 - fVar6) +
               (fVar3 - fVar5) * (fVar3 - fVar5));
@@ -1390,7 +1374,7 @@ WorldUpReferenceFrame::GetHorizontalDistance
 
 float __thiscall
 WorldUpReferenceFrame::GetHorizontalDistanceSq
-          (WorldUpReferenceFrame *this,vec3_t *param_1,vec3_t *param_2)
+          (WorldUpReferenceFrame *this,vec3_t *vecA,vec3_t *vecB)
 
 {
   float fVar1;
@@ -1403,10 +1387,10 @@ WorldUpReferenceFrame::GetHorizontalDistanceSq
   float fVar8;
   float fVar9;
   
-  fVar6 = param_1->v[0];
-  fVar7 = param_1->v[1];
-  fVar8 = param_2->v[0];
-  fVar9 = param_2->v[1];
+  fVar6 = vecA->v[0];
+  fVar7 = vecA->v[1];
+  fVar8 = vecB->v[0];
+  fVar9 = vecB->v[1];
   if (this->m_axisAdjusted == false) {
     fVar5 = 0.0;
     fVar3 = 0.0;
@@ -1415,14 +1399,14 @@ WorldUpReferenceFrame::GetHorizontalDistanceSq
     fVar3 = *(float *)((longlong)&this->m_axis + 0x18);
     fVar1 = *(float *)((longlong)&this->m_axis + 0x20);
     fVar2 = *(float *)((longlong)&this->m_axis + 0x1c);
-    fVar4 = -(fVar2 * fVar7 + fVar3 * fVar6 + fVar1 * param_1->v[2]);
+    fVar4 = -(fVar2 * fVar7 + fVar3 * fVar6 + fVar1 * vecA->v[2]);
     fVar6 = fVar3 * fVar4 + fVar6;
-    fVar5 = fVar1 * fVar4 + param_1->v[2];
+    fVar5 = fVar1 * fVar4 + vecA->v[2];
     fVar7 = fVar2 * fVar4 + fVar7;
-    fVar4 = -(fVar8 * fVar3 + fVar2 * fVar9 + fVar1 * param_2->v[2]);
+    fVar4 = -(fVar8 * fVar3 + fVar2 * fVar9 + fVar1 * vecB->v[2]);
     fVar8 = fVar3 * fVar4 + fVar8;
     fVar9 = fVar4 * fVar2 + fVar9;
-    fVar3 = fVar4 * fVar1 + param_2->v[2];
+    fVar3 = fVar4 * fVar1 + vecB->v[2];
   }
   return (fVar9 - fVar7) * (fVar9 - fVar7) + (fVar8 - fVar6) * (fVar8 - fVar6) +
          (fVar3 - fVar5) * (fVar3 - fVar5);
@@ -1432,7 +1416,7 @@ WorldUpReferenceFrame::GetHorizontalDistanceSq
 // 1403962B0  Vec2Dot  (bgame/bg_world_up.cpp:647)
 
 float __thiscall
-WorldUpReferenceFrame::Vec2Dot(WorldUpReferenceFrame *this,vec3_t *param_1,vec3_t *param_2)
+WorldUpReferenceFrame::Vec2Dot(WorldUpReferenceFrame *this,vec3_t *dirA,vec3_t *dirB)
 
 {
   float fVar1;
@@ -1445,10 +1429,10 @@ WorldUpReferenceFrame::Vec2Dot(WorldUpReferenceFrame *this,vec3_t *param_1,vec3_
   float fVar8;
   float fVar9;
   
-  fVar6 = param_1->v[0];
-  fVar7 = param_1->v[1];
-  fVar8 = param_2->v[0];
-  fVar9 = param_2->v[1];
+  fVar6 = dirA->v[0];
+  fVar7 = dirA->v[1];
+  fVar8 = dirB->v[0];
+  fVar9 = dirB->v[1];
   if (this->m_axisAdjusted == false) {
     fVar5 = 0.0;
     fVar4 = 0.0;
@@ -1457,13 +1441,13 @@ WorldUpReferenceFrame::Vec2Dot(WorldUpReferenceFrame *this,vec3_t *param_1,vec3_
     fVar4 = *(float *)((longlong)&this->m_axis + 0x18);
     fVar1 = *(float *)((longlong)&this->m_axis + 0x20);
     fVar2 = *(float *)((longlong)&this->m_axis + 0x1c);
-    fVar3 = -(fVar2 * fVar7 + fVar4 * fVar6 + fVar1 * param_1->v[2]);
+    fVar3 = -(fVar2 * fVar7 + fVar4 * fVar6 + fVar1 * dirA->v[2]);
     fVar6 = fVar4 * fVar3 + fVar6;
-    fVar5 = fVar1 * fVar3 + param_1->v[2];
+    fVar5 = fVar1 * fVar3 + dirA->v[2];
     fVar7 = fVar2 * fVar3 + fVar7;
-    fVar3 = -(fVar4 * fVar8 + fVar9 * fVar2 + param_2->v[2] * fVar1);
+    fVar3 = -(fVar4 * fVar8 + fVar9 * fVar2 + dirB->v[2] * fVar1);
     fVar8 = fVar3 * fVar4 + fVar8;
-    fVar4 = fVar1 * fVar3 + param_2->v[2];
+    fVar4 = fVar1 * fVar3 + dirB->v[2];
     fVar9 = fVar3 * fVar2 + fVar9;
   }
   return fVar6 * fVar8 + fVar9 * fVar7 + fVar5 * fVar4;
@@ -1476,7 +1460,7 @@ WorldUpReferenceFrame::Vec2Dot(WorldUpReferenceFrame *this,vec3_t *param_1,vec3_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-WorldUpReferenceFrame::RemoveReferenceFrameFromVector(WorldUpReferenceFrame *this,vec3_t *param_1)
+WorldUpReferenceFrame::RemoveReferenceFrameFromVector(WorldUpReferenceFrame *this,vec3_t *vec)
 
 {
   undefined1 auStack_68 [32];
@@ -1487,10 +1471,10 @@ WorldUpReferenceFrame::RemoveReferenceFrameFromVector(WorldUpReferenceFrame *thi
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
   if (this->m_axisAdjusted != false) {
     MatrixTranspose(&this->m_axis,&local_38);
-    MatrixTransformVector(param_1,&local_38,&local_48);
-    param_1->v[0] = local_48.v[0];
-    param_1->v[2] = local_48.v[2];
-    param_1->v[1] = local_48.v[1];
+    MatrixTransformVector(vec,&local_38,&local_48);
+    vec->v[0] = local_48.v[0];
+    vec->v[2] = local_48.v[2];
+    vec->v[1] = local_48.v[1];
   }
   return;
 }
@@ -1502,7 +1486,7 @@ WorldUpReferenceFrame::RemoveReferenceFrameFromVector(WorldUpReferenceFrame *thi
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-WorldUpReferenceFrame::RemoveReferenceFrameFromAngles(WorldUpReferenceFrame *this,vec3_t *param_1)
+WorldUpReferenceFrame::RemoveReferenceFrameFromAngles(WorldUpReferenceFrame *this,vec3_t *angles)
 
 {
   undefined1 auStack_a8 [32];
@@ -1513,10 +1497,10 @@ WorldUpReferenceFrame::RemoveReferenceFrameFromAngles(WorldUpReferenceFrame *thi
   
   local_10 = __security_cookie ^ (ulonglong)auStack_a8;
   if (this->m_axisAdjusted != false) {
-    AnglesToAxis(param_1,&local_60);
+    AnglesToAxis(angles,&local_60);
     MatrixTranspose(&this->m_axis,&local_88);
     MatrixMultiply(&local_60,&local_88,&local_38);
-    AxisToAngles(&local_38,param_1);
+    AxisToAngles(&local_38,angles);
   }
   return;
 }
@@ -1529,7 +1513,7 @@ WorldUpReferenceFrame::RemoveReferenceFrameFromAngles(WorldUpReferenceFrame *thi
 
 void __thiscall
 WorldUpReferenceFrame::RemoveReferenceFrameFromAxis
-          (WorldUpReferenceFrame *this,tmat33_t<vec3_t> *param_1)
+          (WorldUpReferenceFrame *this,tmat33_t<vec3_t> *axis)
 
 {
   undefined1 auStack_88 [32];
@@ -1540,8 +1524,8 @@ WorldUpReferenceFrame::RemoveReferenceFrameFromAxis
   local_18 = __security_cookie ^ (ulonglong)auStack_88;
   if (this->m_axisAdjusted != false) {
     MatrixTranspose(&this->m_axis,&local_68);
-    AxisCopy(param_1,&local_40);
-    MatrixMultiply(&local_40,&local_68,param_1);
+    AxisCopy(axis,&local_40);
+    MatrixMultiply(&local_40,&local_68,axis);
   }
   return;
 }
@@ -1551,18 +1535,18 @@ WorldUpReferenceFrame::RemoveReferenceFrameFromAxis
 
 void __thiscall
 WorldUpReferenceFrame::RemoveReferenceFrameFromVector
-          (WorldUpReferenceFrame *this,vec3_t *param_1,vec3_t *param_2)
+          (WorldUpReferenceFrame *this,vec3_t *vec,vec3_t *outVec)
 
 {
-  if (param_1 == param_2) {
+  if (vec == outVec) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x2c8,
                        ASSERT_TYPE_ASSERT,"(&vec != &outVec)","%s");
   }
-  param_2->v[0] = param_1->v[0];
-  param_2->v[1] = param_1->v[1];
-  param_2->v[2] = param_1->v[2];
-  RemoveReferenceFrameFromVector(this,param_2);
+  outVec->v[0] = vec->v[0];
+  outVec->v[1] = vec->v[1];
+  outVec->v[2] = vec->v[2];
+  RemoveReferenceFrameFromVector(this,outVec);
   return;
 }
 
@@ -1574,7 +1558,7 @@ WorldUpReferenceFrame::RemoveReferenceFrameFromVector
 
 void __thiscall
 WorldUpReferenceFrame::RemoveReferenceFrameFromAxis
-          (WorldUpReferenceFrame *this,tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2)
+          (WorldUpReferenceFrame *this,tmat33_t<vec3_t> *axis,tmat33_t<vec3_t> *outAxis)
 
 {
   undefined1 auStackY_a8 [32];
@@ -1583,16 +1567,16 @@ WorldUpReferenceFrame::RemoveReferenceFrameFromAxis
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == param_2) {
+  if (axis == outAxis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x2d0,
                        ASSERT_TYPE_ASSERT,"(&axis != &outAxis)","%s");
   }
-  AxisCopy(param_1,param_2);
+  AxisCopy(axis,outAxis);
   if (this->m_axisAdjusted != false) {
     MatrixTranspose(&this->m_axis,&local_78);
-    AxisCopy(param_2,&local_50);
-    MatrixMultiply(&local_50,&local_78,param_2);
+    AxisCopy(outAxis,&local_50);
+    MatrixMultiply(&local_50,&local_78,outAxis);
   }
   return;
 }
@@ -1604,7 +1588,7 @@ WorldUpReferenceFrame::RemoveReferenceFrameFromAxis
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-WorldUpReferenceFrame::ApplyReferenceFrameToVector(WorldUpReferenceFrame *this,vec3_t *param_1)
+WorldUpReferenceFrame::ApplyReferenceFrameToVector(WorldUpReferenceFrame *this,vec3_t *vec)
 
 {
   undefined1 auStack_48 [32];
@@ -1613,10 +1597,10 @@ WorldUpReferenceFrame::ApplyReferenceFrameToVector(WorldUpReferenceFrame *this,v
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   if (this->m_axisAdjusted != false) {
-    MatrixTransformVector(param_1,&this->m_axis,&local_28);
-    param_1->v[0] = local_28.v[0];
-    param_1->v[2] = local_28.v[2];
-    param_1->v[1] = local_28.v[1];
+    MatrixTransformVector(vec,&this->m_axis,&local_28);
+    vec->v[0] = local_28.v[0];
+    vec->v[2] = local_28.v[2];
+    vec->v[1] = local_28.v[1];
   }
   return;
 }
@@ -1627,7 +1611,7 @@ WorldUpReferenceFrame::ApplyReferenceFrameToVector(WorldUpReferenceFrame *this,v
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float __thiscall WorldUpReferenceFrame::VecToYaw(WorldUpReferenceFrame *this,vec3_t *param_1)
+float __thiscall WorldUpReferenceFrame::VecToYaw(WorldUpReferenceFrame *this,vec3_t *vec)
 
 {
   float fVar1;
@@ -1639,10 +1623,10 @@ float __thiscall WorldUpReferenceFrame::VecToYaw(WorldUpReferenceFrame *this,vec
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
   if (this->m_axisAdjusted != false) {
     MatrixTranspose(&this->m_axis,&local_38);
-    MatrixTransformVector(param_1,&local_38,&local_48);
-    param_1 = &local_48;
+    MatrixTransformVector(vec,&local_38,&local_48);
+    vec = &local_48;
   }
-  fVar1 = vectoyaw((vec2_t *)param_1);
+  fVar1 = vectoyaw((vec2_t *)vec);
   return fVar1;
 }
 
@@ -1651,11 +1635,11 @@ float __thiscall WorldUpReferenceFrame::VecToYaw(WorldUpReferenceFrame *this,vec
 
 void __thiscall
 WorldUpReferenceFramePM::BuildAxisFromUp
-          (WorldUpReferenceFramePM *this,vec3_t *param_1,tmat33_t<vec3_t> *param_2,
-          tmat33_t<vec3_t> *param_3)
+          (WorldUpReferenceFramePM *this,vec3_t *up,tmat33_t<vec3_t> *refAxis,
+          tmat33_t<vec3_t> *outAxis)
 
 {
-  GenerateAxisFromUpVector(param_1,param_2,param_3);
+  GenerateAxisFromUpVector(up,refAxis,outAxis);
   return;
 }
 
@@ -1668,15 +1652,14 @@ WorldUpReferenceFramePM::BuildAxisFromUp
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 bool __thiscall
-WorldUpReferenceFramePM::IsLockedTransitionActive
-          (WorldUpReferenceFramePM *this,playerState_s *param_1)
+WorldUpReferenceFramePM::IsLockedTransitionActive(WorldUpReferenceFramePM *this,playerState_s *ps)
 
 {
   bool bVar1;
   
   bVar1 = Com_GameMode_SupportsFeature(MP_ARBITRARY_UP);
   if (bVar1) {
-    bVar1 = WorldUpMp_IsLockedTransitionActive(param_1);
+    bVar1 = WorldUpMp_IsLockedTransitionActive(ps);
     return bVar1;
   }
   return false;
@@ -1691,15 +1674,14 @@ WorldUpReferenceFramePM::IsLockedTransitionActive
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 bool __thiscall
-WorldUpReferenceFramePM::IsUnLockedTransitionActive
-          (WorldUpReferenceFramePM *this,playerState_s *param_1)
+WorldUpReferenceFramePM::IsUnLockedTransitionActive(WorldUpReferenceFramePM *this,playerState_s *ps)
 
 {
   bool bVar1;
   
   bVar1 = Com_GameMode_SupportsFeature(MP_ARBITRARY_UP);
   if (bVar1) {
-    bVar1 = WorldUpMp_IsUnlockedTransitionActive(param_1);
+    bVar1 = WorldUpMp_IsUnlockedTransitionActive(ps);
     return bVar1;
   }
   return false;
@@ -1720,14 +1702,14 @@ WorldUpReferenceFramePM::IsUnLockedTransitionActive
 
 bool __thiscall
 WorldUpReferenceFramePM::GetCustomSlideMoveGravityDir
-          (WorldUpReferenceFramePM *this,pmove_t *param_1,vec3_t *param_2)
+          (WorldUpReferenceFramePM *this,pmove_t *pm,vec3_t *outCustomGravityDir)
 
 {
   bool bVar1;
   
   bVar1 = Com_GameMode_SupportsFeature(MP_ARBITRARY_UP);
   if (bVar1) {
-    bVar1 = WorldUpMp_GetCustomSlideMoveGravityDir(param_1,param_2);
+    bVar1 = WorldUpMp_GetCustomSlideMoveGravityDir(pm,outCustomGravityDir);
     return bVar1;
   }
   return false;
@@ -1750,80 +1732,81 @@ WorldUpReferenceFramePM::GetCustomSlideMoveGravityDir
 
 bool __thiscall
 WorldUpReferenceFramePM::GetWorldUpTriggerData
-          (WorldUpReferenceFramePM *this,pmove_t *param_1,vec3_t *param_2,bool *param_3)
+          (WorldUpReferenceFramePM *this,pmove_t *pm,vec3_t *outWorldUpDir,
+          bool *outHadValidTriggerData)
 
 {
   char cVar1;
-  Physics_WorldId PVar2;
+  Physics_WorldId worldId;
+  uint uVar2;
+  int ref;
   uint uVar3;
-  int iVar4;
-  uint uVar5;
   HavokPhysics_CollisionQueryResult *this_00;
-  uint uVar6;
+  uint hitId;
   undefined1 auStackY_d8 [32];
   Physics_QueryPointExtendedData local_88;
   vec3_t local_68 [2];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_3 == (bool *)0x0) {
+  if (outHadValidTriggerData == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"(outHadValidTriggerData)","%s");
   }
-  *param_3 = false;
-  PVar2 = (**(code **)((longlong)*param_1->m_bgHandler + 0xf8))();
-  this_00 = PhysicsQuery_GetAllResult(PVar2);
+  *outHadValidTriggerData = false;
+  worldId = (**(code **)((longlong)*pm->m_bgHandler + 0xf8))();
+  this_00 = PhysicsQuery_GetAllResult(worldId);
   if (this_00 == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x323,
                        ASSERT_TYPE_ASSERT,"(results)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this_00,true);
-  uVar6 = 0;
+  hitId = 0;
   local_88.simplify = false;
   local_88.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
   local_88.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
   local_88.collisionBuffer = 0.0;
   local_88.phaseSelection = All;
   local_88.contents = 0x40440008;
-  Physics_QueryPoint(PVar2,&param_1->ps->origin,0.0,&local_88,this_00);
-  uVar3 = HavokPhysics_CollisionQueryResult::GetNumHits(this_00);
-  if (uVar3 != 0) {
+  Physics_QueryPoint(worldId,&pm->ps->origin,0.0,&local_88,this_00);
+  uVar2 = HavokPhysics_CollisionQueryResult::GetNumHits(this_00);
+  if (uVar2 != 0) {
     do {
-      iVar4 = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef(this_00,uVar6);
-      uVar5 = Physics_GetEntityNum(iVar4);
-      if (((int)uVar5 < 0) || (0xffff < uVar5)) {
+      ref = HavokPhysics_CollisionQueryResult::GetClosestPointHitRef(this_00,hitId);
+      uVar3 = Physics_GetEntityNum(ref);
+      if (((int)uVar3 < 0) || (0xffff < uVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      uVar5 = uVar5 & 0xffff;
-      if (0x7ff < uVar5) {
+      uVar3 = uVar3 & 0xffff;
+      if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x333,
                            ASSERT_TYPE_ASSERT,"(unsigned)( triggerEntNum ) < (unsigned)( ( 2048 ) )"
                            ,"triggerEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      cVar1 = (**(code **)(param_1->_padding_ + 0x10))(param_1,uVar5);
+      cVar1 = (**(code **)(pm->_padding_ + 0x10))(pm,uVar3);
       if (cVar1 != '\0') {
-        cVar1 = (**(code **)(param_1->_padding_ + 0x18))(param_1,uVar5);
+        cVar1 = (**(code **)(pm->_padding_ + 0x18))(pm,uVar3);
         if (cVar1 != '\0') {
-          AngleVectors(local_68,param_2,(vec3_t *)0x0,(vec3_t *)0x0);
-          param_2->v[0] = -param_2->v[0];
-          param_2->v[1] = -param_2->v[1];
-          param_2->v[2] = -param_2->v[2];
-          *param_3 = true;
+          AngleVectors(local_68,outWorldUpDir,(vec3_t *)0x0,(vec3_t *)0x0);
+          outWorldUpDir->v[0] = -outWorldUpDir->v[0];
+          outWorldUpDir->v[1] = -outWorldUpDir->v[1];
+          outWorldUpDir->v[2] = -outWorldUpDir->v[2];
+          *outHadValidTriggerData = true;
         }
         return true;
       }
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < uVar3);
+      hitId = hitId + 1;
+    } while (hitId < uVar2);
   }
   return false;
 }
@@ -1852,31 +1835,31 @@ WorldUpReferenceFramePM::GetWorldUpTriggerData
 
 bool __thiscall
 WorldUpReferenceFramePM::CalculateNormalForGroundUpdate
-          (WorldUpReferenceFramePM *this,pmove_t *param_1,vec3_t *param_2)
+          (WorldUpReferenceFramePM *this,pmove_t *pm,vec3_t *outNormal)
 
 {
-  playerState_s *ppVar1;
-  undefined1 auVar2 [16];
+  playerState_s *ps;
+  undefined1 auVar1 [16];
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  char cVar6;
-  bool bVar7;
+  char cVar5;
+  bool bVar6;
+  uint uVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
+  float fVar10;
+  undefined1 auVar11 [16];
+  float fVar12;
   float fVar13;
-  float fVar14;
-  undefined4 uVar15;
-  float fVar16;
+  undefined4 uVar14;
+  float fVar15;
+  undefined4 uVar16;
   undefined4 uVar17;
-  undefined4 uVar18;
+  undefined1 auVar18 [64];
   undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  float fVar21;
-  uint uVar22;
+  float fVar20;
+  uint uVar21;
   undefined1 auStackY_1c8 [32];
   bool local_188;
   char local_187;
@@ -1888,30 +1871,30 @@ WorldUpReferenceFramePM::CalculateNormalForGroundUpdate
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x34e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  uVar10 = 0;
   uVar9 = 0;
-  param_2->v[2] = 1.0;
-  *(undefined8 *)param_2 = 0;
+  uVar8 = 0;
+  outNormal->v[2] = 1.0;
+  *(undefined8 *)outNormal = 0;
   local_188 = false;
-  cVar6 = GetWorldUpTriggerData(this,param_1,param_2,&local_188);
-  if ((bool)cVar6) {
+  cVar5 = GetWorldUpTriggerData(this,pm,outNormal,&local_188);
+  if ((bool)cVar5) {
     if (local_188 != false) {
       return true;
     }
   }
-  else if (*(char *)&param_1->refFrame == '\0') {
+  else if (*(char *)&pm->refFrame == '\0') {
     return false;
   }
-  ppVar1 = param_1->ps;
-  local_187 = cVar6;
-  if (((bool)cVar6) || (bVar7 = BG_IsPlayerZeroG(ppVar1), bVar7)) {
-    bVar7 = worldUpDrawTraces != false;
-    if (bVar7) {
+  ps = pm->ps;
+  local_187 = cVar5;
+  if (((bool)cVar5) || (bVar6 = BG_IsPlayerZeroG(ps), bVar6)) {
+    bVar6 = worldUpDrawTraces != false;
+    if (bVar6) {
       worldUpDrawTraces = false;
     }
     if (WORLD_UP_GROUND_SOLVER_RAY_COUNT == 0) {
@@ -1919,139 +1902,139 @@ WorldUpReferenceFramePM::CalculateNormalForGroundUpdate
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x382,
                          ASSERT_TYPE_ASSERT,"(WORLD_UP_GROUND_SOLVER_RAY_COUNT > 0)","%s");
     }
-    fVar11 = WORLD_UP_GROUND_SOLVER_RAY_START_SCALE * ppVar1->viewHeightCurrent;
-    auVar19 = ZEXT1264(ZEXT812(0));
-    fVar21 = 0.0;
+    fVar10 = WORLD_UP_GROUND_SOLVER_RAY_START_SCALE * ps->viewHeightCurrent;
+    auVar18 = ZEXT1264(ZEXT812(0));
+    fVar20 = 0.0;
     if (0 < (int)(WORLD_UP_GROUND_SOLVER_RAY_COUNT - 1)) {
-      fVar21 = 360.0 / (float)(int)(WORLD_UP_GROUND_SOLVER_RAY_COUNT - 1);
+      fVar20 = 360.0 / (float)(int)(WORLD_UP_GROUND_SOLVER_RAY_COUNT - 1);
     }
-    auVar20 = ZEXT464(0x3f800000);
-    uVar22 = 0x80000000;
-    uVar8 = uVar10;
+    auVar19 = ZEXT464(0x3f800000);
+    uVar21 = 0x80000000;
+    uVar7 = uVar9;
     if (WORLD_UP_GROUND_SOLVER_RAY_COUNT != 0) {
       do {
-        fVar13 = (float)((uint)WORLD_UP_GROUND_SOLVER_RAY_LENGTH ^ uVar22);
-        fVar14 = auVar19._0_4_;
-        fVar16 = fVar14;
-        if (uVar10 != 0) {
+        fVar12 = (float)((uint)WORLD_UP_GROUND_SOLVER_RAY_LENGTH ^ uVar21);
+        fVar13 = auVar18._0_4_;
+        fVar15 = fVar13;
+        if (uVar9 != 0) {
           local_160.v[0] = WORLD_UP_GROUND_SOLVER_RAY_CONE_ANGLE;
-          local_160.v[1] = (float)uVar10 * fVar21;
-          local_160.v[2] = fVar14;
+          local_160.v[1] = (float)uVar9 * fVar20;
+          local_160.v[2] = fVar13;
           AnglesToAxis(&local_160,&local_150);
-          fVar14 = fVar13 * (float)local_150._24_4_;
-          fVar16 = fVar13 * (float)local_150._28_4_;
-          fVar13 = fVar13 * (float)local_150._32_4_;
+          fVar13 = fVar12 * (float)local_150._24_4_;
+          fVar15 = fVar12 * (float)local_150._28_4_;
+          fVar12 = fVar12 * (float)local_150._32_4_;
         }
-        if (*(char *)&param_1->refFrame != '\0') {
-          fVar3 = fVar14 * *(float *)&(param_1->refFrame).field_0x8;
-          fVar4 = fVar14 * *(float *)&(param_1->refFrame).field_0xc;
-          fVar5 = fVar16 * *(float *)&(param_1->refFrame).field_0x18;
-          fVar14 = fVar16 * *(float *)&(param_1->refFrame).field_0x10 +
-                   fVar14 * *(float *)&(param_1->refFrame).field_0x4 +
-                   fVar13 * *(float *)&(param_1->refFrame).field_0x1c;
-          fVar16 = fVar16 * *(float *)&(param_1->refFrame).field_0x14 + fVar3 +
-                   fVar13 * *(float *)&(param_1->refFrame).field_0x20;
-          fVar13 = fVar13 * *(float *)&(param_1->refFrame).field_0x24 + fVar5 + fVar4;
+        if (*(char *)&pm->refFrame != '\0') {
+          fVar2 = fVar13 * *(float *)&(pm->refFrame).field_0x8;
+          fVar3 = fVar13 * *(float *)&(pm->refFrame).field_0xc;
+          fVar4 = fVar15 * *(float *)&(pm->refFrame).field_0x18;
+          fVar13 = fVar15 * *(float *)&(pm->refFrame).field_0x10 +
+                   fVar13 * *(float *)&(pm->refFrame).field_0x4 +
+                   fVar12 * *(float *)&(pm->refFrame).field_0x1c;
+          fVar15 = fVar15 * *(float *)&(pm->refFrame).field_0x14 + fVar2 +
+                   fVar12 * *(float *)&(pm->refFrame).field_0x20;
+          fVar12 = fVar12 * *(float *)&(pm->refFrame).field_0x24 + fVar4 + fVar3;
         }
-        local_180.v[0] = (ppVar1->origin).v[0];
-        local_180.v[1] = (ppVar1->origin).v[1];
-        fVar3 = fVar11;
-        if (*(char *)&param_1->refFrame != '\0') {
-          local_180.v[0] = fVar11 * *(float *)&(param_1->refFrame).field_0x1c + local_180.v[0];
-          local_180.v[1] = fVar11 * *(float *)&(param_1->refFrame).field_0x20 + local_180.v[1];
-          fVar3 = fVar11 * *(float *)&(param_1->refFrame).field_0x24;
+        local_180.v[0] = (ps->origin).v[0];
+        local_180.v[1] = (ps->origin).v[1];
+        fVar2 = fVar10;
+        if (*(char *)&pm->refFrame != '\0') {
+          local_180.v[0] = fVar10 * *(float *)&(pm->refFrame).field_0x1c + local_180.v[0];
+          local_180.v[1] = fVar10 * *(float *)&(pm->refFrame).field_0x20 + local_180.v[1];
+          fVar2 = fVar10 * *(float *)&(pm->refFrame).field_0x24;
         }
-        local_180.v[2] = (ppVar1->origin).v[2] + fVar3;
-        local_170.v[0] = local_180.v[0] + fVar14;
-        local_170.v[2] = fVar13 + local_180.v[2];
-        local_170.v[1] = local_180.v[1] + fVar16;
-        if (bVar7) {
-          (**(code **)((longlong)*param_1->m_bgHandler + 0x120))
-                    (param_1->m_bgHandler,&local_180,&local_170,&colorRed);
+        local_180.v[2] = (ps->origin).v[2] + fVar2;
+        local_170.v[0] = local_180.v[0] + fVar13;
+        local_170.v[2] = fVar12 + local_180.v[2];
+        local_170.v[1] = local_180.v[1] + fVar15;
+        if (bVar6) {
+          (**(code **)((longlong)*pm->m_bgHandler + 0x120))
+                    (pm->m_bgHandler,&local_180,&local_170,&colorRed);
         }
         BgTrace::LegacyTrace
-                  (param_1->m_trace,param_1,&local_128,&local_180,&local_170,&bounds_origin,
-                   ppVar1->clientNum,param_1->tracemask);
-        uVar9 = uVar8;
-        if (local_128.fraction < auVar20._0_4_) {
-          uVar18 = local_128.normal.v[2];
-          if (*(char *)&param_1->refFrame != '\0') {
-            uVar18 = local_128.normal.v[0];
-            uVar15 = local_128.normal.v[1];
-            uVar17 = local_128.normal.v[2];
-            MatrixTranspose((tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_150);
-            uVar18 = (float)uVar18 * (float)local_150._8_4_ +
-                     (float)uVar15 * (float)local_150._20_4_ +
-                     (float)uVar17 * (float)local_150._32_4_;
+                  (pm->m_trace,pm,&local_128,&local_180,&local_170,&bounds_origin,ps->clientNum,
+                   pm->tracemask);
+        uVar8 = uVar7;
+        if (local_128.fraction < auVar19._0_4_) {
+          uVar17 = local_128.normal.v[2];
+          if (*(char *)&pm->refFrame != '\0') {
+            uVar17 = local_128.normal.v[0];
+            uVar14 = local_128.normal.v[1];
+            uVar16 = local_128.normal.v[2];
+            MatrixTranspose((tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_150);
+            uVar17 = (float)uVar17 * (float)local_150._8_4_ +
+                     (float)uVar14 * (float)local_150._20_4_ +
+                     (float)uVar16 * (float)local_150._32_4_;
           }
-          if (WORLD_UP_GROUND_SOLVER_RAY_WALL_NORMAL < (float)uVar18) {
-            if (uVar8 == 0) {
-              param_2->v[0] = local_128.normal.v[0];
-              param_2->v[1] = local_128.normal.v[1];
-              param_2->v[2] = local_128.normal.v[2];
+          if (WORLD_UP_GROUND_SOLVER_RAY_WALL_NORMAL < (float)uVar17) {
+            if (uVar7 == 0) {
+              outNormal->v[0] = local_128.normal.v[0];
+              outNormal->v[1] = local_128.normal.v[1];
+              outNormal->v[2] = local_128.normal.v[2];
             }
             else {
-              param_2->v[0] = local_128.normal.v[0] + param_2->v[0];
-              param_2->v[2] = local_128.normal.v[2] + param_2->v[2];
-              param_2->v[1] = local_128.normal.v[1] + param_2->v[1];
+              outNormal->v[0] = local_128.normal.v[0] + outNormal->v[0];
+              outNormal->v[2] = local_128.normal.v[2] + outNormal->v[2];
+              outNormal->v[1] = local_128.normal.v[1] + outNormal->v[1];
             }
-            uVar9 = uVar8 + 1;
+            uVar8 = uVar7 + 1;
           }
         }
-        uVar10 = uVar10 + 1;
-        cVar6 = local_187;
-        uVar8 = uVar9;
-      } while (uVar10 < WORLD_UP_GROUND_SOLVER_RAY_COUNT);
+        uVar9 = uVar9 + 1;
+        cVar5 = local_187;
+        uVar7 = uVar8;
+      } while (uVar9 < WORLD_UP_GROUND_SOLVER_RAY_COUNT);
     }
-    fVar21 = param_2->v[1];
-    fVar14 = param_2->v[0];
-    fVar16 = param_2->v[2];
-    auVar12 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar14 * fVar14 + fVar16 * fVar16));
-    auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(auVar12,auVar20._0_16_,auVar2);
-    fVar13 = auVar20._0_4_ / auVar2._0_4_;
-    param_2->v[2] = fVar16 * fVar13;
-    param_2->v[0] = fVar14 * fVar13;
-    param_2->v[1] = fVar21 * fVar13;
-    if (bVar7) {
-      local_160.v[0] = fVar14 * fVar13 * 300.0 + (ppVar1->origin).v[0];
-      local_160.v[1] = fVar21 * fVar13 * 300.0 + (ppVar1->origin).v[1];
-      local_160.v[2] = fVar16 * fVar13 * 300.0 + (ppVar1->origin).v[2];
-      (**(code **)((longlong)*param_1->m_bgHandler + 0x120))
-                (param_1->m_bgHandler,&ppVar1->origin,&local_160,&colorWhite);
+    fVar20 = outNormal->v[1];
+    fVar13 = outNormal->v[0];
+    fVar15 = outNormal->v[2];
+    auVar11 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar13 * fVar13 + fVar15 * fVar15));
+    auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar11,auVar19._0_16_,auVar1);
+    fVar12 = auVar19._0_4_ / auVar1._0_4_;
+    outNormal->v[2] = fVar15 * fVar12;
+    outNormal->v[0] = fVar13 * fVar12;
+    outNormal->v[1] = fVar20 * fVar12;
+    if (bVar6) {
+      local_160.v[0] = fVar13 * fVar12 * 300.0 + (ps->origin).v[0];
+      local_160.v[1] = fVar20 * fVar12 * 300.0 + (ps->origin).v[1];
+      local_160.v[2] = fVar15 * fVar12 * 300.0 + (ps->origin).v[2];
+      (**(code **)((longlong)*pm->m_bgHandler + 0x120))
+                (pm->m_bgHandler,&ps->origin,&local_160,&colorWhite);
     }
-    bVar7 = BG_IsPlayerZeroG(ppVar1);
-    if (((!bVar7) && (uVar9 == 0)) && (cVar6 != '\0')) {
-      local_180.v[0] = (ppVar1->origin).v[0];
-      local_180.v[1] = (ppVar1->origin).v[1];
+    bVar6 = BG_IsPlayerZeroG(ps);
+    if (((!bVar6) && (uVar8 == 0)) && (cVar5 != '\0')) {
+      local_180.v[0] = (ps->origin).v[0];
+      local_180.v[1] = (ps->origin).v[1];
       local_170.v[0] = local_180.v[0];
       local_170.v[1] = local_180.v[1];
-      if (*(char *)&param_1->refFrame != '\0') {
-        local_170.v[0] = fVar11 * *(float *)&(param_1->refFrame).field_0x1c + local_180.v[0];
-        local_170.v[1] = fVar11 * *(float *)&(param_1->refFrame).field_0x20 + local_180.v[1];
-        fVar11 = fVar11 * *(float *)&(param_1->refFrame).field_0x24;
+      if (*(char *)&pm->refFrame != '\0') {
+        local_170.v[0] = fVar10 * *(float *)&(pm->refFrame).field_0x1c + local_180.v[0];
+        local_170.v[1] = fVar10 * *(float *)&(pm->refFrame).field_0x20 + local_180.v[1];
+        fVar10 = fVar10 * *(float *)&(pm->refFrame).field_0x24;
       }
-      local_170.v[2] = (ppVar1->origin).v[2] + fVar11;
-      fVar11 = (float)((uint)ARBITRARY_UP_GROUND_TRACE_HEIGHT ^ uVar22);
-      if (*(char *)&param_1->refFrame != '\0') {
-        local_180.v[0] = fVar11 * *(float *)&(param_1->refFrame).field_0x1c + local_180.v[0];
-        local_180.v[1] = fVar11 * *(float *)&(param_1->refFrame).field_0x20 + local_180.v[1];
-        fVar11 = fVar11 * *(float *)&(param_1->refFrame).field_0x24;
+      local_170.v[2] = (ps->origin).v[2] + fVar10;
+      fVar10 = (float)((uint)ARBITRARY_UP_GROUND_TRACE_HEIGHT ^ uVar21);
+      if (*(char *)&pm->refFrame != '\0') {
+        local_180.v[0] = fVar10 * *(float *)&(pm->refFrame).field_0x1c + local_180.v[0];
+        local_180.v[1] = fVar10 * *(float *)&(pm->refFrame).field_0x20 + local_180.v[1];
+        fVar10 = fVar10 * *(float *)&(pm->refFrame).field_0x24;
       }
-      local_180.v[2] = (ppVar1->origin).v[2] + fVar11;
+      local_180.v[2] = (ps->origin).v[2] + fVar10;
       BgTrace::LegacyTrace
-                (param_1->m_trace,param_1,&local_128,&local_170,&local_180,&bounds_origin,
-                 ppVar1->clientNum,param_1->tracemask);
-      if (local_128.fraction < auVar20._0_4_) {
-        param_2->v[0] = local_128.normal.v[0];
-        param_2->v[2] = local_128.normal.v[2];
-        param_2->v[1] = local_128.normal.v[1];
+                (pm->m_trace,pm,&local_128,&local_170,&local_180,&bounds_origin,ps->clientNum,
+                 pm->tracemask);
+      if (local_128.fraction < auVar19._0_4_) {
+        outNormal->v[0] = local_128.normal.v[0];
+        outNormal->v[2] = local_128.normal.v[2];
+        outNormal->v[1] = local_128.normal.v[1];
       }
     }
   }
   else {
-    *(undefined8 *)param_2 = 0;
-    param_2->v[2] = 1.0;
+    *(undefined8 *)outNormal = 0;
+    outNormal->v[2] = 1.0;
   }
   return true;
 }
@@ -2078,16 +2061,16 @@ WorldUpReferenceFramePM::CalculateNormalForGroundUpdate
 
 void __thiscall
 WorldUpReferenceFramePM::UpdateArbitraryUpForGroundUpdate
-          (WorldUpReferenceFramePM *this,pmove_t *param_1,pml_t *param_2,trace_t *param_3)
+          (WorldUpReferenceFramePM *this,pmove_t *pm,pml_t *pml,trace_t *trace)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
-  longlong lVar5;
+  playerState_s *ps;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
+  longlong lVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
   undefined1 auStackY_1d8 [32];
   vec3_t local_188;
   vec3_t local_178;
@@ -2101,154 +2084,151 @@ WorldUpReferenceFramePM::UpdateArbitraryUpForGroundUpdate
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x407,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x408,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_3 == (trace_t *)0x0) {
+  if (trace == (trace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x409,
                        ASSERT_TYPE_ASSERT,"(trace)","%s");
   }
-  bVar2 = Com_GameMode_SupportsFeature(MP_ARBITRARY_UP);
-  if (bVar2) {
-    WorldUpMp_UpdateArbitraryUpForGroundUpdate(param_1,param_2,param_3);
+  bVar1 = Com_GameMode_SupportsFeature(MP_ARBITRARY_UP);
+  if (bVar1) {
+    WorldUpMp_UpdateArbitraryUpForGroundUpdate(pm,pml,trace);
   }
   else {
-    ppVar1 = param_1->ps;
-    bVar2 = Com_GameMode_SupportsFeature(MP_PMOVE_PERFORMANCE);
-    if ((!bVar2) ||
-       (bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagStrict(&ppVar1->otherFlags,WORLD_UP_LOGIC_ACTIVE), bVar2)) {
-      bVar2 = BG_IsPlayerZeroG(ppVar1);
-      if (bVar2) {
-        bVar2 = BG_IsPlayerZeroGWalking(ppVar1);
-        if (!bVar2) {
+    ps = pm->ps;
+    bVar1 = Com_GameMode_SupportsFeature(MP_PMOVE_PERFORMANCE);
+    if ((!bVar1) ||
+       (bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                ::TestFlagStrict(&ps->otherFlags,WORLD_UP_LOGIC_ACTIVE), bVar1)) {
+      bVar1 = BG_IsPlayerZeroG(ps);
+      if (bVar1) {
+        bVar1 = BG_IsPlayerZeroGWalking(ps);
+        if (!bVar1) {
           return;
         }
-        if (ppVar1 == (playerState_s *)0x0) {
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa34,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
       }
-      iVar3 = WorldUpReferenceFrame::HasValidWorldUpEnt(ppVar1);
-      if ((iVar3 == 0) && (bVar2 = CalculateNormalForGroundUpdate(this,param_1,&local_138), bVar2))
-      {
+      iVar2 = WorldUpReferenceFrame::HasValidWorldUpEnt(ps);
+      if ((iVar2 == 0) && (bVar1 = CalculateNormalForGroundUpdate(this,pm,&local_138), bVar1)) {
         GenerateAxisFromUpVector
-                  (&local_138,(tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_128);
-        fVar7 = 0.0;
-        fVar6 = I_fclamp(WORLD_UP_GROUND_SOLVER_BLEND_STRENGTH * param_2->frametime,0.0,1.0);
+                  (&local_138,(tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_128);
+        fVar6 = 0.0;
+        fVar5 = I_fclamp(WORLD_UP_GROUND_SOLVER_BLEND_STRENGTH * pml->frametime,0.0,1.0);
         BgSpaceship::AxisLerp
-                  ((tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_128,fVar6,&local_100);
-        if (*(char *)&param_1->refFrame == '\0') {
+                  ((tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_128,fVar5,&local_100);
+        if (*(char *)&pm->refFrame == '\0') {
           local_148._0_8_ = 0;
           local_148.v[2] = 0.0;
         }
         else {
-          AxisToAngles((tmat33_t<vec3_t> *)&(param_1->refFrame).field_0x4,&local_148);
+          AxisToAngles((tmat33_t<vec3_t> *)&(pm->refFrame).field_0x4,&local_148);
         }
         AxisToAngles(&local_100,&local_168);
-        uVar4 = 0;
+        uVar3 = 0;
         do {
-          lVar5 = (longlong)(int)uVar4;
-          if (fVar7 != *(float *)((longlong)&local_168 + lVar5 * 4)) {
-            if (2 < uVar4) {
+          lVar4 = (longlong)(int)uVar3;
+          if (fVar6 != *(float *)((longlong)&local_168 + lVar4 * 4)) {
+            if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                  ASSERT_TYPE_SANITY,
                                  "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
-            if (DAT_14503f444 <= ABS(*(float *)((longlong)&local_168 + lVar5 * 4))) {
-              if (2 < uVar4) {
+            if (DAT_14503f444 <= ABS(*(float *)((longlong)&local_168 + lVar4 * 4))) {
+              if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
                                    0x35,ASSERT_TYPE_SANITY,
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              if (DAT_14503f444 <= ABS(360.0 - *(float *)((longlong)&local_168 + lVar5 * 4)))
+              if (DAT_14503f444 <= ABS(360.0 - *(float *)((longlong)&local_168 + lVar4 * 4)))
               goto LAB_140395e8a;
             }
-            if (2 < uVar4) {
+            if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                  ASSERT_TYPE_SANITY,
                                  "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
-            *(undefined4 *)((longlong)&local_168 + lVar5 * 4) = 0;
+            *(undefined4 *)((longlong)&local_168 + lVar4 * 4) = 0;
           }
 LAB_140395e8a:
-          uVar4 = uVar4 + 1;
-        } while (uVar4 < 3);
+          uVar3 = uVar3 + 1;
+        } while (uVar3 < 3);
         WorldUpReferenceFrame::SetAngles
-                  ((WorldUpReferenceFrame *)&param_1->refFrame,ppVar1,param_1->m_bgHandler,
-                   &local_168);
-        local_188.v[0] = (ppVar1->origin).v[0];
-        local_188.v[1] = (ppVar1->origin).v[1];
-        fVar6 = WORLD_UP_GROUND_SOLVER_TRACE_UP;
-        if (*(char *)&param_1->refFrame != '\0') {
+                  ((WorldUpReferenceFrame *)&pm->refFrame,ps,pm->m_bgHandler,&local_168);
+        local_188.v[0] = (ps->origin).v[0];
+        local_188.v[1] = (ps->origin).v[1];
+        fVar5 = WORLD_UP_GROUND_SOLVER_TRACE_UP;
+        if (*(char *)&pm->refFrame != '\0') {
           local_188.v[0] =
-               WORLD_UP_GROUND_SOLVER_TRACE_UP * *(float *)&(param_1->refFrame).field_0x1c +
+               WORLD_UP_GROUND_SOLVER_TRACE_UP * *(float *)&(pm->refFrame).field_0x1c +
                local_188.v[0];
           local_188.v[1] =
-               WORLD_UP_GROUND_SOLVER_TRACE_UP * *(float *)&(param_1->refFrame).field_0x20 +
+               WORLD_UP_GROUND_SOLVER_TRACE_UP * *(float *)&(pm->refFrame).field_0x20 +
                local_188.v[1];
-          fVar6 = WORLD_UP_GROUND_SOLVER_TRACE_UP * *(float *)&(param_1->refFrame).field_0x24;
+          fVar5 = WORLD_UP_GROUND_SOLVER_TRACE_UP * *(float *)&(pm->refFrame).field_0x24;
         }
-        local_188.v[2] = (ppVar1->origin).v[2] + fVar6;
-        local_178.v[0] = (ppVar1->origin).v[0];
-        local_178.v[1] = (ppVar1->origin).v[1];
-        fVar6 = WORLD_UP_GROUND_SOLVER_TRACE_DOWN;
-        if (*(char *)&param_1->refFrame != '\0') {
+        local_188.v[2] = (ps->origin).v[2] + fVar5;
+        local_178.v[0] = (ps->origin).v[0];
+        local_178.v[1] = (ps->origin).v[1];
+        fVar5 = WORLD_UP_GROUND_SOLVER_TRACE_DOWN;
+        if (*(char *)&pm->refFrame != '\0') {
           local_178.v[0] =
-               WORLD_UP_GROUND_SOLVER_TRACE_DOWN * *(float *)&(param_1->refFrame).field_0x1c +
+               WORLD_UP_GROUND_SOLVER_TRACE_DOWN * *(float *)&(pm->refFrame).field_0x1c +
                local_178.v[0];
           local_178.v[1] =
-               WORLD_UP_GROUND_SOLVER_TRACE_DOWN * *(float *)&(param_1->refFrame).field_0x20 +
+               WORLD_UP_GROUND_SOLVER_TRACE_DOWN * *(float *)&(pm->refFrame).field_0x20 +
                local_178.v[1];
-          fVar6 = WORLD_UP_GROUND_SOLVER_TRACE_DOWN * *(float *)&(param_1->refFrame).field_0x24;
+          fVar5 = WORLD_UP_GROUND_SOLVER_TRACE_DOWN * *(float *)&(pm->refFrame).field_0x24;
         }
-        local_178.v[2] = (ppVar1->origin).v[2] + fVar6;
+        local_178.v[2] = (ps->origin).v[2] + fVar5;
         BgTrace::LegacyTrace
-                  (param_1->m_trace,param_1,&local_d8,&local_188,&local_178,param_1->bounds,
-                   ppVar1->clientNum,param_1->tracemask);
+                  (pm->m_trace,pm,&local_d8,&local_188,&local_178,pm->bounds,ps->clientNum,
+                   pm->tracemask);
         if ((1.0 <= local_d8.fraction) || (local_d8.startsolid != false)) {
-          bVar2 = PM_ResolvePlayerPenetration
-                            (param_1,&ppVar1->origin,(vec3_t *)0x0,param_1->bounds,(vec3_t *)0x0,
-                             param_1->tracemask,false,&local_158,(bool *)0x0);
-          if (!bVar2) {
+          bVar1 = PM_ResolvePlayerPenetration
+                            (pm,&ps->origin,(vec3_t *)0x0,pm->bounds,(vec3_t *)0x0,pm->tracemask,
+                             false,&local_158,(bool *)0x0);
+          if (!bVar1) {
             WorldUpReferenceFrame::SetAngles
-                      ((WorldUpReferenceFrame *)&param_1->refFrame,ppVar1,param_1->m_bgHandler,
-                       &local_148);
+                      ((WorldUpReferenceFrame *)&pm->refFrame,ps,pm->m_bgHandler,&local_148);
             return;
           }
-          (ppVar1->origin).v[0] = local_158.v[0];
-          (ppVar1->origin).v[2] = local_158.v[2];
-          (ppVar1->origin).v[1] = local_158.v[1];
+          (ps->origin).v[0] = local_158.v[0];
+          (ps->origin).v[2] = local_158.v[2];
+          (ps->origin).v[1] = local_158.v[1];
         }
         else {
-          bVar2 = BG_IsPlayerZeroG(ppVar1);
-          if (bVar2) {
-            (ppVar1->origin).v[0] =
+          bVar1 = BG_IsPlayerZeroG(ps);
+          if (bVar1) {
+            (ps->origin).v[0] =
                  (local_178.v[0] - local_188.v[0]) * local_d8.fraction + local_188.v[0];
-            (ppVar1->origin).v[1] =
+            (ps->origin).v[1] =
                  (local_178.v[1] - local_188.v[1]) * local_d8.fraction + local_188.v[1];
-            (ppVar1->origin).v[2] =
+            (ps->origin).v[2] =
                  (local_178.v[2] - local_188.v[2]) * local_d8.fraction + local_188.v[2];
-            ppVar1->rollVelocity = 0.0;
+            ps->rollVelocity = 0.0;
             return;
           }
         }
-        ppVar1->rollVelocity = 0.0;
+        ps->rollVelocity = 0.0;
       }
     }
   }
@@ -2262,7 +2242,7 @@ LAB_140395e8a:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Removing unreachable block (ram,0x00014039414c) */
 
-int __cdecl WorldUpReferenceFrame::PackEntityStateAngles(vec3_t *param_1)
+int __cdecl WorldUpReferenceFrame::PackEntityStateAngles(vec3_t *worldUpAngles)
 
 {
   undefined1 auVar1 [16];
@@ -2285,7 +2265,7 @@ int __cdecl WorldUpReferenceFrame::PackEntityStateAngles(vec3_t *param_1)
   piVar3 = local_68;
   auVar6 = ZEXT1264(ZEXT812(0));
   do {
-    fVar4 = AngleNormalize360(param_1->v[(int)uVar2]);
+    fVar4 = AngleNormalize360(worldUpAngles->v[(int)uVar2]);
     auVar1 = vmaxss_avx(ZEXT416((uint)(fVar4 * fVar5)),auVar6._0_16_);
     auVar1 = vminss_avx(auVar1,auVar7._0_16_);
     *piVar3 = (int)(auVar1._0_4_ * fVar8);
@@ -2300,15 +2280,15 @@ int __cdecl WorldUpReferenceFrame::PackEntityStateAngles(vec3_t *param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000140395a19) */
 
-void __cdecl WorldUpReferenceFrame::UnpackEntityStateAngles(int param_1,vec3_t *param_2)
+void __cdecl WorldUpReferenceFrame::UnpackEntityStateAngles(int angles,vec3_t *outWorldUpAngles)
 
 {
   uint uVar1;
   uint uVar2;
   
-  param_2->v[0] = (float)(param_1 & 0x1ff);
-  param_2->v[1] = (float)(param_1 >> 9 & 0x1ff);
-  param_2->v[2] = (float)(param_1 >> 0x12 & 0x1ff);
+  outWorldUpAngles->v[0] = (float)(angles & 0x1ff);
+  outWorldUpAngles->v[1] = (float)(angles >> 9 & 0x1ff);
+  outWorldUpAngles->v[2] = (float)(angles >> 0x12 & 0x1ff);
   uVar1 = 0;
   do {
     if (2 < uVar1) {
@@ -2319,7 +2299,7 @@ void __cdecl WorldUpReferenceFrame::UnpackEntityStateAngles(int param_1,vec3_t *
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     uVar2 = uVar1 + 1;
-    param_2->v[(int)uVar1] = param_2->v[(int)uVar1] * 0.704501;
+    outWorldUpAngles->v[(int)uVar1] = outWorldUpAngles->v[(int)uVar1] * 0.704501;
     uVar1 = uVar2;
   } while (uVar2 < 3);
   return;
@@ -2340,10 +2320,10 @@ void __cdecl WorldUpReferenceFrame::UnpackEntityStateAngles(int param_1,vec3_t *
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-WorldUpReferenceFramePM::ClearAllTransitions(WorldUpReferenceFramePM *this,pmove_t *param_1)
+WorldUpReferenceFramePM::ClearAllTransitions(WorldUpReferenceFramePM *this,pmove_t *pm)
 
 {
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x491,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
@@ -2355,9 +2335,9 @@ WorldUpReferenceFramePM::ClearAllTransitions(WorldUpReferenceFramePM *this,pmove
                        "%s\n\tThis function must be used in a MP-only context");
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-  ClearFlagInternal(&param_1->ps->otherFlags,ACTIVE,0x36);
-  param_1->ps->worldUpTransitionTarget = 0;
-  param_1->ps->worldUpAngularVelocity = 0;
+  ClearFlagInternal(&pm->ps->otherFlags,ACTIVE,0x36);
+  pm->ps->worldUpTransitionTarget = 0;
+  pm->ps->worldUpAngularVelocity = 0;
   return;
 }
 
@@ -2376,15 +2356,15 @@ WorldUpReferenceFramePM::ClearAllTransitions(WorldUpReferenceFramePM *this,pmove
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-WorldUpReferenceFramePM::SetToWorldFallTransition(WorldUpReferenceFramePM *this,pmove_t *param_1)
+WorldUpReferenceFramePM::SetToWorldFallTransition(WorldUpReferenceFramePM *this,pmove_t *pm)
 
 {
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_world_up.cpp",0x49b,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  param_1->ps->worldUpTransitionTarget = 0x7fe;
+  pm->ps->worldUpTransitionTarget = 0x7fe;
   if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0xc9,
@@ -2392,8 +2372,8 @@ WorldUpReferenceFramePM::SetToWorldFallTransition(WorldUpReferenceFramePM *this,
                        "%s\n\tThis function must be used in a MP-only context");
   }
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-  SetFlagInternal(&param_1->ps->otherFlags,ACTIVE,0x36);
-  param_1->ps->worldUpAngularVelocity = 0;
+  SetFlagInternal(&pm->ps->otherFlags,ACTIVE,0x36);
+  pm->ps->worldUpAngularVelocity = 0;
   return;
 }
 

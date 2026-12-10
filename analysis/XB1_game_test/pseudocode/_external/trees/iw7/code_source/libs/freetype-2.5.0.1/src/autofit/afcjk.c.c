@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_dummy_hints_init(AF_GlyphHintsRec_ *param_1,AF_ScriptMetricsRec_ *param_2)
+int __cdecl af_dummy_hints_init(AF_GlyphHintsRec_ *hints,AF_ScriptMetricsRec_ *metrics)
 
 {
-  af_glyph_hints_rescale(param_1,param_2);
+  af_glyph_hints_rescale(hints,metrics);
   return 0;
 }
 
@@ -16,17 +16,17 @@ int __cdecl af_dummy_hints_init(AF_GlyphHintsRec_ *param_1,AF_ScriptMetricsRec_ 
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_loader_init(AF_ModuleRec_ *param_1)
+int __cdecl af_loader_init(AF_ModuleRec_ *module)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  int iVar2;
+  FT_MemoryRec_ *memory;
+  int iVar1;
   
-  pFVar1 = ((param_1->root).library)->memory;
-  memset(param_1->loader,0,0xf0);
-  af_glyph_hints_init(&param_1->loader[0].hints,pFVar1);
-  iVar2 = FT_GlyphLoader_New(pFVar1,&param_1->loader[0].gloader);
-  return iVar2;
+  memory = ((module->root).library)->memory;
+  memset(module->loader,0,0xf0);
+  af_glyph_hints_init(&module->loader[0].hints,memory);
+  iVar1 = FT_GlyphLoader_New(memory,&module->loader[0].gloader);
+  return iVar1;
 }
 
 
@@ -34,23 +34,23 @@ int __cdecl af_loader_init(AF_ModuleRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_indic_metrics_init(AF_CJKMetricsRec_ *param_1,FT_FaceRec_ *param_2)
+int __cdecl af_indic_metrics_init(AF_CJKMetricsRec_ *metrics,FT_FaceRec_ *face)
 
 {
-  FT_CharMapRec_ *pFVar1;
-  int iVar2;
+  FT_CharMapRec_ *charmap;
+  int iVar1;
   
-  pFVar1 = param_2->charmap;
-  param_1->units_per_em = (uint)param_2->units_per_EM;
-  iVar2 = FT_Select_Charmap(param_2,FT_ENCODING_UNICODE);
-  if (iVar2 == 0) {
-    af_cjk_metrics_init_widths(param_1,param_2);
-    af_cjk_metrics_check_digits(param_1,param_2);
+  charmap = face->charmap;
+  metrics->units_per_em = (uint)face->units_per_EM;
+  iVar1 = FT_Select_Charmap(face,FT_ENCODING_UNICODE);
+  if (iVar1 == 0) {
+    af_cjk_metrics_init_widths(metrics,face);
+    af_cjk_metrics_check_digits(metrics,face);
   }
   else {
-    param_2->charmap = (FT_CharMapRec_ *)0x0;
+    face->charmap = (FT_CharMapRec_ *)0x0;
   }
-  FT_Set_Charmap(param_2,pFVar1);
+  FT_Set_Charmap(face,charmap);
   return 0;
 }
 
@@ -59,7 +59,7 @@ int __cdecl af_indic_metrics_init(AF_CJKMetricsRec_ *param_1,FT_FaceRec_ *param_
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_dummy_hints_apply(AF_GlyphHintsRec_ *param_1,FT_Outline_ *param_2)
+int __cdecl af_dummy_hints_apply(AF_GlyphHintsRec_ *hints,FT_Outline_ *outline)
 
 {
   return 0;
@@ -69,36 +69,36 @@ int __cdecl af_dummy_hints_apply(AF_GlyphHintsRec_ *param_1,FT_Outline_ *param_2
 // 1430AC8D0  af_axis_hints_new_segment  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/autofit/afhints.c:41)
 
 int __cdecl
-af_axis_hints_new_segment(AF_AxisHintsRec_ *param_1,FT_MemoryRec_ *param_2,AF_SegmentRec_ **param_3)
+af_axis_hints_new_segment(AF_AxisHintsRec_ *axis,FT_MemoryRec_ *memory,AF_SegmentRec_ **asegment)
 
 {
   int iVar1;
   AF_SegmentRec_ *pAVar2;
-  long lVar3;
+  long new_count;
   int local_res8 [2];
   
-  iVar1 = param_1->max_segments;
+  iVar1 = axis->max_segments;
   local_res8[0] = 0;
-  if (iVar1 <= param_1->num_segments) {
+  if (iVar1 <= axis->num_segments) {
     if (0x1999998 < iVar1) {
-      *param_3 = (AF_SegmentRec_ *)0x0;
+      *asegment = (AF_SegmentRec_ *)0x0;
       return 0x40;
     }
-    lVar3 = iVar1 + 4 + (iVar1 >> 2);
-    if ((lVar3 < iVar1) || (0x1999999 < lVar3)) {
-      lVar3 = 0x1999999;
+    new_count = iVar1 + 4 + (iVar1 >> 2);
+    if ((new_count < iVar1) || (0x1999999 < new_count)) {
+      new_count = 0x1999999;
     }
-    pAVar2 = ft_mem_realloc(param_2,0x50,iVar1,lVar3,param_1->segments,local_res8);
-    param_1->segments = pAVar2;
+    pAVar2 = ft_mem_realloc(memory,0x50,iVar1,new_count,axis->segments,local_res8);
+    axis->segments = pAVar2;
     if (local_res8[0] != 0) {
-      *param_3 = (AF_SegmentRec_ *)0x0;
+      *asegment = (AF_SegmentRec_ *)0x0;
       return local_res8[0];
     }
-    param_1->max_segments = lVar3;
+    axis->max_segments = new_count;
   }
-  iVar1 = param_1->num_segments;
-  param_1->num_segments = iVar1 + 1;
-  *param_3 = param_1->segments + iVar1;
+  iVar1 = axis->num_segments;
+  axis->num_segments = iVar1 + 1;
+  *asegment = axis->segments + iVar1;
   return 0;
 }
 
@@ -107,19 +107,19 @@ af_axis_hints_new_segment(AF_AxisHintsRec_ *param_1,FT_MemoryRec_ *param_2,AF_Se
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_loader_reset(AF_ModuleRec_ *param_1,FT_FaceRec_ *param_2)
+int __cdecl af_loader_reset(AF_ModuleRec_ *module,FT_FaceRec_ *face)
 
 {
   int iVar1;
   
-  param_1->loader[0].face = param_2;
-  param_1->loader[0].globals = (param_2->autohint).data;
-  FT_GlyphLoader_Rewind(param_1->loader[0].gloader);
-  if (param_1->loader[0].globals == (AF_FaceGlobalsRec_ *)0x0) {
-    iVar1 = af_face_globals_new(param_2,&param_1->loader[0].globals,param_1);
+  module->loader[0].face = face;
+  module->loader[0].globals = (face->autohint).data;
+  FT_GlyphLoader_Rewind(module->loader[0].gloader);
+  if (module->loader[0].globals == (AF_FaceGlobalsRec_ *)0x0) {
+    iVar1 = af_face_globals_new(face,&module->loader[0].globals,module);
     if (iVar1 == 0) {
-      (param_2->autohint).data = param_1->loader[0].globals;
-      (param_2->autohint).finalizer = af_face_globals_free;
+      (face->autohint).data = module->loader[0].globals;
+      (face->autohint).finalizer = af_face_globals_free;
       return 0;
     }
   }
@@ -135,26 +135,25 @@ int __cdecl af_loader_reset(AF_ModuleRec_ *param_1,FT_FaceRec_ *param_2)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-af_property_get_face_globals
-          (FT_FaceRec_ *param_1,AF_FaceGlobalsRec_ **param_2,AF_ModuleRec_ *param_3)
+af_property_get_face_globals(FT_FaceRec_ *face,AF_FaceGlobalsRec_ **aglobals,AF_ModuleRec_ *module)
 
 {
   int iVar1;
   AF_FaceGlobalsRec_ *local_res8;
   
-  if (param_1 == (FT_FaceRec_ *)0x0) {
+  if (face == (FT_FaceRec_ *)0x0) {
     return 6;
   }
-  local_res8 = (param_1->autohint).data;
+  local_res8 = (face->autohint).data;
   if (local_res8 == (AF_FaceGlobalsRec_ *)0x0) {
-    iVar1 = af_face_globals_new(param_1,&local_res8,param_3);
+    iVar1 = af_face_globals_new(face,&local_res8,module);
     if (iVar1 != 0) {
       return iVar1;
     }
-    (param_1->autohint).data = local_res8;
-    (param_1->autohint).finalizer = af_face_globals_free;
+    (face->autohint).data = local_res8;
+    (face->autohint).finalizer = af_face_globals_free;
   }
-  *param_2 = local_res8;
+  *aglobals = local_res8;
   return 0;
 }
 
@@ -163,79 +162,79 @@ af_property_get_face_globals
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_face_globals_compute_script_coverage(AF_FaceGlobalsRec_ *param_1)
+int __cdecl af_face_globals_compute_script_coverage(AF_FaceGlobalsRec_ *globals)
 
 {
   AF_Script_UniRangeRec_ *pAVar1;
-  FT_FaceRec_ *pFVar2;
-  FT_CharMapRec_ *pFVar3;
-  int iVar4;
-  uint uVar5;
-  AF_ScriptClassRec_ **ppAVar6;
-  ulong uVar7;
-  AF_Script_UniRangeRec_ *pAVar8;
-  ulonglong uVar9;
-  byte bVar10;
-  ulonglong uVar11;
+  FT_FaceRec_ *face;
+  FT_CharMapRec_ *charmap;
+  int iVar2;
+  uint uVar3;
+  AF_ScriptClassRec_ **ppAVar4;
+  ulong charcode;
+  AF_Script_UniRangeRec_ *pAVar5;
+  ulonglong uVar6;
+  byte bVar7;
+  ulonglong uVar8;
   byte *_Dst;
   uint local_res8 [2];
   
-  pFVar2 = param_1->face;
-  _Dst = param_1->glyph_scripts;
-  pFVar3 = pFVar2->charmap;
-  memset(_Dst,0x7f,(longlong)param_1->glyph_count);
-  iVar4 = FT_Select_Charmap(pFVar2,FT_ENCODING_UNICODE);
-  uVar11 = 0;
-  if (iVar4 == 0) {
-    ppAVar6 = af_script_classes;
-    uVar9 = uVar11;
+  face = globals->face;
+  _Dst = globals->glyph_scripts;
+  charmap = face->charmap;
+  memset(_Dst,0x7f,(longlong)globals->glyph_count);
+  iVar2 = FT_Select_Charmap(face,FT_ENCODING_UNICODE);
+  uVar8 = 0;
+  if (iVar2 == 0) {
+    ppAVar4 = af_script_classes;
+    uVar6 = uVar8;
     do {
-      pAVar8 = (*ppAVar6)->script_uni_ranges;
-      if (pAVar8 != (AF_Script_UniRangeRec_ *)0x0) {
-        uVar5 = pAVar8->first;
-        while (uVar5 != 0) {
-          local_res8[0] = FT_Get_Char_Index(pFVar2,uVar5);
-          if (((local_res8[0] != 0) && (local_res8[0] < (uint)param_1->glyph_count)) &&
+      pAVar5 = (*ppAVar4)->script_uni_ranges;
+      if (pAVar5 != (AF_Script_UniRangeRec_ *)0x0) {
+        uVar3 = pAVar5->first;
+        while (uVar3 != 0) {
+          local_res8[0] = FT_Get_Char_Index(face,uVar3);
+          if (((local_res8[0] != 0) && (local_res8[0] < (uint)globals->glyph_count)) &&
              (_Dst[local_res8[0]] == 0x7f)) {
-            _Dst[local_res8[0]] = (byte)uVar9;
+            _Dst[local_res8[0]] = (byte)uVar6;
           }
-          for (uVar5 = FT_Get_Next_Char(pFVar2,uVar5,local_res8);
-              (local_res8[0] != 0 && (uVar5 <= pAVar8->last));
-              uVar5 = FT_Get_Next_Char(pFVar2,uVar5,local_res8)) {
-            if ((local_res8[0] < (uint)param_1->glyph_count) && (_Dst[local_res8[0]] == 0x7f)) {
-              _Dst[local_res8[0]] = (byte)uVar9;
+          for (uVar3 = FT_Get_Next_Char(face,uVar3,local_res8);
+              (local_res8[0] != 0 && (uVar3 <= pAVar5->last));
+              uVar3 = FT_Get_Next_Char(face,uVar3,local_res8)) {
+            if ((local_res8[0] < (uint)globals->glyph_count) && (_Dst[local_res8[0]] == 0x7f)) {
+              _Dst[local_res8[0]] = (byte)uVar6;
             }
           }
-          pAVar1 = pAVar8 + 1;
-          pAVar8 = pAVar8 + 1;
-          uVar5 = pAVar1->first;
+          pAVar1 = pAVar5 + 1;
+          pAVar5 = pAVar5 + 1;
+          uVar3 = pAVar1->first;
         }
       }
-      uVar9 = (ulonglong)((int)uVar9 + 1);
-      ppAVar6 = af_script_classes + uVar9;
-    } while (af_script_classes[uVar9] != (AF_ScriptClassRec_ *)0x0);
-    uVar7 = 0x30;
+      uVar6 = (ulonglong)((int)uVar6 + 1);
+      ppAVar4 = af_script_classes + uVar6;
+    } while (af_script_classes[uVar6] != (AF_ScriptClassRec_ *)0x0);
+    charcode = 0x30;
     do {
-      uVar5 = FT_Get_Char_Index(pFVar2,uVar7);
-      if ((uVar5 != 0) && (uVar5 < (uint)param_1->glyph_count)) {
-        _Dst[uVar5] = _Dst[uVar5] | 0x80;
+      uVar3 = FT_Get_Char_Index(face,charcode);
+      if ((uVar3 != 0) && (uVar3 < (uint)globals->glyph_count)) {
+        _Dst[uVar3] = _Dst[uVar3] | 0x80;
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 0x3a);
+      charcode = charcode + 1;
+    } while (charcode < 0x3a);
   }
-  if ((param_1->module->fallback_script != 0x7f) && (0 < param_1->glyph_count)) {
+  if ((globals->module->fallback_script != 0x7f) && (0 < globals->glyph_count)) {
     do {
       if ((*_Dst & 0x7f) == 0x7f) {
-        bVar10 = *_Dst & 0x80;
-        *_Dst = bVar10;
-        *_Dst = (byte)param_1->module->fallback_script | bVar10;
+        bVar7 = *_Dst & 0x80;
+        *_Dst = bVar7;
+        *_Dst = (byte)globals->module->fallback_script | bVar7;
       }
-      uVar5 = (int)uVar11 + 1;
-      uVar11 = (ulonglong)uVar5;
+      uVar3 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar3;
       _Dst = _Dst + 1;
-    } while ((int)uVar5 < param_1->glyph_count);
+    } while ((int)uVar3 < globals->glyph_count);
   }
-  FT_Set_Charmap(pFVar2,pFVar3);
+  FT_Set_Charmap(face,charmap);
   return 0;
 }
 
@@ -244,106 +243,106 @@ int __cdecl af_face_globals_compute_script_coverage(AF_FaceGlobalsRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_latin_metrics_init_widths(AF_LatinMetricsRec_ *param_1,FT_FaceRec_ *param_2)
+void __cdecl af_latin_metrics_init_widths(AF_LatinMetricsRec_ *metrics,FT_FaceRec_ *face)
 
 {
   AF_ScriptClassRec_ *pAVar1;
   FT_GlyphSlotRec_ *pFVar2;
   AF_SegmentRec_ *pAVar3;
-  uint uVar4;
-  int iVar5;
-  AF_SegmentRec_ *pAVar6;
-  long lVar7;
+  uint glyph_index;
+  int iVar4;
+  AF_SegmentRec_ *pAVar5;
+  long lVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  AF_Dimension_ AVar10;
-  AF_LatinAxisRec_ *pAVar11;
-  AF_SegmentRec_ *pAVar12;
-  AF_AxisHintsRec_ *pAVar13;
+  AF_Dimension_ dim;
+  AF_LatinAxisRec_ *pAVar9;
+  AF_SegmentRec_ *pAVar10;
+  AF_AxisHintsRec_ *pAVar11;
   uint local_res8 [2];
   AF_GlyphHintsRec_ local_418;
   AF_ScriptMetricsRec_ local_378;
   uint local_340;
   
-  af_glyph_hints_init(&local_418,param_2->memory);
-  pAVar1 = (param_1->root).clazz;
-  param_1->axis[0].width_count = 0;
-  param_1->axis[1].width_count = 0;
-  uVar4 = FT_Get_Char_Index(param_2,pAVar1->standard_char);
-  if (((uVar4 != 0) && (iVar5 = FT_Load_Glyph(param_2,uVar4,1), iVar5 == 0)) &&
-     (pFVar2 = param_2->glyph, 0 < (pFVar2->outline).n_points)) {
+  af_glyph_hints_init(&local_418,face->memory);
+  pAVar1 = (metrics->root).clazz;
+  metrics->axis[0].width_count = 0;
+  metrics->axis[1].width_count = 0;
+  glyph_index = FT_Get_Char_Index(face,pAVar1->standard_char);
+  if (((glyph_index != 0) && (iVar4 = FT_Load_Glyph(face,glyph_index,1), iVar4 == 0)) &&
+     (pFVar2 = face->glyph, 0 < (pFVar2->outline).n_points)) {
     memset(&local_378,0,0x358);
-    local_340 = param_1->units_per_em;
+    local_340 = metrics->units_per_em;
     local_378.scaler.x_scale = 0x10000;
     local_378.scaler.y_scale = 0x10000;
     local_378.scaler.x_delta = 0;
     local_378.scaler.y_delta = 0;
     local_378.scaler.render_mode = FT_RENDER_MODE_NORMAL;
     local_378.scaler.flags = 0;
-    local_378.scaler.face = param_2;
+    local_378.scaler.face = face;
     af_glyph_hints_rescale(&local_418,&local_378);
-    iVar5 = af_glyph_hints_reload(&local_418,&pFVar2->outline);
-    if (iVar5 == 0) {
-      pAVar11 = param_1->axis;
-      pAVar13 = local_418.axis;
-      uVar8 = 0;
+    iVar4 = af_glyph_hints_reload(&local_418,&pFVar2->outline);
+    if (iVar4 == 0) {
+      pAVar9 = metrics->axis;
+      pAVar11 = local_418.axis;
+      uVar7 = 0;
       do {
-        AVar10 = (AF_Dimension_)uVar8;
+        dim = (AF_Dimension_)uVar7;
         local_res8[0] = 0;
-        iVar5 = af_latin_hints_compute_segments(&local_418,AVar10);
-        if (iVar5 != 0) break;
-        af_latin_hints_link_segments(&local_418,AVar10);
-        pAVar6 = pAVar13->segments;
-        pAVar12 = pAVar6 + pAVar13->num_segments;
-        uVar8 = 0;
-        if (pAVar6 < pAVar12) {
+        iVar4 = af_latin_hints_compute_segments(&local_418,dim);
+        if (iVar4 != 0) break;
+        af_latin_hints_link_segments(&local_418,dim);
+        pAVar5 = pAVar11->segments;
+        pAVar10 = pAVar5 + pAVar11->num_segments;
+        uVar7 = 0;
+        if (pAVar5 < pAVar10) {
           do {
-            pAVar3 = pAVar6->link;
-            uVar9 = uVar8;
-            if (((pAVar3 != (AF_SegmentRec_ *)0x0) && (pAVar3->link == pAVar6)) && (pAVar6 < pAVar3)
+            pAVar3 = pAVar5->link;
+            uVar8 = uVar7;
+            if (((pAVar3 != (AF_SegmentRec_ *)0x0) && (pAVar3->link == pAVar5)) && (pAVar5 < pAVar3)
                ) {
-              lVar7 = (int)pAVar6->pos - (int)pAVar3->pos;
-              if (lVar7 < 0) {
-                lVar7 = -lVar7;
+              lVar6 = (int)pAVar5->pos - (int)pAVar3->pos;
+              if (lVar6 < 0) {
+                lVar6 = -lVar6;
               }
-              if ((uint)uVar8 < 0x10) {
-                uVar9 = (ulonglong)((uint)uVar8 + 1);
-                pAVar11->widths[uVar8].org = lVar7;
+              if ((uint)uVar7 < 0x10) {
+                uVar8 = (ulonglong)((uint)uVar7 + 1);
+                pAVar9->widths[uVar7].org = lVar6;
               }
             }
-            pAVar6 = pAVar6 + 1;
-            uVar8 = uVar9;
-          } while (pAVar6 < pAVar12);
-          local_res8[0] = (uint)uVar9;
+            pAVar5 = pAVar5 + 1;
+            uVar7 = uVar8;
+          } while (pAVar5 < pAVar10);
+          local_res8[0] = (uint)uVar8;
         }
-        af_sort_and_quantize_widths(local_res8,pAVar11->widths,local_340 / 100);
-        uVar8 = (ulonglong)(AVar10 + AF_DIMENSION_VERT);
-        pAVar11->width_count = local_res8[0];
-        pAVar13 = pAVar13 + 1;
+        af_sort_and_quantize_widths(local_res8,pAVar9->widths,local_340 / 100);
+        uVar7 = (ulonglong)(dim + AF_DIMENSION_VERT);
+        pAVar9->width_count = local_res8[0];
         pAVar11 = pAVar11 + 1;
-      } while ((int)(AVar10 + AF_DIMENSION_VERT) < 2);
+        pAVar9 = pAVar9 + 1;
+      } while ((int)(dim + AF_DIMENSION_VERT) < 2);
     }
   }
-  if (param_1->axis[0].width_count == 0) {
-    iVar5 = param_1->units_per_em * 0x32;
-    lVar7 = (int)((iVar5 >> 0x1f & 0x7ffU) + iVar5) >> 0xb;
+  if (metrics->axis[0].width_count == 0) {
+    iVar4 = metrics->units_per_em * 0x32;
+    lVar6 = (int)((iVar4 >> 0x1f & 0x7ffU) + iVar4) >> 0xb;
   }
   else {
-    lVar7 = param_1->axis[0].widths[0].org;
+    lVar6 = metrics->axis[0].widths[0].org;
   }
-  param_1->axis[0].standard_width = lVar7;
-  param_1->axis[0].extra_light = '\0';
-  param_1->axis[0].edge_distance_threshold = lVar7 / 5;
-  if (param_1->axis[1].width_count == 0) {
-    iVar5 = param_1->units_per_em * 0x32;
-    lVar7 = (int)((iVar5 >> 0x1f & 0x7ffU) + iVar5) >> 0xb;
+  metrics->axis[0].standard_width = lVar6;
+  metrics->axis[0].extra_light = '\0';
+  metrics->axis[0].edge_distance_threshold = lVar6 / 5;
+  if (metrics->axis[1].width_count == 0) {
+    iVar4 = metrics->units_per_em * 0x32;
+    lVar6 = (int)((iVar4 >> 0x1f & 0x7ffU) + iVar4) >> 0xb;
   }
   else {
-    lVar7 = param_1->axis[1].widths[0].org;
+    lVar6 = metrics->axis[1].widths[0].org;
   }
-  param_1->axis[1].edge_distance_threshold = lVar7 / 5;
-  param_1->axis[1].standard_width = lVar7;
-  param_1->axis[1].extra_light = '\0';
+  metrics->axis[1].edge_distance_threshold = lVar6 / 5;
+  metrics->axis[1].standard_width = lVar6;
+  metrics->axis[1].extra_light = '\0';
   af_glyph_hints_done(&local_418);
   return;
 }
@@ -353,7 +352,7 @@ void __cdecl af_latin_metrics_init_widths(AF_LatinMetricsRec_ *param_1,FT_FaceRe
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_indic_metrics_scale(AF_CJKMetricsRec_ *param_1,AF_ScalerRec_ *param_2)
+void __cdecl af_indic_metrics_scale(AF_CJKMetricsRec_ *metrics,AF_ScalerRec_ *scaler)
 
 {
   long lVar1;
@@ -363,21 +362,21 @@ void __cdecl af_indic_metrics_scale(AF_CJKMetricsRec_ *param_1,AF_ScalerRec_ *pa
   FT_Render_Mode_ FVar5;
   uint uVar6;
   
-  lVar1 = param_2->x_scale;
-  lVar2 = param_2->y_scale;
-  lVar3 = param_2->x_delta;
-  lVar4 = param_2->y_delta;
-  FVar5 = param_2->render_mode;
-  uVar6 = param_2->flags;
-  (param_1->root).scaler.face = param_2->face;
-  (param_1->root).scaler.x_scale = lVar1;
-  (param_1->root).scaler.y_scale = lVar2;
-  (param_1->root).scaler.x_delta = lVar3;
-  (param_1->root).scaler.y_delta = lVar4;
-  (param_1->root).scaler.render_mode = FVar5;
-  (param_1->root).scaler.flags = uVar6;
-  af_cjk_metrics_scale_dim(param_1,param_2,AF_DIMENSION_HORZ);
-  af_cjk_metrics_scale_dim(param_1,param_2,AF_DIMENSION_VERT);
+  lVar1 = scaler->x_scale;
+  lVar2 = scaler->y_scale;
+  lVar3 = scaler->x_delta;
+  lVar4 = scaler->y_delta;
+  FVar5 = scaler->render_mode;
+  uVar6 = scaler->flags;
+  (metrics->root).scaler.face = scaler->face;
+  (metrics->root).scaler.x_scale = lVar1;
+  (metrics->root).scaler.y_scale = lVar2;
+  (metrics->root).scaler.x_delta = lVar3;
+  (metrics->root).scaler.y_delta = lVar4;
+  (metrics->root).scaler.render_mode = FVar5;
+  (metrics->root).scaler.flags = uVar6;
+  af_cjk_metrics_scale_dim(metrics,scaler,AF_DIMENSION_HORZ);
+  af_cjk_metrics_scale_dim(metrics,scaler,AF_DIMENSION_VERT);
   return;
 }
 
@@ -386,106 +385,106 @@ void __cdecl af_indic_metrics_scale(AF_CJKMetricsRec_ *param_1,AF_ScalerRec_ *pa
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_cjk_metrics_init_widths(AF_CJKMetricsRec_ *param_1,FT_FaceRec_ *param_2)
+void __cdecl af_cjk_metrics_init_widths(AF_CJKMetricsRec_ *metrics,FT_FaceRec_ *face)
 
 {
   AF_ScriptClassRec_ *pAVar1;
   FT_GlyphSlotRec_ *pFVar2;
   AF_SegmentRec_ *pAVar3;
-  uint uVar4;
-  int iVar5;
-  AF_SegmentRec_ *pAVar6;
-  long lVar7;
+  uint glyph_index;
+  int iVar4;
+  AF_SegmentRec_ *pAVar5;
+  long lVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  AF_Dimension_ AVar10;
-  AF_CJKAxisRec_ *pAVar11;
-  AF_SegmentRec_ *pAVar12;
-  AF_AxisHintsRec_ *pAVar13;
+  AF_Dimension_ dim;
+  AF_CJKAxisRec_ *pAVar9;
+  AF_SegmentRec_ *pAVar10;
+  AF_AxisHintsRec_ *pAVar11;
   uint local_res8 [2];
   AF_GlyphHintsRec_ local_3a8;
   AF_ScriptMetricsRec_ local_308;
   uint local_2d0;
   
-  af_glyph_hints_init(&local_3a8,param_2->memory);
-  pAVar1 = (param_1->root).clazz;
-  param_1->axis[0].width_count = 0;
-  param_1->axis[1].width_count = 0;
-  uVar4 = FT_Get_Char_Index(param_2,pAVar1->standard_char);
-  if (((uVar4 != 0) && (iVar5 = FT_Load_Glyph(param_2,uVar4,1), iVar5 == 0)) &&
-     (pFVar2 = param_2->glyph, 0 < (pFVar2->outline).n_points)) {
+  af_glyph_hints_init(&local_3a8,face->memory);
+  pAVar1 = (metrics->root).clazz;
+  metrics->axis[0].width_count = 0;
+  metrics->axis[1].width_count = 0;
+  glyph_index = FT_Get_Char_Index(face,pAVar1->standard_char);
+  if (((glyph_index != 0) && (iVar4 = FT_Load_Glyph(face,glyph_index,1), iVar4 == 0)) &&
+     (pFVar2 = face->glyph, 0 < (pFVar2->outline).n_points)) {
     memset(&local_308,0,0x2e8);
-    local_2d0 = param_1->units_per_em;
+    local_2d0 = metrics->units_per_em;
     local_308.scaler.x_scale = 0x10000;
     local_308.scaler.y_scale = 0x10000;
     local_308.scaler.x_delta = 0;
     local_308.scaler.y_delta = 0;
     local_308.scaler.render_mode = FT_RENDER_MODE_NORMAL;
     local_308.scaler.flags = 0;
-    local_308.scaler.face = param_2;
+    local_308.scaler.face = face;
     af_glyph_hints_rescale(&local_3a8,&local_308);
-    iVar5 = af_glyph_hints_reload(&local_3a8,&pFVar2->outline);
-    if (iVar5 == 0) {
-      pAVar11 = param_1->axis;
-      pAVar13 = local_3a8.axis;
-      uVar8 = 0;
+    iVar4 = af_glyph_hints_reload(&local_3a8,&pFVar2->outline);
+    if (iVar4 == 0) {
+      pAVar9 = metrics->axis;
+      pAVar11 = local_3a8.axis;
+      uVar7 = 0;
       do {
-        AVar10 = (AF_Dimension_)uVar8;
+        dim = (AF_Dimension_)uVar7;
         local_res8[0] = 0;
-        iVar5 = af_latin_hints_compute_segments(&local_3a8,AVar10);
-        if (iVar5 != 0) break;
-        af_latin_hints_link_segments(&local_3a8,AVar10);
-        pAVar6 = pAVar13->segments;
-        pAVar12 = pAVar6 + pAVar13->num_segments;
-        uVar8 = 0;
-        if (pAVar6 < pAVar12) {
+        iVar4 = af_latin_hints_compute_segments(&local_3a8,dim);
+        if (iVar4 != 0) break;
+        af_latin_hints_link_segments(&local_3a8,dim);
+        pAVar5 = pAVar11->segments;
+        pAVar10 = pAVar5 + pAVar11->num_segments;
+        uVar7 = 0;
+        if (pAVar5 < pAVar10) {
           do {
-            pAVar3 = pAVar6->link;
-            uVar9 = uVar8;
-            if (((pAVar3 != (AF_SegmentRec_ *)0x0) && (pAVar3->link == pAVar6)) && (pAVar6 < pAVar3)
+            pAVar3 = pAVar5->link;
+            uVar8 = uVar7;
+            if (((pAVar3 != (AF_SegmentRec_ *)0x0) && (pAVar3->link == pAVar5)) && (pAVar5 < pAVar3)
                ) {
-              lVar7 = (int)pAVar6->pos - (int)pAVar3->pos;
-              if (lVar7 < 0) {
-                lVar7 = -lVar7;
+              lVar6 = (int)pAVar5->pos - (int)pAVar3->pos;
+              if (lVar6 < 0) {
+                lVar6 = -lVar6;
               }
-              if ((uint)uVar8 < 0x10) {
-                uVar9 = (ulonglong)((uint)uVar8 + 1);
-                pAVar11->widths[uVar8].org = lVar7;
+              if ((uint)uVar7 < 0x10) {
+                uVar8 = (ulonglong)((uint)uVar7 + 1);
+                pAVar9->widths[uVar7].org = lVar6;
               }
             }
-            pAVar6 = pAVar6 + 1;
-            uVar8 = uVar9;
-          } while (pAVar6 < pAVar12);
-          local_res8[0] = (uint)uVar9;
+            pAVar5 = pAVar5 + 1;
+            uVar7 = uVar8;
+          } while (pAVar5 < pAVar10);
+          local_res8[0] = (uint)uVar8;
         }
-        af_sort_and_quantize_widths(local_res8,pAVar11->widths,local_2d0 / 100);
-        uVar8 = (ulonglong)(AVar10 + AF_DIMENSION_VERT);
-        pAVar11->width_count = local_res8[0];
-        pAVar13 = pAVar13 + 1;
+        af_sort_and_quantize_widths(local_res8,pAVar9->widths,local_2d0 / 100);
+        uVar7 = (ulonglong)(dim + AF_DIMENSION_VERT);
+        pAVar9->width_count = local_res8[0];
         pAVar11 = pAVar11 + 1;
-      } while ((int)(AVar10 + AF_DIMENSION_VERT) < 2);
+        pAVar9 = pAVar9 + 1;
+      } while ((int)(dim + AF_DIMENSION_VERT) < 2);
     }
   }
-  if (param_1->axis[0].width_count == 0) {
-    iVar5 = param_1->units_per_em * 0x32;
-    lVar7 = (int)((iVar5 >> 0x1f & 0x7ffU) + iVar5) >> 0xb;
+  if (metrics->axis[0].width_count == 0) {
+    iVar4 = metrics->units_per_em * 0x32;
+    lVar6 = (int)((iVar4 >> 0x1f & 0x7ffU) + iVar4) >> 0xb;
   }
   else {
-    lVar7 = param_1->axis[0].widths[0].org;
+    lVar6 = metrics->axis[0].widths[0].org;
   }
-  param_1->axis[0].standard_width = lVar7;
-  param_1->axis[0].extra_light = '\0';
-  param_1->axis[0].edge_distance_threshold = lVar7 / 5;
-  if (param_1->axis[1].width_count == 0) {
-    iVar5 = param_1->units_per_em * 0x32;
-    lVar7 = (int)((iVar5 >> 0x1f & 0x7ffU) + iVar5) >> 0xb;
+  metrics->axis[0].standard_width = lVar6;
+  metrics->axis[0].extra_light = '\0';
+  metrics->axis[0].edge_distance_threshold = lVar6 / 5;
+  if (metrics->axis[1].width_count == 0) {
+    iVar4 = metrics->units_per_em * 0x32;
+    lVar6 = (int)((iVar4 >> 0x1f & 0x7ffU) + iVar4) >> 0xb;
   }
   else {
-    lVar7 = param_1->axis[1].widths[0].org;
+    lVar6 = metrics->axis[1].widths[0].org;
   }
-  param_1->axis[1].edge_distance_threshold = lVar7 / 5;
-  param_1->axis[1].standard_width = lVar7;
-  param_1->axis[1].extra_light = '\0';
+  metrics->axis[1].edge_distance_threshold = lVar6 / 5;
+  metrics->axis[1].standard_width = lVar6;
+  metrics->axis[1].extra_light = '\0';
   af_glyph_hints_done(&local_3a8);
   return;
 }
@@ -495,20 +494,20 @@ void __cdecl af_cjk_metrics_init_widths(AF_CJKMetricsRec_ *param_1,FT_FaceRec_ *
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_indic_hints_init(AF_GlyphHintsRec_ *param_1,AF_CJKMetricsRec_ *param_2)
+int __cdecl af_indic_hints_init(AF_GlyphHintsRec_ *hints,AF_CJKMetricsRec_ *metrics)
 
 {
   FT_Render_Mode_ FVar1;
   uint uVar2;
   AF_GlyphHintsRec_ *pAVar3;
   
-  pAVar3 = param_1;
-  af_glyph_hints_rescale(param_1,&param_2->root);
-  param_1->x_scale = param_2->axis[0].scale;
-  param_1->x_delta = param_2->axis[0].delta;
-  param_1->y_scale = param_2->axis[1].scale;
-  param_1->y_delta = param_2->axis[1].delta;
-  FVar1 = (param_2->root).scaler.render_mode;
+  pAVar3 = hints;
+  af_glyph_hints_rescale(hints,&metrics->root);
+  hints->x_scale = metrics->axis[0].scale;
+  hints->x_delta = metrics->axis[0].delta;
+  hints->y_scale = metrics->axis[1].scale;
+  hints->y_delta = metrics->axis[1].delta;
+  FVar1 = (metrics->root).scaler.render_mode;
   uVar2 = (uint)(FVar1 - FT_RENDER_MODE_MONO < 2);
   if ((FVar1 - FT_RENDER_MODE_MONO & 0xfffffffd) == 0) {
     uVar2 = uVar2 | 2;
@@ -529,14 +528,14 @@ int __cdecl af_indic_hints_init(AF_GlyphHintsRec_ *param_1,AF_CJKMetricsRec_ *pa
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_loader_done(AF_ModuleRec_ *param_1)
+void __cdecl af_loader_done(AF_ModuleRec_ *module)
 
 {
-  af_glyph_hints_done(&param_1->loader[0].hints);
-  param_1->loader[0].face = (FT_FaceRec_ *)0x0;
-  param_1->loader[0].globals = (AF_FaceGlobalsRec_ *)0x0;
-  FT_GlyphLoader_Done(param_1->loader[0].gloader);
-  param_1->loader[0].gloader = (FT_GlyphLoaderRec_ *)0x0;
+  af_glyph_hints_done(&module->loader[0].hints);
+  module->loader[0].face = (FT_FaceRec_ *)0x0;
+  module->loader[0].globals = (AF_FaceGlobalsRec_ *)0x0;
+  FT_GlyphLoader_Done(module->loader[0].gloader);
+  module->loader[0].gloader = (FT_GlyphLoaderRec_ *)0x0;
   return;
 }
 
@@ -546,50 +545,50 @@ void __cdecl af_loader_done(AF_ModuleRec_ *param_1)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-af_indic_hints_apply(AF_GlyphHintsRec_ *param_1,FT_Outline_ *param_2,AF_CJKMetricsRec_ *param_3)
+af_indic_hints_apply(AF_GlyphHintsRec_ *hints,FT_Outline_ *outline,AF_CJKMetricsRec_ *metrics)
 
 {
   byte bVar1;
   int iVar2;
-  AF_Dimension_ AVar3;
+  AF_Dimension_ dim;
   
-  iVar2 = af_glyph_hints_reload(param_1,param_2);
+  iVar2 = af_glyph_hints_reload(hints,outline);
   if (iVar2 == 0) {
-    if ((param_1->scaler_flags & 1) == 0) {
-      iVar2 = af_cjk_hints_detect_features(param_1,AF_DIMENSION_HORZ);
+    if ((hints->scaler_flags & 1) == 0) {
+      iVar2 = af_cjk_hints_detect_features(hints,AF_DIMENSION_HORZ);
       if (iVar2 != 0) {
         return iVar2;
       }
-      af_cjk_hints_compute_blue_edges(param_1,param_3,AF_DIMENSION_HORZ);
+      af_cjk_hints_compute_blue_edges(hints,metrics,AF_DIMENSION_HORZ);
       iVar2 = 0;
     }
-    if ((param_1->scaler_flags & 2) == 0) {
-      iVar2 = af_cjk_hints_detect_features(param_1,AF_DIMENSION_VERT);
+    if ((hints->scaler_flags & 2) == 0) {
+      iVar2 = af_cjk_hints_detect_features(hints,AF_DIMENSION_VERT);
       if (iVar2 != 0) {
         return iVar2;
       }
-      af_cjk_hints_compute_blue_edges(param_1,param_3,AF_DIMENSION_VERT);
+      af_cjk_hints_compute_blue_edges(hints,metrics,AF_DIMENSION_VERT);
       iVar2 = 0;
     }
-    AVar3 = AF_DIMENSION_HORZ;
+    dim = AF_DIMENSION_HORZ;
     do {
-      if (AVar3 == AF_DIMENSION_HORZ) {
-        bVar1 = (byte)param_1->scaler_flags & 1;
+      if (dim == AF_DIMENSION_HORZ) {
+        bVar1 = (byte)hints->scaler_flags & 1;
 joined_r0x0001430ac68f:
         if (bVar1 == 0) {
-          af_cjk_hint_edges(param_1,AVar3);
-          af_cjk_align_edge_points(param_1,AVar3);
-          af_glyph_hints_align_strong_points(param_1,AVar3);
-          af_glyph_hints_align_weak_points(param_1,AVar3);
+          af_cjk_hint_edges(hints,dim);
+          af_cjk_align_edge_points(hints,dim);
+          af_glyph_hints_align_strong_points(hints,dim);
+          af_glyph_hints_align_weak_points(hints,dim);
         }
       }
-      else if (AVar3 == AF_DIMENSION_VERT) {
-        bVar1 = (byte)param_1->scaler_flags & 2;
+      else if (dim == AF_DIMENSION_VERT) {
+        bVar1 = (byte)hints->scaler_flags & 2;
         goto joined_r0x0001430ac68f;
       }
-      AVar3 = AVar3 + AF_DIMENSION_VERT;
-    } while ((int)AVar3 < 2);
-    af_glyph_hints_save(param_1,param_2);
+      dim = dim + AF_DIMENSION_VERT;
+    } while ((int)dim < 2);
+    af_glyph_hints_save(hints,outline);
   }
   return iVar2;
 }
@@ -599,8 +598,8 @@ joined_r0x0001430ac68f:
 
 int __cdecl
 af_axis_hints_new_edge
-          (AF_AxisHintsRec_ *param_1,int param_2,AF_Direction_ param_3,FT_MemoryRec_ *param_4,
-          AF_EdgeRec_ **param_5)
+          (AF_AxisHintsRec_ *axis,int fpos,AF_Direction_ dir,FT_MemoryRec_ *memory,
+          AF_EdgeRec_ **anedge)
 
 {
   AF_SegmentRec_ *pAVar1;
@@ -626,31 +625,30 @@ af_axis_hints_new_edge
   int local_res8 [2];
   
   local_res8[0] = 0;
-  iVar2 = param_1->max_edges;
-  if (iVar2 <= param_1->num_edges) {
+  iVar2 = axis->max_edges;
+  if (iVar2 <= axis->num_edges) {
     if (0x1c71c70 < iVar2) {
-      *param_5 = (AF_EdgeRec_ *)0x0;
+      *anedge = (AF_EdgeRec_ *)0x0;
       return 0x40;
     }
     lVar20 = iVar2 + 4 + (iVar2 >> 2);
     if ((lVar20 < iVar2) || (0x1c71c71 < lVar20)) {
       lVar20 = 0x1c71c71;
     }
-    pAVar18 = ft_mem_realloc(param_4,0x48,iVar2,lVar20,param_1->edges,local_res8);
-    param_1->edges = pAVar18;
+    pAVar18 = ft_mem_realloc(memory,0x48,iVar2,lVar20,axis->edges,local_res8);
+    axis->edges = pAVar18;
     if (local_res8[0] != 0) {
-      *param_5 = (AF_EdgeRec_ *)0x0;
+      *anedge = (AF_EdgeRec_ *)0x0;
       return local_res8[0];
     }
-    param_1->max_edges = lVar20;
+    axis->max_edges = lVar20;
   }
-  pAVar3 = param_1->edges;
-  pAVar18 = pAVar3 + param_1->num_edges;
+  pAVar3 = axis->edges;
+  pAVar18 = pAVar3 + axis->num_edges;
   pAVar8 = pAVar18;
   for (; pAVar3 < pAVar18; pAVar18 = pAVar18 + -1) {
     pAVar19 = pAVar8 + -1;
-    if ((pAVar19->fpos < param_2) || ((pAVar19->fpos == param_2 && (param_3 == param_1->major_dir)))
-       ) break;
+    if ((pAVar19->fpos < fpos) || ((pAVar19->fpos == fpos && (dir == axis->major_dir)))) break;
     uVar9 = *(undefined2 *)&pAVar19->field_0x2;
     lVar20 = pAVar19->opos;
     lVar10 = pAVar8[-1].pos;
@@ -686,7 +684,7 @@ af_axis_hints_new_edge
     pAVar18->last = pAVar1;
     pAVar8 = pAVar19;
   }
-  param_1->num_edges = param_1->num_edges + 1;
+  axis->num_edges = axis->num_edges + 1;
   pAVar18->fpos = 0;
   *(undefined2 *)&pAVar18->field_0x2 = 0;
   pAVar18->opos = 0;
@@ -703,9 +701,9 @@ af_axis_hints_new_edge
   pAVar18->score = 0;
   pAVar18->first = (AF_SegmentRec_ *)0x0;
   pAVar18->last = (AF_SegmentRec_ *)0x0;
-  pAVar18->fpos = (short)param_2;
-  pAVar18->dir = (char)param_3;
-  *param_5 = pAVar18;
+  pAVar18->fpos = (short)fpos;
+  pAVar18->dir = (char)dir;
+  *anedge = pAVar18;
   return local_res8[0];
 }
 
@@ -714,23 +712,23 @@ af_axis_hints_new_edge
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_property_set(FT_ModuleRec_ *param_1,char *param_2,void *param_3)
+int __cdecl af_property_set(FT_ModuleRec_ *ft_module,char *property_name,void *value)
 
 {
   int iVar1;
   AF_FaceGlobalsRec_ *local_res8;
   
-  iVar1 = strcmp(param_2,"fallback-script");
+  iVar1 = strcmp(property_name,"fallback-script");
   if (iVar1 == 0) {
-    *(undefined4 *)&param_1[1].clazz = *(undefined4 *)param_3;
+    *(undefined4 *)&ft_module[1].clazz = *(undefined4 *)value;
     return 0;
   }
-  iVar1 = strcmp(param_2,"increase-x-height");
+  iVar1 = strcmp(property_name,"increase-x-height");
   if (iVar1 == 0) {
     iVar1 = af_property_get_face_globals
-                      (*(FT_FaceRec_ **)param_3,&local_res8,(AF_ModuleRec_ *)param_1);
+                      (*(FT_FaceRec_ **)value,&local_res8,(AF_ModuleRec_ *)ft_module);
     if (iVar1 == 0) {
-      local_res8->increase_x_height = *(uint *)((longlong)param_3 + 8);
+      local_res8->increase_x_height = *(uint *)((longlong)value + 8);
       return 0;
     }
   }
@@ -747,8 +745,8 @@ int __cdecl af_property_set(FT_ModuleRec_ *param_1,char *param_2,void *param_3)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-af_loader_load_g(AF_LoaderRec_ *param_1,AF_ScalerRec_ *param_2,uint param_3,int param_4,uint param_5
-                )
+af_loader_load_g(AF_LoaderRec_ *loader,AF_ScalerRec_ *scaler,uint glyph_index,int load_flags,
+                uint depth)
 
 {
   FT_Vector_ *pFVar1;
@@ -760,27 +758,27 @@ af_loader_load_g(AF_LoaderRec_ *param_1,AF_ScalerRec_ *param_2,uint param_3,int 
   short sVar7;
   int iVar8;
   AF_ScriptMetricsRec_ *pAVar9;
-  FT_GlyphLoaderRec_ *pFVar10;
-  _func___cdecl_void_AF_GlyphHintsRec__ptr_FT_Outline__ptr_AF_ScriptMetricsRec__ptr *p_Var11;
-  AF_EdgeRec_ *pAVar12;
+  FT_GlyphLoaderRec_ *loader_00;
+  _func___cdecl_void_AF_GlyphHintsRec__ptr_FT_Outline__ptr_AF_ScriptMetricsRec__ptr *p_Var10;
+  AF_EdgeRec_ *pAVar11;
+  FT_Vector_ FVar12;
   FT_Vector_ FVar13;
-  FT_Vector_ FVar14;
-  FT_Slot_InternalRec_ *pFVar15;
-  uchar uVar16;
-  int iVar17;
-  long lVar18;
-  int iVar19;
-  longlong lVar20;
-  uint uVar21;
+  FT_Slot_InternalRec_ *pFVar14;
+  uchar uVar15;
+  int iVar16;
+  long lVar17;
+  int iVar18;
+  longlong lVar19;
+  uint uVar20;
+  uint xOffset;
+  FT_Vector_ *pFVar21;
   uint uVar22;
-  FT_Vector_ *pFVar23;
-  uint uVar24;
-  FT_GlyphSlotRec_ *pFVar25;
+  FT_GlyphSlotRec_ *pFVar23;
+  int iVar24;
+  longlong lVar25;
   int iVar26;
-  longlong lVar27;
-  int iVar28;
-  uint uVar29;
-  uint uVar30;
+  uint uVar27;
+  uint yOffset;
   FT_Vector_ local_res8;
   AF_ScalerRec_ *local_res10;
   uint local_res18;
@@ -799,264 +797,265 @@ af_loader_load_g(AF_LoaderRec_ *param_1,AF_ScalerRec_ *param_2,uint param_3,int 
   longlong lStack_50;
   undefined1 auStack_48 [16];
   undefined8 local_38;
-  undefined1 auVar31 [28];
-  undefined1 auVar32 [16];
+  undefined1 auVar28 [28];
+  undefined1 auVar29 [16];
   
-  pAVar9 = param_1->metrics;
-  pFVar25 = param_1->face->glyph;
-  pFVar10 = param_1->gloader;
-  local_60 = pFVar25->internal;
-  local_res8 = (FT_Vector_)param_1;
-  local_res10 = param_2;
-  local_res18 = param_3;
-  local_res20 = param_4;
-  local_90 = pFVar25;
-  iVar17 = FT_Load_Glyph(param_1->face,param_3,param_4 | 0x2000);
-  if (iVar17 != 0) {
-    return iVar17;
+  pAVar9 = loader->metrics;
+  pFVar23 = loader->face->glyph;
+  loader_00 = loader->gloader;
+  local_60 = pFVar23->internal;
+  local_res8 = (FT_Vector_)loader;
+  local_res10 = scaler;
+  local_res18 = glyph_index;
+  local_res20 = load_flags;
+  local_90 = pFVar23;
+  iVar16 = FT_Load_Glyph(loader->face,glyph_index,load_flags | 0x2000);
+  if (iVar16 != 0) {
+    return iVar16;
   }
-  uVar16 = local_60->glyph_transformed;
-  param_1->transformed = uVar16;
-  if (uVar16 != '\0') {
+  uVar15 = local_60->glyph_transformed;
+  loader->transformed = uVar15;
+  if (uVar15 != '\0') {
     local_70 = local_60->glyph_matrix;
-    param_1->trans_matrix = local_70;
-    param_1->trans_delta = local_60->glyph_delta;
+    loader->trans_matrix = local_70;
+    loader->trans_delta = local_60->glyph_delta;
     FT_Matrix_Invert(&local_70);
-    FT_Vector_Transform(&param_1->trans_delta,&local_70);
+    FT_Vector_Transform(&loader->trans_delta,&local_70);
   }
-  if (pFVar25->format == FT_GLYPH_FORMAT_COMPOSITE) {
-    local_80 = (uint)(pFVar10->base).outline.n_points;
-    uVar29 = pFVar25->num_subglyphs;
-    iVar17 = FT_GlyphLoader_CheckSubGlyphs(pFVar10,uVar29);
-    if (iVar17 != 0) {
-      return iVar17;
+  if (pFVar23->format == FT_GLYPH_FORMAT_COMPOSITE) {
+    local_80 = (uint)(loader_00->base).outline.n_points;
+    uVar27 = pFVar23->num_subglyphs;
+    iVar16 = FT_GlyphLoader_CheckSubGlyphs(loader_00,uVar27);
+    if (iVar16 != 0) {
+      return iVar16;
     }
-    memcpy((pFVar10->current).subglyphs,pFVar25->subglyphs,(ulonglong)uVar29 << 5);
-    (pFVar10->current).num_subglyphs = uVar29;
+    memcpy((loader_00->current).subglyphs,pFVar23->subglyphs,(ulonglong)uVar27 << 5);
+    (loader_00->current).num_subglyphs = uVar27;
     local_a0 = 0;
     local_b8 = 0;
-    if (uVar29 != 0) {
-      local_7c = param_5 + 1;
-      local_78 = (ulonglong)(pFVar10->base).num_subglyphs << 5;
+    if (uVar27 != 0) {
+      local_7c = depth + 1;
+      local_78 = (ulonglong)(loader_00->base).num_subglyphs << 5;
       do {
-        FVar13 = *(FT_Vector_ *)((longlong)param_1 + 0xdc);
-        FVar14 = *(FT_Vector_ *)((longlong)param_1 + 0xe4);
-        uVar21 = (uint)(pFVar10->base).outline.n_points;
-        iVar17 = af_loader_load_g(param_1,local_res10,
-                                  *(uint *)((longlong)&((pFVar10->base).subglyphs)->index + local_78
-                                           ),local_res20,local_7c);
-        if (iVar17 != 0) {
-          return iVar17;
+        FVar12 = *(FT_Vector_ *)((longlong)loader + 0xdc);
+        FVar13 = *(FT_Vector_ *)((longlong)loader + 0xe4);
+        uVar20 = (uint)(loader_00->base).outline.n_points;
+        iVar16 = af_loader_load_g(loader,local_res10,
+                                  *(uint *)((longlong)&((loader_00->base).subglyphs)->index +
+                                           local_78),local_res20,local_7c);
+        if (iVar16 != 0) {
+          return iVar16;
         }
-        lVar27 = (longlong)&((pFVar10->base).subglyphs)->index + local_78;
-        local_70._0_8_ = lVar27;
-        if ((*(ushort *)(lVar27 + 4) & 0x200) == 0) {
-          *(FT_Vector_ *)((longlong)param_1 + 0xdc) = FVar13;
-          *(FT_Vector_ *)((longlong)param_1 + 0xe4) = FVar14;
+        lVar25 = (longlong)&((loader_00->base).subglyphs)->index + local_78;
+        local_70._0_8_ = lVar25;
+        if ((*(ushort *)(lVar25 + 4) & 0x200) == 0) {
+          *(FT_Vector_ *)((longlong)loader + 0xdc) = FVar12;
+          *(FT_Vector_ *)((longlong)loader + 0xe4) = FVar13;
         }
-        uVar24 = (int)(pFVar10->base).outline.n_points - uVar21;
-        if ((*(byte *)(lVar27 + 4) & 200) != 0) {
-          pFVar23 = (pFVar10->base).outline.points + uVar21;
-          pFVar1 = pFVar23 + uVar24;
-          if (pFVar23 < pFVar1) {
+        uVar22 = (int)(loader_00->base).outline.n_points - uVar20;
+        if ((*(byte *)(lVar25 + 4) & 200) != 0) {
+          pFVar21 = (loader_00->base).outline.points + uVar20;
+          pFVar1 = pFVar21 + uVar22;
+          if (pFVar21 < pFVar1) {
             do {
-              FT_Vector_Transform(pFVar23,(FT_Matrix_ *)(lVar27 + 0x10));
-              pFVar23 = pFVar23 + 1;
-            } while (pFVar23 < pFVar1);
-            param_1 = (AF_LoaderRec_ *)local_res8;
-            lVar27 = local_70._0_8_;
+              FT_Vector_Transform(pFVar21,(FT_Matrix_ *)(lVar25 + 0x10));
+              pFVar21 = pFVar21 + 1;
+            } while (pFVar21 < pFVar1);
+            loader = (AF_LoaderRec_ *)local_res8;
+            lVar25 = local_70._0_8_;
           }
         }
-        if ((*(byte *)(lVar27 + 4) & 2) == 0) {
-          if ((uVar21 <= *(int *)(lVar27 + 8) + local_80) || (uVar24 <= *(uint *)(lVar27 + 0xc))) {
+        if ((*(byte *)(lVar25 + 4) & 2) == 0) {
+          if ((uVar20 <= *(int *)(lVar25 + 8) + local_80) || (uVar22 <= *(uint *)(lVar25 + 0xc))) {
             return 0x15;
           }
-          pFVar23 = (pFVar10->base).outline.points;
-          lVar20 = (ulonglong)(*(uint *)(lVar27 + 0xc) + uVar21) + (ulonglong)local_80;
-          uVar22 = pFVar23[(ulonglong)local_80 + (longlong)*(int *)(lVar27 + 8)].x -
-                   pFVar23[lVar20].x;
-          uVar30 = pFVar23[(ulonglong)local_80 + (longlong)*(int *)(lVar27 + 8)].y -
-                   pFVar23[lVar20].y;
+          pFVar21 = (loader_00->base).outline.points;
+          lVar19 = (ulonglong)(*(uint *)(lVar25 + 0xc) + uVar20) + (ulonglong)local_80;
+          xOffset = pFVar21[(ulonglong)local_80 + (longlong)*(int *)(lVar25 + 8)].x -
+                    pFVar21[lVar19].x;
+          yOffset = pFVar21[(ulonglong)local_80 + (longlong)*(int *)(lVar25 + 8)].y -
+                    pFVar21[lVar19].y;
         }
         else {
-          lVar18 = FT_MulFix(*(long *)(lVar27 + 8),*(long *)((longlong)param_1 + 0x20));
-          uVar22 = lVar18 + *(long *)((longlong)param_1 + 0x24) + 0x20 & 0xffffffc0;
-          lVar18 = FT_MulFix(*(long *)(local_70._0_8_ + 0xc),*(long *)((longlong)param_1 + 0x28));
-          uVar30 = *(long *)((longlong)param_1 + 0x2c) + 0x20 + lVar18 & 0xffffffc0;
+          lVar17 = FT_MulFix(*(long *)(lVar25 + 8),*(long *)((longlong)loader + 0x20));
+          xOffset = lVar17 + *(long *)((longlong)loader + 0x24) + 0x20 & 0xffffffc0;
+          lVar17 = FT_MulFix(*(long *)(local_70._0_8_ + 0xc),*(long *)((longlong)loader + 0x28));
+          yOffset = *(long *)((longlong)loader + 0x2c) + 0x20 + lVar17 & 0xffffffc0;
         }
-        uVar2 = (pFVar10->base).outline.n_contours;
-        uVar3 = *(undefined4 *)&(pFVar10->base).outline.field_0x4;
-        uVar4 = (pFVar10->base).outline.points;
-        uVar5 = (pFVar10->base).outline.tags;
-        uVar6 = (pFVar10->base).outline.contours;
-        auVar32._8_8_ = uVar6;
-        auVar32._0_8_ = uVar5;
-        auVar31._12_16_ = auVar32;
-        auVar31._4_8_ = uVar4;
-        auVar31._0_4_ = uVar3;
-        local_38._0_4_ = (pFVar10->base).outline.flags;
-        local_38._4_4_ = *(undefined4 *)&(pFVar10->base).outline.field_0x24;
-        local_58._2_2_ = (short)uVar24;
+        uVar2 = (loader_00->base).outline.n_contours;
+        uVar3 = *(undefined4 *)&(loader_00->base).outline.field_0x4;
+        uVar4 = (loader_00->base).outline.points;
+        uVar5 = (loader_00->base).outline.tags;
+        uVar6 = (loader_00->base).outline.contours;
+        auVar29._8_8_ = uVar6;
+        auVar29._0_8_ = uVar5;
+        auVar28._12_16_ = auVar29;
+        auVar28._4_8_ = uVar4;
+        auVar28._0_4_ = uVar3;
+        local_38._0_4_ = (loader_00->base).outline.flags;
+        local_38._4_4_ = *(undefined4 *)&(loader_00->base).outline.field_0x24;
+        local_58._2_2_ = (short)uVar22;
         local_58._0_2_ = uVar2;
-        stack0xffffffffffffffac = auVar31;
-        lStack_50 = uVar4 + (ulonglong)uVar21 * 8;
-        auStack_48 = auVar32;
-        FT_Outline_Translate((FT_Outline_ *)local_58,uVar22,uVar30);
+        stack0xffffffffffffffac = auVar28;
+        lStack_50 = uVar4 + (ulonglong)uVar20 * 8;
+        auStack_48 = auVar29;
+        FT_Outline_Translate((FT_Outline_ *)local_58,xOffset,yOffset);
         local_a0 = local_a0 + 1;
         local_78 = local_78 + 0x20;
         local_b8 = 0;
-        pFVar25 = local_90;
-      } while (local_a0 < uVar29);
+        pFVar23 = local_90;
+      } while (local_a0 < uVar27);
     }
   }
-  else if (pFVar25->format == FT_GLYPH_FORMAT_OUTLINE) {
-    if (param_1->transformed != '\0') {
-      FT_Outline_Translate(&pFVar25->outline,(param_1->trans_delta).x,(param_1->trans_delta).y);
+  else if (pFVar23->format == FT_GLYPH_FORMAT_OUTLINE) {
+    if (loader->transformed != '\0') {
+      FT_Outline_Translate(&pFVar23->outline,(loader->trans_delta).x,(loader->trans_delta).y);
     }
-    iVar17 = (int)(pFVar25->outline).n_points;
-    uVar29 = iVar17 + 4;
-    if (((uVar29 == 0) ||
-        ((uint)((pFVar10->base).outline.n_points + 4 + (pFVar10->current).outline.n_points + iVar17)
-         <= pFVar10->max_points)) &&
-       ((sVar7 = (pFVar25->outline).n_contours, sVar7 == 0 ||
-        ((uint)((int)(pFVar10->current).outline.n_contours + (int)(pFVar10->base).outline.n_contours
-               + (int)sVar7) <= pFVar10->max_contours)))) {
+    iVar16 = (int)(pFVar23->outline).n_points;
+    uVar27 = iVar16 + 4;
+    if (((uVar27 == 0) ||
+        ((uint)((loader_00->base).outline.n_points + 4 +
+               (loader_00->current).outline.n_points + iVar16) <= loader_00->max_points)) &&
+       ((sVar7 = (pFVar23->outline).n_contours, sVar7 == 0 ||
+        ((uint)((int)(loader_00->current).outline.n_contours +
+                (int)(loader_00->base).outline.n_contours + (int)sVar7) <= loader_00->max_contours))
+       )) {
       local_b8 = 0;
     }
     else {
-      local_b8 = FT_GlyphLoader_CheckPoints(pFVar10,uVar29,(int)(pFVar25->outline).n_contours);
+      local_b8 = FT_GlyphLoader_CheckPoints(loader_00,uVar27,(int)(pFVar23->outline).n_contours);
       if (local_b8 != 0) {
         return local_b8;
       }
     }
-    memcpy((pFVar10->current).outline.points,(pFVar25->outline).points,
-           (longlong)(pFVar25->outline).n_points << 3);
-    memcpy((pFVar10->current).outline.contours,(pFVar25->outline).contours,
-           (longlong)(pFVar25->outline).n_contours * 2);
-    memcpy((pFVar10->current).outline.tags,(pFVar25->outline).tags,
-           (longlong)(pFVar25->outline).n_points);
-    (pFVar10->current).outline.n_points = (pFVar25->outline).n_points;
-    (pFVar10->current).outline.n_contours = (pFVar25->outline).n_contours;
-    (param_1->pp1).x = (param_1->hints).x_delta;
-    (param_1->pp1).y = (param_1->hints).y_delta;
-    lVar18 = FT_MulFix((pFVar25->metrics).horiAdvance,(param_1->hints).x_scale);
-    (param_1->pp2).x = lVar18 + (param_1->hints).x_delta;
-    (param_1->pp2).y = (param_1->hints).y_delta;
-    if ((pFVar25->outline).n_points != 0) {
-      p_Var11 = pAVar9->clazz->script_hints_apply;
-      if (p_Var11 !=
+    memcpy((loader_00->current).outline.points,(pFVar23->outline).points,
+           (longlong)(pFVar23->outline).n_points << 3);
+    memcpy((loader_00->current).outline.contours,(pFVar23->outline).contours,
+           (longlong)(pFVar23->outline).n_contours * 2);
+    memcpy((loader_00->current).outline.tags,(pFVar23->outline).tags,
+           (longlong)(pFVar23->outline).n_points);
+    (loader_00->current).outline.n_points = (pFVar23->outline).n_points;
+    (loader_00->current).outline.n_contours = (pFVar23->outline).n_contours;
+    (loader->pp1).x = (loader->hints).x_delta;
+    (loader->pp1).y = (loader->hints).y_delta;
+    lVar17 = FT_MulFix((pFVar23->metrics).horiAdvance,(loader->hints).x_scale);
+    (loader->pp2).x = lVar17 + (loader->hints).x_delta;
+    (loader->pp2).y = (loader->hints).y_delta;
+    if ((pFVar23->outline).n_points != 0) {
+      p_Var10 = pAVar9->clazz->script_hints_apply;
+      if (p_Var10 !=
           (_func___cdecl_void_AF_GlyphHintsRec__ptr_FT_Outline__ptr_AF_ScriptMetricsRec__ptr *)0x0)
       {
-        (*p_Var11)(&param_1->hints,&(pFVar10->current).outline,pAVar9);
+        (*p_Var10)(&loader->hints,&(loader_00->current).outline,pAVar9);
       }
       if (local_res10->render_mode == FT_RENDER_MODE_LIGHT) {
-        iVar17 = (param_1->pp1).x;
-        iVar28 = (param_1->pp2).x;
-        uVar29 = iVar17 + 0x20 + (param_1->hints).xmin_delta & 0xffffffc0;
-        (param_1->pp1).x = uVar29;
-        (param_1->pp2).x = iVar28 + 0x20 + (param_1->hints).xmax_delta & 0xffffffc0;
-        pFVar25->lsb_delta = uVar29 - iVar17;
+        iVar16 = (loader->pp1).x;
+        iVar26 = (loader->pp2).x;
+        uVar27 = iVar16 + 0x20 + (loader->hints).xmin_delta & 0xffffffc0;
+        (loader->pp1).x = uVar27;
+        (loader->pp2).x = iVar26 + 0x20 + (loader->hints).xmax_delta & 0xffffffc0;
+        pFVar23->lsb_delta = uVar27 - iVar16;
       }
       else {
-        iVar17 = (param_1->hints).axis[0].num_edges;
-        pAVar12 = (param_1->hints).axis[0].edges;
-        if ((iVar17 < 2) || (((param_1->hints).scaler_flags & 4) != 0)) {
-          iVar17 = (param_1->pp1).x;
-          iVar28 = (param_1->pp2).x;
-          uVar29 = iVar17 + 0x20U & 0xffffffc0;
-          (param_1->pp1).x = uVar29;
-          (param_1->pp2).x = iVar28 + 0x20U & 0xffffffc0;
-          pFVar25->lsb_delta = uVar29 - iVar17;
-          pFVar25->rsb_delta = (param_1->pp2).x - iVar28;
-          FT_GlyphLoader_Add(pFVar10);
+        iVar16 = (loader->hints).axis[0].num_edges;
+        pAVar11 = (loader->hints).axis[0].edges;
+        if ((iVar16 < 2) || (((loader->hints).scaler_flags & 4) != 0)) {
+          iVar16 = (loader->pp1).x;
+          iVar26 = (loader->pp2).x;
+          uVar27 = iVar16 + 0x20U & 0xffffffc0;
+          (loader->pp1).x = uVar27;
+          (loader->pp2).x = iVar26 + 0x20U & 0xffffffc0;
+          pFVar23->lsb_delta = uVar27 - iVar16;
+          pFVar23->rsb_delta = (loader->pp2).x - iVar26;
+          FT_GlyphLoader_Add(loader_00);
           goto LAB_1430b2984;
         }
-        iVar8 = pAVar12->opos;
-        local_res20 = pAVar12->pos;
-        iVar19 = local_res20 - iVar8;
-        iVar26 = (param_1->pp2).x - pAVar12[(longlong)iVar17 + -1].opos;
-        iVar28 = pAVar12[(longlong)iVar17 + -1].pos + iVar26;
+        iVar8 = pAVar11->opos;
+        local_res20 = pAVar11->pos;
+        iVar18 = local_res20 - iVar8;
+        iVar24 = (loader->pp2).x - pAVar11[(longlong)iVar16 + -1].opos;
+        iVar26 = pAVar11[(longlong)iVar16 + -1].pos + iVar24;
         if (iVar8 < 0x18) {
-          iVar19 = iVar19 + -8;
+          iVar18 = iVar18 + -8;
         }
-        if (iVar26 < 0x18) {
-          iVar28 = iVar28 + 8;
+        if (iVar24 < 0x18) {
+          iVar26 = iVar26 + 8;
         }
-        uVar29 = iVar19 + 0x20U & 0xffffffc0;
-        uVar21 = iVar28 + 0x20U & 0xffffffc0;
-        (param_1->pp1).x = uVar29;
-        (param_1->pp2).x = uVar21;
-        if ((local_res20 <= (int)uVar29) && (0 < iVar8)) {
-          (param_1->pp1).x = uVar29 - 0x40;
+        uVar27 = iVar18 + 0x20U & 0xffffffc0;
+        uVar20 = iVar26 + 0x20U & 0xffffffc0;
+        (loader->pp1).x = uVar27;
+        (loader->pp2).x = uVar20;
+        if ((local_res20 <= (int)uVar27) && (0 < iVar8)) {
+          (loader->pp1).x = uVar27 - 0x40;
         }
-        if (((int)uVar21 <= pAVar12[(longlong)iVar17 + -1].pos) && (0 < iVar26)) {
-          (param_1->pp2).x = uVar21 + 0x40;
+        if (((int)uVar20 <= pAVar11[(longlong)iVar16 + -1].pos) && (0 < iVar24)) {
+          (loader->pp2).x = uVar20 + 0x40;
         }
-        pFVar25->lsb_delta = (param_1->pp1).x - iVar19;
+        pFVar23->lsb_delta = (loader->pp1).x - iVar18;
       }
-      pFVar25->rsb_delta = (param_1->pp2).x - iVar28;
-      FT_GlyphLoader_Add(pFVar10);
+      pFVar23->rsb_delta = (loader->pp2).x - iVar26;
+      FT_GlyphLoader_Add(loader_00);
     }
   }
   else {
     local_b8 = 7;
   }
 LAB_1430b2984:
-  if (param_5 == 0) {
-    local_res8.x = (pFVar25->metrics).vertBearingX - (pFVar25->metrics).horiBearingX;
-    local_res8.y = (pFVar25->metrics).vertBearingY - (pFVar25->metrics).horiBearingY;
+  if (depth == 0) {
+    local_res8.x = (pFVar23->metrics).vertBearingX - (pFVar23->metrics).horiBearingX;
+    local_res8.y = (pFVar23->metrics).vertBearingY - (pFVar23->metrics).horiBearingY;
     local_res8.x = FT_MulFix(local_res8.x,(pAVar9->scaler).x_scale);
-    lVar18 = FT_MulFix(local_res8.y,(pAVar9->scaler).y_scale);
-    local_res8.y = lVar18;
-    if (*(uchar *)((longlong)param_1 + 0xc0) != '\0') {
-      FT_Outline_Transform(&(pFVar10->base).outline,(FT_Matrix_ *)((longlong)param_1 + 0xc4));
-      FT_Vector_Transform(&local_res8,(FT_Matrix_ *)((longlong)param_1 + 0xc4));
+    lVar17 = FT_MulFix(local_res8.y,(pAVar9->scaler).y_scale);
+    local_res8.y = lVar17;
+    if (*(uchar *)((longlong)loader + 0xc0) != '\0') {
+      FT_Outline_Transform(&(loader_00->base).outline,(FT_Matrix_ *)((longlong)loader + 0xc4));
+      FT_Vector_Transform(&local_res8,(FT_Matrix_ *)((longlong)loader + 0xc4));
     }
-    iVar17 = ((FT_Vector_ *)((longlong)param_1 + 0xdc))->x;
-    if (iVar17 != 0) {
-      FT_Outline_Translate(&(pFVar10->base).outline,-iVar17,0);
+    iVar16 = ((FT_Vector_ *)((longlong)loader + 0xdc))->x;
+    if (iVar16 != 0) {
+      FT_Outline_Translate(&(loader_00->base).outline,-iVar16,0);
     }
-    FT_Outline_Get_CBox(&(pFVar10->base).outline,(FT_BBox_ *)&local_90);
+    FT_Outline_Get_CBox(&(loader_00->base).outline,(FT_BBox_ *)&local_90);
     local_88 = local_88 + 0x3f & 0xffffffc0;
-    uVar29 = (uint)local_90 & 0xffffffc0;
-    (pFVar25->metrics).horiBearingX = uVar29;
-    (pFVar25->metrics).width = local_88 - uVar29;
+    uVar27 = (uint)local_90 & 0xffffffc0;
+    (pFVar23->metrics).horiBearingX = uVar27;
+    (pFVar23->metrics).width = local_88 - uVar27;
     local_84 = local_84 + 0x3f & 0xffffffc0;
-    (pFVar25->metrics).horiBearingY = local_84;
-    (pFVar25->metrics).vertBearingX = local_res8.x + uVar29 & 0xffffffc0;
-    (pFVar25->metrics).height = local_84 - (local_90._4_4_ & 0xffffffc0);
-    (pFVar25->metrics).vertBearingY = local_res8.y + local_84 & 0xffffffc0;
+    (pFVar23->metrics).horiBearingY = local_84;
+    (pFVar23->metrics).vertBearingX = local_res8.x + uVar27 & 0xffffffc0;
+    (pFVar23->metrics).height = local_84 - (local_90._4_4_ & 0xffffffc0);
+    (pFVar23->metrics).vertBearingY = local_res8.y + local_84 & 0xffffffc0;
     local_90 = (FT_GlyphSlotRec_ *)((ulonglong)local_90 & 0xffffffc0ffffffc0);
     if ((local_res10->render_mode == FT_RENDER_MODE_LIGHT) ||
-       (((pFVar25->face->face_flags & 4) == 0 &&
-        ((uVar16 = af_face_globals_is_digit
-                             (*(AF_FaceGlobalsRec_ **)((longlong)param_1 + 8),local_res18),
-         uVar16 == '\0' || (pAVar9->digits_have_same_width == '\0')))))) {
-      if ((pFVar25->metrics).horiAdvance != 0) {
-        (pFVar25->metrics).horiAdvance =
-             ((FT_Vector_ *)((longlong)param_1 + 0xe4))->x -
-             ((FT_Vector_ *)((longlong)param_1 + 0xdc))->x;
+       (((pFVar23->face->face_flags & 4) == 0 &&
+        ((uVar15 = af_face_globals_is_digit
+                             (*(AF_FaceGlobalsRec_ **)((longlong)loader + 8),local_res18),
+         uVar15 == '\0' || (pAVar9->digits_have_same_width == '\0')))))) {
+      if ((pFVar23->metrics).horiAdvance != 0) {
+        (pFVar23->metrics).horiAdvance =
+             ((FT_Vector_ *)((longlong)loader + 0xe4))->x -
+             ((FT_Vector_ *)((longlong)loader + 0xdc))->x;
       }
     }
     else {
-      lVar18 = FT_MulFix((pFVar25->metrics).horiAdvance,(pAVar9->scaler).x_scale);
-      (pFVar25->metrics).horiAdvance = lVar18;
-      pFVar25->lsb_delta = 0;
-      pFVar25->rsb_delta = 0;
+      lVar17 = FT_MulFix((pFVar23->metrics).horiAdvance,(pAVar9->scaler).x_scale);
+      (pFVar23->metrics).horiAdvance = lVar17;
+      pFVar23->lsb_delta = 0;
+      pFVar23->rsb_delta = 0;
     }
-    lVar18 = FT_MulFix((pFVar25->metrics).vertAdvance,(pAVar9->scaler).y_scale);
-    pFVar15 = local_60;
-    (pFVar25->metrics).horiAdvance = (pFVar25->metrics).horiAdvance + 0x20U & 0xffffffc0;
-    (pFVar25->metrics).vertAdvance = lVar18 + 0x20U & 0xffffffc0;
+    lVar17 = FT_MulFix((pFVar23->metrics).vertAdvance,(pAVar9->scaler).y_scale);
+    pFVar14 = local_60;
+    (pFVar23->metrics).horiAdvance = (pFVar23->metrics).horiAdvance + 0x20U & 0xffffffc0;
+    (pFVar23->metrics).vertAdvance = lVar17 + 0x20U & 0xffffffc0;
     FT_GlyphLoader_Rewind(local_60->loader);
-    local_b8 = FT_GlyphLoader_CopyPoints(pFVar15->loader,pFVar10);
+    local_b8 = FT_GlyphLoader_CopyPoints(pFVar14->loader,loader_00);
     if (local_b8 == 0) {
-      (pFVar25->outline).n_contours = (pFVar15->loader->base).outline.n_contours;
-      (pFVar25->outline).n_points = (pFVar15->loader->base).outline.n_points;
-      (pFVar25->outline).points = (pFVar15->loader->base).outline.points;
-      (pFVar25->outline).tags = (pFVar15->loader->base).outline.tags;
-      (pFVar25->outline).contours = (pFVar15->loader->base).outline.contours;
-      pFVar25->format = FT_GLYPH_FORMAT_OUTLINE;
+      (pFVar23->outline).n_contours = (pFVar14->loader->base).outline.n_contours;
+      (pFVar23->outline).n_points = (pFVar14->loader->base).outline.n_points;
+      (pFVar23->outline).points = (pFVar14->loader->base).outline.points;
+      (pFVar23->outline).tags = (pFVar14->loader->base).outline.tags;
+      (pFVar23->outline).contours = (pFVar14->loader->base).outline.contours;
+      pFVar23->format = FT_GLYPH_FORMAT_OUTLINE;
     }
   }
   return local_b8;
@@ -1067,35 +1066,35 @@ LAB_1430b2984:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_property_get(FT_ModuleRec_ *param_1,char *param_2,void *param_3)
+int __cdecl af_property_get(FT_ModuleRec_ *ft_module,char *property_name,void *value)
 
 {
   undefined4 uVar1;
   int iVar2;
   AF_FaceGlobalsRec_ *local_res8;
   
-  uVar1 = *(undefined4 *)&param_1[1].clazz;
-  iVar2 = strcmp(param_2,"glyph-to-script-map");
+  uVar1 = *(undefined4 *)&ft_module[1].clazz;
+  iVar2 = strcmp(property_name,"glyph-to-script-map");
   if (iVar2 == 0) {
     iVar2 = af_property_get_face_globals
-                      (*(FT_FaceRec_ **)param_3,&local_res8,(AF_ModuleRec_ *)param_1);
+                      (*(FT_FaceRec_ **)value,&local_res8,(AF_ModuleRec_ *)ft_module);
     if (iVar2 == 0) {
-      *(uchar **)((longlong)param_3 + 8) = local_res8->glyph_scripts;
+      *(uchar **)((longlong)value + 8) = local_res8->glyph_scripts;
     }
   }
   else {
-    iVar2 = strcmp(param_2,"fallback-script");
+    iVar2 = strcmp(property_name,"fallback-script");
     if (iVar2 == 0) {
-      *(undefined4 *)param_3 = uVar1;
+      *(undefined4 *)value = uVar1;
       iVar2 = 0;
     }
     else {
-      iVar2 = strcmp(param_2,"increase-x-height");
+      iVar2 = strcmp(property_name,"increase-x-height");
       if (iVar2 == 0) {
         iVar2 = af_property_get_face_globals
-                          (*(FT_FaceRec_ **)param_3,&local_res8,(AF_ModuleRec_ *)param_1);
+                          (*(FT_FaceRec_ **)value,&local_res8,(AF_ModuleRec_ *)ft_module);
         if (iVar2 == 0) {
-          *(uint *)((longlong)param_3 + 8) = local_res8->increase_x_height;
+          *(uint *)((longlong)value + 8) = local_res8->increase_x_height;
         }
       }
       else {
@@ -1112,26 +1111,26 @@ int __cdecl af_property_get(FT_ModuleRec_ *param_1,char *param_2,void *param_3)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-af_face_globals_new(FT_FaceRec_ *param_1,AF_FaceGlobalsRec_ **param_2,AF_ModuleRec_ *param_3)
+af_face_globals_new(FT_FaceRec_ *face,AF_FaceGlobalsRec_ **aglobals,AF_ModuleRec_ *module)
 
 {
-  AF_FaceGlobalsRec_ *pAVar1;
+  AF_FaceGlobalsRec_ *globals;
   int local_res8 [2];
   
-  pAVar1 = ft_mem_alloc(param_1->memory,param_1->num_glyphs + 0x48,local_res8);
+  globals = ft_mem_alloc(face->memory,face->num_glyphs + 0x48,local_res8);
   if (local_res8[0] == 0) {
-    pAVar1->face = param_1;
-    pAVar1->glyph_count = param_1->num_glyphs;
-    pAVar1->glyph_scripts = (uchar *)(pAVar1 + 1);
-    pAVar1->module = param_3;
-    local_res8[0] = af_face_globals_compute_script_coverage(pAVar1);
+    globals->face = face;
+    globals->glyph_count = face->num_glyphs;
+    globals->glyph_scripts = (uchar *)(globals + 1);
+    globals->module = module;
+    local_res8[0] = af_face_globals_compute_script_coverage(globals);
     if (local_res8[0] != 0) {
-      af_face_globals_free(pAVar1);
-      pAVar1 = (AF_FaceGlobalsRec_ *)0x0;
+      af_face_globals_free(globals);
+      globals = (AF_FaceGlobalsRec_ *)0x0;
     }
-    pAVar1->increase_x_height = 0;
+    globals->increase_x_height = 0;
   }
-  *param_2 = pAVar1;
+  *aglobals = globals;
   return local_res8[0];
 }
 
@@ -1140,12 +1139,12 @@ af_face_globals_new(FT_FaceRec_ *param_1,AF_FaceGlobalsRec_ **param_2,AF_ModuleR
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void * __cdecl af_get_interface(FT_ModuleRec_ *param_1,char *param_2)
+void * __cdecl af_get_interface(FT_ModuleRec_ *module,char *module_interface)
 
 {
   void *pvVar1;
   
-  pvVar1 = ft_service_list_lookup(af_services,param_2);
+  pvVar1 = ft_service_list_lookup(af_services,module_interface);
   return pvVar1;
 }
 
@@ -1154,35 +1153,35 @@ void * __cdecl af_get_interface(FT_ModuleRec_ *param_1,char *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_face_globals_free(AF_FaceGlobalsRec_ *param_1)
+void __cdecl af_face_globals_free(AF_FaceGlobalsRec_ *globals)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  code *pcVar2;
-  AF_ScriptMetricsRec_ **ppAVar3;
-  longlong lVar4;
+  FT_MemoryRec_ *memory;
+  code *pcVar1;
+  AF_ScriptMetricsRec_ **ppAVar2;
+  longlong lVar3;
   
-  if (param_1 != (AF_FaceGlobalsRec_ *)0x0) {
-    ppAVar3 = param_1->metrics;
-    lVar4 = 4;
-    pFVar1 = param_1->face->memory;
+  if (globals != (AF_FaceGlobalsRec_ *)0x0) {
+    ppAVar2 = globals->metrics;
+    lVar3 = 4;
+    memory = globals->face->memory;
     do {
-      if (*ppAVar3 != (AF_ScriptMetricsRec_ *)0x0) {
-        pcVar2 = *(code **)(*(longlong *)((0x1446122a8 - (longlong)param_1) + (longlong)ppAVar3) +
+      if (*ppAVar2 != (AF_ScriptMetricsRec_ *)0x0) {
+        pcVar1 = *(code **)(*(longlong *)((0x1446122a8 - (longlong)globals) + (longlong)ppAVar2) +
                            0x30);
-        if (pcVar2 != (code *)0x0) {
-          (*pcVar2)();
+        if (pcVar1 != (code *)0x0) {
+          (*pcVar1)();
         }
-        ft_mem_free(pFVar1,*ppAVar3);
-        *ppAVar3 = (AF_ScriptMetricsRec_ *)0x0;
+        ft_mem_free(memory,*ppAVar2);
+        *ppAVar2 = (AF_ScriptMetricsRec_ *)0x0;
       }
-      ppAVar3 = ppAVar3 + 1;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
-    param_1->glyph_count = 0;
-    param_1->glyph_scripts = (uchar *)0x0;
-    param_1->face = (FT_FaceRec_ *)0x0;
-    ft_mem_free(pFVar1,param_1);
+      ppAVar2 = ppAVar2 + 1;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
+    globals->glyph_count = 0;
+    globals->glyph_scripts = (uchar *)0x0;
+    globals->face = (FT_FaceRec_ *)0x0;
+    ft_mem_free(memory,globals);
   }
   return;
 }
@@ -1192,13 +1191,13 @@ void __cdecl af_face_globals_free(AF_FaceGlobalsRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_autofitter_init(FT_ModuleRec_ *param_1)
+int __cdecl af_autofitter_init(FT_ModuleRec_ *ft_module)
 
 {
   int iVar1;
   
-  *(undefined4 *)&param_1[1].clazz = 2;
-  iVar1 = af_loader_init((AF_ModuleRec_ *)param_1);
+  *(undefined4 *)&ft_module[1].clazz = 2;
+  iVar1 = af_loader_init((AF_ModuleRec_ *)ft_module);
   return iVar1;
 }
 
@@ -1207,17 +1206,17 @@ int __cdecl af_autofitter_init(FT_ModuleRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_autofitter_done(FT_ModuleRec_ *param_1)
+void __cdecl af_autofitter_done(FT_ModuleRec_ *ft_module)
 
 {
-  FT_GlyphLoaderRec_ *pFVar1;
+  FT_GlyphLoaderRec_ *loader;
   
-  af_glyph_hints_done((AF_GlyphHintsRec_ *)&param_1[2].library);
-  pFVar1 = (FT_GlyphLoaderRec_ *)param_1[2].clazz;
-  param_1[1].library = (FT_LibraryRec_ *)0x0;
-  param_1[1].memory = (FT_MemoryRec_ *)0x0;
-  FT_GlyphLoader_Done(pFVar1);
-  param_1[2].clazz = (FT_Module_Class_ *)0x0;
+  af_glyph_hints_done((AF_GlyphHintsRec_ *)&ft_module[2].library);
+  loader = (FT_GlyphLoaderRec_ *)ft_module[2].clazz;
+  ft_module[1].library = (FT_LibraryRec_ *)0x0;
+  ft_module[1].memory = (FT_MemoryRec_ *)0x0;
+  FT_GlyphLoader_Done(loader);
+  ft_module[2].clazz = (FT_Module_Class_ *)0x0;
   return;
 }
 
@@ -1226,7 +1225,7 @@ void __cdecl af_autofitter_done(FT_ModuleRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_latin_metrics_init_blues(AF_LatinMetricsRec_ *param_1,FT_FaceRec_ *param_2)
+void __cdecl af_latin_metrics_init_blues(AF_LatinMetricsRec_ *metrics,FT_FaceRec_ *face)
 
 {
   long lVar1;
@@ -1243,18 +1242,18 @@ void __cdecl af_latin_metrics_init_blues(AF_LatinMetricsRec_ *param_1,FT_FaceRec
   int iVar12;
   int iVar13;
   int iVar14;
-  uint uVar15;
-  longlong lVar16;
+  uint count;
+  longlong lVar15;
+  int iVar16;
   int iVar17;
-  int iVar18;
+  longlong lVar18;
   longlong lVar19;
-  longlong lVar20;
-  AF_LatinBlueRec_ *pAVar21;
+  AF_LatinBlueRec_ *pAVar20;
+  int iVar21;
   int iVar22;
   int iVar23;
   int iVar24;
-  int iVar25;
-  bool bVar26;
+  bool bVar25;
   int local_res18;
   uint local_res20;
   uint local_108;
@@ -1268,7 +1267,7 @@ void __cdecl af_latin_metrics_init_blues(AF_LatinMetricsRec_ *param_1,FT_FaceRec
   local_100 = 0;
   do {
     uVar9 = 0;
-    uVar15 = 0;
+    count = 0;
     local_res20 = 0;
     pcVar11 = af_latin_blue_chars[(int)local_100];
     local_108 = 0;
@@ -1277,213 +1276,213 @@ void __cdecl af_latin_metrics_init_blues(AF_LatinMetricsRec_ *param_1,FT_FaceRec
       local_f8 = local_78;
       do {
         if (*pcVar11 == '\0') break;
-        uVar7 = FT_Get_Char_Index(param_2,(int)*pcVar11);
+        uVar7 = FT_Get_Char_Index(face,(int)*pcVar11);
         if (uVar7 != 0) {
-          iVar8 = FT_Load_Glyph(param_2,uVar7,1);
-          pFVar2 = param_2->glyph;
+          iVar8 = FT_Load_Glyph(face,uVar7,1);
+          pFVar2 = face->glyph;
           uVar3 = (pFVar2->outline).n_contours;
           uVar4 = (pFVar2->outline).n_points;
           pFVar5 = (pFVar2->outline).points;
           pcVar6 = (pFVar2->outline).tags;
           if ((iVar8 == 0) && (0 < (short)uVar4)) {
             iVar14 = 0;
-            iVar23 = -1;
+            iVar22 = -1;
             local_res18 = 0;
+            iVar23 = 0;
             iVar24 = 0;
-            iVar25 = 0;
             iVar8 = 0;
-            lVar16 = 0;
+            lVar15 = 0;
             if (0 < (longlong)(short)uVar3) {
               do {
-                iVar18 = (int)(pFVar2->outline).contours[lVar16];
-                if (iVar8 < iVar18) {
-                  iVar22 = iVar23;
+                iVar17 = (int)(pFVar2->outline).contours[lVar15];
+                if (iVar8 < iVar17) {
+                  iVar21 = iVar22;
                   if (((local_100 & 0xfffffffc) == 0) && (local_100 != 1)) {
-                    if (iVar8 <= iVar18) {
+                    if (iVar8 <= iVar17) {
                       plVar10 = &pFVar5[iVar8].y;
                       iVar14 = iVar8;
                       do {
-                        if ((iVar22 < 0) || (iVar24 < *plVar10)) {
-                          iVar24 = *plVar10;
-                          iVar22 = iVar14;
+                        if ((iVar21 < 0) || (iVar23 < *plVar10)) {
+                          iVar23 = *plVar10;
+                          iVar21 = iVar14;
                         }
                         iVar14 = iVar14 + 1;
                         plVar10 = plVar10 + 2;
-                      } while (iVar14 <= iVar18);
+                      } while (iVar14 <= iVar17);
 LAB_1430b1802:
-                      bVar26 = iVar22 != iVar23;
+                      bVar25 = iVar21 != iVar22;
                       iVar14 = local_res18;
-                      iVar23 = iVar22;
-                      if (bVar26) {
+                      iVar22 = iVar21;
+                      if (bVar25) {
                         iVar14 = iVar8;
                         local_res18 = iVar8;
-                        iVar25 = iVar18;
+                        iVar24 = iVar17;
                       }
                     }
                   }
                   else {
                     iVar14 = local_res18;
-                    if (iVar8 <= iVar18) {
+                    if (iVar8 <= iVar17) {
                       plVar10 = &pFVar5[iVar8].y;
                       iVar14 = iVar8;
                       do {
-                        if ((iVar22 < 0) || (*plVar10 < iVar24)) {
-                          iVar24 = *plVar10;
-                          iVar22 = iVar14;
+                        if ((iVar21 < 0) || (*plVar10 < iVar23)) {
+                          iVar23 = *plVar10;
+                          iVar21 = iVar14;
                         }
                         iVar14 = iVar14 + 1;
                         plVar10 = plVar10 + 2;
-                      } while (iVar14 <= iVar18);
+                      } while (iVar14 <= iVar17);
                       goto LAB_1430b1802;
                     }
                   }
                 }
-                lVar16 = lVar16 + 1;
-                iVar8 = iVar18 + 1;
-              } while (lVar16 < (short)uVar3);
-              if (-1 < iVar23) {
-                lVar16 = (longlong)iVar23;
-                iVar8 = pFVar5[lVar16].x;
-                iVar18 = iVar23;
-                if ((pcVar6[lVar16] & 3U) != 1) {
-                  iVar18 = -1;
+                lVar15 = lVar15 + 1;
+                iVar8 = iVar17 + 1;
+              } while (lVar15 < (short)uVar3);
+              if (-1 < iVar22) {
+                lVar15 = (longlong)iVar22;
+                iVar8 = pFVar5[lVar15].x;
+                iVar17 = iVar22;
+                if ((pcVar6[lVar15] & 3U) != 1) {
+                  iVar17 = -1;
                 }
-                lVar19 = lVar16;
-                iVar22 = iVar23;
-                iVar17 = iVar18;
+                lVar18 = lVar15;
+                iVar21 = iVar22;
+                iVar16 = iVar17;
                 do {
-                  lVar20 = (longlong)iVar25;
-                  iVar12 = iVar25;
-                  if (iVar14 < iVar22) {
-                    lVar20 = lVar19 + -1;
-                    iVar12 = iVar22 + -1;
+                  lVar19 = (longlong)iVar24;
+                  iVar12 = iVar24;
+                  if (iVar14 < iVar21) {
+                    lVar19 = lVar18 + -1;
+                    iVar12 = iVar21 + -1;
                   }
-                  iVar22 = iVar12;
-                  iVar14 = pFVar5[lVar20].y - iVar24;
+                  iVar21 = iVar12;
+                  iVar14 = pFVar5[lVar19].y - iVar23;
                   if (iVar14 < 0) {
-                    iVar14 = iVar24 - pFVar5[lVar20].y;
+                    iVar14 = iVar23 - pFVar5[lVar19].y;
                   }
                   if (5 < iVar14) {
-                    iVar12 = pFVar5[lVar20].x - iVar8;
+                    iVar12 = pFVar5[lVar19].x - iVar8;
                     if (iVar12 < 0) {
-                      iVar12 = iVar8 - pFVar5[lVar20].x;
+                      iVar12 = iVar8 - pFVar5[lVar19].x;
                     }
                     if (iVar12 <= iVar14 * 0x14) break;
                   }
-                  if (((pcVar6[lVar20] & 3U) == 1) && (iVar17 = iVar22, iVar18 < 0)) {
-                    iVar18 = iVar22;
+                  if (((pcVar6[lVar19] & 3U) == 1) && (iVar16 = iVar21, iVar17 < 0)) {
+                    iVar17 = iVar21;
                   }
-                  lVar19 = lVar20;
+                  lVar18 = lVar19;
                   iVar14 = local_res18;
-                } while (iVar22 != iVar23);
-                iVar14 = iVar23;
+                } while (iVar21 != iVar22);
+                iVar14 = iVar22;
                 do {
-                  lVar19 = (longlong)local_res18;
+                  lVar18 = (longlong)local_res18;
                   iVar12 = local_res18;
-                  if (lVar16 < iVar25) {
-                    lVar19 = lVar16 + 1;
+                  if (lVar15 < iVar24) {
+                    lVar18 = lVar15 + 1;
                     iVar12 = iVar14 + 1;
                   }
-                  iVar14 = pFVar5[lVar19].y - iVar24;
+                  iVar14 = pFVar5[lVar18].y - iVar23;
                   if (iVar14 < 0) {
-                    iVar14 = iVar24 - pFVar5[lVar19].y;
+                    iVar14 = iVar23 - pFVar5[lVar18].y;
                   }
                   if (5 < iVar14) {
-                    iVar13 = pFVar5[lVar19].x - iVar8;
+                    iVar13 = pFVar5[lVar18].x - iVar8;
                     if (iVar13 < 0) {
-                      iVar13 = iVar8 - pFVar5[lVar19].x;
+                      iVar13 = iVar8 - pFVar5[lVar18].x;
                     }
                     if (iVar13 <= iVar14 * 0x14) break;
                   }
-                  if (((pcVar6[lVar19] & 3U) == 1) && (iVar18 = iVar12, iVar17 < 0)) {
-                    iVar17 = iVar12;
+                  if (((pcVar6[lVar18] & 3U) == 1) && (iVar17 = iVar12, iVar16 < 0)) {
+                    iVar16 = iVar12;
                   }
-                  lVar16 = lVar19;
+                  lVar15 = lVar18;
                   iVar14 = iVar12;
-                } while (iVar12 != iVar23);
-                if ((-1 < iVar17) && (-1 < iVar18)) {
-                  uVar9 = pFVar5[iVar18].x - pFVar5[iVar17].x;
+                } while (iVar12 != iVar22);
+                if ((-1 < iVar16) && (-1 < iVar17)) {
+                  uVar9 = pFVar5[iVar17].x - pFVar5[iVar16].x;
                   if ((int)uVar9 < 0) {
-                    uVar9 = pFVar5[iVar17].x - pFVar5[iVar18].x;
+                    uVar9 = pFVar5[iVar16].x - pFVar5[iVar17].x;
                   }
-                  if (param_1->units_per_em >> 3 < uVar9) goto LAB_1430b19b5;
+                  if (metrics->units_per_em >> 3 < uVar9) goto LAB_1430b19b5;
                 }
-                if (((pcVar6[iVar22] & 3U) != 1) || ((pcVar6[iVar12] & 3U) != 1)) {
+                if (((pcVar6[iVar21] & 3U) != 1) || ((pcVar6[iVar12] & 3U) != 1)) {
                   local_108 = local_108 + 1;
-                  *local_f8 = iVar24;
+                  *local_f8 = iVar23;
                   local_f8 = local_f8 + 1;
                   uVar9 = local_res20;
-                  uVar15 = local_108;
+                  count = local_108;
                   goto LAB_1430b19da;
                 }
               }
             }
 LAB_1430b19b5:
             uVar9 = local_res20 + 1;
-            *local_f0 = iVar24;
+            *local_f0 = iVar23;
             local_f0 = local_f0 + 1;
-            uVar15 = local_108;
+            count = local_108;
             local_res20 = uVar9;
           }
         }
 LAB_1430b19da:
         pcVar11 = pcVar11 + 1;
       } while (pcVar11 < af_latin_blue_chars[(int)local_100] + 0xc);
-      if ((uVar9 != 0) || (uVar15 != 0)) {
-        af_sort_pos(uVar15,local_78);
+      if ((uVar9 != 0) || (count != 0)) {
+        af_sort_pos(count,local_78);
         af_sort_pos(uVar9,local_a8);
-        uVar7 = param_1->axis[1].blue_count;
-        pAVar21 = param_1->axis[1].blues + uVar7;
-        param_1->axis[1].blue_count = uVar7 + 1;
+        uVar7 = metrics->axis[1].blue_count;
+        pAVar20 = metrics->axis[1].blues + uVar7;
+        metrics->axis[1].blue_count = uVar7 + 1;
         if (uVar9 == 0) {
-          if ((int)uVar15 < 0) {
-            uVar15 = uVar15 + 1;
+          if ((int)count < 0) {
+            count = count + 1;
           }
-          lVar1 = local_78[(int)uVar15 >> 1];
-          (pAVar21->shoot).org = lVar1;
-          (pAVar21->ref).org = lVar1;
+          lVar1 = local_78[(int)count >> 1];
+          (pAVar20->shoot).org = lVar1;
+          (pAVar20->ref).org = lVar1;
         }
-        else if (uVar15 == 0) {
+        else if (count == 0) {
           if ((int)uVar9 < 0) {
             uVar9 = uVar9 + 1;
           }
           lVar1 = local_a8[(int)uVar9 >> 1];
-          (pAVar21->shoot).org = lVar1;
-          (pAVar21->ref).org = lVar1;
+          (pAVar20->shoot).org = lVar1;
+          (pAVar20->ref).org = lVar1;
         }
         else {
           if ((int)uVar9 < 0) {
             uVar9 = uVar9 + 1;
           }
-          (pAVar21->ref).org = local_a8[(int)uVar9 >> 1];
-          if ((int)uVar15 < 0) {
-            uVar15 = uVar15 + 1;
+          (pAVar20->ref).org = local_a8[(int)uVar9 >> 1];
+          if ((int)count < 0) {
+            count = count + 1;
           }
-          (pAVar21->shoot).org = local_78[(int)uVar15 >> 1];
+          (pAVar20->shoot).org = local_78[(int)count >> 1];
         }
-        iVar8 = (pAVar21->ref).org;
-        if ((pAVar21->shoot).org != iVar8) {
-          iVar24 = (pAVar21->shoot).org;
+        iVar8 = (pAVar20->ref).org;
+        if ((pAVar20->shoot).org != iVar8) {
+          iVar23 = (pAVar20->shoot).org;
           if (((local_100 & 0xfffffffc) == 0) && (local_100 != 1)) {
-            bVar26 = true;
+            bVar25 = true;
           }
           else {
-            bVar26 = false;
+            bVar25 = false;
           }
-          if (iVar8 < iVar24 != bVar26) {
-            iVar8 = (iVar24 + iVar8) / 2;
-            (pAVar21->shoot).org = iVar8;
-            (pAVar21->ref).org = iVar8;
+          if (iVar8 < iVar23 != bVar25) {
+            iVar8 = (iVar23 + iVar8) / 2;
+            (pAVar20->shoot).org = iVar8;
+            (pAVar20->ref).org = iVar8;
           }
         }
-        pAVar21->flags = 0;
+        pAVar20->flags = 0;
         if (((local_100 & 0xfffffffc) == 0) && (local_100 != 1)) {
-          pAVar21->flags = 2;
-          uVar9 = pAVar21->flags;
+          pAVar20->flags = 2;
+          uVar9 = pAVar20->flags;
           if (local_100 == 3) {
             uVar9 = 6;
           }
-          pAVar21->flags = uVar9;
+          pAVar20->flags = uVar9;
         }
       }
     }
@@ -1501,13 +1500,13 @@ LAB_1430b19da:
 
 int __cdecl
 af_autofitter_load_glyph
-          (AF_ModuleRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_SizeRec_ *param_3,uint param_4,
-          int param_5)
+          (AF_ModuleRec_ *module,FT_GlyphSlotRec_ *slot,FT_SizeRec_ *size,uint glyph_index,
+          int load_flags)
 
 {
   int iVar1;
   
-  iVar1 = af_loader_load_glyph(param_1,param_2->face,param_4,param_5);
+  iVar1 = af_loader_load_glyph(module,slot->face,glyph_index,load_flags);
   return iVar1;
 }
 
@@ -1518,60 +1517,60 @@ af_autofitter_load_glyph
 
 int __cdecl
 af_face_globals_get_metrics
-          (AF_FaceGlobalsRec_ *param_1,uint param_2,uint param_3,AF_ScriptMetricsRec_ **param_4)
+          (AF_FaceGlobalsRec_ *globals,uint gindex,uint options,AF_ScriptMetricsRec_ **ametrics)
 
 {
   AF_ScriptClassRec_ *pAVar1;
-  FT_MemoryRec_ *pFVar2;
-  AF_ScriptMetricsRec_ *pAVar3;
-  uint uVar4;
-  int iVar5;
+  FT_MemoryRec_ *memory;
+  AF_ScriptMetricsRec_ *P;
+  uint uVar2;
+  int iVar3;
   int local_res10 [2];
   
   local_res10[0] = 0;
-  if (param_2 < (uint)param_1->glyph_count) {
-    uVar4 = param_3 & 0xf;
-    if ((uVar4 == 0) || (4 < uVar4 + 1)) {
-      uVar4 = param_1->glyph_scripts[param_2] & 0x7f;
+  if (gindex < (uint)globals->glyph_count) {
+    uVar2 = options & 0xf;
+    if ((uVar2 == 0) || (4 < uVar2 + 1)) {
+      uVar2 = globals->glyph_scripts[gindex] & 0x7f;
     }
-    pAVar1 = af_script_classes[uVar4];
-    pAVar3 = param_1->metrics[(int)pAVar1->script];
-    iVar5 = 0;
-    if (pAVar3 == (AF_ScriptMetricsRec_ *)0x0) {
-      pFVar2 = param_1->face->memory;
-      pAVar3 = ft_mem_alloc(pFVar2,(long)pAVar1->script_metrics_size,local_res10);
-      iVar5 = local_res10[0];
+    pAVar1 = af_script_classes[uVar2];
+    P = globals->metrics[(int)pAVar1->script];
+    iVar3 = 0;
+    if (P == (AF_ScriptMetricsRec_ *)0x0) {
+      memory = globals->face->memory;
+      P = ft_mem_alloc(memory,(long)pAVar1->script_metrics_size,local_res10);
+      iVar3 = local_res10[0];
       if (local_res10[0] == 0) {
-        pAVar3->clazz = pAVar1;
-        pAVar3->globals = param_1;
+        P->clazz = pAVar1;
+        P->globals = globals;
         if ((pAVar1->script_metrics_init ==
              (_func___cdecl_int_AF_ScriptMetricsRec__ptr_FT_FaceRec__ptr *)0x0) ||
-           (local_res10[0] = (*pAVar1->script_metrics_init)(pAVar3,param_1->face),
-           local_res10[0] == 0)) {
-          param_1->metrics[(int)pAVar1->script] = pAVar3;
-          iVar5 = local_res10[0];
+           (local_res10[0] = (*pAVar1->script_metrics_init)(P,globals->face), local_res10[0] == 0))
+        {
+          globals->metrics[(int)pAVar1->script] = P;
+          iVar3 = local_res10[0];
         }
         else {
           if (pAVar1->script_metrics_done != (_func___cdecl_void_AF_ScriptMetricsRec__ptr *)0x0) {
-            (*pAVar1->script_metrics_done)(pAVar3);
+            (*pAVar1->script_metrics_done)(P);
           }
-          ft_mem_free(pFVar2,pAVar3);
-          pAVar3 = (AF_ScriptMetricsRec_ *)0x0;
-          iVar5 = local_res10[0];
+          ft_mem_free(memory,P);
+          P = (AF_ScriptMetricsRec_ *)0x0;
+          iVar3 = local_res10[0];
         }
       }
     }
-    *param_4 = pAVar3;
-    return iVar5;
+    *ametrics = P;
+    return iVar3;
   }
-  *param_4 = (AF_ScriptMetricsRec_ *)0x0;
+  *ametrics = (AF_ScriptMetricsRec_ *)0x0;
   return 6;
 }
 
 
 // 1430B32B0  af_sort_pos  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/autofit/afangles.c:249)
 
-void __cdecl af_sort_pos(uint param_1,long *param_2)
+void __cdecl af_sort_pos(uint count,long *table)
 
 {
   int iVar1;
@@ -1581,24 +1580,24 @@ void __cdecl af_sort_pos(uint param_1,long *param_2)
   ulonglong uVar5;
   
   uVar5 = 1;
-  if (1 < param_1) {
+  if (1 < count) {
     do {
       iVar4 = (int)uVar5;
       if (iVar4 != 0) {
-        piVar2 = param_2 + uVar5;
+        piVar2 = table + uVar5;
         do {
           iVar1 = *piVar2;
           uVar3 = (int)uVar5 - 1;
           uVar5 = (ulonglong)uVar3;
-          if (param_2[uVar5] <= iVar1) break;
-          *piVar2 = param_2[uVar5];
+          if (table[uVar5] <= iVar1) break;
+          *piVar2 = table[uVar5];
           piVar2 = piVar2 + -1;
-          param_2[uVar5] = iVar1;
+          table[uVar5] = iVar1;
         } while (uVar3 != 0);
       }
       uVar3 = iVar4 + 1;
       uVar5 = (ulonglong)uVar3;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   return;
 }
@@ -1609,206 +1608,206 @@ void __cdecl af_sort_pos(uint param_1,long *param_2)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 void __cdecl
-af_cjk_metrics_init_blues(AF_CJKMetricsRec_ *param_1,FT_FaceRec_ *param_2,ulong (*param_3) [2] [32])
+af_cjk_metrics_init_blues(AF_CJKMetricsRec_ *metrics,FT_FaceRec_ *face,ulong (*blue_chars) [2] [32])
 
 {
   short sVar1;
   FT_GlyphSlotRec_ *pFVar2;
   FT_Vector_ *pFVar3;
-  uint uVar4;
+  uint glyph_index;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  ulong *puVar7;
-  longlong lVar8;
-  long *plVar9;
-  AF_CJKAxisRec_ *pAVar10;
-  longlong lVar11;
-  uint uVar12;
-  longlong lVar13;
-  short *psVar14;
-  AF_CJKBlueRec_ *pAVar15;
-  bool bVar16;
-  int iVar17;
-  uint uVar18;
-  ulong *puVar19;
-  uint uVar20;
+  ulong *puVar6;
+  longlong lVar7;
+  long *plVar8;
+  AF_CJKAxisRec_ *pAVar9;
+  longlong lVar10;
+  uint uVar11;
+  longlong lVar12;
+  short *psVar13;
+  AF_CJKBlueRec_ *pAVar14;
+  bool bVar15;
+  int iVar16;
+  uint uVar17;
+  ulong *puVar18;
+  uint count;
   int local_168;
   longlong local_160;
   longlong local_158;
   long local_148 [32];
   long local_c8 [34];
   
-  pFVar2 = param_2->glyph;
-  uVar12 = 0;
+  pFVar2 = face->glyph;
+  uVar11 = 0;
   do {
-    lVar11 = 0;
-    lVar8 = 0;
+    lVar10 = 0;
+    lVar7 = 0;
     local_160 = 0;
-    uVar20 = 0;
+    count = 0;
     local_158 = 0;
-    uVar18 = 0;
+    uVar17 = 0;
     local_168 = 0;
-    puVar7 = (ulong *)(param_3 + (int)uVar12);
+    puVar6 = (ulong *)(blue_chars + (int)uVar11);
     do {
-      puVar19 = puVar7;
-      if (puVar7 < (ulong (*) [2] [32])(puVar7 + 0x20)) {
+      puVar18 = puVar6;
+      if (puVar6 < (ulong (*) [2] [32])(puVar6 + 0x20)) {
         do {
-          if (*puVar19 == 0) break;
-          uVar4 = FT_Get_Char_Index(param_2,*puVar19);
-          if (((uVar4 != 0) && (iVar5 = FT_Load_Glyph(param_2,uVar4,1), iVar5 == 0)) &&
+          if (*puVar18 == 0) break;
+          glyph_index = FT_Get_Char_Index(face,*puVar18);
+          if (((glyph_index != 0) && (iVar4 = FT_Load_Glyph(face,glyph_index,1), iVar4 == 0)) &&
              (0 < (pFVar2->outline).n_points)) {
-            lVar13 = (longlong)(pFVar2->outline).n_contours;
-            iVar17 = -1;
+            lVar12 = (longlong)(pFVar2->outline).n_contours;
+            iVar16 = -1;
             pFVar3 = (pFVar2->outline).points;
-            iVar5 = 0;
-            if (0 < lVar13) {
-              psVar14 = (pFVar2->outline).contours;
-              iVar6 = 0;
+            iVar4 = 0;
+            if (0 < lVar12) {
+              psVar13 = (pFVar2->outline).contours;
+              iVar5 = 0;
               do {
-                sVar1 = *psVar14;
-                lVar11 = (longlong)sVar1;
-                if (iVar6 < sVar1) {
-                  if (uVar12 == 0) {
-                    lVar8 = (longlong)iVar6;
-                    if (lVar8 <= lVar11) {
-                      plVar9 = &pFVar3[lVar8].y;
-                      lVar11 = (lVar11 - lVar8) + 1;
+                sVar1 = *psVar13;
+                lVar10 = (longlong)sVar1;
+                if (iVar5 < sVar1) {
+                  if (uVar11 == 0) {
+                    lVar7 = (longlong)iVar5;
+                    if (lVar7 <= lVar10) {
+                      plVar8 = &pFVar3[lVar7].y;
+                      lVar10 = (lVar10 - lVar7) + 1;
                       do {
-                        if ((iVar17 < 0) || (iVar5 < *plVar9)) {
-                          iVar5 = *plVar9;
-                          iVar17 = iVar6;
+                        if ((iVar16 < 0) || (iVar4 < *plVar8)) {
+                          iVar4 = *plVar8;
+                          iVar16 = iVar5;
                         }
-                        iVar6 = iVar6 + 1;
-                        plVar9 = plVar9 + 2;
-                        lVar11 = lVar11 + -1;
-                      } while (lVar11 != 0);
+                        iVar5 = iVar5 + 1;
+                        plVar8 = plVar8 + 2;
+                        lVar10 = lVar10 + -1;
+                      } while (lVar10 != 0);
                     }
                   }
-                  else if (uVar12 == 1) {
-                    lVar8 = (longlong)iVar6;
-                    if (lVar8 <= lVar11) {
-                      plVar9 = &pFVar3[lVar8].y;
-                      lVar11 = (lVar11 - lVar8) + 1;
+                  else if (uVar11 == 1) {
+                    lVar7 = (longlong)iVar5;
+                    if (lVar7 <= lVar10) {
+                      plVar8 = &pFVar3[lVar7].y;
+                      lVar10 = (lVar10 - lVar7) + 1;
                       do {
-                        if ((iVar17 < 0) || (*plVar9 < iVar5)) {
-                          iVar5 = *plVar9;
-                          iVar17 = iVar6;
+                        if ((iVar16 < 0) || (*plVar8 < iVar4)) {
+                          iVar4 = *plVar8;
+                          iVar16 = iVar5;
                         }
-                        iVar6 = iVar6 + 1;
-                        plVar9 = plVar9 + 2;
-                        lVar11 = lVar11 + -1;
-                      } while (lVar11 != 0);
+                        iVar5 = iVar5 + 1;
+                        plVar8 = plVar8 + 2;
+                        lVar10 = lVar10 + -1;
+                      } while (lVar10 != 0);
                     }
                   }
-                  else if (uVar12 == 2) {
-                    for (lVar8 = (longlong)iVar6; lVar8 <= lVar11; lVar8 = lVar8 + 1) {
-                      if ((iVar17 < 0) || (pFVar3[lVar8].x < iVar5)) {
-                        iVar5 = pFVar3[lVar8].x;
-                        iVar17 = iVar6;
+                  else if (uVar11 == 2) {
+                    for (lVar7 = (longlong)iVar5; lVar7 <= lVar10; lVar7 = lVar7 + 1) {
+                      if ((iVar16 < 0) || (pFVar3[lVar7].x < iVar4)) {
+                        iVar4 = pFVar3[lVar7].x;
+                        iVar16 = iVar5;
                       }
-                      iVar6 = iVar6 + 1;
+                      iVar5 = iVar5 + 1;
                     }
                   }
-                  else if (uVar12 == 3) {
-                    for (lVar8 = (longlong)iVar6; lVar8 <= lVar11; lVar8 = lVar8 + 1) {
-                      if ((iVar17 < 0) || (iVar5 < pFVar3[lVar8].x)) {
-                        iVar5 = pFVar3[lVar8].x;
-                        iVar17 = iVar6;
+                  else if (uVar11 == 3) {
+                    for (lVar7 = (longlong)iVar5; lVar7 <= lVar10; lVar7 = lVar7 + 1) {
+                      if ((iVar16 < 0) || (iVar4 < pFVar3[lVar7].x)) {
+                        iVar4 = pFVar3[lVar7].x;
+                        iVar16 = iVar5;
                       }
-                      iVar6 = iVar6 + 1;
+                      iVar5 = iVar5 + 1;
                     }
                   }
                 }
-                psVar14 = psVar14 + 1;
-                iVar6 = sVar1 + 1;
-                lVar13 = lVar13 + -1;
-                lVar11 = local_160;
-                lVar8 = local_158;
-              } while (lVar13 != 0);
+                psVar13 = psVar13 + 1;
+                iVar5 = sVar1 + 1;
+                lVar12 = lVar12 + -1;
+                lVar10 = local_160;
+                lVar7 = local_158;
+              } while (lVar12 != 0);
             }
             if (local_168 == 0) {
-              uVar20 = uVar20 + 1;
-              local_148[lVar11] = iVar5;
-              lVar11 = lVar11 + 1;
-              local_160 = lVar11;
+              count = count + 1;
+              local_148[lVar10] = iVar4;
+              lVar10 = lVar10 + 1;
+              local_160 = lVar10;
             }
             else {
-              uVar18 = uVar18 + 1;
-              local_c8[lVar8] = iVar5;
-              lVar8 = lVar8 + 1;
-              local_158 = lVar8;
+              uVar17 = uVar17 + 1;
+              local_c8[lVar7] = iVar4;
+              lVar7 = lVar7 + 1;
+              local_158 = lVar7;
             }
           }
-          puVar19 = puVar19 + 1;
-        } while (puVar19 < puVar7 + 0x20);
+          puVar18 = puVar18 + 1;
+        } while (puVar18 < puVar6 + 0x20);
       }
       local_168 = local_168 + 1;
-      puVar7 = puVar7 + 0x20;
+      puVar6 = puVar6 + 0x20;
     } while (local_168 < 2);
-    if ((uVar18 != 0) || (uVar20 != 0)) {
-      af_sort_pos(uVar18,local_c8);
-      af_sort_pos(uVar20,local_148);
-      if (uVar12 < 2) {
-        pAVar10 = param_1->axis + 1;
+    if ((uVar17 != 0) || (count != 0)) {
+      af_sort_pos(uVar17,local_c8);
+      af_sort_pos(count,local_148);
+      if (uVar11 < 2) {
+        pAVar9 = metrics->axis + 1;
       }
       else {
-        pAVar10 = param_1->axis;
+        pAVar9 = metrics->axis;
       }
-      pAVar15 = pAVar10->blues + pAVar10->blue_count;
-      pAVar10->blue_count = pAVar10->blue_count + 1;
-      if (uVar18 == 0) {
-        if ((int)uVar20 < 0) {
-          uVar20 = uVar20 + 1;
+      pAVar14 = pAVar9->blues + pAVar9->blue_count;
+      pAVar9->blue_count = pAVar9->blue_count + 1;
+      if (uVar17 == 0) {
+        if ((int)count < 0) {
+          count = count + 1;
         }
-        iVar5 = local_148[(int)uVar20 >> 1];
-        (pAVar15->ref).org = iVar5;
+        iVar4 = local_148[(int)count >> 1];
+        (pAVar14->ref).org = iVar4;
       }
-      else if (uVar20 == 0) {
-        if ((int)uVar18 < 0) {
-          uVar18 = uVar18 + 1;
+      else if (count == 0) {
+        if ((int)uVar17 < 0) {
+          uVar17 = uVar17 + 1;
         }
-        iVar5 = local_c8[(int)uVar18 >> 1];
-        (pAVar15->ref).org = iVar5;
+        iVar4 = local_c8[(int)uVar17 >> 1];
+        (pAVar14->ref).org = iVar4;
       }
       else {
-        if ((int)uVar20 < 0) {
-          uVar20 = uVar20 + 1;
+        if ((int)count < 0) {
+          count = count + 1;
         }
-        (pAVar15->ref).org = local_148[(int)uVar20 >> 1];
-        if ((int)uVar18 < 0) {
-          uVar18 = uVar18 + 1;
+        (pAVar14->ref).org = local_148[(int)count >> 1];
+        if ((int)uVar17 < 0) {
+          uVar17 = uVar17 + 1;
         }
-        iVar5 = local_c8[(int)uVar18 >> 1];
+        iVar4 = local_c8[(int)uVar17 >> 1];
       }
-      (pAVar15->shoot).org = iVar5;
-      iVar17 = (pAVar15->ref).org;
-      if (iVar5 != iVar17) {
-        if ((uVar12 == 0) || (uVar12 == 3)) {
-          bVar16 = true;
+      (pAVar14->shoot).org = iVar4;
+      iVar16 = (pAVar14->ref).org;
+      if (iVar4 != iVar16) {
+        if ((uVar11 == 0) || (uVar11 == 3)) {
+          bVar15 = true;
         }
         else {
-          bVar16 = false;
+          bVar15 = false;
         }
-        if (iVar5 < iVar17 != bVar16) {
-          iVar5 = (iVar5 + iVar17) / 2;
-          (pAVar15->ref).org = iVar5;
-          (pAVar15->shoot).org = iVar5;
+        if (iVar4 < iVar16 != bVar15) {
+          iVar4 = (iVar4 + iVar16) / 2;
+          (pAVar14->ref).org = iVar4;
+          (pAVar14->shoot).org = iVar4;
         }
       }
-      pAVar15->flags = 0;
-      if (uVar12 == 0) {
-        pAVar15->flags = 2;
+      pAVar14->flags = 0;
+      if (uVar11 == 0) {
+        pAVar14->flags = 2;
       }
       else {
-        uVar18 = pAVar15->flags;
-        if (uVar12 == 3) {
-          uVar18 = 4;
+        uVar17 = pAVar14->flags;
+        if (uVar11 == 3) {
+          uVar17 = 4;
         }
-        pAVar15->flags = uVar18;
+        pAVar14->flags = uVar17;
       }
     }
-    uVar12 = uVar12 + 1;
-    if (3 < (int)uVar12) {
+    uVar11 = uVar11 + 1;
+    if (3 < (int)uVar11) {
       return;
     }
   } while( true );
@@ -1817,7 +1816,7 @@ af_cjk_metrics_init_blues(AF_CJKMetricsRec_ *param_1,FT_FaceRec_ *param_2,ulong 
 
 // 1430B3020  af_sort_and_quantize_widths  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/autofit/afangles.c:273)
 
-void __cdecl af_sort_and_quantize_widths(uint *param_1,AF_WidthRec_ *param_2,long param_3)
+void __cdecl af_sort_and_quantize_widths(uint *count,AF_WidthRec_ *table,long threshold)
 
 {
   AF_WidthRec_ *pAVar1;
@@ -1839,19 +1838,19 @@ void __cdecl af_sort_and_quantize_widths(uint *param_1,AF_WidthRec_ *param_2,lon
   long lVar17;
   ulonglong uVar18;
   
-  if (*param_1 != 1) {
+  if (*count != 1) {
     uVar18 = 1;
     uVar16 = 1;
-    if (1 < *param_1) {
+    if (1 < *count) {
       do {
         iVar15 = (int)uVar16;
         if (iVar15 != 0) {
-          pAVar6 = param_2 + uVar16;
+          pAVar6 = table + uVar16;
           do {
             uVar13 = (int)uVar16 - 1;
             uVar16 = (ulonglong)uVar13;
-            pAVar1 = param_2 + uVar16;
-            if (param_2[uVar16].org <= pAVar6->org) break;
+            pAVar1 = table + uVar16;
+            if (table[uVar16].org <= pAVar6->org) break;
             lVar3 = pAVar1->cur;
             lVar4 = pAVar6->org;
             lVar5 = pAVar6->cur;
@@ -1868,21 +1867,21 @@ void __cdecl af_sort_and_quantize_widths(uint *param_1,AF_WidthRec_ *param_2,lon
         }
         uVar13 = iVar15 + 1;
         uVar16 = (ulonglong)uVar13;
-      } while (uVar13 < *param_1);
+      } while (uVar13 < *count);
     }
-    uVar13 = *param_1;
+    uVar13 = *count;
     uVar11 = 0;
-    lVar17 = param_2->org;
+    lVar17 = table->org;
     uVar8 = 1;
     uVar16 = 1;
     if (1 < uVar13) {
       uVar9 = 2;
       do {
         uVar14 = (uint)uVar16;
-        iVar15 = param_2[uVar16].org - lVar17;
-        if ((param_3 < iVar15) || (uVar14 == uVar13 - 1)) {
+        iVar15 = table[uVar16].org - lVar17;
+        if ((threshold < iVar15) || (uVar14 == uVar13 - 1)) {
           uVar10 = 0;
-          if ((iVar15 <= param_3) && (uVar14 == uVar13 - 1)) {
+          if ((iVar15 <= threshold) && (uVar14 == uVar13 - 1)) {
             uVar14 = uVar14 + 1;
             uVar9 = uVar9 + 1;
           }
@@ -1892,7 +1891,7 @@ void __cdecl af_sort_and_quantize_widths(uint *param_1,AF_WidthRec_ *param_2,lon
           if (uVar11 < uVar14) {
             uVar12 = uVar16;
             if (1 < uVar14 - uVar11) {
-              pAVar6 = param_2 + uVar11;
+              pAVar6 = table + uVar11;
               uVar13 = ((uVar14 - uVar11) - 2 >> 1) + 1;
               uVar16 = (ulonglong)uVar13;
               uVar12 = (ulonglong)(uVar11 + uVar13 * 2);
@@ -1909,15 +1908,15 @@ void __cdecl af_sort_and_quantize_widths(uint *param_1,AF_WidthRec_ *param_2,lon
             uVar16 = uVar12;
             if ((uint)uVar12 < uVar14) {
               uVar16 = (ulonglong)((uint)uVar12 + 1);
-              uVar10 = param_2[uVar12].org;
-              param_2[uVar12].org = 0;
+              uVar10 = table[uVar12].org;
+              table[uVar12].org = 0;
             }
             uVar10 = uVar10 + iVar15 + iVar7;
           }
-          param_2[uVar11].org = (long)(uVar10 / uVar16);
-          uVar13 = *param_1;
+          table[uVar11].org = (long)(uVar10 / uVar16);
+          uVar13 = *count;
           if (uVar14 < uVar13 - 1) {
-            lVar17 = param_2[uVar9].org;
+            lVar17 = table[uVar9].org;
             uVar11 = uVar9;
           }
         }
@@ -1926,22 +1925,22 @@ void __cdecl af_sort_and_quantize_widths(uint *param_1,AF_WidthRec_ *param_2,lon
       } while (uVar14 + 1 < uVar13);
     }
     uVar16 = uVar18;
-    if (1 < *param_1) {
+    if (1 < *count) {
       do {
-        pAVar6 = param_2 + uVar8;
+        pAVar6 = table + uVar8;
         uVar18 = uVar16;
-        if (param_2[uVar8].org != 0) {
+        if (table[uVar8].org != 0) {
           lVar17 = pAVar6->cur;
           uVar18 = (ulonglong)((int)uVar16 + 1);
-          param_2[uVar16].org = pAVar6->org;
-          param_2[uVar16].cur = lVar17;
-          param_2[uVar16].fit = pAVar6->fit;
+          table[uVar16].org = pAVar6->org;
+          table[uVar16].cur = lVar17;
+          table[uVar16].fit = pAVar6->fit;
         }
         uVar8 = uVar8 + 1;
         uVar16 = uVar18;
-      } while (uVar8 < *param_1);
+      } while (uVar8 < *count);
     }
-    *param_1 = (uint)uVar18;
+    *count = (uint)uVar18;
   }
   return;
 }
@@ -1951,11 +1950,11 @@ void __cdecl af_sort_and_quantize_widths(uint *param_1,AF_WidthRec_ *param_2,lon
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uchar __cdecl af_face_globals_is_digit(AF_FaceGlobalsRec_ *param_1,uint param_2)
+uchar __cdecl af_face_globals_is_digit(AF_FaceGlobalsRec_ *globals,uint gindex)
 
 {
-  if (param_2 < (uint)param_1->glyph_count) {
-    return param_1->glyph_scripts[param_2] & 0x80;
+  if (gindex < (uint)globals->glyph_count) {
+    return globals->glyph_scripts[gindex] & 0x80;
   }
   return '\0';
 }
@@ -1965,7 +1964,7 @@ uchar __cdecl af_face_globals_is_digit(AF_FaceGlobalsRec_ *param_1,uint param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_glyph_hints_dump_points(AF_GlyphHintsRec_ *param_1)
+void __cdecl af_glyph_hints_dump_points(AF_GlyphHintsRec_ *hints)
 
 {
   return;
@@ -1976,7 +1975,7 @@ void __cdecl af_glyph_hints_dump_points(AF_GlyphHintsRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_glyph_hints_dump_segments(AF_GlyphHintsRec_ *param_1)
+void __cdecl af_glyph_hints_dump_segments(AF_GlyphHintsRec_ *hints)
 
 {
   return;
@@ -1987,7 +1986,8 @@ void __cdecl af_glyph_hints_dump_segments(AF_GlyphHintsRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_glyph_hints_get_num_segments(AF_GlyphHintsRec_ *param_1,int param_2,int *param_3)
+int __cdecl
+af_glyph_hints_get_num_segments(AF_GlyphHintsRec_ *hints,int dimension,int *num_segments)
 
 {
   return 0;
@@ -1999,7 +1999,7 @@ int __cdecl af_glyph_hints_get_num_segments(AF_GlyphHintsRec_ *param_1,int param
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-af_glyph_hints_get_segment_offset(AF_GlyphHintsRec_ *param_1,int param_2,int param_3,long *param_4)
+af_glyph_hints_get_segment_offset(AF_GlyphHintsRec_ *hints,int dimension,int idx,long *offset)
 
 {
   return 0;
@@ -2010,7 +2010,7 @@ af_glyph_hints_get_segment_offset(AF_GlyphHintsRec_ *param_1,int param_2,int par
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_glyph_hints_dump_edges(AF_GlyphHintsRec_ *param_1)
+void __cdecl af_glyph_hints_dump_edges(AF_GlyphHintsRec_ *hints)
 
 {
   return;
@@ -2019,35 +2019,35 @@ void __cdecl af_glyph_hints_dump_edges(AF_GlyphHintsRec_ *param_1)
 
 // 1430AE7F0  af_direction_compute  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/autofit/afhints.c:483)
 
-AF_Direction_ __cdecl af_direction_compute(long param_1,long param_2)
+AF_Direction_ __cdecl af_direction_compute(long dx,long dy)
 
 {
   uint uVar1;
   uint uVar2;
   AF_Direction_ AVar3;
   
-  uVar2 = param_2;
-  if (param_2 < param_1) {
-    if (param_2 < -param_1) {
+  uVar2 = dy;
+  if (dy < dx) {
+    if (dy < -dx) {
       AVar3 = AF_DIR_DOWN;
-      param_2 = param_1;
+      dy = dx;
     }
     else {
       AVar3 = AF_DIR_RIGHT;
-      uVar2 = param_1;
+      uVar2 = dx;
     }
   }
-  else if (param_2 < -param_1) {
+  else if (dy < -dx) {
     AVar3 = AF_DIR_LEFT;
-    uVar2 = -param_1;
+    uVar2 = -dx;
   }
   else {
     AVar3 = AF_DIR_UP;
-    param_2 = param_1;
+    dy = dx;
   }
-  uVar1 = param_2 * 0xe >> 0x1f;
+  uVar1 = dy * 0xe >> 0x1f;
   if ((int)((uVar2 ^ (int)uVar2 >> 0x1f) - ((int)uVar2 >> 0x1f)) <=
-      (int)((param_2 * 0xe ^ uVar1) - uVar1)) {
+      (int)((dy * 0xe ^ uVar1) - uVar1)) {
     AVar3 = AF_DIR_NONE;
   }
   return AVar3;
@@ -2058,8 +2058,7 @@ AF_Direction_ __cdecl af_direction_compute(long param_1,long param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl
-af_loader_load_glyph(AF_ModuleRec_ *param_1,FT_FaceRec_ *param_2,uint param_3,int param_4)
+int __cdecl af_loader_load_glyph(AF_ModuleRec_ *module,FT_FaceRec_ *face,uint gindex,int load_flags)
 
 {
   FT_SizeRec_ *pFVar1;
@@ -2069,20 +2068,20 @@ af_loader_load_glyph(AF_ModuleRec_ *param_1,FT_FaceRec_ *param_2,uint param_3,in
   AF_ScriptMetricsRec_ *local_res8;
   AF_ScalerRec_ local_38;
   
-  pFVar1 = param_2->size;
+  pFVar1 = face->size;
   if (pFVar1 != (FT_SizeRec_ *)0x0) {
     local_38.x_scale = (pFVar1->metrics).x_scale;
     local_38.y_scale = (pFVar1->metrics).y_scale;
     local_38.x_delta = 0;
     local_38.y_delta = 0;
     local_38.flags = 0;
-    local_38.render_mode = param_4 >> 0x10 & 0xf;
-    local_38.face = param_2;
-    iVar4 = af_loader_reset(param_1,param_2);
+    local_38.render_mode = load_flags >> 0x10 & 0xf;
+    local_38.face = face;
+    iVar4 = af_loader_reset(module,face);
     if ((iVar4 == 0) &&
-       (iVar4 = af_face_globals_get_metrics(param_1->loader[0].globals,param_3,0,&local_res8),
+       (iVar4 = af_face_globals_get_metrics(module->loader[0].globals,gindex,0,&local_res8),
        iVar4 == 0)) {
-      param_1->loader[0].metrics = local_res8;
+      module->loader[0].metrics = local_res8;
       p_Var2 = local_res8->clazz->script_metrics_scale;
       if (p_Var2 == (_func___cdecl_void_AF_ScriptMetricsRec__ptr_AF_ScalerRec__ptr *)0x0) {
         (local_res8->scaler).face = local_38.face;
@@ -2098,8 +2097,9 @@ af_loader_load_glyph(AF_ModuleRec_ *param_1,FT_FaceRec_ *param_2,uint param_3,in
       }
       p_Var3 = local_res8->clazz->script_hints_init;
       if ((p_Var3 == (_func___cdecl_int_AF_GlyphHintsRec__ptr_AF_ScriptMetricsRec__ptr *)0x0) ||
-         (iVar4 = (*p_Var3)(&param_1->loader[0].hints,local_res8), iVar4 == 0)) {
-        iVar4 = af_loader_load_g(param_1->loader,&local_38,param_3,param_4 & 0xfffffffbU | 0x801,0);
+         (iVar4 = (*p_Var3)(&module->loader[0].hints,local_res8), iVar4 == 0)) {
+        iVar4 = af_loader_load_g(module->loader,&local_38,gindex,load_flags & 0xfffffffbU | 0x801,0)
+        ;
       }
     }
     return iVar4;
@@ -2112,36 +2112,36 @@ af_loader_load_glyph(AF_ModuleRec_ *param_1,FT_FaceRec_ *param_2,uint param_3,in
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_latin_metrics_check_digits(AF_LatinMetricsRec_ *param_1,FT_FaceRec_ *param_2)
+void __cdecl af_latin_metrics_check_digits(AF_LatinMetricsRec_ *metrics,FT_FaceRec_ *face)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint gindex;
+  int iVar2;
+  ulong charcode;
   int iVar3;
-  ulong uVar4;
-  int iVar5;
   int local_res8 [2];
   
   bVar1 = false;
-  iVar5 = 0;
-  uVar4 = 0x30;
+  iVar3 = 0;
+  charcode = 0x30;
   do {
-    uVar2 = FT_Get_Char_Index(param_2,uVar4);
-    if ((uVar2 != 0) && (iVar3 = FT_Get_Advance(param_2,uVar2,0x803,local_res8), iVar3 == 0)) {
+    gindex = FT_Get_Char_Index(face,charcode);
+    if ((gindex != 0) && (iVar2 = FT_Get_Advance(face,gindex,0x803,local_res8), iVar2 == 0)) {
       if (bVar1) {
-        if (local_res8[0] != iVar5) {
-          (param_1->root).digits_have_same_width = '\0';
+        if (local_res8[0] != iVar3) {
+          (metrics->root).digits_have_same_width = '\0';
           return;
         }
       }
       else {
         bVar1 = true;
-        iVar5 = local_res8[0];
+        iVar3 = local_res8[0];
       }
     }
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 0x3a);
-  (param_1->root).digits_have_same_width = '\x01';
+    charcode = charcode + 1;
+  } while (charcode < 0x3a);
+  (metrics->root).digits_have_same_width = '\x01';
   return;
 }
 
@@ -2150,36 +2150,36 @@ void __cdecl af_latin_metrics_check_digits(AF_LatinMetricsRec_ *param_1,FT_FaceR
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_cjk_metrics_check_digits(AF_CJKMetricsRec_ *param_1,FT_FaceRec_ *param_2)
+void __cdecl af_cjk_metrics_check_digits(AF_CJKMetricsRec_ *metrics,FT_FaceRec_ *face)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint gindex;
+  int iVar2;
+  ulong charcode;
   int iVar3;
-  ulong uVar4;
-  int iVar5;
   int local_res8 [2];
   
   bVar1 = false;
-  iVar5 = 0;
-  uVar4 = 0x30;
+  iVar3 = 0;
+  charcode = 0x30;
   do {
-    uVar2 = FT_Get_Char_Index(param_2,uVar4);
-    if ((uVar2 != 0) && (iVar3 = FT_Get_Advance(param_2,uVar2,0x803,local_res8), iVar3 == 0)) {
+    gindex = FT_Get_Char_Index(face,charcode);
+    if ((gindex != 0) && (iVar2 = FT_Get_Advance(face,gindex,0x803,local_res8), iVar2 == 0)) {
       if (bVar1) {
-        if (local_res8[0] != iVar5) {
-          (param_1->root).digits_have_same_width = '\0';
+        if (local_res8[0] != iVar3) {
+          (metrics->root).digits_have_same_width = '\0';
           return;
         }
       }
       else {
         bVar1 = true;
-        iVar5 = local_res8[0];
+        iVar3 = local_res8[0];
       }
     }
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 0x3a);
-  (param_1->root).digits_have_same_width = '\x01';
+    charcode = charcode + 1;
+  } while (charcode < 0x3a);
+  (metrics->root).digits_have_same_width = '\x01';
   return;
 }
 
@@ -2188,11 +2188,11 @@ void __cdecl af_cjk_metrics_check_digits(AF_CJKMetricsRec_ *param_1,FT_FaceRec_ 
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_glyph_hints_init(AF_GlyphHintsRec_ *param_1,FT_MemoryRec_ *param_2)
+void __cdecl af_glyph_hints_init(AF_GlyphHintsRec_ *hints,FT_MemoryRec_ *memory)
 
 {
-  memset(param_1,0,0xa0);
-  param_1->memory = param_2;
+  memset(hints,0,0xa0);
+  hints->memory = memory;
   return;
 }
 
@@ -2201,39 +2201,39 @@ void __cdecl af_glyph_hints_init(AF_GlyphHintsRec_ *param_1,FT_MemoryRec_ *param
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_glyph_hints_done(AF_GlyphHintsRec_ *param_1)
+void __cdecl af_glyph_hints_done(AF_GlyphHintsRec_ *hints)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  AF_SegmentRec_ *pAVar2;
-  AF_SegmentRec_ **ppAVar3;
-  longlong lVar4;
+  FT_MemoryRec_ *memory;
+  AF_SegmentRec_ *P;
+  AF_SegmentRec_ **ppAVar1;
+  longlong lVar2;
   
-  pFVar1 = param_1->memory;
-  if (pFVar1 != (FT_MemoryRec_ *)0x0) {
-    ppAVar3 = &param_1->axis[0].segments;
-    lVar4 = 2;
+  memory = hints->memory;
+  if (memory != (FT_MemoryRec_ *)0x0) {
+    ppAVar1 = &hints->axis[0].segments;
+    lVar2 = 2;
     do {
-      pAVar2 = *ppAVar3;
-      ((AF_AxisHintsRec_ *)(ppAVar3 + -1))->num_segments = 0;
-      ((AF_AxisHintsRec_ *)(ppAVar3 + -1))->max_segments = 0;
-      ft_mem_free(pFVar1,pAVar2);
-      *ppAVar3 = (AF_SegmentRec_ *)0x0;
-      ppAVar3[1] = (AF_SegmentRec_ *)0x0;
-      ft_mem_free(pFVar1,(AF_EdgeRec_ *)ppAVar3[2]);
-      ppAVar3[2] = (AF_SegmentRec_ *)0x0;
-      ppAVar3 = ppAVar3 + 5;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
-    ft_mem_free(pFVar1,param_1->contours);
-    param_1->contours = (AF_PointRec_ **)0x0;
-    param_1->max_contours = 0;
-    param_1->num_contours = 0;
-    ft_mem_free(pFVar1,param_1->points);
-    param_1->points = (AF_PointRec_ *)0x0;
-    param_1->max_points = 0;
-    param_1->num_points = 0;
-    param_1->memory = (FT_MemoryRec_ *)0x0;
+      P = *ppAVar1;
+      ((AF_AxisHintsRec_ *)(ppAVar1 + -1))->num_segments = 0;
+      ((AF_AxisHintsRec_ *)(ppAVar1 + -1))->max_segments = 0;
+      ft_mem_free(memory,P);
+      *ppAVar1 = (AF_SegmentRec_ *)0x0;
+      ppAVar1[1] = (AF_SegmentRec_ *)0x0;
+      ft_mem_free(memory,(AF_EdgeRec_ *)ppAVar1[2]);
+      ppAVar1[2] = (AF_SegmentRec_ *)0x0;
+      ppAVar1 = ppAVar1 + 5;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
+    ft_mem_free(memory,hints->contours);
+    hints->contours = (AF_PointRec_ **)0x0;
+    hints->max_contours = 0;
+    hints->num_contours = 0;
+    ft_mem_free(memory,hints->points);
+    hints->points = (AF_PointRec_ *)0x0;
+    hints->max_points = 0;
+    hints->num_points = 0;
+    hints->memory = (FT_MemoryRec_ *)0x0;
   }
   return;
 }
@@ -2243,21 +2243,21 @@ void __cdecl af_glyph_hints_done(AF_GlyphHintsRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_latin_metrics_init(AF_LatinMetricsRec_ *param_1,FT_FaceRec_ *param_2)
+int __cdecl af_latin_metrics_init(AF_LatinMetricsRec_ *metrics,FT_FaceRec_ *face)
 
 {
-  FT_CharMapRec_ *pFVar1;
-  int iVar2;
+  FT_CharMapRec_ *charmap;
+  int iVar1;
   
-  pFVar1 = param_2->charmap;
-  param_1->units_per_em = (uint)param_2->units_per_EM;
-  iVar2 = FT_Select_Charmap(param_2,FT_ENCODING_UNICODE);
-  if (iVar2 == 0) {
-    af_latin_metrics_init_widths(param_1,param_2);
-    af_latin_metrics_init_blues(param_1,param_2);
-    af_latin_metrics_check_digits(param_1,param_2);
+  charmap = face->charmap;
+  metrics->units_per_em = (uint)face->units_per_EM;
+  iVar1 = FT_Select_Charmap(face,FT_ENCODING_UNICODE);
+  if (iVar1 == 0) {
+    af_latin_metrics_init_widths(metrics,face);
+    af_latin_metrics_init_blues(metrics,face);
+    af_latin_metrics_check_digits(metrics,face);
   }
-  FT_Set_Charmap(param_2,pFVar1);
+  FT_Set_Charmap(face,charmap);
   return 0;
 }
 
@@ -2266,24 +2266,24 @@ int __cdecl af_latin_metrics_init(AF_LatinMetricsRec_ *param_1,FT_FaceRec_ *para
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_cjk_metrics_init(AF_CJKMetricsRec_ *param_1,FT_FaceRec_ *param_2)
+int __cdecl af_cjk_metrics_init(AF_CJKMetricsRec_ *metrics,FT_FaceRec_ *face)
 
 {
-  FT_CharMapRec_ *pFVar1;
-  int iVar2;
+  FT_CharMapRec_ *charmap;
+  int iVar1;
   
-  pFVar1 = param_2->charmap;
-  param_1->units_per_em = (uint)param_2->units_per_EM;
-  iVar2 = FT_Select_Charmap(param_2,FT_ENCODING_UNICODE);
-  if (iVar2 == 0) {
-    af_cjk_metrics_init_widths(param_1,param_2);
-    af_cjk_metrics_init_blues(param_1,param_2,af_cjk_hani_blue_chars);
-    af_cjk_metrics_check_digits(param_1,param_2);
+  charmap = face->charmap;
+  metrics->units_per_em = (uint)face->units_per_EM;
+  iVar1 = FT_Select_Charmap(face,FT_ENCODING_UNICODE);
+  if (iVar1 == 0) {
+    af_cjk_metrics_init_widths(metrics,face);
+    af_cjk_metrics_init_blues(metrics,face,af_cjk_hani_blue_chars);
+    af_cjk_metrics_check_digits(metrics,face);
   }
   else {
-    param_2->charmap = (FT_CharMapRec_ *)0x0;
+    face->charmap = (FT_CharMapRec_ *)0x0;
   }
-  FT_Set_Charmap(param_2,pFVar1);
+  FT_Set_Charmap(face,charmap);
   return 0;
 }
 
@@ -2294,119 +2294,118 @@ int __cdecl af_cjk_metrics_init(AF_CJKMetricsRec_ *param_1,FT_FaceRec_ *param_2)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 void __cdecl
-af_latin_metrics_scale_dim
-          (AF_LatinMetricsRec_ *param_1,AF_ScalerRec_ *param_2,AF_Dimension_ param_3)
+af_latin_metrics_scale_dim(AF_LatinMetricsRec_ *metrics,AF_ScalerRec_ *scaler,AF_Dimension_ dim)
 
 {
   ushort uVar1;
   uint uVar2;
+  long a;
   long lVar3;
-  long lVar4;
-  int iVar5;
-  ulonglong uVar6;
-  AF_LatinBlueRec_ *pAVar7;
-  long lVar8;
-  uint *puVar9;
-  uint uVar10;
-  AF_LatinAxisRec_ *pAVar11;
-  long lVar12;
+  int iVar4;
+  ulonglong uVar5;
+  AF_LatinBlueRec_ *pAVar6;
+  long lVar7;
+  uint *puVar8;
+  uint uVar9;
+  AF_LatinAxisRec_ *pAVar10;
+  long lVar11;
   
-  if (param_3 == AF_DIMENSION_HORZ) {
-    lVar3 = param_2->x_scale;
-    lVar12 = param_2->x_delta;
+  if (dim == AF_DIMENSION_HORZ) {
+    a = scaler->x_scale;
+    lVar11 = scaler->x_delta;
   }
   else {
-    lVar3 = param_2->y_scale;
-    lVar12 = param_2->y_delta;
+    a = scaler->y_scale;
+    lVar11 = scaler->y_delta;
   }
-  pAVar11 = param_1->axis + (int)param_3;
-  if ((pAVar11->org_scale != lVar3) || (pAVar11->org_delta != lVar12)) {
-    pAVar11->org_scale = lVar3;
-    uVar6 = 0;
-    pAVar11->org_delta = lVar12;
-    uVar10 = param_1->axis[1].blue_count;
-    if (uVar10 != 0) {
-      puVar9 = &param_1->axis[1].blues[0].flags;
+  pAVar10 = metrics->axis + (int)dim;
+  if ((pAVar10->org_scale != a) || (pAVar10->org_delta != lVar11)) {
+    pAVar10->org_scale = a;
+    uVar5 = 0;
+    pAVar10->org_delta = lVar11;
+    uVar9 = metrics->axis[1].blue_count;
+    if (uVar9 != 0) {
+      puVar8 = &metrics->axis[1].blues[0].flags;
       do {
-        if ((*puVar9 & 4) != 0) {
-          pAVar7 = param_1->axis[1].blues + uVar6;
-          if (pAVar7 != (AF_LatinBlueRec_ *)0x0) {
-            uVar2 = FT_MulFix((pAVar7->shoot).org,param_2->y_scale);
-            uVar1 = (((param_1->root).scaler.face)->size->metrics).x_ppem;
-            uVar10 = ((param_1->root).globals)->increase_x_height;
-            iVar5 = 0x28;
-            if (((uVar10 != 0) && (uVar1 <= uVar10)) && (iVar5 = 0x28, 5 < uVar1)) {
-              iVar5 = 0x34;
+        if ((*puVar8 & 4) != 0) {
+          pAVar6 = metrics->axis[1].blues + uVar5;
+          if (pAVar6 != (AF_LatinBlueRec_ *)0x0) {
+            uVar2 = FT_MulFix((pAVar6->shoot).org,scaler->y_scale);
+            uVar1 = (((metrics->root).scaler.face)->size->metrics).x_ppem;
+            uVar9 = ((metrics->root).globals)->increase_x_height;
+            iVar4 = 0x28;
+            if (((uVar9 != 0) && (uVar1 <= uVar9)) && (iVar4 = 0x28, 5 < uVar1)) {
+              iVar4 = 0x34;
             }
-            uVar10 = iVar5 + uVar2 & 0xffffffc0;
-            if ((uVar2 != uVar10) && (param_3 == AF_DIMENSION_VERT)) {
-              lVar3 = FT_MulDiv(lVar3,uVar10,uVar2);
+            uVar9 = iVar4 + uVar2 & 0xffffffc0;
+            if ((uVar2 != uVar9) && (dim == AF_DIMENSION_VERT)) {
+              a = FT_MulDiv(a,uVar9,uVar2);
             }
           }
           break;
         }
-        uVar2 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar2;
-        puVar9 = puVar9 + 7;
-      } while (uVar2 < uVar10);
+        uVar2 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar2;
+        puVar8 = puVar8 + 7;
+      } while (uVar2 < uVar9);
     }
-    pAVar11->scale = lVar3;
-    pAVar11->delta = lVar12;
-    if (param_3 == AF_DIMENSION_HORZ) {
-      (param_1->root).scaler.x_scale = lVar3;
-      (param_1->root).scaler.x_delta = lVar12;
+    pAVar10->scale = a;
+    pAVar10->delta = lVar11;
+    if (dim == AF_DIMENSION_HORZ) {
+      (metrics->root).scaler.x_scale = a;
+      (metrics->root).scaler.x_delta = lVar11;
     }
     else {
-      (param_1->root).scaler.y_scale = lVar3;
-      (param_1->root).scaler.y_delta = lVar12;
+      (metrics->root).scaler.y_scale = a;
+      (metrics->root).scaler.y_delta = lVar11;
     }
-    uVar10 = 0;
-    if (pAVar11->width_count != 0) {
+    uVar9 = 0;
+    if (pAVar10->width_count != 0) {
       do {
-        lVar4 = FT_MulFix(pAVar11->widths[uVar10].org,lVar3);
-        uVar2 = uVar10 + 1;
-        pAVar11->widths[uVar10].cur = lVar4;
-        pAVar11->widths[uVar10].fit = lVar4;
-        uVar10 = uVar2;
-      } while (uVar2 < pAVar11->width_count);
+        lVar3 = FT_MulFix(pAVar10->widths[uVar9].org,a);
+        uVar2 = uVar9 + 1;
+        pAVar10->widths[uVar9].cur = lVar3;
+        pAVar10->widths[uVar9].fit = lVar3;
+        uVar9 = uVar2;
+      } while (uVar2 < pAVar10->width_count);
     }
-    lVar4 = FT_MulFix(pAVar11->standard_width,lVar3);
-    pAVar11->extra_light = lVar4 < 0x28;
-    if ((param_3 == AF_DIMENSION_VERT) && (uVar10 = 0, pAVar11->blue_count != 0)) {
+    lVar3 = FT_MulFix(pAVar10->standard_width,a);
+    pAVar10->extra_light = lVar3 < 0x28;
+    if ((dim == AF_DIMENSION_VERT) && (uVar9 = 0, pAVar10->blue_count != 0)) {
       do {
-        pAVar7 = pAVar11->blues + uVar10;
-        lVar4 = FT_MulFix((pAVar7->ref).org,lVar3);
-        (pAVar7->ref).cur = lVar4 + lVar12;
-        (pAVar7->ref).fit = lVar4 + lVar12;
-        lVar4 = FT_MulFix((pAVar7->shoot).org,lVar3);
-        pAVar7->flags = pAVar7->flags & 0xfffffffe;
-        (pAVar7->shoot).cur = lVar4 + lVar12;
-        (pAVar7->shoot).fit = lVar4 + lVar12;
-        lVar4 = FT_MulFix((pAVar7->ref).org - (pAVar7->shoot).org,lVar3);
-        if (lVar4 + 0x30U < 0x61) {
-          lVar8 = lVar4;
-          if (lVar4 < 0) {
-            lVar8 = -lVar4;
+        pAVar6 = pAVar10->blues + uVar9;
+        lVar3 = FT_MulFix((pAVar6->ref).org,a);
+        (pAVar6->ref).cur = lVar3 + lVar11;
+        (pAVar6->ref).fit = lVar3 + lVar11;
+        lVar3 = FT_MulFix((pAVar6->shoot).org,a);
+        pAVar6->flags = pAVar6->flags & 0xfffffffe;
+        (pAVar6->shoot).cur = lVar3 + lVar11;
+        (pAVar6->shoot).fit = lVar3 + lVar11;
+        lVar3 = FT_MulFix((pAVar6->ref).org - (pAVar6->shoot).org,a);
+        if (lVar3 + 0x30U < 0x61) {
+          lVar7 = lVar3;
+          if (lVar3 < 0) {
+            lVar7 = -lVar3;
           }
-          if (lVar8 < 0x20) {
-            iVar5 = 0;
+          if (lVar7 < 0x20) {
+            iVar4 = 0;
           }
           else {
-            iVar5 = 0x40;
-            if (lVar8 < 0x30) {
-              iVar5 = 0x20;
+            iVar4 = 0x40;
+            if (lVar7 < 0x30) {
+              iVar4 = 0x20;
             }
           }
-          if (lVar4 < 0) {
-            iVar5 = -iVar5;
+          if (lVar3 < 0) {
+            iVar4 = -iVar4;
           }
-          uVar2 = (pAVar7->ref).cur + 0x20U & 0xffffffc0;
-          (pAVar7->ref).fit = uVar2;
-          pAVar7->flags = pAVar7->flags | 1;
-          (pAVar7->shoot).fit = uVar2 - iVar5;
+          uVar2 = (pAVar6->ref).cur + 0x20U & 0xffffffc0;
+          (pAVar6->ref).fit = uVar2;
+          pAVar6->flags = pAVar6->flags | 1;
+          (pAVar6->shoot).fit = uVar2 - iVar4;
         }
-        uVar10 = uVar10 + 1;
-      } while (uVar10 < pAVar11->blue_count);
+        uVar9 = uVar9 + 1;
+      } while (uVar9 < pAVar10->blue_count);
     }
   }
   return;
@@ -2418,69 +2417,68 @@ af_latin_metrics_scale_dim
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 void __cdecl
-af_cjk_metrics_scale_dim(AF_CJKMetricsRec_ *param_1,AF_ScalerRec_ *param_2,AF_Dimension_ param_3)
+af_cjk_metrics_scale_dim(AF_CJKMetricsRec_ *metrics,AF_ScalerRec_ *scaler,AF_Dimension_ dim)
 
 {
   long lVar1;
   uint uVar2;
   int iVar3;
   AF_CJKBlueRec_ *pAVar4;
-  long lVar5;
-  uint uVar6;
-  int iVar7;
-  long lVar8;
+  long b;
+  uint uVar5;
+  int iVar6;
+  long lVar7;
   
-  if (param_3 == AF_DIMENSION_HORZ) {
-    lVar5 = param_2->x_scale;
-    lVar8 = param_2->x_delta;
+  if (dim == AF_DIMENSION_HORZ) {
+    b = scaler->x_scale;
+    lVar7 = scaler->x_delta;
   }
   else {
-    lVar5 = param_2->y_scale;
-    lVar8 = param_2->y_delta;
+    b = scaler->y_scale;
+    lVar7 = scaler->y_delta;
   }
-  if ((param_1->axis[(int)param_3].org_scale != lVar5) ||
-     (param_1->axis[(int)param_3].org_delta != lVar8)) {
-    uVar6 = 0;
-    param_1->axis[(int)param_3].org_scale = lVar5;
-    param_1->axis[(int)param_3].org_delta = lVar8;
-    param_1->axis[(int)param_3].scale = lVar5;
-    param_1->axis[(int)param_3].delta = lVar8;
-    if (param_1->axis[(int)param_3].blue_count != 0) {
+  if ((metrics->axis[(int)dim].org_scale != b) || (metrics->axis[(int)dim].org_delta != lVar7)) {
+    uVar5 = 0;
+    metrics->axis[(int)dim].org_scale = b;
+    metrics->axis[(int)dim].org_delta = lVar7;
+    metrics->axis[(int)dim].scale = b;
+    metrics->axis[(int)dim].delta = lVar7;
+    if (metrics->axis[(int)dim].blue_count != 0) {
       do {
-        pAVar4 = param_1->axis[(int)param_3].blues + uVar6;
-        lVar1 = FT_MulFix((pAVar4->ref).org,lVar5);
-        (pAVar4->ref).cur = lVar1 + lVar8;
-        (pAVar4->ref).fit = lVar1 + lVar8;
-        lVar1 = FT_MulFix((pAVar4->shoot).org,lVar5);
+        pAVar4 = metrics->axis[(int)dim].blues + uVar5;
+        lVar1 = FT_MulFix((pAVar4->ref).org,b);
+        (pAVar4->ref).cur = lVar1 + lVar7;
+        (pAVar4->ref).fit = lVar1 + lVar7;
+        lVar1 = FT_MulFix((pAVar4->shoot).org,b);
         pAVar4->flags = pAVar4->flags & 0xfffffffe;
-        (pAVar4->shoot).cur = lVar1 + lVar8;
-        (pAVar4->shoot).fit = lVar1 + lVar8;
-        lVar1 = FT_MulFix((pAVar4->ref).org - (pAVar4->shoot).org,lVar5);
+        (pAVar4->shoot).cur = lVar1 + lVar7;
+        (pAVar4->shoot).fit = lVar1 + lVar7;
+        lVar1 = FT_MulFix((pAVar4->ref).org - (pAVar4->shoot).org,b);
         if (lVar1 + 0x30U < 0x61) {
           uVar2 = (pAVar4->ref).cur + 0x20U & 0xffffffc0;
           (pAVar4->ref).fit = uVar2;
-          lVar1 = FT_DivFix(uVar2,lVar5);
-          iVar7 = lVar1 - (pAVar4->shoot).org;
-          iVar3 = iVar7;
-          if (iVar7 < 0) {
-            iVar3 = -iVar7;
+          lVar1 = FT_DivFix(uVar2,b);
+          iVar6 = lVar1 - (pAVar4->shoot).org;
+          iVar3 = iVar6;
+          if (iVar6 < 0) {
+            iVar3 = -iVar6;
           }
-          lVar1 = FT_MulFix(iVar3,lVar5);
+          lVar1 = FT_MulFix(iVar3,b);
           if (lVar1 < 0x20) {
             uVar2 = 0;
           }
           else {
             uVar2 = lVar1 + 0x20U & 0xffffffc0;
           }
-          if (iVar7 < 0) {
+          if (iVar6 < 0) {
             uVar2 = -uVar2;
           }
           iVar3 = (pAVar4->ref).fit;
           pAVar4->flags = pAVar4->flags | 1;
           (pAVar4->shoot).fit = iVar3 - uVar2;
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < param_1->axis[(int)param_3].blue_count);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < metrics->axis[(int)dim].blue_count);
     }
   }
   return;
@@ -2491,11 +2489,11 @@ af_cjk_metrics_scale_dim(AF_CJKMetricsRec_ *param_1,AF_ScalerRec_ *param_2,AF_Di
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_glyph_hints_rescale(AF_GlyphHintsRec_ *param_1,AF_ScriptMetricsRec_ *param_2)
+void __cdecl af_glyph_hints_rescale(AF_GlyphHintsRec_ *hints,AF_ScriptMetricsRec_ *metrics)
 
 {
-  param_1->metrics = param_2;
-  param_1->scaler_flags = (param_2->scaler).flags;
+  hints->metrics = metrics;
+  hints->scaler_flags = (metrics->scaler).flags;
   return;
 }
 
@@ -2505,183 +2503,183 @@ void __cdecl af_glyph_hints_rescale(AF_GlyphHintsRec_ *param_1,AF_ScriptMetricsR
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 /* WARNING: Enum "FT_Orientation_": Some values do not have unique names */
 
-int __cdecl af_glyph_hints_reload(AF_GlyphHintsRec_ *param_1,FT_Outline_ *param_2)
+int __cdecl af_glyph_hints_reload(AF_GlyphHintsRec_ *hints,FT_Outline_ *outline)
 
 {
   int iVar1;
-  FT_MemoryRec_ *pFVar2;
-  char cVar3;
-  ushort uVar4;
-  short sVar5;
-  FT_Orientation_ FVar6;
-  long lVar7;
-  AF_Direction_ AVar8;
-  AF_PointRec_ **ppAVar9;
-  AF_PointRec_ *pAVar10;
+  FT_MemoryRec_ *memory;
+  char cVar2;
+  ushort uVar3;
+  short sVar4;
+  FT_Orientation_ FVar5;
+  long lVar6;
+  AF_Direction_ AVar7;
+  AF_PointRec_ **ppAVar8;
+  AF_PointRec_ *pAVar9;
+  int iVar10;
   int iVar11;
-  int iVar12;
-  byte *pbVar13;
-  AF_PointRec_ **ppAVar14;
-  uint uVar15;
-  short *psVar16;
+  byte *pbVar12;
+  AF_PointRec_ **ppAVar13;
+  uint uVar14;
+  short *psVar15;
+  ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
+  AF_PointRec_ *pAVar18;
   AF_PointRec_ *pAVar19;
-  AF_PointRec_ *pAVar20;
-  long lVar21;
-  FT_Vector_ *pFVar22;
+  long lVar20;
+  FT_Vector_ *pFVar21;
+  AF_PointRec_ *pAVar22;
   AF_PointRec_ *pAVar23;
-  AF_PointRec_ *pAVar24;
-  uint uVar25;
+  uint dx;
   int local_res10 [2];
   int local_res18;
   long local_res20;
   
-  local_res20 = param_1->x_scale;
-  uVar17 = 0;
-  lVar21 = param_1->y_scale;
-  iVar12 = param_1->x_delta;
-  iVar1 = param_1->y_delta;
-  pFVar2 = param_1->memory;
-  param_1->num_points = 0;
-  param_1->num_contours = 0;
-  param_1->axis[0].num_segments = 0;
-  param_1->axis[0].num_edges = 0;
-  param_1->axis[1].num_segments = 0;
-  param_1->axis[1].num_edges = 0;
+  local_res20 = hints->x_scale;
+  uVar16 = 0;
+  lVar20 = hints->y_scale;
+  iVar11 = hints->x_delta;
+  iVar1 = hints->y_delta;
+  memory = hints->memory;
+  hints->num_points = 0;
+  hints->num_contours = 0;
+  hints->axis[0].num_segments = 0;
+  hints->axis[0].num_edges = 0;
+  hints->axis[1].num_segments = 0;
+  hints->axis[1].num_edges = 0;
   local_res10[0] = 0;
-  if ((uint)param_1->max_contours < (uint)(int)param_2->n_contours) {
-    uVar15 = (int)param_2->n_contours + 3U & 0xfffffffc;
-    ppAVar9 = ft_mem_realloc(pFVar2,8,param_1->max_contours,uVar15,param_1->contours,local_res10);
-    param_1->contours = ppAVar9;
+  if ((uint)hints->max_contours < (uint)(int)outline->n_contours) {
+    uVar14 = (int)outline->n_contours + 3U & 0xfffffffc;
+    ppAVar8 = ft_mem_realloc(memory,8,hints->max_contours,uVar14,hints->contours,local_res10);
+    hints->contours = ppAVar8;
     if (local_res10[0] != 0) {
       return local_res10[0];
     }
-    param_1->max_contours = uVar15;
+    hints->max_contours = uVar14;
   }
-  if ((uint)param_1->max_points < (int)param_2->n_points + 2U) {
-    uVar15 = (int)param_2->n_points + 0xbU & 0xfffffff8;
-    pAVar10 = ft_mem_realloc(pFVar2,0x30,param_1->max_points,uVar15,param_1->points,local_res10);
-    param_1->points = pAVar10;
+  if ((uint)hints->max_points < (int)outline->n_points + 2U) {
+    uVar14 = (int)outline->n_points + 0xbU & 0xfffffff8;
+    pAVar9 = ft_mem_realloc(memory,0x30,hints->max_points,uVar14,hints->points,local_res10);
+    hints->points = pAVar9;
     if (local_res10[0] != 0) {
       return local_res10[0];
     }
-    param_1->max_points = uVar15;
+    hints->max_points = uVar14;
   }
-  param_1->num_points = (int)param_2->n_points;
-  param_1->num_contours = (int)param_2->n_contours;
-  param_1->axis[0].major_dir = AF_DIR_UP;
-  param_1->axis[1].major_dir = AF_DIR_LEFT;
-  FVar6 = FT_Outline_Get_Orientation(param_2);
-  if (FVar6 == FT_ORIENTATION_FILL_LEFT) {
-    param_1->axis[0].major_dir = AF_DIR_DOWN;
-    param_1->axis[1].major_dir = AF_DIR_RIGHT;
+  hints->num_points = (int)outline->n_points;
+  hints->num_contours = (int)outline->n_contours;
+  hints->axis[0].major_dir = AF_DIR_UP;
+  hints->axis[1].major_dir = AF_DIR_LEFT;
+  FVar5 = FT_Outline_Get_Orientation(outline);
+  if (FVar5 == FT_ORIENTATION_FILL_LEFT) {
+    hints->axis[0].major_dir = AF_DIR_DOWN;
+    hints->axis[1].major_dir = AF_DIR_RIGHT;
   }
-  pAVar10 = param_1->points;
-  param_1->x_scale = local_res20;
-  param_1->y_scale = lVar21;
-  param_1->x_delta = iVar12;
-  param_1->y_delta = iVar1;
-  param_1->xmin_delta = 0;
-  param_1->xmax_delta = 0;
-  if (param_1->num_points != 0) {
-    pFVar22 = param_2->points;
-    pbVar13 = (byte *)param_2->tags;
-    pAVar19 = pAVar10 + param_1->num_points;
+  pAVar9 = hints->points;
+  hints->x_scale = local_res20;
+  hints->y_scale = lVar20;
+  hints->x_delta = iVar11;
+  hints->y_delta = iVar1;
+  hints->xmin_delta = 0;
+  hints->xmax_delta = 0;
+  if (hints->num_points != 0) {
+    pFVar21 = outline->points;
+    pbVar12 = (byte *)outline->tags;
+    pAVar18 = pAVar9 + hints->num_points;
     local_res18 = 0;
-    pAVar23 = pAVar10 + *param_2->contours;
-    pAVar24 = pAVar23;
-    uVar18 = uVar17;
-    for (pAVar20 = pAVar10; pAVar20 < pAVar19; pAVar20 = pAVar20 + 1) {
-      pAVar20->fx = (short)pFVar22->x;
-      pAVar20->fy = (short)pFVar22->y;
-      lVar7 = FT_MulFix(pFVar22->x,local_res20);
-      iVar11 = iVar12 + lVar7;
-      pAVar20->x = iVar11;
-      pAVar20->ox = iVar11;
-      lVar7 = FT_MulFix(pFVar22->y,lVar21);
-      iVar11 = iVar1 + lVar7;
-      pAVar20->y = iVar11;
-      pAVar20->oy = iVar11;
-      if ((*pbVar13 & 3) == 0) {
-        uVar4 = 1;
+    pAVar22 = pAVar9 + *outline->contours;
+    pAVar23 = pAVar22;
+    uVar17 = uVar16;
+    for (pAVar19 = pAVar9; pAVar19 < pAVar18; pAVar19 = pAVar19 + 1) {
+      pAVar19->fx = (short)pFVar21->x;
+      pAVar19->fy = (short)pFVar21->y;
+      lVar6 = FT_MulFix(pFVar21->x,local_res20);
+      iVar10 = iVar11 + lVar6;
+      pAVar19->x = iVar10;
+      pAVar19->ox = iVar10;
+      lVar6 = FT_MulFix(pFVar21->y,lVar20);
+      iVar10 = iVar1 + lVar6;
+      pAVar19->y = iVar10;
+      pAVar19->oy = iVar10;
+      if ((*pbVar12 & 3) == 0) {
+        uVar3 = 1;
 LAB_1430af865:
-        pAVar20->flags = uVar4;
+        pAVar19->flags = uVar3;
       }
       else {
-        if ((*pbVar13 & 3) == 2) {
-          uVar4 = 2;
+        if ((*pbVar12 & 3) == 2) {
+          uVar3 = 2;
           goto LAB_1430af865;
         }
-        pAVar20->flags = 0;
+        pAVar19->flags = 0;
       }
-      pAVar20->prev = pAVar23;
-      pAVar23->next = pAVar20;
-      pAVar23 = pAVar20;
-      if (pAVar20 == pAVar24) {
-        uVar18 = uVar18 + 2;
+      pAVar19->prev = pAVar22;
+      pAVar22->next = pAVar19;
+      pAVar22 = pAVar19;
+      if (pAVar19 == pAVar23) {
+        uVar17 = uVar17 + 2;
         local_res18 = local_res18 + 1;
-        if (local_res18 < param_2->n_contours) {
-          pAVar23 = pAVar10 + *(short *)(uVar18 + (longlong)param_2->contours);
-          pAVar24 = pAVar23;
+        if (local_res18 < outline->n_contours) {
+          pAVar22 = pAVar9 + *(short *)(uVar17 + (longlong)outline->contours);
+          pAVar23 = pAVar22;
         }
       }
-      pbVar13 = pbVar13 + 1;
-      pFVar22 = pFVar22 + 1;
+      pbVar12 = pbVar12 + 1;
+      pFVar21 = pFVar21 + 1;
     }
-    ppAVar14 = param_1->contours;
-    ppAVar9 = ppAVar14 + param_1->num_contours;
-    sVar5 = 0;
-    psVar16 = param_2->contours;
-    for (; ppAVar14 < ppAVar9; ppAVar14 = ppAVar14 + 1) {
-      *ppAVar14 = pAVar10 + sVar5;
-      sVar5 = *psVar16 + 1;
-      psVar16 = psVar16 + 1;
+    ppAVar13 = hints->contours;
+    ppAVar8 = ppAVar13 + hints->num_contours;
+    sVar4 = 0;
+    psVar15 = outline->contours;
+    for (; ppAVar13 < ppAVar8; ppAVar13 = ppAVar13 + 1) {
+      *ppAVar13 = pAVar9 + sVar4;
+      sVar4 = *psVar15 + 1;
+      psVar15 = psVar15 + 1;
     }
-    AVar8 = AF_DIR_NONE;
-    if (pAVar10 < pAVar19) {
-      psVar16 = &pAVar10->fx;
-      pAVar20 = pAVar19;
-      uVar18 = uVar17;
+    AVar7 = AF_DIR_NONE;
+    if (pAVar9 < pAVar18) {
+      psVar15 = &pAVar9->fx;
+      pAVar19 = pAVar18;
+      uVar17 = uVar16;
       do {
-        cVar3 = (char)AVar8;
-        lVar21 = (long)uVar18;
-        iVar12 = (int)uVar17;
-        pAVar23 = (AF_PointRec_ *)(psVar16 + -6);
-        if (pAVar23 == pAVar10) {
-          pAVar20 = pAVar10->prev;
-          iVar12 = (int)pAVar10->fx - (int)pAVar20->fx;
-          lVar21 = (int)pAVar10->fy - (int)pAVar20->fy;
-          AVar8 = af_direction_compute(iVar12,lVar21);
-          cVar3 = (char)AVar8;
-          pAVar10 = pAVar20 + 1;
-          pAVar20 = pAVar19;
+        cVar2 = (char)AVar7;
+        lVar20 = (long)uVar17;
+        iVar11 = (int)uVar16;
+        pAVar22 = (AF_PointRec_ *)(psVar15 + -6);
+        if (pAVar22 == pAVar9) {
+          pAVar19 = pAVar9->prev;
+          iVar11 = (int)pAVar9->fx - (int)pAVar19->fx;
+          lVar20 = (int)pAVar9->fy - (int)pAVar19->fy;
+          AVar7 = af_direction_compute(iVar11,lVar20);
+          cVar2 = (char)AVar7;
+          pAVar9 = pAVar19 + 1;
+          pAVar19 = pAVar18;
         }
-        *(char *)(psVar16 + -5) = cVar3;
-        uVar25 = (int)(*(AF_PointRec_ **)(psVar16 + 10))->fx - (int)*psVar16;
-        uVar15 = (int)(*(AF_PointRec_ **)(psVar16 + 10))->fy - (int)psVar16[1];
-        AVar8 = af_direction_compute(uVar25,uVar15);
-        uVar4 = pAVar23->flags;
-        cVar3 = (char)AVar8;
-        *(char *)((longlong)psVar16 + -9) = cVar3;
-        if ((uVar4 & 3) == 0) {
-          if (cVar3 == *(char *)(psVar16 + -5)) {
-            if ((cVar3 != '\x04') ||
-               (iVar12 = ft_corner_is_flat(iVar12,lVar21,uVar25,uVar15), pAVar20 = pAVar19,
-               iVar12 != 0)) goto LAB_1430af9d3;
+        *(char *)(psVar15 + -5) = cVar2;
+        dx = (int)(*(AF_PointRec_ **)(psVar15 + 10))->fx - (int)*psVar15;
+        uVar14 = (int)(*(AF_PointRec_ **)(psVar15 + 10))->fy - (int)psVar15[1];
+        AVar7 = af_direction_compute(dx,uVar14);
+        uVar3 = pAVar22->flags;
+        cVar2 = (char)AVar7;
+        *(char *)((longlong)psVar15 + -9) = cVar2;
+        if ((uVar3 & 3) == 0) {
+          if (cVar2 == *(char *)(psVar15 + -5)) {
+            if ((cVar2 != '\x04') ||
+               (iVar11 = ft_corner_is_flat(iVar11,lVar20,dx,uVar14), pAVar19 = pAVar18, iVar11 != 0)
+               ) goto LAB_1430af9d3;
           }
-          else if ((int)*(char *)(psVar16 + -5) == -(int)cVar3) goto LAB_1430af9d3;
+          else if ((int)*(char *)(psVar15 + -5) == -(int)cVar2) goto LAB_1430af9d3;
         }
         else {
 LAB_1430af9d3:
-          pAVar23->flags = pAVar23->flags | 0x100;
-          pAVar20 = pAVar19;
+          pAVar22->flags = pAVar22->flags | 0x100;
+          pAVar19 = pAVar18;
         }
-        uVar17 = (ulonglong)uVar25;
-        uVar18 = (ulonglong)uVar15;
-        pAVar23 = (AF_PointRec_ *)(psVar16 + 0x12);
-        psVar16 = psVar16 + 0x18;
-      } while (pAVar23 < pAVar20);
+        uVar16 = (ulonglong)dx;
+        uVar17 = (ulonglong)uVar14;
+        pAVar22 = (AF_PointRec_ *)(psVar15 + 0x12);
+        psVar15 = psVar15 + 0x18;
+      } while (pAVar22 < pAVar19);
     }
   }
   return local_res10[0];
@@ -2692,7 +2690,7 @@ LAB_1430af9d3:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_cjk_metrics_scale(AF_CJKMetricsRec_ *param_1,AF_ScalerRec_ *param_2)
+void __cdecl af_cjk_metrics_scale(AF_CJKMetricsRec_ *metrics,AF_ScalerRec_ *scaler)
 
 {
   long lVar1;
@@ -2702,21 +2700,21 @@ void __cdecl af_cjk_metrics_scale(AF_CJKMetricsRec_ *param_1,AF_ScalerRec_ *para
   FT_Render_Mode_ FVar5;
   uint uVar6;
   
-  lVar1 = param_2->x_scale;
-  lVar2 = param_2->y_scale;
-  lVar3 = param_2->x_delta;
-  lVar4 = param_2->y_delta;
-  FVar5 = param_2->render_mode;
-  uVar6 = param_2->flags;
-  (param_1->root).scaler.face = param_2->face;
-  (param_1->root).scaler.x_scale = lVar1;
-  (param_1->root).scaler.y_scale = lVar2;
-  (param_1->root).scaler.x_delta = lVar3;
-  (param_1->root).scaler.y_delta = lVar4;
-  (param_1->root).scaler.render_mode = FVar5;
-  (param_1->root).scaler.flags = uVar6;
-  af_cjk_metrics_scale_dim(param_1,param_2,AF_DIMENSION_HORZ);
-  af_cjk_metrics_scale_dim(param_1,param_2,AF_DIMENSION_VERT);
+  lVar1 = scaler->x_scale;
+  lVar2 = scaler->y_scale;
+  lVar3 = scaler->x_delta;
+  lVar4 = scaler->y_delta;
+  FVar5 = scaler->render_mode;
+  uVar6 = scaler->flags;
+  (metrics->root).scaler.face = scaler->face;
+  (metrics->root).scaler.x_scale = lVar1;
+  (metrics->root).scaler.y_scale = lVar2;
+  (metrics->root).scaler.x_delta = lVar3;
+  (metrics->root).scaler.y_delta = lVar4;
+  (metrics->root).scaler.render_mode = FVar5;
+  (metrics->root).scaler.flags = uVar6;
+  af_cjk_metrics_scale_dim(metrics,scaler,AF_DIMENSION_HORZ);
+  af_cjk_metrics_scale_dim(metrics,scaler,AF_DIMENSION_VERT);
   return;
 }
 
@@ -2725,7 +2723,7 @@ void __cdecl af_cjk_metrics_scale(AF_CJKMetricsRec_ *param_1,AF_ScalerRec_ *para
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_cjk_hints_compute_segments(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+int __cdecl af_cjk_hints_compute_segments(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   ushort uVar1;
@@ -2735,9 +2733,9 @@ int __cdecl af_cjk_hints_compute_segments(AF_GlyphHintsRec_ *param_1,AF_Dimensio
   AF_SegmentRec_ *pAVar5;
   AF_SegmentRec_ *pAVar6;
   
-  pAVar5 = param_1->axis[(int)param_2].segments;
-  pAVar6 = pAVar5 + param_1->axis[(int)param_2].num_segments;
-  iVar3 = af_latin_hints_compute_segments(param_1,param_2);
+  pAVar5 = hints->axis[(int)dim].segments;
+  pAVar6 = pAVar5 + hints->axis[(int)dim].num_segments;
+  iVar3 = af_latin_hints_compute_segments(hints,dim);
   if (iVar3 == 0) {
     for (; pAVar5 < pAVar6; pAVar5 = pAVar5 + 1) {
       pAVar4 = pAVar5->first;
@@ -2764,7 +2762,7 @@ LAB_1430ad8f1:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_cjk_hints_link_segments(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+void __cdecl af_cjk_hints_link_segments(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   AF_SegmentRec_ *pAVar1;
@@ -2785,15 +2783,15 @@ void __cdecl af_cjk_hints_link_segments(AF_GlyphHintsRec_ *param_1,AF_Dimension_
   int iVar16;
   AF_SegmentRec_ *pAVar17;
   
-  pAVar6 = param_1->axis[(int)param_2].segments;
-  AVar5 = param_1->axis[(int)param_2].major_dir;
-  pAVar17 = pAVar6 + param_1->axis[(int)param_2].num_segments;
-  iVar8 = *(int *)&param_1->metrics[1].clazz * 8;
-  if (param_2 == AF_DIMENSION_HORZ) {
-    lVar9 = param_1->x_scale;
+  pAVar6 = hints->axis[(int)dim].segments;
+  AVar5 = hints->axis[(int)dim].major_dir;
+  pAVar17 = pAVar6 + hints->axis[(int)dim].num_segments;
+  iVar8 = *(int *)&hints->metrics[1].clazz * 8;
+  if (dim == AF_DIMENSION_HORZ) {
+    lVar9 = hints->x_scale;
   }
   else {
-    lVar9 = param_1->y_scale;
+    lVar9 = hints->y_scale;
   }
   lVar9 = FT_DivFix(0xc0,lVar9);
   if (pAVar6 < pAVar17) {
@@ -2915,14 +2913,14 @@ LAB_1430adbea:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_latin_metrics_scale(AF_LatinMetricsRec_ *param_1,AF_ScalerRec_ *param_2)
+void __cdecl af_latin_metrics_scale(AF_LatinMetricsRec_ *metrics,AF_ScalerRec_ *scaler)
 
 {
-  (param_1->root).scaler.render_mode = param_2->render_mode;
-  (param_1->root).scaler.face = param_2->face;
-  (param_1->root).scaler.flags = param_2->flags;
-  af_latin_metrics_scale_dim(param_1,param_2,AF_DIMENSION_HORZ);
-  af_latin_metrics_scale_dim(param_1,param_2,AF_DIMENSION_VERT);
+  (metrics->root).scaler.render_mode = scaler->render_mode;
+  (metrics->root).scaler.face = scaler->face;
+  (metrics->root).scaler.flags = scaler->flags;
+  af_latin_metrics_scale_dim(metrics,scaler,AF_DIMENSION_HORZ);
+  af_latin_metrics_scale_dim(metrics,scaler,AF_DIMENSION_VERT);
   return;
 }
 
@@ -2931,28 +2929,28 @@ void __cdecl af_latin_metrics_scale(AF_LatinMetricsRec_ *param_1,AF_ScalerRec_ *
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_latin_hints_compute_segments(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+int __cdecl af_latin_hints_compute_segments(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
-  AF_AxisHintsRec_ *pAVar1;
-  char cVar2;
-  int iVar3;
-  FT_MemoryRec_ *pFVar4;
-  bool bVar5;
-  bool bVar6;
+  AF_AxisHintsRec_ *axis;
+  char cVar1;
+  int iVar2;
+  FT_MemoryRec_ *memory;
+  bool bVar3;
+  bool bVar4;
+  AF_Direction_ AVar5;
+  int iVar6;
   AF_Direction_ AVar7;
-  int iVar8;
-  AF_Direction_ AVar9;
-  AF_PointRec_ **ppAVar10;
-  short *psVar11;
-  int iVar12;
-  AF_PointRec_ *pAVar13;
-  AF_PointRec_ *pAVar14;
-  AF_SegmentRec_ *pAVar15;
-  longlong lVar16;
-  AF_PointRec_ **ppAVar17;
-  AF_Direction_ AVar18;
-  AF_Direction_ AVar19;
+  AF_PointRec_ **ppAVar8;
+  short *psVar9;
+  int iVar10;
+  AF_PointRec_ *pAVar11;
+  AF_PointRec_ *pAVar12;
+  AF_SegmentRec_ *pAVar13;
+  longlong lVar14;
+  AF_PointRec_ **ppAVar15;
+  AF_Direction_ AVar16;
+  AF_Direction_ AVar17;
   AF_SegmentRec_ *local_res8;
   undefined1 local_88;
   undefined7 uStack_87;
@@ -2967,162 +2965,162 @@ int __cdecl af_latin_hints_compute_segments(AF_GlyphHintsRec_ *param_1,AF_Dimens
   AF_PointRec_ *local_48;
   AF_PointRec_ *pAStack_40;
   
-  ppAVar17 = param_1->contours;
-  pAVar15 = (AF_SegmentRec_ *)0x0;
+  ppAVar15 = hints->contours;
+  pAVar13 = (AF_SegmentRec_ *)0x0;
   local_res8 = (AF_SegmentRec_ *)0x0;
-  pAVar1 = param_1->axis + (int)param_2;
-  pFVar4 = param_1->memory;
-  ppAVar10 = ppAVar17 + param_1->num_contours;
+  axis = hints->axis + (int)dim;
+  memory = hints->memory;
+  ppAVar8 = ppAVar15 + hints->num_contours;
   memset(&local_88,0,0x50);
   uStack_54 = 32000;
   local_88 = 0;
-  AVar18 = pAVar1->major_dir;
-  if ((int)AVar18 < 0) {
-    AVar18 = -AVar18;
+  AVar16 = axis->major_dir;
+  if ((int)AVar16 < 0) {
+    AVar16 = -AVar16;
   }
-  pAVar1->num_segments = 0;
-  pAVar14 = param_1->points;
-  pAVar13 = pAVar14 + param_1->num_points;
-  AVar19 = AVar18;
-  if (param_2 == AF_DIMENSION_HORZ) {
-    for (; pAVar14 < pAVar13; pAVar14 = pAVar14 + 1) {
-      pAVar14->u = (int)pAVar14->fx;
-      pAVar14->v = (int)pAVar14->fy;
+  axis->num_segments = 0;
+  pAVar12 = hints->points;
+  pAVar11 = pAVar12 + hints->num_points;
+  AVar17 = AVar16;
+  if (dim == AF_DIMENSION_HORZ) {
+    for (; pAVar12 < pAVar11; pAVar12 = pAVar12 + 1) {
+      pAVar12->u = (int)pAVar12->fx;
+      pAVar12->v = (int)pAVar12->fy;
     }
   }
   else {
-    for (; pAVar14 < pAVar13; pAVar14 = pAVar14 + 1) {
-      pAVar14->u = (int)pAVar14->fy;
-      pAVar14->v = (int)pAVar14->fx;
+    for (; pAVar12 < pAVar11; pAVar12 = pAVar12 + 1) {
+      pAVar12->u = (int)pAVar12->fy;
+      pAVar12->v = (int)pAVar12->fx;
     }
   }
   while( true ) {
-    if (ppAVar10 <= ppAVar17) {
-      pAVar15 = pAVar1->segments;
-      if (pAVar15 < pAVar15 + pAVar1->num_segments) {
-        psVar11 = &pAVar15->height;
-        lVar16 = (ulonglong)((longlong)(pAVar15 + pAVar1->num_segments) + (-1 - (longlong)pAVar15))
-                 / 0x50 + 1;
+    if (ppAVar8 <= ppAVar15) {
+      pAVar13 = axis->segments;
+      if (pAVar13 < pAVar13 + axis->num_segments) {
+        psVar9 = &pAVar13->height;
+        lVar14 = (ulonglong)((longlong)(pAVar13 + axis->num_segments) + (-1 - (longlong)pAVar13)) /
+                 0x50 + 1;
         do {
-          pAVar14 = *(AF_PointRec_ **)(psVar11 + 0x1c);
-          pAVar13 = *(AF_PointRec_ **)(psVar11 + 0x20);
-          iVar8 = pAVar14->v;
-          iVar12 = pAVar13->v;
-          if (pAVar14 != pAVar13) {
-            iVar3 = pAVar14->prev->v;
-            if (iVar8 < iVar12) {
-              if (iVar3 < iVar8) {
-                *psVar11 = *psVar11 + (short)(iVar8 - iVar3 >> 1);
+          pAVar12 = *(AF_PointRec_ **)(psVar9 + 0x1c);
+          pAVar11 = *(AF_PointRec_ **)(psVar9 + 0x20);
+          iVar6 = pAVar12->v;
+          iVar10 = pAVar11->v;
+          if (pAVar12 != pAVar11) {
+            iVar2 = pAVar12->prev->v;
+            if (iVar6 < iVar10) {
+              if (iVar2 < iVar6) {
+                *psVar9 = *psVar9 + (short)(iVar6 - iVar2 >> 1);
               }
-              iVar8 = pAVar13->next->v;
-              if (iVar12 < iVar8) {
-                *psVar11 = *psVar11 + (short)(iVar8 - iVar12 >> 1);
+              iVar6 = pAVar11->next->v;
+              if (iVar10 < iVar6) {
+                *psVar9 = *psVar9 + (short)(iVar6 - iVar10 >> 1);
               }
             }
             else {
-              if (iVar8 < iVar3) {
-                *psVar11 = *psVar11 + (short)(iVar3 - iVar8 >> 1);
+              if (iVar6 < iVar2) {
+                *psVar9 = *psVar9 + (short)(iVar2 - iVar6 >> 1);
               }
-              iVar8 = pAVar13->next->v;
-              if (iVar8 < iVar12) {
-                *psVar11 = *psVar11 + (short)(iVar12 - iVar8 >> 1);
+              iVar6 = pAVar11->next->v;
+              if (iVar6 < iVar10) {
+                *psVar9 = *psVar9 + (short)(iVar10 - iVar6 >> 1);
               }
             }
           }
-          psVar11 = psVar11 + 0x28;
-          lVar16 = lVar16 + -1;
-        } while (lVar16 != 0);
+          psVar9 = psVar9 + 0x28;
+          lVar14 = lVar14 + -1;
+        } while (lVar14 != 0);
       }
       return 0;
     }
-    pAVar14 = *ppAVar17;
-    bVar5 = false;
-    iVar12 = -32000;
-    iVar8 = 32000;
-    if (pAVar14 != pAVar14->prev) break;
+    pAVar12 = *ppAVar15;
+    bVar3 = false;
+    iVar10 = -32000;
+    iVar6 = 32000;
+    if (pAVar12 != pAVar12->prev) break;
 LAB_1430b11c6:
-    ppAVar17 = ppAVar17 + 1;
+    ppAVar15 = ppAVar15 + 1;
   }
-  cVar2 = pAVar14->prev->out_dir;
-  AVar7 = (AF_Direction_)cVar2;
-  if (cVar2 < '\0') {
-    AVar7 = -AVar7;
+  cVar1 = pAVar12->prev->out_dir;
+  AVar5 = (AF_Direction_)cVar1;
+  if (cVar1 < '\0') {
+    AVar5 = -AVar5;
   }
-  pAVar13 = pAVar14;
-  if (AVar7 == AVar18) {
-    AVar7 = (AF_Direction_)pAVar14->out_dir;
-    if (pAVar14->out_dir < '\0') {
-      AVar7 = -AVar7;
+  pAVar11 = pAVar12;
+  if (AVar5 == AVar16) {
+    AVar5 = (AF_Direction_)pAVar12->out_dir;
+    if (pAVar12->out_dir < '\0') {
+      AVar5 = -AVar5;
     }
-    if (AVar7 == AVar18) {
+    if (AVar5 == AVar16) {
       do {
-        pAVar13 = pAVar13->prev;
-        AVar7 = (AF_Direction_)pAVar13->out_dir;
-        if (pAVar13->out_dir < '\0') {
-          AVar7 = -AVar7;
+        pAVar11 = pAVar11->prev;
+        AVar5 = (AF_Direction_)pAVar11->out_dir;
+        if (pAVar11->out_dir < '\0') {
+          AVar5 = -AVar5;
         }
-        if (AVar7 != AVar18) {
-          pAVar13 = pAVar13->next;
+        if (AVar5 != AVar16) {
+          pAVar11 = pAVar11->next;
           break;
         }
-      } while (pAVar13 != pAVar14);
+      } while (pAVar11 != pAVar12);
     }
   }
-  bVar6 = false;
-  pAVar14 = pAVar13;
+  bVar4 = false;
+  pAVar12 = pAVar11;
   do {
-    if (bVar5) {
-      iVar3 = pAVar14->u;
-      if (iVar3 < iVar8) {
-        iVar8 = iVar3;
+    if (bVar3) {
+      iVar2 = pAVar12->u;
+      if (iVar2 < iVar6) {
+        iVar6 = iVar2;
       }
-      if (iVar12 < iVar3) {
-        iVar12 = iVar3;
+      if (iVar10 < iVar2) {
+        iVar10 = iVar2;
       }
-      if (((int)pAVar14->out_dir != AVar19) || (pAVar14 == pAVar13)) {
-        pAVar15->last = pAVar14;
-        pAVar15->pos = (short)(iVar12 + iVar8 >> 1);
-        if ((((byte)pAVar15->first->flags | (byte)pAVar14->flags) & 3) != 0) {
-          pAVar15->flags = pAVar15->flags | 1;
+      if (((int)pAVar12->out_dir != AVar17) || (pAVar12 == pAVar11)) {
+        pAVar13->last = pAVar12;
+        pAVar13->pos = (short)(iVar10 + iVar6 >> 1);
+        if ((((byte)pAVar13->first->flags | (byte)pAVar12->flags) & 3) != 0) {
+          pAVar13->flags = pAVar13->flags | 1;
         }
-        iVar3 = pAVar15->first->v;
-        iVar8 = pAVar14->v;
-        iVar12 = iVar8;
-        if (iVar8 < iVar3) {
-          iVar12 = iVar3;
+        iVar2 = pAVar13->first->v;
+        iVar6 = pAVar12->v;
+        iVar10 = iVar6;
+        if (iVar6 < iVar2) {
+          iVar10 = iVar2;
         }
-        if (iVar3 < iVar8) {
-          iVar8 = iVar3;
+        if (iVar2 < iVar6) {
+          iVar6 = iVar2;
         }
-        pAVar15->min_coord = (short)iVar8;
-        pAVar15->max_coord = (short)iVar12;
-        bVar5 = false;
-        pAVar15->height = (short)iVar12 - pAVar15->min_coord;
-        pAVar15 = (AF_SegmentRec_ *)0x0;
+        pAVar13->min_coord = (short)iVar6;
+        pAVar13->max_coord = (short)iVar10;
+        bVar3 = false;
+        pAVar13->height = (short)iVar10 - pAVar13->min_coord;
+        pAVar13 = (AF_SegmentRec_ *)0x0;
         local_res8 = (AF_SegmentRec_ *)0x0;
         goto LAB_1430b111b;
       }
     }
     else {
 LAB_1430b111b:
-      if (pAVar14 == pAVar13) {
-        if (bVar6) goto LAB_1430b11c6;
-        bVar6 = true;
+      if (pAVar12 == pAVar11) {
+        if (bVar4) goto LAB_1430b11c6;
+        bVar4 = true;
       }
     }
-    if (!bVar5) {
-      cVar2 = pAVar14->out_dir;
-      AVar9 = (AF_Direction_)cVar2;
-      AVar7 = AVar9;
-      if (cVar2 < '\0') {
-        AVar7 = -AVar9;
+    if (!bVar3) {
+      cVar1 = pAVar12->out_dir;
+      AVar7 = (AF_Direction_)cVar1;
+      AVar5 = AVar7;
+      if (cVar1 < '\0') {
+        AVar5 = -AVar7;
       }
-      if (AVar7 == AVar18) {
-        iVar8 = af_axis_hints_new_segment(pAVar1,pFVar4,&local_res8);
-        if (iVar8 != 0) {
-          return iVar8;
+      if (AVar5 == AVar16) {
+        iVar6 = af_axis_hints_new_segment(axis,memory,&local_res8);
+        if (iVar6 != 0) {
+          return iVar6;
         }
-        bVar5 = true;
+        bVar3 = true;
         local_res8->flags = local_88;
         local_res8->dir = (char)uStack_87;
         local_res8->pos = (short)((uint7)uStack_87 >> 8);
@@ -3138,16 +3136,16 @@ LAB_1430b111b:
         *(undefined8 *)&local_res8->len = uStack_50;
         local_res8->first = local_48;
         local_res8->last = pAStack_40;
-        local_res8->dir = cVar2;
-        iVar12 = pAVar14->u;
-        local_res8->first = pAVar14;
-        local_res8->last = pAVar14;
-        pAVar15 = local_res8;
-        iVar8 = iVar12;
-        AVar19 = AVar9;
+        local_res8->dir = cVar1;
+        iVar10 = pAVar12->u;
+        local_res8->first = pAVar12;
+        local_res8->last = pAVar12;
+        pAVar13 = local_res8;
+        iVar6 = iVar10;
+        AVar17 = AVar7;
       }
     }
-    pAVar14 = pAVar14->next;
+    pAVar12 = pAVar12->next;
   } while( true );
 }
 
@@ -3156,7 +3154,7 @@ LAB_1430b111b:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_glyph_hints_save(AF_GlyphHintsRec_ *param_1,FT_Outline_ *param_2)
+void __cdecl af_glyph_hints_save(AF_GlyphHintsRec_ *hints,FT_Outline_ *outline)
 
 {
   AF_PointRec_ *pAVar1;
@@ -3164,10 +3162,10 @@ void __cdecl af_glyph_hints_save(AF_GlyphHintsRec_ *param_1,FT_Outline_ *param_2
   FT_Vector_ *pFVar3;
   AF_PointRec_ *pAVar4;
   
-  pAVar1 = param_1->points;
-  pFVar3 = param_2->points;
-  pcVar2 = param_2->tags;
-  pAVar4 = pAVar1 + param_1->num_points;
+  pAVar1 = hints->points;
+  pFVar3 = outline->points;
+  pcVar2 = outline->tags;
+  pAVar4 = pAVar1 + hints->num_points;
   for (; pAVar1 < pAVar4; pAVar1 = pAVar1 + 1) {
     pFVar3->x = pAVar1->x;
     pFVar3->y = pAVar1->y;
@@ -3188,7 +3186,7 @@ void __cdecl af_glyph_hints_save(AF_GlyphHintsRec_ *param_1,FT_Outline_ *param_2
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_glyph_hints_align_edge_points(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+void __cdecl af_glyph_hints_align_edge_points(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   long lVar1;
@@ -3200,9 +3198,9 @@ void __cdecl af_glyph_hints_align_edge_points(AF_GlyphHintsRec_ *param_1,AF_Dime
   longlong lVar7;
   AF_PointRec_ **ppAVar8;
   
-  pAVar2 = param_1->axis[(int)param_2].segments;
-  pAVar6 = pAVar2 + param_1->axis[(int)param_2].num_segments;
-  if (param_2 == AF_DIMENSION_HORZ) {
+  pAVar2 = hints->axis[(int)dim].segments;
+  pAVar6 = pAVar2 + hints->axis[(int)dim].num_segments;
+  if (dim == AF_DIMENSION_HORZ) {
     if (pAVar2 < pAVar6) {
       ppAVar8 = &pAVar2->last;
       lVar7 = (ulonglong)((longlong)pAVar6 + (-1 - (longlong)pAVar2)) / 0x50 + 1;
@@ -3255,7 +3253,7 @@ void __cdecl af_glyph_hints_align_edge_points(AF_GlyphHintsRec_ *param_1,AF_Dime
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_cjk_hints_compute_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+int __cdecl af_cjk_hints_compute_edges(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   short sVar1;
@@ -3263,62 +3261,62 @@ int __cdecl af_cjk_hints_compute_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension_ 
   short sVar3;
   uint uVar4;
   AF_ScriptMetricsRec_ *pAVar5;
-  FT_MemoryRec_ *pFVar6;
-  bool bVar7;
-  long lVar8;
-  int iVar9;
-  AF_SegmentRec_ *pAVar10;
-  AF_EdgeRec_ *pAVar11;
-  int iVar12;
-  AF_EdgeRec_ *pAVar13;
-  AF_SegmentRec_ *pAVar14;
-  uchar *puVar15;
-  ulonglong uVar16;
-  int iVar17;
-  longlong lVar18;
+  FT_MemoryRec_ *memory;
+  bool bVar6;
+  long lVar7;
+  int iVar8;
+  AF_SegmentRec_ *pAVar9;
+  AF_EdgeRec_ *pAVar10;
+  int iVar11;
+  AF_EdgeRec_ *pAVar12;
+  AF_SegmentRec_ *pAVar13;
+  uchar *puVar14;
+  ulonglong uVar15;
+  int iVar16;
+  longlong lVar17;
+  int iVar18;
   int iVar19;
-  int iVar20;
-  AF_SegmentRec_ *pAVar21;
-  long lVar22;
-  short *psVar23;
-  AF_EdgeRec_ *pAVar24;
+  AF_SegmentRec_ *pAVar20;
+  long b;
+  short *psVar21;
+  AF_EdgeRec_ *pAVar22;
   AF_EdgeRec_ *local_58 [3];
   
-  pAVar5 = param_1->metrics;
-  lVar18 = (longlong)(int)param_2;
-  pAVar10 = param_1->axis[lVar18].segments;
-  pFVar6 = param_1->memory;
-  iVar17 = param_1->axis[lVar18].num_segments;
-  param_1->axis[lVar18].num_edges = 0;
-  if (param_2 == AF_DIMENSION_HORZ) {
-    lVar22 = param_1->x_scale;
+  pAVar5 = hints->metrics;
+  lVar17 = (longlong)(int)dim;
+  pAVar9 = hints->axis[lVar17].segments;
+  memory = hints->memory;
+  iVar16 = hints->axis[lVar17].num_segments;
+  hints->axis[lVar17].num_edges = 0;
+  if (dim == AF_DIMENSION_HORZ) {
+    b = hints->x_scale;
   }
   else {
-    lVar22 = param_1->y_scale;
+    b = hints->y_scale;
   }
-  lVar8 = FT_MulFix(*(long *)((longlong)pAVar5 + lVar18 * 0x154 + 0x108),lVar22);
-  if (lVar8 < 0x11) {
-    iVar9 = *(int *)((longlong)pAVar5 + lVar18 * 0x154 + 0x108);
+  lVar7 = FT_MulFix(*(long *)((longlong)pAVar5 + lVar17 * 0x154 + 0x108),b);
+  if (lVar7 < 0x11) {
+    iVar8 = *(int *)((longlong)pAVar5 + lVar17 * 0x154 + 0x108);
   }
   else {
-    iVar9 = FT_DivFix(0x10,lVar22);
+    iVar8 = FT_DivFix(0x10,b);
   }
-  if (pAVar10 < pAVar10 + iVar17) {
-    psVar23 = &pAVar10->pos;
+  if (pAVar9 < pAVar9 + iVar16) {
+    psVar21 = &pAVar9->pos;
     do {
-      uVar4 = param_1->axis[lVar18].num_edges;
-      pAVar24 = (AF_EdgeRec_ *)0x0;
-      iVar20 = 0xffff;
+      uVar4 = hints->axis[lVar17].num_edges;
+      pAVar22 = (AF_EdgeRec_ *)0x0;
+      iVar19 = 0xffff;
       if ((int)uVar4 < 1) {
 LAB_1430ad585:
-        iVar20 = af_axis_hints_new_edge
-                           (param_1->axis + lVar18,(int)*psVar23,
-                            (int)*(char *)((longlong)psVar23 + -1),pFVar6,local_58);
-        pAVar24 = local_58[0];
-        if (iVar20 != 0) {
-          return iVar20;
+        iVar19 = af_axis_hints_new_edge
+                           (hints->axis + lVar17,(int)*psVar21,
+                            (int)*(char *)((longlong)psVar21 + -1),memory,local_58);
+        pAVar22 = local_58[0];
+        if (iVar19 != 0) {
+          return iVar19;
         }
-        pAVar14 = (AF_SegmentRec_ *)(psVar23 + -1);
+        pAVar13 = (AF_SegmentRec_ *)(psVar21 + -1);
         local_58[0]->fpos = 0;
         *(undefined2 *)&local_58[0]->field_0x2 = 0;
         local_58[0]->opos = 0;
@@ -3333,142 +3331,142 @@ LAB_1430ad585:
         local_58[0]->num_linked = 0;
         *(undefined2 *)&local_58[0]->field_0x32 = 0;
         local_58[0]->score = 0;
-        local_58[0]->first = pAVar14;
-        local_58[0]->last = pAVar14;
-        local_58[0]->fpos = *psVar23;
-        lVar8 = FT_MulFix((int)*psVar23,lVar22);
-        pAVar24->pos = lVar8;
-        pAVar24->opos = lVar8;
-        *(AF_SegmentRec_ **)(psVar23 + 0xb) = pAVar14;
-        pAVar24->dir = *(char *)((longlong)psVar23 + -1);
+        local_58[0]->first = pAVar13;
+        local_58[0]->last = pAVar13;
+        local_58[0]->fpos = *psVar21;
+        lVar7 = FT_MulFix((int)*psVar21,b);
+        pAVar22->pos = lVar7;
+        pAVar22->opos = lVar7;
+        *(AF_SegmentRec_ **)(psVar21 + 0xb) = pAVar13;
+        pAVar22->dir = *(char *)((longlong)psVar21 + -1);
       }
       else {
-        uVar16 = (ulonglong)uVar4;
-        pAVar11 = param_1->axis[lVar18].edges;
+        uVar15 = (ulonglong)uVar4;
+        pAVar10 = hints->axis[lVar17].edges;
         do {
-          if (pAVar11->dir == *(char *)((longlong)psVar23 + -1)) {
-            iVar19 = (int)*psVar23 - (int)pAVar11->fpos;
-            if (iVar19 < 0) {
-              iVar19 = -iVar19;
+          if (pAVar10->dir == *(char *)((longlong)psVar21 + -1)) {
+            iVar18 = (int)*psVar21 - (int)pAVar10->fpos;
+            if (iVar18 < 0) {
+              iVar18 = -iVar18;
             }
-            if ((iVar19 < iVar9) && (iVar19 < iVar20)) {
-              if (*(AF_SegmentRec_ **)(psVar23 + 0xf) != (AF_SegmentRec_ *)0x0) {
-                iVar12 = 0;
-                pAVar14 = pAVar11->first;
+            if ((iVar18 < iVar8) && (iVar18 < iVar19)) {
+              if (*(AF_SegmentRec_ **)(psVar21 + 0xf) != (AF_SegmentRec_ *)0x0) {
+                iVar11 = 0;
+                pAVar13 = pAVar10->first;
                 do {
-                  if (pAVar14->link != (AF_SegmentRec_ *)0x0) {
-                    sVar1 = pAVar14->link->pos;
-                    sVar2 = (*(AF_SegmentRec_ **)(psVar23 + 0xf))->pos;
+                  if (pAVar13->link != (AF_SegmentRec_ *)0x0) {
+                    sVar1 = pAVar13->link->pos;
+                    sVar2 = (*(AF_SegmentRec_ **)(psVar21 + 0xf))->pos;
                     sVar3 = sVar1;
                     if (sVar1 < sVar2) {
                       sVar3 = sVar2;
                       sVar2 = sVar1;
                     }
-                    iVar12 = (int)sVar3 - (int)sVar2;
-                    if (iVar9 <= iVar12) goto LAB_1430ad541;
+                    iVar11 = (int)sVar3 - (int)sVar2;
+                    if (iVar8 <= iVar11) goto LAB_1430ad541;
                   }
-                  pAVar14 = pAVar14->edge_next;
-                } while (pAVar14 != pAVar11->first);
-                if (iVar9 <= iVar12) goto LAB_1430ad541;
+                  pAVar13 = pAVar13->edge_next;
+                } while (pAVar13 != pAVar10->first);
+                if (iVar8 <= iVar11) goto LAB_1430ad541;
               }
-              pAVar24 = pAVar11;
-              iVar20 = iVar19;
+              pAVar22 = pAVar10;
+              iVar19 = iVar18;
             }
           }
 LAB_1430ad541:
-          pAVar11 = pAVar11 + 1;
-          uVar16 = uVar16 - 1;
-        } while (uVar16 != 0);
-        if (pAVar24 == (AF_EdgeRec_ *)0x0) goto LAB_1430ad585;
-        *(AF_SegmentRec_ **)(psVar23 + 0xb) = pAVar24->first;
-        pAVar24->last->edge_next = (AF_SegmentRec_ *)(psVar23 + -1);
-        pAVar24->last = (AF_SegmentRec_ *)(psVar23 + -1);
+          pAVar10 = pAVar10 + 1;
+          uVar15 = uVar15 - 1;
+        } while (uVar15 != 0);
+        if (pAVar22 == (AF_EdgeRec_ *)0x0) goto LAB_1430ad585;
+        *(AF_SegmentRec_ **)(psVar21 + 0xb) = pAVar22->first;
+        pAVar22->last->edge_next = (AF_SegmentRec_ *)(psVar21 + -1);
+        pAVar22->last = (AF_SegmentRec_ *)(psVar21 + -1);
       }
-      pAVar14 = (AF_SegmentRec_ *)(psVar23 + 0x27);
-      psVar23 = psVar23 + 0x28;
-    } while (pAVar14 < pAVar10 + iVar17);
+      pAVar13 = (AF_SegmentRec_ *)(psVar21 + 0x27);
+      psVar21 = psVar21 + 0x28;
+    } while (pAVar13 < pAVar9 + iVar16);
   }
-  pAVar11 = param_1->axis[lVar18].edges;
-  pAVar24 = pAVar11 + param_1->axis[lVar18].num_edges;
-  pAVar13 = pAVar11;
-  if (pAVar11 < pAVar24) {
+  pAVar10 = hints->axis[lVar17].edges;
+  pAVar22 = pAVar10 + hints->axis[lVar17].num_edges;
+  pAVar12 = pAVar10;
+  if (pAVar10 < pAVar22) {
     do {
-      pAVar10 = pAVar13->first;
-      if (pAVar10 != (AF_SegmentRec_ *)0x0) {
+      pAVar9 = pAVar12->first;
+      if (pAVar9 != (AF_SegmentRec_ *)0x0) {
         do {
-          pAVar10->edge = pAVar13;
-          pAVar10 = pAVar10->edge_next;
-        } while (pAVar10 != pAVar13->first);
+          pAVar9->edge = pAVar12;
+          pAVar9 = pAVar9->edge_next;
+        } while (pAVar9 != pAVar12->first);
       }
-      pAVar13 = pAVar13 + 1;
-    } while (pAVar13 < pAVar24);
-    if (pAVar11 < pAVar24) {
-      puVar15 = &pAVar11->flags;
+      pAVar12 = pAVar12 + 1;
+    } while (pAVar12 < pAVar22);
+    if (pAVar10 < pAVar22) {
+      puVar14 = &pAVar10->flags;
       do {
-        pAVar10 = *(AF_SegmentRec_ **)(puVar15 + 0x2c);
-        iVar17 = 0;
-        iVar9 = 0;
+        pAVar9 = *(AF_SegmentRec_ **)(puVar14 + 0x2c);
+        iVar16 = 0;
+        iVar8 = 0;
         do {
-          if ((pAVar10->flags & 1) == 0) {
-            iVar9 = iVar9 + 1;
+          if ((pAVar9->flags & 1) == 0) {
+            iVar8 = iVar8 + 1;
           }
           else {
-            iVar17 = iVar17 + 1;
+            iVar16 = iVar16 + 1;
           }
-          pAVar14 = pAVar10->serif;
-          if ((pAVar14 == (AF_SegmentRec_ *)0x0) ||
-             (pAVar14->edge == (AF_EdgeRec_ *)(puVar15 + -0xc))) {
-            bVar7 = false;
+          pAVar13 = pAVar9->serif;
+          if ((pAVar13 == (AF_SegmentRec_ *)0x0) ||
+             (pAVar13->edge == (AF_EdgeRec_ *)(puVar14 + -0xc))) {
+            bVar6 = false;
           }
           else {
-            bVar7 = true;
+            bVar6 = true;
           }
-          if ((pAVar10->link != (AF_SegmentRec_ *)0x0) || (bVar7)) {
-            pAVar11 = *(AF_EdgeRec_ **)(puVar15 + 0x14);
-            pAVar21 = pAVar10->link;
-            if (bVar7) {
-              pAVar11 = *(AF_EdgeRec_ **)(puVar15 + 0x1c);
-              pAVar21 = pAVar14;
+          if ((pAVar9->link != (AF_SegmentRec_ *)0x0) || (bVar6)) {
+            pAVar10 = *(AF_EdgeRec_ **)(puVar14 + 0x14);
+            pAVar20 = pAVar9->link;
+            if (bVar6) {
+              pAVar10 = *(AF_EdgeRec_ **)(puVar14 + 0x1c);
+              pAVar20 = pAVar13;
             }
-            if (pAVar11 == (AF_EdgeRec_ *)0x0) {
+            if (pAVar10 == (AF_EdgeRec_ *)0x0) {
 LAB_1430ad70e:
-              pAVar11 = pAVar21->edge;
+              pAVar10 = pAVar20->edge;
             }
             else {
-              iVar20 = (int)((AF_EdgeRec_ *)(puVar15 + -0xc))->fpos - (int)pAVar11->fpos;
-              if (iVar20 < 0) {
-                iVar20 = -iVar20;
+              iVar19 = (int)((AF_EdgeRec_ *)(puVar14 + -0xc))->fpos - (int)pAVar10->fpos;
+              if (iVar19 < 0) {
+                iVar19 = -iVar19;
               }
-              sVar1 = pAVar21->pos;
-              sVar2 = pAVar10->pos;
+              sVar1 = pAVar20->pos;
+              sVar2 = pAVar9->pos;
               sVar3 = sVar1;
               if (sVar1 < sVar2) {
                 sVar3 = sVar2;
                 sVar2 = sVar1;
               }
-              if ((int)sVar3 - (int)sVar2 < iVar20) goto LAB_1430ad70e;
+              if ((int)sVar3 - (int)sVar2 < iVar19) goto LAB_1430ad70e;
             }
-            if (bVar7) {
-              *(AF_EdgeRec_ **)(puVar15 + 0x1c) = pAVar11;
-              pAVar11->flags = pAVar11->flags | 2;
+            if (bVar6) {
+              *(AF_EdgeRec_ **)(puVar14 + 0x1c) = pAVar10;
+              pAVar10->flags = pAVar10->flags | 2;
             }
             else {
-              *(AF_EdgeRec_ **)(puVar15 + 0x14) = pAVar11;
+              *(AF_EdgeRec_ **)(puVar14 + 0x14) = pAVar10;
             }
           }
-          pAVar10 = pAVar10->edge_next;
-        } while (pAVar10 != *(AF_SegmentRec_ **)(puVar15 + 0x2c));
-        *puVar15 = '\0';
-        if (0 < iVar17) {
-          *puVar15 = iVar9 <= iVar17;
+          pAVar9 = pAVar9->edge_next;
+        } while (pAVar9 != *(AF_SegmentRec_ **)(puVar14 + 0x2c));
+        *puVar14 = '\0';
+        if (0 < iVar16) {
+          *puVar14 = iVar8 <= iVar16;
         }
-        if ((*(AF_EdgeRec_ **)(puVar15 + 0x1c) != (AF_EdgeRec_ *)0x0) &&
-           (*(AF_EdgeRec_ **)(puVar15 + 0x14) != (AF_EdgeRec_ *)0x0)) {
-          *(AF_EdgeRec_ **)(puVar15 + 0x1c) = (AF_EdgeRec_ *)0x0;
+        if ((*(AF_EdgeRec_ **)(puVar14 + 0x1c) != (AF_EdgeRec_ *)0x0) &&
+           (*(AF_EdgeRec_ **)(puVar14 + 0x14) != (AF_EdgeRec_ *)0x0)) {
+          *(AF_EdgeRec_ **)(puVar14 + 0x1c) = (AF_EdgeRec_ *)0x0;
         }
-        pAVar11 = (AF_EdgeRec_ *)(puVar15 + 0x3c);
-        puVar15 = puVar15 + 0x48;
-      } while (pAVar11 < pAVar24);
+        pAVar10 = (AF_EdgeRec_ *)(puVar14 + 0x3c);
+        puVar14 = puVar14 + 0x48;
+      } while (pAVar10 < pAVar22);
     }
   }
   return 0;
@@ -3479,7 +3477,7 @@ LAB_1430ad70e:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_glyph_hints_align_strong_points(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+void __cdecl af_glyph_hints_align_strong_points(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   AF_PointRec_ *pAVar1;
@@ -3497,12 +3495,12 @@ void __cdecl af_glyph_hints_align_strong_points(AF_GlyphHintsRec_ *param_1,AF_Di
   long *plVar13;
   ushort uVar14;
   
-  iVar4 = param_1->num_points;
-  pAVar5 = param_1->points;
-  pAVar6 = param_1->axis[(int)param_2].edges;
-  pAVar2 = pAVar6 + param_1->axis[(int)param_2].num_edges;
+  iVar4 = hints->num_points;
+  pAVar5 = hints->points;
+  pAVar6 = hints->axis[(int)dim].edges;
+  pAVar2 = pAVar6 + hints->axis[(int)dim].num_edges;
   uVar14 = 0x80;
-  if (param_2 == AF_DIMENSION_HORZ) {
+  if (dim == AF_DIMENSION_HORZ) {
     uVar14 = 0x40;
   }
   if ((pAVar6 < pAVar2) && (pAVar5 < pAVar5 + iVar4)) {
@@ -3510,7 +3508,7 @@ void __cdecl af_glyph_hints_align_strong_points(AF_GlyphHintsRec_ *param_1,AF_Di
     do {
       if (((uVar14 & ((AF_PointRec_ *)(plVar13 + -2))->flags) == 0) &&
          ((((AF_PointRec_ *)(plVar13 + -2))->flags & 0x300) != 0x100)) {
-        if (param_2 == AF_DIMENSION_VERT) {
+        if (dim == AF_DIMENSION_VERT) {
           sVar3 = *(short *)((longlong)plVar13 + 6);
           lVar7 = *plVar13;
         }
@@ -3570,7 +3568,7 @@ void __cdecl af_glyph_hints_align_strong_points(AF_GlyphHintsRec_ *param_1,AF_Di
           iVar12 = (pAVar6->pos - pAVar6->opos) + lVar7;
         }
 LAB_1430af0a1:
-        if (param_2 == AF_DIMENSION_HORZ) {
+        if (dim == AF_DIMENSION_HORZ) {
           plVar13[2] = iVar12;
         }
         else {
@@ -3590,7 +3588,7 @@ LAB_1430af0a1:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_latin_hints_link_segments(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+void __cdecl af_latin_hints_link_segments(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   AF_SegmentRec_ *pAVar1;
@@ -3604,9 +3602,9 @@ void __cdecl af_latin_hints_link_segments(AF_GlyphHintsRec_ *param_1,AF_Dimensio
   int iVar9;
   AF_SegmentRec_ *pAVar10;
   
-  pAVar2 = param_1->axis[(int)param_2].segments;
-  pAVar10 = pAVar2 + param_1->axis[(int)param_2].num_segments;
-  iVar3 = *(int *)&param_1->metrics[1].clazz;
+  pAVar2 = hints->axis[(int)dim].segments;
+  pAVar10 = pAVar2 + hints->axis[(int)dim].num_segments;
+  iVar3 = *(int *)&hints->metrics[1].clazz;
   iVar7 = iVar3 * 8;
   iVar7 = (int)((iVar7 >> 0x1f & 0x7ffU) + iVar7) >> 0xb;
   if (iVar7 == 0) {
@@ -3617,7 +3615,7 @@ void __cdecl af_latin_hints_link_segments(AF_GlyphHintsRec_ *param_1,AF_Dimensio
   if (pAVar2 < pAVar10) {
     ppAVar8 = &pAVar2->first;
     do {
-      if (((int)*(char *)((longlong)ppAVar8 + -0x3f) == param_1->axis[(int)param_2].major_dir) &&
+      if (((int)*(char *)((longlong)ppAVar8 + -0x3f) == hints->axis[(int)dim].major_dir) &&
          (*ppAVar8 != ppAVar8[1])) {
         psVar5 = &pAVar2->min_coord;
         do {
@@ -3671,27 +3669,27 @@ void __cdecl af_latin_hints_link_segments(AF_GlyphHintsRec_ *param_1,AF_Dimensio
 
 // 1430AFF70  af_iup_shift  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/autofit/afhints.c:1071)
 
-void __cdecl af_iup_shift(AF_PointRec_ *param_1,AF_PointRec_ *param_2,AF_PointRec_ *param_3)
+void __cdecl af_iup_shift(AF_PointRec_ *p1,AF_PointRec_ *p2,AF_PointRec_ *ref)
 
 {
   longlong lVar1;
   long *plVar2;
   int iVar3;
   
-  iVar3 = param_3->u - param_3->v;
+  iVar3 = ref->u - ref->v;
   if (iVar3 != 0) {
-    if (param_1 < param_3) {
-      lVar1 = (ulonglong)((longlong)param_3 + (-1 - (longlong)param_1)) / 0x30 + 1;
-      plVar2 = &param_1->u;
+    if (p1 < ref) {
+      lVar1 = (ulonglong)((longlong)ref + (-1 - (longlong)p1)) / 0x30 + 1;
+      plVar2 = &p1->u;
       do {
         *plVar2 = plVar2[1] + iVar3;
         lVar1 = lVar1 + -1;
         plVar2 = plVar2 + 0xc;
       } while (lVar1 != 0);
     }
-    while (param_3 + 1 <= param_2) {
-      param_3[1].u = param_3[1].v + iVar3;
-      param_3 = param_3 + 1;
+    while (ref + 1 <= p2) {
+      ref[1].u = ref[1].v + iVar3;
+      ref = ref + 1;
     }
   }
   return;
@@ -3700,9 +3698,7 @@ void __cdecl af_iup_shift(AF_PointRec_ *param_1,AF_PointRec_ *param_2,AF_PointRe
 
 // 1430AFDD0  af_iup_interp  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/autofit/afhints.c:1099)
 
-void __cdecl
-af_iup_interp(AF_PointRec_ *param_1,AF_PointRec_ *param_2,AF_PointRec_ *param_3,
-             AF_PointRec_ *param_4)
+void __cdecl af_iup_interp(AF_PointRec_ *p1,AF_PointRec_ *p2,AF_PointRec_ *ref1,AF_PointRec_ *ref2)
 
 {
   int iVar1;
@@ -3714,14 +3710,14 @@ af_iup_interp(AF_PointRec_ *param_1,AF_PointRec_ *param_2,AF_PointRec_ *param_3,
   int iVar7;
   int iVar8;
   
-  iVar1 = param_3->v;
-  iVar2 = param_4->v;
-  iVar7 = param_3->u - iVar1;
-  iVar8 = param_4->u - iVar2;
-  if (param_1 <= param_2) {
+  iVar1 = ref1->v;
+  iVar2 = ref2->v;
+  iVar7 = ref1->u - iVar1;
+  iVar8 = ref2->u - iVar2;
+  if (p1 <= p2) {
     if (iVar1 == iVar2) {
-      plVar5 = &param_1->u;
-      lVar6 = (ulonglong)((longlong)param_2 - (longlong)param_1) / 0x30 + 1;
+      plVar5 = &p1->u;
+      lVar6 = (ulonglong)((longlong)p2 - (longlong)p1) / 0x30 + 1;
       do {
         iVar2 = iVar8;
         if (plVar5[1] <= iVar1) {
@@ -3733,15 +3729,15 @@ af_iup_interp(AF_PointRec_ *param_1,AF_PointRec_ *param_2,AF_PointRec_ *param_3,
       } while (lVar6 != 0);
       return;
     }
-    plVar5 = &param_1->u;
-    lVar6 = (ulonglong)((longlong)param_2 - (longlong)param_1) / 0x30 + 1;
+    plVar5 = &p1->u;
+    lVar6 = (ulonglong)((longlong)p2 - (longlong)p1) / 0x30 + 1;
     if (iVar1 < iVar2) {
       do {
         iVar3 = plVar5[1];
         if (iVar1 < iVar3) {
           if (iVar3 < iVar2) {
-            lVar4 = FT_MulDiv(iVar3 - iVar1,param_4->u - param_3->u,iVar2 - iVar1);
-            iVar3 = lVar4 + param_3->u;
+            lVar4 = FT_MulDiv(iVar3 - iVar1,ref2->u - ref1->u,iVar2 - iVar1);
+            iVar3 = lVar4 + ref1->u;
           }
           else {
             iVar3 = iVar3 + iVar8;
@@ -3760,8 +3756,8 @@ af_iup_interp(AF_PointRec_ *param_1,AF_PointRec_ *param_2,AF_PointRec_ *param_3,
         iVar3 = plVar5[1];
         if (iVar2 < iVar3) {
           if (iVar3 < iVar1) {
-            lVar4 = FT_MulDiv(iVar3 - iVar1,param_4->u - param_3->u,iVar2 - iVar1);
-            iVar3 = lVar4 + param_3->u;
+            lVar4 = FT_MulDiv(iVar3 - iVar1,ref2->u - ref1->u,iVar2 - iVar1);
+            iVar3 = lVar4 + ref1->u;
           }
           else {
             iVar3 = iVar3 + iVar7;
@@ -3784,7 +3780,7 @@ af_iup_interp(AF_PointRec_ *param_1,AF_PointRec_ *param_2,AF_PointRec_ *param_3,
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_latin_hints_compute_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+int __cdecl af_latin_hints_compute_edges(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   AF_SegmentRec_ *pAVar1;
@@ -3802,46 +3798,46 @@ int __cdecl af_latin_hints_compute_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension
   int iVar13;
   char *pcVar14;
   int iVar15;
-  FT_MemoryRec_ *pFVar16;
-  int iVar17;
-  longlong lVar18;
-  AF_SegmentRec_ *pAVar19;
-  long lVar20;
+  FT_MemoryRec_ *memory;
+  int iVar16;
+  longlong lVar17;
+  AF_SegmentRec_ *pAVar18;
+  long b;
   AF_EdgeRec_ *local_res8;
   int local_res10;
   FT_MemoryRec_ *local_res18;
   
-  pAVar2 = param_1->metrics;
-  pFVar16 = param_1->memory;
-  lVar18 = (longlong)(int)param_2;
+  pAVar2 = hints->metrics;
+  memory = hints->memory;
+  lVar17 = (longlong)(int)dim;
   local_res10 = 0;
-  pAVar7 = param_1->axis[lVar18].segments;
-  iVar13 = param_1->axis[lVar18].num_segments;
-  param_1->axis[lVar18].num_edges = 0;
-  local_res18 = pFVar16;
-  if (param_2 == AF_DIMENSION_HORZ) {
-    lVar20 = param_1->x_scale;
-    lVar4 = FT_DivFix(0x40,param_1->y_scale);
+  pAVar7 = hints->axis[lVar17].segments;
+  iVar13 = hints->axis[lVar17].num_segments;
+  hints->axis[lVar17].num_edges = 0;
+  local_res18 = memory;
+  if (dim == AF_DIMENSION_HORZ) {
+    b = hints->x_scale;
+    lVar4 = FT_DivFix(0x40,hints->y_scale);
   }
   else {
-    lVar20 = param_1->y_scale;
+    b = hints->y_scale;
     lVar4 = 0;
   }
-  lVar5 = FT_MulFix(*(long *)((longlong)pAVar2 + lVar18 * 0x18c + 0x108),lVar20);
+  lVar5 = FT_MulFix(*(long *)((longlong)pAVar2 + lVar17 * 0x18c + 0x108),b);
   if (0x10 < lVar5) {
     lVar5 = 0x10;
   }
-  lVar5 = FT_DivFix(lVar5,lVar20);
+  lVar5 = FT_DivFix(lVar5,b);
   if (pAVar7 < pAVar7 + iVar13) {
     pcVar14 = &pAVar7->dir;
     do {
       if ((lVar4 <= *(short *)(pcVar14 + 7)) &&
          ((*(AF_SegmentRec_ **)(pcVar14 + 0x27) == (AF_SegmentRec_ *)0x0 ||
           (lVar4 * 3 <= *(short *)(pcVar14 + 7) * 2)))) {
-        iVar15 = param_1->axis[lVar18].num_edges;
-        iVar17 = 0;
+        iVar15 = hints->axis[lVar17].num_edges;
+        iVar16 = 0;
         if (0 < iVar15) {
-          pAVar11 = param_1->axis[lVar18].edges;
+          pAVar11 = hints->axis[lVar17].edges;
           do {
             iVar9 = (int)*(short *)(pcVar14 + 1) - (int)pAVar11->fpos;
             if (iVar9 < 0) {
@@ -3853,13 +3849,13 @@ int __cdecl af_latin_hints_compute_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension
               pAVar11->last = (AF_SegmentRec_ *)(pcVar14 + -1);
               goto LAB_1430b0cbc;
             }
-            iVar17 = iVar17 + 1;
+            iVar16 = iVar16 + 1;
             pAVar11 = pAVar11 + 1;
-          } while (iVar17 < iVar15);
+          } while (iVar16 < iVar15);
         }
         local_res10 = af_axis_hints_new_edge
-                                (param_1->axis + lVar18,(int)*(short *)(pcVar14 + 1),(int)*pcVar14,
-                                 pFVar16,&local_res8);
+                                (hints->axis + lVar17,(int)*(short *)(pcVar14 + 1),(int)*pcVar14,
+                                 memory,&local_res8);
         pAVar11 = local_res8;
         if (local_res10 != 0) {
           return local_res10;
@@ -3883,19 +3879,19 @@ int __cdecl af_latin_hints_compute_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension
         local_res8->last = pAVar1;
         local_res8->dir = *pcVar14;
         local_res8->fpos = *(short *)(pcVar14 + 1);
-        lVar6 = FT_MulFix((int)*(short *)(pcVar14 + 1),lVar20);
+        lVar6 = FT_MulFix((int)*(short *)(pcVar14 + 1),b);
         pAVar11->opos = lVar6;
         pAVar11->pos = lVar6;
         *(AF_SegmentRec_ **)(pcVar14 + 0x17) = pAVar1;
-        pFVar16 = local_res18;
+        memory = local_res18;
       }
 LAB_1430b0cbc:
       pAVar1 = (AF_SegmentRec_ *)(pcVar14 + 0x4f);
       pcVar14 = pcVar14 + 0x50;
     } while (pAVar1 < pAVar7 + iVar13);
   }
-  pAVar8 = param_1->axis[lVar18].edges;
-  pAVar11 = pAVar8 + param_1->axis[lVar18].num_edges;
+  pAVar8 = hints->axis[lVar17].edges;
+  pAVar11 = pAVar8 + hints->axis[lVar17].num_edges;
   pAVar10 = pAVar8;
   if (pAVar8 < pAVar11) {
     do {
@@ -3929,28 +3925,28 @@ LAB_1430b0cbc:
           else {
             bVar3 = true;
           }
-          pAVar19 = pAVar7->link;
-          if (((pAVar19 != (AF_SegmentRec_ *)0x0) && (pAVar19->edge != (AF_EdgeRec_ *)0x0)) ||
+          pAVar18 = pAVar7->link;
+          if (((pAVar18 != (AF_SegmentRec_ *)0x0) && (pAVar18->edge != (AF_EdgeRec_ *)0x0)) ||
              (bVar3)) {
             pAVar8 = *(AF_EdgeRec_ **)(puVar12 + 0x14);
             if (bVar3) {
               pAVar8 = *(AF_EdgeRec_ **)(puVar12 + 0x1c);
-              pAVar19 = pAVar1;
+              pAVar18 = pAVar1;
             }
             if (pAVar8 == (AF_EdgeRec_ *)0x0) {
 LAB_1430b0dd9:
-              pAVar8 = pAVar19->edge;
+              pAVar8 = pAVar18->edge;
             }
             else {
-              iVar17 = (int)((AF_EdgeRec_ *)(puVar12 + -0xc))->fpos - (int)pAVar8->fpos;
-              if (iVar17 < 0) {
-                iVar17 = -iVar17;
+              iVar16 = (int)((AF_EdgeRec_ *)(puVar12 + -0xc))->fpos - (int)pAVar8->fpos;
+              if (iVar16 < 0) {
+                iVar16 = -iVar16;
               }
-              iVar9 = (int)pAVar7->pos - (int)pAVar19->pos;
+              iVar9 = (int)pAVar7->pos - (int)pAVar18->pos;
               if (iVar9 < 0) {
                 iVar9 = -iVar9;
               }
-              if (iVar9 < iVar17) goto LAB_1430b0dd9;
+              if (iVar9 < iVar16) goto LAB_1430b0dd9;
             }
             if (bVar3) {
               *(AF_EdgeRec_ **)(puVar12 + 0x1c) = pAVar8;
@@ -3983,15 +3979,15 @@ LAB_1430b0dd9:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_cjk_hints_detect_features(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+int __cdecl af_cjk_hints_detect_features(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   int iVar1;
   
-  iVar1 = af_cjk_hints_compute_segments(param_1,param_2);
+  iVar1 = af_cjk_hints_compute_segments(hints,dim);
   if (iVar1 == 0) {
-    af_cjk_hints_link_segments(param_1,param_2);
-    iVar1 = af_cjk_hints_compute_edges(param_1,param_2);
+    af_cjk_hints_link_segments(hints,dim);
+    iVar1 = af_cjk_hints_compute_edges(hints,dim);
   }
   return iVar1;
 }
@@ -4001,122 +3997,122 @@ int __cdecl af_cjk_hints_detect_features(AF_GlyphHintsRec_ *param_1,AF_Dimension
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_glyph_hints_align_weak_points(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+void __cdecl af_glyph_hints_align_weak_points(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   int iVar1;
   AF_PointRec_ *pAVar2;
-  AF_PointRec_ *pAVar3;
-  AF_PointRec_ *pAVar4;
-  AF_PointRec_ *pAVar5;
-  long *plVar6;
-  longlong lVar7;
+  AF_PointRec_ *p1;
+  AF_PointRec_ *p2;
+  AF_PointRec_ *ref1;
+  long *plVar3;
+  longlong lVar4;
+  ulonglong uVar5;
+  AF_PointRec_ *ref2;
+  AF_PointRec_ *ref2_00;
+  ushort uVar6;
+  AF_PointRec_ **ppAVar7;
   ulonglong uVar8;
   AF_PointRec_ *pAVar9;
-  AF_PointRec_ *pAVar10;
-  ushort uVar11;
-  AF_PointRec_ **ppAVar12;
-  ulonglong uVar13;
-  AF_PointRec_ *pAVar14;
   
-  ppAVar12 = param_1->contours;
-  pAVar2 = param_1->points;
-  iVar1 = param_1->num_contours;
-  pAVar14 = pAVar2 + param_1->num_points;
-  if (param_2 == AF_DIMENSION_HORZ) {
-    uVar11 = 0x40;
-    if (pAVar2 < pAVar14) {
-      plVar6 = &pAVar2->u;
-      lVar7 = (ulonglong)((longlong)pAVar14 + (-1 - (longlong)pAVar2)) / 0x30 + 1;
+  ppAVar7 = hints->contours;
+  pAVar2 = hints->points;
+  iVar1 = hints->num_contours;
+  pAVar9 = pAVar2 + hints->num_points;
+  if (dim == AF_DIMENSION_HORZ) {
+    uVar6 = 0x40;
+    if (pAVar2 < pAVar9) {
+      plVar3 = &pAVar2->u;
+      lVar4 = (ulonglong)((longlong)pAVar9 + (-1 - (longlong)pAVar2)) / 0x30 + 1;
       do {
-        *plVar6 = plVar6[-2];
-        plVar6[1] = plVar6[-5];
-        plVar6 = plVar6 + 0xc;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
+        *plVar3 = plVar3[-2];
+        plVar3[1] = plVar3[-5];
+        plVar3 = plVar3 + 0xc;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
     }
   }
   else {
-    uVar11 = 0x80;
-    if (pAVar2 < pAVar14) {
-      plVar6 = &pAVar2->u;
-      lVar7 = (ulonglong)((longlong)pAVar14 + (-1 - (longlong)pAVar2)) / 0x30 + 1;
+    uVar6 = 0x80;
+    if (pAVar2 < pAVar9) {
+      plVar3 = &pAVar2->u;
+      lVar4 = (ulonglong)((longlong)pAVar9 + (-1 - (longlong)pAVar2)) / 0x30 + 1;
       do {
-        *plVar6 = plVar6[-1];
-        plVar6[1] = plVar6[-4];
-        plVar6 = plVar6 + 0xc;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
+        *plVar3 = plVar3[-1];
+        plVar3[1] = plVar3[-4];
+        plVar3 = plVar3 + 0xc;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
     }
   }
-  uVar13 = 0;
-  uVar8 = (ulonglong)((longlong)(ppAVar12 + iVar1) + (7 - (longlong)ppAVar12)) >> 3;
-  if (ppAVar12 + iVar1 < ppAVar12) {
-    uVar8 = uVar13;
+  uVar8 = 0;
+  uVar5 = (ulonglong)((longlong)(ppAVar7 + iVar1) + (7 - (longlong)ppAVar7)) >> 3;
+  if (ppAVar7 + iVar1 < ppAVar7) {
+    uVar5 = uVar8;
   }
-  if (uVar8 != 0) {
+  if (uVar5 != 0) {
     do {
-      pAVar3 = *ppAVar12;
-      pAVar4 = pAVar3->prev;
-      for (pAVar9 = pAVar3; pAVar9 <= pAVar4; pAVar9 = pAVar9 + 1) {
-        pAVar10 = pAVar9;
-        if ((uVar11 & pAVar9->flags) != 0) goto joined_r0x0001430af2b3;
+      p1 = *ppAVar7;
+      p2 = p1->prev;
+      for (ref2 = p1; ref2 <= p2; ref2 = ref2 + 1) {
+        ref2_00 = ref2;
+        if ((uVar6 & ref2->flags) != 0) goto joined_r0x0001430af2b3;
       }
 LAB_1430af35d:
-      ppAVar12 = ppAVar12 + 1;
-      uVar13 = uVar13 + 1;
-    } while (uVar13 < uVar8);
+      ppAVar7 = ppAVar7 + 1;
+      uVar8 = uVar8 + 1;
+    } while (uVar8 < uVar5);
   }
-  if (param_2 == AF_DIMENSION_HORZ) {
-    if (pAVar2 < pAVar14) {
-      plVar6 = &pAVar2->x;
-      lVar7 = (ulonglong)((longlong)pAVar14 + (-1 - (longlong)pAVar2)) / 0x30 + 1;
+  if (dim == AF_DIMENSION_HORZ) {
+    if (pAVar2 < pAVar9) {
+      plVar3 = &pAVar2->x;
+      lVar4 = (ulonglong)((longlong)pAVar9 + (-1 - (longlong)pAVar2)) / 0x30 + 1;
       do {
-        *plVar6 = plVar6[2];
-        plVar6 = plVar6 + 0xc;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
+        *plVar3 = plVar3[2];
+        plVar3 = plVar3 + 0xc;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
       return;
     }
   }
-  else if (pAVar2 < pAVar14) {
-    plVar6 = &pAVar2->y;
-    lVar7 = (ulonglong)((longlong)pAVar14 + (-1 - (longlong)pAVar2)) / 0x30 + 1;
+  else if (pAVar2 < pAVar9) {
+    plVar3 = &pAVar2->y;
+    lVar4 = (ulonglong)((longlong)pAVar9 + (-1 - (longlong)pAVar2)) / 0x30 + 1;
     do {
-      *plVar6 = plVar6[1];
-      plVar6 = plVar6 + 0xc;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      *plVar3 = plVar3[1];
+      plVar3 = plVar3 + 0xc;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
   return;
 joined_r0x0001430af2b3:
-  pAVar5 = pAVar10;
-  if (pAVar5 < pAVar4) goto LAB_1430af2c0;
+  ref1 = ref2_00;
+  if (ref1 < p2) goto LAB_1430af2c0;
   goto LAB_1430af2d4;
 LAB_1430af2c0:
-  pAVar10 = pAVar5 + 1;
-  if ((uVar11 & pAVar5[1].flags) == 0) {
+  ref2_00 = ref1 + 1;
+  if ((uVar6 & ref1[1].flags) == 0) {
 LAB_1430af2d4:
-    pAVar10 = pAVar5 + 1;
+    ref2_00 = ref1 + 1;
     while( true ) {
-      if (pAVar4 < pAVar10) {
-        if (pAVar5 == pAVar9) {
-          af_iup_shift(pAVar3,pAVar4,pAVar9);
+      if (p2 < ref2_00) {
+        if (ref1 == ref2) {
+          af_iup_shift(p1,p2,ref2);
         }
         else {
-          if (pAVar5 < pAVar4) {
-            af_iup_interp(pAVar5 + 1,pAVar4,pAVar5,pAVar9);
+          if (ref1 < p2) {
+            af_iup_interp(ref1 + 1,p2,ref1,ref2);
           }
-          if (pAVar2 < pAVar9) {
-            af_iup_interp(pAVar3,pAVar9 + -1,pAVar5,pAVar9);
+          if (pAVar2 < ref2) {
+            af_iup_interp(p1,ref2 + -1,ref1,ref2);
           }
         }
         goto LAB_1430af35d;
       }
-      if ((uVar11 & pAVar10->flags) != 0) break;
-      pAVar10 = pAVar10 + 1;
+      if ((uVar6 & ref2_00->flags) != 0) break;
+      ref2_00 = ref2_00 + 1;
     }
-    af_iup_interp(pAVar5 + 1,pAVar10 + -1,pAVar5,pAVar10);
+    af_iup_interp(ref1 + 1,ref2_00 + -1,ref1,ref2_00);
   }
   goto joined_r0x0001430af2b3;
 }
@@ -4128,67 +4124,66 @@ LAB_1430af2d4:
 
 void __cdecl
 af_cjk_hints_compute_blue_edges
-          (AF_GlyphHintsRec_ *param_1,AF_CJKMetricsRec_ *param_2,AF_Dimension_ param_3)
+          (AF_GlyphHintsRec_ *hints,AF_CJKMetricsRec_ *metrics,AF_Dimension_ dim)
 
 {
   AF_EdgeRec_ *pAVar1;
+  long b;
   long lVar2;
-  long lVar3;
-  int iVar4;
-  long lVar5;
-  int iVar6;
-  AF_WidthRec_ *pAVar7;
-  long lVar8;
-  AF_EdgeRec_ *pAVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  int iVar12;
-  AF_WidthRec_ *pAVar13;
+  int iVar3;
+  long lVar4;
+  int iVar5;
+  AF_WidthRec_ *pAVar6;
+  long lVar7;
+  AF_EdgeRec_ *pAVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  int iVar11;
+  AF_WidthRec_ *pAVar12;
   
-  pAVar9 = param_1->axis[(int)param_3].edges;
-  lVar2 = param_2->axis[(int)param_3].scale;
-  pAVar1 = pAVar9 + param_1->axis[(int)param_3].num_edges;
-  lVar3 = FT_MulFix(param_2->units_per_em / 0x28,lVar2);
-  if (0x20 < lVar3) {
-    lVar3 = 0x20;
+  pAVar8 = hints->axis[(int)dim].edges;
+  b = metrics->axis[(int)dim].scale;
+  pAVar1 = pAVar8 + hints->axis[(int)dim].num_edges;
+  lVar2 = FT_MulFix(metrics->units_per_em / 0x28,b);
+  if (0x20 < lVar2) {
+    lVar2 = 0x20;
   }
-  for (; pAVar9 < pAVar1; pAVar9 = pAVar9 + 1) {
-    pAVar13 = (AF_WidthRec_ *)0x0;
-    uVar11 = 0;
-    lVar8 = lVar3;
-    if (param_2->axis[(int)param_3].blue_count != 0) {
+  for (; pAVar8 < pAVar1; pAVar8 = pAVar8 + 1) {
+    pAVar12 = (AF_WidthRec_ *)0x0;
+    uVar10 = 0;
+    lVar7 = lVar2;
+    if (metrics->axis[(int)dim].blue_count != 0) {
       do {
-        pAVar7 = &param_2->axis[(int)param_3].blues[uVar11].ref;
-        if (((pAVar7[2].org & 1U) != 0) &&
-           (((int)pAVar9->dir == param_1->axis[(int)param_3].major_dir) !=
-            ((pAVar7[2].org & 6U) != 0))) {
-          iVar4 = (int)pAVar9->fpos;
-          iVar6 = iVar4 - pAVar7->org;
-          if (iVar6 < 0) {
-            iVar6 = pAVar7->org - iVar4;
+        pAVar6 = &metrics->axis[(int)dim].blues[uVar10].ref;
+        if (((pAVar6[2].org & 1U) != 0) &&
+           (((int)pAVar8->dir == hints->axis[(int)dim].major_dir) != ((pAVar6[2].org & 6U) != 0))) {
+          iVar3 = (int)pAVar8->fpos;
+          iVar5 = iVar3 - pAVar6->org;
+          if (iVar5 < 0) {
+            iVar5 = pAVar6->org - iVar3;
           }
-          iVar12 = iVar4 - pAVar7[1].org;
-          if (iVar12 < 0) {
-            iVar12 = pAVar7[1].org - iVar4;
+          iVar11 = iVar3 - pAVar6[1].org;
+          if (iVar11 < 0) {
+            iVar11 = pAVar6[1].org - iVar3;
           }
-          if (iVar12 < iVar6) {
-            pAVar7 = pAVar7 + 1;
+          if (iVar11 < iVar5) {
+            pAVar6 = pAVar6 + 1;
           }
-          lVar5 = iVar4 - pAVar7->org;
-          if (lVar5 < 0) {
-            lVar5 = -lVar5;
+          lVar4 = iVar3 - pAVar6->org;
+          if (lVar4 < 0) {
+            lVar4 = -lVar4;
           }
-          lVar5 = FT_MulFix(lVar5,lVar2);
-          if (lVar5 < lVar8) {
-            pAVar13 = pAVar7;
-            lVar8 = lVar5;
+          lVar4 = FT_MulFix(lVar4,b);
+          if (lVar4 < lVar7) {
+            pAVar12 = pAVar6;
+            lVar7 = lVar4;
           }
         }
-        uVar10 = (int)uVar11 + 1;
-        uVar11 = (ulonglong)uVar10;
-      } while (uVar10 < param_2->axis[(int)param_3].blue_count);
-      if (pAVar13 != (AF_WidthRec_ *)0x0) {
-        pAVar9->blue_edge = pAVar13;
+        uVar9 = (int)uVar10 + 1;
+        uVar10 = (ulonglong)uVar9;
+      } while (uVar9 < metrics->axis[(int)dim].blue_count);
+      if (pAVar12 != (AF_WidthRec_ *)0x0) {
+        pAVar8->blue_edge = pAVar12;
       }
     }
   }
@@ -4200,20 +4195,20 @@ af_cjk_hints_compute_blue_edges
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_cjk_hints_init(AF_GlyphHintsRec_ *param_1,AF_CJKMetricsRec_ *param_2)
+int __cdecl af_cjk_hints_init(AF_GlyphHintsRec_ *hints,AF_CJKMetricsRec_ *metrics)
 
 {
   FT_Render_Mode_ FVar1;
   uint uVar2;
   AF_GlyphHintsRec_ *pAVar3;
   
-  pAVar3 = param_1;
-  af_glyph_hints_rescale(param_1,&param_2->root);
-  param_1->x_scale = param_2->axis[0].scale;
-  param_1->x_delta = param_2->axis[0].delta;
-  param_1->y_scale = param_2->axis[1].scale;
-  param_1->y_delta = param_2->axis[1].delta;
-  FVar1 = (param_2->root).scaler.render_mode;
+  pAVar3 = hints;
+  af_glyph_hints_rescale(hints,&metrics->root);
+  hints->x_scale = metrics->axis[0].scale;
+  hints->x_delta = metrics->axis[0].delta;
+  hints->y_scale = metrics->axis[1].scale;
+  hints->y_delta = metrics->axis[1].delta;
+  FVar1 = (metrics->root).scaler.render_mode;
   uVar2 = (uint)(FVar1 - FT_RENDER_MODE_MONO < 2);
   if ((FVar1 - FT_RENDER_MODE_MONO & 0xfffffffd) == 0) {
     uVar2 = uVar2 | 2;
@@ -4232,7 +4227,7 @@ int __cdecl af_cjk_hints_init(AF_GlyphHintsRec_ *param_1,AF_CJKMetricsRec_ *para
 
 // 1430AE780  af_cjk_snap_width  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/autofit/afcjk.c:1338)
 
-long __cdecl af_cjk_snap_width(AF_WidthRec_ *param_1,int param_2,long param_3)
+long __cdecl af_cjk_snap_width(AF_WidthRec_ *widths,int count,long width)
 
 {
   int iVar1;
@@ -4242,13 +4237,13 @@ long __cdecl af_cjk_snap_width(AF_WidthRec_ *param_1,int param_2,long param_3)
   long lVar5;
   int iVar6;
   
-  lVar4 = (longlong)param_2;
+  lVar4 = (longlong)count;
   iVar6 = 0x62;
-  lVar5 = param_3;
-  if (0 < param_2) {
-    plVar3 = &param_1->cur;
+  lVar5 = width;
+  if (0 < count) {
+    plVar3 = &widths->cur;
     do {
-      iVar1 = param_3 - *plVar3;
+      iVar1 = width - *plVar3;
       if (iVar1 < 0) {
         iVar1 = -iVar1;
       }
@@ -4261,15 +4256,15 @@ long __cdecl af_cjk_snap_width(AF_WidthRec_ *param_1,int param_2,long param_3)
     } while (lVar4 != 0);
   }
   uVar2 = lVar5 + 0x20U & 0xffffffc0;
-  if (param_3 < lVar5) {
-    if ((int)(uVar2 - 0x30) < param_3) {
-      param_3 = lVar5;
+  if (width < lVar5) {
+    if ((int)(uVar2 - 0x30) < width) {
+      width = lVar5;
     }
   }
-  else if (param_3 < (int)(uVar2 + 0x30)) {
+  else if (width < (int)(uVar2 + 0x30)) {
     return lVar5;
   }
-  return param_3;
+  return width;
 }
 
 
@@ -4279,8 +4274,8 @@ long __cdecl af_cjk_snap_width(AF_WidthRec_ *param_1,int param_2,long param_3)
 
 long __cdecl
 af_cjk_compute_stem_width
-          (AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2,long param_3,AF_Edge_Flags_ param_4,
-          AF_Edge_Flags_ param_5)
+          (AF_GlyphHintsRec_ *hints,AF_Dimension_ dim,long width,AF_Edge_Flags_ base_flags,
+          AF_Edge_Flags_ stem_flags)
 
 {
   AF_ScriptMetricsRec_ *pAVar1;
@@ -4290,65 +4285,63 @@ af_cjk_compute_stem_width
   uint uVar5;
   bool bVar6;
   
-  uVar4 = param_1->other_flags;
-  pAVar1 = param_1->metrics;
+  uVar4 = hints->other_flags;
+  pAVar1 = hints->metrics;
   if ((uVar4 & 4) == 0) {
-    return param_3;
+    return width;
   }
-  bVar6 = param_3 < 0;
+  bVar6 = width < 0;
   if (bVar6) {
-    param_3 = -param_3;
+    width = -width;
   }
-  if (param_2 != AF_DIMENSION_VERT) {
+  if (dim != AF_DIMENSION_VERT) {
     uVar5 = uVar4 & 1;
   }
   else {
     uVar5 = uVar4 & 2;
   }
   if (uVar5 == 0) {
-    if (*(int *)((longlong)pAVar1 + (longlong)(int)param_2 * 0x154 + 0x44) != 0) {
-      uVar4 = *(uint *)((longlong)pAVar1 + (longlong)(int)param_2 * 0x154 + 0x4c);
-      iVar3 = param_3 - uVar4;
+    if (*(int *)((longlong)pAVar1 + (longlong)(int)dim * 0x154 + 0x44) != 0) {
+      uVar4 = *(uint *)((longlong)pAVar1 + (longlong)(int)dim * 0x154 + 0x4c);
+      iVar3 = width - uVar4;
       if (iVar3 < 0) {
-        iVar3 = uVar4 - param_3;
+        iVar3 = uVar4 - width;
       }
       if (iVar3 < 0x28) {
-        param_3 = uVar4;
+        width = uVar4;
         if ((int)uVar4 < 0x30) {
-          param_3 = 0x30;
+          width = 0x30;
         }
         goto LAB_1430acccd;
       }
     }
-    if (param_3 < 0x36) {
-      param_3 = param_3 + (0x36 - param_3) / 2;
+    if (width < 0x36) {
+      width = width + (0x36 - width) / 2;
     }
-    else if (param_3 < 0xc0) {
-      uVar5 = param_3 & 0xffffffc0;
-      uVar4 = param_3 & 0x3f;
+    else if (width < 0xc0) {
+      uVar5 = width & 0xffffffc0;
+      uVar4 = width & 0x3f;
       if (uVar4 < 10) {
-        param_3 = uVar5 + uVar4;
+        width = uVar5 + uVar4;
       }
       else if (uVar4 < 0x16) {
-        param_3 = uVar5 + 10;
+        width = uVar5 + 10;
       }
       else if ((uVar4 < 0x2a) || (0x35 < uVar4)) {
-        param_3 = uVar5 + uVar4;
+        width = uVar5 + uVar4;
       }
       else {
-        param_3 = uVar5 + 0x36;
+        width = uVar5 + 0x36;
       }
     }
     goto LAB_1430acccd;
   }
-  lVar2 = af_cjk_snap_width((AF_WidthRec_ *)
-                            ((longlong)pAVar1 + (longlong)(int)param_2 * 0x154 + 0x48),
-                            *(int *)((longlong)pAVar1 + (longlong)(int)param_2 * 0x154 + 0x44),
-                            param_3);
-  if (param_2 != AF_DIMENSION_VERT) {
+  lVar2 = af_cjk_snap_width((AF_WidthRec_ *)((longlong)pAVar1 + (longlong)(int)dim * 0x154 + 0x48),
+                            *(int *)((longlong)pAVar1 + (longlong)(int)dim * 0x154 + 0x44),width);
+  if (dim != AF_DIMENSION_VERT) {
     if ((uVar4 & 8) == 0) {
       if (lVar2 < 0x30) {
-        param_3 = lVar2 + 0x40 >> 1;
+        width = lVar2 + 0x40 >> 1;
         goto LAB_1430acccd;
       }
       uVar4 = lVar2 + 0x16;
@@ -4360,18 +4353,18 @@ af_cjk_compute_stem_width
   else {
     if (lVar2 < 0x40) {
 LAB_1430acca4:
-      param_3 = 0x40;
+      width = 0x40;
       goto LAB_1430acccd;
     }
     uVar4 = lVar2 + 0x10;
   }
 LAB_1430accc9:
-  param_3 = uVar4 & 0xffffffc0;
+  width = uVar4 & 0xffffffc0;
 LAB_1430acccd:
   if (bVar6) {
-    param_3 = -param_3;
+    width = -width;
   }
-  return param_3;
+  return width;
 }
 
 
@@ -4379,15 +4372,15 @@ LAB_1430acccd:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_latin_hints_detect_features(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+int __cdecl af_latin_hints_detect_features(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   int iVar1;
   
-  iVar1 = af_latin_hints_compute_segments(param_1,param_2);
+  iVar1 = af_latin_hints_compute_segments(hints,dim);
   if (iVar1 == 0) {
-    af_latin_hints_link_segments(param_1,param_2);
-    iVar1 = af_latin_hints_compute_edges(param_1,param_2);
+    af_latin_hints_link_segments(hints,dim);
+    iVar1 = af_latin_hints_compute_edges(hints,dim);
   }
   return iVar1;
 }
@@ -4398,63 +4391,63 @@ int __cdecl af_latin_hints_detect_features(AF_GlyphHintsRec_ *param_1,AF_Dimensi
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 void __cdecl
-af_latin_hints_compute_blue_edges(AF_GlyphHintsRec_ *param_1,AF_LatinMetricsRec_ *param_2)
+af_latin_hints_compute_blue_edges(AF_GlyphHintsRec_ *hints,AF_LatinMetricsRec_ *metrics)
 
 {
   AF_EdgeRec_ *pAVar1;
+  long b;
   long lVar2;
   long lVar3;
-  long lVar4;
-  bool bVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  AF_EdgeRec_ *pAVar8;
+  bool bVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  AF_EdgeRec_ *pAVar7;
+  AF_WidthRec_ *pAVar8;
   AF_WidthRec_ *pAVar9;
-  AF_WidthRec_ *pAVar10;
   
-  pAVar8 = param_1->axis[1].edges;
-  lVar2 = param_2->axis[1].scale;
-  pAVar1 = pAVar8 + param_1->axis[1].num_edges;
-  for (; pAVar8 < pAVar1; pAVar8 = pAVar8 + 1) {
-    pAVar10 = (AF_WidthRec_ *)0x0;
-    lVar3 = FT_MulFix(param_2->units_per_em / 0x28,lVar2);
-    if (0x20 < lVar3) {
-      lVar3 = 0x20;
+  pAVar7 = hints->axis[1].edges;
+  b = metrics->axis[1].scale;
+  pAVar1 = pAVar7 + hints->axis[1].num_edges;
+  for (; pAVar7 < pAVar1; pAVar7 = pAVar7 + 1) {
+    pAVar9 = (AF_WidthRec_ *)0x0;
+    lVar2 = FT_MulFix(metrics->units_per_em / 0x28,b);
+    if (0x20 < lVar2) {
+      lVar2 = 0x20;
     }
-    uVar7 = 0;
-    if (param_2->axis[1].blue_count != 0) {
+    uVar6 = 0;
+    if (metrics->axis[1].blue_count != 0) {
       do {
-        pAVar9 = &param_2->axis[1].blues[uVar7].ref;
-        if (((pAVar9[2].org & 1U) != 0) &&
-           (bVar5 = (bool)((byte)((uint)pAVar9[2].org >> 1) & 1),
-           ((int)pAVar8->dir == param_1->axis[1].major_dir) != bVar5)) {
-          lVar4 = (int)pAVar8->fpos - pAVar9->org;
-          if (lVar4 < 0) {
-            lVar4 = -lVar4;
+        pAVar8 = &metrics->axis[1].blues[uVar6].ref;
+        if (((pAVar8[2].org & 1U) != 0) &&
+           (bVar4 = (bool)((byte)((uint)pAVar8[2].org >> 1) & 1),
+           ((int)pAVar7->dir == hints->axis[1].major_dir) != bVar4)) {
+          lVar3 = (int)pAVar7->fpos - pAVar8->org;
+          if (lVar3 < 0) {
+            lVar3 = -lVar3;
           }
-          lVar4 = FT_MulFix(lVar4,lVar2);
-          if (lVar4 < lVar3) {
-            pAVar10 = pAVar9;
-            lVar3 = lVar4;
+          lVar3 = FT_MulFix(lVar3,b);
+          if (lVar3 < lVar2) {
+            pAVar9 = pAVar8;
+            lVar2 = lVar3;
           }
-          if ((((pAVar8->flags & 1) != 0) && (lVar4 != 0)) &&
-             ((int)pAVar8->fpos < pAVar9->org != bVar5)) {
-            lVar4 = (int)pAVar8->fpos - pAVar9[1].org;
-            if (lVar4 < 0) {
-              lVar4 = -lVar4;
+          if ((((pAVar7->flags & 1) != 0) && (lVar3 != 0)) &&
+             ((int)pAVar7->fpos < pAVar8->org != bVar4)) {
+            lVar3 = (int)pAVar7->fpos - pAVar8[1].org;
+            if (lVar3 < 0) {
+              lVar3 = -lVar3;
             }
-            lVar4 = FT_MulFix(lVar4,lVar2);
-            if (lVar4 < lVar3) {
-              pAVar10 = pAVar9 + 1;
-              lVar3 = lVar4;
+            lVar3 = FT_MulFix(lVar3,b);
+            if (lVar3 < lVar2) {
+              pAVar9 = pAVar8 + 1;
+              lVar2 = lVar3;
             }
           }
         }
-        uVar6 = (int)uVar7 + 1;
-        uVar7 = (ulonglong)uVar6;
-      } while (uVar6 < param_2->axis[1].blue_count);
-      if (pAVar10 != (AF_WidthRec_ *)0x0) {
-        pAVar8->blue_edge = pAVar10;
+        uVar5 = (int)uVar6 + 1;
+        uVar6 = (ulonglong)uVar5;
+      } while (uVar5 < metrics->axis[1].blue_count);
+      if (pAVar9 != (AF_WidthRec_ *)0x0) {
+        pAVar7->blue_edge = pAVar9;
       }
     }
   }
@@ -4468,16 +4461,15 @@ af_latin_hints_compute_blue_edges(AF_GlyphHintsRec_ *param_1,AF_LatinMetricsRec_
 
 void __cdecl
 af_cjk_align_linked_edge
-          (AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2,AF_EdgeRec_ *param_3,
-          AF_EdgeRec_ *param_4)
+          (AF_GlyphHintsRec_ *hints,AF_Dimension_ dim,AF_EdgeRec_ *base_edge,AF_EdgeRec_ *stem_edge)
 
 {
   long lVar1;
   
   lVar1 = af_cjk_compute_stem_width
-                    (param_1,param_2,param_4->opos - param_3->opos,(uint)param_3->flags,
-                     (uint)param_4->flags);
-  param_4->pos = lVar1 + param_3->pos;
+                    (hints,dim,stem_edge->opos - base_edge->opos,(uint)base_edge->flags,
+                     (uint)stem_edge->flags);
+  stem_edge->pos = lVar1 + base_edge->pos;
   return;
 }
 
@@ -4486,7 +4478,7 @@ af_cjk_align_linked_edge
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl af_latin_hints_init(AF_GlyphHintsRec_ *param_1,AF_LatinMetricsRec_ *param_2)
+int __cdecl af_latin_hints_init(AF_GlyphHintsRec_ *hints,AF_LatinMetricsRec_ *metrics)
 
 {
   FT_Render_Mode_ FVar1;
@@ -4495,15 +4487,15 @@ int __cdecl af_latin_hints_init(AF_GlyphHintsRec_ *param_1,AF_LatinMetricsRec_ *
   AF_GlyphHintsRec_ *pAVar4;
   FT_FaceRec_ *pFVar5;
   
-  pFVar5 = (param_2->root).scaler.face;
-  pAVar4 = param_1;
-  af_glyph_hints_rescale(param_1,&param_2->root);
-  param_1->x_scale = param_2->axis[0].scale;
-  param_1->x_delta = param_2->axis[0].delta;
-  param_1->y_scale = param_2->axis[1].scale;
-  param_1->y_delta = param_2->axis[1].delta;
-  FVar1 = (param_2->root).scaler.render_mode;
-  uVar3 = param_1->scaler_flags;
+  pFVar5 = (metrics->root).scaler.face;
+  pAVar4 = hints;
+  af_glyph_hints_rescale(hints,&metrics->root);
+  hints->x_scale = metrics->axis[0].scale;
+  hints->x_delta = metrics->axis[0].delta;
+  hints->y_scale = metrics->axis[1].scale;
+  hints->y_delta = metrics->axis[1].delta;
+  FVar1 = (metrics->root).scaler.render_mode;
+  uVar3 = hints->scaler_flags;
   uVar2 = (uint)(FVar1 - FT_RENDER_MODE_MONO < 2);
   if ((FVar1 - FT_RENDER_MODE_MONO & 0xfffffffd) == 0) {
     uVar2 = uVar2 | 2;
@@ -4529,11 +4521,10 @@ LAB_1430abefc:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl
-af_cjk_align_serif_edge(AF_GlyphHintsRec_ *param_1,AF_EdgeRec_ *param_2,AF_EdgeRec_ *param_3)
+void __cdecl af_cjk_align_serif_edge(AF_GlyphHintsRec_ *hints,AF_EdgeRec_ *base,AF_EdgeRec_ *serif)
 
 {
-  param_3->pos = (param_2->pos - param_2->opos) + param_3->opos;
+  serif->pos = (base->pos - base->opos) + serif->opos;
   return;
 }
 
@@ -4543,8 +4534,8 @@ af_cjk_align_serif_edge(AF_GlyphHintsRec_ *param_1,AF_EdgeRec_ *param_2,AF_EdgeR
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 long __cdecl
-af_hint_normal_stem(AF_GlyphHintsRec_ *param_1,AF_EdgeRec_ *param_2,AF_EdgeRec_ *param_3,
-                   long param_4,AF_Dimension_ param_5)
+af_hint_normal_stem(AF_GlyphHintsRec_ *hints,AF_EdgeRec_ *edge,AF_EdgeRec_ *edge2,long anchor,
+                   AF_Dimension_ dim)
 
 {
   int iVar1;
@@ -4560,10 +4551,10 @@ af_hint_normal_stem(AF_GlyphHintsRec_ *param_1,AF_EdgeRec_ *param_2,AF_EdgeRec_ 
   uint uVar11;
   int iVar12;
   
-  uVar7 = param_1->other_flags & 4;
+  uVar7 = hints->other_flags & 4;
   uVar6 = 0x40;
   if (uVar7 == 0) {
-    if (((param_2->flags & 1) == 0) || ((param_3->flags & 1) == 0)) {
+    if (((edge->flags & 1) == 0) || ((edge2->flags & 1) == 0)) {
       uVar6 = 0x3b;
       uVar8 = 0x3d;
     }
@@ -4571,16 +4562,15 @@ af_hint_normal_stem(AF_GlyphHintsRec_ *param_1,AF_EdgeRec_ *param_2,AF_EdgeRec_ 
       uVar6 = 0x31;
       uVar8 = 0x37;
     }
-    if (param_5 == AF_DIMENSION_VERT) {
+    if (dim == AF_DIMENSION_VERT) {
       uVar6 = uVar8;
     }
   }
-  iVar1 = param_3->opos;
-  iVar2 = param_2->opos;
-  uVar3 = af_cjk_compute_stem_width
-                    (param_1,param_5,iVar1 - iVar2,(uint)param_2->flags,(uint)param_3->flags);
+  iVar1 = edge2->opos;
+  iVar2 = edge->opos;
+  uVar3 = af_cjk_compute_stem_width(hints,dim,iVar1 - iVar2,(uint)edge->flags,(uint)edge2->flags);
   uVar4 = 0;
-  uVar11 = ((iVar2 + iVar1) / 2 - (int)uVar3 / 2) + param_4;
+  uVar11 = ((iVar2 + iVar1) / 2 - (int)uVar3 / 2) + anchor;
   iVar12 = uVar11 - (uVar11 & 0xffffffc0);
   uVar9 = 0x40 - iVar12;
   iVar5 = (uVar11 + uVar3) - (uVar11 + uVar3 & 0xffffffc0);
@@ -4628,12 +4618,12 @@ LAB_1430afcfb:
   }
   iVar5 = uVar11 + uVar8;
   if (iVar2 < iVar1) {
-    param_2->pos = iVar5;
-    param_3->pos = iVar5 + uVar3;
+    edge->pos = iVar5;
+    edge2->pos = iVar5 + uVar3;
   }
   else {
-    param_2->pos = iVar5 + uVar3;
-    param_3->pos = iVar5;
+    edge->pos = iVar5 + uVar3;
+    edge2->pos = iVar5;
   }
   return uVar8;
 }
@@ -4641,7 +4631,7 @@ LAB_1430afcfb:
 
 // 1430B22A0  af_latin_snap_width  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/autofit/aflatin.c:1605)
 
-long __cdecl af_latin_snap_width(AF_WidthRec_ *param_1,int param_2,long param_3)
+long __cdecl af_latin_snap_width(AF_WidthRec_ *widths,int count,long width)
 
 {
   int iVar1;
@@ -4651,13 +4641,13 @@ long __cdecl af_latin_snap_width(AF_WidthRec_ *param_1,int param_2,long param_3)
   long lVar5;
   int iVar6;
   
-  lVar4 = (longlong)param_2;
+  lVar4 = (longlong)count;
   iVar6 = 0x62;
-  lVar5 = param_3;
-  if (0 < param_2) {
-    plVar3 = &param_1->cur;
+  lVar5 = width;
+  if (0 < count) {
+    plVar3 = &widths->cur;
     do {
-      iVar1 = param_3 - *plVar3;
+      iVar1 = width - *plVar3;
       if (iVar1 < 0) {
         iVar1 = -iVar1;
       }
@@ -4670,15 +4660,15 @@ long __cdecl af_latin_snap_width(AF_WidthRec_ *param_1,int param_2,long param_3)
     } while (lVar4 != 0);
   }
   uVar2 = lVar5 + 0x20U & 0xffffffc0;
-  if (param_3 < lVar5) {
-    if ((int)(uVar2 - 0x30) < param_3) {
-      param_3 = lVar5;
+  if (width < lVar5) {
+    if ((int)(uVar2 - 0x30) < width) {
+      width = lVar5;
     }
   }
-  else if (param_3 < (int)(uVar2 + 0x30)) {
+  else if (width < (int)(uVar2 + 0x30)) {
     return lVar5;
   }
-  return param_3;
+  return width;
 }
 
 
@@ -4688,8 +4678,8 @@ long __cdecl af_latin_snap_width(AF_WidthRec_ *param_1,int param_2,long param_3)
 
 long __cdecl
 af_latin_compute_stem_width
-          (AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2,long param_3,AF_Edge_Flags_ param_4,
-          AF_Edge_Flags_ param_5)
+          (AF_GlyphHintsRec_ *hints,AF_Dimension_ dim,long width,AF_Edge_Flags_ base_flags,
+          AF_Edge_Flags_ stem_flags)
 
 {
   AF_ScriptMetricsRec_ *pAVar1;
@@ -4700,18 +4690,18 @@ af_latin_compute_stem_width
   bool bVar6;
   bool bVar7;
   
-  uVar5 = param_1->other_flags;
-  pAVar1 = param_1->metrics;
-  bVar6 = param_2 != AF_DIMENSION_VERT;
+  uVar5 = hints->other_flags;
+  pAVar1 = hints->metrics;
+  bVar6 = dim != AF_DIMENSION_VERT;
   if ((uVar5 & 4) == 0) {
-    return param_3;
+    return width;
   }
-  if (*(char *)((longlong)pAVar1 + (longlong)(int)param_2 * 0x18c + 0x110) != '\0') {
-    return param_3;
+  if (*(char *)((longlong)pAVar1 + (longlong)(int)dim * 0x18c + 0x110) != '\0') {
+    return width;
   }
-  bVar7 = param_3 < 0;
+  bVar7 = width < 0;
   if (bVar7) {
-    param_3 = -param_3;
+    width = -width;
   }
   if (bVar6) {
     uVar4 = uVar5 & 1;
@@ -4720,20 +4710,20 @@ af_latin_compute_stem_width
     uVar4 = uVar5 & 2;
   }
   if (uVar4 == 0) {
-    if ((((param_5 & AF_EDGE_SERIF) == AF_EDGE_NORMAL) || (bVar6)) ||
-       (uVar5 = param_3, 0xbf < param_3)) {
-      if ((param_4 & AF_EDGE_ROUND) == AF_EDGE_NORMAL) {
-        if (param_3 < 0x38) {
-          param_3 = 0x38;
+    if ((((stem_flags & AF_EDGE_SERIF) == AF_EDGE_NORMAL) || (bVar6)) ||
+       (uVar5 = width, 0xbf < width)) {
+      if ((base_flags & AF_EDGE_ROUND) == AF_EDGE_NORMAL) {
+        if (width < 0x38) {
+          width = 0x38;
         }
       }
-      else if (param_3 < 0x50) {
-        param_3 = 0x40;
+      else if (width < 0x50) {
+        width = 0x40;
       }
-      uVar5 = param_3;
-      if (*(int *)((longlong)pAVar1 + (longlong)(int)param_2 * 0x18c + 0x44) != 0) {
-        uVar5 = *(uint *)((longlong)pAVar1 + (longlong)(int)param_2 * 0x18c + 0x4c);
-        iVar3 = param_3 - uVar5;
+      uVar5 = width;
+      if (*(int *)((longlong)pAVar1 + (longlong)(int)dim * 0x18c + 0x44) != 0) {
+        uVar5 = *(uint *)((longlong)pAVar1 + (longlong)(int)dim * 0x18c + 0x4c);
+        iVar3 = width - uVar5;
         if (iVar3 < 0) {
           iVar3 = -iVar3;
         }
@@ -4742,9 +4732,9 @@ af_latin_compute_stem_width
             uVar5 = 0x30;
           }
         }
-        else if (param_3 < 0xc0) {
-          uVar4 = param_3 & 0xffffffc0;
-          uVar5 = param_3 & 0x3f;
+        else if (width < 0xc0) {
+          uVar4 = width & 0xffffffc0;
+          uVar5 = width & 0x3f;
           if (9 < uVar5) {
             if (uVar5 < 0x20) {
               uVar5 = uVar4 + 10;
@@ -4758,16 +4748,15 @@ af_latin_compute_stem_width
           uVar5 = uVar4 + uVar5;
         }
         else {
-          uVar5 = param_3 + 0x20U & 0xffffffc0;
+          uVar5 = width + 0x20U & 0xffffffc0;
         }
       }
     }
     goto LAB_1430b021f;
   }
-  lVar2 = af_latin_snap_width((AF_WidthRec_ *)
-                              ((longlong)pAVar1 + (longlong)(int)param_2 * 0x18c + 0x48),
-                              *(int *)((longlong)pAVar1 + (longlong)(int)param_2 * 0x18c + 0x44),
-                              param_3);
+  lVar2 = af_latin_snap_width((AF_WidthRec_ *)((longlong)pAVar1 + (longlong)(int)dim * 0x18c + 0x48)
+                              ,*(int *)((longlong)pAVar1 + (longlong)(int)dim * 0x18c + 0x44),width)
+  ;
   if (bVar6) {
     if ((uVar5 & 8) == 0) {
       if (lVar2 < 0x30) {
@@ -4776,12 +4765,12 @@ af_latin_compute_stem_width
       }
       if (lVar2 < 0x80) {
         uVar5 = lVar2 + 0x16U & 0xffffffc0;
-        iVar3 = uVar5 - param_3;
+        iVar3 = uVar5 - width;
         if (iVar3 < 0) {
           iVar3 = -iVar3;
         }
-        if ((0xf < iVar3) && (uVar5 = param_3, param_3 < 0x30)) {
-          uVar5 = (int)(param_3 + 0x40U) >> 1;
+        if ((0xf < iVar3) && (uVar5 = width, width < 0x30)) {
+          uVar5 = (int)(width + 0x40U) >> 1;
         }
         goto LAB_1430b021f;
       }
@@ -4810,7 +4799,7 @@ LAB_1430b021f:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_cjk_hint_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+void __cdecl af_cjk_hint_edges(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   AF_EdgeRec_ *pAVar1;
@@ -4825,9 +4814,9 @@ void __cdecl af_cjk_hint_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
   AF_EdgeRec_ *pAVar10;
   uchar *puVar11;
   AF_EdgeRec_ *pAVar12;
+  AF_EdgeRec_ *base_edge;
   AF_EdgeRec_ *pAVar13;
-  AF_EdgeRec_ *pAVar14;
-  int iVar15;
+  int iVar14;
   long local_res8;
   long local_res18;
   int local_res20;
@@ -4835,28 +4824,28 @@ void __cdecl af_cjk_hint_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
   pAVar9 = (AF_EdgeRec_ *)0x0;
   local_res18 = 0;
   local_res20 = 0;
-  pAVar3 = param_1->axis[(int)param_2].edges;
+  pAVar3 = hints->axis[(int)dim].edges;
   bVar4 = false;
   local_res8 = 0;
-  pAVar1 = pAVar3 + param_1->axis[(int)param_2].num_edges;
+  pAVar1 = pAVar3 + hints->axis[(int)dim].num_edges;
   pAVar10 = pAVar3;
-  iVar15 = 0;
+  iVar14 = 0;
   if (pAVar3 < pAVar1) {
     do {
       if ((pAVar10->flags & 4) == 0) {
         pAVar6 = pAVar10->blue_edge;
-        pAVar14 = pAVar10->link;
-        pAVar12 = pAVar14;
-        pAVar13 = pAVar10;
+        pAVar13 = pAVar10->link;
+        pAVar12 = pAVar13;
+        base_edge = pAVar10;
         if (((pAVar6 != (AF_WidthRec_ *)0x0) ||
-            ((pAVar14 != (AF_EdgeRec_ *)0x0 &&
-             (pAVar6 = pAVar14->blue_edge, pAVar12 = pAVar10, pAVar13 = pAVar14,
-             pAVar6 != (AF_WidthRec_ *)0x0)))) && (pAVar13 != (AF_EdgeRec_ *)0x0)) {
+            ((pAVar13 != (AF_EdgeRec_ *)0x0 &&
+             (pAVar6 = pAVar13->blue_edge, pAVar12 = pAVar10, base_edge = pAVar13,
+             pAVar6 != (AF_WidthRec_ *)0x0)))) && (base_edge != (AF_EdgeRec_ *)0x0)) {
           lVar5 = pAVar6->fit;
-          pAVar13->flags = pAVar13->flags | 4;
-          pAVar13->pos = lVar5;
+          base_edge->flags = base_edge->flags | 4;
+          base_edge->pos = lVar5;
           if ((pAVar12 != (AF_EdgeRec_ *)0x0) && (pAVar12->blue_edge == (AF_WidthRec_ *)0x0)) {
-            af_cjk_align_linked_edge(param_1,param_2,pAVar13,pAVar12);
+            af_cjk_align_linked_edge(hints,dim,base_edge,pAVar12);
             pAVar12->flags = pAVar12->flags | 4;
           }
           if (pAVar9 == (AF_EdgeRec_ *)0x0) {
@@ -4866,77 +4855,77 @@ void __cdecl af_cjk_hint_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
       }
       pAVar10 = pAVar10 + 1;
     } while (pAVar10 < pAVar1);
-    iVar15 = local_res20;
+    iVar14 = local_res20;
     if (pAVar3 < pAVar1) {
       puVar11 = &pAVar3->flags;
       do {
         pAVar10 = pAVar9;
         if ((*puVar11 & 4) == 0) {
-          pAVar14 = *(AF_EdgeRec_ **)(puVar11 + 0x14);
-          if (pAVar14 == (AF_EdgeRec_ *)0x0) {
-            iVar15 = iVar15 + 1;
+          pAVar13 = *(AF_EdgeRec_ **)(puVar11 + 0x14);
+          if (pAVar13 == (AF_EdgeRec_ *)0x0) {
+            iVar14 = iVar14 + 1;
           }
           else if ((bVar4) &&
                   ((*(int *)(puVar11 + -4) < local_res20 + 0x40 ||
-                   (pAVar14->pos < local_res20 + 0x40)))) {
-            iVar15 = iVar15 + 1;
+                   (pAVar13->pos < local_res20 + 0x40)))) {
+            iVar14 = iVar14 + 1;
           }
-          else if (pAVar14->blue_edge == (AF_WidthRec_ *)0x0) {
+          else if (pAVar13->blue_edge == (AF_WidthRec_ *)0x0) {
             pAVar10 = (AF_EdgeRec_ *)(puVar11 + -0xc);
-            if (pAVar14 < pAVar10) {
-              af_cjk_align_linked_edge(param_1,param_2,pAVar14,pAVar10);
+            if (pAVar13 < pAVar10) {
+              af_cjk_align_linked_edge(hints,dim,pAVar13,pAVar10);
               *puVar11 = *puVar11 | 4;
               local_res20 = *(int *)(puVar11 + -4);
               pAVar10 = pAVar9;
             }
             else {
-              if ((param_2 == AF_DIMENSION_VERT) || (pAVar9 != (AF_EdgeRec_ *)0x0)) {
-                af_hint_normal_stem(param_1,pAVar10,pAVar14,local_res18,param_2);
+              if ((dim == AF_DIMENSION_VERT) || (pAVar9 != (AF_EdgeRec_ *)0x0)) {
+                af_hint_normal_stem(hints,pAVar10,pAVar13,local_res18,dim);
               }
               else {
-                local_res18 = af_hint_normal_stem(param_1,pAVar10,pAVar14,0,AF_DIMENSION_HORZ);
+                local_res18 = af_hint_normal_stem(hints,pAVar10,pAVar13,0,AF_DIMENSION_HORZ);
               }
               *puVar11 = *puVar11 | 4;
-              pAVar14->flags = pAVar14->flags | 4;
-              local_res20 = pAVar14->pos;
+              pAVar13->flags = pAVar13->flags | 4;
+              local_res20 = pAVar13->pos;
             }
             bVar4 = true;
             local_res8 = local_res20;
           }
           else {
-            af_cjk_align_linked_edge(param_1,param_2,pAVar14,(AF_EdgeRec_ *)(puVar11 + -0xc));
+            af_cjk_align_linked_edge(hints,dim,pAVar13,(AF_EdgeRec_ *)(puVar11 + -0xc));
             *puVar11 = *puVar11 | 4;
             local_res20 = local_res8;
           }
         }
-        pAVar14 = (AF_EdgeRec_ *)(puVar11 + 0x3c);
+        pAVar13 = (AF_EdgeRec_ *)(puVar11 + 0x3c);
         puVar11 = puVar11 + 0x48;
         pAVar9 = pAVar10;
-      } while (pAVar14 < pAVar1);
+      } while (pAVar13 < pAVar1);
     }
   }
   lVar8 = ((longlong)pAVar1 - (longlong)pAVar3) / 0x12 +
           ((longlong)pAVar1 - (longlong)pAVar3 >> 0x3f);
   lVar8 = (lVar8 >> 2) - (lVar8 >> 0x3f);
-  if (param_2 == AF_DIMENSION_HORZ) {
+  if (dim == AF_DIMENSION_HORZ) {
     if (lVar8 == 6) {
       pAVar10 = pAVar3 + 2;
       pAVar9 = pAVar3 + 4;
-      pAVar14 = pAVar3;
+      pAVar13 = pAVar3;
     }
     else {
       if (lVar8 != 0xc) goto LAB_1430ad024;
       pAVar10 = pAVar3 + 5;
       pAVar9 = pAVar3 + 9;
-      pAVar14 = pAVar3 + 1;
+      pAVar13 = pAVar3 + 1;
     }
-    iVar7 = (pAVar10->opos * 2 - pAVar9->opos) - pAVar14->opos;
+    iVar7 = (pAVar10->opos * 2 - pAVar9->opos) - pAVar13->opos;
     if (iVar7 < 0) {
       iVar7 = -iVar7;
     }
-    if ((((pAVar14->link == pAVar14 + 1) && (pAVar10->link == pAVar10 + 1)) &&
+    if ((((pAVar13->link == pAVar13 + 1) && (pAVar10->link == pAVar10 + 1)) &&
         (pAVar12 = pAVar9->link, pAVar12 == pAVar9 + 1)) && (iVar7 < 8)) {
-      iVar7 = pAVar14->pos + pAVar10->pos * -2 + pAVar9->pos;
+      iVar7 = pAVar13->pos + pAVar10->pos * -2 + pAVar9->pos;
       pAVar9->pos = pAVar9->pos - iVar7;
       if (pAVar12 != (AF_EdgeRec_ *)0x0) {
         pAVar12->pos = pAVar12->pos - iVar7;
@@ -4953,49 +4942,49 @@ void __cdecl af_cjk_hint_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
     }
   }
 LAB_1430ad024:
-  if (iVar15 != 0) {
+  if (iVar14 != 0) {
     if (pAVar3 < pAVar1) {
       puVar11 = &pAVar3->flags;
       do {
         if (((*puVar11 & 4) == 0) && (*(AF_EdgeRec_ **)(puVar11 + 0x1c) != (AF_EdgeRec_ *)0x0)) {
           af_cjk_align_serif_edge
-                    (param_1,*(AF_EdgeRec_ **)(puVar11 + 0x1c),(AF_EdgeRec_ *)(puVar11 + -0xc));
+                    (hints,*(AF_EdgeRec_ **)(puVar11 + 0x1c),(AF_EdgeRec_ *)(puVar11 + -0xc));
           *puVar11 = *puVar11 | 4;
-          iVar15 = iVar15 + -1;
+          iVar14 = iVar14 + -1;
         }
         pAVar10 = (AF_EdgeRec_ *)(puVar11 + 0x3c);
         puVar11 = puVar11 + 0x48;
       } while (pAVar10 < pAVar1);
     }
-    if ((iVar15 != 0) && (pAVar3 < pAVar1)) {
+    if ((iVar14 != 0) && (pAVar3 < pAVar1)) {
       pAVar10 = pAVar3 + -1;
       do {
         pAVar9 = pAVar10;
         if ((pAVar10[1].flags & 4) == 0) {
           for (; (pAVar3 <= pAVar9 && ((pAVar9->flags & 4) == 0)); pAVar9 = pAVar9 + -1) {
           }
-          for (pAVar14 = pAVar10 + 2; (pAVar14 < pAVar1 && ((pAVar14->flags & 4) == 0));
-              pAVar14 = pAVar14 + 1) {
+          for (pAVar13 = pAVar10 + 2; (pAVar13 < pAVar1 && ((pAVar13->flags & 4) == 0));
+              pAVar13 = pAVar13 + 1) {
           }
           if (pAVar9 < pAVar3) {
-            if (pAVar14 < pAVar1) {
-              af_cjk_align_serif_edge(param_1,pAVar14,pAVar10 + 1);
+            if (pAVar13 < pAVar1) {
+              af_cjk_align_serif_edge(hints,pAVar13,pAVar10 + 1);
             }
           }
-          else if (pAVar14 < pAVar1) {
+          else if (pAVar13 < pAVar1) {
             sVar2 = pAVar9->fpos;
-            if (pAVar14->fpos == sVar2) {
+            if (pAVar13->fpos == sVar2) {
               lVar5 = pAVar9->pos;
             }
             else {
-              lVar5 = FT_MulDiv((int)pAVar10[1].fpos - (int)sVar2,pAVar14->pos - pAVar9->pos,
-                                (int)pAVar14->fpos - (int)sVar2);
+              lVar5 = FT_MulDiv((int)pAVar10[1].fpos - (int)sVar2,pAVar13->pos - pAVar9->pos,
+                                (int)pAVar13->fpos - (int)sVar2);
               lVar5 = lVar5 + pAVar9->pos;
             }
             pAVar10[1].pos = lVar5;
           }
           else {
-            af_cjk_align_serif_edge(param_1,pAVar9,pAVar10 + 1);
+            af_cjk_align_serif_edge(hints,pAVar9,pAVar10 + 1);
           }
         }
         pAVar9 = pAVar10 + 2;
@@ -5013,16 +5002,15 @@ LAB_1430ad024:
 
 void __cdecl
 af_latin_align_linked_edge
-          (AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2,AF_EdgeRec_ *param_3,
-          AF_EdgeRec_ *param_4)
+          (AF_GlyphHintsRec_ *hints,AF_Dimension_ dim,AF_EdgeRec_ *base_edge,AF_EdgeRec_ *stem_edge)
 
 {
   long lVar1;
   
   lVar1 = af_latin_compute_stem_width
-                    (param_1,param_2,param_4->opos - param_3->opos,(uint)param_3->flags,
-                     (uint)param_4->flags);
-  param_4->pos = lVar1 + param_3->pos;
+                    (hints,dim,stem_edge->opos - base_edge->opos,(uint)base_edge->flags,
+                     (uint)stem_edge->flags);
+  stem_edge->pos = lVar1 + base_edge->pos;
   return;
 }
 
@@ -5032,10 +5020,10 @@ af_latin_align_linked_edge
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 void __cdecl
-af_latin_align_serif_edge(AF_GlyphHintsRec_ *param_1,AF_EdgeRec_ *param_2,AF_EdgeRec_ *param_3)
+af_latin_align_serif_edge(AF_GlyphHintsRec_ *hints,AF_EdgeRec_ *base,AF_EdgeRec_ *serif)
 
 {
-  param_3->pos = (param_2->pos - param_2->opos) + param_3->opos;
+  serif->pos = (base->pos - base->opos) + serif->opos;
   return;
 }
 
@@ -5044,7 +5032,7 @@ af_latin_align_serif_edge(AF_GlyphHintsRec_ *param_1,AF_EdgeRec_ *param_2,AF_Edg
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_latin_hint_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+void __cdecl af_latin_hint_edges(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   long *plVar1;
@@ -5061,148 +5049,148 @@ void __cdecl af_latin_hint_edges(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_
   int iVar12;
   AF_EdgeRec_ *pAVar13;
   AF_EdgeRec_ **ppAVar14;
+  AF_EdgeRec_ *base_edge;
   AF_EdgeRec_ *pAVar15;
-  AF_EdgeRec_ *pAVar16;
-  uchar *puVar17;
-  int iVar18;
-  AF_EdgeRec_ *pAVar19;
-  AF_EdgeRec_ *pAVar20;
-  int iVar21;
-  AF_Dimension_ AVar22;
-  ulonglong uVar23;
+  uchar *puVar16;
+  int iVar17;
+  AF_EdgeRec_ *base_edge_00;
+  AF_EdgeRec_ *pAVar18;
+  int iVar19;
+  AF_Dimension_ AVar20;
+  ulonglong uVar21;
   int local_res18;
   
-  pAVar15 = (AF_EdgeRec_ *)0x0;
-  uVar23 = (ulonglong)(int)param_2;
-  pAVar4 = param_1->axis[uVar23].edges;
+  base_edge = (AF_EdgeRec_ *)0x0;
+  uVar21 = (ulonglong)(int)dim;
+  pAVar4 = hints->axis[uVar21].edges;
   local_res18 = 0;
-  pAVar2 = pAVar4 + param_1->axis[uVar23].num_edges;
-  AVar22 = param_2;
-  if (param_2 == AF_DIMENSION_VERT) {
-    pAVar16 = pAVar4;
+  pAVar2 = pAVar4 + hints->axis[uVar21].num_edges;
+  AVar20 = dim;
+  if (dim == AF_DIMENSION_VERT) {
+    pAVar15 = pAVar4;
     if (pAVar4 < pAVar2) {
       do {
-        if ((pAVar16->flags & 4) == 0) {
-          pAVar10 = pAVar16->blue_edge;
-          pAVar20 = pAVar16->link;
-          pAVar13 = pAVar20;
-          pAVar19 = pAVar16;
+        if ((pAVar15->flags & 4) == 0) {
+          pAVar10 = pAVar15->blue_edge;
+          pAVar18 = pAVar15->link;
+          pAVar13 = pAVar18;
+          base_edge_00 = pAVar15;
           if (((pAVar10 != (AF_WidthRec_ *)0x0) ||
-              ((pAVar20 != (AF_EdgeRec_ *)0x0 &&
-               (pAVar10 = pAVar20->blue_edge, pAVar13 = pAVar16, pAVar19 = pAVar20,
-               pAVar10 != (AF_WidthRec_ *)0x0)))) && (pAVar19 != (AF_EdgeRec_ *)0x0)) {
+              ((pAVar18 != (AF_EdgeRec_ *)0x0 &&
+               (pAVar10 = pAVar18->blue_edge, pAVar13 = pAVar15, base_edge_00 = pAVar18,
+               pAVar10 != (AF_WidthRec_ *)0x0)))) && (base_edge_00 != (AF_EdgeRec_ *)0x0)) {
             lVar9 = pAVar10->fit;
-            pAVar19->flags = pAVar19->flags | 4;
-            pAVar19->pos = lVar9;
+            base_edge_00->flags = base_edge_00->flags | 4;
+            base_edge_00->pos = lVar9;
             if ((pAVar13 != (AF_EdgeRec_ *)0x0) && (pAVar13->blue_edge == (AF_WidthRec_ *)0x0)) {
-              af_latin_align_linked_edge(param_1,AF_DIMENSION_VERT,pAVar19,pAVar13);
+              af_latin_align_linked_edge(hints,AF_DIMENSION_VERT,base_edge_00,pAVar13);
               pAVar13->flags = pAVar13->flags | 4;
             }
-            if (pAVar15 == (AF_EdgeRec_ *)0x0) {
-              pAVar15 = pAVar16;
+            if (base_edge == (AF_EdgeRec_ *)0x0) {
+              base_edge = pAVar15;
             }
           }
         }
-        pAVar16 = pAVar16 + 1;
-      } while (pAVar16 < pAVar2);
+        pAVar15 = pAVar15 + 1;
+      } while (pAVar15 < pAVar2);
       goto LAB_1430b037b;
     }
   }
   else {
 LAB_1430b037b:
     if (pAVar4 < pAVar2) {
-      puVar17 = &pAVar4->flags;
+      puVar16 = &pAVar4->flags;
       do {
-        bVar3 = *puVar17;
+        bVar3 = *puVar16;
         if ((bVar3 & 4) == 0) {
-          pAVar16 = *(AF_EdgeRec_ **)(puVar17 + 0x14);
-          if (pAVar16 == (AF_EdgeRec_ *)0x0) {
+          pAVar15 = *(AF_EdgeRec_ **)(puVar16 + 0x14);
+          if (pAVar15 == (AF_EdgeRec_ *)0x0) {
             local_res18 = local_res18 + 1;
           }
           else {
-            AVar22 = (AF_Dimension_)uVar23;
-            if (pAVar16->blue_edge == (AF_WidthRec_ *)0x0) {
-              if (pAVar15 == (AF_EdgeRec_ *)0x0) {
-                iVar7 = *(int *)(puVar17 + -8);
-                iVar12 = pAVar16->opos - iVar7;
+            AVar20 = (AF_Dimension_)uVar21;
+            if (pAVar15->blue_edge == (AF_WidthRec_ *)0x0) {
+              if (base_edge == (AF_EdgeRec_ *)0x0) {
+                iVar7 = *(int *)(puVar16 + -8);
+                iVar12 = pAVar15->opos - iVar7;
                 lVar9 = af_latin_compute_stem_width
-                                  (param_1,AVar22,iVar12,(uint)bVar3,(uint)pAVar16->flags);
+                                  (hints,AVar20,iVar12,(uint)bVar3,(uint)pAVar15->flags);
                 if (lVar9 < 0x41) {
-                  iVar21 = 0x20;
-                  iVar18 = 0x20;
+                  iVar19 = 0x20;
+                  iVar17 = 0x20;
                 }
                 else {
-                  iVar21 = 0x26;
-                  iVar18 = 0x1a;
+                  iVar19 = 0x26;
+                  iVar17 = 0x1a;
                 }
                 if (lVar9 < 0x60) {
                   iVar7 = (iVar12 >> 1) + iVar7;
                   uVar8 = iVar7 + 0x20U & 0xffffffc0;
                   iVar7 = iVar7 - uVar8;
-                  iVar12 = iVar7 + iVar21;
+                  iVar12 = iVar7 + iVar19;
                   if (iVar12 < 0) {
                     iVar12 = -iVar12;
                   }
-                  iVar7 = iVar7 - iVar18;
+                  iVar7 = iVar7 - iVar17;
                   if (iVar7 < 0) {
                     iVar7 = -iVar7;
                   }
                   if (iVar12 < iVar7) {
-                    iVar18 = -iVar21;
+                    iVar17 = -iVar19;
                   }
-                  iVar7 = (uVar8 + iVar18) - lVar9 / 2;
-                  *(int *)(puVar17 + -4) = iVar7;
-                  pAVar16->pos = iVar7 + lVar9;
+                  iVar7 = (uVar8 + iVar17) - lVar9 / 2;
+                  *(int *)(puVar16 + -4) = iVar7;
+                  pAVar15->pos = iVar7 + lVar9;
                 }
                 else {
-                  *(uint *)(puVar17 + -4) = iVar7 + 0x20U & 0xffffffc0;
+                  *(uint *)(puVar16 + -4) = iVar7 + 0x20U & 0xffffffc0;
                 }
-                *puVar17 = *puVar17 | 4;
-                pAVar15 = (AF_EdgeRec_ *)(puVar17 + -0xc);
-                af_latin_align_linked_edge(param_1,AVar22,pAVar15,pAVar16);
+                *puVar16 = *puVar16 | 4;
+                base_edge = (AF_EdgeRec_ *)(puVar16 + -0xc);
+                af_latin_align_linked_edge(hints,AVar20,base_edge,pAVar15);
               }
               else {
-                iVar12 = pAVar16->opos - *(int *)(puVar17 + -8);
-                iVar18 = (pAVar15->pos - pAVar15->opos) + *(int *)(puVar17 + -8);
-                iVar7 = (iVar12 >> 1) + iVar18;
+                iVar12 = pAVar15->opos - *(int *)(puVar16 + -8);
+                iVar17 = (base_edge->pos - base_edge->opos) + *(int *)(puVar16 + -8);
+                iVar7 = (iVar12 >> 1) + iVar17;
                 lVar9 = af_latin_compute_stem_width
-                                  (param_1,param_2,iVar12,(uint)bVar3,(uint)pAVar16->flags);
-                if ((pAVar16->flags & 4) == 0) {
+                                  (hints,dim,iVar12,(uint)bVar3,(uint)pAVar15->flags);
+                if ((pAVar15->flags & 4) == 0) {
                   if (lVar9 < 0x60) {
                     uVar8 = iVar7 + 0x20U & 0xffffffc0;
                     if (lVar9 < 0x41) {
                       iVar12 = 0x20;
-                      iVar21 = 0x20;
+                      iVar19 = 0x20;
                     }
                     else {
                       iVar12 = 0x26;
-                      iVar21 = 0x1a;
+                      iVar19 = 0x1a;
                     }
-                    iVar18 = (iVar12 - uVar8) + iVar7;
-                    if (iVar18 < 0) {
-                      iVar18 = -iVar18;
+                    iVar17 = (iVar12 - uVar8) + iVar7;
+                    if (iVar17 < 0) {
+                      iVar17 = -iVar17;
                     }
-                    iVar7 = (iVar7 - iVar21) - uVar8;
+                    iVar7 = (iVar7 - iVar19) - uVar8;
                     if (iVar7 < 0) {
                       iVar7 = -iVar7;
                     }
-                    if (iVar18 < iVar7) {
-                      iVar21 = -iVar12;
+                    if (iVar17 < iVar7) {
+                      iVar19 = -iVar12;
                     }
-                    iVar21 = uVar8 + iVar21;
+                    iVar19 = uVar8 + iVar19;
                     uVar6 = lVar9 / 2;
-                    *(uint *)(puVar17 + -4) = iVar21 - uVar6;
+                    *(uint *)(puVar16 + -4) = iVar19 - uVar6;
                   }
                   else {
-                    iVar21 = af_latin_compute_stem_width
-                                       (param_1,param_2,iVar12,(uint)bVar3,(uint)pAVar16->flags);
-                    uVar8 = iVar18 + 0x20U & 0xffffffc0;
-                    iVar11 = (iVar21 >> 1) - ((iVar12 >> 1) + iVar18);
+                    iVar19 = af_latin_compute_stem_width
+                                       (hints,dim,iVar12,(uint)bVar3,(uint)pAVar15->flags);
+                    uVar8 = iVar17 + 0x20U & 0xffffffc0;
+                    iVar11 = (iVar19 >> 1) - ((iVar12 >> 1) + iVar17);
                     iVar7 = iVar11 + uVar8;
                     if (iVar7 < 0) {
                       iVar7 = -iVar7;
                     }
-                    uVar6 = (iVar18 + 0x20 + iVar12 & 0xffffffc0U) - iVar21;
+                    uVar6 = (iVar17 + 0x20 + iVar12 & 0xffffffc0U) - iVar19;
                     iVar11 = iVar11 + uVar6;
                     if (iVar11 < 0) {
                       iVar11 = -iVar11;
@@ -5210,117 +5198,117 @@ LAB_1430b037b:
                     if (iVar7 < iVar11) {
                       uVar6 = uVar8;
                     }
-                    *(uint *)(puVar17 + -4) = uVar6;
+                    *(uint *)(puVar16 + -4) = uVar6;
                   }
-                  pAVar16->pos = uVar6 + iVar21;
+                  pAVar15->pos = uVar6 + iVar19;
                 }
                 else {
-                  *(long *)(puVar17 + -4) = pAVar16->pos - lVar9;
+                  *(long *)(puVar16 + -4) = pAVar15->pos - lVar9;
                 }
-                *puVar17 = *puVar17 | 4;
-                pAVar16->flags = pAVar16->flags | 4;
-                uVar23 = (ulonglong)param_2;
-                if (pAVar4 < (AF_EdgeRec_ *)(puVar17 + -0xc)) {
-                  iVar7 = *(int *)(puVar17 + -4);
-                  if (*(int *)(puVar17 + -4) < *(int *)(puVar17 + -0x4c)) {
-                    iVar7 = *(long *)(puVar17 + -0x4c);
+                *puVar16 = *puVar16 | 4;
+                pAVar15->flags = pAVar15->flags | 4;
+                uVar21 = (ulonglong)dim;
+                if (pAVar4 < (AF_EdgeRec_ *)(puVar16 + -0xc)) {
+                  iVar7 = *(int *)(puVar16 + -4);
+                  if (*(int *)(puVar16 + -4) < *(int *)(puVar16 + -0x4c)) {
+                    iVar7 = *(long *)(puVar16 + -0x4c);
                   }
-                  *(int *)(puVar17 + -4) = iVar7;
+                  *(int *)(puVar16 + -4) = iVar7;
                 }
               }
             }
             else {
-              af_latin_align_linked_edge(param_1,AVar22,pAVar16,(AF_EdgeRec_ *)(puVar17 + -0xc));
-              *puVar17 = *puVar17 | 4;
+              af_latin_align_linked_edge(hints,AVar20,pAVar15,(AF_EdgeRec_ *)(puVar16 + -0xc));
+              *puVar16 = *puVar16 | 4;
             }
           }
         }
-        AVar22 = (AF_Dimension_)uVar23;
-        pAVar16 = (AF_EdgeRec_ *)(puVar17 + 0x3c);
-        puVar17 = puVar17 + 0x48;
-      } while (pAVar16 < pAVar2);
+        AVar20 = (AF_Dimension_)uVar21;
+        pAVar15 = (AF_EdgeRec_ *)(puVar16 + 0x3c);
+        puVar16 = puVar16 + 0x48;
+      } while (pAVar15 < pAVar2);
     }
   }
   lVar5 = ((longlong)pAVar2 - (longlong)pAVar4) / 0x48;
-  if (AVar22 == AF_DIMENSION_HORZ) {
+  if (AVar20 == AF_DIMENSION_HORZ) {
     if (lVar5 == 6) {
-      pAVar16 = pAVar4 + 2;
-      pAVar20 = pAVar4 + 4;
+      pAVar15 = pAVar4 + 2;
+      pAVar18 = pAVar4 + 4;
       pAVar13 = pAVar4;
     }
     else {
       if (lVar5 != 0xc) goto LAB_1430b06bd;
-      pAVar16 = pAVar4 + 5;
-      pAVar20 = pAVar4 + 9;
+      pAVar15 = pAVar4 + 5;
+      pAVar18 = pAVar4 + 9;
       pAVar13 = pAVar4 + 1;
     }
-    iVar7 = (pAVar16->opos * 2 - pAVar20->opos) - pAVar13->opos;
+    iVar7 = (pAVar15->opos * 2 - pAVar18->opos) - pAVar13->opos;
     if (iVar7 < 0) {
       iVar7 = -iVar7;
     }
     if (iVar7 < 8) {
-      iVar7 = pAVar13->pos + pAVar16->pos * -2 + pAVar20->pos;
-      pAVar20->pos = pAVar20->pos - iVar7;
-      if (pAVar20->link != (AF_EdgeRec_ *)0x0) {
-        plVar1 = &pAVar20->link->pos;
+      iVar7 = pAVar13->pos + pAVar15->pos * -2 + pAVar18->pos;
+      pAVar18->pos = pAVar18->pos - iVar7;
+      if (pAVar18->link != (AF_EdgeRec_ *)0x0) {
+        plVar1 = &pAVar18->link->pos;
         *plVar1 = *plVar1 - iVar7;
       }
       if (lVar5 == 0xc) {
         pAVar4[8].pos = pAVar4[8].pos - iVar7;
         pAVar4[0xb].pos = pAVar4[0xb].pos - iVar7;
       }
-      pAVar20->flags = pAVar20->flags | 4;
-      if (pAVar20->link != (AF_EdgeRec_ *)0x0) {
-        puVar17 = &pAVar20->link->flags;
-        *puVar17 = *puVar17 | 4;
+      pAVar18->flags = pAVar18->flags | 4;
+      if (pAVar18->link != (AF_EdgeRec_ *)0x0) {
+        puVar16 = &pAVar18->link->flags;
+        *puVar16 = *puVar16 | 4;
       }
     }
   }
 LAB_1430b06bd:
-  if (((local_res18 != 0) || (pAVar15 == (AF_EdgeRec_ *)0x0)) && (pAVar4 < pAVar2)) {
+  if (((local_res18 != 0) || (base_edge == (AF_EdgeRec_ *)0x0)) && (pAVar4 < pAVar2)) {
     ppAVar14 = &pAVar4->serif;
     do {
       if ((*(uchar *)((longlong)ppAVar14 + -0x1c) & 4) == 0) {
-        pAVar16 = *ppAVar14;
-        if (pAVar16 == (AF_EdgeRec_ *)0x0) {
+        pAVar15 = *ppAVar14;
+        if (pAVar15 == (AF_EdgeRec_ *)0x0) {
 LAB_1430b0712:
-          if (pAVar15 == (AF_EdgeRec_ *)0x0) {
-            pAVar15 = (AF_EdgeRec_ *)(ppAVar14 + -5);
+          if (base_edge == (AF_EdgeRec_ *)0x0) {
+            base_edge = (AF_EdgeRec_ *)(ppAVar14 + -5);
             uVar8 = *(long *)((longlong)ppAVar14 + -0x24) + 0x20U & 0xffffffc0;
           }
           else {
-            for (pAVar16 = (AF_EdgeRec_ *)(ppAVar14 + -0xe);
-                (pAVar4 <= pAVar16 && ((pAVar16->flags & 4) == 0)); pAVar16 = pAVar16 + -1) {
+            for (pAVar15 = (AF_EdgeRec_ *)(ppAVar14 + -0xe);
+                (pAVar4 <= pAVar15 && ((pAVar15->flags & 4) == 0)); pAVar15 = pAVar15 + -1) {
             }
-            for (pAVar20 = (AF_EdgeRec_ *)(ppAVar14 + 4);
-                (pAVar20 < pAVar2 && ((pAVar20->flags & 4) == 0)); pAVar20 = pAVar20 + 1) {
+            for (pAVar18 = (AF_EdgeRec_ *)(ppAVar14 + 4);
+                (pAVar18 < pAVar2 && ((pAVar18->flags & 4) == 0)); pAVar18 = pAVar18 + 1) {
             }
-            if ((((pAVar16 < pAVar4) || ((AF_EdgeRec_ *)(ppAVar14 + -5) <= pAVar16)) ||
-                (pAVar2 <= pAVar20)) || (pAVar20 <= (AF_EdgeRec_ *)(ppAVar14 + -5))) {
-              uVar8 = ((*(long *)((longlong)ppAVar14 + -0x24) - pAVar15->opos) + 0x10U & 0xffffffe0)
-                      + pAVar15->pos;
+            if ((((pAVar15 < pAVar4) || ((AF_EdgeRec_ *)(ppAVar14 + -5) <= pAVar15)) ||
+                (pAVar2 <= pAVar18)) || (pAVar18 <= (AF_EdgeRec_ *)(ppAVar14 + -5))) {
+              uVar8 = ((*(long *)((longlong)ppAVar14 + -0x24) - base_edge->opos) + 0x10U &
+                      0xffffffe0) + base_edge->pos;
             }
             else {
-              iVar7 = pAVar16->opos;
-              if (pAVar20->opos == iVar7) {
-                uVar8 = pAVar16->pos;
+              iVar7 = pAVar15->opos;
+              if (pAVar18->opos == iVar7) {
+                uVar8 = pAVar15->pos;
               }
               else {
                 lVar9 = FT_MulDiv(*(long *)((longlong)ppAVar14 + -0x24) - iVar7,
-                                  pAVar20->pos - pAVar16->pos,pAVar20->opos - iVar7);
-                uVar8 = lVar9 + pAVar16->pos;
+                                  pAVar18->pos - pAVar15->pos,pAVar18->opos - iVar7);
+                uVar8 = lVar9 + pAVar15->pos;
               }
             }
           }
           *(uint *)(ppAVar14 + -4) = uVar8;
         }
         else {
-          iVar7 = pAVar16->opos - *(long *)((longlong)ppAVar14 + -0x24);
+          iVar7 = pAVar15->opos - *(long *)((longlong)ppAVar14 + -0x24);
           if (iVar7 < 0) {
             iVar7 = -iVar7;
           }
           if (0x4f < iVar7) goto LAB_1430b0712;
-          af_latin_align_serif_edge(param_1,pAVar16,(AF_EdgeRec_ *)(ppAVar14 + -5));
+          af_latin_align_serif_edge(hints,pAVar15,(AF_EdgeRec_ *)(ppAVar14 + -5));
         }
         *(uchar *)((longlong)ppAVar14 + -0x1c) = *(uchar *)((longlong)ppAVar14 + -0x1c) | 4;
         if ((pAVar4 < (AF_EdgeRec_ *)(ppAVar14 + -5)) &&
@@ -5333,9 +5321,9 @@ LAB_1430b0712:
           *(int *)(ppAVar14 + -4) = *(int *)(ppAVar14 + 5);
         }
       }
-      pAVar16 = (AF_EdgeRec_ *)(ppAVar14 + 4);
+      pAVar15 = (AF_EdgeRec_ *)(ppAVar14 + 4);
       ppAVar14 = ppAVar14 + 9;
-    } while (pAVar16 < pAVar2);
+    } while (pAVar15 < pAVar2);
   }
   return;
 }
@@ -5345,7 +5333,7 @@ LAB_1430b0712:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl af_cjk_align_edge_points(AF_GlyphHintsRec_ *param_1,AF_Dimension_ param_2)
+void __cdecl af_cjk_align_edge_points(AF_GlyphHintsRec_ *hints,AF_Dimension_ dim)
 
 {
   int iVar1;
@@ -5358,26 +5346,26 @@ void __cdecl af_cjk_align_edge_points(AF_GlyphHintsRec_ *param_1,AF_Dimension_ p
   AF_SegmentRec_ *pAVar8;
   long *plVar9;
   
-  pAVar3 = param_1->axis[(int)param_2].edges;
-  if (param_2 == AF_DIMENSION_HORZ) {
-    bVar4 = (byte)param_1->other_flags & 1;
+  pAVar3 = hints->axis[(int)dim].edges;
+  if (dim == AF_DIMENSION_HORZ) {
+    bVar4 = (byte)hints->other_flags & 1;
 joined_r0x0001430aca62:
     if (bVar4 != 0) {
       bVar5 = true;
       goto LAB_1430ac9fe;
     }
   }
-  else if (param_2 == AF_DIMENSION_VERT) {
-    bVar4 = (byte)param_1->other_flags & 2;
+  else if (dim == AF_DIMENSION_VERT) {
+    bVar4 = (byte)hints->other_flags & 2;
     goto joined_r0x0001430aca62;
   }
   bVar5 = false;
 LAB_1430ac9fe:
-  if (pAVar3 < pAVar3 + param_1->axis[(int)param_2].num_edges) {
+  if (pAVar3 < pAVar3 + hints->axis[(int)dim].num_edges) {
     plVar9 = &pAVar3->pos;
     lVar7 = (ulonglong)
-            ((longlong)(pAVar3 + param_1->axis[(int)param_2].num_edges) + (-1 - (longlong)pAVar3)) /
-            0x48 + 1;
+            ((longlong)(pAVar3 + hints->axis[(int)dim].num_edges) + (-1 - (longlong)pAVar3)) / 0x48
+            + 1;
     do {
       pAVar8 = *(AF_SegmentRec_ **)(plVar9 + 0xc);
       if (bVar5) {
@@ -5385,7 +5373,7 @@ LAB_1430ac9fe:
           pAVar6 = pAVar8->first;
           while( true ) {
             iVar1 = *plVar9;
-            if (param_2 == AF_DIMENSION_HORZ) {
+            if (dim == AF_DIMENSION_HORZ) {
               pAVar6->flags = pAVar6->flags | 0x40;
               pAVar6->x = iVar1;
             }
@@ -5405,7 +5393,7 @@ LAB_1430ac9fe:
         do {
           pAVar6 = pAVar8->first;
           while( true ) {
-            if (param_2 == AF_DIMENSION_HORZ) {
+            if (dim == AF_DIMENSION_HORZ) {
               pAVar6->x = pAVar6->x + (iVar1 - iVar2);
               pAVar6->flags = pAVar6->flags | 0x40;
             }
@@ -5432,50 +5420,50 @@ LAB_1430ac9fe:
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-af_cjk_hints_apply(AF_GlyphHintsRec_ *param_1,FT_Outline_ *param_2,AF_CJKMetricsRec_ *param_3)
+af_cjk_hints_apply(AF_GlyphHintsRec_ *hints,FT_Outline_ *outline,AF_CJKMetricsRec_ *metrics)
 
 {
   byte bVar1;
   int iVar2;
-  AF_Dimension_ AVar3;
+  AF_Dimension_ dim;
   
-  iVar2 = af_glyph_hints_reload(param_1,param_2);
+  iVar2 = af_glyph_hints_reload(hints,outline);
   if (iVar2 == 0) {
-    if ((param_1->scaler_flags & 1) == 0) {
-      iVar2 = af_cjk_hints_detect_features(param_1,AF_DIMENSION_HORZ);
+    if ((hints->scaler_flags & 1) == 0) {
+      iVar2 = af_cjk_hints_detect_features(hints,AF_DIMENSION_HORZ);
       if (iVar2 != 0) {
         return iVar2;
       }
-      af_cjk_hints_compute_blue_edges(param_1,param_3,AF_DIMENSION_HORZ);
+      af_cjk_hints_compute_blue_edges(hints,metrics,AF_DIMENSION_HORZ);
       iVar2 = 0;
     }
-    if ((param_1->scaler_flags & 2) == 0) {
-      iVar2 = af_cjk_hints_detect_features(param_1,AF_DIMENSION_VERT);
+    if ((hints->scaler_flags & 2) == 0) {
+      iVar2 = af_cjk_hints_detect_features(hints,AF_DIMENSION_VERT);
       if (iVar2 != 0) {
         return iVar2;
       }
-      af_cjk_hints_compute_blue_edges(param_1,param_3,AF_DIMENSION_VERT);
+      af_cjk_hints_compute_blue_edges(hints,metrics,AF_DIMENSION_VERT);
       iVar2 = 0;
     }
-    AVar3 = AF_DIMENSION_HORZ;
+    dim = AF_DIMENSION_HORZ;
     do {
-      if (AVar3 == AF_DIMENSION_HORZ) {
-        bVar1 = (byte)param_1->scaler_flags & 1;
+      if (dim == AF_DIMENSION_HORZ) {
+        bVar1 = (byte)hints->scaler_flags & 1;
 joined_r0x0001430ac68f:
         if (bVar1 == 0) {
-          af_cjk_hint_edges(param_1,AVar3);
-          af_cjk_align_edge_points(param_1,AVar3);
-          af_glyph_hints_align_strong_points(param_1,AVar3);
-          af_glyph_hints_align_weak_points(param_1,AVar3);
+          af_cjk_hint_edges(hints,dim);
+          af_cjk_align_edge_points(hints,dim);
+          af_glyph_hints_align_strong_points(hints,dim);
+          af_glyph_hints_align_weak_points(hints,dim);
         }
       }
-      else if (AVar3 == AF_DIMENSION_VERT) {
-        bVar1 = (byte)param_1->scaler_flags & 2;
+      else if (dim == AF_DIMENSION_VERT) {
+        bVar1 = (byte)hints->scaler_flags & 2;
         goto joined_r0x0001430ac68f;
       }
-      AVar3 = AVar3 + AF_DIMENSION_VERT;
-    } while ((int)AVar3 < 2);
-    af_glyph_hints_save(param_1,param_2);
+      dim = dim + AF_DIMENSION_VERT;
+    } while ((int)dim < 2);
+    af_glyph_hints_save(hints,outline);
   }
   return iVar2;
 }
@@ -5486,44 +5474,44 @@ joined_r0x0001430ac68f:
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-af_latin_hints_apply(AF_GlyphHintsRec_ *param_1,FT_Outline_ *param_2,AF_LatinMetricsRec_ *param_3)
+af_latin_hints_apply(AF_GlyphHintsRec_ *hints,FT_Outline_ *outline,AF_LatinMetricsRec_ *metrics)
 
 {
   byte bVar1;
   int iVar2;
-  AF_Dimension_ AVar3;
+  AF_Dimension_ dim;
   
-  iVar2 = af_glyph_hints_reload(param_1,param_2);
+  iVar2 = af_glyph_hints_reload(hints,outline);
   if ((iVar2 == 0) &&
-     (((param_1->scaler_flags & 1) != 0 ||
-      (iVar2 = af_latin_hints_detect_features(param_1,AF_DIMENSION_HORZ), iVar2 == 0)))) {
-    if ((param_1->scaler_flags & 2) == 0) {
-      iVar2 = af_latin_hints_detect_features(param_1,AF_DIMENSION_VERT);
+     (((hints->scaler_flags & 1) != 0 ||
+      (iVar2 = af_latin_hints_detect_features(hints,AF_DIMENSION_HORZ), iVar2 == 0)))) {
+    if ((hints->scaler_flags & 2) == 0) {
+      iVar2 = af_latin_hints_detect_features(hints,AF_DIMENSION_VERT);
       if (iVar2 != 0) {
         return iVar2;
       }
-      af_latin_hints_compute_blue_edges(param_1,param_3);
+      af_latin_hints_compute_blue_edges(hints,metrics);
       iVar2 = 0;
     }
-    AVar3 = AF_DIMENSION_HORZ;
+    dim = AF_DIMENSION_HORZ;
     do {
-      if (AVar3 == AF_DIMENSION_HORZ) {
-        bVar1 = (byte)param_1->scaler_flags & 1;
+      if (dim == AF_DIMENSION_HORZ) {
+        bVar1 = (byte)hints->scaler_flags & 1;
 joined_r0x0001430ac09d:
         if (bVar1 == 0) {
-          af_latin_hint_edges(param_1,AVar3);
-          af_glyph_hints_align_edge_points(param_1,AVar3);
-          af_glyph_hints_align_strong_points(param_1,AVar3);
-          af_glyph_hints_align_weak_points(param_1,AVar3);
+          af_latin_hint_edges(hints,dim);
+          af_glyph_hints_align_edge_points(hints,dim);
+          af_glyph_hints_align_strong_points(hints,dim);
+          af_glyph_hints_align_weak_points(hints,dim);
         }
       }
-      else if (AVar3 == AF_DIMENSION_VERT) {
-        bVar1 = (byte)param_1->scaler_flags & 2;
+      else if (dim == AF_DIMENSION_VERT) {
+        bVar1 = (byte)hints->scaler_flags & 2;
         goto joined_r0x0001430ac09d;
       }
-      AVar3 = AVar3 + AF_DIMENSION_VERT;
-    } while ((int)AVar3 < 2);
-    af_glyph_hints_save(param_1,param_2);
+      dim = dim + AF_DIMENSION_VERT;
+    } while ((int)dim < 2);
+    af_glyph_hints_save(hints,outline);
   }
   return iVar2;
 }

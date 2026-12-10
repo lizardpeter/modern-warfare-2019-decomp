@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl sha1_compress(Hash_state *param_1,uchar *param_2)
+int __cdecl sha1_compress(Hash_state *md,uchar *buf)
 
 {
   uint uVar1;
@@ -26,43 +26,43 @@ int __cdecl sha1_compress(Hash_state *param_1,uchar *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)local_1a8;
-  uVar4 = *(uint *)param_2;
+  uVar4 = *(uint *)buf;
   local_178[0] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 4);
+  uVar4 = *(uint *)(buf + 4);
   local_178[1] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 8);
+  uVar4 = *(uint *)(buf + 8);
   local_178[2] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0xc);
+  uVar4 = *(uint *)(buf + 0xc);
   local_178[3] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x10);
+  uVar4 = *(uint *)(buf + 0x10);
   local_178[4] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x14);
+  uVar4 = *(uint *)(buf + 0x14);
   local_178[5] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x18);
+  uVar4 = *(uint *)(buf + 0x18);
   local_178[6] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x1c);
+  uVar4 = *(uint *)(buf + 0x1c);
   local_178[7] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x20);
+  uVar4 = *(uint *)(buf + 0x20);
   local_178[8] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x24);
+  uVar4 = *(uint *)(buf + 0x24);
   local_178[9] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x28);
+  uVar4 = *(uint *)(buf + 0x28);
   local_178[10] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x2c);
+  uVar4 = *(uint *)(buf + 0x2c);
   local_178[0xb] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x30);
+  uVar4 = *(uint *)(buf + 0x30);
   local_178[0xc] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x34);
+  uVar4 = *(uint *)(buf + 0x34);
   local_178[0xd] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x38);
+  uVar4 = *(uint *)(buf + 0x38);
   local_178[0xe] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar4 = *(uint *)(param_2 + 0x3c);
+  uVar4 = *(uint *)(buf + 0x3c);
   local_178[0xf] = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18;
-  uVar1 = (param_1->sha256).state[0];
-  uVar4 = (param_1->sha256).state[1];
-  uVar10 = (param_1->sha256).state[2];
-  uVar11 = (param_1->sha256).state[3];
-  uVar12 = (param_1->sha256).state[4];
+  uVar1 = (md->sha256).state[0];
+  uVar4 = (md->sha256).state[1];
+  uVar10 = (md->sha256).state[2];
+  uVar11 = (md->sha256).state[3];
+  uVar12 = (md->sha256).state[4];
   local_1a8[0] = 2;
   uVar3 = 2;
   do {
@@ -181,34 +181,34 @@ int __cdecl sha1_compress(Hash_state *param_1,uchar *param_2)
     uVar9 = local_178[iVar2 + 4] + (uVar12 ^ uVar11 ^ uVar6) + uVar7 + -0x359d3e2a +
             (uVar4 * 0x20 | uVar4 >> 0x1b);
   }
-  (param_1->sha256).state[1] = (param_1->sha256).state[1] + uVar4;
-  (param_1->sha256).state[2] = (param_1->sha256).state[2] + uVar10;
-  (param_1->sha256).state[3] = (param_1->sha256).state[3] + uVar11;
-  (param_1->sha256).state[4] = (param_1->sha256).state[4] + uVar12;
-  (param_1->sha256).state[0] = uVar1 + uVar9;
+  (md->sha256).state[1] = (md->sha256).state[1] + uVar4;
+  (md->sha256).state[2] = (md->sha256).state[2] + uVar10;
+  (md->sha256).state[3] = (md->sha256).state[3] + uVar11;
+  (md->sha256).state[4] = (md->sha256).state[4] + uVar12;
+  (md->sha256).state[0] = uVar1 + uVar9;
   return 0;
 }
 
 
 // 1437A56C0  sha1_init  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/sha1.c:164)
 
-int __cdecl sha1_init(Hash_state *param_1)
+int __cdecl sha1_init(Hash_state *md)
 
 {
-  (param_1->sha256).state[0] = 0x67452301;
-  (param_1->sha256).state[5] = 0;
-  (param_1->sha512).length = 0;
-  (param_1->sha256).state[1] = 0xefcdab89;
-  (param_1->sha256).state[2] = 0x98badcfe;
-  (param_1->sha256).state[3] = 0x10325476;
-  (param_1->sha256).state[4] = 0xc3d2e1f0;
+  (md->sha256).state[0] = 0x67452301;
+  (md->sha256).state[5] = 0;
+  (md->sha512).length = 0;
+  (md->sha256).state[1] = 0xefcdab89;
+  (md->sha256).state[2] = 0x98badcfe;
+  (md->sha256).state[3] = 0x10325476;
+  (md->sha256).state[4] = 0xc3d2e1f0;
   return 0;
 }
 
 
 // 1437A5700  sha1_process  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/sha1.c:183)
 
-int __cdecl sha1_process(Hash_state *param_1,uchar *param_2,ulong param_3)
+int __cdecl sha1_process(Hash_state *md,uchar *in,ulong inlen)
 
 {
   uint uVar1;
@@ -217,24 +217,24 @@ int __cdecl sha1_process(Hash_state *param_1,uchar *param_2,ulong param_3)
   uint uVar4;
   ulonglong uVar5;
   
-  uVar5 = (ulonglong)param_3;
-  if (0x40 < (param_1->sha256).state[5]) {
+  uVar5 = (ulonglong)inlen;
+  if (0x40 < (md->sha256).state[5]) {
     return 0x10;
   }
-  if ((param_1->sha512).length <= uVar5 + (longlong)param_1->data) {
+  if ((md->sha512).length <= uVar5 + (longlong)md->data) {
     do {
-      if (param_3 == 0) {
+      if (inlen == 0) {
         return 0;
       }
-      uVar1 = (param_1->sha256).state[5];
+      uVar1 = (md->sha256).state[5];
       uVar4 = (uint)uVar5;
       if ((uVar1 == 0) && (0x3f < uVar4)) {
-        iVar2 = sha1_compress(param_1,param_2);
+        iVar2 = sha1_compress(md,in);
         if (iVar2 != 0) {
           return iVar2;
         }
-        param_1->data = (void *)((param_1->sha512).length + 0x200);
-        param_2 = param_2 + 0x40;
+        md->data = (void *)((md->sha512).length + 0x200);
+        in = in + 0x40;
         uVar5 = (ulonglong)(uVar4 - 0x40);
       }
       else {
@@ -242,20 +242,20 @@ int __cdecl sha1_process(Hash_state *param_1,uchar *param_2,ulong param_3)
         if (0x40 - uVar1 <= uVar4) {
           uVar3 = 0x40 - uVar1;
         }
-        memcpy((void *)((ulonglong)uVar1 + 0x20 + (longlong)param_1),param_2,(ulonglong)uVar3);
-        (param_1->sha256).state[5] = (param_1->sha256).state[5] + uVar3;
-        param_2 = param_2 + uVar3;
+        memcpy((void *)((ulonglong)uVar1 + 0x20 + (longlong)md),in,(ulonglong)uVar3);
+        (md->sha256).state[5] = (md->sha256).state[5] + uVar3;
+        in = in + uVar3;
         uVar5 = (ulonglong)(uVar4 - uVar3);
-        if ((param_1->sha256).state[5] == 0x40) {
-          iVar2 = sha1_compress(param_1,(param_1->sha1).buf);
+        if ((md->sha256).state[5] == 0x40) {
+          iVar2 = sha1_compress(md,(md->sha1).buf);
           if (iVar2 != 0) {
             return iVar2;
           }
-          param_1->data = (void *)((param_1->sha512).length + 0x200);
-          (param_1->sha256).state[5] = 0;
+          md->data = (void *)((md->sha512).length + 0x200);
+          (md->sha256).state[5] = 0;
         }
       }
-      param_3 = (ulong)uVar5;
+      inlen = (ulong)uVar5;
     } while( true );
   }
   return 0x19;
@@ -264,57 +264,56 @@ int __cdecl sha1_process(Hash_state *param_1,uchar *param_2,ulong param_3)
 
 // 1437A5840  sha1_done  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/hashes/sha1.c:192)
 
-int __cdecl sha1_done(Hash_state *param_1,uchar *param_2)
+int __cdecl sha1_done(Hash_state *md,uchar *out)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = (param_1->sha256).state[5];
+  uVar1 = (md->sha256).state[5];
   if (0x3f < uVar1) {
     return 0x10;
   }
-  param_1->data = (void *)((longlong)param_1->data + (ulonglong)(uVar1 * 8));
-  param_1->dummy[(ulonglong)uVar1 + 0x20] = -0x80;
-  (param_1->sha256).state[5] = (param_1->sha256).state[5] + 1;
-  uVar1 = (param_1->sha256).state[5];
+  md->data = (void *)((longlong)md->data + (ulonglong)(uVar1 * 8));
+  md->dummy[(ulonglong)uVar1 + 0x20] = -0x80;
+  (md->sha256).state[5] = (md->sha256).state[5] + 1;
+  uVar1 = (md->sha256).state[5];
   if (uVar1 < 0x39) {
     if (0x37 < uVar1) goto LAB_1437a58d1;
   }
   else {
     while (uVar1 < 0x40) {
-      param_1->dummy[(ulonglong)uVar1 + 0x20] = '\0';
-      (param_1->sha256).state[5] = (param_1->sha256).state[5] + 1;
-      uVar1 = (param_1->sha256).state[5];
+      md->dummy[(ulonglong)uVar1 + 0x20] = '\0';
+      (md->sha256).state[5] = (md->sha256).state[5] + 1;
+      uVar1 = (md->sha256).state[5];
     }
-    sha1_compress(param_1,(param_1->sha1).buf);
-    (param_1->sha256).state[5] = 0;
+    sha1_compress(md,(md->sha1).buf);
+    (md->sha256).state[5] = 0;
   }
   do {
-    param_1->dummy[(ulonglong)(param_1->sha256).state[5] + 0x20] = '\0';
-    (param_1->sha256).state[5] = (param_1->sha256).state[5] + 1;
-  } while ((param_1->sha256).state[5] < 0x38);
+    md->dummy[(ulonglong)(md->sha256).state[5] + 0x20] = '\0';
+    (md->sha256).state[5] = (md->sha256).state[5] + 1;
+  } while ((md->sha256).state[5] < 0x38);
 LAB_1437a58d1:
-  uVar2 = (param_1->sha512).length;
-  *(ulonglong *)(param_1->dummy + 0x58) =
+  uVar2 = (md->sha512).length;
+  *(ulonglong *)(md->dummy + 0x58) =
        uVar2 >> 0x38 | (uVar2 & 0xff000000000000) >> 0x28 | (uVar2 & 0xff0000000000) >> 0x18 |
        (uVar2 & 0xff00000000) >> 8 | (uVar2 & 0xff000000) << 8 | (uVar2 & 0xff0000) << 0x18 |
        (uVar2 & 0xff00) << 0x28 | uVar2 << 0x38;
-  sha1_compress(param_1,(param_1->sha1).buf);
-  uVar1 = (param_1->sha256).state[0];
-  *(uint *)param_2 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18
-  ;
-  uVar1 = (param_1->sha256).state[1];
-  *(uint *)(param_2 + 4) =
+  sha1_compress(md,(md->sha1).buf);
+  uVar1 = (md->sha256).state[0];
+  *(uint *)out = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
+  uVar1 = (md->sha256).state[1];
+  *(uint *)(out + 4) =
        uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  uVar1 = (param_1->sha256).state[2];
-  *(uint *)(param_2 + 8) =
+  uVar1 = (md->sha256).state[2];
+  *(uint *)(out + 8) =
        uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  uVar1 = (param_1->sha256).state[3];
-  *(uint *)(param_2 + 0xc) =
+  uVar1 = (md->sha256).state[3];
+  *(uint *)(out + 0xc) =
        uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  uVar1 = (param_1->sha256).state[4];
-  *(uint *)(param_2 + 0x10) =
+  uVar1 = (md->sha256).state[4];
+  *(uint *)(out + 0x10) =
        uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
   return 0;
 }

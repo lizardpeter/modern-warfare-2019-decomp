@@ -11,7 +11,7 @@ void __thiscall Umbra::AABB::validateBounds(AABB *this)
 
 // 1438BD1B0  getPlaneEquations  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraaabb.cpp:33)
 
-void __thiscall Umbra::AABB::getPlaneEquations(AABB *this,Vector4 *param_1)
+void __thiscall Umbra::AABB::getPlaneEquations(AABB *this,Vector4 *pleqs)
 
 {
   undefined1 auVar1 [16];
@@ -59,9 +59,9 @@ void __thiscall Umbra::AABB::getPlaneEquations(AABB *this,Vector4 *param_1)
     else {
       fStack_5c = local_78[uVar5];
     }
-    *(ulonglong *)param_1->v = CONCAT44(local_68[1],local_68[0]);
-    *(ulonglong *)(param_1->v + 2) = CONCAT44(fStack_5c,local_68[2]);
-    param_1 = param_1 + 1;
+    *(ulonglong *)pleqs->v = CONCAT44(local_68[1],local_68[0]);
+    *(ulonglong *)(pleqs->v + 2) = CONCAT44(fStack_5c,local_68[2]);
+    pleqs = pleqs + 1;
     uVar3 = uVar3 + 1;
   } while ((int)uVar3 < 6);
   return;
@@ -115,7 +115,7 @@ Vector4 * __thiscall Umbra::AABB::getPlaneEq(AABB *this,Vector4 *__return_storag
 
 // 1438BD350  getSideQuad  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraaabb.cpp:57)
 
-void __thiscall Umbra::AABB::getSideQuad(AABB *this,int param_1,Vector3 *param_2)
+void __thiscall Umbra::AABB::getSideQuad(AABB *this,int side,Vector3 *quad)
 
 {
   float fVar1;
@@ -126,12 +126,12 @@ void __thiscall Umbra::AABB::getSideQuad(AABB *this,int param_1,Vector3 *param_2
   longlong lVar6;
   float fVar7;
   
-  if (5 < (uint)param_1) {
+  if (5 < (uint)side) {
     _wassert(L"side >= 0 && side < 6",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.cpp",0x3a);
   }
   lVar6 = 4;
-  pCVar5 = cornerList[param_1];
+  pCVar5 = cornerList[side];
   do {
     CVar2 = *pCVar5;
     if (MAXX_MAXY_MAXZ < CVar2) {
@@ -157,9 +157,9 @@ void __thiscall Umbra::AABB::getSideQuad(AABB *this,int param_1,Vector3 *param_2
     }
     pCVar5 = pCVar5 + 1;
     auVar3 = vunpcklps_avx(ZEXT416((uint)(pAVar4->m_min).v[0]),ZEXT416((uint)fVar1));
-    *(longlong *)param_2->v = auVar3._0_8_;
-    param_2->v[2] = fVar7;
-    param_2 = param_2 + 1;
+    *(longlong *)quad->v = auVar3._0_8_;
+    quad->v[2] = fVar7;
+    quad = quad + 1;
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
   return;
@@ -168,18 +168,18 @@ void __thiscall Umbra::AABB::getSideQuad(AABB *this,int param_1,Vector3 *param_2
 
 // 1438BCF80  flattenToSide  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraaabb.cpp:75)
 
-void __thiscall Umbra::AABB::flattenToSide(AABB *this,int param_1)
+void __thiscall Umbra::AABB::flattenToSide(AABB *this,int side)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)param_1;
-  if (5 < (uint)param_1) {
+  lVar1 = (longlong)side;
+  if (5 < (uint)side) {
     _wassert(L"side >= 0 && side < 6",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.cpp",0x4c);
   }
-  if (2 < param_1) {
-    if (2 < param_1 - 3U) {
+  if (2 < side) {
+    if (2 < side - 3U) {
       _wassert(L"i>=0 && i < 3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe6);
@@ -190,7 +190,7 @@ void __thiscall Umbra::AABB::flattenToSide(AABB *this,int param_1)
     *(float *)((longlong)(&this->m_min + -1) + lVar1 * 4) = (this->m_min).v[lVar1];
     return;
   }
-  if (param_1 < 0) {
+  if (side < 0) {
     _wassert(L"i>=0 && i < 3",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",0xe6
             );

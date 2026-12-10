@@ -2,7 +2,7 @@
 
 // 1437B5F60  der_encode_object_identifier  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/object_identifier/der_encode_object_identifier.c:27)
 
-int __cdecl der_encode_object_identifier(ulong *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_encode_object_identifier(ulong *words,ulong nwords,uchar *out,ulong *outlen)
 
 {
   uchar uVar1;
@@ -16,57 +16,57 @@ int __cdecl der_encode_object_identifier(ulong *param_1,ulong param_2,uchar *par
   uint uVar9;
   uint uVar10;
   byte bVar11;
-  ulong uVar12;
+  ulong x;
   uint local_38 [4];
   
-  iVar2 = der_length_object_identifier(param_1,param_2,local_38);
+  iVar2 = der_length_object_identifier(words,nwords,local_38);
   if (iVar2 == 0) {
-    if (*param_4 < local_38[0]) {
-      *param_4 = local_38[0];
+    if (*outlen < local_38[0]) {
+      *outlen = local_38[0];
       return 6;
     }
     uVar7 = 0;
     uVar8 = 1;
     uVar9 = 1;
-    uVar12 = param_1[1] + *param_1 * 0x28;
-    if (1 < param_2) {
+    x = words[1] + *words * 0x28;
+    if (1 < nwords) {
       do {
-        uVar3 = der_object_identifier_bits(uVar12);
-        uVar7 = uVar7 + (uint)(uVar12 == 0) + (uint)(uVar3 != (uVar3 / 7) * 7) + uVar3 / 7;
-        if (uVar9 < param_2 - 1) {
-          uVar12 = param_1[uVar9 + 1];
+        uVar3 = der_object_identifier_bits(x);
+        uVar7 = uVar7 + (uint)(x == 0) + (uint)(uVar3 != (uVar3 / 7) * 7) + uVar3 / 7;
+        if (uVar9 < nwords - 1) {
+          x = words[uVar9 + 1];
         }
         uVar9 = uVar9 + 1;
-      } while (uVar9 < param_2);
+      } while (uVar9 < nwords);
     }
-    *param_3 = '\x06';
+    *out = '\x06';
     local_38[0] = 1;
     if (uVar7 < 0x80) {
-      param_3[1] = (uchar)uVar7;
+      out[1] = (uchar)uVar7;
     }
     else {
       if (uVar7 < 0x100) {
-        param_3[1] = 0x81;
+        out[1] = 0x81;
       }
       else {
         if (0xffff < uVar7) {
           return 0x10;
         }
-        param_3[1] = 0x82;
+        out[1] = 0x82;
         local_38[0] = 2;
-        param_3[2] = (uchar)(uVar7 >> 8);
+        out[2] = (uchar)(uVar7 >> 8);
       }
       local_38[0] = local_38[0] + 1;
-      param_3[local_38[0]] = (uchar)uVar7;
+      out[local_38[0]] = (uchar)uVar7;
     }
     local_38[0] = local_38[0] + 1;
     uVar4 = (ulonglong)local_38[0];
-    uVar7 = param_1[1] + *param_1 * 0x28;
-    if (1 < param_2) {
+    uVar7 = words[1] + *words * 0x28;
+    if (1 < nwords) {
       uVar5 = uVar4;
       do {
         if (uVar7 == 0) {
-          param_3[uVar5] = '\0';
+          out[uVar5] = '\0';
           uVar4 = (ulonglong)(local_38[0] + 1);
           uVar9 = local_38[0] + 1;
         }
@@ -79,7 +79,7 @@ int __cdecl der_encode_object_identifier(ulong *param_1,ulong param_2,uchar *par
             local_38[0] = uVar9;
             bVar6 = (byte)uVar10 & 0x7f | bVar11;
             bVar11 = 0x80;
-            param_3[uVar4] = bVar6;
+            out[uVar4] = bVar6;
             uVar9 = local_38[0] + 1;
             uVar4 = (ulonglong)uVar9;
             uVar10 = uVar10 >> 7;
@@ -87,23 +87,23 @@ int __cdecl der_encode_object_identifier(ulong *param_1,ulong param_2,uchar *par
           if ((uint)uVar5 < local_38[0]) {
             do {
               uVar10 = (int)uVar5 + 1;
-              uVar1 = param_3[uVar5];
-              param_3[uVar5] = param_3[local_38[0]];
-              param_3[local_38[0]] = uVar1;
+              uVar1 = out[uVar5];
+              out[uVar5] = out[local_38[0]];
+              out[local_38[0]] = uVar1;
               local_38[0] = local_38[0] - 1;
               uVar5 = (ulonglong)uVar10;
             } while (uVar10 < local_38[0]);
           }
         }
         local_38[0] = uVar9;
-        if (uVar8 < param_2 - 1) {
-          uVar7 = param_1[uVar8 + 1];
+        if (uVar8 < nwords - 1) {
+          uVar7 = words[uVar8 + 1];
         }
         uVar8 = uVar8 + 1;
         uVar5 = uVar4;
-      } while (uVar8 < param_2);
+      } while (uVar8 < nwords);
     }
-    *param_4 = (ulong)uVar4;
+    *outlen = (ulong)uVar4;
     iVar2 = 0;
   }
   return iVar2;

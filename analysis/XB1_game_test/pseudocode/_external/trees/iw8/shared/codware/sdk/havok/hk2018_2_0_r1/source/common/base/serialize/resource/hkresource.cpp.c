@@ -2,20 +2,20 @@
 
 // 142BC8B10  getContentsPointer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/resource/hkresource.cpp:13)
 
-void * __thiscall hkResource::getContentsPointer(hkResource *this,char *param_1)
+void * __thiscall hkResource::getContentsPointer(hkResource *this,char *typeName)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *a;
   void *local_28;
   Type *local_20;
   ulonglong local_18;
   
   (**(code **)(*(longlong *)this + 0x40))(this,&local_28);
   if (local_28 != (void *)0x0) {
-    if (param_1 == (char *)0x0) goto LAB_142bc8b59;
-    pcVar2 = hkReflect::Type::getName(local_20);
-    iVar1 = hkString::strCmp(pcVar2,param_1);
+    if (typeName == (char *)0x0) goto LAB_142bc8b59;
+    a = hkReflect::Type::getName(local_20);
+    iVar1 = hkString::strCmp(a,typeName);
     if (iVar1 == 0) goto LAB_142bc8b59;
   }
   local_28 = (void *)0x0;
@@ -29,7 +29,7 @@ LAB_142bc8b59:
 
 // 142BC8BA0  getContentsPointer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/resource/hkresource.cpp:26)
 
-void * __thiscall hkResource::getContentsPointer(hkResource *this,Type *param_1)
+void * __thiscall hkResource::getContentsPointer(hkResource *this,Type *type)
 
 {
   void *pvVar1;
@@ -39,8 +39,8 @@ void * __thiscall hkResource::getContentsPointer(hkResource *this,Type *param_1)
   
   (**(code **)(*(longlong *)this + 0x40))(this,&local_28);
   if ((local_28 == (void *)0x0) ||
-     ((param_1 != (Type *)0x0 &&
-      (pvVar1 = hkReflect::upCast<void>(local_28,local_20,param_1), pvVar1 == (void *)0x0)))) {
+     ((type != (Type *)0x0 &&
+      (pvVar1 = hkReflect::upCast<void>(local_28,local_20,type), pvVar1 == (void *)0x0)))) {
     local_28 = (void *)0x0;
   }
   if ((local_18 & 1) != 0) {
@@ -88,7 +88,7 @@ Type * __thiscall hkResource::getContentsType(hkResource *this)
 
 // 142BC8CC0  getObjectName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/resource/hkresource.cpp:51)
 
-bool __thiscall hkResource::getObjectName(hkResource *this,void *param_1,hkStringBuf *param_2)
+bool __thiscall hkResource::getObjectName(hkResource *this,void *object,hkStringBuf *nameOut)
 
 {
   longlong *plVar1;
@@ -115,9 +115,9 @@ bool __thiscall hkResource::getObjectName(hkResource *this,void *param_1,hkStrin
   plVar1 = local_28;
   if (0 < local_20) {
     do {
-      if ((void *)*plVar1 == param_1) {
+      if ((void *)*plVar1 == object) {
         hkStringBuf::operator=
-                  (param_2,(char *)(local_28[(longlong)iVar3 * 5 + 3] & 0xfffffffffffffffe));
+                  (nameOut,(char *)(local_28[(longlong)iVar3 * 5 + 3] & 0xfffffffffffffffe));
         bVar5 = true;
         goto LAB_142bc8d38;
       }

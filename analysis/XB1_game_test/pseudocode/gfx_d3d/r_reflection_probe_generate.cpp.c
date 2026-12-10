@@ -20,86 +20,86 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_CalcCubeMapViewValues(refdef_t *param_1,CubemapShot param_2,int param_3)
+void __cdecl R_CalcCubeMapViewValues(refdef_t *refdef,CubemapShot cubemapShot,int cubemapSize)
 
 {
   GfxFovVector GVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  auVar3._0_4_ = (float)param_3 / (float)param_3;
+  auVar3._0_4_ = (float)cubemapSize / (float)cubemapSize;
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._12_4_ = 0;
-  GVar1 = (param_1->view).field0_0x0.fov;
-  (param_1->displayViewport).width = param_3;
+  GVar1 = (refdef->view).field0_0x0.fov;
+  (refdef->displayViewport).width = cubemapSize;
   auVar2._4_4_ = GVar1.tanHalfFovY;
   auVar2._0_4_ = auVar3._0_4_;
   auVar2._8_8_ = 0;
   auVar2 = vinsertps_avx(auVar2,auVar3,0x10);
-  (param_1->displayViewport).x = 0;
-  (param_1->displayViewport).y = 0;
-  (param_1->displayViewport).height = param_3;
-  (param_1->view).zNear = 0.0;
-  (param_1->view).field0_0x0 = auVar2._0_8_;
-  (param_1->view).depthHackFov = (GfxFovVector)auVar2._0_8_;
-  if (param_2 == CUBEMAPSHOT_RIGHT) {
-    *(undefined8 *)&(param_1->view).axis = 0x3f800000;
-    *(undefined8 *)((longlong)&(param_1->view).axis + 8) = 0;
-    *(undefined8 *)((longlong)&(param_1->view).axis + 0x10) = 0x3f800000;
-    *(undefined8 *)((longlong)&(param_1->view).axis + 0x18) = 0;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 0x20) = 0x3f800000;
+  (refdef->displayViewport).x = 0;
+  (refdef->displayViewport).y = 0;
+  (refdef->displayViewport).height = cubemapSize;
+  (refdef->view).zNear = 0.0;
+  (refdef->view).field0_0x0 = auVar2._0_8_;
+  (refdef->view).depthHackFov = (GfxFovVector)auVar2._0_8_;
+  if (cubemapShot == CUBEMAPSHOT_RIGHT) {
+    *(undefined8 *)&(refdef->view).axis = 0x3f800000;
+    *(undefined8 *)((longlong)&(refdef->view).axis + 8) = 0;
+    *(undefined8 *)((longlong)&(refdef->view).axis + 0x10) = 0x3f800000;
+    *(undefined8 *)((longlong)&(refdef->view).axis + 0x18) = 0;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 0x20) = 0x3f800000;
     return;
   }
-  if (param_2 == CUBEMAPSHOT_LEFT) {
-    *(undefined4 *)&(param_1->view).axis = 0xbf800000;
-    *(undefined8 *)((longlong)&(param_1->view).axis + 4) = 0;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 0xc) = 0;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 0x10) = 0xbf800000;
-    *(undefined8 *)((longlong)&(param_1->view).axis + 0x14) = 0;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 0x1c) = 0;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 0x20) = 0x3f800000;
+  if (cubemapShot == CUBEMAPSHOT_LEFT) {
+    *(undefined4 *)&(refdef->view).axis = 0xbf800000;
+    *(undefined8 *)((longlong)&(refdef->view).axis + 4) = 0;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 0xc) = 0;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 0x10) = 0xbf800000;
+    *(undefined8 *)((longlong)&(refdef->view).axis + 0x14) = 0;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 0x1c) = 0;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 0x20) = 0x3f800000;
     return;
   }
-  if (param_2 == CUBEMAPSHOT_FRONT) {
-    *(undefined4 *)&(param_1->view).axis = 0;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 4) = 0xbf800000;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 8) = 0;
-    *(undefined8 *)((longlong)&(param_1->view).axis + 0xc) = 0x3f800000;
-    *(undefined8 *)((longlong)&(param_1->view).axis + 0x14) = 0;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 0x1c) = 0;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 0x20) = 0x3f800000;
+  if (cubemapShot == CUBEMAPSHOT_FRONT) {
+    *(undefined4 *)&(refdef->view).axis = 0;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 4) = 0xbf800000;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 8) = 0;
+    *(undefined8 *)((longlong)&(refdef->view).axis + 0xc) = 0x3f800000;
+    *(undefined8 *)((longlong)&(refdef->view).axis + 0x14) = 0;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 0x1c) = 0;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 0x20) = 0x3f800000;
     return;
   }
-  if (param_2 != CUBEMAPSHOT_UP) {
-    if (param_2 == CUBEMAPSHOT_DOWN) {
-      *(undefined8 *)&(param_1->view).axis = 0;
-      *(undefined4 *)((longlong)&(param_1->view).axis + 8) = 0xbf800000;
-      *(undefined4 *)((longlong)&(param_1->view).axis + 0xc) = 0;
-      *(undefined8 *)((longlong)&(param_1->view).axis + 0x10) = 0x3f800000;
-      *(undefined8 *)((longlong)&(param_1->view).axis + 0x18) = 0x3f800000;
-      *(undefined4 *)((longlong)&(param_1->view).axis + 0x20) = 0;
+  if (cubemapShot != CUBEMAPSHOT_UP) {
+    if (cubemapShot == CUBEMAPSHOT_DOWN) {
+      *(undefined8 *)&(refdef->view).axis = 0;
+      *(undefined4 *)((longlong)&(refdef->view).axis + 8) = 0xbf800000;
+      *(undefined4 *)((longlong)&(refdef->view).axis + 0xc) = 0;
+      *(undefined8 *)((longlong)&(refdef->view).axis + 0x10) = 0x3f800000;
+      *(undefined8 *)((longlong)&(refdef->view).axis + 0x18) = 0x3f800000;
+      *(undefined4 *)((longlong)&(refdef->view).axis + 0x20) = 0;
       return;
     }
-    if (param_2 != CUBEMAPSHOT_BACK) {
+    if (cubemapShot != CUBEMAPSHOT_BACK) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_generate.cpp"
                          ,0xdc,ASSERT_TYPE_SANITY,
                          "( ( cubemapShot == CubemapShot::CUBEMAPSHOT_BACK ) )",
                          "( cubemapShot ) = %i");
     }
-    *(undefined4 *)&(param_1->view).axis = 0;
-    *(undefined8 *)((longlong)&(param_1->view).axis + 4) = 0x3f800000;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 0xc) = 0xbf800000;
-    *(undefined8 *)((longlong)&(param_1->view).axis + 0x10) = 0;
-    *(undefined8 *)((longlong)&(param_1->view).axis + 0x18) = 0;
-    *(undefined4 *)((longlong)&(param_1->view).axis + 0x20) = 0x3f800000;
+    *(undefined4 *)&(refdef->view).axis = 0;
+    *(undefined8 *)((longlong)&(refdef->view).axis + 4) = 0x3f800000;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 0xc) = 0xbf800000;
+    *(undefined8 *)((longlong)&(refdef->view).axis + 0x10) = 0;
+    *(undefined8 *)((longlong)&(refdef->view).axis + 0x18) = 0;
+    *(undefined4 *)((longlong)&(refdef->view).axis + 0x20) = 0x3f800000;
     return;
   }
-  *(undefined8 *)&(param_1->view).axis = 0;
-  *(undefined8 *)((longlong)&(param_1->view).axis + 8) = 0x3f800000;
-  *(undefined8 *)((longlong)&(param_1->view).axis + 0x10) = 0x3f800000;
-  *(undefined4 *)((longlong)&(param_1->view).axis + 0x18) = 0xbf800000;
-  *(undefined8 *)((longlong)&(param_1->view).axis + 0x1c) = 0;
+  *(undefined8 *)&(refdef->view).axis = 0;
+  *(undefined8 *)((longlong)&(refdef->view).axis + 8) = 0x3f800000;
+  *(undefined8 *)((longlong)&(refdef->view).axis + 0x10) = 0x3f800000;
+  *(undefined4 *)((longlong)&(refdef->view).axis + 0x18) = 0xbf800000;
+  *(undefined8 *)((longlong)&(refdef->view).axis + 0x1c) = 0;
   return;
 }
 

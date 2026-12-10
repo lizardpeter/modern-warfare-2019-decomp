@@ -2,57 +2,56 @@
 
 // 140AEE570  Com_BitSetAssert  (<external>/workspace/iw8/shared/codware/core/core_bitset.h:19)
 
-void __cdecl Com_BitSetAssert(uint *param_1,int param_2,int param_3)
+void __cdecl Com_BitSetAssert(uint *array,int bitNum,int size)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (array == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if ((param_3 != 0) && ((uint)(param_3 * 8) <= (uint)param_2)) {
+  if ((size != 0) && ((uint)(size * 8) <= (uint)bitNum)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x16,
                        ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                        "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
   }
-  param_1[(longlong)param_2 >> 5] = param_1[(longlong)param_2 >> 5] | 1 << ((byte)param_2 & 0x1f);
+  array[(longlong)bitNum >> 5] = array[(longlong)bitNum >> 5] | 1 << ((byte)bitNum & 0x1f);
   return;
 }
 
 
 // 140AEE470  Com_BitClearAssert  (<external>/workspace/iw8/shared/codware/core/core_bitset.h:27)
 
-void __cdecl Com_BitClearAssert(uint *param_1,int param_2,int param_3)
+void __cdecl Com_BitClearAssert(uint *array,int bitNum,int size)
 
 {
-  if (param_1 == (uint *)0x0) {
+  if (array == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if ((param_3 != 0) && ((uint)(param_3 * 8) <= (uint)param_2)) {
+  if ((size != 0) && ((uint)(size * 8) <= (uint)bitNum)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                        "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
   }
-  param_1[(longlong)param_2 >> 5] = param_1[(longlong)param_2 >> 5] & ~(1 << ((byte)param_2 & 0x1f))
-  ;
+  array[(longlong)bitNum >> 5] = array[(longlong)bitNum >> 5] & ~(1 << ((byte)bitNum & 0x1f));
   return;
 }
 
 
 // 140AF6CE0  Sys_WaitInterlockedCompareExchange  (qcommon/threads_interlock.h:40)
 
-void __cdecl Sys_WaitInterlockedCompareExchange(long *param_1,int param_2,int param_3)
+void __cdecl Sys_WaitInterlockedCompareExchange(long *destination,int value,int comperand)
 
 {
   int iVar1;
   
   do {
-    if (*param_1 == param_3) {
-      if (((ulonglong)param_1 & 3) != 0) {
+    if (*destination == comperand) {
+      if (((ulonglong)destination & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x79,ASSERT_TYPE_ASSERT,
@@ -60,12 +59,12 @@ void __cdecl Sys_WaitInterlockedCompareExchange(long *param_1,int param_2,int pa
                           );
       }
       LOCK();
-      iVar1 = *param_1;
-      if (param_3 == iVar1) {
-        *param_1 = param_2;
+      iVar1 = *destination;
+      if (comperand == iVar1) {
+        *destination = value;
       }
       UNLOCK();
-      if (param_3 == iVar1) {
+      if (comperand == iVar1) {
         return;
       }
     }
@@ -90,7 +89,7 @@ void __cdecl Sys_WaitInterlockedCompareExchange(long *param_1,int param_2,int pa
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<ComputeCmdBufState_*___restrict>(ComputeCmdBufState **param_1)
+void __cdecl UNUSED_VAR<ComputeCmdBufState_*___restrict>(ComputeCmdBufState **__formal)
 
 {
   return;
@@ -99,7 +98,7 @@ void __cdecl UNUSED_VAR<ComputeCmdBufState_*___restrict>(ComputeCmdBufState **pa
 
 // 140AEC9C0  UNUSED_VAR<ComputeShader_const_*___restrict>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<ComputeShader_const_*___restrict>(ComputeShader **param_1)
+void __cdecl UNUSED_VAR<ComputeShader_const_*___restrict>(ComputeShader **__formal)
 
 {
   return;
@@ -283,66 +282,66 @@ BufferPageManager<655360,16384,unsigned_int,unsigned_int>::SelectPageToEvict
 
 uint __thiscall
 BufferPageManager<1212416,49152,unsigned_int,unsigned_int>::AllocatePhysPage
-          (BufferPageManager<1212416,49152,unsigned_int,unsigned_int> *this,uint param_1)
+          (BufferPageManager<1212416,49152,unsigned_int,unsigned_int> *this,uint virtPageID)
 
 {
-  uint *puVar1;
+  uint *array;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
   
-  if (0x127fff < param_1) {
+  if (0x127fff < virtPageID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xa4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( virtPageID ) < (unsigned)( VIRT_PAGE_LIMIT )"
                        ,"virtPageID doesn\'t index VIRT_PAGE_LIMIT\n\t%i not in [0, %i)");
   }
-  if (this->virtualPages[param_1].physPageID != 0xc000) {
+  if (this->virtualPages[virtPageID].physPageID != 0xc000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xab,
                        ASSERT_TYPE_ASSERT,"(vpageEntry->physPageID == INVALID_PHYS_PAGE_ID)","%s");
   }
   if (this->numFreePhysPages == 0) {
-    uVar3 = SelectPageToEvict(this);
+    uVar2 = SelectPageToEvict(this);
   }
   else {
-    uVar3 = this->numFreePhysPages - 1;
-    this->numFreePhysPages = uVar3;
-    uVar3 = this->freePhysPages[uVar3];
+    uVar2 = this->numFreePhysPages - 1;
+    this->numFreePhysPages = uVar2;
+    uVar2 = this->freePhysPages[uVar2];
   }
-  if (uVar3 == 0xc000) {
+  if (uVar2 == 0xc000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xb8,
                        ASSERT_TYPE_ASSERT,"(allocID != INVALID_PHYS_PAGE_ID)","%s");
   }
-  puVar1 = this->physPageLRUBits;
-  if (puVar1 == (uint *)0x0) {
+  array = this->physPageLRUBits;
+  if (array == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if (0xbfff < uVar3) {
+  if (0xbfff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                        "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
   }
-  if ((puVar1[(longlong)(int)uVar3 >> 5] >> (uVar3 & 0x1f) & 1) != 0) {
+  if ((array[(longlong)(int)uVar2 >> 5] >> (uVar2 & 0x1f) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xb9,
                        ASSERT_TYPE_ASSERT,
                        "(!Com_BitCheckAssert( physPageLRUBits, allocID, std::extent<decltype( physPageLRUBits )>::value ? sizeof( decltype( physPageLRUBits ) ) : 0 ))"
                        ,"%s");
   }
-  uVar2 = this->physPages[uVar3].virtPageID;
-  if (uVar2 != 0x128000) {
-    this->virtualPages[uVar2].physPageID = 0xc000;
+  uVar1 = this->physPages[uVar2].virtPageID;
+  if (uVar1 != 0x128000) {
+    this->virtualPages[uVar1].physPageID = 0xc000;
   }
-  this->virtualPages[param_1].physPageID = uVar3;
-  this->physPages[uVar3].virtPageID = param_1;
-  Com_BitSetAssert(this->virtPageInUseBits,param_1,0x25000);
-  Com_BitSetAssert(this->physPageInUseBits,uVar3,0x1800);
-  Com_BitSetAssert(puVar1,uVar3,0x1800);
-  return uVar3;
+  this->virtualPages[virtPageID].physPageID = uVar2;
+  this->physPages[uVar2].virtPageID = virtPageID;
+  Com_BitSetAssert(this->virtPageInUseBits,virtPageID,0x25000);
+  Com_BitSetAssert(this->physPageInUseBits,uVar2,0x1800);
+  Com_BitSetAssert(array,uVar2,0x1800);
+  return uVar2;
 }
 
 
@@ -350,66 +349,66 @@ BufferPageManager<1212416,49152,unsigned_int,unsigned_int>::AllocatePhysPage
 
 uint __thiscall
 BufferPageManager<1310720,52992,unsigned_int,unsigned_int>::AllocatePhysPage
-          (BufferPageManager<1310720,52992,unsigned_int,unsigned_int> *this,uint param_1)
+          (BufferPageManager<1310720,52992,unsigned_int,unsigned_int> *this,uint virtPageID)
 
 {
-  uint *puVar1;
+  uint *array;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
   
-  if (0x13ffff < param_1) {
+  if (0x13ffff < virtPageID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xa4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( virtPageID ) < (unsigned)( VIRT_PAGE_LIMIT )"
                        ,"virtPageID doesn\'t index VIRT_PAGE_LIMIT\n\t%i not in [0, %i)");
   }
-  if (this->virtualPages[param_1].physPageID != 0xcf00) {
+  if (this->virtualPages[virtPageID].physPageID != 0xcf00) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xab,
                        ASSERT_TYPE_ASSERT,"(vpageEntry->physPageID == INVALID_PHYS_PAGE_ID)","%s");
   }
   if (this->numFreePhysPages == 0) {
-    uVar3 = SelectPageToEvict(this);
+    uVar2 = SelectPageToEvict(this);
   }
   else {
-    uVar3 = this->numFreePhysPages - 1;
-    this->numFreePhysPages = uVar3;
-    uVar3 = this->freePhysPages[uVar3];
+    uVar2 = this->numFreePhysPages - 1;
+    this->numFreePhysPages = uVar2;
+    uVar2 = this->freePhysPages[uVar2];
   }
-  if (uVar3 == 0xcf00) {
+  if (uVar2 == 0xcf00) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xb8,
                        ASSERT_TYPE_ASSERT,"(allocID != INVALID_PHYS_PAGE_ID)","%s");
   }
-  puVar1 = this->physPageLRUBits;
-  if (puVar1 == (uint *)0x0) {
+  array = this->physPageLRUBits;
+  if (array == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if (0xceff < uVar3) {
+  if (0xceff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                        "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
   }
-  if ((puVar1[(longlong)(int)uVar3 >> 5] >> (uVar3 & 0x1f) & 1) != 0) {
+  if ((array[(longlong)(int)uVar2 >> 5] >> (uVar2 & 0x1f) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xb9,
                        ASSERT_TYPE_ASSERT,
                        "(!Com_BitCheckAssert( physPageLRUBits, allocID, std::extent<decltype( physPageLRUBits )>::value ? sizeof( decltype( physPageLRUBits ) ) : 0 ))"
                        ,"%s");
   }
-  uVar2 = this->physPages[uVar3].virtPageID;
-  if (uVar2 != 0x140000) {
-    this->virtualPages[uVar2].physPageID = 0xcf00;
+  uVar1 = this->physPages[uVar2].virtPageID;
+  if (uVar1 != 0x140000) {
+    this->virtualPages[uVar1].physPageID = 0xcf00;
   }
-  this->virtualPages[param_1].physPageID = uVar3;
-  this->physPages[uVar3].virtPageID = param_1;
-  Com_BitSetAssert(this->virtPageInUseBits,param_1,0x28000);
-  Com_BitSetAssert(this->physPageInUseBits,uVar3,0x19e0);
-  Com_BitSetAssert(puVar1,uVar3,0x19e0);
-  return uVar3;
+  this->virtualPages[virtPageID].physPageID = uVar2;
+  this->physPages[uVar2].virtPageID = virtPageID;
+  Com_BitSetAssert(this->virtPageInUseBits,virtPageID,0x28000);
+  Com_BitSetAssert(this->physPageInUseBits,uVar2,0x19e0);
+  Com_BitSetAssert(array,uVar2,0x19e0);
+  return uVar2;
 }
 
 
@@ -417,72 +416,72 @@ BufferPageManager<1310720,52992,unsigned_int,unsigned_int>::AllocatePhysPage
 
 uint __thiscall
 BufferPageManager<655360,16384,unsigned_int,unsigned_int>::AllocatePhysPage
-          (BufferPageManager<655360,16384,unsigned_int,unsigned_int> *this,uint param_1)
+          (BufferPageManager<655360,16384,unsigned_int,unsigned_int> *this,uint virtPageID)
 
 {
-  uint *puVar1;
+  uint *array;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
   
-  if (0x9ffff < param_1) {
+  if (0x9ffff < virtPageID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xa4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( virtPageID ) < (unsigned)( VIRT_PAGE_LIMIT )"
                        ,"virtPageID doesn\'t index VIRT_PAGE_LIMIT\n\t%i not in [0, %i)");
   }
-  if (this->virtualPages[param_1].physPageID != 0x4000) {
+  if (this->virtualPages[virtPageID].physPageID != 0x4000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xab,
                        ASSERT_TYPE_ASSERT,"(vpageEntry->physPageID == INVALID_PHYS_PAGE_ID)","%s");
   }
   if (this->numFreePhysPages == 0) {
-    uVar3 = SelectPageToEvict(this);
+    uVar2 = SelectPageToEvict(this);
   }
   else {
-    uVar3 = this->numFreePhysPages - 1;
-    this->numFreePhysPages = uVar3;
-    uVar3 = this->freePhysPages[uVar3];
+    uVar2 = this->numFreePhysPages - 1;
+    this->numFreePhysPages = uVar2;
+    uVar2 = this->freePhysPages[uVar2];
   }
-  if (uVar3 == 0x4000) {
+  if (uVar2 == 0x4000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xb8,
                        ASSERT_TYPE_ASSERT,"(allocID != INVALID_PHYS_PAGE_ID)","%s");
   }
-  puVar1 = this->physPageLRUBits;
-  if (puVar1 == (uint *)0x0) {
+  array = this->physPageLRUBits;
+  if (array == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if (0x3fff < uVar3) {
+  if (0x3fff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                        "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
   }
-  if ((puVar1[(longlong)(int)uVar3 >> 5] >> (uVar3 & 0x1f) & 1) != 0) {
+  if ((array[(longlong)(int)uVar2 >> 5] >> (uVar2 & 0x1f) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_buffer_page_man.h",0xb9,
                        ASSERT_TYPE_ASSERT,
                        "(!Com_BitCheckAssert( physPageLRUBits, allocID, std::extent<decltype( physPageLRUBits )>::value ? sizeof( decltype( physPageLRUBits ) ) : 0 ))"
                        ,"%s");
   }
-  uVar2 = this->physPages[uVar3].virtPageID;
-  if (uVar2 != 0xa0000) {
-    this->virtualPages[uVar2].physPageID = 0x4000;
+  uVar1 = this->physPages[uVar2].virtPageID;
+  if (uVar1 != 0xa0000) {
+    this->virtualPages[uVar1].physPageID = 0x4000;
   }
-  this->virtualPages[param_1].physPageID = uVar3;
-  this->physPages[uVar3].virtPageID = param_1;
-  Com_BitSetAssert(this->virtPageInUseBits,param_1,0x14000);
-  Com_BitSetAssert(this->physPageInUseBits,uVar3,0x800);
-  Com_BitSetAssert(puVar1,uVar3,0x800);
-  return uVar3;
+  this->virtualPages[virtPageID].physPageID = uVar2;
+  this->physPages[uVar2].virtPageID = virtPageID;
+  Com_BitSetAssert(this->virtPageInUseBits,virtPageID,0x14000);
+  Com_BitSetAssert(this->physPageInUseBits,uVar2,0x800);
+  Com_BitSetAssert(array,uVar2,0x800);
+  return uVar2;
 }
 
 
 // 140AEC850  NOWARN_UNUSED_VARIABLE<void_const_*___restrict>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<void_const_*___restrict>(void **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<void_const_*___restrict>(void **__formal)
 
 {
   return;
@@ -495,13 +494,13 @@ void __cdecl NOWARN_UNUSED_VARIABLE<void_const_*___restrict>(void **param_1)
 
 void __cdecl
 R_CreateGfxWrappedBuffer<GfxWrappedRWBuffer>
-          (GfxWrappedRWBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          ushort param_5,void *param_6,char *param_7)
+          (GfxWrappedRWBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          ushort flags,void *initialData,char *debugInfo)
 
 {
   R_CreateGfxWrappedBuffer
-            (param_1,param_2,param_3,param_4,(param_3 != 2) + GFX_DATA_FORMAT_R16_UINT,param_5,
-             D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,param_6,param_7);
+            (buffer,bufferType,elemSize,numElems,(elemSize != 2) + GFX_DATA_FORMAT_R16_UINT,flags,
+             D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,initialData,debugInfo);
   return;
 }
 
@@ -512,13 +511,13 @@ R_CreateGfxWrappedBuffer<GfxWrappedRWBuffer>
 
 void __cdecl
 R_CreateGfxWrappedBuffer<GfxWrappedRWBuffer>
-          (GfxWrappedRWBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          ushort param_5,D3D12_RESOURCE_STATES param_6,void *param_7,char *param_8)
+          (GfxWrappedRWBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          ushort flags,D3D12_RESOURCE_STATES initialState,void *initialData,char *debugInfo)
 
 {
   R_CreateGfxWrappedBuffer
-            (param_1,param_2,param_3,param_4,GFX_DATA_FORMAT_R32_UINT,param_5,param_6,(uchar **)0x0,
-             param_7,param_8);
+            (buffer,bufferType,elemSize,numElems,GFX_DATA_FORMAT_R32_UINT,flags,initialState,
+             (uchar **)0x0,initialData,debugInfo);
   return;
 }
 
@@ -526,21 +525,21 @@ R_CreateGfxWrappedBuffer<GfxWrappedRWBuffer>
 // 140AEE8F0  FindXSurfByKey  (gfx_d3d/r_unified_geo_buffers.cpp:194)
 
 bool __thiscall
-UGBXSurfHistory::FindXSurfByKey(UGBXSurfHistory *this,XSurfKey param_1,ushort *param_2)
+UGBXSurfHistory::FindXSurfByKey(UGBXSurfHistory *this,XSurfKey xsurfKey,ushort *outUGBID)
 
 {
   uint uVar1;
   ushort uVar2;
   uint uVar3;
   
-  if (param_1._s_1.hash == 0xffffffff) {
+  if (xsurfKey._s_1.hash == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xc3,ASSERT_TYPE_ASSERT,"(xsurfKey.hash != UGB_INVALID_XSURF_HASH)","%s");
   }
   if (this->numXSurfs != 0) {
-    uVar3 = (uint)((ulonglong)param_1 >> 0x10) & 0xffff;
-    uVar3 = ((uVar3 << 0xf | uVar3 >> 1) ^ param_1._s_1.hash) & 0xffff;
+    uVar3 = (uint)((ulonglong)xsurfKey >> 0x10) & 0xffff;
+    uVar3 = ((uVar3 << 0xf | uVar3 >> 1) ^ xsurfKey._s_1.hash) & 0xffff;
     for (uVar2 = this->xsurfHashTable[uVar3].headIndex; uVar2 != 0xffff;
         uVar2 = this->linkTable[uVar2]) {
       uVar1 = this->xsurfKeys[uVar2]._s_1.hash;
@@ -550,10 +549,10 @@ UGBXSurfHistory::FindXSurfByKey(UGBXSurfHistory *this,XSurfKey param_1,ushort *p
                            ,0xa4,ASSERT_TYPE_ASSERT,
                            "(GetHashTablePos( xsurfKeys[keyIndex].hash ) == hashPos)","%s");
       }
-      if (this->xsurfKeys[uVar2].packed == param_1.packed) {
+      if (this->xsurfKeys[uVar2].packed == xsurfKey.packed) {
         if ((uint)uVar2 < this->numXSurfs) {
           uVar2 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar2);
-          *param_2 = uVar2;
+          *outUGBID = uVar2;
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -570,16 +569,16 @@ UGBXSurfHistory::FindXSurfByKey(UGBXSurfHistory *this,XSurfKey param_1,ushort *p
 
 // 140AEC860  R_BeginWrappedBufferDataWrite<unsigned_char>  (gfx_d3d/r_buffers.h:212)
 
-uchar * __cdecl R_BeginWrappedBufferDataWrite<unsigned_char>(GfxWrappedBuffer *param_1)
+uchar * __cdecl R_BeginWrappedBufferDataWrite<unsigned_char>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 140AED540  AddXSurf  (gfx_d3d/r_unified_geo_buffers.cpp:228)
 
-void __thiscall UGBXSurfHistory::AddXSurf(UGBXSurfHistory *this,XSurface *param_1,ushort *param_2)
+void __thiscall UGBXSurfHistory::AddXSurf(UGBXSurfHistory *this,XSurface *xsurf,ushort *inUGBID)
 
 {
   ushort uVar1;
@@ -591,9 +590,9 @@ void __thiscall UGBXSurfHistory::AddXSurf(UGBXSurfHistory *this,XSurface *param_
   uint uVar7;
   uint uVar8;
   
-  uVar8 = param_1->hash;
-  uVar4 = CONCAT24(param_1->vertCount,uVar8);
-  uVar3 = CONCAT26(param_1->triCount,uVar4);
+  uVar8 = xsurf->hash;
+  uVar4 = CONCAT24(xsurf->vertCount,uVar8);
+  uVar3 = CONCAT26(xsurf->triCount,uVar4);
   if (0xffff < this->numXSurfs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
@@ -645,7 +644,7 @@ void __thiscall UGBXSurfHistory::AddXSurf(UGBXSurfHistory *this,XSurface *param_
   this->xsurfHashTable[uVar8].headIndex = uVar5;
   this->linkTable[uVar7] = uVar1;
   this->xsurfKeys[this->numXSurfs].packed = uVar3;
-  if ((uint)*param_2 != this->numXSurfs) {
+  if ((uint)*inUGBID != this->numXSurfs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xf5,ASSERT_TYPE_ASSERT,"(inUGBID == numXSurfs)","%s");
@@ -672,30 +671,30 @@ void __thiscall UGBXSurfHistory::AddXSurf(UGBXSurfHistory *this,XSurface *param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XSurface * __cdecl XModelGetSurface(XModel *param_1,uint param_2,int param_3)
+XSurface * __cdecl XModelGetSurface(XModel *model,uint lod,int surfIndex)
 
 {
   XModelLodInfo *pXVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x147,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  pXVar1 = XModelGetLodInfo(param_1,param_2);
+  pXVar1 = XModelGetLodInfo(model,lod);
   if (pXVar1 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x14b,
                        ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
   }
-  if ((uint)pXVar1->numsurfs <= (uint)param_3) {
+  if ((uint)pXVar1->numsurfs <= (uint)surfIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x14c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( surfIndex ) < (unsigned)( lodInfo->numsurfs )",
                        "surfIndex doesn\'t index lodInfo->numsurfs\n\t%i not in [0, %i)");
   }
-  if ((uint)param_1->numsurfs <= (uint)pXVar1->surfIndex + param_3) {
+  if ((uint)model->numsurfs <= (uint)pXVar1->surfIndex + surfIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x14d,
                        ASSERT_TYPE_ASSERT,
@@ -716,7 +715,7 @@ XSurface * __cdecl XModelGetSurface(XModel *param_1,uint param_2,int param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x155,
                        ASSERT_TYPE_ASSERT,"(lodInfo->modelSurfsStaging)","%s");
   }
-  return pXVar1->surfs + param_3;
+  return pXVar1->surfs + surfIndex;
 }
 
 
@@ -724,7 +723,7 @@ XSurface * __cdecl XModelGetSurface(XModel *param_1,uint param_2,int param_3)
 
 bool __thiscall
 XModelSurfsRingBuffer::DequeueAll
-          (XModelSurfsRingBuffer *this,_func___cdecl_void_XModelSurfs_ptr *param_1)
+          (XModelSurfsRingBuffer *this,_func___cdecl_void_XModelSurfs_ptr *func)
 
 {
   uint uVar1;
@@ -762,7 +761,7 @@ XModelSurfsRingBuffer::DequeueAll
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                            ,0x178,ASSERT_TYPE_ASSERT,"(xmodelSurfs)","%s");
       }
-      (*param_1)(this->ringBufferArray[uVar2 & 0x1fff]);
+      (*func)(this->ringBufferArray[uVar2 & 0x1fff]);
       uVar2 = uVar2 + 1;
     } while (uVar2 < uVar1);
     if (((ulonglong)this & 3) != 0) {
@@ -800,16 +799,16 @@ XModelSurfsRingBuffer::DequeueAll
 /* WARNING: Removing unreachable block (ram,0x000140af2766) */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-bool __cdecl R_UGB_EnqueueXModelSurfs(XModelSurfs *param_1)
+bool __cdecl R_UGB_EnqueueXModelSurfs(XModelSurfs *inXModelSurfs)
 
 {
   bool bVar1;
   
-  if (param_1->ugbState != XMODEL_SURFS_UGB_STATE_LOADED) {
+  if (inXModelSurfs->ugbState != XMODEL_SURFS_UGB_STATE_LOADED) {
     Sys_WaitInterlockedCompareExchange(&s_xmodelSurfsRingBuffer.enqueueLock,1,0);
     bVar1 = (uint)(s_xmodelSurfsRingBuffer.end - s_xmodelSurfsRingBuffer.start) < 0x2000;
     if (bVar1) {
-      s_xmodelSurfsRingBuffer.ringBufferArray[s_xmodelSurfsRingBuffer.end & 0x1fff] = param_1;
+      s_xmodelSurfsRingBuffer.ringBufferArray[s_xmodelSurfsRingBuffer.end & 0x1fff] = inXModelSurfs;
       LOCK();
       s_xmodelSurfsRingBuffer.end = s_xmodelSurfsRingBuffer.end + 1;
       UNLOCK();
@@ -845,18 +844,18 @@ bool __cdecl R_UGB_EnqueueXModelSurfs(XModelSurfs *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl RB_UGB_FlushCaches(ComputeCmdBufState *param_1)
+void __cdecl RB_UGB_FlushCaches(ComputeCmdBufState *state)
 
 {
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
-    R_ComputeWaitForCompute(param_1,PIPE_FLUSH_FULL);
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+    R_ComputeWaitForCompute(state,PIPE_FLUSH_FULL);
     return;
   }
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
                     /* WARNING: Could not recover jumptable at 0x000140af0e93. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(*(longlong *)param_1->_padding_ + 0x218))
-              ((longlong *)param_1->_padding_,0x8c00000,0,0xffffffff00);
+    (**(code **)(*(longlong *)state->_padding_ + 0x218))
+              ((longlong *)state->_padding_,0x8c00000,0,0xffffffff00);
     return;
   }
   return;
@@ -884,7 +883,7 @@ void __cdecl RB_UGB_FlushCaches(ComputeCmdBufState *param_1)
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-void __thiscall UGBWCRing::UpdateRingBufferContext(UGBWCRing *this,ComputeCmdBufState *param_1)
+void __thiscall UGBWCRing::UpdateRingBufferContext(UGBWCRing *this,ComputeCmdBufState *state)
 
 {
   uint uVar1;
@@ -892,7 +891,7 @@ void __thiscall UGBWCRing::UpdateRingBufferContext(UGBWCRing *this,ComputeCmdBuf
   DWORD DVar3;
   uint uVar4;
   
-  if (param_1->computeContextType != this->currentContextType) {
+  if (state->computeContextType != this->currentContextType) {
     if (this->cpuWriteLoopCount < this->gpuReadLoopCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
@@ -977,7 +976,7 @@ LAB_140af6fb1:
         this->gpuReadLoopCount = this->gpuReadLoopCount + 1;
       }
     }
-    this->currentContextType = param_1->computeContextType;
+    this->currentContextType = state->computeContextType;
   }
   return;
 }
@@ -1004,7 +1003,7 @@ LAB_140af6fb1:
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __thiscall UGBWCRing::WaitFence(UGBWCRing *this,ComputeCmdBufState *param_1)
+void __thiscall UGBWCRing::WaitFence(UGBWCRing *this,ComputeCmdBufState *state)
 
 {
   uint uVar1;
@@ -1085,11 +1084,11 @@ void __thiscall UGBWCRing::WaitFence(UGBWCRing *this,ComputeCmdBufState *param_1
 
 // 140AEF370  IsAllocMemValidForCPUWrite  (gfx_d3d/r_unified_geo_buffers.cpp:877)
 
-bool __thiscall UGBWCRing::IsAllocMemValidForCPUWrite(UGBWCRing *this,uint param_1)
+bool __thiscall UGBWCRing::IsAllocMemValidForCPUWrite(UGBWCRing *this,uint allocEnd)
 
 {
   if ((this->cpuWriteLoopCount != this->gpuReadLoopCount) &&
-     ((this->cpuWriteLoopCount != this->gpuReadLoopCount + 1 || (this->nextGPUReadPos < param_1))))
+     ((this->cpuWriteLoopCount != this->gpuReadLoopCount + 1 || (this->nextGPUReadPos < allocEnd))))
   {
     return false;
   }
@@ -1116,94 +1115,94 @@ bool __thiscall UGBWCRing::IsAllocMemValidForCPUWrite(UGBWCRing *this,uint param
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-uint __thiscall UGBWCRing::Allocate(UGBWCRing *this,ComputeCmdBufState *param_1,uint param_2)
+uint __thiscall UGBWCRing::Allocate(UGBWCRing *this,ComputeCmdBufState *state,uint byteSize)
 
 {
-  uint uVar1;
-  longlong *plVar2;
-  bool bVar3;
-  uint uVar4;
-  ulong64 uVar5;
+  uint allocEnd;
+  longlong *plVar1;
+  bool bVar2;
+  uint uVar3;
+  ulong64 uVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
   ulonglong in_stack_ffffffffffffffd8;
   
-  if (this->bufSize <= param_2) {
+  if (this->bufSize <= byteSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x37d,ASSERT_TYPE_ASSERT,"(byteSize < bufSize)","%s");
   }
-  uVar7 = this->nextCPUWritePos;
-  uVar6 = param_2 + 0x3f & 0xffffffc0;
-  uVar1 = uVar7 + uVar6;
-  if ((uVar7 & 0x3f) == 0) {
-    if ((uVar1 & 0x3f) != 0) {
+  uVar6 = this->nextCPUWritePos;
+  uVar5 = byteSize + 0x3f & 0xffffffc0;
+  allocEnd = uVar6 + uVar5;
+  if ((uVar6 & 0x3f) == 0) {
+    if ((allocEnd & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                          0x385,ASSERT_TYPE_ASSERT,"(IsAligned( allocEnd, 64 ))","%s");
     }
-    if (this->bufSize < uVar1) {
-      uVar7 = 0;
-      uVar4 = 0xffffffff;
+    if (this->bufSize < allocEnd) {
+      uVar6 = 0;
+      uVar3 = 0xffffffff;
       this->pendingSize = 0xffffffff;
       this->nextCPUWritePos = 0;
-      uVar1 = uVar6;
+      allocEnd = uVar5;
     }
     else {
-      this->pendingSize = this->pendingSize + uVar6;
-      uVar4 = this->pendingSize;
+      this->pendingSize = this->pendingSize + uVar5;
+      uVar3 = this->pendingSize;
     }
-    uVar5 = 0;
-    if ((float)this->bufSize * 0.25 <= (float)uVar4) {
-      if ((param_1->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) &&
-         (param_1->computeContextType != COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND)) {
+    uVar4 = 0;
+    if ((float)this->bufSize * 0.25 <= (float)uVar3) {
+      if ((state->computeContextType != COMPUTE_CONTEXT_TYPE_GFX) &&
+         (state->computeContextType != COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                            ,0x2fd,ASSERT_TYPE_ASSERT,
                            "(state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX || state->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND)"
                            ,"%s");
       }
-      if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
-        uVar5 = R_FlushImmediateContext();
-        if ((GfxDevice *)param_1->_padding_ == g_dx.immediateContext) {
+      if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+        uVar4 = R_FlushImmediateContext();
+        if ((GfxDevice *)state->_padding_ == g_dx.immediateContext) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                              ,0x303,ASSERT_TYPE_ASSERT,"(state->device != g_dx.immediateContext)",
                              "%s");
         }
-        param_1->_padding_ = (longlong)g_dx.immediateContext;
+        state->_padding_ = (longlong)g_dx.immediateContext;
       }
-      else if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
-        plVar2 = (longlong *)param_1->_padding_;
-        uVar5 = this->computeFenceCounter + 1;
-        this->computeFenceCounter = uVar5;
-        (**(code **)(*plVar2 + 0x230))
-                  (plVar2,this->computeFenceAddr,uVar5,0,
+      else if (state->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
+        plVar1 = (longlong *)state->_padding_;
+        uVar4 = this->computeFenceCounter + 1;
+        this->computeFenceCounter = uVar4;
+        (**(code **)(*plVar1 + 0x230))
+                  (plVar1,this->computeFenceAddr,uVar4,0,
                    in_stack_ffffffffffffffd8 & 0xffffffff00000000);
-        R_FlushCompute(param_1);
-        uVar5 = this->computeFenceCounter;
+        R_FlushCompute(state);
+        uVar4 = this->computeFenceCounter;
       }
       if (this->pendingSize != 0) {
         this->pendingSize = 0;
         if (this->nextCPUWritePos == 0) {
           this->cpuWriteLoopCount = this->cpuWriteLoopCount + 1;
         }
-        this->pos[this->cpuWritePosIndex].fence = uVar5;
+        this->pos[this->cpuWritePosIndex].fence = uVar4;
         this->pos[this->cpuWritePosIndex].bufferPos = this->nextCPUWritePos;
-        uVar6 = this->cpuWritePosIndex + 1 & 0x7f;
-        if (uVar6 == this->gpuReadPosIndex) {
-          WaitFence(this,param_1);
+        uVar5 = this->cpuWritePosIndex + 1 & 0x7f;
+        if (uVar5 == this->gpuReadPosIndex) {
+          WaitFence(this,state);
         }
-        this->cpuWritePosIndex = uVar6;
+        this->cpuWritePosIndex = uVar5;
       }
     }
-    bVar3 = IsAllocMemValidForCPUWrite(this,uVar1);
-    while (!bVar3) {
-      WaitFence(this,param_1);
-      bVar3 = IsAllocMemValidForCPUWrite(this,uVar1);
+    bVar2 = IsAllocMemValidForCPUWrite(this,allocEnd);
+    while (!bVar2) {
+      WaitFence(this,state);
+      bVar2 = IsAllocMemValidForCPUWrite(this,allocEnd);
     }
-    this->nextCPUWritePos = uVar1;
-    return uVar7;
+    this->nextCPUWritePos = allocEnd;
+    return uVar6;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",900,
@@ -1229,10 +1228,10 @@ uint __thiscall UGBWCRing::Allocate(UGBWCRing *this,ComputeCmdBufState *param_1,
 
 void __cdecl
 R_UGB_SetRingBufferOffsets<UGBPagingRingConsts>
-          (ComputeCmdBufState *param_1,UGBPagingRingConsts *param_2)
+          (ComputeCmdBufState *state,UGBPagingRingConsts *ringOffsetConsts)
 
 {
-  R_UploadAndSetComputeConstants(param_1,0,param_2,0x10,(void *)0x0);
+  R_UploadAndSetComputeConstants(state,0,ringOffsetConsts,0x10,(void *)0x0);
   return;
 }
 
@@ -1255,10 +1254,10 @@ R_UGB_SetRingBufferOffsets<UGBPagingRingConsts>
 
 void __cdecl
 R_UGB_SetRingBufferOffsets<UGBStagingDataConsts>
-          (ComputeCmdBufState *param_1,UGBStagingDataConsts *param_2)
+          (ComputeCmdBufState *state,UGBStagingDataConsts *ringOffsetConsts)
 
 {
-  R_UploadAndSetComputeConstants(param_1,0,param_2,0x10,(void *)0x0);
+  R_UploadAndSetComputeConstants(state,0,ringOffsetConsts,0x10,(void *)0x0);
   return;
 }
 
@@ -1267,12 +1266,12 @@ R_UGB_SetRingBufferOffsets<UGBStagingDataConsts>
 // global s_ugbGlob 149c7f7c8 HighGlobal uint * (8)
 // ptradd PTRADD 149c7f7c8 -1 4
 
-void __cdecl R_UGB_ClearXSurfResidencyBitsSafe(ushort param_1)
+void __cdecl R_UGB_ClearXSurfResidencyBitsSafe(ushort ugbID)
 
 {
   uint *puVar1;
   
-  puVar1 = s_ugbGlob.xsurfResidentBits + (param_1 >> 5);
+  puVar1 = s_ugbGlob.xsurfResidentBits + (ugbID >> 5);
   if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x33,
@@ -1280,7 +1279,7 @@ void __cdecl R_UGB_ClearXSurfResidencyBitsSafe(ushort param_1)
                        "( target ) = %p");
   }
   LOCK();
-  *puVar1 = *puVar1 & ~(1 << ((byte)param_1 & 0x1f));
+  *puVar1 = *puVar1 & ~(1 << ((byte)ugbID & 0x1f));
   UNLOCK();
   return;
 }
@@ -1293,76 +1292,76 @@ void __cdecl R_UGB_ClearXSurfResidencyBitsSafe(ushort param_1)
 
 void __thiscall
 UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData>::MarkXSurfPagesResident
-          (UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData> *this,uint param_1)
+          (UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData> *this,uint inUGBID)
 
 {
   VirtualPageEntry *pVVar1;
   UGBSurfInfo *pUVar2;
   ushort uVar3;
   UGBPagingBackendData<16384> *pUVar4;
-  ushort uVar5;
-  UGBPageArgs *pUVar6;
+  ushort ugbID;
+  UGBPageArgs *pUVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  UGBPageArgs *pUVar9;
+  UGBPageArgs *pUVar8;
   
-  uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_1);
-  if (s_ugbGlob.xsurfCount <= uVar5) {
+  ugbID = truncate_cast<unsigned_short,unsigned_int>(inUGBID);
+  if (s_ugbGlob.xsurfCount <= ugbID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x48e,ASSERT_TYPE_ASSERT,"(ugbID < s_ugbGlob.xsurfCount)","%s");
   }
-  pUVar2 = this->surfInfo + uVar5;
-  if (s_ugbGlob.xsurfaces[uVar5] == (XSurface *)0x0) {
-    R_UGB_ClearXSurfResidencyBitsSafe(uVar5);
+  pUVar2 = this->surfInfo + ugbID;
+  if (s_ugbGlob.xsurfaces[ugbID] == (XSurface *)0x0) {
+    R_UGB_ClearXSurfResidencyBitsSafe(ugbID);
   }
   if (s_ugbGlob.xsurfResidentBits != (uint *)0x0) {
-    if ((s_ugbGlob.xsurfResidentBits[uVar5 >> 5] >> (uVar5 & 0x1f) & 1) == 0) {
-      uVar7 = 0;
+    if ((s_ugbGlob.xsurfResidentBits[ugbID >> 5] >> (ugbID & 0x1f) & 1) == 0) {
+      uVar6 = 0;
       if (pUVar2->vpageCount != 0) {
         do {
-          uVar8 = pUVar2->vpageStart + uVar7;
-          Com_BitClearAssert((this->pageMan).virtPageInUseBits,uVar8,0x14000);
-          uVar8 = (this->pageMan).virtualPages[uVar8].physPageID;
-          if (uVar8 != 0x4000) {
-            Com_BitClearAssert((this->pageMan).physPageInUseBits,uVar8,0x800);
+          uVar7 = pUVar2->vpageStart + uVar6;
+          Com_BitClearAssert((this->pageMan).virtPageInUseBits,uVar7,0x14000);
+          uVar7 = (this->pageMan).virtualPages[uVar7].physPageID;
+          if (uVar7 != 0x4000) {
+            Com_BitClearAssert((this->pageMan).physPageInUseBits,uVar7,0x800);
           }
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < pUVar2->vpageCount);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < pUVar2->vpageCount);
       }
     }
     else {
       uVar3 = pUVar2->vpageCount;
       if (this->curBackEnd->pageArgUploadCount + (uint)uVar3 < 0x4001) {
-        pUVar9 = (UGBPageArgs *)0x0;
+        pUVar8 = (UGBPageArgs *)0x0;
         if (uVar3 != 0) {
           do {
-            uVar7 = pUVar2->vpageStart + (int)pUVar9;
-            pVVar1 = (this->pageMan).virtualPages + uVar7;
-            if ((this->pageMan).virtualPages[uVar7].physPageID == 0x4000) {
+            uVar6 = pUVar2->vpageStart + (int)pUVar8;
+            pVVar1 = (this->pageMan).virtualPages + uVar6;
+            if ((this->pageMan).virtualPages[uVar6].physPageID == 0x4000) {
               pUVar4 = this->curBackEnd;
-              uVar8 = pUVar4->pageArgUploadCount;
-              pUVar6 = (UGBPageArgs *)0x0;
-              if (uVar8 < 0x4000) {
-                pUVar4->pageArgUploadCount = uVar8 + 1;
-                pUVar6 = pUVar4->pageArgsToUpload + uVar8;
+              uVar7 = pUVar4->pageArgUploadCount;
+              pUVar5 = (UGBPageArgs *)0x0;
+              if (uVar7 < 0x4000) {
+                pUVar4->pageArgUploadCount = uVar7 + 1;
+                pUVar5 = pUVar4->pageArgsToUpload + uVar7;
               }
-              pUVar6->xsurfUGBID = uVar5;
-              pUVar6->virtPageID = uVar7;
+              pUVar5->xsurfUGBID = ugbID;
+              pUVar5->virtPageID = uVar6;
             }
             else {
-              Com_BitSetAssert((this->pageMan).virtPageInUseBits,uVar7,0x14000);
+              Com_BitSetAssert((this->pageMan).virtPageInUseBits,uVar6,0x14000);
               Com_BitSetAssert((this->pageMan).physPageInUseBits,pVVar1->physPageID,0x800);
               Com_BitSetAssert((this->pageMan).physPageLRUBits,pVVar1->physPageID,0x800);
             }
-            uVar7 = (int)pUVar9 + 1;
-            pUVar9 = (UGBPageArgs *)(ulonglong)uVar7;
-          } while (uVar7 < pUVar2->vpageCount);
+            uVar6 = (int)pUVar8 + 1;
+            pUVar8 = (UGBPageArgs *)(ulonglong)uVar6;
+          } while (uVar6 < pUVar2->vpageCount);
         }
       }
       else {
         this->failedPhysPageAllocations = this->failedPhysPageAllocations + (uint)uVar3;
-        R_UGB_ClearXSurfResidencyBitsSafe(uVar5);
+        R_UGB_ClearXSurfResidencyBitsSafe(ugbID);
       }
     }
     return;
@@ -1380,75 +1379,75 @@ UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData>::MarkXSurfPa
 
 void __thiscall
 UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData>::MarkXSurfPagesResident
-          (UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData> *this,uint param_1)
+          (UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData> *this,uint inUGBID)
 
 {
   VirtualPageEntry *pVVar1;
   UGBSurfInfo *pUVar2;
   ushort uVar3;
   UGBPagingBackendData<49152> *pUVar4;
-  ushort uVar5;
-  UGBPageArgs *pUVar6;
+  ushort ugbID;
+  UGBPageArgs *pUVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  UGBPageArgs *pUVar9;
+  UGBPageArgs *pUVar8;
   
-  uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_1);
-  if (s_ugbGlob.xsurfCount <= uVar5) {
+  ugbID = truncate_cast<unsigned_short,unsigned_int>(inUGBID);
+  if (s_ugbGlob.xsurfCount <= ugbID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x48e,ASSERT_TYPE_ASSERT,"(ugbID < s_ugbGlob.xsurfCount)","%s");
   }
-  pUVar2 = this->surfInfo + uVar5;
-  if (s_ugbGlob.xsurfaces[uVar5] == (XSurface *)0x0) {
-    R_UGB_ClearXSurfResidencyBitsSafe(uVar5);
+  pUVar2 = this->surfInfo + ugbID;
+  if (s_ugbGlob.xsurfaces[ugbID] == (XSurface *)0x0) {
+    R_UGB_ClearXSurfResidencyBitsSafe(ugbID);
   }
   if (s_ugbGlob.xsurfResidentBits != (uint *)0x0) {
     uVar3 = pUVar2->vpageCount;
-    if ((s_ugbGlob.xsurfResidentBits[uVar5 >> 5] >> (uVar5 & 0x1f) & 1) == 0) {
-      uVar7 = 0;
+    if ((s_ugbGlob.xsurfResidentBits[ugbID >> 5] >> (ugbID & 0x1f) & 1) == 0) {
+      uVar6 = 0;
       if (uVar3 != 0) {
         do {
-          uVar8 = pUVar2->vpageStart + uVar7;
-          Com_BitClearAssert((this->pageMan).virtPageInUseBits,uVar8,0x25000);
-          uVar8 = (this->pageMan).virtualPages[uVar8].physPageID;
-          if (uVar8 != 0xc000) {
-            Com_BitClearAssert((this->pageMan).physPageInUseBits,uVar8,0x1800);
+          uVar7 = pUVar2->vpageStart + uVar6;
+          Com_BitClearAssert((this->pageMan).virtPageInUseBits,uVar7,0x25000);
+          uVar7 = (this->pageMan).virtualPages[uVar7].physPageID;
+          if (uVar7 != 0xc000) {
+            Com_BitClearAssert((this->pageMan).physPageInUseBits,uVar7,0x1800);
           }
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < pUVar2->vpageCount);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < pUVar2->vpageCount);
       }
     }
     else if (this->curBackEnd->pageArgUploadCount + (uint)uVar3 < 0xc001) {
-      pUVar9 = (UGBPageArgs *)0x0;
+      pUVar8 = (UGBPageArgs *)0x0;
       if (uVar3 != 0) {
         do {
-          uVar7 = pUVar2->vpageStart + (int)pUVar9;
-          pVVar1 = (this->pageMan).virtualPages + uVar7;
-          if ((this->pageMan).virtualPages[uVar7].physPageID == 0xc000) {
+          uVar6 = pUVar2->vpageStart + (int)pUVar8;
+          pVVar1 = (this->pageMan).virtualPages + uVar6;
+          if ((this->pageMan).virtualPages[uVar6].physPageID == 0xc000) {
             pUVar4 = this->curBackEnd;
-            uVar8 = pUVar4->pageArgUploadCount;
-            pUVar6 = (UGBPageArgs *)0x0;
-            if (uVar8 < 0xc000) {
-              pUVar4->pageArgUploadCount = uVar8 + 1;
-              pUVar6 = pUVar4->pageArgsToUpload + uVar8;
+            uVar7 = pUVar4->pageArgUploadCount;
+            pUVar5 = (UGBPageArgs *)0x0;
+            if (uVar7 < 0xc000) {
+              pUVar4->pageArgUploadCount = uVar7 + 1;
+              pUVar5 = pUVar4->pageArgsToUpload + uVar7;
             }
-            pUVar6->xsurfUGBID = uVar5;
-            pUVar6->virtPageID = uVar7;
+            pUVar5->xsurfUGBID = ugbID;
+            pUVar5->virtPageID = uVar6;
           }
           else {
-            Com_BitSetAssert((this->pageMan).virtPageInUseBits,uVar7,0x25000);
+            Com_BitSetAssert((this->pageMan).virtPageInUseBits,uVar6,0x25000);
             Com_BitSetAssert((this->pageMan).physPageInUseBits,pVVar1->physPageID,0x1800);
             Com_BitSetAssert((this->pageMan).physPageLRUBits,pVVar1->physPageID,0x1800);
           }
-          uVar7 = (int)pUVar9 + 1;
-          pUVar9 = (UGBPageArgs *)(ulonglong)uVar7;
-        } while (uVar7 < pUVar2->vpageCount);
+          uVar6 = (int)pUVar8 + 1;
+          pUVar8 = (UGBPageArgs *)(ulonglong)uVar6;
+        } while (uVar6 < pUVar2->vpageCount);
       }
     }
     else {
       this->failedPhysPageAllocations = this->failedPhysPageAllocations + (uint)uVar3;
-      R_UGB_ClearXSurfResidencyBitsSafe(uVar5);
+      R_UGB_ClearXSurfResidencyBitsSafe(ugbID);
     }
     return;
   }
@@ -1465,76 +1464,76 @@ UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData>::MarkXSurfP
 
 void __thiscall
 UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData>::MarkXSurfPagesResident
-          (UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData> *this,uint param_1)
+          (UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData> *this,uint inUGBID)
 
 {
   VirtualPageEntry *pVVar1;
   UGBSurfInfo *pUVar2;
   ushort uVar3;
   UGBPagingBackendData<52992> *pUVar4;
-  ushort uVar5;
-  UGBPageArgs *pUVar6;
+  ushort ugbID;
+  UGBPageArgs *pUVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  UGBPageArgs *pUVar9;
+  UGBPageArgs *pUVar8;
   
-  uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_1);
-  if (s_ugbGlob.xsurfCount <= uVar5) {
+  ugbID = truncate_cast<unsigned_short,unsigned_int>(inUGBID);
+  if (s_ugbGlob.xsurfCount <= ugbID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x48e,ASSERT_TYPE_ASSERT,"(ugbID < s_ugbGlob.xsurfCount)","%s");
   }
-  pUVar2 = this->surfInfo + uVar5;
-  if (s_ugbGlob.xsurfaces[uVar5] == (XSurface *)0x0) {
-    R_UGB_ClearXSurfResidencyBitsSafe(uVar5);
+  pUVar2 = this->surfInfo + ugbID;
+  if (s_ugbGlob.xsurfaces[ugbID] == (XSurface *)0x0) {
+    R_UGB_ClearXSurfResidencyBitsSafe(ugbID);
   }
   if (s_ugbGlob.xsurfResidentBits != (uint *)0x0) {
-    if ((s_ugbGlob.xsurfResidentBits[uVar5 >> 5] >> (uVar5 & 0x1f) & 1) == 0) {
-      uVar7 = 0;
+    if ((s_ugbGlob.xsurfResidentBits[ugbID >> 5] >> (ugbID & 0x1f) & 1) == 0) {
+      uVar6 = 0;
       if (pUVar2->vpageCount != 0) {
         do {
-          uVar8 = pUVar2->vpageStart + uVar7;
-          Com_BitClearAssert((this->pageMan).virtPageInUseBits,uVar8,0x28000);
-          uVar8 = (this->pageMan).virtualPages[uVar8].physPageID;
-          if (uVar8 != 0xcf00) {
-            Com_BitClearAssert((this->pageMan).physPageInUseBits,uVar8,0x19e0);
+          uVar7 = pUVar2->vpageStart + uVar6;
+          Com_BitClearAssert((this->pageMan).virtPageInUseBits,uVar7,0x28000);
+          uVar7 = (this->pageMan).virtualPages[uVar7].physPageID;
+          if (uVar7 != 0xcf00) {
+            Com_BitClearAssert((this->pageMan).physPageInUseBits,uVar7,0x19e0);
           }
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < pUVar2->vpageCount);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < pUVar2->vpageCount);
       }
     }
     else {
       uVar3 = pUVar2->vpageCount;
       if (this->curBackEnd->pageArgUploadCount + (uint)uVar3 < 0xcf01) {
-        pUVar9 = (UGBPageArgs *)0x0;
+        pUVar8 = (UGBPageArgs *)0x0;
         if (uVar3 != 0) {
           do {
-            uVar7 = pUVar2->vpageStart + (int)pUVar9;
-            pVVar1 = (this->pageMan).virtualPages + uVar7;
-            if ((this->pageMan).virtualPages[uVar7].physPageID == 0xcf00) {
+            uVar6 = pUVar2->vpageStart + (int)pUVar8;
+            pVVar1 = (this->pageMan).virtualPages + uVar6;
+            if ((this->pageMan).virtualPages[uVar6].physPageID == 0xcf00) {
               pUVar4 = this->curBackEnd;
-              uVar8 = pUVar4->pageArgUploadCount;
-              pUVar6 = (UGBPageArgs *)0x0;
-              if (uVar8 < 0xcf00) {
-                pUVar4->pageArgUploadCount = uVar8 + 1;
-                pUVar6 = pUVar4->pageArgsToUpload + uVar8;
+              uVar7 = pUVar4->pageArgUploadCount;
+              pUVar5 = (UGBPageArgs *)0x0;
+              if (uVar7 < 0xcf00) {
+                pUVar4->pageArgUploadCount = uVar7 + 1;
+                pUVar5 = pUVar4->pageArgsToUpload + uVar7;
               }
-              pUVar6->xsurfUGBID = uVar5;
-              pUVar6->virtPageID = uVar7;
+              pUVar5->xsurfUGBID = ugbID;
+              pUVar5->virtPageID = uVar6;
             }
             else {
-              Com_BitSetAssert((this->pageMan).virtPageInUseBits,uVar7,0x28000);
+              Com_BitSetAssert((this->pageMan).virtPageInUseBits,uVar6,0x28000);
               Com_BitSetAssert((this->pageMan).physPageInUseBits,pVVar1->physPageID,0x19e0);
               Com_BitSetAssert((this->pageMan).physPageLRUBits,pVVar1->physPageID,0x19e0);
             }
-            uVar7 = (int)pUVar9 + 1;
-            pUVar9 = (UGBPageArgs *)(ulonglong)uVar7;
-          } while (uVar7 < pUVar2->vpageCount);
+            uVar6 = (int)pUVar8 + 1;
+            pUVar8 = (UGBPageArgs *)(ulonglong)uVar6;
+          } while (uVar6 < pUVar2->vpageCount);
         }
       }
       else {
         this->failedPhysPageAllocations = this->failedPhysPageAllocations + (uint)uVar3;
-        R_UGB_ClearXSurfResidencyBitsSafe(uVar5);
+        R_UGB_ClearXSurfResidencyBitsSafe(ugbID);
       }
     }
     return;
@@ -2067,8 +2066,8 @@ UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData>::HandlePhys
 void __thiscall
 UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData>::UploadPages
           (UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData> *this,
-          ComputeCmdBufState *param_1,GfxBackEndData *param_2,ComputeShader *param_3,
-          ComputeShader *param_4,_func___cdecl_void_uint_UGBPageArgs_ptr_uint *param_5)
+          ComputeCmdBufState *state,GfxBackEndData *data,ComputeShader *pagingShader,
+          ComputeShader *clearShader,_func___cdecl_void_uint_UGBPageArgs_ptr_uint *uploadFunc)
 
 {
   uint uVar1;
@@ -2076,12 +2075,12 @@ UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData>::UploadPages
   _func___cdecl_void_uint_UGBPageArgs_ptr_uint *p_Var3;
   uint uVar4;
   void *pvVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  int iVar8;
-  UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData> *pUVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  uint xCount;
+  ulonglong uVar6;
+  int iVar7;
+  UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData> *pUVar8;
+  uint uVar9;
+  ulonglong uVar10;
   undefined1 auStackY_c8 [32];
   GfxShaderBufferRWView *local_98;
   uint local_90;
@@ -2094,48 +2093,48 @@ UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData>::UploadPages
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_88 = param_5;
-  uVar1 = param_2->smpFrame;
+  local_88 = uploadFunc;
+  uVar1 = data->smpFrame;
   uVar2 = this->backend[uVar1].pageArgUploadCount;
   if ((this->allocedVirtPageCount != 0) && (uVar2 != 0)) {
     local_90 = uVar1;
     local_80 = this;
-    local_78 = param_1;
+    local_78 = state;
     if (this->backend[uVar1].backendReady == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                          0x53e,ASSERT_TYPE_ASSERT,"(curBackend.backendReady)","%s");
     }
     local_98 = (GfxShaderBufferRWView *)&s_wcMemGlob.stagingRingBuffer._padding_;
-    R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_98);
-    uVar7 = 0;
+    R_SetComputeViews(state,0,1,(GfxShaderBufferView **)&local_98);
+    uVar6 = 0;
     local_98 = &this->physBuffer->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_98,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,0,1,&local_98,(uint *)0x0);
     local_98 = &this->virtPageTableBuffer->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,&local_98,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,1,1,&local_98,(uint *)0x0);
     if (this->physPageDataBuffer != (GfxWrappedRWBuffer *)0x0) {
       local_98 = &this->physPageDataBuffer->rwView;
-      R_SetComputeRWViewsWithCounters(param_1,2,1,&local_98,(uint *)0x0);
+      R_SetComputeRWViewsWithCounters(state,2,1,&local_98,(uint *)0x0);
     }
-    R_SetComputeShader(param_1,param_3);
+    R_SetComputeShader(state,pagingShader);
     local_70 = (ulonglong)uVar2 + 0x1ff >> 9;
     if ((int)local_70 != 0) {
       uVar4 = (int)local_70 - 1;
       local_98 = (GfxShaderBufferRWView *)CONCAT44(local_98._4_4_,uVar4);
-      pUVar9 = this;
-      uVar11 = uVar7;
+      pUVar8 = this;
+      uVar10 = uVar6;
       do {
-        uVar6 = 0;
-        uVar10 = (uint)uVar11;
-        if (uVar10 < uVar4) {
-          iVar8 = 0x200;
+        xCount = 0;
+        uVar9 = (uint)uVar10;
+        if (uVar9 < uVar4) {
+          iVar7 = 0x200;
         }
         else {
-          iVar8 = uVar2 + uVar10 * -0x200;
+          iVar7 = uVar2 + uVar9 * -0x200;
         }
-        local_68 = UGBWCRing::Allocate(&s_wcMemGlob.stagingRing,param_1,iVar8 * 0x408);
-        local_64 = local_68 + iVar8 * 8;
-        R_UploadAndSetComputeConstants(param_1,0,&local_68,0x10,(void *)0x0);
+        local_68 = UGBWCRing::Allocate(&s_wcMemGlob.stagingRing,state,iVar7 * 0x408);
+        local_64 = local_68 + iVar7 * 8;
+        R_UploadAndSetComputeConstants(state,0,&local_68,0x10,(void *)0x0);
         pvVar5 = R_BeginWrappedBufferDataWrite(&s_wcMemGlob.stagingRingBuffer);
         p_Var3 = local_88;
         uVar4 = local_90;
@@ -2144,30 +2143,30 @@ UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData>::UploadPages
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                              ,0x50a,ASSERT_TYPE_ASSERT,"(ringBufferPtr)","%s");
         }
-        pUVar9->pageArgsGPU = (UGBPageArgsGPU *)((ulonglong)local_68 + (longlong)pvVar5);
-        pUVar9->stagingBufferGPU = (uchar *)((ulonglong)local_64 + (longlong)pvVar5);
+        pUVar8->pageArgsGPU = (UGBPageArgsGPU *)((ulonglong)local_68 + (longlong)pvVar5);
+        pUVar8->stagingBufferGPU = (uchar *)((ulonglong)local_64 + (longlong)pvVar5);
         do {
-          if (uVar2 <= (uint)uVar7) break;
-          (*p_Var3)(uVar4,this->backend[uVar1].pageArgsToUpload + uVar7,uVar6);
-          uVar7 = (ulonglong)((uint)uVar7 + 1);
-          uVar6 = uVar6 + 1;
-        } while (uVar6 < 0x200);
+          if (uVar2 <= (uint)uVar6) break;
+          (*p_Var3)(uVar4,this->backend[uVar1].pageArgsToUpload + uVar6,xCount);
+          uVar6 = (ulonglong)((uint)uVar6 + 1);
+          xCount = xCount + 1;
+        } while (xCount < 0x200);
         R_EndWrappedBufferDataWrite(&s_wcMemGlob.stagingRingBuffer);
-        param_1 = local_78;
-        pUVar9 = local_80;
+        state = local_78;
+        pUVar8 = local_80;
         local_80->pageArgsGPU = (UGBPageArgsGPU *)0x0;
         local_80->stagingBufferGPU = (uchar *)0x0;
-        R_Dispatch(local_78,uVar6,1,1);
-        if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
-          R_ComputeWaitForCompute(param_1,PIPE_FLUSH_FULL);
+        R_Dispatch(local_78,xCount,1,1);
+        if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+          R_ComputeWaitForCompute(state,PIPE_FLUSH_FULL);
         }
-        else if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
-          (**(code **)(*(longlong *)param_1->_padding_ + 0x218))
-                    ((longlong *)param_1->_padding_,0x8c00000,0,0xffffffff00);
+        else if (state->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
+          (**(code **)(*(longlong *)state->_padding_ + 0x218))
+                    ((longlong *)state->_padding_,0x8c00000,0,0xffffffff00);
         }
-        uVar11 = (ulonglong)(uVar10 + 1);
+        uVar10 = (ulonglong)(uVar9 + 1);
         uVar4 = (uint)local_98;
-      } while (uVar10 + 1 < (uint)local_70);
+      } while (uVar9 + 1 < (uint)local_70);
     }
   }
   return;
@@ -2195,8 +2194,8 @@ UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData>::UploadPages
 void __thiscall
 UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData>::UploadPages
           (UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData> *this,
-          ComputeCmdBufState *param_1,GfxBackEndData *param_2,ComputeShader *param_3,
-          ComputeShader *param_4,_func___cdecl_void_uint_UGBPageArgs_ptr_uint *param_5)
+          ComputeCmdBufState *state,GfxBackEndData *data,ComputeShader *pagingShader,
+          ComputeShader *clearShader,_func___cdecl_void_uint_UGBPageArgs_ptr_uint *uploadFunc)
 
 {
   uint uVar1;
@@ -2205,11 +2204,11 @@ UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData>::UploadPage
   uint uVar4;
   void *pvVar5;
   int iVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData> *pUVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  uint xCount;
+  ulonglong uVar7;
+  UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData> *pUVar8;
+  uint uVar9;
+  ulonglong uVar10;
   undefined1 auStackY_c8 [32];
   GfxShaderBufferRWView *local_98;
   uint local_90;
@@ -2222,48 +2221,48 @@ UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData>::UploadPage
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_88 = param_5;
-  uVar1 = param_2->smpFrame;
+  local_88 = uploadFunc;
+  uVar1 = data->smpFrame;
   uVar2 = this->backend[uVar1].pageArgUploadCount;
   if ((this->allocedVirtPageCount != 0) && (uVar2 != 0)) {
     local_90 = uVar1;
     local_80 = this;
-    local_78 = param_1;
+    local_78 = state;
     if (this->backend[uVar1].backendReady == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                          0x53e,ASSERT_TYPE_ASSERT,"(curBackend.backendReady)","%s");
     }
     local_98 = (GfxShaderBufferRWView *)&s_wcMemGlob.stagingRingBuffer._padding_;
-    R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_98);
-    uVar8 = 0;
+    R_SetComputeViews(state,0,1,(GfxShaderBufferView **)&local_98);
+    uVar7 = 0;
     local_98 = &this->physBuffer->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_98,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,0,1,&local_98,(uint *)0x0);
     local_98 = &this->virtPageTableBuffer->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,&local_98,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,1,1,&local_98,(uint *)0x0);
     if (this->physPageDataBuffer != (GfxWrappedRWBuffer *)0x0) {
       local_98 = &this->physPageDataBuffer->rwView;
-      R_SetComputeRWViewsWithCounters(param_1,2,1,&local_98,(uint *)0x0);
+      R_SetComputeRWViewsWithCounters(state,2,1,&local_98,(uint *)0x0);
     }
-    R_SetComputeShader(param_1,param_3);
+    R_SetComputeShader(state,pagingShader);
     local_70 = (ulonglong)uVar2 + 0x7ff >> 0xb;
     if ((int)local_70 != 0) {
       uVar4 = (int)local_70 - 1;
       local_98 = (GfxShaderBufferRWView *)CONCAT44(local_98._4_4_,uVar4);
-      pUVar9 = this;
-      uVar11 = uVar8;
+      pUVar8 = this;
+      uVar10 = uVar7;
       do {
-        uVar7 = 0;
-        uVar10 = (uint)uVar11;
-        if (uVar10 < uVar4) {
+        xCount = 0;
+        uVar9 = (uint)uVar10;
+        if (uVar9 < uVar4) {
           iVar6 = 0x800;
         }
         else {
-          iVar6 = uVar2 + uVar10 * -0x800;
+          iVar6 = uVar2 + uVar9 * -0x800;
         }
-        local_68 = UGBWCRing::Allocate(&s_wcMemGlob.stagingRing,param_1,iVar6 * 0x1a0);
+        local_68 = UGBWCRing::Allocate(&s_wcMemGlob.stagingRing,state,iVar6 * 0x1a0);
         local_64 = local_68 + iVar6 * 0x20;
-        R_UploadAndSetComputeConstants(param_1,0,&local_68,0x10,(void *)0x0);
+        R_UploadAndSetComputeConstants(state,0,&local_68,0x10,(void *)0x0);
         pvVar5 = R_BeginWrappedBufferDataWrite(&s_wcMemGlob.stagingRingBuffer);
         p_Var3 = local_88;
         uVar4 = local_90;
@@ -2272,30 +2271,30 @@ UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData>::UploadPage
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                              ,0x50a,ASSERT_TYPE_ASSERT,"(ringBufferPtr)","%s");
         }
-        pUVar9->pageArgsGPU = (UIBPageArgsGPU *)((ulonglong)local_68 + (longlong)pvVar5);
-        pUVar9->stagingBufferGPU = (uchar *)((ulonglong)local_64 + (longlong)pvVar5);
+        pUVar8->pageArgsGPU = (UIBPageArgsGPU *)((ulonglong)local_68 + (longlong)pvVar5);
+        pUVar8->stagingBufferGPU = (uchar *)((ulonglong)local_64 + (longlong)pvVar5);
         do {
-          if (uVar2 <= (uint)uVar8) break;
-          (*p_Var3)(uVar4,this->backend[uVar1].pageArgsToUpload + uVar8,uVar7);
-          uVar8 = (ulonglong)((uint)uVar8 + 1);
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < 0x800);
+          if (uVar2 <= (uint)uVar7) break;
+          (*p_Var3)(uVar4,this->backend[uVar1].pageArgsToUpload + uVar7,xCount);
+          uVar7 = (ulonglong)((uint)uVar7 + 1);
+          xCount = xCount + 1;
+        } while (xCount < 0x800);
         R_EndWrappedBufferDataWrite(&s_wcMemGlob.stagingRingBuffer);
-        param_1 = local_78;
-        pUVar9 = local_80;
+        state = local_78;
+        pUVar8 = local_80;
         local_80->pageArgsGPU = (UIBPageArgsGPU *)0x0;
         local_80->stagingBufferGPU = (uchar *)0x0;
-        R_Dispatch(local_78,uVar7,1,1);
-        if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
-          R_ComputeWaitForCompute(param_1,PIPE_FLUSH_FULL);
+        R_Dispatch(local_78,xCount,1,1);
+        if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+          R_ComputeWaitForCompute(state,PIPE_FLUSH_FULL);
         }
-        else if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
-          (**(code **)(*(longlong *)param_1->_padding_ + 0x218))
-                    ((longlong *)param_1->_padding_,0x8c00000,0,0xffffffff00);
+        else if (state->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
+          (**(code **)(*(longlong *)state->_padding_ + 0x218))
+                    ((longlong *)state->_padding_,0x8c00000,0,0xffffffff00);
         }
-        uVar11 = (ulonglong)(uVar10 + 1);
+        uVar10 = (ulonglong)(uVar9 + 1);
         uVar4 = (uint)local_98;
-      } while (uVar10 + 1 < (uint)local_70);
+      } while (uVar9 + 1 < (uint)local_70);
     }
   }
   return;
@@ -2323,8 +2322,8 @@ UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData>::UploadPage
 void __thiscall
 UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData>::UploadPages
           (UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData> *this,
-          ComputeCmdBufState *param_1,GfxBackEndData *param_2,ComputeShader *param_3,
-          ComputeShader *param_4,_func___cdecl_void_uint_UGBPageArgs_ptr_uint *param_5)
+          ComputeCmdBufState *state,GfxBackEndData *data,ComputeShader *pagingShader,
+          ComputeShader *clearShader,_func___cdecl_void_uint_UGBPageArgs_ptr_uint *uploadFunc)
 
 {
   uint uVar1;
@@ -2333,11 +2332,11 @@ UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData>::UploadPage
   uint uVar4;
   void *pvVar5;
   int iVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData> *pUVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  uint xCount;
+  ulonglong uVar7;
+  UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData> *pUVar8;
+  uint uVar9;
+  ulonglong uVar10;
   undefined1 auStackY_c8 [32];
   GfxShaderBufferRWView *local_98;
   uint local_90;
@@ -2350,48 +2349,48 @@ UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData>::UploadPage
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_88 = param_5;
-  uVar1 = param_2->smpFrame;
+  local_88 = uploadFunc;
+  uVar1 = data->smpFrame;
   uVar2 = this->backend[uVar1].pageArgUploadCount;
   if ((this->allocedVirtPageCount != 0) && (uVar2 != 0)) {
     local_90 = uVar1;
     local_80 = this;
-    local_78 = param_1;
+    local_78 = state;
     if (this->backend[uVar1].backendReady == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                          0x53e,ASSERT_TYPE_ASSERT,"(curBackend.backendReady)","%s");
     }
     local_98 = (GfxShaderBufferRWView *)&s_wcMemGlob.stagingRingBuffer._padding_;
-    R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_98);
-    uVar8 = 0;
+    R_SetComputeViews(state,0,1,(GfxShaderBufferView **)&local_98);
+    uVar7 = 0;
     local_98 = &this->physBuffer->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_98,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,0,1,&local_98,(uint *)0x0);
     local_98 = &this->virtPageTableBuffer->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,&local_98,(uint *)0x0);
+    R_SetComputeRWViewsWithCounters(state,1,1,&local_98,(uint *)0x0);
     if (this->physPageDataBuffer != (GfxWrappedRWBuffer *)0x0) {
       local_98 = &this->physPageDataBuffer->rwView;
-      R_SetComputeRWViewsWithCounters(param_1,2,1,&local_98,(uint *)0x0);
+      R_SetComputeRWViewsWithCounters(state,2,1,&local_98,(uint *)0x0);
     }
-    R_SetComputeShader(param_1,param_3);
+    R_SetComputeShader(state,pagingShader);
     local_70 = (ulonglong)uVar2 + 0x1ff >> 9;
     if ((int)local_70 != 0) {
       uVar4 = (int)local_70 - 1;
       local_98 = (GfxShaderBufferRWView *)CONCAT44(local_98._4_4_,uVar4);
-      pUVar9 = this;
-      uVar11 = uVar8;
+      pUVar8 = this;
+      uVar10 = uVar7;
       do {
-        uVar7 = 0;
-        uVar10 = (uint)uVar11;
-        if (uVar10 < uVar4) {
+        xCount = 0;
+        uVar9 = (uint)uVar10;
+        if (uVar9 < uVar4) {
           iVar6 = 0x200;
         }
         else {
-          iVar6 = uVar2 + uVar10 * -0x200;
+          iVar6 = uVar2 + uVar9 * -0x200;
         }
-        local_68 = UGBWCRing::Allocate(&s_wcMemGlob.stagingRing,param_1,iVar6 * 0x508);
+        local_68 = UGBWCRing::Allocate(&s_wcMemGlob.stagingRing,state,iVar6 * 0x508);
         local_64 = local_68 + iVar6 * 8;
-        R_UploadAndSetComputeConstants(param_1,0,&local_68,0x10,(void *)0x0);
+        R_UploadAndSetComputeConstants(state,0,&local_68,0x10,(void *)0x0);
         pvVar5 = R_BeginWrappedBufferDataWrite(&s_wcMemGlob.stagingRingBuffer);
         p_Var3 = local_88;
         uVar4 = local_90;
@@ -2400,30 +2399,30 @@ UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData>::UploadPage
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                              ,0x50a,ASSERT_TYPE_ASSERT,"(ringBufferPtr)","%s");
         }
-        pUVar9->pageArgsGPU = (UGBPageArgsGPU *)((ulonglong)local_68 + (longlong)pvVar5);
-        pUVar9->stagingBufferGPU = (uchar *)((ulonglong)local_64 + (longlong)pvVar5);
+        pUVar8->pageArgsGPU = (UGBPageArgsGPU *)((ulonglong)local_68 + (longlong)pvVar5);
+        pUVar8->stagingBufferGPU = (uchar *)((ulonglong)local_64 + (longlong)pvVar5);
         do {
-          if (uVar2 <= (uint)uVar8) break;
-          (*p_Var3)(uVar4,this->backend[uVar1].pageArgsToUpload + uVar8,uVar7);
-          uVar8 = (ulonglong)((uint)uVar8 + 1);
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < 0x200);
+          if (uVar2 <= (uint)uVar7) break;
+          (*p_Var3)(uVar4,this->backend[uVar1].pageArgsToUpload + uVar7,xCount);
+          uVar7 = (ulonglong)((uint)uVar7 + 1);
+          xCount = xCount + 1;
+        } while (xCount < 0x200);
         R_EndWrappedBufferDataWrite(&s_wcMemGlob.stagingRingBuffer);
-        param_1 = local_78;
-        pUVar9 = local_80;
+        state = local_78;
+        pUVar8 = local_80;
         local_80->pageArgsGPU = (UGBPageArgsGPU *)0x0;
         local_80->stagingBufferGPU = (uchar *)0x0;
-        R_Dispatch(local_78,uVar7,1,1);
-        if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
-          R_ComputeWaitForCompute(param_1,PIPE_FLUSH_FULL);
+        R_Dispatch(local_78,xCount,1,1);
+        if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+          R_ComputeWaitForCompute(state,PIPE_FLUSH_FULL);
         }
-        else if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
-          (**(code **)(*(longlong *)param_1->_padding_ + 0x218))
-                    ((longlong *)param_1->_padding_,0x8c00000,0,0xffffffff00);
+        else if (state->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
+          (**(code **)(*(longlong *)state->_padding_ + 0x218))
+                    ((longlong *)state->_padding_,0x8c00000,0,0xffffffff00);
         }
-        uVar11 = (ulonglong)(uVar10 + 1);
+        uVar10 = (ulonglong)(uVar9 + 1);
         uVar4 = (uint)local_98;
-      } while (uVar10 + 1 < (uint)local_70);
+      } while (uVar9 + 1 < (uint)local_70);
     }
   }
   return;
@@ -2432,11 +2431,11 @@ UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData>::UploadPage
 
 // 140AF6640  R_UVB_MarkXSurfPagesResident  (gfx_d3d/r_unified_geo_buffers.cpp:1480)
 
-void __cdecl R_UVB_MarkXSurfPagesResident(uint param_1,uint param_2)
+void __cdecl R_UVB_MarkXSurfPagesResident(uint ugbID,uint runningIndex)
 
 {
   UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData>::MarkXSurfPagesResident
-            (&s_uvbBuf,param_1);
+            (&s_uvbBuf,ugbID);
   return;
 }
 
@@ -2551,22 +2550,22 @@ void __cdecl R_UVB_MakeXSurfsResident(void)
 // ptradd PTRADD 1465505a8 -1 8
 // ptradd PTRADD 1465505a8 -1 8
 
-void __cdecl RB_UVB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3)
+void __cdecl RB_UVB_UploadPageArg(uint smpFrame,UGBPageArgs *pageArg,uint passArgIndex)
 
 {
   ushort uVar1;
   uint uVar2;
   XSurface *pXVar3;
-  XSurfaceShared *pXVar4;
-  uchar *puVar5;
-  int iVar6;
+  XSurfaceShared *handle;
+  uchar *puVar4;
+  int iVar5;
   uchar *_Dst;
-  int iVar7;
+  int iVar6;
   
-  uVar1 = param_2->xsurfUGBID;
-  iVar7 = param_2->virtPageID - s_uvbBuf.backend[param_1].surfInfo[uVar1].vpageStart;
-  pXVar3 = s_ugbBackendGlob[param_1].xsurfaces[uVar1];
-  if ((iVar7 < 0) || ((int)(uint)s_uvbBuf.backend[param_1].surfInfo[uVar1].vpageCount <= iVar7)) {
+  uVar1 = pageArg->xsurfUGBID;
+  iVar6 = pageArg->virtPageID - s_uvbBuf.backend[smpFrame].surfInfo[uVar1].vpageStart;
+  pXVar3 = s_ugbBackendGlob[smpFrame].xsurfaces[uVar1];
+  if ((iVar6 < 0) || ((int)(uint)s_uvbBuf.backend[smpFrame].surfInfo[uVar1].vpageCount <= iVar6)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x5ef,ASSERT_TYPE_ASSERT,
@@ -2582,25 +2581,25 @@ void __cdecl RB_UVB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x5f1,ASSERT_TYPE_ASSERT,"(s_uvbBuf.stagingBufferGPU)","%s");
   }
-  if (pXVar3->ugbID != param_2->xsurfUGBID) {
+  if (pXVar3->ugbID != pageArg->xsurfUGBID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x5f2,ASSERT_TYPE_ASSERT,"(xsurf->ugbID == pageArg.xsurfUGBID)","%s");
   }
-  iVar6 = (uint)pXVar3->vertCount + iVar7 * -0x40;
-  if (0x40 < iVar6) {
-    iVar6 = 0x40;
+  iVar5 = (uint)pXVar3->vertCount + iVar6 * -0x40;
+  if (0x40 < iVar5) {
+    iVar5 = 0x40;
   }
-  if (0x3f < iVar6 - 1U) {
+  if (0x3f < iVar5 - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x5f7,ASSERT_TYPE_ASSERT,"(pageVertCount > 0 && pageVertCount <= ( 64 ))",
                        "%s");
   }
   uVar2 = pXVar3->sharedVertDataOffset;
-  pXVar4 = pXVar3->shared;
-  _Dst = s_uvbBuf.stagingBufferGPU + param_3 * 0x500;
-  if (pXVar4->dataSize <= uVar2) {
+  handle = pXVar3->shared;
+  _Dst = s_uvbBuf.stagingBufferGPU + passArgIndex * 0x500;
+  if (handle->dataSize <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.h",0x21,
                        ASSERT_TYPE_ASSERT,
@@ -2609,18 +2608,18 @@ void __cdecl RB_UVB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3
                        "surface->sharedVertDataOffset doesn\'t index surface->shared->dataSize\n\t%i not in [0, %i)"
                       );
   }
-  if ((pXVar4->flags & STREAMED) == NONE) {
-    puVar5 = (pXVar4->data).residentData;
+  if ((handle->flags & STREAMED) == NONE) {
+    puVar4 = (handle->data).residentData;
   }
   else {
-    puVar5 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)pXVar4);
+    puVar4 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)handle);
   }
-  memcpy(_Dst,puVar5 + (longlong)(iVar7 * 0x40) * 0x14 + (ulonglong)uVar2,(longlong)iVar6 * 0x14);
-  if (iVar6 < 0x40) {
-    memset(_Dst + (longlong)iVar6 * 0x14,0,(longlong)(0x40 - iVar6) * 0x14);
+  memcpy(_Dst,puVar4 + (longlong)(iVar6 * 0x40) * 0x14 + (ulonglong)uVar2,(longlong)iVar5 * 0x14);
+  if (iVar5 < 0x40) {
+    memset(_Dst + (longlong)iVar5 * 0x14,0,(longlong)(0x40 - iVar5) * 0x14);
   }
-  s_uvbBuf.pageArgsGPU[param_3].physPageID = param_2->physPageID;
-  s_uvbBuf.pageArgsGPU[param_3].virtPageID = param_2->virtPageID;
+  s_uvbBuf.pageArgsGPU[passArgIndex].physPageID = pageArg->physPageID;
+  s_uvbBuf.pageArgsGPU[passArgIndex].virtPageID = pageArg->virtPageID;
   return;
 }
 
@@ -2654,39 +2653,38 @@ void __cdecl RB_UVB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_UVB_UploadPages(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl RB_UVB_UploadPages(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"Begin UVB backend");
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Begin UVB backend");
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_BeginTimer(GPU_TIMER_UVB_COPY_VERT_PAGES);
   }
   UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData>::UploadPages
-            (&s_uvbBuf,param_1,param_2,rgp.uvbCopyVertPages,rgp.uvbClearVertPages,
-             RB_UVB_UploadPageArg);
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+            (&s_uvbBuf,state,data,rgp.uvbCopyVertPages,rgp.uvbClearVertPages,RB_UVB_UploadPageArg);
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_EndTimer();
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfEndNamedEvent((CmdBufState *)state);
   return;
 }
 
 
 // 140AF6360  R_UVB_GetSurfVirtPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1564)
 
-uint __cdecl R_UVB_GetSurfVirtPageStart(ushort param_1)
+uint __cdecl R_UVB_GetSurfVirtPageStart(ushort ugbID)
 
 {
-  return s_uvbBuf.surfInfo[param_1].vpageStart;
+  return s_uvbBuf.surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF1C90  RB_UVB_GetSurfVirtPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1572)
 
-uint __cdecl RB_UVB_GetSurfVirtPageStart(ushort param_1,uint param_2)
+uint __cdecl RB_UVB_GetSurfVirtPageStart(ushort ugbID,uint smpFrame)
 
 {
-  if (s_ugbBackendGlob[param_2].xsurfCount <= (uint)param_1) {
+  if (s_ugbBackendGlob[smpFrame].xsurfCount <= (uint)ugbID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x625,ASSERT_TYPE_ASSERT,
@@ -2694,14 +2692,14 @@ uint __cdecl RB_UVB_GetSurfVirtPageStart(ushort param_1,uint param_2)
                        "ugbID doesn\'t index s_ugbBackendGlob[smpFrame].xsurfCount\n\t%i not in [0, %i)"
                       );
   }
-  return s_uvbBuf.backend[param_2].surfInfo[param_1].vpageStart;
+  return s_uvbBuf.backend[smpFrame].surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF5A60  R_UOB_AllocateVirtualPages  (gfx_d3d/r_unified_geo_buffers.cpp:1582)
 // global s_uobBuf 146abbde8 HighGlobal uint (4)
 
-bool __cdecl R_UOB_AllocateVirtualPages(XSurface *param_1,ushort param_2)
+bool __cdecl R_UOB_AllocateVirtualPages(XSurface *xsurf,ushort ugbID)
 
 {
   longlong lVar1;
@@ -2715,61 +2713,61 @@ bool __cdecl R_UOB_AllocateVirtualPages(XSurface *param_1,ushort param_2)
   uint uVar9;
   ulonglong uVar10;
   
-  uVar10 = (ulonglong)param_2;
+  uVar10 = (ulonglong)ugbID;
   uVar9 = 0;
   lVar1 = uVar10 * 0x14;
   *(undefined8 *)(s_ugbGlob.surfOptBufInfo + uVar10) = 0;
   *(undefined8 *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 8) = 0;
   *(undefined4 *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 0x10) = 0;
-  uVar5 = param_1->flags;
+  uVar5 = xsurf->flags;
   uVar6 = uVar9;
   if ((char)uVar5 < '\0') {
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(0);
     s_ugbGlob.surfOptBufInfo[uVar10].vpageOffsets.secondUVOffset = uVar5;
-    uVar6 = (uint)param_1->vertCount * 4 + 0x3ff >> 10;
+    uVar6 = (uint)xsurf->vertCount * 4 + 0x3ff >> 10;
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
     *(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 2) = uVar5;
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
     *(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 2) = uVar5;
-    uVar6 = uVar6 + ((uint)param_1->vertCount * 4 + 0x3ff >> 10);
+    uVar6 = uVar6 + ((uint)xsurf->vertCount * 4 + 0x3ff >> 10);
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
     *(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 4) = uVar5;
-    uVar5 = param_1->flags;
+    uVar5 = xsurf->flags;
   }
   if ((uVar5 & 2) != 0) {
-    if (param_1->blendVerts == (ushort *)0x0) {
+    if (xsurf->blendVerts == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                          0x646,ASSERT_TYPE_ASSERT,"(xsurf->blendVerts)","%s");
     }
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
     *(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 4) = uVar5;
-    uVar6 = uVar6 + (int)((ulonglong)param_1->blendVertSize + 0x3ff >> 10);
+    uVar6 = uVar6 + (int)((ulonglong)xsurf->blendVertSize + 0x3ff >> 10);
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
     *(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 6) = uVar5;
-    uVar5 = param_1->flags;
+    uVar5 = xsurf->flags;
   }
   if ((uVar5 & 8) != 0) {
-    if (param_1->lmapCoords == (PackedLmapCoords *)0x0) {
+    if (xsurf->lmapCoords == (PackedLmapCoords *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                          0x650,ASSERT_TYPE_ASSERT,"(xsurf->lmapCoords)","%s");
     }
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
     *(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 6) = uVar5;
-    uVar6 = uVar6 + ((uint)param_1->vertCount * 4 + 0x3ff >> 10);
+    uVar6 = uVar6 + ((uint)xsurf->vertCount * 4 + 0x3ff >> 10);
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
     *(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 8) = uVar5;
-    uVar5 = param_1->flags;
+    uVar5 = xsurf->flags;
   }
   if ((uVar5 & 1) != 0) {
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
     *(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 8) = uVar5;
-    uVar6 = uVar6 + ((uint)param_1->vertCount * 4 + 0x3ff >> 10);
+    uVar6 = uVar6 + ((uint)xsurf->vertCount * 4 + 0x3ff >> 10);
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
     *(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 10) = uVar5;
   }
-  pBVar2 = param_1->blendShapesRecalcTangentFrameData;
+  pBVar2 = xsurf->blendShapesRecalcTangentFrameData;
   if (pBVar2 != (BlendShapesRecalcTangentFrameData *)0x0) {
     if (pBVar2->topologicalData == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2782,7 +2780,7 @@ bool __cdecl R_UOB_AllocateVirtualPages(XSurface *param_1,ushort param_2)
     uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
     *(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + lVar1 + 0x10) = uVar5;
   }
-  pBVar3 = param_1->blendShapesPerVert;
+  pBVar3 = xsurf->blendShapesPerVert;
   if (pBVar3 != (BlendShapesPerVert *)0x0) {
     if (pBVar3->perVertBlendShapeData == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2826,12 +2824,12 @@ bool __cdecl R_UOB_AllocateVirtualPages(XSurface *param_1,ushort param_2)
 
 // 140AF6330  R_UOB_MarkXSurfPagesResident  (gfx_d3d/r_unified_geo_buffers.cpp:1687)
 
-void __cdecl R_UOB_MarkXSurfPagesResident(uint param_1,uint param_2)
+void __cdecl R_UOB_MarkXSurfPagesResident(uint ugbID,uint runningIndex)
 
 {
-  if (s_uobBuf.surfInfo[param_1].vpageCount != 0) {
+  if (s_uobBuf.surfInfo[ugbID].vpageCount != 0) {
     UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData>::MarkXSurfPagesResident
-              (&s_uobBuf,param_1);
+              (&s_uobBuf,ugbID);
     return;
   }
   return;
@@ -2947,23 +2945,25 @@ void __cdecl R_UOB_MakeXSurfsResident(void)
 // global s_uobBuf 146abbe20 HighGlobal uchar * (8)
 // ptradd PTRADD 146abbe20 -1 1
 
-void __cdecl RB_UOB_CopyToStaging(int param_1,uint param_2,uint param_3,uint param_4,uchar *param_5)
+void __cdecl
+RB_UOB_CopyToStaging
+          (int localPageIndex,uint stagingByteOffset,uint vpageOffset,uint dataSize,uchar *data)
 
 {
   uchar *_Dst;
   int iVar1;
   
-  iVar1 = param_4 + (param_1 - param_3) * -0x400;
+  iVar1 = dataSize + (localPageIndex - vpageOffset) * -0x400;
   if (0x400 < iVar1) {
     iVar1 = 0x400;
   }
-  if (param_5 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x6be,ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  _Dst = s_uobBuf.stagingBufferGPU + param_2;
-  memcpy(_Dst,param_5 + (int)((param_1 - param_3) * 0x400),(longlong)iVar1);
+  _Dst = s_uobBuf.stagingBufferGPU + stagingByteOffset;
+  memcpy(_Dst,data + (int)((localPageIndex - vpageOffset) * 0x400),(longlong)iVar1);
   if (iVar1 < 0x400) {
     memset(_Dst + iVar1,0,(longlong)(0x400 - iVar1));
   }
@@ -2977,7 +2977,7 @@ void __cdecl RB_UOB_CopyToStaging(int param_1,uint param_2,uint param_3,uint par
 // ptradd PTRADD 146abbe18 -1 8
 // ptradd PTRADD 146abbe18 -1 8
 
-void __cdecl RB_UOB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3)
+void __cdecl RB_UOB_UploadPageArg(uint smpFrame,UGBPageArgs *pageArg,uint passArgIndex)
 
 {
   ushort *puVar1;
@@ -2988,16 +2988,17 @@ void __cdecl RB_UOB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3
   uchar *puVar6;
   ushort uVar7;
   ulonglong uVar8;
-  uint uVar9;
-  int iVar10;
+  uint stagingByteOffset;
+  int localPageIndex;
   
-  uVar5 = (ulonglong)param_1;
-  uVar8 = (ulonglong)param_2->xsurfUGBID;
-  uVar9 = param_3 << 10;
-  iVar10 = param_2->virtPageID - s_uobBuf.backend[uVar5].surfInfo[uVar8].vpageStart;
+  uVar5 = (ulonglong)smpFrame;
+  uVar8 = (ulonglong)pageArg->xsurfUGBID;
+  stagingByteOffset = passArgIndex << 10;
+  localPageIndex = pageArg->virtPageID - s_uobBuf.backend[uVar5].surfInfo[uVar8].vpageStart;
   pXVar3 = s_ugbBackendGlob[uVar5].xsurfaces[uVar8];
   puVar1 = (ushort *)(uVar5 * 0x200020 + 0x149639700 + uVar8 * 0x14);
-  if ((iVar10 < 0) || ((int)(uint)s_uobBuf.backend[uVar5].surfInfo[uVar8].vpageCount <= iVar10)) {
+  if ((localPageIndex < 0) ||
+     ((int)(uint)s_uobBuf.backend[uVar5].surfInfo[uVar8].vpageCount <= localPageIndex)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x6db,ASSERT_TYPE_ASSERT,
@@ -3013,13 +3014,13 @@ void __cdecl RB_UOB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x6dd,ASSERT_TYPE_ASSERT,"(s_uobBuf.stagingBufferGPU)","%s");
   }
-  if (pXVar3->ugbID != param_2->xsurfUGBID) {
+  if (pXVar3->ugbID != pageArg->xsurfUGBID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x6de,ASSERT_TYPE_ASSERT,"(xsurf->ugbID == pageArg.xsurfUGBID)","%s");
   }
   uVar7 = puVar1[1];
-  if (iVar10 < (int)(uint)uVar7) {
+  if (localPageIndex < (int)(uint)uVar7) {
     uVar2 = pXVar3->sharedSecondUVDataOffset;
     if (uVar2 == 0xffffffff) {
       puVar6 = (uchar *)0x0;
@@ -3043,10 +3044,11 @@ void __cdecl RB_UOB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3
         puVar6 = puVar6 + uVar2;
       }
     }
-    RB_UOB_CopyToStaging(iVar10,uVar9,(uint)*puVar1,(uint)pXVar3->vertCount << 2,puVar6);
+    RB_UOB_CopyToStaging
+              (localPageIndex,stagingByteOffset,(uint)*puVar1,(uint)pXVar3->vertCount << 2,puVar6);
     goto LAB_140af1a9d;
   }
-  if (iVar10 < (int)(uint)puVar1[2]) {
+  if (localPageIndex < (int)(uint)puVar1[2]) {
     uVar2 = pXVar3->sharedNormalTransformDataOffset;
     if (uVar2 == 0xffffffff) {
 LAB_140af19ff:
@@ -3075,33 +3077,34 @@ LAB_140af19ff:
     }
   }
   else {
-    if (iVar10 < (int)(uint)puVar1[3]) {
+    if (localPageIndex < (int)(uint)puVar1[3]) {
       RB_UOB_CopyToStaging
-                (iVar10,uVar9,(uint)puVar1[2],pXVar3->blendVertSize,(uchar *)pXVar3->blendVerts);
+                (localPageIndex,stagingByteOffset,(uint)puVar1[2],pXVar3->blendVertSize,
+                 (uchar *)pXVar3->blendVerts);
       goto LAB_140af1a9d;
     }
     uVar7 = puVar1[4];
-    if (iVar10 < (int)(uint)uVar7) {
+    if (localPageIndex < (int)(uint)uVar7) {
       RB_UOB_CopyToStaging
-                (iVar10,uVar9,(uint)puVar1[3],(uint)pXVar3->vertCount << 2,
+                (localPageIndex,stagingByteOffset,(uint)puVar1[3],(uint)pXVar3->vertCount << 2,
                  (uchar *)pXVar3->lmapCoords);
       goto LAB_140af1a9d;
     }
-    if ((int)(uint)puVar1[5] <= iVar10) {
-      if (iVar10 < (int)(uint)puVar1[8]) {
+    if ((int)(uint)puVar1[5] <= localPageIndex) {
+      if (localPageIndex < (int)(uint)puVar1[8]) {
         RB_UOB_CopyToStaging
-                  (iVar10,uVar9,(uint)puVar1[7],
+                  (localPageIndex,stagingByteOffset,(uint)puVar1[7],
                    pXVar3->blendShapesRecalcTangentFrameData->bufferSize,
                    (uchar *)pXVar3->blendShapesRecalcTangentFrameData->topologicalData);
       }
       else {
-        if ((int)(uint)puVar1[9] <= iVar10) {
+        if ((int)(uint)puVar1[9] <= localPageIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                              ,0x721,ASSERT_TYPE_ASSERT,"","Invalid page index for surf");
         }
         RB_UOB_CopyToStaging
-                  (iVar10,uVar9,(uint)puVar1[8],
+                  (localPageIndex,stagingByteOffset,(uint)puVar1[8],
                    pXVar3->blendShapesPerVert->perVertBlendShapeDataSize,
                    (uchar *)pXVar3->blendShapesPerVert->perVertBlendShapeData);
       }
@@ -3129,10 +3132,11 @@ LAB_140af19ff:
       uVar7 = puVar1[4];
     }
   }
-  RB_UOB_CopyToStaging(iVar10,uVar9,(uint)uVar7,(uint)pXVar3->vertCount << 2,puVar6);
+  RB_UOB_CopyToStaging
+            (localPageIndex,stagingByteOffset,(uint)uVar7,(uint)pXVar3->vertCount << 2,puVar6);
 LAB_140af1a9d:
-  s_uobBuf.pageArgsGPU[param_3].physPageID = param_2->physPageID;
-  s_uobBuf.pageArgsGPU[param_3].virtPageID = param_2->virtPageID;
+  s_uobBuf.pageArgsGPU[passArgIndex].physPageID = pageArg->physPageID;
+  s_uobBuf.pageArgsGPU[passArgIndex].virtPageID = pageArg->virtPageID;
   return;
 }
 
@@ -3166,38 +3170,38 @@ LAB_140af1a9d:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_UOB_UploadPages(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl RB_UOB_UploadPages(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"Begin UOB backend");
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Begin UOB backend");
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_BeginTimer(GPU_TIMER_UOB_COPY_VERT_PAGES);
   }
   UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData>::UploadPages
-            (&s_uobBuf,param_1,param_2,rgp.uobCopyPages,rgp.uobClearPages,RB_UOB_UploadPageArg);
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+            (&s_uobBuf,state,data,rgp.uobCopyPages,rgp.uobClearPages,RB_UOB_UploadPageArg);
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_EndTimer();
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfEndNamedEvent((CmdBufState *)state);
   return;
 }
 
 
 // 140AF6020  R_UOB_GetSurfVirtPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1850)
 
-uint __cdecl R_UOB_GetSurfVirtPageStart(ushort param_1)
+uint __cdecl R_UOB_GetSurfVirtPageStart(ushort ugbID)
 
 {
-  return s_uobBuf.surfInfo[param_1].vpageStart;
+  return s_uobBuf.surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF15F0  RB_UOB_GetSurfVirtPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1857)
 
-uint __cdecl RB_UOB_GetSurfVirtPageStart(ushort param_1,uint param_2)
+uint __cdecl RB_UOB_GetSurfVirtPageStart(ushort ugbID,uint smpFrame)
 
 {
-  if (s_ugbBackendGlob[param_2].xsurfCount <= (uint)param_1) {
+  if (s_ugbBackendGlob[smpFrame].xsurfCount <= (uint)ugbID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x742,ASSERT_TYPE_ASSERT,
@@ -3205,87 +3209,87 @@ uint __cdecl RB_UOB_GetSurfVirtPageStart(ushort param_1,uint param_2)
                        "ugbID doesn\'t index s_ugbBackendGlob[smpFrame].xsurfCount\n\t%i not in [0, %i)"
                       );
   }
-  return s_uobBuf.backend[param_2].surfInfo[param_1].vpageStart;
+  return s_uobBuf.backend[smpFrame].surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF5ED0  R_UOB_GetBlendInfoVPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1865)
 
-uint __cdecl R_UOB_GetBlendInfoVPageStart(ushort param_1)
+uint __cdecl R_UOB_GetBlendInfoVPageStart(ushort ugbID)
 
 {
-  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)param_1 * 0x14 + 4) +
-         s_uobBuf.surfInfo[param_1].vpageStart;
+  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)ugbID * 0x14 + 4) +
+         s_uobBuf.surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF5F60  R_UOB_GetLMapUVVPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1873)
 
-uint __cdecl R_UOB_GetLMapUVVPageStart(ushort param_1)
+uint __cdecl R_UOB_GetLMapUVVPageStart(ushort ugbID)
 
 {
-  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)param_1 * 0x14 + 6) +
-         s_uobBuf.surfInfo[param_1].vpageStart;
+  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)ugbID * 0x14 + 6) +
+         s_uobBuf.surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF5F30  R_UOB_GetColorDataPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1881)
 
-uint __cdecl R_UOB_GetColorDataPageStart(ushort param_1)
+uint __cdecl R_UOB_GetColorDataPageStart(ushort ugbID)
 
 {
-  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)param_1 * 0x14 + 8) +
-         s_uobBuf.surfInfo[param_1].vpageStart;
+  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)ugbID * 0x14 + 8) +
+         s_uobBuf.surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF5FF0  R_UOB_GetSecondUVVPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1889)
 
-uint __cdecl R_UOB_GetSecondUVVPageStart(ushort param_1)
+uint __cdecl R_UOB_GetSecondUVVPageStart(ushort ugbID)
 
 {
-  return (uint)s_ugbGlob.surfOptBufInfo[param_1].vpageOffsets.secondUVOffset +
-         s_uobBuf.surfInfo[param_1].vpageStart;
+  return (uint)s_ugbGlob.surfOptBufInfo[ugbID].vpageOffsets.secondUVOffset +
+         s_uobBuf.surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF5F90  R_UOB_GetNormalTransformVPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1897)
 
-uint __cdecl R_UOB_GetNormalTransformVPageStart(ushort param_1)
+uint __cdecl R_UOB_GetNormalTransformVPageStart(ushort ugbID)
 
 {
-  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)param_1 * 0x14 + 2) +
-         s_uobBuf.surfInfo[param_1].vpageStart;
+  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)ugbID * 0x14 + 2) +
+         s_uobBuf.surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF5FC0  R_UOB_GetRecalcTangentFrameDataVPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1923)
 
-uint __cdecl R_UOB_GetRecalcTangentFrameDataVPageStart(ushort param_1)
+uint __cdecl R_UOB_GetRecalcTangentFrameDataVPageStart(ushort ugbID)
 
 {
-  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)param_1 * 0x14 + 0xe) +
-         s_uobBuf.surfInfo[param_1].vpageStart;
+  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)ugbID * 0x14 + 0xe) +
+         s_uobBuf.surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF5F00  R_UOB_GetBlendShapesPerVertDataVPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:1932)
 
-uint __cdecl R_UOB_GetBlendShapesPerVertDataVPageStart(ushort param_1)
+uint __cdecl R_UOB_GetBlendShapesPerVertDataVPageStart(ushort ugbID)
 
 {
-  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)param_1 * 0x14 + 0x10) +
-         s_uobBuf.surfInfo[param_1].vpageStart;
+  return (uint)*(ushort *)((longlong)s_ugbGlob.surfOptBufInfo + (ulonglong)ugbID * 0x14 + 0x10) +
+         s_uobBuf.surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF5A40  R_UIB_MarkXSurfPagesResident  (gfx_d3d/r_unified_geo_buffers.cpp:1952)
 
-void __cdecl R_UIB_MarkXSurfPagesResident(uint param_1,uint param_2)
+void __cdecl R_UIB_MarkXSurfPagesResident(uint index,uint runningIndex)
 
 {
   UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData>::MarkXSurfPagesResident
-            (&s_uibBuf,param_1);
+            (&s_uibBuf,index);
   return;
 }
 
@@ -3401,26 +3405,26 @@ void __cdecl R_UIB_MakeXSurfsResident(void)
 // ptradd PTRADD 1471c3e88 -1 32
 // ptradd PTRADD 1471c3e88 -1 32
 
-void __cdecl RB_UIB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3)
+void __cdecl RB_UIB_UploadPageArg(uint smpFrame,UGBPageArgs *pageArg,uint passArgIndex)
 
 {
   undefined8 uVar1;
   ushort uVar2;
   uint uVar3;
   XSurface *pXVar4;
-  XSurfaceShared *pXVar5;
-  undefined8 uVar6;
+  XSurfaceShared *handle;
+  undefined8 uVar5;
+  UIBPageArgsGPU *pUVar6;
   UIBPageArgsGPU *pUVar7;
-  UIBPageArgsGPU *pUVar8;
-  uchar *puVar9;
+  uchar *puVar8;
+  int iVar9;
   int iVar10;
-  int iVar11;
-  uchar *puVar12;
+  uchar *puVar11;
   
-  uVar2 = param_2->xsurfUGBID;
-  iVar10 = param_2->virtPageID - s_uibBuf.backend[param_1].surfInfo[uVar2].vpageStart;
-  pXVar4 = s_ugbBackendGlob[param_1].xsurfaces[uVar2];
-  if ((iVar10 < 0) || ((int)(uint)s_uibBuf.backend[param_1].surfInfo[uVar2].vpageCount <= iVar10)) {
+  uVar2 = pageArg->xsurfUGBID;
+  iVar9 = pageArg->virtPageID - s_uibBuf.backend[smpFrame].surfInfo[uVar2].vpageStart;
+  pXVar4 = s_ugbBackendGlob[smpFrame].xsurfaces[uVar2];
+  if ((iVar9 < 0) || ((int)(uint)s_uibBuf.backend[smpFrame].surfInfo[uVar2].vpageCount <= iVar9)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x7c7,ASSERT_TYPE_ASSERT,
@@ -3436,24 +3440,24 @@ void __cdecl RB_UIB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x7c9,ASSERT_TYPE_ASSERT,"(s_uibBuf.stagingBufferGPU)","%s");
   }
-  if (pXVar4->ugbID != param_2->xsurfUGBID) {
+  if (pXVar4->ugbID != pageArg->xsurfUGBID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x7ca,ASSERT_TYPE_ASSERT,"(xsurf->ugbID == pageArg.xsurfUGBID)","%s");
   }
-  iVar11 = (uint)pXVar4->triCount + iVar10 * -0x40;
-  if (0x40 < iVar11) {
-    iVar11 = 0x40;
+  iVar10 = (uint)pXVar4->triCount + iVar9 * -0x40;
+  if (0x40 < iVar10) {
+    iVar10 = 0x40;
   }
-  if (0x3f < iVar11 - 1U) {
+  if (0x3f < iVar10 - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        1999,ASSERT_TYPE_ASSERT,"(pageTriCount > 0 && pageTriCount <= ( 64 ))","%s");
   }
-  pXVar5 = pXVar4->shared;
+  handle = pXVar4->shared;
   uVar3 = pXVar4->sharedIndexDataOffset;
-  puVar12 = s_uibBuf.stagingBufferGPU + param_3 * 0x180;
-  if (pXVar5->dataSize <= uVar3) {
+  puVar11 = s_uibBuf.stagingBufferGPU + passArgIndex * 0x180;
+  if (handle->dataSize <= uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.h",0x2e,
                        ASSERT_TYPE_ASSERT,
@@ -3462,25 +3466,25 @@ void __cdecl RB_UIB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3
                        "surface->sharedIndexDataOffset doesn\'t index surface->shared->dataSize\n\t%i not in [0, %i)"
                       );
   }
-  if ((pXVar5->flags & STREAMED) == NONE) {
-    puVar9 = (pXVar5->data).residentData;
+  if ((handle->flags & STREAMED) == NONE) {
+    puVar8 = (handle->data).residentData;
   }
   else {
-    puVar9 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)pXVar5);
+    puVar8 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)handle);
   }
-  if (((ulonglong)(puVar9 + uVar3) & 0xf) != 0) {
+  if (((ulonglong)(puVar8 + uVar3) & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.h",0x30,
                        ASSERT_TYPE_ASSERT,"(IsAligned( indices, 16 ))","%s");
   }
-  memcpy(puVar12,puVar9 + uVar3 + (longlong)(iVar10 * 0xc0) * 2,(longlong)(iVar11 * 6));
-  if (iVar11 < 0x40) {
-    memset(puVar12 + iVar11 * 6,0,(longlong)((0x40 - iVar11) * 6));
+  memcpy(puVar11,puVar8 + uVar3 + (longlong)(iVar9 * 0xc0) * 2,(longlong)(iVar10 * 6));
+  if (iVar10 < 0x40) {
+    memset(puVar11 + iVar10 * 6,0,(longlong)((0x40 - iVar10) * 6));
   }
-  *(uint *)((longlong)&s_uibBuf.pageArgsGPU[param_3]._padding_ + 4) = param_2->physPageID;
-  *(uint *)&s_uibBuf.pageArgsGPU[param_3]._padding_ = param_2->virtPageID;
+  *(uint *)((longlong)&s_uibBuf.pageArgsGPU[passArgIndex]._padding_ + 4) = pageArg->physPageID;
+  *(uint *)&s_uibBuf.pageArgsGPU[passArgIndex]._padding_ = pageArg->virtPageID;
   uVar3 = pXVar4->sharedTriClusterDataOffset;
-  if (pXVar5->dataSize <= uVar3) {
+  if (handle->dataSize <= uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.h",0xa8,
                        ASSERT_TYPE_ASSERT,
@@ -3489,21 +3493,21 @@ void __cdecl RB_UIB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3
                        "surface->sharedTriClusterDataOffset doesn\'t index surface->shared->dataSize\n\t%i not in [0, %i)"
                       );
   }
-  if ((pXVar5->flags & STREAMED) == NONE) {
-    puVar12 = (pXVar5->data).residentData;
+  if ((handle->flags & STREAMED) == NONE) {
+    puVar11 = (handle->data).residentData;
   }
   else {
-    puVar12 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)pXVar5);
+    puVar11 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)handle);
   }
-  pUVar8 = s_uibBuf.pageArgsGPU;
-  uVar6 = *(undefined8 *)(puVar12 + (longlong)iVar10 * 0x18 + (ulonglong)uVar3 + 8);
-  uVar1 = *(undefined8 *)(puVar12 + (longlong)iVar10 * 0x18 + (ulonglong)uVar3 + 0x10);
-  pUVar7 = s_uibBuf.pageArgsGPU + param_3;
-  *(undefined8 *)&(pUVar7->triCluster).bounds =
-       *(undefined8 *)(puVar12 + (longlong)iVar10 * 0x18 + (ulonglong)uVar3);
-  *(undefined8 *)((longlong)&(pUVar7->triCluster).bounds + 8) = uVar6;
-  pUVar8[param_3].triCluster.t = (float)(int)uVar1;
-  pUVar8[param_3].triCluster.coneAngleCosine = (float)(int)((ulonglong)uVar1 >> 0x20);
+  pUVar7 = s_uibBuf.pageArgsGPU;
+  uVar5 = *(undefined8 *)(puVar11 + (longlong)iVar9 * 0x18 + (ulonglong)uVar3 + 8);
+  uVar1 = *(undefined8 *)(puVar11 + (longlong)iVar9 * 0x18 + (ulonglong)uVar3 + 0x10);
+  pUVar6 = s_uibBuf.pageArgsGPU + passArgIndex;
+  *(undefined8 *)&(pUVar6->triCluster).bounds =
+       *(undefined8 *)(puVar11 + (longlong)iVar9 * 0x18 + (ulonglong)uVar3);
+  *(undefined8 *)((longlong)&(pUVar6->triCluster).bounds + 8) = uVar5;
+  pUVar7[passArgIndex].triCluster.t = (float)(int)uVar1;
+  pUVar7[passArgIndex].triCluster.coneAngleCosine = (float)(int)((ulonglong)uVar1 >> 0x20);
   return;
 }
 
@@ -3537,39 +3541,39 @@ void __cdecl RB_UIB_UploadPageArg(uint param_1,UGBPageArgs *param_2,uint param_3
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_UIB_UploadPages(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl RB_UIB_UploadPages(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"Begin UIB backend");
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Begin UIB backend");
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_BeginTimer(GPU_TIMER_UIB_COPY_INDEX_PAGES);
   }
   UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData>::UploadPages
-            (&s_uibBuf,param_1,param_2,rgp.uibCopyIndexPages,rgp.uibClearIndexPages,
-             RB_UIB_UploadPageArg);
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+            (&s_uibBuf,state,data,rgp.uibCopyIndexPages,rgp.uibClearIndexPages,RB_UIB_UploadPageArg)
+  ;
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_EndTimer();
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfEndNamedEvent((CmdBufState *)state);
   return;
 }
 
 
 // 140AF5750  R_UIB_GetSurfVirtPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:2037)
 
-uint __cdecl R_UIB_GetSurfVirtPageStart(ushort param_1)
+uint __cdecl R_UIB_GetSurfVirtPageStart(ushort ugbID)
 
 {
-  return s_uibBuf.surfInfo[param_1].vpageStart;
+  return s_uibBuf.surfInfo[ugbID].vpageStart;
 }
 
 
 // 140AF0F70  RB_UIB_GetSurfVirtPageStart  (gfx_d3d/r_unified_geo_buffers.cpp:2045)
 
-uint __cdecl RB_UIB_GetSurfVirtPageStart(ushort param_1,uint param_2)
+uint __cdecl RB_UIB_GetSurfVirtPageStart(ushort ugbID,uint smpFrame)
 
 {
-  if (s_ugbBackendGlob[param_2].xsurfCount <= (uint)param_1) {
+  if (s_ugbBackendGlob[smpFrame].xsurfCount <= (uint)ugbID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x7fe,ASSERT_TYPE_ASSERT,
@@ -3577,7 +3581,7 @@ uint __cdecl RB_UIB_GetSurfVirtPageStart(ushort param_1,uint param_2)
                        "ugbID doesn\'t index s_ugbBackendGlob[smpFrame].xsurfCount\n\t%i not in [0, %i)"
                       );
   }
-  return s_uibBuf.backend[param_2].surfInfo[param_1].vpageStart;
+  return s_uibBuf.backend[smpFrame].surfInfo[ugbID].vpageStart;
 }
 
 
@@ -3697,8 +3701,8 @@ void __cdecl R_UGB_ShutDownStagingRingBuffer(void)
 void __cdecl R_UGB_InitBuffers(void)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  longlong lVar2;
+  GfxWrappedBuffer *buffer;
+  longlong lVar1;
   
   s_wcMemGlob.stagingRing.bufSize = 0x500000;
   s_wcMemGlob.stagingRing.cpuWriteLoopCount = 0;
@@ -3783,16 +3787,16 @@ void __cdecl R_UGB_InitBuffers(void)
             (&gfxBuf.xsurfUGBDataBuffer,GfxWrappedBuffer_Raw,0x18,0x10000,GFX_DATA_FORMAT_R32_UINT,9
              ,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,(uchar **)0x0,(void *)0x0,
              "UGB XSurf Data Buffer");
-  pGVar1 = gfxBuf.xsurfResidencyBitsBuffer;
-  lVar2 = 2;
+  buffer = gfxBuf.xsurfResidencyBitsBuffer;
+  lVar1 = 2;
   do {
     R_CreateGfxWrappedBuffer
-              (pGVar1,GfxWrappedBuffer_Raw,4,0x800,GFX_DATA_FORMAT_R32_UINT,10,
+              (buffer,GfxWrappedBuffer_Raw,4,0x800,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "UGB XSurf Residency Bit Buffer");
-    pGVar1 = pGVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    buffer = buffer + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
@@ -3805,8 +3809,8 @@ void __cdecl R_UGB_InitBuffers(void)
 void __cdecl R_UGB_ShutDownBuffers(void)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  longlong lVar2;
+  GfxWrappedBuffer *buffer;
+  longlong lVar1;
   
   R_ShutdownGfxWrappedBuffer(&s_wcMemGlob.stagingRingBuffer);
   R_ShutdownGfxWrappedBuffer(s_uvbBuf.physBuffer);
@@ -3825,13 +3829,13 @@ void __cdecl R_UGB_ShutDownBuffers(void)
     R_ShutdownGfxWrappedBuffer(s_uibBuf.physPageDataBuffer);
   }
   R_ShutdownGfxWrappedBuffer(&gfxBuf.xsurfUGBDataBuffer);
-  pGVar1 = gfxBuf.xsurfResidencyBitsBuffer;
-  lVar2 = 2;
+  buffer = gfxBuf.xsurfResidencyBitsBuffer;
+  lVar1 = 2;
   do {
-    R_ShutdownGfxWrappedBuffer(pGVar1);
-    pGVar1 = pGVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    R_ShutdownGfxWrappedBuffer(buffer);
+    buffer = buffer + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
@@ -3853,7 +3857,7 @@ void __cdecl R_UGB_ShutDownBuffers(void)
 /* WARNING: Removing unreachable block (ram,0x000140af42f0) */
 /* WARNING: Removing unreachable block (ram,0x000140af4172) */
 
-void __cdecl R_UGB_InitOrReset(bool param_1)
+void __cdecl R_UGB_InitOrReset(bool resetXSurfsDBState)
 
 {
   uint uVar1;
@@ -3938,7 +3942,7 @@ void __cdecl R_UGB_InitOrReset(bool param_1)
   memset(s_uibBuf.surfInfo,0,0x80000);
   s_uibBuf.curBackEnd = (UGBPagingBackendData<49152> *)0x0;
   memset(&s_ugbGlob,0,0x2c60c0);
-  if (param_1) {
+  if (resetXSurfsDBState) {
     LOCK();
     s_ugbGlob.xsurfsDBState = 2;
     UNLOCK();
@@ -3997,7 +4001,7 @@ void __cdecl R_UGB_InitOrReset(bool param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_UGB_FixupXSurfUGBData(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl RB_UGB_FixupXSurfUGBData(ComputeCmdBufState *state,uint smpFrame)
 
 {
   uint *puVar1;
@@ -4023,8 +4027,8 @@ void __cdecl RB_UGB_FixupXSurfUGBData(ComputeCmdBufState *param_1,uint param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar6 = (ulonglong)param_2;
-  local_78 = param_1;
+  uVar6 = (ulonglong)smpFrame;
+  local_78 = state;
   if (rgp.world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
@@ -4037,10 +4041,10 @@ void __cdecl RB_UGB_FixupXSurfUGBData(ComputeCmdBufState *param_1,uint param_2)
     local_70 = uVar11;
     local_6c = uVar9;
     local_68 = lVar10;
-    local_58 = UGBWCRing::Allocate(&s_wcMemGlob.stagingRing,param_1,uVar11 * 0x18);
+    local_58 = UGBWCRing::Allocate(&s_wcMemGlob.stagingRing,state,uVar11 * 0x18);
     uVar7 = (ulonglong)local_58;
     local_54 = uVar9;
-    R_UploadAndSetComputeConstants(param_1,0,&local_58,0x10,(void *)0x0);
+    R_UploadAndSetComputeConstants(state,0,&local_58,0x10,(void *)0x0);
     pvVar5 = R_BeginWrappedBufferDataWrite(&s_wcMemGlob.stagingRingBuffer);
     if (pvVar5 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4125,22 +4129,22 @@ void __cdecl RB_UGB_FixupXSurfUGBData(ComputeCmdBufState *param_1,uint param_2)
         }
         uVar8 = uVar8 + 1;
         uVar9 = (uint)uVar8;
-        param_1 = local_78;
+        state = local_78;
       } while (uVar8 < uVar11);
     }
     R_EndWrappedBufferDataWrite(&s_wcMemGlob.stagingRingBuffer);
     local_78 = (ComputeCmdBufState *)&s_wcMemGlob.stagingRingBuffer._padding_;
-    R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_78);
+    R_SetComputeViews(state,0,1,(GfxShaderBufferView **)&local_78);
     local_78 = (ComputeCmdBufState *)&gfxBuf.xsurfUGBDataBuffer.rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_78,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.ugbCopyStagingData);
-    R_Dispatch(param_1,local_6c + 0x3f >> 6,1,1);
-    if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
-      R_ComputeWaitForCompute(param_1,PIPE_FLUSH_FULL);
+    R_SetComputeRWViewsWithCounters(state,0,1,(GfxShaderBufferRWView **)&local_78,(uint *)0x0);
+    R_SetComputeShader(state,rgp.ugbCopyStagingData);
+    R_Dispatch(state,local_6c + 0x3f >> 6,1,1);
+    if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+      R_ComputeWaitForCompute(state,PIPE_FLUSH_FULL);
     }
-    else if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
-      (**(code **)(*(longlong *)param_1->_padding_ + 0x218))
-                ((longlong *)param_1->_padding_,0x8c00000,0,0xffffffff00);
+    else if (state->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
+      (**(code **)(*(longlong *)state->_padding_ + 0x218))
+                ((longlong *)state->_padding_,0x8c00000,0,0xffffffff00);
     }
   }
   return;
@@ -4179,7 +4183,7 @@ void __cdecl RB_UGB_FixupXSurfUGBData(ComputeCmdBufState *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_UGB_FixupSModelSurfUGBData(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl RB_UGB_FixupSModelSurfUGBData(ComputeCmdBufState *state,uint smpFrame)
 
 {
   ushort uVar1;
@@ -4202,9 +4206,9 @@ void __cdecl RB_UGB_FixupSModelSurfUGBData(ComputeCmdBufState *param_1,uint para
   uVar2 = ((rgp.world)->smodels).surfaceCount;
   uVar6 = (ulonglong)uVar2;
   if (uVar2 != 0) {
-    uVar3 = UGBWCRing::Allocate(&s_wcMemGlob.stagingRing,param_1,uVar2 * 4);
+    uVar3 = UGBWCRing::Allocate(&s_wcMemGlob.stagingRing,state,uVar2 * 4);
     local_48[0] = (GfxShaderBufferRWView *)(CONCAT44(uVar2,uVar3) & 0x3fffffffffffffff);
-    R_UploadAndSetComputeConstants(param_1,0,local_48,0x10,(void *)0x0);
+    R_UploadAndSetComputeConstants(state,0,local_48,0x10,(void *)0x0);
     pvVar4 = R_BeginWrappedBufferDataWrite(&s_wcMemGlob.stagingRingBuffer);
     if (pvVar4 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4223,7 +4227,7 @@ void __cdecl RB_UGB_FixupSModelSurfUGBData(ComputeCmdBufState *param_1,uint para
                          0x9f9,ASSERT_TYPE_ASSERT,"(smodelSurfCount < 65536)","%s");
     }
     if (uVar2 != 0) {
-      puVar5 = s_ugbBackendGlob[param_2].smodelSurfIndirection;
+      puVar5 = s_ugbBackendGlob[smpFrame].smodelSurfIndirection;
       do {
         uVar1 = *puVar5;
         puVar5 = puVar5 + 1;
@@ -4234,17 +4238,17 @@ void __cdecl RB_UGB_FixupSModelSurfUGBData(ComputeCmdBufState *param_1,uint para
     }
     R_EndWrappedBufferDataWrite(&s_wcMemGlob.stagingRingBuffer);
     local_48[0] = (GfxShaderBufferRWView *)&s_wcMemGlob.stagingRingBuffer._padding_;
-    R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)local_48);
+    R_SetComputeViews(state,0,1,(GfxShaderBufferView **)local_48);
     local_48[0] = &((rgp.world)->smodels).smodelSurfUGBIndirectionBuffer.rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,local_48,(uint *)0x0);
-    R_SetComputeShader(param_1,rgp.ugbCopyStagingData);
-    R_Dispatch(param_1,(uVar2 & 0x3fffffff) + 0x3f >> 6,1,1);
-    if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
-      R_ComputeWaitForCompute(param_1,PIPE_FLUSH_FULL);
+    R_SetComputeRWViewsWithCounters(state,0,1,local_48,(uint *)0x0);
+    R_SetComputeShader(state,rgp.ugbCopyStagingData);
+    R_Dispatch(state,(uVar2 & 0x3fffffff) + 0x3f >> 6,1,1);
+    if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+      R_ComputeWaitForCompute(state,PIPE_FLUSH_FULL);
     }
-    else if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
-      (**(code **)(*(longlong *)param_1->_padding_ + 0x218))
-                ((longlong *)param_1->_padding_,0x8c00000,0,0xffffffff00);
+    else if (state->computeContextType == COMPUTE_CONTEXT_TYPE_ASYNC_FRONTEND) {
+      (**(code **)(*(longlong *)state->_padding_ + 0x218))
+                ((longlong *)state->_padding_,0x8c00000,0,0xffffffff00);
     }
   }
   return;
@@ -4256,70 +4260,70 @@ void __cdecl RB_UGB_FixupSModelSurfUGBData(ComputeCmdBufState *param_1,uint para
 // global s_uvbBuf 146550578 HighGlobal uint (4)
 // global s_uibBuf 1471c3e58 HighGlobal uint (4)
 
-bool __cdecl R_UGB_AllocateUGBIndexForXSurf(XSurface *param_1)
+bool __cdecl R_UGB_AllocateUGBIndexForXSurf(XSurface *xsurf)
 
 {
   bool bVar1;
+  ushort ugbID;
   ushort uVar2;
-  ushort uVar3;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
   
   if (0xfffe < s_ugbGlob.xsurfCount) {
     Sys_Error((ObfuscateErrorText)0x143db3200);
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(s_ugbGlob.xsurfCount);
-  param_1->ugbID = uVar2;
-  uVar6 = s_uvbBuf.allocedVirtPageCount;
+  ugbID = truncate_cast<unsigned_short,unsigned_int>(s_ugbGlob.xsurfCount);
+  xsurf->ugbID = ugbID;
+  uVar5 = s_uvbBuf.allocedVirtPageCount;
   s_ugbGlob.xsurfCount = s_ugbGlob.xsurfCount + 1;
-  uVar4 = param_1->vertCount + 0x3f;
-  uVar5 = uVar4 >> 6;
-  if (0x3ff < uVar5 - 1) {
+  uVar3 = xsurf->vertCount + 0x3f;
+  uVar4 = uVar3 >> 6;
+  if (0x3ff < uVar4 - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x5c1,ASSERT_TYPE_ASSERT,
                        "(numPagesToAlloc > 0 && numPagesToAlloc <= ( ( 65535 + ( 64 ) - 1 ) / ( 64 ) ))"
                        ,"%s");
   }
-  if ((s_uvbBuf.allocedVirtPageCount + uVar5 < 0x140001) && (uVar4 >> 6 != 0)) {
+  if ((s_uvbBuf.allocedVirtPageCount + uVar4 < 0x140001) && (uVar3 >> 6 != 0)) {
     bVar1 = true;
-    s_uvbBuf.allocedVirtPageCount = s_uvbBuf.allocedVirtPageCount + uVar5;
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
+    s_uvbBuf.allocedVirtPageCount = s_uvbBuf.allocedVirtPageCount + uVar4;
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
   }
   else {
     Sys_Error((ObfuscateErrorText)0x143db3d90);
     bVar1 = false;
-    uVar3 = 0;
-    uVar6 = 0;
+    uVar2 = 0;
+    uVar5 = 0;
   }
-  s_uvbBuf.surfInfo[uVar2].vpageCount = uVar3;
-  s_uvbBuf.surfInfo[uVar2].vpageStart = uVar6;
+  s_uvbBuf.surfInfo[ugbID].vpageCount = uVar2;
+  s_uvbBuf.surfInfo[ugbID].vpageStart = uVar5;
   if (bVar1) {
-    bVar1 = R_UOB_AllocateVirtualPages(param_1,uVar2);
-    uVar6 = s_uibBuf.allocedVirtPageCount;
+    bVar1 = R_UOB_AllocateVirtualPages(xsurf,ugbID);
+    uVar5 = s_uibBuf.allocedVirtPageCount;
     if (bVar1) {
-      uVar4 = param_1->triCount + 0x3f;
-      uVar5 = uVar4 >> 6;
-      if (0x400 < uVar5) {
+      uVar3 = xsurf->triCount + 0x3f;
+      uVar4 = uVar3 >> 6;
+      if (0x400 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                            ,0x799,ASSERT_TYPE_ASSERT,
                            "(numPagesToAlloc <= ( ( 65536 + ( 64 ) - 1 ) / ( 64 ) ))","%s");
       }
-      if ((s_uibBuf.allocedVirtPageCount + uVar5 < 0x128001) && (uVar4 >> 6 != 0)) {
+      if ((s_uibBuf.allocedVirtPageCount + uVar4 < 0x128001) && (uVar3 >> 6 != 0)) {
         bVar1 = true;
-        s_uibBuf.allocedVirtPageCount = s_uibBuf.allocedVirtPageCount + uVar5;
-        uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
+        s_uibBuf.allocedVirtPageCount = s_uibBuf.allocedVirtPageCount + uVar4;
+        uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
       }
       else {
         Sys_Error((ObfuscateErrorText)0x143db3d90);
         bVar1 = false;
-        uVar3 = 0;
-        uVar6 = 0;
+        uVar2 = 0;
+        uVar5 = 0;
       }
-      s_uibBuf.surfInfo[uVar2].vpageCount = uVar3;
-      s_uibBuf.surfInfo[uVar2].vpageStart = uVar6;
+      s_uibBuf.surfInfo[ugbID].vpageCount = uVar2;
+      s_uibBuf.surfInfo[ugbID].vpageStart = uVar5;
       if (bVar1) {
         bVar1 = true;
         goto LAB_140af2323;
@@ -4329,10 +4333,10 @@ bool __cdecl R_UGB_AllocateUGBIndexForXSurf(XSurface *param_1)
   bVar1 = false;
 LAB_140af2323:
   if (bVar1 == false) {
-    s_ugbGlob.surfTriCount[uVar2] = 0;
+    s_ugbGlob.surfTriCount[ugbID] = 0;
   }
   else {
-    s_ugbGlob.surfTriCount[uVar2] = param_1->triCount;
+    s_ugbGlob.surfTriCount[ugbID] = xsurf->triCount;
   }
   return bVar1;
 }
@@ -4341,44 +4345,44 @@ LAB_140af2323:
 // 140AF2E70  R_UGB_FixupXModelSurfsVirtualPageOffsets  (gfx_d3d/r_unified_geo_buffers.cpp:2696)
 // global s_ugbGlob 149c7f7d0 HighGlobal uint (4)
 
-void __cdecl R_UGB_FixupXModelSurfsVirtualPageOffsets(XModelSurfs *param_1)
+void __cdecl R_UGB_FixupXModelSurfsVirtualPageOffsets(XModelSurfs *inXModelSurfs)
 
 {
-  XSurfKey XVar1;
-  bool bVar2;
-  XSurface *pXVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  XSurfKey xsurfKey;
+  bool bVar1;
+  XSurface *xsurf;
+  uint uVar2;
+  ulonglong uVar3;
   ushort local_res8 [4];
   uint local_res10;
   ushort uStackX_14;
   ushort uStackX_16;
   
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (inXModelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xa8b,ASSERT_TYPE_ASSERT,"(xmodelSurfs)","%s");
   }
-  if (param_1->ugbState != XMODEL_SURFS_UGB_STATE_LOADED) {
-    uVar5 = 0;
-    if (param_1->numsurfs != 0) {
+  if (inXModelSurfs->ugbState != XMODEL_SURFS_UGB_STATE_LOADED) {
+    uVar3 = 0;
+    if (inXModelSurfs->numsurfs != 0) {
       do {
         local_res8[0] = 0xffff;
-        pXVar3 = param_1->surfs + uVar5;
-        uStackX_14 = pXVar3->vertCount;
-        local_res10 = pXVar3->hash;
-        uStackX_16 = pXVar3->triCount;
+        xsurf = inXModelSurfs->surfs + uVar3;
+        uStackX_14 = xsurf->vertCount;
+        local_res10 = xsurf->hash;
+        uStackX_16 = xsurf->triCount;
         if (local_res10 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                              ,0xdd,ASSERT_TYPE_ASSERT,"(xsurfKey.hash != UGB_INVALID_XSURF_HASH)",
                              "%s");
         }
-        XVar1._s_1.vertCount = uStackX_14;
-        XVar1._s_1.hash = local_res10;
-        XVar1._s_1.triCount = uStackX_16;
-        bVar2 = UGBXSurfHistory::FindXSurfByKey(&s_ugbGlob.xsurfHistory,XVar1,local_res8);
-        if (bVar2) {
+        xsurfKey._s_1.vertCount = uStackX_14;
+        xsurfKey._s_1.hash = local_res10;
+        xsurfKey._s_1.triCount = uStackX_16;
+        bVar1 = UGBXSurfHistory::FindXSurfByKey(&s_ugbGlob.xsurfHistory,xsurfKey,local_res8);
+        if (bVar1) {
           if (local_res8[0] == 0xffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
@@ -4391,17 +4395,17 @@ void __cdecl R_UGB_FixupXModelSurfsVirtualPageOffsets(XModelSurfs *param_1)
                                "(unsigned)( ugbID ) < (unsigned)( s_ugbGlob.xsurfCount )",
                                "ugbID doesn\'t index s_ugbGlob.xsurfCount\n\t%i not in [0, %i)");
           }
-          pXVar3->ugbID = local_res8[0];
+          xsurf->ugbID = local_res8[0];
         }
         else {
-          R_UGB_AllocateUGBIndexForXSurf(pXVar3);
-          UGBXSurfHistory::AddXSurf(&s_ugbGlob.xsurfHistory,pXVar3,&pXVar3->ugbID);
+          R_UGB_AllocateUGBIndexForXSurf(xsurf);
+          UGBXSurfHistory::AddXSurf(&s_ugbGlob.xsurfHistory,xsurf,&xsurf->ugbID);
         }
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-      } while (uVar4 < param_1->numsurfs);
+        uVar2 = (int)uVar3 + 1;
+        uVar3 = (ulonglong)uVar2;
+      } while (uVar2 < inXModelSurfs->numsurfs);
     }
-    param_1->ugbState = XMODEL_SURFS_UGB_STATE_LOADED;
+    inXModelSurfs->ugbState = XMODEL_SURFS_UGB_STATE_LOADED;
   }
   return;
 }
@@ -4436,39 +4440,39 @@ void __cdecl R_UGB_FixupXModelSurfsVirtualPageOffsets(XModelSurfs *param_1)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_UGB_CollectDeferredXSurfs_FastFile(XAssetHeader param_1,void *param_2)
+void __cdecl R_UGB_CollectDeferredXSurfs_FastFile(XAssetHeader header,void *data)
 
 {
   longlong lVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xb35,ASSERT_TYPE_ASSERT,"(modelSurfs)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xaff,ASSERT_TYPE_ASSERT,"(deferredXSurfs)","%s");
   }
-  if (0x14000 < *(int *)((longlong)param_2 + 0xa0000) + (uint)(param_1.modelSurfs)->numsurfs) {
+  if (0x14000 < *(int *)((longlong)data + 0xa0000) + (uint)(header.modelSurfs)->numsurfs) {
     R_WarnOncePerFrame(R_WARN_UGB_DEFERRED_XSURF_LIMIT);
     return;
   }
   uVar3 = 0;
-  if ((param_1.modelSurfs)->numsurfs != 0) {
+  if ((header.modelSurfs)->numsurfs != 0) {
     do {
       lVar1 = uVar3 * 0xc0;
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-      *(char **)((longlong)param_2 + (ulonglong)*(uint *)((longlong)param_2 + 0xa0000) * 8) =
-           (param_1.physicsAsset)->havokData + lVar1;
-      *(int *)((longlong)param_2 + 0xa0000) = *(int *)((longlong)param_2 + 0xa0000) + 1;
-    } while (uVar2 < (param_1.modelSurfs)->numsurfs);
+      *(char **)((longlong)data + (ulonglong)*(uint *)((longlong)data + 0xa0000) * 8) =
+           (header.physicsAsset)->havokData + lVar1;
+      *(int *)((longlong)data + 0xa0000) = *(int *)((longlong)data + 0xa0000) + 1;
+    } while (uVar2 < (header.modelSurfs)->numsurfs);
   }
-  (param_1.modelSurfs)->ugbState = XMODEL_SURFS_UGB_STATE_LOADED;
+  (header.modelSurfs)->ugbState = XMODEL_SURFS_UGB_STATE_LOADED;
   return;
 }
 
@@ -4522,13 +4526,13 @@ void __cdecl R_UGB_CollectDeferredXSurfs_FastFile(XAssetHeader param_1,void *par
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl R_UGB_ProcessNewXModelSurfs(bool param_1)
+void __cdecl R_UGB_ProcessNewXModelSurfs(bool needReset)
 
 {
   char *pcVar1;
   undefined1 auStack_a0038 [655376];
   
-  if (param_1) {
+  if (needReset) {
     Sys_ProfBeginNamedEvent(0xff708090,"UGB Fixup DB Enumeration");
     DB_EnumXAssets(ASSET_TYPE_XMODEL_SURFS,R_UGB_CollectDeferredXSurfs_FastFile,auStack_a0038,true);
     Sys_ProfEndNamedEvent();
@@ -4579,7 +4583,7 @@ void __cdecl R_UGB_ProcessNewXModelSurfs(bool param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_UGB_FixupVirtualPageOffsets(UGBFixupInput *param_1,uint param_2)
+void __cdecl R_UGB_FixupVirtualPageOffsets(UGBFixupInput *inputState,uint smpFrame)
 
 {
   UGB_XSURFS_DB_STATE UVar1;
@@ -4599,12 +4603,12 @@ void __cdecl R_UGB_FixupVirtualPageOffsets(UGBFixupInput *param_1,uint param_2)
   UGBXSurfDirtyRange local_res8;
   
   Sys_ProfBeginNamedEvent(0xff708090,"UGB Fixup Virtual Page Offsets");
-  if (param_1->dbState == UGB_XSURFS_DB_STATE_CLEAN) {
+  if (inputState->dbState == UGB_XSURFS_DB_STATE_CLEAN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xb85,ASSERT_TYPE_ASSERT,"(inputState.dbState)","%s");
   }
-  UVar1 = param_1->dbState;
+  UVar1 = inputState->dbState;
   if (UVar1 == UGB_XSURFS_DB_STATE_RESET) {
     R_UGB_InitOrReset(false);
   }
@@ -4617,25 +4621,25 @@ void __cdecl R_UGB_FixupVirtualPageOffsets(UGBFixupInput *param_1,uint param_2)
   }
   uVar11 = 0;
   uVar9 = 0;
-  if (param_1->dbState == UGB_XSURFS_DB_STATE_CLEAN) {
+  if (inputState->dbState == UGB_XSURFS_DB_STATE_CLEAN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xad3,ASSERT_TYPE_ASSERT,"(inputState.dbState)","%s");
   }
-  if (param_1->dbState == UGB_XSURFS_DB_STATE_RECHECK) {
-    if (s_ugbGlob.xsurfCount < param_1->prevXSurfCount) {
+  if (inputState->dbState == UGB_XSURFS_DB_STATE_RECHECK) {
+    if (s_ugbGlob.xsurfCount < inputState->prevXSurfCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                          0xad7,ASSERT_TYPE_ASSERT,
                          "(s_ugbGlob.xsurfCount >= inputState.prevXSurfCount)","%s");
     }
-    uVar9 = param_1->prevXSurfCount;
+    uVar9 = inputState->prevXSurfCount;
     local_res8.xsurfCount = s_ugbGlob.xsurfCount - uVar9;
     local_res8.xsurfStart = uVar9;
     uVar10 = s_ugbGlob.xsurfCount - uVar9;
   }
   else {
-    if (param_1->dbState != UGB_XSURFS_DB_STATE_RESET) {
+    if (inputState->dbState != UGB_XSURFS_DB_STATE_RESET) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                          0xae1,ASSERT_TYPE_ASSERT,"(false)","%s\n\tInvalid UGB XSurf DB State %d\n")
@@ -4674,7 +4678,7 @@ void __cdecl R_UGB_FixupVirtualPageOffsets(UGBFixupInput *param_1,uint param_2)
     local_res8.xsurfCount = uVar6 - local_res8.xsurfStart;
     s_ugbBackendGlob[1].xsurfDirtyRange = local_res8;
   }
-  s_ugbBackendGlob[param_2].needUpdateXSurfUGBData = true;
+  s_ugbBackendGlob[smpFrame].needUpdateXSurfUGBData = true;
   if (UVar1 == UGB_XSURFS_DB_STATE_RESET) {
     if (rgp.world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4733,8 +4737,7 @@ void __cdecl R_UGB_FixupVirtualPageOffsets(UGBFixupInput *param_1,uint param_2)
 
 void __cdecl
 std::_Pop_heap_hole_by_index<XSurface_*_*,XSurface_*,XSurfaceHashComparer>
-          (XSurface **param_1,long64 param_2,long64 param_3,XSurface **param_4,
-          XSurfaceHashComparer param_5)
+          (XSurface **_First,long64 _Hole,long64 _Bottom,XSurface **_Val,XSurfaceHashComparer _Pred)
 
 {
   XSurface *pXVar1;
@@ -4744,41 +4747,41 @@ std::_Pop_heap_hole_by_index<XSurface_*_*,XSurface_*,XSurfaceHashComparer>
   longlong lVar5;
   longlong lVar6;
   
-  lVar5 = param_3 + -1 >> 1;
-  lVar4 = param_2;
+  lVar5 = _Bottom + -1 >> 1;
+  lVar4 = _Hole;
   while (lVar4 < lVar5) {
     lVar3 = lVar4 * 2;
     lVar6 = lVar3 + 2;
-    pXVar1 = param_1[lVar6];
-    pXVar2 = param_1[lVar3 + 1];
+    pXVar1 = _First[lVar6];
+    pXVar2 = _First[lVar3 + 1];
     if (CONCAT26(pXVar1->triCount,CONCAT24(pXVar1->vertCount,pXVar1->hash)) <
         CONCAT26(pXVar2->triCount,CONCAT24(pXVar2->vertCount,pXVar2->hash))) {
       lVar6 = lVar3 + 1;
     }
-    param_1[lVar4] = param_1[lVar6];
+    _First[lVar4] = _First[lVar6];
     lVar4 = lVar6;
   }
-  if ((lVar4 == lVar5) && ((param_3 & 1U) == 0)) {
-    param_1[lVar4] = param_1[param_3 + -1];
-    lVar4 = param_3 + -1;
+  if ((lVar4 == lVar5) && ((_Bottom & 1U) == 0)) {
+    _First[lVar4] = _First[_Bottom + -1];
+    lVar4 = _Bottom + -1;
   }
-  if (lVar4 <= param_2) {
-    param_1[lVar4] = *param_4;
+  if (lVar4 <= _Hole) {
+    _First[lVar4] = *_Val;
     return;
   }
   do {
-    pXVar1 = *param_4;
+    pXVar1 = *_Val;
     lVar5 = lVar4 + -1 >> 1;
-    pXVar2 = param_1[lVar5];
+    pXVar2 = _First[lVar5];
     if (CONCAT26(pXVar1->triCount,CONCAT24(pXVar1->vertCount,pXVar1->hash)) <=
         CONCAT26(pXVar2->triCount,CONCAT24(pXVar2->vertCount,pXVar2->hash))) {
-      param_1[lVar4] = pXVar1;
+      _First[lVar4] = pXVar1;
       return;
     }
-    param_1[lVar4] = pXVar2;
+    _First[lVar4] = pXVar2;
     lVar4 = lVar5;
-  } while (param_2 < lVar5);
-  param_1[lVar5] = *param_4;
+  } while (_Hole < lVar5);
+  _First[lVar5] = *_Val;
   return;
 }
 
@@ -4809,7 +4812,7 @@ std::_Pop_heap_hole_by_index<XSurface_*_*,XSurface_*,XSurfaceHashComparer>
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_UGB_InitBackendData(GfxBackEndData *param_1)
+void __cdecl R_UGB_InitBackendData(GfxBackEndData *data)
 
 {
   uint uVar1;
@@ -4817,7 +4820,7 @@ void __cdecl R_UGB_InitBackendData(GfxBackEndData *param_1)
   uint uVar3;
   
   Sys_ProfBeginNamedEvent(0xff708090,"R_UGB_InitBackendData");
-  uVar1 = param_1->smpFrame;
+  uVar1 = data->smpFrame;
   s_uvbBuf.curBackEnd = s_uvbBuf.backend + uVar1;
   s_uvbBuf.backend[uVar1].pageArgUploadCount = 0;
   (s_uvbBuf.curBackEnd)->backendReady = false;
@@ -4887,7 +4890,7 @@ void __cdecl R_UGB_InitBackendData(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_UGB_InitFrame(GfxBackEndData *param_1)
+void __cdecl R_UGB_InitFrame(GfxBackEndData *data)
 
 {
   long lVar1;
@@ -4922,7 +4925,7 @@ void __cdecl R_UGB_InitFrame(GfxBackEndData *param_1)
       local_res10.dbState = UGB_XSURFS_DB_STATE_RESET;
     }
     local_res10.prevXSurfCount = s_ugbGlob.xsurfCount;
-    R_UGB_FixupVirtualPageOffsets(&local_res10,param_1->smpFrame);
+    R_UGB_FixupVirtualPageOffsets(&local_res10,data->smpFrame);
   }
   s_uvbBuf.failedPhysPageAllocations = 0;
   s_ugbGlob.xsurfDWordCount = (uint)((ulonglong)s_ugbGlob.xsurfCount + 0x1f >> 5);
@@ -4935,7 +4938,7 @@ void __cdecl R_UGB_InitFrame(GfxBackEndData *param_1)
   s_ugbGlob.xsurfResidentBits = s_ugbGlob.xsurfHistoryResidentBits[s_ugbGlob.historyIndex];
   memset(s_ugbGlob.xsurfResidentBits,0,0x2000);
   memset(s_ugbGlob.xsurfDeltaResidencyBits,0,0x82000);
-  R_UGB_InitBackendData(param_1);
+  R_UGB_InitBackendData(data);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -4957,10 +4960,10 @@ void __cdecl R_UGB_InitFrame(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_UGB_InitFrameWorker(void *param_1)
+void __cdecl R_UGB_InitFrameWorker(void *ugbInitData)
 
 {
-  R_UGB_InitFrame(*(GfxBackEndData **)param_1);
+  R_UGB_InitFrame(*(GfxBackEndData **)ugbInitData);
   return;
 }
 
@@ -4970,42 +4973,42 @@ void __cdecl R_UGB_InitFrameWorker(void *param_1)
 
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-bool __cdecl R_UGB_UpdateXSurfPointer(XSurface *param_1)
+bool __cdecl R_UGB_UpdateXSurfPointer(XSurface *xsurf)
 
 {
   ushort uVar1;
   bool bVar2;
   
-  if (param_1 == (XSurface *)0x0) {
+  if (xsurf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xc22,ASSERT_TYPE_ASSERT,"(xsurf)","%s");
   }
-  if ((param_1->ugbID == 0xffff) || (s_ugbGlob.xsurfCount <= param_1->ugbID)) {
+  if ((xsurf->ugbID == 0xffff) || (s_ugbGlob.xsurfCount <= xsurf->ugbID)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x995,ASSERT_TYPE_ASSERT,"(R_UGB_IsXSurfUgbIDValid( xsurf->ugbID ))","%s");
   }
-  if (s_ugbGlob.xsurfHistory.xsurfKeys[param_1->ugbID].packed !=
-      CONCAT26(param_1->triCount,CONCAT24(param_1->vertCount,param_1->hash))) {
+  if (s_ugbGlob.xsurfHistory.xsurfKeys[xsurf->ugbID].packed !=
+      CONCAT26(xsurf->triCount,CONCAT24(xsurf->vertCount,xsurf->hash))) {
     R_WarnOncePerFrame(R_WARN_UGB_XSURF_HASH_COLLISION);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xc23,ASSERT_TYPE_ASSERT,"(R_UGB_VerifyXSurfKey( xsurf ))","%s");
   }
-  if ((param_1->ugbID != 0xffff) && (s_ugbGlob.xsurfCount <= param_1->ugbID)) {
+  if ((xsurf->ugbID != 0xffff) && (s_ugbGlob.xsurfCount <= xsurf->ugbID)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0x978,ASSERT_TYPE_ASSERT,
                        "(ugbID == ( ( 65536 ) - 1 ) || ugbID < s_ugbGlob.xsurfCount)","%s");
   }
-  uVar1 = param_1->ugbID;
+  uVar1 = xsurf->ugbID;
   if ((uVar1 == 0xffff) || (s_ugbGlob.xsurfCount <= uVar1)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
-    s_ugbGlob.xsurfaces[uVar1] = param_1;
+    s_ugbGlob.xsurfaces[uVar1] = xsurf;
   }
   return bVar2;
 }
@@ -5016,18 +5019,18 @@ bool __cdecl R_UGB_UpdateXSurfPointer(XSurface *param_1)
 // global s_ugbGlob 149c7f7c8 HighGlobal uint * (8)
 // ptradd PTRADD 149c7f7c8 -1 4
 
-bool __cdecl R_UGB_UpdateXSurfDataFromXSurf(XSurface *param_1)
+bool __cdecl R_UGB_UpdateXSurfDataFromXSurf(XSurface *xsurf)
 
 {
   uint *puVar1;
   ushort uVar2;
   bool bVar3;
   
-  bVar3 = R_UGB_UpdateXSurfPointer(param_1);
+  bVar3 = R_UGB_UpdateXSurfPointer(xsurf);
   if (!bVar3) {
     return false;
   }
-  uVar2 = param_1->ugbID;
+  uVar2 = xsurf->ugbID;
   if (s_ugbGlob.xsurfDWordCount << 5 <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
@@ -5073,30 +5076,32 @@ bool __cdecl R_UGB_UpdateXSurfDataFromXSurf(XSurface *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-R_UGB_UpdateXSurfDataFromSModelSurf(uint param_1,GfxStaticModelSurface *param_2,uint *param_3)
+R_UGB_UpdateXSurfDataFromSModelSurf
+          (uint smodelSurfIndex,GfxStaticModelSurface *smodelSurf,uint *localResidentBits)
 
 {
   ushort uVar1;
   bool bVar2;
-  XSurface *pXVar3;
+  XSurface *xsurf;
   
-  if (param_3 == (uint *)0x0) {
+  if (localResidentBits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xc5b,ASSERT_TYPE_ASSERT,"(localResidentBits)","%s");
   }
-  pXVar3 = XModelGetSurface(((rgp.world)->smodels).models[param_2->smodelIndex].model,
-                            (uint)param_2->lodIndex,(uint)param_2->surfIndex);
-  bVar2 = R_UGB_UpdateXSurfPointer(pXVar3);
+  xsurf = XModelGetSurface(((rgp.world)->smodels).models[smodelSurf->smodelIndex].model,
+                           (uint)smodelSurf->lodIndex,(uint)smodelSurf->surfIndex);
+  bVar2 = R_UGB_UpdateXSurfPointer(xsurf);
   if (bVar2) {
-    if (param_3 == (uint *)0x0) {
+    if (localResidentBits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                          ASSERT_TYPE_SANITY,"( array )","%s");
     }
-    param_3[pXVar3->ugbID >> 5] = param_3[pXVar3->ugbID >> 5] | 1 << ((byte)pXVar3->ugbID & 0x1f);
-    uVar1 = pXVar3->ugbID;
-    if (((rgp.world)->smodels).surfaceCount <= param_1) {
+    localResidentBits[xsurf->ugbID >> 5] =
+         localResidentBits[xsurf->ugbID >> 5] | 1 << ((byte)xsurf->ugbID & 0x1f);
+    uVar1 = xsurf->ugbID;
+    if (((rgp.world)->smodels).surfaceCount <= smodelSurfIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                          0xc46,ASSERT_TYPE_ASSERT,
@@ -5110,19 +5115,19 @@ R_UGB_UpdateXSurfDataFromSModelSurf(uint param_1,GfxStaticModelSurface *param_2,
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                          0xc47,ASSERT_TYPE_ASSERT,"(s_ugbGlob.xsurfCount)","%s");
     }
-    if (s_ugbGlob.smodelSurfIndirection[param_1] == 0xffff) {
+    if (s_ugbGlob.smodelSurfIndirection[smodelSurfIndex] == 0xffff) {
       if ((uVar1 != 0xffff) && (s_ugbGlob.xsurfCount <= uVar1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                            ,0x978,ASSERT_TYPE_ASSERT,
                            "(ugbID == ( ( 65536 ) - 1 ) || ugbID < s_ugbGlob.xsurfCount)","%s");
       }
-      s_ugbGlob.smodelSurfIndirection[param_1] = uVar1;
+      s_ugbGlob.smodelSurfIndirection[smodelSurfIndex] = uVar1;
       bVar2 = true;
       s_ugbGlob.needUpdateSModelSurfIndirection = true;
     }
     else {
-      if (s_ugbGlob.smodelSurfIndirection[param_1] != uVar1) {
+      if (s_ugbGlob.smodelSurfIndirection[smodelSurfIndex] != uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp"
                            ,0xc54,ASSERT_TYPE_ASSERT,"(smodelUGBID == ugbID)","%s");
@@ -5142,7 +5147,7 @@ R_UGB_UpdateXSurfDataFromSModelSurf(uint param_1,GfxStaticModelSurface *param_2,
 // global s_ugbGlob 149c7f7c8 HighGlobal uint * (8)
 // ptradd PTRADD 149c7f7c8 -1 4
 
-void __cdecl R_UGB_UpdateXSurfsResidency(uint *param_1)
+void __cdecl R_UGB_UpdateXSurfsResidency(uint *localResidentBits)
 
 {
   uint *puVar1;
@@ -5154,7 +5159,7 @@ void __cdecl R_UGB_UpdateXSurfsResidency(uint *param_1)
   uVar4 = 0;
   if (s_ugbGlob.xsurfDWordCount != 0) {
     do {
-      if (*param_1 != 0) {
+      if (*localResidentBits != 0) {
         puVar1 = s_ugbGlob.xsurfResidentBits + uVar4;
         if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5164,12 +5169,12 @@ void __cdecl R_UGB_UpdateXSurfsResidency(uint *param_1)
                              "( target ) = %p");
         }
         LOCK();
-        *puVar1 = *puVar1 | *param_1;
+        *puVar1 = *puVar1 | *localResidentBits;
         UNLOCK();
       }
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-      param_1 = param_1 + 1;
+      localResidentBits = localResidentBits + 1;
     } while (uVar3 < uVar2);
   }
   return;
@@ -5235,7 +5240,7 @@ void __cdecl R_UGB_CollectStats(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl R_UGB_MakeXSurfsResident_Dispatch(void *param_1)
+void __cdecl R_UGB_MakeXSurfsResident_Dispatch(void *cmd)
 
 {
   uint *puVar1;
@@ -5256,7 +5261,7 @@ void __cdecl R_UGB_MakeXSurfsResident_Dispatch(void *param_1)
   undefined8 local_10 [2];
   
   uVar12 = (ulonglong)s_ugbGlob.historyIndex;
-  local_10[0] = *(undefined8 *)param_1;
+  local_10[0] = *(undefined8 *)cmd;
   uVar10 = 0;
   if (s_ugbGlob.xsurfDWordCount != 0) {
     do {
@@ -5326,7 +5331,7 @@ void __cdecl R_UGB_MakeXSurfsResident_Dispatch(void *param_1)
 // ptradd PTRSUB 152ad4dc0 2856 1
 // ptradd PTRSUB 1465505b8 1160196 1
 
-void __cdecl R_UVB_MakeXSurfsResident_Worker(void *param_1)
+void __cdecl R_UVB_MakeXSurfsResident_Worker(void *cmd)
 
 {
   int iVar1;
@@ -5429,7 +5434,7 @@ void __cdecl R_UVB_MakeXSurfsResident_Worker(void *param_1)
 // ptradd PTRSUB 152ad4dc0 2856 1
 // ptradd PTRSUB 1471c3e98 1114116 1
 
-void __cdecl R_UIB_MakeXSurfsResident_Worker(void *param_1)
+void __cdecl R_UIB_MakeXSurfsResident_Worker(void *cmd)
 
 {
   int iVar1;
@@ -5532,7 +5537,7 @@ void __cdecl R_UIB_MakeXSurfsResident_Worker(void *param_1)
 // ptradd PTRSUB 152ad4dc0 2856 1
 // ptradd PTRSUB 146abbe28 720900 1
 
-void __cdecl R_UOB_MakeXSurfsResident_Worker(void *param_1)
+void __cdecl R_UOB_MakeXSurfsResident_Worker(void *cmd)
 
 {
   int iVar1;
@@ -5641,13 +5646,13 @@ void __cdecl R_UOB_MakeXSurfsResident_Worker(void *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_UGB_InitBackend_Worker(void *param_1)
+void __cdecl R_UGB_InitBackend_Worker(void *cmd)
 
 {
   uint uVar1;
   void *_Dst;
   
-  uVar1 = *(uint *)(*(longlong *)param_1 + 0x109cd0);
+  uVar1 = *(uint *)(*(longlong *)cmd + 0x109cd0);
   memcpy(s_ugbBackendGlob + uVar1,s_ugbGlob.xsurfaces,(ulonglong)s_ugbGlob.xsurfCount << 3);
   if (s_ugbGlob.needUpdateSModelSurfIndirection != false) {
     memcpy(s_ugbBackendGlob[uVar1].smodelSurfIndirection,s_ugbGlob.smodelSurfIndirection,
@@ -5715,7 +5720,7 @@ float __cdecl R_UGB_GetPhysicalMemoryUsageRatio(void)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl R_UGB_MakeXSurfsResident(GfxBackEndData *param_1)
+void __cdecl R_UGB_MakeXSurfsResident(GfxBackEndData *data)
 
 {
   uint *puVar1;
@@ -5778,7 +5783,7 @@ void __cdecl R_UGB_MakeXSurfsResident(GfxBackEndData *param_1)
     (rg.stats)->ugbXSurfCount = uVar11;
   }
   local_18[0] = 0;
-  local_10[0] = param_1;
+  local_10[0] = data;
   Sys_AddWorkerCmd(WRKCMD_UVB_MAKE_XSURFS_RESIDENT,local_18);
   Sys_AddWorkerCmd(WRKCMD_UIB_MAKE_XSURFS_RESIDENT,local_18);
   Sys_AddWorkerCmd(WRKCMD_UOB_MAKE_XSURFS_RESIDENT,local_18);
@@ -5816,65 +5821,64 @@ void __cdecl R_UGB_MakeXSurfsResident(GfxBackEndData *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_UGB_UploadPagesCompute(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl R_UGB_UploadPagesCompute(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
-  uint uVar1;
+  uint smpFrame;
   
-  if (((param_2->compute).smpEnabled == false) && (param_2->computeReady == 0)) {
+  if (((data->compute).smpEnabled == false) && (data->computeReady == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xd1b,ASSERT_TYPE_ASSERT,"(data->computeReady)","%s");
   }
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_FULL);
-  uVar1 = param_2->smpFrame;
-  if (s_ugbBackendGlob[uVar1].backendReady == false) {
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_FULL);
+  smpFrame = data->smpFrame;
+  if (s_ugbBackendGlob[smpFrame].backendReady == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_unified_geo_buffers.cpp",
                        0xd2d,ASSERT_TYPE_ASSERT,"(s_ugbBackendGlob[smpFrame].backendReady)","%s");
   }
-  UGBWCRing::UpdateRingBufferContext(&s_wcMemGlob.stagingRing,param_1);
-  if (s_ugbBackendGlob[uVar1].needUpdateXSurfUGBData != false) {
-    RB_UGB_FixupXSurfUGBData(param_1,uVar1);
-    s_ugbBackendGlob[uVar1].needUpdateXSurfUGBData = false;
+  UGBWCRing::UpdateRingBufferContext(&s_wcMemGlob.stagingRing,state);
+  if (s_ugbBackendGlob[smpFrame].needUpdateXSurfUGBData != false) {
+    RB_UGB_FixupXSurfUGBData(state,smpFrame);
+    s_ugbBackendGlob[smpFrame].needUpdateXSurfUGBData = false;
   }
-  if (s_ugbBackendGlob[uVar1].needUpdateSModelSurfIndirection != false) {
-    RB_UGB_FixupSModelSurfUGBData(param_1,uVar1);
-    s_ugbBackendGlob[uVar1].needUpdateSModelSurfIndirection = false;
+  if (s_ugbBackendGlob[smpFrame].needUpdateSModelSurfIndirection != false) {
+    RB_UGB_FixupSModelSurfUGBData(state,smpFrame);
+    s_ugbBackendGlob[smpFrame].needUpdateSModelSurfIndirection = false;
   }
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"Begin UVB backend");
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Begin UVB backend");
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_BeginTimer(GPU_TIMER_UVB_COPY_VERT_PAGES);
   }
   UGBVirtualBuffer<64,52992,1310720,512,20,UGBPageArgsGPU,UGBPageData>::UploadPages
-            (&s_uvbBuf,param_1,param_2,rgp.uvbCopyVertPages,rgp.uvbClearVertPages,
-             RB_UVB_UploadPageArg);
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+            (&s_uvbBuf,state,data,rgp.uvbCopyVertPages,rgp.uvbClearVertPages,RB_UVB_UploadPageArg);
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_EndTimer();
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"Begin UOB backend");
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  R_ProfEndNamedEvent((CmdBufState *)state);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Begin UOB backend");
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_BeginTimer(GPU_TIMER_UOB_COPY_VERT_PAGES);
   }
   UGBVirtualBuffer<64,16384,655360,512,16,UGBPageArgsGPU,UGBPageData>::UploadPages
-            (&s_uobBuf,param_1,param_2,rgp.uobCopyPages,rgp.uobClearPages,RB_UOB_UploadPageArg);
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+            (&s_uobBuf,state,data,rgp.uobCopyPages,rgp.uobClearPages,RB_UOB_UploadPageArg);
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_EndTimer();
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"Begin UIB backend");
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  R_ProfEndNamedEvent((CmdBufState *)state);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Begin UIB backend");
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_BeginTimer(GPU_TIMER_UIB_COPY_INDEX_PAGES);
   }
   UGBVirtualBuffer<64,49152,1212416,2048,6,UIBPageArgsGPU,UIBPageData>::UploadPages
-            (&s_uibBuf,param_1,param_2,rgp.uibCopyIndexPages,rgp.uibClearIndexPages,
-             RB_UIB_UploadPageArg);
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+            (&s_uibBuf,state,data,rgp.uibCopyIndexPages,rgp.uibClearIndexPages,RB_UIB_UploadPageArg)
+  ;
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_GPU_EndTimer();
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+  R_ProfEndNamedEvent((CmdBufState *)state);
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
   return;
 }
 
@@ -5897,7 +5901,7 @@ void __cdecl R_UGB_UploadPagesCompute(ComputeCmdBufState *param_1,GfxBackEndData
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl RB_UGB_UploadPages(GfxCmdBufContext *param_1,GfxBackEndData *param_2)
+void __cdecl RB_UGB_UploadPages(GfxCmdBufContext *gfxContext,GfxBackEndData *data)
 
 {
   undefined1 auStack_a28 [32];
@@ -5907,8 +5911,8 @@ void __cdecl RB_UGB_UploadPages(GfxCmdBufContext *param_1,GfxBackEndData *param_
   local_18 = __security_cookie ^ (ulonglong)auStack_a28;
   Sys_ProfBeginNamedEvent(0xffffa500,"RB_UGB_UploadPages");
   R_LockGfxImmediateContext();
-  R_InitGfxComputeCmdBufState(&local_a08,param_1->state);
-  R_UGB_UploadPagesCompute(&local_a08,param_2);
+  R_InitGfxComputeCmdBufState(&local_a08,gfxContext->state);
+  R_UGB_UploadPagesCompute(&local_a08,data);
   R_ShutdownGfxComputeCmdBufState(&local_a08);
   R_UnlockGfxImmediateContext();
   Sys_ProfEndNamedEvent();
@@ -5920,30 +5924,30 @@ void __cdecl RB_UGB_UploadPages(GfxCmdBufContext *param_1,GfxBackEndData *param_
 
 void __cdecl
 std::_Med3_unchecked<XSurface_*_*,XSurfaceHashComparer>
-          (XSurface **param_1,XSurface **param_2,XSurface **param_3,XSurfaceHashComparer param_4)
+          (XSurface **_First,XSurface **_Mid,XSurface **_Last,XSurfaceHashComparer _Pred)
 
 {
   XSurface *pXVar1;
   XSurface *pXVar2;
   
-  pXVar2 = *param_2;
-  pXVar1 = *param_1;
+  pXVar2 = *_Mid;
+  pXVar1 = *_First;
   if (CONCAT26(pXVar2->triCount,CONCAT24(pXVar2->vertCount,pXVar2->hash)) <
       CONCAT26(pXVar1->triCount,CONCAT24(pXVar1->vertCount,pXVar1->hash))) {
-    *param_2 = pXVar1;
-    *param_1 = pXVar2;
-    pXVar2 = *param_2;
+    *_Mid = pXVar1;
+    *_First = pXVar2;
+    pXVar2 = *_Mid;
   }
-  pXVar1 = *param_3;
+  pXVar1 = *_Last;
   if (CONCAT26(pXVar1->triCount,CONCAT24(pXVar1->vertCount,pXVar1->hash)) <
       CONCAT26(pXVar2->triCount,CONCAT24(pXVar2->vertCount,pXVar2->hash))) {
-    *param_3 = pXVar2;
-    *param_2 = pXVar1;
-    pXVar2 = *param_1;
+    *_Last = pXVar2;
+    *_Mid = pXVar1;
+    pXVar2 = *_First;
     if (CONCAT26(pXVar1->triCount,CONCAT24(pXVar1->vertCount,pXVar1->hash)) <
         CONCAT26(pXVar2->triCount,CONCAT24(pXVar2->vertCount,pXVar2->hash))) {
-      *param_2 = pXVar2;
-      *param_1 = pXVar1;
+      *_Mid = pXVar2;
+      *_First = pXVar1;
     }
   }
   return;
@@ -5965,38 +5969,37 @@ std::_Partition_by_median_guess_unchecked<XSurface_*_*,XSurfaceHashComparer>
   XSurface **ppXVar5;
   XSurface **ppXVar6;
   XSurface **ppXVar7;
-  XSurface **ppXVar8;
+  XSurface **_Mid;
   
   ppXVar5 = param_2 + -1;
-  ppXVar8 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
   lVar3 = (longlong)ppXVar5 - (longlong)param_1 >> 3;
   if (lVar3 < 0x29) {
-    _Med3_unchecked<XSurface_*_*,XSurfaceHashComparer>(param_1,ppXVar8,ppXVar5,param_3);
+    _Med3_unchecked<XSurface_*_*,XSurfaceHashComparer>(param_1,_Mid,ppXVar5,param_3);
   }
   else {
     lVar3 = lVar3 + 1 >> 3;
     _Med3_unchecked<XSurface_*_*,XSurfaceHashComparer>
               (param_1,param_1 + lVar3,param_1 + lVar3 * 2,param_3);
-    _Med3_unchecked<XSurface_*_*,XSurfaceHashComparer>
-              (ppXVar8 + -lVar3,ppXVar8,ppXVar8 + lVar3,param_3);
+    _Med3_unchecked<XSurface_*_*,XSurfaceHashComparer>(_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
     _Med3_unchecked<XSurface_*_*,XSurfaceHashComparer>
               (param_2 + -1 + lVar3 * -2,ppXVar5 + -lVar3,param_2 + -1,param_3);
     _Med3_unchecked<XSurface_*_*,XSurfaceHashComparer>
-              (param_1 + lVar3,ppXVar8,ppXVar5 + -lVar3,param_3);
+              (param_1 + lVar3,_Mid,ppXVar5 + -lVar3,param_3);
   }
-  ppXVar5 = ppXVar8 + 1;
-  for (; param_1 < ppXVar8; ppXVar8 = ppXVar8 + -1) {
-    pXVar1 = ppXVar8[-1];
-    pXVar2 = *ppXVar8;
+  ppXVar5 = _Mid + 1;
+  for (; param_1 < _Mid; _Mid = _Mid + -1) {
+    pXVar1 = _Mid[-1];
+    pXVar2 = *_Mid;
     if ((CONCAT26(pXVar1->triCount,CONCAT24(pXVar1->vertCount,pXVar1->hash)) <
          CONCAT26(pXVar2->triCount,CONCAT24(pXVar2->vertCount,pXVar2->hash))) ||
        (CONCAT26(pXVar2->triCount,CONCAT24(pXVar2->vertCount,pXVar2->hash)) <
         CONCAT26(pXVar1->triCount,CONCAT24(pXVar1->vertCount,pXVar1->hash)))) break;
   }
   ppXVar6 = ppXVar5;
-  ppXVar7 = ppXVar8;
+  ppXVar7 = _Mid;
   if (ppXVar5 < param_2) {
-    pXVar1 = *ppXVar8;
+    pXVar1 = *_Mid;
     do {
       pXVar2 = *ppXVar5;
       ppXVar6 = ppXVar5;
@@ -6015,34 +6018,34 @@ joined_r0x000140aeccae:
 joined_r0x000140aecd3c:
       for (; param_1 < ppXVar7; ppXVar7 = ppXVar7 + -1) {
         ppXVar4 = ppXVar4 + -1;
-        pXVar1 = *ppXVar8;
+        pXVar1 = *_Mid;
         pXVar2 = *ppXVar4;
         if (CONCAT26(pXVar1->triCount,CONCAT24(pXVar1->vertCount,pXVar1->hash)) <=
             CONCAT26(pXVar2->triCount,CONCAT24(pXVar2->vertCount,pXVar2->hash))) {
           if (CONCAT26(pXVar1->triCount,CONCAT24(pXVar1->vertCount,pXVar1->hash)) <
               CONCAT26(pXVar2->triCount,CONCAT24(pXVar2->vertCount,pXVar2->hash))) break;
-          ppXVar8 = ppXVar8 + -1;
-          if (ppXVar8 != ppXVar4) {
-            pXVar1 = *ppXVar8;
-            *ppXVar8 = pXVar2;
+          _Mid = _Mid + -1;
+          if (_Mid != ppXVar4) {
+            pXVar1 = *_Mid;
+            *_Mid = pXVar2;
             *ppXVar4 = pXVar1;
           }
         }
       }
       if (ppXVar7 == param_1) {
         if (ppXVar5 == param_2) {
-          __return_storage_ptr__->first = ppXVar8;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = ppXVar6;
           return __return_storage_ptr__;
         }
         if (ppXVar6 != ppXVar5) {
-          pXVar1 = *ppXVar8;
-          *ppXVar8 = *ppXVar6;
+          pXVar1 = *_Mid;
+          *_Mid = *ppXVar6;
           *ppXVar6 = pXVar1;
         }
-        pXVar1 = *ppXVar8;
-        *ppXVar8 = *ppXVar5;
-        ppXVar8 = ppXVar8 + 1;
+        pXVar1 = *_Mid;
+        *_Mid = *ppXVar5;
+        _Mid = _Mid + 1;
         *ppXVar5 = pXVar1;
         ppXVar5 = ppXVar5 + 1;
         ppXVar6 = ppXVar6 + 1;
@@ -6050,14 +6053,14 @@ joined_r0x000140aecd3c:
       else {
         ppXVar7 = ppXVar7 + -1;
         if (ppXVar5 == param_2) {
-          ppXVar8 = ppXVar8 + -1;
-          if (ppXVar7 != ppXVar8) {
+          _Mid = _Mid + -1;
+          if (ppXVar7 != _Mid) {
             pXVar1 = *ppXVar7;
-            *ppXVar7 = *ppXVar8;
-            *ppXVar8 = pXVar1;
+            *ppXVar7 = *_Mid;
+            *_Mid = pXVar1;
           }
-          pXVar1 = *ppXVar8;
-          *ppXVar8 = ppXVar6[-1];
+          pXVar1 = *_Mid;
+          *_Mid = ppXVar6[-1];
           ppXVar6[-1] = pXVar1;
           ppXVar6 = ppXVar6 + -1;
         }
@@ -6070,7 +6073,7 @@ joined_r0x000140aecd3c:
       }
       goto joined_r0x000140aeccae;
     }
-    pXVar1 = *ppXVar8;
+    pXVar1 = *_Mid;
     pXVar2 = *ppXVar5;
     if (CONCAT26(pXVar2->triCount,CONCAT24(pXVar2->vertCount,pXVar2->hash)) <=
         CONCAT26(pXVar1->triCount,CONCAT24(pXVar1->vertCount,pXVar1->hash))) {
@@ -6093,7 +6096,7 @@ joined_r0x000140aecd3c:
 
 void __cdecl
 std::_Sort_unchecked<XSurface_*_*,XSurfaceHashComparer>
-          (XSurface **param_1,XSurface **param_2,long64 param_3,XSurfaceHashComparer param_4)
+          (XSurface **_First,XSurface **_Last,long64 _Ideal,XSurfaceHashComparer _Pred)
 
 {
   longlong lVar1;
@@ -6120,16 +6123,16 @@ std::_Sort_unchecked<XSurface_*_*,XSurfaceHashComparer>
   ushort uStackX_16;
   pair<XSurface_*_*,XSurface_*_*> local_40;
   
-  lVar9 = (longlong)param_2 - (longlong)param_1;
+  lVar9 = (longlong)_Last - (longlong)_First;
   do {
     lVar9 = lVar9 >> 3;
     if (lVar9 < 0x21) {
 LAB_140aed1c5:
-      if (((1 < lVar9) && (param_1 != param_2)) && (ppXVar13 = param_1 + 1, ppXVar13 != param_2)) {
+      if (((1 < lVar9) && (_First != _Last)) && (ppXVar13 = _First + 1, ppXVar13 != _Last)) {
         _Size = 8;
         ppXVar11 = ppXVar13;
         do {
-          pXVar10 = *param_1;
+          pXVar10 = *_First;
           pXVar5 = *ppXVar11;
           local_40.first._0_4_ = pXVar10->hash;
           uVar2 = pXVar5->vertCount;
@@ -6139,14 +6142,14 @@ LAB_140aed1c5:
           local_40.first._6_2_ = pXVar10->triCount;
           if (CONCAT26(uVar3,CONCAT24(uVar2,uVar4)) <
               CONCAT26(local_40.first._6_2_,CONCAT24(local_40.first._4_2_,(uint)local_40.first))) {
-            memmove(ppXVar13,param_1,_Size);
-            *param_1 = pXVar5;
+            memmove(ppXVar13,_First,_Size);
+            *_First = pXVar5;
           }
           else {
-            pXVar10 = *(XSurface **)((longlong)param_1 + (_Size - 8));
+            pXVar10 = *(XSurface **)((longlong)_First + (_Size - 8));
             local_res8._0_6_ = CONCAT24(pXVar10->vertCount,pXVar10->hash);
             local_res8 = (XSurface *)CONCAT26(pXVar10->triCount,(undefined6)local_res8);
-            ppXVar8 = (XSurface **)((longlong)param_1 + (_Size - 8));
+            ppXVar8 = (XSurface **)((longlong)_First + (_Size - 8));
             ppXVar15 = ppXVar11;
             ppXVar16 = ppXVar11;
             local_res10 = uVar4;
@@ -6171,25 +6174,25 @@ LAB_140aed1c5:
           }
           ppXVar11 = ppXVar11 + 1;
           _Size = _Size + 8;
-        } while (ppXVar11 != param_2);
+        } while (ppXVar11 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar9) {
-        uVar17 = (longlong)param_2 - (longlong)param_1 >> 3;
-        lVar9 = (longlong)param_2 - (longlong)param_1 >> 4;
+        uVar17 = (longlong)_Last - (longlong)_First >> 3;
+        lVar9 = (longlong)_Last - (longlong)_First >> 4;
         if (0 < lVar9) {
           lVar12 = (longlong)(uVar17 - 1) >> 1;
           do {
-            pXVar10 = param_1[lVar9 + -1];
+            pXVar10 = _First[lVar9 + -1];
             lVar9 = lVar9 + -1;
             lVar1 = lVar9;
             while (lVar1 < lVar12) {
               lVar7 = lVar1 * 2;
               lVar14 = lVar7 + 2;
-              pXVar5 = param_1[lVar14];
-              pXVar6 = param_1[lVar7 + 1];
+              pXVar5 = _First[lVar14];
+              pXVar6 = _First[lVar7 + 1];
               local_res10 = pXVar5->hash;
               uStackX_14 = pXVar5->vertCount;
               uStackX_16 = pXVar5->triCount;
@@ -6198,64 +6201,64 @@ LAB_140aed1c5:
               if ((XSurface *)CONCAT26(uStackX_16,CONCAT24(uStackX_14,local_res10)) < local_res8) {
                 lVar14 = lVar7 + 1;
               }
-              param_1[lVar1] = param_1[lVar14];
+              _First[lVar1] = _First[lVar14];
               lVar1 = lVar14;
             }
             if ((lVar1 == lVar12) && ((uVar17 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar17 - 1];
+              _First[lVar1] = _First[uVar17 - 1];
               lVar1 = uVar17 - 1;
             }
             while (lVar9 < lVar1) {
               lVar14 = lVar1 + -1 >> 1;
-              pXVar5 = param_1[lVar14];
+              pXVar5 = _First[lVar14];
               local_40.first._0_4_ = pXVar5->hash;
               local_40.first._4_2_ = pXVar5->vertCount;
               local_40.first._6_2_ = pXVar5->triCount;
               if (CONCAT26(pXVar10->triCount,CONCAT24(pXVar10->vertCount,pXVar10->hash)) <=
                   CONCAT26(local_40.first._6_2_,CONCAT24(local_40.first._4_2_,(uint)local_40.first))
                  ) break;
-              param_1[lVar1] = pXVar5;
+              _First[lVar1] = pXVar5;
               lVar1 = lVar14;
             }
-            param_1[lVar1] = pXVar10;
+            _First[lVar1] = pXVar10;
           } while (0 < lVar9);
         }
         if ((longlong)uVar17 < 2) {
           return;
         }
-        ppXVar13 = param_2 + -1;
+        ppXVar13 = _Last + -1;
         do {
           if (1 < (longlong)uVar17) {
             local_res8 = *ppXVar13;
-            *ppXVar13 = *param_1;
+            *ppXVar13 = *_First;
             _Pop_heap_hole_by_index<XSurface_*_*,XSurface_*,XSurfaceHashComparer>
-                      (param_1,0,(longlong)ppXVar13 - (longlong)param_1 >> 3,
-                       (XSurface **)&local_res8,param_4);
+                      (_First,0,(longlong)ppXVar13 - (longlong)_First >> 3,(XSurface **)&local_res8,
+                       _Pred);
           }
           ppXVar13 = ppXVar13 + -1;
-          uVar17 = (8 - (longlong)param_1) + (longlong)ppXVar13 >> 3;
+          uVar17 = (8 - (longlong)_First) + (longlong)ppXVar13 >> 3;
         } while (1 < (longlong)uVar17);
         return;
       }
       goto LAB_140aed1c5;
     }
     _Partition_by_median_guess_unchecked<XSurface_*_*,XSurfaceHashComparer>
-              (&local_40,param_1,param_2,param_4);
+              (&local_40,_First,_Last,_Pred);
     ppXVar11 = local_40.second;
     ppXVar13 = (XSurface **)
                CONCAT26(local_40.first._6_2_,CONCAT24(local_40.first._4_2_,(uint)local_40.first));
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)ppXVar13 - (longlong)param_1 & 0xfffffffffffffff8U) <
-        (longlong)((longlong)param_2 - (longlong)local_40.second & 0xfffffffffffffff8U)) {
-      _Sort_unchecked<XSurface_*_*,XSurfaceHashComparer>(param_1,ppXVar13,param_3,param_4);
-      param_1 = ppXVar11;
-      ppXVar13 = param_2;
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)ppXVar13 - (longlong)_First & 0xfffffffffffffff8U) <
+        (longlong)((longlong)_Last - (longlong)local_40.second & 0xfffffffffffffff8U)) {
+      _Sort_unchecked<XSurface_*_*,XSurfaceHashComparer>(_First,ppXVar13,_Ideal,_Pred);
+      _First = ppXVar11;
+      ppXVar13 = _Last;
     }
     else {
-      _Sort_unchecked<XSurface_*_*,XSurfaceHashComparer>(local_40.second,param_2,param_3,param_4);
+      _Sort_unchecked<XSurface_*_*,XSurfaceHashComparer>(local_40.second,_Last,_Ideal,_Pred);
     }
-    lVar9 = (longlong)ppXVar13 - (longlong)param_1;
-    param_2 = ppXVar13;
+    lVar9 = (longlong)ppXVar13 - (longlong)_First;
+    _Last = ppXVar13;
   } while( true );
 }
 

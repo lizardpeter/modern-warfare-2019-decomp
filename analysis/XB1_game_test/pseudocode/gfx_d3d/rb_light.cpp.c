@@ -4,13 +4,13 @@
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-int __cdecl R_LightSightTrace(int param_1,vec3_t *param_2,vec3_t *param_3,uint param_4,int param_5)
+int __cdecl
+R_LightSightTrace(int oldHitNum,vec3_t *start,vec3_t *end,uint bmodelIndex,int brushmask)
 
 {
   int iVar1;
   
-  iVar1 = PhysicsQuery_LegacyLightSightTrace(PHYSICS_WORLD_ID_CLIENT0_FIRST,param_2,param_3,param_5)
-  ;
+  iVar1 = PhysicsQuery_LegacyLightSightTrace(PHYSICS_WORLD_ID_CLIENT0_FIRST,start,end,brushmask);
   return iVar1;
 }
 

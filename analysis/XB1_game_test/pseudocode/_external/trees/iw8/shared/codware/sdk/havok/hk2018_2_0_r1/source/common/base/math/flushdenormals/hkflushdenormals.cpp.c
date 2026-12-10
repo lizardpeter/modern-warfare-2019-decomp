@@ -2,7 +2,7 @@
 
 // 142BD0530  flushDenormalsFunc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/flushdenormals/hkflushdenormals.cpp:17)
 
-hkResult __cdecl `anonymous_namespace'::flushDenormalsFunc(void *param_1)
+hkResult __cdecl `anonymous_namespace'::flushDenormalsFunc(void *__formal)
 
 {
   hkResult hVar1;
@@ -38,13 +38,13 @@ uint __cdecl hkMath::getFlushDenormals(void)
 
 // 142BD0570  setFlushDenormals  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/flushdenormals/hkflushdenormals.cpp:133)
 
-hkResult __cdecl hkMath::setFlushDenormals(bool param_1)
+hkResult __cdecl hkMath::setFlushDenormals(bool enable)
 
 {
   uint uVar1;
   
   uVar1 = vstmxcsr_avx();
-  vldmxcsr_avx(uVar1 & 0xffff7fff | -(uint)param_1 & 0x8000);
+  vldmxcsr_avx(uVar1 & 0xffff7fff | -(uint)enable & 0x8000);
   return (hkResult)0;
 }
 

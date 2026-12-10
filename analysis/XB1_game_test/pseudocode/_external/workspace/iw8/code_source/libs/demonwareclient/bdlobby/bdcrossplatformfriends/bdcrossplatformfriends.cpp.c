@@ -5,10 +5,11 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdCrossPlatformFriends * __thiscall
-bdCrossPlatformFriends::bdCrossPlatformFriends(bdCrossPlatformFriends *this,bdLobbyService *param_1)
+bdCrossPlatformFriends::bdCrossPlatformFriends
+          (bdCrossPlatformFriends *this,bdLobbyService *lobbyService)
 
 {
-  this->m_lobbyService = param_1;
+  this->m_lobbyService = lobbyService;
   return this;
 }
 
@@ -19,15 +20,15 @@ bdCrossPlatformFriends::bdCrossPlatformFriends(bdCrossPlatformFriends *this,bdLo
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformFriends::invite
-          (bdCrossPlatformFriends *this,bdSendFriendInvitationsRequest *param_1,
-          bdSendFriendInvitationsResponse *param_2)
+          (bdCrossPlatformFriends *this,bdSendFriendInvitationsRequest *request,
+          bdSendFriendInvitationsResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -37,15 +38,15 @@ bdCrossPlatformFriends::invite
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformFriends::reject
-          (bdCrossPlatformFriends *this,bdRejectFriendRequest *param_1,
-          bdRejectFriendResponse *param_2)
+          (bdCrossPlatformFriends *this,bdRejectFriendRequest *request,
+          bdRejectFriendResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -55,15 +56,15 @@ bdCrossPlatformFriends::reject
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformFriends::getPending
-          (bdCrossPlatformFriends *this,bdGetPendingFriendsRequest *param_1,
-          bdGetPendingFriendsResponse *param_2)
+          (bdCrossPlatformFriends *this,bdGetPendingFriendsRequest *request,
+          bdGetPendingFriendsResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -73,14 +74,14 @@ bdCrossPlatformFriends::getPending
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformFriends::getFriends
-          (bdCrossPlatformFriends *this,bdGetFriendsRequest *param_1,bdGetFriendsResponse *param_2)
+          (bdCrossPlatformFriends *this,bdGetFriendsRequest *request,bdGetFriendsResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -90,14 +91,14 @@ bdCrossPlatformFriends::getFriends
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformFriends::blockUser
-          (bdCrossPlatformFriends *this,bdBlockUserRequest *param_1,bdBlockUserResponse *param_2)
+          (bdCrossPlatformFriends *this,bdBlockUserRequest *request,bdBlockUserResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -107,15 +108,15 @@ bdCrossPlatformFriends::blockUser
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformFriends::unblockUser
-          (bdCrossPlatformFriends *this,bdUnblockUserRequest *param_1,bdUnblockUserResponse *param_2
-          )
+          (bdCrossPlatformFriends *this,bdUnblockUserRequest *request,
+          bdUnblockUserResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -125,15 +126,15 @@ bdCrossPlatformFriends::unblockUser
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformFriends::getBlockedUsers
-          (bdCrossPlatformFriends *this,bdGetBlockedUsersRequest *param_1,
-          bdGetBlockedUsersResponse *param_2)
+          (bdCrossPlatformFriends *this,bdGetBlockedUsersRequest *request,
+          bdGetBlockedUsersResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -143,15 +144,15 @@ bdCrossPlatformFriends::getBlockedUsers
 
 bdReference<bdRemoteTask> __thiscall
 bdCrossPlatformFriends::getMutualFriends
-          (bdCrossPlatformFriends *this,bdGetMutualFriendsRequest *param_1,
-          bdGetMutualFriendsResponse *param_2)
+          (bdCrossPlatformFriends *this,bdGetMutualFriendsRequest *request,
+          bdGetMutualFriendsResponse *response)
 
 {
   bdRESTTaskManager *this_00;
   
   this_00 = bdLobbyService::getRestTaskManager(this->m_lobbyService);
-  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)param_1,(bdRESTResponse *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdRESTTaskManager::startRequest(this_00,(bdRESTRequest *)request,(bdRESTResponse *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -161,18 +162,18 @@ bdCrossPlatformFriends::getMutualFriends
 
 bool __thiscall
 bdCrossPlatformFriends::registerPushMessageHandler
-          (bdCrossPlatformFriends *this,bdCrossPlatformFriendsPushMessageHandler *param_1)
+          (bdCrossPlatformFriends *this,bdCrossPlatformFriendsPushMessageHandler *handler)
 
 {
   bdLobbyService *this_00;
   bool bVar1;
-  bdString bVar2;
+  bdString sender;
   bdString local_res8;
   
   this_00 = this->m_lobbyService;
-  bVar2.m_string = (char *)bdString::bdString(&local_res8,"friends");
+  sender.m_string = (char *)bdString::bdString(&local_res8,"friends");
   bVar1 = bdLobbyService::registerPushMessageHandler
-                    (this_00,bVar2,(bdDemonataPushMessageHandler *)param_1);
+                    (this_00,sender,(bdDemonataPushMessageHandler *)handler);
   return bVar1;
 }
 
@@ -183,17 +184,17 @@ bdCrossPlatformFriends::registerPushMessageHandler
 
 bool __thiscall
 bdCrossPlatformFriends::unregisterPushMessageHandler
-          (bdCrossPlatformFriends *this,bdCrossPlatformFriendsPushMessageHandler *param_1)
+          (bdCrossPlatformFriends *this,bdCrossPlatformFriendsPushMessageHandler *__formal)
 
 {
   bdLobbyService *this_00;
   bool bVar1;
-  bdString bVar2;
+  bdString sender;
   bdString local_res8 [4];
   
   this_00 = this->m_lobbyService;
-  bVar2.m_string = (char *)bdString::bdString(local_res8,"friends");
-  bVar1 = bdLobbyService::unregisterPushMessageHandler(this_00,bVar2);
+  sender.m_string = (char *)bdString::bdString(local_res8,"friends");
+  bVar1 = bdLobbyService::unregisterPushMessageHandler(this_00,sender);
   return bVar1;
 }
 

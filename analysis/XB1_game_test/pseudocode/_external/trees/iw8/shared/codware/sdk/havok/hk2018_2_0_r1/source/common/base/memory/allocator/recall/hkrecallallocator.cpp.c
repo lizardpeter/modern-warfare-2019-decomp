@@ -3,12 +3,12 @@
 // 142B5C7B0  hkRecallAllocator  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/recall/hkrecallallocator.cpp:15)
 
 hkRecallAllocator * __thiscall
-hkRecallAllocator::hkRecallAllocator(hkRecallAllocator *this,hkMemoryAllocator *param_1)
+hkRecallAllocator::hkRecallAllocator(hkRecallAllocator *this,hkMemoryAllocator *a)
 
 {
   this->_padding_ = (longlong)vftable;
   hkCriticalSection::hkCriticalSection(&this->m_criticalSection,1000);
-  this->m_alloc = param_1;
+  this->m_alloc = a;
   (this->m_stats).m_inUse = -1;
   (this->m_stats).m_peakInUse = -1;
   (this->m_stats).m_available = -1;
@@ -24,17 +24,17 @@ hkRecallAllocator::hkRecallAllocator(hkRecallAllocator *this,hkMemoryAllocator *
 
 // 142B5CAE0  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/recall/hkrecallallocator.cpp:25)
 
-void __thiscall hkRecallAllocator::init(hkRecallAllocator *this,hkMemoryAllocator *param_1)
+void __thiscall hkRecallAllocator::init(hkRecallAllocator *this,hkMemoryAllocator *a)
 
 {
-  this->m_alloc = param_1;
+  this->m_alloc = a;
   return;
 }
 
 
 // 142B5C8B0  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/recall/hkrecallallocator.cpp:31)
 
-void * __thiscall hkRecallAllocator::blockAlloc(hkRecallAllocator *this,int param_1)
+void * __thiscall hkRecallAllocator::blockAlloc(hkRecallAllocator *this,int numBytes)
 
 {
   int iVar1;
@@ -45,15 +45,15 @@ void * __thiscall hkRecallAllocator::blockAlloc(hkRecallAllocator *this,int para
   uint uVar6;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  uVar6 = param_1 + 0xfU & 0xfffffff0;
+  uVar6 = numBytes + 0xfU & 0xfffffff0;
   iVar1 = uVar6 + 0x10;
   pHVar4 = (Header *)(**(code **)((longlong)*this->m_alloc + 8))(this->m_alloc,iVar1);
-  pHVar4->m_payloadSize = param_1;
+  pHVar4->m_payloadSize = numBytes;
   pHVar4->m_requestedSize = iVar1;
   pHVar4->m_next = this->m_head;
   (this->m_stats).m_allocated = (this->m_stats).m_allocated + (longlong)(int)uVar6 + 0x10;
   plVar2 = &(this->m_stats).m_inUse;
-  *plVar2 = *plVar2 + (longlong)param_1;
+  *plVar2 = *plVar2 + (longlong)numBytes;
   lVar5 = (this->m_stats).m_inUse;
   lVar3 = (this->m_stats).m_peakInUse;
   this->m_head = pHVar4;
@@ -68,7 +68,7 @@ void * __thiscall hkRecallAllocator::blockAlloc(hkRecallAllocator *this,int para
 
 // 142B5C980  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/recall/hkrecallallocator.cpp:52)
 
-void __thiscall hkRecallAllocator::blockFree(hkRecallAllocator *this,void *param_1,int param_2)
+void __thiscall hkRecallAllocator::blockFree(hkRecallAllocator *this,void *p,int numBytes)
 
 {
   Header *pHVar1;
@@ -79,25 +79,24 @@ void __thiscall hkRecallAllocator::blockFree(hkRecallAllocator *this,void *param
   Header *pHVar6;
   Header local_18;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
     local_18.m_next = this->m_head;
     local_18.m_requestedSize = -1;
     local_18.m_payloadSize = -1;
-    pHVar1 = (Header *)((longlong)param_1 + -0x10);
+    pHVar1 = (Header *)((longlong)p + -0x10);
     pHVar6 = local_18.m_next;
     pHVar5 = &local_18;
     while (pHVar4 = pHVar6, pHVar4 != (Header *)0x0) {
       if (pHVar4 == pHVar1) {
         pHVar5->m_next = pHVar1->m_next;
         plVar2 = &(this->m_stats).m_inUse;
-        *plVar2 = *plVar2 - (longlong)param_2;
+        *plVar2 = *plVar2 - (longlong)numBytes;
         phVar3 = this->m_alloc;
         this->m_head = local_18.m_next;
         (this->m_stats).m_allocated =
-             (this->m_stats).m_allocated - (longlong)(int)((param_2 + 0xfU & 0xfffffff0) + 0x10);
-        (**(code **)((longlong)*phVar3 + 0x10))
-                  (phVar3,pHVar1,*(undefined4 *)((longlong)param_1 + -8));
+             (this->m_stats).m_allocated - (longlong)(int)((numBytes + 0xfU & 0xfffffff0) + 0x10);
+        (**(code **)((longlong)*phVar3 + 0x10))(phVar3,pHVar1,*(undefined4 *)((longlong)p + -8));
         break;
       }
       pHVar5 = pHVar4;
@@ -111,8 +110,7 @@ void __thiscall hkRecallAllocator::blockFree(hkRecallAllocator *this,void *param
 
 // 142B5CA80  getMemoryStatistics  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/recall/hkrecallallocator.cpp:93)
 
-void __thiscall
-hkRecallAllocator::getMemoryStatistics(hkRecallAllocator *this,MemoryStatistics *param_1)
+void __thiscall hkRecallAllocator::getMemoryStatistics(hkRecallAllocator *this,MemoryStatistics *u)
 
 {
   long64 lVar1;
@@ -123,13 +121,13 @@ hkRecallAllocator::getMemoryStatistics(hkRecallAllocator *this,MemoryStatistics 
   lVar1 = (this->m_stats).m_inUse;
   lVar2 = (this->m_stats).m_peakInUse;
   lVar3 = (this->m_stats).m_available;
-  param_1->m_allocated = (this->m_stats).m_allocated;
-  param_1->m_inUse = lVar1;
-  param_1->m_peakInUse = lVar2;
-  param_1->m_available = lVar3;
+  u->m_allocated = (this->m_stats).m_allocated;
+  u->m_inUse = lVar1;
+  u->m_peakInUse = lVar2;
+  u->m_available = lVar3;
   lVar1 = (this->m_stats).m_largestBlock;
-  param_1->m_totalAvailable = (this->m_stats).m_totalAvailable;
-  param_1->m_largestBlock = lVar1;
+  u->m_totalAvailable = (this->m_stats).m_totalAvailable;
+  u->m_largestBlock = lVar1;
                     /* WARNING: Could not recover jumptable at 0x000142b5cac5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
@@ -149,11 +147,10 @@ void __thiscall hkRecallAllocator::resetPeakMemoryStatistics(hkRecallAllocator *
 
 // 142B5CA70  getAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/recall/hkrecallallocator.cpp:104)
 
-int __thiscall
-hkRecallAllocator::getAllocatedSize(hkRecallAllocator *this,void *param_1,int param_2)
+int __thiscall hkRecallAllocator::getAllocatedSize(hkRecallAllocator *this,void *obj,int numBytes)
 
 {
-  return param_2;
+  return numBytes;
 }
 
 

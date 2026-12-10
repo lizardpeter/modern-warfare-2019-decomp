@@ -2,7 +2,7 @@
 
 // 14352BAD0  silk_energy_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/energy_flp.c:39)
 
-double __cdecl silk_energy_FLP(float *param_1,int param_2)
+double __cdecl silk_energy_FLP(float *data,int dataSize)
 
 {
   float *pfVar1;
@@ -25,9 +25,9 @@ double __cdecl silk_energy_FLP(float *param_1,int param_2)
   
   iVar8 = 0;
   dVar17 = 0.0;
-  if (0 < param_2 + -3) {
-    pfVar7 = param_1 + 2;
-    uVar5 = (param_2 - 4U >> 2) + 1;
+  if (0 < dataSize + -3) {
+    pfVar7 = data + 2;
+    uVar5 = (dataSize - 4U >> 2) + 1;
     uVar9 = (ulonglong)uVar5;
     iVar8 = uVar5 * 4;
     do {
@@ -41,9 +41,9 @@ double __cdecl silk_energy_FLP(float *param_1,int param_2)
       uVar9 = uVar9 - 1;
     } while (uVar9 != 0);
   }
-  if (iVar8 < param_2) {
-    if (3 < (uint)(param_2 - iVar8)) {
-      uVar5 = param_2 - iVar8 & 0x80000003;
+  if (iVar8 < dataSize) {
+    if (3 < (uint)(dataSize - iVar8)) {
+      uVar5 = dataSize - iVar8 & 0x80000003;
       if ((int)uVar5 < 0) {
         uVar5 = (uVar5 - 1 | 0xfffffffc) + 1;
       }
@@ -51,7 +51,7 @@ double __cdecl silk_energy_FLP(float *param_1,int param_2)
       dVar14 = 0.0;
       dVar15 = 0.0;
       dVar16 = 0.0;
-      pfVar7 = param_1 + iVar8;
+      pfVar7 = data + iVar8;
       do {
         auVar10._8_8_ = 0;
         auVar10._0_8_ = *(ulonglong *)pfVar7;
@@ -65,15 +65,15 @@ double __cdecl silk_energy_FLP(float *param_1,int param_2)
         pfVar7 = pfVar7 + 4;
         dVar15 = auVar11._0_8_ * auVar11._0_8_ + dVar15;
         dVar16 = auVar11._8_8_ * auVar11._8_8_ + dVar16;
-      } while (iVar8 < (int)(param_2 - uVar5));
+      } while (iVar8 < (int)(dataSize - uVar5));
       auVar12._0_8_ = dVar15 + dVar13;
       auVar12._8_8_ = dVar16 + dVar14;
       auVar10 = vunpckhpd_avx(auVar12,auVar12);
       dVar17 = dVar17 + auVar12._0_8_ + auVar10._0_8_;
     }
-    if (iVar8 < param_2) {
-      if (3 < param_2 - iVar8) {
-        pfVar7 = param_1 + (longlong)iVar8 + 2;
+    if (iVar8 < dataSize) {
+      if (3 < dataSize - iVar8) {
+        pfVar7 = data + (longlong)iVar8 + 2;
         do {
           pfVar1 = pfVar7 + -2;
           pfVar2 = pfVar7 + -1;
@@ -83,11 +83,11 @@ double __cdecl silk_energy_FLP(float *param_1,int param_2)
           pfVar7 = pfVar7 + 4;
           dVar17 = (double)*pfVar1 * (double)*pfVar1 + dVar17 + (double)*pfVar2 * (double)*pfVar2 +
                    (double)fVar4 * (double)fVar4 + (double)*pfVar3 * (double)*pfVar3;
-        } while (iVar8 < param_2 + -3);
+        } while (iVar8 < dataSize + -3);
       }
-      if (iVar8 < param_2) {
-        pfVar7 = param_1 + iVar8;
-        lVar6 = (longlong)(param_2 - iVar8);
+      if (iVar8 < dataSize) {
+        pfVar7 = data + iVar8;
+        lVar6 = (longlong)(dataSize - iVar8);
         do {
           fVar4 = *pfVar7;
           pfVar7 = pfVar7 + 1;

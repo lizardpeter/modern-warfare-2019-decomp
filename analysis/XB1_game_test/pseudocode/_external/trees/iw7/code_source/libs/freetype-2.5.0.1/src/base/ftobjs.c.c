@@ -4,33 +4,33 @@
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl _ft_face_scale_advances(FT_FaceRec_ *param_1,long *param_2,uint param_3,int param_4)
+int __cdecl _ft_face_scale_advances(FT_FaceRec_ *face,long *advances,uint count,int flags)
 
 {
   FT_SizeRec_ *pFVar1;
   long lVar2;
-  long lVar3;
-  ulonglong uVar4;
+  long b;
+  ulonglong uVar3;
   
-  if ((param_4 & 1U) == 0) {
-    pFVar1 = param_1->size;
+  if ((flags & 1U) == 0) {
+    pFVar1 = face->size;
     if (pFVar1 == (FT_SizeRec_ *)0x0) {
       return 0x24;
     }
-    if ((param_4 & 0x10U) == 0) {
-      lVar3 = (pFVar1->metrics).x_scale;
+    if ((flags & 0x10U) == 0) {
+      b = (pFVar1->metrics).x_scale;
     }
     else {
-      lVar3 = (pFVar1->metrics).y_scale;
+      b = (pFVar1->metrics).y_scale;
     }
-    if (param_3 != 0) {
-      uVar4 = (ulonglong)param_3;
+    if (count != 0) {
+      uVar3 = (ulonglong)count;
       do {
-        lVar2 = FT_MulDiv(*param_2,lVar3,0x40);
-        *param_2 = lVar2;
-        param_2 = param_2 + 1;
-        uVar4 = uVar4 - 1;
-      } while (uVar4 != 0);
+        lVar2 = FT_MulDiv(*advances,b,0x40);
+        *advances = lVar2;
+        advances = advances + 1;
+        uVar3 = uVar3 - 1;
+      } while (uVar3 != 0);
     }
   }
   return 0;
@@ -41,11 +41,11 @@ int __cdecl _ft_face_scale_advances(FT_FaceRec_ *param_1,long *param_2,uint para
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint __cdecl FT_Get_Sfnt_Name_Count(FT_FaceRec_ *param_1)
+uint __cdecl FT_Get_Sfnt_Name_Count(FT_FaceRec_ *face)
 
 {
-  if ((param_1 != (FT_FaceRec_ *)0x0) && ((param_1->face_flags & 8) != 0)) {
-    return (uint)*(ushort *)&param_1[2].style_name;
+  if ((face != (FT_FaceRec_ *)0x0) && ((face->face_flags & 8) != 0)) {
+    return (uint)*(ushort *)&face[2].style_name;
   }
   return 0;
 }
@@ -53,15 +53,15 @@ uint __cdecl FT_Get_Sfnt_Name_Count(FT_FaceRec_ *param_1)
 
 // 1430A7E00  FT_Stream_OpenMemory  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:38)
 
-void __cdecl FT_Stream_OpenMemory(FT_StreamRec_ *param_1,uchar *param_2,ulong param_3)
+void __cdecl FT_Stream_OpenMemory(FT_StreamRec_ *stream,uchar *base,ulong size)
 
 {
-  param_1->base = param_2;
-  param_1->pos = 0;
-  param_1->cursor = (uchar *)0x0;
-  param_1->read = (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0;
-  param_1->close = (_func___cdecl_void_FT_StreamRec__ptr *)0x0;
-  param_1->size = param_3;
+  stream->base = base;
+  stream->pos = 0;
+  stream->cursor = (uchar *)0x0;
+  stream->read = (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0;
+  stream->close = (_func___cdecl_void_FT_StreamRec__ptr *)0x0;
+  stream->size = size;
   return;
 }
 
@@ -70,31 +70,31 @@ void __cdecl FT_Stream_OpenMemory(FT_StreamRec_ *param_1,uchar *param_2,ulong pa
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Get_Sfnt_Name(FT_FaceRec_ *param_1,uint param_2,FT_SfntName_ *param_3)
+int __cdecl FT_Get_Sfnt_Name(FT_FaceRec_ *face,uint idx,FT_SfntName_ *aname)
 
 {
   ushort *puVar1;
   ushort uVar2;
-  FT_MemoryRec_ *pFVar3;
-  FT_StreamRec_ *pFVar4;
-  int iVar5;
-  void *pvVar6;
+  FT_MemoryRec_ *memory;
+  FT_StreamRec_ *stream;
+  int iVar3;
+  void *pvVar4;
   int local_res18 [4];
   
   local_res18[0] = 6;
-  if ((((param_3 != (FT_SfntName_ *)0x0) && (param_1 != (FT_FaceRec_ *)0x0)) &&
-      ((param_1->face_flags & 8) != 0)) && (param_2 < *(ushort *)&param_1[2].style_name)) {
-    puVar1 = (ushort *)(*(longlong *)&param_1[2].num_charmaps + (ulonglong)param_2 * 0x18);
-    uVar2 = *(ushort *)(*(longlong *)&param_1[2].num_charmaps + 8 + (ulonglong)param_2 * 0x18);
+  if ((((aname != (FT_SfntName_ *)0x0) && (face != (FT_FaceRec_ *)0x0)) &&
+      ((face->face_flags & 8) != 0)) && (idx < *(ushort *)&face[2].style_name)) {
+    puVar1 = (ushort *)(*(longlong *)&face[2].num_charmaps + (ulonglong)idx * 0x18);
+    uVar2 = *(ushort *)(*(longlong *)&face[2].num_charmaps + 8 + (ulonglong)idx * 0x18);
     if ((uVar2 != 0) && (*(longlong *)(puVar1 + 8) == 0)) {
-      pFVar3 = param_1->memory;
-      pFVar4 = param_1->stream;
-      pvVar6 = ft_mem_realloc(pFVar3,1,0,(uint)uVar2,(void *)0x0,local_res18);
-      *(void **)(puVar1 + 8) = pvVar6;
+      memory = face->memory;
+      stream = face->stream;
+      pvVar4 = ft_mem_realloc(memory,1,0,(uint)uVar2,(void *)0x0,local_res18);
+      *(void **)(puVar1 + 8) = pvVar4;
       if ((local_res18[0] != 0) ||
-         ((iVar5 = FT_Stream_Seek(pFVar4,*(ulong *)(puVar1 + 6)), iVar5 != 0 ||
-          (iVar5 = FT_Stream_Read(pFVar4,*(uchar **)(puVar1 + 8),(uint)puVar1[4]), iVar5 != 0)))) {
-        ft_mem_free(pFVar3,*(void **)(puVar1 + 8));
+         ((iVar3 = FT_Stream_Seek(stream,*(ulong *)(puVar1 + 6)), iVar3 != 0 ||
+          (iVar3 = FT_Stream_Read(stream,*(uchar **)(puVar1 + 8),(uint)puVar1[4]), iVar3 != 0)))) {
+        ft_mem_free(memory,*(void **)(puVar1 + 8));
         puVar1[8] = 0;
         puVar1[9] = 0;
         puVar1[10] = 0;
@@ -102,12 +102,12 @@ int __cdecl FT_Get_Sfnt_Name(FT_FaceRec_ *param_1,uint param_2,FT_SfntName_ *par
         puVar1[4] = 0;
       }
     }
-    param_3->platform_id = *puVar1;
-    param_3->encoding_id = puVar1[1];
-    param_3->language_id = puVar1[2];
-    param_3->name_id = puVar1[3];
-    param_3->string = *(uchar **)(puVar1 + 8);
-    param_3->string_len = (uint)puVar1[4];
+    aname->platform_id = *puVar1;
+    aname->encoding_id = puVar1[1];
+    aname->language_id = puVar1[2];
+    aname->name_id = puVar1[3];
+    aname->string = *(uchar **)(puVar1 + 8);
+    aname->string_len = (uint)puVar1[4];
     return 0;
   }
   return 6;
@@ -116,14 +116,14 @@ int __cdecl FT_Get_Sfnt_Name(FT_FaceRec_ *param_1,uint param_2,FT_SfntName_ *par
 
 // 1430A7890  FT_Stream_Close  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:50)
 
-void __cdecl FT_Stream_Close(FT_StreamRec_ *param_1)
+void __cdecl FT_Stream_Close(FT_StreamRec_ *stream)
 
 {
-  if ((param_1 != (FT_StreamRec_ *)0x0) &&
-     (param_1->close != (_func___cdecl_void_FT_StreamRec__ptr *)0x0)) {
+  if ((stream != (FT_StreamRec_ *)0x0) &&
+     (stream->close != (_func___cdecl_void_FT_StreamRec__ptr *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x0001430a789e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*param_1->close)(param_1);
+    (*stream->close)(stream);
     return;
   }
   return;
@@ -132,24 +132,24 @@ void __cdecl FT_Stream_Close(FT_StreamRec_ *param_1)
 
 // 1430AA2D0  ft_mem_alloc  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:53)
 
-void * __cdecl ft_mem_alloc(FT_MemoryRec_ *param_1,long param_2,int *param_3)
+void * __cdecl ft_mem_alloc(FT_MemoryRec_ *memory,long size,int *p_error)
 
 {
   void *_Dst;
   int local_res18 [2];
   
-  _Dst = ft_mem_qalloc(param_1,param_2,local_res18);
-  if ((local_res18[0] == 0) && (0 < param_2)) {
-    memset(_Dst,0,(longlong)param_2);
+  _Dst = ft_mem_qalloc(memory,size,local_res18);
+  if ((local_res18[0] == 0) && (0 < size)) {
+    memset(_Dst,0,(longlong)size);
   }
-  *param_3 = local_res18[0];
+  *p_error = local_res18[0];
   return _Dst;
 }
 
 
 // 1430A5280  FT_Outline_Decompose  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:54)
 
-int __cdecl FT_Outline_Decompose(FT_Outline_ *param_1,FT_Outline_Funcs_ *param_2,void *param_3)
+int __cdecl FT_Outline_Decompose(FT_Outline_ *outline,FT_Outline_Funcs_ *func_interface,void *user)
 
 {
   short sVar1;
@@ -178,22 +178,22 @@ int __cdecl FT_Outline_Decompose(FT_Outline_ *param_1,FT_Outline_Funcs_ *param_2
   FT_Vector_ local_50;
   longlong local_48;
   
-  if ((param_1 == (FT_Outline_ *)0x0) || (param_2 == (FT_Outline_Funcs_ *)0x0)) {
+  if ((outline == (FT_Outline_ *)0x0) || (func_interface == (FT_Outline_Funcs_ *)0x0)) {
     return 6;
   }
-  iVar2 = param_2->shift;
-  iVar3 = param_2->delta;
+  iVar2 = func_interface->shift;
+  iVar3 = func_interface->delta;
   uVar7 = 0;
   local_88 = 0;
-  if (0 < param_1->n_contours) {
+  if (0 < outline->n_contours) {
     local_48 = 0;
     do {
-      sVar1 = *(short *)(local_48 + (longlong)param_1->contours);
+      sVar1 = *(short *)(local_48 + (longlong)outline->contours);
       iVar4 = (int)sVar1;
       if (iVar4 < 0) {
         return 0x14;
       }
-      pFVar10 = param_1->points;
+      pFVar10 = outline->points;
       pFVar14 = pFVar10 + sVar1;
       pFVar8 = pFVar10 + uVar7;
       local_98.y = pFVar10[uVar7].y;
@@ -204,12 +204,12 @@ int __cdecl FT_Outline_Decompose(FT_Outline_ *param_1,FT_Outline_Funcs_ *param_2
       local_80.y = (local_80.y << (bVar6 & 0x1f)) - iVar3;
       local_80.x = ((*pFVar14).x << (bVar6 & 0x1f)) - iVar3;
       local_90 = local_98;
-      pbVar11 = (byte *)(param_1->tags + uVar7);
+      pbVar11 = (byte *)(outline->tags + uVar7);
       if ((*pbVar11 & 3) == 2) {
         return 0x14;
       }
       if ((*pbVar11 & 3) == 0) {
-        if ((param_1->tags[iVar4] & 3U) == 1) {
+        if ((outline->tags[iVar4] & 3U) == 1) {
           pFVar14 = pFVar14 + -1;
           local_98 = local_80;
         }
@@ -220,7 +220,7 @@ int __cdecl FT_Outline_Decompose(FT_Outline_ *param_1,FT_Outline_Funcs_ *param_2
         pFVar8 = pFVar8 + -1;
         pbVar11 = pbVar11 + -1;
       }
-      iVar5 = (*param_2->move_to)(&local_98,param_3);
+      iVar5 = (*func_interface->move_to)(&local_98,user);
       while( true ) {
         while( true ) {
           while( true ) {
@@ -228,7 +228,7 @@ int __cdecl FT_Outline_Decompose(FT_Outline_ *param_1,FT_Outline_Funcs_ *param_2
               return iVar5;
             }
             if (pFVar14 <= pFVar8) {
-              iVar5 = (*param_2->line_to)(&local_98,param_3);
+              iVar5 = (*func_interface->line_to)(&local_98,user);
               goto LAB_1430a5558;
             }
             pbVar12 = pbVar11 + 1;
@@ -240,7 +240,7 @@ int __cdecl FT_Outline_Decompose(FT_Outline_ *param_1,FT_Outline_Funcs_ *param_2
             iVar13 = local_90.y;
             while( true ) {
               if (pFVar14 <= pFVar10) {
-                iVar5 = (*param_2->conic_to)(&local_90,&local_98,param_3);
+                iVar5 = (*func_interface->conic_to)(&local_90,&local_98,user);
                 goto LAB_1430a5558;
               }
               pFVar8 = pFVar10 + 1;
@@ -254,7 +254,7 @@ int __cdecl FT_Outline_Decompose(FT_Outline_ *param_1,FT_Outline_Funcs_ *param_2
               }
               local_50.x = (local_78.x + iVar5) / 2;
               local_50.y = (local_78.y + iVar13) / 2;
-              iVar5 = (*param_2->conic_to)(&local_90,&local_50,param_3);
+              iVar5 = (*func_interface->conic_to)(&local_90,&local_50,user);
               if (iVar5 != 0) {
                 return iVar5;
               }
@@ -264,13 +264,13 @@ int __cdecl FT_Outline_Decompose(FT_Outline_ *param_1,FT_Outline_Funcs_ *param_2
               iVar5 = local_78.x;
               iVar13 = local_78.y;
             }
-            iVar5 = (*param_2->conic_to)(&local_90,&local_78,param_3);
+            iVar5 = (*func_interface->conic_to)(&local_90,&local_78,user);
             pbVar11 = pbVar12;
           }
           if ((pbVar11[1] & 3) != 1) break;
           local_58.x = (pFVar10->x << (bVar6 & 0x1f)) - iVar3;
           local_58.y = (pFVar8[1].y << (bVar6 & 0x1f)) - iVar3;
-          iVar5 = (*param_2->line_to)(&local_58,param_3);
+          iVar5 = (*func_interface->line_to)(&local_58,user);
           pFVar8 = pFVar10;
           pbVar11 = pbVar12;
         }
@@ -288,11 +288,11 @@ int __cdecl FT_Outline_Decompose(FT_Outline_ *param_1,FT_Outline_Funcs_ *param_2
         if (pFVar14 < pFVar9) break;
         local_60.x = (pFVar9->x << (bVar6 & 0x1f)) - iVar3;
         local_60.y = (pFVar8[3].y << (bVar6 & 0x1f)) - iVar3;
-        iVar5 = (*param_2->cubic_to)(&local_68,&local_70,&local_60,param_3);
+        iVar5 = (*func_interface->cubic_to)(&local_68,&local_70,&local_60,user);
         pFVar8 = pFVar9;
         pbVar11 = pbVar11 + 3;
       }
-      iVar5 = (*param_2->cubic_to)(&local_68,&local_70,&local_98,param_3);
+      iVar5 = (*func_interface->cubic_to)(&local_68,&local_70,&local_98,user);
 LAB_1430a5558:
       if (iVar5 != 0) {
         return iVar5;
@@ -300,7 +300,7 @@ LAB_1430a5558:
       local_88 = local_88 + 1;
       local_48 = local_48 + 2;
       uVar7 = (ulonglong)(iVar4 + 1);
-    } while (local_88 < param_1->n_contours);
+    } while (local_88 < outline->n_contours);
   }
   return 0;
 }
@@ -312,7 +312,8 @@ LAB_1430a5558:
 
 int __cdecl
 FT_Raccess_Get_HeaderInfo
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,long *param_4,long *param_5)
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,long rfork_offset,long *map_offset,
+          long *rdata_pos)
 
 {
   bool bVar1;
@@ -325,26 +326,28 @@ FT_Raccess_Get_HeaderInfo
   uchar local_28 [16];
   uchar local_18 [16];
   
-  local_res8 = param_1;
-  iVar3 = FT_Stream_Seek(param_2,param_3);
+  local_res8 = library;
+  iVar3 = FT_Stream_Seek(stream,rfork_offset);
   if (iVar3 != 0) {
     return iVar3;
   }
-  iVar3 = FT_Stream_Read(param_2,local_28,0x10);
+  iVar3 = FT_Stream_Read(stream,local_28,0x10);
   if (iVar3 != 0) {
     return iVar3;
   }
-  iVar3 = CONCAT31(CONCAT21(CONCAT11(local_28[0],local_28[1]),local_28[2]),local_28[3]) + param_3;
-  *param_5 = iVar3;
-  uVar6 = CONCAT31(CONCAT21(CONCAT11(local_28[4],local_28[5]),local_28[6]),local_28[7]) + param_3;
+  iVar3 = CONCAT31(CONCAT21(CONCAT11(local_28[0],local_28[1]),local_28[2]),local_28[3]) +
+          rfork_offset;
+  *rdata_pos = iVar3;
+  uVar6 = CONCAT31(CONCAT21(CONCAT11(local_28[4],local_28[5]),local_28[6]),local_28[7]) +
+          rfork_offset;
   if ((CONCAT31(CONCAT21(CONCAT11(local_28[8],local_28[9]),local_28[10]),local_28[0xb]) + iVar3 ==
-       uVar6) && (uVar6 != param_3)) {
-    iVar3 = FT_Stream_Seek(param_2,uVar6);
+       uVar6) && (uVar6 != rfork_offset)) {
+    iVar3 = FT_Stream_Seek(stream,uVar6);
     if (iVar3 != 0) {
       return iVar3;
     }
     local_18[0xf] = local_28[0xf] + '\x01';
-    iVar3 = FT_Stream_Read(param_2,local_18,0x10);
+    iVar3 = FT_Stream_Read(stream,local_18,0x10);
     if (iVar3 != 0) {
       return iVar3;
     }
@@ -361,19 +364,19 @@ FT_Raccess_Get_HeaderInfo
       lVar4 = lVar4 + 1;
     } while (lVar4 < 0x10);
     if (((int)lVar5 != 0) || (bVar1)) {
-      iVar3 = FT_Stream_Skip(param_2,8);
+      iVar3 = FT_Stream_Skip(stream,8);
       local_res8 = (FT_LibraryRec_ *)CONCAT44(local_res8._4_4_,iVar3);
-      uVar2 = FT_Stream_ReadUShort(param_2,(int *)&local_res8);
+      uVar2 = FT_Stream_ReadUShort(stream,(int *)&local_res8);
       if ((int)local_res8 != 0) {
         return (int)local_res8;
       }
       if (uVar2 != 0xffffffff) {
         uVar6 = uVar6 + uVar2;
-        iVar3 = FT_Stream_Seek(param_2,uVar6);
+        iVar3 = FT_Stream_Seek(stream,uVar6);
         if (iVar3 != 0) {
           return iVar3;
         }
-        *param_4 = uVar6;
+        *map_offset = uVar6;
         return 0;
       }
     }
@@ -384,19 +387,19 @@ FT_Raccess_Get_HeaderInfo
 
 // 1430A86E0  FT_Stream_Seek  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:59)
 
-int __cdecl FT_Stream_Seek(FT_StreamRec_ *param_1,ulong param_2)
+int __cdecl FT_Stream_Seek(FT_StreamRec_ *stream,ulong pos)
 
 {
   ulong uVar1;
   
-  if (param_1->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-    if (param_2 <= param_1->size) goto LAB_1430a8719;
+  if (stream->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+    if (pos <= stream->size) goto LAB_1430a8719;
   }
   else {
-    uVar1 = (*param_1->read)(param_1,param_2,(uchar *)0x0,0);
+    uVar1 = (*stream->read)(stream,pos,(uchar *)0x0,0);
     if (uVar1 == 0) {
 LAB_1430a8719:
-      param_1->pos = param_2;
+      stream->pos = pos;
       return 0;
     }
   }
@@ -406,15 +409,15 @@ LAB_1430a8719:
 
 // 1430AABB0  ft_trig_downscale  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:62)
 
-long __cdecl ft_trig_downscale(long param_1)
+long __cdecl ft_trig_downscale(long val)
 
 {
   long lVar1;
   
   lVar1 = (long)((ulonglong)
-                 ((longlong)((param_1 ^ param_1 >> 0x1f) - (param_1 >> 0x1f)) * 0xdbd95b16 +
-                 0x100000000) >> 0x20);
-  if (param_1 < 0) {
+                 ((longlong)((val ^ val >> 0x1f) - (val >> 0x1f)) * 0xdbd95b16 + 0x100000000) >>
+                0x20);
+  if (val < 0) {
     lVar1 = -lVar1;
   }
   return lVar1;
@@ -423,42 +426,42 @@ long __cdecl ft_trig_downscale(long param_1)
 
 // 1430AA3E0  ft_mem_qalloc  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:69)
 
-void * __cdecl ft_mem_qalloc(FT_MemoryRec_ *param_1,long param_2,int *param_3)
+void * __cdecl ft_mem_qalloc(FT_MemoryRec_ *memory,long size,int *p_error)
 
 {
   void *pvVar1;
   int iVar2;
   
-  if (param_2 < 1) {
+  if (size < 1) {
     iVar2 = 0;
-    if (param_2 < 0) {
+    if (size < 0) {
       iVar2 = 6;
     }
-    *param_3 = iVar2;
+    *p_error = iVar2;
     return (void *)0x0;
   }
-  pvVar1 = (*param_1->alloc)(param_1,param_2);
+  pvVar1 = (*memory->alloc)(memory,size);
   if (pvVar1 == (void *)0x0) {
-    *param_3 = 0x40;
+    *p_error = 0x40;
     return (void *)0x0;
   }
-  *param_3 = 0;
+  *p_error = 0;
   return pvVar1;
 }
 
 
 // 1430A3790  FT_GlyphLoader_New  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:72)
 
-int __cdecl FT_GlyphLoader_New(FT_MemoryRec_ *param_1,FT_GlyphLoaderRec_ **param_2)
+int __cdecl FT_GlyphLoader_New(FT_MemoryRec_ *memory,FT_GlyphLoaderRec_ **aloader)
 
 {
   FT_GlyphLoaderRec_ *pFVar1;
   int local_res18 [4];
   
-  pFVar1 = ft_mem_alloc(param_1,0xb0,local_res18);
+  pFVar1 = ft_mem_alloc(memory,0xb0,local_res18);
   if (local_res18[0] == 0) {
-    pFVar1->memory = param_1;
-    *param_2 = pFVar1;
+    pFVar1->memory = memory;
+    *aloader = pFVar1;
   }
   return local_res18[0];
 }
@@ -468,29 +471,29 @@ int __cdecl FT_GlyphLoader_New(FT_MemoryRec_ *param_1,FT_GlyphLoaderRec_ **param
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Get_Advance(FT_FaceRec_ *param_1,uint param_2,int param_3,long *param_4)
+int __cdecl FT_Get_Advance(FT_FaceRec_ *face,uint gindex,int flags,long *padvance)
 
 {
   _func___cdecl_int_FT_FaceRec__ptr_uint_uint_int_long_ptr *p_Var1;
   int iVar2;
   
-  if (param_1 == (FT_FaceRec_ *)0x0) {
+  if (face == (FT_FaceRec_ *)0x0) {
     iVar2 = 0x23;
   }
-  else if (param_2 < (uint)param_1->num_glyphs) {
-    p_Var1 = param_1->driver->clazz->get_advances;
+  else if (gindex < (uint)face->num_glyphs) {
+    p_Var1 = face->driver->clazz->get_advances;
     if ((p_Var1 != (_func___cdecl_int_FT_FaceRec__ptr_uint_uint_int_long_ptr *)0x0) &&
-       (((param_3 & 3U) != 0 || ((param_3 & 0xf0000U) == 0x10000)))) {
-      iVar2 = (*p_Var1)(param_1,param_2,1,param_3,param_4);
+       (((flags & 3U) != 0 || ((flags & 0xf0000U) == 0x10000)))) {
+      iVar2 = (*p_Var1)(face,gindex,1,flags,padvance);
       if (iVar2 == 0) {
-        iVar2 = _ft_face_scale_advances(param_1,param_4,1,param_3);
+        iVar2 = _ft_face_scale_advances(face,padvance,1,flags);
         return iVar2;
       }
       if ((char)iVar2 != '\a') {
         return iVar2;
       }
     }
-    iVar2 = FT_Get_Advances(param_1,param_2,1,param_3,param_4);
+    iVar2 = FT_Get_Advances(face,gindex,1,flags,padvance);
   }
   else {
     iVar2 = 0x10;
@@ -501,19 +504,19 @@ int __cdecl FT_Get_Advance(FT_FaceRec_ *param_1,uint param_2,int param_3,long *p
 
 // 1430A71C0  FT_RoundFix  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:77)
 
-long __cdecl FT_RoundFix(long param_1)
+long __cdecl FT_RoundFix(long a)
 
 {
-  if (-1 < param_1) {
-    return param_1 + 0x8000U & 0xffff0000;
+  if (-1 < a) {
+    return a + 0x8000U & 0xffff0000;
   }
-  return -(0x8000U - param_1 & 0xffff0000);
+  return -(0x8000U - a & 0xffff0000);
 }
 
 
 // 1430AAA70  ft_service_list_lookup  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftobjs.c:77)
 
-void * __cdecl ft_service_list_lookup(FT_ServiceDescRec_ *param_1,char *param_2)
+void * __cdecl ft_service_list_lookup(FT_ServiceDescRec_ *service_descriptors,char *service_id)
 
 {
   FT_ServiceDescRec_ *pFVar1;
@@ -522,10 +525,10 @@ void * __cdecl ft_service_list_lookup(FT_ServiceDescRec_ *param_1,char *param_2)
   char *pcVar4;
   longlong lVar5;
   
-  if ((param_1 != (FT_ServiceDescRec_ *)0x0) && (param_2 != (char *)0x0)) {
-    pcVar4 = param_1->serv_id;
+  if ((service_descriptors != (FT_ServiceDescRec_ *)0x0) && (service_id != (char *)0x0)) {
+    pcVar4 = service_descriptors->serv_id;
     while (pcVar4 != (char *)0x0) {
-      lVar5 = (longlong)param_2 - (longlong)pcVar4;
+      lVar5 = (longlong)service_id - (longlong)pcVar4;
       do {
         cVar2 = *pcVar4;
         cVar3 = pcVar4[lVar5];
@@ -533,10 +536,10 @@ void * __cdecl ft_service_list_lookup(FT_ServiceDescRec_ *param_1,char *param_2)
         pcVar4 = pcVar4 + 1;
       } while (cVar3 != '\0');
       if (cVar2 == cVar3) {
-        return param_1->serv_data;
+        return service_descriptors->serv_data;
       }
-      pFVar1 = param_1 + 1;
-      param_1 = param_1 + 1;
+      pFVar1 = service_descriptors + 1;
+      service_descriptors = service_descriptors + 1;
       pcVar4 = pFVar1->serv_id;
     }
   }
@@ -546,19 +549,19 @@ void * __cdecl ft_service_list_lookup(FT_ServiceDescRec_ *param_1,char *param_2)
 
 // 1430A1B70  FT_CeilFix  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:87)
 
-long __cdecl FT_CeilFix(long param_1)
+long __cdecl FT_CeilFix(long a)
 
 {
-  if (-1 < param_1) {
-    return param_1 + 0xffffU & 0xffff0000;
+  if (-1 < a) {
+    return a + 0xffffU & 0xffff0000;
   }
-  return -(0xffffU - param_1 & 0xffff0000);
+  return -(0xffffU - a & 0xffff0000);
 }
 
 
 // 1430A38C0  FT_GlyphLoader_Rewind  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:89)
 
-void __cdecl FT_GlyphLoader_Rewind(FT_GlyphLoaderRec_ *param_1)
+void __cdecl FT_GlyphLoader_Rewind(FT_GlyphLoaderRec_ *loader)
 
 {
   FT_Vector_ *pFVar1;
@@ -570,68 +573,68 @@ void __cdecl FT_GlyphLoader_Rewind(FT_GlyphLoaderRec_ *param_1)
   uint uVar7;
   undefined4 uVar8;
   
-  (param_1->base).outline.n_contours = 0;
-  (param_1->base).outline.n_points = 0;
-  (param_1->base).num_subglyphs = 0;
-  sVar5 = (param_1->base).outline.n_points;
-  uVar6 = *(undefined4 *)&(param_1->base).outline.field_0x4;
-  pFVar1 = (param_1->base).outline.points;
-  pcVar2 = (param_1->base).outline.tags;
-  psVar3 = (param_1->base).outline.contours;
-  (param_1->current).outline.n_contours = (param_1->base).outline.n_contours;
-  (param_1->current).outline.n_points = sVar5;
-  *(undefined4 *)&(param_1->current).outline.field_0x4 = uVar6;
-  (param_1->current).outline.points = pFVar1;
-  (param_1->current).outline.tags = pcVar2;
-  (param_1->current).outline.contours = psVar3;
-  uVar6 = *(undefined4 *)&(param_1->base).outline.field_0x24;
-  pFVar1 = (param_1->base).extra_points;
-  pFVar4 = (param_1->base).extra_points2;
-  uVar7 = (param_1->base).num_subglyphs;
-  uVar8 = *(undefined4 *)&(param_1->base).field_0x3c;
-  (param_1->current).outline.flags = (param_1->base).outline.flags;
-  *(undefined4 *)&(param_1->current).outline.field_0x24 = uVar6;
-  (param_1->current).extra_points = pFVar1;
-  (param_1->current).extra_points2 = pFVar4;
-  (param_1->current).num_subglyphs = uVar7;
-  *(undefined4 *)&(param_1->current).field_0x3c = uVar8;
-  (param_1->current).subglyphs = (param_1->base).subglyphs;
+  (loader->base).outline.n_contours = 0;
+  (loader->base).outline.n_points = 0;
+  (loader->base).num_subglyphs = 0;
+  sVar5 = (loader->base).outline.n_points;
+  uVar6 = *(undefined4 *)&(loader->base).outline.field_0x4;
+  pFVar1 = (loader->base).outline.points;
+  pcVar2 = (loader->base).outline.tags;
+  psVar3 = (loader->base).outline.contours;
+  (loader->current).outline.n_contours = (loader->base).outline.n_contours;
+  (loader->current).outline.n_points = sVar5;
+  *(undefined4 *)&(loader->current).outline.field_0x4 = uVar6;
+  (loader->current).outline.points = pFVar1;
+  (loader->current).outline.tags = pcVar2;
+  (loader->current).outline.contours = psVar3;
+  uVar6 = *(undefined4 *)&(loader->base).outline.field_0x24;
+  pFVar1 = (loader->base).extra_points;
+  pFVar4 = (loader->base).extra_points2;
+  uVar7 = (loader->base).num_subglyphs;
+  uVar8 = *(undefined4 *)&(loader->base).field_0x3c;
+  (loader->current).outline.flags = (loader->base).outline.flags;
+  *(undefined4 *)&(loader->current).outline.field_0x24 = uVar6;
+  (loader->current).extra_points = pFVar1;
+  (loader->current).extra_points2 = pFVar4;
+  (loader->current).num_subglyphs = uVar7;
+  *(undefined4 *)&(loader->current).field_0x3c = uVar8;
+  (loader->current).subglyphs = (loader->base).subglyphs;
   return;
 }
 
 
 // 1430A8740  FT_Stream_Skip  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:94)
 
-int __cdecl FT_Stream_Skip(FT_StreamRec_ *param_1,long param_2)
+int __cdecl FT_Stream_Skip(FT_StreamRec_ *stream,long distance)
 
 {
   int iVar1;
   
-  if (param_2 < 0) {
+  if (distance < 0) {
     return 0x55;
   }
-  iVar1 = FT_Stream_Seek(param_1,param_2 + param_1->pos);
+  iVar1 = FT_Stream_Seek(stream,distance + stream->pos);
   return iVar1;
 }
 
 
 // 1430A2340  FT_FloorFix  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:97)
 
-long __cdecl FT_FloorFix(long param_1)
+long __cdecl FT_FloorFix(long a)
 
 {
-  if (-1 < param_1) {
-    return param_1 & 0xffff0000;
+  if (-1 < a) {
+    return a & 0xffff0000;
   }
-  return -(-param_1 & 0xffff0000U);
+  return -(-a & 0xffff0000U);
 }
 
 
 // 1430AA530  ft_mem_realloc  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:98)
 
 void * __cdecl
-ft_mem_realloc(FT_MemoryRec_ *param_1,long param_2,long param_3,long param_4,void *param_5,
-              int *param_6)
+ft_mem_realloc(FT_MemoryRec_ *memory,long item_size,long cur_count,long new_count,void *block,
+              int *p_error)
 
 {
   int iVar1;
@@ -639,13 +642,13 @@ ft_mem_realloc(FT_MemoryRec_ *param_1,long param_2,long param_3,long param_4,voi
   int local_18 [4];
   
   local_18[0] = 0;
-  pvVar2 = ft_mem_qrealloc(param_1,param_2,param_3,param_4,param_5,local_18);
+  pvVar2 = ft_mem_qrealloc(memory,item_size,cur_count,new_count,block,local_18);
   iVar1 = local_18[0];
-  if ((local_18[0] == 0) && (param_3 < param_4)) {
-    memset((void *)((longlong)(param_2 * param_3) + (longlong)pvVar2),0,
-           (longlong)((param_4 - param_3) * param_2));
+  if ((local_18[0] == 0) && (cur_count < new_count)) {
+    memset((void *)((longlong)(item_size * cur_count) + (longlong)pvVar2),0,
+           (longlong)((new_count - cur_count) * item_size));
   }
-  *param_6 = iVar1;
+  *p_error = iVar1;
   return pvVar2;
 }
 
@@ -653,52 +656,51 @@ ft_mem_realloc(FT_MemoryRec_ *param_1,long param_2,long param_3,long param_4,voi
 // 1430AAF10  ft_validator_init  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftobjs.c:103)
 
 void __cdecl
-ft_validator_init(FT_ValidatorRec_ *param_1,uchar *param_2,uchar *param_3,
-                 FT_ValidationLevel_ param_4)
+ft_validator_init(FT_ValidatorRec_ *valid,uchar *base,uchar *limit,FT_ValidationLevel_ level)
 
 {
-  param_1->base = param_2;
-  param_1->limit = param_3;
-  param_1->level = param_4;
-  param_1->error = 0;
+  valid->base = base;
+  valid->limit = limit;
+  valid->level = level;
+  valid->error = 0;
   return;
 }
 
 
 // 1430A7E20  FT_Stream_Pos  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:104)
 
-long __cdecl FT_Stream_Pos(FT_StreamRec_ *param_1)
+long __cdecl FT_Stream_Pos(FT_StreamRec_ *stream)
 
 {
-  return param_1->pos;
+  return stream->pos;
 }
 
 
 // 1430A4130  FT_MSB  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:105)
 
-int __cdecl FT_MSB(uint param_1)
+int __cdecl FT_MSB(uint z)
 
 {
   int iVar1;
   
   iVar1 = 0;
-  if (0xffff < param_1) {
-    param_1 = param_1 >> 0x10;
+  if (0xffff < z) {
+    z = z >> 0x10;
     iVar1 = 0x10;
   }
-  if (0xff < param_1) {
-    param_1 = param_1 >> 8;
+  if (0xff < z) {
+    z = z >> 8;
     iVar1 = iVar1 + 8;
   }
-  if (0xf < param_1) {
-    param_1 = param_1 >> 4;
+  if (0xf < z) {
+    z = z >> 4;
     iVar1 = iVar1 + 4;
   }
-  if (3 < param_1) {
-    param_1 = param_1 >> 2;
+  if (3 < z) {
+    z = z >> 2;
     iVar1 = iVar1 + 2;
   }
-  if (1 < param_1) {
+  if (1 < z) {
     iVar1 = iVar1 + 1;
   }
   return iVar1;
@@ -707,33 +709,33 @@ int __cdecl FT_MSB(uint param_1)
 
 // 1430A3810  FT_GlyphLoader_Reset  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:106)
 
-void __cdecl FT_GlyphLoader_Reset(FT_GlyphLoaderRec_ *param_1)
+void __cdecl FT_GlyphLoader_Reset(FT_GlyphLoaderRec_ *loader)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  char *pcVar2;
-  short *psVar3;
-  FT_Vector_ *pFVar4;
+  FT_MemoryRec_ *memory;
+  char *P;
+  short *P_00;
+  FT_Vector_ *P_01;
   
-  pFVar1 = param_1->memory;
-  ft_mem_free(pFVar1,(param_1->base).outline.points);
-  pcVar2 = (param_1->base).outline.tags;
-  (param_1->base).outline.points = (FT_Vector_ *)0x0;
-  ft_mem_free(pFVar1,pcVar2);
-  psVar3 = (param_1->base).outline.contours;
-  (param_1->base).outline.tags = (char *)0x0;
-  ft_mem_free(pFVar1,psVar3);
-  pFVar4 = (param_1->base).extra_points;
-  (param_1->base).outline.contours = (short *)0x0;
-  ft_mem_free(pFVar1,pFVar4);
-  (param_1->base).extra_points = (FT_Vector_ *)0x0;
-  ft_mem_free(pFVar1,(param_1->base).subglyphs);
-  (param_1->base).subglyphs = (FT_SubGlyphRec_ *)0x0;
-  (param_1->base).extra_points2 = (FT_Vector_ *)0x0;
-  param_1->max_points = 0;
-  param_1->max_contours = 0;
-  param_1->max_subglyphs = 0;
-  FT_GlyphLoader_Rewind(param_1);
+  memory = loader->memory;
+  ft_mem_free(memory,(loader->base).outline.points);
+  P = (loader->base).outline.tags;
+  (loader->base).outline.points = (FT_Vector_ *)0x0;
+  ft_mem_free(memory,P);
+  P_00 = (loader->base).outline.contours;
+  (loader->base).outline.tags = (char *)0x0;
+  ft_mem_free(memory,P_00);
+  P_01 = (loader->base).extra_points;
+  (loader->base).outline.contours = (short *)0x0;
+  ft_mem_free(memory,P_01);
+  (loader->base).extra_points = (FT_Vector_ *)0x0;
+  ft_mem_free(memory,(loader->base).subglyphs);
+  (loader->base).subglyphs = (FT_SubGlyphRec_ *)0x0;
+  (loader->base).extra_points2 = (FT_Vector_ *)0x0;
+  loader->max_points = 0;
+  loader->max_contours = 0;
+  loader->max_subglyphs = 0;
+  FT_GlyphLoader_Rewind(loader);
   return;
 }
 
@@ -742,8 +744,7 @@ void __cdecl FT_GlyphLoader_Reset(FT_GlyphLoaderRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl
-FT_Get_Advances(FT_FaceRec_ *param_1,uint param_2,uint param_3,int param_4,long *param_5)
+int __cdecl FT_Get_Advances(FT_FaceRec_ *face,uint start,uint count,int flags,long *padvances)
 
 {
   _func___cdecl_int_FT_FaceRec__ptr_uint_uint_int_long_ptr *p_Var1;
@@ -751,22 +752,22 @@ FT_Get_Advances(FT_FaceRec_ *param_1,uint param_2,uint param_3,int param_4,long 
   long lVar3;
   uint uVar4;
   
-  if (param_1 == (FT_FaceRec_ *)0x0) {
+  if (face == (FT_FaceRec_ *)0x0) {
     return 0x23;
   }
-  if ((((uint)param_1->num_glyphs <= param_2) || (param_2 + param_3 < param_2)) ||
-     ((uint)param_1->num_glyphs < param_2 + param_3)) {
+  if ((((uint)face->num_glyphs <= start) || (start + count < start)) ||
+     ((uint)face->num_glyphs < start + count)) {
     return 0x10;
   }
-  if (param_3 == 0) {
+  if (count == 0) {
     return 0;
   }
-  p_Var1 = param_1->driver->clazz->get_advances;
+  p_Var1 = face->driver->clazz->get_advances;
   if ((p_Var1 != (_func___cdecl_int_FT_FaceRec__ptr_uint_uint_int_long_ptr *)0x0) &&
-     (((param_4 & 3U) != 0 || ((param_4 & 0xf0000U) == 0x10000)))) {
-    iVar2 = (*p_Var1)(param_1,param_2,param_3,param_4,param_5);
+     (((flags & 3U) != 0 || ((flags & 0xf0000U) == 0x10000)))) {
+    iVar2 = (*p_Var1)(face,start,count,flags,padvances);
     if (iVar2 == 0) {
-      iVar2 = _ft_face_scale_advances(param_1,param_5,param_3,param_4);
+      iVar2 = _ft_face_scale_advances(face,padvances,count,flags);
       return iVar2;
     }
     if ((char)iVar2 != '\a') {
@@ -775,24 +776,24 @@ FT_Get_Advances(FT_FaceRec_ *param_1,uint param_2,uint param_3,int param_4,long 
   }
   iVar2 = 0;
   uVar4 = 0;
-  if (((uint)param_4 >> 0x1d & 1) == 0) {
-    if (param_3 != 0) {
+  if (((uint)flags >> 0x1d & 1) == 0) {
+    if (count != 0) {
       do {
-        iVar2 = FT_Load_Glyph(param_1,uVar4 + param_2,param_4 | 0x100);
+        iVar2 = FT_Load_Glyph(face,uVar4 + start,flags | 0x100);
         if (iVar2 != 0) {
           return iVar2;
         }
-        if ((param_4 & 0x10U) == 0) {
-          lVar3 = (param_1->glyph->advance).x;
+        if ((flags & 0x10U) == 0) {
+          lVar3 = (face->glyph->advance).x;
         }
         else {
-          lVar3 = (param_1->glyph->advance).y;
+          lVar3 = (face->glyph->advance).y;
         }
         uVar4 = uVar4 + 1;
-        *param_5 = lVar3 << 10;
-        param_5 = param_5 + 1;
+        *padvances = lVar3 << 10;
+        padvances = padvances + 1;
         iVar2 = 0;
-      } while (uVar4 < param_3);
+      } while (uVar4 < count);
     }
   }
   else {
@@ -804,19 +805,19 @@ FT_Get_Advances(FT_FaceRec_ *param_1,uint param_2,uint param_3,int param_4,long 
 
 // 1430A7E30  FT_Stream_Read  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:113)
 
-int __cdecl FT_Stream_Read(FT_StreamRec_ *param_1,uchar *param_2,ulong param_3)
+int __cdecl FT_Stream_Read(FT_StreamRec_ *stream,uchar *buffer,ulong count)
 
 {
   int iVar1;
   
-  iVar1 = FT_Stream_ReadAt(param_1,param_1->pos,param_2,param_3);
+  iVar1 = FT_Stream_ReadAt(stream,stream->pos,buffer,count);
   return iVar1;
 }
 
 
 // 1430AAF30  ft_validator_run  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftobjs.c:113)
 
-int __cdecl ft_validator_run(FT_ValidatorRec_ *param_1)
+int __cdecl ft_validator_run(FT_ValidatorRec_ *valid)
 
 {
   return -1;
@@ -825,7 +826,7 @@ int __cdecl ft_validator_run(FT_ValidatorRec_ *param_1)
 
 // 1430AABF0  ft_trig_prenorm  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:116)
 
-int __cdecl ft_trig_prenorm(FT_Vector_ *param_1)
+int __cdecl ft_trig_prenorm(FT_Vector_ *vec)
 
 {
   uint uVar1;
@@ -835,8 +836,8 @@ int __cdecl ft_trig_prenorm(FT_Vector_ *param_1)
   long lVar5;
   long lVar6;
   
-  uVar1 = param_1->y;
-  uVar2 = param_1->x;
+  uVar1 = vec->y;
+  uVar2 = vec->x;
   iVar3 = FT_MSB((uVar1 ^ (int)uVar1 >> 0x1f) - ((int)uVar1 >> 0x1f) |
                  (uVar2 ^ (int)uVar2 >> 0x1f) - ((int)uVar2 >> 0x1f));
   if (iVar3 < 0x1e) {
@@ -850,8 +851,8 @@ int __cdecl ft_trig_prenorm(FT_Vector_ *param_1)
     lVar6 = (int)uVar1 >> (bVar4 & 0x1f);
     iVar3 = -(iVar3 + -0x1d);
   }
-  param_1->x = lVar5;
-  param_1->y = lVar6;
+  vec->x = lVar5;
+  vec->y = lVar6;
   return iVar3;
 }
 
@@ -859,8 +860,8 @@ int __cdecl ft_trig_prenorm(FT_Vector_ *param_1)
 // 1430AA440  ft_mem_qrealloc  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:120)
 
 void * __cdecl
-ft_mem_qrealloc(FT_MemoryRec_ *param_1,long param_2,long param_3,long param_4,void *param_5,
-               int *param_6)
+ft_mem_qrealloc(FT_MemoryRec_ *memory,long item_size,long cur_count,long new_count,void *block,
+               int *p_error)
 
 {
   void *pvVar1;
@@ -869,56 +870,56 @@ ft_mem_qrealloc(FT_MemoryRec_ *param_1,long param_2,long param_3,long param_4,vo
   
   iVar2 = 0;
   local_res18[0] = 0;
-  pvVar1 = param_5;
-  if (((param_3 < 0) || (param_4 < 0)) || (param_2 < 0)) {
+  pvVar1 = block;
+  if (((cur_count < 0) || (new_count < 0)) || (item_size < 0)) {
     iVar2 = 6;
   }
-  else if ((param_4 == 0) || (param_2 == 0)) {
-    ft_mem_free(param_1,param_5);
+  else if ((new_count == 0) || (item_size == 0)) {
+    ft_mem_free(memory,block);
     pvVar1 = (void *)0x0;
     iVar2 = 0;
   }
-  else if ((int)(0x7fffffff / (longlong)param_2) < param_4) {
+  else if ((int)(0x7fffffff / (longlong)item_size) < new_count) {
     iVar2 = 10;
   }
-  else if (param_3 == 0) {
-    pvVar1 = ft_mem_alloc(param_1,param_2 * param_4,local_res18);
+  else if (cur_count == 0) {
+    pvVar1 = ft_mem_alloc(memory,item_size * new_count,local_res18);
     iVar2 = local_res18[0];
   }
   else {
-    pvVar1 = (*param_1->realloc)(param_1,param_2 * param_3,param_2 * param_4,param_5);
+    pvVar1 = (*memory->realloc)(memory,item_size * cur_count,item_size * new_count,block);
     if (pvVar1 == (void *)0x0) {
-      pvVar1 = param_5;
+      pvVar1 = block;
       iVar2 = 0x40;
     }
   }
-  *param_6 = iVar2;
+  *p_error = iVar2;
   return pvVar1;
 }
 
 
 // 1430A7E50  FT_Stream_ReadAt  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:123)
 
-int __cdecl FT_Stream_ReadAt(FT_StreamRec_ *param_1,ulong param_2,uchar *param_3,ulong param_4)
+int __cdecl FT_Stream_ReadAt(FT_StreamRec_ *stream,ulong pos,uchar *buffer,ulong count)
 
 {
   uint uVar1;
   int iVar2;
   
-  if (param_2 < param_1->size) {
-    if (param_1->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-      uVar1 = param_1->size - param_2;
-      if (param_4 < uVar1) {
-        uVar1 = param_4;
+  if (pos < stream->size) {
+    if (stream->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+      uVar1 = stream->size - pos;
+      if (count < uVar1) {
+        uVar1 = count;
       }
-      memcpy(param_3,param_1->base + param_2,(ulonglong)uVar1);
+      memcpy(buffer,stream->base + pos,(ulonglong)uVar1);
     }
     else {
-      uVar1 = (*param_1->read)(param_1,param_2,param_3,param_4);
+      uVar1 = (*stream->read)(stream,pos,buffer,count);
     }
-    param_1->pos = uVar1 + param_2;
+    stream->pos = uVar1 + pos;
     iVar2 = 0;
-    if (uVar1 < param_4) {
+    if (uVar1 < count) {
       iVar2 = 0x55;
     }
   }
@@ -931,26 +932,26 @@ int __cdecl FT_Stream_ReadAt(FT_StreamRec_ *param_1,ulong param_2,uchar *param_3
 
 // 1430AAEF0  ft_validator_error  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftobjs.c:124)
 
-void __cdecl ft_validator_error(FT_ValidatorRec_ *param_1,int param_2)
+void __cdecl ft_validator_error(FT_ValidatorRec_ *valid,int error)
 
 {
-  param_1->error = param_2;
+  valid->error = error;
                     /* WARNING: Subroutine does not return */
-  longjmp((_JBTYPE *)param_1->jump_buffer,1);
+  longjmp((_JBTYPE *)valid->jump_buffer,1);
 }
 
 
 // 1430A3750  FT_GlyphLoader_Done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:129)
 
-void __cdecl FT_GlyphLoader_Done(FT_GlyphLoaderRec_ *param_1)
+void __cdecl FT_GlyphLoader_Done(FT_GlyphLoaderRec_ *loader)
 
 {
-  FT_MemoryRec_ *pFVar1;
+  FT_MemoryRec_ *memory;
   
-  if (param_1 != (FT_GlyphLoaderRec_ *)0x0) {
-    pFVar1 = param_1->memory;
-    FT_GlyphLoader_Reset(param_1);
-    ft_mem_free(pFVar1,param_1);
+  if (loader != (FT_GlyphLoaderRec_ *)0x0) {
+    memory = loader->memory;
+    FT_GlyphLoader_Reset(loader);
+    ft_mem_free(memory,loader);
   }
   return;
 }
@@ -958,33 +959,32 @@ void __cdecl FT_GlyphLoader_Done(FT_GlyphLoaderRec_ *param_1)
 
 // 1430AA8F0  ft_raccess_sort_ref_by_id  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftrfork.c:138)
 
-int __cdecl ft_raccess_sort_ref_by_id(FT_RFork_Ref_ *param_1,FT_RFork_Ref_ *param_2)
+int __cdecl ft_raccess_sort_ref_by_id(FT_RFork_Ref_ *a,FT_RFork_Ref_ *b)
 
 {
-  if (param_1->res_id < param_2->res_id) {
+  if (a->res_id < b->res_id) {
     return -1;
   }
-  return (int)(param_2->res_id < param_1->res_id);
+  return (int)(b->res_id < a->res_id);
 }
 
 
 // 1430A3240  FT_GlyphLoader_Adjust_Points  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:144)
 
-void __cdecl FT_GlyphLoader_Adjust_Points(FT_GlyphLoaderRec_ *param_1)
+void __cdecl FT_GlyphLoader_Adjust_Points(FT_GlyphLoaderRec_ *loader)
 
 {
   FT_Vector_ *pFVar1;
   
-  (param_1->current).outline.points =
-       (param_1->base).outline.points + (param_1->base).outline.n_points;
-  (param_1->current).outline.tags = (param_1->base).outline.tags + (param_1->base).outline.n_points;
-  (param_1->current).outline.contours =
-       (param_1->base).outline.contours + (param_1->base).outline.n_contours;
-  if (param_1->use_extra != '\0') {
-    pFVar1 = (param_1->base).extra_points2;
-    (param_1->current).extra_points =
-         (param_1->base).extra_points + (param_1->base).outline.n_points;
-    (param_1->current).extra_points2 = pFVar1 + (param_1->base).outline.n_points;
+  (loader->current).outline.points = (loader->base).outline.points + (loader->base).outline.n_points
+  ;
+  (loader->current).outline.tags = (loader->base).outline.tags + (loader->base).outline.n_points;
+  (loader->current).outline.contours =
+       (loader->base).outline.contours + (loader->base).outline.n_contours;
+  if (loader->use_extra != '\0') {
+    pFVar1 = (loader->base).extra_points2;
+    (loader->current).extra_points = (loader->base).extra_points + (loader->base).outline.n_points;
+    (loader->current).extra_points2 = pFVar1 + (loader->base).outline.n_points;
   }
   return;
 }
@@ -992,14 +992,14 @@ void __cdecl FT_GlyphLoader_Adjust_Points(FT_GlyphLoaderRec_ *param_1)
 
 // 1430A3900  FT_Hypot  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:144)
 
-long __cdecl FT_Hypot(long param_1,long param_2)
+long __cdecl FT_Hypot(long x,long y)
 
 {
   long lVar1;
   FT_Vector_ local_res18 [2];
   
-  local_res18[0].x = param_1;
-  local_res18[0].y = param_2;
+  local_res18[0].x = x;
+  local_res18[0].y = y;
   lVar1 = FT_Vector_Length(local_res18);
   return lVar1;
 }
@@ -1007,7 +1007,7 @@ long __cdecl FT_Hypot(long param_1,long param_2)
 
 // 1430AADA0  ft_trig_pseudo_rotate  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:147)
 
-void __cdecl ft_trig_pseudo_rotate(FT_Vector_ *param_1,long param_2)
+void __cdecl ft_trig_pseudo_rotate(FT_Vector_ *vec,long theta)
 
 {
   int iVar1;
@@ -1023,12 +1023,12 @@ void __cdecl ft_trig_pseudo_rotate(FT_Vector_ *param_1,long param_2)
   int iVar11;
   long lVar12;
   
-  lVar9 = param_1->x;
-  lVar8 = param_1->y;
-  if (param_2 < -0x2d0000) {
-    uVar10 = (-param_2 - 0x2d0001U) / 0x5a0000 + 1;
+  lVar9 = vec->x;
+  lVar8 = vec->y;
+  if (theta < -0x2d0000) {
+    uVar10 = (-theta - 0x2d0001U) / 0x5a0000 + 1;
     uVar6 = (ulonglong)uVar10;
-    param_2 = param_2 + uVar10 * 0x5a0000;
+    theta = theta + uVar10 * 0x5a0000;
     lVar12 = lVar9;
     do {
       lVar9 = lVar8;
@@ -1037,10 +1037,10 @@ void __cdecl ft_trig_pseudo_rotate(FT_Vector_ *param_1,long param_2)
       lVar12 = lVar9;
     } while (uVar6 != 0);
   }
-  if (0x2d0000 < param_2) {
-    uVar10 = (param_2 - 0x2d0001U) / 0x5a0000 + 1;
+  if (0x2d0000 < theta) {
+    uVar10 = (theta - 0x2d0001U) / 0x5a0000 + 1;
     uVar6 = (ulonglong)uVar10;
-    param_2 = param_2 + uVar10 * -0x5a0000;
+    theta = theta + uVar10 * -0x5a0000;
     lVar12 = lVar8;
     do {
       lVar8 = lVar9;
@@ -1054,7 +1054,7 @@ void __cdecl ft_trig_pseudo_rotate(FT_Vector_ *param_1,long param_2)
   iVar4 = 1;
   do {
     bVar3 = (byte)iVar4;
-    if (param_2 < 0) {
+    if (theta < 0) {
       iVar5 = iVar11 + lVar8 >> (bVar3 & 0x1f);
       iVar2 = -(iVar11 + lVar9 >> (bVar3 & 0x1f));
       iVar1 = *plVar7;
@@ -1066,13 +1066,13 @@ void __cdecl ft_trig_pseudo_rotate(FT_Vector_ *param_1,long param_2)
     }
     lVar8 = lVar8 + iVar2;
     lVar9 = iVar5 + lVar9;
-    param_2 = param_2 + iVar1;
+    theta = theta + iVar1;
     plVar7 = plVar7 + 1;
     iVar11 = iVar11 * 2;
     iVar4 = iVar4 + 1;
   } while (iVar4 < 0x17);
-  param_1->x = lVar9;
-  param_1->y = lVar8;
+  vec->x = lVar9;
+  vec->y = lVar8;
   return;
 }
 
@@ -1083,104 +1083,104 @@ void __cdecl ft_trig_pseudo_rotate(FT_Vector_ *param_1,long param_2)
 
 int __cdecl
 FT_Raccess_Get_DataOffsets
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,long param_4,long param_5,
-          long **param_6,long *param_7)
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,long map_offset,long rdata_pos,long tag,
+          long **offsets,long *count)
 
 {
-  FT_MemoryRec_ *pFVar1;
+  FT_MemoryRec_ *memory;
+  ushort uVar1;
   ushort uVar2;
   ushort uVar3;
-  ushort uVar4;
-  ulong uVar5;
+  ulong uVar4;
   ushort *_Base;
-  int *piVar6;
+  int *piVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  int *piVar9;
-  ushort *puVar10;
+  int *piVar8;
+  ushort *puVar9;
   int local_res8 [2];
   
-  pFVar1 = param_1->memory;
-  local_res8[0] = FT_Stream_Seek(param_2,param_3);
+  memory = library->memory;
+  local_res8[0] = FT_Stream_Seek(stream,map_offset);
   if (local_res8[0] != 0) {
     return local_res8[0];
   }
-  uVar2 = FT_Stream_ReadUShort(param_2,local_res8);
+  uVar1 = FT_Stream_ReadUShort(stream,local_res8);
   if (local_res8[0] != 0) {
     return local_res8[0];
   }
-  iVar7 = 0;
-  if (uVar2 != 0xffffffff) {
+  iVar6 = 0;
+  if (uVar1 != 0xffffffff) {
     do {
-      uVar5 = FT_Stream_ReadULong(param_2,local_res8);
+      uVar4 = FT_Stream_ReadULong(stream,local_res8);
       if (local_res8[0] != 0) {
         return local_res8[0];
       }
-      uVar3 = FT_Stream_ReadUShort(param_2,local_res8);
+      uVar2 = FT_Stream_ReadUShort(stream,local_res8);
       if (local_res8[0] != 0) {
         return local_res8[0];
       }
-      uVar4 = FT_Stream_ReadUShort(param_2,local_res8);
+      uVar3 = FT_Stream_ReadUShort(stream,local_res8);
       if (local_res8[0] != 0) {
         return local_res8[0];
       }
-      if (uVar5 == param_5) {
-        *param_7 = uVar3 + 1;
-        local_res8[0] = FT_Stream_Seek(param_2,(uint)uVar4 + param_3);
+      if (uVar4 == tag) {
+        *count = uVar2 + 1;
+        local_res8[0] = FT_Stream_Seek(stream,(uint)uVar3 + map_offset);
         if (local_res8[0] != 0) {
           return local_res8[0];
         }
-        _Base = ft_mem_realloc(pFVar1,8,0,*param_7,(void *)0x0,local_res8);
+        _Base = ft_mem_realloc(memory,8,0,*count,(void *)0x0,local_res8);
         if (local_res8[0] != 0) {
           return local_res8[0];
         }
-        iVar7 = 0;
-        puVar10 = _Base;
-        if (*param_7 < 1) goto LAB_1430a6755;
+        iVar6 = 0;
+        puVar9 = _Base;
+        if (*count < 1) goto LAB_1430a6755;
         goto LAB_1430a66c0;
       }
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < (int)(uVar2 + 1));
+      iVar6 = iVar6 + 1;
+    } while (iVar6 < (int)(uVar1 + 1));
   }
   return 1;
   while( true ) {
-    iVar7 = iVar7 + 1;
-    *(ulong *)(puVar10 + 2) = uVar5 & 0xffffff;
-    puVar10 = puVar10 + 4;
-    if (*param_7 <= iVar7) break;
+    iVar6 = iVar6 + 1;
+    *(ulong *)(puVar9 + 2) = uVar4 & 0xffffff;
+    puVar9 = puVar9 + 4;
+    if (*count <= iVar6) break;
 LAB_1430a66c0:
-    uVar2 = FT_Stream_ReadUShort(param_2,local_res8);
-    *puVar10 = uVar2;
-    iVar8 = local_res8[0];
+    uVar1 = FT_Stream_ReadUShort(stream,local_res8);
+    *puVar9 = uVar1;
+    iVar7 = local_res8[0];
     if ((((local_res8[0] != 0) ||
-         (local_res8[0] = FT_Stream_Skip(param_2,2), iVar8 = local_res8[0], local_res8[0] != 0)) ||
-        (uVar5 = FT_Stream_ReadULong(param_2,local_res8), iVar8 = local_res8[0], local_res8[0] != 0)
-        ) || (local_res8[0] = FT_Stream_Skip(param_2,4), iVar8 = local_res8[0], local_res8[0] != 0))
+         (local_res8[0] = FT_Stream_Skip(stream,2), iVar7 = local_res8[0], local_res8[0] != 0)) ||
+        (uVar4 = FT_Stream_ReadULong(stream,local_res8), iVar7 = local_res8[0], local_res8[0] != 0))
+       || (local_res8[0] = FT_Stream_Skip(stream,4), iVar7 = local_res8[0], local_res8[0] != 0))
     goto LAB_1430a67e5;
   }
 LAB_1430a6755:
-  qsort(_Base,(longlong)*param_7,8,ft_raccess_sort_ref_by_id);
-  piVar6 = ft_mem_realloc(pFVar1,4,0,*param_7,(void *)0x0,local_res8);
-  iVar8 = local_res8[0];
+  qsort(_Base,(longlong)*count,8,ft_raccess_sort_ref_by_id);
+  piVar5 = ft_mem_realloc(memory,4,0,*count,(void *)0x0,local_res8);
+  iVar7 = local_res8[0];
   if (local_res8[0] == 0) {
-    iVar7 = 0;
-    if (0 < *param_7) {
-      puVar10 = _Base + 2;
-      piVar9 = piVar6;
+    iVar6 = 0;
+    if (0 < *count) {
+      puVar9 = _Base + 2;
+      piVar8 = piVar5;
       do {
-        iVar8 = *(int *)puVar10;
-        puVar10 = puVar10 + 4;
-        iVar7 = iVar7 + 1;
-        *piVar9 = iVar8 + param_4;
-        piVar9 = piVar9 + 1;
-      } while (iVar7 < *param_7);
+        iVar7 = *(int *)puVar9;
+        puVar9 = puVar9 + 4;
+        iVar6 = iVar6 + 1;
+        *piVar8 = iVar7 + rdata_pos;
+        piVar8 = piVar8 + 1;
+      } while (iVar6 < *count);
     }
-    iVar8 = 0;
-    *param_6 = piVar6;
+    iVar7 = 0;
+    *offsets = piVar5;
   }
 LAB_1430a67e5:
-  ft_mem_free(pFVar1,_Base);
-  return iVar8;
+  ft_mem_free(memory,_Base);
+  return iVar7;
 }
 
 
@@ -1188,63 +1188,63 @@ LAB_1430a67e5:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Stream_New(FT_LibraryRec_ *param_1,FT_Open_Args_ *param_2,FT_StreamRec_ **param_3)
+int __cdecl FT_Stream_New(FT_LibraryRec_ *library,FT_Open_Args_ *args,FT_StreamRec_ **astream)
 
 {
   uint uVar1;
-  FT_MemoryRec_ *pFVar2;
-  int iVar3;
-  FT_StreamRec_ *pFVar4;
+  FT_MemoryRec_ *memory;
+  int iVar2;
+  FT_StreamRec_ *stream;
   int local_res8 [2];
   
-  *param_3 = (FT_StreamRec_ *)0x0;
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  *astream = (FT_StreamRec_ *)0x0;
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  if (param_2 == (FT_Open_Args_ *)0x0) {
+  if (args == (FT_Open_Args_ *)0x0) {
     return 6;
   }
-  pFVar2 = param_1->memory;
-  pFVar4 = ft_mem_alloc(pFVar2,0x48,local_res8);
+  memory = library->memory;
+  stream = ft_mem_alloc(memory,0x48,local_res8);
   if (local_res8[0] != 0) {
     return local_res8[0];
   }
-  pFVar4->memory = pFVar2;
-  uVar1 = param_2->flags;
-  iVar3 = 0;
+  stream->memory = memory;
+  uVar1 = args->flags;
+  iVar2 = 0;
   if ((uVar1 & 1) != 0) {
-    FT_Stream_OpenMemory(pFVar4,param_2->memory_base,param_2->memory_size);
-    pFVar4->memory = pFVar2;
+    FT_Stream_OpenMemory(stream,args->memory_base,args->memory_size);
+    stream->memory = memory;
     goto LAB_1430a7d9b;
   }
   if ((uVar1 & 4) == 0) {
-    if (((uVar1 & 2) != 0) && (param_2->stream != (FT_StreamRec_ *)0x0)) {
-      ft_mem_free(pFVar2,pFVar4);
-      pFVar4 = param_2->stream;
+    if (((uVar1 & 2) != 0) && (args->stream != (FT_StreamRec_ *)0x0)) {
+      ft_mem_free(memory,stream);
+      stream = args->stream;
       goto LAB_1430a7d83;
     }
-    iVar3 = 6;
+    iVar2 = 6;
   }
   else {
-    iVar3 = FT_Stream_Open(pFVar4,param_2->pathname);
-    pFVar4->pathname = (FT_StreamDesc_)param_2->pathname;
-    if (iVar3 == 0) {
+    iVar2 = FT_Stream_Open(stream,args->pathname);
+    stream->pathname = (FT_StreamDesc_)args->pathname;
+    if (iVar2 == 0) {
 LAB_1430a7d83:
-      pFVar4->memory = pFVar2;
+      stream->memory = memory;
       goto LAB_1430a7d9b;
     }
   }
-  ft_mem_free(pFVar2,pFVar4);
-  pFVar4 = (FT_StreamRec_ *)0x0;
+  ft_mem_free(memory,stream);
+  stream = (FT_StreamRec_ *)0x0;
 LAB_1430a7d9b:
-  *param_3 = pFVar4;
-  return iVar3;
+  *astream = stream;
+  return iVar2;
 }
 
 
 // 1430A46F0  FT_MulDiv  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:164)
 
-long __cdecl FT_MulDiv(long param_1,long param_2,long param_3)
+long __cdecl FT_MulDiv(long a,long b,long c)
 
 {
   int iVar1;
@@ -1252,26 +1252,25 @@ long __cdecl FT_MulDiv(long param_1,long param_2,long param_3)
   bool bVar3;
   
   iVar2 = 1;
-  if (param_1 < 0) {
-    param_1 = -param_1;
+  if (a < 0) {
+    a = -a;
     iVar2 = -1;
   }
-  if (param_2 < 0) {
-    param_2 = -param_2;
+  if (b < 0) {
+    b = -b;
     iVar2 = -iVar2;
   }
   bVar3 = false;
-  if (param_3 < 0) {
-    param_3 = -param_3;
+  if (c < 0) {
+    c = -c;
     iVar2 = -iVar2;
-    bVar3 = param_3 < 0;
+    bVar3 = c < 0;
   }
-  if (param_3 == 0 || bVar3) {
+  if (c == 0 || bVar3) {
     iVar1 = 0x7fffffff;
   }
   else {
-    iVar1 = (int)(((longlong)param_1 * (longlong)param_2 + ((longlong)param_3 >> 1)) /
-                 (longlong)param_3);
+    iVar1 = (int)(((longlong)a * (longlong)b + ((longlong)c >> 1)) / (longlong)c);
   }
   if (iVar2 < 1) {
     iVar1 = -iVar1;
@@ -1282,18 +1281,18 @@ long __cdecl FT_MulDiv(long param_1,long param_2,long param_3)
 
 // 1430A36D0  FT_GlyphLoader_CreateExtra  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:167)
 
-int __cdecl FT_GlyphLoader_CreateExtra(FT_GlyphLoaderRec_ *param_1)
+int __cdecl FT_GlyphLoader_CreateExtra(FT_GlyphLoaderRec_ *loader)
 
 {
   FT_Vector_ *pFVar1;
   int local_res8 [8];
   
-  pFVar1 = ft_mem_realloc(param_1->memory,8,0,param_1->max_points * 2,(void *)0x0,local_res8);
-  (param_1->base).extra_points = pFVar1;
+  pFVar1 = ft_mem_realloc(loader->memory,8,0,loader->max_points * 2,(void *)0x0,local_res8);
+  (loader->base).extra_points = pFVar1;
   if (local_res8[0] == 0) {
-    param_1->use_extra = '\x01';
-    (param_1->base).extra_points2 = pFVar1 + param_1->max_points;
-    FT_GlyphLoader_Adjust_Points(param_1);
+    loader->use_extra = '\x01';
+    (loader->base).extra_points2 = pFVar1 + loader->max_points;
+    FT_GlyphLoader_Adjust_Points(loader);
   }
   return local_res8[0];
 }
@@ -1301,41 +1300,41 @@ int __cdecl FT_GlyphLoader_CreateExtra(FT_GlyphLoaderRec_ *param_1)
 
 // 1430A8760  FT_Stream_TryRead  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:167)
 
-ulong __cdecl FT_Stream_TryRead(FT_StreamRec_ *param_1,uchar *param_2,ulong param_3)
+ulong __cdecl FT_Stream_TryRead(FT_StreamRec_ *stream,uchar *buffer,ulong count)
 
 {
   uint uVar1;
   ulong uVar2;
   uint uVar3;
   
-  uVar1 = param_1->pos;
-  if (param_1->size <= uVar1) {
+  uVar1 = stream->pos;
+  if (stream->size <= uVar1) {
     return 0;
   }
-  if (param_1->read != (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-    uVar2 = (*param_1->read)(param_1,uVar1,param_2,param_3);
-    param_1->pos = param_1->pos + uVar2;
+  if (stream->read != (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+    uVar2 = (*stream->read)(stream,uVar1,buffer,count);
+    stream->pos = stream->pos + uVar2;
     return uVar2;
   }
-  uVar3 = param_1->size - uVar1;
-  if (param_3 < uVar3) {
-    uVar3 = param_3;
+  uVar3 = stream->size - uVar1;
+  if (count < uVar3) {
+    uVar3 = count;
   }
-  memcpy(param_2,param_1->base + uVar1,(ulonglong)uVar3);
-  param_1->pos = param_1->pos + uVar3;
+  memcpy(buffer,stream->base + uVar1,(ulonglong)uVar3);
+  stream->pos = stream->pos + uVar3;
   return uVar3;
 }
 
 
 // 1430AA3D0  ft_mem_free  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:170)
 
-void __cdecl ft_mem_free(FT_MemoryRec_ *param_1,void *param_2)
+void __cdecl ft_mem_free(FT_MemoryRec_ *memory,void *P)
 
 {
-  if (param_2 != (void *)0x0) {
+  if (P != (void *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430aa3d5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*param_1->free)(param_1,param_2);
+    (*memory->free)(memory,P);
     return;
   }
   return;
@@ -1344,34 +1343,34 @@ void __cdecl ft_mem_free(FT_MemoryRec_ *param_1,void *param_2)
 
 // 1430AA350  ft_mem_dup  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:181)
 
-void * __cdecl ft_mem_dup(FT_MemoryRec_ *param_1,void *param_2,ulong param_3,int *param_4)
+void * __cdecl ft_mem_dup(FT_MemoryRec_ *memory,void *address,ulong size,int *p_error)
 
 {
   void *_Dst;
   int local_res20 [2];
   
-  _Dst = ft_mem_qalloc(param_1,param_3,local_res20);
-  if ((local_res20[0] == 0) && (param_2 != (void *)0x0)) {
-    memcpy(_Dst,param_2,(ulonglong)param_3);
+  _Dst = ft_mem_qalloc(memory,size,local_res20);
+  if ((local_res20[0] == 0) && (address != (void *)0x0)) {
+    memcpy(_Dst,address,(ulonglong)size);
   }
-  *param_4 = local_res20[0];
+  *p_error = local_res20[0];
   return _Dst;
 }
 
 
 // 1430A32C0  FT_GlyphLoader_Adjust_Subglyphs  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:187)
 
-void __cdecl FT_GlyphLoader_Adjust_Subglyphs(FT_GlyphLoaderRec_ *param_1)
+void __cdecl FT_GlyphLoader_Adjust_Subglyphs(FT_GlyphLoaderRec_ *loader)
 
 {
-  (param_1->current).subglyphs = (param_1->base).subglyphs + (param_1->base).num_subglyphs;
+  (loader->current).subglyphs = (loader->base).subglyphs + (loader->base).num_subglyphs;
   return;
 }
 
 
 // 1430A4760  FT_MulDiv_No_Round  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:187)
 
-long __cdecl FT_MulDiv_No_Round(long param_1,long param_2,long param_3)
+long __cdecl FT_MulDiv_No_Round(long a,long b,long c)
 
 {
   int iVar1;
@@ -1379,25 +1378,25 @@ long __cdecl FT_MulDiv_No_Round(long param_1,long param_2,long param_3)
   bool bVar3;
   
   iVar2 = 1;
-  if (param_1 < 0) {
-    param_1 = -param_1;
+  if (a < 0) {
+    a = -a;
     iVar2 = -1;
   }
-  if (param_2 < 0) {
-    param_2 = -param_2;
+  if (b < 0) {
+    b = -b;
     iVar2 = -iVar2;
   }
   bVar3 = false;
-  if (param_3 < 0) {
-    param_3 = -param_3;
+  if (c < 0) {
+    c = -c;
     iVar2 = -iVar2;
-    bVar3 = param_3 < 0;
+    bVar3 = c < 0;
   }
-  if (param_3 == 0 || bVar3) {
+  if (c == 0 || bVar3) {
     iVar1 = 0x7fffffff;
   }
   else {
-    iVar1 = (int)(((longlong)param_1 * (longlong)param_2) / (longlong)param_3);
+    iVar1 = (int)(((longlong)a * (longlong)b) / (longlong)c);
   }
   if (iVar2 < 1) {
     iVar1 = -iVar1;
@@ -1408,16 +1407,16 @@ long __cdecl FT_MulDiv_No_Round(long param_1,long param_2,long param_3)
 
 // 1430A7A50  FT_Stream_ExtractFrame  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:196)
 
-int __cdecl FT_Stream_ExtractFrame(FT_StreamRec_ *param_1,ulong param_2,uchar **param_3)
+int __cdecl FT_Stream_ExtractFrame(FT_StreamRec_ *stream,ulong count,uchar **pbytes)
 
 {
   int iVar1;
   
-  iVar1 = FT_Stream_EnterFrame(param_1,param_2);
+  iVar1 = FT_Stream_EnterFrame(stream,count);
   if (iVar1 == 0) {
-    *param_3 = param_1->cursor;
-    param_1->cursor = (uchar *)0x0;
-    param_1->limit = (uchar *)0x0;
+    *pbytes = stream->cursor;
+    stream->cursor = (uchar *)0x0;
+    stream->limit = (uchar *)0x0;
   }
   return iVar1;
 }
@@ -1425,28 +1424,28 @@ int __cdecl FT_Stream_ExtractFrame(FT_StreamRec_ *param_1,ulong param_2,uchar **
 
 // 1430AA630  ft_mem_strdup  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:198)
 
-void * __cdecl ft_mem_strdup(FT_MemoryRec_ *param_1,char *param_2,int *param_3)
+void * __cdecl ft_mem_strdup(FT_MemoryRec_ *memory,char *str,int *p_error)
 
 {
   longlong lVar1;
   void *pvVar2;
   
-  if (param_2 != (char *)0x0) {
+  if (str != (char *)0x0) {
     lVar1 = -1;
     do {
       lVar1 = lVar1 + 1;
-    } while (param_2[lVar1] != '\0');
-    pvVar2 = ft_mem_dup(param_1,param_2,(int)lVar1 + 1,param_3);
+    } while (str[lVar1] != '\0');
+    pvVar2 = ft_mem_dup(memory,str,(int)lVar1 + 1,p_error);
     return pvVar2;
   }
-  pvVar2 = ft_mem_dup(param_1,(void *)0x0,0,param_3);
+  pvVar2 = ft_mem_dup(memory,(void *)0x0,0,p_error);
   return pvVar2;
 }
 
 
 // 1430AAC70  ft_trig_pseudo_polarize  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:201)
 
-void __cdecl ft_trig_pseudo_polarize(FT_Vector_ *param_1)
+void __cdecl ft_trig_pseudo_polarize(FT_Vector_ *vec)
 
 {
   int iVar1;
@@ -1460,8 +1459,8 @@ void __cdecl ft_trig_pseudo_polarize(FT_Vector_ *param_1)
   int iVar9;
   int iVar10;
   
-  iVar7 = param_1->x;
-  iVar2 = param_1->y;
+  iVar7 = vec->x;
+  iVar2 = vec->y;
   if (iVar7 < iVar2) {
     iVar7 = -iVar7;
     if (iVar7 < iVar2) {
@@ -1509,12 +1508,12 @@ void __cdecl ft_trig_pseudo_polarize(FT_Vector_ *param_1)
     iVar7 = iVar7 * 2;
     iVar4 = iVar4 + 1;
   } while (iVar4 < 0x17);
-  param_1->x = iVar9;
+  vec->x = iVar9;
   if (-1 < iVar10) {
-    param_1->y = iVar10 + 0x10U & 0xffffffe0;
+    vec->y = iVar10 + 0x10U & 0xffffffe0;
     return;
   }
-  param_1->y = -(0x10U - iVar10 & 0xffffffe0);
+  vec->y = -(0x10U - iVar10 & 0xffffffe0);
   return;
 }
 
@@ -1523,95 +1522,94 @@ void __cdecl ft_trig_pseudo_polarize(FT_Vector_ *param_1)
 
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl FT_GlyphLoader_CheckPoints(FT_GlyphLoaderRec_ *param_1,uint param_2,uint param_3)
+int __cdecl FT_GlyphLoader_CheckPoints(FT_GlyphLoaderRec_ *loader,uint n_points,uint n_contours)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  bool bVar2;
-  FT_Vector_ *pFVar3;
-  char *pcVar4;
-  short *psVar5;
-  uint uVar6;
-  int iVar7;
-  uint uVar8;
+  FT_MemoryRec_ *memory;
+  bool bVar1;
+  FT_Vector_ *pFVar2;
+  char *pcVar3;
+  short *psVar4;
+  uint uVar5;
+  int iVar6;
+  uint uVar7;
   int local_res10 [2];
   
-  pFVar1 = param_1->memory;
-  bVar2 = false;
+  memory = loader->memory;
+  bVar1 = false;
   local_res10[0] = 0;
-  uVar6 = param_1->max_points;
-  uVar8 = (int)(param_1->base).outline.n_points + (int)(param_1->current).outline.n_points + param_2
-  ;
-  if (uVar6 < uVar8) {
-    uVar8 = uVar8 + 7 & 0xfffffff8;
-    if (uVar8 < 0x8000) {
-      pFVar3 = ft_mem_realloc(pFVar1,8,uVar6,uVar8,(param_1->base).outline.points,local_res10);
-      (param_1->base).outline.points = pFVar3;
+  uVar5 = loader->max_points;
+  uVar7 = (int)(loader->base).outline.n_points + (int)(loader->current).outline.n_points + n_points;
+  if (uVar5 < uVar7) {
+    uVar7 = uVar7 + 7 & 0xfffffff8;
+    if (uVar7 < 0x8000) {
+      pFVar2 = ft_mem_realloc(memory,8,uVar5,uVar7,(loader->base).outline.points,local_res10);
+      (loader->base).outline.points = pFVar2;
       if (local_res10[0] != 0) goto LAB_1430a346a;
-      pcVar4 = ft_mem_realloc(pFVar1,1,uVar6,uVar8,(param_1->base).outline.tags,local_res10);
-      (param_1->base).outline.tags = pcVar4;
+      pcVar3 = ft_mem_realloc(memory,1,uVar5,uVar7,(loader->base).outline.tags,local_res10);
+      (loader->base).outline.tags = pcVar3;
       if (local_res10[0] != 0) goto LAB_1430a346a;
-      if (param_1->use_extra != '\0') {
-        pFVar3 = ft_mem_realloc(pFVar1,8,uVar6 * 2,uVar8 * 2,(param_1->base).extra_points,
-                                local_res10);
-        (param_1->base).extra_points = pFVar3;
+      if (loader->use_extra != '\0') {
+        pFVar2 = ft_mem_realloc(memory,8,uVar5 * 2,uVar7 * 2,(loader->base).extra_points,local_res10
+                               );
+        (loader->base).extra_points = pFVar2;
         if (local_res10[0] != 0) goto LAB_1430a346a;
-        memmove(pFVar3 + uVar8,pFVar3 + uVar6,(ulonglong)uVar6 * 8);
-        (param_1->base).extra_points2 = (param_1->base).extra_points + uVar8;
+        memmove(pFVar2 + uVar7,pFVar2 + uVar5,(ulonglong)uVar5 * 8);
+        (loader->base).extra_points2 = (loader->base).extra_points + uVar7;
       }
-      bVar2 = true;
-      param_1->max_points = uVar8;
+      bVar1 = true;
+      loader->max_points = uVar7;
       goto LAB_1430a340e;
     }
 LAB_1430a332e:
-    iVar7 = 10;
+    iVar6 = 10;
   }
   else {
 LAB_1430a340e:
-    uVar6 = (int)(param_1->base).outline.n_contours +
-            (int)(param_1->current).outline.n_contours + param_3;
-    if (param_1->max_contours < uVar6) {
-      uVar6 = uVar6 + 3 & 0xfffffffc;
-      if (0x7fff < uVar6) goto LAB_1430a332e;
-      psVar5 = ft_mem_realloc(pFVar1,2,param_1->max_contours,uVar6,(param_1->base).outline.contours,
+    uVar5 = (int)(loader->base).outline.n_contours +
+            (int)(loader->current).outline.n_contours + n_contours;
+    if (loader->max_contours < uVar5) {
+      uVar5 = uVar5 + 3 & 0xfffffffc;
+      if (0x7fff < uVar5) goto LAB_1430a332e;
+      psVar4 = ft_mem_realloc(memory,2,loader->max_contours,uVar5,(loader->base).outline.contours,
                               local_res10);
-      (param_1->base).outline.contours = psVar5;
+      (loader->base).outline.contours = psVar4;
       if (local_res10[0] != 0) {
 LAB_1430a346a:
-        iVar7 = local_res10[0];
-        FT_GlyphLoader_Reset(param_1);
-        return iVar7;
+        iVar6 = local_res10[0];
+        FT_GlyphLoader_Reset(loader);
+        return iVar6;
       }
-      param_1->max_contours = uVar6;
+      loader->max_contours = uVar5;
     }
-    else if (!bVar2) {
+    else if (!bVar1) {
       return 0;
     }
-    iVar7 = 0;
-    FT_GlyphLoader_Adjust_Points(param_1);
+    iVar6 = 0;
+    FT_GlyphLoader_Adjust_Points(loader);
   }
-  return iVar7;
+  return iVar6;
 }
 
 
 // 1430A47C0  FT_MulFix  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:209)
 
-long __cdecl FT_MulFix(long param_1,long param_2)
+long __cdecl FT_MulFix(long a,long b)
 
 {
   int iVar1;
   int iVar2;
   
   iVar2 = 1;
-  if (param_1 < 0) {
-    param_1 = -param_1;
+  if (a < 0) {
+    a = -a;
     iVar2 = -1;
   }
-  if (param_2 < 0) {
-    param_2 = -param_2;
+  if (b < 0) {
+    b = -b;
     iVar2 = -iVar2;
   }
-  iVar1 = (int)((ulonglong)((longlong)param_1 * (longlong)param_2 + 0x8000) >> 0x10);
+  iVar1 = (int)((ulonglong)((longlong)a * (longlong)b + 0x8000) >> 0x10);
   if (iVar2 < 1) {
     iVar1 = -iVar1;
   }
@@ -1621,47 +1619,47 @@ long __cdecl FT_MulFix(long param_1,long param_2)
 
 // 1430AA5F0  ft_mem_strcpyn  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:211)
 
-int __cdecl ft_mem_strcpyn(char *param_1,char *param_2,ulong param_3)
+int __cdecl ft_mem_strcpyn(char *dst,char *src,ulong size)
 
 {
-  for (; (1 < param_3 && (*param_2 != '\0')); param_2 = param_2 + 1) {
-    *param_1 = *param_2;
-    param_1 = param_1 + 1;
-    param_3 = param_3 - 1;
+  for (; (1 < size && (*src != '\0')); src = src + 1) {
+    *dst = *src;
+    dst = dst + 1;
+    size = size - 1;
   }
-  *param_1 = '\0';
-  return (int)(*param_2 != '\0');
+  *dst = '\0';
+  return (int)(*src != '\0');
 }
 
 
 // 1430A8690  FT_Stream_ReleaseFrame  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:217)
 
-void __cdecl FT_Stream_ReleaseFrame(FT_StreamRec_ *param_1,uchar **param_2)
+void __cdecl FT_Stream_ReleaseFrame(FT_StreamRec_ *stream,uchar **pbytes)
 
 {
-  if ((param_1 != (FT_StreamRec_ *)0x0) &&
-     (param_1->read != (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0)) {
-    ft_mem_free(param_1->memory,*param_2);
-    *param_2 = (uchar *)0x0;
+  if ((stream != (FT_StreamRec_ *)0x0) &&
+     (stream->read != (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0)) {
+    ft_mem_free(stream->memory,*pbytes);
+    *pbytes = (uchar *)0x0;
     return;
   }
-  *param_2 = (uchar *)0x0;
+  *pbytes = (uchar *)0x0;
   return;
 }
 
 
 // 1430A7AA0  FT_Stream_Free  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftobjs.c:225)
 
-void __cdecl FT_Stream_Free(FT_StreamRec_ *param_1,int param_2)
+void __cdecl FT_Stream_Free(FT_StreamRec_ *stream,int external)
 
 {
-  FT_MemoryRec_ *pFVar1;
+  FT_MemoryRec_ *memory;
   
-  if (param_1 != (FT_StreamRec_ *)0x0) {
-    pFVar1 = param_1->memory;
-    FT_Stream_Close(param_1);
-    if (param_2 == 0) {
-      ft_mem_free(pFVar1,param_1);
+  if (stream != (FT_StreamRec_ *)0x0) {
+    memory = stream->memory;
+    FT_Stream_Close(stream);
+    if (external == 0) {
+      ft_mem_free(memory,stream);
     }
   }
   return;
@@ -1670,45 +1668,45 @@ void __cdecl FT_Stream_Free(FT_StreamRec_ *param_1,int param_2)
 
 // 1430A78B0  FT_Stream_EnterFrame  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:236)
 
-int __cdecl FT_Stream_EnterFrame(FT_StreamRec_ *param_1,ulong param_2)
+int __cdecl FT_Stream_EnterFrame(FT_StreamRec_ *stream,ulong count)
 
 {
   uint uVar1;
-  FT_MemoryRec_ *pFVar2;
-  ulong uVar3;
-  uchar *puVar4;
-  int iVar5;
+  FT_MemoryRec_ *memory;
+  ulong uVar2;
+  uchar *puVar3;
+  int iVar4;
   int local_res8 [2];
   
   local_res8[0] = 0;
-  if (param_1->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-    uVar1 = param_1->pos;
-    if ((uVar1 < param_1->size) && (param_2 <= param_1->size - uVar1)) {
-      param_1->cursor = param_1->base + uVar1;
-      param_1->limit = param_1->base + uVar1 + param_2;
-      param_1->pos = uVar1 + param_2;
+  if (stream->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+    uVar1 = stream->pos;
+    if ((uVar1 < stream->size) && (count <= stream->size - uVar1)) {
+      stream->cursor = stream->base + uVar1;
+      stream->limit = stream->base + uVar1 + count;
+      stream->pos = uVar1 + count;
       return 0;
     }
     return 0x55;
   }
-  pFVar2 = param_1->memory;
-  if (param_1->size < param_2) {
+  memory = stream->memory;
+  if (stream->size < count) {
     return 0x55;
   }
-  puVar4 = ft_mem_qalloc(pFVar2,param_2,local_res8);
-  param_1->base = puVar4;
+  puVar3 = ft_mem_qalloc(memory,count,local_res8);
+  stream->base = puVar3;
   if (local_res8[0] == 0) {
-    uVar3 = (*param_1->read)(param_1,param_1->pos,puVar4,param_2);
-    iVar5 = 0;
-    if (uVar3 < param_2) {
-      ft_mem_free(pFVar2,param_1->base);
-      param_1->base = (uchar *)0x0;
-      iVar5 = 0x55;
+    uVar2 = (*stream->read)(stream,stream->pos,puVar3,count);
+    iVar4 = 0;
+    if (uVar2 < count) {
+      ft_mem_free(memory,stream->base);
+      stream->base = (uchar *)0x0;
+      iVar4 = 0x55;
     }
-    param_1->pos = param_1->pos + uVar3;
-    param_1->cursor = param_1->base;
-    param_1->limit = param_1->base + param_2;
-    return iVar5;
+    stream->pos = stream->pos + uVar2;
+    stream->cursor = stream->base;
+    stream->limit = stream->base + count;
+    return iVar4;
   }
   return local_res8[0];
 }
@@ -1716,17 +1714,17 @@ int __cdecl FT_Stream_EnterFrame(FT_StreamRec_ *param_1,ulong param_2)
 
 // 1430A3A50  FT_List_Find  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:244)
 
-FT_ListNodeRec_ * __cdecl FT_List_Find(FT_ListRec_ *param_1,void *param_2)
+FT_ListNodeRec_ * __cdecl FT_List_Find(FT_ListRec_ *list,void *data)
 
 {
   FT_ListNodeRec_ *pFVar1;
   
-  pFVar1 = param_1->head;
+  pFVar1 = list->head;
   while( true ) {
     if (pFVar1 == (FT_ListNodeRec_ *)0x0) {
       return (FT_ListNodeRec_ *)0x0;
     }
-    if (pFVar1->data == param_2) break;
+    if (pFVar1->data == data) break;
     pFVar1 = pFVar1->next;
   }
   return pFVar1;
@@ -1735,27 +1733,26 @@ FT_ListNodeRec_ * __cdecl FT_List_Find(FT_ListRec_ *param_1,void *param_2)
 
 // 1430A1BE0  FT_DivFix  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:245)
 
-long __cdecl FT_DivFix(long param_1,long param_2)
+long __cdecl FT_DivFix(long a,long b)
 
 {
   int iVar1;
   int iVar2;
   
   iVar2 = 1;
-  if (param_1 < 0) {
-    param_1 = -param_1;
+  if (a < 0) {
+    a = -a;
     iVar2 = -1;
   }
-  if (param_2 < 0) {
-    param_2 = -param_2;
+  if (b < 0) {
+    b = -b;
     iVar2 = -iVar2;
   }
-  if (param_2 == 0) {
+  if (b == 0) {
     iVar1 = 0x7fffffff;
   }
   else {
-    iVar1 = (int)((ulonglong)((longlong)param_1 * 0x10000 + (longlong)(param_2 >> 1)) /
-                 (ulonglong)(longlong)param_2);
+    iVar1 = (int)((ulonglong)((longlong)a * 0x10000 + (longlong)(b >> 1)) / (ulonglong)(longlong)b);
   }
   if (iVar2 < 0) {
     iVar1 = -iVar1;
@@ -1768,94 +1765,94 @@ long __cdecl FT_DivFix(long param_1,long param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl ft_glyphslot_init(FT_GlyphSlotRec_ *param_1)
+int __cdecl ft_glyphslot_init(FT_GlyphSlotRec_ *slot)
 
 {
   FT_DriverRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
-  FT_Driver_ClassRec_ *pFVar3;
-  _func___cdecl_int_FT_GlyphSlotRec__ptr *p_Var4;
+  FT_MemoryRec_ *memory;
+  FT_Driver_ClassRec_ *pFVar2;
+  _func___cdecl_int_FT_GlyphSlotRec__ptr *p_Var3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  FT_Slot_InternalRec_ *pFVar7;
+  FT_Slot_InternalRec_ *aloader;
   int local_res8 [2];
   
   local_res8[0] = 0;
-  pFVar1 = param_1->face->driver;
-  pFVar2 = (pFVar1->root).memory;
-  pFVar3 = pFVar1->clazz;
-  param_1->library = (pFVar1->root).library;
-  pFVar7 = ft_mem_alloc(pFVar2,0x30,local_res8);
-  iVar6 = local_res8[0];
+  pFVar1 = slot->face->driver;
+  memory = (pFVar1->root).memory;
+  pFVar2 = pFVar1->clazz;
+  slot->library = (pFVar1->root).library;
+  aloader = ft_mem_alloc(memory,0x30,local_res8);
+  iVar5 = local_res8[0];
   if (local_res8[0] == 0) {
-    param_1->internal = pFVar7;
+    slot->internal = aloader;
     if (((((pFVar1->root).clazz)->module_flags & 0x200) == 0) &&
-       (iVar5 = FT_GlyphLoader_New(pFVar2,&pFVar7->loader), iVar6 = 0, iVar5 != 0)) {
-      return iVar5;
+       (iVar4 = FT_GlyphLoader_New(memory,&aloader->loader), iVar5 = 0, iVar4 != 0)) {
+      return iVar4;
     }
-    p_Var4 = pFVar3->init_slot;
-    if (p_Var4 != (_func___cdecl_int_FT_GlyphSlotRec__ptr *)0x0) {
-      iVar6 = (*p_Var4)(param_1);
+    p_Var3 = pFVar2->init_slot;
+    if (p_Var3 != (_func___cdecl_int_FT_GlyphSlotRec__ptr *)0x0) {
+      iVar5 = (*p_Var3)(slot);
     }
   }
-  return iVar6;
+  return iVar5;
 }
 
 
 // 1430A3970  FT_List_Add  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:266)
 
-void __cdecl FT_List_Add(FT_ListRec_ *param_1,FT_ListNodeRec_ *param_2)
+void __cdecl FT_List_Add(FT_ListRec_ *list,FT_ListNodeRec_ *node)
 
 {
   FT_ListNodeRec_ *pFVar1;
   
-  pFVar1 = param_1->tail;
-  param_2->next = (FT_ListNodeRec_ *)0x0;
-  param_2->prev = pFVar1;
+  pFVar1 = list->tail;
+  node->next = (FT_ListNodeRec_ *)0x0;
+  node->prev = pFVar1;
   if (pFVar1 != (FT_ListNodeRec_ *)0x0) {
-    pFVar1->next = param_2;
-    param_1->tail = param_2;
+    pFVar1->next = node;
+    list->tail = node;
     return;
   }
-  param_1->head = param_2;
-  param_1->tail = param_2;
+  list->head = node;
+  list->tail = node;
   return;
 }
 
 
 // 1430A1BA0  FT_Cos  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:279)
 
-long __cdecl FT_Cos(long param_1)
+long __cdecl FT_Cos(long angle)
 
 {
   FT_Vector_ local_res10 [3];
   
   local_res10[0].x = 0xdbd95b;
   local_res10[0].y = 0;
-  ft_trig_pseudo_rotate(local_res10,param_1);
+  ft_trig_pseudo_rotate(local_res10,angle);
   return local_res10[0].x + 0x80 >> 8;
 }
 
 
 // 1430A3510  FT_GlyphLoader_CheckSubGlyphs  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:282)
 
-int __cdecl FT_GlyphLoader_CheckSubGlyphs(FT_GlyphLoaderRec_ *param_1,uint param_2)
+int __cdecl FT_GlyphLoader_CheckSubGlyphs(FT_GlyphLoaderRec_ *loader,uint n_subs)
 
 {
   uint uVar1;
   FT_SubGlyphRec_ *pFVar2;
   int local_res10 [6];
   
-  uVar1 = (param_1->current).num_subglyphs + (param_1->base).num_subglyphs + param_2;
+  uVar1 = (loader->current).num_subglyphs + (loader->base).num_subglyphs + n_subs;
   local_res10[0] = 0;
-  if (param_1->max_subglyphs < uVar1) {
+  if (loader->max_subglyphs < uVar1) {
     uVar1 = uVar1 + 1 & 0xfffffffe;
-    pFVar2 = ft_mem_realloc(param_1->memory,0x20,param_1->max_subglyphs,uVar1,
-                            (param_1->base).subglyphs,local_res10);
-    (param_1->base).subglyphs = pFVar2;
+    pFVar2 = ft_mem_realloc(loader->memory,0x20,loader->max_subglyphs,uVar1,(loader->base).subglyphs
+                            ,local_res10);
+    (loader->base).subglyphs = pFVar2;
     if (local_res10[0] == 0) {
-      param_1->max_subglyphs = uVar1;
-      FT_GlyphLoader_Adjust_Subglyphs(param_1);
+      loader->max_subglyphs = uVar1;
+      FT_GlyphLoader_Adjust_Subglyphs(loader);
     }
     return local_res10[0];
   }
@@ -1865,21 +1862,21 @@ int __cdecl FT_GlyphLoader_CheckSubGlyphs(FT_GlyphLoaderRec_ *param_1,uint param
 
 // 1430A3A70  FT_List_Insert  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:287)
 
-void __cdecl FT_List_Insert(FT_ListRec_ *param_1,FT_ListNodeRec_ *param_2)
+void __cdecl FT_List_Insert(FT_ListRec_ *list,FT_ListNodeRec_ *node)
 
 {
   FT_ListNodeRec_ *pFVar1;
   
-  pFVar1 = param_1->head;
-  param_2->next = pFVar1;
-  param_2->prev = (FT_ListNodeRec_ *)0x0;
+  pFVar1 = list->head;
+  node->next = pFVar1;
+  node->prev = (FT_ListNodeRec_ *)0x0;
   if (pFVar1 == (FT_ListNodeRec_ *)0x0) {
-    param_1->tail = param_2;
-    param_1->head = param_2;
+    list->tail = node;
+    list->head = node;
     return;
   }
-  pFVar1->prev = param_2;
-  param_1->head = param_2;
+  pFVar1->prev = node;
+  list->head = node;
   return;
 }
 
@@ -1888,33 +1885,33 @@ void __cdecl FT_List_Insert(FT_ListRec_ *param_1,FT_ListNodeRec_ *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl ft_glyphslot_free_bitmap(FT_GlyphSlotRec_ *param_1)
+void __cdecl ft_glyphslot_free_bitmap(FT_GlyphSlotRec_ *slot)
 
 {
   uint *puVar1;
   FT_Slot_InternalRec_ *pFVar2;
   
-  if ((param_1->internal != (FT_Slot_InternalRec_ *)0x0) && ((param_1->internal->flags & 1) != 0)) {
-    ft_mem_free(param_1->face->memory,(param_1->bitmap).buffer);
-    pFVar2 = param_1->internal;
-    (param_1->bitmap).buffer = (uchar *)0x0;
+  if ((slot->internal != (FT_Slot_InternalRec_ *)0x0) && ((slot->internal->flags & 1) != 0)) {
+    ft_mem_free(slot->face->memory,(slot->bitmap).buffer);
+    pFVar2 = slot->internal;
+    (slot->bitmap).buffer = (uchar *)0x0;
     puVar1 = &pFVar2->flags;
     *puVar1 = *puVar1 & 0xfffffffe;
     return;
   }
-  (param_1->bitmap).buffer = (uchar *)0x0;
+  (slot->bitmap).buffer = (uchar *)0x0;
   return;
 }
 
 
 // 1430A7810  FT_Sin  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:295)
 
-long __cdecl FT_Sin(long param_1)
+long __cdecl FT_Sin(long angle)
 
 {
   long lVar1;
   
-  lVar1 = FT_Cos(0x5a0000 - param_1);
+  lVar1 = FT_Cos(0x5a0000 - angle);
   return lVar1;
 }
 
@@ -1922,7 +1919,7 @@ long __cdecl FT_Sin(long param_1)
 // 1430A6040  FT_Outline_New_Internal  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:299)
 
 int __cdecl
-FT_Outline_New_Internal(FT_MemoryRec_ *param_1,uint param_2,int param_3,FT_Outline_ *param_4)
+FT_Outline_New_Internal(FT_MemoryRec_ *memory,uint numPoints,int numContours,FT_Outline_ *anoutline)
 
 {
   FT_Vector_ *pFVar1;
@@ -1930,41 +1927,41 @@ FT_Outline_New_Internal(FT_MemoryRec_ *param_1,uint param_2,int param_3,FT_Outli
   short *psVar3;
   int local_res20 [2];
   
-  if ((param_4 == (FT_Outline_ *)0x0) || (param_1 == (FT_MemoryRec_ *)0x0)) {
+  if ((anoutline == (FT_Outline_ *)0x0) || (memory == (FT_MemoryRec_ *)0x0)) {
     return 6;
   }
-  param_4->n_contours = 0;
-  param_4->n_points = 0;
-  *(undefined4 *)&param_4->field_0x4 = 0;
-  param_4->points = (FT_Vector_ *)0x0;
-  param_4->tags = (char *)0x0;
-  param_4->contours = (short *)0x0;
-  *(undefined8 *)&param_4->flags = 0;
-  if (param_3 < 0) {
+  anoutline->n_contours = 0;
+  anoutline->n_points = 0;
+  *(undefined4 *)&anoutline->field_0x4 = 0;
+  anoutline->points = (FT_Vector_ *)0x0;
+  anoutline->tags = (char *)0x0;
+  anoutline->contours = (short *)0x0;
+  *(undefined8 *)&anoutline->flags = 0;
+  if (numContours < 0) {
     return 6;
   }
-  if ((uint)param_3 <= param_2) {
-    if (0x7fff < param_2) {
+  if ((uint)numContours <= numPoints) {
+    if (0x7fff < numPoints) {
       return 10;
     }
-    pFVar1 = ft_mem_realloc(param_1,8,0,param_2,(void *)0x0,local_res20);
-    param_4->points = pFVar1;
+    pFVar1 = ft_mem_realloc(memory,8,0,numPoints,(void *)0x0,local_res20);
+    anoutline->points = pFVar1;
     if (local_res20[0] == 0) {
-      pcVar2 = ft_mem_realloc(param_1,1,0,param_2,(void *)0x0,local_res20);
-      param_4->tags = pcVar2;
+      pcVar2 = ft_mem_realloc(memory,1,0,numPoints,(void *)0x0,local_res20);
+      anoutline->tags = pcVar2;
       if (local_res20[0] == 0) {
-        psVar3 = ft_mem_realloc(param_1,2,0,param_3,(void *)0x0,local_res20);
-        param_4->contours = psVar3;
+        psVar3 = ft_mem_realloc(memory,2,0,numContours,(void *)0x0,local_res20);
+        anoutline->contours = psVar3;
         if (local_res20[0] == 0) {
-          param_4->flags = param_4->flags | 1;
-          param_4->n_points = (short)param_2;
-          param_4->n_contours = (short)param_3;
+          anoutline->flags = anoutline->flags | 1;
+          anoutline->n_points = (short)numPoints;
+          anoutline->n_contours = (short)numContours;
           return 0;
         }
       }
     }
-    param_4->flags = param_4->flags | 1;
-    FT_Outline_Done_Internal(param_1,param_4);
+    anoutline->flags = anoutline->flags | 1;
+    FT_Outline_Done_Internal(memory,anoutline);
     return local_res20[0];
   }
   return 6;
@@ -1973,7 +1970,7 @@ FT_Outline_New_Internal(FT_MemoryRec_ *param_1,uint param_2,int param_3,FT_Outli
 
 // 1430A8800  FT_Tan  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:304)
 
-long __cdecl FT_Tan(long param_1)
+long __cdecl FT_Tan(long angle)
 
 {
   long lVar1;
@@ -1981,7 +1978,7 @@ long __cdecl FT_Tan(long param_1)
   
   local_res10[0].x = 0xdbd95b;
   local_res10[0].y = 0;
-  ft_trig_pseudo_rotate(local_res10,param_1);
+  ft_trig_pseudo_rotate(local_res10,angle);
   lVar1 = FT_DivFix(local_res10[0].y,local_res10[0].x);
   return lVar1;
 }
@@ -1989,16 +1986,16 @@ long __cdecl FT_Tan(long param_1)
 
 // 1430A3B10  FT_List_Remove  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:308)
 
-void __cdecl FT_List_Remove(FT_ListRec_ *param_1,FT_ListNodeRec_ *param_2)
+void __cdecl FT_List_Remove(FT_ListRec_ *list,FT_ListNodeRec_ *node)
 
 {
   FT_ListNodeRec_ *pFVar1;
   FT_ListNodeRec_ *pFVar2;
   
-  pFVar1 = param_2->prev;
-  pFVar2 = param_2->next;
+  pFVar1 = node->prev;
+  pFVar2 = node->next;
   if (pFVar1 == (FT_ListNodeRec_ *)0x0) {
-    param_1->head = pFVar2;
+    list->head = pFVar2;
   }
   else {
     pFVar1->next = pFVar2;
@@ -2007,39 +2004,39 @@ void __cdecl FT_List_Remove(FT_ListRec_ *param_1,FT_ListNodeRec_ *param_2)
     pFVar2->prev = pFVar1;
     return;
   }
-  param_1->tail = pFVar1;
+  list->tail = pFVar1;
   return;
 }
 
 
 // 1430A37E0  FT_GlyphLoader_Prepare  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:312)
 
-void __cdecl FT_GlyphLoader_Prepare(FT_GlyphLoaderRec_ *param_1)
+void __cdecl FT_GlyphLoader_Prepare(FT_GlyphLoaderRec_ *loader)
 
 {
-  (param_1->current).outline.n_contours = 0;
-  (param_1->current).outline.n_points = 0;
-  (param_1->current).num_subglyphs = 0;
-  FT_GlyphLoader_Adjust_Points(param_1);
-  FT_GlyphLoader_Adjust_Subglyphs(param_1);
+  (loader->current).outline.n_contours = 0;
+  (loader->current).outline.n_points = 0;
+  (loader->current).num_subglyphs = 0;
+  FT_GlyphLoader_Adjust_Points(loader);
+  FT_GlyphLoader_Adjust_Subglyphs(loader);
   return;
 }
 
 
 // 1430A7A00  FT_Stream_ExitFrame  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:313)
 
-void __cdecl FT_Stream_ExitFrame(FT_StreamRec_ *param_1)
+void __cdecl FT_Stream_ExitFrame(FT_StreamRec_ *stream)
 
 {
-  if (param_1->read != (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-    ft_mem_free(param_1->memory,param_1->base);
-    param_1->base = (uchar *)0x0;
-    param_1->cursor = (uchar *)0x0;
-    param_1->limit = (uchar *)0x0;
+  if (stream->read != (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+    ft_mem_free(stream->memory,stream->base);
+    stream->base = (uchar *)0x0;
+    stream->cursor = (uchar *)0x0;
+    stream->limit = (uchar *)0x0;
     return;
   }
-  param_1->cursor = (uchar *)0x0;
-  param_1->limit = (uchar *)0x0;
+  stream->cursor = (uchar *)0x0;
+  stream->limit = (uchar *)0x0;
   return;
 }
 
@@ -2048,27 +2045,27 @@ void __cdecl FT_Stream_ExitFrame(FT_StreamRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl ft_glyphslot_set_bitmap(FT_GlyphSlotRec_ *param_1,uchar *param_2)
+void __cdecl ft_glyphslot_set_bitmap(FT_GlyphSlotRec_ *slot,uchar *buffer)
 
 {
-  ft_glyphslot_free_bitmap(param_1);
-  (param_1->bitmap).buffer = param_2;
+  ft_glyphslot_free_bitmap(slot);
+  (slot->bitmap).buffer = buffer;
   return;
 }
 
 
 // 1430A1730  FT_Atan2  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:321)
 
-long __cdecl FT_Atan2(long param_1,long param_2)
+long __cdecl FT_Atan2(long dx,long dy)
 
 {
   FT_Vector_ local_res18 [2];
   
-  if ((param_1 == 0) && (param_2 == 0)) {
+  if ((dx == 0) && (dy == 0)) {
     return 0;
   }
-  local_res18[0].x = param_1;
-  local_res18[0].y = param_2;
+  local_res18[0].x = dx;
+  local_res18[0].y = dy;
   ft_trig_prenorm(local_res18);
   ft_trig_pseudo_polarize(local_res18);
   return local_res18[0].y;
@@ -2079,32 +2076,32 @@ long __cdecl FT_Atan2(long param_1,long param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl ft_glyphslot_alloc_bitmap(FT_GlyphSlotRec_ *param_1,ulong param_2)
+int __cdecl ft_glyphslot_alloc_bitmap(FT_GlyphSlotRec_ *slot,ulong size)
 
 {
   uint uVar1;
-  FT_MemoryRec_ *pFVar2;
-  uchar *puVar3;
+  FT_MemoryRec_ *memory;
+  uchar *puVar2;
   int local_res8 [2];
   
-  pFVar2 = param_1->face->memory;
-  uVar1 = param_1->internal->flags;
+  memory = slot->face->memory;
+  uVar1 = slot->internal->flags;
   if ((uVar1 & 1) == 0) {
-    param_1->internal->flags = uVar1 | 1;
+    slot->internal->flags = uVar1 | 1;
   }
   else {
-    ft_mem_free(pFVar2,(param_1->bitmap).buffer);
-    (param_1->bitmap).buffer = (uchar *)0x0;
+    ft_mem_free(memory,(slot->bitmap).buffer);
+    (slot->bitmap).buffer = (uchar *)0x0;
   }
-  puVar3 = ft_mem_alloc(pFVar2,param_2,local_res8);
-  (param_1->bitmap).buffer = puVar3;
+  puVar2 = ft_mem_alloc(memory,size,local_res8);
+  (slot->bitmap).buffer = puVar2;
   return local_res8[0];
 }
 
 
 // 1430A3120  FT_GlyphLoader_Add  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:328)
 
-void __cdecl FT_GlyphLoader_Add(FT_GlyphLoaderRec_ *param_1)
+void __cdecl FT_GlyphLoader_Add(FT_GlyphLoaderRec_ *loader)
 
 {
   uint *puVar1;
@@ -2128,22 +2125,22 @@ void __cdecl FT_GlyphLoader_Add(FT_GlyphLoaderRec_ *param_1)
   ulonglong uVar19;
   uint uVar20;
   
-  if (param_1 == (FT_GlyphLoaderRec_ *)0x0) {
+  if (loader == (FT_GlyphLoaderRec_ *)0x0) {
     return;
   }
   uVar18 = 0;
-  sVar11 = (param_1->current).outline.n_contours;
+  sVar11 = (loader->current).outline.n_contours;
   uVar20 = (uint)sVar11;
-  sVar12 = (param_1->base).outline.n_points;
-  (param_1->base).outline.n_points = (param_1->current).outline.n_points + sVar12;
-  (param_1->base).outline.n_contours =
-       (param_1->base).outline.n_contours + (param_1->current).outline.n_contours;
-  puVar1 = &(param_1->base).num_subglyphs;
-  *puVar1 = *puVar1 + (param_1->current).num_subglyphs;
+  sVar12 = (loader->base).outline.n_points;
+  (loader->base).outline.n_points = (loader->current).outline.n_points + sVar12;
+  (loader->base).outline.n_contours =
+       (loader->base).outline.n_contours + (loader->current).outline.n_contours;
+  puVar1 = &(loader->base).num_subglyphs;
+  *puVar1 = *puVar1 + (loader->current).num_subglyphs;
   if (sVar11 != 0) {
     if (0xf < uVar20) {
-      psVar13 = (param_1->current).outline.contours;
-      ppsVar2 = &(param_1->current).outline.contours;
+      psVar13 = (loader->current).outline.contours;
+      ppsVar2 = &(loader->current).outline.contours;
       if ((ppsVar2 < psVar13) || (psVar13 + (uVar20 - 1) < ppsVar2)) {
         auVar14 = vpunpcklwd_avx(ZEXT416((uint)(int)sVar12),ZEXT416((uint)(int)sVar12));
         auVar14 = vpshufd_avx(auVar14,0);
@@ -2192,40 +2189,40 @@ void __cdecl FT_GlyphLoader_Add(FT_GlyphLoaderRec_ *param_1)
       uVar19 = (ulonglong)(uVar20 - (uint)uVar18);
       lVar16 = uVar18 * 2;
       do {
-        psVar13 = (short *)((longlong)(param_1->current).outline.contours + lVar16);
+        psVar13 = (short *)((longlong)(loader->current).outline.contours + lVar16);
         *psVar13 = *psVar13 + sVar12;
         uVar19 = uVar19 - 1;
         lVar16 = lVar16 + 2;
       } while (uVar19 != 0);
     }
   }
-  FT_GlyphLoader_Prepare(param_1);
+  FT_GlyphLoader_Prepare(loader);
   return;
 }
 
 
 // 1430A3B40  FT_List_Up  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:332)
 
-void __cdecl FT_List_Up(FT_ListRec_ *param_1,FT_ListNodeRec_ *param_2)
+void __cdecl FT_List_Up(FT_ListRec_ *list,FT_ListNodeRec_ *node)
 
 {
   FT_ListNodeRec_ *pFVar1;
   FT_ListNodeRec_ *pFVar2;
   
-  pFVar1 = param_2->prev;
-  pFVar2 = param_2->next;
+  pFVar1 = node->prev;
+  pFVar2 = node->next;
   if (pFVar1 != (FT_ListNodeRec_ *)0x0) {
     pFVar1->next = pFVar2;
     if (pFVar2 == (FT_ListNodeRec_ *)0x0) {
-      param_1->tail = pFVar1;
+      list->tail = pFVar1;
     }
     else {
       pFVar2->prev = pFVar1;
     }
-    param_2->prev = (FT_ListNodeRec_ *)0x0;
-    param_2->next = param_1->head;
-    param_1->head->prev = param_2;
-    param_1->head = param_2;
+    node->prev = (FT_ListNodeRec_ *)0x0;
+    node->next = list->head;
+    list->head->prev = node;
+    list->head = node;
   }
   return;
 }
@@ -2235,29 +2232,30 @@ void __cdecl FT_List_Up(FT_ListRec_ *param_1,FT_ListNodeRec_ *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Outline_New(FT_LibraryRec_ *param_1,uint param_2,int param_3,FT_Outline_ *param_4)
+int __cdecl
+FT_Outline_New(FT_LibraryRec_ *library,uint numPoints,int numContours,FT_Outline_ *anoutline)
 
 {
   int iVar1;
   
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  iVar1 = FT_Outline_New_Internal(param_1->memory,param_2,param_3,param_4);
+  iVar1 = FT_Outline_New_Internal(library->memory,numPoints,numContours,anoutline);
   return iVar1;
 }
 
 
 // 1430A8C10  FT_Vector_Unit  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:342)
 
-void __cdecl FT_Vector_Unit(FT_Vector_ *param_1,long param_2)
+void __cdecl FT_Vector_Unit(FT_Vector_ *vec,long angle)
 
 {
-  param_1->x = 0xdbd95b;
-  param_1->y = 0;
-  ft_trig_pseudo_rotate(param_1,param_2);
-  param_1->x = param_1->x + 0x80 >> 8;
-  param_1->y = param_1->y + 0x80 >> 8;
+  vec->x = 0xdbd95b;
+  vec->y = 0;
+  ft_trig_pseudo_rotate(vec,angle);
+  vec->x = vec->x + 0x80 >> 8;
+  vec->y = vec->y + 0x80 >> 8;
   return;
 }
 
@@ -2266,57 +2264,57 @@ void __cdecl FT_Vector_Unit(FT_Vector_ *param_1,long param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl ft_glyphslot_clear(FT_GlyphSlotRec_ *param_1)
+void __cdecl ft_glyphslot_clear(FT_GlyphSlotRec_ *slot)
 
 {
-  ft_glyphslot_free_bitmap(param_1);
-  (param_1->metrics).width = 0;
-  (param_1->metrics).height = 0;
-  (param_1->metrics).horiBearingX = 0;
-  (param_1->metrics).horiBearingY = 0;
-  (param_1->metrics).horiAdvance = 0;
-  (param_1->metrics).vertBearingX = 0;
-  (param_1->metrics).vertBearingY = 0;
-  (param_1->metrics).vertAdvance = 0;
-  (param_1->outline).n_contours = 0;
-  (param_1->outline).n_points = 0;
-  *(undefined4 *)&(param_1->outline).field_0x4 = 0;
-  (param_1->outline).points = (FT_Vector_ *)0x0;
-  (param_1->outline).tags = (char *)0x0;
-  (param_1->outline).contours = (short *)0x0;
-  *(undefined8 *)&(param_1->outline).flags = 0;
-  (param_1->bitmap).rows = 0;
-  (param_1->bitmap).width = 0;
-  (param_1->bitmap).pitch = 0;
-  (param_1->bitmap).pixel_mode = '\0';
-  param_1->bitmap_left = 0;
-  param_1->bitmap_top = 0;
-  param_1->num_subglyphs = 0;
-  param_1->subglyphs = (FT_SubGlyphRec_ *)0x0;
-  param_1->control_data = (void *)0x0;
-  param_1->control_len = 0;
-  param_1->lsb_delta = 0;
-  param_1->other = (void *)0x0;
-  param_1->format = FT_GLYPH_FORMAT_NONE;
-  param_1->linearHoriAdvance = 0;
-  param_1->linearVertAdvance = 0;
-  param_1->rsb_delta = 0;
+  ft_glyphslot_free_bitmap(slot);
+  (slot->metrics).width = 0;
+  (slot->metrics).height = 0;
+  (slot->metrics).horiBearingX = 0;
+  (slot->metrics).horiBearingY = 0;
+  (slot->metrics).horiAdvance = 0;
+  (slot->metrics).vertBearingX = 0;
+  (slot->metrics).vertBearingY = 0;
+  (slot->metrics).vertAdvance = 0;
+  (slot->outline).n_contours = 0;
+  (slot->outline).n_points = 0;
+  *(undefined4 *)&(slot->outline).field_0x4 = 0;
+  (slot->outline).points = (FT_Vector_ *)0x0;
+  (slot->outline).tags = (char *)0x0;
+  (slot->outline).contours = (short *)0x0;
+  *(undefined8 *)&(slot->outline).flags = 0;
+  (slot->bitmap).rows = 0;
+  (slot->bitmap).width = 0;
+  (slot->bitmap).pitch = 0;
+  (slot->bitmap).pixel_mode = '\0';
+  slot->bitmap_left = 0;
+  slot->bitmap_top = 0;
+  slot->num_subglyphs = 0;
+  slot->subglyphs = (FT_SubGlyphRec_ *)0x0;
+  slot->control_data = (void *)0x0;
+  slot->control_len = 0;
+  slot->lsb_delta = 0;
+  slot->other = (void *)0x0;
+  slot->format = FT_GLYPH_FORMAT_NONE;
+  slot->linearHoriAdvance = 0;
+  slot->linearVertAdvance = 0;
+  slot->rsb_delta = 0;
   return;
 }
 
 
 // 1430A7B00  FT_Stream_GetChar  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:343)
 
-char __cdecl FT_Stream_GetChar(FT_StreamRec_ *param_1)
+char __cdecl FT_Stream_GetChar(FT_StreamRec_ *stream)
 
 {
   uchar uVar1;
   uchar *puVar2;
   
-  puVar2 = param_1->cursor;
-  if (puVar2 < param_1->limit) {
+  puVar2 = stream->cursor;
+  if (puVar2 < stream->limit) {
     uVar1 = *puVar2;
-    param_1->cursor = puVar2 + 1;
+    stream->cursor = puVar2 + 1;
     return uVar1;
   }
   return '\0';
@@ -2325,7 +2323,7 @@ char __cdecl FT_Stream_GetChar(FT_StreamRec_ *param_1)
 
 // 1430A5140  FT_Outline_Check  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:354)
 
-int __cdecl FT_Outline_Check(FT_Outline_ *param_1)
+int __cdecl FT_Outline_Check(FT_Outline_ *outline)
 
 {
   short sVar1;
@@ -2335,9 +2333,9 @@ int __cdecl FT_Outline_Check(FT_Outline_ *param_1)
   longlong lVar5;
   int iVar6;
   
-  if (param_1 != (FT_Outline_ *)0x0) {
-    sVar1 = param_1->n_points;
-    sVar2 = param_1->n_contours;
+  if (outline != (FT_Outline_ *)0x0) {
+    sVar1 = outline->n_points;
+    sVar2 = outline->n_contours;
     if (sVar1 == 0) {
       if (sVar2 == 0) {
         return 0;
@@ -2346,7 +2344,7 @@ int __cdecl FT_Outline_Check(FT_Outline_ *param_1)
     else if ((0 < sVar1) && (0 < sVar2)) {
       iVar4 = -1;
       if (0 < sVar2) {
-        psVar3 = param_1->contours;
+        psVar3 = outline->contours;
         lVar5 = 0;
         iVar6 = -1;
         do {
@@ -2373,21 +2371,21 @@ int __cdecl FT_Outline_Check(FT_Outline_ *param_1)
 
 // 1430A7C40  FT_Stream_GetUShort  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:359)
 
-ushort __cdecl FT_Stream_GetUShort(FT_StreamRec_ *param_1)
+ushort __cdecl FT_Stream_GetUShort(FT_StreamRec_ *stream)
 
 {
   uchar uVar1;
   uchar uVar2;
   uchar *puVar3;
   
-  puVar3 = param_1->cursor;
-  if (puVar3 + 1 < param_1->limit) {
+  puVar3 = stream->cursor;
+  if (puVar3 + 1 < stream->limit) {
     uVar1 = *puVar3;
     uVar2 = puVar3[1];
-    param_1->cursor = puVar3 + 2;
+    stream->cursor = puVar3 + 2;
     return CONCAT11(uVar1,uVar2);
   }
-  param_1->cursor = puVar3;
+  stream->cursor = puVar3;
   return 0;
 }
 
@@ -2395,21 +2393,21 @@ ushort __cdecl FT_Stream_GetUShort(FT_StreamRec_ *param_1)
 // 1430A3AA0  FT_List_Iterate  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:363)
 
 int __cdecl
-FT_List_Iterate(FT_ListRec_ *param_1,_func___cdecl_int_FT_ListNodeRec__ptr_void_ptr *param_2,
-               void *param_3)
+FT_List_Iterate(FT_ListRec_ *list,_func___cdecl_int_FT_ListNodeRec__ptr_void_ptr *iterator,
+               void *user)
 
 {
   FT_ListNodeRec_ *pFVar1;
   int iVar2;
   FT_ListNodeRec_ *pFVar3;
   
-  pFVar3 = param_1->head;
+  pFVar3 = list->head;
   if (pFVar3 == (FT_ListNodeRec_ *)0x0) {
     return 0;
   }
   do {
     pFVar1 = pFVar3->next;
-    iVar2 = (*param_2)(pFVar3,param_3);
+    iVar2 = (*iterator)(pFVar3,user);
     if (iVar2 != 0) {
       return iVar2;
     }
@@ -2424,8 +2422,8 @@ FT_List_Iterate(FT_ListRec_ *param_1,_func___cdecl_int_FT_ListNodeRec__ptr_void_
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 void __cdecl
-FT_Raccess_Guess(FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,char **param_4,
-                long *param_5,int *param_6)
+FT_Raccess_Guess(FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_name,char **new_names,
+                long *offsets,int *errors)
 
 {
   int iVar1;
@@ -2435,25 +2433,25 @@ FT_Raccess_Guess(FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,ch
   
   pfVar2 = ft_raccess_guess_table;
   lVar4 = 9;
-  ppcVar3 = param_4;
+  ppcVar3 = new_names;
   do {
     *ppcVar3 = (char *)0x0;
-    if (param_2 == (FT_StreamRec_ *)0x0) {
-      *param_6 = 0;
+    if (stream == (FT_StreamRec_ *)0x0) {
+      *errors = 0;
 LAB_1430a6b61:
-      iVar1 = (*pfVar2->func)(param_1,param_2,param_3,param_4,param_5);
-      *param_6 = iVar1;
+      iVar1 = (*pfVar2->func)(library,stream,base_name,new_names,offsets);
+      *errors = iVar1;
     }
     else {
-      iVar1 = FT_Stream_Seek(param_2,0);
-      *param_6 = iVar1;
+      iVar1 = FT_Stream_Seek(stream,0);
+      *errors = iVar1;
       if (iVar1 == 0) goto LAB_1430a6b61;
     }
-    param_5 = param_5 + 1;
-    param_4 = param_4 + 1;
+    offsets = offsets + 1;
+    new_names = new_names + 1;
     ppcVar3 = ppcVar3 + 1;
     pfVar2 = pfVar2 + 1;
-    param_6 = param_6 + 1;
+    errors = errors + 1;
     lVar4 = lVar4 + -1;
     if (lVar4 == 0) {
       return;
@@ -2464,7 +2462,7 @@ LAB_1430a6b61:
 
 // 1430A89B0  FT_Vector_Rotate  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:364)
 
-void __cdecl FT_Vector_Rotate(FT_Vector_ *param_1,long param_2)
+void __cdecl FT_Vector_Rotate(FT_Vector_ *vec,long angle)
 
 {
   byte bVar1;
@@ -2473,23 +2471,23 @@ void __cdecl FT_Vector_Rotate(FT_Vector_ *param_1,long param_2)
   long lVar4;
   FT_Vector_ local_res8;
   
-  if (param_2 != 0) {
-    local_res8.x = param_1->x;
-    local_res8.y = param_1->y;
+  if (angle != 0) {
+    local_res8.x = vec->x;
+    local_res8.y = vec->y;
     if ((local_res8.x != 0) || (local_res8.y != 0)) {
       iVar2 = ft_trig_prenorm(&local_res8);
-      ft_trig_pseudo_rotate(&local_res8,param_2);
+      ft_trig_pseudo_rotate(&local_res8,angle);
       lVar3 = ft_trig_downscale(local_res8.x);
       lVar4 = ft_trig_downscale(local_res8.y);
       bVar1 = (byte)iVar2;
       if (0 < iVar2) {
         iVar2 = 1 << (bVar1 - 1 & 0x1f);
-        param_1->y = (lVar4 >> 0x1f) + iVar2 + lVar4 >> (bVar1 & 0x1f);
-        param_1->x = (lVar3 >> 0x1f) + iVar2 + lVar3 >> (bVar1 & 0x1f);
+        vec->y = (lVar4 >> 0x1f) + iVar2 + lVar4 >> (bVar1 & 0x1f);
+        vec->x = (lVar3 >> 0x1f) + iVar2 + lVar3 >> (bVar1 & 0x1f);
         return;
       }
-      param_1->y = lVar4 << (-bVar1 & 0x1f);
-      param_1->x = lVar3 << (-bVar1 & 0x1f);
+      vec->y = lVar4 << (-bVar1 & 0x1f);
+      vec->x = lVar3 << (-bVar1 & 0x1f);
     }
   }
   return;
@@ -2498,32 +2496,32 @@ void __cdecl FT_Vector_Rotate(FT_Vector_ *param_1,long param_2)
 
 // 1430A35B0  FT_GlyphLoader_CopyPoints  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftgloadr.c:366)
 
-int __cdecl FT_GlyphLoader_CopyPoints(FT_GlyphLoaderRec_ *param_1,FT_GlyphLoaderRec_ *param_2)
+int __cdecl FT_GlyphLoader_CopyPoints(FT_GlyphLoaderRec_ *target,FT_GlyphLoaderRec_ *source)
 
 {
   size_t _Size;
   short sVar1;
   short sVar2;
   int iVar3;
-  uint uVar4;
+  uint n_points;
   
-  sVar1 = (param_2->base).outline.n_contours;
-  sVar2 = (param_2->base).outline.n_points;
-  uVar4 = (uint)sVar2;
-  iVar3 = FT_GlyphLoader_CheckPoints(param_1,uVar4,(int)sVar1);
+  sVar1 = (source->base).outline.n_contours;
+  sVar2 = (source->base).outline.n_points;
+  n_points = (uint)sVar2;
+  iVar3 = FT_GlyphLoader_CheckPoints(target,n_points,(int)sVar1);
   if (iVar3 == 0) {
-    _Size = (ulonglong)uVar4 * 8;
-    memcpy((param_1->base).outline.points,(param_2->base).outline.points,_Size);
-    memcpy((param_1->base).outline.tags,(param_2->base).outline.tags,(ulonglong)uVar4);
-    memcpy((param_1->base).outline.contours,(param_2->base).outline.contours,
+    _Size = (ulonglong)n_points * 8;
+    memcpy((target->base).outline.points,(source->base).outline.points,_Size);
+    memcpy((target->base).outline.tags,(source->base).outline.tags,(ulonglong)n_points);
+    memcpy((target->base).outline.contours,(source->base).outline.contours,
            (ulonglong)(uint)(int)sVar1 * 2);
-    if ((param_1->use_extra != '\0') && (param_2->use_extra != '\0')) {
-      memcpy((param_1->base).extra_points,(param_2->base).extra_points,_Size);
-      memcpy((param_1->base).extra_points2,(param_2->base).extra_points2,_Size);
+    if ((target->use_extra != '\0') && (source->use_extra != '\0')) {
+      memcpy((target->base).extra_points,(source->base).extra_points,_Size);
+      memcpy((target->base).extra_points2,(source->base).extra_points2,_Size);
     }
-    (param_1->base).outline.n_points = sVar2;
-    (param_1->base).outline.n_contours = sVar1;
-    FT_GlyphLoader_Adjust_Points(param_1);
+    (target->base).outline.n_points = sVar2;
+    (target->base).outline.n_contours = sVar1;
+    FT_GlyphLoader_Adjust_Points(target);
   }
   return iVar3;
 }
@@ -2533,27 +2531,27 @@ int __cdecl FT_GlyphLoader_CopyPoints(FT_GlyphLoaderRec_ *param_1,FT_GlyphLoader
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl ft_glyphslot_done(FT_GlyphSlotRec_ *param_1)
+void __cdecl ft_glyphslot_done(FT_GlyphSlotRec_ *slot)
 
 {
   FT_DriverRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
-  _func___cdecl_void_FT_GlyphSlotRec__ptr *p_Var3;
+  FT_MemoryRec_ *memory;
+  _func___cdecl_void_FT_GlyphSlotRec__ptr *p_Var2;
   
-  pFVar1 = param_1->face->driver;
-  pFVar2 = (pFVar1->root).memory;
-  p_Var3 = pFVar1->clazz->done_slot;
-  if (p_Var3 != (_func___cdecl_void_FT_GlyphSlotRec__ptr *)0x0) {
-    (*p_Var3)(param_1);
+  pFVar1 = slot->face->driver;
+  memory = (pFVar1->root).memory;
+  p_Var2 = pFVar1->clazz->done_slot;
+  if (p_Var2 != (_func___cdecl_void_FT_GlyphSlotRec__ptr *)0x0) {
+    (*p_Var2)(slot);
   }
-  ft_glyphslot_free_bitmap(param_1);
-  if (param_1->internal != (FT_Slot_InternalRec_ *)0x0) {
+  ft_glyphslot_free_bitmap(slot);
+  if (slot->internal != (FT_Slot_InternalRec_ *)0x0) {
     if ((((pFVar1->root).clazz)->module_flags & 0x200) == 0) {
-      FT_GlyphLoader_Done(param_1->internal->loader);
-      param_1->internal->loader = (FT_GlyphLoaderRec_ *)0x0;
+      FT_GlyphLoader_Done(slot->internal->loader);
+      slot->internal->loader = (FT_GlyphLoaderRec_ *)0x0;
     }
-    ft_mem_free(pFVar2,param_1->internal);
-    param_1->internal = (FT_Slot_InternalRec_ *)0x0;
+    ft_mem_free(memory,slot->internal);
+    slot->internal = (FT_Slot_InternalRec_ *)0x0;
   }
   return;
 }
@@ -2561,19 +2559,19 @@ void __cdecl ft_glyphslot_done(FT_GlyphSlotRec_ *param_1)
 
 // 1430A7C80  FT_Stream_GetUShortLE  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:378)
 
-ushort __cdecl FT_Stream_GetUShortLE(FT_StreamRec_ *param_1)
+ushort __cdecl FT_Stream_GetUShortLE(FT_StreamRec_ *stream)
 
 {
   ushort *puVar1;
   ushort uVar2;
   
-  puVar1 = (ushort *)param_1->cursor;
-  if ((uchar *)((longlong)puVar1 + 1U) < param_1->limit) {
+  puVar1 = (ushort *)stream->cursor;
+  if ((uchar *)((longlong)puVar1 + 1U) < stream->limit) {
     uVar2 = *puVar1;
-    param_1->cursor = (uchar *)(puVar1 + 1);
+    stream->cursor = (uchar *)(puVar1 + 1);
     return uVar2;
   }
-  param_1->cursor = (uchar *)puVar1;
+  stream->cursor = (uchar *)puVar1;
   return 0;
 }
 
@@ -2581,30 +2579,29 @@ ushort __cdecl FT_Stream_GetUShortLE(FT_StreamRec_ *param_1)
 // 1430A39A0  FT_List_Finalize  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:391)
 
 void __cdecl
-FT_List_Finalize(FT_ListRec_ *param_1,
-                _func___cdecl_void_FT_MemoryRec__ptr_void_ptr_void_ptr *param_2,
-                FT_MemoryRec_ *param_3,void *param_4)
+FT_List_Finalize(FT_ListRec_ *list,_func___cdecl_void_FT_MemoryRec__ptr_void_ptr_void_ptr *destroy,
+                FT_MemoryRec_ *memory,void *user)
 
 {
   FT_ListNodeRec_ *pFVar1;
-  FT_ListNodeRec_ *pFVar2;
+  FT_ListNodeRec_ *P;
   
-  pFVar2 = param_1->head;
-  if (pFVar2 == (FT_ListNodeRec_ *)0x0) {
-    param_1->head = (FT_ListNodeRec_ *)0x0;
-    param_1->tail = (FT_ListNodeRec_ *)0x0;
+  P = list->head;
+  if (P == (FT_ListNodeRec_ *)0x0) {
+    list->head = (FT_ListNodeRec_ *)0x0;
+    list->tail = (FT_ListNodeRec_ *)0x0;
   }
   else {
     do {
-      pFVar1 = pFVar2->next;
-      if (param_2 != (_func___cdecl_void_FT_MemoryRec__ptr_void_ptr_void_ptr *)0x0) {
-        (*param_2)(param_3,pFVar2->data,param_4);
+      pFVar1 = P->next;
+      if (destroy != (_func___cdecl_void_FT_MemoryRec__ptr_void_ptr_void_ptr *)0x0) {
+        (*destroy)(memory,P->data,user);
       }
-      ft_mem_free(param_3,pFVar2);
-      pFVar2 = pFVar1;
+      ft_mem_free(memory,P);
+      P = pFVar1;
     } while (pFVar1 != (FT_ListNodeRec_ *)0x0);
-    param_1->head = (FT_ListNodeRec_ *)0x0;
-    param_1->tail = (FT_ListNodeRec_ *)0x0;
+    list->head = (FT_ListNodeRec_ *)0x0;
+    list->tail = (FT_ListNodeRec_ *)0x0;
   }
   return;
 }
@@ -2614,19 +2611,20 @@ FT_List_Finalize(FT_ListRec_ *param_1,
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-FT_RFork_Rule_ __cdecl raccess_get_rule_type_from_rule_index(FT_LibraryRec_ *param_1,uint param_2)
+FT_RFork_Rule_ __cdecl
+raccess_get_rule_type_from_rule_index(FT_LibraryRec_ *library,uint rule_index)
 
 {
-  if (8 < param_2) {
+  if (8 < rule_index) {
     return FT_RFork_Rule_invalid;
   }
-  return ft_raccess_guess_table[param_2].type;
+  return ft_raccess_guess_table[rule_index].type;
 }
 
 
 // 1430A7BF0  FT_Stream_GetUOffset  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:397)
 
-ulong __cdecl FT_Stream_GetUOffset(FT_StreamRec_ *param_1)
+ulong __cdecl FT_Stream_GetUOffset(FT_StreamRec_ *stream)
 
 {
   uchar uVar1;
@@ -2634,31 +2632,31 @@ ulong __cdecl FT_Stream_GetUOffset(FT_StreamRec_ *param_1)
   uchar uVar3;
   uchar *puVar4;
   
-  puVar4 = param_1->cursor;
-  if (puVar4 + 2 < param_1->limit) {
+  puVar4 = stream->cursor;
+  if (puVar4 + 2 < stream->limit) {
     uVar1 = puVar4[1];
     uVar2 = *puVar4;
     uVar3 = puVar4[2];
-    param_1->cursor = puVar4 + 3;
+    stream->cursor = puVar4 + 3;
     return (uint)CONCAT21(CONCAT11(uVar2,uVar1),uVar3);
   }
-  param_1->cursor = puVar4;
+  stream->cursor = puVar4;
   return 0;
 }
 
 
 // 1430A51C0  FT_Outline_Copy  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:400)
 
-int __cdecl FT_Outline_Copy(FT_Outline_ *param_1,FT_Outline_ *param_2)
+int __cdecl FT_Outline_Copy(FT_Outline_ *source,FT_Outline_ *target)
 
 {
-  if ((((param_1 != (FT_Outline_ *)0x0) && (param_2 != (FT_Outline_ *)0x0)) &&
-      (param_1->n_points == param_2->n_points)) && (param_1->n_contours == param_2->n_contours)) {
-    if (param_1 != param_2) {
-      memcpy(param_2->points,param_1->points,(longlong)param_1->n_points << 3);
-      memcpy(param_2->tags,param_1->tags,(longlong)param_1->n_points);
-      memcpy(param_2->contours,param_1->contours,(longlong)param_1->n_contours * 2);
-      param_2->flags = param_1->flags & 0xfffffffeU | param_2->flags & 1U;
+  if ((((source != (FT_Outline_ *)0x0) && (target != (FT_Outline_ *)0x0)) &&
+      (source->n_points == target->n_points)) && (source->n_contours == target->n_contours)) {
+    if (source != target) {
+      memcpy(target->points,source->points,(longlong)source->n_points << 3);
+      memcpy(target->tags,source->tags,(longlong)source->n_points);
+      memcpy(target->contours,source->contours,(longlong)source->n_contours * 2);
+      target->flags = source->flags & 0xfffffffeU | target->flags & 1U;
     }
     return 0;
   }
@@ -2668,7 +2666,7 @@ int __cdecl FT_Outline_Copy(FT_Outline_ *param_1,FT_Outline_ *param_2)
 
 // 1430A8860  FT_Vector_Length  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:401)
 
-long __cdecl FT_Vector_Length(FT_Vector_ *param_1)
+long __cdecl FT_Vector_Length(FT_Vector_ *vec)
 
 {
   byte bVar1;
@@ -2677,7 +2675,7 @@ long __cdecl FT_Vector_Length(FT_Vector_ *param_1)
   uint uVar4;
   FT_Vector_ local_res8 [4];
   
-  local_res8[0] = *param_1;
+  local_res8[0] = *vec;
   if (local_res8[0].x == 0) {
     uVar4 = local_res8[0].y >> 0x1f;
     return (local_res8[0].y ^ uVar4) - uVar4;
@@ -2700,35 +2698,34 @@ long __cdecl FT_Vector_Length(FT_Vector_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_New_GlyphSlot(FT_FaceRec_ *param_1,FT_GlyphSlotRec_ **param_2)
+int __cdecl FT_New_GlyphSlot(FT_FaceRec_ *face,FT_GlyphSlotRec_ **aslot)
 
 {
   FT_DriverRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
-  FT_GlyphSlotRec_ *pFVar3;
+  FT_MemoryRec_ *memory;
+  FT_GlyphSlotRec_ *slot;
   int local_res8 [2];
   
-  if ((param_1 != (FT_FaceRec_ *)0x0) && (pFVar1 = param_1->driver, pFVar1 != (FT_DriverRec_ *)0x0))
-  {
-    pFVar2 = (pFVar1->root).memory;
-    pFVar3 = ft_mem_alloc(pFVar2,pFVar1->clazz->slot_object_size,local_res8);
+  if ((face != (FT_FaceRec_ *)0x0) && (pFVar1 = face->driver, pFVar1 != (FT_DriverRec_ *)0x0)) {
+    memory = (pFVar1->root).memory;
+    slot = ft_mem_alloc(memory,pFVar1->clazz->slot_object_size,local_res8);
     if (local_res8[0] == 0) {
-      pFVar3->face = param_1;
-      local_res8[0] = ft_glyphslot_init(pFVar3);
+      slot->face = face;
+      local_res8[0] = ft_glyphslot_init(slot);
       if (local_res8[0] == 0) {
-        pFVar3->next = param_1->glyph;
-        param_1->glyph = pFVar3;
-        if (param_2 != (FT_GlyphSlotRec_ **)0x0) {
-          *param_2 = pFVar3;
+        slot->next = face->glyph;
+        face->glyph = slot;
+        if (aslot != (FT_GlyphSlotRec_ **)0x0) {
+          *aslot = slot;
         }
       }
       else {
-        ft_glyphslot_done(pFVar3);
-        ft_mem_free(pFVar2,pFVar3);
+        ft_glyphslot_done(slot);
+        ft_mem_free(memory,slot);
       }
     }
-    else if (param_2 != (FT_GlyphSlotRec_ **)0x0) {
-      *param_2 = (FT_GlyphSlotRec_ *)0x0;
+    else if (aslot != (FT_GlyphSlotRec_ **)0x0) {
+      *aslot = (FT_GlyphSlotRec_ *)0x0;
     }
     return local_res8[0];
   }
@@ -2740,19 +2737,19 @@ int __cdecl FT_New_GlyphSlot(FT_FaceRec_ *param_1,FT_GlyphSlotRec_ **param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uchar __cdecl ft_raccess_rule_by_darwin_vfs(FT_LibraryRec_ *param_1,uint param_2)
+uchar __cdecl ft_raccess_rule_by_darwin_vfs(FT_LibraryRec_ *library,uint rule_index)
 
 {
   FT_RFork_Rule_ FVar1;
   
-  FVar1 = raccess_get_rule_type_from_rule_index(param_1,param_2);
+  FVar1 = raccess_get_rule_type_from_rule_index(library,rule_index);
   return FVar1 - FT_RFork_Rule_darwin_newvfs < 2;
 }
 
 
 // 1430A7B30  FT_Stream_GetULong  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:415)
 
-ulong __cdecl FT_Stream_GetULong(FT_StreamRec_ *param_1)
+ulong __cdecl FT_Stream_GetULong(FT_StreamRec_ *stream)
 
 {
   uchar uVar1;
@@ -2761,29 +2758,29 @@ ulong __cdecl FT_Stream_GetULong(FT_StreamRec_ *param_1)
   uchar uVar4;
   uchar *puVar5;
   
-  puVar5 = param_1->cursor;
-  if (puVar5 + 3 < param_1->limit) {
+  puVar5 = stream->cursor;
+  if (puVar5 + 3 < stream->limit) {
     uVar1 = puVar5[1];
     uVar2 = *puVar5;
     uVar3 = puVar5[2];
     uVar4 = puVar5[3];
-    param_1->cursor = puVar5 + 4;
+    stream->cursor = puVar5 + 4;
     return CONCAT31(CONCAT21(CONCAT11(uVar2,uVar1),uVar3),uVar4);
   }
-  param_1->cursor = puVar5;
+  stream->cursor = puVar5;
   return 0;
 }
 
 
 // 1430AA070  ft_highpow2  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftutil.c:416)
 
-uint __cdecl ft_highpow2(uint param_1)
+uint __cdecl ft_highpow2(uint value)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = param_1 - 1 & param_1;
+  uVar1 = value - 1 & value;
   if (uVar1 != 0) {
     do {
       uVar2 = uVar1;
@@ -2791,7 +2788,7 @@ uint __cdecl ft_highpow2(uint param_1)
     } while (uVar1 != 0);
     return uVar2;
   }
-  return param_1;
+  return value;
 }
 
 
@@ -2801,42 +2798,42 @@ uint __cdecl ft_highpow2(uint param_1)
 
 int __cdecl
 raccess_guess_apple_double
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,char **param_4,long *param_5
-          )
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_file_name,
+          char **result_file_name,long *result_offset)
 
 {
   int iVar1;
   
-  *param_4 = (char *)0x0;
-  if (param_2 == (FT_StreamRec_ *)0x0) {
+  *result_file_name = (char *)0x0;
+  if (stream == (FT_StreamRec_ *)0x0) {
     return 0x51;
   }
-  iVar1 = raccess_guess_apple_generic(param_1,param_2,param_3,0x51607,param_5);
+  iVar1 = raccess_guess_apple_generic(library,stream,base_file_name,0x51607,result_offset);
   return iVar1;
 }
 
 
 // 1430A56F0  FT_Outline_Done_Internal  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:432)
 
-int __cdecl FT_Outline_Done_Internal(FT_MemoryRec_ *param_1,FT_Outline_ *param_2)
+int __cdecl FT_Outline_Done_Internal(FT_MemoryRec_ *memory,FT_Outline_ *outline)
 
 {
-  if ((param_1 != (FT_MemoryRec_ *)0x0) && (param_2 != (FT_Outline_ *)0x0)) {
-    if ((param_2->flags & 1) != 0) {
-      ft_mem_free(param_1,param_2->points);
-      param_2->points = (FT_Vector_ *)0x0;
-      ft_mem_free(param_1,param_2->tags);
-      param_2->tags = (char *)0x0;
-      ft_mem_free(param_1,param_2->contours);
-      param_2->contours = (short *)0x0;
+  if ((memory != (FT_MemoryRec_ *)0x0) && (outline != (FT_Outline_ *)0x0)) {
+    if ((outline->flags & 1) != 0) {
+      ft_mem_free(memory,outline->points);
+      outline->points = (FT_Vector_ *)0x0;
+      ft_mem_free(memory,outline->tags);
+      outline->tags = (char *)0x0;
+      ft_mem_free(memory,outline->contours);
+      outline->contours = (short *)0x0;
     }
-    param_2->n_contours = 0;
-    param_2->n_points = 0;
-    *(undefined4 *)&param_2->field_0x4 = 0;
-    param_2->points = (FT_Vector_ *)0x0;
-    param_2->tags = (char *)0x0;
-    param_2->contours = (short *)0x0;
-    *(undefined8 *)&param_2->flags = 0;
+    outline->n_contours = 0;
+    outline->n_points = 0;
+    *(undefined4 *)&outline->field_0x4 = 0;
+    outline->points = (FT_Vector_ *)0x0;
+    outline->tags = (char *)0x0;
+    outline->contours = (short *)0x0;
+    *(undefined8 *)&outline->flags = 0;
     return 0;
   }
   return 6;
@@ -2845,33 +2842,33 @@ int __cdecl FT_Outline_Done_Internal(FT_MemoryRec_ *param_1,FT_Outline_ *param_2
 
 // 1430A7B90  FT_Stream_GetULongLE  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:433)
 
-ulong __cdecl FT_Stream_GetULongLE(FT_StreamRec_ *param_1)
+ulong __cdecl FT_Stream_GetULongLE(FT_StreamRec_ *stream)
 
 {
   ulong *puVar1;
   ulong uVar2;
   
-  puVar1 = (ulong *)param_1->cursor;
-  if ((uchar *)((longlong)puVar1 + 3U) < param_1->limit) {
+  puVar1 = (ulong *)stream->cursor;
+  if ((uchar *)((longlong)puVar1 + 3U) < stream->limit) {
     uVar2 = *puVar1;
-    param_1->cursor = (uchar *)(puVar1 + 1);
+    stream->cursor = (uchar *)(puVar1 + 1);
     return uVar2;
   }
-  param_1->cursor = (uchar *)puVar1;
+  stream->cursor = (uchar *)puVar1;
   return 0;
 }
 
 
 // 1430A8920  FT_Vector_Polarize  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:437)
 
-void __cdecl FT_Vector_Polarize(FT_Vector_ *param_1,long *param_2,long *param_3)
+void __cdecl FT_Vector_Polarize(FT_Vector_ *vec,long *length,long *angle)
 
 {
   int iVar1;
   long lVar2;
   FT_Vector_ local_res8;
   
-  local_res8 = *param_1;
+  local_res8 = *vec;
   if ((local_res8.x != 0) || ((ulonglong)local_res8 >> 0x20 != 0)) {
     iVar1 = ft_trig_prenorm(&local_res8);
     ft_trig_pseudo_polarize(&local_res8);
@@ -2882,8 +2879,8 @@ void __cdecl FT_Vector_Polarize(FT_Vector_ *param_1,long *param_2,long *param_3)
     else {
       iVar1 = lVar2 >> ((byte)iVar1 & 0x1f);
     }
-    *param_2 = iVar1;
-    *param_3 = local_res8.y;
+    *length = iVar1;
+    *angle = local_res8.y;
   }
   return;
 }
@@ -2895,47 +2892,47 @@ void __cdecl FT_Vector_Polarize(FT_Vector_ *param_1,long *param_2,long *param_3)
 
 int __cdecl
 raccess_guess_apple_single
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,char **param_4,long *param_5
-          )
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_file_name,
+          char **result_file_name,long *result_offset)
 
 {
   int iVar1;
   
-  *param_4 = (char *)0x0;
-  if (param_2 == (FT_StreamRec_ *)0x0) {
+  *result_file_name = (char *)0x0;
+  if (stream == (FT_StreamRec_ *)0x0) {
     return 0x51;
   }
-  iVar1 = raccess_guess_apple_generic(param_1,param_2,param_3,0x51600,param_5);
+  iVar1 = raccess_guess_apple_generic(library,stream,base_file_name,0x51600,result_offset);
   return iVar1;
 }
 
 
 // 1430A7F10  FT_Stream_ReadChar  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:452)
 
-char __cdecl FT_Stream_ReadChar(FT_StreamRec_ *param_1,int *param_2)
+char __cdecl FT_Stream_ReadChar(FT_StreamRec_ *stream,int *error)
 
 {
   uchar uVar1;
   ulong uVar2;
   uchar local_res8 [8];
   
-  *param_2 = 0;
+  *error = 0;
   local_res8[0] = '\0';
-  if (param_1->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-    if (param_1->pos < param_1->size) {
-      uVar1 = param_1->base[param_1->pos];
-      param_1->pos = param_1->pos + 1;
+  if (stream->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+    if (stream->pos < stream->size) {
+      uVar1 = stream->base[stream->pos];
+      stream->pos = stream->pos + 1;
       return uVar1;
     }
   }
   else {
-    uVar2 = (*param_1->read)(param_1,param_1->pos,local_res8,1);
+    uVar2 = (*stream->read)(stream,stream->pos,local_res8,1);
     if (uVar2 == 1) {
-      param_1->pos = param_1->pos + 1;
+      stream->pos = stream->pos + 1;
       return local_res8[0];
     }
   }
-  *param_2 = 0x55;
+  *error = 0x55;
   return '\0';
 }
 
@@ -2944,41 +2941,41 @@ char __cdecl FT_Stream_ReadChar(FT_StreamRec_ *param_1,int *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl FT_Done_GlyphSlot(FT_GlyphSlotRec_ *param_1)
+void __cdecl FT_Done_GlyphSlot(FT_GlyphSlotRec_ *slot)
 
 {
   FT_FaceRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
-  _func___cdecl_void_void_ptr *p_Var3;
+  FT_MemoryRec_ *memory;
+  _func___cdecl_void_void_ptr *p_Var2;
+  FT_GlyphSlotRec_ *pFVar3;
   FT_GlyphSlotRec_ *pFVar4;
   FT_GlyphSlotRec_ *pFVar5;
-  FT_GlyphSlotRec_ *pFVar6;
   
-  if (param_1 != (FT_GlyphSlotRec_ *)0x0) {
-    pFVar1 = param_1->face;
-    pFVar2 = (pFVar1->driver->root).memory;
-    pFVar4 = pFVar1->glyph;
-    pFVar6 = (FT_GlyphSlotRec_ *)0x0;
+  if (slot != (FT_GlyphSlotRec_ *)0x0) {
+    pFVar1 = slot->face;
+    memory = (pFVar1->driver->root).memory;
+    pFVar3 = pFVar1->glyph;
+    pFVar5 = (FT_GlyphSlotRec_ *)0x0;
     if (pFVar1->glyph != (FT_GlyphSlotRec_ *)0x0) {
-      while (pFVar5 = pFVar4, pFVar5 != param_1) {
-        pFVar4 = pFVar5->next;
-        pFVar6 = pFVar5;
-        if (pFVar5->next == (FT_GlyphSlotRec_ *)0x0) {
+      while (pFVar4 = pFVar3, pFVar4 != slot) {
+        pFVar3 = pFVar4->next;
+        pFVar5 = pFVar4;
+        if (pFVar4->next == (FT_GlyphSlotRec_ *)0x0) {
           return;
         }
       }
-      if (pFVar6 == (FT_GlyphSlotRec_ *)0x0) {
-        pFVar1->glyph = pFVar5->next;
+      if (pFVar5 == (FT_GlyphSlotRec_ *)0x0) {
+        pFVar1->glyph = pFVar4->next;
       }
       else {
-        pFVar6->next = pFVar5->next;
+        pFVar5->next = pFVar4->next;
       }
-      p_Var3 = (param_1->_generic).finalizer;
-      if (p_Var3 != (_func___cdecl_void_void_ptr *)0x0) {
-        (*p_Var3)(param_1);
+      p_Var2 = (slot->_generic).finalizer;
+      if (p_Var2 != (_func___cdecl_void_void_ptr *)0x0) {
+        (*p_Var2)(slot);
       }
-      ft_glyphslot_done(param_1);
-      ft_mem_free(pFVar2,param_1);
+      ft_glyphslot_done(slot);
+      ft_mem_free(memory,slot);
     }
   }
   return;
@@ -2989,34 +2986,34 @@ void __cdecl FT_Done_GlyphSlot(FT_GlyphSlotRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Outline_Done(FT_LibraryRec_ *param_1,FT_Outline_ *param_2)
+int __cdecl FT_Outline_Done(FT_LibraryRec_ *library,FT_Outline_ *outline)
 
 {
   int iVar1;
   
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  iVar1 = FT_Outline_Done_Internal(param_1->memory,param_2);
+  iVar1 = FT_Outline_Done_Internal(library->memory,outline);
   return iVar1;
 }
 
 
 // 1430A8840  FT_Vector_From_Polar  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:464)
 
-void __cdecl FT_Vector_From_Polar(FT_Vector_ *param_1,long param_2,long param_3)
+void __cdecl FT_Vector_From_Polar(FT_Vector_ *vec,long length,long angle)
 
 {
-  param_1->x = param_2;
-  param_1->y = 0;
-  FT_Vector_Rotate(param_1,param_3);
+  vec->x = length;
+  vec->y = 0;
+  FT_Vector_Rotate(vec,angle);
   return;
 }
 
 
 // 1430A5CE0  FT_Outline_Get_CBox  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:470)
 
-void __cdecl FT_Outline_Get_CBox(FT_Outline_ *param_1,FT_BBox_ *param_2)
+void __cdecl FT_Outline_Get_CBox(FT_Outline_ *outline,FT_BBox_ *acbox)
 
 {
   FT_Vector_ *pFVar1;
@@ -3027,18 +3024,18 @@ void __cdecl FT_Outline_Get_CBox(FT_Outline_ *param_1,FT_BBox_ *param_2)
   int iVar6;
   int iVar7;
   
-  if ((param_1 != (FT_Outline_ *)0x0) && (param_2 != (FT_BBox_ *)0x0)) {
-    if (param_1->n_points == 0) {
-      param_2->xMin = 0;
-      param_2->xMax = 0;
-      param_2->yMin = 0;
-      param_2->yMax = 0;
+  if ((outline != (FT_Outline_ *)0x0) && (acbox != (FT_BBox_ *)0x0)) {
+    if (outline->n_points == 0) {
+      acbox->xMin = 0;
+      acbox->xMax = 0;
+      acbox->yMin = 0;
+      acbox->yMax = 0;
       return;
     }
-    pFVar3 = param_1->points;
+    pFVar3 = outline->points;
     iVar6 = pFVar3->x;
     iVar7 = pFVar3->y;
-    pFVar1 = pFVar3 + param_1->n_points;
+    pFVar1 = pFVar3 + outline->n_points;
     iVar5 = iVar6;
     iVar4 = iVar7;
     while (pFVar3 = pFVar3 + 1, pFVar3 < pFVar1) {
@@ -3057,10 +3054,10 @@ void __cdecl FT_Outline_Get_CBox(FT_Outline_ *param_1,FT_BBox_ *param_2)
         iVar4 = iVar2;
       }
     }
-    param_2->xMin = iVar5;
-    param_2->xMax = iVar6;
-    param_2->yMin = iVar7;
-    param_2->yMax = iVar4;
+    acbox->xMin = iVar5;
+    acbox->xMax = iVar6;
+    acbox->yMin = iVar7;
+    acbox->yMax = iVar4;
   }
   return;
 }
@@ -3072,41 +3069,41 @@ void __cdecl FT_Outline_Get_CBox(FT_Outline_ *param_1,FT_BBox_ *param_2)
 
 int __cdecl
 raccess_guess_darwin_ufs_export
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,char **param_4,long *param_5
-          )
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_file_name,
+          char **result_file_name,long *result_offset)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  int iVar2;
-  char *pcVar3;
+  FT_MemoryRec_ *memory;
+  int iVar1;
+  char *file_name;
   
-  pFVar1 = param_1->memory;
-  pcVar3 = raccess_make_file_name(pFVar1,param_3,"._");
-  if (pcVar3 == (char *)0x0) {
-    iVar2 = 0x40;
+  memory = library->memory;
+  file_name = raccess_make_file_name(memory,base_file_name,"._");
+  if (file_name == (char *)0x0) {
+    iVar1 = 0x40;
   }
   else {
-    iVar2 = raccess_guess_linux_double_from_file_name(param_1,pcVar3,param_5);
-    if (iVar2 == 0) {
-      *param_4 = pcVar3;
+    iVar1 = raccess_guess_linux_double_from_file_name(library,file_name,result_offset);
+    if (iVar1 == 0) {
+      *result_file_name = file_name;
     }
     else {
-      ft_mem_free(pFVar1,pcVar3);
+      ft_mem_free(memory,file_name);
     }
   }
-  return iVar2;
+  return iVar1;
 }
 
 
 // 1430A16D0  FT_Angle_Diff  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/fttrigon.c:477)
 
-long __cdecl FT_Angle_Diff(long param_1,long param_2)
+long __cdecl FT_Angle_Diff(long angle1,long angle2)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar2 = param_2 - param_1;
+  iVar2 = angle2 - angle1;
   iVar1 = (int)((ulonglong)((longlong)iVar2 * 0x49f49f49) >> 0x20) - iVar2;
   iVar2 = iVar2 + ((iVar1 >> 0x18) - (iVar1 >> 0x1f)) * 0x1680000;
   if (iVar2 < 0) {
@@ -3122,7 +3119,7 @@ long __cdecl FT_Angle_Diff(long param_1,long param_2)
 
 // 1430A8510  FT_Stream_ReadUShort  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:489)
 
-ushort __cdecl FT_Stream_ReadUShort(FT_StreamRec_ *param_1,int *param_2)
+ushort __cdecl FT_Stream_ReadUShort(FT_StreamRec_ *stream,int *error)
 
 {
   uint uVar1;
@@ -3132,25 +3129,25 @@ ushort __cdecl FT_Stream_ReadUShort(FT_StreamRec_ *param_1,int *param_2)
   uchar local_res8 [8];
   
   uVar4 = 0;
-  *param_2 = 0;
-  uVar1 = param_1->pos;
-  if (param_1->size <= uVar1 + 1) {
+  *error = 0;
+  uVar1 = stream->pos;
+  if (stream->size <= uVar1 + 1) {
 LAB_1430a8586:
-    *param_2 = 0x55;
+    *error = 0x55;
     return 0;
   }
-  if (param_1->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-    puVar3 = param_1->base + uVar1;
+  if (stream->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+    puVar3 = stream->base + uVar1;
     if (puVar3 == (uchar *)0x0) goto LAB_1430a856f;
   }
   else {
-    uVar2 = (*param_1->read)(param_1,uVar1,local_res8,2);
+    uVar2 = (*stream->read)(stream,uVar1,local_res8,2);
     if (uVar2 != 2) goto LAB_1430a8586;
     puVar3 = local_res8;
   }
   uVar4 = CONCAT11(*puVar3,puVar3[1]);
 LAB_1430a856f:
-  param_1->pos = param_1->pos + 2;
+  stream->pos = stream->pos + 2;
   return uVar4;
 }
 
@@ -3159,7 +3156,7 @@ LAB_1430a856f:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl FT_Set_Transform(FT_FaceRec_ *param_1,FT_Matrix_ *param_2,FT_Vector_ *param_3)
+void __cdecl FT_Set_Transform(FT_FaceRec_ *face,FT_Matrix_ *matrix,FT_Vector_ *delta)
 
 {
   FT_Face_InternalRec_ *pFVar1;
@@ -3167,40 +3164,40 @@ void __cdecl FT_Set_Transform(FT_FaceRec_ *param_1,FT_Matrix_ *param_2,FT_Vector
   long lVar3;
   long lVar4;
   
-  if (param_1 != (FT_FaceRec_ *)0x0) {
-    pFVar1 = param_1->internal;
+  if (face != (FT_FaceRec_ *)0x0) {
+    pFVar1 = face->internal;
     pFVar1->transform_flags = 0;
-    if (param_2 == (FT_Matrix_ *)0x0) {
+    if (matrix == (FT_Matrix_ *)0x0) {
       (pFVar1->transform_matrix).xx = 0x10000;
       (pFVar1->transform_matrix).xy = 0;
       (pFVar1->transform_matrix).yx = 0;
       (pFVar1->transform_matrix).yy = 0x10000;
-      param_2 = &pFVar1->transform_matrix;
+      matrix = &pFVar1->transform_matrix;
     }
     else {
-      lVar2 = param_2->xy;
-      lVar3 = param_2->yx;
-      lVar4 = param_2->yy;
-      (pFVar1->transform_matrix).xx = param_2->xx;
+      lVar2 = matrix->xy;
+      lVar3 = matrix->yx;
+      lVar4 = matrix->yy;
+      (pFVar1->transform_matrix).xx = matrix->xx;
       (pFVar1->transform_matrix).xy = lVar2;
       (pFVar1->transform_matrix).yx = lVar3;
       (pFVar1->transform_matrix).yy = lVar4;
     }
-    if ((((((FT_Face_InternalRec_ *)param_2)->transform_matrix).yx != 0 ||
-          (((FT_Face_InternalRec_ *)param_2)->transform_matrix).xy != 0) ||
-        ((((FT_Face_InternalRec_ *)param_2)->transform_matrix).xx != 0x10000)) ||
-       ((((FT_Face_InternalRec_ *)param_2)->transform_matrix).yy != 0x10000)) {
+    if ((((((FT_Face_InternalRec_ *)matrix)->transform_matrix).yx != 0 ||
+          (((FT_Face_InternalRec_ *)matrix)->transform_matrix).xy != 0) ||
+        ((((FT_Face_InternalRec_ *)matrix)->transform_matrix).xx != 0x10000)) ||
+       ((((FT_Face_InternalRec_ *)matrix)->transform_matrix).yy != 0x10000)) {
       pFVar1->transform_flags = 1;
     }
-    if (param_3 == (FT_Vector_ *)0x0) {
-      param_3 = &pFVar1->transform_delta;
+    if (delta == (FT_Vector_ *)0x0) {
+      delta = &pFVar1->transform_delta;
       (pFVar1->transform_delta).y = 0;
-      param_3->x = 0;
+      delta->x = 0;
     }
     else {
-      pFVar1->transform_delta = *param_3;
+      pFVar1->transform_delta = *delta;
     }
-    if (param_3->y != 0 || param_3->x != 0) {
+    if (delta->y != 0 || delta->x != 0) {
       pFVar1->transform_flags = pFVar1->transform_flags | 2;
     }
   }
@@ -3214,32 +3211,32 @@ void __cdecl FT_Set_Transform(FT_FaceRec_ *param_1,FT_Matrix_ *param_2,FT_Vector
 
 int __cdecl
 raccess_guess_darwin_hfsplus
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,char **param_4,long *param_5
-          )
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_file_name,
+          char **result_file_name,long *result_offset)
 
 {
   char *_Dst;
-  int iVar1;
-  longlong lVar2;
+  int size;
+  longlong lVar1;
   FT_StreamRec_ *local_res10;
-  longlong lVar3;
+  longlong lVar2;
   
-  lVar2 = -1;
+  lVar1 = -1;
   do {
-    lVar3 = lVar2;
-    lVar2 = lVar3 + 1;
-  } while (param_3[lVar2] != '\0');
-  iVar1 = (int)lVar3 + 7;
-  if (0x7fffffff < iVar1) {
+    lVar2 = lVar1;
+    lVar1 = lVar2 + 1;
+  } while (base_file_name[lVar1] != '\0');
+  size = (int)lVar2 + 7;
+  if (0x7fffffff < size) {
     return 10;
   }
-  local_res10 = param_2;
-  _Dst = ft_mem_alloc(param_1->memory,iVar1,(int *)&local_res10);
+  local_res10 = stream;
+  _Dst = ft_mem_alloc(library->memory,size,(int *)&local_res10);
   if ((int)local_res10 == 0) {
-    memcpy(_Dst,param_3,(longlong)(int)lVar2);
-    builtin_strncpy(_Dst + (int)lVar2,"/rsrc",6);
-    *param_4 = _Dst;
-    *param_5 = 0;
+    memcpy(_Dst,base_file_name,(longlong)(int)lVar1);
+    builtin_strncpy(_Dst + (int)lVar1,"/rsrc",6);
+    *result_file_name = _Dst;
+    *result_offset = 0;
     local_res10._0_4_ = 0;
   }
   return (int)local_res10;
@@ -3248,22 +3245,22 @@ raccess_guess_darwin_hfsplus
 
 // 1430A64A0  FT_Outline_Translate  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:521)
 
-void __cdecl FT_Outline_Translate(FT_Outline_ *param_1,long param_2,long param_3)
+void __cdecl FT_Outline_Translate(FT_Outline_ *outline,long xOffset,long yOffset)
 
 {
   FT_Vector_ *pFVar1;
   ushort uVar2;
   
-  if (param_1 != (FT_Outline_ *)0x0) {
-    pFVar1 = param_1->points;
+  if (outline != (FT_Outline_ *)0x0) {
+    pFVar1 = outline->points;
     uVar2 = 0;
-    if (0 < param_1->n_points) {
+    if (0 < outline->n_points) {
       do {
-        pFVar1->x = pFVar1->x + param_2;
+        pFVar1->x = pFVar1->x + xOffset;
         uVar2 = uVar2 + 1;
-        pFVar1->y = pFVar1->y + param_3;
+        pFVar1->y = pFVar1->y + yOffset;
         pFVar1 = pFVar1 + 1;
-      } while ((int)(uint)uVar2 < (int)param_1->n_points);
+      } while ((int)(uint)uVar2 < (int)outline->n_points);
     }
   }
   return;
@@ -3272,7 +3269,7 @@ void __cdecl FT_Outline_Translate(FT_Outline_ *param_1,long param_2,long param_3
 
 // 1430A85D0  FT_Stream_ReadUShortLE  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:536)
 
-ushort __cdecl FT_Stream_ReadUShortLE(FT_StreamRec_ *param_1,int *param_2)
+ushort __cdecl FT_Stream_ReadUShortLE(FT_StreamRec_ *stream,int *error)
 
 {
   uint uVar1;
@@ -3282,25 +3279,25 @@ ushort __cdecl FT_Stream_ReadUShortLE(FT_StreamRec_ *param_1,int *param_2)
   ushort local_res8 [4];
   
   uVar4 = 0;
-  *param_2 = 0;
-  uVar1 = param_1->pos;
-  if (param_1->size <= uVar1 + 1) {
+  *error = 0;
+  uVar1 = stream->pos;
+  if (stream->size <= uVar1 + 1) {
 LAB_1430a8646:
-    *param_2 = 0x55;
+    *error = 0x55;
     return 0;
   }
-  if (param_1->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-    puVar3 = (ushort *)(param_1->base + uVar1);
+  if (stream->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+    puVar3 = (ushort *)(stream->base + uVar1);
     if (puVar3 == (ushort *)0x0) goto LAB_1430a862f;
   }
   else {
-    uVar2 = (*param_1->read)(param_1,uVar1,(uchar *)local_res8,2);
+    uVar2 = (*stream->read)(stream,uVar1,(uchar *)local_res8,2);
     if (uVar2 != 2) goto LAB_1430a8646;
     puVar3 = local_res8;
   }
   uVar4 = *puVar3;
 LAB_1430a862f:
-  param_1->pos = param_1->pos + 2;
+  stream->pos = stream->pos + 2;
   return uVar4;
 }
 
@@ -3311,32 +3308,32 @@ LAB_1430a862f:
 
 int __cdecl
 raccess_guess_darwin_newvfs
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,char **param_4,long *param_5
-          )
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_file_name,
+          char **result_file_name,long *result_offset)
 
 {
   char *_Dst;
-  int iVar1;
-  longlong lVar2;
+  int size;
+  longlong lVar1;
   FT_StreamRec_ *local_res10;
-  longlong lVar3;
+  longlong lVar2;
   
-  lVar2 = -1;
+  lVar1 = -1;
   do {
-    lVar3 = lVar2;
-    lVar2 = lVar3 + 1;
-  } while (param_3[lVar2] != '\0');
-  iVar1 = (int)lVar3 + 0x13;
-  if (0x7fffffff < iVar1) {
+    lVar2 = lVar1;
+    lVar1 = lVar2 + 1;
+  } while (base_file_name[lVar1] != '\0');
+  size = (int)lVar2 + 0x13;
+  if (0x7fffffff < size) {
     return 10;
   }
-  local_res10 = param_2;
-  _Dst = ft_mem_alloc(param_1->memory,iVar1,(int *)&local_res10);
+  local_res10 = stream;
+  _Dst = ft_mem_alloc(library->memory,size,(int *)&local_res10);
   if ((int)local_res10 == 0) {
-    memcpy(_Dst,param_3,(longlong)(int)lVar2);
-    builtin_strncpy(_Dst + (int)lVar2,"/..namedfork/rsrc",0x12);
-    *param_4 = _Dst;
-    *param_5 = 0;
+    memcpy(_Dst,base_file_name,(longlong)(int)lVar1);
+    builtin_strncpy(_Dst + (int)lVar1,"/..namedfork/rsrc",0x12);
+    *result_file_name = _Dst;
+    *result_offset = 0;
     local_res10._0_4_ = 0;
   }
   return (int)local_res10;
@@ -3345,7 +3342,7 @@ raccess_guess_darwin_newvfs
 
 // 1430A6320  FT_Outline_Reverse  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:544)
 
-void __cdecl FT_Outline_Reverse(FT_Outline_ *param_1)
+void __cdecl FT_Outline_Reverse(FT_Outline_ *outline)
 
 {
   char cVar1;
@@ -3358,14 +3355,14 @@ void __cdecl FT_Outline_Reverse(FT_Outline_ *param_1)
   char *pcVar8;
   ushort uVar9;
   
-  if (param_1 != (FT_Outline_ *)0x0) {
+  if (outline != (FT_Outline_ *)0x0) {
     iVar5 = 0;
     uVar9 = 0;
-    if (0 < param_1->n_contours) {
+    if (0 < outline->n_contours) {
       do {
-        sVar2 = param_1->contours[uVar9];
-        pFVar6 = param_1->points + iVar5;
-        pFVar7 = param_1->points + sVar2;
+        sVar2 = outline->contours[uVar9];
+        pFVar6 = outline->points + iVar5;
+        pFVar7 = outline->points + sVar2;
         if (pFVar6 < pFVar7) {
           do {
             FVar3 = *pFVar6;
@@ -3375,8 +3372,8 @@ void __cdecl FT_Outline_Reverse(FT_Outline_ *param_1)
             pFVar7 = pFVar7 + -1;
           } while (pFVar6 < pFVar7);
         }
-        pcVar8 = param_1->tags + iVar5;
-        pcVar4 = param_1->tags + sVar2;
+        pcVar8 = outline->tags + iVar5;
+        pcVar4 = outline->tags + sVar2;
         if (pcVar8 < pcVar4) {
           do {
             cVar1 = *pcVar8;
@@ -3388,9 +3385,9 @@ void __cdecl FT_Outline_Reverse(FT_Outline_ *param_1)
         }
         iVar5 = sVar2 + 1;
         uVar9 = uVar9 + 1;
-      } while ((int)(uint)uVar9 < (int)param_1->n_contours);
+      } while ((int)(uint)uVar9 < (int)outline->n_contours);
     }
-    param_1->flags = param_1->flags ^ 4;
+    outline->flags = outline->flags ^ 4;
   }
   return;
 }
@@ -3400,7 +3397,7 @@ void __cdecl FT_Outline_Reverse(FT_Outline_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl ft_glyphslot_grid_fit_metrics(FT_GlyphSlotRec_ *param_1,uchar param_2)
+void __cdecl ft_glyphslot_grid_fit_metrics(FT_GlyphSlotRec_ *slot,uchar vertical)
 
 {
   long *plVar1;
@@ -3410,35 +3407,35 @@ void __cdecl ft_glyphslot_grid_fit_metrics(FT_GlyphSlotRec_ *param_1,uchar param
   uint uVar5;
   uint uVar6;
   
-  iVar2 = (param_1->metrics).horiBearingY;
-  if (param_2 == '\0') {
-    uVar3 = (param_1->metrics).horiBearingX;
-    plVar1 = &(param_1->metrics).vertBearingX;
+  iVar2 = (slot->metrics).horiBearingY;
+  if (vertical == '\0') {
+    uVar3 = (slot->metrics).horiBearingX;
+    plVar1 = &(slot->metrics).vertBearingX;
     *plVar1 = *plVar1 & 0xffffffc0;
-    plVar1 = &(param_1->metrics).vertBearingY;
+    plVar1 = &(slot->metrics).vertBearingY;
     *plVar1 = *plVar1 & 0xffffffc0;
     uVar5 = uVar3 & 0xffffffc0;
-    (param_1->metrics).horiBearingX = uVar5;
+    (slot->metrics).horiBearingX = uVar5;
     uVar4 = iVar2 + 0x3fU & 0xffffffc0;
-    (param_1->metrics).horiBearingY = uVar4;
-    (param_1->metrics).width = ((param_1->metrics).width + 0x3f + uVar3 & 0xffffffc0) - uVar5;
-    (param_1->metrics).height = uVar4 - (iVar2 - (param_1->metrics).height & 0xffffffc0U);
+    (slot->metrics).horiBearingY = uVar4;
+    (slot->metrics).width = ((slot->metrics).width + 0x3f + uVar3 & 0xffffffc0) - uVar5;
+    (slot->metrics).height = uVar4 - (iVar2 - (slot->metrics).height & 0xffffffc0U);
   }
   else {
-    uVar3 = (param_1->metrics).vertBearingX;
-    uVar4 = (param_1->metrics).vertBearingY;
-    plVar1 = &(param_1->metrics).horiBearingX;
+    uVar3 = (slot->metrics).vertBearingX;
+    uVar4 = (slot->metrics).vertBearingY;
+    plVar1 = &(slot->metrics).horiBearingX;
     *plVar1 = *plVar1 & 0xffffffc0;
-    (param_1->metrics).horiBearingY = iVar2 + 0x3fU & 0xffffffc0;
+    (slot->metrics).horiBearingY = iVar2 + 0x3fU & 0xffffffc0;
     uVar6 = uVar3 & 0xffffffc0;
-    (param_1->metrics).vertBearingX = uVar6;
+    (slot->metrics).vertBearingX = uVar6;
     uVar5 = uVar4 & 0xffffffc0;
-    (param_1->metrics).width = (uVar3 + 0x3f + (param_1->metrics).width & 0xffffffc0) - uVar6;
-    (param_1->metrics).vertBearingY = uVar5;
-    (param_1->metrics).height = ((param_1->metrics).height + 0x3f + uVar4 & 0xffffffc0) - uVar5;
+    (slot->metrics).width = (uVar3 + 0x3f + (slot->metrics).width & 0xffffffc0) - uVar6;
+    (slot->metrics).vertBearingY = uVar5;
+    (slot->metrics).height = ((slot->metrics).height + 0x3f + uVar4 & 0xffffffc0) - uVar5;
   }
-  (param_1->metrics).horiAdvance = (param_1->metrics).horiAdvance + 0x20U & 0xffffffc0;
-  (param_1->metrics).vertAdvance = (param_1->metrics).vertAdvance + 0x20U & 0xffffffc0;
+  (slot->metrics).horiAdvance = (slot->metrics).horiAdvance + 0x20U & 0xffffffc0;
+  (slot->metrics).vertAdvance = (slot->metrics).vertAdvance + 0x20U & 0xffffffc0;
   return;
 }
 
@@ -3448,25 +3445,25 @@ void __cdecl ft_glyphslot_grid_fit_metrics(FT_GlyphSlotRec_ *param_1,uchar param
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-raccess_guess_vfat(FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,char **param_4,
-                  long *param_5)
+raccess_guess_vfat(FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_file_name,
+                  char **result_file_name,long *result_offset)
 
 {
   char *pcVar1;
   
-  pcVar1 = raccess_make_file_name(param_1->memory,param_3,"resource.frk/");
+  pcVar1 = raccess_make_file_name(library->memory,base_file_name,"resource.frk/");
   if (pcVar1 == (char *)0x0) {
     return 0x40;
   }
-  *param_4 = pcVar1;
-  *param_5 = 0;
+  *result_file_name = pcVar1;
+  *result_offset = 0;
   return 0;
 }
 
 
 // 1430A8460  FT_Stream_ReadUOffset  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:583)
 
-ulong __cdecl FT_Stream_ReadUOffset(FT_StreamRec_ *param_1,int *param_2)
+ulong __cdecl FT_Stream_ReadUOffset(FT_StreamRec_ *stream,int *error)
 
 {
   uint uVar1;
@@ -3475,25 +3472,25 @@ ulong __cdecl FT_Stream_ReadUOffset(FT_StreamRec_ *param_1,int *param_2)
   uchar local_res8 [8];
   
   uVar2 = 0;
-  *param_2 = 0;
-  uVar1 = param_1->pos;
-  if (param_1->size <= uVar1 + 2) {
+  *error = 0;
+  uVar1 = stream->pos;
+  if (stream->size <= uVar1 + 2) {
 LAB_1430a84da:
-    *param_2 = 0x55;
+    *error = 0x55;
     return 0;
   }
-  if (param_1->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-    puVar3 = param_1->base + uVar1;
+  if (stream->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+    puVar3 = stream->base + uVar1;
     if (puVar3 == (uchar *)0x0) goto LAB_1430a84c8;
   }
   else {
-    uVar2 = (*param_1->read)(param_1,uVar1,local_res8,3);
+    uVar2 = (*stream->read)(stream,uVar1,local_res8,3);
     if (uVar2 != 3) goto LAB_1430a84da;
     puVar3 = local_res8;
   }
   uVar2 = (ulong)CONCAT21(CONCAT11(*puVar3,puVar3[1]),puVar3[2]);
 LAB_1430a84c8:
-  param_1->pos = param_1->pos + 3;
+  stream->pos = stream->pos + 3;
   return uVar2;
 }
 
@@ -3502,124 +3499,124 @@ LAB_1430a84c8:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Load_Glyph(FT_FaceRec_ *param_1,uint param_2,int param_3)
+int __cdecl FT_Load_Glyph(FT_FaceRec_ *face,uint glyph_index,int load_flags)
 
 {
-  FT_Vector_ *pFVar1;
+  FT_Vector_ *vector;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  int iVar4;
-  FT_GlyphSlotRec_ *pFVar5;
-  FT_DriverRec_ *pFVar6;
-  FT_ModuleRec_ *pFVar7;
-  FT_Face_InternalRec_ *pFVar8;
-  FT_SizeRec_ *pFVar9;
-  int iVar10;
-  long lVar11;
-  FT_RendererRec_ *pFVar12;
-  FT_Render_Mode_ FVar13;
+  int iVar3;
+  FT_GlyphSlotRec_ *slot;
+  FT_DriverRec_ *pFVar4;
+  FT_ModuleRec_ *pFVar5;
+  FT_Face_InternalRec_ *pFVar6;
+  FT_SizeRec_ *pFVar7;
+  int iVar8;
+  long lVar9;
+  FT_RendererRec_ *pFVar10;
+  FT_Render_Mode_ render_mode;
   
-  if (((param_1 == (FT_FaceRec_ *)0x0) || (param_1->size == (FT_SizeRec_ *)0x0)) ||
-     (pFVar5 = param_1->glyph, pFVar5 == (FT_GlyphSlotRec_ *)0x0)) {
+  if (((face == (FT_FaceRec_ *)0x0) || (face->size == (FT_SizeRec_ *)0x0)) ||
+     (slot = face->glyph, slot == (FT_GlyphSlotRec_ *)0x0)) {
     return 0x23;
   }
-  ft_glyphslot_clear(pFVar5);
-  pFVar6 = param_1->driver;
-  pFVar7 = ((pFVar6->root).library)->auto_hinter;
-  if (((uint)param_3 >> 10 & 1) != 0) {
-    param_3 = param_3 | 0x801;
+  ft_glyphslot_clear(slot);
+  pFVar4 = face->driver;
+  pFVar5 = ((pFVar4->root).library)->auto_hinter;
+  if (((uint)load_flags >> 10 & 1) != 0) {
+    load_flags = load_flags | 0x801;
   }
-  if ((param_3 & 1U) != 0) {
-    param_3 = param_3 & 0xfffffffbU | 10;
+  if ((load_flags & 1U) != 0) {
+    load_flags = load_flags & 0xfffffffbU | 10;
   }
-  if (((pFVar7 != (FT_ModuleRec_ *)0x0) && ((param_3 & 0x8002U) == 0)) &&
-     ((uVar2 = ((pFVar6->root).clazz)->module_flags, (uVar2 & 0x300) == 0x100 &&
-      (uVar3 = param_1->face_flags, (uVar3 >> 0xd & 1) == 0)))) {
-    if (((uint)param_3 >> 0xb & 1) == 0) {
-      pFVar8 = param_1->internal;
-      iVar10 = (pFVar8->transform_matrix).yx;
-      if (((iVar10 != 0) || ((pFVar8->transform_matrix).xx == 0)) &&
-         (((pFVar8->transform_matrix).xx != 0 || (iVar10 == 0)))) goto LAB_1430a3d8d;
+  if (((pFVar5 != (FT_ModuleRec_ *)0x0) && ((load_flags & 0x8002U) == 0)) &&
+     ((uVar1 = ((pFVar4->root).clazz)->module_flags, (uVar1 & 0x300) == 0x100 &&
+      (uVar2 = face->face_flags, (uVar2 >> 0xd & 1) == 0)))) {
+    if (((uint)load_flags >> 0xb & 1) == 0) {
+      pFVar6 = face->internal;
+      iVar8 = (pFVar6->transform_matrix).yx;
+      if (((iVar8 != 0) || ((pFVar6->transform_matrix).xx == 0)) &&
+         (((pFVar6->transform_matrix).xx != 0 || (iVar8 == 0)))) goto LAB_1430a3d8d;
     }
-    if ((((((param_3 & 0x20U) != 0) || ((uVar2 >> 10 & 1) == 0)) ||
-         ((param_3 & 0xf0000U) == 0x10000)) || (param_1->internal->ignore_unpatented_hinter != '\0')
-        ) || ((((uVar3 & 8) != 0 && (param_1[4].bbox.yMax != 0)) &&
-              (*(short *)((longlong)&param_1[1].sizes_list.tail + 2) == 0)))) {
-      if ((((uVar3 & 2) == 0) || ((param_3 & 8U) != 0)) ||
-         ((iVar10 = (*pFVar6->clazz->load_glyph)(pFVar5,param_1->size,param_2,param_3 | 0x4000),
-          iVar10 != 0 || (iVar10 = 0, pFVar5->format != FT_GLYPH_FORMAT_BITMAP)))) {
-        pFVar8 = param_1->internal;
-        iVar4 = pFVar8->transform_flags;
-        pFVar8->transform_flags = 0;
-        iVar10 = (**(code **)((longlong)pFVar7->clazz->module_interface + 0x18))
-                           (pFVar7,pFVar5,param_1->size,param_2,param_3);
-        pFVar8->transform_flags = iVar4;
+    if ((((((load_flags & 0x20U) != 0) || ((uVar1 >> 10 & 1) == 0)) ||
+         ((load_flags & 0xf0000U) == 0x10000)) || (face->internal->ignore_unpatented_hinter != '\0')
+        ) || ((((uVar2 & 8) != 0 && (face[4].bbox.yMax != 0)) &&
+              (*(short *)((longlong)&face[1].sizes_list.tail + 2) == 0)))) {
+      if ((((uVar2 & 2) == 0) || ((load_flags & 8U) != 0)) ||
+         ((iVar8 = (*pFVar4->clazz->load_glyph)(slot,face->size,glyph_index,load_flags | 0x4000),
+          iVar8 != 0 || (iVar8 = 0, slot->format != FT_GLYPH_FORMAT_BITMAP)))) {
+        pFVar6 = face->internal;
+        iVar3 = pFVar6->transform_flags;
+        pFVar6->transform_flags = 0;
+        iVar8 = (**(code **)((longlong)pFVar5->clazz->module_interface + 0x18))
+                          (pFVar5,slot,face->size,glyph_index,load_flags);
+        pFVar6->transform_flags = iVar3;
       }
       goto LAB_1430a3de4;
     }
   }
 LAB_1430a3d8d:
-  iVar10 = (*pFVar6->clazz->load_glyph)(pFVar5,param_1->size,param_2,param_3);
-  if (iVar10 != 0) {
-    return iVar10;
+  iVar8 = (*pFVar4->clazz->load_glyph)(slot,face->size,glyph_index,load_flags);
+  if (iVar8 != 0) {
+    return iVar8;
   }
-  iVar10 = 0;
-  if (pFVar5->format == FT_GLYPH_FORMAT_OUTLINE) {
-    iVar10 = FT_Outline_Check(&pFVar5->outline);
-    if (iVar10 != 0) {
-      return iVar10;
+  iVar8 = 0;
+  if (slot->format == FT_GLYPH_FORMAT_OUTLINE) {
+    iVar8 = FT_Outline_Check(&slot->outline);
+    if (iVar8 != 0) {
+      return iVar8;
     }
-    iVar10 = 0;
-    if ((param_3 & 2U) == 0) {
-      ft_glyphslot_grid_fit_metrics(pFVar5,(byte)param_3 & 0x10);
+    iVar8 = 0;
+    if ((load_flags & 2U) == 0) {
+      ft_glyphslot_grid_fit_metrics(slot,(byte)load_flags & 0x10);
     }
   }
 LAB_1430a3de4:
-  pFVar1 = &pFVar5->advance;
-  if ((param_3 & 0x10U) == 0) {
-    pFVar1->x = (pFVar5->metrics).horiAdvance;
-    (pFVar5->advance).y = 0;
+  vector = &slot->advance;
+  if ((load_flags & 0x10U) == 0) {
+    vector->x = (slot->metrics).horiAdvance;
+    (slot->advance).y = 0;
   }
   else {
-    (pFVar5->advance).y = (pFVar5->metrics).vertAdvance;
-    pFVar1->x = 0;
+    (slot->advance).y = (slot->metrics).vertAdvance;
+    vector->x = 0;
   }
-  if ((((uint)param_3 >> 0xd & 1) == 0) && ((param_1->face_flags & 1) != 0)) {
-    pFVar9 = param_1->size;
-    lVar11 = FT_MulDiv(pFVar5->linearHoriAdvance,(pFVar9->metrics).x_scale,0x40);
-    pFVar5->linearHoriAdvance = lVar11;
-    lVar11 = FT_MulDiv(pFVar5->linearVertAdvance,(pFVar9->metrics).y_scale,0x40);
-    pFVar5->linearVertAdvance = lVar11;
+  if ((((uint)load_flags >> 0xd & 1) == 0) && ((face->face_flags & 1) != 0)) {
+    pFVar7 = face->size;
+    lVar9 = FT_MulDiv(slot->linearHoriAdvance,(pFVar7->metrics).x_scale,0x40);
+    slot->linearHoriAdvance = lVar9;
+    lVar9 = FT_MulDiv(slot->linearVertAdvance,(pFVar7->metrics).y_scale,0x40);
+    slot->linearVertAdvance = lVar9;
   }
-  if ((((uint)param_3 >> 0xb & 1) == 0) &&
-     (pFVar8 = param_1->internal, pFVar8->transform_flags != 0)) {
-    pFVar12 = ft_lookup_glyph_renderer(pFVar5);
-    if (pFVar12 == (FT_RendererRec_ *)0x0) {
-      if (pFVar5->format == FT_GLYPH_FORMAT_OUTLINE) {
-        if ((pFVar8->transform_flags & 1) != 0) {
-          FT_Outline_Transform(&pFVar5->outline,&pFVar8->transform_matrix);
+  if ((((uint)load_flags >> 0xb & 1) == 0) &&
+     (pFVar6 = face->internal, pFVar6->transform_flags != 0)) {
+    pFVar10 = ft_lookup_glyph_renderer(slot);
+    if (pFVar10 == (FT_RendererRec_ *)0x0) {
+      if (slot->format == FT_GLYPH_FORMAT_OUTLINE) {
+        if ((pFVar6->transform_flags & 1) != 0) {
+          FT_Outline_Transform(&slot->outline,&pFVar6->transform_matrix);
         }
-        if ((pFVar8->transform_flags & 2) != 0) {
+        if ((pFVar6->transform_flags & 2) != 0) {
           FT_Outline_Translate
-                    (&pFVar5->outline,(pFVar8->transform_delta).x,(pFVar8->transform_delta).y);
+                    (&slot->outline,(pFVar6->transform_delta).x,(pFVar6->transform_delta).y);
         }
       }
     }
     else {
-      iVar10 = (*pFVar12->clazz->transform_glyph)
-                         (pFVar12,pFVar5,&pFVar8->transform_matrix,&pFVar8->transform_delta);
+      iVar8 = (*pFVar10->clazz->transform_glyph)
+                        (pFVar10,slot,&pFVar6->transform_matrix,&pFVar6->transform_delta);
     }
-    FT_Vector_Transform(pFVar1,&pFVar8->transform_matrix);
+    FT_Vector_Transform(vector,&pFVar6->transform_matrix);
   }
-  if ((((iVar10 == 0) && (pFVar5->format != FT_GLYPH_FORMAT_BITMAP)) &&
-      (pFVar5->format != FT_GLYPH_FORMAT_COMPOSITE)) && ((param_3 & 4U) != 0)) {
-    FVar13 = param_3 >> 0x10 & 0xf;
-    if ((FVar13 == FT_RENDER_MODE_NORMAL) && ((param_3 & 0x1000U) != 0)) {
-      FVar13 = FT_RENDER_MODE_MONO;
+  if ((((iVar8 == 0) && (slot->format != FT_GLYPH_FORMAT_BITMAP)) &&
+      (slot->format != FT_GLYPH_FORMAT_COMPOSITE)) && ((load_flags & 4U) != 0)) {
+    render_mode = load_flags >> 0x10 & 0xf;
+    if ((render_mode == FT_RENDER_MODE_NORMAL) && ((load_flags & 0x1000U) != 0)) {
+      render_mode = FT_RENDER_MODE_MONO;
     }
-    iVar10 = FT_Render_Glyph(pFVar5,FVar13);
+    iVar8 = FT_Render_Glyph(slot,render_mode);
   }
-  return iVar10;
+  return iVar8;
 }
 
 
@@ -3629,18 +3626,18 @@ LAB_1430a3de4:
 
 int __cdecl
 raccess_guess_linux_cap
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,char **param_4,long *param_5
-          )
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_file_name,
+          char **result_file_name,long *result_offset)
 
 {
   char *pcVar1;
   
-  pcVar1 = raccess_make_file_name(param_1->memory,param_3,".resource/");
+  pcVar1 = raccess_make_file_name(library->memory,base_file_name,".resource/");
   if (pcVar1 == (char *)0x0) {
     return 0x40;
   }
-  *param_4 = pcVar1;
-  *param_5 = 0;
+  *result_file_name = pcVar1;
+  *result_offset = 0;
   return 0;
 }
 
@@ -3650,39 +3647,39 @@ raccess_guess_linux_cap
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_Outline_Render(FT_LibraryRec_ *param_1,FT_Outline_ *param_2,FT_Raster_Params_ *param_3)
+FT_Outline_Render(FT_LibraryRec_ *library,FT_Outline_ *outline,FT_Raster_Params_ *params)
 
 {
   bool bVar1;
   int iVar2;
-  FT_RendererRec_ *pFVar3;
+  FT_RendererRec_ *renderer;
   FT_ListNodeRec_ *local_res8;
   
   bVar1 = false;
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  if ((param_2 == (FT_Outline_ *)0x0) || (param_3 == (FT_Raster_Params_ *)0x0)) {
+  if ((outline == (FT_Outline_ *)0x0) || (params == (FT_Raster_Params_ *)0x0)) {
     return 6;
   }
-  local_res8 = (param_1->renderers).head;
-  pFVar3 = param_1->cur_renderer;
+  local_res8 = (library->renderers).head;
+  renderer = library->cur_renderer;
   iVar2 = 0x13;
-  param_3->source = param_2;
-  if (pFVar3 != (FT_RendererRec_ *)0x0) {
-    while (iVar2 = (*pFVar3->raster_render)(pFVar3->raster,param_3), iVar2 != 0) {
+  params->source = outline;
+  if (renderer != (FT_RendererRec_ *)0x0) {
+    while (iVar2 = (*renderer->raster_render)(renderer->raster,params), iVar2 != 0) {
       if ((char)iVar2 != '\x13') {
         return iVar2;
       }
-      pFVar3 = FT_Lookup_Renderer(param_1,FT_GLYPH_FORMAT_OUTLINE,&local_res8);
+      renderer = FT_Lookup_Renderer(library,FT_GLYPH_FORMAT_OUTLINE,&local_res8);
       bVar1 = true;
-      if (pFVar3 == (FT_RendererRec_ *)0x0) {
+      if (renderer == (FT_RendererRec_ *)0x0) {
         return iVar2;
       }
     }
     iVar2 = 0;
     if (bVar1) {
-      FT_Set_Renderer(param_1,pFVar3,0,(FT_Parameter_ *)0x0);
+      FT_Set_Renderer(library,renderer,0,(FT_Parameter_ *)0x0);
     }
   }
   return iVar2;
@@ -3695,35 +3692,35 @@ FT_Outline_Render(FT_LibraryRec_ *param_1,FT_Outline_ *param_2,FT_Raster_Params_
 
 int __cdecl
 raccess_guess_linux_double
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,char **param_4,long *param_5
-          )
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_file_name,
+          char **result_file_name,long *result_offset)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  int iVar2;
-  char *pcVar3;
+  FT_MemoryRec_ *memory;
+  int iVar1;
+  char *file_name;
   
-  pFVar1 = param_1->memory;
-  pcVar3 = raccess_make_file_name(pFVar1,param_3,"%");
-  if (pcVar3 == (char *)0x0) {
-    iVar2 = 0x40;
+  memory = library->memory;
+  file_name = raccess_make_file_name(memory,base_file_name,"%");
+  if (file_name == (char *)0x0) {
+    iVar1 = 0x40;
   }
   else {
-    iVar2 = raccess_guess_linux_double_from_file_name(param_1,pcVar3,param_5);
-    if (iVar2 == 0) {
-      *param_4 = pcVar3;
+    iVar1 = raccess_guess_linux_double_from_file_name(library,file_name,result_offset);
+    if (iVar1 == 0) {
+      *result_file_name = file_name;
     }
     else {
-      ft_mem_free(pFVar1,pcVar3);
+      ft_mem_free(memory,file_name);
     }
   }
-  return iVar2;
+  return iVar1;
 }
 
 
 // 1430A82E0  FT_Stream_ReadULong  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:630)
 
-ulong __cdecl FT_Stream_ReadULong(FT_StreamRec_ *param_1,int *param_2)
+ulong __cdecl FT_Stream_ReadULong(FT_StreamRec_ *stream,int *error)
 
 {
   uint uVar1;
@@ -3732,25 +3729,25 @@ ulong __cdecl FT_Stream_ReadULong(FT_StreamRec_ *param_1,int *param_2)
   uchar local_res8 [8];
   
   uVar2 = 0;
-  *param_2 = 0;
-  uVar1 = param_1->pos;
-  if (param_1->size <= uVar1 + 3) {
+  *error = 0;
+  uVar1 = stream->pos;
+  if (stream->size <= uVar1 + 3) {
 LAB_1430a8365:
-    *param_2 = 0x55;
+    *error = 0x55;
     return 0;
   }
-  if (param_1->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-    puVar3 = param_1->base + uVar1;
+  if (stream->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+    puVar3 = stream->base + uVar1;
     if (puVar3 == (uchar *)0x0) goto LAB_1430a8353;
   }
   else {
-    uVar2 = (*param_1->read)(param_1,uVar1,local_res8,4);
+    uVar2 = (*stream->read)(stream,uVar1,local_res8,4);
     if (uVar2 != 4) goto LAB_1430a8365;
     puVar3 = local_res8;
   }
   uVar2 = CONCAT31(CONCAT21(CONCAT11(*puVar3,puVar3[1]),puVar3[2]),puVar3[3]);
 LAB_1430a8353:
-  param_1->pos = param_1->pos + 4;
+  stream->pos = stream->pos + 4;
   return uVar2;
 }
 
@@ -3759,21 +3756,21 @@ LAB_1430a8353:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Outline_Get_Bitmap(FT_LibraryRec_ *param_1,FT_Outline_ *param_2,FT_Bitmap_ *param_3)
+int __cdecl FT_Outline_Get_Bitmap(FT_LibraryRec_ *library,FT_Outline_ *outline,FT_Bitmap_ *abitmap)
 
 {
   int iVar1;
   FT_Raster_Params_ local_58;
   
-  if (param_3 == (FT_Bitmap_ *)0x0) {
+  if (abitmap == (FT_Bitmap_ *)0x0) {
     return 6;
   }
   local_58.flags = 0;
-  if ((param_3->pixel_mode == '\x02') || ((byte)(param_3->pixel_mode - 5U) < 2)) {
+  if ((abitmap->pixel_mode == '\x02') || ((byte)(abitmap->pixel_mode - 5U) < 2)) {
     local_58.flags = 1;
   }
-  local_58.target = param_3;
-  iVar1 = FT_Outline_Render(param_1,param_2,&local_58);
+  local_58.target = abitmap;
+  iVar1 = FT_Outline_Render(library,outline,&local_58);
   return iVar1;
 }
 
@@ -3784,35 +3781,35 @@ int __cdecl FT_Outline_Get_Bitmap(FT_LibraryRec_ *param_1,FT_Outline_ *param_2,F
 
 int __cdecl
 raccess_guess_linux_netatalk
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,char **param_4,long *param_5
-          )
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_file_name,
+          char **result_file_name,long *result_offset)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  int iVar2;
-  char *pcVar3;
+  FT_MemoryRec_ *memory;
+  int iVar1;
+  char *file_name;
   
-  pFVar1 = param_1->memory;
-  pcVar3 = raccess_make_file_name(pFVar1,param_3,".AppleDouble/");
-  if (pcVar3 == (char *)0x0) {
-    iVar2 = 0x40;
+  memory = library->memory;
+  file_name = raccess_make_file_name(memory,base_file_name,".AppleDouble/");
+  if (file_name == (char *)0x0) {
+    iVar1 = 0x40;
   }
   else {
-    iVar2 = raccess_guess_linux_double_from_file_name(param_1,pcVar3,param_5);
-    if (iVar2 == 0) {
-      *param_4 = pcVar3;
+    iVar1 = raccess_guess_linux_double_from_file_name(library,file_name,result_offset);
+    if (iVar1 == 0) {
+      *result_file_name = file_name;
     }
     else {
-      ft_mem_free(pFVar1,pcVar3);
+      ft_mem_free(memory,file_name);
     }
   }
-  return iVar2;
+  return iVar1;
 }
 
 
 // 1430A83A0  FT_Stream_ReadULongLE  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:677)
 
-ulong __cdecl FT_Stream_ReadULongLE(FT_StreamRec_ *param_1,int *param_2)
+ulong __cdecl FT_Stream_ReadULongLE(FT_StreamRec_ *stream,int *error)
 
 {
   uint uVar1;
@@ -3821,32 +3818,32 @@ ulong __cdecl FT_Stream_ReadULongLE(FT_StreamRec_ *param_1,int *param_2)
   ulong local_res8 [2];
   
   uVar2 = 0;
-  *param_2 = 0;
-  uVar1 = param_1->pos;
-  if (param_1->size <= uVar1 + 3) {
+  *error = 0;
+  uVar1 = stream->pos;
+  if (stream->size <= uVar1 + 3) {
 LAB_1430a8425:
-    *param_2 = 0x55;
+    *error = 0x55;
     return 0;
   }
-  if (param_1->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
-    puVar3 = (ulong *)(param_1->base + uVar1);
+  if (stream->read == (_func___cdecl_ulong_FT_StreamRec__ptr_ulong_uchar_ptr_ulong *)0x0) {
+    puVar3 = (ulong *)(stream->base + uVar1);
     if (puVar3 == (ulong *)0x0) goto LAB_1430a8413;
   }
   else {
-    uVar2 = (*param_1->read)(param_1,uVar1,(uchar *)local_res8,4);
+    uVar2 = (*stream->read)(stream,uVar1,(uchar *)local_res8,4);
     if (uVar2 != 4) goto LAB_1430a8425;
     puVar3 = local_res8;
   }
   uVar2 = *puVar3;
 LAB_1430a8413:
-  param_1->pos = param_1->pos + 4;
+  stream->pos = stream->pos + 4;
   return uVar2;
 }
 
 
 // 1430A8AB0  FT_Vector_Transform  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:682)
 
-void __cdecl FT_Vector_Transform(FT_Vector_ *param_1,FT_Matrix_ *param_2)
+void __cdecl FT_Vector_Transform(FT_Vector_ *vector,FT_Matrix_ *matrix)
 
 {
   long lVar1;
@@ -3854,13 +3851,13 @@ void __cdecl FT_Vector_Transform(FT_Vector_ *param_1,FT_Matrix_ *param_2)
   long lVar3;
   long lVar4;
   
-  if ((param_1 != (FT_Vector_ *)0x0) && (param_2 != (FT_Matrix_ *)0x0)) {
-    lVar1 = FT_MulFix(param_1->x,param_2->yx);
-    lVar2 = FT_MulFix(param_1->y,param_2->yy);
-    lVar3 = FT_MulFix(param_1->y,param_2->xy);
-    lVar4 = FT_MulFix(param_1->x,param_2->xx);
-    param_1->y = lVar1 + lVar2;
-    param_1->x = lVar3 + lVar4;
+  if ((vector != (FT_Vector_ *)0x0) && (matrix != (FT_Matrix_ *)0x0)) {
+    lVar1 = FT_MulFix(vector->x,matrix->yx);
+    lVar2 = FT_MulFix(vector->y,matrix->yy);
+    lVar3 = FT_MulFix(vector->y,matrix->xy);
+    lVar4 = FT_MulFix(vector->x,matrix->xx);
+    vector->y = lVar1 + lVar2;
+    vector->x = lVar3 + lVar4;
   }
   return;
 }
@@ -3872,7 +3869,8 @@ void __cdecl FT_Vector_Transform(FT_Vector_ *param_1,FT_Matrix_ *param_2)
 
 int __cdecl
 raccess_guess_apple_generic
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,char *param_3,int param_4,long *param_5)
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,char *base_file_name,int magic,
+          long *result_offset)
 
 {
   ushort uVar1;
@@ -3881,20 +3879,20 @@ raccess_guess_apple_generic
   int iVar4;
   char *local_res18;
   
-  local_res18 = param_3;
-  uVar2 = FT_Stream_ReadULong(param_2,(int *)&local_res18);
+  local_res18 = base_file_name;
+  uVar2 = FT_Stream_ReadULong(stream,(int *)&local_res18);
   iVar3 = (int)local_res18;
   if ((int)local_res18 == 0) {
-    if (uVar2 != param_4) {
+    if (uVar2 != magic) {
       return 2;
     }
-    FT_Stream_ReadULong(param_2,(int *)&local_res18);
+    FT_Stream_ReadULong(stream,(int *)&local_res18);
     iVar3 = (int)local_res18;
     if ((int)local_res18 == 0) {
-      iVar3 = FT_Stream_Skip(param_2,0x10);
+      iVar3 = FT_Stream_Skip(stream,0x10);
       local_res18 = (char *)CONCAT44(local_res18._4_4_,iVar3);
       if (iVar3 == 0) {
-        uVar1 = FT_Stream_ReadUShort(param_2,(int *)&local_res18);
+        uVar1 = FT_Stream_ReadUShort(stream,(int *)&local_res18);
         if ((int)local_res18 != 0) {
           return (int)local_res18;
         }
@@ -3904,22 +3902,22 @@ raccess_guess_apple_generic
         iVar3 = 0;
         if (uVar1 != 0) {
           do {
-            uVar2 = FT_Stream_ReadULong(param_2,(int *)&local_res18);
+            uVar2 = FT_Stream_ReadULong(stream,(int *)&local_res18);
             if ((int)local_res18 != 0) {
               return (int)local_res18;
             }
             if (uVar2 == 2) {
-              uVar2 = FT_Stream_ReadULong(param_2,(int *)&local_res18);
+              uVar2 = FT_Stream_ReadULong(stream,(int *)&local_res18);
               if ((int)local_res18 == 0) {
-                FT_Stream_ReadULong(param_2,(int *)&local_res18);
+                FT_Stream_ReadULong(stream,(int *)&local_res18);
                 if ((int)local_res18 == 0) {
-                  *param_5 = uVar2;
+                  *result_offset = uVar2;
                   return 0;
                 }
               }
             }
             else {
-              iVar4 = FT_Stream_Skip(param_2,8);
+              iVar4 = FT_Stream_Skip(stream,8);
               local_res18 = (char *)CONCAT44(local_res18._4_4_,iVar4);
               if (iVar4 != 0) {
                 return iVar4;
@@ -3938,17 +3936,17 @@ raccess_guess_apple_generic
 
 // 1430A6430  FT_Outline_Transform  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:705)
 
-void __cdecl FT_Outline_Transform(FT_Outline_ *param_1,FT_Matrix_ *param_2)
+void __cdecl FT_Outline_Transform(FT_Outline_ *outline,FT_Matrix_ *matrix)
 
 {
   FT_Vector_ *pFVar1;
-  FT_Vector_ *pFVar2;
+  FT_Vector_ *vector;
   
-  if ((param_1 != (FT_Outline_ *)0x0) && (param_2 != (FT_Matrix_ *)0x0)) {
-    pFVar2 = param_1->points;
-    pFVar1 = pFVar2 + param_1->n_points;
-    for (; pFVar2 < pFVar1; pFVar2 = pFVar2 + 1) {
-      FT_Vector_Transform(pFVar2,param_2);
+  if ((outline != (FT_Outline_ *)0x0) && (matrix != (FT_Matrix_ *)0x0)) {
+    vector = outline->points;
+    pFVar1 = vector + outline->n_points;
+    for (; vector < pFVar1; vector = vector + 1) {
+      FT_Vector_Transform(vector,matrix);
     }
   }
   return;
@@ -3957,9 +3955,12 @@ void __cdecl FT_Outline_Transform(FT_Outline_ *param_1,FT_Matrix_ *param_2)
 
 // 1430A4400  FT_Matrix_Multiply  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:720)
 
-void __cdecl FT_Matrix_Multiply(FT_Matrix_ *param_1,FT_Matrix_ *param_2)
+void __cdecl FT_Matrix_Multiply(FT_Matrix_ *a,FT_Matrix_ *b)
 
 {
+  long b_00;
+  long a_00;
+  long a_01;
   long lVar1;
   long lVar2;
   long lVar3;
@@ -3968,30 +3969,27 @@ void __cdecl FT_Matrix_Multiply(FT_Matrix_ *param_1,FT_Matrix_ *param_2)
   long lVar6;
   long lVar7;
   long lVar8;
-  long lVar9;
-  long lVar10;
-  long lVar11;
   
-  if ((param_1 != (FT_Matrix_ *)0x0) && (param_2 != (FT_Matrix_ *)0x0)) {
-    lVar8 = param_2->xy;
-    lVar9 = param_2->yy;
-    lVar10 = param_1->xx;
-    lVar4 = FT_MulFix(lVar10,lVar8);
-    lVar5 = FT_MulFix(param_1->xy,lVar9);
-    lVar11 = param_2->xx;
-    lVar1 = param_2->yx;
-    lVar2 = param_1->yy;
-    lVar3 = param_1->yx;
-    lVar6 = FT_MulFix(lVar3,lVar11);
-    lVar7 = FT_MulFix(lVar2,lVar1);
-    lVar8 = FT_MulFix(lVar3,lVar8);
-    lVar9 = FT_MulFix(lVar2,lVar9);
-    lVar10 = FT_MulFix(lVar10,lVar11);
-    lVar11 = FT_MulFix(param_1->xy,lVar1);
-    param_2->xx = lVar10 + lVar11;
-    param_2->yy = lVar8 + lVar9;
-    param_2->xy = lVar4 + lVar5;
-    param_2->yx = lVar6 + lVar7;
+  if ((a != (FT_Matrix_ *)0x0) && (b != (FT_Matrix_ *)0x0)) {
+    lVar5 = b->xy;
+    lVar6 = b->yy;
+    lVar7 = a->xx;
+    lVar1 = FT_MulFix(lVar7,lVar5);
+    lVar2 = FT_MulFix(a->xy,lVar6);
+    lVar8 = b->xx;
+    b_00 = b->yx;
+    a_00 = a->yy;
+    a_01 = a->yx;
+    lVar3 = FT_MulFix(a_01,lVar8);
+    lVar4 = FT_MulFix(a_00,b_00);
+    lVar5 = FT_MulFix(a_01,lVar5);
+    lVar6 = FT_MulFix(a_00,lVar6);
+    lVar7 = FT_MulFix(lVar7,lVar8);
+    lVar8 = FT_MulFix(a->xy,b_00);
+    b->xx = lVar7 + lVar8;
+    b->yy = lVar5 + lVar6;
+    b->xy = lVar1 + lVar2;
+    b->yx = lVar3 + lVar4;
   }
   return;
 }
@@ -3999,7 +3997,7 @@ void __cdecl FT_Matrix_Multiply(FT_Matrix_ *param_1,FT_Matrix_ *param_2)
 
 // 1430A7FB0  FT_Stream_ReadFields  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftstream.c:725)
 
-int __cdecl FT_Stream_ReadFields(FT_StreamRec_ *param_1,FT_Frame_Field_ *param_2,void *param_3)
+int __cdecl FT_Stream_ReadFields(FT_StreamRec_ *stream,FT_Frame_Field_ *fields,void *structure)
 
 {
   FT_Frame_Field_ *pFVar1;
@@ -4015,18 +4013,18 @@ int __cdecl FT_Stream_ReadFields(FT_StreamRec_ *param_1,FT_Frame_Field_ *param_2
   uint *puVar11;
   
   bVar5 = false;
-  if ((param_2 == (FT_Frame_Field_ *)0x0) || (param_1 == (FT_StreamRec_ *)0x0)) {
+  if ((fields == (FT_Frame_Field_ *)0x0) || (stream == (FT_StreamRec_ *)0x0)) {
     return 6;
   }
   iVar6 = 0;
-  bVar2 = param_2->value;
-  puVar10 = (uint *)param_1->cursor;
+  bVar2 = fields->value;
+  puVar10 = (uint *)stream->cursor;
   while (bVar2 - 4 < 0x16) {
     switch(bVar2 - 4) {
     case 0:
-      iVar6 = FT_Stream_EnterFrame(param_1,(uint)param_2->offset);
+      iVar6 = FT_Stream_EnterFrame(stream,(uint)fields->offset);
       if (iVar6 == 0) {
-        puVar11 = (uint *)param_1->cursor;
+        puVar11 = (uint *)stream->cursor;
         bVar5 = true;
         goto LAB_1430a8181;
       }
@@ -4085,11 +4083,11 @@ LAB_1430a8151:
       break;
     case 0x14:
     case 0x15:
-      puVar11 = (uint *)((ulonglong)param_2->size + (longlong)puVar10);
-      if (puVar11 <= param_1->limit) {
+      puVar11 = (uint *)((ulonglong)fields->size + (longlong)puVar10);
+      if (puVar11 <= stream->limit) {
         if (bVar2 == 0x18) {
-          memcpy((void *)((ulonglong)param_2->offset + (longlong)param_3),puVar10,
-                 (ulonglong)param_2->size);
+          memcpy((void *)((ulonglong)fields->offset + (longlong)structure),puVar10,
+                 (ulonglong)fields->size);
         }
         goto LAB_1430a8181;
       }
@@ -4099,27 +4097,27 @@ LAB_1430a8151:
     if ((bVar2 & 1) != 0) {
       uVar9 = (int)(uVar9 << sVar8) >> sVar8;
     }
-    puVar10 = (uint *)((ulonglong)param_2->offset + (longlong)param_3);
-    if (param_2->size == '\x01') {
+    puVar10 = (uint *)((ulonglong)fields->offset + (longlong)structure);
+    if (fields->size == '\x01') {
       *(char *)puVar10 = (char)uVar9;
     }
-    else if (param_2->size == '\x02') {
+    else if (fields->size == '\x02') {
       *(short *)puVar10 = (short)uVar9;
     }
     else {
       *puVar10 = uVar9;
     }
 LAB_1430a8181:
-    pFVar1 = param_2 + 1;
-    param_2 = param_2 + 1;
+    pFVar1 = fields + 1;
+    fields = fields + 1;
     puVar10 = puVar11;
     bVar2 = pFVar1->value;
   }
 switchD_1430a801d_caseD_1:
-  param_1->cursor = (uchar *)puVar10;
+  stream->cursor = (uchar *)puVar10;
 LAB_1430a819b:
   if (bVar5) {
-    FT_Stream_ExitFrame(param_1);
+    FT_Stream_ExitFrame(stream);
   }
   return iVar6;
 }
@@ -4127,32 +4125,32 @@ LAB_1430a819b:
 
 // 1430A4320  FT_Matrix_Invert  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:741)
 
-int __cdecl FT_Matrix_Invert(FT_Matrix_ *param_1)
+int __cdecl FT_Matrix_Invert(FT_Matrix_ *matrix)
 
 {
   long lVar1;
   long lVar2;
   long lVar3;
-  int iVar4;
+  int b;
   
-  if (param_1 == (FT_Matrix_ *)0x0) {
+  if (matrix == (FT_Matrix_ *)0x0) {
     return 6;
   }
-  lVar3 = param_1->xx;
-  lVar1 = FT_MulFix(param_1->xy,param_1->yx);
-  lVar2 = FT_MulFix(lVar3,param_1->yy);
-  iVar4 = lVar2 - lVar1;
-  if (iVar4 == 0) {
+  lVar3 = matrix->xx;
+  lVar1 = FT_MulFix(matrix->xy,matrix->yx);
+  lVar2 = FT_MulFix(lVar3,matrix->yy);
+  b = lVar2 - lVar1;
+  if (b == 0) {
     return 6;
   }
-  lVar1 = FT_DivFix(param_1->xy,iVar4);
-  param_1->xy = -lVar1;
-  lVar1 = FT_DivFix(param_1->yx,iVar4);
-  param_1->yx = -lVar1;
-  lVar1 = FT_DivFix(param_1->yy,iVar4);
-  param_1->xx = lVar1;
-  lVar3 = FT_DivFix(lVar3,iVar4);
-  param_1->yy = lVar3;
+  lVar1 = FT_DivFix(matrix->xy,b);
+  matrix->xy = -lVar1;
+  lVar1 = FT_DivFix(matrix->yx,b);
+  matrix->yx = -lVar1;
+  lVar1 = FT_DivFix(matrix->yy,b);
+  matrix->xx = lVar1;
+  lVar3 = FT_DivFix(lVar3,b);
+  matrix->yy = lVar3;
   return 0;
 }
 
@@ -4162,7 +4160,8 @@ int __cdecl FT_Matrix_Invert(FT_Matrix_ *param_1)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-raccess_guess_linux_double_from_file_name(FT_LibraryRec_ *param_1,char *param_2,long *param_3)
+raccess_guess_linux_double_from_file_name
+          (FT_LibraryRec_ *library,char *file_name,long *result_offset)
 
 {
   int iVar1;
@@ -4171,10 +4170,10 @@ raccess_guess_linux_double_from_file_name(FT_LibraryRec_ *param_1,char *param_2,
   FT_Open_Args_ local_48;
   
   local_48.flags = 4;
-  local_48.pathname = param_2;
-  iVar1 = FT_Stream_New(param_1,&local_48,&local_res10);
+  local_48.pathname = file_name;
+  iVar1 = FT_Stream_New(library,&local_48,&local_res10);
   if (iVar1 == 0) {
-    iVar1 = raccess_guess_apple_double(param_1,local_res10,param_2,&local_res20,param_3);
+    iVar1 = raccess_guess_apple_double(library,local_res10,file_name,&local_res20,result_offset);
     FT_Stream_Free(local_res10,0);
   }
   return iVar1;
@@ -4183,9 +4182,12 @@ raccess_guess_linux_double_from_file_name(FT_LibraryRec_ *param_1,char *param_2,
 
 // 1430A4550  FT_Matrix_Multiply_Scaled  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:774)
 
-void __cdecl FT_Matrix_Multiply_Scaled(FT_Matrix_ *param_1,FT_Matrix_ *param_2,long param_3)
+void __cdecl FT_Matrix_Multiply_Scaled(FT_Matrix_ *a,FT_Matrix_ *b,long scaling)
 
 {
+  long b_00;
+  long a_00;
+  long a_01;
   long lVar1;
   long lVar2;
   long lVar3;
@@ -4194,31 +4196,28 @@ void __cdecl FT_Matrix_Multiply_Scaled(FT_Matrix_ *param_1,FT_Matrix_ *param_2,l
   long lVar6;
   long lVar7;
   long lVar8;
-  long lVar9;
-  long lVar10;
-  long lVar11;
-  int iVar12;
+  int c;
   
-  if ((param_1 != (FT_Matrix_ *)0x0) && (iVar12 = param_3 << 0x10, param_2 != (FT_Matrix_ *)0x0)) {
-    lVar8 = param_2->xy;
-    lVar9 = param_2->yy;
-    lVar10 = param_1->xx;
-    lVar4 = FT_MulDiv(lVar10,lVar8,iVar12);
-    lVar5 = FT_MulDiv(param_1->xy,lVar9,iVar12);
-    lVar11 = param_2->yx;
-    lVar1 = param_2->xx;
-    lVar2 = param_1->yy;
-    lVar3 = param_1->yx;
-    lVar6 = FT_MulDiv(lVar3,lVar1,iVar12);
-    lVar7 = FT_MulDiv(lVar2,lVar11,iVar12);
-    lVar8 = FT_MulDiv(lVar3,lVar8,iVar12);
-    lVar9 = FT_MulDiv(lVar2,lVar9,iVar12);
-    lVar10 = FT_MulDiv(lVar10,lVar1,iVar12);
-    lVar11 = FT_MulDiv(param_1->xy,lVar11,iVar12);
-    param_2->xx = lVar10 + lVar11;
-    param_2->yy = lVar8 + lVar9;
-    param_2->xy = lVar4 + lVar5;
-    param_2->yx = lVar6 + lVar7;
+  if ((a != (FT_Matrix_ *)0x0) && (c = scaling << 0x10, b != (FT_Matrix_ *)0x0)) {
+    lVar5 = b->xy;
+    lVar6 = b->yy;
+    lVar7 = a->xx;
+    lVar1 = FT_MulDiv(lVar7,lVar5,c);
+    lVar2 = FT_MulDiv(a->xy,lVar6,c);
+    lVar8 = b->yx;
+    b_00 = b->xx;
+    a_00 = a->yy;
+    a_01 = a->yx;
+    lVar3 = FT_MulDiv(a_01,b_00,c);
+    lVar4 = FT_MulDiv(a_00,lVar8,c);
+    lVar5 = FT_MulDiv(a_01,lVar5,c);
+    lVar6 = FT_MulDiv(a_00,lVar6,c);
+    lVar7 = FT_MulDiv(lVar7,b_00,c);
+    lVar8 = FT_MulDiv(a->xy,lVar8,c);
+    b->xx = lVar7 + lVar8;
+    b->yy = lVar5 + lVar6;
+    b->xy = lVar1 + lVar2;
+    b->yx = lVar3 + lVar4;
   }
   return;
 }
@@ -4226,7 +4225,7 @@ void __cdecl FT_Matrix_Multiply_Scaled(FT_Matrix_ *param_1,FT_Matrix_ *param_2,l
 
 // 1430AB9C0  raccess_make_file_name  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftrfork.c:781)
 
-char * __cdecl raccess_make_file_name(FT_MemoryRec_ *param_1,char *param_2,char *param_3)
+char * __cdecl raccess_make_file_name(FT_MemoryRec_ *memory,char *original_name,char *insertion)
 
 {
   char *pcVar1;
@@ -4244,23 +4243,23 @@ char * __cdecl raccess_make_file_name(FT_MemoryRec_ *param_1,char *param_2,char 
   do {
     lVar3 = lVar6 + 1;
     lVar6 = lVar6 + 1;
-  } while (param_2[lVar3] != '\0');
+  } while (original_name[lVar3] != '\0');
   do {
     lVar3 = lVar4 + 1;
     lVar4 = lVar4 + 1;
-  } while (param_3[lVar3] != '\0');
-  _Dest = ft_mem_alloc(param_1,(int)lVar4 + (int)lVar6 + 1,local_res20);
+  } while (insertion[lVar3] != '\0');
+  _Dest = ft_mem_alloc(memory,(int)lVar4 + (int)lVar6 + 1,local_res20);
   if (local_res20[0] != 0) {
     return (char *)0x0;
   }
-  pcVar5 = strrchr(param_2,0x2f);
+  pcVar5 = strrchr(original_name,0x2f);
   if (pcVar5 == (char *)0x0) {
     *_Dest = '\0';
   }
   else {
-    strncpy(_Dest,param_2,(size_t)(pcVar5 + (1 - (longlong)param_2)));
-    _Dest[(longlong)(pcVar5 + (1 - (longlong)param_2))] = '\0';
-    param_2 = pcVar5 + 1;
+    strncpy(_Dest,original_name,(size_t)(pcVar5 + (1 - (longlong)original_name)));
+    _Dest[(longlong)(pcVar5 + (1 - (longlong)original_name))] = '\0';
+    original_name = pcVar5 + 1;
   }
   pcVar5 = _Dest + -1;
   do {
@@ -4269,7 +4268,7 @@ char * __cdecl raccess_make_file_name(FT_MemoryRec_ *param_1,char *param_2,char 
   } while (*pcVar1 != '\0');
   lVar6 = 0;
   do {
-    cVar2 = param_3[lVar6];
+    cVar2 = insertion[lVar6];
     pcVar5[lVar6] = cVar2;
     lVar6 = lVar6 + 1;
   } while (cVar2 != '\0');
@@ -4280,7 +4279,7 @@ char * __cdecl raccess_make_file_name(FT_MemoryRec_ *param_1,char *param_2,char 
   } while (*pcVar1 != '\0');
   lVar6 = 0;
   do {
-    cVar2 = param_2[lVar6];
+    cVar2 = original_name[lVar6];
     pcVar5[lVar6] = cVar2;
     lVar6 = lVar6 + 1;
   } while (cVar2 != '\0');
@@ -4290,22 +4289,22 @@ char * __cdecl raccess_make_file_name(FT_MemoryRec_ *param_1,char *param_2,char 
 
 // 1430A8B50  FT_Vector_Transform_Scaled  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:799)
 
-void __cdecl FT_Vector_Transform_Scaled(FT_Vector_ *param_1,FT_Matrix_ *param_2,long param_3)
+void __cdecl FT_Vector_Transform_Scaled(FT_Vector_ *vector,FT_Matrix_ *matrix,long scaling)
 
 {
   long lVar1;
   long lVar2;
   long lVar3;
   long lVar4;
-  int iVar5;
+  int c;
   
-  if ((param_1 != (FT_Vector_ *)0x0) && (iVar5 = param_3 << 0x10, param_2 != (FT_Matrix_ *)0x0)) {
-    lVar1 = FT_MulDiv(param_1->x,param_2->yx,iVar5);
-    lVar2 = FT_MulDiv(param_1->y,param_2->yy,iVar5);
-    lVar3 = FT_MulDiv(param_1->y,param_2->xy,iVar5);
-    lVar4 = FT_MulDiv(param_1->x,param_2->xx,iVar5);
-    param_1->y = lVar1 + lVar2;
-    param_1->x = lVar3 + lVar4;
+  if ((vector != (FT_Vector_ *)0x0) && (c = scaling << 0x10, matrix != (FT_Matrix_ *)0x0)) {
+    lVar1 = FT_MulDiv(vector->x,matrix->yx,c);
+    lVar2 = FT_MulDiv(vector->y,matrix->yy,c);
+    lVar3 = FT_MulDiv(vector->y,matrix->xy,c);
+    lVar4 = FT_MulDiv(vector->x,matrix->xx,c);
+    vector->y = lVar1 + lVar2;
+    vector->x = lVar3 + lVar4;
   }
   return;
 }
@@ -4313,7 +4312,7 @@ void __cdecl FT_Vector_Transform_Scaled(FT_Vector_ *param_1,FT_Matrix_ *param_2,
 
 // 1430A7830  FT_SqrtFixed  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:823)
 
-int __cdecl FT_SqrtFixed(int param_1)
+int __cdecl FT_SqrtFixed(int x)
 
 {
   int iVar1;
@@ -4323,13 +4322,13 @@ int __cdecl FT_SqrtFixed(int param_1)
   int iVar5;
   
   iVar2 = 0;
-  if (0 < param_1) {
+  if (0 < x) {
     uVar4 = 0;
     iVar5 = 0x18;
     do {
-      uVar3 = (uint)param_1 >> 0x1e;
+      uVar3 = (uint)x >> 0x1e;
       iVar1 = iVar2 * 2;
-      param_1 = param_1 << 2;
+      x = x << 2;
       uVar4 = uVar3 | uVar4 * 4;
       uVar3 = iVar2 * 4 + 1;
       iVar2 = iVar1;
@@ -4348,18 +4347,18 @@ int __cdecl FT_SqrtFixed(int param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Load_Char(FT_FaceRec_ *param_1,ulong param_2,int param_3)
+int __cdecl FT_Load_Char(FT_FaceRec_ *face,ulong char_code,int load_flags)
 
 {
   int iVar1;
   
-  if (param_1 == (FT_FaceRec_ *)0x0) {
+  if (face == (FT_FaceRec_ *)0x0) {
     return 0x23;
   }
-  if (param_1->charmap != (FT_CharMapRec_ *)0x0) {
-    param_2 = FT_Get_Char_Index(param_1,param_2);
+  if (face->charmap != (FT_CharMapRec_ *)0x0) {
+    char_code = FT_Get_Char_Index(face,char_code);
   }
-  iVar1 = FT_Load_Glyph(param_1,param_2,param_3);
+  iVar1 = FT_Load_Glyph(face,char_code,load_flags);
   return iVar1;
 }
 
@@ -4368,67 +4367,67 @@ int __cdecl FT_Load_Char(FT_FaceRec_ *param_1,ulong param_2,int param_3)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl destroy_size(FT_MemoryRec_ *param_1,FT_SizeRec_ *param_2,FT_DriverRec_ *param_3)
+void __cdecl destroy_size(FT_MemoryRec_ *memory,FT_SizeRec_ *size,FT_DriverRec_ *driver)
 
 {
   _func___cdecl_void_void_ptr *p_Var1;
   _func___cdecl_void_FT_SizeRec__ptr *p_Var2;
   
-  p_Var1 = (param_2->_generic).finalizer;
+  p_Var1 = (size->_generic).finalizer;
   if (p_Var1 != (_func___cdecl_void_void_ptr *)0x0) {
-    (*p_Var1)(param_2);
+    (*p_Var1)(size);
   }
-  p_Var2 = param_3->clazz->done_size;
+  p_Var2 = driver->clazz->done_size;
   if (p_Var2 != (_func___cdecl_void_FT_SizeRec__ptr *)0x0) {
-    (*p_Var2)(param_2);
+    (*p_Var2)(size);
   }
-  ft_mem_free(param_1,param_2->internal);
-  param_2->internal = (FT_Size_InternalRec_ *)0x0;
-  ft_mem_free(param_1,param_2);
+  ft_mem_free(memory,size->internal);
+  size->internal = (FT_Size_InternalRec_ *)0x0;
+  ft_mem_free(memory,size);
   return;
 }
 
 
 // 1430A9B90  ft_corner_orientation  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:861)
 
-int __cdecl ft_corner_orientation(long param_1,long param_2,long param_3,long param_4)
+int __cdecl ft_corner_orientation(long in_x,long in_y,long out_x,long out_y)
 
 {
   longlong lVar1;
   bool bVar2;
   
-  if (param_2 == 0) {
-    if (param_1 < 0) {
-      return -param_4;
+  if (in_y == 0) {
+    if (in_x < 0) {
+      return -out_y;
     }
   }
-  else if (param_1 == 0) {
-    param_4 = param_3;
-    if (-1 < param_2) {
-      return -param_3;
+  else if (in_x == 0) {
+    out_y = out_x;
+    if (-1 < in_y) {
+      return -out_x;
     }
   }
-  else if (param_4 == 0) {
-    param_4 = param_2;
-    if (param_3 < 0) {
-      return -param_2;
+  else if (out_y == 0) {
+    out_y = in_y;
+    if (out_x < 0) {
+      return -in_y;
     }
   }
-  else if (param_3 == 0) {
-    bVar2 = -1 < param_4;
-    param_4 = param_1;
+  else if (out_x == 0) {
+    bVar2 = -1 < out_y;
+    out_y = in_x;
     if (bVar2) {
-      return -param_1;
+      return -in_x;
     }
   }
   else {
-    lVar1 = (longlong)param_1 * (longlong)param_4 - (longlong)param_2 * (longlong)param_3;
+    lVar1 = (longlong)in_x * (longlong)out_y - (longlong)in_y * (longlong)out_x;
     if (lVar1 == 0) {
       return 0;
     }
-    param_4 = (uint)(lVar1 < 0) * -2 + 1;
+    out_y = (uint)(lVar1 < 0) * -2 + 1;
   }
-  return param_4;
+  return out_y;
 }
 
 
@@ -4436,28 +4435,28 @@ int __cdecl ft_corner_orientation(long param_1,long param_2,long param_3,long pa
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl destroy_charmaps(FT_FaceRec_ *param_1,FT_MemoryRec_ *param_2)
+void __cdecl destroy_charmaps(FT_FaceRec_ *face,FT_MemoryRec_ *memory)
 
 {
   uint uVar1;
   ulonglong uVar3;
   ulonglong uVar2;
   
-  if (param_1 != (FT_FaceRec_ *)0x0) {
+  if (face != (FT_FaceRec_ *)0x0) {
     uVar2 = 0;
     uVar3 = uVar2;
-    if (0 < param_1->num_charmaps) {
+    if (0 < face->num_charmaps) {
       do {
-        ft_cmap_done_internal(*(FT_CMapRec_ **)((longlong)param_1->charmaps + uVar3));
+        ft_cmap_done_internal(*(FT_CMapRec_ **)((longlong)face->charmaps + uVar3));
         uVar1 = (int)uVar2 + 1;
         uVar2 = (ulonglong)uVar1;
-        *(undefined8 *)(uVar3 + (longlong)param_1->charmaps) = 0;
+        *(undefined8 *)(uVar3 + (longlong)face->charmaps) = 0;
         uVar3 = uVar3 + 8;
-      } while ((int)uVar1 < param_1->num_charmaps);
+      } while ((int)uVar1 < face->num_charmaps);
     }
-    ft_mem_free(param_2,param_1->charmaps);
-    param_1->charmaps = (FT_CharMapRec_ **)0x0;
-    param_1->num_charmaps = 0;
+    ft_mem_free(memory,face->charmaps);
+    face->charmaps = (FT_CharMapRec_ **)0x0;
+    face->num_charmaps = 0;
   }
   return;
 }
@@ -4465,12 +4464,12 @@ void __cdecl destroy_charmaps(FT_FaceRec_ *param_1,FT_MemoryRec_ *param_2)
 
 // 1430A57B0  FT_Outline_Embolden  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftoutln.c:892)
 
-int __cdecl FT_Outline_Embolden(FT_Outline_ *param_1,long param_2)
+int __cdecl FT_Outline_Embolden(FT_Outline_ *outline,long strength)
 
 {
   int iVar1;
   
-  iVar1 = FT_Outline_EmboldenXY(param_1,param_2,param_2);
+  iVar1 = FT_Outline_EmboldenXY(outline,strength,strength);
   return iVar1;
 }
 
@@ -4479,7 +4478,7 @@ int __cdecl FT_Outline_Embolden(FT_Outline_ *param_1,long param_2)
 
 /* WARNING: Enum "FT_Orientation_": Some values do not have unique names */
 
-int __cdecl FT_Outline_EmboldenXY(FT_Outline_ *param_1,long param_2,long param_3)
+int __cdecl FT_Outline_EmboldenXY(FT_Outline_ *outline,long xstrength,long ystrength)
 
 {
   short sVar1;
@@ -4492,12 +4491,12 @@ int __cdecl FT_Outline_EmboldenXY(FT_Outline_ *param_1,long param_2,long param_3
   FT_Vector_ FVar8;
   long lVar9;
   FT_Vector_ FVar10;
+  int c;
   int iVar11;
-  int iVar12;
-  int iVar13;
+  int a;
+  long lVar12;
+  longlong lVar13;
   long lVar14;
-  longlong lVar15;
-  long lVar16;
   int local_res20;
   FT_Vector_ local_88;
   int local_80;
@@ -4513,35 +4512,35 @@ int __cdecl FT_Outline_EmboldenXY(FT_Outline_ *param_1,long param_2,long param_3
   longlong local_48;
   FT_Vector_ *local_40;
   
-  if (param_1 == (FT_Outline_ *)0x0) {
+  if (outline == (FT_Outline_ *)0x0) {
     return 6;
   }
-  local_80 = param_2 / 2;
-  local_7c = param_3 / 2;
-  if ((local_80 != 0) || (param_3 / 2 != 0)) {
-    FVar3 = FT_Outline_Get_Orientation(param_1);
+  local_80 = xstrength / 2;
+  local_7c = ystrength / 2;
+  if ((local_80 != 0) || (ystrength / 2 != 0)) {
+    FVar3 = FT_Outline_Get_Orientation(outline);
     if (FVar3 == FT_ORIENTATION_NONE) {
-      return -(uint)(param_1->n_contours != 0) & 6;
+      return -(uint)(outline->n_contours != 0) & 6;
     }
-    local_40 = param_1->points;
+    local_40 = outline->points;
     local_70 = 0;
     local_60 = (longlong)(int)FVar3;
     local_6c = 0;
-    if (0 < param_1->n_contours) {
+    if (0 < outline->n_contours) {
       local_48 = 0;
       do {
-        iVar12 = local_6c;
-        lVar15 = (longlong)local_70;
-        sVar1 = *(short *)(local_48 + (longlong)param_1->contours);
+        iVar11 = local_6c;
+        lVar13 = (longlong)local_70;
+        sVar1 = *(short *)(local_48 + (longlong)outline->contours);
         lVar7 = (longlong)sVar1;
-        FVar2 = local_40[lVar15];
+        FVar2 = local_40[lVar13];
         local_70 = (int)sVar1;
         local_res20 = FVar2.x - local_40[lVar7].x;
         lVar9 = FVar2.y - local_40[lVar7].y;
         local_88.y = lVar9;
         local_88.x = local_res20;
         local_58 = FVar2;
-        local_50 = lVar15;
+        local_50 = lVar13;
         lVar4 = FT_Vector_Length(&local_88);
         local_74 = lVar4;
         if (lVar4 != 0) {
@@ -4549,93 +4548,93 @@ int __cdecl FT_Outline_EmboldenXY(FT_Outline_ *param_1,long param_2,long param_3
           lVar9 = FT_DivFix(lVar9,lVar4);
         }
         FVar10 = FVar2;
-        if (lVar7 < lVar15) {
+        if (lVar7 < lVar13) {
           local_70 = (int)sVar1;
-          local_6c = iVar12;
+          local_6c = iVar11;
         }
         else {
           while( true ) {
             FVar8 = FVar2;
-            if (lVar15 < lVar7) {
-              FVar8 = local_40[lVar15 + 1];
+            if (lVar13 < lVar7) {
+              FVar8 = local_40[lVar13 + 1];
             }
-            lVar14 = FVar8.y - FVar10.y;
-            lVar16 = FVar8.x - FVar10.x;
-            local_68.x = lVar16;
-            local_68.y = lVar14;
+            lVar12 = FVar8.y - FVar10.y;
+            lVar14 = FVar8.x - FVar10.x;
+            local_68.x = lVar14;
+            local_68.y = lVar12;
             lVar4 = FT_Vector_Length(&local_68);
             local_78 = lVar4;
             if (lVar4 != 0) {
-              lVar16 = FT_DivFix(lVar16,lVar4);
-              local_68.x = lVar16;
               lVar14 = FT_DivFix(lVar14,lVar4);
-              local_68.y = lVar14;
+              local_68.x = lVar14;
+              lVar12 = FT_DivFix(lVar12,lVar4);
+              local_68.y = lVar12;
             }
-            lVar4 = FT_MulFix(lVar9,lVar14);
-            lVar5 = FT_MulFix(local_res20,lVar16);
+            lVar4 = FT_MulFix(lVar9,lVar12);
+            lVar5 = FT_MulFix(local_res20,lVar14);
             if (lVar4 + lVar5 < -0xefff) {
               iVar6 = 0;
               lVar9 = 0;
-              iVar12 = local_7c;
+              iVar11 = local_7c;
             }
             else {
-              iVar12 = lVar14 + lVar9;
-              iVar6 = local_res20 + lVar16;
-              iVar13 = lVar4 + lVar5 + 0x10000;
+              iVar11 = lVar12 + lVar9;
+              iVar6 = local_res20 + lVar14;
+              a = lVar4 + lVar5 + 0x10000;
               if (local_60 == 0) {
-                iVar12 = -iVar12;
+                iVar11 = -iVar11;
               }
               else {
                 iVar6 = -iVar6;
               }
               local_88.x = iVar6;
-              lVar4 = FT_MulFix(lVar16,lVar9);
-              lVar9 = FT_MulFix(lVar14,local_res20);
+              lVar4 = FT_MulFix(lVar14,lVar9);
+              lVar9 = FT_MulFix(lVar12,local_res20);
               lVar4 = lVar4 - lVar9;
               if (local_60 == 0) {
                 lVar4 = -lVar4;
               }
-              lVar16 = local_78;
+              lVar14 = local_78;
               if (local_74 < local_78) {
-                lVar16 = local_74;
+                lVar14 = local_74;
               }
-              lVar14 = FT_MulFix(iVar13,lVar16);
+              lVar12 = FT_MulFix(a,lVar14);
               lVar9 = FT_MulFix(local_80,lVar4);
-              iVar6 = lVar16;
-              iVar11 = lVar4;
-              if (lVar9 <= lVar14) {
+              iVar6 = lVar14;
+              c = lVar4;
+              if (lVar9 <= lVar12) {
                 iVar6 = local_80;
-                iVar11 = iVar13;
+                c = a;
               }
-              lVar9 = FT_MulDiv(iVar12,iVar6,iVar11);
-              iVar12 = local_7c;
+              lVar9 = FT_MulDiv(iVar11,iVar6,c);
+              iVar11 = local_7c;
               lVar5 = FT_MulFix(local_7c,lVar4);
-              if (lVar14 < lVar5) {
-                iVar6 = FT_MulDiv(local_88.x,lVar16,lVar4);
+              if (lVar12 < lVar5) {
+                iVar6 = FT_MulDiv(local_88.x,lVar14,lVar4);
               }
               else {
-                iVar6 = FT_MulDiv(local_88.x,iVar12,iVar13);
+                iVar6 = FT_MulDiv(local_88.x,iVar11,a);
               }
             }
-            param_1->points[local_50].x = lVar9 + FVar10.x + local_80;
-            param_1->points[local_50].y = local_58.y + iVar6 + iVar12;
-            lVar15 = local_50 + 1;
+            outline->points[local_50].x = lVar9 + FVar10.x + local_80;
+            outline->points[local_50].y = local_58.y + iVar6 + iVar11;
+            lVar13 = local_50 + 1;
             local_88.y = local_68.y;
             local_88.x = local_68.x;
             local_74 = local_78;
             lVar7 = (longlong)local_70;
-            if (lVar7 < lVar15) break;
+            if (lVar7 < lVar13) break;
             local_res20 = local_68.x;
             FVar10 = FVar8;
             lVar9 = local_68.y;
             local_58 = FVar8;
-            local_50 = lVar15;
+            local_50 = lVar13;
           }
         }
         local_70 = local_70 + 1;
         local_48 = local_48 + 2;
         local_6c = local_6c + 1;
-      } while (local_6c < param_1->n_contours);
+      } while (local_6c < outline->n_contours);
     }
   }
   return 0;
@@ -4646,7 +4645,7 @@ int __cdecl FT_Outline_EmboldenXY(FT_Outline_ *param_1,long param_2,long param_3
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl destroy_face(FT_MemoryRec_ *param_1,FT_FaceRec_ *param_2,FT_DriverRec_ *param_3)
+void __cdecl destroy_face(FT_MemoryRec_ *memory,FT_FaceRec_ *face,FT_DriverRec_ *driver)
 
 {
   _func___cdecl_void_void_ptr *p_Var1;
@@ -4654,41 +4653,41 @@ void __cdecl destroy_face(FT_MemoryRec_ *param_1,FT_FaceRec_ *param_2,FT_DriverR
   FT_GlyphSlotRec_ *pFVar3;
   _func___cdecl_void_FT_FaceRec__ptr *p_Var4;
   
-  p_Var1 = (param_2->autohint).finalizer;
-  pFVar2 = param_3->clazz;
+  p_Var1 = (face->autohint).finalizer;
+  pFVar2 = driver->clazz;
   if (p_Var1 != (_func___cdecl_void_void_ptr *)0x0) {
-    (*p_Var1)((param_2->autohint).data);
+    (*p_Var1)((face->autohint).data);
   }
-  pFVar3 = param_2->glyph;
+  pFVar3 = face->glyph;
   while (pFVar3 != (FT_GlyphSlotRec_ *)0x0) {
-    FT_Done_GlyphSlot(param_2->glyph);
-    pFVar3 = param_2->glyph;
+    FT_Done_GlyphSlot(face->glyph);
+    pFVar3 = face->glyph;
   }
-  FT_List_Finalize(&param_2->sizes_list,destroy_size,param_1,param_3);
-  p_Var1 = (param_2->_generic).finalizer;
-  param_2->size = (FT_SizeRec_ *)0x0;
+  FT_List_Finalize(&face->sizes_list,destroy_size,memory,driver);
+  p_Var1 = (face->_generic).finalizer;
+  face->size = (FT_SizeRec_ *)0x0;
   if (p_Var1 != (_func___cdecl_void_void_ptr *)0x0) {
-    (*p_Var1)(param_2);
+    (*p_Var1)(face);
   }
-  destroy_charmaps(param_2,param_1);
+  destroy_charmaps(face,memory);
   p_Var4 = pFVar2->done_face;
   if (p_Var4 != (_func___cdecl_void_FT_FaceRec__ptr *)0x0) {
-    (*p_Var4)(param_2);
+    (*p_Var4)(face);
   }
-  FT_Stream_Free(param_2->stream,(uint)param_2->face_flags >> 10 & 1);
-  param_2->stream = (FT_StreamRec_ *)0x0;
-  if (param_2->internal != (FT_Face_InternalRec_ *)0x0) {
-    ft_mem_free(param_1,param_2->internal);
-    param_2->internal = (FT_Face_InternalRec_ *)0x0;
+  FT_Stream_Free(face->stream,(uint)face->face_flags >> 10 & 1);
+  face->stream = (FT_StreamRec_ *)0x0;
+  if (face->internal != (FT_Face_InternalRec_ *)0x0) {
+    ft_mem_free(memory,face->internal);
+    face->internal = (FT_Face_InternalRec_ *)0x0;
   }
-  ft_mem_free(param_1,param_2);
+  ft_mem_free(memory,face);
   return;
 }
 
 
 // 1430A9B10  ft_corner_is_flat  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftcalc.c:941)
 
-int __cdecl ft_corner_is_flat(long param_1,long param_2,long param_3,long param_4)
+int __cdecl ft_corner_is_flat(long in_x,long in_y,long out_x,long out_y)
 
 {
   long lVar1;
@@ -4698,27 +4697,27 @@ int __cdecl ft_corner_is_flat(long param_1,long param_2,long param_3,long param_
   int iVar5;
   long lVar6;
   
-  lVar1 = param_1;
-  if (param_1 < 0) {
-    lVar1 = -param_1;
+  lVar1 = in_x;
+  if (in_x < 0) {
+    lVar1 = -in_x;
   }
-  lVar6 = param_2;
-  if (param_2 < 0) {
-    lVar6 = -param_2;
+  lVar6 = in_y;
+  if (in_y < 0) {
+    lVar6 = -in_y;
   }
-  lVar2 = param_3;
-  if (param_3 < 0) {
-    lVar2 = -param_3;
+  lVar2 = out_x;
+  if (out_x < 0) {
+    lVar2 = -out_x;
   }
-  lVar4 = param_4;
-  if (param_4 < 0) {
-    lVar4 = -param_4;
+  lVar4 = out_y;
+  if (out_y < 0) {
+    lVar4 = -out_y;
   }
-  iVar5 = param_1 + param_3;
+  iVar5 = in_x + out_x;
   if (iVar5 < 0) {
     iVar5 = -iVar5;
   }
-  iVar3 = param_2 + param_4;
+  iVar3 = in_y + out_y;
   if (iVar3 < 0) {
     iVar3 = -iVar3;
   }
@@ -4730,12 +4729,12 @@ int __cdecl ft_corner_is_flat(long param_1,long param_2,long param_3,long param_
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl Destroy_Driver(FT_DriverRec_ *param_1)
+void __cdecl Destroy_Driver(FT_DriverRec_ *driver)
 
 {
-  FT_List_Finalize(&param_1->faces_list,destroy_face,(param_1->root).memory,param_1);
-  if ((((param_1->root).clazz)->module_flags & 0x200) == 0) {
-    FT_GlyphLoader_Done(param_1->glyph_loader);
+  FT_List_Finalize(&driver->faces_list,destroy_face,(driver->root).memory,driver);
+  if ((((driver->root).clazz)->module_flags & 0x200) == 0) {
+    FT_GlyphLoader_Done(driver->glyph_loader);
     return;
   }
   return;
@@ -4746,7 +4745,7 @@ void __cdecl Destroy_Driver(FT_DriverRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl find_unicode_charmap(FT_FaceRec_ *param_1)
+int __cdecl find_unicode_charmap(FT_FaceRec_ *face)
 
 {
   FT_CharMapRec_ **ppFVar1;
@@ -4754,23 +4753,23 @@ int __cdecl find_unicode_charmap(FT_FaceRec_ *param_1)
   FT_CharMapRec_ **ppFVar3;
   FT_CharMapRec_ **ppFVar4;
   
-  ppFVar1 = param_1->charmaps;
+  ppFVar1 = face->charmaps;
   if ((ppFVar1 != (FT_CharMapRec_ **)0x0) &&
-     (ppFVar4 = ppFVar1 + (longlong)param_1->num_charmaps + -1, ppFVar3 = ppFVar4,
-     ppFVar1 <= ppFVar4)) {
+     (ppFVar4 = ppFVar1 + (longlong)face->num_charmaps + -1, ppFVar3 = ppFVar4, ppFVar1 <= ppFVar4))
+  {
     do {
       pFVar2 = *ppFVar3;
       if ((pFVar2->encoding == FT_ENCODING_UNICODE) &&
          (((pFVar2->platform_id == 3 && (pFVar2->encoding_id == 10)) ||
           ((pFVar2->platform_id == 0 && (pFVar2->encoding_id == 4)))))) {
-        param_1->charmap = pFVar2;
+        face->charmap = pFVar2;
         return 0;
       }
       ppFVar3 = ppFVar3 + -1;
     } while (ppFVar1 <= ppFVar3);
     for (; ppFVar1 <= ppFVar4; ppFVar4 = ppFVar4 + -1) {
       if ((*ppFVar4)->encoding == FT_ENCODING_UNICODE) {
-        param_1->charmap = *ppFVar4;
+        face->charmap = *ppFVar4;
         return 0;
       }
     }
@@ -4783,7 +4782,7 @@ int __cdecl find_unicode_charmap(FT_FaceRec_ *param_1)
 
 /* WARNING: Enum "FT_Orientation_": Some values do not have unique names */
 
-FT_Orientation_ __cdecl FT_Outline_Get_Orientation(FT_Outline_ *param_1)
+FT_Orientation_ __cdecl FT_Outline_Get_Orientation(FT_Outline_ *outline)
 
 {
   FT_Vector_ *pFVar1;
@@ -4807,10 +4806,10 @@ FT_Orientation_ __cdecl FT_Outline_Get_Orientation(FT_Outline_ *param_1)
   byte bVar6;
   
   iVar9 = 0;
-  if ((param_1 == (FT_Outline_ *)0x0) || (param_1->n_points < 1)) {
+  if ((outline == (FT_Outline_ *)0x0) || (outline->n_points < 1)) {
     return FT_ORIENTATION_FILL_RIGHT;
   }
-  FT_Outline_Get_CBox(param_1,&local_38);
+  FT_Outline_Get_CBox(outline,&local_38);
   iVar3 = FT_MSB((local_38.xMin ^ local_38.xMin >> 0x1f) - (local_38.xMin >> 0x1f) |
                  (local_38.xMax ^ local_38.xMax >> 0x1f) - (local_38.xMax >> 0x1f));
   iVar16 = 0;
@@ -4818,15 +4817,15 @@ FT_Orientation_ __cdecl FT_Outline_Get_Orientation(FT_Outline_ *param_1)
     iVar16 = iVar3 + -0xe;
   }
   iVar4 = FT_MSB(local_38.yMax - local_38.yMin);
-  lVar15 = (longlong)param_1->n_contours;
-  pFVar1 = param_1->points;
+  lVar15 = (longlong)outline->n_contours;
+  pFVar1 = outline->points;
   iVar3 = 0;
   if (0 < iVar4 + -0xe) {
     iVar3 = iVar4 + -0xe;
   }
   iVar4 = 0;
   if (0 < lVar15) {
-    psVar10 = param_1->contours;
+    psVar10 = outline->contours;
     do {
       uVar17 = (ulonglong)*psVar10;
       iVar12 = 0;
@@ -4877,29 +4876,29 @@ FT_Orientation_ __cdecl FT_Outline_Get_Orientation(FT_Outline_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-FT_CharMapRec_ * __cdecl find_variant_selector_charmap(FT_FaceRec_ *param_1)
+FT_CharMapRec_ * __cdecl find_variant_selector_charmap(FT_FaceRec_ *face)
 
 {
   FT_CharMapRec_ **ppFVar1;
-  FT_CharMapRec_ *pFVar2;
-  long lVar3;
-  FT_CharMapRec_ **ppFVar4;
+  FT_CharMapRec_ *charmap;
+  long lVar2;
+  FT_CharMapRec_ **ppFVar3;
   
-  ppFVar4 = param_1->charmaps;
-  if (ppFVar4 == (FT_CharMapRec_ **)0x0) {
+  ppFVar3 = face->charmaps;
+  if (ppFVar3 == (FT_CharMapRec_ **)0x0) {
     return (FT_CharMapRec_ *)0x0;
   }
-  ppFVar1 = ppFVar4 + param_1->num_charmaps;
+  ppFVar1 = ppFVar3 + face->num_charmaps;
   while( true ) {
-    if (ppFVar1 <= ppFVar4) {
+    if (ppFVar1 <= ppFVar3) {
       return (FT_CharMapRec_ *)0x0;
     }
-    pFVar2 = *ppFVar4;
-    if (((pFVar2->platform_id == 0) && (pFVar2->encoding_id == 5)) &&
-       (lVar3 = FT_Get_CMap_Format(pFVar2), lVar3 == 0xe)) break;
-    ppFVar4 = ppFVar4 + 1;
+    charmap = *ppFVar3;
+    if (((charmap->platform_id == 0) && (charmap->encoding_id == 5)) &&
+       (lVar2 = FT_Get_CMap_Format(charmap), lVar2 == 0xe)) break;
+    ppFVar3 = ppFVar3 + 1;
   }
-  return *ppFVar4;
+  return *ppFVar3;
 }
 
 
@@ -4908,62 +4907,62 @@ FT_CharMapRec_ * __cdecl find_variant_selector_charmap(FT_FaceRec_ *param_1)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-open_face(FT_DriverRec_ *param_1,FT_StreamRec_ *param_2,long param_3,int param_4,
-         FT_Parameter_ *param_5,FT_FaceRec_ **param_6)
+open_face(FT_DriverRec_ *driver,FT_StreamRec_ *stream,long face_index,int num_params,
+         FT_Parameter_ *params,FT_FaceRec_ **aface)
 
 {
   FT_Driver_ClassRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
-  int iVar3;
-  FT_FaceRec_ *pFVar4;
-  FT_Face_InternalRec_ *pFVar5;
-  FT_Parameter_ *pFVar6;
-  longlong lVar7;
+  FT_MemoryRec_ *memory;
+  int iVar2;
+  FT_FaceRec_ *face;
+  FT_Face_InternalRec_ *P;
+  FT_Parameter_ *pFVar3;
+  longlong lVar4;
   int local_res8 [2];
   
-  pFVar1 = param_1->clazz;
-  pFVar2 = (param_1->root).memory;
-  pFVar5 = (FT_Face_InternalRec_ *)0x0;
-  pFVar4 = ft_mem_alloc(pFVar2,pFVar1->face_object_size,local_res8);
-  iVar3 = local_res8[0];
+  pFVar1 = driver->clazz;
+  memory = (driver->root).memory;
+  P = (FT_Face_InternalRec_ *)0x0;
+  face = ft_mem_alloc(memory,pFVar1->face_object_size,local_res8);
+  iVar2 = local_res8[0];
   if (local_res8[0] == 0) {
-    pFVar4->driver = param_1;
-    pFVar4->memory = pFVar2;
-    pFVar4->stream = param_2;
-    pFVar5 = ft_mem_alloc(pFVar2,0x58,local_res8);
-    iVar3 = local_res8[0];
+    face->driver = driver;
+    face->memory = memory;
+    face->stream = stream;
+    P = ft_mem_alloc(memory,0x58,local_res8);
+    iVar2 = local_res8[0];
     if (local_res8[0] == 0) {
-      lVar7 = 0;
-      pFVar4->internal = pFVar5;
-      pFVar5->incremental_interface = (FT_Incremental_InterfaceRec_ *)0x0;
-      pFVar6 = param_5;
-      if (0 < param_4) {
+      lVar4 = 0;
+      face->internal = P;
+      P->incremental_interface = (FT_Incremental_InterfaceRec_ *)0x0;
+      pFVar3 = params;
+      if (0 < num_params) {
         do {
-          if (pFVar4->internal->incremental_interface != (FT_Incremental_InterfaceRec_ *)0x0) break;
-          if (pFVar6->tag == 0x696e6372) {
-            pFVar4->internal->incremental_interface = pFVar6->data;
+          if (face->internal->incremental_interface != (FT_Incremental_InterfaceRec_ *)0x0) break;
+          if (pFVar3->tag == 0x696e6372) {
+            face->internal->incremental_interface = pFVar3->data;
           }
-          lVar7 = lVar7 + 1;
-          pFVar6 = pFVar6 + 1;
-        } while (lVar7 < param_4);
+          lVar4 = lVar4 + 1;
+          pFVar3 = pFVar3 + 1;
+        } while (lVar4 < num_params);
       }
       if (((pFVar1->init_face ==
             (_func___cdecl_int_FT_StreamRec__ptr_FT_FaceRec__ptr_int_int_FT_Parameter__ptr *)0x0) ||
-          (iVar3 = (*pFVar1->init_face)(param_2,pFVar4,param_3,param_4,param_5), iVar3 == 0)) &&
-         ((iVar3 = find_unicode_charmap(pFVar4), iVar3 == 0 || ((char)iVar3 == '&')))) {
-        *param_6 = pFVar4;
+          (iVar2 = (*pFVar1->init_face)(stream,face,face_index,num_params,params), iVar2 == 0)) &&
+         ((iVar2 = find_unicode_charmap(face), iVar2 == 0 || ((char)iVar2 == '&')))) {
+        *aface = face;
         return 0;
       }
     }
   }
-  destroy_charmaps(pFVar4,pFVar2);
+  destroy_charmaps(face,memory);
   if (pFVar1->done_face != (_func___cdecl_void_FT_FaceRec__ptr *)0x0) {
-    (*pFVar1->done_face)(pFVar4);
+    (*pFVar1->done_face)(face);
   }
-  ft_mem_free(pFVar2,pFVar5);
-  ft_mem_free(pFVar2,pFVar4);
-  *param_6 = (FT_FaceRec_ *)0x0;
-  return iVar3;
+  ft_mem_free(memory,P);
+  ft_mem_free(memory,face);
+  *aface = (FT_FaceRec_ *)0x0;
+  return iVar2;
 }
 
 
@@ -4971,19 +4970,19 @@ open_face(FT_DriverRec_ *param_1,FT_StreamRec_ *param_2,long param_3,int param_4
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_New_Face(FT_LibraryRec_ *param_1,char *param_2,long param_3,FT_FaceRec_ **param_4)
+int __cdecl FT_New_Face(FT_LibraryRec_ *library,char *pathname,long face_index,FT_FaceRec_ **aface)
 
 {
   int iVar1;
   FT_Open_Args_ local_48;
   
-  if (param_2 == (char *)0x0) {
+  if (pathname == (char *)0x0) {
     return 6;
   }
   local_48.flags = 4;
   local_48.stream = (FT_StreamRec_ *)0x0;
-  local_48.pathname = param_2;
-  iVar1 = FT_Open_Face(param_1,&local_48,param_3,param_4);
+  local_48.pathname = pathname;
+  iVar1 = FT_Open_Face(library,&local_48,face_index,aface);
   return iVar1;
 }
 
@@ -4993,34 +4992,34 @@ int __cdecl FT_New_Face(FT_LibraryRec_ *param_1,char *param_2,long param_3,FT_Fa
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_New_Memory_Face(FT_LibraryRec_ *param_1,uchar *param_2,long param_3,long param_4,
-                  FT_FaceRec_ **param_5)
+FT_New_Memory_Face(FT_LibraryRec_ *library,uchar *file_base,long file_size,long face_index,
+                  FT_FaceRec_ **aface)
 
 {
   int iVar1;
   FT_Open_Args_ local_48;
   
-  if (param_2 == (uchar *)0x0) {
+  if (file_base == (uchar *)0x0) {
     return 6;
   }
   local_48.flags = 1;
   local_48.stream = (FT_StreamRec_ *)0x0;
-  local_48.memory_base = param_2;
-  local_48.memory_size = param_3;
-  iVar1 = FT_Open_Face(param_1,&local_48,param_4,param_5);
+  local_48.memory_base = file_base;
+  local_48.memory_size = file_size;
+  iVar1 = FT_Open_Face(library,&local_48,face_index,aface);
   return iVar1;
 }
 
 
 // 1430AB230  memory_stream_close  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftobjs.c:1308)
 
-void __cdecl memory_stream_close(FT_StreamRec_ *param_1)
+void __cdecl memory_stream_close(FT_StreamRec_ *stream)
 
 {
-  ft_mem_free(param_1->memory,param_1->base);
-  param_1->size = 0;
-  param_1->base = (uchar *)0x0;
-  param_1->close = (_func___cdecl_void_FT_StreamRec__ptr *)0x0;
+  ft_mem_free(stream->memory,stream->base);
+  stream->size = 0;
+  stream->base = (uchar *)0x0;
+  stream->close = (_func___cdecl_void_FT_StreamRec__ptr *)0x0;
   return;
 }
 
@@ -5030,25 +5029,25 @@ void __cdecl memory_stream_close(FT_StreamRec_ *param_1)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-new_memory_stream(FT_LibraryRec_ *param_1,uchar *param_2,ulong param_3,
-                 _func___cdecl_void_FT_StreamRec__ptr *param_4,FT_StreamRec_ **param_5)
+new_memory_stream(FT_LibraryRec_ *library,uchar *base,ulong size,
+                 _func___cdecl_void_FT_StreamRec__ptr *close,FT_StreamRec_ **astream)
 
 {
-  FT_StreamRec_ *pFVar1;
+  FT_StreamRec_ *stream;
   int local_res8 [2];
   
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  if (param_2 == (uchar *)0x0) {
+  if (base == (uchar *)0x0) {
     return 6;
   }
-  *param_5 = (FT_StreamRec_ *)0x0;
-  pFVar1 = ft_mem_alloc(param_1->memory,0x48,local_res8);
+  *astream = (FT_StreamRec_ *)0x0;
+  stream = ft_mem_alloc(library->memory,0x48,local_res8);
   if (local_res8[0] == 0) {
-    FT_Stream_OpenMemory(pFVar1,param_2,param_3);
-    pFVar1->close = param_4;
-    *param_5 = pFVar1;
+    FT_Stream_OpenMemory(stream,base,size);
+    stream->close = close;
+    *astream = stream;
   }
   return local_res8[0];
 }
@@ -5060,40 +5059,40 @@ new_memory_stream(FT_LibraryRec_ *param_1,uchar *param_2,ulong param_3,
 
 int __cdecl
 open_face_from_buffer
-          (FT_LibraryRec_ *param_1,uchar *param_2,ulong param_3,long param_4,char *param_5,
-          FT_FaceRec_ **param_6)
+          (FT_LibraryRec_ *library,uchar *base,ulong size,long face_index,char *driver_name,
+          FT_FaceRec_ **aface)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  FT_StreamRec_ *pFVar2;
-  int iVar3;
+  FT_MemoryRec_ *memory;
+  FT_StreamRec_ *stream;
+  int iVar1;
   FT_StreamRec_ *local_res8;
   FT_Open_Args_ local_58;
   
-  pFVar1 = param_1->memory;
+  memory = library->memory;
   local_res8 = (FT_StreamRec_ *)0x0;
-  iVar3 = new_memory_stream(param_1,param_2,param_3,memory_stream_close,&local_res8);
-  pFVar2 = local_res8;
-  if (iVar3 == 0) {
+  iVar1 = new_memory_stream(library,base,size,memory_stream_close,&local_res8);
+  stream = local_res8;
+  if (iVar1 == 0) {
     local_58.flags = 2;
     local_58.stream = local_res8;
-    if (param_5 != (char *)0x0) {
+    if (driver_name != (char *)0x0) {
       local_58.flags = 10;
-      local_58.driver = FT_Get_Module(param_1,param_5);
+      local_58.driver = FT_Get_Module(library,driver_name);
     }
-    iVar3 = FT_Open_Face(param_1,&local_58,param_4,param_6);
-    if (iVar3 == 0) {
-      (*param_6)->face_flags = (*param_6)->face_flags & 0xfffffbff;
+    iVar1 = FT_Open_Face(library,&local_58,face_index,aface);
+    if (iVar1 == 0) {
+      (*aface)->face_flags = (*aface)->face_flags & 0xfffffbff;
     }
     else {
-      FT_Stream_Close(pFVar2);
-      ft_mem_free(pFVar1,pFVar2);
+      FT_Stream_Close(stream);
+      ft_mem_free(memory,stream);
     }
   }
   else {
-    ft_mem_free(pFVar1,param_2);
+    ft_mem_free(memory,base);
   }
-  return iVar3;
+  return iVar1;
 }
 
 
@@ -5101,7 +5100,7 @@ open_face_from_buffer
 
 int __cdecl
 ft_lookup_PS_in_sfnt_stream
-          (FT_StreamRec_ *param_1,long param_2,ulong *param_3,ulong *param_4,uchar *param_5)
+          (FT_StreamRec_ *stream,long face_index,ulong *offset,ulong *length,uchar *is_sfnt_cid)
 
 {
   uchar *puVar1;
@@ -5111,67 +5110,67 @@ ft_lookup_PS_in_sfnt_stream
   ulong uVar5;
   int iVar6;
   
-  puVar1 = param_5;
+  puVar1 = is_sfnt_cid;
   iVar6 = 0;
-  *param_3 = 0;
-  *param_4 = 0;
-  *param_5 = '\0';
-  uVar3 = FT_Stream_ReadULong(param_1,(int *)&param_5);
-  iVar4 = (int)param_5;
-  if ((int)param_5 == 0) {
+  *offset = 0;
+  *length = 0;
+  *is_sfnt_cid = '\0';
+  uVar3 = FT_Stream_ReadULong(stream,(int *)&is_sfnt_cid);
+  iVar4 = (int)is_sfnt_cid;
+  if ((int)is_sfnt_cid == 0) {
     if (uVar3 != 0x74797031) {
       return 2;
     }
-    uVar2 = FT_Stream_ReadUShort(param_1,(int *)&param_5);
-    iVar4 = (int)param_5;
-    if ((int)param_5 == 0) {
-      iVar4 = FT_Stream_Skip(param_1,6);
+    uVar2 = FT_Stream_ReadUShort(stream,(int *)&is_sfnt_cid);
+    iVar4 = (int)is_sfnt_cid;
+    if ((int)is_sfnt_cid == 0) {
+      iVar4 = FT_Stream_Skip(stream,6);
       if (iVar4 == 0) {
         iVar4 = -1;
         *puVar1 = '\0';
-        param_5._0_4_ = 0;
+        is_sfnt_cid._0_4_ = 0;
         if (uVar2 != 0) {
           do {
-            uVar3 = FT_Stream_ReadULong(param_1,(int *)&param_5);
-            if ((int)param_5 != 0) {
-              return (int)param_5;
+            uVar3 = FT_Stream_ReadULong(stream,(int *)&is_sfnt_cid);
+            if ((int)is_sfnt_cid != 0) {
+              return (int)is_sfnt_cid;
             }
-            param_5._0_4_ = FT_Stream_Skip(param_1,4);
-            if ((int)param_5 != 0) {
-              return (int)param_5;
+            is_sfnt_cid._0_4_ = FT_Stream_Skip(stream,4);
+            if ((int)is_sfnt_cid != 0) {
+              return (int)is_sfnt_cid;
             }
-            uVar5 = FT_Stream_ReadULong(param_1,(int *)&param_5);
-            *param_3 = uVar5;
-            if ((int)param_5 != 0) {
-              return (int)param_5;
+            uVar5 = FT_Stream_ReadULong(stream,(int *)&is_sfnt_cid);
+            *offset = uVar5;
+            if ((int)is_sfnt_cid != 0) {
+              return (int)is_sfnt_cid;
             }
-            uVar5 = FT_Stream_ReadULong(param_1,(int *)&param_5);
-            *param_4 = uVar5;
-            if ((int)param_5 != 0) {
-              return (int)param_5;
+            uVar5 = FT_Stream_ReadULong(stream,(int *)&is_sfnt_cid);
+            *length = uVar5;
+            if ((int)is_sfnt_cid != 0) {
+              return (int)is_sfnt_cid;
             }
             if (uVar3 == 0x43494420) {
-              *param_3 = *param_3 + 0x16;
-              *param_4 = *param_4 - 0x16;
+              *offset = *offset + 0x16;
+              *length = *length - 0x16;
               *puVar1 = '\x01';
 joined_r0x0001430aa1c9:
               iVar4 = iVar4 + 1;
-              if (param_2 < 0) {
+              if (face_index < 0) {
                 return 0;
               }
 LAB_1430aa1ef:
-              if (iVar4 == param_2) {
+              if (iVar4 == face_index) {
                 return 0;
               }
             }
             else {
               if (uVar3 == 0x54595031) {
-                *param_3 = *param_3 + 0x18;
-                *param_4 = *param_4 - 0x18;
+                *offset = *offset + 0x18;
+                *length = *length - 0x18;
                 *puVar1 = '\0';
                 goto joined_r0x0001430aa1c9;
               }
-              if (-1 < param_2) goto LAB_1430aa1ef;
+              if (-1 < face_index) goto LAB_1430aa1ef;
             }
             iVar6 = iVar6 + 1;
           } while (iVar6 < (int)(uint)uVar2);
@@ -5190,43 +5189,43 @@ LAB_1430aa1ef:
 
 int __cdecl
 open_face_PS_from_sfnt_stream
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,int param_4,
-          FT_Parameter_ *param_5,FT_FaceRec_ **param_6)
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,long face_index,int num_params,
+          FT_Parameter_ *params,FT_FaceRec_ **aface)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  ulong uVar2;
-  int iVar3;
-  int iVar4;
-  uchar *puVar5;
-  char *pcVar6;
-  long lVar7;
+  FT_MemoryRec_ *memory;
+  ulong pos;
+  int iVar1;
+  int iVar2;
+  uchar *buffer;
+  char *driver_name;
+  long face_index_00;
   ulong local_res8 [2];
   int local_res20 [2];
   ulong local_38 [4];
   
-  pFVar1 = param_1->memory;
-  local_res20[0] = param_4;
-  uVar2 = FT_Stream_Pos(param_2);
-  iVar3 = ft_lookup_PS_in_sfnt_stream(param_2,param_3,local_38,local_res8,(uchar *)local_res20);
-  param_5._0_4_ = iVar3;
-  if ((((iVar3 == 0) && (iVar4 = FT_Stream_Seek(param_2,local_38[0] + uVar2), iVar4 == 0)) &&
-      (puVar5 = ft_mem_alloc(pFVar1,local_res8[0],(int *)&param_5), iVar3 = (int)param_5,
-      (int)param_5 == 0)) && (iVar3 = FT_Stream_Read(param_2,puVar5,local_res8[0]), iVar3 == 0)) {
-    pcVar6 = "type1";
+  memory = library->memory;
+  local_res20[0] = num_params;
+  pos = FT_Stream_Pos(stream);
+  iVar1 = ft_lookup_PS_in_sfnt_stream(stream,face_index,local_38,local_res8,(uchar *)local_res20);
+  params._0_4_ = iVar1;
+  if ((((iVar1 == 0) && (iVar2 = FT_Stream_Seek(stream,local_38[0] + pos), iVar2 == 0)) &&
+      (buffer = ft_mem_alloc(memory,local_res8[0],(int *)&params), iVar1 = (int)params,
+      (int)params == 0)) && (iVar1 = FT_Stream_Read(stream,buffer,local_res8[0]), iVar1 == 0)) {
+    driver_name = "type1";
     if ((char)local_res20[0] != '\0') {
-      pcVar6 = "cid";
+      driver_name = "cid";
     }
-    lVar7 = 0;
-    if (param_3 < 0) {
-      lVar7 = param_3;
+    face_index_00 = 0;
+    if (face_index < 0) {
+      face_index_00 = face_index;
     }
-    iVar3 = open_face_from_buffer(param_1,puVar5,local_res8[0],lVar7,pcVar6,param_6);
+    iVar1 = open_face_from_buffer(library,buffer,local_res8[0],face_index_00,driver_name,aface);
   }
-  if (((char)iVar3 == '\x02') && (iVar4 = FT_Stream_Seek(param_2,uVar2), iVar4 != 0)) {
-    return iVar4;
+  if (((char)iVar1 == '\x02') && (iVar2 = FT_Stream_Seek(stream,pos), iVar2 != 0)) {
+    return iVar2;
   }
-  return iVar3;
+  return iVar1;
 }
 
 
@@ -5236,154 +5235,154 @@ open_face_PS_from_sfnt_stream
 
 int __cdecl
 Mac_Read_POST_Resource
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long *param_3,long param_4,long param_5,
-          FT_FaceRec_ **param_6)
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,long *offsets,long resource_cnt,
+          long face_index,FT_FaceRec_ **aface)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  ushort uVar2;
-  ulong uVar3;
-  int iVar4;
-  uchar *puVar5;
-  uchar *puVar6;
+  FT_MemoryRec_ *memory;
+  ushort uVar1;
+  ulong uVar2;
+  int iVar3;
+  uchar *base;
+  uchar *puVar4;
+  int iVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
+  longlong lVar8;
   int iVar9;
-  longlong lVar10;
-  int iVar11;
-  ulonglong uVar13;
-  longlong lVar14;
-  int iVar15;
-  int iVar16;
+  ulonglong uVar11;
+  longlong lVar12;
+  int iVar13;
+  int iVar14;
   int local_58;
   int local_54;
   int local_50;
   longlong local_48;
   FT_MemoryRec_ *local_40;
-  ulonglong uVar12;
+  ulonglong uVar10;
   
-  pFVar1 = param_1->memory;
+  memory = library->memory;
   local_58 = 1;
-  if (1 < param_5 + 1U) {
+  if (1 < face_index + 1U) {
     return 1;
   }
-  lVar10 = 0;
-  iVar16 = 0;
-  lVar14 = (longlong)param_4;
-  local_48 = lVar14;
-  local_40 = pFVar1;
-  if (0 < param_4) {
+  lVar8 = 0;
+  iVar14 = 0;
+  lVar12 = (longlong)resource_cnt;
+  local_48 = lVar12;
+  local_40 = memory;
+  if (0 < resource_cnt) {
     do {
-      local_58 = FT_Stream_Seek(param_2,param_3[lVar10]);
+      local_58 = FT_Stream_Seek(stream,offsets[lVar8]);
       if (local_58 != 0) {
         return local_58;
       }
-      uVar3 = FT_Stream_ReadULong(param_2,&local_58);
+      uVar2 = FT_Stream_ReadULong(stream,&local_58);
       if (local_58 != 0) {
         return local_58;
       }
-      lVar10 = lVar10 + 1;
-      iVar16 = iVar16 + uVar3 + 6;
-    } while (lVar10 < lVar14);
+      lVar8 = lVar8 + 1;
+      iVar14 = iVar14 + uVar2 + 6;
+    } while (lVar8 < lVar12);
   }
-  iVar8 = iVar16 + 2;
-  local_50 = iVar8;
-  puVar5 = ft_mem_alloc(pFVar1,iVar8,&local_58);
-  iVar4 = local_58;
+  iVar6 = iVar14 + 2;
+  local_50 = iVar6;
+  base = ft_mem_alloc(memory,iVar6,&local_58);
+  iVar3 = local_58;
   if (local_58 == 0) {
-    uVar12 = 0;
-    iVar11 = 0;
-    puVar5[0] = 0x80;
-    puVar5[1] = '\x01';
-    puVar5[2] = '\0';
-    puVar5[3] = '\0';
-    lVar10 = 0;
-    puVar5[4] = '\0';
-    puVar5[5] = '\0';
-    iVar9 = 6;
-    param_5 = 2;
-    local_54 = 1;
-    iVar15 = 2;
+    uVar10 = 0;
+    iVar9 = 0;
+    base[0] = 0x80;
+    base[1] = '\x01';
+    base[2] = '\0';
+    base[3] = '\0';
+    lVar8 = 0;
+    base[4] = '\0';
+    base[5] = '\0';
     iVar7 = 6;
+    face_index = 2;
+    local_54 = 1;
+    iVar13 = 2;
+    iVar5 = 6;
     if (0 < local_48) {
       do {
-        iVar9 = iVar7;
-        iVar11 = (int)uVar12;
-        iVar4 = FT_Stream_Seek(param_2,param_3[lVar10]);
-        local_58 = iVar4;
-        if (iVar4 != 0) goto LAB_1430a9274;
-        uVar3 = FT_Stream_ReadULong(param_2,&local_58);
+        iVar7 = iVar5;
+        iVar9 = (int)uVar10;
+        iVar3 = FT_Stream_Seek(stream,offsets[lVar8]);
+        local_58 = iVar3;
+        if (iVar3 != 0) goto LAB_1430a9274;
+        uVar2 = FT_Stream_ReadULong(stream,&local_58);
         if (local_58 != 0) {
           return local_58;
         }
-        uVar2 = FT_Stream_ReadUShort(param_2,&local_58);
+        uVar1 = FT_Stream_ReadUShort(stream,&local_58);
         if (local_58 != 0) {
           return local_58;
         }
-        iVar7 = (int)(uint)uVar2 >> 8;
-        iVar4 = 0;
-        uVar13 = uVar12;
-        if (iVar7 != 0) {
-          uVar13 = 0;
-          if (2 < (int)uVar3) {
-            uVar13 = (ulonglong)(uVar3 - 2);
+        iVar5 = (int)(uint)uVar1 >> 8;
+        iVar3 = 0;
+        uVar11 = uVar10;
+        if (iVar5 != 0) {
+          uVar11 = 0;
+          if (2 < (int)uVar2) {
+            uVar11 = (ulonglong)(uVar2 - 2);
           }
-          uVar3 = (ulong)uVar13;
-          if (iVar7 == local_54) {
-            uVar13 = (ulonglong)(iVar11 + uVar3);
+          uVar2 = (ulong)uVar11;
+          if (iVar5 == local_54) {
+            uVar11 = (ulonglong)(iVar9 + uVar2);
           }
           else {
-            iVar8 = iVar16 + 2;
-            if (iVar8 < param_5 + 3) goto LAB_1430a9274;
-            puVar6 = puVar5 + param_5;
-            *puVar6 = (uchar)uVar12;
-            puVar6[1] = (uchar)(uVar12 >> 8);
-            puVar6[2] = (uchar)(uVar12 >> 0x10);
-            puVar6[3] = (uchar)(uVar12 >> 0x18);
-            iVar15 = param_5;
-            if (iVar7 == 5) break;
-            if (iVar8 < iVar9 + 6) goto LAB_1430a9274;
-            puVar5[iVar9] = 0x80;
-            param_5 = iVar9 + 2;
-            puVar5[iVar9 + 1] = (uchar)(uVar2 >> 8);
-            puVar5[param_5] = '\0';
-            puVar5[iVar9 + 3] = '\0';
-            iVar8 = iVar9 + 5;
-            puVar5[iVar9 + 4] = '\0';
-            iVar9 = iVar9 + 6;
-            puVar5[iVar8] = '\0';
-            local_54 = iVar7;
+            iVar6 = iVar14 + 2;
+            if (iVar6 < face_index + 3) goto LAB_1430a9274;
+            puVar4 = base + face_index;
+            *puVar4 = (uchar)uVar10;
+            puVar4[1] = (uchar)(uVar10 >> 8);
+            puVar4[2] = (uchar)(uVar10 >> 0x10);
+            puVar4[3] = (uchar)(uVar10 >> 0x18);
+            iVar13 = face_index;
+            if (iVar5 == 5) break;
+            if (iVar6 < iVar7 + 6) goto LAB_1430a9274;
+            base[iVar7] = 0x80;
+            face_index = iVar7 + 2;
+            base[iVar7 + 1] = (uchar)(uVar1 >> 8);
+            base[face_index] = '\0';
+            base[iVar7 + 3] = '\0';
+            iVar6 = iVar7 + 5;
+            base[iVar7 + 4] = '\0';
+            iVar7 = iVar7 + 6;
+            base[iVar6] = '\0';
+            local_54 = iVar5;
           }
-          iVar4 = 1;
-          if (((iVar16 < iVar9) || (iVar16 < (int)(uVar3 + iVar9))) ||
-             (iVar4 = FT_Stream_Read(param_2,puVar5 + iVar9,uVar3), iVar9 = uVar3 + iVar9,
-             iVar4 != 0)) goto LAB_1430a9274;
+          iVar3 = 1;
+          if (((iVar14 < iVar7) || (iVar14 < (int)(uVar2 + iVar7))) ||
+             (iVar3 = FT_Stream_Read(stream,base + iVar7,uVar2), iVar7 = uVar2 + iVar7, iVar3 != 0))
+          goto LAB_1430a9274;
         }
-        iVar11 = (int)uVar13;
-        lVar10 = lVar10 + 1;
-        uVar12 = uVar13;
-        iVar8 = local_50;
-        iVar15 = param_5;
-        iVar7 = iVar9;
-      } while (lVar10 < local_48);
+        iVar9 = (int)uVar11;
+        lVar8 = lVar8 + 1;
+        uVar10 = uVar11;
+        iVar6 = local_50;
+        iVar13 = face_index;
+        iVar5 = iVar7;
+      } while (lVar8 < local_48);
     }
-    if (iVar9 + 2 <= iVar8) {
-      puVar5[iVar9] = 0x80;
-      puVar5[iVar9 + 1] = '\x03';
-      if (iVar15 + 3 <= iVar8) {
-        puVar6 = puVar5 + iVar15;
-        puVar6[1] = (uchar)((uint)iVar11 >> 8);
-        puVar6[2] = (uchar)((uint)iVar11 >> 0x10);
-        *puVar6 = (uchar)iVar11;
-        puVar6[3] = (uchar)((uint)iVar11 >> 0x18);
-        iVar16 = open_face_from_buffer(param_1,puVar5,iVar9 + 2,0,"type1",param_6);
-        return iVar16;
+    if (iVar7 + 2 <= iVar6) {
+      base[iVar7] = 0x80;
+      base[iVar7 + 1] = '\x03';
+      if (iVar13 + 3 <= iVar6) {
+        puVar4 = base + iVar13;
+        puVar4[1] = (uchar)((uint)iVar9 >> 8);
+        puVar4[2] = (uchar)((uint)iVar9 >> 0x10);
+        *puVar4 = (uchar)iVar9;
+        puVar4[3] = (uchar)((uint)iVar9 >> 0x18);
+        iVar14 = open_face_from_buffer(library,base,iVar7 + 2,0,"type1",aface);
+        return iVar14;
       }
     }
 LAB_1430a9274:
-    ft_mem_free(local_40,puVar5);
+    ft_mem_free(local_40,base);
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -5393,56 +5392,56 @@ LAB_1430a9274:
 
 int __cdecl
 Mac_Read_sfnt_Resource
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long *param_3,long param_4,long param_5,
-          FT_FaceRec_ **param_6)
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,long *offsets,long resource_cnt,
+          long face_index,FT_FaceRec_ **aface)
 
 {
-  ulong uVar1;
-  FT_MemoryRec_ *pFVar2;
-  bool bVar3;
-  FT_FaceRec_ **ppFVar4;
-  ulong uVar5;
-  int iVar6;
-  int iVar7;
-  int *piVar8;
-  char *pcVar9;
-  long lVar10;
+  ulong pos;
+  FT_MemoryRec_ *memory;
+  bool bVar1;
+  FT_FaceRec_ **aface_00;
+  ulong count;
+  int iVar2;
+  int iVar3;
+  int *buffer;
+  char *driver_name;
+  long face_index_00;
   
-  bVar3 = false;
-  pFVar2 = param_1->memory;
-  lVar10 = param_5;
-  if (param_5 == -1) {
-    lVar10 = 0;
+  bVar1 = false;
+  memory = library->memory;
+  face_index_00 = face_index;
+  if (face_index == -1) {
+    face_index_00 = 0;
   }
-  if (lVar10 < param_4) {
-    uVar1 = param_3[lVar10];
-    param_5 = FT_Stream_Seek(param_2,uVar1);
-    iVar6 = param_5;
-    if ((param_5 == 0) &&
-       (uVar5 = FT_Stream_ReadULong(param_2,&param_5), ppFVar4 = param_6, iVar6 = param_5,
-       param_5 == 0)) {
-      if (uVar5 == 0xffffffff) {
-        iVar6 = 1;
+  if (face_index_00 < resource_cnt) {
+    pos = offsets[face_index_00];
+    face_index = FT_Stream_Seek(stream,pos);
+    iVar2 = face_index;
+    if ((face_index == 0) &&
+       (count = FT_Stream_ReadULong(stream,&face_index), aface_00 = aface, iVar2 = face_index,
+       face_index == 0)) {
+      if (count == 0xffffffff) {
+        iVar2 = 1;
       }
       else {
-        iVar6 = open_face_PS_from_sfnt_stream(param_1,param_2,lVar10,0,(FT_Parameter_ *)0x0,param_6)
-        ;
-        if ((((iVar6 != 0) &&
-             (param_5 = iVar6, iVar7 = FT_Stream_Seek(param_2,uVar1 + 4), iVar7 == 0)) &&
-            (piVar8 = ft_mem_alloc(pFVar2,uVar5,&param_5), iVar6 = param_5, param_5 == 0)) &&
-           (iVar6 = FT_Stream_Read(param_2,(uchar *)piVar8,uVar5), iVar6 == 0)) {
-          if ((4 < (int)uVar5) && (*piVar8 == 0x4f54544f)) {
-            bVar3 = true;
+        iVar2 = open_face_PS_from_sfnt_stream
+                          (library,stream,face_index_00,0,(FT_Parameter_ *)0x0,aface);
+        if ((((iVar2 != 0) &&
+             (face_index = iVar2, iVar3 = FT_Stream_Seek(stream,pos + 4), iVar3 == 0)) &&
+            (buffer = ft_mem_alloc(memory,count,&face_index), iVar2 = face_index, face_index == 0))
+           && (iVar2 = FT_Stream_Read(stream,(uchar *)buffer,count), iVar2 == 0)) {
+          if ((4 < (int)count) && (*buffer == 0x4f54544f)) {
+            bVar1 = true;
           }
-          pcVar9 = "truetype";
-          if (bVar3) {
-            pcVar9 = "cff";
+          driver_name = "truetype";
+          if (bVar1) {
+            driver_name = "cff";
           }
-          iVar6 = open_face_from_buffer(param_1,(uchar *)piVar8,uVar5,0,pcVar9,ppFVar4);
+          iVar2 = open_face_from_buffer(library,(uchar *)buffer,count,0,driver_name,aface_00);
         }
       }
     }
-    return iVar6;
+    return iVar2;
   }
   return 1;
 }
@@ -5453,43 +5452,43 @@ Mac_Read_sfnt_Resource
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-IsMacResource(FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,long param_4,
-             FT_FaceRec_ **param_5)
+IsMacResource(FT_LibraryRec_ *library,FT_StreamRec_ *stream,long resource_offset,long face_index,
+             FT_FaceRec_ **aface)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  int iVar2;
+  FT_MemoryRec_ *memory;
+  int iVar1;
   long local_res8 [2];
   long local_38;
   long local_34;
   long *local_30;
   
-  pFVar1 = param_1->memory;
-  iVar2 = FT_Raccess_Get_HeaderInfo(param_1,param_2,param_3,&local_34,&local_38);
-  if (iVar2 == 0) {
-    iVar2 = FT_Raccess_Get_DataOffsets
-                      (param_1,param_2,local_34,local_38,0x504f5354,&local_30,local_res8);
-    if (iVar2 == 0) {
-      iVar2 = Mac_Read_POST_Resource(param_1,param_2,local_30,local_res8[0],param_4,param_5);
-      ft_mem_free(pFVar1,local_30);
-      if (iVar2 == 0) {
-        (*param_5)->num_faces = 1;
+  memory = library->memory;
+  iVar1 = FT_Raccess_Get_HeaderInfo(library,stream,resource_offset,&local_34,&local_38);
+  if (iVar1 == 0) {
+    iVar1 = FT_Raccess_Get_DataOffsets
+                      (library,stream,local_34,local_38,0x504f5354,&local_30,local_res8);
+    if (iVar1 == 0) {
+      iVar1 = Mac_Read_POST_Resource(library,stream,local_30,local_res8[0],face_index,aface);
+      ft_mem_free(memory,local_30);
+      if (iVar1 == 0) {
+        (*aface)->num_faces = 1;
       }
     }
     else {
-      iVar2 = FT_Raccess_Get_DataOffsets
-                        (param_1,param_2,local_34,local_38,0x73666e74,&local_30,local_res8);
-      if (iVar2 == 0) {
-        iVar2 = Mac_Read_sfnt_Resource
-                          (param_1,param_2,local_30,local_res8[0],param_4 % local_res8[0],param_5);
-        ft_mem_free(pFVar1,local_30);
-        if (iVar2 == 0) {
-          (*param_5)->num_faces = local_res8[0];
+      iVar1 = FT_Raccess_Get_DataOffsets
+                        (library,stream,local_34,local_38,0x73666e74,&local_30,local_res8);
+      if (iVar1 == 0) {
+        iVar1 = Mac_Read_sfnt_Resource
+                          (library,stream,local_30,local_res8[0],face_index % local_res8[0],aface);
+        ft_mem_free(memory,local_30);
+        if (iVar1 == 0) {
+          (*aface)->num_faces = local_res8[0];
         }
       }
     }
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -5498,7 +5497,7 @@ IsMacResource(FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,long p
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-IsMacBinary(FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,FT_FaceRec_ **param_4)
+IsMacBinary(FT_LibraryRec_ *library,FT_StreamRec_ *stream,long face_index,FT_FaceRec_ **aface)
 
 {
   int iVar1;
@@ -5513,20 +5512,20 @@ IsMacBinary(FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,FT_FaceR
   undefined1 local_33;
   undefined1 local_32;
   
-  if (param_2 == (FT_StreamRec_ *)0x0) {
+  if (stream == (FT_StreamRec_ *)0x0) {
     iVar1 = 0x55;
   }
   else {
-    iVar1 = FT_Stream_Seek(param_2,0);
+    iVar1 = FT_Stream_Seek(stream,0);
     if (iVar1 == 0) {
-      iVar1 = FT_Stream_Read(param_2,&local_88,0x80);
+      iVar1 = FT_Stream_Read(stream,&local_88,0x80);
       if (iVar1 == 0) {
         if ((((local_88 == '\0') && (local_3e == '\0')) && (local_36 == '\0')) &&
            ((((byte)(local_87 - 1) < 0x21 && (local_49 == '\0')) && (acStack_86[local_87] == '\0')))
            ) {
-          iVar1 = IsMacResource(param_1,param_2,
+          iVar1 = IsMacResource(library,stream,
                                 (CONCAT31(CONCAT21(CONCAT11(local_35,local_34),local_33),local_32) +
-                                 0x7fU & 0xffffff80) + 0x80,param_3,param_4);
+                                 0x7fU & 0xffffff80) + 0x80,face_index,aface);
         }
         else {
           iVar1 = 2;
@@ -5544,73 +5543,73 @@ IsMacBinary(FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,FT_FaceR
 
 int __cdecl
 load_face_in_embedded_rfork
-          (FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,FT_FaceRec_ **param_4,
-          FT_Open_Args_ *param_5)
+          (FT_LibraryRec_ *library,FT_StreamRec_ *stream,long face_index,FT_FaceRec_ **aface,
+          FT_Open_Args_ *args)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  int iVar2;
-  bool bVar3;
-  uchar uVar4;
-  int iVar5;
-  char **ppcVar6;
-  uint uVar7;
-  longlong lVar8;
+  FT_MemoryRec_ *memory;
+  int iVar1;
+  bool bVar2;
+  uchar uVar3;
+  int iVar4;
+  char **ppcVar5;
+  uint rule_index;
+  longlong lVar6;
   FT_StreamRec_ *local_res8;
   FT_Open_Args_ local_118;
   int local_d8 [10];
   long local_b0 [10];
   char *local_88 [10];
   
-  pFVar1 = param_1->memory;
-  iVar5 = 2;
+  memory = library->memory;
+  iVar4 = 2;
   local_res8 = (FT_StreamRec_ *)0x0;
-  bVar3 = false;
-  FT_Raccess_Guess(param_1,param_2,param_5->pathname,local_88,local_b0,local_d8);
-  uVar7 = 0;
-  ppcVar6 = local_88;
-  lVar8 = 0;
+  bVar2 = false;
+  FT_Raccess_Guess(library,stream,args->pathname,local_88,local_b0,local_d8);
+  rule_index = 0;
+  ppcVar5 = local_88;
+  lVar6 = 0;
   do {
-    uVar4 = ft_raccess_rule_by_darwin_vfs(param_1,uVar7);
-    if (((uVar4 == '\0') || (!bVar3)) && (*(int *)((longlong)local_d8 + lVar8) == 0)) {
-      local_118.pathname = *ppcVar6;
+    uVar3 = ft_raccess_rule_by_darwin_vfs(library,rule_index);
+    if (((uVar3 == '\0') || (!bVar2)) && (*(int *)((longlong)local_d8 + lVar6) == 0)) {
+      local_118.pathname = *ppcVar5;
       local_118.flags = 4;
       if (local_118.pathname == (char *)0x0) {
-        local_118.pathname = param_5->pathname;
+        local_118.pathname = args->pathname;
       }
-      iVar5 = FT_Stream_New(param_1,&local_118,&local_res8);
-      if ((uVar4 != '\0') && ((char)iVar5 == 'Q')) {
-        bVar3 = true;
+      iVar4 = FT_Stream_New(library,&local_118,&local_res8);
+      if ((uVar3 != '\0') && ((char)iVar4 == 'Q')) {
+        bVar2 = true;
       }
-      if (iVar5 == 0) {
-        iVar5 = IsMacResource(param_1,local_res8,*(long *)((longlong)local_b0 + lVar8),param_3,
-                              param_4);
+      if (iVar4 == 0) {
+        iVar4 = IsMacResource(library,local_res8,*(long *)((longlong)local_b0 + lVar6),face_index,
+                              aface);
         FT_Stream_Free(local_res8,0);
-        if (iVar5 == 0) break;
-        if (uVar4 != '\0') {
-          bVar3 = true;
+        if (iVar4 == 0) break;
+        if (uVar3 != '\0') {
+          bVar2 = true;
         }
       }
     }
-    uVar7 = uVar7 + 1;
-    ppcVar6 = ppcVar6 + 1;
-    lVar8 = lVar8 + 4;
-  } while ((int)uVar7 < 9);
-  ppcVar6 = local_88;
-  lVar8 = 9;
+    rule_index = rule_index + 1;
+    ppcVar5 = ppcVar5 + 1;
+    lVar6 = lVar6 + 4;
+  } while ((int)rule_index < 9);
+  ppcVar5 = local_88;
+  lVar6 = 9;
   do {
-    if (*ppcVar6 != (char *)0x0) {
-      ft_mem_free(pFVar1,*ppcVar6);
-      *ppcVar6 = (char *)0x0;
+    if (*ppcVar5 != (char *)0x0) {
+      ft_mem_free(memory,*ppcVar5);
+      *ppcVar5 = (char *)0x0;
     }
-    ppcVar6 = ppcVar6 + 1;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
-  iVar2 = 0;
-  if (iVar5 != 0) {
-    iVar2 = 2;
+    ppcVar5 = ppcVar5 + 1;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
+  iVar1 = 0;
+  if (iVar4 != 0) {
+    iVar1 = 2;
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -5619,18 +5618,18 @@ load_face_in_embedded_rfork
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-load_mac_face(FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,FT_FaceRec_ **param_4,
-             FT_Open_Args_ *param_5)
+load_mac_face(FT_LibraryRec_ *library,FT_StreamRec_ *stream,long face_index,FT_FaceRec_ **aface,
+             FT_Open_Args_ *args)
 
 {
   uint uVar1;
   
-  uVar1 = IsMacBinary(param_1,param_2,param_3,param_4);
+  uVar1 = IsMacBinary(library,stream,face_index,aface);
   if ((char)uVar1 == '\x02') {
-    uVar1 = IsMacResource(param_1,param_2,0,param_3,param_4);
+    uVar1 = IsMacResource(library,stream,0,face_index,aface);
   }
-  if ((((uVar1 & 0xff) == 2) || ((uVar1 & 0xff) == 0x55)) && ((param_5->flags & 4) != 0)) {
-    uVar1 = load_face_in_embedded_rfork(param_1,param_2,param_3,param_4,param_5);
+  if ((((uVar1 & 0xff) == 2) || ((uVar1 & 0xff) == 0x55)) && ((args->flags & 4) != 0)) {
+    uVar1 = load_face_in_embedded_rfork(library,stream,face_index,aface,args);
   }
   return uVar1;
 }
@@ -5641,129 +5640,129 @@ load_mac_face(FT_LibraryRec_ *param_1,FT_StreamRec_ *param_2,long param_3,FT_Fac
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_Open_Face(FT_LibraryRec_ *param_1,FT_Open_Args_ *param_2,long param_3,FT_FaceRec_ **param_4)
+FT_Open_Face(FT_LibraryRec_ *library,FT_Open_Args_ *args,long face_index,FT_FaceRec_ **aface)
 
 {
   short *psVar1;
   short sVar2;
   FT_Face_InternalRec_ *pFVar3;
-  FT_StreamRec_ *pFVar4;
-  uint uVar5;
-  int iVar6;
-  uint uVar7;
-  FT_Parameter_ *pFVar8;
-  FT_ListNodeRec_ *pFVar9;
-  FT_FaceRec_ *pFVar10;
+  FT_StreamRec_ *stream;
+  uint uVar4;
+  int iVar5;
+  uint uVar6;
+  FT_Parameter_ *pFVar7;
+  FT_ListNodeRec_ *node;
+  FT_FaceRec_ *pFVar8;
+  int iVar9;
+  FT_FaceRec_ *face;
+  FT_MemoryRec_ *memory;
+  longlong lVar10;
   int iVar11;
   FT_FaceRec_ *pFVar12;
-  FT_MemoryRec_ *pFVar13;
-  longlong lVar14;
-  int iVar15;
-  FT_FaceRec_ *pFVar16;
-  FT_ModuleRec_ **ppFVar17;
+  FT_ModuleRec_ **ppFVar13;
   FT_StreamRec_ *local_58;
   FT_FaceRec_ *local_50;
   FT_MemoryRec_ *local_48;
   FT_SizeRec_ *local_40;
   
-  pFVar10 = (FT_FaceRec_ *)0x0;
+  pFVar8 = (FT_FaceRec_ *)0x0;
   local_48 = (FT_MemoryRec_ *)0x0;
   local_58 = (FT_StreamRec_ *)0x0;
   local_50 = (FT_FaceRec_ *)0x0;
-  if (((param_4 == (FT_FaceRec_ **)0x0) && (-1 < param_3)) || (param_2 == (FT_Open_Args_ *)0x0)) {
+  if (((aface == (FT_FaceRec_ **)0x0) && (-1 < face_index)) || (args == (FT_Open_Args_ *)0x0)) {
     return 6;
   }
-  if (((param_2->flags & 2) == 0) || (param_2->stream == (FT_StreamRec_ *)0x0)) {
-    iVar11 = 0;
+  if (((args->flags & 2) == 0) || (args->stream == (FT_StreamRec_ *)0x0)) {
+    iVar9 = 0;
   }
   else {
-    iVar11 = 1;
+    iVar9 = 1;
   }
-  uVar5 = FT_Stream_New(param_1,param_2,&local_58);
-  pFVar4 = local_58;
-  pFVar12 = pFVar10;
-  if (uVar5 == 0) {
-    local_48 = param_1->memory;
-    if (((param_2->flags & 8) == 0) ||
-       (pFVar16 = (FT_FaceRec_ *)param_2->driver, pFVar16 == (FT_FaceRec_ *)0x0)) {
-      ppFVar17 = param_1->modules;
-      uVar5 = 0xb;
-      local_40 = (FT_SizeRec_ *)(ppFVar17 + param_1->num_modules);
-      if (ppFVar17 < local_40) {
+  uVar4 = FT_Stream_New(library,args,&local_58);
+  stream = local_58;
+  face = pFVar8;
+  if (uVar4 == 0) {
+    local_48 = library->memory;
+    if (((args->flags & 8) == 0) ||
+       (pFVar12 = (FT_FaceRec_ *)args->driver, pFVar12 == (FT_FaceRec_ *)0x0)) {
+      ppFVar13 = library->modules;
+      uVar4 = 0xb;
+      local_40 = (FT_SizeRec_ *)(ppFVar13 + library->num_modules);
+      if (ppFVar13 < local_40) {
         do {
-          pFVar16 = (FT_FaceRec_ *)*ppFVar17;
-          if ((**(byte **)pFVar16 & 1) != 0) {
-            iVar15 = 0;
-            pFVar8 = (FT_Parameter_ *)0x0;
-            if ((param_2->flags & 0x10) != 0) {
-              iVar15 = param_2->num_params;
-              pFVar8 = param_2->params;
+          pFVar12 = (FT_FaceRec_ *)*ppFVar13;
+          if ((**(byte **)pFVar12 & 1) != 0) {
+            iVar11 = 0;
+            pFVar7 = (FT_Parameter_ *)0x0;
+            if ((args->flags & 0x10) != 0) {
+              iVar11 = args->num_params;
+              pFVar7 = args->params;
             }
-            uVar5 = open_face((FT_DriverRec_ *)pFVar16,pFVar4,param_3,iVar15,pFVar8,&local_50);
-            local_58 = (FT_StreamRec_ *)CONCAT44(local_58._4_4_,uVar5);
-            if (uVar5 == 0) goto LAB_1430a4e84;
-            iVar6 = strcmp((*ppFVar17)->clazz->module_name,"truetype");
-            pFVar10 = pFVar16;
-            if ((iVar6 == 0) && ((char)uVar5 == -0x72)) {
-              iVar6 = FT_Stream_Seek(pFVar4,0);
-              pFVar12 = local_50;
-              if (iVar6 != 0) break;
-              uVar5 = open_face_PS_from_sfnt_stream(param_1,pFVar4,param_3,iVar15,pFVar8,param_4);
-              if (uVar5 == 0) goto LAB_1430a4e69;
+            uVar4 = open_face((FT_DriverRec_ *)pFVar12,stream,face_index,iVar11,pFVar7,&local_50);
+            local_58 = (FT_StreamRec_ *)CONCAT44(local_58._4_4_,uVar4);
+            if (uVar4 == 0) goto LAB_1430a4e84;
+            iVar5 = strcmp((*ppFVar13)->clazz->module_name,"truetype");
+            pFVar8 = pFVar12;
+            if ((iVar5 == 0) && ((char)uVar4 == -0x72)) {
+              iVar5 = FT_Stream_Seek(stream,0);
+              face = local_50;
+              if (iVar5 != 0) break;
+              uVar4 = open_face_PS_from_sfnt_stream(library,stream,face_index,iVar11,pFVar7,aface);
+              if (uVar4 == 0) goto LAB_1430a4e69;
             }
-            pFVar12 = local_50;
-            if ((char)uVar5 != '\x02') break;
+            face = local_50;
+            if ((char)uVar4 != '\x02') break;
           }
-          ppFVar17 = ppFVar17 + 1;
-          pFVar12 = local_50;
-        } while (ppFVar17 < local_40);
+          ppFVar13 = ppFVar13 + 1;
+          face = local_50;
+        } while (ppFVar13 < local_40);
       }
       goto LAB_1430a4e2d;
     }
-    if ((**(byte **)pFVar16 & 1) == 0) {
-      uVar5 = 0x20;
+    if ((**(byte **)pFVar12 & 1) == 0) {
+      uVar4 = 0x20;
     }
     else {
-      iVar15 = 0;
-      pFVar8 = (FT_Parameter_ *)0x0;
-      if ((param_2->flags & 0x10) != 0) {
-        iVar15 = param_2->num_params;
-        pFVar8 = param_2->params;
+      iVar11 = 0;
+      pFVar7 = (FT_Parameter_ *)0x0;
+      if ((args->flags & 0x10) != 0) {
+        iVar11 = args->num_params;
+        pFVar7 = args->params;
       }
-      uVar5 = open_face((FT_DriverRec_ *)pFVar16,local_58,param_3,iVar15,pFVar8,&local_50);
-      local_58 = (FT_StreamRec_ *)CONCAT44(local_58._4_4_,uVar5);
-      pFVar12 = local_50;
-      if (uVar5 == 0) {
+      uVar4 = open_face((FT_DriverRec_ *)pFVar12,local_58,face_index,iVar11,pFVar7,&local_50);
+      local_58 = (FT_StreamRec_ *)CONCAT44(local_58._4_4_,uVar4);
+      face = local_50;
+      if (uVar4 == 0) {
 LAB_1430a4e84:
-        pFVar13 = local_48;
-        pFVar12 = local_50;
-        if ((char)iVar11 != '\0') {
+        memory = local_48;
+        face = local_50;
+        if ((char)iVar9 != '\0') {
           local_50->face_flags = local_50->face_flags | 0x400;
         }
-        pFVar9 = ft_mem_alloc(local_48,0x18,(int *)&local_58);
-        uVar5 = (uint)local_58;
+        node = ft_mem_alloc(local_48,0x18,(int *)&local_58);
+        uVar4 = (uint)local_58;
         if ((uint)local_58 == 0) {
-          pFVar9->data = pFVar12;
-          FT_List_Add(&pFVar12->driver->faces_list,pFVar9);
-          if (-1 < param_3) {
-            uVar5 = FT_New_GlyphSlot(pFVar12,(FT_GlyphSlotRec_ **)0x0);
-            if ((uVar5 != 0) || (uVar5 = FT_New_Size(pFVar12,&local_40), uVar5 != 0))
+          node->data = face;
+          FT_List_Add(&face->driver->faces_list,node);
+          if (-1 < face_index) {
+            uVar4 = FT_New_GlyphSlot(face,(FT_GlyphSlotRec_ **)0x0);
+            if ((uVar4 != 0) || (uVar4 = FT_New_Size(face,&local_40), uVar4 != 0))
             goto LAB_1430a4fcd;
-            pFVar12->size = local_40;
+            face->size = local_40;
           }
-          if ((pFVar12->face_flags & 1) != 0) {
-            if (pFVar12->height < 0) {
-              pFVar12->height = -pFVar12->height;
+          if ((face->face_flags & 1) != 0) {
+            if (face->height < 0) {
+              face->height = -face->height;
             }
-            if ((pFVar12->face_flags & 0x20) == 0) {
-              pFVar12->max_advance_height = pFVar12->height;
+            if ((face->face_flags & 0x20) == 0) {
+              face->max_advance_height = face->height;
             }
           }
-          if (((pFVar12->face_flags & 2) != 0) && (iVar11 = 0, 0 < pFVar12->num_fixed_sizes)) {
-            lVar14 = 0;
+          if (((face->face_flags & 2) != 0) && (iVar9 = 0, 0 < face->num_fixed_sizes)) {
+            lVar10 = 0;
             do {
-              psVar1 = (short *)((longlong)&pFVar12->available_sizes->height + lVar14);
-              sVar2 = *(short *)((longlong)&pFVar12->available_sizes->height + lVar14);
+              psVar1 = (short *)((longlong)&face->available_sizes->height + lVar10);
+              sVar2 = *(short *)((longlong)&face->available_sizes->height + lVar10);
               if (sVar2 < 0) {
                 *psVar1 = -sVar2;
               }
@@ -5773,54 +5772,54 @@ LAB_1430a4e84:
               if (*(int *)(psVar1 + 6) < 0) {
                 *(int *)(psVar1 + 6) = -*(int *)(psVar1 + 6);
               }
-              iVar11 = iVar11 + 1;
-              lVar14 = lVar14 + 0x10;
-            } while (iVar11 < pFVar12->num_fixed_sizes);
+              iVar9 = iVar9 + 1;
+              lVar10 = lVar10 + 0x10;
+            } while (iVar9 < face->num_fixed_sizes);
           }
-          pFVar3 = pFVar12->internal;
+          pFVar3 = face->internal;
           (pFVar3->transform_matrix).xx = 0x10000;
           (pFVar3->transform_matrix).xy = 0;
           (pFVar3->transform_matrix).yx = 0;
           *(undefined8 *)&(pFVar3->transform_matrix).yy = 0x10000;
           (pFVar3->transform_delta).y = 0;
           pFVar3->refcount = 1;
-          if (param_4 != (FT_FaceRec_ **)0x0) {
-            *param_4 = pFVar12;
-            return uVar5;
+          if (aface != (FT_FaceRec_ **)0x0) {
+            *aface = face;
+            return uVar4;
           }
 LAB_1430a4fd2:
-          FT_Done_Face(pFVar12);
-          return uVar5;
+          FT_Done_Face(face);
+          return uVar4;
         }
 LAB_1430a4fcd:
-        if (pFVar9 != (FT_ListNodeRec_ *)0x0) goto LAB_1430a4fd2;
+        if (node != (FT_ListNodeRec_ *)0x0) goto LAB_1430a4fd2;
         goto LAB_1430a4ff8;
       }
     }
   }
   else {
 LAB_1430a4e2d:
-    uVar7 = uVar5 & 0xff;
-    pFVar16 = pFVar10;
-    if (((uVar7 == 0x51) || (uVar7 == 2)) || (uVar7 == 0x55)) {
-      uVar5 = load_mac_face(param_1,pFVar4,param_3,param_4,param_2);
-      if (uVar5 == 0) {
+    uVar6 = uVar4 & 0xff;
+    pFVar12 = pFVar8;
+    if (((uVar6 == 0x51) || (uVar6 == 2)) || (uVar6 == 0x55)) {
+      uVar4 = load_mac_face(library,stream,face_index,aface,args);
+      if (uVar4 == 0) {
 LAB_1430a4e69:
-        FT_Stream_Free(pFVar4,iVar11);
+        FT_Stream_Free(stream,iVar9);
         return 0;
       }
-      if ((char)uVar5 == '\x02') {
-        uVar5 = 2;
+      if ((char)uVar4 == '\x02') {
+        uVar4 = 2;
       }
     }
   }
-  FT_Stream_Free(pFVar4,iVar11);
-  pFVar13 = local_48;
+  FT_Stream_Free(stream,iVar9);
+  memory = local_48;
 LAB_1430a4ff8:
-  if (pFVar12 != (FT_FaceRec_ *)0x0) {
-    destroy_face(pFVar13,pFVar12,(FT_DriverRec_ *)pFVar16);
+  if (face != (FT_FaceRec_ *)0x0) {
+    destroy_face(memory,face,(FT_DriverRec_ *)pFVar12);
   }
-  return uVar5;
+  return uVar4;
 }
 
 
@@ -5828,19 +5827,19 @@ LAB_1430a4ff8:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Attach_File(FT_FaceRec_ *param_1,char *param_2)
+int __cdecl FT_Attach_File(FT_FaceRec_ *face,char *filepathname)
 
 {
   int iVar1;
   FT_Open_Args_ local_48;
   
-  if (param_2 == (char *)0x0) {
+  if (filepathname == (char *)0x0) {
     return 6;
   }
   local_48.stream = (FT_StreamRec_ *)0x0;
   local_48.flags = 4;
-  local_48.pathname = param_2;
-  iVar1 = FT_Attach_Stream(param_1,&local_48);
+  local_48.pathname = filepathname;
+  iVar1 = FT_Attach_Stream(face,&local_48);
   return iVar1;
 }
 
@@ -5849,7 +5848,7 @@ int __cdecl FT_Attach_File(FT_FaceRec_ *param_1,char *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Attach_Stream(FT_FaceRec_ *param_1,FT_Open_Args_ *param_2)
+int __cdecl FT_Attach_Stream(FT_FaceRec_ *face,FT_Open_Args_ *parameters)
 
 {
   FT_DriverRec_ *pFVar1;
@@ -5858,21 +5857,21 @@ int __cdecl FT_Attach_Stream(FT_FaceRec_ *param_1,FT_Open_Args_ *param_2)
   int iVar4;
   FT_StreamRec_ *local_res8;
   
-  if (param_1 == (FT_FaceRec_ *)0x0) {
+  if (face == (FT_FaceRec_ *)0x0) {
     return 0x23;
   }
-  pFVar1 = param_1->driver;
+  pFVar1 = face->driver;
   if (pFVar1 == (FT_DriverRec_ *)0x0) {
     return 0x22;
   }
-  iVar4 = FT_Stream_New((pFVar1->root).library,param_2,&local_res8);
+  iVar4 = FT_Stream_New((pFVar1->root).library,parameters,&local_res8);
   if (iVar4 == 0) {
     iVar4 = 7;
     p_Var2 = pFVar1->clazz->attach_file;
     if (p_Var2 != (_func___cdecl_int_FT_FaceRec__ptr_FT_StreamRec__ptr *)0x0) {
-      iVar4 = (*p_Var2)(param_1,local_res8);
+      iVar4 = (*p_Var2)(face,local_res8);
     }
-    if ((param_2->stream == (FT_StreamRec_ *)0x0) || ((param_2->flags & 2) == 0)) {
+    if ((parameters->stream == (FT_StreamRec_ *)0x0) || ((parameters->flags & 2) == 0)) {
       bVar3 = 0;
     }
     else {
@@ -5888,12 +5887,12 @@ int __cdecl FT_Attach_Stream(FT_FaceRec_ *param_1,FT_Open_Args_ *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Reference_Face(FT_FaceRec_ *param_1)
+int __cdecl FT_Reference_Face(FT_FaceRec_ *face)
 
 {
   int *piVar1;
   
-  piVar1 = &param_1->internal->refcount;
+  piVar1 = &face->internal->refcount;
   *piVar1 = *piVar1 + 1;
   return 0;
 }
@@ -5903,34 +5902,34 @@ int __cdecl FT_Reference_Face(FT_FaceRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Done_Face(FT_FaceRec_ *param_1)
+int __cdecl FT_Done_Face(FT_FaceRec_ *face)
 
 {
   int *piVar1;
-  FT_DriverRec_ *pFVar2;
-  FT_MemoryRec_ *pFVar3;
-  int iVar4;
-  FT_ListNodeRec_ *pFVar5;
+  FT_DriverRec_ *driver;
+  FT_MemoryRec_ *memory;
+  int iVar2;
+  FT_ListNodeRec_ *node;
   
-  if ((param_1 != (FT_FaceRec_ *)0x0) && (param_1->driver != (FT_DriverRec_ *)0x0)) {
-    piVar1 = &param_1->internal->refcount;
+  if ((face != (FT_FaceRec_ *)0x0) && (face->driver != (FT_DriverRec_ *)0x0)) {
+    piVar1 = &face->internal->refcount;
     *piVar1 = *piVar1 + -1;
-    if (0 < param_1->internal->refcount) {
+    if (0 < face->internal->refcount) {
       return 0;
     }
-    pFVar2 = param_1->driver;
-    pFVar3 = (pFVar2->root).memory;
-    pFVar5 = FT_List_Find(&pFVar2->faces_list,param_1);
-    if (pFVar5 == (FT_ListNodeRec_ *)0x0) {
-      iVar4 = 0x23;
+    driver = face->driver;
+    memory = (driver->root).memory;
+    node = FT_List_Find(&driver->faces_list,face);
+    if (node == (FT_ListNodeRec_ *)0x0) {
+      iVar2 = 0x23;
     }
     else {
-      FT_List_Remove(&pFVar2->faces_list,pFVar5);
-      ft_mem_free(pFVar3,pFVar5);
-      destroy_face(pFVar3,param_1,pFVar2);
-      iVar4 = 0;
+      FT_List_Remove(&driver->faces_list,node);
+      ft_mem_free(memory,node);
+      destroy_face(memory,face,driver);
+      iVar2 = 0;
     }
-    return iVar4;
+    return iVar2;
   }
   return 0x23;
 }
@@ -5940,46 +5939,46 @@ int __cdecl FT_Done_Face(FT_FaceRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_New_Size(FT_FaceRec_ *param_1,FT_SizeRec_ **param_2)
+int __cdecl FT_New_Size(FT_FaceRec_ *face,FT_SizeRec_ **asize)
 
 {
   FT_Driver_ClassRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
-  _func___cdecl_int_FT_SizeRec__ptr *p_Var3;
-  int iVar4;
-  FT_SizeRec_ *pFVar5;
-  FT_ListNodeRec_ *pFVar6;
+  FT_MemoryRec_ *memory;
+  _func___cdecl_int_FT_SizeRec__ptr *p_Var2;
+  int iVar3;
+  FT_SizeRec_ *P;
+  FT_ListNodeRec_ *node;
   int local_res8 [2];
   
-  pFVar6 = (FT_ListNodeRec_ *)0x0;
-  if (param_1 == (FT_FaceRec_ *)0x0) {
+  node = (FT_ListNodeRec_ *)0x0;
+  if (face == (FT_FaceRec_ *)0x0) {
     return 0x23;
   }
-  if (param_2 != (FT_SizeRec_ **)0x0) {
-    if (param_1->driver == (FT_DriverRec_ *)0x0) {
+  if (asize != (FT_SizeRec_ **)0x0) {
+    if (face->driver == (FT_DriverRec_ *)0x0) {
       return 0x22;
     }
-    *param_2 = (FT_SizeRec_ *)0x0;
-    pFVar1 = param_1->driver->clazz;
-    pFVar2 = param_1->memory;
-    pFVar5 = ft_mem_alloc(pFVar2,pFVar1->size_object_size,local_res8);
-    iVar4 = local_res8[0];
+    *asize = (FT_SizeRec_ *)0x0;
+    pFVar1 = face->driver->clazz;
+    memory = face->memory;
+    P = ft_mem_alloc(memory,pFVar1->size_object_size,local_res8);
+    iVar3 = local_res8[0];
     if ((local_res8[0] == 0) &&
-       (pFVar6 = ft_mem_alloc(pFVar2,0x18,local_res8), iVar4 = local_res8[0], local_res8[0] == 0)) {
-      pFVar5->face = param_1;
-      pFVar5->internal = (FT_Size_InternalRec_ *)0x0;
-      p_Var3 = pFVar1->init_size;
-      if ((p_Var3 == (_func___cdecl_int_FT_SizeRec__ptr *)0x0) ||
-         (iVar4 = (*p_Var3)(pFVar5), iVar4 == 0)) {
-        *param_2 = pFVar5;
-        pFVar6->data = pFVar5;
-        FT_List_Add(&param_1->sizes_list,pFVar6);
+       (node = ft_mem_alloc(memory,0x18,local_res8), iVar3 = local_res8[0], local_res8[0] == 0)) {
+      P->face = face;
+      P->internal = (FT_Size_InternalRec_ *)0x0;
+      p_Var2 = pFVar1->init_size;
+      if ((p_Var2 == (_func___cdecl_int_FT_SizeRec__ptr *)0x0) || (iVar3 = (*p_Var2)(P), iVar3 == 0)
+         ) {
+        *asize = P;
+        node->data = P;
+        FT_List_Add(&face->sizes_list,node);
         return 0;
       }
     }
-    ft_mem_free(pFVar2,pFVar6);
-    ft_mem_free(pFVar2,pFVar5);
-    return iVar4;
+    ft_mem_free(memory,node);
+    ft_mem_free(memory,P);
+    return iVar3;
   }
   return 0x24;
 }
@@ -5989,45 +5988,45 @@ int __cdecl FT_New_Size(FT_FaceRec_ *param_1,FT_SizeRec_ **param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Done_Size(FT_SizeRec_ *param_1)
+int __cdecl FT_Done_Size(FT_SizeRec_ *size)
 
 {
   FT_FaceRec_ *pFVar1;
-  FT_DriverRec_ *pFVar2;
-  FT_MemoryRec_ *pFVar3;
-  FT_ListNodeRec_ *pFVar4;
-  int iVar5;
+  FT_DriverRec_ *driver;
+  FT_MemoryRec_ *memory;
+  FT_ListNodeRec_ *pFVar2;
+  int iVar3;
   
-  if (param_1 == (FT_SizeRec_ *)0x0) {
+  if (size == (FT_SizeRec_ *)0x0) {
     return 0x24;
   }
-  pFVar1 = param_1->face;
+  pFVar1 = size->face;
   if (pFVar1 == (FT_FaceRec_ *)0x0) {
     return 0x23;
   }
-  pFVar2 = pFVar1->driver;
-  if (pFVar2 == (FT_DriverRec_ *)0x0) {
+  driver = pFVar1->driver;
+  if (driver == (FT_DriverRec_ *)0x0) {
     return 0x22;
   }
-  pFVar3 = (pFVar2->root).memory;
-  iVar5 = 0;
-  pFVar4 = FT_List_Find(&pFVar1->sizes_list,param_1);
-  if (pFVar4 == (FT_ListNodeRec_ *)0x0) {
-    iVar5 = 0x24;
+  memory = (driver->root).memory;
+  iVar3 = 0;
+  pFVar2 = FT_List_Find(&pFVar1->sizes_list,size);
+  if (pFVar2 == (FT_ListNodeRec_ *)0x0) {
+    iVar3 = 0x24;
   }
   else {
-    FT_List_Remove(&pFVar1->sizes_list,pFVar4);
-    ft_mem_free(pFVar3,pFVar4);
-    if (pFVar1->size == param_1) {
-      pFVar4 = (pFVar1->sizes_list).head;
+    FT_List_Remove(&pFVar1->sizes_list,pFVar2);
+    ft_mem_free(memory,pFVar2);
+    if (pFVar1->size == size) {
+      pFVar2 = (pFVar1->sizes_list).head;
       pFVar1->size = (FT_SizeRec_ *)0x0;
-      if (pFVar4 != (FT_ListNodeRec_ *)0x0) {
-        pFVar1->size = pFVar4->data;
+      if (pFVar2 != (FT_ListNodeRec_ *)0x0) {
+        pFVar1->size = pFVar2->data;
       }
     }
-    destroy_size(pFVar3,param_1,pFVar2);
+    destroy_size(memory,size,driver);
   }
-  return iVar5;
+  return iVar3;
 }
 
 
@@ -6036,7 +6035,7 @@ int __cdecl FT_Done_Size(FT_SizeRec_ *param_1)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_Match_Size(FT_FaceRec_ *param_1,FT_Size_RequestRec_ *param_2,uchar param_3,ulong *param_4)
+FT_Match_Size(FT_FaceRec_ *face,FT_Size_RequestRec_ *req,uchar ignore_width,ulong *size_index)
 
 {
   int iVar1;
@@ -6048,41 +6047,41 @@ FT_Match_Size(FT_FaceRec_ *param_1,FT_Size_RequestRec_ *param_2,uchar param_3,ul
   int iVar7;
   ulong uVar8;
   
-  if ((param_1->face_flags & 2) == 0) {
+  if ((face->face_flags & 2) == 0) {
     return 0x23;
   }
-  if (param_2->type == FT_SIZE_REQUEST_TYPE_NOMINAL) {
-    iVar1 = param_2->width;
+  if (req->type == FT_SIZE_REQUEST_TYPE_NOMINAL) {
+    iVar1 = req->width;
     iVar7 = iVar1;
-    if (param_2->horiResolution != 0) {
-      iVar7 = (int)(iVar1 * param_2->horiResolution + 0x24) / 0x48;
+    if (req->horiResolution != 0) {
+      iVar7 = (int)(iVar1 * req->horiResolution + 0x24) / 0x48;
     }
-    iVar2 = param_2->height;
+    iVar2 = req->height;
     iVar4 = iVar2;
-    if (param_2->vertResolution != 0) {
-      iVar4 = (int)(iVar2 * param_2->vertResolution + 0x24) / 0x48;
+    if (req->vertResolution != 0) {
+      iVar4 = (int)(iVar2 * req->vertResolution + 0x24) / 0x48;
     }
     if (((iVar1 == 0) || ((iVar5 = iVar7, iVar2 != 0 && (iVar5 = iVar4, iVar1 == 0)))) &&
        (iVar5 = iVar4, iVar2 != 0)) {
       iVar7 = iVar4;
     }
     uVar8 = 0;
-    if (0 < param_1->num_fixed_sizes) {
+    if (0 < face->num_fixed_sizes) {
       lVar6 = 0;
-      plVar3 = &param_1->available_sizes->x_ppem;
+      plVar3 = &face->available_sizes->x_ppem;
       do {
         if (((iVar5 + 0x20U & 0xffffffc0) == (plVar3[1] + 0x20U & 0xffffffc0)) &&
-           (((iVar7 + 0x20U & 0xffffffc0) == (*plVar3 + 0x20U & 0xffffffc0) || (param_3 != '\0'))))
-        {
-          if (param_4 != (ulong *)0x0) {
-            *param_4 = uVar8;
+           (((iVar7 + 0x20U & 0xffffffc0) == (*plVar3 + 0x20U & 0xffffffc0) ||
+            (ignore_width != '\0')))) {
+          if (size_index != (ulong *)0x0) {
+            *size_index = uVar8;
           }
           return 0;
         }
         uVar8 = uVar8 + 1;
         lVar6 = lVar6 + 1;
         plVar3 = plVar3 + 4;
-      } while (lVar6 < param_1->num_fixed_sizes);
+      } while (lVar6 < face->num_fixed_sizes);
     }
     return 0x17;
   }
@@ -6092,14 +6091,14 @@ FT_Match_Size(FT_FaceRec_ *param_1,FT_Size_RequestRec_ *param_2,uchar param_3,ul
 
 // 1430AAB20  ft_synthesize_vertical_metrics  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftobjs.c:2566)
 
-void __cdecl ft_synthesize_vertical_metrics(FT_Glyph_Metrics_ *param_1,long param_2)
+void __cdecl ft_synthesize_vertical_metrics(FT_Glyph_Metrics_ *metrics,long advance)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = param_1->horiBearingY;
-  iVar2 = param_1->height;
+  iVar1 = metrics->horiBearingY;
+  iVar2 = metrics->height;
   if (iVar1 < 0) {
     if (iVar2 < iVar1) {
       iVar2 = iVar1;
@@ -6108,12 +6107,12 @@ void __cdecl ft_synthesize_vertical_metrics(FT_Glyph_Metrics_ *param_1,long para
   else if (0 < iVar1) {
     iVar2 = iVar2 - iVar1;
   }
-  if (param_2 == 0) {
-    param_2 = (iVar2 * 0xc) / 10;
+  if (advance == 0) {
+    advance = (iVar2 * 0xc) / 10;
   }
-  param_1->vertAdvance = param_2;
-  param_1->vertBearingX = param_1->horiBearingX - param_1->horiAdvance / 2;
-  param_1->vertBearingY = (param_2 - iVar2) / 2;
+  metrics->vertAdvance = advance;
+  metrics->vertBearingX = metrics->horiBearingX - metrics->horiAdvance / 2;
+  metrics->vertBearingY = (advance - iVar2) / 2;
   return;
 }
 
@@ -6122,20 +6121,20 @@ void __cdecl ft_synthesize_vertical_metrics(FT_Glyph_Metrics_ *param_1,long para
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl ft_recompute_scaled_metrics(FT_FaceRec_ *param_1,FT_Size_Metrics_ *param_2)
+void __cdecl ft_recompute_scaled_metrics(FT_FaceRec_ *face,FT_Size_Metrics_ *metrics)
 
 {
   long lVar1;
   uint uVar2;
   
-  lVar1 = FT_MulFix((int)param_1->ascender,param_2->y_scale);
-  param_2->ascender = lVar1 + 0x3fU & 0xffffffc0;
-  uVar2 = FT_MulFix((int)param_1->descender,param_2->y_scale);
-  param_2->descender = uVar2 & 0xffffffc0;
-  lVar1 = FT_MulFix((int)param_1->height,param_2->y_scale);
-  param_2->height = lVar1 + 0x20U & 0xffffffc0;
-  lVar1 = FT_MulFix((int)param_1->max_advance_width,param_2->x_scale);
-  param_2->max_advance = lVar1 + 0x20U & 0xffffffc0;
+  lVar1 = FT_MulFix((int)face->ascender,metrics->y_scale);
+  metrics->ascender = lVar1 + 0x3fU & 0xffffffc0;
+  uVar2 = FT_MulFix((int)face->descender,metrics->y_scale);
+  metrics->descender = uVar2 & 0xffffffc0;
+  lVar1 = FT_MulFix((int)face->height,metrics->y_scale);
+  metrics->height = lVar1 + 0x20U & 0xffffffc0;
+  lVar1 = FT_MulFix((int)face->max_advance_width,metrics->x_scale);
+  metrics->max_advance = lVar1 + 0x20U & 0xffffffc0;
   return;
 }
 
@@ -6144,23 +6143,23 @@ void __cdecl ft_recompute_scaled_metrics(FT_FaceRec_ *param_1,FT_Size_Metrics_ *
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl FT_Select_Metrics(FT_FaceRec_ *param_1,ulong param_2)
+void __cdecl FT_Select_Metrics(FT_FaceRec_ *face,ulong strike_index)
 
 {
   FT_SizeRec_ *pFVar1;
   long lVar2;
   FT_Bitmap_Size_ *pFVar3;
   
-  pFVar1 = param_1->size;
-  pFVar3 = param_1->available_sizes + param_2;
+  pFVar1 = face->size;
+  pFVar3 = face->available_sizes + strike_index;
   (pFVar1->metrics).x_ppem = (ushort)(pFVar3->x_ppem + 0x20 >> 6);
   (pFVar1->metrics).y_ppem = (ushort)(pFVar3->y_ppem + 0x20 >> 6);
-  if ((param_1->face_flags & 1) != 0) {
-    lVar2 = FT_DivFix(pFVar3->x_ppem,(uint)param_1->units_per_EM);
+  if ((face->face_flags & 1) != 0) {
+    lVar2 = FT_DivFix(pFVar3->x_ppem,(uint)face->units_per_EM);
     (pFVar1->metrics).x_scale = lVar2;
-    lVar2 = FT_DivFix(pFVar3->y_ppem,(uint)param_1->units_per_EM);
+    lVar2 = FT_DivFix(pFVar3->y_ppem,(uint)face->units_per_EM);
     (pFVar1->metrics).y_scale = lVar2;
-    ft_recompute_scaled_metrics(param_1,&pFVar1->metrics);
+    ft_recompute_scaled_metrics(face,&pFVar1->metrics);
     return;
   }
   (pFVar1->metrics).x_scale = 0x10000;
@@ -6177,7 +6176,7 @@ void __cdecl FT_Select_Metrics(FT_FaceRec_ *param_1,ulong param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl FT_Request_Metrics(FT_FaceRec_ *param_1,FT_Size_RequestRec_ *param_2)
+void __cdecl FT_Request_Metrics(FT_FaceRec_ *face,FT_Size_RequestRec_ *req)
 
 {
   ushort uVar1;
@@ -6187,12 +6186,12 @@ void __cdecl FT_Request_Metrics(FT_FaceRec_ *param_1,FT_Size_RequestRec_ *param_
   long lVar5;
   int iVar6;
   long lVar7;
-  long lVar8;
-  uint uVar9;
-  uint uVar10;
+  long a;
+  uint b;
+  uint b_00;
   
-  pFVar4 = param_1->size;
-  if ((param_1->face_flags & 1) == 0) {
+  pFVar4 = face->size;
+  if ((face->face_flags & 1) == 0) {
     (pFVar4->metrics).x_ppem = 0;
     (pFVar4->metrics).y_ppem = 0;
     (pFVar4->metrics).x_scale = 0;
@@ -6205,50 +6204,50 @@ void __cdecl FT_Request_Metrics(FT_FaceRec_ *param_1,FT_Size_RequestRec_ *param_
     (pFVar4->metrics).y_scale = 0x10000;
     return;
   }
-  FVar2 = param_2->type;
-  uVar10 = 0;
-  uVar9 = 0;
-  lVar8 = 0;
+  FVar2 = req->type;
+  b_00 = 0;
+  b = 0;
+  a = 0;
   lVar7 = 0;
   if (FVar2 == FT_SIZE_REQUEST_TYPE_NOMINAL) {
-    uVar9 = (uint)param_1->units_per_EM;
-    uVar10 = uVar9;
+    b = (uint)face->units_per_EM;
+    b_00 = b;
 LAB_1430a6ef5:
-    if ((int)uVar10 < 0) {
-      uVar10 = -uVar10;
+    if ((int)b_00 < 0) {
+      b_00 = -b_00;
     }
-    if ((int)uVar9 < 0) {
-      uVar9 = -uVar9;
+    if ((int)b < 0) {
+      b = -b;
     }
 LAB_1430a6f01:
-    iVar6 = param_2->width;
+    iVar6 = req->width;
     lVar7 = iVar6;
-    if (param_2->horiResolution != 0) {
-      lVar7 = (int)(param_2->horiResolution * iVar6 + 0x24) / 0x48;
+    if (req->horiResolution != 0) {
+      lVar7 = (int)(req->horiResolution * iVar6 + 0x24) / 0x48;
     }
-    if (param_2->vertResolution == 0) {
-      lVar8 = param_2->height;
+    if (req->vertResolution == 0) {
+      a = req->height;
     }
     else {
-      lVar8 = (int)(param_2->vertResolution * param_2->height + 0x24) / 0x48;
+      a = (int)(req->vertResolution * req->height + 0x24) / 0x48;
     }
     if (iVar6 == 0) {
-      lVar7 = FT_DivFix(lVar8,uVar9);
+      lVar7 = FT_DivFix(a,b);
       (pFVar4->metrics).y_scale = lVar7;
       (pFVar4->metrics).x_scale = lVar7;
-      lVar7 = FT_MulDiv(lVar8,uVar10,uVar9);
+      lVar7 = FT_MulDiv(a,b_00,b);
       goto LAB_1430a6fcd;
     }
-    lVar5 = FT_DivFix(lVar7,uVar10);
+    lVar5 = FT_DivFix(lVar7,b_00);
     (pFVar4->metrics).x_scale = lVar5;
-    if (param_2->height == 0) {
+    if (req->height == 0) {
       (pFVar4->metrics).y_scale = lVar5;
-      lVar8 = FT_MulDiv(lVar7,uVar9,uVar10);
+      a = FT_MulDiv(lVar7,b,b_00);
       goto LAB_1430a6fcd;
     }
-    iVar6 = FT_DivFix(lVar8,uVar9);
+    iVar6 = FT_DivFix(a,b);
     (pFVar4->metrics).y_scale = iVar6;
-    if (param_2->type != FT_SIZE_REQUEST_TYPE_CELL) goto LAB_1430a6fcd;
+    if (req->type != FT_SIZE_REQUEST_TYPE_CELL) goto LAB_1430a6fcd;
     if (lVar5 < iVar6) {
       (pFVar4->metrics).y_scale = lVar5;
       goto LAB_1430a6fcd;
@@ -6256,29 +6255,29 @@ LAB_1430a6f01:
   }
   else {
     if (FVar2 == FT_SIZE_REQUEST_TYPE_REAL_DIM) {
-      uVar9 = (int)param_1->ascender - (int)param_1->descender;
-      uVar10 = uVar9;
+      b = (int)face->ascender - (int)face->descender;
+      b_00 = b;
       goto LAB_1430a6ef5;
     }
     if (FVar2 == FT_SIZE_REQUEST_TYPE_BBOX) {
-      uVar9 = (param_1->bbox).yMax - (param_1->bbox).yMin;
-      uVar10 = (param_1->bbox).xMax - (param_1->bbox).xMin;
+      b = (face->bbox).yMax - (face->bbox).yMin;
+      b_00 = (face->bbox).xMax - (face->bbox).xMin;
       goto LAB_1430a6ef5;
     }
     if (FVar2 == FT_SIZE_REQUEST_TYPE_CELL) {
-      uVar9 = (int)param_1->ascender - (int)param_1->descender;
-      uVar10 = (int)param_1->max_advance_width;
+      b = (int)face->ascender - (int)face->descender;
+      b_00 = (int)face->max_advance_width;
       goto LAB_1430a6ef5;
     }
     if (FVar2 != FT_SIZE_REQUEST_TYPE_SCALES) goto LAB_1430a6f01;
-    iVar3 = param_2->width;
+    iVar3 = req->width;
     (pFVar4->metrics).x_scale = iVar3;
-    iVar6 = param_2->height;
+    iVar6 = req->height;
     (pFVar4->metrics).y_scale = iVar6;
     if (iVar3 != 0) {
       if (iVar6 == 0) {
         (pFVar4->metrics).y_scale = iVar3;
-        lVar8 = 0;
+        a = 0;
         lVar7 = 0;
       }
       goto LAB_1430a6fcd;
@@ -6286,14 +6285,14 @@ LAB_1430a6f01:
   }
   (pFVar4->metrics).x_scale = iVar6;
 LAB_1430a6fcd:
-  if (param_2->type != FT_SIZE_REQUEST_TYPE_NOMINAL) {
-    uVar1 = param_1->units_per_EM;
+  if (req->type != FT_SIZE_REQUEST_TYPE_NOMINAL) {
+    uVar1 = face->units_per_EM;
     lVar7 = FT_MulFix((uint)uVar1,(pFVar4->metrics).x_scale);
-    lVar8 = FT_MulFix((uint)uVar1,(pFVar4->metrics).y_scale);
+    a = FT_MulFix((uint)uVar1,(pFVar4->metrics).y_scale);
   }
   (pFVar4->metrics).x_ppem = (ushort)(lVar7 + 0x20 >> 6);
-  (pFVar4->metrics).y_ppem = (ushort)(lVar8 + 0x20 >> 6);
-  ft_recompute_scaled_metrics(param_1,&pFVar4->metrics);
+  (pFVar4->metrics).y_ppem = (ushort)(a + 0x20 >> 6);
+  ft_recompute_scaled_metrics(face,&pFVar4->metrics);
   return;
 }
 
@@ -6302,24 +6301,24 @@ LAB_1430a6fcd:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Select_Size(FT_FaceRec_ *param_1,int param_2)
+int __cdecl FT_Select_Size(FT_FaceRec_ *face,int strike_index)
 
 {
   _func___cdecl_int_FT_SizeRec__ptr_ulong *UNRECOVERED_JUMPTABLE;
   int iVar1;
   
-  if ((param_1 == (FT_FaceRec_ *)0x0) || ((param_1->face_flags & 2) == 0)) {
+  if ((face == (FT_FaceRec_ *)0x0) || ((face->face_flags & 2) == 0)) {
     return 0x23;
   }
-  if ((-1 < param_2) && (param_2 < param_1->num_fixed_sizes)) {
-    UNRECOVERED_JUMPTABLE = param_1->driver->clazz->select_size;
+  if ((-1 < strike_index) && (strike_index < face->num_fixed_sizes)) {
+    UNRECOVERED_JUMPTABLE = face->driver->clazz->select_size;
     if (UNRECOVERED_JUMPTABLE != (_func___cdecl_int_FT_SizeRec__ptr_ulong *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430a738d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      iVar1 = (*UNRECOVERED_JUMPTABLE)(param_1->size,param_2);
+      iVar1 = (*UNRECOVERED_JUMPTABLE)(face->size,strike_index);
       return iVar1;
     }
-    FT_Select_Metrics(param_1,param_2);
+    FT_Select_Metrics(face,strike_index);
     return 0;
   }
   return 6;
@@ -6330,35 +6329,35 @@ int __cdecl FT_Select_Size(FT_FaceRec_ *param_1,int param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Request_Size(FT_FaceRec_ *param_1,FT_Size_RequestRec_ *param_2)
+int __cdecl FT_Request_Size(FT_FaceRec_ *face,FT_Size_RequestRec_ *req)
 
 {
   _func___cdecl_int_FT_SizeRec__ptr_FT_Size_RequestRec__ptr *UNRECOVERED_JUMPTABLE;
   int iVar1;
   ulong local_res8 [8];
   
-  if (param_1 == (FT_FaceRec_ *)0x0) {
+  if (face == (FT_FaceRec_ *)0x0) {
     return 0x23;
   }
-  if ((((param_2 == (FT_Size_RequestRec_ *)0x0) || (param_2->width < 0)) || (param_2->height < 0))
-     || (4 < (int)param_2->type)) {
+  if ((((req == (FT_Size_RequestRec_ *)0x0) || (req->width < 0)) || (req->height < 0)) ||
+     (4 < (int)req->type)) {
     iVar1 = 6;
   }
   else {
-    UNRECOVERED_JUMPTABLE = param_1->driver->clazz->request_size;
+    UNRECOVERED_JUMPTABLE = face->driver->clazz->request_size;
     if (UNRECOVERED_JUMPTABLE != (_func___cdecl_int_FT_SizeRec__ptr_FT_Size_RequestRec__ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430a7140. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      iVar1 = (*UNRECOVERED_JUMPTABLE)(param_1->size,param_2);
+      iVar1 = (*UNRECOVERED_JUMPTABLE)(face->size,req);
       return iVar1;
     }
-    if (((param_1->face_flags & 1U) != 0) || ((param_1->face_flags & 2U) == 0)) {
-      FT_Request_Metrics(param_1,param_2);
+    if (((face->face_flags & 1U) != 0) || ((face->face_flags & 2U) == 0)) {
+      FT_Request_Metrics(face,req);
       return 0;
     }
-    iVar1 = FT_Match_Size(param_1,param_2,'\0',local_res8);
+    iVar1 = FT_Match_Size(face,req,'\0',local_res8);
     if (iVar1 == 0) {
-      iVar1 = FT_Select_Size(param_1,local_res8[0]);
+      iVar1 = FT_Select_Size(face,local_res8[0]);
       return iVar1;
     }
   }
@@ -6371,34 +6370,36 @@ int __cdecl FT_Request_Size(FT_FaceRec_ *param_1,FT_Size_RequestRec_ *param_2)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_Set_Char_Size(FT_FaceRec_ *param_1,long param_2,long param_3,uint param_4,uint param_5)
+FT_Set_Char_Size(FT_FaceRec_ *face,long char_width,long char_height,uint horz_resolution,
+                uint vert_resolution)
 
 {
   int iVar1;
   FT_Size_RequestRec_ local_28 [2];
   
-  local_28[0].width = param_3;
-  if ((param_2 != 0) && (local_28[0].width = param_2, param_3 == 0)) {
-    param_3 = param_2;
+  local_28[0].width = char_height;
+  if ((char_width != 0) && (local_28[0].width = char_width, char_height == 0)) {
+    char_height = char_width;
   }
-  local_28[0].horiResolution = param_5;
-  if ((param_4 != 0) && (local_28[0].horiResolution = param_4, param_5 == 0)) {
-    param_5 = param_4;
+  local_28[0].horiResolution = vert_resolution;
+  if ((horz_resolution != 0) && (local_28[0].horiResolution = horz_resolution, vert_resolution == 0)
+     ) {
+    vert_resolution = horz_resolution;
   }
   if (local_28[0].width < 0x40) {
     local_28[0].width = 0x40;
   }
-  local_28[0].height = param_3;
-  if (param_3 < 0x40) {
+  local_28[0].height = char_height;
+  if (char_height < 0x40) {
     local_28[0].height = 0x40;
   }
   if (local_28[0].horiResolution == 0) {
-    param_5 = 0x48;
-    local_28[0].horiResolution = param_5;
+    vert_resolution = 0x48;
+    local_28[0].horiResolution = vert_resolution;
   }
   local_28[0].type = FT_SIZE_REQUEST_TYPE_NOMINAL;
-  local_28[0].vertResolution = param_5;
-  iVar1 = FT_Request_Size(param_1,local_28);
+  local_28[0].vertResolution = vert_resolution;
+  iVar1 = FT_Request_Size(face,local_28);
   return iVar1;
 }
 
@@ -6407,35 +6408,35 @@ FT_Set_Char_Size(FT_FaceRec_ *param_1,long param_2,long param_3,uint param_4,uin
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Set_Pixel_Sizes(FT_FaceRec_ *param_1,uint param_2,uint param_3)
+int __cdecl FT_Set_Pixel_Sizes(FT_FaceRec_ *face,uint pixel_width,uint pixel_height)
 
 {
   int iVar1;
   uint uVar2;
   FT_Size_RequestRec_ local_28 [2];
   
-  uVar2 = param_3;
-  if ((param_2 != 0) && (uVar2 = param_2, param_3 == 0)) {
-    param_3 = param_2;
+  uVar2 = pixel_height;
+  if ((pixel_width != 0) && (uVar2 = pixel_width, pixel_height == 0)) {
+    pixel_height = pixel_width;
   }
   if (uVar2 == 0) {
     uVar2 = 1;
   }
-  if (param_3 == 0) {
-    param_3 = 1;
+  if (pixel_height == 0) {
+    pixel_height = 1;
   }
   if (0xfffe < uVar2) {
     uVar2 = 0xffff;
   }
-  if (0xfffe < param_3) {
-    param_3 = 0xffff;
+  if (0xfffe < pixel_height) {
+    pixel_height = 0xffff;
   }
   local_28[0].width = uVar2 << 6;
-  local_28[0].height = param_3 << 6;
+  local_28[0].height = pixel_height << 6;
   local_28[0].type = FT_SIZE_REQUEST_TYPE_NOMINAL;
   local_28[0].horiResolution = 0;
   local_28[0].vertResolution = 0;
-  iVar1 = FT_Request_Size(param_1,local_28);
+  iVar1 = FT_Request_Size(face,local_28);
   return iVar1;
 }
 
@@ -6445,7 +6446,8 @@ int __cdecl FT_Set_Pixel_Sizes(FT_FaceRec_ *param_1,uint param_2,uint param_3)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_Get_Kerning(FT_FaceRec_ *param_1,uint param_2,uint param_3,uint param_4,FT_Vector_ *param_5)
+FT_Get_Kerning(FT_FaceRec_ *face,uint left_glyph,uint right_glyph,uint kern_mode,
+              FT_Vector_ *akerning)
 
 {
   ushort uVar1;
@@ -6456,34 +6458,35 @@ FT_Get_Kerning(FT_FaceRec_ *param_1,uint param_2,uint param_3,uint param_4,FT_Ve
   long lVar6;
   
   iVar4 = 0;
-  if (param_1 != (FT_FaceRec_ *)0x0) {
-    if (param_5 == (FT_Vector_ *)0x0) {
+  if (face != (FT_FaceRec_ *)0x0) {
+    if (akerning == (FT_Vector_ *)0x0) {
       iVar4 = 6;
     }
     else {
-      pFVar2 = param_1->driver;
-      param_5->x = 0;
-      param_5->y = 0;
+      pFVar2 = face->driver;
+      akerning->x = 0;
+      akerning->y = 0;
       p_Var3 = pFVar2->clazz->get_kerning;
       if (((p_Var3 != (_func___cdecl_int_FT_FaceRec__ptr_uint_uint_FT_Vector__ptr *)0x0) &&
-          (iVar4 = (*p_Var3)(param_1,param_2,param_3,param_5), iVar4 == 0)) && (param_4 != 2)) {
-        lVar5 = FT_MulFix(param_5->x,(param_1->size->metrics).x_scale);
-        param_5->x = lVar5;
-        lVar6 = FT_MulFix(param_5->y,(param_1->size->metrics).y_scale);
-        param_5->y = lVar6;
-        if (param_4 != 1) {
-          uVar1 = (param_1->size->metrics).x_ppem;
+          (iVar4 = (*p_Var3)(face,left_glyph,right_glyph,akerning), iVar4 == 0)) && (kern_mode != 2)
+         ) {
+        lVar5 = FT_MulFix(akerning->x,(face->size->metrics).x_scale);
+        akerning->x = lVar5;
+        lVar6 = FT_MulFix(akerning->y,(face->size->metrics).y_scale);
+        akerning->y = lVar6;
+        if (kern_mode != 1) {
+          uVar1 = (face->size->metrics).x_ppem;
           if (uVar1 < 0x19) {
             lVar5 = FT_MulDiv(lVar5,(uint)uVar1,0x19);
-            param_5->x = lVar5;
+            akerning->x = lVar5;
           }
-          uVar1 = (param_1->size->metrics).y_ppem;
+          uVar1 = (face->size->metrics).y_ppem;
           if (uVar1 < 0x19) {
-            lVar5 = FT_MulDiv(param_5->y,(uint)uVar1,0x19);
-            param_5->y = lVar5;
+            lVar5 = FT_MulDiv(akerning->y,(uint)uVar1,0x19);
+            akerning->y = lVar5;
           }
-          param_5->x = param_5->x + 0x20U & 0xffffffc0;
-          param_5->y = param_5->y + 0x20U & 0xffffffc0;
+          akerning->x = akerning->x + 0x20U & 0xffffffc0;
+          akerning->y = akerning->y + 0x20U & 0xffffffc0;
         }
       }
     }
@@ -6497,24 +6500,24 @@ FT_Get_Kerning(FT_FaceRec_ *param_1,uint param_2,uint param_3,uint param_4,FT_Ve
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Get_Track_Kerning(FT_FaceRec_ *param_1,long param_2,int param_3,long *param_4)
+int __cdecl FT_Get_Track_Kerning(FT_FaceRec_ *face,long point_size,int degree,long *akerning)
 
 {
   _func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *p_Var1;
   int iVar2;
   undefined8 *puVar3;
   
-  if (param_1 == (FT_FaceRec_ *)0x0) {
+  if (face == (FT_FaceRec_ *)0x0) {
     iVar2 = 0x23;
   }
-  else if (param_4 == (long *)0x0) {
+  else if (akerning == (long *)0x0) {
     iVar2 = 6;
   }
   else {
-    p_Var1 = ((param_1->driver->root).clazz)->get_interface;
+    p_Var1 = ((face->driver->root).clazz)->get_interface;
     if ((p_Var1 != (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) &&
-       (puVar3 = (*p_Var1)(&param_1->driver->root,"kerning"), puVar3 != (undefined8 *)0x0)) {
-      iVar2 = (*(code *)*puVar3)(param_1,param_2,param_3,param_4);
+       (puVar3 = (*p_Var1)(&face->driver->root,"kerning"), puVar3 != (undefined8 *)0x0)) {
+      iVar2 = (*(code *)*puVar3)(face,point_size,degree,akerning);
       return iVar2;
     }
     iVar2 = 7;
@@ -6527,7 +6530,7 @@ int __cdecl FT_Get_Track_Kerning(FT_FaceRec_ *param_1,long param_2,int param_3,l
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Select_Charmap(FT_FaceRec_ *param_1,FT_Encoding_ param_2)
+int __cdecl FT_Select_Charmap(FT_FaceRec_ *face,FT_Encoding_ encoding)
 
 {
   FT_CharMapRec_ *pFVar1;
@@ -6535,42 +6538,42 @@ int __cdecl FT_Select_Charmap(FT_FaceRec_ *param_1,FT_Encoding_ param_2)
   FT_CharMapRec_ **ppFVar3;
   FT_CharMapRec_ **ppFVar4;
   
-  if (param_1 == (FT_FaceRec_ *)0x0) {
+  if (face == (FT_FaceRec_ *)0x0) {
     return 0x23;
   }
-  if (param_2 != FT_ENCODING_NONE) {
-    if (param_2 == FT_ENCODING_UNICODE) {
-      ppFVar3 = param_1->charmaps;
+  if (encoding != FT_ENCODING_NONE) {
+    if (encoding == FT_ENCODING_UNICODE) {
+      ppFVar3 = face->charmaps;
       if ((ppFVar3 != (FT_CharMapRec_ **)0x0) &&
-         (ppFVar4 = ppFVar3 + (longlong)param_1->num_charmaps + -1, ppFVar2 = ppFVar4,
+         (ppFVar4 = ppFVar3 + (longlong)face->num_charmaps + -1, ppFVar2 = ppFVar4,
          ppFVar3 <= ppFVar4)) {
         do {
           pFVar1 = *ppFVar2;
           if ((pFVar1->encoding == FT_ENCODING_UNICODE) &&
              (((pFVar1->platform_id == 3 && (pFVar1->encoding_id == 10)) ||
               ((pFVar1->platform_id == 0 && (pFVar1->encoding_id == 4)))))) {
-            param_1->charmap = pFVar1;
+            face->charmap = pFVar1;
             return 0;
           }
           ppFVar2 = ppFVar2 + -1;
         } while (ppFVar3 <= ppFVar2);
         for (; ppFVar3 <= ppFVar4; ppFVar4 = ppFVar4 + -1) {
           if ((*ppFVar4)->encoding == FT_ENCODING_UNICODE) {
-            param_1->charmap = *ppFVar4;
+            face->charmap = *ppFVar4;
             return 0;
           }
         }
       }
       return 0x26;
     }
-    ppFVar3 = param_1->charmaps;
+    ppFVar3 = face->charmaps;
     if (ppFVar3 == (FT_CharMapRec_ **)0x0) {
       return 0x26;
     }
-    ppFVar4 = ppFVar3 + param_1->num_charmaps;
+    ppFVar4 = ppFVar3 + face->num_charmaps;
     for (; ppFVar3 < ppFVar4; ppFVar3 = ppFVar3 + 1) {
-      if ((*ppFVar3)->encoding == param_2) {
-        param_1->charmap = *ppFVar3;
+      if ((*ppFVar3)->encoding == encoding) {
+        face->charmap = *ppFVar3;
         return 0;
       }
     }
@@ -6583,24 +6586,24 @@ int __cdecl FT_Select_Charmap(FT_FaceRec_ *param_1,FT_Encoding_ param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Set_Charmap(FT_FaceRec_ *param_1,FT_CharMapRec_ *param_2)
+int __cdecl FT_Set_Charmap(FT_FaceRec_ *face,FT_CharMapRec_ *charmap)
 
 {
   FT_CharMapRec_ **ppFVar1;
   long lVar2;
   FT_CharMapRec_ **ppFVar3;
   
-  if (param_1 == (FT_FaceRec_ *)0x0) {
+  if (face == (FT_FaceRec_ *)0x0) {
     return 0x23;
   }
-  ppFVar3 = param_1->charmaps;
+  ppFVar3 = face->charmaps;
   if (ppFVar3 != (FT_CharMapRec_ **)0x0) {
-    lVar2 = FT_Get_CMap_Format(param_2);
+    lVar2 = FT_Get_CMap_Format(charmap);
     if (lVar2 != 0xe) {
-      ppFVar1 = ppFVar3 + param_1->num_charmaps;
+      ppFVar1 = ppFVar3 + face->num_charmaps;
       for (; ppFVar3 < ppFVar1; ppFVar3 = ppFVar3 + 1) {
-        if (*ppFVar3 == param_2) {
-          param_1->charmap = *ppFVar3;
+        if (*ppFVar3 == charmap) {
+          face->charmap = *ppFVar3;
           return 0;
         }
       }
@@ -6615,7 +6618,7 @@ int __cdecl FT_Set_Charmap(FT_FaceRec_ *param_1,FT_CharMapRec_ *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Get_Charmap_Index(FT_CharMapRec_ *param_1)
+int __cdecl FT_Get_Charmap_Index(FT_CharMapRec_ *charmap)
 
 {
   FT_FaceRec_ *pFVar1;
@@ -6623,7 +6626,7 @@ int __cdecl FT_Get_Charmap_Index(FT_CharMapRec_ *param_1)
   FT_CharMapRec_ **ppFVar3;
   longlong lVar4;
   
-  if ((param_1 == (FT_CharMapRec_ *)0x0) || (pFVar1 = param_1->face, pFVar1 == (FT_FaceRec_ *)0x0))
+  if ((charmap == (FT_CharMapRec_ *)0x0) || (pFVar1 = charmap->face, pFVar1 == (FT_FaceRec_ *)0x0))
   {
     iVar2 = -1;
   }
@@ -6632,7 +6635,7 @@ int __cdecl FT_Get_Charmap_Index(FT_CharMapRec_ *param_1)
     if (0 < pFVar1->num_charmaps) {
       ppFVar3 = pFVar1->charmaps;
       lVar4 = 0;
-      while (*ppFVar3 != param_1) {
+      while (*ppFVar3 != charmap) {
         iVar2 = iVar2 + 1;
         lVar4 = lVar4 + 1;
         ppFVar3 = ppFVar3 + 1;
@@ -6650,18 +6653,18 @@ int __cdecl FT_Get_Charmap_Index(FT_CharMapRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl ft_cmap_done_internal(FT_CMapRec_ *param_1)
+void __cdecl ft_cmap_done_internal(FT_CMapRec_ *cmap)
 
 {
-  FT_MemoryRec_ *pFVar1;
-  _func___cdecl_void_FT_CMapRec__ptr *p_Var2;
+  FT_MemoryRec_ *memory;
+  _func___cdecl_void_FT_CMapRec__ptr *p_Var1;
   
-  pFVar1 = ((param_1->charmap).face)->memory;
-  p_Var2 = param_1->clazz->done;
-  if (p_Var2 != (_func___cdecl_void_FT_CMapRec__ptr *)0x0) {
-    (*p_Var2)(param_1);
+  memory = ((cmap->charmap).face)->memory;
+  p_Var1 = cmap->clazz->done;
+  if (p_Var1 != (_func___cdecl_void_FT_CMapRec__ptr *)0x0) {
+    (*p_Var1)(cmap);
   }
-  ft_mem_free(pFVar1,param_1);
+  ft_mem_free(memory,cmap);
   return;
 }
 
@@ -6670,56 +6673,56 @@ void __cdecl ft_cmap_done_internal(FT_CMapRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl FT_CMap_Done(FT_CMapRec_ *param_1)
+void __cdecl FT_CMap_Done(FT_CMapRec_ *cmap)
 
 {
-  int iVar1;
-  FT_FaceRec_ *pFVar2;
-  FT_CharMapRec_ *pFVar3;
+  int cur_count;
+  FT_FaceRec_ *pFVar1;
+  FT_CharMapRec_ *pFVar2;
+  FT_CharMapRec_ **ppFVar3;
   FT_CharMapRec_ **ppFVar4;
-  FT_CharMapRec_ **ppFVar5;
-  int iVar6;
-  longlong lVar7;
+  int iVar5;
+  longlong lVar6;
   int local_res8 [2];
   
-  if (param_1 != (FT_CMapRec_ *)0x0) {
-    pFVar2 = (param_1->charmap).face;
-    iVar6 = 0;
-    iVar1 = pFVar2->num_charmaps;
-    if (0 < iVar1) {
-      ppFVar5 = pFVar2->charmaps;
-      ppFVar4 = ppFVar5;
-      while ((FT_CMapRec_ *)*ppFVar4 != param_1) {
-        iVar6 = iVar6 + 1;
-        ppFVar4 = ppFVar4 + 1;
-        if (iVar1 <= iVar6) {
+  if (cmap != (FT_CMapRec_ *)0x0) {
+    pFVar1 = (cmap->charmap).face;
+    iVar5 = 0;
+    cur_count = pFVar1->num_charmaps;
+    if (0 < cur_count) {
+      ppFVar4 = pFVar1->charmaps;
+      ppFVar3 = ppFVar4;
+      while ((FT_CMapRec_ *)*ppFVar3 != cmap) {
+        iVar5 = iVar5 + 1;
+        ppFVar3 = ppFVar3 + 1;
+        if (cur_count <= iVar5) {
           return;
         }
       }
-      pFVar3 = ppFVar5[(longlong)iVar1 + -1];
-      ppFVar5 = ft_mem_realloc(pFVar2->memory,8,iVar1,iVar1 + -1,ppFVar5,local_res8);
-      pFVar2->charmaps = ppFVar5;
+      pFVar2 = ppFVar4[(longlong)cur_count + -1];
+      ppFVar4 = ft_mem_realloc(pFVar1->memory,8,cur_count,cur_count + -1,ppFVar4,local_res8);
+      pFVar1->charmaps = ppFVar4;
       if (local_res8[0] == 0) {
-        iVar6 = iVar6 + 1;
-        if (iVar6 < pFVar2->num_charmaps) {
-          lVar7 = (longlong)iVar6 * 8;
+        iVar5 = iVar5 + 1;
+        if (iVar5 < pFVar1->num_charmaps) {
+          lVar6 = (longlong)iVar5 * 8;
           do {
-            if (iVar6 == pFVar2->num_charmaps + -1) {
-              *(FT_CharMapRec_ **)((longlong)pFVar2->charmaps + lVar7 + -8) = pFVar3;
+            if (iVar5 == pFVar1->num_charmaps + -1) {
+              *(FT_CharMapRec_ **)((longlong)pFVar1->charmaps + lVar6 + -8) = pFVar2;
             }
             else {
-              *(undefined8 *)((longlong)pFVar2->charmaps + lVar7 + -8) =
-                   *(undefined8 *)((longlong)pFVar2->charmaps + lVar7);
+              *(undefined8 *)((longlong)pFVar1->charmaps + lVar6 + -8) =
+                   *(undefined8 *)((longlong)pFVar1->charmaps + lVar6);
             }
-            iVar6 = iVar6 + 1;
-            lVar7 = lVar7 + 8;
-          } while (iVar6 < pFVar2->num_charmaps);
+            iVar5 = iVar5 + 1;
+            lVar6 = lVar6 + 8;
+          } while (iVar5 < pFVar1->num_charmaps);
         }
-        pFVar2->num_charmaps = pFVar2->num_charmaps + -1;
-        if ((FT_CMapRec_ *)pFVar2->charmap == param_1) {
-          pFVar2->charmap = (FT_CharMapRec_ *)0x0;
+        pFVar1->num_charmaps = pFVar1->num_charmaps + -1;
+        if ((FT_CMapRec_ *)pFVar1->charmap == cmap) {
+          pFVar1->charmap = (FT_CharMapRec_ *)0x0;
         }
-        ft_cmap_done_internal(param_1);
+        ft_cmap_done_internal(cmap);
       }
     }
   }
@@ -6732,57 +6735,57 @@ void __cdecl FT_CMap_Done(FT_CMapRec_ *param_1)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_CMap_New(FT_CMap_ClassRec_ *param_1,void *param_2,FT_CharMapRec_ *param_3,FT_CMapRec_ **param_4)
+FT_CMap_New(FT_CMap_ClassRec_ *clazz,void *init_data,FT_CharMapRec_ *charmap,FT_CMapRec_ **acmap)
 
 {
   FT_FaceRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
-  FT_Encoding_ FVar3;
+  FT_MemoryRec_ *memory;
+  FT_Encoding_ FVar2;
+  ushort uVar3;
   ushort uVar4;
-  ushort uVar5;
-  int iVar6;
-  FT_CMapRec_ *pFVar7;
-  FT_CharMapRec_ **ppFVar8;
+  int iVar5;
+  FT_CMapRec_ *cmap;
+  FT_CharMapRec_ **ppFVar6;
   int local_res8 [2];
   
   local_res8[0] = 0;
-  if (((param_1 == (FT_CMap_ClassRec_ *)0x0) || (param_3 == (FT_CharMapRec_ *)0x0)) ||
-     (pFVar1 = param_3->face, pFVar1 == (FT_FaceRec_ *)0x0)) {
+  if (((clazz == (FT_CMap_ClassRec_ *)0x0) || (charmap == (FT_CharMapRec_ *)0x0)) ||
+     (pFVar1 = charmap->face, pFVar1 == (FT_FaceRec_ *)0x0)) {
     return 6;
   }
-  pFVar2 = pFVar1->memory;
-  pFVar7 = ft_mem_alloc(pFVar2,param_1->size,local_res8);
+  memory = pFVar1->memory;
+  cmap = ft_mem_alloc(memory,clazz->size,local_res8);
   if (local_res8[0] != 0) goto LAB_1430a1ae5;
-  FVar3 = param_3->encoding;
-  uVar4 = param_3->platform_id;
-  uVar5 = param_3->encoding_id;
-  (pFVar7->charmap).face = param_3->face;
-  (pFVar7->charmap).encoding = FVar3;
-  (pFVar7->charmap).platform_id = uVar4;
-  (pFVar7->charmap).encoding_id = uVar5;
-  pFVar7->clazz = param_1;
-  if (param_1->init == (_func___cdecl_int_FT_CMapRec__ptr_void_ptr *)0x0) {
+  FVar2 = charmap->encoding;
+  uVar3 = charmap->platform_id;
+  uVar4 = charmap->encoding_id;
+  (cmap->charmap).face = charmap->face;
+  (cmap->charmap).encoding = FVar2;
+  (cmap->charmap).platform_id = uVar3;
+  (cmap->charmap).encoding_id = uVar4;
+  cmap->clazz = clazz;
+  if (clazz->init == (_func___cdecl_int_FT_CMapRec__ptr_void_ptr *)0x0) {
 LAB_1430a1a97:
-    ppFVar8 = ft_mem_realloc(pFVar2,8,pFVar1->num_charmaps,pFVar1->num_charmaps + 1,pFVar1->charmaps
+    ppFVar6 = ft_mem_realloc(memory,8,pFVar1->num_charmaps,pFVar1->num_charmaps + 1,pFVar1->charmaps
                              ,local_res8);
-    pFVar1->charmaps = ppFVar8;
+    pFVar1->charmaps = ppFVar6;
     if (local_res8[0] == 0) {
-      ppFVar8[pFVar1->num_charmaps] = &pFVar7->charmap;
+      ppFVar6[pFVar1->num_charmaps] = &cmap->charmap;
       pFVar1->num_charmaps = pFVar1->num_charmaps + 1;
       goto LAB_1430a1ae5;
     }
   }
   else {
-    local_res8[0] = (*param_1->init)(pFVar7,param_2);
+    local_res8[0] = (*clazz->init)(cmap,init_data);
     if (local_res8[0] == 0) goto LAB_1430a1a97;
   }
-  iVar6 = local_res8[0];
-  ft_cmap_done_internal(pFVar7);
-  pFVar7 = (FT_CMapRec_ *)0x0;
-  local_res8[0] = iVar6;
+  iVar5 = local_res8[0];
+  ft_cmap_done_internal(cmap);
+  cmap = (FT_CMapRec_ *)0x0;
+  local_res8[0] = iVar5;
 LAB_1430a1ae5:
-  if (param_4 != (FT_CMapRec_ **)0x0) {
-    *param_4 = pFVar7;
+  if (acmap != (FT_CMapRec_ **)0x0) {
+    *acmap = cmap;
   }
   return local_res8[0];
 }
@@ -6792,15 +6795,15 @@ LAB_1430a1ae5:
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint __cdecl FT_Get_Char_Index(FT_FaceRec_ *param_1,ulong param_2)
+uint __cdecl FT_Get_Char_Index(FT_FaceRec_ *face,ulong charcode)
 
 {
   uint uVar1;
   
-  if ((param_1 != (FT_FaceRec_ *)0x0) && (param_1->charmap != (FT_CharMapRec_ *)0x0)) {
+  if ((face != (FT_FaceRec_ *)0x0) && (face->charmap != (FT_CharMapRec_ *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x0001430a2715. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    uVar1 = (*(code *)(param_1->charmap[1].face)->family_name)();
+    uVar1 = (*(code *)(face->charmap[1].face)->family_name)();
     return uVar1;
   }
   return 0;
@@ -6811,7 +6814,7 @@ uint __cdecl FT_Get_Char_Index(FT_FaceRec_ *param_1,ulong param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-ulong __cdecl FT_Get_First_Char(FT_FaceRec_ *param_1,uint *param_2)
+ulong __cdecl FT_Get_First_Char(FT_FaceRec_ *face,uint *agindex)
 
 {
   ulong uVar1;
@@ -6819,16 +6822,15 @@ ulong __cdecl FT_Get_First_Char(FT_FaceRec_ *param_1,uint *param_2)
   
   uVar1 = 0;
   local_res8[0] = 0;
-  if (((param_1 != (FT_FaceRec_ *)0x0) &&
-      (local_res8[0] = 0, param_1->charmap != (FT_CharMapRec_ *)0x0)) && (param_1->num_glyphs != 0))
-  {
-    local_res8[0] = FT_Get_Char_Index(param_1,0);
-    if ((local_res8[0] == 0) || (uVar1 = 0, (uint)param_1->num_glyphs <= local_res8[0])) {
-      uVar1 = FT_Get_Next_Char(param_1,0,local_res8);
+  if (((face != (FT_FaceRec_ *)0x0) && (local_res8[0] = 0, face->charmap != (FT_CharMapRec_ *)0x0))
+     && (face->num_glyphs != 0)) {
+    local_res8[0] = FT_Get_Char_Index(face,0);
+    if ((local_res8[0] == 0) || (uVar1 = 0, (uint)face->num_glyphs <= local_res8[0])) {
+      uVar1 = FT_Get_Next_Char(face,0,local_res8);
     }
   }
-  if (param_2 != (uint *)0x0) {
-    *param_2 = local_res8[0];
+  if (agindex != (uint *)0x0) {
+    *agindex = local_res8[0];
   }
   return uVar1;
 }
@@ -6838,7 +6840,7 @@ ulong __cdecl FT_Get_First_Char(FT_FaceRec_ *param_1,uint *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-ulong __cdecl FT_Get_Next_Char(FT_FaceRec_ *param_1,ulong param_2,uint *param_3)
+ulong __cdecl FT_Get_Next_Char(FT_FaceRec_ *face,ulong charcode,uint *agindex)
 
 {
   FT_CharMapRec_ *pFVar1;
@@ -6848,19 +6850,19 @@ ulong __cdecl FT_Get_Next_Char(FT_FaceRec_ *param_1,ulong param_2,uint *param_3)
   
   uVar2 = 0;
   uVar3 = 0;
-  if (((param_1 != (FT_FaceRec_ *)0x0) &&
-      (pFVar1 = param_1->charmap, uVar2 = 0, uVar3 = 0, pFVar1 != (FT_CharMapRec_ *)0x0)) &&
-     (uVar2 = 0, local_res8[0] = param_2, param_1->num_glyphs != 0)) {
+  if (((face != (FT_FaceRec_ *)0x0) &&
+      (pFVar1 = face->charmap, uVar2 = 0, uVar3 = 0, pFVar1 != (FT_CharMapRec_ *)0x0)) &&
+     (uVar2 = 0, local_res8[0] = charcode, face->num_glyphs != 0)) {
     do {
       uVar2 = (*(code *)(pFVar1[1].face)->style_name)(pFVar1,local_res8);
-    } while ((uint)param_1->num_glyphs <= uVar2);
+    } while ((uint)face->num_glyphs <= uVar2);
     uVar3 = local_res8[0];
     if (uVar2 == 0) {
       uVar3 = 0;
     }
   }
-  if (param_3 != (uint *)0x0) {
-    *param_3 = uVar2;
+  if (agindex != (uint *)0x0) {
+    *agindex = uVar2;
   }
   return uVar3;
 }
@@ -6870,20 +6872,20 @@ ulong __cdecl FT_Get_Next_Char(FT_FaceRec_ *param_1,ulong param_2,uint *param_3)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint __cdecl FT_Face_GetCharVariantIndex(FT_FaceRec_ *param_1,ulong param_2,ulong param_3)
+uint __cdecl FT_Face_GetCharVariantIndex(FT_FaceRec_ *face,ulong charcode,ulong variantSelector)
 
 {
   uint uVar1;
   FT_CharMapRec_ *pFVar2;
   
-  if (((param_1 != (FT_FaceRec_ *)0x0) && (param_1->charmap != (FT_CharMapRec_ *)0x0)) &&
-     (param_1->charmap->encoding == FT_ENCODING_UNICODE)) {
-    pFVar2 = find_variant_selector_charmap(param_1);
+  if (((face != (FT_FaceRec_ *)0x0) && (face->charmap != (FT_CharMapRec_ *)0x0)) &&
+     (face->charmap->encoding == FT_ENCODING_UNICODE)) {
+    pFVar2 = find_variant_selector_charmap(face);
     if (pFVar2 != (FT_CharMapRec_ *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430a218e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       uVar1 = (**(code **)&(pFVar2[1].face)->num_fixed_sizes)
-                        (pFVar2,param_1->charmap,param_2,param_3);
+                        (pFVar2,face->charmap,charcode,variantSelector);
       return uVar1;
     }
   }
@@ -6895,16 +6897,16 @@ uint __cdecl FT_Face_GetCharVariantIndex(FT_FaceRec_ *param_1,ulong param_2,ulon
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Face_GetCharVariantIsDefault(FT_FaceRec_ *param_1,ulong param_2,ulong param_3)
+int __cdecl FT_Face_GetCharVariantIsDefault(FT_FaceRec_ *face,ulong charcode,ulong variantSelector)
 
 {
   byte bVar1;
   FT_CharMapRec_ *pFVar2;
   
-  if (param_1 != (FT_FaceRec_ *)0x0) {
-    pFVar2 = find_variant_selector_charmap(param_1);
+  if (face != (FT_FaceRec_ *)0x0) {
+    pFVar2 = find_variant_selector_charmap(face);
     if (pFVar2 != (FT_CharMapRec_ *)0x0) {
-      bVar1 = (*(code *)(pFVar2[1].face)->available_sizes)(pFVar2,param_2,param_3);
+      bVar1 = (*(code *)(pFVar2[1].face)->available_sizes)(pFVar2,charcode,variantSelector);
       return (int)bVar1;
     }
   }
@@ -6916,18 +6918,18 @@ int __cdecl FT_Face_GetCharVariantIsDefault(FT_FaceRec_ *param_1,ulong param_2,u
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint * __cdecl FT_Face_GetVariantSelectors(FT_FaceRec_ *param_1)
+uint * __cdecl FT_Face_GetVariantSelectors(FT_FaceRec_ *face)
 
 {
   FT_CharMapRec_ *pFVar1;
   uint *puVar2;
   
-  if (param_1 != (FT_FaceRec_ *)0x0) {
-    pFVar1 = find_variant_selector_charmap(param_1);
+  if (face != (FT_FaceRec_ *)0x0) {
+    pFVar1 = find_variant_selector_charmap(face);
     if (pFVar1 != (FT_CharMapRec_ *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430a22bb. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      puVar2 = (uint *)(**(code **)&(pFVar1[1].face)->num_charmaps)(pFVar1,param_1->memory);
+      puVar2 = (uint *)(**(code **)&(pFVar1[1].face)->num_charmaps)(pFVar1,face->memory);
       return puVar2;
     }
   }
@@ -6939,18 +6941,18 @@ uint * __cdecl FT_Face_GetVariantSelectors(FT_FaceRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint * __cdecl FT_Face_GetVariantsOfChar(FT_FaceRec_ *param_1,ulong param_2)
+uint * __cdecl FT_Face_GetVariantsOfChar(FT_FaceRec_ *face,ulong charcode)
 
 {
   FT_CharMapRec_ *pFVar1;
   uint *puVar2;
   
-  if (param_1 != (FT_FaceRec_ *)0x0) {
-    pFVar1 = find_variant_selector_charmap(param_1);
+  if (face != (FT_FaceRec_ *)0x0) {
+    pFVar1 = find_variant_selector_charmap(face);
     if (pFVar1 != (FT_CharMapRec_ *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430a2319. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      puVar2 = (uint *)(*(code *)(pFVar1[1].face)->charmaps)(pFVar1,param_1->memory,param_2);
+      puVar2 = (uint *)(*(code *)(pFVar1[1].face)->charmaps)(pFVar1,face->memory,charcode);
       return puVar2;
     }
   }
@@ -6962,18 +6964,18 @@ uint * __cdecl FT_Face_GetVariantsOfChar(FT_FaceRec_ *param_1,ulong param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint * __cdecl FT_Face_GetCharsOfVariant(FT_FaceRec_ *param_1,ulong param_2)
+uint * __cdecl FT_Face_GetCharsOfVariant(FT_FaceRec_ *face,ulong variantSelector)
 
 {
   FT_CharMapRec_ *pFVar1;
   uint *puVar2;
   
-  if (param_1 != (FT_FaceRec_ *)0x0) {
-    pFVar1 = find_variant_selector_charmap(param_1);
+  if (face != (FT_FaceRec_ *)0x0) {
+    pFVar1 = find_variant_selector_charmap(face);
     if (pFVar1 != (FT_CharMapRec_ *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430a2269. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      puVar2 = (uint *)(*((pFVar1[1].face)->_generic).data)(pFVar1,param_1->memory,param_2);
+      puVar2 = (uint *)(*((pFVar1[1].face)->_generic).data)(pFVar1,face->memory,variantSelector);
       return puVar2;
     }
   }
@@ -6985,7 +6987,7 @@ uint * __cdecl FT_Face_GetCharsOfVariant(FT_FaceRec_ *param_1,ulong param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint __cdecl FT_Get_Name_Index(FT_FaceRec_ *param_1,char *param_2)
+uint __cdecl FT_Get_Name_Index(FT_FaceRec_ *face,char *glyph_name)
 
 {
   _func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *p_Var1;
@@ -6993,19 +6995,19 @@ uint __cdecl FT_Get_Name_Index(FT_FaceRec_ *param_1,char *param_2)
   void *pvVar3;
   void *pvVar4;
   
-  if (((param_1 != (FT_FaceRec_ *)0x0) && ((param_1->face_flags & 0x200U) != 0)) &&
-     (pvVar3 = (param_1->internal->services).service_GLYPH_DICT,
-     pvVar3 != (void *)0xfffffffffffffffe)) {
+  if (((face != (FT_FaceRec_ *)0x0) && ((face->face_flags & 0x200U) != 0)) &&
+     (pvVar3 = (face->internal->services).service_GLYPH_DICT, pvVar3 != (void *)0xfffffffffffffffe))
+  {
     if (pvVar3 == (void *)0x0) {
-      p_Var1 = ((param_1->driver->root).clazz)->get_interface;
+      p_Var1 = ((face->driver->root).clazz)->get_interface;
       if (p_Var1 != (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) {
-        pvVar3 = (*p_Var1)(&param_1->driver->root,"glyph-dict");
+        pvVar3 = (*p_Var1)(&face->driver->root,"glyph-dict");
       }
       pvVar4 = (void *)0xfffffffffffffffe;
       if (pvVar3 != (void *)0x0) {
         pvVar4 = pvVar3;
       }
-      (param_1->internal->services).service_GLYPH_DICT = pvVar4;
+      (face->internal->services).service_GLYPH_DICT = pvVar4;
       if (pvVar3 == (void *)0x0) {
         return 0;
       }
@@ -7013,7 +7015,7 @@ uint __cdecl FT_Get_Name_Index(FT_FaceRec_ *param_1,char *param_2)
     if (*(code **)((longlong)pvVar3 + 8) != (code *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430a2be8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      uVar2 = (**(code **)((longlong)pvVar3 + 8))(param_1,param_2);
+      uVar2 = (**(code **)((longlong)pvVar3 + 8))(face,glyph_name);
       return uVar2;
     }
   }
@@ -7025,7 +7027,7 @@ uint __cdecl FT_Get_Name_Index(FT_FaceRec_ *param_1,char *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Get_Glyph_Name(FT_FaceRec_ *param_1,uint param_2,void *param_3,uint param_4)
+int __cdecl FT_Get_Glyph_Name(FT_FaceRec_ *face,uint glyph_index,void *buffer,uint buffer_max)
 
 {
   _func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *p_Var1;
@@ -7033,29 +7035,29 @@ int __cdecl FT_Get_Glyph_Name(FT_FaceRec_ *param_1,uint param_2,void *param_3,ui
   undefined8 *puVar3;
   undefined8 *puVar4;
   
-  if ((param_3 != (void *)0x0) && (param_4 != 0)) {
-    *(undefined1 *)param_3 = 0;
+  if ((buffer != (void *)0x0) && (buffer_max != 0)) {
+    *(undefined1 *)buffer = 0;
   }
-  if ((((param_1 != (FT_FaceRec_ *)0x0) && ((int)param_2 <= param_1->num_glyphs)) &&
-      ((param_1->face_flags & 0x200U) != 0)) &&
-     (puVar3 = (param_1->internal->services).service_GLYPH_DICT,
+  if ((((face != (FT_FaceRec_ *)0x0) && ((int)glyph_index <= face->num_glyphs)) &&
+      ((face->face_flags & 0x200U) != 0)) &&
+     (puVar3 = (face->internal->services).service_GLYPH_DICT,
      puVar3 != (undefined8 *)0xfffffffffffffffe)) {
     if (puVar3 == (undefined8 *)0x0) {
-      p_Var1 = ((param_1->driver->root).clazz)->get_interface;
+      p_Var1 = ((face->driver->root).clazz)->get_interface;
       if (p_Var1 != (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) {
-        puVar3 = (*p_Var1)(&param_1->driver->root,"glyph-dict");
+        puVar3 = (*p_Var1)(&face->driver->root,"glyph-dict");
       }
       puVar4 = (undefined8 *)0xfffffffffffffffe;
       if (puVar3 != (undefined8 *)0x0) {
         puVar4 = puVar3;
       }
-      (param_1->internal->services).service_GLYPH_DICT = puVar4;
+      (face->internal->services).service_GLYPH_DICT = puVar4;
       if (puVar3 == (undefined8 *)0x0) {
         return 6;
       }
     }
     if ((code *)*puVar3 != (code *)0x0) {
-      iVar2 = (*(code *)*puVar3)(param_1,param_2,param_3,param_4);
+      iVar2 = (*(code *)*puVar3)(face,glyph_index,buffer,buffer_max);
       return iVar2;
     }
   }
@@ -7067,7 +7069,7 @@ int __cdecl FT_Get_Glyph_Name(FT_FaceRec_ *param_1,uint param_2,void *param_3,ui
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-char * __cdecl FT_Get_Postscript_Name(FT_FaceRec_ *param_1)
+char * __cdecl FT_Get_Postscript_Name(FT_FaceRec_ *face)
 
 {
   _func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *p_Var1;
@@ -7075,19 +7077,19 @@ char * __cdecl FT_Get_Postscript_Name(FT_FaceRec_ *param_1)
   char *pcVar3;
   undefined8 *puVar4;
   
-  if ((param_1 != (FT_FaceRec_ *)0x0) &&
-     (puVar2 = (param_1->internal->services).service_POSTSCRIPT_FONT_NAME,
+  if ((face != (FT_FaceRec_ *)0x0) &&
+     (puVar2 = (face->internal->services).service_POSTSCRIPT_FONT_NAME,
      puVar2 != (undefined8 *)0xfffffffffffffffe)) {
     if (puVar2 == (undefined8 *)0x0) {
-      p_Var1 = ((param_1->driver->root).clazz)->get_interface;
+      p_Var1 = ((face->driver->root).clazz)->get_interface;
       if (p_Var1 != (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) {
-        puVar2 = (*p_Var1)(&param_1->driver->root,"postscript-font-name");
+        puVar2 = (*p_Var1)(&face->driver->root,"postscript-font-name");
       }
       puVar4 = (undefined8 *)0xfffffffffffffffe;
       if (puVar2 != (undefined8 *)0x0) {
         puVar4 = puVar2;
       }
-      (param_1->internal->services).service_POSTSCRIPT_FONT_NAME = puVar4;
+      (face->internal->services).service_POSTSCRIPT_FONT_NAME = puVar4;
       if (puVar2 == (undefined8 *)0x0) {
         return (char *)0x0;
       }
@@ -7095,7 +7097,7 @@ char * __cdecl FT_Get_Postscript_Name(FT_FaceRec_ *param_1)
     if ((code *)*puVar2 != (code *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430a2d2f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      pcVar3 = (char *)(*(code *)*puVar2)(param_1);
+      pcVar3 = (char *)(*(code *)*puVar2)(face);
       return pcVar3;
     }
   }
@@ -7107,20 +7109,20 @@ char * __cdecl FT_Get_Postscript_Name(FT_FaceRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void * __cdecl FT_Get_Sfnt_Table(FT_FaceRec_ *param_1,FT_Sfnt_Tag_ param_2)
+void * __cdecl FT_Get_Sfnt_Table(FT_FaceRec_ *face,FT_Sfnt_Tag_ tag)
 
 {
   _func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *p_Var1;
   void *pvVar2;
   
-  if ((param_1 != (FT_FaceRec_ *)0x0) && ((param_1->face_flags & 8) != 0)) {
-    p_Var1 = ((param_1->driver->root).clazz)->get_interface;
+  if ((face != (FT_FaceRec_ *)0x0) && ((face->face_flags & 8) != 0)) {
+    p_Var1 = ((face->driver->root).clazz)->get_interface;
     if (p_Var1 != (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) {
-      pvVar2 = (*p_Var1)(&param_1->driver->root,"sfnt-table");
+      pvVar2 = (*p_Var1)(&face->driver->root,"sfnt-table");
       if (pvVar2 != (void *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001430a2f7b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-        pvVar2 = (void *)(**(code **)((longlong)pvVar2 + 8))(param_1,param_2);
+        pvVar2 = (void *)(**(code **)((longlong)pvVar2 + 8))(face,tag);
         return pvVar2;
       }
     }
@@ -7133,22 +7135,21 @@ void * __cdecl FT_Get_Sfnt_Table(FT_FaceRec_ *param_1,FT_Sfnt_Tag_ param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl
-FT_Load_Sfnt_Table(FT_FaceRec_ *param_1,ulong param_2,long param_3,uchar *param_4,ulong *param_5)
+int __cdecl FT_Load_Sfnt_Table(FT_FaceRec_ *face,ulong tag,long offset,uchar *buffer,ulong *length)
 
 {
   _func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *p_Var1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1 == (FT_FaceRec_ *)0x0) || ((param_1->face_flags & 8) == 0)) {
+  if ((face == (FT_FaceRec_ *)0x0) || ((face->face_flags & 8) == 0)) {
     iVar2 = 0x23;
   }
   else {
-    p_Var1 = ((param_1->driver->root).clazz)->get_interface;
+    p_Var1 = ((face->driver->root).clazz)->get_interface;
     if ((p_Var1 != (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) &&
-       (puVar3 = (*p_Var1)(&param_1->driver->root,"sfnt-table"), puVar3 != (undefined8 *)0x0)) {
-      iVar2 = (*(code *)*puVar3)(param_1,param_2,param_3,param_4,param_5);
+       (puVar3 = (*p_Var1)(&face->driver->root,"sfnt-table"), puVar3 != (undefined8 *)0x0)) {
+      iVar2 = (*(code *)*puVar3)(face,tag,offset,buffer,length);
       return iVar2;
     }
     iVar2 = 7;
@@ -7161,7 +7162,7 @@ FT_Load_Sfnt_Table(FT_FaceRec_ *param_1,ulong param_2,long param_3,uchar *param_
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Sfnt_Table_Info(FT_FaceRec_ *param_1,uint param_2,ulong *param_3,ulong *param_4)
+int __cdecl FT_Sfnt_Table_Info(FT_FaceRec_ *face,uint table_index,ulong *tag,ulong *length)
 
 {
   _func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *p_Var1;
@@ -7169,14 +7170,14 @@ int __cdecl FT_Sfnt_Table_Info(FT_FaceRec_ *param_1,uint param_2,ulong *param_3,
   void *pvVar3;
   undefined1 local_res8 [8];
   
-  if ((param_1 == (FT_FaceRec_ *)0x0) || ((param_1->face_flags & 8) == 0)) {
+  if ((face == (FT_FaceRec_ *)0x0) || ((face->face_flags & 8) == 0)) {
     iVar2 = 0x23;
   }
   else {
-    p_Var1 = ((param_1->driver->root).clazz)->get_interface;
+    p_Var1 = ((face->driver->root).clazz)->get_interface;
     if ((p_Var1 != (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) &&
-       (pvVar3 = (*p_Var1)(&param_1->driver->root,"sfnt-table"), pvVar3 != (void *)0x0)) {
-      iVar2 = (**(code **)((longlong)pvVar3 + 0x10))(param_1,param_2,param_3,local_res8,param_4);
+       (pvVar3 = (*p_Var1)(&face->driver->root,"sfnt-table"), pvVar3 != (void *)0x0)) {
+      iVar2 = (**(code **)((longlong)pvVar3 + 0x10))(face,table_index,tag,local_res8,length);
       return iVar2;
     }
     iVar2 = 7;
@@ -7189,7 +7190,7 @@ int __cdecl FT_Sfnt_Table_Info(FT_FaceRec_ *param_1,uint param_2,ulong *param_3,
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-ulong __cdecl FT_Get_CMap_Language_ID(FT_CharMapRec_ *param_1)
+ulong __cdecl FT_Get_CMap_Language_ID(FT_CharMapRec_ *charmap)
 
 {
   FT_DriverRec_ *pFVar1;
@@ -7198,13 +7199,13 @@ ulong __cdecl FT_Get_CMap_Language_ID(FT_CharMapRec_ *param_1)
   undefined8 *puVar4;
   ulong local_res8;
   
-  if ((param_1 != (FT_CharMapRec_ *)0x0) && (param_1->face != (FT_FaceRec_ *)0x0)) {
-    pFVar1 = param_1->face->driver;
+  if ((charmap != (FT_CharMapRec_ *)0x0) && (charmap->face != (FT_FaceRec_ *)0x0)) {
+    pFVar1 = charmap->face->driver;
     p_Var2 = ((pFVar1->root).clazz)->get_interface;
     if (p_Var2 != (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) {
       puVar4 = (*p_Var2)(&pFVar1->root,"tt-cmaps");
       if (puVar4 != (undefined8 *)0x0) {
-        iVar3 = (*(code *)*puVar4)(param_1);
+        iVar3 = (*(code *)*puVar4)(charmap);
         if (iVar3 != 0) {
           local_res8 = 0;
         }
@@ -7220,7 +7221,7 @@ ulong __cdecl FT_Get_CMap_Language_ID(FT_CharMapRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-long __cdecl FT_Get_CMap_Format(FT_CharMapRec_ *param_1)
+long __cdecl FT_Get_CMap_Format(FT_CharMapRec_ *charmap)
 
 {
   FT_DriverRec_ *pFVar1;
@@ -7229,13 +7230,13 @@ long __cdecl FT_Get_CMap_Format(FT_CharMapRec_ *param_1)
   undefined8 *puVar4;
   long local_resc;
   
-  if ((param_1 != (FT_CharMapRec_ *)0x0) && (param_1->face != (FT_FaceRec_ *)0x0)) {
-    pFVar1 = param_1->face->driver;
+  if ((charmap != (FT_CharMapRec_ *)0x0) && (charmap->face != (FT_FaceRec_ *)0x0)) {
+    pFVar1 = charmap->face->driver;
     p_Var2 = ((pFVar1->root).clazz)->get_interface;
     if (p_Var2 != (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) {
       puVar4 = (*p_Var2)(&pFVar1->root,"tt-cmaps");
       if (puVar4 != (undefined8 *)0x0) {
-        iVar3 = (*(code *)*puVar4)(param_1);
+        iVar3 = (*(code *)*puVar4)(charmap);
         if (iVar3 != 0) {
           local_resc = -1;
         }
@@ -7251,14 +7252,14 @@ long __cdecl FT_Get_CMap_Format(FT_CharMapRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Activate_Size(FT_SizeRec_ *param_1)
+int __cdecl FT_Activate_Size(FT_SizeRec_ *size)
 
 {
   FT_FaceRec_ *pFVar1;
   
-  if (((param_1 != (FT_SizeRec_ *)0x0) && (pFVar1 = param_1->face, pFVar1 != (FT_FaceRec_ *)0x0)) &&
+  if (((size != (FT_SizeRec_ *)0x0) && (pFVar1 = size->face, pFVar1 != (FT_FaceRec_ *)0x0)) &&
      (pFVar1->driver != (FT_DriverRec_ *)0x0)) {
-    pFVar1->size = param_1;
+    pFVar1->size = size;
     return 0;
   }
   return 6;
@@ -7270,25 +7271,25 @@ int __cdecl FT_Activate_Size(FT_SizeRec_ *param_1)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 FT_RendererRec_ * __cdecl
-FT_Lookup_Renderer(FT_LibraryRec_ *param_1,FT_Glyph_Format_ param_2,FT_ListNodeRec_ **param_3)
+FT_Lookup_Renderer(FT_LibraryRec_ *library,FT_Glyph_Format_ format,FT_ListNodeRec_ **node)
 
 {
   FT_RendererRec_ *pFVar1;
   FT_ListNodeRec_ *pFVar2;
   
-  if (param_1 != (FT_LibraryRec_ *)0x0) {
-    pFVar2 = (param_1->renderers).head;
-    if (param_3 != (FT_ListNodeRec_ **)0x0) {
-      if (*param_3 != (FT_ListNodeRec_ *)0x0) {
-        pFVar2 = (*param_3)->next;
+  if (library != (FT_LibraryRec_ *)0x0) {
+    pFVar2 = (library->renderers).head;
+    if (node != (FT_ListNodeRec_ **)0x0) {
+      if (*node != (FT_ListNodeRec_ *)0x0) {
+        pFVar2 = (*node)->next;
       }
-      *param_3 = (FT_ListNodeRec_ *)0x0;
+      *node = (FT_ListNodeRec_ *)0x0;
     }
     for (; pFVar2 != (FT_ListNodeRec_ *)0x0; pFVar2 = pFVar2->next) {
       pFVar1 = pFVar2->data;
-      if (pFVar1->glyph_format == param_2) {
-        if (param_3 != (FT_ListNodeRec_ **)0x0) {
-          *param_3 = pFVar2;
+      if (pFVar1->glyph_format == format) {
+        if (node != (FT_ListNodeRec_ **)0x0) {
+          *node = pFVar2;
         }
         return pFVar1;
       }
@@ -7302,19 +7303,19 @@ FT_Lookup_Renderer(FT_LibraryRec_ *param_1,FT_Glyph_Format_ param_2,FT_ListNodeR
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-FT_RendererRec_ * __cdecl ft_lookup_glyph_renderer(FT_GlyphSlotRec_ *param_1)
+FT_RendererRec_ * __cdecl ft_lookup_glyph_renderer(FT_GlyphSlotRec_ *slot)
 
 {
-  FT_LibraryRec_ *pFVar1;
-  FT_RendererRec_ *pFVar2;
+  FT_LibraryRec_ *library;
+  FT_RendererRec_ *pFVar1;
   
-  pFVar1 = (param_1->face->driver->root).library;
-  pFVar2 = pFVar1->cur_renderer;
-  if ((pFVar2 != (FT_RendererRec_ *)0x0) && (pFVar2->glyph_format == param_1->format)) {
-    return pFVar2;
+  library = (slot->face->driver->root).library;
+  pFVar1 = library->cur_renderer;
+  if ((pFVar1 != (FT_RendererRec_ *)0x0) && (pFVar1->glyph_format == slot->format)) {
+    return pFVar1;
   }
-  pFVar2 = FT_Lookup_Renderer(pFVar1,param_1->format,(FT_ListNodeRec_ **)0x0);
-  return pFVar2;
+  pFVar1 = FT_Lookup_Renderer(library,slot->format,(FT_ListNodeRec_ **)0x0);
+  return pFVar1;
 }
 
 
@@ -7322,13 +7323,13 @@ FT_RendererRec_ * __cdecl ft_lookup_glyph_renderer(FT_GlyphSlotRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl ft_set_current_renderer(FT_LibraryRec_ *param_1)
+void __cdecl ft_set_current_renderer(FT_LibraryRec_ *library)
 
 {
   FT_RendererRec_ *pFVar1;
   
-  pFVar1 = FT_Lookup_Renderer(param_1,FT_GLYPH_FORMAT_OUTLINE,(FT_ListNodeRec_ **)0x0);
-  param_1->cur_renderer = pFVar1;
+  pFVar1 = FT_Lookup_Renderer(library,FT_GLYPH_FORMAT_OUTLINE,(FT_ListNodeRec_ **)0x0);
+  library->cur_renderer = pFVar1;
   return;
 }
 
@@ -7337,40 +7338,40 @@ void __cdecl ft_set_current_renderer(FT_LibraryRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl ft_add_renderer(FT_ModuleRec_ *param_1)
+int __cdecl ft_add_renderer(FT_ModuleRec_ *module)
 
 {
-  FT_LibraryRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
-  FT_Module_Class_ *pFVar3;
-  int iVar4;
-  FT_ListNodeRec_ *pFVar5;
+  FT_LibraryRec_ *library;
+  FT_MemoryRec_ *memory;
+  FT_Module_Class_ *pFVar1;
+  int iVar2;
+  FT_ListNodeRec_ *node;
   int local_res8 [2];
   
-  pFVar1 = param_1->library;
-  pFVar2 = pFVar1->memory;
-  pFVar5 = ft_mem_alloc(pFVar2,0x18,local_res8);
-  iVar4 = local_res8[0];
+  library = module->library;
+  memory = library->memory;
+  node = ft_mem_alloc(memory,0x18,local_res8);
+  iVar2 = local_res8[0];
   if (local_res8[0] == 0) {
-    pFVar3 = param_1->clazz;
-    param_1[1].clazz = pFVar3;
-    *(ulong *)&param_1[1].library = pFVar3[1].module_flags;
-    if ((pFVar3[1].module_flags == 0x6f75746c) &&
-       (*(code **)(pFVar3[1].module_done + 8) != (code *)0x0)) {
-      iVar4 = (**(code **)(pFVar3[1].module_done + 8))(pFVar2,param_1 + 4);
-      if (iVar4 != 0) {
-        ft_mem_free(pFVar2,pFVar5);
-        return iVar4;
+    pFVar1 = module->clazz;
+    module[1].clazz = pFVar1;
+    *(ulong *)&module[1].library = pFVar1[1].module_flags;
+    if ((pFVar1[1].module_flags == 0x6f75746c) &&
+       (*(code **)(pFVar1[1].module_done + 8) != (code *)0x0)) {
+      iVar2 = (**(code **)(pFVar1[1].module_done + 8))(memory,module + 4);
+      if (iVar2 != 0) {
+        ft_mem_free(memory,node);
+        return iVar2;
       }
-      param_1[4].library = *(FT_LibraryRec_ **)(pFVar3[1].module_done + 0x20);
-      param_1[4].memory = (FT_MemoryRec_ *)pFVar3[1].module_name;
-      iVar4 = 0;
+      module[4].library = *(FT_LibraryRec_ **)(pFVar1[1].module_done + 0x20);
+      module[4].memory = (FT_MemoryRec_ *)pFVar1[1].module_name;
+      iVar2 = 0;
     }
-    pFVar5->data = param_1;
-    FT_List_Add(&pFVar1->renderers,pFVar5);
-    ft_set_current_renderer(pFVar1);
+    node->data = module;
+    FT_List_Add(&library->renderers,node);
+    ft_set_current_renderer(library);
   }
-  return iVar4;
+  return iVar2;
 }
 
 
@@ -7378,24 +7379,24 @@ int __cdecl ft_add_renderer(FT_ModuleRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl ft_remove_renderer(FT_ModuleRec_ *param_1)
+void __cdecl ft_remove_renderer(FT_ModuleRec_ *module)
 
 {
-  FT_LibraryRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
-  FT_ListNodeRec_ *pFVar3;
+  FT_LibraryRec_ *library;
+  FT_MemoryRec_ *memory;
+  FT_ListNodeRec_ *node;
   
-  pFVar1 = param_1->library;
-  pFVar2 = pFVar1->memory;
-  pFVar3 = FT_List_Find(&pFVar1->renderers,param_1);
-  if (pFVar3 != (FT_ListNodeRec_ *)0x0) {
-    if ((param_1[1].clazz[1].module_flags == 0x6f75746c) &&
-       (param_1[4].clazz != (FT_Module_Class_ *)0x0)) {
-      (**(code **)(param_1[1].clazz[1].module_done + 0x28))();
+  library = module->library;
+  memory = library->memory;
+  node = FT_List_Find(&library->renderers,module);
+  if (node != (FT_ListNodeRec_ *)0x0) {
+    if ((module[1].clazz[1].module_flags == 0x6f75746c) &&
+       (module[4].clazz != (FT_Module_Class_ *)0x0)) {
+      (**(code **)(module[1].clazz[1].module_done + 0x28))();
     }
-    FT_List_Remove(&pFVar1->renderers,pFVar3);
-    ft_mem_free(pFVar2,pFVar3);
-    ft_set_current_renderer(pFVar1);
+    FT_List_Remove(&library->renderers,node);
+    ft_mem_free(memory,node);
+    ft_set_current_renderer(library);
   }
   return;
 }
@@ -7405,12 +7406,12 @@ void __cdecl ft_remove_renderer(FT_ModuleRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-FT_RendererRec_ * __cdecl FT_Get_Renderer(FT_LibraryRec_ *param_1,FT_Glyph_Format_ param_2)
+FT_RendererRec_ * __cdecl FT_Get_Renderer(FT_LibraryRec_ *library,FT_Glyph_Format_ format)
 
 {
   FT_RendererRec_ *pFVar1;
   
-  pFVar1 = FT_Lookup_Renderer(param_1,param_2,(FT_ListNodeRec_ **)0x0);
+  pFVar1 = FT_Lookup_Renderer(library,format,(FT_ListNodeRec_ **)0x0);
   return pFVar1;
 }
 
@@ -7420,42 +7421,42 @@ FT_RendererRec_ * __cdecl FT_Get_Renderer(FT_LibraryRec_ *param_1,FT_Glyph_Forma
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_Set_Renderer(FT_LibraryRec_ *param_1,FT_RendererRec_ *param_2,uint param_3,FT_Parameter_ *param_4
-               )
+FT_Set_Renderer(FT_LibraryRec_ *library,FT_RendererRec_ *renderer,uint num_params,
+               FT_Parameter_ *parameters)
 
 {
   _func___cdecl_int_FT_RendererRec__ptr_ulong_void_ptr *p_Var1;
   int iVar2;
-  FT_ListNodeRec_ *pFVar3;
+  FT_ListNodeRec_ *node;
   
   iVar2 = 0;
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     iVar2 = 0x21;
   }
-  else if (param_2 == (FT_RendererRec_ *)0x0) {
+  else if (renderer == (FT_RendererRec_ *)0x0) {
     iVar2 = 6;
   }
   else {
-    pFVar3 = FT_List_Find(&param_1->renderers,param_2);
-    if (pFVar3 == (FT_ListNodeRec_ *)0x0) {
+    node = FT_List_Find(&library->renderers,renderer);
+    if (node == (FT_ListNodeRec_ *)0x0) {
       iVar2 = 6;
     }
     else {
-      FT_List_Up(&param_1->renderers,pFVar3);
-      if (param_2->glyph_format == FT_GLYPH_FORMAT_OUTLINE) {
-        param_1->cur_renderer = param_2;
+      FT_List_Up(&library->renderers,node);
+      if (renderer->glyph_format == FT_GLYPH_FORMAT_OUTLINE) {
+        library->cur_renderer = renderer;
       }
-      if (param_3 != 0) {
-        p_Var1 = param_2->clazz->set_mode;
+      if (num_params != 0) {
+        p_Var1 = renderer->clazz->set_mode;
         do {
-          iVar2 = (*p_Var1)(param_2,param_4->tag,param_4->data);
+          iVar2 = (*p_Var1)(renderer,parameters->tag,parameters->data);
           if (iVar2 != 0) {
             return iVar2;
           }
-          param_4 = param_4 + 1;
-          param_3 = param_3 - 1;
+          parameters = parameters + 1;
+          num_params = num_params - 1;
           iVar2 = 0;
-        } while (param_3 != 0);
+        } while (num_params != 0);
       }
     }
   }
@@ -7468,49 +7469,49 @@ FT_Set_Renderer(FT_LibraryRec_ *param_1,FT_RendererRec_ *param_2,uint param_3,FT
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_Render_Glyph_Internal(FT_LibraryRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_Render_Mode_ param_3)
+FT_Render_Glyph_Internal(FT_LibraryRec_ *library,FT_GlyphSlotRec_ *slot,FT_Render_Mode_ render_mode)
 
 {
-  FT_Glyph_Format_ FVar1;
-  bool bVar2;
-  int iVar3;
-  FT_RendererRec_ *pFVar4;
+  FT_Glyph_Format_ format;
+  bool bVar1;
+  int iVar2;
+  FT_RendererRec_ *renderer;
   FT_ListNodeRec_ *local_res10;
   
-  FVar1 = param_2->format;
-  if (FVar1 == FT_GLYPH_FORMAT_BITMAP) {
+  format = slot->format;
+  if (format == FT_GLYPH_FORMAT_BITMAP) {
     return 0;
   }
-  bVar2 = false;
+  bVar1 = false;
   local_res10 = (FT_ListNodeRec_ *)0x0;
-  if (FVar1 == FT_GLYPH_FORMAT_OUTLINE) {
-    local_res10 = (param_1->renderers).head;
-    pFVar4 = param_1->cur_renderer;
+  if (format == FT_GLYPH_FORMAT_OUTLINE) {
+    local_res10 = (library->renderers).head;
+    renderer = library->cur_renderer;
   }
   else {
-    pFVar4 = FT_Lookup_Renderer(param_1,FVar1,&local_res10);
+    renderer = FT_Lookup_Renderer(library,format,&local_res10);
   }
-  if (pFVar4 == (FT_RendererRec_ *)0x0) {
-    iVar3 = 7;
+  if (renderer == (FT_RendererRec_ *)0x0) {
+    iVar2 = 7;
   }
   else {
     do {
-      iVar3 = (*pFVar4->render)(pFVar4,param_2,param_3,(FT_Vector_ *)0x0);
-      if (iVar3 == 0) {
-        if (!bVar2) {
+      iVar2 = (*renderer->render)(renderer,slot,render_mode,(FT_Vector_ *)0x0);
+      if (iVar2 == 0) {
+        if (!bVar1) {
           return 0;
         }
-        FT_Set_Renderer(param_1,pFVar4,0,(FT_Parameter_ *)0x0);
+        FT_Set_Renderer(library,renderer,0,(FT_Parameter_ *)0x0);
         return 0;
       }
-      if ((char)iVar3 != '\x13') {
-        return iVar3;
+      if ((char)iVar2 != '\x13') {
+        return iVar2;
       }
-      pFVar4 = FT_Lookup_Renderer(param_1,param_2->format,&local_res10);
-      bVar2 = true;
-    } while (pFVar4 != (FT_RendererRec_ *)0x0);
+      renderer = FT_Lookup_Renderer(library,slot->format,&local_res10);
+      bVar1 = true;
+    } while (renderer != (FT_RendererRec_ *)0x0);
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -7518,13 +7519,13 @@ FT_Render_Glyph_Internal(FT_LibraryRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_Re
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Render_Glyph(FT_GlyphSlotRec_ *param_1,FT_Render_Mode_ param_2)
+int __cdecl FT_Render_Glyph(FT_GlyphSlotRec_ *slot,FT_Render_Mode_ render_mode)
 
 {
   int iVar1;
   
-  if ((param_1 != (FT_GlyphSlotRec_ *)0x0) && (param_1->face != (FT_FaceRec_ *)0x0)) {
-    iVar1 = FT_Render_Glyph_Internal((param_1->face->driver->root).library,param_1,param_2);
+  if ((slot != (FT_GlyphSlotRec_ *)0x0) && (slot->face != (FT_FaceRec_ *)0x0)) {
+    iVar1 = FT_Render_Glyph_Internal((slot->face->driver->root).library,slot,render_mode);
     return iVar1;
   }
   return 6;
@@ -7535,31 +7536,31 @@ int __cdecl FT_Render_Glyph(FT_GlyphSlotRec_ *param_1,FT_Render_Mode_ param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl Destroy_Module(FT_ModuleRec_ *param_1)
+void __cdecl Destroy_Module(FT_ModuleRec_ *module)
 
 {
   FT_LibraryRec_ *pFVar1;
-  FT_MemoryRec_ *pFVar2;
-  FT_Module_Class_ *pFVar3;
-  _func___cdecl_void_FT_ModuleRec__ptr *p_Var4;
+  FT_MemoryRec_ *memory;
+  FT_Module_Class_ *pFVar2;
+  _func___cdecl_void_FT_ModuleRec__ptr *p_Var3;
   
-  pFVar1 = param_1->library;
-  pFVar2 = param_1->memory;
-  pFVar3 = param_1->clazz;
-  if ((pFVar1 != (FT_LibraryRec_ *)0x0) && (pFVar1->auto_hinter == param_1)) {
+  pFVar1 = module->library;
+  memory = module->memory;
+  pFVar2 = module->clazz;
+  if ((pFVar1 != (FT_LibraryRec_ *)0x0) && (pFVar1->auto_hinter == module)) {
     pFVar1->auto_hinter = (FT_ModuleRec_ *)0x0;
   }
-  if ((param_1->clazz->module_flags & 2) != 0) {
-    ft_remove_renderer(param_1);
+  if ((module->clazz->module_flags & 2) != 0) {
+    ft_remove_renderer(module);
   }
-  if ((param_1->clazz->module_flags & 1) != 0) {
-    Destroy_Driver((FT_DriverRec_ *)param_1);
+  if ((module->clazz->module_flags & 1) != 0) {
+    Destroy_Driver((FT_DriverRec_ *)module);
   }
-  p_Var4 = pFVar3->module_done;
-  if (p_Var4 != (_func___cdecl_void_FT_ModuleRec__ptr *)0x0) {
-    (*p_Var4)(param_1);
+  p_Var3 = pFVar2->module_done;
+  if (p_Var3 != (_func___cdecl_void_FT_ModuleRec__ptr *)0x0) {
+    (*p_Var3)(module);
   }
-  ft_mem_free(pFVar2,param_1);
+  ft_mem_free(memory,module);
   return;
 }
 
@@ -7568,93 +7569,93 @@ void __cdecl Destroy_Module(FT_ModuleRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Add_Module(FT_LibraryRec_ *param_1,FT_Module_Class_ *param_2)
+int __cdecl FT_Add_Module(FT_LibraryRec_ *library,FT_Module_Class_ *clazz)
 
 {
   char cVar1;
   char cVar2;
-  FT_MemoryRec_ *pFVar3;
-  FT_Module_Class_ *pFVar4;
-  int iVar5;
-  FT_ModuleRec_ *pFVar6;
-  char *pcVar7;
-  longlong lVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  FT_MemoryRec_ *memory;
+  FT_Module_Class_ *pFVar3;
+  int iVar4;
+  FT_ModuleRec_ *pFVar5;
+  char *pcVar6;
+  longlong lVar7;
+  uint uVar8;
+  ulonglong uVar9;
   int local_res8 [2];
   
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  if (param_2 == (FT_Module_Class_ *)0x0) {
+  if (clazz == (FT_Module_Class_ *)0x0) {
     return 6;
   }
-  if (0x20005 < param_2->module_requires) {
+  if (0x20005 < clazz->module_requires) {
     return 4;
   }
-  uVar10 = 0;
-  if (param_1->num_modules != 0) {
+  uVar9 = 0;
+  if (library->num_modules != 0) {
     do {
-      pFVar6 = param_1->modules[uVar10];
-      pcVar7 = pFVar6->clazz->module_name;
-      lVar8 = (longlong)param_2->module_name - (longlong)pcVar7;
+      pFVar5 = library->modules[uVar9];
+      pcVar6 = pFVar5->clazz->module_name;
+      lVar7 = (longlong)clazz->module_name - (longlong)pcVar6;
       do {
-        cVar1 = *pcVar7;
-        cVar2 = pcVar7[lVar8];
+        cVar1 = *pcVar6;
+        cVar2 = pcVar6[lVar7];
         if (cVar1 != cVar2) break;
-        pcVar7 = pcVar7 + 1;
+        pcVar6 = pcVar6 + 1;
       } while (cVar2 != '\0');
       if (cVar1 == cVar2) {
-        if (param_2->module_version <= pFVar6->clazz->module_version) {
+        if (clazz->module_version <= pFVar5->clazz->module_version) {
           return 5;
         }
-        FT_Remove_Module(param_1,pFVar6);
+        FT_Remove_Module(library,pFVar5);
         break;
       }
-      uVar9 = (int)uVar10 + 1;
-      uVar10 = (ulonglong)uVar9;
-    } while (uVar9 < param_1->num_modules);
+      uVar8 = (int)uVar9 + 1;
+      uVar9 = (ulonglong)uVar8;
+    } while (uVar8 < library->num_modules);
   }
-  pFVar3 = param_1->memory;
+  memory = library->memory;
   local_res8[0] = 0;
-  if (param_1->num_modules < 0x20) {
-    pFVar6 = ft_mem_alloc(pFVar3,param_2->module_size,local_res8);
-    iVar5 = local_res8[0];
+  if (library->num_modules < 0x20) {
+    pFVar5 = ft_mem_alloc(memory,clazz->module_size,local_res8);
+    iVar4 = local_res8[0];
     if (local_res8[0] == 0) {
-      pFVar6->library = param_1;
-      pFVar6->memory = pFVar3;
-      pFVar6->clazz = param_2;
-      if (((param_2->module_flags & 2) == 0) || (iVar5 = ft_add_renderer(pFVar6), iVar5 == 0)) {
-        if ((pFVar6->clazz->module_flags & 4) != 0) {
-          param_1->auto_hinter = pFVar6;
+      pFVar5->library = library;
+      pFVar5->memory = memory;
+      pFVar5->clazz = clazz;
+      if (((clazz->module_flags & 2) == 0) || (iVar4 = ft_add_renderer(pFVar5), iVar4 == 0)) {
+        if ((pFVar5->clazz->module_flags & 4) != 0) {
+          library->auto_hinter = pFVar5;
         }
-        pFVar4 = pFVar6->clazz;
-        if (((((pFVar4->module_flags & 1) == 0) ||
-             (pFVar6[1].clazz = pFVar4, (pFVar4->module_flags & 0x200) != 0)) ||
-            (iVar5 = FT_GlyphLoader_New(pFVar3,(FT_GlyphLoaderRec_ **)(pFVar6 + 2)), iVar5 == 0)) &&
-           ((param_2->module_init == (_func___cdecl_int_FT_ModuleRec__ptr *)0x0 ||
-            (iVar5 = (*param_2->module_init)(pFVar6), iVar5 == 0)))) {
-          param_1->modules[param_1->num_modules] = pFVar6;
-          param_1->num_modules = param_1->num_modules + 1;
+        pFVar3 = pFVar5->clazz;
+        if (((((pFVar3->module_flags & 1) == 0) ||
+             (pFVar5[1].clazz = pFVar3, (pFVar3->module_flags & 0x200) != 0)) ||
+            (iVar4 = FT_GlyphLoader_New(memory,(FT_GlyphLoaderRec_ **)(pFVar5 + 2)), iVar4 == 0)) &&
+           ((clazz->module_init == (_func___cdecl_int_FT_ModuleRec__ptr *)0x0 ||
+            (iVar4 = (*clazz->module_init)(pFVar5), iVar4 == 0)))) {
+          library->modules[library->num_modules] = pFVar5;
+          library->num_modules = library->num_modules + 1;
           return 0;
         }
       }
-      uVar9 = pFVar6->clazz->module_flags;
-      if (((uVar9 & 1) != 0) && ((uVar9 >> 9 & 1) == 0)) {
-        FT_GlyphLoader_Done((FT_GlyphLoaderRec_ *)pFVar6[2].clazz);
+      uVar8 = pFVar5->clazz->module_flags;
+      if (((uVar8 & 1) != 0) && ((uVar8 >> 9 & 1) == 0)) {
+        FT_GlyphLoader_Done((FT_GlyphLoaderRec_ *)pFVar5[2].clazz);
       }
-      if (((((pFVar6->clazz->module_flags & 2) != 0) &&
-           (pFVar4 = pFVar6[1].clazz, pFVar4 != (FT_Module_Class_ *)0x0)) &&
-          (pFVar4[1].module_flags == 0x6f75746c)) && (pFVar6[4].clazz != (FT_Module_Class_ *)0x0)) {
-        (**(code **)(pFVar4[1].module_done + 0x28))();
+      if (((((pFVar5->clazz->module_flags & 2) != 0) &&
+           (pFVar3 = pFVar5[1].clazz, pFVar3 != (FT_Module_Class_ *)0x0)) &&
+          (pFVar3[1].module_flags == 0x6f75746c)) && (pFVar5[4].clazz != (FT_Module_Class_ *)0x0)) {
+        (**(code **)(pFVar3[1].module_done + 0x28))();
       }
-      ft_mem_free(pFVar3,pFVar6);
+      ft_mem_free(memory,pFVar5);
     }
   }
   else {
-    iVar5 = 0x30;
+    iVar4 = 0x30;
   }
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -7662,7 +7663,7 @@ int __cdecl FT_Add_Module(FT_LibraryRec_ *param_1,FT_Module_Class_ *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-FT_ModuleRec_ * __cdecl FT_Get_Module(FT_LibraryRec_ *param_1,char *param_2)
+FT_ModuleRec_ * __cdecl FT_Get_Module(FT_LibraryRec_ *library,char *module_name)
 
 {
   FT_ModuleRec_ **ppFVar1;
@@ -7672,17 +7673,17 @@ FT_ModuleRec_ * __cdecl FT_Get_Module(FT_LibraryRec_ *param_1,char *param_2)
   FT_ModuleRec_ **ppFVar5;
   longlong lVar6;
   
-  if ((param_1 == (FT_LibraryRec_ *)0x0) || (param_2 == (char *)0x0)) {
+  if ((library == (FT_LibraryRec_ *)0x0) || (module_name == (char *)0x0)) {
     return (FT_ModuleRec_ *)0x0;
   }
-  ppFVar5 = param_1->modules;
-  ppFVar1 = ppFVar5 + param_1->num_modules;
+  ppFVar5 = library->modules;
+  ppFVar1 = ppFVar5 + library->num_modules;
   if (ppFVar1 <= ppFVar5) {
     return (FT_ModuleRec_ *)0x0;
   }
   do {
     pcVar4 = (*ppFVar5)->clazz->module_name;
-    lVar6 = (longlong)param_2 - (longlong)pcVar4;
+    lVar6 = (longlong)module_name - (longlong)pcVar4;
     do {
       cVar2 = *pcVar4;
       cVar3 = pcVar4[lVar6];
@@ -7704,12 +7705,12 @@ FT_ModuleRec_ * __cdecl FT_Get_Module(FT_LibraryRec_ *param_1,char *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void * __cdecl FT_Get_Module_Interface(FT_LibraryRec_ *param_1,char *param_2)
+void * __cdecl FT_Get_Module_Interface(FT_LibraryRec_ *library,char *mod_name)
 
 {
   FT_ModuleRec_ *pFVar1;
   
-  pFVar1 = FT_Get_Module(param_1,param_2);
+  pFVar1 = FT_Get_Module(library,mod_name);
   if (pFVar1 != (FT_ModuleRec_ *)0x0) {
     return pFVar1->clazz->module_interface;
   }
@@ -7721,7 +7722,7 @@ void * __cdecl FT_Get_Module_Interface(FT_LibraryRec_ *param_1,char *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void * __cdecl ft_module_get_service(FT_ModuleRec_ *param_1,char *param_2)
+void * __cdecl ft_module_get_service(FT_ModuleRec_ *module,char *service_id)
 
 {
   FT_ModuleRec_ **ppFVar1;
@@ -7731,17 +7732,17 @@ void * __cdecl ft_module_get_service(FT_ModuleRec_ *param_1,char *param_2)
   FT_ModuleRec_ **ppFVar5;
   
   pvVar4 = (void *)0x0;
-  if (param_1 != (FT_ModuleRec_ *)0x0) {
-    p_Var2 = param_1->clazz->get_interface;
+  if (module != (FT_ModuleRec_ *)0x0) {
+    p_Var2 = module->clazz->get_interface;
     if ((p_Var2 == (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) ||
-       (pvVar4 = (*p_Var2)(param_1,param_2), pvVar4 == (void *)0x0)) {
-      ppFVar5 = param_1->library->modules;
-      ppFVar1 = ppFVar5 + param_1->library->num_modules;
+       (pvVar4 = (*p_Var2)(module,service_id), pvVar4 == (void *)0x0)) {
+      ppFVar5 = module->library->modules;
+      ppFVar1 = ppFVar5 + module->library->num_modules;
       while ((ppFVar5 < ppFVar1 &&
-             (((pFVar3 = *ppFVar5, pFVar3 == param_1 ||
+             (((pFVar3 = *ppFVar5, pFVar3 == module ||
                (p_Var2 = pFVar3->clazz->get_interface,
                p_Var2 == (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0)) ||
-              (pvVar4 = (*p_Var2)(pFVar3,param_2), pvVar4 == (void *)0x0))))) {
+              (pvVar4 = (*p_Var2)(pFVar3,service_id), pvVar4 == (void *)0x0))))) {
         ppFVar5 = ppFVar5 + 1;
       }
     }
@@ -7755,7 +7756,7 @@ void * __cdecl ft_module_get_service(FT_ModuleRec_ *param_1,char *param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Remove_Module(FT_LibraryRec_ *param_1,FT_ModuleRec_ *param_2)
+int __cdecl FT_Remove_Module(FT_LibraryRec_ *library,FT_ModuleRec_ *module)
 
 {
   longlong lVar1;
@@ -7763,16 +7764,16 @@ int __cdecl FT_Remove_Module(FT_LibraryRec_ *param_1,FT_ModuleRec_ *param_2)
   FT_ModuleRec_ **ppFVar3;
   FT_ModuleRec_ **ppFVar4;
   
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  if (param_2 != (FT_ModuleRec_ *)0x0) {
-    ppFVar3 = param_1->modules;
-    ppFVar4 = ppFVar3 + param_1->num_modules;
+  if (module != (FT_ModuleRec_ *)0x0) {
+    ppFVar3 = library->modules;
+    ppFVar4 = ppFVar3 + library->num_modules;
     for (; ppFVar3 < ppFVar4; ppFVar3 = ppFVar3 + 1) {
-      if (*ppFVar3 == param_2) {
+      if (*ppFVar3 == module) {
         piVar2 = (int *)(ppFVar4 + -1);
-        param_1->num_modules = param_1->num_modules - 1;
+        library->num_modules = library->num_modules - 1;
         if (ppFVar3 < piVar2) {
           ppFVar4 = ppFVar3;
           for (lVar1 = ((ulonglong)((longlong)piVar2 + (-1 - (longlong)ppFVar3)) >> 3) + 1;
@@ -7782,7 +7783,7 @@ int __cdecl FT_Remove_Module(FT_LibraryRec_ *param_1,FT_ModuleRec_ *param_2)
           }
         }
         *(longlong *)piVar2 = 0;
-        Destroy_Module(param_2);
+        Destroy_Module(module);
         return 0;
       }
     }
@@ -7796,7 +7797,7 @@ int __cdecl FT_Remove_Module(FT_LibraryRec_ *param_1,FT_ModuleRec_ *param_2)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-ft_property_do(FT_LibraryRec_ *param_1,char *param_2,char *param_3,void *param_4,uchar param_5)
+ft_property_do(FT_LibraryRec_ *library,char *module_name,char *property_name,void *value,uchar set)
 
 {
   FT_ModuleRec_ **ppFVar1;
@@ -7809,17 +7810,17 @@ ft_property_do(FT_LibraryRec_ *param_1,char *param_2,char *param_3,void *param_4
   FT_ModuleRec_ **ppFVar8;
   longlong lVar9;
   
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  if (((param_2 == (char *)0x0) || (param_3 == (char *)0x0)) || (param_4 == (void *)0x0)) {
+  if (((module_name == (char *)0x0) || (property_name == (char *)0x0)) || (value == (void *)0x0)) {
     return 6;
   }
-  ppFVar8 = param_1->modules;
-  ppFVar1 = ppFVar8 + param_1->num_modules;
+  ppFVar8 = library->modules;
+  ppFVar1 = ppFVar8 + library->num_modules;
   for (; ppFVar8 < ppFVar1; ppFVar8 = ppFVar8 + 1) {
     pcVar6 = (*ppFVar8)->clazz->module_name;
-    lVar9 = (longlong)param_2 - (longlong)pcVar6;
+    lVar9 = (longlong)module_name - (longlong)pcVar6;
     do {
       cVar2 = *pcVar6;
       cVar3 = pcVar6[lVar9];
@@ -7834,14 +7835,14 @@ ft_property_do(FT_LibraryRec_ *param_1,char *param_2,char *param_3,void *param_4
   p_Var4 = (*ppFVar8)->clazz->get_interface;
   if ((p_Var4 != (_func___cdecl_void_ptr_FT_ModuleRec__ptr_char_ptr *)0x0) &&
      (plVar7 = (*p_Var4)(*ppFVar8,"properties"), plVar7 != (longlong *)0x0)) {
-    if (param_5 == '\0') {
+    if (set == '\0') {
       lVar9 = plVar7[1];
     }
     else {
       lVar9 = *plVar7;
     }
     if (lVar9 != 0) {
-      if (param_5 != '\0') {
+      if (set != '\0') {
                     /* WARNING: Could not recover jumptable at 0x0001430aa854. Too many branches */
                     /* WARNING: Treating indirect jump as call */
         iVar5 = (*(code *)*plVar7)();
@@ -7849,7 +7850,7 @@ ft_property_do(FT_LibraryRec_ *param_1,char *param_2,char *param_3,void *param_4
       }
                     /* WARNING: Could not recover jumptable at 0x0001430aa866. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      iVar5 = (*(code *)plVar7[1])(*ppFVar8,param_3,param_4);
+      iVar5 = (*(code *)plVar7[1])(*ppFVar8,property_name,value);
       return iVar5;
     }
   }
@@ -7861,12 +7862,13 @@ ft_property_do(FT_LibraryRec_ *param_1,char *param_2,char *param_3,void *param_4
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Property_Set(FT_LibraryRec_ *param_1,char *param_2,char *param_3,void *param_4)
+int __cdecl
+FT_Property_Set(FT_LibraryRec_ *library,char *module_name,char *property_name,void *value)
 
 {
   int iVar1;
   
-  iVar1 = ft_property_do(param_1,param_2,param_3,param_4,'\x01');
+  iVar1 = ft_property_do(library,module_name,property_name,value,'\x01');
   return iVar1;
 }
 
@@ -7875,12 +7877,13 @@ int __cdecl FT_Property_Set(FT_LibraryRec_ *param_1,char *param_2,char *param_3,
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Property_Get(FT_LibraryRec_ *param_1,char *param_2,char *param_3,void *param_4)
+int __cdecl
+FT_Property_Get(FT_LibraryRec_ *library,char *module_name,char *property_name,void *value)
 
 {
   int iVar1;
   
-  iVar1 = ft_property_do(param_1,param_2,param_3,param_4,'\0');
+  iVar1 = ft_property_do(library,module_name,property_name,value,'\0');
   return iVar1;
 }
 
@@ -7889,10 +7892,10 @@ int __cdecl FT_Property_Get(FT_LibraryRec_ *param_1,char *param_2,char *param_3,
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Reference_Library(FT_LibraryRec_ *param_1)
+int __cdecl FT_Reference_Library(FT_LibraryRec_ *library)
 
 {
-  param_1->refcount = param_1->refcount + 1;
+  library->refcount = library->refcount + 1;
   return 0;
 }
 
@@ -7901,32 +7904,32 @@ int __cdecl FT_Reference_Library(FT_LibraryRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_New_Library(FT_MemoryRec_ *param_1,FT_LibraryRec_ **param_2)
+int __cdecl FT_New_Library(FT_MemoryRec_ *memory,FT_LibraryRec_ **alibrary)
 
 {
-  FT_LibraryRec_ *pFVar1;
-  uchar *puVar2;
+  FT_LibraryRec_ *P;
+  uchar *puVar1;
   int local_res8 [2];
   
-  if (param_1 == (FT_MemoryRec_ *)0x0) {
+  if (memory == (FT_MemoryRec_ *)0x0) {
     return 6;
   }
-  pFVar1 = ft_mem_alloc(param_1,0x170,local_res8);
+  P = ft_mem_alloc(memory,0x170,local_res8);
   if (local_res8[0] == 0) {
-    pFVar1->memory = param_1;
-    pFVar1->raster_pool_size = 0x4000;
-    puVar2 = ft_mem_alloc(param_1,0x4000,local_res8);
-    pFVar1->raster_pool = puVar2;
+    P->memory = memory;
+    P->raster_pool_size = 0x4000;
+    puVar1 = ft_mem_alloc(memory,0x4000,local_res8);
+    P->raster_pool = puVar1;
     if (local_res8[0] != 0) {
-      ft_mem_free(param_1,pFVar1);
+      ft_mem_free(memory,P);
       return local_res8[0];
     }
-    pFVar1->version_major = 2;
+    P->version_major = 2;
     local_res8[0] = 0;
-    pFVar1->version_minor = 5;
-    pFVar1->version_patch = 0;
-    pFVar1->refcount = 1;
-    *param_2 = pFVar1;
+    P->version_minor = 5;
+    P->version_patch = 0;
+    P->refcount = 1;
+    *alibrary = P;
   }
   return local_res8[0];
 }
@@ -7936,7 +7939,7 @@ int __cdecl FT_New_Library(FT_MemoryRec_ *param_1,FT_LibraryRec_ **param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl FT_Library_Version(FT_LibraryRec_ *param_1,int *param_2,int *param_3,int *param_4)
+void __cdecl FT_Library_Version(FT_LibraryRec_ *library,int *amajor,int *aminor,int *apatch)
 
 {
   int iVar1;
@@ -7946,19 +7949,19 @@ void __cdecl FT_Library_Version(FT_LibraryRec_ *param_1,int *param_2,int *param_
   iVar1 = 0;
   iVar3 = 0;
   iVar2 = 0;
-  if (param_1 != (FT_LibraryRec_ *)0x0) {
-    iVar1 = param_1->version_major;
-    iVar3 = param_1->version_minor;
-    iVar2 = param_1->version_patch;
+  if (library != (FT_LibraryRec_ *)0x0) {
+    iVar1 = library->version_major;
+    iVar3 = library->version_minor;
+    iVar2 = library->version_patch;
   }
-  if (param_2 != (int *)0x0) {
-    *param_2 = iVar1;
+  if (amajor != (int *)0x0) {
+    *amajor = iVar1;
   }
-  if (param_3 != (int *)0x0) {
-    *param_3 = iVar3;
+  if (aminor != (int *)0x0) {
+    *aminor = iVar3;
   }
-  if (param_4 != (int *)0x0) {
-    *param_4 = iVar2;
+  if (apatch != (int *)0x0) {
+    *apatch = iVar2;
   }
   return;
 }
@@ -7968,76 +7971,76 @@ void __cdecl FT_Library_Version(FT_LibraryRec_ *param_1,int *param_2,int *param_
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Done_Library(FT_LibraryRec_ *param_1)
+int __cdecl FT_Done_Library(FT_LibraryRec_ *library)
 
 {
   char cVar1;
   char cVar2;
-  FT_MemoryRec_ *pFVar3;
-  char *pcVar4;
-  FT_ModuleRec_ *pFVar5;
-  FT_LibraryRec_ *pFVar6;
-  char *pcVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  char **ppcVar11;
-  longlong lVar12;
+  FT_MemoryRec_ *memory;
+  char *pcVar3;
+  FT_ModuleRec_ *pFVar4;
+  FT_LibraryRec_ *pFVar5;
+  char *pcVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  longlong lVar9;
+  char **ppcVar10;
+  longlong lVar11;
   char *local_28 [2];
   
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  param_1->refcount = param_1->refcount + -1;
-  if (param_1->refcount < 1) {
-    pFVar3 = param_1->memory;
-    ppcVar11 = local_28;
-    lVar12 = 2;
+  library->refcount = library->refcount + -1;
+  if (library->refcount < 1) {
+    memory = library->memory;
+    ppcVar10 = local_28;
+    lVar11 = 2;
     local_28[0] = "type42";
     local_28[1] = (char *)0x0;
     do {
-      uVar9 = 0;
-      if (param_1->num_modules != 0) {
-        pcVar4 = *ppcVar11;
+      uVar8 = 0;
+      if (library->num_modules != 0) {
+        pcVar3 = *ppcVar10;
         do {
-          pFVar5 = param_1->modules[uVar9];
-          if (pcVar4 == (char *)0x0) {
+          pFVar4 = library->modules[uVar8];
+          if (pcVar3 == (char *)0x0) {
 LAB_1430a1eb7:
-            if ((pFVar5->clazz->module_flags & 1) != 0) {
-              pFVar6 = pFVar5[1].library;
-              while (pFVar6 != (FT_LibraryRec_ *)0x0) {
-                FT_Done_Face(*(FT_FaceRec_ **)&pFVar6->version_patch);
-                pFVar6 = pFVar5[1].library;
+            if ((pFVar4->clazz->module_flags & 1) != 0) {
+              pFVar5 = pFVar4[1].library;
+              while (pFVar5 != (FT_LibraryRec_ *)0x0) {
+                FT_Done_Face(*(FT_FaceRec_ **)&pFVar5->version_patch);
+                pFVar5 = pFVar4[1].library;
               }
             }
           }
           else {
-            pcVar7 = pFVar5->clazz->module_name;
-            lVar10 = (longlong)pcVar4 - (longlong)pcVar7;
+            pcVar6 = pFVar4->clazz->module_name;
+            lVar9 = (longlong)pcVar3 - (longlong)pcVar6;
             do {
-              cVar1 = *pcVar7;
-              cVar2 = pcVar7[lVar10];
+              cVar1 = *pcVar6;
+              cVar2 = pcVar6[lVar9];
               if (cVar1 != cVar2) break;
-              pcVar7 = pcVar7 + 1;
+              pcVar6 = pcVar6 + 1;
             } while (cVar2 != '\0');
             if (cVar1 == cVar2) goto LAB_1430a1eb7;
           }
-          uVar8 = (int)uVar9 + 1;
-          uVar9 = (ulonglong)uVar8;
-        } while (uVar8 < param_1->num_modules);
+          uVar7 = (int)uVar8 + 1;
+          uVar8 = (ulonglong)uVar7;
+        } while (uVar7 < library->num_modules);
       }
-      ppcVar11 = ppcVar11 + 1;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
-    uVar8 = param_1->num_modules;
-    while (uVar8 != 0) {
-      FT_Remove_Module(param_1,param_1->modules[param_1->num_modules - 1]);
-      uVar8 = param_1->num_modules;
+      ppcVar10 = ppcVar10 + 1;
+      lVar11 = lVar11 + -1;
+    } while (lVar11 != 0);
+    uVar7 = library->num_modules;
+    while (uVar7 != 0) {
+      FT_Remove_Module(library,library->modules[library->num_modules - 1]);
+      uVar7 = library->num_modules;
     }
-    ft_mem_free(pFVar3,param_1->raster_pool);
-    param_1->raster_pool = (uchar *)0x0;
-    param_1->raster_pool_size = 0;
-    ft_mem_free(pFVar3,param_1);
+    ft_mem_free(memory,library->raster_pool);
+    library->raster_pool = (uchar *)0x0;
+    library->raster_pool_size = 0;
+    ft_mem_free(memory,library);
   }
   return 0;
 }
@@ -8048,12 +8051,12 @@ LAB_1430a1eb7:
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 void __cdecl
-FT_Set_Debug_Hook(FT_LibraryRec_ *param_1,uint param_2,_func___cdecl_void_void_ptr *param_3)
+FT_Set_Debug_Hook(FT_LibraryRec_ *library,uint hook_index,_func___cdecl_void_void_ptr *debug_hook)
 
 {
-  if (((param_1 != (FT_LibraryRec_ *)0x0) && (param_3 != (_func___cdecl_void_void_ptr *)0x0)) &&
-     (param_2 < 4)) {
-    param_1->debug_hooks[param_2] = param_3;
+  if (((library != (FT_LibraryRec_ *)0x0) && (debug_hook != (_func___cdecl_void_void_ptr *)0x0)) &&
+     (hook_index < 4)) {
+    library->debug_hooks[hook_index] = debug_hook;
   }
   return;
 }
@@ -8063,18 +8066,18 @@ FT_Set_Debug_Hook(FT_LibraryRec_ *param_1,uint param_2,_func___cdecl_void_void_p
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-FT_TrueTypeEngineType_ __cdecl FT_Get_TrueType_Engine_Type(FT_LibraryRec_ *param_1)
+FT_TrueTypeEngineType_ __cdecl FT_Get_TrueType_Engine_Type(FT_LibraryRec_ *library)
 
 {
-  FT_ModuleRec_ *pFVar1;
-  FT_TrueTypeEngineType_ *pFVar2;
+  FT_ModuleRec_ *module;
+  FT_TrueTypeEngineType_ *pFVar1;
   
-  if (param_1 != (FT_LibraryRec_ *)0x0) {
-    pFVar1 = FT_Get_Module(param_1,"truetype");
-    if (pFVar1 != (FT_ModuleRec_ *)0x0) {
-      pFVar2 = ft_module_get_service(pFVar1,"truetype-engine");
-      if (pFVar2 != (FT_TrueTypeEngineType_ *)0x0) {
-        return *pFVar2;
+  if (library != (FT_LibraryRec_ *)0x0) {
+    module = FT_Get_Module(library,"truetype");
+    if (module != (FT_ModuleRec_ *)0x0) {
+      pFVar1 = ft_module_get_service(module,"truetype-engine");
+      if (pFVar1 != (FT_TrueTypeEngineType_ *)0x0) {
+        return *pFVar1;
       }
     }
   }
@@ -8088,8 +8091,8 @@ FT_TrueTypeEngineType_ __cdecl FT_Get_TrueType_Engine_Type(FT_LibraryRec_ *param
 
 int __cdecl
 FT_Get_SubGlyph_Info
-          (FT_GlyphSlotRec_ *param_1,uint param_2,int *param_3,uint *param_4,int *param_5,
-          int *param_6,FT_Matrix_ *param_7)
+          (FT_GlyphSlotRec_ *glyph,uint sub_index,int *p_index,uint *p_flags,int *p_arg1,int *p_arg2
+          ,FT_Matrix_ *p_transform)
 
 {
   long lVar1;
@@ -8097,20 +8100,20 @@ FT_Get_SubGlyph_Info
   long lVar3;
   FT_SubGlyphRec_ *pFVar4;
   
-  if ((((param_1 != (FT_GlyphSlotRec_ *)0x0) && (param_1->subglyphs != (FT_SubGlyphRec_ *)0x0)) &&
-      (param_1->format == FT_GLYPH_FORMAT_COMPOSITE)) && (param_2 < param_1->num_subglyphs)) {
-    pFVar4 = param_1->subglyphs + param_2;
-    *param_3 = pFVar4->index;
-    *param_4 = (uint)pFVar4->flags;
-    *param_5 = pFVar4->arg1;
-    *param_6 = pFVar4->arg2;
+  if ((((glyph != (FT_GlyphSlotRec_ *)0x0) && (glyph->subglyphs != (FT_SubGlyphRec_ *)0x0)) &&
+      (glyph->format == FT_GLYPH_FORMAT_COMPOSITE)) && (sub_index < glyph->num_subglyphs)) {
+    pFVar4 = glyph->subglyphs + sub_index;
+    *p_index = pFVar4->index;
+    *p_flags = (uint)pFVar4->flags;
+    *p_arg1 = pFVar4->arg1;
+    *p_arg2 = pFVar4->arg2;
     lVar1 = (pFVar4->transform).xy;
     lVar2 = (pFVar4->transform).yx;
     lVar3 = (pFVar4->transform).yy;
-    param_7->xx = (pFVar4->transform).xx;
-    param_7->xy = lVar1;
-    param_7->yx = lVar2;
-    param_7->yy = lVar3;
+    p_transform->xx = (pFVar4->transform).xx;
+    p_transform->xy = lVar1;
+    p_transform->yx = lVar2;
+    p_transform->yy = lVar3;
   }
   return 6;
 }

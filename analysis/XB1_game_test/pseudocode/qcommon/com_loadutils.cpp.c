@@ -29,32 +29,32 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl Com_LoadInfoString(char *param_1,char *param_2,char *param_3,char *param_4)
+char * __cdecl Com_LoadInfoString(char *fileName,char *fileDesc,char *ident,char *loadBuffer)
 
 {
   int iVar1;
-  XAssetHeader XVar2;
-  longlong lVar3;
+  XAssetHeader rawfile;
+  longlong lVar2;
   
-  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,param_1,1);
-  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,param_1);
+  rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,fileName,1);
+  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,fileName);
   if (iVar1 != 0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440006e0);
   }
-  DB_GetRawBuffer(XVar2.rawfile,param_4,0x4000);
-  lVar3 = -1;
+  DB_GetRawBuffer(rawfile.rawfile,loadBuffer,0x4000);
+  lVar2 = -1;
   do {
-    lVar3 = lVar3 + 1;
-  } while (param_3[lVar3] != '\0');
-  iVar1 = strncmp(param_4,param_3,(longlong)(int)lVar3);
+    lVar2 = lVar2 + 1;
+  } while (ident[lVar2] != '\0');
+  iVar1 = strncmp(loadBuffer,ident,(longlong)(int)lVar2);
   if (iVar1 != 0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144000718);
   }
-  iVar1 = Info_Validate(param_4 + (int)lVar3);
+  iVar1 = Info_Validate(loadBuffer + (int)lVar2);
   if (iVar1 == 0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144000750);
   }
-  return param_4 + (int)lVar3;
+  return loadBuffer + (int)lVar2;
 }
 
 
@@ -87,28 +87,28 @@ char * __cdecl Com_LoadInfoString(char *param_1,char *param_2,char *param_3,char
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl Com_LoadRawTextFile(char *param_1,char *param_2,int param_3)
+char * __cdecl Com_LoadRawTextFile(char *fullpath,char *buf,int size)
 
 {
   int iVar1;
-  XAssetHeader XVar2;
+  XAssetHeader rawfile;
   Mem_LargeLocal MStack_20;
   
-  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,param_1,1);
-  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,param_1);
+  rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,fullpath,1);
+  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,fullpath);
   if (iVar1 == 0) {
-    if (XVar2.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (rawfile.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\rawfile_db.cpp",0x53,
                          ASSERT_TYPE_ASSERT,"(rawfile)","%s");
     }
     Mem_LargeLocal::Mem_LargeLocal(&MStack_20,0x20000,"DBZlibInflateBuf memory");
-    DB_GetRawBufferInflate(XVar2.rawfile,param_2,param_3,MStack_20.m_ptr);
+    DB_GetRawBufferInflate(rawfile.rawfile,buf,size,MStack_20.m_ptr);
     Mem_LargeLocal::~Mem_LargeLocal(&MStack_20);
   }
   else {
-    param_2 = (char *)0x0;
+    buf = (char *)0x0;
   }
-  return param_2;
+  return buf;
 }
 

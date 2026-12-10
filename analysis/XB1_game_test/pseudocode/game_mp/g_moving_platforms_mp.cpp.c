@@ -18,13 +18,13 @@ GMovingPlatformsMP * __thiscall GMovingPlatformsMP::GMovingPlatformsMP(GMovingPl
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl GMovingPlatformsMP::SaveMP_Write(MemoryFile *param_1)
+void __cdecl GMovingPlatformsMP::SaveMP_Write(MemoryFile *memFile)
 
 {
-  GMovingPlatformClient *pGVar1;
+  GMovingPlatformClient *original;
   GMovingPlatforms *this;
-  saveField_t *psVar2;
-  uint uVar3;
+  saveField_t *fields;
+  uint uVar1;
   undefined1 auStackY_c8 [32];
   uint local_98 [4];
   undefined **local_88;
@@ -45,36 +45,36 @@ void __cdecl GMovingPlatformsMP::SaveMP_Write(MemoryFile *param_1)
   
   this = GMovingPlatforms::ms_instance;
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_moving_platforms_mp.cpp",
                        0x1a,ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
   if (GMovingPlatforms::ms_instance != (GMovingPlatforms *)0x0) {
     local_98[0] = GMovingPlatforms::ms_instance->m_moverClientCount;
-    MemFile_WriteData(param_1,4,local_98);
-    uVar3 = 0;
+    MemFile_WriteData(memFile,4,local_98);
+    uVar1 = 0;
     if (this->m_moverClientCount != 0) {
       do {
-        local_80 = this->m_moverClientArray[uVar3]._padding_;
-        local_78 = (undefined4)this->m_moverClientArray[uVar3]._padding_;
-        local_74 = *(undefined4 *)((longlong)&this->m_moverClientArray[uVar3]._padding_ + 4);
-        pGVar1 = this->m_moverClientArray + uVar3;
-        local_68 = *(undefined8 *)&(pGVar1->m_deferredData).backupOrigin;
-        uStack_60 = *(undefined8 *)((longlong)&(pGVar1->m_deferredData).backupOrigin + 8);
-        uStack_58 = *(undefined8 *)((longlong)&(pGVar1->m_deferredData).deltaOrigin + 4);
-        uStack_50 = *(undefined8 *)&(pGVar1->m_deferredData).deltaAngles;
-        local_48 = *(undefined8 *)((longlong)&(pGVar1->m_deferredData).deltaAngles + 8);
-        uStack_40 = *(undefined8 *)&pGVar1->m_moverAppliedDelta;
-        local_70 = (undefined4)pGVar1->_padding_;
-        local_6c = *(undefined4 *)((longlong)&pGVar1->_padding_ + 4);
-        local_38 = (pGVar1->m_moverAppliedDelta).v[2];
-        local_34 = pGVar1->m_lastValidGroundTime;
+        local_80 = this->m_moverClientArray[uVar1]._padding_;
+        local_78 = (undefined4)this->m_moverClientArray[uVar1]._padding_;
+        local_74 = *(undefined4 *)((longlong)&this->m_moverClientArray[uVar1]._padding_ + 4);
+        original = this->m_moverClientArray + uVar1;
+        local_68 = *(undefined8 *)&(original->m_deferredData).backupOrigin;
+        uStack_60 = *(undefined8 *)((longlong)&(original->m_deferredData).backupOrigin + 8);
+        uStack_58 = *(undefined8 *)((longlong)&(original->m_deferredData).deltaOrigin + 4);
+        uStack_50 = *(undefined8 *)&(original->m_deferredData).deltaAngles;
+        local_48 = *(undefined8 *)((longlong)&(original->m_deferredData).deltaAngles + 8);
+        uStack_40 = *(undefined8 *)&original->m_moverAppliedDelta;
+        local_70 = (undefined4)original->_padding_;
+        local_6c = *(undefined4 *)((longlong)&original->_padding_ + 4);
+        local_38 = (original->m_moverAppliedDelta).v[2];
+        local_34 = original->m_lastValidGroundTime;
         local_88 = &GMovingPlatformClient::_vftable_;
-        psVar2 = GMovingPlatforms::GetSaveField(this);
-        G_SaveFieldMP_WriteStruct(psVar2,(uchar *)pGVar1,(uchar *)&local_88,0x58,param_1);
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < this->m_moverClientCount);
+        fields = GMovingPlatforms::GetSaveField(this);
+        G_SaveFieldMP_WriteStruct(fields,(uchar *)original,(uchar *)&local_88,0x58,memFile);
+        uVar1 = uVar1 + 1;
+      } while (uVar1 < this->m_moverClientCount);
     }
     return;
   }
@@ -117,8 +117,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __thiscall
 GMovingPlatformsMP::HandleTrigger
-          (GMovingPlatformsMP *this,gentity_s *param_1,gentity_s *param_2,Bounds *param_3,
-          int *param_4)
+          (GMovingPlatformsMP *this,gentity_s *ent,gentity_s *hit,Bounds *box,int *result)
 
 {
   return 0;
@@ -132,15 +131,15 @@ GMovingPlatformsMP::HandleTrigger
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GMovingPlatformsMP::SaveMP_Read(MemoryFile *param_1,SaveGame *param_2)
+void __cdecl GMovingPlatformsMP::SaveMP_Read(MemoryFile *memFile,SaveGame *save)
 
 {
   BGMovingPlatformClient *this;
   GMovingPlatforms *this_00;
-  saveField_t *psVar1;
-  GHandler *pGVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  saveField_t *fields;
+  GHandler *handler;
+  uint uVar1;
+  ulonglong uVar2;
   undefined1 auStackY_c8 [32];
   uint local_98 [4];
   undefined1 local_88 [56];
@@ -151,12 +150,12 @@ void __cdecl GMovingPlatformsMP::SaveMP_Read(MemoryFile *param_1,SaveGame *param
   
   this_00 = GMovingPlatforms::ms_instance;
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_moving_platforms_mp.cpp",
                        0x2c,ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_moving_platforms_mp.cpp",
                        0x2d,ASSERT_TYPE_ASSERT,"( save )","%s");
@@ -166,19 +165,19 @@ void __cdecl GMovingPlatformsMP::SaveMP_Read(MemoryFile *param_1,SaveGame *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                        ,0xbd,ASSERT_TYPE_ASSERT,"( ms_instance )","%s");
   }
-  MemFile_ReadData(param_1,4,local_98);
-  uVar3 = this_00->m_moverClientCount;
-  if (local_98[0] != uVar3) {
+  MemFile_ReadData(memFile,4,local_98);
+  uVar1 = this_00->m_moverClientCount;
+  if (local_98[0] != uVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e4aa30);
-    uVar3 = this_00->m_moverClientCount;
+    uVar1 = this_00->m_moverClientCount;
   }
-  uVar4 = 0;
-  if (uVar3 != 0) {
+  uVar2 = 0;
+  if (uVar1 != 0) {
     do {
-      this = (BGMovingPlatformClient *)(this_00->m_moverClientArray + uVar4);
+      this = (BGMovingPlatformClient *)(this_00->m_moverClientArray + uVar2);
       GMovingPlatformClient::GMovingPlatformClient((GMovingPlatformClient *)local_88);
-      psVar1 = GMovingPlatforms::GetSaveField(this_00);
-      G_SaveFieldMP_ReadStruct(psVar1,local_88,0x58,param_2);
+      fields = GMovingPlatforms::GetSaveField(this_00);
+      G_SaveFieldMP_ReadStruct(fields,local_88,0x58,save);
       this->m_bgHandler = (BgHandler *)local_88._8_8_;
       this->m_localClientNum = local_88._16_4_;
       this->m_contactEnt = local_88._20_4_;
@@ -194,11 +193,11 @@ void __cdecl GMovingPlatformsMP::SaveMP_Read(MemoryFile *param_1,SaveGame *param
       this[2].m_contactEnt = local_34;
       this[2]._padding_ = auStack_50._8_8_;
       this[2].m_bgHandler = (BgHandler *)vStack_40._0_8_;
-      pGVar2 = GHandler::getHandler();
-      BGMovingPlatformClient::SetHandler(this,(BgHandler *)pGVar2);
-      uVar3 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar3;
-    } while (uVar3 < this_00->m_moverClientCount);
+      handler = GHandler::getHandler();
+      BGMovingPlatformClient::SetHandler(this,(BgHandler *)handler);
+      uVar1 = (int)uVar2 + 1;
+      uVar2 = (ulonglong)uVar1;
+    } while (uVar1 < this_00->m_moverClientCount);
   }
   return;
 }
@@ -223,7 +222,7 @@ void __cdecl GMovingPlatformsMP::SaveMP_Read(MemoryFile *param_1,SaveGame *param
 
 void __thiscall
 GMovingPlatformsMP::ActorUpdateEntityMoverTracking
-          (GMovingPlatformsMP *this,gentity_s *param_1,gentity_s *param_2)
+          (GMovingPlatformsMP *this,gentity_s *ent,gentity_s *parent)
 
 {
   return;
@@ -275,17 +274,17 @@ int __thiscall GMovingPlatformsMP::ShouldForceStationaryMover(GMovingPlatformsMP
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 GMovingPlatformClient * __thiscall
-GMovingPlatformsMP::GetClientFromEntity(GMovingPlatformsMP *this,gentity_s *param_1)
+GMovingPlatformsMP::GetClientFromEntity(GMovingPlatformsMP *this,gentity_s *ent)
 
 {
   GMovingPlatformClient *pGVar1;
   
-  if (param_1->agent != (gagent_s *)0x0) {
-    pGVar1 = GMovingPlatforms::GetClientFromHandle(&param_1->agent->movingPlatformHandle);
+  if (ent->agent != (gagent_s *)0x0) {
+    pGVar1 = GMovingPlatforms::GetClientFromHandle(&ent->agent->movingPlatformHandle);
     return pGVar1;
   }
-  if (param_1->client != (gclient_s *)0x0) {
-    pGVar1 = GMovingPlatforms::GetClientFromHandle(&param_1->client->movingPlatformHandle);
+  if (ent->client != (gclient_s *)0x0) {
+    pGVar1 = GMovingPlatforms::GetClientFromHandle(&ent->client->movingPlatformHandle);
     return pGVar1;
   }
   return (GMovingPlatformClient *)0x0;
@@ -310,23 +309,23 @@ GMovingPlatformsMP::GetClientFromEntity(GMovingPlatformsMP *this,gentity_s *para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __thiscall
-GMovingPlatformsMP::ShouldAllowPlatformMovement(GMovingPlatformsMP *this,gentity_s *param_1)
+GMovingPlatformsMP::ShouldAllowPlatformMovement(GMovingPlatformsMP *this,gentity_s *character)
 
 {
   int iVar1;
-  ai_agent_t *paVar2;
+  ai_agent_t *pAI;
   AIAgentInterface local_38;
   AIAgentInterface *local_18;
   
   AIAgentInterface::AIAgentInterface(&local_38);
   local_18 = (AIAgentInterface *)0x0;
   local_38._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-  iVar1 = SV_IsAgentScripted(param_1);
+  iVar1 = SV_IsAgentScripted(character);
   if (iVar1 != 0) {
-    paVar2 = AIAgentInterface::GetScriptedAgentInfo(param_1);
-    if (paVar2 != (ai_agent_t *)0x0) {
+    pAI = AIAgentInterface::GetScriptedAgentInfo(character);
+    if (pAI != (ai_agent_t *)0x0) {
       local_18 = &local_38;
-      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_38,paVar2);
+      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_38,pAI);
     }
   }
   if (local_18 == (AIAgentInterface *)0x0) {
@@ -382,10 +381,10 @@ void __thiscall GMovingPlatformsMP::UpdateAllPlatformTracesForAgents(GMovingPlat
 {
   uint uVar1;
   uint uVar2;
-  gentity_s *pgVar3;
+  gentity_s *clientEnt;
   
   uVar2 = 0;
-  if (0 < level.maxagents) {
+  if (0 < ::level.maxagents) {
     do {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
@@ -431,8 +430,8 @@ void __thiscall GMovingPlatformsMP::UpdateAllPlatformTracesForAgents(GMovingPlat
                            "%s");
       }
       if (g_entityIsInUse[(int)uVar1] != '\0') {
-        pgVar3 = g_entities + (int)uVar1;
-        if (pgVar3->agent == (gagent_s *)0x0) {
+        clientEnt = g_entities + (int)uVar1;
+        if (clientEnt->agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_moving_platforms_mp.cpp"
                              ,0x6e,ASSERT_TYPE_ASSERT,"( ent->agent )","%s");
@@ -442,13 +441,13 @@ void __thiscall GMovingPlatformsMP::UpdateAllPlatformTracesForAgents(GMovingPlat
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                              ,0xcf,ASSERT_TYPE_ASSERT,"(ms_instance)","%s");
         }
-        if ((pgVar3->agent->movingPlatformHandle).m_objIndex == 0) {
+        if ((clientEnt->agent->movingPlatformHandle).m_objIndex == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_object_handle.h",0x24,
                              ASSERT_TYPE_ASSERT,"(IsDefined())",
                              "%s\n\tCan\'t get the index of an undefined handle");
         }
-        uVar1 = (pgVar3->agent->movingPlatformHandle).m_objIndex - 1;
+        uVar1 = (clientEnt->agent->movingPlatformHandle).m_objIndex - 1;
         if (GMovingPlatforms::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
@@ -465,10 +464,10 @@ void __thiscall GMovingPlatformsMP::UpdateAllPlatformTracesForAgents(GMovingPlat
                             );
         }
         GMovingPlatformClient::UpdatePlatformTrace
-                  (GMovingPlatforms::ms_instance->m_moverClientArray + uVar1,pgVar3,0);
+                  (GMovingPlatforms::ms_instance->m_moverClientArray + uVar1,clientEnt,0);
       }
       uVar2 = uVar2 + 1;
-    } while ((int)uVar2 < level.maxagents);
+    } while ((int)uVar2 < ::level.maxagents);
   }
   return;
 }
@@ -493,17 +492,17 @@ void __thiscall GMovingPlatformsMP::UpdateAllPlatformTracesForAgents(GMovingPlat
 
 int __thiscall
 GMovingPlatformsMP::ShouldHandleAsMovingPlatformThatIsActuallyMoving
-          (GMovingPlatformsMP *this,gentity_s *param_1)
+          (GMovingPlatformsMP *this,gentity_s *ent)
 
 {
   int iVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_moving_platforms_mp.cpp",
                        0x78,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  iVar1 = BGMovingPlatforms::IsPlatformType((int)(short)(param_1->s).eType);
+  iVar1 = BGMovingPlatforms::IsPlatformType((int)(short)(ent->s).eType);
   return (int)(iVar1 != 0);
 }
 
@@ -514,7 +513,7 @@ GMovingPlatformsMP::ShouldHandleAsMovingPlatformThatIsActuallyMoving
 // ptradd PTRSUB 14ad9e680 8 1
 
 GMovingPlatformClient * __cdecl
-GMovingPlatforms::GetClientFromHandle(BgObjectHandle<GMovingPlatformClient> *param_1)
+GMovingPlatforms::GetClientFromHandle(BgObjectHandle<GMovingPlatformClient> *r_clientHandle)
 
 {
   uint uVar1;
@@ -524,13 +523,13 @@ GMovingPlatforms::GetClientFromHandle(BgObjectHandle<GMovingPlatformClient> *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"
                        ,0xcf,ASSERT_TYPE_ASSERT,"(ms_instance)","%s");
   }
-  if (param_1->m_objIndex == 0) {
+  if (r_clientHandle->m_objIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_object_handle.h",0x24,
                        ASSERT_TYPE_ASSERT,"(IsDefined())",
                        "%s\n\tCan\'t get the index of an undefined handle");
   }
-  uVar1 = param_1->m_objIndex - 1;
+  uVar1 = r_clientHandle->m_objIndex - 1;
   if (ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\movingplatforms\\g_moving_platforms.h"

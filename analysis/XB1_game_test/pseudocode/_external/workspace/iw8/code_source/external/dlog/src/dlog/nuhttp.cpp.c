@@ -3,13 +3,13 @@
 // 1437827D0  Http_Print  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuhttp.cpp:57)
 // global s_httpPrintFunction 1565effc8 HighGlobal _func___cdecl_void_char_ptr_char_ptr * (8)
 
-void __cdecl Http_Print(char *param_1)
+void __cdecl Http_Print(char *fmt)
 
 {
   char local_res10 [24];
   
   if (s_httpPrintFunction != (_func___cdecl_void_char_ptr_char_ptr *)0x0) {
-    (*s_httpPrintFunction)(param_1,local_res10);
+    (*s_httpPrintFunction)(fmt,local_res10);
   }
   return;
 }
@@ -28,17 +28,17 @@ bool __cdecl Http_IsInitialized(void)
 // 143783320  Http_SetPrintFunction  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuhttp.cpp:134)
 // global s_httpPrintFunction 1565effc8 HighGlobal _func___cdecl_void_char_ptr_char_ptr * (8)
 
-void __cdecl Http_SetPrintFunction(_func___cdecl_void_char_ptr_char_ptr *param_1)
+void __cdecl Http_SetPrintFunction(_func___cdecl_void_char_ptr_char_ptr *printCallback)
 
 {
-  s_httpPrintFunction = param_1;
+  s_httpPrintFunction = printCallback;
   return;
 }
 
 
 // 143783330  Http_SetVerbose  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuhttp.cpp:140)
 
-void __cdecl Http_SetVerbose(bool param_1)
+void __cdecl Http_SetVerbose(bool verbose)
 
 {
   return;
@@ -114,10 +114,10 @@ bool __cdecl Http_Shutdown(void)
 // 143781DC0  operator==<IXMLHTTPRequest2>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/winrt/wrl/client.h:573)
 
 bool __cdecl
-Microsoft::WRL::operator==<IXMLHTTPRequest2>(ComPtr<IXMLHTTPRequest2> *param_1,void *param_2)
+Microsoft::WRL::operator==<IXMLHTTPRequest2>(ComPtr<IXMLHTTPRequest2> *a,void *__formal)
 
 {
-  return param_1->ptr_ == (IXMLHTTPRequest2 *)0x0;
+  return a->ptr_ == (IXMLHTTPRequest2 *)0x0;
 }
 
 
@@ -125,10 +125,10 @@ Microsoft::WRL::operator==<IXMLHTTPRequest2>(ComPtr<IXMLHTTPRequest2> *param_1,v
 
 bool __cdecl
 Microsoft::WRL::operator==<IXMLHTTPRequest2Callback>
-          (ComPtr<IXMLHTTPRequest2Callback> *param_1,void *param_2)
+          (ComPtr<IXMLHTTPRequest2Callback> *a,void *__formal)
 
 {
-  return param_1->ptr_ == (IXMLHTTPRequest2Callback *)0x0;
+  return a->ptr_ == (IXMLHTTPRequest2Callback *)0x0;
 }
 
 
@@ -136,17 +136,17 @@ Microsoft::WRL::operator==<IXMLHTTPRequest2Callback>
 
 bool __cdecl
 Microsoft::WRL::operator==<XMLHTTPRequest2Callback>
-          (ComPtr<XMLHTTPRequest2Callback> *param_1,void *param_2)
+          (ComPtr<XMLHTTPRequest2Callback> *a,void *__formal)
 
 {
-  return param_1->ptr_ == (XMLHTTPRequest2Callback *)0x0;
+  return a->ptr_ == (XMLHTTPRequest2Callback *)0x0;
 }
 
 
 // 143783910  Write  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuhttp.cpp:631)
 
 undefined4 __thiscall
-SequentialStream::Write(SequentialStream *this,void *param_1,ulong param_2,ulong *param_3)
+SequentialStream::Write(SequentialStream *this,void *__formal,ulong __formal_2,ulong *__formal_3)
 
 {
   return 0;
@@ -156,18 +156,19 @@ SequentialStream::Write(SequentialStream *this,void *param_1,ulong param_2,ulong
 // 143783840  Read  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuhttp.cpp:635)
 
 uint __thiscall
-SequentialStream::Read(SequentialStream *this,void *param_1,ulong param_2,ulong *param_3)
+SequentialStream::Read
+          (SequentialStream *this,void *outBuffer,ulong outBufferSize,ulong *numBytesRead)
 
 {
   uint uVar1;
   
   uVar1 = *(int *)&this->m_end - *(int *)&this->m_pos;
-  if (uVar1 < param_2) {
-    param_2 = uVar1;
+  if (uVar1 < outBufferSize) {
+    outBufferSize = uVar1;
   }
-  memcpy(param_1,this->m_pos,(ulonglong)param_2);
-  this->m_pos = this->m_pos + param_2;
-  *param_3 = param_2;
+  memcpy(outBuffer,this->m_pos,(ulonglong)outBufferSize);
+  this->m_pos = this->m_pos + outBufferSize;
+  *numBytesRead = outBufferSize;
   return (uint)(this->m_end <= this->m_pos);
 }
 
@@ -193,7 +194,7 @@ void __thiscall XMLHTTPRequest2Callback::~XMLHTTPRequest2Callback(XMLHTTPRequest
 
 undefined4 __thiscall
 XMLHTTPRequest2Callback::OnRedirect
-          (XMLHTTPRequest2Callback *this,IXMLHTTPRequest2 *param_1,wchar_t *param_2)
+          (XMLHTTPRequest2Callback *this,IXMLHTTPRequest2 *__formal,wchar_t *__formal_2)
 
 {
   return 0;
@@ -204,10 +205,11 @@ XMLHTTPRequest2Callback::OnRedirect
 
 undefined4 __thiscall
 XMLHTTPRequest2Callback::OnHeadersAvailable
-          (XMLHTTPRequest2Callback *this,IXMLHTTPRequest2 *param_1,ulong param_2,wchar_t *param_3)
+          (XMLHTTPRequest2Callback *this,IXMLHTTPRequest2 *__formal,ulong httpStatus,
+          wchar_t *__formal_2)
 
 {
-  this->statusCode = param_2;
+  this->statusCode = httpStatus;
   return 0;
 }
 
@@ -216,7 +218,7 @@ XMLHTTPRequest2Callback::OnHeadersAvailable
 
 undefined4 __thiscall
 XMLHTTPRequest2Callback::OnDataAvailable
-          (XMLHTTPRequest2Callback *this,IXMLHTTPRequest2 *param_1,ISequentialStream *param_2)
+          (XMLHTTPRequest2Callback *this,IXMLHTTPRequest2 *__formal,ISequentialStream *__formal_2)
 
 {
   return 0;
@@ -227,15 +229,17 @@ XMLHTTPRequest2Callback::OnDataAvailable
 
 undefined4 __thiscall
 XMLHTTPRequest2Callback::OnResponseReceived
-          (XMLHTTPRequest2Callback *this,IXMLHTTPRequest2 *param_1,ISequentialStream *param_2)
+          (XMLHTTPRequest2Callback *this,IXMLHTTPRequest2 *__formal,
+          ISequentialStream *responseStream)
 
 {
   int iVar1;
   BOOL BVar2;
   
   if (this->responseData != (void *)0x0) {
-    iVar1 = (**(code **)((longlong)*param_2 + 0x18))
-                      (param_2,this->responseData,(int)this->responseSize,&this->responseSize);
+    iVar1 = (**(code **)((longlong)*responseStream + 0x18))
+                      (responseStream,this->responseData,(int)this->responseSize,&this->responseSize
+                      );
     if (iVar1 != 0) {
       Http_Print("OnResponseReceived() Read failed! hr=0x%x\n");
     }
@@ -251,13 +255,12 @@ XMLHTTPRequest2Callback::OnResponseReceived
 // 1437836C0  OnError  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/nuhttp.cpp:730)
 
 undefined4 __thiscall
-XMLHTTPRequest2Callback::OnError
-          (XMLHTTPRequest2Callback *this,IXMLHTTPRequest2 *param_1,int param_2)
+XMLHTTPRequest2Callback::OnError(XMLHTTPRequest2Callback *this,IXMLHTTPRequest2 *__formal,int error)
 
 {
   BOOL BVar1;
   
-  if (param_2 == -0x7ff8fffb) {
+  if (error == -0x7ff8fffb) {
     this->statusCode = 0x191;
   }
   BVar1 = ReleaseSemaphore(this->requestCompleteSemaphore,1,(LPLONG)0x0);
@@ -276,8 +279,8 @@ XMLHTTPRequest2Callback::OnError
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-Http_Request(char *param_1,char *param_2,char *param_3,void *param_4,ulong64 param_5,void *param_6,
-            ulong64 param_7,int *param_8)
+Http_Request(char *method,char *url,char *headers,void *body,ulong64 bodySize,void *responseData,
+            ulong64 responseSize,int *retryAfter)
 
 {
   char *pcVar1;
@@ -320,10 +323,10 @@ Http_Request(char *param_1,char *param_2,char *param_3,void *param_4,ulong64 par
   uStack_40 = 0x143782826;
   local_2570 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_25f8;
-  local_2578 = param_8;
-  local_2580 = param_4;
-  MultiByteToWideChar(0xfde9,0,param_1,-1,local_2558,0x10);
-  MultiByteToWideChar(0xfde9,0,param_2,-1,local_2318,0x100);
+  local_2578 = retryAfter;
+  local_2580 = body;
+  MultiByteToWideChar(0xfde9,0,method,-1,local_2558,0x10);
+  MultiByteToWideChar(0xfde9,0,url,-1,local_2318,0x100);
   local_25b8 = (longlong *)0x0;
   local_2568 = &local_25b8;
   HVar5 = CoCreateInstance((IID *)&_GUID_88d96a09_f192_11d4_a65f_0040963251e5,(LPUNKNOWN)0x0,0x15,
@@ -361,8 +364,8 @@ Http_Request(char *param_1,char *param_2,char *param_3,void *param_4,ulong64 par
       local_25b0 = plVar8;
       (**(code **)(*plVar8 + 0x10))(plVar8);
       *(undefined4 *)(local_25b0 + 2) = 0;
-      local_25b0[3] = (longlong)param_6;
-      local_25b0[4] = param_7;
+      local_25b0[3] = (longlong)responseData;
+      local_25b0[4] = responseSize;
       local_25a8 = (longlong *)0x0;
       local_2588 = &local_25a8;
       iVar6 = (**(code **)*local_25b0)
@@ -376,7 +379,7 @@ Http_Request(char *param_1,char *param_2,char *param_3,void *param_4,ulong64 par
           cbMultiByte = (int)local_25b8;
           do {
             pplVar11 = (longlong **)0x0;
-            if ((*param_3 != '\0') && (pcVar10 = strchr(param_3,0x3a), pcVar10 != (char *)0x0)) {
+            if ((*headers != '\0') && (pcVar10 = strchr(headers,0x3a), pcVar10 != (char *)0x0)) {
               _Str = (longlong **)(pcVar10 + 1);
               pplVar11 = (longlong **)strchr((char *)_Str,10);
               if (pplVar11 == (longlong **)0x0) {
@@ -386,8 +389,8 @@ Http_Request(char *param_1,char *param_2,char *param_3,void *param_4,ulong64 par
               else {
                 local_2598 = (longlong **)((longlong)pplVar11 + 1);
               }
-              iVar6 = isspace((int)*param_3);
-              lpMultiByteStr = (longlong **)param_3;
+              iVar6 = isspace((int)*headers);
+              lpMultiByteStr = (longlong **)headers;
               while (iVar6 != 0) {
                 lpMultiByteStr = (longlong **)((longlong)lpMultiByteStr + 1);
                 iVar6 = isspace((int)*(char *)lpMultiByteStr);
@@ -435,7 +438,7 @@ Http_Request(char *param_1,char *param_2,char *param_3,void *param_4,ulong64 par
               plVar8 = local_2590;
               local_2590[2] = (longlong)local_2580;
               local_2590[4] = (longlong)local_2580;
-              local_2590[3] = (longlong)local_2580 + param_5;
+              local_2590[3] = (longlong)local_2580 + bodySize;
               iVar6 = (**(code **)(*local_25b8 + 0x20))(local_25b8,local_2590);
               if (iVar6 != 0) {
                 Http_Print("Http_Request request->Send failed 0x%08x\n");
@@ -498,7 +501,7 @@ Http_Request(char *param_1,char *param_2,char *param_3,void *param_4,ulong64 par
             MultiByteToWideChar(0xfde9,0,(LPCSTR)lpMultiByteStr,cbMultiByte,local_2518,0x100);
             MultiByteToWideChar(0xfde9,0,(LPCSTR)_Str,iVar6,local_2118,0x1064);
             iVar7 = (**(code **)(*local_25b8 + 0x48))(local_25b8,local_2518,local_2118);
-            param_3 = (char *)pplVar11;
+            headers = (char *)pplVar11;
           } while (iVar7 == 0);
           Http_Print("Http_Request request->SetRequestHeader failed 0x%08x\n");
           plVar8 = local_25a8;
@@ -608,7 +611,7 @@ uint __cdecl Http_DebugGetTotalBytesSent(void)
 // global s_httpRequestQueue 15665a510 HighGlobal int (4)
 // global s_totalBytesSent register:00000010 HighGlobal uint (4)
 
-void __cdecl Http_Thread(void *param_1)
+void __cdecl Http_Thread(void *__formal)
 
 {
   longlong lVar1;
@@ -672,9 +675,8 @@ LAB_1437833b6:
 // global s_httpRequestId 148741118 HighGlobal int (4)
 
 void __cdecl
-Http_RequestAsync(char *param_1,char *param_2,char *param_3,void *param_4,ulong64 param_5,
-                 void *param_6,ulong64 param_7,_func___cdecl_void_int_void_ptr *param_8,
-                 void *param_9)
+Http_RequestAsync(char *method,char *url,char *headers,void *body,ulong64 bodySize,void *response,
+                 ulong64 responseSize,_func___cdecl_void_int_void_ptr *callback,void *userdata)
 
 {
   bool *pbVar1;
@@ -689,17 +691,17 @@ Http_RequestAsync(char *param_1,char *param_2,char *param_3,void *param_4,ulong6
         memset(s_httpRequests[(int)uVar2].method,0,0x11b4);
         s_httpRequests[(int)uVar2].id = s_httpRequestId;
         s_httpRequestId = s_httpRequestId + 1;
-        strncpy(s_httpRequests[(int)uVar2].method,param_1,7);
-        strncpy(s_httpRequests[(int)uVar2].url,param_2,0xff);
-        strncpy(s_httpRequests[(int)uVar2].headers,param_3,0x1063);
-        s_httpRequests[(int)uVar2].bodySize = param_5;
-        s_httpRequests[(int)uVar2].response = param_6;
-        s_httpRequests[(int)uVar2].responseSize = param_7;
+        strncpy(s_httpRequests[(int)uVar2].method,method,7);
+        strncpy(s_httpRequests[(int)uVar2].url,url,0xff);
+        strncpy(s_httpRequests[(int)uVar2].headers,headers,0x1063);
+        s_httpRequests[(int)uVar2].bodySize = bodySize;
+        s_httpRequests[(int)uVar2].response = response;
+        s_httpRequests[(int)uVar2].responseSize = responseSize;
         s_httpRequestQueue[s_httpRequestQueueCount] = uVar2;
         s_httpRequestQueueCount = s_httpRequestQueueCount + 1;
-        s_httpRequests[(int)uVar2].callback = param_8;
-        s_httpRequests[(int)uVar2].userdata = param_9;
-        s_httpRequests[(int)uVar2].body = param_4;
+        s_httpRequests[(int)uVar2].callback = callback;
+        s_httpRequests[(int)uVar2].userdata = userdata;
+        s_httpRequests[(int)uVar2].body = body;
         s_httpRequests[(int)uVar2].inUse = true;
         WakeConditionVariable((PCONDITION_VARIABLE)&s_condition);
         goto LAB_14378317e;
@@ -971,7 +973,7 @@ undefined4 __thiscall
 Microsoft::WRL::Details::
 RuntimeClass<Microsoft::WRL::Details::InterfaceList<ISequentialStream,Microsoft::WRL::Details::Nil>,Microsoft::WRL::RuntimeClassFlags<2>,1,0,1>
 ::QueryInterface(RuntimeClass<Microsoft::WRL::Details::InterfaceList<ISequentialStream,Microsoft::WRL::Details::Nil>,Microsoft::WRL::RuntimeClassFlags<2>,1,0,1>
-                 *this,_GUID *param_1,void **param_2)
+                 *this,_GUID *riid,void **ppvObject)
 
 {
   longlong lVar1;
@@ -979,20 +981,20 @@ RuntimeClass<Microsoft::WRL::Details::InterfaceList<ISequentialStream,Microsoft:
   undefined4 uVar3;
   
   uVar3 = 0;
-  *param_2 = (void *)0x0;
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if ((lVar1 == 0) && (*(longlong *)param_1->Data4 == 0x46000000000000c0)) {
-    *param_2 = this;
+  *ppvObject = (void *)0x0;
+  lVar1._0_4_ = riid->Data1;
+  lVar1._4_2_ = riid->Data2;
+  lVar1._6_2_ = riid->Data3;
+  if ((lVar1 == 0) && (*(longlong *)riid->Data4 == 0x46000000000000c0)) {
+    *ppvObject = this;
     (**(code **)(this->_padding_ + 8))();
   }
   else {
-    lVar2._0_4_ = param_1->Data1;
-    lVar2._4_2_ = param_1->Data2;
-    lVar2._6_2_ = param_1->Data3;
-    if ((lVar2 == 0x11ce2a1c0c733a30) && (*(longlong *)param_1->Data4 == 0x3d774400aa00e5ad)) {
-      *param_2 = this;
+    lVar2._0_4_ = riid->Data1;
+    lVar2._4_2_ = riid->Data2;
+    lVar2._6_2_ = riid->Data3;
+    if ((lVar2 == 0x11ce2a1c0c733a30) && (*(longlong *)riid->Data4 == 0x3d774400aa00e5ad)) {
+      *ppvObject = this;
       (**(code **)(this->_padding_ + 8))();
     }
     else {
@@ -1114,13 +1116,13 @@ ComPtr<SequentialStream> __cdecl Microsoft::WRL::Details::Make<SequentialStream>
 
 undefined4 __cdecl
 Microsoft::WRL::Details::MakeAndInitialize<XMLHTTPRequest2Callback,XMLHTTPRequest2Callback>
-          (XMLHTTPRequest2Callback **param_1)
+          (XMLHTTPRequest2Callback **ppvObject)
 
 {
   XMLHTTPRequest2Callback *pXVar1;
   HANDLE pvVar2;
   
-  *param_1 = (XMLHTTPRequest2Callback *)0x0;
+  *ppvObject = (XMLHTTPRequest2Callback *)0x0;
   pXVar1 = ::operator_new(0x30,&std::nothrow);
   if (pXVar1 == (XMLHTTPRequest2Callback *)0x0) {
     return 0x8007000e;
@@ -1137,7 +1139,7 @@ Microsoft::WRL::Details::MakeAndInitialize<XMLHTTPRequest2Callback,XMLHTTPReques
   pvVar2 = CreateSemaphoreExW((LPSECURITY_ATTRIBUTES)0x0,0,1,(LPCWSTR)0x0,0,0x1f0003);
   pXVar1->requestCompleteSemaphore = pvVar2;
   (**(code **)(pXVar1->_padding_ + 8))(pXVar1);
-  *param_1 = pXVar1;
+  *ppvObject = pXVar1;
   (**(code **)(pXVar1->_padding_ + 0x10))(pXVar1);
   return 0;
 }
@@ -1148,18 +1150,18 @@ Microsoft::WRL::Details::MakeAndInitialize<XMLHTTPRequest2Callback,XMLHTTPReques
 
 undefined4 __cdecl
 Microsoft::WRL::Details::MakeAndInitialize<XMLHTTPRequest2Callback,XMLHTTPRequest2Callback>
-          (ComPtrRef<Microsoft::WRL::ComPtr<XMLHTTPRequest2Callback>_> param_1)
+          (ComPtrRef<Microsoft::WRL::ComPtr<XMLHTTPRequest2Callback>_> ppvObject)
 
 {
   longlong *plVar1;
   HANDLE pvVar2;
   
-  plVar1 = *(longlong **)param_1;
+  plVar1 = *(longlong **)ppvObject;
   if (plVar1 != (longlong *)0x0) {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)ppvObject = 0;
     (**(code **)(*plVar1 + 0x10))();
   }
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)ppvObject = 0;
   plVar1 = ::operator_new(0x30,&std::nothrow);
   if (plVar1 == (longlong *)0x0) {
     return 0x8007000e;
@@ -1175,7 +1177,7 @@ Microsoft::WRL::Details::MakeAndInitialize<XMLHTTPRequest2Callback,XMLHTTPReques
   pvVar2 = CreateSemaphoreExW((LPSECURITY_ATTRIBUTES)0x0,0,1,(LPCWSTR)0x0,0,0x1f0003);
   plVar1[5] = (longlong)pvVar2;
   (**(code **)(*plVar1 + 8))(plVar1);
-  *(longlong **)param_1 = plVar1;
+  *(longlong **)ppvObject = plVar1;
   (**(code **)(*plVar1 + 0x10))(plVar1);
   return 0;
 }

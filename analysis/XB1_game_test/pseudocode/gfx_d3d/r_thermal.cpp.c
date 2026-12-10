@@ -19,29 +19,29 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_ThermalParamsFromDvars(GfxViewInfo *param_1)
+void __cdecl R_ThermalParamsFromDvars(GfxViewInfo *viewInfo)
 
 {
-  (param_1->thermalParams).useNightAndThermalVisionCombo = rg.useNightAndThermalVisionCombo;
-  (param_1->thermalParams).useScopedNVG = false;
-  (param_1->thermalParams).nightVisionExposureAdjustment = rg.nightVisionExposureAdjustment;
-  (param_1->thermalParams).nightVisionMinExposureBias = rg.nightVisionMinExposureBias;
-  (param_1->thermalParams).thermalAmbientTemperature = rg.thermalAmbient;
-  (param_1->thermalParams).thermalAmbientReflection = rg.thermalAmbientReflection;
-  (param_1->thermalParams).thermalRadiationMin = rg.thermalRadiationMin;
-  (param_1->thermalParams).thermalRadiationMax = rg.thermalRadiationMax;
-  (param_1->thermalParams).lightIntensityScreen = rg.lightIntensityScopeScreen;
-  (param_1->thermalParams).thermalSurfaceNormalStrength = rg.thermalSurfaceNormalStrength;
-  (param_1->thermalParams).thermalCutoff = rg.thermalCutoff;
-  (param_1->thermalParams).thermalFog = rg.thermalFog;
-  (param_1->thermalParams).thermalColdColor.v[0] = rg.thermalColdColor.v[0];
-  (param_1->thermalParams).thermalColdColor.v[1] = rg.thermalColdColor.v[1];
-  (param_1->thermalParams).thermalColdColor.v[2] = rg.thermalColdColor.v[2];
-  (param_1->thermalParams).thermalHotColor.v[0] = rg.thermalHotColor.v[0];
-  (param_1->thermalParams).thermalHotColor.v[1] = rg.thermalHotColor.v[1];
-  (param_1->thermalParams).thermalHotColor.v[2] = rg.thermalHotColor.v[2];
-  rg.thermalColorScale = (param_1->thermalParams).thermalColorScale;
-  (param_1->thermalParams).thermalRadiationLut = (GfxImage *)0x0;
+  (viewInfo->thermalParams).useNightAndThermalVisionCombo = rg.useNightAndThermalVisionCombo;
+  (viewInfo->thermalParams).useScopedNVG = false;
+  (viewInfo->thermalParams).nightVisionExposureAdjustment = rg.nightVisionExposureAdjustment;
+  (viewInfo->thermalParams).nightVisionMinExposureBias = rg.nightVisionMinExposureBias;
+  (viewInfo->thermalParams).thermalAmbientTemperature = rg.thermalAmbient;
+  (viewInfo->thermalParams).thermalAmbientReflection = rg.thermalAmbientReflection;
+  (viewInfo->thermalParams).thermalRadiationMin = rg.thermalRadiationMin;
+  (viewInfo->thermalParams).thermalRadiationMax = rg.thermalRadiationMax;
+  (viewInfo->thermalParams).lightIntensityScreen = rg.lightIntensityScopeScreen;
+  (viewInfo->thermalParams).thermalSurfaceNormalStrength = rg.thermalSurfaceNormalStrength;
+  (viewInfo->thermalParams).thermalCutoff = rg.thermalCutoff;
+  (viewInfo->thermalParams).thermalFog = rg.thermalFog;
+  (viewInfo->thermalParams).thermalColdColor.v[0] = rg.thermalColdColor.v[0];
+  (viewInfo->thermalParams).thermalColdColor.v[1] = rg.thermalColdColor.v[1];
+  (viewInfo->thermalParams).thermalColdColor.v[2] = rg.thermalColdColor.v[2];
+  (viewInfo->thermalParams).thermalHotColor.v[0] = rg.thermalHotColor.v[0];
+  (viewInfo->thermalParams).thermalHotColor.v[1] = rg.thermalHotColor.v[1];
+  (viewInfo->thermalParams).thermalHotColor.v[2] = rg.thermalHotColor.v[2];
+  rg.thermalColorScale = (viewInfo->thermalParams).thermalColorScale;
+  (viewInfo->thermalParams).thermalRadiationLut = (GfxImage *)0x0;
   return;
 }
 
@@ -74,8 +74,8 @@ void __cdecl R_RegisterThermalDvars(void)
 
 {
   float fVar1;
-  float fVar2;
-  float fVar3;
+  float min;
+  float max;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -86,19 +86,19 @@ void __cdecl R_RegisterThermalDvars(void)
        Dvar_RegisterBool("LKQMMNNQ",false,4,"enable night/thermal vision tweak");
   r_nightAndThermalVision = Dvar_RegisterBool("LMQTPSLMPM",false,4,"enable night/thermal vision");
   fVar1 = 1000.0;
-  fVar2 = -459.66998;
+  min = -459.66998;
   r_thermalAmbient = Dvar_RegisterFloat("MKRLKQQSTL",70.0,-459.66998,1000.0,4,"ambient temperature")
   ;
-  fVar3 = 1.0;
+  max = 1.0;
   r_thermalAmbientReflection =
        Dvar_RegisterFloat("LLKMPSPPSS",0.8,0.0,1.0,4,
                           "average world emissivity for computing thermal ambient reflection");
   r_thermalRadiationMin =
-       Dvar_RegisterFloat("LPMPRMNQRO",-40.0,fVar2,fVar1,4,"thermal vision lowest temperature");
+       Dvar_RegisterFloat("LPMPRMNQRO",-40.0,min,fVar1,4,"thermal vision lowest temperature");
   r_thermalRadiationMax =
-       Dvar_RegisterFloat("MKNTPMPOQK",150.0,fVar2,fVar1,4,"thermal vision highest temperature");
+       Dvar_RegisterFloat("MKNTPMPOQK",150.0,min,fVar1,4,"thermal vision highest temperature");
   r_thermalCutoff =
-       Dvar_RegisterFloat("LNRMORRPSM",fVar2,fVar2,fVar1,4,
+       Dvar_RegisterFloat("LNRMORRPSM",min,min,fVar1,4,
                           "for night/thermal vision hybrid mode. temperature above cutoff show up in night/thermal vision goggle"
                          );
   r_thermalSurfaceNormalStrength =
@@ -108,24 +108,24 @@ void __cdecl R_RegisterThermalDvars(void)
   local_78.v[0] = 0.2;
   local_78.v[1] = 0.2;
   local_78.v[2] = 0.2;
-  local_68.v[0] = fVar3;
-  local_68.v[1] = fVar3;
-  local_68.v[2] = fVar3;
+  local_68.v[0] = max;
+  local_68.v[1] = max;
+  local_68.v[2] = max;
   r_thermalColdColor =
-       Dvar_RegisterVec3("LTTSSORRTK",&local_78,0.0,fVar3,4,
+       Dvar_RegisterVec3("LTTSSORRTK",&local_78,0.0,max,4,
                          "thermal vision false color for lowest temperature");
   r_thermalHotColor =
-       Dvar_RegisterVec3("OMLONPSMQP",&local_68,0.0,fVar3,4,
+       Dvar_RegisterVec3("OMLONPSMQP",&local_68,0.0,max,4,
                          "thermal vision false color for highest temperature");
   r_thermalColorScale =
-       Dvar_RegisterFloat("MQMLNPSQSM",fVar3,0.0,256.0,4,"thermal vision color scale");
+       Dvar_RegisterFloat("MQMLNPSQSM",max,0.0,256.0,4,"thermal vision color scale");
   r_nightVisionExposureAdjustment =
        Dvar_RegisterFloat("TLLNPKNSS",0.0,-5.0,5.0,4,"exposure adjustment for vision vision");
   r_nightVisionMinExposureBias =
        Dvar_RegisterFloat("NPOTLLLTKK",0.0,-5.0,5.0,4,"min exposure bias for vision vision");
   r_nvgScopeForce = Dvar_RegisterBool("OKTNRPMPOS",false,4,"Force NVG Scope");
   r_thermalSurfaceNormalStrengthMul =
-       Dvar_RegisterFloat("MOLOPNLRPM",fVar1,0.0,fVar3,4,
+       Dvar_RegisterFloat("MOLOPNLRPM",fVar1,0.0,max,4,
                           "surface normal affect thermal radiation global scale");
   fVar1 = 1024.0;
   r_nightVisionIrAmbient = Dvar_RegisterFloat("NRSQQSPLL",0.0,0.0,1024.0,4,"ambient infrared light")
@@ -133,11 +133,10 @@ void __cdecl R_RegisterThermalDvars(void)
   r_nightVisionIrDirect =
        Dvar_RegisterFloat("NPQTMORRNS",150.0,0.0,fVar1,4,"ir direct lighting coeff");
   r_nightVisionIr2ndDiffuse =
-       Dvar_RegisterFloat("LNRTSPSMTN",fVar3,0.0,fVar1,4,"ir patch secondary diffuse lighting coeff"
-                         );
+       Dvar_RegisterFloat("LNRTSPSMTN",max,0.0,fVar1,4,"ir patch secondary diffuse lighting coeff");
   r_nightVisionIr2ndSpecular =
-       Dvar_RegisterFloat("LROLRKTLMS",fVar3,0.0,fVar1,4,
-                          "ir patch secondary specular lighting coeff");
+       Dvar_RegisterFloat("LROLRKTLMS",max,0.0,fVar1,4,"ir patch secondary specular lighting coeff")
+  ;
   return;
 }
 
@@ -182,7 +181,7 @@ void __cdecl R_RegisterThermalDvars(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SetupNightAndThermalVision(GfxViewInfo *param_1)
+void __cdecl R_SetupNightAndThermalVision(GfxViewInfo *viewInfo)
 
 {
   GfxImage *pGVar1;
@@ -206,66 +205,66 @@ void __cdecl R_SetupNightAndThermalVision(GfxViewInfo *param_1)
   undefined1 auVar13 [64];
   
   if ((r_debugShaderMaterial->current).integer - 0x26U < 2) {
-    (param_1->thermalParams).useNightAndThermalVisionCombo = false;
+    (viewInfo->thermalParams).useNightAndThermalVisionCombo = false;
   }
   auVar19 = ZEXT464(0x3f800000);
   auVar12._0_12_ = ZEXT812(0);
   auVar12._12_4_ = 0;
   auVar13 = ZEXT1664(auVar12);
-  auVar9 = vmaxss_avx(ZEXT416((uint)(((param_1->thermalParams).thermalAmbientTemperature - 32.0) *
+  auVar9 = vmaxss_avx(ZEXT416((uint)(((viewInfo->thermalParams).thermalAmbientTemperature - 32.0) *
                                      0.5555556 + 273.15)),auVar12);
-  auVar2 = vmaxss_avx(ZEXT416((uint)(((param_1->thermalParams).thermalRadiationMin - 32.0) *
+  auVar2 = vmaxss_avx(ZEXT416((uint)(((viewInfo->thermalParams).thermalRadiationMin - 32.0) *
                                      0.5555556 + 273.15)),auVar12);
   auVar16 = ZEXT1664(auVar2);
   fVar6 = auVar2._0_4_;
-  auVar2 = vmaxss_avx(ZEXT416((uint)(((param_1->thermalParams).thermalRadiationMax - 32.0) *
+  auVar2 = vmaxss_avx(ZEXT416((uint)(((viewInfo->thermalParams).thermalRadiationMax - 32.0) *
                                      0.5555556 + 273.15)),auVar12);
   auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)(fVar6 + 8.0)));
   auVar18 = ZEXT1664(auVar2);
-  fVar5 = (param_1->thermalParams).thermalAmbientReflection;
-  (param_1->input).sceneConstants.thermalAmbient.v[0] = auVar9._0_4_;
-  (param_1->input).sceneConstants.thermalAmbient.v[1] = fVar6;
-  (param_1->input).sceneConstants.thermalAmbient.v[3] = auVar9._0_4_ * fVar5;
+  fVar5 = (viewInfo->thermalParams).thermalAmbientReflection;
+  (viewInfo->input).sceneConstants.thermalAmbient.v[0] = auVar9._0_4_;
+  (viewInfo->input).sceneConstants.thermalAmbient.v[1] = fVar6;
+  (viewInfo->input).sceneConstants.thermalAmbient.v[3] = auVar9._0_4_ * fVar5;
   fVar17 = 1.0 / (auVar2._0_4_ - fVar6);
-  (param_1->input).sceneConstants.thermalAmbient.v[2] = fVar17;
-  fVar6 = rg.thermalSurfaceNormalStrengthMul * (param_1->thermalParams).thermalSurfaceNormalStrength
-  ;
-  fVar5 = (param_1->thermalParams).thermalAOStrength;
-  auVar9 = vmaxss_avx(ZEXT416((uint)(((param_1->thermalParams).thermalCutoff - 32.0) * 0.5555556 +
+  (viewInfo->input).sceneConstants.thermalAmbient.v[2] = fVar17;
+  fVar6 = rg.thermalSurfaceNormalStrengthMul *
+          (viewInfo->thermalParams).thermalSurfaceNormalStrength;
+  fVar5 = (viewInfo->thermalParams).thermalAOStrength;
+  auVar9 = vmaxss_avx(ZEXT416((uint)(((viewInfo->thermalParams).thermalCutoff - 32.0) * 0.5555556 +
                                     273.15)),auVar12);
   auVar15 = ZEXT1664(auVar9);
-  (param_1->input).sceneConstants.thermalStrength.v[1] = auVar9._0_4_;
-  (param_1->input).sceneConstants.thermalStrength.v[0] = fVar6;
-  (param_1->input).sceneConstants.thermalStrength.v[2] = fVar5;
+  (viewInfo->input).sceneConstants.thermalStrength.v[1] = auVar9._0_4_;
+  (viewInfo->input).sceneConstants.thermalStrength.v[0] = fVar6;
+  (viewInfo->input).sceneConstants.thermalStrength.v[2] = fVar5;
   uVar3 = 0;
-  if ((param_1->thermalParams).useNightAndThermalVisionCombo != false) {
-    uVar3 = ((param_1->thermalParams).useScopedNVG != false) + 1;
+  if ((viewInfo->thermalParams).useNightAndThermalVisionCombo != false) {
+    uVar3 = ((viewInfo->thermalParams).useScopedNVG != false) + 1;
   }
-  fVar5 = (param_1->thermalParams).thermalFog;
-  auVar9._0_8_ = -(ulonglong)((param_1->thermalParams).thermalRadiationLut == (GfxImage *)0x0);
+  fVar5 = (viewInfo->thermalParams).thermalFog;
+  auVar9._0_8_ = -(ulonglong)((viewInfo->thermalParams).thermalRadiationLut == (GfxImage *)0x0);
   auVar9._8_8_ = 0xffffffffffffffff;
-  (param_1->input).sceneConstants.thermalMode = uVar3;
+  (viewInfo->input).sceneConstants.thermalMode = uVar3;
   auVar9 = vblendvps_avx(auVar19._0_16_,auVar12,auVar9);
   auVar10 = ZEXT1664(auVar9);
   auVar9 = vmaxss_avx(ZEXT416((uint)((fVar5 - 32.0) * 0.5555556 + 273.15)),auVar12);
   auVar11 = ZEXT1664(auVar9);
   fVar5 = Dvar_GetFloat_Internal_DebugName
                     (DCONST_DVARFLT_r_thermalEmissivityDefault,"r_thermalEmissivityDefault");
-  (param_1->input).sceneConstants.thermalEmissivity.v[1] = fVar5;
+  (viewInfo->input).sceneConstants.thermalEmissivity.v[1] = fVar5;
   auVar9 = vminss_avx(ZEXT416((uint)((auVar11._0_4_ - auVar16._0_4_) * fVar17)),auVar19._0_16_);
   auVar9 = vmaxss_avx(auVar9,auVar13._0_16_);
-  (param_1->input).sceneConstants.thermalEmissivity.v[3] = auVar9._0_4_;
-  (param_1->input).sceneConstants.thermalEmissivity.v[0] = auVar11._0_4_;
-  (param_1->input).sceneConstants.thermalEmissivity.v[2] = auVar10._0_4_;
+  (viewInfo->input).sceneConstants.thermalEmissivity.v[3] = auVar9._0_4_;
+  (viewInfo->input).sceneConstants.thermalEmissivity.v[0] = auVar11._0_4_;
+  (viewInfo->input).sceneConstants.thermalEmissivity.v[2] = auVar10._0_4_;
   fVar6 = Dvar_GetFloat_Internal_DebugName
                     (DCONST_DVARFLT_r_thermalEmissivity_Decal,"r_thermalEmissivity_Decal");
   fVar5 = auVar13._0_4_;
   auVar9 = vmaxss_avx(ZEXT416((uint)(fVar6 * 0.75 + 0.15625)),ZEXT416(0x3dcccccd));
   auVar2 = vminss_avx(ZEXT416((uint)(fVar6 * 0.75 + 0.34375)),auVar19._0_16_);
-  (param_1->input).sceneConstants.thermalParamDecalVolume.v[1] = auVar2._0_4_ - auVar9._0_4_;
-  (param_1->input).sceneConstants.thermalParamDecalVolume.v[0] = auVar9._0_4_;
-  *(undefined8 *)((longlong)&(param_1->input).sceneConstants.thermalParamDecalVolume + 8) = 0;
-  if ((param_1->thermalParams).useNightAndThermalVisionCombo == false) {
+  (viewInfo->input).sceneConstants.thermalParamDecalVolume.v[1] = auVar2._0_4_ - auVar9._0_4_;
+  (viewInfo->input).sceneConstants.thermalParamDecalVolume.v[0] = auVar9._0_4_;
+  *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.thermalParamDecalVolume + 8) = 0;
+  if ((viewInfo->thermalParams).useNightAndThermalVisionCombo == false) {
     fVar6 = 0.0;
     fVar7 = 0.0;
     fVar8 = 0.0;
@@ -277,10 +276,10 @@ void __cdecl R_SetupNightAndThermalVision(GfxViewInfo *param_1)
     fVar8 = (float)(r_nightVisionIrAmbient->current).integer;
   }
   fVar14 = auVar15._0_4_;
-  (param_1->input).sceneConstants.infrared.v[0] = fVar8;
-  (param_1->input).sceneConstants.infrared.v[1] = fVar7;
-  (param_1->input).sceneConstants.infrared.v[2] = fVar6;
-  (param_1->input).sceneConstants.infrared.v[3] = fVar5;
+  (viewInfo->input).sceneConstants.infrared.v[0] = fVar8;
+  (viewInfo->input).sceneConstants.infrared.v[1] = fVar7;
+  (viewInfo->input).sceneConstants.infrared.v[2] = fVar6;
+  (viewInfo->input).sceneConstants.infrared.v[3] = fVar5;
   if (auVar16._0_4_ <= fVar14) {
     if (fVar14 <= auVar18._0_4_) {
       fVar17 = (fVar14 - auVar16._0_4_) * fVar17;
@@ -292,37 +291,37 @@ void __cdecl R_SetupNightAndThermalVision(GfxViewInfo *param_1)
   else {
     fVar17 = -1048576.0;
   }
-  (param_1->input).sceneConstants.nightThermalVisionWeight.v[1] =
-       (param_1->thermalParams).thermalFogExtinctionWeight;
-  (param_1->input).sceneConstants.nightThermalVisionWeight.v[0] = fVar17;
-  *(undefined8 *)((longlong)&(param_1->input).sceneConstants.nightThermalVisionWeight + 8) = 0;
-  fVar5 = (param_1->thermalParams).thermalColorScale;
-  fVar6 = (param_1->thermalParams).thermalColdColor.v[1];
-  fVar17 = (param_1->thermalParams).thermalColdColor.v[2];
-  (param_1->input).sceneConstants.thermalColdColor.v[0] =
-       fVar5 * (param_1->thermalParams).thermalColdColor.v[0];
-  (param_1->input).sceneConstants.thermalColdColor.v[1] = fVar5 * fVar6;
-  (param_1->input).sceneConstants.thermalColdColor.v[2] = fVar5 * fVar17;
-  (param_1->input).sceneConstants.thermalColdColor.v[3] = fVar5;
-  fVar5 = (param_1->thermalParams).thermalColorScale;
-  fVar6 = (param_1->thermalParams).thermalHotColor.v[1];
-  fVar17 = (param_1->thermalParams).thermalHotColor.v[2];
-  (param_1->input).sceneConstants.thermalHotColor.v[0] =
-       fVar5 * (param_1->thermalParams).thermalHotColor.v[0];
-  (param_1->input).sceneConstants.thermalHotColor.v[1] = fVar5 * fVar6;
-  (param_1->input).sceneConstants.thermalHotColor.v[2] = fVar5 * fVar17;
-  (param_1->input).sceneConstants.thermalHotColor.v[3] = fVar5;
-  pGVar1 = (param_1->thermalParams).thermalRadiationLut;
+  (viewInfo->input).sceneConstants.nightThermalVisionWeight.v[1] =
+       (viewInfo->thermalParams).thermalFogExtinctionWeight;
+  (viewInfo->input).sceneConstants.nightThermalVisionWeight.v[0] = fVar17;
+  *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.nightThermalVisionWeight + 8) = 0;
+  fVar5 = (viewInfo->thermalParams).thermalColorScale;
+  fVar6 = (viewInfo->thermalParams).thermalColdColor.v[1];
+  fVar17 = (viewInfo->thermalParams).thermalColdColor.v[2];
+  (viewInfo->input).sceneConstants.thermalColdColor.v[0] =
+       fVar5 * (viewInfo->thermalParams).thermalColdColor.v[0];
+  (viewInfo->input).sceneConstants.thermalColdColor.v[1] = fVar5 * fVar6;
+  (viewInfo->input).sceneConstants.thermalColdColor.v[2] = fVar5 * fVar17;
+  (viewInfo->input).sceneConstants.thermalColdColor.v[3] = fVar5;
+  fVar5 = (viewInfo->thermalParams).thermalColorScale;
+  fVar6 = (viewInfo->thermalParams).thermalHotColor.v[1];
+  fVar17 = (viewInfo->thermalParams).thermalHotColor.v[2];
+  (viewInfo->input).sceneConstants.thermalHotColor.v[0] =
+       fVar5 * (viewInfo->thermalParams).thermalHotColor.v[0];
+  (viewInfo->input).sceneConstants.thermalHotColor.v[1] = fVar5 * fVar6;
+  (viewInfo->input).sceneConstants.thermalHotColor.v[2] = fVar5 * fVar17;
+  (viewInfo->input).sceneConstants.thermalHotColor.v[3] = fVar5;
+  pGVar1 = (viewInfo->thermalParams).thermalRadiationLut;
   pGVar4 = rgp.blackImage;
   if (pGVar1 != (GfxImage *)0x0) {
     pGVar4 = pGVar1;
   }
-  if (param_1 == (GfxViewInfo *)0xfffffffffffff150) {
+  if (viewInfo == (GfxViewInfo *)0xfffffffffffff150) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (param_1->input).codeImages[0x36] = pGVar4;
+  (viewInfo->input).codeImages[0x36] = pGVar4;
   return;
 }
 

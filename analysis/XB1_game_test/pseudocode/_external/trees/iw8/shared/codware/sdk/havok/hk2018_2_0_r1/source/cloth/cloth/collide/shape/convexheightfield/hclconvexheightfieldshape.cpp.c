@@ -51,29 +51,29 @@ hclConvexHeightFieldShape::~hclConvexHeightFieldShape(hclConvexHeightFieldShape 
 
 void __thiscall
 hclConvexHeightFieldShape::setLocalToMapBasis
-          (hclConvexHeightFieldShape *this,hkTransformf *param_1,hkVector4f *param_2)
+          (hclConvexHeightFieldShape *this,hkTransformf *rotTrans,hkVector4f *scale)
 
 {
   undefined8 uVar1;
   ulong64 uVar2;
   
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x8;
-  *(undefined8 *)&(this->m_localToMapTransform).m_rotation = *(undefined8 *)&param_1->m_rotation;
+  uVar1 = *(undefined8 *)&(rotTrans->m_rotation).field_0x8;
+  *(undefined8 *)&(this->m_localToMapTransform).m_rotation = *(undefined8 *)&rotTrans->m_rotation;
   *(undefined8 *)&(this->m_localToMapTransform).m_rotation.field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x18;
+  uVar1 = *(undefined8 *)&(rotTrans->m_rotation).field_0x18;
   *(undefined8 *)&(this->m_localToMapTransform).m_rotation.field_0x10 =
-       *(undefined8 *)&(param_1->m_rotation).field_0x10;
+       *(undefined8 *)&(rotTrans->m_rotation).field_0x10;
   *(undefined8 *)&(this->m_localToMapTransform).m_rotation.field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_rotation).field_0x28;
+  uVar1 = *(undefined8 *)&(rotTrans->m_rotation).field_0x28;
   *(undefined8 *)&(this->m_localToMapTransform).m_rotation.field_0x20 =
-       *(undefined8 *)&(param_1->m_rotation).field_0x20;
+       *(undefined8 *)&(rotTrans->m_rotation).field_0x20;
   *(undefined8 *)&(this->m_localToMapTransform).m_rotation.field_0x28 = uVar1;
-  uVar2 = (param_1->m_translation).m_quad.m128_u64[1];
+  uVar2 = (rotTrans->m_translation).m_quad.m128_u64[1];
   (this->m_localToMapTransform).m_translation.m_quad.m128_u64[0] =
-       (param_1->m_translation).m_quad.m128_u64[0];
+       (rotTrans->m_translation).m_quad.m128_u64[0];
   (this->m_localToMapTransform).m_translation.m_quad.m128_u64[1] = uVar2;
-  uVar2 = (param_2->m_quad).m128_u64[1];
-  (this->m_localToMapScale).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar2 = (scale->m_quad).m128_u64[1];
+  (this->m_localToMapScale).m_quad.m128_u64[0] = (scale->m_quad).m128_u64[0];
   (this->m_localToMapScale).m_quad.m128_u64[1] = uVar2;
   return;
 }
@@ -81,34 +81,33 @@ hclConvexHeightFieldShape::setLocalToMapBasis
 
 // 142D21D00  setResolution  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/collide/shape/convexheightfield/hclconvexheightfieldshape.cpp:37)
 
-void __thiscall
-hclConvexHeightFieldShape::setResolution(hclConvexHeightFieldShape *this,int param_1)
+void __thiscall hclConvexHeightFieldShape::setResolution(hclConvexHeightFieldShape *this,int res)
 
 {
+  uint numElem;
   uint uVar1;
+  hkMemoryAllocator *mem;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  ushort uVar5;
+  ushort uVar3;
   
-  this->m_res = (ushort)param_1;
-  uVar5 = (ushort)param_1 + 2;
-  this->m_resIncBorder = uVar5;
-  uVar2 = (uint)uVar5 * (uint)uVar5 * 6;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_heights).field_0xc & 0x3fffffff;
-  if ((int)uVar4 < (int)uVar2) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  this->m_res = (ushort)res;
+  uVar3 = (ushort)res + 2;
+  this->m_resIncBorder = uVar3;
+  uVar1 = (uint)uVar3 * (uint)uVar3 * 6;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_heights).field_0xc & 0x3fffffff;
+  if ((int)uVar2 < (int)uVar1) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar1 = uVar2;
-    if ((int)uVar2 < (int)uVar4) {
-      uVar1 = uVar4;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_heights,uVar1,1);
+    hkArrayUtil::_reserve(mem,&this->m_heights,numElem,1);
   }
-  *(uint *)&(this->m_heights).field_0x8 = uVar2;
+  *(uint *)&(this->m_heights).field_0x8 = uVar1;
   this->m_faces[0] = 0;
   this->m_faces[1] = (uint)this->m_resIncBorder * (uint)this->m_resIncBorder;
   this->m_faces[2] = (uint)this->m_resIncBorder * (uint)this->m_resIncBorder * 2;
@@ -126,7 +125,7 @@ hclConvexHeightFieldShape::setResolution(hclConvexHeightFieldShape *this,int par
 
 hclConvexHeightFieldShape * __thiscall
 hclConvexHeightFieldShape::createTransformedShape
-          (hclConvexHeightFieldShape *this,hkTransformf *param_1,hclShapeBufferStorage *param_2)
+          (hclConvexHeightFieldShape *this,hkTransformf *transform,hclShapeBufferStorage *buffer)
 
 {
   undefined1 auStack_78 [32];
@@ -134,53 +133,53 @@ hclConvexHeightFieldShape::createTransformedShape
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  hkString::memCpy(param_2,this,0xc0);
+  hkString::memCpy(buffer,this,0xc0);
   local_58.m_rotation._0_8_ =
-       *(undefined8 *)&((hkTransformf *)(param_2->m_storage + 0x70))->m_rotation;
-  local_58.m_rotation._8_1_ = param_2->m_storage[0x78];
-  local_58.m_rotation._9_1_ = param_2->m_storage[0x79];
-  local_58.m_rotation._10_1_ = param_2->m_storage[0x7a];
-  local_58.m_rotation._11_1_ = param_2->m_storage[0x7b];
-  local_58.m_rotation._12_1_ = param_2->m_storage[0x7c];
-  local_58.m_rotation._13_1_ = param_2->m_storage[0x7d];
-  local_58.m_rotation._14_1_ = param_2->m_storage[0x7e];
-  local_58.m_rotation._15_1_ = param_2->m_storage[0x7f];
-  local_58.m_rotation._16_1_ = param_2->m_storage[0x80];
-  local_58.m_rotation._17_1_ = param_2->m_storage[0x81];
-  local_58.m_rotation._18_1_ = param_2->m_storage[0x82];
-  local_58.m_rotation._19_1_ = param_2->m_storage[0x83];
-  local_58.m_rotation._20_1_ = param_2->m_storage[0x84];
-  local_58.m_rotation._21_1_ = param_2->m_storage[0x85];
-  local_58.m_rotation._22_1_ = param_2->m_storage[0x86];
-  local_58.m_rotation._23_1_ = param_2->m_storage[0x87];
-  local_58.m_rotation._24_1_ = param_2->m_storage[0x88];
-  local_58.m_rotation._25_1_ = param_2->m_storage[0x89];
-  local_58.m_rotation._26_1_ = param_2->m_storage[0x8a];
-  local_58.m_rotation._27_1_ = param_2->m_storage[0x8b];
-  local_58.m_rotation._28_1_ = param_2->m_storage[0x8c];
-  local_58.m_rotation._29_1_ = param_2->m_storage[0x8d];
-  local_58.m_rotation._30_1_ = param_2->m_storage[0x8e];
-  local_58.m_rotation._31_1_ = param_2->m_storage[0x8f];
-  local_58.m_rotation._32_1_ = param_2->m_storage[0x90];
-  local_58.m_rotation._33_1_ = param_2->m_storage[0x91];
-  local_58.m_rotation._34_1_ = param_2->m_storage[0x92];
-  local_58.m_rotation._35_1_ = param_2->m_storage[0x93];
-  local_58.m_rotation._36_1_ = param_2->m_storage[0x94];
-  local_58.m_rotation._37_1_ = param_2->m_storage[0x95];
-  local_58.m_rotation._38_1_ = param_2->m_storage[0x96];
-  local_58.m_rotation._39_1_ = param_2->m_storage[0x97];
-  local_58.m_rotation._40_1_ = param_2->m_storage[0x98];
-  local_58.m_rotation._41_1_ = param_2->m_storage[0x99];
-  local_58.m_rotation._42_1_ = param_2->m_storage[0x9a];
-  local_58.m_rotation._43_1_ = param_2->m_storage[0x9b];
-  local_58.m_rotation._44_1_ = param_2->m_storage[0x9c];
-  local_58.m_rotation._45_1_ = param_2->m_storage[0x9d];
-  local_58.m_rotation._46_1_ = param_2->m_storage[0x9e];
-  local_58.m_rotation._47_1_ = param_2->m_storage[0x9f];
-  local_58.m_translation.m_quad.m128_u64[0] = *(undefined8 *)(param_2->m_storage + 0xa0);
-  local_58.m_translation.m_quad.m128_u64[1] = *(undefined8 *)(param_2->m_storage + 0xa8);
-  hkTransformf::setMulMulInverse((hkTransformf *)(param_2->m_storage + 0x70),&local_58,param_1);
-  return (hclConvexHeightFieldShape *)param_2;
+       *(undefined8 *)&((hkTransformf *)(buffer->m_storage + 0x70))->m_rotation;
+  local_58.m_rotation._8_1_ = buffer->m_storage[0x78];
+  local_58.m_rotation._9_1_ = buffer->m_storage[0x79];
+  local_58.m_rotation._10_1_ = buffer->m_storage[0x7a];
+  local_58.m_rotation._11_1_ = buffer->m_storage[0x7b];
+  local_58.m_rotation._12_1_ = buffer->m_storage[0x7c];
+  local_58.m_rotation._13_1_ = buffer->m_storage[0x7d];
+  local_58.m_rotation._14_1_ = buffer->m_storage[0x7e];
+  local_58.m_rotation._15_1_ = buffer->m_storage[0x7f];
+  local_58.m_rotation._16_1_ = buffer->m_storage[0x80];
+  local_58.m_rotation._17_1_ = buffer->m_storage[0x81];
+  local_58.m_rotation._18_1_ = buffer->m_storage[0x82];
+  local_58.m_rotation._19_1_ = buffer->m_storage[0x83];
+  local_58.m_rotation._20_1_ = buffer->m_storage[0x84];
+  local_58.m_rotation._21_1_ = buffer->m_storage[0x85];
+  local_58.m_rotation._22_1_ = buffer->m_storage[0x86];
+  local_58.m_rotation._23_1_ = buffer->m_storage[0x87];
+  local_58.m_rotation._24_1_ = buffer->m_storage[0x88];
+  local_58.m_rotation._25_1_ = buffer->m_storage[0x89];
+  local_58.m_rotation._26_1_ = buffer->m_storage[0x8a];
+  local_58.m_rotation._27_1_ = buffer->m_storage[0x8b];
+  local_58.m_rotation._28_1_ = buffer->m_storage[0x8c];
+  local_58.m_rotation._29_1_ = buffer->m_storage[0x8d];
+  local_58.m_rotation._30_1_ = buffer->m_storage[0x8e];
+  local_58.m_rotation._31_1_ = buffer->m_storage[0x8f];
+  local_58.m_rotation._32_1_ = buffer->m_storage[0x90];
+  local_58.m_rotation._33_1_ = buffer->m_storage[0x91];
+  local_58.m_rotation._34_1_ = buffer->m_storage[0x92];
+  local_58.m_rotation._35_1_ = buffer->m_storage[0x93];
+  local_58.m_rotation._36_1_ = buffer->m_storage[0x94];
+  local_58.m_rotation._37_1_ = buffer->m_storage[0x95];
+  local_58.m_rotation._38_1_ = buffer->m_storage[0x96];
+  local_58.m_rotation._39_1_ = buffer->m_storage[0x97];
+  local_58.m_rotation._40_1_ = buffer->m_storage[0x98];
+  local_58.m_rotation._41_1_ = buffer->m_storage[0x99];
+  local_58.m_rotation._42_1_ = buffer->m_storage[0x9a];
+  local_58.m_rotation._43_1_ = buffer->m_storage[0x9b];
+  local_58.m_rotation._44_1_ = buffer->m_storage[0x9c];
+  local_58.m_rotation._45_1_ = buffer->m_storage[0x9d];
+  local_58.m_rotation._46_1_ = buffer->m_storage[0x9e];
+  local_58.m_rotation._47_1_ = buffer->m_storage[0x9f];
+  local_58.m_translation.m_quad.m128_u64[0] = *(undefined8 *)(buffer->m_storage + 0xa0);
+  local_58.m_translation.m_quad.m128_u64[1] = *(undefined8 *)(buffer->m_storage + 0xa8);
+  hkTransformf::setMulMulInverse((hkTransformf *)(buffer->m_storage + 0x70),&local_58,transform);
+  return (hclConvexHeightFieldShape *)buffer;
 }
 
 
@@ -191,8 +190,8 @@ hclConvexHeightFieldShape::createTransformedShape
 
 BoundingVolume * __thiscall
 hclConvexHeightFieldShape::BoundingVolume::BoundingVolume
-          (BoundingVolume *this,hclConvexHeightFieldShape *param_1,hkSimdFloat32 *param_2,
-          hkTransformf *param_3)
+          (BoundingVolume *this,hclConvexHeightFieldShape *shape,hkSimdFloat32 *expansionRadius,
+          hkTransformf *worldFromCollidable)
 
 {
   float fVar1;
@@ -203,10 +202,11 @@ hclConvexHeightFieldShape::BoundingVolume::BoundingVolume
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_88;
-  hkTransformf::setMulMulInverse(&local_68,param_3,&param_1->m_localToMapTransform);
+  hkTransformf::setMulMulInverse(&local_68,worldFromCollidable,&shape->m_localToMapTransform);
   (this->m_center).m_quad.m128_u64[0] = local_68.m_translation.m_quad.m128_u64[0];
   (this->m_center).m_quad.m128_u64[1] = local_68.m_translation.m_quad.m128_u64[1];
-  fVar1 = (param_2->m_real).m128_f32[0] + 255.0 / (param_1->m_localToMapScale).m_quad.m128_f32[3];
+  fVar1 = (expansionRadius->m_real).m128_f32[0] +
+          255.0 / (shape->m_localToMapScale).m_quad.m128_f32[3];
   auVar3 = ZEXT416((uint)(fVar1 * fVar1));
   _Var2 = (__m128)vshufps_avx(auVar3,auVar3,0);
   (this->m_distanceSqr).m_real = _Var2;
@@ -221,8 +221,8 @@ hclConvexHeightFieldShape::BoundingVolume::BoundingVolume
 
 void __thiscall
 hclConvexHeightFieldShape::_resolve
-          (hclConvexHeightFieldShape *this,hkVector4f *param_1,uint *param_2,uint *param_3,
-          uint *param_4,float *param_5,float *param_6)
+          (hclConvexHeightFieldShape *this,hkVector4f *mapSpaceDir,uint *faceIndex,uint *x,uint *y,
+          float *fx,float *fy)
 
 {
   char cVar1;
@@ -242,9 +242,9 @@ hclConvexHeightFieldShape::_resolve
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  auVar8._0_8_ = (param_1->m_quad).m128_u64[0] & 0x7fffffff7fffffff;
-  auVar8._8_4_ = (param_1->m_quad).m128_u32[2] & 0x7fffffff;
-  auVar8._12_4_ = (param_1->m_quad).m128_u32[3] & 0x7fffffff;
+  auVar8._0_8_ = (mapSpaceDir->m_quad).m128_u64[0] & 0x7fffffff7fffffff;
+  auVar8._8_4_ = (mapSpaceDir->m_quad).m128_u32[2] & 0x7fffffff;
+  auVar8._12_4_ = (mapSpaceDir->m_quad).m128_u32[3] & 0x7fffffff;
   auVar2 = vpshufd_avx(auVar8,0x55);
   auVar7 = vpshufd_avx(auVar8,0);
   auVar2 = vpmaxsd_avx(auVar7,auVar2);
@@ -258,17 +258,17 @@ hclConvexHeightFieldShape::_resolve
   local_34 = 5;
   cVar1 = ""[uVar3 & 7];
   lVar4 = (longlong)cVar1;
-  if (0.0 <= (param_1->m_quad).m128_f32[lVar4]) {
+  if (0.0 <= (mapSpaceDir->m_quad).m128_f32[lVar4]) {
     uVar3 = *(uint *)((longlong)&local_48 + lVar4 * 4);
   }
   else {
     uVar3 = *(uint *)((longlong)&uStack_40 + lVar4 * 4 + 4);
   }
-  *param_2 = uVar3;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  *faceIndex = uVar3;
+  auVar2 = *(undefined1 (*) [16])(mapSpaceDir->m_quad).m128_f32;
   auVar7 = auVar2;
-  if (ABS((param_1->m_quad).m128_f32[lVar4]) != 0.0) {
-    auVar7 = ZEXT416((uint)(1.0 / ABS((param_1->m_quad).m128_f32[lVar4])));
+  if (ABS((mapSpaceDir->m_quad).m128_f32[lVar4]) != 0.0) {
+    auVar7 = ZEXT416((uint)(1.0 / ABS((mapSpaceDir->m_quad).m128_f32[lVar4])));
     auVar8 = vshufps_avx(auVar7,auVar7,0);
     auVar7._0_4_ = auVar8._0_4_ * auVar2._0_4_;
     auVar7._4_4_ = auVar8._4_4_ * auVar2._4_4_;
@@ -288,27 +288,27 @@ hclConvexHeightFieldShape::_resolve
   auVar2 = vsubps_avx(auVar9,auVar2);
   uStack_40._0_4_ = auVar2._8_4_;
   if (cVar1 == '\0') {
-    *param_3 = uVar3;
+    *x = uVar3;
     local_48._0_4_ = (float)uStack_40;
   }
   else {
     local_48._0_4_ = auVar2._0_4_;
     if (cVar1 == '\x01') {
-      *param_3 = uVar6;
-      *param_4 = uVar3;
+      *x = uVar6;
+      *y = uVar3;
       local_48._4_4_ = (float)uStack_40;
       goto LAB_142d218fa;
     }
     if (cVar1 != '\x02') {
       return;
     }
-    *param_3 = uVar6;
+    *x = uVar6;
   }
   local_48._4_4_ = auVar2._4_4_;
-  *param_4 = uVar5;
+  *y = uVar5;
 LAB_142d218fa:
-  *param_5 = (float)local_48;
-  *param_6 = local_48._4_4_;
+  *fx = (float)local_48;
+  *fy = local_48._4_4_;
                     /* WARNING: Read-only address (ram,0x0001445b4ba0) is written */
   return;
 }
@@ -318,17 +318,19 @@ LAB_142d218fa:
 
 void __thiscall
 hclConvexHeightFieldShape::getClosestPoint
-          (hclConvexHeightFieldShape *this,hkVector4f *param_1,hkSimdFloat32 *param_2,ushort param_3
-          ,hkVector4f *param_4,hkVector4f *param_5,hkSimdFloat32 *param_6)
+          (hclConvexHeightFieldShape *this,hkVector4f *localPos,hkSimdFloat32 *particleRadius,
+          ushort particleIndex,hkVector4f *pointOnSurface,hkVector4f *normal,
+          hkSimdFloat32 *signedDistance)
 
 {
   __m128 _Var1;
   undefined1 auVar2 [16];
   
-  _getClosestPointWithDist(this,param_1,(param_2->m_real).m128_f32[0],param_4,param_5);
-  auVar2 = vsubps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])param_4->m_quad);
-  _Var1.m128_f32 = (float  [4])vdpps_avx(auVar2,param_5->m_quad,0x7f);
-  param_6->m_real = _Var1;
+  _getClosestPointWithDist(this,localPos,(particleRadius->m_real).m128_f32[0],pointOnSurface,normal)
+  ;
+  auVar2 = vsubps_avx((undefined1  [16])localPos->m_quad,(undefined1  [16])pointOnSurface->m_quad);
+  _Var1.m128_f32 = (float  [4])vdpps_avx(auVar2,normal->m_quad,0x7f);
+  signedDistance->m_real = _Var1;
   return;
 }
 
@@ -340,8 +342,9 @@ hclConvexHeightFieldShape::getClosestPoint
 
 void __thiscall
 hclConvexHeightFieldShape::getClosestPoint4
-          (hclConvexHeightFieldShape *this,hkVector4f *param_1,hkVector4f *param_2,ushort *param_3,
-          hkVector4f *param_4,hkVector4f *param_5,hkVector4f *param_6)
+          (hclConvexHeightFieldShape *this,hkVector4f *localPos,hkVector4f *particleRadii,
+          ushort *particleIndices,hkVector4f *pointOnSurface,hkVector4f *normal,
+          hkVector4f *signedDistance)
 
 {
   undefined1 auStackY_c8 [32];
@@ -353,34 +356,34 @@ hclConvexHeightFieldShape::getClosestPoint4
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_88.m128_f32[0] = (param_2->m_quad).m128_f32[0];
+  local_88.m128_f32[0] = (particleRadii->m_quad).m128_f32[0];
   local_88.m128_f32[1] = local_88.m128_f32[0];
   local_88.m128_f32[2] = local_88.m128_f32[0];
   local_88.m128_f32[3] = local_88.m128_f32[0];
-  getClosestPoint(this,param_1,(hkSimdFloat32 *)&local_88,*param_3,param_4,param_5,
+  getClosestPoint(this,localPos,(hkSimdFloat32 *)&local_88,*particleIndices,pointOnSurface,normal,
                   (hkSimdFloat32 *)&local_78);
-  local_88.m128_f32[0] = (param_2->m_quad).m128_f32[1];
+  local_88.m128_f32[0] = (particleRadii->m_quad).m128_f32[1];
   local_88.m128_f32[1] = local_88.m128_f32[0];
   local_88.m128_f32[2] = local_88.m128_f32[0];
   local_88.m128_f32[3] = local_88.m128_f32[0];
-  getClosestPoint(this,param_1 + 1,(hkSimdFloat32 *)&local_88,param_3[1],param_4 + 1,param_5 + 1,
-                  (hkSimdFloat32 *)&local_68);
-  local_88.m128_f32[0] = (param_2->m_quad).m128_f32[2];
+  getClosestPoint(this,localPos + 1,(hkSimdFloat32 *)&local_88,particleIndices[1],pointOnSurface + 1
+                  ,normal + 1,(hkSimdFloat32 *)&local_68);
+  local_88.m128_f32[0] = (particleRadii->m_quad).m128_f32[2];
   local_88.m128_f32[1] = local_88.m128_f32[0];
   local_88.m128_f32[2] = local_88.m128_f32[0];
   local_88.m128_f32[3] = local_88.m128_f32[0];
-  getClosestPoint(this,param_1 + 2,(hkSimdFloat32 *)&local_88,param_3[2],param_4 + 2,param_5 + 2,
-                  (hkSimdFloat32 *)&local_58);
-  local_88.m128_f32[0] = (param_2->m_quad).m128_f32[3];
+  getClosestPoint(this,localPos + 2,(hkSimdFloat32 *)&local_88,particleIndices[2],pointOnSurface + 2
+                  ,normal + 2,(hkSimdFloat32 *)&local_58);
+  local_88.m128_f32[0] = (particleRadii->m_quad).m128_f32[3];
   local_88.m128_f32[1] = local_88.m128_f32[0];
   local_88.m128_f32[2] = local_88.m128_f32[0];
   local_88.m128_f32[3] = local_88.m128_f32[0];
-  getClosestPoint(this,param_1 + 3,(hkSimdFloat32 *)&local_88,param_3[3],param_4 + 3,param_5 + 3,
-                  (hkSimdFloat32 *)&local_48);
-  (param_6->m_quad).m128_f32[0] = local_78.m128_f32[0];
-  (param_6->m_quad).m128_f32[1] = local_68.m128_f32[0];
-  (param_6->m_quad).m128_f32[2] = local_58.m128_f32[0];
-  (param_6->m_quad).m128_f32[3] = local_48.m128_f32[0];
+  getClosestPoint(this,localPos + 3,(hkSimdFloat32 *)&local_88,particleIndices[3],pointOnSurface + 3
+                  ,normal + 3,(hkSimdFloat32 *)&local_48);
+  (signedDistance->m_quad).m128_f32[0] = local_78.m128_f32[0];
+  (signedDistance->m_quad).m128_f32[1] = local_68.m128_f32[0];
+  (signedDistance->m_quad).m128_f32[2] = local_58.m128_f32[0];
+  (signedDistance->m_quad).m128_f32[3] = local_48.m128_f32[0];
   return;
 }
 
@@ -400,8 +403,8 @@ hclConvexHeightFieldShape::getClosestPoint4
 
 void __thiscall
 hclConvexHeightFieldShape::_getClosestPointWithDist
-          (hclConvexHeightFieldShape *this,hkVector4f *param_1,float param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hclConvexHeightFieldShape *this,hkVector4f *localPos,float radius,
+          hkVector4f *pointOnSurface,hkVector4f *normal)
 
 {
   longlong lVar1;
@@ -456,9 +459,9 @@ hclConvexHeightFieldShape::_getClosestPointWithDist
   undefined1 auVar31 [64];
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_118 = param_4;
-  local_120 = param_3;
-  hkVector4f::setTransformedPos((hkVector4f *)&local_f8,&this->m_localToMapTransform,param_1);
+  local_118 = normal;
+  local_120 = pointOnSurface;
+  hkVector4f::setTransformedPos((hkVector4f *)&local_f8,&this->m_localToMapTransform,localPos);
   auVar20 = ZEXT464(0xbf800000);
   auVar15 = vdpps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0x7f);
   local_130 = 0;

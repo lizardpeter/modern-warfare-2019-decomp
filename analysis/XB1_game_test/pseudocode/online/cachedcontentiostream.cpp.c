@@ -49,8 +49,8 @@ CachedContentIOStreamCopy::~CachedContentIOStreamCopy(CachedContentIOStreamCopy 
 
 bool __cdecl
 CachedContentIOStreamCopy::PerformCopyInternal
-          (CachedContentIOStreamBase *param_1,uint param_2,uint param_3,
-          CachedContentIOStreamBase *param_4)
+          (CachedContentIOStreamBase *fromStream,uint offset,uint size,
+          CachedContentIOStreamBase *toStream)
 
 {
   code *pcVar1;
@@ -58,38 +58,38 @@ CachedContentIOStreamCopy::PerformCopyInternal
   char cVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
-  bool bVar7;
-  uint uVar8;
-  undefined8 uVar9;
+  char *msg;
+  bool bVar6;
+  uint uVar7;
+  undefined8 uVar8;
   Mem_LargeLocal local_20;
   
-  uVar9 = 0xfffffffffffffffe;
+  uVar8 = 0xfffffffffffffffe;
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x20000,"cachedIOStreamDataBlock_t copyDataBuffer");
-  cVar3 = (**(code **)(param_1->_padding_ + 0x30))(param_1,param_2,0);
+  cVar3 = (**(code **)(fromStream->_padding_ + 0x30))(fromStream,offset,0);
   if (cVar3 == '\0') {
-    pcVar6 = va("PerformCopyInternal:: Seek failed for offset %d\n");
-    CachedContentIOStreamBase::DebugLog(param_1,pcVar6);
-    bVar7 = false;
+    msg = ::va("PerformCopyInternal:: Seek failed for offset %d\n");
+    CachedContentIOStreamBase::DebugLog(fromStream,msg);
+    bVar6 = false;
   }
   else {
-    uVar8 = 0;
-    if (param_3 != 0) {
+    uVar7 = 0;
+    if (size != 0) {
       do {
-        uVar4 = (**(code **)param_1->_padding_)(param_1,local_20.m_ptr,0x20000);
-        pcVar1 = *(code **)(param_4->_padding_ + 8);
-        uVar2 = param_3 - uVar8;
-        if (uVar4 < param_3 - uVar8) {
+        uVar4 = (**(code **)fromStream->_padding_)(fromStream,local_20.m_ptr,0x20000);
+        pcVar1 = *(code **)(toStream->_padding_ + 8);
+        uVar2 = size - uVar7;
+        if (uVar4 < size - uVar7) {
           uVar2 = uVar4;
         }
-        iVar5 = (*pcVar1)(param_4,local_20.m_ptr,uVar2,pcVar1,uVar9);
-        uVar8 = uVar8 + iVar5;
-      } while (uVar8 < param_3);
+        iVar5 = (*pcVar1)(toStream,local_20.m_ptr,uVar2,pcVar1,uVar8);
+        uVar7 = uVar7 + iVar5;
+      } while (uVar7 < size);
     }
-    bVar7 = true;
+    bVar6 = true;
   }
   Mem_LargeLocal::~Mem_LargeLocal(&local_20);
-  return bVar7;
+  return bVar6;
 }
 
 
@@ -97,7 +97,7 @@ CachedContentIOStreamCopy::PerformCopyInternal
 
 bool __cdecl
 CachedContentIOStreamCopy::PerformCopy
-          (CachedContentIOStreamBase *param_1,CachedContentIOStreamBase *param_2)
+          (CachedContentIOStreamBase *fromStream,CachedContentIOStreamBase *toStream)
 
 {
   char cVar1;
@@ -105,25 +105,25 @@ CachedContentIOStreamCopy::PerformCopy
   char *pcVar3;
   uint local_res8;
   
-  cVar1 = (**(code **)(param_1->_padding_ + 0x18))(param_1,1);
+  cVar1 = (**(code **)(fromStream->_padding_ + 0x18))(fromStream,1);
   if (cVar1 == '\0') {
-    pcVar3 = va("CachedContentIOStreamCopy::Invalid input mode %d\n");
-    CachedContentIOStreamBase::DebugLog(param_1,pcVar3);
+    pcVar3 = ::va("CachedContentIOStreamCopy::Invalid input mode %d\n");
+    CachedContentIOStreamBase::DebugLog(fromStream,pcVar3);
     return false;
   }
-  cVar1 = (**(code **)(param_2->_padding_ + 0x18))(param_2,2);
+  cVar1 = (**(code **)(toStream->_padding_ + 0x18))(toStream,2);
   if (cVar1 == '\0') {
-    pcVar3 = va("CachedContentIOStreamCopy::Invalid output mode %d\n");
-    CachedContentIOStreamBase::DebugLog(param_2,pcVar3);
+    pcVar3 = ::va("CachedContentIOStreamCopy::Invalid output mode %d\n");
+    CachedContentIOStreamBase::DebugLog(toStream,pcVar3);
     return false;
   }
-  cVar1 = (**(code **)(param_1->_padding_ + 0x20))(param_1);
+  cVar1 = (**(code **)(fromStream->_padding_ + 0x20))(fromStream);
   if (cVar1 == '\0') {
-    pcVar3 = va("CachedContentIOStreamCopy::PerformCopy: failed to get fileSize.\n");
-    CachedContentIOStreamBase::DebugLog(param_2,pcVar3);
+    pcVar3 = ::va("CachedContentIOStreamCopy::PerformCopy: failed to get fileSize.\n");
+    CachedContentIOStreamBase::DebugLog(toStream,pcVar3);
     return false;
   }
-  bVar2 = PerformCopyInternal(param_1,0,local_res8,param_2);
+  bVar2 = PerformCopyInternal(fromStream,0,local_res8,toStream);
   return bVar2;
 }
 
@@ -132,8 +132,8 @@ CachedContentIOStreamCopy::PerformCopy
 
 bool __cdecl
 CachedContentIOStreamCopy::PerformCopyOffsetSize
-          (CachedContentIOStreamBase *param_1,uint param_2,uint param_3,
-          CachedContentIOStreamBase *param_4)
+          (CachedContentIOStreamBase *fromStream,uint offset,uint size,
+          CachedContentIOStreamBase *toStream)
 
 {
   char cVar1;
@@ -141,28 +141,29 @@ CachedContentIOStreamCopy::PerformCopyOffsetSize
   char *pcVar3;
   uint local_res8 [2];
   
-  cVar1 = (**(code **)(param_1->_padding_ + 0x18))(param_1,1);
+  cVar1 = (**(code **)(fromStream->_padding_ + 0x18))(fromStream,1);
   if (cVar1 == '\0') {
-    pcVar3 = va("CachedContentIOStreamCopy::PerformCopyOffsetSize: Invalid input mode %d\n");
-    CachedContentIOStreamBase::DebugLog(param_1,pcVar3);
+    pcVar3 = ::va("CachedContentIOStreamCopy::PerformCopyOffsetSize: Invalid input mode %d\n");
+    CachedContentIOStreamBase::DebugLog(fromStream,pcVar3);
     bVar2 = false;
   }
   else {
-    cVar1 = (**(code **)(param_4->_padding_ + 0x18))(param_4,2);
+    cVar1 = (**(code **)(toStream->_padding_ + 0x18))(toStream,2);
     if (cVar1 == '\0') {
-      pcVar3 = va("CachedContentIOStreamCopy::PerformCopyOffsetSize: Invalid output mode %d\n");
-      CachedContentIOStreamBase::DebugLog(param_4,pcVar3);
+      pcVar3 = ::va("CachedContentIOStreamCopy::PerformCopyOffsetSize: Invalid output mode %d\n");
+      CachedContentIOStreamBase::DebugLog(toStream,pcVar3);
       bVar2 = false;
     }
     else {
-      cVar1 = (**(code **)(param_1->_padding_ + 0x20))(param_1,local_res8);
-      if ((cVar1 == '\0') || (local_res8[0] < param_2 + param_3)) {
-        pcVar3 = va("CachedContentIOStreamCopy::PerformCopyOffsetSize: failed to get fileSize.\n");
-        CachedContentIOStreamBase::DebugLog(param_4,pcVar3);
+      cVar1 = (**(code **)(fromStream->_padding_ + 0x20))(fromStream,local_res8);
+      if ((cVar1 == '\0') || (local_res8[0] < offset + size)) {
+        pcVar3 = ::va("CachedContentIOStreamCopy::PerformCopyOffsetSize: failed to get fileSize.\n")
+        ;
+        CachedContentIOStreamBase::DebugLog(toStream,pcVar3);
         bVar2 = false;
       }
       else {
-        bVar2 = PerformCopyInternal(param_1,param_2,param_3,param_4);
+        bVar2 = PerformCopyInternal(fromStream,offset,size,toStream);
       }
     }
   }
@@ -176,7 +177,8 @@ CachedContentIOStreamCopy::PerformCopyOffsetSize
 
 CachedContentIOStreamDCache * __thiscall
 CachedContentIOStreamDCache::CachedContentIOStreamDCache
-          (CachedContentIOStreamDCache *this,dcacheStreamFileSpecifier_t *param_1,CCIOSMode param_2)
+          (CachedContentIOStreamDCache *this,dcacheStreamFileSpecifier_t *fileSpecifier,
+          CCIOSMode mode)
 
 {
   ulong64 uVar1;
@@ -236,131 +238,132 @@ CachedContentIOStreamDCache::CachedContentIOStreamDCache
   (pdVar4->m_computedHashValue).hashBytes[0x1d] = '\0';
   (pdVar4->m_computedHashValue).hashBytes[0x1e] = '\0';
   (pdVar4->m_computedHashValue).hashBytes[0x1f] = '\0';
-  if (param_1 == (dcacheStreamFileSpecifier_t *)0x0) {
+  if (fileSpecifier == (dcacheStreamFileSpecifier_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentiostream.cpp",
                        0x13f,ASSERT_TYPE_ASSERT,"(fileSpecifier)","%s");
   }
-  if (param_2 == CCIOSModeRead) {
-    bVar15 = DCache_IsCached(param_1->cacheType,(param_1->fileDetails).m_fileID,
-                             (param_1->fileDetails).m_location);
+  if (mode == CCIOSModeRead) {
+    bVar15 = DCache_IsCached(fileSpecifier->cacheType,(fileSpecifier->fileDetails).m_fileID,
+                             (fileSpecifier->fileDetails).m_location);
     if (!bVar15) {
       pOVar16 = Online_CachedContentStreamer::GetInstance();
-      pcVar17 = va(
-                  "CachedContentIOStreamDCache:: Open for read failed as file is not currently cached. filename:%s, mode:%d\n"
-                  );
+      pcVar17 = ::va(
+                    "CachedContentIOStreamDCache:: Open for read failed as file is not currently cached. filename:%s, mode:%d\n"
+                    );
       OnlineSystem::DebugLog((OnlineSystem *)pOVar16,pcVar17);
       pOVar18 = Online_ErrorReporting::GetInstancePtr();
-      pcVar17 = va("%d,%d,%d,%d,%zu,%s");
+      pcVar17 = ::va("%d,%d,%d,%d,%zu,%s");
       Online_ErrorReporting::ReportError(pOVar18,DCACHE_INIT_READ,pcVar17);
       return this;
     }
   }
   else {
-    if (param_2 != CCIOSModeWrite) {
+    if (mode != CCIOSModeWrite) {
       pOVar16 = Online_CachedContentStreamer::GetInstance();
-      pcVar17 = va("CachedContentIOStreamDCache:: Init Failed for %s due to invalid mode %d\n");
+      pcVar17 = ::va("CachedContentIOStreamDCache:: Init Failed for %s due to invalid mode %d\n");
       OnlineSystem::DebugLog((OnlineSystem *)pOVar16,pcVar17);
       pOVar18 = Online_ErrorReporting::GetInstancePtr();
-      pcVar17 = va("%d,%d,%d,%d,%zu,%s");
+      pcVar17 = ::va("%d,%d,%d,%d,%zu,%s");
       Online_ErrorReporting::ReportError(pOVar18,DCACHE_INIT,pcVar17);
       return this;
     }
-    bVar15 = DCache_IsCached(param_1->cacheType,(param_1->fileDetails).m_fileID,
-                             (param_1->fileDetails).m_location);
+    bVar15 = DCache_IsCached(fileSpecifier->cacheType,(fileSpecifier->fileDetails).m_fileID,
+                             (fileSpecifier->fileDetails).m_location);
     if (bVar15) {
       pOVar18 = Online_ErrorReporting::GetInstancePtr();
-      pcVar17 = va("%d,%d,%d,%d,%zu,%s");
+      pcVar17 = ::va("%d,%d,%d,%d,%zu,%s");
       Online_ErrorReporting::ReportError(pOVar18,DCACHE_ON_STREAM_OVERWRITE,pcVar17);
       DCache_DeleteFromCache
-                (param_1->cacheType,(param_1->fileDetails).m_fileID,
-                 (param_1->fileDetails).m_location);
+                (fileSpecifier->cacheType,(fileSpecifier->fileDetails).m_fileID,
+                 (fileSpecifier->fileDetails).m_location);
     }
-    bVar15 = DCache_WriteToCache(param_1->cacheType,(param_1->fileDetails).m_fileID,
-                                 (param_1->fileDetails).m_location,(param_1->fileDetails).m_originID
-                                 ,(param_1->fileDetails).m_name,0x80,
-                                 (param_1->fileDetails).m_version,
-                                 (param_1->fileDetails).m_serverCreateTime,
-                                 (param_1->fileDetails).m_serverModifiedTime,true,
-                                 (param_1->fileDetails).m_size,(uchar *)0x0);
+    bVar15 = DCache_WriteToCache(fileSpecifier->cacheType,(fileSpecifier->fileDetails).m_fileID,
+                                 (fileSpecifier->fileDetails).m_location,
+                                 (fileSpecifier->fileDetails).m_originID,
+                                 (fileSpecifier->fileDetails).m_name,0x80,
+                                 (fileSpecifier->fileDetails).m_version,
+                                 (fileSpecifier->fileDetails).m_serverCreateTime,
+                                 (fileSpecifier->fileDetails).m_serverModifiedTime,true,
+                                 (fileSpecifier->fileDetails).m_size,(uchar *)0x0);
     if (!bVar15) {
       pOVar16 = Online_CachedContentStreamer::GetInstance();
-      pcVar17 = va("CachedContentIOStreamDCache:: Start stream failed. filename:%s, mode:%d\n");
+      pcVar17 = ::va("CachedContentIOStreamDCache:: Start stream failed. filename:%s, mode:%d\n");
       OnlineSystem::DebugLog((OnlineSystem *)pOVar16,pcVar17);
       pOVar18 = Online_ErrorReporting::GetInstancePtr();
-      pcVar17 = va("%d,%d,%d,%d,%zu,%s");
+      pcVar17 = ::va("%d,%d,%d,%d,%zu,%s");
       Online_ErrorReporting::ReportError(pOVar18,DCACHE_INIT_STREAM,pcVar17);
       return this;
     }
   }
-  *(CCIOSMode *)&this->_padding_ = param_2;
+  *(CCIOSMode *)&this->_padding_ = mode;
   this->m_currentOffset = 0;
-  uVar5 = *(undefined4 *)&param_1->field_0x4;
-  uVar1 = (param_1->fileDetails).m_fileID;
-  (this->m_fileSpecifier).cacheType = param_1->cacheType;
+  uVar5 = *(undefined4 *)&fileSpecifier->field_0x4;
+  uVar1 = (fileSpecifier->fileDetails).m_fileID;
+  (this->m_fileSpecifier).cacheType = fileSpecifier->cacheType;
   *(undefined4 *)&(this->m_fileSpecifier).field_0x4 = uVar5;
   (this->m_fileSpecifier).fileDetails.m_fileID = uVar1;
-  cVar6 = (param_1->fileDetails).m_name[0];
-  cVar7 = (param_1->fileDetails).m_name[1];
-  cVar8 = (param_1->fileDetails).m_name[2];
-  cVar9 = (param_1->fileDetails).m_name[3];
-  uVar2 = *(undefined8 *)((param_1->fileDetails).m_name + 4);
-  (this->m_fileSpecifier).fileDetails.m_location = (param_1->fileDetails).m_location;
+  cVar6 = (fileSpecifier->fileDetails).m_name[0];
+  cVar7 = (fileSpecifier->fileDetails).m_name[1];
+  cVar8 = (fileSpecifier->fileDetails).m_name[2];
+  cVar9 = (fileSpecifier->fileDetails).m_name[3];
+  uVar2 = *(undefined8 *)((fileSpecifier->fileDetails).m_name + 4);
+  (this->m_fileSpecifier).fileDetails.m_location = (fileSpecifier->fileDetails).m_location;
   (this->m_fileSpecifier).fileDetails.m_name[0] = cVar6;
   (this->m_fileSpecifier).fileDetails.m_name[1] = cVar7;
   (this->m_fileSpecifier).fileDetails.m_name[2] = cVar8;
   (this->m_fileSpecifier).fileDetails.m_name[3] = cVar9;
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 4) = uVar2;
-  uVar2 = *(undefined8 *)((param_1->fileDetails).m_name + 0x14);
+  uVar2 = *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x14);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0xc) =
-       *(undefined8 *)((param_1->fileDetails).m_name + 0xc);
+       *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0xc);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x14) = uVar2;
-  uVar2 = *(undefined8 *)((param_1->fileDetails).m_name + 0x24);
+  uVar2 = *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x24);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x1c) =
-       *(undefined8 *)((param_1->fileDetails).m_name + 0x1c);
+       *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x1c);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x24) = uVar2;
-  uVar2 = *(undefined8 *)((param_1->fileDetails).m_name + 0x34);
+  uVar2 = *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x34);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x2c) =
-       *(undefined8 *)((param_1->fileDetails).m_name + 0x2c);
+       *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x2c);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x34) = uVar2;
-  uVar2 = *(undefined8 *)((param_1->fileDetails).m_name + 0x44);
+  uVar2 = *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x44);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x3c) =
-       *(undefined8 *)((param_1->fileDetails).m_name + 0x3c);
+       *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x3c);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x44) = uVar2;
-  uVar2 = *(undefined8 *)((param_1->fileDetails).m_name + 0x54);
+  uVar2 = *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x54);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x4c) =
-       *(undefined8 *)((param_1->fileDetails).m_name + 0x4c);
+       *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x4c);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x54) = uVar2;
-  uVar2 = *(undefined8 *)((param_1->fileDetails).m_name + 100);
+  uVar2 = *(undefined8 *)((fileSpecifier->fileDetails).m_name + 100);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x5c) =
-       *(undefined8 *)((param_1->fileDetails).m_name + 0x5c);
+       *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x5c);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 100) = uVar2;
-  uVar2 = *(undefined8 *)((param_1->fileDetails).m_name + 0x74);
+  uVar2 = *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x74);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x6c) =
-       *(undefined8 *)((param_1->fileDetails).m_name + 0x6c);
+       *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x6c);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x74) = uVar2;
-  uVar2 = *(undefined8 *)(param_1->fileDetails).m_computedHashValue.hashBytes;
+  uVar2 = *(undefined8 *)(fileSpecifier->fileDetails).m_computedHashValue.hashBytes;
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_name + 0x7c) =
-       *(undefined8 *)((param_1->fileDetails).m_name + 0x7c);
+       *(undefined8 *)((fileSpecifier->fileDetails).m_name + 0x7c);
   *(undefined8 *)(this->m_fileSpecifier).fileDetails.m_computedHashValue.hashBytes = uVar2;
-  uVar2 = *(undefined8 *)((param_1->fileDetails).m_computedHashValue.hashBytes + 0x10);
+  uVar2 = *(undefined8 *)((fileSpecifier->fileDetails).m_computedHashValue.hashBytes + 0x10);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_computedHashValue.hashBytes + 8) =
-       *(undefined8 *)((param_1->fileDetails).m_computedHashValue.hashBytes + 8);
+       *(undefined8 *)((fileSpecifier->fileDetails).m_computedHashValue.hashBytes + 8);
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_computedHashValue.hashBytes + 0x10) = uVar2;
-  iVar10 = (param_1->fileDetails).m_size;
-  sVar11 = (param_1->fileDetails).m_originID;
-  uVar12 = *(undefined2 *)&(param_1->fileDetails).field_0xb6;
+  iVar10 = (fileSpecifier->fileDetails).m_size;
+  sVar11 = (fileSpecifier->fileDetails).m_originID;
+  uVar12 = *(undefined2 *)&(fileSpecifier->fileDetails).field_0xb6;
   *(undefined8 *)((this->m_fileSpecifier).fileDetails.m_computedHashValue.hashBytes + 0x18) =
-       *(undefined8 *)((param_1->fileDetails).m_computedHashValue.hashBytes + 0x18);
+       *(undefined8 *)((fileSpecifier->fileDetails).m_computedHashValue.hashBytes + 0x18);
   (this->m_fileSpecifier).fileDetails.m_size = iVar10;
   (this->m_fileSpecifier).fileDetails.m_originID = sVar11;
   *(undefined2 *)&(this->m_fileSpecifier).fileDetails.field_0xb6 = uVar12;
-  uVar13 = (param_1->fileDetails).m_serverModifiedTime;
-  iVar10 = (param_1->fileDetails).m_timestamp;
-  bVar15 = (param_1->fileDetails).m_streamingInProgress;
-  uVar14 = *(undefined3 *)&(param_1->fileDetails).field_0xc5;
-  (this->m_fileSpecifier).fileDetails.m_serverCreateTime = (param_1->fileDetails).m_serverCreateTime
-  ;
+  uVar13 = (fileSpecifier->fileDetails).m_serverModifiedTime;
+  iVar10 = (fileSpecifier->fileDetails).m_timestamp;
+  bVar15 = (fileSpecifier->fileDetails).m_streamingInProgress;
+  uVar14 = *(undefined3 *)&(fileSpecifier->fileDetails).field_0xc5;
+  (this->m_fileSpecifier).fileDetails.m_serverCreateTime =
+       (fileSpecifier->fileDetails).m_serverCreateTime;
   (this->m_fileSpecifier).fileDetails.m_serverModifiedTime = uVar13;
   (this->m_fileSpecifier).fileDetails.m_timestamp = iVar10;
   (this->m_fileSpecifier).fileDetails.m_streamingInProgress = bVar15;
@@ -396,10 +399,10 @@ CachedContentIOStreamDCache::~CachedContentIOStreamDCache(CachedContentIOStreamD
                        (this->m_fileSpecifier).fileDetails.m_serverModifiedTime);
     if (!bVar2) {
       this_00 = Online_CachedContentStreamer::GetInstance();
-      pcVar3 = va("CachedContentIOStreamDCache:Close: Stream complete error: filename:%s\n");
+      pcVar3 = ::va("CachedContentIOStreamDCache:Close: Stream complete error: filename:%s\n");
       OnlineSystem::DebugLog((OnlineSystem *)this_00,pcVar3);
       this_01 = Online_ErrorReporting::GetInstancePtr();
-      pcVar3 = va("%d,%d,%d,%d,%zu,%s");
+      pcVar3 = ::va("%d,%d,%d,%d,%zu,%s");
       Online_ErrorReporting::ReportError(this_01,DCACHE_CLOSE_WRITE,pcVar3);
       goto LAB_140ded19d;
     }
@@ -419,7 +422,8 @@ LAB_140ded19d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __thiscall
-CachedContentIOStreamDCache::Read(CachedContentIOStreamDCache *this,uchar *param_1,uint param_2)
+CachedContentIOStreamDCache::Read
+          (CachedContentIOStreamDCache *this,uchar *outData,uint bufferMaxSize)
 
 {
   char cVar1;
@@ -430,7 +434,7 @@ CachedContentIOStreamDCache::Read(CachedContentIOStreamDCache *this,uchar *param
   char *pcVar6;
   uint local_res8 [2];
   
-  if (param_1 == (uchar *)0x0) {
+  if (outData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentiostream.cpp",
                        0x17a,ASSERT_TYPE_ASSERT,"(outData)","%s");
@@ -441,15 +445,15 @@ CachedContentIOStreamDCache::Read(CachedContentIOStreamDCache *this,uchar *param
                         ((this->m_fileSpecifier).cacheType,
                          (this->m_fileSpecifier).fileDetails.m_fileID,
                          (this->m_fileSpecifier).fileDetails.m_location,this->m_currentOffset,
-                         param_2,param_1,(int *)local_res8,true);
+                         bufferMaxSize,outData,(int *)local_res8,true);
       if (bVar2) {
         this->m_currentOffset = this->m_currentOffset + local_res8[0];
         return local_res8[0];
       }
       pOVar4 = Online_CachedContentStreamer::GetInstance();
-      pcVar6 = va(
-                 "CachedContentIOStreamDCache::Read error. filename:%s, offset:%d, bufferMaxSize:%d\n"
-                 );
+      pcVar6 = ::va(
+                   "CachedContentIOStreamDCache::Read error. filename:%s, offset:%d, bufferMaxSize:%d\n"
+                   );
       OnlineSystem::DebugLog((OnlineSystem *)pOVar4,pcVar6);
       pOVar5 = Online_ErrorReporting::GetInstancePtr();
       pcVar6 = GetErrorReportingContext(this);
@@ -458,7 +462,7 @@ CachedContentIOStreamDCache::Read(CachedContentIOStreamDCache *this,uchar *param
     return 0;
   }
   pOVar4 = Online_CachedContentStreamer::GetInstance();
-  va("CachedContentIOStreamDCache::Read mode error. filename:%s, mode:%d\n");
+  ::va("CachedContentIOStreamDCache::Read mode error. filename:%s, mode:%d\n");
   iVar3 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if (iVar3 == 0) {
     cVar1 = (**(code **)(pOVar4->_padding_ + 0x80))(pOVar4);
@@ -467,7 +471,7 @@ CachedContentIOStreamDCache::Read(CachedContentIOStreamDCache *this,uchar *param
   Com_Printf(0x19,"%s: %s");
 LAB_140deda05:
   pOVar5 = Online_ErrorReporting::GetInstancePtr();
-  pcVar6 = va("%d,%d,%d,%d,%zu,%s");
+  pcVar6 = ::va("%d,%d,%d,%d,%zu,%s");
   Online_ErrorReporting::ReportError(pOVar5,DCACHE_READ_MODE,pcVar6);
   return 0;
 }
@@ -479,7 +483,7 @@ LAB_140deda05:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __thiscall
-CachedContentIOStreamDCache::Write(CachedContentIOStreamDCache *this,uchar *param_1,uint param_2)
+CachedContentIOStreamDCache::Write(CachedContentIOStreamDCache *this,uchar *inData,uint inSize)
 
 {
   char cVar1;
@@ -487,9 +491,9 @@ CachedContentIOStreamDCache::Write(CachedContentIOStreamDCache *this,uchar *para
   uint uVar3;
   Online_CachedContentStreamer *pOVar4;
   Online_ErrorReporting *this_00;
-  char *pcVar5;
+  char *contextString;
   
-  if (param_1 == (uchar *)0x0) {
+  if (inData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentiostream.cpp",
                        0x19d,ASSERT_TYPE_ASSERT,"(inData)","%s");
@@ -498,13 +502,13 @@ CachedContentIOStreamDCache::Write(CachedContentIOStreamDCache *this,uchar *para
     uVar3 = DCache_StreamToCache
                       ((this->m_fileSpecifier).cacheType,
                        (this->m_fileSpecifier).fileDetails.m_fileID,
-                       (this->m_fileSpecifier).fileDetails.m_location,this->m_currentOffset,param_2,
-                       param_1);
+                       (this->m_fileSpecifier).fileDetails.m_location,this->m_currentOffset,inSize,
+                       inData);
     this->m_currentOffset = this->m_currentOffset + uVar3;
     return uVar3;
   }
   pOVar4 = Online_CachedContentStreamer::GetInstance();
-  va("CachedContentIOStreamDCache::Write mode error. filename:%s, mode:%d\n");
+  ::va("CachedContentIOStreamDCache::Write mode error. filename:%s, mode:%d\n");
   iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if (iVar2 == 0) {
     cVar1 = (**(code **)(pOVar4->_padding_ + 0x80))(pOVar4);
@@ -513,8 +517,8 @@ CachedContentIOStreamDCache::Write(CachedContentIOStreamDCache *this,uchar *para
   Com_Printf(0x19,"%s: %s");
 LAB_140dedec5:
   this_00 = Online_ErrorReporting::GetInstancePtr();
-  pcVar5 = va("%d,%d,%d,%d,%zu,%s");
-  Online_ErrorReporting::ReportError(this_00,DCACHE_WRITE_MODE,pcVar5);
+  contextString = ::va("%d,%d,%d,%d,%zu,%s");
+  Online_ErrorReporting::ReportError(this_00,DCACHE_WRITE_MODE,contextString);
   return 0;
 }
 
@@ -546,10 +550,10 @@ void __thiscall CachedContentIOStreamDCache::Close(CachedContentIOStreamDCache *
                        (this->m_fileSpecifier).fileDetails.m_serverModifiedTime);
     if (!bVar2) {
       this_00 = Online_CachedContentStreamer::GetInstance();
-      pcVar3 = va("CachedContentIOStreamDCache:Close: Stream complete error: filename:%s\n");
+      pcVar3 = ::va("CachedContentIOStreamDCache:Close: Stream complete error: filename:%s\n");
       OnlineSystem::DebugLog((OnlineSystem *)this_00,pcVar3);
       this_01 = Online_ErrorReporting::GetInstancePtr();
-      pcVar3 = va("%d,%d,%d,%d,%zu,%s");
+      pcVar3 = ::va("%d,%d,%d,%d,%zu,%s");
       Online_ErrorReporting::ReportError(this_01,DCACHE_CLOSE_WRITE,pcVar3);
       return;
     }
@@ -564,12 +568,12 @@ void __thiscall CachedContentIOStreamDCache::Close(CachedContentIOStreamDCache *
 // 140DED5B0  IsValid  (online/cachedcontentiostream.cpp:468)
 
 bool __thiscall
-CachedContentIOStreamDCache::IsValid(CachedContentIOStreamDCache *this,CCIOSMode param_1)
+CachedContentIOStreamDCache::IsValid(CachedContentIOStreamDCache *this,CCIOSMode forMode)
 
 {
   bool bVar1;
   
-  if (param_1 == (CCIOSMode)this->_padding_) {
+  if (forMode == (CCIOSMode)this->_padding_) {
     bVar1 = DCache_IsCached((this->m_fileSpecifier).cacheType,
                             (this->m_fileSpecifier).fileDetails.m_fileID,
                             (this->m_fileSpecifier).fileDetails.m_location);
@@ -586,7 +590,7 @@ CachedContentIOStreamDCache::IsValid(CachedContentIOStreamDCache *this,CCIOSMode
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall CachedContentIOStreamDCache::Tell(CachedContentIOStreamDCache *this,uint *param_1)
+bool __thiscall CachedContentIOStreamDCache::Tell(CachedContentIOStreamDCache *this,uint *position)
 
 {
   char cVar1;
@@ -594,11 +598,11 @@ bool __thiscall CachedContentIOStreamDCache::Tell(CachedContentIOStreamDCache *t
   Online_CachedContentStreamer *pOVar3;
   
   if ((int)this->_padding_ != 0) {
-    *param_1 = this->m_currentOffset;
+    *position = this->m_currentOffset;
     return true;
   }
   pOVar3 = Online_CachedContentStreamer::GetInstance();
-  va("CachedContentIOStreamDCache::Tell: Invalid mode %d\n");
+  ::va("CachedContentIOStreamDCache::Tell: Invalid mode %d\n");
   iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if ((iVar2 == 0) && (cVar1 = (**(code **)(pOVar3->_padding_ + 0x80))(pOVar3), cVar1 == '\0')) {
     return false;
@@ -614,29 +618,29 @@ bool __thiscall CachedContentIOStreamDCache::Tell(CachedContentIOStreamDCache *t
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-CachedContentIOStreamDCache::Seek(CachedContentIOStreamDCache *this,uint param_1,int param_2)
+CachedContentIOStreamDCache::Seek(CachedContentIOStreamDCache *this,uint offset,int origin)
 
 {
   char cVar1;
   int iVar2;
   Online_CachedContentStreamer *pOVar3;
   
-  if (param_2 != 0) {
+  if (origin != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentiostream.cpp",
                        0x1ed,ASSERT_TYPE_ASSERT,"(origin == 0)","%s");
   }
   if ((int)this->_padding_ == 0) {
     pOVar3 = Online_CachedContentStreamer::GetInstance();
-    va("CachedContentIOStreamDCache::Seek: Invalid mode %d\n");
+    ::va("CachedContentIOStreamDCache::Seek: Invalid mode %d\n");
     iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
     if ((iVar2 == 0) && (cVar1 = (**(code **)(pOVar3->_padding_ + 0x80))(pOVar3), cVar1 == '\0')) {
       return false;
     }
     Com_Printf(0x19,"%s: %s");
   }
-  else if (param_1 < (uint)(this->m_fileSpecifier).fileDetails.m_size) {
-    this->m_currentOffset = param_1;
+  else if (offset < (uint)(this->m_fileSpecifier).fileDetails.m_size) {
+    this->m_currentOffset = offset;
     return true;
   }
   return false;
@@ -648,7 +652,7 @@ CachedContentIOStreamDCache::Seek(CachedContentIOStreamDCache *this,uint param_1
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall CachedContentIOStreamDCache::Size(CachedContentIOStreamDCache *this,uint *param_1)
+bool __thiscall CachedContentIOStreamDCache::Size(CachedContentIOStreamDCache *this,uint *outSize)
 
 {
   char cVar1;
@@ -656,11 +660,11 @@ bool __thiscall CachedContentIOStreamDCache::Size(CachedContentIOStreamDCache *t
   Online_CachedContentStreamer *pOVar3;
   
   if ((int)this->_padding_ != 0) {
-    *param_1 = (this->m_fileSpecifier).fileDetails.m_size;
+    *outSize = (this->m_fileSpecifier).fileDetails.m_size;
     return true;
   }
   pOVar3 = Online_CachedContentStreamer::GetInstance();
-  va("CachedContentIOStreamDCache::Size: Invalid mode %d\n");
+  ::va("CachedContentIOStreamDCache::Size: Invalid mode %d\n");
   iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if ((iVar2 == 0) && (cVar1 = (**(code **)(pOVar3->_padding_ + 0x80))(pOVar3), cVar1 == '\0')) {
     return false;
@@ -678,7 +682,7 @@ CachedContentIOStreamDCache::GetErrorReportingContext(CachedContentIOStreamDCach
 {
   char *pcVar1;
   
-  pcVar1 = va("%d,%d,%d,%d,%zu,%s");
+  pcVar1 = ::va("%d,%d,%d,%d,%zu,%s");
   return pcVar1;
 }
 
@@ -688,7 +692,7 @@ CachedContentIOStreamDCache::GetErrorReportingContext(CachedContentIOStreamDCach
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall CachedContentIOStreamBase::DebugLog(CachedContentIOStreamBase *this,char *param_1)
+void __thiscall CachedContentIOStreamBase::DebugLog(CachedContentIOStreamBase *this,char *msg)
 
 {
   char cVar1;
@@ -696,7 +700,7 @@ void __thiscall CachedContentIOStreamBase::DebugLog(CachedContentIOStreamBase *t
   Online_CachedContentStreamer *pOVar3;
   
   pOVar3 = Online_CachedContentStreamer::GetInstance();
-  va("cciostream: %s");
+  ::va("cciostream: %s");
   iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if ((iVar2 == 0) && (cVar1 = (**(code **)(pOVar3->_padding_ + 0x80))(pOVar3), cVar1 == '\0')) {
     return;
@@ -734,10 +738,10 @@ CachedContentIOStreamDCache::_scalar_deleting_destructor_
                        (this->m_fileSpecifier).fileDetails.m_serverModifiedTime);
     if (!bVar2) {
       this_00 = Online_CachedContentStreamer::GetInstance();
-      pcVar3 = va("CachedContentIOStreamDCache:Close: Stream complete error: filename:%s\n");
+      pcVar3 = ::va("CachedContentIOStreamDCache:Close: Stream complete error: filename:%s\n");
       OnlineSystem::DebugLog((OnlineSystem *)this_00,pcVar3);
       this_01 = Online_ErrorReporting::GetInstancePtr();
-      pcVar3 = va("%d,%d,%d,%d,%zu,%s");
+      pcVar3 = ::va("%d,%d,%d,%d,%zu,%s");
       Online_ErrorReporting::ReportError(this_01,DCACHE_CLOSE_WRITE,pcVar3);
       goto LAB_140ded304;
     }

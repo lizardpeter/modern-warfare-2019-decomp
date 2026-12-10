@@ -3,7 +3,7 @@
 // 143515EE0  silk_resampler_init  (<external>/trees/iw8/code_source/external/opus/1.3/silk/resampler.c:84)
 
 int __cdecl
-silk_resampler_init(_silk_resampler_state_struct *param_1,int param_2,int param_3,int param_4)
+silk_resampler_init(_silk_resampler_state_struct *S,int Fs_Hz_in,int Fs_Hz_out,int forEnc)
 
 {
   short *psVar1;
@@ -11,90 +11,90 @@ silk_resampler_init(_silk_resampler_state_struct *param_1,int param_2,int param_
   int iVar3;
   bool bVar4;
   
-  memset(param_1,0,0x130);
-  if (param_4 == 0) {
-    if (((param_2 != 8000) && (param_2 != 12000)) && (param_2 != 16000)) {
+  memset(S,0,0x130);
+  if (forEnc == 0) {
+    if (((Fs_Hz_in != 8000) && (Fs_Hz_in != 12000)) && (Fs_Hz_in != 16000)) {
       return -1;
     }
-    if (((param_3 != 8000) && (param_3 != 12000)) &&
-       ((param_3 != 16000 && ((param_3 != 24000 && (param_3 != 48000)))))) {
+    if (((Fs_Hz_out != 8000) && (Fs_Hz_out != 12000)) &&
+       ((Fs_Hz_out != 16000 && ((Fs_Hz_out != 24000 && (Fs_Hz_out != 48000)))))) {
       return -1;
     }
     cVar2 = *(char *)((longlong)delay_matrix_enc +
-                     ((longlong)(int)((param_2 >> 0xc) - (uint)(16000 < param_2)) >>
-                     (24000 < param_2)) * 5 +
-                     ((longlong)(int)((param_3 >> 0xc) - (uint)(16000 < param_3)) >>
-                     (24000 < param_3)) + 10);
+                     ((longlong)(int)((Fs_Hz_in >> 0xc) - (uint)(16000 < Fs_Hz_in)) >>
+                     (24000 < Fs_Hz_in)) * 5 +
+                     ((longlong)(int)((Fs_Hz_out >> 0xc) - (uint)(16000 < Fs_Hz_out)) >>
+                     (24000 < Fs_Hz_out)) + 10);
   }
   else {
-    if ((((param_2 != 8000) && (param_2 != 12000)) && (param_2 != 16000)) &&
-       ((param_2 != 24000 && (param_2 != 48000)))) {
+    if ((((Fs_Hz_in != 8000) && (Fs_Hz_in != 12000)) && (Fs_Hz_in != 16000)) &&
+       ((Fs_Hz_in != 24000 && (Fs_Hz_in != 48000)))) {
       return -1;
     }
-    if (((param_3 != 8000) && (param_3 != 12000)) && (param_3 != 16000)) {
+    if (((Fs_Hz_out != 8000) && (Fs_Hz_out != 12000)) && (Fs_Hz_out != 16000)) {
       return -1;
     }
     cVar2 = *(char *)((longlong)&__real_c1e00000 +
-                     ((longlong)(int)((param_2 >> 0xc) - (uint)(16000 < param_2)) >>
-                     (24000 < param_2)) * 3 +
-                     ((longlong)(int)((param_3 >> 0xc) - (uint)(16000 < param_3)) >>
-                     (24000 < param_3)));
+                     ((longlong)(int)((Fs_Hz_in >> 0xc) - (uint)(16000 < Fs_Hz_in)) >>
+                     (24000 < Fs_Hz_in)) * 3 +
+                     ((longlong)(int)((Fs_Hz_out >> 0xc) - (uint)(16000 < Fs_Hz_out)) >>
+                     (24000 < Fs_Hz_out)));
   }
   bVar4 = false;
-  param_1->inputDelay = (int)cVar2;
-  param_1->Fs_in_kHz = param_2 / 1000;
-  param_1->Fs_out_kHz = param_3 / 1000;
-  param_1->batchSize = (param_2 / 1000) * 10;
-  if (param_2 < param_3) {
-    bVar4 = param_3 != param_2 * 2;
-    param_1->resampler_function = bVar4 + 1;
+  S->inputDelay = (int)cVar2;
+  S->Fs_in_kHz = Fs_Hz_in / 1000;
+  S->Fs_out_kHz = Fs_Hz_out / 1000;
+  S->batchSize = (Fs_Hz_in / 1000) * 10;
+  if (Fs_Hz_in < Fs_Hz_out) {
+    bVar4 = Fs_Hz_out != Fs_Hz_in * 2;
+    S->resampler_function = bVar4 + 1;
   }
-  else if (param_3 < param_2) {
-    param_1->resampler_function = 3;
-    if (param_3 * 4 == param_2 * 3) {
-      param_1->FIR_Fracs = 3;
-      param_1->FIR_Order = 0x12;
-      param_1->Coefs = silk_Resampler_3_4_COEFS;
+  else if (Fs_Hz_out < Fs_Hz_in) {
+    S->resampler_function = 3;
+    if (Fs_Hz_out * 4 == Fs_Hz_in * 3) {
+      S->FIR_Fracs = 3;
+      S->FIR_Order = 0x12;
+      S->Coefs = silk_Resampler_3_4_COEFS;
     }
-    else if (param_3 * 3 == param_2 * 2) {
-      param_1->FIR_Fracs = 2;
-      param_1->FIR_Order = 0x12;
-      param_1->Coefs = silk_Resampler_2_3_COEFS;
+    else if (Fs_Hz_out * 3 == Fs_Hz_in * 2) {
+      S->FIR_Fracs = 2;
+      S->FIR_Order = 0x12;
+      S->Coefs = silk_Resampler_2_3_COEFS;
     }
     else {
-      if (param_3 * 2 == param_2) {
-        param_1->FIR_Order = 0x18;
+      if (Fs_Hz_out * 2 == Fs_Hz_in) {
+        S->FIR_Order = 0x18;
         psVar1 = silk_Resampler_1_2_COEFS;
       }
       else {
-        if (param_3 * 3 == param_2) {
+        if (Fs_Hz_out * 3 == Fs_Hz_in) {
           psVar1 = silk_Resampler_1_3_COEFS;
         }
-        else if (param_3 * 4 == param_2) {
+        else if (Fs_Hz_out * 4 == Fs_Hz_in) {
           psVar1 = silk_Resampler_1_4_COEFS;
         }
         else {
-          if (param_3 * 6 != param_2) {
+          if (Fs_Hz_out * 6 != Fs_Hz_in) {
             return -1;
           }
           psVar1 = silk_Resampler_1_6_COEFS;
         }
-        param_1->FIR_Order = 0x24;
+        S->FIR_Order = 0x24;
       }
-      param_1->FIR_Fracs = 1;
-      param_1->Coefs = psVar1;
+      S->FIR_Fracs = 1;
+      S->Coefs = psVar1;
     }
   }
   else {
-    param_1->resampler_function = 0;
+    S->resampler_function = 0;
   }
-  iVar3 = ((param_2 << bVar4 + 0xe) / param_3) * 4;
-  param_1->invRatio_Q16 = iVar3;
-  if ((int)((ulonglong)((longlong)iVar3 * (longlong)param_3) >> 0x10) < param_2 << bVar4) {
+  iVar3 = ((Fs_Hz_in << bVar4 + 0xe) / Fs_Hz_out) * 4;
+  S->invRatio_Q16 = iVar3;
+  if ((int)((ulonglong)((longlong)iVar3 * (longlong)Fs_Hz_out) >> 0x10) < Fs_Hz_in << bVar4) {
     do {
       iVar3 = iVar3 + 1;
-    } while ((int)((ulonglong)((longlong)iVar3 * (longlong)param_3) >> 0x10) < param_2 << bVar4);
-    param_1->invRatio_Q16 = iVar3;
+    } while ((int)((ulonglong)((longlong)iVar3 * (longlong)Fs_Hz_out) >> 0x10) < Fs_Hz_in << bVar4);
+    S->invRatio_Q16 = iVar3;
   }
   return 0;
 }
@@ -102,41 +102,36 @@ silk_resampler_init(_silk_resampler_state_struct *param_1,int param_2,int param_
 
 // 143515CE0  silk_resampler  (<external>/trees/iw8/code_source/external/opus/1.3/silk/resampler.c:180)
 
-int __cdecl
-silk_resampler(_silk_resampler_state_struct *param_1,short *param_2,short *param_3,int param_4)
+int __cdecl silk_resampler(_silk_resampler_state_struct *S,short *out,short *in,int inLen)
 
 {
   int iVar1;
-  int iVar2;
-  longlong lVar3;
-  short *_Src;
+  int len;
+  longlong lVar2;
+  short *in_00;
   
-  lVar3 = (longlong)(param_1->Fs_in_kHz - param_1->inputDelay);
-  memcpy(param_1->delayBuf + param_1->inputDelay,param_3,lVar3 * 2);
-  iVar1 = param_1->resampler_function;
-  _Src = param_3 + lVar3;
-  iVar2 = param_1->Fs_in_kHz;
+  lVar2 = (longlong)(S->Fs_in_kHz - S->inputDelay);
+  memcpy(S->delayBuf + S->inputDelay,in,lVar2 * 2);
+  iVar1 = S->resampler_function;
+  in_00 = in + lVar2;
+  len = S->Fs_in_kHz;
   if (iVar1 == 1) {
-    silk_resampler_private_up2_HQ_wrapper(param_1,param_2,param_1->delayBuf,iVar2);
-    silk_resampler_private_up2_HQ_wrapper
-              (param_1,param_2 + param_1->Fs_out_kHz,_Src,param_4 - param_1->Fs_in_kHz);
+    silk_resampler_private_up2_HQ_wrapper(S,out,S->delayBuf,len);
+    silk_resampler_private_up2_HQ_wrapper(S,out + S->Fs_out_kHz,in_00,inLen - S->Fs_in_kHz);
   }
   else if (iVar1 == 2) {
-    silk_resampler_private_IIR_FIR(param_1,param_2,param_1->delayBuf,iVar2);
-    silk_resampler_private_IIR_FIR
-              (param_1,param_2 + param_1->Fs_out_kHz,_Src,param_4 - param_1->Fs_in_kHz);
+    silk_resampler_private_IIR_FIR(S,out,S->delayBuf,len);
+    silk_resampler_private_IIR_FIR(S,out + S->Fs_out_kHz,in_00,inLen - S->Fs_in_kHz);
   }
   else if (iVar1 == 3) {
-    silk_resampler_private_down_FIR(param_1,param_2,param_1->delayBuf,iVar2);
-    silk_resampler_private_down_FIR
-              (param_1,param_2 + param_1->Fs_out_kHz,_Src,param_4 - param_1->Fs_in_kHz);
+    silk_resampler_private_down_FIR(S,out,S->delayBuf,len);
+    silk_resampler_private_down_FIR(S,out + S->Fs_out_kHz,in_00,inLen - S->Fs_in_kHz);
   }
   else {
-    memcpy(param_2,param_1->delayBuf,(longlong)iVar2 * 2);
-    memcpy(param_2 + param_1->Fs_out_kHz,_Src,(longlong)(param_4 - param_1->Fs_in_kHz) * 2);
+    memcpy(out,S->delayBuf,(longlong)len * 2);
+    memcpy(out + S->Fs_out_kHz,in_00,(longlong)(inLen - S->Fs_in_kHz) * 2);
   }
-  memcpy(param_1->delayBuf,param_3 + (param_4 - param_1->inputDelay),
-         (longlong)param_1->inputDelay * 2);
+  memcpy(S->delayBuf,in + (inLen - S->inputDelay),(longlong)S->inputDelay * 2);
   return 0;
 }
 

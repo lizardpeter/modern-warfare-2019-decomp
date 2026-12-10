@@ -8,7 +8,7 @@
 
 hknpCollisionCache * __cdecl
 hknpCompositeCompositeCollisionCache::construct
-          (hknpCreateCollisionCacheInput *param_1,hknpCollisionCacheWriter *param_2)
+          (hknpCreateCollisionCacheInput *input,hknpCollisionCacheWriter *cacheWriterInOut)
 
 {
   hknpBodyQualityId hVar1;
@@ -42,11 +42,11 @@ hknpCompositeCompositeCollisionCache::construct
   undefined1 auVar29 [16];
   hknpShape *local_res8;
   
-  local_res8 = param_1->m_shapeA;
-  bVar15 = (param_1->m_lodInfo).m_data;
-  phVar3 = param_1->m_bodyA;
-  phVar4 = param_1->m_shapeB;
-  phVar20 = param_1->m_bodyB;
+  local_res8 = input->m_shapeA;
+  bVar15 = (input->m_lodInfo).m_data;
+  phVar3 = input->m_bodyA;
+  phVar4 = input->m_shapeB;
+  phVar20 = input->m_bodyB;
   if ((((uint)phVar3->m_flags & 4) == 0) || ((SUB41(phVar20->m_flags,0) & 6) != 2)) {
     bVar7 = false;
   }
@@ -67,19 +67,20 @@ LAB_1430231e1:
   }
   phVar16 = phVar3;
   phVar19 = phVar4;
-  if (((param_1->m_allowBodySwap).m_bool != '\0') && ((bVar7 || (bVar8)))) {
+  if (((input->m_allowBodySwap).m_bool != '\0') && ((bVar7 || (bVar8)))) {
     bVar15 = bVar15 >> 4 & 7 | (bVar15 & 7) << 4 | bVar15 & 0x80;
     phVar16 = phVar20;
     phVar19 = local_res8;
     phVar20 = phVar3;
     local_res8 = phVar4;
   }
-  if (*(int *)&param_2->field_0x18 + 0x50 < 0xee1) {
+  if (*(int *)&cacheWriterInOut->field_0x18 + 0x50 < 0xee1) {
     phVar14 = (hknpCollisionCache *)
-              (*(longlong *)&param_2->field_0x10 + 0x20 + (longlong)*(int *)&param_2->field_0x18);
+              (*(longlong *)&cacheWriterInOut->field_0x10 + 0x20 +
+              (longlong)*(int *)&cacheWriterInOut->field_0x18);
   }
   else {
-    phVar14 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)param_2);
+    phVar14 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)cacheWriterInOut);
   }
   _Var9 = g_vectorfConstants[5];
   auVar22._16_16_ = (undefined1  [16])g_vectorfConstants[5];
@@ -120,10 +121,10 @@ LAB_1430231e1:
   (phVar14->m_lodInfo).m_data = bVar15;
   (phVar14->m_bodyB).m_serialAndIndex = uVar23;
   hVar1 = phVar16->m_qualityId;
-  phVar5 = param_1->m_qualityLibrary;
+  phVar5 = input->m_qualityLibrary;
   hVar2 = phVar20->m_qualityId;
-  phVar6 = param_1->m_solverInfo;
-  lVar17 = *(longlong *)&(param_1->m_materialLibrary->m_materials).m_objects;
+  phVar6 = input->m_solverInfo;
+  lVar17 = *(longlong *)&(input->m_materialLibrary->m_materials).m_objects;
   lVar18 = (ulonglong)(ushort)phVar16->m_materialId * 0x70 + lVar17;
   lVar17 = (ulonglong)(ushort)phVar20->m_materialId * 0x70 + lVar17;
   if (phVar5->m_qualities[(byte)hVar1].m_priority < phVar5->m_qualities[(byte)hVar2].m_priority) {
@@ -180,13 +181,13 @@ LAB_1430231e1:
   }
   if ((*(char *)(lVar18 + 0x30) == '\0') && (*(char *)(lVar17 + 0x30) == '\0')) {
     (phVar14->m_scratch).m_storage = (phVar14->m_scratch).m_storage | 2;
-    *(int *)&param_2->field_0x18 = *(int *)&param_2->field_0x18 + 0x50;
-    *(int *)&param_2->field_0x1c = *(int *)&param_2->field_0x1c + 1;
+    *(int *)&cacheWriterInOut->field_0x18 = *(int *)&cacheWriterInOut->field_0x18 + 0x50;
+    *(int *)&cacheWriterInOut->field_0x1c = *(int *)&cacheWriterInOut->field_0x1c + 1;
     return phVar14;
   }
   (phVar14->m_scratch).m_storage = (phVar14->m_scratch).m_storage & 0xfd;
-  *(int *)&param_2->field_0x18 = *(int *)&param_2->field_0x18 + 0x50;
-  *(int *)&param_2->field_0x1c = *(int *)&param_2->field_0x1c + 1;
+  *(int *)&cacheWriterInOut->field_0x18 = *(int *)&cacheWriterInOut->field_0x18 + 0x50;
+  *(int *)&cacheWriterInOut->field_0x1c = *(int *)&cacheWriterInOut->field_0x1c + 1;
   return phVar14;
 }
 

@@ -7,10 +7,10 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl Leap_SetSettingsMode(playerState_s *param_1,int param_2)
+void __cdecl Leap_SetSettingsMode(playerState_s *ps,int mode)
 
 {
-  if (0xe < param_2) {
+  if (0xe < mode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_leap.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(mode < ((1 << 4) - 1))","%s");
@@ -46,7 +46,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Leap_ShouldSprintLeap(pmove_t *param_1)
+bool __cdecl Leap_ShouldSprintLeap(pmove_t *pm)
 
 {
   playerState_s *ppVar1;
@@ -54,7 +54,7 @@ bool __cdecl Leap_ShouldSprintLeap(pmove_t *param_1)
   bool bVar3;
   
   pdVar2 = DCONST_DVARBOOL_sprintLeap_enabled;
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_leap.cpp",0x23,
@@ -65,7 +65,7 @@ bool __cdecl Leap_ShouldSprintLeap(pmove_t *param_1)
     if ((pdVar2->current).enabled != false) {
       bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
               TestFlagInternal(&ppVar1->pm_flags,ACTIVE,0x14);
-      if ((!bVar3) && (bVar3 = PM_HasIntentToRestoreSprint(param_1), !bVar3)) {
+      if ((!bVar3) && (bVar3 = PM_HasIntentToRestoreSprint(pm), !bVar3)) {
         return false;
       }
       bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
@@ -94,21 +94,21 @@ bool __cdecl Leap_ShouldSprintLeap(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Leap_End(pmove_t *param_1)
+void __cdecl Leap_End(pmove_t *pm)
 
 {
-  int iVar1;
-  playerState_s *ppVar2;
-  BgWeaponMap *pBVar3;
-  uint uVar4;
+  int eventTime;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  uint eventParm;
   
-  ppVar2 = param_1->ps;
-  (ppVar2->pm_flags).m_flags[0] = (ppVar2->pm_flags).m_flags[0] & 0x7fffffff;
-  if ((ppVar2->leapState).state - 2U < 2) {
-    pBVar3 = param_1->weaponMap;
-    iVar1 = (param_1->cmd).serverTime;
-    uVar4 = PM_GroundSurfaceType(param_1);
-    BG_AddPredictableEventToPlayerstate(EV_LEAP_LAND,uVar4,iVar1,pBVar3,ppVar2);
+  ps = pm->ps;
+  (ps->pm_flags).m_flags[0] = (ps->pm_flags).m_flags[0] & 0x7fffffff;
+  if ((ps->leapState).state - 2U < 2) {
+    weaponMap = pm->weaponMap;
+    eventTime = (pm->cmd).serverTime;
+    eventParm = PM_GroundSurfaceType(pm);
+    BG_AddPredictableEventToPlayerstate(EV_LEAP_LAND,eventParm,eventTime,weaponMap,ps);
   }
   return;
 }
@@ -127,19 +127,19 @@ void __cdecl Leap_End(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Leap_IsSprintLeap(pmove_t *param_1)
+bool __cdecl Leap_IsSprintLeap(pmove_t *pm)
 
 {
   int iVar1;
-  playerState_s *ppVar2;
-  ulonglong uVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  Weapon *pWVar6;
+  playerState_s *ps;
+  ulonglong uVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  Weapon *r_weapon;
   
-  pdVar4 = DCONST_DVARBOOL_sprintLeap_enabled;
-  ppVar2 = param_1->ps;
-  if (ppVar2 == (playerState_s *)0x0) {
+  pdVar3 = DCONST_DVARBOOL_sprintLeap_enabled;
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_leap.cpp",0x41,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -150,26 +150,26 @@ bool __cdecl Leap_IsSprintLeap(pmove_t *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sprintLeap_enabled);
-  if ((pdVar4->current).enabled != false) {
-    bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0x1f);
-    if ((bVar5) && ((ppVar2->leapState).state != 3)) {
-      bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&param_1->ps->pm_flags,ACTIVE,9);
-      if (!bVar5) {
-        bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&param_1->ps->pm_flags,ACTIVE,0x15);
-        if (!bVar5) {
-          bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                  ::TestFlagInternal(&param_1->ps->pm_flags,ACTIVE,0x1e);
-          if ((((((!bVar5) && (uVar3 = (param_1->cmd).buttons, (uVar3 & 0x10) == 0)) &&
-                ((uVar3 & 4) == 0)) && (((uVar3 & 1) == 0 && ((uVar3 & 0x20) == 0)))) &&
-              (((uVar3 >> 0xc & 1) == 0 && ((uVar3 >> 0xd & 1) == 0)))) &&
-             (((iVar1 = param_1->ps->weapState[0].weaponState, iVar1 == 0x19 || (iVar1 < 0x16)) ||
+  if ((pdVar3->current).enabled != false) {
+    bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ps->pm_flags,ACTIVE,0x1f);
+    if ((bVar4) && ((ps->leapState).state != 3)) {
+      bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&pm->ps->pm_flags,ACTIVE,9);
+      if (!bVar4) {
+        bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&pm->ps->pm_flags,ACTIVE,0x15);
+        if (!bVar4) {
+          bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                  ::TestFlagInternal(&pm->ps->pm_flags,ACTIVE,0x1e);
+          if ((((((!bVar4) && (uVar2 = (pm->cmd).buttons, (uVar2 & 0x10) == 0)) &&
+                ((uVar2 & 4) == 0)) && (((uVar2 & 1) == 0 && ((uVar2 & 0x20) == 0)))) &&
+              (((uVar2 >> 0xc & 1) == 0 && ((uVar2 >> 0xd & 1) == 0)))) &&
+             (((iVar1 = pm->ps->weapState[0].weaponState, iVar1 == 0x19 || (iVar1 < 0x16)) ||
               (0x20 < iVar1)))) {
-            pWVar6 = BG_GetCurrentWeaponForPlayer(param_1->weaponMap,ppVar2);
-            bVar5 = BG_IsRiotShield(pWVar6,false);
-            if (!bVar5) {
+            r_weapon = BG_GetCurrentWeaponForPlayer(pm->weaponMap,ps);
+            bVar4 = BG_IsRiotShield(r_weapon,false);
+            if (!bVar4) {
               return true;
             }
           }
@@ -196,29 +196,29 @@ bool __cdecl Leap_IsSprintLeap(pmove_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Leap_CheckEnoughDistToLeap(pmove_t *param_1,pml_t *param_2)
+bool __cdecl Leap_CheckEnoughDistToLeap(pmove_t *pm,pml_t *pml)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
-  int iVar5;
-  playerState_s *ppVar6;
+  int passEntityNum;
+  playerState_s *ppVar5;
   BgTrace *this;
-  undefined1 auVar7 [16];
-  dvar_t *pdVar8;
-  Bounds *pBVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [64];
+  undefined1 auVar6 [16];
+  dvar_t *pdVar7;
+  Bounds *bounds;
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   vec3_t local_b8;
   trace_t local_a8;
   ulonglong local_48;
   
-  pdVar8 = DCONST_DVARFLT_sprintleap_check_dist;
+  pdVar7 = DCONST_DVARFLT_sprintleap_check_dist;
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
   if (DCONST_DVARFLT_sprintleap_check_dist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -226,37 +226,37 @@ bool __cdecl Leap_CheckEnoughDistToLeap(pmove_t *param_1,pml_t *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sprintleap_check_dist);
-  fVar1 = (pdVar8->current).value;
-  if (param_1 == (pmove_t *)0x0) {
+  fVar1 = (pdVar7->current).value;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_leap.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar6 = param_1->ps;
-  if (ppVar6 == (playerState_s *)0x0) {
+  ppVar5 = pm->ps;
+  if (ppVar5 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_leap.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar2 = (param_2->forward).v[1];
-  fVar3 = (param_2->forward).v[2];
-  fVar4 = (param_2->forward).v[0];
-  auVar12 = ZEXT464(0x3f800000);
-  this = param_1->m_trace;
-  auVar11 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar2 * fVar2 + fVar3 * fVar3));
-  auVar7 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-  auVar7 = vblendvps_avx(auVar11,auVar12._0_16_,auVar7);
-  fVar10 = 1.0 / auVar7._0_4_;
-  local_c8.v[0] = fVar4 * fVar10 + (ppVar6->origin).v[0];
-  local_c8.v[1] = fVar2 * fVar10 + (ppVar6->origin).v[1];
-  local_b8.v[0] = fVar4 * fVar10 * fVar1 + (ppVar6->origin).v[0];
-  local_b8.v[1] = fVar2 * fVar10 * fVar1 + (ppVar6->origin).v[1];
-  local_c8.v[2] = fVar3 * fVar10 + (ppVar6->origin).v[2] + 2.0;
-  local_b8.v[2] = fVar3 * fVar10 * fVar1 + (ppVar6->origin).v[2] + 2.0;
-  iVar5 = ppVar6->clientNum;
-  pBVar9 = BG_Suit_GetBounds(ppVar6->suitIndex,PM_EFF_STANCE_DEFAULT);
-  BgTrace::LegacyTrace(this,param_1,&local_a8,&local_c8,&local_b8,pBVar9,iVar5,0x2010011);
-  return local_a8.fraction == auVar12._0_4_;
+  fVar2 = (pml->forward).v[1];
+  fVar3 = (pml->forward).v[2];
+  fVar4 = (pml->forward).v[0];
+  auVar10 = ZEXT464(0x3f800000);
+  this = pm->m_trace;
+  auVar9 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar2 * fVar2 + fVar3 * fVar3));
+  auVar6 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+  auVar6 = vblendvps_avx(auVar9,auVar10._0_16_,auVar6);
+  fVar8 = 1.0 / auVar6._0_4_;
+  local_c8.v[0] = fVar4 * fVar8 + (ppVar5->origin).v[0];
+  local_c8.v[1] = fVar2 * fVar8 + (ppVar5->origin).v[1];
+  local_b8.v[0] = fVar4 * fVar8 * fVar1 + (ppVar5->origin).v[0];
+  local_b8.v[1] = fVar2 * fVar8 * fVar1 + (ppVar5->origin).v[1];
+  local_c8.v[2] = fVar3 * fVar8 + (ppVar5->origin).v[2] + 2.0;
+  local_b8.v[2] = fVar3 * fVar8 * fVar1 + (ppVar5->origin).v[2] + 2.0;
+  passEntityNum = ppVar5->clientNum;
+  bounds = BG_Suit_GetBounds(ppVar5->suitIndex,PM_EFF_STANCE_DEFAULT);
+  BgTrace::LegacyTrace(this,pm,&local_a8,&local_c8,&local_b8,bounds,passEntityNum,0x2010011);
+  return local_a8.fraction == auVar10._0_4_;
 }
 
 
@@ -277,34 +277,34 @@ bool __cdecl Leap_CheckEnoughDistToLeap(pmove_t *param_1,pml_t *param_2)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl Leap_LeapingOverLowerTerrain(pmove_t *param_1,Physics_WorldId param_2,vec3_t *param_3)
+bool __cdecl Leap_LeapingOverLowerTerrain(pmove_t *pm,Physics_WorldId worldId,vec3_t *playerForward)
 
 {
-  int iVar1;
-  playerState_s *ppVar2;
+  int passEntityNum;
+  playerState_s *ps;
   BgTrace *this;
-  undefined1 auVar3 [16];
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  Bounds *pBVar6;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  Bounds *bounds;
+  float fVar4;
+  undefined1 auVar5 [16];
+  float fVar6;
   float fVar7;
-  undefined1 auVar8 [16];
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  undefined1 auVar17 [64];
+  undefined1 auVar14 [64];
   undefined1 auStackY_198 [32];
   vec3_t local_148;
   vec3_t local_138;
   trace_t local_128;
   ulonglong local_c8;
   
-  pdVar4 = DCONST_DVARFLT_sprintLeap_traceForwardIncrament;
+  pdVar2 = DCONST_DVARFLT_sprintLeap_traceForwardIncrament;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_198;
   if (DCONST_DVARFLT_sprintLeap_traceForwardIncrament == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -312,60 +312,60 @@ bool __cdecl Leap_LeapingOverLowerTerrain(pmove_t *param_1,Physics_WorldId param
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sprintLeap_traceForwardIncrament);
-  pdVar5 = DCONST_DVARFLT_sprintLeap_traceForwardMax;
-  fVar10 = (pdVar4->current).value;
+  pdVar3 = DCONST_DVARFLT_sprintLeap_traceForwardMax;
+  fVar7 = (pdVar2->current).value;
   if (DCONST_DVARFLT_sprintLeap_traceForwardMax == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sprintLeap_traceForwardMax);
-  pdVar4 = DCONST_DVARFLT_sprintLeap_groundTraceDist;
-  fVar11 = (pdVar5->current).value;
+  pdVar2 = DCONST_DVARFLT_sprintLeap_groundTraceDist;
+  fVar8 = (pdVar3->current).value;
   if (DCONST_DVARFLT_sprintLeap_groundTraceDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sprintLeap_groundTraceDist);
-  ppVar2 = param_1->ps;
-  fVar12 = (pdVar4->current).value;
-  if (ppVar2 != (playerState_s *)0x0) {
-    fVar14 = param_3->v[1];
-    fVar13 = param_3->v[0];
-    auVar17 = ZEXT464(0x3f800000);
-    fVar15 = param_3->v[2];
-    auVar8 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar14 * fVar14 + fVar15 * fVar15));
-    auVar3 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-    local_148.v[0] = (ppVar2->origin).v[0];
-    auVar3 = vblendvps_avx(auVar8,auVar17._0_16_,auVar3);
-    fVar7 = 1.0 / auVar3._0_4_;
-    local_148.v[1] = (ppVar2->origin).v[1];
-    fVar9 = 0.0;
-    local_148.v[2] = (ppVar2->origin).v[2] + 1.0;
-    if (0.0 < fVar11) {
-      fVar16 = 2.0;
-      fVar13 = fVar13 * fVar7 * fVar10;
-      fVar14 = fVar14 * fVar7 * fVar10;
-      fVar15 = fVar15 * fVar7 * fVar10;
+  ps = pm->ps;
+  fVar9 = (pdVar2->current).value;
+  if (ps != (playerState_s *)0x0) {
+    fVar11 = playerForward->v[1];
+    fVar10 = playerForward->v[0];
+    auVar14 = ZEXT464(0x3f800000);
+    fVar12 = playerForward->v[2];
+    auVar5 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar11 * fVar11 + fVar12 * fVar12));
+    auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+    local_148.v[0] = (ps->origin).v[0];
+    auVar1 = vblendvps_avx(auVar5,auVar14._0_16_,auVar1);
+    fVar4 = 1.0 / auVar1._0_4_;
+    local_148.v[1] = (ps->origin).v[1];
+    fVar6 = 0.0;
+    local_148.v[2] = (ps->origin).v[2] + 1.0;
+    if (0.0 < fVar8) {
+      fVar13 = 2.0;
+      fVar10 = fVar10 * fVar4 * fVar7;
+      fVar11 = fVar11 * fVar4 * fVar7;
+      fVar12 = fVar12 * fVar4 * fVar7;
       do {
-        this = param_1->m_trace;
-        local_148.v[0] = local_148.v[0] + fVar13;
-        local_148.v[1] = local_148.v[1] + fVar14;
-        fVar7 = fVar15 + local_148.v[2];
-        local_148.v[2] = fVar7 + fVar16;
-        local_138.v[2] = fVar7 - fVar12;
-        iVar1 = ppVar2->clientNum;
+        this = pm->m_trace;
+        local_148.v[0] = local_148.v[0] + fVar10;
+        local_148.v[1] = local_148.v[1] + fVar11;
+        fVar4 = fVar12 + local_148.v[2];
+        local_148.v[2] = fVar4 + fVar13;
+        local_138.v[2] = fVar4 - fVar9;
+        passEntityNum = ps->clientNum;
         local_138.v[0] = local_148.v[0];
         local_138.v[1] = local_148.v[1];
-        pBVar6 = BG_Suit_GetBounds(ppVar2->suitIndex,PM_EFF_STANCE_DEFAULT);
+        bounds = BG_Suit_GetBounds(ps->suitIndex,PM_EFF_STANCE_DEFAULT);
         BgTrace::LegacyTraceHandler
-                  (this,param_2,&local_128,&local_148,&local_138,pBVar6,iVar1,0x2010011,ppVar2);
-        if (local_128.fraction == auVar17._0_4_) {
+                  (this,worldId,&local_128,&local_148,&local_138,bounds,passEntityNum,0x2010011,ps);
+        if (local_128.fraction == auVar14._0_4_) {
           return true;
         }
-        fVar9 = fVar9 + fVar10;
-      } while (fVar9 < fVar11);
+        fVar6 = fVar6 + fVar7;
+      } while (fVar6 < fVar8);
     }
     return false;
   }
@@ -387,18 +387,18 @@ bool __cdecl Leap_LeapingOverLowerTerrain(pmove_t *param_1,Physics_WorldId param
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Leap_LeapUpdate(pmove_t *param_1,pml_t *param_2)
+void __cdecl Leap_LeapUpdate(pmove_t *pm,pml_t *pml)
 
 {
   playerState_s *ppVar1;
   bool bVar2;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_leap.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_leap.cpp",0xcf,

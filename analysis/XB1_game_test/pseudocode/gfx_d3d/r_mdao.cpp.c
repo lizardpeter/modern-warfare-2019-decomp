@@ -24,17 +24,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __cdecl R_InitMDAO(void)
 
 {
-  uint uVar1;
+  uint numElems;
   
-  uVar1 = ((int)(((int)(vidConfig.sceneHeight + 0xf) >> 0x1f & 0xfU) + vidConfig.sceneHeight + 0xf)
-          >> 4) * ((int)(vidConfig.sceneWidth + 0xf +
-                        ((int)(vidConfig.sceneWidth + 0xf) >> 0x1f & 0xfU)) >> 4);
+  numElems = ((int)(((int)(vidConfig.sceneHeight + 0xf) >> 0x1f & 0xfU) +
+                   vidConfig.sceneHeight + 0xf) >> 4) *
+             ((int)(vidConfig.sceneWidth + 0xf + ((int)(vidConfig.sceneWidth + 0xf) >> 0x1f & 0xfU))
+             >> 4);
   R_CreateGfxWrappedBuffer
-            (&mdaoGlob.tileBoundingBoxes,GfxWrappedBuffer_Structured,0x20,uVar1,
+            (&mdaoGlob.tileBoundingBoxes,GfxWrappedBuffer_Structured,0x20,numElems,
              GFX_DATA_FORMAT_R32_UINT,9,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,(uchar **)0x0
              ,(void *)0x0,"mdao: bboxes for tiles");
   R_CreateGfxWrappedBuffer
-            (&mdaoGlob.cullingResults,GfxWrappedBuffer_Structured,0x84,uVar1,
+            (&mdaoGlob.cullingResults,GfxWrappedBuffer_Structured,0x84,numElems,
              GFX_DATA_FORMAT_R32_UINT,9,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,(uchar **)0x0
              ,(void *)0x0,"mdao occluder culling results");
   R_InitMDAOFrameData(mdaoGlob.frameData);
@@ -49,24 +50,24 @@ void __cdecl R_InitMDAO(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_InitMDAOFrameData(MDAOFrameData *param_1)
+void __cdecl R_InitMDAOFrameData(MDAOFrameData *frameData)
 
 {
-  param_1->occluderCount = 0;
-  param_1->fadeParams[0] = 0.0;
-  param_1->fadeParams[1] = 0.0;
-  param_1->capsuleMdaoStrength = 1.0;
-  param_1->cullDistance = 0.0;
-  param_1->volumeMdaoStrength = 1.0;
-  param_1->influenceRadiusScale = 1.0;
-  param_1->fadeoutRadiusScale = 1.0;
-  param_1->fadeDistance = 0.0;
-  param_1->boneSizeThreshold = 0.0;
+  frameData->occluderCount = 0;
+  frameData->fadeParams[0] = 0.0;
+  frameData->fadeParams[1] = 0.0;
+  frameData->capsuleMdaoStrength = 1.0;
+  frameData->cullDistance = 0.0;
+  frameData->volumeMdaoStrength = 1.0;
+  frameData->influenceRadiusScale = 1.0;
+  frameData->fadeoutRadiusScale = 1.0;
+  frameData->fadeDistance = 0.0;
+  frameData->boneSizeThreshold = 0.0;
   R_CreateGfxWrappedBuffer
-            (&param_1->mdaoConstants,GfxWrappedBuffer_Const,0xb0,1,GFX_DATA_FORMAT_R32_UINT,10,
+            (&frameData->mdaoConstants,GfxWrappedBuffer_Const,0xb0,1,GFX_DATA_FORMAT_R32_UINT,10,
              D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"mdao constant buffer");
   R_CreateGfxWrappedBuffer
-            (&param_1->capsuleOccluders,GfxWrappedBuffer_Structured,0x30,0x400,
+            (&frameData->capsuleOccluders,GfxWrappedBuffer_Structured,0x30,0x400,
              GFX_DATA_FORMAT_R32_UINT,0xc,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
              (void *)0x0,"mdao occluders");
   return;
@@ -75,10 +76,10 @@ void __cdecl R_InitMDAOFrameData(MDAOFrameData *param_1)
 
 // 1420D58A0  R_MDAO_ResetEntityOcclusionState  (gfx_d3d/r_mdao.cpp:110)
 
-void __cdecl R_MDAO_ResetEntityOcclusionState(cpose_t *param_1)
+void __cdecl R_MDAO_ResetEntityOcclusionState(cpose_t *pose)
 
 {
-  param_1->mdaoCullIn = 0;
+  pose->mdaoCullIn = 0;
   return;
 }
 
@@ -90,9 +91,9 @@ void __cdecl R_MDAO_ResetEntityOcclusionState(cpose_t *param_1)
 
 void __cdecl
 R_MDAO_ConstructCapsuleOccluder
-          (GfxMatrix *param_1,float param_2,float param_3,vec3_t *param_4,vec3_t *param_5,
-          float param_6,float param_7,float param_8,float param_9,float param_10,
-          MDAOOccluder *param_11)
+          (GfxMatrix *viewMatrix,float influenceRadiusScale,float fadeoutRadiusScale,
+          vec3_t *positionWs,vec3_t *axisWs,float occluderRadius,float occluderLength,
+          float dFadeScale,float dFadeBias,float strength,MDAOOccluder *occluder)
 
 {
   undefined1 auVar1 [16];
@@ -112,42 +113,42 @@ R_MDAO_ConstructCapsuleOccluder
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (GfxMatrix *)0x0) {
+  if (viewMatrix == (GfxMatrix *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"(viewMatrix)","%s");
   }
-  if (param_11 == (MDAOOccluder *)0x0) {
+  if (occluder == (MDAOOccluder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(occluder)","%s");
   }
-  if (param_7 == 0.0) {
+  if (occluderLength == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(occluderLength)","%s");
   }
-  if (param_4 == &local_c0) {
+  if (positionWs == &local_c0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x445,
                        ASSERT_TYPE_ASSERT,"( &in1 != &out )","%s");
   }
-  fVar10 = param_4->v[1];
-  fVar5 = param_4->v[0];
-  fVar6 = param_4->v[2];
-  fVar12 = fVar10 * *(float *)((longlong)&param_1->m + 0x10) + fVar5 * *(float *)&param_1->m +
-           fVar6 * *(float *)((longlong)&param_1->m + 0x20) +
-           *(float *)((longlong)&param_1->m + 0x30);
-  fVar11 = fVar5 * *(float *)((longlong)&param_1->m + 4) +
-           fVar10 * *(float *)((longlong)&param_1->m + 0x14) +
-           fVar6 * *(float *)((longlong)&param_1->m + 0x24) +
-           *(float *)((longlong)&param_1->m + 0x34);
-  fVar10 = fVar5 * *(float *)((longlong)&param_1->m + 8) +
-           fVar10 * *(float *)((longlong)&param_1->m + 0x18) +
-           fVar6 * *(float *)((longlong)&param_1->m + 0x28) +
-           *(float *)((longlong)&param_1->m + 0x38);
-  fVar7 = param_7;
-  MatrixTransformDir44(param_5,&param_1->m,&local_c0);
+  fVar10 = positionWs->v[1];
+  fVar5 = positionWs->v[0];
+  fVar6 = positionWs->v[2];
+  fVar12 = fVar10 * *(float *)((longlong)&viewMatrix->m + 0x10) + fVar5 * *(float *)&viewMatrix->m +
+           fVar6 * *(float *)((longlong)&viewMatrix->m + 0x20) +
+           *(float *)((longlong)&viewMatrix->m + 0x30);
+  fVar11 = fVar5 * *(float *)((longlong)&viewMatrix->m + 4) +
+           fVar10 * *(float *)((longlong)&viewMatrix->m + 0x14) +
+           fVar6 * *(float *)((longlong)&viewMatrix->m + 0x24) +
+           *(float *)((longlong)&viewMatrix->m + 0x34);
+  fVar10 = fVar5 * *(float *)((longlong)&viewMatrix->m + 8) +
+           fVar10 * *(float *)((longlong)&viewMatrix->m + 0x18) +
+           fVar6 * *(float *)((longlong)&viewMatrix->m + 0x28) +
+           *(float *)((longlong)&viewMatrix->m + 0x38);
+  fVar7 = occluderLength;
+  MatrixTransformDir44(axisWs,&viewMatrix->m,&local_c0);
   auVar9 = ZEXT464(0x3f800000);
   auVar4 = ZEXT416((uint)SQRT(local_c0.v[0] * local_c0.v[0] + local_c0.v[1] * local_c0.v[1] +
                               local_c0.v[2] * local_c0.v[2]));
@@ -157,22 +158,22 @@ R_MDAO_ConstructCapsuleOccluder
   fVar5 = local_c0.v[0] * fVar3;
   fVar6 = local_c0.v[2] * fVar3;
   fVar3 = local_c0.v[1] * fVar3;
-  fVar7 = (param_2 + fVar7) * param_6;
-  fVar8 = fVar7 * param_3;
-  fVar2 = I_fclamp(SQRT(fVar12 * fVar12 + fVar11 * fVar11 + fVar10 * fVar10) * param_8 + param_9,0.0
-                   ,1.0);
-  (param_11->positionRadius).v[0] = fVar12;
-  (param_11->positionRadius).v[1] = fVar11;
-  (param_11->positionRadius).v[2] = fVar10;
-  (param_11->positionRadius).v[3] = param_6;
-  (param_11->axisLength).v[3] = param_7;
-  (param_11->axisLength).v[0] = fVar5;
-  (param_11->axisLength).v[1] = fVar3;
-  (param_11->axisLength).v[2] = fVar6;
-  (param_11->fadeoutParams).v[1] = auVar9._0_4_ / (fVar7 - fVar8);
-  (param_11->fadeoutParams).v[0] = fVar8;
-  (param_11->fadeoutParams).v[2] = fVar2 * param_10;
-  (param_11->fadeoutParams).v[3] = 0.0;
+  fVar7 = (influenceRadiusScale + fVar7) * occluderRadius;
+  fVar8 = fVar7 * fadeoutRadiusScale;
+  fVar2 = I_fclamp(SQRT(fVar12 * fVar12 + fVar11 * fVar11 + fVar10 * fVar10) * dFadeScale +
+                   dFadeBias,0.0,1.0);
+  (occluder->positionRadius).v[0] = fVar12;
+  (occluder->positionRadius).v[1] = fVar11;
+  (occluder->positionRadius).v[2] = fVar10;
+  (occluder->positionRadius).v[3] = occluderRadius;
+  (occluder->axisLength).v[3] = occluderLength;
+  (occluder->axisLength).v[0] = fVar5;
+  (occluder->axisLength).v[1] = fVar3;
+  (occluder->axisLength).v[2] = fVar6;
+  (occluder->fadeoutParams).v[1] = auVar9._0_4_ / (fVar7 - fVar8);
+  (occluder->fadeoutParams).v[0] = fVar8;
+  (occluder->fadeoutParams).v[2] = fVar2 * strength;
+  (occluder->fadeoutParams).v[3] = 0.0;
   return;
 }
 
@@ -215,26 +216,26 @@ R_MDAO_ConstructCapsuleOccluder
 
 void __cdecl
 R_MDAO_AddCapsuleOccluder
-          (MDAOFrameData *param_1,GfxViewInfo *param_2,GfxMatrix *param_3,DObj *param_4,
-          cpose_t *param_5,int param_6,XBoneInfo **param_7,Bounds *param_8)
+          (MDAOFrameData *frameData,GfxViewInfo *viewInfo,GfxMatrix *viewMatrix,DObj *obj,
+          cpose_t *pose,int boneIndex,XBoneInfo **boneInfoArray,Bounds *collBounds)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *axisWs;
+  float fVar1;
   float fVar2;
-  float fVar3;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  undefined1 auVar5 [16];
-  int iVar6;
-  DObjAnimMat *pDVar7;
-  vec4_t *pvVar8;
-  uint uVar9;
-  ulonglong uVar11;
-  XBoneInfo *pXVar12;
+  int iVar5;
+  DObjAnimMat *pDVar6;
+  vec4_t *pvVar7;
+  uint uVar8;
+  ulonglong uVar10;
+  XBoneInfo *pXVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
-  float fVar17;
+  undefined1 auVar15 [64];
+  float fVar16;
   undefined1 auStackY_198 [32];
   vec3_t local_138;
   vec3_t local_128;
@@ -246,111 +247,111 @@ R_MDAO_AddCapsuleOccluder
   float local_d0;
   float local_cc;
   ulonglong local_c8;
-  ulonglong uVar10;
+  ulonglong uVar9;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_4 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_7 == (XBoneInfo **)0x0) {
+  if (boneInfoArray == (XBoneInfo **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(boneInfoArray)","%s");
   }
-  if ((uint)param_4->numBones <= (uint)param_6) {
+  if ((uint)obj->numBones <= (uint)boneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( boneIndex ) < (unsigned)( obj->numBones )",
                        "boneIndex doesn\'t index obj->numBones\n\t%i not in [0, %i)");
   }
-  iVar6 = DObjSkelIsBoneUpToDate(param_4,param_6);
-  if (iVar6 != 0) {
-    pDVar7 = DObjGetRotTransArray(param_4);
-    if (pDVar7 != (DObjAnimMat *)0x0) {
-      pXVar12 = param_7[param_6];
-      pvVar8 = &pDVar7[param_6].quat;
-      QuatToAxis(pvVar8,(tmat33_t<vec3_t> *)local_108);
-      fVar17 = 0.0;
-      if ((((pXVar12->bounds).halfSize.v[0] == 0.0) && ((pXVar12->bounds).halfSize.v[1] == 0.0)) &&
-         ((pXVar12->bounds).halfSize.v[2] == 0.0)) {
-        pXVar12 = (XBoneInfo *)param_8;
+  iVar5 = DObjSkelIsBoneUpToDate(obj,boneIndex);
+  if (iVar5 != 0) {
+    pDVar6 = DObjGetRotTransArray(obj);
+    if (pDVar6 != (DObjAnimMat *)0x0) {
+      pXVar11 = boneInfoArray[boneIndex];
+      pvVar7 = &pDVar6[boneIndex].quat;
+      QuatToAxis(pvVar7,(tmat33_t<vec3_t> *)local_108);
+      fVar16 = 0.0;
+      if ((((pXVar11->bounds).halfSize.v[0] == 0.0) && ((pXVar11->bounds).halfSize.v[1] == 0.0)) &&
+         ((pXVar11->bounds).halfSize.v[2] == 0.0)) {
+        pXVar11 = (XBoneInfo *)collBounds;
       }
-      if (pXVar12 != (XBoneInfo *)0x0) {
-        fVar13 = (pXVar12->bounds).halfSize.v[1];
-        fVar2 = (pXVar12->bounds).halfSize.v[0];
-        fVar3 = (pXVar12->bounds).halfSize.v[2];
-        if (param_1->boneSizeThreshold <= fVar2 * fVar13 * fVar3 * 8.0) {
-          uVar10 = 0;
-          auVar4 = vmaxss_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar13));
-          auVar4 = vmaxss_avx(auVar4,ZEXT416((uint)fVar3));
-          fVar15 = auVar4._0_4_;
-          auVar5 = vminss_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar13));
-          auVar5 = vminss_avx(auVar5,ZEXT416((uint)fVar3));
-          if (fVar15 == fVar13) {
-            uVar11 = 1;
+      if (pXVar11 != (XBoneInfo *)0x0) {
+        fVar12 = (pXVar11->bounds).halfSize.v[1];
+        fVar1 = (pXVar11->bounds).halfSize.v[0];
+        fVar2 = (pXVar11->bounds).halfSize.v[2];
+        if (frameData->boneSizeThreshold <= fVar1 * fVar12 * fVar2 * 8.0) {
+          uVar9 = 0;
+          auVar3 = vmaxss_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar12));
+          auVar3 = vmaxss_avx(auVar3,ZEXT416((uint)fVar2));
+          fVar14 = auVar3._0_4_;
+          auVar4 = vminss_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar12));
+          auVar4 = vminss_avx(auVar4,ZEXT416((uint)fVar2));
+          if (fVar14 == fVar12) {
+            uVar10 = 1;
           }
           else {
-            uVar11 = uVar10;
-            if (fVar15 == fVar3) {
-              uVar11 = 2;
+            uVar10 = uVar9;
+            if (fVar14 == fVar2) {
+              uVar10 = 2;
             }
           }
-          fVar13 = (pXVar12->bounds).midPoint.v[0];
-          fVar2 = (pXVar12->bounds).midPoint.v[1];
-          fVar3 = (pXVar12->bounds).midPoint.v[2];
+          fVar12 = (pXVar11->bounds).midPoint.v[0];
+          fVar1 = (pXVar11->bounds).midPoint.v[1];
+          fVar2 = (pXVar11->bounds).midPoint.v[2];
           local_138.v[0] =
-               fVar13 * (float)local_108 + pvVar8[1].v[0] + (g_activeRefDef->viewOffset).v[0] +
-               fVar2 * local_104[2] + fVar3 * local_104[5];
+               fVar12 * (float)local_108 + pvVar7[1].v[0] + (g_activeRefDef->viewOffset).v[0] +
+               fVar1 * local_104[2] + fVar2 * local_104[5];
           local_138.v[1] =
-               fVar13 * local_104[0] +
-               *(float *)((longlong)pvVar8 + 0x14) + (g_activeRefDef->viewOffset).v[1] +
-               fVar2 * local_104[3] + fVar3 * local_104[6];
-          fVar14 = auVar5._0_4_ * 0.9;
+               fVar12 * local_104[0] +
+               *(float *)((longlong)pvVar7 + 0x14) + (g_activeRefDef->viewOffset).v[1] +
+               fVar1 * local_104[3] + fVar2 * local_104[6];
+          fVar13 = auVar4._0_4_ * 0.9;
           local_138.v[2] =
-               fVar13 * local_104[1] +
-               *(float *)((longlong)pvVar8 + 0x18) + (g_activeRefDef->viewOffset).v[2] +
-               fVar2 * local_104[4] + fVar3 * local_104[7];
-          auVar16 = ZEXT1664(CONCAT124(auVar4._4_12_,fVar15 / fVar14));
-          pvVar8 = param_2->frustumPlanes;
+               fVar12 * local_104[1] +
+               *(float *)((longlong)pvVar7 + 0x18) + (g_activeRefDef->viewOffset).v[2] +
+               fVar1 * local_104[4] + fVar2 * local_104[7];
+          auVar15 = ZEXT1664(CONCAT124(auVar3._4_12_,fVar14 / fVar13));
+          pvVar7 = viewInfo->frustumPlanes;
           do {
-            if (local_138.v[1] * pvVar8->v[1] + local_138.v[0] * pvVar8->v[0] +
-                local_138.v[2] * pvVar8->v[2] + pvVar8->v[3] +
-                (fVar15 / fVar14 + (r_mdaoBoneInfluenceRadiusScale->current).value) * fVar14 <= 0.0)
+            if (local_138.v[1] * pvVar7->v[1] + local_138.v[0] * pvVar7->v[0] +
+                local_138.v[2] * pvVar7->v[2] + pvVar7->v[3] +
+                (fVar14 / fVar13 + (r_mdaoBoneInfluenceRadiusScale->current).value) * fVar13 <= 0.0)
             {
               return;
             }
-            uVar9 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)uVar9;
-            pvVar8 = pvVar8 + 1;
-          } while ((int)uVar9 < 4);
-          iVar6 = Sys_InterlockedIncrement(&param_1->occluderCount);
-          if (iVar6 + -1 < 0x400) {
-            pvVar1 = (vec3_t *)(local_108 + uVar11 * 0xc);
+            uVar8 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar8;
+            pvVar7 = pvVar7 + 1;
+          } while ((int)uVar8 < 4);
+          iVar5 = Sys_InterlockedIncrement(&frameData->occluderCount);
+          if (iVar5 + -1 < 0x400) {
+            axisWs = (vec3_t *)(local_108 + uVar10 * 0xc);
             R_MDAO_ConstructCapsuleOccluder
-                      (param_3,param_1->influenceRadiusScale,param_1->fadeoutRadiusScale,&local_138,
-                       pvVar1,fVar14,auVar16._0_4_,param_1->fadeParams[0],param_1->fadeParams[1],
-                       param_1->capsuleMdaoStrength,
+                      (viewMatrix,frameData->influenceRadiusScale,frameData->fadeoutRadiusScale,
+                       &local_138,axisWs,fVar13,auVar15._0_4_,frameData->fadeParams[0],
+                       frameData->fadeParams[1],frameData->capsuleMdaoStrength,
                        (MDAOOccluder *)
-                       ((longlong)(iVar6 + -1) * 0x30 + (longlong)(param_1->capsuleOccluders).data))
-            ;
+                       ((longlong)(iVar5 + -1) * 0x30 + (longlong)(frameData->capsuleOccluders).data
+                       ));
             if ((r_mdaoDrawOccluders->current).enabled != false) {
-              fVar14 = auVar16._0_4_ * fVar14;
-              fVar13 = -fVar14;
-              local_118.v[0] = fVar13 * pvVar1->v[0] + local_138.v[0];
-              local_118.v[1] = fVar13 * local_104[uVar11 * 3] + local_138.v[1];
-              local_118.v[2] = fVar13 * local_104[uVar11 * 3 + 1] + local_138.v[2];
-              local_128.v[0] = fVar14 * pvVar1->v[0] + local_138.v[0];
-              local_128.v[1] = fVar14 * local_104[uVar11 * 3] + local_138.v[1];
-              local_128.v[2] = fVar14 * local_104[uVar11 * 3 + 1] + local_138.v[2];
+              fVar13 = auVar15._0_4_ * fVar13;
+              fVar12 = -fVar13;
+              local_118.v[0] = fVar12 * axisWs->v[0] + local_138.v[0];
+              local_118.v[1] = fVar12 * local_104[uVar10 * 3] + local_138.v[1];
+              local_118.v[2] = fVar12 * local_104[uVar10 * 3 + 1] + local_138.v[2];
+              local_128.v[0] = fVar13 * axisWs->v[0] + local_138.v[0];
+              local_128.v[1] = fVar13 * local_104[uVar10 * 3] + local_138.v[1];
+              local_128.v[2] = fVar13 * local_104[uVar10 * 3 + 1] + local_138.v[2];
               CG_DebugLine(&local_118,&local_128,&colorRed,0,0);
-              local_d4 = (pXVar12->bounds).halfSize.v[0];
-              local_d0 = (pXVar12->bounds).halfSize.v[1];
-              local_cc = (pXVar12->bounds).halfSize.v[2];
-              local_e0.v[0] = fVar17;
-              local_e0.v[1] = fVar17;
-              local_e0.v[2] = fVar17;
+              local_d4 = (pXVar11->bounds).halfSize.v[0];
+              local_d0 = (pXVar11->bounds).halfSize.v[1];
+              local_cc = (pXVar11->bounds).halfSize.v[2];
+              local_e0.v[0] = fVar16;
+              local_e0.v[1] = fVar16;
+              local_e0.v[2] = fVar16;
               CG_DebugBoxOriented(&local_138,(Bounds *)&local_e0._s_1,(tmat33_t<vec3_t> *)local_108,
                                   &colorRed,1,0);
             }
@@ -371,10 +372,10 @@ R_MDAO_AddCapsuleOccluder
 
 // 1420D2A00  R_GetWrappedBufferData<MDAOOccluder>  (gfx_d3d/r_buffers.h:203)
 
-MDAOOccluder * __cdecl R_GetWrappedBufferData<MDAOOccluder>(GfxWrappedBuffer *param_1)
+MDAOOccluder * __cdecl R_GetWrappedBufferData<MDAOOccluder>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -396,7 +397,8 @@ MDAOOccluder * __cdecl R_GetWrappedBufferData<MDAOOccluder>(GfxWrappedBuffer *pa
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 bool __cdecl
-R_MDAO_OccludersVisible(GfxViewInfo *param_1,vec3_t *param_2,float param_3,float *param_4)
+R_MDAO_OccludersVisible
+          (GfxViewInfo *viewInfo,vec3_t *position,float cullDistance,float *volumeFadeoutFactor)
 
 {
   float fVar1;
@@ -404,18 +406,18 @@ R_MDAO_OccludersVisible(GfxViewInfo *param_1,vec3_t *param_2,float param_3,float
   float fVar3;
   float fVar4;
   
-  fVar3 = *(float *)((longlong)&param_1->field0_0x0 + 0x100) - param_2->v[0];
-  fVar4 = *(float *)((longlong)&param_1->field0_0x0 + 0x104) - param_2->v[1];
-  fVar1 = *(float *)((longlong)&param_1->field0_0x0 + 0x108) - param_2->v[2];
+  fVar3 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x100) - position->v[0];
+  fVar4 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x104) - position->v[1];
+  fVar1 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x108) - position->v[2];
   fVar3 = fVar4 * fVar4 + fVar3 * fVar3 + fVar1 * fVar1;
-  if (param_3 * param_3 < fVar3) {
+  if (cullDistance * cullDistance < fVar3) {
     return false;
   }
   uVar2 = (ulonglong)mdaoGlob.frame;
   fVar4 = 1.0;
   fVar3 = I_fclamp((mdaoGlob.frameData[uVar2].fadeDistance - SQRT(fVar3)) *
                    mdaoGlob.frameData[uVar2].fadeParams[0],0.0,1.0);
-  *param_4 = fVar4 - (fVar4 - fVar3) * mdaoGlob.frameData[uVar2].volumeMdaoStrength;
+  *volumeFadeoutFactor = fVar4 - (fVar4 - fVar3) * mdaoGlob.frameData[uVar2].volumeMdaoStrength;
   return true;
 }
 
@@ -437,10 +439,10 @@ R_MDAO_OccludersVisible(GfxViewInfo *param_1,vec3_t *param_2,float param_3,float
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl R_MDAO_IsBoneValid(XModel *param_1,int param_2)
+bool __cdecl R_MDAO_IsBoneValid(XModel *model,int boneIndex)
 
 {
-  if (0x15 < param_1->partClassification[param_2]) {
+  if (0x15 < model->partClassification[boneIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x124,
                        ASSERT_TYPE_ASSERT,
@@ -448,12 +450,12 @@ bool __cdecl R_MDAO_IsBoneValid(XModel *param_1,int param_2)
                        "modelBonePartClassification doesn\'t index HITLOC_NUM\n\t%i not in [0, %i)")
     ;
   }
-  if (param_1->mdaoType == MDAO_TYPE_HITBOX_SKELETON) {
-    if (param_1->partClassification[param_2] == 0) {
+  if (model->mdaoType == MDAO_TYPE_HITBOX_SKELETON) {
+    if (model->partClassification[boneIndex] == 0) {
       return false;
     }
   }
-  else if (param_1->mdaoType != MDAO_TYPE_BASE_SKELETON) {
+  else if (model->mdaoType != MDAO_TYPE_BASE_SKELETON) {
     return false;
   }
   return true;
@@ -480,19 +482,19 @@ bool __cdecl R_MDAO_IsBoneValid(XModel *param_1,int param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_MDAO_CalcPose(DObj *param_1,GfxSceneEntity *param_2)
+void __cdecl R_MDAO_CalcPose(DObj *obj,GfxSceneEntity *sceneEnt)
 
 {
   byte bVar1;
   ushort uVar2;
   bool bVar3;
   int iVar4;
-  XModel *pXVar5;
+  XModel *model;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  DObjPartBits *pDVar10;
+  DObjPartBits *pDVar9;
   undefined1 auStackY_e8 [32];
   int local_98;
   longlong local_88;
@@ -500,32 +502,32 @@ void __cdecl R_MDAO_CalcPose(DObj *param_1,GfxSceneEntity *param_2)
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar6 = 0;
-  pDVar10 = &local_70;
+  uVar5 = 0;
+  pDVar9 = &local_70;
   do {
-    *(undefined1 (*) [16])pDVar10 = (undefined1  [16])0x0;
-    pDVar10 = (DObjPartBits *)&pDVar10->field_0x10;
-    uVar6 = uVar6 + 1;
-  } while (uVar6 < 2);
-  iVar4 = DObjGetNumModels(param_1);
-  uVar6 = 0;
-  bVar3 = CG_Pose_IsHierarchyFlattened((param_2->info).pose);
+    *(undefined1 (*) [16])pDVar9 = (undefined1  [16])0x0;
+    pDVar9 = (DObjPartBits *)&pDVar9->field_0x10;
+    uVar5 = uVar5 + 1;
+  } while (uVar5 < 2);
+  iVar4 = DObjGetNumModels(obj);
+  uVar5 = 0;
+  bVar3 = CG_Pose_IsHierarchyFlattened((sceneEnt->info).pose);
   if ((!bVar3) && (local_98 = 0, 0 < iVar4)) {
     local_88 = 0;
     do {
-      uVar9 = 0;
-      pXVar5 = DObjGetModel(param_1,local_98);
-      if (pXVar5 == (XModel *)0x0) {
+      uVar8 = 0;
+      model = DObjGetModel(obj,local_98);
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x137,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      if ((param_2->lods[local_88] != '\x06') && (pXVar5->mdaoType != MDAO_TYPE_NONE)) {
-        if (pXVar5->mdaoType == MDAO_TYPE_VOLUME) {
-          if (pXVar5->mdaoVolumeCount != 0) {
-            uVar8 = (ulonglong)pXVar5->mdaoVolumeCount;
+      if ((sceneEnt->lods[local_88] != '\x06') && (model->mdaoType != MDAO_TYPE_NONE)) {
+        if (model->mdaoType == MDAO_TYPE_VOLUME) {
+          if (model->mdaoVolumeCount != 0) {
+            uVar7 = (ulonglong)model->mdaoVolumeCount;
             do {
-              uVar2 = *(ushort *)((longlong)pXVar5->mdaoVolumes->cellCount + uVar9 + 6);
+              uVar2 = *(ushort *)((longlong)model->mdaoVolumes->cellCount + uVar8 + 6);
               if (1 < (ushort)(uVar2 - 0xfe)) {
                 if (0xff < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -537,38 +539,38 @@ void __cdecl R_MDAO_CalcPose(DObj *param_1,GfxSceneEntity *param_2)
                      *(uint *)(&local_70.field_0x0 + (ulonglong)(uVar2 >> 5) * 4) |
                      0x80000000U >> ((byte)uVar2 & 0x1f);
               }
-              uVar9 = uVar9 + 0x28;
-              uVar8 = uVar8 - 1;
-            } while (uVar8 != 0);
+              uVar8 = uVar8 + 0x28;
+              uVar7 = uVar7 - 1;
+            } while (uVar7 != 0);
           }
         }
         else {
-          bVar1 = pXVar5->numBones;
+          bVar1 = model->numBones;
           if (bVar1 != 0) {
             do {
-              bVar3 = R_MDAO_IsBoneValid(pXVar5,(int)uVar9);
+              bVar3 = R_MDAO_IsBoneValid(model,(int)uVar8);
               if (bVar3) {
-                if (param_1->numBones <= uVar6) {
+                if (obj->numBones <= uVar5) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",
                                      0x159,ASSERT_TYPE_ASSERT,
                                      "(unsigned)( boneIndex ) < (unsigned)( obj->numBones )",
                                      "boneIndex doesn\'t index obj->numBones\n\t%i not in [0, %i)");
                 }
-                if (0xff < uVar6) {
+                if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                *(uint *)(&local_70.field_0x0 + (ulonglong)(uVar6 >> 5) * 4) =
-                     *(uint *)(&local_70.field_0x0 + (ulonglong)(uVar6 >> 5) * 4) |
-                     0x80000000U >> ((byte)uVar6 & 0x1f);
+                *(uint *)(&local_70.field_0x0 + (ulonglong)(uVar5 >> 5) * 4) =
+                     *(uint *)(&local_70.field_0x0 + (ulonglong)(uVar5 >> 5) * 4) |
+                     0x80000000U >> ((byte)uVar5 & 0x1f);
               }
-              uVar7 = (int)uVar9 + 1;
-              uVar9 = (ulonglong)uVar7;
-              uVar6 = uVar6 + 1;
-            } while ((int)uVar7 < (int)(uint)bVar1);
+              uVar6 = (int)uVar8 + 1;
+              uVar8 = (ulonglong)uVar6;
+              uVar5 = uVar5 + 1;
+            } while ((int)uVar6 < (int)(uint)bVar1);
           }
         }
       }
@@ -576,7 +578,7 @@ void __cdecl R_MDAO_CalcPose(DObj *param_1,GfxSceneEntity *param_2)
       local_88 = local_88 + 1;
     } while (local_88 < iVar4);
   }
-  CG_LocationTraceDobjCalcPose(param_1,(param_2->info).pose,&local_70);
+  CG_LocationTraceDobjCalcPose(obj,(sceneEnt->info).pose,&local_70);
   return;
 }
 
@@ -605,8 +607,8 @@ void __cdecl R_MDAO_CalcPose(DObj *param_1,GfxSceneEntity *param_2)
 
 void __cdecl
 R_MDAO_AddVolumeOccluder
-          (GfxViewInfo *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,ExtentBounds *param_4,
-          ushort *param_5,float param_6,GfxImage *param_7)
+          (GfxViewInfo *viewInfo,vec3_t *positionWs,tmat33_t<vec3_t> *rotationWs,
+          ExtentBounds *bounds,ushort *cellCount,float fadeoutFactor,GfxImage *volumeData)
 
 {
   long *plVar1;
@@ -650,48 +652,48 @@ R_MDAO_AddVolumeOccluder
   *plVar1 = *plVar1 + 1;
   UNLOCK();
   if (iVar3 < 0x80) {
-    local_1b8.v[0] = ((param_4->maxs).v[0] + (param_4->mins).v[0]) * 0.5;
+    local_1b8.v[0] = ((bounds->maxs).v[0] + (bounds->mins).v[0]) * 0.5;
     auVar10 = ZEXT464((uint)local_1b8.v[0]);
-    local_1b8.v[1] = ((param_4->maxs).v[1] + (param_4->mins).v[1]) * 0.5;
+    local_1b8.v[1] = ((bounds->maxs).v[1] + (bounds->mins).v[1]) * 0.5;
     auVar15 = ZEXT464((uint)local_1b8.v[1]);
-    local_1b8.v[2] = ((param_4->maxs).v[2] + (param_4->mins).v[2]) * 0.5;
+    local_1b8.v[2] = ((bounds->maxs).v[2] + (bounds->mins).v[2]) * 0.5;
     auVar16 = ZEXT464((uint)local_1b8.v[2]);
-    auVar14 = ZEXT464((uint)((param_4->maxs).v[2] - local_1b8.v[2]));
+    auVar14 = ZEXT464((uint)((bounds->maxs).v[2] - local_1b8.v[2]));
     lVar7 = (longlong)iVar3 * 0xd0;
-    auVar12 = ZEXT464((uint)((param_4->maxs).v[0] - local_1b8.v[0]));
-    auVar13 = ZEXT464((uint)((param_4->maxs).v[1] - local_1b8.v[1]));
+    auVar12 = ZEXT464((uint)((bounds->maxs).v[0] - local_1b8.v[0]));
+    auVar13 = ZEXT464((uint)((bounds->maxs).v[1] - local_1b8.v[1]));
     MatrixIdentity44(&local_198);
-    MatrixTransformVector(&local_1b8,param_3,&local_1a8);
+    MatrixTransformVector(&local_1b8,rotationWs,&local_1a8);
     local_198._48_4_ =
-         (local_1a8.v[0] + param_2->v[0]) - *(float *)((longlong)&param_1->field0_0x0 + 0x100);
-    local_158._16_8_ = *(undefined8 *)(param_3->m + 1);
+         (local_1a8.v[0] + positionWs->v[0]) - *(float *)((longlong)&viewInfo->field0_0x0 + 0x100);
+    local_158._16_8_ = *(undefined8 *)(rotationWs->m + 1);
     local_198._52_4_ =
-         (local_1a8.v[1] + param_2->v[1]) - *(float *)((longlong)&param_1->field0_0x0 + 0x104);
+         (local_1a8.v[1] + positionWs->v[1]) - *(float *)((longlong)&viewInfo->field0_0x0 + 0x104);
     fVar11 = auVar12._0_4_;
-    local_198._0_4_ = fVar11 * *(float *)param_3;
+    local_198._0_4_ = fVar11 * *(float *)rotationWs;
     local_198._56_4_ =
-         (local_1a8.v[2] + param_2->v[2]) - *(float *)((longlong)&param_1->field0_0x0 + 0x108);
+         (local_1a8.v[2] + positionWs->v[2]) - *(float *)((longlong)&viewInfo->field0_0x0 + 0x108);
     uStack_128 = CONCAT44(local_198._52_4_,local_198._48_4_);
     uStack_120 = CONCAT44(local_198._60_4_,local_198._56_4_);
-    local_138 = *(undefined8 *)(param_3->m + 2);
-    local_158._0_8_ = *(undefined8 *)param_3;
-    local_198._4_4_ = (param_3->_s_1).row0.v[1] * fVar11;
-    local_198._8_4_ = (param_3->_s_1).row0.v[2] * fVar11;
+    local_138 = *(undefined8 *)(rotationWs->m + 2);
+    local_158._0_8_ = *(undefined8 *)rotationWs;
+    local_198._4_4_ = (rotationWs->_s_1).row0.v[1] * fVar11;
+    local_198._8_4_ = (rotationWs->_s_1).row0.v[2] * fVar11;
     fVar11 = auVar13._0_4_;
-    local_198._16_4_ = param_3->m[1].v[0] * fVar11;
-    local_198._20_4_ = (param_3->_s_1).row1.v[1] * fVar11;
-    local_198._24_4_ = (param_3->_s_1).row1.v[2] * fVar11;
+    local_198._16_4_ = rotationWs->m[1].v[0] * fVar11;
+    local_198._20_4_ = (rotationWs->_s_1).row1.v[1] * fVar11;
+    local_198._24_4_ = (rotationWs->_s_1).row1.v[2] * fVar11;
     fVar11 = auVar14._0_4_;
-    local_198._32_4_ = param_3->m[2].v[0] * fVar11;
+    local_198._32_4_ = rotationWs->m[2].v[0] * fVar11;
     local_158._12_4_ = local_198._12_4_;
-    local_158._8_4_ = (param_3->_s_1).row0.v[2];
+    local_158._8_4_ = (rotationWs->_s_1).row0.v[2];
     uStack_13c = local_198._28_4_;
-    fStack_140 = (param_3->_s_1).row1.v[2];
+    fStack_140 = (rotationWs->_s_1).row1.v[2];
     uStack_12c = local_198._44_4_;
-    fStack_130 = (param_3->_s_1).row2.v[2];
-    local_198._36_4_ = (param_3->_s_1).row2.v[1] * fVar11;
-    local_198._40_4_ = (param_3->_s_1).row2.v[2] * fVar11;
-    MatrixMultiply44(&local_198,(tmat44_t<vec4_t> *)param_1,&local_118);
+    fStack_130 = (rotationWs->_s_1).row2.v[2];
+    local_198._36_4_ = (rotationWs->_s_1).row2.v[1] * fVar11;
+    local_198._40_4_ = (rotationWs->_s_1).row2.v[2] * fVar11;
+    MatrixMultiply44(&local_198,(tmat44_t<vec4_t> *)viewInfo,&local_118);
     MatrixInverse44((tmat44_t<vec4_t> *)local_158,(tmat44_t<vec4_t> *)(lVar7 + 0xb0 + lVar8));
     MatrixInverse44(&local_118,(tmat44_t<vec4_t> *)(lVar7 + 0x70 + lVar8));
     puVar2 = (undefined8 *)(lVar7 + 0x30 + lVar8);
@@ -704,15 +706,15 @@ R_MDAO_AddVolumeOccluder
     puVar2[1] = CONCAT44(local_198._44_4_,local_198._40_4_);
     puVar2[2] = CONCAT44(local_198._52_4_,local_198._48_4_);
     puVar2[3] = CONCAT44(local_198._60_4_,local_198._56_4_);
-    uVar6 = param_5[2];
-    if (param_5[1] < param_5[2]) {
-      uVar6 = param_5[1];
+    uVar6 = cellCount[2];
+    if (cellCount[1] < cellCount[2]) {
+      uVar6 = cellCount[1];
     }
-    if (*param_5 < uVar6) {
-      uVar6 = *param_5;
+    if (*cellCount < uVar6) {
+      uVar6 = *cellCount;
     }
-    *(float *)(lVar7 + 0xfc + lVar8) = param_6;
-    *(GfxImage **)(lVar7 + 0xf0 + lVar8) = param_7;
+    *(float *)(lVar7 + 0xfc + lVar8) = fadeoutFactor;
+    *(GfxImage **)(lVar7 + 0xf0 + lVar8) = volumeData;
     *(float *)(lVar7 + 0xf8 + lVar8) = 1.0 / (float)uVar6;
     if ((r_mdaoDrawOccluders->current).enabled != false) {
       auVar5 = vunpcklps_avx(auVar13._0_16_,auVar14._0_16_);
@@ -724,17 +726,17 @@ R_MDAO_AddVolumeOccluder
       local_1e8.halfSize.v[0] = (float)0;
       local_1e8.halfSize._4_8_ = auVar5._0_8_;
       local_1d0.halfSize._4_8_ = local_1e8.halfSize._4_8_;
-      CG_DebugBoxOriented(param_2,&local_1e8,param_3,&colorRed,0,0);
+      CG_DebugBoxOriented(positionWs,&local_1e8,rotationWs,&colorRed,0,0);
       local_1e8.halfSize.v[2] = (float)((ulonglong)local_1d0.halfSize._4_8_ >> 0x20);
       local_1e8.halfSize.v[1] = (float)uVar9;
       local_1e8.midPoint._0_8_ = local_1d0.midPoint._0_8_;
       local_1e8._8_8_ = local_1d0._8_8_;
-      CG_DebugBoxOriented(param_2,&local_1e8,param_3,&colorGreen,0,0);
+      CG_DebugBoxOriented(positionWs,&local_1e8,rotationWs,&colorGreen,0,0);
       local_1e8.halfSize.v[1] = (float)local_1d0.halfSize._4_8_;
       local_1e8.halfSize.v[2] = (float)uVar9;
       local_1e8._0_16_ = local_1d0._0_16_;
-      CG_DebugBoxOriented(param_2,&local_1e8,param_3,&colorBlue,0,0);
-      CG_DebugBoxOriented(param_2,&local_1d0,param_3,&colorOrange,0,0);
+      CG_DebugBoxOriented(positionWs,&local_1e8,rotationWs,&colorBlue,0,0);
+      CG_DebugBoxOriented(positionWs,&local_1d0,rotationWs,&colorOrange,0,0);
     }
   }
   else {
@@ -773,8 +775,8 @@ R_MDAO_AddVolumeOccluder
 
 void __cdecl
 R_MDAO_AddVolumeOccluders
-          (GfxViewInfo *param_1,DObj *param_2,cpose_t *param_3,GfxSceneEntity *param_4,
-          XModel *param_5,int param_6,float param_7)
+          (GfxViewInfo *viewInfo,DObj *obj,cpose_t *pose,GfxSceneEntity *sceneEnt,XModel *model,
+          int numBones,float fadeoutFactor)
 
 {
   ushort uVar1;
@@ -788,14 +790,14 @@ R_MDAO_AddVolumeOccluders
   undefined4 uVar9;
   ulonglong uVar10;
   longlong lVar11;
-  ExtentBounds *pEVar12;
-  vec3_t *pvVar13;
-  undefined1 auVar14 [16];
+  ExtentBounds *bounds;
+  vec3_t *pvVar12;
+  undefined1 auVar13 [16];
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
   undefined1 auStackY_288 [32];
   ulonglong local_238;
   undefined8 local_230;
@@ -821,27 +823,27 @@ R_MDAO_AddVolumeOccluders
   
   local_1e8 = 0xfffffffffffffffe;
   local_f0 = __security_cookie ^ (ulonglong)auStackY_288;
-  local_210 = param_5;
-  uVar1 = param_5->mdaoVolumeCount;
-  if ((uVar1 != 0) && (param_7 < 1.0)) {
-    local_208 = param_3;
-    GfxSceneEntity_GetPlacementOrigin(param_4,&local_220);
-    if (param_4 == (GfxSceneEntity *)0x0) {
+  local_210 = model;
+  uVar1 = model->mdaoVolumeCount;
+  if ((uVar1 != 0) && (fadeoutFactor < 1.0)) {
+    local_208 = pose;
+    GfxSceneEntity_GetPlacementOrigin(sceneEnt,&local_220);
+    if (sceneEnt == (GfxSceneEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_scene_api.h",0x229,
                          ASSERT_TYPE_ASSERT,"(sceneEnt)","%s");
     }
-    local_198._0_8_ = *(undefined8 *)&(param_4->placement).placement.quat;
-    local_198._8_8_ = *(undefined8 *)((longlong)&(param_4->placement).placement.quat + 8);
+    local_198._0_8_ = *(undefined8 *)&(sceneEnt->placement).placement.quat;
+    local_198._8_8_ = *(undefined8 *)((longlong)&(sceneEnt->placement).placement.quat + 8);
     QuatToAxis(&local_198,&local_168);
     lVar11 = 0;
     if (uVar1 != 0) {
       local_238 = (ulonglong)uVar1;
       uVar10 = local_238;
       do {
-        uVar1 = *(ushort *)((longlong)param_5->mdaoVolumes->cellCount + lVar11 + 6);
+        uVar1 = *(ushort *)((longlong)model->mdaoVolumes->cellCount + lVar11 + 6);
         if ((1 < (ushort)(uVar1 - 0xfe)) &&
-           (iVar6 = DObjSkelIsBoneUpToDate(param_2,(uint)uVar1), iVar6 == 0)) {
+           (iVar6 = DObjSkelIsBoneUpToDate(obj,(uint)uVar1), iVar6 == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x1d0,
                              ASSERT_TYPE_ASSERT,
@@ -851,17 +853,17 @@ R_MDAO_AddVolumeOccluders
         uVar10 = uVar10 - 1;
       } while (uVar10 != 0);
       lVar11 = 0;
-      fVar19 = 0.0;
+      fVar18 = 0.0;
       do {
         uVar9 = local_220.v[2];
-        pEVar12 = (ExtentBounds *)((longlong)local_210->mdaoVolumes->cellCount + lVar11 + -0x18);
-        fVar2 = ((pEVar12->maxs).v[0] + (pEVar12->mins).v[0]) * 0.5;
-        fVar3 = ((pEVar12->maxs).v[1] + (pEVar12->mins).v[1]) * 0.5;
-        fVar4 = ((pEVar12->maxs).v[2] + (pEVar12->mins).v[2]) * 0.5;
-        fVar15 = (pEVar12->maxs).v[0] - fVar2;
-        fVar18 = (pEVar12->maxs).v[1] - fVar3;
-        fVar16 = (pEVar12->maxs).v[2] - fVar4;
-        fVar18 = SQRT(fVar18 * fVar18 + fVar15 * fVar15 + fVar16 * fVar16);
+        bounds = (ExtentBounds *)((longlong)local_210->mdaoVolumes->cellCount + lVar11 + -0x18);
+        fVar2 = ((bounds->maxs).v[0] + (bounds->mins).v[0]) * 0.5;
+        fVar3 = ((bounds->maxs).v[1] + (bounds->mins).v[1]) * 0.5;
+        fVar4 = ((bounds->maxs).v[2] + (bounds->mins).v[2]) * 0.5;
+        fVar14 = (bounds->maxs).v[0] - fVar2;
+        fVar17 = (bounds->maxs).v[1] - fVar3;
+        fVar15 = (bounds->maxs).v[2] - fVar4;
+        fVar17 = SQRT(fVar17 * fVar17 + fVar14 * fVar14 + fVar15 * fVar15);
         local_1d0._0_4_ = local_168._0_4_;
         local_1d0._4_4_ = local_168._4_4_;
         local_1d0._8_4_ = local_168._8_4_;
@@ -874,70 +876,70 @@ R_MDAO_AddVolumeOccluders
         local_230 = local_220._0_8_;
         local_1e0 = local_220._0_8_;
         local_1d8 = local_220.v[2];
-        uVar1 = *(ushort *)((longlong)&pEVar12[1].mins + 6);
-        fVar15 = fVar4;
+        uVar1 = *(ushort *)((longlong)&bounds[1].mins + 6);
+        fVar14 = fVar4;
         if ((ushort)(uVar1 - 0xfe) < 2) {
 LAB_1420d4b39:
           iVar6 = 0;
-          pvVar8 = param_1->frustumPlanes;
+          pvVar8 = viewInfo->frustumPlanes;
           do {
             if ((fVar3 * (float)local_1d0._16_4_ + (float)local_1d0._4_4_ * fVar2 +
                  (float)local_1d0._28_4_ * fVar4 + local_1e0._4_4_) * pvVar8->v[1] +
                 (fVar3 * (float)local_1d0._12_4_ + (float)local_1d0._0_4_ * fVar2 +
-                 fVar15 * (float)local_1d0._24_4_ + (float)local_1e0) * pvVar8->v[0] +
+                 fVar14 * (float)local_1d0._24_4_ + (float)local_1e0) * pvVar8->v[0] +
                 ((float)local_1d0._20_4_ * fVar3 + (float)local_1d0._8_4_ * fVar2 +
-                 (float)local_1d0._32_4_ * fVar4 + local_1d8) * pvVar8->v[2] + pvVar8->v[3] + fVar18
-                <= fVar19) goto LAB_1420d4c11;
+                 (float)local_1d0._32_4_ * fVar4 + local_1d8) * pvVar8->v[2] + pvVar8->v[3] + fVar17
+                <= fVar18) goto LAB_1420d4c11;
             iVar6 = iVar6 + 1;
             pvVar8 = pvVar8 + 1;
           } while (iVar6 < 4);
           local_1f8._0_8_ = local_230;
           local_1f8.v[2] = (float)uVar9;
           R_MDAO_AddVolumeOccluder
-                    (param_1,&local_1f8,&local_1d0,pEVar12,(ushort *)(pEVar12 + 1),param_7,
-                     *(GfxImage **)((longlong)&pEVar12[1].mins + 8));
+                    (viewInfo,&local_1f8,&local_1d0,bounds,(ushort *)(bounds + 1),fadeoutFactor,
+                     *(GfxImage **)((longlong)&bounds[1].mins + 8));
         }
-        else if (((param_4->field_0x56c & 0x80) == 0) ||
+        else if (((sceneEnt->field_0x56c & 0x80) == 0) ||
                 (bVar5 = FX_Dismemberment_IsBoneDismembered
-                                   (((param_1->input).data)->localClientNum,param_2,(uint)uVar1,true
-                                   ), !bVar5)) {
-          pDVar7 = DObjGetRotTransArray(param_2);
+                                   (((viewInfo->input).data)->localClientNum,obj,(uint)uVar1,true),
+                !bVar5)) {
+          pDVar7 = DObjGetRotTransArray(obj);
           if (pDVar7 != (DObjAnimMat *)0x0) {
-            CG_DObjGetWorldBoneMatrix(local_208,param_2,(uint)uVar1,&local_118,&local_1a8);
+            CG_DObjGetWorldBoneMatrix(local_208,obj,(uint)uVar1,&local_118,&local_1a8);
             AxisToQuat(&local_118,&local_188);
-            DObjGetBasePoseMatrix(param_2,uVar1,(DObjAnimMat *)&local_138._s_1);
-            fVar15 = -local_138.v[0];
-            fVar16 = -local_138.v[1];
-            fVar17 = -local_138.v[2];
+            DObjGetBasePoseMatrix(obj,uVar1,(DObjAnimMat *)&local_138._s_1);
+            fVar14 = -local_138.v[0];
+            fVar15 = -local_138.v[1];
+            fVar16 = -local_138.v[2];
             local_178.v[0] =
-                 (fVar15 * local_188.v[3] + local_188.v[0] * local_138.v[3] +
-                 fVar17 * local_188.v[1]) - fVar16 * local_188.v[2];
+                 (fVar14 * local_188.v[3] + local_188.v[0] * local_138.v[3] +
+                 fVar16 * local_188.v[1]) - fVar15 * local_188.v[2];
             local_178.v[1] =
-                 (fVar16 * local_188.v[3] - fVar17 * local_188.v[0]) +
-                 local_188.v[1] * local_138.v[3] + fVar15 * local_188.v[2];
+                 (fVar15 * local_188.v[3] - fVar16 * local_188.v[0]) +
+                 local_188.v[1] * local_138.v[3] + fVar14 * local_188.v[2];
             local_178.v[2] =
-                 ((fVar16 * local_188.v[0] + fVar17 * local_188.v[3]) - fVar15 * local_188.v[1]) +
+                 ((fVar15 * local_188.v[0] + fVar16 * local_188.v[3]) - fVar14 * local_188.v[1]) +
                  local_188.v[2] * local_138.v[3];
             local_178.v[3] =
-                 ((local_188.v[3] * local_138.v[3] - fVar15 * local_188.v[0]) -
-                 fVar16 * local_188.v[1]) - fVar17 * local_188.v[2];
+                 ((local_188.v[3] * local_138.v[3] - fVar14 * local_188.v[0]) -
+                 fVar15 * local_188.v[1]) - fVar16 * local_188.v[2];
             QuatToAxis(&local_178,&local_1d0);
             uVar9 = local_1a8.v[2] -
                     (local_124 * (float)local_1d0._20_4_ + local_128 * (float)local_1d0._8_4_ +
                     (float)local_1d0._32_4_ * local_120);
-            auVar14._4_4_ = (int)((ulonglong)local_1e0 >> 0x20);
-            auVar14._0_4_ =
+            auVar13._4_4_ = (int)((ulonglong)local_1e0 >> 0x20);
+            auVar13._0_4_ =
                  local_1a8.v[0] -
                  (local_124 * (float)local_1d0._12_4_ + local_128 * (float)local_1d0._0_4_ +
                  (float)local_1d0._24_4_ * local_120);
-            auVar14._8_8_ = 0;
-            auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)(local_1a8.v[1] -
+            auVar13._8_8_ = 0;
+            auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(local_1a8.v[1] -
                                                           (local_124 * (float)local_1d0._16_4_ +
                                                            local_128 * (float)local_1d0._4_4_ +
                                                           (float)local_1d0._28_4_ * local_120))),
                                     0x10);
-            local_230 = auVar14._0_8_;
-            fVar15 = fVar4;
+            local_230 = auVar13._0_8_;
+            fVar14 = fVar4;
             local_1e0 = local_230;
             local_1d8 = (float)uVar9;
           }
@@ -948,10 +950,10 @@ LAB_1420d4c11:
         local_238 = local_238 - 1;
       } while (local_238 != 0);
     }
-    pvVar13 = &local_220;
+    pvVar12 = &local_220;
     for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-      *(undefined1 *)pvVar13 = 0;
-      pvVar13 = (vec3_t *)((longlong)&(pvVar13->_s_1).x + 1);
+      *(undefined1 *)pvVar12 = 0;
+      pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
     }
   }
   return;
@@ -986,7 +988,8 @@ LAB_1420d4c11:
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-R_MDAO_SetupGlobalFrameData(GfxViewInfo *param_1,float param_2,float param_3,float param_4)
+R_MDAO_SetupGlobalFrameData
+          (GfxViewInfo *viewInfo,float cullDistance,float fadeDistance,float boneSizeThreshold)
 
 {
   undefined1 auVar1 [16];
@@ -998,31 +1001,31 @@ R_MDAO_SetupGlobalFrameData(GfxViewInfo *param_1,float param_2,float param_3,flo
   
   pdVar2 = r_mdaoCapsuleStrength;
   uVar5 = (ulonglong)mdaoGlob.frame;
-  if (param_3 == 0.0) {
-    param_3 = (r_mdaoOccluderFadeOutStartDistance->current).value;
+  if (fadeDistance == 0.0) {
+    fadeDistance = (r_mdaoOccluderFadeOutStartDistance->current).value;
   }
-  if (param_2 == 0.0) {
-    param_2 = (r_mdaoOccluderCullDistance->current).value;
+  if (cullDistance == 0.0) {
+    cullDistance = (r_mdaoOccluderCullDistance->current).value;
   }
-  if (param_4 == 0.0) {
-    param_4 = (float)(r_mdaoMinBoneBoundsToOcclude->current).integer;
+  if (boneSizeThreshold == 0.0) {
+    boneSizeThreshold = (float)(r_mdaoMinBoneBoundsToOcclude->current).integer;
   }
-  auVar1 = vmaxss_avx(ZEXT416((uint)(param_2 - param_3)),ZEXT416(0x3a83126f));
+  auVar1 = vmaxss_avx(ZEXT416((uint)(cullDistance - fadeDistance)),ZEXT416(0x3a83126f));
   fVar6 = -1.0 / auVar1._0_4_;
   mdaoGlob.frameData[uVar5].fadeParams[0] = fVar6;
-  mdaoGlob.frameData[uVar5].fadeParams[1] = 1.0 - fVar6 * param_3;
+  mdaoGlob.frameData[uVar5].fadeParams[1] = 1.0 - fVar6 * fadeDistance;
   pdVar3 = r_mdaoVolumeStrength;
   mdaoGlob.frameData[uVar5].capsuleMdaoStrength = (float)(pdVar2->current).integer;
   pdVar2 = r_mdaoBoneInfluenceRadiusScale;
   mdaoGlob.frameData[uVar5].volumeMdaoStrength = (float)(pdVar3->current).integer;
   mdaoGlob.frameData[uVar5].influenceRadiusScale = (float)(pdVar2->current).integer;
   pGVar4 = frontEndDataOut;
-  mdaoGlob.frameData[uVar5].cullDistance = param_2;
-  mdaoGlob.frameData[uVar5].fadeDistance = param_3;
-  mdaoGlob.frameData[uVar5].boneSizeThreshold = param_4;
+  mdaoGlob.frameData[uVar5].cullDistance = cullDistance;
+  mdaoGlob.frameData[uVar5].fadeDistance = fadeDistance;
+  mdaoGlob.frameData[uVar5].boneSizeThreshold = boneSizeThreshold;
   mdaoGlob.frameData[uVar5].fadeoutRadiusScale = 0.85;
   MatrixTransformDir44
-            (&(pGVar4->sunShadow).lightDir,(tmat44_t<vec4_t> *)param_1,
+            (&(pGVar4->sunShadow).lightDir,(tmat44_t<vec4_t> *)viewInfo,
              &mdaoGlob.frameData[uVar5].sunDirVs);
   return;
 }
@@ -1057,21 +1060,21 @@ R_MDAO_SetupGlobalFrameData(GfxViewInfo *param_1,float param_2,float param_3,flo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_MDAO_AddEntityOccluders(GfxViewInfo *param_1,GfxSceneEntity *param_2)
+void __cdecl R_MDAO_AddEntityOccluders(GfxViewInfo *viewInfo,GfxSceneEntity *sceneEnt)
 
 {
-  DObj *pDVar1;
-  bool bVar2;
-  int iVar3;
-  ulonglong uVar4;
-  XModel *pXVar5;
-  longlong lVar6;
-  int iVar7;
-  int iVar8;
-  long *plVar9;
-  vec3_t *pvVar10;
-  float fVar11;
-  float fVar12;
+  DObj *obj;
+  bool bVar1;
+  int iVar2;
+  ulonglong uVar3;
+  XModel *model;
+  longlong lVar4;
+  int boneIndex;
+  int boneIndex_00;
+  long *plVar5;
+  vec3_t *pvVar6;
+  float fVar7;
+  float fadeoutFactor;
   undefined1 auStackY_8118 [32];
   int local_80d8;
   float local_80d4;
@@ -1086,22 +1089,22 @@ void __cdecl R_MDAO_AddEntityOccluders(GfxViewInfo *param_1,GfxSceneEntity *para
   
   local_80b0 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_8118;
-  if (param_1 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x247,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  if (param_2 != (GfxSceneEntity *)0x0) {
-    pDVar1 = param_2->obj;
-    if (pDVar1 == (DObj *)0x0) {
+  if (sceneEnt != (GfxSceneEntity *)0x0) {
+    obj = sceneEnt->obj;
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x24a,
                          ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    uVar4 = (ulonglong)mdaoGlob.frame;
-    if (((param_2->info).pose)->isMayhem == false) {
-      plVar9 = &((param_2->info).pose)->mdaoCullIn;
-      if (((ulonglong)plVar9 & 3) != 0) {
+    uVar3 = (ulonglong)mdaoGlob.frame;
+    if (((sceneEnt->info).pose)->isMayhem == false) {
+      plVar5 = &((sceneEnt->info).pose)->mdaoCullIn;
+      if (((ulonglong)plVar5 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                            0x5d,ASSERT_TYPE_ASSERT,
@@ -1109,85 +1112,85 @@ void __cdecl R_MDAO_AddEntityOccluders(GfxViewInfo *param_1,GfxSceneEntity *para
                           );
       }
       LOCK();
-      iVar3 = *plVar9;
-      *plVar9 = 1;
+      iVar2 = *plVar5;
+      *plVar5 = 1;
       UNLOCK();
-      if (iVar3 != 1) {
-        GfxSceneEntity_GetPlacementOrigin(param_2,&local_80c0);
-        bVar2 = R_MDAO_OccludersVisible
-                          (param_1,&local_80c0,mdaoGlob.frameData[uVar4].cullDistance,&local_80d4);
-        if (bVar2) {
+      if (iVar2 != 1) {
+        GfxSceneEntity_GetPlacementOrigin(sceneEnt,&local_80c0);
+        bVar1 = R_MDAO_OccludersVisible
+                          (viewInfo,&local_80c0,mdaoGlob.frameData[uVar3].cullDistance,&local_80d4);
+        if (bVar1) {
           Sys_ProfBeginNamedEvent(0xffd2691e,"R_MDAO_AddEntityOccluders");
-          local_8098._0_8_ = *(undefined8 *)&param_1->field0_0x0;
-          local_8098._8_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 8);
-          local_8098._16_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x10);
-          local_8098._24_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x18);
-          local_8098._32_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x20);
-          local_8098._40_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x28);
-          local_8098._48_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x30);
-          local_8098._56_8_ = *(undefined8 *)((longlong)&param_1->field0_0x0 + 0x38);
-          local_80a8.v[0] = -*(float *)((longlong)&param_1->field0_0x0 + 0x100);
-          local_80a8.v[1] = -*(float *)((longlong)&param_1->field0_0x0 + 0x104);
-          local_80a8.v[2] = -*(float *)((longlong)&param_1->field0_0x0 + 0x108);
+          local_8098._0_8_ = *(undefined8 *)&viewInfo->field0_0x0;
+          local_8098._8_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 8);
+          local_8098._16_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x10);
+          local_8098._24_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x18);
+          local_8098._32_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x20);
+          local_8098._40_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x28);
+          local_8098._48_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x30);
+          local_8098._56_8_ = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x38);
+          local_80a8.v[0] = -*(float *)((longlong)&viewInfo->field0_0x0 + 0x100);
+          local_80a8.v[1] = -*(float *)((longlong)&viewInfo->field0_0x0 + 0x104);
+          local_80a8.v[2] = -*(float *)((longlong)&viewInfo->field0_0x0 + 0x108);
           MatrixTransformDir44
-                    (&local_80a8,(tmat44_t<vec4_t> *)param_1,(vec4_t *)(local_8098 + 0x30));
-          iVar3 = DObjGetNumModels(pDVar1);
-          R_MDAO_CalcPose(pDVar1,param_2);
-          iVar7 = 0;
+                    (&local_80a8,(tmat44_t<vec4_t> *)viewInfo,(vec4_t *)(local_8098 + 0x30));
+          iVar2 = DObjGetNumModels(obj);
+          R_MDAO_CalcPose(obj,sceneEnt);
+          boneIndex = 0;
           local_80d8 = 0;
-          local_80c8 = (longlong)iVar3;
-          if (0 < iVar3) {
+          local_80c8 = (longlong)iVar2;
+          if (0 < iVar2) {
             local_80d0 = 0;
-            fVar11 = 0.0;
-            fVar12 = local_80d4;
+            fVar7 = 0.0;
+            fadeoutFactor = local_80d4;
             do {
-              lVar6 = local_80d0;
-              pXVar5 = DObjGetModel(pDVar1,local_80d8);
-              if (pXVar5 == (XModel *)0x0) {
+              lVar4 = local_80d0;
+              model = DObjGetModel(obj,local_80d8);
+              if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x274
                                    ,ASSERT_TYPE_ASSERT,"(model)","%s");
               }
-              if ((param_2->lods[lVar6] != '\x06') && (pXVar5->mdaoType != MDAO_TYPE_NONE)) {
-                iVar3 = XModelNumBones(pXVar5);
-                if (pXVar5->mdaoType == MDAO_TYPE_VOLUME) {
+              if ((sceneEnt->lods[lVar4] != '\x06') && (model->mdaoType != MDAO_TYPE_NONE)) {
+                iVar2 = XModelNumBones(model);
+                if (model->mdaoType == MDAO_TYPE_VOLUME) {
                   R_MDAO_AddVolumeOccluders
-                            (param_1,pDVar1,(param_2->info).pose,param_2,pXVar5,iVar3,fVar12);
+                            (viewInfo,obj,(sceneEnt->info).pose,sceneEnt,model,iVar2,fadeoutFactor);
                 }
-                else if ((pXVar5->mdaoType != MDAO_TYPE_NONE) &&
-                        (fVar11 < mdaoGlob.frameData[uVar4].capsuleMdaoStrength)) {
-                  DObjGetBoneInfo(pDVar1,local_8058);
-                  iVar8 = 0;
-                  lVar6 = local_80d0;
-                  if (0 < iVar3) {
+                else if ((model->mdaoType != MDAO_TYPE_NONE) &&
+                        (fVar7 < mdaoGlob.frameData[uVar3].capsuleMdaoStrength)) {
+                  DObjGetBoneInfo(obj,local_8058);
+                  boneIndex_00 = 0;
+                  lVar4 = local_80d0;
+                  if (0 < iVar2) {
                     do {
-                      bVar2 = R_MDAO_IsBoneValid(pXVar5,iVar8);
-                      if ((bVar2) &&
-                         (((param_2->field_0x56c & 0x80) == 0 ||
-                          (bVar2 = FX_Dismemberment_IsBoneDismembered
-                                             (((param_1->input).data)->localClientNum,pDVar1,iVar8,
-                                              true), !bVar2)))) {
+                      bVar1 = R_MDAO_IsBoneValid(model,boneIndex_00);
+                      if ((bVar1) &&
+                         (((sceneEnt->field_0x56c & 0x80) == 0 ||
+                          (bVar1 = FX_Dismemberment_IsBoneDismembered
+                                             (((viewInfo->input).data)->localClientNum,obj,
+                                              boneIndex_00,true), !bVar1)))) {
                         R_MDAO_AddCapsuleOccluder
-                                  (mdaoGlob.frameData + uVar4,param_1,(GfxMatrix *)local_8098,pDVar1
-                                   ,(param_2->info).pose,iVar7,local_8058,(Bounds *)0x0);
+                                  (mdaoGlob.frameData + uVar3,viewInfo,(GfxMatrix *)local_8098,obj,
+                                   (sceneEnt->info).pose,boneIndex,local_8058,(Bounds *)0x0);
                       }
-                      iVar8 = iVar8 + 1;
-                      iVar7 = iVar7 + 1;
-                      lVar6 = local_80d0;
-                    } while (iVar8 < iVar3);
+                      boneIndex_00 = boneIndex_00 + 1;
+                      boneIndex = boneIndex + 1;
+                      lVar4 = local_80d0;
+                    } while (boneIndex_00 < iVar2);
                   }
                 }
               }
               local_80d8 = local_80d8 + 1;
-              local_80d0 = lVar6 + 1;
+              local_80d0 = lVar4 + 1;
             } while (local_80d0 < local_80c8);
           }
           Sys_ProfEndNamedEvent();
         }
-        pvVar10 = &local_80c0;
-        for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-          *(undefined1 *)pvVar10 = 0;
-          pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+        pvVar6 = &local_80c0;
+        for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+          *(undefined1 *)pvVar6 = 0;
+          pvVar6 = (vec3_t *)((longlong)pvVar6 + 1);
         }
       }
     }
@@ -1242,10 +1245,10 @@ uint __cdecl R_MDAO_ToggleFrame(void)
 
 // 1420D58B0  R_MDAO_ResetVolumesProcessed  (gfx_d3d/r_mdao.cpp:701)
 
-void __cdecl R_MDAO_ResetVolumesProcessed(DynEntityPose *param_1)
+void __cdecl R_MDAO_ResetVolumesProcessed(DynEntityPose *dynEntPose)
 
 {
-  param_1->mdaoVolumesProcessed = 0;
+  dynEntPose->mdaoVolumesProcessed = 0;
   return;
 }
 
@@ -1267,20 +1270,20 @@ void __cdecl R_MDAO_ResetVolumesProcessed(DynEntityPose *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_MDAO_ResetVolumesProcessed(GfxSceneModel *param_1)
+void __cdecl R_MDAO_ResetVolumesProcessed(GfxSceneModel *sceneModel)
 
 {
-  param_1->mdaoVolumesProcessed = 0;
+  sceneModel->mdaoVolumesProcessed = 0;
   return;
 }
 
 
 // 1420D58C0  R_MDAO_ResetVolumesProcessed  (gfx_d3d/r_mdao.cpp:722)
 
-void __cdecl R_MDAO_ResetVolumesProcessed(GfxBrushModel *param_1)
+void __cdecl R_MDAO_ResetVolumesProcessed(GfxBrushModel *brushModel)
 
 {
-  (param_1->writable).mdaoVolumeProcessed = 0;
+  (brushModel->writable).mdaoVolumeProcessed = 0;
   return;
 }
 
@@ -1314,17 +1317,17 @@ void __cdecl R_MDAO_ResetVolumesProcessed(GfxBrushModel *param_1)
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-R_MDAO_AddDynModelEntityOccluders(GfxViewInfo *param_1,DynEntityPose *param_2,XModel *param_3)
+R_MDAO_AddDynModelEntityOccluders(GfxViewInfo *viewInfo,DynEntityPose *dynEntPose,XModel *model)
 
 {
   long *plVar1;
-  vec3_t *pvVar2;
-  int iVar3;
-  ushort uVar4;
-  bool bVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  ExtentBounds *pEVar8;
+  vec3_t *position;
+  int iVar2;
+  ushort uVar3;
+  bool bVar4;
+  longlong lVar5;
+  ulonglong uVar6;
+  ExtentBounds *bounds;
   undefined1 auStackY_c8 [32];
   float local_88 [4];
   vec3_t local_78;
@@ -1332,38 +1335,39 @@ R_MDAO_AddDynModelEntityOccluders(GfxViewInfo *param_1,DynEntityPose *param_2,XM
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (DynEntityPose *)0x0) {
+  if (dynEntPose == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mdao.cpp",0x2dc,
                        ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
   }
-  if (param_3 != (XModel *)0x0) {
-    plVar1 = &param_2->mdaoVolumesProcessed;
+  if (model != (XModel *)0x0) {
+    plVar1 = &dynEntPose->mdaoVolumesProcessed;
     if (((ulonglong)plVar1 & 3) == 0) {
       LOCK();
-      iVar3 = *plVar1;
+      iVar2 = *plVar1;
       *plVar1 = -1;
       UNLOCK();
-      if (iVar3 != -1) {
-        pvVar2 = &(param_2->pose).origin;
-        bVar5 = R_MDAO_OccludersVisible
-                          (param_1,pvVar2,mdaoGlob.frameData[mdaoGlob.frame].cullDistance,local_88);
-        if ((bVar5) && (local_88[0] < 1.0)) {
-          uVar4 = param_3->mdaoVolumeCount;
-          QuatToAxis(&(param_2->pose).quat,&local_68);
-          lVar6 = 0;
-          if (uVar4 != 0) {
-            uVar7 = (ulonglong)uVar4;
+      if (iVar2 != -1) {
+        position = &(dynEntPose->pose).origin;
+        bVar4 = R_MDAO_OccludersVisible
+                          (viewInfo,position,mdaoGlob.frameData[mdaoGlob.frame].cullDistance,
+                           local_88);
+        if ((bVar4) && (local_88[0] < 1.0)) {
+          uVar3 = model->mdaoVolumeCount;
+          QuatToAxis(&(dynEntPose->pose).quat,&local_68);
+          lVar5 = 0;
+          if (uVar3 != 0) {
+            uVar6 = (ulonglong)uVar3;
             do {
-              local_78.v[2] = (param_2->pose).origin.v[2];
-              local_78._0_8_ = *(undefined8 *)pvVar2;
-              pEVar8 = (ExtentBounds *)((longlong)param_3->mdaoVolumes->cellCount + lVar6 + -0x18);
+              local_78.v[2] = (dynEntPose->pose).origin.v[2];
+              local_78._0_8_ = *(undefined8 *)position;
+              bounds = (ExtentBounds *)((longlong)model->mdaoVolumes->cellCount + lVar5 + -0x18);
               R_MDAO_AddVolumeOccluder
-                        (param_1,&local_78,&local_68,pEVar8,(ushort *)(pEVar8 + 1),local_88[0],
-                         *(GfxImage **)((longlong)&pEVar8[1].mins + 8));
-              lVar6 = lVar6 + 0x28;
-              uVar7 = uVar7 - 1;
-            } while (uVar7 != 0);
+                        (viewInfo,&local_78,&local_68,bounds,(ushort *)(bounds + 1),local_88[0],
+                         *(GfxImage **)((longlong)&bounds[1].mins + 8));
+              lVar5 = lVar5 + 0x28;
+              uVar6 = uVar6 - 1;
+            } while (uVar6 != 0);
           }
         }
       }
@@ -1401,7 +1405,8 @@ R_MDAO_AddDynModelEntityOccluders(GfxViewInfo *param_1,DynEntityPose *param_2,XM
 
 void __cdecl
 R_MDAO_AddDynBrushEntityOccluder
-          (GfxViewInfo *param_1,DynEntityPose *param_2,GfxBrushModel *param_3,MdaoVolume *param_4)
+          (GfxViewInfo *viewInfo,DynEntityPose *dynBrushPose,GfxBrushModel *brushModel,
+          MdaoVolume *volume)
 
 {
   long *plVar1;
@@ -1414,7 +1419,7 @@ R_MDAO_AddDynBrushEntityOccluder
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  plVar1 = &param_2->mdaoVolumesProcessed;
+  plVar1 = &dynBrushPose->mdaoVolumesProcessed;
   if (((ulonglong)plVar1 & 3) == 0) {
     LOCK();
     iVar2 = *plVar1;
@@ -1422,15 +1427,15 @@ R_MDAO_AddDynBrushEntityOccluder
     UNLOCK();
     if (((iVar2 != -1) &&
         (bVar3 = R_MDAO_OccludersVisible
-                           (param_1,&(param_3->writable).origin,
+                           (viewInfo,&(brushModel->writable).origin,
                             mdaoGlob.frameData[mdaoGlob.frame].cullDistance,local_88), bVar3)) &&
        (local_88[0] < 1.0)) {
-      QuatToAxis(&(param_3->writable).quat,&local_68);
-      local_78.v[2] = (param_3->writable).origin.v[2];
-      local_78._0_8_ = *(undefined8 *)&(param_3->writable).origin;
+      QuatToAxis(&(brushModel->writable).quat,&local_68);
+      local_78.v[2] = (brushModel->writable).origin.v[2];
+      local_78._0_8_ = *(undefined8 *)&(brushModel->writable).origin;
       R_MDAO_AddVolumeOccluder
-                (param_1,&local_78,&local_68,&param_4->bounds,param_4->cellCount,local_88[0],
-                 param_4->volumeData);
+                (viewInfo,&local_78,&local_68,&volume->bounds,volume->cellCount,local_88[0],
+                 volume->volumeData);
     }
     return;
   }
@@ -1469,17 +1474,17 @@ R_MDAO_AddDynBrushEntityOccluder
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_MDAO_AddModelOccluders(GfxViewInfo *param_1,GfxSceneModel *param_2)
+void __cdecl R_MDAO_AddModelOccluders(GfxViewInfo *viewInfo,GfxSceneModel *sceneModel)
 
 {
   long *plVar1;
   int iVar2;
   ushort uVar3;
   bool bVar4;
-  ExtentBounds *pEVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  float fVar8;
+  ExtentBounds *bounds;
+  ulonglong uVar5;
+  longlong lVar6;
+  float fadeoutFactor;
   undefined1 auStackY_c8 [32];
   float local_88 [4];
   vec3_t local_78;
@@ -1487,9 +1492,9 @@ void __cdecl R_MDAO_AddModelOccluders(GfxViewInfo *param_1,GfxSceneModel *param_
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  uVar3 = param_2->model->mdaoVolumeCount;
+  uVar3 = sceneModel->model->mdaoVolumeCount;
   if (uVar3 != 0) {
-    plVar1 = &param_2->mdaoVolumesProcessed;
+    plVar1 = &sceneModel->mdaoVolumesProcessed;
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -1502,22 +1507,23 @@ void __cdecl R_MDAO_AddModelOccluders(GfxViewInfo *param_1,GfxSceneModel *param_
     UNLOCK();
     if ((((iVar2 != -1) &&
          (bVar4 = R_MDAO_OccludersVisible
-                            (param_1,&(param_2->placement).base.origin,
+                            (viewInfo,&(sceneModel->placement).base.origin,
                              mdaoGlob.frameData[mdaoGlob.frame].cullDistance,local_88), bVar4)) &&
-        (local_88[0] < 1.0)) && (lVar7 = 0, uVar3 != 0)) {
-      uVar6 = (ulonglong)uVar3;
-      fVar8 = local_88[0];
+        (local_88[0] < 1.0)) && (lVar6 = 0, uVar3 != 0)) {
+      uVar5 = (ulonglong)uVar3;
+      fadeoutFactor = local_88[0];
       do {
-        pEVar5 = (ExtentBounds *)((longlong)param_2->model->mdaoVolumes->cellCount + lVar7 + -0x18);
-        QuatToAxis((vec4_t *)&param_2->placement,&local_68);
-        local_78.v[2] = (param_2->placement).base.origin.v[2];
-        local_78._0_8_ = *(undefined8 *)&(param_2->placement).base.origin;
+        bounds = (ExtentBounds *)
+                 ((longlong)sceneModel->model->mdaoVolumes->cellCount + lVar6 + -0x18);
+        QuatToAxis((vec4_t *)&sceneModel->placement,&local_68);
+        local_78.v[2] = (sceneModel->placement).base.origin.v[2];
+        local_78._0_8_ = *(undefined8 *)&(sceneModel->placement).base.origin;
         R_MDAO_AddVolumeOccluder
-                  (param_1,&local_78,&local_68,pEVar5,(ushort *)(pEVar5 + 1),fVar8,
-                   *(GfxImage **)((longlong)&pEVar5[1].mins + 8));
-        lVar7 = lVar7 + 0x28;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+                  (viewInfo,&local_78,&local_68,bounds,(ushort *)(bounds + 1),fadeoutFactor,
+                   *(GfxImage **)((longlong)&bounds[1].mins + 8));
+        lVar6 = lVar6 + 0x28;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
   }
   return;
@@ -1544,7 +1550,7 @@ void __cdecl R_MDAO_AddModelOccluders(GfxViewInfo *param_1,GfxSceneModel *param_
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-R_MDAO_AddBrushOccluder(GfxViewInfo *param_1,GfxBrushModel *param_2,MdaoVolume *param_3)
+R_MDAO_AddBrushOccluder(GfxViewInfo *viewInfo,GfxBrushModel *brushModel,MdaoVolume *volume)
 
 {
   long *plVar1;
@@ -1557,7 +1563,7 @@ R_MDAO_AddBrushOccluder(GfxViewInfo *param_1,GfxBrushModel *param_2,MdaoVolume *
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  plVar1 = &(param_2->writable).mdaoVolumeProcessed;
+  plVar1 = &(brushModel->writable).mdaoVolumeProcessed;
   if (((ulonglong)plVar1 & 3) == 0) {
     LOCK();
     iVar2 = *plVar1;
@@ -1565,15 +1571,15 @@ R_MDAO_AddBrushOccluder(GfxViewInfo *param_1,GfxBrushModel *param_2,MdaoVolume *
     UNLOCK();
     if (((iVar2 != -1) &&
         (bVar3 = R_MDAO_OccludersVisible
-                           (param_1,&(param_2->writable).origin,
+                           (viewInfo,&(brushModel->writable).origin,
                             mdaoGlob.frameData[mdaoGlob.frame].cullDistance,local_78), bVar3)) &&
        (local_78[0] < 1.0)) {
-      QuatToAxis(&(param_2->writable).quat,&local_58);
-      local_68.v[2] = (param_2->writable).origin.v[2];
-      local_68._0_8_ = *(undefined8 *)&(param_2->writable).origin;
+      QuatToAxis(&(brushModel->writable).quat,&local_58);
+      local_68.v[2] = (brushModel->writable).origin.v[2];
+      local_68._0_8_ = *(undefined8 *)&(brushModel->writable).origin;
       R_MDAO_AddVolumeOccluder
-                (param_1,&local_68,&local_58,&param_3->bounds,param_3->cellCount,local_78[0],
-                 param_3->volumeData);
+                (viewInfo,&local_68,&local_58,&volume->bounds,volume->cellCount,local_78[0],
+                 volume->volumeData);
     }
     return;
   }
@@ -1586,23 +1592,19 @@ R_MDAO_AddBrushOccluder(GfxViewInfo *param_1,GfxBrushModel *param_2,MdaoVolume *
 
 // 1420D2A10  MatrixTransformDir44  (universal/com_math.h:1085)
 
-void __cdecl MatrixTransformDir44(vec3_t *param_1,tmat44_t<vec4_t> *param_2,vec3_t *param_3)
+void __cdecl MatrixTransformDir44(vec3_t *in1,tmat44_t<vec4_t> *in2,vec3_t *out)
 
 {
-  if (param_1 == param_3) {
+  if (in1 == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x43e,
                        ASSERT_TYPE_ASSERT,"( &in1 != &out )","%s");
   }
-  param_3->v[0] =
-       param_2->m[1].v[0] * param_1->v[1] + param_1->v[0] * *(float *)param_2 +
-       param_2->m[2].v[0] * param_1->v[2];
-  param_3->v[1] =
-       (param_2->_s_1).row0.v[1] * param_1->v[0] + (param_2->_s_1).row1.v[1] * param_1->v[1] +
-       (param_2->_s_1).row2.v[1] * param_1->v[2];
-  param_3->v[2] =
-       (param_2->_s_1).row0.v[2] * param_1->v[0] + (param_2->_s_1).row1.v[2] * param_1->v[1] +
-       (param_2->_s_1).row2.v[2] * param_1->v[2];
+  out->v[0] = in2->m[1].v[0] * in1->v[1] + in1->v[0] * *(float *)in2 + in2->m[2].v[0] * in1->v[2];
+  out->v[1] = (in2->_s_1).row0.v[1] * in1->v[0] + (in2->_s_1).row1.v[1] * in1->v[1] +
+              (in2->_s_1).row2.v[1] * in1->v[2];
+  out->v[2] = (in2->_s_1).row0.v[2] * in1->v[0] + (in2->_s_1).row1.v[2] * in1->v[1] +
+              (in2->_s_1).row2.v[2] * in1->v[2];
   return;
 }
 

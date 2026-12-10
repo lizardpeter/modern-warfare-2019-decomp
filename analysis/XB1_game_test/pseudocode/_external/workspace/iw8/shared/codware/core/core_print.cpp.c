@@ -4,13 +4,13 @@
 // global gCorePrintCallback 1564c4c20 HighGlobal _func___cdecl_void_CorePrintType_char_ptr_char_ptr * (8)
 
 _func___cdecl_void_CorePrintType_char_ptr_char_ptr * __cdecl
-CorePrint_SetCallbackHandler(_func___cdecl_void_CorePrintType_char_ptr_char_ptr *param_1)
+CorePrint_SetCallbackHandler(_func___cdecl_void_CorePrintType_char_ptr_char_ptr *callback)
 
 {
   _func___cdecl_void_CorePrintType_char_ptr_char_ptr *p_Var1;
   
   p_Var1 = gCorePrintCallback;
-  gCorePrintCallback = param_1;
+  gCorePrintCallback = callback;
   return p_Var1;
 }
 
@@ -18,7 +18,7 @@ CorePrint_SetCallbackHandler(_func___cdecl_void_CorePrintType_char_ptr_char_ptr 
 // 1435527F0  Core_PrintHelper  (<external>/workspace/iw8/shared/codware/core/core_print.cpp:16)
 // global gCorePrintCallback 1564c4c20 HighGlobal _func___cdecl_void_CorePrintType_char_ptr_char_ptr * (8)
 
-void __cdecl Core_PrintHelper(CorePrintType param_1,char *param_2,char *param_3)
+void __cdecl Core_PrintHelper(CorePrintType printType,char *fmt,char *vargs)
 
 {
   undefined8 uVar1;
@@ -27,12 +27,12 @@ void __cdecl Core_PrintHelper(CorePrintType param_1,char *param_2,char *param_3)
   if (gCorePrintCallback != (_func___cdecl_void_CorePrintType_char_ptr_char_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000143552816. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*gCorePrintCallback)(param_1,param_2,param_3);
+    (*gCorePrintCallback)(printType,fmt,vargs);
     return;
   }
   uVar1 = __acrt_iob_func(1);
   puVar2 = __local_stdio_printf_options();
-  __stdio_common_vfprintf(*puVar2,uVar1,param_2,0,param_3);
+  __stdio_common_vfprintf(*puVar2,uVar1,fmt,0,vargs);
   return;
 }
 
@@ -40,7 +40,7 @@ void __cdecl Core_PrintHelper(CorePrintType param_1,char *param_2,char *param_3)
 // 1435525E0  Core_PrintInfo_Unchecked  (<external>/workspace/iw8/shared/codware/core/core_print.cpp:30)
 // global gCorePrintCallback 1564c4c20 HighGlobal _func___cdecl_void_CorePrintType_char_ptr_char_ptr * (8)
 
-void __cdecl Core_PrintInfo_Unchecked(char *param_1)
+void __cdecl Core_PrintInfo_Unchecked(char *fmt)
 
 {
   undefined8 uVar1;
@@ -48,12 +48,12 @@ void __cdecl Core_PrintInfo_Unchecked(char *param_1)
   char local_res10 [24];
   
   if (gCorePrintCallback != (_func___cdecl_void_CorePrintType_char_ptr_char_ptr *)0x0) {
-    (*gCorePrintCallback)(CORE_PRINT_TYPE_INFO,param_1,local_res10);
+    (*gCorePrintCallback)(CORE_PRINT_TYPE_INFO,fmt,local_res10);
     return;
   }
   uVar1 = __acrt_iob_func(1);
   puVar2 = __local_stdio_printf_options();
-  __stdio_common_vfprintf(*puVar2,uVar1,param_1,0,local_res10);
+  __stdio_common_vfprintf(*puVar2,uVar1,fmt,0,local_res10);
   return;
 }
 
@@ -61,7 +61,7 @@ void __cdecl Core_PrintInfo_Unchecked(char *param_1)
 // 143552660  Core_PrintWarning_Unchecked  (<external>/workspace/iw8/shared/codware/core/core_print.cpp:35)
 // global gCorePrintCallback 1564c4c20 HighGlobal _func___cdecl_void_CorePrintType_char_ptr_char_ptr * (8)
 
-void __cdecl Core_PrintWarning_Unchecked(char *param_1)
+void __cdecl Core_PrintWarning_Unchecked(char *fmt)
 
 {
   undefined8 uVar1;
@@ -69,12 +69,12 @@ void __cdecl Core_PrintWarning_Unchecked(char *param_1)
   char local_res10 [24];
   
   if (gCorePrintCallback != (_func___cdecl_void_CorePrintType_char_ptr_char_ptr *)0x0) {
-    (*gCorePrintCallback)(CORE_PRINT_TYPE_WARNING,param_1,local_res10);
+    (*gCorePrintCallback)(CORE_PRINT_TYPE_WARNING,fmt,local_res10);
     return;
   }
   uVar1 = __acrt_iob_func(1);
   puVar2 = __local_stdio_printf_options();
-  __stdio_common_vfprintf(*puVar2,uVar1,param_1,0,local_res10);
+  __stdio_common_vfprintf(*puVar2,uVar1,fmt,0,local_res10);
   return;
 }
 
@@ -82,7 +82,7 @@ void __cdecl Core_PrintWarning_Unchecked(char *param_1)
 // 1435526E0  Core_PrintError_Unchecked  (<external>/workspace/iw8/shared/codware/core/core_print.cpp:40)
 // global gCorePrintCallback 1564c4c20 HighGlobal _func___cdecl_void_CorePrintType_char_ptr_char_ptr * (8)
 
-void __cdecl Core_PrintError_Unchecked(char *param_1)
+void __cdecl Core_PrintError_Unchecked(char *fmt)
 
 {
   undefined8 uVar1;
@@ -90,12 +90,12 @@ void __cdecl Core_PrintError_Unchecked(char *param_1)
   char local_res10 [24];
   
   if (gCorePrintCallback != (_func___cdecl_void_CorePrintType_char_ptr_char_ptr *)0x0) {
-    (*gCorePrintCallback)(CORE_PRINT_TYPE_ERROR,param_1,local_res10);
+    (*gCorePrintCallback)(CORE_PRINT_TYPE_ERROR,fmt,local_res10);
     return;
   }
   uVar1 = __acrt_iob_func(1);
   puVar2 = __local_stdio_printf_options();
-  __stdio_common_vfprintf(*puVar2,uVar1,param_1,0,local_res10);
+  __stdio_common_vfprintf(*puVar2,uVar1,fmt,0,local_res10);
   return;
 }
 
@@ -103,7 +103,7 @@ void __cdecl Core_PrintError_Unchecked(char *param_1)
 // 143552770  Core_PrintVA  (<external>/workspace/iw8/shared/codware/core/core_print.cpp:45)
 // global gCorePrintCallback 1564c4c20 HighGlobal _func___cdecl_void_CorePrintType_char_ptr_char_ptr * (8)
 
-void __cdecl Core_PrintVA(CorePrintType param_1,char *param_2,char *param_3)
+void __cdecl Core_PrintVA(CorePrintType printType,char *fmt,char *vargs)
 
 {
   undefined8 uVar1;
@@ -112,12 +112,12 @@ void __cdecl Core_PrintVA(CorePrintType param_1,char *param_2,char *param_3)
   if (gCorePrintCallback != (_func___cdecl_void_CorePrintType_char_ptr_char_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000143552816. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*gCorePrintCallback)(param_1,param_2,param_3);
+    (*gCorePrintCallback)(printType,fmt,vargs);
     return;
   }
   uVar1 = __acrt_iob_func(1);
   puVar2 = __local_stdio_printf_options();
-  __stdio_common_vfprintf(*puVar2,uVar1,param_2,0,param_3);
+  __stdio_common_vfprintf(*puVar2,uVar1,fmt,0,vargs);
   return;
 }
 

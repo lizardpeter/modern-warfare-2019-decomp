@@ -38,13 +38,13 @@ void __thiscall bdStopwatch::reset(bdStopwatch *this)
 float __thiscall bdStopwatch::getElapsedTimeInSeconds(bdStopwatch *this)
 
 {
-  ulong64 uVar1;
-  float fVar2;
+  ulong64 time2;
+  float fVar1;
   
   if (this->m_start != 0) {
-    uVar1 = bdPlatformTiming::getHiResTimeStamp();
-    fVar2 = bdPlatformTiming::getElapsedTime(this->m_start,uVar1);
-    return fVar2;
+    time2 = bdPlatformTiming::getHiResTimeStamp();
+    fVar1 = bdPlatformTiming::getElapsedTime(this->m_start,time2);
+    return fVar1;
   }
   return 0.0;
 }

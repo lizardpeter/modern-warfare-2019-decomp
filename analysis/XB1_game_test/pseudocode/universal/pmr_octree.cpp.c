@@ -32,22 +32,22 @@ void __cdecl _dynamic_initializer_for__g_worldZ__(void)
 
 PMROctreeFactoryNode * __thiscall
 PMROctreeFactoryNode::PMROctreeFactoryNode
-          (PMROctreeFactoryNode *this,PMROctreeFactoryConstants *param_1,float4 *param_2,
-          uchar param_3,PMROctreeFactoryNode *param_4)
+          (PMROctreeFactoryNode *this,PMROctreeFactoryConstants *constants,float4 *midpoint,
+          uchar depth,PMROctreeFactoryNode *parent)
 
 {
   ulong64 uVar1;
   void *pvVar2;
   
   this->_padding_ = (longlong)&_vftable_;
-  uVar1 = (param_2->v).m128_u64[1];
-  (this->m_midpoint).v.m128_u64[0] = (param_2->v).m128_u64[0];
+  uVar1 = (midpoint->v).m128_u64[1];
+  (this->m_midpoint).v.m128_u64[0] = (midpoint->v).m128_u64[0];
   (this->m_midpoint).v.m128_u64[1] = uVar1;
   this->m_extentCalculated = false;
-  this->m_factoryConstants = param_1;
-  this->m_depth = param_3;
+  this->m_factoryConstants = constants;
+  this->m_depth = depth;
   this->m_isLeaf = true;
-  this->m_parent = param_4;
+  this->m_parent = parent;
   this->m_children[0] = (PMROctreeFactoryNode *)0x0;
   this->m_children[1] = (PMROctreeFactoryNode *)0x0;
   this->m_children[2] = (PMROctreeFactoryNode *)0x0;
@@ -64,7 +64,7 @@ PMROctreeFactoryNode::PMROctreeFactoryNode
   *(void **)((longlong)pvVar2 + 0x10) = pvVar2;
   *(undefined2 *)((longlong)pvVar2 + 0x18) = 0x101;
   *(void **)&this->m_edges = pvVar2;
-  if (param_1 == (PMROctreeFactoryConstants *)0x0) {
+  if (constants == (PMROctreeFactoryConstants *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pmr_octree.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"(constants)","%s");
@@ -106,7 +106,7 @@ void __thiscall PMROctreeFactoryNode::~PMROctreeFactoryNode(PMROctreeFactoryNode
 // 14188C4C0  IntersectsLineSegment  (universal/pmr_octree.cpp:101)
 
 bool __thiscall
-PMROctreeFactoryNode::IntersectsLineSegment(PMROctreeFactoryNode *this,float4 (*param_1) [2])
+PMROctreeFactoryNode::IntersectsLineSegment(PMROctreeFactoryNode *this,float4 (*lineSegment) [2])
 
 {
   float fVar1;
@@ -159,7 +159,7 @@ PMROctreeFactoryNode::IntersectsLineSegment(PMROctreeFactoryNode *this,float4 (*
     (this->m_extentMax).v.m128_f32[3] = fVar8 * fVar4 + fVar12;
   }
   bVar13 = Float4AABBLineSegmentIntersect
-                     (&this->m_extentMin,&this->m_extentMax,*param_1,*param_1 + 1);
+                     (&this->m_extentMin,&this->m_extentMax,*lineSegment,*lineSegment + 1);
   return bVar13;
 }
 
@@ -218,7 +218,8 @@ void __thiscall PMROctreeFactoryNode::BuildExtent(PMROctreeFactoryNode *this)
 
 // 14188C1F0  Insert  (universal/pmr_octree.cpp:125)
 
-void __thiscall PMROctreeFactoryNode::Insert(PMROctreeFactoryNode *this,uint param_1,bool param_2)
+void __thiscall
+PMROctreeFactoryNode::Insert(PMROctreeFactoryNode *this,uint edgeIndex,bool maySplit)
 
 {
   byte bVar1;
@@ -234,15 +235,15 @@ void __thiscall PMROctreeFactoryNode::Insert(PMROctreeFactoryNode *this,uint par
   float fVar11;
   bool bVar12;
   float4 *pfVar13;
-  int iVar14;
-  longlong lVar15;
-  PMROctreeFactoryNode **ppPVar16;
-  DiskStaticLineSegment *pDVar17;
+  int line;
+  longlong lVar14;
+  PMROctreeFactoryNode **ppPVar15;
+  DiskStaticLineSegment *lineSegPointA;
   uint local_48 [2];
   pair<std::_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_>,bool>
   local_40;
   
-  pDVar17 = this->m_factoryConstants->m_options->m_inLineSegments + param_1;
+  lineSegPointA = this->m_factoryConstants->m_options->m_inLineSegments + edgeIndex;
   if (this->m_extentCalculated == false) {
     pfVar13 = this->m_factoryConstants->m_nodeHalfWidth + this->m_depth;
     fVar6 = (pfVar13->v).m128_f32[1];
@@ -275,29 +276,29 @@ void __thiscall PMROctreeFactoryNode::Insert(PMROctreeFactoryNode *this,uint par
     (this->m_extentMax).v.m128_f32[3] = fVar8 * fVar5 + fVar11;
     this->m_extentCalculated = true;
   }
-  local_48[0] = param_1;
+  local_48[0] = edgeIndex;
   bVar12 = Float4AABBLineSegmentIntersect
-                     (&this->m_extentMin,&this->m_extentMax,pDVar17->endPoints,
-                      pDVar17->endPoints + 1);
+                     (&this->m_extentMin,&this->m_extentMax,lineSegPointA->endPoints,
+                      lineSegPointA->endPoints + 1);
   if (bVar12) {
     if (this->m_isLeaf == false) {
-      ppPVar16 = this->m_children;
+      ppPVar15 = this->m_children;
       if (this->m_children[0] == (PMROctreeFactoryNode *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pmr_octree.cpp",0x98,
                            ASSERT_TYPE_ASSERT,"(m_children[0] != nullptr)","%s");
       }
-      lVar15 = 8;
+      lVar14 = 8;
       do {
-        Insert(*ppPVar16,param_1,param_2);
-        ppPVar16 = ppPVar16 + 1;
-        lVar15 = lVar15 + -1;
-      } while (lVar15 != 0);
+        Insert(*ppPVar15,edgeIndex,maySplit);
+        ppPVar15 = ppPVar15 + 1;
+        lVar14 = lVar14 + -1;
+      } while (lVar14 != 0);
       if (*(longlong *)&(this->m_edges).field_0x8 != 0) {
-        iVar14 = 0x9d;
+        line = 0x9d;
 LAB_14188c3e3:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pmr_octree.cpp",iVar14,
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pmr_octree.cpp",line,
                            ASSERT_TYPE_ASSERT,"(m_edges.empty())","%s");
       }
     }
@@ -311,7 +312,7 @@ LAB_14188c3e3:
                            "( m_depth ) < ( m_factoryConstants->m_options->m_treeDepthCount )",
                            "%s < %s\n\t%i, %i");
       }
-      if (((param_2) &&
+      if (((maySplit) &&
           ((ulonglong)pPVar2->m_splitThreshold <= *(ulonglong *)&(this->m_edges).field_0x8)) &&
          ((int)(uint)this->m_depth < (int)(bVar1 - 1))) {
         std::
@@ -320,7 +321,7 @@ LAB_14188c3e3:
                        *)&this->m_edges,&local_40,local_48);
         Split(this);
         if (*(longlong *)&(this->m_edges).field_0x8 != 0) {
-          iVar14 = 0x8f;
+          line = 0x8f;
           goto LAB_14188c3e3;
         }
       }
@@ -442,7 +443,8 @@ void __thiscall PMROctreeFactoryNode::Split(PMROctreeFactoryNode *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 PMROctreeFactory * __thiscall
-PMROctreeFactory::PMROctreeFactory(PMROctreeFactory *this,PMROctreeOptions *param_1,float4 *param_2)
+PMROctreeFactory::PMROctreeFactory
+          (PMROctreeFactory *this,PMROctreeOptions *options,float4 *midpoint)
 
 {
   float4 fVar1;
@@ -464,9 +466,9 @@ PMROctreeFactory::PMROctreeFactory(PMROctreeFactory *this,PMROctreeOptions *para
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
-  this->m_options = param_1;
-  local_88.m128_u64[0] = (param_2->v).m128_u64[0];
-  local_88.m128_u64[1] = (param_2->v).m128_u64[1];
+  this->m_options = options;
+  local_88.m128_u64[0] = (midpoint->v).m128_u64[0];
+  local_88.m128_u64[1] = (midpoint->v).m128_u64[1];
   PMROctreeFactoryNode::PMROctreeFactoryNode
             (&this->m_rootNode,&this->m_constants,(float4 *)&local_88,'\0',
              (PMROctreeFactoryNode *)0x0);
@@ -1105,7 +1107,7 @@ PMROctreeFactory::WriteNodeData
 
 void __thiscall
 PMROctreeFactory::MidpointToGridIndex
-          (PMROctreeFactory *this,uchar param_1,float4 *param_2,ushort *param_3)
+          (PMROctreeFactory *this,uchar depth,float4 *midpoint,ushort *outGridIndex)
 
 {
   float4 *pfVar1;
@@ -1113,36 +1115,36 @@ PMROctreeFactory::MidpointToGridIndex
   ushort uVar3;
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  uint uVar6;
-  uint uVar7;
+  uint val;
+  uint val_00;
   
-  if (param_3 == (ushort *)0x0) {
+  if (outGridIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pmr_octree.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,"(outGridIndex)","%s");
   }
-  pfVar1 = (this->m_constants).m_nodeHalfWidth + param_1;
+  pfVar1 = (this->m_constants).m_nodeHalfWidth + depth;
   auVar5._0_4_ = (pfVar1->v).m128_f32[0] * g_two.v._0_4_;
   auVar5._4_4_ = (pfVar1->v).m128_f32[1] * g_two.v._4_4_;
   auVar5._8_4_ = (pfVar1->v).m128_f32[2] * g_two.v._8_4_;
   auVar5._12_4_ = (pfVar1->v).m128_f32[3] * g_two.v._12_4_;
-  auVar2 = vsubps_avx((undefined1  [16])param_2->v,
+  auVar2 = vsubps_avx((undefined1  [16])midpoint->v,
                       (undefined1  [16])(this->m_options->m_extentMin).v);
-  auVar2 = vsubps_avx(auVar2,(undefined1  [16])(this->m_constants).m_nodeHalfWidth[param_1].v);
+  auVar2 = vsubps_avx(auVar2,(undefined1  [16])(this->m_constants).m_nodeHalfWidth[depth].v);
   auVar2 = vdivps_avx(auVar2,auVar5);
   auVar4._0_4_ = ~g_negativeZero.v._0_4_ & (uint)(auVar2._0_4_ + g_oneHalf.v._0_4_);
   auVar4._4_4_ = ~g_negativeZero.v._4_4_ & (uint)(auVar2._4_4_ + g_oneHalf.v._4_4_);
   auVar4._8_4_ = ~g_negativeZero.v._8_4_ & (uint)(auVar2._8_4_ + g_oneHalf.v._8_4_);
   auVar4._12_4_ = ~g_negativeZero.v._12_4_ & (uint)(auVar2._12_4_ + g_oneHalf.v._12_4_);
   auVar2 = vmaxps_avx(auVar4,ZEXT416(0) << 0x20);
-  uVar6 = (uint)auVar2._4_4_;
-  uVar7 = (uint)auVar2._8_4_;
+  val = (uint)auVar2._4_4_;
+  val_00 = (uint)auVar2._8_4_;
   uVar3 = truncate_cast<unsigned_short,unsigned_int>((int)auVar2._0_4_);
-  *param_3 = uVar3;
-  uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar6);
-  param_3[1] = uVar3;
-  uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar7);
-  param_3[2] = uVar3;
+  *outGridIndex = uVar3;
+  uVar3 = truncate_cast<unsigned_short,unsigned_int>(val);
+  outGridIndex[1] = uVar3;
+  uVar3 = truncate_cast<unsigned_short,unsigned_int>(val_00);
+  outGridIndex[2] = uVar3;
   return;
 }
 
@@ -1221,7 +1223,7 @@ PMROctreeOptions * __thiscall PMROctreeOptions::PMROctreeOptions(PMROctreeOption
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float __cdecl EdgeAdjacentFaceNormalPack(DiskStaticLineSegment *param_1,float4 *param_2)
+float __cdecl EdgeAdjacentFaceNormalPack(DiskStaticLineSegment *r_edge,float4 *r_adjacentFaceNormal)
 
 {
   int iVar1;
@@ -1251,8 +1253,8 @@ float __cdecl EdgeAdjacentFaceNormalPack(DiskStaticLineSegment *param_1,float4 *
   undefined1 auVar25 [64];
   uint uVar26;
   
-  auVar6 = vsubps_avx((undefined1  [16])param_1->endPoints[1].v,
-                      (undefined1  [16])param_1->endPoints[0].v);
+  auVar6 = vsubps_avx((undefined1  [16])r_edge->endPoints[1].v,
+                      (undefined1  [16])r_edge->endPoints[0].v);
   auVar11._0_4_ = auVar6._0_4_ * auVar6._0_4_;
   auVar11._4_4_ = auVar6._4_4_ * auVar6._4_4_;
   auVar11._8_4_ = auVar6._8_4_ * auVar6._8_4_;
@@ -1293,20 +1295,20 @@ float __cdecl EdgeAdjacentFaceNormalPack(DiskStaticLineSegment *param_1,float4 *
     auVar11 = vhaddps_avx(auVar11,auVar11);
     pfVar2 = &g_worldX;
   }
-  auVar12._0_4_ = fVar3 * (param_2->v).m128_f32[0];
-  auVar12._4_4_ = fVar20 * (param_2->v).m128_f32[1];
-  auVar12._8_4_ = fVar21 * (param_2->v).m128_f32[2];
-  auVar12._12_4_ = fVar22 * (param_2->v).m128_f32[3];
+  auVar12._0_4_ = fVar3 * (r_adjacentFaceNormal->v).m128_f32[0];
+  auVar12._4_4_ = fVar20 * (r_adjacentFaceNormal->v).m128_f32[1];
+  auVar12._8_4_ = fVar21 * (r_adjacentFaceNormal->v).m128_f32[2];
+  auVar12._12_4_ = fVar22 * (r_adjacentFaceNormal->v).m128_f32[3];
   auVar6 = vinsertps_avx(auVar12,auVar12,8);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar23._0_12_ = ZEXT812(0);
   auVar23._12_4_ = 0;
   auVar6 = vsubps_avx(auVar23,auVar6);
-  auVar16._0_4_ = auVar6._0_4_ * fVar3 + (param_2->v).m128_f32[0];
-  auVar16._4_4_ = auVar6._4_4_ * fVar20 + (param_2->v).m128_f32[1];
-  auVar16._8_4_ = auVar6._8_4_ * fVar21 + (param_2->v).m128_f32[2];
-  auVar16._12_4_ = auVar6._12_4_ * fVar22 + (param_2->v).m128_f32[3];
+  auVar16._0_4_ = auVar6._0_4_ * fVar3 + (r_adjacentFaceNormal->v).m128_f32[0];
+  auVar16._4_4_ = auVar6._4_4_ * fVar20 + (r_adjacentFaceNormal->v).m128_f32[1];
+  auVar16._8_4_ = auVar6._8_4_ * fVar21 + (r_adjacentFaceNormal->v).m128_f32[2];
+  auVar16._12_4_ = auVar6._12_4_ * fVar22 + (r_adjacentFaceNormal->v).m128_f32[3];
   auVar13._0_4_ = auVar16._0_4_ * auVar16._0_4_;
   auVar13._4_4_ = auVar16._4_4_ * auVar16._4_4_;
   auVar13._8_4_ = auVar16._8_4_ * auVar16._8_4_;
@@ -1419,34 +1421,34 @@ float __cdecl EdgeAdjacentFaceNormalPack(DiskStaticLineSegment *param_1,float4 *
 void __thiscall
 std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>::_Rrotate
           (_Tree_val<std::_Tree_simple_types<unsigned_int>_> *this,
-          _Tree_node<unsigned_int,void_*> *param_1)
+          _Tree_node<unsigned_int,void_*> *_Wherenode)
 
 {
   _Tree_node<unsigned_int,void_*> *p_Var1;
   _Tree_node<unsigned_int,void_*> *p_Var2;
   
-  p_Var1 = param_1->_Left;
-  param_1->_Left = p_Var1->_Right;
+  p_Var1 = _Wherenode->_Left;
+  _Wherenode->_Left = p_Var1->_Right;
   if (p_Var1->_Right->_Isnil == '\0') {
-    p_Var1->_Right->_Parent = param_1;
+    p_Var1->_Right->_Parent = _Wherenode;
   }
-  p_Var1->_Parent = param_1->_Parent;
-  if (param_1 == this->_Myhead->_Parent) {
+  p_Var1->_Parent = _Wherenode->_Parent;
+  if (_Wherenode == this->_Myhead->_Parent) {
     this->_Myhead->_Parent = p_Var1;
-    p_Var1->_Right = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Right = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
-  p_Var2 = param_1->_Parent;
-  if (param_1 == p_Var2->_Right) {
+  p_Var2 = _Wherenode->_Parent;
+  if (_Wherenode == p_Var2->_Right) {
     p_Var2->_Right = p_Var1;
-    p_Var1->_Right = param_1;
-    param_1->_Parent = p_Var1;
+    p_Var1->_Right = _Wherenode;
+    _Wherenode->_Parent = p_Var1;
     return;
   }
   p_Var2->_Left = p_Var1;
-  p_Var1->_Right = param_1;
-  param_1->_Parent = p_Var1;
+  p_Var1->_Right = _Wherenode;
+  _Wherenode->_Parent = p_Var1;
   return;
 }
 
@@ -1457,7 +1459,8 @@ std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>::_Rrotate
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-EdgeAdjacentFaceNormalUnpack(DiskStaticLineSegment *param_1,float param_2,float4 *param_3)
+EdgeAdjacentFaceNormalUnpack
+          (DiskStaticLineSegment *r_edge,float referenceAngle,float4 *r_outAdjacentFaceNormal)
 
 {
   int iVar1;
@@ -1490,10 +1493,10 @@ EdgeAdjacentFaceNormalUnpack(DiskStaticLineSegment *param_1,float param_2,float4
   ulonglong local_58;
   
   auVar17._4_60_ = in_register_00001244;
-  auVar17._0_4_ = param_2;
+  auVar17._0_4_ = referenceAngle;
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  auVar4 = vsubps_avx((undefined1  [16])param_1->endPoints[1].v,
-                      (undefined1  [16])param_1->endPoints[0].v);
+  auVar4 = vsubps_avx((undefined1  [16])r_edge->endPoints[1].v,
+                      (undefined1  [16])r_edge->endPoints[0].v);
   auVar8._0_4_ = auVar4._0_4_ * auVar4._0_4_;
   auVar8._4_4_ = auVar4._4_4_ * auVar4._4_4_;
   auVar8._8_4_ = auVar4._8_4_ * auVar4._8_4_;
@@ -1563,7 +1566,7 @@ EdgeAdjacentFaceNormalUnpack(DiskStaticLineSegment *param_1,float param_2,float4
   vshufps_avx(auVar17._0_16_,auVar17._0_16_,0);
   auVar8 = vhaddps_avx(auVar8,auVar8);
   auVar17 = ZEXT1664(auVar8);
-  Float4SinCos(param_1->endPoints,(float4 *)&local_78,(float4 *)&local_68);
+  Float4SinCos(r_edge->endPoints,(float4 *)&local_78,(float4 *)&local_68);
   auVar8 = vhaddps_avx(auVar17._0_16_,auVar17._0_16_);
   auVar8 = vrsqrtps_avx(auVar8);
   auVar12._0_4_ = auVar8._0_4_ * auVar19._0_4_ * local_78.m128_f32[0];
@@ -1614,20 +1617,20 @@ EdgeAdjacentFaceNormalUnpack(DiskStaticLineSegment *param_1,float param_2,float4
   auVar8 = vhaddps_avx(auVar8,auVar8);
   auVar8 = vsqrtps_avx(auVar8);
   auVar8 = vdivps_avx(auVar16,auVar8);
-  *(undefined1 (*) [16])(param_3->v).m128_f32 = auVar8;
+  *(undefined1 (*) [16])(r_outAdjacentFaceNormal->v).m128_f32 = auVar8;
   if ((auVar8._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pmr_octree.cpp",0x277,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( Float4ExtractX( r_outAdjacentFaceNormal ) ))",
                        "%s");
   }
-  if (((param_3->v).m128_u32[1] & 0x7f800000) == 0x7f800000) {
+  if (((r_outAdjacentFaceNormal->v).m128_u32[1] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pmr_octree.cpp",0x278,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( Float4ExtractY( r_outAdjacentFaceNormal ) ))",
                        "%s");
   }
-  if (((param_3->v).m128_u32[2] & 0x7f800000) == 0x7f800000) {
+  if (((r_outAdjacentFaceNormal->v).m128_u32[2] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pmr_octree.cpp",0x279,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( Float4ExtractZ( r_outAdjacentFaceNormal ) ))",
@@ -1642,7 +1645,7 @@ EdgeAdjacentFaceNormalUnpack(DiskStaticLineSegment *param_1,float param_2,float4
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl EdgeAdjacencySupported(DiskEdgeFlags param_1)
+bool __cdecl EdgeAdjacencySupported(DiskEdgeFlags flag)
 
 {
   int iVar1;
@@ -1654,20 +1657,20 @@ bool __cdecl EdgeAdjacencySupported(DiskEdgeFlags param_1)
   local_10 = __security_cookie ^ (ulonglong)auStackY_68;
   local_18 = 1;
   local_14 = 1;
-  if (param_1 == MOUNT) {
+  if (flag == MOUNT) {
     iVar1 = 0;
   }
-  else if (param_1 == MANTLE_ON) {
+  else if (flag == MANTLE_ON) {
     iVar1 = 1;
   }
-  else if (param_1 == LADDER_CENTERLINE) {
+  else if (flag == LADDER_CENTERLINE) {
     iVar1 = 2;
   }
-  else if (param_1 == MANTLE_OVER) {
+  else if (flag == MANTLE_OVER) {
     iVar1 = 3;
   }
   else {
-    if (param_1 != INTERACTION) {
+    if (flag != INTERACTION) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pmr_octree.cpp",0x2a1,
                          ASSERT_TYPE_ASSERT,
@@ -1678,7 +1681,7 @@ bool __cdecl EdgeAdjacencySupported(DiskEdgeFlags param_1)
     }
     iVar1 = 4;
   }
-  if ((DiskEdgeFlags)('\x01' << (sbyte)iVar1) != param_1) {
+  if ((DiskEdgeFlags)('\x01' << (sbyte)iVar1) != flag) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\pmr_octree.cpp",0x2a2,
                        ASSERT_TYPE_ASSERT,
@@ -1703,47 +1706,46 @@ std::_Tree<std::_Tset_traits<unsigned_int,std::less<unsigned_int>,std::allocator
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> _Var2;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> _Var3;
   _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> _Var4;
-  _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> _Var5;
-  bool bVar6;
+  _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> _Val;
+  bool bVar5;
   
   _Var3 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)this;
-  bVar6 = true;
-  _Var5 = _Var3;
+  bVar5 = true;
+  _Val = _Var3;
   if (*(char *)((longlong)
                 *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)
                  ((longlong)_Var3 + 8) + 0x19) == '\0') {
     _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)
              ((longlong)_Var3 + 8);
     do {
-      _Var5 = _Var4;
-      bVar6 = *param_1 < *(uint *)((longlong)_Var5 + 0x1c);
-      if (bVar6) {
+      _Val = _Var4;
+      bVar5 = *param_1 < *(uint *)((longlong)_Val + 0x1c);
+      if (bVar5) {
         _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)
-                 _Var5;
+                 _Val;
       }
       else {
         _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)
-                 ((longlong)_Var5 + 0x10);
+                 ((longlong)_Val + 0x10);
       }
     } while (*(char *)((longlong)_Var4 + 0x19) == '\0');
   }
-  _Var4 = _Var5;
-  if (bVar6 != false) {
-    if (_Var5 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)
-                  _Var3) {
+  _Var4 = _Val;
+  if (bVar5 != false) {
+    if (_Val == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)
+                 _Var3) {
       _Var3 = _Insert_at<unsigned_int_const_&,std::_Not_a_node_tag>
                         (this,true,
                          (_Tree_node<unsigned_int,void_*> *)
-                         CONCAT71((int7)((ulonglong)param_1 >> 8),1),(uint *)_Var5,SUB81(param_1,0))
-      ;
+                         CONCAT71((int7)((ulonglong)param_1 >> 8),1),(uint *)_Val,SUB81(param_1,0));
       __return_storage_ptr__->second = true;
       __return_storage_ptr__->first =
            *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)_Var3;
       return __return_storage_ptr__;
     }
-    if (*(char *)((longlong)_Var5 + 0x19) == '\0') {
-      _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)
-               _Var5;
+    if (*(char *)((longlong)_Val + 0x19) == '\0') {
+      _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)_Val
+      ;
       if (*(char *)((longlong)_Var4 + 0x19) == '\0') {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_>
@@ -1762,10 +1764,10 @@ std::_Tree<std::_Tset_traits<unsigned_int,std::less<unsigned_int>,std::allocator
       else {
         cVar1 = *(char *)((longlong)
                           *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_>
-                            *)((longlong)_Var5 + 8) + 0x19);
+                            *)((longlong)_Val + 8) + 0x19);
         _Var3 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)
-                 ((longlong)_Var5 + 8);
-        _Var4 = _Var5;
+                 ((longlong)_Val + 8);
+        _Var4 = _Val;
         while ((_Var2 = _Var3, cVar1 == '\0' &&
                (_Var4 == *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_>
                            *)_Var2))) {
@@ -1783,12 +1785,12 @@ std::_Tree<std::_Tset_traits<unsigned_int,std::less<unsigned_int>,std::allocator
     }
     else {
       _Var4 = *(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> *)
-               ((longlong)_Var5 + 0x10);
+               ((longlong)_Val + 0x10);
     }
   }
   if (*(uint *)((longlong)_Var4 + 0x1c) < *param_1) {
     _Var3 = _Insert_at<unsigned_int_const_&,std::_Not_a_node_tag>
-                      (this,true,(_Tree_node<unsigned_int,void_*> *)(ulonglong)bVar6,(uint *)_Var5,
+                      (this,true,(_Tree_node<unsigned_int,void_*> *)(ulonglong)bVar5,(uint *)_Val,
                        SUB81(param_1,0));
     __return_storage_ptr__->second = true;
     __return_storage_ptr__->first =
@@ -1813,17 +1815,17 @@ std::_Tree<std::_Tset_traits<unsigned_int,std::less<unsigned_int>,std::allocator
   longlong lVar1;
   longlong *plVar2;
   longlong lVar3;
-  longlong *plVar4;
+  longlong *ptr;
   
   lVar1 = *(longlong *)this;
   lVar3 = lVar1;
-  plVar4 = *(longlong **)(lVar1 + 8);
+  ptr = *(longlong **)(lVar1 + 8);
   if (*(char *)((longlong)*(longlong **)(lVar1 + 8) + 0x19) == '\0') {
     do {
-      _Erase(this,(_Tree_node<unsigned_int,void_*> *)plVar4[2]);
-      plVar2 = (longlong *)*plVar4;
-      ::operator_delete(plVar4,0x20);
-      plVar4 = plVar2;
+      _Erase(this,(_Tree_node<unsigned_int,void_*> *)ptr[2]);
+      plVar2 = (longlong *)*ptr;
+      ::operator_delete(ptr,0x20);
+      ptr = plVar2;
     } while (*(char *)((longlong)plVar2 + 0x19) == '\0');
     lVar3 = *(longlong *)this;
   }
@@ -1841,8 +1843,8 @@ _Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<unsigned_int>_>_> __
 std::_Tree<std::_Tset_traits<unsigned_int,std::less<unsigned_int>,std::allocator<unsigned_int>,0>_>
 ::_Insert_at<unsigned_int_const_&,std::_Not_a_node_tag>
           (_Tree<std::_Tset_traits<unsigned_int,std::less<unsigned_int>,std::allocator<unsigned_int>,0>_>
-           *this,bool param_1,_Tree_node<unsigned_int,void_*> *param_2,uint *param_3,
-          _Not_a_node_tag param_4)
+           *this,bool _Addleft,_Tree_node<unsigned_int,void_*> *_Wherenode,uint *_Val,
+          _Not_a_node_tag _Node)
 
 {
   _Tree_node<unsigned_int,void_*> **pp_Var1;
@@ -1860,7 +1862,7 @@ std::_Tree<std::_Tset_traits<unsigned_int,std::less<unsigned_int>,std::allocator
   undefined7 in_stack_00000029;
   
   _Var8._1_7_ = in_register_00000011;
-  _Var8._0_1_ = param_1;
+  _Var8._0_1_ = _Addleft;
   if (0x7fffffffffffffd < *(ulonglong *)&this->field_0x8) {
     _Xlength_error("map/set<T> too long");
     return extraout_RAX;
@@ -1871,25 +1873,25 @@ std::_Tree<std::_Tset_traits<unsigned_int,std::less<unsigned_int>,std::allocator
   p_Var3->_Right = *(_Tree_node<unsigned_int,void_*> **)this;
   p_Var3->_Color = '\0';
   p_Var3->_Isnil = '\0';
-  p_Var3->_Myval = *(uint *)CONCAT71(in_stack_00000029,param_4);
+  p_Var3->_Myval = *(uint *)CONCAT71(in_stack_00000029,_Node);
   *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 1;
-  p_Var3->_Parent = (_Tree_node<unsigned_int,void_*> *)param_3;
-  if (param_3 == *(uint **)this) {
+  p_Var3->_Parent = (_Tree_node<unsigned_int,void_*> *)_Val;
+  if (_Val == *(uint **)this) {
     *(_Tree_node<unsigned_int,void_*> **)(*(uint **)this + 2) = p_Var3;
     **(undefined8 **)this = p_Var3;
     lVar4 = *(longlong *)this;
   }
   else {
-    if ((char)param_2 != '\0') {
-      *(_Tree_node<unsigned_int,void_*> **)param_3 = p_Var3;
-      if (param_3 == (uint *)**(longlong **)this) {
+    if ((char)_Wherenode != '\0') {
+      *(_Tree_node<unsigned_int,void_*> **)_Val = p_Var3;
+      if (_Val == (uint *)**(longlong **)this) {
         **(longlong **)this = (longlong)p_Var3;
       }
       goto LAB_141889f71;
     }
-    *(_Tree_node<unsigned_int,void_*> **)(param_3 + 4) = p_Var3;
+    *(_Tree_node<unsigned_int,void_*> **)(_Val + 4) = p_Var3;
     lVar4 = *(longlong *)this;
-    if (param_3 != *(uint **)(lVar4 + 0x10)) goto LAB_141889f71;
+    if (_Val != *(uint **)(lVar4 + 0x10)) goto LAB_141889f71;
   }
   *(_Tree_node<unsigned_int,void_*> **)(lVar4 + 0x10) = p_Var3;
 LAB_141889f71:
@@ -2015,18 +2017,18 @@ LAB_14188a117:
 void __thiscall
 std::_Tree<std::_Tset_traits<unsigned_int,std::less<unsigned_int>,std::allocator<unsigned_int>,0>_>
 ::_Erase(_Tree<std::_Tset_traits<unsigned_int,std::less<unsigned_int>,std::allocator<unsigned_int>,0>_>
-         *this,_Tree_node<unsigned_int,void_*> *param_1)
+         *this,_Tree_node<unsigned_int,void_*> *_Rootnode)
 
 {
   char cVar1;
   _Tree_node<unsigned_int,void_*> *p_Var2;
   
-  cVar1 = param_1->_Isnil;
+  cVar1 = _Rootnode->_Isnil;
   while (cVar1 == '\0') {
-    _Erase(this,param_1->_Right);
-    p_Var2 = param_1->_Left;
-    ::operator_delete(param_1,0x20);
-    param_1 = p_Var2;
+    _Erase(this,_Rootnode->_Right);
+    p_Var2 = _Rootnode->_Left;
+    ::operator_delete(_Rootnode,0x20);
+    _Rootnode = p_Var2;
     cVar1 = p_Var2->_Isnil;
   }
   return;

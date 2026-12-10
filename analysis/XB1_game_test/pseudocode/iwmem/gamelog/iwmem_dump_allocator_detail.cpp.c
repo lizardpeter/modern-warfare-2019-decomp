@@ -86,7 +86,7 @@ void __cdecl IWMem_Dump_Detail_All(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl IWMem_Dump_Detail_Allocator(IWMemAllocator *param_1)
+void __cdecl IWMem_Dump_Detail_Allocator(IWMemAllocator *p_allocator)
 
 {
   IWMemAllocatorTableEntry *this;
@@ -101,20 +101,20 @@ void __cdecl IWMem_Dump_Detail_Allocator(IWMemAllocator *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_d8;
-  IWMemAllocator::GetOwnedRangeReport(param_1,&local_a8);
-  local_b8 = IWMem_GetAllocatorTypeName(param_1->m_type);
+  IWMemAllocator::GetOwnedRangeReport(p_allocator,&local_a8);
+  local_b8 = IWMem_GetAllocatorTypeName(p_allocator->m_type);
   Com_sprintf(local_98,0x80,"%s (%s)");
-  uVar2 = IWMemAllocator::GetTotalSize(param_1);
-  uVar3 = IWMemAllocator::GetUsedSize(param_1);
+  uVar2 = IWMemAllocator::GetTotalSize(p_allocator);
+  uVar3 = IWMemAllocator::GetUsedSize(p_allocator);
   local_b8 = (char *)(uVar3 + 0x3ff >> 10);
   local_b0 = uVar2 + 0x3ff >> 10;
   IWMem_Printf("%-47s %016zx-%016zx (%zuk/%zuk used)\n");
   IWMem_Printf(
               "---------------------------------------------------------------------------------------------------------------\n"
               );
-  bVar1 = IWMemAllocator::UseTableLogging(param_1);
+  bVar1 = IWMemAllocator::UseTableLogging(p_allocator);
   if (bVar1) {
-    this = (param_1->m_table).m_allocs.mp_root;
+    this = (p_allocator->m_table).m_allocs.mp_root;
     if (this != (IWMemAllocatorTableEntry *)0x0) {
       IWMemAllocatorTableEntry::ForEach(this,IWMem_Dump_Detail_TableEntry);
     }
@@ -130,7 +130,7 @@ void __cdecl IWMem_Dump_Detail_Allocator(IWMemAllocator *param_1)
 // 140B344F0  IWMem_Dump_Detail_Allocator_Leaks  (iwmem/gamelog/iwmem_dump_allocator_detail.cpp:101)
 // global s_dumpOnlyLeaks 149e9b09c HighGlobal bool (1)
 
-void __cdecl IWMem_Dump_Detail_Allocator_Leaks(IWMemAllocator *param_1)
+void __cdecl IWMem_Dump_Detail_Allocator_Leaks(IWMemAllocator *p_allocator)
 
 {
   IWMemAllocatorTableEntry *this;
@@ -152,9 +152,9 @@ void __cdecl IWMem_Dump_Detail_Allocator_Leaks(IWMemAllocator *param_1)
   IWMem_Printf(
               "---------------------------------------------------------------------------------------------------------------\n"
               );
-  bVar1 = IWMemAllocator::UseTableLogging(param_1);
+  bVar1 = IWMemAllocator::UseTableLogging(p_allocator);
   if (bVar1) {
-    this = (param_1->m_table).m_allocs.mp_root;
+    this = (p_allocator->m_table).m_allocs.mp_root;
     if (this != (IWMemAllocatorTableEntry *)0x0) {
       IWMemAllocatorTableEntry::ForEach(this,IWMem_Dump_Detail_TableEntry);
     }
@@ -176,7 +176,7 @@ void __cdecl IWMem_Dump_Detail_Allocator_Leaks(IWMemAllocator *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl IWMem_Dump_Detail_TableEntry(IWMemAllocatorTableEntry *param_1)
+void __cdecl IWMem_Dump_Detail_TableEntry(IWMemAllocatorTableEntry *p_entry)
 
 {
   bool bVar1;
@@ -190,11 +190,11 @@ void __cdecl IWMem_Dump_Detail_TableEntry(IWMemAllocatorTableEntry *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if ((!s_dumpOnlyLeaks) || (param_1->m_leakDetect != 0)) {
+  if ((!s_dumpOnlyLeaks) || (p_entry->m_leakDetect != 0)) {
     IWMem_Printf("%016zx-%016zx  %-12zu ");
-    pIVar3 = IWMemAllocatorTableEntry::GetMemProfileNode(param_1);
+    pIVar3 = IWMemAllocatorTableEntry::GetMemProfileNode(p_entry);
     if ((pIVar3 != (IWMemProfileNode *)0x0) &&
-       (pIVar3 = IWMemAllocatorTableEntry::GetMemProfileNode(param_1),
+       (pIVar3 = IWMemAllocatorTableEntry::GetMemProfileNode(p_entry),
        pIVar3 != (IWMemProfileNode *)0x0)) {
       while (pIVar3 = (IWMemProfileNode *)pIVar3->_padding_, pIVar3 != (IWMemProfileNode *)0x0) {
         IWMem_Printf("%s");
@@ -205,8 +205,8 @@ void __cdecl IWMem_Dump_Detail_TableEntry(IWMemAllocatorTableEntry *param_1)
     }
     IWMem_Printf("\n");
     bVar1 = IWMem_ShouldTraceCallstacks();
-    if (((bVar1) && (bVar1 = Sys_IsMainThread(), bVar1)) && (param_1->m_callstackHash != 0)) {
-      uVar2 = IWMem_CallstackHash_Lookup(param_1->m_callstackHash,local_a8,0x10);
+    if (((bVar1) && (bVar1 = Sys_IsMainThread(), bVar1)) && (p_entry->m_callstackHash != 0)) {
+      uVar2 = IWMem_CallstackHash_Lookup(p_entry->m_callstackHash,local_a8,0x10);
       if (uVar2 != 0) {
         puVar5 = local_a8;
         uVar6 = (ulonglong)uVar2;

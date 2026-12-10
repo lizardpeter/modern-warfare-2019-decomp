@@ -2,20 +2,20 @@
 
 // 14350BA10  resampling_factor  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt.c:63)
 
-int __cdecl resampling_factor(int param_1)
+int __cdecl resampling_factor(int rate)
 
 {
-  if (param_1 == 8000) {
+  if (rate == 8000) {
     return 6;
   }
-  if (param_1 == 12000) {
+  if (rate == 12000) {
     return 4;
   }
-  if (param_1 == 16000) {
+  if (rate == 16000) {
     return 3;
   }
-  if (param_1 != 24000) {
-    return (int)(param_1 == 48000);
+  if (rate != 24000) {
+    return (int)(rate == 48000);
   }
   return 2;
 }
@@ -24,167 +24,165 @@ int __cdecl resampling_factor(int param_1)
 // 14350AEC0  comb_filter  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt.c:193)
 
 void __cdecl
-comb_filter(float *param_1,float *param_2,int param_3,int param_4,int param_5,float param_6,
-           float param_7,int param_8,int param_9,float *param_10,int param_11,int param_12)
+comb_filter(float *y,float *x,int T0,int T1,int N,float g0,float g1,int tapset0,int tapset1,
+           float *window,int overlap,int arch)
 
 {
   float *pfVar1;
   float fVar2;
   float fVar3;
   float fVar4;
+  float g11;
   float fVar5;
-  float fVar6;
-  float fVar7;
+  float g10;
+  longlong lVar6;
+  longlong lVar7;
   longlong lVar8;
   longlong lVar9;
   longlong lVar10;
   longlong lVar11;
   longlong lVar12;
-  longlong lVar13;
-  longlong lVar14;
-  float *pfVar15;
-  uint uVar16;
-  uint uVar17;
-  int iVar18;
-  longlong lVar19;
-  longlong lVar20;
-  longlong lVar21;
+  float *pfVar13;
+  uint T;
+  uint uVar14;
+  int iVar15;
+  longlong lVar16;
+  longlong lVar17;
+  longlong lVar18;
+  float fVar19;
+  float fVar20;
+  float fVar21;
   float fVar22;
   float fVar23;
   float fVar24;
   float fVar25;
   float fVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
   
-  if ((param_6 == 0.0) && (param_7 == 0.0)) {
-    if (param_2 != param_1) {
-      memmove(param_1,param_2,(longlong)param_5 << 2);
+  if ((g0 == 0.0) && (g1 == 0.0)) {
+    if (x != y) {
+      memmove(y,x,(longlong)N << 2);
       return;
     }
   }
   else {
-    lVar14 = (longlong)param_8;
-    fVar2 = param_6 * gains[lVar14][0];
-    fVar3 = param_6 * gains[lVar14][1];
-    fVar4 = param_6 * gains[lVar14][2];
-    uVar17 = 0xf;
-    if (0xf < param_3) {
-      uVar17 = param_3;
+    lVar12 = (longlong)tapset0;
+    fVar2 = g0 * gains[lVar12][0];
+    fVar3 = g0 * gains[lVar12][1];
+    fVar4 = g0 * gains[lVar12][2];
+    uVar14 = 0xf;
+    if (0xf < T0) {
+      uVar14 = T0;
     }
-    uVar16 = 0xf;
-    if (0xf < param_4) {
-      uVar16 = param_4;
+    T = 0xf;
+    if (0xf < T1) {
+      T = T1;
     }
-    lVar19 = (longlong)param_9;
-    fVar27 = param_2[(int)(1 - uVar16)];
-    fVar5 = param_7 * gains[lVar19][1];
-    fVar6 = param_7 * gains[lVar19][2];
-    fVar7 = param_7 * gains[lVar19][0];
-    lVar14 = 0;
-    iVar18 = 0;
-    fVar25 = param_2[-(longlong)(int)uVar16];
-    fVar23 = param_2[(int)~uVar16];
-    fVar29 = param_2[(int)(-2 - uVar16)];
-    if (((param_6 == param_7) && (uVar17 == uVar16)) && (param_8 == param_9)) {
-      param_11 = 0;
+    lVar16 = (longlong)tapset1;
+    fVar24 = x[(int)(1 - T)];
+    g11 = g1 * gains[lVar16][1];
+    fVar5 = g1 * gains[lVar16][2];
+    g10 = g1 * gains[lVar16][0];
+    lVar12 = 0;
+    iVar15 = 0;
+    fVar22 = x[-(longlong)(int)T];
+    fVar20 = x[(int)~T];
+    fVar26 = x[(int)(-2 - T)];
+    if (((g0 == g1) && (uVar14 == T)) && (tapset0 == tapset1)) {
+      overlap = 0;
     }
-    if (3 < (longlong)param_11) {
-      lVar12 = (longlong)(int)uVar17;
-      lVar21 = lVar12 - (int)uVar16;
-      lVar20 = lVar12 * 4 + 8;
-      lVar8 = (lVar12 * 4 + 0xc) - (longlong)param_2;
-      lVar9 = (lVar12 * 4 + 0x10) - (longlong)param_2;
-      lVar10 = (lVar12 * 4 + 0x14) - (longlong)param_2;
-      lVar11 = lVar20 - (longlong)param_2;
-      lVar13 = ((longlong)param_11 - 4U >> 2) + 1;
-      iVar18 = (int)lVar13 * 4;
-      lVar14 = lVar13 * 4;
-      pfVar15 = (float *)((longlong)param_2 - lVar20);
-      fVar28 = fVar29;
-      fVar26 = fVar27;
-      fVar24 = fVar25;
-      fVar22 = fVar23;
+    if (3 < (longlong)overlap) {
+      lVar10 = (longlong)(int)uVar14;
+      lVar18 = lVar10 - (int)T;
+      lVar17 = lVar10 * 4 + 8;
+      lVar6 = (lVar10 * 4 + 0xc) - (longlong)x;
+      lVar7 = (lVar10 * 4 + 0x10) - (longlong)x;
+      lVar8 = (lVar10 * 4 + 0x14) - (longlong)x;
+      lVar9 = lVar17 - (longlong)x;
+      lVar11 = ((longlong)overlap - 4U >> 2) + 1;
+      iVar15 = (int)lVar11 * 4;
+      lVar12 = lVar11 * 4;
+      pfVar13 = (float *)((longlong)x - lVar17);
+      fVar25 = fVar26;
+      fVar23 = fVar24;
+      fVar21 = fVar22;
+      fVar19 = fVar20;
       do {
-        fVar29 = pfVar15[lVar21 + 4];
-        fVar27 = *(float *)((longlong)pfVar15 + lVar11 + (longlong)param_10);
-        fVar27 = fVar27 * fVar27;
-        fVar25 = 1.0 - fVar27;
-        *(float *)((longlong)pfVar15 + lVar11 + (longlong)param_1) =
-             fVar25 * fVar2 * pfVar15[2] + pfVar15[lVar12 + 2] +
-             (pfVar15[1] + pfVar15[3]) * fVar25 * fVar3 + (*pfVar15 + pfVar15[4]) * fVar25 * fVar4 +
-             fVar27 * fVar7 * fVar24 + fVar27 * fVar5 * (fVar22 + fVar26) +
-             (fVar28 + fVar29) * fVar27 * fVar6;
-        fVar27 = *(float *)((longlong)pfVar15 + lVar8 + (longlong)param_10);
-        fVar27 = fVar27 * fVar27;
-        fVar25 = 1.0 - fVar27;
-        fVar23 = pfVar15[lVar21 + 5];
-        *(float *)((longlong)pfVar15 + lVar8 + (longlong)param_1) =
-             fVar25 * fVar2 * pfVar15[3] + pfVar15[lVar12 + 3] +
-             (pfVar15[4] + pfVar15[2]) * fVar25 * fVar3 + (pfVar15[1] + pfVar15[5]) * fVar25 * fVar4
-             + fVar27 * fVar7 * fVar26 + fVar27 * fVar5 * (fVar24 + fVar29) +
-             (fVar23 + fVar22) * fVar27 * fVar6;
-        fVar27 = *(float *)((longlong)pfVar15 + lVar9 + (longlong)param_10);
-        fVar27 = fVar27 * fVar27;
-        fVar28 = 1.0 - fVar27;
-        fVar25 = pfVar15[lVar21 + 6];
-        *(float *)((longlong)pfVar15 + lVar9 + (longlong)param_1) =
-             fVar28 * fVar2 * pfVar15[4] + pfVar15[lVar12 + 4] +
-             (pfVar15[5] + pfVar15[3]) * fVar28 * fVar3 + (pfVar15[6] + pfVar15[2]) * fVar28 * fVar4
-             + fVar27 * fVar7 * fVar29 + fVar27 * fVar5 * (fVar26 + fVar23) +
-             (fVar25 + fVar24) * fVar27 * fVar6;
-        fVar28 = *(float *)((longlong)pfVar15 + lVar10 + (longlong)param_10);
-        fVar28 = fVar28 * fVar28;
-        fVar24 = 1.0 - fVar28;
-        fVar27 = pfVar15[lVar21 + 7];
-        *(float *)((longlong)pfVar15 + lVar10 + (longlong)param_1) =
-             fVar24 * fVar2 * pfVar15[5] + pfVar15[lVar12 + 5] +
-             (pfVar15[6] + pfVar15[4]) * fVar24 * fVar3 + (pfVar15[7] + pfVar15[3]) * fVar24 * fVar4
-             + fVar28 * fVar7 * fVar23 + fVar28 * fVar5 * (fVar29 + fVar25) +
-             (fVar27 + fVar26) * fVar28 * fVar6;
-        lVar13 = lVar13 + -1;
-        pfVar15 = pfVar15 + 4;
-        fVar28 = fVar29;
-        fVar26 = fVar27;
-        fVar24 = fVar25;
-        fVar22 = fVar23;
-      } while (lVar13 != 0);
+        fVar26 = pfVar13[lVar18 + 4];
+        fVar24 = *(float *)((longlong)pfVar13 + lVar9 + (longlong)window);
+        fVar24 = fVar24 * fVar24;
+        fVar22 = 1.0 - fVar24;
+        *(float *)((longlong)pfVar13 + lVar9 + (longlong)y) =
+             fVar22 * fVar2 * pfVar13[2] + pfVar13[lVar10 + 2] +
+             (pfVar13[1] + pfVar13[3]) * fVar22 * fVar3 + (*pfVar13 + pfVar13[4]) * fVar22 * fVar4 +
+             fVar24 * g10 * fVar21 + fVar24 * g11 * (fVar19 + fVar23) +
+             (fVar25 + fVar26) * fVar24 * fVar5;
+        fVar24 = *(float *)((longlong)pfVar13 + lVar6 + (longlong)window);
+        fVar24 = fVar24 * fVar24;
+        fVar22 = 1.0 - fVar24;
+        fVar20 = pfVar13[lVar18 + 5];
+        *(float *)((longlong)pfVar13 + lVar6 + (longlong)y) =
+             fVar22 * fVar2 * pfVar13[3] + pfVar13[lVar10 + 3] +
+             (pfVar13[4] + pfVar13[2]) * fVar22 * fVar3 + (pfVar13[1] + pfVar13[5]) * fVar22 * fVar4
+             + fVar24 * g10 * fVar23 + fVar24 * g11 * (fVar21 + fVar26) +
+             (fVar20 + fVar19) * fVar24 * fVar5;
+        fVar24 = *(float *)((longlong)pfVar13 + lVar7 + (longlong)window);
+        fVar24 = fVar24 * fVar24;
+        fVar25 = 1.0 - fVar24;
+        fVar22 = pfVar13[lVar18 + 6];
+        *(float *)((longlong)pfVar13 + lVar7 + (longlong)y) =
+             fVar25 * fVar2 * pfVar13[4] + pfVar13[lVar10 + 4] +
+             (pfVar13[5] + pfVar13[3]) * fVar25 * fVar3 + (pfVar13[6] + pfVar13[2]) * fVar25 * fVar4
+             + fVar24 * g10 * fVar26 + fVar24 * g11 * (fVar23 + fVar20) +
+             (fVar22 + fVar21) * fVar24 * fVar5;
+        fVar25 = *(float *)((longlong)pfVar13 + lVar8 + (longlong)window);
+        fVar25 = fVar25 * fVar25;
+        fVar21 = 1.0 - fVar25;
+        fVar24 = pfVar13[lVar18 + 7];
+        *(float *)((longlong)pfVar13 + lVar8 + (longlong)y) =
+             fVar21 * fVar2 * pfVar13[5] + pfVar13[lVar10 + 5] +
+             (pfVar13[6] + pfVar13[4]) * fVar21 * fVar3 + (pfVar13[7] + pfVar13[3]) * fVar21 * fVar4
+             + fVar25 * g10 * fVar20 + fVar25 * g11 * (fVar26 + fVar22) +
+             (fVar24 + fVar23) * fVar25 * fVar5;
+        lVar11 = lVar11 + -1;
+        pfVar13 = pfVar13 + 4;
+        fVar25 = fVar26;
+        fVar23 = fVar24;
+        fVar21 = fVar22;
+        fVar19 = fVar20;
+      } while (lVar11 != 0);
     }
-    lVar20 = (longlong)param_11;
-    if (lVar14 < lVar20) {
-      lVar9 = (longlong)(int)uVar17;
-      lVar10 = lVar20 - lVar14;
-      lVar8 = lVar9 * 4 - (longlong)param_2;
-      iVar18 = iVar18 + (int)lVar10;
-      pfVar15 = param_2 + (lVar14 - lVar9) + -1;
+    lVar17 = (longlong)overlap;
+    if (lVar12 < lVar17) {
+      lVar7 = (longlong)(int)uVar14;
+      lVar8 = lVar17 - lVar12;
+      lVar6 = lVar7 * 4 - (longlong)x;
+      iVar15 = iVar15 + (int)lVar8;
+      pfVar13 = x + (lVar12 - lVar7) + -1;
       do {
-        fVar28 = *(float *)(lVar8 + 4 + (longlong)param_10 + (longlong)pfVar15);
-        fVar26 = pfVar15[(lVar9 - (int)uVar16) + 3];
-        pfVar1 = pfVar15 + 1;
-        fVar28 = fVar28 * fVar28;
-        fVar24 = 1.0 - fVar28;
-        *(float *)(lVar8 + (longlong)param_1 + (longlong)pfVar1) =
-             fVar24 * fVar2 * *pfVar1 + pfVar1[lVar9] + (pfVar15[2] + *pfVar15) * fVar24 * fVar3 +
-             (pfVar15[3] + pfVar15[-1]) * fVar24 * fVar4 + fVar28 * fVar7 * fVar25 +
-             fVar28 * fVar5 * (fVar23 + fVar27) + (fVar29 + fVar26) * fVar28 * fVar6;
-        lVar10 = lVar10 + -1;
-        pfVar15 = pfVar1;
-        fVar29 = fVar23;
-        fVar23 = fVar25;
-        fVar25 = fVar27;
-        fVar27 = fVar26;
-      } while (lVar10 != 0);
+        fVar25 = *(float *)(lVar6 + 4 + (longlong)window + (longlong)pfVar13);
+        fVar23 = pfVar13[(lVar7 - (int)T) + 3];
+        pfVar1 = pfVar13 + 1;
+        fVar25 = fVar25 * fVar25;
+        fVar21 = 1.0 - fVar25;
+        *(float *)(lVar6 + (longlong)y + (longlong)pfVar1) =
+             fVar21 * fVar2 * *pfVar1 + pfVar1[lVar7] + (pfVar13[2] + *pfVar13) * fVar21 * fVar3 +
+             (pfVar13[3] + pfVar13[-1]) * fVar21 * fVar4 + fVar25 * g10 * fVar22 +
+             fVar25 * g11 * (fVar20 + fVar24) + (fVar26 + fVar23) * fVar25 * fVar5;
+        lVar8 = lVar8 + -1;
+        pfVar13 = pfVar1;
+        fVar26 = fVar20;
+        fVar20 = fVar22;
+        fVar22 = fVar24;
+        fVar24 = fVar23;
+      } while (lVar8 != 0);
     }
-    if (param_7 == 0.0) {
-      if (param_2 != param_1) {
-        memmove(param_1 + lVar20,param_2 + lVar20,(longlong)(param_5 - param_11) << 2);
+    if (g1 == 0.0) {
+      if (x != y) {
+        memmove(y + lVar17,x + lVar17,(longlong)(N - overlap) << 2);
       }
     }
     else {
-      comb_filter_const_sse
-                (param_1 + iVar18,param_2 + iVar18,uVar16,param_5 - iVar18,fVar7,fVar5,
-                 param_7 * gains[lVar19][2]);
+      comb_filter_const_sse(y + iVar15,x + iVar15,T,N - iVar15,g10,g11,g1 * gains[lVar16][2]);
     }
   }
   return;
@@ -193,7 +191,7 @@ comb_filter(float *param_1,float *param_2,int param_3,int param_4,int param_5,fl
 
 // 14350B900  init_caps  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt.c:273)
 
-void __cdecl init_caps(OpusCustomMode *param_1,int *param_2,int param_3,int param_4)
+void __cdecl init_caps(OpusCustomMode *m,int *cap,int LM,int C)
 
 {
   int iVar1;
@@ -203,20 +201,19 @@ void __cdecl init_caps(OpusCustomMode *param_1,int *param_2,int param_3,int para
   ulonglong uVar5;
   
   uVar5 = 0;
-  iVar1 = param_1->nbEBands;
+  iVar1 = m->nbEBands;
   if (0 < iVar1) {
     uVar2 = uVar5;
     do {
       iVar3 = (int)uVar5;
       uVar4 = iVar3 + 1;
       uVar5 = (ulonglong)uVar4;
-      *param_2 = (int)(((param_1->cache).caps[(param_4 + -1 + param_3 * 2) * iVar1 + iVar3] + 0x40)
-                       * ((int)*(short *)((longlong)param_1->eBands + uVar2 + 2) -
-                          (int)*(short *)((longlong)param_1->eBands + uVar2) <<
-                         ((byte)param_3 & 0x1f)) * param_4) >> 2;
-      iVar1 = param_1->nbEBands;
+      *cap = (int)(((m->cache).caps[(C + -1 + LM * 2) * iVar1 + iVar3] + 0x40) *
+                   ((int)*(short *)((longlong)m->eBands + uVar2 + 2) -
+                    (int)*(short *)((longlong)m->eBands + uVar2) << ((byte)LM & 0x1f)) * C) >> 2;
+      iVar1 = m->nbEBands;
       uVar2 = uVar2 + 2;
-      param_2 = param_2 + 1;
+      cap = cap + 1;
     } while ((int)uVar4 < iVar1);
   }
   return;
@@ -225,11 +222,11 @@ void __cdecl init_caps(OpusCustomMode *param_1,int *param_2,int param_3,int para
 
 // 14350B9E0  opus_strerror  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt.c:286)
 
-char * __cdecl opus_strerror(int param_1)
+char * __cdecl opus_strerror(int error)
 
 {
-  if (param_1 + 7U < 8) {
-    return error_strings[-(longlong)param_1];
+  if (error + 7U < 8) {
+    return error_strings[-(longlong)error];
   }
   return "unknown error";
 }

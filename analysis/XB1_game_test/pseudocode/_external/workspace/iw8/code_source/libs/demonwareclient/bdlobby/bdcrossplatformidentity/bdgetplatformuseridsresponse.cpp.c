@@ -39,18 +39,18 @@ uint __thiscall bdGetPlatformUserIDsResponse::getNumUsers(bdGetPlatformUserIDsRe
 // 1435A6D10  getMappedUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdgetplatformuseridsresponse.cpp:22)
 
 bdCrossPlatformIdentityMappedUser * __thiscall
-bdGetPlatformUserIDsResponse::getMappedUser(bdGetPlatformUserIDsResponse *this,uint param_1)
+bdGetPlatformUserIDsResponse::getMappedUser(bdGetPlatformUserIDsResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_users).m_size,"index < m_users.getSize()",
+  bdHandleAssert(index < (this->m_users).m_size,"index < m_users.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdgetplatformuseridsresponse.cpp"
                  ,"bdGetPlatformUserIDsResponse::getMappedUser",0x17,
                  "getMappedUser index out of range");
-  bdHandleAssert(param_1 < (this->m_users).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_users).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdCrossPlatformIdentityMappedUser,200>::operator []"
                  ,0x4d,"i is out of range");
-  return (this->m_users).m_elements + param_1;
+  return (this->m_users).m_elements + index;
 }
 
 
@@ -68,7 +68,7 @@ void __thiscall bdGetPlatformUserIDsResponse::reset(bdGetPlatformUserIDsResponse
 
 bool __thiscall
 bdGetPlatformUserIDsResponse::serialize
-          (bdGetPlatformUserIDsResponse *this,bdStructBufferSerializer *param_1)
+          (bdGetPlatformUserIDsResponse *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -82,13 +82,13 @@ bdGetPlatformUserIDsResponse::serialize
 
 bool __thiscall
 bdGetPlatformUserIDsResponse::deserialize
-          (bdGetPlatformUserIDsResponse *this,bdStructBufferDeserializer *param_1)
+          (bdGetPlatformUserIDsResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObjectArray<bdCrossPlatformIdentityMappedUser,200>
-                    (param_1,1,&this->m_users);
+                    (deserializer,1,&this->m_users);
   return bVar1;
 }
 

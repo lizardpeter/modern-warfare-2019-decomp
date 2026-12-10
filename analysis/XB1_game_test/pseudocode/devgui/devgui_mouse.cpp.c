@@ -30,27 +30,27 @@ void __thiscall DevMouse::Init(DevMouse *this)
 
 // 141FAC030  SetMouseRange  (devgui/devgui_mouse.cpp:30)
 
-void __thiscall DevMouse::SetMouseRange(DevMouse *this,int param_1,int param_2)
+void __thiscall DevMouse::SetMouseRange(DevMouse *this,int windowWidth,int windowHeight)
 
 {
-  this->m_mouseMaxX = param_1;
-  this->m_mouseMaxY = param_2;
+  this->m_mouseMaxX = windowWidth;
+  this->m_mouseMaxY = windowHeight;
   return;
 }
 
 
 // 141FABF20  RemoteMouseMove  (devgui/devgui_mouse.cpp:38)
 
-void __thiscall DevMouse::RemoteMouseMove(DevMouse *this,int param_1,int param_2)
+void __thiscall DevMouse::RemoteMouseMove(DevMouse *this,int dx,int dy)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
   
-  iVar3 = this->m_mouseX + param_1;
+  iVar3 = this->m_mouseX + dx;
   iVar1 = this->m_mouseMaxX;
-  iVar2 = this->m_mouseY + param_2;
+  iVar2 = this->m_mouseY + dy;
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
@@ -82,29 +82,29 @@ void __thiscall DevMouse::RemoteMouseMove(DevMouse *this,int param_1,int param_2
 
 // 141FABE90  MouseScroll  (devgui/devgui_mouse.cpp:51)
 
-void __thiscall DevMouse::MouseScroll(DevMouse *this,int param_1)
+void __thiscall DevMouse::MouseScroll(DevMouse *this,int delta)
 
 {
-  if ((param_1 + 1U & 0xfffffffd) != 0) {
+  if ((delta + 1U & 0xfffffffd) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_mouse.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(delta == -1 || delta == 1)","%s");
   }
-  this->m_mouseScroll = this->m_mouseScroll + param_1;
+  this->m_mouseScroll = this->m_mouseScroll + delta;
   return;
 }
 
 
 // 141FABE70  MouseButtonEvent  (devgui/devgui_mouse.cpp:59)
 
-void __thiscall DevMouse::MouseButtonEvent(DevMouse *this,MouseButton param_1,int param_2)
+void __thiscall DevMouse::MouseButtonEvent(DevMouse *this,MouseButton button,int down)
 
 {
-  if (param_2 != 0) {
-    this->m_mouseButtons = this->m_mouseButtons | param_1;
+  if (down != 0) {
+    this->m_mouseButtons = this->m_mouseButtons | button;
     return;
   }
-  this->m_mouseButtons = ~param_1 & this->m_mouseButtons;
+  this->m_mouseButtons = ~button & this->m_mouseButtons;
   return;
 }
 
@@ -161,11 +161,11 @@ void __thiscall DevMouse::Update(DevMouse *this)
 
 // 141FABE10  GetMousePos  (devgui/devgui_mouse.cpp:92)
 
-void __thiscall DevMouse::GetMousePos(DevMouse *this,int *param_1,int *param_2)
+void __thiscall DevMouse::GetMousePos(DevMouse *this,int *x,int *y)
 
 {
-  *param_1 = this->m_mouseX;
-  *param_2 = this->m_mouseY;
+  *x = this->m_mouseX;
+  *y = this->m_mouseY;
   return;
 }
 
@@ -199,19 +199,19 @@ int __thiscall DevMouse::GetWheelDelta(DevMouse *this)
 
 // 141FABE60  IsButtonDown  (devgui/devgui_mouse.cpp:113)
 
-bool __thiscall DevMouse::IsButtonDown(DevMouse *this,MouseButton param_1)
+bool __thiscall DevMouse::IsButtonDown(DevMouse *this,MouseButton button)
 
 {
-  return (this->m_mouseButtons & param_1) != 0;
+  return (this->m_mouseButtons & button) != 0;
 }
 
 
 // 141FAC170  WasButtonPressed  (devgui/devgui_mouse.cpp:118)
 
-bool __thiscall DevMouse::WasButtonPressed(DevMouse *this,MouseButton param_1)
+bool __thiscall DevMouse::WasButtonPressed(DevMouse *this,MouseButton button)
 
 {
-  if (((this->m_mouseButtons & param_1) != 0) && ((this->m_prevMouseButtons & param_1) == 0)) {
+  if (((this->m_mouseButtons & button) != 0) && ((this->m_prevMouseButtons & button) == 0)) {
     return true;
   }
   return false;
@@ -220,10 +220,10 @@ bool __thiscall DevMouse::WasButtonPressed(DevMouse *this,MouseButton param_1)
 
 // 141FAC190  WasButtonReleased  (devgui/devgui_mouse.cpp:123)
 
-bool __thiscall DevMouse::WasButtonReleased(DevMouse *this,MouseButton param_1)
+bool __thiscall DevMouse::WasButtonReleased(DevMouse *this,MouseButton button)
 
 {
-  if (((this->m_mouseButtons & param_1) == 0) && ((this->m_prevMouseButtons & param_1) != 0)) {
+  if (((this->m_mouseButtons & button) == 0) && ((this->m_prevMouseButtons & button) != 0)) {
     return true;
   }
   return false;

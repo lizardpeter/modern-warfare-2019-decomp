@@ -20,22 +20,22 @@
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-void __cdecl R_DrawTessTechnique(GfxCmdBufContext *param_1,GfxDrawPrimArgs *param_2,char *param_3)
+void __cdecl R_DrawTessTechnique(GfxCmdBufContext *context,GfxDrawPrimArgs *args,char *fileAndLine)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   uint uVar3;
-  GfxCmdBufState *pGVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  ThreadContext TVar7;
-  void *pvVar8;
-  materialCommands_t *pmVar9;
+  GfxCmdBufState *state;
+  undefined8 uVar4;
+  bool bVar5;
+  ThreadContext threadContext;
+  void *pvVar6;
+  materialCommands_t *pmVar7;
   GfxCmdBufContext local_28;
   
-  pvVar8 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar8 + 0x12d0);
+  pvVar6 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar6 + 0x12d0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -56,8 +56,8 @@ void __cdecl R_DrawTessTechnique(GfxCmdBufContext *param_1,GfxDrawPrimArgs *para
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
-  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
+  if (*puVar2 < (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -71,70 +71,70 @@ void __cdecl R_DrawTessTechnique(GfxCmdBufContext *param_1,GfxDrawPrimArgs *para
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar5 = rdtsc();
-  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x12d8) = (int)uVar5;
-  bVar6 = Sys_HasValidCurrentThreadContext();
-  if (bVar6) {
-    TVar7 = Sys_GetCurrentThreadContext();
+  uVar4 = rdtsc();
+  *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x12d8) = (int)uVar4;
+  bVar5 = Sys_HasValidCurrentThreadContext();
+  if (bVar5) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar7 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar7,0x44,(char *)0x0,0);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x44,(char *)0x0,0);
   if (g_dx.d3d12device == (ID3D12Device *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(g_dx.d3d12device)","%s");
   }
-  pGVar4 = param_1->state;
-  if (pGVar4->material == (Material *)0x0) {
+  state = context->state;
+  if (state->material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(context.state->material)","%s");
   }
-  if (pGVar4->technique == (MaterialTechnique *)0x0) {
+  if (state->technique == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"( ( context.state->technique ) )",
                        "( context.state->material->name ) = %s");
   }
-  R_ProfBeginMaterial(pGVar4);
-  if (pGVar4->vertDeclType != VERTDECL_GENERIC) {
+  R_ProfBeginMaterial(state);
+  if (state->vertDeclType != VERTDECL_GENERIC) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0x60,
                        ASSERT_TYPE_SANITY,"( ( context.state->vertDeclType == VERTDECL_GENERIC ) )",
                        "( context.state->vertDeclType ) = %i");
   }
-  local_28.source = param_1->source;
-  local_28.state = param_1->state;
-  bVar6 = R_SetupPass(&local_28);
-  if (bVar6) {
-    local_28.source = param_1->source;
-    local_28.state = param_1->state;
-    pmVar9 = R_GetTess(&local_28);
-    R_SetDynamicVertexData(pGVar4,pmVar9->verts,pmVar9->vertexCount,0x20);
-    local_28.source = param_1->source;
-    local_28.state = param_1->state;
+  local_28.source = context->source;
+  local_28.state = context->state;
+  bVar5 = R_SetupPass(&local_28);
+  if (bVar5) {
+    local_28.source = context->source;
+    local_28.state = context->state;
+    pmVar7 = R_GetTess(&local_28);
+    R_SetDynamicVertexData(state,pmVar7->verts,pmVar7->vertexCount,0x20);
+    local_28.source = context->source;
+    local_28.state = context->state;
     R_SetupPassStableArgsInternal
               (&local_28,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp(107)");
-    local_28.source = param_1->source;
-    local_28.state = param_1->state;
+    local_28.source = context->source;
+    local_28.state = context->state;
     R_SetupPassPerObjectArgsInternal
               (&local_28,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp(108)");
-    local_28.source = param_1->source;
-    local_28.state = param_1->state;
+    local_28.source = context->source;
+    local_28.state = context->state;
     R_SetupPassPerPrimArgsInternal
               (&local_28,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp(109)");
-    R_FlushStreamSources(pGVar4,pmVar9->vertexCount);
-    R_DrawIndexedPrimitive(pGVar4,param_2);
+    R_FlushStreamSources(state,pmVar7->vertexCount);
+    R_DrawIndexedPrimitive(state,args);
   }
-  R_ProfEndMaterial(pGVar4);
+  R_ProfEndMaterial(state);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -157,31 +157,33 @@ void __cdecl R_DrawTessTechnique(GfxCmdBufContext *param_1,GfxDrawPrimArgs *para
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-RB_SetTessTechnique(GfxCmdBufContext *param_1,Material *param_2,MaterialTechniqueType param_3,
-                   GfxPrimStatsTarget param_4)
+RB_SetTessTechnique(GfxCmdBufContext *gfxContext,Material *material,MaterialTechniqueType techType,
+                   GfxPrimStatsTarget primStatsTarget)
 
 {
   bool bVar1;
   materialCommands_t *pmVar2;
   GfxCmdBufContext local_28;
   
-  local_28.source = param_1->source;
-  local_28.state = param_1->state;
+  local_28.source = gfxContext->source;
+  local_28.state = gfxContext->state;
   pmVar2 = R_GetTess(&local_28);
-  if ((pmVar2->primStatsTarget == GFX_PRIM_STATS_INVALID) || (pmVar2->primStatsTarget == param_4)) {
+  if ((pmVar2->primStatsTarget == GFX_PRIM_STATS_INVALID) ||
+     (pmVar2->primStatsTarget == primStatsTarget)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if (param_2 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (((param_1->state->material != param_2) || (param_1->state->techType != param_3)) || (bVar1)) {
-    local_28.source = param_1->source;
-    local_28.state = param_1->state;
+  if (((gfxContext->state->material != material) || (gfxContext->state->techType != techType)) ||
+     (bVar1)) {
+    local_28.source = gfxContext->source;
+    local_28.state = gfxContext->state;
     pmVar2 = R_GetTess(&local_28);
     if (pmVar2->vertexCount == 0) {
       if (pmVar2->indexCount != 0) {
@@ -193,23 +195,23 @@ RB_SetTessTechnique(GfxCmdBufContext *param_1,Material *param_2,MaterialTechniqu
       pmVar2->primStatsTarget = GFX_PRIM_STATS_INVALID;
     }
     else {
-      local_28.source = param_1->source;
-      local_28.state = param_1->state;
+      local_28.source = gfxContext->source;
+      local_28.state = gfxContext->state;
       RB_EndSurfacePrologue(&local_28);
-      local_28.source = param_1->source;
-      local_28.state = param_1->state;
+      local_28.source = gfxContext->source;
+      local_28.state = gfxContext->state;
       RB_DrawTessSurface(&local_28,(GfxViewport *)0x0,
                          "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(162)");
-      local_28.source = param_1->source;
-      local_28.state = param_1->state;
+      local_28.source = gfxContext->source;
+      local_28.state = gfxContext->state;
       RB_EndSurfaceEpilogue(&local_28);
     }
-    local_28.source = param_1->source;
-    local_28.state = param_1->state;
-    RB_BeginSurface(&local_28,param_2,param_3,param_4,true);
+    local_28.source = gfxContext->source;
+    local_28.state = gfxContext->state;
+    RB_BeginSurface(&local_28,material,techType,primStatsTarget,true);
   }
   else {
-    if ((pmVar2->viewStatsTarget != param_1->source->viewStatsTarget) &&
+    if ((pmVar2->viewStatsTarget != gfxContext->source->viewStatsTarget) &&
        (pmVar2->viewStatsTarget != GFX_VIEW_STATS_INVALID)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0x97,
@@ -217,16 +219,16 @@ RB_SetTessTechnique(GfxCmdBufContext *param_1,Material *param_2,MaterialTechniqu
                          "(tess.viewStatsTarget == gfxContext.source->viewStatsTarget || tess.viewStatsTarget == GFX_VIEW_STATS_INVALID)"
                          ,"%s");
     }
-    pmVar2->viewStatsTarget = param_1->source->viewStatsTarget;
-    if ((pmVar2->primStatsTarget != param_4) && (pmVar2->primStatsTarget != GFX_PRIM_STATS_INVALID))
-    {
+    pmVar2->viewStatsTarget = gfxContext->source->viewStatsTarget;
+    if ((pmVar2->primStatsTarget != primStatsTarget) &&
+       (pmVar2->primStatsTarget != GFX_PRIM_STATS_INVALID)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0x99,
                          ASSERT_TYPE_ASSERT,
                          "(tess.primStatsTarget == primStatsTarget || tess.primStatsTarget == GFX_PRIM_STATS_INVALID)"
                          ,"%s");
     }
-    pmVar2->primStatsTarget = param_4;
+    pmVar2->primStatsTarget = primStatsTarget;
   }
   return;
 }
@@ -249,8 +251,8 @@ RB_SetTessTechnique(GfxCmdBufContext *param_1,Material *param_2,MaterialTechniqu
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 
 void __cdecl
-RB_BeginSurface(GfxCmdBufContext *param_1,Material *param_2,MaterialTechniqueType param_3,
-               GfxPrimStatsTarget param_4,bool param_5)
+RB_BeginSurface(GfxCmdBufContext *gfxContext,Material *material,MaterialTechniqueType techType,
+               GfxPrimStatsTarget primStatsTarget,bool setGenericDecl)
 
 {
   GfxCmdBufState *pGVar1;
@@ -258,8 +260,8 @@ RB_BeginSurface(GfxCmdBufContext *param_1,Material *param_2,MaterialTechniqueTyp
   MaterialTechnique *pMVar3;
   GfxCmdBufContext local_28;
   
-  local_28.source = param_1->source;
-  local_28.state = param_1->state;
+  local_28.source = gfxContext->source;
+  local_28.state = gfxContext->state;
   pmVar2 = R_GetTess(&local_28);
   if (pmVar2->indexCount != 0) {
                     /* WARNING: Subroutine does not return */
@@ -273,7 +275,7 @@ RB_BeginSurface(GfxCmdBufContext *param_1,Material *param_2,MaterialTechniqueTyp
                        ASSERT_TYPE_ASSERT,"( ( tess.vertexCount == 0 ) )",
                        "( tess.vertexCount ) = %i");
   }
-  if (param_2 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0xaa,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
@@ -283,47 +285,47 @@ RB_BeginSurface(GfxCmdBufContext *param_1,Material *param_2,MaterialTechniqueTyp
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"(tess.viewStatsTarget == GFX_VIEW_STATS_INVALID)","%s");
   }
-  pmVar2->viewStatsTarget = param_1->source->viewStatsTarget;
+  pmVar2->viewStatsTarget = gfxContext->source->viewStatsTarget;
   if (pmVar2->primStatsTarget != GFX_PRIM_STATS_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(tess.primStatsTarget == GFX_PRIM_STATS_INVALID)","%s");
   }
-  pmVar2->primStatsTarget = param_4;
-  if (param_2 == (Material *)0x0) {
+  pmVar2->primStatsTarget = primStatsTarget;
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1d0,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_2->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1d1,
                        ASSERT_TYPE_ASSERT,"( ( material->techniqueSet ) )","( material->name ) = %s"
                       );
   }
-  if (param_2->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x1fa,
                        ASSERT_TYPE_ASSERT,"(techSet)","%s");
   }
-  pMVar3 = Material_GetTechSetTechnique(param_2->techniqueSet,param_3);
-  pGVar1 = param_1->state;
+  pMVar3 = Material_GetTechSetTechnique(material->techniqueSet,techType);
+  pGVar1 = gfxContext->state;
   pGVar1->technique = pMVar3;
   if (pMVar3 == (MaterialTechnique *)0x0) {
-    R_GetTechniqueNameFromType(param_3);
+    R_GetTechniqueNameFromType(techType);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(gfxContext.state->technique)",
                        "%s\n\tNo technique found for material %s with techtype %s");
   }
-  if (param_5) {
+  if (setGenericDecl) {
     if (pGVar1->vertDeclType != VERTDECL_GENERIC) {
       pGVar1->pipelineStateDirty = true;
     }
     pGVar1->vertDeclType = VERTDECL_GENERIC;
   }
-  pGVar1->material = param_2;
-  pGVar1->techType = param_3;
+  pGVar1->material = material;
+  pGVar1->techType = techType;
   if (pGVar1->technique == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0xc9,
@@ -350,19 +352,19 @@ RB_BeginSurface(GfxCmdBufContext *param_1,Material *param_2,MaterialTechniqueTyp
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_EndSurfacePrologue(GfxCmdBufContext *param_1)
+void __cdecl RB_EndSurfacePrologue(GfxCmdBufContext *gfxContext)
 
 {
   materialCommands_t *pmVar1;
   GfxCmdBufContext local_18;
   
-  if (param_1->state->material == (Material *)0x0) {
+  if (gfxContext->state->material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"(gfxContext.state->material)","%s");
   }
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   pmVar1 = R_GetTess(&local_18);
   if ((pmVar1->viewStatsTarget == GFX_VIEW_STATS_2D) &&
      (pmVar1->vertexCount * 3 < pmVar1->indexCount)) {
@@ -372,8 +374,8 @@ void __cdecl RB_EndSurfacePrologue(GfxCmdBufContext *param_1)
                        "(( tess.vertexCount + addedVertexCount ) * 3 >= ( tess.indexCount + addedIndexCount ))"
                        ,"%s");
   }
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   pmVar1 = R_GetTess(&local_18);
   pmVar1->finishedFilling = true;
   return;
@@ -396,14 +398,14 @@ void __cdecl RB_EndSurfacePrologue(GfxCmdBufContext *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_EndSurfaceEpilogue(GfxCmdBufContext *param_1)
+void __cdecl RB_EndSurfaceEpilogue(GfxCmdBufContext *gfxContext)
 
 {
   materialCommands_t *pmVar1;
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   pmVar1 = R_GetTess(&local_18);
   if (pmVar1->vertexCount != 0) {
                     /* WARNING: Subroutine does not return */
@@ -425,7 +427,7 @@ void __cdecl RB_EndSurfaceEpilogue(GfxCmdBufContext *param_1)
 // 142404F70  RB_CheckRingBufferOverflow  (gfx_d3d/rb_shade.cpp:238)
 // global rg 152ad5158 HighGlobal float (4)
 
-bool __cdecl RB_CheckRingBufferOverflow(DynamicRingBuffer *param_1,int param_2)
+bool __cdecl RB_CheckRingBufferOverflow(DynamicRingBuffer *ringBuffer,int allocSize)
 
 {
   int iVar1;
@@ -433,34 +435,34 @@ bool __cdecl RB_CheckRingBufferOverflow(DynamicRingBuffer *param_1,int param_2)
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  if (param_1->bufSize < param_2) {
+  if (ringBuffer->bufSize < allocSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"( allocSize ) <= ( ringBuffer->bufSize )",
                        "%s <= %s\n\t%u, %u");
   }
-  if ((param_1->settings).disableFenceOnAcquire == false) {
+  if ((ringBuffer->settings).disableFenceOnAcquire == false) {
     return false;
   }
-  iVar1 = param_1->bufSize;
-  iVar2 = param_1->pendingSize;
-  if (iVar1 < param_1->beginIndexReady + param_2) {
-    if (iVar1 < param_1->beginIndexReady) {
+  iVar1 = ringBuffer->bufSize;
+  iVar2 = ringBuffer->pendingSize;
+  if (iVar1 < ringBuffer->beginIndexReady + allocSize) {
+    if (iVar1 < ringBuffer->beginIndexReady) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0xf7,
                          ASSERT_TYPE_ASSERT,
                          "( ringBuffer->beginIndexReady ) <= ( ringBuffer->bufSize )",
                          "%s <= %s\n\t%i, %i");
     }
-    iVar1 = param_1->bufSize;
-    iVar2 = iVar2 + (iVar1 - param_1->beginIndexReady);
+    iVar1 = ringBuffer->bufSize;
+    iVar2 = iVar2 + (iVar1 - ringBuffer->beginIndexReady);
   }
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar4 = ZEXT416((uint)(param_1->settings).fractionFlush);
+  auVar4 = ZEXT416((uint)(ringBuffer->settings).fractionFlush);
   auVar3 = vcmpss_avx(auVar4,auVar3,0);
   auVar3 = vblendvps_avx(auVar4,ZEXT416((uint)rg.ringFractionForFlush),auVar3);
-  if ((iVar2 < (int)((float)iVar1 * auVar3._0_4_)) && (iVar2 + param_2 <= iVar1)) {
+  if ((iVar2 < (int)((float)iVar1 * auVar3._0_4_)) && (iVar2 + allocSize <= iVar1)) {
     return false;
   }
   return true;
@@ -488,16 +490,17 @@ bool __cdecl RB_CheckRingBufferOverflow(DynamicRingBuffer *param_1,int param_2)
 /* WARNING: Enum "D3D_PRIMITIVE_TOPOLOGY": Some values do not have unique names */
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 
-void __cdecl RB_DrawTessSurface(GfxCmdBufContext *param_1,GfxViewport *param_2,char *param_3)
+void __cdecl
+RB_DrawTessSurface(GfxCmdBufContext *gfxContext,GfxViewport *scissorViewport,char *fileAndLine)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufSourceState *pGVar2;
-  bool bVar3;
-  int iVar4;
-  materialCommands_t *pmVar5;
-  uint uVar6;
-  GfxViewport *pGVar7;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
+  int iVar2;
+  materialCommands_t *pmVar3;
+  uint uVar4;
+  GfxViewport *scissor;
   undefined1 auStackY_b8 [32];
   GfxCmdBufSourceState *local_68;
   GfxCmdBufState *pGStack_60;
@@ -505,102 +508,102 @@ void __cdecl RB_DrawTessSurface(GfxCmdBufContext *param_1,GfxViewport *param_2,c
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  local_68 = param_1->source;
-  pGStack_60 = param_1->state;
-  pmVar5 = R_GetTess((GfxCmdBufContext *)&local_68);
-  if (pmVar5->vertexCount == 0) {
+  local_68 = gfxContext->source;
+  pGStack_60 = gfxContext->state;
+  pmVar3 = R_GetTess((GfxCmdBufContext *)&local_68);
+  if (pmVar3->vertexCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",299,
                        ASSERT_TYPE_ASSERT,"(tess.vertexCount)","%s");
   }
-  if (pmVar5->indexCount == 0) {
+  if (pmVar3->indexCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",300,
                        ASSERT_TYPE_ASSERT,"(tess.indexCount)","%s");
   }
-  pGVar1 = param_1->state;
-  uVar6 = pmVar5->indexCount;
-  if (*(GfxDevice **)&pGVar1->field_0x550 == g_dx.immediateContext) {
-    bVar3 = RB_CheckRingBufferOverflow(&gfxBuf.dynamicVertexRingBuffer,pmVar5->vertexCount << 5);
-    if (!bVar3) {
-      bVar3 = RB_CheckRingBufferOverflow(&gfxBuf.dynamicIndexRingBuffer,uVar6);
-      if (!bVar3) {
-        iVar4 = R_CheckReserveBuffers(pGVar1);
-        if (iVar4 != 0) goto LAB_1424052de;
+  state = gfxContext->state;
+  uVar4 = pmVar3->indexCount;
+  if (*(GfxDevice **)&state->field_0x550 == g_dx.immediateContext) {
+    bVar1 = RB_CheckRingBufferOverflow(&gfxBuf.dynamicVertexRingBuffer,pmVar3->vertexCount << 5);
+    if (!bVar1) {
+      bVar1 = RB_CheckRingBufferOverflow(&gfxBuf.dynamicIndexRingBuffer,uVar4);
+      if (!bVar1) {
+        iVar2 = R_CheckReserveBuffers(state);
+        if (iVar2 != 0) goto LAB_1424052de;
       }
     }
-    bVar3 = R_IsLockedGfxImmediateContext();
-    if (!bVar3) {
+    bVar1 = R_IsLockedGfxImmediateContext();
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                          ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
     }
-    local_68 = *(GfxCmdBufSourceState **)&pGVar1->scissor;
-    pGStack_60 = *(GfxCmdBufState **)&(pGVar1->scissor).width;
+    local_68 = *(GfxCmdBufSourceState **)&state->scissor;
+    pGStack_60 = *(GfxCmdBufState **)&(state->scissor).width;
     if (((((int)local_68 == 0) && ((ulonglong)local_68 >> 0x20 == 0)) && ((int)pGStack_60 == 0x1000)
         ) && ((int)((ulonglong)pGStack_60 >> 0x20) == 0x1000)) {
-      local_68 = *(GfxCmdBufSourceState **)&pGVar1->viewport;
-      pGStack_60 = *(GfxCmdBufState **)&(pGVar1->viewport).width;
+      local_68 = *(GfxCmdBufSourceState **)&state->viewport;
+      pGStack_60 = *(GfxCmdBufState **)&(state->viewport).width;
     }
     R_FlushImmediateContext();
-    *(GfxDevice **)&pGVar1->field_0x550 = g_dx.immediateContext;
-    R_InvalidateState(pGVar1);
-    R_ForceSetViewportAndScissorSeparate(pGVar1,&pGVar1->viewport,(GfxViewport *)&local_68);
+    *(GfxDevice **)&state->field_0x550 = g_dx.immediateContext;
+    R_InvalidateState(state);
+    R_ForceSetViewportAndScissorSeparate(state,&state->viewport,(GfxViewport *)&local_68);
   }
 LAB_1424052de:
-  pGVar2 = param_1->source;
-  if (pGVar2->viewportIsDirty) {
-    R_GetViewport(pGVar2,(GfxViewport *)&local_68);
-    pGVar7 = (GfxViewport *)&local_68;
-    if (param_2 != (GfxViewport *)0x0) {
-      pGVar7 = param_2;
+  source = gfxContext->source;
+  if (source->viewportIsDirty) {
+    R_GetViewport(source,(GfxViewport *)&local_68);
+    scissor = (GfxViewport *)&local_68;
+    if (scissorViewport != (GfxViewport *)0x0) {
+      scissor = scissorViewport;
     }
-    R_SetViewportAndScissorSeparate(pGVar1,(GfxViewport *)&local_68,pGVar7);
-    R_UpdateViewport(pGVar2,(GfxViewport *)&local_68);
+    R_SetViewportAndScissorSeparate(state,(GfxViewport *)&local_68,scissor);
+    R_UpdateViewport(source,(GfxViewport *)&local_68);
   }
-  if (pGVar1->vertDeclType != VERTDECL_GENERIC) {
+  if (state->vertDeclType != VERTDECL_GENERIC) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0x144,
                        ASSERT_TYPE_SANITY,
                        "( ( gfxContext.state->vertDeclType == VERTDECL_GENERIC ) )",
                        "( gfxContext.state->vertDeclType ) = %i");
   }
-  uVar6 = pmVar5->indexCount / 3;
-  iVar4 = R_SetDynamicIndexData(pGVar1,pmVar5->indices,uVar6);
-  R_SetPrimType(pGVar1,4);
-  if (pmVar5->viewStatsTarget == GFX_VIEW_STATS_INVALID) {
+  uVar4 = pmVar3->indexCount / 3;
+  iVar2 = R_SetDynamicIndexData(state,pmVar3->indices,uVar4);
+  R_SetPrimType(state,4);
+  if (pmVar3->viewStatsTarget == GFX_VIEW_STATS_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(tess.viewStatsTarget != GFX_VIEW_STATS_INVALID)","%s");
   }
-  if (pmVar5->primStatsTarget == GFX_PRIM_STATS_INVALID) {
+  if (pmVar3->primStatsTarget == GFX_PRIM_STATS_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_shade.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,"(tess.primStatsTarget != GFX_PRIM_STATS_INVALID)","%s");
   }
-  local_58.vertexCount = pmVar5->vertexCount;
-  local_58.trackFrameIndex = ((param_1->source->input).data)->endSwapFrame;
+  local_58.vertexCount = pmVar3->vertexCount;
+  local_58.trackFrameIndex = ((gfxContext->source->input).data)->endSwapFrame;
   local_58.vertIndexBase = 0;
-  local_58.viewStatsTarget = (char)pmVar5->viewStatsTarget;
-  local_58.primCount = uVar6;
-  local_58.baseIndex = iVar4;
-  if (0xff < pmVar5->viewStatsTarget + 0x80) {
+  local_58.viewStatsTarget = (char)pmVar3->viewStatsTarget;
+  local_58.primCount = uVar4;
+  local_58.baseIndex = iVar2;
+  if (0xff < pmVar3->viewStatsTarget + 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  local_58.primStatsTarget = (char)pmVar5->primStatsTarget;
-  if (0xff < pmVar5->primStatsTarget + 0x80) {
+  local_58.primStatsTarget = (char)pmVar3->primStatsTarget;
+  if (0xff < pmVar3->primStatsTarget + 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  local_68 = param_1->source;
-  pGStack_60 = param_1->state;
+  local_68 = gfxContext->source;
+  pGStack_60 = gfxContext->state;
   local_58.triSource = '\x02';
-  R_DrawTessTechnique((GfxCmdBufContext *)&local_68,&local_58,param_3);
-  pmVar5->indexCount = 0;
-  pmVar5->vertexCount = 0;
+  R_DrawTessTechnique((GfxCmdBufContext *)&local_68,&local_58,fileAndLine);
+  pmVar3->indexCount = 0;
+  pmVar3->vertexCount = 0;
   return;
 }
 
@@ -621,19 +624,19 @@ LAB_1424052de:
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_EndTessSurfaceInternal(GfxCmdBufContext *param_1,char *param_2)
+void __cdecl RB_EndTessSurfaceInternal(GfxCmdBufContext *gfxContext,char *fileAndLine)
 
 {
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   RB_EndSurfacePrologue(&local_18);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  RB_DrawTessSurface(&local_18,(GfxViewport *)0x0,param_2);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
+  RB_DrawTessSurface(&local_18,(GfxViewport *)0x0,fileAndLine);
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   RB_EndSurfaceEpilogue(&local_18);
   return;
 }
@@ -656,19 +659,20 @@ void __cdecl RB_EndTessSurfaceInternal(GfxCmdBufContext *param_1,char *param_2)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-RB_EndTessSurfaceWithScissorInternal(GfxCmdBufContext *param_1,GfxViewport *param_2,char *param_3)
+RB_EndTessSurfaceWithScissorInternal
+          (GfxCmdBufContext *gfxContext,GfxViewport *scissorViewport,char *fileAndLine)
 
 {
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   RB_EndSurfacePrologue(&local_18);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  RB_DrawTessSurface(&local_18,param_2,param_3);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
+  RB_DrawTessSurface(&local_18,scissorViewport,fileAndLine);
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   RB_EndSurfaceEpilogue(&local_18);
   return;
 }
@@ -690,29 +694,30 @@ RB_EndTessSurfaceWithScissorInternal(GfxCmdBufContext *param_1,GfxViewport *para
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_TessOverflowInternal(GfxCmdBufContext *param_1,char *param_2)
+void __cdecl RB_TessOverflowInternal(GfxCmdBufContext *gfxContext,char *fileAndLine)
 
 {
-  GfxPrimStatsTarget GVar1;
-  materialCommands_t *pmVar2;
+  GfxPrimStatsTarget primStatsTarget;
+  materialCommands_t *pmVar1;
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  pmVar2 = R_GetTess(&local_18);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  GVar1 = pmVar2->primStatsTarget;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
+  pmVar1 = R_GetTess(&local_18);
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
+  primStatsTarget = pmVar1->primStatsTarget;
   RB_EndSurfacePrologue(&local_18);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  RB_DrawTessSurface(&local_18,(GfxViewport *)0x0,param_2);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
+  RB_DrawTessSurface(&local_18,(GfxViewport *)0x0,fileAndLine);
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   RB_EndSurfaceEpilogue(&local_18);
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  RB_BeginSurface(&local_18,param_1->state->material,param_1->state->techType,GVar1,true);
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
+  RB_BeginSurface(&local_18,gfxContext->state->material,gfxContext->state->techType,primStatsTarget,
+                  true);
   return;
 }
 
@@ -733,13 +738,12 @@ void __cdecl RB_TessOverflowInternal(GfxCmdBufContext *param_1,char *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl RB_UpdateSceneConstantBuffer(GfxBackEndData *param_1,GfxViewInfo *param_2)
+void __cdecl RB_UpdateSceneConstantBuffer(GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
   Sys_ProfBeginNamedEvent(0xff800000,"RB_UpdateSceneConstantBuffer");
   R_LockGfxImmediateContext();
-  R_UpdateGfxWrappedBuffer
-            (param_1->globalSceneConstantBuffer,&(param_2->input).sceneConstants,0xe00);
+  R_UpdateGfxWrappedBuffer(data->globalSceneConstantBuffer,&(viewInfo->input).sceneConstants,0xe00);
   R_UnlockGfxImmediateContext();
   Sys_ProfEndNamedEvent();
   return;

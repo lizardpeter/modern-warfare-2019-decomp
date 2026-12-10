@@ -2,35 +2,35 @@
 
 // 141E753A0  CG_DrawToolsMP_TeamColor  (cgame_mp/cg_drawtools_mp.cpp:23)
 
-void __cdecl CG_DrawToolsMP_TeamColor(int param_1,vec4_t *param_2)
+void __cdecl CG_DrawToolsMP_TeamColor(int team,vec4_t *outColor)
 
 {
   undefined8 uVar1;
   
-  if (param_1 == 0) {
-    Dvar_GetUnpackedColorByName("OLNNTQKPNR",param_2);
+  if (team == 0) {
+    Dvar_GetUnpackedColorByName("OLNNTQKPNR",outColor);
     return;
   }
-  if (param_1 == 1) {
-    Dvar_GetUnpackedColorByName("NSMQONORSQ",param_2);
+  if (team == 1) {
+    Dvar_GetUnpackedColorByName("NSMQONORSQ",outColor);
     return;
   }
-  if (param_1 == 2) {
-    Dvar_GetUnpackedColorByName("NPTQOLNNNP",param_2);
+  if (team == 2) {
+    Dvar_GetUnpackedColorByName("NPTQOLNNNP",outColor);
     return;
   }
-  if (param_1 != 0xc9) {
-    if ((uint)param_1 < 0xca) {
-      uVar1 = *(undefined8 *)((longlong)cg_teamColorsTable + (longlong)param_1 * 0x10 + 8);
-      *(undefined8 *)param_2 = *(undefined8 *)(cg_teamColorsTable + param_1);
-      *(undefined8 *)(param_2->v + 2) = uVar1;
+  if (team != 0xc9) {
+    if ((uint)team < 0xca) {
+      uVar1 = *(undefined8 *)((longlong)cg_teamColorsTable + (longlong)team * 0x10 + 8);
+      *(undefined8 *)outColor = *(undefined8 *)(cg_teamColorsTable + team);
+      *(undefined8 *)(outColor->v + 2) = uVar1;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_drawtools_mp.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"","Unknown team: %i");
   }
-  Dvar_GetUnpackedColorByName("LNTKMKNOKS",param_2);
+  Dvar_GetUnpackedColorByName("LNTKMKNOKS",outColor);
   return;
 }
 
@@ -55,30 +55,30 @@ void __cdecl CG_DrawTools_SetupTeamColors(void)
 
 {
   char *pcVar1;
-  int iVar2;
-  float *pfVar3;
-  double dVar4;
+  int row;
+  float *pfVar2;
+  double dVar3;
   StringTable *local_res8;
   
   StringTable_GetAsset("teamColors.csv",&local_res8);
-  iVar2 = 0;
-  pfVar3 = cg_teamColorsTable[0].v + 1;
+  row = 0;
+  pfVar2 = cg_teamColorsTable[0].v + 1;
   do {
-    pcVar1 = StringTable_GetColumnValueForRow(local_res8,iVar2,0);
-    dVar4 = atof(pcVar1);
-    pfVar3[-1] = (float)dVar4;
-    pcVar1 = StringTable_GetColumnValueForRow(local_res8,iVar2,1);
-    dVar4 = atof(pcVar1);
-    *pfVar3 = (float)dVar4;
-    pcVar1 = StringTable_GetColumnValueForRow(local_res8,iVar2,2);
-    dVar4 = atof(pcVar1);
-    pfVar3[1] = (float)dVar4;
-    pcVar1 = StringTable_GetColumnValueForRow(local_res8,iVar2,3);
-    dVar4 = atof(pcVar1);
-    iVar2 = iVar2 + 1;
-    pfVar3[2] = (float)dVar4;
-    pfVar3 = pfVar3 + 4;
-  } while (iVar2 < 0xcb);
+    pcVar1 = StringTable_GetColumnValueForRow(local_res8,row,0);
+    dVar3 = atof(pcVar1);
+    pfVar2[-1] = (float)dVar3;
+    pcVar1 = StringTable_GetColumnValueForRow(local_res8,row,1);
+    dVar3 = atof(pcVar1);
+    *pfVar2 = (float)dVar3;
+    pcVar1 = StringTable_GetColumnValueForRow(local_res8,row,2);
+    dVar3 = atof(pcVar1);
+    pfVar2[1] = (float)dVar3;
+    pcVar1 = StringTable_GetColumnValueForRow(local_res8,row,3);
+    dVar3 = atof(pcVar1);
+    row = row + 1;
+    pfVar2[2] = (float)dVar3;
+    pfVar2 = pfVar2 + 4;
+  } while (row < 0xcb);
   return;
 }
 
@@ -114,14 +114,14 @@ void __cdecl CG_DrawTools_SetupTeamColors(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl CG_ClientNumOwnedByLocalPlayer(LocalClientNum_t param_1,int param_2)
+int __cdecl CG_ClientNumOwnedByLocalPlayer(LocalClientNum_t localClientNum,int clientNum)
 
 {
   int iVar1;
   cg_t *pcVar2;
   centity_t *pcVar3;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
@@ -147,7 +147,7 @@ int __cdecl CG_ClientNumOwnedByLocalPlayer(LocalClientNum_t param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)param_2) {
+  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)clientNum) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -161,7 +161,7 @@ int __cdecl CG_ClientNumOwnedByLocalPlayer(LocalClientNum_t param_1,int param_2)
                        "clientNum doesn\'t index ComCharacterLimits::GetCharacterMaxCount()\n\t%i not in [0, %i)"
                       );
   }
-  pcVar3 = CG_GetEntity(param_1,param_2);
+  pcVar3 = CG_GetEntity(localClientNum,clientNum);
   if (((((pcVar3->flags & 1) == 0) || ((pcVar3->nextState).eType != ET_AGENT)) ||
       (iVar1 = (int)(pcVar3->nextState).otherEntityNum, iVar1 < 0)) ||
      ((cls.maxClients <= iVar1 || ((pcVar2->predictedPlayerState).clientNum != iVar1)))) {
@@ -203,68 +203,69 @@ int __cdecl CG_ClientNumOwnedByLocalPlayer(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-CG_DrawToolsMP_RelativeTeamColor(LocalClientNum_t param_1,int param_2,char *param_3,vec4_t *param_4)
+CG_DrawToolsMP_RelativeTeamColor
+          (LocalClientNum_t localClientNum,int clientNum,char *prefix,vec4_t *outColor)
 
 {
   int iVar1;
   int iVar2;
-  uint uVar3;
+  uint characterIndex;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  team_t tVar6;
-  bool bVar7;
-  int iVar8;
-  CgGlobalsMP *pCVar9;
+  team_t tVar5;
+  bool bVar6;
+  int iVar7;
+  CgGlobalsMP *pCVar8;
   CgStatic *this;
+  characterInfo_t *pcVar9;
   characterInfo_t *pcVar10;
-  characterInfo_t *pcVar11;
-  centity_t *pcVar12;
+  centity_t *pcVar11;
   CgMLGSpectator *this_00;
   undefined7 extraout_var;
-  char *pcVar13;
+  char *fmt;
   undefined1 auStackY_c8 [32];
   char local_80 [40];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pCVar9 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  this = CgStatic::GetLocalClientStatics(param_1);
-  pcVar10 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar9->_padding_ + 4));
-  if (pcVar10 == (characterInfo_t *)0x0) {
+  pCVar8 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  this = CgStatic::GetLocalClientStatics(localClientNum);
+  pcVar9 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar8->_padding_ + 4));
+  if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_drawtools_mp.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(localPlayer)","%s");
   }
-  pcVar11 = CgStatic::GetCharacterInfo(this,param_2);
-  if (pcVar11 == (characterInfo_t *)0x0) {
+  pcVar10 = CgStatic::GetCharacterInfo(this,clientNum);
+  if (pcVar10 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_drawtools_mp.cpp",100,
                        ASSERT_TYPE_ASSERT,"(otherPlayer)","%s");
   }
-  pcVar12 = CG_GetEntity(param_1,param_2);
-  if (pcVar12 == (centity_t *)0x0) {
+  pcVar11 = CG_GetEntity(localClientNum,clientNum);
+  if (pcVar11 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_drawtools_mp.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(otherPlayerEnt)","%s");
   }
-  iVar8._0_1_ = pcVar11->team;
-  iVar8._1_1_ = pcVar11->field_0xd;
-  iVar8._2_2_ = pcVar11->_padding_;
-  if (iVar8 == 0xc9) {
-    pcVar13 = "%s_Spectator";
+  iVar7._0_1_ = pcVar10->team;
+  iVar7._1_1_ = pcVar10->field_0xd;
+  iVar7._2_2_ = pcVar10->_padding_;
+  if (iVar7 == 0xc9) {
+    fmt = "%s_Spectator";
     goto LAB_141e75295;
   }
-  iVar2._0_1_ = pcVar10->team;
-  iVar2._1_1_ = pcVar10->field_0xd;
-  iVar2._2_2_ = pcVar10->_padding_;
-  if (((iVar2 == 0xc9) && (pCVar9->_padding_ != 0)) && ((int)pCVar9->_padding_ == 0)) {
-    uVar3 = *(uint *)(pCVar9->_padding_ + 0x220);
+  iVar2._0_1_ = pcVar9->team;
+  iVar2._1_1_ = pcVar9->field_0xd;
+  iVar2._2_2_ = pcVar9->_padding_;
+  if (((iVar2 == 0xc9) && (pCVar8->_padding_ != 0)) && ((int)pCVar8->_padding_ == 0)) {
+    characterIndex = *(uint *)(pCVar8->_padding_ + 0x220);
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar3) {
+    if (ComCharacterLimits::ms_gameData.m_characterCount <= characterIndex) {
       ComCharacterLimits::GetCharacterMaxCount();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_drawtools_mp.cpp",0x77,
@@ -274,59 +275,60 @@ CG_DrawToolsMP_RelativeTeamColor(LocalClientNum_t param_1,int param_2,char *para
                          "spectatedPlayerNum doesn\'t index ComCharacterLimits::GetCharacterMaxCount()\n\t%i not in [0, %i)"
                         );
     }
-    pcVar10 = CgStatic::GetCharacterInfo(this,uVar3);
-    if (pcVar10 == (characterInfo_t *)0x0) {
+    pcVar9 = CgStatic::GetCharacterInfo(this,characterIndex);
+    if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_drawtools_mp.cpp",0x7a,
                          ASSERT_TYPE_ASSERT,"(spectatedPlayer)","%s");
     }
-    iVar4._0_1_ = pcVar10->team;
-    iVar4._1_1_ = pcVar10->field_0xd;
-    iVar4._2_2_ = pcVar10->_padding_;
-    if (iVar4 == 0xc9) {
-      this_00 = CgMLGSpectator::GetMLGSpectator(param_1);
-      iVar5._0_1_ = pcVar11->team;
-      iVar5._1_1_ = pcVar11->field_0xd;
-      iVar5._2_2_ = pcVar11->_padding_;
-      tVar6 = CgMLGSpectator::GetTeam(this_00);
-      iVar8 = (int)CONCAT71(extraout_var,tVar6);
-      if ((iVar8 == 0) || (iVar8 != iVar5)) {
-        bVar7 = false;
+    iVar3._0_1_ = pcVar9->team;
+    iVar3._1_1_ = pcVar9->field_0xd;
+    iVar3._2_2_ = pcVar9->_padding_;
+    if (iVar3 == 0xc9) {
+      this_00 = CgMLGSpectator::GetMLGSpectator(localClientNum);
+      iVar4._0_1_ = pcVar10->team;
+      iVar4._1_1_ = pcVar10->field_0xd;
+      iVar4._2_2_ = pcVar10->_padding_;
+      tVar5 = CgMLGSpectator::GetTeam(this_00);
+      iVar7 = (int)CONCAT71(extraout_var,tVar5);
+      if ((iVar7 == 0) || (iVar7 != iVar4)) {
+        bVar6 = false;
       }
       else {
-        bVar7 = true;
+        bVar6 = true;
       }
-      pcVar13 = "%s_MyTeam";
-      if (!bVar7) {
-        pcVar13 = "%s_EnemyTeam";
+      fmt = "%s_MyTeam";
+      if (!bVar6) {
+        fmt = "%s_EnemyTeam";
       }
       goto LAB_141e75295;
     }
-    if (((iVar4 == 0) ||
-        (iVar1._0_1_ = pcVar11->team, iVar1._1_1_ = pcVar11->field_0xd,
-        iVar1._2_2_ = pcVar11->_padding_, iVar4 != iVar1)) &&
-       (iVar8 = CG_ClientNumOwnedByLocalPlayer(param_1,param_2), iVar8 == 0)) goto LAB_141e7523a;
+    if (((iVar3 == 0) ||
+        (iVar1._0_1_ = pcVar10->team, iVar1._1_1_ = pcVar10->field_0xd,
+        iVar1._2_2_ = pcVar10->_padding_, iVar3 != iVar1)) &&
+       (iVar7 = CG_ClientNumOwnedByLocalPlayer(localClientNum,clientNum), iVar7 == 0))
+    goto LAB_141e7523a;
   }
   else {
-    if (((param_2 != *(int *)((longlong)&pCVar9->_padding_ + 4)) &&
-        (bVar7 = Com_Teams_OnSameTeam
-                           ((playerState_s *)&pCVar9->_padding_,(undefined1)iVar2,
-                            &pcVar12->nextState,(undefined1)iVar8), !bVar7)) &&
-       (iVar8 = CG_ClientNumOwnedByLocalPlayer(param_1,param_2), iVar8 == 0)) {
+    if (((clientNum != *(int *)((longlong)&pCVar8->_padding_ + 4)) &&
+        (bVar6 = Com_Teams_OnSameTeam
+                           ((playerState_s *)&pCVar8->_padding_,(undefined1)iVar2,
+                            &pcVar11->nextState,(undefined1)iVar7), !bVar6)) &&
+       (iVar7 = CG_ClientNumOwnedByLocalPlayer(localClientNum,clientNum), iVar7 == 0)) {
 LAB_141e7523a:
-      pcVar13 = "%s_EnemyTeam";
+      fmt = "%s_EnemyTeam";
       goto LAB_141e75295;
     }
-    if ((param_2 < cls.maxClients) && (param_2 != *(int *)((longlong)&pCVar9->_padding_ + 4))) {
-      iVar8 = Party_ClientIsInMyParty(param_2);
-      pcVar13 = "%s_MyParty";
-      if (iVar8 != 0) goto LAB_141e75295;
+    if ((clientNum < cls.maxClients) && (clientNum != *(int *)((longlong)&pCVar8->_padding_ + 4))) {
+      iVar7 = Party_ClientIsInMyParty(clientNum);
+      fmt = "%s_MyParty";
+      if (iVar7 != 0) goto LAB_141e75295;
     }
   }
-  pcVar13 = "%s_MyTeam";
+  fmt = "%s_MyTeam";
 LAB_141e75295:
-  Com_sprintf(local_80,0x24,pcVar13);
-  Dvar_GetUnpackedColorByName(local_80,param_4);
+  Com_sprintf(local_80,0x24,fmt);
+  Dvar_GetUnpackedColorByName(local_80,outColor);
   return;
 }
 
@@ -359,100 +361,101 @@ LAB_141e75295:
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-Material * __cdecl CG_DrawToolsMP_RelativeTeamBackground(LocalClientNum_t param_1,int param_2)
+Material * __cdecl
+CG_DrawToolsMP_RelativeTeamBackground(LocalClientNum_t localClientNum,int clientNum)
 
 {
-  undefined1 uVar1;
+  undefined1 otherEntityTeam;
+  int iVar1;
   int iVar2;
   int iVar3;
   int iVar4;
-  int iVar5;
-  bool bVar6;
-  team_t tVar7;
-  int iVar8;
-  CgGlobalsMP *pCVar9;
+  bool bVar5;
+  team_t tVar6;
+  int iVar7;
+  CgGlobalsMP *pCVar8;
   CgStatic *this;
+  characterInfo_t *pcVar9;
   characterInfo_t *pcVar10;
-  characterInfo_t *pcVar11;
-  centity_t *pcVar12;
+  centity_t *pcVar11;
   CgMLGSpectator *this_00;
   undefined7 extraout_var;
   
-  pCVar9 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  this = CgStatic::GetLocalClientStatics(param_1);
-  pcVar10 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar9->_padding_ + 4));
-  if (pcVar10 == (characterInfo_t *)0x0) {
+  pCVar8 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  this = CgStatic::GetLocalClientStatics(localClientNum);
+  pcVar9 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar8->_padding_ + 4));
+  if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_drawtools_mp.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(localPlayer)","%s");
   }
-  pcVar11 = CgStatic::GetCharacterInfo(this,param_2);
-  if (pcVar11 == (characterInfo_t *)0x0) {
+  pcVar10 = CgStatic::GetCharacterInfo(this,clientNum);
+  if (pcVar10 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_drawtools_mp.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(otherPlayer)","%s");
   }
-  pcVar12 = CG_GetEntity(param_1,param_2);
-  if (pcVar12 == (centity_t *)0x0) {
+  pcVar11 = CG_GetEntity(localClientNum,clientNum);
+  if (pcVar11 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_drawtools_mp.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(otherPlayerEnt)","%s");
   }
-  iVar8._0_1_ = pcVar11->team;
-  iVar8._1_1_ = pcVar11->field_0xd;
-  iVar8._2_2_ = pcVar11->_padding_;
-  if (iVar8 != 0xc9) {
-    iVar2._0_1_ = pcVar10->team;
-    iVar2._1_1_ = pcVar10->field_0xd;
-    iVar2._2_2_ = pcVar10->_padding_;
-    if (((iVar2 == 0xc9) && (pCVar9->_padding_ != 0)) && ((int)pCVar9->_padding_ == 0)) {
-      bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagStrict((void *)((longlong)&pCVar9->_padding_ + 4),SPECTATE);
-      if (bVar6) {
-        pcVar10 = CgStatic::GetCharacterInfo(this,*(int *)(pCVar9->_padding_ + 0x220));
-        if (pcVar10 == (characterInfo_t *)0x0) {
+  iVar7._0_1_ = pcVar10->team;
+  iVar7._1_1_ = pcVar10->field_0xd;
+  iVar7._2_2_ = pcVar10->_padding_;
+  if (iVar7 != 0xc9) {
+    iVar1._0_1_ = pcVar9->team;
+    iVar1._1_1_ = pcVar9->field_0xd;
+    iVar1._2_2_ = pcVar9->_padding_;
+    if (((iVar1 == 0xc9) && (pCVar8->_padding_ != 0)) && ((int)pCVar8->_padding_ == 0)) {
+      bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagStrict((void *)((longlong)&pCVar8->_padding_ + 4),SPECTATE);
+      if (bVar5) {
+        pcVar9 = CgStatic::GetCharacterInfo(this,*(int *)(pCVar8->_padding_ + 0x220));
+        if (pcVar9 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_drawtools_mp.cpp",
                              200,ASSERT_TYPE_ASSERT,"(localPlayer)","%s");
         }
-        iVar3._0_1_ = pcVar10->team;
-        iVar3._1_1_ = pcVar10->field_0xd;
-        iVar3._2_2_ = pcVar10->_padding_;
-        if (iVar3 == 0xc9) {
-          this_00 = CgMLGSpectator::GetMLGSpectator(param_1);
-          iVar4._0_1_ = pcVar11->team;
-          iVar4._1_1_ = pcVar11->field_0xd;
-          iVar4._2_2_ = pcVar11->_padding_;
-          tVar7 = CgMLGSpectator::GetTeam(this_00);
-          iVar8 = (int)CONCAT71(extraout_var,tVar7);
-          if (iVar8 == 0) {
+        iVar2._0_1_ = pcVar9->team;
+        iVar2._1_1_ = pcVar9->field_0xd;
+        iVar2._2_2_ = pcVar9->_padding_;
+        if (iVar2 == 0xc9) {
+          this_00 = CgMLGSpectator::GetMLGSpectator(localClientNum);
+          iVar3._0_1_ = pcVar10->team;
+          iVar3._1_1_ = pcVar10->field_0xd;
+          iVar3._2_2_ = pcVar10->_padding_;
+          tVar6 = CgMLGSpectator::GetTeam(this_00);
+          iVar7 = (int)CONCAT71(extraout_var,tVar6);
+          if (iVar7 == 0) {
             return cgMedia.overheadNames.enemy;
           }
-          if (iVar8 == iVar4) {
+          if (iVar7 == iVar3) {
             return cgMedia.overheadNames.friendly;
           }
           return cgMedia.overheadNames.enemy;
         }
-        uVar1 = pcVar11->team;
-        bVar6 = Com_Teams_OnSameTeam
-                          ((playerState_s *)&pCVar9->_padding_,(undefined1)iVar3,&pcVar12->nextState
-                           ,uVar1);
+        otherEntityTeam = pcVar10->team;
+        bVar5 = Com_Teams_OnSameTeam
+                          ((playerState_s *)&pCVar8->_padding_,(undefined1)iVar2,&pcVar11->nextState
+                           ,otherEntityTeam);
       }
       else {
-        iVar5._0_1_ = pcVar11->team;
-        iVar5._1_1_ = pcVar11->field_0xd;
-        iVar5._2_2_ = pcVar11->_padding_;
-        bVar6 = iVar5 == 2;
+        iVar4._0_1_ = pcVar10->team;
+        iVar4._1_1_ = pcVar10->field_0xd;
+        iVar4._2_2_ = pcVar10->_padding_;
+        bVar5 = iVar4 == 2;
       }
-      if (bVar6 == false) {
+      if (bVar5 == false) {
         return cgMedia.overheadNames.enemy;
       }
     }
-    else if (((param_2 != *(int *)((longlong)&pCVar9->_padding_ + 4)) &&
-             (bVar6 = Com_Teams_OnSameTeam
-                                ((playerState_s *)&pCVar9->_padding_,(undefined1)iVar2,
-                                 &pcVar12->nextState,(undefined1)iVar8), !bVar6)) &&
-            (iVar8 = CG_ClientNumOwnedByLocalPlayer(param_1,param_2), iVar8 == 0)) {
+    else if (((clientNum != *(int *)((longlong)&pCVar8->_padding_ + 4)) &&
+             (bVar5 = Com_Teams_OnSameTeam
+                                ((playerState_s *)&pCVar8->_padding_,(undefined1)iVar1,
+                                 &pcVar11->nextState,(undefined1)iVar7), !bVar5)) &&
+            (iVar7 = CG_ClientNumOwnedByLocalPlayer(localClientNum,clientNum), iVar7 == 0)) {
       return cgMedia.overheadNames.enemy;
     }
   }
@@ -492,7 +495,7 @@ Material * __cdecl CG_DrawToolsMP_RelativeTeamBackground(LocalClientNum_t param_
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawToolsMP_MiniMapCPRaidChanged(LocalClientNum_t param_1)
+void __cdecl CG_DrawToolsMP_MiniMapCPRaidChanged(LocalClientNum_t localClientNum)
 
 {
   CgCompassSystemCPRaid *this;
@@ -526,7 +529,7 @@ void __cdecl CG_DrawToolsMP_MiniMapCPRaidChanged(LocalClientNum_t param_1)
     local_58 = CL_GetConfigString(0xf);
     pcVar5 = Com_Parse(&local_58);
     if (*pcVar5 != '\0') {
-      pcVar6 = CG_GetLocalClientGlobals(param_1);
+      pcVar6 = CG_GetLocalClientGlobals(localClientNum);
       if (CgCompassSystem::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24a,
@@ -535,21 +538,21 @@ void __cdecl CG_DrawToolsMP_MiniMapCPRaidChanged(LocalClientNum_t param_1)
                            "%s\n\tTrying to access the compass system for localClientNum %d but the compass system type does not match-> System Type:%d  Allocated Type:%d\n"
                           );
       }
-      if ((uint)CgCompassSystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgCompassSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24b,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgCompassSystem::ms_compassSystemArray[(int)param_1] == (CgCompassSystem *)0x0) {
+      if (CgCompassSystem::ms_compassSystemArray[(int)localClientNum] == (CgCompassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24c,
                            ASSERT_TYPE_ASSERT,"(ms_compassSystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated compass system for localClientNum %d\n"
                           );
       }
-      this = (CgCompassSystemCPRaid *)CgCompassSystem::ms_compassSystemArray[(int)param_1];
+      this = (CgCompassSystemCPRaid *)CgCompassSystem::ms_compassSystemArray[(int)localClientNum];
       LUI_Interface_RegisterMaterial(pcVar5,&local_50);
       pcVar5 = Com_Parse(&local_58);
       dVar7 = atof(pcVar5);

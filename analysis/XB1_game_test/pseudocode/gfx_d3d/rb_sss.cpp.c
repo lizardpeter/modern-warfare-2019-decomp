@@ -45,7 +45,7 @@ void __cdecl R_SSS_Init(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_SSS_Bind(GfxCmdBufSourceState *param_1,GfxViewInfo *param_2)
+void __cdecl R_SSS_Bind(GfxCmdBufSourceState *gfxSource,GfxViewInfo *viewInfo)
 
 {
   vec2_t *pvVar1;
@@ -60,25 +60,25 @@ void __cdecl R_SSS_Bind(GfxCmdBufSourceState *param_1,GfxViewInfo *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_78;
-  fVar4 = *(float *)((longlong)&param_2->field0_0x0 + 0x134);
-  fVar3 = *(float *)((longlong)&param_2->field0_0x0 + 0x130);
+  fVar4 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x134);
+  fVar3 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x130);
   pvVar1 = R_RT_FindMatchingDynamicResolutionTable(vidConfig.sceneWidth,vidConfig.sceneHeight);
-  uVar2 = (ulonglong)(param_2->input).resolution.step;
+  uVar2 = (ulonglong)(viewInfo->input).resolution.step;
   SSSSCalculateScaleParams
-            (&(param_2->sss).profile,*(float *)((longlong)&param_2->field0_0x0 + 0x134),
+            (&(viewInfo->sss).profile,*(float *)((longlong)&viewInfo->field0_0x0 + 0x134),
              ((fVar3 / fVar4) * pvVar1[uVar2].v[0]) /
              ((pvVar1->v[0] / pvVar1->v[1]) * *(float *)((longlong)pvVar1 + uVar2 * 8 + 4)),
              (float *)&local_58);
-  SSSSCalculateProfileParams(&(param_2->sss).profile,(float *)&local_48);
-  *(undefined8 *)((param_1->input).consts + 0x92) = local_58;
-  *(undefined8 *)((longlong)(param_1->input).consts + 0x928) = uStack_50;
-  param_1->constVersions[0x92] = param_1->constVersions[0x92] + 1;
-  *(undefined8 *)((param_1->input).consts + 0x93) = local_48;
-  *(undefined8 *)((longlong)(param_1->input).consts + 0x938) = uStack_40;
-  param_1->constVersions[0x93] = param_1->constVersions[0x93] + 1;
-  R_BeginViewInternal(param_1,&param_2->sceneDef,(GfxViewParms *)param_2,
-                      &(param_2->field0_0x0)._s_1.prevFrameViewParms);
-  R_SetViewportStruct(param_1,&param_2->sceneViewport);
+  SSSSCalculateProfileParams(&(viewInfo->sss).profile,(float *)&local_48);
+  *(undefined8 *)((gfxSource->input).consts + 0x92) = local_58;
+  *(undefined8 *)((longlong)(gfxSource->input).consts + 0x928) = uStack_50;
+  gfxSource->constVersions[0x92] = gfxSource->constVersions[0x92] + 1;
+  *(undefined8 *)((gfxSource->input).consts + 0x93) = local_48;
+  *(undefined8 *)((longlong)(gfxSource->input).consts + 0x938) = uStack_40;
+  gfxSource->constVersions[0x93] = gfxSource->constVersions[0x93] + 1;
+  R_BeginViewInternal(gfxSource,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                      &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+  R_SetViewportStruct(gfxSource,&viewInfo->sceneViewport);
   return;
 }
 
@@ -107,7 +107,7 @@ void __cdecl R_SSS_Bind(GfxCmdBufSourceState *param_1,GfxViewInfo *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_SSS_SetInfo(GfxViewInfo *param_1)
+void __cdecl R_SSS_SetInfo(GfxViewInfo *viewInfo)
 
 {
   bool bVar1;
@@ -117,26 +117,26 @@ void __cdecl R_SSS_SetInfo(GfxViewInfo *param_1)
   undefined1 auVar5 [16];
   
   bVar1 = (bool)(r_sssEnable->current).color[0];
-  (param_1->sss).enabled = bVar1;
+  (viewInfo->sss).enabled = bVar1;
   if (bVar1 == false) {
     fVar4 = 1.1920929e-07;
   }
   else {
     fVar4 = (float)(r_sssMaxRadius->current).integer;
   }
-  (param_1->sss).profile.maxRadius = fVar4;
+  (viewInfo->sss).profile.maxRadius = fVar4;
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
-  (param_1->sss).profile.falloff = (float)(r_sssFalloff->current).integer;
+  (viewInfo->sss).profile.falloff = (float)(r_sssFalloff->current).integer;
   pdVar3 = r_sssRadius;
-  (param_1->sss).profile.radius[0] = (float)(r_sssRadius->current).integer;
-  (param_1->sss).profile.radius[1] = *(float *)((longlong)&pdVar3->current + 4);
-  (param_1->sss).profile.radius[2] = *(float *)((longlong)&pdVar3->current + 8);
+  (viewInfo->sss).profile.radius[0] = (float)(r_sssRadius->current).integer;
+  (viewInfo->sss).profile.radius[1] = *(float *)((longlong)&pdVar3->current + 4);
+  (viewInfo->sss).profile.radius[2] = *(float *)((longlong)&pdVar3->current + 8);
   auVar2 = vpcmpeqd_avx(ZEXT116(bVar1),ZEXT416(0));
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar5,auVar2);
-  (param_1->input).sceneConstants.ssssMaterialParams.v[0] = auVar2._0_4_;
-  *(undefined8 *)((longlong)&(param_1->input).sceneConstants.ssssMaterialParams + 4) = 0;
-  (param_1->input).sceneConstants.ssssMaterialParams.v[3] = 0.0;
+  (viewInfo->input).sceneConstants.ssssMaterialParams.v[0] = auVar2._0_4_;
+  *(undefined8 *)((longlong)&(viewInfo->input).sceneConstants.ssssMaterialParams + 4) = 0;
+  (viewInfo->input).sceneConstants.ssssMaterialParams.v[3] = 0.0;
   return;
 }
 
@@ -169,8 +169,8 @@ void __cdecl R_SSS_SetInfo(GfxViewInfo *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_SSS_BlurX(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,GfxImage *param_4,
-           GfxImage *param_5)
+R_SSS_BlurX(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxImage *sceneColor,
+           GfxImage *floatZfull,GfxImage *targetRW)
 
 {
   GfxCmdBufSourceState *pGVar1;
@@ -181,7 +181,7 @@ R_SSS_BlurX(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
   GfxCmdBufContext local_48 [2];
   
   auVar5 = ZEXT464(0x3f800000);
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   auVar2 = vpcmpeqd_avx(ZEXT116(rg.vrs),SUB6416(ZEXT464(0),0));
   uVar3 = (ulonglong)rg.cinematic;
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x40000000),0),auVar5._0_16_,auVar2);
@@ -197,8 +197,8 @@ R_SSS_BlurX(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar1->input).codeImages[6] = param_3;
-  pGVar1 = param_1->source;
+  (pGVar1->input).codeImages[6] = sceneColor;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -209,8 +209,8 @@ R_SSS_BlurX(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar1->input).codeImages[0] = param_4;
-  pGVar1 = param_1->source;
+  (pGVar1->input).codeImages[0] = floatZfull;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -221,13 +221,13 @@ R_SSS_BlurX(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_48[0].source = param_1->source;
-  local_48[0].state = param_1->state;
-  (pGVar1->input).codeImages[0x55] = param_5;
+  local_48[0].source = gfxContext->source;
+  local_48[0].state = gfxContext->state;
+  (pGVar1->input).codeImages[0x55] = targetRW;
   RB_ViewportFilterDirectInternal
-            (local_48,rgp.sssMaterials[0][uVar3][uVar4],0xffffffff,&param_2->sceneGeoViewport,0.0,
-             0.0,(float)(param_2->sceneGeoViewport).width,(float)(param_2->sceneGeoViewport).height,
-             0.0,0.0,auVar5._0_4_,auVar5._0_4_,
+            (local_48,rgp.sssMaterials[0][uVar3][uVar4],0xffffffff,&viewInfo->sceneGeoViewport,0.0,
+             0.0,(float)(viewInfo->sceneGeoViewport).width,
+             (float)(viewInfo->sceneGeoViewport).height,0.0,0.0,auVar5._0_4_,auVar5._0_4_,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sss.cpp(84)");
   return;
 }
@@ -261,8 +261,8 @@ R_SSS_BlurX(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_SSS_BlurY(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,GfxImage *param_4,
-           GfxImage *param_5,GfxImage *param_6,GfxImage *param_7)
+R_SSS_BlurY(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxImage *albedo,GfxImage *diffuse,
+           GfxImage *pingPong,GfxImage *floatZfull,GfxImage *scopeBuffer)
 
 {
   GfxCmdBufSourceState *pGVar1;
@@ -273,7 +273,7 @@ R_SSS_BlurY(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
   GfxCmdBufContext local_48 [2];
   
   auVar5 = ZEXT464(0x3f800000);
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   auVar2 = vpcmpeqd_avx(ZEXT116(rg.vrs),SUB6416(ZEXT464(0),0));
   uVar3 = (ulonglong)rg.cinematic;
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x40000000),0),auVar5._0_16_,auVar2);
@@ -289,8 +289,8 @@ R_SSS_BlurY(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar1->input).codeImages[0x21] = param_3;
-  pGVar1 = param_1->source;
+  (pGVar1->input).codeImages[0x21] = albedo;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -301,8 +301,8 @@ R_SSS_BlurY(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar1->input).codeImages[0x23] = param_4;
-  pGVar1 = param_1->source;
+  (pGVar1->input).codeImages[0x23] = diffuse;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -313,8 +313,8 @@ R_SSS_BlurY(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar1->input).codeImages[6] = param_5;
-  pGVar1 = param_1->source;
+  (pGVar1->input).codeImages[6] = pingPong;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -325,8 +325,8 @@ R_SSS_BlurY(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar1->input).codeImages[0] = param_6;
-  pGVar1 = param_1->source;
+  (pGVar1->input).codeImages[0] = floatZfull;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -337,13 +337,13 @@ R_SSS_BlurY(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_48[0].source = param_1->source;
-  local_48[0].state = param_1->state;
-  (pGVar1->input).codeImages[0x50] = param_7;
+  local_48[0].source = gfxContext->source;
+  local_48[0].state = gfxContext->state;
+  (pGVar1->input).codeImages[0x50] = scopeBuffer;
   RB_ViewportFilterDirectInternal
             (local_48,rgp.frustumLightsTile[uVar4 + uVar3 * 2 + -7],0xffffffff,
-             &param_2->sceneGeoViewport,0.0,0.0,(float)(param_2->sceneGeoViewport).width,
-             (float)(param_2->sceneGeoViewport).height,0.0,0.0,auVar5._0_4_,auVar5._0_4_,
+             &viewInfo->sceneGeoViewport,0.0,0.0,(float)(viewInfo->sceneGeoViewport).width,
+             (float)(viewInfo->sceneGeoViewport).height,0.0,0.0,auVar5._0_4_,auVar5._0_4_,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sss.cpp(102)");
   return;
 }
@@ -383,25 +383,25 @@ R_SSS_BlurY(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxImage *param_3,Gfx
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-RB_SSS_Apply(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-            R_RT_ColorHandle *param_4)
+RB_SSS_Apply(GfxCmdBufContext *gfxContext,GfxBackEndData *data,GfxViewInfo *viewInfo,
+            R_RT_ColorHandle *pingPongRenderTarget)
 
 {
   ushort uVar1;
-  GfxCmdBufSourceState *pGVar2;
-  GfxCmdBufState *pGVar3;
-  GfxImage *pGVar4;
-  bool bVar5;
-  R_RT_Surface *pRVar6;
-  vec2_t *pvVar7;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *out;
+  GfxImage *targetRW;
+  bool bVar2;
+  R_RT_Surface *pRVar3;
+  vec2_t *pvVar4;
+  R_RT_Surface *pRVar5;
+  R_RT_Group *pRVar6;
+  R_RT_Surface *pRVar7;
   R_RT_Surface *pRVar8;
-  R_RT_Group *pRVar9;
-  R_RT_Surface *pRVar10;
-  R_RT_Surface *pRVar11;
-  GfxCmdBufContext *pGVar12;
-  ulonglong uVar13;
-  float fVar14;
-  float fVar15;
+  GfxCmdBufContext *pGVar9;
+  ulonglong uVar10;
+  float fVar11;
+  float fVar12;
   undefined1 auStackY_288 [32];
   R_RT_Group local_240;
   undefined1 local_178 [16];
@@ -412,17 +412,17 @@ RB_SSS_Apply(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *para
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_288;
-  pGVar2 = param_1->source;
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)&(param_3->sceneRtInput).m_floatZFullRt);
-  bVar5 = R_RT_Handle::IsValid((R_RT_Handle *)&(param_3->sceneRtInput).m_mainSceneSSSAlbedoRt);
-  if (!bVar5) {
+  source = gfxContext->source;
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&(viewInfo->sceneRtInput).m_floatZFullRt);
+  bVar2 = R_RT_Handle::IsValid((R_RT_Handle *)&(viewInfo->sceneRtInput).m_mainSceneSSSAlbedoRt);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sss.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(viewInfo->sceneRtInput.m_mainSceneSSSAlbedoRt)",
                        "%s\n\tSubsurface Scattering albedo render target has not been allocated.");
   }
-  bVar5 = R_RT_Handle::IsValid((R_RT_Handle *)&(param_3->sceneRtInput).m_mainSceneSSSDiffuseRt);
-  if (!bVar5) {
+  bVar2 = R_RT_Handle::IsValid((R_RT_Handle *)&(viewInfo->sceneRtInput).m_mainSceneSSSDiffuseRt);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sss.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(viewInfo->sceneRtInput.m_mainSceneSSSDiffuseRt)",
@@ -431,198 +431,198 @@ RB_SSS_Apply(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *para
   }
   Sys_ProfBeginNamedEvent(0xffff7f50,"Screen-Space SSS");
   R_GPU_BeginTimer(GPU_TIMER_SSS_FILTER);
-  R_InitCmdBufSourceState(pGVar2,&param_3->input);
-  pGVar3 = param_1->state;
-  if ((pGVar2->input).cmdBufWorker) {
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar3->field_0x550);
-    R_InitCmdBufState(pGVar3);
+  R_InitCmdBufSourceState(source,&viewInfo->input);
+  out = gfxContext->state;
+  if ((source->input).cmdBufWorker) {
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&out->field_0x550);
+    R_InitCmdBufState(out);
   }
   else {
     R_LockGfxImmediateContext();
-    pGVar12 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_178);
-    if (pGVar3 != pGVar12->state) {
-      GfxCmdBufState::Copy(pGVar3,pGVar12->state);
+    pGVar9 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_178);
+    if (out != pGVar9->state) {
+      GfxCmdBufState::Copy(out,pGVar9->state);
     }
   }
-  memset(pGVar3->perPrimConstantState,0xff,0x140);
-  memset(pGVar3->perObjectConstantState,0xff,0x80);
-  memset(pGVar3->stableConstantState,0xff,0x118);
-  *(GfxBackEndData **)&pGVar3->field_0x9c8 = (pGVar2->input).data;
-  R_ProfBeginNamedEvent((CmdBufState *)pGVar3,"Screen-Space SSS");
-  fVar15 = *(float *)((longlong)&param_3->field0_0x0 + 0x134);
-  fVar14 = *(float *)((longlong)&param_3->field0_0x0 + 0x130);
-  pvVar7 = R_RT_FindMatchingDynamicResolutionTable(vidConfig.sceneWidth,vidConfig.sceneHeight);
-  uVar13 = (ulonglong)(param_3->input).resolution.step;
+  memset(out->perPrimConstantState,0xff,0x140);
+  memset(out->perObjectConstantState,0xff,0x80);
+  memset(out->stableConstantState,0xff,0x118);
+  *(GfxBackEndData **)&out->field_0x9c8 = (source->input).data;
+  R_ProfBeginNamedEvent((CmdBufState *)out,"Screen-Space SSS");
+  fVar12 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x134);
+  fVar11 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x130);
+  pvVar4 = R_RT_FindMatchingDynamicResolutionTable(vidConfig.sceneWidth,vidConfig.sceneHeight);
+  uVar10 = (ulonglong)(viewInfo->input).resolution.step;
   SSSSCalculateScaleParams
-            (&(param_3->sss).profile,*(float *)((longlong)&param_3->field0_0x0 + 0x134),
-             ((fVar14 / fVar15) * pvVar7[uVar13].v[0]) /
-             ((pvVar7->v[0] / pvVar7->v[1]) * *(float *)((longlong)pvVar7 + uVar13 * 8 + 4)),
+            (&(viewInfo->sss).profile,*(float *)((longlong)&viewInfo->field0_0x0 + 0x134),
+             ((fVar11 / fVar12) * pvVar4[uVar10].v[0]) /
+             ((pvVar4->v[0] / pvVar4->v[1]) * *(float *)((longlong)pvVar4 + uVar10 * 8 + 4)),
              (float *)&local_158);
-  SSSSCalculateProfileParams(&(param_3->sss).profile,(float *)local_178);
-  *(undefined8 *)((pGVar2->input).consts + 0x92) = local_158._0_8_;
-  *(undefined8 *)((longlong)(pGVar2->input).consts + 0x928) = local_158._8_8_;
-  pGVar2->constVersions[0x92] = pGVar2->constVersions[0x92] + 1;
-  *(undefined8 *)((pGVar2->input).consts + 0x93) = local_178._0_8_;
-  *(undefined8 *)((longlong)(pGVar2->input).consts + 0x938) = local_178._8_8_;
-  pGVar2->constVersions[0x93] = pGVar2->constVersions[0x93] + 1;
-  R_BeginViewInternal(pGVar2,&param_3->sceneDef,(GfxViewParms *)param_3,
-                      &(param_3->field0_0x0)._s_1.prevFrameViewParms);
-  R_SetViewportStruct(pGVar2,&param_3->sceneViewport);
-  local_178._0_8_ = *(undefined8 *)param_4;
-  local_178._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  pcStack_168 = *(char **)&param_4->field_0x10;
-  pcStack_160 = *(char **)&param_4->field_0x18;
+  SSSSCalculateProfileParams(&(viewInfo->sss).profile,(float *)local_178);
+  *(undefined8 *)((source->input).consts + 0x92) = local_158._0_8_;
+  *(undefined8 *)((longlong)(source->input).consts + 0x928) = local_158._8_8_;
+  source->constVersions[0x92] = source->constVersions[0x92] + 1;
+  *(undefined8 *)((source->input).consts + 0x93) = local_178._0_8_;
+  *(undefined8 *)((longlong)(source->input).consts + 0x938) = local_178._8_8_;
+  source->constVersions[0x93] = source->constVersions[0x93] + 1;
+  R_BeginViewInternal(source,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                      &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+  R_SetViewportStruct(source,&viewInfo->sceneViewport);
+  local_178._0_8_ = *(undefined8 *)pingPongRenderTarget;
+  local_178._8_8_ = *(undefined8 *)&pingPongRenderTarget->field_0x8;
+  pcStack_168 = *(char **)&pingPongRenderTarget->field_0x10;
+  pcStack_160 = *(char **)&pingPongRenderTarget->field_0x18;
   R_AddRenderTargetTransition
-            (pGVar3,(R_RT_ColorHandle *)local_178,RENDERTARGET_TRANSITION_MODE_WRITE,
+            (out,(R_RT_ColorHandle *)local_178,RENDERTARGET_TRANSITION_MODE_WRITE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar3);
-  local_178._0_8_ = *(undefined8 *)param_4;
-  local_178._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  pcStack_168 = *(char **)&param_4->field_0x10;
-  pcStack_160 = *(char **)&param_4->field_0x18;
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_178);
-  uVar1 = (pRVar8->m_image).m_base.height;
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_178);
+  R_FlushResourceTransitions((CmdBufState *)out);
+  local_178._0_8_ = *(undefined8 *)pingPongRenderTarget;
+  local_178._8_8_ = *(undefined8 *)&pingPongRenderTarget->field_0x8;
+  pcStack_168 = *(char **)&pingPongRenderTarget->field_0x10;
+  pcStack_160 = *(char **)&pingPongRenderTarget->field_0x18;
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_178);
+  uVar1 = (pRVar5->m_image).m_base.height;
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_178);
   R_SetRenderTargetSize
-            (pGVar2,(uint)(pRVar8->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL);
-  local_178._0_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneDepthRt;
-  local_178._8_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneDepthRt.field_0x8;
-  pcStack_168 = *(char **)&(param_3->sceneRtInput).m_mainSceneDepthRt.field_0x10;
-  pcStack_160 = *(char **)&(param_3->sceneRtInput).m_mainSceneDepthRt.field_0x18;
-  local_158._0_8_ = *(undefined8 *)param_4;
-  local_158._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  local_158._16_8_ = *(undefined8 *)&param_4->field_0x10;
-  local_158._24_8_ = *(undefined8 *)&param_4->field_0x18;
-  pRVar9 = R_RT_Group::ConstructColorDepth(&local_240,&local_158,(R_RT_DepthHandle *)local_178);
-  local_138.m_colorRtCount = pRVar9->m_colorRtCount;
-  local_138._1_3_ = *(undefined3 *)&pRVar9->field_0x1;
-  local_138._padding_ = pRVar9->_padding_;
-  local_138.m_colorRts[0]._0_8_ = *(undefined8 *)pRVar9->m_colorRts;
-  local_138.m_colorRts[0]._8_8_ = *(undefined8 *)&pRVar9->m_colorRts[0].field_0x8;
-  local_138.m_colorRts[0]._16_8_ = *(undefined8 *)&pRVar9->m_colorRts[0].field_0x10;
-  local_138.m_colorRts[0]._24_8_ = *(undefined8 *)&pRVar9->m_colorRts[0].field_0x18;
-  local_138.m_colorRts[1]._0_8_ = *(undefined8 *)(pRVar9->m_colorRts + 1);
-  local_138.m_colorRts[1]._8_8_ = *(undefined8 *)&pRVar9->m_colorRts[1].field_0x8;
-  local_138.m_colorRts[1]._16_8_ = *(undefined8 *)&pRVar9->m_colorRts[1].field_0x10;
-  local_138.m_colorRts[1]._24_8_ = *(undefined8 *)&pRVar9->m_colorRts[1].field_0x18;
-  local_138.m_colorRts[2]._0_8_ = *(undefined8 *)(pRVar9->m_colorRts + 2);
-  local_138.m_colorRts[2]._8_8_ = *(undefined8 *)&pRVar9->m_colorRts[2].field_0x8;
-  local_138.m_colorRts[2]._16_8_ = *(undefined8 *)&pRVar9->m_colorRts[2].field_0x10;
-  local_138.m_colorRts[2]._24_8_ = *(undefined8 *)&pRVar9->m_colorRts[2].field_0x18;
-  local_138.m_colorRts[3]._0_8_ = *(undefined8 *)(pRVar9->m_colorRts + 3);
-  local_138.m_colorRts[3]._8_8_ = *(undefined8 *)&pRVar9->m_colorRts[3].field_0x8;
-  local_138.m_colorRts[3]._16_8_ = *(undefined8 *)&pRVar9->m_colorRts[3].field_0x10;
-  local_138.m_colorRts[3]._24_8_ = *(undefined8 *)&pRVar9->m_colorRts[3].field_0x18;
-  local_138.m_depthRt._0_8_ = *(undefined8 *)&pRVar9->m_depthRt;
-  local_138.m_depthRt._8_8_ = *(undefined8 *)&(pRVar9->m_depthRt).field_0x8;
-  local_138.m_depthRt._16_8_ = *(undefined8 *)&(pRVar9->m_depthRt).field_0x10;
-  local_138.m_depthRt._24_8_ = *(undefined8 *)&(pRVar9->m_depthRt).field_0x18;
-  local_138.m_vrsRt._0_8_ = *(undefined8 *)&pRVar9->m_vrsRt;
-  local_138.m_vrsRt._8_8_ = *(undefined8 *)&(pRVar9->m_vrsRt).field_0x8;
-  local_138.m_vrsRt._16_8_ = *(undefined8 *)&(pRVar9->m_vrsRt).field_0x10;
-  local_178._0_8_ = param_1->source;
-  local_178._8_8_ = param_1->state;
-  local_138.m_vrsRt._24_8_ = *(undefined8 *)&(pRVar9->m_vrsRt).field_0x18;
+            (source,(uint)(pRVar5->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL);
+  local_178._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt;
+  local_178._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x8;
+  pcStack_168 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x10;
+  pcStack_160 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x18;
+  local_158._0_8_ = *(undefined8 *)pingPongRenderTarget;
+  local_158._8_8_ = *(undefined8 *)&pingPongRenderTarget->field_0x8;
+  local_158._16_8_ = *(undefined8 *)&pingPongRenderTarget->field_0x10;
+  local_158._24_8_ = *(undefined8 *)&pingPongRenderTarget->field_0x18;
+  pRVar6 = R_RT_Group::ConstructColorDepth(&local_240,&local_158,(R_RT_DepthHandle *)local_178);
+  local_138.m_colorRtCount = pRVar6->m_colorRtCount;
+  local_138._1_3_ = *(undefined3 *)&pRVar6->field_0x1;
+  local_138._padding_ = pRVar6->_padding_;
+  local_138.m_colorRts[0]._0_8_ = *(undefined8 *)pRVar6->m_colorRts;
+  local_138.m_colorRts[0]._8_8_ = *(undefined8 *)&pRVar6->m_colorRts[0].field_0x8;
+  local_138.m_colorRts[0]._16_8_ = *(undefined8 *)&pRVar6->m_colorRts[0].field_0x10;
+  local_138.m_colorRts[0]._24_8_ = *(undefined8 *)&pRVar6->m_colorRts[0].field_0x18;
+  local_138.m_colorRts[1]._0_8_ = *(undefined8 *)(pRVar6->m_colorRts + 1);
+  local_138.m_colorRts[1]._8_8_ = *(undefined8 *)&pRVar6->m_colorRts[1].field_0x8;
+  local_138.m_colorRts[1]._16_8_ = *(undefined8 *)&pRVar6->m_colorRts[1].field_0x10;
+  local_138.m_colorRts[1]._24_8_ = *(undefined8 *)&pRVar6->m_colorRts[1].field_0x18;
+  local_138.m_colorRts[2]._0_8_ = *(undefined8 *)(pRVar6->m_colorRts + 2);
+  local_138.m_colorRts[2]._8_8_ = *(undefined8 *)&pRVar6->m_colorRts[2].field_0x8;
+  local_138.m_colorRts[2]._16_8_ = *(undefined8 *)&pRVar6->m_colorRts[2].field_0x10;
+  local_138.m_colorRts[2]._24_8_ = *(undefined8 *)&pRVar6->m_colorRts[2].field_0x18;
+  local_138.m_colorRts[3]._0_8_ = *(undefined8 *)(pRVar6->m_colorRts + 3);
+  local_138.m_colorRts[3]._8_8_ = *(undefined8 *)&pRVar6->m_colorRts[3].field_0x8;
+  local_138.m_colorRts[3]._16_8_ = *(undefined8 *)&pRVar6->m_colorRts[3].field_0x10;
+  local_138.m_colorRts[3]._24_8_ = *(undefined8 *)&pRVar6->m_colorRts[3].field_0x18;
+  local_138.m_depthRt._0_8_ = *(undefined8 *)&pRVar6->m_depthRt;
+  local_138.m_depthRt._8_8_ = *(undefined8 *)&(pRVar6->m_depthRt).field_0x8;
+  local_138.m_depthRt._16_8_ = *(undefined8 *)&(pRVar6->m_depthRt).field_0x10;
+  local_138.m_depthRt._24_8_ = *(undefined8 *)&(pRVar6->m_depthRt).field_0x18;
+  local_138.m_vrsRt._0_8_ = *(undefined8 *)&pRVar6->m_vrsRt;
+  local_138.m_vrsRt._8_8_ = *(undefined8 *)&(pRVar6->m_vrsRt).field_0x8;
+  local_138.m_vrsRt._16_8_ = *(undefined8 *)&(pRVar6->m_vrsRt).field_0x10;
+  local_178._0_8_ = gfxContext->source;
+  local_178._8_8_ = gfxContext->state;
+  local_138.m_vrsRt._24_8_ = *(undefined8 *)&(pRVar6->m_vrsRt).field_0x18;
   R_SetRenderTargetsInternal
             ((GfxCmdBufContext *)local_178,&local_138,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sss.cpp(132)");
-  pGVar4 = rgp.blackImage;
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&(param_3->sceneRtInput).m_mainSceneColorRt);
-  local_178._0_8_ = param_1->source;
-  local_178._8_8_ = param_1->state;
-  R_SSS_BlurX((GfxCmdBufContext *)local_178,param_3,&(pRVar8->m_image).m_base,
-              &(pRVar6->m_image).m_base,pGVar4);
-  if (pGVar2 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  targetRW = rgp.blackImage;
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&(viewInfo->sceneRtInput).m_mainSceneColorRt);
+  local_178._0_8_ = gfxContext->source;
+  local_178._8_8_ = gfxContext->state;
+  R_SSS_BlurX((GfxCmdBufContext *)local_178,viewInfo,&(pRVar5->m_image).m_base,
+              &(pRVar3->m_image).m_base,targetRW);
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar2->input).codeImages[6] = (GfxImage *)0x0;
-  R_ClearResourceBuffers(pGVar3);
-  R_FlushResourceBuffers(pGVar3);
-  local_178._0_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneColorRt;
-  local_178._8_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneColorRt.field_0x8;
-  pcStack_168 = *(char **)&(param_3->sceneRtInput).m_mainSceneColorRt.field_0x10;
-  pcStack_160 = *(char **)&(param_3->sceneRtInput).m_mainSceneColorRt.field_0x18;
+  (source->input).codeImages[6] = (GfxImage *)0x0;
+  R_ClearResourceBuffers(out);
+  R_FlushResourceBuffers(out);
+  local_178._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+  local_178._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+  pcStack_168 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+  pcStack_160 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
   R_AddRenderTargetTransition
-            (pGVar3,(R_RT_ColorHandle *)local_178,RENDERTARGET_TRANSITION_MODE_WRITE,
+            (out,(R_RT_ColorHandle *)local_178,RENDERTARGET_TRANSITION_MODE_WRITE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_178._0_8_ = *(undefined8 *)param_4;
-  local_178._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  pcStack_168 = *(char **)&param_4->field_0x10;
-  pcStack_160 = *(char **)&param_4->field_0x18;
+  local_178._0_8_ = *(undefined8 *)pingPongRenderTarget;
+  local_178._8_8_ = *(undefined8 *)&pingPongRenderTarget->field_0x8;
+  pcStack_168 = *(char **)&pingPongRenderTarget->field_0x10;
+  pcStack_160 = *(char **)&pingPongRenderTarget->field_0x18;
   R_AddRenderTargetTransition
-            (pGVar3,(R_RT_ColorHandle *)local_178,RENDERTARGET_TRANSITION_MODE_READ,
+            (out,(R_RT_ColorHandle *)local_178,RENDERTARGET_TRANSITION_MODE_READ,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar3);
-  local_178._0_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneDepthRt;
-  local_178._8_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneDepthRt.field_0x8;
-  pcStack_168 = *(char **)&(param_3->sceneRtInput).m_mainSceneDepthRt.field_0x10;
-  pcStack_160 = *(char **)&(param_3->sceneRtInput).m_mainSceneDepthRt.field_0x18;
-  local_158._0_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneColorRt;
-  local_158._8_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneColorRt.field_0x8;
-  local_158._16_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneColorRt.field_0x10;
-  local_158._24_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneColorRt.field_0x18;
-  pRVar9 = R_RT_Group::ConstructColorDepth(&local_240,&local_158,(R_RT_DepthHandle *)local_178);
-  local_138.m_colorRtCount = pRVar9->m_colorRtCount;
-  local_138._1_3_ = *(undefined3 *)&pRVar9->field_0x1;
-  local_138._padding_ = pRVar9->_padding_;
-  local_138.m_colorRts[0]._0_8_ = *(undefined8 *)pRVar9->m_colorRts;
-  local_138.m_colorRts[0]._8_8_ = *(undefined8 *)&pRVar9->m_colorRts[0].field_0x8;
-  local_138.m_colorRts[0]._16_8_ = *(undefined8 *)&pRVar9->m_colorRts[0].field_0x10;
-  local_138.m_colorRts[0]._24_8_ = *(undefined8 *)&pRVar9->m_colorRts[0].field_0x18;
-  local_138.m_colorRts[1]._0_8_ = *(undefined8 *)(pRVar9->m_colorRts + 1);
-  local_138.m_colorRts[1]._8_8_ = *(undefined8 *)&pRVar9->m_colorRts[1].field_0x8;
-  local_138.m_colorRts[1]._16_8_ = *(undefined8 *)&pRVar9->m_colorRts[1].field_0x10;
-  local_138.m_colorRts[1]._24_8_ = *(undefined8 *)&pRVar9->m_colorRts[1].field_0x18;
-  local_138.m_colorRts[2]._0_8_ = *(undefined8 *)(pRVar9->m_colorRts + 2);
-  local_138.m_colorRts[2]._8_8_ = *(undefined8 *)&pRVar9->m_colorRts[2].field_0x8;
-  local_138.m_colorRts[2]._16_8_ = *(undefined8 *)&pRVar9->m_colorRts[2].field_0x10;
-  local_138.m_colorRts[2]._24_8_ = *(undefined8 *)&pRVar9->m_colorRts[2].field_0x18;
-  local_138.m_colorRts[3]._0_8_ = *(undefined8 *)(pRVar9->m_colorRts + 3);
-  local_138.m_colorRts[3]._8_8_ = *(undefined8 *)&pRVar9->m_colorRts[3].field_0x8;
-  local_138.m_colorRts[3]._16_8_ = *(undefined8 *)&pRVar9->m_colorRts[3].field_0x10;
-  local_138.m_colorRts[3]._24_8_ = *(undefined8 *)&pRVar9->m_colorRts[3].field_0x18;
-  local_138.m_depthRt._0_8_ = *(undefined8 *)&pRVar9->m_depthRt;
-  local_138.m_depthRt._8_8_ = *(undefined8 *)&(pRVar9->m_depthRt).field_0x8;
-  local_138.m_depthRt._16_8_ = *(undefined8 *)&(pRVar9->m_depthRt).field_0x10;
-  local_138.m_depthRt._24_8_ = *(undefined8 *)&(pRVar9->m_depthRt).field_0x18;
-  local_138.m_vrsRt._0_8_ = *(undefined8 *)&pRVar9->m_vrsRt;
-  local_138.m_vrsRt._8_8_ = *(undefined8 *)&(pRVar9->m_vrsRt).field_0x8;
-  local_138.m_vrsRt._16_8_ = *(undefined8 *)&(pRVar9->m_vrsRt).field_0x10;
-  local_178._0_8_ = param_1->source;
-  local_178._8_8_ = param_1->state;
-  local_138.m_vrsRt._24_8_ = *(undefined8 *)&(pRVar9->m_vrsRt).field_0x18;
+  R_FlushResourceTransitions((CmdBufState *)out);
+  local_178._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt;
+  local_178._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x8;
+  pcStack_168 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x10;
+  pcStack_160 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x18;
+  local_158._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+  local_158._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+  local_158._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+  local_158._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
+  pRVar6 = R_RT_Group::ConstructColorDepth(&local_240,&local_158,(R_RT_DepthHandle *)local_178);
+  local_138.m_colorRtCount = pRVar6->m_colorRtCount;
+  local_138._1_3_ = *(undefined3 *)&pRVar6->field_0x1;
+  local_138._padding_ = pRVar6->_padding_;
+  local_138.m_colorRts[0]._0_8_ = *(undefined8 *)pRVar6->m_colorRts;
+  local_138.m_colorRts[0]._8_8_ = *(undefined8 *)&pRVar6->m_colorRts[0].field_0x8;
+  local_138.m_colorRts[0]._16_8_ = *(undefined8 *)&pRVar6->m_colorRts[0].field_0x10;
+  local_138.m_colorRts[0]._24_8_ = *(undefined8 *)&pRVar6->m_colorRts[0].field_0x18;
+  local_138.m_colorRts[1]._0_8_ = *(undefined8 *)(pRVar6->m_colorRts + 1);
+  local_138.m_colorRts[1]._8_8_ = *(undefined8 *)&pRVar6->m_colorRts[1].field_0x8;
+  local_138.m_colorRts[1]._16_8_ = *(undefined8 *)&pRVar6->m_colorRts[1].field_0x10;
+  local_138.m_colorRts[1]._24_8_ = *(undefined8 *)&pRVar6->m_colorRts[1].field_0x18;
+  local_138.m_colorRts[2]._0_8_ = *(undefined8 *)(pRVar6->m_colorRts + 2);
+  local_138.m_colorRts[2]._8_8_ = *(undefined8 *)&pRVar6->m_colorRts[2].field_0x8;
+  local_138.m_colorRts[2]._16_8_ = *(undefined8 *)&pRVar6->m_colorRts[2].field_0x10;
+  local_138.m_colorRts[2]._24_8_ = *(undefined8 *)&pRVar6->m_colorRts[2].field_0x18;
+  local_138.m_colorRts[3]._0_8_ = *(undefined8 *)(pRVar6->m_colorRts + 3);
+  local_138.m_colorRts[3]._8_8_ = *(undefined8 *)&pRVar6->m_colorRts[3].field_0x8;
+  local_138.m_colorRts[3]._16_8_ = *(undefined8 *)&pRVar6->m_colorRts[3].field_0x10;
+  local_138.m_colorRts[3]._24_8_ = *(undefined8 *)&pRVar6->m_colorRts[3].field_0x18;
+  local_138.m_depthRt._0_8_ = *(undefined8 *)&pRVar6->m_depthRt;
+  local_138.m_depthRt._8_8_ = *(undefined8 *)&(pRVar6->m_depthRt).field_0x8;
+  local_138.m_depthRt._16_8_ = *(undefined8 *)&(pRVar6->m_depthRt).field_0x10;
+  local_138.m_depthRt._24_8_ = *(undefined8 *)&(pRVar6->m_depthRt).field_0x18;
+  local_138.m_vrsRt._0_8_ = *(undefined8 *)&pRVar6->m_vrsRt;
+  local_138.m_vrsRt._8_8_ = *(undefined8 *)&(pRVar6->m_vrsRt).field_0x8;
+  local_138.m_vrsRt._16_8_ = *(undefined8 *)&(pRVar6->m_vrsRt).field_0x10;
+  local_178._0_8_ = gfxContext->source;
+  local_178._8_8_ = gfxContext->state;
+  local_138.m_vrsRt._24_8_ = *(undefined8 *)&(pRVar6->m_vrsRt).field_0x18;
   R_SetRenderTargetsInternal
             ((GfxCmdBufContext *)local_178,&local_138,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sss.cpp(147)");
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&(param_3->sceneRtInput).m_mainSceneSSSAlbedoRt);
-  pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)&(param_3->sceneRtInput).m_mainSceneSSSDiffuseRt)
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&(viewInfo->sceneRtInput).m_mainSceneSSSAlbedoRt);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&(viewInfo->sceneRtInput).m_mainSceneSSSDiffuseRt)
   ;
-  pRVar11 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-  local_178._0_8_ = param_1->source;
-  local_178._8_8_ = param_1->state;
-  R_SSS_BlurY((GfxCmdBufContext *)local_178,param_3,&(pRVar8->m_image).m_base,
-              &(pRVar10->m_image).m_base,&(pRVar11->m_image).m_base,&(pRVar6->m_image).m_base,
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRenderTarget);
+  local_178._0_8_ = gfxContext->source;
+  local_178._8_8_ = gfxContext->state;
+  R_SSS_BlurY((GfxCmdBufContext *)local_178,viewInfo,&(pRVar5->m_image).m_base,
+              &(pRVar7->m_image).m_base,&(pRVar8->m_image).m_base,&(pRVar3->m_image).m_base,
               rgp.blackImage);
-  local_178._0_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneColorRt;
-  local_178._8_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_mainSceneColorRt.field_0x8;
-  pcStack_168 = *(char **)&(param_3->sceneRtInput).m_mainSceneColorRt.field_0x10;
-  pcStack_160 = *(char **)&(param_3->sceneRtInput).m_mainSceneColorRt.field_0x18;
+  local_178._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+  local_178._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+  pcStack_168 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+  pcStack_160 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
   R_AddRenderTargetTransition
-            (pGVar3,(R_RT_ColorHandle *)local_178,RENDERTARGET_TRANSITION_MODE_READ,
+            (out,(R_RT_ColorHandle *)local_178,RENDERTARGET_TRANSITION_MODE_READ,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar3);
-  R_ProfEndNamedEvent((CmdBufState *)pGVar3);
-  R_ResetRenderTargets(pGVar3);
-  if ((pGVar2->input).cmdBufWorker) {
-    R_ShutdownCmdBufState(pGVar3);
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar3->field_0x550);
+  R_FlushResourceTransitions((CmdBufState *)out);
+  R_ProfEndNamedEvent((CmdBufState *)out);
+  R_ResetRenderTargets(out);
+  if ((source->input).cmdBufWorker) {
+    R_ShutdownCmdBufState(out);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&out->field_0x550);
   }
   else {
-    pGVar12 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_178);
-    if (pGVar3 != pGVar12->state) {
-      GfxCmdBufState::Copy(pGVar12->state,pGVar3);
+    pGVar9 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_178);
+    if (out != pGVar9->state) {
+      GfxCmdBufState::Copy(pGVar9->state,out);
       R_FlushImmediateContext();
     }
     R_UnlockGfxImmediateContext();
@@ -649,54 +649,54 @@ RB_SSS_Apply(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_SSS_Enabled(GfxViewInfo *param_1)
+bool __cdecl R_SSS_Enabled(GfxViewInfo *viewInfo)
 
 {
   ulonglong uVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if ((param_1->sss).enabled == false) {
+  if ((viewInfo->sss).enabled == false) {
     return false;
   }
-  if (param_1->drawList[1].bspSurfList.count < 2) {
+  if (viewInfo->drawList[1].bspSurfList.count < 2) {
     uVar1 = 0;
     uVar3 = uVar1;
     do {
-      if (param_1->drawList[1].smodelSurfList[uVar3].surfDataBytes != 0) {
+      if (viewInfo->drawList[1].smodelSurfList[uVar3].surfDataBytes != 0) {
         return true;
       }
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
     } while (uVar2 != 3);
-    if ((((param_1->drawList[1].drawSurfList.count == 0) &&
-         (param_1->drawList[1].glassSurfList.count == 0)) &&
-        (param_1->drawList[1].codeSurfList.count == 0)) &&
-       ((param_1->drawList[1].superTerrainSurfList.count == 0 &&
-        (uVar3 = uVar1, param_1->drawList[9].bspSurfList.count < 2)))) {
+    if ((((viewInfo->drawList[1].drawSurfList.count == 0) &&
+         (viewInfo->drawList[1].glassSurfList.count == 0)) &&
+        (viewInfo->drawList[1].codeSurfList.count == 0)) &&
+       ((viewInfo->drawList[1].superTerrainSurfList.count == 0 &&
+        (uVar3 = uVar1, viewInfo->drawList[9].bspSurfList.count < 2)))) {
       do {
-        if (param_1->drawList[9].smodelSurfList[uVar3].surfDataBytes != 0) {
+        if (viewInfo->drawList[9].smodelSurfList[uVar3].surfDataBytes != 0) {
           return true;
         }
         uVar2 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
       } while (uVar2 != 3);
-      if (((param_1->drawList[9].drawSurfList.count == 0) &&
-          (param_1->drawList[9].glassSurfList.count == 0)) &&
-         ((param_1->drawList[9].codeSurfList.count == 0 &&
-          ((param_1->drawList[9].superTerrainSurfList.count == 0 &&
-           (param_1->drawList[0x11].bspSurfList.count < 2)))))) {
+      if (((viewInfo->drawList[9].drawSurfList.count == 0) &&
+          (viewInfo->drawList[9].glassSurfList.count == 0)) &&
+         ((viewInfo->drawList[9].codeSurfList.count == 0 &&
+          ((viewInfo->drawList[9].superTerrainSurfList.count == 0 &&
+           (viewInfo->drawList[0x11].bspSurfList.count < 2)))))) {
         do {
-          if (param_1->drawList[0x11].smodelSurfList[uVar1].surfDataBytes != 0) {
+          if (viewInfo->drawList[0x11].smodelSurfList[uVar1].surfDataBytes != 0) {
             return true;
           }
           uVar2 = (int)uVar1 + 1;
           uVar1 = (ulonglong)uVar2;
         } while (uVar2 != 3);
-        if ((((param_1->drawList[0x11].drawSurfList.count == 0) &&
-             (param_1->drawList[0x11].glassSurfList.count == 0)) &&
-            (param_1->drawList[0x11].codeSurfList.count == 0)) &&
-           (param_1->drawList[0x11].superTerrainSurfList.count == 0)) {
+        if ((((viewInfo->drawList[0x11].drawSurfList.count == 0) &&
+             (viewInfo->drawList[0x11].glassSurfList.count == 0)) &&
+            (viewInfo->drawList[0x11].codeSurfList.count == 0)) &&
+           (viewInfo->drawList[0x11].superTerrainSurfList.count == 0)) {
           return false;
         }
       }

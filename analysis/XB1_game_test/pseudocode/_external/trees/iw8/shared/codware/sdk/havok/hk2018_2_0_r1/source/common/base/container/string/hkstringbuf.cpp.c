@@ -2,28 +2,28 @@
 
 // 142B0CF90  setLength  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.inl:10)
 
-void __thiscall hkStringBuf::setLength(hkStringBuf *this,int param_1)
+void __thiscall hkStringBuf::setLength(hkStringBuf *this,int length)
 
 {
   uint uVar1;
   uint uVar2;
-  uint uVar3;
+  uint numElem;
   
   uVar1 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
-  uVar2 = param_1 + 1;
+  uVar2 = length + 1;
   if ((int)uVar1 < (int)uVar2) {
     uVar1 = uVar1 * 2;
     if (0x3ffffffe < uVar1) {
       uVar1 = 0x3ffffffe;
     }
-    uVar3 = uVar2;
+    numElem = uVar2;
     if ((int)uVar2 < (int)uVar1) {
-      uVar3 = uVar1;
+      numElem = uVar1;
     }
-    hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar3,1);
+    hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,1);
   }
   *(uint *)&(this->m_string)._padding_ = uVar2;
-  *(undefined1 *)((longlong)param_1 + (this->m_string)._padding_) = 0;
+  *(undefined1 *)((longlong)length + (this->m_string)._padding_) = 0;
   return;
 }
 
@@ -33,7 +33,7 @@ void __thiscall hkStringBuf::setLength(hkStringBuf *this,int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl getInt(hkStringView *param_1)
+int __cdecl getInt(hkStringView *s)
 
 {
   int iVar1;
@@ -42,7 +42,7 @@ int __cdecl getInt(hkStringView *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  hkStringBuf::hkStringBuf(&local_a8,param_1);
+  hkStringBuf::hkStringBuf(&local_a8,s);
   iVar1 = hkString::atoi((char *)local_a8.m_string._padding_,10);
   local_a8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_a8.m_string._padding_._4_4_) {
@@ -57,18 +57,18 @@ int __cdecl getInt(hkStringView *param_1)
 
 // 142B0A480  hkStringBuf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:50)
 
-hkStringBuf * __thiscall hkStringBuf::hkStringBuf(hkStringBuf *this,char *param_1)
+hkStringBuf * __thiscall hkStringBuf::hkStringBuf(hkStringBuf *this,char *s)
 
 {
-  int iVar1;
+  int length;
   
   *(undefined4 *)&(this->m_string)._padding_ = 0;
   (this->m_string)._padding_ = (longlong)&(this->m_string).m_storage;
   *(undefined4 *)((longlong)&(this->m_string)._padding_ + 4) = 0x80000080;
-  if (param_1 != (char *)0x0) {
-    iVar1 = hkString::strLen(param_1);
-    setLength(this,iVar1);
-    hkString::memMove((void *)(this->m_string)._padding_,param_1,iVar1);
+  if (s != (char *)0x0) {
+    length = hkString::strLen(s);
+    setLength(this,length);
+    hkString::memMove((void *)(this->m_string)._padding_,s,length);
     return this;
   }
   setLength(this,0);
@@ -79,9 +79,7 @@ hkStringBuf * __thiscall hkStringBuf::hkStringBuf(hkStringBuf *this,char *param_
 // 142B0A410  hkStringBuf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:64)
 
 hkStringBuf * __thiscall
-hkStringBuf::hkStringBuf
-          (hkStringBuf *this,char *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6)
+hkStringBuf::hkStringBuf(hkStringBuf *this,char *s0,char *s1,char *s2,char *s3,char *s4,char *s5)
 
 {
   UninitializedStorage<char,128> *pUVar1;
@@ -94,61 +92,61 @@ hkStringBuf::hkStringBuf
   (pUVar1->m_storage).m_storage[0] = '\0';
   plVar2 = &(this->m_string)._padding_;
   *(int *)plVar2 = (int)*plVar2 + 1;
-  appendJoin(this,param_1,param_2,param_3,param_4,param_5,param_6);
+  appendJoin(this,s0,s1,s2,s3,s4,s5);
   return this;
 }
 
 
 // 142B0A520  hkStringBuf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:70)
 
-hkStringBuf * __thiscall hkStringBuf::hkStringBuf(hkStringBuf *this,char *param_1,int param_2)
+hkStringBuf * __thiscall hkStringBuf::hkStringBuf(hkStringBuf *this,char *b,int len)
 
 {
   *(undefined4 *)&(this->m_string)._padding_ = 0;
   *(undefined4 *)((longlong)&(this->m_string)._padding_ + 4) = 0x80000080;
   (this->m_string)._padding_ = (longlong)&(this->m_string).m_storage;
-  setLength(this,param_2);
-  hkString::memMove((void *)(this->m_string)._padding_,param_1,param_2);
+  setLength(this,len);
+  hkString::memMove((void *)(this->m_string)._padding_,b,len);
   return this;
 }
 
 
 // 142B0A310  hkStringBuf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:76)
 
-hkStringBuf * __thiscall hkStringBuf::hkStringBuf(hkStringBuf *this,hkStringBuf *param_1)
+hkStringBuf * __thiscall hkStringBuf::hkStringBuf(hkStringBuf *this,hkStringBuf *s)
 
 {
-  int iVar1;
-  char *pcVar2;
-  UninitializedStorage<char,128> *pUVar3;
+  int numElem;
+  char *src;
+  UninitializedStorage<char,128> *dst;
   
-  pUVar3 = &(this->m_string).m_storage;
-  (this->m_string)._padding_ = (longlong)pUVar3;
+  dst = &(this->m_string).m_storage;
+  (this->m_string)._padding_ = (longlong)dst;
   *(undefined4 *)&(this->m_string)._padding_ = 0;
   *(undefined4 *)((longlong)&(this->m_string)._padding_ + 4) = 0x80000080;
-  iVar1 = (int)(param_1->m_string)._padding_;
-  pcVar2 = (char *)(param_1->m_string)._padding_;
-  if (0x80 < iVar1) {
-    hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,iVar1,1);
-    pUVar3 = (UninitializedStorage<char,128> *)(this->m_string)._padding_;
+  numElem = (int)(s->m_string)._padding_;
+  src = (char *)(s->m_string)._padding_;
+  if (0x80 < numElem) {
+    hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,1);
+    dst = (UninitializedStorage<char,128> *)(this->m_string)._padding_;
   }
-  hkArrayBase<char>::copy<char>((char *)pUVar3,pcVar2,iVar1);
-  *(int *)&(this->m_string)._padding_ = iVar1;
+  hkArrayBase<char>::copy<char>((char *)dst,src,numElem);
+  *(int *)&(this->m_string)._padding_ = numElem;
   return this;
 }
 
 
 // 142B0A3A0  hkStringBuf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:81)
 
-hkStringBuf * __thiscall hkStringBuf::hkStringBuf(hkStringBuf *this,hkStringView *param_1)
+hkStringBuf * __thiscall hkStringBuf::hkStringBuf(hkStringBuf *this,hkStringView *s)
 
 {
   *(undefined4 *)&(this->m_string)._padding_ = 0;
   *(undefined4 *)((longlong)&(this->m_string)._padding_ + 4) = 0x80000080;
   (this->m_string)._padding_ = (longlong)&(this->m_string).m_storage;
-  setLength(this,*(int *)&param_1->m_end - *(int *)&param_1->m_begin);
-  hkString::memMove((void *)(this->m_string)._padding_,param_1->m_begin,
-                    *(int *)&param_1->m_end - *(int *)&param_1->m_begin);
+  setLength(this,*(int *)&s->m_end - *(int *)&s->m_begin);
+  hkString::memMove((void *)(this->m_string)._padding_,s->m_begin,
+                    *(int *)&s->m_end - *(int *)&s->m_begin);
   return this;
 }
 
@@ -156,14 +154,14 @@ hkStringBuf * __thiscall hkStringBuf::hkStringBuf(hkStringBuf *this,hkStringView
 // 142B0D500  unpack  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkvarargsv.h:84)
 
 void __thiscall
-hkVarArgs::FixedArray<16>::unpack(FixedArray<16> *this,VarArgsTypeArray<0> *param_1,char **param_2)
+hkVarArgs::FixedArray<16>::unpack(FixedArray<16> *this,VarArgsTypeArray<0> *types,char **args)
 
 {
   code *pcVar1;
   bool bVar2;
   ulong64 uVar3;
   
-  uVar3 = Vector::unpack((Vector *)this,param_1,param_2);
+  uVar3 = Vector::unpack((Vector *)this,types,args);
   if (0x10 < uVar3) {
     bVar2 = hkAssert::Detail::assertFailed
                       (0,
@@ -199,26 +197,26 @@ hkVarArgs::FixedArray<16>::unpack(FixedArray<16> *this,VarArgsTypeArray<0> *para
 
 // 142B0A590  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:87)
 
-hkStringBuf * __thiscall hkStringBuf::operator=(hkStringBuf *this,hkStringBuf *param_1)
+hkStringBuf * __thiscall hkStringBuf::operator=(hkStringBuf *this,hkStringBuf *s)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int numElem;
+  char *src;
   
-  iVar1 = (int)(param_1->m_string)._padding_;
-  pcVar2 = (char *)(param_1->m_string)._padding_;
-  if ((int)(*(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,iVar1,1);
+  numElem = (int)(s->m_string)._padding_;
+  src = (char *)(s->m_string)._padding_;
+  if ((int)(*(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,1);
   }
-  hkArrayBase<char>::copy<char>((char *)(this->m_string)._padding_,pcVar2,iVar1);
-  *(int *)&(this->m_string)._padding_ = iVar1;
+  hkArrayBase<char>::copy<char>((char *)(this->m_string)._padding_,src,numElem);
+  *(int *)&(this->m_string)._padding_ = numElem;
   return this;
 }
 
 
 // 142B0A690  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:93)
 
-hkStringBuf * __thiscall hkStringBuf::operator=(hkStringBuf *this,char *param_1)
+hkStringBuf * __thiscall hkStringBuf::operator=(hkStringBuf *this,char *s)
 
 {
   int iVar1;
@@ -226,10 +224,10 @@ hkStringBuf * __thiscall hkStringBuf::operator=(hkStringBuf *this,char *param_1)
   hkStringView local_18;
   
   local_18.m_end = (char *)0x0;
-  local_18.m_begin = param_1;
-  if (param_1 != (char *)0x0) {
-    iVar1 = hkString::strLen(param_1);
-    local_18.m_end = param_1 + iVar1;
+  local_18.m_begin = s;
+  if (s != (char *)0x0) {
+    iVar1 = hkString::strLen(s);
+    local_18.m_end = s + iVar1;
   }
   phVar2 = operator=(this,&local_18);
   return phVar2;
@@ -238,13 +236,13 @@ hkStringBuf * __thiscall hkStringBuf::operator=(hkStringBuf *this,char *param_1)
 
 // 142B0A610  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:98)
 
-hkStringBuf * __thiscall hkStringBuf::operator=(hkStringBuf *this,hkStringView *param_1)
+hkStringBuf * __thiscall hkStringBuf::operator=(hkStringBuf *this,hkStringView *s)
 
 {
-  if (param_1->m_begin != param_1->m_end) {
-    setLength(this,(int)param_1->m_end - (int)param_1->m_begin);
-    hkString::memMove((void *)(this->m_string)._padding_,param_1->m_begin,
-                      *(int *)&param_1->m_end - *(int *)&param_1->m_begin);
+  if (s->m_begin != s->m_end) {
+    setLength(this,(int)s->m_end - (int)s->m_begin);
+    hkString::memMove((void *)(this->m_string)._padding_,s->m_begin,
+                      *(int *)&s->m_end - *(int *)&s->m_begin);
     return this;
   }
   setLength(this,0);
@@ -254,20 +252,20 @@ hkStringBuf * __thiscall hkStringBuf::operator=(hkStringBuf *this,hkStringView *
 
 // 142B0B740  indexOf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:112)
 
-int __thiscall hkStringBuf::indexOf(hkStringBuf *this,char param_1,int param_2,int param_3)
+int __thiscall hkStringBuf::indexOf(hkStringBuf *this,char c,int startIndex,int endIndex)
 
 {
   undefined1 auVar1 [16];
   longlong lVar2;
   
-  auVar1 = vpminsd_avx(ZEXT416((uint)param_3),ZEXT416((int)(this->m_string)._padding_ - 1));
-  if (param_2 < auVar1._0_4_) {
-    lVar2 = (longlong)param_2;
+  auVar1 = vpminsd_avx(ZEXT416((uint)endIndex),ZEXT416((int)(this->m_string)._padding_ - 1));
+  if (startIndex < auVar1._0_4_) {
+    lVar2 = (longlong)startIndex;
     do {
-      if (*(char *)((this->m_string)._padding_ + lVar2) == param_1) {
-        return param_2;
+      if (*(char *)((this->m_string)._padding_ + lVar2) == c) {
+        return startIndex;
       }
-      param_2 = param_2 + 1;
+      startIndex = startIndex + 1;
       lVar2 = lVar2 + 1;
     } while (lVar2 < auVar1._0_4_);
   }
@@ -277,13 +275,13 @@ int __thiscall hkStringBuf::indexOf(hkStringBuf *this,char param_1,int param_2,i
 
 // 142B0B7A0  indexOf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:125)
 
-int __thiscall hkStringBuf::indexOf(hkStringBuf *this,char *param_1,int param_2,int param_3)
+int __thiscall hkStringBuf::indexOf(hkStringBuf *this,char *s,int startIndex,int endIndex)
 
 {
   char *pcVar1;
   
-  if (param_2 < (int)(this->m_string)._padding_) {
-    pcVar1 = hkString::strStr((char *)((longlong)param_2 + (this->m_string)._padding_),param_1);
+  if (startIndex < (int)(this->m_string)._padding_) {
+    pcVar1 = hkString::strStr((char *)((longlong)startIndex + (this->m_string)._padding_),s);
     if (pcVar1 != (char *)0x0) {
       return (int)pcVar1 - (int)(this->m_string)._padding_;
     }
@@ -294,18 +292,18 @@ int __thiscall hkStringBuf::indexOf(hkStringBuf *this,char *param_1,int param_2,
 
 // 142B0A2E0  copy<char>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkarray.inl:131)
 
-void __cdecl hkArrayBase<char>::copy<char>(char *param_1,char *param_2,int param_3)
+void __cdecl hkArrayBase<char>::copy<char>(char *dst,char *src,int n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)n;
+  if (0 < n) {
+    lVar1 = (longlong)src - (longlong)dst;
     do {
-      *param_1 = param_1[lVar1];
-      param_1 = param_1 + 1;
+      *dst = dst[lVar1];
+      dst = dst + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -315,7 +313,7 @@ void __cdecl hkArrayBase<char>::copy<char>(char *param_1,char *param_2,int param
 
 // 142B0B7E0  indexOfCase  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:139)
 
-int __thiscall hkStringBuf::indexOfCase(hkStringBuf *this,char *param_1)
+int __thiscall hkStringBuf::indexOfCase(hkStringBuf *this,char *needle)
 
 {
   char cVar1;
@@ -331,11 +329,11 @@ int __thiscall hkStringBuf::indexOfCase(hkStringBuf *this,char *param_1)
   if (*pcVar6 != '\0') {
     do {
       lVar4 = 0;
-      if (*param_1 != '\0') {
-        pcVar2 = param_1;
-        cVar1 = *param_1;
+      if (*needle != '\0') {
+        pcVar2 = needle;
+        cVar1 = *needle;
         do {
-          cVar3 = pcVar2[(longlong)pcVar6 - (longlong)param_1];
+          cVar3 = pcVar2[(longlong)pcVar6 - (longlong)needle];
           cVar7 = cVar3 + ' ';
           if (0x19 < (byte)(cVar3 + 0xbfU)) {
             cVar7 = cVar3;
@@ -350,7 +348,7 @@ int __thiscall hkStringBuf::indexOfCase(hkStringBuf *this,char *param_1)
           lVar4 = lVar4 + 1;
         } while (cVar1 != '\0');
       }
-      if (param_1[lVar4] == '\0') {
+      if (needle[lVar4] == '\0') {
         return iVar5;
       }
       pcVar6 = pcVar6 + 1;
@@ -363,26 +361,26 @@ int __thiscall hkStringBuf::indexOfCase(hkStringBuf *this,char *param_1)
 
 // 142B0BA00  lastIndexOf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:167)
 
-int __thiscall hkStringBuf::lastIndexOf(hkStringBuf *this,char param_1,int param_2,int param_3)
+int __thiscall hkStringBuf::lastIndexOf(hkStringBuf *this,char c,int start,int end)
 
 {
   int iVar1;
   longlong lVar2;
   
   iVar1 = (int)(this->m_string)._padding_ + -1;
-  if (iVar1 < param_3) {
-    param_3 = iVar1;
+  if (iVar1 < end) {
+    end = iVar1;
   }
-  iVar1 = param_3 + -1;
-  if (param_2 <= iVar1) {
+  iVar1 = end + -1;
+  if (start <= iVar1) {
     lVar2 = (longlong)iVar1;
     do {
-      if (*(char *)((this->m_string)._padding_ + lVar2) == param_1) {
+      if (*(char *)((this->m_string)._padding_ + lVar2) == c) {
         return iVar1;
       }
       iVar1 = iVar1 + -1;
       lVar2 = lVar2 + -1;
-    } while (param_2 <= lVar2);
+    } while (start <= lVar2);
   }
   return -1;
 }
@@ -390,21 +388,21 @@ int __thiscall hkStringBuf::lastIndexOf(hkStringBuf *this,char param_1,int param
 
 // 142B0BA50  lastIndexOf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:183)
 
-int __thiscall hkStringBuf::lastIndexOf(hkStringBuf *this,char *param_1,int param_2,int param_3)
+int __thiscall hkStringBuf::lastIndexOf(hkStringBuf *this,char *needle,int startIndex,int endIndex)
 
 {
   longlong lVar1;
   char *pcVar2;
   int iVar3;
   
-  pcVar2 = hkString::strStr((char *)(this->m_string)._padding_,param_1);
+  pcVar2 = hkString::strStr((char *)(this->m_string)._padding_,needle);
   if (pcVar2 == (char *)0x0) {
     return -1;
   }
   do {
     lVar1 = (this->m_string)._padding_;
     iVar3 = (int)pcVar2;
-    pcVar2 = hkString::strStr(pcVar2 + 1,param_1);
+    pcVar2 = hkString::strStr(pcVar2 + 1,needle);
   } while (pcVar2 != (char *)0x0);
   return iVar3 - (int)lVar1;
 }
@@ -421,13 +419,13 @@ bool __thiscall hkStringBuf::isEmpty(hkStringBuf *this)
 
 // 142B0B3E0  compareTo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:203)
 
-int __thiscall hkStringBuf::compareTo(hkStringBuf *this,char *param_1)
+int __thiscall hkStringBuf::compareTo(hkStringBuf *this,char *s)
 
 {
   int iVar1;
   
-  if (param_1 != (char *)0x0) {
-    iVar1 = hkString::strCmp((char *)(this->m_string)._padding_,param_1);
+  if (s != (char *)0x0) {
+    iVar1 = hkString::strCmp((char *)(this->m_string)._padding_,s);
     return iVar1;
   }
   return 1;
@@ -436,13 +434,13 @@ int __thiscall hkStringBuf::compareTo(hkStringBuf *this,char *param_1)
 
 // 142B0B400  compareToIgnoreCase  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:213)
 
-int __thiscall hkStringBuf::compareToIgnoreCase(hkStringBuf *this,char *param_1)
+int __thiscall hkStringBuf::compareToIgnoreCase(hkStringBuf *this,char *s)
 
 {
   int iVar1;
   
-  if (param_1 != (char *)0x0) {
-    iVar1 = hkString::strCasecmp((char *)(this->m_string)._padding_,param_1);
+  if (s != (char *)0x0) {
+    iVar1 = hkString::strCasecmp((char *)(this->m_string)._padding_,s);
     return iVar1;
   }
   return 1;
@@ -451,15 +449,15 @@ int __thiscall hkStringBuf::compareToIgnoreCase(hkStringBuf *this,char *param_1)
 
 // 142B0B3A0  compareTo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:223)
 
-int __thiscall hkStringBuf::compareTo(hkStringBuf *this,hkStringBuf *param_1)
+int __thiscall hkStringBuf::compareTo(hkStringBuf *this,hkStringBuf *s)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
   
   auVar1 = vpminsd_avx(ZEXT416((int)(this->m_string)._padding_ - 1),
-                       ZEXT416((int)(param_1->m_string)._padding_ - 1));
-  iVar2 = hkString::memCmp((void *)(this->m_string)._padding_,(void *)(param_1->m_string)._padding_,
+                       ZEXT416((int)(s->m_string)._padding_ - 1));
+  iVar2 = hkString::memCmp((void *)(this->m_string)._padding_,(void *)(s->m_string)._padding_,
                            auVar1._0_4_ + 1);
   return iVar2;
 }
@@ -467,55 +465,55 @@ int __thiscall hkStringBuf::compareTo(hkStringBuf *this,hkStringBuf *param_1)
 
 // 142B0A780  operator<  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:229)
 
-bool __thiscall hkStringBuf::operator<(hkStringBuf *this,char *param_1)
+bool __thiscall hkStringBuf::operator<(hkStringBuf *this,char *s)
 
 {
   int iVar1;
   
-  iVar1 = compareTo(this,param_1);
+  iVar1 = compareTo(this,s);
   return iVar1 < 0;
 }
 
 
 // 142B0A7A0  operator>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:234)
 
-bool __thiscall hkStringBuf::operator>(hkStringBuf *this,char *param_1)
+bool __thiscall hkStringBuf::operator>(hkStringBuf *this,char *s)
 
 {
   int iVar1;
   
-  iVar1 = compareTo(this,param_1);
+  iVar1 = compareTo(this,s);
   return 0 < iVar1;
 }
 
 
 // 142B0A740  operator==  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:239)
 
-bool __thiscall hkStringBuf::operator==(hkStringBuf *this,char *param_1)
+bool __thiscall hkStringBuf::operator==(hkStringBuf *this,char *s)
 
 {
   int iVar1;
   
-  iVar1 = compareTo(this,param_1);
+  iVar1 = compareTo(this,s);
   return iVar1 == 0;
 }
 
 
 // 142B0A760  operator!=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:244)
 
-bool __thiscall hkStringBuf::operator!=(hkStringBuf *this,char *param_1)
+bool __thiscall hkStringBuf::operator!=(hkStringBuf *this,char *s)
 
 {
   int iVar1;
   
-  iVar1 = compareTo(this,param_1);
+  iVar1 = compareTo(this,s);
   return iVar1 != 0;
 }
 
 
 // 142B0D1C0  startsWith  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:249)
 
-bool __thiscall hkStringBuf::startsWith(hkStringBuf *this,char *param_1)
+bool __thiscall hkStringBuf::startsWith(hkStringBuf *this,char *s)
 
 {
   char *pcVar1;
@@ -525,7 +523,7 @@ bool __thiscall hkStringBuf::startsWith(hkStringBuf *this,char *param_1)
   pcVar1 = (char *)(this->m_string)._padding_;
   iVar2 = 0;
   if (*pcVar1 != '\0') {
-    lVar3 = (longlong)param_1 - (longlong)pcVar1;
+    lVar3 = (longlong)s - (longlong)pcVar1;
     do {
       if (pcVar1[lVar3] == '\0') break;
       if (*pcVar1 != pcVar1[lVar3]) {
@@ -535,13 +533,13 @@ bool __thiscall hkStringBuf::startsWith(hkStringBuf *this,char *param_1)
       iVar2 = iVar2 + 1;
     } while (*pcVar1 != '\0');
   }
-  return param_1[iVar2] == '\0';
+  return s[iVar2] == '\0';
 }
 
 
 // 142B0D220  startsWithCase  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:262)
 
-bool __thiscall hkStringBuf::startsWithCase(hkStringBuf *this,char *param_1)
+bool __thiscall hkStringBuf::startsWithCase(hkStringBuf *this,char *s)
 
 {
   char cVar1;
@@ -552,7 +550,7 @@ bool __thiscall hkStringBuf::startsWithCase(hkStringBuf *this,char *param_1)
   
   pcVar2 = (char *)(this->m_string)._padding_;
   if (*pcVar2 != '\0') {
-    lVar5 = (longlong)param_1 - (longlong)pcVar2;
+    lVar5 = (longlong)s - (longlong)pcVar2;
     do {
       cVar1 = pcVar2[lVar5];
       if (cVar1 == '\0') {
@@ -579,27 +577,27 @@ bool __thiscall hkStringBuf::startsWithCase(hkStringBuf *this,char *param_1)
 
 // 142B0B420  endsWith  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:274)
 
-bool __thiscall hkStringBuf::endsWith(hkStringBuf *this,char *param_1)
+bool __thiscall hkStringBuf::endsWith(hkStringBuf *this,char *s)
 
 {
   int iVar1;
   int iVar2;
   char *pcVar3;
   
-  iVar2 = hkString::strLen(param_1);
+  iVar2 = hkString::strLen(s);
   iVar1 = (int)(this->m_string)._padding_;
   if (iVar1 + -1 < iVar2) {
     return false;
   }
   if (0 < iVar2) {
-    pcVar3 = param_1;
+    pcVar3 = s;
     do {
-      if (pcVar3[((longlong)(iVar1 - iVar2) - (longlong)param_1) + -1 + (this->m_string)._padding_]
-          != *pcVar3) {
+      if (pcVar3[((longlong)(iVar1 - iVar2) - (longlong)s) + -1 + (this->m_string)._padding_] !=
+          *pcVar3) {
         return false;
       }
       pcVar3 = pcVar3 + 1;
-    } while ((longlong)pcVar3 - (longlong)param_1 < (longlong)iVar2);
+    } while ((longlong)pcVar3 - (longlong)s < (longlong)iVar2);
   }
   return true;
 }
@@ -607,7 +605,7 @@ bool __thiscall hkStringBuf::endsWith(hkStringBuf *this,char *param_1)
 
 // 142B0B4B0  endsWithCase  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:293)
 
-bool __thiscall hkStringBuf::endsWithCase(hkStringBuf *this,char *param_1)
+bool __thiscall hkStringBuf::endsWithCase(hkStringBuf *this,char *s)
 
 {
   char cVar1;
@@ -617,16 +615,15 @@ bool __thiscall hkStringBuf::endsWithCase(hkStringBuf *this,char *param_1)
   char cVar5;
   char cVar6;
   
-  iVar3 = hkString::strLen(param_1);
+  iVar3 = hkString::strLen(s);
   iVar2 = (int)(this->m_string)._padding_;
   if (iVar2 + -1 < iVar3) {
     return false;
   }
   if (0 < iVar3) {
-    pcVar4 = param_1;
+    pcVar4 = s;
     do {
-      cVar5 = pcVar4[((longlong)(iVar2 - iVar3) - (longlong)param_1) + -1 +
-                     (this->m_string)._padding_];
+      cVar5 = pcVar4[((longlong)(iVar2 - iVar3) - (longlong)s) + -1 + (this->m_string)._padding_];
       cVar1 = *pcVar4;
       cVar6 = cVar5 + ' ';
       if (0x19 < (byte)(cVar5 + 0xbfU)) {
@@ -640,7 +637,7 @@ bool __thiscall hkStringBuf::endsWithCase(hkStringBuf *this,char *param_1)
         return false;
       }
       pcVar4 = pcVar4 + 1;
-    } while ((longlong)pcVar4 - (longlong)param_1 < (longlong)iVar3);
+    } while ((longlong)pcVar4 - (longlong)s < (longlong)iVar3);
   }
   return true;
 }
@@ -649,8 +646,7 @@ bool __thiscall hkStringBuf::endsWithCase(hkStringBuf *this,char *param_1)
 // 142B0D070  split  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:312)
 
 int __thiscall
-hkStringBuf::split(hkStringBuf *this,int param_1,
-                  hkArray<char_const_*,hkContainerTempAllocator> *param_2)
+hkStringBuf::split(hkStringBuf *this,int sep,hkArray<char_const_*,hkContainerTempAllocator> *bits)
 
 {
   longlong lVar1;
@@ -659,26 +655,26 @@ hkStringBuf::split(hkStringBuf *this,int param_1,
   int iVar4;
   
   lVar1 = (this->m_string)._padding_;
-  uVar3 = *(uint *)&param_2->field_0x8;
-  if (uVar3 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,param_2,8);
-    uVar3 = *(uint *)&param_2->field_0x8;
+  uVar3 = *(uint *)&bits->field_0x8;
+  if (uVar3 == (*(uint *)&bits->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,bits,8);
+    uVar3 = *(uint *)&bits->field_0x8;
   }
-  *(longlong *)(*(longlong *)param_2 + (longlong)(int)uVar3 * 8) = lVar1;
-  iVar4 = *(int *)&param_2->field_0x8 + 1;
-  *(int *)&param_2->field_0x8 = iVar4;
-  for (iVar2 = indexOf(this,(char)param_1,0,0x7fffffff); -1 < iVar2;
-      iVar2 = indexOf(this,(char)param_1,iVar2 + 1,0x7fffffff)) {
+  *(longlong *)(*(longlong *)bits + (longlong)(int)uVar3 * 8) = lVar1;
+  iVar4 = *(int *)&bits->field_0x8 + 1;
+  *(int *)&bits->field_0x8 = iVar4;
+  for (iVar2 = indexOf(this,(char)sep,0,0x7fffffff); -1 < iVar2;
+      iVar2 = indexOf(this,(char)sep,iVar2 + 1,0x7fffffff)) {
     *(undefined1 *)((longlong)iVar2 + (this->m_string)._padding_) = 0;
     lVar1 = (this->m_string)._padding_;
-    uVar3 = *(uint *)&param_2->field_0x8;
-    if (uVar3 == (*(uint *)&param_2->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,param_2,8);
-      uVar3 = *(uint *)&param_2->field_0x8;
+    uVar3 = *(uint *)&bits->field_0x8;
+    if (uVar3 == (*(uint *)&bits->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,bits,8);
+      uVar3 = *(uint *)&bits->field_0x8;
     }
-    *(longlong *)(*(longlong *)param_2 + (longlong)(int)uVar3 * 8) = (iVar2 + 1) + lVar1;
-    iVar4 = *(int *)&param_2->field_0x8 + 1;
-    *(int *)&param_2->field_0x8 = iVar4;
+    *(longlong *)(*(longlong *)bits + (longlong)(int)uVar3 * 8) = (iVar2 + 1) + lVar1;
+    iVar4 = *(int *)&bits->field_0x8 + 1;
+    *(int *)&bits->field_0x8 = iVar4;
   }
   return iVar4;
 }
@@ -703,83 +699,84 @@ void __thiscall hkStringBuf::clear(hkStringBuf *this)
 
 // 142B0C890  printf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:338)
 
-hkStringBuf * __thiscall hkStringBuf::printf(hkStringBuf *this,char *param_1)
+hkStringBuf * __thiscall hkStringBuf::printf(hkStringBuf *this,char *format)
 
 {
   char local_res18 [16];
   
-  vprintf(this,param_1,local_res18);
+  vprintf(this,format,local_res18);
   return this;
 }
 
 
 // 142B0D6C0  vprintf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:348)
 
-hkStringBuf * __thiscall hkStringBuf::vprintf(hkStringBuf *this,char *param_1,char *param_2)
+hkStringBuf * __thiscall hkStringBuf::vprintf(hkStringBuf *this,char *format,char *hkargs)
 
 {
-  int iVar1;
+  int length;
+  uint uVar1;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
-  uint uVar5;
+  uint numElem;
   
   while( true ) {
     while( true ) {
-      uVar3 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
-      iVar1 = hkString::vsnPrintf((char *)(this->m_string)._padding_,uVar3,uVar3 - 1,param_1,param_2
-                                 );
-      if (-1 < iVar1) break;
-      uVar4 = 0xff;
-      if (0xff < uVar3 * 2) {
-        uVar4 = uVar3 * 2;
+      uVar2 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
+      length = hkString::vsnPrintf((char *)(this->m_string)._padding_,uVar2,uVar2 - 1,format,hkargs)
+      ;
+      if (-1 < length) break;
+      uVar3 = 0xff;
+      if (0xff < uVar2 * 2) {
+        uVar3 = uVar2 * 2;
       }
-      uVar3 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
-      uVar2 = uVar4 + 1;
+      uVar2 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
+      uVar1 = uVar3 + 1;
+      if ((int)uVar2 < (int)uVar1) {
+        uVar2 = uVar2 * 2;
+        if (0x3ffffffe < uVar2) {
+          uVar2 = 0x3ffffffe;
+        }
+        numElem = uVar1;
+        if ((int)uVar1 < (int)uVar2) {
+          numElem = uVar2;
+        }
+        hkArrayUtil::_reserve
+                  ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,1);
+      }
+      *(uint *)&(this->m_string)._padding_ = uVar1;
+      *(undefined1 *)((ulonglong)uVar3 + (this->m_string)._padding_) = 0;
+    }
+    if (length < (int)uVar2) break;
+    uVar3 = length + 1;
+    uVar2 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
+    if ((int)uVar2 < (int)uVar3) {
+      uVar2 = uVar2 * 2;
+      if (0x3ffffffe < uVar2) {
+        uVar2 = 0x3ffffffe;
+      }
+      uVar1 = uVar3;
       if ((int)uVar3 < (int)uVar2) {
-        uVar3 = uVar3 * 2;
-        if (0x3ffffffe < uVar3) {
-          uVar3 = 0x3ffffffe;
-        }
-        uVar5 = uVar2;
-        if ((int)uVar2 < (int)uVar3) {
-          uVar5 = uVar3;
-        }
-        hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar5,1);
+        uVar1 = uVar2;
       }
-      *(uint *)&(this->m_string)._padding_ = uVar2;
-      *(undefined1 *)((ulonglong)uVar4 + (this->m_string)._padding_) = 0;
+      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar1,1);
     }
-    if (iVar1 < (int)uVar3) break;
-    uVar4 = iVar1 + 1;
-    uVar3 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
-    if ((int)uVar3 < (int)uVar4) {
-      uVar3 = uVar3 * 2;
-      if (0x3ffffffe < uVar3) {
-        uVar3 = 0x3ffffffe;
-      }
-      uVar2 = uVar4;
-      if ((int)uVar4 < (int)uVar3) {
-        uVar2 = uVar3;
-      }
-      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar2,1);
-    }
-    *(uint *)&(this->m_string)._padding_ = uVar4;
-    *(undefined1 *)((longlong)iVar1 + (this->m_string)._padding_) = 0;
+    *(uint *)&(this->m_string)._padding_ = uVar3;
+    *(undefined1 *)((longlong)length + (this->m_string)._padding_) = 0;
   }
-  setLength(this,iVar1);
+  setLength(this,length);
   return this;
 }
 
 
 // 142B0B020  appendPrintf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:379)
 
-hkStringBuf * __thiscall hkStringBuf::appendPrintf(hkStringBuf *this,char *param_1)
+hkStringBuf * __thiscall hkStringBuf::appendPrintf(hkStringBuf *this,char *fmt)
 
 {
   char local_res18 [16];
   
-  appendVprintf(this,param_1,local_res18);
+  appendVprintf(this,fmt,local_res18);
   return this;
 }
 
@@ -789,7 +786,7 @@ hkStringBuf * __thiscall hkStringBuf::appendPrintf(hkStringBuf *this,char *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkStringBuf * __thiscall hkStringBuf::appendVprintf(hkStringBuf *this,char *param_1,char *param_2)
+hkStringBuf * __thiscall hkStringBuf::appendVprintf(hkStringBuf *this,char *format,char *args)
 
 {
   undefined1 auStack_c8 [32];
@@ -801,7 +798,7 @@ hkStringBuf * __thiscall hkStringBuf::appendVprintf(hkStringBuf *this,char *para
   local_a8.m_string._padding_ = (longlong)&local_a8.m_string.m_storage;
   local_a8.m_string._padding_._0_4_ = 1;
   local_a8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-  vprintf(&local_a8,param_1,param_2);
+  vprintf(&local_a8,format,args);
   append(this,(char *)local_a8.m_string._padding_,-1);
   local_a8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_a8.m_string._padding_._4_4_) {
@@ -816,49 +813,49 @@ hkStringBuf * __thiscall hkStringBuf::appendVprintf(hkStringBuf *this,char *para
 
 // 142B0A7C0  operator+=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:396)
 
-hkStringBuf * __thiscall hkStringBuf::operator+=(hkStringBuf *this,char *param_1)
+hkStringBuf * __thiscall hkStringBuf::operator+=(hkStringBuf *this,char *s)
 
 {
   int iVar1;
-  uint uVar2;
-  int iVar3;
-  undefined1 *puVar4;
-  uint uVar5;
-  longlong lVar6;
-  uint uVar7;
+  uint numElem;
+  int iVar2;
+  undefined1 *puVar3;
+  uint uVar4;
+  longlong lVar5;
+  uint uVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   
-  if (param_1 != (char *)0x0) {
-    iVar3 = hkString::strLen(param_1);
+  if (s != (char *)0x0) {
+    iVar2 = hkString::strLen(s);
     iVar1 = (int)(this->m_string)._padding_;
-    lVar9 = (longlong)iVar3;
-    uVar5 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
-    uVar7 = iVar1 + iVar3;
-    if ((int)uVar5 < (int)uVar7) {
-      uVar5 = uVar5 * 2;
-      if (0x3ffffffe < uVar5) {
-        uVar5 = 0x3ffffffe;
+    lVar8 = (longlong)iVar2;
+    uVar4 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
+    uVar6 = iVar1 + iVar2;
+    if ((int)uVar4 < (int)uVar6) {
+      uVar4 = uVar4 * 2;
+      if (0x3ffffffe < uVar4) {
+        uVar4 = 0x3ffffffe;
       }
-      uVar2 = uVar7;
-      if ((int)uVar7 < (int)uVar5) {
-        uVar2 = uVar5;
+      numElem = uVar6;
+      if ((int)uVar6 < (int)uVar4) {
+        numElem = uVar4;
       }
-      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar2,1);
+      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,1);
     }
-    lVar8 = (this->m_string)._padding_;
-    lVar6 = (longlong)iVar1 + -1;
-    hkMemUtil::memMove((void *)(lVar8 + lVar6 + lVar9),(void *)(lVar8 + lVar6),1);
-    puVar4 = (undefined1 *)((this->m_string)._padding_ + lVar6);
-    if (0 < lVar9) {
-      lVar8 = (longlong)param_1 - (longlong)puVar4;
+    lVar7 = (this->m_string)._padding_;
+    lVar5 = (longlong)iVar1 + -1;
+    hkMemUtil::memMove((void *)(lVar7 + lVar5 + lVar8),(void *)(lVar7 + lVar5),1);
+    puVar3 = (undefined1 *)((this->m_string)._padding_ + lVar5);
+    if (0 < lVar8) {
+      lVar7 = (longlong)s - (longlong)puVar3;
       do {
-        *puVar4 = puVar4[lVar8];
-        puVar4 = puVar4 + 1;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
+        *puVar3 = puVar3[lVar7];
+        puVar3 = puVar3 + 1;
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
     }
-    *(uint *)&(this->m_string)._padding_ = uVar7;
+    *(uint *)&(this->m_string)._padding_ = uVar6;
   }
   return this;
 }
@@ -870,17 +867,15 @@ hkStringBuf * __thiscall hkStringBuf::operator+=(hkStringBuf *this,char *param_1
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkStringBuf * __thiscall
-hkStringBuf::appendJoin
-          (hkStringBuf *this,char *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6)
+hkStringBuf::appendJoin(hkStringBuf *this,char *s0,char *s1,char *s2,char *s3,char *s4,char *s5)
 
 {
   longlong lVar1;
-  char *pcVar2;
-  int iVar3;
-  longlong lVar4;
+  char *src;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
   undefined1 auStack_b8 [32];
   undefined8 local_98;
   undefined8 local_90;
@@ -891,35 +886,35 @@ hkStringBuf::appendJoin
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_b8;
-  lVar4 = 0;
+  lVar3 = 0;
   local_98 = 0;
   local_90 = 0;
-  iVar5 = (int)(this->m_string)._padding_ + -1;
+  iVar4 = (int)(this->m_string)._padding_ + -1;
   local_88 = 0;
   local_50 = 0;
-  iVar6 = iVar5;
-  pcVar2 = param_1;
-  local_80[0] = param_1;
-  local_80[1] = param_2;
-  local_80[2] = param_3;
-  lVar1 = lVar4;
-  local_80[3] = param_4;
-  local_80[4] = param_5;
-  local_58 = param_6;
-  while (pcVar2 != (char *)0x0) {
-    iVar3 = hkString::strLen(pcVar2);
-    *(int *)((longlong)&local_98 + lVar1 * 4) = iVar3;
+  iVar5 = iVar4;
+  src = s0;
+  local_80[0] = s0;
+  local_80[1] = s1;
+  local_80[2] = s2;
+  lVar1 = lVar3;
+  local_80[3] = s3;
+  local_80[4] = s4;
+  local_58 = s5;
+  while (src != (char *)0x0) {
+    iVar2 = hkString::strLen(src);
+    *(int *)((longlong)&local_98 + lVar1 * 4) = iVar2;
     lVar1 = lVar1 + 1;
-    iVar6 = iVar6 + iVar3;
-    pcVar2 = local_80[lVar1];
+    iVar5 = iVar5 + iVar2;
+    src = local_80[lVar1];
   }
-  setLength(this,iVar6);
-  while (param_1 != (char *)0x0) {
-    iVar6 = *(int *)((longlong)&local_98 + lVar4 * 4);
-    hkString::memMove((void *)((longlong)iVar5 + (this->m_string)._padding_),param_1,iVar6);
-    lVar4 = lVar4 + 1;
-    iVar5 = iVar5 + iVar6;
-    param_1 = local_80[lVar4];
+  setLength(this,iVar5);
+  while (s0 != (char *)0x0) {
+    iVar5 = *(int *)((longlong)&local_98 + lVar3 * 4);
+    hkString::memMove((void *)((longlong)iVar4 + (this->m_string)._padding_),s0,iVar5);
+    lVar3 = lVar3 + 1;
+    iVar4 = iVar4 + iVar5;
+    s0 = local_80[lVar3];
   }
   return this;
 }
@@ -928,20 +923,18 @@ hkStringBuf::appendJoin
 // 142B0CF00  setJoin  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:437)
 
 hkStringBuf * __thiscall
-hkStringBuf::setJoin
-          (hkStringBuf *this,char *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6)
+hkStringBuf::setJoin(hkStringBuf *this,char *s0,char *s1,char *s2,char *s3,char *s4,char *s5)
 
 {
   clear(this);
-  appendJoin(this,param_1,param_2,param_3,param_4,param_5,param_6);
+  appendJoin(this,s0,s1,s2,s3,s4,s5);
   return this;
 }
 
 
 // 142B0B2C0  chompStart  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:444)
 
-hkStringBuf * __thiscall hkStringBuf::chompStart(hkStringBuf *this,int param_1)
+hkStringBuf * __thiscall hkStringBuf::chompStart(hkStringBuf *this,int n)
 
 {
   undefined1 auVar1 [16];
@@ -951,7 +944,7 @@ hkStringBuf * __thiscall hkStringBuf::chompStart(hkStringBuf *this,int param_1)
   int iVar5;
   
   iVar3 = (int)(this->m_string)._padding_;
-  auVar1 = vpminsd_avx(ZEXT416((uint)param_1),ZEXT416(iVar3 - 1));
+  auVar1 = vpminsd_avx(ZEXT416((uint)n),ZEXT416(iVar3 - 1));
   iVar5 = auVar1._0_4_;
   if (0 < iVar5) {
     iVar3 = iVar3 - iVar5;
@@ -972,13 +965,13 @@ hkStringBuf * __thiscall hkStringBuf::chompStart(hkStringBuf *this,int param_1)
 
 // 142B0B270  chompEnd  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:454)
 
-hkStringBuf * __thiscall hkStringBuf::chompEnd(hkStringBuf *this,int param_1)
+hkStringBuf * __thiscall hkStringBuf::chompEnd(hkStringBuf *this,int n)
 
 {
   undefined1 auVar1 [16];
   
-  if (0 < param_1) {
-    auVar1 = vpmaxsd_avx(ZEXT416(0),ZEXT416(((int)(this->m_string)._padding_ - param_1) - 1));
+  if (0 < n) {
+    auVar1 = vpmaxsd_avx(ZEXT416(0),ZEXT416(((int)(this->m_string)._padding_ - n) - 1));
     setLength(this,auVar1._0_4_);
   }
   return this;
@@ -987,48 +980,48 @@ hkStringBuf * __thiscall hkStringBuf::chompEnd(hkStringBuf *this,int param_1)
 
 // 142B0D020  slice  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:463)
 
-hkStringBuf * __thiscall hkStringBuf::slice(hkStringBuf *this,int param_1,int param_2)
+hkStringBuf * __thiscall hkStringBuf::slice(hkStringBuf *this,int startOffset,int length)
 
 {
-  void *pvVar1;
+  void *dst;
   
-  if (param_1 != 0) {
-    pvVar1 = (void *)(this->m_string)._padding_;
-    hkMemUtil::memMove(pvVar1,(void *)((longlong)param_1 + (longlong)pvVar1),(longlong)param_2);
+  if (startOffset != 0) {
+    dst = (void *)(this->m_string)._padding_;
+    hkMemUtil::memMove(dst,(void *)((longlong)startOffset + (longlong)dst),(longlong)length);
   }
-  setLength(this,param_2);
+  setLength(this,length);
   return this;
 }
 
 
 // 142B0CE90  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:475)
 
-hkStringBuf * __thiscall hkStringBuf::set(hkStringBuf *this,char *param_1,int param_2)
+hkStringBuf * __thiscall hkStringBuf::set(hkStringBuf *this,char *s,int len)
 
 {
-  if (param_2 < 0) {
-    param_2 = hkString::strLen(param_1);
+  if (len < 0) {
+    len = hkString::strLen(s);
   }
-  setLength(this,param_2);
-  hkString::memMove((void *)(this->m_string)._padding_,param_1,param_2);
+  setLength(this,len);
+  hkString::memMove((void *)(this->m_string)._padding_,s,len);
   return this;
 }
 
 
 // 142B0A8D0  append  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:487)
 
-hkStringBuf * __thiscall hkStringBuf::append(hkStringBuf *this,char *param_1,int param_2)
+hkStringBuf * __thiscall hkStringBuf::append(hkStringBuf *this,char *s,int len)
 
 {
   int iVar1;
   
-  if (param_1 != (char *)0x0) {
-    if (param_2 < 0) {
-      param_2 = hkString::strLen(param_1);
+  if (s != (char *)0x0) {
+    if (len < 0) {
+      len = hkString::strLen(s);
     }
     iVar1 = (int)(this->m_string)._padding_ + -1;
-    setLength(this,iVar1 + param_2);
-    hkString::memMove((void *)((longlong)iVar1 + (this->m_string)._padding_),param_1,param_2);
+    setLength(this,iVar1 + len);
+    hkString::memMove((void *)((longlong)iVar1 + (this->m_string)._padding_),s,len);
   }
   return this;
 }
@@ -1036,7 +1029,7 @@ hkStringBuf * __thiscall hkStringBuf::append(hkStringBuf *this,char *param_1,int
 
 // 142B0B060  appendRepeat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:504)
 
-hkStringBuf * __thiscall hkStringBuf::appendRepeat(hkStringBuf *this,int param_1,char param_2)
+hkStringBuf * __thiscall hkStringBuf::appendRepeat(hkStringBuf *this,int repeat,char c)
 
 {
   longlong *plVar1;
@@ -1047,13 +1040,13 @@ hkStringBuf * __thiscall hkStringBuf::appendRepeat(hkStringBuf *this,int param_1
   uint uVar6;
   int iVar7;
   char *pcVar8;
-  uint uVar9;
+  uint numElem;
   
-  if (0 < param_1) {
+  if (0 < repeat) {
     iVar2 = (int)(this->m_string)._padding_;
     iVar7 = iVar2 + -1;
     *(int *)&(this->m_string)._padding_ = iVar7;
-    uVar6 = iVar2 + param_1;
+    uVar6 = iVar2 + repeat;
     uVar3 = *(uint *)((longlong)&(this->m_string)._padding_ + 4);
     if ((int)(uVar3 & 0x3fffffff) < (int)uVar6) {
       uVar3 = (uVar3 & 0x3fffffff) * 2;
@@ -1067,24 +1060,24 @@ hkStringBuf * __thiscall hkStringBuf::appendRepeat(hkStringBuf *this,int param_1
       uVar3 = *(uint *)((longlong)&(this->m_string)._padding_ + 4);
       iVar7 = (int)(this->m_string)._padding_;
     }
-    uVar6 = param_1 + iVar7;
+    uVar6 = repeat + iVar7;
     if ((int)(uVar3 & 0x3fffffff) < (int)uVar6) {
       uVar3 = (uVar3 & 0x3fffffff) * 2;
       if (0x3ffffffe < uVar3) {
         uVar3 = 0x3ffffffe;
       }
-      uVar9 = uVar6;
+      numElem = uVar6;
       if ((int)uVar6 < (int)uVar3) {
-        uVar9 = uVar3;
+        numElem = uVar3;
       }
-      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar9,1);
+      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,1);
       iVar7 = (int)(this->m_string)._padding_;
     }
     lVar5 = (this->m_string)._padding_;
     if (0 < (int)(uVar6 - iVar7)) {
       pcVar8 = (char *)(iVar7 + lVar5);
       for (lVar4 = (longlong)(int)(uVar6 - iVar7); lVar4 != 0; lVar4 = lVar4 + -1) {
-        *pcVar8 = param_2;
+        *pcVar8 = c;
         pcVar8 = pcVar8 + 1;
       }
       lVar5 = (this->m_string)._padding_;
@@ -1100,18 +1093,17 @@ hkStringBuf * __thiscall hkStringBuf::appendRepeat(hkStringBuf *this,int param_1
 
 // 142B0C860  prepend  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:516)
 
-hkStringBuf * __thiscall hkStringBuf::prepend(hkStringBuf *this,char *param_1,int param_2)
+hkStringBuf * __thiscall hkStringBuf::prepend(hkStringBuf *this,char *s,int len)
 
 {
-  insert(this,0,param_1,param_2);
+  insert(this,0,s,len);
   return this;
 }
 
 
 // 142B0B8E0  insert  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:522)
 
-hkStringBuf * __thiscall
-hkStringBuf::insert(hkStringBuf *this,int param_1,char *param_2,int param_3)
+hkStringBuf * __thiscall hkStringBuf::insert(hkStringBuf *this,int pos,char *s,int len)
 
 {
   int iVar1;
@@ -1121,34 +1113,34 @@ hkStringBuf::insert(hkStringBuf *this,int param_1,char *param_2,int param_3)
   longlong lVar5;
   uint uVar6;
   longlong lVar7;
-  uint uVar8;
+  uint numElem;
   
-  lVar5 = (longlong)param_1;
-  if (param_2 != (char *)0x0) {
-    if (param_3 < 0) {
-      param_3 = hkString::strLen(param_2);
+  lVar5 = (longlong)pos;
+  if (s != (char *)0x0) {
+    if (len < 0) {
+      len = hkString::strLen(s);
     }
     iVar1 = (int)(this->m_string)._padding_;
     uVar3 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
-    uVar6 = iVar1 + param_3;
+    uVar6 = iVar1 + len;
     if ((int)uVar3 < (int)uVar6) {
       uVar3 = uVar3 * 2;
       if (0x3ffffffe < uVar3) {
         uVar3 = 0x3ffffffe;
       }
-      uVar8 = uVar6;
+      numElem = uVar6;
       if ((int)uVar6 < (int)uVar3) {
-        uVar8 = uVar3;
+        numElem = uVar3;
       }
-      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar8,1);
+      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,1);
     }
     lVar2 = (this->m_string)._padding_;
-    lVar7 = (longlong)param_3;
+    lVar7 = (longlong)len;
     hkMemUtil::memMove((void *)(lVar2 + lVar7 + lVar5),(void *)(lVar2 + lVar5),
-                       (longlong)(iVar1 - param_1));
+                       (longlong)(iVar1 - pos));
     puVar4 = (undefined1 *)((this->m_string)._padding_ + lVar5);
     if (0 < lVar7) {
-      lVar5 = (longlong)param_2 - (longlong)puVar4;
+      lVar5 = (longlong)s - (longlong)puVar4;
       do {
         *puVar4 = puVar4[lVar5];
         puVar4 = puVar4 + 1;
@@ -1210,17 +1202,17 @@ hkStringBuf * __thiscall hkStringBuf::pathChildname(hkStringBuf *this)
 {
   uint uVar1;
   uint uVar2;
-  uint uVar3;
+  uint startIndex;
   
-  uVar3 = 0;
+  startIndex = 0;
   do {
-    uVar1 = indexOf(this,'/',uVar3,0x7fffffff);
-    uVar2 = indexOf(this,'\\',uVar3,0x7fffffff);
+    uVar1 = indexOf(this,'/',startIndex,0x7fffffff);
+    uVar2 = indexOf(this,'\\',startIndex,0x7fffffff);
     if (uVar2 < uVar1) {
       uVar1 = uVar2;
     }
-  } while ((uVar1 == uVar3) &&
-          (uVar3 = uVar3 + 1, (int)uVar3 < (int)(this->m_string)._padding_ + -1));
+  } while ((uVar1 == startIndex) &&
+          (startIndex = startIndex + 1, (int)startIndex < (int)(this->m_string)._padding_ + -1));
   if (-1 < (int)uVar1) {
     chompStart(this,uVar1 + 1);
     return this;
@@ -1247,7 +1239,7 @@ hkStringBuf * __thiscall hkStringBuf::pathNormalize(hkStringBuf *this)
   ulonglong uVar7;
   int iVar8;
   ulonglong uVar9;
-  char *pcVar10;
+  char *s;
   undefined1 auStack_208 [32];
   undefined1 *local_1e8;
   uint local_1e0;
@@ -1263,13 +1255,13 @@ hkStringBuf * __thiscall hkStringBuf::pathNormalize(hkStringBuf *this)
   local_38 = __security_cookie ^ (ulonglong)auStack_208;
   hkStringBuf(&local_c8,this);
   replace(&local_c8,'\\','/',REPLACE_ALL);
-  pcVar10 = "//";
+  s = "//";
   bVar2 = startsWith(&local_c8,"//");
   if (!bVar2) {
     bVar2 = startsWith(&local_c8,"/");
-    pcVar10 = "";
+    s = "";
     if (bVar2) {
-      pcVar10 = "/";
+      s = "/";
     }
   }
   uVar5 = 0;
@@ -1332,7 +1324,7 @@ LAB_142b0c228:
       uVar7 = (ulonglong)uVar6;
     } while ((int)uVar6 < local_150);
   }
-  operator=(this,pcVar10);
+  operator=(this,s);
   uVar4 = uVar5;
   if (0 < (int)local_1e0) {
     do {
@@ -1376,16 +1368,16 @@ hkStringBuf * __thiscall hkStringBuf::pathExtension(hkStringBuf *this)
 {
   undefined1 auVar1 [16];
   uint uVar2;
-  int iVar3;
-  undefined1 auVar4 [64];
+  int n;
+  undefined1 auVar3 [64];
   
   uVar2 = lastIndexOf(this,'/',0,0x7fffffff);
-  auVar4 = ZEXT464(uVar2);
+  auVar3 = ZEXT464(uVar2);
   uVar2 = lastIndexOf(this,'\\',0,0x7fffffff);
-  auVar1 = vpmaxsd_avx(ZEXT416(uVar2),auVar4._0_16_);
-  iVar3 = lastIndexOf(this,'.',auVar1._0_4_ + 1,0x7fffffff);
-  if (iVar3 != -1) {
-    chompStart(this,iVar3);
+  auVar1 = vpmaxsd_avx(ZEXT416(uVar2),auVar3._0_16_);
+  n = lastIndexOf(this,'.',auVar1._0_4_ + 1,0x7fffffff);
+  if (n != -1) {
+    chompStart(this,n);
     return this;
   }
   clear(this);
@@ -1400,16 +1392,16 @@ hkStringBuf * __thiscall hkStringBuf::pathWithoutExtension(hkStringBuf *this)
 {
   undefined1 auVar1 [16];
   uint uVar2;
-  int iVar3;
-  undefined1 auVar4 [64];
+  int length;
+  undefined1 auVar3 [64];
   
   uVar2 = lastIndexOf(this,'/',0,0x7fffffff);
-  auVar4 = ZEXT464(uVar2);
+  auVar3 = ZEXT464(uVar2);
   uVar2 = lastIndexOf(this,'\\',0,0x7fffffff);
-  auVar1 = vpmaxsd_avx(ZEXT416(uVar2),auVar4._0_16_);
-  iVar3 = lastIndexOf(this,'.',auVar1._0_4_ + 1,0x7fffffff);
-  if (iVar3 != -1) {
-    setLength(this,iVar3);
+  auVar1 = vpmaxsd_avx(ZEXT416(uVar2),auVar3._0_16_);
+  length = lastIndexOf(this,'.',auVar1._0_4_ + 1,0x7fffffff);
+  if (length != -1) {
+    setLength(this,length);
   }
   return this;
 }
@@ -1420,8 +1412,7 @@ hkStringBuf * __thiscall hkStringBuf::pathWithoutExtension(hkStringBuf *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkStringBuf * __thiscall
-hkStringBuf::pathAppend(hkStringBuf *this,char *param_1,char *param_2,char *param_3)
+hkStringBuf * __thiscall hkStringBuf::pathAppend(hkStringBuf *this,char *p0,char *p1,char *p2)
 
 {
   longlong *plVar1;
@@ -1436,8 +1427,8 @@ hkStringBuf::pathAppend(hkStringBuf *this,char *param_1,char *param_2,char *para
   uint uVar10;
   ulonglong uVar11;
   ulonglong uVar12;
-  uint uVar13;
-  longlong lVar14;
+  uint numElem;
+  longlong lVar13;
   undefined1 auStack_88 [32];
   char *local_68;
   char *local_60 [3];
@@ -1446,16 +1437,16 @@ hkStringBuf::pathAppend(hkStringBuf *this,char *param_1,char *param_2,char *para
   local_48 = __security_cookie ^ (ulonglong)auStack_88;
   bVar3 = isEmpty(this);
   if (bVar3) {
-    operator=(this,param_1);
-    if (param_2 != (char *)0x0) {
-      pathAppend(this,param_2,param_3,(char *)0x0);
+    operator=(this,p0);
+    if (p1 != (char *)0x0) {
+      pathAppend(this,p1,p2,(char *)0x0);
     }
   }
   else {
-    lVar14 = 0;
-    local_60[0] = param_2;
+    lVar13 = 0;
+    local_60[0] = p1;
     uVar10 = (int)(this->m_string)._padding_ - 1;
-    local_60[1] = param_3;
+    local_60[1] = p2;
     local_60[2] = (char *)0x0;
     *(uint *)&(this->m_string)._padding_ = uVar10;
     if ((uVar10 == 0) || (*(char *)((longlong)(int)uVar10 + -1 + (this->m_string)._padding_) == '/')
@@ -1465,22 +1456,22 @@ hkStringBuf::pathAppend(hkStringBuf *this,char *param_1,char *param_2,char *para
     else {
       bVar3 = true;
     }
-    local_68 = param_1;
-    if (param_1 != (char *)0x0) {
+    local_68 = p0;
+    if (p0 != (char *)0x0) {
       do {
-        cVar2 = *param_1;
+        cVar2 = *p0;
         if (cVar2 != '\0') {
           while (cVar2 == '/') {
-            param_1 = param_1 + 1;
-            cVar2 = *param_1;
+            p0 = p0 + 1;
+            cVar2 = *p0;
           }
-          iVar4 = hkString::strLen(param_1);
+          iVar4 = hkString::strLen(p0);
           uVar11 = (ulonglong)iVar4;
           uVar12 = uVar11;
           if (iVar4 != 0) {
             do {
               uVar10 = (uint)uVar12;
-              if (param_1[uVar11 - 1] != '/') break;
+              if (p0[uVar11 - 1] != '/') break;
               uVar10 = uVar10 - 1;
               uVar11 = uVar11 - 1;
               uVar12 = (ulonglong)uVar10;
@@ -1504,18 +1495,18 @@ hkStringBuf::pathAppend(hkStringBuf *this,char *param_1,char *param_2,char *para
               if (0x3ffffffe < uVar5) {
                 uVar5 = 0x3ffffffe;
               }
-              uVar13 = uVar9;
+              numElem = uVar9;
               if ((int)uVar9 < (int)uVar5) {
-                uVar13 = uVar5;
+                numElem = uVar5;
               }
               hkArrayUtil::_reserve
-                        ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar13,1);
+                        ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,1);
               iVar4 = (int)(this->m_string)._padding_;
             }
             puVar6 = (undefined1 *)((longlong)iVar4 + (this->m_string)._padding_);
             lVar7 = (longlong)(int)uVar10;
             if (0 < (int)uVar10) {
-              lVar8 = (longlong)param_1 - (longlong)puVar6;
+              lVar8 = (longlong)p0 - (longlong)puVar6;
               do {
                 *puVar6 = puVar6[lVar8];
                 puVar6 = puVar6 + 1;
@@ -1526,9 +1517,9 @@ hkStringBuf::pathAppend(hkStringBuf *this,char *param_1,char *param_2,char *para
           }
           bVar3 = true;
         }
-        param_1 = local_60[lVar14];
-        lVar14 = lVar14 + 1;
-      } while (param_1 != (char *)0x0);
+        p0 = local_60[lVar13];
+        lVar13 = lVar13 + 1;
+      } while (p0 != (char *)0x0);
       uVar10 = (uint)(this->m_string)._padding_;
     }
     if (uVar10 == (*(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff)) {
@@ -1548,7 +1539,7 @@ hkStringBuf::pathAppend(hkStringBuf *this,char *param_1,char *param_2,char *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkStringBuf::pathRelativeTo(hkStringBuf *this,char *param_1)
+hkResult __thiscall hkStringBuf::pathRelativeTo(hkStringBuf *this,char *root)
 
 {
   undefined1 auVar1 [16];
@@ -1618,10 +1609,10 @@ hkResult __thiscall hkStringBuf::pathRelativeTo(hkStringBuf *this,char *param_1)
       }
       chompEnd(&local_378,1);
       operator=(this,&local_378);
-      param_1[0] = '\0';
-      param_1[1] = '\0';
-      param_1[2] = '\0';
-      param_1[3] = '\0';
+      root[0] = '\0';
+      root[1] = '\0';
+      root[2] = '\0';
+      root[3] = '\0';
       local_378.m_string._padding_._0_4_ = 0;
       if (-1 < (int)local_378.m_string._padding_._4_4_) {
         hkMemoryAllocator::bufFree2
@@ -1634,10 +1625,10 @@ hkResult __thiscall hkStringBuf::pathRelativeTo(hkStringBuf *this,char *param_1)
       goto LAB_142b0c62e;
     }
   }
-  param_1[0] = '\0';
-  param_1[1] = '\x02';
-  param_1[2] = '\x04';
-  param_1[3] = -0x80;
+  root[0] = '\0';
+  root[1] = '\x02';
+  root[2] = '\x04';
+  root[3] = -0x80;
 LAB_142b0c62e:
   phVar3 = hkMemHeapAllocator();
   local_1d0 = 0;
@@ -1660,14 +1651,13 @@ LAB_142b0c62e:
                (void *)local_c8.m_string._padding_,1,local_c8.m_string._padding_._4_4_ & 0x3fffffff)
     ;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)root;
 }
 
 
 // 142B0C8D0  replace  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:761)
 
-bool __thiscall
-hkStringBuf::replace(hkStringBuf *this,char param_1,char param_2,ReplaceType param_3)
+bool __thiscall hkStringBuf::replace(hkStringBuf *this,char from,char to,ReplaceType rt)
 
 {
   longlong lVar1;
@@ -1682,10 +1672,10 @@ hkStringBuf::replace(hkStringBuf *this,char param_1,char param_2,ReplaceType par
     bVar2 = false;
     do {
       lVar1 = (this->m_string)._padding_;
-      if (*(char *)(lVar1 + lVar4) == param_1) {
-        *(char *)(lVar1 + lVar4) = param_2;
+      if (*(char *)(lVar1 + lVar4) == from) {
+        *(char *)(lVar1 + lVar4) = to;
         bVar2 = true;
-        if (param_3 == REPLACE_ONE) {
+        if (rt == REPLACE_ONE) {
           return true;
         }
       }
@@ -1702,23 +1692,22 @@ hkStringBuf::replace(hkStringBuf *this,char param_1,char param_2,ReplaceType par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall
-hkStringBuf::replace(hkStringBuf *this,char *param_1,char *param_2,ReplaceType param_3)
+bool __thiscall hkStringBuf::replace(hkStringBuf *this,char *from,char *to,ReplaceType rtype)
 
 {
   char *pcVar1;
   longlong lVar2;
   int iVar3;
+  int len;
   int iVar4;
   int iVar5;
-  int iVar6;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  int iVar9;
-  longlong lVar10;
+  int iVar8;
+  longlong lVar9;
+  undefined1 *puVar10;
   undefined1 *puVar11;
-  undefined1 *puVar12;
-  char *pcVar13;
+  char *src;
   undefined1 auStack_118 [32];
   undefined1 local_f8;
   int local_f4;
@@ -1728,35 +1717,35 @@ hkStringBuf::replace(hkStringBuf *this,char *param_1,char *param_2,ReplaceType p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_118;
-  if ((param_1 == (char *)0x0) ||
-     (local_f0 = param_3, local_e8 = param_1, iVar3 = hkString::strLen(param_1), iVar3 == 0)) {
+  if ((from == (char *)0x0) ||
+     (local_f0 = rtype, local_e8 = from, iVar3 = hkString::strLen(from), iVar3 == 0)) {
     local_f8 = 0;
   }
   else {
-    pcVar13 = "";
-    if (param_2 != (char *)0x0) {
-      pcVar13 = param_2;
+    src = "";
+    if (to != (char *)0x0) {
+      src = to;
     }
     local_f4 = iVar3;
-    iVar4 = hkString::strLen(pcVar13);
+    len = hkString::strLen(src);
     local_f8 = 0;
-    if (iVar3 < iVar4) {
+    if (iVar3 < len) {
       hkStringBuf(&local_d8,this);
       clear(this);
-      iVar9 = 0;
-      iVar5 = indexOf(&local_d8,param_1,0,0x7fffffff);
-      if (-1 < iVar5) {
+      iVar8 = 0;
+      iVar4 = indexOf(&local_d8,from,0,0x7fffffff);
+      if (-1 < iVar4) {
         local_f8 = 1;
         do {
-          append(this,(char *)(iVar9 + local_d8.m_string._padding_),iVar5 - iVar9);
-          append(this,pcVar13,iVar4);
-          iVar9 = iVar5 + iVar3;
-          if (param_3 == REPLACE_ONE) break;
-          iVar5 = indexOf(&local_d8,param_1,iVar9,0x7fffffff);
-        } while (-1 < iVar5);
+          append(this,(char *)(iVar8 + local_d8.m_string._padding_),iVar4 - iVar8);
+          append(this,src,len);
+          iVar8 = iVar4 + iVar3;
+          if (rtype == REPLACE_ONE) break;
+          iVar4 = indexOf(&local_d8,from,iVar8,0x7fffffff);
+        } while (-1 < iVar4);
       }
-      append(this,(char *)(iVar9 + local_d8.m_string._padding_),
-             ((int)local_d8.m_string._padding_ - iVar9) + -1);
+      append(this,(char *)(iVar8 + local_d8.m_string._padding_),
+             ((int)local_d8.m_string._padding_ - iVar8) + -1);
       local_d8.m_string._padding_._0_4_ = 0;
       if (-1 < (int)local_d8.m_string._padding_._4_4_) {
         hkMemoryAllocator::bufFree2
@@ -1767,53 +1756,53 @@ hkStringBuf::replace(hkStringBuf *this,char *param_1,char *param_2,ReplaceType p
     }
     else {
       lVar2 = (this->m_string)._padding_;
-      iVar9 = 0;
-      iVar5 = 0;
+      iVar8 = 0;
+      iVar4 = 0;
       iVar3 = indexOf(this,local_e8,0,0x7fffffff);
       if (iVar3 != -1) {
-        lVar8 = 0;
+        lVar7 = 0;
         local_f8 = 1;
-        lVar10 = 0;
+        lVar9 = 0;
         do {
-          if (lVar10 < iVar3) {
-            iVar6 = iVar3 - (int)lVar10;
-            iVar9 = iVar9 + iVar6;
-            iVar5 = iVar5 + iVar6;
+          if (lVar9 < iVar3) {
+            iVar5 = iVar3 - (int)lVar9;
+            iVar8 = iVar8 + iVar5;
+            iVar4 = iVar4 + iVar5;
             do {
-              puVar11 = (undefined1 *)(lVar10 + lVar2);
-              lVar10 = lVar10 + 1;
-              *(undefined1 *)(lVar8 + lVar2) = *puVar11;
-              lVar8 = lVar8 + 1;
-            } while (lVar10 < iVar3);
-          }
-          lVar7 = 0;
-          if (0 < (longlong)iVar4) {
-            iVar5 = iVar5 + iVar4;
-            do {
-              pcVar1 = pcVar13 + lVar7;
+              puVar10 = (undefined1 *)(lVar9 + lVar2);
+              lVar9 = lVar9 + 1;
+              *(undefined1 *)(lVar7 + lVar2) = *puVar10;
               lVar7 = lVar7 + 1;
-              *(char *)(lVar8 + lVar2) = *pcVar1;
-              lVar8 = lVar8 + 1;
-            } while (lVar7 < iVar4);
+            } while (lVar9 < iVar3);
           }
-          iVar9 = iVar9 + local_f4;
-          lVar10 = lVar10 + local_f4;
+          lVar6 = 0;
+          if (0 < (longlong)len) {
+            iVar4 = iVar4 + len;
+            do {
+              pcVar1 = src + lVar6;
+              lVar6 = lVar6 + 1;
+              *(char *)(lVar7 + lVar2) = *pcVar1;
+              lVar7 = lVar7 + 1;
+            } while (lVar6 < len);
+          }
+          iVar8 = iVar8 + local_f4;
+          lVar9 = lVar9 + local_f4;
         } while ((local_f0 != REPLACE_ONE) &&
                 (iVar3 = indexOf(this,local_e8,iVar3 + local_f4,0x7fffffff), iVar3 != -1));
       }
-      if (iVar9 < (int)(this->m_string)._padding_ + -1) {
-        puVar12 = (undefined1 *)(iVar9 + lVar2);
-        puVar11 = (undefined1 *)(iVar5 + lVar2);
+      if (iVar8 < (int)(this->m_string)._padding_ + -1) {
+        puVar11 = (undefined1 *)(iVar8 + lVar2);
+        puVar10 = (undefined1 *)(iVar4 + lVar2);
         do {
-          iVar5 = iVar5 + 1;
-          *puVar11 = *puVar12;
+          iVar4 = iVar4 + 1;
+          *puVar10 = *puVar11;
+          puVar10 = puVar10 + 1;
           puVar11 = puVar11 + 1;
-          puVar12 = puVar12 + 1;
-          iVar9 = iVar9 + 1;
-        } while (iVar9 < (int)(this->m_string)._padding_ + -1);
+          iVar8 = iVar8 + 1;
+        } while (iVar8 < (int)(this->m_string)._padding_ + -1);
       }
-      *(undefined1 *)(iVar5 + lVar2) = 0;
-      setLength(this,iVar5);
+      *(undefined1 *)(iVar4 + lVar2) = 0;
+      setLength(this,iVar4);
     }
   }
   return (bool)local_f8;
@@ -1823,7 +1812,7 @@ hkStringBuf::replace(hkStringBuf *this,char *param_1,char *param_2,ReplaceType p
 // 142B0CCA0  replaceSubstring  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:856)
 
 hkStringBuf * __thiscall
-hkStringBuf::replaceSubstring(hkStringBuf *this,int param_1,int param_2,char *param_3,int param_4)
+hkStringBuf::replaceSubstring(hkStringBuf *this,int startOffset,int length,char *with,int withLen)
 
 {
   longlong *plVar1;
@@ -1835,81 +1824,80 @@ hkStringBuf::replaceSubstring(hkStringBuf *this,int param_1,int param_2,char *pa
   char *pcVar7;
   longlong lVar8;
   undefined1 *puVar9;
-  void *pvVar10;
+  void *src;
+  int iVar10;
+  uint numElem;
   int iVar11;
-  uint uVar12;
-  int iVar13;
-  int iVar14;
+  int iVar12;
   
-  iVar13 = 0;
   iVar11 = 0;
-  iVar5 = iVar11;
-  iVar14 = 0;
-  if ((param_3 != (char *)0x0) && (iVar5 = 0, iVar14 = 0, 0 < param_2)) {
+  iVar10 = 0;
+  iVar5 = iVar10;
+  iVar12 = 0;
+  if ((with != (char *)0x0) && (iVar5 = 0, iVar12 = 0, 0 < length)) {
     lVar8 = 0;
     iVar4 = 0x7fffffff;
-    if (-1 < param_4) {
-      iVar4 = param_4;
+    if (-1 < withLen) {
+      iVar4 = withLen;
     }
-    iVar14 = 0;
+    iVar12 = 0;
     do {
-      iVar5 = iVar11;
-      if ((iVar4 <= lVar8) || ((param_3[lVar8] == '\0' && (param_4 < 1)))) break;
-      iVar14 = iVar14 + 1;
-      iVar11 = iVar11 + 1;
-      *(char *)((this->m_string)._padding_ + (longlong)param_1 + lVar8) = param_3[lVar8];
+      iVar5 = iVar10;
+      if ((iVar4 <= lVar8) || ((with[lVar8] == '\0' && (withLen < 1)))) break;
+      iVar12 = iVar12 + 1;
+      iVar10 = iVar10 + 1;
+      *(char *)((this->m_string)._padding_ + (longlong)startOffset + lVar8) = with[lVar8];
       lVar8 = lVar8 + 1;
-      iVar5 = iVar11;
-    } while (lVar8 < param_2);
+      iVar5 = iVar10;
+    } while (lVar8 < length);
   }
-  if (iVar14 < param_2) {
+  if (iVar12 < length) {
     plVar1 = &(this->m_string)._padding_;
-    *(int *)plVar1 = (int)*plVar1 - (param_2 - iVar14);
-    iVar5 = (int)(this->m_string)._padding_ - (iVar14 + param_1);
-    puVar9 = (undefined1 *)((longlong)(iVar14 + param_1) + (this->m_string)._padding_);
+    *(int *)plVar1 = (int)*plVar1 - (length - iVar12);
+    iVar5 = (int)(this->m_string)._padding_ - (iVar12 + startOffset);
+    puVar9 = (undefined1 *)((longlong)(iVar12 + startOffset) + (this->m_string)._padding_);
     if (0 < iVar5) {
       do {
-        iVar13 = iVar13 + 1;
-        *puVar9 = puVar9[param_2 - iVar14];
+        iVar11 = iVar11 + 1;
+        *puVar9 = puVar9[length - iVar12];
         puVar9 = puVar9 + 1;
-      } while (iVar13 < iVar5);
+      } while (iVar11 < iVar5);
     }
   }
-  else if (param_3 != (char *)0x0) {
-    if (param_4 < 0) {
-      pcVar7 = param_3 + iVar5;
+  else if (with != (char *)0x0) {
+    if (withLen < 0) {
+      pcVar7 = with + iVar5;
       cVar3 = *pcVar7;
-      param_4 = iVar5;
+      withLen = iVar5;
       while (cVar3 != '\0') {
-        param_4 = param_4 + 1;
+        withLen = withLen + 1;
         pcVar7 = pcVar7 + 1;
         cVar3 = *pcVar7;
       }
     }
-    iVar11 = param_4 - iVar5;
-    if (iVar11 != 0) {
-      iVar13 = (int)(this->m_string)._padding_;
-      iVar14 = iVar14 + param_1;
+    iVar10 = withLen - iVar5;
+    if (iVar10 != 0) {
+      iVar11 = (int)(this->m_string)._padding_;
+      iVar12 = iVar12 + startOffset;
       uVar6 = *(uint *)((longlong)&(this->m_string)._padding_ + 4) & 0x3fffffff;
-      uVar2 = iVar13 + iVar11;
+      uVar2 = iVar11 + iVar10;
       if ((int)uVar6 < (int)uVar2) {
         uVar6 = uVar6 * 2;
         if (0x3ffffffe < uVar6) {
           uVar6 = 0x3ffffffe;
         }
-        uVar12 = uVar2;
+        numElem = uVar2;
         if ((int)uVar2 < (int)uVar6) {
-          uVar12 = uVar6;
+          numElem = uVar6;
         }
-        hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,uVar12,1)
-        ;
+        hkArrayUtil::_reserve
+                  ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,this,numElem,1);
       }
-      pvVar10 = (void *)((this->m_string)._padding_ + (longlong)iVar14);
-      hkMemUtil::memMove((void *)((longlong)iVar11 + (longlong)pvVar10),pvVar10,
-                         (longlong)(iVar13 - iVar14));
+      src = (void *)((this->m_string)._padding_ + (longlong)iVar12);
+      hkMemUtil::memMove((void *)((longlong)iVar10 + (longlong)src),src,(longlong)(iVar11 - iVar12))
+      ;
       *(uint *)&(this->m_string)._padding_ = uVar2;
-      hkString::memCpy((void *)((this->m_string)._padding_ + (longlong)iVar14),param_3 + iVar5,
-                       iVar11);
+      hkString::memCpy((void *)((this->m_string)._padding_ + (longlong)iVar12),with + iVar5,iVar10);
     }
   }
   return this;
@@ -1994,7 +1982,7 @@ hkArray<char,hkContainerTempAllocator> * __thiscall hkStringBuf::getArray(hkStri
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall hkStringBuf::formatL(hkStringBuf *this,char *param_1,VarArgsTypeArray<0> *param_2)
+int __thiscall hkStringBuf::formatL(hkStringBuf *this,char *format,VarArgsTypeArray<0> *argTypes)
 
 {
   int iVar1;
@@ -2008,8 +1996,8 @@ int __thiscall hkStringBuf::formatL(hkStringBuf *this,char *param_1,VarArgsTypeA
   local_138._padding_ = (longlong)local_138.m_vars;
   local_138._padding_ = (longlong)&local_28;
   local_148[0] = local_res20;
-  hkVarArgs::FixedArray<16>::unpack(&local_138,param_2,local_148);
-  iVar1 = formatV(this,param_1,(Vector *)&local_138);
+  hkVarArgs::FixedArray<16>::unpack(&local_138,argTypes,local_148);
+  iVar1 = formatV(this,format,(Vector *)&local_138);
   return iVar1;
 }
 
@@ -2020,7 +2008,7 @@ int __thiscall hkStringBuf::formatL(hkStringBuf *this,char *param_1,VarArgsTypeA
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-hkStringBuf::appendFormatL(hkStringBuf *this,char *param_1,VarArgsTypeArray<0> *param_2)
+hkStringBuf::appendFormatL(hkStringBuf *this,char *format,VarArgsTypeArray<0> *argTypes)
 
 {
   int iVar1;
@@ -2034,21 +2022,21 @@ hkStringBuf::appendFormatL(hkStringBuf *this,char *param_1,VarArgsTypeArray<0> *
   local_138._padding_ = (longlong)local_138.m_vars;
   local_138._padding_ = (longlong)&local_28;
   local_148[0] = local_res20;
-  hkVarArgs::FixedArray<16>::unpack(&local_138,param_2,local_148);
-  iVar1 = appendFormatV(this,param_1,(Vector *)&local_138);
+  hkVarArgs::FixedArray<16>::unpack(&local_138,argTypes,local_148);
+  iVar1 = appendFormatV(this,format,(Vector *)&local_138);
   return iVar1;
 }
 
 
 // 142B0B620  formatV  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:945)
 
-int __thiscall hkStringBuf::formatV(hkStringBuf *this,char *param_1,Vector *param_2)
+int __thiscall hkStringBuf::formatV(hkStringBuf *this,char *format,Vector *args)
 
 {
   int iVar1;
   
   clear(this);
-  iVar1 = appendFormatV(this,param_1,param_2);
+  iVar1 = appendFormatV(this,format,args);
   return iVar1;
 }
 
@@ -2058,7 +2046,7 @@ int __thiscall hkStringBuf::formatV(hkStringBuf *this,char *param_1,Vector *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __thiscall hkStringBuf::appendFormatV(hkStringBuf *this,char *param_1,Vector *param_2)
+int __thiscall hkStringBuf::appendFormatV(hkStringBuf *this,char *format,Vector *args)
 
 {
   code *pcVar1;
@@ -2085,14 +2073,14 @@ int __thiscall hkStringBuf::appendFormatV(hkStringBuf *this,char *param_1,Vector
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (char *)0x0) {
+  if (format == (char *)0x0) {
     return 0;
   }
   pcVar12 = (char *)0x0;
   pcVar8 = pcVar12;
   do {
     bVar4 = false;
-    pcVar11 = param_1;
+    pcVar11 = format;
     while( true ) {
       while( true ) {
         while( true ) {
@@ -2100,7 +2088,7 @@ int __thiscall hkStringBuf::appendFormatV(hkStringBuf *this,char *param_1,Vector
           iVar5 = (int)pcVar8;
           cVar9 = *pcVar11;
           iVar10 = (int)pcVar11;
-          iVar7 = (int)param_1;
+          iVar7 = (int)format;
           if (cVar9 != '{') break;
           if (bVar4) goto LAB_142b0adaa;
           if (pcVar12 == (char *)0x0) {
@@ -2108,16 +2096,16 @@ int __thiscall hkStringBuf::appendFormatV(hkStringBuf *this,char *param_1,Vector
             pcVar11 = pcVar12;
           }
           else {
-            append(this,param_1,iVar10 - iVar7);
-            param_1 = pcVar11 + 1;
+            append(this,format,iVar10 - iVar7);
+            format = pcVar11 + 1;
             pcVar12 = pcVar13;
-            pcVar11 = param_1;
+            pcVar11 = format;
           }
         }
         if (cVar9 == '}') break;
         if (bVar4) goto LAB_142b0adaa;
         if (cVar9 == '\0') {
-          if (pcVar11 <= param_1) {
+          if (pcVar11 <= format) {
             return 0;
           }
           iVar10 = iVar10 - iVar7;
@@ -2132,8 +2120,8 @@ int __thiscall hkStringBuf::appendFormatV(hkStringBuf *this,char *param_1,Vector
       }
       else {
         pcVar8 = pcVar12;
-        if (param_1 + 1 < pcVar12) {
-          append(this,param_1,((int)pcVar12 - iVar7) + -1);
+        if (format + 1 < pcVar12) {
+          append(this,format,((int)pcVar12 - iVar7) + -1);
         }
         for (; ((pcVar8 < pcVar11 && (*pcVar8 != ',')) && (*pcVar8 != ':')); pcVar8 = pcVar8 + 1) {
         }
@@ -2171,8 +2159,8 @@ int __thiscall hkStringBuf::appendFormatV(hkStringBuf *this,char *param_1,Vector
           local_e8.m_end = pcStack_f0;
           local_e8.m_begin = local_f8;
         }
-        if (((param_2->m_begin == (AddrAndType *)0x0) ||
-            ((ulonglong)((longlong)param_2->m_end - (longlong)param_2->m_begin >> 4) <=
+        if (((args->m_begin == (AddrAndType *)0x0) ||
+            ((ulonglong)((longlong)args->m_end - (longlong)args->m_begin >> 4) <=
              (ulonglong)(longlong)iVar5)) &&
            (bVar4 = hkAssert::Detail::assertFailed
                               (0,
@@ -2185,8 +2173,8 @@ int __thiscall hkStringBuf::appendFormatV(hkStringBuf *this,char *param_1,Vector
           iVar5 = (*pcVar1)();
           return iVar5;
         }
-        local_138.m_addr = param_2->m_begin[iVar5].m_addr;
-        local_138.m_type.m_type = param_2->m_begin[iVar5].m_type;
+        local_138.m_addr = args->m_begin[iVar5].m_addr;
+        local_138.m_type.m_type = args->m_begin[iVar5].m_type;
         if (local_138.m_type.m_type == (Type *)0x0) {
           local_138.m_impl = (ImplPtr)0x0;
         }
@@ -2234,22 +2222,22 @@ LAB_142b0acce:
           hkReflect::Detail::Impl::removeReference
                     ((Impl *)((ulonglong)local_138.m_impl & 0xfffffffffffffffe));
         }
-        param_1 = pcVar11 + 1;
+        format = pcVar11 + 1;
         bVar4 = false;
         pcVar8 = (char *)(ulonglong)(iVar5 + 1);
         pcVar12 = (char *)0x0;
-        pcVar11 = param_1;
+        pcVar11 = format;
       }
     }
     if (pcVar12 != (char *)0x0) {
 LAB_142b0adaa:
       iVar10 = -1;
 LAB_142b0adb0:
-      append(this,param_1,iVar10);
+      append(this,format,iVar10);
       return 0;
     }
-    append(this,param_1,iVar10 - iVar7);
-    param_1 = pcVar11 + 1;
+    append(this,format,iVar10 - iVar7);
+    format = pcVar11 + 1;
   } while( true );
 }
 
@@ -2264,26 +2252,26 @@ hkStringBuf * __thiscall hkStringBuf::trimEnd(hkStringBuf *this)
   hkStringBuf *phVar3;
   int iVar4;
   byte *pbVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  uint n;
+  ulonglong uVar6;
   
   iVar1 = (int)(this->m_string)._padding_;
   uVar2 = 0;
-  uVar6 = 0;
+  n = 0;
   iVar4 = iVar1 + -1;
   if (0 < iVar4) {
     pbVar5 = (byte *)((this->m_string)._padding_ + -2 + (longlong)iVar1);
-    uVar7 = uVar2;
+    uVar6 = uVar2;
     do {
-      uVar6 = (uint)uVar7;
+      n = (uint)uVar6;
       if ((0x20 < *pbVar5) || ((0x100002600U >> ((longlong)(char)*pbVar5 & 0x3fU) & 1) == 0)) break;
-      uVar6 = uVar6 + 1;
-      uVar7 = (ulonglong)uVar6;
+      n = n + 1;
+      uVar6 = (ulonglong)n;
       uVar2 = uVar2 + 1;
       pbVar5 = pbVar5 + -1;
     } while ((longlong)uVar2 < (longlong)iVar4);
   }
-  phVar3 = chompEnd(this,uVar6);
+  phVar3 = chompEnd(this,n);
   return phVar3;
 }
 
@@ -2294,23 +2282,22 @@ hkStringBuf * __thiscall hkStringBuf::trimStart(hkStringBuf *this)
 
 {
   hkStringBuf *phVar1;
-  int iVar2;
-  byte *pbVar3;
+  int n;
+  byte *pbVar2;
   
-  pbVar3 = (byte *)(this->m_string)._padding_;
-  for (iVar2 = 0;
-      ((*pbVar3 < 0x21 && ((0x100002600U >> ((ulonglong)*pbVar3 & 0x3f) & 1) != 0)) &&
-      (iVar2 < (int)(this->m_string)._padding_ + -1)); iVar2 = iVar2 + 1) {
-    pbVar3 = pbVar3 + 1;
+  pbVar2 = (byte *)(this->m_string)._padding_;
+  for (n = 0; ((*pbVar2 < 0x21 && ((0x100002600U >> ((ulonglong)*pbVar2 & 0x3f) & 1) != 0)) &&
+              (n < (int)(this->m_string)._padding_ + -1)); n = n + 1) {
+    pbVar2 = pbVar2 + 1;
   }
-  phVar1 = chompStart(this,iVar2);
+  phVar1 = chompStart(this,n);
   return phVar1;
 }
 
 
 // 142B0D320  trimEndFromLast  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:1230)
 
-hkResult __thiscall hkStringBuf::trimEndFromLast(hkStringBuf *this,char param_1)
+hkResult __thiscall hkStringBuf::trimEndFromLast(hkStringBuf *this,char c)
 
 {
   int iVar1;
@@ -2321,7 +2308,7 @@ hkResult __thiscall hkStringBuf::trimEndFromLast(hkStringBuf *this,char param_1)
   char in_R8B;
   byte *pbVar5;
   
-  puVar4 = (undefined4 *)CONCAT71(in_register_00000011,param_1);
+  puVar4 = (undefined4 *)CONCAT71(in_register_00000011,c);
   iVar1 = (int)(this->m_string)._padding_;
   lVar2 = (this->m_string)._padding_;
   pbVar5 = (byte *)(lVar2 + -1 + (longlong)iVar1);
@@ -2342,7 +2329,7 @@ hkResult __thiscall hkStringBuf::trimEndFromLast(hkStringBuf *this,char param_1)
 
 // 142B0D460  trimStartToFirst  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:1246)
 
-hkResult __thiscall hkStringBuf::trimStartToFirst(hkStringBuf *this,char param_1)
+hkResult __thiscall hkStringBuf::trimStartToFirst(hkStringBuf *this,char c)
 
 {
   int iVar1;
@@ -2353,7 +2340,7 @@ hkResult __thiscall hkStringBuf::trimStartToFirst(hkStringBuf *this,char param_1
   byte in_R8B;
   byte *pbVar5;
   
-  puVar4 = (undefined4 *)CONCAT71(in_register_00000011,param_1);
+  puVar4 = (undefined4 *)CONCAT71(in_register_00000011,c);
   pbVar2 = (byte *)(this->m_string)._padding_;
   iVar1 = (int)(this->m_string)._padding_;
   pbVar5 = pbVar2;
@@ -2374,15 +2361,15 @@ hkResult __thiscall hkStringBuf::trimStartToFirst(hkStringBuf *this,char param_1
 
 // 142B0A700  operator==  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:1262)
 
-bool __cdecl operator==(hkStringBuf *param_1,hkStringBuf *param_2)
+bool __cdecl operator==(hkStringBuf *lhs,hkStringBuf *rhs)
 
 {
   int iVar1;
   
-  iVar1 = (int)(param_1->m_string)._padding_ + -1;
-  if (iVar1 == (int)(param_2->m_string)._padding_ + -1) {
-    iVar1 = hkString::memCmp((void *)(param_1->m_string)._padding_,
-                             (void *)(param_2->m_string)._padding_,iVar1);
+  iVar1 = (int)(lhs->m_string)._padding_ + -1;
+  if (iVar1 == (int)(rhs->m_string)._padding_ + -1) {
+    iVar1 = hkString::memCmp((void *)(lhs->m_string)._padding_,(void *)(rhs->m_string)._padding_,
+                             iVar1);
     return iVar1 == 0;
   }
   return false;
@@ -2393,31 +2380,30 @@ bool __cdecl operator==(hkStringBuf *param_1,hkStringBuf *param_2)
 
 hkResult __thiscall
 hkStringBuf::StringImpl::setValue
-          (StringImpl *this,void *param_1,StringType *param_2,StringValue param_3)
+          (StringImpl *this,void *addr,StringType *__formal,StringValue newValue)
 
 {
   char *in_stack_00000028;
   
-  hkStringBuf::operator=((hkStringBuf *)param_2,in_stack_00000028);
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  hkStringBuf::operator=((hkStringBuf *)__formal,in_stack_00000028);
+  *(undefined4 *)addr = 0;
+  return (hkResult)(int)addr;
 }
 
 
 // 142B0A220  getValue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/string/hkstringbuf.cpp:1314)
 
 hkResult __thiscall
-hkStringBuf::StringImpl::getValue
-          (StringImpl *this,void *param_1,StringType *param_2,StringValue *param_3)
+hkStringBuf::StringImpl::getValue(StringImpl *this,void *addr,StringType *type,StringValue *val)
 
 {
   undefined8 uVar1;
   undefined8 *in_stack_00000028;
   
-  uVar1 = *(undefined8 *)param_2;
-  *(undefined4 *)param_1 = 0;
+  uVar1 = *(undefined8 *)type;
+  *(undefined4 *)addr = 0;
   *in_stack_00000028 = uVar1;
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)addr;
 }
 
 

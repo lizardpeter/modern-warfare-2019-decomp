@@ -9,7 +9,7 @@
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineBRInfilEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineBRInfilEnter(LocalClientNum_t localClientNum)
 
 {
   char *pcVar1;
@@ -86,7 +86,7 @@ void __cdecl ATClient_StateMachineBRInfilEnter(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARINT_ATClient_BRInfil);
   if ((pdVar4->current).unsignedInt == 3) {
-    pcVar7 = ATClient_GetLocalClientState(param_1);
+    pcVar7 = ATClient_GetLocalClientState(localClientNum);
     local_78[0] = Sys_GetTimeAsSeconds();
     if (pcVar7 != (clientState_t *)0x0) {
       iVar11 = pcVar7->clientIndex;
@@ -119,7 +119,7 @@ void __cdecl ATClient_StateMachineBRInfilEnter(LocalClientNum_t param_1)
     ;
   }
   local_70._36_16_ = ZEXT416(0) << 0x20;
-  CL_Input_AddAutomatedSequence(param_1,(AutomatedInput_Record *)local_70,1);
+  CL_Input_AddAutomatedSequence(localClientNum,(AutomatedInput_Record *)local_70,1);
   return;
   while (lVar9 = lVar9 + -1, *pcVar6 != '\0') {
 LAB_14022e3eb:
@@ -153,10 +153,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineBRInfilTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineBRInfilTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  *param_2 = 4;
+  *outNewState = 4;
   return true;
 }
 

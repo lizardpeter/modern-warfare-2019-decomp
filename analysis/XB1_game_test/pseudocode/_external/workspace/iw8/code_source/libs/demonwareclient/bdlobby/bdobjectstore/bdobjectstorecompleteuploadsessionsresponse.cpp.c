@@ -47,10 +47,10 @@ bdObjectStoreCompleteUploadSessionsResponse::reset
 
 void __thiscall
 bdObjectStoreCompleteUploadSessionsResponse::init
-          (bdObjectStoreCompleteUploadSessionsResponse *this,uint param_1)
+          (bdObjectStoreCompleteUploadSessionsResponse *this,uint expectedObjectsSize)
 
 {
-  this->m_expectedObjectsSize = param_1;
+  this->m_expectedObjectsSize = expectedObjectsSize;
   return;
 }
 
@@ -59,7 +59,7 @@ bdObjectStoreCompleteUploadSessionsResponse::init
 
 bool __thiscall
 bdObjectStoreCompleteUploadSessionsResponse::serialize
-          (bdObjectStoreCompleteUploadSessionsResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreCompleteUploadSessionsResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",
@@ -74,7 +74,8 @@ bdObjectStoreCompleteUploadSessionsResponse::serialize
 
 bool __thiscall
 bdObjectStoreCompleteUploadSessionsResponse::deserialize
-          (bdObjectStoreCompleteUploadSessionsResponse *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreCompleteUploadSessionsResponse *this,
+          bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -82,7 +83,7 @@ bdObjectStoreCompleteUploadSessionsResponse::deserialize
   
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
   bVar1 = bdObjectStoreJSONResponseBase::getJSONObjectFromJSONResponse
-                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x38,&local_30,param_1,
+                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x38,&local_30,deserializer,
                      (char *)0x0);
   if (bVar1) {
     bVar1 = deserializeResponse((bdObjectStoreCompleteUploadSessionsResponse *)&this[-1].field_0x38,
@@ -101,7 +102,7 @@ LAB_1436e6a67:
 
 // 1436E6890  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoremetadata.h:44)
 
-void __cdecl bdObjectStoreMetadata::operator_delete(void *param_1,void *param_2)
+void __cdecl bdObjectStoreMetadata::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -115,14 +116,14 @@ void __cdecl bdObjectStoreMetadata::operator_delete(void *param_1,void *param_2)
 
 bool __thiscall
 bdObjectStoreCompleteUploadSessionsResponse::deserializeResponse
-          (bdObjectStoreCompleteUploadSessionsResponse *this,bdJSONDeserializer *param_1)
+          (bdObjectStoreCompleteUploadSessionsResponse *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
-  bdObjectStoreObjectIDOwnerType bVar2;
-  bool bVar3;
+  bdObjectStoreObjectIDOwnerType ownerType;
+  bool bVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
   undefined1 auStackY_ed8 [32];
   bdJSONDeserializer local_e88;
   bdJSONDeserializer local_e68;
@@ -138,9 +139,9 @@ bdObjectStoreCompleteUploadSessionsResponse::deserializeResponse
   local_e28 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_ed8;
   bdJSONDeserializer::bdJSONDeserializer(&local_e48);
-  bVar1 = bdJSONDeserializer::getArray(param_1,"objects",&local_e48);
-  uVar5 = this->m_expectedObjectsSize;
-  if (uVar5 == 0) {
+  bVar1 = bdJSONDeserializer::getArray(json,"objects",&local_e48);
+  uVar4 = this->m_expectedObjectsSize;
+  if (uVar4 == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreCompleteUploadSessionsResponse",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorecompleteuploadsessionsresponse.cpp"
                  ,"bdObjectStoreCompleteUploadSessionsResponse::deserializeResponse",0x41,
@@ -148,33 +149,33 @@ bdObjectStoreCompleteUploadSessionsResponse::deserializeResponse
     bVar1 = false;
   }
   else {
-    if (local_e48.m_count != uVar5) {
+    if (local_e48.m_count != uVar4) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreCompleteUploadSessionsResponse",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorecompleteuploadsessionsresponse.cpp"
                    ,"bdObjectStoreCompleteUploadSessionsResponse::deserializeResponse",0x49,
                    "Returned objects does not match expected. [%d] != [%d].");
-      uVar5 = this->m_expectedObjectsSize;
+      uVar4 = this->m_expectedObjectsSize;
     }
-    uVar4 = (this->m_metadataList).m_capacity;
-    if (uVar4 < uVar5) {
-      bdArray<bdObjectStoreMetadata>::increaseCapacity(&this->m_metadataList,uVar5 - uVar4);
+    uVar3 = (this->m_metadataList).m_capacity;
+    if (uVar3 < uVar4) {
+      bdArray<bdObjectStoreMetadata>::increaseCapacity(&this->m_metadataList,uVar4 - uVar3);
     }
-    uVar5 = 0;
+    uVar4 = 0;
     while( true ) {
-      if ((bVar1 == false) || (this->m_expectedObjectsSize <= uVar5)) goto LAB_1436e6d7a;
+      if ((bVar1 == false) || (this->m_expectedObjectsSize <= uVar4)) goto LAB_1436e6d7a;
       bdJSONDeserializer::bdJSONDeserializer(&local_e88);
-      bVar1 = bdJSONDeserializer::getObject(&local_e48,uVar5,&local_e88);
+      bVar1 = bdJSONDeserializer::getObject(&local_e48,uVar4,&local_e88);
       bdJSONDeserializer::bdJSONDeserializer(&local_e68);
       if (!bVar1) break;
       bVar1 = bdJSONDeserializer::getObject(&local_e88,"metadata",&local_e68);
       if (!bVar1) break;
       bVar1 = bdJSONDeserializer::getString(&local_e68,"objectType",local_48,0x18);
       if (!bVar1) break;
-      bVar2 = bdObjectStoreObjectID::convertOwnerTypeString(local_48);
+      ownerType = bdObjectStoreObjectID::convertOwnerTypeString(local_48);
       bdObjectStoreMetadata::bdObjectStoreMetadata(&local_de8);
-      bVar1 = bdObjectStoreMetadata::deserializeFromJSON(&local_de8,&local_e68,bVar2);
-      bVar3 = bdJSONDeserializer::hasKey(&local_e88,"tags");
-      if (bVar3) {
+      bVar1 = bdObjectStoreMetadata::deserializeFromJSON(&local_de8,&local_e68,ownerType);
+      bVar2 = bdJSONDeserializer::hasKey(&local_e88,"tags");
+      if (bVar2) {
         bdJSONDeserializer::bdJSONDeserializer(&local_e10);
         if (bVar1) {
           bVar1 = bdJSONDeserializer::getArray(&local_e88,"tags",&local_e10);
@@ -189,18 +190,18 @@ LAB_1436e6cca:
         }
         bdJSONDeserializer::~bdJSONDeserializer(&local_e10);
       }
-      uVar4 = (this->m_metadataList).m_size;
-      if (uVar4 == (this->m_metadataList).m_capacity) {
+      uVar3 = (this->m_metadataList).m_size;
+      if (uVar3 == (this->m_metadataList).m_capacity) {
         bdArray<bdObjectStoreMetadata>::increaseCapacity(&this->m_metadataList,1);
-        uVar4 = (this->m_metadataList).m_size;
+        uVar3 = (this->m_metadataList).m_size;
       }
-      local_e20 = (this->m_metadataList).m_data + uVar4;
+      local_e20 = (this->m_metadataList).m_data + uVar3;
       local_e18 = local_e20;
       if (local_e20 != (bdObjectStoreMetadata *)0x0) {
         bdObjectStoreMetadata::bdObjectStoreMetadata(local_e20,&local_de8);
-        uVar4 = (this->m_metadataList).m_size;
+        uVar3 = (this->m_metadataList).m_size;
       }
-      (this->m_metadataList).m_size = uVar4 + 1;
+      (this->m_metadataList).m_size = uVar3 + 1;
       bdMemory::deallocate(local_de8.m_tags.m_data);
       local_de8.m_tags.m_data = (bdObjectStoreTag *)0x0;
       local_de8.m_tags.m_capacity = 0;
@@ -208,7 +209,7 @@ LAB_1436e6cca:
       bdObjectStoreACL::~bdObjectStoreACL(&local_de8.m_acl);
       bdJSONDeserializer::~bdJSONDeserializer(&local_e68);
       bdJSONDeserializer::~bdJSONDeserializer(&local_e88);
-      uVar5 = uVar5 + 1;
+      uVar4 = uVar4 + 1;
     }
     bVar1 = false;
     bdJSONDeserializer::~bdJSONDeserializer(&local_e68);
@@ -246,7 +247,7 @@ bdObjectStoreCompleteUploadSessionsResponse::getMetadataList
 // 1436E6E80  increaseCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:137)
 
 void __thiscall
-bdArray<bdObjectStoreMetadata>::increaseCapacity(bdArray<bdObjectStoreMetadata> *this,uint param_1)
+bdArray<bdObjectStoreMetadata>::increaseCapacity(bdArray<bdObjectStoreMetadata> *this,uint increase)
 
 {
   uint uVar1;
@@ -259,8 +260,8 @@ bdArray<bdObjectStoreMetadata>::increaseCapacity(bdArray<bdObjectStoreMetadata> 
   
   uVar1 = this->m_capacity;
   uVar6 = uVar1;
-  if (uVar1 < param_1) {
-    uVar6 = param_1;
+  if (uVar1 < increase) {
+    uVar6 = increase;
   }
   pbVar2 = (bdObjectStoreMetadata *)0x0;
   uVar6 = uVar6 + uVar1;
@@ -308,26 +309,26 @@ bdArray<bdObjectStoreMetadata>::increaseCapacity(bdArray<bdObjectStoreMetadata> 
 void __thiscall bdArray<bdObjectStoreMetadata>::clear(bdArray<bdObjectStoreMetadata> *this)
 
 {
-  bdObjectStoreMetadata *pbVar1;
-  bdArray<bdObjectStoreTag> *pbVar2;
-  ulonglong uVar3;
+  bdObjectStoreMetadata *p;
+  bdArray<bdObjectStoreTag> *pbVar1;
+  ulonglong uVar2;
   
-  pbVar1 = this->m_data;
+  p = this->m_data;
   if (this->m_size != 0) {
-    pbVar2 = &pbVar1->m_tags;
-    uVar3 = (ulonglong)this->m_size;
+    pbVar1 = &p->m_tags;
+    uVar2 = (ulonglong)this->m_size;
     do {
-      bdMemory::deallocate(pbVar2->m_data);
-      pbVar2->m_data = (bdObjectStoreTag *)0x0;
-      pbVar2->m_capacity = 0;
-      pbVar2->m_size = 0;
-      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar2 + -0xc9));
-      pbVar2 = pbVar2 + 0xda;
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
-    pbVar1 = this->m_data;
+      bdMemory::deallocate(pbVar1->m_data);
+      pbVar1->m_data = (bdObjectStoreTag *)0x0;
+      pbVar1->m_capacity = 0;
+      pbVar1->m_size = 0;
+      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar1 + -0xc9));
+      pbVar1 = pbVar1 + 0xda;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar1);
+  bdMemory::deallocate(p);
   this->m_data = (bdObjectStoreMetadata *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -339,7 +340,7 @@ void __thiscall bdArray<bdObjectStoreMetadata>::clear(bdArray<bdObjectStoreMetad
 
 bdObjectStoreMetadata * __thiscall
 bdObjectStoreMetadata::bdObjectStoreMetadata
-          (bdObjectStoreMetadata *this,bdObjectStoreMetadata *param_1)
+          (bdObjectStoreMetadata *this,bdObjectStoreMetadata *__that)
 
 {
   undefined8 *puVar1;
@@ -364,19 +365,19 @@ bdObjectStoreMetadata::bdObjectStoreMetadata
   longlong lVar20;
   ulonglong uVar21;
   
-  uVar3 = *(undefined8 *)(param_1->m_context + 8);
-  *(undefined8 *)this->m_context = *(undefined8 *)param_1->m_context;
+  uVar3 = *(undefined8 *)(__that->m_context + 8);
+  *(undefined8 *)this->m_context = *(undefined8 *)__that->m_context;
   *(undefined8 *)(this->m_context + 8) = uVar3;
-  uVar10 = (param_1->m_objectID).field_0x1;
-  sVar11 = (param_1->m_objectID)._padding_;
-  cVar12 = (param_1->m_objectID).m_owner[0];
-  cVar13 = (param_1->m_objectID).m_owner[1];
-  cVar14 = (param_1->m_objectID).m_owner[2];
-  cVar15 = (param_1->m_objectID).m_owner[3];
-  uVar3 = *(undefined8 *)((param_1->m_objectID).m_owner + 4);
-  uVar5 = *(undefined8 *)((param_1->m_objectID).m_owner + 0xc);
-  uVar6 = *(undefined8 *)((param_1->m_objectID).m_owner + 0x14);
-  (this->m_objectID).m_ownerType = (param_1->m_objectID).m_ownerType;
+  uVar10 = (__that->m_objectID).field_0x1;
+  sVar11 = (__that->m_objectID)._padding_;
+  cVar12 = (__that->m_objectID).m_owner[0];
+  cVar13 = (__that->m_objectID).m_owner[1];
+  cVar14 = (__that->m_objectID).m_owner[2];
+  cVar15 = (__that->m_objectID).m_owner[3];
+  uVar3 = *(undefined8 *)((__that->m_objectID).m_owner + 4);
+  uVar5 = *(undefined8 *)((__that->m_objectID).m_owner + 0xc);
+  uVar6 = *(undefined8 *)((__that->m_objectID).m_owner + 0x14);
+  (this->m_objectID).m_ownerType = (__that->m_objectID).m_ownerType;
   (this->m_objectID).field_0x1 = uVar10;
   (this->m_objectID)._padding_ = sVar11;
   (this->m_objectID).m_owner[0] = cVar12;
@@ -386,48 +387,48 @@ bdObjectStoreMetadata::bdObjectStoreMetadata
   *(undefined8 *)((this->m_objectID).m_owner + 4) = uVar3;
   *(undefined8 *)((this->m_objectID).m_owner + 0xc) = uVar5;
   *(undefined8 *)((this->m_objectID).m_owner + 0x14) = uVar6;
-  uVar3 = *(undefined8 *)((param_1->m_objectID).m_objectName + 6);
-  uVar5 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0xe);
-  uVar6 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x16);
+  uVar3 = *(undefined8 *)((__that->m_objectID).m_objectName + 6);
+  uVar5 = *(undefined8 *)((__that->m_objectID).m_objectName + 0xe);
+  uVar6 = *(undefined8 *)((__that->m_objectID).m_objectName + 0x16);
   *(undefined8 *)((this->m_objectID).m_owner + 0x1c) =
-       *(undefined8 *)((param_1->m_objectID).m_owner + 0x1c);
+       *(undefined8 *)((__that->m_objectID).m_owner + 0x1c);
   *(undefined8 *)((this->m_objectID).m_objectName + 6) = uVar3;
   *(undefined8 *)((this->m_objectID).m_objectName + 0xe) = uVar5;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x16) = uVar6;
-  uVar3 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x26);
-  uVar5 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x2e);
-  uVar6 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x36);
+  uVar3 = *(undefined8 *)((__that->m_objectID).m_objectName + 0x26);
+  uVar5 = *(undefined8 *)((__that->m_objectID).m_objectName + 0x2e);
+  uVar6 = *(undefined8 *)((__that->m_objectID).m_objectName + 0x36);
   *(undefined8 *)((this->m_objectID).m_objectName + 0x1e) =
-       *(undefined8 *)((param_1->m_objectID).m_objectName + 0x1e);
+       *(undefined8 *)((__that->m_objectID).m_objectName + 0x1e);
   *(undefined8 *)((this->m_objectID).m_objectName + 0x26) = uVar3;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x2e) = uVar5;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x36) = uVar6;
-  uVar4 = (param_1->m_objectID).m_ID;
+  uVar4 = (__that->m_objectID).m_ID;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x3e) =
-       *(undefined8 *)((param_1->m_objectID).m_objectName + 0x3e);
+       *(undefined8 *)((__that->m_objectID).m_objectName + 0x3e);
   (this->m_objectID).m_ID = uVar4;
-  uVar3 = *(undefined8 *)(param_1->m_contentChecksum + 8);
-  uVar5 = *(undefined8 *)(param_1->m_contentChecksum + 0x10);
-  uVar6 = *(undefined8 *)(param_1->m_contentChecksum + 0x18);
-  *(undefined8 *)this->m_contentChecksum = *(undefined8 *)param_1->m_contentChecksum;
+  uVar3 = *(undefined8 *)(__that->m_contentChecksum + 8);
+  uVar5 = *(undefined8 *)(__that->m_contentChecksum + 0x10);
+  uVar6 = *(undefined8 *)(__that->m_contentChecksum + 0x18);
+  *(undefined8 *)this->m_contentChecksum = *(undefined8 *)__that->m_contentChecksum;
   *(undefined8 *)(this->m_contentChecksum + 8) = uVar3;
   *(undefined8 *)(this->m_contentChecksum + 0x10) = uVar5;
   *(undefined8 *)(this->m_contentChecksum + 0x18) = uVar6;
-  this->m_contentChecksum[0x20] = param_1->m_contentChecksum[0x20];
-  uVar3 = *(undefined8 *)(param_1->m_objectVersion + 8);
-  uVar5 = *(undefined8 *)(param_1->m_objectVersion + 0x10);
-  uVar6 = *(undefined8 *)(param_1->m_objectVersion + 0x18);
-  *(undefined8 *)this->m_objectVersion = *(undefined8 *)param_1->m_objectVersion;
+  this->m_contentChecksum[0x20] = __that->m_contentChecksum[0x20];
+  uVar3 = *(undefined8 *)(__that->m_objectVersion + 8);
+  uVar5 = *(undefined8 *)(__that->m_objectVersion + 0x10);
+  uVar6 = *(undefined8 *)(__that->m_objectVersion + 0x18);
+  *(undefined8 *)this->m_objectVersion = *(undefined8 *)__that->m_objectVersion;
   *(undefined8 *)(this->m_objectVersion + 8) = uVar3;
   *(undefined8 *)(this->m_objectVersion + 0x10) = uVar5;
   *(undefined8 *)(this->m_objectVersion + 0x18) = uVar6;
-  this->m_objectVersion[0x20] = param_1->m_objectVersion[0x20];
-  this->m_expiresOn = param_1->m_expiresOn;
-  this->m_contentLength = param_1->m_contentLength;
-  this->m_acl = param_1->m_acl;
-  this->m_created = param_1->m_created;
-  this->m_modified = param_1->m_modified;
-  pcVar16 = param_1->m_contentURL;
+  this->m_objectVersion[0x20] = __that->m_objectVersion[0x20];
+  this->m_expiresOn = __that->m_expiresOn;
+  this->m_contentLength = __that->m_contentLength;
+  this->m_acl = __that->m_acl;
+  this->m_created = __that->m_created;
+  this->m_modified = __that->m_modified;
+  pcVar16 = __that->m_contentURL;
   lVar20 = 8;
   pcVar18 = this->m_contentURL;
   do {
@@ -459,42 +460,42 @@ bdObjectStoreMetadata::bdObjectStoreMetadata
     lVar20 = lVar20 + -1;
     pcVar18 = pcVar18 + 0x80;
   } while (lVar20 != 0);
-  uVar3 = *(undefined8 *)(param_1->m_category + 8);
-  uVar5 = *(undefined8 *)(param_1->m_category + 0x10);
-  uVar6 = *(undefined8 *)(param_1->m_category + 0x18);
-  *(undefined8 *)this->m_category = *(undefined8 *)param_1->m_category;
+  uVar3 = *(undefined8 *)(__that->m_category + 8);
+  uVar5 = *(undefined8 *)(__that->m_category + 0x10);
+  uVar6 = *(undefined8 *)(__that->m_category + 0x18);
+  *(undefined8 *)this->m_category = *(undefined8 *)__that->m_category;
   *(undefined8 *)(this->m_category + 8) = uVar3;
   *(undefined8 *)(this->m_category + 0x10) = uVar5;
   *(undefined8 *)(this->m_category + 0x18) = uVar6;
-  uVar3 = *(undefined8 *)(param_1->m_category + 0x28);
-  uVar5 = *(undefined8 *)(param_1->m_category + 0x30);
-  uVar6 = *(undefined8 *)(param_1->m_category + 0x38);
-  *(undefined8 *)(this->m_category + 0x20) = *(undefined8 *)(param_1->m_category + 0x20);
+  uVar3 = *(undefined8 *)(__that->m_category + 0x28);
+  uVar5 = *(undefined8 *)(__that->m_category + 0x30);
+  uVar6 = *(undefined8 *)(__that->m_category + 0x38);
+  *(undefined8 *)(this->m_category + 0x20) = *(undefined8 *)(__that->m_category + 0x20);
   *(undefined8 *)(this->m_category + 0x28) = uVar3;
   *(undefined8 *)(this->m_category + 0x30) = uVar5;
   *(undefined8 *)(this->m_category + 0x38) = uVar6;
-  this->m_category[0x40] = param_1->m_category[0x40];
-  memcpy(this->m_extraData,param_1->m_extraData,0x800);
-  this->m_extraDataSize = param_1->m_extraDataSize;
-  this->m_summaryContentLength = param_1->m_summaryContentLength;
-  uVar3 = *(undefined8 *)(param_1->m_summaryChecksum + 8);
-  uVar5 = *(undefined8 *)(param_1->m_summaryChecksum + 0x10);
-  uVar6 = *(undefined8 *)(param_1->m_summaryChecksum + 0x18);
-  *(undefined8 *)this->m_summaryChecksum = *(undefined8 *)param_1->m_summaryChecksum;
+  this->m_category[0x40] = __that->m_category[0x40];
+  memcpy(this->m_extraData,__that->m_extraData,0x800);
+  this->m_extraDataSize = __that->m_extraDataSize;
+  this->m_summaryContentLength = __that->m_summaryContentLength;
+  uVar3 = *(undefined8 *)(__that->m_summaryChecksum + 8);
+  uVar5 = *(undefined8 *)(__that->m_summaryChecksum + 0x10);
+  uVar6 = *(undefined8 *)(__that->m_summaryChecksum + 0x18);
+  *(undefined8 *)this->m_summaryChecksum = *(undefined8 *)__that->m_summaryChecksum;
   *(undefined8 *)(this->m_summaryChecksum + 8) = uVar3;
   *(undefined8 *)(this->m_summaryChecksum + 0x10) = uVar5;
   *(undefined8 *)(this->m_summaryChecksum + 0x18) = uVar6;
-  this->m_summaryChecksum[0x20] = param_1->m_summaryChecksum[0x20];
-  this->m_hasSummary = param_1->m_hasSummary;
-  (this->m_tags).m_capacity = (param_1->m_tags).m_capacity;
-  (this->m_tags).m_size = (param_1->m_tags).m_size;
+  this->m_summaryChecksum[0x20] = __that->m_summaryChecksum[0x20];
+  this->m_hasSummary = __that->m_hasSummary;
+  (this->m_tags).m_capacity = (__that->m_tags).m_capacity;
+  (this->m_tags).m_size = (__that->m_tags).m_size;
   pbVar17 = (bdObjectStoreTag *)0x0;
-  uVar2 = (param_1->m_tags).m_capacity;
+  uVar2 = (__that->m_tags).m_capacity;
   if (uVar2 != 0) {
     pbVar17 = bdMemory::allocate((ulonglong)uVar2 * 0x42);
-    uVar2 = (param_1->m_tags).m_size;
+    uVar2 = (__that->m_tags).m_size;
     if (uVar2 != 0) {
-      lVar20 = (longlong)(param_1->m_tags).m_data - (longlong)pbVar17;
+      lVar20 = (longlong)(__that->m_tags).m_data - (longlong)pbVar17;
       uVar21 = (ulonglong)uVar2;
       pbVar19 = pbVar17;
       do {
@@ -524,11 +525,11 @@ bdObjectStoreMetadata::bdObjectStoreMetadata
     }
   }
   (this->m_tags).m_data = pbVar17;
-  this->m_numTags = param_1->m_numTags;
-  bVar7 = (param_1->m_statistics).m_statistics[1];
-  bVar8 = (param_1->m_statistics).m_statistics[2];
-  bVar9 = (param_1->m_statistics).m_statistics[3];
-  (this->m_statistics).m_statistics[0] = (param_1->m_statistics).m_statistics[0];
+  this->m_numTags = __that->m_numTags;
+  bVar7 = (__that->m_statistics).m_statistics[1];
+  bVar8 = (__that->m_statistics).m_statistics[2];
+  bVar9 = (__that->m_statistics).m_statistics[3];
+  (this->m_statistics).m_statistics[0] = (__that->m_statistics).m_statistics[0];
   (this->m_statistics).m_statistics[1] = bVar7;
   (this->m_statistics).m_statistics[2] = bVar8;
   (this->m_statistics).m_statistics[3] = bVar9;

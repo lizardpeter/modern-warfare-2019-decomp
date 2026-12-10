@@ -7,7 +7,7 @@ xbox::services::multiplayer::manager::perform_qos_measurements_event_args::
 perform_qos_measurements_event_args
           (perform_qos_measurements_event_args *this,
           map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-          *param_1)
+          *addressDeviceTokenMap)
 
 {
   map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
@@ -27,24 +27,25 @@ perform_qos_measurements_event_args
                            *)this_00);
   *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
     **)this_00 = p_Var3;
-  *(undefined8 *)this_00 = *(undefined8 *)param_1;
+  *(undefined8 *)this_00 = *(undefined8 *)addressDeviceTokenMap;
   *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-    **)param_1 = p_Var3;
+    **)addressDeviceTokenMap = p_Var3;
   uVar1 = *(undefined8 *)&(this->m_addressToDeviceTokenMap).field_0x8;
-  *(undefined8 *)&(this->m_addressToDeviceTokenMap).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)&param_1->field_0x8 = uVar1;
-  lVar2 = *(longlong *)param_1;
+  *(undefined8 *)&(this->m_addressToDeviceTokenMap).field_0x8 =
+       *(undefined8 *)&addressDeviceTokenMap->field_0x8;
+  *(undefined8 *)&addressDeviceTokenMap->field_0x8 = uVar1;
+  lVar2 = *(longlong *)addressDeviceTokenMap;
   std::
   _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
   ::_Erase((_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-            *)param_1,
+            *)addressDeviceTokenMap,
            *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
              **)(lVar2 + 8));
-  *(longlong *)(*(longlong *)param_1 + 8) = lVar2;
-  **(longlong **)param_1 = lVar2;
-  *(longlong *)(*(longlong *)param_1 + 0x10) = lVar2;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  ::operator_delete(*(void **)param_1,0x60);
+  *(longlong *)(*(longlong *)addressDeviceTokenMap + 8) = lVar2;
+  **(longlong **)addressDeviceTokenMap = lVar2;
+  *(longlong *)(*(longlong *)addressDeviceTokenMap + 0x10) = lVar2;
+  *(undefined8 *)&addressDeviceTokenMap->field_0x8 = 0;
+  ::operator_delete(*(void **)addressDeviceTokenMap,0x60);
   return this;
 }
 

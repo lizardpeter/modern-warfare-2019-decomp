@@ -47,7 +47,7 @@ void __cdecl _dynamic_initializer_for__s_modelStringHeap__(void)
 // global s_globalModel 1547e4b34 HighGlobal ushort (2)
 // global s_allocatedModels 1548dca80 HighGlobal int (4)
 
-ushort __cdecl LUI_Model_AllocateNode(ushort param_1,char *param_2,bool param_3)
+ushort __cdecl LUI_Model_AllocateNode(ushort ancestorIndex,char *key,bool persistent)
 
 {
   char cVar1;
@@ -61,7 +61,7 @@ ushort __cdecl LUI_Model_AllocateNode(ushort param_1,char *param_2,bool param_3)
   ulonglong uVar5;
   
   uVar9 = s_firstFreeModelNode;
-  if (param_2 == (char *)0x0) {
+  if (key == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"(key != 0)","%s");
@@ -70,7 +70,7 @@ ushort __cdecl LUI_Model_AllocateNode(ushort param_1,char *param_2,bool param_3)
   do {
     uVar5 = uVar4;
     uVar4 = uVar5 + 1;
-  } while (param_2[uVar4] != '\0');
+  } while (key[uVar4] != '\0');
   if (0x3f < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x5b,
@@ -102,31 +102,31 @@ ushort __cdecl LUI_Model_AllocateNode(ushort param_1,char *param_2,bool param_3)
   uVar7 = 0;
   s_firstFreeModelNode = s_modelNodePool[uVar2].nextSibling;
   s_modelNodePool[uVar2].nextSibling = 0;
-  s_modelNodePool[uVar2].ancestor = param_1;
-  memcpy(s_modelNodePool[uVar2].key,param_2,uVar5 + 2);
-  if (param_2 + uVar4 < param_2) {
+  s_modelNodePool[uVar2].ancestor = ancestorIndex;
+  memcpy(s_modelNodePool[uVar2].key,key,uVar5 + 2);
+  if (key + uVar4 < key) {
     uVar4 = uVar8;
   }
-  pcVar3 = param_2;
+  pcVar3 = key;
   if (uVar4 != 0) {
     do {
       cVar1 = *pcVar3;
       pcVar3 = pcVar3 + 1;
       uVar7 = (int)uVar8 * 0x21 + (int)cVar1;
       uVar8 = (ulonglong)uVar7;
-    } while ((longlong)pcVar3 - (longlong)param_2 != uVar4);
+    } while ((longlong)pcVar3 - (longlong)key != uVar4);
   }
   s_modelNodePool[uVar2].keyHash = uVar7;
-  *(bool *)(uVar2 * 0x68 + 0x1547e4b74) = param_3;
-  if (param_1 == uVar9) {
+  *(bool *)(uVar2 * 0x68 + 0x1547e4b74) = persistent;
+  if (ancestorIndex == uVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"( ( ancestorIndex != allocatedModelNodeIndex ) )",
                        "( ancestorIndex ) = %i");
   }
-  if (param_1 != 0) {
-    s_modelNodePool[uVar2].nextSibling = s_modelNodePool[param_1].firstChild;
-    s_modelNodePool[param_1].firstChild = uVar9;
+  if (ancestorIndex != 0) {
+    s_modelNodePool[uVar2].nextSibling = s_modelNodePool[ancestorIndex].firstChild;
+    s_modelNodePool[ancestorIndex].firstChild = uVar9;
   }
   s_allocatedModels = s_allocatedModels + 1;
   return uVar9;
@@ -135,7 +135,7 @@ ushort __cdecl LUI_Model_AllocateNode(ushort param_1,char *param_2,bool param_3)
 
 // 142615BE0  LUI_Model_GetModel  (lui/lui_datamodel.cpp:132)
 
-ushort __cdecl LUI_Model_GetModel(ushort param_1,char *param_2)
+ushort __cdecl LUI_Model_GetModel(ushort nodeIndex,char *key)
 
 {
   char *pcVar1;
@@ -146,20 +146,20 @@ ushort __cdecl LUI_Model_GetModel(ushort param_1,char *param_2)
   ulonglong uVar6;
   longlong lVar7;
   
-  if (param_1 == 0) {
+  if (nodeIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
   }
   iVar5 = 0;
-  cVar2 = *param_2;
-  pcVar1 = param_2;
+  cVar2 = *key;
+  pcVar1 = key;
   while (cVar2 != '\0') {
     pcVar1 = pcVar1 + 1;
     iVar5 = iVar5 * 0x21 + (int)cVar2;
     cVar2 = *pcVar1;
   }
-  uVar3 = s_modelNodePool[param_1].firstChild;
+  uVar3 = s_modelNodePool[nodeIndex].firstChild;
   while( true ) {
     if (uVar3 == 0) {
       return 0;
@@ -169,12 +169,12 @@ ushort __cdecl LUI_Model_GetModel(ushort param_1,char *param_2)
     uVar3 = s_modelNodePool[uVar6].nextSibling;
   }
   if (uVar6 * 0x68 != -0x1547e4b76) {
-    lVar4 = uVar6 * 0x68 - (longlong)param_2;
+    lVar4 = uVar6 * 0x68 - (longlong)key;
     lVar7 = 0x7fffffff;
     while( true ) {
-      pcVar1 = param_2 + lVar4 + 0x1547e4b76;
-      cVar2 = *param_2;
-      param_2 = param_2 + 1;
+      pcVar1 = key + lVar4 + 0x1547e4b76;
+      cVar2 = *key;
+      key = key + 1;
       if (lVar7 == 0) {
         return uVar3;
       }
@@ -201,7 +201,8 @@ ushort __cdecl LUI_Model_GetModel(ushort param_1,char *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ushort __cdecl
-LUI_Model_GetOrCreateModelFromPath(ushort param_1,char *param_2,bool param_3,bool param_4)
+LUI_Model_GetOrCreateModelFromPath
+          (ushort parentNodeIndex,char *path,bool createIfNotFound,bool createAsPersistent)
 
 {
   char cVar1;
@@ -214,29 +215,29 @@ LUI_Model_GetOrCreateModelFromPath(ushort param_1,char *param_2,bool param_3,boo
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
   uVar3 = 0;
-  if (param_1 == 0) {
+  if (parentNodeIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"(parentNodeIndex != 0)","%s");
   }
   do {
-    cVar1 = *param_2;
+    cVar1 = *path;
     if ((cVar1 == '\0') || (cVar1 == '.')) {
       if (0x3f < uVar3) {
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
       local_78[uVar3] = '\0';
-      uVar2 = LUI_Model_GetModel(param_1,local_78);
-      if ((uVar2 == 0) && (param_3)) {
-        uVar2 = LUI_Model_AllocateNode(param_1,local_78,param_4);
+      uVar2 = LUI_Model_GetModel(parentNodeIndex,local_78);
+      if ((uVar2 == 0) && (createIfNotFound)) {
+        uVar2 = LUI_Model_AllocateNode(parentNodeIndex,local_78,createAsPersistent);
       }
-      param_1 = uVar2;
-      if (*param_2 == '\0') {
-        return param_1;
+      parentNodeIndex = uVar2;
+      if (*path == '\0') {
+        return parentNodeIndex;
       }
       uVar4 = 0;
-      if (param_1 == 0) {
+      if (parentNodeIndex == 0) {
         return 0;
       }
     }
@@ -250,7 +251,7 @@ LUI_Model_GetOrCreateModelFromPath(ushort param_1,char *param_2,bool param_3,boo
                            "keySize doesn\'t index MAX_LUI_MODEL_KEY_CHARS\n\t%i not in [0, %i)");
       }
     }
-    param_2 = param_2 + 1;
+    path = path + 1;
     uVar3 = uVar4;
   } while( true );
 }
@@ -258,48 +259,49 @@ LUI_Model_GetOrCreateModelFromPath(ushort param_1,char *param_2,bool param_3,boo
 
 // 142616700  LUI_Model_HasSubscriptions  (lui/lui_datamodel.cpp:224)
 
-bool __cdecl LUI_Model_HasSubscriptions(ushort param_1)
+bool __cdecl LUI_Model_HasSubscriptions(ushort model)
 
 {
-  if (param_1 == 0) {
+  if (model == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(model != 0)","%s");
   }
-  return s_modelNodePool[param_1].firstSubscription != 0;
+  return s_modelNodePool[model].firstSubscription != 0;
 }
 
 
 // 142616930  LUI_Model_IsStaleSubscription  (lui/lui_datamodel.cpp:231)
 
-bool __cdecl LUI_Model_IsStaleSubscription(uint param_1)
+bool __cdecl LUI_Model_IsStaleSubscription(uint subscription)
 
 {
-  if (param_1 == 0) {
+  if (subscription == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"(subscription != 0)","%s");
   }
-  return (param_1 & 0xfff000) != (uint)s_subscriptionPool[param_1 & 0xfff].useCount << 0xc;
+  return (subscription & 0xfff000) != (uint)s_subscriptionPool[subscription & 0xfff].useCount << 0xc
+  ;
 }
 
 
 // 1426163B0  LUI_Model_GetPropertyForSubscription  (lui/lui_datamodel.cpp:241)
 
-LUIDataBindingProperty __cdecl LUI_Model_GetPropertyForSubscription(uint param_1)
+LUIDataBindingProperty __cdecl LUI_Model_GetPropertyForSubscription(uint subscription)
 
 {
-  if (param_1 == 0) {
+  if (subscription == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(subscription != 0)","%s");
   }
-  if ((param_1 & 0xfff000) != (uint)s_subscriptionPool[param_1 & 0xfff].useCount << 0xc) {
+  if ((subscription & 0xfff000) != (uint)s_subscriptionPool[subscription & 0xfff].useCount << 0xc) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0xf3,
                        ASSERT_TYPE_ASSERT,"(!LUI_Model_IsStaleSubscription( subscription ))","%s");
   }
-  return s_subscriptionPool[param_1 & 0xfff].bindingProperty;
+  return s_subscriptionPool[subscription & 0xfff].bindingProperty;
 }
 
 
@@ -317,16 +319,16 @@ LUIDataBindingProperty __cdecl LUI_Model_GetPropertyForSubscription(uint param_1
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Model_NotifySubscriptions(ushort param_1)
+void __cdecl LUI_Model_NotifySubscriptions(ushort model)
 
 {
-  lua_State *plVar1;
-  uint uVar2;
-  longlong lVar3;
-  LUIElement *pLVar4;
-  int iVar5;
-  ushort *puVar6;
-  void *pvVar7;
+  lua_State *luaVM;
+  uint uVar1;
+  longlong lVar2;
+  LUIElement *element;
+  int iVar3;
+  ushort *puVar4;
+  void *p;
   undefined1 auStackY_4e8 [32];
   char local_4b8 [128];
   char local_438 [512];
@@ -334,67 +336,67 @@ void __cdecl LUI_Model_NotifySubscriptions(ushort param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_4e8;
-  if (param_1 == 0) {
+  if (model == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x145,
                        ASSERT_TYPE_ASSERT,"(model != 0)","%s");
   }
-  pvVar7 = (void *)(ulonglong)param_1;
+  p = (void *)(ulonglong)model;
   if (s_processingSubscriptions) {
-    s_modelNodePool[(longlong)pvVar7].dirty = false;
+    s_modelNodePool[(longlong)p].dirty = false;
     LUI_EnterCriticalSection("LUI_Model_NotifySubscriptions");
-    uVar2 = s_modelNodePool[(longlong)pvVar7].firstSubscription;
-    while ((uVar2 != 0 && (uVar2 = uVar2 & 0xfff, s_subscriptionPool[uVar2].model != 0))) {
-      plVar1 = s_subscriptionPool[uVar2].luaVM;
-      LUI_PushViaWeakReference(s_subscriptionPool + uVar2,plVar1);
-      iVar5 = lua_type(plVar1,-1);
-      if (iVar5 == 6) {
-        if (s_subscriptionPool[uVar2].bindingProperty != LUA_CALLBACK) {
+    uVar1 = s_modelNodePool[(longlong)p].firstSubscription;
+    while ((uVar1 != 0 && (uVar1 = uVar1 & 0xfff, s_subscriptionPool[uVar1].model != 0))) {
+      luaVM = s_subscriptionPool[uVar1].luaVM;
+      LUI_PushViaWeakReference(s_subscriptionPool + uVar1,luaVM);
+      iVar3 = lua_type(luaVM,-1);
+      if (iVar3 == 6) {
+        if (s_subscriptionPool[uVar1].bindingProperty != LUA_CALLBACK) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x161,
                              ASSERT_TYPE_ASSERT,
                              "(s_subscriptionPool[subscriptionIndex].bindingProperty == LUIDataBindingProperty::LUA_CALLBACK)"
                              ,"%s");
         }
-        lua_pushlightuserdata(plVar1,pvVar7);
-        iVar5 = LuaShared_PCall(plVar1,1,0);
-        if (iVar5 != 0) {
-          LUI_Model_GetModelPath(param_1,0x200,local_438);
+        lua_pushlightuserdata(luaVM,p);
+        iVar3 = LuaShared_PCall(luaVM,1,0);
+        if (iVar3 != 0) {
+          LUI_Model_GetModelPath(model,0x200,local_438);
           Com_sprintf(local_238,0x200,"Error while handling model subscription: %s\n");
           LUI_ReportError(local_238,LUI_luaVM);
-          LUI_HandleLuaError(iVar5);
+          LUI_HandleLuaError(iVar3);
         }
       }
       else {
-        iVar5 = lua_isuserdata(plVar1,-1);
-        if (iVar5 != 0) {
-          pLVar4 = LUI_ToElement(plVar1,-1);
+        iVar3 = lua_isuserdata(luaVM,-1);
+        if (iVar3 != 0) {
+          element = LUI_ToElement(luaVM,-1);
           LUI_LUIElement_UpdatePropertyBinding
-                    (pLVar4,s_subscriptionPool[uVar2].bindingProperty,param_1,plVar1);
+                    (element,s_subscriptionPool[uVar1].bindingProperty,model,luaVM);
         }
-        lua_settop(plVar1,-2);
+        lua_settop(luaVM,-2);
       }
-      uVar2 = s_subscriptionPool[uVar2].next;
+      uVar1 = s_subscriptionPool[uVar1].next;
     }
     LUI_LeaveCriticalSection();
   }
-  else if ((s_modelNodePool[(longlong)pvVar7].firstSubscription != 0) &&
-          (s_modelNodePool[(longlong)pvVar7].dirty == false)) {
+  else if ((s_modelNodePool[(longlong)p].firstSubscription != 0) &&
+          (s_modelNodePool[(longlong)p].dirty == false)) {
     if (799 < s_numDirtyModels) {
-      iVar5 = 0;
-      puVar6 = s_dirtyModels;
+      iVar3 = 0;
+      puVar4 = s_dirtyModels;
       do {
-        LUI_Model_GetModelPath(*puVar6,0x80,local_4b8);
+        LUI_Model_GetModelPath(*puVar4,0x80,local_4b8);
         Com_Printf(0xd,"Dirty model #%d: %s\n");
-        iVar5 = iVar5 + 1;
-        puVar6 = puVar6 + 1;
-      } while (iVar5 < 800);
+        iVar3 = iVar3 + 1;
+        puVar4 = puVar4 + 1;
+      } while (iVar3 < 800);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14449bfe0);
     }
-    lVar3 = (longlong)s_numDirtyModels;
+    lVar2 = (longlong)s_numDirtyModels;
     s_numDirtyModels = s_numDirtyModels + 1;
-    s_modelNodePool[(longlong)pvVar7].dirty = true;
-    s_dirtyModels[lVar3] = param_1;
+    s_modelNodePool[(longlong)p].dirty = true;
+    s_dirtyModels[lVar2] = model;
   }
   return;
 }
@@ -451,30 +453,30 @@ void __cdecl LUI_Model_ResetSubscriptions(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_Model_Write(fileHandle_t param_1,int param_2,char *param_3)
+void __cdecl LUI_Model_Write(fileHandle_t fileHandle,int channel,char *fmt)
 
 {
   longlong lVar1;
-  ulong64 uVar2;
+  ulong64 len;
   char local_res20 [8];
   undefined1 auStack_248 [32];
   char local_228 [512];
   ulonglong local_28;
-  ulong64 uVar3;
+  ulong64 uVar2;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_248;
-  Com_vsprintf(local_228,0x200,param_3,local_res20);
-  if (param_1.handle.handle == -1) {
-    Com_Printf(param_2,"%s");
+  Com_vsprintf(local_228,0x200,fmt,local_res20);
+  if (fileHandle.handle.handle == -1) {
+    Com_Printf(channel,"%s");
   }
   else {
-    uVar3 = 0xffffffffffffffff;
+    uVar2 = 0xffffffffffffffff;
     do {
-      uVar2 = uVar3 + 1;
-      lVar1 = uVar3 + 1;
-      uVar3 = uVar2;
+      len = uVar2 + 1;
+      lVar1 = uVar2 + 1;
+      uVar2 = len;
     } while (local_228[lVar1] != '\0');
-    FS_Write(local_228,uVar2,param_1);
+    FS_Write(local_228,len,fileHandle);
   }
   return;
 }
@@ -482,23 +484,23 @@ void __cdecl LUI_Model_Write(fileHandle_t param_1,int param_2,char *param_3)
 
 // 142618A70  LUI_Model_WriteModelValue  (lui/lui_datamodel.cpp:458)
 
-void __cdecl LUI_Model_WriteModelValue(ushort param_1,bool param_2,fileHandle_t param_3)
+void __cdecl LUI_Model_WriteModelValue(ushort model,bool trailingComma,fileHandle_t fileHandle)
 
 {
   LUIModelDataType LVar1;
   
-  LVar1 = s_modelNodePool[param_1].data.dataType;
+  LVar1 = s_modelNodePool[model].data.dataType;
   if (LVar1 == LUI_MODEL_DT_INVALID) {
-    LUI_Model_Write(param_3,0xd,"\"No value - Data type LUI_MODEL_DT_INVALID\"");
+    LUI_Model_Write(fileHandle,0xd,"\"No value - Data type LUI_MODEL_DT_INVALID\"");
   }
   else if (LVar1 == LUI_MODEL_DT_BOOL) {
-    LUI_Model_Write(param_3,0xd,"\"%s\"");
+    LUI_Model_Write(fileHandle,0xd,"\"%s\"");
   }
   else if (LVar1 == LUI_MODEL_DT_INT) {
-    LUI_Model_Write(param_3,0xd,"\"%d\"");
+    LUI_Model_Write(fileHandle,0xd,"\"%d\"");
   }
   else if (LVar1 == LUI_MODEL_DT_REAL) {
-    LUI_Model_Write(param_3,0xd,"\"%f\"");
+    LUI_Model_Write(fileHandle,0xd,"\"%f\"");
   }
   else {
     if (LVar1 != LUI_MODEL_DT_STRING) {
@@ -506,10 +508,10 @@ void __cdecl LUI_Model_WriteModelValue(ushort param_1,bool param_2,fileHandle_t 
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x1e4,
                          ASSERT_TYPE_ASSERT,"","Model Index %d has unkown data type\n");
     }
-    LUI_Model_Write(param_3,0xd,"\"%s\"");
+    LUI_Model_Write(fileHandle,0xd,"\"%s\"");
   }
-  if (param_2) {
-    LUI_Model_Write(param_3,0xd,",");
+  if (trailingComma) {
+    LUI_Model_Write(fileHandle,0xd,",");
   }
   return;
 }
@@ -517,7 +519,7 @@ void __cdecl LUI_Model_WriteModelValue(ushort param_1,bool param_2,fileHandle_t 
 
 // 142618790  LUI_Model_WriteModelTree  (lui/lui_datamodel.cpp:495)
 
-void __cdecl LUI_Model_WriteModelTree(ushort param_1,int param_2,fileHandle_t param_3)
+void __cdecl LUI_Model_WriteModelTree(ushort model,int indentLevel,fileHandle_t fileHandle)
 
 {
   ushort uVar1;
@@ -527,54 +529,54 @@ void __cdecl LUI_Model_WriteModelTree(ushort param_1,int param_2,fileHandle_t pa
   ulonglong uVar5;
   ulonglong uVar6;
   
-  uVar1 = s_modelNodePool[param_1].firstChild;
-  uVar6 = (ulonglong)(uint)param_2;
-  LVar4 = s_modelNodePool[param_1].data.dataType;
-  uVar2 = s_modelNodePool[param_1].nextSibling;
+  uVar1 = s_modelNodePool[model].firstChild;
+  uVar6 = (ulonglong)(uint)indentLevel;
+  LVar4 = s_modelNodePool[model].data.dataType;
+  uVar2 = s_modelNodePool[model].nextSibling;
   uVar5 = uVar6;
-  if (0 < param_2) {
+  if (0 < indentLevel) {
     do {
-      LUI_Model_Write(param_3,0xd,"    ");
+      LUI_Model_Write(fileHandle,0xd,"    ");
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  LUI_Model_Write(param_3,0xd,"\"%s\" : ");
+  LUI_Model_Write(fileHandle,0xd,"\"%s\" : ");
   if (LVar4 == LUI_MODEL_DT_INVALID) {
-    LUI_Model_Write(param_3,0xd,"{");
+    LUI_Model_Write(fileHandle,0xd,"{");
   }
   else if (uVar1 == 0) {
-    LUI_Model_WriteModelValue(param_1,uVar2 != 0,param_3);
+    LUI_Model_WriteModelValue(model,uVar2 != 0,fileHandle);
   }
   else {
-    LUI_Model_Write(param_3,0xd,"{\n");
-    if (0 < (int)(param_2 + 1U)) {
-      uVar5 = (ulonglong)(param_2 + 1U);
+    LUI_Model_Write(fileHandle,0xd,"{\n");
+    if (0 < (int)(indentLevel + 1U)) {
+      uVar5 = (ulonglong)(indentLevel + 1U);
       do {
-        LUI_Model_Write(param_3,0xd,"    ");
+        LUI_Model_Write(fileHandle,0xd,"    ");
         uVar5 = uVar5 - 1;
       } while (uVar5 != 0);
     }
-    LUI_Model_Write(param_3,0xd,"\"_parentValue (%s)\" : ");
-    LUI_Model_WriteModelValue(param_1,true,param_3);
+    LUI_Model_Write(fileHandle,0xd,"\"_parentValue (%s)\" : ");
+    LUI_Model_WriteModelValue(model,true,fileHandle);
   }
-  LUI_Model_Write(param_3,0xd,"\n");
-  uVar2 = s_modelNodePool[param_1].firstChild;
+  LUI_Model_Write(fileHandle,0xd,"\n");
+  uVar2 = s_modelNodePool[model].firstChild;
   while( true ) {
     if (uVar2 == 0) {
       if ((LVar4 == LUI_MODEL_DT_INVALID) || (uVar1 != 0)) {
-        if (0 < param_2) {
+        if (0 < indentLevel) {
           do {
-            LUI_Model_Write(param_3,0xd,"    ");
+            LUI_Model_Write(fileHandle,0xd,"    ");
             uVar6 = uVar6 - 1;
           } while (uVar6 != 0);
         }
-        LUI_Model_Write(param_3,0xd,"}%s\n");
+        LUI_Model_Write(fileHandle,0xd,"}%s\n");
       }
       return;
     }
     if (s_modelNodePool[uVar2].keyHash == 0) break;
     uVar3 = s_modelNodePool[uVar2].nextSibling;
-    LUI_Model_WriteModelTree(uVar2,param_2 + 1,param_3);
+    LUI_Model_WriteModelTree(uVar2,indentLevel + 1,fileHandle);
     uVar2 = uVar3;
   }
                     /* WARNING: Subroutine does not return */
@@ -590,25 +592,25 @@ void __cdecl LUI_Model_WriteModelTree(ushort param_1,int param_2,fileHandle_t pa
 void __cdecl DisplayLUIModelValue_f(void)
 
 {
-  ushort uVar1;
-  int iVar2;
-  char *pcVar3;
+  ushort model;
+  int iVar1;
+  char *path;
   
-  iVar2 = Cmd_Argc();
-  if (iVar2 != 2) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 != 2) {
     Com_PrintError(0xd,"devGetLUIModel usage: devGetLUIModel <model>\n");
     return;
   }
-  pcVar3 = Cmd_Argv(1);
-  uVar1 = LUI_Model_GetOrCreateModelFromPath(s_globalModel,pcVar3,false,false);
-  if (uVar1 == 0) {
-    uVar1 = LUI_Model_GetOrCreateModelFromPath(s_controllerModel[0],pcVar3,false,false);
-    if (uVar1 == 0) {
+  path = Cmd_Argv(1);
+  model = LUI_Model_GetOrCreateModelFromPath(s_globalModel,path,false,false);
+  if (model == 0) {
+    model = LUI_Model_GetOrCreateModelFromPath(s_controllerModel[0],path,false,false);
+    if (model == 0) {
       Com_PrintError(0xd,"Unknown LUI Model Path %s\n");
       return;
     }
   }
-  LUI_Model_WriteModelValue(uVar1,false,(fileHandle_t)0xffffffffffffffff);
+  LUI_Model_WriteModelValue(model,false,(fileHandle_t)0xffffffffffffffff);
   return;
 }
 
@@ -620,25 +622,25 @@ void __cdecl DumpLUIModelValues_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
-  fileHandle_t fVar3;
+  char *filename;
+  fileHandle_t fileHandle;
   
-  fVar3.handle.handle = (sysFileHandle_t)-1;
+  fileHandle.handle.handle = (sysFileHandle_t)-1;
   iVar1 = Cmd_Argc();
   if (iVar1 == 2) {
-    pcVar2 = Cmd_Argv(1);
-    fVar3 = FS_FOpenFileWrite(pcVar2);
-    if (fVar3.handle.handle == -1) {
+    filename = Cmd_Argv(1);
+    fileHandle = FS_FOpenFileWrite(filename);
+    if (fileHandle.handle.handle == -1) {
       Com_Printf(0xd,"Unable to write to file %s. Output will only be written to console.");
     }
   }
-  LUI_Model_Write(fVar3,0xd,"{\n");
-  LUI_Model_WriteModelTree(s_globalModel,1,fVar3);
-  LUI_Model_Write(fVar3,0xd,"}\n");
-  if (fVar3.handle.handle == -1) {
+  LUI_Model_Write(fileHandle,0xd,"{\n");
+  LUI_Model_WriteModelTree(s_globalModel,1,fileHandle);
+  LUI_Model_Write(fileHandle,0xd,"}\n");
+  if (fileHandle.handle.handle == -1) {
     return;
   }
-  FS_FCloseFile(fVar3);
+  FS_FCloseFile(fileHandle);
   return;
 }
 
@@ -739,18 +741,18 @@ void __cdecl LUI_Model_ResetModelsAndSubscriptions(void)
 
 {
   bool *pbVar1;
-  ushort uVar2;
+  ushort model;
   
   LUI_Model_ResetSubscriptions();
-  uVar2 = 0;
+  model = 0;
   pbVar1 = &s_modelNodePool[0].persistent;
   do {
     if ((((LUIModelNode *)(pbVar1 + -0x24))->keyHash != 0) && (*pbVar1 == false)) {
-      LUI_Model_FreeModel(uVar2);
+      LUI_Model_FreeModel(model);
     }
-    uVar2 = uVar2 + 1;
+    model = model + 1;
     pbVar1 = pbVar1 + 0x68;
-  } while (uVar2 < 0x2616);
+  } while (model < 0x2616);
   return;
 }
 
@@ -759,7 +761,7 @@ void __cdecl LUI_Model_ResetModelsAndSubscriptions(void)
 // global s_allocatedSubscriptions 1548dca84 HighGlobal int (4)
 // global s_firstFreeSubscriptionIndex 1547d31e0 HighGlobal ushort (2)
 
-void __cdecl LUI_Model_UnsubscribeAndFreeModel(ushort param_1)
+void __cdecl LUI_Model_UnsubscribeAndFreeModel(ushort model)
 
 {
   ushort uVar1;
@@ -769,21 +771,21 @@ void __cdecl LUI_Model_UnsubscribeAndFreeModel(ushort param_1)
   uint uVar5;
   ushort uVar6;
   
-  if (param_1 == 0) {
+  if (model == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x29f,
                        ASSERT_TYPE_ASSERT,"(model != 0)","%s");
   }
-  uVar2 = s_modelNodePool[param_1].firstSubscription;
+  uVar2 = s_modelNodePool[model].firstSubscription;
   do {
     do {
       do {
         uVar5 = uVar2;
         if (uVar5 == 0) {
-          uVar1 = s_modelNodePool[param_1].firstChild;
+          uVar1 = s_modelNodePool[model].firstChild;
           while( true ) {
             if (uVar1 == 0) {
-              LUI_Model_FreeModel(param_1);
+              LUI_Model_FreeModel(model);
               return;
             }
             if (s_modelNodePool[uVar1].keyHash == 0) break;
@@ -833,15 +835,15 @@ LAB_142617e69:
 
 // 142618670  LUI_Model_WipeData  (lui/lui_datamodel.cpp:696)
 
-void __cdecl LUI_Model_WipeData(ushort param_1)
+void __cdecl LUI_Model_WipeData(ushort model)
 
 {
-  char *pcVar1;
+  char *p_addr;
   
-  if ((s_modelNodePool[param_1].data.dataType == LUI_MODEL_DT_STRING) &&
-     (pcVar1 = s_modelNodePool[param_1].data.field1_0x8.string, pcVar1 != (char *)0x0)) {
-    ntl::nxheap::free((nxheap *)&s_modelStringHeap,pcVar1);
-    s_modelNodePool[param_1].data.field1_0x8.string = (char *)0x0;
+  if ((s_modelNodePool[model].data.dataType == LUI_MODEL_DT_STRING) &&
+     (p_addr = s_modelNodePool[model].data.field1_0x8.string, p_addr != (char *)0x0)) {
+    ntl::nxheap::free((nxheap *)&s_modelStringHeap,p_addr);
+    s_modelNodePool[model].data.field1_0x8.string = (char *)0x0;
   }
   return;
 }
@@ -851,22 +853,22 @@ void __cdecl LUI_Model_WipeData(ushort param_1)
 // global s_allocatedModels 1548dca80 HighGlobal int (4)
 // global s_firstFreeModelNode 1547e4b30 HighGlobal ushort (2)
 
-void __cdecl LUI_Model_FreeModel(ushort param_1)
+void __cdecl LUI_Model_FreeModel(ushort model)
 
 {
   ushort uVar1;
   ushort uVar2;
-  char *pcVar3;
+  char *p_addr;
   
-  if (param_1 != 0) {
-    if (s_modelNodePool[param_1].firstSubscription != 0) {
+  if (model != 0) {
+    if (s_modelNodePool[model].firstSubscription != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x2ce,
                          ASSERT_TYPE_ASSERT,"(node->firstSubscription == 0)",
                          "%s\n\tModel still has active subscriptions! These must be removed prior to freeing the model."
                         );
     }
-    uVar2 = s_modelNodePool[param_1].firstChild;
+    uVar2 = s_modelNodePool[model].firstChild;
     while (uVar2 != 0) {
       if (s_modelNodePool[uVar2].keyHash == 0) {
                     /* WARNING: Subroutine does not return */
@@ -877,32 +879,32 @@ void __cdecl LUI_Model_FreeModel(ushort param_1)
       LUI_Model_FreeModel(uVar2);
       uVar2 = uVar1;
     }
-    if ((s_modelNodePool[param_1].data.dataType == LUI_MODEL_DT_STRING) &&
-       (pcVar3 = s_modelNodePool[param_1].data.field1_0x8.string, pcVar3 != (char *)0x0)) {
-      ntl::nxheap::free((nxheap *)&s_modelStringHeap,pcVar3);
-      s_modelNodePool[param_1].data.field1_0x8.string = (char *)0x0;
+    if ((s_modelNodePool[model].data.dataType == LUI_MODEL_DT_STRING) &&
+       (p_addr = s_modelNodePool[model].data.field1_0x8.string, p_addr != (char *)0x0)) {
+      ntl::nxheap::free((nxheap *)&s_modelStringHeap,p_addr);
+      s_modelNodePool[model].data.field1_0x8.string = (char *)0x0;
     }
-    uVar2 = s_modelNodePool[param_1].ancestor;
+    uVar2 = s_modelNodePool[model].ancestor;
     if (uVar2 != 0) {
       uVar1 = s_modelNodePool[uVar2].firstChild;
-      if (s_modelNodePool[uVar2].firstChild == param_1) {
-        s_modelNodePool[uVar2].firstChild = s_modelNodePool[param_1].nextSibling;
+      if (s_modelNodePool[uVar2].firstChild == model) {
+        s_modelNodePool[uVar2].firstChild = s_modelNodePool[model].nextSibling;
       }
       else {
         do {
           uVar2 = uVar1;
           if (uVar2 == 0) goto LAB_1426158e5;
           uVar1 = s_modelNodePool[uVar2].nextSibling;
-        } while (s_modelNodePool[uVar2].nextSibling != param_1);
-        s_modelNodePool[uVar2].nextSibling = s_modelNodePool[param_1].nextSibling;
+        } while (s_modelNodePool[uVar2].nextSibling != model);
+        s_modelNodePool[uVar2].nextSibling = s_modelNodePool[model].nextSibling;
       }
     }
 LAB_1426158e5:
-    memset(s_modelNodePool + param_1,0,0x68);
+    memset(s_modelNodePool + model,0,0x68);
     s_allocatedModels = s_allocatedModels + -1;
-    s_modelNodePool[param_1].index = param_1;
-    s_modelNodePool[param_1].nextSibling = s_firstFreeModelNode;
-    s_firstFreeModelNode = param_1;
+    s_modelNodePool[model].index = model;
+    s_modelNodePool[model].nextSibling = s_firstFreeModelNode;
+    s_firstFreeModelNode = model;
   }
   return;
 }
@@ -920,45 +922,45 @@ ushort __cdecl LUI_Model_GetGlobalModel(void)
 
 // 142615DC0  LUI_Model_GetModelForController  (lui/lui_datamodel.cpp:775)
 
-ushort __cdecl LUI_Model_GetModelForController(int param_1)
+ushort __cdecl LUI_Model_GetModelForController(int controllerIndex)
 
 {
-  return s_controllerModel[param_1];
+  return s_controllerModel[controllerIndex];
 }
 
 
 // 142615FA0  LUI_Model_GetModelFromPath  (lui/lui_datamodel.cpp:780)
 
-ushort __cdecl LUI_Model_GetModelFromPath(ushort param_1,char *param_2)
+ushort __cdecl LUI_Model_GetModelFromPath(ushort parentNodeIndex,char *path)
 
 {
   ushort uVar1;
   
-  uVar1 = LUI_Model_GetOrCreateModelFromPath(param_1,param_2,false,false);
+  uVar1 = LUI_Model_GetOrCreateModelFromPath(parentNodeIndex,path,false,false);
   return uVar1;
 }
 
 
 // 142615740  LUI_Model_CreateModelFromPath  (lui/lui_datamodel.cpp:786)
 
-ushort __cdecl LUI_Model_CreateModelFromPath(ushort param_1,char *param_2)
+ushort __cdecl LUI_Model_CreateModelFromPath(ushort parentNodeIndex,char *path)
 
 {
   ushort uVar1;
   
-  uVar1 = LUI_Model_GetOrCreateModelFromPath(param_1,param_2,true,false);
+  uVar1 = LUI_Model_GetOrCreateModelFromPath(parentNodeIndex,path,true,false);
   return uVar1;
 }
 
 
 // 142615750  LUI_Model_CreatePersistentModelFromPath  (lui/lui_datamodel.cpp:792)
 
-ushort __cdecl LUI_Model_CreatePersistentModelFromPath(ushort param_1,char *param_2)
+ushort __cdecl LUI_Model_CreatePersistentModelFromPath(ushort parentNodeIndex,char *path)
 
 {
   ushort uVar1;
   
-  uVar1 = LUI_Model_GetOrCreateModelFromPath(param_1,param_2,true,true);
+  uVar1 = LUI_Model_GetOrCreateModelFromPath(parentNodeIndex,path,true,true);
   return uVar1;
 }
 
@@ -968,7 +970,7 @@ ushort __cdecl LUI_Model_CreatePersistentModelFromPath(ushort param_1,char *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_Model_GetModelPath(ushort param_1,ulong64 param_2,char *param_3)
+void __cdecl LUI_Model_GetModelPath(ushort model,ulong64 bufferSize,char *outBuffer)
 
 {
   undefined1 auStack_258 [32];
@@ -977,15 +979,15 @@ void __cdecl LUI_Model_GetModelPath(ushort param_1,ulong64 param_2,char *param_3
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_258;
-  *param_3 = '\0';
-  for (; param_1 != 0; param_1 = s_modelNodePool[param_1].ancestor) {
-    Core_strcpy(local_228,0x200,param_3);
-    if (*param_3 == '\0') {
-      Com_sprintf_truncate(param_3,param_2,"%s");
+  *outBuffer = '\0';
+  for (; model != 0; model = s_modelNodePool[model].ancestor) {
+    Core_strcpy(local_228,0x200,outBuffer);
+    if (*outBuffer == '\0') {
+      Com_sprintf_truncate(outBuffer,bufferSize,"%s");
     }
     else {
       local_238 = local_228;
-      Com_sprintf_truncate(param_3,param_2,"%s.%s");
+      Com_sprintf_truncate(outBuffer,bufferSize,"%s.%s");
     }
   }
   return;
@@ -994,142 +996,142 @@ void __cdecl LUI_Model_GetModelPath(ushort param_1,ulong64 param_2,char *param_3
 
 // 142615AA0  LUI_Model_GetDataType  (lui/lui_datamodel.cpp:823)
 
-LUIModelDataType __cdecl LUI_Model_GetDataType(ushort param_1)
+LUIModelDataType __cdecl LUI_Model_GetDataType(ushort model)
 
 {
-  if (param_1 == 0) {
+  if (model == 0) {
     return LUI_MODEL_DT_INVALID;
   }
-  return s_modelNodePool[param_1].data.dataType;
+  return s_modelNodePool[model].data.dataType;
 }
 
 
 // 142615AD0  LUI_Model_GetInt  (lui/lui_datamodel.cpp:834)
 
-int __cdecl LUI_Model_GetInt(ushort param_1)
+int __cdecl LUI_Model_GetInt(ushort nodeIndex)
 
 {
-  if (param_1 == 0) {
+  if (nodeIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x343,
                        ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
   }
-  if (s_modelNodePool[param_1].data.dataType != LUI_MODEL_DT_INT) {
+  if (s_modelNodePool[nodeIndex].data.dataType != LUI_MODEL_DT_INT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x349,
                        ASSERT_TYPE_ASSERT,
                        "(s_modelNodePool[nodeIndex].data.dataType == LUI_MODEL_DT_INT)","%s");
   }
-  return s_modelNodePool[param_1].data.field1_0x8.integer;
+  return s_modelNodePool[nodeIndex].data.field1_0x8.integer;
 }
 
 
 // 1426164F0  LUI_Model_GetReal  (lui/lui_datamodel.cpp:852)
 
-float __cdecl LUI_Model_GetReal(ushort param_1)
+float __cdecl LUI_Model_GetReal(ushort nodeIndex)
 
 {
-  if (param_1 == 0) {
+  if (nodeIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x355,
                        ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
   }
-  if (s_modelNodePool[param_1].data.dataType != LUI_MODEL_DT_REAL) {
+  if (s_modelNodePool[nodeIndex].data.dataType != LUI_MODEL_DT_REAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x35b,
                        ASSERT_TYPE_ASSERT,
                        "(s_modelNodePool[nodeIndex].data.dataType == LUI_MODEL_DT_REAL)","%s");
   }
-  return s_modelNodePool[param_1].data.field1_0x8.real;
+  return s_modelNodePool[nodeIndex].data.field1_0x8.real;
 }
 
 
 // 1426160E0  LUI_Model_GetNumber  (lui/lui_datamodel.cpp:870)
 
-float __cdecl LUI_Model_GetNumber(ushort param_1)
+float __cdecl LUI_Model_GetNumber(ushort nodeIndex)
 
 {
-  if (param_1 == 0) {
+  if (nodeIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x367,
                        ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
   }
-  if (1 < s_modelNodePool[param_1].data.dataType - LUI_MODEL_DT_INT) {
+  if (1 < s_modelNodePool[nodeIndex].data.dataType - LUI_MODEL_DT_INT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x368,
                        ASSERT_TYPE_ASSERT,
                        "(s_modelNodePool[nodeIndex].data.dataType == LUI_MODEL_DT_REAL || s_modelNodePool[nodeIndex].data.dataType == LUI_MODEL_DT_INT)"
                        ,"%s");
   }
-  if (s_modelNodePool[param_1].data.dataType == LUI_MODEL_DT_REAL) {
-    return s_modelNodePool[param_1].data.field1_0x8.real;
+  if (s_modelNodePool[nodeIndex].data.dataType == LUI_MODEL_DT_REAL) {
+    return s_modelNodePool[nodeIndex].data.field1_0x8.real;
   }
-  return (float)s_modelNodePool[param_1].data.field1_0x8.integer;
+  return (float)s_modelNodePool[nodeIndex].data.field1_0x8.integer;
 }
 
 
 // 1426159A0  LUI_Model_GetBool  (lui/lui_datamodel.cpp:885)
 
-bool __cdecl LUI_Model_GetBool(ushort param_1)
+bool __cdecl LUI_Model_GetBool(ushort nodeIndex)
 
 {
-  if (param_1 == 0) {
+  if (nodeIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x376,
                        ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
   }
-  if (s_modelNodePool[param_1].data.dataType != LUI_MODEL_DT_BOOL) {
+  if (s_modelNodePool[nodeIndex].data.dataType != LUI_MODEL_DT_BOOL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x37c,
                        ASSERT_TYPE_ASSERT,
                        "(s_modelNodePool[nodeIndex].data.dataType == LUI_MODEL_DT_BOOL)","%s");
   }
-  return s_modelNodePool[param_1].data.field1_0x8.boolean;
+  return s_modelNodePool[nodeIndex].data.field1_0x8.boolean;
 }
 
 
 // 1426165F0  LUI_Model_GetString  (lui/lui_datamodel.cpp:903)
 
-char * __cdecl LUI_Model_GetString(ushort param_1)
+char * __cdecl LUI_Model_GetString(ushort nodeIndex)
 
 {
-  if (param_1 == 0) {
+  if (nodeIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x388,
                        ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
   }
-  if (s_modelNodePool[param_1].data.dataType != LUI_MODEL_DT_STRING) {
+  if (s_modelNodePool[nodeIndex].data.dataType != LUI_MODEL_DT_STRING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x38e,
                        ASSERT_TYPE_ASSERT,
                        "(s_modelNodePool[nodeIndex].data.dataType == LUI_MODEL_DT_STRING)","%s");
   }
-  return s_modelNodePool[param_1].data.field1_0x8.string;
+  return s_modelNodePool[nodeIndex].data.field1_0x8.string;
 }
 
 
 // 142617330  LUI_Model_SetInt  (lui/lui_datamodel.cpp:921)
 
-void __cdecl LUI_Model_SetInt(ushort param_1,int param_2)
+void __cdecl LUI_Model_SetInt(ushort nodeIndex,int newValue)
 
 {
-  char *pcVar1;
+  char *p_addr;
   
-  if (param_1 == 0) {
+  if (nodeIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x39a,
                        ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
   }
-  if ((s_modelNodePool[param_1].data.dataType != LUI_MODEL_DT_INT) ||
-     (s_modelNodePool[param_1].data.field1_0x8.integer != param_2)) {
-    if ((s_modelNodePool[param_1].data.dataType == LUI_MODEL_DT_STRING) &&
-       (pcVar1 = s_modelNodePool[param_1].data.field1_0x8.string, pcVar1 != (char *)0x0)) {
-      ntl::nxheap::free((nxheap *)&s_modelStringHeap,pcVar1);
-      s_modelNodePool[param_1].data.field1_0x8.string = (char *)0x0;
+  if ((s_modelNodePool[nodeIndex].data.dataType != LUI_MODEL_DT_INT) ||
+     (s_modelNodePool[nodeIndex].data.field1_0x8.integer != newValue)) {
+    if ((s_modelNodePool[nodeIndex].data.dataType == LUI_MODEL_DT_STRING) &&
+       (p_addr = s_modelNodePool[nodeIndex].data.field1_0x8.string, p_addr != (char *)0x0)) {
+      ntl::nxheap::free((nxheap *)&s_modelStringHeap,p_addr);
+      s_modelNodePool[nodeIndex].data.field1_0x8.string = (char *)0x0;
     }
-    s_modelNodePool[param_1].data.dataType = LUI_MODEL_DT_INT;
-    s_modelNodePool[param_1].data.field1_0x8.integer = param_2;
-    LUI_Model_NotifySubscriptions(param_1);
+    s_modelNodePool[nodeIndex].data.dataType = LUI_MODEL_DT_INT;
+    s_modelNodePool[nodeIndex].data.field1_0x8.integer = newValue;
+    LUI_Model_NotifySubscriptions(nodeIndex);
   }
   return;
 }
@@ -1137,35 +1139,35 @@ void __cdecl LUI_Model_SetInt(ushort param_1,int param_2)
 
 // 142617430  LUI_Model_SetReal  (lui/lui_datamodel.cpp:942)
 
-void __cdecl LUI_Model_SetReal(ushort param_1,float param_2)
+void __cdecl LUI_Model_SetReal(ushort nodeIndex,float newValue)
 
 {
-  char *pcVar1;
-  short sVar2;
+  char *p_addr;
+  short sVar1;
   float local_res8 [2];
   
-  local_res8[0] = param_2;
-  sVar2 = _fdtest(local_res8);
-  if (sVar2 == 2) {
+  local_res8[0] = newValue;
+  sVar1 = _fdtest(local_res8);
+  if (sVar1 == 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x3af,
                        ASSERT_TYPE_ASSERT,"(!isnan( newValue ))","%s");
   }
-  if (param_1 == 0) {
+  if (nodeIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x3b0,
                        ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
   }
-  if ((s_modelNodePool[param_1].data.dataType != LUI_MODEL_DT_REAL) ||
-     (param_2 != s_modelNodePool[param_1].data.field1_0x8.real)) {
-    if ((s_modelNodePool[param_1].data.dataType == LUI_MODEL_DT_STRING) &&
-       (pcVar1 = s_modelNodePool[param_1].data.field1_0x8.string, pcVar1 != (char *)0x0)) {
-      ntl::nxheap::free((nxheap *)&s_modelStringHeap,pcVar1);
-      s_modelNodePool[param_1].data.field1_0x8.string = (char *)0x0;
+  if ((s_modelNodePool[nodeIndex].data.dataType != LUI_MODEL_DT_REAL) ||
+     (newValue != s_modelNodePool[nodeIndex].data.field1_0x8.real)) {
+    if ((s_modelNodePool[nodeIndex].data.dataType == LUI_MODEL_DT_STRING) &&
+       (p_addr = s_modelNodePool[nodeIndex].data.field1_0x8.string, p_addr != (char *)0x0)) {
+      ntl::nxheap::free((nxheap *)&s_modelStringHeap,p_addr);
+      s_modelNodePool[nodeIndex].data.field1_0x8.string = (char *)0x0;
     }
-    s_modelNodePool[param_1].data.dataType = LUI_MODEL_DT_REAL;
-    s_modelNodePool[param_1].data.field1_0x8.real = param_2;
-    LUI_Model_NotifySubscriptions(param_1);
+    s_modelNodePool[nodeIndex].data.dataType = LUI_MODEL_DT_REAL;
+    s_modelNodePool[nodeIndex].data.field1_0x8.real = newValue;
+    LUI_Model_NotifySubscriptions(nodeIndex);
   }
   return;
 }
@@ -1173,28 +1175,28 @@ void __cdecl LUI_Model_SetReal(ushort param_1,float param_2)
 
 // 142617220  LUI_Model_SetBool  (lui/lui_datamodel.cpp:964)
 
-void __cdecl LUI_Model_SetBool(ushort param_1,bool param_2)
+void __cdecl LUI_Model_SetBool(ushort nodeIndex,bool newValue)
 
 {
-  char *pcVar1;
-  ulonglong uVar2;
+  char *p_addr;
+  ulonglong uVar1;
   
-  if (param_1 == 0) {
+  if (nodeIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x3c5,
                        ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
   }
-  uVar2 = (ulonglong)param_1;
-  if ((s_modelNodePool[uVar2].data.dataType != LUI_MODEL_DT_BOOL) ||
-     (s_modelNodePool[uVar2].data.field1_0x8.boolean != param_2)) {
-    if ((s_modelNodePool[uVar2].data.dataType == LUI_MODEL_DT_STRING) &&
-       (pcVar1 = s_modelNodePool[uVar2].data.field1_0x8.string, pcVar1 != (char *)0x0)) {
-      ntl::nxheap::free((nxheap *)&s_modelStringHeap,pcVar1);
-      s_modelNodePool[uVar2].data.field1_0x8.string = (char *)0x0;
+  uVar1 = (ulonglong)nodeIndex;
+  if ((s_modelNodePool[uVar1].data.dataType != LUI_MODEL_DT_BOOL) ||
+     (s_modelNodePool[uVar1].data.field1_0x8.boolean != newValue)) {
+    if ((s_modelNodePool[uVar1].data.dataType == LUI_MODEL_DT_STRING) &&
+       (p_addr = s_modelNodePool[uVar1].data.field1_0x8.string, p_addr != (char *)0x0)) {
+      ntl::nxheap::free((nxheap *)&s_modelStringHeap,p_addr);
+      s_modelNodePool[uVar1].data.field1_0x8.string = (char *)0x0;
     }
-    s_modelNodePool[uVar2].data.dataType = LUI_MODEL_DT_BOOL;
-    *(bool *)(uVar2 * 0x68 + 0x1547e4b60) = param_2;
-    LUI_Model_NotifySubscriptions(param_1);
+    s_modelNodePool[uVar1].data.dataType = LUI_MODEL_DT_BOOL;
+    *(bool *)(uVar1 * 0x68 + 0x1547e4b60) = newValue;
+    LUI_Model_NotifySubscriptions(nodeIndex);
   }
   return;
 }
@@ -1202,7 +1204,7 @@ void __cdecl LUI_Model_SetBool(ushort param_1,bool param_2)
 
 // 1426175A0  LUI_Model_SetString  (lui/lui_datamodel.cpp:985)
 
-void __cdecl LUI_Model_SetString(ushort param_1,char *param_2)
+void __cdecl LUI_Model_SetString(ushort nodeIndex,char *newValue)
 
 {
   int iVar1;
@@ -1210,29 +1212,29 @@ void __cdecl LUI_Model_SetString(ushort param_1,char *param_2)
   longlong lVar3;
   char *pcVar4;
   
-  if (param_1 == 0) {
+  if (nodeIndex == 0) {
     iVar1 = 0x3da;
     pcVar4 = "(nodeIndex != 0)";
   }
   else {
-    if (param_2 != (char *)0x0) {
-      if (((s_modelNodePool[param_1].data.dataType == LUI_MODEL_DT_STRING) &&
-          (pcVar4 = s_modelNodePool[param_1].data.field1_0x8.string, pcVar4 != (char *)0x0)) &&
-         (iVar1 = I_strcmp(pcVar4,param_2), iVar1 == 0)) {
+    if (newValue != (char *)0x0) {
+      if (((s_modelNodePool[nodeIndex].data.dataType == LUI_MODEL_DT_STRING) &&
+          (pcVar4 = s_modelNodePool[nodeIndex].data.field1_0x8.string, pcVar4 != (char *)0x0)) &&
+         (iVar1 = I_strcmp(pcVar4,newValue), iVar1 == 0)) {
         return;
       }
-      LUI_Model_WipeData(param_1);
+      LUI_Model_WipeData(nodeIndex);
       lVar3 = -1;
       do {
         lVar3 = lVar3 + 1;
-      } while (param_2[lVar3] != '\0');
+      } while (newValue[lVar3] != '\0');
       uVar2 = (int)lVar3 + 1;
       pcVar4 = ntl::nxheap::allocate((nxheap *)&s_modelStringHeap,(ulonglong)uVar2,4,true);
       if (pcVar4 != (char *)0x0) {
-        memcpy(pcVar4,param_2,(ulonglong)uVar2);
-        s_modelNodePool[param_1].data.dataType = LUI_MODEL_DT_STRING;
-        s_modelNodePool[param_1].data.field1_0x8.string = pcVar4;
-        LUI_Model_NotifySubscriptions(param_1);
+        memcpy(pcVar4,newValue,(ulonglong)uVar2);
+        s_modelNodePool[nodeIndex].data.dataType = LUI_MODEL_DT_STRING;
+        s_modelNodePool[nodeIndex].data.field1_0x8.string = pcVar4;
+        LUI_Model_NotifySubscriptions(nodeIndex);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1253,7 +1255,8 @@ void __cdecl LUI_Model_SetString(ushort param_1,char *param_2)
 // global s_allocatedSubscriptions 1548dca84 HighGlobal int (4)
 
 uint __cdecl
-LUI_Model_Subscribe(ushort param_1,int param_2,LUIDataBindingProperty param_3,lua_State *param_4)
+LUI_Model_Subscribe(ushort model,int targetStackIndex,LUIDataBindingProperty bindingProperty,
+                   lua_State *luaVM)
 
 {
   ushort uVar1;
@@ -1261,18 +1264,18 @@ LUI_Model_Subscribe(ushort param_1,int param_2,LUIDataBindingProperty param_3,lu
   uint uVar3;
   uint uVar4;
   
-  if (param_1 == 0) {
+  if (model == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x3fe,
                        ASSERT_TYPE_ASSERT,"(model != 0)","%s");
   }
-  if (param_4 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x3ff,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
   if (s_firstFreeSubscriptionIndex == 0) {
-    LUI_EmergencyFullGC(param_4,"LUI_Model_Subscribe model limit (%i)");
+    LUI_EmergencyFullGC(luaVM,"LUI_Model_Subscribe model limit (%i)");
     if (s_firstFreeSubscriptionIndex == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x406,
@@ -1282,23 +1285,23 @@ LUI_Model_Subscribe(ushort param_1,int param_2,LUIDataBindingProperty param_3,lu
   uVar3 = (uint)s_firstFreeSubscriptionIndex;
   uVar1 = s_subscriptionPool[uVar3].useCount;
   s_firstFreeSubscriptionIndex = (ushort)s_subscriptionPool[uVar3].next & 0xfff;
-  s_subscriptionPool[uVar3].model = param_1;
+  s_subscriptionPool[uVar3].model = model;
   uVar4 = (uint)uVar1 * 0x1000 + uVar3;
-  uVar2 = s_modelNodePool[param_1].firstSubscription;
+  uVar2 = s_modelNodePool[model].firstSubscription;
   s_subscriptionPool[uVar3].next = uVar2;
-  s_modelNodePool[param_1].firstSubscription = uVar4;
-  if ((uVar2 != 0) && (s_subscriptionPool[(ulonglong)uVar2 & 0xfff].model != param_1)) {
+  s_modelNodePool[model].firstSubscription = uVar4;
+  if ((uVar2 != 0) && (s_subscriptionPool[(ulonglong)uVar2 & 0xfff].model != model)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x411,
                        ASSERT_TYPE_ASSERT,
                        "(s_subscriptionPool[subscriptionIndex].next == 0 || s_subscriptionPool[s_subscriptionPool[subscriptionIndex].next & ( ( 1 << 12 ) - 1 )].model == model)"
                        ,"%s");
   }
-  s_subscriptionPool[uVar3].luaVM = param_4;
-  s_subscriptionPool[uVar3].bindingProperty = param_3;
-  lua_pushvalue(param_4,param_2);
-  LUI_CreateWeakReference(s_subscriptionPool + uVar3,param_4);
-  lua_settop(param_4,-2);
+  s_subscriptionPool[uVar3].luaVM = luaVM;
+  s_subscriptionPool[uVar3].bindingProperty = bindingProperty;
+  lua_pushvalue(luaVM,targetStackIndex);
+  LUI_CreateWeakReference(s_subscriptionPool + uVar3,luaVM);
+  lua_settop(luaVM,-2);
   s_allocatedSubscriptions = s_allocatedSubscriptions + 1;
   return uVar4;
 }
@@ -1308,7 +1311,7 @@ LUI_Model_Subscribe(ushort param_1,int param_2,LUIDataBindingProperty param_3,lu
 // global s_allocatedSubscriptions 1548dca84 HighGlobal int (4)
 // global s_firstFreeSubscriptionIndex 1547d31e0 HighGlobal ushort (2)
 
-void __cdecl LUI_Model_Unsubscribe(uint param_1)
+void __cdecl LUI_Model_Unsubscribe(uint subscription)
 
 {
   ushort uVar1;
@@ -1317,18 +1320,18 @@ void __cdecl LUI_Model_Unsubscribe(uint param_1)
   ulonglong uVar4;
   ushort uVar5;
   
-  if (param_1 == 0) {
+  if (subscription == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x424,
                        ASSERT_TYPE_ASSERT,"(subscription != 0)","%s");
   }
-  bVar2 = LUI_Model_IsStaleSubscription(param_1);
+  bVar2 = LUI_Model_IsStaleSubscription(subscription);
   if (!bVar2) {
-    uVar5 = (ushort)param_1 & 0xfff;
+    uVar5 = (ushort)subscription & 0xfff;
     uVar1 = s_subscriptionPool[uVar5].model;
     if (uVar1 != 0) {
       uVar3 = s_modelNodePool[uVar1].firstSubscription;
-      if (uVar3 == param_1) {
+      if (uVar3 == subscription) {
         s_modelNodePool[uVar1].firstSubscription = s_subscriptionPool[uVar5].next;
       }
       else {
@@ -1336,7 +1339,7 @@ void __cdecl LUI_Model_Unsubscribe(uint param_1)
           if (uVar3 == 0) goto LAB_142617adf;
           uVar4 = (ulonglong)uVar3;
           uVar3 = s_subscriptionPool[uVar4 & 0xfff].next;
-        } while (uVar3 != param_1);
+        } while (uVar3 != subscription);
         s_subscriptionPool[uVar4 & 0xfff].next = s_subscriptionPool[uVar5].next;
       }
 LAB_142617adf:
@@ -1412,28 +1415,29 @@ void __cdecl LUI_Model_UnsubscribeAndFreeFrontendModel(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __cdecl LUI_Model_GetModelFromOmnvar(int param_1,OmnvarDef *param_2)
+ushort __cdecl LUI_Model_GetModelFromOmnvar(int controllerIndex,OmnvarDef *omnvarDef)
 
 {
   bool bVar1;
   ushort uVar2;
-  uint uVar3;
-  OmnvarData *pOVar4;
-  ushort uVar5;
+  uint omnIdx;
+  OmnvarData *omnvar;
+  ushort parentNodeIndex;
   undefined1 auStackY_b8 [32];
   LocalClientNum_t local_78 [4];
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar5 = s_globalModel;
-  if ((param_2->flags & 2) != 0) {
-    uVar5 = s_controllerModel[param_1];
+  parentNodeIndex = s_globalModel;
+  if ((omnvarDef->flags & 2) != 0) {
+    parentNodeIndex = s_controllerModel[controllerIndex];
   }
   Com_sprintf(local_68,0x40,"%s.%s");
-  uVar2 = LUI_Model_GetOrCreateModelFromPath(uVar5,local_68,false,false);
-  if ((uVar2 == 0) && (bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_78), bVar1)) {
-    uVar2 = LUI_Model_GetOrCreateModelFromPath(uVar5,local_68,true,false);
+  uVar2 = LUI_Model_GetOrCreateModelFromPath(parentNodeIndex,local_68,false,false);
+  if ((uVar2 == 0) && (bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_78), bVar1))
+  {
+    uVar2 = LUI_Model_GetOrCreateModelFromPath(parentNodeIndex,local_68,true,false);
     if (LOCAL_CLIENT_1 < local_78[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
@@ -1442,9 +1446,9 @@ ushort __cdecl LUI_Model_GetModelFromOmnvar(int param_1,OmnvarDef *param_2)
                         );
     }
     if (2 < (int)clientUIActives[(int)local_78[0]].connectionState) {
-      uVar3 = BG_Omnvar_GetIndexByName(param_2->name);
-      pOVar4 = CG_Omnvar_GetData(local_78[0],uVar3);
-      LUI_Model_UpdateModelFromOmnvar(local_78[0],param_2,pOVar4);
+      omnIdx = BG_Omnvar_GetIndexByName(omnvarDef->name);
+      omnvar = CG_Omnvar_GetData(local_78[0],omnIdx);
+      LUI_Model_UpdateModelFromOmnvar(local_78[0],omnvarDef,omnvar);
     }
   }
   return uVar2;
@@ -1456,129 +1460,130 @@ ushort __cdecl LUI_Model_GetModelFromOmnvar(int param_1,OmnvarDef *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-LUI_Model_UpdateModelFromOmnvar(LocalClientNum_t param_1,OmnvarDef *param_2,OmnvarData *param_3)
+LUI_Model_UpdateModelFromOmnvar
+          (LocalClientNum_t localClientNum,OmnvarDef *omnvarDef,OmnvarData *omnvar)
 
 {
   bool bVar1;
-  ushort uVar2;
-  short sVar3;
-  int iVar4;
-  uint uVar5;
-  longlong lVar6;
+  ushort model;
+  short sVar2;
+  int iVar3;
+  uint uVar4;
+  longlong lVar5;
+  char *pcVar6;
   char *pcVar7;
-  char *pcVar8;
-  float fVar9;
+  float fVar8;
   undefined8 uStackX_20;
   
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1);
-  uVar2 = LUI_Model_GetModelFromOmnvar(iVar4,param_2);
+  iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
+  model = LUI_Model_GetModelFromOmnvar(iVar3,omnvarDef);
   bVar1 = Com_GeneratingConstBaselines();
   if (!bVar1) {
-    switch(param_2->type) {
+    switch(omnvarDef->type) {
     case OMNVAR_TYPE_BOOL:
-      bVar1 = (param_3->current).enabled;
-      if (uVar2 == 0) {
+      bVar1 = (omnvar->current).enabled;
+      if (model == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x3c5,
                            ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
       }
-      if ((s_modelNodePool[uVar2].data.dataType != LUI_MODEL_DT_BOOL) ||
-         (s_modelNodePool[uVar2].data.field1_0x8.boolean != bVar1)) {
-        if ((s_modelNodePool[uVar2].data.dataType == LUI_MODEL_DT_STRING) &&
-           (pcVar8 = s_modelNodePool[uVar2].data.field1_0x8.string, pcVar8 != (char *)0x0)) {
-          ntl::nxheap::free((nxheap *)&s_modelStringHeap,pcVar8);
-          s_modelNodePool[uVar2].data.field1_0x8.string = (char *)0x0;
+      if ((s_modelNodePool[model].data.dataType != LUI_MODEL_DT_BOOL) ||
+         (s_modelNodePool[model].data.field1_0x8.boolean != bVar1)) {
+        if ((s_modelNodePool[model].data.dataType == LUI_MODEL_DT_STRING) &&
+           (pcVar7 = s_modelNodePool[model].data.field1_0x8.string, pcVar7 != (char *)0x0)) {
+          ntl::nxheap::free((nxheap *)&s_modelStringHeap,pcVar7);
+          s_modelNodePool[model].data.field1_0x8.string = (char *)0x0;
         }
-        s_modelNodePool[uVar2].data.dataType = LUI_MODEL_DT_BOOL;
-        s_modelNodePool[uVar2].data.field1_0x8.boolean = bVar1;
-        LUI_Model_NotifySubscriptions(uVar2);
+        s_modelNodePool[model].data.dataType = LUI_MODEL_DT_BOOL;
+        s_modelNodePool[model].data.field1_0x8.boolean = bVar1;
+        LUI_Model_NotifySubscriptions(model);
         return;
       }
       break;
     case OMNVAR_TYPE_FLOAT:
-      fVar9 = (param_3->current).value;
-      uStackX_20._0_4_ = fVar9;
-      sVar3 = _fdtest(&uStackX_20);
-      if (sVar3 == 2) {
+      fVar8 = (omnvar->current).value;
+      uStackX_20._0_4_ = fVar8;
+      sVar2 = _fdtest(&uStackX_20);
+      if (sVar2 == 2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x3af,
                            ASSERT_TYPE_ASSERT,"(!isnan( newValue ))","%s");
       }
-      if (uVar2 == 0) {
+      if (model == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x3b0,
                            ASSERT_TYPE_ASSERT,"(nodeIndex != 0)","%s");
       }
-      if ((s_modelNodePool[uVar2].data.dataType != LUI_MODEL_DT_REAL) ||
-         (fVar9 != s_modelNodePool[uVar2].data.field1_0x8.real)) {
-        if ((s_modelNodePool[uVar2].data.dataType == LUI_MODEL_DT_STRING) &&
-           (pcVar8 = s_modelNodePool[uVar2].data.field1_0x8.string, pcVar8 != (char *)0x0)) {
-          ntl::nxheap::free((nxheap *)&s_modelStringHeap,pcVar8);
-          s_modelNodePool[uVar2].data.field1_0x8.string = (char *)0x0;
+      if ((s_modelNodePool[model].data.dataType != LUI_MODEL_DT_REAL) ||
+         (fVar8 != s_modelNodePool[model].data.field1_0x8.real)) {
+        if ((s_modelNodePool[model].data.dataType == LUI_MODEL_DT_STRING) &&
+           (pcVar7 = s_modelNodePool[model].data.field1_0x8.string, pcVar7 != (char *)0x0)) {
+          ntl::nxheap::free((nxheap *)&s_modelStringHeap,pcVar7);
+          s_modelNodePool[model].data.field1_0x8.string = (char *)0x0;
         }
-        s_modelNodePool[uVar2].data.dataType = LUI_MODEL_DT_REAL;
-        s_modelNodePool[uVar2].data.field1_0x8.real = fVar9;
-        LUI_Model_NotifySubscriptions(uVar2);
+        s_modelNodePool[model].data.dataType = LUI_MODEL_DT_REAL;
+        s_modelNodePool[model].data.field1_0x8.real = fVar8;
+        LUI_Model_NotifySubscriptions(model);
       }
       break;
     case OMNVAR_TYPE_INT:
-      if (param_3 == (OmnvarData *)0x0) {
+      if (omnvar == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(data)","%s");
       }
-      if (param_2->type == OMNVAR_TYPE_INT) {
-        LUI_Model_SetInt(uVar2,param_2->minvalue + (param_3->current).integer);
+      if (omnvarDef->type == OMNVAR_TYPE_INT) {
+        LUI_Model_SetInt(model,omnvarDef->minvalue + (omnvar->current).integer);
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xd0,
                          ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_INT)","%s");
     case OMNVAR_TYPE_UINT:
-      LUI_Model_SetInt(uVar2,(param_3->current).integer);
+      LUI_Model_SetInt(model,(omnvar->current).integer);
       return;
     case OMNVAR_TYPE_TIME:
-      uVar5 = CG_Omnvar_GetTime(param_2,param_3,param_1);
-      LUI_Model_SetInt(uVar2,uVar5);
+      uVar4 = CG_Omnvar_GetTime(omnvarDef,omnvar,localClientNum);
+      LUI_Model_SetInt(model,uVar4);
       return;
     case OMNVAR_TYPE_NCS_LUI:
-      iVar4 = BG_Omnvar_GetNCString(param_2,param_3,(char **)&uStackX_20);
-      if (iVar4 != 0) {
-        pcVar8 = (char *)CONCAT44(uStackX_20._4_4_,(float)uStackX_20);
-        if (uVar2 == 0) {
-          iVar4 = 0x3da;
-          pcVar8 = "(nodeIndex != 0)";
+      iVar3 = BG_Omnvar_GetNCString(omnvarDef,omnvar,(char **)&uStackX_20);
+      if (iVar3 != 0) {
+        pcVar7 = (char *)CONCAT44(uStackX_20._4_4_,(float)uStackX_20);
+        if (model == 0) {
+          iVar3 = 0x3da;
+          pcVar7 = "(nodeIndex != 0)";
         }
         else {
-          if (pcVar8 != (char *)0x0) {
-            if (((s_modelNodePool[uVar2].data.dataType != LUI_MODEL_DT_STRING) ||
-                (pcVar7 = s_modelNodePool[uVar2].data.field1_0x8.string, pcVar7 == (char *)0x0)) ||
-               (iVar4 = I_strcmp(pcVar7,pcVar8), iVar4 != 0)) {
-              LUI_Model_WipeData(uVar2);
-              lVar6 = -1;
+          if (pcVar7 != (char *)0x0) {
+            if (((s_modelNodePool[model].data.dataType != LUI_MODEL_DT_STRING) ||
+                (pcVar6 = s_modelNodePool[model].data.field1_0x8.string, pcVar6 == (char *)0x0)) ||
+               (iVar3 = I_strcmp(pcVar6,pcVar7), iVar3 != 0)) {
+              LUI_Model_WipeData(model);
+              lVar5 = -1;
               do {
-                lVar6 = lVar6 + 1;
-              } while (pcVar8[lVar6] != '\0');
-              uVar5 = (int)lVar6 + 1;
-              pcVar7 = ntl::nxheap::allocate((nxheap *)&s_modelStringHeap,(ulonglong)uVar5,4,true);
-              if (pcVar7 == (char *)0x0) {
+                lVar5 = lVar5 + 1;
+              } while (pcVar7[lVar5] != '\0');
+              uVar4 = (int)lVar5 + 1;
+              pcVar6 = ntl::nxheap::allocate((nxheap *)&s_modelStringHeap,(ulonglong)uVar4,4,true);
+              if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",
                                    0x3f2,ASSERT_TYPE_ASSERT,"(newString)","%s");
               }
-              memcpy(pcVar7,pcVar8,(ulonglong)uVar5);
-              s_modelNodePool[uVar2].data.dataType = LUI_MODEL_DT_STRING;
-              s_modelNodePool[uVar2].data.field1_0x8.string = pcVar7;
-              LUI_Model_NotifySubscriptions(uVar2);
+              memcpy(pcVar6,pcVar7,(ulonglong)uVar4);
+              s_modelNodePool[model].data.dataType = LUI_MODEL_DT_STRING;
+              s_modelNodePool[model].data.field1_0x8.string = pcVar6;
+              LUI_Model_NotifySubscriptions(model);
             }
             return;
           }
-          iVar4 = 0x3e0;
-          pcVar8 = "(newValue != 0)";
+          iVar3 = 0x3e0;
+          pcVar7 = "(newValue != 0)";
         }
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",iVar4,
-                           ASSERT_TYPE_ASSERT,pcVar8,"%s");
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",iVar3,
+                           ASSERT_TYPE_ASSERT,pcVar7,"%s");
       }
       break;
     default:
@@ -1602,15 +1607,15 @@ void __cdecl LUI_Model_NotifyPendingSubscriptions(void)
 {
   uint *puVar1;
   ulonglong *puVar2;
-  ushort uVar3;
-  undefined8 uVar4;
-  bool bVar5;
-  ThreadContext TVar6;
-  void *pvVar7;
-  longlong lVar8;
+  ushort model;
+  undefined8 uVar3;
+  bool bVar4;
+  ThreadContext threadContext;
+  void *pvVar5;
+  longlong lVar6;
   
-  pvVar7 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar7 + 0x6258);
+  pvVar5 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar5 + 0x6258);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -1630,8 +1635,8 @@ void __cdecl LUI_Model_NotifyPendingSubscriptions(void)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
-  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar5 + 0x828);
+  if (*puVar2 < (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -1640,44 +1645,44 @@ void __cdecl LUI_Model_NotifyPendingSubscriptions(void)
   *puVar2 = *puVar2 + 8;
   if ((ulonglong *)*puVar2 < puVar2) {
     *(uint **)*puVar2 = puVar1;
-    if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
+    if (*puVar2 <= (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                          ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )"
                          ,"%s");
     }
-    uVar4 = rdtsc();
-    *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x6260) = (int)uVar4;
-    bVar5 = Sys_HasValidCurrentThreadContext();
-    if (bVar5) {
-      TVar6 = Sys_GetCurrentThreadContext();
+    uVar3 = rdtsc();
+    *(int *)((longlong)pvVar5 + (longlong)(int)*puVar1 * 4 + 0x6260) = (int)uVar3;
+    bVar4 = Sys_HasValidCurrentThreadContext();
+    if (bVar4) {
+      threadContext = Sys_GetCurrentThreadContext();
     }
     else {
-      TVar6 = THREAD_CONTEXT_COUNT;
+      threadContext = THREAD_CONTEXT_COUNT;
     }
-    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar6,0x241,(char *)0x0,0);
+    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x241,(char *)0x0,0);
     s_processingSubscriptions = true;
-    lVar8 = (longlong)(s_numDirtyModels + -1);
+    lVar6 = (longlong)(s_numDirtyModels + -1);
     if (-1 < s_numDirtyModels + -1) {
       do {
-        uVar3 = s_dirtyModels[lVar8];
-        if (uVar3 == 0) {
+        model = s_dirtyModels[lVar6];
+        if (model == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x506,
                              ASSERT_TYPE_ASSERT,"(modelNodeIndex != 0)","%s");
         }
         s_numDirtyModels = s_numDirtyModels + -1;
-        if (s_modelNodePool[uVar3].dirty != false) {
-          if (s_modelNodePool[uVar3].keyHash == 0) {
+        if (s_modelNodePool[model].dirty != false) {
+          if (s_modelNodePool[model].keyHash == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_datamodel.cpp",0x50c,
                                ASSERT_TYPE_ASSERT,"(s_modelNodePool[modelNodeIndex].keyHash != 0)",
                                "%s");
           }
-          LUI_Model_NotifySubscriptions(uVar3);
+          LUI_Model_NotifySubscriptions(model);
         }
-        lVar8 = lVar8 + -1;
-      } while (-1 < lVar8);
+        lVar6 = lVar6 + -1;
+      } while (-1 < lVar6);
     }
     s_processingSubscriptions = false;
     Profile_EndInternal((double *)0x0);
@@ -1693,10 +1698,10 @@ void __cdecl LUI_Model_NotifyPendingSubscriptions(void)
 // 142617760  LUI_Model_SetUseImmediateNotifications  (lui/lui_datamodel.cpp:1302)
 // global s_processingSubscriptions 1547d31e2 HighGlobal bool (1)
 
-void __cdecl LUI_Model_SetUseImmediateNotifications(bool param_1)
+void __cdecl LUI_Model_SetUseImmediateNotifications(bool allow)
 
 {
-  s_processingSubscriptions = param_1;
+  s_processingSubscriptions = allow;
   return;
 }
 

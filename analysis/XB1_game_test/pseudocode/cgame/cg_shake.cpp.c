@@ -62,12 +62,12 @@ void __cdecl CG_Shake_Init(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Shake_Reset(LocalClientNum_t param_1)
+void __cdecl CG_Shake_Reset(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   Shake::Reset(&pcVar1->viewShake);
   return;
 }
@@ -78,7 +78,7 @@ void __cdecl CG_Shake_Reset(LocalClientNum_t param_1)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<ShakeImpulse>_>::remove
           (list_head_base<ntl::internal::list_node<ShakeImpulse>_> *this,
-          list_node<ShakeImpulse> *param_1)
+          list_node<ShakeImpulse> *p_node)
 
 {
   list_node_base *plVar1;
@@ -94,33 +94,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<ShakeImpulse>_>::remove
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<ShakeImpulse> *)this) {
+  if (p_node == (list_node<ShakeImpulse> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -130,38 +130,38 @@ ntl::internal::list_head_base<ntl::internal::list_node<ShakeImpulse>_>::remove
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<ShakeImpulse>_>::insert_before
           (list_head_base<ntl::internal::list_node<ShakeImpulse>_> *this,
-          list_node<ShakeImpulse> *param_1,list_node<ShakeImpulse> *param_2)
+          list_node<ShakeImpulse> *p_posNode,list_node<ShakeImpulse> *p_newNode)
 
 {
-  if (param_2 == (list_node<ShakeImpulse> *)0x0) {
+  if (p_newNode == (list_node<ShakeImpulse> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<ShakeImpulse> *)0x0) {
+  if (p_posNode == (list_node<ShakeImpulse> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<ShakeImpulse> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<ShakeImpulse> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -188,30 +188,30 @@ ShakeFinal * __thiscall ShakeFinal::ShakeFinal(ShakeFinal *this)
 // global SHAKE_COMPENSATION_FACTOR 147f9f604 HighGlobal float (4)
 // global DCONST_DVARINT_handheldCameraRepeatPeriodMs 15114dc98 HighGlobal dvar_t * (8)
 
-int __cdecl CG_Shake_CalcXCoord(int param_1,float param_2,int param_3,ShakeFinal *param_4)
+int __cdecl CG_Shake_CalcXCoord(int prevXCoord,float frametimeMs,int axis,ShakeFinal *shakeFinal)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   
-  if (2 < (uint)param_3) {
+  if (2 < (uint)axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0xca,
                        ASSERT_TYPE_ASSERT,"(unsigned)( axis ) < (unsigned)( 3 )",
                        "axis doesn\'t index 3\n\t%i not in [0, %i)");
   }
-  if (0.0 < param_2) {
-    if (2 < (uint)param_3) {
+  if (0.0 < frametimeMs) {
+    if (2 < (uint)axis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    iVar2 = (int)((param_4->m_frequencyBase).v[param_3] * param_4->m_speedScale *
-                  SHAKE_COMPENSATION_FACTOR * param_2);
+    iVar2 = (int)((shakeFinal->m_frequencyBase).v[axis] * shakeFinal->m_speedScale *
+                  SHAKE_COMPENSATION_FACTOR * frametimeMs);
     if (0 < iVar2) {
-      iVar2 = I_clamp(iVar2 + param_1,0,0x7fffffff);
+      iVar2 = I_clamp(iVar2 + prevXCoord,0,0x7fffffff);
       pdVar1 = DCONST_DVARINT_handheldCameraRepeatPeriodMs;
       if (DCONST_DVARINT_handheldCameraRepeatPeriodMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -220,10 +220,10 @@ int __cdecl CG_Shake_CalcXCoord(int param_1,float param_2,int param_3,ShakeFinal
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_handheldCameraRepeatPeriodMs);
-      param_1 = iVar2 % (int)((float)(pdVar1->current).integer * SHAKE_COMPENSATION_FACTOR);
+      prevXCoord = iVar2 % (int)((float)(pdVar1->current).integer * SHAKE_COMPENSATION_FACTOR);
     }
   }
-  return param_1;
+  return prevXCoord;
 }
 
 
@@ -232,95 +232,95 @@ int __cdecl CG_Shake_CalcXCoord(int param_1,float param_2,int param_3,ShakeFinal
 // global DCONST_DVARINT_handheldCameraOctaves 15114dca0 HighGlobal dvar_t * (8)
 // global SHAKE_COMPENSATION_FACTOR 147f9f604 HighGlobal float (4)
 
-float __cdecl CG_Shake_CalcPerlinNoise(int param_1,int param_2,ShakeFinal *param_3)
+float __cdecl CG_Shake_CalcPerlinNoise(int seed,int axis,ShakeFinal *shakeFinal)
 
 {
-  int iVar1;
+  int octaves;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  int iVar4;
-  int iVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  int x;
+  int gridSize;
+  float fVar3;
+  float fVar4;
+  float frequency;
+  float persistence;
   
-  pdVar2 = DCONST_DVARINT_handheldCameraRepeatPeriodMs;
-  if (2 < (uint)param_2) {
+  pdVar1 = DCONST_DVARINT_handheldCameraRepeatPeriodMs;
+  if (2 < (uint)axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  fVar6 = *(float *)((longlong)&param_3->m_amplitudeBase + (longlong)param_2 * 4) *
-          param_3->m_amplitudeScale;
-  fVar7 = 0.0;
-  if (0.0 < fVar6) {
+  fVar3 = *(float *)((longlong)&shakeFinal->m_amplitudeBase + (longlong)axis * 4) *
+          shakeFinal->m_amplitudeScale;
+  fVar4 = 0.0;
+  if (0.0 < fVar3) {
     if (DCONST_DVARINT_handheldCameraRepeatPeriodMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_handheldCameraRepeatPeriodMs);
-    pdVar3 = DCONST_DVARINT_handheldCameraOctaves;
-    iVar5 = (int)((float)(pdVar2->current).integer * SHAKE_COMPENSATION_FACTOR);
+    pdVar2 = DCONST_DVARINT_handheldCameraOctaves;
+    gridSize = (int)((float)(pdVar1->current).integer * SHAKE_COMPENSATION_FACTOR);
     if (DCONST_DVARINT_handheldCameraOctaves == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_handheldCameraOctaves);
-    iVar1 = (pdVar3->current).integer;
-    fVar8 = 0.001 / SHAKE_COMPENSATION_FACTOR;
-    if (2 < (uint)param_2) {
+    octaves = (pdVar2->current).integer;
+    frequency = 0.001 / SHAKE_COMPENSATION_FACTOR;
+    if (2 < (uint)axis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar9 = *(float *)((longlong)&param_3->m_persistenceBase + (longlong)param_2 * 4) *
-            param_3->m_persistenceScale;
-    iVar4 = base_vec3_t<int>::operator[]((base_vec3_t<int> *)&(param_3->m_xCoord)._s_1,param_2);
-    if (fVar8 <= fVar7) {
+    persistence = *(float *)((longlong)&shakeFinal->m_persistenceBase + (longlong)axis * 4) *
+                  shakeFinal->m_persistenceScale;
+    x = base_vec3_t<int>::operator[]((base_vec3_t<int> *)&(shakeFinal->m_xCoord)._s_1,axis);
+    if (frequency <= fVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x298,ASSERT_TYPE_ASSERT,"( 0.0f ) < ( frequency )","%s < %s\n\t%g, %g");
     }
-    if (7 < iVar1 - 1U) {
+    if (7 < octaves - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x299,ASSERT_TYPE_ASSERT,"( 1 ) <= ( octaves ) && ( octaves ) <= ( (8) )",
                          "octaves not in [1, MAX_PERLIN_NOISE_OCTAVES]\n\t%i not in [%i, %i]");
     }
-    if (iVar5 < 1) {
+    if (gridSize < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x29a,ASSERT_TYPE_ASSERT,"(gridSize > 0)",
                          "%s\n\tPhysics: Trying to get Perlin Noise 2D with an invalid Grid Side");
     }
-    if ((iVar4 < 0) || (iVar5 <= iVar4)) {
+    if ((x < 0) || (gridSize <= x)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x29b,ASSERT_TYPE_ASSERT,"(x >= 0 && x < gridSize)",
                          "%s\n\tPhysics: Trying to get Perlin Noise 2D out of bounds for X. It must be 0..GridSide-1"
                         );
     }
-    if (iVar5 < 1) {
+    if (gridSize < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x29c,ASSERT_TYPE_ASSERT,"(y >= 0 && y < gridSize)",
                          "%s\n\tPhysics: Trying to get Perlin Noise 2D out of bounds for Y. It must be 0..GridSide-1"
                         );
     }
-    fVar6 = HavokPhysics_GetPerlinNoise2dValue
-                      (param_1 + param_2,fVar8,fVar6,iVar1,fVar9,iVar5,iVar4,0);
+    fVar3 = HavokPhysics_GetPerlinNoise2dValue
+                      (seed + axis,frequency,fVar3,octaves,persistence,gridSize,x,0);
   }
   else {
-    fVar6 = 0.0;
+    fVar3 = 0.0;
   }
-  return fVar6;
+  return fVar3;
 }
 
 
@@ -363,26 +363,27 @@ float __cdecl CG_Shake_CalcPerlinNoise(int param_1,int param_2,ShakeFinal *param
 
 void __cdecl
 CG_Shake_CalcHandheldCamera
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (LocalClientNum_t localClientNum,vec3_t *outHandheldTranslation,
+          vec3_t *outImpulseTranslation,vec3_t *outHandheldAngles,vec3_t *outImpulseAngles)
 
 {
-  playerState_s *ppVar1;
-  float fVar2;
-  int iVar3;
-  dvar_t *pdVar4;
-  char cVar5;
-  vec3_t *pvVar6;
-  bool bVar7;
-  cg_t *pcVar8;
-  BgWeaponMap *pBVar9;
-  CameraDef *pCVar10;
-  int iVar11;
-  vec3_t *pvVar12;
-  int iVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
+  playerState_s *ps;
+  float fVar1;
+  int seed;
+  dvar_t *pdVar2;
+  char cVar3;
+  vec3_t *pvVar4;
+  bool bVar5;
+  cg_t *pcVar6;
+  BgWeaponMap *weaponMap;
+  CameraDef *pCVar7;
+  int iVar8;
+  vec3_t *pvVar9;
+  int axis;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
   undefined1 auStackY_1e8 [32];
   bool local_1a0;
   char local_19f;
@@ -409,38 +410,38 @@ CG_Shake_CalcHandheldCamera
   base_vec3_t<int> local_90;
   ulonglong local_80;
   
-  pdVar4 = DCONST_DVARBOOL_handheldCameraEnabled;
+  pdVar2 = DCONST_DVARBOOL_handheldCameraEnabled;
   local_80 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  local_19c = param_1;
-  local_188 = param_3;
+  local_19c = localClientNum;
+  local_188 = outImpulseTranslation;
   if (DCONST_DVARBOOL_handheldCameraEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_handheldCameraEnabled);
-  if ((pdVar4->current).enabled != false) {
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar8 == (cg_t *)0x0) {
+  if ((pdVar2->current).enabled != false) {
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar6 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x11f,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    ppVar1 = &pcVar8->predictedPlayerState;
-    bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&(pcVar8->predictedPlayerState).otherFlags,ACTIVE,0x1f);
-    if ((!bVar7) &&
-       (bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagInternal(&(pcVar8->predictedPlayerState).otherFlags,ACTIVE,0x20), !bVar7))
+    ps = &pcVar6->predictedPlayerState;
+    bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal(&(pcVar6->predictedPlayerState).otherFlags,ACTIVE,0x1f);
+    if ((!bVar5) &&
+       (bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                ::TestFlagInternal(&(pcVar6->predictedPlayerState).otherFlags,ACTIVE,0x20), !bVar5))
     {
-      pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(local_19c);
-      local_190 = BG_GetViewmodelOrOffhandADSSupportWeapon(pBVar9,ppVar1,&local_1a0);
-      fVar14 = (pcVar8->weaponPosFracAnimData).correctedWeaponPosFrac;
-      bVar7 = BG_IsUsingOffhandGestureWeaponADSSupport(pBVar9,ppVar1);
-      if (bVar7) {
-        fVar14 = BG_GetOffhandAdsFrac(ppVar1);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(local_19c);
+      local_190 = BG_GetViewmodelOrOffhandADSSupportWeapon(weaponMap,ps,&local_1a0);
+      fVar10 = (pcVar6->weaponPosFracAnimData).correctedWeaponPosFrac;
+      bVar5 = BG_IsUsingOffhandGestureWeaponADSSupport(weaponMap,ps);
+      if (bVar5) {
+        fVar10 = BG_GetOffhandAdsFrac(ps);
       }
-      iVar13 = 0;
+      axis = 0;
       local_180 = ZEXT1232(ZEXT812(0));
       local_150._4_8_ = 0;
       local_150.v[0] = 0;
@@ -465,55 +466,56 @@ CG_Shake_CalcHandheldCamera
       local_90.v[0] = 0;
       local_140 = local_180;
       local_c0 = local_100;
-      Shake::Update(&pcVar8->viewShake,local_19c,(ShakeFinal *)local_180,(ShakeFinal *)local_140,
+      Shake::Update(&pcVar6->viewShake,local_19c,(ShakeFinal *)local_180,(ShakeFinal *)local_140,
                     (ShakeFinal *)local_100,(ShakeFinal *)local_c0);
       BG_GetADSHandheldCamScale
-                (ppVar1,&(pcVar8->scopeToggleInfo).fractionInfo,local_190,local_1a0,&local_198,
+                (ps,&(pcVar6->scopeToggleInfo).fractionInfo,local_190,local_1a0,&local_198,
                  &local_194);
-      fVar16 = 1.0;
-      fVar17 = fVar14 * local_198 + (1.0 - fVar14);
-      fVar14 = fVar14 * local_194 + (1.0 - fVar14);
-      pvVar12 = param_2;
-      iVar11 = iVar13;
+      fVar12 = 1.0;
+      fVar13 = fVar10 * local_198 + (1.0 - fVar10);
+      fVar10 = fVar10 * local_194 + (1.0 - fVar10);
+      pvVar9 = outHandheldTranslation;
+      iVar8 = axis;
       do {
-        fVar15 = CG_Shake_CalcPerlinNoise(SHAKE_ROTATION_SEED,iVar11,(ShakeFinal *)local_180);
-        iVar3 = SHAKE_TRANSLATION_SEED;
-        *(float *)(((longlong)param_4 - (longlong)param_2) + (longlong)pvVar12) = fVar15;
-        fVar15 = CG_Shake_CalcPerlinNoise(iVar3,iVar11,(ShakeFinal *)local_140);
-        pvVar6 = local_188;
-        pvVar12->v[0] = fVar15;
-        pvVar12 = (vec3_t *)(pvVar12->v + 1);
-        iVar11 = iVar11 + 1;
-      } while (iVar11 < 3);
-      if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-          (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-         (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+        fVar11 = CG_Shake_CalcPerlinNoise(SHAKE_ROTATION_SEED,iVar8,(ShakeFinal *)local_180);
+        seed = SHAKE_TRANSLATION_SEED;
+        *(float *)(((longlong)outHandheldAngles - (longlong)outHandheldTranslation) +
+                  (longlong)pvVar9) = fVar11;
+        fVar11 = CG_Shake_CalcPerlinNoise(seed,iVar8,(ShakeFinal *)local_140);
+        pvVar4 = local_188;
+        pvVar9->v[0] = fVar11;
+        pvVar9 = (vec3_t *)(pvVar9->v + 1);
+        iVar8 = iVar8 + 1;
+      } while (iVar8 < 3);
+      if (((((uint)outHandheldAngles->v[0] & 0x7f800000) == 0x7f800000) ||
+          (((uint)outHandheldAngles->v[1] & 0x7f800000) == 0x7f800000)) ||
+         (((uint)outHandheldAngles->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x14c,
                            ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( outHandheldAngles )[0] ) && !IS_NAN( ( outHandheldAngles )[1] ) && !IS_NAN( ( outHandheldAngles )[2] ) )"
                            ,"%s");
       }
-      if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-          (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-         (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+      if (((((uint)outHandheldTranslation->v[0] & 0x7f800000) == 0x7f800000) ||
+          (((uint)outHandheldTranslation->v[1] & 0x7f800000) == 0x7f800000)) ||
+         (((uint)outHandheldTranslation->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x14d,
                            ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( outHandheldTranslation )[0] ) && !IS_NAN( ( outHandheldTranslation )[1] ) && !IS_NAN( ( outHandheldTranslation )[2] ) )"
                            ,"%s");
       }
-      param_4->v[0] = fVar17 * param_4->v[0];
-      param_4->v[1] = fVar17 * param_4->v[1];
-      param_4->v[2] = fVar17 * param_4->v[2];
-      param_2->v[1] = fVar14 * param_2->v[1];
-      param_2->v[2] = fVar14 * param_2->v[2];
-      param_2->v[0] = fVar14 * param_2->v[0];
-      *(undefined8 *)param_5 = 0;
-      param_5->v[2] = 0.0;
+      outHandheldAngles->v[0] = fVar13 * outHandheldAngles->v[0];
+      outHandheldAngles->v[1] = fVar13 * outHandheldAngles->v[1];
+      outHandheldAngles->v[2] = fVar13 * outHandheldAngles->v[2];
+      outHandheldTranslation->v[1] = fVar10 * outHandheldTranslation->v[1];
+      outHandheldTranslation->v[2] = fVar10 * outHandheldTranslation->v[2];
+      outHandheldTranslation->v[0] = fVar10 * outHandheldTranslation->v[0];
+      *(undefined8 *)outImpulseAngles = 0;
+      outImpulseAngles->v[2] = 0.0;
       *(undefined8 *)local_188 = 0;
       local_188->v[2] = 0.0;
-      pdVar4 = DCONST_DVARBOOL_handheldCameraImpulsesEnabled;
+      pdVar2 = DCONST_DVARBOOL_handheldCameraImpulsesEnabled;
       if (DCONST_DVARBOOL_handheldCameraImpulsesEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -521,47 +523,48 @@ CG_Shake_CalcHandheldCamera
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_handheldCameraImpulsesEnabled);
-      local_19f = (pdVar4->current).enabled;
+      local_19f = (pdVar2->current).enabled;
       if ((bool)local_19f != false) {
-        pvVar12 = pvVar6;
+        pvVar9 = pvVar4;
         do {
-          fVar15 = CG_Shake_CalcPerlinNoise
-                             (SHAKE_ROTATION_IMPULSE_SEED,iVar13,(ShakeFinal *)local_100);
-          iVar11 = SHAKE_TRANSLATION_IMPULSE_SEED;
-          *(float *)(((longlong)param_5 - (longlong)pvVar6) + (longlong)pvVar12) =
-               fVar15 + *(float *)(((longlong)param_5 - (longlong)pvVar6) + (longlong)pvVar12);
-          fVar15 = CG_Shake_CalcPerlinNoise(iVar11,iVar13,(ShakeFinal *)local_c0);
-          iVar13 = iVar13 + 1;
-          pvVar12->v[0] = fVar15 + pvVar12->v[0];
-          pvVar12 = (vec3_t *)(pvVar12->v + 1);
-        } while (iVar13 < 3);
-        if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-            (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)param_5->v[2] & 0x7f800000) == 0x7f800000)) {
+          fVar11 = CG_Shake_CalcPerlinNoise
+                             (SHAKE_ROTATION_IMPULSE_SEED,axis,(ShakeFinal *)local_100);
+          iVar8 = SHAKE_TRANSLATION_IMPULSE_SEED;
+          *(float *)(((longlong)outImpulseAngles - (longlong)pvVar4) + (longlong)pvVar9) =
+               fVar11 + *(float *)(((longlong)outImpulseAngles - (longlong)pvVar4) +
+                                  (longlong)pvVar9);
+          fVar11 = CG_Shake_CalcPerlinNoise(iVar8,axis,(ShakeFinal *)local_c0);
+          axis = axis + 1;
+          pvVar9->v[0] = fVar11 + pvVar9->v[0];
+          pvVar9 = (vec3_t *)(pvVar9->v + 1);
+        } while (axis < 3);
+        if (((((uint)outImpulseAngles->v[0] & 0x7f800000) == 0x7f800000) ||
+            (((uint)outImpulseAngles->v[1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)outImpulseAngles->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x15f,
                              ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( outImpulseAngles )[0] ) && !IS_NAN( ( outImpulseAngles )[1] ) && !IS_NAN( ( outImpulseAngles )[2] ) )"
                              ,"%s");
         }
-        if (((((uint)pvVar6->v[0] & 0x7f800000) == 0x7f800000) ||
-            (((uint)pvVar6->v[1] & 0x7f800000) == 0x7f800000)) ||
-           (((uint)pvVar6->v[2] & 0x7f800000) == 0x7f800000)) {
+        if (((((uint)pvVar4->v[0] & 0x7f800000) == 0x7f800000) ||
+            (((uint)pvVar4->v[1] & 0x7f800000) == 0x7f800000)) ||
+           (((uint)pvVar4->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x160,
                              ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( outImpulseTranslation )[0] ) && !IS_NAN( ( outImpulseTranslation )[1] ) && !IS_NAN( ( outImpulseTranslation )[2] ) )"
                              ,"%s");
         }
-        param_5->v[0] = fVar17 * param_5->v[0];
-        param_5->v[2] = fVar17 * param_5->v[2];
-        param_5->v[1] = fVar17 * param_5->v[1];
-        pvVar6->v[0] = fVar14 * pvVar6->v[0];
-        pvVar6->v[2] = fVar14 * pvVar6->v[2];
-        pvVar6->v[1] = fVar14 * pvVar6->v[1];
+        outImpulseAngles->v[0] = fVar13 * outImpulseAngles->v[0];
+        outImpulseAngles->v[2] = fVar13 * outImpulseAngles->v[2];
+        outImpulseAngles->v[1] = fVar13 * outImpulseAngles->v[1];
+        pvVar4->v[0] = fVar10 * pvVar4->v[0];
+        pvVar4->v[2] = fVar10 * pvVar4->v[2];
+        pvVar4->v[1] = fVar10 * pvVar4->v[1];
       }
-      cVar5 = local_19f;
-      pdVar4 = DVARFLT_handheldCameraRotationScale;
+      cVar3 = local_19f;
+      pdVar2 = DVARFLT_handheldCameraRotationScale;
       if (DVARFLT_handheldCameraRotationScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -569,18 +572,18 @@ CG_Shake_CalcHandheldCamera
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_handheldCameraRotationScale);
-      fVar14 = (pdVar4->current).value;
-      if (fVar14 != fVar16) {
-        param_4->v[0] = fVar14 * param_4->v[0];
-        param_4->v[2] = fVar14 * param_4->v[2];
-        param_4->v[1] = fVar14 * param_4->v[1];
-        if (cVar5 != '\0') {
-          param_5->v[0] = fVar14 * param_5->v[0];
-          param_5->v[2] = fVar14 * param_5->v[2];
-          param_5->v[1] = fVar14 * param_5->v[1];
+      fVar10 = (pdVar2->current).value;
+      if (fVar10 != fVar12) {
+        outHandheldAngles->v[0] = fVar10 * outHandheldAngles->v[0];
+        outHandheldAngles->v[2] = fVar10 * outHandheldAngles->v[2];
+        outHandheldAngles->v[1] = fVar10 * outHandheldAngles->v[1];
+        if (cVar3 != '\0') {
+          outImpulseAngles->v[0] = fVar10 * outImpulseAngles->v[0];
+          outImpulseAngles->v[2] = fVar10 * outImpulseAngles->v[2];
+          outImpulseAngles->v[1] = fVar10 * outImpulseAngles->v[1];
         }
       }
-      pdVar4 = DVARFLT_handheldCameraTranslationScale;
+      pdVar2 = DVARFLT_handheldCameraTranslationScale;
       if (DVARFLT_handheldCameraTranslationScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -588,38 +591,38 @@ CG_Shake_CalcHandheldCamera
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_handheldCameraTranslationScale);
-      fVar14 = (pdVar4->current).value;
-      if (fVar14 != fVar16) {
-        param_2->v[0] = fVar14 * param_2->v[0];
-        param_2->v[2] = fVar14 * param_2->v[2];
-        param_2->v[1] = fVar14 * param_2->v[1];
-        if (cVar5 != '\0') {
-          pvVar6->v[0] = fVar14 * pvVar6->v[0];
-          pvVar6->v[2] = fVar14 * pvVar6->v[2];
-          pvVar6->v[1] = fVar14 * pvVar6->v[1];
+      fVar10 = (pdVar2->current).value;
+      if (fVar10 != fVar12) {
+        outHandheldTranslation->v[0] = fVar10 * outHandheldTranslation->v[0];
+        outHandheldTranslation->v[2] = fVar10 * outHandheldTranslation->v[2];
+        outHandheldTranslation->v[1] = fVar10 * outHandheldTranslation->v[1];
+        if (cVar3 != '\0') {
+          pvVar4->v[0] = fVar10 * pvVar4->v[0];
+          pvVar4->v[2] = fVar10 * pvVar4->v[2];
+          pvVar4->v[1] = fVar10 * pvVar4->v[1];
         }
       }
-      pCVar10 = CG_Camera_Active_TryGetDef(local_19c);
-      if ((pCVar10 != (CameraDef *)0x0) && (pCVar10->profile == CAMERAPROFILE_FIRST_PERSON_VIEW)) {
-        fVar14 = (pCVar10->firstPerson).handheldCameraTransScale;
-        fVar17 = (pCVar10->firstPerson).handheldCameraRotScale;
-        fVar15 = (pCVar10->firstPerson).handheldCameraImpulseTransScale;
-        fVar2 = (pCVar10->firstPerson).handheldCameraImpulseRotScale;
-        if (((fVar14 != fVar16) || ((fVar17 != fVar16 || (fVar15 != fVar16)))) || (fVar2 != fVar16))
+      pCVar7 = CG_Camera_Active_TryGetDef(local_19c);
+      if ((pCVar7 != (CameraDef *)0x0) && (pCVar7->profile == CAMERAPROFILE_FIRST_PERSON_VIEW)) {
+        fVar10 = (pCVar7->firstPerson).handheldCameraTransScale;
+        fVar13 = (pCVar7->firstPerson).handheldCameraRotScale;
+        fVar11 = (pCVar7->firstPerson).handheldCameraImpulseTransScale;
+        fVar1 = (pCVar7->firstPerson).handheldCameraImpulseRotScale;
+        if (((fVar10 != fVar12) || ((fVar13 != fVar12 || (fVar11 != fVar12)))) || (fVar1 != fVar12))
         {
-          param_4->v[0] = fVar17 * param_4->v[0];
-          param_4->v[2] = fVar17 * param_4->v[2];
-          param_4->v[1] = fVar17 * param_4->v[1];
-          param_2->v[0] = fVar14 * param_2->v[0];
-          param_2->v[2] = fVar14 * param_2->v[2];
-          param_2->v[1] = fVar14 * param_2->v[1];
-          if (cVar5 != '\0') {
-            param_5->v[0] = fVar2 * param_5->v[0];
-            param_5->v[2] = fVar2 * param_5->v[2];
-            param_5->v[1] = fVar2 * param_5->v[1];
-            pvVar6->v[0] = fVar15 * pvVar6->v[0];
-            pvVar6->v[2] = fVar15 * pvVar6->v[2];
-            pvVar6->v[1] = fVar15 * pvVar6->v[1];
+          outHandheldAngles->v[0] = fVar13 * outHandheldAngles->v[0];
+          outHandheldAngles->v[2] = fVar13 * outHandheldAngles->v[2];
+          outHandheldAngles->v[1] = fVar13 * outHandheldAngles->v[1];
+          outHandheldTranslation->v[0] = fVar10 * outHandheldTranslation->v[0];
+          outHandheldTranslation->v[2] = fVar10 * outHandheldTranslation->v[2];
+          outHandheldTranslation->v[1] = fVar10 * outHandheldTranslation->v[1];
+          if (cVar3 != '\0') {
+            outImpulseAngles->v[0] = fVar1 * outImpulseAngles->v[0];
+            outImpulseAngles->v[2] = fVar1 * outImpulseAngles->v[2];
+            outImpulseAngles->v[1] = fVar1 * outImpulseAngles->v[1];
+            pvVar4->v[0] = fVar11 * pvVar4->v[0];
+            pvVar4->v[2] = fVar11 * pvVar4->v[2];
+            pvVar4->v[1] = fVar11 * pvVar4->v[1];
           }
         }
       }
@@ -633,13 +636,15 @@ CG_Shake_CalcHandheldCamera
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Shake_CalcHandheldCameraCmd(void *param_1)
+void __cdecl CG_Shake_CalcHandheldCameraCmd(void *data)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *outHandheldTranslation;
   
-  pvVar1 = *(vec3_t **)((longlong)param_1 + 8);
-  CG_Shake_CalcHandheldCamera(*(LocalClientNum_t *)param_1,pvVar1,pvVar1 + 1,pvVar1 + 2,pvVar1 + 3);
+  outHandheldTranslation = *(vec3_t **)((longlong)data + 8);
+  CG_Shake_CalcHandheldCamera
+            (*(LocalClientNum_t *)data,outHandheldTranslation,outHandheldTranslation + 1,
+             outHandheldTranslation + 2,outHandheldTranslation + 3);
   return;
 }
 
@@ -652,8 +657,9 @@ void __cdecl CG_Shake_CalcHandheldCameraCmd(void *param_1)
 
 void __cdecl
 CG_Shake_ApplyHandheldCamera
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec3_t *param_6,vec3_t *param_7)
+          (LocalClientNum_t localClientNum,vec3_t *inHandheldTranslation,
+          vec3_t *inImpulseTranslation,vec3_t *inHandheldAngles,vec3_t *inImpulseAngles,
+          vec3_t *inOutOrigin,vec3_t *inOutAngles)
 
 {
   float fVar1;
@@ -668,70 +674,70 @@ CG_Shake_ApplyHandheldCamera
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (((((uint)param_6->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_6->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_6->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)inOutOrigin->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)inOutOrigin->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)inOutOrigin->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x1a0,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( inOutOrigin )[0] ) && !IS_NAN( ( inOutOrigin )[1] ) && !IS_NAN( ( inOutOrigin )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_7->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_7->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_7->v[2] & 0x7f800000) != 0x7f800000)) {
-    AnglesToAxis(param_7,&local_a0);
-    if (param_2 == &local_b0) {
+  if (((((uint)inOutAngles->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)inOutAngles->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)inOutAngles->v[2] & 0x7f800000) != 0x7f800000)) {
+    AnglesToAxis(inOutAngles,&local_a0);
+    if (inHandheldTranslation == &local_b0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                          ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
     }
-    fVar1 = param_2->v[1];
-    fVar2 = param_2->v[0];
-    fVar3 = param_2->v[2];
-    param_6->v[0] =
+    fVar1 = inHandheldTranslation->v[1];
+    fVar2 = inHandheldTranslation->v[0];
+    fVar3 = inHandheldTranslation->v[2];
+    inOutOrigin->v[0] =
          fVar2 * (float)local_a0._0_4_ + fVar1 * (float)local_a0._12_4_ +
-         fVar3 * (float)local_a0._24_4_ + param_6->v[0];
-    param_6->v[2] =
+         fVar3 * (float)local_a0._24_4_ + inOutOrigin->v[0];
+    inOutOrigin->v[2] =
          fVar2 * (float)local_a0._8_4_ + fVar1 * (float)local_a0._20_4_ +
-         fVar3 * (float)local_a0._32_4_ + param_6->v[2];
-    param_6->v[1] =
+         fVar3 * (float)local_a0._32_4_ + inOutOrigin->v[2];
+    inOutOrigin->v[1] =
          fVar2 * (float)local_a0._4_4_ + fVar1 * (float)local_a0._16_4_ +
-         fVar3 * (float)local_a0._28_4_ + param_6->v[1];
-    if (param_3 == &local_b0) {
+         fVar3 * (float)local_a0._28_4_ + inOutOrigin->v[1];
+    if (inImpulseTranslation == &local_b0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                          ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
     }
-    fVar1 = param_3->v[1];
-    fVar2 = param_3->v[0];
-    fVar3 = param_3->v[2];
+    fVar1 = inImpulseTranslation->v[1];
+    fVar2 = inImpulseTranslation->v[0];
+    fVar3 = inImpulseTranslation->v[2];
     fVar5 = fVar2 * (float)local_a0._0_4_ + fVar1 * (float)local_a0._12_4_ +
-            fVar3 * (float)local_a0._24_4_ + param_6->v[0];
+            fVar3 * (float)local_a0._24_4_ + inOutOrigin->v[0];
     fVar6 = fVar2 * (float)local_a0._4_4_ + fVar1 * (float)local_a0._16_4_ +
-            fVar3 * (float)local_a0._28_4_ + param_6->v[1];
+            fVar3 * (float)local_a0._28_4_ + inOutOrigin->v[1];
     fVar1 = fVar2 * (float)local_a0._8_4_ + fVar1 * (float)local_a0._20_4_ +
-            fVar3 * (float)local_a0._32_4_ + param_6->v[2];
-    param_6->v[0] = fVar5;
-    param_6->v[1] = fVar6;
-    param_6->v[2] = fVar1;
+            fVar3 * (float)local_a0._32_4_ + inOutOrigin->v[2];
+    inOutOrigin->v[0] = fVar5;
+    inOutOrigin->v[1] = fVar6;
+    inOutOrigin->v[2] = fVar1;
     if (((((uint)fVar5 & 0x7f800000) != 0x7f800000) && (((uint)fVar6 & 0x7f800000) != 0x7f800000))
        && (((uint)fVar1 & 0x7f800000) != 0x7f800000)) {
-      fVar1 = param_4->v[0];
-      fVar2 = param_7->v[0];
-      param_7->v[0] = fVar1 + fVar2;
-      fVar3 = param_4->v[1];
-      fVar5 = param_7->v[1];
-      param_7->v[1] = fVar3 + fVar5;
-      fVar6 = param_4->v[2];
-      fVar4 = param_7->v[2];
-      param_7->v[2] = fVar6 + fVar4;
-      fVar1 = fVar1 + fVar2 + param_5->v[0];
-      param_7->v[0] = fVar1;
-      fVar2 = fVar3 + fVar5 + param_5->v[1];
-      param_7->v[1] = fVar2;
-      fVar3 = fVar6 + fVar4 + param_5->v[2];
-      param_7->v[2] = fVar3;
+      fVar1 = inHandheldAngles->v[0];
+      fVar2 = inOutAngles->v[0];
+      inOutAngles->v[0] = fVar1 + fVar2;
+      fVar3 = inHandheldAngles->v[1];
+      fVar5 = inOutAngles->v[1];
+      inOutAngles->v[1] = fVar3 + fVar5;
+      fVar6 = inHandheldAngles->v[2];
+      fVar4 = inOutAngles->v[2];
+      inOutAngles->v[2] = fVar6 + fVar4;
+      fVar1 = fVar1 + fVar2 + inImpulseAngles->v[0];
+      inOutAngles->v[0] = fVar1;
+      fVar2 = fVar3 + fVar5 + inImpulseAngles->v[1];
+      inOutAngles->v[1] = fVar2;
+      fVar3 = fVar6 + fVar4 + inImpulseAngles->v[2];
+      inOutAngles->v[2] = fVar3;
       if (((((uint)fVar1 & 0x7f800000) != 0x7f800000) && (((uint)fVar2 & 0x7f800000) != 0x7f800000))
          && (((uint)fVar3 & 0x7f800000) != 0x7f800000)) {
         return;
@@ -880,73 +886,74 @@ void __thiscall Shake::Reset(Shake *this)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-Shake::Update(Shake *this,LocalClientNum_t param_1,ShakeFinal *param_2,ShakeFinal *param_3,
-             ShakeFinal *param_4,ShakeFinal *param_5)
+Shake::Update(Shake *this,LocalClientNum_t localClientNum,ShakeFinal *outRotation,
+             ShakeFinal *outTranslation,ShakeFinal *outImpulseRotation,
+             ShakeFinal *outImpulseTranslation)
 
 {
   undefined1 *puVar1;
   undefined8 *puVar2;
   list_node<ShakeImpulse> *plVar3;
-  list_node<ShakeImpulse> *plVar4;
-  undefined8 *puVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  uint uVar8;
-  int iVar9;
-  cg_t *pcVar10;
-  CinematicMotionDef *pCVar11;
-  BgWeaponMap *pBVar12;
-  uint uVar13;
-  base_vec3_t<int> *pbVar14;
-  uint uVar15;
-  longlong lVar16;
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  list_node<ShakeImpulse> *p_node;
+  undefined8 *puVar4;
+  dvar_t *pdVar5;
+  bool bVar6;
+  uint index;
+  int iVar7;
+  cg_t *pcVar8;
+  CinematicMotionDef *pCVar9;
+  BgWeaponMap *weaponMap;
+  uint uVar10;
+  base_vec3_t<int> *pbVar11;
+  uint uVar12;
+  longlong lVar13;
+  float fVar14;
+  float frametimeMs;
+  undefined1 auVar15 [64];
   
-  if (param_2 == (ShakeFinal *)0x0) {
+  if (outRotation == (ShakeFinal *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x1ed,
                        ASSERT_TYPE_ASSERT,"( outRotation ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_3 == (ShakeFinal *)0x0) {
+  if (outTranslation == (ShakeFinal *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x1ee,
                        ASSERT_TYPE_ASSERT,"( outTranslation ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_4 == (ShakeFinal *)0x0) {
+  if (outImpulseRotation == (ShakeFinal *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x1ef,
                        ASSERT_TYPE_ASSERT,"( outImpulseRotation ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (param_5 == (ShakeFinal *)0x0) {
+  if (outImpulseTranslation == (ShakeFinal *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x1f0,
                        ASSERT_TYPE_ASSERT,"( outImpulseTranslation ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar10 == (cg_t *)0x0) {
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar8 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",499,
                        ASSERT_TYPE_ASSERT,"( cgameGlob ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  pCVar11 = CG_Skydive_GetCinematicMotionDef(param_1,&pcVar10->predictedPlayerState);
-  if (pCVar11 == (CinematicMotionDef *)0x0) {
-    pBVar12 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pCVar11 = BG_Suit_GetCinematicMotionDef(&pcVar10->predictedPlayerState,pBVar12);
-    uVar8 = CG_ViewMotion_GetCinematicMotionIndexForPtr(pCVar11);
-    uVar15 = (pcVar10->predictedPlayerState).cinematicMotionOverride;
-    if (uVar15 != 0x1f) {
-      uVar8 = uVar15;
+  pCVar9 = CG_Skydive_GetCinematicMotionDef(localClientNum,&pcVar8->predictedPlayerState);
+  if (pCVar9 == (CinematicMotionDef *)0x0) {
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    pCVar9 = BG_Suit_GetCinematicMotionDef(&pcVar8->predictedPlayerState,weaponMap);
+    index = CG_ViewMotion_GetCinematicMotionIndexForPtr(pCVar9);
+    uVar12 = (pcVar8->predictedPlayerState).cinematicMotionOverride;
+    if (uVar12 != 0x1f) {
+      index = uVar12;
     }
   }
   else {
-    uVar8 = CG_ViewMotion_GetCinematicMotionIndexForPtr(pCVar11);
+    index = CG_ViewMotion_GetCinematicMotionIndexForPtr(pCVar9);
   }
-  pCVar11 = CG_ViewMotion_GetCinematicMotionDef(uVar8);
-  if (pCVar11 == (CinematicMotionDef *)0x0) {
+  pCVar9 = CG_ViewMotion_GetCinematicMotionDef(index);
+  if (pCVar9 == (CinematicMotionDef *)0x0) {
     this->m_initialized = false;
   }
   else {
@@ -954,24 +961,24 @@ Shake::Update(Shake *this,LocalClientNum_t param_1,ShakeFinal *param_2,ShakeFina
       Reset(this);
     }
     if (this->m_curMotionIndex == 0x1f) {
-      this->m_curMotionIndex = uVar8;
-      this->m_goalMotionIndex = uVar8;
+      this->m_curMotionIndex = index;
+      this->m_goalMotionIndex = index;
     }
-    fVar17 = Com_GetTimescaleForSv();
-    fVar17 = fVar17 * cls.frametime_base;
-    auVar19 = ZEXT464((uint)fVar17);
-    fVar18 = fVar17 * 1000.0;
-    ShakeState::Update(this->m_shakeState + this->m_curStateIndex,param_1,fVar17,
+    fVar14 = Com_GetTimescaleForSv();
+    fVar14 = fVar14 * cls.frametime_base;
+    auVar15 = ZEXT464((uint)fVar14);
+    frametimeMs = fVar14 * 1000.0;
+    ShakeState::Update(this->m_shakeState + this->m_curStateIndex,localClientNum,fVar14,
                        this->m_curMotionIndex);
-    iVar9 = pcVar10->time;
+    iVar7 = pcVar8->time;
     if ((this->m_impulseManager).m_initialized == false) {
       puVar1 = &(this->m_impulseManager).m_impulseList.field_0x1c8;
-      puVar5 = *(undefined8 **)&(this->m_impulseManager).m_impulseList.field_0x1d0;
-      while (puVar5 != (undefined8 *)puVar1) {
-        puVar2 = (undefined8 *)puVar5[1];
-        *puVar5 = *(undefined8 *)&(this->m_impulseManager).m_impulseList.field_0x1c0;
-        *(undefined8 **)&(this->m_impulseManager).m_impulseList.field_0x1c0 = puVar5;
-        puVar5 = puVar2;
+      puVar4 = *(undefined8 **)&(this->m_impulseManager).m_impulseList.field_0x1d0;
+      while (puVar4 != (undefined8 *)puVar1) {
+        puVar2 = (undefined8 *)puVar4[1];
+        *puVar4 = *(undefined8 *)&(this->m_impulseManager).m_impulseList.field_0x1c0;
+        *(undefined8 **)&(this->m_impulseManager).m_impulseList.field_0x1c0 = puVar4;
+        puVar4 = puVar2;
       }
       *(undefined1 **)puVar1 = puVar1;
       *(undefined1 **)&(this->m_impulseManager).m_impulseList.field_0x1d0 = puVar1;
@@ -980,39 +987,39 @@ Shake::Update(Shake *this,LocalClientNum_t param_1,ShakeFinal *param_2,ShakeFina
       (this->m_impulseManager).m_debugYAxisScale = 1.0;
     }
     puVar1 = &(this->m_impulseManager).m_impulseList.field_0x1c8;
-    plVar4 = *(list_node<ShakeImpulse> **)&(this->m_impulseManager).m_impulseList.field_0x1d0;
-    while (plVar4 != (list_node<ShakeImpulse> *)puVar1) {
-      if (plVar4 == (list_node<ShakeImpulse> *)0x0) {
+    p_node = *(list_node<ShakeImpulse> **)&(this->m_impulseManager).m_impulseList.field_0x1d0;
+    while (p_node != (list_node<ShakeImpulse> *)puVar1) {
+      if (p_node == (list_node<ShakeImpulse> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (iVar9 < (plVar4->m_data).m_attackMs + (plVar4->m_data).m_decayMs +
-                  (plVar4->m_data).m_startTimeMs) {
-        plVar4 = (list_node<ShakeImpulse> *)plVar4->_padding_;
+      if (iVar7 < (p_node->m_data).m_attackMs + (p_node->m_data).m_decayMs +
+                  (p_node->m_data).m_startTimeMs) {
+        p_node = (list_node<ShakeImpulse> *)p_node->_padding_;
       }
       else {
-        if (plVar4 == (list_node<ShakeImpulse> *)0x0) {
+        if (p_node == (list_node<ShakeImpulse> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                              ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
         }
-        plVar3 = (list_node<ShakeImpulse> *)plVar4->_padding_;
+        plVar3 = (list_node<ShakeImpulse> *)p_node->_padding_;
         ntl::internal::list_head_base<ntl::internal::list_node<ShakeImpulse>_>::remove
-                  ((list_head_base<ntl::internal::list_node<ShakeImpulse>_> *)puVar1,plVar4);
-        plVar4->_padding_ = *(longlong *)&(this->m_impulseManager).m_impulseList.field_0x1c0;
-        *(list_node<ShakeImpulse> **)&(this->m_impulseManager).m_impulseList.field_0x1c0 = plVar4;
-        plVar4 = plVar3;
+                  ((list_head_base<ntl::internal::list_node<ShakeImpulse>_> *)puVar1,p_node);
+        p_node->_padding_ = *(longlong *)&(this->m_impulseManager).m_impulseList.field_0x1c0;
+        *(list_node<ShakeImpulse> **)&(this->m_impulseManager).m_impulseList.field_0x1c0 = p_node;
+        p_node = plVar3;
       }
     }
-    uVar15 = 0;
-    fVar17 = auVar19._0_4_;
-    bVar7 = 0 < this->m_blendStart;
-    if ((uVar8 != this->m_goalMotionIndex) ||
-       ((this->m_blendStart < 1 && (uVar8 != this->m_curMotionIndex)))) {
-      this->m_goalMotionIndex = uVar8;
-      this->m_blendStart = pcVar10->time;
-      pdVar6 = DCONST_DVARINT_handheldCameraBlendDurationMs;
+    uVar12 = 0;
+    fVar14 = auVar15._0_4_;
+    bVar6 = 0 < this->m_blendStart;
+    if ((index != this->m_goalMotionIndex) ||
+       ((this->m_blendStart < 1 && (index != this->m_curMotionIndex)))) {
+      this->m_goalMotionIndex = index;
+      this->m_blendStart = pcVar8->time;
+      pdVar5 = DCONST_DVARINT_handheldCameraBlendDurationMs;
       if (DCONST_DVARINT_handheldCameraBlendDurationMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1020,104 +1027,107 @@ Shake::Update(Shake *this,LocalClientNum_t param_1,ShakeFinal *param_2,ShakeFina
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_handheldCameraBlendDurationMs);
-      fVar17 = auVar19._0_4_;
-      bVar7 = true;
-      this->m_blendDuration = (pdVar6->current).integer;
+      fVar14 = auVar15._0_4_;
+      bVar6 = true;
+      this->m_blendDuration = (pdVar5->current).integer;
     }
-    uVar13 = this->m_curStateIndex;
-    if (bVar7) {
-      uVar13 = uVar13 - 1 & 1;
-      ShakeState::Update(this->m_shakeState + uVar13,param_1,fVar17,this->m_goalMotionIndex);
+    uVar10 = this->m_curStateIndex;
+    if (bVar6) {
+      uVar10 = uVar10 - 1 & 1;
+      ShakeState::Update(this->m_shakeState + uVar10,localClientNum,fVar14,this->m_goalMotionIndex);
     }
-    CalcConstantShakeFinalParams(this,pcVar10->time,param_2,param_3,param_4,param_5);
-    if ((bVar7) && (this->m_blendDuration + this->m_blendStart <= pcVar10->time)) {
-      this->m_curStateIndex = uVar13;
-      this->m_curMotionIndex = uVar8;
-      this->m_goalMotionIndex = uVar8;
+    CalcConstantShakeFinalParams
+              (this,pcVar8->time,outRotation,outTranslation,outImpulseRotation,outImpulseTranslation
+              );
+    if ((bVar6) && (this->m_blendDuration + this->m_blendStart <= pcVar8->time)) {
+      this->m_curStateIndex = uVar10;
+      this->m_curMotionIndex = index;
+      this->m_goalMotionIndex = index;
       this->m_blendStart = 0;
       this->m_blendDuration = 0;
     }
-    bVar7 = CL_Pause_IsGamePaused();
-    if (!bVar7) {
-      pbVar14 = &this->m_xCoordTrans;
-      lVar16 = (longlong)this - (longlong)pbVar14;
+    bVar6 = CL_Pause_IsGamePaused();
+    if (!bVar6) {
+      pbVar11 = &this->m_xCoordTrans;
+      lVar13 = (longlong)this - (longlong)pbVar11;
       do {
-        if (2 < uVar15) {
+        if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27
                              ,ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        iVar9 = CG_Shake_CalcXCoord(*(int *)(lVar16 + (longlong)pbVar14),fVar18,uVar15,param_2);
-        if (2 < uVar15) {
+        iVar7 = CG_Shake_CalcXCoord(*(int *)(lVar13 + (longlong)pbVar11),frametimeMs,uVar12,
+                                    outRotation);
+        if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27
                              ,ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        *(int *)(lVar16 + (longlong)pbVar14) = iVar9;
-        if (2 < uVar15) {
+        *(int *)(lVar13 + (longlong)pbVar11) = iVar7;
+        if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27
                              ,ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        iVar9 = CG_Shake_CalcXCoord(pbVar14->v[0],fVar18,uVar15,param_3);
-        if (2 < uVar15) {
+        iVar7 = CG_Shake_CalcXCoord(pbVar11->v[0],frametimeMs,uVar12,outTranslation);
+        if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27
                              ,ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        pbVar14->v[0] = iVar9;
-        if (2 < uVar15) {
+        pbVar11->v[0] = iVar7;
+        if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27
                              ,ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        iVar9 = CG_Shake_CalcXCoord(pbVar14[1].v[0],fVar18,uVar15,param_4);
-        if (2 < uVar15) {
+        iVar7 = CG_Shake_CalcXCoord(pbVar11[1].v[0],frametimeMs,uVar12,outImpulseRotation);
+        if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27
                              ,ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        pbVar14[1].v[0] = iVar9;
-        if (2 < uVar15) {
+        pbVar11[1].v[0] = iVar7;
+        if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27
                              ,ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        iVar9 = CG_Shake_CalcXCoord(pbVar14[2].v[0],fVar18,uVar15,param_5);
-        if (2 < uVar15) {
+        iVar7 = CG_Shake_CalcXCoord(pbVar11[2].v[0],frametimeMs,uVar12,outImpulseTranslation);
+        if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27
                              ,ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        pbVar14[2].v[0] = iVar9;
-        uVar15 = uVar15 + 1;
-        pbVar14 = (base_vec3_t<int> *)((longlong)pbVar14 + 4);
-      } while ((int)uVar15 < 3);
+        pbVar11[2].v[0] = iVar7;
+        uVar12 = uVar12 + 1;
+        pbVar11 = (base_vec3_t<int> *)((longlong)pbVar11 + 4);
+      } while ((int)uVar12 < 3);
     }
-    (param_2->m_xCoord).xy = (base_vec2_t<int>)*(base_vec2_t<int>_s_1 *)&(this->m_xCoordRot).xy;
-    (param_2->m_xCoord).v[2] = (this->m_xCoordRot).v[2];
-    (param_3->m_xCoord).xy = (this->m_xCoordTrans).xy;
-    (param_3->m_xCoord).v[2] = (this->m_xCoordTrans).v[2];
-    (param_4->m_xCoord).xy = (this->m_xCoordImpulseRot).xy;
-    (param_4->m_xCoord).v[2] = (this->m_xCoordImpulseRot).v[2];
-    (param_5->m_xCoord).xy = (this->m_xCoordImpulseTrans).xy;
-    (param_5->m_xCoord).v[2] = (this->m_xCoordImpulseTrans).v[2];
+    (outRotation->m_xCoord).xy = (base_vec2_t<int>)*(base_vec2_t<int>_s_1 *)&(this->m_xCoordRot).xy;
+    (outRotation->m_xCoord).v[2] = (this->m_xCoordRot).v[2];
+    (outTranslation->m_xCoord).xy = (this->m_xCoordTrans).xy;
+    (outTranslation->m_xCoord).v[2] = (this->m_xCoordTrans).v[2];
+    (outImpulseRotation->m_xCoord).xy = (this->m_xCoordImpulseRot).xy;
+    (outImpulseRotation->m_xCoord).v[2] = (this->m_xCoordImpulseRot).v[2];
+    (outImpulseTranslation->m_xCoord).xy = (this->m_xCoordImpulseTrans).xy;
+    (outImpulseTranslation->m_xCoord).v[2] = (this->m_xCoordImpulseTrans).v[2];
   }
   return;
 }
@@ -1125,10 +1135,10 @@ Shake::Update(Shake *this,LocalClientNum_t param_1,ShakeFinal *param_2,ShakeFina
 
 // 141BD8B60  AddImpulse  (cgame/cg_shake.cpp:585)
 
-void __thiscall Shake::AddImpulse(Shake *this,ShakeImpulse *param_1)
+void __thiscall Shake::AddImpulse(Shake *this,ShakeImpulse *impulse)
 
 {
-  ShakeImpulseManager::AddImpulse(&this->m_impulseManager,param_1);
+  ShakeImpulseManager::AddImpulse(&this->m_impulseManager,impulse);
   return;
 }
 
@@ -1137,8 +1147,8 @@ void __thiscall Shake::AddImpulse(Shake *this,ShakeImpulse *param_1)
 
 void __thiscall
 Shake::CalcConstantShakeFinalParams
-          (Shake *this,int param_1,ShakeFinal *param_2,ShakeFinal *param_3,ShakeFinal *param_4,
-          ShakeFinal *param_5)
+          (Shake *this,int time,ShakeFinal *outRotation,ShakeFinal *outTranslation,
+          ShakeFinal *outImpulseRotation,ShakeFinal *outImpulseTranslation)
 
 {
   int iVar1;
@@ -1160,77 +1170,95 @@ Shake::CalcConstantShakeFinalParams
   if (this->m_curMotionIndex == this->m_goalMotionIndex) {
     auVar13 = ZEXT864(0);
     if (pCVar3 == (CinematicMotionDef *)0x0) {
-      *(undefined8 *)&param_2->m_frequencyBase = 0;
-      *(undefined8 *)((longlong)&param_2->m_frequencyBase + 8) = 0;
-      *(undefined8 *)((longlong)&param_2->m_amplitudeBase + 4) = 0;
-      *(undefined8 *)&param_2->m_persistenceBase = 0;
-      (param_2->m_persistenceBase).v[2] = 0.0;
-      *(undefined8 *)&param_3->m_frequencyBase = 0;
-      *(undefined8 *)((longlong)&param_3->m_frequencyBase + 8) = 0;
-      *(undefined8 *)((longlong)&param_3->m_amplitudeBase + 4) = 0;
-      *(undefined8 *)&param_3->m_persistenceBase = 0;
-      (param_3->m_persistenceBase).v[2] = 0.0;
-      *(undefined8 *)&param_4->m_frequencyBase = 0;
-      *(undefined8 *)((longlong)&param_4->m_frequencyBase + 8) = 0;
-      *(undefined8 *)((longlong)&param_4->m_amplitudeBase + 4) = 0;
-      *(undefined8 *)&param_4->m_persistenceBase = 0;
-      (param_4->m_persistenceBase).v[2] = 0.0;
-      *(undefined8 *)&param_5->m_frequencyBase = 0;
-      *(undefined8 *)((longlong)&param_5->m_frequencyBase + 8) = 0;
-      *(undefined8 *)((longlong)&param_5->m_amplitudeBase + 4) = 0;
-      *(undefined8 *)&param_5->m_persistenceBase = 0;
+      *(undefined8 *)&outRotation->m_frequencyBase = 0;
+      *(undefined8 *)((longlong)&outRotation->m_frequencyBase + 8) = 0;
+      *(undefined8 *)((longlong)&outRotation->m_amplitudeBase + 4) = 0;
+      *(undefined8 *)&outRotation->m_persistenceBase = 0;
+      (outRotation->m_persistenceBase).v[2] = 0.0;
+      *(undefined8 *)&outTranslation->m_frequencyBase = 0;
+      *(undefined8 *)((longlong)&outTranslation->m_frequencyBase + 8) = 0;
+      *(undefined8 *)((longlong)&outTranslation->m_amplitudeBase + 4) = 0;
+      *(undefined8 *)&outTranslation->m_persistenceBase = 0;
+      (outTranslation->m_persistenceBase).v[2] = 0.0;
+      *(undefined8 *)&outImpulseRotation->m_frequencyBase = 0;
+      *(undefined8 *)((longlong)&outImpulseRotation->m_frequencyBase + 8) = 0;
+      *(undefined8 *)((longlong)&outImpulseRotation->m_amplitudeBase + 4) = 0;
+      *(undefined8 *)&outImpulseRotation->m_persistenceBase = 0;
+      (outImpulseRotation->m_persistenceBase).v[2] = 0.0;
+      *(undefined8 *)&outImpulseTranslation->m_frequencyBase = 0;
+      *(undefined8 *)((longlong)&outImpulseTranslation->m_frequencyBase + 8) = 0;
+      *(undefined8 *)((longlong)&outImpulseTranslation->m_amplitudeBase + 4) = 0;
+      *(undefined8 *)&outImpulseTranslation->m_persistenceBase = 0;
       fVar6 = 0.0;
     }
     else {
-      (param_2->m_frequencyBase).v[0] = (pCVar3->camera_shake_rotation).frequency.v[0];
-      (param_2->m_frequencyBase).v[1] = (pCVar3->camera_shake_rotation).frequency.v[1];
-      (param_2->m_frequencyBase).v[2] = (pCVar3->camera_shake_rotation).frequency.v[2];
-      (param_2->m_amplitudeBase).v[0] = (pCVar3->camera_shake_rotation).amplitude.v[0];
-      (param_2->m_amplitudeBase).v[1] = (pCVar3->camera_shake_rotation).amplitude.v[1];
-      (param_2->m_amplitudeBase).v[2] = (pCVar3->camera_shake_rotation).amplitude.v[2];
-      (param_2->m_persistenceBase).v[0] = (pCVar3->camera_shake_rotation).persistence.v[0];
-      (param_2->m_persistenceBase).v[1] = (pCVar3->camera_shake_rotation).persistence.v[1];
-      (param_2->m_persistenceBase).v[2] = (pCVar3->camera_shake_rotation).persistence.v[2];
-      (param_3->m_frequencyBase).v[0] = (pCVar3->camera_shake_translation).frequency.v[0];
-      (param_3->m_frequencyBase).v[1] = (pCVar3->camera_shake_translation).frequency.v[1];
-      (param_3->m_frequencyBase).v[2] = (pCVar3->camera_shake_translation).frequency.v[2];
-      (param_3->m_amplitudeBase).v[0] = (pCVar3->camera_shake_translation).amplitude.v[0];
-      (param_3->m_amplitudeBase).v[1] = (pCVar3->camera_shake_translation).amplitude.v[1];
-      (param_3->m_amplitudeBase).v[2] = (pCVar3->camera_shake_translation).amplitude.v[2];
-      (param_3->m_persistenceBase).v[0] = (pCVar3->camera_shake_translation).persistence.v[0];
-      (param_3->m_persistenceBase).v[1] = (pCVar3->camera_shake_translation).persistence.v[1];
-      (param_3->m_persistenceBase).v[2] = (pCVar3->camera_shake_translation).persistence.v[2];
-      (param_4->m_frequencyBase).v[0] = (pCVar3->camera_shake_impact_rotation).frequency.v[0];
-      (param_4->m_frequencyBase).v[1] = (pCVar3->camera_shake_impact_rotation).frequency.v[1];
-      (param_4->m_frequencyBase).v[2] = (pCVar3->camera_shake_impact_rotation).frequency.v[2];
-      (param_4->m_amplitudeBase).v[0] = (pCVar3->camera_shake_impact_rotation).amplitude.v[0];
-      (param_4->m_amplitudeBase).v[1] = (pCVar3->camera_shake_impact_rotation).amplitude.v[1];
-      (param_4->m_amplitudeBase).v[2] = (pCVar3->camera_shake_impact_rotation).amplitude.v[2];
-      (param_4->m_persistenceBase).v[0] = (pCVar3->camera_shake_impact_rotation).persistence.v[0];
-      (param_4->m_persistenceBase).v[1] = (pCVar3->camera_shake_impact_rotation).persistence.v[1];
-      (param_4->m_persistenceBase).v[2] = (pCVar3->camera_shake_impact_rotation).persistence.v[2];
-      (param_5->m_frequencyBase).v[0] = (pCVar3->camera_shake_impact_translation).frequency.v[0];
-      (param_5->m_frequencyBase).v[1] = (pCVar3->camera_shake_impact_translation).frequency.v[1];
-      (param_5->m_frequencyBase).v[2] = (pCVar3->camera_shake_impact_translation).frequency.v[2];
-      (param_5->m_amplitudeBase).v[0] = (pCVar3->camera_shake_impact_translation).amplitude.v[0];
-      (param_5->m_amplitudeBase).v[1] = (pCVar3->camera_shake_impact_translation).amplitude.v[1];
-      (param_5->m_amplitudeBase).v[2] = (pCVar3->camera_shake_impact_translation).amplitude.v[2];
-      (param_5->m_persistenceBase).v[0] = (pCVar3->camera_shake_impact_translation).persistence.v[0]
+      (outRotation->m_frequencyBase).v[0] = (pCVar3->camera_shake_rotation).frequency.v[0];
+      (outRotation->m_frequencyBase).v[1] = (pCVar3->camera_shake_rotation).frequency.v[1];
+      (outRotation->m_frequencyBase).v[2] = (pCVar3->camera_shake_rotation).frequency.v[2];
+      (outRotation->m_amplitudeBase).v[0] = (pCVar3->camera_shake_rotation).amplitude.v[0];
+      (outRotation->m_amplitudeBase).v[1] = (pCVar3->camera_shake_rotation).amplitude.v[1];
+      (outRotation->m_amplitudeBase).v[2] = (pCVar3->camera_shake_rotation).amplitude.v[2];
+      (outRotation->m_persistenceBase).v[0] = (pCVar3->camera_shake_rotation).persistence.v[0];
+      (outRotation->m_persistenceBase).v[1] = (pCVar3->camera_shake_rotation).persistence.v[1];
+      (outRotation->m_persistenceBase).v[2] = (pCVar3->camera_shake_rotation).persistence.v[2];
+      (outTranslation->m_frequencyBase).v[0] = (pCVar3->camera_shake_translation).frequency.v[0];
+      (outTranslation->m_frequencyBase).v[1] = (pCVar3->camera_shake_translation).frequency.v[1];
+      (outTranslation->m_frequencyBase).v[2] = (pCVar3->camera_shake_translation).frequency.v[2];
+      (outTranslation->m_amplitudeBase).v[0] = (pCVar3->camera_shake_translation).amplitude.v[0];
+      (outTranslation->m_amplitudeBase).v[1] = (pCVar3->camera_shake_translation).amplitude.v[1];
+      (outTranslation->m_amplitudeBase).v[2] = (pCVar3->camera_shake_translation).amplitude.v[2];
+      (outTranslation->m_persistenceBase).v[0] = (pCVar3->camera_shake_translation).persistence.v[0]
       ;
-      (param_5->m_persistenceBase).v[1] = (pCVar3->camera_shake_impact_translation).persistence.v[1]
+      (outTranslation->m_persistenceBase).v[1] = (pCVar3->camera_shake_translation).persistence.v[1]
       ;
+      (outTranslation->m_persistenceBase).v[2] = (pCVar3->camera_shake_translation).persistence.v[2]
+      ;
+      (outImpulseRotation->m_frequencyBase).v[0] =
+           (pCVar3->camera_shake_impact_rotation).frequency.v[0];
+      (outImpulseRotation->m_frequencyBase).v[1] =
+           (pCVar3->camera_shake_impact_rotation).frequency.v[1];
+      (outImpulseRotation->m_frequencyBase).v[2] =
+           (pCVar3->camera_shake_impact_rotation).frequency.v[2];
+      (outImpulseRotation->m_amplitudeBase).v[0] =
+           (pCVar3->camera_shake_impact_rotation).amplitude.v[0];
+      (outImpulseRotation->m_amplitudeBase).v[1] =
+           (pCVar3->camera_shake_impact_rotation).amplitude.v[1];
+      (outImpulseRotation->m_amplitudeBase).v[2] =
+           (pCVar3->camera_shake_impact_rotation).amplitude.v[2];
+      (outImpulseRotation->m_persistenceBase).v[0] =
+           (pCVar3->camera_shake_impact_rotation).persistence.v[0];
+      (outImpulseRotation->m_persistenceBase).v[1] =
+           (pCVar3->camera_shake_impact_rotation).persistence.v[1];
+      (outImpulseRotation->m_persistenceBase).v[2] =
+           (pCVar3->camera_shake_impact_rotation).persistence.v[2];
+      (outImpulseTranslation->m_frequencyBase).v[0] =
+           (pCVar3->camera_shake_impact_translation).frequency.v[0];
+      (outImpulseTranslation->m_frequencyBase).v[1] =
+           (pCVar3->camera_shake_impact_translation).frequency.v[1];
+      (outImpulseTranslation->m_frequencyBase).v[2] =
+           (pCVar3->camera_shake_impact_translation).frequency.v[2];
+      (outImpulseTranslation->m_amplitudeBase).v[0] =
+           (pCVar3->camera_shake_impact_translation).amplitude.v[0];
+      (outImpulseTranslation->m_amplitudeBase).v[1] =
+           (pCVar3->camera_shake_impact_translation).amplitude.v[1];
+      (outImpulseTranslation->m_amplitudeBase).v[2] =
+           (pCVar3->camera_shake_impact_translation).amplitude.v[2];
+      (outImpulseTranslation->m_persistenceBase).v[0] =
+           (pCVar3->camera_shake_impact_translation).persistence.v[0];
+      (outImpulseTranslation->m_persistenceBase).v[1] =
+           (pCVar3->camera_shake_impact_translation).persistence.v[1];
       fVar6 = (pCVar3->camera_shake_impact_translation).persistence.v[2];
     }
-    (param_5->m_persistenceBase).v[2] = fVar6;
-    param_2->m_speedScale =
+    (outImpulseTranslation->m_persistenceBase).v[2] = fVar6;
+    outRotation->m_speedScale =
          this->m_shakeState[this->m_curStateIndex].m_rotation.m_combined.m_speedScale;
-    param_2->m_amplitudeScale =
+    outRotation->m_amplitudeScale =
          this->m_shakeState[this->m_curStateIndex].m_rotation.m_combined.m_amplitudeScale;
-    param_2->m_persistenceScale =
+    outRotation->m_persistenceScale =
          this->m_shakeState[this->m_curStateIndex].m_rotation.m_combined.m_persistenceScale;
-    param_3->m_speedScale =
+    outTranslation->m_speedScale =
          this->m_shakeState[this->m_curStateIndex].m_translation.m_combined.m_speedScale;
-    param_3->m_amplitudeScale =
+    outTranslation->m_amplitudeScale =
          this->m_shakeState[this->m_curStateIndex].m_translation.m_combined.m_amplitudeScale;
     fVar6 = this->m_shakeState[this->m_curStateIndex].m_translation.m_combined.m_persistenceScale;
   }
@@ -1243,7 +1271,7 @@ Shake::CalcConstantShakeFinalParams
                          ASSERT_TYPE_ASSERT,"( m_blendDuration ) > ( 0 )","%s > %s\n\t%i, %i");
     }
     auVar13 = ZEXT864(0);
-    fVar6 = I_fclamp((float)(param_1 - this->m_blendStart) / (float)this->m_blendDuration,0.0,1.0);
+    fVar6 = I_fclamp((float)(time - this->m_blendStart) / (float)this->m_blendDuration,0.0,1.0);
     pCVar4 = CG_ViewMotion_GetCinematicMotionDef(this->m_goalMotionIndex);
     if (pCVar4 == (CinematicMotionDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1251,206 +1279,215 @@ Shake::CalcConstantShakeFinalParams
                          ASSERT_TYPE_ASSERT,"( goalDef ) != ( nullptr )","%s != %s\n\t%p, %p");
     }
     if (pCVar3 == (CinematicMotionDef *)0x0) {
-      (param_2->m_frequencyBase).v[0] = fVar6 * (pCVar4->camera_shake_rotation).frequency.v[0];
-      (param_2->m_frequencyBase).v[1] = fVar6 * (pCVar4->camera_shake_rotation).frequency.v[1];
-      (param_2->m_frequencyBase).v[2] = fVar6 * (pCVar4->camera_shake_rotation).frequency.v[2];
-      (param_2->m_amplitudeBase).v[0] = fVar6 * (pCVar4->camera_shake_rotation).amplitude.v[0];
-      (param_2->m_amplitudeBase).v[1] = fVar6 * (pCVar4->camera_shake_rotation).amplitude.v[1];
-      (param_2->m_amplitudeBase).v[2] = fVar6 * (pCVar4->camera_shake_rotation).amplitude.v[2];
-      (param_2->m_persistenceBase).v[0] = fVar6 * (pCVar4->camera_shake_rotation).persistence.v[0];
-      (param_2->m_persistenceBase).v[1] = fVar6 * (pCVar4->camera_shake_rotation).persistence.v[1];
-      (param_2->m_persistenceBase).v[2] = fVar6 * (pCVar4->camera_shake_rotation).persistence.v[2];
-      (param_3->m_frequencyBase).v[0] = fVar6 * (pCVar4->camera_shake_translation).frequency.v[0];
-      (param_3->m_frequencyBase).v[1] = fVar6 * (pCVar4->camera_shake_translation).frequency.v[1];
-      (param_3->m_frequencyBase).v[2] = fVar6 * (pCVar4->camera_shake_translation).frequency.v[2];
-      (param_3->m_amplitudeBase).v[0] = fVar6 * (pCVar4->camera_shake_translation).amplitude.v[0];
-      (param_3->m_amplitudeBase).v[1] = fVar6 * (pCVar4->camera_shake_translation).amplitude.v[1];
-      (param_3->m_amplitudeBase).v[2] = fVar6 * (pCVar4->camera_shake_translation).amplitude.v[2];
-      (param_3->m_persistenceBase).v[0] =
+      (outRotation->m_frequencyBase).v[0] = fVar6 * (pCVar4->camera_shake_rotation).frequency.v[0];
+      (outRotation->m_frequencyBase).v[1] = fVar6 * (pCVar4->camera_shake_rotation).frequency.v[1];
+      (outRotation->m_frequencyBase).v[2] = fVar6 * (pCVar4->camera_shake_rotation).frequency.v[2];
+      (outRotation->m_amplitudeBase).v[0] = fVar6 * (pCVar4->camera_shake_rotation).amplitude.v[0];
+      (outRotation->m_amplitudeBase).v[1] = fVar6 * (pCVar4->camera_shake_rotation).amplitude.v[1];
+      (outRotation->m_amplitudeBase).v[2] = fVar6 * (pCVar4->camera_shake_rotation).amplitude.v[2];
+      (outRotation->m_persistenceBase).v[0] =
+           fVar6 * (pCVar4->camera_shake_rotation).persistence.v[0];
+      (outRotation->m_persistenceBase).v[1] =
+           fVar6 * (pCVar4->camera_shake_rotation).persistence.v[1];
+      (outRotation->m_persistenceBase).v[2] =
+           fVar6 * (pCVar4->camera_shake_rotation).persistence.v[2];
+      (outTranslation->m_frequencyBase).v[0] =
+           fVar6 * (pCVar4->camera_shake_translation).frequency.v[0];
+      (outTranslation->m_frequencyBase).v[1] =
+           fVar6 * (pCVar4->camera_shake_translation).frequency.v[1];
+      (outTranslation->m_frequencyBase).v[2] =
+           fVar6 * (pCVar4->camera_shake_translation).frequency.v[2];
+      (outTranslation->m_amplitudeBase).v[0] =
+           fVar6 * (pCVar4->camera_shake_translation).amplitude.v[0];
+      (outTranslation->m_amplitudeBase).v[1] =
+           fVar6 * (pCVar4->camera_shake_translation).amplitude.v[1];
+      (outTranslation->m_amplitudeBase).v[2] =
+           fVar6 * (pCVar4->camera_shake_translation).amplitude.v[2];
+      (outTranslation->m_persistenceBase).v[0] =
            fVar6 * (pCVar4->camera_shake_translation).persistence.v[0];
-      (param_3->m_persistenceBase).v[1] =
+      (outTranslation->m_persistenceBase).v[1] =
            fVar6 * (pCVar4->camera_shake_translation).persistence.v[1];
-      (param_3->m_persistenceBase).v[2] =
+      (outTranslation->m_persistenceBase).v[2] =
            fVar6 * (pCVar4->camera_shake_translation).persistence.v[2];
-      (param_4->m_frequencyBase).v[0] =
+      (outImpulseRotation->m_frequencyBase).v[0] =
            fVar6 * (pCVar4->camera_shake_impact_rotation).frequency.v[0];
-      (param_4->m_frequencyBase).v[1] =
+      (outImpulseRotation->m_frequencyBase).v[1] =
            fVar6 * (pCVar4->camera_shake_impact_rotation).frequency.v[1];
-      (param_4->m_frequencyBase).v[2] =
+      (outImpulseRotation->m_frequencyBase).v[2] =
            fVar6 * (pCVar4->camera_shake_impact_rotation).frequency.v[2];
-      (param_4->m_amplitudeBase).v[0] =
+      (outImpulseRotation->m_amplitudeBase).v[0] =
            fVar6 * (pCVar4->camera_shake_impact_rotation).amplitude.v[0];
-      (param_4->m_amplitudeBase).v[1] =
+      (outImpulseRotation->m_amplitudeBase).v[1] =
            fVar6 * (pCVar4->camera_shake_impact_rotation).amplitude.v[1];
-      (param_4->m_amplitudeBase).v[2] =
+      (outImpulseRotation->m_amplitudeBase).v[2] =
            fVar6 * (pCVar4->camera_shake_impact_rotation).amplitude.v[2];
-      (param_4->m_persistenceBase).v[0] =
+      (outImpulseRotation->m_persistenceBase).v[0] =
            fVar6 * (pCVar4->camera_shake_impact_rotation).persistence.v[0];
-      (param_4->m_persistenceBase).v[1] =
+      (outImpulseRotation->m_persistenceBase).v[1] =
            fVar6 * (pCVar4->camera_shake_impact_rotation).persistence.v[1];
-      (param_4->m_persistenceBase).v[2] =
+      (outImpulseRotation->m_persistenceBase).v[2] =
            fVar6 * (pCVar4->camera_shake_impact_rotation).persistence.v[2];
-      (param_5->m_frequencyBase).v[0] =
+      (outImpulseTranslation->m_frequencyBase).v[0] =
            fVar6 * (pCVar4->camera_shake_impact_translation).frequency.v[0];
-      (param_5->m_frequencyBase).v[1] =
+      (outImpulseTranslation->m_frequencyBase).v[1] =
            fVar6 * (pCVar4->camera_shake_impact_translation).frequency.v[1];
-      (param_5->m_frequencyBase).v[2] =
+      (outImpulseTranslation->m_frequencyBase).v[2] =
            fVar6 * (pCVar4->camera_shake_impact_translation).frequency.v[2];
-      (param_5->m_amplitudeBase).v[0] =
+      (outImpulseTranslation->m_amplitudeBase).v[0] =
            fVar6 * (pCVar4->camera_shake_impact_translation).amplitude.v[0];
-      (param_5->m_amplitudeBase).v[1] =
+      (outImpulseTranslation->m_amplitudeBase).v[1] =
            fVar6 * (pCVar4->camera_shake_impact_translation).amplitude.v[1];
-      (param_5->m_amplitudeBase).v[2] =
+      (outImpulseTranslation->m_amplitudeBase).v[2] =
            fVar6 * (pCVar4->camera_shake_impact_translation).amplitude.v[2];
-      (param_5->m_persistenceBase).v[0] =
+      (outImpulseTranslation->m_persistenceBase).v[0] =
            fVar6 * (pCVar4->camera_shake_impact_translation).persistence.v[0];
-      (param_5->m_persistenceBase).v[1] =
+      (outImpulseTranslation->m_persistenceBase).v[1] =
            fVar6 * (pCVar4->camera_shake_impact_translation).persistence.v[1];
       fVar7 = fVar6 * (pCVar4->camera_shake_impact_translation).persistence.v[2];
     }
     else {
       fVar7 = (pCVar3->camera_shake_rotation).frequency.v[0];
-      (param_2->m_frequencyBase).v[0] =
+      (outRotation->m_frequencyBase).v[0] =
            ((pCVar4->camera_shake_rotation).frequency.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_rotation).frequency.v[1];
-      (param_2->m_frequencyBase).v[1] =
+      (outRotation->m_frequencyBase).v[1] =
            ((pCVar4->camera_shake_rotation).frequency.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_rotation).frequency.v[2];
-      (param_2->m_frequencyBase).v[2] =
+      (outRotation->m_frequencyBase).v[2] =
            ((pCVar4->camera_shake_rotation).frequency.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_rotation).amplitude.v[0];
-      (param_2->m_amplitudeBase).v[0] =
+      (outRotation->m_amplitudeBase).v[0] =
            ((pCVar4->camera_shake_rotation).amplitude.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_rotation).amplitude.v[1];
-      (param_2->m_amplitudeBase).v[1] =
+      (outRotation->m_amplitudeBase).v[1] =
            ((pCVar4->camera_shake_rotation).amplitude.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_rotation).amplitude.v[2];
-      (param_2->m_amplitudeBase).v[2] =
+      (outRotation->m_amplitudeBase).v[2] =
            ((pCVar4->camera_shake_rotation).amplitude.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_rotation).persistence.v[0];
-      (param_2->m_persistenceBase).v[0] =
+      (outRotation->m_persistenceBase).v[0] =
            ((pCVar4->camera_shake_rotation).persistence.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_rotation).persistence.v[1];
-      (param_2->m_persistenceBase).v[1] =
+      (outRotation->m_persistenceBase).v[1] =
            ((pCVar4->camera_shake_rotation).persistence.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_rotation).persistence.v[2];
-      (param_2->m_persistenceBase).v[2] =
+      (outRotation->m_persistenceBase).v[2] =
            ((pCVar4->camera_shake_rotation).persistence.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_translation).frequency.v[0];
-      (param_3->m_frequencyBase).v[0] =
+      (outTranslation->m_frequencyBase).v[0] =
            ((pCVar4->camera_shake_translation).frequency.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_translation).frequency.v[1];
-      (param_3->m_frequencyBase).v[1] =
+      (outTranslation->m_frequencyBase).v[1] =
            ((pCVar4->camera_shake_translation).frequency.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_translation).frequency.v[2];
-      (param_3->m_frequencyBase).v[2] =
+      (outTranslation->m_frequencyBase).v[2] =
            ((pCVar4->camera_shake_translation).frequency.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_translation).amplitude.v[0];
-      (param_3->m_amplitudeBase).v[0] =
+      (outTranslation->m_amplitudeBase).v[0] =
            ((pCVar4->camera_shake_translation).amplitude.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_translation).amplitude.v[1];
-      (param_3->m_amplitudeBase).v[1] =
+      (outTranslation->m_amplitudeBase).v[1] =
            ((pCVar4->camera_shake_translation).amplitude.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_translation).amplitude.v[2];
-      (param_3->m_amplitudeBase).v[2] =
+      (outTranslation->m_amplitudeBase).v[2] =
            ((pCVar4->camera_shake_translation).amplitude.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_translation).persistence.v[0];
-      (param_3->m_persistenceBase).v[0] =
+      (outTranslation->m_persistenceBase).v[0] =
            ((pCVar4->camera_shake_translation).persistence.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_translation).persistence.v[1];
-      (param_3->m_persistenceBase).v[1] =
+      (outTranslation->m_persistenceBase).v[1] =
            ((pCVar4->camera_shake_translation).persistence.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_translation).persistence.v[2];
-      (param_3->m_persistenceBase).v[2] =
+      (outTranslation->m_persistenceBase).v[2] =
            ((pCVar4->camera_shake_translation).persistence.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_rotation).frequency.v[0];
-      (param_4->m_frequencyBase).v[0] =
+      (outImpulseRotation->m_frequencyBase).v[0] =
            ((pCVar4->camera_shake_impact_rotation).frequency.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_rotation).frequency.v[1];
-      (param_4->m_frequencyBase).v[1] =
+      (outImpulseRotation->m_frequencyBase).v[1] =
            ((pCVar4->camera_shake_impact_rotation).frequency.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_rotation).frequency.v[2];
-      (param_4->m_frequencyBase).v[2] =
+      (outImpulseRotation->m_frequencyBase).v[2] =
            ((pCVar4->camera_shake_impact_rotation).frequency.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_rotation).amplitude.v[0];
-      (param_4->m_amplitudeBase).v[0] =
+      (outImpulseRotation->m_amplitudeBase).v[0] =
            ((pCVar4->camera_shake_impact_rotation).amplitude.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_rotation).amplitude.v[1];
-      (param_4->m_amplitudeBase).v[1] =
+      (outImpulseRotation->m_amplitudeBase).v[1] =
            ((pCVar4->camera_shake_impact_rotation).amplitude.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_rotation).amplitude.v[2];
-      (param_4->m_amplitudeBase).v[2] =
+      (outImpulseRotation->m_amplitudeBase).v[2] =
            ((pCVar4->camera_shake_impact_rotation).amplitude.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_rotation).persistence.v[0];
-      (param_4->m_persistenceBase).v[0] =
+      (outImpulseRotation->m_persistenceBase).v[0] =
            ((pCVar4->camera_shake_impact_rotation).persistence.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_rotation).persistence.v[1];
-      (param_4->m_persistenceBase).v[1] =
+      (outImpulseRotation->m_persistenceBase).v[1] =
            ((pCVar4->camera_shake_impact_rotation).persistence.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_rotation).persistence.v[2];
-      (param_4->m_persistenceBase).v[2] =
+      (outImpulseRotation->m_persistenceBase).v[2] =
            ((pCVar4->camera_shake_impact_rotation).persistence.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_translation).frequency.v[0];
-      (param_5->m_frequencyBase).v[0] =
+      (outImpulseTranslation->m_frequencyBase).v[0] =
            ((pCVar4->camera_shake_impact_translation).frequency.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_translation).frequency.v[1];
-      (param_5->m_frequencyBase).v[1] =
+      (outImpulseTranslation->m_frequencyBase).v[1] =
            ((pCVar4->camera_shake_impact_translation).frequency.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_translation).frequency.v[2];
-      (param_5->m_frequencyBase).v[2] =
+      (outImpulseTranslation->m_frequencyBase).v[2] =
            ((pCVar4->camera_shake_impact_translation).frequency.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_translation).amplitude.v[0];
-      (param_5->m_amplitudeBase).v[0] =
+      (outImpulseTranslation->m_amplitudeBase).v[0] =
            ((pCVar4->camera_shake_impact_translation).amplitude.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_translation).amplitude.v[1];
-      (param_5->m_amplitudeBase).v[1] =
+      (outImpulseTranslation->m_amplitudeBase).v[1] =
            ((pCVar4->camera_shake_impact_translation).amplitude.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_translation).amplitude.v[2];
-      (param_5->m_amplitudeBase).v[2] =
+      (outImpulseTranslation->m_amplitudeBase).v[2] =
            ((pCVar4->camera_shake_impact_translation).amplitude.v[2] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_translation).persistence.v[0];
-      (param_5->m_persistenceBase).v[0] =
+      (outImpulseTranslation->m_persistenceBase).v[0] =
            ((pCVar4->camera_shake_impact_translation).persistence.v[0] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_translation).persistence.v[1];
-      (param_5->m_persistenceBase).v[1] =
+      (outImpulseTranslation->m_persistenceBase).v[1] =
            ((pCVar4->camera_shake_impact_translation).persistence.v[1] - fVar7) * fVar6 + fVar7;
       fVar7 = (pCVar3->camera_shake_impact_translation).persistence.v[2];
       fVar7 = ((pCVar4->camera_shake_impact_translation).persistence.v[2] - fVar7) * fVar6 + fVar7;
     }
-    (param_5->m_persistenceBase).v[2] = fVar7;
+    (outImpulseTranslation->m_persistenceBase).v[2] = fVar7;
     fVar7 = auVar11._0_4_ - fVar6;
-    param_2->m_speedScale =
+    outRotation->m_speedScale =
          fVar7 * this->m_shakeState[iVar1].m_rotation.m_combined.m_speedScale +
          fVar6 * this->m_shakeState[uVar5].m_rotation.m_combined.m_speedScale;
-    param_2->m_amplitudeScale =
+    outRotation->m_amplitudeScale =
          fVar7 * this->m_shakeState[iVar1].m_rotation.m_combined.m_amplitudeScale +
          fVar6 * this->m_shakeState[uVar5].m_rotation.m_combined.m_amplitudeScale;
-    param_2->m_persistenceScale =
+    outRotation->m_persistenceScale =
          fVar7 * this->m_shakeState[iVar1].m_rotation.m_combined.m_persistenceScale +
          fVar6 * this->m_shakeState[uVar5].m_rotation.m_combined.m_persistenceScale;
-    param_3->m_speedScale =
+    outTranslation->m_speedScale =
          fVar7 * this->m_shakeState[iVar1].m_rotation.m_combined.m_speedScale +
          fVar6 * this->m_shakeState[uVar5].m_rotation.m_combined.m_speedScale;
-    param_3->m_amplitudeScale =
+    outTranslation->m_amplitudeScale =
          fVar7 * this->m_shakeState[iVar1].m_rotation.m_combined.m_amplitudeScale +
          fVar6 * this->m_shakeState[uVar5].m_rotation.m_combined.m_amplitudeScale;
     fVar6 = fVar7 * this->m_shakeState[iVar1].m_rotation.m_combined.m_persistenceScale +
             fVar6 * this->m_shakeState[uVar5].m_rotation.m_combined.m_persistenceScale;
   }
-  param_3->m_persistenceScale = fVar6;
-  param_4->m_amplitudeScale = 0.0;
-  param_4->m_persistenceScale = 1.0;
-  param_5->m_amplitudeScale = 0.0;
-  param_5->m_persistenceScale = 1.0;
+  outTranslation->m_persistenceScale = fVar6;
+  outImpulseRotation->m_amplitudeScale = 0.0;
+  outImpulseRotation->m_persistenceScale = 1.0;
+  outImpulseTranslation->m_amplitudeScale = 0.0;
+  outImpulseTranslation->m_persistenceScale = 1.0;
   puVar2 = *(undefined1 **)&(this->m_impulseManager).m_impulseList.field_0x1d0;
   while( true ) {
     if (puVar2 == &(this->m_impulseManager).m_impulseList.field_0x1c8) {
-      param_4->m_speedScale = 1.0;
-      param_5->m_speedScale = 1.0;
+      outImpulseRotation->m_speedScale = 1.0;
+      outImpulseTranslation->m_speedScale = 1.0;
       return;
     }
     if (puVar2 == (undefined1 *)0x0) break;
-    if (param_1 - *(int *)(puVar2 + 0x10) < 0) {
+    if (time - *(int *)(puVar2 + 0x10) < 0) {
       auVar12 = auVar13._0_16_;
       auVar10 = auVar11._0_16_;
       auVar8 = auVar10;
@@ -1458,7 +1495,7 @@ Shake::CalcConstantShakeFinalParams
     }
     else {
       fVar7 = CG_ShakeImpulse_CalcFraction
-                        (param_1,*(int *)(puVar2 + 0x10),*(int *)(puVar2 + 0x14),
+                        (time,*(int *)(puVar2 + 0x10),*(int *)(puVar2 + 0x14),
                          *(int *)(puVar2 + 0x18),puVar2[0x1c]);
       auVar12 = ZEXT416((uint)(fVar7 * *(float *)(puVar2 + 0x20)));
       auVar9 = ZEXT416((uint)(fVar7 * *(float *)(puVar2 + 0x28)));
@@ -1466,14 +1503,14 @@ Shake::CalcConstantShakeFinalParams
       auVar10 = ZEXT416((uint)(fVar7 * *(float *)(puVar2 + 0x24) + fVar6));
       auVar8 = ZEXT416((uint)(fVar7 * *(float *)(puVar2 + 0x2c) + fVar6));
     }
-    auVar12 = vmaxss_avx(auVar12,ZEXT416((uint)param_4->m_amplitudeScale));
-    param_4->m_amplitudeScale = auVar12._0_4_;
-    auVar10 = vmaxss_avx(auVar10,ZEXT416((uint)param_4->m_persistenceScale));
-    param_4->m_persistenceScale = auVar10._0_4_;
-    auVar9 = vmaxss_avx(auVar9,ZEXT416((uint)param_5->m_amplitudeScale));
-    param_5->m_amplitudeScale = auVar9._0_4_;
-    auVar8 = vmaxss_avx(ZEXT416((uint)param_5->m_persistenceScale),auVar8);
-    param_5->m_persistenceScale = auVar8._0_4_;
+    auVar12 = vmaxss_avx(auVar12,ZEXT416((uint)outImpulseRotation->m_amplitudeScale));
+    outImpulseRotation->m_amplitudeScale = auVar12._0_4_;
+    auVar10 = vmaxss_avx(auVar10,ZEXT416((uint)outImpulseRotation->m_persistenceScale));
+    outImpulseRotation->m_persistenceScale = auVar10._0_4_;
+    auVar9 = vmaxss_avx(auVar9,ZEXT416((uint)outImpulseTranslation->m_amplitudeScale));
+    outImpulseTranslation->m_amplitudeScale = auVar9._0_4_;
+    auVar8 = vmaxss_avx(ZEXT416((uint)outImpulseTranslation->m_persistenceScale),auVar8);
+    outImpulseTranslation->m_persistenceScale = auVar8._0_4_;
     if (puVar2 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
@@ -1519,17 +1556,17 @@ Shake::CalcConstantShakeFinalParams
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall Shake::DebugDraw(Shake *this,LocalClientNum_t param_1)
+void __thiscall Shake::DebugDraw(Shake *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
-  int iVar2;
-  bool bVar3;
-  dvar_t *pdVar4;
-  cg_t *pcVar5;
-  ShakeFinal *pSVar6;
-  int iVar7;
-  undefined1 auVar8 [16];
+  int time;
+  bool isBlending;
+  dvar_t *pdVar2;
+  cg_t *pcVar3;
+  ShakeFinal *shakeFinal;
+  int iVar4;
+  undefined1 auVar5 [16];
   undefined1 auStackY_198 [32];
   ShakeStateDebugDraw local_158;
   undefined1 local_148 [32];
@@ -1550,7 +1587,7 @@ void __thiscall Shake::DebugDraw(Shake *this,LocalClientNum_t param_1)
   base_vec3_t<int> local_58;
   ulonglong local_48;
   
-  pdVar4 = DCONST_DVARINT_handheldCameraDebug;
+  pdVar2 = DCONST_DVARINT_handheldCameraDebug;
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
   if (DCONST_DVARINT_handheldCameraDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1558,23 +1595,23 @@ void __thiscall Shake::DebugDraw(Shake *this,LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_handheldCameraDebug);
-  iVar1 = (pdVar4->current).integer;
+  iVar1 = (pdVar2->current).integer;
   if (iVar1 != 0) {
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    iVar7 = this->m_blendDuration + this->m_blendStart;
-    iVar2 = pcVar5->time;
-    bVar3 = iVar2 < iVar7;
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    iVar4 = this->m_blendDuration + this->m_blendStart;
+    time = pcVar3->time;
+    isBlending = time < iVar4;
     local_158.m_drawX = initialDrawX;
     local_158.m_drawY = initialDrawY;
-    local_158.m_localClientNum = param_1;
+    local_158.m_localClientNum = localClientNum;
     if ((iVar1 == 1) || (iVar1 == 2)) {
       ShakeState::DebugDraw
-                (this->m_shakeState + this->m_curStateIndex,this->m_curMotionIndex,bVar3,&local_158)
-      ;
-      if (iVar2 < iVar7) {
+                (this->m_shakeState + this->m_curStateIndex,this->m_curMotionIndex,isBlending,
+                 &local_158);
+      if (time < iVar4) {
         ShakeState::DebugDraw
                   (this->m_shakeState + (this->m_curStateIndex - 1U & 1),this->m_goalMotionIndex,
-                   bVar3,&local_158);
+                   isBlending,&local_158);
       }
     }
     else {
@@ -1584,8 +1621,8 @@ void __thiscall Shake::DebugDraw(Shake *this,LocalClientNum_t param_1)
                            ASSERT_TYPE_ASSERT,"",
                            "ShakeMetadata::DebugDraw(): Unexpected debugType %i");
       }
-      auVar8._0_12_ = ZEXT812(0);
-      auVar8._12_4_ = 0;
+      auVar5._0_12_ = ZEXT812(0);
+      auVar5._12_4_ = 0;
       local_58._4_8_ = 0;
       local_58.v[0] = 0;
       local_98._4_8_ = 0;
@@ -1594,14 +1631,14 @@ void __thiscall Shake::DebugDraw(Shake *this,LocalClientNum_t param_1)
       local_118.v[0] = 0;
       local_d8._4_8_ = 0;
       local_d8.v[0] = 0;
-      local_c8 = ZEXT1632(auVar8);
+      local_c8 = ZEXT1632(auVar5);
       local_68 = 0x3f80000000000000;
       uStack_60._0_4_ = 1.0;
       uStack_60._4_4_ = 1.0;
       local_a8 = 0x3f80000000000000;
       uStack_a0._0_4_ = 1.0;
       uStack_a0._4_4_ = 1.0;
-      local_148 = ZEXT1632(auVar8);
+      local_148 = ZEXT1632(auVar5);
       local_128 = 0x3f80000000000000;
       uStack_120._0_4_ = 1.0;
       uStack_120._4_4_ = 1.0;
@@ -1611,20 +1648,20 @@ void __thiscall Shake::DebugDraw(Shake *this,LocalClientNum_t param_1)
       local_108 = local_148;
       local_88 = local_c8;
       CalcConstantShakeFinalParams
-                (this,iVar2,(ShakeFinal *)local_88,(ShakeFinal *)local_c8,(ShakeFinal *)local_148,
+                (this,time,(ShakeFinal *)local_88,(ShakeFinal *)local_c8,(ShakeFinal *)local_148,
                  (ShakeFinal *)local_108);
       if (iVar1 == 3) {
-        pSVar6 = (ShakeFinal *)local_148;
+        shakeFinal = (ShakeFinal *)local_148;
       }
       else {
         if (iVar1 != 4) {
           return;
         }
-        pSVar6 = (ShakeFinal *)local_108;
+        shakeFinal = (ShakeFinal *)local_108;
       }
       ShakeImpulseManager::DebugDraw
-                (&this->m_impulseManager,pcVar5->time,this->m_curMotionIndex,bVar3,pSVar6,&local_158
-                );
+                (&this->m_impulseManager,pcVar3->time,this->m_curMotionIndex,isBlending,shakeFinal,
+                 &local_158);
     }
   }
   return;
@@ -1633,7 +1670,7 @@ void __thiscall Shake::DebugDraw(Shake *this,LocalClientNum_t param_1)
 
 // 141BE0800  Save  (cgame/cg_shake.cpp:770)
 
-void __thiscall Shake::Save(Shake *this,MemoryFile *param_1)
+void __thiscall Shake::Save(Shake *this,MemoryFile *memFile)
 
 {
   uint uVar1;
@@ -1644,7 +1681,7 @@ void __thiscall Shake::Save(Shake *this,MemoryFile *param_1)
   uint local_res8 [2];
   
   local_res8[0] = CONCAT31(local_res8[0]._1_3_,this->m_initialized);
-  MemFile_WriteData(param_1,1,local_res8);
+  MemFile_WriteData(memFile,1,local_res8);
   uVar3 = 0;
   pbVar2 = &this->m_xCoordTrans;
   uVar1 = 0;
@@ -1658,7 +1695,7 @@ void __thiscall Shake::Save(Shake *this,MemoryFile *param_1)
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     local_res8[0] = *(uint *)(lVar5 + (longlong)pbVar2);
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x26,
@@ -1667,7 +1704,7 @@ void __thiscall Shake::Save(Shake *this,MemoryFile *param_1)
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     local_res8[0] = pbVar2->v[0];
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x26,
@@ -1676,87 +1713,87 @@ void __thiscall Shake::Save(Shake *this,MemoryFile *param_1)
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     local_res8[0] = pbVar2[1].v[0];
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     if (2 < uVar1) break;
     local_res8[0] = pbVar2[2].v[0];
-    MemFile_WriteData(param_1,4,local_res8);
+    MemFile_WriteData(memFile,4,local_res8);
     uVar1 = uVar1 + 1;
     pbVar2 = (base_vec3_t<int> *)((longlong)pbVar2 + 4);
     if (2 < (int)uVar1) {
       local_res8[0] = this->m_curStateIndex;
-      MemFile_WriteData(param_1,4,local_res8);
+      MemFile_WriteData(memFile,4,local_res8);
       local_res8[0] = this->m_curMotionIndex;
-      MemFile_WriteData(param_1,4,local_res8);
+      MemFile_WriteData(memFile,4,local_res8);
       local_res8[0] = this->m_goalMotionIndex;
-      MemFile_WriteData(param_1,4,local_res8);
+      MemFile_WriteData(memFile,4,local_res8);
       local_res8[0] = this->m_blendStart;
-      MemFile_WriteData(param_1,4,local_res8);
+      MemFile_WriteData(memFile,4,local_res8);
       local_res8[0] = this->m_blendDuration;
-      MemFile_WriteData(param_1,4,local_res8);
+      MemFile_WriteData(memFile,4,local_res8);
       pfVar4 = &this->m_shakeState[0].m_translation.m_movement.m_persistenceScale;
       do {
         local_res8[0]._0_1_ = *(undefined1 *)(pfVar4 + 0x13);
-        MemFile_WriteData(param_1,1,local_res8);
-        MemFile_WriteData(param_1,0xc,pfVar4 + 0x14);
-        MemFile_WriteData(param_1,0xc,pfVar4 + 0x17);
+        MemFile_WriteData(memFile,1,local_res8);
+        MemFile_WriteData(memFile,0xc,pfVar4 + 0x14);
+        MemFile_WriteData(memFile,0xc,pfVar4 + 0x17);
         local_res8[0]._0_1_ = *(undefined1 *)(pfVar4 + -0x21);
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         local_res8[0]._0_1_ = *(undefined1 *)(pfVar4 + -0x28);
-        MemFile_WriteData(param_1,1,local_res8);
-        MemFile_WriteFloat(param_1,pfVar4[-0x2b]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x2a]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x29]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x27]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x26]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x25]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x24]);
+        MemFile_WriteData(memFile,1,local_res8);
+        MemFile_WriteFloat(memFile,pfVar4[-0x2b]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x2a]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x29]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x27]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x26]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x25]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x24]);
         local_res8[0]._0_1_ = *(undefined1 *)(pfVar4 + -0x1d);
-        MemFile_WriteData(param_1,1,local_res8);
-        MemFile_WriteFloat(param_1,pfVar4[-0x20]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x1f]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x1e]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x1c]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x1b]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x1a]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x19]);
+        MemFile_WriteData(memFile,1,local_res8);
+        MemFile_WriteFloat(memFile,pfVar4[-0x20]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x1f]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x1e]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x1c]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x1b]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x1a]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x19]);
         local_res8[0]._0_1_ = *(undefined1 *)(pfVar4 + -0x13);
-        MemFile_WriteData(param_1,1,local_res8);
-        MemFile_WriteFloat(param_1,pfVar4[-0x16]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x15]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x14]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x12]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x11]);
-        MemFile_WriteFloat(param_1,pfVar4[-0x10]);
-        MemFile_WriteFloat(param_1,pfVar4[-0xf]);
+        MemFile_WriteData(memFile,1,local_res8);
+        MemFile_WriteFloat(memFile,pfVar4[-0x16]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x15]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x14]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x12]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x11]);
+        MemFile_WriteFloat(memFile,pfVar4[-0x10]);
+        MemFile_WriteFloat(memFile,pfVar4[-0xf]);
         local_res8[0]._0_1_ = *(undefined1 *)(pfVar4 + -2);
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         local_res8[0]._0_1_ = *(undefined1 *)(pfVar4 + -9);
-        MemFile_WriteData(param_1,1,local_res8);
-        MemFile_WriteFloat(param_1,pfVar4[-0xc]);
-        MemFile_WriteFloat(param_1,pfVar4[-0xb]);
-        MemFile_WriteFloat(param_1,pfVar4[-10]);
-        MemFile_WriteFloat(param_1,pfVar4[-8]);
-        MemFile_WriteFloat(param_1,pfVar4[-7]);
-        MemFile_WriteFloat(param_1,pfVar4[-6]);
-        MemFile_WriteFloat(param_1,pfVar4[-5]);
+        MemFile_WriteData(memFile,1,local_res8);
+        MemFile_WriteFloat(memFile,pfVar4[-0xc]);
+        MemFile_WriteFloat(memFile,pfVar4[-0xb]);
+        MemFile_WriteFloat(memFile,pfVar4[-10]);
+        MemFile_WriteFloat(memFile,pfVar4[-8]);
+        MemFile_WriteFloat(memFile,pfVar4[-7]);
+        MemFile_WriteFloat(memFile,pfVar4[-6]);
+        MemFile_WriteFloat(memFile,pfVar4[-5]);
         local_res8[0]._0_1_ = *(undefined1 *)(pfVar4 + 2);
-        MemFile_WriteData(param_1,1,local_res8);
-        MemFile_WriteFloat(param_1,((ShakePerlinScale *)(pfVar4 + -1))->m_speedScale);
-        MemFile_WriteFloat(param_1,*pfVar4);
-        MemFile_WriteFloat(param_1,pfVar4[1]);
-        MemFile_WriteFloat(param_1,pfVar4[3]);
-        MemFile_WriteFloat(param_1,pfVar4[4]);
-        MemFile_WriteFloat(param_1,pfVar4[5]);
-        MemFile_WriteFloat(param_1,pfVar4[6]);
+        MemFile_WriteData(memFile,1,local_res8);
+        MemFile_WriteFloat(memFile,((ShakePerlinScale *)(pfVar4 + -1))->m_speedScale);
+        MemFile_WriteFloat(memFile,*pfVar4);
+        MemFile_WriteFloat(memFile,pfVar4[1]);
+        MemFile_WriteFloat(memFile,pfVar4[3]);
+        MemFile_WriteFloat(memFile,pfVar4[4]);
+        MemFile_WriteFloat(memFile,pfVar4[5]);
+        MemFile_WriteFloat(memFile,pfVar4[6]);
         local_res8[0] = CONCAT31(local_res8[0]._1_3_,*(undefined1 *)(pfVar4 + 0xc));
-        MemFile_WriteData(param_1,1,local_res8);
-        MemFile_WriteFloat(param_1,pfVar4[9]);
-        MemFile_WriteFloat(param_1,pfVar4[10]);
-        MemFile_WriteFloat(param_1,pfVar4[0xb]);
-        MemFile_WriteFloat(param_1,pfVar4[0xd]);
-        MemFile_WriteFloat(param_1,pfVar4[0xe]);
-        MemFile_WriteFloat(param_1,pfVar4[0xf]);
-        MemFile_WriteFloat(param_1,pfVar4[0x10]);
+        MemFile_WriteData(memFile,1,local_res8);
+        MemFile_WriteFloat(memFile,pfVar4[9]);
+        MemFile_WriteFloat(memFile,pfVar4[10]);
+        MemFile_WriteFloat(memFile,pfVar4[0xb]);
+        MemFile_WriteFloat(memFile,pfVar4[0xd]);
+        MemFile_WriteFloat(memFile,pfVar4[0xe]);
+        MemFile_WriteFloat(memFile,pfVar4[0xf]);
+        MemFile_WriteFloat(memFile,pfVar4[0x10]);
         uVar3 = uVar3 + 1;
         pfVar4 = pfVar4 + 0x45;
       } while (uVar3 < 2);
@@ -1773,7 +1810,7 @@ void __thiscall Shake::Save(Shake *this,MemoryFile *param_1)
 
 // 141BDFBA0  Load  (cgame/cg_shake.cpp:795)
 
-void __thiscall Shake::Load(Shake *this,MemoryFile *param_1)
+void __thiscall Shake::Load(Shake *this,MemoryFile *memFile)
 
 {
   undefined1 *puVar1;
@@ -1796,14 +1833,14 @@ void __thiscall Shake::Load(Shake *this,MemoryFile *param_1)
   int local_40;
   uint local_3c;
   
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   pbVar6 = &this->m_xCoordTrans;
   this->m_initialized = (bool)(undefined1)local_res8[0];
   local_3c = 0;
   uVar4 = 0;
   lVar7 = (longlong)this - (longlong)pbVar6;
   while( true ) {
-    MemFile_ReadData(param_1,4,local_res8);
+    MemFile_ReadData(memFile,4,local_res8);
     if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27,
@@ -1812,7 +1849,7 @@ void __thiscall Shake::Load(Shake *this,MemoryFile *param_1)
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     *(uint *)(lVar7 + (longlong)pbVar6) = local_res8[0];
-    MemFile_ReadData(param_1,4,local_res18);
+    MemFile_ReadData(memFile,4,local_res18);
     if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27,
@@ -1821,7 +1858,7 @@ void __thiscall Shake::Load(Shake *this,MemoryFile *param_1)
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     pbVar6->v[0] = local_res18[0];
-    MemFile_ReadData(param_1,4,local_res20);
+    MemFile_ReadData(memFile,4,local_res20);
     if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x27,
@@ -1830,138 +1867,138 @@ void __thiscall Shake::Load(Shake *this,MemoryFile *param_1)
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     pbVar6[1].v[0] = local_res20[0];
-    MemFile_ReadData(param_1,4,&local_40);
+    MemFile_ReadData(memFile,4,&local_40);
     if (2 < uVar4) break;
     pbVar6[2].v[0] = local_40;
     uVar4 = uVar4 + 1;
     pbVar6 = (base_vec3_t<int> *)((longlong)pbVar6 + 4);
     if (2 < (int)uVar4) {
-      MemFile_ReadData(param_1,4,local_res8);
+      MemFile_ReadData(memFile,4,local_res8);
       this->m_curStateIndex = local_res8[0];
-      MemFile_ReadData(param_1,4,local_res8);
+      MemFile_ReadData(memFile,4,local_res8);
       this->m_curMotionIndex = local_res8[0];
-      MemFile_ReadData(param_1,4,local_res8);
+      MemFile_ReadData(memFile,4,local_res8);
       this->m_goalMotionIndex = local_res8[0];
-      MemFile_ReadData(param_1,4,local_res8);
+      MemFile_ReadData(memFile,4,local_res8);
       this->m_blendStart = local_res8[0];
-      MemFile_ReadData(param_1,4,local_res8);
+      MemFile_ReadData(memFile,4,local_res8);
       pfVar5 = &this->m_shakeState[0].m_translation.m_movement.m_persistenceScale;
       this->m_blendDuration = local_res8[0];
       uVar4 = local_3c;
       do {
-        MemFile_ReadData(param_1,1,local_res8);
+        MemFile_ReadData(memFile,1,local_res8);
         *(undefined1 *)(pfVar5 + 0x13) = (undefined1)local_res8[0];
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[0x14] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[0x15] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[0x16] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[0x17] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[0x18] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[0x19] = fVar8;
-        MemFile_ReadData(param_1,1,local_res18);
+        MemFile_ReadData(memFile,1,local_res18);
         *(undefined1 *)(pfVar5 + -0x21) = (undefined1)local_res18[0];
-        MemFile_ReadData(param_1,1,local_res20);
+        MemFile_ReadData(memFile,1,local_res20);
         *(undefined1 *)(pfVar5 + -0x28) = (undefined1)local_res20[0];
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x2b] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x2a] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x29] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x27] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x26] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x25] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x24] = fVar8;
-        MemFile_ReadData(param_1,1,&local_48);
+        MemFile_ReadData(memFile,1,&local_48);
         *(undefined1 *)(pfVar5 + -0x1d) = local_48;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x20] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x1f] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x1e] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x1c] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x1b] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x1a] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x19] = fVar8;
-        MemFile_ReadData(param_1,1,&local_47);
+        MemFile_ReadData(memFile,1,&local_47);
         *(undefined1 *)(pfVar5 + -0x13) = local_47;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x16] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x15] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x14] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x12] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x11] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0x10] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0xf] = fVar8;
-        MemFile_ReadData(param_1,1,&local_46);
+        MemFile_ReadData(memFile,1,&local_46);
         *(undefined1 *)(pfVar5 + -2) = local_46;
-        MemFile_ReadData(param_1,1,&local_45);
+        MemFile_ReadData(memFile,1,&local_45);
         *(undefined1 *)(pfVar5 + -9) = local_45;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0xc] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-0xb] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-10] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-8] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-7] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-6] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[-5] = fVar8;
-        MemFile_ReadData(param_1,1,&local_44);
+        MemFile_ReadData(memFile,1,&local_44);
         *(bool *)(pfVar5 + 2) = local_44;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         ((ShakePerlinScale *)(pfVar5 + -1))->m_speedScale = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         *pfVar5 = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[1] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[3] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[4] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[5] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[6] = fVar8;
-        MemFile_ReadData(param_1,1,local_43);
+        MemFile_ReadData(memFile,1,local_43);
         *(undefined1 *)(pfVar5 + 0xc) = local_43[0];
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[9] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[10] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[0xb] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[0xd] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[0xe] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         pfVar5[0xf] = fVar8;
-        fVar8 = MemFile_ReadFloat(param_1);
+        fVar8 = MemFile_ReadFloat(memFile);
         uVar4 = uVar4 + 1;
         pfVar5[0x10] = fVar8;
         pfVar5 = pfVar5 + 0x45;
@@ -2066,13 +2103,13 @@ void __thiscall ShakeState::Reset(ShakeState *this)
 
 float __cdecl
 CG_Shake_GetScriptOverride
-          (LocalClientNum_t param_1,float param_2,CinematicShakeOmnvarType param_3,
-          CinematicShakeModifierDef *param_4)
+          (LocalClientNum_t localClientNum,float value,CinematicShakeOmnvarType omnvarType,
+          CinematicShakeModifierDef *modifierDef)
 
 {
   OmnvarData *pOVar1;
   
-  if (CAM_TRANSLATION_VIEW < param_3) {
+  if (CAM_TRANSLATION_VIEW < omnvarType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x344,
                        ASSERT_TYPE_ASSERT,
@@ -2081,28 +2118,28 @@ CG_Shake_GetScriptOverride
                        "static_cast<int>(omnvarType) doesn\'t index ARRAY_COUNT( s_omnvarIndices )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_4 == (CinematicShakeModifierDef *)0x0) {
+  if (modifierDef == (CinematicShakeModifierDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x345,
                        ASSERT_TYPE_ASSERT,"( modifierDef ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_4->type == SCRIPT_CONTROL) {
-    if (s_omnvarIndices[(int)param_3] == 0xffffffff) {
+  if (modifierDef->type == SCRIPT_CONTROL) {
+    if (s_omnvarIndices[(int)omnvarType] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x34f,
                          ASSERT_TYPE_ASSERT,"",
                          "CG_Shake_GetScriptOverride(): \'Script Control\' handheld camera settings require omnvar \'%s\' to be defined."
                         );
     }
-    pOVar1 = CG_Omnvar_GetData(param_1,s_omnvarIndices[(int)param_3]);
+    pOVar1 = CG_Omnvar_GetData(localClientNum,s_omnvarIndices[(int)omnvarType]);
     if (pOVar1 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x354,
                          ASSERT_TYPE_ASSERT,"( omnvarData ) != ( nullptr )","%s != %s\n\t%p, %p");
     }
-    param_2 = (pOVar1->current).value;
+    value = (pOVar1->current).value;
   }
-  return param_2;
+  return value;
 }
 
 
@@ -2136,112 +2173,113 @@ CG_Shake_GetScriptOverride
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-ShakeState::Update(ShakeState *this,LocalClientNum_t param_1,float param_2,uint param_3)
+ShakeState::Update(ShakeState *this,LocalClientNum_t localClientNum,float frametime,uint motionIndex
+                  )
 
 {
-  playerState_s *ppVar1;
-  float fVar2;
-  int iVar3;
-  bool bVar4;
-  cg_t *pcVar5;
-  CinematicMotionDef *pCVar6;
+  playerState_s *ps;
+  float fVar1;
+  int iVar2;
+  bool bVar3;
+  cg_t *pcVar4;
+  CinematicMotionDef *pCVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStackY_108 [32];
   vec3_t local_b8;
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_108;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  fVar10 = 0.0;
-  ppVar1 = &pcVar5->predictedPlayerState;
-  if (0.0 < param_2) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  fVar9 = 0.0;
+  ps = &pcVar4->predictedPlayerState;
+  if (0.0 < frametime) {
     if (this->m_initialized == false) {
       *(undefined8 *)&this->m_prevViewAngles =
-           *(undefined8 *)&(pcVar5->predictedPlayerState).viewangles;
-      (this->m_prevViewAngles).v[2] = (pcVar5->predictedPlayerState).viewangles.v[2];
-      *(undefined8 *)&this->m_prevOrigin = *(undefined8 *)&(pcVar5->predictedPlayerState).origin;
-      (this->m_prevOrigin).v[2] = (pcVar5->predictedPlayerState).origin.v[2];
+           *(undefined8 *)&(pcVar4->predictedPlayerState).viewangles;
+      (this->m_prevViewAngles).v[2] = (pcVar4->predictedPlayerState).viewangles.v[2];
+      *(undefined8 *)&this->m_prevOrigin = *(undefined8 *)&(pcVar4->predictedPlayerState).origin;
+      (this->m_prevOrigin).v[2] = (pcVar4->predictedPlayerState).origin.v[2];
       (this->m_rotation).m_initialized = false;
       (this->m_translation).m_initialized = false;
       this->m_initialized = true;
     }
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa6f,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    iVar3 = (pcVar5->predictedPlayerState).pm_type;
-    fVar8 = 1.0;
-    if ((iVar3 == 1) || (iVar3 == 8)) {
-      if (param_2 <= 0.0) {
+    iVar2 = (pcVar4->predictedPlayerState).pm_type;
+    fVar7 = 1.0;
+    if ((iVar2 == 1) || (iVar2 == 8)) {
+      if (frametime <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x375,
                            ASSERT_TYPE_ASSERT,"( 0.0f ) < ( frametime )","%s < %s\n\t%g, %g");
       }
-      fVar7 = (this->m_prevOrigin).v[0] - (pcVar5->predictedPlayerState).origin.v[0];
-      fVar9 = (this->m_prevOrigin).v[1] - (pcVar5->predictedPlayerState).origin.v[1];
-      fVar2 = (this->m_prevOrigin).v[2] - (pcVar5->predictedPlayerState).origin.v[2];
-      fVar7 = SQRT(fVar9 * fVar9 + fVar7 * fVar7 + fVar2 * fVar2) * (1.0 / param_2);
+      fVar6 = (this->m_prevOrigin).v[0] - (pcVar4->predictedPlayerState).origin.v[0];
+      fVar8 = (this->m_prevOrigin).v[1] - (pcVar4->predictedPlayerState).origin.v[1];
+      fVar1 = (this->m_prevOrigin).v[2] - (pcVar4->predictedPlayerState).origin.v[2];
+      fVar6 = SQRT(fVar8 * fVar8 + fVar6 * fVar6 + fVar1 * fVar1) * (1.0 / frametime);
     }
     else {
-      bVar4 = CG_Skydive_IsActiveForShake(param_1,ppVar1);
-      if (bVar4) {
-        fVar7 = CG_Skydive_GetCameraShakeVelocity(param_1,ppVar1);
+      bVar3 = CG_Skydive_IsActiveForShake(localClientNum,ps);
+      if (bVar3) {
+        fVar6 = CG_Skydive_GetCameraShakeVelocity(localClientNum,ps);
       }
-      else if ((pcVar5->predictedPlayerState).groundEntityNum == 0x7ff) {
-        fVar7 = 0.0;
+      else if ((pcVar4->predictedPlayerState).groundEntityNum == 0x7ff) {
+        fVar6 = 0.0;
       }
       else {
-        fVar7 = (pcVar5->predictedPlayerState).velocity.v[0];
-        fVar9 = (pcVar5->predictedPlayerState).velocity.v[1];
-        fVar2 = (pcVar5->predictedPlayerState).velocity.v[2];
-        fVar7 = SQRT(fVar7 * fVar7 + fVar9 * fVar9 + fVar2 * fVar2);
+        fVar6 = (pcVar4->predictedPlayerState).velocity.v[0];
+        fVar8 = (pcVar4->predictedPlayerState).velocity.v[1];
+        fVar1 = (pcVar4->predictedPlayerState).velocity.v[2];
+        fVar6 = SQRT(fVar6 * fVar6 + fVar8 * fVar8 + fVar1 * fVar1);
       }
     }
-    AnglesSubtract(&(pcVar5->predictedPlayerState).viewangles,&this->m_prevViewAngles,&local_b8);
-    if (param_2 <= fVar10) {
+    AnglesSubtract(&(pcVar4->predictedPlayerState).viewangles,&this->m_prevViewAngles,&local_b8);
+    if (frametime <= fVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x38e,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) < ( frametime )","%s < %s\n\t%g, %g");
     }
-    fVar10 = SQRT(local_b8.v[0] * local_b8.v[0] + local_b8.v[1] * local_b8.v[1] +
-                  local_b8.v[2] * local_b8.v[2]) * (fVar8 / param_2);
+    fVar9 = SQRT(local_b8.v[0] * local_b8.v[0] + local_b8.v[1] * local_b8.v[1] +
+                 local_b8.v[2] * local_b8.v[2]) * (fVar7 / frametime);
     *(undefined8 *)&this->m_prevViewAngles =
-         *(undefined8 *)&(pcVar5->predictedPlayerState).viewangles;
-    (this->m_prevViewAngles).v[2] = (pcVar5->predictedPlayerState).viewangles.v[2];
-    *(undefined8 *)&this->m_prevOrigin = *(undefined8 *)&(pcVar5->predictedPlayerState).origin;
-    (this->m_prevOrigin).v[2] = (pcVar5->predictedPlayerState).origin.v[2];
-    pCVar6 = CG_ViewMotion_GetCinematicMotionDef(param_3);
-    if ((pCVar6 == (CinematicMotionDef *)0x0) || ((pCVar6->camera_shake_rotation).enabled == false))
+         *(undefined8 *)&(pcVar4->predictedPlayerState).viewangles;
+    (this->m_prevViewAngles).v[2] = (pcVar4->predictedPlayerState).viewangles.v[2];
+    *(undefined8 *)&this->m_prevOrigin = *(undefined8 *)&(pcVar4->predictedPlayerState).origin;
+    (this->m_prevOrigin).v[2] = (pcVar4->predictedPlayerState).origin.v[2];
+    pCVar5 = CG_ViewMotion_GetCinematicMotionDef(motionIndex);
+    if ((pCVar5 == (CinematicMotionDef *)0x0) || ((pCVar5->camera_shake_rotation).enabled == false))
     {
       (this->m_rotation).m_initialized = false;
     }
     else {
+      fVar7 = CG_Shake_GetScriptOverride
+                        (localClientNum,fVar6,CAM_ROTATION_MOVE,
+                         &(pCVar5->camera_shake_rotation).moveSpeedModifiers);
       fVar8 = CG_Shake_GetScriptOverride
-                        (param_1,fVar7,CAM_ROTATION_MOVE,
-                         &(pCVar6->camera_shake_rotation).moveSpeedModifiers);
-      fVar9 = CG_Shake_GetScriptOverride
-                        (param_1,fVar10,CAM_ROTATION_VIEW,
-                         &(pCVar6->camera_shake_rotation).viewSpeedModifiers);
+                        (localClientNum,fVar9,CAM_ROTATION_VIEW,
+                         &(pCVar5->camera_shake_rotation).viewSpeedModifiers);
       ShakeStateInternal::Update
-                (&this->m_rotation,param_2,fVar8,fVar9,&pCVar6->camera_shake_rotation);
+                (&this->m_rotation,frametime,fVar7,fVar8,&pCVar5->camera_shake_rotation);
     }
-    if ((pCVar6 == (CinematicMotionDef *)0x0) ||
-       ((pCVar6->camera_shake_translation).enabled == false)) {
+    if ((pCVar5 == (CinematicMotionDef *)0x0) ||
+       ((pCVar5->camera_shake_translation).enabled == false)) {
       (this->m_translation).m_initialized = false;
     }
     else {
-      fVar8 = CG_Shake_GetScriptOverride
-                        (param_1,fVar7,CAM_TRANSLATION_MOVE,
-                         &(pCVar6->camera_shake_translation).moveSpeedModifiers);
-      fVar10 = CG_Shake_GetScriptOverride
-                         (param_1,fVar10,CAM_TRANSLATION_VIEW,
-                          &(pCVar6->camera_shake_translation).viewSpeedModifiers);
+      fVar7 = CG_Shake_GetScriptOverride
+                        (localClientNum,fVar6,CAM_TRANSLATION_MOVE,
+                         &(pCVar5->camera_shake_translation).moveSpeedModifiers);
+      fVar9 = CG_Shake_GetScriptOverride
+                        (localClientNum,fVar9,CAM_TRANSLATION_VIEW,
+                         &(pCVar5->camera_shake_translation).viewSpeedModifiers);
       ShakeStateInternal::Update
-                (&this->m_translation,param_2,fVar8,fVar10,&pCVar6->camera_shake_translation);
+                (&this->m_translation,frametime,fVar7,fVar9,&pCVar5->camera_shake_translation);
     }
   }
   return;
@@ -2254,13 +2292,14 @@ ShakeState::Update(ShakeState *this,LocalClientNum_t param_1,float param_2,uint 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ShakeState::DebugDraw(ShakeState *this,uint param_1,bool param_2,ShakeStateDebugDraw *param_3)
+ShakeState::DebugDraw
+          (ShakeState *this,uint motionIndex,bool isBlending,ShakeStateDebugDraw *debugDraw)
 
 {
   int iVar1;
   dvar_t *pdVar2;
   CinematicMotionDef *pCVar3;
-  CinematicShakeDef *pCVar4;
+  CinematicShakeDef *shakeDef;
   
   pdVar2 = DCONST_DVARINT_handheldCameraDebug;
   if (DCONST_DVARINT_handheldCameraDebug == (dvar_t *)0x0) {
@@ -2271,9 +2310,9 @@ ShakeState::DebugDraw(ShakeState *this,uint param_1,bool param_2,ShakeStateDebug
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_handheldCameraDebug);
   iVar1 = (pdVar2->current).integer;
   if (iVar1 != 0) {
-    pCVar3 = CG_ViewMotion_GetCinematicMotionDef(param_1);
+    pCVar3 = CG_ViewMotion_GetCinematicMotionDef(motionIndex);
     if (iVar1 == 1) {
-      pCVar4 = &pCVar3->camera_shake_rotation;
+      shakeDef = &pCVar3->camera_shake_rotation;
     }
     else {
       if (iVar1 != 2) {
@@ -2282,10 +2321,10 @@ ShakeState::DebugDraw(ShakeState *this,uint param_1,bool param_2,ShakeStateDebug
                            ASSERT_TYPE_ASSERT,"",
                            "Encountered unexpected CinematicShakeDebugType %i.");
       }
-      pCVar4 = &pCVar3->camera_shake_translation;
+      shakeDef = &pCVar3->camera_shake_translation;
       this = (ShakeState *)&this->m_translation;
     }
-    ShakeStateInternal::DebugDraw(&this->m_rotation,pCVar3->name,pCVar4,param_2,param_3);
+    ShakeStateInternal::DebugDraw(&this->m_rotation,pCVar3->name,shakeDef,isBlending,debugDraw);
   }
   return;
 }
@@ -2293,61 +2332,61 @@ ShakeState::DebugDraw(ShakeState *this,uint param_1,bool param_2,ShakeStateDebug
 
 // 141BE1000  Save  (cgame/cg_shake.cpp:976)
 
-void __thiscall ShakeState::Save(ShakeState *this,MemoryFile *param_1)
+void __thiscall ShakeState::Save(ShakeState *this,MemoryFile *memFile)
 
 {
   undefined1 local_res8 [8];
   
   local_res8[0] = this->m_initialized;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteData(param_1,0xc,&this->m_prevViewAngles);
-  MemFile_WriteData(param_1,0xc,&this->m_prevOrigin);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,&this->m_prevViewAngles);
+  MemFile_WriteData(memFile,0xc,&this->m_prevOrigin);
   local_res8[0] = (this->m_rotation).m_initialized;
-  MemFile_WriteData(param_1,1,local_res8);
-  ShakePerlinScale::Save((ShakePerlinScale *)this,param_1);
-  ShakePerlinScale::Save(&(this->m_rotation).m_movement,param_1);
-  ShakePerlinScale::Save(&(this->m_rotation).m_view,param_1);
+  MemFile_WriteData(memFile,1,local_res8);
+  ShakePerlinScale::Save((ShakePerlinScale *)this,memFile);
+  ShakePerlinScale::Save(&(this->m_rotation).m_movement,memFile);
+  ShakePerlinScale::Save(&(this->m_rotation).m_view,memFile);
   local_res8[0] = (this->m_translation).m_initialized;
-  MemFile_WriteData(param_1,1,local_res8);
-  ShakePerlinScale::Save(&(this->m_translation).m_combined,param_1);
-  ShakePerlinScale::Save(&(this->m_translation).m_movement,param_1);
-  ShakePerlinScale::Save(&(this->m_translation).m_view,param_1);
+  MemFile_WriteData(memFile,1,local_res8);
+  ShakePerlinScale::Save(&(this->m_translation).m_combined,memFile);
+  ShakePerlinScale::Save(&(this->m_translation).m_movement,memFile);
+  ShakePerlinScale::Save(&(this->m_translation).m_view,memFile);
   return;
 }
 
 
 // 141BE0410  Load  (cgame/cg_shake.cpp:986)
 
-void __thiscall ShakeState::Load(ShakeState *this,MemoryFile *param_1)
+void __thiscall ShakeState::Load(ShakeState *this,MemoryFile *memFile)
 
 {
   float fVar1;
   bool local_res8 [8];
   
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_initialized = local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_prevViewAngles).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_prevViewAngles).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_prevViewAngles).v[2] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_prevOrigin).v[0] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_prevOrigin).v[1] = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   (this->m_prevOrigin).v[2] = fVar1;
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   (this->m_rotation).m_initialized = local_res8[0];
-  ShakePerlinScale::Load((ShakePerlinScale *)this,param_1);
-  ShakePerlinScale::Load(&(this->m_rotation).m_movement,param_1);
-  ShakePerlinScale::Load(&(this->m_rotation).m_view,param_1);
-  MemFile_ReadData(param_1,1,local_res8);
+  ShakePerlinScale::Load((ShakePerlinScale *)this,memFile);
+  ShakePerlinScale::Load(&(this->m_rotation).m_movement,memFile);
+  ShakePerlinScale::Load(&(this->m_rotation).m_view,memFile);
+  MemFile_ReadData(memFile,1,local_res8);
   (this->m_translation).m_initialized = local_res8[0];
-  ShakePerlinScale::Load(&(this->m_translation).m_combined,param_1);
-  ShakePerlinScale::Load(&(this->m_translation).m_movement,param_1);
-  ShakePerlinScale::Load(&(this->m_translation).m_view,param_1);
+  ShakePerlinScale::Load(&(this->m_translation).m_combined,memFile);
+  ShakePerlinScale::Load(&(this->m_translation).m_movement,memFile);
+  ShakePerlinScale::Load(&(this->m_translation).m_view,memFile);
   return;
 }
 
@@ -2398,8 +2437,7 @@ void __thiscall ShakeStateInternal::Reset(ShakeStateInternal *this)
 
 // 141BD95A0  CG_Shake_BlendValues  (cgame/cg_shake.cpp:1008)
 
-float __cdecl
-CG_Shake_BlendValues(float param_1,float param_2,CinematicShakeModifierCombineType param_3)
+float __cdecl CG_Shake_BlendValues(float a,float b,CinematicShakeModifierCombineType type)
 
 {
   undefined1 auVar1 [16];
@@ -2408,10 +2446,10 @@ CG_Shake_BlendValues(float param_1,float param_2,CinematicShakeModifierCombineTy
   undefined1 in_register_00001244 [12];
   
   auVar2._4_60_ = in_register_00001204;
-  auVar2._0_4_ = param_1;
+  auVar2._0_4_ = a;
   auVar1._4_12_ = in_register_00001244;
-  auVar1._0_4_ = param_2;
-  if (MULTIPLY < param_3) {
+  auVar1._0_4_ = b;
+  if (MULTIPLY < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x3f1,
                        ASSERT_TYPE_ASSERT,
@@ -2420,14 +2458,14 @@ CG_Shake_BlendValues(float param_1,float param_2,CinematicShakeModifierCombineTy
                        "static_cast<int>( type ) doesn\'t index static_cast<int>( CinematicShakeModifierCombineType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3 != AVERAGE) {
-    if (param_3 != MULTIPLY) {
+  if (type != AVERAGE) {
+    if (type != MULTIPLY) {
       auVar1 = vmaxss_avx(auVar2._0_16_,auVar1);
       return auVar1._0_4_;
     }
-    return param_1 * param_2;
+    return a * b;
   }
-  return (param_1 + param_2) * 0.5;
+  return (a + b) * 0.5;
 }
 
 
@@ -2435,8 +2473,8 @@ CG_Shake_BlendValues(float param_1,float param_2,CinematicShakeModifierCombineTy
 
 void __thiscall
 ShakeStateInternal::Update
-          (ShakeStateInternal *this,float param_1,float param_2,float param_3,
-          CinematicShakeDef *param_4)
+          (ShakeStateInternal *this,float frametime,float moveValue,float viewValue,
+          CinematicShakeDef *shakeDef)
 
 {
   float fVar1;
@@ -2469,19 +2507,19 @@ ShakeStateInternal::Update
     (this->m_combined).m_value = 0.0;
     this->m_initialized = true;
   }
-  ShakePerlinScale::Update(&this->m_movement,param_1,param_2,&param_4->moveSpeedModifiers);
-  ShakePerlinScale::Update(&this->m_view,param_1,param_3,&param_4->viewSpeedModifiers);
+  ShakePerlinScale::Update(&this->m_movement,frametime,moveValue,&shakeDef->moveSpeedModifiers);
+  ShakePerlinScale::Update(&this->m_view,frametime,viewValue,&shakeDef->viewSpeedModifiers);
   fVar1 = CG_Shake_BlendValues
                     ((this->m_movement).m_speedScale,(this->m_view).m_speedScale,
-                     param_4->modifierCombineType);
+                     shakeDef->modifierCombineType);
   fVar2 = (this->m_view).m_amplitudeScale;
   (this->m_combined).m_speedScale = fVar1;
   fVar1 = CG_Shake_BlendValues
-                    ((this->m_movement).m_amplitudeScale,fVar2,param_4->modifierCombineType);
+                    ((this->m_movement).m_amplitudeScale,fVar2,shakeDef->modifierCombineType);
   fVar2 = (this->m_view).m_persistenceScale;
   (this->m_combined).m_amplitudeScale = fVar1;
   fVar2 = CG_Shake_BlendValues
-                    ((this->m_movement).m_persistenceScale,fVar2,param_4->modifierCombineType);
+                    ((this->m_movement).m_persistenceScale,fVar2,shakeDef->modifierCombineType);
   (this->m_combined).m_persistenceScale = fVar2;
   return;
 }
@@ -2503,20 +2541,20 @@ ShakeStateInternal::Update
 
 void __thiscall
 ShakeStateInternal::DebugDraw
-          (ShakeStateInternal *this,char *param_1,CinematicShakeDef *param_2,bool param_3,
-          ShakeStateDebugDraw *param_4)
+          (ShakeStateInternal *this,char *assetName,CinematicShakeDef *shakeDef,bool isBlending,
+          ShakeStateDebugDraw *debugDraw)
 
 {
   CinematicShakeModifierType CVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
-  ScreenPlacement *pSVar4;
-  GfxFont *pGVar5;
-  CameraDef *pCVar6;
-  char *pcVar7;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  CameraDef *pCVar4;
+  char *pcVar5;
+  float fVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
   undefined1 auStackY_1998 [32];
   char local_18f8 [6144];
   ulonglong local_f8;
@@ -2525,14 +2563,14 @@ ShakeStateInternal::DebugDraw
   uStack_48 = 0x141bdea47;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1998;
   memset(local_18f8,0,0x1800);
-  fVar10 = param_4->m_drawX;
-  pSVar4 = ScrPlace_GetActivePlacement(param_4->m_localClientNum);
-  pGVar5 = UI_GetFontHandle(pSVar4,SHAKE_DEBUG_FONT_TYPE,SHAKE_DEBUG_FONT_SCALE);
-  if ((param_2 == (CinematicShakeDef *)0x0) || (param_2->enabled == false)) {
+  fVar8 = debugDraw->m_drawX;
+  scrPlace = ScrPlace_GetActivePlacement(debugDraw->m_localClientNum);
+  font = UI_GetFontHandle(scrPlace,SHAKE_DEBUG_FONT_TYPE,SHAKE_DEBUG_FONT_SCALE);
+  if ((shakeDef == (CinematicShakeDef *)0x0) || (shakeDef->enabled == false)) {
     Com_sprintf(local_18f8,0x1800,"^7=== BASE ===\n^7Name: ^5%s%s\n^7DISABLED\n");
-    UI_DrawText(pSVar4,local_18f8,0x1800,pGVar5,param_4->m_drawX,param_4->m_drawY,2,2,
+    UI_DrawText(scrPlace,local_18f8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                 SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-    param_4->m_drawY = offsetY + param_4->m_drawY;
+    debugDraw->m_drawY = offsetY + debugDraw->m_drawY;
   }
   else {
     if (DCONST_DVARINT_handheldCameraOctaves == (dvar_t *)0x0) {
@@ -2544,37 +2582,37 @@ ShakeStateInternal::DebugDraw
     Com_sprintf(local_18f8,0x1800,
                 "^7=== BASE ===\n^7Name: ^5%s%s\n^7Octaves: ^5%i\n^7Frequency: ^5(%.2f, %.2f, %.2f)\n^7Amplitude: ^5(%.2f, %.2f, %.2f)\n^7Persistence: ^5(%.2f, %.2f, %.2f)\n"
                );
-    UI_DrawText(pSVar4,local_18f8,0x1800,pGVar5,param_4->m_drawX,param_4->m_drawY,2,2,
+    UI_DrawText(scrPlace,local_18f8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                 SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-    fVar9 = offsetY + param_4->m_drawY;
-    param_4->m_drawY = fVar9;
-    CVar1 = (param_2->moveSpeedModifiers).type;
+    fVar7 = offsetY + debugDraw->m_drawY;
+    debugDraw->m_drawY = fVar7;
+    CVar1 = (shakeDef->moveSpeedModifiers).type;
     if (CVar1 != DISABLED) {
-      fVar8 = param_4->m_drawX;
-      pcVar7 = "MOVEMENT SPEED";
+      fVar6 = debugDraw->m_drawX;
+      pcVar5 = "MOVEMENT SPEED";
       if (CVar1 == SCRIPT_CONTROL) {
-        pcVar7 = "SCRIPT";
+        pcVar5 = "SCRIPT";
       }
-      ShakePerlinScale::DebugDraw(&this->m_movement,&param_2->moveSpeedModifiers,param_4,pcVar7);
-      param_4->m_drawX = fVar8 + offsetX;
-      param_4->m_drawY = fVar9;
+      ShakePerlinScale::DebugDraw(&this->m_movement,&shakeDef->moveSpeedModifiers,debugDraw,pcVar5);
+      debugDraw->m_drawX = fVar6 + offsetX;
+      debugDraw->m_drawY = fVar7;
     }
-    CVar1 = (param_2->viewSpeedModifiers).type;
+    CVar1 = (shakeDef->viewSpeedModifiers).type;
     if (CVar1 != DISABLED) {
-      pcVar7 = "VIEW SPEED";
+      pcVar5 = "VIEW SPEED";
       if (CVar1 == SCRIPT_CONTROL) {
-        pcVar7 = "SCRIPT";
+        pcVar5 = "SCRIPT";
       }
-      ShakePerlinScale::DebugDraw(&this->m_view,&param_2->viewSpeedModifiers,param_4,pcVar7);
+      ShakePerlinScale::DebugDraw(&this->m_view,&shakeDef->viewSpeedModifiers,debugDraw,pcVar5);
     }
-    param_4->m_drawY = fVar9 + offsetY;
-    param_4->m_drawX = fVar10;
+    debugDraw->m_drawY = fVar7 + offsetY;
+    debugDraw->m_drawX = fVar8;
     Com_sprintf(local_18f8,0x1800,
                 "^7=== %sFINAL ===\n^7Combine Type: ^5%s\n^7Frequency: ^5(%.2f, %.2f, %.2f)  %.2fx\n^7Amplitude: ^5(%.2f, %.2f, %.2f)  %.2fx\n^7Persistence: ^5(%.2f, %.2f, %.2f)  %.2fx\n"
                );
-    UI_DrawText(pSVar4,local_18f8,0x1800,pGVar5,param_4->m_drawX,param_4->m_drawY,2,2,
+    UI_DrawText(scrPlace,local_18f8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                 SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-    param_4->m_drawY = offsetY + param_4->m_drawY;
+    debugDraw->m_drawY = offsetY + debugDraw->m_drawY;
     pdVar3 = DVARFLT_handheldCameraRotationScale;
     if (DVARFLT_handheldCameraRotationScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2583,35 +2621,35 @@ ShakeStateInternal::DebugDraw
     }
     Dvar_CheckFrontendServerThread(DVARFLT_handheldCameraRotationScale);
     pdVar2 = DVARFLT_handheldCameraTranslationScale;
-    fVar10 = (pdVar3->current).value;
+    fVar8 = (pdVar3->current).value;
     if (DVARFLT_handheldCameraTranslationScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_handheldCameraTranslationScale);
-    fVar9 = 1.0;
-    if ((fVar10 != 1.0) || ((pdVar2->current).value != 1.0)) {
+    fVar7 = 1.0;
+    if ((fVar8 != 1.0) || ((pdVar2->current).value != 1.0)) {
       Com_sprintf(local_18f8,0x1800,
                   "^7=== DESIGN SCALAR MODIFIERS ===\n^7handheldCameraRotationScale: ^1%.2fx\n^7handheldCameraTranslationScale: ^1%.2fx\n"
                  );
-      UI_DrawText(pSVar4,local_18f8,0x1800,pGVar5,param_4->m_drawX,param_4->m_drawY,2,2,
+      UI_DrawText(scrPlace,local_18f8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                   SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-      param_4->m_drawY = offsetY + param_4->m_drawY;
+      debugDraw->m_drawY = offsetY + debugDraw->m_drawY;
     }
-    pCVar6 = CG_Camera_Active_TryGetDef(param_4->m_localClientNum);
-    if (((pCVar6 != (CameraDef *)0x0) && (pCVar6->profile == CAMERAPROFILE_FIRST_PERSON_VIEW)) &&
-       (((pCVar6->firstPerson).handheldCameraTransScale != fVar9 ||
-        ((((pCVar6->firstPerson).handheldCameraRotScale != fVar9 ||
-          (fVar9 != (pCVar6->firstPerson).handheldCameraImpulseTransScale)) ||
-         (fVar9 != (pCVar6->firstPerson).handheldCameraImpulseRotScale)))))) {
-      CG_Camera_Active_TryGetDef(param_4->m_localClientNum);
+    pCVar4 = CG_Camera_Active_TryGetDef(debugDraw->m_localClientNum);
+    if (((pCVar4 != (CameraDef *)0x0) && (pCVar4->profile == CAMERAPROFILE_FIRST_PERSON_VIEW)) &&
+       (((pCVar4->firstPerson).handheldCameraTransScale != fVar7 ||
+        ((((pCVar4->firstPerson).handheldCameraRotScale != fVar7 ||
+          (fVar7 != (pCVar4->firstPerson).handheldCameraImpulseTransScale)) ||
+         (fVar7 != (pCVar4->firstPerson).handheldCameraImpulseRotScale)))))) {
+      CG_Camera_Active_TryGetDef(debugDraw->m_localClientNum);
       Com_sprintf(local_18f8,0x1800,
                   "^7=== CAMERA ASSET MODIFIERS (%s) ===\n^7handheldCameraRotScale: ^1%.2fx\n^7handheldCameraTransScale: ^1%.2fx\n"
                  );
-      UI_DrawText(pSVar4,local_18f8,0x1800,pGVar5,param_4->m_drawX,param_4->m_drawY,2,2,
+      UI_DrawText(scrPlace,local_18f8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                   SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-      param_4->m_drawY = offsetY + param_4->m_drawY;
+      debugDraw->m_drawY = offsetY + debugDraw->m_drawY;
     }
   }
   return;
@@ -2620,32 +2658,32 @@ ShakeStateInternal::DebugDraw
 
 // 141BE1120  Save  (cgame/cg_shake.cpp:1168)
 
-void __thiscall ShakeStateInternal::Save(ShakeStateInternal *this,MemoryFile *param_1)
+void __thiscall ShakeStateInternal::Save(ShakeStateInternal *this,MemoryFile *memFile)
 
 {
   undefined1 local_res8 [8];
   
   local_res8[0] = this->m_initialized;
-  MemFile_WriteData(param_1,1,local_res8);
-  ShakePerlinScale::Save(&this->m_combined,param_1);
-  ShakePerlinScale::Save(&this->m_movement,param_1);
-  ShakePerlinScale::Save(&this->m_view,param_1);
+  MemFile_WriteData(memFile,1,local_res8);
+  ShakePerlinScale::Save(&this->m_combined,memFile);
+  ShakePerlinScale::Save(&this->m_movement,memFile);
+  ShakePerlinScale::Save(&this->m_view,memFile);
   return;
 }
 
 
 // 141BE0580  Load  (cgame/cg_shake.cpp:1177)
 
-void __thiscall ShakeStateInternal::Load(ShakeStateInternal *this,MemoryFile *param_1)
+void __thiscall ShakeStateInternal::Load(ShakeStateInternal *this,MemoryFile *memFile)
 
 {
   bool local_res8 [8];
   
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_initialized = local_res8[0];
-  ShakePerlinScale::Load(&this->m_combined,param_1);
-  ShakePerlinScale::Load(&this->m_movement,param_1);
-  ShakePerlinScale::Load(&this->m_view,param_1);
+  ShakePerlinScale::Load(&this->m_combined,memFile);
+  ShakePerlinScale::Load(&this->m_movement,memFile);
+  ShakePerlinScale::Load(&this->m_view,memFile);
   return;
 }
 
@@ -2687,20 +2725,21 @@ void __thiscall ShakePerlinScale::Reset(ShakePerlinScale *this)
 // 141BDBA60  CG_Shake_MovingAverage  (cgame/cg_shake.cpp:1205)
 
 float __cdecl
-CG_Shake_MovingAverage(float param_1,float param_2,int param_3,int param_4,float param_5)
+CG_Shake_MovingAverage
+          (float previous,float goal,int blendInTimeMs,int blendOutTimeMs,float frametimeMs)
 
 {
   float fVar1;
   
-  if (param_1 < param_2) {
-    param_4 = param_3;
+  if (previous < goal) {
+    blendOutTimeMs = blendInTimeMs;
   }
-  if (0.0 < param_5) {
-    if (1.0 < (float)param_4 / param_5) {
-      fVar1 = 1.0 / ((float)param_4 / param_5);
-      param_2 = (param_1 - fVar1 * param_1) + fVar1 * param_2;
+  if (0.0 < frametimeMs) {
+    if (1.0 < (float)blendOutTimeMs / frametimeMs) {
+      fVar1 = 1.0 / ((float)blendOutTimeMs / frametimeMs);
+      goal = (previous - fVar1 * previous) + fVar1 * goal;
     }
-    return param_2;
+    return goal;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x4b7,
@@ -2712,16 +2751,17 @@ CG_Shake_MovingAverage(float param_1,float param_2,int param_3,int param_4,float
 
 void __thiscall
 ShakePerlinScale::Update
-          (ShakePerlinScale *this,float param_1,float param_2,CinematicShakeModifierDef *param_3)
+          (ShakePerlinScale *this,float frametime,float value,CinematicShakeModifierDef *modifierDef
+          )
 
 {
   RumbleGraph *pRVar1;
   float fVar2;
+  float goal;
   float fVar3;
   float fVar4;
-  float fVar5;
   
-  if (param_3->type == DISABLED) {
+  if (modifierDef->type == DISABLED) {
     this->m_speedScale = 1.0;
     this->m_amplitudeScale = 1.0;
     this->m_persistenceScale = 1.0;
@@ -2740,22 +2780,22 @@ ShakePerlinScale::Update
       this->m_initialized = true;
       this->m_outValueSmoothed = 0.0;
     }
-    fVar2 = I_fclamp(param_2,(param_3->inSpeedRange).v[0],(param_3->inSpeedRange).v[1]);
-    fVar4 = param_1 * 1000.0;
+    fVar2 = I_fclamp(value,(modifierDef->inSpeedRange).v[0],(modifierDef->inSpeedRange).v[1]);
+    fVar3 = frametime * 1000.0;
     this->m_valueInstant = fVar2;
     fVar2 = CG_Shake_MovingAverage
-                      (this->m_value,fVar2,param_3->inBlendInTimeMs,param_3->inBlendOutTimeMs,fVar4)
-    ;
+                      (this->m_value,fVar2,modifierDef->inBlendInTimeMs,
+                       modifierDef->inBlendOutTimeMs,fVar3);
     this->m_value = fVar2;
-    fVar2 = (param_3->inSpeedRange).v[1] - (param_3->inSpeedRange).v[0];
+    fVar2 = (modifierDef->inSpeedRange).v[1] - (modifierDef->inSpeedRange).v[0];
     if (fVar2 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x4e3,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) < ( speedRange )","%s < %s\n\t%g, %g");
     }
-    fVar5 = 1.0;
-    fVar2 = I_fclamp((this->m_value - (param_3->inSpeedRange).v[0]) / fVar2,0.0,1.0);
-    pRVar1 = param_3->nonLinearMap;
+    fVar4 = 1.0;
+    fVar2 = I_fclamp((this->m_value - (modifierDef->inSpeedRange).v[0]) / fVar2,0.0,1.0);
+    pRVar1 = modifierDef->nonLinearMap;
     if (pRVar1 == (RumbleGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x4e7,
@@ -2768,30 +2808,32 @@ ShakePerlinScale::Update
                          ASSERT_TYPE_ASSERT,"( 0 ) < ( nonLinearGraph->knotCount )",
                          "%s < %s\n\t%i, %i");
     }
-    fVar3 = GraphGetValueFromFraction((uint)pRVar1->knotCount,pRVar1->knots,fVar2);
-    fVar5 = fVar5 - fVar3;
-    fVar2 = fVar5 * (param_3->outSpeedScale).v[0] + fVar3 * (param_3->outSpeedScale).v[1];
+    goal = GraphGetValueFromFraction((uint)pRVar1->knotCount,pRVar1->knots,fVar2);
+    fVar4 = fVar4 - goal;
+    fVar2 = fVar4 * (modifierDef->outSpeedScale).v[0] + goal * (modifierDef->outSpeedScale).v[1];
     this->m_speedScaleInstant = fVar2;
     this->m_amplitudeScaleInstant =
-         fVar5 * (param_3->outAmplitudeScale).v[0] + fVar3 * (param_3->outAmplitudeScale).v[1];
+         fVar4 * (modifierDef->outAmplitudeScale).v[0] +
+         goal * (modifierDef->outAmplitudeScale).v[1];
     this->m_persistenceScaleInstant =
-         fVar5 * (param_3->outPersistenceScale).v[0] + fVar3 * (param_3->outPersistenceScale).v[1];
+         fVar4 * (modifierDef->outPersistenceScale).v[0] +
+         goal * (modifierDef->outPersistenceScale).v[1];
     fVar2 = CG_Shake_MovingAverage
-                      (this->m_speedScale,fVar2,param_3->outBlendInTimeMs,param_3->outBlendOutTimeMs
-                       ,fVar4);
+                      (this->m_speedScale,fVar2,modifierDef->outBlendInTimeMs,
+                       modifierDef->outBlendOutTimeMs,fVar3);
     this->m_speedScale = fVar2;
     fVar2 = CG_Shake_MovingAverage
                       (this->m_amplitudeScale,this->m_amplitudeScaleInstant,
-                       param_3->outBlendInTimeMs,param_3->outBlendOutTimeMs,fVar4);
+                       modifierDef->outBlendInTimeMs,modifierDef->outBlendOutTimeMs,fVar3);
     this->m_amplitudeScale = fVar2;
     fVar2 = CG_Shake_MovingAverage
                       (this->m_persistenceScale,this->m_persistenceScaleInstant,
-                       param_3->outBlendInTimeMs,param_3->outBlendOutTimeMs,fVar4);
+                       modifierDef->outBlendInTimeMs,modifierDef->outBlendOutTimeMs,fVar3);
     this->m_persistenceScale = fVar2;
-    fVar4 = CG_Shake_MovingAverage
-                      (this->m_outValueSmoothed,fVar3,param_3->outBlendInTimeMs,
-                       param_3->outBlendOutTimeMs,fVar4);
-    this->m_outValueSmoothed = fVar4;
+    fVar3 = CG_Shake_MovingAverage
+                      (this->m_outValueSmoothed,goal,modifierDef->outBlendInTimeMs,
+                       modifierDef->outBlendOutTimeMs,fVar3);
+    this->m_outValueSmoothed = fVar3;
   }
   return;
 }
@@ -2813,22 +2855,22 @@ ShakePerlinScale::Update
 
 void __thiscall
 ShakePerlinScale::DebugDraw
-          (ShakePerlinScale *this,CinematicShakeModifierDef *param_1,ShakeStateDebugDraw *param_2,
-          char *param_3)
+          (ShakePerlinScale *this,CinematicShakeModifierDef *modifierDef,
+          ShakeStateDebugDraw *debugDraw,char *name)
 
 {
   RumbleGraph *pRVar1;
-  ScreenPlacement *pSVar2;
-  GfxFont *pGVar3;
-  ulonglong uVar4;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  ulonglong uVar2;
+  float fVar3;
+  float fraction;
+  float dataY;
+  float fVar4;
   float fVar5;
+  float max;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
   undefined1 auStackY_19b8 [32];
   float local_1958 [32];
   char local_18d8 [6144];
@@ -2838,14 +2880,14 @@ ShakePerlinScale::DebugDraw
   local_48 = 0x141bde107;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_19b8;
   memset(local_18d8,0,0x1800);
-  pSVar2 = ScrPlace_GetActivePlacement(param_2->m_localClientNum);
-  pGVar3 = UI_GetFontHandle(pSVar2,SHAKE_DEBUG_FONT_TYPE,SHAKE_DEBUG_FONT_SCALE);
+  scrPlace = ScrPlace_GetActivePlacement(debugDraw->m_localClientNum);
+  font = UI_GetFontHandle(scrPlace,SHAKE_DEBUG_FONT_TYPE,SHAKE_DEBUG_FONT_SCALE);
   Com_sprintf(local_18d8,0x1800,"^7=== %s MODIFIERS ===\n");
-  UI_DrawText(pSVar2,local_18d8,0x1800,pGVar3,param_2->m_drawX,param_2->m_drawY,2,2,
+  UI_DrawText(scrPlace,local_18d8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
               SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-  param_2->m_drawY = param_2->m_drawY + 12.0;
-  pRVar1 = param_1->nonLinearMap;
-  uVar4 = 0;
+  debugDraw->m_drawY = debugDraw->m_drawY + 12.0;
+  pRVar1 = modifierDef->nonLinearMap;
+  uVar2 = 0;
   if (pRVar1 == (RumbleGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x506,
@@ -2857,57 +2899,58 @@ ShakePerlinScale::DebugDraw
                        ASSERT_TYPE_ASSERT,"( 0 ) < ( nonLinearGraph->knotCount )",
                        "%s < %s\n\t%i, %i");
   }
-  fVar8 = 1.8446744e+19;
-  fVar9 = 0.032258064;
+  fVar4 = 1.8446744e+19;
+  fVar5 = 0.032258064;
   do {
-    fVar5 = (float)(longlong)uVar4;
-    if ((longlong)uVar4 < 0) {
-      fVar5 = fVar5 + fVar8;
+    fVar3 = (float)(longlong)uVar2;
+    if ((longlong)uVar2 < 0) {
+      fVar3 = fVar3 + fVar4;
     }
-    fVar5 = GraphGetValueFromFraction((uint)pRVar1->knotCount,pRVar1->knots,fVar5 * fVar9);
-    local_1958[uVar4] = fVar5;
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 0x20);
-  fVar8 = (param_1->inSpeedRange).v[1] - (param_1->inSpeedRange).v[0];
-  fVar9 = 0.0;
-  if (fVar8 <= 0.0) {
+    fVar3 = GraphGetValueFromFraction((uint)pRVar1->knotCount,pRVar1->knots,fVar3 * fVar5);
+    local_1958[uVar2] = fVar3;
+    uVar2 = uVar2 + 1;
+  } while (uVar2 < 0x20);
+  fVar4 = (modifierDef->inSpeedRange).v[1] - (modifierDef->inSpeedRange).v[0];
+  fVar5 = 0.0;
+  if (fVar4 <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x513,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) < ( speedRange )","%s < %s\n\t%g, %g");
   }
-  fVar10 = 1.0;
-  fVar8 = 1.0 / fVar8;
-  fVar5 = I_fclamp((this->m_valueInstant - (param_1->inSpeedRange).v[0]) * fVar8,0.0,1.0);
-  fVar6 = I_fclamp((this->m_value - (param_1->inSpeedRange).v[0]) * fVar8,0.0,fVar10);
-  fVar7 = GraphGetValueFromFraction((uint)pRVar1->knotCount,pRVar1->knots,fVar6);
-  fVar12 = 240.0;
-  fVar11 = 320.0;
-  fVar8 = this->m_outValueSmoothed;
+  max = 1.0;
+  fVar4 = 1.0 / fVar4;
+  fVar3 = I_fclamp((this->m_valueInstant - (modifierDef->inSpeedRange).v[0]) * fVar4,0.0,1.0);
+  fraction = I_fclamp((this->m_value - (modifierDef->inSpeedRange).v[0]) * fVar4,0.0,max);
+  dataY = GraphGetValueFromFraction((uint)pRVar1->knotCount,pRVar1->knots,fraction);
+  fVar7 = 240.0;
+  fVar6 = 320.0;
+  fVar4 = this->m_outValueSmoothed;
   CG_DebugGraphs_DrawAxes
-            (pSVar2,param_2->m_drawX + 320.0 + graphAdjustX,param_2->m_drawY + 240.0 + graphAdjustY,
-             SHAKE_DEBUG_GRAPH_WIDTH,SHAKE_DEBUG_GRAPH_HEIGHT,&colorWhite);
+            (scrPlace,debugDraw->m_drawX + 320.0 + graphAdjustX,
+             debugDraw->m_drawY + 240.0 + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+             SHAKE_DEBUG_GRAPH_HEIGHT,&colorWhite);
   CG_DebugGraphs_DrawGraphData
-            (pSVar2,fVar11 + param_2->m_drawX + graphAdjustX,
-             fVar12 + param_2->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
-             SHAKE_DEBUG_GRAPH_HEIGHT,fVar9,fVar10,local_1958,0x20,0,&colorGreen);
+            (scrPlace,fVar6 + debugDraw->m_drawX + graphAdjustX,
+             fVar7 + debugDraw->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+             SHAKE_DEBUG_GRAPH_HEIGHT,fVar5,max,local_1958,0x20,0,&colorGreen);
   CG_DebugGraphs_DrawGraphDatapoint
-            (pSVar2,fVar11 + param_2->m_drawX + graphAdjustX,
-             fVar12 + param_2->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
-             SHAKE_DEBUG_GRAPH_HEIGHT,fVar6,fVar7,&colorYellow);
-  fVar9 = 4.0;
+            (scrPlace,fVar6 + debugDraw->m_drawX + graphAdjustX,
+             fVar7 + debugDraw->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+             SHAKE_DEBUG_GRAPH_HEIGHT,fraction,dataY,&colorYellow);
+  fVar5 = 4.0;
   CG_DebugGraphs_DrawGraphXAxisDatapoint
-            (pSVar2,fVar11 + param_2->m_drawX + graphAdjustX,
-             fVar12 + param_2->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
-             SHAKE_DEBUG_GRAPH_HEIGHT,fVar5,4.0,4.0,&colorPurple);
+            (scrPlace,fVar6 + debugDraw->m_drawX + graphAdjustX,
+             fVar7 + debugDraw->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+             SHAKE_DEBUG_GRAPH_HEIGHT,fVar3,4.0,4.0,&colorPurple);
   CG_DebugGraphs_DrawGraphYAxisDatapoint
-            (pSVar2,fVar11 + param_2->m_drawX + graphAdjustX,
-             fVar12 + param_2->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
-             SHAKE_DEBUG_GRAPH_HEIGHT,fVar8,fVar9,fVar9,&colorCyan);
-  param_2->m_drawX = textOffsetX + param_2->m_drawX;
+            (scrPlace,fVar6 + debugDraw->m_drawX + graphAdjustX,
+             fVar7 + debugDraw->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+             SHAKE_DEBUG_GRAPH_HEIGHT,fVar4,fVar5,fVar5,&colorCyan);
+  debugDraw->m_drawX = textOffsetX + debugDraw->m_drawX;
   Com_sprintf(local_18d8,0x1800,
               "^7IN Value: ^6%.2f ^3{%.2f}\n^7OUT Frequency Scale: ^3%.2f^5 ^5{%.2f}\n^7OUT Amplitude Scale: ^3%.2f^5 ^5{%.2f}\n^7OUT Persistence Scale: ^3%.2f^5 ^5{%.2f}\n"
              );
-  UI_DrawText(pSVar2,local_18d8,0x1800,pGVar3,param_2->m_drawX,param_2->m_drawY,2,2,
+  UI_DrawText(scrPlace,local_18d8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
               SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
   return;
 }
@@ -2915,47 +2958,47 @@ ShakePerlinScale::DebugDraw
 
 // 141BE0F40  Save  (cgame/cg_shake.cpp:1334)
 
-void __thiscall ShakePerlinScale::Save(ShakePerlinScale *this,MemoryFile *param_1)
+void __thiscall ShakePerlinScale::Save(ShakePerlinScale *this,MemoryFile *memFile)
 
 {
   undefined1 local_res8 [8];
   
   local_res8[0] = this->m_initialized;
-  MemFile_WriteData(param_1,1,local_res8);
-  MemFile_WriteFloat(param_1,this->m_speedScale);
-  MemFile_WriteFloat(param_1,this->m_persistenceScale);
-  MemFile_WriteFloat(param_1,this->m_amplitudeScale);
-  MemFile_WriteFloat(param_1,this->m_speedScaleInstant);
-  MemFile_WriteFloat(param_1,this->m_persistenceScaleInstant);
-  MemFile_WriteFloat(param_1,this->m_amplitudeScaleInstant);
-  MemFile_WriteFloat(param_1,this->m_value);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteFloat(memFile,this->m_speedScale);
+  MemFile_WriteFloat(memFile,this->m_persistenceScale);
+  MemFile_WriteFloat(memFile,this->m_amplitudeScale);
+  MemFile_WriteFloat(memFile,this->m_speedScaleInstant);
+  MemFile_WriteFloat(memFile,this->m_persistenceScaleInstant);
+  MemFile_WriteFloat(memFile,this->m_amplitudeScaleInstant);
+  MemFile_WriteFloat(memFile,this->m_value);
   return;
 }
 
 
 // 141BE0350  Load  (cgame/cg_shake.cpp:1349)
 
-void __thiscall ShakePerlinScale::Load(ShakePerlinScale *this,MemoryFile *param_1)
+void __thiscall ShakePerlinScale::Load(ShakePerlinScale *this,MemoryFile *memFile)
 
 {
   float fVar1;
   bool local_res8 [8];
   
-  MemFile_ReadData(param_1,1,local_res8);
+  MemFile_ReadData(memFile,1,local_res8);
   this->m_initialized = local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_speedScale = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_persistenceScale = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_amplitudeScale = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_speedScaleInstant = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_persistenceScaleInstant = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_amplitudeScaleInstant = fVar1;
-  fVar1 = MemFile_ReadFloat(param_1);
+  fVar1 = MemFile_ReadFloat(memFile);
   this->m_value = fVar1;
   return;
 }
@@ -2988,13 +3031,13 @@ void __thiscall ShakePerlinScale::Load(ShakePerlinScale *this,MemoryFile *param_
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Shake_Save(MemoryFile *param_1,LocalClientNum_t param_2)
+void __cdecl CG_Shake_Save(MemoryFile *memFile,LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_2);
-  Shake::Save(&pcVar1->viewShake,param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  Shake::Save(&pcVar1->viewShake,memFile);
   return;
 }
 
@@ -3026,13 +3069,13 @@ void __cdecl CG_Shake_Save(MemoryFile *param_1,LocalClientNum_t param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Shake_Load(MemoryFile *param_1,LocalClientNum_t param_2)
+void __cdecl CG_Shake_Load(MemoryFile *memFile,LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_2);
-  Shake::Load(&pcVar1->viewShake,param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  Shake::Load(&pcVar1->viewShake,memFile);
   return;
 }
 
@@ -3101,7 +3144,8 @@ void __cdecl CG_Shake_Load(MemoryFile *param_1,LocalClientNum_t param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Shake_Impulse(LocalClientNum_t param_1,ShakeImpulseSourceType param_2,float param_3)
+void __cdecl
+CG_Shake_Impulse(LocalClientNum_t localClientNum,ShakeImpulseSourceType impulseType,float scale)
 
 {
   dvar_t *pdVar1;
@@ -3163,7 +3207,7 @@ void __cdecl CG_Shake_Impulse(LocalClientNum_t param_1,ShakeImpulseSourceType pa
   
   pdVar1 = DCONST_DVARINT_handheldCameraImpulseLandingAttackMs;
   local_58 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (0.0 < param_3) {
+  if (0.0 < scale) {
     local_128 = 0;
     if (DCONST_DVARINT_handheldCameraImpulseLandingAttackMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3225,7 +3269,7 @@ void __cdecl CG_Shake_Impulse(LocalClientNum_t param_1,ShakeImpulseSourceType pa
     local_100 = 0;
     fVar5 = 1.0;
     local_104 = 0x3f800000;
-    local_108[0] = param_2;
+    local_108[0] = impulseType;
     if (DCONST_DVARINT_handheldCameraImpulseSlideAttackMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -3283,7 +3327,7 @@ void __cdecl CG_Shake_Impulse(LocalClientNum_t param_1,ShakeImpulseSourceType pa
     pdVar1 = DCONST_DVARINT_handheldCameraImpulseDamageAttackMs;
     local_e4 = (pdVar2->current).integer;
     local_d8 = 0;
-    local_e0 = param_2;
+    local_e0 = impulseType;
     local_dc = fVar5;
     if (DCONST_DVARINT_handheldCameraImpulseDamageAttackMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3342,7 +3386,7 @@ void __cdecl CG_Shake_Impulse(LocalClientNum_t param_1,ShakeImpulseSourceType pa
     pdVar2 = DCONST_DVARINT_handheldCameraImpulseImpactAttackMs;
     local_bc = (pdVar1->current).integer;
     local_b0 = 0;
-    local_b8 = param_2;
+    local_b8 = impulseType;
     local_b4 = fVar5;
     if (DCONST_DVARINT_handheldCameraImpulseImpactAttackMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3401,7 +3445,7 @@ void __cdecl CG_Shake_Impulse(LocalClientNum_t param_1,ShakeImpulseSourceType pa
     pdVar1 = DCONST_DVARINT_handheldCameraImpulseFootstepAttackMs;
     local_94 = (pdVar2->current).integer;
     local_88 = 0;
-    local_90 = param_2;
+    local_90 = impulseType;
     local_8c = fVar5;
     if (DCONST_DVARINT_handheldCameraImpulseFootstepAttackMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3459,10 +3503,10 @@ void __cdecl CG_Shake_Impulse(LocalClientNum_t param_1,ShakeImpulseSourceType pa
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_handheldCameraImpulseFootstepTransPersistenceScale);
     local_6c = (pdVar1->current).integer;
-    local_68 = param_2;
+    local_68 = impulseType;
     local_64 = fVar5;
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    lVar4 = (longlong)(char)param_2;
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    lVar4 = (longlong)(char)impulseType;
     local_158._8_8_ = *(undefined8 *)(&local_120 + lVar4 * 10);
     local_158.m_transAmplitudeScale = (float)*(undefined8 *)(local_118 + lVar4 * 10 + 2);
     local_158.m_rotAmplitudeScale = (float)*(undefined8 *)(local_118 + lVar4 * 10);
@@ -3470,16 +3514,15 @@ void __cdecl CG_Shake_Impulse(LocalClientNum_t param_1,ShakeImpulseSourceType pa
          (float)((ulonglong)*(undefined8 *)(local_118 + lVar4 * 10) >> 0x20);
     local_158.m_transPersistenceScale =
          (float)((ulonglong)*(undefined8 *)(local_118 + lVar4 * 10 + 2) >> 0x20);
-    local_158.m_rotPersistenceScale = (local_158.m_rotPersistenceScale - fVar5) * param_3 + fVar5;
-    local_158.m_rotAmplitudeScale = param_3 * local_158.m_rotAmplitudeScale;
+    local_158.m_rotPersistenceScale = (local_158.m_rotPersistenceScale - fVar5) * scale + fVar5;
+    local_158.m_rotAmplitudeScale = scale * local_158.m_rotAmplitudeScale;
     local_158.m_attackMs = (int)((ulonglong)*(undefined8 *)(&local_128 + lVar4 * 10) >> 0x20);
     local_158.m_startTimeMs = pcVar3->time;
     local_158._33_7_ = SUB87((ulonglong)*(undefined8 *)(local_108 + lVar4 * 0x28) >> 8,0);
-    local_158.m_sourceType = param_2;
-    local_158.m_transPersistenceScale =
-         (local_158.m_transPersistenceScale - fVar5) * param_3 + fVar5;
-    local_158.m_transAmplitudeScale = param_3 * local_158.m_transAmplitudeScale;
-    local_158.m_scale = param_3;
+    local_158.m_sourceType = impulseType;
+    local_158.m_transPersistenceScale = (local_158.m_transPersistenceScale - fVar5) * scale + fVar5;
+    local_158.m_transAmplitudeScale = scale * local_158.m_transAmplitudeScale;
+    local_158.m_scale = scale;
     ShakeImpulseManager::AddImpulse(&(pcVar3->viewShake).m_impulseManager,&local_158);
   }
   return;
@@ -3545,53 +3588,53 @@ void __thiscall ShakeImpulseManager::Reset(ShakeImpulseManager *this)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ShakeImpulseManager::Update(ShakeImpulseManager *this,LocalClientNum_t param_1,int param_2)
+ShakeImpulseManager::Update(ShakeImpulseManager *this,LocalClientNum_t localClientNum,int timeMs)
 
 {
   undefined8 *puVar1;
   list_node<ShakeImpulse> *plVar2;
-  list_node<ShakeImpulse> *plVar3;
-  undefined8 *puVar4;
-  undefined1 *puVar5;
+  list_node<ShakeImpulse> *p_node;
+  undefined8 *puVar3;
+  undefined1 *puVar4;
   
   if (this->m_initialized == false) {
-    puVar5 = &(this->m_impulseList).field_0x1c8;
-    puVar4 = *(undefined8 **)&(this->m_impulseList).field_0x1d0;
-    while (puVar4 != (undefined8 *)puVar5) {
-      puVar1 = (undefined8 *)puVar4[1];
-      *puVar4 = *(undefined8 *)&(this->m_impulseList).field_0x1c0;
-      *(undefined8 **)&(this->m_impulseList).field_0x1c0 = puVar4;
-      puVar4 = puVar1;
+    puVar4 = &(this->m_impulseList).field_0x1c8;
+    puVar3 = *(undefined8 **)&(this->m_impulseList).field_0x1d0;
+    while (puVar3 != (undefined8 *)puVar4) {
+      puVar1 = (undefined8 *)puVar3[1];
+      *puVar3 = *(undefined8 *)&(this->m_impulseList).field_0x1c0;
+      *(undefined8 **)&(this->m_impulseList).field_0x1c0 = puVar3;
+      puVar3 = puVar1;
     }
-    *(undefined1 **)puVar5 = puVar5;
-    *(undefined1 **)&(this->m_impulseList).field_0x1d0 = puVar5;
+    *(undefined1 **)puVar4 = puVar4;
+    *(undefined1 **)&(this->m_impulseList).field_0x1d0 = puVar4;
     this->m_initialized = true;
     this->m_debugXAxisScale = 1;
     this->m_debugYAxisScale = 1.0;
   }
-  puVar5 = &(this->m_impulseList).field_0x1c8;
-  plVar3 = *(list_node<ShakeImpulse> **)&(this->m_impulseList).field_0x1d0;
+  puVar4 = &(this->m_impulseList).field_0x1c8;
+  p_node = *(list_node<ShakeImpulse> **)&(this->m_impulseList).field_0x1d0;
   while( true ) {
-    if (plVar3 == (list_node<ShakeImpulse> *)puVar5) {
+    if (p_node == (list_node<ShakeImpulse> *)puVar4) {
       return;
     }
-    if (plVar3 == (list_node<ShakeImpulse> *)0x0) break;
-    if (param_2 < (plVar3->m_data).m_attackMs + (plVar3->m_data).m_decayMs +
-                  (plVar3->m_data).m_startTimeMs) {
-      plVar3 = (list_node<ShakeImpulse> *)plVar3->_padding_;
+    if (p_node == (list_node<ShakeImpulse> *)0x0) break;
+    if (timeMs < (p_node->m_data).m_attackMs + (p_node->m_data).m_decayMs +
+                 (p_node->m_data).m_startTimeMs) {
+      p_node = (list_node<ShakeImpulse> *)p_node->_padding_;
     }
     else {
-      if (plVar3 == (list_node<ShakeImpulse> *)0x0) {
+      if (p_node == (list_node<ShakeImpulse> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                            ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
       }
-      plVar2 = (list_node<ShakeImpulse> *)plVar3->_padding_;
+      plVar2 = (list_node<ShakeImpulse> *)p_node->_padding_;
       ntl::internal::list_head_base<ntl::internal::list_node<ShakeImpulse>_>::remove
-                ((list_head_base<ntl::internal::list_node<ShakeImpulse>_> *)puVar5,plVar3);
-      plVar3->_padding_ = *(longlong *)&(this->m_impulseList).field_0x1c0;
-      *(list_node<ShakeImpulse> **)&(this->m_impulseList).field_0x1c0 = plVar3;
-      plVar3 = plVar2;
+                ((list_head_base<ntl::internal::list_node<ShakeImpulse>_> *)puVar4,p_node);
+      p_node->_padding_ = *(longlong *)&(this->m_impulseList).field_0x1c0;
+      *(list_node<ShakeImpulse> **)&(this->m_impulseList).field_0x1c0 = p_node;
+      p_node = plVar2;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -3602,10 +3645,10 @@ ShakeImpulseManager::Update(ShakeImpulseManager *this,LocalClientNum_t param_1,i
 
 // 141BD8B70  AddImpulse  (cgame/cg_shake.cpp:1465)
 
-void __thiscall ShakeImpulseManager::AddImpulse(ShakeImpulseManager *this,ShakeImpulse *param_1)
+void __thiscall ShakeImpulseManager::AddImpulse(ShakeImpulseManager *this,ShakeImpulse *impulse)
 
 {
-  undefined1 *this_00;
+  undefined1 *p_posNode;
   list_node<ShakeImpulse> *plVar1;
   int iVar2;
   int iVar3;
@@ -3618,18 +3661,18 @@ void __thiscall ShakeImpulseManager::AddImpulse(ShakeImpulseManager *this,ShakeI
   undefined1 *puVar10;
   longlong lVar11;
   
-  this_00 = &(this->m_impulseList).field_0x1c8;
+  p_posNode = &(this->m_impulseList).field_0x1c8;
   puVar10 = *(undefined1 **)&(this->m_impulseList).field_0x1d0;
   lVar11 = 0;
-  if (puVar10 != this_00) {
+  if (puVar10 != p_posNode) {
     do {
       puVar10 = *(undefined1 **)(puVar10 + 8);
       lVar11 = lVar11 + 1;
-    } while (puVar10 != this_00);
+    } while (puVar10 != p_posNode);
     if (lVar11 == 8) {
       puVar10 = *(undefined1 **)&(this->m_impulseList).field_0x1d0;
-      if (puVar10 == this_00) {
-        if (puVar10 != *(undefined1 **)this_00) {
+      if (puVar10 == p_posNode) {
+        if (puVar10 != *(undefined1 **)p_posNode) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",
                              0x5f,ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )",
@@ -3646,7 +3689,7 @@ void __thiscall ShakeImpulseManager::AddImpulse(ShakeImpulseManager *this,ShakeI
                            ASSERT_TYPE_ASSERT,"( p_node )","%s");
       }
       ntl::internal::list_head_base<ntl::internal::list_node<ShakeImpulse>_>::remove
-                ((list_head_base<ntl::internal::list_node<ShakeImpulse>_> *)this_00,plVar1);
+                ((list_head_base<ntl::internal::list_node<ShakeImpulse>_> *)p_posNode,plVar1);
       if (plVar1 == (list_node<ShakeImpulse> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -3673,15 +3716,15 @@ void __thiscall ShakeImpulseManager::AddImpulse(ShakeImpulseManager *this,ShakeI
   *(longlong *)puVar10 = plVar1->_padding_;
   plVar1->_padding_ = 0;
   plVar1->_padding_ = 0;
-  iVar2 = param_1->m_attackMs;
-  iVar3 = param_1->m_decayMs;
-  SVar4 = param_1->m_decayType;
-  uVar5 = *(undefined3 *)&param_1->field_0xd;
-  fVar6 = param_1->m_rotAmplitudeScale;
-  fVar7 = param_1->m_rotPersistenceScale;
-  fVar8 = param_1->m_transAmplitudeScale;
-  fVar9 = param_1->m_transPersistenceScale;
-  (plVar1->m_data).m_startTimeMs = param_1->m_startTimeMs;
+  iVar2 = impulse->m_attackMs;
+  iVar3 = impulse->m_decayMs;
+  SVar4 = impulse->m_decayType;
+  uVar5 = *(undefined3 *)&impulse->field_0xd;
+  fVar6 = impulse->m_rotAmplitudeScale;
+  fVar7 = impulse->m_rotPersistenceScale;
+  fVar8 = impulse->m_transAmplitudeScale;
+  fVar9 = impulse->m_transPersistenceScale;
+  (plVar1->m_data).m_startTimeMs = impulse->m_startTimeMs;
   (plVar1->m_data).m_attackMs = iVar2;
   (plVar1->m_data).m_decayMs = iVar3;
   (plVar1->m_data).m_decayType = SVar4;
@@ -3690,14 +3733,14 @@ void __thiscall ShakeImpulseManager::AddImpulse(ShakeImpulseManager *this,ShakeI
   (plVar1->m_data).m_rotPersistenceScale = fVar7;
   (plVar1->m_data).m_transAmplitudeScale = fVar8;
   (plVar1->m_data).m_transPersistenceScale = fVar9;
-  uVar5 = *(undefined3 *)&param_1->field_0x21;
-  fVar6 = param_1->m_scale;
-  (plVar1->m_data).m_sourceType = param_1->m_sourceType;
+  uVar5 = *(undefined3 *)&impulse->field_0x21;
+  fVar6 = impulse->m_scale;
+  (plVar1->m_data).m_sourceType = impulse->m_sourceType;
   *(undefined3 *)&(plVar1->m_data).field_0x21 = uVar5;
   (plVar1->m_data).m_scale = fVar6;
   ntl::internal::list_head_base<ntl::internal::list_node<ShakeImpulse>_>::insert_before
-            ((list_head_base<ntl::internal::list_node<ShakeImpulse>_> *)this_00,
-             (list_node<ShakeImpulse> *)this_00,plVar1);
+            ((list_head_base<ntl::internal::list_node<ShakeImpulse>_> *)p_posNode,
+             (list_node<ShakeImpulse> *)p_posNode,plVar1);
   return;
 }
 
@@ -3721,8 +3764,8 @@ void __thiscall ShakeImpulseManager::AddImpulse(ShakeImpulseManager *this,ShakeI
 
 void __thiscall
 ShakeImpulseManager::DebugDraw
-          (ShakeImpulseManager *this,int param_1,uint param_2,bool param_3,ShakeFinal *param_4,
-          ShakeStateDebugDraw *param_5)
+          (ShakeImpulseManager *this,int timeMs,uint motionIndex,bool isBlending,
+          ShakeFinal *shakeFinal,ShakeStateDebugDraw *debugDraw)
 
 {
   undefined1 *puVar1;
@@ -3730,16 +3773,16 @@ ShakeImpulseManager::DebugDraw
   undefined1 auVar3 [16];
   dvar_t *pdVar4;
   dvar_t *pdVar5;
-  ScreenPlacement *pSVar6;
-  GfxFont *pGVar7;
-  CinematicMotionDef *pCVar8;
-  CameraDef *pCVar9;
-  int iVar10;
-  undefined1 *puVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  CinematicMotionDef *pCVar6;
+  CameraDef *pCVar7;
+  int iVar8;
+  undefined1 *puVar9;
+  float persistenceScale;
+  float amplitudeScale;
+  float fVar10;
+  float fVar11;
   undefined1 auStackY_1978 [32];
   char local_18d8 [6144];
   ulonglong local_d8;
@@ -3756,11 +3799,11 @@ ShakeImpulseManager::DebugDraw
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_handheldCameraDebug);
   iVar2 = (pdVar4->current).integer;
   memset(local_18d8,0,0x1800);
-  pSVar6 = ScrPlace_GetActivePlacement(param_5->m_localClientNum);
-  pGVar7 = UI_GetFontHandle(pSVar6,SHAKE_DEBUG_FONT_TYPE,SHAKE_DEBUG_FONT_SCALE);
-  pCVar8 = CG_ViewMotion_GetCinematicMotionDef(param_2);
+  scrPlace = ScrPlace_GetActivePlacement(debugDraw->m_localClientNum);
+  font = UI_GetFontHandle(scrPlace,SHAKE_DEBUG_FONT_TYPE,SHAKE_DEBUG_FONT_SCALE);
+  pCVar6 = CG_ViewMotion_GetCinematicMotionDef(motionIndex);
   pdVar4 = DCONST_DVARBOOL_handheldCameraImpulsesEnabled;
-  if (pCVar8 != (CinematicMotionDef *)0x0) {
+  if (pCVar6 != (CinematicMotionDef *)0x0) {
     if (DCONST_DVARBOOL_handheldCameraImpulsesEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3778,84 +3821,84 @@ ShakeImpulseManager::DebugDraw
       Com_sprintf(local_18d8,0x1800,
                   "^7=== IMPULSE BASE ===\n^7Name: ^5%s\n^7Octaves: ^5%i\n^7Frequency: ^5(%.2f, %.2f, %.2f)\n^7Amplitude: ^5(%.2f, %.2f, %.2f)\n^7Persistence: ^5(%.2f, %.2f, %.2f)\n"
                  );
-      UI_DrawText(pSVar6,local_18d8,0x1800,pGVar7,param_5->m_drawX,param_5->m_drawY,2,2,
+      UI_DrawText(scrPlace,local_18d8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                   SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-      param_5->m_drawY = offsetY + param_5->m_drawY;
+      debugDraw->m_drawY = offsetY + debugDraw->m_drawY;
       puVar1 = &(this->m_impulseList).field_0x1c8;
-      for (puVar11 = *(undefined1 **)&(this->m_impulseList).field_0x1d0; puVar11 != puVar1;
-          puVar11 = *(undefined1 **)(puVar11 + 8)) {
-        if (puVar11 == (undefined1 *)0x0) {
+      for (puVar9 = *(undefined1 **)&(this->m_impulseList).field_0x1d0; puVar9 != puVar1;
+          puVar9 = *(undefined1 **)(puVar9 + 8)) {
+        if (puVar9 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        iVar10 = *(int *)(puVar11 + 0x14) + *(int *)(puVar11 + 0x18);
-        if (*(int *)(puVar11 + 0x14) + *(int *)(puVar11 + 0x18) < this->m_debugXAxisScale) {
-          iVar10 = this->m_debugXAxisScale;
+        iVar8 = *(int *)(puVar9 + 0x14) + *(int *)(puVar9 + 0x18);
+        if (*(int *)(puVar9 + 0x14) + *(int *)(puVar9 + 0x18) < this->m_debugXAxisScale) {
+          iVar8 = this->m_debugXAxisScale;
         }
-        this->m_debugXAxisScale = iVar10;
-        auVar3 = vmaxss_avx(ZEXT416(*(uint *)(puVar11 + 0x20)),
-                            ZEXT416((uint)this->m_debugYAxisScale));
+        this->m_debugXAxisScale = iVar8;
+        auVar3 = vmaxss_avx(ZEXT416(*(uint *)(puVar9 + 0x20)),ZEXT416((uint)this->m_debugYAxisScale)
+                           );
         this->m_debugYAxisScale = auVar3._0_4_;
-        auVar3 = vmaxss_avx(ZEXT416(*(uint *)(puVar11 + 0x24)),auVar3);
+        auVar3 = vmaxss_avx(ZEXT416(*(uint *)(puVar9 + 0x24)),auVar3);
         this->m_debugYAxisScale = auVar3._0_4_;
-        auVar3 = vmaxss_avx(ZEXT416(*(uint *)(puVar11 + 0x28)),auVar3);
+        auVar3 = vmaxss_avx(ZEXT416(*(uint *)(puVar9 + 0x28)),auVar3);
         this->m_debugYAxisScale = auVar3._0_4_;
-        auVar3 = vmaxss_avx(ZEXT416(*(uint *)(puVar11 + 0x2c)),auVar3);
+        auVar3 = vmaxss_avx(ZEXT416(*(uint *)(puVar9 + 0x2c)),auVar3);
         this->m_debugYAxisScale = auVar3._0_4_;
       }
       Com_sprintf(local_18d8,0x1800,"^7X Axis Scale: %ims\n^7Y Axis Scale: %.2f\n");
-      UI_DrawText(pSVar6,local_18d8,0x1800,pGVar7,param_5->m_drawX,param_5->m_drawY,2,2,
+      UI_DrawText(scrPlace,local_18d8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                   SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-      fVar15 = param_5->m_drawX;
-      fVar14 = (float)axisTextYOffset + param_5->m_drawY;
-      param_5->m_drawY = fVar14;
-      puVar11 = *(undefined1 **)&(this->m_impulseList).field_0x1d0;
-      if (puVar11 != puVar1) {
+      fVar11 = debugDraw->m_drawX;
+      fVar10 = (float)axisTextYOffset + debugDraw->m_drawY;
+      debugDraw->m_drawY = fVar10;
+      puVar9 = *(undefined1 **)&(this->m_impulseList).field_0x1d0;
+      if (puVar9 != puVar1) {
         do {
           if (iVar2 == 3) {
-            if (puVar11 == (undefined1 *)0x0) {
+            if (puVar9 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                  0x67,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            fVar12 = *(float *)(puVar11 + 0x24);
-            fVar13 = *(float *)(puVar11 + 0x20);
+            persistenceScale = *(float *)(puVar9 + 0x24);
+            amplitudeScale = *(float *)(puVar9 + 0x20);
 LAB_141bdd887:
-            DebugDrawImpulse(this,param_1,*(int *)(puVar11 + 0x10),*(int *)(puVar11 + 0x14),
-                             *(int *)(puVar11 + 0x18),puVar11[0x1c],puVar11[0x30],fVar13,fVar12,
-                             *(float *)(puVar11 + 0x34),param_5);
+            DebugDrawImpulse(this,timeMs,*(int *)(puVar9 + 0x10),*(int *)(puVar9 + 0x14),
+                             *(int *)(puVar9 + 0x18),puVar9[0x1c],puVar9[0x30],amplitudeScale,
+                             persistenceScale,*(float *)(puVar9 + 0x34),debugDraw);
           }
           else if (iVar2 == 4) {
-            if (puVar11 == (undefined1 *)0x0) {
+            if (puVar9 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                  0x67,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            fVar12 = *(float *)(puVar11 + 0x2c);
-            fVar13 = *(float *)(puVar11 + 0x28);
+            persistenceScale = *(float *)(puVar9 + 0x2c);
+            amplitudeScale = *(float *)(puVar9 + 0x28);
             goto LAB_141bdd887;
           }
-          param_5->m_drawX = (float)offsetX + param_5->m_drawX;
-          param_5->m_drawY = fVar14;
-          if (puVar11 == (undefined1 *)0x0) {
+          debugDraw->m_drawX = (float)offsetX + debugDraw->m_drawX;
+          debugDraw->m_drawY = fVar10;
+          if (puVar9 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          puVar11 = *(undefined1 **)(puVar11 + 8);
-        } while (puVar11 != puVar1);
-        fVar14 = param_5->m_drawY;
+          puVar9 = *(undefined1 **)(puVar9 + 8);
+        } while (puVar9 != puVar1);
+        fVar10 = debugDraw->m_drawY;
       }
-      fVar14 = fVar14 + offsetY;
-      param_5->m_drawX = fVar15;
-      param_5->m_drawY = fVar14;
+      fVar10 = fVar10 + offsetY;
+      debugDraw->m_drawX = fVar11;
+      debugDraw->m_drawY = fVar10;
       Com_sprintf(local_18d8,0x1800,
                   "^7=== IMPULSE FINAL ===\n^7Frequency: ^5(%.2f, %.2f, %.2f)  %.2fx\n^7Amplitude: ^5(%.2f, %.2f, %.2f)  %.2fx\n^7Persistence: ^5(%.2f, %.2f, %.2f)  %.2fx\n"
                  );
-      UI_DrawText(pSVar6,local_18d8,0x1800,pGVar7,param_5->m_drawX,param_5->m_drawY,2,2,
+      UI_DrawText(scrPlace,local_18d8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                   SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-      param_5->m_drawY = offsetY + param_5->m_drawY;
+      debugDraw->m_drawY = offsetY + debugDraw->m_drawY;
       pdVar4 = DVARFLT_handheldCameraRotationScale;
       if (DVARFLT_handheldCameraRotationScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3865,7 +3908,7 @@ LAB_141bdd887:
       }
       Dvar_CheckFrontendServerThread(DVARFLT_handheldCameraRotationScale);
       pdVar5 = DVARFLT_handheldCameraTranslationScale;
-      fVar15 = (pdVar4->current).value;
+      fVar11 = (pdVar4->current).value;
       if (DVARFLT_handheldCameraTranslationScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3873,42 +3916,42 @@ LAB_141bdd887:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_handheldCameraTranslationScale);
-      fVar14 = 1.0;
-      if ((fVar15 != 1.0) || ((pdVar5->current).value != 1.0)) {
+      fVar10 = 1.0;
+      if ((fVar11 != 1.0) || ((pdVar5->current).value != 1.0)) {
         Com_sprintf(local_18d8,0x1800,
                     "^7=== DESIGN SCALAR MODIFIERS ===\n^7handheldCameraRotationScale: ^1%.2fx\n^7handheldCameraTranslationScale: ^1%.2fx\n"
                    );
-        UI_DrawText(pSVar6,local_18d8,0x1800,pGVar7,param_5->m_drawX,param_5->m_drawY,2,2,
+        UI_DrawText(scrPlace,local_18d8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                     SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-        param_5->m_drawY = offsetY + param_5->m_drawY;
+        debugDraw->m_drawY = offsetY + debugDraw->m_drawY;
       }
-      pCVar9 = CG_Camera_Active_TryGetDef(param_5->m_localClientNum);
-      if (pCVar9 == (CameraDef *)0x0) {
+      pCVar7 = CG_Camera_Active_TryGetDef(debugDraw->m_localClientNum);
+      if (pCVar7 == (CameraDef *)0x0) {
         return;
       }
-      if (pCVar9->profile != CAMERAPROFILE_FIRST_PERSON_VIEW) {
+      if (pCVar7->profile != CAMERAPROFILE_FIRST_PERSON_VIEW) {
         return;
       }
-      if ((((fVar14 == (pCVar9->firstPerson).handheldCameraTransScale) &&
-           (fVar14 == (pCVar9->firstPerson).handheldCameraRotScale)) &&
-          ((pCVar9->firstPerson).handheldCameraImpulseTransScale == fVar14)) &&
-         ((pCVar9->firstPerson).handheldCameraImpulseRotScale == fVar14)) {
+      if ((((fVar10 == (pCVar7->firstPerson).handheldCameraTransScale) &&
+           (fVar10 == (pCVar7->firstPerson).handheldCameraRotScale)) &&
+          ((pCVar7->firstPerson).handheldCameraImpulseTransScale == fVar10)) &&
+         ((pCVar7->firstPerson).handheldCameraImpulseRotScale == fVar10)) {
         return;
       }
-      CG_Camera_Active_TryGetDef(param_5->m_localClientNum);
+      CG_Camera_Active_TryGetDef(debugDraw->m_localClientNum);
       Com_sprintf(local_18d8,0x1800,
                   "^7=== CAMERA ASSET MODIFIERS (%s) ===\n^7handheldCameraImpulseRotScale: ^1%.2fx\n^7handheldCameraImpulseTransScale: ^1%.2fx\n"
                  );
-      UI_DrawText(pSVar6,local_18d8,0x1800,pGVar7,param_5->m_drawX,param_5->m_drawY,2,2,
+      UI_DrawText(scrPlace,local_18d8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
                   SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-      param_5->m_drawY = offsetY + param_5->m_drawY;
+      debugDraw->m_drawY = offsetY + debugDraw->m_drawY;
       return;
     }
   }
   Com_sprintf(local_18d8,0x1800,"^7=== IMPULSE BASE ===\n^7Name: ^5%s\n^7DISABLED\n");
-  UI_DrawText(pSVar6,local_18d8,0x1800,pGVar7,param_5->m_drawX,param_5->m_drawY,2,2,
+  UI_DrawText(scrPlace,local_18d8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
               SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-  param_5->m_drawY = offsetY + param_5->m_drawY;
+  debugDraw->m_drawY = offsetY + debugDraw->m_drawY;
   this->m_debugXAxisScale = 1;
   this->m_debugYAxisScale = 1.0;
   return;
@@ -3919,8 +3962,8 @@ LAB_141bdd887:
 
 void __thiscall
 ShakeImpulseManager::CalcImpulseScaleValues
-          (ShakeImpulseManager *this,int param_1,float *param_2,float *param_3,float *param_4,
-          float *param_5)
+          (ShakeImpulseManager *this,int timeMs,float *outRotAmplitude,float *outRotPersistence,
+          float *outTransAmplitude,float *outTransPersistence)
 
 {
   undefined1 *puVar1;
@@ -3934,10 +3977,10 @@ ShakeImpulseManager::CalcImpulseScaleValues
   undefined1 auVar9 [64];
   
   puVar1 = &(this->m_impulseList).field_0x1c8;
-  *param_2 = 0.0;
-  *param_3 = 1.0;
-  *param_4 = 0.0;
-  *param_5 = 1.0;
+  *outRotAmplitude = 0.0;
+  *outRotPersistence = 1.0;
+  *outTransAmplitude = 0.0;
+  *outTransPersistence = 1.0;
   puVar3 = *(undefined1 **)&(this->m_impulseList).field_0x1d0;
   if (puVar3 != puVar1) {
     auVar9 = ZEXT464(0x3f800000);
@@ -3947,7 +3990,7 @@ ShakeImpulseManager::CalcImpulseScaleValues
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (param_1 - *(int *)(puVar3 + 0x10) < 0) {
+      if (timeMs - *(int *)(puVar3 + 0x10) < 0) {
         auVar5._0_12_ = ZEXT812(0);
         auVar5._12_4_ = 0;
         auVar8 = auVar9._0_16_;
@@ -3957,7 +4000,7 @@ ShakeImpulseManager::CalcImpulseScaleValues
       }
       else {
         fVar4 = CG_ShakeImpulse_CalcFraction
-                          (param_1,*(int *)(puVar3 + 0x10),*(int *)(puVar3 + 0x14),
+                          (timeMs,*(int *)(puVar3 + 0x10),*(int *)(puVar3 + 0x14),
                            *(int *)(puVar3 + 0x18),puVar3[0x1c]);
         auVar5 = ZEXT416((uint)(fVar4 * *(float *)(puVar3 + 0x20)));
         auVar6 = ZEXT416((uint)(fVar4 * *(float *)(puVar3 + 0x28)));
@@ -3965,14 +4008,14 @@ ShakeImpulseManager::CalcImpulseScaleValues
         auVar7 = ZEXT416((uint)(fVar4 * *(float *)(puVar3 + 0x2c) + fVar2));
         auVar8 = ZEXT416((uint)(fVar4 * *(float *)(puVar3 + 0x24) + fVar2));
       }
-      auVar5 = vmaxss_avx(ZEXT416((uint)*param_2),auVar5);
-      *param_2 = auVar5._0_4_;
-      auVar5 = vmaxss_avx(ZEXT416((uint)*param_3),auVar8);
-      *param_3 = auVar5._0_4_;
-      auVar5 = vmaxss_avx(ZEXT416((uint)*param_4),auVar6);
-      *param_4 = auVar5._0_4_;
-      auVar7 = vmaxss_avx(ZEXT416((uint)*param_5),auVar7);
-      *param_5 = auVar7._0_4_;
+      auVar5 = vmaxss_avx(ZEXT416((uint)*outRotAmplitude),auVar5);
+      *outRotAmplitude = auVar5._0_4_;
+      auVar5 = vmaxss_avx(ZEXT416((uint)*outRotPersistence),auVar8);
+      *outRotPersistence = auVar5._0_4_;
+      auVar5 = vmaxss_avx(ZEXT416((uint)*outTransAmplitude),auVar6);
+      *outTransAmplitude = auVar5._0_4_;
+      auVar7 = vmaxss_avx(ZEXT416((uint)*outTransPersistence),auVar7);
+      *outTransPersistence = auVar7._0_4_;
       if (puVar3 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
@@ -3989,7 +4032,7 @@ ShakeImpulseManager::CalcImpulseScaleValues
 
 float __cdecl
 CG_ShakeImpulse_CalcFraction
-          (int param_1,int param_2,int param_3,int param_4,ShakeImpulseDecayType param_5)
+          (int timeMs,int startTimeMs,int attackMs,int decayMs,ShakeImpulseDecayType decayType)
 
 {
   int iVar1;
@@ -4002,39 +4045,39 @@ CG_ShakeImpulse_CalcFraction
   undefined1 auVar7 [64];
   undefined1 auVar9 [64];
   
-  iVar1 = param_1 - param_2;
+  iVar1 = timeMs - startTimeMs;
   if (iVar1 < 1) {
     return 0.0;
   }
-  if (0 < param_3) {
-    auVar8._0_4_ = (float)iVar1 / (float)param_3;
+  if (0 < attackMs) {
+    auVar8._0_4_ = (float)iVar1 / (float)attackMs;
     auVar8._4_8_ = SUB128(ZEXT812(0),4);
     auVar8._12_4_ = 0;
     auVar9 = ZEXT1664(auVar8);
-    if (0 < param_4) {
+    if (0 < decayMs) {
       auVar5 = ZEXT464(0x3f800000);
       auVar6._0_12_ = ZEXT812(0);
       auVar6._12_4_ = 0;
       auVar7 = ZEXT1664(auVar6);
       auVar4 = auVar5._0_16_;
       auVar3 = auVar4;
-      if (0 < iVar1 - param_3) {
-        fVar2 = I_fclamp((float)(iVar1 - param_3) / (float)param_4,0.0,1.0);
+      if (0 < iVar1 - attackMs) {
+        fVar2 = I_fclamp((float)(iVar1 - attackMs) / (float)decayMs,0.0,1.0);
         auVar8 = auVar9._0_16_;
         auVar6 = auVar7._0_16_;
         auVar4 = auVar5._0_16_;
         auVar3 = ZEXT416((uint)(auVar5._0_4_ - fVar2));
       }
-      if (param_5 == NONE) {
+      if (decayType == NONE) {
         auVar3 = vcmpss_avx(auVar3,auVar6,2);
         auVar3 = vblendvps_avx(auVar4,auVar6,auVar3);
       }
       else {
         fVar2 = auVar3._0_4_;
-        if (param_5 == EXPONENTIAL) {
+        if (decayType == EXPONENTIAL) {
           auVar3 = ZEXT416((uint)(fVar2 * fVar2 * fVar2));
         }
-        else if (param_5 == INV_EXPONENTIAL) {
+        else if (decayType == INV_EXPONENTIAL) {
           fVar2 = auVar4._0_4_ - fVar2;
           auVar3 = ZEXT416((uint)(auVar4._0_4_ - fVar2 * fVar2 * fVar2));
         }
@@ -4056,26 +4099,26 @@ CG_ShakeImpulse_CalcFraction
 
 void __thiscall
 ShakeImpulseManager::CalcImpulseScaleValues
-          (ShakeImpulseManager *this,int param_1,ShakeImpulse *param_2,float *param_3,float *param_4
-          ,float *param_5,float *param_6)
+          (ShakeImpulseManager *this,int timeMs,ShakeImpulse *impulse,float *outRotAmplitude,
+          float *outRotPersistence,float *outTransAmplitude,float *outTransPersistence)
 
 {
   float fVar1;
   
-  if (param_1 - param_2->m_startTimeMs < 0) {
-    *param_3 = 0.0;
-    *param_4 = 1.0;
-    *param_5 = 0.0;
-    *param_6 = 1.0;
+  if (timeMs - impulse->m_startTimeMs < 0) {
+    *outRotAmplitude = 0.0;
+    *outRotPersistence = 1.0;
+    *outTransAmplitude = 0.0;
+    *outTransPersistence = 1.0;
     return;
   }
   fVar1 = CG_ShakeImpulse_CalcFraction
-                    (param_1,param_2->m_startTimeMs,param_2->m_attackMs,param_2->m_decayMs,
-                     param_2->m_decayType);
-  *param_3 = fVar1 * param_2->m_rotAmplitudeScale;
-  *param_4 = fVar1 * param_2->m_rotPersistenceScale + (1.0 - fVar1);
-  *param_5 = fVar1 * param_2->m_transAmplitudeScale;
-  *param_6 = fVar1 * param_2->m_transPersistenceScale + (1.0 - fVar1);
+                    (timeMs,impulse->m_startTimeMs,impulse->m_attackMs,impulse->m_decayMs,
+                     impulse->m_decayType);
+  *outRotAmplitude = fVar1 * impulse->m_rotAmplitudeScale;
+  *outRotPersistence = fVar1 * impulse->m_rotPersistenceScale + (1.0 - fVar1);
+  *outTransAmplitude = fVar1 * impulse->m_transAmplitudeScale;
+  *outTransPersistence = fVar1 * impulse->m_transPersistenceScale + (1.0 - fVar1);
   return;
 }
 
@@ -4095,23 +4138,23 @@ ShakeImpulseManager::CalcImpulseScaleValues
 
 void __thiscall
 ShakeImpulseManager::DebugDrawImpulse
-          (ShakeImpulseManager *this,int param_1,int param_2,int param_3,int param_4,
-          ShakeImpulseDecayType param_5,ShakeImpulseSourceType param_6,float param_7,float param_8,
-          float param_9,ShakeStateDebugDraw *param_10)
+          (ShakeImpulseManager *this,int timeMs,int startTimeMs,int attackMs,int decayMs,
+          ShakeImpulseDecayType decayType,ShakeImpulseSourceType sourceType,float amplitudeScale,
+          float persistenceScale,float scale,ShakeStateDebugDraw *debugDraw)
 
 {
   undefined1 auVar1 [16];
-  ScreenPlacement *pSVar2;
-  GfxFont *pGVar3;
-  ulonglong uVar4;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  ulonglong uVar2;
+  float fVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
-  float fVar12;
+  undefined1 auVar8 [64];
+  float max;
+  float min;
   undefined1 auStackY_1a68 [32];
   float local_19e8 [32];
   float local_1968 [32];
@@ -4122,32 +4165,32 @@ ShakeImpulseManager::DebugDrawImpulse
   local_48 = 0x141bdf407;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1a68;
   memset(local_18e8,0,0x1800);
-  pSVar2 = ScrPlace_GetActivePlacement(param_10->m_localClientNum);
-  pGVar3 = UI_GetFontHandle(pSVar2,SHAKE_DEBUG_FONT_TYPE,SHAKE_DEBUG_FONT_SCALE);
+  scrPlace = ScrPlace_GetActivePlacement(debugDraw->m_localClientNum);
+  font = UI_GetFontHandle(scrPlace,SHAKE_DEBUG_FONT_TYPE,SHAKE_DEBUG_FONT_SCALE);
   Com_sprintf(local_18e8,0x1800,"^7= %s (%.2f) =\n");
-  UI_DrawText(pSVar2,local_18e8,0x1800,pGVar3,param_10->m_drawX,param_10->m_drawY,2,2,
+  UI_DrawText(scrPlace,local_18e8,0x1800,font,debugDraw->m_drawX,debugDraw->m_drawY,2,2,
               SHAKE_DEBUG_FONT_SCALE,&colorWhite,3);
-  uVar4 = 0;
-  fVar6 = 1.8446744e+19;
-  fVar8 = 0.032258064;
-  fVar11 = 1.0;
-  param_10->m_drawY = param_10->m_drawY + 12.0;
-  fVar9 = (float)param_2;
-  fVar12 = 0.0;
+  uVar2 = 0;
+  fVar4 = 1.8446744e+19;
+  fVar6 = 0.032258064;
+  max = 1.0;
+  debugDraw->m_drawY = debugDraw->m_drawY + 12.0;
+  fVar7 = (float)startTimeMs;
+  min = 0.0;
   while( true ) {
-    fVar5 = (float)(longlong)uVar4;
-    if ((longlong)uVar4 < 0) {
-      fVar5 = fVar5 + fVar6;
+    fVar3 = (float)(longlong)uVar2;
+    if ((longlong)uVar2 < 0) {
+      fVar3 = fVar3 + fVar4;
     }
-    fVar5 = CG_ShakeImpulse_CalcFraction
-                      ((int)(fVar5 * fVar8 * (float)this->m_debugXAxisScale + fVar9),param_2,param_3
-                       ,param_4,param_5);
-    if (this->m_debugYAxisScale <= fVar12) break;
-    fVar7 = fVar11 / this->m_debugYAxisScale;
-    local_19e8[uVar4] = fVar5 * param_7 * fVar7;
-    local_1968[uVar4] = (fVar5 * param_8 + (fVar11 - fVar5)) * fVar7;
-    uVar4 = uVar4 + 1;
-    if (0x1f < uVar4) {
+    fVar3 = CG_ShakeImpulse_CalcFraction
+                      ((int)(fVar3 * fVar6 * (float)this->m_debugXAxisScale + fVar7),startTimeMs,
+                       attackMs,decayMs,decayType);
+    if (this->m_debugYAxisScale <= min) break;
+    fVar5 = max / this->m_debugYAxisScale;
+    local_19e8[uVar2] = fVar3 * amplitudeScale * fVar5;
+    local_1968[uVar2] = (fVar3 * persistenceScale + (max - fVar3)) * fVar5;
+    uVar2 = uVar2 + 1;
+    if (0x1f < uVar2) {
       if (this->m_debugXAxisScale < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_shake.cpp",0x6ce,
@@ -4155,37 +4198,37 @@ ShakeImpulseManager::DebugDrawImpulse
       }
       auVar1._8_8_ = 0;
       auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar10 = ZEXT1664(CONCAT124(SUB1612(auVar1 << 0x40,4),
-                                   (float)(param_1 - param_2) / (float)this->m_debugXAxisScale));
-      fVar6 = CG_ShakeImpulse_CalcFraction(param_1,param_2,param_3,param_4,param_5);
-      fVar5 = 240.0;
-      fVar8 = 320.0;
+      auVar8 = ZEXT1664(CONCAT124(SUB1612(auVar1 << 0x40,4),
+                                  (float)(timeMs - startTimeMs) / (float)this->m_debugXAxisScale));
+      fVar4 = CG_ShakeImpulse_CalcFraction(timeMs,startTimeMs,attackMs,decayMs,decayType);
+      fVar3 = 240.0;
+      fVar6 = 320.0;
       CG_DebugGraphs_DrawAxes
-                (pSVar2,param_10->m_drawX + 320.0 + graphAdjustX,
-                 param_10->m_drawY + 240.0 + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+                (scrPlace,debugDraw->m_drawX + 320.0 + graphAdjustX,
+                 debugDraw->m_drawY + 240.0 + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
                  SHAKE_DEBUG_GRAPH_HEIGHT,&colorWhite);
-      fVar9 = (fVar6 * param_7) / this->m_debugYAxisScale;
+      fVar7 = (fVar4 * amplitudeScale) / this->m_debugYAxisScale;
       CG_DebugGraphs_DrawGraphData
-                (pSVar2,fVar8 + param_10->m_drawX + graphAdjustX,
-                 fVar5 + param_10->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
-                 SHAKE_DEBUG_GRAPH_HEIGHT,fVar12,fVar11,local_19e8,0x20,0,&colorCyan);
+                (scrPlace,fVar6 + debugDraw->m_drawX + graphAdjustX,
+                 fVar3 + debugDraw->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+                 SHAKE_DEBUG_GRAPH_HEIGHT,min,max,local_19e8,0x20,0,&colorCyan);
       CG_DebugGraphs_DrawGraphDatapoint
-                (pSVar2,fVar8 + param_10->m_drawX + graphAdjustX,
-                 fVar5 + param_10->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
-                 SHAKE_DEBUG_GRAPH_HEIGHT,auVar10._0_4_,fVar9,&colorCyan);
-      fVar6 = (fVar6 * param_8 + (fVar11 - fVar6)) / this->m_debugYAxisScale;
+                (scrPlace,fVar6 + debugDraw->m_drawX + graphAdjustX,
+                 fVar3 + debugDraw->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+                 SHAKE_DEBUG_GRAPH_HEIGHT,auVar8._0_4_,fVar7,&colorCyan);
+      fVar4 = (fVar4 * persistenceScale + (max - fVar4)) / this->m_debugYAxisScale;
       CG_DebugGraphs_DrawGraphData
-                (pSVar2,fVar8 + param_10->m_drawX + graphAdjustX,
-                 fVar5 + param_10->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
-                 SHAKE_DEBUG_GRAPH_HEIGHT,fVar12,fVar11,local_1968,0x20,0,&colorGreen);
+                (scrPlace,fVar6 + debugDraw->m_drawX + graphAdjustX,
+                 fVar3 + debugDraw->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+                 SHAKE_DEBUG_GRAPH_HEIGHT,min,max,local_1968,0x20,0,&colorGreen);
       CG_DebugGraphs_DrawGraphDatapoint
-                (pSVar2,fVar8 + param_10->m_drawX + graphAdjustX,
-                 fVar5 + param_10->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
-                 SHAKE_DEBUG_GRAPH_HEIGHT,auVar10._0_4_,fVar6,&colorGreen);
+                (scrPlace,fVar6 + debugDraw->m_drawX + graphAdjustX,
+                 fVar3 + debugDraw->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+                 SHAKE_DEBUG_GRAPH_HEIGHT,auVar8._0_4_,fVar4,&colorGreen);
       CG_DebugGraphs_DrawGraphXAxisDatapoint
-                (pSVar2,fVar8 + param_10->m_drawX + graphAdjustX,
-                 fVar5 + param_10->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
-                 SHAKE_DEBUG_GRAPH_HEIGHT,auVar10._0_4_,4.0,4.0,&colorYellow);
+                (scrPlace,fVar6 + debugDraw->m_drawX + graphAdjustX,
+                 fVar3 + debugDraw->m_drawY + graphAdjustY,SHAKE_DEBUG_GRAPH_WIDTH,
+                 SHAKE_DEBUG_GRAPH_HEIGHT,auVar8._0_4_,4.0,4.0,&colorYellow);
       return;
     }
   }

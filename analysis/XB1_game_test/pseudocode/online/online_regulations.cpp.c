@@ -2,30 +2,30 @@
 
 // 140E3A320  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdregulations/bdsetuserregulationpreferenceresponse.h:18)
 
-void __cdecl bdSetUserRegulationPreferenceResponse::operator_delete(void *param_1)
+void __cdecl bdSetUserRegulationPreferenceResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 140E3A2E0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdregulations/bdfetchregulationsresponse.h:19)
 
-void __cdecl bdFetchRegulationsResponse::operator_delete(void *param_1)
+void __cdecl bdFetchRegulationsResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 140E3A300  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdregulations/bdgetuserregulationpreferenceresponse.h:19)
 
-void __cdecl bdGetUserRegulationPreferenceResponse::operator_delete(void *param_1)
+void __cdecl bdGetUserRegulationPreferenceResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -68,7 +68,7 @@ void __cdecl _dynamic_initializer_for__s_retryTimer__(void)
 // global s_regulationConstants 147cb2d98 HighGlobal char * (8)
 // global s_regulationConstants 147cb2d90 HighGlobal RegulationType (4)
 
-RegulationType __cdecl GetRegulationTypeFromName(char *param_1)
+RegulationType __cdecl GetRegulationTypeFromName(char *regulationName)
 
 {
   char *pcVar1;
@@ -76,7 +76,7 @@ RegulationType __cdecl GetRegulationTypeFromName(char *param_1)
   char *pcVar3;
   longlong lVar4;
   
-  if (param_1 == (char *)0x0) {
+  if (regulationName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -85,7 +85,7 @@ RegulationType __cdecl GetRegulationTypeFromName(char *param_1)
     pcVar3 = s_regulationConstants[0].name;
     lVar4 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar3 + ((longlong)param_1 - (longlong)s_regulationConstants[0].name);
+      pcVar1 = pcVar3 + ((longlong)regulationName - (longlong)s_regulationConstants[0].name);
       cVar2 = *pcVar3;
       pcVar3 = pcVar3 + 1;
       if (lVar4 == 0) {
@@ -174,7 +174,7 @@ bool __thiscall Online_Regulations::Init(Online_Regulations *this)
 
 // 140E3A210  UNUSED_VAR<enum_Online_Regulations::Enforcement>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_Online_Regulations::Enforcement>(Enforcement *param_1)
+void __cdecl UNUSED_VAR<enum_Online_Regulations::Enforcement>(Enforcement *__formal)
 
 {
   return;
@@ -183,7 +183,7 @@ void __cdecl UNUSED_VAR<enum_Online_Regulations::Enforcement>(Enforcement *param
 
 // 140E3A220  UNUSED_VAR<enum_Online_Regulations::Preference>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_Online_Regulations::Preference>(Preference *param_1)
+void __cdecl UNUSED_VAR<enum_Online_Regulations::Preference>(Preference *__formal)
 
 {
   return;
@@ -197,33 +197,33 @@ void __cdecl UNUSED_VAR<enum_Online_Regulations::Preference>(Preference *param_1
 void __thiscall Online_Regulations::Frame(Online_Regulations *this)
 
 {
-  int iVar1;
-  bool bVar2;
+  int controllerIndex;
+  bool bVar1;
   
-  bVar2 = RetryTimer::IsExpired(&s_retryTimer);
-  if (bVar2) {
-    iVar1 = (this->m_pendingPreferenceSet).controller;
-    if (iVar1 == -1) {
+  bVar1 = RetryTimer::IsExpired(&s_retryTimer);
+  if (bVar1) {
+    controllerIndex = (this->m_pendingPreferenceSet).controller;
+    if (controllerIndex == -1) {
       if (this->m_pendingEnforcementFetchController == -1) {
         if (this->m_pendingPreferenceFetchController != -1) {
-          bVar2 = FetchPreferences(this,this->m_pendingPreferenceFetchController);
-          if (bVar2) {
+          bVar1 = FetchPreferences(this,this->m_pendingPreferenceFetchController);
+          if (bVar1) {
             this->m_pendingPreferenceFetchController = -1;
           }
         }
       }
       else {
-        bVar2 = FetchEnforcement(this,this->m_pendingEnforcementFetchController);
-        if (bVar2) {
+        bVar1 = FetchEnforcement(this,this->m_pendingEnforcementFetchController);
+        if (bVar1) {
           this->m_pendingEnforcementFetchController = -1;
           return;
         }
       }
     }
     else {
-      bVar2 = SetPreference(this,iVar1,(this->m_pendingPreferenceSet).type,
+      bVar1 = SetPreference(this,controllerIndex,(this->m_pendingPreferenceSet).type,
                             (this->m_pendingPreferenceSet).preference);
-      if (bVar2) {
+      if (bVar1) {
         (this->m_pendingPreferenceSet).controller = -1;
         return;
       }
@@ -282,7 +282,7 @@ void __thiscall Online_Regulations::Uninit(Online_Regulations *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Regulations::ControllerFrame(Online_Regulations *this,int param_1)
+void __thiscall Online_Regulations::ControllerFrame(Online_Regulations *this,int __formal)
 
 {
   return;
@@ -294,7 +294,7 @@ void __thiscall Online_Regulations::ControllerFrame(Online_Regulations *this,int
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_Regulations::OnSignedIn(Online_Regulations *this,int param_1,GenericSignInState param_2)
+Online_Regulations::OnSignedIn(Online_Regulations *this,int __formal,GenericSignInState __formal_2)
 
 {
   return;
@@ -307,13 +307,14 @@ Online_Regulations::OnSignedIn(Online_Regulations *this,int param_1,GenericSignI
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_Regulations::OnSignedOut(Online_Regulations *this,int param_1,GenericSignOutState param_2)
+Online_Regulations::OnSignedOut
+          (Online_Regulations *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t clientNum;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  ResetClient(this,LVar1);
+  clientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  ResetClient(this,clientNum);
   return;
 }
 
@@ -323,7 +324,7 @@ Online_Regulations::OnSignedOut(Online_Regulations *this,int param_1,GenericSign
 /* WARNING: Removing unreachable block (ram,0x000140e3a0f0) */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Regulations::OnDisconnect(Online_Regulations *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_Regulations::OnDisconnect(Online_Regulations *this,ONLINE_DISCONNECT reason)
 
 {
   uint uVar1;
@@ -347,7 +348,7 @@ void __thiscall Online_Regulations::OnDisconnect(Online_Regulations *this,ONLINE
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Regulations::OutputCurrentState(Online_Regulations *this,int param_1)
+void __thiscall Online_Regulations::OutputCurrentState(Online_Regulations *this,int controllerIndex)
 
 {
   return;
@@ -360,27 +361,28 @@ void __thiscall Online_Regulations::OutputCurrentState(Online_Regulations *this,
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 Enforcement __thiscall
-Online_Regulations::GetLocalEnforcement(Online_Regulations *this,int param_1,RegulationType param_2)
+Online_Regulations::GetLocalEnforcement
+          (Online_Regulations *this,int controllerIndex,RegulationType regulationType)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x83,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x84,
                        ASSERT_TYPE_SANITY,"( CL_Mgr_IsControllerActive( controllerIndex ) )","%s");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  return this->m_playerRegulations[(longlong)(int)LVar2 + (longlong)(int)param_2].regulations[0].
-         enforcement;
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  return this->m_playerRegulations[(longlong)(int)LVar2 + (longlong)(int)regulationType].regulations
+         [0].enforcement;
 }
 
 
@@ -390,27 +392,28 @@ Online_Regulations::GetLocalEnforcement(Online_Regulations *this,int param_1,Reg
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 Preference __thiscall
-Online_Regulations::GetPreference(Online_Regulations *this,int param_1,RegulationType param_2)
+Online_Regulations::GetPreference
+          (Online_Regulations *this,int controllerIndex,RegulationType regulationType)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x8d,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x8e,
                        ASSERT_TYPE_SANITY,"( CL_Mgr_IsControllerActive( controllerIndex ) )","%s");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  return this->m_playerRegulations[(longlong)(int)LVar2 + (longlong)(int)param_2].regulations[0].
-         preference;
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  return this->m_playerRegulations[(longlong)(int)LVar2 + (longlong)(int)regulationType].regulations
+         [0].preference;
 }
 
 
@@ -421,7 +424,8 @@ Online_Regulations::GetPreference(Online_Regulations *this,int param_1,Regulatio
 
 bool __thiscall
 Online_Regulations::SetPreference
-          (Online_Regulations *this,int param_1,RegulationType param_2,Preference param_3)
+          (Online_Regulations *this,int controllerIndex,RegulationType regulationType,
+          Preference preference)
 
 {
   dvar_t *pdVar1;
@@ -429,13 +433,13 @@ Online_Regulations::SetPreference
   Enforcement EVar3;
   DWServicesAccess *this_00;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x97,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar2 = CL_Mgr_IsControllerActive(param_1);
+  bVar2 = CL_Mgr_IsControllerActive(controllerIndex);
   pdVar1 = DVARBOOL_online_regulations_enabled;
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -450,9 +454,9 @@ Online_Regulations::SetPreference
   Dvar_CheckFrontendServerThread(DVARBOOL_online_regulations_enabled);
   if ((pdVar1->current).enabled != false) {
     this_00 = DWServicesAccess::GetInstance();
-    bVar2 = DWServicesAccess::isReady(this_00,param_1);
+    bVar2 = DWServicesAccess::isReady(this_00,controllerIndex);
     if (bVar2) {
-      EVar3 = GetLocalEnforcement(this,param_1,param_2);
+      EVar3 = GetLocalEnforcement(this,controllerIndex,regulationType);
       if (EVar3 != ENFORCED) {
         Com_Printf(0x19,
                    "[REGULATIONS(%u)] Trying to Set Preference (%u) but we are not under it\'s enforcement.\n"
@@ -467,15 +471,15 @@ Online_Regulations::SetPreference
       }
       bVar2 = RetryTimer::IsExpired(&s_retryTimer);
       if (!bVar2) {
-        (this->m_pendingPreferenceSet).controller = param_1;
-        (this->m_pendingPreferenceSet).type = param_2;
-        (this->m_pendingPreferenceSet).preference = param_3;
+        (this->m_pendingPreferenceSet).controller = controllerIndex;
+        (this->m_pendingPreferenceSet).type = regulationType;
+        (this->m_pendingPreferenceSet).preference = preference;
         Com_Printf(0x19,
                    "[REGULATIONS(%u)] Trying to Set Preference (%u) when we are in backoff, caching and trying later.\n"
                   );
         return true;
       }
-      bVar2 = SetRegulationPreference(this,param_1,param_2,param_3);
+      bVar2 = SetRegulationPreference(this,controllerIndex,regulationType,preference);
       return bVar2;
     }
     Com_PrintError(0x19,
@@ -491,20 +495,20 @@ Online_Regulations::SetPreference
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall Online_Regulations::FetchEnforcement(Online_Regulations *this,int param_1)
+bool __thiscall Online_Regulations::FetchEnforcement(Online_Regulations *this,int controllerIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   DWServicesAccess *this_00;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0xc0,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar2 = CL_Mgr_IsControllerActive(param_1);
+  bVar2 = CL_Mgr_IsControllerActive(controllerIndex);
   pdVar1 = DVARBOOL_online_regulations_enabled;
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -519,7 +523,7 @@ bool __thiscall Online_Regulations::FetchEnforcement(Online_Regulations *this,in
   Dvar_CheckFrontendServerThread(DVARBOOL_online_regulations_enabled);
   if ((pdVar1->current).enabled != false) {
     this_00 = DWServicesAccess::GetInstance();
-    bVar2 = DWServicesAccess::isReady(this_00,param_1);
+    bVar2 = DWServicesAccess::isReady(this_00,controllerIndex);
     if (bVar2) {
       if (this->m_fetchRegulationsResponse != (bdFetchRegulationsResponse *)0x0) {
         Com_PrintError(0x19,
@@ -529,13 +533,13 @@ bool __thiscall Online_Regulations::FetchEnforcement(Online_Regulations *this,in
       }
       bVar2 = RetryTimer::IsExpired(&s_retryTimer);
       if (!bVar2) {
-        this->m_pendingEnforcementFetchController = param_1;
+        this->m_pendingEnforcementFetchController = controllerIndex;
         Com_Printf(0x19,
                    "[REGULATIONS(%u)] Trying to Fetch Enforcement when we are in backoff, caching and trying later.\n"
                   );
         return true;
       }
-      bVar2 = FetchRegulationEnforcement(this,param_1);
+      bVar2 = FetchRegulationEnforcement(this,controllerIndex);
       return bVar2;
     }
     Com_PrintError(0x19,
@@ -551,20 +555,20 @@ bool __thiscall Online_Regulations::FetchEnforcement(Online_Regulations *this,in
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall Online_Regulations::FetchPreferences(Online_Regulations *this,int param_1)
+bool __thiscall Online_Regulations::FetchPreferences(Online_Regulations *this,int controllerIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   DWServicesAccess *this_00;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0xe1,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar2 = CL_Mgr_IsControllerActive(param_1);
+  bVar2 = CL_Mgr_IsControllerActive(controllerIndex);
   pdVar1 = DVARBOOL_online_regulations_enabled;
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -579,7 +583,7 @@ bool __thiscall Online_Regulations::FetchPreferences(Online_Regulations *this,in
   Dvar_CheckFrontendServerThread(DVARBOOL_online_regulations_enabled);
   if ((pdVar1->current).enabled != false) {
     this_00 = DWServicesAccess::GetInstance();
-    bVar2 = DWServicesAccess::isReady(this_00,param_1);
+    bVar2 = DWServicesAccess::isReady(this_00,controllerIndex);
     if (bVar2) {
       if (this->m_getRegulationPreference != (bdGetUserRegulationPreferenceResponse *)0x0) {
         Com_PrintError(0x19,
@@ -589,13 +593,13 @@ bool __thiscall Online_Regulations::FetchPreferences(Online_Regulations *this,in
       }
       bVar2 = RetryTimer::IsExpired(&s_retryTimer);
       if (!bVar2) {
-        this->m_pendingPreferenceFetchController = param_1;
+        this->m_pendingPreferenceFetchController = controllerIndex;
         Com_Printf(0x19,
                    "[REGULATIONS(%u)] Trying to Fetch preferences when we are in backoff, caching and trying later.\n"
                   );
         return true;
       }
-      bVar2 = FetchRegulationPreferences(this,param_1);
+      bVar2 = FetchRegulationPreferences(this,controllerIndex);
       return bVar2;
     }
     Com_PrintError(0x19,
@@ -611,16 +615,16 @@ bool __thiscall Online_Regulations::FetchPreferences(Online_Regulations *this,in
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Regulations::ResetClient(Online_Regulations *this,LocalClientNum_t param_1)
+void __thiscall Online_Regulations::ResetClient(Online_Regulations *this,LocalClientNum_t clientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x102,
                        ASSERT_TYPE_SANITY,"(unsigned)( clientNum ) < (unsigned)( 2 )",
                        "clientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  this->m_playerRegulations[(int)param_1].regulations[0] = (Regulation)0x0;
+  this->m_playerRegulations[(int)clientNum].regulations[0] = (Regulation)0x0;
   (this->m_pendingPreferenceSet).controller = -1;
   this->m_pendingEnforcementFetchController = -1;
   this->m_pendingPreferenceFetchController = -1;
@@ -635,27 +639,28 @@ void __thiscall Online_Regulations::ResetClient(Online_Regulations *this,LocalCl
 
 void __thiscall
 Online_Regulations::SetEnforcementInternal
-          (Online_Regulations *this,int param_1,RegulationType param_2,Enforcement param_3)
+          (Online_Regulations *this,int controllerIndex,RegulationType regulationType,
+          Enforcement localEnforcement)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x113,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x114,
                        ASSERT_TYPE_SANITY,"( CL_Mgr_IsControllerActive( controllerIndex ) )","%s");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  this->m_playerRegulations[(longlong)(int)LVar2 + (longlong)(int)param_2].regulations[0].
-  enforcement = param_3;
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  this->m_playerRegulations[(longlong)(int)LVar2 + (longlong)(int)regulationType].regulations[0].
+  enforcement = localEnforcement;
   return;
 }
 
@@ -667,27 +672,28 @@ Online_Regulations::SetEnforcementInternal
 
 void __thiscall
 Online_Regulations::SetPreferenceInternal
-          (Online_Regulations *this,int param_1,RegulationType param_2,Preference param_3)
+          (Online_Regulations *this,int controllerIndex,RegulationType regulationType,
+          Preference preference)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x11d,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x11e,
                        ASSERT_TYPE_SANITY,"( CL_Mgr_IsControllerActive( controllerIndex ) )","%s");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  this->m_playerRegulations[(longlong)(int)LVar2 + (longlong)(int)param_2].regulations[0].preference
-       = param_3;
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  this->m_playerRegulations[(longlong)(int)LVar2 + (longlong)(int)regulationType].regulations[0].
+  preference = preference;
   return;
 }
 
@@ -699,23 +705,23 @@ Online_Regulations::SetPreferenceInternal
 
 void __thiscall
 Online_Regulations::SetAllNonEnforcedRegulations
-          (Online_Regulations *this,int param_1,Enforcement param_2)
+          (Online_Regulations *this,int controllerIndex,Enforcement newEnforcement)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x127,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
   if (bVar1) {
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
     if (this->m_playerRegulations[(int)LVar2].regulations[0].enforcement == UNKNOWN) {
-      this->m_playerRegulations[(int)LVar2].regulations[0].enforcement = param_2;
+      this->m_playerRegulations[(int)LVar2].regulations[0].enforcement = newEnforcement;
     }
     return;
   }
@@ -743,7 +749,8 @@ bool __thiscall Online_Regulations::HasPendingPreferenceSet(Online_Regulations *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall Online_Regulations::FetchRegulationEnforcement(Online_Regulations *this,int param_1)
+bool __thiscall
+Online_Regulations::FetchRegulationEnforcement(Online_Regulations *this,int controllerIndex)
 
 {
   undefined8 *puVar1;
@@ -786,7 +793,7 @@ bool __thiscall Online_Regulations::FetchRegulationEnforcement(Online_Regulation
   }
   this->m_fetchRegulationsResponse = pbVar6;
   pDVar7 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::getLoginResult(pDVar7,param_1);
+  this_00 = DWServicesAccess::getLoginResult(pDVar7,controllerIndex);
   pbVar8 = bdLoginResult::getCrossplayAccessInfo(this_00);
   bdFetchRegulationsRequest::bdFetchRegulationsRequest(&local_1ac8,pbVar8->m_accessToken);
   local_1b10 = (longlong *)0x0;
@@ -807,10 +814,10 @@ bool __thiscall Online_Regulations::FetchRegulationEnforcement(Online_Regulation
   local_1b08[0x18] = '\x01';
   local_1b08._28_4_ = BD_EMPTY;
   local_1b08._8_8_ = FetchRegulationEnforcementComplete;
-  local_1b38._16_4_ = param_1;
+  local_1b38._16_4_ = controllerIndex;
   local_1b20 = this;
   pDVar7 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetRegulations(pDVar7,param_1);
+  this_01 = DWServicesAccess::GetRegulations(pDVar7,controllerIndex);
   bVar9 = DWRegulations::getRegulations
                     (this_01,(bdFetchRegulationsRequest *)local_1b38,
                      (bdFetchRegulationsResponse *)&local_1ac8);
@@ -910,7 +917,8 @@ LAB_140e3a99b:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall Online_Regulations::FetchRegulationPreferences(Online_Regulations *this,int param_1)
+bool __thiscall
+Online_Regulations::FetchRegulationPreferences(Online_Regulations *this,int controllerIndex)
 
 {
   undefined8 *puVar1;
@@ -922,9 +930,9 @@ bool __thiscall Online_Regulations::FetchRegulationPreferences(Online_Regulation
   DWServicesAccess *pDVar7;
   bdLoginResult *this_00;
   bdUmbrellaCrossplayAccessInfo *pbVar8;
-  bdUserAccountID *pbVar9;
+  bdUserAccountID *userAccount;
   DWRegulations *this_01;
-  bdReference<bdRemoteTask> bVar10;
+  bdReference<bdRemoteTask> bVar9;
   TaskManager *this_02;
   undefined1 auStackY_1bf8 [32];
   undefined1 local_1bc8 [20];
@@ -957,11 +965,11 @@ bool __thiscall Online_Regulations::FetchRegulationPreferences(Online_Regulation
   }
   this->m_getRegulationPreference = pbVar6;
   pDVar7 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::getLoginResult(pDVar7,param_1);
+  this_00 = DWServicesAccess::getLoginResult(pDVar7,controllerIndex);
   pbVar8 = bdLoginResult::getCrossplayAccessInfo(this_00);
-  pbVar9 = bdLoginResult::getUserAccountInfo(this_00,&local_1b58);
+  userAccount = bdLoginResult::getUserAccountInfo(this_00,&local_1b58);
   bdGetUserRegulationPreferenceRequest::bdGetUserRegulationPreferenceRequest
-            ((bdGetUserRegulationPreferenceRequest *)local_1b08,pbVar9,pbVar8->m_accessToken);
+            ((bdGetUserRegulationPreferenceRequest *)local_1b08,userAccount,pbVar8->m_accessToken);
   local_1ba0 = (longlong *)0x0;
   local_1b98._0_8_ = (undefined8 *)0x0;
   local_1bb4 = 0xffffffff;
@@ -970,14 +978,14 @@ bool __thiscall Online_Regulations::FetchRegulationPreferences(Online_Regulation
   local_1b98[0x18] = 1;
   local_1b98._28_4_ = BD_EMPTY;
   local_1b98._8_8_ = GetRegulationPreferenceComplete;
-  local_1bc8._16_4_ = param_1;
+  local_1bc8._16_4_ = controllerIndex;
   local_1bb0 = this;
   pDVar7 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetRegulations(pDVar7,param_1);
-  bVar10 = DWRegulations::getUserRegulationPreference
-                     (this_01,(bdGetUserRegulationPreferenceRequest *)local_1bc8,
-                      (bdGetUserRegulationPreferenceResponse *)local_1b08);
-  if (bVar10.m_ptr != (bdRemoteTask *)local_1b98) {
+  this_01 = DWServicesAccess::GetRegulations(pDVar7,controllerIndex);
+  bVar9 = DWRegulations::getUserRegulationPreference
+                    (this_01,(bdGetUserRegulationPreferenceRequest *)local_1bc8,
+                     (bdGetUserRegulationPreferenceResponse *)local_1b08);
+  if (bVar9.m_ptr != (bdRemoteTask *)local_1b98) {
     if ((undefined8 *)local_1b98._0_8_ != (undefined8 *)0x0) {
       LOCK();
       puVar1 = (undefined8 *)(local_1b98._0_8_ + 8);
@@ -988,7 +996,7 @@ bool __thiscall Online_Regulations::FetchRegulationPreferences(Online_Regulation
         (*(code *)**(undefined8 **)local_1b98._0_8_)(local_1b98._0_8_,1);
       }
     }
-    local_1b98._0_8_ = (bVar10.m_ptr)->_padding_;
+    local_1b98._0_8_ = (bVar9.m_ptr)->_padding_;
     if ((undefined8 *)local_1b98._0_8_ != (undefined8 *)0x0) {
       LOCK();
       *(int *)(local_1b98._0_8_ + 8) = *(int *)(local_1b98._0_8_ + 8) + 1;
@@ -1072,7 +1080,8 @@ LAB_140e3b0c4:
 
 bool __thiscall
 Online_Regulations::SetRegulationPreference
-          (Online_Regulations *this,int param_1,RegulationType param_2,Preference param_3)
+          (Online_Regulations *this,int controllerIndex,RegulationType regulationType,
+          Preference preference)
 
 {
   undefined8 *puVar1;
@@ -1085,9 +1094,9 @@ Online_Regulations::SetRegulationPreference
   DWServicesAccess *pDVar7;
   bdLoginResult *this_00;
   bdUmbrellaCrossplayAccessInfo *pbVar8;
-  bdUserAccountID *pbVar9;
+  bdUserAccountID *userAccount;
   DWRegulations *this_01;
-  bdReference<bdRemoteTask> bVar10;
+  bdReference<bdRemoteTask> bVar9;
   TaskManager *this_02;
   size_t _Size;
   undefined1 auStackY_1cb8 [32];
@@ -1115,7 +1124,7 @@ Online_Regulations::SetRegulationPreference
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x17b,
                        ASSERT_TYPE_SANITY,"( m_setRegulationPreference == nullptr )","%s");
   }
-  if (1 < param_3 - OPT_IN) {
+  if (1 < preference - OPT_IN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x17c,
                        ASSERT_TYPE_SANITY,
@@ -1130,9 +1139,9 @@ Online_Regulations::SetRegulationPreference
                        ((bdSetUserRegulationPreferenceResponse *)local_1c88._0_8_);
   }
   this->m_setRegulationPreference = pbVar5;
-  local_1c88._0_8_ = (undefined8 *)((longlong)(int)param_2 * 0x18);
+  local_1c88._0_8_ = (undefined8 *)((longlong)(int)regulationType * 0x18);
   bdRegulation::bdRegulation(&local_1c18);
-  _Src = (void *)((undefined8 *)((longlong)(int)param_2 * 0x18))[0x28f965b3];
+  _Src = (void *)((undefined8 *)((longlong)(int)regulationType * 0x18))[0x28f965b3];
   bdHandleAssert(_Src != (void *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -1157,13 +1166,13 @@ Online_Regulations::SetRegulationPreference
   }
   bdRegulationPreference::bdRegulationPreference
             (&local_1bf8,&local_1c18,(ulonglong)*(uint *)(local_1c88._0_8_ + 0x147cb2da0),
-             param_3 == OPT_IN);
+             preference == OPT_IN);
   pDVar7 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::getLoginResult(pDVar7,param_1);
+  this_00 = DWServicesAccess::getLoginResult(pDVar7,controllerIndex);
   pbVar8 = bdLoginResult::getCrossplayAccessInfo(this_00);
-  pbVar9 = bdLoginResult::getUserAccountInfo(this_00,(bdUserAccountID *)local_1bb8);
+  userAccount = bdLoginResult::getUserAccountInfo(this_00,(bdUserAccountID *)local_1bb8);
   bdSetUserRegulationPreferenceRequest::bdSetUserRegulationPreferenceRequest
-            ((bdSetUserRegulationPreferenceRequest *)local_1b68,pbVar9,&local_1bf8,
+            ((bdSetUserRegulationPreferenceRequest *)local_1b68,userAccount,&local_1bf8,
              pbVar8->m_accessToken);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_1b80);
   bdReferencable::~bdReferencable((bdReferencable *)local_1b80);
@@ -1174,15 +1183,15 @@ Online_Regulations::SetRegulationPreference
   local_1c58[0x18] = 1;
   local_1c58._28_4_ = BD_EMPTY;
   local_1c58._8_8_ = SetRegulationPreferenceComplete;
-  local_1c88._16_4_ = param_1;
-  local_1c74 = param_2;
+  local_1c88._16_4_ = controllerIndex;
+  local_1c74 = regulationType;
   local_1c70 = this;
   pDVar7 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetRegulations(pDVar7,param_1);
-  bVar10 = DWRegulations::setUserRegulationPreference
-                     (this_01,(bdSetUserRegulationPreferenceRequest *)local_1c88,
-                      (bdSetUserRegulationPreferenceResponse *)local_1b68);
-  if (bVar10.m_ptr != (bdRemoteTask *)local_1c58) {
+  this_01 = DWServicesAccess::GetRegulations(pDVar7,controllerIndex);
+  bVar9 = DWRegulations::setUserRegulationPreference
+                    (this_01,(bdSetUserRegulationPreferenceRequest *)local_1c88,
+                     (bdSetUserRegulationPreferenceResponse *)local_1b68);
+  if (bVar9.m_ptr != (bdRemoteTask *)local_1c58) {
     if ((undefined8 *)local_1c58._0_8_ != (undefined8 *)0x0) {
       LOCK();
       puVar1 = (undefined8 *)(local_1c58._0_8_ + 8);
@@ -1193,7 +1202,7 @@ Online_Regulations::SetRegulationPreference
         (*(code *)**(undefined8 **)local_1c58._0_8_)(local_1c58._0_8_,1);
       }
     }
-    local_1c58._0_8_ = (bVar10.m_ptr)->_padding_;
+    local_1c58._0_8_ = (bVar9.m_ptr)->_padding_;
     if ((undefined8 *)local_1c58._0_8_ != (undefined8 *)0x0) {
       LOCK();
       *(int *)(local_1c58._0_8_ + 8) = *(int *)(local_1c58._0_8_ + 8) + 1;
@@ -1221,7 +1230,7 @@ Online_Regulations::SetRegulationPreference
                        (TaskCreateResult *)(local_1c58 + 0x28));
     if (bVar4) {
       Com_Printf(0x19,"[REGULATIONS(%u)] Preference Regulation Type(%u) to (%u).\n");
-      SetPreferenceInternal(this,param_1,param_2,UNKNOWN);
+      SetPreferenceInternal(this,controllerIndex,regulationType,UNKNOWN);
       bVar4 = true;
       goto LAB_140e3c23a;
     }
@@ -1275,23 +1284,23 @@ LAB_140e3c23a:
 
 void __cdecl
 Online_Regulations::FetchRegulationEnforcementComplete
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *task,eTaskManagerTaskState taskState)
 
 {
-  uint uVar1;
+  uint controllerIndex;
   Online_Regulations *this;
-  bdFetchRegulationsResponse *pbVar2;
+  bdFetchRegulationsResponse *pbVar1;
   bdRemoteTask *this_00;
-  bool bVar3;
-  ushort uVar4;
-  RegulationType RVar5;
-  LocalClientNum_t LVar6;
-  bdRegulation *pbVar7;
-  Mode MVar8;
-  ulonglong uVar9;
-  longlong lVar10;
+  bool bVar2;
+  ushort uVar3;
+  RegulationType RVar4;
+  LocalClientNum_t LVar5;
+  bdRegulation *pbVar6;
+  Mode mode;
+  ulonglong uVar7;
+  longlong lVar8;
   
-  this = param_1->m_appData;
+  this = task->m_appData;
   if ((Online_Regulations *)((ulonglong)((longlong)&this->_padding_ + 7U) & 0xfffffffffffffff8) !=
       this) {
                     /* WARNING: Subroutine does not return */
@@ -1304,24 +1313,24 @@ Online_Regulations::FetchRegulationEnforcementComplete
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x1a5,
                        ASSERT_TYPE_SANITY,"( regulations != nullptr )","%s");
   }
-  pbVar2 = this->m_fetchRegulationsResponse;
-  if (pbVar2 == (bdFetchRegulationsResponse *)0x0) {
+  pbVar1 = this->m_fetchRegulationsResponse;
+  if (pbVar1 == (bdFetchRegulationsResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x1a8,
                        ASSERT_TYPE_SANITY,"( response != nullptr )","%s");
   }
-  uVar1 = param_1->m_controllerIndex;
-  lVar10 = 0;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    uVar4 = bdFetchRegulationsResponse::getNumRegulations(pbVar2);
-    uVar9 = (ulonglong)uVar4;
+  controllerIndex = task->m_controllerIndex;
+  lVar8 = 0;
+  if (taskState == TASKSTATE_SUCCESS) {
+    uVar3 = bdFetchRegulationsResponse::getNumRegulations(pbVar1);
+    uVar7 = (ulonglong)uVar3;
     Com_Printf(0x19,"[REGULATIONS(%u)] Fetched (%u) enforced regulations.\n");
-    if (uVar4 != 0) {
+    if (uVar3 != 0) {
       do {
-        pbVar7 = bdFetchRegulationsResponse::getRegulations(pbVar2);
-        RVar5 = GetRegulationTypeFromName(pbVar7->m_name + lVar10);
-        if (RVar5 != COUNT) {
-          if (7 < uVar1) {
+        pbVar6 = bdFetchRegulationsResponse::getRegulations(pbVar1);
+        RVar4 = GetRegulationTypeFromName(pbVar6->m_name + lVar8);
+        if (RVar4 != COUNT) {
+          if (7 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp"
                                ,0x113,ASSERT_TYPE_SANITY,
@@ -1329,46 +1338,46 @@ Online_Regulations::FetchRegulationEnforcementComplete
                                "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)")
             ;
           }
-          bVar3 = CL_Mgr_IsControllerActive(uVar1);
-          if (!bVar3) {
+          bVar2 = CL_Mgr_IsControllerActive(controllerIndex);
+          if (!bVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp"
                                ,0x114,ASSERT_TYPE_SANITY,
                                "( CL_Mgr_IsControllerActive( controllerIndex ) )","%s");
           }
-          LVar6 = CL_Mgr_GetClientFromController(uVar1);
-          this->m_playerRegulations[(longlong)(int)LVar6 + (longlong)(int)RVar5].regulations[0].
+          LVar5 = CL_Mgr_GetClientFromController(controllerIndex);
+          this->m_playerRegulations[(longlong)(int)LVar5 + (longlong)(int)RVar4].regulations[0].
           enforcement = ENFORCED;
         }
-        lVar10 = lVar10 + 0x18;
-        uVar9 = uVar9 - 1;
-      } while (uVar9 != 0);
-      FetchPreferences(this,uVar1);
+        lVar8 = lVar8 + 0x18;
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
+      FetchPreferences(this,controllerIndex);
     }
-    SetAllNonEnforcedRegulations(this,uVar1,NOT_ENFORCED);
-    MVar8 = MODE_REFRESH;
+    SetAllNonEnforcedRegulations(this,controllerIndex,NOT_ENFORCED);
+    mode = MODE_REFRESH;
   }
   else {
-    if (1 < param_2 - TASKSTATE_ERROR) {
+    if (1 < taskState - TASKSTATE_ERROR) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",
                          0x1d3,ASSERT_TYPE_SANITY,"","Unhandled taskState.");
     }
-    bdFetchRegulationsResponse::getErrorCode(pbVar2);
-    this_00 = (param_1->m_remoteDemonwareTask).m_ptr;
+    bdFetchRegulationsResponse::getErrorCode(pbVar1);
+    this_00 = (task->m_remoteDemonwareTask).m_ptr;
     if (this_00 != (bdRemoteTask *)0x0) {
       bdRemoteTask::getErrorCode(this_00);
     }
     Com_PrintError(0x19,
                    "[REGULATIONS(%u)] Fetch Regulation Enforcement failed with error code (%u - %u).\n"
                   );
-    SetAllNonEnforcedRegulations(this,uVar1,ENFORCEMENT_ERROR);
-    MVar8 = MODE_BACKOFF;
+    SetAllNonEnforcedRegulations(this,controllerIndex,ENFORCEMENT_ERROR);
+    mode = MODE_BACKOFF;
   }
-  RetryTimer::Start(&s_retryTimer,MVar8);
-  pbVar2 = this->m_fetchRegulationsResponse;
-  if (pbVar2 != (bdFetchRegulationsResponse *)0x0) {
-    (**(code **)pbVar2->_padding_)(pbVar2,1);
+  RetryTimer::Start(&s_retryTimer,mode);
+  pbVar1 = this->m_fetchRegulationsResponse;
+  if (pbVar1 != (bdFetchRegulationsResponse *)0x0) {
+    (**(code **)pbVar1->_padding_)(pbVar1,1);
   }
   this->m_fetchRegulationsResponse = (bdFetchRegulationsResponse *)0x0;
   return;
@@ -1381,22 +1390,22 @@ Online_Regulations::FetchRegulationEnforcementComplete
 
 void __cdecl
 Online_Regulations::GetRegulationPreferenceComplete
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *task,eTaskManagerTaskState taskState)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *regulationName;
+  int controllerIndex;
   Online_Regulations *this;
-  bdGetUserRegulationPreferenceResponse *pbVar3;
+  bdGetUserRegulationPreferenceResponse *pbVar1;
   bdRemoteTask *this_00;
-  ushort uVar4;
-  RegulationType RVar5;
-  bdRegulationPreference *pbVar6;
-  Mode MVar7;
-  longlong lVar8;
-  ulonglong uVar9;
+  ushort uVar2;
+  RegulationType regulationType;
+  bdRegulationPreference *pbVar3;
+  Mode mode;
+  longlong lVar4;
+  ulonglong uVar5;
   
-  this = param_1->m_appData;
+  this = task->m_appData;
   if ((Online_Regulations *)((ulonglong)((longlong)&this->_padding_ + 7U) & 0xfffffffffffffff8) !=
       this) {
                     /* WARNING: Subroutine does not return */
@@ -1405,50 +1414,52 @@ Online_Regulations::GetRegulationPreferenceComplete
                        "src pointer %p must be aligned to %llu to cast to this type");
   }
   if (this != (Online_Regulations *)0x0) {
-    pbVar3 = this->m_getRegulationPreference;
-    if (pbVar3 == (bdGetUserRegulationPreferenceResponse *)0x0) {
+    pbVar1 = this->m_getRegulationPreference;
+    if (pbVar1 == (bdGetUserRegulationPreferenceResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",
                          0x1e3,ASSERT_TYPE_SANITY,"( response != nullptr )","%s");
     }
-    iVar2 = param_1->m_controllerIndex;
-    if (param_2 == TASKSTATE_SUCCESS) {
-      uVar4 = bdGetUserRegulationPreferenceResponse::getNumRegulationPreferences(pbVar3);
+    controllerIndex = task->m_controllerIndex;
+    if (taskState == TASKSTATE_SUCCESS) {
+      uVar2 = bdGetUserRegulationPreferenceResponse::getNumRegulationPreferences(pbVar1);
       Com_Printf(0x19,"[REGULATIONS(%u)] Fetched (%u) preferences.\n");
-      if (uVar4 != 0) {
-        uVar9 = (ulonglong)uVar4;
-        lVar8 = 0;
+      if (uVar2 != 0) {
+        uVar5 = (ulonglong)uVar2;
+        lVar4 = 0;
         do {
-          pbVar6 = bdGetUserRegulationPreferenceResponse::getRegulationPreferences(pbVar3);
-          pcVar1 = (pbVar6->m_regulation).m_name + lVar8;
-          RVar5 = GetRegulationTypeFromName(pcVar1);
-          if (RVar5 != COUNT) {
-            SetPreferenceInternal(this,iVar2,RVar5,OPT_OUT - (pcVar1[0x20] != '\0'));
+          pbVar3 = bdGetUserRegulationPreferenceResponse::getRegulationPreferences(pbVar1);
+          regulationName = (pbVar3->m_regulation).m_name + lVar4;
+          regulationType = GetRegulationTypeFromName(regulationName);
+          if (regulationType != COUNT) {
+            SetPreferenceInternal
+                      (this,controllerIndex,regulationType,OPT_OUT - (regulationName[0x20] != '\0'))
+            ;
           }
-          lVar8 = lVar8 + 0x40;
-          uVar9 = uVar9 - 1;
-        } while (uVar9 != 0);
+          lVar4 = lVar4 + 0x40;
+          uVar5 = uVar5 - 1;
+        } while (uVar5 != 0);
       }
-      MVar7 = MODE_REFRESH;
+      mode = MODE_REFRESH;
     }
     else {
-      if (1 < param_2 - TASKSTATE_ERROR) {
+      if (1 < taskState - TASKSTATE_ERROR) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",
                            0x209,ASSERT_TYPE_SANITY,"","Unhandled taskState.");
       }
-      bdGetUserRegulationPreferenceResponse::getErrorCode(pbVar3);
-      this_00 = (param_1->m_remoteDemonwareTask).m_ptr;
+      bdGetUserRegulationPreferenceResponse::getErrorCode(pbVar1);
+      this_00 = (task->m_remoteDemonwareTask).m_ptr;
       if (this_00 != (bdRemoteTask *)0x0) {
         bdRemoteTask::getErrorCode(this_00);
       }
       Com_PrintError(0x19,"[REGULATIONS(%u)] Fetch Preference failed with error code (%u - %u).\n");
-      MVar7 = MODE_BACKOFF;
+      mode = MODE_BACKOFF;
     }
-    RetryTimer::Start(&s_retryTimer,MVar7);
-    pbVar3 = this->m_getRegulationPreference;
-    if (pbVar3 != (bdGetUserRegulationPreferenceResponse *)0x0) {
-      (**(code **)pbVar3->_padding_)(pbVar3,1);
+    RetryTimer::Start(&s_retryTimer,mode);
+    pbVar1 = this->m_getRegulationPreference;
+    if (pbVar1 != (bdGetUserRegulationPreferenceResponse *)0x0) {
+      (**(code **)pbVar1->_padding_)(pbVar1,1);
     }
     this->m_getRegulationPreference = (bdGetUserRegulationPreferenceResponse *)0x0;
     return;
@@ -1465,18 +1476,18 @@ Online_Regulations::GetRegulationPreferenceComplete
 
 void __cdecl
 Online_Regulations::SetRegulationPreferenceComplete
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *task,eTaskManagerTaskState taskState)
 
 {
-  RegulationType RVar1;
-  int iVar2;
+  RegulationType regulationType;
+  int controllerIndex;
   Online_Regulations *this;
-  bdSetUserRegulationPreferenceResponse *pbVar3;
+  bdSetUserRegulationPreferenceResponse *pbVar1;
   bdRemoteTask *this_00;
-  bool bVar4;
-  Mode MVar5;
+  bool bVar2;
+  Mode mode;
   
-  this = param_1->m_appData;
+  this = task->m_appData;
   if ((Online_Regulations *)((ulonglong)((longlong)&this->_padding_ + 7U) & 0xfffffffffffffff8) !=
       this) {
                     /* WARNING: Subroutine does not return */
@@ -1489,43 +1500,43 @@ Online_Regulations::SetRegulationPreferenceComplete
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x215,
                        ASSERT_TYPE_SANITY,"( regulations != nullptr )","%s");
   }
-  pbVar3 = this->m_setRegulationPreference;
-  if (pbVar3 == (bdSetUserRegulationPreferenceResponse *)0x0) {
+  pbVar1 = this->m_setRegulationPreference;
+  if (pbVar1 == (bdSetUserRegulationPreferenceResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",0x218,
                        ASSERT_TYPE_SANITY,"( response != nullptr )","%s");
   }
-  RVar1 = param_1->m_appTaskType;
-  iVar2 = param_1->m_controllerIndex;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bVar4 = bdSetUserRegulationPreferenceResponse::getReadSuccess(pbVar3);
+  regulationType = task->m_appTaskType;
+  controllerIndex = task->m_controllerIndex;
+  if (taskState == TASKSTATE_SUCCESS) {
+    bVar2 = bdSetUserRegulationPreferenceResponse::getReadSuccess(pbVar1);
     Com_Printf(0x19,"[REGULATIONS(%u)] Set preference for Type(%u) %s.\n");
-    if (bVar4) {
-      FetchPreferences(this,iVar2);
+    if (bVar2) {
+      FetchPreferences(this,controllerIndex);
     }
-    MVar5 = MODE_REFRESH;
+    mode = MODE_REFRESH;
   }
   else {
-    if (1 < param_2 - TASKSTATE_ERROR) {
+    if (1 < taskState - TASKSTATE_ERROR) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_regulations.cpp",
                          0x236,ASSERT_TYPE_SANITY,"","Unhandled taskState.");
     }
-    bdSetUserRegulationPreferenceResponse::getErrorCode(pbVar3);
-    this_00 = (param_1->m_remoteDemonwareTask).m_ptr;
+    bdSetUserRegulationPreferenceResponse::getErrorCode(pbVar1);
+    this_00 = (task->m_remoteDemonwareTask).m_ptr;
     if (this_00 != (bdRemoteTask *)0x0) {
       bdRemoteTask::getErrorCode(this_00);
     }
     Com_PrintError(0x19,
                    "[REGULATIONS(%u)] Set Preference failed on Type(%u) with error code (%u - %u).\n"
                   );
-    SetPreferenceInternal(this,iVar2,RVar1,PREFERENCE_ERROR);
-    MVar5 = MODE_BACKOFF;
+    SetPreferenceInternal(this,controllerIndex,regulationType,PREFERENCE_ERROR);
+    mode = MODE_BACKOFF;
   }
-  RetryTimer::Start(&s_retryTimer,MVar5);
-  pbVar3 = this->m_setRegulationPreference;
-  if (pbVar3 != (bdSetUserRegulationPreferenceResponse *)0x0) {
-    (**(code **)pbVar3->_padding_)(pbVar3,1);
+  RetryTimer::Start(&s_retryTimer,mode);
+  pbVar1 = this->m_setRegulationPreference;
+  if (pbVar1 != (bdSetUserRegulationPreferenceResponse *)0x0) {
+    (**(code **)pbVar1->_padding_)(pbVar1,1);
   }
   this->m_setRegulationPreference = (bdSetUserRegulationPreferenceResponse *)0x0;
   return;
@@ -1536,42 +1547,42 @@ Online_Regulations::SetRegulationPreferenceComplete
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsRegulationEnforced(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsRegulationEnforced(lua_State *luaVM)
 
 {
   int iVar1;
-  RegulationType RVar2;
-  Enforcement EVar3;
+  RegulationType regulationType;
+  Enforcement EVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
-        EVar3 = UNKNOWN;
+        iVar1 = lua_gettop(luaVM);
+        EVar2 = UNKNOWN;
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
-          EVar3 = UNKNOWN;
+          iVar1 = lua_isnumber(luaVM,1);
+          EVar2 = UNKNOWN;
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              iVar1 = lui_tointeger32(param_1,1);
-              RVar2 = lui_tointeger32(param_1,2);
-              EVar3 = Online_Regulations::GetLocalEnforcement
-                                (&Online_Regulations::s_instance,iVar1,RVar2);
+              iVar1 = lui_tointeger32(luaVM,1);
+              regulationType = lui_tointeger32(luaVM,2);
+              EVar2 = Online_Regulations::GetLocalEnforcement
+                                (&Online_Regulations::s_instance,iVar1,regulationType);
             }
           }
         }
-        lua_pushinteger(param_1,(longlong)(int)EVar3);
+        lua_pushinteger(luaVM,(longlong)(int)EVar2);
         return 1;
       }
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
-             "USAGE: Regulations.IsRegulationEnforced( <controllerIndex>, <regulationType> )");
+  luaL_error(luaVM,"USAGE: Regulations.IsRegulationEnforced( <controllerIndex>, <regulationType> )")
+  ;
 }
 
 
@@ -1579,41 +1590,41 @@ int __cdecl LUI_CoD_LuaCall_IsRegulationEnforced(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetRegulationPreference(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetRegulationPreference(lua_State *luaVM)
 
 {
   int iVar1;
-  RegulationType RVar2;
-  Preference PVar3;
+  RegulationType regulationType;
+  Preference PVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
-        PVar3 = UNKNOWN;
+        iVar1 = lua_gettop(luaVM);
+        PVar2 = UNKNOWN;
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
-          PVar3 = UNKNOWN;
+          iVar1 = lua_isnumber(luaVM,1);
+          PVar2 = UNKNOWN;
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              iVar1 = lui_tointeger32(param_1,1);
-              RVar2 = lui_tointeger32(param_1,2);
-              PVar3 = Online_Regulations::GetPreference(&Online_Regulations::s_instance,iVar1,RVar2)
-              ;
+              iVar1 = lui_tointeger32(luaVM,1);
+              regulationType = lui_tointeger32(luaVM,2);
+              PVar2 = Online_Regulations::GetPreference
+                                (&Online_Regulations::s_instance,iVar1,regulationType);
             }
           }
         }
-        lua_pushinteger(param_1,(longlong)(int)PVar3);
+        lua_pushinteger(luaVM,(longlong)(int)PVar2);
         return 1;
       }
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Regulations.GetRegulationPreference( <controllerIndex>, <regulationType> )");
 }
 
@@ -1622,50 +1633,51 @@ int __cdecl LUI_CoD_LuaCall_GetRegulationPreference(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetRegulationPreference(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetRegulationPreference(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  RegulationType RVar3;
-  Preference PVar4;
-  uint uVar5;
+  RegulationType regulationType;
+  Preference preference;
+  uint b;
   
-  uVar5 = 0;
-  iVar2 = lua_gettop(param_1);
+  b = 0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isnumber(param_1,3);
+        iVar2 = lua_isnumber(luaVM,3);
         if (iVar2 != 0) {
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 == 3) {
-            iVar2 = lua_isnumber(param_1,1);
+            iVar2 = lua_isnumber(luaVM,1);
             if (iVar2 != 0) {
-              iVar2 = lua_isnumber(param_1,2);
+              iVar2 = lua_isnumber(luaVM,2);
               if (iVar2 != 0) {
-                iVar2 = lua_isnumber(param_1,3);
+                iVar2 = lua_isnumber(luaVM,3);
                 if (iVar2 != 0) {
-                  iVar2 = lui_tointeger32(param_1,1);
-                  RVar3 = lui_tointeger32(param_1,2);
-                  PVar4 = lui_tointeger32(param_1,3);
+                  iVar2 = lui_tointeger32(luaVM,1);
+                  regulationType = lui_tointeger32(luaVM,2);
+                  preference = lui_tointeger32(luaVM,3);
                   bVar1 = Online_Regulations::SetPreference
-                                    (&Online_Regulations::s_instance,iVar2,RVar3,PVar4);
-                  uVar5 = (uint)bVar1;
+                                    (&Online_Regulations::s_instance,iVar2,regulationType,preference
+                                    );
+                  b = (uint)bVar1;
                 }
               }
             }
           }
-          lua_pushboolean(param_1,uVar5);
+          lua_pushboolean(luaVM,b);
           return 1;
         }
       }
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Regulations.SetRegulationPreference( <controllerIndex>, <regulationType>, <regulationPreference> )"
             );
 }
@@ -1675,33 +1687,33 @@ int __cdecl LUI_CoD_LuaCall_SetRegulationPreference(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_FetchEnforcement(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_FetchEnforcement(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint b;
   
-  uVar3 = 0;
-  iVar2 = lua_gettop(param_1);
+  b = 0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_gettop(param_1);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 == 1) {
-        iVar2 = lua_isnumber(param_1,1);
+        iVar2 = lua_isnumber(luaVM,1);
         if (iVar2 != 0) {
-          iVar2 = lui_tointeger32(param_1,1);
+          iVar2 = lui_tointeger32(luaVM,1);
           bVar1 = Online_Regulations::FetchEnforcement(&Online_Regulations::s_instance,iVar2);
-          uVar3 = (uint)bVar1;
+          b = (uint)bVar1;
         }
       }
-      lua_pushboolean(param_1,uVar3);
+      lua_pushboolean(luaVM,b);
       return 1;
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Regulations.FetchEnforcement( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: Regulations.FetchEnforcement( <controllerIndex> )");
 }
 
 
@@ -1709,39 +1721,39 @@ int __cdecl LUI_CoD_LuaCall_FetchEnforcement(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_FetchPreferences(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_FetchPreferences(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint b;
   
-  uVar3 = 0;
-  iVar2 = lua_gettop(param_1);
+  b = 0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isnumber(param_1,1);
+          iVar2 = lua_isnumber(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isnumber(param_1,2);
+            iVar2 = lua_isnumber(luaVM,2);
             if (iVar2 != 0) {
-              iVar2 = lui_tointeger32(param_1,1);
+              iVar2 = lui_tointeger32(luaVM,1);
               bVar1 = Online_Regulations::FetchPreferences(&Online_Regulations::s_instance,iVar2);
-              uVar3 = (uint)bVar1;
+              b = (uint)bVar1;
             }
           }
         }
-        lua_pushboolean(param_1,uVar3);
+        lua_pushboolean(luaVM,b);
         return 1;
       }
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Regulations.FetchPreferences( <controllerIndex>");
+  luaL_error(luaVM,"USAGE: Regulations.FetchPreferences( <controllerIndex>");
 }
 
 
@@ -1749,12 +1761,11 @@ int __cdecl LUI_CoD_LuaCall_FetchPreferences(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall
-Online_Regulations::RegisterLuaFunctions(Online_Regulations *this,lua_State *param_1)
+void __thiscall Online_Regulations::RegisterLuaFunctions(Online_Regulations *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Regulations",Regulations_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Regulations",Regulations_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -1766,12 +1777,13 @@ Online_Regulations::RegisterLuaFunctions(Online_Regulations *this,lua_State *par
 void __cdecl TestGetEnforcement(void)
 
 {
-  int iVar1;
-  RegulationType RVar2;
+  int controllerIndex;
+  RegulationType regulationType;
   
-  iVar1 = Cmd_ArgInt(1);
-  RVar2 = Cmd_ArgInt(2);
-  Online_Regulations::GetLocalEnforcement(&Online_Regulations::s_instance,iVar1,RVar2);
+  controllerIndex = Cmd_ArgInt(1);
+  regulationType = Cmd_ArgInt(2);
+  Online_Regulations::GetLocalEnforcement
+            (&Online_Regulations::s_instance,controllerIndex,regulationType);
   Com_Printf(0x19,"[REGULATIONS(%u)] Type(%u) has enforcement (%u).\n");
   return;
 }
@@ -1784,12 +1796,12 @@ void __cdecl TestGetEnforcement(void)
 void __cdecl TestGetPreference(void)
 
 {
-  int iVar1;
-  RegulationType RVar2;
+  int controllerIndex;
+  RegulationType regulationType;
   
-  iVar1 = Cmd_ArgInt(1);
-  RVar2 = Cmd_ArgInt(2);
-  Online_Regulations::GetPreference(&Online_Regulations::s_instance,iVar1,RVar2);
+  controllerIndex = Cmd_ArgInt(1);
+  regulationType = Cmd_ArgInt(2);
+  Online_Regulations::GetPreference(&Online_Regulations::s_instance,controllerIndex,regulationType);
   Com_Printf(0x19,"[REGULATIONS(%u)] Type(%u) has preference (%u).\n");
   return;
 }
@@ -1802,14 +1814,15 @@ void __cdecl TestGetPreference(void)
 void __cdecl TestSetPreference(void)
 
 {
-  int iVar1;
-  RegulationType RVar2;
-  Preference PVar3;
+  int controllerIndex;
+  RegulationType regulationType;
+  Preference preference;
   
-  iVar1 = Cmd_ArgInt(1);
-  RVar2 = Cmd_ArgInt(2);
-  PVar3 = Cmd_ArgInt(3);
-  Online_Regulations::SetPreference(&Online_Regulations::s_instance,iVar1,RVar2,PVar3);
+  controllerIndex = Cmd_ArgInt(1);
+  regulationType = Cmd_ArgInt(2);
+  preference = Cmd_ArgInt(3);
+  Online_Regulations::SetPreference
+            (&Online_Regulations::s_instance,controllerIndex,regulationType,preference);
   Com_Printf(0x19,"[REGULATIONS(%u)] Type(%u) %s preference to (%u).\n");
   return;
 }
@@ -1822,10 +1835,10 @@ void __cdecl TestSetPreference(void)
 void __cdecl TestFetchEnforcement(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
-  iVar1 = Cmd_ArgInt(1);
-  Online_Regulations::FetchEnforcement(&Online_Regulations::s_instance,iVar1);
+  controllerIndex = Cmd_ArgInt(1);
+  Online_Regulations::FetchEnforcement(&Online_Regulations::s_instance,controllerIndex);
   return;
 }
 
@@ -1837,10 +1850,10 @@ void __cdecl TestFetchEnforcement(void)
 void __cdecl TestFetchPreferences(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
-  iVar1 = Cmd_ArgInt(1);
-  Online_Regulations::FetchPreferences(&Online_Regulations::s_instance,iVar1);
+  controllerIndex = Cmd_ArgInt(1);
+  Online_Regulations::FetchPreferences(&Online_Regulations::s_instance,controllerIndex);
   return;
 }
 

@@ -62,7 +62,7 @@ void __thiscall OnlineQuests::OnUnregistered(OnlineQuests *this)
 
 // 140E35800  OutputCurrentState  (online/online_quests.cpp:58)
 
-void __thiscall OnlineQuests::OutputCurrentState(OnlineQuests *this,int param_1)
+void __thiscall OnlineQuests::OutputCurrentState(OnlineQuests *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"QUESTS DUMP START controllerIndex %d\n");
@@ -81,21 +81,21 @@ bool __thiscall OnlineQuests::Init(OnlineQuests *this)
   LocalClientNum_t LVar1;
   bool *pbVar2;
   QUEST_ACTIVATION_MODE *pQVar3;
-  int iVar4;
+  int controllerIndex;
   
-  iVar4 = 0;
+  controllerIndex = 0;
   pbVar2 = this->m_needToCheckAndActivate;
   pQVar3 = this->m_activatingQuestMode;
   do {
-    LVar1 = CL_Mgr_GetClientFromController(iVar4);
-    iVar4 = iVar4 + 1;
+    LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+    controllerIndex = controllerIndex + 1;
     this->m_totalQuests[(int)LVar1] = 0;
     pbVar2[8] = false;
     *pbVar2 = false;
     *pQVar3 = QUEST_ACTIVATION_MODE_READY;
     pbVar2 = pbVar2 + 1;
     pQVar3 = pQVar3 + 1;
-  } while (iVar4 < 8);
+  } while (controllerIndex < 8);
   return true;
 }
 
@@ -136,7 +136,7 @@ void __thiscall OnlineQuests::Frame(OnlineQuests *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineQuests::ControllerFrame(OnlineQuests *this,int param_1)
+void __thiscall OnlineQuests::ControllerFrame(OnlineQuests *this,int controllerIndex)
 
 {
   uint *puVar1;
@@ -165,9 +165,9 @@ void __thiscall OnlineQuests::ControllerFrame(OnlineQuests *this,int param_1)
   char acStack_48 [8];
   ulonglong uStack_40;
   
-  if (((this->m_hasBattlepassData[param_1] == false) ||
-      (this->m_needToCheckAndActivate[param_1] == false)) ||
-     (this->m_activatingQuestMode[param_1] != QUEST_ACTIVATION_MODE_READY)) {
+  if (((this->m_hasBattlepassData[controllerIndex] == false) ||
+      (this->m_needToCheckAndActivate[controllerIndex] == false)) ||
+     (this->m_activatingQuestMode[controllerIndex] != QUEST_ACTIVATION_MODE_READY)) {
     return;
   }
   uStack_40 = __security_cookie ^ (ulonglong)auStackY_2a8;
@@ -182,7 +182,7 @@ void __thiscall OnlineQuests::ControllerFrame(OnlineQuests *this,int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_quest_auto_activate);
   if ((pdVar2->current).enabled != false) {
-    iVar4 = GetActiveQuest(this,param_1,0);
+    iVar4 = GetActiveQuest(this,controllerIndex,0);
     if (iVar4 == 0) {
       lVar15 = 0;
       puVar14 = (uint *)&this->m_questCache[0].numStages;
@@ -191,10 +191,10 @@ void __thiscall OnlineQuests::ControllerFrame(OnlineQuests *this,int param_1)
            (iVar4 = 0, puVar1 = puVar14, 0 < (int)*puVar14)) {
           do {
             uVar13 = puVar1[1];
-            uVar5 = GetProgression(this,param_1,(longlong)(int)uVar13);
+            uVar5 = GetProgression(this,controllerIndex,(longlong)(int)uVar13);
             if (uVar5 < puVar1[2]) {
               Com_Printf(0x19,"No MP missions are active, so activating %d\n");
-              StartQuest(this,param_1,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_MP,
+              StartQuest(this,controllerIndex,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_MP,
                          QUEST_ACTIVATION_MODE_CHECK_AND_ACTIVATE);
               return;
             }
@@ -206,7 +206,7 @@ void __thiscall OnlineQuests::ControllerFrame(OnlineQuests *this,int param_1)
         puVar14 = puVar14 + 0x43;
       } while (lVar15 < 0x80);
     }
-    iVar4 = GetActiveQuest(this,param_1,4);
+    iVar4 = GetActiveQuest(this,controllerIndex,4);
     if (iVar4 == 0) {
       lVar15 = 0;
       puVar14 = (uint *)&this->m_questCache[0].numStages;
@@ -215,10 +215,10 @@ void __thiscall OnlineQuests::ControllerFrame(OnlineQuests *this,int param_1)
            (iVar4 = 0, puVar1 = puVar14, 0 < (int)*puVar14)) {
           do {
             uVar13 = puVar1[1];
-            uVar5 = GetProgression(this,param_1,(longlong)(int)uVar13);
+            uVar5 = GetProgression(this,controllerIndex,(longlong)(int)uVar13);
             if (uVar5 < puVar1[2]) {
               Com_Printf(0x19,"No CP missions are active, so activating %d\n");
-              StartQuest(this,param_1,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_CP,
+              StartQuest(this,controllerIndex,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_CP,
                          QUEST_ACTIVATION_MODE_CHECK_AND_ACTIVATE);
               return;
             }
@@ -231,7 +231,7 @@ void __thiscall OnlineQuests::ControllerFrame(OnlineQuests *this,int param_1)
       } while (lVar15 < 0x80);
     }
     uVar13 = 0;
-    LVar6 = CL_Mgr_GetClientFromController(param_1);
+    LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
     if (this->m_totalQuests[(int)LVar6] != 0) {
       pbVar10 = &this->m_quests[(int)LVar6][0].active;
       do {
@@ -435,7 +435,7 @@ void __thiscall OnlineQuests::ControllerFrame(OnlineQuests *this,int param_1)
           do {
             uVar13 = ((QuestStageCache *)(puVar14 + -1))->id;
             uVar5 = 0;
-            LVar6 = CL_Mgr_GetClientFromController(param_1);
+            LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
             if (this->m_totalQuests[(int)LVar6] != 0) {
               pQVar11 = this->m_quests[(int)LVar6];
               do {
@@ -451,7 +451,7 @@ void __thiscall OnlineQuests::ControllerFrame(OnlineQuests *this,int param_1)
 LAB_140e3729c:
             if (uVar5 < *puVar14) {
               Com_Printf(0x19,"No BR missions are active, so activating %d\n");
-              StartQuest(this,param_1,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_BR,
+              StartQuest(this,controllerIndex,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_BR,
                          QUEST_ACTIVATION_MODE_CHECK_AND_ACTIVATE);
               return;
             }
@@ -473,7 +473,7 @@ LAB_140e3732c:
   Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_quest_activate_loot);
   if ((pdVar2->current).enabled != false) {
     pOVar9 = Online_Loot::GetInstance();
-    bVar3 = Online_Loot::HasInventory(pOVar9,param_1);
+    bVar3 = Online_Loot::HasInventory(pOVar9,controllerIndex);
     if (bVar3) {
       StringTable_GetAsset("loot/mission_ids.csv",&pSStack_258);
       if (pSStack_258 == (StringTable *)0x0) {
@@ -492,13 +492,13 @@ LAB_140e3732c:
           if (*_Str != '\0') {
             pOVar9 = Online_Loot::GetInstance();
             uVar13 = atoi(_Str);
-            uVar13 = Online_Loot::GetItemQuantity(pOVar9,param_1,uVar13);
+            uVar13 = Online_Loot::GetItemQuantity(pOVar9,controllerIndex,uVar13);
             if ((uVar13 != 0) && (iVar4 = 0, 0 < (int)pQVar12[1])) {
               puVar14 = pQVar12 + 3;
               do {
                 uVar16 = 0;
                 uVar13 = ((QuestStageCache *)(puVar14 + -1))->id;
-                LVar6 = CL_Mgr_GetClientFromController(param_1);
+                LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
                 if (this->m_totalQuests[(int)LVar6] != 0) {
                   pQVar11 = this->m_quests[(int)LVar6];
                   do {
@@ -512,7 +512,7 @@ LAB_140e3732c:
                   } while (uVar5 < this->m_totalQuests[(int)LVar6]);
                 }
                 uVar16 = 0;
-                LVar6 = CL_Mgr_GetClientFromController(param_1);
+                LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
                 if (this->m_totalQuests[(int)LVar6] != 0) {
                   pQVar11 = this->m_quests[(int)LVar6];
                   do {
@@ -529,7 +529,7 @@ LAB_140e3732c:
 LAB_140e37525:
                 if (uVar5 < *puVar14) {
                   Com_Printf(0x19,"Activating stage %d of owned loot mission %s\n");
-                  StartQuest(this,param_1,(ulonglong)uVar13,QUEST_ACTIVATION_TYPE_OPERATOR,
+                  StartQuest(this,controllerIndex,(ulonglong)uVar13,QUEST_ACTIVATION_TYPE_OPERATOR,
                              QUEST_ACTIVATION_MODE_CHECK_AND_ACTIVATE);
                   return;
                 }
@@ -545,17 +545,18 @@ LAB_140e37548:
       } while (lStack_260 < 0x80);
     }
   }
-  this->m_needToCheckAndActivate[param_1] = false;
-  this->m_activatingQuestMode[param_1] = QUEST_ACTIVATION_MODE_READY;
+  this->m_needToCheckAndActivate[controllerIndex] = false;
+  this->m_activatingQuestMode[controllerIndex] = QUEST_ACTIVATION_MODE_READY;
   this_00 = OnlineProgression::GetInstance();
-  OnlineProgression::SendSeasonChallengesComplete(this_00,param_1);
+  OnlineProgression::SendSeasonChallengesComplete(this_00,controllerIndex);
   return;
 }
 
 
 // 140E35740  OnSignedIn  (online/online_quests.cpp:100)
 
-void __thiscall OnlineQuests::OnSignedIn(OnlineQuests *this,int param_1,GenericSignInState param_2)
+void __thiscall
+OnlineQuests::OnSignedIn(OnlineQuests *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -567,23 +568,23 @@ void __thiscall OnlineQuests::OnSignedIn(OnlineQuests *this,int param_1,GenericS
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineQuests::OnSignedOut(OnlineQuests *this,int param_1,GenericSignOutState param_2)
+OnlineQuests::OnSignedOut(OnlineQuests *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   this->m_totalQuests[(int)LVar1] = 0;
-  this->m_hasBattlepassData[param_1] = false;
-  this->m_needToCheckAndActivate[param_1] = false;
-  this->m_activatingQuestMode[param_1] = QUEST_ACTIVATION_MODE_READY;
+  this->m_hasBattlepassData[controllerIndex] = false;
+  this->m_needToCheckAndActivate[controllerIndex] = false;
+  this->m_activatingQuestMode[controllerIndex] = QUEST_ACTIVATION_MODE_READY;
   return;
 }
 
 
 // 140E357B0  OnDisconnect  (online/online_quests.cpp:112)
 
-void __thiscall OnlineQuests::OnDisconnect(OnlineQuests *this,ONLINE_DISCONNECT param_1)
+void __thiscall OnlineQuests::OnDisconnect(OnlineQuests *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -594,7 +595,7 @@ void __thiscall OnlineQuests::OnDisconnect(OnlineQuests *this,ONLINE_DISCONNECT 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineQuests::ActivateNewQuest(OnlineQuests *this,int param_1)
+void __thiscall OnlineQuests::ActivateNewQuest(OnlineQuests *this,int controllerIndex)
 
 {
   uint uVar1;
@@ -605,14 +606,14 @@ void __thiscall OnlineQuests::ActivateNewQuest(OnlineQuests *this,int param_1)
   
   bVar2 = false;
   uVar5 = 0;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
+  LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
   uVar1 = 0;
   if (this->m_totalQuests[(int)LVar3] != 0) {
     do {
-      if (this->m_quests[(int)LVar3][uVar5].id == this->m_activatingQuest[param_1]) {
+      if (this->m_quests[(int)LVar3][uVar5].id == this->m_activatingQuest[controllerIndex]) {
         bVar2 = true;
         this->m_quests[(int)LVar3][uVar5].active = true;
-        this->m_quests[(int)LVar3][uVar5].type = this->m_activatingQuestType[param_1];
+        this->m_quests[(int)LVar3][uVar5].type = this->m_activatingQuestType[controllerIndex];
       }
       uVar1 = this->m_totalQuests[(int)LVar3];
       uVar4 = (int)uVar5 + 1;
@@ -622,9 +623,9 @@ void __thiscall OnlineQuests::ActivateNewQuest(OnlineQuests *this,int param_1)
       return;
     }
   }
-  this->m_quests[(int)LVar3][uVar1].id = this->m_activatingQuest[param_1];
+  this->m_quests[(int)LVar3][uVar1].id = this->m_activatingQuest[controllerIndex];
   this->m_quests[(int)LVar3][this->m_totalQuests[(int)LVar3]].type =
-       this->m_activatingQuestType[param_1];
+       this->m_activatingQuestType[controllerIndex];
   this->m_quests[(int)LVar3][this->m_totalQuests[(int)LVar3]].progress = 0;
   this->m_quests[(int)LVar3][this->m_totalQuests[(int)LVar3]].active = true;
   this->m_totalQuests[(int)LVar3] = this->m_totalQuests[(int)LVar3] + 1;
@@ -639,7 +640,7 @@ void __thiscall OnlineQuests::ActivateNewQuest(OnlineQuests *this,int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-OnlineQuests::OnActivateAchievementComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineQuests::OnActivateAchievementComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   int iVar1;
@@ -648,21 +649,21 @@ OnlineQuests::OnActivateAchievementComplete(GenericTask *param_1,eTaskManagerTas
   uint uVar4;
   LocalClientNum_t local_res10 [2];
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_quests.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  if (param_2 != TASKSTATE_SUCCESS) {
-    if (param_2 - TASKSTATE_ERROR < 2) {
+  if (taskState != TASKSTATE_SUCCESS) {
+    if (taskState - TASKSTATE_ERROR < 2) {
       Com_PrintError(0x19,"activateAchievement - Error\n");
-      QuestActivationFailed(&s_instance,param_1->m_controllerIndex);
+      QuestActivationFailed(&s_instance,pTask->m_controllerIndex);
       return;
     }
     return;
   }
   Com_Printf(0x19,"activateAchievement - Success\n");
-  iVar1 = param_1->m_controllerIndex;
+  iVar1 = pTask->m_controllerIndex;
   bVar2 = false;
   uVar4 = 0;
   LVar3 = CL_Mgr_GetClientFromController(iVar1);
@@ -685,7 +686,7 @@ OnlineQuests::OnActivateAchievementComplete(GenericTask *param_1,eTaskManagerTas
   s_instance.m_quests[(int)LVar3][s_instance.m_totalQuests[(int)LVar3]].active = true;
   s_instance.m_totalQuests[(int)LVar3] = s_instance.m_totalQuests[(int)LVar3] + 1;
 LAB_140e39025:
-  iVar1 = param_1->m_controllerIndex;
+  iVar1 = pTask->m_controllerIndex;
   if (s_instance.m_activatingQuestMode[iVar1] == QUEST_ACTIVATION_MODE_CHECK_AND_ACTIVATE) {
     CheckandActivate(&s_instance,iVar1);
     return;
@@ -710,8 +711,8 @@ LAB_140e39025:
 
 void __thiscall
 OnlineQuests::StartQuest
-          (OnlineQuests *this,int param_1,ulong64 param_2,QUEST_ACTIVATION_TYPE param_3,
-          QUEST_ACTIVATION_MODE param_4)
+          (OnlineQuests *this,int controllerIndex,ulong64 questID,QUEST_ACTIVATION_TYPE quest_type,
+          QUEST_ACTIVATION_MODE mode)
 
 {
   longlong *plVar1;
@@ -721,15 +722,15 @@ OnlineQuests::StartQuest
   bool bVar5;
   LocalClientNum_t LVar6;
   DWServicesAccess *pDVar7;
-  char *pcVar8;
+  char *context;
   DWAchievementEngine *this_00;
-  bdReference<bdRemoteTask> bVar9;
+  bdReference<bdRemoteTask> bVar8;
   TaskManager *this_01;
-  void *pvVar10;
-  ulonglong uVar11;
-  bool *pbVar12;
-  uint uVar13;
-  LocalClientNum_t *pLVar14;
+  void *pvVar9;
+  ulonglong uVar10;
+  bool *pbVar11;
+  uint uVar12;
+  LocalClientNum_t *outLocalClientNum;
   undefined1 auStackY_198 [32];
   undefined1 local_168 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_140;
@@ -748,7 +749,7 @@ OnlineQuests::StartQuest
   
   local_100 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
-  uVar11 = 0;
+  uVar10 = 0;
   local_168._24_8_ = (IAsyncInfo *)0x0;
   local_168._0_4_ = -1;
   local_168._4_4_ = -1;
@@ -759,36 +760,36 @@ OnlineQuests::StartQuest
   local_138 = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_130 = true;
   local_12c = 0;
-  LVar6 = CL_Mgr_GetClientFromController(param_1);
-  this->m_activatingQuest[param_1] = param_2;
-  this->m_activatingQuestType[param_1] = param_3;
-  this->m_activatingQuestMode[param_1] = param_4;
-  if (((param_3 & ~QUEST_ACTIVATION_TYPE_MAX) == QUEST_ACTIVATION_TYPE_MP) &&
-     (param_3 != QUEST_ACTIVATION_TYPE_MAX)) {
+  LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
+  this->m_activatingQuest[controllerIndex] = questID;
+  this->m_activatingQuestType[controllerIndex] = quest_type;
+  this->m_activatingQuestMode[controllerIndex] = mode;
+  if (((quest_type & ~QUEST_ACTIVATION_TYPE_MAX) == QUEST_ACTIVATION_TYPE_MP) &&
+     (quest_type != QUEST_ACTIVATION_TYPE_MAX)) {
     if (this->m_totalQuests[(int)LVar6] != 0) {
-      pbVar12 = &this->m_quests[(int)LVar6][0].active;
+      pbVar11 = &this->m_quests[(int)LVar6][0].active;
       do {
-        if ((*pbVar12 != false) && (*(QUEST_ACTIVATION_TYPE *)(pbVar12 + -4) == param_3)) {
-          EndQuest(this,param_1,this->m_quests[(int)LVar6][uVar11].id);
+        if ((*pbVar11 != false) && (*(QUEST_ACTIVATION_TYPE *)(pbVar11 + -4) == quest_type)) {
+          EndQuest(this,controllerIndex,this->m_quests[(int)LVar6][uVar10].id);
           goto LAB_140e3978f;
         }
-        uVar13 = (int)uVar11 + 1;
-        uVar11 = (ulonglong)uVar13;
-        pbVar12 = pbVar12 + 0x18;
-      } while (uVar13 < this->m_totalQuests[(int)LVar6]);
+        uVar12 = (int)uVar10 + 1;
+        uVar10 = (ulonglong)uVar12;
+        pbVar11 = pbVar11 + 0x18;
+      } while (uVar12 < this->m_totalQuests[(int)LVar6]);
     }
   }
-  uVar13 = LiveStorage_GetUTC();
+  uVar12 = LiveStorage_GetUTC();
   pDVar7 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar7);
-  pcVar8 = va("%u");
+  context = ::va("%u");
   bdActivateAchievementRequest::bdActivateAchievementRequest
-            ((bdActivateAchievementRequest *)local_f8,pcVar8,param_2,(ulonglong)uVar13);
+            ((bdActivateAchievementRequest *)local_f8,context,questID,(ulonglong)uVar12);
   pDVar7 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,param_1);
-  bVar9 = DWAchievementEngine::activateAchievement
+  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,controllerIndex);
+  bVar8 = DWAchievementEngine::activateAchievement
                     (this_00,(bdActivateAchievementRequest *)&local_128);
-  if (bVar9.m_ptr != (bdRemoteTask *)(local_168 + 0x20)) {
+  if (bVar8.m_ptr != (bdRemoteTask *)(local_168 + 0x20)) {
     if ((bdRemoteTask *)local_168._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_168._32_8_ + 8);
@@ -799,7 +800,7 @@ OnlineQuests::StartQuest
         (**(code **)*(longlong *)local_168._32_8_)(local_168._32_8_,1);
       }
     }
-    local_168._32_8_ = (bVar9.m_ptr)->_padding_;
+    local_168._32_8_ = (bVar8.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_168._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_168._32_8_)->_padding_ =
@@ -820,12 +821,12 @@ OnlineQuests::StartQuest
   Com_Printf(0x19,"Starting Quest %lu\n");
   if ((bdRemoteTask *)local_168._32_8_ == (bdRemoteTask *)0x0) {
     Com_PrintError(0xe,"%s failed for controllerIndex %d\n");
-    pLVar14 = &local_11c;
+    outLocalClientNum = &local_11c;
   }
   else {
     local_118.m_localTaskId = 0;
     local_118.m_task = (GenericTask *)0x0;
-    local_168._0_4_ = param_1;
+    local_168._0_4_ = controllerIndex;
     local_140 = OnActivateAchievementComplete;
     this_01 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_168,&local_118);
@@ -834,34 +835,34 @@ OnlineQuests::StartQuest
       goto LAB_140e396cd;
     }
     Com_PrintError(0xe,"%s - CreateTask failed for controllerIndex %d!\n");
-    pLVar14 = &local_120;
+    outLocalClientNum = &local_120;
   }
-  bVar5 = CL_Mgr_IsControllerMappedToClient(param_1,pLVar14);
+  bVar5 = CL_Mgr_IsControllerMappedToClient(controllerIndex,outLocalClientNum);
   if ((bVar5) && (bVar5 = LUI_BeginEvent(LOCAL_CLIENT_0,"quest_activation_failed",LUI_luaVM), bVar5)
      ) {
     LUI_SetTableBool("immediate",true,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
 LAB_140e396cd:
-  pvVar10 = memchr(local_c8,0,0x65);
-  if (pvVar10 == (void *)0x0) {
-    uVar11 = 0x65;
+  pvVar9 = memchr(local_c8,0,0x65);
+  if (pvVar9 == (void *)0x0) {
+    uVar10 = 0x65;
   }
   else {
-    uVar11 = (longlong)pvVar10 - (longlong)local_c8;
+    uVar10 = (longlong)pvVar9 - (longlong)local_c8;
   }
-  bdHandleAssert(uVar11 < 0x65,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+  bdHandleAssert(uVar10 < 0x65,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                  ,"bdStructFixedSizeString<100>::~bdStructFixedSizeString",0x1f,
                  "Buffer overrun detected");
-  pvVar10 = memchr(local_f8 + 0x10,0,0x15);
-  if (pvVar10 == (void *)0x0) {
-    uVar11 = 0x15;
+  pvVar9 = memchr(local_f8 + 0x10,0,0x15);
+  if (pvVar9 == (void *)0x0) {
+    uVar10 = 0x15;
   }
   else {
-    uVar11 = (longlong)pvVar10 - (longlong)(local_f8 + 0x10);
+    uVar10 = (longlong)pvVar9 - (longlong)(local_f8 + 0x10);
   }
-  bdHandleAssert(uVar11 < 0x15,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+  bdHandleAssert(uVar10 < 0x15,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                  ,"bdStructFixedSizeString<20>::~bdStructFixedSizeString",0x1f,
                  "Buffer overrun detected");
@@ -902,13 +903,13 @@ LAB_140e3978f:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineQuests::QuestActivationFailed(OnlineQuests *this,int param_1)
+void __thiscall OnlineQuests::QuestActivationFailed(OnlineQuests *this,int controllerIndex)
 
 {
   bool bVar1;
   LocalClientNum_t local_res18 [4];
   
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
   if (bVar1) {
     bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"quest_activation_failed",LUI_luaVM);
     if (bVar1) {
@@ -924,7 +925,7 @@ void __thiscall OnlineQuests::QuestActivationFailed(OnlineQuests *this,int param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineQuests::DeactivateCurrentQuest(OnlineQuests *this,int param_1)
+void __thiscall OnlineQuests::DeactivateCurrentQuest(OnlineQuests *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
@@ -932,10 +933,10 @@ void __thiscall OnlineQuests::DeactivateCurrentQuest(OnlineQuests *this,int para
   ulonglong uVar3;
   
   uVar3 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_totalQuests[(int)LVar1] != 0) {
     do {
-      if (this->m_quests[(int)LVar1][uVar3].id == this->m_deactivatingQuest[param_1]) {
+      if (this->m_quests[(int)LVar1][uVar3].id == this->m_deactivatingQuest[controllerIndex]) {
         this->m_quests[(int)LVar1][uVar3].active = false;
       }
       uVar2 = (int)uVar3 + 1;
@@ -952,21 +953,21 @@ void __thiscall OnlineQuests::DeactivateCurrentQuest(OnlineQuests *this,int para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-OnlineQuests::OnDeactivateAchievementComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineQuests::OnDeactivateAchievementComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   int iVar1;
   LocalClientNum_t LVar2;
   uint uVar3;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_quests.cpp",0x10d,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"DeactivateAchievement - Success\n");
-    iVar1 = param_1->m_controllerIndex;
+    iVar1 = pTask->m_controllerIndex;
     uVar3 = 0;
     LVar2 = CL_Mgr_GetClientFromController(iVar1);
     if (s_instance.m_totalQuests[(int)LVar2] != 0) {
@@ -977,13 +978,13 @@ OnlineQuests::OnDeactivateAchievementComplete(GenericTask *param_1,eTaskManagerT
         uVar3 = uVar3 + 1;
       } while (uVar3 < s_instance.m_totalQuests[(int)LVar2]);
     }
-    iVar1 = param_1->m_controllerIndex;
+    iVar1 = pTask->m_controllerIndex;
     StartQuest(&s_instance,iVar1,s_instance.m_activatingQuest[iVar1],
                s_instance.m_activatingQuestType[iVar1],QUEST_ACTIVATION_MODE_UI);
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
+  else if (taskState - TASKSTATE_ERROR < 2) {
     Com_PrintError(0x19,"DeactivateAchievement - Error\n");
-    QuestDeactivationFailed(&s_instance,param_1->m_controllerIndex);
+    QuestDeactivationFailed(&s_instance,pTask->m_controllerIndex);
     return;
   }
   return;
@@ -998,7 +999,7 @@ OnlineQuests::OnDeactivateAchievementComplete(GenericTask *param_1,eTaskManagerT
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineQuests::EndQuest(OnlineQuests *this,int param_1,ulong64 param_2)
+void __thiscall OnlineQuests::EndQuest(OnlineQuests *this,int controllerIndex,ulong64 questID)
 
 {
   longlong *plVar1;
@@ -1007,9 +1008,9 @@ void __thiscall OnlineQuests::EndQuest(OnlineQuests *this,int param_1,ulong64 pa
   longlong lVar4;
   bool bVar5;
   DWServicesAccess *pDVar6;
-  char *pcVar7;
+  char *context;
   DWAchievementEngine *this_00;
-  bdReference<bdRemoteTask> bVar8;
+  bdReference<bdRemoteTask> bVar7;
   TaskManager *this_01;
   undefined1 auStack_198 [32];
   int local_178;
@@ -1041,14 +1042,14 @@ void __thiscall OnlineQuests::EndQuest(OnlineQuests *this,int param_1,ulong64 pa
   local_12c = 0;
   pDVar6 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar6);
-  pcVar7 = va("%u");
+  context = ::va("%u");
   bdDeactivateAchievementRequest::bdDeactivateAchievementRequest
-            ((bdDeactivateAchievementRequest *)local_f8,pcVar7,param_2);
+            ((bdDeactivateAchievementRequest *)local_f8,context,questID);
   pDVar6 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetAchievementEngine(pDVar6,param_1);
-  bVar8 = DWAchievementEngine::deactivateAchievement
+  this_00 = DWServicesAccess::GetAchievementEngine(pDVar6,controllerIndex);
+  bVar7 = DWAchievementEngine::deactivateAchievement
                     (this_00,(bdDeactivateAchievementRequest *)&local_128);
-  if (bVar8.m_ptr != (bdRemoteTask *)(local_168 + 0x20)) {
+  if (bVar7.m_ptr != (bdRemoteTask *)(local_168 + 0x20)) {
     if ((bdRemoteTask *)local_168._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_168._32_8_ + 8);
@@ -1059,7 +1060,7 @@ void __thiscall OnlineQuests::EndQuest(OnlineQuests *this,int param_1,ulong64 pa
         (**(code **)*(longlong *)local_168._32_8_)(local_168._32_8_,1);
       }
     }
-    local_168._32_8_ = (bVar8.m_ptr)->_padding_;
+    local_168._32_8_ = (bVar7.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_168._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_168._32_8_)->_padding_ =
@@ -1077,11 +1078,11 @@ void __thiscall OnlineQuests::EndQuest(OnlineQuests *this,int param_1,ulong64 pa
       (**(code **)*local_128)(local_128,1);
     }
   }
-  this->m_deactivatingQuest[param_1] = param_2;
+  this->m_deactivatingQuest[controllerIndex] = questID;
   Com_Printf(0x19,"Ending Quest %lu\n");
   if ((bdRemoteTask *)local_168._32_8_ == (bdRemoteTask *)0x0) {
     Com_PrintError(0xe,"%s failed for controllerIndex %d\n");
-    bVar5 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)&local_120);
+    bVar5 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)&local_120);
     if ((bVar5) &&
        (bVar5 = LUI_BeginEvent(LOCAL_CLIENT_0,"quest_deactivation_failed",LUI_luaVM), bVar5)) {
       LUI_SetTableBool("immediate",true,LUI_luaVM);
@@ -1091,17 +1092,17 @@ void __thiscall OnlineQuests::EndQuest(OnlineQuests *this,int param_1,ulong64 pa
   else {
     local_118.m_localTaskId = 0;
     local_118.m_task = (GenericTask *)0x0;
-    local_168._0_4_ = param_1;
+    local_168._0_4_ = controllerIndex;
     local_140 = OnDeactivateAchievementComplete;
     this_01 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_168,&local_118);
     if (bVar5) {
-      local_178 = param_1;
+      local_178 = controllerIndex;
       Com_Printf(0xe,"%s - CreateTask created task id %d controllerIndex %d!\n");
     }
     else {
       Com_PrintError(0xe,"%s - CreateTask failed for controllerIndex %d!\n");
-      QuestDeactivationFailed(&s_instance,param_1);
+      QuestDeactivationFailed(&s_instance,controllerIndex);
     }
   }
   bdStructFixedSizeString<100>::~bdStructFixedSizeString<100>(&local_c8);
@@ -1143,13 +1144,13 @@ void __thiscall OnlineQuests::EndQuest(OnlineQuests *this,int param_1,ulong64 pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineQuests::QuestDeactivationFailed(OnlineQuests *this,int param_1)
+void __thiscall OnlineQuests::QuestDeactivationFailed(OnlineQuests *this,int controllerIndex)
 
 {
   bool bVar1;
   LocalClientNum_t local_res18 [4];
   
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
   if (bVar1) {
     bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"quest_deactivation_failed",LUI_luaVM);
     if (bVar1) {
@@ -1169,8 +1170,8 @@ void __thiscall OnlineQuests::QuestDeactivationFailed(OnlineQuests *this,int par
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,int,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,int param_6,
-          char *param_7,ulong64 param_8)
+          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
@@ -1183,13 +1184,13 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,int,char_const_
   uStack_38 = 0x140e36143;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_Int32(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_UInt64(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_Int32(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_UInt64(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -1202,7 +1203,8 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,int,char_const_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __thiscall OnlineQuests::GetProgression(OnlineQuests *this,int param_1,ulong64 param_2)
+uint __thiscall
+OnlineQuests::GetProgression(OnlineQuests *this,int controllerIndex,ulong64 quest_id)
 
 {
   LocalClientNum_t LVar1;
@@ -1210,11 +1212,11 @@ uint __thiscall OnlineQuests::GetProgression(OnlineQuests *this,int param_1,ulon
   uint uVar3;
   
   uVar3 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_totalQuests[(int)LVar1] != 0) {
     pQVar2 = this->m_quests[(int)LVar1];
     do {
-      if (((QuestProgression *)&pQVar2->id)->id == param_2) {
+      if (((QuestProgression *)&pQVar2->id)->id == quest_id) {
         return this->m_quests[(int)LVar1][uVar3].progress;
       }
       uVar3 = uVar3 + 1;
@@ -1230,7 +1232,7 @@ uint __thiscall OnlineQuests::GetProgression(OnlineQuests *this,int param_1,ulon
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineQuests::AddProgression(OnlineQuests *this,int param_1,bdAchievementState *param_2)
+OnlineQuests::AddProgression(OnlineQuests *this,int controllerIndex,bdAchievementState *state)
 
 {
   uint *puVar1;
@@ -1238,33 +1240,33 @@ OnlineQuests::AddProgression(OnlineQuests *this,int param_1,bdAchievementState *
   QUEST_ACTIVATION_TYPE QVar3;
   uint uVar4;
   Enum EVar5;
-  ulong64 uVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  ulong64 quest_id;
+  uint uVar6;
+  ulonglong uVar7;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  uVar6 = bdAchievementState::getId(param_2);
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  quest_id = bdAchievementState::getId(state);
   uVar4 = this->m_totalQuests[(int)LVar2];
-  uVar8 = 0;
+  uVar7 = 0;
   if (uVar4 != 0) {
     do {
-      if (uVar6 == this->m_quests[(int)LVar2][uVar8].id) {
-        bdAchievementState::getProgress(param_2);
+      if (quest_id == this->m_quests[(int)LVar2][uVar7].id) {
+        bdAchievementState::getProgress(state);
         Com_Printf(0x19,"Updated Mission %lu with Progress %d\n");
-        puVar1 = &this->m_quests[(int)LVar2][uVar8].progress;
-        uVar4 = bdAchievementState::getProgress(param_2);
+        puVar1 = &this->m_quests[(int)LVar2][uVar7].progress;
+        uVar4 = bdAchievementState::getProgress(state);
         *puVar1 = uVar4;
-        uVar4 = bdAchievementState::getCompletionCount(param_2);
+        uVar4 = bdAchievementState::getCompletionCount(state);
         if (uVar4 != 0) {
-          uVar4 = bdAchievementState::getProgressTarget(param_2);
+          uVar4 = bdAchievementState::getProgressTarget(state);
           *puVar1 = uVar4;
           return;
         }
         return;
       }
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-    } while (uVar7 < uVar4);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+    } while (uVar6 < uVar4);
   }
   if (999 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1275,20 +1277,20 @@ OnlineQuests::AddProgression(OnlineQuests *this,int param_1,bdAchievementState *
                       );
   }
   if (this->m_totalQuests[(int)LVar2] < 1000) {
-    bdAchievementState::getName(param_2);
+    bdAchievementState::getName(state);
     Com_Printf(0x19,"QUESTS: %lu (%s) has been found and added.\n");
-    this->m_quests[(int)LVar2][this->m_totalQuests[(int)LVar2]].id = uVar6;
-    QVar3 = GetTypeFromID(&s_instance,uVar6);
+    this->m_quests[(int)LVar2][this->m_totalQuests[(int)LVar2]].id = quest_id;
+    QVar3 = GetTypeFromID(&s_instance,quest_id);
     this->m_quests[(int)LVar2][this->m_totalQuests[(int)LVar2]].type = QVar3;
-    uVar4 = bdAchievementState::getProgress(param_2);
+    uVar4 = bdAchievementState::getProgress(state);
     this->m_quests[(int)LVar2][this->m_totalQuests[(int)LVar2]].progress = uVar4;
-    uVar4 = bdAchievementState::getCompletionCount(param_2);
+    uVar4 = bdAchievementState::getCompletionCount(state);
     if (uVar4 != 0) {
-      uVar4 = bdAchievementState::getProgressTarget(param_2);
+      uVar4 = bdAchievementState::getProgressTarget(state);
       this->m_quests[(int)LVar2][this->m_totalQuests[(int)LVar2]].progress = uVar4;
     }
     this->m_quests[(int)LVar2][this->m_totalQuests[(int)LVar2]].active = false;
-    EVar5 = bdAchievementState::getStatus(param_2);
+    EVar5 = bdAchievementState::getStatus(state);
     if (EVar5 == IN_PROGRESS) {
       this->m_quests[(int)LVar2][this->m_totalQuests[(int)LVar2]].active = true;
     }
@@ -1306,8 +1308,8 @@ OnlineQuests::AddProgression(OnlineQuests *this,int param_1,bdAchievementState *
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,int,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,int param_6,
-          char *param_7,ulong64 param_8)
+          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,int <args_3>,
+          char *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
@@ -1320,13 +1322,13 @@ DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,int,char_const_*,uns
   uStack_38 = 0x140e36293;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_Int32(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_UInt64(&local_11a8,param_7,param_8), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_Int32(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_UInt64(&local_11a8,<args_4>,<args_5>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -1345,30 +1347,29 @@ DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,int,char_const_*,uns
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 void __thiscall
-OnlineQuests::HandleCompletion
-          (OnlineQuests *this,XUID param_1,bdJSONDeserializer *param_2,bool param_3)
+OnlineQuests::HandleCompletion(OnlineQuests *this,XUID xuid,bdJSONDeserializer *json,bool complete)
 
 {
   bool *pbVar1;
   byte bVar2;
-  ulong64 uVar3;
-  bool bVar4;
-  int iVar5;
-  LocalClientNum_t LVar6;
-  QUEST_ACTIVATION_TYPE QVar7;
-  StatsSource SVar8;
-  int iVar9;
-  char *pcVar10;
-  DDLState *pDVar11;
-  ulong64 uVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  StringTable *pSVar17;
-  longlong lVar18;
-  longlong lVar19;
-  ulonglong uVar20;
+  ulong64 value;
+  bool bVar3;
+  int iVar4;
+  LocalClientNum_t LVar5;
+  QUEST_ACTIVATION_TYPE QVar6;
+  StatsSource statsSource;
+  int value_00;
+  char *pcVar7;
+  DDLState *pDVar8;
+  ulong64 userId;
+  ulonglong uVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  StringTable *pSVar13;
+  longlong lVar14;
+  longlong lVar15;
+  ulonglong uVar16;
   undefined1 auStackY_1378 [32];
   StringTable *local_1330;
   uint local_1328 [2];
@@ -1393,35 +1394,35 @@ OnlineQuests::HandleCompletion
   local_1290 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1378;
   bdJSONDeserializer::bdJSONDeserializer(&local_12e0);
-  iVar5 = Live_GetPortForLocalXUID(param_1);
-  lVar19 = (longlong)iVar5;
-  this->m_totalRewards[lVar19] = 0;
-  local_1310 = lVar19;
-  LVar6 = CL_Mgr_GetClientFromController(iVar5);
-  pSVar17 = (StringTable *)(longlong)(int)LVar6;
-  local_1330 = pSVar17;
-  bVar4 = bdJSONDeserializer::getUInt64(param_2,"id_",&local_1320);
-  if (!bVar4) goto LAB_140e385c3;
-  bVar4 = bdJSONDeserializer::getUInt32(param_2,"progress",local_1328);
-  if (bVar4) {
-    bVar4 = false;
-    uVar15 = 0;
-    uVar14 = 0;
-    if (this->m_totalQuests[(longlong)pSVar17] != 0) {
+  iVar4 = Live_GetPortForLocalXUID(xuid);
+  lVar15 = (longlong)iVar4;
+  this->m_totalRewards[lVar15] = 0;
+  local_1310 = lVar15;
+  LVar5 = CL_Mgr_GetClientFromController(iVar4);
+  pSVar13 = (StringTable *)(longlong)(int)LVar5;
+  local_1330 = pSVar13;
+  bVar3 = bdJSONDeserializer::getUInt64(json,"id_",&local_1320);
+  if (!bVar3) goto LAB_140e385c3;
+  bVar3 = bdJSONDeserializer::getUInt32(json,"progress",local_1328);
+  if (bVar3) {
+    bVar3 = false;
+    uVar11 = 0;
+    uVar10 = 0;
+    if (this->m_totalQuests[(longlong)pSVar13] != 0) {
       do {
-        if (local_1320 == this->m_quests[(longlong)pSVar17][uVar15].id) {
+        if (local_1320 == this->m_quests[(longlong)pSVar13][uVar11].id) {
           Com_Printf(0x19,"Updated Mission %lu with Progress %d\n");
-          this->m_quests[(longlong)pSVar17][uVar15].progress = local_1328[0];
-          bVar4 = true;
+          this->m_quests[(longlong)pSVar13][uVar11].progress = local_1328[0];
+          bVar3 = true;
         }
-        uVar16 = (int)uVar15 + 1;
-        uVar15 = (ulonglong)uVar16;
-        uVar14 = this->m_totalQuests[(longlong)pSVar17];
-      } while (uVar16 < uVar14);
-      pSVar17 = local_1330;
-      if (bVar4) goto LAB_140e3829d;
+        uVar12 = (int)uVar11 + 1;
+        uVar11 = (ulonglong)uVar12;
+        uVar10 = this->m_totalQuests[(longlong)pSVar13];
+      } while (uVar12 < uVar10);
+      pSVar13 = local_1330;
+      if (bVar3) goto LAB_140e3829d;
     }
-    if (999 < uVar14) {
+    if (999 < uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_quests.cpp",0x1b6,
                          ASSERT_TYPE_ASSERT,
@@ -1429,44 +1430,44 @@ OnlineQuests::HandleCompletion
                          "m_totalQuests[localClientNum] doesn\'t index MAX_PROGRESSION_QUESTS\n\t%i not in [0, %i)"
                         );
     }
-    if (this->m_totalQuests[(longlong)pSVar17] < 1000) {
+    if (this->m_totalQuests[(longlong)pSVar13] < 1000) {
       Com_Printf(0x19,"Adding Mission %lu with Progress %d\n");
-      this->m_quests[(longlong)pSVar17][this->m_totalQuests[(longlong)pSVar17]].id = local_1320;
-      QVar7 = GetTypeFromID(&s_instance,local_1320);
-      this->m_quests[(longlong)pSVar17][this->m_totalQuests[(longlong)pSVar17]].type = QVar7;
-      this->m_quests[(longlong)pSVar17][this->m_totalQuests[(longlong)pSVar17]].progress =
+      this->m_quests[(longlong)pSVar13][this->m_totalQuests[(longlong)pSVar13]].id = local_1320;
+      QVar6 = GetTypeFromID(&s_instance,local_1320);
+      this->m_quests[(longlong)pSVar13][this->m_totalQuests[(longlong)pSVar13]].type = QVar6;
+      this->m_quests[(longlong)pSVar13][this->m_totalQuests[(longlong)pSVar13]].progress =
            local_1328[0];
-      this->m_totalQuests[(longlong)pSVar17] = this->m_totalQuests[(longlong)pSVar17] + 1;
+      this->m_totalQuests[(longlong)pSVar13] = this->m_totalQuests[(longlong)pSVar13] + 1;
     }
   }
 LAB_140e3829d:
-  pSVar17 = local_1330;
-  if (param_3) {
-    bdJSONDeserializer::getString(param_2,"name",local_1088,0x40);
+  pSVar13 = local_1330;
+  if (complete) {
+    bdJSONDeserializer::getString(json,"name",local_1088,0x40);
     local_1308._0_8_ = ((ulonglong)local_1308._0_8_ >> 8 & 0xffffff) << 8;
     local_1308._8_4_ = -1;
     auStack_12f8 = (undefined1  [16])0x0;
-    SVar8 = LiveStorage_GetActiveStatsSource(iVar5);
-    bVar4 = CL_PlayerData_GetDDLBuffer(&local_12c0,iVar5,SVar8,STATSGROUP_FIRST);
-    if (bVar4) {
-      pcVar10 = va("rankedMatchData.missionComplete.%s");
-      Com_ParseNavStrings(pcVar10,local_1128,0x10,(int *)&local_1318);
-      pDVar11 = DDL_GetRootState(&local_10a8,local_12c0.def);
-      local_1308[0] = pDVar11->isValid;
-      local_1308._1_3_ = *(undefined3 *)&pDVar11->field_0x1;
-      local_1308._4_4_ = pDVar11->offset;
-      local_1308._8_8_ = *(undefined8 *)&pDVar11->arrayIndex;
-      auStack_12f8._0_8_ = pDVar11->member;
-      auStack_12f8._8_8_ = pDVar11->ddlDef;
-      bVar4 = DDL_MoveToPath((DDLState *)local_1308,(DDLState *)local_1308,(int)local_1318,
+    statsSource = LiveStorage_GetActiveStatsSource(iVar4);
+    bVar3 = CL_PlayerData_GetDDLBuffer(&local_12c0,iVar4,statsSource,STATSGROUP_FIRST);
+    if (bVar3) {
+      pcVar7 = ::va("rankedMatchData.missionComplete.%s");
+      Com_ParseNavStrings(pcVar7,local_1128,0x10,(int *)&local_1318);
+      pDVar8 = DDL_GetRootState(&local_10a8,local_12c0.def);
+      local_1308[0] = pDVar8->isValid;
+      local_1308._1_3_ = *(undefined3 *)&pDVar8->field_0x1;
+      local_1308._4_4_ = pDVar8->offset;
+      local_1308._8_8_ = *(undefined8 *)&pDVar8->arrayIndex;
+      auStack_12f8._0_8_ = pDVar8->member;
+      auStack_12f8._8_8_ = pDVar8->ddlDef;
+      bVar3 = DDL_MoveToPath((DDLState *)local_1308,(DDLState *)local_1308,(int)local_1318,
                              local_1128);
-      if (bVar4) {
+      if (bVar3) {
         DDL_SetBool((DDLState *)local_1308,&local_12c0,true);
       }
     }
-    bVar4 = LUI_BeginEvent(LOCAL_CLIENT_0,"completed_mission",LUI_luaVM);
-    pSVar17 = local_1330;
-    if (bVar4) {
+    bVar3 = LUI_BeginEvent(LOCAL_CLIENT_0,"completed_mission",LUI_luaVM);
+    pSVar13 = local_1330;
+    if (bVar3) {
       LUI_SetTableBool("immediate",true,LUI_luaVM);
       LUI_SetTableInt("id",local_1320,LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
@@ -1476,21 +1477,21 @@ LAB_140e3829d:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_quests.cpp",0x1d9,
                            ASSERT_TYPE_ASSERT,"(quest_challenges)","%s");
       }
-      pcVar10 = StringTable_Lookup((StringTable *)CONCAT44(local_1318._4_4_,(int)local_1318),1,
-                                   local_1088,8);
-      bdJSONDeserializer::getUInt64(param_2,"completionTimestamp",&local_12e8);
-      iVar9 = atoi(pcVar10);
-      uVar3 = local_1320;
-      uVar12 = DLog_GetUserId(iVar5);
-      bVar4 = DLog_IsActive();
-      if ((bVar4) && (bVar4 = DLog_CreateContext(&local_1288,uVar12,local_1048,0x1000), bVar4)) {
-        bVar4 = DLog_IsActive();
-        if (bVar4) {
-          bVar4 = DLog_BeginEvent(&local_1288,"dlog_event_challenge_complete");
+      pcVar7 = StringTable_Lookup((StringTable *)CONCAT44(local_1318._4_4_,(int)local_1318),1,
+                                  local_1088,8);
+      bdJSONDeserializer::getUInt64(json,"completionTimestamp",&local_12e8);
+      value_00 = atoi(pcVar7);
+      value = local_1320;
+      userId = DLog_GetUserId(iVar4);
+      bVar3 = DLog_IsActive();
+      if ((bVar3) && (bVar3 = DLog_CreateContext(&local_1288,userId,local_1048,0x1000), bVar3)) {
+        bVar3 = DLog_IsActive();
+        if (bVar3) {
+          bVar3 = DLog_BeginEvent(&local_1288,"dlog_event_challenge_complete");
           local_1288.autoEndEvent = true;
-          if ((((bVar4) && (bVar4 = DLog_UInt64(&local_1288,"challenge_id",uVar3), bVar4)) &&
-              (bVar4 = DLog_Int32(&local_1288,"xp_gained",iVar9), bVar4)) &&
-             (bVar4 = DLog_UInt64(&local_1288,"timestamp",local_12e8), bVar4)) {
+          if ((((bVar3) && (bVar3 = DLog_UInt64(&local_1288,"challenge_id",value), bVar3)) &&
+              (bVar3 = DLog_Int32(&local_1288,"xp_gained",value_00), bVar3)) &&
+             (bVar3 = DLog_UInt64(&local_1288,"timestamp",local_12e8), bVar3)) {
             DLog_RecordContext(&local_1288);
           }
         }
@@ -1498,104 +1499,104 @@ LAB_140e3829d:
           local_1288.error = DLOG_ERROR_NOT_ACTIVE;
         }
       }
-      pcVar10 = StringTable_Lookup((StringTable *)CONCAT44(local_1318._4_4_,(int)local_1318),1,
-                                   local_1088,0xf);
-      iVar5 = I_strcmp(pcVar10,"1");
-      pSVar17 = local_1330;
-      if (iVar5 == 0) {
-        uVar15 = 0;
+      pcVar7 = StringTable_Lookup((StringTable *)CONCAT44(local_1318._4_4_,(int)local_1318),1,
+                                  local_1088,0xf);
+      iVar4 = I_strcmp(pcVar7,"1");
+      pSVar13 = local_1330;
+      if (iVar4 == 0) {
+        uVar11 = 0;
         if (this->m_totalQuests[(longlong)local_1330] == 0) {
 LAB_140e385ae:
-          this->m_needToCheckAndActivate[lVar19] = true;
+          this->m_needToCheckAndActivate[lVar15] = true;
         }
         else {
           do {
-            if (this->m_quests[(longlong)local_1330][uVar15].id == local_1320) {
+            if (this->m_quests[(longlong)local_1330][uVar11].id == local_1320) {
               Com_Printf(0x19,"Deactivating Mission %lu, it is the last one in the set.\n");
-              this->m_quests[(longlong)pSVar17][uVar15].active = false;
+              this->m_quests[(longlong)pSVar13][uVar11].active = false;
               goto LAB_140e385ae;
             }
-            uVar14 = (int)uVar15 + 1;
-            uVar15 = (ulonglong)uVar14;
-          } while (uVar14 < this->m_totalQuests[(longlong)local_1330]);
-          this->m_needToCheckAndActivate[lVar19] = true;
+            uVar10 = (int)uVar11 + 1;
+            uVar11 = (ulonglong)uVar10;
+          } while (uVar10 < this->m_totalQuests[(longlong)local_1330]);
+          this->m_needToCheckAndActivate[lVar15] = true;
         }
       }
     }
   }
 LAB_140e385c3:
-  bVar4 = bdJSONDeserializer::hasKey(param_2,"triggers");
-  if (((bVar4) && (bVar4 = bdJSONDeserializer::getArray(param_2,"triggers",&local_12e0), bVar4)) &&
-     (uVar20 = 0, uVar15 = uVar20, local_12e0.m_count != 0)) {
+  bVar3 = bdJSONDeserializer::hasKey(json,"triggers");
+  if (((bVar3) && (bVar3 = bdJSONDeserializer::getArray(json,"triggers",&local_12e0), bVar3)) &&
+     (uVar16 = 0, uVar11 = uVar16, local_12e0.m_count != 0)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer((bdJSONDeserializer *)local_1308);
       bdJSONDeserializer::getElementByIndex
-                (&local_12e0,(uint)uVar15,(bdJSONDeserializer *)local_1308);
+                (&local_12e0,(uint)uVar11,(bdJSONDeserializer *)local_1308);
       bdJSONDeserializer::getString
                 ((bdJSONDeserializer *)local_1308,"type",&local_10a8.isValid,0x20);
-      uVar13 = uVar20;
-      lVar18 = 0x7fffffff;
+      uVar9 = uVar16;
+      lVar14 = 0x7fffffff;
       do {
-        pbVar1 = &local_10a8.isValid + uVar13;
-        pcVar10 = "GRANT_PRODUCT" + uVar13;
-        uVar13 = uVar13 + 1;
-        if (lVar18 == 0) break;
-        if (*pbVar1 != (bool)*pcVar10) goto LAB_140e38712;
-        lVar18 = lVar18 + -1;
+        pbVar1 = &local_10a8.isValid + uVar9;
+        pcVar7 = "GRANT_PRODUCT" + uVar9;
+        uVar9 = uVar9 + 1;
+        if (lVar14 == 0) break;
+        if (*pbVar1 != (bool)*pcVar7) goto LAB_140e38712;
+        lVar14 = lVar14 + -1;
       } while (*pbVar1 != false);
       bdJSONDeserializer::getObject
                 ((bdJSONDeserializer *)local_1308,"inventory",(bdJSONDeserializer *)local_1308);
       bdJSONDeserializer::getArray
                 ((bdJSONDeserializer *)local_1308,"granted_items",(bdJSONDeserializer *)local_1308);
-      uVar13 = uVar20;
+      uVar9 = uVar16;
       if (auStack_12f8._12_4_ != 0) {
         do {
-          uVar14 = (uint)uVar13;
-          if (3 < uVar14) break;
+          uVar10 = (uint)uVar9;
+          if (3 < uVar10) break;
           bdJSONDeserializer::bdJSONDeserializer((bdJSONDeserializer *)&local_12c0);
           bdJSONDeserializer::getElementByIndex
-                    ((bdJSONDeserializer *)local_1308,uVar14,(bdJSONDeserializer *)&local_12c0);
+                    ((bdJSONDeserializer *)local_1308,uVar10,(bdJSONDeserializer *)&local_12c0);
           bdJSONDeserializer::getInt32((bdJSONDeserializer *)&local_12c0,"id",(int *)&local_1318);
-          this->m_rewards[lVar19][this->m_totalRewards[lVar19]] = (int)local_1318;
-          this->m_totalRewards[lVar19] = this->m_totalRewards[lVar19] + 1;
+          this->m_rewards[lVar15][this->m_totalRewards[lVar15]] = (int)local_1318;
+          this->m_totalRewards[lVar15] = this->m_totalRewards[lVar15] + 1;
           bdJSONDeserializer::~bdJSONDeserializer((bdJSONDeserializer *)&local_12c0);
-          uVar13 = (ulonglong)(uVar14 + 1);
-        } while (uVar14 + 1 < (uint)auStack_12f8._12_4_);
+          uVar9 = (ulonglong)(uVar10 + 1);
+        } while (uVar10 + 1 < (uint)auStack_12f8._12_4_);
       }
 LAB_140e38712:
-      uVar13 = uVar20;
-      lVar19 = 0x7fffffff;
+      uVar9 = uVar16;
+      lVar15 = 0x7fffffff;
       while( true ) {
-        bVar4 = (&local_10a8.isValid)[uVar13];
-        uVar14 = (uint)bVar4;
-        bVar2 = "ACTIVATE_ACHIEVEMENT"[uVar13];
-        uVar13 = uVar13 + 1;
-        iVar5 = 0;
-        if (lVar19 == 0) break;
-        if ((uint)bVar4 != (uint)bVar2) {
-          uVar14 = bVar4 + 0x20;
-          if (0x19 < bVar4 - 0x41) {
-            uVar14 = (uint)bVar4;
+        bVar3 = (&local_10a8.isValid)[uVar9];
+        uVar10 = (uint)bVar3;
+        bVar2 = "ACTIVATE_ACHIEVEMENT"[uVar9];
+        uVar9 = uVar9 + 1;
+        iVar4 = 0;
+        if (lVar15 == 0) break;
+        if ((uint)bVar3 != (uint)bVar2) {
+          uVar10 = bVar3 + 0x20;
+          if (0x19 < bVar3 - 0x41) {
+            uVar10 = (uint)bVar3;
           }
-          uVar16 = bVar2 + 0x20;
+          uVar12 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar16 = (uint)bVar2;
+            uVar12 = (uint)bVar2;
           }
-          if (uVar14 != uVar16) {
-            iVar5 = 1;
-            if (uVar14 < uVar16) {
-              iVar5 = -1;
+          if (uVar10 != uVar12) {
+            iVar4 = 1;
+            if (uVar10 < uVar12) {
+              iVar4 = -1;
             }
             break;
           }
         }
-        lVar19 = lVar19 + -1;
-        if (uVar14 == 0) break;
+        lVar15 = lVar15 + -1;
+        if (uVar10 == 0) break;
       }
-      if ((iVar5 == 0) &&
-         (bVar4 = bdJSONDeserializer::getString
-                            ((bdJSONDeserializer *)local_1308,"name",local_1088,0x40), bVar4)) {
-        if (999 < this->m_totalQuests[(longlong)pSVar17]) {
+      if ((iVar4 == 0) &&
+         (bVar3 = bdJSONDeserializer::getString
+                            ((bdJSONDeserializer *)local_1308,"name",local_1088,0x40), bVar3)) {
+        if (999 < this->m_totalQuests[(longlong)pSVar13]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_quests.cpp",0x21d
                              ,ASSERT_TYPE_ASSERT,
@@ -1603,41 +1604,41 @@ LAB_140e38712:
                              "m_totalQuests[localClientNum] doesn\'t index MAX_PROGRESSION_QUESTS\n\t%i not in [0, %i)"
                             );
         }
-        if (this->m_totalQuests[(longlong)pSVar17] < 1000) {
+        if (this->m_totalQuests[(longlong)pSVar13] < 1000) {
           StringTable_GetAsset("quest_challenges.csv",&local_1330);
           if (local_1330 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_quests.cpp",
                                0x222,ASSERT_TYPE_ASSERT,"(quest_challenges)","%s");
           }
-          pcVar10 = StringTable_Lookup(local_1330,1,local_1088,0);
-          atoi(pcVar10);
+          pcVar7 = StringTable_Lookup(local_1330,1,local_1088,0);
+          atoi(pcVar7);
           Com_Printf(0x19,"QUESTS: %s (%d) has been unlocked, activated and added\n");
-          QVar7 = GetTypeFromID(&s_instance,local_1320);
-          if (((QVar7 < QUEST_ACTIVATION_TYPE_OPERATOR) || (QVar7 - QUEST_ACTIVATION_TYPE_INTEL < 2)
-              ) && (uVar13 = uVar20, this->m_totalQuests[(longlong)pSVar17] != 0)) {
+          QVar6 = GetTypeFromID(&s_instance,local_1320);
+          if (((QVar6 < QUEST_ACTIVATION_TYPE_OPERATOR) || (QVar6 - QUEST_ACTIVATION_TYPE_INTEL < 2)
+              ) && (uVar9 = uVar16, this->m_totalQuests[(longlong)pSVar13] != 0)) {
             do {
-              if (this->m_quests[(longlong)pSVar17][uVar13].type == QVar7) {
-                this->m_quests[(longlong)pSVar17][uVar13].active = false;
+              if (this->m_quests[(longlong)pSVar13][uVar9].type == QVar6) {
+                this->m_quests[(longlong)pSVar13][uVar9].active = false;
               }
-              uVar14 = (int)uVar13 + 1;
-              uVar13 = (ulonglong)uVar14;
-            } while (uVar14 < this->m_totalQuests[(longlong)pSVar17]);
+              uVar10 = (int)uVar9 + 1;
+              uVar9 = (ulonglong)uVar10;
+            } while (uVar10 < this->m_totalQuests[(longlong)pSVar13]);
           }
-          iVar5 = atoi(pcVar10);
-          this->m_quests[(longlong)pSVar17][this->m_totalQuests[(longlong)pSVar17]].id =
-               (longlong)iVar5;
-          this->m_quests[(longlong)pSVar17][this->m_totalQuests[(longlong)pSVar17]].type = QVar7;
-          this->m_quests[(longlong)pSVar17][this->m_totalQuests[(longlong)pSVar17]].progress = 0;
-          this->m_quests[(longlong)pSVar17][this->m_totalQuests[(longlong)pSVar17]].active = true;
-          this->m_totalQuests[(longlong)pSVar17] = this->m_totalQuests[(longlong)pSVar17] + 1;
+          iVar4 = atoi(pcVar7);
+          this->m_quests[(longlong)pSVar13][this->m_totalQuests[(longlong)pSVar13]].id =
+               (longlong)iVar4;
+          this->m_quests[(longlong)pSVar13][this->m_totalQuests[(longlong)pSVar13]].type = QVar6;
+          this->m_quests[(longlong)pSVar13][this->m_totalQuests[(longlong)pSVar13]].progress = 0;
+          this->m_quests[(longlong)pSVar13][this->m_totalQuests[(longlong)pSVar13]].active = true;
+          this->m_totalQuests[(longlong)pSVar13] = this->m_totalQuests[(longlong)pSVar13] + 1;
         }
       }
       bdJSONDeserializer::~bdJSONDeserializer((bdJSONDeserializer *)local_1308);
-      uVar14 = (uint)uVar15 + 1;
-      lVar19 = local_1310;
-      uVar15 = (ulonglong)uVar14;
-    } while (uVar14 < local_12e0.m_count);
+      uVar10 = (uint)uVar11 + 1;
+      lVar15 = local_1310;
+      uVar11 = (ulonglong)uVar10;
+    } while (uVar10 < local_12e0.m_count);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_12e0);
   return;
@@ -1648,14 +1649,14 @@ LAB_140e38712:
 
 bool __cdecl
 DLog_Columns<int,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,ulong64 param_5)
+          (DLogContext *context,char *name,int value,char *<args_0>,ulong64 <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -1668,17 +1669,17 @@ DLog_Columns<int,char_const_*,unsigned___int64>
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,int,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,int param_5,
-          char *param_6,ulong64 param_7)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,int <args_1>,char *<args_2>,
+          ulong64 <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -1692,24 +1693,24 @@ DLog_Columns<unsigned___int64,char_const_*,int,char_const_*,unsigned___int64>
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned___int64,char_const_*,int,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,
-          int param_6,char *param_7,ulong64 param_8)
+          (DLogContext *context,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,
+          int <args_3>,char *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt64(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_Int32(param_1,param_5,param_6), bVar1)) &&
-       (bVar1 = DLog_UInt64(param_1,param_7,param_8), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_UInt64(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_Int32(context,<args_2>,<args_3>), bVar1)) &&
+       (bVar1 = DLog_UInt64(context,<args_4>,<args_5>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1719,7 +1720,7 @@ DLog_Event<char_const_*,unsigned___int64,char_const_*,int,char_const_*,unsigned_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __thiscall OnlineQuests::GetActiveQuest(OnlineQuests *this,int param_1,int param_2)
+int __thiscall OnlineQuests::GetActiveQuest(OnlineQuests *this,int controllerIndex,int quest_type)
 
 {
   LocalClientNum_t LVar1;
@@ -1727,11 +1728,11 @@ int __thiscall OnlineQuests::GetActiveQuest(OnlineQuests *this,int param_1,int p
   uint uVar3;
   
   uVar3 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_totalQuests[(int)LVar1] != 0) {
     pbVar2 = &this->m_quests[(int)LVar1][0].active;
     do {
-      if ((*pbVar2 != false) && (*(QUEST_ACTIVATION_TYPE *)(pbVar2 + -4) == param_2)) {
+      if ((*pbVar2 != false) && (*(QUEST_ACTIVATION_TYPE *)(pbVar2 + -4) == quest_type)) {
         return (int)this->m_quests[(int)LVar1][uVar3].id;
       }
       uVar3 = uVar3 + 1;
@@ -1746,7 +1747,7 @@ int __thiscall OnlineQuests::GetActiveQuest(OnlineQuests *this,int param_1,int p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall OnlineQuests::IsQuestActive(OnlineQuests *this,int param_1,int param_2)
+bool __thiscall OnlineQuests::IsQuestActive(OnlineQuests *this,int controllerIndex,int id)
 
 {
   LocalClientNum_t LVar1;
@@ -1755,11 +1756,11 @@ bool __thiscall OnlineQuests::IsQuestActive(OnlineQuests *this,int param_1,int p
   ulonglong uVar4;
   
   uVar4 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (this->m_totalQuests[(int)LVar1] != 0) {
     pQVar2 = this->m_quests[(int)LVar1];
     do {
-      if (((QuestProgression *)&pQVar2->id)->id == (longlong)param_2) {
+      if (((QuestProgression *)&pQVar2->id)->id == (longlong)id) {
         return this->m_quests[(int)LVar1][uVar4].active;
       }
       uVar3 = (int)uVar4 + 1;
@@ -1775,23 +1776,23 @@ bool __thiscall OnlineQuests::IsQuestActive(OnlineQuests *this,int param_1,int p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineQuests::Reset(OnlineQuests *this,int param_1)
+void __thiscall OnlineQuests::Reset(OnlineQuests *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   this->m_totalQuests[(int)LVar1] = 0;
-  this->m_hasBattlepassData[param_1] = false;
-  this->m_needToCheckAndActivate[param_1] = false;
-  this->m_activatingQuestMode[param_1] = QUEST_ACTIVATION_MODE_READY;
+  this->m_hasBattlepassData[controllerIndex] = false;
+  this->m_needToCheckAndActivate[controllerIndex] = false;
+  this->m_activatingQuestMode[controllerIndex] = QUEST_ACTIVATION_MODE_READY;
   return;
 }
 
 
 // 140E37FC0  GetTypeFromID  (online/online_quests.cpp:626)
 
-QUEST_ACTIVATION_TYPE __thiscall OnlineQuests::GetTypeFromID(OnlineQuests *this,ulong64 param_1)
+QUEST_ACTIVATION_TYPE __thiscall OnlineQuests::GetTypeFromID(OnlineQuests *this,ulong64 quest_id)
 
 {
   QUEST_ACTIVATION_TYPE QVar1;
@@ -1804,7 +1805,7 @@ QUEST_ACTIVATION_TYPE __thiscall OnlineQuests::GetTypeFromID(OnlineQuests *this,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_quests.cpp",0x275,
                        ASSERT_TYPE_ASSERT,"(quest_challenges)","%s");
   }
-  pcVar2 = va("%lu");
+  pcVar2 = ::va("%lu");
   pcVar2 = StringTable_Lookup(local_res18[0],0,pcVar2,0x10);
   QVar1 = atoi(pcVar2);
   return QVar1;
@@ -1822,10 +1823,10 @@ void __thiscall OnlineQuests::CacheQuests(OnlineQuests *this)
 
 {
   int iVar1;
+  int row;
   int iVar2;
-  int iVar3;
-  char *pcVar4;
-  char *pcVar5;
+  char *pcVar3;
+  char *s0;
   StringTable *local_res18;
   
   StringTable_GetAsset("quest_challenges.csv",&local_res18);
@@ -1835,25 +1836,25 @@ void __thiscall OnlineQuests::CacheQuests(OnlineQuests *this)
                        ASSERT_TYPE_ASSERT,"(quest_challenges)","%s");
   }
   iVar1 = StringTable_GetRowCount(local_res18);
-  iVar2 = 0;
+  row = 0;
   if (0 < iVar1) {
     do {
-      pcVar4 = StringTable_GetColumnValueForRow(local_res18,iVar2,0);
-      atoi(pcVar4);
-      pcVar4 = StringTable_GetColumnValueForRow(local_res18,iVar2,0x10);
-      atoi(pcVar4);
-      pcVar4 = StringTable_GetColumnValueForRow(local_res18,iVar2,6);
-      atoi(pcVar4);
-      pcVar4 = StringTable_GetColumnValueForRow(local_res18,iVar2,1);
-      pcVar5 = StringTable_GetColumnValueForRow(local_res18,iVar2,5);
-      iVar3 = I_strcmp(pcVar5,"ALL");
-      if ((((iVar3 == 0) || (iVar3 = I_strcmp(pcVar5,"BR"), iVar3 == 0)) ||
-          (iVar3 = I_strcmp(pcVar5,"CP"), iVar3 == 0)) ||
-         (iVar3 = I_strcmp(pcVar5,"OPERATOR"), iVar3 == 0)) {
-        sscanf_s(pcVar4,"ch_quest%d_stage%d");
+      pcVar3 = StringTable_GetColumnValueForRow(local_res18,row,0);
+      atoi(pcVar3);
+      pcVar3 = StringTable_GetColumnValueForRow(local_res18,row,0x10);
+      atoi(pcVar3);
+      pcVar3 = StringTable_GetColumnValueForRow(local_res18,row,6);
+      atoi(pcVar3);
+      pcVar3 = StringTable_GetColumnValueForRow(local_res18,row,1);
+      s0 = StringTable_GetColumnValueForRow(local_res18,row,5);
+      iVar2 = I_strcmp(s0,"ALL");
+      if ((((iVar2 == 0) || (iVar2 = I_strcmp(s0,"BR"), iVar2 == 0)) ||
+          (iVar2 = I_strcmp(s0,"CP"), iVar2 == 0)) || (iVar2 = I_strcmp(s0,"OPERATOR"), iVar2 == 0))
+      {
+        sscanf_s(pcVar3,"ch_quest%d_stage%d");
       }
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < iVar1);
+      row = row + 1;
+    } while (row < iVar1);
   }
   this->m_questsCached = true;
   return;
@@ -1862,18 +1863,18 @@ void __thiscall OnlineQuests::CacheQuests(OnlineQuests *this)
 
 // 140E38C10  IsPlatformValid  (online/online_quests.cpp:677)
 
-bool __thiscall OnlineQuests::IsPlatformValid(OnlineQuests *this,char *param_1)
+bool __thiscall OnlineQuests::IsPlatformValid(OnlineQuests *this,char *platform)
 
 {
   int iVar1;
   
-  iVar1 = I_strcmp(param_1,"ALL");
+  iVar1 = I_strcmp(platform,"ALL");
   if (iVar1 != 0) {
-    iVar1 = I_strcmp(param_1,"BR");
+    iVar1 = I_strcmp(platform,"BR");
     if (iVar1 != 0) {
-      iVar1 = I_strcmp(param_1,"CP");
+      iVar1 = I_strcmp(platform,"CP");
       if (iVar1 != 0) {
-        iVar1 = I_strcmp(param_1,"OPERATOR");
+        iVar1 = I_strcmp(platform,"OPERATOR");
         if (iVar1 != 0) {
           return false;
         }
@@ -1886,10 +1887,10 @@ bool __thiscall OnlineQuests::IsPlatformValid(OnlineQuests *this,char *param_1)
 
 // 140E38E80  NeedToCheckandActivate  (online/online_quests.cpp:694)
 
-void __thiscall OnlineQuests::NeedToCheckandActivate(OnlineQuests *this,int param_1)
+void __thiscall OnlineQuests::NeedToCheckandActivate(OnlineQuests *this,int controllerIndex)
 
 {
-  this->m_needToCheckAndActivate[param_1] = true;
+  this->m_needToCheckAndActivate[controllerIndex] = true;
   return;
 }
 
@@ -1902,7 +1903,7 @@ void __thiscall OnlineQuests::NeedToCheckandActivate(OnlineQuests *this,int para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineQuests::CheckandActivate(OnlineQuests *this,int param_1)
+void __thiscall OnlineQuests::CheckandActivate(OnlineQuests *this,int controllerIndex)
 
 {
   uint *puVar1;
@@ -1943,7 +1944,7 @@ void __thiscall OnlineQuests::CheckandActivate(OnlineQuests *this,int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_quest_auto_activate);
   if ((pdVar2->current).enabled != false) {
-    iVar4 = GetActiveQuest(this,param_1,0);
+    iVar4 = GetActiveQuest(this,controllerIndex,0);
     if (iVar4 == 0) {
       lVar15 = 0;
       puVar14 = (uint *)&this->m_questCache[0].numStages;
@@ -1952,10 +1953,10 @@ void __thiscall OnlineQuests::CheckandActivate(OnlineQuests *this,int param_1)
            (iVar4 = 0, puVar1 = puVar14, 0 < (int)*puVar14)) {
           do {
             uVar13 = puVar1[1];
-            uVar5 = GetProgression(this,param_1,(longlong)(int)uVar13);
+            uVar5 = GetProgression(this,controllerIndex,(longlong)(int)uVar13);
             if (uVar5 < puVar1[2]) {
               Com_Printf(0x19,"No MP missions are active, so activating %d\n");
-              StartQuest(this,param_1,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_MP,
+              StartQuest(this,controllerIndex,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_MP,
                          QUEST_ACTIVATION_MODE_CHECK_AND_ACTIVATE);
               return;
             }
@@ -1967,7 +1968,7 @@ void __thiscall OnlineQuests::CheckandActivate(OnlineQuests *this,int param_1)
         puVar14 = puVar14 + 0x43;
       } while (lVar15 < 0x80);
     }
-    iVar4 = GetActiveQuest(this,param_1,4);
+    iVar4 = GetActiveQuest(this,controllerIndex,4);
     if (iVar4 == 0) {
       lVar15 = 0;
       puVar14 = (uint *)&this->m_questCache[0].numStages;
@@ -1976,10 +1977,10 @@ void __thiscall OnlineQuests::CheckandActivate(OnlineQuests *this,int param_1)
            (iVar4 = 0, puVar1 = puVar14, 0 < (int)*puVar14)) {
           do {
             uVar13 = puVar1[1];
-            uVar5 = GetProgression(this,param_1,(longlong)(int)uVar13);
+            uVar5 = GetProgression(this,controllerIndex,(longlong)(int)uVar13);
             if (uVar5 < puVar1[2]) {
               Com_Printf(0x19,"No CP missions are active, so activating %d\n");
-              StartQuest(this,param_1,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_CP,
+              StartQuest(this,controllerIndex,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_CP,
                          QUEST_ACTIVATION_MODE_CHECK_AND_ACTIVATE);
               return;
             }
@@ -1992,7 +1993,7 @@ void __thiscall OnlineQuests::CheckandActivate(OnlineQuests *this,int param_1)
       } while (lVar15 < 0x80);
     }
     uVar13 = 0;
-    LVar6 = CL_Mgr_GetClientFromController(param_1);
+    LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
     if (this->m_totalQuests[(int)LVar6] != 0) {
       pbVar10 = &this->m_quests[(int)LVar6][0].active;
       do {
@@ -2196,7 +2197,7 @@ void __thiscall OnlineQuests::CheckandActivate(OnlineQuests *this,int param_1)
           do {
             uVar13 = ((QuestStageCache *)(puVar14 + -1))->id;
             uVar5 = 0;
-            LVar6 = CL_Mgr_GetClientFromController(param_1);
+            LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
             if (this->m_totalQuests[(int)LVar6] != 0) {
               pQVar11 = this->m_quests[(int)LVar6];
               do {
@@ -2212,7 +2213,7 @@ void __thiscall OnlineQuests::CheckandActivate(OnlineQuests *this,int param_1)
 LAB_140e3729c:
             if (uVar5 < *puVar14) {
               Com_Printf(0x19,"No BR missions are active, so activating %d\n");
-              StartQuest(this,param_1,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_BR,
+              StartQuest(this,controllerIndex,(longlong)(int)uVar13,QUEST_ACTIVATION_TYPE_BR,
                          QUEST_ACTIVATION_MODE_CHECK_AND_ACTIVATE);
               return;
             }
@@ -2234,7 +2235,7 @@ LAB_140e3732c:
   Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_quest_activate_loot);
   if ((pdVar2->current).enabled != false) {
     pOVar9 = Online_Loot::GetInstance();
-    bVar3 = Online_Loot::HasInventory(pOVar9,param_1);
+    bVar3 = Online_Loot::HasInventory(pOVar9,controllerIndex);
     if (bVar3) {
       StringTable_GetAsset("loot/mission_ids.csv",&local_258);
       if (local_258 == (StringTable *)0x0) {
@@ -2253,13 +2254,13 @@ LAB_140e3732c:
           if (*_Str != '\0') {
             pOVar9 = Online_Loot::GetInstance();
             uVar13 = atoi(_Str);
-            uVar13 = Online_Loot::GetItemQuantity(pOVar9,param_1,uVar13);
+            uVar13 = Online_Loot::GetItemQuantity(pOVar9,controllerIndex,uVar13);
             if ((uVar13 != 0) && (iVar4 = 0, 0 < (int)pQVar12[1])) {
               puVar14 = pQVar12 + 3;
               do {
                 uVar16 = 0;
                 uVar13 = ((QuestStageCache *)(puVar14 + -1))->id;
-                LVar6 = CL_Mgr_GetClientFromController(param_1);
+                LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
                 if (this->m_totalQuests[(int)LVar6] != 0) {
                   pQVar11 = this->m_quests[(int)LVar6];
                   do {
@@ -2273,7 +2274,7 @@ LAB_140e3732c:
                   } while (uVar5 < this->m_totalQuests[(int)LVar6]);
                 }
                 uVar16 = 0;
-                LVar6 = CL_Mgr_GetClientFromController(param_1);
+                LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
                 if (this->m_totalQuests[(int)LVar6] != 0) {
                   pQVar11 = this->m_quests[(int)LVar6];
                   do {
@@ -2290,7 +2291,7 @@ LAB_140e3732c:
 LAB_140e37525:
                 if (uVar5 < *puVar14) {
                   Com_Printf(0x19,"Activating stage %d of owned loot mission %s\n");
-                  StartQuest(this,param_1,(ulonglong)uVar13,QUEST_ACTIVATION_TYPE_OPERATOR,
+                  StartQuest(this,controllerIndex,(ulonglong)uVar13,QUEST_ACTIVATION_TYPE_OPERATOR,
                              QUEST_ACTIVATION_MODE_CHECK_AND_ACTIVATE);
                   return;
                 }
@@ -2306,10 +2307,10 @@ LAB_140e37548:
       } while (local_260 < 0x80);
     }
   }
-  this->m_needToCheckAndActivate[param_1] = false;
-  this->m_activatingQuestMode[param_1] = QUEST_ACTIVATION_MODE_READY;
+  this->m_needToCheckAndActivate[controllerIndex] = false;
+  this->m_activatingQuestMode[controllerIndex] = QUEST_ACTIVATION_MODE_READY;
   this_00 = OnlineProgression::GetInstance();
-  OnlineProgression::SendSeasonChallengesComplete(this_00,param_1);
+  OnlineProgression::SendSeasonChallengesComplete(this_00,controllerIndex);
   return;
 }
 
@@ -2320,13 +2321,13 @@ LAB_140e37548:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __thiscall OnlineQuests::MissionComplete(OnlineQuests *this,int param_1,char *param_2)
+void __thiscall OnlineQuests::MissionComplete(OnlineQuests *this,int controllerIndex,char *name)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  char *pcVar3;
-  DDLState *pDVar4;
+  StatsSource statsSource;
+  char *pStr;
+  DDLState *pDVar2;
   undefined1 auStack_138 [32];
   int local_118 [2];
   undefined1 local_110 [16];
@@ -2340,19 +2341,19 @@ void __thiscall OnlineQuests::MissionComplete(OnlineQuests *this,int param_1,cha
   auStack_100 = (undefined1  [16])0x0;
   local_110._0_8_ = ((ulonglong)local_110._0_8_ >> 8 & 0xffffff) << 8;
   local_110._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_f0,param_1,SVar2,STATSGROUP_FIRST);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_f0,controllerIndex,statsSource,STATSGROUP_FIRST);
   if (bVar1) {
-    pcVar3 = va("rankedMatchData.missionComplete.%s");
-    Com_ParseNavStrings(pcVar3,local_98,0x10,local_118);
-    pDVar4 = DDL_GetRootState(&local_c0,local_f0.def);
-    local_110[0] = pDVar4->isValid;
-    local_110._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
-    local_110._4_4_ = pDVar4->offset;
-    local_110._8_4_ = pDVar4->arrayIndex;
-    local_110._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
-    auStack_100._0_8_ = pDVar4->member;
-    auStack_100._8_8_ = pDVar4->ddlDef;
+    pStr = ::va("rankedMatchData.missionComplete.%s");
+    Com_ParseNavStrings(pStr,local_98,0x10,local_118);
+    pDVar2 = DDL_GetRootState(&local_c0,local_f0.def);
+    local_110[0] = pDVar2->isValid;
+    local_110._1_3_ = *(undefined3 *)&pDVar2->field_0x1;
+    local_110._4_4_ = pDVar2->offset;
+    local_110._8_4_ = pDVar2->arrayIndex;
+    local_110._12_4_ = *(undefined4 *)&pDVar2->field_0xc;
+    auStack_100._0_8_ = pDVar2->member;
+    auStack_100._8_8_ = pDVar2->ddlDef;
     bVar1 = DDL_MoveToPath((DDLState *)local_110,(DDLState *)local_110,local_118[0],local_98);
     if (bVar1) {
       DDL_SetBool((DDLState *)local_110,&local_f0,true);
@@ -2364,7 +2365,7 @@ void __thiscall OnlineQuests::MissionComplete(OnlineQuests *this,int param_1,cha
 
 // 140E378C0  ConvertProgress  (online/online_quests.cpp:866)
 
-uint __cdecl OnlineQuests::ConvertProgress(ulong64 param_1,uint param_2)
+uint __cdecl OnlineQuests::ConvertProgress(ulong64 id,uint progress)
 
 {
   int iVar1;
@@ -2377,54 +2378,54 @@ uint __cdecl OnlineQuests::ConvertProgress(ulong64 param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_quests.cpp",0x366,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  pcVar2 = va("%lu");
+  pcVar2 = ::va("%lu");
   pcVar2 = StringTable_Lookup(local_res18[0],0,pcVar2,0x12);
   iVar1 = I_stricmp(pcVar2,"sec");
   if (iVar1 == 0) {
-    return (uint)(longlong)((float)param_2 * 0.001);
+    return (uint)(longlong)((float)progress * 0.001);
   }
   iVar1 = I_stricmp(pcVar2,"min");
   if (iVar1 == 0) {
-    return (uint)(longlong)((float)param_2 * 1.6666667e-05);
+    return (uint)(longlong)((float)progress * 1.6666667e-05);
   }
-  return param_2;
+  return progress;
 }
 
 
 // 140E35880  LUI_CoD_LuaCall_StartQuest  (online/online_quests.cpp:887)
 
-int __cdecl LUI_CoD_LuaCall_StartQuest(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_StartQuest(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
-  QUEST_ACTIVATION_TYPE QVar3;
+  QUEST_ACTIVATION_TYPE quest_type;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.StartQuest( <controllerIndex>, <quest_id> )\n");
+    luaL_error(luaVM,"USAGE: Quests.StartQuest( <controllerIndex>, <quest_id> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.StartQuest( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Quests.StartQuest( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.StartQuest( <quest_id> )\n");
+    luaL_error(luaVM,"USAGE: Quests.StartQuest( <quest_id> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  QVar3 = OnlineQuests::GetTypeFromID(&OnlineQuests::s_instance,(longlong)iVar2);
+  iVar1 = lui_tointeger32(luaVM,1);
+  iVar2 = lui_tointeger32(luaVM,2);
+  quest_type = OnlineQuests::GetTypeFromID(&OnlineQuests::s_instance,(longlong)iVar2);
   OnlineQuests::StartQuest
-            (&OnlineQuests::s_instance,iVar1,(longlong)iVar2,QVar3,QUEST_ACTIVATION_MODE_UI);
-  iVar1 = lua_gettop(param_1);
+            (&OnlineQuests::s_instance,iVar1,(longlong)iVar2,quest_type,QUEST_ACTIVATION_MODE_UI);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2435,7 +2436,7 @@ int __cdecl LUI_CoD_LuaCall_StartQuest(lua_State *param_1)
 // 140E359B0  LUI_CoD_LuaCall_GetRewards  (online/online_quests.cpp:903)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetRewards(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetRewards(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2444,28 +2445,28 @@ int __cdecl LUI_CoD_LuaCall_GetRewards(lua_State *param_1)
   int iVar4;
   int (*paiVar5) [4];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.GetRewards( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Quests.GetRewards( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.GetRewards( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Quests.GetRewards( <controllerIndex> )\n");
   }
-  iVar2 = lui_tointeger32(param_1,1);
+  iVar2 = lui_tointeger32(luaVM,1);
   iVar4 = 1;
   iVar1 = OnlineQuests::s_instance.m_totalRewards[iVar2];
   lVar3 = (longlong)iVar1;
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   LUI_BeginTable("items",LUI_luaVM);
   if (0 < iVar1) {
     paiVar5 = OnlineQuests::s_instance.m_rewards + iVar2;
     do {
       iVar1 = (*paiVar5)[0];
-      LUI_BeginTable((longlong)iVar4,param_1);
-      LUI_SetTableInt("ID",(longlong)iVar1,param_1);
+      LUI_BeginTable((longlong)iVar4,luaVM);
+      LUI_SetTableInt("ID",(longlong)iVar1,luaVM);
       LUI_EndTable(LUI_luaVM);
       iVar4 = iVar4 + 1;
       paiVar5 = (int (*) [4])(*paiVar5 + 1);
@@ -2473,11 +2474,11 @@ int __cdecl LUI_CoD_LuaCall_GetRewards(lua_State *param_1)
     } while (lVar3 != 0);
   }
   LUI_EndTable(LUI_luaVM);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2487,7 +2488,7 @@ int __cdecl LUI_CoD_LuaCall_GetRewards(lua_State *param_1)
 
 // 140E35B40  LUI_CoD_LuaCall_GetProgression  (online/online_quests.cpp:932)
 
-int __cdecl LUI_CoD_LuaCall_GetProgression(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetProgression(lua_State *luaVM)
 
 {
   int iVar1;
@@ -2496,14 +2497,14 @@ int __cdecl LUI_CoD_LuaCall_GetProgression(lua_State *param_1)
   char *pcVar4;
   StringTable *local_res10;
   
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isnumber(param_1,1), iVar1 == 0)) ||
-     (iVar1 = lua_isnumber(param_1,2), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isnumber(luaVM,1), iVar1 == 0)) ||
+     (iVar1 = lua_isnumber(luaVM,2), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.GetProgression( <controllerIndex>, <quest_id> )\n");
+    luaL_error(luaVM,"USAGE: Quests.GetProgression( <controllerIndex>, <quest_id> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
+  iVar1 = lui_tointeger32(luaVM,1);
+  iVar2 = lui_tointeger32(luaVM,2);
   uVar3 = OnlineQuests::GetProgression(&OnlineQuests::s_instance,iVar1,(longlong)iVar2);
   StringTable_GetAsset("quest_challenges.csv",&local_res10);
   if (local_res10 == (StringTable *)0x0) {
@@ -2523,14 +2524,14 @@ int __cdecl LUI_CoD_LuaCall_GetProgression(lua_State *param_1)
       uVar3 = (uint)(longlong)((float)uVar3 * 1.6666667e-05);
     }
   }
-  lua_pushinteger(param_1,(ulonglong)uVar3);
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(ulonglong)uVar3);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2538,16 +2539,16 @@ int __cdecl LUI_CoD_LuaCall_GetProgression(lua_State *param_1)
 
 // 140E35D40  LUI_CoD_LuaCall_EndQuest  (online/online_quests.cpp:947)
 
-int __cdecl LUI_CoD_LuaCall_EndQuest(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_EndQuest(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2557,36 +2558,36 @@ int __cdecl LUI_CoD_LuaCall_EndQuest(lua_State *param_1)
 
 // 140E35D90  LUI_CoD_LuaCall_GetActiveQuest  (online/online_quests.cpp:953)
 
-int __cdecl LUI_CoD_LuaCall_GetActiveQuest(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetActiveQuest(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
+  int quest_type;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.GetActiveQuest( <controllerIndex> <type> )\n");
+    luaL_error(luaVM,"USAGE: Quests.GetActiveQuest( <controllerIndex> <type> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.GetActiveQuest( <controllerIndex> <type> )\n");
+    luaL_error(luaVM,"USAGE: Quests.GetActiveQuest( <controllerIndex> <type> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.GetActiveQuest( <controllerIndex> <type> )\n");
+    luaL_error(luaVM,"USAGE: Quests.GetActiveQuest( <controllerIndex> <type> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  iVar1 = OnlineQuests::GetActiveQuest(&OnlineQuests::s_instance,iVar1,iVar2);
-  lua_pushinteger(param_1,(longlong)iVar1);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lui_tointeger32(luaVM,1);
+  quest_type = lui_tointeger32(luaVM,2);
+  iVar1 = OnlineQuests::GetActiveQuest(&OnlineQuests::s_instance,iVar1,quest_type);
+  lua_pushinteger(luaVM,(longlong)iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2596,28 +2597,28 @@ int __cdecl LUI_CoD_LuaCall_GetActiveQuest(lua_State *param_1)
 
 // 140E35EB0  LUI_CoD_LuaCall_GetActivatingQuestMode  (online/online_quests.cpp:968)
 
-int __cdecl LUI_CoD_LuaCall_GetActivatingQuestMode(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetActivatingQuestMode(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.GetActivatingQuestMode( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Quests.GetActivatingQuestMode( <controllerIndex> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Quests.GetActivatingQuestMode( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: Quests.GetActivatingQuestMode( <controllerIndex> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  lua_pushinteger(param_1,(longlong)(int)OnlineQuests::s_instance.m_activatingQuestMode[iVar1]);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lui_tointeger32(luaVM,1);
+  lua_pushinteger(luaVM,(longlong)(int)OnlineQuests::s_instance.m_activatingQuestMode[iVar1]);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2627,11 +2628,11 @@ int __cdecl LUI_CoD_LuaCall_GetActivatingQuestMode(lua_State *param_1)
 
 // 140E357C0  RegisterLuaFunctions  (online/online_quests.cpp:996)
 
-void __thiscall OnlineQuests::RegisterLuaFunctions(OnlineQuests *this,lua_State *param_1)
+void __thiscall OnlineQuests::RegisterLuaFunctions(OnlineQuests *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Quests",quests_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Quests",quests_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

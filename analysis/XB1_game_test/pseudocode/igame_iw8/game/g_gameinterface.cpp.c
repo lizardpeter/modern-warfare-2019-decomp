@@ -2,11 +2,11 @@
 
 // 140B2B1C0  G_GameInterface_OnAllocateGameMemory  (igame_iw8/game/g_gameinterface.cpp:18)
 
-void __cdecl G_GameInterface_OnAllocateGameMemory(HunkUser *param_1)
+void __cdecl G_GameInterface_OnAllocateGameMemory(HunkUser *hunkUser)
 
 {
-  GExampleSystemClass::AllocateMemory(param_1);
-  G_ExampleSystemFunctions_OnAllocate(param_1);
+  GExampleSystemClass::AllocateMemory(hunkUser);
+  G_ExampleSystemFunctions_OnAllocate(hunkUser);
   return;
 }
 
@@ -38,43 +38,43 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140B2B1F0  G_GameInterface_OnAllocationSize  (igame_iw8/game/g_gameinterface.cpp:38)
 
-void __cdecl G_GameInterface_OnAllocationSize(uint *param_1)
+void __cdecl G_GameInterface_OnAllocationSize(uint *size)
 
 {
   uint uVar1;
   
   uVar1 = GExampleSystemClass::GetMemorySize();
-  *param_1 = *param_1 + uVar1;
+  *size = *size + uVar1;
   uVar1 = G_ExampleSystemFunctions_GetAllocationSize();
-  *param_1 = *param_1 + uVar1;
+  *size = *size + uVar1;
   return;
 }
 
 
 // 140B2B250  G_GameInterface_OnSave  (igame_iw8/game/g_gameinterface.cpp:47)
 
-void __cdecl G_GameInterface_OnSave(bool param_1,MemoryFile *param_2)
+void __cdecl G_GameInterface_OnSave(bool savegame,MemoryFile *memFile)
 
 {
   GExampleSystemClass *this;
   
   this = GExampleSystemClass::GetInstance();
-  GExampleSystemClass::Save(this,param_2);
-  G_ExampleSystemFunctions_OnSave(param_1,param_2);
+  GExampleSystemClass::Save(this,memFile);
+  G_ExampleSystemFunctions_OnSave(savegame,memFile);
   return;
 }
 
 
 // 140B2B220  G_GameInterface_OnLoad  (igame_iw8/game/g_gameinterface.cpp:56)
 
-void __cdecl G_GameInterface_OnLoad(MemoryFile *param_1)
+void __cdecl G_GameInterface_OnLoad(MemoryFile *memFile)
 
 {
   GExampleSystemClass *this;
   
   this = GExampleSystemClass::GetInstance();
-  GExampleSystemClass::Load(this,param_1);
-  G_ExampleSystemFunctions_OnLoad(param_1);
+  GExampleSystemClass::Load(this,memFile);
+  G_ExampleSystemFunctions_OnLoad(memFile);
   return;
 }
 
@@ -86,7 +86,7 @@ void __cdecl G_GameInterface_OnLoad(MemoryFile *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl G_GameInterface_Turret_CanTarget(playerState_s *param_1)
+bool __cdecl G_GameInterface_Turret_CanTarget(playerState_s *ps)
 
 {
   uint uVar1;
@@ -99,7 +99,7 @@ bool __cdecl G_GameInterface_Turret_CanTarget(playerState_s *param_1)
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if (((param_1->perks).array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
+    if (((ps->perks).array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
       return false;
     }
   }
@@ -130,7 +130,8 @@ void __cdecl G_GameInterface_PhysicsBodyCapacityChecks(void)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-G_GameInterface_Physics_IsWorldBodyCountCloseToCapacity(Physics_WorldId param_1,float param_2)
+G_GameInterface_Physics_IsWorldBodyCountCloseToCapacity
+          (Physics_WorldId worldId,float capacityPercent)
 
 {
   return false;
@@ -142,7 +143,7 @@ G_GameInterface_Physics_IsWorldBodyCountCloseToCapacity(Physics_WorldId param_1,
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-G_GameInterface_Physics_GetWorldBodyCount(Physics_WorldId param_1,uint *param_2,uint *param_3)
+G_GameInterface_Physics_GetWorldBodyCount(Physics_WorldId worldId,uint *retBodyCnt,uint *retMaxCnt)
 
 {
   return;

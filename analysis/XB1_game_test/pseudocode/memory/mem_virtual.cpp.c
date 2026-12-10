@@ -3,7 +3,8 @@
 // 140DE8030  Init  (universal/paged_heap.h:29)
 
 void __thiscall
-PagedHeap<65536,64,1>::Init(PagedHeap<65536,64,1> *this,void *param_1,ulong64 param_2,char *param_3)
+PagedHeap<65536,64,1>::Init
+          (PagedHeap<65536,64,1> *this,void *ptr,ulong64 reserveSize,char *debugName)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,65,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
@@ -16,15 +17,15 @@ PagedHeap<65536,64,1>::Init(PagedHeap<65536,64,1> *this,void *param_1,ulong64 pa
   undefined4 local_res8;
   uint uStackX_c;
   
-  if ((short)param_2 != 0) {
+  if ((short)reserveSize != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x1f,
                        ASSERT_TYPE_ASSERT,"(( reserveSize & ( HEAP_PAGE_SIZE - 1 ) ) == 0)","%s");
   }
   uVar5 = 0;
-  this->memPtr = param_1;
+  this->memPtr = ptr;
   pfVar1 = &this->freeBlocks;
-  this->totalReservedPages = (uint)(param_2 >> 0x10);
+  this->totalReservedPages = (uint)(reserveSize >> 0x10);
   if (*(longlong *)&(this->freeBlocks).field_0x208 != 0) {
     do {
       if (0x40 < uVar5) {
@@ -105,17 +106,17 @@ PagedHeap<65536,64,1>::Init(PagedHeap<65536,64,1> *this,void *param_1,ulong64 pa
     *(longlong *)puVar6 = *(longlong *)puVar6 + 1;
     *(ulonglong *)pfVar1 = (ulonglong)uStackX_c << 0x20;
   }
-  IWMem_Allocator_CreateFixed(&this->iwMemID,param_3,PageReserve,param_1,param_2);
+  IWMem_Allocator_CreateFixed(&this->iwMemID,debugName,PageReserve,ptr,reserveSize);
   return;
 }
 
 
 // 140DE8450  IsPtrInside  (memory/mem_virtual.cpp:44)
 
-bool __thiscall Mem_Virtual_Allocator::IsPtrInside(Mem_Virtual_Allocator *this,void *param_1)
+bool __thiscall Mem_Virtual_Allocator::IsPtrInside(Mem_Virtual_Allocator *this,void *ptr)
 
 {
-  if ((this->m_reservePtr <= param_1) && (param_1 < this->m_reservePtr + this->m_reserveSize)) {
+  if ((this->m_reservePtr <= ptr) && (ptr < this->m_reservePtr + this->m_reserveSize)) {
     return true;
   }
   return false;
@@ -124,7 +125,7 @@ bool __thiscall Mem_Virtual_Allocator::IsPtrInside(Mem_Virtual_Allocator *this,v
 
 // 140DE7120  Allocate  (universal/paged_heap.h:57)
 
-void * __thiscall PagedHeap<65536,64,1>::Allocate(PagedHeap<65536,64,1> *this,ulong64 param_1)
+void * __thiscall PagedHeap<65536,64,1>::Allocate(PagedHeap<65536,64,1> *this,ulong64 size)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,65,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
@@ -149,7 +150,7 @@ void * __thiscall PagedHeap<65536,64,1>::Allocate(PagedHeap<65536,64,1> *this,ul
   uint local_res10;
   uint uStackX_14;
   
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
@@ -164,7 +165,7 @@ void * __thiscall PagedHeap<65536,64,1>::Allocate(PagedHeap<65536,64,1> *this,ul
         pfVar13 = (fixed_vector_map<unsigned_int,unsigned_int,65,ntl::less<unsigned_int,unsigned_int>_>
                    *)&pfVar13->field_0x8) {
       uVar6 = *(uint *)&pfVar13->field_0x4;
-      uVar18 = (uint)(param_1 + 0xffff >> 0x10);
+      uVar18 = (uint)(size + 0xffff >> 0x10);
       if (uVar18 <= uVar6) {
         uVar7 = *(uint *)pfVar13;
         if (lVar19 == 0) {
@@ -402,7 +403,7 @@ void * __thiscall PagedHeap<65536,64,1>::Allocate(PagedHeap<65536,64,1> *this,ul
         uStackX_14 = uVar18;
         pcVar8 = this->memPtr;
         IWMem_Alloc(this->iwMemID,pcVar8 + (ulonglong)uVar7 * 0x10000,
-                    (param_1 + 0xffff >> 0x10 & 0xffffffff) << 0x10);
+                    (size + 0xffff >> 0x10 & 0xffffffff) << 0x10);
         VerifyBlocks(this);
         return pcVar8 + (ulonglong)uVar7 * 0x10000;
       }
@@ -454,7 +455,7 @@ void __cdecl Mem_Virtual_Managed_Lock(void)
 // 140DEA160  Mem_Virtual_Managed_FindAllocator  (memory/mem_virtual.cpp:83)
 // global s_virtualAllocations 14b2ca880 HighGlobal undefined8 (8)
 
-Mem_Virtual_Allocator * __cdecl Mem_Virtual_Managed_FindAllocator(void *param_1)
+Mem_Virtual_Allocator * __cdecl Mem_Virtual_Managed_FindAllocator(void *ptr)
 
 {
   fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar1;
@@ -465,9 +466,9 @@ Mem_Virtual_Allocator * __cdecl Mem_Virtual_Managed_FindAllocator(void *param_1)
            (&s_virtualAllocations.field_0x0 + s_virtualAllocations._4608_8_ * 0x48);
   if (pfVar1 != &s_virtualAllocations) {
     do {
-      if ((*(void **)&pfVar2->field_0x0 <= param_1) &&
-         (param_1 < (void *)((longlong)*(void **)&pfVar2->field_0x0 +
-                            *(longlong *)&pfVar2->field_0x8))) break;
+      if ((*(void **)&pfVar2->field_0x0 <= ptr) &&
+         (ptr < (void *)((longlong)*(void **)&pfVar2->field_0x0 + *(longlong *)&pfVar2->field_0x8)))
+      break;
       pfVar2 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar2->field_0x48;
     } while (pfVar2 != pfVar1);
     if (pfVar2 != pfVar1) {
@@ -485,19 +486,18 @@ Mem_Virtual_Allocator * __cdecl Mem_Virtual_Managed_FindAllocator(void *param_1)
 // 140DE97B0  Mem_Virtual_Managed_CheckEndIsWithin  (memory/mem_virtual.cpp:101)
 
 void __cdecl
-Mem_Virtual_Managed_CheckEndIsWithin(Mem_Virtual_Allocator *param_1,void *param_2,ulong64 param_3)
+Mem_Virtual_Managed_CheckEndIsWithin(Mem_Virtual_Allocator *alloc,void *ptr,ulong64 size)
 
 {
   uchar *puVar1;
   
-  if (param_3 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  puVar1 = (uchar *)((longlong)param_2 + (param_3 - 1));
-  if ((param_1->m_reservePtr <= puVar1) && (puVar1 < param_1->m_reservePtr + param_1->m_reserveSize)
-     ) {
+  puVar1 = (uchar *)((longlong)ptr + (size - 1));
+  if ((alloc->m_reservePtr <= puVar1) && (puVar1 < alloc->m_reservePtr + alloc->m_reserveSize)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -510,128 +510,127 @@ Mem_Virtual_Managed_CheckEndIsWithin(Mem_Virtual_Allocator *param_1,void *param_
 
 // 140DE7B40  Free  (universal/paged_heap.h:105)
 
-bool __thiscall PagedHeap<65536,64,1>::Free(PagedHeap<65536,64,1> *this,void *param_1)
+bool __thiscall PagedHeap<65536,64,1>::Free(PagedHeap<65536,64,1> *this,void *ptr)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
   undefined1 *puVar2;
   undefined8 *puVar3;
   longlong lVar4;
-  uint uVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  uint newFreeSize;
+  longlong lVar5;
+  ulonglong uVar6;
+  longlong lVar7;
+  fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_> *pfVar8;
   fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_> *pfVar9;
-  fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_> *pfVar10;
-  undefined8 *puVar11;
-  ulonglong uVar12;
-  uint uVar13;
+  undefined8 *puVar10;
+  ulonglong uVar11;
+  uint newFreeOffset;
   
-  if (param_1 < this->memPtr) {
+  if (ptr < this->memPtr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x6a,
                        ASSERT_TYPE_ASSERT,"(ptr >= memPtr)","%s");
   }
-  if (this->memPtr + (ulonglong)this->totalReservedPages * 0x10000 <= param_1) {
+  if (this->memPtr + (ulonglong)this->totalReservedPages * 0x10000 <= ptr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x6b,
                        ASSERT_TYPE_ASSERT,
                        "(ptr < ( memPtr + ( totalReservedPages * HEAP_PAGE_SIZE ) ))","%s");
   }
-  if ((short)param_1 != 0) {
+  if ((short)ptr != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0x6c,
                        ASSERT_TYPE_ASSERT,
                        "(( reinterpret_cast<uintptr_t>( ptr ) & ( HEAP_PAGE_SIZE - 1 ) ) == 0)","%s"
                       );
   }
-  lVar6 = *(longlong *)&(this->usedBlocks).field_0x200;
+  lVar5 = *(longlong *)&(this->usedBlocks).field_0x200;
   pfVar1 = &this->usedBlocks;
-  lVar4 = lVar6 * 8;
-  uVar13 = (uint)((ulonglong)((longlong)param_1 - (longlong)this->memPtr) >> 0x10);
-  pfVar10 = pfVar1;
-  if (0 < lVar6) {
+  lVar4 = lVar5 * 8;
+  newFreeOffset = (uint)((ulonglong)((longlong)ptr - (longlong)this->memPtr) >> 0x10);
+  pfVar9 = pfVar1;
+  if (0 < lVar5) {
     do {
-      lVar8 = lVar6 >> 1;
-      if (*(uint *)((longlong)&pfVar10->field_0x0 + lVar8 * 2 * 4) < uVar13) {
-        pfVar10 = (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
-                   *)(&pfVar10->field_0x8 + lVar8 * 8);
-        lVar8 = lVar6 + (-1 - lVar8);
+      lVar7 = lVar5 >> 1;
+      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar7 * 2 * 4) < newFreeOffset) {
+        pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
+                  *)(&pfVar9->field_0x8 + lVar7 * 8);
+        lVar7 = lVar5 + (-1 - lVar7);
       }
-      lVar6 = lVar8;
-    } while (0 < lVar8);
-    lVar6 = *(longlong *)&(this->usedBlocks).field_0x200;
+      lVar5 = lVar7;
+    } while (0 < lVar7);
+    lVar5 = *(longlong *)&(this->usedBlocks).field_0x200;
   }
-  if (pfVar10 !=
-      (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_> *)
-      (&pfVar1->field_0x0 + lVar6 * 8)) {
-    pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_> *
+  if (pfVar9 != (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
+                 *)(&pfVar1->field_0x0 + lVar5 * 8)) {
+    pfVar8 = (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_> *
              )(&pfVar1->field_0x0 + lVar4);
-    if (*(uint *)pfVar10 <= uVar13) {
-      pfVar9 = pfVar10;
+    if (*(uint *)pfVar9 <= newFreeOffset) {
+      pfVar8 = pfVar9;
     }
-    if (pfVar9 != (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
-                   *)(&pfVar1->field_0x0 + lVar6 * 8)) {
-      uVar5 = *(uint *)&pfVar9->field_0x4;
-      IWMem_Free(this->iwMemID,param_1,(ulonglong)uVar5 << 0x10);
+    if (pfVar8 != (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
+                   *)(&pfVar1->field_0x0 + lVar5 * 8)) {
+      newFreeSize = *(uint *)&pfVar8->field_0x4;
+      IWMem_Free(this->iwMemID,ptr,(ulonglong)newFreeSize << 0x10);
       if (*(longlong *)&(this->usedBlocks).field_0x200 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155
                            ,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
       }
-      if ((pfVar9 < pfVar1) ||
-         (&pfVar1->field_0x0 + *(longlong *)&(this->usedBlocks).field_0x200 * 8 < pfVar9)) {
+      if ((pfVar8 < pfVar1) ||
+         (&pfVar1->field_0x0 + *(longlong *)&(this->usedBlocks).field_0x200 * 8 < pfVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ee
                            ,ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )","%s");
       }
-      if (((longlong)pfVar9 - (longlong)pfVar1 & 7U) != 0) {
+      if (((longlong)pfVar8 - (longlong)pfVar1 & 7U) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ef
                            ,ASSERT_TYPE_ASSERT,
                            "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                            ,"%s");
       }
-      if (pfVar9 != (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
+      if (pfVar8 != (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
                      *)(&pfVar1->field_0x0 + *(longlong *)&(this->usedBlocks).field_0x200 * 8)) {
         lVar4 = *(longlong *)&(this->usedBlocks).field_0x200;
-        pfVar10 = pfVar1;
+        pfVar9 = pfVar1;
         if (lVar4 != 0) {
-          pfVar10 = (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
-                     *)(&pfVar1->field_0x0 + ((longlong)pfVar9 - (longlong)pfVar1 >> 3) * 8);
+          pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
+                    *)(&pfVar1->field_0x0 + ((longlong)pfVar8 - (longlong)pfVar1 >> 3) * 8);
         }
-        puVar11 = (undefined8 *)&pfVar10->field_0x8;
+        puVar10 = (undefined8 *)&pfVar9->field_0x8;
         puVar3 = (undefined8 *)(&pfVar1->field_0x0 + lVar4 * 8);
         if ((fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_> *)
-            puVar11 == pfVar10) {
+            puVar10 == pfVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
         }
         if ((fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_> *)
-            puVar3 == pfVar10) {
+            puVar3 == pfVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0x1cd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
         }
-        if (puVar11 <= puVar3) {
-          uVar7 = 0;
-          uVar12 = (ulonglong)((longlong)puVar3 + (7 - (longlong)puVar11)) >> 3;
-          if (puVar3 < puVar11) {
-            uVar12 = uVar7;
+        if (puVar10 <= puVar3) {
+          uVar6 = 0;
+          uVar11 = (ulonglong)((longlong)puVar3 + (7 - (longlong)puVar10)) >> 3;
+          if (puVar3 < puVar10) {
+            uVar11 = uVar6;
           }
-          if (uVar12 != 0) {
+          if (uVar11 != 0) {
             do {
-              uVar7 = uVar7 + 1;
-              *(undefined8 *)pfVar10 = *puVar11;
-              pfVar10 = (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
-                         *)&pfVar10->field_0x8;
-              puVar11 = puVar11 + 1;
-            } while (uVar7 < uVar12);
+              uVar6 = uVar6 + 1;
+              *(undefined8 *)pfVar9 = *puVar10;
+              pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,64,ntl::less<unsigned_int,unsigned_int>_>
+                        *)&pfVar9->field_0x8;
+              puVar10 = puVar10 + 1;
+            } while (uVar6 < uVar11);
           }
           puVar2 = &(this->usedBlocks).field_0x200;
           *(longlong *)puVar2 = *(longlong *)puVar2 + -1;
-          AddFreeBlock(this,uVar13,uVar5);
+          AddFreeBlock(this,newFreeOffset,newFreeSize);
           VerifyBlocks(this);
           return true;
         }
@@ -653,20 +652,19 @@ bool __thiscall PagedHeap<65536,64,1>::Free(PagedHeap<65536,64,1> *this,void *pa
 
 // 140DEA560  Mem_Virtual_Managed_SetTrack  (memory/mem_virtual.cpp:111)
 
-void __cdecl
-Mem_Virtual_Managed_SetTrack(Mem_Virtual_Allocator *param_1,char *param_2,MemTrackType param_3)
+void __cdecl Mem_Virtual_Managed_SetTrack(Mem_Virtual_Allocator *alloc,char *name,MemTrackType type)
 
 {
   bool bVar1;
   
-  bVar1 = Com_IsVAString(param_2);
+  bVar1 = Com_IsVAString(name);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(!Com_IsVAString( name ))","%s");
   }
-  param_1->m_trackType = param_3;
-  param_1->m_trackName = param_2;
+  alloc->m_trackType = type;
+  alloc->m_trackName = name;
   return;
 }
 
@@ -676,7 +674,7 @@ Mem_Virtual_Managed_SetTrack(Mem_Virtual_Allocator *param_1,char *param_2,MemTra
 // global s_virtualReserveHeap 14b2c9458 HighGlobal undefined8 (8)
 // global s_virtualAllocations 14b2ca880 HighGlobal undefined8 (8)
 
-Mem_Virtual_Allocator * __cdecl Mem_Virtual_Managed_ReserveInternal(ulong64 param_1)
+Mem_Virtual_Allocator * __cdecl Mem_Virtual_Managed_ReserveInternal(ulong64 size)
 
 {
   longlong lVar1;
@@ -685,15 +683,15 @@ Mem_Virtual_Allocator * __cdecl Mem_Virtual_Managed_ReserveInternal(ulong64 para
   uint uVar4;
   uint uVar5;
   longlong lVar6;
-  ulonglong uVar7;
+  ulonglong size_00;
   uint7 uStack_37;
   undefined8 uStack_30;
   undefined8 uStack_28;
   undefined8 uStack_20;
   undefined8 local_18;
   
-  uVar7 = param_1 + 0xffff & 0xffffffffffff0000;
-  pvVar3 = PagedHeap<65536,64,1>::Allocate(&s_virtualReserveHeap,uVar7);
+  size_00 = size + 0xffff & 0xffffffffffff0000;
+  pvVar3 = PagedHeap<65536,64,1>::Allocate(&s_virtualReserveHeap,size_00);
   if (pvVar3 == (void *)0x0) {
     s_virtualAllocLock.writeThreadId = 0;
     ReleaseSRWLockExclusive((PSRWLOCK)&s_virtualAllocLock);
@@ -725,7 +723,7 @@ Mem_Virtual_Allocator * __cdecl Mem_Virtual_Managed_ReserveInternal(ulong64 para
   }
   lVar1 = s_virtualAllocations._4608_8_ * 0x48;
   *(void **)(&s_virtualAllocations.field_0x0 + lVar1) = pvVar3;
-  *(ulonglong *)(&s_virtualAllocations.field_0x8 + lVar1) = uVar7;
+  *(ulonglong *)(&s_virtualAllocations.field_0x8 + lVar1) = size_00;
   *(undefined8 *)(&s_virtualAllocations.field_0x10 + lVar1) = 0;
   ((Mem_PageRange *)(&s_virtualAllocations.field_0x18 + lVar1))->firstPageID = 0xffffffff;
   ((Mem_PageRange *)(&s_virtualAllocations.field_0x18 + lVar1))->lastPageID = 0xffffffff;
@@ -758,110 +756,110 @@ Mem_Virtual_Allocator * __cdecl Mem_Virtual_Managed_ReserveInternal(ulong64 para
 
 bool __cdecl
 Mem_Virtual_Managed_CommitInternal
-          (Mem_Virtual_Allocator *param_1,void *param_2,ulong64 param_3,void **param_4,
-          ulong64 *param_5,Mem_AllocFlags param_6,char *param_7,MemTrackType param_8)
+          (Mem_Virtual_Allocator *allocator,void *ptr,ulong64 size,void **outNewCommitPtr,
+          ulong64 *outNewCommitSize,Mem_AllocFlags flags,char *name,MemTrackType type)
 
 {
-  uchar *puVar1;
-  bool bVar2;
-  int iVar3;
-  uchar *puVar4;
-  ulong64 uVar5;
-  char *pcVar6;
+  uchar *end;
+  bool bVar1;
+  int line;
+  uchar *start;
+  ulong64 size_00;
+  char *expr;
   
-  if (param_4 == (void **)0x0) {
+  if (outNewCommitPtr == (void **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(outNewCommitPtr)","%s");
   }
-  if (param_5 == (ulong64 *)0x0) {
+  if (outNewCommitSize == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"(outNewCommitSize)","%s");
   }
-  if ((short)param_2 != 0) {
+  if ((short)ptr != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"(IsAligned( basePtr, MEM_VIRTUAL_PAGE_SIZE ))","%s");
   }
-  if ((short)param_3 != 0) {
+  if ((short)size != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(IsAligned( size, MEM_VIRTUAL_PAGE_SIZE ))","%s");
   }
-  if (param_3 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  puVar1 = (uchar *)((longlong)param_2 + param_3);
-  if ((param_1->m_pageRange).firstPageID == 0xffffffff) {
-    if ((param_1->m_pageRange).lastPageID != 0xffffffff) {
+  end = (uchar *)((longlong)ptr + size);
+  if ((allocator->m_pageRange).firstPageID == 0xffffffff) {
+    if ((allocator->m_pageRange).lastPageID != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xab,
                          ASSERT_TYPE_ASSERT,
                          "(allocator.m_pageRange.lastPageID == MEM_PAGEID_INVALID)","%s");
     }
-    if (param_2 != param_1->m_reservePtr) {
+    if (ptr != allocator->m_reservePtr) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xac,
                          ASSERT_TYPE_ASSERT,"(ptr == allocator.m_reservePtr)","%s");
     }
-    puVar4 = param_2;
-    if (param_1->m_commitSize != 0) {
-      iVar3 = 0xad;
-      pcVar6 = "(allocator.m_commitSize == 0)";
+    start = ptr;
+    if (allocator->m_commitSize != 0) {
+      line = 0xad;
+      expr = "(allocator.m_commitSize == 0)";
 LAB_140de9b08:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",iVar3,
-                         ASSERT_TYPE_ASSERT,pcVar6,"%s");
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",line,
+                         ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
   else {
-    puVar4 = param_1->m_reservePtr + param_1->m_commitSize;
-    if (puVar4 < param_2) {
+    start = allocator->m_reservePtr + allocator->m_commitSize;
+    if (start < ptr) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xb7,
                          ASSERT_TYPE_ASSERT,"","Cannot leave gaps in virtual memory");
     }
-    if ((puVar4 <= param_2) && (bVar2 = param_2 != puVar4, puVar4 = param_2, bVar2)) {
+    if ((start <= ptr) && (bVar1 = ptr != start, start = ptr, bVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xc0,
                          ASSERT_TYPE_ASSERT,"(startPtr == commitEnd)","%s");
     }
-    if (param_1->m_reservePtr + param_1->m_reserveSize < puVar1) {
-      iVar3 = 0xc1;
-      pcVar6 = "(endPtr <= ( allocator.m_reservePtr + allocator.m_reserveSize ))";
+    if (allocator->m_reservePtr + allocator->m_reserveSize < end) {
+      line = 0xc1;
+      expr = "(endPtr <= ( allocator.m_reservePtr + allocator.m_reserveSize ))";
       goto LAB_140de9b08;
     }
   }
-  if (puVar4 < puVar1) {
-    uVar5 = (longlong)puVar1 - (longlong)puVar4;
-    *param_4 = puVar4;
-    *param_5 = uVar5;
-    bVar2 = PMem_CommitMemoryPartial
-                      (PMEM_STACK_MEM_VIRTUAL,puVar4,puVar1,puVar4,(StreamerMemLoan *)0x0,
-                       &param_1->m_pageRange,param_7);
-    if (!bVar2) {
+  if (start < end) {
+    size_00 = (longlong)end - (longlong)start;
+    *outNewCommitPtr = start;
+    *outNewCommitSize = size_00;
+    bVar1 = PMem_CommitMemoryPartial
+                      (PMEM_STACK_MEM_VIRTUAL,start,end,start,(StreamerMemLoan *)0x0,
+                       &allocator->m_pageRange,name);
+    if (!bVar1) {
       return false;
     }
-    param_1->m_commitSize = (ulong64)(puVar1 + (param_1->m_commitSize - (longlong)puVar4));
+    allocator->m_commitSize = (ulong64)(end + (allocator->m_commitSize - (longlong)start));
     LOCK();
     UNLOCK();
     if (s_commitSize < 0) {
-      s_commitSize = s_commitSize + uVar5;
+      s_commitSize = s_commitSize + size_00;
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xd0,
                          ASSERT_TYPE_ASSERT,
                          "(Sys_InterlockedExchangeAdd64( &s_commitSize, truncate_cast<int64_t>( endPtr - startPtr ) ) >= 0)"
                          ,"%s");
     }
-    s_commitSize = s_commitSize + uVar5;
-    IWMem_Alloc(param_1->m_iwMemCommit,puVar4,uVar5);
+    s_commitSize = s_commitSize + size_00;
+    IWMem_Alloc(allocator->m_iwMemCommit,start,size_00);
   }
   else {
-    *param_4 = (void *)0x0;
-    *param_5 = 0;
+    *outNewCommitPtr = (void *)0x0;
+    *outNewCommitSize = 0;
   }
   return true;
 }
@@ -932,7 +930,7 @@ void __thiscall PagedHeap<65536,64,1>::VerifyBlocks(PagedHeap<65536,64,1> *this)
 // 140DE6700  AddFreeBlock  (universal/paged_heap.h:219)
 
 void __thiscall
-PagedHeap<65536,64,1>::AddFreeBlock(PagedHeap<65536,64,1> *this,uint param_1,uint param_2)
+PagedHeap<65536,64,1>::AddFreeBlock(PagedHeap<65536,64,1> *this,uint newFreeOffset,uint newFreeSize)
 
 {
   fixed_vector_map<unsigned_int,unsigned_int,65,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
@@ -952,17 +950,17 @@ PagedHeap<65536,64,1>::AddFreeBlock(PagedHeap<65536,64,1> *this,uint param_1,uin
   uint local_res8;
   uint uStackX_c;
   
-  if (param_2 == 0) {
+  if (newFreeSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0xde,
                        ASSERT_TYPE_ASSERT,"(newFreeSize)","%s");
   }
-  if (this->totalReservedPages <= param_1) {
+  if (this->totalReservedPages <= newFreeOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0xdf,
                        ASSERT_TYPE_ASSERT,"(newFreeOffset < totalReservedPages)","%s");
   }
-  if (this->totalReservedPages < param_1 + param_2) {
+  if (this->totalReservedPages < newFreeOffset + newFreeSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\paged_heap.h",0xe0,
                        ASSERT_TYPE_ASSERT,"(( newFreeOffset + newFreeSize ) <= totalReservedPages)",
@@ -974,7 +972,7 @@ PagedHeap<65536,64,1>::AddFreeBlock(PagedHeap<65536,64,1> *this,uint param_1,uin
   if (0 < lVar14) {
     do {
       lVar6 = lVar14 >> 1;
-      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < param_1) {
+      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < newFreeOffset) {
         pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,65,ntl::less<unsigned_int,unsigned_int>_>
                   *)(&pfVar9->field_0x8 + lVar6 * 8);
         lVar6 = lVar14 + (-1 - lVar6);
@@ -987,8 +985,8 @@ PagedHeap<65536,64,1>::AddFreeBlock(PagedHeap<65536,64,1> *this,uint param_1,uin
   pfVar8 = pfVar1;
   if (pfVar9 != (fixed_vector_map<unsigned_int,unsigned_int,65,ntl::less<unsigned_int,unsigned_int>_>
                  *)(&pfVar1->field_0x0 + lVar14 * 8)) {
-    if (*(uint *)pfVar9 == param_1 + param_2) {
-      param_2 = param_2 + *(int *)&pfVar9->field_0x4;
+    if (*(uint *)pfVar9 == newFreeOffset + newFreeSize) {
+      newFreeSize = newFreeSize + *(int *)&pfVar9->field_0x4;
       if (lVar14 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155
@@ -1068,9 +1066,9 @@ PagedHeap<65536,64,1>::AddFreeBlock(PagedHeap<65536,64,1> *this,uint param_1,uin
   }
   if ((pfVar8 != (fixed_vector_map<unsigned_int,unsigned_int,65,ntl::less<unsigned_int,unsigned_int>_>
                   *)(&pfVar1->field_0x0 + lVar14 * 8)) &&
-     (iVar5 = *(int *)&pfVar8->field_0x4, *(uint *)pfVar8 + iVar5 == param_1)) {
-    param_1 = param_1 - iVar5;
-    param_2 = param_2 + iVar5;
+     (iVar5 = *(int *)&pfVar8->field_0x4, *(uint *)pfVar8 + iVar5 == newFreeOffset)) {
+    newFreeOffset = newFreeOffset - iVar5;
+    newFreeSize = newFreeSize + iVar5;
     if (lVar14 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155,
@@ -1141,7 +1139,7 @@ PagedHeap<65536,64,1>::AddFreeBlock(PagedHeap<65536,64,1> *this,uint param_1,uin
   if (0 < lVar14) {
     do {
       lVar6 = lVar14 >> 1;
-      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < param_1) {
+      if (*(uint *)((longlong)&pfVar9->field_0x0 + lVar6 * 2 * 4) < newFreeOffset) {
         pfVar9 = (fixed_vector_map<unsigned_int,unsigned_int,65,ntl::less<unsigned_int,unsigned_int>_>
                   *)(&pfVar9->field_0x8 + lVar6 * 8);
         lVar6 = lVar14 + (-1 - lVar6);
@@ -1151,9 +1149,9 @@ PagedHeap<65536,64,1>::AddFreeBlock(PagedHeap<65536,64,1> *this,uint param_1,uin
     lVar14 = *(longlong *)&(this->freeBlocks).field_0x208;
   }
   if ((pfVar9 == (fixed_vector_map<unsigned_int,unsigned_int,65,ntl::less<unsigned_int,unsigned_int>_>
-                  *)(&pfVar1->field_0x0 + lVar14 * 8)) || (param_1 < *(uint *)pfVar9)) {
-    local_res8 = param_1;
-    uStackX_c = param_2;
+                  *)(&pfVar1->field_0x0 + lVar14 * 8)) || (newFreeOffset < *(uint *)pfVar9)) {
+    local_res8 = newFreeOffset;
+    uStackX_c = newFreeSize;
     if (lVar14 == 0x41) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x11c,
@@ -1210,7 +1208,7 @@ PagedHeap<65536,64,1>::AddFreeBlock(PagedHeap<65536,64,1> *this,uint param_1,uin
     }
     puVar3 = &(this->freeBlocks).field_0x208;
     *(longlong *)puVar3 = *(longlong *)puVar3 + 1;
-    *(ulonglong *)pfVar9 = CONCAT44(param_2,param_1);
+    *(ulonglong *)pfVar9 = CONCAT44(newFreeSize,newFreeOffset);
   }
   return;
 }
@@ -1224,7 +1222,7 @@ PagedHeap<65536,64,1>::AddFreeBlock(PagedHeap<65536,64,1> *this,uint param_1,uin
 /* WARNING: Removing unreachable block (ram,0x000140de9fa0) */
 
 void __cdecl
-Mem_Virtual_Managed_DecommitInternal(Mem_Virtual_Allocator *param_1,void *param_2,ulong64 param_3)
+Mem_Virtual_Managed_DecommitInternal(Mem_Virtual_Allocator *allocator,void *ptr,ulong64 size)
 
 {
   Mem_PageID MVar1;
@@ -1236,23 +1234,23 @@ Mem_Virtual_Managed_DecommitInternal(Mem_Virtual_Allocator *param_1,void *param_
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_88;
-  if ((short)param_2 != 0) {
+  if ((short)ptr != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(IsAligned( basePtr, MEM_VIRTUAL_PAGE_SIZE ))","%s");
   }
-  if ((short)param_3 != 0) {
+  if ((short)size != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"(IsAligned( size, MEM_VIRTUAL_PAGE_SIZE ))","%s");
   }
-  if (param_3 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xec,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  MVar1 = (param_1->m_pageRange).lastPageID;
-  if ((param_1->m_pageRange).firstPageID == 0xffffffff) {
+  MVar1 = (allocator->m_pageRange).lastPageID;
+  if ((allocator->m_pageRange).firstPageID == 0xffffffff) {
     if (MVar1 != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xf1,
@@ -1267,30 +1265,30 @@ Mem_Virtual_Managed_DecommitInternal(Mem_Virtual_Allocator *param_1,void *param_
                          ASSERT_TYPE_ASSERT,
                          "(allocator.m_pageRange.lastPageID != MEM_PAGEID_INVALID)","%s");
     }
-    puVar3 = param_1->m_reservePtr + param_1->m_commitSize;
-    puVar4 = (uchar *)(param_3 + (longlong)param_2);
-    if (param_2 < param_1->m_reservePtr) {
+    puVar3 = allocator->m_reservePtr + allocator->m_commitSize;
+    puVar4 = (uchar *)(size + (longlong)ptr);
+    if (ptr < allocator->m_reservePtr) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xfd,
                          ASSERT_TYPE_ASSERT,"(startPtr >= allocator.m_reservePtr)","%s");
     }
-    if (param_1->m_reservePtr + param_1->m_reserveSize < puVar4) {
+    if (allocator->m_reservePtr + allocator->m_reserveSize < puVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0xfe,
                          ASSERT_TYPE_ASSERT,
                          "(endPtr <= ( allocator.m_reservePtr + allocator.m_reserveSize ))","%s");
     }
-    if (param_2 < puVar3) {
+    if (ptr < puVar3) {
       if (puVar4 <= puVar3) {
         puVar3 = puVar4;
       }
-      if (puVar3 != param_2) {
-        if (param_2 < param_1->m_reservePtr) {
+      if (puVar3 != ptr) {
+        if (ptr < allocator->m_reservePtr) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x112,
                              ASSERT_TYPE_ASSERT,"(startPtr >= allocator.m_reservePtr)","%s");
         }
-        if (param_1->m_commitSize < (ulonglong)((longlong)param_2 - (longlong)param_1->m_reservePtr)
+        if (allocator->m_commitSize < (ulonglong)((longlong)ptr - (longlong)allocator->m_reservePtr)
            ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x113,
@@ -1299,7 +1297,7 @@ Mem_Virtual_Managed_DecommitInternal(Mem_Virtual_Allocator *param_1,void *param_
                              ,"%s");
         }
         LOCK();
-        lVar2 = (longlong)param_2 + (s_commitSize - (longlong)puVar3);
+        lVar2 = (longlong)ptr + (s_commitSize - (longlong)puVar3);
         UNLOCK();
         if (s_commitSize < 0) {
           s_commitSize = lVar2;
@@ -1310,12 +1308,12 @@ Mem_Virtual_Managed_DecommitInternal(Mem_Virtual_Allocator *param_1,void *param_
                              ,"%s");
         }
         s_commitSize = lVar2;
-        IWMem_FreeRange(param_1->m_iwMemCommit,param_2,(longlong)puVar3 - (longlong)param_2);
+        IWMem_FreeRange(allocator->m_iwMemCommit,ptr,(longlong)puVar3 - (longlong)ptr);
         PMem_DecommitMemoryPartial
-                  (&local_58,PMEM_STACK_MEM_VIRTUAL,param_2,puVar3,param_1->m_reservePtr,
-                   &param_1->m_pageRange);
+                  (&local_58,PMEM_STACK_MEM_VIRTUAL,ptr,puVar3,allocator->m_reservePtr,
+                   &allocator->m_pageRange);
         StreamerMemLoan::~StreamerMemLoan(&local_58);
-        param_1->m_commitSize = (longlong)param_2 - (longlong)param_1->m_reservePtr;
+        allocator->m_commitSize = (longlong)ptr - (longlong)allocator->m_reservePtr;
       }
     }
   }
@@ -1354,61 +1352,59 @@ void __cdecl Mem_Virtual_Init(void)
 // 140DEA5F0  Mem_Virtual_Reserve  (memory/mem_virtual.cpp:307)
 // global s_virtualAllocLock 14b2ca89c HighGlobal threadId_t (4)
 
-void * __cdecl Mem_Virtual_Reserve(ulong64 param_1,char *param_2,MemTrackType param_3)
+void * __cdecl Mem_Virtual_Reserve(ulong64 size,char *name,MemTrackType type)
 
 {
-  uchar *puVar1;
-  Mem_Virtual_Allocator *pMVar2;
+  uchar *ptr;
+  Mem_Virtual_Allocator *alloc;
   
   Profile_Begin(0x239);
   Mem_Virtual_Managed_Lock();
-  pMVar2 = Mem_Virtual_Managed_ReserveInternal(param_1);
-  Mem_Virtual_Managed_SetTrack(pMVar2,param_2,param_3);
-  puVar1 = pMVar2->m_reservePtr;
-  IWMem_Allocator_CreateFixed
-            (&pMVar2->m_iwMemCommit,param_2,PageCommit,puVar1,pMVar2->m_reserveSize);
+  alloc = Mem_Virtual_Managed_ReserveInternal(size);
+  Mem_Virtual_Managed_SetTrack(alloc,name,type);
+  ptr = alloc->m_reservePtr;
+  IWMem_Allocator_CreateFixed(&alloc->m_iwMemCommit,name,PageCommit,ptr,alloc->m_reserveSize);
   s_virtualAllocLock.writeThreadId = 0;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_virtualAllocLock);
   Sys_CheckReleaseLock(&s_virtualAllocLock);
   Profile_EndInternal((double *)0x0);
-  return puVar1;
+  return ptr;
 }
 
 
 // 140DEA740  Mem_Virtual_TryAlloc  (memory/mem_virtual.cpp:338)
 // global s_virtualAllocLock 14b2ca89c HighGlobal threadId_t (4)
 
-void * __cdecl Mem_Virtual_TryAlloc(ulong64 param_1,char *param_2,MemTrackType param_3)
+void * __cdecl Mem_Virtual_TryAlloc(ulong64 size,char *name,MemTrackType type)
 
 {
   bool bVar1;
-  Mem_Virtual_Allocator *pMVar2;
-  ulonglong uVar3;
+  Mem_Virtual_Allocator *alloc;
+  ulonglong size_00;
   size_t local_res8;
   uchar *local_res20;
   
   Profile_Begin(0x239);
-  uVar3 = param_1 + 0xffff & 0xffffffffffff0000;
+  size_00 = size + 0xffff & 0xffffffffffff0000;
   Mem_Virtual_Managed_Lock();
-  pMVar2 = Mem_Virtual_Managed_ReserveInternal(uVar3);
-  Mem_Virtual_Managed_SetTrack(pMVar2,param_2,param_3);
-  IWMem_Allocator_CreateFixed(&pMVar2->m_iwMemCommit,param_2,PageCommit,pMVar2->m_reservePtr,uVar3);
+  alloc = Mem_Virtual_Managed_ReserveInternal(size_00);
+  Mem_Virtual_Managed_SetTrack(alloc,name,type);
+  IWMem_Allocator_CreateFixed(&alloc->m_iwMemCommit,name,PageCommit,alloc->m_reservePtr,size_00);
   bVar1 = Mem_Virtual_Managed_CommitInternal
-                    (pMVar2,pMVar2->m_reservePtr,uVar3,&local_res20,&local_res8,MEM_ALLOC_FLAG_NONE,
-                     param_2,param_3);
+                    (alloc,alloc->m_reservePtr,size_00,&local_res20,&local_res8,MEM_ALLOC_FLAG_NONE,
+                     name,type);
   if (bVar1) {
-    pMVar2->m_singleAlloc = true;
-    IWMem_Allocator_CreateFixed
-              (&pMVar2->m_iwMemSingleAlloc,param_2,Stack,pMVar2->m_reservePtr,uVar3);
-    IWMem_Profile_Push(param_2);
-    IWMem_Alloc(pMVar2->m_iwMemSingleAlloc,pMVar2->m_reservePtr,param_1);
+    alloc->m_singleAlloc = true;
+    IWMem_Allocator_CreateFixed(&alloc->m_iwMemSingleAlloc,name,Stack,alloc->m_reservePtr,size_00);
+    IWMem_Profile_Push(name);
+    IWMem_Alloc(alloc->m_iwMemSingleAlloc,alloc->m_reservePtr,size);
     IWMem_Profile_Pop();
-    if (pMVar2->m_reservePtr != local_res20) {
+    if (alloc->m_reservePtr != local_res20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x172,
                          ASSERT_TYPE_ASSERT,"(allocator.m_reservePtr == newCommitPtr)","%s");
     }
-    if (pMVar2->m_commitSize != local_res8) {
+    if (alloc->m_commitSize != local_res8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x173,
                          ASSERT_TYPE_ASSERT,"(allocator.m_commitSize == newCommitSize)","%s");
@@ -1422,7 +1418,7 @@ void * __cdecl Mem_Virtual_TryAlloc(ulong64 param_1,char *param_2,MemTrackType p
     Profile_EndInternal((double *)0x0);
   }
   else {
-    Mem_Virtual_Free(pMVar2->m_reservePtr);
+    Mem_Virtual_Free(alloc->m_reservePtr);
     Profile_EndInternal((double *)0x0);
     local_res20 = (uchar *)0x0;
   }
@@ -1433,38 +1429,37 @@ void * __cdecl Mem_Virtual_TryAlloc(ulong64 param_1,char *param_2,MemTrackType p
 // 140DE8480  Mem_Virtual_Alloc  (memory/mem_virtual.cpp:400)
 // global s_virtualAllocLock 14b2ca89c HighGlobal threadId_t (4)
 
-void * __cdecl Mem_Virtual_Alloc(ulong64 param_1,char *param_2,MemTrackType param_3)
+void * __cdecl Mem_Virtual_Alloc(ulong64 size,char *name,MemTrackType type)
 
 {
   bool bVar1;
-  Mem_Virtual_Allocator *pMVar2;
-  uchar *puVar3;
-  ulonglong uVar4;
+  Mem_Virtual_Allocator *alloc;
+  uchar *puVar2;
+  ulonglong size_00;
   size_t local_res8;
   uchar *local_res20;
   
   Profile_Begin(0x239);
-  uVar4 = param_1 + 0xffff & 0xffffffffffff0000;
+  size_00 = size + 0xffff & 0xffffffffffff0000;
   Mem_Virtual_Managed_Lock();
-  pMVar2 = Mem_Virtual_Managed_ReserveInternal(uVar4);
-  Mem_Virtual_Managed_SetTrack(pMVar2,param_2,param_3);
-  IWMem_Allocator_CreateFixed(&pMVar2->m_iwMemCommit,param_2,PageCommit,pMVar2->m_reservePtr,uVar4);
+  alloc = Mem_Virtual_Managed_ReserveInternal(size_00);
+  Mem_Virtual_Managed_SetTrack(alloc,name,type);
+  IWMem_Allocator_CreateFixed(&alloc->m_iwMemCommit,name,PageCommit,alloc->m_reservePtr,size_00);
   bVar1 = Mem_Virtual_Managed_CommitInternal
-                    (pMVar2,pMVar2->m_reservePtr,uVar4,&local_res20,&local_res8,MEM_ALLOC_FLAG_NONE,
-                     param_2,param_3);
+                    (alloc,alloc->m_reservePtr,size_00,&local_res20,&local_res8,MEM_ALLOC_FLAG_NONE,
+                     name,type);
   if (bVar1) {
-    pMVar2->m_singleAlloc = true;
-    IWMem_Allocator_CreateFixed
-              (&pMVar2->m_iwMemSingleAlloc,param_2,Stack,pMVar2->m_reservePtr,uVar4);
-    IWMem_Profile_Push(param_2);
-    IWMem_Alloc(pMVar2->m_iwMemSingleAlloc,pMVar2->m_reservePtr,param_1);
+    alloc->m_singleAlloc = true;
+    IWMem_Allocator_CreateFixed(&alloc->m_iwMemSingleAlloc,name,Stack,alloc->m_reservePtr,size_00);
+    IWMem_Profile_Push(name);
+    IWMem_Alloc(alloc->m_iwMemSingleAlloc,alloc->m_reservePtr,size);
     IWMem_Profile_Pop();
-    if (pMVar2->m_reservePtr != local_res20) {
+    if (alloc->m_reservePtr != local_res20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x172,
                          ASSERT_TYPE_ASSERT,"(allocator.m_reservePtr == newCommitPtr)","%s");
     }
-    if (pMVar2->m_commitSize != local_res8) {
+    if (alloc->m_commitSize != local_res8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x173,
                          ASSERT_TYPE_ASSERT,"(allocator.m_commitSize == newCommitSize)","%s");
@@ -1475,19 +1470,19 @@ void * __cdecl Mem_Virtual_Alloc(ulong64 param_1,char *param_2,MemTrackType para
   Sys_CheckReleaseLock(&s_virtualAllocLock);
   if (bVar1) {
     memset(local_res20,0,local_res8);
-    puVar3 = local_res20;
+    puVar2 = local_res20;
   }
   else {
-    Mem_Virtual_Free(pMVar2->m_reservePtr);
-    puVar3 = (uchar *)0x0;
+    Mem_Virtual_Free(alloc->m_reservePtr);
+    puVar2 = (uchar *)0x0;
   }
   Profile_EndInternal((double *)0x0);
-  if (puVar3 == (uchar *)0x0) {
+  if (puVar2 == (uchar *)0x0) {
     Mem_Error_CannotAlloc_Dev
               (VIRTUAL,"Mem_Virtual_Alloc",
                "c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x195,"size=%zu");
   }
-  return puVar3;
+  return puVar2;
 }
 
 
@@ -1495,24 +1490,22 @@ void * __cdecl Mem_Virtual_Alloc(ulong64 param_1,char *param_2,MemTrackType para
 // global s_virtualAllocLock 14b2ca89c HighGlobal threadId_t (4)
 
 void __cdecl
-Mem_Virtual_Commit(void *param_1,ulong64 param_2,Mem_AllocFlags param_3,char *param_4,
-                  MemTrackType param_5)
+Mem_Virtual_Commit(void *ptr,ulong64 size,Mem_AllocFlags flags,char *name,MemTrackType type)
 
 {
   bool bVar1;
   bool bVar2;
-  Mem_Virtual_Allocator *this;
+  Mem_Virtual_Allocator *alloc;
   size_t local_18;
   void *local_10;
   
   Profile_Begin(0x239);
   Mem_Virtual_Managed_Lock();
-  this = Mem_Virtual_Managed_FindAllocator(param_1);
-  Mem_Virtual_Managed_CheckEndIsWithin(this,param_1,param_2);
-  bVar1 = Mem_Virtual_Managed_CommitInternal
-                    (this,param_1,param_2,&local_10,&local_18,param_3,param_4,param_5);
+  alloc = Mem_Virtual_Managed_FindAllocator(ptr);
+  Mem_Virtual_Managed_CheckEndIsWithin(alloc,ptr,size);
+  bVar1 = Mem_Virtual_Managed_CommitInternal(alloc,ptr,size,&local_10,&local_18,flags,name,type);
   if ((bVar1) && (local_10 != (void *)0x0)) {
-    bVar2 = Mem_Virtual_Allocator::IsPtrInside(this,local_10);
+    bVar2 = Mem_Virtual_Allocator::IsPtrInside(alloc,local_10);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x1ac,
@@ -1529,7 +1522,7 @@ Mem_Virtual_Commit(void *param_1,ulong64 param_2,Mem_AllocFlags param_3,char *pa
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x1b6,
                            ASSERT_TYPE_ASSERT,"(newCommitSize)","%s");
       }
-      if ((~(byte)param_3 & 1) == 0) {
+      if ((~(byte)flags & 1) == 0) {
         DebugWipe(local_10,local_18);
       }
       else {
@@ -1555,16 +1548,16 @@ Mem_Virtual_Commit(void *param_1,ulong64 param_2,Mem_AllocFlags param_3,char *pa
 // 140DE8970  Mem_Virtual_Decommit  (memory/mem_virtual.cpp:463)
 // global s_virtualAllocLock 14b2ca89c HighGlobal threadId_t (4)
 
-void __cdecl Mem_Virtual_Decommit(void *param_1,ulong64 param_2)
+void __cdecl Mem_Virtual_Decommit(void *ptr,ulong64 size)
 
 {
-  Mem_Virtual_Allocator *pMVar1;
+  Mem_Virtual_Allocator *alloc;
   
   Profile_Begin(0x239);
   Mem_Virtual_Managed_Lock();
-  pMVar1 = Mem_Virtual_Managed_FindAllocator(param_1);
-  Mem_Virtual_Managed_CheckEndIsWithin(pMVar1,param_1,param_2);
-  Mem_Virtual_Managed_DecommitInternal(pMVar1,param_1,param_2);
+  alloc = Mem_Virtual_Managed_FindAllocator(ptr);
+  Mem_Virtual_Managed_CheckEndIsWithin(alloc,ptr,size);
+  Mem_Virtual_Managed_DecommitInternal(alloc,ptr,size);
   s_virtualAllocLock.writeThreadId = 0;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_virtualAllocLock);
   Sys_CheckReleaseLock(&s_virtualAllocLock);
@@ -1576,13 +1569,13 @@ void __cdecl Mem_Virtual_Decommit(void *param_1,ulong64 param_2)
 // 140DEA6C0  Mem_Virtual_SetMinimalTracking  (memory/mem_virtual.cpp:478)
 // global s_virtualAllocLock 14b2ca89c HighGlobal threadId_t (4)
 
-void __cdecl Mem_Virtual_SetMinimalTracking(void *param_1)
+void __cdecl Mem_Virtual_SetMinimalTracking(void *ptr)
 
 {
   Mem_Virtual_Allocator *pMVar1;
   
   Mem_Virtual_Managed_Lock();
-  pMVar1 = Mem_Virtual_Managed_FindAllocator(param_1);
+  pMVar1 = Mem_Virtual_Managed_FindAllocator(ptr);
   IWMem_Allocator_SetFlag(pMVar1->m_iwMemCommit,ForceNoCallstacks);
   IWMem_Allocator_SetFlag(pMVar1->m_iwMemCommit,MinimalTracking);
   s_virtualAllocLock.writeThreadId = 0;
@@ -1596,107 +1589,107 @@ void __cdecl Mem_Virtual_SetMinimalTracking(void *param_1)
 // global s_virtualAllocations 14b2ca880 HighGlobal undefined8 (8)
 // global s_virtualAllocLock 14b2ca89c HighGlobal threadId_t (4)
 
-void __cdecl Mem_Virtual_Free(void *param_1)
+void __cdecl Mem_Virtual_Free(void *ptr)
 
 {
   fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar1;
-  IWMemID IVar2;
-  IWMemID IVar3;
+  IWMemID allocatorID;
+  IWMemID allocatorID_00;
+  undefined8 uVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  undefined8 uVar6;
-  fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar7;
-  fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar8;
-  undefined1 *puVar9;
+  fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar5;
+  fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar6;
+  undefined1 *puVar7;
   
   Profile_Begin(0x239);
-  if ((short)param_1 != 0) {
+  if ((short)ptr != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x1ed,
                        ASSERT_TYPE_ASSERT,"(IsAligned( basePtr, MEM_VIRTUAL_PAGE_SIZE ))","%s");
   }
   Mem_Virtual_Managed_Lock();
-  pfVar7 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)Mem_Virtual_Managed_FindAllocator(param_1);
-  if (pfVar7->field_0x20 != '\0') {
-    IVar2.address = *(uint6 *)&pfVar7->field_0x30;
-    IVar2.index = *(ushort *)&pfVar7->field_0x36;
-    IWMem_Allocator_Destroy(IVar2);
+  pfVar5 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)Mem_Virtual_Managed_FindAllocator(ptr);
+  if (pfVar5->field_0x20 != '\0') {
+    allocatorID.address = *(uint6 *)&pfVar5->field_0x30;
+    allocatorID.index = *(ushort *)&pfVar5->field_0x36;
+    IWMem_Allocator_Destroy(allocatorID);
   }
   Mem_Virtual_Managed_DecommitInternal
-            ((Mem_Virtual_Allocator *)pfVar7,param_1,*(ulong64 *)&pfVar7->field_0x8);
-  if (*(longlong *)&pfVar7->field_0x10 != 0) {
+            ((Mem_Virtual_Allocator *)pfVar5,ptr,*(ulong64 *)&pfVar5->field_0x8);
+  if (*(longlong *)&pfVar5->field_0x10 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"( allocator.m_commitSize ) == ( 0 )",
                        "%s == %s\n\t%llu, %llu");
   }
-  IVar3.address = *(uint6 *)&pfVar7->field_0x28;
-  IVar3.index = *(ushort *)&pfVar7->field_0x2e;
-  IWMem_Allocator_Destroy(IVar3);
-  PagedHeap<65536,64,1>::Free(&s_virtualReserveHeap,param_1);
+  allocatorID_00.address = *(uint6 *)&pfVar5->field_0x28;
+  allocatorID_00.index = *(ushort *)&pfVar5->field_0x2e;
+  IWMem_Allocator_Destroy(allocatorID_00);
+  PagedHeap<65536,64,1>::Free(&s_virtualReserveHeap,ptr);
   if (s_virtualAllocations._4608_8_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if ((pfVar7 < &s_virtualAllocations) ||
+  if ((pfVar5 < &s_virtualAllocations) ||
      ((fixed_vector<Mem_Virtual_Allocator,64,0> *)
-      (&s_virtualAllocations.field_0x0 + s_virtualAllocations._4608_8_ * 0x48) < pfVar7)) {
+      (&s_virtualAllocations.field_0x0 + s_virtualAllocations._4608_8_ * 0x48) < pfVar5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ee,
                        ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )","%s");
   }
-  puVar9 = &pfVar7[-0x125ddf].field_0x678;
-  if (puVar9 != (undefined1 *)(((ulonglong)puVar9 / 0x48) * 0x48)) {
+  puVar7 = &pfVar5[-0x125ddf].field_0x678;
+  if (puVar7 != (undefined1 *)(((ulonglong)puVar7 / 0x48) * 0x48)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ef,
                        ASSERT_TYPE_ASSERT,
                        "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                        ,"%s");
   }
-  if (pfVar7 == (fixed_vector<Mem_Virtual_Allocator,64,0> *)
+  if (pfVar5 == (fixed_vector<Mem_Virtual_Allocator,64,0> *)
                 (&s_virtualAllocations.field_0x0 + s_virtualAllocations._4608_8_ * 0x48)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x157,
                        ASSERT_TYPE_ASSERT,"( citer != end() )","%s");
   }
-  pfVar7 = &s_virtualAllocations;
+  pfVar5 = &s_virtualAllocations;
   if (s_virtualAllocations._4608_8_ != 0) {
-    pfVar7 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)
-             (&s_virtualAllocations.field_0x0 + ((longlong)puVar9 / 0x48) * 0x48);
+    pfVar5 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)
+             (&s_virtualAllocations.field_0x0 + ((longlong)puVar7 / 0x48) * 0x48);
   }
-  pfVar8 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar7->field_0x48;
+  pfVar6 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar5->field_0x48;
   pfVar1 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)
            (&s_virtualAllocations.field_0x0 + s_virtualAllocations._4608_8_ * 0x48);
-  if (pfVar8 == pfVar7) {
+  if (pfVar6 == pfVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1cc,
                        ASSERT_TYPE_ASSERT,"( first != result )","%s");
   }
-  if (pfVar1 == pfVar7) {
+  if (pfVar1 == pfVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1cd,
                        ASSERT_TYPE_ASSERT,"( last != result )","%s");
   }
-  if (pfVar8 <= pfVar1) {
-    for (; pfVar8 < pfVar1; pfVar8 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar8->field_0x48
+  if (pfVar6 <= pfVar1) {
+    for (; pfVar6 < pfVar1; pfVar6 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar6->field_0x48
         ) {
-      uVar4 = *(undefined8 *)&pfVar8->field_0x8;
-      uVar5 = *(undefined8 *)&pfVar8->field_0x10;
-      uVar6 = *(undefined8 *)&pfVar8->field_0x18;
-      *(undefined8 *)pfVar7 = *(undefined8 *)pfVar8;
-      *(undefined8 *)&pfVar7->field_0x8 = uVar4;
-      *(undefined8 *)&pfVar7->field_0x10 = uVar5;
-      *(undefined8 *)&pfVar7->field_0x18 = uVar6;
-      uVar4 = *(undefined8 *)&pfVar8->field_0x28;
-      uVar5 = *(undefined8 *)&pfVar8->field_0x30;
-      uVar6 = *(undefined8 *)&pfVar8->field_0x38;
-      *(undefined8 *)&pfVar7->field_0x20 = *(undefined8 *)&pfVar8->field_0x20;
-      *(undefined8 *)&pfVar7->field_0x28 = uVar4;
-      *(undefined8 *)&pfVar7->field_0x30 = uVar5;
-      *(undefined8 *)&pfVar7->field_0x38 = uVar6;
-      *(undefined8 *)&pfVar7->field_0x40 = *(undefined8 *)&pfVar8->field_0x40;
-      pfVar7 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar7->field_0x48;
+      uVar2 = *(undefined8 *)&pfVar6->field_0x8;
+      uVar3 = *(undefined8 *)&pfVar6->field_0x10;
+      uVar4 = *(undefined8 *)&pfVar6->field_0x18;
+      *(undefined8 *)pfVar5 = *(undefined8 *)pfVar6;
+      *(undefined8 *)&pfVar5->field_0x8 = uVar2;
+      *(undefined8 *)&pfVar5->field_0x10 = uVar3;
+      *(undefined8 *)&pfVar5->field_0x18 = uVar4;
+      uVar2 = *(undefined8 *)&pfVar6->field_0x28;
+      uVar3 = *(undefined8 *)&pfVar6->field_0x30;
+      uVar4 = *(undefined8 *)&pfVar6->field_0x38;
+      *(undefined8 *)&pfVar5->field_0x20 = *(undefined8 *)&pfVar6->field_0x20;
+      *(undefined8 *)&pfVar5->field_0x28 = uVar2;
+      *(undefined8 *)&pfVar5->field_0x30 = uVar3;
+      *(undefined8 *)&pfVar5->field_0x38 = uVar4;
+      *(undefined8 *)&pfVar5->field_0x40 = *(undefined8 *)&pfVar6->field_0x40;
+      pfVar5 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar5->field_0x48;
     }
     s_virtualAllocations._4608_8_ = s_virtualAllocations._4608_8_ + -1;
     s_virtualAllocLock.writeThreadId = 0;
@@ -1719,7 +1712,7 @@ void __cdecl Mem_Virtual_Free(void *param_1)
 /* WARNING: Removing unreachable block (ram,0x000140de8e53) */
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl Mem_Virtual_ForEachVirtualAlloc(_func___cdecl_void_char_ptr_ulong64 *param_1)
+void __cdecl Mem_Virtual_ForEachVirtualAlloc(_func___cdecl_void_char_ptr_ulong64 *callback)
 
 {
   fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar1;
@@ -1741,7 +1734,7 @@ void __cdecl Mem_Virtual_ForEachVirtualAlloc(_func___cdecl_void_char_ptr_ulong64
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
   uVar8 = 0;
   local_48 = 0;
-  if (param_1 == (_func___cdecl_void_char_ptr_ulong64 *)0x0) {
+  if (callback == (_func___cdecl_void_char_ptr_ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x20f,
                        ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -1838,7 +1831,7 @@ void __cdecl Mem_Virtual_ForEachVirtualAlloc(_func___cdecl_void_char_ptr_ulong64
       } while (pfVar1 != (fixed_vector<Mem_Virtual_Allocator,64,0> *)
                          (&s_virtualAllocations.field_0x0 + s_virtualAllocations._4608_8_ * 0x48));
       if (uVar6 != 0) {
-        (*param_1)((char *)*puVar11,uVar6);
+        (*callback)((char *)*puVar11,uVar6);
       }
     }
   }

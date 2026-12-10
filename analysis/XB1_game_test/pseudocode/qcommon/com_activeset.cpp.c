@@ -16,36 +16,36 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140F43AB0  Allocate  (qcommon/com_activeset.cpp:44)
 
-void __thiscall ActiveSet::Allocate(ActiveSet *this,HunkUser *param_1,uint param_2,uint param_3)
+void __thiscall ActiveSet::Allocate(ActiveSet *this,HunkUser *hunkUser,uint idMax,uint countMax)
 
 {
   uint uVar1;
   uint *puVar2;
   
-  if (param_1 == (HunkUser *)0x0) {
+  if (hunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(hunkUser)","%s");
   }
-  if (119999 < param_2) {
+  if (119999 < idMax) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(idMax < ( 120000 ))","%s");
   }
-  this->m_idMax = param_2;
+  this->m_idMax = idMax;
   this->m_words = 0;
   this->m_bitsActive = (uint *)0x0;
-  this->m_countMax = param_3;
+  this->m_countMax = countMax;
   this->m_overflowActivationCount = 0;
   this->m_overflowActivationIds = (uint *)0x0;
-  if (param_2 != 0) {
-    uVar1 = (param_2 >> 5) + 1;
+  if (idMax != 0) {
+    uVar1 = (idMax >> 5) + 1;
     this->m_words = uVar1;
-    puVar2 = Mem_HunkUser_AllocInternal(param_1,(ulonglong)uVar1 << 2,4,"ActiveSet::Allocate");
+    puVar2 = Mem_HunkUser_AllocInternal(hunkUser,(ulonglong)uVar1 << 2,4,"ActiveSet::Allocate");
     this->m_bitsActive = puVar2;
     if (this->m_countMax != 0) {
       puVar2 = Mem_HunkUser_AllocInternal
-                         (param_1,(ulonglong)this->m_countMax << 2,4,"ActiveSet::Allocate");
+                         (hunkUser,(ulonglong)this->m_countMax << 2,4,"ActiveSet::Allocate");
       this->m_overflowActivationIds = puVar2;
     }
     if (this->m_bitsActive != (uint *)0x0) {
@@ -103,7 +103,7 @@ void __thiscall ActiveSet::Clear(ActiveSet *this)
 
 // 140F44110  CheckActive  (qcommon/com_activeset.cpp:114)
 
-bool __thiscall ActiveSet::CheckActive(ActiveSet *this,uint param_1)
+bool __thiscall ActiveSet::CheckActive(ActiveSet *this,uint id)
 
 {
   if (this->m_bitsActive == (uint *)0x0) {
@@ -111,7 +111,7 @@ bool __thiscall ActiveSet::CheckActive(ActiveSet *this,uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"(m_bitsActive)","%s");
   }
-  if (this->m_idMax <= param_1) {
+  if (this->m_idMax <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(id < m_idMax)","%s");
@@ -121,7 +121,7 @@ bool __thiscall ActiveSet::CheckActive(ActiveSet *this,uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  return (this->m_bitsActive[(longlong)(int)param_1 >> 5] >> (param_1 & 0x1f) & 1) != 0;
+  return (this->m_bitsActive[(longlong)(int)id >> 5] >> (id & 0x1f) & 1) != 0;
 }
 
 
@@ -202,7 +202,7 @@ void __thiscall ActiveSet::BroadphaseBegin(ActiveSet *this)
 // global s_activeSetPendingBiggest 14b88eda0 HighGlobal uint (4)
 
 void __thiscall
-ActiveSet::BroadphaseAdd(ActiveSet *this,uint param_1,vec3_t *param_2,float param_3,vec3_t *param_4)
+ActiveSet::BroadphaseAdd(ActiveSet *this,uint id,vec3_t *origin,float radius,vec3_t *viewPos)
 
 {
   uint uVar1;
@@ -212,41 +212,41 @@ ActiveSet::BroadphaseAdd(ActiveSet *this,uint param_1,vec3_t *param_2,float para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(m_bitsActive)","%s");
   }
-  if (this->m_idMax <= param_1) {
+  if (this->m_idMax <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"(id < m_idMax)","%s");
   }
-  if ((param_2->v[1] - param_4->v[1]) * (param_2->v[1] - param_4->v[1]) +
-      (param_2->v[0] - param_4->v[0]) * (param_2->v[0] - param_4->v[0]) +
-      (param_2->v[2] - param_4->v[2]) * (param_2->v[2] - param_4->v[2]) <= param_3 * param_3) {
-    if (119999 < param_1) {
+  if ((origin->v[1] - viewPos->v[1]) * (origin->v[1] - viewPos->v[1]) +
+      (origin->v[0] - viewPos->v[0]) * (origin->v[0] - viewPos->v[0]) +
+      (origin->v[2] - viewPos->v[2]) * (origin->v[2] - viewPos->v[2]) <= radius * radius) {
+    if (119999 < id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xe,
                          ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                          "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
     }
-    uVar1 = 1 << ((byte)param_1 & 0x1f);
-    if ((s_activeSetPendingBits[(longlong)(int)param_1 >> 5] & uVar1) != 0) {
+    uVar1 = 1 << ((byte)id & 0x1f);
+    if ((s_activeSetPendingBits[(longlong)(int)id >> 5] & uVar1) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0xb2,
                          ASSERT_TYPE_ASSERT,
                          "(!Com_BitCheckAssert( s_activeSetPendingBits, id, std::extent<decltype( s_activeSetPendingBits )>::value ? sizeof( decltype( s_activeSetPendingBits ) ) : 0 ))"
                          ,"%s");
     }
-    if (119999 < param_1) {
+    if (119999 < id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x16,
                          ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                          "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
     }
-    s_activeSetPendingBits[(longlong)(int)param_1 >> 5] =
-         s_activeSetPendingBits[(longlong)(int)param_1 >> 5] | uVar1;
-    if ((s_activeSetPendingCount == 0) || (param_1 < s_activeSetPendingSmallest)) {
-      s_activeSetPendingSmallest = param_1;
+    s_activeSetPendingBits[(longlong)(int)id >> 5] =
+         s_activeSetPendingBits[(longlong)(int)id >> 5] | uVar1;
+    if ((s_activeSetPendingCount == 0) || (id < s_activeSetPendingSmallest)) {
+      s_activeSetPendingSmallest = id;
     }
-    if ((s_activeSetPendingCount == 0) || (s_activeSetPendingBiggest < param_1)) {
-      s_activeSetPendingBiggest = param_1;
+    if ((s_activeSetPendingCount == 0) || (s_activeSetPendingBiggest < id)) {
+      s_activeSetPendingBiggest = id;
     }
     s_activeSetPendingCount = s_activeSetPendingCount + 1;
   }
@@ -274,9 +274,9 @@ void __thiscall ActiveSet::BroadphaseEnd(ActiveSet *this)
 
 void __thiscall
 ActiveSet::DeltaIterate
-          (ActiveSet *this,LocalClientNum_t param_1,
-          _func___cdecl_bool_LocalClientNum_t_uint *param_2,
-          _func___cdecl_bool_LocalClientNum_t_uint *param_3)
+          (ActiveSet *this,LocalClientNum_t localClientNum,
+          _func___cdecl_bool_LocalClientNum_t_uint *funcActivate,
+          _func___cdecl_bool_LocalClientNum_t_uint *funcDeactivate)
 
 {
   ulonglong uVar1;
@@ -291,12 +291,12 @@ ActiveSet::DeltaIterate
   uint local_res8;
   uint local_58;
   
-  if (param_2 == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) {
+  if (funcActivate == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"(funcActivate)","%s");
   }
-  if (param_3 == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) {
+  if (funcDeactivate == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(funcDeactivate)","%s");
@@ -381,14 +381,14 @@ ActiveSet::DeltaIterate
           if (this->m_idMax <= uVar5) break;
           uVar3 = uVar3 & ~uVar4;
           if (uVar7 == 0) {
-            bVar9 = (*param_2)(param_1,uVar5);
+            bVar9 = (*funcActivate)(localClientNum,uVar5);
             if ((!bVar9) && (this->m_overflowActivationIds != (uint *)0x0)) {
               this->m_overflowActivationIds[this->m_overflowActivationCount] = uVar5;
               this->m_overflowActivationCount = this->m_overflowActivationCount + 1;
             }
           }
           else {
-            (*param_3)(param_1,uVar5);
+            (*funcDeactivate)(localClientNum,uVar5);
           }
         } while (uVar3 != 0);
         this->m_bitsActive[uVar1] = s_activeSetPendingBits[uVar1];
@@ -399,7 +399,7 @@ ActiveSet::DeltaIterate
     uVar8 = 0;
     if (this->m_overflowActivationCount != 0) {
       do {
-        (*param_2)(param_1,this->m_overflowActivationIds[uVar8]);
+        (*funcActivate)(localClientNum,this->m_overflowActivationIds[uVar8]);
         uVar8 = uVar8 + 1;
       } while (uVar8 < this->m_overflowActivationCount);
     }
@@ -423,12 +423,13 @@ ActiveSet::DeltaIterate
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ActiveSet::Update(ActiveSet *this,LocalClientNum_t param_1,vec3_t *param_2,float param_3,
-                 _func___cdecl_bool_LocalClientNum_t_uint *param_4,
-                 _func___cdecl_bool_LocalClientNum_t_uint *param_5,
-                 _func___cdecl_bool_LocalClientNum_t_uint *param_6,
-                 _func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *param_7,
-                 _func___cdecl_float_LocalClientNum_t_uint *param_8,SpatialPartition_Tree *param_9)
+ActiveSet::Update(ActiveSet *this,LocalClientNum_t localClientNum,vec3_t *viewPos,float viewRadius,
+                 _func___cdecl_bool_LocalClientNum_t_uint *funcValid,
+                 _func___cdecl_bool_LocalClientNum_t_uint *funcActivate,
+                 _func___cdecl_bool_LocalClientNum_t_uint *funcDeactivate,
+                 _func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *funcGetOrigin,
+                 _func___cdecl_float_LocalClientNum_t_uint *funcGetRadius,
+                 SpatialPartition_Tree *ssrTree)
 
 {
   bool bVar1;
@@ -448,27 +449,27 @@ ActiveSet::Update(ActiveSet *this,LocalClientNum_t param_1,vec3_t *param_2,float
   
   uStack_48 = 0x140f44fb7;
   local_80 = __security_cookie ^ (ulonglong)auStackY_1208;
-  if (param_5 == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) {
+  if (funcActivate == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x16e,
                        ASSERT_TYPE_ASSERT,"(funcActivate)","%s");
   }
-  if (param_6 == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) {
+  if (funcDeactivate == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"(funcDeactivate)","%s");
   }
-  if (param_7 == (_func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *)0x0) {
+  if (funcGetOrigin == (_func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"(funcGetOrigin)","%s");
   }
-  if (param_8 == (_func___cdecl_float_LocalClientNum_t_uint *)0x0) {
+  if (funcGetRadius == (_func___cdecl_float_LocalClientNum_t_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x171,
                        ASSERT_TYPE_ASSERT,"(funcGetRadius)","%s");
   }
-  if (param_9 == (SpatialPartition_Tree *)0x0) {
+  if (ssrTree == (SpatialPartition_Tree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x172,
                        ASSERT_TYPE_ASSERT,"(ssrTree)","%s");
@@ -504,22 +505,22 @@ ActiveSet::Update(ActiveSet *this,LocalClientNum_t param_1,vec3_t *param_2,float
     s_activeSetPendingCount = 0;
     s_activeSetPendingSmallest = 0;
     s_activeSetPendingBiggest = 0;
-    if (param_9 == (SpatialPartition_Tree *)0x0) {
+    if (ssrTree == (SpatialPartition_Tree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x184,
                          ASSERT_TYPE_ASSERT,"(ssrTree)","%s");
     }
-    local_1190._0_8_ = *(undefined8 *)param_2;
-    local_1190.v[2] = param_2->v[2];
+    local_1190._0_8_ = *(undefined8 *)viewPos;
+    local_1190.v[2] = viewPos->v[2];
     local_1160._200_4_ = 0;
     local_1160._208_8_ = 0;
     local_1088 = (byte *)0x0;
     local_1160._192_8_ = 0;
-    local_1184 = param_3;
-    local_1180 = param_3;
-    local_117c = param_3;
+    local_1184 = viewRadius;
+    local_1180 = viewRadius;
+    local_117c = viewRadius;
     SpatialPartition_Tree_AABBIterator::Init
-              ((SpatialPartition_Tree_AABBIterator *)local_1160,param_9,(Bounds *)&local_1190._s_1);
+              ((SpatialPartition_Tree_AABBIterator *)local_1160,ssrTree,(Bounds *)&local_1190._s_1);
     bVar1 = SpatialPartition_Tree_AABBIterator::Advance
                       ((SpatialPartition_Tree_AABBIterator *)local_1160);
     if (bVar1) {
@@ -560,10 +561,10 @@ ActiveSet::Update(ActiveSet *this,LocalClientNum_t param_1,vec3_t *param_2,float
                            (ulonglong)(uint)local_1160._200_4_ * 4);
         }
         if ((uVar2 < this->m_idMax) &&
-           ((param_4 == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0 ||
-            (bVar1 = (*param_4)(param_1,uVar2), bVar1)))) {
-          (*param_7)(param_1,uVar2,&local_11a0);
-          fVar4 = (*param_8)(param_1,uVar2);
+           ((funcValid == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0 ||
+            (bVar1 = (*funcValid)(localClientNum,uVar2), bVar1)))) {
+          (*funcGetOrigin)(localClientNum,uVar2,&local_11a0);
+          fVar4 = (*funcGetRadius)(localClientNum,uVar2);
           if (this->m_bitsActive == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",
@@ -574,9 +575,9 @@ ActiveSet::Update(ActiveSet *this,LocalClientNum_t param_1,vec3_t *param_2,float
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",
                                0xa4,ASSERT_TYPE_ASSERT,"(id < m_idMax)","%s");
           }
-          if ((local_11a0.v[1] - param_2->v[1]) * (local_11a0.v[1] - param_2->v[1]) +
-              (local_11a0.v[0] - param_2->v[0]) * (local_11a0.v[0] - param_2->v[0]) +
-              (local_11a0.v[2] - param_2->v[2]) * (local_11a0.v[2] - param_2->v[2]) <= fVar4 * fVar4
+          if ((local_11a0.v[1] - viewPos->v[1]) * (local_11a0.v[1] - viewPos->v[1]) +
+              (local_11a0.v[0] - viewPos->v[0]) * (local_11a0.v[0] - viewPos->v[0]) +
+              (local_11a0.v[2] - viewPos->v[2]) * (local_11a0.v[2] - viewPos->v[2]) <= fVar4 * fVar4
              ) {
             if (119999 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -614,7 +615,7 @@ ActiveSet::Update(ActiveSet *this,LocalClientNum_t param_1,vec3_t *param_2,float
       } while (bVar1);
     }
     s_activeSetPendingInUse = false;
-    DeltaIterate(this,param_1,param_5,param_6);
+    DeltaIterate(this,localClientNum,funcActivate,funcDeactivate);
   }
   return;
 }
@@ -636,51 +637,51 @@ uint __thiscall ActiveSet::BytesAllocated(ActiveSet *this)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ActiveSet::Draw3d(ActiveSet *this,LocalClientNum_t param_1,vec3_t *param_2,
-                 _func___cdecl_bool_LocalClientNum_t_uint *param_3,
-                 _func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *param_4,
-                 _func___cdecl_float_LocalClientNum_t_uint *param_5)
+ActiveSet::Draw3d(ActiveSet *this,LocalClientNum_t localClientNum,vec3_t *viewPos,
+                 _func___cdecl_bool_LocalClientNum_t_uint *funcValid,
+                 _func___cdecl_void_LocalClientNum_t_uint_vec3_t_ptr *funcGetOrigin,
+                 _func___cdecl_float_LocalClientNum_t_uint *funcGetRadius)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *text;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  vec4_t *pvVar5;
+  vec4_t *color;
+  float fVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
+  float scale;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
   undefined1 auStackY_118 [32];
   vec3_t local_e0;
   vec3_t local_d0;
   ulonglong local_c0;
   
   local_c0 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar4 = 0;
+  uVar3 = 0;
   if (this->m_idMax != 0) {
-    fVar10 = 1.6e+07;
-    fVar11 = 2.25e+06;
-    fVar12 = 0.25;
-    fVar13 = 20.0;
-    fVar9 = 0.0;
+    fVar8 = 1.6e+07;
+    fVar9 = 2.25e+06;
+    scale = 0.25;
+    fVar10 = 20.0;
+    fVar7 = 0.0;
     do {
-      (*param_4)(param_1,uVar4,&local_e0);
-      fVar6 = (*param_5)(param_1,uVar4);
-      fVar7 = (local_e0.v[1] - param_2->v[1]) * (local_e0.v[1] - param_2->v[1]) +
-              (local_e0.v[0] - param_2->v[0]) * (local_e0.v[0] - param_2->v[0]) +
-              (local_e0.v[2] - param_2->v[2]) * (local_e0.v[2] - param_2->v[2]);
-      fVar8 = fVar6 * fVar6;
+      (*funcGetOrigin)(localClientNum,uVar3,&local_e0);
+      fVar4 = (*funcGetRadius)(localClientNum,uVar3);
+      fVar5 = (local_e0.v[1] - viewPos->v[1]) * (local_e0.v[1] - viewPos->v[1]) +
+              (local_e0.v[0] - viewPos->v[0]) * (local_e0.v[0] - viewPos->v[0]) +
+              (local_e0.v[2] - viewPos->v[2]) * (local_e0.v[2] - viewPos->v[2]);
+      fVar6 = fVar4 * fVar4;
       if (this->m_bitsActive == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x73,
                            ASSERT_TYPE_ASSERT,"(m_bitsActive)","%s");
       }
-      if (this->m_idMax <= uVar4) {
+      if (this->m_idMax <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_activeset.cpp",0x74,
                            ASSERT_TYPE_ASSERT,"(id < m_idMax)","%s");
@@ -690,53 +691,53 @@ ActiveSet::Draw3d(ActiveSet *this,LocalClientNum_t param_1,vec3_t *param_2,
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      uVar3 = 1 << ((byte)uVar4 & 0x1f) & this->m_bitsActive[(longlong)(int)uVar4 >> 5];
-      if ((uVar3 != 0) || (fVar7 <= fVar10)) {
-        local_d0.v[2] = fVar13 + local_e0.v[2];
+      uVar2 = 1 << ((byte)uVar3 & 0x1f) & this->m_bitsActive[(longlong)(int)uVar3 >> 5];
+      if ((uVar2 != 0) || (fVar5 <= fVar8)) {
+        local_d0.v[2] = fVar10 + local_e0.v[2];
         local_d0.v[0] = local_e0.v[0];
         local_d0.v[1] = local_e0.v[1];
         if (this->m_globalCount < this->m_idMax) {
-          if ((param_3 == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) ||
-             (bVar1 = (*param_3)(param_1,uVar4), bVar1)) {
-            if (fVar9 < fVar6) {
-              pvVar5 = &colorRed;
-              if (uVar3 == 0) {
-                if (fVar8 <= fVar7) {
-                  pvVar5 = &colorWhite;
+          if ((funcValid == (_func___cdecl_bool_LocalClientNum_t_uint *)0x0) ||
+             (bVar1 = (*funcValid)(localClientNum,uVar3), bVar1)) {
+            if (fVar7 < fVar4) {
+              color = &colorRed;
+              if (uVar2 == 0) {
+                if (fVar6 <= fVar5) {
+                  color = &colorWhite;
                 }
               }
-              else if (fVar7 <= fVar8) {
-                pvVar5 = &colorGreen;
+              else if (fVar5 <= fVar6) {
+                color = &colorGreen;
               }
             }
             else {
-              pvVar5 = &colorPurple;
+              color = &colorPurple;
             }
           }
           else {
-            pvVar5 = &colorRed;
-            if (uVar3 == 0) {
-              pvVar5 = &colorBlue;
+            color = &colorRed;
+            if (uVar2 == 0) {
+              color = &colorBlue;
             }
           }
         }
-        else if (fVar9 < fVar6) {
-          pvVar5 = &colorGreen;
-          if (fVar8 <= fVar7) {
-            pvVar5 = &colorYellow;
+        else if (fVar7 < fVar4) {
+          color = &colorGreen;
+          if (fVar6 <= fVar5) {
+            color = &colorYellow;
           }
         }
         else {
-          pvVar5 = &colorPurple;
+          color = &colorPurple;
         }
-        CG_DebugLine(&local_e0,&local_d0,pvVar5,0,0);
-        if (fVar7 < fVar11) {
-          pcVar2 = va("%d");
-          CL_AddDebugStringCentered(&local_e0,&colorWhite,fVar12,pcVar2,0,0);
+        CG_DebugLine(&local_e0,&local_d0,color,0,0);
+        if (fVar5 < fVar9) {
+          text = ::va("%d");
+          CL_AddDebugStringCentered(&local_e0,&colorWhite,scale,text,0,0);
         }
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < this->m_idMax);
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < this->m_idMax);
   }
   return;
 }
@@ -752,53 +753,52 @@ ActiveSet::Draw3d(ActiveSet *this,LocalClientNum_t param_1,vec3_t *param_2,
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ActiveSet::DrawOverlay
-          (ActiveSet *this,LocalClientNum_t param_1,float *param_2,float *param_3,char *param_4)
+ActiveSet::DrawOverlay(ActiveSet *this,LocalClientNum_t localClientNum,float *x,float *y,char *name)
 
 {
-  int iVar1;
-  ScreenPlacement *pSVar2;
-  float fVar3;
+  int line;
+  ScreenPlacement *scrPlace;
+  float charHeight;
   undefined1 auStackY_1a8 [32];
-  char *pcVar4;
+  char *fmt;
   vec4_t local_158;
   char local_148 [256];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar2 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar1 = 0x7f;
-        pcVar4 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        line = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar1 = 0x82;
-        pcVar4 = "Unsupported activeScreenPlacementMode";
+        line = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar1,
-                         ASSERT_TYPE_ASSERT,"",pcVar4);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar2 = scrPlaceViewDisplay + (int)param_1;
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   }
   Com_sprintf(local_148,0x100,"%s");
-  fVar3 = 8.0;
-  CG_DrawStringExt(pSVar2,*param_2,*param_3,local_148,&colorWhite,0,1,8.0,0);
-  *param_3 = fVar3 + *param_3;
-  *param_2 = *param_2 + 16.0;
+  charHeight = 8.0;
+  CG_DrawStringExt(scrPlace,*x,*y,local_148,&colorWhite,0,1,8.0,0);
+  *y = charHeight + *y;
+  *x = *x + 16.0;
   local_158 = colorWhite;
   Com_sprintf(local_148,0x100,"active = %d local + %d global / %d max");
   if ((this->m_countMax != 0) && (this->m_count == this->m_countMax)) {
     I_strcat(local_148,0x100," <WARNING> max active reached, results will be erratic");
     local_158 = colorRed;
   }
-  CG_DrawStringExt(pSVar2,*param_2,*param_3,local_148,&local_158,0,1,fVar3,0);
-  *param_3 = fVar3 + *param_3;
-  *param_2 = *param_2 - 16.0;
+  CG_DrawStringExt(scrPlace,*x,*y,local_148,&local_158,0,1,charHeight,0);
+  *y = charHeight + *y;
+  *x = *x - 16.0;
   return;
 }
 

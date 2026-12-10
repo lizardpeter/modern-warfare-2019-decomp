@@ -2,7 +2,7 @@
 
 // 1437BCC50  mp_mul_2  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_mul_2.c:20)
 
-int __cdecl mp_mul_2(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_mul_2(mp_int *a,mp_int *b)
 
 {
   uint uVar1;
@@ -15,18 +15,18 @@ int __cdecl mp_mul_2(mp_int *param_1,mp_int *param_2)
   uint *puVar8;
   int iVar9;
   
-  iVar4 = param_1->used + 1;
-  if ((param_2->alloc < iVar4) && (iVar4 = mp_grow(param_2,iVar4), iVar4 != 0)) {
+  iVar4 = a->used + 1;
+  if ((b->alloc < iVar4) && (iVar4 = mp_grow(b,iVar4), iVar4 != 0)) {
     return iVar4;
   }
-  iVar4 = param_2->used;
+  iVar4 = b->used;
   uVar5 = 0;
-  puVar8 = param_2->dp;
+  puVar8 = b->dp;
   iVar9 = 0;
-  iVar6 = param_1->used;
-  param_2->used = iVar6;
-  puVar7 = param_1->dp;
-  if (0 < param_1->used) {
+  iVar6 = a->used;
+  b->used = iVar6;
+  puVar7 = a->dp;
+  if (0 < a->used) {
     do {
       uVar1 = *puVar7;
       puVar7 = puVar7 + 1;
@@ -35,22 +35,22 @@ int __cdecl mp_mul_2(mp_int *param_1,mp_int *param_2)
       uVar5 = uVar1 >> 0x1b;
       *puVar8 = uVar2;
       puVar8 = puVar8 + 1;
-    } while (iVar9 < param_1->used);
-    iVar6 = param_2->used;
+    } while (iVar9 < a->used);
+    iVar6 = b->used;
   }
   if (uVar5 != 0) {
     *puVar8 = 1;
-    param_2->used = param_2->used + 1;
-    iVar6 = param_2->used;
+    b->used = b->used + 1;
+    iVar6 = b->used;
   }
   if (iVar6 < iVar4) {
-    puVar7 = param_2->dp + iVar6;
+    puVar7 = b->dp + iVar6;
     for (uVar3 = (ulonglong)(uint)(iVar4 - iVar6); uVar3 != 0; uVar3 = uVar3 - 1) {
       *puVar7 = 0;
       puVar7 = puVar7 + 1;
     }
   }
-  param_2->sign = param_1->sign;
+  b->sign = a->sign;
   return 0;
 }
 

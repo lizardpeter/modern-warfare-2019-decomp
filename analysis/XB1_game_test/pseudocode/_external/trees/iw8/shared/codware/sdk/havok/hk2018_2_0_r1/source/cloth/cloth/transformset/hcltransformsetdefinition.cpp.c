@@ -23,11 +23,11 @@ hclTransformSetDefinition::hclTransformSetDefinition(hclTransformSetDefinition *
 
 hkBool __thiscall
 hclTransformSetDefinition::checkTransformSetValidity
-          (hclTransformSetDefinition *this,hclTransformSet *param_1)
+          (hclTransformSetDefinition *this,hclTransformSet *transformSet)
 
 {
-  uint uVar1;
-  hkOstream *phVar2;
+  uint u;
+  hkOstream *phVar1;
   longlong in_R8;
   undefined1 auStack_268 [32];
   hkOstream local_248;
@@ -35,21 +35,21 @@ hclTransformSetDefinition::checkTransformSetValidity
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_268;
-  *(undefined1 *)&param_1->_padding_ = 1;
-  uVar1 = *(uint *)(in_R8 + 0x20);
-  if (uVar1 != this->m_numTransforms) {
+  *(undefined1 *)&transformSet->_padding_ = 1;
+  u = *(uint *)(in_R8 + 0x20);
+  if (u != this->m_numTransforms) {
     hkErrStream::hkErrStream((hkErrStream *)&local_248,local_228,0x200);
-    phVar2 = hkOstream::operator<<(&local_248,"Invalid number of transforms (");
-    phVar2 = hkOstream::operator<<(phVar2,uVar1);
-    phVar2 = hkOstream::operator<<(phVar2,"). Expected ");
-    phVar2 = hkOstream::operator<<(phVar2,this->m_numTransforms);
-    hkOstream::operator<<(phVar2," transforms.");
+    phVar1 = hkOstream::operator<<(&local_248,"Invalid number of transforms (");
+    phVar1 = hkOstream::operator<<(phVar1,u);
+    phVar1 = hkOstream::operator<<(phVar1,"). Expected ");
+    phVar1 = hkOstream::operator<<(phVar1,this->m_numTransforms);
+    hkOstream::operator<<(phVar1," transforms.");
     hkErrorFwd::messageWarning
               (-0x3efebeea,local_228,"TransformSet\\hclTransformSetDefinition.cpp",0x1e);
     hkErrStream::~hkErrStream((hkErrStream *)&local_248);
-    *(undefined1 *)&param_1->_padding_ = 0;
+    *(undefined1 *)&transformSet->_padding_ = 0;
   }
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)transformSet;
 }
 
 

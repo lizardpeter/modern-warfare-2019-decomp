@@ -6,7 +6,7 @@ real_time_activity_subscription * __thiscall
 xbox::services::real_time_activity::real_time_activity_subscription::real_time_activity_subscription
           (real_time_activity_subscription *this,
           function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
-          *param_1)
+          *subscriptionErrorHandler)
 
 {
   function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
@@ -28,38 +28,39 @@ xbox::services::real_time_activity::real_time_activity_subscription::real_time_a
   pfVar3 = &this->m_subscriptionErrorHandler;
   *(undefined8 *)&(this->m_subscriptionErrorHandler).field_0x38 = 0;
   pfVar1 = *(function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
-             **)&param_1->field_0x38;
-  pfVar4 = param_1;
+             **)&subscriptionErrorHandler->field_0x38;
+  pfVar4 = subscriptionErrorHandler;
   if (pfVar1 != (function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
                  *)0x0) {
-    if (pfVar1 == param_1) {
+    if (pfVar1 == subscriptionErrorHandler) {
       uVar2 = (**(code **)(*(longlong *)pfVar1 + 8))(pfVar1,pfVar3,in_R8,in_R9,0xfffffffffffffffe);
       *(undefined8 *)&(this->m_subscriptionErrorHandler).field_0x38 = uVar2;
       pfVar1 = *(function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
-                 **)&param_1->field_0x38;
+                 **)&subscriptionErrorHandler->field_0x38;
       pfVar4 = pfVar3;
       if (pfVar1 != (function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
                      *)0x0) {
         pfVar4 = (function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
-                  *)CONCAT71((int7)((ulonglong)pfVar3 >> 8),pfVar1 != param_1);
+                  *)CONCAT71((int7)((ulonglong)pfVar3 >> 8),pfVar1 != subscriptionErrorHandler);
         (**(code **)(*(longlong *)pfVar1 + 0x20))(pfVar1,pfVar4);
-        *(undefined8 *)&param_1->field_0x38 = 0;
+        *(undefined8 *)&subscriptionErrorHandler->field_0x38 = 0;
       }
     }
     else {
       *(function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
         **)&(this->m_subscriptionErrorHandler).field_0x38 = pfVar1;
-      *(undefined8 *)&param_1->field_0x38 = 0;
+      *(undefined8 *)&subscriptionErrorHandler->field_0x38 = 0;
     }
   }
   uVar5 = (undefined7)((ulonglong)pfVar4 >> 8);
   utils::create_guid(&this->m_guid,true);
   pfVar3 = *(function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
-             **)&param_1->field_0x38;
+             **)&subscriptionErrorHandler->field_0x38;
   if (pfVar3 != (function<void___cdecl(xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&)>
                  *)0x0) {
-    (**(code **)(*(longlong *)pfVar3 + 0x20))(pfVar3,CONCAT71(uVar5,pfVar3 != param_1));
-    *(undefined8 *)&param_1->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar3 + 0x20))
+              (pfVar3,CONCAT71(uVar5,pfVar3 != subscriptionErrorHandler));
+    *(undefined8 *)&subscriptionErrorHandler->field_0x38 = 0;
   }
   return this;
 }
@@ -80,13 +81,13 @@ xbox::services::real_time_activity::real_time_activity_subscription::state
 
 void __thiscall
 xbox::services::real_time_activity::real_time_activity_subscription::_Set_state
-          (real_time_activity_subscription *this,real_time_activity_subscription_state param_1)
+          (real_time_activity_subscription *this,real_time_activity_subscription_state newState)
 
 {
-  if ((this->m_state == subscribed) && (param_1 != subscribed)) {
+  if ((this->m_state == subscribed) && (newState != subscribed)) {
     this->m_subscriptionId = 0;
   }
-  this->m_state = param_1;
+  this->m_state = newState;
                     /* WARNING: Could not recover jumptable at 0x0001432661b8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(this->_padding_ + 0x20))();
@@ -110,7 +111,7 @@ xbox::services::real_time_activity::real_time_activity_subscription::resource_ur
 void __thiscall
 xbox::services::real_time_activity::real_time_activity_subscription::set_resource_uri
           (real_time_activity_subscription *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *uri)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
@@ -119,42 +120,42 @@ xbox::services::real_time_activity::real_time_activity_subscription::set_resourc
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   
   this_00 = &this->m_resourceUri;
-  if (this_00 != param_1) {
+  if (this_00 != uri) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&uri->field_0x8;
+    uVar4 = *(undefined8 *)&uri->field_0x10;
+    uVar5 = *(undefined8 *)&uri->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)uri;
     *(undefined8 *)&(this->m_resourceUri).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_resourceUri).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_resourceUri).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 7;
-    *(undefined2 *)param_1 = 0;
+    *(undefined8 *)&uri->field_0x10 = 0;
+    *(undefined8 *)&uri->field_0x18 = 7;
+    *(undefined2 *)uri = 0;
   }
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar7 = lVar2 + 2;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      uVar7 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+  if (7 < *(ulonglong *)&uri->field_0x18) {
+    pvVar1 = *(void **)uri;
+    lVar2 = *(ulonglong *)&uri->field_0x18 * 2;
+    size = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&uri->field_0x10 = 0;
+  *(undefined8 *)&uri->field_0x18 = 7;
+  *(undefined2 *)uri = 0;
   return;
 }
 
@@ -174,10 +175,10 @@ xbox::services::real_time_activity::real_time_activity_subscription::subscriptio
 
 void __thiscall
 xbox::services::real_time_activity::real_time_activity_subscription::set_subscription_id
-          (real_time_activity_subscription *this,uint param_1)
+          (real_time_activity_subscription *this,uint id)
 
 {
-  this->m_subscriptionId = param_1;
+  this->m_subscriptionId = id;
   return;
 }
 
@@ -186,7 +187,7 @@ xbox::services::real_time_activity::real_time_activity_subscription::set_subscri
 
 void __thiscall
 xbox::services::real_time_activity::real_time_activity_subscription::on_event_received
-          (real_time_activity_subscription *this,value *param_1)
+          (real_time_activity_subscription *this,value *data)
 
 {
   return;
@@ -197,10 +198,10 @@ xbox::services::real_time_activity::real_time_activity_subscription::on_event_re
 
 void __thiscall
 xbox::services::real_time_activity::real_time_activity_subscription::on_subscription_created
-          (real_time_activity_subscription *this,uint param_1,value *param_2)
+          (real_time_activity_subscription *this,uint id,value *data)
 
 {
-  this->m_subscriptionId = param_1;
+  this->m_subscriptionId = id;
                     /* WARNING: Could not recover jumptable at 0x0001432661fb. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)this->_padding_)(this,2);
@@ -212,7 +213,7 @@ xbox::services::real_time_activity::real_time_activity_subscription::on_subscrip
 
 void __thiscall
 xbox::services::real_time_activity::real_time_activity_subscription::on_state_changed
-          (real_time_activity_subscription *this,real_time_activity_subscription_state param_1)
+          (real_time_activity_subscription *this,real_time_activity_subscription_state state)
 
 {
   return;

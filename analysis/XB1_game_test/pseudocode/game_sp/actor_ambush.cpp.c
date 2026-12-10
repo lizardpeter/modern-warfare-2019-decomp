@@ -278,11 +278,11 @@ pathnode_t * __thiscall AIScriptedInterface::Ambush_GetNextAmbushNode(AIScripted
 
 bool __thiscall
 AIScriptedInterface::Ambush_CheckAmbushNodeDistToEnemyPosition
-          (AIScriptedInterface *this,pathnode_t *param_1,sentient_s *param_2)
+          (AIScriptedInterface *this,pathnode_t *node,sentient_s *enemy)
 
 {
   longlong lVar1;
-  sentient_info_t *psVar2;
+  sentient_info_t *pInfo;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   vec3_t local_38;
@@ -295,20 +295,19 @@ AIScriptedInterface::Ambush_CheckAmbushNodeDistToEnemyPosition
                        ASSERT_TYPE_ASSERT,"( m_pAI )","%s");
   }
   if (this->m_pAI->_padding_ != 0) {
-    if (param_1 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_ambush.cpp",100,
                          ASSERT_TYPE_ASSERT,"( node )","%s");
     }
-    if (param_2 != (sentient_s *)0x0) {
-      lVar1 = ((longlong)param_2 - (longlong)level.sentients) +
+    if (enemy != (sentient_s *)0x0) {
+      lVar1 = ((longlong)enemy - (longlong)::level.sentients) +
               SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                     SEXT816((longlong)param_2 - (longlong)level.sentients),8);
-      psVar2 = (sentient_info_t *)(((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0x40 + this->m_pAI->_padding_)
-      ;
-      SentientInfo_GetLastKnownPos(psVar2,&local_38);
-      pathnode_t::GetPos(param_1,&local_48);
-      if ((psVar2->lastKnownPosTime != 0) &&
+                     SEXT816((longlong)enemy - (longlong)::level.sentients),8);
+      pInfo = (sentient_info_t *)(((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0x40 + this->m_pAI->_padding_);
+      SentientInfo_GetLastKnownPos(pInfo,&local_38);
+      pathnode_t::GetPos(node,&local_48);
+      if ((pInfo->lastKnownPosTime != 0) &&
          ((local_48.v[1] - local_38.v[1]) * (local_48.v[1] - local_38.v[1]) +
           (local_48.v[0] - local_38.v[0]) * (local_48.v[0] - local_38.v[0]) +
           (local_48.v[2] - local_38.v[2]) * (local_48.v[2] - local_38.v[2]) < 16384.0)) {
@@ -349,7 +348,7 @@ AIScriptedInterface::Ambush_CheckAmbushNodeDistToEnemyPosition
 
 bool __thiscall
 AIScriptedInterface::Ambush_CheckAmbushNodeDistToLikelyEnemyTacPoint
-          (AIScriptedInterface *this,pathnode_t *param_1,tacpoint_t *param_2)
+          (AIScriptedInterface *this,pathnode_t *node,tacpoint_t *pEnemyTacPoint)
 
 {
   float fVar1;
@@ -360,15 +359,15 @@ AIScriptedInterface::Ambush_CheckAmbushNodeDistToLikelyEnemyTacPoint
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_ambush.cpp",0x80,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  pathnode_t::GetPos(param_1,&local_28);
-  fVar1 = (param_2->m_Pos).v[0] - local_28.v[0];
-  fVar2 = (param_2->m_Pos).v[1] - local_28.v[1];
-  fVar3 = (param_2->m_Pos).v[2] - local_28.v[2];
+  pathnode_t::GetPos(node,&local_28);
+  fVar1 = (pEnemyTacPoint->m_Pos).v[0] - local_28.v[0];
+  fVar2 = (pEnemyTacPoint->m_Pos).v[1] - local_28.v[1];
+  fVar3 = (pEnemyTacPoint->m_Pos).v[2] - local_28.v[2];
   return 4096.0 < fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
 }
 
@@ -399,55 +398,55 @@ bool __thiscall
 AIScriptedInterface::Ambush_IsNodeSafeFromPredictedEnemyPosition(AIScriptedInterface *this)
 
 {
-  pathnode_t *ppVar1;
-  gentity_s *pgVar2;
-  longlong lVar3;
+  pathnode_t *node0;
+  gentity_s *pgVar1;
+  longlong lVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  bool bVar7;
-  int iVar8;
-  sentient_s *psVar9;
-  vec3_t *pvVar10;
+  bool bVar6;
+  int iVar7;
+  sentient_s *sentient;
+  vec3_t *fromPoint;
   
   if (((this->m_pAI->combat).currentAmbushNodeValid != false) &&
-     (ppVar1 = *(pathnode_t **)(this->m_pAI->_padding_ + 0x70), ppVar1 != (pathnode_t *)0x0)) {
-    psVar9 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-    if (psVar9 == (sentient_s *)0x0) {
+     (node0 = *(pathnode_t **)(this->m_pAI->_padding_ + 0x70), node0 != (pathnode_t *)0x0)) {
+    sentient = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+    if (sentient == (sentient_s *)0x0) {
       return true;
     }
-    iVar8 = AICommonInterface::RecentlySeeSentient((AICommonInterface *)this,psVar9,5000);
-    if (iVar8 == 0) {
-      pgVar2 = psVar9->ent;
-      lVar3 = this->m_pAI->_padding_;
-      fVar4 = (pgVar2->r).currentOrigin.v[0] - *(float *)(lVar3 + 0x130);
-      fVar5 = (pgVar2->r).currentOrigin.v[1] - *(float *)(lVar3 + 0x134);
-      fVar6 = (pgVar2->r).currentOrigin.v[2] - *(float *)(lVar3 + 0x138);
-      if (1e+06 < fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6) {
-        if (psVar9->pNearestNode == (pathnode_t *)0x0) {
+    iVar7 = AICommonInterface::RecentlySeeSentient((AICommonInterface *)this,sentient,5000);
+    if (iVar7 == 0) {
+      pgVar1 = sentient->ent;
+      lVar2 = this->m_pAI->_padding_;
+      fVar3 = (pgVar1->r).currentOrigin.v[0] - *(float *)(lVar2 + 0x130);
+      fVar4 = (pgVar1->r).currentOrigin.v[1] - *(float *)(lVar2 + 0x134);
+      fVar5 = (pgVar1->r).currentOrigin.v[2] - *(float *)(lVar2 + 0x138);
+      if (1e+06 < fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5) {
+        if (sentient->pNearestNode == (pathnode_t *)0x0) {
           return true;
         }
-        iVar8 = Path_NodesVisible(ppVar1,psVar9->pNearestNode);
-        if (iVar8 == 0) {
+        iVar7 = Path_NodesVisible(node0,sentient->pNearestNode);
+        if (iVar7 == 0) {
           return true;
         }
-        bVar7 = Cover_IsValidCoverNode(ppVar1,&(psVar9->ent->r).currentOrigin);
-        if (bVar7) {
+        bVar6 = Cover_IsValidCoverNode(node0,&(sentient->ent->r).currentOrigin);
+        if (bVar6) {
           return true;
         }
       }
     }
     GetAnglesToLikelyEnemyPath(this);
-    pvVar10 = &tacpoint_ref_t::GetPoint((tacpoint_ref_t *)&this->m_pAI->_padding_)->m_Pos;
-    if ((pvVar10 == (vec3_t *)0x0) ||
-       ((1 << ((byte)(ppVar1->constant).type & 0x1f) & 0x82641efcU) == 0)) {
+    fromPoint = &tacpoint_ref_t::GetPoint((tacpoint_ref_t *)&this->m_pAI->_padding_)->m_Pos;
+    if ((fromPoint == (vec3_t *)0x0) ||
+       ((1 << ((byte)(node0->constant).type & 0x1f) & 0x82641efcU) == 0)) {
       return true;
     }
-    bVar7 = Cover_IsValidCoverFromPoint(this,ppVar1,pvVar10);
-    if ((bVar7) &&
-       (iVar8 = Path_ActorIsDangerousNode
-                          (ppVar1,(team_t)*(undefined4 *)(this->m_pAI->_padding_ + 0x10)),
-       iVar8 == 0)) {
+    bVar6 = Cover_IsValidCoverFromPoint(this,node0,fromPoint);
+    if ((bVar6) &&
+       (iVar7 = Path_ActorIsDangerousNode
+                          (node0,(team_t)*(undefined4 *)(this->m_pAI->_padding_ + 0x10)), iVar7 == 0
+       )) {
       return true;
     }
   }
@@ -486,10 +485,10 @@ pathnode_t * __thiscall AIScriptedInterface::Ambush_GetAmbushNode(AIScriptedInte
   bool bVar1;
   ushort uVar2;
   int iVar3;
-  pathnode_t *ppVar4;
-  int iVar5;
-  pathnode_t **pppVar6;
-  longlong lVar7;
+  pathnode_t *node;
+  int iVar4;
+  pathnode_t **pppVar5;
+  longlong lVar6;
   undefined1 auStackY_1b8 [32];
   float local_178 [4];
   CoverNodeMetricParams local_168;
@@ -507,30 +506,30 @@ pathnode_t * __thiscall AIScriptedInterface::Ambush_GetAmbushNode(AIScriptedInte
     iVar3 = Cover_FindBestCoverList
                       (this,local_118,0x20,(this->m_pAI->combat).combatMode,false,
                        scr_const.cover_ambush,&local_168,local_178);
-    iVar5 = 0;
+    iVar4 = 0;
     (this->m_pAI->nodeSelect).iPotentialAmbushNodeCount = iVar3;
     if (0 < (this->m_pAI->nodeSelect).iPotentialAmbushNodeCount) {
-      pppVar6 = local_118;
-      lVar7 = 0x6e8;
+      pppVar5 = local_118;
+      lVar6 = 0x6e8;
       do {
-        uVar2 = Path_ConvertNodeToIndex(*pppVar6);
-        iVar5 = iVar5 + 1;
-        pppVar6 = pppVar6 + 1;
-        *(ushort *)((longlong)&this->m_pAI->_padding_ + lVar7) = uVar2;
-        lVar7 = lVar7 + 2;
-      } while (iVar5 < (this->m_pAI->nodeSelect).iPotentialAmbushNodeCount);
+        uVar2 = Path_ConvertNodeToIndex(*pppVar5);
+        iVar4 = iVar4 + 1;
+        pppVar5 = pppVar5 + 1;
+        *(ushort *)((longlong)&this->m_pAI->_padding_ + lVar6) = uVar2;
+        lVar6 = lVar6 + 2;
+      } while (iVar4 < (this->m_pAI->nodeSelect).iPotentialAmbushNodeCount);
     }
   }
-  ppVar4 = Ambush_GetNextAmbushNode(this);
+  node = Ambush_GetNextAmbushNode(this);
   while( true ) {
-    if (ppVar4 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
       return (pathnode_t *)0x0;
     }
-    bVar1 = Path_CanClaimNode(ppVar4,(sentient_s *)this->m_pAI->_padding_);
+    bVar1 = Path_CanClaimNode(node,(sentient_s *)this->m_pAI->_padding_);
     if (bVar1) break;
-    ppVar4 = Ambush_GetNextAmbushNode(this);
+    node = Ambush_GetNextAmbushNode(this);
   }
-  return ppVar4;
+  return node;
 }
 
 
@@ -592,12 +591,12 @@ void __thiscall AIScriptedInterface::Ambush_DebugDrawNodes(AIScriptedInterface *
 
 {
   pathnode_t *ppVar1;
-  vec4_t *pvVar2;
-  char *pcVar3;
-  ai_scripted_t *paVar4;
-  int iVar5;
-  longlong lVar6;
-  float fVar7;
+  vec4_t *color;
+  char *text;
+  ai_scripted_t *paVar2;
+  int iVar3;
+  longlong lVar4;
+  float scale;
   undefined1 auStackY_98 [32];
   vec3_t local_68;
   vec3_t local_58;
@@ -607,34 +606,34 @@ void __thiscall AIScriptedInterface::Ambush_DebugDrawNodes(AIScriptedInterface *
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
   Sentient_GetDebugEyePosition((sentient_s *)this->m_pAI->_padding_,&local_48);
   CL_GetViewPos(LOCAL_CLIENT_0,&local_58);
-  paVar4 = this->m_pAI;
-  ppVar1 = *(pathnode_t **)(paVar4->_padding_ + 0x70);
+  paVar2 = this->m_pAI;
+  ppVar1 = *(pathnode_t **)(paVar2->_padding_ + 0x70);
   if (ppVar1 != (pathnode_t *)0x0) {
     pathnode_t::GetPos(ppVar1,&local_68);
     G_DebugLine(&local_48,&local_68,&colorGreen,0);
     Path_DrawDebugNode(&local_58,ppVar1);
-    paVar4 = this->m_pAI;
+    paVar2 = this->m_pAI;
   }
-  iVar5 = (paVar4->nodeSelect).iPotentialAmbushNodeCount + -1;
-  if (-1 < iVar5) {
-    lVar6 = (longlong)iVar5 * 2 + 0x6e8;
+  iVar3 = (paVar2->nodeSelect).iPotentialAmbushNodeCount + -1;
+  if (-1 < iVar3) {
+    lVar4 = (longlong)iVar3 * 2 + 0x6e8;
     do {
-      ppVar1 = Path_ConvertIndexToNode(*(ushort *)((longlong)&this->m_pAI->_padding_ + lVar6));
+      ppVar1 = Path_ConvertIndexToNode(*(ushort *)((longlong)&this->m_pAI->_padding_ + lVar4));
       if (ppVar1 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_ambush.cpp",0x11c,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
       }
       pathnode_t::GetPos(ppVar1,&local_68);
-      pvVar2 = Path_DebugNodeColor(ppVar1);
-      G_DebugLine(&local_48,&local_68,pvVar2,1);
+      color = Path_DebugNodeColor(ppVar1);
+      G_DebugLine(&local_48,&local_68,color,1);
       Path_DrawDebugNode(&local_58,ppVar1);
-      fVar7 = Path_GetDebugStringScale(&local_58,&local_68);
-      pcVar3 = va("%d");
-      G_Main_AddDebugString(&local_68,&colorMdGrey,fVar7,pcVar3);
-      lVar6 = lVar6 + -2;
-      iVar5 = iVar5 + -1;
-    } while (-1 < iVar5);
+      scale = Path_GetDebugStringScale(&local_58,&local_68);
+      text = ::va("%d");
+      G_Main_AddDebugString(&local_68,&colorMdGrey,scale,text);
+      lVar4 = lVar4 + -2;
+      iVar3 = iVar3 + -1;
+    } while (-1 < iVar3);
   }
   return;
 }
@@ -683,8 +682,8 @@ void __thiscall AIScriptedInterface::Ambush_IsCurrentNodeValid(AIScriptedInterfa
   bool bVar3;
   bool bVar4;
   int iVar5;
-  sentient_s *psVar6;
-  longlong lVar7;
+  sentient_s *sentient;
+  longlong lVar6;
   
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -701,9 +700,9 @@ void __thiscall AIScriptedInterface::Ambush_IsCurrentNodeValid(AIScriptedInterfa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_ambush.cpp",0x139,
                        ASSERT_TYPE_ASSERT,"( m_pAI->sentientInfo )","%s");
   }
-  psVar6 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-  if (psVar6 != (sentient_s *)0x0) {
-    iVar5 = AICommonInterface::RecentlySeeSentient((AICommonInterface *)this,psVar6,500);
+  sentient = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+  if (sentient != (sentient_s *)0x0) {
+    iVar5 = AICommonInterface::RecentlySeeSentient((AICommonInterface *)this,sentient,500);
     if ((iVar5 == 0) || (bVar3 = CanShootEnemy(this,500,false,false), !bVar3)) {
       bVar3 = false;
     }
@@ -725,11 +724,11 @@ void __thiscall AIScriptedInterface::Ambush_IsCurrentNodeValid(AIScriptedInterfa
       bVar4 = true;
     }
     paVar2 = this->m_pAI;
-    lVar7 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                   SEXT816((longlong)psVar6 - (longlong)level.sentients),8) +
-            ((longlong)psVar6 - (longlong)level.sentients);
+    lVar6 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
+                   SEXT816((longlong)sentient - (longlong)::level.sentients),8) +
+            ((longlong)sentient - (longlong)::level.sentients);
     iVar5 = (paVar2->combat).ambushStartTime;
-    lVar7 = ((lVar7 >> 7) - (lVar7 >> 0x3f)) * 0x40 + paVar2->_padding_;
+    lVar6 = ((lVar6 >> 7) - (lVar6 >> 0x3f)) * 0x40 + paVar2->_padding_;
     if (bVar3) {
       if (iVar5 != 0) {
         return;
@@ -737,7 +736,7 @@ void __thiscall AIScriptedInterface::Ambush_IsCurrentNodeValid(AIScriptedInterfa
       if (!bVar4) {
         return;
       }
-      (paVar2->combat).ambushStartTime = level.time;
+      (paVar2->combat).ambushStartTime = ::level.time;
       return;
     }
     if (iVar5 == 0) {
@@ -747,8 +746,8 @@ void __thiscall AIScriptedInterface::Ambush_IsCurrentNodeValid(AIScriptedInterfa
       (paVar2->combat).currentAmbushNodeValid = false;
       return;
     }
-    iVar5 = *(int *)(lVar7 + 0x10);
-    iVar1 = *(int *)(lVar7 + 8);
+    iVar5 = *(int *)(lVar6 + 0x10);
+    iVar1 = *(int *)(lVar6 + 8);
     Ambush_MarkCurrentNodeInvalid(this);
     if (iVar5 < iVar1) {
       iVar5 = iVar1;
@@ -802,7 +801,7 @@ void __thiscall AIScriptedInterface::Ambush_IsCurrentNodeValid(AIScriptedInterfa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 bool __thiscall
-AIScriptedInterface::Ambush_CheckPathToNode(AIScriptedInterface *this,pathnode_t *param_1)
+AIScriptedInterface::Ambush_CheckPathToNode(AIScriptedInterface *this,pathnode_t *node)
 
 {
   longlong lVar1;
@@ -826,7 +825,7 @@ AIScriptedInterface::Ambush_CheckPathToNode(AIScriptedInterface *this,pathnode_t
                        ASSERT_TYPE_ASSERT,"( m_pAI )","%s");
   }
   if (this->m_pAI->_padding_ != 0) {
-    if (param_1 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_ambush.cpp",0x180,
                          ASSERT_TYPE_ASSERT,"( node )","%s");
@@ -838,21 +837,21 @@ AIScriptedInterface::Ambush_CheckPathToNode(AIScriptedInterface *this,pathnode_t
         (bVar3 = AICommonInterface::HasPath((AICommonInterface *)this), bVar3)) &&
        (bVar3 = PathPending(this), !bVar3)) {
       AICommonInterface::GetTargetPosition((AICommonInterface *)this,&local_38);
-      pathnode_t::GetPos(param_1,&local_68);
-      if ((1 << ((byte)(param_1->constant).type & 0x1f) & 0x82641efcU) != 0) {
-        lVar7 = ((longlong)psVar5 - (longlong)level.sentients) +
+      pathnode_t::GetPos(node,&local_68);
+      if ((1 << ((byte)(node->constant).type & 0x1f) & 0x82641efcU) != 0) {
+        lVar7 = ((longlong)psVar5 - (longlong)::level.sentients) +
                 SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                       SEXT816((longlong)psVar5 - (longlong)level.sentients),8);
+                       SEXT816((longlong)psVar5 - (longlong)::level.sentients),8);
         SentientInfo_GetLastKnownPos
                   ((sentient_info_t *)
                    (((lVar7 >> 7) - (lVar7 >> 0x3f)) * 0x40 + this->m_pAI->_padding_),&local_58);
         ptVar6 = TacGraph_FindClosestPoint(&local_68);
         plVar2 = (longlong *)this->m_pAI->_padding_;
         lVar7 = (**(code **)(*plVar2 + 0x178))(plVar2,&local_58,ptVar6,&local_68);
-        if (((lVar7 != 0) && (bVar3 = Cover_IsValidCoverFromPoint(this,param_1,&local_48), !bVar3))
-           || (plVar2 = (longlong *)this->m_pAI->_padding_,
-              cVar4 = (**(code **)(*plVar2 + 0x188))(plVar2,lVar1 + 0x130,&local_58,0x43960000),
-              cVar4 != '\0')) {
+        if (((lVar7 != 0) && (bVar3 = Cover_IsValidCoverFromPoint(this,node,&local_48), !bVar3)) ||
+           (plVar2 = (longlong *)this->m_pAI->_padding_,
+           cVar4 = (**(code **)(*plVar2 + 0x188))(plVar2,lVar1 + 0x130,&local_58,0x43960000),
+           cVar4 != '\0')) {
           return false;
         }
         (this->m_pAI->nodeSelect).iPotentialAmbushNodeCount = 0;

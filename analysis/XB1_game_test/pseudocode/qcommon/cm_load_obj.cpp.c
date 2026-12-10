@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14138D100  Core_strncpy<16>  (<external>/workspace/iw8/shared/codware/core/core_string.h:357)
 
-void __cdecl Core_strncpy<16>(char (*param_1) [16],char *param_2,ulong64 param_3)
+void __cdecl Core_strncpy<16>(char (*dest) [16],char *src,ulong64 count)
 
 {
-  Core_strncpy(*param_1,0x10,param_2,param_3);
+  Core_strncpy(*dest,0x10,src,count);
   return;
 }
 
@@ -110,12 +110,12 @@ uint __cdecl CM_ClientAnchorCount(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-char * __cdecl CM_ClientAnchorName(uint param_1)
+char * __cdecl CM_ClientAnchorName(uint anchorIndex)
 
 {
   char *pcVar1;
   
-  if ((cm.mapEnts)->clientEntAnchorCount <= param_1) {
+  if ((cm.mapEnts)->clientEntAnchorCount <= anchorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load_obj.cpp",0x181c,
                        ASSERT_TYPE_ASSERT,
@@ -123,7 +123,7 @@ char * __cdecl CM_ClientAnchorName(uint param_1)
                        "anchorIndex doesn\'t index cm.mapEnts->clientEntAnchorCount\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = SL_ConvertToStringSafe((cm.mapEnts)->clientEntAnchors[param_1].name);
+  pcVar1 = SL_ConvertToStringSafe((cm.mapEnts)->clientEntAnchors[anchorIndex].name);
   return pcVar1;
 }
 
@@ -151,20 +151,20 @@ char * __cdecl CM_ClientAnchorName(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __cdecl CM_FindAnchorIndexFromName(char *param_1)
+int __cdecl CM_FindAnchorIndexFromName(char *anchorName)
 
 {
   scr_string_t sVar1;
   uint uVar2;
   ClientEntAnchor *pCVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (anchorName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load_obj.cpp",0x1826,
                        ASSERT_TYPE_ASSERT,"(anchorName)","%s");
   }
-  if (*param_1 != '\0') {
-    sVar1 = SL_FindLowercaseString(param_1);
+  if (*anchorName != '\0') {
+    sVar1 = SL_FindLowercaseString(anchorName);
     if (sVar1 != 0) {
       uVar2 = 0;
       if ((cm.mapEnts)->clientEntAnchorCount != 0) {
@@ -209,12 +209,12 @@ int __cdecl CM_FindAnchorIndexFromName(char *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CM_RegisterAnchorEntity(uint param_1,int param_2)
+void __cdecl CM_RegisterAnchorEntity(uint anchorIndex,int entNum)
 
 {
   int iVar1;
   
-  if ((cm.mapEnts)->clientEntAnchorCount <= param_1) {
+  if ((cm.mapEnts)->clientEntAnchorCount <= anchorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load_obj.cpp",0x183d,
                        ASSERT_TYPE_ASSERT,
@@ -222,15 +222,15 @@ void __cdecl CM_RegisterAnchorEntity(uint param_1,int param_2)
                        "anchorIndex doesn\'t index cm.mapEnts->clientEntAnchorCount\n\t%i not in [0, %i)"
                       );
   }
-  iVar1 = (cm.mapEnts)->clientEntAnchors[param_1].entNum;
-  if ((iVar1 != 0) && (iVar1 != param_2)) {
+  iVar1 = (cm.mapEnts)->clientEntAnchors[anchorIndex].entNum;
+  if ((iVar1 != 0) && (iVar1 != entNum)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load_obj.cpp",0x183e,
                        ASSERT_TYPE_ASSERT,
                        "(cm.mapEnts->clientEntAnchors[anchorIndex].entNum == 0 || cm.mapEnts->clientEntAnchors[anchorIndex].entNum == entNum)"
                        ,"%s");
   }
-  (cm.mapEnts)->clientEntAnchors[param_1].entNum = param_2;
+  (cm.mapEnts)->clientEntAnchors[anchorIndex].entNum = entNum;
   return;
 }
 
@@ -258,10 +258,10 @@ void __cdecl CM_RegisterAnchorEntity(uint param_1,int param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __cdecl CM_GetAnchorEntNum(uint param_1)
+int __cdecl CM_GetAnchorEntNum(uint anchorIndex)
 
 {
-  if ((cm.mapEnts)->clientEntAnchorCount <= param_1) {
+  if ((cm.mapEnts)->clientEntAnchorCount <= anchorIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load_obj.cpp",0x1845,
                        ASSERT_TYPE_ASSERT,
@@ -269,7 +269,7 @@ int __cdecl CM_GetAnchorEntNum(uint param_1)
                        "anchorIndex doesn\'t index cm.mapEnts->clientEntAnchorCount\n\t%i not in [0, %i)"
                       );
   }
-  return (cm.mapEnts)->clientEntAnchors[param_1].entNum;
+  return (cm.mapEnts)->clientEntAnchors[anchorIndex].entNum;
 }
 
 
@@ -278,7 +278,7 @@ int __cdecl CM_GetAnchorEntNum(uint param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl CM_GetServerTriggerIndex(char *param_1)
+uint __cdecl CM_GetServerTriggerIndex(char *triggerModelString)
 
 {
   uint uVar1;
@@ -288,19 +288,19 @@ uint __cdecl CM_GetServerTriggerIndex(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (char *)0x0) {
+  if (triggerModelString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load_obj.cpp",0x184c,
                        ASSERT_TYPE_ASSERT,"(triggerModelString)","%s");
   }
-  if (*param_1 != '?') {
+  if (*triggerModelString != '?') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load_obj.cpp",0x184d,
                        ASSERT_TYPE_ASSERT,"(triggerModelString[0] == \'?\')","%s");
   }
-  pcVar2 = param_1 + 1;
-  if (param_1[1] == '?') {
-    Core_strncpy(local_28,0x10,param_1 + 2,0x10);
+  pcVar2 = triggerModelString + 1;
+  if (triggerModelString[1] == '?') {
+    Core_strncpy(local_28,0x10,triggerModelString + 2,0x10);
     pcVar2 = I_strstr(local_28,"_");
     if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -330,25 +330,26 @@ uint __cdecl CM_GetServerTriggerIndex(char *param_1)
 
 // 14138D3C0  CM_GetClientTriggerIndex  (qcommon/cm_load_obj.cpp:6241)
 
-uint __cdecl CM_GetClientTriggerIndex(char *param_1)
+uint __cdecl CM_GetClientTriggerIndex(char *triggerModelString)
 
 {
   uint uVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (triggerModelString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load_obj.cpp",0x1862,
                        ASSERT_TYPE_ASSERT,"(triggerModelString)","%s");
   }
-  if (*param_1 == '?') {
-    if ((param_1[1] == '?') && (param_1 = I_strstr(param_1,"_"), param_1 == (char *)0x0)) {
+  if (*triggerModelString == '?') {
+    if ((triggerModelString[1] == '?') &&
+       (triggerModelString = I_strstr(triggerModelString,"_"), triggerModelString == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_load_obj.cpp",0x1868,
                          ASSERT_TYPE_ASSERT,"(delimPos != nullptr)","%s");
     }
                     /* WARNING: Could not recover jumptable at 0x00014138d4a0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    uVar1 = atoi(param_1 + 1);
+    uVar1 = atoi(triggerModelString + 1);
     return uVar1;
   }
                     /* WARNING: Subroutine does not return */

@@ -31,44 +31,44 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-AimTargetFlags __cdecl AimTargetSP_CalcTargetFlags(gentity_s *param_1)
+AimTargetFlags __cdecl AimTargetSP_CalcTargetFlags(gentity_s *targetEnt)
 
 {
   entityType_s eVar1;
-  uint uVar2;
-  bool bVar3;
-  short sVar4;
-  int iVar5;
+  uint pos;
+  bool bVar2;
+  short sVar3;
+  int iVar4;
   bitarray_base<bitarray<224>_> *this;
   
   Profile_Begin(0x2a);
-  if (param_1 == (gentity_s *)0x0) {
+  if (targetEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  sVar4 = G_GetEntityIndex(param_1);
-  iVar5 = G_IsEntityInUse((int)sVar4);
-  if ((iVar5 != 0) && ((param_1->r).isLinked != '\0')) {
-    eVar1 = (param_1->s).eType;
+  sVar3 = G_GetEntityIndex(targetEnt);
+  iVar4 = G_IsEntityInUse((int)sVar3);
+  if ((iVar4 != 0) && ((targetEnt->r).isLinked != '\0')) {
+    eVar1 = (targetEnt->s).eType;
     if (eVar1 == ET_ACTOR) {
-      if (param_1->sentient == (sentient_s *)0x0) {
+      if (targetEnt->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",
                            0x38,ASSERT_TYPE_ASSERT,"(targetEnt->sentient)","%s");
       }
-      if (0 < param_1->health) {
-        uVar2 = *(uint *)&param_1->sentient->eTeam;
-        bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-        if (bVar3) {
+      if (0 < targetEnt->health) {
+        pos = *(uint *)&targetEnt->sentient->eTeam;
+        bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+        if (bVar2) {
           this = (bitarray_base<bitarray<224>_> *)Com_TeamsSP_GetAllCombatTeamFlags();
         }
         else {
           this = (bitarray_base<bitarray<224>_> *)Com_TeamsMP_GetAllTeamFlags();
         }
-        bVar3 = bitarray_base<bitarray<224>_>::testBit(this,uVar2);
-        if (bVar3) {
-          if ((*(byte *)&(param_1->s).un & 4) != 0) {
+        bVar2 = bitarray_base<bitarray<224>_>::testBit(this,pos);
+        if (bVar2) {
+          if ((*(byte *)&(targetEnt->s).un & 4) != 0) {
             Profile_EndInternal((double *)0x0);
             return MELEE;
           }
@@ -77,10 +77,10 @@ AimTargetFlags __cdecl AimTargetSP_CalcTargetFlags(gentity_s *param_1)
       }
     }
     else if (eVar1 == ET_SCRIPTMOVER) {
-      if (0 < param_1->health) {
-        bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(param_1->s).lerp,ACTIVE,8);
-        if (bVar3) {
+      if (0 < targetEnt->health) {
+        bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                ::TestFlagInternal(&(targetEnt->s).lerp,ACTIVE,8);
+        if (bVar2) {
 LAB_141bc6afb:
           Profile_EndInternal((double *)0x0);
           return ALL;
@@ -88,12 +88,12 @@ LAB_141bc6afb:
       }
     }
     else {
-      bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(param_1->s).lerp,ACTIVE,8);
-      if (bVar3) {
-        bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(param_1->s).lerp,ACTIVE,1);
-        if (bVar3) goto LAB_141bc6afb;
+      bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+              ::TestFlagInternal(&(targetEnt->s).lerp,ACTIVE,8);
+      if (bVar2) {
+        bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                ::TestFlagInternal(&(targetEnt->s).lerp,ACTIVE,1);
+        if (bVar2) goto LAB_141bc6afb;
       }
     }
   }
@@ -151,10 +151,10 @@ void __cdecl AimTargetSP_ClearTargetList(void)
   AimTargetGlob *_Dst;
   uint uVar10;
   AimTargetGlob *pAVar11;
-  gentity_s *pgVar12;
-  int iVar13;
-  undefined8 *puVar14;
-  int iVar15;
+  gentity_s *targetEnt;
+  int iVar12;
+  undefined8 *puVar13;
+  int iVar14;
   undefined1 auStackY_668 [32];
   undefined8 local_638 [192];
   ulonglong local_38;
@@ -166,23 +166,23 @@ void __cdecl AimTargetSP_ClearTargetList(void)
                        ASSERT_TYPE_ASSERT,"( level.maxclients == 1 )","%s");
   }
   _Dst = AimTarget_GetGlob(0);
-  iVar15 = 0;
-  iVar13 = 0;
+  iVar14 = 0;
+  iVar12 = 0;
   iVar9 = _Dst->targetCount;
   if (0 < iVar9) {
-    puVar14 = local_638;
+    puVar13 = local_638;
     pAVar11 = _Dst;
     do {
-      pgVar12 = level.gentities + pAVar11->targets[0].entIndex;
+      targetEnt = level.gentities + pAVar11->targets[0].entIndex;
       if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                            ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                            "%s\n\tAccessing frame duration before it\'s been set");
       }
-      sVar2 = (pgVar12->s).number;
+      sVar2 = (targetEnt->s).number;
       iVar9 = level.time / level.frameDuration;
-      AVar8 = AimTargetSP_CalcTargetFlags(pgVar12);
+      AVar8 = AimTargetSP_CalcTargetFlags(targetEnt);
       if (AVar8 == NONE) {
 LAB_141bc6ccd:
         if (GameModeFlagValues::ms_spValue != ACTIVE) {
@@ -191,7 +191,7 @@ LAB_141bc6ccd:
                              0x95,ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                              "%s\n\tThis function must be used in a SP-only context");
         }
-        puVar1 = (pgVar12->flags).m_flags + 1;
+        puVar1 = (targetEnt->flags).m_flags + 1;
         *puVar1 = *puVar1 & 0xfffffffb;
       }
       else {
@@ -205,23 +205,23 @@ LAB_141bc6ccd:
         uVar5 = *(undefined8 *)((longlong)&pAVar11->targets[0].box.halfSize + 4);
         uVar6 = *(undefined8 *)&pAVar11->targets[0].velocity;
         uVar7 = *(undefined8 *)((longlong)&pAVar11->targets[0].velocity + 8);
-        *puVar14 = *(undefined8 *)pAVar11->targets;
-        puVar14[1] = uVar3;
-        puVar14[2] = uVar4;
-        puVar14[3] = uVar5;
-        iVar15 = iVar15 + 1;
-        puVar14[4] = uVar6;
-        puVar14[5] = uVar7;
-        puVar14 = puVar14 + 6;
+        *puVar13 = *(undefined8 *)pAVar11->targets;
+        puVar13[1] = uVar3;
+        puVar13[2] = uVar4;
+        puVar13[3] = uVar5;
+        iVar14 = iVar14 + 1;
+        puVar13[4] = uVar6;
+        puVar13[5] = uVar7;
+        puVar13 = puVar13 + 6;
       }
       iVar9 = _Dst->targetCount;
-      iVar13 = iVar13 + 1;
+      iVar12 = iVar12 + 1;
       pAVar11 = (AimTargetGlob *)(pAVar11->targets + 1);
-    } while (iVar13 < iVar9);
+    } while (iVar12 < iVar9);
   }
-  if (iVar15 <= iVar9) {
-    memcpy(_Dst,local_638,(longlong)iVar15 * 0x30);
-    _Dst->targetCount = iVar15;
+  if (iVar14 <= iVar9) {
+    memcpy(_Dst,local_638,(longlong)iVar14 * 0x30);
+    _Dst->targetCount = iVar14;
     _Dst->targetBoneCount = 0;
     return;
   }
@@ -236,7 +236,7 @@ LAB_141bc6ccd:
 
 void __thiscall
 GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>::
-ClearFlagStrict(void *this,BgEntityFlagsSP param_1)
+ClearFlagStrict(void *this,BgEntityFlagsSP index)
 
 {
   if (GameModeFlagValues::ms_spValue != ACTIVE) {
@@ -245,20 +245,20 @@ ClearFlagStrict(void *this,BgEntityFlagsSP param_1)
                        ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                        "%s\n\tThis function must be used in a SP-only context");
   }
-  if (0x3f < param_1) {
+  if (0x3f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x10c,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  *(uint *)((longlong)this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)((longlong)this + (ulonglong)(param_1 >> 5) * 4) & ~(1 << (param_1 & 0x1f));
+  *(uint *)((longlong)this + (ulonglong)(index >> 5) * 4) =
+       *(uint *)((longlong)this + (ulonglong)(index >> 5) * 4) & ~(1 << (index & 0x1f));
   return;
 }
 
 
 // 141BC6740  AimTargetSP_AddTargetToList  (aim_assist/aim_target_sp.cpp:171)
 
-void __cdecl AimTargetSP_AddTargetToList(int param_1,AimTarget *param_2)
+void __cdecl AimTargetSP_AddTargetToList(int clientNum,AimTarget *target)
 
 {
   float fVar1;
@@ -272,18 +272,18 @@ void __cdecl AimTargetSP_AddTargetToList(int param_1,AimTarget *param_2)
   int iVar8;
   int iVar9;
   
-  if (param_2 == (AimTarget *)0x0) {
+  if (target == (AimTarget *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"(target)","%s");
   }
-  pAVar6 = AimTarget_GetGlob(param_1);
+  pAVar6 = AimTarget_GetGlob(clientNum);
   iVar8 = 0;
   iVar9 = pAVar6->targetCount;
   if (0 < iVar9) {
     do {
       iVar5 = (iVar9 + iVar8) / 2;
-      if (param_2 == (AimTarget *)0x0) {
+      if (target == (AimTarget *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",
                            0x9d,ASSERT_TYPE_ASSERT,"(targetA)","%s");
@@ -294,8 +294,8 @@ void __cdecl AimTargetSP_AddTargetToList(int param_1,AimTarget *param_2)
                            0x9e,ASSERT_TYPE_ASSERT,"(targetB)","%s");
       }
       fVar1 = pAVar6->targets[iVar5].worldDistSqr;
-      if (fVar1 <= param_2->worldDistSqr) {
-        iVar7 = (param_2->worldDistSqr <= fVar1) - 1;
+      if (fVar1 <= target->worldDistSqr) {
+        iVar7 = (target->worldDistSqr <= fVar1) - 1;
       }
       else {
         iVar7 = 1;
@@ -317,17 +317,17 @@ void __cdecl AimTargetSP_AddTargetToList(int param_1,AimTarget *param_2)
   }
   _Src = pAVar6->targets + iVar8;
   memmove(pAVar6->targets + (iVar8 + 1),_Src,(longlong)(iVar9 - iVar8) * 0x30);
-  fVar1 = param_2->worldDistSqr;
-  uVar2 = *(undefined8 *)&(param_2->box).midPoint;
-  uVar3 = *(undefined8 *)((longlong)&(param_2->box).midPoint + 8);
-  uVar4 = *(undefined8 *)((longlong)&(param_2->box).halfSize + 4);
-  _Src->entIndex = param_2->entIndex;
+  fVar1 = target->worldDistSqr;
+  uVar2 = *(undefined8 *)&(target->box).midPoint;
+  uVar3 = *(undefined8 *)((longlong)&(target->box).midPoint + 8);
+  uVar4 = *(undefined8 *)((longlong)&(target->box).halfSize + 4);
+  _Src->entIndex = target->entIndex;
   _Src->worldDistSqr = fVar1;
   *(undefined8 *)&(_Src->box).midPoint = uVar2;
   *(undefined8 *)((longlong)&(_Src->box).midPoint + 8) = uVar3;
   *(undefined8 *)((longlong)&(_Src->box).halfSize + 4) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&param_2->velocity + 8);
-  *(undefined8 *)&_Src->velocity = *(undefined8 *)&param_2->velocity;
+  uVar2 = *(undefined8 *)((longlong)&target->velocity + 8);
+  *(undefined8 *)&_Src->velocity = *(undefined8 *)&target->velocity;
   *(undefined8 *)((longlong)&_Src->velocity + 8) = uVar2;
   pAVar6->targetCount = pAVar6->targetCount + 1;
   return;
@@ -351,15 +351,15 @@ void __cdecl AimTargetSP_AddTargetToList(int param_1,AimTarget *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl AimTargetSP_GetActorRadius(gentity_s *param_1)
+float __cdecl AimTargetSP_GetActorRadius(gentity_s *targetEnt)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (targetEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  if (param_1->actor == (actor_s *)0x0) {
+  if (targetEnt->actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(targetEnt->actor)","%s");
@@ -389,7 +389,7 @@ float __cdecl AimTargetSP_GetActorRadius(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AimTargetSP_GetTargetBounds(gentity_s *param_1,Bounds *param_2)
+void __cdecl AimTargetSP_GetTargetBounds(gentity_s *targetEnt,Bounds *box)
 
 {
   entityType_s eVar1;
@@ -404,20 +404,20 @@ void __cdecl AimTargetSP_GetTargetBounds(gentity_s *param_1,Bounds *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (gentity_s *)0x0) {
+  if (targetEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  if (param_2 == (Bounds *)0x0) {
+  if (box == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(box)","%s");
   }
-  eVar1 = (param_1->s).eType;
+  eVar1 = (targetEnt->s).eType;
   if (eVar1 == ET_ACTOR) {
-    G_Utils_DObjGetWorldTagPos_CheckTagExists(param_1,scr_const.aim_highest_bone,true,&local_48);
-    iVar4 = G_Utils_DObjGetWorldTagPos(param_1,scr_const.j_spine4,&local_38);
+    G_Utils_DObjGetWorldTagPos_CheckTagExists(targetEnt,scr_const.aim_highest_bone,true,&local_48);
+    iVar4 = G_Utils_DObjGetWorldTagPos(targetEnt,scr_const.j_spine4,&local_38);
     pdVar2 = DCONST_DVARFLT_aim_actorBoundsZPadding;
     if ((iVar4 != 0) && (local_48.v[2] < local_38.v[2])) {
       local_48._0_8_ = local_38._0_8_;
@@ -429,31 +429,31 @@ void __cdecl AimTargetSP_GetTargetBounds(gentity_s *param_1,Bounds *param_2)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_aim_actorBoundsZPadding);
-    fVar6 = (local_48.v[2] - (param_1->r).currentOrigin.v[2]) + (pdVar2->current).value;
-    fVar5 = AimTargetSP_GetActorRadius(param_1);
-    (param_2->midPoint).v[2] = fVar6 * 0.5;
-    *(undefined8 *)&param_2->midPoint = 0;
-    (param_2->halfSize).v[0] = fVar5;
-    (param_2->halfSize).v[1] = fVar5;
-    (param_2->halfSize).v[2] = fVar6 * 0.5;
+    fVar6 = (local_48.v[2] - (targetEnt->r).currentOrigin.v[2]) + (pdVar2->current).value;
+    fVar5 = AimTargetSP_GetActorRadius(targetEnt);
+    (box->midPoint).v[2] = fVar6 * 0.5;
+    *(undefined8 *)&box->midPoint = 0;
+    (box->halfSize).v[0] = fVar5;
+    (box->halfSize).v[1] = fVar5;
+    (box->halfSize).v[2] = fVar6 * 0.5;
   }
   else if (eVar1 == ET_SCRIPTMOVER) {
-    (param_2->midPoint).v[0] = (param_1->r).box.midPoint.v[0];
-    (param_2->midPoint).v[1] = (param_1->r).box.midPoint.v[1];
-    (param_2->midPoint).v[2] = (param_1->r).box.midPoint.v[2];
-    (param_2->halfSize).v[0] = (param_1->r).box.halfSize.v[0];
-    (param_2->halfSize).v[1] = (param_1->r).box.halfSize.v[1];
-    (param_2->halfSize).v[2] = (param_1->r).box.halfSize.v[2];
+    (box->midPoint).v[0] = (targetEnt->r).box.midPoint.v[0];
+    (box->midPoint).v[1] = (targetEnt->r).box.midPoint.v[1];
+    (box->midPoint).v[2] = (targetEnt->r).box.midPoint.v[2];
+    (box->halfSize).v[0] = (targetEnt->r).box.halfSize.v[0];
+    (box->halfSize).v[1] = (targetEnt->r).box.halfSize.v[1];
+    (box->halfSize).v[2] = (targetEnt->r).box.halfSize.v[2];
   }
   else {
-    if ((param_1->r).modelType != '\x05') {
+    if ((targetEnt->r).modelType != '\x05') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0xf7,
                          ASSERT_TYPE_ASSERT,"( targetEnt->r.modelType ) == ( MODELTYPE_BRUSH )",
                          "%s == %s\n\t%i, %i");
     }
     bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&(param_1->s).lerp,ACTIVE,1);
+            ::TestFlagInternal(&(targetEnt->s).lerp,ACTIVE,1);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0xf8,
@@ -461,7 +461,7 @@ void __cdecl AimTargetSP_GetTargetBounds(gentity_s *param_1,Bounds *param_2)
                          "(targetEnt->s.lerp.eFlags.TestFlag( EntityStateFlagsCommon::BRUSHMODEL ))"
                          ,"%s");
     }
-    CM_BrushModelBounds((param_1->s).index.brushModel,param_2);
+    CM_BrushModelBounds((targetEnt->s).index.brushModel,box);
   }
   return;
 }
@@ -498,7 +498,7 @@ void __cdecl AimTargetSP_GetTargetBounds(gentity_s *param_1,Bounds *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl AimTargetSP_IsTargetValidForPlayer(gentity_s *param_1,gentity_s *param_2)
+bool __cdecl AimTargetSP_IsTargetValidForPlayer(gentity_s *playerEnt,gentity_s *targetEnt)
 
 {
   sentient_s *psVar1;
@@ -518,39 +518,39 @@ bool __cdecl AimTargetSP_IsTargetValidForPlayer(gentity_s *param_1,gentity_s *pa
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
   Profile_Begin(0x2a);
-  if (param_1 == (gentity_s *)0x0) {
+  if (playerEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x126,
                        ASSERT_TYPE_ASSERT,"(playerEnt)","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (targetEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x127,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  if (param_1->sentient == (sentient_s *)0x0) {
+  if (playerEnt->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x129,
                        ASSERT_TYPE_ASSERT,"(playerEnt->sentient)","%s");
   }
-  if ((param_1->s).number == (param_2->s).number) {
+  if ((playerEnt->s).number == (targetEnt->s).number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,"(playerEnt->s.number != targetEnt->s.number)","%s");
   }
-  if ((param_2->s).eType == ET_ACTOR) {
-    if (param_2->sentient == (sentient_s *)0x0) {
+  if ((targetEnt->s).eType == ET_ACTOR) {
+    if (targetEnt->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x12f
                          ,ASSERT_TYPE_ASSERT,"(targetEnt->sentient)","%s");
     }
-    psVar1 = param_2->sentient;
+    psVar1 = targetEnt->sentient;
     if (psVar1 == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x102,
                          ASSERT_TYPE_ASSERT,"(self)","%s");
     }
-    if (param_1->sentient == (sentient_s *)0x0) {
+    if (playerEnt->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x103,
                          ASSERT_TYPE_ASSERT,"(other)","%s");
@@ -574,7 +574,8 @@ bool __cdecl AimTargetSP_IsTargetValidForPlayer(gentity_s *param_1,gentity_s *pa
     }
     else {
       Com_Teams_GetEnemyTeamFlags
-                ((bitarray<224> *)&local_a8._s_1,(team_t)*(undefined4 *)&param_1->sentient->eTeam);
+                ((bitarray<224> *)&local_a8._s_1,(team_t)*(undefined4 *)&playerEnt->sentient->eTeam)
+      ;
     }
     bVar2 = bitarray_base<bitarray<224>_>::testBit
                       ((bitarray_base<bitarray<224>_> *)&local_a8._s_1,*(uint *)&psVar1->eTeam);
@@ -583,15 +584,15 @@ bool __cdecl AimTargetSP_IsTargetValidForPlayer(gentity_s *param_1,gentity_s *pa
       return false;
     }
   }
-  fVar6 = (param_2->r).currentOrigin.v[0] - (param_1->r).currentOrigin.v[0];
-  fVar7 = (param_2->r).currentOrigin.v[1] - (param_1->r).currentOrigin.v[1];
-  fVar8 = (param_2->r).currentOrigin.v[2] - (param_1->r).currentOrigin.v[2];
-  G_Client_GetViewDirection(param_1,&local_88,(vec3_t *)0x0,(vec3_t *)0x0);
-  if ((param_2->s).eType == ET_ACTOR) {
-    fVar5 = AimTargetSP_GetActorRadius(param_2);
+  fVar6 = (targetEnt->r).currentOrigin.v[0] - (playerEnt->r).currentOrigin.v[0];
+  fVar7 = (targetEnt->r).currentOrigin.v[1] - (playerEnt->r).currentOrigin.v[1];
+  fVar8 = (targetEnt->r).currentOrigin.v[2] - (playerEnt->r).currentOrigin.v[2];
+  G_Client_GetViewDirection(playerEnt,&local_88,(vec3_t *)0x0,(vec3_t *)0x0);
+  if ((targetEnt->s).eType == ET_ACTOR) {
+    fVar5 = AimTargetSP_GetActorRadius(targetEnt);
   }
   else {
-    AimTargetSP_GetTargetBounds(param_2,(Bounds *)&local_a8._s_1);
+    AimTargetSP_GetTargetBounds(targetEnt,(Bounds *)&local_a8._s_1);
     fVar5 = SQRT((ABS(local_a8.v[1]) + vStack_9c.v[1]) * (ABS(local_a8.v[1]) + vStack_9c.v[1]) +
                  (ABS(local_a8.v[0]) + vStack_9c.v[0]) * (ABS(local_a8.v[0]) + vStack_9c.v[0]) +
                  (ABS(local_a8.v[2]) + vStack_9c.v[2]) * (ABS(local_a8.v[2]) + vStack_9c.v[2]));
@@ -627,13 +628,13 @@ bool __cdecl AimTargetSP_IsTargetValidForPlayer(gentity_s *param_1,gentity_s *pa
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl AimTargetSP_IsTargetVisible(gentity_s *param_1,gentity_s *param_2,vec3_t *param_3)
+bool __cdecl AimTargetSP_IsTargetVisible(gentity_s *playerEnt,gentity_s *targetEnt,vec3_t *inOutPos)
 
 {
   bool bVar1;
   HavokPhysics_CollisionQueryResult *this;
   hkMemoryAllocator *phVar2;
-  float fVar3;
+  float visibility;
   undefined1 auStackY_128 [32];
   Physics_RaycastExtendedData local_e8;
   undefined1 local_c0 [16];
@@ -651,45 +652,45 @@ bool __cdecl AimTargetSP_IsTargetVisible(gentity_s *param_1,gentity_s *param_2,v
   local_88 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
   Profile_Begin(0x2b);
-  if (param_2 == (gentity_s *)0x0) {
+  if (targetEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x152,
                        ASSERT_TYPE_ASSERT,"( targetEnt )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (playerEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"( playerEnt )","%s");
   }
-  if ((param_2->s).eType == ET_ACTOR) {
-    local_80.v[0] = param_3->v[0];
-    local_80.v[1] = param_3->v[1];
-    local_80.v[2] = param_3->v[2];
+  if ((targetEnt->s).eType == ET_ACTOR) {
+    local_80.v[0] = inOutPos->v[0];
+    local_80.v[1] = inOutPos->v[1];
+    local_80.v[2] = inOutPos->v[2];
   }
   else {
-    AimTargetSP_GetTargetBounds(param_2,(Bounds *)&local_60[0]._s_1);
-    local_80.v[0] = (float)local_60[0]._0_4_ + (param_2->r).currentOrigin.v[0];
-    local_80.v[1] = (float)local_60[0]._4_4_ + (param_2->r).currentOrigin.v[1];
-    local_80.v[2] = (float)local_60[0]._8_4_ + (param_2->r).currentOrigin.v[2];
+    AimTargetSP_GetTargetBounds(targetEnt,(Bounds *)&local_60[0]._s_1);
+    local_80.v[0] = (float)local_60[0]._0_4_ + (targetEnt->r).currentOrigin.v[0];
+    local_80.v[1] = (float)local_60[0]._4_4_ + (targetEnt->r).currentOrigin.v[1];
+    local_80.v[2] = (float)local_60[0]._8_4_ + (targetEnt->r).currentOrigin.v[2];
   }
-  if (param_1->client == (gclient_s *)0x0) {
+  if (playerEnt->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,"( playerEnt->client )","%s");
   }
-  if ((param_1->s).number != 0) {
+  if ((playerEnt->s).number != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x15b,
                        ASSERT_TYPE_ASSERT,"( playerEnt->s.number == 0 )","%s");
   }
-  G_Client_GetViewOrigin(&param_1->client->ps,&local_70);
+  G_Client_GetViewOrigin(&playerEnt->client->ps,&local_70);
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_c0,2,0);
   HavokPhysics_IgnoreBodies::SetIgnoreEntity
-            ((HavokPhysics_IgnoreBodies *)local_c0,0,(int)(param_2->s).number,true,true,false,true,
-             true);
+            ((HavokPhysics_IgnoreBodies *)local_c0,0,(int)(targetEnt->s).number,true,true,false,true
+             ,true);
   HavokPhysics_IgnoreBodies::SetIgnoreEntity
-            ((HavokPhysics_IgnoreBodies *)local_c0,1,(int)(param_1->s).number,true,true,false,true,
-             true);
+            ((HavokPhysics_IgnoreBodies *)local_c0,1,(int)(playerEnt->s).number,true,true,false,true
+             ,true);
   local_e8.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
   local_e8.collisionBuffer = 0.0;
   local_e8.phaseSelection = All;
@@ -708,14 +709,14 @@ bool __cdecl AimTargetSP_IsTargetVisible(gentity_s *param_1,gentity_s *param_2,v
   Physics_Raycast(PHYSICS_WORLD_ID_FIRST,&local_70,&local_80,&local_e8,this);
   bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
   if (bVar1) {
-    HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this,0,param_3);
+    HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this,0,inOutPos);
     Profile_EndInternal((double *)0x0);
     bVar1 = false;
   }
   else {
     bVar1 = SV_IsDemoPlaying();
     if (bVar1) {
-      fVar3 = SV_DemoSP_GetFxVisibility();
+      visibility = SV_DemoSP_GetFxVisibility();
     }
     else {
       bVar1 = Com_GameMode_SupportsFeature(CLIENT_SERVER_SHARED_MEMORY);
@@ -726,10 +727,10 @@ bool __cdecl AimTargetSP_IsTargetVisible(gentity_s *param_1,gentity_s *param_2,v
                            "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::CLIENT_SERVER_SHARED_MEMORY ))"
                            ,"%s");
       }
-      fVar3 = FX_GetClientVisibility(fx_serverVisClient,&local_70,&local_80);
-      SV_DemoSP_RecordFxVisibility(fVar3);
+      visibility = FX_GetClientVisibility(fx_serverVisClient,&local_70,&local_80);
+      SV_DemoSP_RecordFxVisibility(visibility);
     }
-    if (0.0001 < fVar3) {
+    if (0.0001 < visibility) {
       Profile_EndInternal((double *)0x0);
       bVar1 = true;
     }
@@ -791,7 +792,7 @@ bool __cdecl AimTargetSP_IsTargetVisible(gentity_s *param_1,gentity_s *param_2,v
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl AimTargetSP_CreateTarget(int param_1,gentity_s *param_2,AimTargetFlags param_3)
+bool __cdecl AimTargetSP_CreateTarget(int clientNum,gentity_s *targetEnt,AimTargetFlags flags)
 
 {
   actor_s *paVar1;
@@ -800,11 +801,11 @@ bool __cdecl AimTargetSP_CreateTarget(int param_1,gentity_s *param_2,AimTargetFl
   dvar_t *pdVar4;
   dvar_t *pdVar5;
   bool bVar6;
-  int iVar7;
-  AimTargetGlob *pAVar8;
-  gentity_s *pgVar9;
-  vec4_t *pvVar10;
-  float fVar11;
+  int duration;
+  AimTargetGlob *pAVar7;
+  gentity_s *playerEnt;
+  vec4_t *color;
+  float fVar8;
   undefined1 auStackY_108 [32];
   GTrajectory local_c8;
   vec3_t local_a8;
@@ -814,28 +815,28 @@ bool __cdecl AimTargetSP_CreateTarget(int param_1,gentity_s *param_2,AimTargetFl
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (gentity_s *)0x0) {
+  if (targetEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x199,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  pgVar9 = level.gentities + param_1;
-  if (pgVar9 == (gentity_s *)0x0) {
+  playerEnt = level.gentities + clientNum;
+  if (playerEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,"(playerEnt)","%s");
   }
-  pAVar8 = AimTarget_GetGlob(param_1);
-  if (0x1f < pAVar8->targetCount) {
+  pAVar7 = AimTarget_GetGlob(clientNum);
+  if (0x1f < pAVar7->targetCount) {
     return false;
   }
   local_a8.v[0] = 0.0;
   local_a8.v[1] = 0.0;
   local_a8.v[2] = 0.0;
-  if ((param_2->s).eType == ET_ACTOR) {
-    G_Utils_DObjGetWorldTagPos_CheckTagExists(param_2,scr_const.j_spine4,true,&local_a8);
+  if ((targetEnt->s).eType == ET_ACTOR) {
+    G_Utils_DObjGetWorldTagPos_CheckTagExists(targetEnt,scr_const.j_spine4,true,&local_a8);
   }
-  bVar6 = AimTargetSP_IsTargetVisible(pgVar9,param_2,&local_a8);
+  bVar6 = AimTargetSP_IsTargetVisible(playerEnt,targetEnt,&local_a8);
   pdVar5 = DVARBOOL_scripted_melee_debug;
   if (DVARBOOL_scripted_melee_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -853,38 +854,38 @@ bool __cdecl AimTargetSP_CreateTarget(int param_1,gentity_s *param_2,AimTargetFl
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_melee_debug);
     if ((pdVar4->current).enabled == false) goto LAB_141bc707f;
   }
-  if ((param_3 & MELEE) != NONE) {
-    pvVar10 = &colorRed;
-    iVar7 = 2;
+  if ((flags & MELEE) != NONE) {
+    color = &colorRed;
+    duration = 2;
     if (bVar6) {
-      iVar7 = 8;
-      pvVar10 = &colorGreen;
+      duration = 8;
+      color = &colorGreen;
     }
-    G_DebugSphere(&local_a8,radius,pvVar10,0,iVar7);
+    G_DebugSphere(&local_a8,radius,color,0,duration);
   }
 LAB_141bc707f:
   if (!bVar6) {
     return false;
   }
-  AimTargetSP_GetTargetBounds(param_2,&local_98.box);
-  fVar11 = (param_2->r).currentOrigin.v[0] - (pgVar9->r).currentOrigin.v[0];
-  fVar2 = (param_2->r).currentOrigin.v[1] - (pgVar9->r).currentOrigin.v[1];
-  fVar3 = (param_2->r).currentOrigin.v[2] - (pgVar9->r).currentOrigin.v[2];
-  local_98.entIndex = (int)(param_2->s).number;
-  local_98.worldDistSqr = fVar2 * fVar2 + fVar11 * fVar11 + fVar3 * fVar3;
-  if ((param_2->s).eType == ET_ACTOR) {
-    if (param_2->actor == (actor_s *)0x0) {
+  AimTargetSP_GetTargetBounds(targetEnt,&local_98.box);
+  fVar8 = (targetEnt->r).currentOrigin.v[0] - (playerEnt->r).currentOrigin.v[0];
+  fVar2 = (targetEnt->r).currentOrigin.v[1] - (playerEnt->r).currentOrigin.v[1];
+  fVar3 = (targetEnt->r).currentOrigin.v[2] - (playerEnt->r).currentOrigin.v[2];
+  local_98.entIndex = (int)(targetEnt->s).number;
+  local_98.worldDistSqr = fVar2 * fVar2 + fVar8 * fVar8 + fVar3 * fVar3;
+  if ((targetEnt->s).eType == ET_ACTOR) {
+    if (targetEnt->actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x185
                          ,ASSERT_TYPE_ASSERT,"(targetEnt->actor)","%s");
     }
-    paVar1 = param_2->actor;
+    paVar1 = targetEnt->actor;
     local_98.velocity.v[0] = (float)*(undefined4 *)&paVar1->_padding_;
     local_98.velocity.v[1] = *(float *)((longlong)&paVar1->_padding_ + 4);
     local_98.velocity.v[2] = (float)*(undefined4 *)&paVar1->_padding_;
   }
   else {
-    GTrajectory::GTrajectory(&local_c8,param_2);
+    GTrajectory::GTrajectory(&local_c8,targetEnt);
     BgTrajectory::EvaluatePosTrajectory((BgTrajectory *)&local_c8,level.time,&local_58);
     if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
@@ -903,13 +904,13 @@ LAB_141bc707f:
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    fVar11 = 1000.0 / (float)level.frameDuration;
-    local_98.velocity.v[0] = fVar11 * local_98.velocity.v[0];
-    local_98.velocity.v[1] = fVar11 * local_98.velocity.v[1];
-    local_98.velocity.v[2] = fVar11 * local_98.velocity.v[2];
+    fVar8 = 1000.0 / (float)level.frameDuration;
+    local_98.velocity.v[0] = fVar8 * local_98.velocity.v[0];
+    local_98.velocity.v[1] = fVar8 * local_98.velocity.v[1];
+    local_98.velocity.v[2] = fVar8 * local_98.velocity.v[2];
   }
-  local_98.flags = param_3;
-  AimTargetSP_AddTargetToList(param_1,&local_98);
+  local_98.flags = flags;
+  AimTargetSP_AddTargetToList(clientNum,&local_98);
   return true;
 }
 
@@ -953,18 +954,18 @@ LAB_141bc707f:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AimTargetSP_ProcessEntity(gentity_s *param_1)
+void __cdecl AimTargetSP_ProcessEntity(gentity_s *ent)
 
 {
   uint *puVar1;
   longlong lVar2;
-  AimTargetFlags AVar3;
-  bool bVar4;
-  int iVar5;
-  ushort uVar6;
+  AimTargetFlags flags;
+  bool bVar3;
+  int iVar4;
+  ushort uVar5;
   
   Profile_Begin(0x29);
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x1e6,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
@@ -974,15 +975,15 @@ void __cdecl AimTargetSP_ProcessEntity(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar2 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar2 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                        "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  uVar6 = (ushort)lVar2;
-  if (0x7ff < uVar6) {
+  uVar5 = (ushort)lVar2;
+  if (0x7ff < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -993,20 +994,20 @@ void __cdecl AimTargetSP_ProcessEntity(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[(short)uVar6].r.isInUse != g_entityIsInUse[(short)uVar6]) {
+  if (g_entities[(short)uVar5].r.isInUse != g_entityIsInUse[(short)uVar5]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[(short)uVar6] == '\0') {
+  if (g_entityIsInUse[(short)uVar5] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x1e7,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( G_GetEntityIndex( ent ) ) )","%s");
   }
-  AVar3 = AimTargetSP_CalcTargetFlags(param_1);
-  if (((param_1->r).isLinked != '\0') && (AVar3 != NONE)) {
+  flags = AimTargetSP_CalcTargetFlags(ent);
+  if (((ent->r).isLinked != '\0') && (flags != NONE)) {
     if (level.maxclients != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x1f5
@@ -1022,7 +1023,7 @@ void __cdecl AimTargetSP_ProcessEntity(gentity_s *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x1f9
                          ,ASSERT_TYPE_ASSERT,"( playerEnt->client )","%s");
     }
-    if ((param_1->s).number == ((level.gentities)->s).number) {
+    if ((ent->s).number == ((level.gentities)->s).number) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x1fa
                          ,ASSERT_TYPE_ASSERT,"( ent->s.number != playerEnt->s.number )","%s");
@@ -1032,40 +1033,40 @@ void __cdecl AimTargetSP_ProcessEntity(gentity_s *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x1cd
                          ,ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    iVar5 = ((level.gentities)->client->ps).pm_type;
-    if ((iVar5 < 2) || ((4 < iVar5 && (1 < iVar5 - 7U)))) {
-      bVar4 = AimTargetSP_IsTargetValidForPlayer(level.gentities,param_1);
-      if (bVar4) {
-        iVar5 = G_Level_GetFrameDuration();
-        if (((int)(param_1->s).number - level.time / iVar5 & 1U) == 0) {
+    iVar4 = ((level.gentities)->client->ps).pm_type;
+    if ((iVar4 < 2) || ((4 < iVar4 && (1 < iVar4 - 7U)))) {
+      bVar3 = AimTargetSP_IsTargetValidForPlayer(level.gentities,ent);
+      if (bVar3) {
+        iVar4 = G_Level_GetFrameDuration();
+        if (((int)(ent->s).number - level.time / iVar4 & 1U) == 0) {
           if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h"
                                ,0x7f,ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                                "%s\n\tThis function must be used in a SP-only context");
           }
-          if (((param_1->flags).m_flags[1] >> 2 & 1) == 0) {
-            bVar4 = AimTargetSP_CreateTarget(0,param_1,AVar3);
-            if (bVar4) {
+          if (((ent->flags).m_flags[1] >> 2 & 1) == 0) {
+            bVar3 = AimTargetSP_CreateTarget(0,ent,flags);
+            if (bVar3) {
               if (GameModeFlagValues::ms_spValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h"
                                    ,0x8a,ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                                    "%s\n\tThis function must be used in a SP-only context");
               }
-              puVar1 = (param_1->flags).m_flags + 1;
+              puVar1 = (ent->flags).m_flags + 1;
               *puVar1 = *puVar1 | 4;
             }
             else {
               GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
-              ::ClearFlagStrict(&param_1->flags,VISIBLE_AIMTARGET0);
+              ::ClearFlagStrict(&ent->flags,VISIBLE_AIMTARGET0);
             }
           }
         }
       }
       else {
         GameModeFlagContainer<enum_BgEntityFlagsCommon,enum_BgEntityFlagsSP,enum_BgEntityFlagsMP,64>
-        ::ClearFlagStrict(&param_1->flags,VISIBLE_AIMTARGET0);
+        ::ClearFlagStrict(&ent->flags,VISIBLE_AIMTARGET0);
       }
       goto LAB_141bc8c14;
     }
@@ -1076,7 +1077,7 @@ void __cdecl AimTargetSP_ProcessEntity(gentity_s *param_1)
                        ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                        "%s\n\tThis function must be used in a SP-only context");
   }
-  puVar1 = (param_1->flags).m_flags + 1;
+  puVar1 = (ent->flags).m_flags + 1;
   *puVar1 = *puVar1 & 0xfffffffb;
 LAB_141bc8c14:
   Profile_EndInternal((double *)0x0);
@@ -1209,7 +1210,7 @@ void __cdecl AimTargetSP_UpdateClientTargets(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl AimTargetSP_GetBestTarget(int param_1,vec3_t *param_2,vec3_t *param_3)
+int __cdecl AimTargetSP_GetBestTarget(int clientNum,vec3_t *start,vec3_t *viewDir)
 
 {
   int iVar1;
@@ -1233,15 +1234,15 @@ int __cdecl AimTargetSP_GetBestTarget(int param_1,vec3_t *param_2,vec3_t *param_
   undefined1 auVar17 [16];
   
   auVar18 = ZEXT464(0x3f800000);
-  if (0.002 <= ABS((param_3->v[0] * param_3->v[0] + param_3->v[1] * param_3->v[1] +
-                   param_3->v[2] * param_3->v[2]) - 1.0)) {
+  if (0.002 <= ABS((viewDir->v[0] * viewDir->v[0] + viewDir->v[1] * viewDir->v[1] +
+                   viewDir->v[2] * viewDir->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x240,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( viewDir ))","%s");
   }
   iVar9 = 0x7ff;
   fVar15 = 0.9659;
-  if (param_1 != 0) {
+  if (clientNum != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x246,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( 1 )",
@@ -1260,15 +1261,15 @@ int __cdecl AimTargetSP_GetBestTarget(int param_1,vec3_t *param_2,vec3_t *param_
     do {
       if ((pAVar7[-0x30] & 1) != 0) {
         iVar1 = *(int *)(pAVar7 + -0x5c);
-        fVar3 = g_entities[iVar1].r.currentOrigin.v[0] - param_2->v[0];
-        fVar4 = g_entities[iVar1].r.currentOrigin.v[1] - param_2->v[1];
-        fVar5 = g_entities[iVar1].r.currentOrigin.v[2] - param_2->v[2];
+        fVar3 = g_entities[iVar1].r.currentOrigin.v[0] - start->v[0];
+        fVar4 = g_entities[iVar1].r.currentOrigin.v[1] - start->v[1];
+        fVar5 = g_entities[iVar1].r.currentOrigin.v[2] - start->v[2];
         auVar13 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5));
         auVar2 = vcmpss_avx(auVar13,auVar19,2);
         auVar2 = vblendvps_avx(auVar13,auVar17,auVar2);
         fVar14 = fVar16 / auVar2._0_4_;
-        fVar3 = fVar14 * fVar3 * param_3->v[0] + fVar14 * fVar4 * param_3->v[1] +
-                fVar14 * fVar5 * param_3->v[2];
+        fVar3 = fVar14 * fVar3 * viewDir->v[0] + fVar14 * fVar4 * viewDir->v[1] +
+                fVar14 * fVar5 * viewDir->v[2];
         if (fVar15 < fVar3) {
           iVar9 = iVar1;
           fVar15 = fVar3;
@@ -1276,15 +1277,15 @@ int __cdecl AimTargetSP_GetBestTarget(int param_1,vec3_t *param_2,vec3_t *param_
       }
       if ((*pAVar7 & AIM_ASSIST) != NONE) {
         iVar1 = ((AimTarget *)(pAVar7 + -0x2c))->entIndex;
-        fVar3 = g_entities[iVar1].r.currentOrigin.v[0] - param_2->v[0];
-        fVar4 = g_entities[iVar1].r.currentOrigin.v[1] - param_2->v[1];
-        fVar5 = g_entities[iVar1].r.currentOrigin.v[2] - param_2->v[2];
+        fVar3 = g_entities[iVar1].r.currentOrigin.v[0] - start->v[0];
+        fVar4 = g_entities[iVar1].r.currentOrigin.v[1] - start->v[1];
+        fVar5 = g_entities[iVar1].r.currentOrigin.v[2] - start->v[2];
         auVar13 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5));
         auVar2 = vcmpss_avx(auVar13,auVar19,2);
         auVar2 = vblendvps_avx(auVar13,auVar17,auVar2);
         fVar14 = fVar16 / auVar2._0_4_;
-        fVar3 = fVar14 * fVar3 * param_3->v[0] + fVar14 * fVar4 * param_3->v[1] +
-                fVar14 * fVar5 * param_3->v[2];
+        fVar3 = fVar14 * fVar3 * viewDir->v[0] + fVar14 * fVar4 * viewDir->v[1] +
+                fVar14 * fVar5 * viewDir->v[2];
         if (fVar15 < fVar3) {
           iVar9 = iVar1;
           fVar15 = fVar3;
@@ -1292,15 +1293,15 @@ int __cdecl AimTargetSP_GetBestTarget(int param_1,vec3_t *param_2,vec3_t *param_
       }
       if ((pAVar7[0x30] & 1) != 0) {
         iVar1 = *(int *)(pAVar7 + 4);
-        fVar3 = g_entities[iVar1].r.currentOrigin.v[0] - param_2->v[0];
-        fVar4 = g_entities[iVar1].r.currentOrigin.v[1] - param_2->v[1];
-        fVar5 = g_entities[iVar1].r.currentOrigin.v[2] - param_2->v[2];
+        fVar3 = g_entities[iVar1].r.currentOrigin.v[0] - start->v[0];
+        fVar4 = g_entities[iVar1].r.currentOrigin.v[1] - start->v[1];
+        fVar5 = g_entities[iVar1].r.currentOrigin.v[2] - start->v[2];
         auVar13 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5));
         auVar2 = vcmpss_avx(auVar13,auVar19,2);
         auVar2 = vblendvps_avx(auVar13,auVar17,auVar2);
         fVar14 = fVar16 / auVar2._0_4_;
-        fVar3 = fVar14 * fVar3 * param_3->v[0] + fVar14 * fVar4 * param_3->v[1] +
-                fVar14 * fVar5 * param_3->v[2];
+        fVar3 = fVar14 * fVar3 * viewDir->v[0] + fVar14 * fVar4 * viewDir->v[1] +
+                fVar14 * fVar5 * viewDir->v[2];
         if (fVar15 < fVar3) {
           iVar9 = iVar1;
           fVar15 = fVar3;
@@ -1308,15 +1309,15 @@ int __cdecl AimTargetSP_GetBestTarget(int param_1,vec3_t *param_2,vec3_t *param_
       }
       if ((pAVar7[0x60] & 1) != 0) {
         iVar1 = *(int *)(pAVar7 + 0x34);
-        fVar3 = g_entities[iVar1].r.currentOrigin.v[0] - param_2->v[0];
-        fVar4 = g_entities[iVar1].r.currentOrigin.v[1] - param_2->v[1];
-        fVar5 = g_entities[iVar1].r.currentOrigin.v[2] - param_2->v[2];
+        fVar3 = g_entities[iVar1].r.currentOrigin.v[0] - start->v[0];
+        fVar4 = g_entities[iVar1].r.currentOrigin.v[1] - start->v[1];
+        fVar5 = g_entities[iVar1].r.currentOrigin.v[2] - start->v[2];
         auVar13 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5));
         auVar2 = vcmpss_avx(auVar13,auVar19,2);
         auVar2 = vblendvps_avx(auVar13,auVar17,auVar2);
         fVar14 = fVar16 / auVar2._0_4_;
-        fVar3 = fVar14 * fVar3 * param_3->v[0] + fVar14 * fVar4 * param_3->v[1] +
-                fVar14 * fVar5 * param_3->v[2];
+        fVar3 = fVar14 * fVar3 * viewDir->v[0] + fVar14 * fVar4 * viewDir->v[1] +
+                fVar14 * fVar5 * viewDir->v[2];
         if (fVar15 < fVar3) {
           iVar9 = iVar1;
           fVar15 = fVar3;
@@ -1332,15 +1333,15 @@ int __cdecl AimTargetSP_GetBestTarget(int param_1,vec3_t *param_2,vec3_t *param_
     do {
       if ((pAVar8->flags & AIM_ASSIST) != NONE) {
         iVar1 = pAVar8->entIndex;
-        fVar3 = g_entities[iVar1].r.currentOrigin.v[0] - param_2->v[0];
-        fVar4 = g_entities[iVar1].r.currentOrigin.v[1] - param_2->v[1];
-        fVar5 = g_entities[iVar1].r.currentOrigin.v[2] - param_2->v[2];
+        fVar3 = g_entities[iVar1].r.currentOrigin.v[0] - start->v[0];
+        fVar4 = g_entities[iVar1].r.currentOrigin.v[1] - start->v[1];
+        fVar5 = g_entities[iVar1].r.currentOrigin.v[2] - start->v[2];
         auVar13 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5));
         auVar2 = vcmpss_avx(auVar13,auVar19,2);
         auVar2 = vblendvps_avx(auVar13,auVar17,auVar2);
         fVar14 = fVar16 / auVar2._0_4_;
-        fVar3 = fVar14 * fVar3 * param_3->v[0] + fVar14 * fVar4 * param_3->v[1] +
-                fVar14 * fVar5 * param_3->v[2];
+        fVar3 = fVar14 * fVar3 * viewDir->v[0] + fVar14 * fVar4 * viewDir->v[1] +
+                fVar14 * fVar5 * viewDir->v[2];
         if (fVar15 < fVar3) {
           iVar9 = iVar1;
           fVar15 = fVar3;
@@ -1383,13 +1384,13 @@ int __cdecl AimTargetSP_GetBestTarget(int param_1,vec3_t *param_2,vec3_t *param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AimTargetSP_WriteSaveGame(MemoryFile *param_1)
+void __cdecl AimTargetSP_WriteSaveGame(MemoryFile *memFile)
 
 {
   AimTargetGlob *pAVar1;
   int iVar2;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x268,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -1400,11 +1401,11 @@ void __cdecl AimTargetSP_WriteSaveGame(MemoryFile *param_1)
                        ASSERT_TYPE_ASSERT,"( level.maxclients == 1 )","%s");
   }
   pAVar1 = AimTarget_GetGlob(0);
-  MemFile_WriteData(param_1,4,&pAVar1->targetCount);
+  MemFile_WriteData(memFile,4,&pAVar1->targetCount);
   iVar2 = 0;
   if (0 < pAVar1->targetCount) {
     do {
-      MemFile_WriteData(param_1,0x30,pAVar1->targets + iVar2);
+      MemFile_WriteData(memFile,0x30,pAVar1->targets + iVar2);
       iVar2 = iVar2 + 1;
     } while (iVar2 < pAVar1->targetCount);
   }
@@ -1441,13 +1442,13 @@ void __cdecl AimTargetSP_WriteSaveGame(MemoryFile *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AimTargetSP_ReadSaveGame(SaveGame *param_1)
+void __cdecl AimTargetSP_ReadSaveGame(SaveGame *save)
 
 {
   AimTargetGlob *pAVar1;
   int iVar2;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target_sp.cpp",0x278,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
@@ -1458,11 +1459,11 @@ void __cdecl AimTargetSP_ReadSaveGame(SaveGame *param_1)
                        ASSERT_TYPE_ASSERT,"( level.maxclients == 1 )","%s");
   }
   pAVar1 = AimTarget_GetGlob(0);
-  SaveMemory_LoadRead(&pAVar1->targetCount,4,param_1);
+  SaveMemory_LoadRead(&pAVar1->targetCount,4,save);
   iVar2 = 0;
   if (0 < pAVar1->targetCount) {
     do {
-      SaveMemory_LoadRead(pAVar1->targets + iVar2,0x30,param_1);
+      SaveMemory_LoadRead(pAVar1->targets + iVar2,0x30,save);
       iVar2 = iVar2 + 1;
     } while (iVar2 < pAVar1->targetCount);
   }

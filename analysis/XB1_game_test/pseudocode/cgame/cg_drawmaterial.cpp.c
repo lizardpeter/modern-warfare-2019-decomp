@@ -19,12 +19,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_DrawMaterial_Update(LocalClientNum_t param_1)
+void __cdecl CG_DrawMaterial_Update(LocalClientNum_t localClientIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  CG_DrawHits_Filter CVar3;
+  CG_DrawHits_Filter filter;
   
   bVar2 = Sys_IsMainThread();
   pdVar1 = DVARINT_cg_drawMaterial;
@@ -39,15 +39,15 @@ void __cdecl CG_DrawMaterial_Update(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_drawMaterial);
-  CVar3 = (pdVar1->current).integer;
+  filter = (pdVar1->current).integer;
   if (5 < (pdVar1->current).integer) {
-    CVar3 = BlockSight;
+    filter = BlockSight;
   }
-  if ((int)CVar3 < 0) {
-    CVar3 = Off;
+  if ((int)filter < 0) {
+    filter = Off;
   }
-  if (CVar3 != Off) {
-    CG_DrawHits_Activate(param_1,DrawMaterial,CVar3,None);
+  if (filter != Off) {
+    CG_DrawHits_Activate(localClientIndex,DrawMaterial,filter,None);
   }
   return;
 }
@@ -84,7 +84,7 @@ void __cdecl CG_DrawMaterial_Update(LocalClientNum_t param_1)
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
 void __cdecl
-CG_DrawMaterial_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,uint param_3)
+CG_DrawMaterial_DrawHitTable(LocalClientNum_t localClientIndex,CG_DrawHits_Hit *hits,uint hitCount)
 
 {
   byte bVar1;
@@ -94,20 +94,20 @@ CG_DrawMaterial_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,u
   XModel *pXVar5;
   ulonglong uVar6;
   dvar_t *pdVar7;
-  GfxFont *pGVar8;
-  vec4_t *pvVar9;
-  longlong lVar10;
+  GfxFont *font;
+  vec4_t *color;
+  longlong lVar8;
+  uint hitIndex;
+  int iVar9;
+  uint uVar10;
   uint uVar11;
-  int iVar12;
-  uint uVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  ScreenPlacement *pSVar16;
-  float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  ulonglong uVar12;
+  ScreenPlacement *scrPlace;
+  float lineHeight;
+  float scale;
+  undefined1 auVar13 [64];
   undefined1 auStackY_4f8 [32];
-  char *pcVar20;
+  char *pcVar14;
   float local_498;
   uint local_494;
   LocalClientNum_t local_490;
@@ -118,79 +118,79 @@ CG_DrawMaterial_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,u
   
   pdVar7 = DVARINT_cg_drawMaterial;
   local_78[0] = __security_cookie ^ (ulonglong)auStackY_4f8;
-  local_490 = param_1;
-  local_48c = param_3;
-  local_488 = param_2;
+  local_490 = localClientIndex;
+  local_48c = hitCount;
+  local_488 = hits;
   if (DVARINT_cg_drawMaterial == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cg_drawMaterial);
-  iVar12 = (pdVar7->current).integer;
+  iVar9 = (pdVar7->current).integer;
   if (5 < (pdVar7->current).integer) {
-    iVar12 = 5;
+    iVar9 = 5;
   }
-  uVar15 = 0;
-  if (iVar12 < 0) {
-    iVar12 = 0;
+  uVar12 = 0;
+  if (iVar9 < 0) {
+    iVar9 = 0;
   }
-  if ((iVar12 != 0) && (param_3 != 0)) {
+  if ((iVar9 != 0) && (hitCount != 0)) {
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar16 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
-          iVar12 = 0x7f;
-          pcVar20 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          iVar9 = 0x7f;
+          pcVar14 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
-          pcVar20 = "Unsupported activeScreenPlacementMode";
-          iVar12 = 0x82;
+          pcVar14 = "Unsupported activeScreenPlacementMode";
+          iVar9 = 0x82;
         }
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar12
-                           ,ASSERT_TYPE_ASSERT,"",pcVar20);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar9,
+                           ASSERT_TYPE_ASSERT,"",pcVar14);
       }
-      pSVar16 = scrPlaceViewDisplay + (int)param_1;
+      scrPlace = scrPlaceViewDisplay + (int)localClientIndex;
     }
-    fVar18 = 0.26;
-    pGVar8 = UI_GetFontHandle(pSVar16,5,0.26);
-    iVar12 = UI_TextHeight(pGVar8,fVar18);
-    auVar19 = ZEXT464(0x41000000);
+    scale = 0.26;
+    font = UI_GetFontHandle(scrPlace,5,0.26);
+    iVar9 = UI_TextHeight(font,scale);
+    auVar13 = ZEXT464(0x41000000);
     local_498 = 72.0;
-    fVar17 = (float)iVar12;
+    lineHeight = (float)iVar9;
     local_494 = 0;
     do {
-      uVar11 = (uint)uVar15;
-      pvVar9 = CG_DrawHits_GetHitColor(uVar11);
-      uVar14 = param_2[uVar15].surfaceFlags;
+      hitIndex = (uint)uVar12;
+      color = CG_DrawHits_GetHitColor(hitIndex);
+      uVar11 = hits[uVar12].surfaceFlags;
       Com_sprintf_truncate<1024>(&local_478,"%2u: surface  = %s");
-      if ((uVar14 != 0xffffffff) && (uVar13 = 0x41, PTR_s_clipmissile_147f8c260 != (undefined *)0x0)
+      if ((uVar11 != 0xffffffff) && (uVar10 = 0x41, PTR_s_clipmissile_147f8c260 != (undefined *)0x0)
          ) {
-        lVar10 = 0x410;
-        pcVar20 = PTR_s_clipmissile_147f8c260;
+        lVar8 = 0x410;
+        pcVar14 = PTR_s_clipmissile_147f8c260;
         do {
-          if ((*(uint *)((longlong)&DAT_147f8be5c + lVar10) & uVar14) != 0) {
-            I_strcat_truncate(local_478,0x400,pcVar20);
+          if ((*(uint *)((longlong)&DAT_147f8be5c + lVar8) & uVar11) != 0) {
+            I_strcat_truncate(local_478,0x400,pcVar14);
           }
-          uVar13 = uVar13 + 1;
-          lVar10 = (ulonglong)uVar13 * 0x10;
-          pcVar20 = *(char **)(&infoParms + lVar10);
-          uVar11 = local_494;
-        } while (pcVar20 != (char *)0x0);
+          uVar10 = uVar10 + 1;
+          lVar8 = (ulonglong)uVar10 * 0x10;
+          pcVar14 = *(char **)(&infoParms + lVar8);
+          hitIndex = local_494;
+        } while (pcVar14 != (char *)0x0);
       }
-      CG_DrawHits_DrawText(pSVar16,local_478,pGVar8,auVar19._0_4_,local_498,1,1,fVar18,pvVar9);
-      local_498 = fVar17 + local_498;
+      CG_DrawHits_DrawText(scrPlace,local_478,font,auVar13._0_4_,local_498,1,1,scale,color);
+      local_498 = lineHeight + local_498;
       Com_sprintf_truncate<1024>(&local_478,"    contents = %s");
-      CG_DrawHits_DrawText(pSVar16,local_478,pGVar8,auVar19._0_4_,local_498,1,1,fVar18,pvVar9);
-      local_498 = fVar17 + local_498;
-      if (param_2[uVar15].modelType == SuperTerrain) {
+      CG_DrawHits_DrawText(scrPlace,local_478,font,auVar13._0_4_,local_498,1,1,scale,color);
+      local_498 = lineHeight + local_498;
+      if (hits[uVar12].modelType == SuperTerrain) {
         Com_sprintf_truncate<1024>(&local_478,"    super terrain layer materials");
-        CG_DrawHits_DrawText(pSVar16,local_478,pGVar8,auVar19._0_4_,local_498,1,1,fVar18,pvVar9);
+        CG_DrawHits_DrawText(scrPlace,local_478,font,auVar13._0_4_,local_498,1,1,scale,color);
         pdVar7 = DVARINT_cg_drawMaterialLayerScroll;
-        local_498 = fVar17 + local_498;
+        local_498 = lineHeight + local_498;
         if (DVARINT_cg_drawMaterialLayerScroll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -198,37 +198,35 @@ CG_DrawMaterial_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,u
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_cg_drawMaterialLayerScroll);
-        uVar13 = param_2[uVar15].modelInfo.model.smodelCollectionIndex;
-        uVar14 = uVar13 - 1;
-        if ((pdVar7->current).unsignedInt < uVar14) {
-          uVar14 = (pdVar7->current).unsignedInt;
+        uVar10 = hits[uVar12].modelInfo.model.smodelCollectionIndex;
+        uVar11 = uVar10 - 1;
+        if ((pdVar7->current).unsignedInt < uVar11) {
+          uVar11 = (pdVar7->current).unsignedInt;
         }
-        if (uVar14 < uVar13) {
+        if (uVar11 < uVar10) {
           do {
             Com_sprintf_truncate<1024>(&local_478,"     %2u: %s");
-            CG_DrawHits_DrawText(pSVar16,local_478,pGVar8,auVar19._0_4_,local_498,1,1,fVar18,pvVar9)
-            ;
-            local_498 = fVar17 + local_498;
-            uVar14 = uVar14 + 1;
-          } while (uVar14 < param_2[uVar15].modelInfo.model.smodelCollectionIndex);
+            CG_DrawHits_DrawText(scrPlace,local_478,font,auVar13._0_4_,local_498,1,1,scale,color);
+            local_498 = lineHeight + local_498;
+            uVar11 = uVar11 + 1;
+          } while (uVar11 < hits[uVar12].modelInfo.model.smodelCollectionIndex);
         }
       }
       else {
-        pMVar3 = param_2[uVar15].material;
+        pMVar3 = hits[uVar12].material;
         Com_sprintf_truncate<1024>(&local_478,"    material = %s");
-        CG_DrawHits_DrawText(pSVar16,local_478,pGVar8,auVar19._0_4_,local_498,1,1,fVar18,pvVar9);
-        local_498 = fVar17 + local_498;
+        CG_DrawHits_DrawText(scrPlace,local_478,font,auVar13._0_4_,local_498,1,1,scale,color);
+        local_498 = lineHeight + local_498;
         if (pMVar3 != (Material *)0x0) {
           bVar1 = pMVar3->layerCount;
-          uVar14 = 0;
+          uVar11 = 0;
           if (bVar1 != 0) {
             do {
               Com_sprintf_truncate<1024>(&local_478,"     layer %2u: %s");
-              CG_DrawHits_DrawText
-                        (pSVar16,local_478,pGVar8,auVar19._0_4_,local_498,1,1,fVar18,pvVar9);
-              local_498 = fVar17 + local_498;
-              uVar14 = uVar14 + 1;
-            } while (uVar14 != bVar1);
+              CG_DrawHits_DrawText(scrPlace,local_478,font,auVar13._0_4_,local_498,1,1,scale,color);
+              local_498 = lineHeight + local_498;
+              uVar11 = uVar11 + 1;
+            } while (uVar11 != bVar1);
           }
           pdVar7 = DVARBOOL_cg_drawTechset;
           if (DVARBOOL_cg_drawTechset == (dvar_t *)0x0) {
@@ -238,23 +236,21 @@ CG_DrawMaterial_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,u
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawTechset);
-          uVar11 = local_494;
+          hitIndex = local_494;
           if ((pdVar7->current).enabled != false) {
             Com_sprintf_truncate<1024>(&local_478,"    techset  = %s");
-            CG_DrawHits_DrawText(pSVar16,local_478,pGVar8,auVar19._0_4_,local_498,1,1,fVar18,pvVar9)
-            ;
-            local_498 = fVar17 + local_498;
+            CG_DrawHits_DrawText(scrPlace,local_478,font,auVar13._0_4_,local_498,1,1,scale,color);
+            local_498 = lineHeight + local_498;
             Com_sprintf_truncate<1024>(&local_478,"    surfProp  = %s");
-            CG_DrawHits_DrawText(pSVar16,local_478,pGVar8,auVar19._0_4_,local_498,1,1,fVar18,pvVar9)
-            ;
-            local_498 = fVar17 + local_498;
-            uVar11 = local_494;
+            CG_DrawHits_DrawText(scrPlace,local_478,font,auVar13._0_4_,local_498,1,1,scale,color);
+            local_498 = lineHeight + local_498;
+            hitIndex = local_494;
           }
         }
       }
-      CVar2 = param_2[uVar15].modelType;
+      CVar2 = hits[uVar12].modelType;
       if (CVar2 == World) {
-        pXVar4 = param_2[uVar15].modelInfo.model.model;
+        pXVar4 = hits[uVar12].modelInfo.model.model;
         if (pXVar4 == (XModel *)0x0) {
           Com_sprintf_truncate<1024>(&local_478,"    model    = <world>");
         }
@@ -270,7 +266,7 @@ CG_DrawMaterial_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,u
                                "(modelInfo.world.surface >= rgp.world->surfaces.surfaces && modelInfo.world.surface < rgp.world->surfaces.surfaces + rgp.world->surfaces.count)"
                                ,"%s");
           }
-          uVar6 = ((longlong)param_2[uVar15].modelInfo.model.model -
+          uVar6 = ((longlong)hits[uVar12].modelInfo.model.model -
                   (longlong)((rgp.world)->surfaces).surfaces) / 0x28;
           if (((longlong)uVar6 < 0) || (0xffffffff < uVar6)) {
                     /* WARNING: Subroutine does not return */
@@ -295,15 +291,15 @@ CG_DrawMaterial_DrawHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,u
         }
         Com_sprintf_truncate<1024>(&local_478,"    model    = <super terrain> (idx: %u)");
       }
-      CG_DrawHits_DrawText(pSVar16,local_478,pGVar8,auVar19._0_4_,local_498,1,1,fVar18,pvVar9);
-      local_498 = fVar17 + local_498;
+      CG_DrawHits_DrawText(scrPlace,local_478,font,auVar13._0_4_,local_498,1,1,scale,color);
+      local_498 = lineHeight + local_498;
       CG_GameInterface_DrawMaterial_DrawHitTable
-                (local_490,pSVar16,pGVar8,pvVar9,local_478,(char *)local_78,
-                 param_2[uVar15].surfaceFlags,fVar18,fVar17,auVar19._0_4_,&local_498);
-      local_498 = fVar17 + local_498;
-      local_494 = uVar11 + 1;
-      uVar15 = (ulonglong)local_494;
-      param_2 = local_488;
+                (local_490,scrPlace,font,color,local_478,(char *)local_78,hits[uVar12].surfaceFlags,
+                 scale,lineHeight,auVar13._0_4_,&local_498);
+      local_498 = lineHeight + local_498;
+      local_494 = hitIndex + 1;
+      uVar12 = (ulonglong)local_494;
+      hits = local_488;
     } while (local_494 != local_48c);
   }
   return;

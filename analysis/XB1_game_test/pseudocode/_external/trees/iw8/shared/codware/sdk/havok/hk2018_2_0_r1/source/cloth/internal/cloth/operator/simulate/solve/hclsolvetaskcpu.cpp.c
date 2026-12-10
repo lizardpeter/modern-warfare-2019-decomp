@@ -5,126 +5,128 @@
 
 void __thiscall
 hclSimulateOperator::_solveTaskCpu
-          (hclSimulateOperator *this,hclOperatorExecutionData *param_1,hclSimClothInstance *param_2,
-          float param_3,uint param_4)
+          (hclSimulateOperator *this,hclOperatorExecutionData *data,
+          hclSimClothInstance *simClothInstance,float timeStep,uint subStepIndex)
 
 {
   hclClothInstance *phVar1;
   hclSimClothData *phVar2;
-  hclConstraintSet *phVar3;
-  uint uVar4;
-  hkMonitorStream *phVar5;
-  ulonglong uVar6;
-  uint *puVar7;
-  int *piVar8;
+  hclConstraintSet *constraintSet;
+  uint uVar3;
+  hkMonitorStream *phVar4;
+  ulonglong uVar5;
+  uint *puVar6;
+  int *piVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  int iVar11;
+  int iVar10;
   hclSimulateOperatorInstanceData *this_00;
-  int iVar12;
-  undefined8 uVar13;
-  undefined1 auVar14 [64];
+  int iVar11;
+  undefined8 uVar12;
+  undefined1 auVar13 [64];
   Type local_res18;
   int local_58;
   undefined1 extraout_var [60];
   
   hclClothIWProfileStart("Solve");
-  phVar5 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar5 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBegin(phVar5,"TtSolve");
+  phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar4 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBegin(phVar4,"TtSolve");
   }
-  iVar12 = *(int *)&(param_2->m_particlePositions).field_0x8;
-  uVar4 = (int)(iVar12 + (iVar12 >> 0x1f & 7U)) >> 3;
-  uVar6 = (ulonglong)uVar4;
-  if (0 < (int)uVar4) {
+  iVar11 = *(int *)&(simClothInstance->m_particlePositions).field_0x8;
+  uVar3 = (int)(iVar11 + (iVar11 >> 0x1f & 7U)) >> 3;
+  uVar5 = (ulonglong)uVar3;
+  if (0 < (int)uVar3) {
     do {
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
-  phVar1 = param_2->m_clothInstance;
-  iVar11 = 0;
-  iVar12 = *(int *)&(phVar1->m_statesInstanceData).field_0x8;
-  if (0 < iVar12) {
-    lVar9 = 0;
-    puVar7 = *(uint **)&phVar1->m_statesInstanceData;
+  phVar1 = simClothInstance->m_clothInstance;
+  iVar10 = 0;
+  iVar11 = *(int *)&(phVar1->m_statesInstanceData).field_0x8;
+  if (0 < iVar11) {
+    lVar8 = 0;
+    puVar6 = *(uint **)&phVar1->m_statesInstanceData;
     do {
-      if (*puVar7 == phVar1->m_currentState) {
-        lVar9 = *(longlong *)(*(uint **)&phVar1->m_statesInstanceData + (longlong)iVar11 * 4 + 2);
+      if (*puVar6 == phVar1->m_currentState) {
+        lVar8 = *(longlong *)(*(uint **)&phVar1->m_statesInstanceData + (longlong)iVar10 * 4 + 2);
         goto LAB_14395e099;
       }
-      iVar11 = iVar11 + 1;
-      lVar9 = lVar9 + 1;
-      puVar7 = puVar7 + 4;
-    } while (lVar9 < iVar12);
+      iVar10 = iVar10 + 1;
+      lVar8 = lVar8 + 1;
+      puVar6 = puVar6 + 4;
+    } while (lVar8 < iVar11);
   }
-  lVar9 = 0;
+  lVar8 = 0;
 LAB_14395e099:
-  iVar12 = (int)this->_padding_;
-  if (iVar12 != 0x7fffffff) {
-    iVar11 = 0;
-    if (0 < *(int *)(lVar9 + 0x28)) {
-      lVar10 = 0;
-      piVar8 = *(int **)(lVar9 + 0x20);
+  iVar11 = (int)this->_padding_;
+  if (iVar11 != 0x7fffffff) {
+    iVar10 = 0;
+    if (0 < *(int *)(lVar8 + 0x28)) {
+      lVar9 = 0;
+      piVar7 = *(int **)(lVar8 + 0x20);
       do {
-        if (*piVar8 == iVar12) {
+        if (*piVar7 == iVar11) {
           this_00 = *(hclSimulateOperatorInstanceData **)
-                     (*(int **)(lVar9 + 0x20) + (longlong)iVar11 * 4 + 2);
+                     (*(int **)(lVar8 + 0x20) + (longlong)iVar10 * 4 + 2);
           goto LAB_14395e0d9;
         }
-        iVar11 = iVar11 + 1;
-        lVar10 = lVar10 + 1;
-        piVar8 = piVar8 + 4;
-      } while (lVar10 < *(int *)(lVar9 + 0x28));
+        iVar10 = iVar10 + 1;
+        lVar9 = lVar9 + 1;
+        piVar7 = piVar7 + 4;
+      } while (lVar9 < *(int *)(lVar8 + 0x28));
     }
   }
   this_00 = (hclSimulateOperatorInstanceData *)0x0;
 LAB_14395e0d9:
-  uVar4 = hclSimulateOperatorInstanceData::getConfigIndex(this_00);
-  lVar9 = (longlong)(int)uVar4 * 0x30 + *(longlong *)&this->m_simulateOpConfigs;
-  uVar4 = hclSimulateOperatorInstanceData::getSubSteps(this_00);
-  local_res18 = param_2->m_constraintStiffnessModelType;
+  uVar3 = hclSimulateOperatorInstanceData::getConfigIndex(this_00);
+  lVar8 = (longlong)(int)uVar3 * 0x30 + *(longlong *)&this->m_simulateOpConfigs;
+  uVar3 = hclSimulateOperatorInstanceData::getSubSteps(this_00);
+  local_res18 = simClothInstance->m_constraintStiffnessModelType;
   if (local_res18 == LEGACY) {
-    if (*(char *)(lVar9 + 0x2b) != '\0') {
+    if (*(char *)(lVar8 + 0x2b) != '\0') {
       local_res18 = DEFAULT;
       goto LAB_14395e13b;
     }
   }
   else {
 LAB_14395e13b:
-    if (((uVar4 != 1) || (param_2->m_slowMotionFactor != 1.0)) ||
-       (param_2->m_worldSteppingFactor != 1.0)) {
-      uVar13 = 1;
+    if (((uVar3 != 1) || (simClothInstance->m_slowMotionFactor != 1.0)) ||
+       (simClothInstance->m_worldSteppingFactor != 1.0)) {
+      uVar12 = 1;
       goto LAB_14395e17c;
     }
   }
-  uVar13 = 0;
+  uVar12 = 0;
 LAB_14395e17c:
-  phVar2 = param_2->m_simClothData;
+  phVar2 = simClothInstance->m_simClothData;
   local_58 = 0;
-  if (*(char *)(lVar9 + 0x29) != '\0') {
+  if (*(char *)(lVar8 + 0x29) != '\0') {
     do {
-      iVar12 = 0;
+      iVar11 = 0;
       if (0 < *(int *)&(phVar2->m_staticConstraintSets).field_0x8) {
-        lVar10 = 0;
+        lVar9 = 0;
         do {
-          phVar3 = *(hclConstraintSet **)(lVar10 + *(longlong *)&phVar2->m_staticConstraintSets);
-          auVar14._0_4_ =
+          constraintSet =
+               *(hclConstraintSet **)(lVar9 + *(longlong *)&phVar2->m_staticConstraintSets);
+          auVar13._0_4_ =
                hclConstraintStiffnessDispatcher::getStiffness
-                         ((param_2->m_constraintStiffnessDispatcher).m_ptr,param_2,local_res18,
-                          phVar3,param_4,uVar4);
-          auVar14._4_60_ = extraout_var;
-          (**(code **)(phVar3->_padding_ + 0x30))(phVar3,param_2,auVar14._0_8_,uVar13);
-          iVar12 = iVar12 + 1;
-          lVar10 = lVar10 + 8;
-        } while (iVar12 < *(int *)&(phVar2->m_staticConstraintSets).field_0x8);
+                         ((simClothInstance->m_constraintStiffnessDispatcher).m_ptr,simClothInstance
+                          ,local_res18,constraintSet,subStepIndex,uVar3);
+          auVar13._4_60_ = extraout_var;
+          (**(code **)(constraintSet->_padding_ + 0x30))
+                    (constraintSet,simClothInstance,auVar13._0_8_,uVar12);
+          iVar11 = iVar11 + 1;
+          lVar9 = lVar9 + 8;
+        } while (iVar11 < *(int *)&(phVar2->m_staticConstraintSets).field_0x8);
       }
-      _collideAndSolveTaskCpu(this,param_1,param_2,param_3);
+      _collideAndSolveTaskCpu(this,data,simClothInstance,timeStep);
       local_58 = local_58 + 1;
-    } while (local_58 < (int)(uint)*(byte *)(lVar9 + 0x29));
+    } while (local_58 < (int)(uint)*(byte *)(lVar8 + 0x29));
   }
-  phVar5 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar5 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEnd(phVar5,"Et");
+  phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar4 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEnd(phVar4,"Et");
   }
   hclClothIWProfileEnd();
   return;
@@ -136,93 +138,93 @@ LAB_14395e17c:
 
 void __thiscall
 hclSimulateOperator::_solveTaskOrderedCpu
-          (hclSimulateOperator *this,hclOperatorExecutionData *param_1,hclSimClothInstance *param_2,
-          float param_3,uint param_4)
+          (hclSimulateOperator *this,hclOperatorExecutionData *data,
+          hclSimClothInstance *simClothInstance,float timeStep,uint subStepIndex)
 
 {
   hclClothInstance *phVar1;
-  hclConstraintSet *phVar2;
-  uint uVar3;
-  hkMonitorStream *phVar4;
-  uint *puVar5;
-  int *piVar6;
-  hclSimClothData *phVar7;
+  hclConstraintSet *constraintSet;
+  uint uVar2;
+  hkMonitorStream *phVar3;
+  uint *puVar4;
+  int *piVar5;
+  hclSimClothData *phVar6;
+  longlong lVar7;
   longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
   hclAntiPinchConstraintInstanceData *this_00;
-  int iVar11;
+  int iVar10;
   hclSimulateOperatorInstanceData *this_01;
-  int iVar12;
-  undefined1 auVar13 [64];
+  int iVar11;
+  undefined1 auVar12 [64];
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar14 [64];
+  undefined1 auVar13 [64];
   undefined1 local_res8;
   Type local_res18;
   int local_54;
   undefined1 extraout_var [60];
   
-  auVar14._4_60_ = in_register_000012c4;
-  auVar14._0_4_ = param_3;
-  auVar14 = ZEXT1664(auVar14._0_16_);
+  auVar13._4_60_ = in_register_000012c4;
+  auVar13._0_4_ = timeStep;
+  auVar13 = ZEXT1664(auVar13._0_16_);
   hclClothIWProfileStart("Solve");
-  phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar4 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBegin(phVar4,"TtSolve");
+  phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar3 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBegin(phVar3,"TtSolve");
   }
-  phVar7 = param_2->m_simClothData;
-  iVar11 = 0;
-  phVar1 = param_2->m_clothInstance;
-  iVar12 = *(int *)&(phVar1->m_statesInstanceData).field_0x8;
-  if (0 < iVar12) {
-    lVar9 = 0;
-    puVar5 = *(uint **)&phVar1->m_statesInstanceData;
+  phVar6 = simClothInstance->m_simClothData;
+  iVar10 = 0;
+  phVar1 = simClothInstance->m_clothInstance;
+  iVar11 = *(int *)&(phVar1->m_statesInstanceData).field_0x8;
+  if (0 < iVar11) {
+    lVar8 = 0;
+    puVar4 = *(uint **)&phVar1->m_statesInstanceData;
     do {
-      if (*puVar5 == phVar1->m_currentState) {
-        lVar9 = *(longlong *)(*(uint **)&phVar1->m_statesInstanceData + (longlong)iVar11 * 4 + 2);
+      if (*puVar4 == phVar1->m_currentState) {
+        lVar8 = *(longlong *)(*(uint **)&phVar1->m_statesInstanceData + (longlong)iVar10 * 4 + 2);
         goto LAB_14395e419;
       }
-      iVar11 = iVar11 + 1;
-      lVar9 = lVar9 + 1;
-      puVar5 = puVar5 + 4;
-    } while (lVar9 < iVar12);
+      iVar10 = iVar10 + 1;
+      lVar8 = lVar8 + 1;
+      puVar4 = puVar4 + 4;
+    } while (lVar8 < iVar11);
   }
-  lVar9 = 0;
+  lVar8 = 0;
 LAB_14395e419:
-  iVar12 = (int)this->_padding_;
-  if (iVar12 != 0x7fffffff) {
-    iVar11 = 0;
-    if (0 < *(int *)(lVar9 + 0x28)) {
-      lVar10 = 0;
-      piVar6 = *(int **)(lVar9 + 0x20);
+  iVar11 = (int)this->_padding_;
+  if (iVar11 != 0x7fffffff) {
+    iVar10 = 0;
+    if (0 < *(int *)(lVar8 + 0x28)) {
+      lVar9 = 0;
+      piVar5 = *(int **)(lVar8 + 0x20);
       do {
-        if (*piVar6 == iVar12) {
+        if (*piVar5 == iVar11) {
           this_01 = *(hclSimulateOperatorInstanceData **)
-                     (*(int **)(lVar9 + 0x20) + (longlong)iVar11 * 4 + 2);
+                     (*(int **)(lVar8 + 0x20) + (longlong)iVar10 * 4 + 2);
           goto LAB_14395e459;
         }
-        iVar11 = iVar11 + 1;
-        lVar10 = lVar10 + 1;
-        piVar6 = piVar6 + 4;
-      } while (lVar10 < *(int *)(lVar9 + 0x28));
+        iVar10 = iVar10 + 1;
+        lVar9 = lVar9 + 1;
+        piVar5 = piVar5 + 4;
+      } while (lVar9 < *(int *)(lVar8 + 0x28));
     }
   }
   this_01 = (hclSimulateOperatorInstanceData *)0x0;
 LAB_14395e459:
-  uVar3 = hclSimulateOperatorInstanceData::getConfigIndex(this_01);
-  lVar9 = (longlong)(int)uVar3 * 0x30 + *(longlong *)&this->m_simulateOpConfigs;
-  uVar3 = hclSimulateOperatorInstanceData::getSubSteps(this_01);
-  local_res18 = param_2->m_constraintStiffnessModelType;
+  uVar2 = hclSimulateOperatorInstanceData::getConfigIndex(this_01);
+  lVar8 = (longlong)(int)uVar2 * 0x30 + *(longlong *)&this->m_simulateOpConfigs;
+  uVar2 = hclSimulateOperatorInstanceData::getSubSteps(this_01);
+  local_res18 = simClothInstance->m_constraintStiffnessModelType;
   if (local_res18 == LEGACY) {
-    if (*(char *)(lVar9 + 0x2b) != '\0') {
+    if (*(char *)(lVar8 + 0x2b) != '\0') {
       local_res18 = DEFAULT;
       goto LAB_14395e4b6;
     }
   }
   else {
 LAB_14395e4b6:
-    if (((uVar3 != 1) || (param_2->m_slowMotionFactor != 1.0)) ||
-       (param_2->m_worldSteppingFactor != 1.0)) {
+    if (((uVar2 != 1) || (simClothInstance->m_slowMotionFactor != 1.0)) ||
+       (simClothInstance->m_worldSteppingFactor != 1.0)) {
       local_res8 = 1;
       goto LAB_14395e501;
     }
@@ -230,68 +232,71 @@ LAB_14395e4b6:
   local_res8 = 0;
 LAB_14395e501:
   local_54 = 0;
-  if (*(char *)(lVar9 + 0x29) != '\0') {
+  if (*(char *)(lVar8 + 0x29) != '\0') {
     do {
-      iVar12 = 0;
-      if (0 < *(int *)(lVar9 + 0x10)) {
-        lVar10 = 0;
+      iVar11 = 0;
+      if (0 < *(int *)(lVar8 + 0x10)) {
+        lVar9 = 0;
         do {
-          iVar11 = *(int *)(lVar10 + *(longlong *)(lVar9 + 8));
-          if (iVar11 == -1) {
-            _collideAndSolveTaskCpu(this,param_1,param_2,auVar14._0_4_);
+          iVar10 = *(int *)(lVar9 + *(longlong *)(lVar8 + 8));
+          if (iVar10 == -1) {
+            _collideAndSolveTaskCpu(this,data,simClothInstance,auVar13._0_4_);
           }
           else {
-            phVar2 = *(hclConstraintSet **)
-                      (*(longlong *)&phVar7->m_staticConstraintSets + (longlong)iVar11 * 8);
-            auVar13._0_4_ =
+            constraintSet =
+                 *(hclConstraintSet **)
+                  (*(longlong *)&phVar6->m_staticConstraintSets + (longlong)iVar10 * 8);
+            auVar12._0_4_ =
                  hclConstraintStiffnessDispatcher::getStiffness
-                           ((param_2->m_constraintStiffnessDispatcher).m_ptr,param_2,local_res18,
-                            phVar2,param_4,uVar3);
-            auVar13._4_60_ = extraout_var;
-            (**(code **)(phVar2->_padding_ + 0x30))(phVar2,param_2,auVar13._0_8_,local_res8);
+                           ((simClothInstance->m_constraintStiffnessDispatcher).m_ptr,
+                            simClothInstance,local_res18,constraintSet,subStepIndex,uVar2);
+            auVar12._4_60_ = extraout_var;
+            (**(code **)(constraintSet->_padding_ + 0x30))
+                      (constraintSet,simClothInstance,auVar12._0_8_,local_res8);
           }
-          iVar12 = iVar12 + 1;
-          lVar10 = lVar10 + 4;
-        } while (iVar12 < *(int *)(lVar9 + 0x10));
+          iVar11 = iVar11 + 1;
+          lVar9 = lVar9 + 4;
+        } while (iVar11 < *(int *)(lVar8 + 0x10));
       }
       local_54 = local_54 + 1;
-    } while (local_54 < (int)(uint)*(byte *)(lVar9 + 0x29));
+    } while (local_54 < (int)(uint)*(byte *)(lVar8 + 0x29));
   }
-  if ((param_2->m_pinchDetectionEnabled).m_bool != '\0') {
-    phVar7 = param_2->m_simClothData;
-    iVar12 = 0;
-    if (0 < *(int *)&(phVar7->m_antiPinchConstraintSets).field_0x8) {
-      lVar9 = 0;
+  if ((simClothInstance->m_pinchDetectionEnabled).m_bool != '\0') {
+    phVar6 = simClothInstance->m_simClothData;
+    iVar11 = 0;
+    if (0 < *(int *)&(phVar6->m_antiPinchConstraintSets).field_0x8) {
+      lVar8 = 0;
       do {
-        lVar10 = *(longlong *)(lVar9 + *(longlong *)&phVar7->m_antiPinchConstraintSets);
-        if (*(int *)(lVar10 + 0x24) == 0x13) {
-          iVar11 = *(int *)&(param_2->m_antiPinchConstraintInstanceDatas).field_0x8;
-          lVar8 = 0;
-          if (0 < iVar11) {
-            piVar6 = *(int **)&param_2->m_antiPinchConstraintInstanceDatas;
+        lVar9 = *(longlong *)(lVar8 + *(longlong *)&phVar6->m_antiPinchConstraintSets);
+        if (*(int *)(lVar9 + 0x24) == 0x13) {
+          iVar10 = *(int *)&(simClothInstance->m_antiPinchConstraintInstanceDatas).field_0x8;
+          lVar7 = 0;
+          if (0 < iVar10) {
+            piVar5 = *(int **)&simClothInstance->m_antiPinchConstraintInstanceDatas;
             do {
-              if (*piVar6 == *(int *)(lVar10 + 0x20)) {
+              if (*piVar5 == *(int *)(lVar9 + 0x20)) {
                 this_00 = *(hclAntiPinchConstraintInstanceData **)
-                           (*(int **)&param_2->m_antiPinchConstraintInstanceDatas + lVar8 * 4 + 2);
+                           (*(int **)&simClothInstance->m_antiPinchConstraintInstanceDatas +
+                           lVar7 * 4 + 2);
                 goto LAB_14395e652;
               }
-              lVar8 = lVar8 + 1;
-              piVar6 = piVar6 + 4;
-            } while (lVar8 < iVar11);
+              lVar7 = lVar7 + 1;
+              piVar5 = piVar5 + 4;
+            } while (lVar7 < iVar10);
           }
           this_00 = (hclAntiPinchConstraintInstanceData *)0x0;
 LAB_14395e652:
-          hclAntiPinchConstraintInstanceData::step(this_00,auVar14._0_4_);
+          hclAntiPinchConstraintInstanceData::step(this_00,auVar13._0_4_);
         }
-        phVar7 = param_2->m_simClothData;
-        iVar12 = iVar12 + 1;
-        lVar9 = lVar9 + 8;
-      } while (iVar12 < *(int *)&(phVar7->m_antiPinchConstraintSets).field_0x8);
+        phVar6 = simClothInstance->m_simClothData;
+        iVar11 = iVar11 + 1;
+        lVar8 = lVar8 + 8;
+      } while (iVar11 < *(int *)&(phVar6->m_antiPinchConstraintSets).field_0x8);
     }
   }
-  phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar4 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEnd(phVar4,"Et");
+  phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar3 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEnd(phVar3,"Et");
   }
   hclClothIWProfileEnd();
   return;

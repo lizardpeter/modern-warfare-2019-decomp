@@ -53,10 +53,10 @@ hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::Slot::~Slot(Slot
 GroupKey * __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::getKey
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].key;
+  return &this->m_elem[(int)it].key;
 }
 
 
@@ -79,10 +79,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 int * __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::getValue
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
-  return &this->m_elem[(int)param_1].val;
+  return &this->m_elem[(int)it].val;
 }
 
 
@@ -90,7 +90,7 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl HavokPhysicsShapeViewer::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl HavokPhysicsShapeViewer::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryAllocator hVar1;
@@ -104,11 +104,11 @@ void __cdecl HavokPhysicsShapeViewer::operator_delete(void *param_1,ulong64 para
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
   hVar1 = *phVar2->m_heap;
-  uVar3 = (uint)param_2;
-  if (*(ushort *)((longlong)param_1 + 0x10) != 0xffff) {
-    uVar3 = (uint)*(ushort *)((longlong)param_1 + 0x10);
+  uVar3 = (uint)nbytes;
+  if (*(ushort *)((longlong)p + 0x10) != 0xffff) {
+    uVar3 = (uint)*(ushort *)((longlong)p + 0x10);
   }
-  (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,param_1,uVar3,hVar1,uVar4);
+  (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,p,uVar3,hVar1,uVar4);
   return;
 }
 
@@ -118,10 +118,10 @@ void __cdecl HavokPhysicsShapeViewer::operator_delete(void *param_1,ulong64 para
 void __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::setValue
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,Dummy *param_1,int *param_2)
+           *this,Dummy *it,int *val)
 
 {
-  this->m_elem[(int)param_1].val = *param_2;
+  this->m_elem[(int)it].val = *val;
   return;
 }
 
@@ -132,7 +132,7 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 
 void * __cdecl
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
-operator_new(ulong64 param_1)
+operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -144,8 +144,7 @@ operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000141b9e13e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -154,10 +153,10 @@ operator_new(ulong64 param_1)
 
 void * __cdecl
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
-operator_new(ulong64 param_1,void *param_2)
+operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -165,7 +164,7 @@ operator_new(ulong64 param_1,void *param_2)
 
 void __cdecl
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
-operator_delete(void *param_1,void *param_2)
+operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -178,21 +177,21 @@ operator_delete(void *param_1,void *param_2)
 
 void __cdecl
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
-operator_delete(void *param_1,ulong64 param_2)
+operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   undefined8 in_R9;
   undefined8 uVar2;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     uVar2 = 0xfffffffffffffffe;
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
     (**(code **)((longlong)*phVar1->m_heap + 0x10))
-              (phVar1->m_heap,param_1,param_2 & 0xffffffff,in_R9,uVar2);
+              (phVar1->m_heap,p,nbytes & 0xffffffff,in_R9,uVar2);
   }
   return;
 }
@@ -202,7 +201,7 @@ operator_delete(void *param_1,ulong64 param_2)
 
 void * __cdecl
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
-operator_new__(ulong64 param_1,void *param_2)
+operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -218,7 +217,7 @@ operator_new__(ulong64 param_1,void *param_2)
 
 void __cdecl
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
-operator_delete__(void *param_1,void *param_2)
+operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -236,16 +235,16 @@ __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,void *param_1,int param_2)
+           *this,void *ptr,int sizeInBytes)
 
 {
   longlong lVar1;
   uint uVar2;
   longlong lVar3;
   
-  this->m_elem = param_1;
+  this->m_elem = ptr;
   this->m_numElems = -0x80000000;
-  uVar2 = (uint)param_2 / 0x18;
+  uVar2 = (uint)sizeInBytes / 0x18;
   lVar3 = (longlong)(int)uVar2;
   this->m_hashMod = uVar2 - 1;
   if (uVar2 != 0) {
@@ -265,14 +264,14 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 Dummy * __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::getNext
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
   int iVar1;
   longlong lVar2;
   Pair *pPVar3;
   
-  iVar1 = (int)param_1 + 1;
+  iVar1 = (int)it + 1;
   if (iVar1 <= this->m_hashMod) {
     lVar2 = (longlong)iVar1;
     pPVar3 = this->m_elem + lVar2;
@@ -292,16 +291,16 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 void __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::init
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,void *param_1,int param_2)
+           *this,void *ptr,int sizeInBytes)
 
 {
   longlong lVar1;
   uint uVar2;
   longlong lVar3;
   
-  this->m_elem = param_1;
+  this->m_elem = ptr;
   this->m_numElems = -0x80000000;
-  uVar2 = (uint)param_2 / 0x18;
+  uVar2 = (uint)sizeInBytes / 0x18;
   lVar3 = (longlong)(int)uVar2;
   this->m_hashMod = uVar2 - 1;
   if (uVar2 != 0) {
@@ -338,13 +337,13 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 hkBool __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::isValid
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
   int in_R8D;
   
-  *param_1 = (Dummy)(in_R8D <= this->m_hashMod);
-  return (hkBool)(char)param_1;
+  *it = (Dummy)(in_R8D <= this->m_hashMod);
+  return (hkBool)(char)it;
 }
 
 
@@ -356,7 +355,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::call(MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-       *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+       *this,hknpWorld *p0,hknpBodyId *p1,int p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000141b9f36b. Too many branches */
@@ -374,7 +373,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
 ::call(MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
-       *this,hknpWorld *param_1,hknpBodyId param_2,hkRefPtr<hknpShape_const_> *param_3)
+       *this,hknpWorld *p0,hknpBodyId p1,hkRefPtr<hknpShape_const_> *p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000141b9f38b. Too many branches */
@@ -390,8 +389,8 @@ MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hkn
 
 int __thiscall
 HavokPhysicsShapeViewerCollisionFilter::filterBodyPairs
-          (HavokPhysicsShapeViewerCollisionFilter *this,hknpWorld *param_1,hknpBodyIdPair *param_2,
-          int param_3)
+          (HavokPhysicsShapeViewerCollisionFilter *this,hknpWorld *world,hknpBodyIdPair *pairs,
+          int numPairs)
 
 {
   undefined1 *puVar1;
@@ -401,11 +400,11 @@ HavokPhysicsShapeViewerCollisionFilter::filterBodyPairs
   ulonglong uVar5;
   hknpBodyIdPair *phVar6;
   
-  phVar4 = param_2;
-  if (0 < param_3) {
-    puVar1 = &param_1->field_0x20;
-    uVar5 = (ulonglong)(uint)param_3;
-    phVar6 = param_2;
+  phVar4 = pairs;
+  if (0 < numPairs) {
+    puVar1 = &world->field_0x20;
+    uVar5 = (ulonglong)(uint)numPairs;
+    phVar6 = pairs;
     do {
       lVar2 = (**(code **)(*(longlong *)puVar1 + 0x68))(puVar1,(phVar6->m_bodyA).m_serialAndIndex);
       lVar3 = (**(code **)(*(longlong *)puVar1 + 0x68))(puVar1,(phVar6->m_bodyB).m_serialAndIndex);
@@ -418,7 +417,7 @@ HavokPhysicsShapeViewerCollisionFilter::filterBodyPairs
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  return (int)((longlong)phVar4 - (longlong)param_2 >> 3);
+  return (int)((longlong)phVar4 - (longlong)pairs >> 3);
 }
 
 
@@ -428,20 +427,20 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::matchMethod(MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -454,20 +453,20 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
 ::matchMethod(MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -481,7 +480,7 @@ __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,InternalInitializer param_1)
+           *this,InternalInitializer ii)
 
 {
   return this;
@@ -547,7 +546,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::subscribe(MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *signal)
 
 {
   pmf_72d9bea7 local_18;
@@ -555,7 +554,7 @@ MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hkn
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            (param_1,(HavokPhysicsShapeViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(HavokPhysicsShapeViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -566,7 +565,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
 ::subscribe(MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
-            *this,hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *param_1)
+            *this,hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *signal)
 
 {
   pmf_2d81bd0a local_18;
@@ -574,7 +573,7 @@ MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hkn
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
-            (param_1,(HavokPhysicsShapeViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(HavokPhysicsShapeViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -585,11 +584,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
 ::getMethod(MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -600,11 +599,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
 ::getMethod(MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -614,7 +613,7 @@ MemberSlot<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hkn
 void __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
 clearAndDeallocate(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-                   *this,hkMemoryAllocator *param_1)
+                   *this,hkMemoryAllocator *alloc)
 
 {
   uint uVar1;
@@ -635,7 +634,7 @@ clearAndDeallocate(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsS
   uVar1 = this->m_numElems;
   this->m_numElems = uVar1 & 0x80000000;
   if ((this->m_elem != (Pair *)0x0) && (-1 < (int)uVar1)) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1,this->m_elem,(this->m_hashMod * 3 + 3) * 8);
+    (**(code **)((longlong)*alloc + 0x10))(alloc,this->m_elem,(this->m_hashMod * 3 + 3) * 8);
   }
   this->m_elem = (Pair *)0x0;
   this->m_numElems = 0;
@@ -649,7 +648,7 @@ clearAndDeallocate(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsS
 void __thiscall
 hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::clearAndDeallocate
           (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,
-          hkMemoryAllocator *param_1)
+          hkMemoryAllocator *alloc)
 
 {
   uint uVar1;
@@ -670,7 +669,7 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::clearAndDeal
   uVar1 = this->m_numElems;
   this->m_numElems = uVar1 & 0x80000000;
   if ((this->m_elem != (Pair *)0x0) && (-1 < (int)uVar1)) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1,this->m_elem,(this->m_hashMod + 1) * 0x10);
+    (**(code **)((longlong)*alloc + 0x10))(alloc,this->m_elem,(this->m_hashMod + 1) * 0x10);
   }
   this->m_elem = (Pair *)0x0;
   this->m_numElems = 0;
@@ -692,7 +691,8 @@ int __thiscall HavokPhysicsShapeViewer::getProcessTag(HavokPhysicsShapeViewer *t
 
 bool __thiscall
 HavokPhysicsShapeViewerCollisionFilter::isCollisionEnabled
-          (HavokPhysicsShapeViewerCollisionFilter *this,Enum param_1,uchar param_2,ulong64 param_3)
+          (HavokPhysicsShapeViewerCollisionFilter *this,Enum queryType,uchar layerIndex,
+          ulong64 userData)
 
 {
   return true;
@@ -703,8 +703,8 @@ HavokPhysicsShapeViewerCollisionFilter::isCollisionEnabled
 
 bool __thiscall
 HavokPhysicsShapeViewerCollisionFilter::isCollisionEnabled
-          (HavokPhysicsShapeViewerCollisionFilter *this,Enum param_1,hknpBodyId param_2,
-          hknpBodyId param_3)
+          (HavokPhysicsShapeViewerCollisionFilter *this,Enum queryType,hknpBodyId bodyIdA,
+          hknpBodyId bodyIdB)
 
 {
   return true;
@@ -716,15 +716,15 @@ HavokPhysicsShapeViewerCollisionFilter::isCollisionEnabled
 hkBool __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::hasKey
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,GroupKey *param_1)
+           *this,GroupKey *key)
 
 {
   Dummy *pDVar1;
   GroupKey *in_R8;
   
   pDVar1 = findKey(this,in_R8);
-  *(bool *)&param_1->m_shape = (int)pDVar1 <= this->m_hashMod;
-  return (hkBool)(char)param_1;
+  *(bool *)&key->m_shape = (int)pDVar1 <= this->m_hashMod;
+  return (hkBool)(char)key;
 }
 
 
@@ -733,12 +733,12 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 bool __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::contains
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,GroupKey *param_1)
+           *this,GroupKey *key)
 
 {
   Dummy *pDVar1;
   
-  pDVar1 = findKey(this,param_1);
+  pDVar1 = findKey(this,key);
   return (int)pDVar1 <= this->m_hashMod;
 }
 
@@ -747,12 +747,12 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 
 bool __thiscall
 HavokPhysicsShapeViewerCollisionFilter::isCollisionEnabled
-          (HavokPhysicsShapeViewerCollisionFilter *this,Enum param_1,hknpQueryFilterData *param_2,
-          hknpBody *param_3)
+          (HavokPhysicsShapeViewerCollisionFilter *this,Enum queryType,
+          hknpQueryFilterData *queryFilterData,hknpBody *body)
 
 {
-  if (((param_2->m_collisionFilterInfo != 0) && (param_3->m_collisionFilterInfo != 0)) &&
-     ((param_3->m_collisionFilterInfo & param_2->m_collisionFilterInfo) == 0)) {
+  if (((queryFilterData->m_collisionFilterInfo != 0) && (body->m_collisionFilterInfo != 0)) &&
+     ((body->m_collisionFilterInfo & queryFilterData->m_collisionFilterInfo) == 0)) {
     return false;
   }
   return true;
@@ -766,8 +766,8 @@ HavokPhysicsShapeViewerCollisionFilter::isCollisionEnabled
 Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 subscribe<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,HavokPhysicsShapeViewer *param_1,
-          pmf_72d9bea7 *param_2,char *param_3)
+          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,HavokPhysicsShapeViewer *object,
+          pmf_72d9bea7 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -781,11 +781,11 @@ subscribe<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknp
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(HavokPhysicsShapeViewer **)&pSVar4->field_0x10 = param_1;
+    *(HavokPhysicsShapeViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -808,7 +808,7 @@ Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
 subscribe<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
           (hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *this,
-          HavokPhysicsShapeViewer *param_1,pmf_2d81bd0a *param_2,char *param_3)
+          HavokPhysicsShapeViewer *object,pmf_2d81bd0a *method,char *name)
 
 {
   undefined8 uVar1;
@@ -822,11 +822,11 @@ subscribe<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknp
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(HavokPhysicsShapeViewer **)&pSVar4->field_0x10 = param_1;
+    *(HavokPhysicsShapeViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>)
             ((ulonglong)*this | (ulonglong)pSVar4);
@@ -846,15 +846,15 @@ subscribe<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknp
 
 bool __thiscall
 HavokPhysicsShapeViewerCollisionFilter::isCollisionEnabled
-          (HavokPhysicsShapeViewerCollisionFilter *this,Enum param_1,bool param_2,
-          FilterInput *param_3,FilterInput *param_4)
+          (HavokPhysicsShapeViewerCollisionFilter *this,Enum queryType,bool targetShapeIsB,
+          FilterInput *shapeInputA,FilterInput *shapeInputB)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = (param_3->m_filterData).m_collisionFilterInfo;
-  if (((uVar1 != 0) && (uVar2 = (param_4->m_filterData).m_collisionFilterInfo, uVar2 != 0)) &&
+  uVar1 = (shapeInputA->m_filterData).m_collisionFilterInfo;
+  if (((uVar1 != 0) && (uVar2 = (shapeInputB->m_filterData).m_collisionFilterInfo, uVar2 != 0)) &&
      ((uVar2 & uVar1) == 0)) {
     return false;
   }
@@ -877,7 +877,7 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 // 141BA1770  precreateDisplayGeometryForShape  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/shape/hknpshapeviewer.h:135)
 
 void __thiscall
-hknpShapeViewer::precreateDisplayGeometryForShape(hknpShapeViewer *this,hknpShape *param_1)
+hknpShapeViewer::precreateDisplayGeometryForShape(hknpShapeViewer *this,hknpShape *shape)
 
 {
   return;
@@ -924,7 +924,7 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::
 // 141BA1150  getPrecreatedDisplayGeometriesForShape  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/shape/hknpshapeviewer.h:139)
 
 hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> * __thiscall
-hknpShapeViewer::getPrecreatedDisplayGeometriesForShape(hknpShapeViewer *this,hknpShape *param_1)
+hknpShapeViewer::getPrecreatedDisplayGeometriesForShape(hknpShapeViewer *this,hknpShape *shape)
 
 {
   return (hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> *)0x0;
@@ -949,7 +949,7 @@ int __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
 _findEmptyPositionInternal
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,hkMemoryAllocator *param_1,GroupKey *param_2,uint *param_3)
+           *this,hkMemoryAllocator *alloc,GroupKey *key,uint *wasNewKeyOut)
 
 {
   Pair *pPVar1;
@@ -958,24 +958,24 @@ _findEmptyPositionInternal
   ulonglong uVar3;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
   }
-  *param_3 = 1;
+  *wasNewKeyOut = 1;
   pPVar1 = this->m_elem;
-  uVar2 = (int)((ulonglong)param_2->m_shape >> 4) * -0x61c8864f & this->m_hashMod;
+  uVar2 = (int)((ulonglong)key->m_shape >> 4) * -0x61c8864f & this->m_hashMod;
   uVar3 = (ulonglong)uVar2;
   if (pPVar1[uVar3].key.m_shape != (hknpShape *)0x0) {
     while( true ) {
-      if ((pPVar1[uVar3].key.m_shape == param_2->m_shape) &&
-         (pPVar1[uVar3].key.m_color == param_2->m_color)) break;
+      if ((pPVar1[uVar3].key.m_shape == key->m_shape) && (pPVar1[uVar3].key.m_color == key->m_color)
+         ) break;
       uVar2 = (int)uVar3 + 1U & this->m_hashMod;
       uVar3 = (ulonglong)uVar2;
       if (pPVar1[uVar3].key.m_shape == (hknpShape *)0x0) {
-        this->m_numElems = this->m_numElems + *param_3;
+        this->m_numElems = this->m_numElems + *wasNewKeyOut;
         return uVar2;
       }
     }
-    *param_3 = 0;
+    *wasNewKeyOut = 0;
     return (int)uVar3;
   }
   this->m_numElems = this->m_numElems + 1;
@@ -988,7 +988,7 @@ _findEmptyPositionInternal
 int __thiscall
 hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::_findEmptyPositionInternal
           (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,
-          hkMemoryAllocator *param_1,ulong64 *param_2,uint *param_3)
+          hkMemoryAllocator *alloc,ulong64 *key,uint *wasNewKeyOut)
 
 {
   ulong64 uVar1;
@@ -999,10 +999,10 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::_findEmptyPo
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
   }
-  *param_3 = 1;
-  uVar1 = *param_2;
+  *wasNewKeyOut = 1;
+  uVar1 = *key;
   iVar3 = (int)(uVar1 >> 0x20);
   uVar4 = iVar3 * -0x61c8864f;
   uVar5 = (int)uVar1 * -0x61c8864f;
@@ -1020,7 +1020,7 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::_findEmptyPo
     uVar4 = uVar4 + 1 & this->m_hashMod;
     uVar2 = this->m_elem[uVar4].key;
   }
-  *param_3 = 0;
+  *wasNewKeyOut = 0;
   return uVar4;
 }
 
@@ -1028,11 +1028,11 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::_findEmptyPo
 // 141BA18E0  registerViewer  (physics/private/havok/havokphysicsshapeviewer.cpp:150)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl HavokPhysicsShapeViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl HavokPhysicsShapeViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"IW Shape Viewer",create,(hkProcessRegisterFlags)0x0);
+                    (factory,"IW Shape Viewer",create,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -1043,7 +1043,7 @@ void __cdecl HavokPhysicsShapeViewer::registerViewer(hkProcessFactory *param_1)
 // global s_tag 150e0beb8 HighGlobal int (4)
 
 hkProcess * __cdecl
-HavokPhysicsShapeViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+HavokPhysicsShapeViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -1056,8 +1056,8 @@ HavokPhysicsShapeViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloca
   }
   this = (hknpShapeViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x150);
   if (this != (hknpShapeViewer *)0x0) {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     hknpShapeViewer::hknpShapeViewer(this,&local_18,s_tag);
     *(undefined ***)this = &_vftable__for__hkReferencedObject__;
     *(undefined ***)&this->field_0x18 = &_vftable__for__hkProcess__;
@@ -1106,13 +1106,13 @@ wasReallocated(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShape
 HavokPhysicsShapeViewer * __thiscall
 HavokPhysicsShapeViewer::HavokPhysicsShapeViewer
           (HavokPhysicsShapeViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpShapeViewer::hknpShapeViewer((hknpShapeViewer *)this,&local_18,s_tag);
   *(undefined ***)this = &_vftable__for__hkReferencedObject__;
   *(undefined ***)&this->field_0x18 = &_vftable__for__hkProcess__;
@@ -1199,10 +1199,10 @@ void __thiscall HavokPhysicsShapeViewer::~HavokPhysicsShapeViewer(HavokPhysicsSh
 
 uint __cdecl
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::isPower2
-          (uint param_1)
+          (uint v)
 
 {
-  return (uint)((param_1 & param_1 - 1) == 0);
+  return (uint)((v & v - 1) == 0);
 }
 
 
@@ -1212,7 +1212,7 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall HavokPhysicsShapeViewer::addWorld(HavokPhysicsShapeViewer *this,hknpWorld *param_1)
+void __thiscall HavokPhysicsShapeViewer::addWorld(HavokPhysicsShapeViewer *this,hknpWorld *world)
 
 {
   undefined1 *puVar1;
@@ -1267,7 +1267,7 @@ void __thiscall HavokPhysicsShapeViewer::addWorld(HavokPhysicsShapeViewer *this,
     *(undefined4 *)((longlong)puVar7 + 0x34) = 0x80000000;
   }
   uVar16 = 0;
-  *puVar7 = param_1;
+  *puVar7 = world;
   iVar2 = *(int *)&(this->m_worldDatas).field_0x8;
   if (0 < iVar2) {
     plVar8 = *(longlong **)&this->m_worldDatas;
@@ -1298,7 +1298,7 @@ LAB_141b9f019:
     *(undefined8 **)(*(longlong *)&this->m_worldDatas + (longlong)iVar13 * 8) = puVar7;
   }
   plVar8 = puVar7 + 5;
-  uVar15 = (param_1->m_bodyManager).m_bodies.m_peakIndex + 1;
+  uVar15 = (world->m_bodyManager).m_bodies.m_peakIndex + 1;
   phVar9 = hkMemHeapAllocator();
   uVar10 = *(uint *)((longlong)puVar7 + 0x34) & 0x3fffffff;
   if ((int)uVar10 < (int)uVar15) {
@@ -1311,9 +1311,9 @@ LAB_141b9f019:
     }
     hkArrayUtil::_reserve(phVar9,plVar8,uVar15,4);
   }
-  lVar4 = *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
-  uVar15 = (param_1->m_bodyManager).m_bodies.m_peakIndex + 1;
-  if ((param_1->m_bodyManager).m_bodies.m_numAllocated != 0) {
+  lVar4 = *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
+  uVar15 = (world->m_bodyManager).m_bodies.m_peakIndex + 1;
+  if ((world->m_bodyManager).m_bodies.m_numAllocated != 0) {
     if ((*(byte *)(lVar4 + 0x44) & 0xf) != 0) goto LAB_141b9f12c;
     uVar16 = 1;
     if (1 < uVar15) {
@@ -1329,20 +1329,20 @@ LAB_141b9f1c9:
   local_38 = onBodiesAddedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   subscribe<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesAdded,
-             this,(pmf_72d9bea7 *)&local_38,(char *)0x0);
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesAdded,this
+             ,(pmf_72d9bea7 *)&local_38,(char *)0x0);
   uStack_30._0_4_ = 0;
   local_38 = onBodiesRemovedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
   subscribe<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesRemoved,
+            ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesRemoved,
              this,(pmf_72d9bea7 *)&local_38,(char *)0x0);
   uStack_30 = (ulonglong)uStack_30._4_4_ << 0x20;
   local_38 = onBodyShapeChangedSignal;
   hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&>::
   subscribe<HavokPhysicsShapeViewer,void_(__cdecl_HavokPhysicsShapeViewer::*)(hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&)>
             ((hkSignal3<hknpWorld_*,hknpBodyId,hkRefPtr<hknpShape_const_>_&> *)
-             &(param_1->m_signals).m_bodyShapeChanged,this,(pmf_2d81bd0a *)&local_38,(char *)0x0);
+             &(world->m_signals).m_bodyShapeChanged,this,(pmf_2d81bd0a *)&local_38,(char *)0x0);
   return;
 joined_r0x000141b9f121:
   while (uVar10 != 0xffffffff) {
@@ -1375,7 +1375,7 @@ LAB_141b9f12c:
 uint __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::insert
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,hkMemoryAllocator *param_1,GroupKey *param_2,int *param_3)
+           *this,hkMemoryAllocator *alloc,GroupKey *key,int *val)
 
 {
   Pair *pPVar1;
@@ -1385,18 +1385,18 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
   Pair *pPVar5;
   uint local_res8 [2];
   
-  iVar4 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
+  iVar4 = _findEmptyPositionInternal(this,alloc,key,local_res8);
   pPVar5 = this->m_elem;
   pPVar1 = pPVar5 + iVar4;
   if (pPVar1 != (Pair *)0x0) {
-    iVar2 = param_2->m_hash;
-    uVar3 = param_2->m_color;
-    (pPVar1->key).m_shape = param_2->m_shape;
+    iVar2 = key->m_hash;
+    uVar3 = key->m_color;
+    (pPVar1->key).m_shape = key->m_shape;
     (pPVar1->key).m_hash = iVar2;
     (pPVar1->key).m_color = uVar3;
     pPVar5 = this->m_elem;
   }
-  pPVar5[iVar4].val = *param_3;
+  pPVar5[iVar4].val = *val;
   return local_res8[0];
 }
 
@@ -1406,15 +1406,15 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 uint __thiscall
 hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::insert
           (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,
-          hkMemoryAllocator *param_1,ulong64 *param_2,int *param_3)
+          hkMemoryAllocator *alloc,ulong64 *key,int *val)
 
 {
   int iVar1;
   uint local_res8 [2];
   
-  iVar1 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
-  this->m_elem[iVar1].key = *param_2;
-  this->m_elem[iVar1].val = *param_3;
+  iVar1 = _findEmptyPositionInternal(this,alloc,key,local_res8);
+  this->m_elem[iVar1].key = *key;
+  this->m_elem[iVar1].val = *val;
   return local_res8[0];
 }
 
@@ -1424,7 +1424,7 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::insert
 uint __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
 tryInsert(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-          *this,hkMemoryAllocator *param_1,GroupKey *param_2,int *param_3,hkResult *param_4)
+          *this,hkMemoryAllocator *alloc,GroupKey *key,int *val,hkResult *res)
 
 {
   Pair *pPVar1;
@@ -1437,38 +1437,38 @@ tryInsert(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewe
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    hVar4 = resizeTable(this,&local_res8,(int)param_1);
+    hVar4 = resizeTable(this,&local_res8,(int)alloc);
     iVar5 = *(int *)CONCAT44(extraout_var,hVar4.m_code);
-    param_4->m_code = iVar5;
+    res->m_code = iVar5;
     if (iVar5 < 0) {
       return 0;
     }
   }
   else {
-    param_4->m_code = 0;
+    res->m_code = 0;
   }
-  iVar5 = _findEmptyPositionInternal(this,param_1,param_2,(uint *)&local_res8);
+  iVar5 = _findEmptyPositionInternal(this,alloc,key,(uint *)&local_res8);
   pPVar6 = this->m_elem;
   pPVar1 = pPVar6 + iVar5;
   if (pPVar1 != (Pair *)0x0) {
-    iVar2 = param_2->m_hash;
-    uVar3 = param_2->m_color;
-    (pPVar1->key).m_shape = param_2->m_shape;
+    iVar2 = key->m_hash;
+    uVar3 = key->m_color;
+    (pPVar1->key).m_shape = key->m_shape;
     (pPVar1->key).m_hash = iVar2;
     (pPVar1->key).m_color = uVar3;
     pPVar6 = this->m_elem;
   }
-  pPVar6[iVar5].val = *param_3;
+  pPVar6[iVar5].val = *val;
   return local_res8._0_4_;
 }
 
 
 // 141BA1550  isValid  (physics/private/havok/havokphysicsshapeviewer.h:208)
 
-uint __cdecl HavokPhysicsShapeViewer::GroupKey::MapOps::isValid(GroupKey *param_1)
+uint __cdecl HavokPhysicsShapeViewer::GroupKey::MapOps::isValid(GroupKey *key)
 
 {
-  return (uint)(param_1->m_shape != (hknpShape *)0x0);
+  return (uint)(key->m_shape != (hknpShape *)0x0);
 }
 
 
@@ -1477,7 +1477,7 @@ uint __cdecl HavokPhysicsShapeViewer::GroupKey::MapOps::isValid(GroupKey *param_
 Dummy * __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::findKey
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,GroupKey *param_1)
+           *this,GroupKey *key)
 
 {
   uint uVar1;
@@ -1489,12 +1489,12 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
     pPVar2 = this->m_elem;
-    uVar4 = (int)((ulonglong)param_1->m_shape >> 4) * -0x61c8864f & uVar1;
+    uVar4 = (int)((ulonglong)key->m_shape >> 4) * -0x61c8864f & uVar1;
     uVar5 = (ulonglong)uVar4;
     phVar3 = pPVar2[uVar5].key.m_shape;
     while (phVar3 != (hknpShape *)0x0) {
-      if ((pPVar2[uVar5].key.m_shape == param_1->m_shape) &&
-         (pPVar2[uVar5].key.m_color == param_1->m_color)) {
+      if ((pPVar2[uVar5].key.m_shape == key->m_shape) && (pPVar2[uVar5].key.m_color == key->m_color)
+         ) {
         return (Dummy *)(ulonglong)uVar4;
       }
       uVar4 = (int)uVar5 + 1U & uVar1;
@@ -1510,8 +1510,7 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 
 Dummy * __thiscall
 hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::findKey
-          (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,ulong64 *param_1
-          )
+          (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,ulong64 *key)
 
 {
   uint uVar1;
@@ -1523,7 +1522,7 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::findKey
   
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
-    uVar2 = *param_1;
+    uVar2 = *key;
     iVar4 = (int)(uVar2 >> 0x20);
     uVar5 = iVar4 * -0x61c8864f;
     uVar6 = (int)uVar2 * -0x61c8864f;
@@ -1548,31 +1547,30 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::findKey
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall
-HavokPhysicsShapeViewer::removeWorld(HavokPhysicsShapeViewer *this,hknpWorld *param_1)
+void __thiscall HavokPhysicsShapeViewer::removeWorld(HavokPhysicsShapeViewer *this,hknpWorld *world)
 
 {
   int iVar1;
   longlong *plVar2;
   ulonglong uVar3;
-  int iVar4;
-  ulonglong uVar5;
+  int worldIndex;
+  ulonglong uVar4;
   
   iVar1 = *(int *)&(this->m_worldDatas).field_0x8;
   uVar3 = 0;
   if (0 < iVar1) {
-    uVar5 = uVar3;
+    uVar4 = uVar3;
     do {
-      iVar4 = (int)uVar5;
+      worldIndex = (int)uVar4;
       plVar2 = *(longlong **)(*(longlong *)&this->m_worldDatas + uVar3 * 8);
-      if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == param_1)) goto LAB_141ba20fd;
-      uVar5 = (ulonglong)(iVar4 + 1);
+      if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == world)) goto LAB_141ba20fd;
+      uVar4 = (ulonglong)(worldIndex + 1);
       uVar3 = uVar3 + 1;
     } while ((longlong)uVar3 < (longlong)iVar1);
   }
-  iVar4 = -1;
+  worldIndex = -1;
 LAB_141ba20fd:
-  removeWorld(this,iVar4);
+  removeWorld(this,worldIndex);
   return;
 }
 
@@ -1666,7 +1664,7 @@ hkMap<unsigned___int64,int,hkMapOperations<unsigned___int64>,hkContainerHeapAllo
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall HavokPhysicsShapeViewer::removeWorld(HavokPhysicsShapeViewer *this,int param_1)
+void __thiscall HavokPhysicsShapeViewer::removeWorld(HavokPhysicsShapeViewer *this,int worldIndex)
 
 {
   uint uVar1;
@@ -1678,9 +1676,9 @@ void __thiscall HavokPhysicsShapeViewer::removeWorld(HavokPhysicsShapeViewer *th
   longlong lVar6;
   longlong local_28 [2];
   
-  if (-1 < param_1) {
+  if (-1 < worldIndex) {
     lVar3 = *(longlong *)&this->m_worldDatas;
-    lVar6 = (longlong)param_1;
+    lVar6 = (longlong)worldIndex;
     plVar2 = *(longlong **)(lVar3 + lVar6 * 8);
     if (plVar2 != (longlong *)0x0) {
       lVar4 = *plVar2;
@@ -1699,7 +1697,7 @@ void __thiscall HavokPhysicsShapeViewer::removeWorld(HavokPhysicsShapeViewer *th
             lVar3 = 0;
             uVar5 = (ulonglong)uVar1;
             do {
-              destroyDisplayObject(this,param_1,(hknpBodyId)*(uint *)(*plVar2 + lVar3));
+              destroyDisplayObject(this,worldIndex,(hknpBodyId)*(uint *)(*plVar2 + lVar3));
               lVar3 = lVar3 + 4;
               uVar5 = uVar5 - 1;
             } while (uVar5 != 0);
@@ -1725,7 +1723,7 @@ void __thiscall HavokPhysicsShapeViewer::removeWorld(HavokPhysicsShapeViewer *th
 Dummy * __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
 findOrInsertKey(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-                *this,hkMemoryAllocator *param_1,GroupKey *param_2,int *param_3)
+                *this,hkMemoryAllocator *alloc,GroupKey *key,int *val)
 
 {
   Pair *pPVar1;
@@ -1738,29 +1736,29 @@ findOrInsertKey(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShap
   
   uVar6 = this->m_hashMod;
   if ((int)uVar6 < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
     uVar6 = this->m_hashMod;
   }
   pPVar1 = this->m_elem;
-  uVar4 = (int)((ulonglong)param_2->m_shape >> 4) * -0x61c8864f & uVar6;
+  uVar4 = (int)((ulonglong)key->m_shape >> 4) * -0x61c8864f & uVar6;
   pDVar5 = (Dummy *)(ulonglong)uVar4;
   phVar2 = pPVar1[(longlong)pDVar5].key.m_shape;
   while( true ) {
     if (phVar2 == (hknpShape *)0x0) {
       pPVar1 = pPVar1 + (longlong)pDVar5;
       if (pPVar1 != (Pair *)0x0) {
-        iVar3 = param_2->m_hash;
-        uVar6 = param_2->m_color;
-        (pPVar1->key).m_shape = param_2->m_shape;
+        iVar3 = key->m_hash;
+        uVar6 = key->m_color;
+        (pPVar1->key).m_shape = key->m_shape;
         (pPVar1->key).m_hash = iVar3;
         (pPVar1->key).m_color = uVar6;
       }
-      this->m_elem[(longlong)pDVar5].val = *param_3;
+      this->m_elem[(longlong)pDVar5].val = *val;
       this->m_numElems = this->m_numElems + 1;
       return pDVar5;
     }
-    if ((pPVar1[(longlong)pDVar5].key.m_shape == param_2->m_shape) &&
-       (pPVar1[(longlong)pDVar5].key.m_color == param_2->m_color)) break;
+    if ((pPVar1[(longlong)pDVar5].key.m_shape == key->m_shape) &&
+       (pPVar1[(longlong)pDVar5].key.m_color == key->m_color)) break;
     uVar4 = (int)pDVar5 + 1U & uVar6;
     pDVar5 = (Dummy *)(ulonglong)uVar4;
     phVar2 = pPVar1[(longlong)pDVar5].key.m_shape;
@@ -1783,11 +1781,11 @@ ulong64 __cdecl hkPack::Pack<unsigned___int64>(void)
 ulong64 __cdecl
 hkPack::
 Pack<unsigned___int64,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (hkPackInt<1> *param_1,hkPackInt<7> *param_2,hkPackInt<8> *param_3,hkPackInt<18> *param_4)
+          (hkPackInt<1> *head,hkPackInt<7> *<tail_0>,hkPackInt<8> *<tail_1>,hkPackInt<18> *<tail_2>)
 
 {
-  return ((param_1->m_value * 0x80 + param_2->m_value) * 0x100 + (ulonglong)param_3->m_value) *
-         0x40000 + param_4->m_value;
+  return ((head->m_value * 0x80 + <tail_0>->m_value) * 0x100 + (ulonglong)<tail_1>->m_value) *
+         0x40000 + <tail_2>->m_value;
 }
 
 
@@ -1796,12 +1794,12 @@ Pack<unsigned___int64,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackIn
 ulong64 __cdecl
 hkPack::
 Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (hkPackInt<4> *param_1,hkPackInt<1> *param_2,hkPackInt<7> *param_3,hkPackInt<8> *param_4,
-          hkPackInt<18> *param_5)
+          (hkPackInt<4> *head,hkPackInt<1> *<tail_0>,hkPackInt<7> *<tail_1>,hkPackInt<8> *<tail_2>,
+          hkPackInt<18> *<tail_3>)
 
 {
-  return (((param_2->m_value + param_1->m_value * 2) * 0x80 + param_3->m_value) * 0x100 +
-         (ulonglong)param_4->m_value) * 0x40000 + param_5->m_value;
+  return (((<tail_0>->m_value + head->m_value * 2) * 0x80 + <tail_1>->m_value) * 0x100 +
+         (ulonglong)<tail_2>->m_value) * 0x40000 + <tail_3>->m_value;
 }
 
 
@@ -1809,11 +1807,11 @@ Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackIn
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (hkPackInt<7> *param_1,hkPackInt<8> *param_2,hkPackInt<18> *param_3)
+          (hkPackInt<7> *head,hkPackInt<8> *<tail_0>,hkPackInt<18> *<tail_1>)
 
 {
-  return (ulonglong)(CONCAT41(*(undefined4 *)param_1,param_2->m_value) & 0x7fff) * 0x40000 +
-         param_3->m_value;
+  return (ulonglong)(CONCAT41(*(undefined4 *)head,<tail_0>->m_value) & 0x7fff) * 0x40000 +
+         <tail_1>->m_value;
 }
 
 
@@ -1821,19 +1819,19 @@ hkPack::Pack<unsigned___int64,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (hkPackInt<8> *param_1,hkPackInt<18> *param_2)
+          (hkPackInt<8> *head,hkPackInt<18> *<tail_0>)
 
 {
-  return (ulonglong)param_1->m_value * 0x40000 + param_2->m_value;
+  return (ulonglong)head->m_value * 0x40000 + <tail_0>->m_value;
 }
 
 
 // 141B9D830  Pack<unsigned___int64,hkPack::hkPackInt<18>_>  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:250)
 
-ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<18>_>(hkPackInt<18> *param_1)
+ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<18>_>(hkPackInt<18> *head)
 
 {
-  return param_1->m_value;
+  return head->m_value;
 }
 
 
@@ -1842,20 +1840,20 @@ ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<18>_>(hkPackInt<
 hkResult __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::get
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,GroupKey *param_1,int *param_2)
+           *this,GroupKey *key,int *out)
 
 {
   Dummy *pDVar1;
   int *in_R9;
   
-  pDVar1 = findKey(this,(GroupKey *)param_2);
+  pDVar1 = findKey(this,(GroupKey *)out);
   if ((int)pDVar1 <= this->m_hashMod) {
     *in_R9 = this->m_elem[(int)pDVar1].val;
-    *(undefined4 *)&param_1->m_shape = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)&key->m_shape = 0;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)&param_1->m_shape = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&key->m_shape = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -1863,21 +1861,21 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 
 hkResult __thiscall
 hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::get
-          (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,ulong64 *param_1
-          ,int *param_2)
+          (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,ulong64 *key,
+          int *out)
 
 {
   Dummy *pDVar1;
   int *in_R9;
   
-  pDVar1 = findKey(this,(ulong64 *)param_2);
+  pDVar1 = findKey(this,(ulong64 *)out);
   if ((int)pDVar1 <= this->m_hashMod) {
     *in_R9 = this->m_elem[(int)pDVar1].val;
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)key = 0;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)key = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -1886,7 +1884,7 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::get
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 bool __thiscall
-HavokPhysicsShapeViewer::isWorldAdded(HavokPhysicsShapeViewer *this,hknpWorld *param_1)
+HavokPhysicsShapeViewer::isWorldAdded(HavokPhysicsShapeViewer *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -1900,7 +1898,7 @@ HavokPhysicsShapeViewer::isWorldAdded(HavokPhysicsShapeViewer *this,hknpWorld *p
     lVar4 = 0;
     do {
       plVar2 = *(longlong **)(*(longlong *)&this->m_worldDatas + lVar4 * 8);
-      if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == param_1)) goto LAB_141ba159d;
+      if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == world)) goto LAB_141ba159d;
       iVar3 = iVar3 + 1;
       lVar4 = lVar4 + 1;
     } while (lVar4 < iVar1);
@@ -1918,8 +1916,7 @@ LAB_141ba159d:
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-HavokPhysicsShapeViewer::addBody
-          (HavokPhysicsShapeViewer *this,hknpWorld *param_1,hknpBodyId param_2)
+HavokPhysicsShapeViewer::addBody(HavokPhysicsShapeViewer *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
   undefined1 *puVar1;
@@ -1945,7 +1942,7 @@ HavokPhysicsShapeViewer::addBody
     do {
       plVar3 = *(longlong **)(*(longlong *)&this->m_worldDatas + (longlong)puVar6 * 8);
       iVar14 = (int)puVar8;
-      if ((plVar3 != (longlong *)0x0) && ((hknpWorld *)*plVar3 == param_1)) {
+      if ((plVar3 != (longlong *)0x0) && ((hknpWorld *)*plVar3 == world)) {
         if (iVar14 != -1) goto LAB_141b9ede1;
         break;
       }
@@ -1975,7 +1972,7 @@ HavokPhysicsShapeViewer::addBody
     *(undefined4 *)((longlong)puVar8 + 0x34) = 0x80000000;
     puVar6 = puVar8;
   }
-  *puVar6 = param_1;
+  *puVar6 = world;
   iVar14 = *(int *)&(this->m_worldDatas).field_0x8;
   phVar9 = hkMemHeapAllocator();
   uVar13 = *(uint *)&(this->m_worldDatas).field_0x8;
@@ -1989,15 +1986,15 @@ HavokPhysicsShapeViewer::addBody
 LAB_141b9ede1:
   plVar3 = *(longlong **)(*(longlong *)&this->m_worldDatas + (longlong)iVar14 * 8);
   lVar4 = *plVar3;
-  lVar10 = (**(code **)(*(longlong *)(lVar4 + 0x20) + 0x68))(lVar4 + 0x20,param_2.m_serialAndIndex);
+  lVar10 = (**(code **)(*(longlong *)(lVar4 + 0x20) + 0x68))(lVar4 + 0x20,bodyId.m_serialAndIndex);
   if ((*(longlong *)(lVar10 + 0x60) != 0) &&
      (cVar5 = (**(code **)(this->m_colorScheme->_padding_ + 0x28))
-                        (this->m_colorScheme,lVar4,param_2.m_serialAndIndex,this), cVar5 != '\0')) {
+                        (this->m_colorScheme,lVar4,bodyId.m_serialAndIndex,this), cVar5 != '\0')) {
     if (0 < (int)plVar3[6]) {
       puVar11 = (uint *)plVar3[5];
       puVar6 = puVar12;
       do {
-        if (*puVar11 == param_2.m_serialAndIndex) {
+        if (*puVar11 == bodyId.m_serialAndIndex) {
           if ((int)puVar6 != -1) {
             return;
           }
@@ -2014,7 +2011,7 @@ LAB_141b9ede1:
       hkArrayUtil::_reserveMore(phVar9,plVar3 + 5,4);
       uVar13 = *(uint *)(plVar3 + 6);
     }
-    *(uint *)(plVar3[5] + (longlong)(int)uVar13 * 4) = param_2.m_serialAndIndex;
+    *(uint *)(plVar3[5] + (longlong)(int)uVar13 * 4) = bodyId.m_serialAndIndex;
     *(int *)(plVar3 + 6) = (int)plVar3[6] + 1;
   }
   return;
@@ -2026,7 +2023,7 @@ LAB_141b9ede1:
 int * __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
 getWithDefault(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-               *this,GroupKey *param_1,int *param_2)
+               *this,GroupKey *key,int *def)
 
 {
   uint uVar1;
@@ -2037,25 +2034,25 @@ getWithDefault(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShape
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
     pPVar2 = this->m_elem;
-    uVar4 = (ulonglong)((int)((ulonglong)param_1->m_shape >> 4) * -0x61c8864f & uVar1);
+    uVar4 = (ulonglong)((int)((ulonglong)key->m_shape >> 4) * -0x61c8864f & uVar1);
     phVar3 = pPVar2[uVar4].key.m_shape;
     while (phVar3 != (hknpShape *)0x0) {
-      if ((pPVar2[uVar4].key.m_shape == param_1->m_shape) &&
-         (pPVar2[uVar4].key.m_color == param_1->m_color)) {
+      if ((pPVar2[uVar4].key.m_shape == key->m_shape) && (pPVar2[uVar4].key.m_color == key->m_color)
+         ) {
         return &pPVar2[uVar4].val;
       }
       uVar4 = (ulonglong)((int)uVar4 + 1U & uVar1);
       phVar3 = pPVar2[uVar4].key.m_shape;
     }
   }
-  return param_2;
+  return def;
 }
 
 
 // 141B9EBA0  addBody  (physics/private/havok/havokphysicsshapeviewer.cpp:298)
 
 void __thiscall
-HavokPhysicsShapeViewer::addBody(HavokPhysicsShapeViewer *this,int param_1,hknpBodyId param_2)
+HavokPhysicsShapeViewer::addBody(HavokPhysicsShapeViewer *this,int worldIndex,hknpBodyId bodyId)
 
 {
   longlong *plVar1;
@@ -2063,40 +2060,40 @@ HavokPhysicsShapeViewer::addBody(HavokPhysicsShapeViewer *this,int param_1,hknpB
   char cVar3;
   longlong lVar4;
   uint *puVar5;
-  hkMemoryAllocator *phVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  hkMemoryAllocator *mem;
+  ulonglong uVar6;
+  uint uVar7;
+  ulonglong uVar8;
   
-  plVar1 = *(longlong **)(*(longlong *)&this->m_worldDatas + (longlong)param_1 * 8);
+  plVar1 = *(longlong **)(*(longlong *)&this->m_worldDatas + (longlong)worldIndex * 8);
   lVar2 = *plVar1;
-  lVar4 = (**(code **)(*(longlong *)(lVar2 + 0x20) + 0x68))(lVar2 + 0x20,param_2.m_serialAndIndex);
+  lVar4 = (**(code **)(*(longlong *)(lVar2 + 0x20) + 0x68))(lVar2 + 0x20,bodyId.m_serialAndIndex);
   if ((*(longlong *)(lVar4 + 0x60) != 0) &&
      (cVar3 = (**(code **)(this->m_colorScheme->_padding_ + 0x28))
-                        (this->m_colorScheme,lVar2,param_2.m_serialAndIndex,this), cVar3 != '\0')) {
-    uVar7 = 0;
+                        (this->m_colorScheme,lVar2,bodyId.m_serialAndIndex,this), cVar3 != '\0')) {
+    uVar6 = 0;
     if (0 < (int)plVar1[6]) {
       puVar5 = (uint *)plVar1[5];
-      uVar9 = uVar7;
+      uVar8 = uVar6;
       do {
-        if (*puVar5 == param_2.m_serialAndIndex) {
-          if ((int)uVar9 != -1) {
+        if (*puVar5 == bodyId.m_serialAndIndex) {
+          if ((int)uVar8 != -1) {
             return;
           }
           break;
         }
-        uVar9 = (ulonglong)((int)uVar9 + 1);
-        uVar7 = uVar7 + 1;
+        uVar8 = (ulonglong)((int)uVar8 + 1);
+        uVar6 = uVar6 + 1;
         puVar5 = puVar5 + 1;
-      } while ((longlong)uVar7 < (longlong)(int)plVar1[6]);
+      } while ((longlong)uVar6 < (longlong)(int)plVar1[6]);
     }
-    phVar6 = hkMemHeapAllocator();
-    uVar8 = *(uint *)(plVar1 + 6);
-    if (uVar8 == (*(uint *)((longlong)plVar1 + 0x34) & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar6,plVar1 + 5,4);
-      uVar8 = *(uint *)(plVar1 + 6);
+    mem = hkMemHeapAllocator();
+    uVar7 = *(uint *)(plVar1 + 6);
+    if (uVar7 == (*(uint *)((longlong)plVar1 + 0x34) & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,plVar1 + 5,4);
+      uVar7 = *(uint *)(plVar1 + 6);
     }
-    *(uint *)(plVar1[5] + (longlong)(int)uVar8 * 4) = param_2.m_serialAndIndex;
+    *(uint *)(plVar1[5] + (longlong)(int)uVar7 * 4) = bodyId.m_serialAndIndex;
     *(int *)(plVar1 + 6) = (int)plVar1[6] + 1;
   }
   return;
@@ -2108,7 +2105,7 @@ HavokPhysicsShapeViewer::addBody(HavokPhysicsShapeViewer *this,int param_1,hknpB
 void __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::remove
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,Dummy *param_1)
+           *this,Dummy *it)
 
 {
   hknpShape *phVar1;
@@ -2121,10 +2118,10 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
   ulonglong uVar7;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(ulonglong)param_1 & 0xffffffff].key.m_shape = (hknpShape *)0x0;
+  this->m_elem[(ulonglong)it & 0xffffffff].key.m_shape = (hknpShape *)0x0;
   uVar3 = this->m_hashMod;
   pPVar2 = this->m_elem;
-  uVar6 = uVar3 + (int)param_1 & uVar3;
+  uVar6 = uVar3 + (int)it & uVar3;
   uVar7 = (ulonglong)uVar6;
   phVar1 = pPVar2[uVar7].key.m_shape;
   while (phVar1 != (hknpShape *)0x0) {
@@ -2132,20 +2129,20 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
     uVar7 = (ulonglong)uVar6;
     phVar1 = pPVar2[uVar7].key.m_shape;
   }
-  pDVar5 = (Dummy *)(ulonglong)((int)param_1 + 1U & uVar3);
+  pDVar5 = (Dummy *)(ulonglong)((int)it + 1U & uVar3);
   uVar6 = uVar6 + 1 & uVar3;
   phVar1 = pPVar2[(longlong)pDVar5].key.m_shape;
   while (phVar1 != (hknpShape *)0x0) {
     uVar3 = (int)((ulonglong)pPVar2[(longlong)pDVar5].key.m_shape >> 4) * -0x61c8864f & uVar3;
     uVar4 = (uint)pDVar5;
-    uVar8 = (uint)param_1;
+    uVar8 = (uint)it;
     if ((((uVar4 < uVar6) || (uVar3 <= uVar8)) &&
         ((uVar8 <= uVar4 || ((uVar3 <= uVar8 && (uVar4 < uVar3)))))) &&
        ((uVar3 <= uVar8 || (uVar6 <= uVar3)))) {
-      hkMemUtil::memCpy(pPVar2 + ((ulonglong)param_1 & 0xffffffff),pPVar2 + (longlong)pDVar5,0x18);
+      hkMemUtil::memCpy(pPVar2 + ((ulonglong)it & 0xffffffff),pPVar2 + (longlong)pDVar5,0x18);
       this->m_elem[(longlong)pDVar5].key.m_shape = (hknpShape *)0x0;
       pPVar2 = this->m_elem;
-      param_1 = pDVar5;
+      it = pDVar5;
     }
     uVar3 = this->m_hashMod;
     pDVar5 = (Dummy *)(ulonglong)(uVar4 + 1 & uVar3);
@@ -2159,7 +2156,7 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 
 void __thiscall
 hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::remove
-          (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,Dummy *param_1)
+          (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,Dummy *it)
 
 {
   ulong64 uVar1;
@@ -2174,16 +2171,16 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::remove
   uint uVar10;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(ulonglong)param_1 & 0xffffffff].key = 0xffffffffffffffff;
+  this->m_elem[(ulonglong)it & 0xffffffff].key = 0xffffffffffffffff;
   uVar2 = this->m_hashMod;
   pPVar5 = this->m_elem;
-  uVar8 = uVar2 + (int)param_1 & uVar2;
+  uVar8 = uVar2 + (int)it & uVar2;
   uVar1 = pPVar5[uVar8].key;
   while (uVar1 != 0xffffffffffffffff) {
     uVar8 = uVar8 + uVar2 & uVar2;
     uVar1 = pPVar5[uVar8].key;
   }
-  uVar6 = (int)param_1 + 1U & uVar2;
+  uVar6 = (int)it + 1U & uVar2;
   uVar7 = (ulonglong)uVar6;
   uVar8 = uVar8 + 1 & uVar2;
   uVar1 = pPVar5[uVar7].key;
@@ -2196,12 +2193,12 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::remove
              iVar3 * -0x4f000000;
     uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | iVar4 * -0x4f000000;
     uVar9 = ((uVar10 >> 2) + 0x9e3779b9 + uVar9 * 0x40 + uVar10 ^ uVar9) & uVar2;
-    uVar10 = (uint)param_1;
+    uVar10 = (uint)it;
     if ((((uVar6 < uVar8) || (uVar9 <= uVar10)) &&
         ((uVar10 <= uVar6 || ((uVar9 <= uVar10 && (uVar6 < uVar9)))))) &&
        ((uVar9 <= uVar10 || (uVar8 <= uVar9)))) {
-      hkMemUtil::memCpy(pPVar5 + ((ulonglong)param_1 & 0xffffffff),pPVar5 + uVar7,0x10);
-      param_1 = (Dummy *)(ulonglong)uVar6;
+      hkMemUtil::memCpy(pPVar5 + ((ulonglong)it & 0xffffffff),pPVar5 + uVar7,0x10);
+      it = (Dummy *)(ulonglong)uVar6;
       this->m_elem[uVar7].key = 0xffffffffffffffff;
       uVar2 = this->m_hashMod;
       pPVar5 = this->m_elem;
@@ -2220,7 +2217,7 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::remove
 
 void __thiscall
 HavokPhysicsShapeViewer::removeBody
-          (HavokPhysicsShapeViewer *this,hknpWorld *param_1,hknpBodyId param_2)
+          (HavokPhysicsShapeViewer *this,hknpWorld *world,hknpBodyId bodyId)
 
 {
   int iVar1;
@@ -2237,11 +2234,11 @@ HavokPhysicsShapeViewer::removeBody
   int iVar12;
   longlong local_28 [2];
   
-  lVar5 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                    (&param_1->field_0x20,param_2.m_serialAndIndex);
+  lVar5 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                    (&world->field_0x20,bodyId.m_serialAndIndex);
   if ((*(longlong *)(lVar5 + 0x60) != 0) &&
      (cVar4 = (**(code **)(this->m_colorScheme->_padding_ + 0x28))
-                        (this->m_colorScheme,param_1,param_2.m_serialAndIndex), cVar4 != '\0')) {
+                        (this->m_colorScheme,world,bodyId.m_serialAndIndex), cVar4 != '\0')) {
     iVar1 = *(int *)&(this->m_worldDatas).field_0x8;
     uVar9 = 0;
     if (0 < iVar1) {
@@ -2250,7 +2247,7 @@ HavokPhysicsShapeViewer::removeBody
       while( true ) {
         plVar2 = *(longlong **)(*(longlong *)&this->m_worldDatas + uVar6 * 8);
         iVar12 = (int)uVar8;
-        if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == param_1)) break;
+        if ((plVar2 != (longlong *)0x0) && ((hknpWorld *)*plVar2 == world)) break;
         uVar8 = (ulonglong)(iVar12 + 1);
         uVar6 = uVar6 + 1;
         if ((longlong)iVar1 <= (longlong)uVar6) {
@@ -2279,14 +2276,14 @@ HavokPhysicsShapeViewer::removeBody
           uVar11 = uVar9;
           do {
             iVar10 = (int)uVar11;
-            if (*puVar7 == param_2.m_serialAndIndex) {
+            if (*puVar7 == bodyId.m_serialAndIndex) {
               if (iVar10 != -1) {
                 *(int *)(plVar2 + 1) = iVar1 + -1;
                 if (iVar1 + -1 != iVar10) {
                   *(undefined4 *)(*plVar2 + (longlong)iVar10 * 4) =
                        *(undefined4 *)(*plVar2 + -4 + (longlong)iVar1 * 4);
                 }
-                destroyDisplayObject(this,iVar12,param_2);
+                destroyDisplayObject(this,iVar12,bodyId);
                 return;
               }
               break;
@@ -2306,7 +2303,7 @@ HavokPhysicsShapeViewer::removeBody
       uVar6 = uVar9;
       do {
         iVar12 = (int)uVar6;
-        if (*puVar7 == param_2.m_serialAndIndex) {
+        if (*puVar7 == bodyId.m_serialAndIndex) {
           if (iVar12 == -1) {
             return;
           }
@@ -2334,55 +2331,56 @@ HavokPhysicsShapeViewer::removeBody
 
 void __thiscall
 HavokPhysicsShapeViewer::refreshAllBodies
-          (HavokPhysicsShapeViewer *this,hknpWorld *param_1,hknpCollisionFlags param_2)
+          (HavokPhysicsShapeViewer *this,hknpWorld *world,hknpCollisionFlags mask)
 
 {
   longlong *plVar1;
   longlong lVar2;
   ulonglong uVar3;
-  int iVar4;
-  ulonglong uVar5;
-  int iVar6;
-  longlong lVar7;
+  int worldIndex;
+  ulonglong uVar4;
+  int iVar5;
+  longlong lVar6;
   
-  iVar6 = *(int *)&(this->m_worldDatas).field_0x8;
+  iVar5 = *(int *)&(this->m_worldDatas).field_0x8;
   uVar3 = 0;
-  if (0 < iVar6) {
-    uVar5 = uVar3;
+  if (0 < iVar5) {
+    uVar4 = uVar3;
     while( true ) {
       plVar1 = *(longlong **)(*(longlong *)&this->m_worldDatas + uVar3 * 8);
-      iVar4 = (int)uVar5;
-      if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == param_1)) break;
-      uVar5 = (ulonglong)(iVar4 + 1);
+      worldIndex = (int)uVar4;
+      if ((plVar1 != (longlong *)0x0) && ((hknpWorld *)*plVar1 == world)) break;
+      uVar4 = (ulonglong)(worldIndex + 1);
       uVar3 = uVar3 + 1;
-      if ((longlong)iVar6 <= (longlong)uVar3) {
+      if ((longlong)iVar5 <= (longlong)uVar3) {
         return;
       }
     }
-    if (iVar4 != -1) {
-      lVar2 = *(longlong *)(*(longlong *)&this->m_worldDatas + (longlong)iVar4 * 8);
-      iVar6 = *(int *)(lVar2 + 0x10) + -1;
-      if (-1 < iVar6) {
-        lVar7 = (longlong)iVar6 << 2;
-        do {
-          destroyDisplayObject(this,iVar4,(hknpBodyId)*(uint *)(*(longlong *)(lVar2 + 8) + lVar7));
-          createDisplayObject(this,iVar4,(hknpBodyId)*(uint *)(*(longlong *)(lVar2 + 8) + lVar7),
-                              true);
-          iVar6 = iVar6 + -1;
-          lVar7 = lVar7 + -4;
-        } while (-1 < iVar6);
-      }
-      iVar6 = *(int *)(lVar2 + 0x20) + -1;
-      if (-1 < iVar6) {
-        lVar7 = (longlong)iVar6 << 2;
+    if (worldIndex != -1) {
+      lVar2 = *(longlong *)(*(longlong *)&this->m_worldDatas + (longlong)worldIndex * 8);
+      iVar5 = *(int *)(lVar2 + 0x10) + -1;
+      if (-1 < iVar5) {
+        lVar6 = (longlong)iVar5 << 2;
         do {
           destroyDisplayObject
-                    (this,iVar4,(hknpBodyId)*(uint *)(lVar7 + *(longlong *)(lVar2 + 0x18)));
-          createDisplayObject(this,iVar4,(hknpBodyId)*(uint *)(lVar7 + *(longlong *)(lVar2 + 0x18)),
-                              true);
-          iVar6 = iVar6 + -1;
-          lVar7 = lVar7 + -4;
-        } while (-1 < iVar6);
+                    (this,worldIndex,(hknpBodyId)*(uint *)(*(longlong *)(lVar2 + 8) + lVar6));
+          createDisplayObject(this,worldIndex,
+                              (hknpBodyId)*(uint *)(*(longlong *)(lVar2 + 8) + lVar6),true);
+          iVar5 = iVar5 + -1;
+          lVar6 = lVar6 + -4;
+        } while (-1 < iVar5);
+      }
+      iVar5 = *(int *)(lVar2 + 0x20) + -1;
+      if (-1 < iVar5) {
+        lVar6 = (longlong)iVar5 << 2;
+        do {
+          destroyDisplayObject
+                    (this,worldIndex,(hknpBodyId)*(uint *)(lVar6 + *(longlong *)(lVar2 + 0x18)));
+          createDisplayObject(this,worldIndex,
+                              (hknpBodyId)*(uint *)(lVar6 + *(longlong *)(lVar2 + 0x18)),true);
+          iVar5 = iVar5 + -1;
+          lVar6 = lVar6 + -4;
+        } while (-1 < iVar5);
       }
     }
   }
@@ -2395,20 +2393,20 @@ HavokPhysicsShapeViewer::refreshAllBodies
 hkResult __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::remove
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,GroupKey *param_1)
+           *this,GroupKey *key)
 
 {
-  Dummy *pDVar1;
+  Dummy *it;
   GroupKey *in_R8;
   
-  pDVar1 = findKey(this,in_R8);
-  if ((int)pDVar1 <= this->m_hashMod) {
-    remove(this,pDVar1);
-    *(undefined4 *)&param_1->m_shape = 0;
-    return (hkResult)(int)param_1;
+  it = findKey(this,in_R8);
+  if ((int)it <= this->m_hashMod) {
+    remove(this,it);
+    *(undefined4 *)&key->m_shape = 0;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)&param_1->m_shape = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&key->m_shape = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -2416,21 +2414,20 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 
 hkResult __thiscall
 hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::remove
-          (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,ulong64 *param_1
-          )
+          (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,ulong64 *key)
 
 {
-  Dummy *pDVar1;
+  Dummy *it;
   ulong64 *in_R8;
   
-  pDVar1 = findKey(this,in_R8);
-  if ((int)pDVar1 <= this->m_hashMod) {
-    remove(this,pDVar1);
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+  it = findKey(this,in_R8);
+  if ((int)it <= this->m_hashMod) {
+    remove(this,it);
+    *(undefined4 *)key = 0;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)key = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -2439,19 +2436,19 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::remove
 void __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::reserve
           (hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-           *this,hkMemoryAllocator *param_1,int param_2)
+           *this,hkMemoryAllocator *alloc,int numElements)
 
 {
   int iVar1;
   hkMemoryAllocator local_res18 [2];
   
   iVar1 = 8;
-  if (8 < param_2 * 2) {
+  if (8 < numElements * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_2 * 2);
+    } while (iVar1 < numElements * 2);
   }
-  resizeTable(this,local_res18,(int)param_1);
+  resizeTable(this,local_res18,(int)alloc);
   return;
 }
 
@@ -2461,19 +2458,19 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 void __thiscall
 hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::reserve
           (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,
-          hkMemoryAllocator *param_1,int param_2)
+          hkMemoryAllocator *alloc,int numElements)
 
 {
   int iVar1;
   hkMemoryAllocator local_res18 [2];
   
   iVar1 = 8;
-  if (8 < param_2 * 2) {
+  if (8 < numElements * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_2 * 2);
+    } while (iVar1 < numElements * 2);
   }
-  resizeTable(this,local_res18,(int)param_1);
+  resizeTable(this,local_res18,(int)alloc);
   return;
 }
 
@@ -2482,10 +2479,10 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::reserve
 
 void __thiscall
 HavokPhysicsShapeViewer::setConvexRadiusDisplayMode
-          (HavokPhysicsShapeViewer *this,ConvexRadiusDisplayMode param_1)
+          (HavokPhysicsShapeViewer *this,ConvexRadiusDisplayMode radiusMode)
 
 {
-  this->m_radiusDisplayMode = param_1;
+  this->m_radiusDisplayMode = radiusMode;
   return;
 }
 
@@ -2495,7 +2492,7 @@ HavokPhysicsShapeViewer::setConvexRadiusDisplayMode
 hkResult __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
 resizeTable(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-            *this,hkMemoryAllocator *param_1,int param_2)
+            *this,hkMemoryAllocator *alloc,int newcap)
 
 {
   int iVar1;
@@ -2516,7 +2513,7 @@ resizeTable(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeVie
   int iVar14;
   hkMemoryAllocator local_res8;
   
-  plVar12 = (longlong *)CONCAT44(in_register_00000084,param_2);
+  plVar12 = (longlong *)CONCAT44(in_register_00000084,newcap);
   iVar1 = this->m_numElems;
   pPVar2 = this->m_elem;
   iVar9 = 8;
@@ -2526,8 +2523,8 @@ resizeTable(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeVie
   iVar14 = this->m_hashMod + 1;
   pPVar5 = (Pair *)(**(code **)(*plVar12 + 8))(plVar12,iVar9 * 0x18);
   if (pPVar5 == (Pair *)0x0) {
-    *(undefined4 *)param_1 = 0x80040200;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)alloc = 0x80040200;
+    return (hkResult)(int)alloc;
   }
   uVar10 = 0;
   this->m_elem = pPVar5;
@@ -2550,7 +2547,7 @@ resizeTable(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeVie
       if (phVar8 != (hknpShape *)0x0) {
         uVar13 = this->m_hashMod;
         if ((int)uVar13 < this->m_numElems * 2) {
-          resizeTable(this,&local_res8,param_2);
+          resizeTable(this,&local_res8,newcap);
           phVar8 = (pPVar5->key).m_shape;
           uVar13 = this->m_hashMod;
         }
@@ -2581,8 +2578,8 @@ resizeTable(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeVie
   if (-1 < iVar1) {
     (**(code **)(*plVar12 + 0x10))(plVar12,pPVar2,iVar14 * 0x18);
   }
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)alloc = 0;
+  return (hkResult)(int)alloc;
 }
 
 
@@ -2591,7 +2588,7 @@ resizeTable(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeVie
 hkResult __thiscall
 hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::resizeTable
           (hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *this,
-          hkMemoryAllocator *param_1,int param_2)
+          hkMemoryAllocator *alloc,int newcap)
 
 {
   int iVar1;
@@ -2614,7 +2611,7 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::resizeTable
   int iVar16;
   hkMemoryAllocator local_res8;
   
-  plVar12 = (longlong *)CONCAT44(in_register_00000084,param_2);
+  plVar12 = (longlong *)CONCAT44(in_register_00000084,newcap);
   iVar1 = this->m_numElems;
   pPVar2 = this->m_elem;
   iVar5 = 8;
@@ -2624,8 +2621,8 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::resizeTable
   iVar15 = this->m_hashMod + 1;
   pPVar6 = (Pair *)(**(code **)(*plVar12 + 8))(plVar12,iVar5 << 4);
   if (pPVar6 == (Pair *)0x0) {
-    *(undefined4 *)param_1 = 0x80040200;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)alloc = 0x80040200;
+    return (hkResult)(int)alloc;
   }
   this->m_elem = pPVar6;
   lVar9 = (longlong)iVar5;
@@ -2648,7 +2645,7 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::resizeTable
       if (uVar14 != 0xffffffffffffffff) {
         uVar13 = this->m_hashMod;
         if ((int)uVar13 < this->m_numElems * 2) {
-          resizeTable(this,&local_res8,param_2);
+          resizeTable(this,&local_res8,newcap);
           uVar13 = this->m_hashMod;
           uVar14 = pPVar6->key;
         }
@@ -2682,8 +2679,8 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::resizeTable
   if (-1 < iVar1) {
     (**(code **)(*plVar12 + 0x10))(plVar12,pPVar2,iVar15 * 0x10);
   }
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)alloc = 0;
+  return (hkResult)(int)alloc;
 }
 
 
@@ -2693,16 +2690,16 @@ hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::resizeTable
 
 void __thiscall
 HavokPhysicsShapeViewer::onBodiesAddedSignal
-          (HavokPhysicsShapeViewer *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (HavokPhysicsShapeViewer *this,hknpWorld *world,hknpBodyId *bodyIds,int numBodyIds)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < numBodyIds) {
+    uVar1 = (ulonglong)(uint)numBodyIds;
     do {
-      (**(code **)(*(longlong *)this + 0x50))(this,param_1,param_2->m_serialAndIndex);
-      param_2 = param_2 + 1;
+      (**(code **)(*(longlong *)this + 0x50))(this,world,bodyIds->m_serialAndIndex);
+      bodyIds = bodyIds + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -2716,16 +2713,16 @@ HavokPhysicsShapeViewer::onBodiesAddedSignal
 
 void __thiscall
 HavokPhysicsShapeViewer::onBodiesRemovedSignal
-          (HavokPhysicsShapeViewer *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+          (HavokPhysicsShapeViewer *this,hknpWorld *world,hknpBodyId *bodyIds,int numBodyIds)
 
 {
   ulonglong uVar1;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < numBodyIds) {
+    uVar1 = (ulonglong)(uint)numBodyIds;
     do {
-      (**(code **)(*(longlong *)this + 0x58))(this,param_1,param_2->m_serialAndIndex);
-      param_2 = param_2 + 1;
+      (**(code **)(*(longlong *)this + 0x58))(this,world,bodyIds->m_serialAndIndex);
+      bodyIds = bodyIds + 1;
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -2739,14 +2736,14 @@ HavokPhysicsShapeViewer::onBodiesRemovedSignal
 
 void __thiscall
 HavokPhysicsShapeViewer::onBodyShapeChangedSignal
-          (HavokPhysicsShapeViewer *this,hknpWorld *param_1,hknpBodyId param_2,
-          hkRefPtr<hknpShape_const_> *param_3)
+          (HavokPhysicsShapeViewer *this,hknpWorld *world,hknpBodyId bodyId,
+          hkRefPtr<hknpShape_const_> *originalShape)
 
 {
   (**(code **)(*(longlong *)this + 0x58))();
                     /* WARNING: Could not recover jumptable at 0x000141ba1759. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)this + 0x50))(this,param_1,param_2.m_serialAndIndex);
+  (**(code **)(*(longlong *)this + 0x50))(this,world,bodyId.m_serialAndIndex);
   return;
 }
 
@@ -2756,7 +2753,7 @@ HavokPhysicsShapeViewer::onBodyShapeChangedSignal
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-HavokPhysicsShapeViewer::worldAddedCallback(HavokPhysicsShapeViewer *this,hknpWorld *param_1)
+HavokPhysicsShapeViewer::worldAddedCallback(HavokPhysicsShapeViewer *this,hknpWorld *world)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000141ba2ee3. Too many branches */
@@ -2771,7 +2768,7 @@ HavokPhysicsShapeViewer::worldAddedCallback(HavokPhysicsShapeViewer *this,hknpWo
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-HavokPhysicsShapeViewer::worldRemovedCallback(HavokPhysicsShapeViewer *this,hknpWorld *param_1)
+HavokPhysicsShapeViewer::worldRemovedCallback(HavokPhysicsShapeViewer *this,hknpWorld *world)
 
 {
   uint uVar1;
@@ -2779,63 +2776,63 @@ HavokPhysicsShapeViewer::worldRemovedCallback(HavokPhysicsShapeViewer *this,hknp
   WorldData *this_00;
   longlong *plVar3;
   longlong lVar4;
-  int iVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  int worldIndex;
+  longlong lVar5;
+  ulonglong uVar6;
+  longlong lVar7;
   longlong alStack_28 [2];
   
   iVar2 = *(int *)&(this->m_worldDatas).field_0x8;
-  iVar5 = 0;
+  worldIndex = 0;
   if (0 < iVar2) {
     lVar4 = 0;
     do {
       plVar3 = *(longlong **)(*(longlong *)&this->m_worldDatas + lVar4 * 8);
-      if ((plVar3 != (longlong *)0x0) && ((hknpWorld *)*plVar3 == param_1)) {
-        if (iVar5 < 0) {
+      if ((plVar3 != (longlong *)0x0) && ((hknpWorld *)*plVar3 == world)) {
+        if (worldIndex < 0) {
           return;
         }
-        if (-1 < iVar5) {
+        if (-1 < worldIndex) {
           lVar4 = *(longlong *)&this->m_worldDatas;
-          lVar8 = (longlong)iVar5;
-          plVar3 = *(longlong **)(lVar4 + lVar8 * 8);
+          lVar7 = (longlong)worldIndex;
+          plVar3 = *(longlong **)(lVar4 + lVar7 * 8);
           if (plVar3 != (longlong *)0x0) {
-            lVar6 = *plVar3;
-            if (lVar6 != 0) {
-              hkSignal::unsubscribeAll((hkSignal *)(lVar6 + 0x918),this);
-              hkSignal::unsubscribeAll((hkSignal *)(lVar6 + 0x920),this);
-              hkSignal::unsubscribeAll((hkSignal *)(lVar6 + 0x970),this);
-              lVar6 = 0;
-              lVar4 = *(longlong *)(*(longlong *)&this->m_worldDatas + lVar8 * 8);
+            lVar5 = *plVar3;
+            if (lVar5 != 0) {
+              hkSignal::unsubscribeAll((hkSignal *)(lVar5 + 0x918),this);
+              hkSignal::unsubscribeAll((hkSignal *)(lVar5 + 0x920),this);
+              hkSignal::unsubscribeAll((hkSignal *)(lVar5 + 0x970),this);
+              lVar5 = 0;
+              lVar4 = *(longlong *)(*(longlong *)&this->m_worldDatas + lVar7 * 8);
               alStack_28[0] = lVar4 + 8;
               alStack_28[1] = lVar4 + 0x18;
               do {
-                plVar3 = (longlong *)alStack_28[lVar6];
+                plVar3 = (longlong *)alStack_28[lVar5];
                 uVar1 = *(uint *)(plVar3 + 1);
                 if (0 < (int)uVar1) {
                   lVar4 = 0;
-                  uVar7 = (ulonglong)uVar1;
+                  uVar6 = (ulonglong)uVar1;
                   do {
-                    destroyDisplayObject(this,iVar5,(hknpBodyId)*(uint *)(*plVar3 + lVar4));
+                    destroyDisplayObject(this,worldIndex,(hknpBodyId)*(uint *)(*plVar3 + lVar4));
                     lVar4 = lVar4 + 4;
-                    uVar7 = uVar7 - 1;
-                  } while (uVar7 != 0);
+                    uVar6 = uVar6 - 1;
+                  } while (uVar6 != 0);
                 }
-                lVar6 = lVar6 + 1;
-              } while (lVar6 < 2);
+                lVar5 = lVar5 + 1;
+              } while (lVar5 < 2);
               lVar4 = *(longlong *)&this->m_worldDatas;
             }
-            this_00 = *(WorldData **)(lVar4 + lVar8 * 8);
+            this_00 = *(WorldData **)(lVar4 + lVar7 * 8);
             if (this_00 != (WorldData *)0x0) {
               WorldData::_scalar_deleting_destructor_(this_00,1);
               lVar4 = *(longlong *)&this->m_worldDatas;
             }
-            *(undefined8 *)(lVar4 + lVar8 * 8) = 0;
+            *(undefined8 *)(lVar4 + lVar7 * 8) = 0;
           }
         }
         return;
       }
-      iVar5 = iVar5 + 1;
+      worldIndex = worldIndex + 1;
       lVar4 = lVar4 + 1;
     } while (lVar4 < iVar2);
   }
@@ -2847,7 +2844,7 @@ HavokPhysicsShapeViewer::worldRemovedCallback(HavokPhysicsShapeViewer *this,hknp
 
 void __thiscall
 HavokPhysicsShapeViewer::getConsumableCommands
-          (HavokPhysicsShapeViewer *this,uchar **param_1,int *param_2)
+          (HavokPhysicsShapeViewer *this,uchar **commands,int *numCommands)
 
 {
   longlong lVar1;
@@ -2858,8 +2855,8 @@ HavokPhysicsShapeViewer::getConsumableCommands
   if (lVar1 != 0) {
     puVar2 = _cmds;
   }
-  *param_1 = puVar2;
-  *param_2 = -(uint)(lVar1 != 0) & 3;
+  *commands = puVar2;
+  *numCommands = -(uint)(lVar1 != 0) & 3;
   return;
 }
 
@@ -2910,7 +2907,7 @@ hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKe
 
 // 141B9F5D0  consumeCommand  (physics/private/havok/havokphysicsshapeviewer.cpp:465)
 
-void __thiscall HavokPhysicsShapeViewer::consumeCommand(HavokPhysicsShapeViewer *this,uchar param_1)
+void __thiscall HavokPhysicsShapeViewer::consumeCommand(HavokPhysicsShapeViewer *this,uchar command)
 
 {
   return;
@@ -2920,29 +2917,29 @@ void __thiscall HavokPhysicsShapeViewer::consumeCommand(HavokPhysicsShapeViewer 
 // 141BA2660  step  (physics/private/havok/havokphysicsshapeviewer.cpp:471)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-void __thiscall HavokPhysicsShapeViewer::step(HavokPhysicsShapeViewer *this,float param_1)
+void __thiscall HavokPhysicsShapeViewer::step(HavokPhysicsShapeViewer *this,float deltaTime)
 
 {
+  longlong *array;
+  hknpBodyId bodyId;
   longlong *plVar1;
-  hknpBodyId hVar2;
-  longlong *plVar3;
-  byte bVar4;
-  longlong lVar5;
-  uint *puVar6;
-  hkMemoryAllocator *phVar7;
-  undefined8 uVar8;
-  int iVar9;
+  byte bVar2;
+  longlong lVar3;
+  uint *puVar4;
+  hkMemoryAllocator *mem;
+  undefined8 uVar5;
+  int iVar6;
   hkMonitorStream *this_00;
-  uint uVar10;
+  uint uVar7;
+  HavokPhysicsShapeViewer *pHVar9;
+  HavokPhysicsShapeViewer *pHVar10;
+  HavokPhysicsShapeViewer *pHVar11;
   HavokPhysicsShapeViewer *pHVar12;
-  HavokPhysicsShapeViewer *pHVar13;
+  ulonglong uVar13;
   HavokPhysicsShapeViewer *pHVar14;
-  HavokPhysicsShapeViewer *pHVar15;
-  ulonglong uVar16;
-  HavokPhysicsShapeViewer *pHVar17;
   uint local_res18;
-  HavokPhysicsShapeViewer *pHVar18;
-  HavokPhysicsShapeViewer *pHVar19;
+  HavokPhysicsShapeViewer *pHVar15;
+  HavokPhysicsShapeViewer *pHVar16;
   HavokPhysicsShapeViewer *local_a0;
   HavokPhysicsShapeViewer *local_98;
   HavokPhysicsShapeViewer *local_80;
@@ -2952,7 +2949,7 @@ void __thiscall HavokPhysicsShapeViewer::step(HavokPhysicsShapeViewer *this,floa
   hkMonitorStream *local_50;
   undefined8 local_48;
   hkMonitorStream *local_40;
-  ulonglong uVar11;
+  ulonglong uVar8;
   
   local_48 = 0xfffffffffffffffe;
   local_40 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
@@ -2964,126 +2961,126 @@ void __thiscall HavokPhysicsShapeViewer::step(HavokPhysicsShapeViewer *this,floa
   this_00 = local_40;
   if (0 < (this->m_aabb).m_max.m_quad.m128_i32[2]) {
     local_78 = 0;
+    pHVar9 = this;
+    pHVar10 = this;
+    pHVar11 = this;
     pHVar12 = this;
-    pHVar13 = this;
     pHVar14 = this;
     pHVar15 = this;
-    pHVar17 = this;
-    pHVar18 = this;
-    pHVar19 = this;
+    pHVar16 = this;
     local_a0 = this;
     local_98 = this;
     local_80 = this;
     do {
-      plVar3 = *(longlong **)(local_78 + (this->m_aabb).m_max.m_quad.m128_u64[0]);
-      if (plVar3 != (longlong *)0x0) {
-        if (0 < (int)plVar3[6]) {
-          uVar11 = 0;
-          uVar16 = uVar11;
-          pHVar17 = pHVar18;
-          pHVar14 = pHVar19;
+      plVar1 = *(longlong **)(local_78 + (this->m_aabb).m_max.m_quad.m128_u64[0]);
+      if (plVar1 != (longlong *)0x0) {
+        if (0 < (int)plVar1[6]) {
+          uVar8 = 0;
+          uVar13 = uVar8;
+          pHVar14 = pHVar15;
+          pHVar11 = pHVar16;
           do {
-            hVar2.m_serialAndIndex = *(uint *)(uVar16 + plVar3[5]);
-            lVar5 = (**(code **)(*(longlong *)(*plVar3 + 0x20) + 0x68))();
-            plVar1 = plVar3 + (ulonglong)(*(uint *)(lVar5 + 0x44) & 1) * 2 + 1;
-            iVar9 = 0;
-            lVar5 = 0;
-            if (0 < (int)plVar1[1]) {
-              puVar6 = (uint *)*plVar1;
+            bodyId.m_serialAndIndex = *(uint *)(uVar13 + plVar1[5]);
+            lVar3 = (**(code **)(*(longlong *)(*plVar1 + 0x20) + 0x68))();
+            array = plVar1 + (ulonglong)(*(uint *)(lVar3 + 0x44) & 1) * 2 + 1;
+            iVar6 = 0;
+            lVar3 = 0;
+            if (0 < (int)array[1]) {
+              puVar4 = (uint *)*array;
               do {
-                if (*puVar6 == hVar2.m_serialAndIndex) {
-                  if (iVar9 != -1) goto LAB_141ba2855;
+                if (*puVar4 == bodyId.m_serialAndIndex) {
+                  if (iVar6 != -1) goto LAB_141ba2855;
                   break;
                 }
-                iVar9 = iVar9 + 1;
-                lVar5 = lVar5 + 1;
-                puVar6 = puVar6 + 1;
-              } while (lVar5 < (int)plVar1[1]);
+                iVar6 = iVar6 + 1;
+                lVar3 = lVar3 + 1;
+                puVar4 = puVar4 + 1;
+              } while (lVar3 < (int)array[1]);
             }
-            phVar7 = hkMemHeapAllocator();
-            uVar10 = *(uint *)(plVar1 + 1);
-            if (uVar10 == (*(uint *)((longlong)plVar1 + 0xc) & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar7,plVar1,4);
-              uVar10 = *(uint *)(plVar1 + 1);
+            mem = hkMemHeapAllocator();
+            uVar7 = *(uint *)(array + 1);
+            if (uVar7 == (*(uint *)((longlong)array + 0xc) & 0x3fffffff)) {
+              hkArrayUtil::_reserveMore(mem,array,4);
+              uVar7 = *(uint *)(array + 1);
             }
-            *(uint *)(*plVar1 + (longlong)(int)uVar10 * 4) = hVar2.m_serialAndIndex;
-            *(int *)(plVar1 + 1) = (int)plVar1[1] + 1;
+            *(uint *)(*array + (longlong)(int)uVar7 * 4) = bodyId.m_serialAndIndex;
+            *(int *)(array + 1) = (int)array[1] + 1;
             createDisplayObject((HavokPhysicsShapeViewer *)&this[-1].m_groups.field_0x8,local_res18,
-                                hVar2,true);
+                                bodyId,true);
 LAB_141ba2855:
-            uVar10 = (int)uVar11 + 1;
-            uVar11 = (ulonglong)uVar10;
-            uVar16 = uVar16 + 4;
-            pHVar12 = local_80;
-            pHVar13 = local_a0;
-            pHVar15 = local_98;
-            pHVar18 = pHVar17;
-            pHVar19 = pHVar14;
-          } while ((int)uVar10 < (int)plVar3[6]);
+            uVar7 = (int)uVar8 + 1;
+            uVar8 = (ulonglong)uVar7;
+            uVar13 = uVar13 + 4;
+            pHVar9 = local_80;
+            pHVar10 = local_a0;
+            pHVar12 = local_98;
+            pHVar15 = pHVar14;
+            pHVar16 = pHVar11;
+          } while ((int)uVar7 < (int)plVar1[6]);
         }
-        *(undefined4 *)(plVar3 + 6) = 0;
-        iVar9 = 0;
-        if (0 < (int)plVar3[2]) {
-          lVar5 = 0;
-          pHVar17 = pHVar18;
+        *(undefined4 *)(plVar1 + 6) = 0;
+        iVar6 = 0;
+        if (0 < (int)plVar1[2]) {
+          lVar3 = 0;
+          pHVar14 = pHVar15;
           do {
-            uVar10 = *(uint *)(lVar5 + plVar3[1]);
-            pHVar14 = (HavokPhysicsShapeViewer *)((ulonglong)pHVar14 & 0xfffffffffffffffe);
+            uVar7 = *(uint *)(lVar3 + plVar1[1]);
+            pHVar11 = (HavokPhysicsShapeViewer *)((ulonglong)pHVar11 & 0xfffffffffffffffe);
+            pHVar9 = (HavokPhysicsShapeViewer *)
+                     ((ulonglong)pHVar9 ^
+                     (ulonglong)((*(uint *)&this->field_0x50 ^ (uint)pHVar9) & 0x7f));
             pHVar12 = (HavokPhysicsShapeViewer *)
                       ((ulonglong)pHVar12 ^
-                      (ulonglong)((*(uint *)&this->field_0x50 ^ (uint)pHVar12) & 0x7f));
-            pHVar15 = (HavokPhysicsShapeViewer *)
-                      ((ulonglong)pHVar15 ^
-                      (ulonglong)((uVar10 & 0xffffff ^ (uint)pHVar15) & 0x3ffff));
-            bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                      (ulonglong)((uVar7 & 0xffffff ^ (uint)pHVar12) & 0x3ffff));
+            bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                               (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x20 + 0x38)
                                ,(Type *)&hknpVdbShapeDisplayMarker::typeData);
-            uVar8 = (**(code **)(*(longlong *)(*plVar3 + 0x20) + 0x68))
-                              ((longlong *)(*plVar3 + 0x20),uVar10);
+            uVar5 = (**(code **)(*(longlong *)(*plVar1 + 0x20) + 0x68))
+                              ((longlong *)(*plVar1 + 0x20),uVar7);
             (**(code **)(**(longlong **)&this->field_0x18 + 0x60))
                       (*(longlong **)&this->field_0x18,local_58,
-                       (ulonglong)((uint)pHVar15 & 0x3ffff) + (ulonglong)(uVar10 >> 0x18) * 0x40000
-                       + (ulonglong)((uint)pHVar12 & 0x7f) * 0x4000000 +
-                       ((ulonglong)(local_res18 & 0xf) << 0x22) + ((ulonglong)bVar4 << 0x26),uVar8);
-            iVar9 = iVar9 + 1;
-            lVar5 = lVar5 + 4;
-            pHVar13 = local_a0;
-            pHVar18 = pHVar17;
-            pHVar19 = pHVar14;
-            local_98 = pHVar15;
-            local_80 = pHVar12;
-          } while (iVar9 < (int)plVar3[2]);
+                       (ulonglong)((uint)pHVar12 & 0x3ffff) + (ulonglong)(uVar7 >> 0x18) * 0x40000 +
+                       (ulonglong)((uint)pHVar9 & 0x7f) * 0x4000000 +
+                       ((ulonglong)(local_res18 & 0xf) << 0x22) + ((ulonglong)bVar2 << 0x26),uVar5);
+            iVar6 = iVar6 + 1;
+            lVar3 = lVar3 + 4;
+            pHVar10 = local_a0;
+            pHVar15 = pHVar14;
+            pHVar16 = pHVar11;
+            local_98 = pHVar12;
+            local_80 = pHVar9;
+          } while (iVar6 < (int)plVar1[2]);
         }
-        if (((char)this->m_tag != '\0') && (iVar9 = 0, 0 < (int)plVar3[4])) {
-          lVar5 = 0;
-          pHVar14 = pHVar19;
+        if (((char)this->m_tag != '\0') && (iVar6 = 0, 0 < (int)plVar1[4])) {
+          lVar3 = 0;
+          pHVar11 = pHVar16;
           do {
-            uVar10 = *(uint *)(lVar5 + plVar3[3]);
-            pHVar17 = (HavokPhysicsShapeViewer *)
-                      ((ulonglong)pHVar17 ^
-                      (ulonglong)((*(uint *)&this->field_0x50 ^ (uint)pHVar17) & 0x7f));
-            pHVar13 = (HavokPhysicsShapeViewer *)
-                      ((ulonglong)pHVar13 ^
-                      (ulonglong)((uVar10 & 0xffffff ^ (uint)pHVar13) & 0x3ffff));
-            bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
+            uVar7 = *(uint *)(lVar3 + plVar1[3]);
+            pHVar14 = (HavokPhysicsShapeViewer *)
+                      ((ulonglong)pHVar14 ^
+                      (ulonglong)((*(uint *)&this->field_0x50 ^ (uint)pHVar14) & 0x7f));
+            pHVar10 = (HavokPhysicsShapeViewer *)
+                      ((ulonglong)pHVar10 ^
+                      (ulonglong)((uVar7 & 0xffffff ^ (uint)pHVar10) & 0x3ffff));
+            bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                               (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x20 + 0x38)
                                ,(Type *)&hknpVdbShapeDisplayMarker::typeData);
-            uVar8 = (**(code **)(*(longlong *)(*plVar3 + 0x20) + 0x68))
-                              ((longlong *)(*plVar3 + 0x20),uVar10);
+            uVar5 = (**(code **)(*(longlong *)(*plVar1 + 0x20) + 0x68))
+                              ((longlong *)(*plVar1 + 0x20),uVar7);
             (**(code **)(**(longlong **)&this->field_0x18 + 0x60))
                       (*(longlong **)&this->field_0x18,local_54,
-                       (ulonglong)((uint)pHVar13 & 0x3ffff) + (ulonglong)(uVar10 >> 0x18) * 0x40000
-                       + (ulonglong)((uint)pHVar17 & 0x7f) * 0x4000000 +
-                       ((ulonglong)(local_res18 & 0xf) << 0x22) + ((ulonglong)bVar4 << 0x26),uVar8,
-                       lVar5,pHVar14);
-            iVar9 = iVar9 + 1;
-            lVar5 = lVar5 + 4;
-            pHVar12 = local_80;
-            pHVar15 = local_98;
-            pHVar18 = pHVar17;
-            pHVar19 = pHVar14;
-            local_a0 = pHVar13;
-          } while (iVar9 < (int)plVar3[4]);
+                       (ulonglong)((uint)pHVar10 & 0x3ffff) + (ulonglong)(uVar7 >> 0x18) * 0x40000 +
+                       (ulonglong)((uint)pHVar14 & 0x7f) * 0x4000000 +
+                       ((ulonglong)(local_res18 & 0xf) << 0x22) + ((ulonglong)bVar2 << 0x26),uVar5,
+                       lVar3,pHVar11);
+            iVar6 = iVar6 + 1;
+            lVar3 = lVar3 + 4;
+            pHVar9 = local_80;
+            pHVar12 = local_98;
+            pHVar15 = pHVar14;
+            pHVar16 = pHVar11;
+            local_a0 = pHVar10;
+          } while (iVar6 < (int)plVar1[4]);
         }
       }
       local_res18 = local_res18 + 1;
@@ -3103,12 +3100,12 @@ LAB_141ba2855:
 void __thiscall
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
 setOwnedData(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-             *this,void *param_1,int param_2,int param_3)
+             *this,void *ptr,int size,int capacity)
 
 {
-  this->m_elem = param_1;
-  this->m_numElems = param_2 | 0x80000000;
-  this->m_hashMod = param_3 + -1;
+  this->m_elem = ptr;
+  this->m_numElems = size | 0x80000000;
+  this->m_hashMod = capacity + -1;
   return;
 }
 
@@ -3117,16 +3114,16 @@ setOwnedData(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeVi
 
 int __cdecl
 hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
-getSizeInBytesFor(int param_1)
+getSizeInBytesFor(int numOfKeys)
 
 {
   int iVar1;
   
   iVar1 = 8;
-  if (8 < param_1 * 2) {
+  if (8 < numOfKeys * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_1 * 2);
+    } while (iVar1 < numOfKeys * 2);
   }
   return iVar1 * 0x18;
 }
@@ -3157,46 +3154,46 @@ getMemSize(hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeView
 
 void __thiscall
 HavokPhysicsShapeViewer::createDisplayObject
-          (HavokPhysicsShapeViewer *this,int param_1,hknpBodyId param_2,bool param_3)
+          (HavokPhysicsShapeViewer *this,int worldIndex,hknpBodyId bodyId,bool useInstancing)
 
 {
   undefined1 *puVar1;
   longlong lVar2;
-  hknpShape *phVar3;
+  hknpShape *shape;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  undefined1 (*pauVar8) [16];
-  byte bVar9;
-  bool bVar10;
-  uint uVar11;
-  hknpShape *phVar12;
-  undefined8 *puVar13;
-  hkMemoryAllocator *phVar14;
+  undefined1 (*pauVar7) [16];
+  byte bVar8;
+  bool bVar9;
+  uint uVar10;
+  hknpShape *phVar11;
+  undefined8 *puVar12;
+  hkMemoryAllocator *phVar13;
   hkMemoryAllocator this_00;
-  hknpTriangleShape *phVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  int iVar18;
-  longlong *plVar19;
-  uint uVar20;
-  int iVar21;
-  ulonglong uVar22;
-  longlong lVar23;
-  undefined1 auVar24 [16];
+  hknpTriangleShape *shape_00;
+  uint uVar14;
+  ulonglong uVar15;
+  int iVar16;
+  longlong *plVar17;
+  uint uVar18;
+  int iVar19;
+  ulonglong uVar20;
+  longlong lVar21;
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [16];
+  float fVar24;
   undefined1 auVar25 [16];
-  float fVar26;
+  undefined1 auVar26 [16];
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
-  undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
-  undefined8 uVar31;
-  undefined8 uVar32;
-  undefined1 auVar33 [16];
-  undefined1 auVar34 [64];
-  undefined4 uVar35;
-  undefined1 auVar36 [16];
+  undefined8 uVar29;
+  undefined8 uVar30;
+  undefined1 auVar31 [16];
+  undefined1 auVar32 [64];
+  undefined4 uVar33;
+  undefined1 auVar34 [16];
   undefined1 auStack_16c8 [32];
   int local_1688;
   byte local_1684;
@@ -3281,227 +3278,226 @@ HavokPhysicsShapeViewer::createDisplayObject
   undefined2 local_2c4;
   char local_2a8 [512];
   ulonglong local_a8;
-  undefined1 auVar37 [64];
+  undefined1 auVar35 [64];
   
   local_15c8 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStack_16c8;
-  local_1684 = param_3;
+  local_1684 = useInstancing;
   local_1658 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_1628 = local_1658;
   if (local_1658 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(local_1658,"TtCreateDisplayObject");
   }
-  lVar2 = **(longlong **)(*(longlong *)&this->m_worldDatas + (longlong)param_1 * 8);
+  lVar2 = **(longlong **)(*(longlong *)&this->m_worldDatas + (longlong)worldIndex * 8);
   local_1660 = (undefined1 (*) [16])
                (**(code **)(*(longlong *)(lVar2 + 0x20) + 0x68))
-                         ((longlong *)(lVar2 + 0x20),param_2.m_serialAndIndex);
-  uVar11 = *(uint *)&this->field_0x68;
-  uVar20 = (uint)local_1658;
-  bVar9 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                         ((longlong *)(lVar2 + 0x20),bodyId.m_serialAndIndex);
+  uVar10 = *(uint *)&this->field_0x68;
+  uVar18 = (uint)local_1658;
+  bVar8 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hknpVdbShapeDisplayMarker::typeData);
-  lVar23 = ((ulonglong)(param_1 & 0xf) << 0x22) +
-           (ulonglong)(param_2.m_serialAndIndex >> 0x18) * 0x40000 +
-           (ulonglong)
-           ((uVar20 ^ (param_2.m_serialAndIndex & 0xffffff ^ uVar20) & 0x3ffff) & 0x3ffff) +
-           (ulonglong)((uVar20 ^ (uVar11 ^ uVar20) & 0x7f) & 0x7f) * 0x4000000 +
-           ((ulonglong)bVar9 << 0x26);
-  local_1630 = lVar23;
-  uVar11 = (**(code **)(this->m_colorScheme->_padding_ + 8))
-                     (this->m_colorScheme,lVar2,param_2.m_serialAndIndex);
-  pauVar8 = local_1660;
-  local_1668 = uVar11;
+  lVar21 = ((ulonglong)(worldIndex & 0xf) << 0x22) +
+           (ulonglong)(bodyId.m_serialAndIndex >> 0x18) * 0x40000 +
+           (ulonglong)((uVar18 ^ (bodyId.m_serialAndIndex & 0xffffff ^ uVar18) & 0x3ffff) & 0x3ffff)
+           + (ulonglong)((uVar18 ^ (uVar10 ^ uVar18) & 0x7f) & 0x7f) * 0x4000000 +
+           ((ulonglong)bVar8 << 0x26);
+  local_1630 = lVar21;
+  uVar10 = (**(code **)(this->m_colorScheme->_padding_ + 8))
+                     (this->m_colorScheme,lVar2,bodyId.m_serialAndIndex);
+  pauVar7 = local_1660;
+  local_1668 = uVar10;
   if (((ms_ignoreQuery != false) && ((*(uint *)(local_1660[4] + 4) & 0x100) != 0)) ||
      ((ms_contents & *(uint *)(local_1660[6] + 0xc)) == 0)) goto LAB_141ba0511;
   if (this->m_useAabb != false) {
-    auVar7 = vpshufb_avx(local_1660[5],*(undefined1 (*) [16])(lVar2 + 0x590));
-    auVar6 = vpand_avx(auVar7,*(undefined1 (*) [16])(lVar2 + 0x5b0));
-    auVar7._0_4_ = auVar6._0_4_ + *(int *)(lVar2 + 0x600);
-    auVar7._4_4_ = auVar6._4_4_ + *(int *)(lVar2 + 0x604);
-    auVar7._8_4_ = auVar6._8_4_ + *(int *)(lVar2 + 0x608);
-    auVar7._12_4_ = auVar6._12_4_ + *(int *)(lVar2 + 0x60c);
-    auVar6 = vpshufb_avx(local_1660[5],*(undefined1 (*) [16])(lVar2 + 0x5a0));
-    auVar6 = vpand_avx(auVar6,*(undefined1 (*) [16])(lVar2 + 0x5b0));
-    auVar28._0_4_ = auVar6._0_4_ + *(int *)(lVar2 + 0x5f0);
-    auVar28._4_4_ = auVar6._4_4_ + *(int *)(lVar2 + 0x5f4);
-    auVar28._8_4_ = auVar6._8_4_ + *(int *)(lVar2 + 0x5f8);
-    auVar28._12_4_ = auVar6._12_4_ + *(int *)(lVar2 + 0x5fc);
-    auVar6 = vcvtdq2ps_avx(auVar7);
-    auVar7 = vcvtdq2ps_avx(auVar28);
-    auVar24._0_4_ = auVar7._0_4_ * *(float *)(lVar2 + 0x560);
-    auVar24._4_4_ = auVar7._4_4_ * *(float *)(lVar2 + 0x564);
-    auVar24._8_4_ = auVar7._8_4_ * *(float *)(lVar2 + 0x568);
-    auVar24._12_4_ = auVar7._12_4_ * *(float *)(lVar2 + 0x56c);
-    auVar7 = vsubps_avx(auVar24,*(undefined1 (*) [16])(lVar2 + 0x540));
-    auVar7 = vcmpps_avx((undefined1  [16])(this->m_aabb).m_min.m_quad,auVar7,2);
-    auVar25._0_4_ = auVar6._0_4_ * *(float *)(lVar2 + 0x560);
-    auVar25._4_4_ = auVar6._4_4_ * *(float *)(lVar2 + 0x564);
-    auVar25._8_4_ = auVar6._8_4_ * *(float *)(lVar2 + 0x568);
-    auVar25._12_4_ = auVar6._12_4_ * *(float *)(lVar2 + 0x56c);
-    auVar6 = vsubps_avx(auVar25,*(undefined1 (*) [16])(lVar2 + 0x540));
-    auVar6 = vcmpps_avx(auVar6,(undefined1  [16])(this->m_aabb).m_max.m_quad,2);
-    auVar29._0_4_ = auVar7._0_4_ & auVar6._0_4_;
-    auVar29._4_4_ = auVar7._4_4_ & auVar6._4_4_;
-    auVar29._8_4_ = auVar7._8_4_ & auVar6._8_4_;
-    auVar29._12_4_ = auVar7._12_4_ & auVar6._12_4_;
-    auVar7 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
-    auVar7 = vblendps_avx(ZEXT816(0) << 0x20,auVar7,7);
-    auVar6 = vpand_avx(auVar7,auVar29);
-    if ((auVar7 & ~auVar6) != (undefined1  [16])0x0) goto LAB_141ba0511;
+    auVar6 = vpshufb_avx(local_1660[5],*(undefined1 (*) [16])(lVar2 + 0x590));
+    auVar5 = vpand_avx(auVar6,*(undefined1 (*) [16])(lVar2 + 0x5b0));
+    auVar6._0_4_ = auVar5._0_4_ + *(int *)(lVar2 + 0x600);
+    auVar6._4_4_ = auVar5._4_4_ + *(int *)(lVar2 + 0x604);
+    auVar6._8_4_ = auVar5._8_4_ + *(int *)(lVar2 + 0x608);
+    auVar6._12_4_ = auVar5._12_4_ + *(int *)(lVar2 + 0x60c);
+    auVar5 = vpshufb_avx(local_1660[5],*(undefined1 (*) [16])(lVar2 + 0x5a0));
+    auVar5 = vpand_avx(auVar5,*(undefined1 (*) [16])(lVar2 + 0x5b0));
+    auVar26._0_4_ = auVar5._0_4_ + *(int *)(lVar2 + 0x5f0);
+    auVar26._4_4_ = auVar5._4_4_ + *(int *)(lVar2 + 0x5f4);
+    auVar26._8_4_ = auVar5._8_4_ + *(int *)(lVar2 + 0x5f8);
+    auVar26._12_4_ = auVar5._12_4_ + *(int *)(lVar2 + 0x5fc);
+    auVar5 = vcvtdq2ps_avx(auVar6);
+    auVar6 = vcvtdq2ps_avx(auVar26);
+    auVar22._0_4_ = auVar6._0_4_ * *(float *)(lVar2 + 0x560);
+    auVar22._4_4_ = auVar6._4_4_ * *(float *)(lVar2 + 0x564);
+    auVar22._8_4_ = auVar6._8_4_ * *(float *)(lVar2 + 0x568);
+    auVar22._12_4_ = auVar6._12_4_ * *(float *)(lVar2 + 0x56c);
+    auVar6 = vsubps_avx(auVar22,*(undefined1 (*) [16])(lVar2 + 0x540));
+    auVar6 = vcmpps_avx((undefined1  [16])(this->m_aabb).m_min.m_quad,auVar6,2);
+    auVar23._0_4_ = auVar5._0_4_ * *(float *)(lVar2 + 0x560);
+    auVar23._4_4_ = auVar5._4_4_ * *(float *)(lVar2 + 0x564);
+    auVar23._8_4_ = auVar5._8_4_ * *(float *)(lVar2 + 0x568);
+    auVar23._12_4_ = auVar5._12_4_ * *(float *)(lVar2 + 0x56c);
+    auVar5 = vsubps_avx(auVar23,*(undefined1 (*) [16])(lVar2 + 0x540));
+    auVar5 = vcmpps_avx(auVar5,(undefined1  [16])(this->m_aabb).m_max.m_quad,2);
+    auVar27._0_4_ = auVar6._0_4_ & auVar5._0_4_;
+    auVar27._4_4_ = auVar6._4_4_ & auVar5._4_4_;
+    auVar27._8_4_ = auVar6._8_4_ & auVar5._8_4_;
+    auVar27._12_4_ = auVar6._12_4_ & auVar5._12_4_;
+    auVar6 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
+    auVar6 = vblendps_avx(ZEXT816(0) << 0x20,auVar6,7);
+    auVar5 = vpand_avx(auVar6,auVar27);
+    if ((auVar6 & ~auVar5) != (undefined1  [16])0x0) goto LAB_141ba0511;
   }
-  phVar3 = *(hknpShape **)local_1660[6];
-  phVar12 = phVar3;
-  if (((phVar3->m_flags).m_storage & 1) == 0) {
-    phVar12 = (hknpShape *)0x0;
+  shape = *(hknpShape **)local_1660[6];
+  phVar11 = shape;
+  if (((shape->m_flags).m_storage & 1) == 0) {
+    phVar11 = (hknpShape *)0x0;
   }
-  bVar9 = 0;
+  bVar8 = 0;
   if ((this->m_instancingEnabled).m_bool != '\0') {
-    bVar9 = local_1684;
+    bVar8 = local_1684;
   }
-  if ((phVar12 != (hknpShape *)0x0 & bVar9) != 0) {
+  if ((phVar11 != (hknpShape *)0x0 & bVar8) != 0) {
     hkString::memSet(&local_1680,0,0x10);
-    uVar20 = *(uint *)&(this->m_keyToGroupMap).field_0xc;
-    if (0 < (int)uVar20) {
-      uVar16 = (int)((ulonglong)phVar3 >> 4) * -0x61c8864f & uVar20;
-      uVar22 = (ulonglong)uVar16;
-      plVar19 = (longlong *)(*(longlong *)&this->m_keyToGroupMap + uVar22 * 0x18);
-      lVar4 = *plVar19;
-      while (lVar4 != 0) {
-        if (((hknpShape *)*plVar19 == phVar3) && (*(uint *)((longlong)plVar19 + 0xc) == uVar11))
+    uVar18 = *(uint *)&(this->m_keyToGroupMap).field_0xc;
+    if (0 < (int)uVar18) {
+      uVar14 = (int)((ulonglong)shape >> 4) * -0x61c8864f & uVar18;
+      uVar20 = (ulonglong)uVar14;
+      plVar17 = (longlong *)(*(longlong *)&this->m_keyToGroupMap + uVar20 * 0x18);
+      lVar3 = *plVar17;
+      while (lVar3 != 0) {
+        if (((hknpShape *)*plVar17 == shape) && (*(uint *)((longlong)plVar17 + 0xc) == uVar10))
         goto LAB_141b9faa7;
-        uVar16 = (int)uVar22 + 1U & uVar20;
-        uVar22 = (ulonglong)uVar16;
-        plVar19 = (longlong *)(*(longlong *)&this->m_keyToGroupMap + uVar22 * 0x18);
-        lVar4 = *plVar19;
+        uVar14 = (int)uVar20 + 1U & uVar18;
+        uVar20 = (ulonglong)uVar14;
+        plVar17 = (longlong *)(*(longlong *)&this->m_keyToGroupMap + uVar20 * 0x18);
+        lVar3 = *plVar17;
       }
     }
-    uVar16 = uVar20 + 1;
+    uVar14 = uVar18 + 1;
 LAB_141b9faa7:
-    local_1680 = phVar3;
-    uStack_1674 = uVar11;
-    if ((int)uVar20 < (int)uVar16) {
+    local_1680 = shape;
+    uStack_1674 = uVar10;
+    if ((int)uVar18 < (int)uVar14) {
       local_1688 = *(int *)&(this->m_groups).field_0x8;
-      phVar14 = hkMemHeapAllocator();
-      uVar11 = *(uint *)&(this->m_groups).field_0x8;
-      if (uVar11 == (*(uint *)&(this->m_groups).field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar14,&this->m_groups,0x10);
-        uVar11 = *(uint *)&(this->m_groups).field_0x8;
+      phVar13 = hkMemHeapAllocator();
+      uVar10 = *(uint *)&(this->m_groups).field_0x8;
+      if (uVar10 == (*(uint *)&(this->m_groups).field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar13,&this->m_groups,0x10);
+        uVar10 = *(uint *)&(this->m_groups).field_0x8;
       }
-      puVar13 = (undefined8 *)((longlong)(int)uVar11 * 0x10 + *(longlong *)&this->m_groups);
-      if (puVar13 != (undefined8 *)0x0) {
-        *puVar13 = 0;
-        *(undefined4 *)(puVar13 + 1) = 0;
-        *(undefined4 *)((longlong)puVar13 + 0xc) = 0x80000000;
-        uVar11 = *(uint *)&(this->m_groups).field_0x8;
+      puVar12 = (undefined8 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)&this->m_groups);
+      if (puVar12 != (undefined8 *)0x0) {
+        *puVar12 = 0;
+        *(undefined4 *)(puVar12 + 1) = 0;
+        *(undefined4 *)((longlong)puVar12 + 0xc) = 0x80000000;
+        uVar10 = *(uint *)&(this->m_groups).field_0x8;
       }
-      *(uint *)&(this->m_groups).field_0x8 = uVar11 + 1;
-      phVar14 = hkMemHeapAllocator();
-      uVar11 = *(uint *)&(this->m_keyToGroupMap).field_0xc;
-      if ((int)uVar11 < *(int *)&(this->m_keyToGroupMap).field_0x8 * 2) {
+      *(uint *)&(this->m_groups).field_0x8 = uVar10 + 1;
+      phVar13 = hkMemHeapAllocator();
+      uVar10 = *(uint *)&(this->m_keyToGroupMap).field_0xc;
+      if ((int)uVar10 < *(int *)&(this->m_keyToGroupMap).field_0x8 * 2) {
         hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>::
         resizeTable((hkMapBase<HavokPhysicsShapeViewer::GroupKey,int,HavokPhysicsShapeViewer::GroupKey::MapOps>
-                     *)&this->m_keyToGroupMap,&local_1670,(int)phVar14);
-        uVar11 = *(uint *)&(this->m_keyToGroupMap).field_0xc;
+                     *)&this->m_keyToGroupMap,&local_1670,(int)phVar13);
+        uVar10 = *(uint *)&(this->m_keyToGroupMap).field_0xc;
       }
-      iVar18 = 1;
-      uVar11 = (int)((ulonglong)local_1680 >> 4) * -0x61c8864f & uVar11;
-      lVar4 = *(longlong *)&this->m_keyToGroupMap;
-      while (plVar19 = (longlong *)(lVar4 + (ulonglong)uVar11 * 0x18), *plVar19 != 0) {
-        if (((hknpShape *)*plVar19 == local_1680) &&
-           (*(uint *)((longlong)plVar19 + 0xc) == uStack_1674)) {
-          iVar18 = 0;
+      iVar16 = 1;
+      uVar10 = (int)((ulonglong)local_1680 >> 4) * -0x61c8864f & uVar10;
+      lVar3 = *(longlong *)&this->m_keyToGroupMap;
+      while (plVar17 = (longlong *)(lVar3 + (ulonglong)uVar10 * 0x18), *plVar17 != 0) {
+        if (((hknpShape *)*plVar17 == local_1680) &&
+           (*(uint *)((longlong)plVar17 + 0xc) == uStack_1674)) {
+          iVar16 = 0;
           break;
         }
-        uVar11 = uVar11 + 1 & *(uint *)&(this->m_keyToGroupMap).field_0xc;
+        uVar10 = uVar10 + 1 & *(uint *)&(this->m_keyToGroupMap).field_0xc;
       }
       puVar1 = &(this->m_keyToGroupMap).field_0x8;
-      *(int *)puVar1 = *(int *)puVar1 + iVar18;
-      puVar13 = (undefined8 *)(lVar4 + (longlong)(int)uVar11 * 0x18);
-      if (puVar13 != (undefined8 *)0x0) {
-        *puVar13 = local_1680;
-        puVar13[1] = CONCAT44(uStack_1674,iStack_1678);
+      *(int *)puVar1 = *(int *)puVar1 + iVar16;
+      puVar12 = (undefined8 *)(lVar3 + (longlong)(int)uVar10 * 0x18);
+      if (puVar12 != (undefined8 *)0x0) {
+        *puVar12 = local_1680;
+        puVar12[1] = CONCAT44(uStack_1674,iStack_1678);
       }
-      *(int *)(*(longlong *)&this->m_keyToGroupMap + 0x10 + (longlong)(int)uVar11 * 0x18) =
+      *(int *)(*(longlong *)&this->m_keyToGroupMap + 0x10 + (longlong)(int)uVar10 * 0x18) =
            local_1688;
     }
     else {
       local_1688 = *(int *)(*(longlong *)&this->m_keyToGroupMap + 0x10 +
-                           (longlong)(int)uVar16 * 0x18);
+                           (longlong)(int)uVar14 * 0x18);
     }
-    plVar19 = (longlong *)((longlong)local_1688 * 0x10 + *(longlong *)&this->m_groups);
-    phVar14 = hkMemHeapAllocator();
-    uVar11 = *(uint *)(plVar19 + 1);
-    if (uVar11 == (*(uint *)((longlong)plVar19 + 0xc) & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar14,plVar19,8);
-      uVar11 = *(uint *)(plVar19 + 1);
+    plVar17 = (longlong *)((longlong)local_1688 * 0x10 + *(longlong *)&this->m_groups);
+    phVar13 = hkMemHeapAllocator();
+    uVar10 = *(uint *)(plVar17 + 1);
+    if (uVar10 == (*(uint *)((longlong)plVar17 + 0xc) & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar13,plVar17,8);
+      uVar10 = *(uint *)(plVar17 + 1);
     }
-    *(longlong *)(*plVar19 + (longlong)(int)uVar11 * 8) = lVar23;
-    *(int *)(plVar19 + 1) = (int)plVar19[1] + 1;
-    phVar14 = hkMemHeapAllocator();
-    uVar11 = *(uint *)&(this->m_displayIdToGroupMap).field_0xc;
-    if ((int)uVar11 < *(int *)&(this->m_displayIdToGroupMap).field_0x8 * 2) {
+    *(longlong *)(*plVar17 + (longlong)(int)uVar10 * 8) = lVar21;
+    *(int *)(plVar17 + 1) = (int)plVar17[1] + 1;
+    phVar13 = hkMemHeapAllocator();
+    uVar10 = *(uint *)&(this->m_displayIdToGroupMap).field_0xc;
+    if ((int)uVar10 < *(int *)&(this->m_displayIdToGroupMap).field_0x8 * 2) {
       hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::resizeTable
                 ((hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *)
-                 &this->m_displayIdToGroupMap,&local_1670,(int)phVar14);
-      uVar11 = *(uint *)&(this->m_displayIdToGroupMap).field_0xc;
+                 &this->m_displayIdToGroupMap,&local_1670,(int)phVar13);
+      uVar10 = *(uint *)&(this->m_displayIdToGroupMap).field_0xc;
     }
-    iVar21 = 1;
-    uVar20 = (int)lVar23 * -0x61c8864f;
-    uVar16 = uVar20 >> 0x18 | (uVar20 & 0xff0000) >> 8 | (uVar20 & 0xff00) << 8 |
-             (int)lVar23 * -0x4f000000;
-    iVar18 = (int)((ulonglong)lVar23 >> 0x20);
-    uVar20 = iVar18 * -0x61c8864f;
-    uVar20 = uVar20 >> 0x18 | (uVar20 & 0xff0000) >> 8 | (uVar20 & 0xff00) << 8 |
-             iVar18 * -0x4f000000;
-    uVar11 = ((uVar16 >> 2) + 0x9e3779b9 + uVar20 * 0x40 + uVar16 ^ uVar20) & uVar11;
-    lVar4 = *(longlong *)&this->m_displayIdToGroupMap;
-    lVar5 = *(longlong *)(lVar4 + (ulonglong)uVar11 * 0x10);
-    while (lVar5 != -1) {
-      if (lVar5 == lVar23) {
-        iVar21 = 0;
+    iVar19 = 1;
+    uVar18 = (int)lVar21 * -0x61c8864f;
+    uVar14 = uVar18 >> 0x18 | (uVar18 & 0xff0000) >> 8 | (uVar18 & 0xff00) << 8 |
+             (int)lVar21 * -0x4f000000;
+    iVar16 = (int)((ulonglong)lVar21 >> 0x20);
+    uVar18 = iVar16 * -0x61c8864f;
+    uVar18 = uVar18 >> 0x18 | (uVar18 & 0xff0000) >> 8 | (uVar18 & 0xff00) << 8 |
+             iVar16 * -0x4f000000;
+    uVar10 = ((uVar14 >> 2) + 0x9e3779b9 + uVar18 * 0x40 + uVar14 ^ uVar18) & uVar10;
+    lVar3 = *(longlong *)&this->m_displayIdToGroupMap;
+    lVar4 = *(longlong *)(lVar3 + (ulonglong)uVar10 * 0x10);
+    while (lVar4 != -1) {
+      if (lVar4 == lVar21) {
+        iVar19 = 0;
         break;
       }
-      uVar11 = uVar11 + 1 & *(uint *)&(this->m_displayIdToGroupMap).field_0xc;
-      lVar5 = *(longlong *)(lVar4 + (ulonglong)uVar11 * 0x10);
+      uVar10 = uVar10 + 1 & *(uint *)&(this->m_displayIdToGroupMap).field_0xc;
+      lVar4 = *(longlong *)(lVar3 + (ulonglong)uVar10 * 0x10);
     }
     puVar1 = &(this->m_displayIdToGroupMap).field_0x8;
-    *(int *)puVar1 = *(int *)puVar1 + iVar21;
-    *(longlong *)(lVar4 + (longlong)(int)uVar11 * 0x10) = lVar23;
-    *(int *)(*(longlong *)&this->m_displayIdToGroupMap + 8 + (longlong)(int)uVar11 * 0x10) =
+    *(int *)puVar1 = *(int *)puVar1 + iVar19;
+    *(longlong *)(lVar3 + (longlong)(int)uVar10 * 0x10) = lVar21;
+    *(int *)(*(longlong *)&this->m_displayIdToGroupMap + 8 + (longlong)(int)uVar10 * 0x10) =
          local_1688;
-    if ((1 < (int)plVar19[1]) &&
+    if ((1 < (int)plVar17[1]) &&
        ((**(code **)(**(longlong **)&this->field_0x30 + 0x30))
-                  (*(longlong **)&this->field_0x30,&local_1688,lVar23), -1 < local_1688)) {
+                  (*(longlong **)&this->field_0x30,&local_1688,lVar21), -1 < local_1688)) {
       (**(code **)(**(longlong **)&this->field_0x30 + 0x40))
-                (*(longlong **)&this->field_0x30,&local_1670,lVar23,1);
+                (*(longlong **)&this->field_0x30,&local_1670,lVar21,1);
       goto LAB_141ba0511;
     }
   }
-  iVar18 = 0;
+  iVar16 = 0;
   local_1680 = (hknpShape *)0x0;
   iStack_1678 = 0;
   uStack_1674 = 0x80000000;
-  if ((this->m_useAabb == false) || ((pauVar8[4][4] & 1) == 0)) {
+  if ((this->m_useAabb == false) || ((pauVar7[4][4] & 1) == 0)) {
 LAB_141ba0464:
     hknpShapeUtil::buildShapeDisplayGeometries
-              (phVar3,this->m_radiusDisplayMode,
+              (shape,this->m_radiusDisplayMode,
                (hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> *)&local_1680,false);
   }
   else {
-    auVar6 = vdpps_avx(pauVar8[3],pauVar8[3],0x7f);
-    auVar36._0_12_ = ZEXT812(0);
-    auVar36._12_4_ = 0;
-    auVar37 = ZEXT1664(auVar36);
-    auVar7 = vcmpps_avx(auVar6,auVar36,2);
-    auVar28 = vrsqrtps_avx(auVar6);
-    fVar26 = auVar28._0_4_;
-    auVar27._0_4_ = fVar26 * auVar6._0_4_ * fVar26;
-    auVar27._4_4_ = auVar28._4_4_ * auVar6._4_4_ * auVar28._4_4_;
-    auVar27._8_4_ = auVar28._8_4_ * auVar6._8_4_ * auVar28._8_4_;
-    auVar27._12_4_ = auVar28._12_4_ * auVar6._12_4_ * auVar28._12_4_;
-    auVar28 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar27);
-    uVar35 = 0;
-    if ((float)(~auVar7._0_4_ & (uint)(auVar28._0_4_ * fVar26 * (float)0x3f000000 * auVar6._0_4_))
+    auVar5 = vdpps_avx(pauVar7[3],pauVar7[3],0x7f);
+    auVar34._0_12_ = ZEXT812(0);
+    auVar34._12_4_ = 0;
+    auVar35 = ZEXT1664(auVar34);
+    auVar6 = vcmpps_avx(auVar5,auVar34,2);
+    auVar26 = vrsqrtps_avx(auVar5);
+    fVar24 = auVar26._0_4_;
+    auVar25._0_4_ = fVar24 * auVar5._0_4_ * fVar24;
+    auVar25._4_4_ = auVar26._4_4_ * auVar5._4_4_ * auVar26._4_4_;
+    auVar25._8_4_ = auVar26._8_4_ * auVar5._8_4_ * auVar26._8_4_;
+    auVar25._12_4_ = auVar26._12_4_ * auVar5._12_4_ * auVar26._12_4_;
+    auVar26 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar25);
+    uVar33 = 0;
+    if ((float)(~auVar6._0_4_ & (uint)(auVar26._0_4_ * fVar24 * (float)0x3f000000 * auVar5._0_4_))
         != 0.0) goto LAB_141ba0464;
     local_1620.m_propertyBag.m_bag = (hkDefaultPropertyBag *)0x0;
     local_1620.m_memSizeAndFlags = 0xffff;
@@ -3518,55 +3514,55 @@ LAB_141ba0464:
     local_1598 = 2;
     local_1594 = 0xfb;
     local_1588 = g_vectorfConstants[0x24];
-    auVar34 = ZEXT1664((undefined1  [16])0x0);
+    auVar32 = ZEXT1664((undefined1  [16])0x0);
     local_15b0 = &local_1620;
     local_15a4 = ms_contents;
-    local_1638 = uVar35;
+    local_1638 = uVar33;
     local_15b8 = (longlong *)(**(code **)(*(longlong *)(lVar2 + 0x20) + 0x18))();
-    auVar7 = *(undefined1 (*) [16])(this->m_aabb).m_max.m_quad.m128_f32;
-    auVar6 = *(undefined1 (*) [16])(this->m_aabb).m_min.m_quad.m128_f32;
-    auVar33._0_4_ = (auVar6._0_4_ + auVar7._0_4_) * g_vectorfConstants[0x15].m128_f32[0];
-    auVar33._4_4_ = (auVar6._4_4_ + auVar7._4_4_) * g_vectorfConstants[0x15].m128_f32[1];
-    auVar33._8_4_ = (auVar6._8_4_ + auVar7._8_4_) * g_vectorfConstants[0x15].m128_f32[2];
-    auVar33._12_4_ = (auVar6._12_4_ + auVar7._12_4_) * g_vectorfConstants[0x15].m128_f32[3];
-    auVar7 = vsubps_avx(auVar7,auVar6);
-    auVar30._0_4_ = auVar7._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
-    auVar30._4_4_ = auVar7._4_4_ * g_vectorfConstants[0x15].m128_f32[1];
-    auVar30._8_4_ = auVar7._8_4_ * g_vectorfConstants[0x15].m128_f32[2];
-    auVar30._12_4_ = auVar7._12_4_ * g_vectorfConstants[0x15].m128_f32[3];
-    auVar7 = pauVar8[2];
-    auVar28 = vunpcklps_avx(*pauVar8,pauVar8[1]);
-    auVar6 = vunpckhps_avx(*pauVar8,pauVar8[1]);
-    auVar6 = vblendps_avx(auVar6,auVar7,0xc);
-    auVar24 = vmovlhps_avx(auVar28,auVar7);
-    auVar28 = vmovhlps_avx(auVar24,auVar28);
-    auVar7 = vshufps_avx(auVar28,auVar7,0xd4);
-    auVar28 = vshufps_avx(auVar30,auVar30,0);
-    auVar25 = vshufps_avx(auVar30,auVar30,0x55);
-    auVar29 = vshufps_avx(auVar30,auVar30,0xaa);
-    local_1578 = ABS(auVar25._0_4_ * auVar7._0_4_) + ABS(auVar24._0_4_ * auVar28._0_4_) +
-                 ABS(auVar29._0_4_ * auVar6._0_4_);
-    fStack_1574 = ABS(auVar25._4_4_ * auVar7._4_4_) + ABS(auVar24._4_4_ * auVar28._4_4_) +
-                  ABS(auVar29._4_4_ * auVar6._4_4_);
-    fStack_1570 = ABS(auVar25._8_4_ * auVar7._8_4_) + ABS(auVar24._8_4_ * auVar28._8_4_) +
-                  ABS(auVar29._8_4_ * auVar6._8_4_);
-    fStack_156c = ABS(auVar25._12_4_ * auVar7._12_4_) + ABS(auVar24._12_4_ * auVar28._12_4_) +
-                  ABS(auVar29._12_4_ * auVar6._12_4_);
-    auVar7 = vpinsrw_avx(auVar34._0_16_,0x8000,1);
-    auVar24 = vpshufd_avx(auVar7,0);
-    auVar28 = vsubps_avx(auVar33,pauVar8[3]);
-    auVar7 = vdpps_avx(*pauVar8,auVar28,0x71);
-    auVar6 = vdpps_avx(pauVar8[1],auVar28,0x72);
-    auVar28 = vdpps_avx(pauVar8[2],auVar28,0x74);
-    auVar28 = auVar6 | auVar7 | auVar28;
-    local_1588._0_4_ = (float)((uint)local_1578 ^ auVar24._0_4_) + auVar28._0_4_;
-    local_1588._4_4_ = (float)((uint)fStack_1574 ^ auVar24._4_4_) + auVar28._4_4_;
-    local_1588._8_4_ = (float)((uint)fStack_1570 ^ auVar24._8_4_) + auVar28._8_4_;
-    local_1588._12_4_ = (float)((uint)fStack_156c ^ auVar24._12_4_) + auVar28._12_4_;
-    local_1578 = auVar28._0_4_ + local_1578;
-    fStack_1574 = auVar28._4_4_ + fStack_1574;
-    fStack_1570 = auVar28._8_4_ + fStack_1570;
-    fStack_156c = auVar28._12_4_ + fStack_156c;
+    auVar6 = *(undefined1 (*) [16])(this->m_aabb).m_max.m_quad.m128_f32;
+    auVar5 = *(undefined1 (*) [16])(this->m_aabb).m_min.m_quad.m128_f32;
+    auVar31._0_4_ = (auVar5._0_4_ + auVar6._0_4_) * g_vectorfConstants[0x15].m128_f32[0];
+    auVar31._4_4_ = (auVar5._4_4_ + auVar6._4_4_) * g_vectorfConstants[0x15].m128_f32[1];
+    auVar31._8_4_ = (auVar5._8_4_ + auVar6._8_4_) * g_vectorfConstants[0x15].m128_f32[2];
+    auVar31._12_4_ = (auVar5._12_4_ + auVar6._12_4_) * g_vectorfConstants[0x15].m128_f32[3];
+    auVar6 = vsubps_avx(auVar6,auVar5);
+    auVar28._0_4_ = auVar6._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
+    auVar28._4_4_ = auVar6._4_4_ * g_vectorfConstants[0x15].m128_f32[1];
+    auVar28._8_4_ = auVar6._8_4_ * g_vectorfConstants[0x15].m128_f32[2];
+    auVar28._12_4_ = auVar6._12_4_ * g_vectorfConstants[0x15].m128_f32[3];
+    auVar6 = pauVar7[2];
+    auVar26 = vunpcklps_avx(*pauVar7,pauVar7[1]);
+    auVar5 = vunpckhps_avx(*pauVar7,pauVar7[1]);
+    auVar5 = vblendps_avx(auVar5,auVar6,0xc);
+    auVar22 = vmovlhps_avx(auVar26,auVar6);
+    auVar26 = vmovhlps_avx(auVar22,auVar26);
+    auVar6 = vshufps_avx(auVar26,auVar6,0xd4);
+    auVar26 = vshufps_avx(auVar28,auVar28,0);
+    auVar23 = vshufps_avx(auVar28,auVar28,0x55);
+    auVar27 = vshufps_avx(auVar28,auVar28,0xaa);
+    local_1578 = ABS(auVar23._0_4_ * auVar6._0_4_) + ABS(auVar22._0_4_ * auVar26._0_4_) +
+                 ABS(auVar27._0_4_ * auVar5._0_4_);
+    fStack_1574 = ABS(auVar23._4_4_ * auVar6._4_4_) + ABS(auVar22._4_4_ * auVar26._4_4_) +
+                  ABS(auVar27._4_4_ * auVar5._4_4_);
+    fStack_1570 = ABS(auVar23._8_4_ * auVar6._8_4_) + ABS(auVar22._8_4_ * auVar26._8_4_) +
+                  ABS(auVar27._8_4_ * auVar5._8_4_);
+    fStack_156c = ABS(auVar23._12_4_ * auVar6._12_4_) + ABS(auVar22._12_4_ * auVar26._12_4_) +
+                  ABS(auVar27._12_4_ * auVar5._12_4_);
+    auVar6 = vpinsrw_avx(auVar32._0_16_,0x8000,1);
+    auVar22 = vpshufd_avx(auVar6,0);
+    auVar26 = vsubps_avx(auVar31,pauVar7[3]);
+    auVar6 = vdpps_avx(*pauVar7,auVar26,0x71);
+    auVar5 = vdpps_avx(pauVar7[1],auVar26,0x72);
+    auVar26 = vdpps_avx(pauVar7[2],auVar26,0x74);
+    auVar26 = auVar5 | auVar6 | auVar26;
+    local_1588._0_4_ = (float)((uint)local_1578 ^ auVar22._0_4_) + auVar26._0_4_;
+    local_1588._4_4_ = (float)((uint)fStack_1574 ^ auVar22._4_4_) + auVar26._4_4_;
+    local_1588._8_4_ = (float)((uint)fStack_1570 ^ auVar22._8_4_) + auVar26._8_4_;
+    local_1588._12_4_ = (float)((uint)fStack_156c ^ auVar22._12_4_) + auVar26._12_4_;
+    local_1578 = auVar26._0_4_ + local_1578;
+    fStack_1574 = auVar26._4_4_ + fStack_1574;
+    fStack_1570 = auVar26._8_4_ + fStack_1570;
+    fStack_156c = auVar26._12_4_ + fStack_156c;
     local_15f8._padding_._0_2_ = 0xffff;
     local_15f8._padding_._4_4_ = 0;
     local_15f8._padding_ = 0;
@@ -3576,12 +3572,12 @@ LAB_141ba0464:
     local_1558 = 0;
     local_1548 = (undefined1  [16])0x0;
     local_1538 = 0;
-    uVar31 = 0x3f8000003f800000;
-    uVar32 = 0x3f8000003f800000;
+    uVar29 = 0x3f8000003f800000;
+    uVar30 = 0x3f8000003f800000;
     local_1528 = 0x3f8000003f800000;
     uStack_1520 = 0x3f8000003f800000;
     local_1534 = 0;
-    local_1518 = auVar37._0_16_;
+    local_1518 = auVar35._0_16_;
     local_14a8 = (hkBaseObject)hknpAllHitsCollector::vftable;
     local_1478 = local_1458;
     local_146c = 0x8000000a;
@@ -3590,14 +3586,14 @@ LAB_141ba0464:
     local_1488 = 0;
     local_1470 = 0;
     local_14a0 = 0x40;
-    local_1530 = uVar35;
+    local_1530 = uVar33;
     this_00 = (hkMemoryAllocator)TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMemoryAllocator)0x0) {
       hkMonitorStream::timerBegin((hkMonitorStream *)this_00,"TtQueryAabb");
     }
     local_1670 = this_00;
-    bVar10 = hkAabb::isValid((hkAabb *)&local_1588);
-    if (bVar10) {
+    bVar9 = hkAabb::isValid((hkAabb *)&local_1588);
+    if (bVar9) {
       local_14f0 = 0xffffffff;
       local_14ec = 0;
       local_1508 = (undefined1  [16])0x0;
@@ -3605,17 +3601,17 @@ LAB_141ba0464:
       local_14e8 = (undefined1  [16])0x0;
       local_14d8 = 0;
       local_14d4 = 0;
-      local_14b8 = auVar37._0_16_;
+      local_14b8 = auVar35._0_16_;
       local_15d8 = CONCAT44(local_15f8._padding_._4_4_,
                             CONCAT22(local_15f8._padding_._2_2_,(undefined2)local_15f8._padding_));
       lStack_15d0 = local_15f8._padding_;
-      local_14d0 = uVar35;
-      local_14c8 = uVar31;
-      uStack_14c0 = uVar32;
+      local_14d0 = uVar33;
+      local_14c8 = uVar29;
+      uStack_14c0 = uVar30;
       if ((local_15b8 != (longlong *)0x0) && ((*(byte *)(local_15b8 + 3) & 1) != 0)) {
-        (**(code **)(*local_15b8 + 0x18))(local_15b8,5,local_1568._0_8_,phVar3);
+        (**(code **)(*local_15b8 + 0x18))(local_15b8,5,local_1568._0_8_,shape);
       }
-      (**(code **)(phVar3->_padding_ + 200))(phVar3,&local_1650,&local_15b8,local_1508);
+      (**(code **)(shape->_padding_ + 200))(shape,&local_1650,&local_15b8,local_1508);
       if (this_00 != (hkMemoryAllocator)0x0) {
         hkMonitorStream::timerEnd((hkMonitorStream *)this_00,"Et");
       }
@@ -3647,9 +3643,9 @@ LAB_141ba0464:
     local_d98 = g_vectorfConstants[6];
     local_2c4 = 0xffff;
     if (0 < local_149c) {
-      uVar22 = 0;
+      uVar20 = 0;
       do {
-        local_1688 = *(int *)(local_1478 + uVar22 + 0x4c);
+        local_1688 = *(int *)(local_1478 + uVar20 + 0x4c);
         local_d88 = (hknpTriangleShape *)0x0;
         local_eb8 = 0;
         local_db0 = 0;
@@ -3660,27 +3656,27 @@ LAB_141ba0464:
         local_ec8 = g_vectorfConstants[0x23];
         local_d98 = g_vectorfConstants[6];
         local_2c4 = 0xffff;
-        (**(code **)(phVar3->_padding_ + 0xb0))(phVar3,&local_1688,1,&local_ef8);
-        uVar17 = 0;
+        (**(code **)(shape->_padding_ + 0xb0))(shape,&local_1688,1,&local_ef8);
+        uVar15 = 0;
         if (0 < local_da8._4_4_) {
           do {
-            phVar15 = local_d88;
+            shape_00 = local_d88;
             if (((uint)local_da8 >> 4 & 1) != 0) {
-              phVar15 = hknpShapeCollector::getTriangleShape
-                                  ((hknpShapeCollector *)&local_ef8,(int)uVar17,
-                                   (hknpTriangleShape *)&local_ff8);
+              shape_00 = hknpShapeCollector::getTriangleShape
+                                   ((hknpShapeCollector *)&local_ef8,(int)uVar15,
+                                    (hknpTriangleShape *)&local_ff8);
             }
             hknpShapeUtil::buildShapeDisplayGeometries
-                      ((hknpShape *)phVar15,(hkTransformf *)&local_ef8,this->m_radiusDisplayMode,
+                      ((hknpShape *)shape_00,(hkTransformf *)&local_ef8,this->m_radiusDisplayMode,
                        (hkArray<hkDisplayGeometry_*,hkContainerHeapAllocator> *)&local_1680,false);
-            uVar11 = (int)uVar17 + 1;
-            uVar17 = (ulonglong)uVar11;
-          } while ((int)uVar11 < local_da8._4_4_);
+            uVar10 = (int)uVar15 + 1;
+            uVar15 = (ulonglong)uVar10;
+          } while ((int)uVar10 < local_da8._4_4_);
         }
-        iVar18 = iVar18 + 1;
-        uVar22 = uVar22 + 0x70;
-        lVar23 = local_1630;
-      } while (iVar18 < local_149c);
+        iVar16 = iVar16 + 1;
+        uVar20 = uVar20 + 0x70;
+        lVar21 = local_1630;
+      } while (iVar16 < local_149c);
     }
     local_d78 = hknpShapeBuffer::vftable;
     if (local_d70 != (longlong *)0x0) {
@@ -3691,10 +3687,10 @@ LAB_141ba0464:
     local_1498 = g_vectorfConstants[0x25];
     local_1488 = 0;
     local_1470 = 0;
-    phVar14 = hkMemHeapAllocator();
+    phVar13 = hkMemHeapAllocator();
     local_1470 = 0;
     if (-1 < (int)local_146c) {
-      hkMemoryAllocator::bufFree2(phVar14,local_1478,0x70,local_146c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar13,local_1478,0x70,local_146c & 0x3fffffff);
     }
     local_1478 = (undefined1 *)0x0;
     local_146c = 0x80000000;
@@ -3707,25 +3703,25 @@ LAB_141ba0464:
     local_1620._padding_ = (longlong)hknpCollisionFilter::vftable;
     hkReferencedObject::~hkReferencedObject(&local_1620);
   }
-  uVar22 = 0;
+  uVar20 = 0;
   (**(code **)(**(longlong **)&this->field_0x30 + 0x20))
-            (*(longlong **)&this->field_0x30,&local_1670,lVar23,&local_1680);
+            (*(longlong **)&this->field_0x30,&local_1670,lVar21,&local_1680);
   (**(code **)(**(longlong **)&this->field_0x30 + 0x50))
-            (*(longlong **)&this->field_0x30,&local_1670,lVar23,local_1668);
-  uVar17 = uVar22;
+            (*(longlong **)&this->field_0x30,&local_1670,lVar21,local_1668);
+  uVar15 = uVar20;
   if (0 < iStack_1678) {
     do {
       hkReferencedObject::removeReference
-                (*(hkReferencedObject **)((longlong)&local_1680->_padding_ + uVar22));
-      uVar11 = (int)uVar17 + 1;
-      uVar22 = uVar22 + 8;
-      uVar17 = (ulonglong)uVar11;
-    } while ((int)uVar11 < iStack_1678);
+                (*(hkReferencedObject **)((longlong)&local_1680->_padding_ + uVar20));
+      uVar10 = (int)uVar15 + 1;
+      uVar20 = uVar20 + 8;
+      uVar15 = (ulonglong)uVar10;
+    } while ((int)uVar10 < iStack_1678);
   }
-  phVar14 = hkMemHeapAllocator();
+  phVar13 = hkMemHeapAllocator();
   iStack_1678 = 0;
   if (-1 < (int)uStack_1674) {
-    hkMemoryAllocator::bufFree2(phVar14,local_1680,8,uStack_1674 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar13,local_1680,8,uStack_1674 & 0x3fffffff);
   }
 LAB_141ba0511:
   if (local_1628 != (hkMonitorStream *)0x0) {
@@ -3739,7 +3735,7 @@ LAB_141ba0511:
 
 void __thiscall
 HavokPhysicsShapeViewer::destroyDisplayObject
-          (HavokPhysicsShapeViewer *this,int param_1,hknpBodyId param_2)
+          (HavokPhysicsShapeViewer *this,int worldIndex,hknpBodyId bodyId)
 
 {
   uint uVar1;
@@ -3755,17 +3751,17 @@ HavokPhysicsShapeViewer::destroyDisplayObject
   uint uVar11;
   int iVar12;
   ulonglong uVar13;
-  Dummy *pDVar14;
-  longlong *plVar15;
+  Dummy *it;
+  longlong *plVar14;
   undefined1 local_res10 [8];
   
   uVar1 = *(uint *)&this->field_0x68;
   bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                     (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                      (Type *)&hknpVdbShapeDisplayMarker::typeData);
-  lVar10 = ((((ulonglong)bVar4 * 0x10 + (ulonglong)(param_1 & 0xf)) * 0x100 +
-            (ulonglong)(uVar1 & 0x7f)) * 0x100 + (ulonglong)(param_2.m_serialAndIndex >> 0x18)) *
-           0x40000 + (ulonglong)(param_2.m_serialAndIndex & 0x3ffff);
+  lVar10 = ((((ulonglong)bVar4 * 0x10 + (ulonglong)(worldIndex & 0xf)) * 0x100 +
+            (ulonglong)(uVar1 & 0x7f)) * 0x100 + (ulonglong)(bodyId.m_serialAndIndex >> 0x18)) *
+           0x40000 + (ulonglong)(bodyId.m_serialAndIndex & 0x3ffff);
   (**(code **)(**(longlong **)&this->field_0x30 + 0x88))
             (*(longlong **)&this->field_0x30,local_res10);
   uVar1 = *(uint *)&(this->m_displayIdToGroupMap).field_0xc;
@@ -3791,13 +3787,13 @@ HavokPhysicsShapeViewer::destroyDisplayObject
 LAB_141ba0a05:
   if ((int)uVar8 <= (int)uVar1) {
     uVar7 = 0;
-    plVar15 = (longlong *)
+    plVar14 = (longlong *)
               ((longlong)
                *(int *)(*(longlong *)&this->m_displayIdToGroupMap + 8 + (longlong)(int)uVar8 * 0x10)
                * 0x10 + *(longlong *)&this->m_groups);
-    iVar2 = (int)plVar15[1];
+    iVar2 = (int)plVar14[1];
     if (0 < iVar2) {
-      plVar6 = (longlong *)*plVar15;
+      plVar6 = (longlong *)*plVar14;
       uVar13 = uVar7;
       do {
         iVar12 = (int)uVar13;
@@ -3809,10 +3805,10 @@ LAB_141ba0a05:
     }
     iVar12 = -1;
 LAB_141ba0a5a:
-    *(int *)(plVar15 + 1) = iVar2 + -1;
+    *(int *)(plVar14 + 1) = iVar2 + -1;
     if (iVar2 + -1 != iVar12) {
-      *(undefined8 *)(*plVar15 + (longlong)iVar12 * 8) =
-           *(undefined8 *)(*plVar15 + -8 + (longlong)iVar2 * 8);
+      *(undefined8 *)(*plVar14 + (longlong)iVar12 * 8) =
+           *(undefined8 *)(*plVar14 + -8 + (longlong)iVar2 * 8);
     }
     uVar1 = *(uint *)&(this->m_displayIdToGroupMap).field_0xc;
     if (0 < (int)uVar1) {
@@ -3824,18 +3820,18 @@ LAB_141ba0a5a:
       uVar8 = ((uVar11 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar11 ^ uVar8) & uVar1;
       lVar3 = *(longlong *)(*(longlong *)&this->m_displayIdToGroupMap + (ulonglong)uVar8 * 0x10);
       while (lVar3 != -1) {
-        pDVar14 = (Dummy *)(ulonglong)uVar8;
+        it = (Dummy *)(ulonglong)uVar8;
         if (lVar3 == lVar10) goto LAB_141ba0b03;
         uVar8 = uVar8 + 1 & uVar1;
         lVar3 = *(longlong *)(*(longlong *)&this->m_displayIdToGroupMap + (ulonglong)uVar8 * 0x10);
       }
     }
-    pDVar14 = (Dummy *)(longlong)(int)(uVar1 + 1);
+    it = (Dummy *)(longlong)(int)(uVar1 + 1);
 LAB_141ba0b03:
-    if ((int)pDVar14 <= (int)uVar1) {
+    if ((int)it <= (int)uVar1) {
       hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_>::remove
                 ((hkMapBase<unsigned___int64,int,hkMapOperations<unsigned___int64>_> *)
-                 &this->m_displayIdToGroupMap,pDVar14);
+                 &this->m_displayIdToGroupMap,it);
     }
   }
   return;

@@ -17,19 +17,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 14094A1C0  Postload_Stream  (database/db_preload_inline.h:81)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_Stream(DBStreamStart param_1,void *param_2,ulong64 param_3)
+void __cdecl Postload_Stream(DBStreamStart streamStart,void *ptr,ulong64 size)
 
 {
-  if (param_1 != (param_2 != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,param_2,param_3);
+  if (streamStart != (ptr != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,ptr,size);
   }
-  if ((param_1 != NotAtStart) && (param_3 != 0)) {
-    if (0x7fffffff < param_3) {
+  if ((streamStart != NotAtStart) && (size != 0)) {
+    if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",0x62,
                          ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
     }
-    DB_IncStreamPos(param_3);
+    DB_IncStreamPos(size);
   }
   return;
 }
@@ -806,10 +806,10 @@ void __cdecl Load_CheckArrayMemberDynEntityDef61(void)
 
 /* WARNING: Enum "FootstepAnimType": Some values do not have unique names */
 
-void __cdecl Load_FootstepAnimType(DBStreamStart param_1)
+void __cdecl Load_FootstepAnimType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFootstepAnimType,4);
+  Load_Stream(streamStart,varFootstepAnimType,4);
   return;
 }
 
@@ -884,10 +884,10 @@ void __cdecl Load_ProcessStructLayout_DynEntityListId(void)
 
 /* WARNING: Enum "FootstepAnimType": Some values do not have unique names */
 
-void __cdecl Load_FootstepAnimTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FootstepAnimTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFootstepAnimType,param_2 * 4);
+  Load_Stream(streamStart,varFootstepAnimType,count * 4);
   return;
 }
 
@@ -1005,11 +1005,11 @@ void __cdecl Load_ProcessStructLayout_DynEntityClientId(void)
 
 /* WARNING: Enum "FootstepAnimType": Some values do not have unique names */
 
-void __cdecl Load_FootstepAnimTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FootstepAnimTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFootstepAnimType,4);
       varFootstepAnimType = (FootstepAnimType *)g_streamPosGlob.pos;
     }
@@ -1036,12 +1036,12 @@ void __cdecl Load_ProcessStructLayout_DynEntityBasis(void)
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db7088 0 1
 
-void __cdecl Load_SuitAnimEntry(DBStreamStart param_1)
+void __cdecl Load_SuitAnimEntry(DBStreamStart streamStart)
 
 {
   XAnimParts **ppXVar1;
   
-  Load_Stream(param_1,varSuitAnimEntry,0x18);
+  Load_Stream(streamStart,varSuitAnimEntry,0x18);
   ppXVar1 = varXAnimPartsPtr;
   varXAnimPartsPtr = &varSuitAnimEntry->anim;
   Load_XAnimPartsPtr(NotAtStart);
@@ -1327,21 +1327,21 @@ SuitAnimEntry * __cdecl AllocLoad_SuitAnimEntry(void)
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db7088 0 1
 
-void __cdecl Load_SuitAnimEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SuitAnimEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
-  SuitAnimEntry *pSVar2;
+  SuitAnimEntry *ptr;
   
-  Load_Stream(param_1,varSuitAnimEntry,param_2 * 0x18);
-  pSVar2 = varSuitAnimEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSuitAnimEntry = pSVar2;
-    Load_Stream(NotAtStart,pSVar2,0x18);
+  Load_Stream(streamStart,varSuitAnimEntry,count * 0x18);
+  ptr = varSuitAnimEntry;
+  for (; count != 0; count = count - 1) {
+    varSuitAnimEntry = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     ppXVar1 = varXAnimPartsPtr;
     varXAnimPartsPtr = &varSuitAnimEntry->anim;
     Load_XAnimPartsPtr(NotAtStart);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varXAnimPartsPtr = ppXVar1;
   }
   return;
@@ -1440,13 +1440,13 @@ void __cdecl Load_ProcessStructLayout_FxParticleSimAnimation(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db7088 0 1
 
-void __cdecl Load_SuitAnimEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SuitAnimEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varSuitAnimEntry,0x18);
       ppXVar1 = varXAnimPartsPtr;
       varXAnimPartsPtr = &varSuitAnimEntry->anim;
@@ -1487,12 +1487,12 @@ void __cdecl Load_ProcessStructLayout_GesturePtr(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitGestureEntry(DBStreamStart param_1)
+void __cdecl Load_SuitGestureEntry(DBStreamStart streamStart)
 
 {
   Gesture **ppGVar1;
   
-  Load_Stream(param_1,varSuitGestureEntry,0x10);
+  Load_Stream(streamStart,varSuitGestureEntry,0x10);
   ppGVar1 = varGesturePtr;
   varGesturePtr = &varSuitGestureEntry->gesture;
   Load_GesturePtr(NotAtStart);
@@ -1504,10 +1504,10 @@ void __cdecl Load_SuitGestureEntry(DBStreamStart param_1)
 // 1409390B0  Load_GestureType  (db_generated/load/impl/archive_impl_bg_gesture_db.h:734)
 // global varGestureType 148db6f60 HighGlobal GestureType * (8)
 
-void __cdecl Load_GestureType(DBStreamStart param_1)
+void __cdecl Load_GestureType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGestureType,4);
+  Load_Stream(streamStart,varGestureType,4);
   return;
 }
 
@@ -1527,10 +1527,10 @@ GestureType * __cdecl AllocLoad_GestureType(void)
 // 1409390D0  Load_GestureTypeArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:754)
 // global varGestureType 148db6f60 HighGlobal GestureType * (8)
 
-void __cdecl Load_GestureTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGestureType,param_2 * 4);
+  Load_Stream(streamStart,varGestureType,count * 4);
   return;
 }
 
@@ -1553,11 +1553,11 @@ SuitGestureEntry * __cdecl AllocLoad_SuitGestureEntry(void)
 // global varGestureType unique:1000007c HighGlobal GestureType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GestureTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGestureType,4);
       varGestureType = (GestureType *)g_streamPosGlob.pos;
     }
@@ -1595,21 +1595,21 @@ void __cdecl Load_ProcessStructLayout_FxParticleSimAnimationPtr(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitGestureEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SuitGestureEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture **ppGVar1;
-  SuitGestureEntry *pSVar2;
+  SuitGestureEntry *ptr;
   
-  Load_Stream(param_1,varSuitGestureEntry,param_2 << 4);
-  pSVar2 = varSuitGestureEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSuitGestureEntry = pSVar2;
-    Load_Stream(NotAtStart,pSVar2,0x10);
+  Load_Stream(streamStart,varSuitGestureEntry,count << 4);
+  ptr = varSuitGestureEntry;
+  for (; count != 0; count = count - 1) {
+    varSuitGestureEntry = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     ppGVar1 = varGesturePtr;
     varGesturePtr = &varSuitGestureEntry->gesture;
     Load_GesturePtr(NotAtStart);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varGesturePtr = ppGVar1;
   }
   return;
@@ -1619,10 +1619,10 @@ void __cdecl Load_SuitGestureEntryArray(DBStreamStart param_1,ulong64 param_2)
 // 140938940  Load_GesturePriority  (db_generated/load/impl/archive_impl_bg_gesture_db.h:789)
 // global varGesturePriority 148db6f68 HighGlobal GesturePriority * (8)
 
-void __cdecl Load_GesturePriority(DBStreamStart param_1)
+void __cdecl Load_GesturePriority(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGesturePriority,4);
+  Load_Stream(streamStart,varGesturePriority,4);
   return;
 }
 
@@ -1661,10 +1661,10 @@ GesturePriority * __cdecl AllocLoad_GesturePriority(void)
 // 140937780  Load_FxParticleSimAnimationParticleData  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:798)
 // global varFxParticleSimAnimationParticleData 148db6ef0 HighGlobal FxParticleSimAnimationParticleData * (8)
 
-void __cdecl Load_FxParticleSimAnimationParticleData(DBStreamStart param_1)
+void __cdecl Load_FxParticleSimAnimationParticleData(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleData,0x20);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleData,0x20);
   return;
 }
 
@@ -1677,13 +1677,13 @@ void __cdecl Load_FxParticleSimAnimationParticleData(DBStreamStart param_1)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitGestureEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SuitGestureEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture **ppGVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varSuitGestureEntry,0x10);
       ppGVar1 = varGesturePtr;
       varGesturePtr = &varSuitGestureEntry->gesture;
@@ -1702,10 +1702,10 @@ void __cdecl Load_SuitGestureEntryStream(DBStreamStart param_1,ulong64 param_2)
 // 140938960  Load_GesturePriorityArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:809)
 // global varGesturePriority 148db6f68 HighGlobal GesturePriority * (8)
 
-void __cdecl Load_GesturePriorityArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GesturePriorityArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGesturePriority,param_2 * 4);
+  Load_Stream(streamStart,varGesturePriority,count * 4);
   return;
 }
 
@@ -1747,7 +1747,7 @@ void __cdecl Load_ProcessStructLayout_SndBankTransient(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitAnimPerWeapClass(DBStreamStart param_1)
+void __cdecl Load_SuitAnimPerWeapClass(DBStreamStart streamStart)
 
 {
   uint uVar1;
@@ -1760,10 +1760,10 @@ void __cdecl Load_SuitAnimPerWeapClass(DBStreamStart param_1)
   SuitAnimEntry *pSVar8;
   SuitGestureEntry *pSVar9;
   ulonglong uVar10;
-  SuitAnimEntry *pSVar11;
-  SuitGestureEntry *pSVar12;
+  SuitAnimEntry *ptr;
+  SuitGestureEntry *ptr_00;
   
-  Load_Stream(param_1,varSuitAnimPerWeapClass,0x1a68);
+  Load_Stream(streamStart,varSuitAnimPerWeapClass,0x1a68);
   pSVar7 = varSuitAnimPerWeapClass;
   pSVar8 = varSuitAnimPerWeapClass->anims;
   if (pSVar8 != (SuitAnimEntry *)0x0) {
@@ -1782,14 +1782,14 @@ void __cdecl Load_SuitAnimPerWeapClass(DBStreamStart param_1)
     varSuitAnimEntry = (SuitAnimEntry *)g_streamPosGlob.pos;
     uVar10 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
     Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 0x18);
-    pSVar11 = varSuitAnimEntry;
+    ptr = varSuitAnimEntry;
     for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-      varSuitAnimEntry = pSVar11;
-      Load_Stream(NotAtStart,pSVar11,0x18);
+      varSuitAnimEntry = ptr;
+      Load_Stream(NotAtStart,ptr,0x18);
       ppXVar2 = varXAnimPartsPtr;
       varXAnimPartsPtr = &varSuitAnimEntry->anim;
       Load_XAnimPartsPtr(NotAtStart);
-      pSVar11 = pSVar11 + 1;
+      ptr = ptr + 1;
       varXAnimPartsPtr = ppXVar2;
     }
     varSuitAnimEntry = pSVar5;
@@ -1816,14 +1816,14 @@ LAB_140941fa0:
     varSuitGestureEntry = (SuitGestureEntry *)g_streamPosGlob.pos;
     uVar1 = varSuitAnimPerWeapClass->numGestures;
     Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-    pSVar12 = varSuitGestureEntry;
+    ptr_00 = varSuitGestureEntry;
     for (uVar10 = (ulonglong)uVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
-      varSuitGestureEntry = pSVar12;
-      Load_Stream(NotAtStart,pSVar12,0x10);
+      varSuitGestureEntry = ptr_00;
+      Load_Stream(NotAtStart,ptr_00,0x10);
       ppGVar4 = varGesturePtr;
       varGesturePtr = &varSuitGestureEntry->gesture;
       Load_GesturePtr(NotAtStart);
-      pSVar12 = pSVar12 + 1;
+      ptr_00 = ptr_00 + 1;
       varGesturePtr = ppGVar4;
     }
     varSuitGestureEntry = pSVar6;
@@ -1868,11 +1868,11 @@ void __cdecl Load_ProcessStructLayout_SndBankResidentPtr(void)
 // global varGesturePriority unique:1000007c HighGlobal GesturePriority * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GesturePriorityStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GesturePriorityStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGesturePriority,4);
       varGesturePriority = (GesturePriority *)g_streamPosGlob.pos;
     }
@@ -1887,10 +1887,10 @@ void __cdecl Load_GesturePriorityStream(DBStreamStart param_1,ulong64 param_2)
 // 140938860  Load_GestureLookAroundSettings  (db_generated/load/impl/archive_impl_bg_gesture_db.h:844)
 // global varGestureLookAroundSettings 148db6f70 HighGlobal GestureLookAroundSettings * (8)
 
-void __cdecl Load_GestureLookAroundSettings(DBStreamStart param_1)
+void __cdecl Load_GestureLookAroundSettings(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGestureLookAroundSettings,0x210);
+  Load_Stream(streamStart,varGestureLookAroundSettings,0x210);
   return;
 }
 
@@ -1923,10 +1923,10 @@ void __cdecl Load_ProcessStructLayout_SndBankTransientPtr(void)
 // 140936960  Load_DynEntityId  (db_generated/load/impl/archive_impl_dynentity_db.h:861)
 // global varDynEntityId 148db6fe0 HighGlobal uint * (8)
 
-void __cdecl Load_DynEntityId(DBStreamStart param_1)
+void __cdecl Load_DynEntityId(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityId,4);
+  Load_Stream(streamStart,varDynEntityId,4);
   return;
 }
 
@@ -1934,10 +1934,10 @@ void __cdecl Load_DynEntityId(DBStreamStart param_1)
 // 140941290  Load_SndIndexEntry  (db_generated/load/impl/archive_impl_snd_bank_db.h:866)
 // global varSndIndexEntry 148db6e80 HighGlobal SndIndexEntry * (8)
 
-void __cdecl Load_SndIndexEntry(DBStreamStart param_1)
+void __cdecl Load_SndIndexEntry(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varSndIndexEntry,4);
+  Load_Stream(streamStart,varSndIndexEntry,4);
   return;
 }
 
@@ -1957,10 +1957,10 @@ uint * __cdecl AllocLoad_DynEntityId(void)
 // 140936980  Load_DynEntityIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:881)
 // global varDynEntityId 148db6fe0 HighGlobal uint * (8)
 
-void __cdecl Load_DynEntityIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityId,param_2 * 4);
+  Load_Stream(streamStart,varDynEntityId,count * 4);
   return;
 }
 
@@ -1969,11 +1969,11 @@ void __cdecl Load_DynEntityIdArray(DBStreamStart param_1,ulong64 param_2)
 // global varDynEntityId unique:1000007c HighGlobal uint * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_DynEntityIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityId,4);
       varDynEntityId = (uint *)g_streamPosGlob.pos;
     }
@@ -1990,10 +1990,10 @@ void __cdecl Load_DynEntityIdStream(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Load_DynEntityListId(DBStreamStart param_1)
+void __cdecl Load_DynEntityListId(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityListId,2);
+  Load_Stream(streamStart,varDynEntityListId,2);
   return;
 }
 
@@ -2013,10 +2013,10 @@ SndIndexEntry * __cdecl AllocLoad_SndIndexEntry(void)
 // 1409412B0  Load_SndIndexEntryArray  (db_generated/load/impl/archive_impl_snd_bank_db.h:931)
 // global varSndIndexEntry 148db6e80 HighGlobal SndIndexEntry * (8)
 
-void __cdecl Load_SndIndexEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndIndexEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varSndIndexEntry,param_2 * 4);
+  Load_Stream(streamStart,varSndIndexEntry,count * 4);
   return;
 }
 
@@ -2051,11 +2051,11 @@ DynEntityListId * __cdecl AllocLoad_DynEntityListId(void)
 // global varSndIndexEntry unique:1000007c HighGlobal SndIndexEntry * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_SndIndexEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndIndexEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varSndIndexEntry,4);
       varSndIndexEntry = (SndIndexEntry *)g_streamPosGlob.pos;
     }
@@ -2070,10 +2070,10 @@ void __cdecl Load_SndIndexEntryStream(DBStreamStart param_1,ulong64 param_2)
 // 140938880  Load_GestureLookAroundSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:955)
 // global varGestureLookAroundSettings 148db6f70 HighGlobal GestureLookAroundSettings * (8)
 
-void __cdecl Load_GestureLookAroundSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureLookAroundSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGestureLookAroundSettings,param_2 * 0x210);
+  Load_Stream(streamStart,varGestureLookAroundSettings,count * 0x210);
   return;
 }
 
@@ -2083,10 +2083,10 @@ void __cdecl Load_GestureLookAroundSettingsArray(DBStreamStart param_1,ulong64 p
 
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Load_DynEntityListIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityListIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityListId,param_2 * 2);
+  Load_Stream(streamStart,varDynEntityListId,count * 2);
   return;
 }
 
@@ -2096,12 +2096,12 @@ void __cdecl Load_DynEntityListIdArray(DBStreamStart param_1,ulong64 param_2)
 // global varStreamKeyPtr 148db6ae8 HighGlobal StreamKey * * (8)
 // ptradd PTRSUB 148db6e88 0 1
 
-void __cdecl Load_SndBankStreamInfo(DBStreamStart param_1)
+void __cdecl Load_SndBankStreamInfo(DBStreamStart streamStart)
 
 {
   StreamKey **ppSVar1;
   
-  Load_Stream(param_1,varSndBankStreamInfo,0x10);
+  Load_Stream(streamStart,varSndBankStreamInfo,0x10);
   ppSVar1 = varStreamKeyPtr;
   varStreamKeyPtr = &varSndBankStreamInfo->loadedStreamKey;
   Load_StreamKeyPtr(NotAtStart);
@@ -2114,11 +2114,11 @@ void __cdecl Load_SndBankStreamInfo(DBStreamStart param_1)
 // global varGestureLookAroundSettings unique:1000007c HighGlobal GestureLookAroundSettings * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GestureLookAroundSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureLookAroundSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGestureLookAroundSettings,0x210);
       varGestureLookAroundSettings = (GestureLookAroundSettings *)g_streamPosGlob.pos;
     }
@@ -2136,11 +2136,11 @@ void __cdecl Load_GestureLookAroundSettingsStream(DBStreamStart param_1,ulong64 
 
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Load_DynEntityListIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityListIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityListId,2);
       varDynEntityListId = (DynEntityListId *)g_streamPosGlob.pos;
     }
@@ -2155,10 +2155,10 @@ void __cdecl Load_DynEntityListIdStream(DBStreamStart param_1,ulong64 param_2)
 // 140939190  Load_GestureWeaponSettings  (db_generated/load/impl/archive_impl_bg_gesture_db.h:990)
 // global varGestureWeaponSettings 148db6f78 HighGlobal GestureWeaponSettings * (8)
 
-void __cdecl Load_GestureWeaponSettings(DBStreamStart param_1)
+void __cdecl Load_GestureWeaponSettings(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGestureWeaponSettings,0x14);
+  Load_Stream(streamStart,varGestureWeaponSettings,0x14);
   return;
 }
 
@@ -2166,10 +2166,10 @@ void __cdecl Load_GestureWeaponSettings(DBStreamStart param_1)
 // 140936B20  Load_DynEntityLocalId  (db_generated/load/impl/archive_impl_dynentity_db.h:993)
 // global varDynEntityLocalId 148db6ff0 HighGlobal uint * (8)
 
-void __cdecl Load_DynEntityLocalId(DBStreamStart param_1)
+void __cdecl Load_DynEntityLocalId(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityLocalId,4);
+  Load_Stream(streamStart,varDynEntityLocalId,4);
   return;
 }
 
@@ -2189,10 +2189,10 @@ uint * __cdecl AllocLoad_DynEntityLocalId(void)
 // 140936B40  Load_DynEntityLocalIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:1013)
 // global varDynEntityLocalId 148db6ff0 HighGlobal uint * (8)
 
-void __cdecl Load_DynEntityLocalIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityLocalIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityLocalId,param_2 * 4);
+  Load_Stream(streamStart,varDynEntityLocalId,count * 4);
   return;
 }
 
@@ -2214,21 +2214,21 @@ SndBankStreamInfo * __cdecl AllocLoad_SndBankStreamInfo(void)
 // global varStreamKeyPtr 148db6ae8 HighGlobal StreamKey * * (8)
 // ptradd PTRSUB 148db6e88 0 1
 
-void __cdecl Load_SndBankStreamInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankStreamInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
-  SndBankStreamInfo *pSVar2;
+  SndBankStreamInfo *ptr;
   
-  Load_Stream(param_1,varSndBankStreamInfo,param_2 << 4);
-  pSVar2 = varSndBankStreamInfo;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankStreamInfo = pSVar2;
-    Load_Stream(NotAtStart,pSVar2,0x10);
+  Load_Stream(streamStart,varSndBankStreamInfo,count << 4);
+  ptr = varSndBankStreamInfo;
+  for (; count != 0; count = count - 1) {
+    varSndBankStreamInfo = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     ppSVar1 = varStreamKeyPtr;
     varStreamKeyPtr = &varSndBankStreamInfo->loadedStreamKey;
     Load_StreamKeyPtr(NotAtStart);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varStreamKeyPtr = ppSVar1;
   }
   return;
@@ -2239,11 +2239,11 @@ void __cdecl Load_SndBankStreamInfoArray(DBStreamStart param_1,ulong64 param_2)
 // global varDynEntityLocalId unique:1000007c HighGlobal uint * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_DynEntityLocalIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityLocalIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityLocalId,4);
       varDynEntityLocalId = (uint *)g_streamPosGlob.pos;
     }
@@ -2258,10 +2258,10 @@ void __cdecl Load_DynEntityLocalIdStream(DBStreamStart param_1,ulong64 param_2)
 // 1409363E0  Load_DynEntityClientId  (db_generated/load/impl/archive_impl_dynentity_db.h:1048)
 // global varDynEntityClientId 148db6ff8 HighGlobal ushort * (8)
 
-void __cdecl Load_DynEntityClientId(DBStreamStart param_1)
+void __cdecl Load_DynEntityClientId(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityClientId,2);
+  Load_Stream(streamStart,varDynEntityClientId,2);
   return;
 }
 
@@ -2284,13 +2284,13 @@ ushort * __cdecl AllocLoad_DynEntityClientId(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6e88 0 1
 
-void __cdecl Load_SndBankStreamInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankStreamInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varSndBankStreamInfo,0x10);
       ppSVar1 = varStreamKeyPtr;
       varStreamKeyPtr = &varSndBankStreamInfo->loadedStreamKey;
@@ -2309,10 +2309,10 @@ void __cdecl Load_SndBankStreamInfoStream(DBStreamStart param_1,ulong64 param_2)
 // 140936400  Load_DynEntityClientIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:1068)
 // global varDynEntityClientId 148db6ff8 HighGlobal ushort * (8)
 
-void __cdecl Load_DynEntityClientIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityClientIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityClientId,param_2 * 2);
+  Load_Stream(streamStart,varDynEntityClientId,count * 2);
   return;
 }
 
@@ -2376,7 +2376,7 @@ void __cdecl Load_DynEntityClientIdArray(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBank(DBStreamStart param_1)
+void __cdecl Load_SndBank(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -2397,7 +2397,7 @@ void __cdecl Load_SndBank(DBStreamStart param_1)
   SndBankStreamInfo *pSVar16;
   SndBank *pSVar17;
   
-  Load_Stream(param_1,varSndBank,0x200);
+  Load_Stream(streamStart,varSndBank,0x200);
   ppcVar1 = varXString;
   varXString = &varSndBank->name;
   Load_XString(NotAtStart);
@@ -2547,11 +2547,11 @@ void __cdecl Load_SndBank(DBStreamStart param_1)
 // global varDynEntityClientId unique:1000007c HighGlobal ushort * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_DynEntityClientIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityClientIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityClientId,2);
       varDynEntityClientId = (ushort *)g_streamPosGlob.pos;
     }
@@ -2566,10 +2566,10 @@ void __cdecl Load_DynEntityClientIdStream(DBStreamStart param_1,ulong64 param_2)
 // 140936300  Load_DynEntityBasis  (db_generated/load/impl/archive_impl_dynentity_db.h:1104)
 // global varDynEntityBasis 148db7000 HighGlobal DynEntityBasis * (8)
 
-void __cdecl Load_DynEntityBasis(DBStreamStart param_1)
+void __cdecl Load_DynEntityBasis(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityBasis,1);
+  Load_Stream(streamStart,varDynEntityBasis,1);
   return;
 }
 
@@ -2601,10 +2601,10 @@ SuitAnimPerWeapClass * __cdecl AllocLoad_SuitAnimPerWeapClass(void)
 // 140936320  Load_DynEntityBasisArray  (db_generated/load/impl/archive_impl_dynentity_db.h:1124)
 // global varDynEntityBasis 148db7000 HighGlobal DynEntityBasis * (8)
 
-void __cdecl Load_DynEntityBasisArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityBasisArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityBasis,param_2);
+  Load_Stream(streamStart,varDynEntityBasis,count);
   return;
 }
 
@@ -2627,7 +2627,7 @@ void __cdecl Load_DynEntityBasisArray(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitAnimPerWeapClassArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SuitAnimPerWeapClassArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -2639,19 +2639,19 @@ void __cdecl Load_SuitAnimPerWeapClassArray(DBStreamStart param_1,ulong64 param_
   SuitAnimPerWeapClass *pSVar7;
   SuitAnimEntry *pSVar8;
   SuitGestureEntry *pSVar9;
-  SuitGestureEntry *pSVar10;
-  ulonglong uVar11;
-  SuitAnimEntry *pSVar12;
-  SuitAnimPerWeapClass *pSVar13;
+  SuitGestureEntry *ptr;
+  ulonglong uVar10;
+  SuitAnimEntry *ptr_00;
+  SuitAnimPerWeapClass *ptr_01;
   
-  Load_Stream(param_1,varSuitAnimPerWeapClass,param_2 * 0x1a68);
-  pSVar13 = varSuitAnimPerWeapClass;
+  Load_Stream(streamStart,varSuitAnimPerWeapClass,count * 0x1a68);
+  ptr_01 = varSuitAnimPerWeapClass;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSuitAnimPerWeapClass = pSVar13;
-    Load_Stream(NotAtStart,pSVar13,0x1a68);
+    varSuitAnimPerWeapClass = ptr_01;
+    Load_Stream(NotAtStart,ptr_01,0x1a68);
     pSVar7 = varSuitAnimPerWeapClass;
     pSVar8 = varSuitAnimPerWeapClass->anims;
     if (pSVar8 != (SuitAnimEntry *)0x0) {
@@ -2668,16 +2668,16 @@ void __cdecl Load_SuitAnimPerWeapClassArray(DBStreamStart param_1,ulong64 param_
       DB_CheckCanIncStreamPos(0);
       pSVar7->anims = (SuitAnimEntry *)g_streamPosGlob.pos;
       varSuitAnimEntry = (SuitAnimEntry *)g_streamPosGlob.pos;
-      uVar11 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar11 * 0x18);
-      pSVar12 = varSuitAnimEntry;
-      for (; uVar11 != 0; uVar11 = uVar11 - 1) {
-        varSuitAnimEntry = pSVar12;
-        Load_Stream(NotAtStart,pSVar12,0x18);
+      uVar10 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 0x18);
+      ptr_00 = varSuitAnimEntry;
+      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
+        varSuitAnimEntry = ptr_00;
+        Load_Stream(NotAtStart,ptr_00,0x18);
         ppXVar2 = varXAnimPartsPtr;
         varXAnimPartsPtr = &varSuitAnimEntry->anim;
         Load_XAnimPartsPtr(NotAtStart);
-        pSVar12 = pSVar12 + 1;
+        ptr_00 = ptr_00 + 1;
         varXAnimPartsPtr = ppXVar2;
       }
       varSuitAnimEntry = pSVar5;
@@ -2704,14 +2704,14 @@ LAB_1409422a5:
       varSuitGestureEntry = (SuitGestureEntry *)g_streamPosGlob.pos;
       uVar1 = varSuitAnimPerWeapClass->numGestures;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-      pSVar10 = varSuitGestureEntry;
-      for (uVar11 = (ulonglong)uVar1; uVar11 != 0; uVar11 = uVar11 - 1) {
-        varSuitGestureEntry = pSVar10;
-        Load_Stream(NotAtStart,pSVar10,0x10);
+      ptr = varSuitGestureEntry;
+      for (uVar10 = (ulonglong)uVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
+        varSuitGestureEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppGVar4 = varGesturePtr;
         varGesturePtr = &varSuitGestureEntry->gesture;
         Load_GesturePtr(NotAtStart);
-        pSVar10 = pSVar10 + 1;
+        ptr = ptr + 1;
         varGesturePtr = ppGVar4;
       }
       varSuitGestureEntry = pSVar6;
@@ -2723,8 +2723,8 @@ LAB_14094238b:
     ppCVar3 = varCinematicMotionDefPtr;
     varCinematicMotionDefPtr = &varSuitAnimPerWeapClass->cinematicMotion;
     Load_CinematicMotionDefPtr(NotAtStart);
-    pSVar13 = pSVar13 + 1;
-    param_2 = param_2 - 1;
+    ptr_01 = ptr_01 + 1;
+    count = count - 1;
     varCinematicMotionDefPtr = ppCVar3;
   } while( true );
 }
@@ -2734,11 +2734,11 @@ LAB_14094238b:
 // global varDynEntityBasis unique:1000007c HighGlobal DynEntityBasis * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_DynEntityBasisStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityBasisStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityBasis,1);
       varDynEntityBasis = g_streamPosGlob.pos;
     }
@@ -2768,7 +2768,7 @@ void __cdecl Load_DynEntityBasisStream(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitAnimPerWeapClassStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SuitAnimPerWeapClassStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -2780,17 +2780,17 @@ void __cdecl Load_SuitAnimPerWeapClassStream(DBStreamStart param_1,ulong64 param
   SuitAnimPerWeapClass *pSVar7;
   SuitAnimEntry *pSVar8;
   SuitGestureEntry *pSVar9;
-  SuitGestureEntry *pSVar10;
-  ulonglong uVar11;
-  SuitAnimEntry *pSVar12;
+  SuitGestureEntry *ptr;
+  ulonglong uVar10;
+  SuitAnimEntry *ptr_00;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0x484,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSuitAnimPerWeapClass,0x1a68);
@@ -2810,16 +2810,16 @@ void __cdecl Load_SuitAnimPerWeapClassStream(DBStreamStart param_1,ulong64 param
       DB_CheckCanIncStreamPos(0);
       pSVar7->anims = (SuitAnimEntry *)g_streamPosGlob.pos;
       varSuitAnimEntry = (SuitAnimEntry *)g_streamPosGlob.pos;
-      uVar11 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar11 * 0x18);
-      pSVar12 = varSuitAnimEntry;
-      for (; uVar11 != 0; uVar11 = uVar11 - 1) {
-        varSuitAnimEntry = pSVar12;
-        Load_Stream(NotAtStart,pSVar12,0x18);
+      uVar10 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 0x18);
+      ptr_00 = varSuitAnimEntry;
+      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
+        varSuitAnimEntry = ptr_00;
+        Load_Stream(NotAtStart,ptr_00,0x18);
         ppXVar2 = varXAnimPartsPtr;
         varXAnimPartsPtr = &varSuitAnimEntry->anim;
         Load_XAnimPartsPtr(NotAtStart);
-        pSVar12 = pSVar12 + 1;
+        ptr_00 = ptr_00 + 1;
         varXAnimPartsPtr = ppXVar2;
       }
       varSuitAnimEntry = pSVar5;
@@ -2846,14 +2846,14 @@ LAB_1409425f2:
       varSuitGestureEntry = (SuitGestureEntry *)g_streamPosGlob.pos;
       uVar1 = varSuitAnimPerWeapClass->numGestures;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-      pSVar10 = varSuitGestureEntry;
-      for (uVar11 = (ulonglong)uVar1; uVar11 != 0; uVar11 = uVar11 - 1) {
-        varSuitGestureEntry = pSVar10;
-        Load_Stream(NotAtStart,pSVar10,0x10);
+      ptr = varSuitGestureEntry;
+      for (uVar10 = (ulonglong)uVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
+        varSuitGestureEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppGVar4 = varGesturePtr;
         varGesturePtr = &varSuitGestureEntry->gesture;
         Load_GesturePtr(NotAtStart);
-        pSVar10 = pSVar10 + 1;
+        ptr = ptr + 1;
         varGesturePtr = ppGVar4;
       }
       varSuitGestureEntry = pSVar6;
@@ -2865,7 +2865,7 @@ LAB_1409426d8:
     ppCVar3 = varCinematicMotionDefPtr;
     varCinematicMotionDefPtr = &varSuitAnimPerWeapClass->cinematicMotion;
     Load_CinematicMotionDefPtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitAnimPerWeapClass = (SuitAnimPerWeapClass *)g_streamPosGlob.pos;
     varCinematicMotionDefPtr = ppCVar3;
   } while( true );
@@ -2875,10 +2875,10 @@ LAB_1409426d8:
 // 140936880  Load_DynEntityGlobalId  (db_generated/load/impl/archive_impl_dynentity_db.h:1159)
 // global varDynEntityGlobalId 148db7008 HighGlobal DynEntityGlobalId * (8)
 
-void __cdecl Load_DynEntityGlobalId(DBStreamStart param_1)
+void __cdecl Load_DynEntityGlobalId(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityGlobalId,8);
+  Load_Stream(streamStart,varDynEntityGlobalId,8);
   return;
 }
 
@@ -2893,7 +2893,7 @@ void __cdecl Load_DynEntityGlobalId(DBStreamStart param_1)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitAnimPackage(DBStreamStart param_1)
+void __cdecl Load_SuitAnimPackage(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -2902,7 +2902,7 @@ void __cdecl Load_SuitAnimPackage(DBStreamStart param_1)
   SuitAnimPerWeapClass *pSVar4;
   
   DB_PatchMem_PushAsset(0x43,varSuitAnimPackage);
-  Load_Stream(param_1,varSuitAnimPackage,0x10);
+  Load_Stream(streamStart,varSuitAnimPackage,0x10);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varSuitAnimPackage->name;
@@ -2952,10 +2952,10 @@ FxParticleSimAnimationParticleData * __cdecl AllocLoad_FxParticleSimAnimationPar
 // 1409377A0  Load_FxParticleSimAnimationParticleDataArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:1185)
 // global varFxParticleSimAnimationParticleData 148db6ef0 HighGlobal FxParticleSimAnimationParticleData * (8)
 
-void __cdecl Load_FxParticleSimAnimationParticleDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxParticleSimAnimationParticleDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleData,param_2 << 5);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleData,count << 5);
   return;
 }
 
@@ -2964,11 +2964,11 @@ void __cdecl Load_FxParticleSimAnimationParticleDataArray(DBStreamStart param_1,
 // global varFxParticleSimAnimationParticleData unique:1000007c HighGlobal FxParticleSimAnimationParticleData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxParticleSimAnimationParticleDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxParticleSimAnimationParticleDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxParticleSimAnimationParticleData,0x20);
       varFxParticleSimAnimationParticleData =
            (FxParticleSimAnimationParticleData *)g_streamPosGlob.pos;
@@ -2996,10 +2996,10 @@ DynEntityGlobalId * __cdecl AllocLoad_DynEntityGlobalId(void)
 // 1409378A0  Load_FxParticleSimAnimationParticleDataOrientation3D  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:1220)
 // global varFxParticleSimAnimationParticleDataOrientation3D 148db6ef8 HighGlobal FxParticleSimAnimationParticleDataOrientation3D * (8)
 
-void __cdecl Load_FxParticleSimAnimationParticleDataOrientation3D(DBStreamStart param_1)
+void __cdecl Load_FxParticleSimAnimationParticleDataOrientation3D(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleDataOrientation3D,8);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleDataOrientation3D,8);
   return;
 }
 
@@ -3007,10 +3007,10 @@ void __cdecl Load_FxParticleSimAnimationParticleDataOrientation3D(DBStreamStart 
 // 1409368A0  Load_DynEntityGlobalIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:1226)
 // global varDynEntityGlobalId 148db7008 HighGlobal DynEntityGlobalId * (8)
 
-void __cdecl Load_DynEntityGlobalIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityGlobalIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityGlobalId,param_2 * 8);
+  Load_Stream(streamStart,varDynEntityGlobalId,count * 8);
   return;
 }
 
@@ -3030,10 +3030,10 @@ GestureWeaponSettings * __cdecl AllocLoad_GestureWeaponSettings(void)
 // 1409391B0  Load_GestureWeaponSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:1239)
 // global varGestureWeaponSettings 148db6f78 HighGlobal GestureWeaponSettings * (8)
 
-void __cdecl Load_GestureWeaponSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureWeaponSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGestureWeaponSettings,param_2 * 0x14);
+  Load_Stream(streamStart,varGestureWeaponSettings,count * 0x14);
   return;
 }
 
@@ -3042,11 +3042,11 @@ void __cdecl Load_GestureWeaponSettingsArray(DBStreamStart param_1,ulong64 param
 // global varDynEntityGlobalId unique:1000007c HighGlobal DynEntityGlobalId * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_DynEntityGlobalIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityGlobalIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityGlobalId,8);
       varDynEntityGlobalId = (DynEntityGlobalId *)g_streamPosGlob.pos;
     }
@@ -3075,10 +3075,10 @@ SuitAnimPackage * __cdecl AllocLoad_SuitAnimPackage(void)
 // 140936DC0  Load_DynEntityType  (db_generated/load/impl/archive_impl_dynentity_db.h:1261)
 // global varDynEntityType 148db7010 HighGlobal DynEntityType * (8)
 
-void __cdecl Load_DynEntityType(DBStreamStart param_1)
+void __cdecl Load_DynEntityType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityType,1);
+  Load_Stream(streamStart,varDynEntityType,1);
   return;
 }
 
@@ -3087,11 +3087,11 @@ void __cdecl Load_DynEntityType(DBStreamStart param_1)
 // global varGestureWeaponSettings unique:1000007c HighGlobal GestureWeaponSettings * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GestureWeaponSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureWeaponSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGestureWeaponSettings,0x14);
       varGestureWeaponSettings = (GestureWeaponSettings *)g_streamPosGlob.pos;
     }
@@ -3123,23 +3123,23 @@ DynEntityType * __cdecl AllocLoad_DynEntityType(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitAnimPackageArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SuitAnimPackageArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   SuitAnimPerWeapClass *pSVar2;
   SuitAnimPackage *pSVar3;
   SuitAnimPerWeapClass *pSVar4;
-  SuitAnimPackage *pSVar5;
+  SuitAnimPackage *data;
   
-  Load_Stream(param_1,varSuitAnimPackage,param_2 << 4);
-  pSVar5 = varSuitAnimPackage;
+  Load_Stream(streamStart,varSuitAnimPackage,count << 4);
+  data = varSuitAnimPackage;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSuitAnimPackage = pSVar5;
-    DB_PatchMem_PushAsset(0x43,pSVar5);
+    varSuitAnimPackage = data;
+    DB_PatchMem_PushAsset(0x43,data);
     Load_Stream(NotAtStart,varSuitAnimPackage,0x10);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -3171,8 +3171,8 @@ void __cdecl Load_SuitAnimPackageArray(DBStreamStart param_1,ulong64 param_2)
 LAB_1409417b7:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar5 = pSVar5 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -3180,10 +3180,10 @@ LAB_1409417b7:
 // 140938590  Load_GestureDirectionalSettings  (db_generated/load/impl/archive_impl_bg_gesture_db.h:1274)
 // global varGestureDirectionalSettings 148db6f80 HighGlobal GestureDirectionalSettings * (8)
 
-void __cdecl Load_GestureDirectionalSettings(DBStreamStart param_1)
+void __cdecl Load_GestureDirectionalSettings(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGestureDirectionalSettings,0x44);
+  Load_Stream(streamStart,varGestureDirectionalSettings,0x44);
   return;
 }
 
@@ -3191,10 +3191,10 @@ void __cdecl Load_GestureDirectionalSettings(DBStreamStart param_1)
 // 140936DE0  Load_DynEntityTypeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:1281)
 // global varDynEntityType 148db7010 HighGlobal DynEntityType * (8)
 
-void __cdecl Load_DynEntityTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityType,param_2);
+  Load_Stream(streamStart,varDynEntityType,count);
   return;
 }
 
@@ -3209,7 +3209,7 @@ void __cdecl Load_DynEntityTypeArray(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitAnimPackageStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SuitAnimPackageStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -3217,13 +3217,13 @@ void __cdecl Load_SuitAnimPackageStream(DBStreamStart param_1,ulong64 param_2)
   SuitAnimPackage *pSVar3;
   SuitAnimPerWeapClass *pSVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0x510,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x43,varSuitAnimPackage);
@@ -3258,7 +3258,7 @@ void __cdecl Load_SuitAnimPackageStream(DBStreamStart param_1,ulong64 param_2)
 LAB_140941df3:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -3268,11 +3268,11 @@ LAB_140941df3:
 // global varDynEntityType unique:1000007c HighGlobal DynEntityType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_DynEntityTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityType,1);
       varDynEntityType = g_streamPosGlob.pos;
     }
@@ -3291,17 +3291,17 @@ void __cdecl Load_DynEntityTypeStream(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitAnimPackagePtr(DBStreamStart param_1)
+void __cdecl Load_SuitAnimPackagePtr(DBStreamStart streamStart)
 
 {
   SuitAnimPackage *pSVar1;
   SuitAnimPackage *pSVar2;
-  SuitAnimPackage **ppSVar3;
-  uchar *puVar4;
+  SuitAnimPackage **suitAnimPackage;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varSuitAnimPackagePtr,8);
+  Load_Stream(streamStart,varSuitAnimPackagePtr,8);
   DB_PushStreamPos(1);
-  ppSVar3 = varSuitAnimPackagePtr;
+  suitAnimPackage = varSuitAnimPackagePtr;
   pSVar1 = *varSuitAnimPackagePtr;
   if (pSVar1 != (SuitAnimPackage *)0x0) {
     if (pSVar1 == (SuitAnimPackage *)0xffffffffffffffff) {
@@ -3316,17 +3316,17 @@ void __cdecl Load_SuitAnimPackagePtr(DBStreamStart param_1)
     pSVar2 = varSuitAnimPackage;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (SuitAnimPackage *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *suitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
     varSuitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
     if (pSVar1 == (SuitAnimPackage *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_SuitAnimPackage(AtStart);
-    Load_SuitAnimPackageAsset(ppSVar3);
+    Load_SuitAnimPackageAsset(suitAnimPackage);
     varSuitAnimPackage = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SuitAnimPackage **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SuitAnimPackage **)puVar3 = *suitAnimPackage;
     }
     if (pSVar1 == (SuitAnimPackage *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -3340,10 +3340,10 @@ void __cdecl Load_SuitAnimPackagePtr(DBStreamStart param_1)
 // 140936C00  Load_DynEntitySpatialActivationMode  (db_generated/load/impl/archive_impl_dynentity_db.h:1316)
 // global varDynEntitySpatialActivationMode 148db7018 HighGlobal DynEntitySpatialActivationMode * (8)
 
-void __cdecl Load_DynEntitySpatialActivationMode(DBStreamStart param_1)
+void __cdecl Load_DynEntitySpatialActivationMode(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntitySpatialActivationMode,1);
+  Load_Stream(streamStart,varDynEntitySpatialActivationMode,1);
   return;
 }
 
@@ -3375,10 +3375,10 @@ DynEntitySpatialActivationMode * __cdecl AllocLoad_DynEntitySpatialActivationMod
 // global varFxParticleSimAnimationParticleDataOrientation3D 148db6ef8 HighGlobal FxParticleSimAnimationParticleDataOrientation3D * (8)
 
 void __cdecl
-Load_FxParticleSimAnimationParticleDataOrientation3DArray(DBStreamStart param_1,ulong64 param_2)
+Load_FxParticleSimAnimationParticleDataOrientation3DArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleDataOrientation3D,param_2 * 8);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleDataOrientation3D,count * 8);
   return;
 }
 
@@ -3386,10 +3386,10 @@ Load_FxParticleSimAnimationParticleDataOrientation3DArray(DBStreamStart param_1,
 // 140936C20  Load_DynEntitySpatialActivationModeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:1336)
 // global varDynEntitySpatialActivationMode 148db7018 HighGlobal DynEntitySpatialActivationMode * (8)
 
-void __cdecl Load_DynEntitySpatialActivationModeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntitySpatialActivationModeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntitySpatialActivationMode,param_2);
+  Load_Stream(streamStart,varDynEntitySpatialActivationMode,count);
   return;
 }
 
@@ -3399,11 +3399,11 @@ void __cdecl Load_DynEntitySpatialActivationModeArray(DBStreamStart param_1,ulon
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
 void __cdecl
-Load_FxParticleSimAnimationParticleDataOrientation3DStream(DBStreamStart param_1,ulong64 param_2)
+Load_FxParticleSimAnimationParticleDataOrientation3DStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxParticleSimAnimationParticleDataOrientation3D,8);
       varFxParticleSimAnimationParticleDataOrientation3D =
            (FxParticleSimAnimationParticleDataOrientation3D *)g_streamPosGlob.pos;
@@ -3420,11 +3420,11 @@ Load_FxParticleSimAnimationParticleDataOrientation3DStream(DBStreamStart param_1
 // global varDynEntitySpatialActivationMode unique:1000007c HighGlobal DynEntitySpatialActivationMode * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_DynEntitySpatialActivationModeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntitySpatialActivationModeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntitySpatialActivationMode,1);
       varDynEntitySpatialActivationMode = g_streamPosGlob.pos;
     }
@@ -3439,10 +3439,10 @@ void __cdecl Load_DynEntitySpatialActivationModeStream(DBStreamStart param_1,ulo
 // 1409377C0  Load_FxParticleSimAnimationParticleDataIndex  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:1366)
 // global varFxParticleSimAnimationParticleDataIndex 148db6f00 HighGlobal FxParticleSimAnimationParticleDataIndex * (8)
 
-void __cdecl Load_FxParticleSimAnimationParticleDataIndex(DBStreamStart param_1)
+void __cdecl Load_FxParticleSimAnimationParticleDataIndex(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleDataIndex,2);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleDataIndex,2);
   return;
 }
 
@@ -3450,10 +3450,10 @@ void __cdecl Load_FxParticleSimAnimationParticleDataIndex(DBStreamStart param_1)
 // 140936CE0  Load_DynEntitySpatialPopulationType  (db_generated/load/impl/archive_impl_dynentity_db.h:1371)
 // global varDynEntitySpatialPopulationType 148db7020 HighGlobal DynEntitySpatialPopulationType * (8)
 
-void __cdecl Load_DynEntitySpatialPopulationType(DBStreamStart param_1)
+void __cdecl Load_DynEntitySpatialPopulationType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntitySpatialPopulationType,1);
+  Load_Stream(streamStart,varDynEntitySpatialPopulationType,1);
   return;
 }
 
@@ -3485,10 +3485,10 @@ SuitAnimPackage ** __cdecl AllocLoad_SuitAnimPackagePtr(void)
 // 140936D00  Load_DynEntitySpatialPopulationTypeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:1391)
 // global varDynEntitySpatialPopulationType 148db7020 HighGlobal DynEntitySpatialPopulationType * (8)
 
-void __cdecl Load_DynEntitySpatialPopulationTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntitySpatialPopulationTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntitySpatialPopulationType,param_2);
+  Load_Stream(streamStart,varDynEntitySpatialPopulationType,count);
   return;
 }
 
@@ -3500,25 +3500,25 @@ void __cdecl Load_DynEntitySpatialPopulationTypeArray(DBStreamStart param_1,ulon
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitAnimPackagePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SuitAnimPackagePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SuitAnimPackage *pSVar1;
   SuitAnimPackage *pSVar2;
-  SuitAnimPackage **ppSVar3;
-  uchar *puVar4;
-  SuitAnimPackage **ppSVar5;
+  SuitAnimPackage **suitAnimPackage;
+  uchar *puVar3;
+  SuitAnimPackage **ptr;
   
-  Load_Stream(param_1,varSuitAnimPackagePtr,param_2 * 8);
-  ppSVar5 = varSuitAnimPackagePtr;
+  Load_Stream(streamStart,varSuitAnimPackagePtr,count * 8);
+  ptr = varSuitAnimPackagePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSuitAnimPackagePtr = ppSVar5;
-    Load_Stream(NotAtStart,ppSVar5,8);
+    varSuitAnimPackagePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varSuitAnimPackagePtr;
+    suitAnimPackage = varSuitAnimPackagePtr;
     pSVar1 = *varSuitAnimPackagePtr;
     if (pSVar1 != (SuitAnimPackage *)0x0) {
       if (pSVar1 == (SuitAnimPackage *)0xffffffffffffffff) {
@@ -3532,17 +3532,17 @@ void __cdecl Load_SuitAnimPackagePtrArray(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varSuitAnimPackage;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SuitAnimPackage *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *suitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
       varSuitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
       if (pSVar1 == (SuitAnimPackage *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_SuitAnimPackage(AtStart);
-      Load_SuitAnimPackageAsset(ppSVar3);
+      Load_SuitAnimPackageAsset(suitAnimPackage);
       varSuitAnimPackage = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SuitAnimPackage **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SuitAnimPackage **)puVar3 = *suitAnimPackage;
       }
       if (pSVar1 == (SuitAnimPackage *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3550,8 +3550,8 @@ void __cdecl Load_SuitAnimPackagePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140941a86:
     DB_PopStreamPos();
-    ppSVar5 = ppSVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -3560,11 +3560,11 @@ LAB_140941a86:
 // global varDynEntitySpatialPopulationType unique:1000007c HighGlobal DynEntitySpatialPopulationType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_DynEntitySpatialPopulationTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntitySpatialPopulationTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntitySpatialPopulationType,1);
       varDynEntitySpatialPopulationType = g_streamPosGlob.pos;
     }
@@ -3583,26 +3583,26 @@ void __cdecl Load_DynEntitySpatialPopulationTypeStream(DBStreamStart param_1,ulo
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Load_SuitAnimPackagePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SuitAnimPackagePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SuitAnimPackage *pSVar1;
   SuitAnimPackage *pSVar2;
-  SuitAnimPackage **ppSVar3;
-  uchar *puVar4;
+  SuitAnimPackage **suitAnimPackage;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0x58c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSuitAnimPackagePtr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varSuitAnimPackagePtr;
+    suitAnimPackage = varSuitAnimPackagePtr;
     pSVar1 = *varSuitAnimPackagePtr;
     if (pSVar1 != (SuitAnimPackage *)0x0) {
       if (pSVar1 == (SuitAnimPackage *)0xffffffffffffffff) {
@@ -3616,17 +3616,17 @@ void __cdecl Load_SuitAnimPackagePtrStream(DBStreamStart param_1,ulong64 param_2
       pSVar2 = varSuitAnimPackage;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SuitAnimPackage *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *suitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
       varSuitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
       if (pSVar1 == (SuitAnimPackage *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_SuitAnimPackage(AtStart);
-      Load_SuitAnimPackageAsset(ppSVar3);
+      Load_SuitAnimPackageAsset(suitAnimPackage);
       varSuitAnimPackage = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SuitAnimPackage **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SuitAnimPackage **)puVar3 = *suitAnimPackage;
       }
       if (pSVar1 == (SuitAnimPackage *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3634,7 +3634,7 @@ void __cdecl Load_SuitAnimPackagePtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_140941c33:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitAnimPackagePtr = (SuitAnimPackage **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -3674,7 +3674,7 @@ AllocLoad_FxParticleSimAnimationParticleDataIndex(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Load_DynEntityDef(DBStreamStart param_1)
+void __cdecl Load_DynEntityDef(DBStreamStart streamStart)
 
 {
   ClientEntityLinkToDef *pCVar1;
@@ -3682,7 +3682,7 @@ void __cdecl Load_DynEntityDef(DBStreamStart param_1)
   DynEntityDef *pDVar3;
   ClientEntityLinkToDef *pCVar4;
   
-  Load_Stream(param_1,varDynEntityDef,0x50);
+  Load_Stream(streamStart,varDynEntityDef,0x50);
   ppXVar2 = varXModelPtr;
   varXModelPtr = &varDynEntityDef->baseModel;
   Load_XModelPtr(NotAtStart);
@@ -3715,10 +3715,10 @@ void __cdecl Load_DynEntityDef(DBStreamStart param_1)
 // global varFxParticleSimAnimationParticleDataIndex 148db6f00 HighGlobal FxParticleSimAnimationParticleDataIndex * (8)
 
 void __cdecl
-Load_FxParticleSimAnimationParticleDataIndexArray(DBStreamStart param_1,ulong64 param_2)
+Load_FxParticleSimAnimationParticleDataIndexArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleDataIndex,param_2 * 2);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleDataIndex,count * 2);
   return;
 }
 
@@ -3729,13 +3729,13 @@ Load_FxParticleSimAnimationParticleDataIndexArray(DBStreamStart param_1,ulong64 
 
 /* WARNING: Enum "FootstepAnimType": Some values do not have unique names */
 
-void __cdecl Postload_FootstepAnimType(DBStreamStart param_1)
+void __cdecl Postload_FootstepAnimType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varFootstepAnimType != (FootstepAnimType *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFootstepAnimType,4);
+  if (streamStart != (varFootstepAnimType != (FootstepAnimType *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFootstepAnimType,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -3762,10 +3762,10 @@ FootstepAnimType * __cdecl AllocPostload_FootstepAnimType(void)
 
 /* WARNING: Enum "FootstepAnimType": Some values do not have unique names */
 
-void __cdecl Postload_FootstepAnimTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FootstepAnimTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFootstepAnimType,param_2 * 4);
+  Postload_Stream(streamStart,varFootstepAnimType,count * 4);
   return;
 }
 
@@ -3775,11 +3775,11 @@ void __cdecl Postload_FootstepAnimTypeArray(DBStreamStart param_1,ulong64 param_
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
 void __cdecl
-Load_FxParticleSimAnimationParticleDataIndexStream(DBStreamStart param_1,ulong64 param_2)
+Load_FxParticleSimAnimationParticleDataIndexStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxParticleSimAnimationParticleDataIndex,2);
       varFxParticleSimAnimationParticleDataIndex =
            (FxParticleSimAnimationParticleDataIndex *)g_streamPosGlob.pos;
@@ -3795,10 +3795,10 @@ Load_FxParticleSimAnimationParticleDataIndexStream(DBStreamStart param_1,ulong64
 // 1409375C0  Load_FxParticleSimAnimationFrame  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:1466)
 // global varFxParticleSimAnimationFrame 148db6f08 HighGlobal FxParticleSimAnimationFrame * (8)
 
-void __cdecl Load_FxParticleSimAnimationFrame(DBStreamStart param_1)
+void __cdecl Load_FxParticleSimAnimationFrame(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationFrame,8);
+  Load_Stream(streamStart,varFxParticleSimAnimationFrame,8);
   return;
 }
 
@@ -3810,16 +3810,16 @@ void __cdecl Load_FxParticleSimAnimationFrame(DBStreamStart param_1)
 
 /* WARNING: Enum "FootstepAnimType": Some values do not have unique names */
 
-void __cdecl Postload_FootstepAnimTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FootstepAnimTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0x5c3,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFootstepAnimType != (FootstepAnimType *)g_streamPosGlob.pos) {
@@ -3828,7 +3828,7 @@ void __cdecl Postload_FootstepAnimTypeStream(DBStreamStart param_1,ulong64 param
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFootstepAnimType = (FootstepAnimType *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -3843,15 +3843,15 @@ void __cdecl Postload_FootstepAnimTypeStream(DBStreamStart param_1,ulong64 param
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db7088 0 1
 
-void __cdecl Postload_SuitAnimEntry(DBStreamStart param_1)
+void __cdecl Postload_SuitAnimEntry(DBStreamStart streamStart)
 
 {
   XAnimParts **ppXVar1;
   
-  if (param_1 != (varSuitAnimEntry != (SuitAnimEntry *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSuitAnimEntry,0x18);
+  if (streamStart != (varSuitAnimEntry != (SuitAnimEntry *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSuitAnimEntry,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   ppXVar1 = varXAnimPartsPtr;
@@ -3877,10 +3877,10 @@ FxParticleSimAnimationFrame * __cdecl AllocLoad_FxParticleSimAnimationFrame(void
 // 1409375E0  Load_FxParticleSimAnimationFrameArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:1531)
 // global varFxParticleSimAnimationFrame 148db6f08 HighGlobal FxParticleSimAnimationFrame * (8)
 
-void __cdecl Load_FxParticleSimAnimationFrameArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxParticleSimAnimationFrameArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationFrame,param_2 * 8);
+  Load_Stream(streamStart,varFxParticleSimAnimationFrame,count * 8);
   return;
 }
 
@@ -3889,11 +3889,11 @@ void __cdecl Load_FxParticleSimAnimationFrameArray(DBStreamStart param_1,ulong64
 // global varFxParticleSimAnimationFrame unique:1000007c HighGlobal FxParticleSimAnimationFrame * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxParticleSimAnimationFrameStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxParticleSimAnimationFrameStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxParticleSimAnimationFrame,8);
       varFxParticleSimAnimationFrame = (FxParticleSimAnimationFrame *)g_streamPosGlob.pos;
     }
@@ -3908,10 +3908,10 @@ void __cdecl Load_FxParticleSimAnimationFrameStream(DBStreamStart param_1,ulong6
 // 1409376A0  Load_FxParticleSimAnimationHeader  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:1566)
 // global varFxParticleSimAnimationHeader 148db6f10 HighGlobal FxParticleSimAnimationHeader * (8)
 
-void __cdecl Load_FxParticleSimAnimationHeader(DBStreamStart param_1)
+void __cdecl Load_FxParticleSimAnimationHeader(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationHeader,0x3c);
+  Load_Stream(streamStart,varFxParticleSimAnimationHeader,0x3c);
   return;
 }
 
@@ -3934,23 +3934,23 @@ SuitAnimEntry * __cdecl AllocPostload_SuitAnimEntry(void)
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db7088 0 1
 
-void __cdecl Postload_SuitAnimEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SuitAnimEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
-  SuitAnimEntry *pSVar2;
+  SuitAnimEntry *ptr;
   
-  Postload_Stream(param_1,varSuitAnimEntry,param_2 * 0x18);
-  pSVar2 = varSuitAnimEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSuitAnimEntry = pSVar2;
-    if (pSVar2 == (SuitAnimEntry *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar2,0x18);
+  Postload_Stream(streamStart,varSuitAnimEntry,count * 0x18);
+  ptr = varSuitAnimEntry;
+  for (; count != 0; count = count - 1) {
+    varSuitAnimEntry = ptr;
+    if (ptr == (SuitAnimEntry *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
     }
     ppXVar1 = varXAnimPartsPtr;
     varXAnimPartsPtr = &varSuitAnimEntry->anim;
     Postload_XAnimPartsPtr(NotAtStart);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varXAnimPartsPtr = ppXVar1;
   }
   return;
@@ -3964,18 +3964,18 @@ void __cdecl Postload_SuitAnimEntryArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRADD 14c89a340 24 1
 // ptradd PTRSUB 148db7088 0 1
 
-void __cdecl Postload_SuitAnimEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SuitAnimEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0x654,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSuitAnimEntry != (SuitAnimEntry *)g_streamPosGlob.pos) {
@@ -3987,7 +3987,7 @@ void __cdecl Postload_SuitAnimEntryStream(DBStreamStart param_1,ulong64 param_2)
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x18;
     varXAnimPartsPtr = &varSuitAnimEntry->anim;
     Postload_XAnimPartsPtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitAnimEntry = (SuitAnimEntry *)g_streamPosGlob.pos;
     varXAnimPartsPtr = ppXVar1;
   }
@@ -4005,15 +4005,15 @@ void __cdecl Postload_SuitAnimEntryStream(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitGestureEntry(DBStreamStart param_1)
+void __cdecl Postload_SuitGestureEntry(DBStreamStart streamStart)
 
 {
   Gesture **ppGVar1;
   
-  if (param_1 != (varSuitGestureEntry != (SuitGestureEntry *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSuitGestureEntry,0x10);
+  if (streamStart != (varSuitGestureEntry != (SuitGestureEntry *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSuitGestureEntry,0x10);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x10);
   }
   ppGVar1 = varGesturePtr;
@@ -4046,23 +4046,23 @@ SuitGestureEntry * __cdecl AllocPostload_SuitGestureEntry(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitGestureEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SuitGestureEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture **ppGVar1;
-  SuitGestureEntry *pSVar2;
+  SuitGestureEntry *ptr;
   
-  Postload_Stream(param_1,varSuitGestureEntry,param_2 << 4);
-  pSVar2 = varSuitGestureEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSuitGestureEntry = pSVar2;
-    if (pSVar2 == (SuitGestureEntry *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar2,0x10);
+  Postload_Stream(streamStart,varSuitGestureEntry,count << 4);
+  ptr = varSuitGestureEntry;
+  for (; count != 0; count = count - 1) {
+    varSuitGestureEntry = ptr;
+    if (ptr == (SuitGestureEntry *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x10);
     }
     ppGVar1 = varGesturePtr;
     varGesturePtr = &varSuitGestureEntry->gesture;
     Postload_GesturePtr(NotAtStart);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varGesturePtr = ppGVar1;
   }
   return;
@@ -4078,18 +4078,18 @@ void __cdecl Postload_SuitGestureEntryArray(DBStreamStart param_1,ulong64 param_
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitGestureEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SuitGestureEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture **ppGVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0x6b7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSuitGestureEntry != (SuitGestureEntry *)g_streamPosGlob.pos) {
@@ -4101,7 +4101,7 @@ void __cdecl Postload_SuitGestureEntryStream(DBStreamStart param_1,ulong64 param
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x10;
     varGesturePtr = &varSuitGestureEntry->gesture;
     Postload_GesturePtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitGestureEntry = (SuitGestureEntry *)g_streamPosGlob.pos;
     varGesturePtr = ppGVar1;
   }
@@ -4126,10 +4126,10 @@ GestureDirectionalSettings * __cdecl AllocLoad_GestureDirectionalSettings(void)
 // 1409385B0  Load_GestureDirectionalSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:1730)
 // global varGestureDirectionalSettings 148db6f80 HighGlobal GestureDirectionalSettings * (8)
 
-void __cdecl Load_GestureDirectionalSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureDirectionalSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGestureDirectionalSettings,param_2 * 0x44);
+  Load_Stream(streamStart,varGestureDirectionalSettings,count * 0x44);
   return;
 }
 
@@ -4152,119 +4152,119 @@ void __cdecl Load_GestureDirectionalSettingsArray(DBStreamStart param_1,ulong64 
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitAnimPerWeapClass(DBStreamStart param_1)
+void __cdecl Postload_SuitAnimPerWeapClass(DBStreamStart streamStart)
 
 {
-  SuitAnimEntry *pSVar1;
-  SuitGestureEntry *pSVar2;
-  XAnimParts **ppXVar3;
-  CinematicMotionDef **ppCVar4;
-  Gesture **ppGVar5;
-  SuitAnimEntry *pSVar6;
-  SuitGestureEntry *pSVar7;
-  SuitAnimPerWeapClass *pSVar8;
-  SuitAnimEntry *pSVar9;
-  SuitGestureEntry *pSVar10;
-  ulonglong uVar11;
+  SuitAnimEntry *ptr;
+  SuitGestureEntry *ptr_00;
+  XAnimParts **ppXVar1;
+  CinematicMotionDef **ppCVar2;
+  Gesture **ppGVar3;
+  SuitAnimEntry *pSVar4;
+  SuitGestureEntry *pSVar5;
+  SuitAnimPerWeapClass *pSVar6;
+  SuitAnimEntry *pSVar7;
+  SuitGestureEntry *pSVar8;
+  ulonglong uVar9;
   
-  if (param_1 != (varSuitAnimPerWeapClass != (SuitAnimPerWeapClass *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSuitAnimPerWeapClass,0x1a68);
+  if (streamStart != (varSuitAnimPerWeapClass != (SuitAnimPerWeapClass *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSuitAnimPerWeapClass,0x1a68);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x1a68);
   }
-  pSVar8 = varSuitAnimPerWeapClass;
-  pSVar9 = varSuitAnimPerWeapClass->anims;
-  if (pSVar9 != (SuitAnimEntry *)0x0) {
-    if (pSVar9 == (SuitAnimEntry *)0xffffffffffffffff) {
+  pSVar6 = varSuitAnimPerWeapClass;
+  pSVar7 = varSuitAnimPerWeapClass->anims;
+  if (pSVar7 != (SuitAnimEntry *)0x0) {
+    if (pSVar7 == (SuitAnimEntry *)0xffffffffffffffff) {
       DB_PushSharedData();
     }
-    else if (pSVar9 != (SuitAnimEntry *)0xfffffffffffffffe) {
-      pSVar9 = DB_ResolvePackedOffsetAddress((ulong64)pSVar9);
-      pSVar8->anims = pSVar9;
+    else if (pSVar7 != (SuitAnimEntry *)0xfffffffffffffffe) {
+      pSVar7 = DB_ResolvePackedOffsetAddress((ulong64)pSVar7);
+      pSVar6->anims = pSVar7;
       goto LAB_14094af53;
     }
-    pSVar6 = varSuitAnimEntry;
+    pSVar4 = varSuitAnimEntry;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pSVar8->anims = (SuitAnimEntry *)g_streamPosGlob.pos;
+    pSVar6->anims = (SuitAnimEntry *)g_streamPosGlob.pos;
     varSuitAnimEntry = (SuitAnimEntry *)g_streamPosGlob.pos;
-    uVar11 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
-    pSVar1 = (SuitAnimEntry *)g_streamPosGlob.pos;
-    if (uVar11 * 3 != 0) {
-      if (0x7fffffff < uVar11 * 0x18) {
+    uVar9 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
+    ptr = (SuitAnimEntry *)g_streamPosGlob.pos;
+    if (uVar9 * 3 != 0) {
+      if (0x7fffffff < uVar9 * 0x18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar11 * 0x18);
-      pSVar1 = varSuitAnimEntry;
+      DB_IncStreamPos(uVar9 * 0x18);
+      ptr = varSuitAnimEntry;
     }
-    for (; uVar11 != 0; uVar11 = uVar11 - 1) {
-      varSuitAnimEntry = pSVar1;
-      if (pSVar1 == (SuitAnimEntry *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar1,0x18);
+    for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+      varSuitAnimEntry = ptr;
+      if (ptr == (SuitAnimEntry *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
       }
-      ppXVar3 = varXAnimPartsPtr;
+      ppXVar1 = varXAnimPartsPtr;
       varXAnimPartsPtr = &varSuitAnimEntry->anim;
       Postload_XAnimPartsPtr(NotAtStart);
-      varXAnimPartsPtr = ppXVar3;
-      pSVar1 = pSVar1 + 1;
+      varXAnimPartsPtr = ppXVar1;
+      ptr = ptr + 1;
     }
-    varSuitAnimEntry = pSVar6;
-    if (pSVar9 == (SuitAnimEntry *)0xffffffffffffffff) {
+    varSuitAnimEntry = pSVar4;
+    if (pSVar7 == (SuitAnimEntry *)0xffffffffffffffff) {
       DB_PopSharedData();
     }
   }
 LAB_14094af53:
-  pSVar8 = varSuitAnimPerWeapClass;
-  pSVar10 = varSuitAnimPerWeapClass->gestures;
-  if (pSVar10 != (SuitGestureEntry *)0x0) {
-    if (pSVar10 == (SuitGestureEntry *)0xffffffffffffffff) {
+  pSVar6 = varSuitAnimPerWeapClass;
+  pSVar8 = varSuitAnimPerWeapClass->gestures;
+  if (pSVar8 != (SuitGestureEntry *)0x0) {
+    if (pSVar8 == (SuitGestureEntry *)0xffffffffffffffff) {
       DB_PushSharedData();
     }
-    else if (pSVar10 != (SuitGestureEntry *)0xfffffffffffffffe) {
-      pSVar10 = DB_ResolvePackedOffsetAddress((ulong64)pSVar10);
-      pSVar8->gestures = pSVar10;
+    else if (pSVar8 != (SuitGestureEntry *)0xfffffffffffffffe) {
+      pSVar8 = DB_ResolvePackedOffsetAddress((ulong64)pSVar8);
+      pSVar6->gestures = pSVar8;
       goto LAB_14094b079;
     }
-    pSVar7 = varSuitGestureEntry;
+    pSVar5 = varSuitGestureEntry;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pSVar8->gestures = (SuitGestureEntry *)g_streamPosGlob.pos;
+    pSVar6->gestures = (SuitGestureEntry *)g_streamPosGlob.pos;
     varSuitGestureEntry = (SuitGestureEntry *)g_streamPosGlob.pos;
-    uVar11 = (ulonglong)varSuitAnimPerWeapClass->numGestures;
-    pSVar2 = (SuitGestureEntry *)g_streamPosGlob.pos;
-    if (uVar11 != 0) {
-      if (0x7fffffff < uVar11 << 4) {
+    uVar9 = (ulonglong)varSuitAnimPerWeapClass->numGestures;
+    ptr_00 = (SuitGestureEntry *)g_streamPosGlob.pos;
+    if (uVar9 != 0) {
+      if (0x7fffffff < uVar9 << 4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar11 << 4);
-      pSVar2 = varSuitGestureEntry;
+      DB_IncStreamPos(uVar9 << 4);
+      ptr_00 = varSuitGestureEntry;
     }
-    for (; uVar11 != 0; uVar11 = uVar11 - 1) {
-      varSuitGestureEntry = pSVar2;
-      if (pSVar2 == (SuitGestureEntry *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar2,0x10);
+    for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+      varSuitGestureEntry = ptr_00;
+      if (ptr_00 == (SuitGestureEntry *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr_00,0x10);
       }
-      ppGVar5 = varGesturePtr;
+      ppGVar3 = varGesturePtr;
       varGesturePtr = &varSuitGestureEntry->gesture;
       Postload_GesturePtr(NotAtStart);
-      varGesturePtr = ppGVar5;
-      pSVar2 = pSVar2 + 1;
+      varGesturePtr = ppGVar3;
+      ptr_00 = ptr_00 + 1;
     }
-    varSuitGestureEntry = pSVar7;
-    if (pSVar10 == (SuitGestureEntry *)0xffffffffffffffff) {
+    varSuitGestureEntry = pSVar5;
+    if (pSVar8 == (SuitGestureEntry *)0xffffffffffffffff) {
       DB_PopSharedData();
     }
   }
 LAB_14094b079:
-  ppCVar4 = varCinematicMotionDefPtr;
+  ppCVar2 = varCinematicMotionDefPtr;
   varCinematicMotionDefPtr = &varSuitAnimPerWeapClass->cinematicMotion;
   Postload_CinematicMotionDefPtr(NotAtStart);
-  varCinematicMotionDefPtr = ppCVar4;
+  varCinematicMotionDefPtr = ppCVar2;
   return;
 }
 
@@ -4273,11 +4273,11 @@ LAB_14094b079:
 // global varGestureDirectionalSettings unique:1000007c HighGlobal GestureDirectionalSettings * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GestureDirectionalSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureDirectionalSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGestureDirectionalSettings,0x44);
       varGestureDirectionalSettings = (GestureDirectionalSettings *)g_streamPosGlob.pos;
     }
@@ -4294,12 +4294,12 @@ void __cdecl Load_GestureDirectionalSettingsStream(DBStreamStart param_1,ulong64
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Load_GestureIKTargetSettings(DBStreamStart param_1)
+void __cdecl Load_GestureIKTargetSettings(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   
-  Load_Stream(param_1,varGestureIKTargetSettings,4);
+  Load_Stream(streamStart,varGestureIKTargetSettings,4);
   psVar1 = varscr_string_t;
   varscr_string_t = &varGestureIKTargetSettings->targetEntityBoneName;
   Load_scr_string_t(NotAtStart);
@@ -4325,21 +4325,21 @@ GestureIKTargetSettings * __cdecl AllocLoad_GestureIKTargetSettings(void)
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Load_GestureIKTargetSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureIKTargetSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
-  GestureIKTargetSettings *pGVar2;
+  GestureIKTargetSettings *ptr;
   
-  Load_Stream(param_1,varGestureIKTargetSettings,param_2 * 4);
-  pGVar2 = varGestureIKTargetSettings;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGestureIKTargetSettings = pGVar2;
-    Load_Stream(NotAtStart,pGVar2,4);
+  Load_Stream(streamStart,varGestureIKTargetSettings,count * 4);
+  ptr = varGestureIKTargetSettings;
+  for (; count != 0; count = count - 1) {
+    varGestureIKTargetSettings = ptr;
+    Load_Stream(NotAtStart,ptr,4);
     psVar1 = varscr_string_t;
     varscr_string_t = &varGestureIKTargetSettings->targetEntityBoneName;
     Load_scr_string_t(NotAtStart);
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
     varscr_string_t = psVar1;
   }
   return;
@@ -4352,13 +4352,13 @@ void __cdecl Load_GestureIKTargetSettingsArray(DBStreamStart param_1,ulong64 par
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Load_GestureIKTargetSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureIKTargetSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGestureIKTargetSettings,4);
       psVar1 = varscr_string_t;
       varscr_string_t = &varGestureIKTargetSettings->targetEntityBoneName;
@@ -4385,7 +4385,7 @@ void __cdecl Load_GestureIKTargetSettingsStream(DBStreamStart param_1,ulong64 pa
 // ptradd PTRSUB 148db6f90 648 1
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Load_Gesture(DBStreamStart param_1)
+void __cdecl Load_Gesture(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -4396,7 +4396,7 @@ void __cdecl Load_Gesture(DBStreamStart param_1)
   XAnimParts **ppXVar6;
   
   DB_PatchMem_PushAsset(0x24,varGesture);
-  Load_Stream(param_1,varGesture,0x290);
+  Load_Stream(streamStart,varGesture,0x290);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varGesture->name;
@@ -4456,14 +4456,14 @@ SndBank * __cdecl AllocLoad_SndBank(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
   
-  Load_Stream(param_1,varSndBank,param_2 << 9);
+  Load_Stream(streamStart,varSndBank,count << 9);
   pSVar1 = varSndBank;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSndBank = pSVar1;
     Load_SndBank(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -4478,15 +4478,15 @@ void __cdecl Load_SndBankArray(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0x7af,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_SndBank(AtStart);
     varSndBank = (SndBank *)g_streamPosGlob.pos;
   }
@@ -4501,13 +4501,13 @@ void __cdecl Load_SndBankStream(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankResident(DBStreamStart param_1)
+void __cdecl Load_SndBankResident(DBStreamStart streamStart)
 
 {
   SndBank *pSVar1;
   
   DB_PatchMem_PushAsset(0x11,varSndBankResident);
-  Load_Stream(param_1,varSndBankResident,0x200);
+  Load_Stream(streamStart,varSndBankResident,0x200);
   DB_PushStreamPos(8);
   pSVar1 = varSndBank;
   varSndBank = &varSndBankResident->bank;
@@ -4534,10 +4534,10 @@ FxParticleSimAnimationHeader * __cdecl AllocLoad_FxParticleSimAnimationHeader(vo
 // 1409376C0  Load_FxParticleSimAnimationHeaderArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:1999)
 // global varFxParticleSimAnimationHeader 148db6f10 HighGlobal FxParticleSimAnimationHeader * (8)
 
-void __cdecl Load_FxParticleSimAnimationHeaderArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxParticleSimAnimationHeaderArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationHeader,param_2 * 0x3c);
+  Load_Stream(streamStart,varFxParticleSimAnimationHeader,count * 0x3c);
   return;
 }
 
@@ -4560,11 +4560,11 @@ SndBankResident * __cdecl AllocLoad_SndBankResident(void)
 // global varFxParticleSimAnimationHeader unique:1000007c HighGlobal FxParticleSimAnimationHeader * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxParticleSimAnimationHeaderStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxParticleSimAnimationHeaderStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxParticleSimAnimationHeader,0x3c);
       varFxParticleSimAnimationHeader = (FxParticleSimAnimationHeader *)g_streamPosGlob.pos;
     }
@@ -4611,17 +4611,17 @@ DynEntityDef * __cdecl AllocLoad_DynEntityDef(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankResidentArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankResidentArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
-  SndBankResident *pSVar2;
+  SndBankResident *data;
   
-  Load_Stream(param_1,varSndBankResident,param_2 << 9);
-  pSVar2 = varSndBankResident;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankResident = pSVar2;
-    DB_PatchMem_PushAsset(0x11,pSVar2);
+  Load_Stream(streamStart,varSndBankResident,count << 9);
+  data = varSndBankResident;
+  for (; count != 0; count = count - 1) {
+    varSndBankResident = data;
+    DB_PatchMem_PushAsset(0x11,data);
     Load_Stream(NotAtStart,varSndBankResident,0x200);
     DB_PushStreamPos(8);
     pSVar1 = varSndBank;
@@ -4630,7 +4630,7 @@ void __cdecl Load_SndBankResidentArray(DBStreamStart param_1,ulong64 param_2)
     varSndBank = pSVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar2 = pSVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4682,7 +4682,7 @@ SuitAnimPerWeapClass * __cdecl AllocPostload_SuitAnimPerWeapClass(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_FxParticleSimAnimation(DBStreamStart param_1)
+void __cdecl Load_FxParticleSimAnimation(DBStreamStart streamStart)
 
 {
   vec4_t *pvVar1;
@@ -4697,7 +4697,7 @@ void __cdecl Load_FxParticleSimAnimation(DBStreamStart param_1)
   ulonglong uVar10;
   
   DB_PatchMem_PushAsset(0x3e,varFxParticleSimAnimation);
-  Load_Stream(param_1,varFxParticleSimAnimation,0x78);
+  Load_Stream(streamStart,varFxParticleSimAnimation,0x78);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varFxParticleSimAnimation->name;
@@ -4800,23 +4800,23 @@ void __cdecl Load_FxParticleSimAnimation(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Load_DynEntityDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientEntityLinkToDef *pCVar1;
   XModel **ppXVar2;
   DynEntityDef *pDVar3;
   ClientEntityLinkToDef *pCVar4;
-  DynEntityDef *pDVar5;
+  DynEntityDef *ptr;
   
-  Load_Stream(param_1,varDynEntityDef,param_2 * 0x50);
-  pDVar5 = varDynEntityDef;
+  Load_Stream(streamStart,varDynEntityDef,count * 0x50);
+  ptr = varDynEntityDef;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varDynEntityDef = pDVar5;
-    Load_Stream(NotAtStart,pDVar5,0x50);
+    varDynEntityDef = ptr;
+    Load_Stream(NotAtStart,ptr,0x50);
     ppXVar2 = varXModelPtr;
     varXModelPtr = &varDynEntityDef->baseModel;
     Load_XModelPtr(NotAtStart);
@@ -4842,8 +4842,8 @@ void __cdecl Load_DynEntityDefArray(DBStreamStart param_1,ulong64 param_2)
       }
     }
 LAB_14093669f:
-    pDVar5 = pDVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -4853,14 +4853,14 @@ LAB_14093669f:
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitAnimPerWeapClassArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SuitAnimPerWeapClassArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SuitAnimPerWeapClass *pSVar1;
   
-  Postload_Stream(param_1,varSuitAnimPerWeapClass,param_2 * 0x1a68);
+  Postload_Stream(streamStart,varSuitAnimPerWeapClass,count * 0x1a68);
   pSVar1 = varSuitAnimPerWeapClass;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSuitAnimPerWeapClass = pSVar1;
     Postload_SuitAnimPerWeapClass(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -4877,13 +4877,13 @@ void __cdecl Postload_SuitAnimPerWeapClassArray(DBStreamStart param_1,ulong64 pa
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankResidentStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankResidentStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x11,varSndBankResident);
       Load_Stream(AtStart,varSndBankResident,0x200);
       DB_PushStreamPos(8);
@@ -4927,7 +4927,7 @@ void __cdecl Load_SndBankResidentStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Load_DynEntityDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_DynEntityDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientEntityLinkToDef *pCVar1;
@@ -4935,13 +4935,13 @@ void __cdecl Load_DynEntityDefStream(DBStreamStart param_1,ulong64 param_2)
   DynEntityDef *pDVar3;
   ClientEntityLinkToDef *pCVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0x80f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varDynEntityDef,0x50);
@@ -4970,7 +4970,7 @@ void __cdecl Load_DynEntityDefStream(DBStreamStart param_1,ulong64 param_2)
       }
     }
 LAB_140936809:
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntityDef = (DynEntityDef *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -4983,13 +4983,13 @@ LAB_140936809:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankTransient(DBStreamStart param_1)
+void __cdecl Load_SndBankTransient(DBStreamStart streamStart)
 
 {
   SndBank *pSVar1;
   
   DB_PatchMem_PushAsset(0x12,varSndBankTransient);
-  Load_Stream(param_1,varSndBankTransient,0x200);
+  Load_Stream(streamStart,varSndBankTransient,0x200);
   DB_PushStreamPos(8);
   pSVar1 = varSndBank;
   varSndBank = &varSndBankTransient->bank;
@@ -5020,28 +5020,28 @@ void __cdecl Load_SndBankTransient(DBStreamStart param_1)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitAnimPerWeapClassStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SuitAnimPerWeapClassStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  SuitAnimEntry *pSVar1;
-  SuitGestureEntry *pSVar2;
-  XAnimParts **ppXVar3;
-  CinematicMotionDef **ppCVar4;
-  Gesture **ppGVar5;
-  SuitAnimEntry *pSVar6;
-  SuitGestureEntry *pSVar7;
-  SuitAnimPerWeapClass *pSVar8;
-  SuitAnimEntry *pSVar9;
-  SuitGestureEntry *pSVar10;
-  ulonglong uVar11;
+  SuitAnimEntry *ptr;
+  SuitGestureEntry *ptr_00;
+  XAnimParts **ppXVar1;
+  CinematicMotionDef **ppCVar2;
+  Gesture **ppGVar3;
+  SuitAnimEntry *pSVar4;
+  SuitGestureEntry *pSVar5;
+  SuitAnimPerWeapClass *pSVar6;
+  SuitAnimEntry *pSVar7;
+  SuitGestureEntry *pSVar8;
+  ulonglong uVar9;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0x814,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSuitAnimPerWeapClass != (SuitAnimPerWeapClass *)g_streamPosGlob.pos) {
@@ -5053,101 +5053,101 @@ void __cdecl Postload_SuitAnimPerWeapClassStream(DBStreamStart param_1,ulong64 p
                          ASSERT_TYPE_ASSERT,"(g_streamPosGlob.pos)","%s");
     }
     DB_CheckCanIncStreamPos(0x1a68);
-    pSVar8 = varSuitAnimPerWeapClass;
+    pSVar6 = varSuitAnimPerWeapClass;
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x1a68;
-    pSVar9 = varSuitAnimPerWeapClass->anims;
-    if (pSVar9 != (SuitAnimEntry *)0x0) {
-      if (pSVar9 == (SuitAnimEntry *)0xffffffffffffffff) {
+    pSVar7 = varSuitAnimPerWeapClass->anims;
+    if (pSVar7 != (SuitAnimEntry *)0x0) {
+      if (pSVar7 == (SuitAnimEntry *)0xffffffffffffffff) {
         DB_PushSharedData();
       }
-      else if (pSVar9 != (SuitAnimEntry *)0xfffffffffffffffe) {
-        pSVar9 = DB_ResolvePackedOffsetAddress((ulong64)pSVar9);
-        pSVar8->anims = pSVar9;
+      else if (pSVar7 != (SuitAnimEntry *)0xfffffffffffffffe) {
+        pSVar7 = DB_ResolvePackedOffsetAddress((ulong64)pSVar7);
+        pSVar6->anims = pSVar7;
         goto LAB_14094b406;
       }
-      pSVar6 = varSuitAnimEntry;
+      pSVar4 = varSuitAnimEntry;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pSVar8->anims = (SuitAnimEntry *)g_streamPosGlob.pos;
+      pSVar6->anims = (SuitAnimEntry *)g_streamPosGlob.pos;
       varSuitAnimEntry = (SuitAnimEntry *)g_streamPosGlob.pos;
-      uVar11 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
-      pSVar1 = (SuitAnimEntry *)g_streamPosGlob.pos;
-      if (uVar11 * 3 != 0) {
-        if (0x7fffffff < uVar11 * 0x18) {
+      uVar9 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
+      ptr = (SuitAnimEntry *)g_streamPosGlob.pos;
+      if (uVar9 * 3 != 0) {
+        if (0x7fffffff < uVar9 * 0x18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar11 * 0x18);
-        pSVar1 = varSuitAnimEntry;
+        DB_IncStreamPos(uVar9 * 0x18);
+        ptr = varSuitAnimEntry;
       }
-      for (; uVar11 != 0; uVar11 = uVar11 - 1) {
-        varSuitAnimEntry = pSVar1;
-        if (pSVar1 == (SuitAnimEntry *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar1,0x18);
+      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varSuitAnimEntry = ptr;
+        if (ptr == (SuitAnimEntry *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
         }
-        ppXVar3 = varXAnimPartsPtr;
+        ppXVar1 = varXAnimPartsPtr;
         varXAnimPartsPtr = &varSuitAnimEntry->anim;
         Postload_XAnimPartsPtr(NotAtStart);
-        varXAnimPartsPtr = ppXVar3;
-        pSVar1 = pSVar1 + 1;
+        varXAnimPartsPtr = ppXVar1;
+        ptr = ptr + 1;
       }
-      varSuitAnimEntry = pSVar6;
-      if (pSVar9 == (SuitAnimEntry *)0xffffffffffffffff) {
+      varSuitAnimEntry = pSVar4;
+      if (pSVar7 == (SuitAnimEntry *)0xffffffffffffffff) {
         DB_PopSharedData();
       }
     }
 LAB_14094b406:
-    pSVar8 = varSuitAnimPerWeapClass;
-    pSVar10 = varSuitAnimPerWeapClass->gestures;
-    if (pSVar10 != (SuitGestureEntry *)0x0) {
-      if (pSVar10 == (SuitGestureEntry *)0xffffffffffffffff) {
+    pSVar6 = varSuitAnimPerWeapClass;
+    pSVar8 = varSuitAnimPerWeapClass->gestures;
+    if (pSVar8 != (SuitGestureEntry *)0x0) {
+      if (pSVar8 == (SuitGestureEntry *)0xffffffffffffffff) {
         DB_PushSharedData();
       }
-      else if (pSVar10 != (SuitGestureEntry *)0xfffffffffffffffe) {
-        pSVar10 = DB_ResolvePackedOffsetAddress((ulong64)pSVar10);
-        pSVar8->gestures = pSVar10;
+      else if (pSVar8 != (SuitGestureEntry *)0xfffffffffffffffe) {
+        pSVar8 = DB_ResolvePackedOffsetAddress((ulong64)pSVar8);
+        pSVar6->gestures = pSVar8;
         goto LAB_14094b52c;
       }
-      pSVar7 = varSuitGestureEntry;
+      pSVar5 = varSuitGestureEntry;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pSVar8->gestures = (SuitGestureEntry *)g_streamPosGlob.pos;
+      pSVar6->gestures = (SuitGestureEntry *)g_streamPosGlob.pos;
       varSuitGestureEntry = (SuitGestureEntry *)g_streamPosGlob.pos;
-      uVar11 = (ulonglong)varSuitAnimPerWeapClass->numGestures;
-      pSVar2 = (SuitGestureEntry *)g_streamPosGlob.pos;
-      if (uVar11 != 0) {
-        if (0x7fffffff < uVar11 << 4) {
+      uVar9 = (ulonglong)varSuitAnimPerWeapClass->numGestures;
+      ptr_00 = (SuitGestureEntry *)g_streamPosGlob.pos;
+      if (uVar9 != 0) {
+        if (0x7fffffff < uVar9 << 4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar11 << 4);
-        pSVar2 = varSuitGestureEntry;
+        DB_IncStreamPos(uVar9 << 4);
+        ptr_00 = varSuitGestureEntry;
       }
-      for (; uVar11 != 0; uVar11 = uVar11 - 1) {
-        varSuitGestureEntry = pSVar2;
-        if (pSVar2 == (SuitGestureEntry *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar2,0x10);
+      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varSuitGestureEntry = ptr_00;
+        if (ptr_00 == (SuitGestureEntry *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr_00,0x10);
         }
-        ppGVar5 = varGesturePtr;
+        ppGVar3 = varGesturePtr;
         varGesturePtr = &varSuitGestureEntry->gesture;
         Postload_GesturePtr(NotAtStart);
-        varGesturePtr = ppGVar5;
-        pSVar2 = pSVar2 + 1;
+        varGesturePtr = ppGVar3;
+        ptr_00 = ptr_00 + 1;
       }
-      varSuitGestureEntry = pSVar7;
-      if (pSVar10 == (SuitGestureEntry *)0xffffffffffffffff) {
+      varSuitGestureEntry = pSVar5;
+      if (pSVar8 == (SuitGestureEntry *)0xffffffffffffffff) {
         DB_PopSharedData();
       }
     }
 LAB_14094b52c:
-    ppCVar4 = varCinematicMotionDefPtr;
+    ppCVar2 = varCinematicMotionDefPtr;
     varCinematicMotionDefPtr = &varSuitAnimPerWeapClass->cinematicMotion;
     Postload_CinematicMotionDefPtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitAnimPerWeapClass = (SuitAnimPerWeapClass *)g_streamPosGlob.pos;
-    varCinematicMotionDefPtr = ppCVar4;
+    varCinematicMotionDefPtr = ppCVar2;
   } while( true );
 }
 
@@ -5156,13 +5156,13 @@ LAB_14094b52c:
 // global varDynEntityId 148db6fe0 HighGlobal uint * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_DynEntityId(DBStreamStart param_1)
+void __cdecl Postload_DynEntityId(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varDynEntityId != (uint *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varDynEntityId,4);
+  if (streamStart != (varDynEntityId != (uint *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varDynEntityId,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -5180,7 +5180,7 @@ void __cdecl Postload_DynEntityId(DBStreamStart param_1)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitAnimPackage(DBStreamStart param_1)
+void __cdecl Postload_SuitAnimPackage(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -5191,10 +5191,10 @@ void __cdecl Postload_SuitAnimPackage(DBStreamStart param_1)
   longlong lVar6;
   
   DB_PatchMem_PostLoad_PushAsset(0x43,varSuitAnimPackage);
-  if (param_1 != (varSuitAnimPackage != (SuitAnimPackage *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSuitAnimPackage,0x10);
+  if (streamStart != (varSuitAnimPackage != (SuitAnimPackage *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSuitAnimPackage,0x10);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x10);
   }
   DB_PushStreamPos(8);
@@ -5254,10 +5254,10 @@ uint * __cdecl AllocPostload_DynEntityId(void)
 // 140945400  Postload_DynEntityIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:2095)
 // global varDynEntityId 148db6fe0 HighGlobal uint * (8)
 
-void __cdecl Postload_DynEntityIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varDynEntityId,param_2 * 4);
+  Postload_Stream(streamStart,varDynEntityId,count * 4);
   return;
 }
 
@@ -5299,7 +5299,7 @@ SndBankTransient * __cdecl AllocLoad_SndBankTransient(void)
 // ptradd PTRSUB 148db6f90 648 1
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Load_GestureArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -5308,16 +5308,16 @@ void __cdecl Load_GestureArray(DBStreamStart param_1,ulong64 param_2)
   GestureIKTargetSettings *pGVar4;
   Gesture *pGVar5;
   XAnimParts **ppXVar6;
-  Gesture *pGVar7;
+  Gesture *data;
   
-  Load_Stream(param_1,varGesture,param_2 * 0x290);
-  pGVar7 = varGesture;
+  Load_Stream(streamStart,varGesture,count * 0x290);
+  data = varGesture;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varGesture = pGVar7;
-    DB_PatchMem_PushAsset(0x24,pGVar7);
+    varGesture = data;
+    DB_PatchMem_PushAsset(0x24,data);
     Load_Stream(NotAtStart,varGesture,0x290);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -5355,8 +5355,8 @@ LAB_14093849f:
     varGestureIKTargetSettings = pGVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pGVar7 = pGVar7 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -5368,17 +5368,17 @@ LAB_14093849f:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankTransientArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankTransientArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
-  SndBankTransient *pSVar2;
+  SndBankTransient *data;
   
-  Load_Stream(param_1,varSndBankTransient,param_2 << 9);
-  pSVar2 = varSndBankTransient;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankTransient = pSVar2;
-    DB_PatchMem_PushAsset(0x12,pSVar2);
+  Load_Stream(streamStart,varSndBankTransient,count << 9);
+  data = varSndBankTransient;
+  for (; count != 0; count = count - 1) {
+    varSndBankTransient = data;
+    DB_PatchMem_PushAsset(0x12,data);
     Load_Stream(NotAtStart,varSndBankTransient,0x200);
     DB_PushStreamPos(8);
     pSVar1 = varSndBank;
@@ -5387,7 +5387,7 @@ void __cdecl Load_SndBankTransientArray(DBStreamStart param_1,ulong64 param_2)
     varSndBank = pSVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar2 = pSVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -5398,16 +5398,16 @@ void __cdecl Load_SndBankTransientArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_DynEntityIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0x847,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varDynEntityId != (uint *)g_streamPosGlob.pos) {
@@ -5416,7 +5416,7 @@ void __cdecl Postload_DynEntityIdStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntityId = (uint *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -5431,13 +5431,13 @@ void __cdecl Postload_DynEntityIdStream(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Postload_DynEntityListId(DBStreamStart param_1)
+void __cdecl Postload_DynEntityListId(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varDynEntityListId != (DynEntityListId *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varDynEntityListId,2);
+  if (streamStart != (varDynEntityListId != (DynEntityListId *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varDynEntityListId,2);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(2);
     return;
   }
@@ -5457,7 +5457,7 @@ void __cdecl Postload_DynEntityListId(DBStreamStart param_1)
 // ptradd PTRSUB 148db6f90 648 1
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Load_GestureStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GestureStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -5467,13 +5467,13 @@ void __cdecl Load_GestureStream(DBStreamStart param_1,ulong64 param_2)
   Gesture *pGVar5;
   XAnimParts **ppXVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0x854,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x24,varGesture);
@@ -5514,7 +5514,7 @@ LAB_140938fb9:
     varGestureIKTargetSettings = pGVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGesture = (Gesture *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5528,13 +5528,13 @@ LAB_140938fb9:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankTransientStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankTransientStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x12,varSndBankTransient);
       Load_Stream(AtStart,varSndBankTransient,0x200);
       DB_PushStreamPos(8);
@@ -5559,17 +5559,17 @@ void __cdecl Load_SndBankTransientStream(DBStreamStart param_1,ulong64 param_2)
 // global varGesture 148db6f90 HighGlobal Gesture * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GesturePtr(DBStreamStart param_1)
+void __cdecl Load_GesturePtr(DBStreamStart streamStart)
 
 {
   Gesture *pGVar1;
   Gesture *pGVar2;
-  Gesture **ppGVar3;
-  uchar *puVar4;
+  Gesture **gesture;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varGesturePtr,8);
+  Load_Stream(streamStart,varGesturePtr,8);
   DB_PushStreamPos(1);
-  ppGVar3 = varGesturePtr;
+  gesture = varGesturePtr;
   pGVar1 = *varGesturePtr;
   if (pGVar1 != (Gesture *)0x0) {
     if (pGVar1 == (Gesture *)0xffffffffffffffff) {
@@ -5584,17 +5584,17 @@ void __cdecl Load_GesturePtr(DBStreamStart param_1)
     pGVar2 = varGesture;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppGVar3 = (Gesture *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *gesture = (Gesture *)g_streamPosGlob.pos;
     varGesture = (Gesture *)g_streamPosGlob.pos;
     if (pGVar1 == (Gesture *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_Gesture(AtStart);
-    Load_GestureAsset(ppGVar3);
+    Load_GestureAsset(gesture);
     varGesture = pGVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(Gesture **)puVar4 = *ppGVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(Gesture **)puVar3 = *gesture;
     }
     if (pGVar1 == (Gesture *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5612,17 +5612,17 @@ void __cdecl Load_GesturePtr(DBStreamStart param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankResidentPtr(DBStreamStart param_1)
+void __cdecl Load_SndBankResidentPtr(DBStreamStart streamStart)
 
 {
   SndBankResident *pSVar1;
   SndBankResident *pSVar2;
-  SndBankResident **ppSVar3;
-  uchar *puVar4;
+  SndBankResident **sndBank;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varSndBankResidentPtr,8);
+  Load_Stream(streamStart,varSndBankResidentPtr,8);
   DB_PushStreamPos(1);
-  ppSVar3 = varSndBankResidentPtr;
+  sndBank = varSndBankResidentPtr;
   pSVar1 = *varSndBankResidentPtr;
   if (pSVar1 != (SndBankResident *)0x0) {
     if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
@@ -5637,17 +5637,17 @@ void __cdecl Load_SndBankResidentPtr(DBStreamStart param_1)
     pSVar2 = varSndBankResident;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (SndBankResident *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *sndBank = (SndBankResident *)g_streamPosGlob.pos;
     varSndBankResident = (SndBankResident *)g_streamPosGlob.pos;
     if (pSVar1 == (SndBankResident *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_SndBankResident(AtStart);
-    Load_SndBankResidentAsset(ppSVar3);
+    Load_SndBankResidentAsset(sndBank);
     varSndBankResident = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SndBankResident **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SndBankResident **)puVar3 = *sndBank;
     }
     if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5677,10 +5677,10 @@ DynEntityListId * __cdecl AllocPostload_DynEntityListId(void)
 
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Postload_DynEntityListIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityListIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varDynEntityListId,param_2 * 2);
+  Postload_Stream(streamStart,varDynEntityListId,count * 2);
   return;
 }
 
@@ -5704,14 +5704,14 @@ SuitAnimPackage * __cdecl AllocPostload_SuitAnimPackage(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitAnimPackageArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SuitAnimPackageArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SuitAnimPackage *pSVar1;
   
-  Postload_Stream(param_1,varSuitAnimPackage,param_2 << 4);
+  Postload_Stream(streamStart,varSuitAnimPackage,count << 4);
   pSVar1 = varSuitAnimPackage;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSuitAnimPackage = pSVar1;
     Postload_SuitAnimPackage(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -5727,16 +5727,16 @@ void __cdecl Postload_SuitAnimPackageArray(DBStreamStart param_1,ulong64 param_2
 
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Postload_DynEntityListIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityListIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0x893,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varDynEntityListId != (DynEntityListId *)g_streamPosGlob.pos) {
@@ -5745,7 +5745,7 @@ void __cdecl Postload_DynEntityListIdStream(DBStreamStart param_1,ulong64 param_
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(2);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 2;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntityListId = (DynEntityListId *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -5758,13 +5758,13 @@ void __cdecl Postload_DynEntityListIdStream(DBStreamStart param_1,ulong64 param_
 // global varDynEntityLocalId 148db6ff0 HighGlobal uint * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_DynEntityLocalId(DBStreamStart param_1)
+void __cdecl Postload_DynEntityLocalId(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varDynEntityLocalId != (uint *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varDynEntityLocalId,4);
+  if (streamStart != (varDynEntityLocalId != (uint *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varDynEntityLocalId,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -5783,7 +5783,7 @@ void __cdecl Postload_DynEntityLocalId(DBStreamStart param_1)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitAnimPackageStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SuitAnimPackageStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -5793,13 +5793,13 @@ void __cdecl Postload_SuitAnimPackageStream(DBStreamStart param_1,ulong64 param_
   SuitAnimPerWeapClass *pSVar5;
   longlong lVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0x8a1,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x43,varSuitAnimPackage);
@@ -5851,7 +5851,7 @@ void __cdecl Postload_SuitAnimPackageStream(DBStreamStart param_1,ulong64 param_
 LAB_14094ad04:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5876,23 +5876,23 @@ uint * __cdecl AllocPostload_DynEntityLocalId(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitAnimPackagePtr(DBStreamStart param_1)
+void __cdecl Postload_SuitAnimPackagePtr(DBStreamStart streamStart)
 
 {
   SuitAnimPackage *pSVar1;
   SuitAnimPackage *pSVar2;
-  SuitAnimPackage **ppSVar3;
-  uchar *puVar4;
+  SuitAnimPackage **suitAnimPackage;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varSuitAnimPackagePtr != (SuitAnimPackage **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSuitAnimPackagePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varSuitAnimPackagePtr != (SuitAnimPackage **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSuitAnimPackagePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppSVar3 = varSuitAnimPackagePtr;
+  suitAnimPackage = varSuitAnimPackagePtr;
   pSVar1 = *varSuitAnimPackagePtr;
   if (pSVar1 != (SuitAnimPackage *)0x0) {
     if (pSVar1 == (SuitAnimPackage *)0xffffffffffffffff) {
@@ -5906,16 +5906,16 @@ void __cdecl Postload_SuitAnimPackagePtr(DBStreamStart param_1)
     pSVar2 = varSuitAnimPackage;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppSVar3 = (SuitAnimPackage *)g_streamPosGlob.pos;
+    *suitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
     varSuitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
     if (pSVar1 == (SuitAnimPackage *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_SuitAnimPackage(AtStart);
-    Load_SuitAnimPackageAsset(ppSVar3);
+    Load_SuitAnimPackageAsset(suitAnimPackage);
     varSuitAnimPackage = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SuitAnimPackage **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SuitAnimPackage **)puVar3 = *suitAnimPackage;
     }
     if (pSVar1 == (SuitAnimPackage *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5942,10 +5942,10 @@ Gesture ** __cdecl AllocLoad_GesturePtr(void)
 // 140945760  Postload_DynEntityLocalIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:2225)
 // global varDynEntityLocalId 148db6ff0 HighGlobal uint * (8)
 
-void __cdecl Postload_DynEntityLocalIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityLocalIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varDynEntityLocalId,param_2 * 4);
+  Postload_Stream(streamStart,varDynEntityLocalId,count * 4);
   return;
 }
 
@@ -5969,25 +5969,25 @@ SndBankResident ** __cdecl AllocLoad_SndBankResidentPtr(void)
 // global varGesture 148db6f90 HighGlobal Gesture * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GesturePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GesturePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture *pGVar1;
   Gesture *pGVar2;
-  Gesture **ppGVar3;
-  uchar *puVar4;
-  Gesture **ppGVar5;
+  Gesture **gesture;
+  uchar *puVar3;
+  Gesture **ptr;
   
-  Load_Stream(param_1,varGesturePtr,param_2 * 8);
-  ppGVar5 = varGesturePtr;
+  Load_Stream(streamStart,varGesturePtr,count * 8);
+  ptr = varGesturePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varGesturePtr = ppGVar5;
-    Load_Stream(NotAtStart,ppGVar5,8);
+    varGesturePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppGVar3 = varGesturePtr;
+    gesture = varGesturePtr;
     pGVar1 = *varGesturePtr;
     if (pGVar1 != (Gesture *)0x0) {
       if (pGVar1 == (Gesture *)0xffffffffffffffff) {
@@ -6001,17 +6001,17 @@ void __cdecl Load_GesturePtrArray(DBStreamStart param_1,ulong64 param_2)
       pGVar2 = varGesture;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppGVar3 = (Gesture *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *gesture = (Gesture *)g_streamPosGlob.pos;
       varGesture = (Gesture *)g_streamPosGlob.pos;
       if (pGVar1 == (Gesture *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_Gesture(AtStart);
-      Load_GestureAsset(ppGVar3);
+      Load_GestureAsset(gesture);
       varGesture = pGVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(Gesture **)puVar4 = *ppGVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(Gesture **)puVar3 = *gesture;
       }
       if (pGVar1 == (Gesture *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6019,8 +6019,8 @@ void __cdecl Load_GesturePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140938c66:
     DB_PopStreamPos();
-    ppGVar5 = ppGVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -6034,26 +6034,26 @@ LAB_140938c66:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankResidentPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankResidentPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBankResident *pSVar1;
   SndBank *pSVar2;
   SndBankResident *pSVar3;
-  SndBankResident **ppSVar4;
-  uchar *puVar5;
-  SndBankResident **ppSVar6;
+  SndBankResident **sndBank;
+  uchar *puVar4;
+  SndBankResident **ptr;
   
-  Load_Stream(param_1,varSndBankResidentPtr,param_2 * 8);
-  ppSVar6 = varSndBankResidentPtr;
+  Load_Stream(streamStart,varSndBankResidentPtr,count * 8);
+  ptr = varSndBankResidentPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSndBankResidentPtr = ppSVar6;
-    Load_Stream(NotAtStart,ppSVar6,8);
+    varSndBankResidentPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppSVar4 = varSndBankResidentPtr;
+    sndBank = varSndBankResidentPtr;
     pSVar1 = *varSndBankResidentPtr;
     if (pSVar1 != (SndBankResident *)0x0) {
       if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
@@ -6067,11 +6067,11 @@ void __cdecl Load_SndBankResidentPtrArray(DBStreamStart param_1,ulong64 param_2)
       pSVar3 = varSndBankResident;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppSVar4 = (SndBankResident *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *sndBank = (SndBankResident *)g_streamPosGlob.pos;
       varSndBankResident = (SndBankResident *)g_streamPosGlob.pos;
       if (pSVar1 == (SndBankResident *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x11,varSndBankResident);
       Load_Stream(AtStart,varSndBankResident,0x200);
@@ -6082,10 +6082,10 @@ void __cdecl Load_SndBankResidentPtrArray(DBStreamStart param_1,ulong64 param_2)
       varSndBank = pSVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_SndBankResidentAsset(ppSVar4);
+      Load_SndBankResidentAsset(sndBank);
       varSndBankResident = pSVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(SndBankResident **)puVar5 = *ppSVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(SndBankResident **)puVar4 = *sndBank;
       }
       if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6093,8 +6093,8 @@ void __cdecl Load_SndBankResidentPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140940427:
     DB_PopStreamPos();
-    ppSVar6 = ppSVar6 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -6104,16 +6104,16 @@ LAB_140940427:
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_DynEntityLocalIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityLocalIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0x8c9,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varDynEntityLocalId != (uint *)g_streamPosGlob.pos) {
@@ -6122,7 +6122,7 @@ void __cdecl Postload_DynEntityLocalIdStream(DBStreamStart param_1,ulong64 param
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntityLocalId = (uint *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -6154,26 +6154,26 @@ FxParticleSimAnimation * __cdecl AllocLoad_FxParticleSimAnimation(void)
 // global varGesture 148db6f90 HighGlobal Gesture * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GesturePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GesturePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture *pGVar1;
   Gesture *pGVar2;
-  Gesture **ppGVar3;
-  uchar *puVar4;
+  Gesture **gesture;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0x8d0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varGesturePtr,8);
     DB_PushStreamPos(1);
-    ppGVar3 = varGesturePtr;
+    gesture = varGesturePtr;
     pGVar1 = *varGesturePtr;
     if (pGVar1 != (Gesture *)0x0) {
       if (pGVar1 == (Gesture *)0xffffffffffffffff) {
@@ -6187,17 +6187,17 @@ void __cdecl Load_GesturePtrStream(DBStreamStart param_1,ulong64 param_2)
       pGVar2 = varGesture;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppGVar3 = (Gesture *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *gesture = (Gesture *)g_streamPosGlob.pos;
       varGesture = (Gesture *)g_streamPosGlob.pos;
       if (pGVar1 == (Gesture *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_Gesture(AtStart);
-      Load_GestureAsset(ppGVar3);
+      Load_GestureAsset(gesture);
       varGesture = pGVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(Gesture **)puVar4 = *ppGVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(Gesture **)puVar3 = *gesture;
       }
       if (pGVar1 == (Gesture *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6205,7 +6205,7 @@ void __cdecl Load_GesturePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140938e13:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGesturePtr = (Gesture **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -6243,7 +6243,7 @@ LAB_140938e13:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_FxParticleSimAnimationArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxParticleSimAnimationArray(DBStreamStart streamStart,ulong64 count)
 
 {
   vec4_t *pvVar1;
@@ -6255,13 +6255,13 @@ void __cdecl Load_FxParticleSimAnimationArray(DBStreamStart param_1,ulong64 para
   FxParticleSimAnimationFrame *pFVar7;
   FxParticleSimAnimation *pFVar8;
   uint uVar9;
-  FxParticleSimAnimation *pFVar10;
+  FxParticleSimAnimation *data;
   
-  Load_Stream(param_1,varFxParticleSimAnimation,param_2 * 0x78);
-  pFVar10 = varFxParticleSimAnimation;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxParticleSimAnimation = pFVar10;
-    DB_PatchMem_PushAsset(0x3e,pFVar10);
+  Load_Stream(streamStart,varFxParticleSimAnimation,count * 0x78);
+  data = varFxParticleSimAnimation;
+  for (; count != 0; count = count - 1) {
+    varFxParticleSimAnimation = data;
+    DB_PatchMem_PushAsset(0x3e,data);
     Load_Stream(NotAtStart,varFxParticleSimAnimation,0x78);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -6340,7 +6340,7 @@ void __cdecl Load_FxParticleSimAnimationArray(DBStreamStart param_1,ulong64 para
     varvec4_t = pvVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pFVar10 = pFVar10 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -6355,27 +6355,27 @@ void __cdecl Load_FxParticleSimAnimationArray(DBStreamStart param_1,ulong64 para
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankResidentPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBankResident *pSVar1;
   SndBank *pSVar2;
   SndBankResident *pSVar3;
-  SndBankResident **ppSVar4;
-  uchar *puVar5;
+  SndBankResident **sndBank;
+  uchar *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0x8d5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSndBankResidentPtr,8);
     DB_PushStreamPos(1);
-    ppSVar4 = varSndBankResidentPtr;
+    sndBank = varSndBankResidentPtr;
     pSVar1 = *varSndBankResidentPtr;
     if (pSVar1 != (SndBankResident *)0x0) {
       if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
@@ -6389,11 +6389,11 @@ void __cdecl Load_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 param_2
       pSVar3 = varSndBankResident;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppSVar4 = (SndBankResident *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *sndBank = (SndBankResident *)g_streamPosGlob.pos;
       varSndBankResident = (SndBankResident *)g_streamPosGlob.pos;
       if (pSVar1 == (SndBankResident *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x11,varSndBankResident);
       Load_Stream(AtStart,varSndBankResident,0x200);
@@ -6404,10 +6404,10 @@ void __cdecl Load_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 param_2
       varSndBank = pSVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_SndBankResidentAsset(ppSVar4);
+      Load_SndBankResidentAsset(sndBank);
       varSndBankResident = pSVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(SndBankResident **)puVar5 = *ppSVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(SndBankResident **)puVar4 = *sndBank;
       }
       if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6415,7 +6415,7 @@ void __cdecl Load_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_140940654:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSndBankResidentPtr = (SndBankResident **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -6425,13 +6425,13 @@ LAB_140940654:
 // global varDynEntityClientId 148db6ff8 HighGlobal ushort * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_DynEntityClientId(DBStreamStart param_1)
+void __cdecl Postload_DynEntityClientId(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varDynEntityClientId != (ushort *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varDynEntityClientId,2);
+  if (streamStart != (varDynEntityClientId != (ushort *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varDynEntityClientId,2);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(2);
     return;
   }
@@ -6443,13 +6443,13 @@ void __cdecl Postload_DynEntityClientId(DBStreamStart param_1)
 // global varGestureType 148db6f60 HighGlobal GestureType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_GestureType(DBStreamStart param_1)
+void __cdecl Postload_GestureType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varGestureType != (GestureType *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGestureType,4);
+  if (streamStart != (varGestureType != (GestureType *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGestureType,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -6476,17 +6476,17 @@ ushort * __cdecl AllocPostload_DynEntityClientId(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankTransientPtr(DBStreamStart param_1)
+void __cdecl Load_SndBankTransientPtr(DBStreamStart streamStart)
 
 {
   SndBankTransient *pSVar1;
   SndBankTransient *pSVar2;
-  SndBankTransient **ppSVar3;
-  uchar *puVar4;
+  SndBankTransient **sndBank;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varSndBankTransientPtr,8);
+  Load_Stream(streamStart,varSndBankTransientPtr,8);
   DB_PushStreamPos(1);
-  ppSVar3 = varSndBankTransientPtr;
+  sndBank = varSndBankTransientPtr;
   pSVar1 = *varSndBankTransientPtr;
   if (pSVar1 != (SndBankTransient *)0x0) {
     if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
@@ -6501,17 +6501,17 @@ void __cdecl Load_SndBankTransientPtr(DBStreamStart param_1)
     pSVar2 = varSndBankTransient;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (SndBankTransient *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *sndBank = (SndBankTransient *)g_streamPosGlob.pos;
     varSndBankTransient = (SndBankTransient *)g_streamPosGlob.pos;
     if (pSVar1 == (SndBankTransient *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_SndBankTransient(AtStart);
-    Load_SndBankTransientAsset(ppSVar3);
+    Load_SndBankTransientAsset(sndBank);
     varSndBankTransient = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SndBankTransient **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SndBankTransient **)puVar3 = *sndBank;
     }
     if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -6537,10 +6537,10 @@ GestureType * __cdecl AllocPostload_GestureType(void)
 // 140944D10  Postload_DynEntityClientIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:2279)
 // global varDynEntityClientId 148db6ff8 HighGlobal ushort * (8)
 
-void __cdecl Postload_DynEntityClientIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityClientIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varDynEntityClientId,param_2 * 2);
+  Postload_Stream(streamStart,varDynEntityClientId,count * 2);
   return;
 }
 
@@ -6577,7 +6577,7 @@ void __cdecl Postload_DynEntityClientIdArray(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_FxParticleSimAnimationStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxParticleSimAnimationStream(DBStreamStart streamStart,ulong64 count)
 
 {
   vec4_t *pvVar1;
@@ -6590,8 +6590,8 @@ void __cdecl Load_FxParticleSimAnimationStream(DBStreamStart param_1,ulong64 par
   FxParticleSimAnimation *pFVar8;
   uint uVar9;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x3e,varFxParticleSimAnimation);
       Load_Stream(AtStart,varFxParticleSimAnimation,0x78);
       DB_PushStreamPos(8);
@@ -6684,10 +6684,10 @@ void __cdecl Load_FxParticleSimAnimationStream(DBStreamStart param_1,ulong64 par
 // 140948700  Postload_GestureTypeArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:2287)
 // global varGestureType 148db6f60 HighGlobal GestureType * (8)
 
-void __cdecl Postload_GestureTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varGestureType,param_2 * 4);
+  Postload_Stream(streamStart,varGestureType,count * 4);
   return;
 }
 
@@ -6703,17 +6703,17 @@ void __cdecl Postload_GestureTypeArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_FxParticleSimAnimationPtr(DBStreamStart param_1)
+void __cdecl Load_FxParticleSimAnimationPtr(DBStreamStart streamStart)
 
 {
   FxParticleSimAnimation *pFVar1;
   FxParticleSimAnimation *pFVar2;
-  FxParticleSimAnimation **ppFVar3;
-  uchar *puVar4;
+  FxParticleSimAnimation **particleSimAnimation;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varFxParticleSimAnimationPtr,8);
+  Load_Stream(streamStart,varFxParticleSimAnimationPtr,8);
   DB_PushStreamPos(1);
-  ppFVar3 = varFxParticleSimAnimationPtr;
+  particleSimAnimation = varFxParticleSimAnimationPtr;
   pFVar1 = *varFxParticleSimAnimationPtr;
   if (pFVar1 != (FxParticleSimAnimation *)0x0) {
     if (pFVar1 == (FxParticleSimAnimation *)0xffffffffffffffff) {
@@ -6728,17 +6728,17 @@ void __cdecl Load_FxParticleSimAnimationPtr(DBStreamStart param_1)
     pFVar2 = varFxParticleSimAnimation;
     DB_PatchMem_FixStreamAlignment(0x1f);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppFVar3 = (FxParticleSimAnimation *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *particleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
     varFxParticleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
     if (pFVar1 == (FxParticleSimAnimation *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_FxParticleSimAnimation(AtStart);
-    Load_FxParticleSimAnimationAsset(ppFVar3);
+    Load_FxParticleSimAnimationAsset(particleSimAnimation);
     varFxParticleSimAnimation = pFVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(FxParticleSimAnimation **)puVar4 = *ppFVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(FxParticleSimAnimation **)puVar3 = *particleSimAnimation;
     }
     if (pFVar1 == (FxParticleSimAnimation *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -6754,16 +6754,16 @@ void __cdecl Load_FxParticleSimAnimationPtr(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 2 1
 
-void __cdecl Postload_DynEntityClientIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityClientIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0x8ff,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varDynEntityClientId != (ushort *)g_streamPosGlob.pos) {
@@ -6772,7 +6772,7 @@ void __cdecl Postload_DynEntityClientIdStream(DBStreamStart param_1,ulong64 para
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(2);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 2;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntityClientId = (ushort *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -6800,16 +6800,16 @@ SuitAnimPackage ** __cdecl AllocPostload_SuitAnimPackagePtr(void)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_GestureTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0x907,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGestureType != (GestureType *)g_streamPosGlob.pos) {
@@ -6818,7 +6818,7 @@ void __cdecl Postload_GestureTypeStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGestureType = (GestureType *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -6832,14 +6832,14 @@ void __cdecl Postload_GestureTypeStream(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitAnimPackagePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SuitAnimPackagePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SuitAnimPackage **ppSVar1;
   
-  Postload_Stream(param_1,varSuitAnimPackagePtr,param_2 * 8);
+  Postload_Stream(streamStart,varSuitAnimPackagePtr,count * 8);
   ppSVar1 = varSuitAnimPackagePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSuitAnimPackagePtr = ppSVar1;
     Postload_SuitAnimPackagePtr(NotAtStart);
     ppSVar1 = ppSVar1 + 1;
@@ -6852,13 +6852,13 @@ void __cdecl Postload_SuitAnimPackagePtrArray(DBStreamStart param_1,ulong64 para
 // global varDynEntityBasis 148db7000 HighGlobal DynEntityBasis * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_DynEntityBasis(DBStreamStart param_1)
+void __cdecl Postload_DynEntityBasis(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varDynEntityBasis != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varDynEntityBasis,1);
+  if (streamStart != (varDynEntityBasis != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varDynEntityBasis,1);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(1);
     return;
   }
@@ -6870,13 +6870,13 @@ void __cdecl Postload_DynEntityBasis(DBStreamStart param_1)
 // global varGesturePriority 148db6f68 HighGlobal GesturePriority * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_GesturePriority(DBStreamStart param_1)
+void __cdecl Postload_GesturePriority(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varGesturePriority != (GesturePriority *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGesturePriority,4);
+  if (streamStart != (varGesturePriority != (GesturePriority *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGesturePriority,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -6914,21 +6914,21 @@ GesturePriority * __cdecl AllocPostload_GesturePriority(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Postload_SuitAnimPackagePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SuitAnimPackagePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SuitAnimPackage *pSVar1;
   SuitAnimPackage *pSVar2;
-  SuitAnimPackage **ppSVar3;
-  uchar *puVar4;
+  SuitAnimPackage **suitAnimPackage;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0x920,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSuitAnimPackagePtr != (SuitAnimPackage **)g_streamPosGlob.pos) {
@@ -6942,7 +6942,7 @@ void __cdecl Postload_SuitAnimPackagePtrStream(DBStreamStart param_1,ulong64 par
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppSVar3 = varSuitAnimPackagePtr;
+    suitAnimPackage = varSuitAnimPackagePtr;
     pSVar1 = *varSuitAnimPackagePtr;
     if (pSVar1 != (SuitAnimPackage *)0x0) {
       if (pSVar1 == (SuitAnimPackage *)0xffffffffffffffff) {
@@ -6956,17 +6956,17 @@ void __cdecl Postload_SuitAnimPackagePtrStream(DBStreamStart param_1,ulong64 par
       pSVar2 = varSuitAnimPackage;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (SuitAnimPackage *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *suitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
       varSuitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
       if (pSVar1 == (SuitAnimPackage *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_SuitAnimPackage(AtStart);
-      Load_SuitAnimPackageAsset(ppSVar3);
+      Load_SuitAnimPackageAsset(suitAnimPackage);
       varSuitAnimPackage = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(SuitAnimPackage **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(SuitAnimPackage **)puVar3 = *suitAnimPackage;
       }
       if (pSVar1 == (SuitAnimPackage *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6974,7 +6974,7 @@ void __cdecl Postload_SuitAnimPackagePtrStream(DBStreamStart param_1,ulong64 par
     }
 LAB_14094aa85:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitAnimPackagePtr = (SuitAnimPackage **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -6983,10 +6983,10 @@ LAB_14094aa85:
 // 140944B60  Postload_DynEntityBasisArray  (db_generated/load/impl/archive_impl_dynentity_db.h:2338)
 // global varDynEntityBasis 148db7000 HighGlobal DynEntityBasis * (8)
 
-void __cdecl Postload_DynEntityBasisArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityBasisArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varDynEntityBasis,param_2);
+  Postload_Stream(streamStart,varDynEntityBasis,count);
   return;
 }
 
@@ -6994,10 +6994,10 @@ void __cdecl Postload_DynEntityBasisArray(DBStreamStart param_1,ulong64 param_2)
 // 140947EA0  Postload_GesturePriorityArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:2341)
 // global varGesturePriority 148db6f68 HighGlobal GesturePriority * (8)
 
-void __cdecl Postload_GesturePriorityArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GesturePriorityArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varGesturePriority,param_2 * 4);
+  Postload_Stream(streamStart,varGesturePriority,count * 4);
   return;
 }
 
@@ -7007,10 +7007,10 @@ void __cdecl Postload_GesturePriorityArray(DBStreamStart param_1,ulong64 param_2
 
 /* WARNING: Enum "FootstepAnimType": Some values do not have unique names */
 
-void __cdecl Preload_FootstepAnimType(DBStreamStart param_1)
+void __cdecl Preload_FootstepAnimType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFootstepAnimType,4);
+  Load_Stream(streamStart,varFootstepAnimType,4);
   return;
 }
 
@@ -7052,26 +7052,26 @@ FootstepAnimType * __cdecl AllocPreload_FootstepAnimType(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankTransientPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankTransientPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBankTransient *pSVar1;
   SndBank *pSVar2;
   SndBankTransient *pSVar3;
-  SndBankTransient **ppSVar4;
-  uchar *puVar5;
-  SndBankTransient **ppSVar6;
+  SndBankTransient **sndBank;
+  uchar *puVar4;
+  SndBankTransient **ptr;
   
-  Load_Stream(param_1,varSndBankTransientPtr,param_2 * 8);
-  ppSVar6 = varSndBankTransientPtr;
+  Load_Stream(streamStart,varSndBankTransientPtr,count * 8);
+  ptr = varSndBankTransientPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSndBankTransientPtr = ppSVar6;
-    Load_Stream(NotAtStart,ppSVar6,8);
+    varSndBankTransientPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppSVar4 = varSndBankTransientPtr;
+    sndBank = varSndBankTransientPtr;
     pSVar1 = *varSndBankTransientPtr;
     if (pSVar1 != (SndBankTransient *)0x0) {
       if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
@@ -7085,11 +7085,11 @@ void __cdecl Load_SndBankTransientPtrArray(DBStreamStart param_1,ulong64 param_2
       pSVar3 = varSndBankTransient;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppSVar4 = (SndBankTransient *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *sndBank = (SndBankTransient *)g_streamPosGlob.pos;
       varSndBankTransient = (SndBankTransient *)g_streamPosGlob.pos;
       if (pSVar1 == (SndBankTransient *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x12,varSndBankTransient);
       Load_Stream(AtStart,varSndBankTransient,0x200);
@@ -7100,10 +7100,10 @@ void __cdecl Load_SndBankTransientPtrArray(DBStreamStart param_1,ulong64 param_2
       varSndBank = pSVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_SndBankTransientAsset(ppSVar4);
+      Load_SndBankTransientAsset(sndBank);
       varSndBankTransient = pSVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(SndBankTransient **)puVar5 = *ppSVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(SndBankTransient **)puVar4 = *sndBank;
       }
       if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7111,8 +7111,8 @@ void __cdecl Load_SndBankTransientPtrArray(DBStreamStart param_1,ulong64 param_2
     }
 LAB_140940ea7:
     DB_PopStreamPos();
-    ppSVar6 = ppSVar6 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -7122,16 +7122,16 @@ LAB_140940ea7:
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 1 1
 
-void __cdecl Postload_DynEntityBasisStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityBasisStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0x93c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varDynEntityBasis != g_streamPosGlob.pos) {
@@ -7140,7 +7140,7 @@ void __cdecl Postload_DynEntityBasisStream(DBStreamStart param_1,ulong64 param_2
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(1);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 1;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntityBasis = g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -7154,16 +7154,16 @@ void __cdecl Postload_DynEntityBasisStream(DBStreamStart param_1,ulong64 param_2
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_GesturePriorityStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GesturePriorityStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0x93d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGesturePriority != (GesturePriority *)g_streamPosGlob.pos) {
@@ -7172,7 +7172,7 @@ void __cdecl Postload_GesturePriorityStream(DBStreamStart param_1,ulong64 param_
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGesturePriority = (GesturePriority *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -7186,10 +7186,10 @@ void __cdecl Postload_GesturePriorityStream(DBStreamStart param_1,ulong64 param_
 
 /* WARNING: Enum "FootstepAnimType": Some values do not have unique names */
 
-void __cdecl Preload_FootstepAnimTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FootstepAnimTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFootstepAnimType,param_2 * 4);
+  Load_Stream(streamStart,varFootstepAnimType,count * 4);
   return;
 }
 
@@ -7216,14 +7216,14 @@ FxParticleSimAnimation ** __cdecl AllocLoad_FxParticleSimAnimationPtr(void)
 // global varGestureLookAroundSettings 148db6f70 HighGlobal GestureLookAroundSettings * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_GestureLookAroundSettings(DBStreamStart param_1)
+void __cdecl Postload_GestureLookAroundSettings(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varGestureLookAroundSettings != (GestureLookAroundSettings *)g_streamPosGlob.pos))
-  {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGestureLookAroundSettings,0x210);
+  if (streamStart !=
+      (varGestureLookAroundSettings != (GestureLookAroundSettings *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGestureLookAroundSettings,0x210);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x210);
     return;
   }
@@ -7235,13 +7235,13 @@ void __cdecl Postload_GestureLookAroundSettings(DBStreamStart param_1)
 // global varDynEntityGlobalId 148db7008 HighGlobal DynEntityGlobalId * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_DynEntityGlobalId(DBStreamStart param_1)
+void __cdecl Postload_DynEntityGlobalId(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varDynEntityGlobalId != (DynEntityGlobalId *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varDynEntityGlobalId,8);
+  if (streamStart != (varDynEntityGlobalId != (DynEntityGlobalId *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varDynEntityGlobalId,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
     return;
   }
@@ -7260,25 +7260,25 @@ void __cdecl Postload_DynEntityGlobalId(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_FxParticleSimAnimationPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxParticleSimAnimationPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxParticleSimAnimation *pFVar1;
   FxParticleSimAnimation *pFVar2;
-  FxParticleSimAnimation **ppFVar3;
-  uchar *puVar4;
-  FxParticleSimAnimation **ppFVar5;
+  FxParticleSimAnimation **particleSimAnimation;
+  uchar *puVar3;
+  FxParticleSimAnimation **ptr;
   
-  Load_Stream(param_1,varFxParticleSimAnimationPtr,param_2 * 8);
-  ppFVar5 = varFxParticleSimAnimationPtr;
+  Load_Stream(streamStart,varFxParticleSimAnimationPtr,count * 8);
+  ptr = varFxParticleSimAnimationPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varFxParticleSimAnimationPtr = ppFVar5;
-    Load_Stream(NotAtStart,ppFVar5,8);
+    varFxParticleSimAnimationPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppFVar3 = varFxParticleSimAnimationPtr;
+    particleSimAnimation = varFxParticleSimAnimationPtr;
     pFVar1 = *varFxParticleSimAnimationPtr;
     if (pFVar1 != (FxParticleSimAnimation *)0x0) {
       if (pFVar1 == (FxParticleSimAnimation *)0xffffffffffffffff) {
@@ -7292,17 +7292,17 @@ void __cdecl Load_FxParticleSimAnimationPtrArray(DBStreamStart param_1,ulong64 p
       pFVar2 = varFxParticleSimAnimation;
       DB_PatchMem_FixStreamAlignment(0x1f);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxParticleSimAnimation *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *particleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
       varFxParticleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
       if (pFVar1 == (FxParticleSimAnimation *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_FxParticleSimAnimation(AtStart);
-      Load_FxParticleSimAnimationAsset(ppFVar3);
+      Load_FxParticleSimAnimationAsset(particleSimAnimation);
       varFxParticleSimAnimation = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxParticleSimAnimation **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxParticleSimAnimation **)puVar3 = *particleSimAnimation;
       }
       if (pFVar1 == (FxParticleSimAnimation *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7310,8 +7310,8 @@ void __cdecl Load_FxParticleSimAnimationPtrArray(DBStreamStart param_1,ulong64 p
     }
 LAB_140937c66:
     DB_PopStreamPos();
-    ppFVar5 = ppFVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -7325,27 +7325,27 @@ LAB_140937c66:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Load_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_SndBankTransientPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBankTransient *pSVar1;
   SndBank *pSVar2;
   SndBankTransient *pSVar3;
-  SndBankTransient **ppSVar4;
-  uchar *puVar5;
+  SndBankTransient **sndBank;
+  uchar *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0x951,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSndBankTransientPtr,8);
     DB_PushStreamPos(1);
-    ppSVar4 = varSndBankTransientPtr;
+    sndBank = varSndBankTransientPtr;
     pSVar1 = *varSndBankTransientPtr;
     if (pSVar1 != (SndBankTransient *)0x0) {
       if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
@@ -7359,11 +7359,11 @@ void __cdecl Load_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 param_
       pSVar3 = varSndBankTransient;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppSVar4 = (SndBankTransient *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *sndBank = (SndBankTransient *)g_streamPosGlob.pos;
       varSndBankTransient = (SndBankTransient *)g_streamPosGlob.pos;
       if (pSVar1 == (SndBankTransient *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x12,varSndBankTransient);
       Load_Stream(AtStart,varSndBankTransient,0x200);
@@ -7374,10 +7374,10 @@ void __cdecl Load_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 param_
       varSndBank = pSVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_SndBankTransientAsset(ppSVar4);
+      Load_SndBankTransientAsset(sndBank);
       varSndBankTransient = pSVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(SndBankTransient **)puVar5 = *ppSVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(SndBankTransient **)puVar4 = *sndBank;
       }
       if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7385,7 +7385,7 @@ void __cdecl Load_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 param_
     }
 LAB_1409410d4:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSndBankTransientPtr = (SndBankTransient **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -7397,11 +7397,11 @@ LAB_1409410d4:
 
 /* WARNING: Enum "FootstepAnimType": Some values do not have unique names */
 
-void __cdecl Preload_FootstepAnimTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FootstepAnimTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFootstepAnimType,4);
       varFootstepAnimType = (FootstepAnimType *)g_streamPosGlob.pos;
     }
@@ -7417,13 +7417,13 @@ void __cdecl Preload_FootstepAnimTypeStream(DBStreamStart param_1,ulong64 param_
 // global varSndIndexEntry 148db6e80 HighGlobal SndIndexEntry * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_SndIndexEntry(DBStreamStart param_1)
+void __cdecl Postload_SndIndexEntry(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varSndIndexEntry != (SndIndexEntry *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSndIndexEntry,4);
+  if (streamStart != (varSndIndexEntry != (SndIndexEntry *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSndIndexEntry,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -7436,12 +7436,12 @@ void __cdecl Postload_SndIndexEntry(DBStreamStart param_1)
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db7088 0 1
 
-void __cdecl Preload_SuitAnimEntry(DBStreamStart param_1)
+void __cdecl Preload_SuitAnimEntry(DBStreamStart streamStart)
 
 {
   XAnimParts **ppXVar1;
   
-  Load_Stream(param_1,varSuitAnimEntry,0x18);
+  Load_Stream(streamStart,varSuitAnimEntry,0x18);
   ppXVar1 = varXAnimPartsPtr;
   varXAnimPartsPtr = &varSuitAnimEntry->anim;
   Preload_XAnimPartsPtr(NotAtStart);
@@ -7461,26 +7461,26 @@ void __cdecl Preload_SuitAnimEntry(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_FxParticleSimAnimationPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxParticleSimAnimationPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxParticleSimAnimation *pFVar1;
   FxParticleSimAnimation *pFVar2;
-  FxParticleSimAnimation **ppFVar3;
-  uchar *puVar4;
+  FxParticleSimAnimation **particleSimAnimation;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_particle_sim_animation_db.h"
                        ,0x968,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varFxParticleSimAnimationPtr,8);
     DB_PushStreamPos(1);
-    ppFVar3 = varFxParticleSimAnimationPtr;
+    particleSimAnimation = varFxParticleSimAnimationPtr;
     pFVar1 = *varFxParticleSimAnimationPtr;
     if (pFVar1 != (FxParticleSimAnimation *)0x0) {
       if (pFVar1 == (FxParticleSimAnimation *)0xffffffffffffffff) {
@@ -7494,17 +7494,17 @@ void __cdecl Load_FxParticleSimAnimationPtrStream(DBStreamStart param_1,ulong64 
       pFVar2 = varFxParticleSimAnimation;
       DB_PatchMem_FixStreamAlignment(0x1f);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxParticleSimAnimation *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *particleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
       varFxParticleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
       if (pFVar1 == (FxParticleSimAnimation *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_FxParticleSimAnimation(AtStart);
-      Load_FxParticleSimAnimationAsset(ppFVar3);
+      Load_FxParticleSimAnimationAsset(particleSimAnimation);
       varFxParticleSimAnimation = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxParticleSimAnimation **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxParticleSimAnimation **)puVar3 = *particleSimAnimation;
       }
       if (pFVar1 == (FxParticleSimAnimation *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7512,7 +7512,7 @@ void __cdecl Load_FxParticleSimAnimationPtrStream(DBStreamStart param_1,ulong64 
     }
 LAB_140937e13:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxParticleSimAnimationPtr = (FxParticleSimAnimation **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -7522,15 +7522,15 @@ LAB_140937e13:
 // global varFxParticleSimAnimationParticleData 148db6ef0 HighGlobal FxParticleSimAnimationParticleData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxParticleSimAnimationParticleData(DBStreamStart param_1)
+void __cdecl Postload_FxParticleSimAnimationParticleData(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varFxParticleSimAnimationParticleData !=
       (FxParticleSimAnimationParticleData *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxParticleSimAnimationParticleData,0x20);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxParticleSimAnimationParticleData,0x20);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x20);
     return;
   }
@@ -7553,10 +7553,10 @@ DynEntityGlobalId * __cdecl AllocPostload_DynEntityGlobalId(void)
 // 140945250  Postload_DynEntityGlobalIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:2447)
 // global varDynEntityGlobalId 148db7008 HighGlobal DynEntityGlobalId * (8)
 
-void __cdecl Postload_DynEntityGlobalIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityGlobalIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varDynEntityGlobalId,param_2 * 8);
+  Postload_Stream(streamStart,varDynEntityGlobalId,count * 8);
   return;
 }
 
@@ -7576,10 +7576,10 @@ SndIndexEntry * __cdecl AllocPostload_SndIndexEntry(void)
 // 14094A070  Postload_SndIndexEntryArray  (db_generated/load/impl/archive_impl_snd_bank_db.h:2461)
 // global varSndIndexEntry 148db6e80 HighGlobal SndIndexEntry * (8)
 
-void __cdecl Postload_SndIndexEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndIndexEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varSndIndexEntry,param_2 * 4);
+  Postload_Stream(streamStart,varSndIndexEntry,count * 4);
   return;
 }
 
@@ -7589,16 +7589,16 @@ void __cdecl Postload_SndIndexEntryArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_DynEntityGlobalIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityGlobalIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0x9a9,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varDynEntityGlobalId != (DynEntityGlobalId *)g_streamPosGlob.pos) {
@@ -7607,7 +7607,7 @@ void __cdecl Postload_DynEntityGlobalIdStream(DBStreamStart param_1,ulong64 para
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntityGlobalId = (DynEntityGlobalId *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -7633,16 +7633,16 @@ GestureLookAroundSettings * __cdecl AllocPostload_GestureLookAroundSettings(void
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_SndIndexEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndIndexEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0x9b5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSndIndexEntry != (SndIndexEntry *)g_streamPosGlob.pos) {
@@ -7651,7 +7651,7 @@ void __cdecl Postload_SndIndexEntryStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSndIndexEntry = (SndIndexEntry *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -7664,13 +7664,13 @@ void __cdecl Postload_SndIndexEntryStream(DBStreamStart param_1,ulong64 param_2)
 // global varDynEntityType 148db7010 HighGlobal DynEntityType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_DynEntityType(DBStreamStart param_1)
+void __cdecl Postload_DynEntityType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varDynEntityType != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varDynEntityType,1);
+  if (streamStart != (varDynEntityType != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varDynEntityType,1);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(1);
     return;
   }
@@ -7681,10 +7681,10 @@ void __cdecl Postload_DynEntityType(DBStreamStart param_1)
 // 140947CE0  Postload_GestureLookAroundSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:2486)
 // global varGestureLookAroundSettings 148db6f70 HighGlobal GestureLookAroundSettings * (8)
 
-void __cdecl Postload_GestureLookAroundSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureLookAroundSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varGestureLookAroundSettings,param_2 * 0x210);
+  Postload_Stream(streamStart,varGestureLookAroundSettings,count * 0x210);
   return;
 }
 
@@ -7705,15 +7705,15 @@ DynEntityType * __cdecl AllocPostload_DynEntityType(void)
 // global varStreamKeyPtr 148db6ae8 HighGlobal StreamKey * * (8)
 // ptradd PTRSUB 148db6e88 0 1
 
-void __cdecl Postload_SndBankStreamInfo(DBStreamStart param_1)
+void __cdecl Postload_SndBankStreamInfo(DBStreamStart streamStart)
 
 {
   StreamKey **ppSVar1;
   
-  if (param_1 != (varSndBankStreamInfo != (SndBankStreamInfo *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSndBankStreamInfo,0x10);
+  if (streamStart != (varSndBankStreamInfo != (SndBankStreamInfo *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSndBankStreamInfo,0x10);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x10);
   }
   ppSVar1 = varStreamKeyPtr;
@@ -7739,10 +7739,10 @@ SuitAnimEntry * __cdecl AllocPreload_SuitAnimEntry(void)
 // 140945C70  Postload_DynEntityTypeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:2509)
 // global varDynEntityType 148db7010 HighGlobal DynEntityType * (8)
 
-void __cdecl Postload_DynEntityTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varDynEntityType,param_2);
+  Postload_Stream(streamStart,varDynEntityType,count);
   return;
 }
 
@@ -7752,16 +7752,16 @@ void __cdecl Postload_DynEntityTypeArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 528 1
 
-void __cdecl Postload_GestureLookAroundSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureLookAroundSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0x9ce,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGestureLookAroundSettings != (GestureLookAroundSettings *)g_streamPosGlob.pos) {
@@ -7770,7 +7770,7 @@ void __cdecl Postload_GestureLookAroundSettingsStream(DBStreamStart param_1,ulon
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x210);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x210;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGestureLookAroundSettings = (GestureLookAroundSettings *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -7784,21 +7784,21 @@ void __cdecl Postload_GestureLookAroundSettingsStream(DBStreamStart param_1,ulon
 // global varXAnimPartsPtr 148db39c8 HighGlobal XAnimParts * * (8)
 // ptradd PTRSUB 148db7088 0 1
 
-void __cdecl Preload_SuitAnimEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SuitAnimEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
-  SuitAnimEntry *pSVar2;
+  SuitAnimEntry *ptr;
   
-  Load_Stream(param_1,varSuitAnimEntry,param_2 * 0x18);
-  pSVar2 = varSuitAnimEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSuitAnimEntry = pSVar2;
-    Load_Stream(NotAtStart,pSVar2,0x18);
+  Load_Stream(streamStart,varSuitAnimEntry,count * 0x18);
+  ptr = varSuitAnimEntry;
+  for (; count != 0; count = count - 1) {
+    varSuitAnimEntry = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     ppXVar1 = varXAnimPartsPtr;
     varXAnimPartsPtr = &varSuitAnimEntry->anim;
     Preload_XAnimPartsPtr(NotAtStart);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varXAnimPartsPtr = ppXVar1;
   }
   return;
@@ -7809,13 +7809,13 @@ void __cdecl Preload_SuitAnimEntryArray(DBStreamStart param_1,ulong64 param_2)
 // global varGestureWeaponSettings 148db6f78 HighGlobal GestureWeaponSettings * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_GestureWeaponSettings(DBStreamStart param_1)
+void __cdecl Postload_GestureWeaponSettings(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varGestureWeaponSettings != (GestureWeaponSettings *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGestureWeaponSettings,0x14);
+  if (streamStart != (varGestureWeaponSettings != (GestureWeaponSettings *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGestureWeaponSettings,0x14);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x14);
     return;
   }
@@ -7828,16 +7828,16 @@ void __cdecl Postload_GestureWeaponSettings(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 1 1
 
-void __cdecl Postload_DynEntityTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0x9e7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varDynEntityType != g_streamPosGlob.pos) {
@@ -7846,7 +7846,7 @@ void __cdecl Postload_DynEntityTypeStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(1);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 1;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntityType = g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -7861,13 +7861,13 @@ void __cdecl Postload_DynEntityTypeStream(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db7088 0 1
 
-void __cdecl Preload_SuitAnimEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SuitAnimEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varSuitAnimEntry,0x18);
       ppXVar1 = varXAnimPartsPtr;
       varXAnimPartsPtr = &varSuitAnimEntry->anim;
@@ -7890,12 +7890,12 @@ void __cdecl Preload_SuitAnimEntryStream(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitGestureEntry(DBStreamStart param_1)
+void __cdecl Preload_SuitGestureEntry(DBStreamStart streamStart)
 
 {
   Gesture **ppGVar1;
   
-  Load_Stream(param_1,varSuitGestureEntry,0x10);
+  Load_Stream(streamStart,varSuitGestureEntry,0x10);
   ppGVar1 = varGesturePtr;
   varGesturePtr = &varSuitGestureEntry->gesture;
   Preload_GesturePtr(NotAtStart);
@@ -7908,13 +7908,13 @@ void __cdecl Preload_SuitGestureEntry(DBStreamStart param_1)
 // global varDynEntitySpatialActivationMode 148db7018 HighGlobal DynEntitySpatialActivationMode * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_DynEntitySpatialActivationMode(DBStreamStart param_1)
+void __cdecl Postload_DynEntitySpatialActivationMode(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varDynEntitySpatialActivationMode != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varDynEntitySpatialActivationMode,1);
+  if (streamStart != (varDynEntitySpatialActivationMode != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varDynEntitySpatialActivationMode,1);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(1);
     return;
   }
@@ -7950,23 +7950,23 @@ DynEntitySpatialActivationMode * __cdecl AllocPostload_DynEntitySpatialActivatio
 // global varStreamKeyPtr 148db6ae8 HighGlobal StreamKey * * (8)
 // ptradd PTRSUB 148db6e88 0 1
 
-void __cdecl Postload_SndBankStreamInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankStreamInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
-  SndBankStreamInfo *pSVar2;
+  SndBankStreamInfo *ptr;
   
-  Postload_Stream(param_1,varSndBankStreamInfo,param_2 << 4);
-  pSVar2 = varSndBankStreamInfo;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankStreamInfo = pSVar2;
-    if (pSVar2 == (SndBankStreamInfo *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar2,0x10);
+  Postload_Stream(streamStart,varSndBankStreamInfo,count << 4);
+  ptr = varSndBankStreamInfo;
+  for (; count != 0; count = count - 1) {
+    varSndBankStreamInfo = ptr;
+    if (ptr == (SndBankStreamInfo *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x10);
     }
     ppSVar1 = varStreamKeyPtr;
     varStreamKeyPtr = &varSndBankStreamInfo->loadedStreamKey;
     Postload_StreamKeyPtr(NotAtStart);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varStreamKeyPtr = ppSVar1;
   }
   return;
@@ -7976,10 +7976,10 @@ void __cdecl Postload_SndBankStreamInfoArray(DBStreamStart param_1,ulong64 param
 // 140945910  Postload_DynEntitySpatialActivationModeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:2571)
 // global varDynEntitySpatialActivationMode 148db7018 HighGlobal DynEntitySpatialActivationMode * (8)
 
-void __cdecl Postload_DynEntitySpatialActivationModeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntitySpatialActivationModeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varDynEntitySpatialActivationMode,param_2);
+  Postload_Stream(streamStart,varDynEntitySpatialActivationMode,count);
   return;
 }
 
@@ -7991,18 +7991,18 @@ void __cdecl Postload_DynEntitySpatialActivationModeArray(DBStreamStart param_1,
 // ptradd PTRADD 14c89a340 16 1
 // ptradd PTRSUB 148db6e88 0 1
 
-void __cdecl Postload_SndBankStreamInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankStreamInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0xa21,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSndBankStreamInfo != (SndBankStreamInfo *)g_streamPosGlob.pos) {
@@ -8014,7 +8014,7 @@ void __cdecl Postload_SndBankStreamInfoStream(DBStreamStart param_1,ulong64 para
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x10;
     varStreamKeyPtr = &varSndBankStreamInfo->loadedStreamKey;
     Postload_StreamKeyPtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSndBankStreamInfo = (SndBankStreamInfo *)g_streamPosGlob.pos;
     varStreamKeyPtr = ppSVar1;
   }
@@ -8029,16 +8029,16 @@ void __cdecl Postload_SndBankStreamInfoStream(DBStreamStart param_1,ulong64 para
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 1 1
 
-void __cdecl Postload_DynEntitySpatialActivationModeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntitySpatialActivationModeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0xa25,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varDynEntitySpatialActivationMode != g_streamPosGlob.pos) {
@@ -8047,7 +8047,7 @@ void __cdecl Postload_DynEntitySpatialActivationModeStream(DBStreamStart param_1
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(1);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 1;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntitySpatialActivationMode = g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8129,7 +8129,7 @@ SuitGestureEntry * __cdecl AllocPreload_SuitGestureEntry(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBank(DBStreamStart param_1)
+void __cdecl Postload_SndBank(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -8149,12 +8149,12 @@ void __cdecl Postload_SndBank(DBStreamStart param_1)
   SndIndexEntry *pSVar15;
   SndBankStreamInfo *pSVar16;
   SndBank *pSVar17;
-  ulonglong uVar18;
+  ulonglong size;
   
-  if (param_1 != (varSndBank != (SndBank *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSndBank,0x200);
+  if (streamStart != (varSndBank != (SndBank *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSndBank,0x200);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x200);
   }
   ppcVar1 = varXString;
@@ -8182,14 +8182,14 @@ void __cdecl Postload_SndBank(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pSVar17->aliasIndex = (SndIndexEntry *)g_streamPosGlob.pos;
     varSndIndexEntry = (SndIndexEntry *)g_streamPosGlob.pos;
-    uVar18 = (ulonglong)varSndBank->aliasCount << 2;
+    size = (ulonglong)varSndBank->aliasCount << 2;
     if ((ulonglong)varSndBank->aliasCount != 0) {
-      if (0x7fffffff < uVar18) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar18);
+      DB_IncStreamPos(size);
     }
   }
   pSVar17 = varSndBank;
@@ -8316,13 +8316,13 @@ void __cdecl Postload_SndBank(DBStreamStart param_1)
 // global varDynEntitySpatialPopulationType 148db7020 HighGlobal DynEntitySpatialPopulationType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_DynEntitySpatialPopulationType(DBStreamStart param_1)
+void __cdecl Postload_DynEntitySpatialPopulationType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varDynEntitySpatialPopulationType != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varDynEntitySpatialPopulationType,1);
+  if (streamStart != (varDynEntitySpatialPopulationType != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varDynEntitySpatialPopulationType,1);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(1);
     return;
   }
@@ -8337,21 +8337,21 @@ void __cdecl Postload_DynEntitySpatialPopulationType(DBStreamStart param_1)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitGestureEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SuitGestureEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture **ppGVar1;
-  SuitGestureEntry *pSVar2;
+  SuitGestureEntry *ptr;
   
-  Load_Stream(param_1,varSuitGestureEntry,param_2 << 4);
-  pSVar2 = varSuitGestureEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSuitGestureEntry = pSVar2;
-    Load_Stream(NotAtStart,pSVar2,0x10);
+  Load_Stream(streamStart,varSuitGestureEntry,count << 4);
+  ptr = varSuitGestureEntry;
+  for (; count != 0; count = count - 1) {
+    varSuitGestureEntry = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     ppGVar1 = varGesturePtr;
     varGesturePtr = &varSuitGestureEntry->gesture;
     Preload_GesturePtr(NotAtStart);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varGesturePtr = ppGVar1;
   }
   return;
@@ -8371,10 +8371,10 @@ DynEntitySpatialPopulationType * __cdecl AllocPostload_DynEntitySpatialPopulatio
 // 140945AC0  Postload_DynEntitySpatialPopulationTypeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:2633)
 // global varDynEntitySpatialPopulationType 148db7020 HighGlobal DynEntitySpatialPopulationType * (8)
 
-void __cdecl Postload_DynEntitySpatialPopulationTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntitySpatialPopulationTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varDynEntitySpatialPopulationType,param_2);
+  Postload_Stream(streamStart,varDynEntitySpatialPopulationType,count);
   return;
 }
 
@@ -8387,13 +8387,13 @@ void __cdecl Postload_DynEntitySpatialPopulationTypeArray(DBStreamStart param_1,
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitGestureEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SuitGestureEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture **ppGVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varSuitGestureEntry,0x10);
       ppGVar1 = varGesturePtr;
       varGesturePtr = &varSuitGestureEntry->gesture;
@@ -8427,7 +8427,7 @@ void __cdecl Preload_SuitGestureEntryStream(DBStreamStart param_1,ulong64 param_
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitAnimPerWeapClass(DBStreamStart param_1)
+void __cdecl Preload_SuitAnimPerWeapClass(DBStreamStart streamStart)
 
 {
   uint uVar1;
@@ -8439,10 +8439,10 @@ void __cdecl Preload_SuitAnimPerWeapClass(DBStreamStart param_1)
   SuitAnimEntry *pSVar7;
   SuitGestureEntry *pSVar8;
   ulonglong uVar9;
-  SuitAnimEntry *pSVar10;
-  SuitGestureEntry *pSVar11;
+  SuitAnimEntry *ptr;
+  SuitGestureEntry *ptr_00;
   
-  Load_Stream(param_1,varSuitAnimPerWeapClass,0x1a68);
+  Load_Stream(streamStart,varSuitAnimPerWeapClass,0x1a68);
   pSVar2 = varSuitAnimPerWeapClass->anims;
   if (pSVar2 != (SuitAnimEntry *)0x0) {
     if (pSVar2 == (SuitAnimEntry *)0xffffffffffffffff) {
@@ -8455,14 +8455,14 @@ void __cdecl Preload_SuitAnimPerWeapClass(DBStreamStart param_1)
     varSuitAnimEntry = (SuitAnimEntry *)g_streamPosGlob.pos;
     uVar9 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
     Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 0x18);
-    pSVar10 = varSuitAnimEntry;
+    ptr = varSuitAnimEntry;
     for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-      varSuitAnimEntry = pSVar10;
-      Load_Stream(NotAtStart,pSVar10,0x18);
+      varSuitAnimEntry = ptr;
+      Load_Stream(NotAtStart,ptr,0x18);
       ppXVar4 = varXAnimPartsPtr;
       varXAnimPartsPtr = &varSuitAnimEntry->anim;
       Preload_XAnimPartsPtr(NotAtStart);
-      pSVar10 = pSVar10 + 1;
+      ptr = ptr + 1;
       varXAnimPartsPtr = ppXVar4;
     }
     varSuitAnimEntry = pSVar7;
@@ -8483,14 +8483,14 @@ LAB_14095097b:
     varSuitGestureEntry = (SuitGestureEntry *)g_streamPosGlob.pos;
     uVar1 = varSuitAnimPerWeapClass->numGestures;
     Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-    pSVar11 = varSuitGestureEntry;
+    ptr_00 = varSuitGestureEntry;
     for (uVar9 = (ulonglong)uVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
-      varSuitGestureEntry = pSVar11;
-      Load_Stream(NotAtStart,pSVar11,0x10);
+      varSuitGestureEntry = ptr_00;
+      Load_Stream(NotAtStart,ptr_00,0x10);
       ppGVar6 = varGesturePtr;
       varGesturePtr = &varSuitGestureEntry->gesture;
       Preload_GesturePtr(NotAtStart);
-      pSVar11 = pSVar11 + 1;
+      ptr_00 = ptr_00 + 1;
       varGesturePtr = ppGVar6;
     }
     varSuitGestureEntry = pSVar8;
@@ -8512,16 +8512,16 @@ LAB_140950a4a:
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 1 1
 
-void __cdecl Postload_DynEntitySpatialPopulationTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntitySpatialPopulationTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0xa63,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varDynEntitySpatialPopulationType != g_streamPosGlob.pos) {
@@ -8530,7 +8530,7 @@ void __cdecl Postload_DynEntitySpatialPopulationTypeStream(DBStreamStart param_1
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(1);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 1;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntitySpatialPopulationType = g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8563,7 +8563,7 @@ void __cdecl Postload_DynEntitySpatialPopulationTypeStream(DBStreamStart param_1
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Postload_DynEntityDef(DBStreamStart param_1)
+void __cdecl Postload_DynEntityDef(DBStreamStart streamStart)
 
 {
   ClientEntityLinkToDef *pCVar1;
@@ -8571,10 +8571,10 @@ void __cdecl Postload_DynEntityDef(DBStreamStart param_1)
   DynEntityDef *pDVar3;
   ClientEntityLinkToDef *pCVar4;
   
-  if (param_1 != (varDynEntityDef != (DynEntityDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varDynEntityDef,0x50);
+  if (streamStart != (varDynEntityDef != (DynEntityDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varDynEntityDef,0x50);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x50);
   }
   ppXVar2 = varXModelPtr;
@@ -8620,10 +8620,10 @@ GestureWeaponSettings * __cdecl AllocPostload_GestureWeaponSettings(void)
 // 1409488B0  Postload_GestureWeaponSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:2769)
 // global varGestureWeaponSettings 148db6f78 HighGlobal GestureWeaponSettings * (8)
 
-void __cdecl Postload_GestureWeaponSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureWeaponSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varGestureWeaponSettings,param_2 * 0x14);
+  Postload_Stream(streamStart,varGestureWeaponSettings,count * 0x14);
   return;
 }
 
@@ -8633,16 +8633,16 @@ void __cdecl Postload_GestureWeaponSettingsArray(DBStreamStart param_1,ulong64 p
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 20 1
 
-void __cdecl Postload_GestureWeaponSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureWeaponSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0xae9,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGestureWeaponSettings != (GestureWeaponSettings *)g_streamPosGlob.pos) {
@@ -8651,7 +8651,7 @@ void __cdecl Postload_GestureWeaponSettingsStream(DBStreamStart param_1,ulong64 
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x14);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x14;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGestureWeaponSettings = (GestureWeaponSettings *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8676,14 +8676,14 @@ FxParticleSimAnimationParticleData * __cdecl AllocPostload_FxParticleSimAnimatio
 // global varGestureDirectionalSettings 148db6f80 HighGlobal GestureDirectionalSettings * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_GestureDirectionalSettings(DBStreamStart param_1)
+void __cdecl Postload_GestureDirectionalSettings(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varGestureDirectionalSettings != (GestureDirectionalSettings *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGestureDirectionalSettings,0x44);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGestureDirectionalSettings,0x44);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x44);
     return;
   }
@@ -8694,10 +8694,11 @@ void __cdecl Postload_GestureDirectionalSettings(DBStreamStart param_1)
 // 140946810  Postload_FxParticleSimAnimationParticleDataArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:2806)
 // global varFxParticleSimAnimationParticleData 148db6ef0 HighGlobal FxParticleSimAnimationParticleData * (8)
 
-void __cdecl Postload_FxParticleSimAnimationParticleDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl
+Postload_FxParticleSimAnimationParticleDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxParticleSimAnimationParticleData,param_2 << 5);
+  Postload_Stream(streamStart,varFxParticleSimAnimationParticleData,count << 5);
   return;
 }
 
@@ -8708,16 +8709,16 @@ void __cdecl Postload_FxParticleSimAnimationParticleDataArray(DBStreamStart para
 // ptradd PTRADD 14c89a340 32 1
 
 void __cdecl
-Postload_FxParticleSimAnimationParticleDataStream(DBStreamStart param_1,ulong64 param_2)
+Postload_FxParticleSimAnimationParticleDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_particle_sim_animation_db.h"
                        ,0xb0e,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxParticleSimAnimationParticleData !=
@@ -8727,7 +8728,7 @@ Postload_FxParticleSimAnimationParticleDataStream(DBStreamStart param_1,ulong64 
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x20);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x20;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxParticleSimAnimationParticleData =
          (FxParticleSimAnimationParticleData *)g_streamPosGlob.pos;
   }
@@ -8741,16 +8742,16 @@ Postload_FxParticleSimAnimationParticleDataStream(DBStreamStart param_1,ulong64 
 // global varFxParticleSimAnimationParticleDataOrientation3D 148db6ef8 HighGlobal FxParticleSimAnimationParticleDataOrientation3D * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxParticleSimAnimationParticleDataOrientation3D(DBStreamStart param_1)
+void __cdecl Postload_FxParticleSimAnimationParticleDataOrientation3D(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varFxParticleSimAnimationParticleDataOrientation3D !=
       (FxParticleSimAnimationParticleDataOrientation3D *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxParticleSimAnimationParticleDataOrientation3D,8)
-    ;
+    DB_PatchMem_ValidatePostloadStream
+              (streamStart,varFxParticleSimAnimationParticleDataOrientation3D,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
     return;
   }
@@ -8803,7 +8804,7 @@ AllocPostload_FxParticleSimAnimationParticleDataOrientation3D(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitAnimPerWeapClassArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SuitAnimPerWeapClassArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -8814,19 +8815,19 @@ void __cdecl Preload_SuitAnimPerWeapClassArray(DBStreamStart param_1,ulong64 par
   Gesture **ppGVar6;
   SuitAnimEntry *pSVar7;
   SuitGestureEntry *pSVar8;
-  SuitGestureEntry *pSVar9;
-  ulonglong uVar10;
-  SuitAnimEntry *pSVar11;
-  SuitAnimPerWeapClass *pSVar12;
+  SuitGestureEntry *ptr;
+  ulonglong uVar9;
+  SuitAnimEntry *ptr_00;
+  SuitAnimPerWeapClass *ptr_01;
   
-  Load_Stream(param_1,varSuitAnimPerWeapClass,param_2 * 0x1a68);
-  pSVar12 = varSuitAnimPerWeapClass;
+  Load_Stream(streamStart,varSuitAnimPerWeapClass,count * 0x1a68);
+  ptr_01 = varSuitAnimPerWeapClass;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSuitAnimPerWeapClass = pSVar12;
-    Load_Stream(NotAtStart,pSVar12,0x1a68);
+    varSuitAnimPerWeapClass = ptr_01;
+    Load_Stream(NotAtStart,ptr_01,0x1a68);
     pSVar2 = varSuitAnimPerWeapClass->anims;
     if (pSVar2 != (SuitAnimEntry *)0x0) {
       if (pSVar2 == (SuitAnimEntry *)0xffffffffffffffff) {
@@ -8837,16 +8838,16 @@ void __cdecl Preload_SuitAnimPerWeapClassArray(DBStreamStart param_1,ulong64 par
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varSuitAnimEntry = (SuitAnimEntry *)g_streamPosGlob.pos;
-      uVar10 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 0x18);
-      pSVar11 = varSuitAnimEntry;
-      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-        varSuitAnimEntry = pSVar11;
-        Load_Stream(NotAtStart,pSVar11,0x18);
+      uVar9 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 0x18);
+      ptr_00 = varSuitAnimEntry;
+      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varSuitAnimEntry = ptr_00;
+        Load_Stream(NotAtStart,ptr_00,0x18);
         ppXVar4 = varXAnimPartsPtr;
         varXAnimPartsPtr = &varSuitAnimEntry->anim;
         Preload_XAnimPartsPtr(NotAtStart);
-        pSVar11 = pSVar11 + 1;
+        ptr_00 = ptr_00 + 1;
         varXAnimPartsPtr = ppXVar4;
       }
       varSuitAnimEntry = pSVar7;
@@ -8867,14 +8868,14 @@ LAB_140950c50:
       varSuitGestureEntry = (SuitGestureEntry *)g_streamPosGlob.pos;
       uVar1 = varSuitAnimPerWeapClass->numGestures;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-      pSVar9 = varSuitGestureEntry;
-      for (uVar10 = (ulonglong)uVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
-        varSuitGestureEntry = pSVar9;
-        Load_Stream(NotAtStart,pSVar9,0x10);
+      ptr = varSuitGestureEntry;
+      for (uVar9 = (ulonglong)uVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varSuitGestureEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppGVar6 = varGesturePtr;
         varGesturePtr = &varSuitGestureEntry->gesture;
         Preload_GesturePtr(NotAtStart);
-        pSVar9 = pSVar9 + 1;
+        ptr = ptr + 1;
         varGesturePtr = ppGVar6;
       }
       varSuitGestureEntry = pSVar8;
@@ -8886,8 +8887,8 @@ LAB_140950d1f:
     ppCVar5 = varCinematicMotionDefPtr;
     varCinematicMotionDefPtr = &varSuitAnimPerWeapClass->cinematicMotion;
     Preload_CinematicMotionDefPtr(NotAtStart);
-    pSVar12 = pSVar12 + 1;
-    param_2 = param_2 - 1;
+    ptr_01 = ptr_01 + 1;
+    count = count - 1;
     varCinematicMotionDefPtr = ppCVar5;
   } while( true );
 }
@@ -8897,10 +8898,11 @@ LAB_140950d1f:
 // global varFxParticleSimAnimationParticleDataOrientation3D 148db6ef8 HighGlobal FxParticleSimAnimationParticleDataOrientation3D * (8)
 
 void __cdecl
-Postload_FxParticleSimAnimationParticleDataOrientation3DArray(DBStreamStart param_1,ulong64 param_2)
+Postload_FxParticleSimAnimationParticleDataOrientation3DArray
+          (DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxParticleSimAnimationParticleDataOrientation3D,param_2 * 8);
+  Postload_Stream(streamStart,varFxParticleSimAnimationParticleDataOrientation3D,count * 8);
   return;
 }
 
@@ -8923,7 +8925,7 @@ Postload_FxParticleSimAnimationParticleDataOrientation3DArray(DBStreamStart para
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitAnimPerWeapClassStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SuitAnimPerWeapClassStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uint uVar1;
@@ -8934,17 +8936,17 @@ void __cdecl Preload_SuitAnimPerWeapClassStream(DBStreamStart param_1,ulong64 pa
   Gesture **ppGVar6;
   SuitAnimEntry *pSVar7;
   SuitGestureEntry *pSVar8;
-  SuitGestureEntry *pSVar9;
-  ulonglong uVar10;
-  SuitAnimEntry *pSVar11;
+  SuitGestureEntry *ptr;
+  ulonglong uVar9;
+  SuitAnimEntry *ptr_00;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0xb9d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSuitAnimPerWeapClass,0x1a68);
@@ -8958,16 +8960,16 @@ void __cdecl Preload_SuitAnimPerWeapClassStream(DBStreamStart param_1,ulong64 pa
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varSuitAnimEntry = (SuitAnimEntry *)g_streamPosGlob.pos;
-      uVar10 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 0x18);
-      pSVar11 = varSuitAnimEntry;
-      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-        varSuitAnimEntry = pSVar11;
-        Load_Stream(NotAtStart,pSVar11,0x18);
+      uVar9 = (ulonglong)varSuitAnimPerWeapClass->numAnims;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 0x18);
+      ptr_00 = varSuitAnimEntry;
+      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varSuitAnimEntry = ptr_00;
+        Load_Stream(NotAtStart,ptr_00,0x18);
         ppXVar4 = varXAnimPartsPtr;
         varXAnimPartsPtr = &varSuitAnimEntry->anim;
         Preload_XAnimPartsPtr(NotAtStart);
-        pSVar11 = pSVar11 + 1;
+        ptr_00 = ptr_00 + 1;
         varXAnimPartsPtr = ppXVar4;
       }
       varSuitAnimEntry = pSVar7;
@@ -8988,14 +8990,14 @@ LAB_140950f6d:
       varSuitGestureEntry = (SuitGestureEntry *)g_streamPosGlob.pos;
       uVar1 = varSuitAnimPerWeapClass->numGestures;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 4);
-      pSVar9 = varSuitGestureEntry;
-      for (uVar10 = (ulonglong)uVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
-        varSuitGestureEntry = pSVar9;
-        Load_Stream(NotAtStart,pSVar9,0x10);
+      ptr = varSuitGestureEntry;
+      for (uVar9 = (ulonglong)uVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varSuitGestureEntry = ptr;
+        Load_Stream(NotAtStart,ptr,0x10);
         ppGVar6 = varGesturePtr;
         varGesturePtr = &varSuitGestureEntry->gesture;
         Preload_GesturePtr(NotAtStart);
-        pSVar9 = pSVar9 + 1;
+        ptr = ptr + 1;
         varGesturePtr = ppGVar6;
       }
       varSuitGestureEntry = pSVar8;
@@ -9007,7 +9009,7 @@ LAB_14095103c:
     ppCVar5 = varCinematicMotionDefPtr;
     varCinematicMotionDefPtr = &varSuitAnimPerWeapClass->cinematicMotion;
     Preload_CinematicMotionDefPtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitAnimPerWeapClass = (SuitAnimPerWeapClass *)g_streamPosGlob.pos;
     varCinematicMotionDefPtr = ppCVar5;
   } while( true );
@@ -9021,16 +9023,16 @@ LAB_14095103c:
 
 void __cdecl
 Postload_FxParticleSimAnimationParticleDataOrientation3DStream
-          (DBStreamStart param_1,ulong64 param_2)
+          (DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_particle_sim_animation_db.h"
                        ,0xb9f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxParticleSimAnimationParticleDataOrientation3D !=
@@ -9041,7 +9043,7 @@ Postload_FxParticleSimAnimationParticleDataOrientation3DStream
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxParticleSimAnimationParticleDataOrientation3D =
          (FxParticleSimAnimationParticleDataOrientation3D *)g_streamPosGlob.pos;
   }
@@ -9061,7 +9063,7 @@ Postload_FxParticleSimAnimationParticleDataOrientation3DStream
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitAnimPackage(DBStreamStart param_1)
+void __cdecl Preload_SuitAnimPackage(DBStreamStart streamStart)
 
 {
   SuitAnimPerWeapClass *pSVar1;
@@ -9069,7 +9071,7 @@ void __cdecl Preload_SuitAnimPackage(DBStreamStart param_1)
   SuitAnimPerWeapClass *pSVar3;
   
   DB_PatchMem_PushAsset(0x43,varSuitAnimPackage);
-  Load_Stream(param_1,varSuitAnimPackage,0x10);
+  Load_Stream(streamStart,varSuitAnimPackage,0x10);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varSuitAnimPackage->name;
@@ -9102,15 +9104,15 @@ LAB_140950188:
 // global varFxParticleSimAnimationParticleDataIndex 148db6f00 HighGlobal FxParticleSimAnimationParticleDataIndex * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxParticleSimAnimationParticleDataIndex(DBStreamStart param_1)
+void __cdecl Postload_FxParticleSimAnimationParticleDataIndex(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varFxParticleSimAnimationParticleDataIndex !=
       (FxParticleSimAnimationParticleDataIndex *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxParticleSimAnimationParticleDataIndex,2);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxParticleSimAnimationParticleDataIndex,2);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(2);
     return;
   }
@@ -9133,10 +9135,10 @@ AllocPostload_FxParticleSimAnimationParticleDataIndex(void)
 // global varFxParticleSimAnimationParticleDataIndex 148db6f00 HighGlobal FxParticleSimAnimationParticleDataIndex * (8)
 
 void __cdecl
-Postload_FxParticleSimAnimationParticleDataIndexArray(DBStreamStart param_1,ulong64 param_2)
+Postload_FxParticleSimAnimationParticleDataIndexArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxParticleSimAnimationParticleDataIndex,param_2 * 2);
+  Postload_Stream(streamStart,varFxParticleSimAnimationParticleDataIndex,count * 2);
   return;
 }
 
@@ -9147,16 +9149,16 @@ Postload_FxParticleSimAnimationParticleDataIndexArray(DBStreamStart param_1,ulon
 // ptradd PTRADD 14c89a340 2 1
 
 void __cdecl
-Postload_FxParticleSimAnimationParticleDataIndexStream(DBStreamStart param_1,ulong64 param_2)
+Postload_FxParticleSimAnimationParticleDataIndexStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_particle_sim_animation_db.h"
                        ,0xc02,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxParticleSimAnimationParticleDataIndex !=
@@ -9166,7 +9168,7 @@ Postload_FxParticleSimAnimationParticleDataIndexStream(DBStreamStart param_1,ulo
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(2);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 2;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxParticleSimAnimationParticleDataIndex =
          (FxParticleSimAnimationParticleDataIndex *)g_streamPosGlob.pos;
   }
@@ -9194,14 +9196,14 @@ SuitAnimPackage * __cdecl AllocPreload_SuitAnimPackage(void)
 // global varFxParticleSimAnimationFrame 148db6f08 HighGlobal FxParticleSimAnimationFrame * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxParticleSimAnimationFrame(DBStreamStart param_1)
+void __cdecl Postload_FxParticleSimAnimationFrame(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varFxParticleSimAnimationFrame != (FxParticleSimAnimationFrame *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxParticleSimAnimationFrame,8);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxParticleSimAnimationFrame,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
     return;
   }
@@ -9219,22 +9221,22 @@ void __cdecl Postload_FxParticleSimAnimationFrame(DBStreamStart param_1)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitAnimPackageArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SuitAnimPackageArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SuitAnimPerWeapClass *pSVar1;
   char **ppcVar2;
   SuitAnimPerWeapClass *pSVar3;
-  SuitAnimPackage *pSVar4;
+  SuitAnimPackage *data;
   
-  Load_Stream(param_1,varSuitAnimPackage,param_2 << 4);
-  pSVar4 = varSuitAnimPackage;
+  Load_Stream(streamStart,varSuitAnimPackage,count << 4);
+  data = varSuitAnimPackage;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSuitAnimPackage = pSVar4;
-    DB_PatchMem_PushAsset(0x43,pSVar4);
+    varSuitAnimPackage = data;
+    DB_PatchMem_PushAsset(0x43,data);
     Load_Stream(NotAtStart,varSuitAnimPackage,0x10);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -9260,8 +9262,8 @@ void __cdecl Preload_SuitAnimPackageArray(DBStreamStart param_1,ulong64 param_2)
 LAB_1409502db:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar4 = pSVar4 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -9276,20 +9278,20 @@ LAB_1409502db:
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitAnimPackageStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SuitAnimPackageStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SuitAnimPerWeapClass *pSVar1;
   char **ppcVar2;
   SuitAnimPerWeapClass *pSVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0xc25,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x43,varSuitAnimPackage);
@@ -9318,7 +9320,7 @@ void __cdecl Preload_SuitAnimPackageStream(DBStreamStart param_1,ulong64 param_2
 LAB_1409507f7:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitAnimPackage = (SuitAnimPackage *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -9331,13 +9333,13 @@ LAB_1409507f7:
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitAnimPackagePtr(DBStreamStart param_1)
+void __cdecl Preload_SuitAnimPackagePtr(DBStreamStart streamStart)
 
 {
   SuitAnimPackage *pSVar1;
   SuitAnimPackage *pSVar2;
   
-  Load_Stream(param_1,varSuitAnimPackagePtr,8);
+  Load_Stream(streamStart,varSuitAnimPackagePtr,8);
   DB_PushStreamPos(2);
   pSVar1 = *varSuitAnimPackagePtr;
   if (pSVar1 != (SuitAnimPackage *)0x0) {
@@ -9380,10 +9382,10 @@ FxParticleSimAnimationFrame * __cdecl AllocPostload_FxParticleSimAnimationFrame(
 // 1409464B0  Postload_FxParticleSimAnimationFrameArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:3149)
 // global varFxParticleSimAnimationFrame 148db6f08 HighGlobal FxParticleSimAnimationFrame * (8)
 
-void __cdecl Postload_FxParticleSimAnimationFrameArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxParticleSimAnimationFrameArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxParticleSimAnimationFrame,param_2 * 8);
+  Postload_Stream(streamStart,varFxParticleSimAnimationFrame,count * 8);
   return;
 }
 
@@ -9393,16 +9395,16 @@ void __cdecl Postload_FxParticleSimAnimationFrameArray(DBStreamStart param_1,ulo
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_FxParticleSimAnimationFrameStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxParticleSimAnimationFrameStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_particle_sim_animation_db.h"
                        ,0xc65,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxParticleSimAnimationFrame != (FxParticleSimAnimationFrame *)g_streamPosGlob.pos) {
@@ -9411,7 +9413,7 @@ void __cdecl Postload_FxParticleSimAnimationFrameStream(DBStreamStart param_1,ul
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxParticleSimAnimationFrame = (FxParticleSimAnimationFrame *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -9424,14 +9426,14 @@ void __cdecl Postload_FxParticleSimAnimationFrameStream(DBStreamStart param_1,ul
 // global varFxParticleSimAnimationHeader 148db6f10 HighGlobal FxParticleSimAnimationHeader * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxParticleSimAnimationHeader(DBStreamStart param_1)
+void __cdecl Postload_FxParticleSimAnimationHeader(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varFxParticleSimAnimationHeader != (FxParticleSimAnimationHeader *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxParticleSimAnimationHeader,0x3c);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxParticleSimAnimationHeader,0x3c);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x3c);
     return;
   }
@@ -9460,21 +9462,21 @@ SuitAnimPackage ** __cdecl AllocPreload_SuitAnimPackagePtr(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitAnimPackagePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SuitAnimPackagePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SuitAnimPackage *pSVar1;
   SuitAnimPackage *pSVar2;
-  SuitAnimPackage **ppSVar3;
+  SuitAnimPackage **ptr;
   
-  Load_Stream(param_1,varSuitAnimPackagePtr,param_2 * 8);
-  ppSVar3 = varSuitAnimPackagePtr;
+  Load_Stream(streamStart,varSuitAnimPackagePtr,count * 8);
+  ptr = varSuitAnimPackagePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSuitAnimPackagePtr = ppSVar3;
-    Load_Stream(NotAtStart,ppSVar3,8);
+    varSuitAnimPackagePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pSVar1 = *varSuitAnimPackagePtr;
     if (pSVar1 != (SuitAnimPackage *)0x0) {
@@ -9498,8 +9500,8 @@ void __cdecl Preload_SuitAnimPackagePtrArray(DBStreamStart param_1,ulong64 param
     }
 LAB_140950510:
     DB_PopStreamPos();
-    ppSVar3 = ppSVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -9511,19 +9513,19 @@ LAB_140950510:
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-void __cdecl Preload_SuitAnimPackagePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SuitAnimPackagePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SuitAnimPackage *pSVar1;
   SuitAnimPackage *pSVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_suitanimpackage_db.h"
                        ,0xc98,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSuitAnimPackagePtr,8);
@@ -9550,7 +9552,7 @@ void __cdecl Preload_SuitAnimPackagePtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_14095066b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSuitAnimPackagePtr = (SuitAnimPackage **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -9567,7 +9569,7 @@ int __cdecl Mark_FootstepAnimType(void)
 
 // 140942C00  Mark_FootstepAnimTypeArray  (db_generated/load/impl/archive_impl_bg_suitanimpackage_db.h:3242)
 
-int __cdecl Mark_FootstepAnimTypeArray(ulong64 param_1)
+int __cdecl Mark_FootstepAnimTypeArray(ulong64 count)
 
 {
   return 1;
@@ -9589,10 +9591,10 @@ GestureDirectionalSettings * __cdecl AllocPostload_GestureDirectionalSettings(vo
 // 140947880  Postload_GestureDirectionalSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:3259)
 // global varGestureDirectionalSettings 148db6f80 HighGlobal GestureDirectionalSettings * (8)
 
-void __cdecl Postload_GestureDirectionalSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureDirectionalSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varGestureDirectionalSettings,param_2 * 0x44);
+  Postload_Stream(streamStart,varGestureDirectionalSettings,count * 0x44);
   return;
 }
 
@@ -9649,16 +9651,16 @@ DynEntityDef * __cdecl AllocPostload_DynEntityDef(void)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 68 1
 
-void __cdecl Postload_GestureDirectionalSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureDirectionalSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0xcd3,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGestureDirectionalSettings != (GestureDirectionalSettings *)g_streamPosGlob.pos) {
@@ -9667,7 +9669,7 @@ void __cdecl Postload_GestureDirectionalSettingsStream(DBStreamStart param_1,ulo
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x44);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x44;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGestureDirectionalSettings = (GestureDirectionalSettings *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -9695,14 +9697,14 @@ void __cdecl Postload_GestureDirectionalSettingsStream(DBStreamStart param_1,ulo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Postload_DynEntityDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   DynEntityDef *pDVar1;
   
-  Postload_Stream(param_1,varDynEntityDef,param_2 * 0x50);
+  Postload_Stream(streamStart,varDynEntityDef,count * 0x50);
   pDVar1 = varDynEntityDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varDynEntityDef = pDVar1;
     Postload_DynEntityDef(NotAtStart);
     pDVar1 = pDVar1 + 1;
@@ -9717,15 +9719,16 @@ void __cdecl Postload_DynEntityDefArray(DBStreamStart param_1,ulong64 param_2)
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Postload_GestureIKTargetSettings(DBStreamStart param_1)
+void __cdecl Postload_GestureIKTargetSettings(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   
-  if (param_1 != (varGestureIKTargetSettings != (GestureIKTargetSettings *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGestureIKTargetSettings,4);
+  if (streamStart != (varGestureIKTargetSettings != (GestureIKTargetSettings *)g_streamPosGlob.pos))
+  {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGestureIKTargetSettings,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
   }
   psVar1 = varscr_string_t;
@@ -9761,7 +9764,7 @@ void __cdecl Postload_GestureIKTargetSettings(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Postload_DynEntityDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_DynEntityDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientEntityLinkToDef *pCVar1;
@@ -9769,13 +9772,13 @@ void __cdecl Postload_DynEntityDefStream(DBStreamStart param_1,ulong64 param_2)
   DynEntityDef *pDVar3;
   ClientEntityLinkToDef *pCVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0xcf0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varDynEntityDef != (DynEntityDef *)g_streamPosGlob.pos) {
@@ -9813,7 +9816,7 @@ void __cdecl Postload_DynEntityDefStream(DBStreamStart param_1,ulong64 param_2)
       }
     }
 LAB_14094514b:
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntityDef = (DynEntityDef *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -9822,10 +9825,10 @@ LAB_14094514b:
 // 14094BF30  Preload_DynEntityId  (db_generated/load/impl/archive_impl_dynentity_db.h:3324)
 // global varDynEntityId 148db6fe0 HighGlobal uint * (8)
 
-void __cdecl Preload_DynEntityId(DBStreamStart param_1)
+void __cdecl Preload_DynEntityId(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityId,4);
+  Load_Stream(streamStart,varDynEntityId,4);
   return;
 }
 
@@ -9860,23 +9863,23 @@ uint * __cdecl AllocPreload_DynEntityId(void)
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Postload_GestureIKTargetSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureIKTargetSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
-  GestureIKTargetSettings *pGVar2;
+  GestureIKTargetSettings *ptr;
   
-  Postload_Stream(param_1,varGestureIKTargetSettings,param_2 * 4);
-  pGVar2 = varGestureIKTargetSettings;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGestureIKTargetSettings = pGVar2;
-    if (pGVar2 == (GestureIKTargetSettings *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar2,4);
+  Postload_Stream(streamStart,varGestureIKTargetSettings,count * 4);
+  ptr = varGestureIKTargetSettings;
+  for (; count != 0; count = count - 1) {
+    varGestureIKTargetSettings = ptr;
+    if (ptr == (GestureIKTargetSettings *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,4);
     }
     psVar1 = varscr_string_t;
     varscr_string_t = &varGestureIKTargetSettings->targetEntityBoneName;
     Postload_scr_string_t(NotAtStart);
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
     varscr_string_t = psVar1;
   }
   return;
@@ -9886,10 +9889,10 @@ void __cdecl Postload_GestureIKTargetSettingsArray(DBStreamStart param_1,ulong64
 // 14094BF50  Preload_DynEntityIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:3343)
 // global varDynEntityId 148db6fe0 HighGlobal uint * (8)
 
-void __cdecl Preload_DynEntityIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityId,param_2 * 4);
+  Load_Stream(streamStart,varDynEntityId,count * 4);
   return;
 }
 
@@ -9898,7 +9901,7 @@ void __cdecl Preload_DynEntityIdArray(DBStreamStart param_1,ulong64 param_2)
 // global marXAnimPartsPtr 148db3a68 HighGlobal XAnimParts * * (8)
 // global marSuitAnimEntry 148db70b8 HighGlobal SuitAnimEntry * (8)
 
-int __cdecl Mark_SuitAnimEntryArray(ulong64 param_1)
+int __cdecl Mark_SuitAnimEntryArray(ulong64 count)
 
 {
   XAnimParts **ppXVar1;
@@ -9909,7 +9912,7 @@ int __cdecl Mark_SuitAnimEntryArray(ulong64 param_1)
   ppXVar1 = marXAnimPartsPtr;
   uVar4 = 0;
   pSVar3 = marSuitAnimEntry;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marXAnimPartsPtr = &pSVar3->anim;
       marSuitAnimEntry = pSVar3;
@@ -9920,7 +9923,7 @@ int __cdecl Mark_SuitAnimEntryArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pSVar3 = pSVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marXAnimPartsPtr = ppXVar1;
   return 1;
@@ -9934,18 +9937,18 @@ int __cdecl Mark_SuitAnimEntryArray(ulong64 param_1)
 // ptradd PTRADD 14c89a340 4 1
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Postload_GestureIKTargetSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureIKTargetSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0xd1f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGestureIKTargetSettings != (GestureIKTargetSettings *)g_streamPosGlob.pos) {
@@ -9957,7 +9960,7 @@ void __cdecl Postload_GestureIKTargetSettingsStream(DBStreamStart param_1,ulong6
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
     varscr_string_t = &varGestureIKTargetSettings->targetEntityBoneName;
     Postload_scr_string_t(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGestureIKTargetSettings = (GestureIKTargetSettings *)g_streamPosGlob.pos;
     varscr_string_t = psVar1;
   }
@@ -9971,11 +9974,11 @@ void __cdecl Postload_GestureIKTargetSettingsStream(DBStreamStart param_1,ulong6
 // global varDynEntityId unique:1000007c HighGlobal uint * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_DynEntityIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityId,4);
       varDynEntityId = (uint *)g_streamPosGlob.pos;
     }
@@ -9999,7 +10002,7 @@ void __cdecl Preload_DynEntityIdStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6f90 648 1
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Postload_Gesture(DBStreamStart param_1)
+void __cdecl Postload_Gesture(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -10010,10 +10013,10 @@ void __cdecl Postload_Gesture(DBStreamStart param_1)
   XAnimParts **ppXVar6;
   
   DB_PatchMem_PostLoad_PushAsset(0x24,varGesture);
-  if (param_1 != (varGesture != (Gesture *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGesture,0x290);
+  if (streamStart != (varGesture != (Gesture *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGesture,0x290);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x290);
   }
   DB_PushStreamPos(8);
@@ -10084,10 +10087,10 @@ int __cdecl Mark_SuitGestureEntry(void)
 
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Preload_DynEntityListId(DBStreamStart param_1)
+void __cdecl Preload_DynEntityListId(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityListId,2);
+  Load_Stream(streamStart,varDynEntityListId,2);
   return;
 }
 
@@ -10113,7 +10116,7 @@ DynEntityListId * __cdecl AllocPreload_DynEntityListId(void)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-int __cdecl Mark_SuitGestureEntryArray(ulong64 param_1)
+int __cdecl Mark_SuitGestureEntryArray(ulong64 count)
 
 {
   Gesture *pGVar1;
@@ -10126,7 +10129,7 @@ int __cdecl Mark_SuitGestureEntryArray(ulong64 param_1)
   pGVar1 = marGesture;
   uVar5 = 0;
   pSVar4 = marSuitGestureEntry;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marGesture = pSVar4->gesture;
       marSuitGestureEntry = pSVar4;
@@ -10140,7 +10143,7 @@ int __cdecl Mark_SuitGestureEntryArray(ulong64 param_1)
       }
       uVar5 = uVar5 + 1;
       pSVar4 = pSVar4 + 1;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   marGesture = pGVar1;
   marGesturePtr = ppGVar2;
@@ -10153,10 +10156,10 @@ int __cdecl Mark_SuitGestureEntryArray(ulong64 param_1)
 
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Preload_DynEntityListIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityListIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityListId,param_2 * 2);
+  Load_Stream(streamStart,varDynEntityListId,count * 2);
   return;
 }
 
@@ -10253,11 +10256,11 @@ int __cdecl Mark_SuitAnimPerWeapClass(void)
 
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Preload_DynEntityListIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityListIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityListId,2);
       varDynEntityListId = (DynEntityListId *)g_streamPosGlob.pos;
     }
@@ -10272,10 +10275,10 @@ void __cdecl Preload_DynEntityListIdStream(DBStreamStart param_1,ulong64 param_2
 // 14094C0F0  Preload_DynEntityLocalId  (db_generated/load/impl/archive_impl_dynentity_db.h:3454)
 // global varDynEntityLocalId 148db6ff0 HighGlobal uint * (8)
 
-void __cdecl Preload_DynEntityLocalId(DBStreamStart param_1)
+void __cdecl Preload_DynEntityLocalId(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityLocalId,4);
+  Load_Stream(streamStart,varDynEntityLocalId,4);
   return;
 }
 
@@ -10309,10 +10312,10 @@ SndBank * __cdecl AllocPostload_SndBank(void)
 // 14094C110  Preload_DynEntityLocalIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:3473)
 // global varDynEntityLocalId 148db6ff0 HighGlobal uint * (8)
 
-void __cdecl Preload_DynEntityLocalIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityLocalIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityLocalId,param_2 * 4);
+  Load_Stream(streamStart,varDynEntityLocalId,count * 4);
   return;
 }
 
@@ -10322,14 +10325,14 @@ void __cdecl Preload_DynEntityLocalIdArray(DBStreamStart param_1,ulong64 param_2
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
   
-  Postload_Stream(param_1,varSndBank,param_2 << 9);
+  Postload_Stream(streamStart,varSndBank,count << 9);
   pSVar1 = varSndBank;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSndBank = pSVar1;
     Postload_SndBank(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -10342,11 +10345,11 @@ void __cdecl Postload_SndBankArray(DBStreamStart param_1,ulong64 param_2)
 // global varDynEntityLocalId unique:1000007c HighGlobal uint * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_DynEntityLocalIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityLocalIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityLocalId,4);
       varDynEntityLocalId = (uint *)g_streamPosGlob.pos;
     }
@@ -10364,15 +10367,15 @@ void __cdecl Preload_DynEntityLocalIdStream(DBStreamStart param_1,ulong64 param_
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0xdad,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Postload_SndBank(AtStart);
     varSndBank = (SndBank *)g_streamPosGlob.pos;
   }
@@ -10383,10 +10386,10 @@ void __cdecl Postload_SndBankStream(DBStreamStart param_1,ulong64 param_2)
 // 14094BA20  Preload_DynEntityClientId  (db_generated/load/impl/archive_impl_dynentity_db.h:3508)
 // global varDynEntityClientId 148db6ff8 HighGlobal ushort * (8)
 
-void __cdecl Preload_DynEntityClientId(DBStreamStart param_1)
+void __cdecl Preload_DynEntityClientId(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityClientId,2);
+  Load_Stream(streamStart,varDynEntityClientId,2);
   return;
 }
 
@@ -10399,16 +10402,16 @@ void __cdecl Preload_DynEntityClientId(DBStreamStart param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankResident(DBStreamStart param_1)
+void __cdecl Postload_SndBankResident(DBStreamStart streamStart)
 
 {
   SndBank *pSVar1;
   
   DB_PatchMem_PostLoad_PushAsset(0x11,varSndBankResident);
-  if (param_1 != (varSndBankResident != (SndBankResident *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSndBankResident,0x200);
+  if (streamStart != (varSndBankResident != (SndBankResident *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSndBankResident,0x200);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x200);
   }
   DB_PushStreamPos(8);
@@ -10437,10 +10440,10 @@ ushort * __cdecl AllocPreload_DynEntityClientId(void)
 // 14094BA40  Preload_DynEntityClientIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:3527)
 // global varDynEntityClientId 148db6ff8 HighGlobal ushort * (8)
 
-void __cdecl Preload_DynEntityClientIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityClientIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityClientId,param_2 * 2);
+  Load_Stream(streamStart,varDynEntityClientId,count * 2);
   return;
 }
 
@@ -10449,11 +10452,11 @@ void __cdecl Preload_DynEntityClientIdArray(DBStreamStart param_1,ulong64 param_
 // global varDynEntityClientId unique:1000007c HighGlobal ushort * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_DynEntityClientIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityClientIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityClientId,2);
       varDynEntityClientId = (ushort *)g_streamPosGlob.pos;
     }
@@ -10487,17 +10490,17 @@ SndBankResident * __cdecl AllocPostload_SndBankResident(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankResidentArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankResidentArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
-  SndBankResident *pSVar2;
+  SndBankResident *data;
   
-  Postload_Stream(param_1,varSndBankResident,param_2 << 9);
-  pSVar2 = varSndBankResident;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankResident = pSVar2;
-    DB_PatchMem_PostLoad_PushAsset(0x11,pSVar2);
+  Postload_Stream(streamStart,varSndBankResident,count << 9);
+  data = varSndBankResident;
+  for (; count != 0; count = count - 1) {
+    varSndBankResident = data;
+    DB_PatchMem_PostLoad_PushAsset(0x11,data);
     if (varSndBankResident == (SndBankResident *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varSndBankResident,0x200);
     }
@@ -10508,7 +10511,7 @@ void __cdecl Postload_SndBankResidentArray(DBStreamStart param_1,ulong64 param_2
     varSndBank = pSVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar2 = pSVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -10517,10 +10520,10 @@ void __cdecl Postload_SndBankResidentArray(DBStreamStart param_1,ulong64 param_2
 // 14094B940  Preload_DynEntityBasis  (db_generated/load/impl/archive_impl_dynentity_db.h:3563)
 // global varDynEntityBasis 148db7000 HighGlobal DynEntityBasis * (8)
 
-void __cdecl Preload_DynEntityBasis(DBStreamStart param_1)
+void __cdecl Preload_DynEntityBasis(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityBasis,1);
+  Load_Stream(streamStart,varDynEntityBasis,1);
   return;
 }
 
@@ -10544,18 +10547,18 @@ DynEntityBasis * __cdecl AllocPreload_DynEntityBasis(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankResidentStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankResidentStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0xe01,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x11,varSndBankResident);
@@ -10572,7 +10575,7 @@ void __cdecl Postload_SndBankResidentStream(DBStreamStart param_1,ulong64 param_
     varSndBank = pSVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSndBankResident = (SndBankResident *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -10584,10 +10587,10 @@ void __cdecl Postload_SndBankResidentStream(DBStreamStart param_1,ulong64 param_
 // 14094B960  Preload_DynEntityBasisArray  (db_generated/load/impl/archive_impl_dynentity_db.h:3586)
 // global varDynEntityBasis 148db7000 HighGlobal DynEntityBasis * (8)
 
-void __cdecl Preload_DynEntityBasisArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityBasisArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityBasis,param_2);
+  Load_Stream(streamStart,varDynEntityBasis,count);
   return;
 }
 
@@ -10600,16 +10603,16 @@ void __cdecl Preload_DynEntityBasisArray(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankTransient(DBStreamStart param_1)
+void __cdecl Postload_SndBankTransient(DBStreamStart streamStart)
 
 {
   SndBank *pSVar1;
   
   DB_PatchMem_PostLoad_PushAsset(0x12,varSndBankTransient);
-  if (param_1 != (varSndBankTransient != (SndBankTransient *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSndBankTransient,0x200);
+  if (streamStart != (varSndBankTransient != (SndBankTransient *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSndBankTransient,0x200);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x200);
   }
   DB_PushStreamPos(8);
@@ -10639,11 +10642,11 @@ FxParticleSimAnimationHeader * __cdecl AllocPostload_FxParticleSimAnimationHeade
 // global varDynEntityBasis unique:1000007c HighGlobal DynEntityBasis * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_DynEntityBasisStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityBasisStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityBasis,1);
       varDynEntityBasis = g_streamPosGlob.pos;
     }
@@ -10658,10 +10661,10 @@ void __cdecl Preload_DynEntityBasisStream(DBStreamStart param_1,ulong64 param_2)
 // 140946660  Postload_FxParticleSimAnimationHeaderArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:3616)
 // global varFxParticleSimAnimationHeader 148db6f10 HighGlobal FxParticleSimAnimationHeader * (8)
 
-void __cdecl Postload_FxParticleSimAnimationHeaderArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxParticleSimAnimationHeaderArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxParticleSimAnimationHeader,param_2 * 0x3c);
+  Postload_Stream(streamStart,varFxParticleSimAnimationHeader,count * 0x3c);
   return;
 }
 
@@ -10669,10 +10672,10 @@ void __cdecl Postload_FxParticleSimAnimationHeaderArray(DBStreamStart param_1,ul
 // 14094BE50  Preload_DynEntityGlobalId  (db_generated/load/impl/archive_impl_dynentity_db.h:3625)
 // global varDynEntityGlobalId 148db7008 HighGlobal DynEntityGlobalId * (8)
 
-void __cdecl Preload_DynEntityGlobalId(DBStreamStart param_1)
+void __cdecl Preload_DynEntityGlobalId(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityGlobalId,8);
+  Load_Stream(streamStart,varDynEntityGlobalId,8);
   return;
 }
 
@@ -10706,14 +10709,14 @@ SndBankTransient * __cdecl AllocPostload_SndBankTransient(void)
 // 1409477B0  Postload_GestureArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:3637)
 // global varGesture 148db6f90 HighGlobal Gesture * (8)
 
-void __cdecl Postload_GestureArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture *pGVar1;
   
-  Postload_Stream(param_1,varGesture,param_2 * 0x290);
+  Postload_Stream(streamStart,varGesture,count * 0x290);
   pGVar1 = varGesture;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varGesture = pGVar1;
     Postload_Gesture(NotAtStart);
     pGVar1 = pGVar1 + 1;
@@ -10727,16 +10730,16 @@ void __cdecl Postload_GestureArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 60 1
 
-void __cdecl Postload_FxParticleSimAnimationHeaderStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxParticleSimAnimationHeaderStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_particle_sim_animation_db.h"
                        ,0xe38,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxParticleSimAnimationHeader != (FxParticleSimAnimationHeader *)g_streamPosGlob.pos) {
@@ -10745,7 +10748,7 @@ void __cdecl Postload_FxParticleSimAnimationHeaderStream(DBStreamStart param_1,u
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x3c);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x3c;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxParticleSimAnimationHeader = (FxParticleSimAnimationHeader *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -10762,17 +10765,17 @@ void __cdecl Postload_FxParticleSimAnimationHeaderStream(DBStreamStart param_1,u
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankTransientArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankTransientArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
-  SndBankTransient *pSVar2;
+  SndBankTransient *data;
   
-  Postload_Stream(param_1,varSndBankTransient,param_2 << 9);
-  pSVar2 = varSndBankTransient;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankTransient = pSVar2;
-    DB_PatchMem_PostLoad_PushAsset(0x12,pSVar2);
+  Postload_Stream(streamStart,varSndBankTransient,count << 9);
+  data = varSndBankTransient;
+  for (; count != 0; count = count - 1) {
+    varSndBankTransient = data;
+    DB_PatchMem_PostLoad_PushAsset(0x12,data);
     if (varSndBankTransient == (SndBankTransient *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varSndBankTransient,0x200);
     }
@@ -10783,7 +10786,7 @@ void __cdecl Postload_SndBankTransientArray(DBStreamStart param_1,ulong64 param_
     varSndBank = pSVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar2 = pSVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -10822,7 +10825,7 @@ void __cdecl Postload_SndBankTransientArray(DBStreamStart param_1,ulong64 param_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_FxParticleSimAnimation(DBStreamStart param_1)
+void __cdecl Postload_FxParticleSimAnimation(DBStreamStart streamStart)
 
 {
   vec4_t *pvVar1;
@@ -10833,18 +10836,18 @@ void __cdecl Postload_FxParticleSimAnimation(DBStreamStart param_1)
   FxParticleSimAnimationParticleDataIndex *pFVar6;
   FxParticleSimAnimationFrame *pFVar7;
   FxParticleSimAnimation *pFVar8;
+  ulonglong size;
   ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
-  uint uVar12;
+  uint uVar11;
   
   DB_PatchMem_PostLoad_PushAsset(0x3e,varFxParticleSimAnimation);
+  uVar10 = 0;
   uVar11 = 0;
-  uVar12 = 0;
-  if (param_1 != (varFxParticleSimAnimation != (FxParticleSimAnimation *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxParticleSimAnimation,0x78);
+  if (streamStart != (varFxParticleSimAnimation != (FxParticleSimAnimation *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxParticleSimAnimation,0x78);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x78);
   }
   DB_PushStreamPos(8);
@@ -10864,15 +10867,15 @@ void __cdecl Postload_FxParticleSimAnimation(DBStreamStart param_1)
     pFVar8->particleData = (FxParticleSimAnimationParticleData *)g_streamPosGlob.pos;
     varFxParticleSimAnimationParticleData =
          (FxParticleSimAnimationParticleData *)g_streamPosGlob.pos;
-    uVar10 = (ulonglong)(varFxParticleSimAnimation->header).particleDataCount;
-    uVar9 = uVar10 << 5;
-    if (uVar10 != 0) {
-      if (0x7fffffff < uVar9) {
+    uVar9 = (ulonglong)(varFxParticleSimAnimation->header).particleDataCount;
+    size = uVar9 << 5;
+    if (uVar9 != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar9);
+      DB_IncStreamPos(size);
     }
   }
   pFVar8 = varFxParticleSimAnimation;
@@ -10885,18 +10888,18 @@ void __cdecl Postload_FxParticleSimAnimation(DBStreamStart param_1)
     pFVar8->particleDataOrientation3D =
          (FxParticleSimAnimationParticleDataOrientation3D *)g_streamPosGlob.pos;
     if ((varFxParticleSimAnimation->header).hasOrientation3D != false) {
-      uVar12 = (varFxParticleSimAnimation->header).particleDataCount;
+      uVar11 = (varFxParticleSimAnimation->header).particleDataCount;
     }
-    uVar10 = (ulonglong)uVar12 << 3;
+    uVar9 = (ulonglong)uVar11 << 3;
     varFxParticleSimAnimationParticleDataOrientation3D =
          (FxParticleSimAnimationParticleDataOrientation3D *)g_streamPosGlob.pos;
-    if ((ulonglong)uVar12 != 0) {
-      if (0x7fffffff < uVar10) {
+    if ((ulonglong)uVar11 != 0) {
+      if (0x7fffffff < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar10);
+      DB_IncStreamPos(uVar9);
     }
   }
   pFVar6 = varFxParticleSimAnimationParticleDataIndex;
@@ -10908,15 +10911,15 @@ void __cdecl Postload_FxParticleSimAnimation(DBStreamStart param_1)
     varFxParticleSimAnimationParticleDataIndex =
          (FxParticleSimAnimationParticleDataIndex *)g_streamPosGlob.pos;
     if ((varFxParticleSimAnimation->header).hasIndex != false) {
-      uVar11 = (ulonglong)(varFxParticleSimAnimation->header).particleDataCount;
+      uVar10 = (ulonglong)(varFxParticleSimAnimation->header).particleDataCount;
     }
-    if (uVar11 != 0) {
-      if (0x7fffffff < uVar11 * 2) {
+    if (uVar10 != 0) {
+      if (0x7fffffff < uVar10 * 2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar11 * 2);
+      DB_IncStreamPos(uVar10 * 2);
     }
   }
   pFVar8 = varFxParticleSimAnimation;
@@ -10927,15 +10930,15 @@ void __cdecl Postload_FxParticleSimAnimation(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pFVar8->frames = (FxParticleSimAnimationFrame *)g_streamPosGlob.pos;
     varFxParticleSimAnimationFrame = (FxParticleSimAnimationFrame *)g_streamPosGlob.pos;
-    uVar11 = (ulonglong)(varFxParticleSimAnimation->header).frameCount;
-    uVar10 = uVar11 << 3;
-    if (uVar11 != 0) {
-      if (0x7fffffff < uVar10) {
+    uVar10 = (ulonglong)(varFxParticleSimAnimation->header).frameCount;
+    uVar9 = uVar10 << 3;
+    if (uVar10 != 0) {
+      if (0x7fffffff < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar10);
+      DB_IncStreamPos(uVar9);
     }
   }
   pFVar8 = varFxParticleSimAnimation;
@@ -10967,7 +10970,7 @@ void __cdecl Postload_FxParticleSimAnimation(DBStreamStart param_1)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-int __cdecl Mark_SuitAnimPerWeapClassArray(ulong64 param_1)
+int __cdecl Mark_SuitAnimPerWeapClassArray(ulong64 count)
 
 {
   uint uVar1;
@@ -10986,7 +10989,7 @@ int __cdecl Mark_SuitAnimPerWeapClassArray(ulong64 param_1)
   
   uVar12 = 0;
   pSVar13 = marSuitAnimPerWeapClass;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pSVar6 = marSuitAnimEntry;
       ppXVar2 = marXAnimPartsPtr;
@@ -11058,7 +11061,7 @@ int __cdecl Mark_SuitAnimPerWeapClassArray(ulong64 param_1)
       pSVar13 = pSVar13 + 1;
       uVar12 = uVar12 + 1;
       marCinematicMotionDefPtr = ppCVar3;
-    } while (uVar12 < param_1);
+    } while (uVar12 < count);
   }
   return 1;
 }
@@ -11077,7 +11080,7 @@ int __cdecl Mark_SuitAnimPerWeapClassArray(ulong64 param_1)
 // ptradd PTRSUB 148db6f90 648 1
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Postload_GestureStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GestureStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -11087,13 +11090,13 @@ void __cdecl Postload_GestureStream(DBStreamStart param_1,ulong64 param_2)
   Gesture *pGVar5;
   XAnimParts **ppXVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0xe4d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x24,varGesture);
@@ -11145,7 +11148,7 @@ LAB_14094856e:
     varGestureIKTargetSettings = pGVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGesture = (Gesture *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -11160,18 +11163,18 @@ LAB_14094856e:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankTransientStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankTransientStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0xe55,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x12,varSndBankTransient);
@@ -11188,7 +11191,7 @@ void __cdecl Postload_SndBankTransientStream(DBStreamStart param_1,ulong64 param
     varSndBank = pSVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSndBankTransient = (SndBankTransient *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11202,23 +11205,23 @@ void __cdecl Postload_SndBankTransientStream(DBStreamStart param_1,ulong64 param
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varGesture 148db6f90 HighGlobal Gesture * (8)
 
-void __cdecl Postload_GesturePtr(DBStreamStart param_1)
+void __cdecl Postload_GesturePtr(DBStreamStart streamStart)
 
 {
   Gesture *pGVar1;
   Gesture *pGVar2;
-  Gesture **ppGVar3;
-  uchar *puVar4;
+  Gesture **gesture;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varGesturePtr != (Gesture **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGesturePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varGesturePtr != (Gesture **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGesturePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppGVar3 = varGesturePtr;
+  gesture = varGesturePtr;
   pGVar1 = *varGesturePtr;
   if (pGVar1 != (Gesture *)0x0) {
     if (pGVar1 == (Gesture *)0xffffffffffffffff) {
@@ -11232,16 +11235,16 @@ void __cdecl Postload_GesturePtr(DBStreamStart param_1)
     pGVar2 = varGesture;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppGVar3 = (Gesture *)g_streamPosGlob.pos;
+    *gesture = (Gesture *)g_streamPosGlob.pos;
     varGesture = (Gesture *)g_streamPosGlob.pos;
     if (pGVar1 == (Gesture *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_Gesture(AtStart);
-    Load_GestureAsset(ppGVar3);
+    Load_GestureAsset(gesture);
     varGesture = pGVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(Gesture **)puVar4 = *ppGVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(Gesture **)puVar3 = *gesture;
     }
     if (pGVar1 == (Gesture *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -11370,13 +11373,13 @@ int __cdecl Mark_SuitAnimPackage(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankResidentPtr(DBStreamStart param_1)
+void __cdecl Postload_SndBankResidentPtr(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varSndBankResidentPtr != (SndBankResident **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSndBankResidentPtr,8);
+  if (streamStart != (varSndBankResidentPtr != (SndBankResident **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSndBankResidentPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_WalkDataProcessedInPreload();
@@ -11414,10 +11417,10 @@ SndBankResident ** __cdecl AllocPostload_SndBankResidentPtr(void)
 // 14094BE70  Preload_DynEntityGlobalIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:3695)
 // global varDynEntityGlobalId 148db7008 HighGlobal DynEntityGlobalId * (8)
 
-void __cdecl Preload_DynEntityGlobalIdArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityGlobalIdArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityGlobalId,param_2 * 8);
+  Load_Stream(streamStart,varDynEntityGlobalId,count * 8);
   return;
 }
 
@@ -11428,21 +11431,21 @@ void __cdecl Preload_DynEntityGlobalIdArray(DBStreamStart param_1,ulong64 param_
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankResidentPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankResidentPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  SndBankResident **ppSVar1;
+  SndBankResident **ptr;
   
-  Postload_Stream(param_1,varSndBankResidentPtr,param_2 * 8);
-  ppSVar1 = varSndBankResidentPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankResidentPtr = ppSVar1;
-    if (ppSVar1 == (SndBankResident **)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,ppSVar1,8);
+  Postload_Stream(streamStart,varSndBankResidentPtr,count * 8);
+  ptr = varSndBankResidentPtr;
+  for (; count != 0; count = count - 1) {
+    varSndBankResidentPtr = ptr;
+    if (ptr == (SndBankResident **)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
     }
     DB_WalkDataProcessedInPreload();
     Postload_SndBankResidentAsset(varSndBankResidentPtr);
-    ppSVar1 = ppSVar1 + 1;
+    ptr = ptr + 1;
   }
   return;
 }
@@ -11452,11 +11455,11 @@ void __cdecl Postload_SndBankResidentPtrArray(DBStreamStart param_1,ulong64 para
 // global varDynEntityGlobalId unique:1000007c HighGlobal DynEntityGlobalId * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_DynEntityGlobalIdStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityGlobalIdStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityGlobalId,8);
       varDynEntityGlobalId = (DynEntityGlobalId *)g_streamPosGlob.pos;
     }
@@ -11483,7 +11486,7 @@ void __cdecl Preload_DynEntityGlobalIdStream(DBStreamStart param_1,ulong64 param
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-int __cdecl Mark_SuitAnimPackageArray(ulong64 param_1)
+int __cdecl Mark_SuitAnimPackageArray(ulong64 count)
 
 {
   uint uVar1;
@@ -11506,7 +11509,7 @@ int __cdecl Mark_SuitAnimPackageArray(ulong64 param_1)
   pSVar8 = marSuitAnimPerWeapClass;
   local_res18 = 0;
   pSVar10 = marSuitAnimPackage;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pSVar15 = pSVar10->animOverrides;
       marSuitAnimPackage = pSVar10;
@@ -11591,7 +11594,7 @@ int __cdecl Mark_SuitAnimPackageArray(ulong64 param_1)
       }
       local_res18 = local_res18 + 1;
       pSVar10 = pSVar10 + 1;
-    } while (local_res18 < param_1);
+    } while (local_res18 < count);
   }
   marSuitAnimPerWeapClass = pSVar8;
   return 1;
@@ -11605,16 +11608,16 @@ int __cdecl Mark_SuitAnimPackageArray(ulong64 param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankResidentPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0xe8c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSndBankResidentPtr != (SndBankResident **)g_streamPosGlob.pos) {
@@ -11625,7 +11628,7 @@ void __cdecl Postload_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 par
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_WalkDataProcessedInPreload();
     Postload_SndBankResidentAsset(varSndBankResidentPtr);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSndBankResidentPtr = (SndBankResident **)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11637,10 +11640,10 @@ void __cdecl Postload_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 par
 // 14094C390  Preload_DynEntityType  (db_generated/load/impl/archive_impl_dynentity_db.h:3734)
 // global varDynEntityType 148db7010 HighGlobal DynEntityType * (8)
 
-void __cdecl Preload_DynEntityType(DBStreamStart param_1)
+void __cdecl Preload_DynEntityType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntityType,1);
+  Load_Stream(streamStart,varDynEntityType,1);
   return;
 }
 
@@ -11651,13 +11654,13 @@ void __cdecl Preload_DynEntityType(DBStreamStart param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankTransientPtr(DBStreamStart param_1)
+void __cdecl Postload_SndBankTransientPtr(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varSndBankTransientPtr != (SndBankTransient **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varSndBankTransientPtr,8);
+  if (streamStart != (varSndBankTransientPtr != (SndBankTransient **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varSndBankTransientPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_WalkDataProcessedInPreload();
@@ -11727,21 +11730,21 @@ SndBankTransient ** __cdecl AllocPostload_SndBankTransientPtr(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankTransientPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankTransientPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  SndBankTransient **ppSVar1;
+  SndBankTransient **ptr;
   
-  Postload_Stream(param_1,varSndBankTransientPtr,param_2 * 8);
-  ppSVar1 = varSndBankTransientPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankTransientPtr = ppSVar1;
-    if (ppSVar1 == (SndBankTransient **)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,ppSVar1,8);
+  Postload_Stream(streamStart,varSndBankTransientPtr,count * 8);
+  ptr = varSndBankTransientPtr;
+  for (; count != 0; count = count - 1) {
+    varSndBankTransientPtr = ptr;
+    if (ptr == (SndBankTransient **)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
     }
     DB_WalkDataProcessedInPreload();
     Postload_SndBankTransientAsset(varSndBankTransientPtr);
-    ppSVar1 = ppSVar1 + 1;
+    ptr = ptr + 1;
   }
   return;
 }
@@ -11762,10 +11765,10 @@ Gesture ** __cdecl AllocPostload_GesturePtr(void)
 // 14094C3B0  Preload_DynEntityTypeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:3757)
 // global varDynEntityType 148db7010 HighGlobal DynEntityType * (8)
 
-void __cdecl Preload_DynEntityTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntityType,param_2);
+  Load_Stream(streamStart,varDynEntityType,count);
   return;
 }
 
@@ -11773,14 +11776,14 @@ void __cdecl Preload_DynEntityTypeArray(DBStreamStart param_1,ulong64 param_2)
 // 140948140  Postload_GesturePtrArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:3764)
 // global varGesturePtr 148db6f98 HighGlobal Gesture * * (8)
 
-void __cdecl Postload_GesturePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GesturePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture **ppGVar1;
   
-  Postload_Stream(param_1,varGesturePtr,param_2 * 8);
+  Postload_Stream(streamStart,varGesturePtr,count * 8);
   ppGVar1 = varGesturePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varGesturePtr = ppGVar1;
     Postload_GesturePtr(NotAtStart);
     ppGVar1 = ppGVar1 + 1;
@@ -11796,16 +11799,16 @@ void __cdecl Postload_GesturePtrArray(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_SndBankTransientPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0xec3,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varSndBankTransientPtr != (SndBankTransient **)g_streamPosGlob.pos) {
@@ -11816,7 +11819,7 @@ void __cdecl Postload_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 pa
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_WalkDataProcessedInPreload();
     Postload_SndBankTransientAsset(varSndBankTransientPtr);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSndBankTransientPtr = (SndBankTransient **)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11829,11 +11832,11 @@ void __cdecl Postload_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 pa
 // global varDynEntityType unique:1000007c HighGlobal DynEntityType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_DynEntityTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntityType,1);
       varDynEntityType = g_streamPosGlob.pos;
     }
@@ -11851,7 +11854,7 @@ void __cdecl Preload_DynEntityTypeStream(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
-int __cdecl Mark_SuitAnimPackagePtrArray(ulong64 param_1)
+int __cdecl Mark_SuitAnimPackagePtrArray(ulong64 count)
 
 {
   SuitAnimPackage *pSVar1;
@@ -11862,7 +11865,7 @@ int __cdecl Mark_SuitAnimPackagePtrArray(ulong64 param_1)
   pSVar1 = marSuitAnimPackage;
   uVar3 = 0;
   ppSVar4 = marSuitAnimPackagePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marSuitAnimPackage = *ppSVar4;
       marSuitAnimPackagePtr = ppSVar4;
@@ -11875,7 +11878,7 @@ int __cdecl Mark_SuitAnimPackagePtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppSVar4 = ppSVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marSuitAnimPackage = pSVar1;
   return 1;
@@ -11888,21 +11891,21 @@ int __cdecl Mark_SuitAnimPackagePtrArray(ulong64 param_1)
 // global varGesture 148db6f90 HighGlobal Gesture * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_GesturePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GesturePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture *pGVar1;
   Gesture *pGVar2;
-  Gesture **ppGVar3;
-  uchar *puVar4;
+  Gesture **gesture;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0xecc,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGesturePtr != (Gesture **)g_streamPosGlob.pos) {
@@ -11916,7 +11919,7 @@ void __cdecl Postload_GesturePtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppGVar3 = varGesturePtr;
+    gesture = varGesturePtr;
     pGVar1 = *varGesturePtr;
     if (pGVar1 != (Gesture *)0x0) {
       if (pGVar1 == (Gesture *)0xffffffffffffffff) {
@@ -11930,17 +11933,17 @@ void __cdecl Postload_GesturePtrStream(DBStreamStart param_1,ulong64 param_2)
       pGVar2 = varGesture;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppGVar3 = (Gesture *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *gesture = (Gesture *)g_streamPosGlob.pos;
       varGesture = (Gesture *)g_streamPosGlob.pos;
       if (pGVar1 == (Gesture *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_Gesture(AtStart);
-      Load_GestureAsset(ppGVar3);
+      Load_GestureAsset(gesture);
       varGesture = pGVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(Gesture **)puVar4 = *ppGVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(Gesture **)puVar3 = *gesture;
       }
       if (pGVar1 == (Gesture *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -11948,7 +11951,7 @@ void __cdecl Postload_GesturePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140948335:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGesturePtr = (Gesture **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -11957,10 +11960,10 @@ LAB_140948335:
 // 14094FDF0  Preload_SndIndexEntry  (db_generated/load/impl/archive_impl_snd_bank_db.h:3790)
 // global varSndIndexEntry 148db6e80 HighGlobal SndIndexEntry * (8)
 
-void __cdecl Preload_SndIndexEntry(DBStreamStart param_1)
+void __cdecl Preload_SndIndexEntry(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varSndIndexEntry,4);
+  Load_Stream(streamStart,varSndIndexEntry,4);
   return;
 }
 
@@ -11968,10 +11971,10 @@ void __cdecl Preload_SndIndexEntry(DBStreamStart param_1)
 // 14094C1D0  Preload_DynEntitySpatialActivationMode  (db_generated/load/impl/archive_impl_dynentity_db.h:3796)
 // global varDynEntitySpatialActivationMode 148db7018 HighGlobal DynEntitySpatialActivationMode * (8)
 
-void __cdecl Preload_DynEntitySpatialActivationMode(DBStreamStart param_1)
+void __cdecl Preload_DynEntitySpatialActivationMode(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntitySpatialActivationMode,1);
+  Load_Stream(streamStart,varDynEntitySpatialActivationMode,1);
   return;
 }
 
@@ -11979,10 +11982,10 @@ void __cdecl Preload_DynEntitySpatialActivationMode(DBStreamStart param_1)
 // 14094E320  Preload_GestureType  (db_generated/load/impl/archive_impl_bg_gesture_db.h:3799)
 // global varGestureType 148db6f60 HighGlobal GestureType * (8)
 
-void __cdecl Preload_GestureType(DBStreamStart param_1)
+void __cdecl Preload_GestureType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGestureType,4);
+  Load_Stream(streamStart,varGestureType,4);
   return;
 }
 
@@ -12012,10 +12015,10 @@ GestureType * __cdecl AllocPreload_GestureType(void)
 // 14094E340  Preload_GestureTypeArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:3818)
 // global varGestureType 148db6f60 HighGlobal GestureType * (8)
 
-void __cdecl Preload_GestureTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGestureType,param_2 * 4);
+  Load_Stream(streamStart,varGestureType,count * 4);
   return;
 }
 
@@ -12023,10 +12026,10 @@ void __cdecl Preload_GestureTypeArray(DBStreamStart param_1,ulong64 param_2)
 // 14094C1F0  Preload_DynEntitySpatialActivationModeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:3819)
 // global varDynEntitySpatialActivationMode 148db7018 HighGlobal DynEntitySpatialActivationMode * (8)
 
-void __cdecl Preload_DynEntitySpatialActivationModeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntitySpatialActivationModeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntitySpatialActivationMode,param_2);
+  Load_Stream(streamStart,varDynEntitySpatialActivationMode,count);
   return;
 }
 
@@ -12035,11 +12038,11 @@ void __cdecl Preload_DynEntitySpatialActivationModeArray(DBStreamStart param_1,u
 // global varGestureType unique:1000007c HighGlobal GestureType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GestureTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGestureType,4);
       varGestureType = (GestureType *)g_streamPosGlob.pos;
     }
@@ -12067,11 +12070,11 @@ SndIndexEntry * __cdecl AllocPreload_SndIndexEntry(void)
 // global varDynEntitySpatialActivationMode unique:1000007c HighGlobal DynEntitySpatialActivationMode * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_DynEntitySpatialActivationModeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntitySpatialActivationModeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntitySpatialActivationMode,1);
       varDynEntitySpatialActivationMode = g_streamPosGlob.pos;
     }
@@ -12086,10 +12089,10 @@ void __cdecl Preload_DynEntitySpatialActivationModeStream(DBStreamStart param_1,
 // 14094DCD0  Preload_GesturePriority  (db_generated/load/impl/archive_impl_bg_gesture_db.h:3853)
 // global varGesturePriority 148db6f68 HighGlobal GesturePriority * (8)
 
-void __cdecl Preload_GesturePriority(DBStreamStart param_1)
+void __cdecl Preload_GesturePriority(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGesturePriority,4);
+  Load_Stream(streamStart,varGesturePriority,4);
   return;
 }
 
@@ -12097,10 +12100,10 @@ void __cdecl Preload_GesturePriority(DBStreamStart param_1)
 // 14094FE10  Preload_SndIndexEntryArray  (db_generated/load/impl/archive_impl_snd_bank_db.h:3854)
 // global varSndIndexEntry 148db6e80 HighGlobal SndIndexEntry * (8)
 
-void __cdecl Preload_SndIndexEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndIndexEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varSndIndexEntry,param_2 * 4);
+  Load_Stream(streamStart,varSndIndexEntry,count * 4);
   return;
 }
 
@@ -12108,10 +12111,10 @@ void __cdecl Preload_SndIndexEntryArray(DBStreamStart param_1,ulong64 param_2)
 // 14094C2B0  Preload_DynEntitySpatialPopulationType  (db_generated/load/impl/archive_impl_dynentity_db.h:3858)
 // global varDynEntitySpatialPopulationType 148db7020 HighGlobal DynEntitySpatialPopulationType * (8)
 
-void __cdecl Preload_DynEntitySpatialPopulationType(DBStreamStart param_1)
+void __cdecl Preload_DynEntitySpatialPopulationType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varDynEntitySpatialPopulationType,1);
+  Load_Stream(streamStart,varDynEntitySpatialPopulationType,1);
   return;
 }
 
@@ -12159,10 +12162,10 @@ DynEntitySpatialPopulationType * __cdecl AllocPreload_DynEntitySpatialPopulation
 // 14094DCF0  Preload_GesturePriorityArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:3872)
 // global varGesturePriority 148db6f68 HighGlobal GesturePriority * (8)
 
-void __cdecl Preload_GesturePriorityArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GesturePriorityArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGesturePriority,param_2 * 4);
+  Load_Stream(streamStart,varGesturePriority,count * 4);
   return;
 }
 
@@ -12176,14 +12179,14 @@ void __cdecl Preload_GesturePriorityArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_FxParticleSimAnimationArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxParticleSimAnimationArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxParticleSimAnimation *pFVar1;
   
-  Postload_Stream(param_1,varFxParticleSimAnimation,param_2 * 0x78);
+  Postload_Stream(streamStart,varFxParticleSimAnimation,count * 0x78);
   pFVar1 = varFxParticleSimAnimation;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxParticleSimAnimation = pFVar1;
     Postload_FxParticleSimAnimation(NotAtStart);
     pFVar1 = pFVar1 + 1;
@@ -12196,11 +12199,11 @@ void __cdecl Postload_FxParticleSimAnimationArray(DBStreamStart param_1,ulong64 
 // global varSndIndexEntry unique:1000007c HighGlobal SndIndexEntry * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_SndIndexEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndIndexEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varSndIndexEntry,4);
       varSndIndexEntry = (SndIndexEntry *)g_streamPosGlob.pos;
     }
@@ -12215,10 +12218,10 @@ void __cdecl Preload_SndIndexEntryStream(DBStreamStart param_1,ulong64 param_2)
 // 14094C2D0  Preload_DynEntitySpatialPopulationTypeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:3881)
 // global varDynEntitySpatialPopulationType 148db7020 HighGlobal DynEntitySpatialPopulationType * (8)
 
-void __cdecl Preload_DynEntitySpatialPopulationTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntitySpatialPopulationTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varDynEntitySpatialPopulationType,param_2);
+  Load_Stream(streamStart,varDynEntitySpatialPopulationType,count);
   return;
 }
 
@@ -12228,12 +12231,12 @@ void __cdecl Preload_DynEntitySpatialPopulationTypeArray(DBStreamStart param_1,u
 // global varStreamKeyPtr 148db6ae8 HighGlobal StreamKey * * (8)
 // ptradd PTRSUB 148db6e88 0 1
 
-void __cdecl Preload_SndBankStreamInfo(DBStreamStart param_1)
+void __cdecl Preload_SndBankStreamInfo(DBStreamStart streamStart)
 
 {
   StreamKey **ppSVar1;
   
-  Load_Stream(param_1,varSndBankStreamInfo,0x10);
+  Load_Stream(streamStart,varSndBankStreamInfo,0x10);
   ppSVar1 = varStreamKeyPtr;
   varStreamKeyPtr = &varSndBankStreamInfo->loadedStreamKey;
   Preload_StreamKeyPtr(NotAtStart);
@@ -12246,11 +12249,11 @@ void __cdecl Preload_SndBankStreamInfo(DBStreamStart param_1)
 // global varGesturePriority unique:1000007c HighGlobal GesturePriority * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GesturePriorityStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GesturePriorityStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGesturePriority,4);
       varGesturePriority = (GesturePriority *)g_streamPosGlob.pos;
     }
@@ -12296,7 +12299,7 @@ void __cdecl Preload_GesturePriorityStream(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_FxParticleSimAnimationStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxParticleSimAnimationStream(DBStreamStart streamStart,ulong64 count)
 
 {
   vec4_t *pvVar1;
@@ -12311,13 +12314,13 @@ void __cdecl Postload_FxParticleSimAnimationStream(DBStreamStart param_1,ulong64
   ulonglong uVar10;
   ulonglong uVar11;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_particle_sim_animation_db.h"
                        ,0xf3c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x3e,varFxParticleSimAnimation);
@@ -12435,7 +12438,7 @@ void __cdecl Postload_FxParticleSimAnimationStream(DBStreamStart param_1,ulong64
     varvec4_t = pvVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxParticleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -12448,11 +12451,11 @@ void __cdecl Postload_FxParticleSimAnimationStream(DBStreamStart param_1,ulong64
 // global varDynEntitySpatialPopulationType unique:1000007c HighGlobal DynEntitySpatialPopulationType * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_DynEntitySpatialPopulationTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntitySpatialPopulationTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varDynEntitySpatialPopulationType,1);
       varDynEntitySpatialPopulationType = g_streamPosGlob.pos;
     }
@@ -12467,10 +12470,10 @@ void __cdecl Preload_DynEntitySpatialPopulationTypeStream(DBStreamStart param_1,
 // 14094DBF0  Preload_GestureLookAroundSettings  (db_generated/load/impl/archive_impl_bg_gesture_db.h:3907)
 // global varGestureLookAroundSettings 148db6f70 HighGlobal GestureLookAroundSettings * (8)
 
-void __cdecl Preload_GestureLookAroundSettings(DBStreamStart param_1)
+void __cdecl Preload_GestureLookAroundSettings(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGestureLookAroundSettings,0x210);
+  Load_Stream(streamStart,varGestureLookAroundSettings,0x210);
   return;
 }
 
@@ -12486,23 +12489,24 @@ void __cdecl Preload_GestureLookAroundSettings(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_FxParticleSimAnimationPtr(DBStreamStart param_1)
+void __cdecl Postload_FxParticleSimAnimationPtr(DBStreamStart streamStart)
 
 {
   FxParticleSimAnimation *pFVar1;
   FxParticleSimAnimation *pFVar2;
-  FxParticleSimAnimation **ppFVar3;
-  uchar *puVar4;
+  FxParticleSimAnimation **particleSimAnimation;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varFxParticleSimAnimationPtr != (FxParticleSimAnimation **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxParticleSimAnimationPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart !=
+      (varFxParticleSimAnimationPtr != (FxParticleSimAnimation **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxParticleSimAnimationPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppFVar3 = varFxParticleSimAnimationPtr;
+  particleSimAnimation = varFxParticleSimAnimationPtr;
   pFVar1 = *varFxParticleSimAnimationPtr;
   if (pFVar1 != (FxParticleSimAnimation *)0x0) {
     if (pFVar1 == (FxParticleSimAnimation *)0xffffffffffffffff) {
@@ -12516,16 +12520,16 @@ void __cdecl Postload_FxParticleSimAnimationPtr(DBStreamStart param_1)
     pFVar2 = varFxParticleSimAnimation;
     DB_PatchMem_FixStreamAlignment(0x1f);
     DB_CheckCanIncStreamPos(0);
-    *ppFVar3 = (FxParticleSimAnimation *)g_streamPosGlob.pos;
+    *particleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
     varFxParticleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
     if (pFVar1 == (FxParticleSimAnimation *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_FxParticleSimAnimation(AtStart);
-    Load_FxParticleSimAnimationAsset(ppFVar3);
+    Load_FxParticleSimAnimationAsset(particleSimAnimation);
     varFxParticleSimAnimation = pFVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(FxParticleSimAnimation **)puVar4 = *ppFVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(FxParticleSimAnimation **)puVar3 = *particleSimAnimation;
     }
     if (pFVar1 == (FxParticleSimAnimation *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -12560,14 +12564,14 @@ LAB_140946db4:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Preload_DynEntityDef(DBStreamStart param_1)
+void __cdecl Preload_DynEntityDef(DBStreamStart streamStart)
 
 {
   ClientEntityLinkToDef *pCVar1;
   ClientEntityLinkToDef *pCVar2;
   XModel **ppXVar3;
   
-  Load_Stream(param_1,varDynEntityDef,0x50);
+  Load_Stream(streamStart,varDynEntityDef,0x50);
   ppXVar3 = varXModelPtr;
   varXModelPtr = &varDynEntityDef->baseModel;
   Preload_XModelPtr(NotAtStart);
@@ -12609,21 +12613,21 @@ SndBankStreamInfo * __cdecl AllocPreload_SndBankStreamInfo(void)
 // global varStreamKeyPtr 148db6ae8 HighGlobal StreamKey * * (8)
 // ptradd PTRSUB 148db6e88 0 1
 
-void __cdecl Preload_SndBankStreamInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankStreamInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
-  SndBankStreamInfo *pSVar2;
+  SndBankStreamInfo *ptr;
   
-  Load_Stream(param_1,varSndBankStreamInfo,param_2 << 4);
-  pSVar2 = varSndBankStreamInfo;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankStreamInfo = pSVar2;
-    Load_Stream(NotAtStart,pSVar2,0x10);
+  Load_Stream(streamStart,varSndBankStreamInfo,count << 4);
+  ptr = varSndBankStreamInfo;
+  for (; count != 0; count = count - 1) {
+    varSndBankStreamInfo = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     ppSVar1 = varStreamKeyPtr;
     varStreamKeyPtr = &varSndBankStreamInfo->loadedStreamKey;
     Preload_StreamKeyPtr(NotAtStart);
-    pSVar2 = pSVar2 + 1;
+    ptr = ptr + 1;
     varStreamKeyPtr = ppSVar1;
   }
   return;
@@ -12636,13 +12640,13 @@ void __cdecl Preload_SndBankStreamInfoArray(DBStreamStart param_1,ulong64 param_
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6e88 0 1
 
-void __cdecl Preload_SndBankStreamInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankStreamInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varSndBankStreamInfo,0x10);
       ppSVar1 = varStreamKeyPtr;
       varStreamKeyPtr = &varSndBankStreamInfo->loadedStreamKey;
@@ -12735,7 +12739,7 @@ FxParticleSimAnimation ** __cdecl AllocPostload_FxParticleSimAnimationPtr(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBank(DBStreamStart param_1)
+void __cdecl Preload_SndBank(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -12755,7 +12759,7 @@ void __cdecl Preload_SndBank(DBStreamStart param_1)
   SndIndexEntry *pSVar15;
   SndBankStreamInfo *pSVar16;
   
-  Load_Stream(param_1,varSndBank,0x200);
+  Load_Stream(streamStart,varSndBank,0x200);
   ppcVar1 = varXString;
   varXString = &varSndBank->name;
   Preload_XString(NotAtStart);
@@ -12880,14 +12884,14 @@ void __cdecl Preload_SndBank(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_FxParticleSimAnimationPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxParticleSimAnimationPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxParticleSimAnimation **ppFVar1;
   
-  Postload_Stream(param_1,varFxParticleSimAnimationPtr,param_2 * 8);
+  Postload_Stream(streamStart,varFxParticleSimAnimationPtr,count * 8);
   ppFVar1 = varFxParticleSimAnimationPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxParticleSimAnimationPtr = ppFVar1;
     Postload_FxParticleSimAnimationPtr(NotAtStart);
     ppFVar1 = ppFVar1 + 1;
@@ -12911,10 +12915,10 @@ GestureLookAroundSettings * __cdecl AllocPreload_GestureLookAroundSettings(void)
 // 14094DC10  Preload_GestureLookAroundSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:4017)
 // global varGestureLookAroundSettings 148db6f70 HighGlobal GestureLookAroundSettings * (8)
 
-void __cdecl Preload_GestureLookAroundSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureLookAroundSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGestureLookAroundSettings,param_2 * 0x210);
+  Load_Stream(streamStart,varGestureLookAroundSettings,count * 0x210);
   return;
 }
 
@@ -12931,21 +12935,21 @@ void __cdecl Preload_GestureLookAroundSettingsArray(DBStreamStart param_1,ulong6
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_FxParticleSimAnimationPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxParticleSimAnimationPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxParticleSimAnimation *pFVar1;
   FxParticleSimAnimation *pFVar2;
-  FxParticleSimAnimation **ppFVar3;
-  uchar *puVar4;
+  FxParticleSimAnimation **particleSimAnimation;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_particle_sim_animation_db.h"
                        ,0xfbb,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxParticleSimAnimationPtr != (FxParticleSimAnimation **)g_streamPosGlob.pos) {
@@ -12959,7 +12963,7 @@ void __cdecl Postload_FxParticleSimAnimationPtrStream(DBStreamStart param_1,ulon
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppFVar3 = varFxParticleSimAnimationPtr;
+    particleSimAnimation = varFxParticleSimAnimationPtr;
     pFVar1 = *varFxParticleSimAnimationPtr;
     if (pFVar1 != (FxParticleSimAnimation *)0x0) {
       if (pFVar1 == (FxParticleSimAnimation *)0xffffffffffffffff) {
@@ -12973,17 +12977,17 @@ void __cdecl Postload_FxParticleSimAnimationPtrStream(DBStreamStart param_1,ulon
       pFVar2 = varFxParticleSimAnimation;
       DB_PatchMem_FixStreamAlignment(0x1f);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppFVar3 = (FxParticleSimAnimation *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *particleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
       varFxParticleSimAnimation = (FxParticleSimAnimation *)g_streamPosGlob.pos;
       if (pFVar1 == (FxParticleSimAnimation *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_FxParticleSimAnimation(AtStart);
-      Load_FxParticleSimAnimationAsset(ppFVar3);
+      Load_FxParticleSimAnimationAsset(particleSimAnimation);
       varFxParticleSimAnimation = pFVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(FxParticleSimAnimation **)puVar4 = *ppFVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(FxParticleSimAnimation **)puVar3 = *particleSimAnimation;
       }
       if (pFVar1 == (FxParticleSimAnimation *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -12991,7 +12995,7 @@ void __cdecl Postload_FxParticleSimAnimationPtrStream(DBStreamStart param_1,ulon
     }
 LAB_140947005:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxParticleSimAnimationPtr = (FxParticleSimAnimation **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -13000,10 +13004,10 @@ LAB_140947005:
 // 14094CCA0  Preload_FxParticleSimAnimationParticleData  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:4038)
 // global varFxParticleSimAnimationParticleData 148db6ef0 HighGlobal FxParticleSimAnimationParticleData * (8)
 
-void __cdecl Preload_FxParticleSimAnimationParticleData(DBStreamStart param_1)
+void __cdecl Preload_FxParticleSimAnimationParticleData(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleData,0x20);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleData,0x20);
   return;
 }
 
@@ -13012,11 +13016,11 @@ void __cdecl Preload_FxParticleSimAnimationParticleData(DBStreamStart param_1)
 // global varGestureLookAroundSettings unique:1000007c HighGlobal GestureLookAroundSettings * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GestureLookAroundSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureLookAroundSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGestureLookAroundSettings,0x210);
       varGestureLookAroundSettings = (GestureLookAroundSettings *)g_streamPosGlob.pos;
     }
@@ -13031,10 +13035,10 @@ void __cdecl Preload_GestureLookAroundSettingsStream(DBStreamStart param_1,ulong
 // 14094E400  Preload_GestureWeaponSettings  (db_generated/load/impl/archive_impl_bg_gesture_db.h:4052)
 // global varGestureWeaponSettings 148db6f78 HighGlobal GestureWeaponSettings * (8)
 
-void __cdecl Preload_GestureWeaponSettings(DBStreamStart param_1)
+void __cdecl Preload_GestureWeaponSettings(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGestureWeaponSettings,0x14);
+  Load_Stream(streamStart,varGestureWeaponSettings,0x14);
   return;
 }
 
@@ -13054,10 +13058,10 @@ GestureWeaponSettings * __cdecl AllocPreload_GestureWeaponSettings(void)
 // 14094E420  Preload_GestureWeaponSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:4300)
 // global varGestureWeaponSettings 148db6f78 HighGlobal GestureWeaponSettings * (8)
 
-void __cdecl Preload_GestureWeaponSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureWeaponSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGestureWeaponSettings,param_2 * 0x14);
+  Load_Stream(streamStart,varGestureWeaponSettings,count * 0x14);
   return;
 }
 
@@ -13066,11 +13070,11 @@ void __cdecl Preload_GestureWeaponSettingsArray(DBStreamStart param_1,ulong64 pa
 // global varGestureWeaponSettings unique:1000007c HighGlobal GestureWeaponSettings * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GestureWeaponSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureWeaponSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGestureWeaponSettings,0x14);
       varGestureWeaponSettings = (GestureWeaponSettings *)g_streamPosGlob.pos;
     }
@@ -13085,10 +13089,10 @@ void __cdecl Preload_GestureWeaponSettingsStream(DBStreamStart param_1,ulong64 p
 // 14094D920  Preload_GestureDirectionalSettings  (db_generated/load/impl/archive_impl_bg_gesture_db.h:4335)
 // global varGestureDirectionalSettings 148db6f80 HighGlobal GestureDirectionalSettings * (8)
 
-void __cdecl Preload_GestureDirectionalSettings(DBStreamStart param_1)
+void __cdecl Preload_GestureDirectionalSettings(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGestureDirectionalSettings,0x44);
+  Load_Stream(streamStart,varGestureDirectionalSettings,0x44);
   return;
 }
 
@@ -13108,10 +13112,11 @@ FxParticleSimAnimationParticleData * __cdecl AllocPreload_FxParticleSimAnimation
 // 14094CCC0  Preload_FxParticleSimAnimationParticleDataArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:4424)
 // global varFxParticleSimAnimationParticleData 148db6ef0 HighGlobal FxParticleSimAnimationParticleData * (8)
 
-void __cdecl Preload_FxParticleSimAnimationParticleDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl
+Preload_FxParticleSimAnimationParticleDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleData,param_2 << 5);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleData,count << 5);
   return;
 }
 
@@ -13120,11 +13125,12 @@ void __cdecl Preload_FxParticleSimAnimationParticleDataArray(DBStreamStart param
 // global varFxParticleSimAnimationParticleData unique:1000007c HighGlobal FxParticleSimAnimationParticleData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxParticleSimAnimationParticleDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl
+Preload_FxParticleSimAnimationParticleDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxParticleSimAnimationParticleData,0x20);
       varFxParticleSimAnimationParticleData =
            (FxParticleSimAnimationParticleData *)g_streamPosGlob.pos;
@@ -13140,10 +13146,10 @@ void __cdecl Preload_FxParticleSimAnimationParticleDataStream(DBStreamStart para
 // 14094CDC0  Preload_FxParticleSimAnimationParticleDataOrientation3D  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:4459)
 // global varFxParticleSimAnimationParticleDataOrientation3D 148db6ef8 HighGlobal FxParticleSimAnimationParticleDataOrientation3D * (8)
 
-void __cdecl Preload_FxParticleSimAnimationParticleDataOrientation3D(DBStreamStart param_1)
+void __cdecl Preload_FxParticleSimAnimationParticleDataOrientation3D(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleDataOrientation3D,8);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleDataOrientation3D,8);
   return;
 }
 
@@ -13199,22 +13205,22 @@ DynEntityDef * __cdecl AllocPreload_DynEntityDef(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Preload_DynEntityDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientEntityLinkToDef *pCVar1;
   ClientEntityLinkToDef *pCVar2;
   XModel **ppXVar3;
-  DynEntityDef *pDVar4;
+  DynEntityDef *ptr;
   
-  Load_Stream(param_1,varDynEntityDef,param_2 * 0x50);
-  pDVar4 = varDynEntityDef;
+  Load_Stream(streamStart,varDynEntityDef,count * 0x50);
+  ptr = varDynEntityDef;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varDynEntityDef = pDVar4;
-    Load_Stream(NotAtStart,pDVar4,0x50);
+    varDynEntityDef = ptr;
+    Load_Stream(NotAtStart,ptr,0x50);
     ppXVar3 = varXModelPtr;
     varXModelPtr = &varDynEntityDef->baseModel;
     Preload_XModelPtr(NotAtStart);
@@ -13234,8 +13240,8 @@ void __cdecl Preload_DynEntityDefArray(DBStreamStart param_1,ulong64 param_2)
       }
     }
 LAB_14094bc9a:
-    pDVar4 = pDVar4 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -13264,20 +13270,20 @@ LAB_14094bc9a:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl Preload_DynEntityDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_DynEntityDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ClientEntityLinkToDef *pCVar1;
   ClientEntityLinkToDef *pCVar2;
   XModel **ppXVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_dynentity_db.h"
                        ,0x11cb,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varDynEntityDef,0x50);
@@ -13300,7 +13306,7 @@ void __cdecl Preload_DynEntityDefStream(DBStreamStart param_1,ulong64 param_2)
       }
     }
 LAB_14094bde4:
-    param_2 = param_2 - 1;
+    count = count - 1;
     varDynEntityDef = (DynEntityDef *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -13332,17 +13338,18 @@ int __cdecl Mark_DynEntityId(void)
 // global varFxParticleSimAnimationParticleDataOrientation3D 148db6ef8 HighGlobal FxParticleSimAnimationParticleDataOrientation3D * (8)
 
 void __cdecl
-Preload_FxParticleSimAnimationParticleDataOrientation3DArray(DBStreamStart param_1,ulong64 param_2)
+Preload_FxParticleSimAnimationParticleDataOrientation3DArray
+          (DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleDataOrientation3D,param_2 * 8);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleDataOrientation3D,count * 8);
   return;
 }
 
 
 // 140942B40  Mark_DynEntityIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:4574)
 
-int __cdecl Mark_DynEntityIdArray(ulong64 param_1)
+int __cdecl Mark_DynEntityIdArray(ulong64 count)
 
 {
   return 1;
@@ -13354,11 +13361,12 @@ int __cdecl Mark_DynEntityIdArray(ulong64 param_1)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
 void __cdecl
-Preload_FxParticleSimAnimationParticleDataOrientation3DStream(DBStreamStart param_1,ulong64 param_2)
+Preload_FxParticleSimAnimationParticleDataOrientation3DStream
+          (DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxParticleSimAnimationParticleDataOrientation3D,8);
       varFxParticleSimAnimationParticleDataOrientation3D =
            (FxParticleSimAnimationParticleDataOrientation3D *)g_streamPosGlob.pos;
@@ -13383,17 +13391,17 @@ int __cdecl Mark_DynEntityListId(void)
 // 14094CCE0  Preload_FxParticleSimAnimationParticleDataIndex  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:4604)
 // global varFxParticleSimAnimationParticleDataIndex 148db6f00 HighGlobal FxParticleSimAnimationParticleDataIndex * (8)
 
-void __cdecl Preload_FxParticleSimAnimationParticleDataIndex(DBStreamStart param_1)
+void __cdecl Preload_FxParticleSimAnimationParticleDataIndex(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleDataIndex,2);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleDataIndex,2);
   return;
 }
 
 
 // 140942B60  Mark_DynEntityListIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:4622)
 
-int __cdecl Mark_DynEntityListIdArray(ulong64 param_1)
+int __cdecl Mark_DynEntityListIdArray(ulong64 count)
 
 {
   return 1;
@@ -13411,7 +13419,7 @@ int __cdecl Mark_DynEntityLocalId(void)
 
 // 140942B80  Mark_DynEntityLocalIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:4651)
 
-int __cdecl Mark_DynEntityLocalIdArray(ulong64 param_1)
+int __cdecl Mark_DynEntityLocalIdArray(ulong64 count)
 
 {
   return 1;
@@ -13433,10 +13441,10 @@ AllocPreload_FxParticleSimAnimationParticleDataIndex(void)
 // global varFxParticleSimAnimationParticleDataIndex 148db6f00 HighGlobal FxParticleSimAnimationParticleDataIndex * (8)
 
 void __cdecl
-Preload_FxParticleSimAnimationParticleDataIndexArray(DBStreamStart param_1,ulong64 param_2)
+Preload_FxParticleSimAnimationParticleDataIndexArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationParticleDataIndex,param_2 * 2);
+  Load_Stream(streamStart,varFxParticleSimAnimationParticleDataIndex,count * 2);
   return;
 }
 
@@ -13452,7 +13460,7 @@ int __cdecl Mark_DynEntityClientId(void)
 
 // 140942A10  Mark_DynEntityClientIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:4680)
 
-int __cdecl Mark_DynEntityClientIdArray(ulong64 param_1)
+int __cdecl Mark_DynEntityClientIdArray(ulong64 count)
 
 {
   return 1;
@@ -13464,11 +13472,11 @@ int __cdecl Mark_DynEntityClientIdArray(ulong64 param_1)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
 void __cdecl
-Preload_FxParticleSimAnimationParticleDataIndexStream(DBStreamStart param_1,ulong64 param_2)
+Preload_FxParticleSimAnimationParticleDataIndexStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxParticleSimAnimationParticleDataIndex,2);
       varFxParticleSimAnimationParticleDataIndex =
            (FxParticleSimAnimationParticleDataIndex *)g_streamPosGlob.pos;
@@ -13484,10 +13492,10 @@ Preload_FxParticleSimAnimationParticleDataIndexStream(DBStreamStart param_1,ulon
 // 14094CAE0  Preload_FxParticleSimAnimationFrame  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:4703)
 // global varFxParticleSimAnimationFrame 148db6f08 HighGlobal FxParticleSimAnimationFrame * (8)
 
-void __cdecl Preload_FxParticleSimAnimationFrame(DBStreamStart param_1)
+void __cdecl Preload_FxParticleSimAnimationFrame(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationFrame,8);
+  Load_Stream(streamStart,varFxParticleSimAnimationFrame,8);
   return;
 }
 
@@ -13503,7 +13511,7 @@ int __cdecl Mark_DynEntityBasis(void)
 
 // 1409429F0  Mark_DynEntityBasisArray  (db_generated/load/impl/archive_impl_dynentity_db.h:4710)
 
-int __cdecl Mark_DynEntityBasisArray(ulong64 param_1)
+int __cdecl Mark_DynEntityBasisArray(ulong64 count)
 
 {
   return 1;
@@ -13534,10 +13542,10 @@ FxParticleSimAnimationFrame * __cdecl AllocPreload_FxParticleSimAnimationFrame(v
 // 14094CB00  Preload_FxParticleSimAnimationFrameArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:4767)
 // global varFxParticleSimAnimationFrame 148db6f08 HighGlobal FxParticleSimAnimationFrame * (8)
 
-void __cdecl Preload_FxParticleSimAnimationFrameArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxParticleSimAnimationFrameArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationFrame,param_2 * 8);
+  Load_Stream(streamStart,varFxParticleSimAnimationFrame,count * 8);
   return;
 }
 
@@ -13556,7 +13564,7 @@ GestureDirectionalSettings * __cdecl AllocPreload_GestureDirectionalSettings(voi
 
 // 140942B20  Mark_DynEntityGlobalIdArray  (db_generated/load/impl/archive_impl_dynentity_db.h:4780)
 
-int __cdecl Mark_DynEntityGlobalIdArray(ulong64 param_1)
+int __cdecl Mark_DynEntityGlobalIdArray(ulong64 count)
 
 {
   return 1;
@@ -13567,11 +13575,11 @@ int __cdecl Mark_DynEntityGlobalIdArray(ulong64 param_1)
 // global varFxParticleSimAnimationFrame unique:1000007c HighGlobal FxParticleSimAnimationFrame * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxParticleSimAnimationFrameStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxParticleSimAnimationFrameStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxParticleSimAnimationFrame,8);
       varFxParticleSimAnimationFrame = (FxParticleSimAnimationFrame *)g_streamPosGlob.pos;
     }
@@ -13586,10 +13594,10 @@ void __cdecl Preload_FxParticleSimAnimationFrameStream(DBStreamStart param_1,ulo
 // 14094D940  Preload_GestureDirectionalSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:4790)
 // global varGestureDirectionalSettings 148db6f80 HighGlobal GestureDirectionalSettings * (8)
 
-void __cdecl Preload_GestureDirectionalSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureDirectionalSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGestureDirectionalSettings,param_2 * 0x44);
+  Load_Stream(streamStart,varGestureDirectionalSettings,count * 0x44);
   return;
 }
 
@@ -13597,10 +13605,10 @@ void __cdecl Preload_GestureDirectionalSettingsArray(DBStreamStart param_1,ulong
 // 14094CBC0  Preload_FxParticleSimAnimationHeader  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:4802)
 // global varFxParticleSimAnimationHeader 148db6f10 HighGlobal FxParticleSimAnimationHeader * (8)
 
-void __cdecl Preload_FxParticleSimAnimationHeader(DBStreamStart param_1)
+void __cdecl Preload_FxParticleSimAnimationHeader(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationHeader,0x3c);
+  Load_Stream(streamStart,varFxParticleSimAnimationHeader,0x3c);
   return;
 }
 
@@ -13616,7 +13624,7 @@ int __cdecl Mark_DynEntityType(void)
 
 // 140942BE0  Mark_DynEntityTypeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:4809)
 
-int __cdecl Mark_DynEntityTypeArray(ulong64 param_1)
+int __cdecl Mark_DynEntityTypeArray(ulong64 count)
 
 {
   return 1;
@@ -13627,11 +13635,11 @@ int __cdecl Mark_DynEntityTypeArray(ulong64 param_1)
 // global varGestureDirectionalSettings unique:1000007c HighGlobal GestureDirectionalSettings * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GestureDirectionalSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureDirectionalSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGestureDirectionalSettings,0x44);
       varGestureDirectionalSettings = (GestureDirectionalSettings *)g_streamPosGlob.pos;
     }
@@ -13648,12 +13656,12 @@ void __cdecl Preload_GestureDirectionalSettingsStream(DBStreamStart param_1,ulon
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Preload_GestureIKTargetSettings(DBStreamStart param_1)
+void __cdecl Preload_GestureIKTargetSettings(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   
-  Load_Stream(param_1,varGestureIKTargetSettings,4);
+  Load_Stream(streamStart,varGestureIKTargetSettings,4);
   psVar1 = varscr_string_t;
   varscr_string_t = &varGestureIKTargetSettings->targetEntityBoneName;
   Preload_scr_string_t(NotAtStart);
@@ -13673,7 +13681,7 @@ int __cdecl Mark_DynEntitySpatialActivationMode(void)
 
 // 140942BA0  Mark_DynEntitySpatialActivationModeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:4838)
 
-int __cdecl Mark_DynEntitySpatialActivationModeArray(ulong64 param_1)
+int __cdecl Mark_DynEntitySpatialActivationModeArray(ulong64 count)
 
 {
   return 1;
@@ -13699,14 +13707,14 @@ SndBank * __cdecl AllocPreload_SndBank(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
   
-  Load_Stream(param_1,varSndBank,param_2 << 9);
+  Load_Stream(streamStart,varSndBank,count << 9);
   pSVar1 = varSndBank;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varSndBank = pSVar1;
     Preload_SndBank(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -13741,21 +13749,21 @@ int __cdecl Mark_DynEntitySpatialPopulationType(void)
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Preload_GestureIKTargetSettingsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureIKTargetSettingsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
-  GestureIKTargetSettings *pGVar2;
+  GestureIKTargetSettings *ptr;
   
-  Load_Stream(param_1,varGestureIKTargetSettings,param_2 * 4);
-  pGVar2 = varGestureIKTargetSettings;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGestureIKTargetSettings = pGVar2;
-    Load_Stream(NotAtStart,pGVar2,4);
+  Load_Stream(streamStart,varGestureIKTargetSettings,count * 4);
+  ptr = varGestureIKTargetSettings;
+  for (; count != 0; count = count - 1) {
+    varGestureIKTargetSettings = ptr;
+    Load_Stream(NotAtStart,ptr,4);
     psVar1 = varscr_string_t;
     varscr_string_t = &varGestureIKTargetSettings->targetEntityBoneName;
     Preload_scr_string_t(NotAtStart);
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
     varscr_string_t = psVar1;
   }
   return;
@@ -13764,7 +13772,7 @@ void __cdecl Preload_GestureIKTargetSettingsArray(DBStreamStart param_1,ulong64 
 
 // 140942BC0  Mark_DynEntitySpatialPopulationTypeArray  (db_generated/load/impl/archive_impl_dynentity_db.h:4867)
 
-int __cdecl Mark_DynEntitySpatialPopulationTypeArray(ulong64 param_1)
+int __cdecl Mark_DynEntitySpatialPopulationTypeArray(ulong64 count)
 
 {
   return 1;
@@ -13777,15 +13785,15 @@ int __cdecl Mark_DynEntitySpatialPopulationTypeArray(ulong64 param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0x130f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Preload_SndBank(AtStart);
     varSndBank = (SndBank *)g_streamPosGlob.pos;
   }
@@ -13799,13 +13807,13 @@ void __cdecl Preload_SndBankStream(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Preload_GestureIKTargetSettingsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureIKTargetSettingsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGestureIKTargetSettings,4);
       psVar1 = varscr_string_t;
       varscr_string_t = &varGestureIKTargetSettings->targetEntityBoneName;
@@ -13863,13 +13871,13 @@ int __cdecl Mark_DynEntityDef(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankResident(DBStreamStart param_1)
+void __cdecl Preload_SndBankResident(DBStreamStart streamStart)
 
 {
   SndBank *pSVar1;
   
   DB_PatchMem_PushAsset(0x11,varSndBankResident);
-  Load_Stream(param_1,varSndBankResident,0x200);
+  Load_Stream(streamStart,varSndBankResident,0x200);
   DB_PushStreamPos(8);
   pSVar1 = varSndBank;
   varSndBank = &varSndBankResident->bank;
@@ -13892,7 +13900,7 @@ void __cdecl Preload_SndBankResident(DBStreamStart param_1)
 // ptradd PTRSUB 148db6f90 648 1
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Preload_Gesture(DBStreamStart param_1)
+void __cdecl Preload_Gesture(DBStreamStart streamStart)
 
 {
   XAnimParts **ppXVar1;
@@ -13902,7 +13910,7 @@ void __cdecl Preload_Gesture(DBStreamStart param_1)
   GestureIKTargetSettings *pGVar5;
   
   DB_PatchMem_PushAsset(0x24,varGesture);
-  Load_Stream(param_1,varGesture,0x290);
+  Load_Stream(streamStart,varGesture,0x290);
   DB_PushStreamPos(8);
   ppcVar3 = varXString;
   varXString = &varGesture->name;
@@ -13958,17 +13966,17 @@ SndBankResident * __cdecl AllocPreload_SndBankResident(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankResidentArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankResidentArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
-  SndBankResident *pSVar2;
+  SndBankResident *data;
   
-  Load_Stream(param_1,varSndBankResident,param_2 << 9);
-  pSVar2 = varSndBankResident;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankResident = pSVar2;
-    DB_PatchMem_PushAsset(0x11,pSVar2);
+  Load_Stream(streamStart,varSndBankResident,count << 9);
+  data = varSndBankResident;
+  for (; count != 0; count = count - 1) {
+    varSndBankResident = data;
+    DB_PatchMem_PushAsset(0x11,data);
     Load_Stream(NotAtStart,varSndBankResident,0x200);
     DB_PushStreamPos(8);
     pSVar1 = varSndBank;
@@ -13977,7 +13985,7 @@ void __cdecl Preload_SndBankResidentArray(DBStreamStart param_1,ulong64 param_2)
     varSndBank = pSVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar2 = pSVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -13991,13 +13999,13 @@ void __cdecl Preload_SndBankResidentArray(DBStreamStart param_1,ulong64 param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankResidentStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankResidentStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x11,varSndBankResident);
       Load_Stream(AtStart,varSndBankResident,0x200);
       DB_PushStreamPos(8);
@@ -14024,13 +14032,13 @@ void __cdecl Preload_SndBankResidentStream(DBStreamStart param_1,ulong64 param_2
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankTransient(DBStreamStart param_1)
+void __cdecl Preload_SndBankTransient(DBStreamStart streamStart)
 
 {
   SndBank *pSVar1;
   
   DB_PatchMem_PushAsset(0x12,varSndBankTransient);
-  Load_Stream(param_1,varSndBankTransient,0x200);
+  Load_Stream(streamStart,varSndBankTransient,0x200);
   DB_PushStreamPos(8);
   pSVar1 = varSndBank;
   varSndBank = &varSndBankTransient->bank;
@@ -14063,17 +14071,17 @@ SndBankTransient * __cdecl AllocPreload_SndBankTransient(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankTransientArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankTransientArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
-  SndBankTransient *pSVar2;
+  SndBankTransient *data;
   
-  Load_Stream(param_1,varSndBankTransient,param_2 << 9);
-  pSVar2 = varSndBankTransient;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varSndBankTransient = pSVar2;
-    DB_PatchMem_PushAsset(0x12,pSVar2);
+  Load_Stream(streamStart,varSndBankTransient,count << 9);
+  data = varSndBankTransient;
+  for (; count != 0; count = count - 1) {
+    varSndBankTransient = data;
+    DB_PatchMem_PushAsset(0x12,data);
     Load_Stream(NotAtStart,varSndBankTransient,0x200);
     DB_PushStreamPos(8);
     pSVar1 = varSndBank;
@@ -14082,7 +14090,7 @@ void __cdecl Preload_SndBankTransientArray(DBStreamStart param_1,ulong64 param_2
     varSndBank = pSVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar2 = pSVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -14096,13 +14104,13 @@ void __cdecl Preload_SndBankTransientArray(DBStreamStart param_1,ulong64 param_2
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankTransientStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankTransientStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBank *pSVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x12,varSndBankTransient);
       Load_Stream(AtStart,varSndBankTransient,0x200);
       DB_PushStreamPos(8);
@@ -14129,18 +14137,18 @@ void __cdecl Preload_SndBankTransientStream(DBStreamStart param_1,ulong64 param_
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankResidentPtr(DBStreamStart param_1)
+void __cdecl Preload_SndBankResidentPtr(DBStreamStart streamStart)
 
 {
   SndBankResident *pSVar1;
   SndBankResident *pSVar2;
-  SndBankResident **ppSVar3;
-  uchar *puVar4;
+  SndBankResident **sndBank;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varSndBankResidentPtr,8);
+  Load_Stream(streamStart,varSndBankResidentPtr,8);
   DB_PushPreloadProcessing();
   DB_PushStreamPos(1);
-  ppSVar3 = varSndBankResidentPtr;
+  sndBank = varSndBankResidentPtr;
   pSVar1 = *varSndBankResidentPtr;
   if (pSVar1 != (SndBankResident *)0x0) {
     if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
@@ -14154,17 +14162,17 @@ void __cdecl Preload_SndBankResidentPtr(DBStreamStart param_1)
     pSVar2 = varSndBankResident;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (SndBankResident *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *sndBank = (SndBankResident *)g_streamPosGlob.pos;
     varSndBankResident = (SndBankResident *)g_streamPosGlob.pos;
     if (pSVar1 == (SndBankResident *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_SndBankResident(AtStart);
-    Load_SndBankResidentAsset(ppSVar3);
+    Load_SndBankResidentAsset(sndBank);
     varSndBankResident = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SndBankResident **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SndBankResident **)puVar3 = *sndBank;
     }
     if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -14212,27 +14220,27 @@ Gesture * __cdecl AllocPreload_Gesture(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankResidentPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankResidentPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBankResident *pSVar1;
   SndBank *pSVar2;
   SndBankResident *pSVar3;
-  SndBankResident **ppSVar4;
-  uchar *puVar5;
-  SndBankResident **ppSVar6;
+  SndBankResident **sndBank;
+  uchar *puVar4;
+  SndBankResident **ptr;
   
-  Load_Stream(param_1,varSndBankResidentPtr,param_2 * 8);
-  ppSVar6 = varSndBankResidentPtr;
+  Load_Stream(streamStart,varSndBankResidentPtr,count * 8);
+  ptr = varSndBankResidentPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSndBankResidentPtr = ppSVar6;
-    Load_Stream(NotAtStart,ppSVar6,8);
+    varSndBankResidentPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushPreloadProcessing();
     DB_PushStreamPos(1);
-    ppSVar4 = varSndBankResidentPtr;
+    sndBank = varSndBankResidentPtr;
     pSVar1 = *varSndBankResidentPtr;
     if (pSVar1 != (SndBankResident *)0x0) {
       if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
@@ -14246,11 +14254,11 @@ void __cdecl Preload_SndBankResidentPtrArray(DBStreamStart param_1,ulong64 param
       pSVar3 = varSndBankResident;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppSVar4 = (SndBankResident *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *sndBank = (SndBankResident *)g_streamPosGlob.pos;
       varSndBankResident = (SndBankResident *)g_streamPosGlob.pos;
       if (pSVar1 == (SndBankResident *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x11,varSndBankResident);
       Load_Stream(AtStart,varSndBankResident,0x200);
@@ -14261,10 +14269,10 @@ void __cdecl Preload_SndBankResidentPtrArray(DBStreamStart param_1,ulong64 param
       varSndBank = pSVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_SndBankResidentAsset(ppSVar4);
+      Load_SndBankResidentAsset(sndBank);
       varSndBankResident = pSVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(SndBankResident **)puVar5 = *ppSVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(SndBankResident **)puVar4 = *sndBank;
       }
       if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -14273,8 +14281,8 @@ void __cdecl Preload_SndBankResidentPtrArray(DBStreamStart param_1,ulong64 param
 LAB_14094ef6c:
     DB_PopStreamPos();
     DB_PopPreloadProcessing();
-    ppSVar6 = ppSVar6 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -14290,7 +14298,7 @@ LAB_14094ef6c:
 // ptradd PTRSUB 148db6f90 648 1
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Preload_GestureArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
@@ -14298,16 +14306,16 @@ void __cdecl Preload_GestureArray(DBStreamStart param_1,ulong64 param_2)
   char **ppcVar3;
   XAnimParts **ppXVar4;
   GestureIKTargetSettings *pGVar5;
-  Gesture *pGVar6;
+  Gesture *data;
   
-  Load_Stream(param_1,varGesture,param_2 * 0x290);
-  pGVar6 = varGesture;
+  Load_Stream(streamStart,varGesture,count * 0x290);
+  data = varGesture;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varGesture = pGVar6;
-    DB_PatchMem_PushAsset(0x24,pGVar6);
+    varGesture = data;
+    DB_PatchMem_PushAsset(0x24,data);
     Load_Stream(NotAtStart,varGesture,0x290);
     DB_PushStreamPos(8);
     ppcVar3 = varXString;
@@ -14339,8 +14347,8 @@ LAB_14094d839:
     varGestureIKTargetSettings = pGVar5;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pGVar6 = pGVar6 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -14354,28 +14362,28 @@ LAB_14094d839:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankResidentPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBankResident *pSVar1;
   SndBank *pSVar2;
   SndBankResident *pSVar3;
-  SndBankResident **ppSVar4;
-  uchar *puVar5;
+  SndBankResident **sndBank;
+  uchar *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0x143e,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSndBankResidentPtr,8);
     DB_PushPreloadProcessing();
     DB_PushStreamPos(1);
-    ppSVar4 = varSndBankResidentPtr;
+    sndBank = varSndBankResidentPtr;
     pSVar1 = *varSndBankResidentPtr;
     if (pSVar1 != (SndBankResident *)0x0) {
       if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
@@ -14389,11 +14397,11 @@ void __cdecl Preload_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 para
       pSVar3 = varSndBankResident;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppSVar4 = (SndBankResident *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *sndBank = (SndBankResident *)g_streamPosGlob.pos;
       varSndBankResident = (SndBankResident *)g_streamPosGlob.pos;
       if (pSVar1 == (SndBankResident *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x11,varSndBankResident);
       Load_Stream(AtStart,varSndBankResident,0x200);
@@ -14404,10 +14412,10 @@ void __cdecl Preload_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 para
       varSndBank = pSVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_SndBankResidentAsset(ppSVar4);
+      Load_SndBankResidentAsset(sndBank);
       varSndBankResident = pSVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(SndBankResident **)puVar5 = *ppSVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(SndBankResident **)puVar4 = *sndBank;
       }
       if (pSVar1 == (SndBankResident *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -14416,7 +14424,7 @@ void __cdecl Preload_SndBankResidentPtrStream(DBStreamStart param_1,ulong64 para
 LAB_14094f199:
     DB_PopStreamPos();
     DB_PopPreloadProcessing();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSndBankResidentPtr = (SndBankResident **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -14434,7 +14442,7 @@ LAB_14094f199:
 // ptradd PTRSUB 148db6f90 648 1
 // ptradd PTRSUB 148db6f88 0 1
 
-void __cdecl Preload_GestureStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GestureStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XAnimParts **ppXVar1;
@@ -14443,13 +14451,13 @@ void __cdecl Preload_GestureStream(DBStreamStart param_1,ulong64 param_2)
   XAnimParts **ppXVar4;
   GestureIKTargetSettings *pGVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0x1443,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x24,varGesture);
@@ -14484,7 +14492,7 @@ LAB_14094e234:
     varGestureIKTargetSettings = pGVar5;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGesture = (Gesture *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -14497,18 +14505,18 @@ LAB_14094e234:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankTransientPtr(DBStreamStart param_1)
+void __cdecl Preload_SndBankTransientPtr(DBStreamStart streamStart)
 
 {
   SndBankTransient *pSVar1;
   SndBankTransient *pSVar2;
-  SndBankTransient **ppSVar3;
-  uchar *puVar4;
+  SndBankTransient **sndBank;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varSndBankTransientPtr,8);
+  Load_Stream(streamStart,varSndBankTransientPtr,8);
   DB_PushPreloadProcessing();
   DB_PushStreamPos(1);
-  ppSVar3 = varSndBankTransientPtr;
+  sndBank = varSndBankTransientPtr;
   pSVar1 = *varSndBankTransientPtr;
   if (pSVar1 != (SndBankTransient *)0x0) {
     if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
@@ -14522,17 +14530,17 @@ void __cdecl Preload_SndBankTransientPtr(DBStreamStart param_1)
     pSVar2 = varSndBankTransient;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (SndBankTransient *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *sndBank = (SndBankTransient *)g_streamPosGlob.pos;
     varSndBankTransient = (SndBankTransient *)g_streamPosGlob.pos;
     if (pSVar1 == (SndBankTransient *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_SndBankTransient(AtStart);
-    Load_SndBankTransientAsset(ppSVar3);
+    Load_SndBankTransientAsset(sndBank);
     varSndBankTransient = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(SndBankTransient **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(SndBankTransient **)puVar3 = *sndBank;
     }
     if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -14550,13 +14558,13 @@ LAB_14094f832:
 // global varGesture 148db6f90 HighGlobal Gesture * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GesturePtr(DBStreamStart param_1)
+void __cdecl Preload_GesturePtr(DBStreamStart streamStart)
 
 {
   Gesture *pGVar1;
   Gesture *pGVar2;
   
-  Load_Stream(param_1,varGesturePtr,8);
+  Load_Stream(streamStart,varGesturePtr,8);
   DB_PushStreamPos(2);
   pGVar1 = *varGesturePtr;
   if (pGVar1 != (Gesture *)0x0) {
@@ -14599,10 +14607,10 @@ FxParticleSimAnimationHeader * __cdecl AllocPreload_FxParticleSimAnimationHeader
 // 14094CBE0  Preload_FxParticleSimAnimationHeaderArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:5234)
 // global varFxParticleSimAnimationHeader 148db6f10 HighGlobal FxParticleSimAnimationHeader * (8)
 
-void __cdecl Preload_FxParticleSimAnimationHeaderArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxParticleSimAnimationHeaderArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxParticleSimAnimationHeader,param_2 * 0x3c);
+  Load_Stream(streamStart,varFxParticleSimAnimationHeader,count * 0x3c);
   return;
 }
 
@@ -14611,11 +14619,11 @@ void __cdecl Preload_FxParticleSimAnimationHeaderArray(DBStreamStart param_1,ulo
 // global varFxParticleSimAnimationHeader unique:1000007c HighGlobal FxParticleSimAnimationHeader * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxParticleSimAnimationHeaderStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxParticleSimAnimationHeaderStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxParticleSimAnimationHeader,0x3c);
       varFxParticleSimAnimationHeader = (FxParticleSimAnimationHeader *)g_streamPosGlob.pos;
     }
@@ -14658,7 +14666,7 @@ void __cdecl Preload_FxParticleSimAnimationHeaderStream(DBStreamStart param_1,ul
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_FxParticleSimAnimation(DBStreamStart param_1)
+void __cdecl Preload_FxParticleSimAnimation(DBStreamStart streamStart)
 
 {
   vec4_t *pvVar1;
@@ -14672,7 +14680,7 @@ void __cdecl Preload_FxParticleSimAnimation(DBStreamStart param_1)
   ulonglong uVar9;
   
   DB_PatchMem_PushAsset(0x3e,varFxParticleSimAnimation);
-  Load_Stream(param_1,varFxParticleSimAnimation,0x78);
+  Load_Stream(streamStart,varFxParticleSimAnimation,0x78);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varFxParticleSimAnimation->name;
@@ -14758,21 +14766,21 @@ Gesture ** __cdecl AllocPreload_GesturePtr(void)
 // global varGesture 148db6f90 HighGlobal Gesture * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GesturePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GesturePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture *pGVar1;
   Gesture *pGVar2;
-  Gesture **ppGVar3;
+  Gesture **ptr;
   
-  Load_Stream(param_1,varGesturePtr,param_2 * 8);
-  ppGVar3 = varGesturePtr;
+  Load_Stream(streamStart,varGesturePtr,count * 8);
+  ptr = varGesturePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varGesturePtr = ppGVar3;
-    Load_Stream(NotAtStart,ppGVar3,8);
+    varGesturePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pGVar1 = *varGesturePtr;
     if (pGVar1 != (Gesture *)0x0) {
@@ -14796,8 +14804,8 @@ void __cdecl Preload_GesturePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14094df60:
     DB_PopStreamPos();
-    ppGVar3 = ppGVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -14825,27 +14833,27 @@ SndBankTransient ** __cdecl AllocPreload_SndBankTransientPtr(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankTransientPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankTransientPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBankTransient *pSVar1;
   SndBank *pSVar2;
   SndBankTransient *pSVar3;
-  SndBankTransient **ppSVar4;
-  uchar *puVar5;
-  SndBankTransient **ppSVar6;
+  SndBankTransient **sndBank;
+  uchar *puVar4;
+  SndBankTransient **ptr;
   
-  Load_Stream(param_1,varSndBankTransientPtr,param_2 * 8);
-  ppSVar6 = varSndBankTransientPtr;
+  Load_Stream(streamStart,varSndBankTransientPtr,count * 8);
+  ptr = varSndBankTransientPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varSndBankTransientPtr = ppSVar6;
-    Load_Stream(NotAtStart,ppSVar6,8);
+    varSndBankTransientPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushPreloadProcessing();
     DB_PushStreamPos(1);
-    ppSVar4 = varSndBankTransientPtr;
+    sndBank = varSndBankTransientPtr;
     pSVar1 = *varSndBankTransientPtr;
     if (pSVar1 != (SndBankTransient *)0x0) {
       if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
@@ -14859,11 +14867,11 @@ void __cdecl Preload_SndBankTransientPtrArray(DBStreamStart param_1,ulong64 para
       pSVar3 = varSndBankTransient;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppSVar4 = (SndBankTransient *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *sndBank = (SndBankTransient *)g_streamPosGlob.pos;
       varSndBankTransient = (SndBankTransient *)g_streamPosGlob.pos;
       if (pSVar1 == (SndBankTransient *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x12,varSndBankTransient);
       Load_Stream(AtStart,varSndBankTransient,0x200);
@@ -14874,10 +14882,10 @@ void __cdecl Preload_SndBankTransientPtrArray(DBStreamStart param_1,ulong64 para
       varSndBank = pSVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_SndBankTransientAsset(ppSVar4);
+      Load_SndBankTransientAsset(sndBank);
       varSndBankTransient = pSVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(SndBankTransient **)puVar5 = *ppSVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(SndBankTransient **)puVar4 = *sndBank;
       }
       if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -14886,8 +14894,8 @@ void __cdecl Preload_SndBankTransientPtrArray(DBStreamStart param_1,ulong64 para
 LAB_14094f9fc:
     DB_PopStreamPos();
     DB_PopPreloadProcessing();
-    ppSVar6 = ppSVar6 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -14897,19 +14905,19 @@ LAB_14094f9fc:
 // global varGesture 148db6f90 HighGlobal Gesture * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GesturePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GesturePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Gesture *pGVar1;
   Gesture *pGVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_gesture_db.h"
                        ,0x14b6,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varGesturePtr,8);
@@ -14936,7 +14944,7 @@ void __cdecl Preload_GesturePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14094e0bb:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGesturePtr = (Gesture **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -14960,28 +14968,28 @@ int __cdecl Mark_GestureType(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Preload_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_SndBankTransientPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndBankTransient *pSVar1;
   SndBank *pSVar2;
   SndBankTransient *pSVar3;
-  SndBankTransient **ppSVar4;
-  uchar *puVar5;
+  SndBankTransient **sndBank;
+  uchar *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_snd_bank_db.h"
                        ,0x14c5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varSndBankTransientPtr,8);
     DB_PushPreloadProcessing();
     DB_PushStreamPos(1);
-    ppSVar4 = varSndBankTransientPtr;
+    sndBank = varSndBankTransientPtr;
     pSVar1 = *varSndBankTransientPtr;
     if (pSVar1 != (SndBankTransient *)0x0) {
       if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
@@ -14995,11 +15003,11 @@ void __cdecl Preload_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 par
       pSVar3 = varSndBankTransient;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppSVar4 = (SndBankTransient *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *sndBank = (SndBankTransient *)g_streamPosGlob.pos;
       varSndBankTransient = (SndBankTransient *)g_streamPosGlob.pos;
       if (pSVar1 == (SndBankTransient *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x12,varSndBankTransient);
       Load_Stream(AtStart,varSndBankTransient,0x200);
@@ -15010,10 +15018,10 @@ void __cdecl Preload_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 par
       varSndBank = pSVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_SndBankTransientAsset(ppSVar4);
+      Load_SndBankTransientAsset(sndBank);
       varSndBankTransient = pSVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(SndBankTransient **)puVar5 = *ppSVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(SndBankTransient **)puVar4 = *sndBank;
       }
       if (pSVar1 == (SndBankTransient *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -15022,7 +15030,7 @@ void __cdecl Preload_SndBankTransientPtrStream(DBStreamStart param_1,ulong64 par
 LAB_14094fc29:
     DB_PopStreamPos();
     DB_PopPreloadProcessing();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varSndBankTransientPtr = (SndBankTransient **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -15030,7 +15038,7 @@ LAB_14094fc29:
 
 // 140943460  Mark_GestureTypeArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:5320)
 
-int __cdecl Mark_GestureTypeArray(ulong64 param_1)
+int __cdecl Mark_GestureTypeArray(ulong64 count)
 
 {
   return 1;
@@ -15057,7 +15065,7 @@ int __cdecl Mark_GesturePriority(void)
 
 // 1409432C0  Mark_GesturePriorityArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:5349)
 
-int __cdecl Mark_GesturePriorityArray(ulong64 param_1)
+int __cdecl Mark_GesturePriorityArray(ulong64 count)
 
 {
   return 1;
@@ -15075,7 +15083,7 @@ int __cdecl Mark_GestureLookAroundSettings(void)
 
 // 140943D30  Mark_SndIndexEntryArray  (db_generated/load/impl/archive_impl_snd_bank_db.h:5374)
 
-int __cdecl Mark_SndIndexEntryArray(ulong64 param_1)
+int __cdecl Mark_SndIndexEntryArray(ulong64 count)
 
 {
   return 1;
@@ -15102,7 +15110,7 @@ int __cdecl Mark_SndIndexEntryArray(ulong64 param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-int __cdecl Mark_DynEntityDefArray(ulong64 param_1)
+int __cdecl Mark_DynEntityDefArray(ulong64 count)
 
 {
   XModel **ppXVar1;
@@ -15113,7 +15121,7 @@ int __cdecl Mark_DynEntityDefArray(ulong64 param_1)
   ppXVar1 = marXModelPtr;
   uVar4 = 0;
   pDVar3 = marDynEntityDef;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marXModelPtr = &pDVar3->baseModel;
       marDynEntityDef = pDVar3;
@@ -15124,7 +15132,7 @@ int __cdecl Mark_DynEntityDefArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pDVar3 = pDVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marXModelPtr = ppXVar1;
   return 1;
@@ -15154,7 +15162,7 @@ int __cdecl Mark_SndBankStreamInfo(void)
 // global marStreamKeyPtr 148db6b60 HighGlobal StreamKey * * (8)
 // global marSndBankStreamInfo 148db6ec0 HighGlobal SndBankStreamInfo * (8)
 
-int __cdecl Mark_SndBankStreamInfoArray(ulong64 param_1)
+int __cdecl Mark_SndBankStreamInfoArray(ulong64 count)
 
 {
   StreamKey **ppSVar1;
@@ -15165,7 +15173,7 @@ int __cdecl Mark_SndBankStreamInfoArray(ulong64 param_1)
   ppSVar1 = marStreamKeyPtr;
   uVar4 = 0;
   pSVar3 = marSndBankStreamInfo;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marStreamKeyPtr = &pSVar3->loadedStreamKey;
       marSndBankStreamInfo = pSVar3;
@@ -15176,7 +15184,7 @@ int __cdecl Mark_SndBankStreamInfoArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pSVar3 = pSVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marStreamKeyPtr = ppSVar1;
   return 1;
@@ -15185,7 +15193,7 @@ int __cdecl Mark_SndBankStreamInfoArray(ulong64 param_1)
 
 // 1409432A0  Mark_GestureLookAroundSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:5457)
 
-int __cdecl Mark_GestureLookAroundSettingsArray(ulong64 param_1)
+int __cdecl Mark_GestureLookAroundSettingsArray(ulong64 count)
 
 {
   return 1;
@@ -15276,7 +15284,7 @@ int __cdecl Mark_GestureWeaponSettings(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_FxParticleSimAnimationArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxParticleSimAnimationArray(DBStreamStart streamStart,ulong64 count)
 
 {
   vec4_t *pvVar1;
@@ -15287,13 +15295,13 @@ void __cdecl Preload_FxParticleSimAnimationArray(DBStreamStart param_1,ulong64 p
   FxParticleSimAnimationParticleDataIndex *pFVar6;
   FxParticleSimAnimationFrame *pFVar7;
   uint uVar8;
-  FxParticleSimAnimation *pFVar9;
+  FxParticleSimAnimation *data;
   
-  Load_Stream(param_1,varFxParticleSimAnimation,param_2 * 0x78);
-  pFVar9 = varFxParticleSimAnimation;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxParticleSimAnimation = pFVar9;
-    DB_PatchMem_PushAsset(0x3e,pFVar9);
+  Load_Stream(streamStart,varFxParticleSimAnimation,count * 0x78);
+  data = varFxParticleSimAnimation;
+  for (; count != 0; count = count - 1) {
+    varFxParticleSimAnimation = data;
+    DB_PatchMem_PushAsset(0x3e,data);
     Load_Stream(NotAtStart,varFxParticleSimAnimation,0x78);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -15361,7 +15369,7 @@ void __cdecl Preload_FxParticleSimAnimationArray(DBStreamStart param_1,ulong64 p
     varvec4_t = pvVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pFVar9 = pFVar9 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -15398,7 +15406,7 @@ void __cdecl Preload_FxParticleSimAnimationArray(DBStreamStart param_1,ulong64 p
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_FxParticleSimAnimationStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxParticleSimAnimationStream(DBStreamStart streamStart,ulong64 count)
 
 {
   vec4_t *pvVar1;
@@ -15410,8 +15418,8 @@ void __cdecl Preload_FxParticleSimAnimationStream(DBStreamStart param_1,ulong64 
   FxParticleSimAnimationFrame *pFVar7;
   uint uVar8;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x3e,varFxParticleSimAnimation);
       Load_Stream(AtStart,varFxParticleSimAnimation,0x78);
       DB_PushStreamPos(8);
@@ -15501,13 +15509,13 @@ void __cdecl Preload_FxParticleSimAnimationStream(DBStreamStart param_1,ulong64 
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_FxParticleSimAnimationPtr(DBStreamStart param_1)
+void __cdecl Preload_FxParticleSimAnimationPtr(DBStreamStart streamStart)
 
 {
   FxParticleSimAnimation *pFVar1;
   FxParticleSimAnimation *pFVar2;
   
-  Load_Stream(param_1,varFxParticleSimAnimationPtr,8);
+  Load_Stream(streamStart,varFxParticleSimAnimationPtr,8);
   DB_PushStreamPos(2);
   pFVar1 = *varFxParticleSimAnimationPtr;
   if (pFVar1 != (FxParticleSimAnimation *)0x0) {
@@ -15564,21 +15572,21 @@ FxParticleSimAnimation ** __cdecl AllocPreload_FxParticleSimAnimationPtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_FxParticleSimAnimationPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxParticleSimAnimationPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxParticleSimAnimation *pFVar1;
   FxParticleSimAnimation *pFVar2;
-  FxParticleSimAnimation **ppFVar3;
+  FxParticleSimAnimation **ptr;
   
-  Load_Stream(param_1,varFxParticleSimAnimationPtr,param_2 * 8);
-  ppFVar3 = varFxParticleSimAnimationPtr;
+  Load_Stream(streamStart,varFxParticleSimAnimationPtr,count * 8);
+  ptr = varFxParticleSimAnimationPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varFxParticleSimAnimationPtr = ppFVar3;
-    Load_Stream(NotAtStart,ppFVar3,8);
+    varFxParticleSimAnimationPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pFVar1 = *varFxParticleSimAnimationPtr;
     if (pFVar1 != (FxParticleSimAnimation *)0x0) {
@@ -15602,8 +15610,8 @@ void __cdecl Preload_FxParticleSimAnimationPtrArray(DBStreamStart param_1,ulong6
     }
 LAB_14094d0f0:
     DB_PopStreamPos();
-    ppFVar3 = ppFVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -15619,19 +15627,19 @@ LAB_14094d0f0:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_FxParticleSimAnimationPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxParticleSimAnimationPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxParticleSimAnimation *pFVar1;
   FxParticleSimAnimation *pFVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_particle_sim_animation_db.h"
                        ,0x15fc,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varFxParticleSimAnimationPtr,8);
@@ -15658,7 +15666,7 @@ void __cdecl Preload_FxParticleSimAnimationPtrStream(DBStreamStart param_1,ulong
     }
 LAB_14094d24b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxParticleSimAnimationPtr = (FxParticleSimAnimation **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -15675,7 +15683,7 @@ int __cdecl Mark_FxParticleSimAnimationParticleData(void)
 
 // 140943480  Mark_GestureWeaponSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:5685)
 
-int __cdecl Mark_GestureWeaponSettingsArray(ulong64 param_1)
+int __cdecl Mark_GestureWeaponSettingsArray(ulong64 count)
 
 {
   return 1;
@@ -15693,7 +15701,7 @@ int __cdecl Mark_GestureDirectionalSettings(void)
 
 // 140942D50  Mark_FxParticleSimAnimationParticleDataArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:5965)
 
-int __cdecl Mark_FxParticleSimAnimationParticleDataArray(ulong64 param_1)
+int __cdecl Mark_FxParticleSimAnimationParticleDataArray(ulong64 count)
 
 {
   return 1;
@@ -15711,7 +15719,7 @@ int __cdecl Mark_FxParticleSimAnimationParticleDataOrientation3D(void)
 
 // 140942D90  Mark_FxParticleSimAnimationParticleDataOrientation3DArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:6073)
 
-int __cdecl Mark_FxParticleSimAnimationParticleDataOrientation3DArray(ulong64 param_1)
+int __cdecl Mark_FxParticleSimAnimationParticleDataOrientation3DArray(ulong64 count)
 
 {
   return 1;
@@ -15720,7 +15728,7 @@ int __cdecl Mark_FxParticleSimAnimationParticleDataOrientation3DArray(ulong64 pa
 
 // 140943190  Mark_GestureDirectionalSettingsArray  (db_generated/load/impl/archive_impl_bg_gesture_db.h:6093)
 
-int __cdecl Mark_GestureDirectionalSettingsArray(ulong64 param_1)
+int __cdecl Mark_GestureDirectionalSettingsArray(ulong64 count)
 
 {
   return 1;
@@ -15757,7 +15765,7 @@ int __cdecl Mark_GestureIKTargetSettings(void)
 
 // 140942D70  Mark_FxParticleSimAnimationParticleDataIndexArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:6141)
 
-int __cdecl Mark_FxParticleSimAnimationParticleDataIndexArray(ulong64 param_1)
+int __cdecl Mark_FxParticleSimAnimationParticleDataIndexArray(ulong64 count)
 
 {
   return 1;
@@ -15768,7 +15776,7 @@ int __cdecl Mark_FxParticleSimAnimationParticleDataIndexArray(ulong64 param_1)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // global marGestureIKTargetSettings 148db6fc8 HighGlobal GestureIKTargetSettings * (8)
 
-int __cdecl Mark_GestureIKTargetSettingsArray(ulong64 param_1)
+int __cdecl Mark_GestureIKTargetSettingsArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -15779,7 +15787,7 @@ int __cdecl Mark_GestureIKTargetSettingsArray(ulong64 param_1)
   psVar1 = marscr_string_t;
   uVar4 = 0;
   pGVar3 = marGestureIKTargetSettings;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marscr_string_t = &pGVar3->targetEntityBoneName;
       marGestureIKTargetSettings = pGVar3;
@@ -15790,7 +15798,7 @@ int __cdecl Mark_GestureIKTargetSettingsArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pGVar3 = pGVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marscr_string_t = psVar1;
   return 1;
@@ -15844,7 +15852,7 @@ int __cdecl Mark_Gesture(void)
 
 // 140942D10  Mark_FxParticleSimAnimationFrameArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:6209)
 
-int __cdecl Mark_FxParticleSimAnimationFrameArray(ulong64 param_1)
+int __cdecl Mark_FxParticleSimAnimationFrameArray(ulong64 count)
 
 {
   return 1;
@@ -15859,7 +15867,7 @@ int __cdecl Mark_FxParticleSimAnimationFrameArray(ulong64 param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl Mark_SndBankArray(ulong64 param_1)
+int __cdecl Mark_SndBankArray(ulong64 count)
 
 {
   StreamKey **ppSVar1;
@@ -15872,7 +15880,7 @@ int __cdecl Mark_SndBankArray(ulong64 param_1)
   pSVar2 = marSndBankStreamInfo;
   ppSVar1 = marStreamKeyPtr;
   uVar4 = 0;
-  if (param_1 != 0) {
+  if (count != 0) {
     pSVar6 = &marSndBank->streamInfo;
     pSVar5 = marSndBank;
     do {
@@ -15888,7 +15896,7 @@ int __cdecl Mark_SndBankArray(ulong64 param_1)
       pSVar5 = pSVar5 + 1;
       pSVar6 = pSVar6 + 0x20;
       uVar4 = uVar4 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marStreamKeyPtr = ppSVar1;
   marSndBankStreamInfo = pSVar2;
@@ -15950,7 +15958,7 @@ int __cdecl Mark_SndBankResident(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl Mark_SndBankResidentArray(ulong64 param_1)
+int __cdecl Mark_SndBankResidentArray(ulong64 count)
 
 {
   StreamKey **ppSVar1;
@@ -15965,7 +15973,7 @@ int __cdecl Mark_SndBankResidentArray(ulong64 param_1)
   pSVar2 = marSndBankStreamInfo;
   ppSVar1 = marStreamKeyPtr;
   uVar7 = 0;
-  if (param_1 != 0) {
+  if (count != 0) {
     pSVar6 = &(marSndBankResident->bank).streamInfo;
     pSVar5 = &marSndBankResident->bank;
     do {
@@ -15983,7 +15991,7 @@ int __cdecl Mark_SndBankResidentArray(ulong64 param_1)
       pSVar5 = pSVar5 + 1;
       pSVar6 = pSVar6 + 0x20;
       uVar7 = uVar7 + 1;
-    } while (uVar7 < param_1);
+    } while (uVar7 < count);
   }
   marStreamKeyPtr = ppSVar1;
   marSndBankStreamInfo = pSVar2;
@@ -16037,7 +16045,7 @@ int __cdecl Mark_SndBankTransient(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl Mark_SndBankTransientArray(ulong64 param_1)
+int __cdecl Mark_SndBankTransientArray(ulong64 count)
 
 {
   StreamKey **ppSVar1;
@@ -16052,7 +16060,7 @@ int __cdecl Mark_SndBankTransientArray(ulong64 param_1)
   pSVar2 = marSndBankStreamInfo;
   ppSVar1 = marStreamKeyPtr;
   uVar7 = 0;
-  if (param_1 != 0) {
+  if (count != 0) {
     pSVar6 = &(marSndBankTransient->bank).streamInfo;
     pSVar5 = &marSndBankTransient->bank;
     do {
@@ -16070,7 +16078,7 @@ int __cdecl Mark_SndBankTransientArray(ulong64 param_1)
       pSVar5 = pSVar5 + 1;
       pSVar6 = pSVar6 + 0x20;
       uVar7 = uVar7 + 1;
-    } while (uVar7 < param_1);
+    } while (uVar7 < count);
   }
   marStreamKeyPtr = ppSVar1;
   marSndBankStreamInfo = pSVar2;
@@ -16117,7 +16125,7 @@ int __cdecl Mark_SndBankResidentPtr(void)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6fd0 648 1
 
-int __cdecl Mark_GestureArray(ulong64 param_1)
+int __cdecl Mark_GestureArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -16129,7 +16137,7 @@ int __cdecl Mark_GestureArray(ulong64 param_1)
   
   uVar6 = 0;
   pGVar5 = marGesture;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       ppXVar2 = marXAnimPartsPtr;
       marXAnimPartsPtr = pGVar5->anims;
@@ -16154,7 +16162,7 @@ int __cdecl Mark_GestureArray(ulong64 param_1)
       uVar6 = uVar6 + 1;
       marscr_string_t = psVar1;
       marGestureIKTargetSettings = pGVar3;
-    } while (uVar6 < param_1);
+    } while (uVar6 < count);
   }
   return 1;
 }
@@ -16195,7 +16203,7 @@ int __cdecl Mark_GesturePtr(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl Mark_SndBankResidentPtrArray(ulong64 param_1)
+int __cdecl Mark_SndBankResidentPtrArray(ulong64 count)
 
 {
   SndBankResident *pSVar1;
@@ -16206,7 +16214,7 @@ int __cdecl Mark_SndBankResidentPtrArray(ulong64 param_1)
   pSVar1 = marSndBankResident;
   uVar3 = 0;
   ppSVar4 = marSndBankResidentPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marSndBankResident = *ppSVar4;
       marSndBankResidentPtr = ppSVar4;
@@ -16219,7 +16227,7 @@ int __cdecl Mark_SndBankResidentPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppSVar4 = ppSVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marSndBankResident = pSVar1;
   return 1;
@@ -16261,7 +16269,7 @@ int __cdecl Mark_SndBankTransientPtr(void)
 // global marGesture 148db6fd0 HighGlobal Gesture * (8)
 // global marGesturePtr 148db6fd8 HighGlobal Gesture * * (8)
 
-int __cdecl Mark_GesturePtrArray(ulong64 param_1)
+int __cdecl Mark_GesturePtrArray(ulong64 count)
 
 {
   Gesture *pGVar1;
@@ -16272,7 +16280,7 @@ int __cdecl Mark_GesturePtrArray(ulong64 param_1)
   pGVar1 = marGesture;
   uVar3 = 0;
   ppGVar4 = marGesturePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marGesture = *ppGVar4;
       marGesturePtr = ppGVar4;
@@ -16284,7 +16292,7 @@ int __cdecl Mark_GesturePtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppGVar4 = ppGVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marGesture = pGVar1;
   return 1;
@@ -16297,7 +16305,7 @@ int __cdecl Mark_GesturePtrArray(ulong64 param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl Mark_SndBankTransientPtrArray(ulong64 param_1)
+int __cdecl Mark_SndBankTransientPtrArray(ulong64 count)
 
 {
   SndBankTransient *pSVar1;
@@ -16308,7 +16316,7 @@ int __cdecl Mark_SndBankTransientPtrArray(ulong64 param_1)
   pSVar1 = marSndBankTransient;
   uVar3 = 0;
   ppSVar4 = marSndBankTransientPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marSndBankTransient = *ppSVar4;
       marSndBankTransientPtr = ppSVar4;
@@ -16321,7 +16329,7 @@ int __cdecl Mark_SndBankTransientPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppSVar4 = ppSVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marSndBankTransient = pSVar1;
   return 1;
@@ -16330,7 +16338,7 @@ int __cdecl Mark_SndBankTransientPtrArray(ulong64 param_1)
 
 // 140942D30  Mark_FxParticleSimAnimationHeaderArray  (db_generated/load/impl/archive_impl_fx_particle_sim_animation_db.h:6597)
 
-int __cdecl Mark_FxParticleSimAnimationHeaderArray(ulong64 param_1)
+int __cdecl Mark_FxParticleSimAnimationHeaderArray(ulong64 count)
 
 {
   return 1;
@@ -16372,7 +16380,7 @@ int __cdecl Mark_FxParticleSimAnimation(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_FxParticleSimAnimationArray(ulong64 param_1)
+int __cdecl Mark_FxParticleSimAnimationArray(ulong64 count)
 
 {
   Material **ppMVar1;
@@ -16383,7 +16391,7 @@ int __cdecl Mark_FxParticleSimAnimationArray(ulong64 param_1)
   ppMVar1 = marMaterialHandle;
   uVar4 = 0;
   pFVar3 = marFxParticleSimAnimation;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marMaterialHandle = &pFVar3->material;
       marFxParticleSimAnimation = pFVar3;
@@ -16394,7 +16402,7 @@ int __cdecl Mark_FxParticleSimAnimationArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pFVar3 = pFVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marMaterialHandle = ppMVar1;
   return 1;
@@ -16455,7 +16463,7 @@ int __cdecl Mark_FxParticleSimAnimationPtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_FxParticleSimAnimationPtrArray(ulong64 param_1)
+int __cdecl Mark_FxParticleSimAnimationPtrArray(ulong64 count)
 
 {
   Material **ppMVar1;
@@ -16467,7 +16475,7 @@ int __cdecl Mark_FxParticleSimAnimationPtrArray(ulong64 param_1)
   pFVar2 = marFxParticleSimAnimation;
   uVar4 = 0;
   ppFVar5 = marFxParticleSimAnimationPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marFxParticleSimAnimation = *ppFVar5;
       marFxParticleSimAnimationPtr = ppFVar5;
@@ -16485,7 +16493,7 @@ int __cdecl Mark_FxParticleSimAnimationPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppFVar5 = ppFVar5 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marFxParticleSimAnimation = pFVar2;
   return 1;

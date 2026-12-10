@@ -41,19 +41,18 @@ bdGetCrossPlatformUserIDsResponse::getNumUsers(bdGetCrossPlatformUserIDsResponse
 // 1435A6560  getMappedUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdgetcrossplatformuseridsresponse.cpp:22)
 
 bdCrossPlatformIdentityMappedUser * __thiscall
-bdGetCrossPlatformUserIDsResponse::getMappedUser
-          (bdGetCrossPlatformUserIDsResponse *this,uint param_1)
+bdGetCrossPlatformUserIDsResponse::getMappedUser(bdGetCrossPlatformUserIDsResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_users).m_size,"index < m_users.getSize()",
+  bdHandleAssert(index < (this->m_users).m_size,"index < m_users.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdgetcrossplatformuseridsresponse.cpp"
                  ,"bdGetCrossPlatformUserIDsResponse::getMappedUser",0x17,
                  "getMappedUser index out of range");
-  bdHandleAssert(param_1 < (this->m_users).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_users).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdCrossPlatformIdentityMappedUser,200>::operator []"
                  ,0x4d,"i is out of range");
-  return (this->m_users).m_elements + param_1;
+  return (this->m_users).m_elements + index;
 }
 
 
@@ -71,7 +70,7 @@ void __thiscall bdGetCrossPlatformUserIDsResponse::reset(bdGetCrossPlatformUserI
 
 bool __thiscall
 bdGetCrossPlatformUserIDsResponse::serialize
-          (bdGetCrossPlatformUserIDsResponse *this,bdStructBufferSerializer *param_1)
+          (bdGetCrossPlatformUserIDsResponse *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -85,13 +84,13 @@ bdGetCrossPlatformUserIDsResponse::serialize
 
 bool __thiscall
 bdGetCrossPlatformUserIDsResponse::deserialize
-          (bdGetCrossPlatformUserIDsResponse *this,bdStructBufferDeserializer *param_1)
+          (bdGetCrossPlatformUserIDsResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObjectArray<bdCrossPlatformIdentityMappedUser,200>
-                    (param_1,1,&this->m_users);
+                    (deserializer,1,&this->m_users);
   return bVar1;
 }
 
@@ -103,8 +102,8 @@ bdGetCrossPlatformUserIDsResponse::deserialize
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdCrossPlatformIdentityMappedUser,200>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<bdCrossPlatformIdentityMappedUser,200> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructFixedSizeArray<bdCrossPlatformIdentityMappedUser,200> *objects)
 
 {
   uint uVar1;
@@ -122,7 +121,7 @@ bdStructBufferDeserializer::readObjectArray<bdCrossPlatformIdentityMappedUser,20
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
   bVar3 = true;
-  param_2->m_size = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
@@ -139,15 +138,14 @@ bdStructBufferDeserializer::readObjectArray<bdCrossPlatformIdentityMappedUser,20
     local_70 = &bdCrossPlatformIdentityMappedUser::_vftable__for__bdStructBufferSerializable__;
     *(undefined ***)((longlong)local_a0 + (longlong)*(int *)((longlong)local_a0[0] + 4)) =
          &bdCrossPlatformIdentityMappedUser::_vftable__for__bdReferencable__;
-    if ((bVar3) && (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)&local_70), bVar3)
-       ) {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)&local_70), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        if (199 < param_2->m_size) {
+        if (199 < objects->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -159,10 +157,10 @@ bdStructBufferDeserializer::readObjectArray<bdCrossPlatformIdentityMappedUser,20
                        ,
                        "bdStructFixedSizeArray<class bdCrossPlatformIdentityMappedUser,200>::pushBack"
                        ,0x40,"No more capacity for pushBack");
-        uVar1 = param_2->m_size;
+        uVar1 = objects->m_size;
         if (uVar1 < 200) {
-          this_00 = (bdUserAccountID *)(param_2->m_elements + uVar1);
-          param_2->m_size = uVar1 + 1;
+          this_00 = (bdUserAccountID *)(objects->m_elements + uVar1);
+          objects->m_size = uVar1 + 1;
           bdUserAccountID::operator=(this_00,(bdUserAccountID *)local_a8);
           bdReferencable::operator=
                     ((bdReferencable *)

@@ -20,29 +20,29 @@
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_WeaponUsesAmmo(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_WeaponUsesAmmo(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  int iVar2;
-  WeaponDef *pWVar3;
+  bool isAlternate;
+  int iVar1;
+  WeaponDef *pWVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  pWVar3 = Bot_Weap_WeaponDef(param_1,param_2);
-  iVar2 = Bot_Weap_IsMelee(param_1,param_2);
-  if ((iVar2 == 0) && ((pWVar3->iMaxAmmo != 0 || (pWVar3->iStartAmmo != 0)))) {
-    bVar1 = BG_UsingAlternate(param_1);
-    iVar2 = BG_AmmoUsedPerShot(param_2,bVar1);
-    if (iVar2 != 0) {
+  pWVar2 = Bot_Weap_WeaponDef(ps,weapon);
+  iVar1 = Bot_Weap_IsMelee(ps,weapon);
+  if ((iVar1 == 0) && ((pWVar2->iMaxAmmo != 0 || (pWVar2->iStartAmmo != 0)))) {
+    isAlternate = BG_UsingAlternate(ps);
+    iVar1 = BG_AmmoUsedPerShot(weapon,isAlternate);
+    if (iVar1 != 0) {
       return 1;
     }
   }
@@ -72,82 +72,82 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_AvailableWeapOfTypeOrClass(bot_data_t *param_1,uint param_2,uint param_3)
+int __cdecl Bot_Weap_AvailableWeapOfTypeOrClass(bot_data_t *botData,uint typeFlags,uint classFlags)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  int iVar3;
-  weapType_t wVar4;
-  weapClass_t wVar5;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  int iVar2;
+  weapType_t wVar3;
+  weapClass_t wVar4;
   GWeaponMap *this;
-  Weapon *pWVar6;
-  PlayerEquippedWeaponState *pPVar7;
-  uint uVar8;
+  Weapon *r_weapon;
+  PlayerEquippedWeaponState *pPVar5;
+  uint uVar6;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
   this = GWeaponMap::GetInstance();
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = (botData->field1_0x8).botInfo.playerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  uVar8 = 0;
+  uVar6 = 0;
   do {
     if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (0xe < uVar8) {
+    if (0xe < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                          ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                          "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)");
     }
-    pWVar6 = BgWeaponMap::GetWeapon
-                       ((BgWeaponMap *)this,
-                        (BgWeaponHandle)ppVar1->weaponsEquipped[(int)uVar8].m_mapEntryId);
-    pdVar2 = DVARBOOL_bg_giveAll;
-    if (pWVar6->weaponIdx != 0) {
+    r_weapon = BgWeaponMap::GetWeapon
+                         ((BgWeaponMap *)this,
+                          (BgWeaponHandle)ps->weaponsEquipped[(int)uVar6].m_mapEntryId);
+    pdVar1 = DVARBOOL_bg_giveAll;
+    if (r_weapon->weaponIdx != 0) {
       if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x451,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (ppVar1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x452,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
       if (((DVARBOOL_bg_giveAll == (dvar_t *)0x0) ||
-          (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar2->current).enabled == false))
-         && (pPVar7 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)this,ppVar1,pWVar6),
-            pPVar7 == (PlayerEquippedWeaponState *)0x0)) {
+          (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar1->current).enabled == false))
+         && (pPVar5 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)this,ps,r_weapon),
+            pPVar5 == (PlayerEquippedWeaponState *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x36
                            ,ASSERT_TYPE_ASSERT,
                            "( BG_PlayerHasWeapon( weaponMap, ps, weaponInInventory ) )","%s");
       }
-      iVar3 = Bot_Weap_WeaponUsesAmmo(ppVar1,pWVar6);
-      if (((iVar3 == 0) || (iVar3 = Bot_Weap_Ammo(ppVar1,pWVar6), iVar3 != 0)) &&
-         ((wVar4 = Bot_Weap_Type(ppVar1,pWVar6), (param_2 & 1 << ((byte)wVar4 & 0x1f)) != 0 ||
-          (wVar5 = Bot_Weap_Class(ppVar1,pWVar6), (param_3 & 1 << ((byte)wVar5 & 0x1f)) != 0)))) {
+      iVar2 = Bot_Weap_WeaponUsesAmmo(ps,r_weapon);
+      if (((iVar2 == 0) || (iVar2 = Bot_Weap_Ammo(ps,r_weapon), iVar2 != 0)) &&
+         ((wVar3 = Bot_Weap_Type(ps,r_weapon), (typeFlags & 1 << ((byte)wVar3 & 0x1f)) != 0 ||
+          (wVar4 = Bot_Weap_Class(ps,r_weapon), (classFlags & 1 << ((byte)wVar4 & 0x1f)) != 0)))) {
         return 1;
       }
     }
-    uVar8 = uVar8 + 1;
-    if (0xe < (int)uVar8) {
+    uVar6 = uVar6 + 1;
+    if (0xe < (int)uVar6) {
       return 0;
     }
   } while( true );
@@ -175,97 +175,97 @@ int __cdecl Bot_Weap_AvailableWeapOfTypeOrClass(bot_data_t *param_1,uint param_2
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_HasWeaponWithNormalAmmo(bot_data_t *param_1)
+int __cdecl Bot_Weap_HasWeaponWithNormalAmmo(bot_data_t *botData)
 
 {
   ushort uVar1;
-  playerState_s *ppVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  int iVar5;
-  GWeaponMap *this;
-  Weapon *pWVar6;
-  PlayerEquippedWeaponState *pPVar7;
-  WeaponDef *pWVar8;
-  uint uVar9;
+  playerState_s *ps;
+  dvar_t *pdVar2;
+  bool bVar3;
+  int iVar4;
+  GWeaponMap *weaponMap;
+  Weapon *pWVar5;
+  PlayerEquippedWeaponState *pPVar6;
+  WeaponDef *pWVar7;
+  uint uVar8;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  this = GWeaponMap::GetInstance();
-  ppVar2 = (param_1->field1_0x8).botInfo.playerState;
-  uVar1 = (param_1->field1_0x8).botInfo.scriptWeapon.weaponIdx;
-  pWVar6 = BG_HighPriorityWeapon_Get((BgWeaponMap *)this,ppVar2);
-  if ((pWVar6->weaponIdx == 0) ||
-     (bVar4 = BG_HighPriorityWeapon_MustSwitch((BgWeaponMap *)this,ppVar2), !bVar4)) {
-    bVar4 = false;
+  weaponMap = GWeaponMap::GetInstance();
+  ps = (botData->field1_0x8).botInfo.playerState;
+  uVar1 = (botData->field1_0x8).botInfo.scriptWeapon.weaponIdx;
+  pWVar5 = BG_HighPriorityWeapon_Get((BgWeaponMap *)weaponMap,ps);
+  if ((pWVar5->weaponIdx == 0) ||
+     (bVar3 = BG_HighPriorityWeapon_MustSwitch((BgWeaponMap *)weaponMap,ps), !bVar3)) {
+    bVar3 = false;
   }
   else {
-    bVar4 = true;
+    bVar3 = true;
   }
-  if ((uVar1 != 0) || (bVar4)) {
-    pWVar6 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)this,ppVar2);
-    if ((pWVar6->weaponIdx != 0) &&
-       (((iVar5 = Bot_Weap_IsRanged(ppVar2,pWVar6), iVar5 != 0 &&
-         (iVar5 = Bot_Weap_WeaponUsesAmmo(ppVar2,pWVar6), iVar5 != 0)) &&
-        (iVar5 = Bot_Weap_Ammo(ppVar2,pWVar6), iVar5 != 0)))) {
+  if ((uVar1 != 0) || (bVar3)) {
+    pWVar5 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)weaponMap,ps);
+    if ((pWVar5->weaponIdx != 0) &&
+       (((iVar4 = Bot_Weap_IsRanged(ps,pWVar5), iVar4 != 0 &&
+         (iVar4 = Bot_Weap_WeaponUsesAmmo(ps,pWVar5), iVar4 != 0)) &&
+        (iVar4 = Bot_Weap_Ammo(ps,pWVar5), iVar4 != 0)))) {
       return 1;
     }
     return 0;
   }
-  uVar9 = 0;
+  uVar8 = 0;
   do {
-    if (this == (GWeaponMap *)0x0) {
+    if (weaponMap == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (ppVar2 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (0xe < uVar9) {
+    if (0xe < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                          ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                          "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)");
     }
-    pWVar6 = BgWeaponMap::GetWeapon
-                       ((BgWeaponMap *)this,
-                        (BgWeaponHandle)ppVar2->weaponsEquipped[(int)uVar9].m_mapEntryId);
-    pdVar3 = DVARBOOL_bg_giveAll;
-    if (pWVar6->weaponIdx != 0) {
-      if (this == (GWeaponMap *)0x0) {
+    pWVar5 = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)weaponMap,
+                        (BgWeaponHandle)ps->weaponsEquipped[(int)uVar8].m_mapEntryId);
+    pdVar2 = DVARBOOL_bg_giveAll;
+    if (pWVar5->weaponIdx != 0) {
+      if (weaponMap == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x451,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (ppVar2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x452,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
       if (((DVARBOOL_bg_giveAll == (dvar_t *)0x0) ||
-          (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar3->current).enabled == false))
-         && (pPVar7 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)this,ppVar2,pWVar6),
-            pPVar7 == (PlayerEquippedWeaponState *)0x0)) {
+          (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar2->current).enabled == false))
+         && (pPVar6 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)weaponMap,ps,pWVar5),
+            pPVar6 == (PlayerEquippedWeaponState *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x62
                            ,ASSERT_TYPE_ASSERT,
                            "( BG_PlayerHasWeapon( weaponMap, ps, weaponInInventory ) )","%s");
       }
-      iVar5 = Bot_Weap_IsRanged(ppVar2,pWVar6);
-      if (((iVar5 != 0) && (iVar5 = Bot_Weap_WeaponUsesAmmo(ppVar2,pWVar6), iVar5 != 0)) &&
-         ((iVar5 = Bot_Weap_Ammo(ppVar2,pWVar6), iVar5 != 0 &&
-          (pWVar8 = Bot_Weap_WeaponDef(ppVar2,pWVar6), pWVar8->requireLockonToFire == false)))) {
+      iVar4 = Bot_Weap_IsRanged(ps,pWVar5);
+      if (((iVar4 != 0) && (iVar4 = Bot_Weap_WeaponUsesAmmo(ps,pWVar5), iVar4 != 0)) &&
+         ((iVar4 = Bot_Weap_Ammo(ps,pWVar5), iVar4 != 0 &&
+          (pWVar7 = Bot_Weap_WeaponDef(ps,pWVar5), pWVar7->requireLockonToFire == false)))) {
         return 1;
       }
     }
-    uVar9 = uVar9 + 1;
-    if (0xe < (int)uVar9) {
+    uVar8 = uVar8 + 1;
+    if (0xe < (int)uVar8) {
       return 0;
     }
   } while( true );
@@ -301,102 +301,102 @@ int __cdecl Bot_Weap_HasWeaponWithNormalAmmo(bot_data_t *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_HasBestWeapForAerialEnemy(bot_data_t *param_1,gentity_s *param_2)
+int __cdecl Bot_Weap_HasBestWeapForAerialEnemy(bot_data_t *botData,gentity_s *aerialEnemy)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  int iVar3;
-  weapType_t wVar4;
-  weapClass_t wVar5;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  int iVar2;
+  weapType_t wVar3;
+  weapClass_t wVar4;
   GWeaponMap *this;
-  Weapon *pWVar6;
-  PlayerEquippedWeaponState *pPVar7;
-  WeaponDef *pWVar8;
-  uint uVar9;
+  Weapon *r_weapon;
+  PlayerEquippedWeaponState *pPVar5;
+  WeaponDef *pWVar6;
+  uint uVar7;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (aerialEnemy == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"( aerialEnemy )","%s");
   }
-  if (param_2->sentient == (sentient_s *)0x0) {
+  if (aerialEnemy->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"( aerialEnemy->sentient )","%s");
   }
-  iVar3 = Sentient_IsAerial(param_2->sentient);
-  if (iVar3 != 0) {
+  iVar2 = Sentient_IsAerial(aerialEnemy->sentient);
+  if (iVar2 != 0) {
     this = GWeaponMap::GetInstance();
-    ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-    if (ppVar1 == (playerState_s *)0x0) {
+    ps = (botData->field1_0x8).botInfo.playerState;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x7f,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    uVar9 = 0;
+    uVar7 = 0;
     do {
       if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (ppVar1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (0xe < uVar9) {
+      if (0xe < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                            ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                            "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)")
         ;
       }
-      pWVar6 = BgWeaponMap::GetWeapon
-                         ((BgWeaponMap *)this,
-                          (BgWeaponHandle)ppVar1->weaponsEquipped[(int)uVar9].m_mapEntryId);
-      pdVar2 = DVARBOOL_bg_giveAll;
-      if (pWVar6->weaponIdx != 0) {
+      r_weapon = BgWeaponMap::GetWeapon
+                           ((BgWeaponMap *)this,
+                            (BgWeaponHandle)ps->weaponsEquipped[(int)uVar7].m_mapEntryId);
+      pdVar1 = DVARBOOL_bg_giveAll;
+      if (r_weapon->weaponIdx != 0) {
         if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x451,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if (ppVar1 == (playerState_s *)0x0) {
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x452,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
         if (((DVARBOOL_bg_giveAll == (dvar_t *)0x0) ||
-            (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar2->current).enabled == false
-            )) && (pPVar7 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)this,ppVar1,pWVar6),
-                  pPVar7 == (PlayerEquippedWeaponState *)0x0)) {
+            (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar1->current).enabled == false
+            )) && (pPVar5 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)this,ps,r_weapon),
+                  pPVar5 == (PlayerEquippedWeaponState *)0x0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                              0x8b,ASSERT_TYPE_ASSERT,
                              "( BG_PlayerHasWeapon( weaponMap, ps, weaponInInventory ) )","%s");
         }
-        iVar3 = Bot_Weap_WeaponUsesAmmo(ppVar1,pWVar6);
-        if ((iVar3 == 0) || (iVar3 = Bot_Weap_Ammo(ppVar1,pWVar6), iVar3 != 0)) {
-          wVar4 = Bot_Weap_Type(ppVar1,pWVar6);
-          wVar5 = Bot_Weap_Class(ppVar1,pWVar6);
-          if ((((1 << ((byte)wVar4 & 0x1f) & 0x10U) != 0) ||
-              ((1 << ((byte)wVar5 & 0x1f) & 0x80U) != 0)) &&
-             (((pWVar8 = Bot_Weap_WeaponDef(ppVar1,pWVar6), pWVar8->requireLockonToFire != false ||
-               (iVar3 = Bot_IsUnreachableHighAerialSentient(param_2->sentient), iVar3 == 0)) &&
-              (pWVar8->bProjImpactExplode != false)))) {
+        iVar2 = Bot_Weap_WeaponUsesAmmo(ps,r_weapon);
+        if ((iVar2 == 0) || (iVar2 = Bot_Weap_Ammo(ps,r_weapon), iVar2 != 0)) {
+          wVar3 = Bot_Weap_Type(ps,r_weapon);
+          wVar4 = Bot_Weap_Class(ps,r_weapon);
+          if ((((1 << ((byte)wVar3 & 0x1f) & 0x10U) != 0) ||
+              ((1 << ((byte)wVar4 & 0x1f) & 0x80U) != 0)) &&
+             (((pWVar6 = Bot_Weap_WeaponDef(ps,r_weapon), pWVar6->requireLockonToFire != false ||
+               (iVar2 = Bot_IsUnreachableHighAerialSentient(aerialEnemy->sentient), iVar2 == 0)) &&
+              (pWVar6->bProjImpactExplode != false)))) {
             return 1;
           }
         }
       }
-      uVar9 = uVar9 + 1;
-      if (0xe < (int)uVar9) {
+      uVar7 = uVar7 + 1;
+      if (0xe < (int)uVar7) {
         return 0;
       }
     } while( true );
@@ -415,92 +415,92 @@ int __cdecl Bot_Weap_HasBestWeapForAerialEnemy(bot_data_t *param_1,gentity_s *pa
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_PlayerHasRiotShield(playerState_s *param_1)
+int __cdecl Bot_Weap_PlayerHasRiotShield(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   GWeaponMap *this;
-  Weapon *pWVar3;
-  PlayerEquippedWeaponState *pPVar4;
+  Weapon *r_weapon;
+  PlayerEquippedWeaponState *pPVar3;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this_00;
-  uint uVar5;
+  uint uVar4;
   
   this = GWeaponMap::GetInstance();
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  uVar5 = 0;
+  uVar4 = 0;
   do {
     if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (0xe < uVar5) {
+    if (0xe < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                          ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                          "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)");
     }
-    pWVar3 = BgWeaponMap::GetWeapon
-                       ((BgWeaponMap *)this,
-                        (BgWeaponHandle)param_1->weaponsEquipped[(int)uVar5].m_mapEntryId);
+    r_weapon = BgWeaponMap::GetWeapon
+                         ((BgWeaponMap *)this,
+                          (BgWeaponHandle)ps->weaponsEquipped[(int)uVar4].m_mapEntryId);
     pdVar1 = DVARBOOL_bg_giveAll;
-    if (pWVar3->weaponIdx != 0) {
+    if (r_weapon->weaponIdx != 0) {
       if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x451,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x452,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
       if (((DVARBOOL_bg_giveAll == (dvar_t *)0x0) ||
           (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar1->current).enabled == false))
-         && (pPVar4 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)this,param_1,pWVar3),
-            pPVar4 == (PlayerEquippedWeaponState *)0x0)) {
+         && (pPVar3 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)this,ps,r_weapon),
+            pPVar3 == (PlayerEquippedWeaponState *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x140,ASSERT_TYPE_ASSERT,
                            "( BG_PlayerHasWeapon( weaponMap, ps, weaponInInventory ) )","%s");
       }
-      if (param_1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
         this_00 = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)
                   0x728;
 LAB_14165672b:
-        if ((param_1 == (playerState_s *)0x0) ||
+        if ((ps == (playerState_s *)0x0) ||
            ((bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
                      ::TestFlagInternal(this_00,ACTIVE,0x11), !bVar2 &&
-            ((param_1 == (playerState_s *)0x0 ||
+            ((ps == (playerState_s *)0x0 ||
              (bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
                       ::TestFlagInternal(this_00,ACTIVE,0x1b), !bVar2)))))) goto LAB_1416566e4;
         bVar2 = true;
       }
       else {
-        this_00 = &(param_1->weapCommon).weapFlags;
+        this_00 = &(ps->weapCommon).weapFlags;
         bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
                 ::TestFlagInternal(this_00,ACTIVE,0x22);
         if (!bVar2) goto LAB_14165672b;
 LAB_1416566e4:
         bVar2 = false;
       }
-      bVar2 = BG_IsRiotShield(pWVar3,bVar2);
+      bVar2 = BG_IsRiotShield(r_weapon,bVar2);
       if (bVar2) {
         return 1;
       }
     }
-    uVar5 = uVar5 + 1;
-    if (0xe < (int)uVar5) {
+    uVar4 = uVar4 + 1;
+    if (0xe < (int)uVar4) {
       return 0;
     }
   } while( true );
@@ -541,8 +541,8 @@ LAB_1416566e4:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 uint __cdecl
-Bot_Weap_Score(bot_data_t *param_1,Weapon *param_2,playerState_s *param_3,gentity_s *param_4,
-              int param_5,int *param_6)
+Bot_Weap_Score(bot_data_t *botData,Weapon *weap,playerState_s *ps,gentity_s *pEnemy,int ignoreAmmo,
+              int *usableFallback)
 
 {
   weapInventoryType_t wVar1;
@@ -554,20 +554,20 @@ Bot_Weap_Score(bot_data_t *param_1,Weapon *param_2,playerState_s *param_3,gentit
   bool bVar7;
   weapClass_t wVar8;
   weapType_t wVar9;
-  PlayerHandIndex PVar10;
+  PlayerHandIndex hand;
+  int iVar10;
   int iVar11;
   int iVar12;
-  int iVar13;
-  weapClass_t wVar14;
+  weapClass_t wVar13;
+  GWeaponMap *weaponMap;
+  WeaponDef *pWVar14;
   GWeaponMap *pGVar15;
-  WeaponDef *pWVar16;
-  GWeaponMap *pGVar17;
-  Weapon *_Buf2;
-  Weapon *pWVar18;
-  WeaponDef *pWVar19;
+  Weapon *weapon;
+  Weapon *pWVar16;
+  WeaponDef *pWVar17;
+  uint uVar18;
+  uint uVar19;
   uint uVar20;
-  uint uVar21;
-  uint uVar22;
   undefined1 auStackY_128 [32];
   uint local_e4;
   uint local_e0;
@@ -575,139 +575,139 @@ Bot_Weap_Score(bot_data_t *param_1,Weapon *param_2,playerState_s *param_3,gentit
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x151,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  if ((param_1->field1_0x8).botInfo._padding_ == 0) {
+  if ((botData->field1_0x8).botInfo._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x152,
                        ASSERT_TYPE_ASSERT,"( botData->botInfo.ent )","%s");
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weap->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weap ) )","%s");
   }
-  pGVar15 = GWeaponMap::GetInstance();
-  pWVar16 = Bot_Weap_WeaponDef(param_3,param_2);
-  wVar1 = pWVar16->inventoryType;
-  wVar8 = BG_GetWeaponClass(param_2,false);
-  wVar9 = BG_GetWeaponType(param_2,false);
-  if (param_3 == (playerState_s *)0x0) {
+  weaponMap = GWeaponMap::GetInstance();
+  pWVar14 = Bot_Weap_WeaponDef(ps,weap);
+  wVar1 = pWVar14->inventoryType;
+  wVar8 = BG_GetWeaponClass(weap,false);
+  wVar9 = BG_GetWeaponType(weap,false);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x9c0,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pGVar17 = GWeaponMap::GetInstance();
-  PVar10 = BG_PlayerLastWeaponHandForViewWeapon((BgWeaponMap *)pGVar17,param_3);
-  pGVar17 = GWeaponMap::GetInstance();
-  _Buf2 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar17,param_3);
-  uVar21 = 0;
+  pGVar15 = GWeaponMap::GetInstance();
+  hand = BG_PlayerLastWeaponHandForViewWeapon((BgWeaponMap *)pGVar15,ps);
+  pGVar15 = GWeaponMap::GetInstance();
+  weapon = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar15,ps);
+  uVar19 = 0;
   bVar2 = true;
-  if (_Buf2->weaponIdx == 0) {
-    uVar22 = 0;
+  if (weapon->weaponIdx == 0) {
+    uVar20 = 0;
   }
   else {
-    wVar14 = Bot_Weap_Class(param_3,_Buf2);
-    uVar22 = 1 << ((byte)wVar14 & 0x1f);
+    wVar13 = Bot_Weap_Class(ps,weapon);
+    uVar20 = 1 << ((byte)wVar13 & 0x1f);
   }
-  iVar11 = Bot_Weap_AmmoInClip(param_3,_Buf2,PVar10);
-  bVar6 = BG_UsingAlternate(param_3);
-  bVar6 = BG_IsRiotShield(param_2,bVar6);
-  if (level.time - (param_1->field1_0x8).botInfo.weaponRiotShieldTime < 1000) {
-    iVar12 = Bot_Weap_PlayerHasRiotShield(param_3);
+  iVar10 = Bot_Weap_AmmoInClip(ps,weapon,hand);
+  bVar6 = BG_UsingAlternate(ps);
+  bVar6 = BG_IsRiotShield(weap,bVar6);
+  if (level.time - (botData->field1_0x8).botInfo.weaponRiotShieldTime < 1000) {
+    iVar11 = Bot_Weap_PlayerHasRiotShield(ps);
     bVar3 = true;
-    if (iVar12 == 0) goto LAB_14165732b;
+    if (iVar11 == 0) goto LAB_14165732b;
   }
   else {
 LAB_14165732b:
     bVar3 = false;
   }
-  pWVar18 = Bot_Weap_GetEquippedTypeClass(param_3,WEAPINVENTORY_PRIMARY,0x101d);
-  local_98.weaponIdx = pWVar18->weaponIdx;
-  local_98.stickerIndices[0] = pWVar18->stickerIndices[0];
-  local_98.stickerIndices[1] = pWVar18->stickerIndices[1];
-  local_98.stickerIndices[2] = pWVar18->stickerIndices[2];
-  local_98._8_8_ = *(undefined8 *)(pWVar18->stickerIndices + 3);
-  local_98.weaponAttachments._2_8_ = *(undefined8 *)(pWVar18->weaponAttachments + 2);
-  local_98._24_8_ = *(undefined8 *)(pWVar18->weaponAttachments + 10);
+  pWVar16 = Bot_Weap_GetEquippedTypeClass(ps,WEAPINVENTORY_PRIMARY,0x101d);
+  local_98.weaponIdx = pWVar16->weaponIdx;
+  local_98.stickerIndices[0] = pWVar16->stickerIndices[0];
+  local_98.stickerIndices[1] = pWVar16->stickerIndices[1];
+  local_98.stickerIndices[2] = pWVar16->stickerIndices[2];
+  local_98._8_8_ = *(undefined8 *)(pWVar16->stickerIndices + 3);
+  local_98.weaponAttachments._2_8_ = *(undefined8 *)(pWVar16->weaponAttachments + 2);
+  local_98._24_8_ = *(undefined8 *)(pWVar16->weaponAttachments + 10);
   local_98.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar18->attachmentVariationIndices + 5);
+       *(undefined8 *)(pWVar16->attachmentVariationIndices + 5);
   local_98.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar18->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(pWVar16->attachmentVariationIndices + 0xd);
   local_98.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar18->attachmentVariationIndices + 0x15);
-  local_98.weaponCamo = pWVar18->weaponCamo;
-  local_98.weaponLootId = pWVar18->weaponLootId;
-  local_98.scopeVariation = pWVar18->scopeVariation;
-  local_98.visualAttachmentHighAddr = pWVar18->visualAttachmentHighAddr;
-  if (pWVar18->weaponIdx == 0) {
-    pWVar18 = Bot_Weap_GetEquippedTypeClass(param_3,WEAPINVENTORY_PRIMARY,0x103d);
-    local_98.weaponIdx = pWVar18->weaponIdx;
-    local_98.stickerIndices[0] = pWVar18->stickerIndices[0];
-    local_98.stickerIndices[1] = pWVar18->stickerIndices[1];
-    local_98.stickerIndices[2] = pWVar18->stickerIndices[2];
-    local_98._8_8_ = *(undefined8 *)(pWVar18->stickerIndices + 3);
-    local_98.weaponAttachments._2_8_ = *(undefined8 *)(pWVar18->weaponAttachments + 2);
-    local_98._24_8_ = *(undefined8 *)(pWVar18->weaponAttachments + 10);
+       *(undefined8 *)(pWVar16->attachmentVariationIndices + 0x15);
+  local_98.weaponCamo = pWVar16->weaponCamo;
+  local_98.weaponLootId = pWVar16->weaponLootId;
+  local_98.scopeVariation = pWVar16->scopeVariation;
+  local_98.visualAttachmentHighAddr = pWVar16->visualAttachmentHighAddr;
+  if (pWVar16->weaponIdx == 0) {
+    pWVar16 = Bot_Weap_GetEquippedTypeClass(ps,WEAPINVENTORY_PRIMARY,0x103d);
+    local_98.weaponIdx = pWVar16->weaponIdx;
+    local_98.stickerIndices[0] = pWVar16->stickerIndices[0];
+    local_98.stickerIndices[1] = pWVar16->stickerIndices[1];
+    local_98.stickerIndices[2] = pWVar16->stickerIndices[2];
+    local_98._8_8_ = *(undefined8 *)(pWVar16->stickerIndices + 3);
+    local_98.weaponAttachments._2_8_ = *(undefined8 *)(pWVar16->weaponAttachments + 2);
+    local_98._24_8_ = *(undefined8 *)(pWVar16->weaponAttachments + 10);
     local_98.attachmentVariationIndices._5_8_ =
-         *(undefined8 *)(pWVar18->attachmentVariationIndices + 5);
+         *(undefined8 *)(pWVar16->attachmentVariationIndices + 5);
     local_98.attachmentVariationIndices._13_8_ =
-         *(undefined8 *)(pWVar18->attachmentVariationIndices + 0xd);
+         *(undefined8 *)(pWVar16->attachmentVariationIndices + 0xd);
     local_98.attachmentVariationIndices._21_8_ =
-         *(undefined8 *)(pWVar18->attachmentVariationIndices + 0x15);
-    local_98.weaponCamo = pWVar18->weaponCamo;
-    local_98.weaponLootId = pWVar18->weaponLootId;
-    local_98.scopeVariation = pWVar18->scopeVariation;
-    local_98.visualAttachmentHighAddr = pWVar18->visualAttachmentHighAddr;
+         *(undefined8 *)(pWVar16->attachmentVariationIndices + 0x15);
+    local_98.weaponCamo = pWVar16->weaponCamo;
+    local_98.weaponLootId = pWVar16->weaponLootId;
+    local_98.scopeVariation = pWVar16->scopeVariation;
+    local_98.visualAttachmentHighAddr = pWVar16->visualAttachmentHighAddr;
   }
   local_e4 = 4;
   local_e0 = 0x10;
-  if (param_4 == (gentity_s *)0x0) {
+  if (pEnemy == (gentity_s *)0x0) {
 LAB_1416573e1:
     bVar4 = false;
   }
   else {
-    iVar12 = Bot_IsVehicleEnt(param_4);
+    iVar11 = Bot_IsVehicleEnt(pEnemy);
     bVar4 = true;
-    if (iVar12 == 0) goto LAB_1416573e1;
+    if (iVar11 == 0) goto LAB_1416573e1;
   }
-  if ((param_4 == (gentity_s *)0x0) || ((param_4->turretHandle).m_objIndex == 0)) {
+  if ((pEnemy == (gentity_s *)0x0) || ((pEnemy->turretHandle).m_objIndex == 0)) {
     bVar2 = false;
   }
-  if ((param_4 == (gentity_s *)0x0) || (param_4->sentient == (sentient_s *)0x0)) {
+  if ((pEnemy == (gentity_s *)0x0) || (pEnemy->sentient == (sentient_s *)0x0)) {
 LAB_14165741b:
     bVar5 = false;
   }
   else {
-    iVar12 = Bot_IsHighAerialSentient(param_4->sentient);
+    iVar11 = Bot_IsHighAerialSentient(pEnemy->sentient);
     bVar5 = true;
-    if (iVar12 == 0) goto LAB_14165741b;
+    if (iVar11 == 0) goto LAB_14165741b;
   }
-  iVar12 = Bot_CanSeeAndCanFireOnEnemy(param_1);
+  iVar11 = Bot_CanSeeAndCanFireOnEnemy(botData);
   if ((bVar4) && (bVar2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x180,
                        ASSERT_TYPE_ASSERT,"( !(enemyIsVehicle && enemyIsTurret) )","%s");
   }
-  if (param_6 == (int *)0x0) {
+  if (usableFallback == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x182,
                        ASSERT_TYPE_ASSERT,"( usableFallback )","%s");
   }
-  *param_6 = 0;
+  *usableFallback = 0;
   if (local_98.weaponIdx == 0) {
-    uVar20 = 0;
+    uVar18 = 0;
   }
   else {
-    if (param_3 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x535,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
@@ -717,38 +717,38 @@ LAB_14165741b:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x536,
                          ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
     }
-    pGVar17 = GWeaponMap::GetInstance();
-    pWVar18 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar17,param_3);
-    iVar13 = memcmp(pWVar18,&local_98,0x3c);
-    if (iVar13 == 0) {
-      bVar7 = BG_UsingAlternate(param_3);
+    pGVar15 = GWeaponMap::GetInstance();
+    pWVar16 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar15,ps);
+    iVar12 = memcmp(pWVar16,&local_98,0x3c);
+    if (iVar12 == 0) {
+      bVar7 = BG_UsingAlternate(ps);
     }
     else {
       bVar7 = false;
     }
-    wVar14 = BG_GetWeaponClass(&local_98,bVar7);
-    uVar20 = 1 << ((byte)wVar14 & 0x1f);
+    wVar13 = BG_GetWeaponClass(&local_98,bVar7);
+    uVar18 = 1 << ((byte)wVar13 & 0x1f);
   }
-  if (((iVar12 == 0) || ((uVar22 & uVar20) == 0)) || (bVar7 = true, iVar11 == 0)) {
+  if (((iVar11 == 0) || ((uVar20 & uVar18) == 0)) || (bVar7 = true, iVar10 == 0)) {
     bVar7 = false;
   }
-  uVar22 = 0x1005;
-  if ((param_1->botMatchData).personality != BOT_PERSONALITY_CAMPER) {
-    uVar22 = 0x101d;
+  uVar20 = 0x1005;
+  if ((botData->botMatchData).personality != BOT_PERSONALITY_CAMPER) {
+    uVar20 = 0x101d;
   }
-  iVar11 = Bot_PreferWeaponOverLongRange(param_1,&local_98);
-  if ((iVar11 != 0) || (bVar7)) {
-    uVar22 = uVar22 | uVar20;
+  iVar10 = Bot_PreferWeaponOverLongRange(botData,&local_98);
+  if ((iVar10 != 0) || (bVar7)) {
+    uVar20 = uVar20 | uVar18;
   }
-  else if ((param_1->botMatchData).personality == BOT_PERSONALITY_CAMPER) {
-    uVar22 = uVar22 | 2;
+  else if ((botData->botMatchData).personality == BOT_PERSONALITY_CAMPER) {
+    uVar20 = uVar20 | 2;
   }
-  if (((param_2->weaponIdx == 0) ||
-      (iVar11 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar15,param_3,param_2), iVar11 == 0)) ||
-     (((param_5 == 0 &&
-       (((bVar7 = BG_UsingAlternate(param_3), !bVar7 &&
-         (iVar11 = Bot_Weap_WeaponUsesAmmo(param_3,param_2), iVar11 != 0)) &&
-        (iVar11 = Bot_Weap_Ammo(param_3,param_2), iVar11 == 0)))) &&
+  if (((weap->weaponIdx == 0) ||
+      (iVar10 = BG_PlayerHasWeapon((BgWeaponMap *)weaponMap,ps,weap), iVar10 == 0)) ||
+     (((ignoreAmmo == 0 &&
+       (((bVar7 = BG_UsingAlternate(ps), !bVar7 &&
+         (iVar10 = Bot_Weap_WeaponUsesAmmo(ps,weap), iVar10 != 0)) &&
+        (iVar10 = Bot_Weap_Ammo(ps,weap), iVar10 == 0)))) &&
       (bVar7 = Dvar_GetBool_Internal_DebugName(DVARBOOL_bot_SimulateNoAmmo,"bot_SimulateNoAmmo"),
       !bVar7)))) {
     return 0;
@@ -774,89 +774,89 @@ LAB_14165741b:
   if (wVar1 - WEAPINVENTORY_ALTMODE < 2) {
     return 0;
   }
-  if ((pWVar16->requireLockonToFire != false) && (!bVar4)) {
+  if ((pWVar14->requireLockonToFire != false) && (!bVar4)) {
     return 0;
   }
-  if (((bVar5) && (wVar8 == WEAPCLASS_ROCKETLAUNCHER)) && (pWVar16->bProjImpactExplode == false)) {
+  if (((bVar5) && (wVar8 == WEAPCLASS_ROCKETLAUNCHER)) && (pWVar14->bProjImpactExplode == false)) {
     return 0;
   }
-  iVar11 = Bot_Weap_IsMelee(param_3,param_2);
-  if (iVar11 != 0) {
-    *param_6 = 1;
+  iVar10 = Bot_Weap_IsMelee(ps,weap);
+  if (iVar10 != 0) {
+    *usableFallback = 1;
     return 0;
   }
   if (bVar4) {
     if (!bVar2) {
-      uVar22 = uVar22 & 0xffffffc7;
+      uVar20 = uVar20 & 0xffffffc7;
     }
   }
   else {
-    uVar20 = uVar22;
+    uVar18 = uVar20;
     if (!bVar2) goto LAB_141657743;
   }
   local_e4 = 0x10;
   local_e0 = 4;
-  uVar20 = uVar22 | 0x80;
+  uVar18 = uVar20 | 0x80;
   if (bVar2) {
-    uVar20 = uVar22;
+    uVar18 = uVar20;
   }
 LAB_141657743:
-  uVar22 = 0;
-  if (((param_1->botMatchData).flags & 0x40) != 0) {
+  uVar20 = 0;
+  if (((botData->botMatchData).flags & 0x40) != 0) {
     if ((wVar8 != WEAPCLASS_PISTOL) || (bVar2 = true, wVar1 != WEAPINVENTORY_PRIMARY)) {
       bVar2 = false;
     }
-    uVar22 = uVar21;
-    if ((((iVar12 != 0) && (bVar2)) && (iVar11 = Bot_Weap_Ammo(param_3,param_2), iVar11 != 0)) &&
-       (iVar11 = Bot_Weap_CanDamageEnemy(param_1,param_2,2.0), iVar11 != 0)) {
-      iVar11 = 0;
-      uVar22 = 0;
+    uVar20 = uVar19;
+    if ((((iVar11 != 0) && (bVar2)) && (iVar10 = Bot_Weap_Ammo(ps,weap), iVar10 != 0)) &&
+       (iVar10 = Bot_Weap_CanDamageEnemy(botData,weap,2.0), iVar10 != 0)) {
+      iVar10 = 0;
+      uVar20 = 0;
       do {
-        pWVar18 = BG_GetEquippedWeaponForPlayer((BgWeaponMap *)pGVar15,param_3,iVar11);
-        if (pWVar18->weaponIdx != 0) {
-          iVar12 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar15,param_3,pWVar18);
-          if (iVar12 == 0) {
+        pWVar16 = BG_GetEquippedWeaponForPlayer((BgWeaponMap *)weaponMap,ps,iVar10);
+        if (pWVar16->weaponIdx != 0) {
+          iVar11 = BG_PlayerHasWeapon((BgWeaponMap *)weaponMap,ps,pWVar16);
+          if (iVar11 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                                0x215,ASSERT_TYPE_ASSERT,
                                "( BG_PlayerHasWeapon( weaponMap, ps, weaponInInventory ) )","%s");
           }
-          pWVar19 = Bot_Weap_WeaponDef(param_3,pWVar18);
-          if ((((pWVar18->weaponIdx != 0) &&
-               (iVar12 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar15,param_3,pWVar18), iVar12 != 0))
-              && ((pWVar19->inventoryType == WEAPINVENTORY_PRIMARY &&
-                  ((iVar12 = memcmp(pWVar18,param_2,0x3c), iVar12 != 0 &&
-                   (iVar12 = Bot_Weap_AmmoInClip(param_3,pWVar18,PVar10), iVar12 < 1)))))) &&
-             (iVar12 = Bot_Weap_WeaponUsesAmmo(param_3,pWVar18), iVar12 != 0)) {
-            uVar22 = uVar22 + 10;
+          pWVar17 = Bot_Weap_WeaponDef(ps,pWVar16);
+          if ((((pWVar16->weaponIdx != 0) &&
+               (iVar11 = BG_PlayerHasWeapon((BgWeaponMap *)weaponMap,ps,pWVar16), iVar11 != 0)) &&
+              ((pWVar17->inventoryType == WEAPINVENTORY_PRIMARY &&
+               ((iVar11 = memcmp(pWVar16,weap,0x3c), iVar11 != 0 &&
+                (iVar11 = Bot_Weap_AmmoInClip(ps,pWVar16,hand), iVar11 < 1)))))) &&
+             (iVar11 = Bot_Weap_WeaponUsesAmmo(ps,pWVar16), iVar11 != 0)) {
+            uVar20 = uVar20 + 10;
           }
         }
-        iVar11 = iVar11 + 1;
-      } while (iVar11 < 0xf);
+        iVar10 = iVar10 + 1;
+      } while (iVar10 < 0xf);
     }
   }
-  if (((wVar8 == WEAPCLASS_MG) && (pWVar16->noAmmoPickup != false)) &&
-     (pWVar16->blocksProne != false)) {
-    uVar22 = uVar22 + 3;
+  if (((wVar8 == WEAPCLASS_MG) && (pWVar14->noAmmoPickup != false)) &&
+     (pWVar14->blocksProne != false)) {
+    uVar20 = uVar20 + 3;
   }
-  uVar21 = uVar22 + 3;
-  if ((uVar20 >> (wVar8 & 0x1f) & 1) == 0) {
-    uVar21 = uVar22;
+  uVar19 = uVar20 + 3;
+  if ((uVar18 >> (wVar8 & 0x1f) & 1) == 0) {
+    uVar19 = uVar20;
   }
-  uVar20 = 1 << ((byte)wVar9 & 0x1f);
-  uVar22 = uVar21 + 3;
-  if ((local_e4 & uVar20) == 0) {
-    uVar22 = uVar21;
+  uVar18 = 1 << ((byte)wVar9 & 0x1f);
+  uVar20 = uVar19 + 3;
+  if ((local_e4 & uVar18) == 0) {
+    uVar20 = uVar19;
   }
-  uVar21 = uVar22 + 1;
-  if ((local_e0 & uVar20) == 0) {
-    uVar21 = uVar22;
+  uVar19 = uVar20 + 1;
+  if ((local_e0 & uVar18) == 0) {
+    uVar19 = uVar20;
   }
-  iVar11 = memcmp(param_2,_Buf2,0x3c);
-  if (iVar11 == 0) {
-    return uVar21 + 1;
+  iVar10 = memcmp(weap,weapon,0x3c);
+  if (iVar10 == 0) {
+    return uVar19 + 1;
   }
-  return uVar21;
+  return uVar19;
 }
 
 
@@ -881,23 +881,25 @@ Weapon * __cdecl
 Bot_Weap_PickBest(Weapon *__return_storage_ptr__,bot_data_t *param_1,gentity_s *param_2,int param_3)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
+  undefined8 uVar1;
   undefined8 uVar2;
-  undefined8 uVar3;
-  bool bVar4;
-  uint uVar5;
+  bool bVar3;
+  uint uVar4;
   GWeaponMap *this;
-  Weapon *pWVar6;
-  uint uVar7;
-  uint uVar8;
-  BgWeaponHandle *pBVar9;
+  Weapon *weap;
+  uint uVar5;
+  uint uVar6;
+  BgWeaponHandle *pBVar7;
+  ushort uVar8;
+  ushort uVar9;
   ushort uVar10;
   ushort uVar11;
   ushort uVar12;
   ushort uVar13;
   ushort uVar14;
-  ushort uVar15;
-  ushort uVar16;
+  undefined2 uVar15;
+  undefined2 uVar16;
   undefined2 uVar17;
   undefined2 uVar18;
   undefined2 uVar19;
@@ -905,8 +907,6 @@ Bot_Weap_PickBest(Weapon *__return_storage_ptr__,bot_data_t *param_1,gentity_s *
   undefined2 uVar21;
   undefined2 uVar22;
   undefined2 uVar23;
-  undefined2 uVar24;
-  undefined2 uVar25;
   undefined4 local_res10;
   undefined4 local_e8;
   int local_e4;
@@ -927,15 +927,15 @@ Bot_Weap_PickBest(Weapon *__return_storage_ptr__,bot_data_t *param_1,gentity_s *
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
   this = GWeaponMap::GetInstance();
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = (param_1->field1_0x8).botInfo.playerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  bVar4 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(ppVar1->weapCommon).weapFlags,ACTIVE,10);
-  if (bVar4) {
+  bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+          ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,10);
+  if (bVar3) {
     __return_storage_ptr__->weaponIdx = 0;
     __return_storage_ptr__->stickerIndices[0] = 0;
     __return_storage_ptr__->stickerIndices[1] = 0;
@@ -980,14 +980,14 @@ Bot_Weap_PickBest(Weapon *__return_storage_ptr__,bot_data_t *param_1,gentity_s *
     __return_storage_ptr__->visualAttachmentHighAddr = '\0';
   }
   else {
-    uVar7 = 0;
-    uVar8 = 0;
-    pBVar9 = ppVar1->weaponsEquipped;
+    uVar5 = 0;
+    uVar6 = 0;
+    pBVar7 = ps->weaponsEquipped;
     local_b0._32_2_ = 0;
     uStack_8e = 0;
     uStack_8c = 0;
     uStack_8a = 0;
-    uVar3 = stack0xffffffffffffff70;
+    uVar2 = stack0xffffffffffffff70;
     uStack_88._0_2_ = 0;
     uStack_88._2_2_ = 0;
     uStack_88._4_2_ = 0;
@@ -1071,139 +1071,139 @@ Bot_Weap_PickBest(Weapon *__return_storage_ptr__,bot_data_t *param_1,gentity_s *
     local_d0[0x1f] = '\0';
     local_d8 = 0;
     local_e8 = 0;
-    uVar2._0_2_ = local_b0._32_2_;
-    unique0x10000e94 = uVar3;
+    uVar1._0_2_ = local_b0._32_2_;
+    unique0x10000e94 = uVar2;
     do {
       if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (ppVar1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (0xe < uVar7) {
+      if (0xe < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                            ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                            "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)")
         ;
       }
-      pWVar6 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar9->m_mapEntryId);
-      if (pWVar6->weaponIdx == 0) {
+      weap = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar7->m_mapEntryId);
+      if (weap->weaponIdx == 0) {
 LAB_14165636c:
-        uVar10 = local_b0._0_2_;
-        uVar11 = local_b0._2_2_;
-        uVar12 = local_b0._4_2_;
-        uVar13 = local_b0._6_2_;
-        uVar14 = local_b0._8_2_;
-        uVar15 = local_b0._10_2_;
-        uVar16 = local_b0._12_2_;
-        uVar17 = local_b0._14_2_;
-        uVar18 = local_b0._16_2_;
-        uVar19 = local_b0._18_2_;
-        uVar20 = local_b0._20_2_;
-        uVar21 = local_b0._22_2_;
-        uVar22 = local_b0._24_2_;
-        uVar23 = local_b0._26_2_;
-        uVar24 = local_b0._28_2_;
-        uVar25 = local_b0._30_2_;
+        uVar8 = local_b0._0_2_;
+        uVar9 = local_b0._2_2_;
+        uVar10 = local_b0._4_2_;
+        uVar11 = local_b0._6_2_;
+        uVar12 = local_b0._8_2_;
+        uVar13 = local_b0._10_2_;
+        uVar14 = local_b0._12_2_;
+        uVar15 = local_b0._14_2_;
+        uVar16 = local_b0._16_2_;
+        uVar17 = local_b0._18_2_;
+        uVar18 = local_b0._20_2_;
+        uVar19 = local_b0._22_2_;
+        uVar20 = local_b0._24_2_;
+        uVar21 = local_b0._26_2_;
+        uVar22 = local_b0._28_2_;
+        uVar23 = local_b0._30_2_;
       }
       else {
-        uVar5 = Bot_Weap_Score(param_1,pWVar6,ppVar1,param_2,param_3,&local_e4);
-        if ((local_e4 != 0) && ((ushort)uVar2 == 0)) {
-          uVar2._0_2_ = pWVar6->weaponIdx;
-          uVar2._2_2_ = pWVar6->stickerIndices[0];
-          uVar2._4_2_ = pWVar6->stickerIndices[1];
-          uVar2._6_2_ = pWVar6->stickerIndices[2];
-          uStack_88 = *(undefined8 *)(pWVar6->stickerIndices + 3);
-          uStack_80 = *(undefined8 *)(pWVar6->weaponAttachments + 2);
-          uStack_78 = *(undefined8 *)(pWVar6->weaponAttachments + 10);
-          local_e8._0_1_ = pWVar6->weaponCamo;
-          local_e8._1_1_ = pWVar6->weaponLootId;
-          local_e8._2_1_ = pWVar6->scopeVariation;
-          local_e8._3_1_ = pWVar6->visualAttachmentHighAddr;
-          local_d0._16_8_ = *(undefined8 *)(pWVar6->attachmentVariationIndices + 5);
-          local_d0._24_8_ = *(undefined8 *)(pWVar6->attachmentVariationIndices + 0xd);
-          local_d8 = *(undefined8 *)(pWVar6->attachmentVariationIndices + 0x15);
-          unique0x10000e8c = uVar2;
+        uVar4 = Bot_Weap_Score(param_1,weap,ps,param_2,param_3,&local_e4);
+        if ((local_e4 != 0) && ((ushort)uVar1 == 0)) {
+          uVar1._0_2_ = weap->weaponIdx;
+          uVar1._2_2_ = weap->stickerIndices[0];
+          uVar1._4_2_ = weap->stickerIndices[1];
+          uVar1._6_2_ = weap->stickerIndices[2];
+          uStack_88 = *(undefined8 *)(weap->stickerIndices + 3);
+          uStack_80 = *(undefined8 *)(weap->weaponAttachments + 2);
+          uStack_78 = *(undefined8 *)(weap->weaponAttachments + 10);
+          local_e8._0_1_ = weap->weaponCamo;
+          local_e8._1_1_ = weap->weaponLootId;
+          local_e8._2_1_ = weap->scopeVariation;
+          local_e8._3_1_ = weap->visualAttachmentHighAddr;
+          local_d0._16_8_ = *(undefined8 *)(weap->attachmentVariationIndices + 5);
+          local_d0._24_8_ = *(undefined8 *)(weap->attachmentVariationIndices + 0xd);
+          local_d8 = *(undefined8 *)(weap->attachmentVariationIndices + 0x15);
+          unique0x10000e8c = uVar1;
         }
-        if (uVar5 <= uVar8) goto LAB_14165636c;
-        local_b0._0_2_ = pWVar6->weaponIdx;
-        local_b0._2_2_ = pWVar6->stickerIndices[0];
-        local_b0._4_2_ = pWVar6->stickerIndices[1];
-        local_b0._6_2_ = pWVar6->stickerIndices[2];
-        local_b0._8_8_ = *(undefined8 *)(pWVar6->stickerIndices + 3);
-        local_b0._16_8_ = *(undefined8 *)(pWVar6->weaponAttachments + 2);
-        local_b0._24_8_ = *(undefined8 *)(pWVar6->weaponAttachments + 10);
-        local_d0._0_8_ = *(undefined8 *)(pWVar6->attachmentVariationIndices + 5);
-        local_d0._8_8_ = *(undefined8 *)(pWVar6->attachmentVariationIndices + 0xd);
-        local_e0 = *(undefined8 *)(pWVar6->attachmentVariationIndices + 0x15);
-        local_res10._0_1_ = pWVar6->weaponCamo;
-        local_res10._1_1_ = pWVar6->weaponLootId;
-        local_res10._2_1_ = pWVar6->scopeVariation;
-        local_res10._3_1_ = pWVar6->visualAttachmentHighAddr;
-        uVar8 = uVar5;
-        uVar10 = pWVar6->weaponIdx;
-        uVar11 = pWVar6->stickerIndices[0];
-        uVar12 = pWVar6->stickerIndices[1];
-        uVar13 = pWVar6->stickerIndices[2];
-        uVar14 = pWVar6->stickerIndices[3];
-        uVar15 = pWVar6->weaponClientLoadout;
-        uVar16 = pWVar6->weaponOthers;
-        uVar17 = *(undefined2 *)pWVar6->weaponAttachments;
-        uVar18 = *(undefined2 *)(pWVar6->weaponAttachments + 2);
-        uVar19 = *(undefined2 *)(pWVar6->weaponAttachments + 4);
-        uVar20 = *(undefined2 *)(pWVar6->weaponAttachments + 6);
-        uVar21 = *(undefined2 *)(pWVar6->weaponAttachments + 8);
-        uVar22 = *(undefined2 *)(pWVar6->weaponAttachments + 10);
-        uVar23 = *(undefined2 *)(pWVar6->weaponAttachments + 0xc);
-        uVar24 = *(undefined2 *)(pWVar6->attachmentVariationIndices + 1);
-        uVar25 = *(undefined2 *)(pWVar6->attachmentVariationIndices + 3);
+        if (uVar4 <= uVar6) goto LAB_14165636c;
+        local_b0._0_2_ = weap->weaponIdx;
+        local_b0._2_2_ = weap->stickerIndices[0];
+        local_b0._4_2_ = weap->stickerIndices[1];
+        local_b0._6_2_ = weap->stickerIndices[2];
+        local_b0._8_8_ = *(undefined8 *)(weap->stickerIndices + 3);
+        local_b0._16_8_ = *(undefined8 *)(weap->weaponAttachments + 2);
+        local_b0._24_8_ = *(undefined8 *)(weap->weaponAttachments + 10);
+        local_d0._0_8_ = *(undefined8 *)(weap->attachmentVariationIndices + 5);
+        local_d0._8_8_ = *(undefined8 *)(weap->attachmentVariationIndices + 0xd);
+        local_e0 = *(undefined8 *)(weap->attachmentVariationIndices + 0x15);
+        local_res10._0_1_ = weap->weaponCamo;
+        local_res10._1_1_ = weap->weaponLootId;
+        local_res10._2_1_ = weap->scopeVariation;
+        local_res10._3_1_ = weap->visualAttachmentHighAddr;
+        uVar6 = uVar4;
+        uVar8 = weap->weaponIdx;
+        uVar9 = weap->stickerIndices[0];
+        uVar10 = weap->stickerIndices[1];
+        uVar11 = weap->stickerIndices[2];
+        uVar12 = weap->stickerIndices[3];
+        uVar13 = weap->weaponClientLoadout;
+        uVar14 = weap->weaponOthers;
+        uVar15 = *(undefined2 *)weap->weaponAttachments;
+        uVar16 = *(undefined2 *)(weap->weaponAttachments + 2);
+        uVar17 = *(undefined2 *)(weap->weaponAttachments + 4);
+        uVar18 = *(undefined2 *)(weap->weaponAttachments + 6);
+        uVar19 = *(undefined2 *)(weap->weaponAttachments + 8);
+        uVar20 = *(undefined2 *)(weap->weaponAttachments + 10);
+        uVar21 = *(undefined2 *)(weap->weaponAttachments + 0xc);
+        uVar22 = *(undefined2 *)(weap->attachmentVariationIndices + 1);
+        uVar23 = *(undefined2 *)(weap->attachmentVariationIndices + 3);
       }
-      uVar7 = uVar7 + 1;
-      pBVar9 = pBVar9 + 1;
-    } while ((int)uVar7 < 0xf);
-    if ((uVar10 == 0) && ((ushort)uVar2 != 0)) {
+      uVar5 = uVar5 + 1;
+      pBVar7 = pBVar7 + 1;
+    } while ((int)uVar5 < 0xf);
+    if ((uVar8 == 0) && ((ushort)uVar1 != 0)) {
       local_res10 = local_e8;
       local_e0 = local_d8;
-      uVar10 = local_b0._32_2_;
-      uVar11 = uStack_8e;
-      uVar12 = uStack_8c;
-      uVar13 = uStack_8a;
-      uVar14 = (ushort)uStack_88;
-      uVar15 = uStack_88._2_2_;
-      uVar16 = uStack_88._4_2_;
-      uVar17 = uStack_88._6_2_;
-      uVar18 = (undefined2)uStack_80;
-      uVar19 = uStack_80._2_2_;
-      uVar20 = uStack_80._4_2_;
-      uVar21 = uStack_80._6_2_;
-      uVar22 = (undefined2)uStack_78;
-      uVar23 = uStack_78._2_2_;
-      uVar24 = uStack_78._4_2_;
-      uVar25 = uStack_78._6_2_;
+      uVar8 = local_b0._32_2_;
+      uVar9 = uStack_8e;
+      uVar10 = uStack_8c;
+      uVar11 = uStack_8a;
+      uVar12 = (ushort)uStack_88;
+      uVar13 = uStack_88._2_2_;
+      uVar14 = uStack_88._4_2_;
+      uVar15 = uStack_88._6_2_;
+      uVar16 = (undefined2)uStack_80;
+      uVar17 = uStack_80._2_2_;
+      uVar18 = uStack_80._4_2_;
+      uVar19 = uStack_80._6_2_;
+      uVar20 = (undefined2)uStack_78;
+      uVar21 = uStack_78._2_2_;
+      uVar22 = uStack_78._4_2_;
+      uVar23 = uStack_78._6_2_;
       local_d0._0_8_ = local_d0._16_8_;
       local_d0._8_8_ = local_d0._24_8_;
     }
-    __return_storage_ptr__->weaponIdx = uVar10;
-    __return_storage_ptr__->stickerIndices[0] = uVar11;
-    __return_storage_ptr__->stickerIndices[1] = uVar12;
-    __return_storage_ptr__->stickerIndices[2] = uVar13;
-    __return_storage_ptr__->stickerIndices[3] = uVar14;
-    __return_storage_ptr__->weaponClientLoadout = uVar15;
-    __return_storage_ptr__->weaponOthers = uVar16;
-    *(undefined2 *)__return_storage_ptr__->weaponAttachments = uVar17;
-    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 2) = uVar18;
-    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 4) = uVar19;
-    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 6) = uVar20;
-    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 8) = uVar21;
-    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 10) = uVar22;
-    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 0xc) = uVar23;
-    *(undefined2 *)(__return_storage_ptr__->attachmentVariationIndices + 1) = uVar24;
-    *(undefined2 *)(__return_storage_ptr__->attachmentVariationIndices + 3) = uVar25;
+    __return_storage_ptr__->weaponIdx = uVar8;
+    __return_storage_ptr__->stickerIndices[0] = uVar9;
+    __return_storage_ptr__->stickerIndices[1] = uVar10;
+    __return_storage_ptr__->stickerIndices[2] = uVar11;
+    __return_storage_ptr__->stickerIndices[3] = uVar12;
+    __return_storage_ptr__->weaponClientLoadout = uVar13;
+    __return_storage_ptr__->weaponOthers = uVar14;
+    *(undefined2 *)__return_storage_ptr__->weaponAttachments = uVar15;
+    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 2) = uVar16;
+    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 4) = uVar17;
+    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 6) = uVar18;
+    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 8) = uVar19;
+    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 10) = uVar20;
+    *(undefined2 *)(__return_storage_ptr__->weaponAttachments + 0xc) = uVar21;
+    *(undefined2 *)(__return_storage_ptr__->attachmentVariationIndices + 1) = uVar22;
+    *(undefined2 *)(__return_storage_ptr__->attachmentVariationIndices + 3) = uVar23;
     *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 5) = local_d0._0_8_;
     *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 0xd) = local_d0._8_8_;
     *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 0x15) = local_e0;
@@ -1233,35 +1233,37 @@ LAB_14165636c:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Bot_Weap_Update(bot_data_t *param_1,usercmd_s *param_2)
+void __cdecl Bot_Weap_Update(bot_data_t *botData,usercmd_s *cmd)
 
 {
-  playerState_s *ppVar1;
-  longlong lVar2;
-  undefined8 uVar3;
-  uchar *puVar4;
-  bool bVar5;
+  playerState_s *ps;
+  longlong lVar1;
+  undefined8 uVar2;
+  uchar *puVar3;
+  bool bVar4;
+  uchar uVar5;
   uchar uVar6;
   uchar uVar7;
-  uchar uVar8;
-  undefined4 uVar18;
+  undefined4 uVar16;
+  bool bVar8;
   bool bVar9;
   bool bVar10;
-  bool bVar11;
-  uint uVar12;
-  int iVar13;
-  GWeaponMap *pGVar14;
-  gentity_s *pgVar15;
-  Weapon *pWVar16;
-  Weapon *pWVar17;
+  uint uVar11;
+  int iVar12;
+  GWeaponMap *weaponMap;
+  gentity_s *pgVar13;
+  Weapon *pWVar14;
+  Weapon *pWVar15;
   void *this;
+  ushort uVar17;
+  ushort uVar18;
   ushort uVar19;
   ushort uVar20;
   ushort uVar21;
   ushort uVar22;
   ushort uVar23;
-  ushort uVar24;
-  ushort uVar25;
+  undefined2 uVar24;
+  undefined2 uVar25;
   undefined2 uVar26;
   undefined2 uVar27;
   undefined2 uVar28;
@@ -1269,44 +1271,42 @@ void __cdecl Bot_Weap_Update(bot_data_t *param_1,usercmd_s *param_2)
   undefined2 uVar30;
   undefined2 uVar31;
   undefined2 uVar32;
-  undefined2 uVar33;
-  undefined2 uVar34;
+  undefined8 uVar33;
+  undefined8 uVar34;
   undefined8 uVar35;
-  undefined8 uVar36;
-  undefined8 uVar37;
   Weapon local_78;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x27c,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x27d,
                        ASSERT_TYPE_ASSERT,"( cmd )","%s");
   }
-  pGVar14 = GWeaponMap::GetInstance();
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  pgVar15 = Bot_GetEnemy(param_1);
-  lVar2 = (param_1->field1_0x8).scriptedAgentInfo._padding_;
-  if (lVar2 == 0) {
+  weaponMap = GWeaponMap::GetInstance();
+  ps = (botData->field1_0x8).botInfo.playerState;
+  pgVar13 = Bot_GetEnemy(botData);
+  lVar1 = (botData->field1_0x8).scriptedAgentInfo._padding_;
+  if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x868,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  this = (void *)(lVar2 + 0x178);
+  this = (void *)(lVar1 + 0x178);
   if (this != (void *)0x0) {
-    bVar9 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+    bVar8 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
             ::TestFlagInternal(this,ACTIVE,5);
-    if ((!bVar9) &&
-       (bVar9 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(this,ACTIVE,6), !bVar9)) {
-      bVar9 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+    if ((!bVar8) &&
+       (bVar8 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                ::TestFlagInternal(this,ACTIVE,6), !bVar8)) {
+      bVar8 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
               ::TestFlagInternal(this,ACTIVE,7);
-      if (bVar9) {
-        bVar9 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
-        if (!bVar9) {
+      if (bVar8) {
+        bVar8 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
+        if (!bVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x804,
                              ASSERT_TYPE_ASSERT,
@@ -1315,239 +1315,239 @@ void __cdecl Bot_Weap_Update(bot_data_t *param_1,usercmd_s *param_2)
         }
       }
       else {
-        uVar12 = Bot_Weap_GetWeaponStateForViewWeapon(ppVar1);
-        uVar19 = (param_1->field1_0x8).botInfo.scriptWeapon.weaponIdx;
-        pWVar16 = BG_HighPriorityWeapon_Get((BgWeaponMap *)pGVar14,ppVar1);
-        if ((pWVar16->weaponIdx == 0) ||
-           (bVar9 = BG_HighPriorityWeapon_MustSwitch((BgWeaponMap *)pGVar14,ppVar1), !bVar9)) {
-          bVar9 = false;
+        uVar11 = Bot_Weap_GetWeaponStateForViewWeapon(ps);
+        uVar17 = (botData->field1_0x8).botInfo.scriptWeapon.weaponIdx;
+        pWVar14 = BG_HighPriorityWeapon_Get((BgWeaponMap *)weaponMap,ps);
+        if ((pWVar14->weaponIdx == 0) ||
+           (bVar8 = BG_HighPriorityWeapon_MustSwitch((BgWeaponMap *)weaponMap,ps), !bVar8)) {
+          bVar8 = false;
         }
         else {
-          bVar9 = true;
+          bVar8 = true;
         }
-        if ((uVar19 == 0) && (!bVar9)) {
-          if ((uVar12 < 0x3c) && ((0xc01001c01c3003fU >> ((longlong)(int)uVar12 & 0x3fU) & 1) != 0))
+        if ((uVar17 == 0) && (!bVar8)) {
+          if ((uVar11 < 0x3c) && ((0xc01001c01c3003fU >> ((longlong)(int)uVar11 & 0x3fU) & 1) != 0))
           {
-            bVar5 = true;
+            bVar4 = true;
           }
           else {
-            bVar5 = false;
+            bVar4 = false;
           }
-          bVar10 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                   ::TestFlagInternal(&((param_1->field1_0x8).botInfo.playerState)->pm_flags,ACTIVE,
-                                      5);
-          bVar11 = Bot_IsUseButtonPressed(param_1);
-          if (!bVar5) {
+          bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                  ::TestFlagInternal(&((botData->field1_0x8).botInfo.playerState)->pm_flags,ACTIVE,5
+                                    );
+          bVar10 = Bot_IsUseButtonPressed(botData);
+          if (!bVar4) {
+            return;
+          }
+          if (bVar9) {
             return;
           }
           if (bVar10) {
             return;
           }
-          if (bVar11) {
-            return;
+        }
+        pWVar15 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)weaponMap,ps);
+        uVar18 = pWVar15->stickerIndices[0];
+        uVar19 = pWVar15->stickerIndices[1];
+        uVar20 = pWVar15->stickerIndices[2];
+        uVar35 = *(undefined8 *)(pWVar15->stickerIndices + 3);
+        uVar33 = *(undefined8 *)(pWVar15->weaponAttachments + 2);
+        uVar34 = *(undefined8 *)(pWVar15->weaponAttachments + 10);
+        (cmd->weapon).weaponIdx = pWVar15->weaponIdx;
+        (cmd->weapon).stickerIndices[0] = uVar18;
+        (cmd->weapon).stickerIndices[1] = uVar19;
+        (cmd->weapon).stickerIndices[2] = uVar20;
+        *(undefined8 *)((cmd->weapon).stickerIndices + 3) = uVar35;
+        *(undefined8 *)((cmd->weapon).weaponAttachments + 2) = uVar33;
+        *(undefined8 *)((cmd->weapon).weaponAttachments + 10) = uVar34;
+        uVar35 = *(undefined8 *)(pWVar15->attachmentVariationIndices + 0xd);
+        *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 5) =
+             *(undefined8 *)(pWVar15->attachmentVariationIndices + 5);
+        *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0xd) = uVar35;
+        *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x15) =
+             *(undefined8 *)(pWVar15->attachmentVariationIndices + 0x15);
+        uVar5 = pWVar15->weaponLootId;
+        uVar6 = pWVar15->scopeVariation;
+        uVar7 = pWVar15->visualAttachmentHighAddr;
+        (cmd->weapon).weaponCamo = pWVar15->weaponCamo;
+        (cmd->weapon).weaponLootId = uVar5;
+        (cmd->weapon).scopeVariation = uVar6;
+        (cmd->weapon).visualAttachmentHighAddr = uVar7;
+        if ((bVar8) &&
+           (iVar12 = BG_PlayerHasWeapon((BgWeaponMap *)weaponMap,ps,pWVar14), iVar12 != 0)) {
+          iVar12 = memcmp(&cmd->weapon,pWVar14,0x3c);
+          if (iVar12 != 0) {
+            uVar17 = pWVar14->stickerIndices[0];
+            uVar18 = pWVar14->stickerIndices[1];
+            uVar19 = pWVar14->stickerIndices[2];
+            uVar35 = *(undefined8 *)(pWVar14->stickerIndices + 3);
+            uVar33 = *(undefined8 *)(pWVar14->weaponAttachments + 2);
+            uVar34 = *(undefined8 *)(pWVar14->weaponAttachments + 10);
+            (cmd->weapon).weaponIdx = pWVar14->weaponIdx;
+            (cmd->weapon).stickerIndices[0] = uVar17;
+            (cmd->weapon).stickerIndices[1] = uVar18;
+            (cmd->weapon).stickerIndices[2] = uVar19;
+            *(undefined8 *)((cmd->weapon).stickerIndices + 3) = uVar35;
+            *(undefined8 *)((cmd->weapon).weaponAttachments + 2) = uVar33;
+            *(undefined8 *)((cmd->weapon).weaponAttachments + 10) = uVar34;
+            uVar35 = *(undefined8 *)(pWVar14->attachmentVariationIndices + 0xd);
+            *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 5) =
+                 *(undefined8 *)(pWVar14->attachmentVariationIndices + 5);
+            *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0xd) = uVar35;
+            *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x15) =
+                 *(undefined8 *)(pWVar14->attachmentVariationIndices + 0x15);
+            uVar5 = pWVar14->weaponLootId;
+            uVar6 = pWVar14->scopeVariation;
+            uVar7 = pWVar14->visualAttachmentHighAddr;
+            (cmd->weapon).weaponCamo = pWVar14->weaponCamo;
+            (cmd->weapon).weaponLootId = uVar5;
+            (cmd->weapon).scopeVariation = uVar6;
+            (cmd->weapon).visualAttachmentHighAddr = uVar7;
           }
         }
-        pWVar17 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)pGVar14,ppVar1);
-        uVar20 = pWVar17->stickerIndices[0];
-        uVar21 = pWVar17->stickerIndices[1];
-        uVar22 = pWVar17->stickerIndices[2];
-        uVar37 = *(undefined8 *)(pWVar17->stickerIndices + 3);
-        uVar35 = *(undefined8 *)(pWVar17->weaponAttachments + 2);
-        uVar36 = *(undefined8 *)(pWVar17->weaponAttachments + 10);
-        (param_2->weapon).weaponIdx = pWVar17->weaponIdx;
-        (param_2->weapon).stickerIndices[0] = uVar20;
-        (param_2->weapon).stickerIndices[1] = uVar21;
-        (param_2->weapon).stickerIndices[2] = uVar22;
-        *(undefined8 *)((param_2->weapon).stickerIndices + 3) = uVar37;
-        *(undefined8 *)((param_2->weapon).weaponAttachments + 2) = uVar35;
-        *(undefined8 *)((param_2->weapon).weaponAttachments + 10) = uVar36;
-        uVar37 = *(undefined8 *)(pWVar17->attachmentVariationIndices + 0xd);
-        *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 5) =
-             *(undefined8 *)(pWVar17->attachmentVariationIndices + 5);
-        *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0xd) = uVar37;
-        *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x15) =
-             *(undefined8 *)(pWVar17->attachmentVariationIndices + 0x15);
-        uVar6 = pWVar17->weaponLootId;
-        uVar7 = pWVar17->scopeVariation;
-        uVar8 = pWVar17->visualAttachmentHighAddr;
-        (param_2->weapon).weaponCamo = pWVar17->weaponCamo;
-        (param_2->weapon).weaponLootId = uVar6;
-        (param_2->weapon).scopeVariation = uVar7;
-        (param_2->weapon).visualAttachmentHighAddr = uVar8;
-        if ((bVar9) &&
-           (iVar13 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar14,ppVar1,pWVar16), iVar13 != 0)) {
-          iVar13 = memcmp(&param_2->weapon,pWVar16,0x3c);
-          if (iVar13 != 0) {
-            uVar19 = pWVar16->stickerIndices[0];
-            uVar20 = pWVar16->stickerIndices[1];
-            uVar21 = pWVar16->stickerIndices[2];
-            uVar37 = *(undefined8 *)(pWVar16->stickerIndices + 3);
-            uVar35 = *(undefined8 *)(pWVar16->weaponAttachments + 2);
-            uVar36 = *(undefined8 *)(pWVar16->weaponAttachments + 10);
-            (param_2->weapon).weaponIdx = pWVar16->weaponIdx;
-            (param_2->weapon).stickerIndices[0] = uVar19;
-            (param_2->weapon).stickerIndices[1] = uVar20;
-            (param_2->weapon).stickerIndices[2] = uVar21;
-            *(undefined8 *)((param_2->weapon).stickerIndices + 3) = uVar37;
-            *(undefined8 *)((param_2->weapon).weaponAttachments + 2) = uVar35;
-            *(undefined8 *)((param_2->weapon).weaponAttachments + 10) = uVar36;
-            uVar37 = *(undefined8 *)(pWVar16->attachmentVariationIndices + 0xd);
-            *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 5) =
-                 *(undefined8 *)(pWVar16->attachmentVariationIndices + 5);
-            *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0xd) = uVar37;
-            *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x15) =
-                 *(undefined8 *)(pWVar16->attachmentVariationIndices + 0x15);
-            uVar6 = pWVar16->weaponLootId;
-            uVar7 = pWVar16->scopeVariation;
-            uVar8 = pWVar16->visualAttachmentHighAddr;
-            (param_2->weapon).weaponCamo = pWVar16->weaponCamo;
-            (param_2->weapon).weaponLootId = uVar6;
-            (param_2->weapon).scopeVariation = uVar7;
-            (param_2->weapon).visualAttachmentHighAddr = uVar8;
-          }
-        }
-        else if ((uVar19 == 0) ||
-                (iVar13 = BG_PlayerHasWeapon((BgWeaponMap *)pGVar14,ppVar1,
-                                             &(param_1->field1_0x8).botInfo.scriptWeapon),
-                iVar13 == 0)) {
-          bVar9 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                  ::TestFlagInternal(&(ppVar1->weapCommon).weapFlags,ACTIVE,0xe);
-          if ((!bVar9) || ((param_2->weapon).weaponIdx == 0)) {
-            *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d3c) = 0;
-            *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d44) = 0;
-            puVar4 = (uchar *)((longlong)&param_1->field1_0x8 + 0x6d4c);
-            puVar4[0] = '\0';
-            puVar4[1] = '\0';
-            puVar4[2] = '\0';
-            puVar4[3] = '\0';
-            puVar4[4] = '\0';
-            puVar4[5] = '\0';
-            puVar4[6] = '\0';
-            puVar4[7] = '\0';
-            *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d54) = 0;
-            puVar4 = (uchar *)((longlong)&param_1->field1_0x8 + 0x6d5c);
-            puVar4[0] = '\0';
-            puVar4[1] = '\0';
-            puVar4[2] = '\0';
-            puVar4[3] = '\0';
-            puVar4[4] = '\0';
-            puVar4[5] = '\0';
-            puVar4[6] = '\0';
-            puVar4[7] = '\0';
-            puVar4 = (uchar *)((longlong)&param_1->field1_0x8 + 0x6d64);
-            puVar4[0] = '\0';
-            puVar4[1] = '\0';
-            puVar4[2] = '\0';
-            puVar4[3] = '\0';
-            puVar4[4] = '\0';
-            puVar4[5] = '\0';
-            puVar4[6] = '\0';
-            puVar4[7] = '\0';
-            *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d6c) = 0;
-            *(undefined4 *)((longlong)&param_1->field1_0x8 + 0x6d74) = 0;
-            pWVar16 = Bot_Weap_PickBest(&local_78,param_1,pgVar15,0);
-            uVar19 = pWVar16->weaponIdx;
-            uVar20 = pWVar16->stickerIndices[0];
-            uVar21 = pWVar16->stickerIndices[1];
-            uVar22 = pWVar16->stickerIndices[2];
-            uVar23 = pWVar16->stickerIndices[3];
-            uVar24 = pWVar16->weaponClientLoadout;
-            uVar25 = pWVar16->weaponOthers;
-            uVar26 = *(undefined2 *)pWVar16->weaponAttachments;
-            uVar27 = *(undefined2 *)(pWVar16->weaponAttachments + 2);
-            uVar28 = *(undefined2 *)(pWVar16->weaponAttachments + 4);
-            uVar29 = *(undefined2 *)(pWVar16->weaponAttachments + 6);
-            uVar30 = *(undefined2 *)(pWVar16->weaponAttachments + 8);
-            uVar31 = *(undefined2 *)(pWVar16->weaponAttachments + 10);
-            uVar32 = *(undefined2 *)(pWVar16->weaponAttachments + 0xc);
-            uVar33 = *(undefined2 *)(pWVar16->attachmentVariationIndices + 1);
-            uVar34 = *(undefined2 *)(pWVar16->attachmentVariationIndices + 3);
-            uVar35 = *(undefined8 *)(pWVar16->attachmentVariationIndices + 5);
-            uVar36 = *(undefined8 *)(pWVar16->attachmentVariationIndices + 0xd);
-            uVar37 = *(undefined8 *)(pWVar16->attachmentVariationIndices + 0x15);
-            uVar18._0_1_ = pWVar16->weaponCamo;
-            uVar18._1_1_ = pWVar16->weaponLootId;
-            uVar18._2_1_ = pWVar16->scopeVariation;
-            uVar18._3_1_ = pWVar16->visualAttachmentHighAddr;
-            if (uVar19 == 0) {
-              pWVar16 = Bot_Weap_PickBest(&local_78,param_1,pgVar15,1);
-              uVar19 = pWVar16->weaponIdx;
-              uVar20 = pWVar16->stickerIndices[0];
-              uVar21 = pWVar16->stickerIndices[1];
-              uVar22 = pWVar16->stickerIndices[2];
-              uVar23 = pWVar16->stickerIndices[3];
-              uVar24 = pWVar16->weaponClientLoadout;
-              uVar25 = pWVar16->weaponOthers;
-              uVar26 = *(undefined2 *)pWVar16->weaponAttachments;
-              uVar27 = *(undefined2 *)(pWVar16->weaponAttachments + 2);
-              uVar28 = *(undefined2 *)(pWVar16->weaponAttachments + 4);
-              uVar29 = *(undefined2 *)(pWVar16->weaponAttachments + 6);
-              uVar30 = *(undefined2 *)(pWVar16->weaponAttachments + 8);
-              uVar31 = *(undefined2 *)(pWVar16->weaponAttachments + 10);
-              uVar32 = *(undefined2 *)(pWVar16->weaponAttachments + 0xc);
-              uVar33 = *(undefined2 *)(pWVar16->attachmentVariationIndices + 1);
-              uVar34 = *(undefined2 *)(pWVar16->attachmentVariationIndices + 3);
-              uVar35 = *(undefined8 *)(pWVar16->attachmentVariationIndices + 5);
-              uVar36 = *(undefined8 *)(pWVar16->attachmentVariationIndices + 0xd);
-              uVar37 = *(undefined8 *)(pWVar16->attachmentVariationIndices + 0x15);
-              uVar18._0_1_ = pWVar16->weaponCamo;
-              uVar18._1_1_ = pWVar16->weaponLootId;
-              uVar18._2_1_ = pWVar16->scopeVariation;
-              uVar18._3_1_ = pWVar16->visualAttachmentHighAddr;
-              if (uVar19 == 0) {
+        else if ((uVar17 == 0) ||
+                (iVar12 = BG_PlayerHasWeapon((BgWeaponMap *)weaponMap,ps,
+                                             &(botData->field1_0x8).botInfo.scriptWeapon),
+                iVar12 == 0)) {
+          bVar8 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                  ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0xe);
+          if ((!bVar8) || ((cmd->weapon).weaponIdx == 0)) {
+            *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d3c) = 0;
+            *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d44) = 0;
+            puVar3 = (uchar *)((longlong)&botData->field1_0x8 + 0x6d4c);
+            puVar3[0] = '\0';
+            puVar3[1] = '\0';
+            puVar3[2] = '\0';
+            puVar3[3] = '\0';
+            puVar3[4] = '\0';
+            puVar3[5] = '\0';
+            puVar3[6] = '\0';
+            puVar3[7] = '\0';
+            *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d54) = 0;
+            puVar3 = (uchar *)((longlong)&botData->field1_0x8 + 0x6d5c);
+            puVar3[0] = '\0';
+            puVar3[1] = '\0';
+            puVar3[2] = '\0';
+            puVar3[3] = '\0';
+            puVar3[4] = '\0';
+            puVar3[5] = '\0';
+            puVar3[6] = '\0';
+            puVar3[7] = '\0';
+            puVar3 = (uchar *)((longlong)&botData->field1_0x8 + 0x6d64);
+            puVar3[0] = '\0';
+            puVar3[1] = '\0';
+            puVar3[2] = '\0';
+            puVar3[3] = '\0';
+            puVar3[4] = '\0';
+            puVar3[5] = '\0';
+            puVar3[6] = '\0';
+            puVar3[7] = '\0';
+            *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d6c) = 0;
+            *(undefined4 *)((longlong)&botData->field1_0x8 + 0x6d74) = 0;
+            pWVar14 = Bot_Weap_PickBest(&local_78,botData,pgVar13,0);
+            uVar17 = pWVar14->weaponIdx;
+            uVar18 = pWVar14->stickerIndices[0];
+            uVar19 = pWVar14->stickerIndices[1];
+            uVar20 = pWVar14->stickerIndices[2];
+            uVar21 = pWVar14->stickerIndices[3];
+            uVar22 = pWVar14->weaponClientLoadout;
+            uVar23 = pWVar14->weaponOthers;
+            uVar24 = *(undefined2 *)pWVar14->weaponAttachments;
+            uVar25 = *(undefined2 *)(pWVar14->weaponAttachments + 2);
+            uVar26 = *(undefined2 *)(pWVar14->weaponAttachments + 4);
+            uVar27 = *(undefined2 *)(pWVar14->weaponAttachments + 6);
+            uVar28 = *(undefined2 *)(pWVar14->weaponAttachments + 8);
+            uVar29 = *(undefined2 *)(pWVar14->weaponAttachments + 10);
+            uVar30 = *(undefined2 *)(pWVar14->weaponAttachments + 0xc);
+            uVar31 = *(undefined2 *)(pWVar14->attachmentVariationIndices + 1);
+            uVar32 = *(undefined2 *)(pWVar14->attachmentVariationIndices + 3);
+            uVar33 = *(undefined8 *)(pWVar14->attachmentVariationIndices + 5);
+            uVar34 = *(undefined8 *)(pWVar14->attachmentVariationIndices + 0xd);
+            uVar35 = *(undefined8 *)(pWVar14->attachmentVariationIndices + 0x15);
+            uVar16._0_1_ = pWVar14->weaponCamo;
+            uVar16._1_1_ = pWVar14->weaponLootId;
+            uVar16._2_1_ = pWVar14->scopeVariation;
+            uVar16._3_1_ = pWVar14->visualAttachmentHighAddr;
+            if (uVar17 == 0) {
+              pWVar14 = Bot_Weap_PickBest(&local_78,botData,pgVar13,1);
+              uVar17 = pWVar14->weaponIdx;
+              uVar18 = pWVar14->stickerIndices[0];
+              uVar19 = pWVar14->stickerIndices[1];
+              uVar20 = pWVar14->stickerIndices[2];
+              uVar21 = pWVar14->stickerIndices[3];
+              uVar22 = pWVar14->weaponClientLoadout;
+              uVar23 = pWVar14->weaponOthers;
+              uVar24 = *(undefined2 *)pWVar14->weaponAttachments;
+              uVar25 = *(undefined2 *)(pWVar14->weaponAttachments + 2);
+              uVar26 = *(undefined2 *)(pWVar14->weaponAttachments + 4);
+              uVar27 = *(undefined2 *)(pWVar14->weaponAttachments + 6);
+              uVar28 = *(undefined2 *)(pWVar14->weaponAttachments + 8);
+              uVar29 = *(undefined2 *)(pWVar14->weaponAttachments + 10);
+              uVar30 = *(undefined2 *)(pWVar14->weaponAttachments + 0xc);
+              uVar31 = *(undefined2 *)(pWVar14->attachmentVariationIndices + 1);
+              uVar32 = *(undefined2 *)(pWVar14->attachmentVariationIndices + 3);
+              uVar33 = *(undefined8 *)(pWVar14->attachmentVariationIndices + 5);
+              uVar34 = *(undefined8 *)(pWVar14->attachmentVariationIndices + 0xd);
+              uVar35 = *(undefined8 *)(pWVar14->attachmentVariationIndices + 0x15);
+              uVar16._0_1_ = pWVar14->weaponCamo;
+              uVar16._1_1_ = pWVar14->weaponLootId;
+              uVar16._2_1_ = pWVar14->scopeVariation;
+              uVar16._3_1_ = pWVar14->visualAttachmentHighAddr;
+              if (uVar17 == 0) {
                 return;
               }
             }
-            (param_2->weapon).weaponIdx = uVar19;
-            (param_2->weapon).stickerIndices[0] = uVar20;
-            (param_2->weapon).stickerIndices[1] = uVar21;
-            (param_2->weapon).stickerIndices[2] = uVar22;
-            (param_2->weapon).stickerIndices[3] = uVar23;
-            (param_2->weapon).weaponClientLoadout = uVar24;
-            (param_2->weapon).weaponOthers = uVar25;
-            *(undefined2 *)(param_2->weapon).weaponAttachments = uVar26;
-            *(undefined2 *)((param_2->weapon).weaponAttachments + 2) = uVar27;
-            *(undefined2 *)((param_2->weapon).weaponAttachments + 4) = uVar28;
-            *(undefined2 *)((param_2->weapon).weaponAttachments + 6) = uVar29;
-            *(undefined2 *)((param_2->weapon).weaponAttachments + 8) = uVar30;
-            *(undefined2 *)((param_2->weapon).weaponAttachments + 10) = uVar31;
-            *(undefined2 *)((param_2->weapon).weaponAttachments + 0xc) = uVar32;
-            *(undefined2 *)((param_2->weapon).attachmentVariationIndices + 1) = uVar33;
-            *(undefined2 *)((param_2->weapon).attachmentVariationIndices + 3) = uVar34;
-            *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 5) = uVar35;
-            *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0xd) = uVar36;
-            *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x15) = uVar37;
-            (param_2->weapon).weaponCamo = (char)uVar18;
-            (param_2->weapon).weaponLootId = (char)((uint)uVar18 >> 8);
-            (param_2->weapon).scopeVariation = (char)((uint)uVar18 >> 0x10);
-            (param_2->weapon).visualAttachmentHighAddr = (char)((uint)uVar18 >> 0x18);
+            (cmd->weapon).weaponIdx = uVar17;
+            (cmd->weapon).stickerIndices[0] = uVar18;
+            (cmd->weapon).stickerIndices[1] = uVar19;
+            (cmd->weapon).stickerIndices[2] = uVar20;
+            (cmd->weapon).stickerIndices[3] = uVar21;
+            (cmd->weapon).weaponClientLoadout = uVar22;
+            (cmd->weapon).weaponOthers = uVar23;
+            *(undefined2 *)(cmd->weapon).weaponAttachments = uVar24;
+            *(undefined2 *)((cmd->weapon).weaponAttachments + 2) = uVar25;
+            *(undefined2 *)((cmd->weapon).weaponAttachments + 4) = uVar26;
+            *(undefined2 *)((cmd->weapon).weaponAttachments + 6) = uVar27;
+            *(undefined2 *)((cmd->weapon).weaponAttachments + 8) = uVar28;
+            *(undefined2 *)((cmd->weapon).weaponAttachments + 10) = uVar29;
+            *(undefined2 *)((cmd->weapon).weaponAttachments + 0xc) = uVar30;
+            *(undefined2 *)((cmd->weapon).attachmentVariationIndices + 1) = uVar31;
+            *(undefined2 *)((cmd->weapon).attachmentVariationIndices + 3) = uVar32;
+            *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 5) = uVar33;
+            *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0xd) = uVar34;
+            *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x15) = uVar35;
+            (cmd->weapon).weaponCamo = (char)uVar16;
+            (cmd->weapon).weaponLootId = (char)((uint)uVar16 >> 8);
+            (cmd->weapon).scopeVariation = (char)((uint)uVar16 >> 0x10);
+            (cmd->weapon).visualAttachmentHighAddr = (char)((uint)uVar16 >> 0x18);
           }
         }
         else {
-          iVar13 = memcmp(&param_2->weapon,(void *)((longlong)&param_1->field1_0x8 + 0x6d3c),0x3c);
-          if (iVar13 != 0) {
-            uVar37 = *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d3c);
-            uVar35 = *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d44);
-            uVar36 = *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d4c);
-            uVar3 = *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d54);
-            (param_2->weapon).weaponIdx = (short)uVar37;
-            (param_2->weapon).stickerIndices[0] = (short)((ulonglong)uVar37 >> 0x10);
-            (param_2->weapon).stickerIndices[1] = (short)((ulonglong)uVar37 >> 0x20);
-            (param_2->weapon).stickerIndices[2] = (short)((ulonglong)uVar37 >> 0x30);
-            *(undefined8 *)((param_2->weapon).stickerIndices + 3) = uVar35;
-            *(undefined8 *)((param_2->weapon).weaponAttachments + 2) = uVar36;
-            *(undefined8 *)((param_2->weapon).weaponAttachments + 10) = uVar3;
-            uVar37 = *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d64);
-            *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 5) =
-                 *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d5c);
-            *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0xd) = uVar37;
-            *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x15) =
-                 *(undefined8 *)((longlong)&param_1->field1_0x8 + 0x6d6c);
-            uVar18 = *(undefined4 *)((longlong)&param_1->field1_0x8 + 0x6d74);
-            (param_2->weapon).weaponCamo = (char)uVar18;
-            (param_2->weapon).weaponLootId = (char)((uint)uVar18 >> 8);
-            (param_2->weapon).scopeVariation = (char)((uint)uVar18 >> 0x10);
-            (param_2->weapon).visualAttachmentHighAddr = (char)((uint)uVar18 >> 0x18);
+          iVar12 = memcmp(&cmd->weapon,(void *)((longlong)&botData->field1_0x8 + 0x6d3c),0x3c);
+          if (iVar12 != 0) {
+            uVar35 = *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d3c);
+            uVar33 = *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d44);
+            uVar34 = *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d4c);
+            uVar2 = *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d54);
+            (cmd->weapon).weaponIdx = (short)uVar35;
+            (cmd->weapon).stickerIndices[0] = (short)((ulonglong)uVar35 >> 0x10);
+            (cmd->weapon).stickerIndices[1] = (short)((ulonglong)uVar35 >> 0x20);
+            (cmd->weapon).stickerIndices[2] = (short)((ulonglong)uVar35 >> 0x30);
+            *(undefined8 *)((cmd->weapon).stickerIndices + 3) = uVar33;
+            *(undefined8 *)((cmd->weapon).weaponAttachments + 2) = uVar34;
+            *(undefined8 *)((cmd->weapon).weaponAttachments + 10) = uVar2;
+            uVar35 = *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d64);
+            *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 5) =
+                 *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d5c);
+            *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0xd) = uVar35;
+            *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x15) =
+                 *(undefined8 *)((longlong)&botData->field1_0x8 + 0x6d6c);
+            uVar16 = *(undefined4 *)((longlong)&botData->field1_0x8 + 0x6d74);
+            (cmd->weapon).weaponCamo = (char)uVar16;
+            (cmd->weapon).weaponLootId = (char)((uint)uVar16 >> 8);
+            (cmd->weapon).scopeVariation = (char)((uint)uVar16 >> 0x10);
+            (cmd->weapon).visualAttachmentHighAddr = (char)((uint)uVar16 >> 0x18);
           }
         }
       }
@@ -1567,7 +1567,7 @@ void __cdecl Bot_Weap_Update(bot_data_t *param_1,usercmd_s *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl Bot_Weap_ClearCmd(usercmd_s *param_1,playerState_s *param_2)
+void __cdecl Bot_Weap_ClearCmd(usercmd_s *cmd,playerState_s *ps)
 
 {
   undefined8 uVar1;
@@ -1579,89 +1579,89 @@ void __cdecl Bot_Weap_ClearCmd(usercmd_s *param_1,playerState_s *param_2)
   uchar uVar7;
   uchar uVar8;
   uchar uVar9;
-  GWeaponMap *pGVar10;
-  Weapon *pWVar11;
+  GWeaponMap *weaponMap;
+  Weapon *pWVar10;
   
-  if (param_1 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x2c6,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x2c7,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pGVar10 = GWeaponMap::GetInstance();
-  pWVar11 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)pGVar10,param_2);
-  uVar4 = pWVar11->stickerIndices[0];
-  uVar5 = pWVar11->stickerIndices[1];
-  uVar6 = pWVar11->stickerIndices[2];
-  uVar1 = *(undefined8 *)(pWVar11->stickerIndices + 3);
-  uVar2 = *(undefined8 *)(pWVar11->weaponAttachments + 2);
-  uVar3 = *(undefined8 *)(pWVar11->weaponAttachments + 10);
-  (param_1->weapon).weaponIdx = pWVar11->weaponIdx;
-  (param_1->weapon).stickerIndices[0] = uVar4;
-  (param_1->weapon).stickerIndices[1] = uVar5;
-  (param_1->weapon).stickerIndices[2] = uVar6;
-  *(undefined8 *)((param_1->weapon).stickerIndices + 3) = uVar1;
-  *(undefined8 *)((param_1->weapon).weaponAttachments + 2) = uVar2;
-  *(undefined8 *)((param_1->weapon).weaponAttachments + 10) = uVar3;
-  uVar1 = *(undefined8 *)(pWVar11->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((param_1->weapon).attachmentVariationIndices + 5) =
-       *(undefined8 *)(pWVar11->attachmentVariationIndices + 5);
-  *(undefined8 *)((param_1->weapon).attachmentVariationIndices + 0xd) = uVar1;
-  *(undefined8 *)((param_1->weapon).attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(pWVar11->attachmentVariationIndices + 0x15);
-  uVar7 = pWVar11->weaponLootId;
-  uVar8 = pWVar11->scopeVariation;
-  uVar9 = pWVar11->visualAttachmentHighAddr;
-  (param_1->weapon).weaponCamo = pWVar11->weaponCamo;
-  (param_1->weapon).weaponLootId = uVar7;
-  (param_1->weapon).scopeVariation = uVar8;
-  (param_1->weapon).visualAttachmentHighAddr = uVar9;
-  (param_1->offHand).weaponIdx = 0;
-  (param_1->offHand).stickerIndices[0] = 0;
-  (param_1->offHand).stickerIndices[1] = 0;
-  (param_1->offHand).stickerIndices[2] = 0;
-  *(undefined8 *)((param_1->offHand).stickerIndices + 3) = 0;
-  (param_1->offHand).weaponAttachments[2] = '\0';
-  (param_1->offHand).weaponAttachments[3] = '\0';
-  (param_1->offHand).weaponAttachments[4] = '\0';
-  (param_1->offHand).weaponAttachments[5] = '\0';
-  (param_1->offHand).weaponAttachments[6] = '\0';
-  (param_1->offHand).weaponAttachments[7] = '\0';
-  (param_1->offHand).weaponAttachments[8] = '\0';
-  (param_1->offHand).weaponAttachments[9] = '\0';
-  *(undefined8 *)((param_1->offHand).weaponAttachments + 10) = 0;
-  (param_1->offHand).attachmentVariationIndices[5] = '\0';
-  (param_1->offHand).attachmentVariationIndices[6] = '\0';
-  (param_1->offHand).attachmentVariationIndices[7] = '\0';
-  (param_1->offHand).attachmentVariationIndices[8] = '\0';
-  (param_1->offHand).attachmentVariationIndices[9] = '\0';
-  (param_1->offHand).attachmentVariationIndices[10] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0xb] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0xc] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0xd] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0xe] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0xf] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x10] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x11] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x12] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x13] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x14] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x15] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x16] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x17] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x18] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x19] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x1a] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x1b] = '\0';
-  (param_1->offHand).attachmentVariationIndices[0x1c] = '\0';
-  (param_1->offHand).weaponCamo = '\0';
-  (param_1->offHand).weaponLootId = '\0';
-  (param_1->offHand).scopeVariation = '\0';
-  (param_1->offHand).visualAttachmentHighAddr = '\0';
+  weaponMap = GWeaponMap::GetInstance();
+  pWVar10 = BG_GetCurrentWeaponForPlayer((BgWeaponMap *)weaponMap,ps);
+  uVar4 = pWVar10->stickerIndices[0];
+  uVar5 = pWVar10->stickerIndices[1];
+  uVar6 = pWVar10->stickerIndices[2];
+  uVar1 = *(undefined8 *)(pWVar10->stickerIndices + 3);
+  uVar2 = *(undefined8 *)(pWVar10->weaponAttachments + 2);
+  uVar3 = *(undefined8 *)(pWVar10->weaponAttachments + 10);
+  (cmd->weapon).weaponIdx = pWVar10->weaponIdx;
+  (cmd->weapon).stickerIndices[0] = uVar4;
+  (cmd->weapon).stickerIndices[1] = uVar5;
+  (cmd->weapon).stickerIndices[2] = uVar6;
+  *(undefined8 *)((cmd->weapon).stickerIndices + 3) = uVar1;
+  *(undefined8 *)((cmd->weapon).weaponAttachments + 2) = uVar2;
+  *(undefined8 *)((cmd->weapon).weaponAttachments + 10) = uVar3;
+  uVar1 = *(undefined8 *)(pWVar10->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 5) =
+       *(undefined8 *)(pWVar10->attachmentVariationIndices + 5);
+  *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0xd) = uVar1;
+  *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x15) =
+       *(undefined8 *)(pWVar10->attachmentVariationIndices + 0x15);
+  uVar7 = pWVar10->weaponLootId;
+  uVar8 = pWVar10->scopeVariation;
+  uVar9 = pWVar10->visualAttachmentHighAddr;
+  (cmd->weapon).weaponCamo = pWVar10->weaponCamo;
+  (cmd->weapon).weaponLootId = uVar7;
+  (cmd->weapon).scopeVariation = uVar8;
+  (cmd->weapon).visualAttachmentHighAddr = uVar9;
+  (cmd->offHand).weaponIdx = 0;
+  (cmd->offHand).stickerIndices[0] = 0;
+  (cmd->offHand).stickerIndices[1] = 0;
+  (cmd->offHand).stickerIndices[2] = 0;
+  *(undefined8 *)((cmd->offHand).stickerIndices + 3) = 0;
+  (cmd->offHand).weaponAttachments[2] = '\0';
+  (cmd->offHand).weaponAttachments[3] = '\0';
+  (cmd->offHand).weaponAttachments[4] = '\0';
+  (cmd->offHand).weaponAttachments[5] = '\0';
+  (cmd->offHand).weaponAttachments[6] = '\0';
+  (cmd->offHand).weaponAttachments[7] = '\0';
+  (cmd->offHand).weaponAttachments[8] = '\0';
+  (cmd->offHand).weaponAttachments[9] = '\0';
+  *(undefined8 *)((cmd->offHand).weaponAttachments + 10) = 0;
+  (cmd->offHand).attachmentVariationIndices[5] = '\0';
+  (cmd->offHand).attachmentVariationIndices[6] = '\0';
+  (cmd->offHand).attachmentVariationIndices[7] = '\0';
+  (cmd->offHand).attachmentVariationIndices[8] = '\0';
+  (cmd->offHand).attachmentVariationIndices[9] = '\0';
+  (cmd->offHand).attachmentVariationIndices[10] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0xb] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0xc] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0xd] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0xe] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0xf] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x10] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x11] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x12] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x13] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x14] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x15] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x16] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x17] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x18] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x19] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x1a] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x1b] = '\0';
+  (cmd->offHand).attachmentVariationIndices[0x1c] = '\0';
+  (cmd->offHand).weaponCamo = '\0';
+  (cmd->offHand).weaponLootId = '\0';
+  (cmd->offHand).scopeVariation = '\0';
+  (cmd->offHand).visualAttachmentHighAddr = '\0';
   return;
 }
 
@@ -1677,10 +1677,10 @@ Weapon * __cdecl Bot_Weap_None(void)
 
 // 141655790  Bot_Weap_IsNone  (server_mp/sv_bot_weapon.cpp:732)
 
-int __cdecl Bot_Weap_IsNone(Weapon *param_1)
+int __cdecl Bot_Weap_IsNone(Weapon *weap)
 
 {
-  return (int)(param_1->weaponIdx == 0);
+  return (int)(weap->weaponIdx == 0);
 }
 
 
@@ -1705,18 +1705,18 @@ int __cdecl Bot_Weap_IsNone(Weapon *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-WeaponDef * __cdecl Bot_Weap_WeaponDef(playerState_s *param_1,Weapon *param_2)
+WeaponDef * __cdecl Bot_Weap_WeaponDef(playerState_s *ps,Weapon *weapon)
 
 {
   ushort uVar1;
   
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x2e5,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  BG_UsingAlternate(param_1);
-  uVar1 = param_2->weaponIdx;
+  BG_UsingAlternate(ps);
+  uVar1 = weapon->weaponIdx;
   if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -1791,10 +1791,10 @@ Weapon * __cdecl Bot_Weap_WeaponForName(Weapon *__return_storage_ptr__,char *par
 
 // 141655F40  Bot_Weap_Name  (server_mp/sv_bot_weapon.cpp:763)
 
-void __cdecl Bot_Weap_Name(Weapon *param_1,char *param_2,int param_3)
+void __cdecl Bot_Weap_Name(Weapon *weapon,char *result,int maxResult)
 
 {
-  BG_GetWeaponNameComplete(param_1,false,param_2,param_3);
+  BG_GetWeaponNameComplete(weapon,false,result,maxResult);
   return;
 }
 
@@ -1806,15 +1806,15 @@ void __cdecl Bot_Weap_Name(Weapon *param_1,char *param_2,int param_3)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-Weapon * __cdecl Bot_Weap_GetViewmodelWeapon(playerState_s *param_1)
+Weapon * __cdecl Bot_Weap_GetViewmodelWeapon(playerState_s *ps)
 
 {
-  GWeaponMap *pGVar1;
-  Weapon *pWVar2;
+  GWeaponMap *weaponMap;
+  Weapon *pWVar1;
   
-  pGVar1 = GWeaponMap::GetInstance();
-  pWVar2 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar1,param_1);
-  return pWVar2;
+  weaponMap = GWeaponMap::GetInstance();
+  pWVar1 = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+  return pWVar1;
 }
 
 
@@ -1838,35 +1838,35 @@ Weapon * __cdecl Bot_Weap_GetViewmodelWeapon(playerState_s *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsThrowable(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_IsThrowable(playerState_s *ps,Weapon *weapon)
 
 {
   weapClass_t wVar1;
   WeaponDef *pWVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x31e,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx != 0) {
-    pWVar2 = Bot_Weap_WeaponDef(param_1,param_2);
-    if (param_1 == (playerState_s *)0x0) {
+  if (weapon->weaponIdx != 0) {
+    pWVar2 = Bot_Weap_WeaponDef(ps,weapon);
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    if ((param_2->weaponIdx == 0) ||
-       (wVar1 = Bot_Weap_Class(param_1,param_2), wVar1 != WEAPCLASS_GRENADE)) {
-      if (param_1 == (playerState_s *)0x0) {
+    if ((weapon->weaponIdx == 0) || (wVar1 = Bot_Weap_Class(ps,weapon), wVar1 != WEAPCLASS_GRENADE))
+    {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x546,ASSERT_TYPE_ASSERT,"( ps )","%s");
       }
-      if (param_2->weaponIdx == 0) {
+      if (weapon->weaponIdx == 0) {
         return 0;
       }
-      wVar1 = Bot_Weap_Class(param_1,param_2);
+      wVar1 = Bot_Weap_Class(ps,weapon);
       if (wVar1 != WEAPCLASS_THROWINGKNIFE) {
         return 0;
       }
@@ -1908,53 +1908,55 @@ int __cdecl Bot_Weap_IsThrowable(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsEntInGrenadeRadius(gentity_s *param_1,gentity_s *param_2,gentity_s *param_3)
+int __cdecl
+Bot_Weap_IsEntInGrenadeRadius(gentity_s *selfEnt,gentity_s *checkEnt,gentity_s *grenadeEnt)
 
 {
   float fVar1;
   int iVar2;
   GWeaponMap *this;
-  playerState_s *ppVar3;
-  Weapon *pWVar4;
-  WeaponDef *pWVar5;
-  float fVar6;
-  float fVar7;
+  playerState_s *ps;
+  Weapon *weapon;
+  WeaponDef *pWVar3;
+  float fVar4;
+  float fVar5;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (selfEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x339,
                        ASSERT_TYPE_ASSERT,"( selfEnt )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (checkEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x33a,
                        ASSERT_TYPE_ASSERT,"( checkEnt )","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (grenadeEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x33b,
                        ASSERT_TYPE_ASSERT,"( grenadeEnt )","%s");
   }
   this = GWeaponMap::GetInstance();
-  ppVar3 = G_GetEntityPlayerStateConst(param_1);
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerStateConst(selfEnt);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x33f,
                        ASSERT_TYPE_ASSERT,"( psSelf )","%s");
   }
-  fVar7 = (param_3->r).currentOrigin.v[0] - (param_2->r).currentOrigin.v[0];
-  fVar6 = (param_3->r).currentOrigin.v[1] - (param_2->r).currentOrigin.v[1];
-  fVar1 = (param_3->r).currentOrigin.v[2] - (param_2->r).currentOrigin.v[2];
-  fVar7 = fVar6 * fVar6 + fVar7 * fVar7 + fVar1 * fVar1;
-  pWVar4 = BgWeaponMap::GetWeapon
-                     ((BgWeaponMap *)this,(BgWeaponHandle)(param_3->s).weaponHandle.m_mapEntryId);
-  pWVar5 = Bot_Weap_WeaponDef(ppVar3,pWVar4);
-  iVar2 = BG_ExplosionRadius(pWVar4,false);
-  fVar6 = (float)iVar2 * (float)iVar2;
-  if ((param_1 == param_2) && (pWVar5->offhandClass == OFFHAND_CLASS_FLASH_GRENADE)) {
-    fVar6 = fVar6 * 0.25;
+  fVar5 = (grenadeEnt->r).currentOrigin.v[0] - (checkEnt->r).currentOrigin.v[0];
+  fVar4 = (grenadeEnt->r).currentOrigin.v[1] - (checkEnt->r).currentOrigin.v[1];
+  fVar1 = (grenadeEnt->r).currentOrigin.v[2] - (checkEnt->r).currentOrigin.v[2];
+  fVar5 = fVar4 * fVar4 + fVar5 * fVar5 + fVar1 * fVar1;
+  weapon = BgWeaponMap::GetWeapon
+                     ((BgWeaponMap *)this,(BgWeaponHandle)(grenadeEnt->s).weaponHandle.m_mapEntryId)
+  ;
+  pWVar3 = Bot_Weap_WeaponDef(ps,weapon);
+  iVar2 = BG_ExplosionRadius(weapon,false);
+  fVar4 = (float)iVar2 * (float)iVar2;
+  if ((selfEnt == checkEnt) && (pWVar3->offhandClass == OFFHAND_CLASS_FLASH_GRENADE)) {
+    fVar4 = fVar4 * 0.25;
   }
-  return (uint)(fVar7 <= fVar6);
+  return (uint)(fVar5 <= fVar4);
 }
 
 
@@ -1980,7 +1982,7 @@ int __cdecl Bot_Weap_IsEntInGrenadeRadius(gentity_s *param_1,gentity_s *param_2,
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_GrenadePick(bot_info_t *param_1,playerState_s *param_2,Weapon *param_3)
+int __cdecl Bot_Weap_GrenadePick(bot_info_t *botInfo,playerState_s *ps,Weapon *offHandOut)
 
 {
   undefined8 uVar1;
@@ -2000,54 +2002,54 @@ int __cdecl Bot_Weap_GrenadePick(bot_info_t *param_1,playerState_s *param_2,Weap
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1->scriptedGrenadeType - BOT_GRENADE_TYPE_LETHAL < 2) {
-    iVar7 = Bot_Weap_GetGrenadeForButton(param_1,param_1->scriptedGrenadeType,param_3);
+  if (botInfo->scriptedGrenadeType - BOT_GRENADE_TYPE_LETHAL < 2) {
+    iVar7 = Bot_Weap_GetGrenadeForButton(botInfo,botInfo->scriptedGrenadeType,offHandOut);
     return iVar7;
   }
-  iVar7 = Bot_Weap_GetGrenadeForButton(param_1,BOT_GRENADE_TYPE_LETHAL,&local_b8);
-  iVar8 = Bot_Weap_GetGrenadeForButton(param_1,BOT_GRENADE_TYPE_TACTICAL,&local_78);
+  iVar7 = Bot_Weap_GetGrenadeForButton(botInfo,BOT_GRENADE_TYPE_LETHAL,&local_b8);
+  iVar8 = Bot_Weap_GetGrenadeForButton(botInfo,BOT_GRENADE_TYPE_TACTICAL,&local_78);
   if (iVar7 == 0) {
 LAB_141653c53:
     if (iVar8 == 0) {
 LAB_141653cf5:
       if (iVar7 != 0) goto LAB_141653cf9;
       if (iVar8 != 0) goto LAB_141653d26;
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x910,ASSERT_TYPE_ASSERT,"( ps )","%s");
       }
       pGVar10 = GWeaponMap::GetInstance();
-      pWVar11 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar10,param_2);
-      iVar7 = Bot_Weap_HasUnderBarrelGL(param_2);
+      pWVar11 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar10,ps);
+      iVar7 = Bot_Weap_HasUnderBarrelGL(ps);
       if (iVar7 == 0) {
         return 0;
       }
       pGVar10 = GWeaponMap::GetInstance();
-      iVar7 = BG_WeaponAmmo((BgWeaponMap *)pGVar10,param_2,pWVar11,true);
+      iVar7 = BG_WeaponAmmo((BgWeaponMap *)pGVar10,ps,pWVar11,true);
       if (iVar7 < 1) {
         return 0;
       }
       pGVar10 = GWeaponMap::GetInstance();
-      pWVar11 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar10,param_2);
+      pWVar11 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar10,ps);
       uVar4 = pWVar11->stickerIndices[0];
       uVar5 = pWVar11->stickerIndices[1];
       uVar6 = pWVar11->stickerIndices[2];
       uVar1 = *(undefined8 *)(pWVar11->stickerIndices + 3);
       uVar2 = *(undefined8 *)(pWVar11->weaponAttachments + 2);
       uVar3 = *(undefined8 *)(pWVar11->weaponAttachments + 10);
-      param_3->weaponIdx = pWVar11->weaponIdx;
-      param_3->stickerIndices[0] = uVar4;
-      param_3->stickerIndices[1] = uVar5;
-      param_3->stickerIndices[2] = uVar6;
-      *(undefined8 *)(param_3->stickerIndices + 3) = uVar1;
-      *(undefined8 *)(param_3->weaponAttachments + 2) = uVar2;
-      *(undefined8 *)(param_3->weaponAttachments + 10) = uVar3;
+      offHandOut->weaponIdx = pWVar11->weaponIdx;
+      offHandOut->stickerIndices[0] = uVar4;
+      offHandOut->stickerIndices[1] = uVar5;
+      offHandOut->stickerIndices[2] = uVar6;
+      *(undefined8 *)(offHandOut->stickerIndices + 3) = uVar1;
+      *(undefined8 *)(offHandOut->weaponAttachments + 2) = uVar2;
+      *(undefined8 *)(offHandOut->weaponAttachments + 10) = uVar3;
       uVar1 = *(undefined8 *)(pWVar11->attachmentVariationIndices + 0xd);
-      *(undefined8 *)(param_3->attachmentVariationIndices + 5) =
+      *(undefined8 *)(offHandOut->attachmentVariationIndices + 5) =
            *(undefined8 *)(pWVar11->attachmentVariationIndices + 5);
-      *(undefined8 *)(param_3->attachmentVariationIndices + 0xd) = uVar1;
-      *(undefined8 *)(param_3->attachmentVariationIndices + 0x15) =
+      *(undefined8 *)(offHandOut->attachmentVariationIndices + 0xd) = uVar1;
+      *(undefined8 *)(offHandOut->attachmentVariationIndices + 0x15) =
            *(undefined8 *)(pWVar11->attachmentVariationIndices + 0x15);
       local_78.weaponCamo = pWVar11->weaponCamo;
       local_78.weaponLootId = pWVar11->weaponLootId;
@@ -2055,79 +2057,79 @@ LAB_141653cf5:
       local_78.visualAttachmentHighAddr = pWVar11->visualAttachmentHighAddr;
     }
     else {
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x557,ASSERT_TYPE_ASSERT,"( ps )","%s");
       }
       if ((local_78.weaponIdx == 0) ||
-         (pWVar9 = Bot_Weap_WeaponDef(param_2,&local_78),
+         (pWVar9 = Bot_Weap_WeaponDef(ps,&local_78),
          pWVar9->offhandClass != OFFHAND_CLASS_FRAG_GRENADE)) {
-        if (param_2 == (playerState_s *)0x0) {
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                              0x557,ASSERT_TYPE_ASSERT,"( ps )","%s");
         }
         if ((local_78.weaponIdx == 0) ||
-           (pWVar9 = Bot_Weap_WeaponDef(param_2,&local_78),
-           pWVar9->offhandClass != OFFHAND_CLASS_MOLOTOV)) goto LAB_141653cf5;
+           (pWVar9 = Bot_Weap_WeaponDef(ps,&local_78), pWVar9->offhandClass != OFFHAND_CLASS_MOLOTOV
+           )) goto LAB_141653cf5;
       }
 LAB_141653d26:
-      param_3->weaponIdx = local_78.weaponIdx;
-      param_3->stickerIndices[0] = local_78.stickerIndices[0];
-      param_3->stickerIndices[1] = local_78.stickerIndices[1];
-      param_3->stickerIndices[2] = local_78.stickerIndices[2];
-      *(undefined8 *)(param_3->stickerIndices + 3) = local_78._8_8_;
-      *(undefined8 *)(param_3->weaponAttachments + 2) = local_78.weaponAttachments._2_8_;
-      *(undefined8 *)(param_3->weaponAttachments + 10) = local_78._24_8_;
-      *(undefined8 *)(param_3->attachmentVariationIndices + 5) =
+      offHandOut->weaponIdx = local_78.weaponIdx;
+      offHandOut->stickerIndices[0] = local_78.stickerIndices[0];
+      offHandOut->stickerIndices[1] = local_78.stickerIndices[1];
+      offHandOut->stickerIndices[2] = local_78.stickerIndices[2];
+      *(undefined8 *)(offHandOut->stickerIndices + 3) = local_78._8_8_;
+      *(undefined8 *)(offHandOut->weaponAttachments + 2) = local_78.weaponAttachments._2_8_;
+      *(undefined8 *)(offHandOut->weaponAttachments + 10) = local_78._24_8_;
+      *(undefined8 *)(offHandOut->attachmentVariationIndices + 5) =
            local_78.attachmentVariationIndices._5_8_;
-      *(undefined8 *)(param_3->attachmentVariationIndices + 0xd) =
+      *(undefined8 *)(offHandOut->attachmentVariationIndices + 0xd) =
            local_78.attachmentVariationIndices._13_8_;
-      *(undefined8 *)(param_3->attachmentVariationIndices + 0x15) =
+      *(undefined8 *)(offHandOut->attachmentVariationIndices + 0x15) =
            local_78.attachmentVariationIndices._21_8_;
     }
-    param_3->weaponCamo = local_78.weaponCamo;
-    param_3->weaponLootId = local_78.weaponLootId;
-    param_3->scopeVariation = local_78.scopeVariation;
-    param_3->visualAttachmentHighAddr = local_78.visualAttachmentHighAddr;
+    offHandOut->weaponCamo = local_78.weaponCamo;
+    offHandOut->weaponLootId = local_78.weaponLootId;
+    offHandOut->scopeVariation = local_78.scopeVariation;
+    offHandOut->visualAttachmentHighAddr = local_78.visualAttachmentHighAddr;
   }
   else {
-    if (param_2 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x557,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
     if ((local_b8.weaponIdx == 0) ||
-       (pWVar9 = Bot_Weap_WeaponDef(param_2,&local_b8),
+       (pWVar9 = Bot_Weap_WeaponDef(ps,&local_b8),
        pWVar9->offhandClass != OFFHAND_CLASS_FRAG_GRENADE)) {
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x557,ASSERT_TYPE_ASSERT,"( ps )","%s");
       }
       if ((local_b8.weaponIdx == 0) ||
-         (pWVar9 = Bot_Weap_WeaponDef(param_2,&local_b8),
-         pWVar9->offhandClass != OFFHAND_CLASS_MOLOTOV)) goto LAB_141653c53;
+         (pWVar9 = Bot_Weap_WeaponDef(ps,&local_b8), pWVar9->offhandClass != OFFHAND_CLASS_MOLOTOV))
+      goto LAB_141653c53;
     }
 LAB_141653cf9:
-    param_3->weaponIdx = local_b8.weaponIdx;
-    param_3->stickerIndices[0] = local_b8.stickerIndices[0];
-    param_3->stickerIndices[1] = local_b8.stickerIndices[1];
-    param_3->stickerIndices[2] = local_b8.stickerIndices[2];
-    *(undefined8 *)(param_3->stickerIndices + 3) = local_b8._8_8_;
-    *(undefined8 *)(param_3->weaponAttachments + 2) = local_b8.weaponAttachments._2_8_;
-    *(undefined8 *)(param_3->weaponAttachments + 10) = local_b8._24_8_;
-    *(undefined8 *)(param_3->attachmentVariationIndices + 5) =
+    offHandOut->weaponIdx = local_b8.weaponIdx;
+    offHandOut->stickerIndices[0] = local_b8.stickerIndices[0];
+    offHandOut->stickerIndices[1] = local_b8.stickerIndices[1];
+    offHandOut->stickerIndices[2] = local_b8.stickerIndices[2];
+    *(undefined8 *)(offHandOut->stickerIndices + 3) = local_b8._8_8_;
+    *(undefined8 *)(offHandOut->weaponAttachments + 2) = local_b8.weaponAttachments._2_8_;
+    *(undefined8 *)(offHandOut->weaponAttachments + 10) = local_b8._24_8_;
+    *(undefined8 *)(offHandOut->attachmentVariationIndices + 5) =
          local_b8.attachmentVariationIndices._5_8_;
-    *(undefined8 *)(param_3->attachmentVariationIndices + 0xd) =
+    *(undefined8 *)(offHandOut->attachmentVariationIndices + 0xd) =
          local_b8.attachmentVariationIndices._13_8_;
-    *(undefined8 *)(param_3->attachmentVariationIndices + 0x15) =
+    *(undefined8 *)(offHandOut->attachmentVariationIndices + 0x15) =
          local_b8.attachmentVariationIndices._21_8_;
-    param_3->weaponCamo = local_b8.weaponCamo;
-    param_3->weaponLootId = local_b8.weaponLootId;
-    param_3->scopeVariation = local_b8.scopeVariation;
-    param_3->visualAttachmentHighAddr = local_b8.visualAttachmentHighAddr;
+    offHandOut->weaponCamo = local_b8.weaponCamo;
+    offHandOut->weaponLootId = local_b8.weaponLootId;
+    offHandOut->scopeVariation = local_b8.scopeVariation;
+    offHandOut->visualAttachmentHighAddr = local_b8.visualAttachmentHighAddr;
   }
   return 1;
 }
@@ -2140,42 +2142,41 @@ LAB_141653cf9:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-ulong64 __cdecl Bot_Weap_GrenadeButton(playerState_s *param_1,Weapon *param_2)
+ulong64 __cdecl Bot_Weap_GrenadeButton(playerState_s *ps,Weapon *grenadeWeap)
 
 {
   int iVar1;
-  GWeaponMap *pGVar2;
-  Weapon *pWVar3;
-  ulong64 uVar4;
+  GWeaponMap *weaponMap;
+  Weapon *pWVar2;
+  ulong64 uVar3;
   
-  pGVar2 = GWeaponMap::GetInstance();
-  if (param_1 == (playerState_s *)0x0) {
+  weaponMap = GWeaponMap::GetInstance();
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x394,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (grenadeWeap->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x395,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( grenadeWeap ) )","%s");
   }
-  pWVar3 = PM_Weapon_GetOffHandWeaponForSlot((BgWeaponMap *)pGVar2,param_1,OFFHAND_SLOT_PRIMARY);
-  iVar1 = memcmp(param_2,pWVar3,0x3c);
+  pWVar2 = PM_Weapon_GetOffHandWeaponForSlot((BgWeaponMap *)weaponMap,ps,OFFHAND_SLOT_PRIMARY);
+  iVar1 = memcmp(grenadeWeap,pWVar2,0x3c);
   if (iVar1 == 0) {
-    uVar4 = 0x1000;
+    uVar3 = 0x1000;
   }
   else {
-    pWVar3 = PM_Weapon_GetOffHandWeaponForSlot((BgWeaponMap *)pGVar2,param_1,OFFHAND_SLOT_SECONDARY)
-    ;
-    iVar1 = memcmp(param_2,pWVar3,0x3c);
+    pWVar2 = PM_Weapon_GetOffHandWeaponForSlot((BgWeaponMap *)weaponMap,ps,OFFHAND_SLOT_SECONDARY);
+    iVar1 = memcmp(grenadeWeap,pWVar2,0x3c);
     if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x39f,
                          ASSERT_TYPE_ASSERT,"","unreachable");
     }
-    uVar4 = 0x2000;
+    uVar3 = 0x2000;
   }
-  return uVar4;
+  return uVar3;
 }
 
 
@@ -2187,36 +2188,44 @@ ulong64 __cdecl Bot_Weap_GrenadeButton(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 int __cdecl
-Bot_Weap_FirstAvailableOfType(playerState_s *param_1,bot_grenade_type_t param_2,Weapon *param_3)
+Bot_Weap_FirstAvailableOfType(playerState_s *ps,bot_grenade_type_t typeDesired,Weapon *offHand)
 
 {
   undefined4 uVar1;
-  GWeaponMap *pGVar2;
-  Weapon *pWVar3;
+  GWeaponMap *weaponMap;
+  Weapon *pWVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
   undefined8 uVar9;
-  undefined8 uVar10;
   
-  pGVar2 = GWeaponMap::GetInstance();
-  if (param_1 == (playerState_s *)0x0) {
+  weaponMap = GWeaponMap::GetInstance();
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3ab,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2 - BOT_GRENADE_TYPE_LETHAL < 2) {
-    if (param_3 != (Weapon *)0x0) {
+  if (typeDesired - BOT_GRENADE_TYPE_LETHAL < 2) {
+    if (offHand != (Weapon *)0x0) {
       uVar1 = 0;
+      uVar3._0_2_ = 0;
+      uVar3._2_2_ = 0;
+      uVar3._4_2_ = 0;
+      uVar3._6_2_ = 0;
       uVar4._0_2_ = 0;
       uVar4._2_2_ = 0;
       uVar4._4_2_ = 0;
-      uVar4._6_2_ = 0;
-      uVar5._0_2_ = 0;
-      uVar5._2_2_ = 0;
-      uVar5._4_2_ = 0;
+      uVar4._6_1_ = '\0';
+      uVar4._7_1_ = '\0';
+      uVar5._0_1_ = '\0';
+      uVar5._1_1_ = '\0';
+      uVar5._2_1_ = '\0';
+      uVar5._3_1_ = '\0';
+      uVar5._4_1_ = '\0';
+      uVar5._5_1_ = '\0';
       uVar5._6_1_ = '\0';
       uVar5._7_1_ = '\0';
       uVar6._0_1_ = '\0';
@@ -2243,48 +2252,40 @@ Bot_Weap_FirstAvailableOfType(playerState_s *param_1,bot_grenade_type_t param_2,
       uVar8._5_1_ = '\0';
       uVar8._6_1_ = '\0';
       uVar8._7_1_ = '\0';
-      uVar9._0_1_ = '\0';
-      uVar9._1_1_ = '\0';
-      uVar9._2_1_ = '\0';
-      uVar9._3_1_ = '\0';
-      uVar9._4_1_ = '\0';
-      uVar9._5_1_ = '\0';
-      uVar9._6_1_ = '\0';
-      uVar9._7_1_ = '\0';
-      uVar10 = 0;
-      if ((param_2 == BOT_GRENADE_TYPE_LETHAL) || (param_2 == BOT_GRENADE_TYPE_TACTICAL)) {
-        pWVar3 = PM_Weapon_GetOffHandWeaponForSlot
-                           ((BgWeaponMap *)pGVar2,param_1,(OffhandSlot)param_2);
-        uVar4._0_2_ = pWVar3->weaponIdx;
-        uVar4._2_2_ = pWVar3->stickerIndices[0];
-        uVar4._4_2_ = pWVar3->stickerIndices[1];
-        uVar4._6_2_ = pWVar3->stickerIndices[2];
-        uVar5 = *(undefined8 *)(pWVar3->stickerIndices + 3);
-        uVar6 = *(undefined8 *)(pWVar3->weaponAttachments + 2);
-        uVar7 = *(undefined8 *)(pWVar3->weaponAttachments + 10);
-        uVar8 = *(undefined8 *)(pWVar3->attachmentVariationIndices + 5);
-        uVar9 = *(undefined8 *)(pWVar3->attachmentVariationIndices + 0xd);
-        uVar10 = *(undefined8 *)(pWVar3->attachmentVariationIndices + 0x15);
-        uVar1._0_1_ = pWVar3->weaponCamo;
-        uVar1._1_1_ = pWVar3->weaponLootId;
-        uVar1._2_1_ = pWVar3->scopeVariation;
-        uVar1._3_1_ = pWVar3->visualAttachmentHighAddr;
+      uVar9 = 0;
+      if ((typeDesired == BOT_GRENADE_TYPE_LETHAL) || (typeDesired == BOT_GRENADE_TYPE_TACTICAL)) {
+        pWVar2 = PM_Weapon_GetOffHandWeaponForSlot
+                           ((BgWeaponMap *)weaponMap,ps,(OffhandSlot)typeDesired);
+        uVar3._0_2_ = pWVar2->weaponIdx;
+        uVar3._2_2_ = pWVar2->stickerIndices[0];
+        uVar3._4_2_ = pWVar2->stickerIndices[1];
+        uVar3._6_2_ = pWVar2->stickerIndices[2];
+        uVar4 = *(undefined8 *)(pWVar2->stickerIndices + 3);
+        uVar5 = *(undefined8 *)(pWVar2->weaponAttachments + 2);
+        uVar6 = *(undefined8 *)(pWVar2->weaponAttachments + 10);
+        uVar7 = *(undefined8 *)(pWVar2->attachmentVariationIndices + 5);
+        uVar8 = *(undefined8 *)(pWVar2->attachmentVariationIndices + 0xd);
+        uVar9 = *(undefined8 *)(pWVar2->attachmentVariationIndices + 0x15);
+        uVar1._0_1_ = pWVar2->weaponCamo;
+        uVar1._1_1_ = pWVar2->weaponLootId;
+        uVar1._2_1_ = pWVar2->scopeVariation;
+        uVar1._3_1_ = pWVar2->visualAttachmentHighAddr;
       }
-      param_3->weaponIdx = (ushort)uVar4;
-      param_3->stickerIndices[0] = SUB82(uVar4,2);
-      param_3->stickerIndices[1] = SUB82(uVar4,4);
-      param_3->stickerIndices[2] = SUB82(uVar4,6);
-      *(undefined8 *)(param_3->stickerIndices + 3) = uVar5;
-      *(undefined8 *)(param_3->weaponAttachments + 2) = uVar6;
-      *(undefined8 *)(param_3->weaponAttachments + 10) = uVar7;
-      *(undefined8 *)(param_3->attachmentVariationIndices + 5) = uVar8;
-      *(undefined8 *)(param_3->attachmentVariationIndices + 0xd) = uVar9;
-      *(undefined8 *)(param_3->attachmentVariationIndices + 0x15) = uVar10;
-      param_3->weaponCamo = (char)uVar1;
-      param_3->weaponLootId = (char)((uint)uVar1 >> 8);
-      param_3->scopeVariation = (char)((uint)uVar1 >> 0x10);
-      param_3->visualAttachmentHighAddr = (char)((uint)uVar1 >> 0x18);
-      return (uint)(param_3->weaponIdx != 0);
+      offHand->weaponIdx = (ushort)uVar3;
+      offHand->stickerIndices[0] = SUB82(uVar3,2);
+      offHand->stickerIndices[1] = SUB82(uVar3,4);
+      offHand->stickerIndices[2] = SUB82(uVar3,6);
+      *(undefined8 *)(offHand->stickerIndices + 3) = uVar4;
+      *(undefined8 *)(offHand->weaponAttachments + 2) = uVar5;
+      *(undefined8 *)(offHand->weaponAttachments + 10) = uVar6;
+      *(undefined8 *)(offHand->attachmentVariationIndices + 5) = uVar7;
+      *(undefined8 *)(offHand->attachmentVariationIndices + 0xd) = uVar8;
+      *(undefined8 *)(offHand->attachmentVariationIndices + 0x15) = uVar9;
+      offHand->weaponCamo = (char)uVar1;
+      offHand->weaponLootId = (char)((uint)uVar1 >> 8);
+      offHand->scopeVariation = (char)((uint)uVar1 >> 0x10);
+      offHand->visualAttachmentHighAddr = (char)((uint)uVar1 >> 0x18);
+      return (uint)(offHand->weaponIdx != 0);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3ad,
@@ -2319,7 +2320,7 @@ Bot_Weap_FirstAvailableOfType(playerState_s *param_1,bot_grenade_type_t param_2,
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 int __cdecl
-Bot_Weap_GetGrenadeForButton(bot_info_t *param_1,bot_grenade_type_t param_2,Weapon *param_3)
+Bot_Weap_GetGrenadeForButton(bot_info_t *botInfo,bot_grenade_type_t typeDesired,Weapon *offHand)
 
 {
   uint uVar1;
@@ -2328,68 +2329,76 @@ Bot_Weap_GetGrenadeForButton(bot_info_t *param_1,bot_grenade_type_t param_2,Weap
   undefined4 uVar4;
   weapClass_t wVar5;
   int iVar6;
-  GWeaponMap *pGVar7;
-  Weapon *pWVar8;
-  WeaponDef *pWVar9;
+  GWeaponMap *weaponMap;
+  Weapon *pWVar7;
+  WeaponDef *pWVar8;
+  bool bVar9;
   bool bVar10;
-  bool bVar11;
+  undefined8 uVar11;
   undefined8 uVar12;
   undefined8 uVar13;
   undefined8 uVar14;
   undefined8 uVar15;
   undefined8 uVar16;
   undefined8 uVar17;
-  undefined8 uVar18;
   
-  if (param_1 == (bot_info_t *)0x0) {
+  if (botInfo == (bot_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3c5,
                        ASSERT_TYPE_ASSERT,"( botInfo )","%s");
   }
-  if (param_1->playerState == (playerState_s *)0x0) {
+  if (botInfo->playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"( botInfo->playerState )","%s");
   }
-  if (1 < param_2 - BOT_GRENADE_TYPE_LETHAL) {
+  if (1 < typeDesired - BOT_GRENADE_TYPE_LETHAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,
                        "( (typeDesired == BOT_GRENADE_TYPE_LETHAL) || (typeDesired == BOT_GRENADE_TYPE_TACTICAL) )"
                        ,"%s");
   }
-  if (param_3 == (Weapon *)0x0) {
+  if (offHand == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( offHand )","%s");
   }
-  ppVar2 = param_1->playerState;
-  pGVar7 = GWeaponMap::GetInstance();
+  ppVar2 = botInfo->playerState;
+  weaponMap = GWeaponMap::GetInstance();
   if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3ab,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (1 < param_2 - BOT_GRENADE_TYPE_LETHAL) {
+  if (1 < typeDesired - BOT_GRENADE_TYPE_LETHAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3ac,
                        ASSERT_TYPE_ASSERT,
                        "( (typeDesired == BOT_GRENADE_TYPE_LETHAL) || (typeDesired == BOT_GRENADE_TYPE_TACTICAL) )"
                        ,"%s");
   }
-  if (param_3 == (Weapon *)0x0) {
+  if (offHand == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3ad,
                        ASSERT_TYPE_ASSERT,"( offHand )","%s");
   }
   uVar4 = 0;
+  uVar11._0_2_ = 0;
+  uVar11._2_2_ = 0;
+  uVar11._4_2_ = 0;
+  uVar11._6_2_ = 0;
   uVar12._0_2_ = 0;
   uVar12._2_2_ = 0;
   uVar12._4_2_ = 0;
-  uVar12._6_2_ = 0;
-  uVar13._0_2_ = 0;
-  uVar13._2_2_ = 0;
-  uVar13._4_2_ = 0;
+  uVar12._6_1_ = '\0';
+  uVar12._7_1_ = '\0';
+  uVar13._0_1_ = '\0';
+  uVar13._1_1_ = '\0';
+  uVar13._2_1_ = '\0';
+  uVar13._3_1_ = '\0';
+  uVar13._4_1_ = '\0';
+  uVar13._5_1_ = '\0';
   uVar13._6_1_ = '\0';
   uVar13._7_1_ = '\0';
   uVar14._0_1_ = '\0';
@@ -2416,100 +2425,93 @@ Bot_Weap_GetGrenadeForButton(bot_info_t *param_1,bot_grenade_type_t param_2,Weap
   uVar16._5_1_ = '\0';
   uVar16._6_1_ = '\0';
   uVar16._7_1_ = '\0';
-  uVar17._0_1_ = '\0';
-  uVar17._1_1_ = '\0';
-  uVar17._2_1_ = '\0';
-  uVar17._3_1_ = '\0';
-  uVar17._4_1_ = '\0';
-  uVar17._5_1_ = '\0';
-  uVar17._6_1_ = '\0';
-  uVar17._7_1_ = '\0';
-  uVar18 = 0;
-  if ((param_2 == BOT_GRENADE_TYPE_LETHAL) || (param_2 == BOT_GRENADE_TYPE_TACTICAL)) {
-    pWVar8 = PM_Weapon_GetOffHandWeaponForSlot((BgWeaponMap *)pGVar7,ppVar2,(OffhandSlot)param_2);
-    uVar12._0_2_ = pWVar8->weaponIdx;
-    uVar12._2_2_ = pWVar8->stickerIndices[0];
-    uVar12._4_2_ = pWVar8->stickerIndices[1];
-    uVar12._6_2_ = pWVar8->stickerIndices[2];
-    uVar13 = *(undefined8 *)(pWVar8->stickerIndices + 3);
-    uVar14 = *(undefined8 *)(pWVar8->weaponAttachments + 2);
-    uVar15 = *(undefined8 *)(pWVar8->weaponAttachments + 10);
-    uVar16 = *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
-    uVar17 = *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
-    uVar18 = *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
-    uVar4._0_1_ = pWVar8->weaponCamo;
-    uVar4._1_1_ = pWVar8->weaponLootId;
-    uVar4._2_1_ = pWVar8->scopeVariation;
-    uVar4._3_1_ = pWVar8->visualAttachmentHighAddr;
+  uVar17 = 0;
+  if ((typeDesired == BOT_GRENADE_TYPE_LETHAL) || (typeDesired == BOT_GRENADE_TYPE_TACTICAL)) {
+    pWVar7 = PM_Weapon_GetOffHandWeaponForSlot
+                       ((BgWeaponMap *)weaponMap,ppVar2,(OffhandSlot)typeDesired);
+    uVar11._0_2_ = pWVar7->weaponIdx;
+    uVar11._2_2_ = pWVar7->stickerIndices[0];
+    uVar11._4_2_ = pWVar7->stickerIndices[1];
+    uVar11._6_2_ = pWVar7->stickerIndices[2];
+    uVar12 = *(undefined8 *)(pWVar7->stickerIndices + 3);
+    uVar13 = *(undefined8 *)(pWVar7->weaponAttachments + 2);
+    uVar14 = *(undefined8 *)(pWVar7->weaponAttachments + 10);
+    uVar15 = *(undefined8 *)(pWVar7->attachmentVariationIndices + 5);
+    uVar16 = *(undefined8 *)(pWVar7->attachmentVariationIndices + 0xd);
+    uVar17 = *(undefined8 *)(pWVar7->attachmentVariationIndices + 0x15);
+    uVar4._0_1_ = pWVar7->weaponCamo;
+    uVar4._1_1_ = pWVar7->weaponLootId;
+    uVar4._2_1_ = pWVar7->scopeVariation;
+    uVar4._3_1_ = pWVar7->visualAttachmentHighAddr;
   }
-  param_3->weaponIdx = (ushort)uVar12;
-  param_3->stickerIndices[0] = SUB82(uVar12,2);
-  param_3->stickerIndices[1] = SUB82(uVar12,4);
-  param_3->stickerIndices[2] = SUB82(uVar12,6);
-  *(undefined8 *)(param_3->stickerIndices + 3) = uVar13;
-  *(undefined8 *)(param_3->weaponAttachments + 2) = uVar14;
-  *(undefined8 *)(param_3->weaponAttachments + 10) = uVar15;
-  *(undefined8 *)(param_3->attachmentVariationIndices + 5) = uVar16;
-  *(undefined8 *)(param_3->attachmentVariationIndices + 0xd) = uVar17;
-  *(undefined8 *)(param_3->attachmentVariationIndices + 0x15) = uVar18;
-  param_3->weaponCamo = (char)uVar4;
-  param_3->weaponLootId = (char)((uint)uVar4 >> 8);
-  param_3->scopeVariation = (char)((uint)uVar4 >> 0x10);
-  param_3->visualAttachmentHighAddr = (char)((uint)uVar4 >> 0x18);
-  if (param_3->weaponIdx == 0) {
+  offHand->weaponIdx = (ushort)uVar11;
+  offHand->stickerIndices[0] = SUB82(uVar11,2);
+  offHand->stickerIndices[1] = SUB82(uVar11,4);
+  offHand->stickerIndices[2] = SUB82(uVar11,6);
+  *(undefined8 *)(offHand->stickerIndices + 3) = uVar12;
+  *(undefined8 *)(offHand->weaponAttachments + 2) = uVar13;
+  *(undefined8 *)(offHand->weaponAttachments + 10) = uVar14;
+  *(undefined8 *)(offHand->attachmentVariationIndices + 5) = uVar15;
+  *(undefined8 *)(offHand->attachmentVariationIndices + 0xd) = uVar16;
+  *(undefined8 *)(offHand->attachmentVariationIndices + 0x15) = uVar17;
+  offHand->weaponCamo = (char)uVar4;
+  offHand->weaponLootId = (char)((uint)uVar4 >> 8);
+  offHand->scopeVariation = (char)((uint)uVar4 >> 0x10);
+  offHand->visualAttachmentHighAddr = (char)((uint)uVar4 >> 0x18);
+  if (offHand->weaponIdx == 0) {
     return 0;
   }
-  uVar1 = param_1->grenadeFlags;
-  ppVar2 = param_1->playerState;
+  uVar1 = botInfo->grenadeFlags;
+  ppVar2 = botInfo->playerState;
   if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x31e,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_3->weaponIdx == 0) {
+  if (offHand->weaponIdx == 0) {
 LAB_14165166e:
-    bVar10 = false;
+    bVar9 = false;
   }
   else {
-    pWVar9 = Bot_Weap_WeaponDef(ppVar2,param_3);
+    pWVar8 = Bot_Weap_WeaponDef(ppVar2,offHand);
     if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    if ((param_3->weaponIdx == 0) ||
-       (wVar5 = Bot_Weap_Class(ppVar2,param_3), wVar5 != WEAPCLASS_GRENADE)) {
+    if ((offHand->weaponIdx == 0) ||
+       (wVar5 = Bot_Weap_Class(ppVar2,offHand), wVar5 != WEAPCLASS_GRENADE)) {
       if (ppVar2 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x546,ASSERT_TYPE_ASSERT,"( ps )","%s");
       }
-      if ((param_3->weaponIdx == 0) ||
-         (wVar5 = Bot_Weap_Class(ppVar2,param_3), wVar5 != WEAPCLASS_THROWINGKNIFE))
+      if ((offHand->weaponIdx == 0) ||
+         (wVar5 = Bot_Weap_Class(ppVar2,offHand), wVar5 != WEAPCLASS_THROWINGKNIFE))
       goto LAB_14165166e;
     }
-    bVar10 = false;
-    if ((pWVar9->offhandClass & ~OFFHAND_CLASS_COUNT) != OFFHAND_CLASS_NONE) {
-      bVar10 = pWVar9->offhandClass != OFFHAND_CLASS_OTHER;
+    bVar9 = false;
+    if ((pWVar8->offhandClass & ~OFFHAND_CLASS_COUNT) != OFFHAND_CLASS_NONE) {
+      bVar9 = pWVar8->offhandClass != OFFHAND_CLASS_OTHER;
     }
   }
   bVar3 = false;
-  if (param_1->playerState == (playerState_s *)0x0) {
+  if (botInfo->playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x557,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_3->weaponIdx == 0) {
-    bVar11 = false;
+  if (offHand->weaponIdx == 0) {
+    bVar10 = false;
   }
   else {
-    pWVar9 = Bot_Weap_WeaponDef(param_1->playerState,param_3);
-    bVar11 = pWVar9->offhandClass == OFFHAND_CLASS_THROWINGKNIFE;
+    pWVar8 = Bot_Weap_WeaponDef(botInfo->playerState,offHand);
+    bVar10 = pWVar8->offhandClass == OFFHAND_CLASS_THROWINGKNIFE;
   }
-  if ((bVar10) && (!bVar11)) {
+  if ((bVar9) && (!bVar10)) {
     bVar3 = true;
   }
-  iVar6 = Bot_Weap_Ammo(param_1->playerState,param_3);
+  iVar6 = Bot_Weap_Ammo(botInfo->playerState,offHand);
   if ((0 < iVar6) && ((bVar3 || ((uVar1 & 2) != 0)))) {
     return 1;
   }
@@ -2548,38 +2550,38 @@ LAB_14165166e:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 int __cdecl
-Bot_Weap_GrenadeInRange(bot_data_t *param_1,Weapon *param_2,float *param_3,vec3_t *param_4)
+Bot_Weap_GrenadeInRange(bot_data_t *botData,Weapon *weapon,float *outPitch,vec3_t *outLaunchVel)
 
 {
   uint uVar1;
   int iVar2;
   longlong lVar3;
-  playerState_s *ppVar4;
-  gentity_s *pgVar5;
-  gagent_s *pgVar6;
-  gclient_s *pgVar7;
-  undefined1 auVar8 [16];
-  bool bVar9;
-  weapClass_t wVar10;
-  WeaponDef *pWVar11;
-  int iVar12;
-  uint uVar13;
+  playerState_s *ps;
+  gentity_s *attacker;
+  gagent_s *pgVar4;
+  gclient_s *pgVar5;
+  undefined1 auVar6 [16];
+  bool bVar7;
+  weapClass_t wVar8;
+  WeaponDef *pWVar9;
+  int iVar10;
+  uint uVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [16];
   undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [16];
-  float fVar20;
+  float fVar18;
+  float fVar19;
+  undefined1 auVar20 [16];
   float fVar21;
-  undefined1 auVar22 [16];
-  float fVar23;
-  float fVar24;
-  undefined1 auVar25 [64];
-  undefined4 uVar26;
-  undefined4 uVar27;
-  undefined1 auVar28 [64];
-  undefined1 auVar29 [64];
+  float fVar22;
+  undefined1 auVar23 [64];
+  undefined4 uVar24;
+  undefined4 uVar25;
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [64];
   undefined1 auStackY_1a8 [32];
   float local_174;
   float local_170 [2];
@@ -2594,214 +2596,213 @@ Bot_Weap_GrenadeInRange(bot_data_t *param_1,Weapon *param_2,float *param_3,vec3_
   ulonglong local_f0;
   
   local_f0 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_168 = param_3;
-  if (param_1 == (bot_data_t *)0x0) {
+  local_168 = outPitch;
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3df,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  if ((param_1->field1_0x8).botInfo._padding_ == 0) {
+  if ((botData->field1_0x8).botInfo._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3e0,
                        ASSERT_TYPE_ASSERT,"( botData->botInfo.ent )","%s");
   }
-  bVar9 = Com_GameMode_SupportsFeature(GRAVITY_CHANGE_ALLOWED);
-  if (bVar9) {
+  bVar7 = Com_GameMode_SupportsFeature(GRAVITY_CHANGE_ALLOWED);
+  if (bVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3e2,
                        ASSERT_TYPE_ASSERT,
                        "( !Com_GameMode_SupportsFeature( Com_GameMode_Feature::GRAVITY_CHANGE_ALLOWED ) )"
                        ,"%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (outPitch == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x3e5,
                        ASSERT_TYPE_ASSERT,"( outPitch )","%s");
   }
-  AngleVectors((vec3_t *)((param_1->field1_0x8).botInfo._padding_ + 0x13c),&local_140,(vec3_t *)0x0,
+  AngleVectors((vec3_t *)((botData->field1_0x8).botInfo._padding_ + 0x13c),&local_140,(vec3_t *)0x0,
                &local_100);
-  auVar29 = ZEXT464(0x80000000);
-  auVar28 = ZEXT464(0x3f800000);
-  fVar14 = 0.0;
-  if ((*(byte *)((longlong)&param_1->field1_0x8 + 0x6e44) & 2) != 0) {
-    AngleVectors((vec3_t *)((param_1->field1_0x8).botInfo._padding_ + 0x13c),&local_150,
+  auVar27 = ZEXT464(0x80000000);
+  auVar26 = ZEXT464(0x3f800000);
+  fVar12 = 0.0;
+  if ((*(byte *)((longlong)&botData->field1_0x8 + 0x6e44) & 2) != 0) {
+    AngleVectors((vec3_t *)((botData->field1_0x8).botInfo._padding_ + 0x13c),&local_150,
                  (vec3_t *)0x0,(vec3_t *)0x0);
-    lVar3 = (param_1->field1_0x8).botInfo._padding_;
-    fVar20 = *(float *)((longlong)&param_1->field1_0x8 + 0x231c) - *(float *)(lVar3 + 0x130);
-    fVar16 = *(float *)((longlong)&param_1->field1_0x8 + 0x2320) - *(float *)(lVar3 + 0x134);
-    auVar22 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar20 * fVar20));
-    auVar17 = vcmpss_avx(auVar22,auVar29._0_16_,2);
-    auVar17 = vblendvps_avx(auVar22,auVar28._0_16_,auVar17);
-    fVar15 = auVar28._0_4_ / auVar17._0_4_;
-    local_150.v[2] = fVar14;
-    if (fVar16 * fVar15 * local_150.v[1] + fVar20 * fVar15 * local_150.v[0] < 0.995) {
+    lVar3 = (botData->field1_0x8).botInfo._padding_;
+    fVar18 = *(float *)((longlong)&botData->field1_0x8 + 0x231c) - *(float *)(lVar3 + 0x130);
+    fVar14 = *(float *)((longlong)&botData->field1_0x8 + 0x2320) - *(float *)(lVar3 + 0x134);
+    auVar20 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar18 * fVar18));
+    auVar15 = vcmpss_avx(auVar20,auVar27._0_16_,2);
+    auVar15 = vblendvps_avx(auVar20,auVar26._0_16_,auVar15);
+    fVar13 = auVar26._0_4_ / auVar15._0_4_;
+    local_150.v[2] = fVar12;
+    if (fVar14 * fVar13 * local_150.v[1] + fVar18 * fVar13 * local_150.v[0] < 0.995) {
       return 0;
     }
   }
-  ppVar4 = (param_1->field1_0x8).botInfo.playerState;
-  pgVar5 = (gentity_s *)(param_1->field1_0x8).botInfo._padding_;
-  if (ppVar4 == (playerState_s *)0x0) {
+  ps = (botData->field1_0x8).botInfo.playerState;
+  attacker = (gentity_s *)(botData->field1_0x8).botInfo._padding_;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x896,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (pgVar5 == (gentity_s *)0x0) {
+  if (attacker == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x897,
                        ASSERT_TYPE_ASSERT,"( launchingEnt )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     return 0;
   }
-  pWVar11 = Bot_Weap_WeaponDef(ppVar4,param_2);
-  uVar1 = pWVar11->iProjectileSpeedForward;
-  iVar12 = pWVar11->iProjectileSpeed;
-  iVar2 = pWVar11->iProjectileSpeedUp;
-  local_174 = auVar28._0_4_;
+  pWVar9 = Bot_Weap_WeaponDef(ps,weapon);
+  uVar1 = pWVar9->iProjectileSpeedForward;
+  iVar10 = pWVar9->iProjectileSpeed;
+  iVar2 = pWVar9->iProjectileSpeedUp;
+  local_174 = auVar26._0_4_;
   local_170[0] = local_174;
-  G_Missile_GetScriptSpeedScale(pgVar5,param_2,false,local_170,&local_174);
-  uVar13 = (uint)((float)iVar2 * local_174);
-  iVar12 = (int)((float)iVar12 * local_170[0]);
-  if (ppVar4 == (playerState_s *)0x0) {
+  G_Missile_GetScriptSpeedScale(attacker,weapon,false,local_170,&local_174);
+  uVar11 = (uint)((float)iVar2 * local_174);
+  iVar10 = (int)((float)iVar10 * local_170[0]);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if ((param_2->weaponIdx != 0) &&
-     (wVar10 = Bot_Weap_Class(ppVar4,param_2), wVar10 == WEAPCLASS_GRENADE)) {
-    if (pgVar5 == (gentity_s *)0x0) {
+  if ((weapon->weaponIdx != 0) && (wVar8 = Bot_Weap_Class(ps,weapon), wVar8 == WEAPCLASS_GRENADE)) {
+    if (attacker == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x87b,
                          ASSERT_TYPE_ASSERT,"( launchingEnt )","%s");
     }
-    pgVar6 = pgVar5->agent;
-    if (pgVar6 == (gagent_s *)0x0) {
-      pgVar7 = pgVar5->client;
-      if (pgVar7 == (gclient_s *)0x0) goto LAB_1416533cf;
-      fVar20 = pgVar7->grenadeThrowSpeedUpScale;
-      fVar16 = pgVar7->grenadeThrowSpeedScale;
+    pgVar4 = attacker->agent;
+    if (pgVar4 == (gagent_s *)0x0) {
+      pgVar5 = attacker->client;
+      if (pgVar5 == (gclient_s *)0x0) goto LAB_1416533cf;
+      fVar18 = pgVar5->grenadeThrowSpeedUpScale;
+      fVar14 = pgVar5->grenadeThrowSpeedScale;
     }
     else {
-      fVar20 = pgVar6->grenadeThrowSpeedUpScale;
-      fVar16 = pgVar6->grenadeThrowSpeedScale;
+      fVar18 = pgVar4->grenadeThrowSpeedUpScale;
+      fVar14 = pgVar4->grenadeThrowSpeedScale;
     }
-    if (fVar14 < fVar16) {
-      iVar12 = (int)((float)iVar12 * fVar16);
+    if (fVar12 < fVar14) {
+      iVar10 = (int)((float)iVar10 * fVar14);
     }
-    if (fVar14 < fVar20) {
-      uVar13 = (uint)((float)(int)uVar13 * fVar20);
+    if (fVar12 < fVar18) {
+      uVar11 = (uint)((float)(int)uVar11 * fVar18);
     }
   }
 LAB_1416533cf:
-  fVar16 = (float)iVar12;
-  fVar20 = fVar16 * local_140.v[2];
-  local_160.v[0] = local_140.v[0] * fVar16;
-  local_160.v[1] = local_140.v[1] * fVar16;
+  fVar14 = (float)iVar10;
+  fVar18 = fVar14 * local_140.v[2];
+  local_160.v[0] = local_140.v[0] * fVar14;
+  local_160.v[1] = local_140.v[1] * fVar14;
   if (uVar1 != 0) {
-    fVar16 = local_140.v[0] * local_140.v[0] + local_140.v[1] * local_140.v[1];
-    if (fVar16 <= fVar14) {
+    fVar14 = local_140.v[0] * local_140.v[0] + local_140.v[1] * local_140.v[1];
+    if (fVar14 <= fVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                          ASSERT_TYPE_SANITY,"( val > 0 )","%s");
     }
-    auVar22 = vrsqrtss_avx(ZEXT416((uint)fVar16),ZEXT416((uint)fVar16));
-    auVar17 = vcvtdq2ps_avx(ZEXT416(uVar1));
-    local_160.v[1] = local_140.v[1] * auVar22._0_4_ * auVar17._0_4_ + local_160.v[1];
-    local_160.v[0] = local_140.v[0] * auVar22._0_4_ * auVar17._0_4_ + local_160.v[0];
+    auVar20 = vrsqrtss_avx(ZEXT416((uint)fVar14),ZEXT416((uint)fVar14));
+    auVar15 = vcvtdq2ps_avx(ZEXT416(uVar1));
+    local_160.v[1] = local_140.v[1] * auVar20._0_4_ * auVar15._0_4_ + local_160.v[1];
+    local_160.v[0] = local_140.v[0] * auVar20._0_4_ * auVar15._0_4_ + local_160.v[0];
   }
-  fVar16 = local_160.v[1] * local_160.v[1] + local_160.v[0] * local_160.v[0];
-  auVar22 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar16));
-  auVar17 = vcmpss_avx(auVar22,auVar29._0_16_,2);
-  auVar17 = vblendvps_avx(auVar22,auVar28._0_16_,auVar17);
-  fVar15 = auVar28._0_4_ / auVar17._0_4_;
-  local_130.v[0] = fVar15 * local_160.v[0];
-  local_130.v[2] = fVar15 * fVar20;
-  local_130.v[1] = fVar15 * local_160.v[1];
-  auVar17 = vcvtdq2ps_avx(ZEXT416(uVar13));
-  local_160.v[2] = auVar17._0_4_ + fVar20;
-  auVar22 = ZEXT416((uint)SQRT(local_160.v[2] * local_160.v[2] + fVar16));
-  auVar17 = vcmpss_avx(auVar22,auVar29._0_16_,2);
-  auVar17 = vblendvps_avx(auVar22,auVar28._0_16_,auVar17);
-  fVar20 = auVar28._0_4_ / auVar17._0_4_;
-  local_120.v[0] = fVar20 * local_160.v[0];
-  local_120.v[2] = fVar20 * local_160.v[2];
-  local_120.v[1] = local_160.v[1] * fVar20;
-  fVar20 = vectopitch(&local_130);
-  fVar16 = vectopitch(&local_120);
-  lVar3 = (param_1->field1_0x8).botInfo._padding_;
-  fVar20 = (fVar16 - fVar20) * 0.0027777778;
-  auVar17._4_8_ = SUB128(ZEXT812(0),4);
-  auVar17._0_4_ = fVar20 + 0.5;
-  auVar17._12_4_ = 0;
-  auVar22._0_12_ = ZEXT812(0);
-  auVar22._12_4_ = 0;
-  auVar25 = ZEXT1664(auVar22);
-  auVar17 = vroundss_avx(auVar22,auVar17,1);
-  local_174 = (fVar20 - auVar17._0_4_) * 360.0;
-  fVar20 = ((param_1->field1_0x8).botInfo.playerState)->viewHeightCurrent +
+  fVar14 = local_160.v[1] * local_160.v[1] + local_160.v[0] * local_160.v[0];
+  auVar20 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar14));
+  auVar15 = vcmpss_avx(auVar20,auVar27._0_16_,2);
+  auVar15 = vblendvps_avx(auVar20,auVar26._0_16_,auVar15);
+  fVar13 = auVar26._0_4_ / auVar15._0_4_;
+  local_130.v[0] = fVar13 * local_160.v[0];
+  local_130.v[2] = fVar13 * fVar18;
+  local_130.v[1] = fVar13 * local_160.v[1];
+  auVar15 = vcvtdq2ps_avx(ZEXT416(uVar11));
+  local_160.v[2] = auVar15._0_4_ + fVar18;
+  auVar20 = ZEXT416((uint)SQRT(local_160.v[2] * local_160.v[2] + fVar14));
+  auVar15 = vcmpss_avx(auVar20,auVar27._0_16_,2);
+  auVar15 = vblendvps_avx(auVar20,auVar26._0_16_,auVar15);
+  fVar18 = auVar26._0_4_ / auVar15._0_4_;
+  local_120.v[0] = fVar18 * local_160.v[0];
+  local_120.v[2] = fVar18 * local_160.v[2];
+  local_120.v[1] = local_160.v[1] * fVar18;
+  fVar18 = vectopitch(&local_130);
+  fVar14 = vectopitch(&local_120);
+  lVar3 = (botData->field1_0x8).botInfo._padding_;
+  fVar18 = (fVar14 - fVar18) * 0.0027777778;
+  auVar15._4_8_ = SUB128(ZEXT812(0),4);
+  auVar15._0_4_ = fVar18 + 0.5;
+  auVar15._12_4_ = 0;
+  auVar20._0_12_ = ZEXT812(0);
+  auVar20._12_4_ = 0;
+  auVar23 = ZEXT1664(auVar20);
+  auVar15 = vroundss_avx(auVar20,auVar15,1);
+  local_174 = (fVar18 - auVar15._0_4_) * 360.0;
+  fVar18 = ((botData->field1_0x8).botInfo.playerState)->viewHeightCurrent +
            *(float *)(lVar3 + 0x138);
-  fVar15 = fVar20 - *(float *)((longlong)&param_1->field1_0x8 + 0x6dd8);
-  fVar16 = local_160.v[1] * local_160.v[1] + local_160.v[0] * local_160.v[0] +
+  fVar13 = fVar18 - *(float *)((longlong)&botData->field1_0x8 + 0x6dd8);
+  fVar14 = local_160.v[1] * local_160.v[1] + local_160.v[0] * local_160.v[0] +
            local_160.v[2] * local_160.v[2];
-  fVar21 = *(float *)(lVar3 + 0x134) - *(float *)((longlong)&param_1->field1_0x8 + 0x6dd4);
-  fVar23 = *(float *)(lVar3 + 0x130) - *(float *)((longlong)&param_1->field1_0x8 + 0x6dd0);
-  fVar15 = fVar21 * fVar21 + fVar23 * fVar23 + fVar15 * fVar15;
-  fVar20 = fVar16 * fVar16 -
-           ((*(float *)((longlong)&param_1->field1_0x8 + 0x6dd8) - fVar20) * 1600.0 * fVar16 +
-           fVar15 * 640000.0);
-  if (fVar14 <= fVar20) {
-    fVar15 = SQRT(fVar15) * 800.0;
-    fVar20 = fVar16 - SQRT(fVar20);
-    if (fVar15 != fVar14) {
-      if (((uint)fVar20 & 0x7f800000) == 0x7f800000) {
+  fVar19 = *(float *)(lVar3 + 0x134) - *(float *)((longlong)&botData->field1_0x8 + 0x6dd4);
+  fVar21 = *(float *)(lVar3 + 0x130) - *(float *)((longlong)&botData->field1_0x8 + 0x6dd0);
+  fVar13 = fVar19 * fVar19 + fVar21 * fVar21 + fVar13 * fVar13;
+  fVar18 = fVar14 * fVar14 -
+           ((*(float *)((longlong)&botData->field1_0x8 + 0x6dd8) - fVar18) * 1600.0 * fVar14 +
+           fVar13 * 640000.0);
+  if (fVar12 <= fVar18) {
+    fVar13 = SQRT(fVar13) * 800.0;
+    fVar18 = fVar14 - SQRT(fVar18);
+    if (fVar13 != fVar12) {
+      if (((uint)fVar18 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x431,ASSERT_TYPE_ASSERT,"(!IS_NAN( numerator ))","%s");
       }
-      uVar26 = local_160.v[1];
-      uVar27 = local_160.v[0];
-      fVar14 = atanf(fVar20 / fVar15);
-      if (((uint)fVar14 & 0x7f800000) == 0x7f800000) {
+      uVar24 = local_160.v[1];
+      uVar25 = local_160.v[0];
+      fVar12 = atanf(fVar18 / fVar13);
+      if (((uint)fVar12 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x433,ASSERT_TYPE_ASSERT,"(!IS_NAN( launchAngleRad ))","%s");
       }
-      auVar18._4_8_ = SUB128(ZEXT812(0),4);
-      auVar18._0_4_ = fVar14 * -0.15915494 + 0.5;
-      auVar18._12_4_ = 0;
-      auVar17 = vroundss_avx(auVar25._0_16_,auVar18,1);
-      fVar20 = (fVar14 * -0.15915494 - auVar17._0_4_) * 360.0;
-      fVar15 = (fVar20 - local_174) * 0.0027777778;
-      auVar8._8_8_ = 0;
-      auVar8._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar19._4_12_ = SUB1612(auVar8 << 0x40,4);
-      auVar19._0_4_ = fVar15 + 0.5;
-      auVar17 = vroundss_avx(ZEXT816(0),auVar19,1);
-      *local_168 = (fVar15 - auVar17._0_4_) * 360.0;
-      auVar22 = ZEXT416((uint)SQRT((float)uVar26 * (float)uVar26 + (float)uVar27 * (float)uVar27 +
+      auVar16._4_8_ = SUB128(ZEXT812(0),4);
+      auVar16._0_4_ = fVar12 * -0.15915494 + 0.5;
+      auVar16._12_4_ = 0;
+      auVar15 = vroundss_avx(auVar23._0_16_,auVar16,1);
+      fVar18 = (fVar12 * -0.15915494 - auVar15._0_4_) * 360.0;
+      fVar13 = (fVar18 - local_174) * 0.0027777778;
+      auVar6._8_8_ = 0;
+      auVar6._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+      auVar17._4_12_ = SUB1612(auVar6 << 0x40,4);
+      auVar17._0_4_ = fVar13 + 0.5;
+      auVar15 = vroundss_avx(ZEXT816(0),auVar17,1);
+      *local_168 = (fVar13 - auVar15._0_4_) * 360.0;
+      auVar20 = ZEXT416((uint)SQRT((float)uVar24 * (float)uVar24 + (float)uVar25 * (float)uVar25 +
                                    local_160.v[2] * local_160.v[2]));
-      auVar25 = ZEXT1664(auVar22);
-      auVar17 = vcmpss_avx(auVar22,auVar29._0_16_,2);
-      auVar17 = vblendvps_avx(auVar22,auVar28._0_16_,auVar17);
-      fVar21 = auVar28._0_4_ / auVar17._0_4_;
-      fVar15 = fVar21 * (float)uVar27;
-      fVar21 = fVar21 * (float)uVar26;
-      fVar14 = sinf(fVar14);
-      auVar22 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar15 * fVar15 + fVar14 * fVar14));
-      auVar17 = vcmpss_avx(auVar22,auVar29._0_16_,2);
-      auVar17 = vblendvps_avx(auVar22,auVar28._0_16_,auVar17);
-      fVar23 = auVar28._0_4_ / auVar17._0_4_;
-      fVar24 = auVar25._0_4_;
-      param_4->v[0] = fVar23 * fVar15 * fVar24;
-      param_4->v[2] = fVar23 * fVar14 * fVar24;
-      param_4->v[1] = fVar23 * fVar21 * fVar24;
+      auVar23 = ZEXT1664(auVar20);
+      auVar15 = vcmpss_avx(auVar20,auVar27._0_16_,2);
+      auVar15 = vblendvps_avx(auVar20,auVar26._0_16_,auVar15);
+      fVar19 = auVar26._0_4_ / auVar15._0_4_;
+      fVar13 = fVar19 * (float)uVar25;
+      fVar19 = fVar19 * (float)uVar24;
+      fVar12 = sinf(fVar12);
+      auVar20 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar13 * fVar13 + fVar12 * fVar12));
+      auVar15 = vcmpss_avx(auVar20,auVar27._0_16_,2);
+      auVar15 = vblendvps_avx(auVar20,auVar26._0_16_,auVar15);
+      fVar21 = auVar26._0_4_ / auVar15._0_4_;
+      fVar22 = auVar23._0_4_;
+      outLaunchVel->v[0] = fVar21 * fVar13 * fVar22;
+      outLaunchVel->v[2] = fVar21 * fVar12 * fVar22;
+      outLaunchVel->v[1] = fVar21 * fVar19 * fVar22;
       vectoangles(&local_160,&local_110);
-      local_110.v[0] = fVar20;
-      AngleVectors(&local_110,param_4,(vec3_t *)0x0,(vec3_t *)0x0);
-      fVar16 = SQRT(fVar16);
-      param_4->v[0] = fVar16 * param_4->v[0];
-      param_4->v[2] = fVar16 * param_4->v[2];
-      param_4->v[1] = fVar16 * param_4->v[1];
+      local_110.v[0] = fVar18;
+      AngleVectors(&local_110,outLaunchVel,(vec3_t *)0x0,(vec3_t *)0x0);
+      fVar14 = SQRT(fVar14);
+      outLaunchVel->v[0] = fVar14 * outLaunchVel->v[0];
+      outLaunchVel->v[2] = fVar14 * outLaunchVel->v[2];
+      outLaunchVel->v[1] = fVar14 * outLaunchVel->v[1];
       return 1;
     }
   }
@@ -2818,7 +2819,7 @@ LAB_1416533cf:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_BotFacingScriptedGrenadeTarget(bot_data_t *param_1)
+int __cdecl Bot_Weap_BotFacingScriptedGrenadeTarget(bot_data_t *botData)
 
 {
   longlong lVar1;
@@ -2832,21 +2833,21 @@ int __cdecl Bot_Weap_BotFacingScriptedGrenadeTarget(bot_data_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x44d,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  if ((*(byte *)((longlong)&param_1->field1_0x8 + 0x6e44) & 2) == 0) {
+  if ((*(byte *)((longlong)&botData->field1_0x8 + 0x6e44) & 2) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x44e,
                        ASSERT_TYPE_ASSERT,"( botData->botInfo.grenadeFlags & ( 1 << 1 ) )","%s");
   }
-  AngleVectors((vec3_t *)((param_1->field1_0x8).botInfo._padding_ + 0x13c),&local_28,(vec3_t *)0x0,
+  AngleVectors((vec3_t *)((botData->field1_0x8).botInfo._padding_ + 0x13c),&local_28,(vec3_t *)0x0,
                (vec3_t *)0x0);
-  lVar1 = (param_1->field1_0x8).botInfo._padding_;
-  fVar3 = *(float *)((longlong)&param_1->field1_0x8 + 0x2320) - *(float *)(lVar1 + 0x134);
-  fVar4 = *(float *)((longlong)&param_1->field1_0x8 + 0x231c) - *(float *)(lVar1 + 0x130);
+  lVar1 = (botData->field1_0x8).botInfo._padding_;
+  fVar3 = *(float *)((longlong)&botData->field1_0x8 + 0x2320) - *(float *)(lVar1 + 0x134);
+  fVar4 = *(float *)((longlong)&botData->field1_0x8 + 0x231c) - *(float *)(lVar1 + 0x130);
   auVar6 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar4 * fVar4));
   auVar2 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar2);
@@ -2862,29 +2863,29 @@ int __cdecl Bot_Weap_BotFacingScriptedGrenadeTarget(bot_data_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsShortRange(playerState_s *param_1)
+int __cdecl Bot_Weap_IsShortRange(playerState_s *ps)
 
 {
   bool bVar1;
   weapClass_t wVar2;
-  GWeaponMap *pGVar3;
-  Weapon *pWVar4;
-  PlayerEquippedWeaponState *pPVar5;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  PlayerEquippedWeaponState *pPVar3;
   
-  pGVar3 = GWeaponMap::GetInstance();
-  pWVar4 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar3,param_1);
-  if (pGVar3 == (GWeaponMap *)0x0) {
+  weaponMap = GWeaponMap::GetInstance();
+  r_weapon = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+  if (weaponMap == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x46f,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_1 != (playerState_s *)0x0) {
-    bVar1 = BG_Skydive_IsSkydiving(param_1);
-    if ((((bVar1) || (bVar1 = BG_Ladder_IsDualWieldingAllowed(param_1), !bVar1)) ||
-        (pPVar5 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)pGVar3,param_1,pWVar4),
-        pPVar5 == (PlayerEquippedWeaponState *)0x0)) || (pPVar5->dualWielding == false)) {
-      bVar1 = BG_UsingAlternate(param_1);
-      wVar2 = BG_GetWeaponClass(pWVar4,bVar1);
+  if (ps != (playerState_s *)0x0) {
+    bVar1 = BG_Skydive_IsSkydiving(ps);
+    if ((((bVar1) || (bVar1 = BG_Ladder_IsDualWieldingAllowed(ps), !bVar1)) ||
+        (pPVar3 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)weaponMap,ps,r_weapon),
+        pPVar3 == (PlayerEquippedWeaponState *)0x0)) || (pPVar3->dualWielding == false)) {
+      bVar1 = BG_UsingAlternate(ps);
+      wVar2 = BG_GetWeaponClass(r_weapon,bVar1);
       if (wVar2 != WEAPCLASS_SPREAD) {
         return 0;
       }
@@ -2917,26 +2918,26 @@ int __cdecl Bot_Weap_IsShortRange(playerState_s *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsMelee(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_IsMelee(playerState_s *ps,Weapon *weapon)
 
 {
   bool bVar1;
   WeaponDef *pWVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x473,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     return 0;
   }
-  bVar1 = BG_UsingAlternate(param_1);
-  bVar1 = BG_IsRiotShield(param_2,bVar1);
+  bVar1 = BG_UsingAlternate(ps);
+  bVar1 = BG_IsRiotShield(weapon,bVar1);
   if (bVar1) {
     return 1;
   }
-  pWVar2 = Bot_Weap_WeaponDef(param_1,param_2);
+  pWVar2 = Bot_Weap_WeaponDef(ps,weapon);
   return (int)(pWVar2->meleeOnly != false);
 }
 
@@ -2948,19 +2949,19 @@ int __cdecl Bot_Weap_IsMelee(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Bot_Weap_IsHighRecoil(bot_data_t *param_1,Weapon *param_2)
+bool __cdecl Bot_Weap_IsHighRecoil(bot_data_t *botData,Weapon *r_weapon)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
+  bool isAlternate;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  bool bVar4;
-  uint uVar5;
-  int iVar6;
-  GWeaponMap *pGVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  uint bulletNum;
+  int iVar3;
+  GWeaponMap *weaponMap;
+  float fVar4;
+  float fVar5;
+  float fVar6;
   float local_res8 [2];
   float local_res18 [2];
   float local_res20 [2];
@@ -2972,56 +2973,58 @@ bool __cdecl Bot_Weap_IsHighRecoil(bot_data_t *param_1,Weapon *param_2)
   float local_74;
   float local_70 [14];
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x486,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = (botData->field1_0x8).botInfo.playerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x489,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  bVar2 = BG_UsingAlternate(ppVar1);
-  uVar5 = BG_GetShotCountForRecoil(ppVar1);
-  pGVar7 = GWeaponMap::GetInstance();
-  bVar3 = BG_UseAngularGunKick((BgWeaponMap *)pGVar7,ppVar1,param_2,bVar2);
-  fVar10 = 0.5;
-  if (bVar3) {
+  isAlternate = BG_UsingAlternate(ps);
+  bulletNum = BG_GetShotCountForRecoil(ps);
+  weaponMap = GWeaponMap::GetInstance();
+  bVar1 = BG_UseAngularGunKick((BgWeaponMap *)weaponMap,ps,r_weapon,isAlternate);
+  fVar6 = 0.5;
+  if (bVar1) {
     BG_GetAngularGunKickSettings
-              ((BgWeaponMap *)pGVar7,ppVar1,param_2,bVar2,uVar5,local_70,&local_74,local_res20,
-               &local_88,&local_78,&local_7c,&local_80,local_res8,local_res18,&local_84);
-    fVar9 = (local_res20[0] + local_88) * fVar10;
-    fVar8 = (local_res8[0] + local_res18[0]) * fVar10;
-    iVar6 = Bot_Weap_IsDoingADS(param_1);
-    if (iVar6 == 0) {
-      bVar3 = fVar9 < 35.0;
+              ((BgWeaponMap *)weaponMap,ps,r_weapon,isAlternate,bulletNum,local_70,&local_74,
+               local_res20,&local_88,&local_78,&local_7c,&local_80,local_res8,local_res18,&local_84)
+    ;
+    fVar5 = (local_res20[0] + local_88) * fVar6;
+    fVar4 = (local_res8[0] + local_res18[0]) * fVar6;
+    iVar3 = Bot_Weap_IsDoingADS(botData);
+    if (iVar3 == 0) {
+      bVar1 = fVar5 < 35.0;
     }
     else {
-      bVar3 = fVar8 < 25.0;
+      bVar1 = fVar4 < 25.0;
     }
-    if (!bVar3) {
+    if (!bVar1) {
       return true;
     }
   }
-  bVar3 = false;
-  bVar4 = BG_UseAngularViewKick((BgWeaponMap *)pGVar7,ppVar1,param_2,bVar2);
-  if (bVar4) {
+  bVar1 = false;
+  bVar2 = BG_UseAngularViewKick((BgWeaponMap *)weaponMap,ps,r_weapon,isAlternate);
+  if (bVar2) {
     BG_GetAngularViewKickSettings
-              ((BgWeaponMap *)pGVar7,ppVar1,param_2,bVar2,uVar5,local_70,&local_74,local_res20,
-               &local_88,&local_78,&local_7c,&local_80,local_res8,local_res18,&local_84);
-    fVar9 = (local_res20[0] + local_88) * fVar10;
-    fVar10 = (local_res8[0] + local_res18[0]) * fVar10;
-    iVar6 = Bot_Weap_IsDoingADS(param_1);
-    if (iVar6 == 0) {
-      bVar3 = 55.0 <= fVar9;
+              ((BgWeaponMap *)weaponMap,ps,r_weapon,isAlternate,bulletNum,local_70,&local_74,
+               local_res20,&local_88,&local_78,&local_7c,&local_80,local_res8,local_res18,&local_84)
+    ;
+    fVar5 = (local_res20[0] + local_88) * fVar6;
+    fVar6 = (local_res8[0] + local_res18[0]) * fVar6;
+    iVar3 = Bot_Weap_IsDoingADS(botData);
+    if (iVar3 == 0) {
+      bVar1 = 55.0 <= fVar5;
     }
     else {
-      bVar3 = 25.0 <= fVar10;
+      bVar1 = 25.0 <= fVar6;
     }
   }
-  return bVar3;
+  return bVar1;
 }
 
 
@@ -3033,13 +3036,13 @@ bool __cdecl Bot_Weap_IsHighRecoil(bot_data_t *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_Ammo(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_Ammo(playerState_s *ps,Weapon *weapon)
 
 {
   dvar_t *pdVar1;
-  bool bVar2;
-  int iVar3;
-  GWeaponMap *pGVar4;
+  bool isAlternate;
+  int iVar2;
+  GWeaponMap *weaponMap;
   
   pdVar1 = DVARBOOL_bot_SimulateNoAmmo;
   if (DVARBOOL_bot_SimulateNoAmmo == (dvar_t *)0x0) {
@@ -3049,12 +3052,12 @@ int __cdecl Bot_Weap_Ammo(playerState_s *param_1,Weapon *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bot_SimulateNoAmmo);
   if ((pdVar1->current).enabled == false) {
-    iVar3 = Bot_Weap_IsMelee(param_1,param_2);
-    if (iVar3 == 0) {
-      bVar2 = BG_UsingAlternate(param_1);
-      pGVar4 = GWeaponMap::GetInstance();
-      iVar3 = BG_WeaponAmmo((BgWeaponMap *)pGVar4,param_1,param_2,bVar2);
-      return iVar3;
+    iVar2 = Bot_Weap_IsMelee(ps,weapon);
+    if (iVar2 == 0) {
+      isAlternate = BG_UsingAlternate(ps);
+      weaponMap = GWeaponMap::GetInstance();
+      iVar2 = BG_WeaponAmmo((BgWeaponMap *)weaponMap,ps,weapon,isAlternate);
+      return iVar2;
     }
   }
   return 0;
@@ -3071,7 +3074,7 @@ int __cdecl Bot_Weap_Ammo(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_AmmoInClip(playerState_s *param_1,Weapon *param_2,PlayerHandIndex param_3)
+int __cdecl Bot_Weap_AmmoInClip(playerState_s *ps,Weapon *weapon,PlayerHandIndex hand)
 
 {
   dvar_t *pdVar1;
@@ -3091,11 +3094,10 @@ int __cdecl Bot_Weap_AmmoInClip(playerState_s *param_1,Weapon *param_2,PlayerHan
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bot_SimulateNoAmmo);
-  if (((pdVar1->current).enabled == false) &&
-     (iVar3 = Bot_Weap_IsMelee(param_1,param_2), iVar3 == 0)) {
-    bVar2 = BG_UsingAlternate(param_1);
-    if (param_1 != (playerState_s *)0x0) {
-      pAVar4 = BG_AmmoStoreForWeapon(&local_a8,param_2,bVar2);
+  if (((pdVar1->current).enabled == false) && (iVar3 = Bot_Weap_IsMelee(ps,weapon), iVar3 == 0)) {
+    bVar2 = BG_UsingAlternate(ps);
+    if (ps != (playerState_s *)0x0) {
+      pAVar4 = BG_AmmoStoreForWeapon(&local_a8,weapon,bVar2);
       local_68.weapon.weaponIdx = (pAVar4->weapon).weaponIdx;
       local_68.weapon.stickerIndices[0] = (pAVar4->weapon).stickerIndices[0];
       local_68.weapon.stickerIndices[1] = (pAVar4->weapon).stickerIndices[1];
@@ -3111,7 +3113,7 @@ int __cdecl Bot_Weap_AmmoInClip(playerState_s *param_1,Weapon *param_2,PlayerHan
       local_68.weapon.attachmentVariationIndices._21_8_ =
            *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0x15);
       local_68._56_8_ = *(undefined8 *)&(pAVar4->weapon).weaponCamo;
-      iVar3 = BG_GetAmmoInClipForClipType(param_1,&local_68,param_3);
+      iVar3 = BG_GetAmmoInClipForClipType(ps,&local_68,hand);
       return iVar3;
     }
                     /* WARNING: Subroutine does not return */
@@ -3132,7 +3134,7 @@ int __cdecl Bot_Weap_AmmoInClip(playerState_s *param_1,Weapon *param_2,PlayerHan
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_AmmoNotInClip(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_AmmoNotInClip(playerState_s *ps,Weapon *weapon)
 
 {
   dvar_t *pdVar1;
@@ -3153,15 +3155,14 @@ int __cdecl Bot_Weap_AmmoNotInClip(playerState_s *param_1,Weapon *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bot_SimulateNoAmmo);
-  if (((pdVar1->current).enabled == false) &&
-     (iVar3 = Bot_Weap_IsMelee(param_1,param_2), iVar3 == 0)) {
-    bVar2 = BG_UsingAlternate(param_1);
-    if (param_1 == (playerState_s *)0x0) {
+  if (((pdVar1->current).enabled == false) && (iVar3 = Bot_Weap_IsMelee(ps,weapon), iVar3 == 0)) {
+    bVar2 = BG_UsingAlternate(ps);
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x52a,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    pAVar4 = BG_AmmoStoreForWeapon(&local_a8,param_2,bVar2);
+    pAVar4 = BG_AmmoStoreForWeapon(&local_a8,weapon,bVar2);
     local_68.weapon.weaponIdx = (pAVar4->weapon).weaponIdx;
     local_68.weapon.stickerIndices[0] = (pAVar4->weapon).stickerIndices[0];
     local_68.weapon.stickerIndices[1] = (pAVar4->weapon).stickerIndices[1];
@@ -3177,14 +3178,14 @@ int __cdecl Bot_Weap_AmmoNotInClip(playerState_s *param_1,Weapon *param_2)
     local_68.weapon.attachmentVariationIndices._21_8_ =
          *(undefined8 *)((pAVar4->weapon).attachmentVariationIndices + 0x15);
     local_68._56_8_ = *(undefined8 *)&(pAVar4->weapon).weaponCamo;
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x518,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
     uVar5 = 0;
     do {
-      pAVar4 = &(param_1->weapCommon).ammoNotInClip[(int)uVar5].ammoType;
+      pAVar4 = &(ps->weapCommon).ammoNotInClip[(int)uVar5].ammoType;
       iVar3 = BG_IsAmmoCompatible(pAVar4,&local_68);
       if (iVar3 != 0) {
         if (pAVar4 != (AmmoStore *)0x0) {
@@ -3208,36 +3209,36 @@ int __cdecl Bot_Weap_AmmoNotInClip(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-weapType_t __cdecl Bot_Weap_Type(playerState_s *param_1,Weapon *param_2)
+weapType_t __cdecl Bot_Weap_Type(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  int iVar2;
-  weapType_t wVar3;
-  GWeaponMap *pGVar4;
+  bool isAlternate;
+  int iVar1;
+  weapType_t wVar2;
+  GWeaponMap *weaponMap;
   Weapon *_Buf1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x4f7,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x4f8,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  pGVar4 = GWeaponMap::GetInstance();
-  _Buf1 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar4,param_1);
-  iVar2 = memcmp(_Buf1,param_2,0x3c);
-  if (iVar2 == 0) {
-    bVar1 = BG_UsingAlternate(param_1);
+  weaponMap = GWeaponMap::GetInstance();
+  _Buf1 = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+  iVar1 = memcmp(_Buf1,weapon,0x3c);
+  if (iVar1 == 0) {
+    isAlternate = BG_UsingAlternate(ps);
   }
   else {
-    bVar1 = false;
+    isAlternate = false;
   }
-  wVar3 = BG_GetWeaponType(param_2,bVar1);
-  return wVar3;
+  wVar2 = BG_GetWeaponType(weapon,isAlternate);
+  return wVar2;
 }
 
 
@@ -3248,28 +3249,28 @@ weapType_t __cdecl Bot_Weap_Type(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsWeapType(playerState_s *param_1,Weapon *param_2,weapType_t param_3)
+int __cdecl Bot_Weap_IsWeapType(playerState_s *ps,Weapon *weapon,weapType_t weaponTypeChecking)
 
 {
   weapType_t wVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x508,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (WEAPTYPE_EQUIP_DEPLOY < param_3) {
+  if (WEAPTYPE_EQUIP_DEPLOY < weaponTypeChecking) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x509,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( weaponTypeChecking ) < (unsigned)( WEAPTYPE_NUM )",
                        "weaponTypeChecking doesn\'t index WEAPTYPE_NUM\n\t%i not in [0, %i)");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     return 0;
   }
-  wVar1 = Bot_Weap_Type(param_1,param_2);
-  return (int)(wVar1 == param_3);
+  wVar1 = Bot_Weap_Type(ps,weapon);
+  return (int)(wVar1 == weaponTypeChecking);
 }
 
 
@@ -3281,37 +3282,37 @@ int __cdecl Bot_Weap_IsWeapType(playerState_s *param_1,Weapon *param_2,weapType_
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "PenetrateType": Some values do not have unique names */
 
-PenetrateType __cdecl Bot_Weap_PenetrateType(playerState_s *param_1,Weapon *param_2)
+PenetrateType __cdecl Bot_Weap_PenetrateType(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  int iVar2;
-  weapType_t wVar3;
-  PenetrateType PVar4;
-  GWeaponMap *pGVar5;
+  bool isAlternate;
+  int iVar1;
+  weapType_t wVar2;
+  PenetrateType PVar3;
+  GWeaponMap *weaponMap;
   Weapon *_Buf1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x519,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x51a,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  bVar1 = false;
-  pGVar5 = GWeaponMap::GetInstance();
-  _Buf1 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar5,param_1);
-  iVar2 = memcmp(_Buf1,param_2,0x3c);
-  if (iVar2 == 0) {
-    bVar1 = BG_UsingAlternate(param_1);
+  isAlternate = false;
+  weaponMap = GWeaponMap::GetInstance();
+  _Buf1 = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+  iVar1 = memcmp(_Buf1,weapon,0x3c);
+  if (iVar1 == 0) {
+    isAlternate = BG_UsingAlternate(ps);
   }
-  wVar3 = BG_GetWeaponType(param_2,bVar1);
-  if (wVar3 == WEAPTYPE_BULLET) {
-    PVar4 = BG_GetPenetrateType(param_2,bVar1);
-    return PVar4;
+  wVar2 = BG_GetWeaponType(weapon,isAlternate);
+  if (wVar2 == WEAPTYPE_BULLET) {
+    PVar3 = BG_GetPenetrateType(weapon,isAlternate);
+    return PVar3;
   }
   return PENETRATE_TYPE_NONE;
 }
@@ -3324,36 +3325,36 @@ PenetrateType __cdecl Bot_Weap_PenetrateType(playerState_s *param_1,Weapon *para
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-weapClass_t __cdecl Bot_Weap_Class(playerState_s *param_1,Weapon *param_2)
+weapClass_t __cdecl Bot_Weap_Class(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  int iVar2;
-  weapClass_t wVar3;
-  GWeaponMap *pGVar4;
+  bool isAlternate;
+  int iVar1;
+  weapClass_t wVar2;
+  GWeaponMap *weaponMap;
   Weapon *_Buf1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x535,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x536,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  pGVar4 = GWeaponMap::GetInstance();
-  _Buf1 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar4,param_1);
-  iVar2 = memcmp(_Buf1,param_2,0x3c);
-  if (iVar2 == 0) {
-    bVar1 = BG_UsingAlternate(param_1);
+  weaponMap = GWeaponMap::GetInstance();
+  _Buf1 = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+  iVar1 = memcmp(_Buf1,weapon,0x3c);
+  if (iVar1 == 0) {
+    isAlternate = BG_UsingAlternate(ps);
   }
   else {
-    bVar1 = false;
+    isAlternate = false;
   }
-  wVar3 = BG_GetWeaponClass(param_2,bVar1);
-  return wVar3;
+  wVar2 = BG_GetWeaponClass(weapon,isAlternate);
+  return wVar2;
 }
 
 
@@ -3364,28 +3365,28 @@ weapClass_t __cdecl Bot_Weap_Class(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsWeapClass(playerState_s *param_1,Weapon *param_2,weapClass_t param_3)
+int __cdecl Bot_Weap_IsWeapClass(playerState_s *ps,Weapon *weapon,weapClass_t weaponClassChecking)
 
 {
   weapClass_t wVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (WEAPCLASS_NONE < param_3) {
+  if (WEAPCLASS_NONE < weaponClassChecking) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x547,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( weaponClassChecking ) < (unsigned)( WEAPCLASS_NUM )",
                        "weaponClassChecking doesn\'t index WEAPCLASS_NUM\n\t%i not in [0, %i)");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     return 0;
   }
-  wVar1 = Bot_Weap_Class(param_1,param_2);
-  return (int)(wVar1 == param_3);
+  wVar1 = Bot_Weap_Class(ps,weapon);
+  return (int)(wVar1 == weaponClassChecking);
 }
 
 
@@ -3409,17 +3410,18 @@ int __cdecl Bot_Weap_IsWeapClass(playerState_s *param_1,Weapon *param_2,weapClas
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsOffhandClass(playerState_s *param_1,Weapon *param_2,OffhandClass param_3)
+int __cdecl
+Bot_Weap_IsOffhandClass(playerState_s *ps,Weapon *weapon,OffhandClass offhandClassChecking)
 
 {
   WeaponDef *pWVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x557,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (OFFHAND_CLASS_OTHER < param_3) {
+  if (OFFHAND_CLASS_OTHER < offhandClassChecking) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x558,
                        ASSERT_TYPE_ASSERT,
@@ -3427,11 +3429,11 @@ int __cdecl Bot_Weap_IsOffhandClass(playerState_s *param_1,Weapon *param_2,Offha
                        "offhandClassChecking doesn\'t index OFFHAND_CLASS_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     return 0;
   }
-  pWVar1 = Bot_Weap_WeaponDef(param_1,param_2);
-  return (int)(pWVar1->offhandClass == param_3);
+  pWVar1 = Bot_Weap_WeaponDef(ps,weapon);
+  return (int)(pWVar1->offhandClass == offhandClassChecking);
 }
 
 
@@ -3467,31 +3469,31 @@ int __cdecl Bot_Weap_IsOffhandClass(playerState_s *param_1,Weapon *param_2,Offha
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Bot_Weap_UpdateReload(bot_data_t *param_1,usercmd_s *param_2)
+int __cdecl Bot_Weap_UpdateReload(bot_data_t *botData,usercmd_s *cmd)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  PlayerHandIndex PVar5;
+  PlayerHandIndex hand;
+  int iVar4;
+  uint uVar5;
   int iVar6;
-  uint uVar7;
+  int iVar7;
   int iVar8;
   int iVar9;
-  int iVar10;
-  int iVar11;
-  GWeaponMap *pGVar12;
-  Weapon *pWVar13;
-  GWeaponMap *pGVar14;
-  AmmoStore *pAVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  ulonglong uVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
+  GWeaponMap *weaponMap;
+  Weapon *weapon;
+  GWeaponMap *weaponMap_00;
+  AmmoStore *pAVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  float fVar14;
+  float fVar15;
+  float fVar16;
+  float fVar17;
   undefined1 auStackY_178 [32];
   AmmoStore local_118;
   AmmoStore local_d8;
@@ -3499,132 +3501,132 @@ int __cdecl Bot_Weap_UpdateReload(bot_data_t *param_1,usercmd_s *param_2)
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x568,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  pGVar12 = GWeaponMap::GetInstance();
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  pWVar13 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar12,ppVar1);
-  if (ppVar1 == (playerState_s *)0x0) {
+  weaponMap = GWeaponMap::GetInstance();
+  ps = (botData->field1_0x8).botInfo.playerState;
+  weapon = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x9c0,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pGVar14 = GWeaponMap::GetInstance();
-  PVar5 = BG_PlayerLastWeaponHandForViewWeapon((BgWeaponMap *)pGVar14,ppVar1);
-  if (((pWVar13->weaponIdx != 0) && (iVar6 = Bot_Weap_WeaponUsesAmmo(ppVar1,pWVar13), iVar6 != 0))
-     && (bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                 ::TestFlagInternal(&(ppVar1->weapCommon).weapFlags,ACTIVE,0x1a), !bVar3)) {
-    uVar7 = Bot_Weap_GetWeaponStateForViewWeapon(ppVar1);
-    pdVar2 = DVARBOOL_bot_SimulateNoAmmo;
+  weaponMap_00 = GWeaponMap::GetInstance();
+  hand = BG_PlayerLastWeaponHandForViewWeapon((BgWeaponMap *)weaponMap_00,ps);
+  if (((weapon->weaponIdx != 0) && (iVar4 = Bot_Weap_WeaponUsesAmmo(ps,weapon), iVar4 != 0)) &&
+     (bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+              ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x1a), !bVar2)) {
+    uVar5 = Bot_Weap_GetWeaponStateForViewWeapon(ps);
+    pdVar1 = DVARBOOL_bot_SimulateNoAmmo;
     if (DVARBOOL_bot_SimulateNoAmmo == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bot_SimulateNoAmmo);
-    if ((pdVar2->current).enabled == false) {
-      iVar6 = Bot_Weap_IsMelee(ppVar1,pWVar13);
-      if (iVar6 == 0) {
-        bVar3 = BG_UsingAlternate(ppVar1);
-        if (ppVar1 == (playerState_s *)0x0) {
+    if ((pdVar1->current).enabled == false) {
+      iVar4 = Bot_Weap_IsMelee(ps,weapon);
+      if (iVar4 == 0) {
+        bVar2 = BG_UsingAlternate(ps);
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x52a,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        pAVar15 = BG_AmmoStoreForWeapon(&local_118,pWVar13,bVar3);
-        local_d8.weapon.weaponIdx = (pAVar15->weapon).weaponIdx;
-        local_d8.weapon.stickerIndices[0] = (pAVar15->weapon).stickerIndices[0];
-        local_d8.weapon.stickerIndices[1] = (pAVar15->weapon).stickerIndices[1];
-        local_d8.weapon.stickerIndices[2] = (pAVar15->weapon).stickerIndices[2];
-        local_d8.weapon._8_8_ = *(undefined8 *)((pAVar15->weapon).stickerIndices + 3);
+        pAVar10 = BG_AmmoStoreForWeapon(&local_118,weapon,bVar2);
+        local_d8.weapon.weaponIdx = (pAVar10->weapon).weaponIdx;
+        local_d8.weapon.stickerIndices[0] = (pAVar10->weapon).stickerIndices[0];
+        local_d8.weapon.stickerIndices[1] = (pAVar10->weapon).stickerIndices[1];
+        local_d8.weapon.stickerIndices[2] = (pAVar10->weapon).stickerIndices[2];
+        local_d8.weapon._8_8_ = *(undefined8 *)((pAVar10->weapon).stickerIndices + 3);
         local_d8.weapon.weaponAttachments._2_8_ =
-             *(undefined8 *)((pAVar15->weapon).weaponAttachments + 2);
-        local_d8.weapon._24_8_ = *(undefined8 *)((pAVar15->weapon).weaponAttachments + 10);
+             *(undefined8 *)((pAVar10->weapon).weaponAttachments + 2);
+        local_d8.weapon._24_8_ = *(undefined8 *)((pAVar10->weapon).weaponAttachments + 10);
         local_d8.weapon.attachmentVariationIndices._5_8_ =
-             *(undefined8 *)((pAVar15->weapon).attachmentVariationIndices + 5);
+             *(undefined8 *)((pAVar10->weapon).attachmentVariationIndices + 5);
         local_d8.weapon.attachmentVariationIndices._13_8_ =
-             *(undefined8 *)((pAVar15->weapon).attachmentVariationIndices + 0xd);
+             *(undefined8 *)((pAVar10->weapon).attachmentVariationIndices + 0xd);
         local_d8.weapon.attachmentVariationIndices._21_8_ =
-             *(undefined8 *)((pAVar15->weapon).attachmentVariationIndices + 0x15);
-        local_d8._56_8_ = *(undefined8 *)&(pAVar15->weapon).weaponCamo;
-        if (ppVar1 == (playerState_s *)0x0) {
+             *(undefined8 *)((pAVar10->weapon).attachmentVariationIndices + 0x15);
+        local_d8._56_8_ = *(undefined8 *)&(pAVar10->weapon).weaponCamo;
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x518,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        uVar17 = 0;
-        iVar6 = 0;
+        uVar12 = 0;
+        iVar4 = 0;
         do {
-          pAVar15 = &(ppVar1->weapCommon).ammoNotInClip[(int)uVar17].ammoType;
-          iVar8 = BG_IsAmmoCompatible(pAVar15,&local_d8);
-          if (iVar8 != 0) {
-            if (pAVar15 != (AmmoStore *)0x0) {
-              iVar6._0_2_ = pAVar15[1].weapon.weaponIdx;
-              iVar6._2_2_ = pAVar15[1].weapon.stickerIndices[0];
+          pAVar10 = &(ps->weapCommon).ammoNotInClip[(int)uVar12].ammoType;
+          iVar6 = BG_IsAmmoCompatible(pAVar10,&local_d8);
+          if (iVar6 != 0) {
+            if (pAVar10 != (AmmoStore *)0x0) {
+              iVar4._0_2_ = pAVar10[1].weapon.weaponIdx;
+              iVar4._2_2_ = pAVar10[1].weapon.stickerIndices[0];
             }
             break;
           }
-          uVar17 = uVar17 + 1;
-        } while (uVar17 < 0xf);
+          uVar12 = uVar12 + 1;
+        } while (uVar12 < 0xf);
       }
       else {
-        iVar6 = 0;
+        iVar4 = 0;
       }
     }
     else {
-      iVar6 = 0;
+      iVar4 = 0;
     }
-    uVar16 = 0;
-    bVar3 = true;
-    if ((0x3b < uVar7) || ((0xc01000001c30001U >> ((longlong)(int)uVar7 & 0x3fU) & 1) == 0)) {
-      bVar3 = false;
+    uVar11 = 0;
+    bVar2 = true;
+    if ((0x3b < uVar5) || ((0xc01000001c30001U >> ((longlong)(int)uVar5 & 0x3fU) & 1) == 0)) {
+      bVar2 = false;
     }
-    iVar8 = Bot_CanSeeAndCanFireOnEnemy(param_1);
-    iVar9 = Bot_IsForcedFiring(param_1);
-    bVar4 = BG_UsingAlternate(ppVar1);
-    iVar10 = BG_WeaponIsClipOnly(pWVar13,bVar4);
-    bVar4 = BG_CanSprintReload(ppVar1);
-    if (bVar4) {
-      if ((!bVar3) && (2 < uVar7 - 0x22)) {
+    iVar6 = Bot_CanSeeAndCanFireOnEnemy(botData);
+    iVar7 = Bot_IsForcedFiring(botData);
+    bVar3 = BG_UsingAlternate(ps);
+    iVar8 = BG_WeaponIsClipOnly(weapon,bVar3);
+    bVar3 = BG_CanSprintReload(ps);
+    if (bVar3) {
+      if ((!bVar2) && (2 < uVar5 - 0x22)) {
         return 0;
       }
     }
-    else if (!bVar3) {
+    else if (!bVar2) {
       return 0;
     }
-    if ((((iVar10 == 0) && (iVar6 != 0)) && (iVar8 == 0)) && (iVar9 == 0)) {
-      iVar8 = Bot_Weap_ReloadTime(ppVar1,pWVar13);
-      bVar3 = BG_UsingAlternate(ppVar1);
-      iVar9 = BG_GetClipLowAmmo(ppVar1,pWVar13,bVar3);
-      iVar10 = Bot_Weap_AmmoInClip(ppVar1,pWVar13,PVar5);
-      iVar6 = 999;
-      if (iVar10 < 999) {
-        iVar6 = iVar10;
+    if ((((iVar8 == 0) && (iVar4 != 0)) && (iVar6 == 0)) && (iVar7 == 0)) {
+      iVar6 = Bot_Weap_ReloadTime(ps,weapon);
+      bVar2 = BG_UsingAlternate(ps);
+      iVar7 = BG_GetClipLowAmmo(ps,weapon,bVar2);
+      iVar8 = Bot_Weap_AmmoInClip(ps,weapon,hand);
+      iVar4 = 999;
+      if (iVar8 < 999) {
+        iVar4 = iVar8;
       }
-      bVar3 = BG_UsingAlternate(ppVar1);
-      iVar11 = BG_GetClipSize(ppVar1,pWVar13,bVar3);
-      iVar10 = 999;
-      if (iVar11 < 999) {
-        iVar10 = iVar11;
+      bVar2 = BG_UsingAlternate(ps);
+      iVar9 = BG_GetClipSize(ps,weapon,bVar2);
+      iVar8 = 999;
+      if (iVar9 < 999) {
+        iVar8 = iVar9;
       }
-      fVar21 = (float)iVar10;
-      fVar22 = 0.0;
-      if (iVar10 < 1) {
+      fVar16 = (float)iVar8;
+      fVar17 = 0.0;
+      if (iVar8 < 1) {
         local_98[2] = 0.0;
       }
       else {
-        iVar11 = 999;
-        if (iVar9 < 999) {
-          iVar11 = iVar9;
+        iVar9 = 999;
+        if (iVar7 < 999) {
+          iVar9 = iVar7;
         }
-        local_98[2] = (float)iVar11 / fVar21;
+        local_98[2] = (float)iVar9 / fVar16;
       }
-      if (iVar6 < iVar10) {
+      if (iVar4 < iVar8) {
         local_98[0] = 0.1;
-        if (iVar8 < 0xbb9) {
+        if (iVar6 < 0xbb9) {
           local_98[3] = 1.0;
           local_98[1] = local_98[2];
           local_98[2] = local_98[2] * 1.5;
@@ -3634,38 +3636,38 @@ int __cdecl Bot_Weap_UpdateReload(bot_data_t *param_1,usercmd_s *param_2)
           local_98[3] = local_98[2] * 1.5;
         }
         local_98[4] = 1.0;
-        fVar19 = BG_GetReloadTimeScale((BgWeaponMap *)pGVar12,ppVar1,pWVar13,false,iVar6,false);
-        if (fVar19 <= fVar22) {
+        fVar14 = BG_GetReloadTimeScale((BgWeaponMap *)weaponMap,ps,weapon,false,iVar4,false);
+        if (fVar14 <= fVar17) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                              0x5be,ASSERT_TYPE_ASSERT,"(reloadTimeScaler > 0.0f)","%s");
         }
-        if (iVar8 < 0xbb9) {
-          fVar19 = fVar19 * (param_1->botMatchData).intelligentReload;
+        if (iVar6 < 0xbb9) {
+          fVar14 = fVar14 * (botData->botMatchData).intelligentReload;
         }
-        fVar22 = 0.05;
-        uVar18 = uVar16;
-        iVar8 = level.time;
+        fVar17 = 0.05;
+        uVar13 = uVar11;
+        iVar6 = level.time;
         do {
-          iVar9 = (int)(fVar21 * *(float *)((longlong)local_98 + uVar18));
-          if (iVar10 < iVar9) {
-            iVar9 = iVar10;
+          iVar7 = (int)(fVar16 * *(float *)((longlong)local_98 + uVar13));
+          if (iVar8 < iVar7) {
+            iVar7 = iVar8;
           }
-          if (iVar9 < 1) {
-            iVar9 = 1;
+          if (iVar7 < 1) {
+            iVar7 = 1;
           }
-          if (((iVar6 < iVar9) &&
-              (iVar9 = (int)((float)*(int *)((longlong)RELOAD_THRESHOLD_TIME + uVar18) * fVar19),
-              iVar9 < iVar8 - (param_1->field1_0x8).botInfo.enemyTrack.lastVisTime)) &&
-             ((iVar9 < iVar8 - (param_1->field1_0x8).botInfo.enemyTrack.awareTime &&
-              (fVar20 = G_random(), iVar8 = level.time, fVar20 < fVar22)))) {
-            param_2->buttons = param_2->buttons | 0x10;
+          if (((iVar4 < iVar7) &&
+              (iVar7 = (int)((float)*(int *)((longlong)RELOAD_THRESHOLD_TIME + uVar13) * fVar14),
+              iVar7 < iVar6 - (botData->field1_0x8).botInfo.enemyTrack.lastVisTime)) &&
+             ((iVar7 < iVar6 - (botData->field1_0x8).botInfo.enemyTrack.awareTime &&
+              (fVar15 = G_random(), iVar6 = level.time, fVar15 < fVar17)))) {
+            cmd->buttons = cmd->buttons | 0x10;
             return 1;
           }
-          uVar7 = (int)uVar16 + 1;
-          uVar16 = (ulonglong)uVar7;
-          uVar18 = uVar18 + 4;
-        } while ((int)uVar7 < 5);
+          uVar5 = (int)uVar11 + 1;
+          uVar11 = (ulonglong)uVar5;
+          uVar13 = uVar13 + 4;
+        } while ((int)uVar5 < 5);
       }
     }
   }
@@ -3680,18 +3682,18 @@ int __cdecl Bot_Weap_UpdateReload(bot_data_t *param_1,usercmd_s *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Bot_Weap_FireWaitArcCos(playerState_s *param_1,Weapon *param_2)
+float __cdecl Bot_Weap_FireWaitArcCos(playerState_s *ps,Weapon *weapon)
 
 {
   weapClass_t wVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x5dd,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx != 0) {
-    wVar1 = Bot_Weap_Class(param_1,param_2);
+  if (weapon->weaponIdx != 0) {
+    wVar1 = Bot_Weap_Class(ps,weapon);
     switch(wVar1) {
     case WEAPCLASS_RIFLE:
     case WEAPCLASS_PISTOL:
@@ -3730,22 +3732,22 @@ float __cdecl Bot_Weap_FireWaitArcCos(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_HasOverlay(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_HasOverlay(playerState_s *ps,Weapon *weapon)
 
 {
   WeaponDef *pWVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x601,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x602,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  pWVar1 = Bot_Weap_WeaponDef(param_1,param_2);
+  pWVar1 = Bot_Weap_WeaponDef(ps,weapon);
   return (int)((pWVar1->overlay).shaderMat != (Material *)0x0);
 }
 
@@ -3770,22 +3772,22 @@ int __cdecl Bot_Weap_HasOverlay(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsCookable(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_IsCookable(playerState_s *ps,Weapon *weapon)
 
 {
   WeaponDef *pWVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x615,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x616,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  pWVar1 = Bot_Weap_WeaponDef(param_1,param_2);
+  pWVar1 = Bot_Weap_WeaponDef(ps,weapon);
   return (int)(pWVar1->bCookOffHold != false);
 }
 
@@ -3810,41 +3812,41 @@ int __cdecl Bot_Weap_IsCookable(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsADSWeapon(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_IsADSWeapon(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  byte bVar2;
-  weapClass_t wVar3;
-  WeaponDef *pWVar4;
+  bool isAlternate;
+  byte bVar1;
+  weapClass_t wVar2;
+  WeaponDef *pWVar3;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x623,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x624,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx != 0) {
-    wVar3 = Bot_Weap_Class(param_1,param_2);
-    if (wVar3 == WEAPCLASS_TURRET) {
-      pWVar4 = Bot_Weap_WeaponDef(param_1,param_2);
-      bVar2 = pWVar4->turretADSEnabled;
+  if (weapon->weaponIdx != 0) {
+    wVar2 = Bot_Weap_Class(ps,weapon);
+    if (wVar2 == WEAPCLASS_TURRET) {
+      pWVar3 = Bot_Weap_WeaponDef(ps,weapon);
+      bVar1 = pWVar3->turretADSEnabled;
       goto LAB_141654d5d;
     }
   }
-  bVar1 = BG_UsingAlternate(param_1);
-  bVar2 = BG_IsAimDownSight(param_2,bVar1);
+  isAlternate = BG_UsingAlternate(ps);
+  bVar1 = BG_IsAimDownSight(weapon,isAlternate);
 LAB_141654d5d:
-  return (uint)bVar2;
+  return (uint)bVar1;
 }
 
 
@@ -3868,22 +3870,22 @@ LAB_141654d5d:
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsADSOnlyWeapon(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_IsADSOnlyWeapon(playerState_s *ps,Weapon *weapon)
 
 {
   WeaponDef *pWVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x638,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x639,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  pWVar1 = Bot_Weap_WeaponDef(param_1,param_2);
+  pWVar1 = Bot_Weap_WeaponDef(ps,weapon);
   return (int)(pWVar1->adsFireOnly != false);
 }
 
@@ -3895,18 +3897,18 @@ int __cdecl Bot_Weap_IsADSOnlyWeapon(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsDoingADS(bot_data_t *param_1)
+int __cdecl Bot_Weap_IsDoingADS(bot_data_t *botData)
 
 {
   playerState_s *ppVar1;
   bool bVar2;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x648,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
+  ppVar1 = (botData->field1_0x8).botInfo.playerState;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x64b,
@@ -3932,28 +3934,28 @@ int __cdecl Bot_Weap_IsDoingADS(bot_data_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_ADSAllowed(bot_data_t *param_1)
+int __cdecl Bot_Weap_ADSAllowed(bot_data_t *botData)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
+  playerState_s *ps;
+  bool bVar1;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x656,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = (botData->field1_0x8).botInfo.playerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x659,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  bVar2 = BG_IsUsingOffhandGestureWeapon(ppVar1);
-  if (!bVar2) {
-    bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-            ::TestFlagInternal(&(ppVar1->weapCommon).weapFlags,ACTIVE,5);
-    if (!bVar2) {
+  bVar1 = BG_IsUsingOffhandGestureWeapon(ps);
+  if (!bVar1) {
+    bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+            ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,5);
+    if (!bVar1) {
       return 1;
     }
   }
@@ -3981,31 +3983,31 @@ int __cdecl Bot_Weap_ADSAllowed(bot_data_t *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Bot_Weap_GetWeaponFOV(playerState_s *param_1,Weapon *param_2)
+float __cdecl Bot_Weap_GetWeaponFOV(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  weapClass_t wVar2;
-  WeaponDef *pWVar3;
-  GHandler *pGVar4;
-  float fVar5;
+  bool isAlternate;
+  weapClass_t wVar1;
+  WeaponDef *pWVar2;
+  GHandler *handler;
+  float fVar3;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x66a,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx != 0) {
-    wVar2 = Bot_Weap_Class(param_1,param_2);
-    if (wVar2 == WEAPCLASS_TURRET) {
-      pWVar3 = Bot_Weap_WeaponDef(param_1,param_2);
-      return pWVar3->turretFovADS;
+  if (weapon->weaponIdx != 0) {
+    wVar1 = Bot_Weap_Class(ps,weapon);
+    if (wVar1 == WEAPCLASS_TURRET) {
+      pWVar2 = Bot_Weap_WeaponDef(ps,weapon);
+      return pWVar2->turretFovADS;
     }
   }
-  bVar1 = BG_UsingAlternate(param_1);
-  pGVar4 = GHandler::getHandler();
-  fVar5 = BG_ADSZoomFov((BgHandler *)pGVar4,param_1,param_2,bVar1);
-  return fVar5;
+  isAlternate = BG_UsingAlternate(ps);
+  handler = GHandler::getHandler();
+  fVar3 = BG_ADSZoomFov((BgHandler *)handler,ps,weapon,isAlternate);
+  return fVar3;
 }
 
 
@@ -4016,50 +4018,50 @@ float __cdecl Bot_Weap_GetWeaponFOV(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-Weapon * __cdecl Bot_Weap_GetPrimaryWeapon(playerState_s *param_1,Weapon *param_2)
+Weapon * __cdecl Bot_Weap_GetPrimaryWeapon(playerState_s *ps,Weapon *currentWeapon)
 
 {
   weapClass_t wVar1;
   Weapon *pWVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x68d,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (currentWeapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x68e,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( currentWeapon ) )","%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if ((param_2->weaponIdx == 0) ||
-     (wVar1 = Bot_Weap_Class(param_1,param_2), wVar1 != WEAPCLASS_GRENADE)) {
-    if (param_1 == (playerState_s *)0x0) {
+  if ((currentWeapon->weaponIdx == 0) ||
+     (wVar1 = Bot_Weap_Class(ps,currentWeapon), wVar1 != WEAPCLASS_GRENADE)) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    if (param_2->weaponIdx == 0) goto LAB_141652ac4;
-    wVar1 = Bot_Weap_Class(param_1,param_2);
+    if (currentWeapon->weaponIdx == 0) goto LAB_141652ac4;
+    wVar1 = Bot_Weap_Class(ps,currentWeapon);
     if (wVar1 == WEAPCLASS_THROWINGKNIFE) goto LAB_141652aa8;
   }
   else {
 LAB_141652aa8:
-    pWVar2 = Bot_Weap_GetEquippedTypeClass(param_1,WEAPINVENTORY_PRIMARY,0xffffff5f);
+    pWVar2 = Bot_Weap_GetEquippedTypeClass(ps,WEAPINVENTORY_PRIMARY,0xffffff5f);
     if (pWVar2->weaponIdx != 0) {
       return pWVar2;
     }
   }
-  if (param_2->weaponIdx != 0) {
-    return param_2;
+  if (currentWeapon->weaponIdx != 0) {
+    return currentWeapon;
   }
 LAB_141652ac4:
-  pWVar2 = Bot_Weap_GetEquippedTypeClass(param_1,WEAPINVENTORY_PRIMARY,0xffffffff);
+  pWVar2 = Bot_Weap_GetEquippedTypeClass(ps,WEAPINVENTORY_PRIMARY,0xffffffff);
   return pWVar2;
 }
 
@@ -4086,41 +4088,40 @@ LAB_141652ac4:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-Bot_Weap_VerifyWeaponDamageRanges
-          (playerState_s *param_1,Weapon *param_2,float param_3,float param_4)
+Bot_Weap_VerifyWeaponDamageRanges(playerState_s *ps,Weapon *weapon,float minRange,float maxRange)
 
 {
   bool bVar1;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *pGVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x6a7,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x6a8,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  if (0.0 <= param_3) {
-    if (param_4 <= 30000.0) {
+  if (0.0 <= minRange) {
+    if (maxRange <= 30000.0) {
       return;
     }
-    if (param_1 != (playerState_s *)0x0) {
-      pGVar2 = &(param_1->weapCommon).weapFlags;
+    if (ps != (playerState_s *)0x0) {
+      pGVar2 = &(ps->weapCommon).weapFlags;
       bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
               ::TestFlagInternal(pGVar2,ACTIVE,0x22);
       if (((!bVar1) &&
           (bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                   ::TestFlagInternal(pGVar2,ACTIVE,0x11), !bVar1)) &&
-         (param_1 != (playerState_s *)0x0)) {
+                   ::TestFlagInternal(pGVar2,ACTIVE,0x11), !bVar1)) && (ps != (playerState_s *)0x0))
+      {
         GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
         TestFlagInternal(pGVar2,ACTIVE,0x1b);
       }
     }
-    if (param_2->weaponIdx <= bg_lastParsedWeaponIndex) {
-      if (bg_weaponCompleteDefs[param_2->weaponIdx] != (WeaponCompleteDef *)0x0) {
+    if (weapon->weaponIdx <= bg_lastParsedWeaponIndex) {
+      if (bg_weaponCompleteDefs[weapon->weaponIdx] != (WeaponCompleteDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x6b0,ASSERT_TYPE_ASSERT,"(maxRange <= MAX_DMG_RANGE)",
@@ -4136,30 +4137,29 @@ Bot_Weap_VerifyWeaponDamageRanges
                        ASSERT_TYPE_ASSERT,"( weaponIndex ) <= ( bg_lastParsedWeaponIndex )",
                        "weaponIndex not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
     pGVar2 = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)0x728;
   }
   else {
-    pGVar2 = &(param_1->weapCommon).weapFlags;
+    pGVar2 = &(ps->weapCommon).weapFlags;
     bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
             ::TestFlagInternal(pGVar2,ACTIVE,0x22);
     if (bVar1) goto LAB_141658a3c;
   }
-  if (((param_1 != (playerState_s *)0x0) &&
+  if (((ps != (playerState_s *)0x0) &&
       (bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-               ::TestFlagInternal(pGVar2,ACTIVE,0x11), !bVar1)) && (param_1 != (playerState_s *)0x0)
-     ) {
+               ::TestFlagInternal(pGVar2,ACTIVE,0x11), !bVar1)) && (ps != (playerState_s *)0x0)) {
     GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>::
     TestFlagInternal(pGVar2,ACTIVE,0x1b);
   }
 LAB_141658a3c:
-  if (bg_lastParsedWeaponIndex < param_2->weaponIdx) {
+  if (bg_lastParsedWeaponIndex < weapon->weaponIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c2,
                        ASSERT_TYPE_ASSERT,"( weaponIndex ) <= ( bg_lastParsedWeaponIndex )",
                        "weaponIndex not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]");
   }
-  if (bg_weaponCompleteDefs[param_2->weaponIdx] != (WeaponCompleteDef *)0x0) {
+  if (bg_weaponCompleteDefs[weapon->weaponIdx] != (WeaponCompleteDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x6af,
                        ASSERT_TYPE_ASSERT,"(minRange >= MIN_DMG_RANGE)",
@@ -4194,7 +4194,7 @@ LAB_141658a3c:
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Bot_Weap_GetMaxRangeAdjustmentFromFOV(playerState_s *param_1,Weapon *param_2)
+float __cdecl Bot_Weap_GetMaxRangeAdjustmentFromFOV(playerState_s *ps,Weapon *weapon)
 
 {
   bool bVar1;
@@ -4203,13 +4203,13 @@ float __cdecl Bot_Weap_GetMaxRangeAdjustmentFromFOV(playerState_s *param_1,Weapo
   WeaponDef *pWVar4;
   GWeaponMap *pGVar5;
   WeaponCompleteDef *pWVar6;
-  GHandler *pGVar7;
-  BgHybridScopeFraction *pBVar8;
+  GHandler *handler;
+  BgHybridScopeFraction *hybridScopeFractionInfo;
+  float fVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
+  undefined1 auVar10 [64];
   float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
   undefined1 auStackY_228 [32];
   BgHybridScopeFraction local_1d8;
   BgHybridScopeFraction local_1d0;
@@ -4218,33 +4218,32 @@ float __cdecl Bot_Weap_GetMaxRangeAdjustmentFromFOV(playerState_s *param_1,Weapo
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_228;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x6ba,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x6bb,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if ((param_2->weaponIdx == 0) ||
-     (wVar2 = Bot_Weap_Class(param_1,param_2), wVar2 != WEAPCLASS_SNIPER)) {
-    if (param_1 == (playerState_s *)0x0) {
+  if ((weapon->weaponIdx == 0) || (wVar2 = Bot_Weap_Class(ps,weapon), wVar2 != WEAPCLASS_SNIPER)) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    fVar9 = 1.0;
-    if ((param_2->weaponIdx == 0) ||
-       (wVar2 = Bot_Weap_Class(param_1,param_2), wVar2 != WEAPCLASS_TURRET)) {
+    fVar7 = 1.0;
+    if ((weapon->weaponIdx == 0) || (wVar2 = Bot_Weap_Class(ps,weapon), wVar2 != WEAPCLASS_TURRET))
+    {
       pGVar5 = GWeaponMap::GetInstance();
-      bVar1 = BG_IsUsingHybridScope((BgWeaponMap *)pGVar5,param_1,param_2);
+      bVar1 = BG_IsUsingHybridScope((BgWeaponMap *)pGVar5,ps,weapon);
       local_1c8.zoomCount = 0;
       local_1c8.depthHackZoomFov = 0.0;
       local_1c8.depthHackReloadFov = 0.0;
@@ -4262,24 +4261,24 @@ float __cdecl Bot_Weap_GetMaxRangeAdjustmentFromFOV(playerState_s *param_1,Weapo
       local_1c8.zoomLerpType = ADS_OFFSET_INTERP_TYPE_LINEAR;
       if (bVar1) {
         local_1d8.increasing = true;
-        local_1d8.fraction = fVar9;
-        pBVar8 = &local_1d8;
+        local_1d8.fraction = fVar7;
+        hybridScopeFractionInfo = &local_1d8;
       }
       else {
         local_1d0.fraction = 0.0;
         local_1d0.increasing = false;
         local_1d0._5_3_ = 0;
-        pBVar8 = &local_1d0;
+        hybridScopeFractionInfo = &local_1d0;
       }
-      bVar1 = BG_UsingAlternate(param_1);
-      BG_GetADSZoomInfo((BgWeaponMap *)pGVar5,param_2,bVar1,pBVar8,&local_1c8);
+      bVar1 = BG_UsingAlternate(ps);
+      BG_GetADSZoomInfo((BgWeaponMap *)pGVar5,weapon,bVar1,hybridScopeFractionInfo,&local_1c8);
       pGVar5 = GWeaponMap::GetInstance();
-      iVar3 = BG_GetADSZoomLevel((BgWeaponMap *)pGVar5,param_1,param_2,local_1c8.zoomCount);
-      bVar1 = BG_UsingAlternate(param_1);
-      pWVar6 = BG_WeaponCompleteDef(param_2,bVar1);
-      fVar10 = (pWVar6->zoomSettings).scene.adsZoomFov[iVar3];
-      if (fVar10 <= 0.0) {
-        BG_GetWeaponName(param_2,local_188,0x100);
+      iVar3 = BG_GetADSZoomLevel((BgWeaponMap *)pGVar5,ps,weapon,local_1c8.zoomCount);
+      bVar1 = BG_UsingAlternate(ps);
+      pWVar6 = BG_WeaponCompleteDef(weapon,bVar1);
+      fVar8 = (pWVar6->zoomSettings).scene.adsZoomFov[iVar3];
+      if (fVar8 <= 0.0) {
+        BG_GetWeaponName(weapon,local_188,0x100);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x6e4,ASSERT_TYPE_ASSERT,"",
@@ -4288,44 +4287,44 @@ float __cdecl Bot_Weap_GetMaxRangeAdjustmentFromFOV(playerState_s *param_1,Weapo
       }
     }
     else {
-      pWVar4 = Bot_Weap_WeaponDef(param_1,param_2);
-      fVar10 = pWVar4->turretFovADS;
-      if (fVar10 <= 0.0) {
+      pWVar4 = Bot_Weap_WeaponDef(ps,weapon);
+      fVar8 = pWVar4->turretFovADS;
+      if (fVar8 <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x6ca,ASSERT_TYPE_ASSERT,"( baseFOV ) > ( 0 )","baseFOV > 0\n\t%g, %g");
       }
     }
-    fVar13 = 0.0;
-    auVar12 = ZEXT464((uint)fVar10);
-    if (param_1 == (playerState_s *)0x0) {
+    fVar11 = 0.0;
+    auVar10 = ZEXT464((uint)fVar8);
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x66a,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    if ((param_2->weaponIdx == 0) ||
-       (wVar2 = Bot_Weap_Class(param_1,param_2), wVar2 != WEAPCLASS_TURRET)) {
-      bVar1 = BG_UsingAlternate(param_1);
-      pGVar7 = GHandler::getHandler();
-      fVar10 = BG_ADSZoomFov((BgHandler *)pGVar7,param_1,param_2,bVar1);
-      fVar11 = auVar12._0_4_;
+    if ((weapon->weaponIdx == 0) || (wVar2 = Bot_Weap_Class(ps,weapon), wVar2 != WEAPCLASS_TURRET))
+    {
+      bVar1 = BG_UsingAlternate(ps);
+      handler = GHandler::getHandler();
+      fVar8 = BG_ADSZoomFov((BgHandler *)handler,ps,weapon,bVar1);
+      fVar9 = auVar10._0_4_;
     }
     else {
-      pWVar4 = Bot_Weap_WeaponDef(param_1,param_2);
-      fVar11 = auVar12._0_4_;
-      fVar10 = pWVar4->turretFovADS;
+      pWVar4 = Bot_Weap_WeaponDef(ps,weapon);
+      fVar9 = auVar10._0_4_;
+      fVar8 = pWVar4->turretFovADS;
     }
-    if (fVar10 <= fVar13) {
+    if (fVar8 <= fVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x6eb,
                          ASSERT_TYPE_ASSERT,"( adjustedFOV ) > ( 0 )","adjustedFOV > 0\n\t%g, %g");
     }
-    fVar9 = (fVar11 / fVar10 - fVar9) * 0.4 + fVar9;
+    fVar7 = (fVar9 / fVar8 - fVar7) * 0.4 + fVar7;
   }
   else {
-    fVar9 = 1.0;
+    fVar7 = 1.0;
   }
-  return fVar9;
+  return fVar7;
 }
 
 
@@ -4350,7 +4349,8 @@ float __cdecl Bot_Weap_GetMaxRangeAdjustmentFromFOV(playerState_s *param_1,Weapo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 float __cdecl
-Bot_GetAdjustedMaxRange(playerState_s *param_1,Weapon *param_2,float param_3,int param_4)
+Bot_GetAdjustedMaxRange
+          (playerState_s *ps,Weapon *weapon,float currentMaxRange,int ignoreAttachments)
 
 {
   undefined1 auVar1 [16];
@@ -4362,26 +4362,26 @@ Bot_GetAdjustedMaxRange(playerState_s *param_1,Weapon *param_2,float param_3,int
   undefined1 auVar6 [64];
   undefined1 auVar7 [64];
   
-  auVar6 = ZEXT1664(CONCAT124(in_register_00001284,param_3));
-  if (param_1 == (playerState_s *)0x0) {
+  auVar6 = ZEXT1664(CONCAT124(in_register_00001284,currentMaxRange));
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x6f6,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x6f7,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  pWVar4 = Bot_Weap_WeaponDef(param_1,param_2);
-  if (param_1 == (playerState_s *)0x0) {
+  pWVar4 = Bot_Weap_WeaponDef(ps,weapon);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
   auVar7 = ZEXT464(0x44fa0000);
-  if (param_2->weaponIdx != 0) {
-    wVar3 = Bot_Weap_Class(param_1,param_2);
+  if (weapon->weaponIdx != 0) {
+    wVar3 = Bot_Weap_Class(ps,weapon);
     if (wVar3 == WEAPCLASS_ROCKETLAUNCHER) {
       if (pWVar4->bProjImpactExplode == false) {
         auVar1 = vminss_avx(auVar6._0_16_,auVar7._0_16_);
@@ -4393,15 +4393,15 @@ Bot_GetAdjustedMaxRange(playerState_s *param_1,Weapon *param_2,float param_3,int
       }
     }
   }
-  bVar2 = BG_UsingAlternate(param_1);
+  bVar2 = BG_UsingAlternate(ps);
   if (bVar2) {
     auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x457a0000),0),auVar6._0_16_,1);
     auVar1 = vblendvps_avx(auVar6._0_16_,auVar7._0_16_,auVar1);
     auVar6 = ZEXT1664(auVar1);
   }
   fVar5 = auVar6._0_4_;
-  if (param_4 == 0) {
-    fVar5 = Bot_Weap_GetMaxRangeAdjustmentFromFOV(param_1,param_2);
+  if (ignoreAttachments == 0) {
+    fVar5 = Bot_Weap_GetMaxRangeAdjustmentFromFOV(ps,weapon);
     if (((uint)fVar5 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x70d,
@@ -4427,51 +4427,51 @@ Bot_GetAdjustedMaxRange(playerState_s *param_1,Weapon *param_2,float param_3,int
 
 void __cdecl
 Bot_Weap_EffectiveRange
-          (playerState_s *param_1,Weapon *param_2,float *param_3,float *param_4,int param_5)
+          (playerState_s *ps,Weapon *weapon,float *min,float *max,int ignoreAttachments)
 
 {
-  bool bVar1;
-  Weapon *pWVar2;
-  GWeaponMap *pGVar3;
-  float fVar4;
+  bool isAlternate;
+  Weapon *r_weapon;
+  GWeaponMap *weaponMap;
+  float fVar1;
   float local_res8 [2];
   float local_res10 [2];
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x71b,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (min == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x71c,
                        ASSERT_TYPE_ASSERT,"( min )","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (max == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x71d,
                        ASSERT_TYPE_ASSERT,"( max )","%s");
   }
-  if ((param_2->weaponIdx != 0) &&
-     (pWVar2 = Bot_Weap_GetPrimaryWeapon(param_1,param_2), pWVar2->weaponIdx != 0)) {
-    bVar1 = BG_UsingAlternate(param_1);
-    pGVar3 = GWeaponMap::GetInstance();
+  if ((weapon->weaponIdx != 0) &&
+     (r_weapon = Bot_Weap_GetPrimaryWeapon(ps,weapon), r_weapon->weaponIdx != 0)) {
+    isAlternate = BG_UsingAlternate(ps);
+    weaponMap = GWeaponMap::GetInstance();
     BG_GetPlayerDamageRange
-              (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar3,param_1,&param_1->perks,pWVar2,bVar1
-               ,local_res8,local_res10);
-    fVar4 = local_res8[0] * 0.75;
+              (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)weaponMap,ps,&ps->perks,r_weapon,
+               isAlternate,local_res8,local_res10);
+    fVar1 = local_res8[0] * 0.75;
     if (local_res8[0] != local_res10[0]) {
-      fVar4 = fVar4 * 0.9 + local_res10[0] * 0.1;
+      fVar1 = fVar1 * 0.9 + local_res10[0] * 0.1;
     }
-    *param_4 = fVar4;
-    fVar4 = Bot_GetAdjustedMaxRange(param_1,pWVar2,fVar4,param_5);
-    *param_4 = fVar4;
-    *param_3 = fVar4 * 0.25;
-    Bot_Weap_VerifyWeaponDamageRanges(param_1,pWVar2,fVar4 * 0.25,*param_4);
+    *max = fVar1;
+    fVar1 = Bot_GetAdjustedMaxRange(ps,r_weapon,fVar1,ignoreAttachments);
+    *max = fVar1;
+    *min = fVar1 * 0.25;
+    Bot_Weap_VerifyWeaponDamageRanges(ps,r_weapon,fVar1 * 0.25,*max);
     return;
   }
-  *param_3 = 0.0;
-  *param_4 = 0.0;
+  *min = 0.0;
+  *max = 0.0;
   return;
 }
 
@@ -4485,21 +4485,21 @@ Bot_Weap_EffectiveRange
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_ReloadTime(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_ReloadTime(playerState_s *ps,Weapon *weapon)
 
 {
   bool bVar1;
+  bool isAlternate;
   bool bVar2;
-  bool bVar3;
-  PlayerHandIndex PVar4;
+  PlayerHandIndex hand;
+  int ammoInClip;
+  weapType_t wVar3;
+  int iVar4;
   int iVar5;
-  weapType_t wVar6;
-  int iVar7;
-  int iVar8;
-  ReloadType RVar9;
-  GWeaponMap *pGVar10;
-  AmmoStore *pAVar11;
-  GHandler *pGVar12;
+  ReloadType RVar6;
+  GWeaponMap *weaponMap;
+  AmmoStore *pAVar7;
+  GHandler *pmoveHandler;
   undefined1 auStackY_108 [32];
   bool local_c8 [8];
   AmmoStore local_c0;
@@ -4507,65 +4507,66 @@ int __cdecl Bot_Weap_ReloadTime(playerState_s *param_1,Weapon *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x750,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pGVar10 = GWeaponMap::GetInstance();
-  PVar4 = BG_PlayerLastWeaponHandForViewWeapon((BgWeaponMap *)pGVar10,param_1);
-  bVar2 = BG_UsingAlternate(param_1);
-  if (param_1 == (playerState_s *)0x0) {
+  weaponMap = GWeaponMap::GetInstance();
+  hand = BG_PlayerLastWeaponHandForViewWeapon((BgWeaponMap *)weaponMap,ps);
+  isAlternate = BG_UsingAlternate(ps);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x556,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar3 = BG_Skydive_IsSkydiving(param_1);
-  if ((bVar3) || (bVar3 = BG_Ladder_IsDualWieldingAllowed(param_1), !bVar3)) {
-    bVar3 = false;
+  bVar2 = BG_Skydive_IsSkydiving(ps);
+  if ((bVar2) || (bVar2 = BG_Ladder_IsDualWieldingAllowed(ps), !bVar2)) {
+    bVar2 = false;
   }
   else {
-    bVar3 = (param_1->weapCommon).lastWeaponHand == WEAPON_HAND_LEFT;
+    bVar2 = (ps->weapCommon).lastWeaponHand == WEAPON_HAND_LEFT;
   }
   bVar1 = false;
-  pAVar11 = BG_AmmoStoreForWeapon(&local_c0,param_2,bVar2);
-  local_78.weapon.weaponIdx = (pAVar11->weapon).weaponIdx;
-  local_78.weapon.stickerIndices[0] = (pAVar11->weapon).stickerIndices[0];
-  local_78.weapon.stickerIndices[1] = (pAVar11->weapon).stickerIndices[1];
-  local_78.weapon.stickerIndices[2] = (pAVar11->weapon).stickerIndices[2];
-  local_78.weapon._8_8_ = *(undefined8 *)((pAVar11->weapon).stickerIndices + 3);
-  local_78.weapon.weaponAttachments._2_8_ = *(undefined8 *)((pAVar11->weapon).weaponAttachments + 2)
-  ;
-  local_78.weapon._24_8_ = *(undefined8 *)((pAVar11->weapon).weaponAttachments + 10);
+  pAVar7 = BG_AmmoStoreForWeapon(&local_c0,weapon,isAlternate);
+  local_78.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
+  local_78.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
+  local_78.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
+  local_78.weapon.stickerIndices[2] = (pAVar7->weapon).stickerIndices[2];
+  local_78.weapon._8_8_ = *(undefined8 *)((pAVar7->weapon).stickerIndices + 3);
+  local_78.weapon.weaponAttachments._2_8_ = *(undefined8 *)((pAVar7->weapon).weaponAttachments + 2);
+  local_78.weapon._24_8_ = *(undefined8 *)((pAVar7->weapon).weaponAttachments + 10);
   local_78.weapon.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)((pAVar11->weapon).attachmentVariationIndices + 5);
+       *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 5);
   local_78.weapon.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)((pAVar11->weapon).attachmentVariationIndices + 0xd);
+       *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0xd);
   local_78.weapon.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)((pAVar11->weapon).attachmentVariationIndices + 0x15);
-  local_78._56_8_ = *(undefined8 *)&(pAVar11->weapon).weaponCamo;
-  iVar5 = BG_GetAmmoInClipForClipType(param_1,&local_78,PVar4);
-  if ((iVar5 == 0) && (wVar6 = BG_GetWeaponType(param_2,bVar2), wVar6 == WEAPTYPE_BULLET)) {
+       *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0x15);
+  local_78._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
+  ammoInClip = BG_GetAmmoInClipForClipType(ps,&local_78,hand);
+  if ((ammoInClip == 0) && (wVar3 = BG_GetWeaponType(weapon,isAlternate), wVar3 == WEAPTYPE_BULLET))
+  {
     bVar1 = true;
   }
   local_c8[0] = false;
-  pGVar12 = GHandler::getHandler();
+  pmoveHandler = GHandler::getHandler();
   if (bVar1) {
-    iVar7 = BG_ReloadEmptyTime(param_1,(BgHandler *)pGVar12,PVar4,param_2,bVar2,bVar3,local_c8);
-    iVar8 = BG_ReloadEmptyAddTime(param_1,param_2,bVar2,bVar3,iVar5,local_c8);
-    if (iVar8 != 0) goto LAB_141656fe6;
+    iVar4 = BG_ReloadEmptyTime(ps,(BgHandler *)pmoveHandler,hand,weapon,isAlternate,bVar2,local_c8);
+    iVar5 = BG_ReloadEmptyAddTime(ps,weapon,isAlternate,bVar2,ammoInClip,local_c8);
+    if (iVar5 != 0) goto LAB_141656fe6;
   }
   else {
-    iVar7 = BG_ReloadTime(param_1,(BgHandler *)pGVar12,PVar4,param_2,bVar2,bVar3,iVar5,local_c8);
+    iVar4 = BG_ReloadTime(ps,(BgHandler *)pmoveHandler,hand,weapon,isAlternate,bVar2,ammoInClip,
+                          local_c8);
   }
-  iVar8 = BG_ReloadAddTime(param_1,param_2,bVar2,bVar3,iVar5,false,local_c8);
+  iVar5 = BG_ReloadAddTime(ps,weapon,isAlternate,bVar2,ammoInClip,false,local_c8);
 LAB_141656fe6:
-  RVar9 = BG_GetReloadType(param_2,bVar2);
-  if (RVar9 == RELOAD_TYPE_SEGMENTED) {
-    iVar7 = BG_GetClipSize(param_1,param_2,bVar2);
-    iVar7 = (iVar7 - iVar5) * iVar8;
+  RVar6 = BG_GetReloadType(weapon,isAlternate);
+  if (RVar6 == RELOAD_TYPE_SEGMENTED) {
+    iVar4 = BG_GetClipSize(ps,weapon,isAlternate);
+    iVar4 = (iVar4 - ammoInClip) * iVar5;
   }
-  return iVar7;
+  return iVar4;
 }
 
 
@@ -4576,36 +4577,36 @@ LAB_141656fe6:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Bot_Weap_GetMaxRange(playerState_s *param_1,Weapon *param_2)
+float __cdecl Bot_Weap_GetMaxRange(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  Weapon *pWVar2;
-  GWeaponMap *pGVar3;
-  float fVar4;
+  bool isAlternate;
+  Weapon *r_weapon;
+  GWeaponMap *weaponMap;
+  float fVar1;
   float local_res8 [2];
   float local_res10 [2];
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x77e,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx != 0) {
-    pWVar2 = Bot_Weap_GetPrimaryWeapon(param_1,param_2);
-    if (pWVar2->weaponIdx != 0) {
-      bVar1 = BG_UsingAlternate(param_1);
-      pGVar3 = GWeaponMap::GetInstance();
+  if (weapon->weaponIdx != 0) {
+    r_weapon = Bot_Weap_GetPrimaryWeapon(ps,weapon);
+    if (r_weapon->weaponIdx != 0) {
+      isAlternate = BG_UsingAlternate(ps);
+      weaponMap = GWeaponMap::GetInstance();
       BG_GetPlayerDamageRange
-                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar3,param_1,&param_1->perks,pWVar2,
-                 bVar1,local_res8,local_res10);
-      fVar4 = local_res8[0] * 0.75;
+                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)weaponMap,ps,&ps->perks,r_weapon,
+                 isAlternate,local_res8,local_res10);
+      fVar1 = local_res8[0] * 0.75;
       if (local_res8[0] != local_res10[0]) {
-        fVar4 = fVar4 * 0.9 + local_res10[0] * 0.1;
+        fVar1 = fVar1 * 0.9 + local_res10[0] * 0.1;
       }
-      fVar4 = Bot_GetAdjustedMaxRange(param_1,pWVar2,fVar4,0);
-      Bot_Weap_VerifyWeaponDamageRanges(param_1,pWVar2,fVar4 * 0.25,fVar4);
-      return fVar4;
+      fVar1 = Bot_GetAdjustedMaxRange(ps,r_weapon,fVar1,0);
+      Bot_Weap_VerifyWeaponDamageRanges(ps,r_weapon,fVar1 * 0.25,fVar1);
+      return fVar1;
     }
   }
   return 0.0;
@@ -4619,36 +4620,36 @@ float __cdecl Bot_Weap_GetMaxRange(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Bot_Weap_GetMaxRangeBase(playerState_s *param_1,Weapon *param_2)
+float __cdecl Bot_Weap_GetMaxRangeBase(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  Weapon *pWVar2;
-  GWeaponMap *pGVar3;
-  float fVar4;
+  bool isAlternate;
+  Weapon *r_weapon;
+  GWeaponMap *weaponMap;
+  float fVar1;
   float local_res8 [2];
   float local_res10 [2];
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x78d,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx != 0) {
-    pWVar2 = Bot_Weap_GetPrimaryWeapon(param_1,param_2);
-    if (pWVar2->weaponIdx != 0) {
-      bVar1 = BG_UsingAlternate(param_1);
-      pGVar3 = GWeaponMap::GetInstance();
+  if (weapon->weaponIdx != 0) {
+    r_weapon = Bot_Weap_GetPrimaryWeapon(ps,weapon);
+    if (r_weapon->weaponIdx != 0) {
+      isAlternate = BG_UsingAlternate(ps);
+      weaponMap = GWeaponMap::GetInstance();
       BG_GetPlayerDamageRange
-                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar3,param_1,&param_1->perks,pWVar2,
-                 bVar1,local_res8,local_res10);
-      fVar4 = local_res8[0] * 0.75;
+                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)weaponMap,ps,&ps->perks,r_weapon,
+                 isAlternate,local_res8,local_res10);
+      fVar1 = local_res8[0] * 0.75;
       if (local_res8[0] != local_res10[0]) {
-        fVar4 = fVar4 * 0.9 + local_res10[0] * 0.1;
+        fVar1 = fVar1 * 0.9 + local_res10[0] * 0.1;
       }
-      fVar4 = Bot_GetAdjustedMaxRange(param_1,pWVar2,fVar4,1);
-      Bot_Weap_VerifyWeaponDamageRanges(param_1,pWVar2,fVar4 * 0.25,fVar4);
-      return fVar4;
+      fVar1 = Bot_GetAdjustedMaxRange(ps,r_weapon,fVar1,1);
+      Bot_Weap_VerifyWeaponDamageRanges(ps,r_weapon,fVar1 * 0.25,fVar1);
+      return fVar1;
     }
   }
   return 0.0;
@@ -4662,38 +4663,38 @@ float __cdecl Bot_Weap_GetMaxRangeBase(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Bot_Weap_GetMinRange(playerState_s *param_1,Weapon *param_2)
+float __cdecl Bot_Weap_GetMinRange(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  Weapon *pWVar2;
-  GWeaponMap *pGVar3;
-  float fVar4;
-  float fVar5;
+  bool isAlternate;
+  Weapon *r_weapon;
+  GWeaponMap *weaponMap;
+  float maxRange;
+  float fVar1;
   float local_res8 [2];
   float local_res10 [2];
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x79c,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx != 0) {
-    pWVar2 = Bot_Weap_GetPrimaryWeapon(param_1,param_2);
-    if (pWVar2->weaponIdx != 0) {
-      bVar1 = BG_UsingAlternate(param_1);
-      pGVar3 = GWeaponMap::GetInstance();
+  if (weapon->weaponIdx != 0) {
+    r_weapon = Bot_Weap_GetPrimaryWeapon(ps,weapon);
+    if (r_weapon->weaponIdx != 0) {
+      isAlternate = BG_UsingAlternate(ps);
+      weaponMap = GWeaponMap::GetInstance();
       BG_GetPlayerDamageRange
-                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar3,param_1,&param_1->perks,pWVar2,
-                 bVar1,local_res8,local_res10);
-      fVar5 = local_res8[0] * 0.75;
+                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)weaponMap,ps,&ps->perks,r_weapon,
+                 isAlternate,local_res8,local_res10);
+      fVar1 = local_res8[0] * 0.75;
       if (local_res8[0] != local_res10[0]) {
-        fVar5 = fVar5 * 0.9 + local_res10[0] * 0.1;
+        fVar1 = fVar1 * 0.9 + local_res10[0] * 0.1;
       }
-      fVar4 = Bot_GetAdjustedMaxRange(param_1,pWVar2,fVar5,0);
-      fVar5 = fVar4 * 0.25;
-      Bot_Weap_VerifyWeaponDamageRanges(param_1,pWVar2,fVar5,fVar4);
-      return fVar5;
+      maxRange = Bot_GetAdjustedMaxRange(ps,r_weapon,fVar1,0);
+      fVar1 = maxRange * 0.25;
+      Bot_Weap_VerifyWeaponDamageRanges(ps,r_weapon,fVar1,maxRange);
+      return fVar1;
     }
   }
   return 0.0;
@@ -4707,29 +4708,29 @@ float __cdecl Bot_Weap_GetMinRange(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Bot_Weap_GetAbsoluteMaxRange(playerState_s *param_1,Weapon *param_2,int param_3)
+float __cdecl Bot_Weap_GetAbsoluteMaxRange(playerState_s *ps,Weapon *weapon,int ignoreAttachments)
 
 {
-  bool bVar1;
-  Weapon *pWVar2;
-  GWeaponMap *pGVar3;
+  bool isAlternate;
+  Weapon *r_weapon;
+  GWeaponMap *weaponMap;
   float local_res8 [2];
   float local_res10;
   float local_res20 [2];
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x7ab,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx != 0) {
-    pWVar2 = Bot_Weap_GetPrimaryWeapon(param_1,param_2);
-    if (pWVar2->weaponIdx != 0) {
-      bVar1 = BG_UsingAlternate(param_1);
-      pGVar3 = GWeaponMap::GetInstance();
+  if (weapon->weaponIdx != 0) {
+    r_weapon = Bot_Weap_GetPrimaryWeapon(ps,weapon);
+    if (r_weapon->weaponIdx != 0) {
+      isAlternate = BG_UsingAlternate(ps);
+      weaponMap = GWeaponMap::GetInstance();
       BG_GetPlayerDamageRange
-                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar3,param_1,&param_1->perks,pWVar2,
-                 bVar1,local_res8,local_res20);
+                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)weaponMap,ps,&ps->perks,r_weapon,
+                 isAlternate,local_res8,local_res20);
       local_res10 = local_res8[0];
       if (((uint)local_res8[0] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
@@ -4742,8 +4743,8 @@ float __cdecl Bot_Weap_GetAbsoluteMaxRange(playerState_s *param_1,Weapon *param_
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x7ba,ASSERT_TYPE_ASSERT,"( !IS_NAN( maxDamageRange ) )","%s");
       }
-      local_res8[0] = Bot_GetAdjustedMaxRange(param_1,pWVar2,local_res8[0],param_3);
-      Bot_Weap_VerifyWeaponDamageRanges(param_1,pWVar2,0.0,local_res8[0]);
+      local_res8[0] = Bot_GetAdjustedMaxRange(ps,r_weapon,local_res8[0],ignoreAttachments);
+      Bot_Weap_VerifyWeaponDamageRanges(ps,r_weapon,0.0,local_res8[0]);
       return local_res8[0];
     }
   }
@@ -4758,27 +4759,27 @@ float __cdecl Bot_Weap_GetAbsoluteMaxRange(playerState_s *param_1,Weapon *param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Bot_Weap_GetMaxDamageRange(playerState_s *param_1,Weapon *param_2)
+float __cdecl Bot_Weap_GetMaxDamageRange(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  GWeaponMap *pGVar2;
+  bool isAlternate;
+  GWeaponMap *weaponMap;
   float local_res8 [2];
   float local_res10 [2];
   float local_res18;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x7ce,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     return 0.0;
   }
-  bVar1 = BG_UsingAlternate(param_1);
-  pGVar2 = GWeaponMap::GetInstance();
+  isAlternate = BG_UsingAlternate(ps);
+  weaponMap = GWeaponMap::GetInstance();
   BG_GetPlayerDamageRange
-            (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar2,param_1,&param_1->perks,param_2,bVar1,
+            (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)weaponMap,ps,&ps->perks,weapon,isAlternate,
              local_res10,local_res8);
   local_res18 = local_res10[0];
   if (((uint)local_res10[0] & 0x7f800000) == 0x7f800000) {
@@ -4803,71 +4804,71 @@ float __cdecl Bot_Weap_GetMaxDamageRange(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-float __cdecl Bot_Weap_GetIdealFiringRange(playerState_s *param_1,Weapon *param_2)
+float __cdecl Bot_Weap_GetIdealFiringRange(playerState_s *ps,Weapon *weapon)
 
 {
   bool bVar1;
   weapClass_t wVar2;
   Weapon *pWVar3;
   GWeaponMap *pGVar4;
+  float maxRange;
   float fVar5;
-  float fVar6;
   float local_res8 [2];
   float local_res10 [2];
   float local_res18;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x7e5,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     return 0.0;
   }
-  pWVar3 = Bot_Weap_GetPrimaryWeapon(param_1,param_2);
+  pWVar3 = Bot_Weap_GetPrimaryWeapon(ps,weapon);
   if (pWVar3->weaponIdx == 0) {
     return 0.0;
   }
-  if (param_1 != (playerState_s *)0x0) {
-    if ((pWVar3->weaponIdx == 0) ||
-       (wVar2 = Bot_Weap_Class(param_1,pWVar3), wVar2 != WEAPCLASS_SPREAD)) {
-      if (param_1 != (playerState_s *)0x0) {
+  if (ps != (playerState_s *)0x0) {
+    if ((pWVar3->weaponIdx == 0) || (wVar2 = Bot_Weap_Class(ps,pWVar3), wVar2 != WEAPCLASS_SPREAD))
+    {
+      if (ps != (playerState_s *)0x0) {
         if ((pWVar3->weaponIdx == 0) ||
-           (pWVar3 = Bot_Weap_GetPrimaryWeapon(param_1,pWVar3), pWVar3->weaponIdx == 0)) {
+           (pWVar3 = Bot_Weap_GetPrimaryWeapon(ps,pWVar3), pWVar3->weaponIdx == 0)) {
+          maxRange = 0.0;
           fVar5 = 0.0;
-          fVar6 = 0.0;
         }
         else {
-          bVar1 = BG_UsingAlternate(param_1);
+          bVar1 = BG_UsingAlternate(ps);
           pGVar4 = GWeaponMap::GetInstance();
           BG_GetPlayerDamageRange
-                    (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar4,param_1,&param_1->perks,pWVar3
-                     ,bVar1,local_res8,local_res10);
-          fVar6 = local_res8[0] * 0.75;
+                    (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar4,ps,&ps->perks,pWVar3,bVar1,
+                     local_res8,local_res10);
+          fVar5 = local_res8[0] * 0.75;
           if (local_res8[0] != local_res10[0]) {
-            fVar6 = fVar6 * 0.9 + local_res10[0] * 0.1;
+            fVar5 = fVar5 * 0.9 + local_res10[0] * 0.1;
           }
-          fVar5 = Bot_GetAdjustedMaxRange(param_1,pWVar3,fVar6,0);
-          fVar6 = fVar5 * 0.25;
-          Bot_Weap_VerifyWeaponDamageRanges(param_1,pWVar3,fVar6,fVar5);
+          maxRange = Bot_GetAdjustedMaxRange(ps,pWVar3,fVar5,0);
+          fVar5 = maxRange * 0.25;
+          Bot_Weap_VerifyWeaponDamageRanges(ps,pWVar3,fVar5,maxRange);
         }
-        return (fVar5 - fVar6) * 0.5 + fVar6;
+        return (maxRange - fVar5) * 0.5 + fVar5;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x71b,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x7ce,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
     if (pWVar3->weaponIdx != 0) {
-      bVar1 = BG_UsingAlternate(param_1);
+      bVar1 = BG_UsingAlternate(ps);
       pGVar4 = GWeaponMap::GetInstance();
       BG_GetPlayerDamageRange
-                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar4,param_1,&param_1->perks,pWVar3,
-                 bVar1,local_res10,local_res8);
+                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar4,ps,&ps->perks,pWVar3,bVar1,
+                 local_res10,local_res8);
       local_res18 = local_res10[0];
       if (((uint)local_res10[0] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
@@ -4897,15 +4898,15 @@ float __cdecl Bot_Weap_GetIdealFiringRange(playerState_s *param_1,Weapon *param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_GetMinDamage(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_GetMinDamage(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  int iVar2;
+  bool isAlternate;
+  int iVar1;
   
-  bVar1 = BG_UsingAlternate(param_1);
-  iVar2 = BG_GetMinDamage(WEAP_DMG_CALC_TYPE_DEFAULT,param_2,bVar1);
-  return iVar2;
+  isAlternate = BG_UsingAlternate(ps);
+  iVar1 = BG_GetMinDamage(WEAP_DMG_CALC_TYPE_DEFAULT,weapon,isAlternate);
+  return iVar1;
 }
 
 
@@ -4916,15 +4917,15 @@ int __cdecl Bot_Weap_GetMinDamage(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_GetMaxDamage(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_GetMaxDamage(playerState_s *ps,Weapon *weapon)
 
 {
-  bool bVar1;
-  int iVar2;
+  bool isAlternate;
+  int iVar1;
   
-  bVar1 = BG_UsingAlternate(param_1);
-  iVar2 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,param_2,bVar1);
-  return iVar2;
+  isAlternate = BG_UsingAlternate(ps);
+  iVar1 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,weapon,isAlternate);
+  return iVar1;
 }
 
 
@@ -4935,22 +4936,22 @@ int __cdecl Bot_Weap_GetMaxDamage(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_CanHoldBreath(playerState_s *param_1)
+int __cdecl Bot_Weap_CanHoldBreath(playerState_s *ps)
 
 {
   int iVar1;
-  GWeaponMap *pGVar2;
+  GWeaponMap *weaponMap;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x81c,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pGVar2 = GWeaponMap::GetInstance();
-  iVar1 = BG_HasHoldBreathAbility((BgWeaponMap *)pGVar2,param_1);
+  weaponMap = GWeaponMap::GetInstance();
+  iVar1 = BG_HasHoldBreathAbility((BgWeaponMap *)weaponMap,ps);
   if (iVar1 != 0) {
-    iVar1 = BG_HoldBreathMaxTime(param_1);
-    if (param_1->holdBreathTimer < iVar1) {
+    iVar1 = BG_HoldBreathMaxTime(ps);
+    if (ps->holdBreathTimer < iVar1) {
       return 1;
     }
   }
@@ -4965,35 +4966,35 @@ int __cdecl Bot_Weap_CanHoldBreath(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_CurrentWeapCanDamageEnemy(bot_data_t *param_1,float param_2)
+int __cdecl Bot_Weap_CurrentWeapCanDamageEnemy(bot_data_t *botData,float maxRangeScalar)
 
 {
-  playerState_s *ppVar1;
-  int iVar2;
-  GWeaponMap *pGVar3;
-  Weapon *pWVar4;
+  playerState_s *ps;
+  int iVar1;
+  GWeaponMap *weaponMap;
+  Weapon *weapon;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x82d,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  if ((param_1->field1_0x8).botInfo.playerState == (playerState_s *)0x0) {
+  if ((botData->field1_0x8).botInfo.playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x82e,
                        ASSERT_TYPE_ASSERT,"( botData->botInfo.playerState )","%s");
   }
-  if (param_2 <= 0.0) {
+  if (maxRangeScalar <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x82f,
                        ASSERT_TYPE_ASSERT,"( maxRangeScalar ) > ( 0.0f )",
                        "maxRangeScalar > 0.0f\n\t%g, %g");
   }
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  pGVar3 = GWeaponMap::GetInstance();
-  pWVar4 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar3,ppVar1);
-  iVar2 = Bot_Weap_CanDamageEnemy(param_1,pWVar4,param_2);
-  return iVar2;
+  ps = (botData->field1_0x8).botInfo.playerState;
+  weaponMap = GWeaponMap::GetInstance();
+  weapon = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+  iVar1 = Bot_Weap_CanDamageEnemy(botData,weapon,maxRangeScalar);
+  return iVar1;
 }
 
 
@@ -5004,50 +5005,50 @@ int __cdecl Bot_Weap_CurrentWeapCanDamageEnemy(bot_data_t *param_1,float param_2
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_CanDamageEnemy(bot_data_t *param_1,Weapon *param_2,float param_3)
+int __cdecl Bot_Weap_CanDamageEnemy(bot_data_t *botData,Weapon *weapon,float maxRangeScalar)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  weapClass_t wVar3;
-  int iVar4;
-  Weapon *pWVar5;
-  GWeaponMap *pGVar6;
-  float fVar7;
+  playerState_s *ps;
+  bool bVar1;
+  weapClass_t wVar2;
+  int iVar3;
+  Weapon *r_weapon;
+  GWeaponMap *weaponMap;
+  float fVar4;
   float local_res10 [2];
   float local_res18 [4];
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x83a,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  fVar7 = 0.0;
-  if (param_3 <= 0.0) {
+  fVar4 = 0.0;
+  if (maxRangeScalar <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x83b,
                        ASSERT_TYPE_ASSERT,"( maxRangeScalar ) > ( 0.0f )",
                        "maxRangeScalar > 0.0f\n\t%g, %g");
   }
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = (botData->field1_0x8).botInfo.playerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x83f,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx != 0) {
-    if (ppVar1 == (playerState_s *)0x0) {
+  if (weapon->weaponIdx != 0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x7ab,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    if ((param_2->weaponIdx != 0) &&
-       (pWVar5 = Bot_Weap_GetPrimaryWeapon(ppVar1,param_2), pWVar5->weaponIdx != 0)) {
-      bVar2 = BG_UsingAlternate(ppVar1);
-      pGVar6 = GWeaponMap::GetInstance();
+    if ((weapon->weaponIdx != 0) &&
+       (r_weapon = Bot_Weap_GetPrimaryWeapon(ps,weapon), r_weapon->weaponIdx != 0)) {
+      bVar1 = BG_UsingAlternate(ps);
+      weaponMap = GWeaponMap::GetInstance();
       BG_GetPlayerDamageRange
-                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)pGVar6,ppVar1,&ppVar1->perks,pWVar5,bVar2
-                 ,local_res18,local_res10);
+                (WEAP_DMG_CALC_TYPE_DEFAULT,(BgWeaponMap *)weaponMap,ps,&ps->perks,r_weapon,bVar1,
+                 local_res18,local_res10);
       if (((uint)local_res18[0] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
@@ -5058,24 +5059,24 @@ int __cdecl Bot_Weap_CanDamageEnemy(bot_data_t *param_1,Weapon *param_2,float pa
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x7ba,ASSERT_TYPE_ASSERT,"( !IS_NAN( maxDamageRange ) )","%s");
       }
-      local_res18[0] = Bot_GetAdjustedMaxRange(ppVar1,pWVar5,local_res18[0],0);
-      Bot_Weap_VerifyWeaponDamageRanges(ppVar1,pWVar5,0.0,local_res18[0]);
-      fVar7 = local_res18[0];
+      local_res18[0] = Bot_GetAdjustedMaxRange(ps,r_weapon,local_res18[0],0);
+      Bot_Weap_VerifyWeaponDamageRanges(ps,r_weapon,0.0,local_res18[0]);
+      fVar4 = local_res18[0];
     }
-    if (*(float *)((longlong)&param_1->field1_0x8 + 0x238c) < fVar7) {
+    if (*(float *)((longlong)&botData->field1_0x8 + 0x238c) < fVar4) {
       return 1;
     }
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x546,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    if ((param_2->weaponIdx == 0) ||
-       (wVar3 = Bot_Weap_Class(ppVar1,param_2), wVar3 != WEAPCLASS_SPREAD)) {
-      bVar2 = BG_UsingAlternate(ppVar1);
-      iVar4 = BG_GetMinDamage(WEAP_DMG_CALC_TYPE_DEFAULT,param_2,bVar2);
-      if (0 < iVar4) {
-        return (uint)(*(float *)((longlong)&param_1->field1_0x8 + 0x238c) < fVar7 * param_3);
+    if ((weapon->weaponIdx == 0) || (wVar2 = Bot_Weap_Class(ps,weapon), wVar2 != WEAPCLASS_SPREAD))
+    {
+      bVar1 = BG_UsingAlternate(ps);
+      iVar3 = BG_GetMinDamage(WEAP_DMG_CALC_TYPE_DEFAULT,weapon,bVar1);
+      if (0 < iVar3) {
+        return (uint)(*(float *)((longlong)&botData->field1_0x8 + 0x238c) < fVar4 * maxRangeScalar);
       }
     }
   }
@@ -5090,20 +5091,20 @@ int __cdecl Bot_Weap_CanDamageEnemy(bot_data_t *param_1,Weapon *param_2,float pa
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsLauncher(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_IsLauncher(playerState_s *ps,Weapon *weapon)
 
 {
   weapType_t wVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x861,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     return 0;
   }
-  wVar1 = Bot_Weap_Type(param_1,param_2);
+  wVar1 = Bot_Weap_Type(ps,weapon);
   return (int)(wVar1 == WEAPTYPE_PROJECTILE);
 }
 
@@ -5115,42 +5116,42 @@ int __cdecl Bot_Weap_IsLauncher(playerState_s *param_1,Weapon *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_IsRanged(playerState_s *param_1,Weapon *param_2)
+int __cdecl Bot_Weap_IsRanged(playerState_s *ps,Weapon *weapon)
 
 {
   weapType_t wVar1;
   int iVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x86c,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x86d,
                        ASSERT_TYPE_ASSERT,"( !Bot_Weap_IsNone( weapon ) )","%s");
   }
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x508,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
 LAB_141655983:
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x508,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    if (param_2->weaponIdx != 0) {
-      wVar1 = Bot_Weap_Type(param_1,param_2);
+    if (weapon->weaponIdx != 0) {
+      wVar1 = Bot_Weap_Type(ps,weapon);
       if (wVar1 == WEAPTYPE_PROJECTILE) goto LAB_1416559c8;
     }
     iVar2 = 0;
   }
   else {
-    wVar1 = Bot_Weap_Type(param_1,param_2);
+    wVar1 = Bot_Weap_Type(ps,weapon);
     if (wVar1 != WEAPTYPE_BULLET) goto LAB_141655983;
 LAB_1416559c8:
     iVar2 = 1;
@@ -5189,8 +5190,8 @@ LAB_1416559c8:
 
 int __cdecl
 Bot_Weap_ProjectileInfo
-          (gentity_s *param_1,playerState_s *param_2,Weapon *param_3,int *param_4,int *param_5,
-          int *param_6,int *param_7)
+          (gentity_s *launchingEnt,playerState_s *ps,Weapon *weapon,int *impactExplode,int *speedAim
+          ,int *speedFwd,int *speedUp)
 
 {
   gagent_s *pgVar1;
@@ -5202,52 +5203,52 @@ Bot_Weap_ProjectileInfo
   float local_res8 [2];
   float local_res10 [4];
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x896,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (launchingEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x897,
                        ASSERT_TYPE_ASSERT,"( launchingEnt )","%s");
   }
-  if (param_3->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     return 0;
   }
-  pWVar4 = Bot_Weap_WeaponDef(param_2,param_3);
-  if (param_4 != (int *)0x0) {
-    *param_4 = (uint)pWVar4->bProjImpactExplode;
+  pWVar4 = Bot_Weap_WeaponDef(ps,weapon);
+  if (impactExplode != (int *)0x0) {
+    *impactExplode = (uint)pWVar4->bProjImpactExplode;
   }
-  if (param_5 != (int *)0x0) {
-    *param_5 = pWVar4->iProjectileSpeed;
+  if (speedAim != (int *)0x0) {
+    *speedAim = pWVar4->iProjectileSpeed;
   }
-  if (param_6 != (int *)0x0) {
-    *param_6 = pWVar4->iProjectileSpeedForward;
+  if (speedFwd != (int *)0x0) {
+    *speedFwd = pWVar4->iProjectileSpeedForward;
   }
-  if (param_7 != (int *)0x0) {
-    *param_7 = pWVar4->iProjectileSpeedUp;
+  if (speedUp != (int *)0x0) {
+    *speedUp = pWVar4->iProjectileSpeedUp;
   }
   local_res8[0] = 1.0;
   local_res10[0] = 1.0;
-  G_Missile_GetScriptSpeedScale(param_1,param_3,false,local_res8,local_res10);
-  if (param_5 != (int *)0x0) {
-    *param_5 = (int)((float)*param_5 * local_res8[0]);
+  G_Missile_GetScriptSpeedScale(launchingEnt,weapon,false,local_res8,local_res10);
+  if (speedAim != (int *)0x0) {
+    *speedAim = (int)((float)*speedAim * local_res8[0]);
   }
-  if (param_7 != (int *)0x0) {
-    *param_7 = (int)((float)*param_7 * local_res10[0]);
+  if (speedUp != (int *)0x0) {
+    *speedUp = (int)((float)*speedUp * local_res10[0]);
   }
-  if (param_2 != (playerState_s *)0x0) {
-    if ((param_3->weaponIdx != 0) &&
-       (wVar3 = Bot_Weap_Class(param_2,param_3), wVar3 == WEAPCLASS_GRENADE)) {
-      if (param_1 == (gentity_s *)0x0) {
+  if (ps != (playerState_s *)0x0) {
+    if ((weapon->weaponIdx != 0) && (wVar3 = Bot_Weap_Class(ps,weapon), wVar3 == WEAPCLASS_GRENADE))
+    {
+      if (launchingEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x87b,ASSERT_TYPE_ASSERT,"( launchingEnt )","%s");
       }
-      pgVar1 = param_1->agent;
+      pgVar1 = launchingEnt->agent;
       if (pgVar1 == (gagent_s *)0x0) {
-        pgVar2 = param_1->client;
+        pgVar2 = launchingEnt->client;
         if (pgVar2 == (gclient_s *)0x0) {
           return 1;
         }
@@ -5258,11 +5259,11 @@ Bot_Weap_ProjectileInfo
         fVar6 = pgVar1->grenadeThrowSpeedUpScale;
         fVar5 = pgVar1->grenadeThrowSpeedScale;
       }
-      if ((param_5 != (int *)0x0) && (0.0 < fVar5)) {
-        *param_5 = (int)((float)*param_5 * fVar5);
+      if ((speedAim != (int *)0x0) && (0.0 < fVar5)) {
+        *speedAim = (int)((float)*speedAim * fVar5);
       }
-      if ((param_7 != (int *)0x0) && (0.0 < fVar6)) {
-        *param_7 = (int)((float)*param_7 * fVar6);
+      if ((speedUp != (int *)0x0) && (0.0 < fVar6)) {
+        *speedUp = (int)((float)*speedUp * fVar6);
       }
     }
     return 1;
@@ -5302,7 +5303,7 @@ Bot_Weap_ProjectileInfo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 int __cdecl
-Bot_Weap_ProjectileDirectTarget(gentity_s *param_1,playerState_s *param_2,Weapon *param_3)
+Bot_Weap_ProjectileDirectTarget(gentity_s *launchingEnt,playerState_s *ps,Weapon *weapon)
 
 {
   bool bVar1;
@@ -5312,34 +5313,34 @@ Bot_Weap_ProjectileDirectTarget(gentity_s *param_1,playerState_s *param_2,Weapon
   float local_res10 [2];
   float local_res18 [4];
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x8cd,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_3->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     return 0;
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x896,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_1 != (gentity_s *)0x0) {
-    if (param_3->weaponIdx != 0) {
-      pWVar4 = Bot_Weap_WeaponDef(param_2,param_3);
+  if (launchingEnt != (gentity_s *)0x0) {
+    if (weapon->weaponIdx != 0) {
+      pWVar4 = Bot_Weap_WeaponDef(ps,weapon);
       bVar1 = pWVar4->bProjImpactExplode;
       local_res18[0] = 1.0;
       local_res10[0] = 1.0;
-      G_Missile_GetScriptSpeedScale(param_1,param_3,false,local_res18,local_res10);
-      if (param_2 == (playerState_s *)0x0) {
+      G_Missile_GetScriptSpeedScale(launchingEnt,weapon,false,local_res18,local_res10);
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x546,ASSERT_TYPE_ASSERT,"( ps )","%s");
       }
-      if (((param_3->weaponIdx != 0) &&
-          (wVar2 = Bot_Weap_Class(param_2,param_3), wVar2 == WEAPCLASS_GRENADE)) &&
-         (param_1 == (gentity_s *)0x0)) {
+      if (((weapon->weaponIdx != 0) &&
+          (wVar2 = Bot_Weap_Class(ps,weapon), wVar2 == WEAPCLASS_GRENADE)) &&
+         (launchingEnt == (gentity_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x87b,ASSERT_TYPE_ASSERT,"( launchingEnt )","%s");
@@ -5348,8 +5349,8 @@ Bot_Weap_ProjectileDirectTarget(gentity_s *param_1,playerState_s *param_2,Weapon
         return 1;
       }
     }
-    bVar1 = BG_UsingAlternate(param_2);
-    WVar3 = BG_WeaponStickinessType(param_3,bVar1);
+    bVar1 = BG_UsingAlternate(ps);
+    WVar3 = BG_WeaponStickinessType(weapon,bVar1);
     if (WVar3 - WEAPSTICKINESS_ALL < 2) {
       return 1;
     }
@@ -5378,25 +5379,25 @@ Bot_Weap_ProjectileDirectTarget(gentity_s *param_1,playerState_s *param_2,Weapon
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-Weapon * __cdecl Bot_Weap_EntityGetRangedWeapon(gentity_s *param_1)
+Weapon * __cdecl Bot_Weap_EntityGetRangedWeapon(gentity_s *ent)
 
 {
   int iVar1;
-  playerState_s *ppVar2;
-  GWeaponMap *pGVar3;
-  Weapon *pWVar4;
+  playerState_s *ps;
+  GWeaponMap *weaponMap;
+  Weapon *weapon;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x8e6,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  ppVar2 = G_GetEntityPlayerStateConst(param_1);
-  if (ppVar2 != (playerState_s *)0x0) {
-    pGVar3 = GWeaponMap::GetInstance();
-    pWVar4 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar3,ppVar2);
-    if ((pWVar4->weaponIdx != 0) && (iVar1 = Bot_Weap_IsRanged(ppVar2,pWVar4), iVar1 != 0)) {
-      return pWVar4;
+  ps = G_GetEntityPlayerStateConst(ent);
+  if (ps != (playerState_s *)0x0) {
+    weaponMap = GWeaponMap::GetInstance();
+    weapon = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+    if ((weapon->weaponIdx != 0) && (iVar1 = Bot_Weap_IsRanged(ps,weapon), iVar1 != 0)) {
+      return weapon;
     }
   }
   return &NULL_WEAPON;
@@ -5420,26 +5421,26 @@ Weapon * __cdecl Bot_Weap_EntityGetRangedWeapon(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-Weapon * __cdecl Bot_Weap_EntityGetLauncher(gentity_s *param_1)
+Weapon * __cdecl Bot_Weap_EntityGetLauncher(gentity_s *ent)
 
 {
   weapType_t wVar1;
-  playerState_s *ppVar2;
-  GWeaponMap *pGVar3;
-  Weapon *pWVar4;
+  playerState_s *ps;
+  GWeaponMap *weaponMap;
+  Weapon *weapon;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x8fb,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  ppVar2 = G_GetEntityPlayerStateConst(param_1);
-  if (ppVar2 != (playerState_s *)0x0) {
-    pGVar3 = GWeaponMap::GetInstance();
-    pWVar4 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar3,ppVar2);
-    if ((pWVar4->weaponIdx != 0) &&
-       (wVar1 = Bot_Weap_Type(ppVar2,pWVar4), wVar1 == WEAPTYPE_PROJECTILE)) {
-      return pWVar4;
+  ps = G_GetEntityPlayerStateConst(ent);
+  if (ps != (playerState_s *)0x0) {
+    weaponMap = GWeaponMap::GetInstance();
+    weapon = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+    if ((weapon->weaponIdx != 0) && (wVar1 = Bot_Weap_Type(ps,weapon), wVar1 == WEAPTYPE_PROJECTILE)
+       ) {
+      return weapon;
     }
   }
   return &NULL_WEAPON;
@@ -5453,26 +5454,26 @@ Weapon * __cdecl Bot_Weap_EntityGetLauncher(gentity_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_HasUnderBarrelGLAmmo(playerState_s *param_1)
+int __cdecl Bot_Weap_HasUnderBarrelGLAmmo(playerState_s *ps)
 
 {
   int iVar1;
   GWeaponMap *pGVar2;
-  Weapon *pWVar3;
+  Weapon *weapon;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x910,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
   pGVar2 = GWeaponMap::GetInstance();
-  pWVar3 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar2,param_1);
-  iVar1 = Bot_Weap_HasUnderBarrelGL(param_1);
+  weapon = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar2,ps);
+  iVar1 = Bot_Weap_HasUnderBarrelGL(ps);
   if (iVar1 == 0) {
     return 0;
   }
   pGVar2 = GWeaponMap::GetInstance();
-  iVar1 = BG_WeaponAmmo((BgWeaponMap *)pGVar2,param_1,pWVar3,true);
+  iVar1 = BG_WeaponAmmo((BgWeaponMap *)pGVar2,ps,weapon,true);
   return (int)(0 < iVar1);
 }
 
@@ -5484,22 +5485,22 @@ int __cdecl Bot_Weap_HasUnderBarrelGLAmmo(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_HasOnlyUnderbarrelGL(bot_data_t *param_1)
+int __cdecl Bot_Weap_HasOnlyUnderbarrelGL(bot_data_t *botData)
 
 {
-  playerState_s *ppVar1;
-  int iVar2;
+  playerState_s *ps;
+  int iVar1;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x920,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  iVar2 = Bot_Weap_HasWeaponWithNormalAmmo(param_1);
-  if (iVar2 == 0) {
-    iVar2 = Bot_Weap_HasUnderBarrelGL(ppVar1);
-    if (iVar2 != 0) {
+  ps = (botData->field1_0x8).botInfo.playerState;
+  iVar1 = Bot_Weap_HasWeaponWithNormalAmmo(botData);
+  if (iVar1 == 0) {
+    iVar1 = Bot_Weap_HasUnderBarrelGL(ps);
+    if (iVar1 != 0) {
       return 1;
     }
   }
@@ -5527,30 +5528,30 @@ int __cdecl Bot_Weap_HasOnlyUnderbarrelGL(bot_data_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Bot_Weap_HasUnderBarrelGL(playerState_s *param_1)
+int __cdecl Bot_Weap_HasUnderBarrelGL(playerState_s *ps)
 
 {
   int iVar1;
-  GWeaponMap *pGVar2;
-  Weapon *pWVar3;
-  WeaponAttachment *pWVar4;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  WeaponAttachment *pWVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x932,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pGVar2 = GWeaponMap::GetInstance();
-  pWVar3 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar2,param_1);
-  iVar1 = BG_HasUnderbarrelWeapon(pWVar3);
+  weaponMap = GWeaponMap::GetInstance();
+  r_weapon = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+  iVar1 = BG_HasUnderbarrelWeapon(r_weapon);
   if (iVar1 != 0) {
-    pWVar4 = BG_GetUnderbarrelAttachment(pWVar3);
-    if (pWVar4 == (WeaponAttachment *)0x0) {
+    pWVar2 = BG_GetUnderbarrelAttachment(r_weapon);
+    if (pWVar2 == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x93a,
                          ASSERT_TYPE_ASSERT,"( attachment )","%s");
     }
-    if (pWVar4->weapClass == WEAPCLASS_GRENADE) {
+    if (pWVar2->weapClass == WEAPCLASS_GRENADE) {
       return 1;
     }
   }
@@ -5580,73 +5581,73 @@ int __cdecl Bot_Weap_HasUnderBarrelGL(playerState_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 Weapon * __cdecl
-Bot_Weap_GetEquippedTypeClass(playerState_s *param_1,weapInventoryType_t param_2,uint param_3)
+Bot_Weap_GetEquippedTypeClass(playerState_s *ps,weapInventoryType_t wInvType,uint classFlags)
 
 {
   dvar_t *pdVar1;
   weapClass_t wVar2;
   GWeaponMap *this;
-  Weapon *pWVar3;
-  PlayerEquippedWeaponState *pPVar4;
-  WeaponDef *pWVar5;
-  uint uVar6;
+  Weapon *r_weapon;
+  PlayerEquippedWeaponState *pPVar3;
+  WeaponDef *pWVar4;
+  uint uVar5;
   
   this = GWeaponMap::GetInstance();
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x94d,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  uVar6 = 0;
+  uVar5 = 0;
   do {
     if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (0xe < uVar6) {
+    if (0xe < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                          ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                          "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)");
     }
-    pWVar3 = BgWeaponMap::GetWeapon
-                       ((BgWeaponMap *)this,
-                        (BgWeaponHandle)param_1->weaponsEquipped[(int)uVar6].m_mapEntryId);
+    r_weapon = BgWeaponMap::GetWeapon
+                         ((BgWeaponMap *)this,
+                          (BgWeaponHandle)ps->weaponsEquipped[(int)uVar5].m_mapEntryId);
     pdVar1 = DVARBOOL_bg_giveAll;
-    if (pWVar3->weaponIdx != 0) {
+    if (r_weapon->weaponIdx != 0) {
       if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x451,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_1 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x452,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
       if (((DVARBOOL_bg_giveAll == (dvar_t *)0x0) ||
           (Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll), (pdVar1->current).enabled == false))
-         && (pPVar4 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)this,param_1,pWVar3),
-            pPVar4 == (PlayerEquippedWeaponState *)0x0)) {
+         && (pPVar3 = BG_GetEquippedWeaponStateConst((BgWeaponMap *)this,ps,r_weapon),
+            pPVar3 == (PlayerEquippedWeaponState *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",
                            0x955,ASSERT_TYPE_ASSERT,
                            "( BG_PlayerHasWeapon( weaponMap, ps, weaponInInventory ) )","%s");
       }
-      pWVar5 = Bot_Weap_WeaponDef(param_1,pWVar3);
-      if ((pWVar5->inventoryType == param_2) &&
-         (wVar2 = Bot_Weap_Class(param_1,pWVar3), (param_3 & 1 << ((byte)wVar2 & 0x1f)) != 0)) {
-        return pWVar3;
+      pWVar4 = Bot_Weap_WeaponDef(ps,r_weapon);
+      if ((pWVar4->inventoryType == wInvType) &&
+         (wVar2 = Bot_Weap_Class(ps,r_weapon), (classFlags & 1 << ((byte)wVar2 & 0x1f)) != 0)) {
+        return r_weapon;
       }
     }
-    uVar6 = uVar6 + 1;
-    if (0xe < (int)uVar6) {
+    uVar5 = uVar5 + 1;
+    if (0xe < (int)uVar5) {
       return &NULL_WEAPON;
     }
   } while( true );
@@ -5673,26 +5674,26 @@ Bot_Weap_GetEquippedTypeClass(playerState_s *param_1,weapInventoryType_t param_2
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-int __cdecl Bot_Weap_HasLauncherThatNeedsAimAtEnemy(bot_data_t *param_1)
+int __cdecl Bot_Weap_HasLauncherThatNeedsAimAtEnemy(bot_data_t *botData)
 
 {
-  playerState_s *ppVar1;
-  GWeaponMap *pGVar2;
-  Weapon *pWVar3;
-  WeaponDef *pWVar4;
+  playerState_s *ps;
+  GWeaponMap *weaponMap;
+  Weapon *weapon;
+  WeaponDef *pWVar1;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x96a,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  pGVar2 = GWeaponMap::GetInstance();
-  pWVar3 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar2,ppVar1);
-  if (pWVar3->weaponIdx != 0) {
-    pWVar4 = Bot_Weap_WeaponDef(ppVar1,pWVar3);
-    if ((pWVar4->requireLockonToFire != false) ||
-       (pWVar4->guidedMissileType == MISSILE_GUIDANCE_SIDEWINDER)) {
+  ps = (botData->field1_0x8).botInfo.playerState;
+  weaponMap = GWeaponMap::GetInstance();
+  weapon = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+  if (weapon->weaponIdx != 0) {
+    pWVar1 = Bot_Weap_WeaponDef(ps,weapon);
+    if ((pWVar1->requireLockonToFire != false) ||
+       (pWVar1->guidedMissileType == MISSILE_GUIDANCE_SIDEWINDER)) {
       return 1;
     }
   }
@@ -5720,30 +5721,30 @@ int __cdecl Bot_Weap_HasLauncherThatNeedsAimAtEnemy(bot_data_t *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl Bot_Weap_WeaponDoesSplashDamage(bot_data_t *param_1)
+bool __cdecl Bot_Weap_WeaponDoesSplashDamage(bot_data_t *botData)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  GWeaponMap *pGVar3;
-  Weapon *pWVar4;
-  WeaponDef *pWVar5;
-  float fVar6;
+  playerState_s *ps;
+  bool isAlternate;
+  GWeaponMap *weaponMap;
+  Weapon *weapon;
+  WeaponDef *pWVar1;
+  float fVar2;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x983,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  pGVar3 = GWeaponMap::GetInstance();
-  pWVar4 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar3,ppVar1);
-  if (pWVar4->weaponIdx != 0) {
-    pWVar5 = Bot_Weap_WeaponDef((param_1->field1_0x8).botInfo.playerState,pWVar4);
-    if (pWVar5->bBulletExplosiveDamage != false) {
-      bVar2 = BG_UsingAlternate((param_1->field1_0x8).botInfo.playerState);
-      fVar6 = BG_WeaponBulletFire_GetExplRadius(pWVar4,bVar2);
-      if (0.0 < fVar6) {
+  ps = (botData->field1_0x8).botInfo.playerState;
+  weaponMap = GWeaponMap::GetInstance();
+  weapon = BG_GetViewmodelWeapon((BgWeaponMap *)weaponMap,ps);
+  if (weapon->weaponIdx != 0) {
+    pWVar1 = Bot_Weap_WeaponDef((botData->field1_0x8).botInfo.playerState,weapon);
+    if (pWVar1->bBulletExplosiveDamage != false) {
+      isAlternate = BG_UsingAlternate((botData->field1_0x8).botInfo.playerState);
+      fVar2 = BG_WeaponBulletFire_GetExplRadius(weapon,isAlternate);
+      if (0.0 < fVar2) {
         return true;
       }
     }
@@ -5759,33 +5760,33 @@ bool __cdecl Bot_Weap_WeaponDoesSplashDamage(bot_data_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Bot_Weap_WeaponHasVariableZoom(bot_data_t *param_1)
+bool __cdecl Bot_Weap_WeaponHasVariableZoom(bot_data_t *botData)
 
 {
   playerState_s *ppVar1;
-  bool bVar2;
-  int iVar3;
-  GWeaponMap *pGVar4;
-  Weapon *pWVar5;
+  bool isAlternate;
+  int iVar2;
+  GWeaponMap *pGVar3;
+  Weapon *r_weapon;
   
-  if (param_1 == (bot_data_t *)0x0) {
+  if (botData == (bot_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x99d,
                        ASSERT_TYPE_ASSERT,"( botData )","%s");
   }
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  pGVar4 = GWeaponMap::GetInstance();
-  pWVar5 = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar4,ppVar1);
-  bVar2 = BG_UsingAlternate((param_1->field1_0x8).botInfo.playerState);
-  ppVar1 = (param_1->field1_0x8).botInfo.playerState;
-  pGVar4 = GWeaponMap::GetInstance();
-  iVar3 = BG_ADSZoomCount((BgWeaponMap *)pGVar4,ppVar1,pWVar5,bVar2);
-  if (3 < iVar3) {
+  ppVar1 = (botData->field1_0x8).botInfo.playerState;
+  pGVar3 = GWeaponMap::GetInstance();
+  r_weapon = BG_GetViewmodelWeapon((BgWeaponMap *)pGVar3,ppVar1);
+  isAlternate = BG_UsingAlternate((botData->field1_0x8).botInfo.playerState);
+  ppVar1 = (botData->field1_0x8).botInfo.playerState;
+  pGVar3 = GWeaponMap::GetInstance();
+  iVar2 = BG_ADSZoomCount((BgWeaponMap *)pGVar3,ppVar1,r_weapon,isAlternate);
+  if (3 < iVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x9a2,
                        ASSERT_TYPE_ASSERT,"( adsZoomCount ) <= ( 3 )","%s <= %s\n\t%i, %i");
   }
-  return 1 < iVar3;
+  return 1 < iVar2;
 }
 
 
@@ -5796,20 +5797,20 @@ bool __cdecl Bot_Weap_WeaponHasVariableZoom(bot_data_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl Bot_Weap_GetWeaponStateForViewWeapon(playerState_s *param_1)
+int __cdecl Bot_Weap_GetWeaponStateForViewWeapon(playerState_s *ps)
 
 {
   PlayerHandIndex PVar1;
-  GWeaponMap *pGVar2;
+  GWeaponMap *weaponMap;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x9b3,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pGVar2 = GWeaponMap::GetInstance();
-  PVar1 = BG_PlayerLastWeaponHandForViewWeapon((BgWeaponMap *)pGVar2,param_1);
-  return param_1->weapState[(int)PVar1].weaponState;
+  weaponMap = GWeaponMap::GetInstance();
+  PVar1 = BG_PlayerLastWeaponHandForViewWeapon((BgWeaponMap *)weaponMap,ps);
+  return ps->weapState[(int)PVar1].weaponState;
 }
 
 
@@ -5820,19 +5821,19 @@ int __cdecl Bot_Weap_GetWeaponStateForViewWeapon(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-PlayerHandIndex __cdecl Bot_Weap_GetWeaponHandForViewWeapon(playerState_s *param_1)
+PlayerHandIndex __cdecl Bot_Weap_GetWeaponHandForViewWeapon(playerState_s *ps)
 
 {
   PlayerHandIndex PVar1;
-  GWeaponMap *pGVar2;
+  GWeaponMap *weaponMap;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x9c0,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pGVar2 = GWeaponMap::GetInstance();
-  PVar1 = BG_PlayerLastWeaponHandForViewWeapon((BgWeaponMap *)pGVar2,param_1);
+  weaponMap = GWeaponMap::GetInstance();
+  PVar1 = BG_PlayerLastWeaponHandForViewWeapon((BgWeaponMap *)weaponMap,ps);
   return PVar1;
 }
 
@@ -5857,17 +5858,17 @@ PlayerHandIndex __cdecl Bot_Weap_GetWeaponHandForViewWeapon(playerState_s *param
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl Bot_Weap_WeaponRequiresLockon(playerState_s *param_1,Weapon *param_2)
+bool __cdecl Bot_Weap_WeaponRequiresLockon(playerState_s *ps,Weapon *weapon)
 
 {
   WeaponDef *pWVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x9cb,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pWVar1 = Bot_Weap_WeaponDef(param_1,param_2);
+  pWVar1 = Bot_Weap_WeaponDef(ps,weapon);
   return pWVar1->requireLockonToFire;
 }
 
@@ -5879,14 +5880,14 @@ bool __cdecl Bot_Weap_WeaponRequiresLockon(playerState_s *param_1,Weapon *param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl Bot_Weap_IsLockedOn(playerState_s *param_1)
+bool __cdecl Bot_Weap_IsLockedOn(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_bot_weapon.cpp",0x9d8,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  return (bool)((byte)((uint)(param_1->weapCommon).weapLockFlags >> 1) & 1);
+  return (bool)((byte)((uint)(ps->weapCommon).weapLockFlags >> 1) & 1);
 }
 

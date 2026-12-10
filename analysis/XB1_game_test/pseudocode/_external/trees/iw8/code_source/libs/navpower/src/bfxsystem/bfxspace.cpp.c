@@ -4,7 +4,7 @@
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 
 SpaceManager * __thiscall
-bfx::SpaceManager::SpaceManager(SpaceManager *this,SystemInstance *param_1)
+bfx::SpaceManager::SpaceManager(SpaceManager *this,SystemInstance *pInstance)
 
 {
   SpaceHandle *pSVar1;
@@ -15,7 +15,7 @@ bfx::SpaceManager::SpaceManager(SpaceManager *this,SystemInstance *param_1)
   SpaceHandle SVar6;
   HandleProxy *local_res8;
   
-  this->m_pInstance = param_1;
+  this->m_pInstance = pInstance;
   bVar4 = MEM_BFXSYSTEM & __MEM_TAG_MAX;
   (this->m_spaces).m_data = (Space **)0x0;
   pSVar1 = &this->m_defaultSpaceHandle;
@@ -103,7 +103,7 @@ void __thiscall bfx::SpaceManager::~SpaceManager(SpaceManager *this)
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-Space * __thiscall bfx::SpaceManager::CreateSpace(SpaceManager *this,uint param_1)
+Space * __thiscall bfx::SpaceManager::CreateSpace(SpaceManager *this,uint spaceID)
 
 {
   int *piVar1;
@@ -131,7 +131,7 @@ Space * __thiscall bfx::SpaceManager::CreateSpace(SpaceManager *this,uint param_
     }
   }
   else {
-    pSVar4 = Space::Space(pSVar4,this->m_pInstance,param_1);
+    pSVar4 = Space::Space(pSVar4,this->m_pInstance,spaceID);
   }
   iVar5 = (this->m_spaces).m_size;
   iVar3 = (this->m_spaces).m_cap;
@@ -155,7 +155,7 @@ Space * __thiscall bfx::SpaceManager::CreateSpace(SpaceManager *this,uint param_
 
 // 1429D2690  DestroySpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:60)
 
-void __thiscall bfx::SpaceManager::DestroySpace(SpaceManager *this,Space *param_1)
+void __thiscall bfx::SpaceManager::DestroySpace(SpaceManager *this,Space *pSpace)
 
 {
   Space **ppSVar1;
@@ -165,14 +165,14 @@ void __thiscall bfx::SpaceManager::DestroySpace(SpaceManager *this,Space *param_
   ulonglong uVar5;
   Space **ppSVar6;
   
-  if (param_1 != (Space *)0x0) {
+  if (pSpace != (Space *)0x0) {
     ppSVar1 = (this->m_spaces).m_data;
     uVar5 = (ulonglong)(this->m_spaces).m_size;
     ppSVar3 = ppSVar1;
     if (ppSVar1 != ppSVar1 + uVar5) {
       do {
         iVar4 = (int)uVar5;
-        if (*ppSVar1 == param_1) {
+        if (*ppSVar1 == pSpace) {
           if (ppSVar1 < ppSVar3 + (iVar4 + -1)) {
             lVar2 = ((ulonglong)((longlong)(ppSVar3 + (iVar4 + -1)) + (-1 - (longlong)ppSVar1)) >> 3
                     ) + 1;
@@ -193,7 +193,7 @@ void __thiscall bfx::SpaceManager::DestroySpace(SpaceManager *this,Space *param_
         }
       } while (ppSVar1 != ppSVar3 + (int)uVar5);
     }
-    (**(code **)param_1->_padding_)(param_1,1);
+    (**(code **)pSpace->_padding_)(pSpace,1);
   }
   return;
 }
@@ -201,12 +201,12 @@ void __thiscall bfx::SpaceManager::DestroySpace(SpaceManager *this,Space *param_
 
 // 1429D1B40  SpaceCursor  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:72)
 
-SpaceCursor * __thiscall bfx::SpaceCursor::SpaceCursor(SpaceCursor *this,SystemInstance *param_1)
+SpaceCursor * __thiscall bfx::SpaceCursor::SpaceCursor(SpaceCursor *this,SystemInstance *pInstance)
 
 {
   SpaceManager *pSVar1;
   
-  pSVar1 = param_1->m_pSpaceManager;
+  pSVar1 = pInstance->m_pSpaceManager;
   (this->m_cc).m_i = 0;
   (this->m_cc).m_pArray = &pSVar1->m_spaces;
   return this;
@@ -247,13 +247,13 @@ void __thiscall bfx::SpaceManager::DisableDefaultSpace(SpaceManager *this)
 
 // 1429D2C20  GetNewSpaceID  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:97)
 
-uint __cdecl bfx::GetNewSpaceID(SystemInstance *param_1)
+uint __cdecl bfx::GetNewSpaceID(SystemInstance *pInstance)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->m_pSpaceManager->m_nextSpaceID;
-  param_1->m_pSpaceManager->m_nextSpaceID = uVar1 + 1;
+  uVar1 = pInstance->m_pSpaceManager->m_nextSpaceID;
+  pInstance->m_pSpaceManager->m_nextSpaceID = uVar1 + 1;
   return uVar1;
 }
 
@@ -269,11 +269,11 @@ Vec3 * __thiscall bfx::Vec3::Vec3(Vec3 *this)
 
 // 1429D2DB0  GetSpaceID  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:103)
 
-uint __cdecl bfx::GetSpaceID(Space *param_1)
+uint __cdecl bfx::GetSpaceID(Space *pSpace)
 
 {
-  if (param_1 != (Space *)0x0) {
-    return param_1->m_spaceID;
+  if (pSpace != (Space *)0x0) {
+    return pSpace->m_spaceID;
   }
   return 0xffffffff;
 }
@@ -281,14 +281,14 @@ uint __cdecl bfx::GetSpaceID(Space *param_1)
 
 // 1429D2D90  GetSpaceID  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:113)
 
-uint __cdecl bfx::GetSpaceID(SpaceHandle *param_1)
+uint __cdecl bfx::GetSpaceID(SpaceHandle *space)
 
 {
   longlong lVar1;
   
   lVar1 = 0;
-  if (param_1->m_pProxy != (longlong *)0x0) {
-    lVar1 = *(longlong *)param_1->m_pProxy;
+  if (space->m_pProxy != (longlong *)0x0) {
+    lVar1 = *(longlong *)space->m_pProxy;
   }
   if (lVar1 != 0) {
     return *(uint *)(lVar1 + 0x18);
@@ -305,7 +305,7 @@ uint __cdecl bfx::GetSpaceID(SpaceHandle *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-Space * __thiscall bfx::Space::Space(Space *this,SystemInstance *param_1,uint param_2)
+Space * __thiscall bfx::Space::Space(Space *this,SystemInstance *pInstance,uint spaceID)
 
 {
   uint uVar1;
@@ -316,10 +316,10 @@ Space * __thiscall bfx::Space::Space(Space *this,SystemInstance *param_1,uint pa
   SpaceComponent **ppSVar5;
   SpaceComponent **ppSVar6;
   int iVar7;
-  bfxMemTag bVar8;
+  bfxMemTag tag;
   
-  this->m_pInstance = param_1;
-  this->m_spaceID = param_2;
+  this->m_pInstance = pInstance;
+  this->m_spaceID = spaceID;
   iVar7 = 0;
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
@@ -363,12 +363,12 @@ Space * __thiscall bfx::Space::Space(Space *this,SystemInstance *param_1,uint pa
   *(undefined8 *)((this->m_matWorldToSpace).m_data + 10) = uVar2;
   *(undefined8 *)((this->m_matWorldToSpace).m_data + 0xc) = uVar3;
   *(undefined8 *)((this->m_matWorldToSpace).m_data + 0xe) = uVar4;
-  bVar8 = MEM_BFXSYSTEM & __MEM_TAG_MAX;
-  (this->m_components).m_flags = bVar8;
+  tag = MEM_BFXSYSTEM & __MEM_TAG_MAX;
+  (this->m_components).m_flags = tag;
   (this->m_components).m_data = (SpaceComponent **)0x0;
   (this->m_components).m_size = 0;
   (this->m_components).m_cap = 0;
-  ppSVar5 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,0x40,bVar8);
+  ppSVar5 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,0x40,tag);
   ppSVar6 = ppSVar5;
   if (0 < (this->m_components).m_size) {
     do {
@@ -408,7 +408,7 @@ Space * __thiscall bfx::Space::Space(Space *this,SystemInstance *param_1,uint pa
   (this->m_components).m_data[5] = (SpaceComponent *)0x0;
   (this->m_components).m_data[6] = (SpaceComponent *)0x0;
   (this->m_components).m_data[7] = (SpaceComponent *)0x0;
-  ComponentManager::CreateAllComponentsForSpace(param_1->m_pComponentManager,this);
+  ComponentManager::CreateAllComponentsForSpace(pInstance->m_pComponentManager,this);
   return this;
 }
 
@@ -421,14 +421,14 @@ void __thiscall bfx::Space::~Space(Space *this)
 
 {
   uint uVar1;
-  SpaceComponent **ppSVar2;
+  SpaceComponent **ptr;
   MemoryManager *this_00;
   
   this->_padding_ = (longlong)vftable;
   ComponentManager::DestroyAllComponentsForSpace(this->m_pInstance->m_pComponentManager,this);
-  ppSVar2 = (this->m_components).m_data;
+  ptr = (this->m_components).m_data;
   (this->m_components).m_size = 0;
-  if (ppSVar2 != (SpaceComponent **)0x0) {
+  if (ptr != (SpaceComponent **)0x0) {
     uVar1 = (this->m_components).m_flags;
     if ((uVar1 >> 8 & 1) == 0) {
       this_00 = g_pCurInstance->m_pMemoryManager;
@@ -436,7 +436,7 @@ void __thiscall bfx::Space::~Space(Space *this)
         (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(this_00,ppSVar2);
+        MemoryManager::Free(this_00,ptr);
       }
     }
     else {
@@ -452,14 +452,14 @@ void __thiscall bfx::Space::~Space(Space *this)
 
 // 1429D3020  SetPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:149)
 
-void __thiscall bfx::Space::SetPos(Space *this,Vec3 *param_1)
+void __thiscall bfx::Space::SetPos(Space *this,Vec3 *pos)
 
 {
   Matrix local_48;
   
-  (this->m_pos).m_x = param_1->m_x;
-  (this->m_pos).m_y = param_1->m_y;
-  (this->m_pos).m_z = param_1->m_z;
+  (this->m_pos).m_x = pos->m_x;
+  (this->m_pos).m_y = pos->m_y;
+  (this->m_pos).m_z = pos->m_z;
   Matrix::Build(&this->m_matSpaceToWorld,&this->m_rotSpaceToWorld,&this->m_pos);
   local_48.m_data._0_8_ = *(undefined8 *)(this->m_matSpaceToWorld).m_data;
   local_48.m_data._8_8_ = *(undefined8 *)((this->m_matSpaceToWorld).m_data + 2);
@@ -484,8 +484,7 @@ void __thiscall bfx::Space::SetPos(Space *this,Vec3 *param_1)
 
 // 1429D2E30  MallocWrapper  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.h:155)
 
-void * __thiscall
-bfx::MemoryManager::MallocWrapper(MemoryManager *this,ulong64 param_1,bfxMemTag param_2)
+void * __thiscall bfx::MemoryManager::MallocWrapper(MemoryManager *this,ulong64 size,bfxMemTag tag)
 
 {
   void *pvVar1;
@@ -494,9 +493,9 @@ bfx::MemoryManager::MallocWrapper(MemoryManager *this,ulong64 param_1,bfxMemTag 
     pvVar1 = (void *)(**(code **)*this->m_pCustomAllocator)();
   }
   else {
-    pvVar1 = Malloc(this,param_1,param_2,8);
+    pvVar1 = Malloc(this,size,tag,8);
   }
-  if ((pvVar1 == (void *)0x0) && (param_1 != 0)) {
+  if ((pvVar1 == (void *)0x0) && (size != 0)) {
     if (this->m_pOutOfMemCB != (_func___cdecl_void *)0x0) {
       (*this->m_pOutOfMemCB)();
       return (void *)0x0;
@@ -509,17 +508,17 @@ bfx::MemoryManager::MallocWrapper(MemoryManager *this,ulong64 param_1,bfxMemTag 
 
 // 1429D3190  SetRot  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:158)
 
-void __thiscall bfx::Space::SetRot(Space *this,Quat *param_1)
+void __thiscall bfx::Space::SetRot(Space *this,Quat *rot)
 
 {
   Quat *pQVar1;
   Quat local_58;
   Matrix local_48;
   
-  (this->m_rotSpaceToWorld).m_w = param_1->m_w;
-  (this->m_rotSpaceToWorld).m_x = param_1->m_x;
-  (this->m_rotSpaceToWorld).m_y = param_1->m_y;
-  (this->m_rotSpaceToWorld).m_z = param_1->m_z;
+  (this->m_rotSpaceToWorld).m_w = rot->m_w;
+  (this->m_rotSpaceToWorld).m_x = rot->m_x;
+  (this->m_rotSpaceToWorld).m_y = rot->m_y;
+  (this->m_rotSpaceToWorld).m_z = rot->m_z;
   Matrix::Build(&this->m_matSpaceToWorld,&this->m_rotSpaceToWorld,&this->m_pos);
   local_48.m_data._0_8_ = *(undefined8 *)(this->m_matSpaceToWorld).m_data;
   local_48.m_data._8_8_ = *(undefined8 *)((this->m_matSpaceToWorld).m_data + 2);
@@ -549,7 +548,7 @@ void __thiscall bfx::Space::SetRot(Space *this,Quat *param_1)
 
 // 1429D33C0  Simulate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:168)
 
-void __thiscall bfx::Space::Simulate(Space *this,float param_1)
+void __thiscall bfx::Space::Simulate(Space *this,float simTime)
 
 {
   SpaceComponent *pSVar1;
@@ -558,7 +557,7 @@ void __thiscall bfx::Space::Simulate(Space *this,float param_1)
   undefined1 auVar3 [64];
   
   auVar3._4_60_ = in_register_00001244;
-  auVar3._0_4_ = param_1;
+  auVar3._0_4_ = simTime;
   iVar2 = 0;
   auVar3 = ZEXT1664(auVar3._0_16_);
   if (0 < (this->m_components).m_size) {
@@ -576,7 +575,7 @@ void __thiscall bfx::Space::Simulate(Space *this,float param_1)
 
 // 1429D2B00  EndOfFrame  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:180)
 
-void __thiscall bfx::Space::EndOfFrame(Space *this,float param_1)
+void __thiscall bfx::Space::EndOfFrame(Space *this,float simTime)
 
 {
   SpaceComponent *pSVar1;
@@ -585,7 +584,7 @@ void __thiscall bfx::Space::EndOfFrame(Space *this,float param_1)
   undefined1 auVar3 [64];
   
   auVar3._4_60_ = in_register_00001244;
-  auVar3._0_4_ = param_1;
+  auVar3._0_4_ = simTime;
   iVar2 = 0;
   auVar3 = ZEXT1664(auVar3._0_16_);
   if (0 < (this->m_components).m_size) {
@@ -603,7 +602,7 @@ void __thiscall bfx::Space::EndOfFrame(Space *this,float param_1)
 
 // 1429D28D0  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:192)
 
-void __thiscall bfx::Space::Draw(Space *this,DrawCullParams *param_1)
+void __thiscall bfx::Space::Draw(Space *this,DrawCullParams *pDrawCullParams)
 
 {
   SpaceComponent *pSVar1;
@@ -611,8 +610,8 @@ void __thiscall bfx::Space::Draw(Space *this,DrawCullParams *param_1)
   DrawCullData local_58;
   
   local_58.m_useCulling = false;
-  if (param_1 != (DrawCullParams *)0x0) {
-    DrawCullData::Build(&local_58,this,param_1);
+  if (pDrawCullParams != (DrawCullParams *)0x0) {
+    DrawCullData::Build(&local_58,this,pDrawCullParams);
   }
   iVar2 = 0;
   if (0 < (this->m_components).m_size) {
@@ -644,19 +643,19 @@ bfx::Space::TransformSpaceToWorld(Space *this,Matrix *__return_storage_ptr__,Mat
 
 // 1429D2F30  Relocate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:225)
 
-void __thiscall bfx::Space::Relocate(Space *this,Vector3 *param_1)
+void __thiscall bfx::Space::Relocate(Space *this,Vector3 *deltaPos)
 
 {
-  Vec3 *pVVar1;
-  Quat *pQVar2;
+  Vec3 *pos;
+  Quat *pQVar1;
   Quat local_58;
   Matrix local_48;
   
-  pVVar1 = &this->m_pos;
-  pVVar1->m_x = param_1->m_x + pVVar1->m_x;
-  (this->m_pos).m_y = param_1->m_y + (this->m_pos).m_y;
-  (this->m_pos).m_z = param_1->m_z + (this->m_pos).m_z;
-  Matrix::Build(&this->m_matSpaceToWorld,&this->m_rotSpaceToWorld,pVVar1);
+  pos = &this->m_pos;
+  pos->m_x = deltaPos->m_x + pos->m_x;
+  (this->m_pos).m_y = deltaPos->m_y + (this->m_pos).m_y;
+  (this->m_pos).m_z = deltaPos->m_z + (this->m_pos).m_z;
+  Matrix::Build(&this->m_matSpaceToWorld,&this->m_rotSpaceToWorld,pos);
   local_48.m_data._0_8_ = *(undefined8 *)(this->m_matSpaceToWorld).m_data;
   local_48.m_data._8_8_ = *(undefined8 *)((this->m_matSpaceToWorld).m_data + 2);
   local_48.m_data._16_8_ = *(undefined8 *)((this->m_matSpaceToWorld).m_data + 4);
@@ -674,11 +673,11 @@ void __thiscall bfx::Space::Relocate(Space *this,Vector3 *param_1)
   *(undefined8 *)((this->m_matWorldToSpace).m_data + 10) = local_48.m_data._40_8_;
   *(undefined8 *)((this->m_matWorldToSpace).m_data + 0xc) = local_48.m_data._48_8_;
   *(undefined8 *)((this->m_matWorldToSpace).m_data + 0xe) = local_48.m_data._56_8_;
-  pQVar2 = Quat::Quat(&local_58,&this->m_matWorldToSpace);
-  (this->m_rotWorldToSpace).m_w = pQVar2->m_w;
-  (this->m_rotWorldToSpace).m_x = pQVar2->m_x;
-  (this->m_rotWorldToSpace).m_y = pQVar2->m_y;
-  (this->m_rotWorldToSpace).m_z = pQVar2->m_z;
+  pQVar1 = Quat::Quat(&local_58,&this->m_matWorldToSpace);
+  (this->m_rotWorldToSpace).m_w = pQVar1->m_w;
+  (this->m_rotWorldToSpace).m_x = pQVar1->m_x;
+  (this->m_rotWorldToSpace).m_y = pQVar1->m_y;
+  (this->m_rotWorldToSpace).m_z = pQVar1->m_z;
   return;
 }
 
@@ -696,7 +695,7 @@ bfx::Space::TransformSpaceToWorld(Space *this,Box *__return_storage_ptr__,Box *p
 
 // 1429D3520  Simulate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:246)
 
-void __thiscall bfx::SpaceManager::Simulate(SpaceManager *this,float param_1)
+void __thiscall bfx::SpaceManager::Simulate(SpaceManager *this,float simTime)
 
 {
   Space *pSVar1;
@@ -708,7 +707,7 @@ void __thiscall bfx::SpaceManager::Simulate(SpaceManager *this,float param_1)
   undefined1 auVar6 [64];
   
   auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_1;
+  auVar6._0_4_ = simTime;
   auVar6 = ZEXT1664(auVar6._0_16_);
   if ((this->m_disableGlobalSpaceSimulation == false) && (iVar5 = 0, 0 < (this->m_spaces).m_size)) {
     do {
@@ -744,37 +743,37 @@ void __thiscall bfx::SpaceManager::Simulate(SpaceManager *this,float param_1)
 
 // 1429D29F0  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:261)
 
-void __thiscall bfx::SpaceManager::Draw(SpaceManager *this,DrawCullParams *param_1)
+void __thiscall bfx::SpaceManager::Draw(SpaceManager *this,DrawCullParams *pDrawCullParams)
 
 {
-  Space *pSVar1;
-  SpaceComponent *pSVar2;
+  Space *pSpace;
+  SpaceComponent *pSVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
   DrawCullData local_58;
   
-  if ((this->m_disableGlobalSpaceDrawing == false) && (iVar4 = 0, 0 < (this->m_spaces).m_size)) {
+  if ((this->m_disableGlobalSpaceDrawing == false) && (iVar3 = 0, 0 < (this->m_spaces).m_size)) {
     do {
       local_58.m_useCulling = false;
-      pSVar1 = (this->m_spaces).m_data[iVar4];
-      if (param_1 != (DrawCullParams *)0x0) {
-        DrawCullData::Build(&local_58,pSVar1,param_1);
+      pSpace = (this->m_spaces).m_data[iVar3];
+      if (pDrawCullParams != (DrawCullParams *)0x0) {
+        DrawCullData::Build(&local_58,pSpace,pDrawCullParams);
       }
-      iVar3 = 0;
-      if (0 < (pSVar1->m_components).m_size) {
+      iVar2 = 0;
+      if (0 < (pSpace->m_components).m_size) {
         do {
-          pSVar2 = (pSVar1->m_components).m_data[iVar3];
-          if (pSVar2 != (SpaceComponent *)0x0) {
-            (**(code **)((longlong)*pSVar2 + 0x18))(pSVar2,&local_58);
+          pSVar1 = (pSpace->m_components).m_data[iVar2];
+          if (pSVar1 != (SpaceComponent *)0x0) {
+            (**(code **)((longlong)*pSVar1 + 0x18))(pSVar1,&local_58);
           }
-          iVar3 = iVar3 + 1;
-        } while (iVar3 < (pSVar1->m_components).m_size);
+          iVar2 = iVar2 + 1;
+        } while (iVar2 < (pSpace->m_components).m_size);
       }
-      if (pSVar1->m_pInstance->m_pDebugOptions->m_drawSpaceAxes != false) {
-        DrawAxesWithArrows(pSVar1,&ZERO_VEC);
+      if (pSpace->m_pInstance->m_pDebugOptions->m_drawSpaceAxes != false) {
+        DrawAxesWithArrows(pSpace,&ZERO_VEC);
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < (this->m_spaces).m_size);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < (this->m_spaces).m_size);
   }
   return;
 }
@@ -782,29 +781,29 @@ void __thiscall bfx::SpaceManager::Draw(SpaceManager *this,DrawCullParams *param
 
 // 1429D23B0  ConvertPtr  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:288)
 
-Handle<bfx::Space> * __cdecl bfx::ConvertPtr(SpaceHandle *param_1)
+Handle<bfx::Space> * __cdecl bfx::ConvertPtr(SpaceHandle *pHandle)
 
 {
-  return (Handle<bfx::Space> *)param_1;
+  return (Handle<bfx::Space> *)pHandle;
 }
 
 
 // 1429D23C0  ConvertPtr  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:294)
 
-Handle<bfx::Space> * __cdecl bfx::ConvertPtr(SpaceHandle *param_1)
+Handle<bfx::Space> * __cdecl bfx::ConvertPtr(SpaceHandle *pHandle)
 
 {
-  return (Handle<bfx::Space> *)param_1;
+  return (Handle<bfx::Space> *)pHandle;
 }
 
 
 // 1429D2D70  GetSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:300)
 
-Space * __cdecl bfx::GetSpace(SpaceHandle *param_1)
+Space * __cdecl bfx::GetSpace(SpaceHandle *spaceHandle)
 
 {
-  if (param_1->m_pProxy != (undefined8 *)0x0) {
-    return *(Space **)param_1->m_pProxy;
+  if (spaceHandle->m_pProxy != (undefined8 *)0x0) {
+    return *(Space **)spaceHandle->m_pProxy;
   }
   return (Space *)0x0;
 }
@@ -812,11 +811,11 @@ Space * __cdecl bfx::GetSpace(SpaceHandle *param_1)
 
 // 1429D2D80  GetSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:308)
 
-Space * __cdecl bfx::GetSpace(SpaceHandle *param_1)
+Space * __cdecl bfx::GetSpace(SpaceHandle *spaceHandle)
 
 {
-  if (param_1->m_pProxy != (undefined8 *)0x0) {
-    return *(Space **)param_1->m_pProxy;
+  if (spaceHandle->m_pProxy != (undefined8 *)0x0) {
+    return *(Space **)spaceHandle->m_pProxy;
   }
   return (Space *)0x0;
 }
@@ -836,14 +835,14 @@ SpaceHandle * __thiscall bfx::SpaceHandle::SpaceHandle(SpaceHandle *this)
 
 // 1429D1B60  SpaceHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:331)
 
-SpaceHandle * __thiscall bfx::SpaceHandle::SpaceHandle(SpaceHandle *this,SpaceHandle *param_1)
+SpaceHandle * __thiscall bfx::SpaceHandle::SpaceHandle(SpaceHandle *this,SpaceHandle *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
   if (this != (SpaceHandle *)0x0) {
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
@@ -860,15 +859,15 @@ SpaceHandle * __thiscall bfx::SpaceHandle::SpaceHandle(SpaceHandle *this,SpaceHa
 // ptradd PTRSUB 1564a4080 8 1
 
 SpaceHandleImpl * __thiscall
-bfx::SpaceHandleImpl::SpaceHandleImpl(SpaceHandleImpl *this,Space *param_1)
+bfx::SpaceHandleImpl::SpaceHandleImpl(SpaceHandleImpl *this,Space *pSpace)
 
 {
   uint uVar1;
   MemoryManager *this_00;
   SpaceHandleImpl this_01;
   
-  if ((this != (SpaceHandleImpl *)0x0) && (*this = (SpaceHandleImpl)0x0, param_1 != (Space *)0x0)) {
-    this_01 = (SpaceHandleImpl)param_1->_padding_;
+  if ((this != (SpaceHandleImpl *)0x0) && (*this = (SpaceHandleImpl)0x0, pSpace != (Space *)0x0)) {
+    this_01 = (SpaceHandleImpl)pSpace->_padding_;
     if (this_01 == (SpaceHandleImpl)0x0) {
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags == 0) {
@@ -890,7 +889,7 @@ bfx::SpaceHandleImpl::SpaceHandleImpl(SpaceHandleImpl *this,Space *param_1)
       else {
         *(uint *)((longlong)this_01 + 8) = *(uint *)((longlong)this_01 + 8) & 0xc0000000;
         *(undefined8 *)this_01 = 0;
-        HandleProxy::ConnectToTarget((HandleProxy *)this_01,(HandleTargetBase *)param_1);
+        HandleProxy::ConnectToTarget((HandleProxy *)this_01,(HandleTargetBase *)pSpace);
       }
     }
     *this = this_01;
@@ -906,7 +905,7 @@ bfx::SpaceHandleImpl::SpaceHandleImpl(SpaceHandleImpl *this,Space *param_1)
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-SpaceHandle __cdecl bfx::CreateSpaceHandle(Space *param_1)
+SpaceHandle __cdecl bfx::CreateSpaceHandle(Space *pSpace)
 
 {
   uint uVar1;
@@ -944,10 +943,10 @@ SpaceHandle __cdecl bfx::CreateSpaceHandle(Space *param_1)
     uVar1 = *(uint *)&local_res8->m_refCount;
     *(uint *)&local_res8->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
-  if (param_1 != (Space *)0x0) {
-    param_1->_padding_ = (longlong)local_res8;
+  if (pSpace != (Space *)0x0) {
+    pSpace->_padding_ = (longlong)local_res8;
     if (local_res8 == (HandleProxy *)0x0) {
-      return (SpaceHandle)param_1;
+      return (SpaceHandle)pSpace;
     }
     uVar1 = *(uint *)&local_res8->m_refCount;
     *(uint *)&local_res8->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
@@ -955,7 +954,7 @@ SpaceHandle __cdecl bfx::CreateSpaceHandle(Space *param_1)
   if (local_res8 != (HandleProxy *)0x0) {
     HandleProxy::DisconnectFromHandle(local_res8);
   }
-  return (SpaceHandle)param_1;
+  return (SpaceHandle)pSpace;
 }
 
 
@@ -977,7 +976,7 @@ void __thiscall bfx::SpaceHandle::~SpaceHandle(SpaceHandle *this)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Space_*>::expand_cap(Array<bfx::Space_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Space_*>::expand_cap(Array<bfx::Space_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -986,7 +985,7 @@ void __thiscall bfx::Array<bfx::Space_*>::expand_cap(Array<bfx::Space_*> *this,i
   int iVar3;
   
   ppSVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppSVar2 = ppSVar1;
@@ -1013,7 +1012,7 @@ void __thiscall bfx::Array<bfx::Space_*>::expand_cap(Array<bfx::Space_*> *this,i
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppSVar1;
   return;
 }
@@ -1025,7 +1024,7 @@ void __thiscall bfx::Array<bfx::Space_*>::expand_cap(Array<bfx::Space_*> *this,i
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::SpaceComponent_*>::expand_cap(Array<bfx::SpaceComponent_*> *this,int param_1)
+bfx::Array<bfx::SpaceComponent_*>::expand_cap(Array<bfx::SpaceComponent_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1034,7 +1033,7 @@ bfx::Array<bfx::SpaceComponent_*>::expand_cap(Array<bfx::SpaceComponent_*> *this
   int iVar3;
   
   ppSVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppSVar2 = ppSVar1;
@@ -1062,7 +1061,7 @@ bfx::Array<bfx::SpaceComponent_*>::expand_cap(Array<bfx::SpaceComponent_*> *this
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppSVar1;
   return;
 }
@@ -1070,17 +1069,17 @@ bfx::Array<bfx::SpaceComponent_*>::expand_cap(Array<bfx::SpaceComponent_*> *this
 
 // 1429D21C0  operator=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:364)
 
-SpaceHandle * __thiscall bfx::SpaceHandle::operator=(SpaceHandle *this,SpaceHandle *param_1)
+SpaceHandle * __thiscall bfx::SpaceHandle::operator=(SpaceHandle *this,SpaceHandle *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
@@ -1093,10 +1092,10 @@ SpaceHandle * __thiscall bfx::SpaceHandle::operator=(SpaceHandle *this,SpaceHand
 
 // 1429D3B40  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::Space_*>::shrink(Array<bfx::Space_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Space_*>::shrink(Array<bfx::Space_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1104,17 +1103,17 @@ void __thiscall bfx::Array<bfx::Space_*>::shrink(Array<bfx::Space_*> *this,int p
 // 1429D3B50  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
 void __thiscall
-bfx::Array<bfx::SpaceComponent_*>::shrink(Array<bfx::SpaceComponent_*> *this,int param_1)
+bfx::Array<bfx::SpaceComponent_*>::shrink(Array<bfx::SpaceComponent_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429D2230  operator==  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:376)
 
-bool __thiscall bfx::SpaceHandle::operator==(SpaceHandle *this,SpaceHandle *param_1)
+bool __thiscall bfx::SpaceHandle::operator==(SpaceHandle *this,SpaceHandle *rhs)
 
 {
   longlong lVar1;
@@ -1125,8 +1124,8 @@ bool __thiscall bfx::SpaceHandle::operator==(SpaceHandle *this,SpaceHandle *para
   if (this->m_pProxy != (longlong *)0x0) {
     lVar2 = *(longlong *)this->m_pProxy;
   }
-  if (param_1->m_pProxy != (longlong *)0x0) {
-    lVar1 = *(longlong *)param_1->m_pProxy;
+  if (rhs->m_pProxy != (longlong *)0x0) {
+    lVar1 = *(longlong *)rhs->m_pProxy;
   }
   return lVar2 == lVar1;
 }
@@ -1134,7 +1133,7 @@ bool __thiscall bfx::SpaceHandle::operator==(SpaceHandle *this,SpaceHandle *para
 
 // 1429D2260  operator!=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:386)
 
-bool __thiscall bfx::SpaceHandle::operator!=(SpaceHandle *this,SpaceHandle *param_1)
+bool __thiscall bfx::SpaceHandle::operator!=(SpaceHandle *this,SpaceHandle *rhs)
 
 {
   longlong lVar1;
@@ -1145,8 +1144,8 @@ bool __thiscall bfx::SpaceHandle::operator!=(SpaceHandle *this,SpaceHandle *para
   if (this->m_pProxy != (longlong *)0x0) {
     lVar2 = *(longlong *)this->m_pProxy;
   }
-  if (param_1->m_pProxy != (longlong *)0x0) {
-    lVar1 = *(longlong *)param_1->m_pProxy;
+  if (rhs->m_pProxy != (longlong *)0x0) {
+    lVar1 = *(longlong *)rhs->m_pProxy;
   }
   return lVar2 != lVar1;
 }
@@ -1154,18 +1153,17 @@ bool __thiscall bfx::SpaceHandle::operator!=(SpaceHandle *this,SpaceHandle *para
 
 // 1429D3680  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
-void __thiscall bfx::Array<bfx::Space_*>::erase(Array<bfx::Space_*> *this,Space **param_1)
+void __thiscall bfx::Array<bfx::Space_*>::erase(Array<bfx::Space_*> *this,Space **ptr)
 
 {
   longlong lVar1;
   Space **ppSVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    ppSVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      *ppSVar2 = *param_1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    ppSVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      *ppSVar2 = *ptr;
       ppSVar2 = ppSVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -1223,7 +1221,7 @@ Plane * __thiscall bfx::Plane::Plane(Plane *this)
 
 // 1429D30C0  SetPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:409)
 
-void __thiscall bfx::SpaceHandle::SetPos(SpaceHandle *this,Vector3 *param_1)
+void __thiscall bfx::SpaceHandle::SetPos(SpaceHandle *this,Vector3 *pos)
 
 {
   float fVar1;
@@ -1231,15 +1229,15 @@ void __thiscall bfx::SpaceHandle::SetPos(SpaceHandle *this,Vector3 *param_1)
   longlong lVar3;
   Matrix local_48;
   
-  LogSpaceHandleSetPos(this,param_1);
+  LogSpaceHandleSetPos(this,pos);
   lVar3 = 0;
   if (this->m_pProxy != (longlong *)0x0) {
     lVar3 = *(longlong *)this->m_pProxy;
   }
   if (lVar3 != 0) {
-    fVar1 = param_1->m_y;
-    fVar2 = param_1->m_z;
-    ((Vec3 *)(lVar3 + 0x1c))->m_x = param_1->m_x;
+    fVar1 = pos->m_y;
+    fVar2 = pos->m_z;
+    ((Vec3 *)(lVar3 + 0x1c))->m_x = pos->m_x;
     *(float *)(lVar3 + 0x20) = fVar1;
     *(float *)(lVar3 + 0x24) = fVar2;
     Matrix::Build((Matrix *)(lVar3 + 0x4c),(Quat *)(lVar3 + 0x28),(Vec3 *)(lVar3 + 0x1c));
@@ -1307,7 +1305,7 @@ bfx::SpaceHandle::GetRot(SpaceHandle *this,Quaternion *__return_storage_ptr__)
 
 // 1429D3260  SetRot  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:434)
 
-void __thiscall bfx::SpaceHandle::SetRot(SpaceHandle *this,Quaternion *param_1)
+void __thiscall bfx::SpaceHandle::SetRot(SpaceHandle *this,Quaternion *rot)
 
 {
   Quat *pQVar1;
@@ -1316,16 +1314,16 @@ void __thiscall bfx::SpaceHandle::SetRot(SpaceHandle *this,Quaternion *param_1)
   Quat local_58;
   Matrix local_48;
   
-  LogSpaceHandleSetRot(this,param_1);
+  LogSpaceHandleSetRot(this,rot);
   lVar2 = 0;
   if (this->m_pProxy != (longlong *)0x0) {
     lVar2 = *(longlong *)this->m_pProxy;
   }
   if (lVar2 != 0) {
-    local_68.m_w = param_1->m_w;
-    local_68.m_x = param_1->m_x;
-    local_68.m_y = param_1->m_y;
-    local_68.m_z = param_1->m_z;
+    local_68.m_w = rot->m_w;
+    local_68.m_x = rot->m_x;
+    local_68.m_y = rot->m_y;
+    local_68.m_z = rot->m_z;
     Quat::Normalize(&local_68);
     pQVar1 = (Quat *)(lVar2 + 0x28);
     pQVar1->m_w = local_68.m_w;
@@ -1379,18 +1377,18 @@ uint __thiscall bfx::SpaceHandle::GetUserData(SpaceHandle *this)
 
 // 1429D3380  SetUserData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:459)
 
-void __thiscall bfx::SpaceHandle::SetUserData(SpaceHandle *this,uint param_1)
+void __thiscall bfx::SpaceHandle::SetUserData(SpaceHandle *this,uint userData)
 
 {
   longlong lVar1;
   
-  LogSpaceHandleSetUserData(this,param_1);
+  LogSpaceHandleSetUserData(this,userData);
   lVar1 = 0;
   if (this->m_pProxy != (longlong *)0x0) {
     lVar1 = *(longlong *)this->m_pProxy;
   }
   if (lVar1 != 0) {
-    *(uint *)(lVar1 + 0x48) = param_1;
+    *(uint *)(lVar1 + 0x48) = userData;
   }
   return;
 }
@@ -1467,7 +1465,7 @@ bfx::Array<bfx::SpaceComponent_*>::~Array<bfx::SpaceComponent_*>(Array<bfx::Spac
 
 // 1429D3430  Simulate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:471)
 
-void __thiscall bfx::SpaceHandle::Simulate(SpaceHandle *this,float param_1)
+void __thiscall bfx::SpaceHandle::Simulate(SpaceHandle *this,float simTime)
 
 {
   longlong *plVar1;
@@ -1480,9 +1478,9 @@ void __thiscall bfx::SpaceHandle::Simulate(SpaceHandle *this,float param_1)
   ulonglong uVar5;
   
   auVar7._4_60_ = in_register_00001244;
-  auVar7._0_4_ = param_1;
+  auVar7._0_4_ = simTime;
   auVar7 = ZEXT1664(auVar7._0_16_);
-  LogSpaceHandleSimulate(this,param_1);
+  LogSpaceHandleSimulate(this,simTime);
   uVar6 = 0;
   uVar3 = uVar6;
   if (this->m_pProxy != (ulonglong *)0x0) {
@@ -1520,7 +1518,7 @@ void __thiscall bfx::SpaceHandle::Simulate(SpaceHandle *this,float param_1)
 
 // 1429D2980  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:488)
 
-void __thiscall bfx::SpaceHandle::Draw(SpaceHandle *this,DrawCullParams *param_1)
+void __thiscall bfx::SpaceHandle::Draw(SpaceHandle *this,DrawCullParams *pDrawCullParams)
 
 {
   Space *this_00;
@@ -1532,7 +1530,7 @@ void __thiscall bfx::SpaceHandle::Draw(SpaceHandle *this,DrawCullParams *param_1
   if (this_00 != (Space *)0x0) {
     this_00->m_pInstance->m_pSpaceManager->m_disableGlobalSpaceDrawing = true;
     BeginScene();
-    Space::Draw(this_00,param_1);
+    Space::Draw(this_00,pDrawCullParams);
     DrawCachedPrims();
     EndScene();
   }
@@ -1579,28 +1577,28 @@ void __thiscall bfx::SpaceHandle::Release(SpaceHandle *this)
 
 // 1429D3370  SetSpaceCollider  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:537)
 
-void __cdecl bfx::SetSpaceCollider(Instance *param_1,SpaceCollider *param_2)
+void __cdecl bfx::SetSpaceCollider(Instance *pInstance,SpaceCollider *pCollider)
 
 {
-  *(SpaceCollider **)(*(longlong *)(param_1 + 0x68) + 8) = param_2;
+  *(SpaceCollider **)(*(longlong *)(pInstance + 0x68) + 8) = pCollider;
   return;
 }
 
 
 // 1429D24D0  CreateSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:545)
 
-SpaceHandle __cdecl bfx::CreateSpace(Instance *param_1)
+SpaceHandle __cdecl bfx::CreateSpace(Instance *pInstance)
 
 {
-  uint uVar1;
+  uint spaceID;
   SystemInstance *in_RDX;
   
-  uVar1 = in_RDX->m_pSpaceManager->m_nextSpaceID;
-  in_RDX->m_pSpaceManager->m_nextSpaceID = uVar1 + 1;
-  LogCreateSpace(in_RDX,uVar1);
-  SpaceManager::CreateSpace(in_RDX->m_pSpaceManager,uVar1);
-  CreateSpaceHandle((Space *)param_1);
-  return (SpaceHandle)param_1;
+  spaceID = in_RDX->m_pSpaceManager->m_nextSpaceID;
+  in_RDX->m_pSpaceManager->m_nextSpaceID = spaceID + 1;
+  LogCreateSpace(in_RDX,spaceID);
+  SpaceManager::CreateSpace(in_RDX->m_pSpaceManager,spaceID);
+  CreateSpaceHandle((Space *)pInstance);
+  return (SpaceHandle)pInstance;
 }
 
 
@@ -1610,7 +1608,7 @@ SpaceHandle __cdecl bfx::CreateSpace(Instance *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::SpaceComponent_*>::resize(Array<bfx::SpaceComponent_*> *this,int param_1)
+bfx::Array<bfx::SpaceComponent_*>::resize(Array<bfx::SpaceComponent_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1618,10 +1616,10 @@ bfx::Array<bfx::SpaceComponent_*>::resize(Array<bfx::SpaceComponent_*> *this,int
   SpaceComponent **ppSVar2;
   int iVar3;
   
-  if (this->m_size < param_1) {
-    if (this->m_cap < param_1) {
+  if (this->m_size < size) {
+    if (this->m_cap < size) {
       ppSVar1 = MemoryManager::MallocWrapper
-                          (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                          (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                            (uint)(byte)this->m_flags);
       iVar3 = 0;
       ppSVar2 = ppSVar1;
@@ -1641,48 +1639,48 @@ bfx::Array<bfx::SpaceComponent_*>::resize(Array<bfx::SpaceComponent_*> *this,int
           if (this_00->m_debugFlags == 0) {
             (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
             this->m_data = ppSVar1;
-            this->m_cap = param_1;
-            this->m_size = param_1;
+            this->m_cap = size;
+            this->m_size = size;
             return;
           }
           MemoryManager::Free(this_00,this->m_data);
           this->m_data = ppSVar1;
-          this->m_cap = param_1;
-          this->m_size = param_1;
+          this->m_cap = size;
+          this->m_size = size;
           return;
         }
         this->m_flags = this->m_flags & 0xfffffeff;
       }
       this->m_data = ppSVar1;
-      this->m_cap = param_1;
-      this->m_size = param_1;
+      this->m_cap = size;
+      this->m_size = size;
       return;
     }
   }
-  else if (this->m_size <= param_1) {
+  else if (this->m_size <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429D2750  DestroySpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxspace.cpp:556)
 
-void __cdecl bfx::DestroySpace(SpaceHandle *param_1)
+void __cdecl bfx::DestroySpace(SpaceHandle *spaceHandle)
 
 {
-  SystemInstance *pSVar1;
-  Space *pSVar2;
+  SystemInstance *pInstance;
+  Space *pSpace;
   
-  pSVar2 = (Space *)0x0;
-  if (param_1->m_pProxy != (undefined8 *)0x0) {
-    pSVar2 = *(Space **)param_1->m_pProxy;
+  pSpace = (Space *)0x0;
+  if (spaceHandle->m_pProxy != (undefined8 *)0x0) {
+    pSpace = *(Space **)spaceHandle->m_pProxy;
   }
-  if (pSVar2 != (Space *)0x0) {
-    pSVar1 = pSVar2->m_pInstance;
-    LogDestroySpace(pSVar1,pSVar2->m_spaceID);
-    SpaceManager::DestroySpace(pSVar1->m_pSpaceManager,pSVar2);
+  if (pSpace != (Space *)0x0) {
+    pInstance = pSpace->m_pInstance;
+    LogDestroySpace(pInstance,pSpace->m_spaceID);
+    SpaceManager::DestroySpace(pInstance->m_pSpaceManager,pSpace);
   }
   return;
 }
@@ -1690,21 +1688,21 @@ void __cdecl bfx::DestroySpace(SpaceHandle *param_1)
 
 // 1429D38C0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::Space_*>::push_back(Array<bfx::Space_*> *this,Space **param_1)
+void __thiscall bfx::Array<bfx::Space_*>::push_back(Array<bfx::Space_*> *this,Space **val)
 
 {
   int iVar1;
   Space *pSVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pSVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pSVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (Space **)0x0) {
       this->m_data[this->m_size] = pSVar2;
     }
@@ -1712,7 +1710,7 @@ void __thiscall bfx::Array<bfx::Space_*>::push_back(Array<bfx::Space_*> *this,Sp
     return;
   }
   if (this->m_data + this->m_size != (Space **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1721,7 +1719,7 @@ void __thiscall bfx::Array<bfx::Space_*>::push_back(Array<bfx::Space_*> *this,Sp
 
 // 1429D3950  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:610)
 
-void __thiscall bfx::Array<bfx::Space_*>::remove(Array<bfx::Space_*> *this,Space **param_1)
+void __thiscall bfx::Array<bfx::Space_*>::remove(Array<bfx::Space_*> *this,Space **val)
 
 {
   Space **ppSVar1;
@@ -1737,7 +1735,7 @@ void __thiscall bfx::Array<bfx::Space_*>::remove(Array<bfx::Space_*> *this,Space
   if (ppSVar1 != ppSVar1 + uVar5) {
     do {
       iVar4 = (int)uVar5;
-      if (*ppSVar1 == *param_1) {
+      if (*ppSVar1 == *val) {
         if (ppSVar1 < ppSVar3 + (iVar4 + -1)) {
           lVar2 = ((ulonglong)((longlong)(ppSVar3 + (iVar4 + -1)) + (-1 - (longlong)ppSVar1)) >> 3)
                   + 1;
@@ -1869,18 +1867,18 @@ bfx::Handle<bfx::Space>::Handle<bfx::Space>(Handle<bfx::Space> *this)
 // ptradd PTRSUB 1564a4080 8 1
 
 Handle<bfx::Space> * __thiscall
-bfx::Handle<bfx::Space>::Handle<bfx::Space>(Handle<bfx::Space> *this,Space *param_1)
+bfx::Handle<bfx::Space>::Handle<bfx::Space>(Handle<bfx::Space> *this,Space *pTarget)
 
 {
   uint uVar1;
   MemoryManager *this_00;
   HandleProxy *this_01;
   
-  if (param_1 == (Space *)0x0) {
+  if (pTarget == (Space *)0x0) {
     this->m_pProxy = (HandleProxy *)0x0;
     return this;
   }
-  this_01 = (HandleProxy *)param_1->_padding_;
+  this_01 = (HandleProxy *)pTarget->_padding_;
   if (this_01 == (HandleProxy *)0x0) {
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
@@ -1903,7 +1901,7 @@ bfx::Handle<bfx::Space>::Handle<bfx::Space>(Handle<bfx::Space> *this,Space *para
     else {
       *(uint *)&this_01->m_refCount = *(uint *)&this_01->m_refCount & 0xc0000000;
       this_01->m_pTarget = (HandleTargetBase *)0x0;
-      HandleProxy::ConnectToTarget(this_01,(HandleTargetBase *)param_1);
+      HandleProxy::ConnectToTarget(this_01,(HandleTargetBase *)pTarget);
     }
   }
   this->m_pProxy = this_01;
@@ -1916,13 +1914,13 @@ bfx::Handle<bfx::Space>::Handle<bfx::Space>(Handle<bfx::Space> *this,Space *para
 // 1429D1710  Handle<bfx::Space>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1727)
 
 Handle<bfx::Space> * __thiscall
-bfx::Handle<bfx::Space>::Handle<bfx::Space>(Handle<bfx::Space> *this,Handle<bfx::Space> *param_1)
+bfx::Handle<bfx::Space>::Handle<bfx::Space>(Handle<bfx::Space> *this,Handle<bfx::Space> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  pHVar2 = param_1->m_pProxy;
+  pHVar2 = rhs->m_pProxy;
   this->m_pProxy = pHVar2;
   if (pHVar2 != (HandleProxy *)0x0) {
     uVar1 = *(uint *)&pHVar2->m_refCount;
@@ -1961,17 +1959,17 @@ void __thiscall bfx::Handle<bfx::Space>::~Handle<bfx::Space>(Handle<bfx::Space> 
 // 1429D2150  operator=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1757)
 
 Handle<bfx::Space> * __thiscall
-bfx::Handle<bfx::Space>::operator=(Handle<bfx::Space> *this,Handle<bfx::Space> *param_1)
+bfx::Handle<bfx::Space>::operator=(Handle<bfx::Space> *this,Handle<bfx::Space> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pHVar2 = param_1->m_pProxy;
+    pHVar2 = rhs->m_pProxy;
     this->m_pProxy = pHVar2;
     if (pHVar2 != (HandleProxy *)0x0) {
       uVar1 = *(uint *)&pHVar2->m_refCount;

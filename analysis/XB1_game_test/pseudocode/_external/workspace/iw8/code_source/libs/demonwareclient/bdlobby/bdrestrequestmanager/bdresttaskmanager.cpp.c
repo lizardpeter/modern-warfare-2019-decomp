@@ -6,14 +6,14 @@
 
 bdRESTTaskManager * __thiscall
 bdRESTTaskManager::bdRESTTaskManager
-          (bdRESTTaskManager *this,bdRESTConfig *param_1,bdLobbyService *param_2)
+          (bdRESTTaskManager *this,bdRESTConfig *restConfig,bdLobbyService *lobbyService)
 
 {
   (this->m_responsePool).m_data = (bdRESTInternalResponse *)0x0;
   (this->m_responsePool).m_capacity = 0;
   (this->m_responsePool).m_size = 0;
-  this->m_restConfig = param_1;
-  init(this,0x20,param_2);
+  this->m_restConfig = restConfig;
+  init(this,0x20,lobbyService);
   return this;
 }
 
@@ -68,17 +68,18 @@ void __thiscall bdRESTTaskManager::~bdRESTTaskManager(bdRESTTaskManager *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdRESTTaskManager::init(bdRESTTaskManager *this,uint param_1,bdLobbyService *param_2)
+bdRESTTaskManager::init
+          (bdRESTTaskManager *this,uint maxConcurrentRequests,bdLobbyService *lobbyService)
 
 {
   longlong *plVar1;
   longlong lVar2;
-  bdReference<bdRESTLegacyTask> bVar3;
-  bool bVar4;
-  bdRemoteTaskManager *pbVar5;
-  bdRESTInternalResponse *pbVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  bdReference<bdRESTLegacyTask> p;
+  bool bVar3;
+  bdRemoteTaskManager *pbVar4;
+  bdRESTInternalResponse *__that;
+  uint uVar5;
+  ulonglong uVar6;
   bdRESTInternalResponse *this_00;
   undefined1 local_88 [32];
   bdReference<bdTaskByteBuffer> local_68;
@@ -86,40 +87,41 @@ bdRESTTaskManager::init(bdRESTTaskManager *this,uint param_1,bdLobbyService *par
   bdReference<bdRESTLegacyTask> local_58;
   bdReferencable local_28;
   
-  uVar8 = (ulonglong)param_1;
-  bdHandleAssert(param_2 != (bdLobbyService *)0x0,"lobbyService != BD_NULL",
+  uVar6 = (ulonglong)maxConcurrentRequests;
+  bdHandleAssert(lobbyService != (bdLobbyService *)0x0,"lobbyService != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresttaskmanager.cpp"
                  ,"bdRESTTaskManager::init",0x1f,"lobbyservice can\'t be NULL");
-  if (param_2 == (bdLobbyService *)0x0) {
+  if (lobbyService == (bdLobbyService *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresttaskmanager.cpp"
                  ,"bdRESTTaskManager::init",0x26,"remoteTaskManager can\'t be NULL");
-    bVar4 = false;
+    bVar3 = false;
   }
   else {
-    this->m_maxConcurrentRequests = param_1;
-    this->m_lobbyService = param_2;
-    pbVar5 = bdLobbyService::getTaskManager(param_2);
-    this->m_remoteTaskManager = pbVar5;
-    uVar7 = (this->m_responsePool).m_capacity;
-    if (uVar7 < param_1) {
-      bdArray<bdRESTInternalResponse>::increaseCapacity(&this->m_responsePool,param_1 - uVar7);
+    this->m_maxConcurrentRequests = maxConcurrentRequests;
+    this->m_lobbyService = lobbyService;
+    pbVar4 = bdLobbyService::getTaskManager(lobbyService);
+    this->m_remoteTaskManager = pbVar4;
+    uVar5 = (this->m_responsePool).m_capacity;
+    if (uVar5 < maxConcurrentRequests) {
+      bdArray<bdRESTInternalResponse>::increaseCapacity
+                (&this->m_responsePool,maxConcurrentRequests - uVar5);
     }
-    if (param_1 != 0) {
+    if (maxConcurrentRequests != 0) {
       do {
-        pbVar6 = bdRESTInternalResponse::bdRESTInternalResponse((bdRESTInternalResponse *)local_88);
-        uVar7 = (this->m_responsePool).m_size;
-        if (uVar7 == (this->m_responsePool).m_capacity) {
+        __that = bdRESTInternalResponse::bdRESTInternalResponse((bdRESTInternalResponse *)local_88);
+        uVar5 = (this->m_responsePool).m_size;
+        if (uVar5 == (this->m_responsePool).m_capacity) {
           bdArray<bdRESTInternalResponse>::increaseCapacity(&this->m_responsePool,1);
-          uVar7 = (this->m_responsePool).m_size;
+          uVar5 = (this->m_responsePool).m_size;
         }
-        this_00 = (this->m_responsePool).m_data + uVar7;
+        this_00 = (this->m_responsePool).m_data + uVar5;
         if (this_00 != (bdRESTInternalResponse *)0x0) {
-          bdRESTInternalResponse::bdRESTInternalResponse(this_00,pbVar6);
-          uVar7 = (this->m_responsePool).m_size;
+          bdRESTInternalResponse::bdRESTInternalResponse(this_00,__that);
+          uVar5 = (this->m_responsePool).m_size;
         }
-        bVar3.m_ptr = local_58.m_ptr;
-        (this->m_responsePool).m_size = uVar7 + 1;
+        p.m_ptr = local_58.m_ptr;
+        (this->m_responsePool).m_size = uVar5 + 1;
         if ((bdRemoteTask *)local_58.m_ptr != (bdRemoteTask *)0x0) {
           LOCK();
           plVar1 = (longlong *)&(local_58.m_ptr)->field_0x8;
@@ -129,7 +131,7 @@ bdRESTTaskManager::init(bdRESTTaskManager *this,uint param_1,bdLobbyService *par
           if ((int)lVar2 == 1) {
             if ((bdRemoteTask *)local_58.m_ptr != (bdRemoteTask *)0x0) {
               bdRemoteTask::~bdRemoteTask((bdRemoteTask *)local_58.m_ptr);
-              bdMemory::deallocate(bVar3.m_ptr);
+              bdMemory::deallocate(p.m_ptr);
             }
             local_58.m_ptr = (bdRESTLegacyTask *)0x0;
           }
@@ -162,12 +164,12 @@ bdRESTTaskManager::init(bdRESTTaskManager *this,uint param_1,bdLobbyService *par
         }
         bdTaskResult::~bdTaskResult((bdTaskResult *)(local_88 + 0x10));
         bdReferencable::~bdReferencable(&local_28);
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
+        uVar6 = uVar6 - 1;
+      } while (uVar6 != 0);
     }
-    bVar4 = true;
+    bVar3 = true;
   }
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -247,23 +249,23 @@ void __thiscall bdRESTTaskManager::deinit(bdRESTTaskManager *this)
 
 // 1436B9D30  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrestrequest.h:68)
 
-void __cdecl bdRESTRequestBuilder::operator_delete(void *param_1)
+void __cdecl bdRESTRequestBuilder::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1436B9930  bdMax<float>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdalgorithms.h:70)
 
-float * __cdecl bdMax<float>(float *param_1,float *param_2)
+float * __cdecl bdMax<float>(float *first,float *second)
 
 {
-  if (*param_1 < *param_2) {
-    param_1 = param_2;
+  if (*first < *second) {
+    first = second;
   }
-  return param_1;
+  return first;
 }
 
 
@@ -272,13 +274,13 @@ float * __cdecl bdMax<float>(float *param_1,float *param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdRESTTaskManager::startRequest(bdRESTTaskManager *this,bdRESTRequest *param_1)
+bdRESTTaskManager::startRequest(bdRESTTaskManager *this,bdRESTRequest *request)
 
 {
   bdRESTResponse *in_R8;
   
-  startRequest(this,param_1,in_R8);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startRequest(this,request,in_R8);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -288,11 +290,11 @@ bdRESTTaskManager::startRequest(bdRESTTaskManager *this,bdRESTRequest *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 bdRESTTaskManager::startRequest
-          (bdRESTTaskManager *this,bdRESTRequest *param_1,bdRESTResponse *param_2)
+          (bdRESTTaskManager *this,bdRESTRequest *request,bdRESTResponse *response)
 
 {
-  startRequest(this,param_1,param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startRequest(this,request,response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -300,14 +302,14 @@ bdRESTTaskManager::startRequest
 
 bdReference<bdTaskByteBuffer> * __thiscall
 bdReference<bdTaskByteBuffer>::operator=
-          (bdReference<bdTaskByteBuffer> *this,bdReference<bdTaskByteBuffer> *param_1)
+          (bdReference<bdTaskByteBuffer> *this,bdReference<bdTaskByteBuffer> *other)
 
 {
   longlong *plVar1;
   bdTaskByteBuffer *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdTaskByteBuffer *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -318,7 +320,7 @@ bdReference<bdTaskByteBuffer>::operator=
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdTaskByteBuffer *)0x0) {
       LOCK();
@@ -341,7 +343,7 @@ bdReference<bdTaskByteBuffer>::operator=
 
 bdReference<bdRemoteTask> __thiscall
 bdRESTTaskManager::startRequest
-          (bdRESTTaskManager *this,bdRESTRequest *param_1,bdRESTResponse *param_2)
+          (bdRESTTaskManager *this,bdRESTRequest *request,bdRESTResponse *response)
 
 {
   int *piVar1;
@@ -360,14 +362,14 @@ bdRESTTaskManager::startRequest
   bdRESTRequestBuilder *this_00;
   char *pcVar14;
   void *pvVar15;
-  bdRESTHeaders *pbVar16;
-  bdRESTURI *pbVar17;
-  bdRESTInternalResponse *pbVar18;
-  bdRESTInternalResponse *pbVar19;
-  size_t sVar20;
-  bdRESTRequest *pbVar21;
-  bdRESTInternalResponse *pbVar22;
-  bdRESTInternalResponse *pbVar23;
+  bdRESTHeaders *headers;
+  bdRESTURI *uri;
+  bdRESTInternalResponse *pbVar16;
+  bdRESTInternalResponse *pbVar17;
+  size_t sVar18;
+  bdRESTRequest *pbVar19;
+  bdRESTInternalResponse *response_00;
+  bdRESTInternalResponse *pbVar20;
   bdRESTResponse *in_R9;
   undefined1 auStackY_328 [32];
   bdReference<bdTaskByteBuffer> local_2d0;
@@ -388,19 +390,19 @@ bdRESTTaskManager::startRequest
   local_58 = __security_cookie ^ (ulonglong)auStackY_328;
   this_00 = (bdRESTRequestBuilder *)0x0;
   local_2b0 = in_R9;
-  local_2a0 = param_1;
+  local_2a0 = request;
   bdHandleAssert(this->m_lobbyService != (bdLobbyService *)0x0,"m_lobbyService != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresttaskmanager.cpp"
                  ,"bdRESTTaskManager::startRequest",0x54,
                  "initialization should have failed if lobby service is null");
-  *param_1 = (bdRESTRequest)0x0;
+  *request = (bdRESTRequest)0x0;
   local_2c8 = (bdRESTRequest)bdMemory::allocate(0x6030);
   if (local_2c8 != (bdRESTRequest)0x0) {
     this_00 = bdRESTRequestBuilder::bdRESTRequestBuilder
                         ((bdRESTRequestBuilder *)local_2c8,this->m_restConfig,this->m_lobbyService);
   }
   local_298 = this_00;
-  cVar9 = (**(code **)(param_2->_padding_ + 8))(param_2,this_00);
+  cVar9 = (**(code **)(response->_padding_ + 8))(response,this_00);
   if (cVar9 == '\0') {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresttaskmanager.cpp"
@@ -419,19 +421,19 @@ bdRESTTaskManager::startRequest
       pcVar14 = bdRESTRequestBuilder::resourceName(this_00);
       pvVar15 = memchr(pcVar14,0,0x40);
       if ((pvVar15 == (void *)0x0) ||
-         (sVar20 = (longlong)pvVar15 - (longlong)pcVar14, 0x3e < sVar20)) {
-        sVar20 = 0x3f;
+         (sVar18 = (longlong)pvVar15 - (longlong)pcVar14, 0x3e < sVar18)) {
+        sVar18 = 0x3f;
       }
-      memcpy(local_1e8.m_restResourceName,pcVar14,sVar20);
-      local_1e8.m_restResourceName[sVar20] = '\0';
+      memcpy(local_1e8.m_restResourceName,pcVar14,sVar18);
+      local_1e8.m_restResourceName[sVar18] = '\0';
       pcVar14 = bdRESTRequestBuilder::operationName(this_00);
       pvVar15 = memchr(pcVar14,0,0x40);
       if ((pvVar15 == (void *)0x0) ||
-         (sVar20 = (longlong)pvVar15 - (longlong)pcVar14, 0x3e < sVar20)) {
-        sVar20 = 0x3f;
+         (sVar18 = (longlong)pvVar15 - (longlong)pcVar14, 0x3e < sVar18)) {
+        sVar18 = 0x3f;
       }
-      memcpy(local_1e8.m_restOperationName,pcVar14,sVar20);
-      local_1e8.m_restOperationName[sVar20] = '\0';
+      memcpy(local_1e8.m_restOperationName,pcVar14,sVar18);
+      local_1e8.m_restOperationName[sVar18] = '\0';
       local_2b8 = (bdRESTRequest)this->m_restConfig;
       local_2d0.m_ptr._0_4_ = bdRESTRequestBuilder::contentLength(this_00);
       bVar10 = bdRESTRequestBuilder::hasBody(this_00);
@@ -441,14 +443,14 @@ bdRESTTaskManager::startRequest
       else {
         local_2c8 = (bdRESTRequest)0x0;
       }
-      pbVar16 = bdRESTRequestBuilder::headers(this_00);
-      pbVar17 = bdRESTRequestBuilder::uri(this_00);
+      headers = bdRESTRequestBuilder::headers(this_00);
+      uri = bdRESTRequestBuilder::uri(this_00);
       pcVar14 = bdRESTRequestBuilder::serviceName(this_00);
       bVar12 = bdRESTRequestBuilder::method(this_00);
       bdRESTLSGRequest::bdRESTLSGRequest
-                (&local_238,bVar12,pcVar14,pbVar17,pbVar16,(void *)local_2c8,(uint)local_2d0.m_ptr,
+                (&local_238,bVar12,pcVar14,uri,headers,(void *)local_2c8,(uint)local_2d0.m_ptr,
                  &local_1e8,(bdRESTConfig *)local_2b8);
-      pbVar23 = (bdRESTInternalResponse *)0x0;
+      pbVar20 = (bdRESTInternalResponse *)0x0;
       local_2c0[0] = 0;
       bVar10 = bdRESTLSGRequest::serialize(&local_238,&local_288,local_2c0);
       uVar11 = local_2c0[0];
@@ -467,10 +469,10 @@ bdRESTTaskManager::startRequest
           UNLOCK();
         }
         local_290 = &local_2d0;
-        pbVar19 = (this->m_responsePool).m_data;
-        pbVar18 = pbVar19 + (this->m_responsePool).m_size;
-        pbVar22 = pbVar23;
-        if (pbVar19 == pbVar18) {
+        pbVar17 = (this->m_responsePool).m_data;
+        pbVar16 = pbVar17 + (this->m_responsePool).m_size;
+        response_00 = pbVar20;
+        if (pbVar17 == pbVar16) {
 LAB_1436bb2e6:
           bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresttaskmanager.cpp"
@@ -480,27 +482,27 @@ LAB_1436bb2e6:
         }
         else {
           do {
-            if (pbVar22 != (bdRESTInternalResponse *)0x0) goto LAB_1436bb27e;
-            pbVar22 = pbVar19;
-            if (pbVar19->m_state != BD_FREE) {
-              pbVar22 = pbVar23;
+            if (response_00 != (bdRESTInternalResponse *)0x0) goto LAB_1436bb27e;
+            response_00 = pbVar17;
+            if (pbVar17->m_state != BD_FREE) {
+              response_00 = pbVar20;
             }
-            pbVar19 = pbVar19 + 1;
-          } while (pbVar19 != pbVar18);
-          if (pbVar22 == (bdRESTInternalResponse *)0x0) goto LAB_1436bb2e6;
+            pbVar17 = pbVar17 + 1;
+          } while (pbVar17 != pbVar16);
+          if (response_00 == (bdRESTInternalResponse *)0x0) goto LAB_1436bb2e6;
 LAB_1436bb27e:
-          pbVar22->m_lobbyService = this->m_lobbyService;
-          pbVar22->m_state = BD_FINISHED;
+          response_00->m_lobbyService = this->m_lobbyService;
+          response_00->m_state = BD_FINISHED;
           uVar13 = bdRESTRequestBuilder::timeout(this_00);
-          pbVar22->m_timeoutMs = uVar13;
+          response_00->m_timeoutMs = uVar13;
           uVar13 = bdRESTRequestBuilder::maxRetries(this_00);
-          pbVar22->m_maximumRetries = uVar13;
-          pbVar22->m_result = local_2b0;
-          bdReference<bdTaskByteBuffer>::operator=(&pbVar22->m_taskBuffer,&local_2d0);
-          pbVar22->m_retryTokenOffset = uVar11;
-          bdStopwatch::start(&pbVar22->m_timer);
+          response_00->m_maximumRetries = uVar13;
+          response_00->m_result = local_2b0;
+          bdReference<bdTaskByteBuffer>::operator=(&response_00->m_taskBuffer,&local_2d0);
+          response_00->m_retryTokenOffset = uVar11;
+          bdStopwatch::start(&response_00->m_timer);
           bdRESTLegacyTask::setRequestTimeout
-                    ((pbVar22->m_legacyTask).m_ptr,(float)pbVar22->m_timeoutMs * 0.001);
+                    ((response_00->m_legacyTask).m_ptr,(float)response_00->m_timeoutMs * 0.001);
         }
         if (local_2d0.m_ptr != (bdTaskByteBuffer *)0x0) {
           LOCK();
@@ -515,16 +517,16 @@ LAB_1436bb27e:
             local_2d0.m_ptr = (bdTaskByteBuffer *)0x0;
           }
         }
-        bVar10 = startResponseTask(this,pbVar22);
+        bVar10 = startResponseTask(this,response_00);
         uVar11 = (uint)bVar10;
         if (!bVar10) goto LAB_1436bb039;
-        local_2c8 = (bdRESTRequest)(pbVar22->m_legacyTask).m_ptr;
+        local_2c8 = (bdRESTRequest)(response_00->m_legacyTask).m_ptr;
         if (local_2c8 != (bdRESTRequest)0x0) {
           LOCK();
           *(bdMethod *)((longlong)local_2c8 + 8) = *(bdMethod *)((longlong)local_2c8 + 8) + 1;
           UNLOCK();
         }
-        pbVar21 = &local_2c8;
+        pbVar19 = &local_2c8;
         bVar7 = true;
         bVar10 = false;
       }
@@ -536,23 +538,23 @@ LAB_1436bb27e:
         ;
 LAB_1436bb039:
         local_2b8 = (bdRESTRequest)0x0;
-        pbVar21 = &local_2b8;
+        pbVar19 = &local_2b8;
         bVar7 = false;
         bVar10 = true;
       }
-      if (param_1 != pbVar21) {
-        if (*param_1 != (bdRESTRequest)0x0) {
+      if (request != pbVar19) {
+        if (*request != (bdRESTRequest)0x0) {
           LOCK();
-          piVar1 = (int *)((longlong)*param_1 + 8);
+          piVar1 = (int *)((longlong)*request + 8);
           iVar4 = *piVar1;
           *piVar1 = *piVar1 + -1;
           UNLOCK();
-          if ((iVar4 == 1) && (bVar5 = *param_1, bVar5 != (bdRESTRequest)0x0)) {
+          if ((iVar4 == 1) && (bVar5 = *request, bVar5 != (bdRESTRequest)0x0)) {
             (*(code *)**(undefined8 **)bVar5)(bVar5,1);
           }
         }
-        bVar5 = *pbVar21;
-        *param_1 = bVar5;
+        bVar5 = *pbVar19;
+        *request = bVar5;
         if (bVar5 != (bdRESTRequest)0x0) {
           LOCK();
           *(int *)((longlong)bVar5 + 8) = *(int *)((longlong)bVar5 + 8) + 1;
@@ -618,7 +620,7 @@ LAB_1436bb136:
     bdJSONSerializer::~bdJSONSerializer(&this_00->m_json);
     bdMemory::deallocate(this_00);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -628,39 +630,39 @@ LAB_1436bb136:
 
 void __thiscall
 bdArray<bdRESTInternalResponse>::increaseCapacity
-          (bdArray<bdRESTInternalResponse> *this,uint param_1)
+          (bdArray<bdRESTInternalResponse> *this,uint increase)
 
 {
   uint uVar1;
-  bdRESTInternalResponse *pbVar2;
+  bdRESTInternalResponse *dest;
   bdRESTInternalResponse *this_00;
-  uint uVar3;
-  ulonglong uVar4;
+  uint uVar2;
+  ulonglong uVar3;
   
   uVar1 = this->m_capacity;
-  uVar3 = uVar1;
-  if (uVar1 < param_1) {
-    uVar3 = param_1;
+  uVar2 = uVar1;
+  if (uVar1 < increase) {
+    uVar2 = increase;
   }
-  pbVar2 = (bdRESTInternalResponse *)0x0;
-  uVar3 = uVar3 + uVar1;
-  if (uVar3 != 0) {
-    pbVar2 = bdMemory::allocate((ulonglong)uVar3 * 0x70);
-    copyConstructArrayArray(this,pbVar2,this->m_data,this->m_size);
+  dest = (bdRESTInternalResponse *)0x0;
+  uVar2 = uVar2 + uVar1;
+  if (uVar2 != 0) {
+    dest = bdMemory::allocate((ulonglong)uVar2 * 0x70);
+    copyConstructArrayArray(this,dest,this->m_data,this->m_size);
   }
   this_00 = this->m_data;
   if (this->m_size != 0) {
-    uVar4 = (ulonglong)this->m_size;
+    uVar3 = (ulonglong)this->m_size;
     do {
       bdRESTInternalResponse::_vbase_destructor_(this_00);
       this_00 = this_00 + 1;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
     this_00 = this->m_data;
   }
   bdMemory::deallocate(this_00);
-  this->m_capacity = uVar3;
-  this->m_data = pbVar2;
+  this->m_capacity = uVar2;
+  this->m_data = dest;
   return;
 }
 
@@ -670,7 +672,7 @@ bdArray<bdRESTInternalResponse>::increaseCapacity
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdRESTTaskManager::startResponseTask(bdRESTTaskManager *this,bdRESTInternalResponse *param_1)
+bdRESTTaskManager::startResponseTask(bdRESTTaskManager *this,bdRESTInternalResponse *response)
 
 {
   longlong *plVar1;
@@ -679,16 +681,16 @@ bdRESTTaskManager::startResponseTask(bdRESTTaskManager *this,bdRESTInternalRespo
   undefined1 auVar3 [16];
   longlong lVar4;
   bdLobbyErrorCode bVar5;
-  bdStatus bVar6;
-  uint uVar7;
-  bool bVar8;
+  bdStatus status;
+  uint uVar6;
+  bool bVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
   bdReference<bdTaskByteBuffer> local_res10;
   bdTaskByteBuffer *local_res18;
   
-  bVar8 = param_1 != (bdRESTInternalResponse *)0x0;
-  if (param_1 != (bdRESTInternalResponse *)0x0) {
+  bVar7 = response != (bdRESTInternalResponse *)0x0;
+  if (response != (bdRESTInternalResponse *)0x0) {
     local_res18 = bdMemory::allocate(0x58);
     local_res10.m_ptr = (bdTaskByteBuffer *)0x0;
     if (local_res18 != (bdTaskByteBuffer *)0x0) {
@@ -699,30 +701,30 @@ bdRESTTaskManager::startResponseTask(bdRESTTaskManager *this,bdRESTInternalRespo
       *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
       UNLOCK();
     }
-    bVar8 = bdTaskByteBuffer::deepCopy(local_res10.m_ptr,(param_1->m_taskBuffer).m_ptr);
-    if ((bVar8) &&
+    bVar7 = bdTaskByteBuffer::deepCopy(local_res10.m_ptr,(response->m_taskBuffer).m_ptr);
+    if ((bVar7) &&
        (bVar5 = bdRemoteTaskManager::startTask
-                          (this->m_remoteTaskManager,&param_1->m_task,&local_res10),
+                          (this->m_remoteTaskManager,&response->m_task,&local_res10),
        bVar5 == BD_NO_ERROR)) {
-      uVar7 = 1;
-      pbVar2 = (param_1->m_task).m_ptr;
+      uVar6 = 1;
+      pbVar2 = (response->m_task).m_ptr;
       if (pbVar2 != (bdRemoteTask *)0x0) {
-        bdRemoteTask::setTaskResult(pbVar2,(bdTaskResult *)param_1,1);
-        fVar10 = (float)param_1->m_timeoutMs * 0.001;
-        fVar9 = bdStopwatch::getElapsedTimeInSeconds(&param_1->m_timer);
-        auVar3 = vmaxss_avx(ZEXT416((uint)(fVar10 - fVar9)),ZEXT416(0x3a83126f));
-        pbVar2 = (param_1->m_task).m_ptr;
+        bdRemoteTask::setTaskResult(pbVar2,(bdTaskResult *)response,1);
+        fVar9 = (float)response->m_timeoutMs * 0.001;
+        fVar8 = bdStopwatch::getElapsedTimeInSeconds(&response->m_timer);
+        auVar3 = vmaxss_avx(ZEXT416((uint)(fVar9 - fVar8)),ZEXT416(0x3a83126f));
+        pbVar2 = (response->m_task).m_ptr;
         (**(code **)(pbVar2->_padding_ + 0x10))(pbVar2,auVar3._0_8_);
-        this_00 = (param_1->m_legacyTask).m_ptr;
-        bVar6 = (**(code **)(((param_1->m_task).m_ptr)->_padding_ + 8))();
-        bdRESTLegacyTask::setStatus(this_00,bVar6);
+        this_00 = (response->m_legacyTask).m_ptr;
+        status = (**(code **)(((response->m_task).m_ptr)->_padding_ + 8))();
+        bdRESTLegacyTask::setStatus(this_00,status);
       }
     }
     else {
-      uVar7 = 0;
+      uVar6 = 0;
     }
-    bVar8 = SUB41(uVar7,0);
-    param_1->m_state = (uVar7 ^ 1) * 2 + BD_ACTIVE;
+    bVar7 = SUB41(uVar6,0);
+    response->m_state = (uVar6 ^ 1) * 2 + BD_ACTIVE;
     if (local_res10.m_ptr != (bdTaskByteBuffer *)0x0) {
       LOCK();
       plVar1 = &(local_res10.m_ptr)->_padding_;
@@ -734,13 +736,13 @@ bdRESTTaskManager::startResponseTask(bdRESTTaskManager *this,bdRESTInternalRespo
       }
     }
   }
-  return bVar8;
+  return bVar7;
 }
 
 
 // 1436B9D20  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrestinternal.h:158)
 
-void __cdecl bdRESTInternalResponse::operator_delete(void *param_1,void *param_2)
+void __cdecl bdRESTInternalResponse::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -765,91 +767,92 @@ void __thiscall bdRESTTaskManager::pump(bdRESTTaskManager *this)
   uint uVar9;
   int iVar10;
   bdRESTInternalResponse *pbVar11;
-  bdHTTPStatus bVar12;
-  bdRESTInternalResponse *pbVar13;
-  char *pcVar14;
-  char *pcVar15;
-  uint uVar16;
-  bool bVar17;
-  float fVar18;
+  bdHTTPStatus statusCode;
+  bdRESTInternalResponse *pbVar12;
+  char *errorName;
+  char *errorMessage;
+  uint uVar13;
+  bool expr;
+  float fVar14;
   bdRESTInternalResponse local_98;
   
-  uVar16 = 0;
+  uVar13 = 0;
   uVar9 = (this->m_responsePool).m_size;
   if (uVar9 != 0) {
-    bVar17 = uVar9 != 0;
+    expr = uVar9 != 0;
     do {
-      bdHandleAssert(bVar17,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdRESTInternalResponse>::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
-      pbVar13 = (this->m_responsePool).m_data + uVar16;
-      SVar5 = pbVar13->m_state;
+      pbVar12 = (this->m_responsePool).m_data + uVar13;
+      SVar5 = pbVar12->m_state;
       if (SVar5 != BD_FREE) {
         if (SVar5 == BD_ACTIVE) {
-          iVar10 = (**(code **)(((pbVar13->m_task).m_ptr)->_padding_ + 8))();
+          iVar10 = (**(code **)(((pbVar12->m_task).m_ptr)->_padding_ + 8))();
           if (iVar10 != 1) {
             if (iVar10 == 3) {
               bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresttaskmanager.cpp"
                            ,"bdRESTTaskManager::pump",0xcf,"Rest task failed");
-              pcVar15 = "Task failed.";
-              pcVar14 = "Error:ServerError";
-              bVar12 = BD_STATUS_INTERNAL_SERVER_ERROR;
+              errorMessage = "Task failed.";
+              errorName = "Error:ServerError";
+              statusCode = BD_STATUS_INTERNAL_SERVER_ERROR;
 LAB_1436babaf:
-              bdRESTInternalResponse::finishResponseLocally(pbVar13,bVar12,pcVar14,pcVar15);
+              bdRESTInternalResponse::finishResponseLocally
+                        (pbVar12,statusCode,errorName,errorMessage);
             }
             else if (iVar10 == 4) {
               bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresttaskmanager.cpp"
                            ,"bdRESTTaskManager::pump",0xca,"Rest task timed out");
               bdRESTInternalResponse::finishResponseLocally
-                        (pbVar13,BD_STATUS_INTERNAL_SERVER_ERROR,"Error:ServerError",
+                        (pbVar12,BD_STATUS_INTERNAL_SERVER_ERROR,"Error:ServerError",
                          "Task timed out.");
-              bdRESTLegacyTask::setStatus((pbVar13->m_legacyTask).m_ptr,BD_TIMED_OUT);
+              bdRESTLegacyTask::setStatus((pbVar12->m_legacyTask).m_ptr,BD_TIMED_OUT);
             }
             else {
               if (iVar10 == 5) {
                 bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                              "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresttaskmanager.cpp"
                              ,"bdRESTTaskManager::pump",0xd3,"Rest task cancelled");
-                pcVar15 = "Task cancelled.";
-                pcVar14 = "Error:ClientError:RequestCancelled";
-                bVar12 = BD_STATUS_BAD_REQUEST;
+                errorMessage = "Task cancelled.";
+                errorName = "Error:ClientError:RequestCancelled";
+                statusCode = BD_STATUS_BAD_REQUEST;
                 goto LAB_1436babaf;
               }
-              pbVar13->m_state = BD_FINISHED;
+              pbVar12->m_state = BD_FINISHED;
             }
           }
         }
         else if (SVar5 == BD_AWAITING_RETRY) {
           uVar9 = bdPlatformTiming::getLoResTimeStamp();
-          fVar18 = bdPlatformTiming::getLoResElapsedTimeFloat(pbVar13->m_retryWaitFrom,uVar9);
-          if (pbVar13->m_retryWaitSeconds < fVar18) {
+          fVar14 = bdPlatformTiming::getLoResElapsedTimeFloat(pbVar12->m_retryWaitFrom,uVar9);
+          if (pbVar12->m_retryWaitSeconds < fVar14) {
             bdLogMessage(BD_LOG_INFO,"info/","bdREST",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdresttaskmanager.cpp"
                          ,"bdRESTTaskManager::pump",0xe3,"Retrying rest task");
-            startResponseTask(this,pbVar13);
+            startResponseTask(this,pbVar12);
           }
         }
         else if (SVar5 == BD_FINISHED) {
           pbVar11 = bdRESTInternalResponse::bdRESTInternalResponse(&local_98);
-          bdHandleAssert(uVar16 < (this->m_responsePool).m_size,"rangeCheck(i)",
+          bdHandleAssert(uVar13 < (this->m_responsePool).m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdRESTInternalResponse>::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
-          pbVar13 = (this->m_responsePool).m_data;
+          pbVar12 = (this->m_responsePool).m_data;
           bdReferencable::operator=
                     ((bdReferencable *)
-                     (&pbVar13[uVar16].field_0x8 +
-                     *(int *)(*(longlong *)&pbVar13[uVar16].field_0x8 + 4)),
+                     (&pbVar12[uVar13].field_0x8 +
+                     *(int *)(*(longlong *)&pbVar12[uVar13].field_0x8 + 4)),
                      (bdReferencable *)
                      (&pbVar11->field_0x8 + *(int *)(*(longlong *)&pbVar11->field_0x8 + 4)));
-          pbVar13[uVar16].m_lobbyService = pbVar11->m_lobbyService;
-          pbVar13[uVar16].m_result = pbVar11->m_result;
+          pbVar12[uVar13].m_lobbyService = pbVar11->m_lobbyService;
+          pbVar12[uVar13].m_result = pbVar11->m_result;
           bdReference<bdTaskByteBuffer>::operator=
-                    (&pbVar13[uVar16].m_taskBuffer,&pbVar11->m_taskBuffer);
-          pbVar1 = &pbVar13[uVar16].m_task;
+                    (&pbVar12[uVar13].m_taskBuffer,&pbVar11->m_taskBuffer);
+          pbVar1 = &pbVar12[uVar13].m_task;
           if (&pbVar11->m_task != pbVar1) {
             if (pbVar1->m_ptr != (bdRemoteTask *)0x0) {
               LOCK();
@@ -869,7 +872,7 @@ LAB_1436babaf:
               UNLOCK();
             }
           }
-          pbVar3 = &pbVar13[uVar16].m_legacyTask;
+          pbVar3 = &pbVar12[uVar13].m_legacyTask;
           if (&pbVar11->m_legacyTask != pbVar3) {
             if (pbVar3->m_ptr != (bdRESTLegacyTask *)0x0) {
               LOCK();
@@ -891,14 +894,14 @@ LAB_1436babaf:
               UNLOCK();
             }
           }
-          pbVar13[uVar16].m_state = pbVar11->m_state;
-          pbVar13[uVar16].m_timer.m_start = (pbVar11->m_timer).m_start;
-          pbVar13[uVar16].m_timeoutMs = pbVar11->m_timeoutMs;
-          pbVar13[uVar16].m_retryTokenOffset = pbVar11->m_retryTokenOffset;
-          pbVar13[uVar16].m_retryWaitFrom = pbVar11->m_retryWaitFrom;
-          pbVar13[uVar16].m_retryWaitSeconds = pbVar11->m_retryWaitSeconds;
-          pbVar13[uVar16].m_retries = pbVar11->m_retries;
-          pbVar13[uVar16].m_maximumRetries = pbVar11->m_maximumRetries;
+          pbVar12[uVar13].m_state = pbVar11->m_state;
+          pbVar12[uVar13].m_timer.m_start = (pbVar11->m_timer).m_start;
+          pbVar12[uVar13].m_timeoutMs = pbVar11->m_timeoutMs;
+          pbVar12[uVar13].m_retryTokenOffset = pbVar11->m_retryTokenOffset;
+          pbVar12[uVar13].m_retryWaitFrom = pbVar11->m_retryWaitFrom;
+          pbVar12[uVar13].m_retryWaitSeconds = pbVar11->m_retryWaitSeconds;
+          pbVar12[uVar13].m_retries = pbVar11->m_retries;
+          pbVar12[uVar13].m_maximumRetries = pbVar11->m_maximumRetries;
           bdRESTInternalResponse::_vbase_destructor_(&local_98);
         }
         else {
@@ -907,9 +910,9 @@ LAB_1436babaf:
                          ,"bdRESTTaskManager::pump",0xed,"bad bdRESTInternalResponse state");
         }
       }
-      uVar16 = uVar16 + 1;
-      bVar17 = true;
-    } while (uVar16 < (this->m_responsePool).m_size);
+      uVar13 = uVar13 + 1;
+      expr = true;
+    } while (uVar13 < (this->m_responsePool).m_size);
   }
   return;
 }
@@ -922,8 +925,8 @@ LAB_1436babaf:
 
 bdRESTInternalResponse * __thiscall
 bdRESTTaskManager::allocateResponse
-          (bdRESTTaskManager *this,bdRESTRequestBuilder *param_1,bdRESTResponse *param_2,
-          bdReference<bdTaskByteBuffer> param_3,uint param_4)
+          (bdRESTTaskManager *this,bdRESTRequestBuilder *builder,bdRESTResponse *externalResponse,
+          bdReference<bdTaskByteBuffer> taskBuffer,uint retryTokenOffset)
 
 {
   int *piVar1;
@@ -952,14 +955,14 @@ bdRESTTaskManager::allocateResponse
 LAB_1436ba083:
       pbVar6->m_lobbyService = this->m_lobbyService;
       pbVar6->m_state = BD_FINISHED;
-      uVar4 = bdRESTRequestBuilder::timeout(param_1);
+      uVar4 = bdRESTRequestBuilder::timeout(builder);
       pbVar6->m_timeoutMs = uVar4;
-      uVar4 = bdRESTRequestBuilder::maxRetries(param_1);
+      uVar4 = bdRESTRequestBuilder::maxRetries(builder);
       pbVar6->m_maximumRetries = uVar4;
-      pbVar6->m_result = param_2;
+      pbVar6->m_result = externalResponse;
       bdReference<bdTaskByteBuffer>::operator=
-                (&pbVar6->m_taskBuffer,(bdReference<bdTaskByteBuffer> *)param_3.m_ptr);
-      pbVar6->m_retryTokenOffset = param_4;
+                (&pbVar6->m_taskBuffer,(bdReference<bdTaskByteBuffer> *)taskBuffer.m_ptr);
+      pbVar6->m_retryTokenOffset = retryTokenOffset;
       bdStopwatch::start(&pbVar6->m_timer);
       bdRESTLegacyTask::setRequestTimeout
                 ((pbVar6->m_legacyTask).m_ptr,(float)pbVar6->m_timeoutMs * 0.001);
@@ -972,18 +975,18 @@ LAB_1436ba083:
                "No free responses. If more concurrent requests are required increase maxConcurrentRequests in bdRESTTaskManager::init()."
               );
 LAB_1436ba12a:
-  if ((param_3.m_ptr)->_padding_ != 0) {
+  if ((taskBuffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_3.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((taskBuffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_3.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(taskBuffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_3.m_ptr)->_padding_ = 0;
+      (taskBuffer.m_ptr)->_padding_ = 0;
     }
   }
   return pbVar6;
@@ -996,70 +999,70 @@ LAB_1436ba12a:
 
 void __thiscall
 bdArray<bdRESTInternalResponse>::copyConstructArrayArray
-          (bdArray<bdRESTInternalResponse> *this,bdRESTInternalResponse *param_1,
-          bdRESTInternalResponse *param_2,uint param_3)
+          (bdArray<bdRESTInternalResponse> *this,bdRESTInternalResponse *dest,
+          bdRESTInternalResponse *src,uint n)
 
 {
   bdTaskResult *this_00;
-  bdTaskResult *pbVar1;
-  longlong lVar2;
-  ulonglong uVar3;
-  longlong lVar4;
-  longlong *plVar5;
+  bdTaskResult *__formal;
+  longlong lVar1;
+  ulonglong uVar2;
+  longlong lVar3;
+  longlong *plVar4;
   
-  if (param_3 != 0) {
-    plVar5 = (longlong *)&param_1->field_0x8;
-    lVar4 = (longlong)param_2 - (longlong)param_1;
-    uVar3 = (ulonglong)param_3;
+  if (n != 0) {
+    plVar4 = (longlong *)&dest->field_0x8;
+    lVar3 = (longlong)src - (longlong)dest;
+    uVar2 = (ulonglong)n;
     do {
-      this_00 = (bdTaskResult *)(plVar5 + -1);
+      this_00 = (bdTaskResult *)(plVar4 + -1);
       if (this_00 != (bdTaskResult *)0x0) {
-        *plVar5 = (longlong)&bdRESTInternalResponse::_vbtable_;
-        pbVar1 = (bdTaskResult *)((longlong)plVar5 + lVar4 + -8);
+        *plVar4 = (longlong)&bdRESTInternalResponse::_vbtable_;
+        __formal = (bdTaskResult *)((longlong)plVar4 + lVar3 + -8);
         bdReferencable::bdReferencable
                   ((bdReferencable *)
-                   (lVar4 + (longlong)plVar5 + (longlong)param_1 + (0x58 - (longlong)param_2)),
+                   (lVar3 + (longlong)plVar4 + (longlong)dest + (0x58 - (longlong)src)),
                    (bdReferencable *)
-                   (&pbVar1->field_0x8 + *(int *)(*(longlong *)(lVar4 + (longlong)plVar5) + 4)));
-        bdTaskResult::bdTaskResult(this_00,pbVar1);
+                   (&__formal->field_0x8 + *(int *)(*(longlong *)(lVar3 + (longlong)plVar4) + 4)));
+        bdTaskResult::bdTaskResult(this_00,__formal);
         *(undefined ***)this_00 = &bdRESTInternalResponse::_vftable__for__bdTaskResult__;
-        *(undefined ***)(&this_00->field_0x8 + *(int *)(*plVar5 + 4)) =
+        *(undefined ***)(&this_00->field_0x8 + *(int *)(*plVar4 + 4)) =
              &bdRESTInternalResponse::_vftable__for__bdReferencable__;
-        plVar5[1] = *(longlong *)((longlong)plVar5 + lVar4 + 8);
-        plVar5[2] = *(longlong *)((longlong)plVar5 + lVar4 + 0x10);
-        lVar2 = *(longlong *)((longlong)plVar5 + lVar4 + 0x18);
-        plVar5[3] = lVar2;
-        if (lVar2 != 0) {
+        plVar4[1] = *(longlong *)((longlong)plVar4 + lVar3 + 8);
+        plVar4[2] = *(longlong *)((longlong)plVar4 + lVar3 + 0x10);
+        lVar1 = *(longlong *)((longlong)plVar4 + lVar3 + 0x18);
+        plVar4[3] = lVar1;
+        if (lVar1 != 0) {
           LOCK();
-          *(int *)(lVar2 + 8) = *(int *)(lVar2 + 8) + 1;
+          *(int *)(lVar1 + 8) = *(int *)(lVar1 + 8) + 1;
           UNLOCK();
         }
-        lVar2 = *(longlong *)((longlong)plVar5 + lVar4 + 0x20);
-        plVar5[4] = lVar2;
-        if (lVar2 != 0) {
+        lVar1 = *(longlong *)((longlong)plVar4 + lVar3 + 0x20);
+        plVar4[4] = lVar1;
+        if (lVar1 != 0) {
           LOCK();
-          *(int *)(lVar2 + 8) = *(int *)(lVar2 + 8) + 1;
+          *(int *)(lVar1 + 8) = *(int *)(lVar1 + 8) + 1;
           UNLOCK();
         }
-        lVar2 = *(longlong *)((longlong)plVar5 + lVar4 + 0x28);
-        plVar5[5] = lVar2;
-        if (lVar2 != 0) {
+        lVar1 = *(longlong *)((longlong)plVar4 + lVar3 + 0x28);
+        plVar4[5] = lVar1;
+        if (lVar1 != 0) {
           LOCK();
-          *(int *)(lVar2 + 8) = *(int *)(lVar2 + 8) + 1;
+          *(int *)(lVar1 + 8) = *(int *)(lVar1 + 8) + 1;
           UNLOCK();
         }
-        *(undefined4 *)(plVar5 + 6) = *(undefined4 *)((longlong)plVar5 + lVar4 + 0x30);
-        plVar5[7] = *(longlong *)((longlong)plVar5 + lVar4 + 0x38);
-        *(undefined4 *)(plVar5 + 8) = *(undefined4 *)((longlong)plVar5 + lVar4 + 0x40);
-        *(undefined4 *)((longlong)plVar5 + 0x44) = *(undefined4 *)((longlong)plVar5 + lVar4 + 0x44);
-        *(undefined4 *)(plVar5 + 9) = *(undefined4 *)((longlong)plVar5 + lVar4 + 0x48);
-        *(undefined4 *)((longlong)plVar5 + 0x4c) = *(undefined4 *)((longlong)plVar5 + lVar4 + 0x4c);
-        *(undefined4 *)(plVar5 + 10) = *(undefined4 *)((longlong)plVar5 + lVar4 + 0x50);
-        *(undefined4 *)((longlong)plVar5 + 0x54) = *(undefined4 *)((longlong)plVar5 + lVar4 + 0x54);
+        *(undefined4 *)(plVar4 + 6) = *(undefined4 *)((longlong)plVar4 + lVar3 + 0x30);
+        plVar4[7] = *(longlong *)((longlong)plVar4 + lVar3 + 0x38);
+        *(undefined4 *)(plVar4 + 8) = *(undefined4 *)((longlong)plVar4 + lVar3 + 0x40);
+        *(undefined4 *)((longlong)plVar4 + 0x44) = *(undefined4 *)((longlong)plVar4 + lVar3 + 0x44);
+        *(undefined4 *)(plVar4 + 9) = *(undefined4 *)((longlong)plVar4 + lVar3 + 0x48);
+        *(undefined4 *)((longlong)plVar4 + 0x4c) = *(undefined4 *)((longlong)plVar4 + lVar3 + 0x4c);
+        *(undefined4 *)(plVar4 + 10) = *(undefined4 *)((longlong)plVar4 + lVar3 + 0x50);
+        *(undefined4 *)((longlong)plVar4 + 0x54) = *(undefined4 *)((longlong)plVar4 + lVar3 + 0x54);
       }
-      plVar5 = plVar5 + 0xe;
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      plVar4 = plVar4 + 0xe;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -1075,36 +1078,36 @@ std::unique_ptr<bdRESTRequestBuilder,std::default_delete<bdRESTRequestBuilder>_>
 {
   int *piVar1;
   int iVar2;
-  unique_ptr<bdRESTRequestBuilder,std::default_delete<bdRESTRequestBuilder>_> uVar3;
-  undefined8 *puVar4;
+  unique_ptr<bdRESTRequestBuilder,std::default_delete<bdRESTRequestBuilder>_> p;
+  undefined8 *puVar3;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar5;
+  undefined8 uVar4;
   
-  uVar5 = 0xfffffffffffffffe;
-  uVar3 = *this;
-  if (uVar3 != (unique_ptr<bdRESTRequestBuilder,std::default_delete<bdRESTRequestBuilder>_>)0x0) {
-    if (*(void **)((longlong)uVar3 + 0x5f50) != (void *)0x0) {
-      bdMemory::deallocate(*(void **)((longlong)uVar3 + 0x5f50));
+  uVar4 = 0xfffffffffffffffe;
+  p = *this;
+  if (p != (unique_ptr<bdRESTRequestBuilder,std::default_delete<bdRESTRequestBuilder>_>)0x0) {
+    if (*(void **)((longlong)p + 0x5f50) != (void *)0x0) {
+      bdMemory::deallocate(*(void **)((longlong)p + 0x5f50));
     }
-    if (*(longlong *)((longlong)uVar3 + 0x5f48) != 0) {
+    if (*(longlong *)((longlong)p + 0x5f48) != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)((longlong)uVar3 + 0x5f48) + 8);
+      piVar1 = (int *)(*(longlong *)((longlong)p + 0x5f48) + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 == 1) {
-        puVar4 = *(undefined8 **)((longlong)uVar3 + 0x5f48);
-        if (puVar4 != (undefined8 *)0x0) {
-          (**(code **)*puVar4)(puVar4,1,in_R8,in_R9,uVar5);
+        puVar3 = *(undefined8 **)((longlong)p + 0x5f48);
+        if (puVar3 != (undefined8 *)0x0) {
+          (**(code **)*puVar3)(puVar3,1,in_R8,in_R9,uVar4);
         }
-        *(undefined8 *)((longlong)uVar3 + 0x5f48) = 0;
+        *(undefined8 *)((longlong)p + 0x5f48) = 0;
       }
     }
     bdStructBufferSerializer::~bdStructBufferSerializer
-              ((bdStructBufferSerializer *)((longlong)uVar3 + 0x5e68));
-    bdJSONSerializer::~bdJSONSerializer((bdJSONSerializer *)((longlong)uVar3 + 0x5d50));
-    bdMemory::deallocate((void *)uVar3);
+              ((bdStructBufferSerializer *)((longlong)p + 0x5e68));
+    bdJSONSerializer::~bdJSONSerializer((bdJSONSerializer *)((longlong)p + 0x5d50));
+    bdMemory::deallocate((void *)p);
   }
   return;
 }
@@ -1116,7 +1119,7 @@ std::unique_ptr<bdRESTRequestBuilder,std::default_delete<bdRESTRequestBuilder>_>
 
 bdRESTInternalResponse * __thiscall
 bdRESTInternalResponse::bdRESTInternalResponse
-          (bdRESTInternalResponse *this,bdRESTInternalResponse *param_1)
+          (bdRESTInternalResponse *this,bdRESTInternalResponse *__that)
 
 {
   bdTaskByteBuffer *pbVar1;
@@ -1129,43 +1132,43 @@ bdRESTInternalResponse::bdRESTInternalResponse
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x60,
                (bdReferencable *)
-               (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
+               (&__that->field_0x8 + *(int *)(*(longlong *)&__that->field_0x8 + 4)));
   }
-  bdTaskResult::bdTaskResult((bdTaskResult *)this,(bdTaskResult *)param_1);
+  bdTaskResult::bdTaskResult((bdTaskResult *)this,(bdTaskResult *)__that);
   *(undefined ***)this = &_vftable__for__bdTaskResult__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_lobbyService = param_1->m_lobbyService;
-  this->m_result = param_1->m_result;
-  pbVar1 = (param_1->m_taskBuffer).m_ptr;
+  this->m_lobbyService = __that->m_lobbyService;
+  this->m_result = __that->m_result;
+  pbVar1 = (__that->m_taskBuffer).m_ptr;
   (this->m_taskBuffer).m_ptr = pbVar1;
   if (pbVar1 != (bdTaskByteBuffer *)0x0) {
     LOCK();
     *(int *)&pbVar1->_padding_ = (int)pbVar1->_padding_ + 1;
     UNLOCK();
   }
-  pbVar2 = (param_1->m_task).m_ptr;
+  pbVar2 = (__that->m_task).m_ptr;
   (this->m_task).m_ptr = pbVar2;
   if (pbVar2 != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
     UNLOCK();
   }
-  pbVar3 = (param_1->m_legacyTask).m_ptr;
+  pbVar3 = (__that->m_legacyTask).m_ptr;
   (this->m_legacyTask).m_ptr = pbVar3;
   if (pbVar3 != (bdRESTLegacyTask *)0x0) {
     LOCK();
     *(int *)&pbVar3->field_0x8 = *(int *)&pbVar3->field_0x8 + 1;
     UNLOCK();
   }
-  this->m_state = param_1->m_state;
-  (this->m_timer).m_start = (param_1->m_timer).m_start;
-  this->m_timeoutMs = param_1->m_timeoutMs;
-  this->m_retryTokenOffset = param_1->m_retryTokenOffset;
-  this->m_retryWaitFrom = param_1->m_retryWaitFrom;
-  this->m_retryWaitSeconds = param_1->m_retryWaitSeconds;
-  this->m_retries = param_1->m_retries;
-  this->m_maximumRetries = param_1->m_maximumRetries;
+  this->m_state = __that->m_state;
+  (this->m_timer).m_start = (__that->m_timer).m_start;
+  this->m_timeoutMs = __that->m_timeoutMs;
+  this->m_retryTokenOffset = __that->m_retryTokenOffset;
+  this->m_retryWaitFrom = __that->m_retryWaitFrom;
+  this->m_retryWaitSeconds = __that->m_retryWaitSeconds;
+  this->m_retries = __that->m_retries;
+  this->m_maximumRetries = __that->m_maximumRetries;
   return this;
 }
 

@@ -16,30 +16,30 @@
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-float * __cdecl R_GetCodeConstant(GfxCmdBufContext *param_1,uint param_2)
+float * __cdecl R_GetCodeConstant(GfxCmdBufContext *context,uint constant)
 
 {
-  GfxCmdBufSourceState *pGVar1;
-  vec4_t *pvVar2;
+  GfxCmdBufSourceState *source;
+  vec4_t *pvVar1;
   
-  if (param_1->state == (GfxCmdBufState *)0x0) {
+  if (context->state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(context.state)","%s");
   }
-  pGVar1 = param_1->source;
-  if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
+  source = context->source;
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x2f,
                        ASSERT_TYPE_ASSERT,"(context.source)","%s");
   }
-  if (param_2 < 0xa0) {
-    pvVar2 = (pGVar1->input).consts + param_2;
+  if (constant < 0xa0) {
+    pvVar1 = (source->input).consts + constant;
   }
   else {
-    pvVar2 = (vec4_t *)R_GetShaderCodeMatrix(pGVar1,param_2);
+    pvVar1 = (vec4_t *)R_GetShaderCodeMatrix(source,constant);
   }
-  return (float *)pvVar2;
+  return (float *)pvVar1;
 }
 
 
@@ -61,8 +61,8 @@ float * __cdecl R_GetCodeConstant(GfxCmdBufContext *param_1,uint param_2)
 
 bool __cdecl
 R_NeedToSetShaderConstantFromCode
-          (GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,GfxShaderConstantState *param_3
-          )
+          (GfxCmdBufContext *context,MaterialShaderArgument *arg,
+          GfxShaderConstantState *constantState)
 
 {
   ushort uVar1;
@@ -70,40 +70,42 @@ R_NeedToSetShaderConstantFromCode
   bool bVar3;
   ushort uVar4;
   
-  uVar4 = param_2->index;
+  uVar4 = arg->index;
   if (0x9f < uVar4) {
-    pGVar2 = param_1->source;
+    pGVar2 = context->source;
     bVar3 = false;
     uVar4 = 0;
     do {
-      uVar1 = param_2->index;
-      if (((param_3->index != uVar1) || (param_3->row != uVar4)) ||
-         (param_3->version != pGVar2->matrixVersions[(longlong)((ulonglong)uVar1 - 0xa0) >> 1])) {
+      uVar1 = arg->index;
+      if (((constantState->index != uVar1) || (constantState->row != uVar4)) ||
+         (constantState->version != pGVar2->matrixVersions[(longlong)((ulonglong)uVar1 - 0xa0) >> 1]
+         )) {
         bVar3 = true;
-        param_3->row = uVar4;
-        param_3->index = uVar1;
-        param_3->version = pGVar2->matrixVersions[(longlong)((ulonglong)param_2->index - 0xa0) >> 1]
-        ;
+        constantState->row = uVar4;
+        constantState->index = uVar1;
+        constantState->version =
+             pGVar2->matrixVersions[(longlong)((ulonglong)arg->index - 0xa0) >> 1];
       }
-      param_3 = param_3 + 1;
+      constantState = constantState + 1;
       uVar4 = uVar4 + 1;
     } while (uVar4 < 4);
     return bVar3;
   }
-  if ((param_3->index == uVar4) && (param_3->version == param_1->source->constVersions[uVar4])) {
+  if ((constantState->index == uVar4) &&
+     (constantState->version == context->source->constVersions[uVar4])) {
     return false;
   }
-  pGVar2 = param_1->source;
-  param_3->row = 0;
-  param_3->index = uVar4;
-  param_3->version = pGVar2->constVersions[param_2->index];
+  pGVar2 = context->source;
+  constantState->row = 0;
+  constantState->index = uVar4;
+  constantState->version = pGVar2->constVersions[arg->index];
   return true;
 }
 
 
 // 14237DB70  NOWARN_UNUSED_VARIABLE<unsigned___int64_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<unsigned___int64_*>(ulong64 **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<unsigned___int64_*>(ulong64 **__formal)
 
 {
   return;
@@ -130,16 +132,16 @@ void __cdecl NOWARN_UNUSED_VARIABLE<unsigned___int64_*>(ulong64 **param_1)
 /* WARNING: Enum "GfxDescriptorRangeIndex": Some values do not have unique names */
 
 void __cdecl
-R_SetRWBufferFromCode(GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,char *param_3)
+R_SetRWBufferFromCode(GfxCmdBufContext *context,MaterialShaderArgument *arg,char *fileAndLine)
 
 {
   GfxCmdBufSourceState *pGVar1;
   GfxWrappedRWBuffer *pGVar2;
   Material *pMVar3;
-  char *pcVar4;
-  char *pcVar5;
+  char *pDrawListName;
+  char *pMtlName;
   
-  pGVar1 = param_1->source;
+  pGVar1 = context->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x61f,
@@ -150,7 +152,7 @@ R_SetRWBufferFromCode(GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5b1,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (param_2->index != 0) {
+  if (arg->index != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5b2,
                        ASSERT_TYPE_ASSERT,
@@ -160,40 +162,40 @@ R_SetRWBufferFromCode(GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,
   pGVar2 = (pGVar1->input).codeRWBuffers[0];
   if (pGVar2 == (GfxWrappedRWBuffer *)0x0) {
     if ((r_bindingValidation->current).enabled != false) {
-      pMVar3 = param_1->state->material;
+      pMVar3 = context->state->material;
       if (pMVar3 == (Material *)0x0) {
-        pcVar5 = "<NULL>";
+        pMtlName = "<NULL>";
       }
       else {
-        pcVar5 = pMVar3->name;
+        pMtlName = pMVar3->name;
       }
-      pcVar4 = R_GetDrawListTypeName(param_1->source->drawListType);
-      R_BufferFromCodeError((uint)param_2->index,pcVar5,pcVar4,false);
+      pDrawListName = R_GetDrawListTypeName(context->source->drawListType);
+      R_BufferFromCodeError((uint)arg->index,pMtlName,pDrawListName,false);
     }
   }
   else {
-    if ((param_2->shader & 2) != 0) {
+    if ((arg->shader & 2) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x1cb,
                          ASSERT_TYPE_SANITY,"( ( arg->shader & ( 1 << MTL_VERTEX_SHADER ) ) == 0 )",
                          "%s");
     }
-    if ((param_2->shader & 4) != 0) {
+    if ((arg->shader & 4) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x1cc,
                          ASSERT_TYPE_SANITY,"( ( arg->shader & ( 1 << MTL_HULL_SHADER ) ) == 0 )",
                          "%s");
     }
-    if ((param_2->shader & 8) != 0) {
+    if ((arg->shader & 8) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x1cd,
                          ASSERT_TYPE_SANITY,"( ( arg->shader & ( 1 << MTL_DOMAIN_SHADER ) ) == 0 )",
                          "%s");
     }
-    if ((param_2->shader & 0x10) != 0) {
+    if ((arg->shader & 0x10) != 0) {
       R_SetDescriptorInRange
-                (*(GfxDescriptorState **)&param_1->state->field_0x9b0,GRAPHICS_DESC_RANGE_END,
-                 (uint)param_2->dest,*(uint *)&(pGVar2->rwView).field_0x10);
+                (*(GfxDescriptorState **)&context->state->field_0x9b0,GRAPHICS_DESC_RANGE_END,
+                 (uint)arg->dest,*(uint *)&(pGVar2->rwView).field_0x10);
     }
   }
   return;
@@ -219,15 +221,15 @@ R_SetRWBufferFromCode(GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_SetCBufferFromCode(GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,char *param_3)
+R_SetCBufferFromCode(GfxCmdBufContext *context,MaterialShaderArgument *arg,char *fileAndLine)
 
 {
   undefined1 *puVar1;
   longlong *plVar2;
   ushort uVar3;
   GfxCmdBufState *pGVar4;
-  uint uVar5;
-  GfxWrappedBuffer *pGVar6;
+  uint sizeInBytes;
+  GfxWrappedBuffer *inBuffer;
   undefined1 auStackY_c8 [32];
   GfxConstantBuffer local_98;
   undefined1 local_80 [16];
@@ -235,21 +237,21 @@ R_SetCBufferFromCode(GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,c
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pGVar6 = R_GetCodeBuffer(param_1->source,(uint)param_2->index);
-  if (pGVar6 == (GfxWrappedBuffer *)0x0) {
-    R_GetCodeBufferName((uint)param_2->index);
+  inBuffer = R_GetCodeBuffer(context->source,(uint)arg->index);
+  if (inBuffer == (GfxWrappedBuffer *)0x0) {
+    R_GetCodeBufferName((uint)arg->index);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x1da,
                        ASSERT_TYPE_ASSERT,"( buffer != nullptr )",
                        "R_SetCBufferFromCode: attempted to bind %s but the buffer pointer was null")
     ;
   }
-  (**(code **)(*(longlong *)pGVar6->_padding_ + 0x50))((longlong *)pGVar6->_padding_,local_80);
-  uVar5 = truncate_cast<unsigned_int,unsigned___int64>(local_70);
-  R_CreateConstantBufferFromWrappedBuffer(pGVar6,uVar5,&local_98);
-  if ((param_2->shader & 2) != 0) {
-    uVar3 = param_2->dest;
-    pGVar4 = param_1->state;
+  (**(code **)(*(longlong *)inBuffer->_padding_ + 0x50))((longlong *)inBuffer->_padding_,local_80);
+  sizeInBytes = truncate_cast<unsigned_int,unsigned___int64>(local_70);
+  R_CreateConstantBufferFromWrappedBuffer(inBuffer,sizeInBytes,&local_98);
+  if ((arg->shader & 2) != 0) {
+    uVar3 = arg->dest;
+    pGVar4 = context->state;
     plVar2 = (longlong *)(&pGVar4->field_0x10 + (ulonglong)uVar3 * 0x18);
     if (local_98._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -263,9 +265,9 @@ R_SetCBufferFromCode(GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,c
       *(uint *)pGVar4 = *(uint *)pGVar4 | 1 << ((byte)uVar3 & 0x1f);
     }
   }
-  if ((param_2->shader & 4) != 0) {
-    uVar3 = param_2->dest;
-    pGVar4 = param_1->state;
+  if ((arg->shader & 4) != 0) {
+    uVar3 = arg->dest;
+    pGVar4 = context->state;
     plVar2 = (longlong *)(&pGVar4->field_0x2b0 + (ulonglong)uVar3 * 0x18);
     if (local_98._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -280,9 +282,9 @@ R_SetCBufferFromCode(GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,c
       *(uint *)puVar1 = *(uint *)puVar1 | 1 << ((byte)uVar3 & 0x1f);
     }
   }
-  if ((param_2->shader & 8) != 0) {
-    uVar3 = param_2->dest;
-    pGVar4 = param_1->state;
+  if ((arg->shader & 8) != 0) {
+    uVar3 = arg->dest;
+    pGVar4 = context->state;
     plVar2 = (longlong *)(&pGVar4->field_0x400 + (ulonglong)uVar3 * 0x18);
     if (local_98._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -297,9 +299,9 @@ R_SetCBufferFromCode(GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,c
       *(uint *)puVar1 = *(uint *)puVar1 | 1 << ((byte)uVar3 & 0x1f);
     }
   }
-  if ((param_2->shader & 0x10) != 0) {
-    uVar3 = param_2->dest;
-    pGVar4 = param_1->state;
+  if ((arg->shader & 0x10) != 0) {
+    uVar3 = arg->dest;
+    pGVar4 = context->state;
     plVar2 = (longlong *)(&pGVar4->field_0x160 + (ulonglong)uVar3 * 0x18);
     if (local_98._padding_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -349,7 +351,7 @@ R_SetCBufferFromCode(GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,c
 
 bool __cdecl
 R_SetPassShaderObjectArguments
-          (GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,uint param_3,char *param_4)
+          (GfxCmdBufContext *context,MaterialShaderArgument *arg,uint argCount,char *fileAndLine)
 
 {
   byte *pbVar1;
@@ -358,28 +360,28 @@ R_SetPassShaderObjectArguments
   MaterialArgumentType MVar4;
   byte bVar5;
   float *_Src;
-  GfxImage *pGVar6;
-  char *pcVar7;
-  uint uVar8;
-  uchar *puVar9;
-  char *pcVar10;
+  GfxImage *image;
+  char *pDrawListName;
+  uint uVar6;
+  uchar *puVar7;
+  char *pMtlName;
   size_t _Size;
-  bool bVar11;
-  GfxCmdBufSourceState *pGVar12;
-  GfxCmdBufState *pGVar13;
+  bool bVar8;
+  GfxCmdBufSourceState *pGVar9;
+  GfxCmdBufState *pGVar10;
   GfxCmdBufContext local_48 [2];
   
-  MVar4 = param_2->type;
-  bVar11 = false;
+  MVar4 = arg->type;
+  bVar8 = false;
   if (MVar4 == MTL_ARG_CODE_CONST) {
     do {
-      pGVar12 = param_1->source;
-      pGVar2 = param_1->state;
-      uVar8 = (uint)param_2->dest;
-      if (0x9f < param_2->index) {
-        uVar8 = param_2->dest + 3;
+      pGVar9 = context->source;
+      pGVar2 = context->state;
+      uVar6 = (uint)arg->dest;
+      if (0x9f < arg->index) {
+        uVar6 = arg->dest + 3;
       }
-      if (0x1f < uVar8) {
+      if (0x1f < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x11b,
                            ASSERT_TYPE_ASSERT,
@@ -388,74 +390,74 @@ R_SetPassShaderObjectArguments
                            "(arg->index < CONST_SRC_FIRST_CODE_MATRIX) ? arg->dest : (arg->dest + 3) doesn\'t index ARRAY_COUNT( context.state->perObjectConstantState )\n\t%i not in [0, %i)"
                           );
       }
-      pGVar13 = pGVar2;
-      local_48[0].source = pGVar12;
+      pGVar10 = pGVar2;
+      local_48[0].source = pGVar9;
       local_48[0].state = pGVar2;
       bVar3 = R_NeedToSetShaderConstantFromCode
-                        (local_48,param_2,pGVar2->perObjectConstantState + param_2->dest);
+                        (local_48,arg,pGVar2->perObjectConstantState + arg->dest);
       if (bVar3) {
-        local_48[0].source = pGVar12;
-        local_48[0].state = pGVar13;
-        _Src = R_GetCodeConstant(local_48,(uint)param_2->index);
+        local_48[0].source = pGVar9;
+        local_48[0].state = pGVar10;
+        _Src = R_GetCodeConstant(local_48,(uint)arg->index);
         _Size = 0x10;
-        if (0x9f < param_2->index) {
+        if (0x9f < arg->index) {
           _Size = 0x40;
         }
-        memcpy(pGVar2->perObjectConstantShadow + param_2->dest,_Src,_Size);
-        bVar11 = true;
+        memcpy(pGVar2->perObjectConstantShadow + arg->dest,_Src,_Size);
+        bVar8 = true;
       }
-      param_3 = param_3 - 1;
-      if (param_3 == 0) {
-        return bVar11;
+      argCount = argCount - 1;
+      if (argCount == 0) {
+        return bVar8;
       }
-      MVar4 = param_2[1].type;
-      param_2 = param_2 + 1;
+      MVar4 = arg[1].type;
+      arg = arg + 1;
     } while (MVar4 == MTL_ARG_CODE_CONST);
   }
   if (MVar4 == MTL_ARG_CODE_TEXTURE) {
-    pGVar12 = param_1->source;
-    pGVar2 = param_1->state;
-    puVar9 = &param_2->shader;
-    local_48[0].source = pGVar12;
+    pGVar9 = context->source;
+    pGVar2 = context->state;
+    puVar7 = &arg->shader;
+    local_48[0].source = pGVar9;
     local_48[0].state = pGVar2;
     do {
-      pGVar6 = R_GetCodeImageTexture(pGVar12,(uint)*(ushort *)(puVar9 + 3));
-      if (((pGVar6 == (GfxImage *)0x0) || (bVar3 = R_IsImageViewValid(pGVar2,pGVar6), !bVar3)) &&
-         (pGVar6 = rgp.blackImage, (r_bindingValidation->current).enabled != false)) {
+      image = R_GetCodeImageTexture(pGVar9,(uint)*(ushort *)(puVar7 + 3));
+      if (((image == (GfxImage *)0x0) || (bVar3 = R_IsImageViewValid(pGVar2,image), !bVar3)) &&
+         (image = rgp.blackImage, (r_bindingValidation->current).enabled != false)) {
         if (pGVar2->material == (Material *)0x0) {
-          pcVar10 = "<NULL>";
+          pMtlName = "<NULL>";
         }
         else {
-          pcVar10 = pGVar2->material->name;
+          pMtlName = pGVar2->material->name;
         }
-        pcVar7 = R_GetDrawListTypeName(pGVar12->drawListType);
-        R_TextureFromCodeError((uint)*(ushort *)(puVar9 + 3),pcVar10,pcVar7,false);
-        pGVar6 = rgp.blackImage;
+        pDrawListName = R_GetDrawListTypeName(pGVar9->drawListType);
+        R_TextureFromCodeError((uint)*(ushort *)(puVar7 + 3),pMtlName,pDrawListName,false);
+        image = rgp.blackImage;
       }
-      bVar5 = *puVar9;
+      bVar5 = *puVar7;
       if ((bVar5 & 2) != 0) {
         R_SetVertexTextureInternal
-                  (pGVar2,(uint)*(ushort *)(puVar9 + 1),pGVar6,(char *)0x0,
+                  (pGVar2,(uint)*(ushort *)(puVar7 + 1),image,(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(352)");
-        bVar5 = *puVar9;
+        bVar5 = *puVar7;
       }
       if ((bVar5 & 8) != 0) {
         R_SetDomainTextureInternal
-                  (pGVar2,(uint)*(ushort *)(puVar9 + 1),pGVar6,(char *)0x0,
+                  (pGVar2,(uint)*(ushort *)(puVar7 + 1),image,(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(355)");
-        bVar5 = *puVar9;
+        bVar5 = *puVar7;
       }
       if ((bVar5 & 0x10) != 0) {
         R_SetPixelTextureInternal
-                  (pGVar2,(uint)*(ushort *)(puVar9 + 1),pGVar6,(char *)0x0,
+                  (pGVar2,(uint)*(ushort *)(puVar7 + 1),image,(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(358)");
       }
-      param_3 = param_3 - 1;
-      if (param_3 == 0) {
-        return bVar11;
+      argCount = argCount - 1;
+      if (argCount == 0) {
+        return bVar8;
       }
-      pbVar1 = puVar9 + 5;
-      puVar9 = puVar9 + 6;
+      pbVar1 = puVar7 + 5;
+      puVar7 = puVar7 + 6;
     } while (*pbVar1 == 1);
   }
                     /* WARNING: Subroutine does not return */
@@ -500,7 +502,7 @@ R_SetPassShaderObjectArguments
 
 bool __cdecl
 R_SetPassShaderStableArguments
-          (GfxCmdBufContext *param_1,MaterialShaderArgument *param_2,uint param_3,char *param_4)
+          (GfxCmdBufContext *context,MaterialShaderArgument *arg,uint argCount,char *fileAndLine)
 
 {
   MaterialShaderArgument *pMVar1;
@@ -522,15 +524,15 @@ R_SetPassShaderStableArguments
   bool local_res10;
   GfxCmdBufContext local_58 [2];
   
-  MVar10 = param_2->type;
+  MVar10 = arg->type;
   local_res10 = false;
   if (MVar10 == MTL_ARG_CODE_CONST) {
     do {
-      pGVar13 = param_1->source;
-      pGVar2 = param_1->state;
-      uVar9 = (uint)param_2->dest;
-      if (0x9f < param_2->index) {
-        uVar9 = param_2->dest + 3;
+      pGVar13 = context->source;
+      pGVar2 = context->state;
+      uVar9 = (uint)arg->dest;
+      if (0x9f < arg->index) {
+        uVar9 = arg->dest + 3;
       }
       if (0x45 < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -545,33 +547,33 @@ R_SetPassShaderStableArguments
       local_58[0].source = pGVar13;
       local_58[0].state = pGVar2;
       bVar3 = R_NeedToSetShaderConstantFromCode
-                        (local_58,param_2,pGVar2->stableConstantState + param_2->dest);
+                        (local_58,arg,pGVar2->stableConstantState + arg->dest);
       if (bVar3) {
         local_58[0].source = pGVar13;
         local_58[0].state = pGVar14;
-        _Src = R_GetCodeConstant(local_58,(uint)param_2->index);
+        _Src = R_GetCodeConstant(local_58,(uint)arg->index);
         _Size = 0x10;
-        if (0x9f < param_2->index) {
+        if (0x9f < arg->index) {
           _Size = 0x40;
         }
-        memcpy(pGVar2->stableConstantShadow + param_2->dest,_Src,_Size);
+        memcpy(pGVar2->stableConstantShadow + arg->dest,_Src,_Size);
         local_res10 = true;
       }
-      param_3 = param_3 - 1;
-      if (param_3 == 0) {
+      argCount = argCount - 1;
+      if (argCount == 0) {
         return local_res10;
       }
-      MVar10 = param_2[1].type;
-      param_2 = param_2 + 1;
+      MVar10 = arg[1].type;
+      arg = arg + 1;
     } while (MVar10 == MTL_ARG_CODE_CONST);
   }
   if (MVar10 == MTL_ARG_CODE_TEXTURE) {
-    pGVar13 = param_1->source;
-    pGVar2 = param_1->state;
+    pGVar13 = context->source;
+    pGVar2 = context->state;
     local_58[0].source = pGVar13;
     local_58[0].state = pGVar2;
     do {
-      pGVar5 = R_GetCodeImageTexture(pGVar13,(uint)param_2->index);
+      pGVar5 = R_GetCodeImageTexture(pGVar13,(uint)arg->index);
       if (((pGVar5 == (GfxImage *)0x0) || (bVar3 = R_IsImageViewValid(pGVar2,pGVar5), !bVar3)) &&
          (pGVar5 = rgp.blackImage, (r_bindingValidation->current).enabled != false)) {
         if (pGVar2->material == (Material *)0x0) {
@@ -581,42 +583,42 @@ R_SetPassShaderStableArguments
           pcVar12 = pGVar2->material->name;
         }
         pcVar6 = R_GetDrawListTypeName(pGVar13->drawListType);
-        R_TextureFromCodeError((uint)param_2->index,pcVar12,pcVar6,false);
+        R_TextureFromCodeError((uint)arg->index,pcVar12,pcVar6,false);
         pGVar5 = rgp.blackImage;
       }
-      bVar4 = param_2->shader;
+      bVar4 = arg->shader;
       if ((bVar4 & 2) != 0) {
         R_SetVertexTextureInternal
-                  (pGVar2,(uint)param_2->dest,pGVar5,(char *)0x0,
+                  (pGVar2,(uint)arg->dest,pGVar5,(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(352)");
-        bVar4 = param_2->shader;
+        bVar4 = arg->shader;
       }
       if ((bVar4 & 8) != 0) {
         R_SetDomainTextureInternal
-                  (pGVar2,(uint)param_2->dest,pGVar5,(char *)0x0,
+                  (pGVar2,(uint)arg->dest,pGVar5,(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(355)");
-        bVar4 = param_2->shader;
+        bVar4 = arg->shader;
       }
       if ((bVar4 & 0x10) != 0) {
         R_SetPixelTextureInternal
-                  (pGVar2,(uint)param_2->dest,pGVar5,(char *)0x0,
+                  (pGVar2,(uint)arg->dest,pGVar5,(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(358)");
       }
-      param_3 = param_3 - 1;
-      if (param_3 == 0) {
+      argCount = argCount - 1;
+      if (argCount == 0) {
         return local_res10;
       }
-      MVar10 = param_2[1].type;
-      param_2 = param_2 + 1;
+      MVar10 = arg[1].type;
+      arg = arg + 1;
     } while (MVar10 == MTL_ARG_CODE_TEXTURE);
   }
   if (MVar10 == MTL_ARG_CODE_PERSISTENT_TEXTURE) {
-    pGVar13 = param_1->source;
-    pGVar2 = param_1->state;
+    pGVar13 = context->source;
+    pGVar2 = context->state;
     local_58[0].source = pGVar13;
     local_58[0].state = pGVar2;
     do {
-      pGVar5 = R_GetCodePersistentImageTexture(pGVar13,(uint)param_2->index);
+      pGVar5 = R_GetCodePersistentImageTexture(pGVar13,(uint)arg->index);
       if (((pGVar5 == (GfxImage *)0x0) || (bVar3 = R_IsImageViewValid(pGVar2,pGVar5), !bVar3)) &&
          (pGVar5 = rgp.blackImage, (r_bindingValidation->current).enabled != false)) {
         if (pGVar2->material == (Material *)0x0) {
@@ -626,42 +628,42 @@ R_SetPassShaderStableArguments
           pcVar12 = pGVar2->material->name;
         }
         pcVar6 = R_GetDrawListTypeName(pGVar13->drawListType);
-        R_TextureFromCodeError((uint)param_2->index,pcVar12,pcVar6,true);
+        R_TextureFromCodeError((uint)arg->index,pcVar12,pcVar6,true);
         pGVar5 = rgp.blackImage;
       }
-      bVar4 = param_2->shader;
+      bVar4 = arg->shader;
       if ((bVar4 & 2) != 0) {
         R_SetVertexTextureInternal
-                  (pGVar2,(uint)param_2->dest,pGVar5,(char *)0x0,
+                  (pGVar2,(uint)arg->dest,pGVar5,(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(352)");
-        bVar4 = param_2->shader;
+        bVar4 = arg->shader;
       }
       if ((bVar4 & 8) != 0) {
         R_SetDomainTextureInternal
-                  (pGVar2,(uint)param_2->dest,pGVar5,(char *)0x0,
+                  (pGVar2,(uint)arg->dest,pGVar5,(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(355)");
-        bVar4 = param_2->shader;
+        bVar4 = arg->shader;
       }
       if ((bVar4 & 0x10) != 0) {
         R_SetPixelTextureInternal
-                  (pGVar2,(uint)param_2->dest,pGVar5,(char *)0x0,
+                  (pGVar2,(uint)arg->dest,pGVar5,(char *)0x0,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(358)");
       }
-      param_3 = param_3 - 1;
-      if (param_3 == 0) {
+      argCount = argCount - 1;
+      if (argCount == 0) {
         return local_res10;
       }
-      MVar10 = param_2[1].type;
-      param_2 = param_2 + 1;
+      MVar10 = arg[1].type;
+      arg = arg + 1;
     } while (MVar10 == MTL_ARG_CODE_PERSISTENT_TEXTURE);
   }
   if (MVar10 == MTL_ARG_CODE_BUFFER) {
-    pGVar13 = param_1->source;
-    pGVar2 = param_1->state;
+    pGVar13 = context->source;
+    pGVar2 = context->state;
     local_58[0].source = pGVar13;
     local_58[0].state = pGVar2;
     do {
-      pGVar7 = R_GetCodeBuffer(pGVar13,(uint)param_2->index);
+      pGVar7 = R_GetCodeBuffer(pGVar13,(uint)arg->index);
       if (pGVar7 == (GfxWrappedBuffer *)0x0) {
         if ((r_bindingValidation->current).enabled != false) {
           if (pGVar2->material == (Material *)0x0) {
@@ -671,49 +673,49 @@ R_SetPassShaderStableArguments
             pcVar12 = pGVar2->material->name;
           }
           pcVar6 = R_GetDrawListTypeName(pGVar13->drawListType);
-          R_BufferFromCodeError((uint)param_2->index,pcVar12,pcVar6,false);
+          R_BufferFromCodeError((uint)arg->index,pcVar12,pcVar6,false);
         }
         pGVar7 = &gfxBuf.dummyBuffer;
       }
-      bVar4 = param_2->shader;
+      bVar4 = arg->shader;
       if ((bVar4 & 2) != 0) {
         R_SetResourceInternal
-                  (pGVar2,GFX_SHADER_IMAGE_SET_VS,(uint)param_2->dest,
+                  (pGVar2,GFX_SHADER_IMAGE_SET_VS,(uint)arg->dest,
                    (GfxShaderBufferView *)&pGVar7->_padding_);
-        bVar4 = param_2->shader;
+        bVar4 = arg->shader;
       }
       if ((bVar4 & 4) != 0) {
         R_SetDescriptorInRange
-                  (*(GfxDescriptorState **)&pGVar2->field_0x9b0,HS_VIEW_RANGE,(uint)param_2->dest,
+                  (*(GfxDescriptorState **)&pGVar2->field_0x9b0,HS_VIEW_RANGE,(uint)arg->dest,
                    (uint)pGVar7->_padding_);
-        bVar4 = param_2->shader;
+        bVar4 = arg->shader;
       }
       if ((bVar4 & 8) != 0) {
         R_SetResourceInternal
-                  (pGVar2,GFX_SHADER_IMAGE_SET_DS,(uint)param_2->dest,
+                  (pGVar2,GFX_SHADER_IMAGE_SET_DS,(uint)arg->dest,
                    (GfxShaderBufferView *)&pGVar7->_padding_);
-        bVar4 = param_2->shader;
+        bVar4 = arg->shader;
       }
       if ((bVar4 & 0x10) != 0) {
         R_SetResourceInternal
-                  (pGVar2,GFX_SHADER_IMAGE_SET_PS,(uint)param_2->dest,
+                  (pGVar2,GFX_SHADER_IMAGE_SET_PS,(uint)arg->dest,
                    (GfxShaderBufferView *)&pGVar7->_padding_);
       }
-      param_3 = param_3 - 1;
-      if (param_3 == 0) {
+      argCount = argCount - 1;
+      if (argCount == 0) {
         return local_res10;
       }
-      MVar10 = param_2[1].type;
-      param_2 = param_2 + 1;
+      MVar10 = arg[1].type;
+      arg = arg + 1;
     } while (MVar10 == MTL_ARG_CODE_BUFFER);
   }
   if (MVar10 == MTL_ARG_CODE_PERSISTENT_BUFFER) {
-    pGVar13 = param_1->source;
-    pGVar2 = param_1->state;
+    pGVar13 = context->source;
+    pGVar2 = context->state;
     local_58[0].source = pGVar13;
     local_58[0].state = pGVar2;
     do {
-      pGVar7 = R_GetCodePersistentBuffer(pGVar13,(uint)param_2->index);
+      pGVar7 = R_GetCodePersistentBuffer(pGVar13,(uint)arg->index);
       if (pGVar7 == (GfxWrappedBuffer *)0x0) {
         if ((r_bindingValidation->current).enabled != false) {
           if (pGVar2->material == (Material *)0x0) {
@@ -723,57 +725,57 @@ R_SetPassShaderStableArguments
             pcVar12 = pGVar2->material->name;
           }
           pcVar6 = R_GetDrawListTypeName(pGVar13->drawListType);
-          R_BufferFromCodeError((uint)param_2->index,pcVar12,pcVar6,true);
+          R_BufferFromCodeError((uint)arg->index,pcVar12,pcVar6,true);
         }
         pGVar7 = &gfxBuf.dummyBuffer;
       }
-      bVar4 = param_2->shader;
+      bVar4 = arg->shader;
       if ((bVar4 & 2) != 0) {
         R_SetResourceInternal
-                  (pGVar2,GFX_SHADER_IMAGE_SET_VS,(uint)param_2->dest,
+                  (pGVar2,GFX_SHADER_IMAGE_SET_VS,(uint)arg->dest,
                    (GfxShaderBufferView *)&pGVar7->_padding_);
-        bVar4 = param_2->shader;
+        bVar4 = arg->shader;
       }
       if ((bVar4 & 4) != 0) {
         R_SetDescriptorInRange
-                  (*(GfxDescriptorState **)&pGVar2->field_0x9b0,HS_VIEW_RANGE,(uint)param_2->dest,
+                  (*(GfxDescriptorState **)&pGVar2->field_0x9b0,HS_VIEW_RANGE,(uint)arg->dest,
                    (uint)pGVar7->_padding_);
-        bVar4 = param_2->shader;
+        bVar4 = arg->shader;
       }
       if ((bVar4 & 8) != 0) {
         R_SetResourceInternal
-                  (pGVar2,GFX_SHADER_IMAGE_SET_DS,(uint)param_2->dest,
+                  (pGVar2,GFX_SHADER_IMAGE_SET_DS,(uint)arg->dest,
                    (GfxShaderBufferView *)&pGVar7->_padding_);
-        bVar4 = param_2->shader;
+        bVar4 = arg->shader;
       }
       if ((bVar4 & 0x10) != 0) {
         R_SetResourceInternal
-                  (pGVar2,GFX_SHADER_IMAGE_SET_PS,(uint)param_2->dest,
+                  (pGVar2,GFX_SHADER_IMAGE_SET_PS,(uint)arg->dest,
                    (GfxShaderBufferView *)&pGVar7->_padding_);
       }
-      param_3 = param_3 - 1;
-      if (param_3 == 0) {
+      argCount = argCount - 1;
+      if (argCount == 0) {
         return local_res10;
       }
-      MVar10 = param_2[1].type;
-      param_2 = param_2 + 1;
+      MVar10 = arg[1].type;
+      arg = arg + 1;
     } while (MVar10 == MTL_ARG_CODE_PERSISTENT_BUFFER);
   }
-  pMVar11 = param_1->state->material->textureTable;
+  pMVar11 = context->state->material->textureTable;
   while( true ) {
     if (MVar10 != MTL_ARG_MATERIAL_TEXTURE) {
       while( true ) {
         if (MVar10 != MTL_ARG_CODE_RWTEXTURE) {
           while (MVar10 == MTL_ARG_CODE_RWBUFFER) {
-            local_58[0].source = param_1->source;
-            local_58[0].state = param_1->state;
-            R_SetRWBufferFromCode(local_58,param_2,param_4);
-            param_3 = param_3 - 1;
-            if (param_3 == 0) {
+            local_58[0].source = context->source;
+            local_58[0].state = context->state;
+            R_SetRWBufferFromCode(local_58,arg,fileAndLine);
+            argCount = argCount - 1;
+            if (argCount == 0) {
               return local_res10;
             }
-            pMVar1 = param_2 + 1;
-            param_2 = param_2 + 1;
+            pMVar1 = arg + 1;
+            arg = arg + 1;
             MVar10 = pMVar1->type;
           }
           while( true ) {
@@ -782,20 +784,20 @@ R_SetPassShaderStableArguments
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x2b7,
                                  ASSERT_TYPE_ASSERT,"","unreachable");
             }
-            local_58[0].source = param_1->source;
-            local_58[0].state = param_1->state;
-            R_SetCBufferFromCode(local_58,param_2,param_4);
-            param_3 = param_3 - 1;
-            if (param_3 == 0) break;
-            param_2 = param_2 + 1;
-            MVar10 = param_2->type;
+            local_58[0].source = context->source;
+            local_58[0].state = context->state;
+            R_SetCBufferFromCode(local_58,arg,fileAndLine);
+            argCount = argCount - 1;
+            if (argCount == 0) break;
+            arg = arg + 1;
+            MVar10 = arg->type;
           }
           return local_res10;
         }
-        pGVar13 = param_1->source;
-        local_58[0].state = param_1->state;
+        pGVar13 = context->source;
+        local_58[0].state = context->state;
         local_58[0].source = pGVar13;
-        pGVar5 = R_GetCodeImageTexture(pGVar13,(uint)param_2->index);
+        pGVar5 = R_GetCodeImageTexture(pGVar13,(uint)arg->index);
         if (pGVar5 == (GfxImage *)0x0) {
           if ((r_bindingValidation->current).enabled != false) {
             if ((local_58[0].state)->material == (Material *)0x0) {
@@ -805,11 +807,11 @@ R_SetPassShaderStableArguments
               pcVar12 = (local_58[0].state)->material->name;
             }
             pcVar6 = R_GetDrawListTypeName(pGVar13->drawListType);
-            R_TextureFromCodeError((uint)param_2->index,pcVar12,pcVar6,false);
+            R_TextureFromCodeError((uint)arg->index,pcVar12,pcVar6,false);
           }
         }
         else {
-          if ((param_2->shader & 0x10) == 0) {
+          if ((arg->shader & 0x10) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x1a9,
                                ASSERT_TYPE_ASSERT,"(arg->shader & (1 << MTL_PIXEL_SHADER))","%s");
@@ -817,18 +819,18 @@ R_SetPassShaderStableArguments
           pGVar8 = R_Texture_GetResident(pGVar5->textureId);
           R_SetDescriptorInRange
                     (*(GfxDescriptorState **)&(local_58[0].state)->field_0x9b0,
-                     GRAPHICS_DESC_RANGE_END,(uint)param_2->dest,
+                     GRAPHICS_DESC_RANGE_END,(uint)arg->dest,
                      *(uint *)&(pGVar8->shaderRWView).field_0x10);
         }
-        param_3 = param_3 - 1;
-        if (param_3 == 0) break;
-        MVar10 = param_2[1].type;
-        param_2 = param_2 + 1;
+        argCount = argCount - 1;
+        if (argCount == 0) break;
+        MVar10 = arg[1].type;
+        arg = arg + 1;
       }
       return local_res10;
     }
-    pGVar2 = param_1->state;
-    if ((ushort)pMVar11->index != param_2->index) {
+    pGVar2 = context->state;
+    if ((ushort)pMVar11->index != arg->index) {
       do {
         pMVar11 = pMVar11 + 1;
         if (pMVar11 == pGVar2->material->textureTable + pGVar2->material->textureCount) {
@@ -839,31 +841,31 @@ R_SetPassShaderStableArguments
                              "%s\n\t\"material \'%s\' is missing a required named texture.  Looking for texDef 0x%08x, with count %d.\""
                             );
         }
-      } while ((ushort)pMVar11->index != param_2->index);
+      } while ((ushort)pMVar11->index != arg->index);
     }
-    bVar4 = param_2->shader;
+    bVar4 = arg->shader;
     pGVar5 = pMVar11->image;
     if ((bVar4 & 2) != 0) {
       R_SetVertexTextureInternal
-                (pGVar2,(uint)param_2->dest,pGVar5,(char *)0x0,
+                (pGVar2,(uint)arg->dest,pGVar5,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(536)");
-      bVar4 = param_2->shader;
+      bVar4 = arg->shader;
     }
     if ((bVar4 & 8) != 0) {
       R_SetDomainTextureInternal
-                (pGVar2,(uint)param_2->dest,pGVar5,(char *)0x0,
+                (pGVar2,(uint)arg->dest,pGVar5,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(539)");
-      bVar4 = param_2->shader;
+      bVar4 = arg->shader;
     }
     if ((bVar4 & 0x10) != 0) {
       R_SetPixelTextureInternal
-                (pGVar2,(uint)param_2->dest,pGVar5,(char *)0x0,
+                (pGVar2,(uint)arg->dest,pGVar5,(char *)0x0,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp(542)");
     }
-    param_3 = param_3 - 1;
-    if (param_3 == 0) break;
-    MVar10 = param_2[1].type;
-    param_2 = param_2 + 1;
+    argCount = argCount - 1;
+    if (argCount == 0) break;
+    MVar10 = arg[1].type;
+    arg = arg + 1;
   }
   return local_res10;
 }
@@ -879,24 +881,24 @@ R_SetPassShaderStableArguments
 
 void __cdecl
 R_SetResourceInternal
-          (GfxCmdBufState *param_1,GfxShaderImageSetStage param_2,uint param_3,
-          GfxShaderBufferView *param_4)
+          (GfxCmdBufState *state,GfxShaderImageSetStage imageSetID,uint resourceIndex,
+          GfxShaderBufferView *view)
 
 {
   GfxShaderResource *pGVar1;
   undefined8 uVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)param_3;
-  if (((*(int *)((longlong)param_1->shaderResourceViews[param_2] + uVar3 * 0x10 + 8) !=
-        *(int *)&param_4->field_0x8) ||
-      (*(longlong *)(param_1->shaderResourceViews[param_2] + uVar3) != *(longlong *)param_4)) ||
-     ((param_1->resourcesClear[param_2] >> ((ulonglong)param_3 & 0x3f) & 1) == 0)) {
-    param_1->resourcesDirty[param_2] = param_1->resourcesDirty[param_2] | 1L << (uVar3 & 0x3f);
-    param_1->resourcesClear[param_2] = param_1->resourcesClear[param_2] | 1L << (uVar3 & 0x3f);
-    uVar2 = *(undefined8 *)&param_4->field_0x8;
-    pGVar1 = param_1->shaderResourceViews[param_2] + uVar3;
-    *(undefined8 *)pGVar1 = *(undefined8 *)param_4;
+  uVar3 = (ulonglong)resourceIndex;
+  if (((*(int *)((longlong)state->shaderResourceViews[imageSetID] + uVar3 * 0x10 + 8) !=
+        *(int *)&view->field_0x8) ||
+      (*(longlong *)(state->shaderResourceViews[imageSetID] + uVar3) != *(longlong *)view)) ||
+     ((state->resourcesClear[imageSetID] >> ((ulonglong)resourceIndex & 0x3f) & 1) == 0)) {
+    state->resourcesDirty[imageSetID] = state->resourcesDirty[imageSetID] | 1L << (uVar3 & 0x3f);
+    state->resourcesClear[imageSetID] = state->resourcesClear[imageSetID] | 1L << (uVar3 & 0x3f);
+    uVar2 = *(undefined8 *)&view->field_0x8;
+    pGVar1 = state->shaderResourceViews[imageSetID] + uVar3;
+    *(undefined8 *)pGVar1 = *(undefined8 *)view;
     *(undefined8 *)((longlong)pGVar1 + 8) = uVar2;
   }
   return;
@@ -911,38 +913,38 @@ R_SetResourceInternal
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_SetMaterialConstantBuffer(GfxCmdBufState *param_1,Material *param_2)
+void __cdecl R_SetMaterialConstantBuffer(GfxCmdBufState *state,Material *material)
 
 {
   byte bVar1;
   MaterialConstantBufferDef *pMVar2;
   
-  if (param_2->constantBufferCount != '\0') {
-    if (param_2->constantBufferIndex == (uchar *)0x0) {
+  if (material->constantBufferCount != '\0') {
+    if (material->constantBufferIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x386,
                          ASSERT_TYPE_ASSERT,"(material->constantBufferIndex)","%s");
     }
-    bVar1 = param_2->constantBufferIndex[(int)param_1->techType];
+    bVar1 = material->constantBufferIndex[(int)state->techType];
     if (bVar1 != 0xff) {
-      if (param_2->constantBufferCount <= bVar1) {
+      if (material->constantBufferCount <= bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x38b,
                            ASSERT_TYPE_ASSERT,
                            "(constantBufferIndex < material->constantBufferCount)","%s");
       }
-      pMVar2 = param_2->constantBufferTable + bVar1;
+      pMVar2 = material->constantBufferTable + bVar1;
       if (pMVar2->vsDataSize != 0) {
-        R_VSSetConstantBuffer(param_1,3,&pMVar2->vsConstantBuffer);
+        R_VSSetConstantBuffer(state,3,&pMVar2->vsConstantBuffer);
       }
       if (pMVar2->hsDataSize != 0) {
-        R_HSSetConstantBuffer(param_1,3,&pMVar2->hsConstantBuffer);
+        R_HSSetConstantBuffer(state,3,&pMVar2->hsConstantBuffer);
       }
       if (pMVar2->dsDataSize != 0) {
-        R_DSSetConstantBuffer(param_1,3,&pMVar2->dsConstantBuffer);
+        R_DSSetConstantBuffer(state,3,&pMVar2->dsConstantBuffer);
       }
       if (pMVar2->psDataSize != 0) {
-        R_PSSetConstantBuffer(param_1,3,&pMVar2->psConstantBuffer);
+        R_PSSetConstantBuffer(state,3,&pMVar2->psConstantBuffer);
       }
     }
   }
@@ -968,7 +970,7 @@ void __cdecl R_SetMaterialConstantBuffer(GfxCmdBufState *param_1,Material *param
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_SetupPassPerPrimArgsInternal(GfxCmdBufContext *param_1,char *param_2)
+void __cdecl R_SetupPassPerPrimArgsInternal(GfxCmdBufContext *context,char *fileAndLine)
 
 {
   MaterialArgumentType MVar1;
@@ -981,33 +983,33 @@ void __cdecl R_SetupPassPerPrimArgsInternal(GfxCmdBufContext *param_1,char *para
   float *_Src;
   GfxConstantBufferDesc *pGVar8;
   uint uVar9;
-  MaterialShaderArgument *pMVar10;
-  uint uVar11;
+  MaterialShaderArgument *arg;
+  uint uVar10;
   size_t _Size;
-  GfxCmdBufSourceState *pGVar12;
-  GfxCmdBufState *pGVar13;
+  GfxCmdBufSourceState *pGVar11;
+  GfxCmdBufState *pGVar12;
   undefined1 local_58 [16];
   GfxConstantBufferDesc local_48 [2];
   
-  pMVar4 = param_1->state->technique;
-  uVar11 = (uint)pMVar4->perPrimArgCount;
+  pMVar4 = context->state->technique;
+  uVar10 = (uint)pMVar4->perPrimArgCount;
   if (pMVar4->perPrimArgCount != 0) {
-    pMVar10 = pMVar4->args;
+    arg = pMVar4->args;
     uVar2 = pMVar4->perPrimArgSize;
-    iVar3 = param_1->state->perPrimConstantBoundSize;
-    pGVar12 = param_1->source;
+    iVar3 = context->state->perPrimConstantBoundSize;
+    pGVar11 = context->source;
     bVar6 = false;
-    MVar1 = pMVar10->type;
-    pGVar5 = param_1->state;
+    MVar1 = arg->type;
+    pGVar5 = context->state;
     while( true ) {
       if (MVar1 != MTL_ARG_CODE_CONST) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x234,
                            ASSERT_TYPE_ASSERT,"","unreachable");
       }
-      uVar9 = (uint)pMVar10->dest;
-      if (0x9f < pMVar10->index) {
-        uVar9 = pMVar10->dest + 3;
+      uVar9 = (uint)arg->dest;
+      if (0x9f < arg->index) {
+        uVar9 = arg->dest + 3;
       }
       if (0x4f < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -1018,32 +1020,31 @@ void __cdecl R_SetupPassPerPrimArgsInternal(GfxCmdBufContext *param_1,char *para
                            "(arg->index < CONST_SRC_FIRST_CODE_MATRIX) ? arg->dest : (arg->dest + 3) doesn\'t index ARRAY_COUNT( context.state->perPrimConstantState )\n\t%i not in [0, %i)"
                           );
       }
-      pGVar13 = pGVar5;
-      local_58._0_8_ = pGVar12;
+      pGVar12 = pGVar5;
+      local_58._0_8_ = pGVar11;
       local_58._8_8_ = pGVar5;
       bVar7 = R_NeedToSetShaderConstantFromCode
-                        ((GfxCmdBufContext *)local_58,pMVar10,
-                         pGVar5->perPrimConstantState + pMVar10->dest);
+                        ((GfxCmdBufContext *)local_58,arg,pGVar5->perPrimConstantState + arg->dest);
       if (bVar7) {
-        local_58._0_8_ = pGVar12;
-        local_58._8_8_ = pGVar13;
-        _Src = R_GetCodeConstant((GfxCmdBufContext *)local_58,(uint)pMVar10->index);
+        local_58._0_8_ = pGVar11;
+        local_58._8_8_ = pGVar12;
+        _Src = R_GetCodeConstant((GfxCmdBufContext *)local_58,(uint)arg->index);
         _Size = 0x10;
-        if (0x9f < pMVar10->index) {
+        if (0x9f < arg->index) {
           _Size = 0x40;
         }
-        memcpy(pGVar5->perPrimConstantShadow + pMVar10->dest,_Src,_Size);
+        memcpy(pGVar5->perPrimConstantShadow + arg->dest,_Src,_Size);
         bVar6 = true;
       }
-      uVar11 = uVar11 - 1;
-      if (uVar11 == 0) break;
-      pMVar10 = pMVar10 + 1;
-      MVar1 = pMVar10->type;
-      pGVar5 = pGVar13;
+      uVar10 = uVar10 - 1;
+      if (uVar10 == 0) break;
+      arg = arg + 1;
+      MVar1 = arg->type;
+      pGVar5 = pGVar12;
     }
     if (bVar6 || iVar3 < (int)(uint)uVar2) {
       uVar2 = pMVar4->perPrimArgSize;
-      pGVar5 = param_1->state;
+      pGVar5 = context->state;
       if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x2c1,
@@ -1092,54 +1093,54 @@ void __cdecl R_SetupPassPerPrimArgsInternal(GfxCmdBufContext *param_1,char *para
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_SetupPassPerObjectArgsInternal(GfxCmdBufContext *param_1,char *param_2)
+void __cdecl R_SetupPassPerObjectArgsInternal(GfxCmdBufContext *context,char *fileAndLine)
 
 {
   ushort uVar1;
   int iVar2;
   MaterialTechnique *pMVar3;
-  GfxCmdBufState *pGVar4;
-  bool bVar5;
-  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufState *state;
+  bool bVar4;
+  GfxConstantBufferDesc *pGVar5;
   undefined1 local_28 [16];
   GfxConstantBufferDesc local_18;
   
-  pMVar3 = param_1->state->technique;
+  pMVar3 = context->state->technique;
   if (pMVar3->perObjArgCount != 0) {
     uVar1 = pMVar3->perObjArgSize;
-    iVar2 = param_1->state->perObjectConstantBoundSize;
-    local_28._0_8_ = param_1->source;
-    local_28._8_8_ = param_1->state;
-    bVar5 = R_SetPassShaderObjectArguments
+    iVar2 = context->state->perObjectConstantBoundSize;
+    local_28._0_8_ = context->source;
+    local_28._8_8_ = context->state;
+    bVar4 = R_SetPassShaderObjectArguments
                       ((GfxCmdBufContext *)local_28,pMVar3->args + pMVar3->perPrimArgCount,
-                       (uint)pMVar3->perObjArgCount,param_2);
-    if (bVar5 || iVar2 < (int)(uint)uVar1) {
+                       (uint)pMVar3->perObjArgCount,fileAndLine);
+    if (bVar4 || iVar2 < (int)(uint)uVar1) {
       uVar1 = pMVar3->perObjArgSize;
-      pGVar4 = param_1->state;
+      state = context->state;
       if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x300,
                            ASSERT_TYPE_ASSERT,"(argSize != 0)","%s");
       }
-      pGVar4->perObjectConstantBoundSize = (uint)uVar1;
-      pGVar6 = R_AllocateConstantBufferBegin
-                         (&local_18,(CmdBufState *)pGVar4,CBUFFER_COUNT,(uint)uVar1);
-      local_28._0_8_ = pGVar6->bufferData;
-      local_28._8_8_ = *(undefined8 *)&pGVar6->bufferSize;
-      memcpy((void *)local_28._0_8_,pGVar4->perObjectConstantShadow,(ulonglong)uVar1);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar4,(GfxConstantBufferDesc *)local_28);
-      ((GfxConstantBuffer *)&pGVar4->field_0x28)->_padding_ = local_28._0_8_;
-      *(undefined4 *)&pGVar4->field_0x30 = local_28._8_4_;
-      *(uint *)pGVar4 = *(uint *)pGVar4 | 2;
-      *(undefined8 *)&pGVar4->field_0x178 = local_28._0_8_;
-      *(undefined4 *)&pGVar4->field_0x180 = local_28._8_4_;
-      *(uint *)&pGVar4->field_0x4 = *(uint *)&pGVar4->field_0x4 | 2;
-      *(undefined8 *)&pGVar4->field_0x2c8 = local_28._0_8_;
-      *(undefined4 *)&pGVar4->field_0x2d0 = local_28._8_4_;
-      *(uint *)&pGVar4->field_0x8 = *(uint *)&pGVar4->field_0x8 | 2;
-      *(undefined8 *)&pGVar4->field_0x418 = local_28._0_8_;
-      *(undefined4 *)&pGVar4->field_0x420 = local_28._8_4_;
-      *(uint *)&pGVar4->field_0xc = *(uint *)&pGVar4->field_0xc | 2;
+      state->perObjectConstantBoundSize = (uint)uVar1;
+      pGVar5 = R_AllocateConstantBufferBegin
+                         (&local_18,(CmdBufState *)state,CBUFFER_COUNT,(uint)uVar1);
+      local_28._0_8_ = pGVar5->bufferData;
+      local_28._8_8_ = *(undefined8 *)&pGVar5->bufferSize;
+      memcpy((void *)local_28._0_8_,state->perObjectConstantShadow,(ulonglong)uVar1);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_28);
+      ((GfxConstantBuffer *)&state->field_0x28)->_padding_ = local_28._0_8_;
+      *(undefined4 *)&state->field_0x30 = local_28._8_4_;
+      *(uint *)state = *(uint *)state | 2;
+      *(undefined8 *)&state->field_0x178 = local_28._0_8_;
+      *(undefined4 *)&state->field_0x180 = local_28._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 2;
+      *(undefined8 *)&state->field_0x2c8 = local_28._0_8_;
+      *(undefined4 *)&state->field_0x2d0 = local_28._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 2;
+      *(undefined8 *)&state->field_0x418 = local_28._0_8_;
+      *(undefined4 *)&state->field_0x420 = local_28._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 2;
     }
   }
   return;
@@ -1164,56 +1165,56 @@ void __cdecl R_SetupPassPerObjectArgsInternal(GfxCmdBufContext *param_1,char *pa
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxConstantBufferBinding": Some values do not have unique names */
 
-void __cdecl R_SetupPassStableArgsInternal(GfxCmdBufContext *param_1,char *param_2)
+void __cdecl R_SetupPassStableArgsInternal(GfxCmdBufContext *context,char *fileAndLine)
 
 {
   ushort uVar1;
   int iVar2;
   MaterialTechnique *pMVar3;
-  GfxCmdBufState *pGVar4;
-  bool bVar5;
-  GfxConstantBufferDesc *pGVar6;
+  GfxCmdBufState *state;
+  bool bVar4;
+  GfxConstantBufferDesc *pGVar5;
   undefined1 local_28 [16];
   GfxConstantBufferDesc local_18;
   
-  pMVar3 = param_1->state->technique;
+  pMVar3 = context->state->technique;
   if (pMVar3->stableArgCount != 0) {
     uVar1 = pMVar3->stableArgSize;
-    iVar2 = param_1->state->stableConstantBoundSize;
-    local_28._0_8_ = param_1->source;
-    local_28._8_8_ = param_1->state;
-    bVar5 = R_SetPassShaderStableArguments
+    iVar2 = context->state->stableConstantBoundSize;
+    local_28._0_8_ = context->source;
+    local_28._8_8_ = context->state;
+    bVar4 = R_SetPassShaderStableArguments
                       ((GfxCmdBufContext *)local_28,
                        pMVar3->args +
                        (ulonglong)pMVar3->perObjArgCount + (ulonglong)pMVar3->perPrimArgCount,
-                       (uint)pMVar3->stableArgCount,param_2);
-    if (bVar5 || iVar2 < (int)(uint)uVar1) {
+                       (uint)pMVar3->stableArgCount,fileAndLine);
+    if (bVar4 || iVar2 < (int)(uint)uVar1) {
       uVar1 = pMVar3->stableArgSize;
-      pGVar4 = param_1->state;
+      state = context->state;
       if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x33f,
                            ASSERT_TYPE_ASSERT,"(argSize != 0)","%s");
       }
-      pGVar4->stableConstantBoundSize = (uint)uVar1;
-      pGVar6 = R_AllocateConstantBufferBegin
-                         (&local_18,(CmdBufState *)pGVar4,CBUFFER_STABLE,(uint)uVar1);
-      local_28._0_8_ = pGVar6->bufferData;
-      local_28._8_8_ = *(undefined8 *)&pGVar6->bufferSize;
-      memcpy((void *)local_28._0_8_,pGVar4->stableConstantShadow,(ulonglong)uVar1);
-      R_AllocateConstantBufferEnd((CmdBufState *)pGVar4,(GfxConstantBufferDesc *)local_28);
-      ((GfxConstantBuffer *)&pGVar4->field_0x40)->_padding_ = local_28._0_8_;
-      *(undefined4 *)&pGVar4->field_0x48 = local_28._8_4_;
-      *(uint *)pGVar4 = *(uint *)pGVar4 | 4;
-      *(undefined8 *)&pGVar4->field_0x190 = local_28._0_8_;
-      *(undefined4 *)&pGVar4->field_0x198 = local_28._8_4_;
-      *(uint *)&pGVar4->field_0x4 = *(uint *)&pGVar4->field_0x4 | 4;
-      *(undefined8 *)&pGVar4->field_0x2e0 = local_28._0_8_;
-      *(undefined4 *)&pGVar4->field_0x2e8 = local_28._8_4_;
-      *(uint *)&pGVar4->field_0x8 = *(uint *)&pGVar4->field_0x8 | 4;
-      *(undefined8 *)&pGVar4->field_0x430 = local_28._0_8_;
-      *(undefined4 *)&pGVar4->field_0x438 = local_28._8_4_;
-      *(uint *)&pGVar4->field_0xc = *(uint *)&pGVar4->field_0xc | 4;
+      state->stableConstantBoundSize = (uint)uVar1;
+      pGVar5 = R_AllocateConstantBufferBegin
+                         (&local_18,(CmdBufState *)state,CBUFFER_STABLE,(uint)uVar1);
+      local_28._0_8_ = pGVar5->bufferData;
+      local_28._8_8_ = *(undefined8 *)&pGVar5->bufferSize;
+      memcpy((void *)local_28._0_8_,state->stableConstantShadow,(ulonglong)uVar1);
+      R_AllocateConstantBufferEnd((CmdBufState *)state,(GfxConstantBufferDesc *)local_28);
+      ((GfxConstantBuffer *)&state->field_0x40)->_padding_ = local_28._0_8_;
+      *(undefined4 *)&state->field_0x48 = local_28._8_4_;
+      *(uint *)state = *(uint *)state | 4;
+      *(undefined8 *)&state->field_0x190 = local_28._0_8_;
+      *(undefined4 *)&state->field_0x198 = local_28._8_4_;
+      *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 4;
+      *(undefined8 *)&state->field_0x2e0 = local_28._0_8_;
+      *(undefined4 *)&state->field_0x2e8 = local_28._8_4_;
+      *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 4;
+      *(undefined8 *)&state->field_0x430 = local_28._0_8_;
+      *(undefined4 *)&state->field_0x438 = local_28._8_4_;
+      *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 4;
     }
   }
   return;
@@ -1228,14 +1229,14 @@ void __cdecl R_SetupPassStableArgsInternal(GfxCmdBufContext *param_1,char *param
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_DynamicRingBufferWaitFence(DynamicRingBuffer *param_1)
+void __cdecl R_DynamicRingBufferWaitFence(DynamicRingBuffer *ringBuffer)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  if (param_1->writePos == param_1->readPos) {
+  if (ringBuffer->writePos == ringBuffer->readPos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x414,
                        ASSERT_TYPE_ASSERT,"(ringBuffer->writePos != ringBuffer->readPos)",
@@ -1243,16 +1244,16 @@ void __cdecl R_DynamicRingBufferWaitFence(DynamicRingBuffer *param_1)
   }
   Sys_ProfBeginNamedEvent(0xffff6347,"Waiting for ring buffer");
   uVar3 = 0;
-  iVar2 = (*(param_1->settings).fencePendingFct)(&param_1->pos[param_1->readPos].fence);
+  iVar2 = (*(ringBuffer->settings).fencePendingFct)(&ringBuffer->pos[ringBuffer->readPos].fence);
   while (iVar2 != 0) {
-    iVar2 = param_1->readPos;
+    iVar2 = ringBuffer->readPos;
     bVar1 = R_IsLockedGfxImmediateContext();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                          ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
     }
-    if ((ulonglong)g_dx.immediateCommandQueue.nextFenceValue <= param_1->pos[iVar2].fence) {
+    if ((ulonglong)g_dx.immediateCommandQueue.nextFenceValue <= ringBuffer->pos[iVar2].fence) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fence_xb3.h",0x15,
                          ASSERT_TYPE_ASSERT,
@@ -1265,24 +1266,24 @@ void __cdecl R_DynamicRingBufferWaitFence(DynamicRingBuffer *param_1)
       R_WarnOncePerFrame(R_WARN_CMDBUF_MISSING_FENCE_DETECTED);
     }
     Sys_Sleep(1);
-    iVar2 = (*(param_1->settings).fencePendingFct)(&param_1->pos[param_1->readPos].fence);
+    iVar2 = (*(ringBuffer->settings).fencePendingFct)(&ringBuffer->pos[ringBuffer->readPos].fence);
   }
-  iVar2 = param_1->pos[param_1->readPos].fenceDataSize;
-  param_1->pendingFencesSize = param_1->pendingFencesSize - iVar2;
-  param_1->endIndexReady = (param_1->endIndexReady + iVar2) % param_1->bufSize;
-  if (param_1->pendingFencesSize < 0) {
+  iVar2 = ringBuffer->pos[ringBuffer->readPos].fenceDataSize;
+  ringBuffer->pendingFencesSize = ringBuffer->pendingFencesSize - iVar2;
+  ringBuffer->endIndexReady = (ringBuffer->endIndexReady + iVar2) % ringBuffer->bufSize;
+  if (ringBuffer->pendingFencesSize < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x43e,
                        ASSERT_TYPE_ASSERT,"(ringBuffer->pendingFencesSize >= 0)","%s");
   }
-  if (param_1->endIndexReady != param_1->pos[param_1->readPos].index) {
+  if (ringBuffer->endIndexReady != ringBuffer->pos[ringBuffer->readPos].index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x43f,
                        ASSERT_TYPE_ASSERT,
                        "(ringBuffer->endIndexReady == ringBuffer->pos[ringBuffer->readPos].index)",
                        "%s");
   }
-  param_1->readPos = param_1->readPos + 1U & 0x7f;
+  ringBuffer->readPos = ringBuffer->readPos + 1U & 0x7f;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1290,13 +1291,13 @@ void __cdecl R_DynamicRingBufferWaitFence(DynamicRingBuffer *param_1)
 
 // 14237E500  R_DynamicRingBufferInsertGivenFence  (gfx_d3d/r_shade.cpp:1096)
 
-void __cdecl R_DynamicRingBufferInsertGivenFence(DynamicRingBuffer *param_1,ulong64 param_2)
+void __cdecl R_DynamicRingBufferInsertGivenFence(DynamicRingBuffer *ringBuffer,ulong64 fence)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if ((param_1->settings).notUsingImmediateContext == false) {
+  if ((ringBuffer->settings).notUsingImmediateContext == false) {
     bVar1 = R_IsLockedGfxImmediateContext();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1304,17 +1305,17 @@ void __cdecl R_DynamicRingBufferInsertGivenFence(DynamicRingBuffer *param_1,ulon
                          ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
     }
   }
-  if (param_1->pendingSize != 0) {
-    param_1->pos[param_1->writePos].fence = param_2;
-    param_1->pos[param_1->writePos].fenceDataSize = param_1->pendingSize;
-    param_1->pendingFencesSize = param_1->pendingFencesSize + param_1->pendingSize;
-    param_1->pendingSize = 0;
-    param_1->pos[param_1->writePos].index = param_1->beginIndexReady;
-    uVar2 = param_1->writePos + 1U & 0x7f;
-    if (uVar2 == param_1->readPos) {
-      R_DynamicRingBufferWaitFence(param_1);
+  if (ringBuffer->pendingSize != 0) {
+    ringBuffer->pos[ringBuffer->writePos].fence = fence;
+    ringBuffer->pos[ringBuffer->writePos].fenceDataSize = ringBuffer->pendingSize;
+    ringBuffer->pendingFencesSize = ringBuffer->pendingFencesSize + ringBuffer->pendingSize;
+    ringBuffer->pendingSize = 0;
+    ringBuffer->pos[ringBuffer->writePos].index = ringBuffer->beginIndexReady;
+    uVar2 = ringBuffer->writePos + 1U & 0x7f;
+    if (uVar2 == ringBuffer->readPos) {
+      R_DynamicRingBufferWaitFence(ringBuffer);
     }
-    param_1->writePos = uVar2;
+    ringBuffer->writePos = uVar2;
   }
   return;
 }
@@ -1323,16 +1324,16 @@ void __cdecl R_DynamicRingBufferInsertGivenFence(DynamicRingBuffer *param_1,ulon
 // 14237E370  R_DynamicRingBufferInsertFence  (gfx_d3d/r_shade.cpp:1122)
 // global rg 152ad5158 HighGlobal float (4)
 
-void __cdecl R_DynamicRingBufferInsertFence(DynamicRingBuffer *param_1,bool param_2)
+void __cdecl R_DynamicRingBufferInsertFence(DynamicRingBuffer *ringBuffer,bool force)
 
 {
   _func___cdecl_ulong64 *p_Var1;
   bool bVar2;
-  ulong64 uVar3;
+  ulong64 fence;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  undefined1 auVar5 [16];
   
-  if ((param_1->settings).notUsingImmediateContext == false) {
+  if ((ringBuffer->settings).notUsingImmediateContext == false) {
     bVar2 = R_IsLockedGfxImmediateContext();
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1340,31 +1341,31 @@ void __cdecl R_DynamicRingBufferInsertFence(DynamicRingBuffer *param_1,bool para
                          ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
     }
   }
-  if (param_1->bufSize == 0) {
+  if (ringBuffer->bufSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x46a,
                        ASSERT_TYPE_ASSERT,"(ringBuffer->bufSize)","%s");
   }
-  auVar4._0_12_ = ZEXT812(0);
-  auVar4._12_4_ = 0;
-  auVar5 = ZEXT416((uint)(param_1->settings).fractionFlush);
-  auVar4 = vcmpss_avx(auVar5,auVar4,0);
-  auVar4 = vblendvps_avx(auVar5,ZEXT416((uint)rg.ringFractionForFlush),auVar4);
-  if (((int)((float)param_1->bufSize * auVar4._0_4_) <= param_1->pendingSize) || (param_2)) {
-    p_Var1 = (param_1->settings).flushFct;
+  auVar3._0_12_ = ZEXT812(0);
+  auVar3._12_4_ = 0;
+  auVar4 = ZEXT416((uint)(ringBuffer->settings).fractionFlush);
+  auVar3 = vcmpss_avx(auVar4,auVar3,0);
+  auVar3 = vblendvps_avx(auVar4,ZEXT416((uint)rg.ringFractionForFlush),auVar3);
+  if (((int)((float)ringBuffer->bufSize * auVar3._0_4_) <= ringBuffer->pendingSize) || (force)) {
+    p_Var1 = (ringBuffer->settings).flushFct;
     if (p_Var1 == (_func___cdecl_ulong64 *)0x0) {
-      if ((param_1->settings).notUsingImmediateContext != false) {
+      if ((ringBuffer->settings).notUsingImmediateContext != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x473,
                            ASSERT_TYPE_ASSERT,"(!ringBuffer->settings.notUsingImmediateContext)",
                            "%s");
       }
-      uVar3 = R_KickImmediateContext(D3D12XBOX_FLUSH_NONE);
+      fence = R_KickImmediateContext(D3D12XBOX_FLUSH_NONE);
     }
     else {
-      uVar3 = (*p_Var1)();
+      fence = (*p_Var1)();
     }
-    R_DynamicRingBufferInsertGivenFence(param_1,uVar3);
+    R_DynamicRingBufferInsertGivenFence(ringBuffer,fence);
   }
   return;
 }
@@ -1378,7 +1379,7 @@ void __cdecl R_DynamicRingBufferInsertFence(DynamicRingBuffer *param_1,bool para
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_DynamicRingBufferInsertGivenFenceToAll(GfxCmdBufState *param_1,ulong64 param_2)
+void __cdecl R_DynamicRingBufferInsertGivenFenceToAll(GfxCmdBufState *state,ulong64 fence)
 
 {
   bool bVar1;
@@ -1389,14 +1390,14 @@ void __cdecl R_DynamicRingBufferInsertGivenFenceToAll(GfxCmdBufState *param_1,ul
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
   }
-  if (*(longlong **)&param_1->field_0x9c0 != (longlong *)0x0) {
+  if (*(longlong **)&state->field_0x9c0 != (longlong *)0x0) {
     R_DynamicRingBufferInsertGivenFence
-              ((DynamicRingBuffer *)(**(longlong **)&param_1->field_0x9c0 + 0x18),param_2);
-    R_DynamicRingBufferInsertGivenFence(&gfxBuf.dynamicIndexRingBuffer,param_2);
-    R_DynamicRingBufferInsertGivenFence(&gfxBuf.dynamicVertexRingBuffer,param_2);
+              ((DynamicRingBuffer *)(**(longlong **)&state->field_0x9c0 + 0x18),fence);
+    R_DynamicRingBufferInsertGivenFence(&gfxBuf.dynamicIndexRingBuffer,fence);
+    R_DynamicRingBufferInsertGivenFence(&gfxBuf.dynamicVertexRingBuffer,fence);
     R_DynamicRingBufferInsertGivenFence
               ((DynamicRingBuffer *)
-               (*(longlong *)(*(longlong *)&param_1->field_0x9b0 + 0x2350) + 0x28),param_2);
+               (*(longlong *)(*(longlong *)&state->field_0x9b0 + 0x2350) + 0x28),fence);
   }
   return;
 }
@@ -1405,21 +1406,21 @@ void __cdecl R_DynamicRingBufferInsertGivenFenceToAll(GfxCmdBufState *param_1,ul
 // 14237DCC0  R_DynamicRingBufferAcquire  (gfx_d3d/r_shade.cpp:1184)
 // global rg 152ad5158 HighGlobal float (4)
 
-bool __cdecl R_DynamicRingBufferAcquire(DynamicRingBuffer *param_1,int param_2,int param_3)
+bool __cdecl R_DynamicRingBufferAcquire(DynamicRingBuffer *ringBuffer,int beginIndex,int endIndex)
 
 {
   _func___cdecl_ulong64 *p_Var1;
   bool bVar2;
   bool bVar3;
-  ulong64 uVar4;
+  ulong64 fence;
+  int iVar4;
   int iVar5;
   int iVar6;
   int iVar7;
-  int iVar8;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
   
-  if ((param_1->settings).notUsingImmediateContext == false) {
+  if ((ringBuffer->settings).notUsingImmediateContext == false) {
     bVar2 = R_IsLockedGfxImmediateContext();
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1427,56 +1428,56 @@ bool __cdecl R_DynamicRingBufferAcquire(DynamicRingBuffer *param_1,int param_2,i
                          ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
     }
   }
-  if (param_2 < 0) {
+  if (beginIndex < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x4a6,
                        ASSERT_TYPE_ASSERT,"(beginIndex >= 0)","%s");
   }
-  if (param_3 <= param_2) {
+  if (endIndex <= beginIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x4a7,
                        ASSERT_TYPE_ASSERT,"( beginIndex ) < ( endIndex )","%s < %s\n\t%i, %i");
   }
-  if ((uint)param_1->bufSize <= (uint)param_2) {
+  if ((uint)ringBuffer->bufSize <= (uint)beginIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x4a8,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( beginIndex ) < (unsigned)( ringBuffer->bufSize )",
                        "beginIndex doesn\'t index ringBuffer->bufSize\n\t%i not in [0, %i)");
   }
-  if (param_1->bufSize < param_3) {
+  if (ringBuffer->bufSize < endIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x4a9,
                        ASSERT_TYPE_ASSERT,"( endIndex ) <= ( ringBuffer->bufSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_1->bufSize <= param_1->beginIndexReady) {
+  if (ringBuffer->bufSize <= ringBuffer->beginIndexReady) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x4aa,
                        ASSERT_TYPE_ASSERT,
                        "( ringBuffer->beginIndexReady ) < ( ringBuffer->bufSize )",
                        "%s < %s\n\t%i, %i");
   }
-  if (param_1->bufSize < param_1->pendingFencesSize) {
+  if (ringBuffer->bufSize < ringBuffer->pendingFencesSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x4ab,
                        ASSERT_TYPE_ASSERT,
                        "( ringBuffer->pendingFencesSize ) <= ( ringBuffer->bufSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  if ((param_2 == 0) && (0 < param_1->beginIndexReady)) {
+  if ((beginIndex == 0) && (0 < ringBuffer->beginIndexReady)) {
     bVar2 = true;
-    iVar8 = param_1->bufSize - param_1->beginIndexReady;
-    param_1->pendingSize = param_1->pendingSize + iVar8;
-    param_1->beginIndexReady = 0;
+    iVar7 = ringBuffer->bufSize - ringBuffer->beginIndexReady;
+    ringBuffer->pendingSize = ringBuffer->pendingSize + iVar7;
+    ringBuffer->beginIndexReady = 0;
   }
   else {
     bVar2 = false;
-    iVar8 = 0;
+    iVar7 = 0;
   }
-  iVar5 = param_1->pendingSize;
-  if ((param_1->settings).disableFenceOnAcquire == false) {
-    if ((param_1->settings).notUsingImmediateContext == false) {
+  iVar4 = ringBuffer->pendingSize;
+  if ((ringBuffer->settings).disableFenceOnAcquire == false) {
+    if ((ringBuffer->settings).notUsingImmediateContext == false) {
       bVar3 = R_IsLockedGfxImmediateContext();
       if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -1484,63 +1485,63 @@ bool __cdecl R_DynamicRingBufferAcquire(DynamicRingBuffer *param_1,int param_2,i
                            ,0x12,ASSERT_TYPE_ASSERT,"(R_IsLockedGfxImmediateContext())","%s");
       }
     }
-    if (param_1->bufSize == 0) {
+    if (ringBuffer->bufSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x46a,
                          ASSERT_TYPE_ASSERT,"(ringBuffer->bufSize)","%s");
     }
-    iVar5 = param_1->pendingSize;
-    auVar9._0_12_ = ZEXT812(0);
-    auVar9._12_4_ = 0;
-    auVar10 = ZEXT416((uint)(param_1->settings).fractionFlush);
-    auVar9 = vcmpss_avx(auVar10,auVar9,0);
-    auVar9 = vblendvps_avx(auVar10,ZEXT416((uint)rg.ringFractionForFlush),auVar9);
-    if (((int)((float)param_1->bufSize * auVar9._0_4_) <= iVar5) || (bVar2 != false)) {
-      p_Var1 = (param_1->settings).flushFct;
+    iVar4 = ringBuffer->pendingSize;
+    auVar8._0_12_ = ZEXT812(0);
+    auVar8._12_4_ = 0;
+    auVar9 = ZEXT416((uint)(ringBuffer->settings).fractionFlush);
+    auVar8 = vcmpss_avx(auVar9,auVar8,0);
+    auVar8 = vblendvps_avx(auVar9,ZEXT416((uint)rg.ringFractionForFlush),auVar8);
+    if (((int)((float)ringBuffer->bufSize * auVar8._0_4_) <= iVar4) || (bVar2 != false)) {
+      p_Var1 = (ringBuffer->settings).flushFct;
       if (p_Var1 == (_func___cdecl_ulong64 *)0x0) {
-        if ((param_1->settings).notUsingImmediateContext != false) {
+        if ((ringBuffer->settings).notUsingImmediateContext != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x473,
                              ASSERT_TYPE_ASSERT,"(!ringBuffer->settings.notUsingImmediateContext)",
                              "%s");
         }
-        uVar4 = R_KickImmediateContext(D3D12XBOX_FLUSH_NONE);
+        fence = R_KickImmediateContext(D3D12XBOX_FLUSH_NONE);
       }
       else {
-        uVar4 = (*p_Var1)();
+        fence = (*p_Var1)();
       }
-      R_DynamicRingBufferInsertGivenFence(param_1,uVar4);
-      iVar5 = param_1->pendingSize;
+      R_DynamicRingBufferInsertGivenFence(ringBuffer,fence);
+      iVar4 = ringBuffer->pendingSize;
     }
   }
-  iVar6 = param_1->pendingFencesSize;
-  iVar7 = param_3 - param_2;
-  if (param_1->bufSize < iVar6 + iVar5 + iVar7) {
+  iVar5 = ringBuffer->pendingFencesSize;
+  iVar6 = endIndex - beginIndex;
+  if (ringBuffer->bufSize < iVar5 + iVar4 + iVar6) {
     do {
-      if (param_1->writePos == param_1->readPos) {
-        if ((((param_1->settings).disableFenceOnAcquire != false) && (bVar2 != false)) &&
-           (iVar8 == iVar5)) {
-          if (iVar6 != 0) {
+      if (ringBuffer->writePos == ringBuffer->readPos) {
+        if ((((ringBuffer->settings).disableFenceOnAcquire != false) && (bVar2 != false)) &&
+           (iVar7 == iVar4)) {
+          if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x4d4,
                                ASSERT_TYPE_ASSERT,"( ringBuffer->pendingFencesSize ) == ( 0 )",
                                "%s == %s\n\t%i, %i");
           }
-          param_1->pendingSize = 0;
-          iVar8 = (param_1->endIndexReady + iVar8) % param_1->bufSize;
-          param_1->endIndexReady = iVar8;
+          ringBuffer->pendingSize = 0;
+          iVar7 = (ringBuffer->endIndexReady + iVar7) % ringBuffer->bufSize;
+          ringBuffer->endIndexReady = iVar7;
           goto LAB_14237e091;
         }
         Sys_Error((ObfuscateErrorText)0x14443a510);
       }
-      R_DynamicRingBufferWaitFence(param_1);
-      iVar6 = param_1->pendingFencesSize;
-      iVar5 = param_1->pendingSize;
-    } while (param_1->bufSize < iVar5 + iVar6 + iVar7);
+      R_DynamicRingBufferWaitFence(ringBuffer);
+      iVar5 = ringBuffer->pendingFencesSize;
+      iVar4 = ringBuffer->pendingSize;
+    } while (ringBuffer->bufSize < iVar4 + iVar5 + iVar6);
   }
-  iVar8 = param_1->endIndexReady;
+  iVar7 = ringBuffer->endIndexReady;
 LAB_14237e091:
-  if ((iVar8 < param_3) && (param_1->beginIndexReady < iVar8)) {
+  if ((iVar7 < endIndex) && (ringBuffer->beginIndexReady < iVar7)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x4f9,
                        ASSERT_TYPE_ASSERT,
@@ -1548,21 +1549,21 @@ LAB_14237e091:
                        ,"%s");
   }
   if (bVar2 != false) {
-    param_1->beginIndexReady = 0;
+    ringBuffer->beginIndexReady = 0;
   }
-  iVar7 = param_1->pendingSize + iVar7;
-  param_1->pendingSize = iVar7;
-  if (param_1->bufSize < iVar7) {
+  iVar6 = ringBuffer->pendingSize + iVar6;
+  ringBuffer->pendingSize = iVar6;
+  if (ringBuffer->bufSize < iVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x501,
                        ASSERT_TYPE_ASSERT,"( ringBuffer->pendingSize ) <= ( ringBuffer->bufSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_3 == param_1->bufSize) {
-    param_3 = 0;
+  if (endIndex == ringBuffer->bufSize) {
+    endIndex = 0;
   }
-  param_1->beginIndexReady = param_3;
-  if (param_1->bufSize <= param_3) {
+  ringBuffer->beginIndexReady = endIndex;
+  if (ringBuffer->bufSize <= endIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x503,
                        ASSERT_TYPE_ASSERT,
@@ -1587,20 +1588,20 @@ LAB_14237e091:
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-int __cdecl R_SetDynamicIndexData(GfxCmdBufState *param_1,ushort *param_2,int param_3)
+int __cdecl R_SetDynamicIndexData(GfxCmdBufState *state,ushort *indices,int triCount)
 
 {
   int iVar1;
   GfxIndexBufferState *pGVar2;
-  GfxDevice *pGVar3;
-  ushort *puVar4;
-  ID3D12Resource *pIVar5;
-  longlong *plVar6;
-  int *piVar7;
-  int iVar8;
-  bool bVar9;
-  int iVar10;
-  bool bVar11;
+  GfxDevice *device;
+  ushort *puVar3;
+  ID3D12Resource *pIVar4;
+  longlong *plVar5;
+  int *piVar6;
+  int iVar7;
+  bool bVar8;
+  int iVar9;
+  bool bVar10;
   undefined1 auStackY_b8 [32];
   undefined8 local_88;
   uint local_80;
@@ -1610,119 +1611,119 @@ int __cdecl R_SetDynamicIndexData(GfxCmdBufState *param_1,ushort *param_2,int pa
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pGVar2 = param_1->dynamicIndexBuffer;
-  bVar11 = *(GfxDevice **)&param_1->field_0x550 != g_dx.immediateContext;
-  if (bVar11 != (pGVar2 != &gfxBuf.dynamicIndexBuffer)) {
+  pGVar2 = state->dynamicIndexBuffer;
+  bVar10 = *(GfxDevice **)&state->field_0x550 != g_dx.immediateContext;
+  if (bVar10 != (pGVar2 != &gfxBuf.dynamicIndexBuffer)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x50f,
                        ASSERT_TYPE_ASSERT,
                        "(deferredContext == (dest != &gfxBuf.dynamicIndexBuffer))","%s");
   }
-  bVar9 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-  if (!bVar9) {
+  bVar8 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+  if (!bVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
   Profile_Begin(0xac);
-  iVar8 = param_3 * 3;
-  if (pGVar2->total < iVar8) {
+  iVar7 = triCount * 3;
+  if (pGVar2->total < iVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x516,
                        ASSERT_TYPE_ASSERT,"( ( indexCount <= dest->total ) )","( indexCount ) = %i")
     ;
   }
-  iVar10 = pGVar2->total;
-  if (iVar10 < pGVar2->used + iVar8) {
-    if (bVar11) {
-      param_1->dynamicBufferOverflow = true;
-      iVar10 = pGVar2->total;
+  iVar9 = pGVar2->total;
+  if (iVar9 < pGVar2->used + iVar7) {
+    if (bVar10) {
+      state->dynamicBufferOverflow = true;
+      iVar9 = pGVar2->total;
     }
-    pGVar3 = *(GfxDevice **)&param_1->field_0x550;
-    puVar4 = pGVar2->indices;
-    bVar9 = R_IsLockedIfGfxImmediateContext(pGVar3);
-    if (!bVar9) {
+    device = *(GfxDevice **)&state->field_0x550;
+    puVar3 = pGVar2->indices;
+    bVar8 = R_IsLockedIfGfxImmediateContext(device);
+    if (!bVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                          ,0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s"
                         );
     }
-    if (puVar4 == (ushort *)0x0) {
+    if (puVar3 == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0x1a4,
                          ASSERT_TYPE_ASSERT,"(baseAddress != ((D3D12_GPU_VIRTUAL_ADDRESS)0))","%s");
     }
-    if ((longlong)iVar10 * 2 == 0) {
+    if ((longlong)iVar9 * 2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0x1a5,
                          ASSERT_TYPE_ASSERT,"(sizeInBytes)","%s");
     }
-    (**(code **)(*(longlong *)pGVar3 + 0x218))
-              (pGVar3,0xc03000,puVar4,(longlong)iVar10 * 2 + 0xffU & 0xffffffffffffff00);
+    (**(code **)(*(longlong *)device + 0x218))
+              (device,0xc03000,puVar3,(longlong)iVar9 * 2 + 0xffU & 0xffffffffffffff00);
     pGVar2->used = 0;
   }
-  iVar10 = pGVar2->used;
-  pIVar5 = pGVar2->buffer;
-  if (pIVar5 == (ID3D12Resource *)0x0) {
+  iVar9 = pGVar2->used;
+  pIVar4 = pGVar2->buffer;
+  if (pIVar4 == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x52a,
                        ASSERT_TYPE_ASSERT,"(ib)","%s");
   }
   iVar1 = pGVar2->used;
-  puVar4 = pGVar2->indices;
-  if (!bVar11) {
-    R_DynamicRingBufferAcquire(&gfxBuf.dynamicIndexRingBuffer,pGVar2->used,pGVar2->used + iVar8);
+  puVar3 = pGVar2->indices;
+  if (!bVar10) {
+    R_DynamicRingBufferAcquire(&gfxBuf.dynamicIndexRingBuffer,pGVar2->used,pGVar2->used + iVar7);
   }
-  pGVar2->used = pGVar2->used + iVar8;
+  pGVar2->used = pGVar2->used + iVar7;
   Profile_Begin(0xb7);
   Profile_Begin(0xba);
-  memcpy(puVar4 + iVar1,param_2,(longlong)iVar8 * 2);
+  memcpy(puVar3 + iVar1,indices,(longlong)iVar7 * 2);
   Profile_EndInternal((double *)0x0);
   Profile_EndInternal((double *)0x0);
-  bVar11 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-  if (!bVar11) {
+  bVar10 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+  if (!bVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  if (((param_1->indexBuffer != pIVar5) || (param_1->indexType != DXGI_FORMAT_R16_UINT)) ||
-     (param_1->isIndexBufferBound == false)) {
-    plVar6 = *(longlong **)&param_1->field_0x550;
-    if (plVar6 == (longlong *)0x0) {
+  if (((state->indexBuffer != pIVar4) || (state->indexType != DXGI_FORMAT_R16_UINT)) ||
+     (state->isIndexBufferBound == false)) {
+    plVar5 = *(longlong **)&state->field_0x550;
+    if (plVar5 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x66d,
                          ASSERT_TYPE_ASSERT,"(device)","%s");
     }
-    param_1->indexBuffer = pIVar5;
-    param_1->indexType = DXGI_FORMAT_R16_UINT;
+    state->indexBuffer = pIVar4;
+    state->indexType = DXGI_FORMAT_R16_UINT;
     local_7c = 0x39;
-    if (pIVar5 == (ID3D12Resource *)0x0) {
+    if (pIVar4 == (ID3D12Resource *)0x0) {
       local_88 = 0;
       local_80 = 0;
     }
     else {
-      (**(code **)(*(longlong *)pIVar5 + 0x50))(pIVar5,local_78);
+      (**(code **)(*(longlong *)pIVar4 + 0x50))(pIVar4,local_78);
       if (0xfffffffe < local_68) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x67a,
                            ASSERT_TYPE_ASSERT,"(ibDesc.Width < 0xffffffff)","%s");
       }
-      local_88 = (**(code **)(*(longlong *)pIVar5 + 0x58))(pIVar5);
+      local_88 = (**(code **)(*(longlong *)pIVar4 + 0x58))(pIVar4);
       local_80 = truncate_cast<unsigned_int,unsigned___int64>(local_68);
     }
-    piVar7 = (int *)plVar6[7];
-    if (piVar7 < (int *)plVar6[10]) {
-      *piVar7 = local_7c + 0x4001b700;
-      *(undefined8 *)(piVar7 + 1) = local_88;
-      plVar6[7] = (longlong)(piVar7 + 3);
+    piVar6 = (int *)plVar5[7];
+    if (piVar6 < (int *)plVar5[10]) {
+      *piVar6 = local_7c + 0x4001b700;
+      *(undefined8 *)(piVar6 + 1) = local_88;
+      plVar5[7] = (longlong)(piVar6 + 3);
     }
     else {
-      (**(code **)(*plVar6 + 0x178))(plVar6,&local_88);
+      (**(code **)(*plVar5 + 0x178))(plVar5,&local_88);
     }
-    param_1->isIndexBufferBound = pIVar5 != (ID3D12Resource *)0x0;
+    state->isIndexBufferBound = pIVar4 != (ID3D12Resource *)0x0;
   }
   Profile_EndInternal((double *)0x0);
-  return iVar10;
+  return iVar9;
 }
 
 
@@ -1742,27 +1743,27 @@ int __cdecl R_SetDynamicIndexData(GfxCmdBufState *param_1,ushort *param_2,int pa
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-GfxImage * __cdecl R_GetCodeImageTexture(GfxCmdBufSourceState *param_1,uint param_2)
+GfxImage * __cdecl R_GetCodeImageTexture(GfxCmdBufSourceState *source,uint codeTexture)
 
 {
-  if (param_1 == (GfxCmdBufSourceState *)0x0) {
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x602,
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (param_1 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x591,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (0x55 < param_2) {
+  if (0x55 < codeTexture) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x592,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( codeTexture ) < (unsigned)( TEXTURE_SRC_CODE_COUNT )",
                        "codeTexture doesn\'t index TEXTURE_SRC_CODE_COUNT\n\t%i not in [0, %i)");
   }
-  return (param_1->input).codeImages[param_2];
+  return (source->input).codeImages[codeTexture];
 }
 
 
@@ -1782,20 +1783,21 @@ GfxImage * __cdecl R_GetCodeImageTexture(GfxCmdBufSourceState *param_1,uint para
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-GfxImage * __cdecl R_GetCodePersistentImageTexture(GfxCmdBufSourceState *param_1,uint param_2)
+GfxImage * __cdecl
+R_GetCodePersistentImageTexture(GfxCmdBufSourceState *source,uint codePersistentTexture)
 
 {
-  if (param_1 == (GfxCmdBufSourceState *)0x0) {
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x609,
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (param_1 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x599,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (0x29 < param_2) {
+  if (0x29 < codePersistentTexture) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x59a,
                        ASSERT_TYPE_ASSERT,
@@ -1804,7 +1806,7 @@ GfxImage * __cdecl R_GetCodePersistentImageTexture(GfxCmdBufSourceState *param_1
                        "codePersistentTexture doesn\'t index TEXTURE_SRC_CODE_PERSISTENT_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  return (param_1->input).codePersistentImages[param_2];
+  return (source->input).codePersistentImages[codePersistentTexture];
 }
 
 
@@ -1824,27 +1826,27 @@ GfxImage * __cdecl R_GetCodePersistentImageTexture(GfxCmdBufSourceState *param_1
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_GetCodeBuffer(GfxCmdBufSourceState *param_1,uint param_2)
+GfxWrappedBuffer * __cdecl R_GetCodeBuffer(GfxCmdBufSourceState *source,uint codeBuffer)
 
 {
-  if (param_1 == (GfxCmdBufSourceState *)0x0) {
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x610,
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (param_1 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5a1,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (0x33 < param_2) {
+  if (0x33 < codeBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5a2,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( codeBuffer ) < (unsigned)( BUFFER_SRC_CODE_COUNT )",
                        "codeBuffer doesn\'t index BUFFER_SRC_CODE_COUNT\n\t%i not in [0, %i)");
   }
-  return (param_1->input).codeBuffers[param_2];
+  return (source->input).codeBuffers[codeBuffer];
 }
 
 
@@ -1864,20 +1866,21 @@ GfxWrappedBuffer * __cdecl R_GetCodeBuffer(GfxCmdBufSourceState *param_1,uint pa
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_GetCodePersistentBuffer(GfxCmdBufSourceState *param_1,uint param_2)
+GfxWrappedBuffer * __cdecl
+R_GetCodePersistentBuffer(GfxCmdBufSourceState *source,uint codePersistentBuffer)
 
 {
-  if (param_1 == (GfxCmdBufSourceState *)0x0) {
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x617,
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (param_1 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5a9,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  if (0x28 < param_2) {
+  if (0x28 < codePersistentBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5aa,
                        ASSERT_TYPE_ASSERT,
@@ -1886,13 +1889,13 @@ GfxWrappedBuffer * __cdecl R_GetCodePersistentBuffer(GfxCmdBufSourceState *param
                        "codePersistentBuffer doesn\'t index BUFFER_SRC_CODE_PERSISTENT_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  return (param_1->input).codePersistentBuffers[param_2];
+  return (source->input).codePersistentBuffers[codePersistentBuffer];
 }
 
 
 // 14237DB80  R_CanUseDepthBufferFor2D  (gfx_d3d/r_shade.cpp:1817)
 
-bool __cdecl R_CanUseDepthBufferFor2D(GfxRenderTargetId param_1)
+bool __cdecl R_CanUseDepthBufferFor2D(GfxRenderTargetId renderTargetId)
 
 {
   return false;
@@ -1915,15 +1918,15 @@ bool __cdecl R_CanUseDepthBufferFor2D(GfxRenderTargetId param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-bool __cdecl R_SetupPassStateBits(GfxCmdBufContext *param_1,GfxStateBits *param_2)
+bool __cdecl R_SetupPassStateBits(GfxCmdBufContext *context,GfxStateBits *refStateBits)
 
 {
   bool bVar1;
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  bVar1 = R_SetState(&local_18,param_2);
+  local_18.source = context->source;
+  local_18.state = context->state;
+  bVar1 = R_SetState(&local_18,refStateBits);
   return bVar1;
 }
 
@@ -1945,44 +1948,44 @@ bool __cdecl R_SetupPassStateBits(GfxCmdBufContext *param_1,GfxStateBits *param_
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxDescriptorRangeIndex": Some values do not have unique names */
 
-void __cdecl R_FlushCustomPixelShaderResources(GfxCmdBufContext *param_1)
+void __cdecl R_FlushCustomPixelShaderResources(GfxCmdBufContext *context)
 
 {
   GfxShaderBufferRWView *pGVar1;
-  GfxDevice *pGVar2;
-  bool bVar3;
-  undefined8 uVar4;
-  GfxCmdBufState *pGVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
+  GfxDevice *device;
+  bool bVar2;
+  undefined8 uVar3;
+  GfxCmdBufState *state;
+  uint uVar4;
+  ulonglong uVar5;
+  ulonglong uVar6;
   ulonglong in_stack_ffffffffffffffc8;
   
-  pGVar5 = param_1->state;
-  if (1 < pGVar5->customPixelShaderRWViewIndex) {
+  state = context->state;
+  if (1 < state->customPixelShaderRWViewIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x727,
                        ASSERT_TYPE_ASSERT,
                        "(context.state->customPixelShaderRWViewIndex <= GFX_CUSTOM_PIXEL_SHADER_RWVIEW_COUNT)"
                        ,"%s");
   }
-  uVar8 = 0;
-  uVar7 = uVar8;
-  if (pGVar5->customPixelShaderRWViewIndex != 0) {
+  uVar6 = 0;
+  uVar5 = uVar6;
+  if (state->customPixelShaderRWViewIndex != 0) {
     do {
-      if (pGVar5->customPixelShaderRWViews[uVar7].view == (GfxShaderBufferRWView *)0x0) {
+      if (state->customPixelShaderRWViews[uVar5].view == (GfxShaderBufferRWView *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x72a,
                            ASSERT_TYPE_ASSERT,"(context.state->customPixelShaderRWViews[i].view)",
                            "%s");
       }
-      pGVar1 = pGVar5->customPixelShaderRWViews[uVar7].view;
-      uVar6 = pGVar5->customPixelShaderRWViews[uVar7].counter;
+      pGVar1 = state->customPixelShaderRWViews[uVar5].view;
+      uVar4 = state->customPixelShaderRWViews[uVar5].counter;
       R_SetDescriptorInRange
-                (*(GfxDescriptorState **)&pGVar5->field_0x9b0,GRAPHICS_DESC_RANGE_END,
-                 pGVar5->customPixelShaderRWViews[uVar7].slot,*(uint *)&pGVar1->field_0x10);
-      pGVar2 = *(GfxDevice **)&pGVar5->field_0x550;
-      if (pGVar2 == (GfxDevice *)0x0) {
+                (*(GfxDescriptorState **)&state->field_0x9b0,GRAPHICS_DESC_RANGE_END,
+                 state->customPixelShaderRWViews[uVar5].slot,*(uint *)&pGVar1->field_0x10);
+      device = *(GfxDevice **)&state->field_0x550;
+      if (device == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0x1c0,
                            ASSERT_TYPE_ASSERT,"(device)","%s");
@@ -1992,67 +1995,67 @@ void __cdecl R_FlushCustomPixelShaderResources(GfxCmdBufContext *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_device_d3d12.h",0x1c1,
                            ASSERT_TYPE_ASSERT,"(rwView.rwCounterResource)","%s");
       }
-      bVar3 = R_IsLockedIfGfxImmediateContext(pGVar2);
-      if (!bVar3) {
+      bVar2 = R_IsLockedIfGfxImmediateContext(device);
+      if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                            ,0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))",
                            "%s");
       }
-      uVar4 = (**(code **)(**(longlong **)&pGVar1->field_0x8 + 0x58))();
+      uVar3 = (**(code **)(**(longlong **)&pGVar1->field_0x8 + 0x58))();
       in_stack_ffffffffffffffc8 = in_stack_ffffffffffffffc8 & 0xffffffff00000000;
-      (**(code **)(*(longlong *)pGVar2 + 0x1e8))(pGVar2,uVar4,4,uVar6,in_stack_ffffffffffffffc8);
-      pGVar5 = param_1->state;
-      uVar6 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-    } while (uVar6 < pGVar5->customPixelShaderRWViewIndex);
+      (**(code **)(*(longlong *)device + 0x1e8))(device,uVar3,4,uVar4,in_stack_ffffffffffffffc8);
+      state = context->state;
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < state->customPixelShaderRWViewIndex);
   }
-  pGVar5->customPixelShaderRWViewIndex = 0;
-  if (1 < pGVar5->customPixelShaderRWTextureIndex) {
+  state->customPixelShaderRWViewIndex = 0;
+  if (1 < state->customPixelShaderRWTextureIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x72f,
                        ASSERT_TYPE_ASSERT,
                        "(context.state->customPixelShaderRWTextureIndex <= GFX_CUSTOM_PIXEL_SHADER_RWTEXTURE_COUNT)"
                        ,"%s");
   }
-  uVar7 = uVar8;
-  if (pGVar5->customPixelShaderRWTextureIndex != 0) {
+  uVar5 = uVar6;
+  if (state->customPixelShaderRWTextureIndex != 0) {
     do {
-      if (pGVar5->customPixelShaderRWTextures[uVar7].texture == (GfxTexture *)0x0) {
+      if (state->customPixelShaderRWTextures[uVar5].texture == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x732,
                            ASSERT_TYPE_ASSERT,
                            "(context.state->customPixelShaderRWTextures[i].texture)","%s");
       }
       R_SetDescriptorInRange
-                (*(GfxDescriptorState **)&pGVar5->field_0x9b0,GRAPHICS_DESC_RANGE_END,
-                 pGVar5->customPixelShaderRWTextures[uVar7].slot,
-                 *(uint *)&((pGVar5->customPixelShaderRWTextures[uVar7].texture)->shaderRWView).
+                (*(GfxDescriptorState **)&state->field_0x9b0,GRAPHICS_DESC_RANGE_END,
+                 state->customPixelShaderRWTextures[uVar5].slot,
+                 *(uint *)&((state->customPixelShaderRWTextures[uVar5].texture)->shaderRWView).
                            field_0x10);
-      uVar6 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-    } while (uVar6 < pGVar5->customPixelShaderRWTextureIndex);
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < state->customPixelShaderRWTextureIndex);
   }
-  pGVar5->customPixelShaderRWTextureIndex = 0;
-  if (pGVar5->customPixelShaderViewIndex < 2) {
-    if (pGVar5->customPixelShaderViewIndex == 0) {
-      pGVar5->customPixelShaderViewIndex = 0;
+  state->customPixelShaderRWTextureIndex = 0;
+  if (state->customPixelShaderViewIndex < 2) {
+    if (state->customPixelShaderViewIndex == 0) {
+      state->customPixelShaderViewIndex = 0;
     }
     else {
       do {
-        if (pGVar5->customPixelShaderViews[uVar8].view == (GfxShaderBufferView *)0x0) {
+        if (state->customPixelShaderViews[uVar6].view == (GfxShaderBufferView *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x73a,
                              ASSERT_TYPE_ASSERT,"(context.state->customPixelShaderViews[i].view)",
                              "%s");
         }
         R_SetResourceInternal
-                  (pGVar5,GFX_SHADER_IMAGE_SET_PS,pGVar5->customPixelShaderViews[uVar8].slot,
-                   pGVar5->customPixelShaderViews[uVar8].view);
-        uVar6 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar6;
-      } while (uVar6 < pGVar5->customPixelShaderViewIndex);
-      pGVar5->customPixelShaderViewIndex = 0;
+                  (state,GFX_SHADER_IMAGE_SET_PS,state->customPixelShaderViews[uVar6].slot,
+                   state->customPixelShaderViews[uVar6].view);
+        uVar4 = (int)uVar6 + 1;
+        uVar6 = (ulonglong)uVar4;
+      } while (uVar4 < state->customPixelShaderViewIndex);
+      state->customPixelShaderViewIndex = 0;
     }
     return;
   }
@@ -2085,100 +2088,100 @@ void __cdecl R_FlushCustomPixelShaderResources(GfxCmdBufContext *param_1)
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-bool __cdecl R_SetupPass(GfxCmdBufContext *param_1)
+bool __cdecl R_SetupPass(GfxCmdBufContext *context)
 
 {
   Material *pMVar1;
-  GfxCmdBufState *pGVar2;
-  MaterialTechnique *pMVar3;
-  bool bVar4;
-  R_RT_Surface *pRVar5;
-  byte bVar6;
-  MaterialConstantBufferDef *pMVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  GfxPixelFormat GVar10;
-  GfxPixelFormat GVar11;
+  GfxCmdBufState *state;
+  MaterialTechnique *pMVar2;
+  bool bVar3;
+  R_RT_Surface *pRVar4;
+  byte bVar5;
+  MaterialConstantBufferDef *pMVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  GfxPixelFormat format;
+  GfxPixelFormat format_00;
   GfxCmdBufContext local_38;
   
   Profile_Begin(0x8c);
-  pMVar1 = param_1->state->material;
-  if (param_1->source->viewMode == VIEW_MODE_NONE) {
+  pMVar1 = context->state->material;
+  if (context->source->viewMode == VIEW_MODE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x816,
                        ASSERT_TYPE_ASSERT,"(context.source->viewMode != VIEW_MODE_NONE)","%s");
   }
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
-  bVar4 = R_SetState(&local_38,&param_1->state->technique->stateBits);
-  if (bVar4) {
-    pGVar2 = param_1->state;
+  local_38.source = context->source;
+  local_38.state = context->state;
+  bVar3 = R_SetState(&local_38,&context->state->technique->stateBits);
+  if (bVar3) {
+    state = context->state;
     if (pMVar1->constantBufferCount != '\0') {
       if (pMVar1->constantBufferIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x386,
                            ASSERT_TYPE_ASSERT,"(material->constantBufferIndex)","%s");
       }
-      bVar6 = pMVar1->constantBufferIndex[(int)pGVar2->techType];
-      if (bVar6 != 0xff) {
-        if (pMVar1->constantBufferCount <= bVar6) {
+      bVar5 = pMVar1->constantBufferIndex[(int)state->techType];
+      if (bVar5 != 0xff) {
+        if (pMVar1->constantBufferCount <= bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x38b,
                              ASSERT_TYPE_ASSERT,
                              "(constantBufferIndex < material->constantBufferCount)","%s");
         }
-        pMVar7 = pMVar1->constantBufferTable + bVar6;
-        if (pMVar7->vsDataSize != 0) {
-          R_VSSetConstantBuffer(pGVar2,3,&pMVar7->vsConstantBuffer);
+        pMVar6 = pMVar1->constantBufferTable + bVar5;
+        if (pMVar6->vsDataSize != 0) {
+          R_VSSetConstantBuffer(state,3,&pMVar6->vsConstantBuffer);
         }
-        if (pMVar7->hsDataSize != 0) {
-          R_HSSetConstantBuffer(pGVar2,3,&pMVar7->hsConstantBuffer);
+        if (pMVar6->hsDataSize != 0) {
+          R_HSSetConstantBuffer(state,3,&pMVar6->hsConstantBuffer);
         }
-        if (pMVar7->dsDataSize != 0) {
-          R_DSSetConstantBuffer(pGVar2,3,&pMVar7->dsConstantBuffer);
+        if (pMVar6->dsDataSize != 0) {
+          R_DSSetConstantBuffer(state,3,&pMVar6->dsConstantBuffer);
         }
-        if (pMVar7->psDataSize != 0) {
-          R_PSSetConstantBuffer(pGVar2,3,&pMVar7->psConstantBuffer);
+        if (pMVar6->psDataSize != 0) {
+          R_PSSetConstantBuffer(state,3,&pMVar6->psConstantBuffer);
         }
       }
     }
-    local_38.source = param_1->source;
-    local_38.state = param_1->state;
+    local_38.source = context->source;
+    local_38.state = context->state;
     R_FlushCustomPixelShaderResources(&local_38);
     if ((r_rtFormatValidation->current).enabled == false) {
 LAB_142381885:
       Profile_EndInternal((double *)0x0);
       return true;
     }
-    if (pGVar2 == (GfxCmdBufState *)0x0) {
+    if (state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x7df,
                          ASSERT_TYPE_ASSERT,"(state)","%s");
     }
-    if (pGVar2->technique->colorRtCount < (pGVar2->rtGroup).m_colorRtCount) {
+    if (state->technique->colorRtCount < (state->rtGroup).m_colorRtCount) {
       R_WarnOncePerFrame(R_WARN_MATERIAL_RENDERTARGET_COUNT_MISMATCH);
     }
     else {
-      GVar11 = GFX_PF_INVALID;
-      GVar10 = GFX_PF_INVALID;
-      pMVar3 = pGVar2->technique;
-      uVar9 = 0;
+      format_00 = GFX_PF_INVALID;
+      format = GFX_PF_INVALID;
+      pMVar2 = state->technique;
       uVar8 = 0;
-      if ((pGVar2->rtGroup).m_colorRtCount != '\0') {
+      uVar7 = 0;
+      if ((state->rtGroup).m_colorRtCount != '\0') {
         do {
-          bVar6 = (pMVar3->renderTargetFormats).colorRtFormats[uVar8];
-          GVar10 = (GfxPixelFormat)bVar6;
-          pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)((pGVar2->rtGroup).m_colorRts + uVar8));
-          GVar11 = (pRVar5->m_image).m_base.format;
-          if (bVar6 != GVar11) break;
-          uVar9 = uVar9 + 1;
-          bVar6 = (char)uVar8 + 1;
-          uVar8 = (ulonglong)bVar6;
-        } while (bVar6 < (pGVar2->rtGroup).m_colorRtCount);
+          bVar5 = (pMVar2->renderTargetFormats).colorRtFormats[uVar7];
+          format = (GfxPixelFormat)bVar5;
+          pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)((state->rtGroup).m_colorRts + uVar7));
+          format_00 = (pRVar4->m_image).m_base.format;
+          if (bVar5 != format_00) break;
+          uVar8 = uVar8 + 1;
+          bVar5 = (char)uVar7 + 1;
+          uVar7 = (ulonglong)bVar5;
+        } while (bVar5 < (state->rtGroup).m_colorRtCount);
       }
-      if (uVar9 == (pGVar2->rtGroup).m_colorRtCount) goto LAB_142381885;
-      PixelFormat_GetName(GVar11);
-      PixelFormat_GetName(GVar10);
+      if (uVar8 == (state->rtGroup).m_colorRtCount) goto LAB_142381885;
+      PixelFormat_GetName(format_00);
+      PixelFormat_GetName(format);
       R_WarnOncePerFrame(R_WARN_MATERIAL_RENDERTARGET_MISMATCH);
     }
   }
@@ -2189,16 +2192,15 @@ LAB_142381885:
 
 // 14237DB90  R_ConstantBufferDiffers  (gfx_d3d/r_state.h:2099)
 
-bool __cdecl R_ConstantBufferDiffers(GfxConstantBuffer *param_1,GfxConstantBuffer *param_2)
+bool __cdecl R_ConstantBufferDiffers(GfxConstantBuffer *lhs,GfxConstantBuffer *rhs)
 
 {
-  if (param_2->_padding_ == 0) {
+  if (rhs->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x835,
                        ASSERT_TYPE_ASSERT,"(rhs->bufferData != 0)","%s");
   }
-  if ((param_1->_padding_ == param_2->_padding_) &&
-     ((int)param_1->_padding_ == (int)param_2->_padding_)) {
+  if ((lhs->_padding_ == rhs->_padding_) && ((int)lhs->_padding_ == (int)rhs->_padding_)) {
     return false;
   }
   return true;
@@ -2217,74 +2219,74 @@ bool __cdecl R_ConstantBufferDiffers(GfxConstantBuffer *param_1,GfxConstantBuffe
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-int __cdecl R_SetDynamicVertexData(GfxCmdBufState *param_1,void *param_2,int param_3,int param_4)
+int __cdecl R_SetDynamicVertexData(GfxCmdBufState *state,void *data,int vertexCount,int stride)
 
 {
-  uint uVar1;
-  GfxVertexBufferState *pGVar2;
-  longlong lVar3;
-  bool bVar4;
-  int iVar5;
-  bool bVar6;
+  uint beginIndex;
+  GfxVertexBufferState *pGVar1;
+  longlong lVar2;
+  bool bVar3;
+  int iVar4;
+  bool bVar5;
   
-  if (param_3 < 1) {
+  if (vertexCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x83c,
                        ASSERT_TYPE_ASSERT,"(vertexCount > 0)","%s");
   }
   Profile_Begin(0xb1);
-  bVar6 = *(GfxDevice **)&param_1->field_0x550 != g_dx.immediateContext;
-  pGVar2 = param_1->dynamicVertexBuffer;
-  if (bVar6 != (pGVar2 != &gfxBuf.dynamicVertexBuffer)) {
+  bVar5 = *(GfxDevice **)&state->field_0x550 != g_dx.immediateContext;
+  pGVar1 = state->dynamicVertexBuffer;
+  if (bVar5 != (pGVar1 != &gfxBuf.dynamicVertexBuffer)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x842,
                        ASSERT_TYPE_ASSERT,
                        "(deferredContext == (dest != &gfxBuf.dynamicVertexBuffer))","%s");
   }
-  bVar4 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-  if (!bVar4) {
+  bVar3 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  iVar5 = param_3 * param_4;
-  if (pGVar2->total < iVar5) {
+  iVar4 = vertexCount * stride;
+  if (pGVar1->total < iVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_shade.cpp",0x848,
                        ASSERT_TYPE_ASSERT,"( ( allocSize <= totalSize ) )","( allocSize ) = %i");
   }
-  if (pGVar2->total < pGVar2->used + iVar5) {
-    if (bVar6) {
-      param_1->dynamicBufferOverflow = true;
+  if (pGVar1->total < pGVar1->used + iVar4) {
+    if (bVar5) {
+      state->dynamicBufferOverflow = true;
     }
-    pGVar2->used = 0;
+    pGVar1->used = 0;
   }
-  uVar1 = pGVar2->used;
-  lVar3 = (pGVar2->wrappedBuffer)._padding_;
-  if (!bVar6) {
-    R_DynamicRingBufferAcquire(&gfxBuf.dynamicVertexRingBuffer,uVar1,uVar1 + iVar5);
+  beginIndex = pGVar1->used;
+  lVar2 = (pGVar1->wrappedBuffer)._padding_;
+  if (!bVar5) {
+    R_DynamicRingBufferAcquire(&gfxBuf.dynamicVertexRingBuffer,beginIndex,beginIndex + iVar4);
   }
   Profile_Begin(0xb7);
   Profile_Begin(0xbb);
-  memcpy((void *)((int)uVar1 + lVar3),param_2,(longlong)iVar5);
+  memcpy((void *)((int)beginIndex + lVar2),data,(longlong)iVar4);
   Profile_EndInternal((double *)0x0);
   Profile_EndInternal((double *)0x0);
-  pGVar2->used = pGVar2->used + iVar5;
+  pGVar1->used = pGVar1->used + iVar4;
   Profile_EndInternal((double *)0x0);
-  memset(param_1->streams,0,0x50);
-  param_1->streamVersions[0] = 0;
-  param_1->streamVersions[1] = 0;
-  param_1->streamVersions[2] = 0;
-  param_1->streamVersions[3] = 0;
-  param_1->streamVersions[4] = 0;
-  if (((param_1->streams[0].buffer != pGVar2->buffer) || (param_1->streams[0].offset != uVar1)) ||
-     (param_1->streams[0].stride != param_4)) {
-    param_1->streams[0].buffer = pGVar2->buffer;
-    param_1->streams[0].offset = uVar1;
-    param_1->streams[0].stride = param_4;
-    param_1->streamVersions[0] = param_1->streamVersions[0] + 1;
+  memset(state->streams,0,0x50);
+  state->streamVersions[0] = 0;
+  state->streamVersions[1] = 0;
+  state->streamVersions[2] = 0;
+  state->streamVersions[3] = 0;
+  state->streamVersions[4] = 0;
+  if (((state->streams[0].buffer != pGVar1->buffer) || (state->streams[0].offset != beginIndex)) ||
+     (state->streams[0].stride != stride)) {
+    state->streams[0].buffer = pGVar1->buffer;
+    state->streams[0].offset = beginIndex;
+    state->streams[0].stride = stride;
+    state->streamVersions[0] = state->streamVersions[0] + 1;
   }
-  return uVar1;
+  return beginIndex;
 }
 
 
@@ -2296,23 +2298,23 @@ int __cdecl R_SetDynamicVertexData(GfxCmdBufState *param_1,void *param_2,int par
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl R_VSSetConstantBuffer(GfxCmdBufState *param_1,uint param_2,GfxConstantBuffer *param_3)
+bool __cdecl R_VSSetConstantBuffer(GfxCmdBufState *state,uint slot,GfxConstantBuffer *constant)
 
 {
-  GfxConstantBuffer *pGVar1;
-  longlong lVar2;
-  bool bVar3;
+  GfxConstantBuffer *lhs;
+  longlong lVar1;
+  bool bVar2;
   
-  pGVar1 = (GfxConstantBuffer *)(&param_1->field_0x10 + (ulonglong)param_2 * 0x18);
-  bVar3 = R_ConstantBufferDiffers(pGVar1,param_3);
-  if (bVar3) {
-    lVar2 = param_3->_padding_;
-    pGVar1->_padding_ = param_3->_padding_;
-    pGVar1->_padding_ = lVar2;
-    pGVar1->buffer = param_3->buffer;
-    *(uint *)param_1 = *(uint *)param_1 | 1 << ((byte)param_2 & 0x1f);
+  lhs = (GfxConstantBuffer *)(&state->field_0x10 + (ulonglong)slot * 0x18);
+  bVar2 = R_ConstantBufferDiffers(lhs,constant);
+  if (bVar2) {
+    lVar1 = constant->_padding_;
+    lhs->_padding_ = constant->_padding_;
+    lhs->_padding_ = lVar1;
+    lhs->buffer = constant->buffer;
+    *(uint *)state = *(uint *)state | 1 << ((byte)slot & 0x1f);
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -2324,23 +2326,23 @@ bool __cdecl R_VSSetConstantBuffer(GfxCmdBufState *param_1,uint param_2,GfxConst
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl R_HSSetConstantBuffer(GfxCmdBufState *param_1,uint param_2,GfxConstantBuffer *param_3)
+bool __cdecl R_HSSetConstantBuffer(GfxCmdBufState *state,uint slot,GfxConstantBuffer *constant)
 
 {
-  GfxConstantBuffer *pGVar1;
-  longlong lVar2;
-  bool bVar3;
+  GfxConstantBuffer *lhs;
+  longlong lVar1;
+  bool bVar2;
   
-  pGVar1 = (GfxConstantBuffer *)(&param_1->field_0x2b0 + (ulonglong)param_2 * 0x18);
-  bVar3 = R_ConstantBufferDiffers(pGVar1,param_3);
-  if (bVar3) {
-    lVar2 = param_3->_padding_;
-    pGVar1->_padding_ = param_3->_padding_;
-    pGVar1->_padding_ = lVar2;
-    pGVar1->buffer = param_3->buffer;
-    *(uint *)&param_1->field_0x8 = *(uint *)&param_1->field_0x8 | 1 << ((byte)param_2 & 0x1f);
+  lhs = (GfxConstantBuffer *)(&state->field_0x2b0 + (ulonglong)slot * 0x18);
+  bVar2 = R_ConstantBufferDiffers(lhs,constant);
+  if (bVar2) {
+    lVar1 = constant->_padding_;
+    lhs->_padding_ = constant->_padding_;
+    lhs->_padding_ = lVar1;
+    lhs->buffer = constant->buffer;
+    *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 1 << ((byte)slot & 0x1f);
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -2352,23 +2354,23 @@ bool __cdecl R_HSSetConstantBuffer(GfxCmdBufState *param_1,uint param_2,GfxConst
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl R_DSSetConstantBuffer(GfxCmdBufState *param_1,uint param_2,GfxConstantBuffer *param_3)
+bool __cdecl R_DSSetConstantBuffer(GfxCmdBufState *state,uint slot,GfxConstantBuffer *constant)
 
 {
-  GfxConstantBuffer *pGVar1;
-  longlong lVar2;
-  bool bVar3;
+  GfxConstantBuffer *lhs;
+  longlong lVar1;
+  bool bVar2;
   
-  pGVar1 = (GfxConstantBuffer *)(&param_1->field_0x400 + (ulonglong)param_2 * 0x18);
-  bVar3 = R_ConstantBufferDiffers(pGVar1,param_3);
-  if (bVar3) {
-    lVar2 = param_3->_padding_;
-    pGVar1->_padding_ = param_3->_padding_;
-    pGVar1->_padding_ = lVar2;
-    pGVar1->buffer = param_3->buffer;
-    *(uint *)&param_1->field_0xc = *(uint *)&param_1->field_0xc | 1 << ((byte)param_2 & 0x1f);
+  lhs = (GfxConstantBuffer *)(&state->field_0x400 + (ulonglong)slot * 0x18);
+  bVar2 = R_ConstantBufferDiffers(lhs,constant);
+  if (bVar2) {
+    lVar1 = constant->_padding_;
+    lhs->_padding_ = constant->_padding_;
+    lhs->_padding_ = lVar1;
+    lhs->buffer = constant->buffer;
+    *(uint *)&state->field_0xc = *(uint *)&state->field_0xc | 1 << ((byte)slot & 0x1f);
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -2380,22 +2382,22 @@ bool __cdecl R_DSSetConstantBuffer(GfxCmdBufState *param_1,uint param_2,GfxConst
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl R_PSSetConstantBuffer(GfxCmdBufState *param_1,uint param_2,GfxConstantBuffer *param_3)
+bool __cdecl R_PSSetConstantBuffer(GfxCmdBufState *state,uint slot,GfxConstantBuffer *constant)
 
 {
-  GfxConstantBuffer *pGVar1;
-  longlong lVar2;
-  bool bVar3;
+  GfxConstantBuffer *lhs;
+  longlong lVar1;
+  bool bVar2;
   
-  pGVar1 = (GfxConstantBuffer *)(&param_1->field_0x160 + (ulonglong)param_2 * 0x18);
-  bVar3 = R_ConstantBufferDiffers(pGVar1,param_3);
-  if (bVar3) {
-    lVar2 = param_3->_padding_;
-    pGVar1->_padding_ = param_3->_padding_;
-    pGVar1->_padding_ = lVar2;
-    pGVar1->buffer = param_3->buffer;
-    *(uint *)&param_1->field_0x4 = *(uint *)&param_1->field_0x4 | 1 << ((byte)param_2 & 0x1f);
+  lhs = (GfxConstantBuffer *)(&state->field_0x160 + (ulonglong)slot * 0x18);
+  bVar2 = R_ConstantBufferDiffers(lhs,constant);
+  if (bVar2) {
+    lVar1 = constant->_padding_;
+    lhs->_padding_ = constant->_padding_;
+    lhs->_padding_ = lVar1;
+    lhs->buffer = constant->buffer;
+    *(uint *)&state->field_0x4 = *(uint *)&state->field_0x4 | 1 << ((byte)slot & 0x1f);
   }
-  return bVar3;
+  return bVar2;
 }
 

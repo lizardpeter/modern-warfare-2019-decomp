@@ -10,7 +10,7 @@
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __thiscall
-BGMovingPlatformPS::Init(BGMovingPlatformPS *this,playerState_s *param_1,BgHandler *param_2)
+BGMovingPlatformPS::Init(BGMovingPlatformPS *this,playerState_s *ps,BgHandler *handler)
 
 {
   bool bVar1;
@@ -20,17 +20,17 @@ BGMovingPlatformPS::Init(BGMovingPlatformPS *this,playerState_s *param_1,BgHandl
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\movingplatforms\\bg_moving_platform_ps.cpp"
                        ,0x23,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_48,param_1,param_2);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_48,ps,handler);
   WorldUpReferenceFrame::GetAngles(&local_48,&local_58);
   this->m_movingPlatformEntity = 0x7ff;
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-  ClearFlagInternal(&param_1->otherFlags,ACTIVE,0xd);
-  WorldUpReferenceFrame::SetAngles(&local_48,param_1,param_2,&local_58);
+  ClearFlagInternal(&ps->otherFlags,ACTIVE,0xd);
+  WorldUpReferenceFrame::SetAngles(&local_48,ps,handler,&local_58);
   bVar1 = Com_GameMode_SupportsFeature(MOVING_PLATFORM_TURN_RATE);
   if (bVar1) {
     this->m_movingPlatformTurnRate = 1.0;
@@ -75,7 +75,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __thiscall
-BGMovingPlatformPS::ClearMoverID(BGMovingPlatformPS *this,playerState_s *param_1,BgHandler *param_2)
+BGMovingPlatformPS::ClearMoverID(BGMovingPlatformPS *this,playerState_s *ps,BgHandler *handler)
 
 {
   undefined1 auStackY_88 [32];
@@ -84,17 +84,17 @@ BGMovingPlatformPS::ClearMoverID(BGMovingPlatformPS *this,playerState_s *param_1
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\movingplatforms\\bg_moving_platform_ps.cpp"
                        ,0x23,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_48,param_1,param_2);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_48,ps,handler);
   WorldUpReferenceFrame::GetAngles(&local_48,&local_58);
   this->m_movingPlatformEntity = 0x7ff;
   GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-  ClearFlagInternal(&param_1->otherFlags,ACTIVE,0xd);
-  WorldUpReferenceFrame::SetAngles(&local_48,param_1,param_2,&local_58);
+  ClearFlagInternal(&ps->otherFlags,ACTIVE,0xd);
+  WorldUpReferenceFrame::SetAngles(&local_48,ps,handler,&local_58);
   return;
 }
 
@@ -106,13 +106,12 @@ BGMovingPlatformPS::ClearMoverID(BGMovingPlatformPS *this,playerState_s *param_1
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __thiscall
-BGMovingPlatformPS::GetMoverThenGroundEnt(BGMovingPlatformPS *this,playerState_s *param_1)
+int __thiscall BGMovingPlatformPS::GetMoverThenGroundEnt(BGMovingPlatformPS *this,playerState_s *ps)
 
 {
   int iVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\movingplatforms\\bg_moving_platform_ps.cpp"
                        ,0x35,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -121,7 +120,7 @@ BGMovingPlatformPS::GetMoverThenGroundEnt(BGMovingPlatformPS *this,playerState_s
   if (iVar1 != 0) {
     return this->m_movingPlatformEntity;
   }
-  return (int)param_1->groundEntityNum;
+  return (int)ps->groundEntityNum;
 }
 
 
@@ -138,8 +137,8 @@ BGMovingPlatformPS::GetMoverThenGroundEnt(BGMovingPlatformPS *this,playerState_s
 
 void __thiscall
 BGMovingPlatformPS::SetMoverEntityID
-          (BGMovingPlatformPS *this,playerState_s *param_1,BgHandler *param_2,int param_3,
-          int param_4,bool param_5,bool param_6)
+          (BGMovingPlatformPS *this,playerState_s *ps,BgHandler *handler,int prevId,int id,bool push
+          ,bool fixWorldUp)
 
 {
   dvar_t *pdVar1;
@@ -151,7 +150,7 @@ BGMovingPlatformPS::SetMoverEntityID
   
   pdVar1 = DCONST_DVARMPBOOL_antilagZeroG;
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\movingplatforms\\bg_moving_platform_ps.cpp"
                        ,0x3d,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -162,8 +161,7 @@ BGMovingPlatformPS::SetMoverEntityID
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_antilagZeroG);
-  if ((((pdVar1->current).enabled != false) && (bVar2 = BG_IsPlayerZeroG(param_1), bVar2)) &&
-     (param_5)) {
+  if ((((pdVar1->current).enabled != false) && (bVar2 = BG_IsPlayerZeroG(ps), bVar2)) && (push)) {
     return;
   }
   pdVar1 = DVARBOOL_playerCharacterCollisionMantleFloorFix;
@@ -175,19 +173,19 @@ BGMovingPlatformPS::SetMoverEntityID
   Dvar_CheckFrontendServerThread(DVARBOOL_playerCharacterCollisionMantleFloorFix);
   if (((pdVar1->current).enabled != false) &&
      (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&param_1->pm_flags,ACTIVE,5), bVar2)) {
+              TestFlagInternal(&ps->pm_flags,ACTIVE,5), bVar2)) {
     return;
   }
-  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_58,param_1,param_2);
+  WorldUpReferenceFrame::WorldUpReferenceFrame(&local_58,ps,handler);
   WorldUpReferenceFrame::GetAngles(&local_58,&local_68);
-  this->m_movingPlatformEntity = param_4;
-  if ((param_5) &&
+  this->m_movingPlatformEntity = id;
+  if ((push) &&
      (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&param_1->pm_flags,ACTIVE,5), !bVar2)) {
+              TestFlagInternal(&ps->pm_flags,ACTIVE,5), !bVar2)) {
     GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-    SetFlagInternal(&param_1->otherFlags,ACTIVE,0xd);
+    SetFlagInternal(&ps->otherFlags,ACTIVE,0xd);
   }
-  WorldUpReferenceFrame::SetAngles(&local_58,param_1,param_2,&local_68);
+  WorldUpReferenceFrame::SetAngles(&local_58,ps,handler,&local_68);
   return;
 }
 
@@ -254,7 +252,7 @@ bool __cdecl BGMovingPlatformPS::UseRockingMoverWallFix2(void)
 
 void __thiscall
 BGMovingPlatformPS::UpdateMoverUpAngles
-          (BGMovingPlatformPS *this,playerState_s *param_1,BgHandler *param_2,Bounds *param_3)
+          (BGMovingPlatformPS *this,playerState_s *ps,BgHandler *handler,Bounds *bounds)
 
 {
   float fVar1;
@@ -272,22 +270,22 @@ BGMovingPlatformPS::UpdateMoverUpAngles
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\movingplatforms\\bg_moving_platform_ps.cpp"
                        ,0x7e,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 != (BgHandler *)0x0) {
+  if (handler != (BgHandler *)0x0) {
     bVar5 = IsNewRockingMoverCollisionEnabled();
     if (bVar5) {
       bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&param_1->otherFlags,ACTIVE,0xe);
-      if ((bVar5) && (iVar6 = BGMovingPlatforms::IsOnMovingPlatform(param_1), iVar6 != 0)) {
-        (**(code **)((longlong)*param_2 + 0x10))
-                  (param_2,(param_1->movingPlatforms).m_movingPlatformEntity);
+              ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xe);
+      if ((bVar5) && (iVar6 = BGMovingPlatforms::IsOnMovingPlatform(ps), iVar6 != 0)) {
+        (**(code **)((longlong)*handler + 0x10))
+                  (handler,(ps->movingPlatforms).m_movingPlatformEntity);
         bVar5 = Com_GameMode_SupportsFeature(PLAYER_FIX_SCRIPTMOVER_TRACE_ORIENTATION);
         if (bVar5) {
-          BGMovingPlatforms::GetBestPlatformUp(param_1,&local_78,(vec3_t *)0x0,&local_68);
+          BGMovingPlatforms::GetBestPlatformUp(ps,&local_78,(vec3_t *)0x0,&local_68);
         }
         else {
           AnglesToQuat(&local_78,&local_68);
@@ -304,12 +302,12 @@ BGMovingPlatformPS::UpdateMoverUpAngles
         if ((pdVar4->current).enabled != false) {
           AngleVectors(&this->m_moverUpAngles,(vec3_t *)0x0,(vec3_t *)0x0,&local_88);
           AngleVectors(&local_a8,(vec3_t *)0x0,(vec3_t *)0x0,&local_98);
-          fVar1 = (param_3->halfSize).v[2] * 2.0;
+          fVar1 = (bounds->halfSize).v[2] * 2.0;
           fVar2 = fVar1 * local_98.v[0] - fVar1 * local_88.v[0];
           fVar3 = fVar1 * local_98.v[1] - fVar1 * local_88.v[1];
           fVar1 = fVar1 * local_98.v[2] - fVar1 * local_88.v[2];
-          if ((param_3->halfSize).v[0] <=
-              SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar1 * fVar1) + 0.125) {
+          if ((bounds->halfSize).v[0] <= SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar1 * fVar1) + 0.125
+             ) {
             return;
           }
         }
@@ -346,53 +344,53 @@ BGMovingPlatformPS::UpdateMoverUpAngles
 
 void __thiscall
 BGMovingPlatformPS::ResetMoverUpAngles
-          (BGMovingPlatformPS *this,playerState_s *param_1,BgHandler *param_2,int param_3)
+          (BGMovingPlatformPS *this,playerState_s *ps,BgHandler *handler,int traceMask)
 
 {
   bool bVar1;
-  EffectiveStance EVar2;
-  Physics_WorldId PVar3;
-  BgPlayerTraceInfo *pBVar4;
-  Bounds *pBVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  EffectiveStance effStance;
+  Physics_WorldId worldId;
+  BgPlayerTraceInfo *playerInfo;
+  Bounds *bounds;
+  float fVar2;
+  float fVar3;
+  float fVar4;
   undefined1 auStackY_138 [32];
   BgTrace local_e8;
   trace_t local_c8;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\movingplatforms\\bg_moving_platform_ps.cpp"
                        ,0xbc,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 != (BgHandler *)0x0) {
+  if (handler != (BgHandler *)0x0) {
     bVar1 = IsNewRockingMoverCollisionEnabled();
     if (bVar1) {
       if (((((this->m_moverUpAngles).v[0] != 0.0) || ((this->m_moverUpAngles).v[1] != 0.0)) ||
           ((this->m_moverUpAngles).v[2] != 0.0)) &&
          (bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                  ::TestFlagInternal(&param_1->otherFlags,ACTIVE,0xe), !bVar1)) {
-        fVar6 = (this->m_moverUpAngles).v[0];
-        fVar7 = (this->m_moverUpAngles).v[1];
-        fVar8 = (this->m_moverUpAngles).v[2];
+                  ::TestFlagInternal(&ps->otherFlags,ACTIVE,0xe), !bVar1)) {
+        fVar2 = (this->m_moverUpAngles).v[0];
+        fVar3 = (this->m_moverUpAngles).v[1];
+        fVar4 = (this->m_moverUpAngles).v[2];
         *(undefined8 *)&this->m_moverUpAngles = 0;
         (this->m_moverUpAngles).v[2] = 0.0;
-        pBVar4 = (BgPlayerTraceInfo *)
-                 (**(code **)((longlong)*param_2 + 0x20))(param_2,param_1->clientNum);
-        BgTrace::BgTrace(&local_e8,pBVar4);
-        EVar2 = PM_GetEffectiveStance(param_1);
-        pBVar5 = BG_Suit_GetBounds(param_1->suitIndex,EVar2);
-        PVar3 = (**(code **)((longlong)*param_2 + 0xf8))(param_2);
+        playerInfo = (BgPlayerTraceInfo *)
+                     (**(code **)((longlong)*handler + 0x20))(handler,ps->clientNum);
+        BgTrace::BgTrace(&local_e8,playerInfo);
+        effStance = PM_GetEffectiveStance(ps);
+        bounds = BG_Suit_GetBounds(ps->suitIndex,effStance);
+        worldId = (**(code **)((longlong)*handler + 0xf8))(handler);
         BgTrace::LegacyTraceHandler
-                  (&local_e8,PVar3,&local_c8,&param_1->origin,&param_1->origin,pBVar5,
-                   param_1->clientNum,param_3 & 0xfdffbfff,param_1);
+                  (&local_e8,worldId,&local_c8,&ps->origin,&ps->origin,bounds,ps->clientNum,
+                   traceMask & 0xfdffbfff,ps);
         if ((local_c8.allsolid != false) || (local_c8.startsolid != false)) {
-          (this->m_moverUpAngles).v[0] = fVar6;
-          (this->m_moverUpAngles).v[1] = fVar7;
-          (this->m_moverUpAngles).v[2] = fVar8;
+          (this->m_moverUpAngles).v[0] = fVar2;
+          (this->m_moverUpAngles).v[1] = fVar3;
+          (this->m_moverUpAngles).v[2] = fVar4;
         }
       }
     }

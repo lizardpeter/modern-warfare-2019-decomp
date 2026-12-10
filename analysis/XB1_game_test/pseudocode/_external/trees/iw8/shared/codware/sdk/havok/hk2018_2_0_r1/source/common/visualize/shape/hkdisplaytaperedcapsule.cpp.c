@@ -5,8 +5,8 @@
 
 hkDisplayTaperedCapsule * __thiscall
 hkDisplayTaperedCapsule::hkDisplayTaperedCapsule
-          (hkDisplayTaperedCapsule *this,hkVector4f *param_1,hkVector4f *param_2,float param_3,
-          float param_4,int param_5,int param_6)
+          (hkDisplayTaperedCapsule *this,hkVector4f *top,hkVector4f *bottom,float topRadius,
+          float bottomRadius,int numSides,int numHeightSegments)
 
 {
   ulong64 uVar1;
@@ -23,17 +23,17 @@ hkDisplayTaperedCapsule::hkDisplayTaperedCapsule
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x22];
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x23];
   this->_padding_ = (longlong)vftable;
-  this->m_numSides = param_5;
-  this->m_numHeightSegments = param_6;
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_top).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  this->m_numSides = numSides;
+  this->m_numHeightSegments = numHeightSegments;
+  uVar1 = (top->m_quad).m128_u64[1];
+  (this->m_top).m_quad.m128_u64[0] = (top->m_quad).m128_u64[0];
   (this->m_top).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[0];
-  uVar2 = (param_2->m_quad).m128_u64[1];
-  this->m_bottomRadius = param_4;
+  uVar1 = (bottom->m_quad).m128_u64[0];
+  uVar2 = (bottom->m_quad).m128_u64[1];
+  this->m_bottomRadius = bottomRadius;
   (this->m_bottom).m_quad.m128_u64[0] = uVar1;
   (this->m_bottom).m_quad.m128_u64[1] = uVar2;
-  this->m_topRadius = param_3;
+  this->m_topRadius = topRadius;
   return this;
 }
 
@@ -46,32 +46,32 @@ void __thiscall hkDisplayTaperedCapsule::buildGeometry(hkDisplayTaperedCapsule *
 
 {
   hkMemoryRouter *phVar1;
-  hkGeometry *phVar2;
+  hkGeometry *geometryOut;
   
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar2 = (hkGeometry *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
-  if (phVar2 != (hkGeometry *)0x0) {
-    phVar2->_padding_ = 0;
-    *(undefined4 *)&phVar2->_padding_ = 0x1ffff;
-    phVar2->_padding_ = (longlong)hkGeometry::vftable;
-    *(undefined8 *)&phVar2->m_vertices = 0;
-    *(undefined4 *)&(phVar2->m_vertices).field_0x8 = 0;
-    *(undefined4 *)&(phVar2->m_vertices).field_0xc = 0x80000000;
-    *(undefined8 *)&phVar2->m_triangles = 0;
-    *(undefined4 *)&(phVar2->m_triangles).field_0x8 = 0;
-    *(undefined4 *)&(phVar2->m_triangles).field_0xc = 0x80000000;
+  geometryOut = (hkGeometry *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
+  if (geometryOut != (hkGeometry *)0x0) {
+    geometryOut->_padding_ = 0;
+    *(undefined4 *)&geometryOut->_padding_ = 0x1ffff;
+    geometryOut->_padding_ = (longlong)hkGeometry::vftable;
+    *(undefined8 *)&geometryOut->m_vertices = 0;
+    *(undefined4 *)&(geometryOut->m_vertices).field_0x8 = 0;
+    *(undefined4 *)&(geometryOut->m_vertices).field_0xc = 0x80000000;
+    *(undefined8 *)&geometryOut->m_triangles = 0;
+    *(undefined4 *)&(geometryOut->m_triangles).field_0x8 = 0;
+    *(undefined4 *)&(geometryOut->m_triangles).field_0xc = 0x80000000;
   }
   if ((hkReferencedObject *)this->_padding_ != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->_padding_);
   }
-  this->_padding_ = (longlong)phVar2;
+  this->_padding_ = (longlong)geometryOut;
   hkGeometryUtils::appendTaperedCapsule
             (&this->m_top,&this->m_bottom,this->m_topRadius,this->m_bottomRadius,
              this->m_numHeightSegments,this->m_numSides,(hkTransformf *)(g_vectorfConstants + 0x20),
-             phVar2);
+             geometryOut);
   return;
 }
 
@@ -80,8 +80,7 @@ void __thiscall hkDisplayTaperedCapsule::buildGeometry(hkDisplayTaperedCapsule *
 
 void __thiscall
 hkDisplayTaperedCapsule::getWireframeGeometry
-          (hkDisplayTaperedCapsule *this,hkArrayBase<hkVector4f> *param_1,hkMemoryAllocator *param_2
-          )
+          (hkDisplayTaperedCapsule *this,hkArrayBase<hkVector4f> *lines,hkMemoryAllocator *alloc)
 
 {
   return;

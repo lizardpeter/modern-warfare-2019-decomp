@@ -3,7 +3,7 @@
 // 141830720  Com_RleCompress  (universal/com_rle_compress.cpp:7)
 
 RleCompressResult __cdecl
-Com_RleCompress(uchar *param_1,uint param_2,uchar *param_3,uint param_4,uint *param_5)
+Com_RleCompress(uchar *data,uint size,uchar *outBuffer,uint maxOutSize,uint *outSize)
 
 {
   ulonglong uVar1;
@@ -18,13 +18,13 @@ Com_RleCompress(uchar *param_1,uint param_2,uchar *param_3,uint param_4,uint *pa
   uVar5 = 0;
   uVar4 = 0;
   uVar6 = 8;
-  if (param_2 != 0) {
+  if (size != 0) {
     do {
       uVar1 = uVar5;
       if (uVar6 == 8) {
         uVar6 = 0;
-        if ((uint)uVar5 == param_4) goto LAB_1418307ef;
-        param_3[uVar5] = '\0';
+        if ((uint)uVar5 == maxOutSize) goto LAB_1418307ef;
+        outBuffer[uVar5] = '\0';
         uVar1 = (ulonglong)((uint)uVar5 + 1);
         uVar7 = uVar5;
       }
@@ -33,31 +33,31 @@ Com_RleCompress(uchar *param_1,uint param_2,uchar *param_3,uint param_4,uint *pa
       uVar2 = (uint)uVar4;
       do {
         uVar2 = uVar2 + 1;
-        if ((uVar2 == param_2) || (param_1[uVar2] != param_1[uVar4])) break;
+        if ((uVar2 == size) || (data[uVar2] != data[uVar4])) break;
         uVar3 = uVar3 + 1;
       } while (uVar3 != 0x100);
       uVar2 = (uint)uVar5;
-      if (uVar2 == param_4) {
+      if (uVar2 == maxOutSize) {
 LAB_1418307ef:
-        *param_5 = (uint)uVar5;
+        *outSize = (uint)uVar5;
         return RLE_COMPRESS_OUT_OF_OUTPUT_BUFFER;
       }
-      param_3[uVar5] = param_1[uVar4];
+      outBuffer[uVar5] = data[uVar4];
       uVar5 = (ulonglong)(uVar2 + 1);
       if (uVar3 < 2) {
-        param_3[uVar7] = param_3[uVar7] | (byte)(1 << (uVar6 & 0x1f));
+        outBuffer[uVar7] = outBuffer[uVar7] | (byte)(1 << (uVar6 & 0x1f));
       }
       else {
-        if (uVar2 + 1 == param_4) goto LAB_1418307ef;
-        param_3[uVar5] = (char)uVar3 + 0xff;
+        if (uVar2 + 1 == maxOutSize) goto LAB_1418307ef;
+        outBuffer[uVar5] = (char)uVar3 + 0xff;
         uVar5 = (ulonglong)(uVar2 + 2);
       }
       uVar6 = uVar6 + 1;
       uVar3 = (uint)uVar4 + uVar3;
       uVar4 = (ulonglong)uVar3;
-    } while (uVar3 != param_2);
+    } while (uVar3 != size);
   }
-  *param_5 = (uint)uVar5;
+  *outSize = (uint)uVar5;
   return RLE_COMPRESS_OK;
 }
 
@@ -65,7 +65,8 @@ LAB_1418307ef:
 // 141830840  Com_RleUncompress  (universal/com_rle_compress.cpp:86)
 
 RleUncompressResult __cdecl
-Com_RleUncompress(uchar *param_1,uint param_2,uchar *param_3,uint param_4)
+Com_RleUncompress(uchar *compressedData,uint compressedSize,uchar *uncompressedBuffer,
+                 uint uncompressedSize)
 
 {
   uchar uVar1;
@@ -81,9 +82,9 @@ Com_RleUncompress(uchar *param_1,uint param_2,uchar *param_3,uint param_4)
   uVar7 = 0;
   uVar4 = 0;
   iVar8 = 8;
-  if (param_4 == 0) {
+  if (uncompressedSize == 0) {
 LAB_1418308d7:
-    if ((uint)uVar7 == param_2) {
+    if ((uint)uVar7 == compressedSize) {
       RVar3 = RLE_UNCOMPRESS_OK;
     }
     else {
@@ -95,12 +96,12 @@ LAB_1418308dc:
     while (iVar8 != 8) {
 LAB_141830882:
       uVar2 = (uint)uVar7;
-      if (uVar2 == param_2) goto LAB_1418308ea;
-      uVar1 = param_1[uVar7];
+      if (uVar2 == compressedSize) goto LAB_1418308ea;
+      uVar1 = compressedData[uVar7];
       uVar7 = (ulonglong)(uVar2 + 1);
-      if (((byte)(1 << ((byte)iVar8 & 0x1f)) & param_1[uVar6]) == 0) {
-        if (uVar2 + 1 == param_2) goto LAB_1418308ea;
-        iVar5 = param_1[uVar7] + 1;
+      if (((byte)(1 << ((byte)iVar8 & 0x1f)) & compressedData[uVar6]) == 0) {
+        if (uVar2 + 1 == compressedSize) goto LAB_1418308ea;
+        iVar5 = compressedData[uVar7] + 1;
         if (iVar5 == 1) {
           return RLE_UNCOMPRESS_INVALID_STREAM;
         }
@@ -111,17 +112,17 @@ LAB_141830882:
       }
       iVar8 = iVar8 + 1;
       do {
-        if ((uint)uVar4 == param_4) goto LAB_1418308dc;
-        param_3[uVar4] = uVar1;
+        if ((uint)uVar4 == uncompressedSize) goto LAB_1418308dc;
+        uncompressedBuffer[uVar4] = uVar1;
         uVar2 = (uint)uVar4 + 1;
         uVar4 = (ulonglong)uVar2;
         iVar5 = iVar5 + -1;
       } while (iVar5 != 0);
-      if (uVar2 == param_4) goto LAB_1418308d7;
+      if (uVar2 == uncompressedSize) goto LAB_1418308d7;
     }
     iVar8 = 0;
     uVar6 = (uint)uVar7;
-    if (uVar6 != param_2) {
+    if (uVar6 != compressedSize) {
       uVar7 = (ulonglong)(uVar6 + 1);
       goto LAB_141830882;
     }

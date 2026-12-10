@@ -20,19 +20,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ushort __cdecl
-BgWeaponMap::ComputeRuntimeSize(uint param_1,char *param_2,ushort param_3,ushort *param_4)
+BgWeaponMap::ComputeRuntimeSize
+          (uint clientCount,char *mapname,ushort largeDynamicMaxCount,ushort *outIndexBits)
 
 {
   char *pcVar1;
   char cVar2;
   bool bVar3;
   uint uVar4;
-  int iVar5;
-  char *pcVar6;
-  uint uVar7;
-  char **ppcVar8;
+  int line;
+  char *pcVar5;
+  uint uVar6;
+  char **ppcVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
   undefined1 auStackY_c8 [32];
   char *local_78;
   char *local_70 [4];
@@ -42,54 +43,54 @@ BgWeaponMap::ComputeRuntimeSize(uint param_1,char *param_2,ushort param_3,ushort
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
   local_70[0] = "mp_fr_day";
-  pcVar6 = "mp_firingrange";
+  pcVar5 = "mp_firingrange";
   local_78 = "mp_firingrange";
   local_70[1] = "mp_fr_night02";
-  ppcVar8 = &local_78;
+  ppcVar7 = &local_78;
   local_70[2] = "mp_fr_overcast";
   local_70[3] = "mp_fr_sunset";
-  uVar7 = 0;
+  uVar6 = 0;
   local_50 = "mp_fr_night_dk";
   local_48 = "cp_firingrange";
   do {
-    if (param_2 == (char *)0x0) {
+    if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (pcVar6 == (char *)0x0) {
+    if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar10 = (longlong)param_2 - (longlong)pcVar6;
-    lVar9 = 0x7fffffff;
+    lVar9 = (longlong)mapname - (longlong)pcVar5;
+    lVar8 = 0x7fffffff;
 LAB_14038a6e9:
-    pcVar1 = pcVar6 + lVar10;
-    cVar2 = *pcVar6;
-    pcVar6 = pcVar6 + 1;
-    if (lVar9 == 0) goto LAB_14038a70c;
+    pcVar1 = pcVar5 + lVar9;
+    cVar2 = *pcVar5;
+    pcVar5 = pcVar5 + 1;
+    if (lVar8 == 0) goto LAB_14038a70c;
     if (*pcVar1 == cVar2) break;
-    uVar7 = uVar7 + 1;
-    ppcVar8 = ppcVar8 + 1;
-    if (6 < uVar7) {
-      if (param_1 < 0x15) {
-        uVar7 = 0xff;
+    uVar6 = uVar6 + 1;
+    ppcVar7 = ppcVar7 + 1;
+    if (6 < uVar6) {
+      if (clientCount < 0x15) {
+        uVar6 = 0xff;
       }
       else {
         bVar3 = Com_GameMode_SupportsFeature(WEAPON_MAP_LARGE_RUNTIME_SIZE);
         if (!bVar3) {
-          iVar5 = 0x47;
+          line = 0x47;
 LAB_14038a726:
                     /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.cpp",iVar5,
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.cpp",line,
                              ASSERT_TYPE_ASSERT,
                              "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::WEAPON_MAP_LARGE_RUNTIME_SIZE ))"
                              ,"%s");
         }
 LAB_14038a752:
-        uVar7 = (uint)param_3;
-        if (0x3ff < param_3) {
+        uVar6 = (uint)largeDynamicMaxCount;
+        if (0x3ff < largeDynamicMaxCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.cpp",0x5b,
                              ASSERT_TYPE_ASSERT,
@@ -97,12 +98,12 @@ LAB_14038a752:
                              "%s <= %s\n\t%u, %u");
         }
       }
-      if (param_4 == (ushort *)0x0) {
+      if (outIndexBits == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.cpp",0x5c,
                            ASSERT_TYPE_ASSERT,"(outIndexBits)","%s");
       }
-      uVar4 = GetMinBitCountForNum(uVar7);
+      uVar4 = GetMinBitCountForNum(uVar6);
       if ((-1 < (int)uVar4) && (uVar4 < 0x10000)) {
         if (10 < (ushort)uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -110,21 +111,21 @@ LAB_14038a752:
                              ASSERT_TYPE_ASSERT,"( result ) <= ( BgWeaponMap::MAX_MAP_INDEX_BITS )",
                              "%s <= %s\n\t%i, %i");
         }
-        *param_4 = (ushort)uVar4;
-        return (ushort)uVar7;
+        *outIndexBits = (ushort)uVar4;
+        return (ushort)uVar6;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    pcVar6 = *ppcVar8;
+    pcVar5 = *ppcVar7;
   } while( true );
-  lVar9 = lVar9 + -1;
+  lVar8 = lVar8 + -1;
   if (*pcVar1 == '\0') {
 LAB_14038a70c:
     bVar3 = Com_GameMode_SupportsFeature(WEAPON_MAP_LARGE_RUNTIME_SIZE);
     if (bVar3) goto LAB_14038a752;
-    iVar5 = 0x3f;
+    line = 0x3f;
     goto LAB_14038a726;
   }
   goto LAB_14038a6e9;
@@ -140,18 +141,18 @@ LAB_14038a70c:
 void __thiscall BgWeaponMap::PrintMap(BgWeaponMap *this)
 
 {
-  Weapon *pWVar1;
+  Weapon *weapon;
+  ushort uVar1;
   ushort uVar2;
-  ushort uVar3;
-  uint uVar4;
-  longlong lVar5;
+  uint val;
+  longlong lVar3;
   AttachmentSlot local_res18 [2];
   AttachmentSlot local_res20 [2];
   AttachmentSlot local_68 [2];
   uint local_60;
   longlong local_58;
   
-  uVar2 = ms_runtimeSize;
+  uVar1 = ms_runtimeSize;
   if (this->m_entries == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.cpp",0x6a,
@@ -162,49 +163,49 @@ void __thiscall BgWeaponMap::PrintMap(BgWeaponMap *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  uVar4 = 1;
+  val = 1;
   if (1 < ms_runtimeSize) {
     local_58 = 1;
     do {
-      lVar5 = local_58;
+      lVar3 = local_58;
       if (this->m_entries == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa1,
                            ASSERT_TYPE_ASSERT,"(m_entries != nullptr)","%s");
       }
-      local_60 = uVar4;
-      uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
+      local_60 = val;
+      uVar2 = truncate_cast<unsigned_short,unsigned_int>(val);
       if (ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                            ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
       }
-      if (ms_runtimeSize <= uVar3) {
+      if (ms_runtimeSize <= uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xa5,
                            ASSERT_TYPE_ASSERT,"(mapEntryIndex < BgWeaponMap::GetRuntimeSize())",
                            "%s\n\tHandle supplied to BgWeaponMap::GetWeapon does not index the map."
                           );
       }
-      if (this->m_entries[uVar3].index == uVar3) {
-        pWVar1 = &this->m_entries[lVar5].weapon;
+      if (this->m_entries[uVar2].index == uVar2) {
+        weapon = &this->m_entries[lVar3].weapon;
         local_res18[0] = ATT_SLOT_VISUAL;
-        BG_Weapon_GetPrimaryAttachmentIndex(pWVar1,local_res18);
+        BG_Weapon_GetPrimaryAttachmentIndex(weapon,local_res18);
         local_res20[0] = ATT_SLOT_MODIFIER;
-        BG_Weapon_GetPrimaryAttachmentIndex(pWVar1,local_res20);
+        BG_Weapon_GetPrimaryAttachmentIndex(weapon,local_res20);
         local_68[0] = ATT_SLOT_UNDERBARREL;
-        BG_Weapon_GetPrimaryAttachmentIndex(pWVar1,local_68);
+        BG_Weapon_GetPrimaryAttachmentIndex(weapon,local_68);
         local_68[1] = 9;
-        BG_Weapon_GetPrimaryAttachmentIndex(pWVar1,local_68 + 1);
+        BG_Weapon_GetPrimaryAttachmentIndex(weapon,local_68 + 1);
         Com_Printf(0x10,
                    "[%u] :: Entry=%u WeaponIdx=%u WeaponCamo=%u WeaponScope:%u WeaponUnderBarrel:%u WeaponModifier:%u WeaponOthers:%04X ScopeVariation:%04X WeaponVisual:%u WeaponClientLoadout:%04X\n"
                   );
-        lVar5 = local_58;
+        lVar3 = local_58;
       }
-      local_58 = lVar5 + 1;
-      uVar3 = (short)uVar4 + 1;
-      uVar4 = (uint)uVar3;
-    } while (uVar3 < uVar2);
+      local_58 = lVar3 + 1;
+      uVar2 = (short)val + 1;
+      val = (uint)uVar2;
+    } while (uVar2 < uVar1);
   }
   return;
 }
@@ -212,7 +213,7 @@ void __thiscall BgWeaponMap::PrintMap(BgWeaponMap *this)
 
 // 14038A5C0  NOWARN_UNUSED_VARIABLE<unsigned_short>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<unsigned_short>(ushort *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<unsigned_short>(ushort *__formal)
 
 {
   return;

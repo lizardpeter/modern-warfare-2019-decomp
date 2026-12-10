@@ -18,12 +18,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-DemoType __cdecl CL_ScreenMP_GetDemoType(LocalClientNum_t param_1)
+DemoType __cdecl CL_ScreenMP_GetDemoType(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Demo_IsPlayingServer(param_1);
+  bVar1 = CL_Demo_IsPlayingServer(localClientNum);
   return -(uint)bVar1 & SERVER;
 }
 
@@ -46,7 +46,7 @@ DemoType __cdecl CL_ScreenMP_GetDemoType(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_ScreenMP_DrawOverlay(LocalClientNum_t param_1)
+void __cdecl CL_ScreenMP_DrawOverlay(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -65,25 +65,25 @@ void __cdecl CL_ScreenMP_DrawOverlay(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawDevOverlays);
   if ((pdVar1->current).enabled != false) {
-    bVar2 = CL_IsLocalClientConnectionActiveForGameServer(param_1);
+    bVar2 = CL_IsLocalClientConnectionActiveForGameServer(localClientNum);
     if (bVar2) {
       Profile_Begin(0x1df);
-      CG_DrawDebugMP_DrawFullScreenDebugOverlays(param_1);
+      CG_DrawDebugMP_DrawFullScreenDebugOverlays(localClientNum);
       Profile_EndInternal((double *)0x0);
     }
     else {
-      CG_DrawDebugMP_DrawFrontendOverlays(param_1);
+      CG_DrawDebugMP_DrawFrontendOverlays(localClientNum);
     }
-    CL_TransientsWorldMP_DrawOverlay(param_1);
-    CL_TransientsCollisionMP_Debug_Draw(param_1);
+    CL_TransientsWorldMP_DrawOverlay(localClientNum);
+    CL_TransientsCollisionMP_Debug_Draw(localClientNum);
     GamerProfile_DebugDrawFullscreenInfo();
-    PeerMesh_Draw(param_1);
+    PeerMesh_Draw(localClientNum);
     R_FontCache_DebugDisplay();
     R_DrawRadiantLiveConnectionStatus();
-    Con_DrawConsole(param_1);
-    DevGui_Draw(param_1);
+    Con_DrawConsole(localClientNum);
+    DevGui_Draw(localClientNum);
   }
-  CG_DrawWaterMark(param_1);
+  CG_DrawWaterMark(localClientNum);
   return;
 }
 
@@ -107,29 +107,29 @@ void __cdecl CL_ScreenMP_DrawOverlay(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_ScreenMP_DrawUI(LocalClientNum_t param_1,bool param_2)
+void __cdecl CL_ScreenMP_DrawUI(LocalClientNum_t localClientNum,bool runLUI)
 
 {
   bool bVar1;
   ClFrontEndSceneState CVar2;
   connstate_t cVar3;
   int iVar4;
-  char *pcVar5;
+  char *expr;
   
-  UI_UpdateTime(param_1,cls.realtime);
+  UI_UpdateTime(localClientNum,cls.realtime);
   bVar1 = Com_GameStart_IsActive();
   if (bVar1) {
-    if (!param_2) {
+    if (!runLUI) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_scrn_mp.cpp",0x10c,
                          ASSERT_TYPE_ASSERT,"(runLUI)","%s");
     }
     R_AddCmdClearScreen(0xf,'\0');
-    LUI_CoD_RunNoClientFrame(param_1);
-    UI_DrawTempConnectScreen(param_1);
+    LUI_CoD_RunNoClientFrame(localClientNum);
+    UI_DrawTempConnectScreen(localClientNum);
     goto LAB_141aafdc9;
   }
-  cVar3 = CL_GetLocalClientAnyConnectionState(param_1);
+  cVar3 = CL_GetLocalClientAnyConnectionState(localClientNum);
   if (cVar3 == CA_DISCONNECTED) {
     R_AddCmdClearScreen(0xf,'\0');
     bVar1 = Sys_IsMainThread();
@@ -137,7 +137,7 @@ void __cdecl CL_ScreenMP_DrawUI(LocalClientNum_t param_1,bool param_2)
       bVar1 = CL_AllLocalClientsDisconnected();
       if (!bVar1) {
         iVar4 = 299;
-        pcVar5 = "(CL_AllLocalClientsDisconnected())";
+        expr = "(CL_AllLocalClientsDisconnected())";
         goto LAB_141aafd98;
       }
     }
@@ -145,11 +145,11 @@ void __cdecl CL_ScreenMP_DrawUI(LocalClientNum_t param_1,bool param_2)
       bVar1 = CL_AnyLocalClientChallenging();
       if (bVar1) {
         iVar4 = 0x128;
-        pcVar5 = "(!CL_AnyLocalClientChallenging())";
+        expr = "(!CL_AnyLocalClientChallenging())";
 LAB_141aafd98:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_scrn_mp.cpp",iVar4,
-                           ASSERT_TYPE_ASSERT,pcVar5,"%s");
+                           ASSERT_TYPE_ASSERT,expr,"%s");
       }
     }
   }
@@ -159,15 +159,15 @@ LAB_141aafd32:
   }
   else if ((int)cVar3 < 9) {
     R_AddCmdClearScreen(0xf,'\0');
-    if (!param_2) {
+    if (!runLUI) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_scrn_mp.cpp",0x138,
                          ASSERT_TYPE_ASSERT,"(runLUI)","%s");
     }
-    CVar2 = CL_GetLocalClientFrontEntState(param_1);
+    CVar2 = CL_GetLocalClientFrontEntState(localClientNum);
     if (CVar2 == INACTIVE) {
-      LUI_CoD_RunNoClientFrame(param_1);
-      UI_DrawTempConnectScreen(param_1);
+      LUI_CoD_RunNoClientFrame(localClientNum);
+      UI_DrawTempConnectScreen(localClientNum);
       goto LAB_141aafdc9;
     }
   }
@@ -181,16 +181,16 @@ LAB_141aafd32:
       }
     }
   }
-  if (param_2) {
-    LUI_CoD_RunNoClientFrame(param_1);
+  if (runLUI) {
+    LUI_CoD_RunNoClientFrame(localClientNum);
   }
 LAB_141aafdc9:
-  bVar1 = CL_IsLocalClientConnectionActiveForGameServer(param_1);
+  bVar1 = CL_IsLocalClientConnectionActiveForGameServer(localClientNum);
   if (bVar1) {
     if (0 < (net_showprofile->current).integer) {
-      Net_DisplayProfile(param_1);
+      Net_DisplayProfile(localClientNum);
     }
-    SV_BotDrawDebugClientScreen(param_1);
+    SV_BotDrawDebugClientScreen(localClientNum);
   }
   return;
 }
@@ -211,7 +211,7 @@ LAB_141aafdc9:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_CreateNewCommands(LocalClientNum_t param_1)
+void __cdecl CL_InputMP_CreateNewCommands(LocalClientNum_t localClientNum)
 
 {
   usercmd_s *puVar1;
@@ -233,17 +233,17 @@ void __cdecl CL_InputMP_CreateNewCommands(LocalClientNum_t param_1)
   bool bVar17;
   clientMigState_t cVar18;
   uint uVar19;
-  ClActiveClientMP *pCVar20;
-  usercmd_s *puVar21;
-  ulonglong uVar22;
-  usercmd_s *puVar23;
+  ClActiveClientMP *cl;
+  usercmd_s *puVar20;
+  ulonglong uVar21;
+  usercmd_s *puVar22;
+  longlong lVar23;
   longlong lVar24;
-  longlong lVar25;
-  ulonglong uVar26;
-  undefined1 *puVar27;
-  ulonglong uVar28;
+  ulonglong uVar25;
+  undefined1 *puVar26;
+  ulonglong uVar27;
+  float fVar28;
   float fVar29;
-  float fVar30;
   undefined1 auStack_288 [32];
   undefined1 local_268 [8];
   usercmd_s local_260;
@@ -258,72 +258,73 @@ void __cdecl CL_InputMP_CreateNewCommands(LocalClientNum_t param_1)
   local_158.locationSelectButton = false;
   local_158.spectatorButton = false;
   local_158.spectatorThirdPersonButton = false;
-  bVar17 = CL_InputMP_IsReadyForUserCommand(param_1);
+  bVar17 = CL_InputMP_IsReadyForUserCommand(localClientNum);
   if (bVar17) {
-    pCVar20 = ClActiveClientMP::GetClientMP(param_1);
-    cVar18 = CL_GetLocalClientMigrationState(param_1);
+    cl = ClActiveClientMP::GetClientMP(localClientNum);
+    cVar18 = CL_GetLocalClientMigrationState(localClientNum);
     if ((cVar18 == CMSTATE_INACTIVE) ||
-       (cVar18 = CL_GetLocalClientMigrationState(param_1), cVar18 == CMSTATE_NEWHOSTCONNECT)) {
-      puVar21 = CL_InputMP_CreateCmd(&local_260,param_1,&local_158);
-      lVar24 = 2;
-      puVar23 = &local_138;
+       (cVar18 = CL_GetLocalClientMigrationState(localClientNum), cVar18 == CMSTATE_NEWHOSTCONNECT))
+    {
+      puVar20 = CL_InputMP_CreateCmd(&local_260,localClientNum,&local_158);
+      lVar23 = 2;
+      puVar22 = &local_138;
       do {
-        puVar1 = (usercmd_s *)((puVar23->offHand).attachmentVariationIndices + 5);
-        UVar6 = puVar21->stateFlags;
-        iVar7 = puVar21->serverTime;
-        puVar2 = (usercmd_s *)((puVar21->offHand).attachmentVariationIndices + 5);
-        puVar23->buttons = puVar21->buttons;
-        puVar23->stateFlags = UVar6;
-        puVar23->serverTime = iVar7;
-        iVar7 = puVar21->inputTime;
-        bVar4 = (puVar21->angles).xy;
-        puVar23->commandTime = puVar21->commandTime;
-        puVar23->inputTime = iVar7;
-        (puVar23->angles).xy = bVar4;
-        uVar5 = *(undefined8 *)((puVar21->weapon).stickerIndices + 1);
-        *(undefined8 *)((longlong)&puVar23->angles + 8) =
-             *(undefined8 *)((longlong)&puVar21->angles + 8);
-        *(undefined8 *)((puVar23->weapon).stickerIndices + 1) = uVar5;
-        uVar8 = (puVar21->weapon).weaponAttachments[0];
-        uVar9 = (puVar21->weapon).weaponAttachments[1];
-        uVar10 = (puVar21->weapon).weaponAttachments[2];
-        uVar11 = (puVar21->weapon).weaponAttachments[3];
-        uVar12 = (puVar21->weapon).weaponAttachments[4];
-        uVar13 = (puVar21->weapon).weaponAttachments[5];
-        uVar5 = *(undefined8 *)((puVar21->weapon).weaponAttachments + 6);
-        (puVar23->weapon).weaponOthers = (puVar21->weapon).weaponOthers;
-        (puVar23->weapon).weaponAttachments[0] = uVar8;
-        (puVar23->weapon).weaponAttachments[1] = uVar9;
-        (puVar23->weapon).weaponAttachments[2] = uVar10;
-        (puVar23->weapon).weaponAttachments[3] = uVar11;
-        (puVar23->weapon).weaponAttachments[4] = uVar12;
-        (puVar23->weapon).weaponAttachments[5] = uVar13;
-        *(undefined8 *)((puVar23->weapon).weaponAttachments + 6) = uVar5;
-        uVar5 = *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 9);
-        *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 1) =
-             *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 1);
-        *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 9) = uVar5;
-        uVar5 = *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 0x19);
-        *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x11) =
-             *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 0x11);
-        *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x19) = uVar5;
-        uVar14 = (puVar21->offHand).stickerIndices[0];
-        uVar15 = (puVar21->offHand).stickerIndices[1];
-        uVar16 = (puVar21->offHand).stickerIndices[2];
-        uVar5 = *(undefined8 *)((puVar21->offHand).stickerIndices + 3);
-        (puVar23->offHand).weaponIdx = (puVar21->offHand).weaponIdx;
-        (puVar23->offHand).stickerIndices[0] = uVar14;
-        (puVar23->offHand).stickerIndices[1] = uVar15;
-        (puVar23->offHand).stickerIndices[2] = uVar16;
-        *(undefined8 *)((puVar23->offHand).stickerIndices + 3) = uVar5;
-        uVar5 = *(undefined8 *)((puVar21->offHand).weaponAttachments + 10);
-        *(undefined8 *)((puVar23->offHand).weaponAttachments + 2) =
-             *(undefined8 *)((puVar21->offHand).weaponAttachments + 2);
-        *(undefined8 *)((puVar23->offHand).weaponAttachments + 10) = uVar5;
-        lVar24 = lVar24 + -1;
-        puVar21 = puVar2;
-        puVar23 = puVar1;
-      } while (lVar24 != 0);
+        puVar1 = (usercmd_s *)((puVar22->offHand).attachmentVariationIndices + 5);
+        UVar6 = puVar20->stateFlags;
+        iVar7 = puVar20->serverTime;
+        puVar2 = (usercmd_s *)((puVar20->offHand).attachmentVariationIndices + 5);
+        puVar22->buttons = puVar20->buttons;
+        puVar22->stateFlags = UVar6;
+        puVar22->serverTime = iVar7;
+        iVar7 = puVar20->inputTime;
+        bVar4 = (puVar20->angles).xy;
+        puVar22->commandTime = puVar20->commandTime;
+        puVar22->inputTime = iVar7;
+        (puVar22->angles).xy = bVar4;
+        uVar5 = *(undefined8 *)((puVar20->weapon).stickerIndices + 1);
+        *(undefined8 *)((longlong)&puVar22->angles + 8) =
+             *(undefined8 *)((longlong)&puVar20->angles + 8);
+        *(undefined8 *)((puVar22->weapon).stickerIndices + 1) = uVar5;
+        uVar8 = (puVar20->weapon).weaponAttachments[0];
+        uVar9 = (puVar20->weapon).weaponAttachments[1];
+        uVar10 = (puVar20->weapon).weaponAttachments[2];
+        uVar11 = (puVar20->weapon).weaponAttachments[3];
+        uVar12 = (puVar20->weapon).weaponAttachments[4];
+        uVar13 = (puVar20->weapon).weaponAttachments[5];
+        uVar5 = *(undefined8 *)((puVar20->weapon).weaponAttachments + 6);
+        (puVar22->weapon).weaponOthers = (puVar20->weapon).weaponOthers;
+        (puVar22->weapon).weaponAttachments[0] = uVar8;
+        (puVar22->weapon).weaponAttachments[1] = uVar9;
+        (puVar22->weapon).weaponAttachments[2] = uVar10;
+        (puVar22->weapon).weaponAttachments[3] = uVar11;
+        (puVar22->weapon).weaponAttachments[4] = uVar12;
+        (puVar22->weapon).weaponAttachments[5] = uVar13;
+        *(undefined8 *)((puVar22->weapon).weaponAttachments + 6) = uVar5;
+        uVar5 = *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 9);
+        *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 1) =
+             *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 1);
+        *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 9) = uVar5;
+        uVar5 = *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 0x19);
+        *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 0x11) =
+             *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 0x11);
+        *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 0x19) = uVar5;
+        uVar14 = (puVar20->offHand).stickerIndices[0];
+        uVar15 = (puVar20->offHand).stickerIndices[1];
+        uVar16 = (puVar20->offHand).stickerIndices[2];
+        uVar5 = *(undefined8 *)((puVar20->offHand).stickerIndices + 3);
+        (puVar22->offHand).weaponIdx = (puVar20->offHand).weaponIdx;
+        (puVar22->offHand).stickerIndices[0] = uVar14;
+        (puVar22->offHand).stickerIndices[1] = uVar15;
+        (puVar22->offHand).stickerIndices[2] = uVar16;
+        *(undefined8 *)((puVar22->offHand).stickerIndices + 3) = uVar5;
+        uVar5 = *(undefined8 *)((puVar20->offHand).weaponAttachments + 10);
+        *(undefined8 *)((puVar22->offHand).weaponAttachments + 2) =
+             *(undefined8 *)((puVar20->offHand).weaponAttachments + 2);
+        *(undefined8 *)((puVar22->offHand).weaponAttachments + 10) = uVar5;
+        lVar23 = lVar23 + -1;
+        puVar20 = puVar2;
+        puVar22 = puVar1;
+      } while (lVar23 != 0);
       puVar1->buttons = puVar2->buttons;
     }
     else {
@@ -333,62 +334,62 @@ void __cdecl CL_InputMP_CreateNewCommands(LocalClientNum_t param_1)
     bVar17 = Com_UseConstantUserCommandTime();
     if (bVar17) {
       uVar19 = Com_GetUserCommandConstantMsec();
-      uVar3 = pCVar20->svCmdMaxDurationMsec;
+      uVar3 = cl->svCmdMaxDurationMsec;
       if ((int)uVar3 < (int)uVar19) {
         uVar19 = uVar3;
       }
-      uVar26 = (ulonglong)uVar19;
+      uVar25 = (ulonglong)uVar19;
       if (uVar19 < uVar3) {
-        uVar19 = ClActiveClient_GetCmdNumber((ClActiveClient *)pCVar20);
-        puVar27 = local_268;
-        lVar24 = 4;
-        if ((((&pCVar20->_padding_)[(ulonglong)(uVar19 & 0x7f) * 0x21] ^ local_138.buttons) &
+        uVar19 = ClActiveClient_GetCmdNumber((ClActiveClient *)cl);
+        puVar26 = local_268;
+        lVar23 = 4;
+        if ((((&cl->_padding_)[(ulonglong)(uVar19 & 0x7f) * 0x21] ^ local_138.buttons) &
             0x1000010004003cd) == 0) {
-          uVar26 = (ulonglong)uVar3;
+          uVar25 = (ulonglong)uVar3;
         }
-        for (; lVar24 != 0; lVar24 = lVar24 + -1) {
-          *puVar27 = 0;
-          puVar27 = puVar27 + 1;
+        for (; lVar23 != 0; lVar23 = lVar23 + -1) {
+          *puVar26 = 0;
+          puVar26 = puVar26 + 1;
         }
       }
-      uVar28 = uVar26 * 1000;
-      fVar29 = Com_GetTimescaleForSv();
-      fVar29 = fVar29 * (float)uVar28;
-      lVar24 = 0;
-      if ((9.223372e+18 <= fVar29) && (fVar29 = fVar29 - 9.223372e+18, fVar29 < 9.223372e+18)) {
-        lVar24 = -0x8000000000000000;
+      uVar27 = uVar25 * 1000;
+      fVar28 = Com_GetTimescaleForSv();
+      fVar28 = fVar28 * (float)uVar27;
+      lVar23 = 0;
+      if ((9.223372e+18 <= fVar28) && (fVar28 = fVar28 - 9.223372e+18, fVar28 < 9.223372e+18)) {
+        lVar23 = -0x8000000000000000;
       }
-      if (uVar28 <= (ulonglong)pCVar20->_padding_) {
-        CL_Input_CycleWeapon(param_1,&local_138);
-        CL_Input_HoldBreathHybridAndVZoomToggle(param_1,&local_138);
-        uVar22 = pCVar20->_padding_;
-        if (uVar28 <= uVar22) {
-          lVar25 = pCVar20->_padding_;
+      if (uVar27 <= (ulonglong)cl->_padding_) {
+        CL_Input_CycleWeapon(localClientNum,&local_138);
+        CL_Input_HoldBreathHybridAndVZoomToggle(localClientNum,&local_138);
+        uVar21 = cl->_padding_;
+        if (uVar27 <= uVar21) {
+          lVar24 = cl->_padding_;
           do {
-            lVar25 = lVar25 + (longlong)fVar29 + lVar24;
-            uVar22 = uVar22 + uVar26 * -1000;
-          } while (uVar28 <= uVar22);
-          pCVar20->_padding_ = uVar22;
-          pCVar20->_padding_ = lVar25;
+            lVar24 = lVar24 + (longlong)fVar28 + lVar23;
+            uVar21 = uVar21 + uVar25 * -1000;
+          } while (uVar27 <= uVar21);
+          cl->_padding_ = uVar21;
+          cl->_padding_ = lVar24;
         }
-        bVar17 = CL_Input_AddCommand((ClActiveClient *)pCVar20,&local_138);
+        bVar17 = CL_Input_AddCommand((ClActiveClient *)cl,&local_138);
         if (bVar17) {
-          CL_InputMP_ClearButtonsPressed(param_1,&local_158);
+          CL_InputMP_ClearButtonsPressed(localClientNum,&local_158);
         }
       }
-      fVar30 = Com_GetTimescaleForSv();
-      fVar29 = (float)pCVar20->_padding_;
-      if (pCVar20->_padding_ < 0) {
-        fVar29 = fVar29 + 1.8446744e+19;
+      fVar29 = Com_GetTimescaleForSv();
+      fVar28 = (float)cl->_padding_;
+      if (cl->_padding_ < 0) {
+        fVar28 = fVar28 + 1.8446744e+19;
       }
       CL_Input_SetExtrapolationCommand
-                ((ClActiveClient *)pCVar20,&local_138,(int)(fVar30 * fVar29 * 0.001));
+                ((ClActiveClient *)cl,&local_138,(int)(fVar29 * fVar28 * 0.001));
     }
     else {
-      CL_Input_CycleWeapon(param_1,&local_138);
-      CL_Input_HoldBreathHybridAndVZoomToggle(param_1,&local_138);
-      CL_Input_AddCommand((ClActiveClient *)pCVar20,&local_138);
-      CL_InputMP_ClearButtonsPressed(param_1,&local_158);
+      CL_Input_CycleWeapon(localClientNum,&local_138);
+      CL_Input_HoldBreathHybridAndVZoomToggle(localClientNum,&local_138);
+      CL_Input_AddCommand((ClActiveClient *)cl,&local_138);
+      CL_InputMP_ClearButtonsPressed(localClientNum,&local_158);
     }
   }
   return;
@@ -416,7 +417,7 @@ void __cdecl CL_InputMP_CreateNewCommands(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
+bool __cdecl CL_ScreenMP_DrawGameScene(bool *outFrameToggled)
 
 {
   bool bVar1;
@@ -432,9 +433,9 @@ bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
   int iVar11;
   clientMigState_t *pcVar12;
   int iVar13;
-  uint uVar14;
-  int iVar15;
-  bool bVar16;
+  uint drawType;
+  int viewCount;
+  bool bVar14;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -442,18 +443,18 @@ bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_scrn_mp.cpp",0x17b,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (bool *)0x0) {
+  if (outFrameToggled == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_scrn_mp.cpp",0x17c,
                        ASSERT_TYPE_ASSERT,"(outFrameToggled)","%s");
   }
   bVar1 = false;
-  uVar14 = 3;
+  drawType = 3;
   CgSoundSystemMP::ClearSoundPlaybackTracking();
   iVar4 = 0;
-  *param_1 = false;
+  *outFrameToggled = false;
   uVar6 = 0;
-  iVar15 = 0;
+  viewCount = 0;
   iVar13 = 0;
   if (0 < cl_maxLocalClients) {
     pbVar8 = cls.m_localClientsActive.isActive;
@@ -495,7 +496,7 @@ bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
       if ((*(connstate_t *)(pCVar10 + -0x1c) != CA_ACTIVE) || (bVar2 = R_IsSortPending(), bVar2)) {
         return false;
       }
-      iVar15 = iVar15 + 1;
+      viewCount = viewCount + 1;
       if (1 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
@@ -512,14 +513,14 @@ bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
       pCVar10 = pCVar10 + 0x1b8;
       iVar11 = iVar4;
     } while ((int)uVar6 < cl_maxLocalClients);
-    if (iVar15 != 0) {
+    if (viewCount != 0) {
       if (cl_maxLocalClients == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x150,
                            ASSERT_TYPE_ASSERT,"(cl_maxLocalClients)",
                            "%s\n\tMust be called after client allocation");
       }
-      if (iVar15 != cls.m_localClientsActive.activeCount) {
+      if (viewCount != cls.m_localClientsActive.activeCount) {
         if (cl_maxLocalClients == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x150,
@@ -540,18 +541,18 @@ bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
                            ASSERT_TYPE_ASSERT,"( ( frontendActiveCount == 1 ) )",
                            "( frontendActiveCount ) = %i");
       }
-      if (iVar15 != 1) {
+      if (viewCount != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_scrn_mp.cpp",0x1aa,
                            ASSERT_TYPE_ASSERT,"( frontendActiveCount ) == ( connectionActiveCount )"
                            ,"%s == %s\n\t%i, %i");
       }
     }
-    if (1 < iVar15) {
+    if (1 < viewCount) {
       R_SetInvViewScale(2.0);
     }
   }
-  R_SetupGlobalRenderingFeatures(iVar15,0 < iVar4);
+  R_SetupGlobalRenderingFeatures(viewCount,0 < iVar4);
   LVar7 = LOCAL_CLIENT_0;
   pcVar9 = &clientUIActives[0].migrationState;
   if (0 < cl_maxLocalClients) {
@@ -579,9 +580,9 @@ bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
   Physics_WaitForAllCommandsToFinish();
   LVar7 = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
-    bVar16 = cl_maxLocalClients != 0;
+    bVar14 = cl_maxLocalClients != 0;
     do {
-      if (!bVar16) {
+      if (!bVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x160,
                            ASSERT_TYPE_ASSERT,
@@ -607,15 +608,15 @@ bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
                            "(m_localClientsActive.firstActiveIndex != LOCAL_CLIENT_INVALID)",
                            "%s\n\tClient active data has not been setup");
       }
-      bVar16 = LVar7 == cls.m_localClientsActive.firstActiveIndex;
+      bVar14 = LVar7 == cls.m_localClientsActive.firstActiveIndex;
       iVar13 = iVar13 + 1;
-      if (iVar13 == iVar15) {
-        if (uVar14 != 3) {
-          uVar14 = 2;
+      if (iVar13 == viewCount) {
+        if (drawType != 3) {
+          drawType = 2;
         }
       }
       else {
-        uVar14 = (uint)(iVar13 == 1);
+        drawType = (uint)(iVar13 == 1);
       }
       CG_UpdateSSR(LVar7);
       CG_BlurScene_EnableCheck(LVar7);
@@ -633,17 +634,17 @@ bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
         bVar3 = CL_Demo_IsPlayingServer(LVar7);
         iVar4 = CG_ViewMP_DrawActiveFrame
                           (LVar7,pCVar5->serverTime,-(uint)bVar3 & SERVER,CUBEMAPSHOT_NONE,0,1,
-                           uVar14);
+                           drawType);
         if (iVar4 == 0) {
-          bVar16 = CL_IsLocalClientConnectionActiveForAnyServer(LVar7);
-          if (bVar16) {
+          bVar14 = CL_IsLocalClientConnectionActiveForAnyServer(LVar7);
+          if (bVar14) {
             CL_InputMP_CreateNewCommands(LVar7);
           }
           CL_InputMP_SavePredictedData(LVar7);
           iVar4 = CL_InputMP_ReadyToSendPacket(LVar7);
           if ((iVar4 != 0) &&
-             ((bVar16 = Com_GameMode_SupportsFeature(MP_ALLOW_SERVER_PAUSE_IF_ALONE), !bVar16 ||
-              (bVar16 = Com_MP_GetIsLocalServerPaused(), !bVar16)))) {
+             ((bVar14 = Com_GameMode_SupportsFeature(MP_ALLOW_SERVER_PAUSE_IF_ALONE), !bVar14 ||
+              (bVar14 = Com_MP_GetIsLocalServerPaused(), !bVar14)))) {
             CL_InputMP_WritePacket(LVar7);
           }
           goto LAB_141aaf80e;
@@ -651,7 +652,7 @@ bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
         UI_UpdateTime(LVar7,cls.realtime);
         R_AddCmdEndOfList();
         bVar2 = true;
-        if (bVar16) {
+        if (bVar14) {
           bVar1 = true;
         }
       }
@@ -659,15 +660,15 @@ bool __cdecl CL_ScreenMP_DrawGameScene(bool *param_1)
 LAB_141aaf80e:
         R_ResetGlobalViews();
         R_ToggleSmpFrame(LVar7);
-        R_IssueRenderCommandsBegin(uVar14);
+        R_IssueRenderCommandsBegin(drawType);
       }
-      if (iVar13 != iVar15) {
+      if (iVar13 != viewCount) {
         R_IssueRenderCommandsEnd();
       }
       LVar7 = LVar7 + LOCAL_CLIENT_1;
       pcVar9 = pcVar9 + 0x6e;
-      *param_1 = true;
-      bVar16 = LVar7 < (uint)cl_maxLocalClients;
+      *outFrameToggled = true;
+      bVar14 = LVar7 < (uint)cl_maxLocalClients;
     } while ((int)LVar7 < cl_maxLocalClients);
     if (((bVar2 != false) && (!bVar1)) && (bVar1 = SND_ExistsPendingRestore(), !bVar1)) {
       CL_Main_UpdateSound(false);

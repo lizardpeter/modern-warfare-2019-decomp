@@ -47,41 +47,41 @@
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
+void __cdecl DynEnt_WriteSaveGame(MemoryFile *memFile)
 
 {
   Physics_WorldId PVar1;
-  uint *puVar2;
-  XModel *pXVar3;
-  hknpWorld *phVar4;
-  int iVar5;
-  bool bVar6;
-  uint uVar7;
-  hknpBodyId hVar8;
-  DynEntityList *pDVar9;
-  DynEntityDef *pDVar10;
-  DynEntityClient *pDVar11;
-  HavokPhysicsWorld *pHVar12;
+  uint *p;
+  XModel *pXVar2;
+  hknpWorld *phVar3;
+  int iVar4;
+  bool bVar5;
+  uint uVar6;
+  hknpBodyId hVar7;
+  DynEntityList *pDVar8;
+  DynEntityDef *pDVar9;
+  DynEntityClient *pDVar10;
+  HavokPhysicsWorld *pHVar11;
   undefined4 extraout_var;
-  tmat34_t<vec4_t> *ptVar13;
+  tmat34_t<vec4_t> *ptVar12;
   undefined4 extraout_var_00;
-  DynEntityListId DVar14;
+  DynEntityListId DVar13;
+  DynEntityPose *p_00;
+  uchar *puVar14;
   DynEntityPose *pDVar15;
-  uchar *puVar16;
-  DynEntityPose *pDVar17;
-  DynEntityListId *pDVar18;
-  byte bVar19;
+  DynEntityListId *p_01;
+  byte bVar16;
+  uint uVar17;
+  DynEntityList *pDVar18;
+  char cVar19;
+  DynEntityBasis basis;
   uint uVar20;
-  DynEntityList *pDVar21;
-  char cVar22;
-  DynEntityBasis DVar23;
-  uint uVar24;
-  ulonglong uVar25;
-  ushort *puVar26;
-  int iVar27;
-  longlong lVar28;
-  float fVar29;
-  float fVar30;
+  ulonglong uVar21;
+  ushort *p_02;
+  int iVar22;
+  longlong lVar23;
+  float fVar24;
+  float fVar25;
   undefined1 auStackY_258 [32];
   byte local_218;
   DynEntityListId local_214 [2];
@@ -129,14 +129,14 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_258;
-  local_1a8 = param_1;
-  if (param_1 == (MemoryFile *)0x0) {
+  local_1a8 = memFile;
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp",0x26
                        ,ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  bVar6 = Sys_IsServerThread();
-  if (bVar6) {
+  bVar5 = Sys_IsServerThread();
+  if (bVar5) {
     if (SvGameGlobals::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_game_globals_sp.h",
@@ -170,34 +170,34 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                          0x34,ASSERT_TYPE_ASSERT,"(listCount == 0 || listId)","%s");
     }
   }
-  pDVar18 = local_1b0;
-  MemFile_WriteData(param_1,2,local_214);
+  p_01 = local_1b0;
+  MemFile_WriteData(memFile,2,local_214);
   local_1b4 = 0;
   if (local_214[0] != 0) {
-    fVar30 = 32.0;
-    fVar29 = 0.0;
+    fVar25 = 32.0;
+    fVar24 = 0.0;
     do {
-      uVar7 = local_1b4;
-      pDVar21 = (DynEntityList *)0x0;
-      MemFile_WriteData(param_1,2,pDVar18);
-      DVar14 = *pDVar18;
-      if (0x5ff < DVar14) {
+      uVar6 = local_1b4;
+      pDVar18 = (DynEntityList *)0x0;
+      MemFile_WriteData(memFile,2,p_01);
+      DVar13 = *p_01;
+      if (0x5ff < DVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x75,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( MAX_MAP_TRANSIENT_ZONES )",
                            "index doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)");
       }
-      pDVar9 = g_dynEntityLists + DVar14;
-      if (g_dynEntityLists[DVar14].index == DEFAULT_DYNENTITY_LIST_ID) {
-        pDVar9 = pDVar21;
+      pDVar8 = g_dynEntityLists + DVar13;
+      if (g_dynEntityLists[DVar13].index == DEFAULT_DYNENTITY_LIST_ID) {
+        pDVar8 = pDVar18;
       }
       local_1b8 = 0;
-      if (pDVar9 != (DynEntityList *)0x0) {
-        local_1b8 = pDVar9->dynEntCountTotal;
+      if (pDVar8 != (DynEntityList *)0x0) {
+        local_1b8 = pDVar8->dynEntCountTotal;
       }
-      local_178 = pDVar9;
-      MemFile_WriteData(param_1,4,&local_1b8);
+      local_178 = pDVar8;
+      MemFile_WriteData(memFile,4,&local_1b8);
       if (local_1b8 != 0) {
         Sys_ProfBeginNamedEvent(0xffff6347,"Per DynEntityList");
         if (2 < cl_maxLocalClients) {
@@ -210,23 +210,23 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
         local_188 = 0;
         if (0 < cl_maxLocalClients) {
           do {
-            lVar28 = local_188;
+            lVar23 = local_188;
             Sys_ProfBeginNamedEvent(0xffff6347,"Per Client");
-            uVar25 = 0;
+            uVar21 = 0;
             local_218 = 0;
             do {
-              cVar22 = (char)uVar25;
-              puVar2 = pDVar9->dynEntCount + uVar25;
-              local_160 = puVar2;
+              cVar19 = (char)uVar21;
+              p = pDVar8->dynEntCount + uVar21;
+              local_160 = p;
               Com_sprintf(local_d8,0x80,"Per Basis %i");
               Sys_ProfBeginNamedEvent(0xffff6347,local_d8);
-              MemFile_WriteData(param_1,4,puVar2);
-              if (*puVar2 != 0) {
+              MemFile_WriteData(memFile,4,p);
+              if (*p != 0) {
                 local_1bc = 0;
                 do {
-                  uVar7 = local_1bc;
-                  DVar14 = *pDVar18;
-                  if (0x5ff < DVar14) {
+                  uVar6 = local_1bc;
+                  DVar13 = *p_01;
+                  if (0x5ff < DVar13) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0x3a,ASSERT_TYPE_ASSERT,
@@ -243,9 +243,9 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                        "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  uVar24 = local_1bc >> 0x10;
-                  DVar23 = (DynEntityBasis)uVar25;
-                  if (DYNENT_BASIS_BRUSH < DVar23) {
+                  uVar20 = local_1bc >> 0x10;
+                  basis = (DynEntityBasis)uVar21;
+                  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xec,ASSERT_TYPE_ASSERT,
@@ -253,14 +253,14 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  pDVar9 = DynEnt_GetDynEntityList(*local_1b0);
-                  uVar20 = local_1bc;
-                  if (pDVar9 == (DynEntityList *)0x0) {
+                  pDVar8 = DynEnt_GetDynEntityList(*local_1b0);
+                  uVar17 = local_1bc;
+                  if (pDVar8 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xee,ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
                   }
-                  if (pDVar9->dynEntCount[uVar25] <= local_1bc) {
+                  if (pDVar8->dynEntCount[uVar21] <= local_1bc) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
                                        ,0xef,ASSERT_TYPE_ASSERT,
@@ -269,43 +269,43 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                        "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                       );
                   }
-                  pDVar10 = pDVar9->dynEntDefList[uVar25];
-                  if (pDVar10[local_1bc].type != DYNENT_TYPE_SCRIPTABLEPHYSICS) {
-                    local_208[0] = pDVar10[local_1bc].isTransient;
-                    MemFile_WriteData(param_1,1,local_208);
-                    if (pDVar10[uVar20].clientId[lVar28] == 0xffff) {
+                  pDVar9 = pDVar8->dynEntDefList[uVar21];
+                  if (pDVar9[local_1bc].type != DYNENT_TYPE_SCRIPTABLEPHYSICS) {
+                    local_208[0] = pDVar9[local_1bc].isTransient;
+                    MemFile_WriteData(memFile,1,local_208);
+                    if (pDVar9[uVar17].clientId[lVar23] == 0xffff) {
                       local_1c0[0] = 0;
-                      MemFile_WriteData(param_1,2,local_1c0);
+                      MemFile_WriteData(memFile,2,local_1c0);
                     }
                     else {
-                      uVar20 = uVar7 & 0x7ffff;
+                      uVar17 = uVar6 & 0x7ffff;
                       local_180 = (DynEntityClient *)
-                                  (CONCAT44(local_180._4_4_,uVar7) & 0xffffffff0007ffff);
-                      DVar14 = (ushort)((ushort)(((uint)DVar14 << 0x13) >> 0x10) | (ushort)uVar24)
+                                  (CONCAT44(local_180._4_4_,uVar6) & 0xffffffff0007ffff);
+                      DVar13 = (ushort)((ushort)(((uint)DVar13 << 0x13) >> 0x10) | (ushort)uVar20)
                                >> 3;
-                      pDVar10 = DynEnt_GetDef(DVar14,uVar20,DVar23);
-                      if (pDVar10 == (DynEntityDef *)0x0) {
+                      pDVar9 = DynEnt_GetDef(DVar13,uVar17,basis);
+                      if (pDVar9 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                            ,0x14e,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
                       }
-                      if (pDVar10->clientId[lVar28] == 0xffff) {
+                      if (pDVar9->clientId[lVar23] == 0xffff) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                            ,0x14f,ASSERT_TYPE_ASSERT,
                                            "(dynEntDef->clientId[localClientNum] != 0xFFFF)","%s");
                       }
-                      pDVar11 = DynEnt_GetClientFromClientId
-                                          ((LocalClientNum_t)pDVar21,pDVar10->clientId[lVar28],
-                                           DVar23);
-                      local_180 = pDVar11;
-                      pDVar10 = DynEnt_GetDef(DVar14,uVar20,DVar23);
-                      if (pDVar10 == (DynEntityDef *)0x0) {
+                      pDVar10 = DynEnt_GetClientFromClientId
+                                          ((LocalClientNum_t)pDVar18,pDVar9->clientId[lVar23],basis)
+                      ;
+                      local_180 = pDVar10;
+                      pDVar9 = DynEnt_GetDef(DVar13,uVar17,basis);
+                      if (pDVar9 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                            ,0xc3,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
                       }
-                      if (pDVar10->clientId[lVar28] == 0xffff) {
+                      if (pDVar9->clientId[lVar23] == 0xffff) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                            ,0xc4,ASSERT_TYPE_ASSERT,
@@ -319,7 +319,7 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                           );
                       }
-                      if (DYNENT_BASIS_BRUSH < DVar23) {
+                      if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                            ,0xb9,ASSERT_TYPE_ASSERT,
@@ -327,13 +327,13 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                            "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)"
                                           );
                       }
-                      if (g_dynEntPoseLists[lVar28][uVar25] == (DynEntityPose *)0x0) {
+                      if (g_dynEntPoseLists[lVar23][uVar21] == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                            ,0xba,ASSERT_TYPE_ASSERT,
                                            "(g_dynEntPoseLists[localClientNum][basis])","%s");
                       }
-                      if (g_dynEntClientEntsAllocCount[lVar28][uVar25] <= pDVar10->clientId[lVar28])
+                      if (g_dynEntClientEntsAllocCount[lVar23][uVar21] <= pDVar9->clientId[lVar23])
                       {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -343,35 +343,35 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                            "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                                           );
                       }
-                      pDVar17 = g_dynEntPoseLists[lVar28][uVar25] + pDVar10->clientId[lVar28];
-                      if (pDVar11 == (DynEntityClient *)0x0) {
+                      pDVar15 = g_dynEntPoseLists[lVar23][uVar21] + pDVar9->clientId[lVar23];
+                      if (pDVar10 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                            ,0x76,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
                       }
-                      if (pDVar17 == (DynEntityPose *)0x0) {
+                      if (pDVar15 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                            ,0x77,ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
                       }
-                      puVar26 = &pDVar11->flags;
-                      if (pDVar11->flags == 0) {
+                      p_02 = &pDVar10->flags;
+                      if (pDVar10->flags == 0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                            ,0x78,ASSERT_TYPE_ASSERT,"(dynEntClient->flags != 0)",
                                            "%s");
                       }
-                      MemFile_WriteData(param_1,2,puVar26);
-                      MemFile_WriteData(param_1,0x1c,&pDVar17->pose);
-                      MemFile_WriteData(param_1,0xc,&pDVar17->bounds);
-                      MemFile_WriteData(param_1,0xc,&(pDVar17->bounds).halfSize);
-                      local_200[0] = pDVar17->numParts;
-                      MemFile_WriteData(param_1,1,local_200);
-                      local_1f8[0] = pDVar17->detailBodyToBoneMapCached;
-                      MemFile_WriteData(param_1,1,local_1f8);
-                      bVar19 = 0;
-                      if (pDVar17->numParts != '\0') {
-                        if (pDVar17->numParts == '\0') {
+                      MemFile_WriteData(memFile,2,p_02);
+                      MemFile_WriteData(memFile,0x1c,&pDVar15->pose);
+                      MemFile_WriteData(memFile,0xc,&pDVar15->bounds);
+                      MemFile_WriteData(memFile,0xc,&(pDVar15->bounds).halfSize);
+                      local_200[0] = pDVar15->numParts;
+                      MemFile_WriteData(memFile,1,local_200);
+                      local_1f8[0] = pDVar15->detailBodyToBoneMapCached;
+                      MemFile_WriteData(memFile,1,local_1f8);
+                      bVar16 = 0;
+                      if (pDVar15->numParts != '\0') {
+                        if (pDVar15->numParts == '\0') {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                              ,0xdb,ASSERT_TYPE_ASSERT,
@@ -381,10 +381,10 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                             );
                         }
                         do {
-                          pDVar15 = pDVar17;
-                          if (bVar19 != 0) {
-                            if (g_dynEntExtraPosePartsAllocCount[lVar28] <=
-                                (pDVar17->posePart1FirstIndex - 1) + (uint)bVar19) {
+                          p_00 = pDVar15;
+                          if (bVar16 != 0) {
+                            if (g_dynEntExtraPosePartsAllocCount[lVar23] <=
+                                (pDVar15->posePart1FirstIndex - 1) + (uint)bVar16) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                                  ,0xe1,ASSERT_TYPE_ASSERT,
@@ -393,18 +393,18 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                                  "pose->posePart1FirstIndex + localPoseIdx - 1 doesn\'t index g_dynEntExtraPosePartsAllocCount[localClientNum]\n\t%i not in [0, %i)"
                                                 );
                             }
-                            pDVar15 = (DynEntityPose *)
-                                      (g_dynEntPoseExtraParts[lVar28] +
-                                      ((bVar19 - 1) + pDVar17->posePart1FirstIndex));
+                            p_00 = (DynEntityPose *)
+                                   (g_dynEntPoseExtraParts[lVar23] +
+                                   ((bVar16 - 1) + pDVar15->posePart1FirstIndex));
                           }
-                          if (pDVar15 == (DynEntityPose *)0x0) {
+                          if (p_00 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                                ,0x87,ASSERT_TYPE_ASSERT,"(posePart)","%s");
                           }
-                          MemFile_WriteData(param_1,0x1c,pDVar15);
-                          if (pDVar17->detailBodyToBoneMapCached != false) {
-                            if (pDVar17->numParts <= bVar19) {
+                          MemFile_WriteData(memFile,0x1c,p_00);
+                          if (pDVar15->detailBodyToBoneMapCached != false) {
+                            if (pDVar15->numParts <= bVar16) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                                  ,0x105,ASSERT_TYPE_ASSERT,
@@ -413,12 +413,12 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                                  "bodyIdx doesn\'t index pose->numParts\n\t%i not in [0, %i)"
                                                 );
                             }
-                            if (bVar19 == 0) {
-                              puVar16 = &pDVar17->detailBodyToBoneMap0;
+                            if (bVar16 == 0) {
+                              puVar14 = &pDVar15->detailBodyToBoneMap0;
                             }
                             else {
-                              if (g_dynEntExtraPosePartsAllocCount[lVar28] <=
-                                  (pDVar17->posePart1FirstIndex - 1) + (uint)bVar19) {
+                              if (g_dynEntExtraPosePartsAllocCount[lVar23] <=
+                                  (pDVar15->posePart1FirstIndex - 1) + (uint)bVar16) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -428,39 +428,39 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                                   "pose->posePart1FirstIndex + bodyIdx - 1 doesn\'t index g_dynEntExtraPosePartsAllocCount[localClientNum]\n\t%i not in [0, %i)"
                                                   );
                               }
-                              puVar16 = g_dynEntPoseExtraDetailBodyToBoneMap[lVar28] +
-                                        ((bVar19 - 1) + pDVar17->posePart1FirstIndex);
+                              puVar14 = g_dynEntPoseExtraDetailBodyToBoneMap[lVar23] +
+                                        ((bVar16 - 1) + pDVar15->posePart1FirstIndex);
                             }
-                            if (puVar16 == (uchar *)0x0) {
+                            if (puVar14 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                                  ,0x8d,ASSERT_TYPE_ASSERT,"(detailToBodyBoneIdx)",
                                                  "%s");
                             }
-                            local_1f0[0] = *puVar16;
-                            MemFile_WriteData(param_1,1,local_1f0);
+                            local_1f0[0] = *puVar14;
+                            MemFile_WriteData(memFile,1,local_1f0);
                           }
-                          bVar19 = bVar19 + 1;
-                        } while (bVar19 < pDVar17->numParts);
-                        puVar26 = &local_180->flags;
-                        pDVar11 = local_180;
+                          bVar16 = bVar16 + 1;
+                        } while (bVar16 < pDVar15->numParts);
+                        p_02 = &local_180->flags;
+                        pDVar10 = local_180;
                       }
-                      local_1e8[0] = pDVar17->cachedActive;
-                      MemFile_WriteData(param_1,1,local_1e8);
-                      pXVar3 = pDVar11->activeModel;
-                      local_1e0[0] = pXVar3 != (XModel *)0x0;
-                      MemFile_WriteData(param_1,1,local_1e0);
-                      if (pXVar3 != (XModel *)0x0) {
-                        MemFile_WriteCString(param_1,pXVar3->name);
+                      local_1e8[0] = pDVar15->cachedActive;
+                      MemFile_WriteData(memFile,1,local_1e8);
+                      pXVar2 = pDVar10->activeModel;
+                      local_1e0[0] = pXVar2 != (XModel *)0x0;
+                      MemFile_WriteData(memFile,1,local_1e0);
+                      if (pXVar2 != (XModel *)0x0) {
+                        MemFile_WriteCString(memFile,pXVar2->name);
                       }
-                      if ((*puVar26 & 2) != 0) {
-                        local_1d8[0] = pDVar11->physicsSystemId != 0xffffffff;
-                        MemFile_WriteData(param_1,1,local_1d8);
-                        uVar24 = local_210;
-                        uVar7 = pDVar11->physicsSystemId;
-                        if (uVar7 != 0xffffffff) {
-                          iVar5 = local_210 * 3;
-                          PVar1 = iVar5 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+                      if ((*p_02 & 2) != 0) {
+                        local_1d8[0] = pDVar10->physicsSystemId != 0xffffffff;
+                        MemFile_WriteData(memFile,1,local_1d8);
+                        uVar20 = local_210;
+                        uVar6 = pDVar10->physicsSystemId;
+                        if (uVar6 != 0xffffffff) {
+                          iVar4 = local_210 * 3;
+                          PVar1 = iVar4 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
                           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -477,7 +477,7 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies with invalid world index %i"
                                               );
                           }
-                          if (uVar7 == 0xffffffff) {
+                          if (uVar6 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                                ,0x49,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)"
@@ -485,7 +485,7 @@ void __cdecl DynEnt_WriteSaveGame(MemoryFile *param_1)
                                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies with invalid Instance in world %i"
                                               );
                           }
-                          if ((g_physicsClientWorldsCreated == 0) && (iVar5 + 1U < 6)) {
+                          if ((g_physicsClientWorldsCreated == 0) && (iVar4 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                                ,0x4a,ASSERT_TYPE_ASSERT,
@@ -516,7 +516,7 @@ LAB_141fd4648:
                                                "%s\n\tHavok Physics: Trying to Get Number of Rigid Bodies with invalid world index %i"
                                               );
                           }
-                          if (uVar7 == 0xffffffff) {
+                          if (uVar6 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                                ,0x7c,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)"
@@ -524,8 +524,8 @@ LAB_141fd4648:
                                                "%s\n\tHavok Physics: Trying to Get Number of Rigid Bodies with invalid index in world %i"
                                               );
                           }
-                          pHVar12 = HavokPhysics_GetConstWorld(PVar1);
-                          if (pHVar12->world == (hknpWorld *)0x0) {
+                          pHVar11 = HavokPhysics_GetConstWorld(PVar1);
+                          if (pHVar11->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                                ,0x80,ASSERT_TYPE_ASSERT,"(havokPhysicsWorld->world)"
@@ -533,13 +533,13 @@ LAB_141fd4648:
                                                "%s\n\tHavokPhysics Get rigid Body count %i: world is NULL"
                                               );
                           }
-                          uVar7 = HavokPhysicsInstanceManager_GetBodyCount
-                                            (&pHVar12->instanceManager,uVar7);
-                          local_1a0[0] = uVar7;
+                          uVar6 = HavokPhysicsInstanceManager_GetBodyCount
+                                            (&pHVar11->instanceManager,uVar6);
+                          local_1a0[0] = uVar6;
                           MemFile_WriteData(local_1a8,4,local_1a0);
-                          iVar27 = 0;
-                          param_1 = local_1a8;
-                          if (0 < (int)uVar7) {
+                          iVar22 = 0;
+                          memFile = local_1a8;
+                          if (0 < (int)uVar6) {
                             do {
                               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -559,7 +559,7 @@ LAB_141fd4648:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                                                   );
                               }
-                              if (pDVar11->physicsSystemId == 0xffffffff) {
+                              if (pDVar10->physicsSystemId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -568,7 +568,7 @@ LAB_141fd4648:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                                                   );
                               }
-                              if ((g_physicsClientWorldsCreated == 0) && (iVar5 + 1U < 6)) {
+                              if ((g_physicsClientWorldsCreated == 0) && (iVar4 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -589,13 +589,13 @@ LAB_141fd4648:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                                                   );
                               }
-                              hVar8 = HavokPhysics_GetRigidBodyID
+                              hVar7 = HavokPhysics_GetRigidBodyID
                                                 ((Physics_WorldId)local_168,PVar1,
-                                                 pDVar11->physicsSystemId);
-                              hVar8.m_serialAndIndex =
-                                   *(uint *)CONCAT44(extraout_var,hVar8.m_serialAndIndex);
-                              uVar24 = hVar8.m_serialAndIndex & 0xffffff;
-                              if (uVar24 == 0xffffff) {
+                                                 pDVar10->physicsSystemId);
+                              hVar7.m_serialAndIndex =
+                                   *(uint *)CONCAT44(extraout_var,hVar7.m_serialAndIndex);
+                              uVar20 = hVar7.m_serialAndIndex & 0xffffff;
+                              if (uVar20 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
@@ -604,9 +604,9 @@ LAB_141fd4648:
                               }
                               local_f8._0_12_ = ZEXT812(0);
                               local_f8.v[3] = 0.0;
-                              local_158 = fVar29;
-                              local_154 = fVar29;
-                              local_150 = fVar29;
+                              local_158 = fVar24;
+                              local_154 = fVar24;
+                              local_150 = fVar24;
                               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
@@ -626,7 +626,7 @@ LAB_141fd4648:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body Transform with invalid world index %i"
                                                   );
                               }
-                              if (uVar24 == 0xffffff) {
+                              if (uVar20 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -635,7 +635,7 @@ LAB_141fd4648:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body Transform with invalid Body in world %i"
                                                   );
                               }
-                              if ((g_physicsClientWorldsCreated == 0) && (iVar5 + 1U < 6)) {
+                              if ((g_physicsClientWorldsCreated == 0) && (iVar4 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -666,7 +666,7 @@ LAB_141fd4648:
                                                   "%s\n\tHavok Physics: Trying to Get Rigid Body Transform with invalid world index %i"
                                                   );
                               }
-                              if (uVar24 == 0xffffff) {
+                              if (uVar20 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -674,9 +674,9 @@ LAB_141fd4648:
                                                   "%s\n\tHavok Physics: Trying to Get Rigid Body Transform with invalid body id for world %i"
                                                   );
                               }
-                              pHVar12 = HavokPhysics_GetConstWorld(PVar1);
-                              phVar4 = pHVar12->world;
-                              if (phVar4 == (hknpWorld *)0x0) {
+                              pHVar11 = HavokPhysics_GetConstWorld(PVar1);
+                              phVar3 = pHVar11->world;
+                              if (phVar3 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -684,22 +684,22 @@ LAB_141fd4648:
                                                   "%s\n\tHavokPhysics Get rigid Body Transform %i: world is NULL"
                                                   );
                               }
-                              ptVar13 = (tmat34_t<vec4_t> *)
-                                        (**(code **)(*(longlong *)&phVar4->field_0x20 + 0x80))
-                                                  (&phVar4->field_0x20,hVar8.m_serialAndIndex);
-                              local_158 = fVar30 * *(float *)(ptVar13 + 1);
-                              local_154 = fVar30 * *(float *)((longlong)ptVar13 + 0x34);
-                              local_150 = fVar30 * *(float *)((longlong)ptVar13 + 0x38);
-                              Axis34ToQuat(ptVar13,&local_f8);
-                              param_1 = local_1a8;
+                              ptVar12 = (tmat34_t<vec4_t> *)
+                                        (**(code **)(*(longlong *)&phVar3->field_0x20 + 0x80))
+                                                  (&phVar3->field_0x20,hVar7.m_serialAndIndex);
+                              local_158 = fVar25 * *(float *)(ptVar12 + 1);
+                              local_154 = fVar25 * *(float *)((longlong)ptVar12 + 0x34);
+                              local_150 = fVar25 * *(float *)((longlong)ptVar12 + 0x38);
+                              Axis34ToQuat(ptVar12,&local_f8);
+                              memFile = local_1a8;
                               MemFile_WriteData(local_1a8,0xc,&local_158);
-                              MemFile_WriteData(param_1,0x10,&local_f8);
-                              local_148 = fVar29;
-                              local_144 = fVar29;
-                              local_140 = fVar29;
-                              local_138 = fVar29;
-                              local_134 = fVar29;
-                              local_130 = fVar29;
+                              MemFile_WriteData(memFile,0x10,&local_f8);
+                              local_148 = fVar24;
+                              local_144 = fVar24;
+                              local_140 = fVar24;
+                              local_138 = fVar24;
+                              local_134 = fVar24;
+                              local_130 = fVar24;
                               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
@@ -719,7 +719,7 @@ LAB_141fd4648:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body LinAngVel with invalid world index %i"
                                                   );
                               }
-                              if (uVar24 == 0xffffff) {
+                              if (uVar20 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -729,30 +729,30 @@ LAB_141fd4648:
                                                   );
                               }
                               HavokPhysics_GetRigidBodyLinAngVel
-                                        (PVar1,hVar8,(hkVector4f *)&local_118,
+                                        (PVar1,hVar7,(hkVector4f *)&local_118,
                                          (hkVector4f *)&local_108);
-                              local_144 = fVar30 * local_118.m128_f32[1];
-                              local_148 = fVar30 * local_118.m128_f32[0];
-                              local_140 = fVar30 * local_118.m128_f32[2];
+                              local_144 = fVar25 * local_118.m128_f32[1];
+                              local_148 = fVar25 * local_118.m128_f32[0];
+                              local_140 = fVar25 * local_118.m128_f32[2];
                               local_138 = local_108.m128_f32[0];
                               local_130 = local_108.m128_f32[2];
                               local_134 = local_108.m128_f32[1];
-                              MemFile_WriteData(param_1,0xc,&local_148);
-                              MemFile_WriteData(param_1,0xc,&local_138);
-                              local_1d0[0] = Physics_IsRigidBodyActive(PVar1,hVar8.m_serialAndIndex)
+                              MemFile_WriteData(memFile,0xc,&local_148);
+                              MemFile_WriteData(memFile,0xc,&local_138);
+                              local_1d0[0] = Physics_IsRigidBodyActive(PVar1,hVar7.m_serialAndIndex)
                               ;
-                              MemFile_WriteData(param_1,1,local_1d0);
-                              iVar27 = iVar27 + 1;
-                              uVar24 = local_210;
-                            } while (iVar27 < (int)uVar7);
+                              MemFile_WriteData(memFile,1,local_1d0);
+                              iVar22 = iVar22 + 1;
+                              uVar20 = local_210;
+                            } while (iVar22 < (int)uVar6);
                           }
                         }
-                        local_1c8[0] = pDVar11->physicsSystemDetailId != 0xffffffff;
-                        MemFile_WriteData(param_1,1,local_1c8);
-                        uVar7 = pDVar11->physicsSystemDetailId;
-                        if (uVar7 != 0xffffffff) {
-                          iVar5 = uVar24 * 3;
-                          PVar1 = iVar5 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+                        local_1c8[0] = pDVar10->physicsSystemDetailId != 0xffffffff;
+                        MemFile_WriteData(memFile,1,local_1c8);
+                        uVar6 = pDVar10->physicsSystemDetailId;
+                        if (uVar6 != 0xffffffff) {
+                          iVar4 = uVar20 * 3;
+                          PVar1 = iVar4 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
                           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -769,7 +769,7 @@ LAB_141fd4648:
                                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies with invalid world index %i"
                                               );
                           }
-                          if (uVar7 == 0xffffffff) {
+                          if (uVar6 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                                ,0x49,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)"
@@ -777,7 +777,7 @@ LAB_141fd4648:
                                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies with invalid Instance in world %i"
                                               );
                           }
-                          if ((g_physicsClientWorldsCreated == 0) && (iVar5 + 2U < 6)) {
+                          if ((g_physicsClientWorldsCreated == 0) && (iVar4 + 2U < 6)) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                                ,0x4a,ASSERT_TYPE_ASSERT,
@@ -808,7 +808,7 @@ LAB_141fd4ea3:
                                                "%s\n\tHavok Physics: Trying to Get Number of Rigid Bodies with invalid world index %i"
                                               );
                           }
-                          if (uVar7 == 0xffffffff) {
+                          if (uVar6 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                                ,0x7c,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)"
@@ -816,8 +816,8 @@ LAB_141fd4ea3:
                                                "%s\n\tHavok Physics: Trying to Get Number of Rigid Bodies with invalid index in world %i"
                                               );
                           }
-                          pHVar12 = HavokPhysics_GetConstWorld(PVar1);
-                          if (pHVar12->world == (hknpWorld *)0x0) {
+                          pHVar11 = HavokPhysics_GetConstWorld(PVar1);
+                          if (pHVar11->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                                ,0x80,ASSERT_TYPE_ASSERT,"(havokPhysicsWorld->world)"
@@ -825,12 +825,12 @@ LAB_141fd4ea3:
                                                "%s\n\tHavokPhysics Get rigid Body count %i: world is NULL"
                                               );
                           }
-                          uVar7 = HavokPhysicsInstanceManager_GetBodyCount
-                                            (&pHVar12->instanceManager,uVar7);
-                          local_198[0] = uVar7;
-                          MemFile_WriteData(param_1,4,local_198);
-                          iVar27 = 0;
-                          if (0 < (int)uVar7) {
+                          uVar6 = HavokPhysicsInstanceManager_GetBodyCount
+                                            (&pHVar11->instanceManager,uVar6);
+                          local_198[0] = uVar6;
+                          MemFile_WriteData(memFile,4,local_198);
+                          iVar22 = 0;
+                          if (0 < (int)uVar6) {
                             do {
                               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -850,7 +850,7 @@ LAB_141fd4ea3:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                                                   );
                               }
-                              if (pDVar11->physicsSystemDetailId == 0xffffffff) {
+                              if (pDVar10->physicsSystemDetailId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -859,7 +859,7 @@ LAB_141fd4ea3:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                                                   );
                               }
-                              if ((g_physicsClientWorldsCreated == 0) && (iVar5 + 2U < 6)) {
+                              if ((g_physicsClientWorldsCreated == 0) && (iVar4 + 2U < 6)) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -880,12 +880,12 @@ LAB_141fd4ea3:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                                                   );
                               }
-                              hVar8 = HavokPhysics_GetRigidBodyID
+                              hVar7 = HavokPhysics_GetRigidBodyID
                                                 ((Physics_WorldId)local_170,PVar1,
-                                                 pDVar11->physicsSystemDetailId);
-                              uVar24 = *(uint *)CONCAT44(extraout_var_00,hVar8.m_serialAndIndex);
-                              uVar20 = uVar24 & 0xffffff;
-                              if (uVar20 == 0xffffff) {
+                                                 pDVar10->physicsSystemDetailId);
+                              uVar20 = *(uint *)CONCAT44(extraout_var_00,hVar7.m_serialAndIndex);
+                              uVar17 = uVar20 & 0xffffff;
+                              if (uVar17 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
@@ -911,7 +911,7 @@ LAB_141fd4ea3:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body Transform with invalid world index %i"
                                                   );
                               }
-                              if (uVar20 == 0xffffff) {
+                              if (uVar17 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -920,7 +920,7 @@ LAB_141fd4ea3:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body Transform with invalid Body in world %i"
                                                   );
                               }
-                              if ((g_physicsClientWorldsCreated == 0) && (iVar5 + 2U < 6)) {
+                              if ((g_physicsClientWorldsCreated == 0) && (iVar4 + 2U < 6)) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -951,7 +951,7 @@ LAB_141fd4ea3:
                                                   "%s\n\tHavok Physics: Trying to Get Rigid Body Transform with invalid world index %i"
                                                   );
                               }
-                              if (uVar20 == 0xffffff) {
+                              if (uVar17 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -959,9 +959,9 @@ LAB_141fd4ea3:
                                                   "%s\n\tHavok Physics: Trying to Get Rigid Body Transform with invalid body id for world %i"
                                                   );
                               }
-                              pHVar12 = HavokPhysics_GetConstWorld(PVar1);
-                              phVar4 = pHVar12->world;
-                              if (phVar4 == (hknpWorld *)0x0) {
+                              pHVar11 = HavokPhysics_GetConstWorld(PVar1);
+                              phVar3 = pHVar11->world;
+                              if (phVar3 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -969,47 +969,47 @@ LAB_141fd4ea3:
                                                   "%s\n\tHavokPhysics Get rigid Body Transform %i: world is NULL"
                                                   );
                               }
-                              ptVar13 = (tmat34_t<vec4_t> *)
-                                        (**(code **)(*(longlong *)&phVar4->field_0x20 + 0x80))
-                                                  (&phVar4->field_0x20,uVar24);
-                              local_128 = fVar30 * *(float *)(ptVar13 + 1);
-                              local_124 = fVar30 * *(float *)((longlong)ptVar13 + 0x34);
-                              local_120 = fVar30 * *(float *)((longlong)ptVar13 + 0x38);
-                              Axis34ToQuat(ptVar13,&local_e8);
-                              MemFile_WriteData(param_1,0xc,&local_128);
-                              MemFile_WriteData(param_1,0x10,&local_e8);
-                              iVar27 = iVar27 + 1;
-                            } while (iVar27 < (int)uVar7);
+                              ptVar12 = (tmat34_t<vec4_t> *)
+                                        (**(code **)(*(longlong *)&phVar3->field_0x20 + 0x80))
+                                                  (&phVar3->field_0x20,uVar20);
+                              local_128 = fVar25 * *(float *)(ptVar12 + 1);
+                              local_124 = fVar25 * *(float *)((longlong)ptVar12 + 0x34);
+                              local_120 = fVar25 * *(float *)((longlong)ptVar12 + 0x38);
+                              Axis34ToQuat(ptVar12,&local_e8);
+                              MemFile_WriteData(memFile,0xc,&local_128);
+                              MemFile_WriteData(memFile,0x10,&local_e8);
+                              iVar22 = iVar22 + 1;
+                            } while (iVar22 < (int)uVar6);
                           }
                         }
                       }
-                      pDVar21 = (DynEntityList *)(ulonglong)local_210;
-                      uVar25 = (ulonglong)local_218;
+                      pDVar18 = (DynEntityList *)(ulonglong)local_210;
+                      uVar21 = (ulonglong)local_218;
                     }
                   }
-                  cVar22 = (char)uVar25;
+                  cVar19 = (char)uVar21;
                   local_1bc = local_1bc + 1;
-                  pDVar18 = local_1b0;
-                  lVar28 = local_188;
+                  p_01 = local_1b0;
+                  lVar23 = local_188;
                 } while (local_1bc < *local_160);
               }
               Sys_ProfEndNamedEvent();
-              pDVar9 = local_178;
-              local_218 = cVar22 + 1;
-              uVar25 = (ulonglong)local_218;
+              pDVar8 = local_178;
+              local_218 = cVar19 + 1;
+              uVar21 = (ulonglong)local_218;
             } while (local_218 < 2);
             Sys_ProfEndNamedEvent();
-            local_210 = (int)pDVar21 + 1;
-            pDVar21 = (DynEntityList *)(ulonglong)local_210;
-            local_188 = lVar28 + 1;
-            uVar7 = local_1b4;
+            local_210 = (int)pDVar18 + 1;
+            pDVar18 = (DynEntityList *)(ulonglong)local_210;
+            local_188 = lVar23 + 1;
+            uVar6 = local_1b4;
           } while ((int)local_210 < cl_maxLocalClients);
         }
         Sys_ProfEndNamedEvent();
       }
-      local_1b4 = uVar7 + 1;
-      pDVar18 = pDVar18 + 1;
-      local_1b0 = pDVar18;
+      local_1b4 = uVar6 + 1;
+      p_01 = p_01 + 1;
+      local_1b0 = p_01;
     } while (local_1b4 < local_214[0]);
   }
   Sys_ProfEndNamedEvent();
@@ -1074,7 +1074,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
+void __cdecl DynEnt_ReadSaveGame(MemoryFile *memFile)
 
 {
   hknpWorld *phVar1;
@@ -1091,52 +1091,52 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
   DynEntityDef *pDVar12;
   XAssetHeader *pXVar13;
   XAssetHeader *pXVar14;
-  char *pcVar15;
-  XAssetHeader XVar16;
-  cmodel_t *pcVar17;
-  XModel *pXVar18;
+  char *givenName;
+  XAssetHeader XVar15;
+  cmodel_t *pcVar16;
+  XModel *detailModel;
   undefined4 extraout_var;
-  HavokPhysicsWorld *pHVar19;
+  HavokPhysicsWorld *pHVar17;
   undefined4 extraout_var_00;
-  byte bVar20;
-  ushort uVar21;
-  ushort uVar22;
-  PhysicsAsset *pPVar23;
-  uint uVar24;
-  Physics_WorldId PVar25;
+  byte bVar18;
+  ushort uVar19;
+  ushort uVar20;
+  PhysicsAsset *physicsAsset;
+  uint uVar21;
+  Physics_WorldId PVar22;
+  DynEntityPose *p;
+  uchar *puVar23;
+  char cVar24;
+  int iVar25;
   DynEntityPose *pDVar26;
-  uchar *puVar27;
-  char cVar28;
-  int iVar29;
-  DynEntityPose *pDVar30;
+  float fVar27;
+  LocalClientNum_t LVar28;
+  XModel *baseModel;
+  DynEntityDef *pDVar29;
+  longlong lVar30;
   float fVar31;
-  LocalClientNum_t LVar32;
-  XModel *pXVar33;
-  DynEntityDef *pDVar34;
-  longlong lVar35;
-  float fVar36;
-  MemoryFile *pMVar37;
-  float fVar38;
-  float fVar39;
-  float fVar40;
-  float fVar41;
+  MemoryFile *memFile_00;
+  float fVar32;
+  float fVar33;
+  float fVar34;
+  float fVar35;
   undefined1 extraout_var_01 [60];
   undefined1 extraout_var_02 [60];
   undefined1 extraout_var_03 [60];
   undefined1 extraout_var_04 [60];
-  undefined1 auVar42 [16];
-  float fVar43;
+  undefined1 auVar36 [16];
+  float fVar37;
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
   undefined1 in_ZMM8 [64];
   undefined1 in_ZMM9 [64];
-  undefined1 auVar44 [64];
+  undefined1 auVar38 [64];
   undefined1 in_ZMM10 [64];
-  undefined1 auVar45 [64];
+  undefined1 auVar39 [64];
   undefined1 in_ZMM11 [64];
-  undefined1 auVar46 [64];
+  undefined1 auVar40 [64];
   undefined1 in_ZMM12 [64];
-  undefined1 auVar47 [64];
+  undefined1 auVar41 [64];
   undefined1 auStackY_228 [32];
   DynEntityBasis local_1d8;
   ushort local_1d4 [2];
@@ -1199,8 +1199,8 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
   
   pdVar5 = DCONST_DVARBOOL_dynEnt_spatialEnabled;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_228;
-  local_1a0 = param_1;
-  if (param_1 == (MemoryFile *)0x0) {
+  local_1a0 = memFile;
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp",0xef
                        ,ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -1211,9 +1211,9 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_dynEnt_spatialEnabled);
-  cVar28 = (pdVar5->current).enabled;
-  local_1cc = cVar28;
-  MemFile_ReadData(param_1,2,local_1c8);
+  cVar24 = (pdVar5->current).enabled;
+  local_1cc = cVar24;
+  MemFile_ReadData(memFile,2,local_1c8);
   DVar8 = 0;
   if (cm.mapEnts != (MapEnts *)0x0) {
     DVar8 = (cm.mapEnts)->dynEntityListsCount;
@@ -1236,9 +1236,9 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
     local_98 = in_ZMM12._0_16_;
     local_170 = (uint)local_1c8[0];
     do {
-      MemFile_ReadData(param_1,2,local_1c8);
+      MemFile_ReadData(memFile,2,local_1c8);
       DVar8 = local_1c8[0];
-      MemFile_ReadData(param_1,4,&local_16c);
+      MemFile_ReadData(memFile,4,&local_16c);
       if (0x5ff < DVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0x75,
@@ -1278,9 +1278,9 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
         if (0 < cl_maxLocalClients) {
           do {
             local_1d8 = DYNENT_BASIS_MODEL;
-            lVar35 = local_198;
+            lVar30 = local_198;
             do {
-              MemFile_ReadData(param_1,4,&local_18c);
+              MemFile_ReadData(memFile,4,&local_18c);
               local_150 = (ulonglong)local_1d8;
               if (local_18c != pDVar11->dynEntCount[local_150]) {
                     /* WARNING: Subroutine does not return */
@@ -1314,8 +1314,8 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                        "localId doesn\'t index DYNENTS_PER_DYNENTITY_LIST_MAX_COUNT\n\t%i not in [0, %i)"
                                       );
                   }
-                  fVar36 = (float)(local_178 | local_190);
-                  local_1a4 = fVar36;
+                  fVar31 = (float)(local_178 | local_190);
+                  local_1a4 = fVar31;
                   if (DYNENT_BASIS_BRUSH < local_1d8) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h"
@@ -1339,37 +1339,37 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                        "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                                       );
                   }
-                  pDVar34 = pDVar11->dynEntDefList[local_1d8] + local_160;
-                  local_180 = pDVar34;
-                  if (pDVar34 == (DynEntityDef *)0x0) {
+                  pDVar29 = pDVar11->dynEntDefList[local_1d8] + local_160;
+                  local_180 = pDVar29;
+                  if (pDVar29 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                        ,0x122,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
                   }
-                  if (pDVar34->type != DYNENT_TYPE_SCRIPTABLEPHYSICS) {
-                    MemFile_ReadData(param_1,1,&local_1b4);
-                    pDVar34->isTransient = local_1b4;
-                    if (((pDVar34->clientId[lVar35] != 0xffff) &&
-                        (pDVar34->priority != DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE)) &&
-                       (pDVar34->priority != DYNENT_PRIORITY_NO_SPATIAL_DEACTIVATABLE)) {
+                  if (pDVar29->type != DYNENT_TYPE_SCRIPTABLEPHYSICS) {
+                    MemFile_ReadData(memFile,1,&local_1b4);
+                    pDVar29->isTransient = local_1b4;
+                    if (((pDVar29->clientId[lVar30] != 0xffff) &&
+                        (pDVar29->priority != DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE)) &&
+                       (pDVar29->priority != DYNENT_PRIORITY_NO_SPATIAL_DEACTIVATABLE)) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                          ,0x12f,ASSERT_TYPE_ASSERT,
                                          "(dynEntDef->clientId[localClientNum] == 0xFFFF || !DynEntDef_IsSpatial(dynEntDef))"
                                          ,"%s");
                     }
-                    MemFile_ReadData(param_1,2,local_1d4);
-                    uVar21 = (ushort)((uint)fVar36 >> 0x10);
+                    MemFile_ReadData(memFile,2,local_1d4);
+                    uVar19 = (ushort)((uint)fVar31 >> 0x10);
                     if (local_1d4[0] == 0) {
-                      if (pDVar34->priority == DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE) {
+                      if (pDVar29->priority == DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                            ,0x136,ASSERT_TYPE_ASSERT,
                                            "(dynEntDef->priority != DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE)"
                                            ,"%s");
                       }
-                      local_1b8 = (float)((uint)fVar36 & 0x7ffff);
-                      DVar8 = uVar21 >> 3;
+                      local_1b8 = (float)((uint)fVar31 & 0x7ffff);
+                      DVar8 = uVar19 >> 3;
                       local_1a8 = (float)CONCAT22(local_1a8._2_2_,DVar8);
                       pDVar12 = DynEnt_GetDef(DVar8,(uint)local_1b8,local_1d8);
                       if (pDVar12 == (DynEntityDef *)0x0) {
@@ -1378,19 +1378,19 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                            ,0x158,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
                       }
                       pXVar13 = pXVar14;
-                      if (pDVar12->clientId[lVar35] != 0xffff) {
+                      if (pDVar12->clientId[lVar30] != 0xffff) {
                         pXVar13 = (XAssetHeader *)
                                   DynEnt_GetClientFromClientId
-                                            (local_1d0,pDVar12->clientId[lVar35],local_1d8);
+                                            (local_1d0,pDVar12->clientId[lVar30],local_1d8);
                       }
-                      LVar32 = local_1d0;
-                      if (pDVar34->priority == DYNENT_PRIORITY_NO_SPATIAL_DEACTIVATABLE) {
+                      LVar28 = local_1d0;
+                      if (pDVar29->priority == DYNENT_PRIORITY_NO_SPATIAL_DEACTIVATABLE) {
                         if (pXVar13 == (XAssetHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                              ,0x13a,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
                         }
-                        DynEntCL_RemoveEntity(local_1d0,(uint)fVar36,local_1d8,false,true);
+                        DynEntCL_RemoveEntity(local_1d0,(uint)fVar31,local_1d8,false,true);
                       }
                       else {
                         pXVar14 = (XAssetHeader *)0x0;
@@ -1403,27 +1403,27 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                       }
                     }
                     else {
-                      if (pDVar34->clientId[lVar35] == 0xffff) {
-                        if ((pDVar34->priority == DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE) ||
-                           (pDVar34->priority == DYNENT_PRIORITY_NO_SPATIAL_DEACTIVATABLE)) {
+                      if (pDVar29->clientId[lVar30] == 0xffff) {
+                        if ((pDVar29->priority == DYNENT_PRIORITY_LEVEL_ALWAYS_ACTIVE) ||
+                           (pDVar29->priority == DYNENT_PRIORITY_NO_SPATIAL_DEACTIVATABLE)) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                              ,0x148,ASSERT_TYPE_ASSERT,
                                              "(DynEntDef_IsSpatial( dynEntDef ))","%s");
                         }
-                        DynEntCL_AddHiddenEntity(local_1d0,(uint)fVar36,local_1d8);
+                        DynEntCL_AddHiddenEntity(local_1d0,(uint)fVar31,local_1d8);
                       }
-                      fVar31 = (float)((uint)fVar36 & 0x7ffff);
-                      DVar8 = uVar21 >> 3;
-                      local_1b8 = fVar31;
+                      fVar27 = (float)((uint)fVar31 & 0x7ffff);
+                      DVar8 = uVar19 >> 3;
+                      local_1b8 = fVar27;
                       local_1a8._0_2_ = DVar8;
-                      pDVar12 = DynEnt_GetDef(DVar8,(uint)fVar31,local_1d8);
+                      pDVar12 = DynEnt_GetDef(DVar8,(uint)fVar27,local_1d8);
                       if (pDVar12 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                            ,0x14e,ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
                       }
-                      if (pDVar12->clientId[lVar35] == 0xffff) {
+                      if (pDVar12->clientId[lVar30] == 0xffff) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                            ,0x14f,ASSERT_TYPE_ASSERT,
@@ -1431,11 +1431,11 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                       }
                       pXVar14 = (XAssetHeader *)
                                 DynEnt_GetClientFromClientId
-                                          (local_1d0,pDVar12->clientId[lVar35],local_1d8);
+                                          (local_1d0,pDVar12->clientId[lVar30],local_1d8);
                       local_1a8 = (float)CONCAT22(local_1a8._2_2_,DVar8);
                       local_1c0 = pXVar14;
-                      local_1b8 = fVar31;
-                      pDVar12 = DynEnt_GetDef(DVar8,(uint)fVar31,local_1d8);
+                      local_1b8 = fVar27;
+                      pDVar12 = DynEnt_GetDef(DVar8,(uint)fVar27,local_1d8);
                       if (pDVar12 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -1479,45 +1479,45 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                            "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                                           );
                       }
-                      pDVar30 = g_dynEntPoseLists[local_198][local_150] +
+                      pDVar26 = g_dynEntPoseLists[local_198][local_150] +
                                 pDVar12->clientId[local_198];
                       if (pXVar14 == (XAssetHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                            ,0x14e,ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
                       }
-                      if (pDVar30 == (DynEntityPose *)0x0) {
+                      if (pDVar26 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                            ,0x14f,ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
                       }
-                      MemFile_ReadData(param_1,0x1c,&pDVar30->pose);
-                      fVar31 = MemFile_ReadFloat(param_1);
-                      (pDVar30->bounds).midPoint.v[0] = fVar31;
-                      fVar31 = MemFile_ReadFloat(param_1);
-                      (pDVar30->bounds).midPoint.v[1] = fVar31;
-                      fVar31 = MemFile_ReadFloat(param_1);
-                      (pDVar30->bounds).midPoint.v[2] = fVar31;
-                      fVar31 = MemFile_ReadFloat(param_1);
-                      (pDVar30->bounds).halfSize.v[0] = fVar31;
-                      fVar31 = MemFile_ReadFloat(param_1);
-                      (pDVar30->bounds).halfSize.v[1] = fVar31;
-                      fVar31 = MemFile_ReadFloat(param_1);
-                      (pDVar30->bounds).halfSize.v[2] = fVar31;
-                      (pDVar30->lastGpuLightGridRequest).lgvFrame = 0xffffffff;
-                      (pDVar30->lastGpuLightGridRequest).lgvHistoryEntry = 0xffffffff;
-                      (pDVar30->lastGpuLightGridRequest).lgvNumProbes = 0;
-                      (pDVar30->lastGpuLightGridRequest).lgvBasisType = 0;
-                      MemFile_ReadData(param_1,1,&local_1b3);
-                      if (local_1b3 != pDVar30->numParts) {
+                      MemFile_ReadData(memFile,0x1c,&pDVar26->pose);
+                      fVar27 = MemFile_ReadFloat(memFile);
+                      (pDVar26->bounds).midPoint.v[0] = fVar27;
+                      fVar27 = MemFile_ReadFloat(memFile);
+                      (pDVar26->bounds).midPoint.v[1] = fVar27;
+                      fVar27 = MemFile_ReadFloat(memFile);
+                      (pDVar26->bounds).midPoint.v[2] = fVar27;
+                      fVar27 = MemFile_ReadFloat(memFile);
+                      (pDVar26->bounds).halfSize.v[0] = fVar27;
+                      fVar27 = MemFile_ReadFloat(memFile);
+                      (pDVar26->bounds).halfSize.v[1] = fVar27;
+                      fVar27 = MemFile_ReadFloat(memFile);
+                      (pDVar26->bounds).halfSize.v[2] = fVar27;
+                      (pDVar26->lastGpuLightGridRequest).lgvFrame = 0xffffffff;
+                      (pDVar26->lastGpuLightGridRequest).lgvHistoryEntry = 0xffffffff;
+                      (pDVar26->lastGpuLightGridRequest).lgvNumProbes = 0;
+                      (pDVar26->lastGpuLightGridRequest).lgvBasisType = 0;
+                      MemFile_ReadData(memFile,1,&local_1b3);
+                      if (local_1b3 != pDVar26->numParts) {
                         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14432c570);
                       }
-                      MemFile_ReadData(param_1,1,&local_1b2);
-                      lVar35 = local_198;
+                      MemFile_ReadData(memFile,1,&local_1b2);
+                      lVar30 = local_198;
                       bVar7 = 0;
-                      pDVar30->detailBodyToBoneMapCached = local_1b2;
-                      if (pDVar30->numParts != '\0') {
-                        if (pDVar30->numParts == '\0') {
+                      pDVar26->detailBodyToBoneMapCached = local_1b2;
+                      if (pDVar26->numParts != '\0') {
+                        if (pDVar26->numParts == '\0') {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                              ,0xec,ASSERT_TYPE_ASSERT,
@@ -1527,10 +1527,10 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                             );
                         }
                         do {
-                          pDVar26 = pDVar30;
+                          p = pDVar26;
                           if (bVar7 != 0) {
-                            if (g_dynEntExtraPosePartsAllocCount[lVar35] <=
-                                (pDVar30->posePart1FirstIndex - 1) + (uint)bVar7) {
+                            if (g_dynEntExtraPosePartsAllocCount[lVar30] <=
+                                (pDVar26->posePart1FirstIndex - 1) + (uint)bVar7) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                                  ,0xf2,ASSERT_TYPE_ASSERT,
@@ -1539,18 +1539,18 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                                  "pose->posePart1FirstIndex + localPoseIdx - 1 doesn\'t index g_dynEntExtraPosePartsAllocCount[localClientNum]\n\t%i not in [0, %i)"
                                                 );
                             }
-                            pDVar26 = (DynEntityPose *)
-                                      (g_dynEntPoseExtraParts[lVar35] +
-                                      ((bVar7 - 1) + pDVar30->posePart1FirstIndex));
+                            p = (DynEntityPose *)
+                                (g_dynEntPoseExtraParts[lVar30] +
+                                ((bVar7 - 1) + pDVar26->posePart1FirstIndex));
                           }
-                          if (pDVar26 == (DynEntityPose *)0x0) {
+                          if (p == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                                ,0x162,ASSERT_TYPE_ASSERT,"(posePart)","%s");
                           }
-                          MemFile_ReadData(param_1,0x1c,pDVar26);
-                          if (pDVar30->detailBodyToBoneMapCached != false) {
-                            if (pDVar30->numParts <= bVar7) {
+                          MemFile_ReadData(memFile,0x1c,p);
+                          if (pDVar26->detailBodyToBoneMapCached != false) {
+                            if (pDVar26->numParts <= bVar7) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                                  ,0x115,ASSERT_TYPE_ASSERT,
@@ -1560,11 +1560,11 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                                 );
                             }
                             if (bVar7 == 0) {
-                              puVar27 = &pDVar30->detailBodyToBoneMap0;
+                              puVar23 = &pDVar26->detailBodyToBoneMap0;
                             }
                             else {
-                              if (g_dynEntExtraPosePartsAllocCount[lVar35] <=
-                                  (pDVar30->posePart1FirstIndex - 1) + (uint)bVar7) {
+                              if (g_dynEntExtraPosePartsAllocCount[lVar30] <=
+                                  (pDVar26->posePart1FirstIndex - 1) + (uint)bVar7) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -1574,37 +1574,37 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                                   "pose->posePart1FirstIndex + bodyIdx - 1 doesn\'t index g_dynEntExtraPosePartsAllocCount[localClientNum]\n\t%i not in [0, %i)"
                                                   );
                               }
-                              puVar27 = g_dynEntPoseExtraDetailBodyToBoneMap[lVar35] +
-                                        ((bVar7 - 1) + pDVar30->posePart1FirstIndex);
+                              puVar23 = g_dynEntPoseExtraDetailBodyToBoneMap[lVar30] +
+                                        ((bVar7 - 1) + pDVar26->posePart1FirstIndex);
                             }
-                            if (puVar27 == (uchar *)0x0) {
+                            if (puVar23 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                                  ,0x168,ASSERT_TYPE_ASSERT,"(detailToBodyBoneIdx)",
                                                  "%s");
                             }
-                            MemFile_ReadData(param_1,1,&local_1b1);
-                            *puVar27 = local_1b1;
+                            MemFile_ReadData(memFile,1,&local_1b1);
+                            *puVar23 = local_1b1;
                           }
                           bVar7 = bVar7 + 1;
-                          pDVar34 = local_180;
+                          pDVar29 = local_180;
                           pXVar14 = local_1c0;
-                          fVar36 = local_1a4;
-                        } while (bVar7 < pDVar30->numParts);
+                          fVar31 = local_1a4;
+                        } while (bVar7 < pDVar26->numParts);
                       }
-                      MemFile_ReadData(param_1,1,&local_1b0);
-                      pDVar30->cachedActive = local_1b0;
-                      MemFile_ReadData(param_1,1,&local_1af);
+                      MemFile_ReadData(memFile,1,&local_1b0);
+                      pDVar26->cachedActive = local_1b0;
+                      MemFile_ReadData(memFile,1,&local_1af);
                       pXVar14->physicsLibrary = (PhysicsLibrary *)0x0;
                       if (local_1af != '\0') {
-                        pcVar15 = MemFile_ReadCString(param_1);
-                        XVar16 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar15,0);
-                        if (XVar16.physicsLibrary == (PhysicsLibrary *)0x0) {
+                        givenName = MemFile_ReadCString(memFile);
+                        XVar15 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,givenName,0);
+                        if (XVar15.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                              ,0x175,ASSERT_TYPE_ASSERT,"(model)","%s");
                         }
-                        *pXVar14 = XVar16;
+                        *pXVar14 = XVar15;
                       }
                       bVar7 = (byte)local_1d4[0] >> 5 & 1;
                       if ((bVar7 != 0) && ((*(ushort *)((longlong)pXVar14 + 0x1c) & 0x20) == 0)) {
@@ -1620,7 +1620,7 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                              ,0x17e,ASSERT_TYPE_ASSERT,
                                              "((readFlags & (1 << 8)) == 0)","%s");
                         }
-                        DynEntCL_AddEntity(local_1d0,(uint)fVar36,local_1d8,true,true,false);
+                        DynEntCL_AddEntity(local_1d0,(uint)fVar31,local_1d8,true,true,false);
                         if ((*(byte *)((longlong)pXVar14 + 0x1c) & 2) == 0) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
@@ -1628,27 +1628,27 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                              "((dynEntClient->flags & (1 << 1)) != 0)","%s");
                         }
                       }
-                      LVar32 = local_1d0;
-                      bVar20 = (byte)local_1d4[0];
-                      if ((((byte)*(ushort *)((longlong)pXVar14 + 0x1c) ^ bVar20) & 0x20) != 0) {
+                      LVar28 = local_1d0;
+                      bVar18 = (byte)local_1d4[0];
+                      if ((((byte)*(ushort *)((longlong)pXVar14 + 0x1c) ^ bVar18) & 0x20) != 0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                            ,0x183,ASSERT_TYPE_ASSERT,
                                            "( dynEntClient->flags & (1 << 5) ) == ( readFlags & (1 << 5) )"
                                            ,"%s == %s\n\t%u, %u");
                       }
-                      uVar21 = *(ushort *)((longlong)pXVar14 + 0x1c);
-                      if ((uVar21 & 0x100) == 0) {
-                        uVar21 = local_1d4[0] & 8 | uVar21;
-                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar21;
-                        if ((((byte)uVar21 ^ bVar20) & 4) != 0) {
+                      uVar19 = *(ushort *)((longlong)pXVar14 + 0x1c);
+                      if ((uVar19 & 0x100) == 0) {
+                        uVar19 = local_1d4[0] & 8 | uVar19;
+                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar19;
+                        if ((((byte)uVar19 ^ bVar18) & 4) != 0) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                              ,0x194,ASSERT_TYPE_ASSERT,
                                              "( dynEntClient->flags & (1 << 2) ) == ( readFlags & (1 << 2) )"
                                              ,"%s == %s\n\t%u, %u");
                         }
-                        if ((((byte)*(ushort *)((longlong)pXVar14 + 0x1c) ^ bVar20) & 0x10) != 0) {
+                        if ((((byte)*(ushort *)((longlong)pXVar14 + 0x1c) ^ bVar18) & 0x10) != 0) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                              ,0x195,ASSERT_TYPE_ASSERT,
@@ -1669,24 +1669,24 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                              "( dynEntClient->flags & (1 << 10) ) == ( readFlags & (1 << 10) )"
                                              ,"%s == %s\n\t%u, %u");
                         }
-                        uVar22 = *(ushort *)((longlong)pXVar14 + 0x1c);
-                        uVar21 = (ushort)*(byte *)((longlong)pXVar14 + 0x1c);
+                        uVar20 = *(ushort *)((longlong)pXVar14 + 0x1c);
+                        uVar19 = (ushort)*(byte *)((longlong)pXVar14 + 0x1c);
                       }
                       else {
-                        uVar21 = local_1d4[0] & 4 | uVar21;
-                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar21;
-                        uVar21 = local_1d4[0] & 8 | uVar21;
-                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar21;
-                        uVar21 = local_1d4[0] & 0x10 | uVar21;
-                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar21;
-                        uVar21 = local_1d4[0] & 0x200 | uVar21;
-                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar21;
-                        uVar21 = local_1d4[0] & 0x400 | uVar21;
-                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar21;
-                        uVar22 = uVar21;
+                        uVar19 = local_1d4[0] & 4 | uVar19;
+                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar19;
+                        uVar19 = local_1d4[0] & 8 | uVar19;
+                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar19;
+                        uVar19 = local_1d4[0] & 0x10 | uVar19;
+                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar19;
+                        uVar19 = local_1d4[0] & 0x200 | uVar19;
+                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar19;
+                        uVar19 = local_1d4[0] & 0x400 | uVar19;
+                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar19;
+                        uVar20 = uVar19;
                       }
-                      if (((bVar20 ^ (byte)uVar21) & 1) != 0) {
-                        if ((uVar22 & 0x20) == 0) {
+                      if (((bVar18 ^ (byte)uVar19) & 1) != 0) {
+                        if ((uVar20 & 0x20) == 0) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                              ,0x19f,ASSERT_TYPE_ASSERT,
@@ -1699,42 +1699,42 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                             );
                         }
                         if (bVar7 == 0) {
-                          uVar22 = *(ushort *)((longlong)pXVar14 + 0x1c) & 0xfffe;
+                          uVar20 = *(ushort *)((longlong)pXVar14 + 0x1c) & 0xfffe;
                         }
                         else {
-                          uVar22 = *(ushort *)((longlong)pXVar14 + 0x1c) | 1;
+                          uVar20 = *(ushort *)((longlong)pXVar14 + 0x1c) | 1;
                         }
-                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar22;
+                        *(ushort *)((longlong)pXVar14 + 0x1c) = uVar20;
                       }
-                      if ((uVar22 & 0x1000) != 0) {
+                      if ((uVar20 & 0x1000) != 0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                            ,0x1af,ASSERT_TYPE_ASSERT,
                                            "((dynEntClient->flags & (1 << 12)) == 0)","%s");
                       }
-                      if (((bVar20 >> 1 & 1) == 0) || (((byte)(local_1d4[0] >> 0xc) & 1) != 0)) {
+                      if (((bVar18 >> 1 & 1) == 0) || (((byte)(local_1d4[0] >> 0xc) & 1) != 0)) {
                         bVar7 = 0;
                       }
                       else {
                         bVar7 = 1;
                       }
-                      if (bVar7 != ((byte)uVar22 >> 1 & 1)) {
+                      if (bVar7 != ((byte)uVar20 >> 1 & 1)) {
                         if (bVar7 == 0) {
-                          DynEnt_ShutdownPhysics(local_1d0,(uint)fVar36,local_1d8,true);
+                          DynEnt_ShutdownPhysics(local_1d0,(uint)fVar31,local_1d8,true);
                         }
                         else {
                           if (local_1d8 == DYNENT_BASIS_MODEL) {
-                            pXVar18 = pXVar14->model;
-                            pPVar23 = (PhysicsAsset *)0x0;
-                            if (pXVar18 != (XModel *)0x0) {
-                              pPVar23 = pXVar18->physicsAsset;
+                            detailModel = pXVar14->model;
+                            physicsAsset = (PhysicsAsset *)0x0;
+                            if (detailModel != (XModel *)0x0) {
+                              physicsAsset = detailModel->physicsAsset;
                             }
                             uVar9 = 0xffffffff;
-                            uVar24 = 0xffffffff;
-                            pXVar33 = pXVar18;
-                            if (((pXVar18 == (XModel *)0x0) ||
-                                (pXVar18->detailCollision == (XModelDetailCollision *)0x0)) ||
-                               (pXVar18->detailCollision->physicsLODDataSize == 0))
+                            uVar21 = 0xffffffff;
+                            baseModel = detailModel;
+                            if (((detailModel == (XModel *)0x0) ||
+                                (detailModel->detailCollision == (XModelDetailCollision *)0x0)) ||
+                               (detailModel->detailCollision->physicsLODDataSize == 0))
                             goto LAB_141fd1d31;
                           }
                           else {
@@ -1744,27 +1744,27 @@ void __cdecl DynEnt_ReadSaveGame(MemoryFile *param_1)
                                                  ,0x1c9,ASSERT_TYPE_ASSERT,
                                                  "(basis == DYNENT_BASIS_BRUSH)","%s");
                             }
-                            pcVar17 = CM_GetBrushModel((uint)pDVar34->brushModel);
-                            if (pcVar17 == (cmodel_t *)0x0) {
+                            pcVar16 = CM_GetBrushModel((uint)pDVar29->brushModel);
+                            if (pcVar16 == (cmodel_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                                  ,0x1cb,ASSERT_TYPE_ASSERT,"(cmodel)",
                                                  "%s\n\tDynEnt: missing brush model for dynEnt brush %i."
                                                 );
                             }
-                            pPVar23 = pcVar17->physicsAsset;
-                            pXVar33 = (XModel *)0x0;
-                            uVar9 = (uint)pcVar17->physicsShapeOverrideIdx;
+                            physicsAsset = pcVar16->physicsAsset;
+                            baseModel = (XModel *)0x0;
+                            uVar9 = (uint)pcVar16->physicsShapeOverrideIdx;
 LAB_141fd1d31:
-                            uVar24 = uVar9;
-                            pXVar18 = (XModel *)0x0;
+                            uVar21 = uVar9;
+                            detailModel = (XModel *)0x0;
                           }
-                          LVar32 = local_1d0;
-                          DynEnt_SetupPhysics(local_1d0,(uint)fVar36,local_1d8,pXVar33,pPVar23,
-                                              uVar24,pXVar18,false,false,true);
+                          LVar28 = local_1d0;
+                          DynEnt_SetupPhysics(local_1d0,(uint)fVar31,local_1d8,baseModel,
+                                              physicsAsset,uVar21,detailModel,false,false,true);
                         }
                       }
-                      pMVar37 = local_1a0;
+                      memFile_00 = local_1a0;
                       *(ushort *)((longlong)pXVar14 + 0x1c) =
                            *(ushort *)((longlong)pXVar14 + 0x1c) | local_1d4[0] & 0x1000;
                       *(ushort *)((longlong)pXVar14 + 0x1c) =
@@ -1782,9 +1782,9 @@ LAB_141fd1d31:
                         }
                         else {
                           iVar4 = local_1d0 * 3;
-                          PVar25 = iVar4 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-                          MemFile_ReadData(pMVar37,4,&local_168);
-                          uVar24 = local_168;
+                          PVar22 = iVar4 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+                          MemFile_ReadData(memFile_00,4,&local_168);
+                          uVar21 = local_168;
                           uVar9 = *(uint *)((longlong)pXVar14 + 0xc);
                           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -1793,7 +1793,7 @@ LAB_141fd1d31:
                                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies when system is not initialized"
                                               );
                           }
-                          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar25) {
+                          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar22) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                                ,0x48,ASSERT_TYPE_ASSERT,
@@ -1820,8 +1820,8 @@ LAB_141fd1d31:
                                               );
                           }
                           if (g_physicsServerWorldsCreated == false) {
-                            if ((int)PVar25 < 0) goto LAB_141fd1f85;
-                            if ((int)PVar25 < 2) {
+                            if ((int)PVar22 < 0) goto LAB_141fd1f85;
+                            if ((int)PVar22 < 2) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                                  ,0x4b,ASSERT_TYPE_ASSERT,
@@ -1831,7 +1831,7 @@ LAB_141fd1d31:
                                                 );
                             }
                           }
-                          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar25) {
+                          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar22) {
 LAB_141fd1f85:
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -1849,8 +1849,8 @@ LAB_141fd1f85:
                                                "%s\n\tHavok Physics: Trying to Get Number of Rigid Bodies with invalid index in world %i"
                                               );
                           }
-                          pHVar19 = HavokPhysics_GetConstWorld(PVar25);
-                          if (pHVar19->world == (hknpWorld *)0x0) {
+                          pHVar17 = HavokPhysics_GetConstWorld(PVar22);
+                          if (pHVar17->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                                ,0x80,ASSERT_TYPE_ASSERT,"(havokPhysicsWorld->world)"
@@ -1859,17 +1859,17 @@ LAB_141fd1f85:
                                               );
                           }
                           uVar9 = HavokPhysicsInstanceManager_GetBodyCount
-                                            (&pHVar19->instanceManager,uVar9);
-                          if (uVar24 != uVar9) {
+                                            (&pHVar17->instanceManager,uVar9);
+                          if (uVar21 != uVar9) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                                ,0x1eb,ASSERT_TYPE_ASSERT,
                                                "(numMainBodies == (int)Physics_GetNumRigidBodys( mainWorldId, dynEntClient->physicsSystemId ))"
                                                ,"%s");
                           }
-                          iVar29 = 0;
-                          pDVar34 = local_180;
-                          if (0 < (int)uVar24) {
+                          iVar25 = 0;
+                          pDVar29 = local_180;
+                          if (0 < (int)uVar21) {
                             do {
                               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -1879,7 +1879,7 @@ LAB_141fd1f85:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                                                   );
                               }
-                              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar25) {
+                              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar22) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -1909,7 +1909,7 @@ LAB_141fd1f85:
                                                   );
                               }
                               if ((g_physicsServerWorldsCreated == false) &&
-                                 (PVar25 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+                                 (PVar22 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -1920,7 +1920,7 @@ LAB_141fd1f85:
                                                   );
                               }
                               hVar10 = HavokPhysics_GetRigidBodyID
-                                                 ((Physics_WorldId)local_158,PVar25,
+                                                 ((Physics_WorldId)local_158,PVar22,
                                                   *(uint *)((longlong)pXVar14 + 0xc));
                               hVar10.m_serialAndIndex =
                                    *(uint *)CONCAT44(extraout_var,hVar10.m_serialAndIndex);
@@ -1932,28 +1932,28 @@ LAB_141fd1f85:
                                                   ,0x1f0,ASSERT_TYPE_ASSERT,
                                                   "(Physics_IsRigidBodyIdValid( bodyId ))","%s");
                               }
-                              fVar36 = MemFile_ReadFloat(pMVar37);
-                              fVar31 = MemFile_ReadFloat(pMVar37);
-                              fVar38 = MemFile_ReadFloat(pMVar37);
-                              auVar44._0_4_ = MemFile_ReadFloat(pMVar37);
-                              auVar44._4_60_ = extraout_var_01;
-                              auVar44 = ZEXT1664(auVar44._0_16_);
-                              auVar45._0_4_ = MemFile_ReadFloat(pMVar37);
-                              auVar45._4_60_ = extraout_var_02;
-                              auVar45 = ZEXT1664(auVar45._0_16_);
-                              auVar46._0_4_ = MemFile_ReadFloat(pMVar37);
-                              auVar46._4_60_ = extraout_var_03;
-                              auVar46 = ZEXT1664(auVar46._0_16_);
-                              auVar47._0_4_ = MemFile_ReadFloat(pMVar37);
-                              auVar47._4_60_ = extraout_var_04;
-                              auVar47 = ZEXT1664(auVar47._0_16_);
-                              fVar39 = MemFile_ReadFloat(pMVar37);
-                              fVar40 = MemFile_ReadFloat(pMVar37);
-                              fVar41 = MemFile_ReadFloat(pMVar37);
-                              local_1b8 = MemFile_ReadFloat(pMVar37);
-                              local_1a4 = MemFile_ReadFloat(pMVar37);
-                              local_1a8 = MemFile_ReadFloat(pMVar37);
-                              MemFile_ReadData(pMVar37,1,&local_1ad);
+                              fVar31 = MemFile_ReadFloat(memFile_00);
+                              fVar27 = MemFile_ReadFloat(memFile_00);
+                              fVar32 = MemFile_ReadFloat(memFile_00);
+                              auVar38._0_4_ = MemFile_ReadFloat(memFile_00);
+                              auVar38._4_60_ = extraout_var_01;
+                              auVar38 = ZEXT1664(auVar38._0_16_);
+                              auVar39._0_4_ = MemFile_ReadFloat(memFile_00);
+                              auVar39._4_60_ = extraout_var_02;
+                              auVar39 = ZEXT1664(auVar39._0_16_);
+                              auVar40._0_4_ = MemFile_ReadFloat(memFile_00);
+                              auVar40._4_60_ = extraout_var_03;
+                              auVar40 = ZEXT1664(auVar40._0_16_);
+                              auVar41._0_4_ = MemFile_ReadFloat(memFile_00);
+                              auVar41._4_60_ = extraout_var_04;
+                              auVar41 = ZEXT1664(auVar41._0_16_);
+                              fVar33 = MemFile_ReadFloat(memFile_00);
+                              fVar34 = MemFile_ReadFloat(memFile_00);
+                              fVar35 = MemFile_ReadFloat(memFile_00);
+                              local_1b8 = MemFile_ReadFloat(memFile_00);
+                              local_1a4 = MemFile_ReadFloat(memFile_00);
+                              local_1a8 = MemFile_ReadFloat(memFile_00);
+                              MemFile_ReadData(memFile_00,1,&local_1ad);
                               bVar6 = local_1ad;
                               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -1964,7 +1964,7 @@ LAB_141fd1f85:
                                                   "%s\n\tPhysics: Trying to Warp Rigid Body when system is not initialized"
                                                   );
                               }
-                              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar25) {
+                              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar22) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -1983,12 +1983,12 @@ LAB_141fd1f85:
                                                   "%s\n\tPhysics: Trying to Warp Rigid Body with invalid Body in world %i"
                                                   );
                               }
-                              local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar36);
-                              if (((((uint)fVar36 & 0x7f800000) == 0x7f800000) ||
-                                  (local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar31),
-                                  ((uint)fVar31 & 0x7f800000) == 0x7f800000)) ||
-                                 (local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar38),
-                                 ((uint)fVar38 & 0x7f800000) == 0x7f800000)) {
+                              local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar31);
+                              if (((((uint)fVar31 & 0x7f800000) == 0x7f800000) ||
+                                  (local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar27),
+                                  ((uint)fVar27 & 0x7f800000) == 0x7f800000)) ||
+                                 (local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar32),
+                                 ((uint)fVar32 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -1998,13 +1998,13 @@ LAB_141fd1f85:
                                                   "%s\n\tPhysics: Trying to Warp Rigid Body with invalid position"
                                                   );
                               }
-                              local_1c0._0_4_ = auVar44._0_4_;
+                              local_1c0._0_4_ = auVar38._0_4_;
                               if (((((uint)local_1c0 & 0x7f800000) == 0x7f800000) ||
-                                  (local_1c0._0_4_ = auVar45._0_4_,
+                                  (local_1c0._0_4_ = auVar39._0_4_,
                                   ((uint)local_1c0 & 0x7f800000) == 0x7f800000)) ||
-                                 ((local_1c0._0_4_ = auVar46._0_4_,
+                                 ((local_1c0._0_4_ = auVar40._0_4_,
                                   ((uint)local_1c0 & 0x7f800000) == 0x7f800000 ||
-                                  (local_1c0._0_4_ = auVar47._0_4_,
+                                  (local_1c0._0_4_ = auVar41._0_4_,
                                   ((uint)local_1c0 & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
@@ -2015,34 +2015,34 @@ LAB_141fd1f85:
                                                   "%s\n\tPhysics: Trying to Warp Rigid Body with invalid orientation"
                                                   );
                               }
-                              local_128.m128_f32[0] = fVar36 * 0.03125;
-                              local_128.m128_f32[2] = fVar38 * 0.03125;
-                              local_128.m128_f32[1] = fVar31 * 0.03125;
+                              local_128.m128_f32[0] = fVar31 * 0.03125;
+                              local_128.m128_f32[2] = fVar32 * 0.03125;
+                              local_128.m128_f32[1] = fVar27 * 0.03125;
                               local_128.m128_f32[3] = 0.0;
-                              auVar2 = vinsertps_avx(auVar44._0_16_,auVar45._0_16_,0x10);
-                              auVar2 = vinsertps_avx(auVar2,auVar46._0_16_,0x20);
-                              auVar3 = vinsertps_avx(auVar2,auVar47._0_16_,0x30);
+                              auVar2 = vinsertps_avx(auVar38._0_16_,auVar39._0_16_,0x10);
+                              auVar2 = vinsertps_avx(auVar2,auVar40._0_16_,0x20);
+                              auVar3 = vinsertps_avx(auVar2,auVar41._0_16_,0x30);
                               auVar2 = vdpps_avx(auVar3,auVar3,0xff);
-                              auVar42 = vrsqrtps_avx(auVar2);
-                              fVar36 = auVar42._0_4_;
-                              fVar31 = auVar42._4_4_;
-                              fVar38 = auVar42._8_4_;
-                              fVar43 = auVar42._12_4_;
-                              auVar42._0_4_ = fVar36 * auVar2._0_4_ * fVar36;
-                              auVar42._4_4_ = fVar31 * auVar2._4_4_ * fVar31;
-                              auVar42._8_4_ = fVar38 * auVar2._8_4_ * fVar38;
-                              auVar42._12_4_ = fVar43 * auVar2._12_4_ * fVar43;
-                              auVar2 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar42
+                              auVar36 = vrsqrtps_avx(auVar2);
+                              fVar31 = auVar36._0_4_;
+                              fVar27 = auVar36._4_4_;
+                              fVar32 = auVar36._8_4_;
+                              fVar37 = auVar36._12_4_;
+                              auVar36._0_4_ = fVar31 * auVar2._0_4_ * fVar31;
+                              auVar36._4_4_ = fVar27 * auVar2._4_4_ * fVar27;
+                              auVar36._8_4_ = fVar32 * auVar2._8_4_ * fVar32;
+                              auVar36._12_4_ = fVar37 * auVar2._12_4_ * fVar37;
+                              auVar2 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar36
                                                  );
-                              fStack_e4 = auVar2._4_4_ * fVar31 * (float)0x3f000000 * auVar3._4_4_;
-                              local_e8 = auVar2._0_4_ * fVar36 * (float)0x3f000000 * auVar3._0_4_;
-                              fStack_e0 = auVar2._8_4_ * fVar38 * (float)0x3f000000 * auVar3._8_4_;
-                              fStack_dc = auVar2._12_4_ * fVar43 * (float)0x3f000000 * auVar3._12_4_
+                              fStack_e4 = auVar2._4_4_ * fVar27 * (float)0x3f000000 * auVar3._4_4_;
+                              local_e8 = auVar2._0_4_ * fVar31 * (float)0x3f000000 * auVar3._0_4_;
+                              fStack_e0 = auVar2._8_4_ * fVar32 * (float)0x3f000000 * auVar3._8_4_;
+                              fStack_dc = auVar2._12_4_ * fVar37 * (float)0x3f000000 * auVar3._12_4_
                               ;
                               HavokPhysics_WarpRigidBodyTo
-                                        (PVar25,hVar10,(hkVector4f *)&local_128,
+                                        (PVar22,hVar10,(hkVector4f *)&local_128,
                                          (hkQuaternionf *)&local_e8,false,local_1ad);
-                              fVar36 = local_1b8;
+                              fVar31 = local_1b8;
                               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
@@ -2052,7 +2052,7 @@ LAB_141fd1f85:
                                                   "%s\n\tPhysics: Trying to Set Rigid Body LinAngVel when system is not initialized"
                                                   );
                               }
-                              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar25) {
+                              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar22) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2071,12 +2071,12 @@ LAB_141fd1f85:
                                                   "%s\n\tPhysics: Trying to Set Rigid Body LinAngVel with invalid Body in world %i"
                                                   );
                               }
-                              local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar39);
-                              if (((((uint)fVar39 & 0x7f800000) == 0x7f800000) ||
-                                  (local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar40),
-                                  ((uint)fVar40 & 0x7f800000) == 0x7f800000)) ||
-                                 (local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar41),
-                                 ((uint)fVar41 & 0x7f800000) == 0x7f800000)) {
+                              local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar33);
+                              if (((((uint)fVar33 & 0x7f800000) == 0x7f800000) ||
+                                  (local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar34),
+                                  ((uint)fVar34 & 0x7f800000) == 0x7f800000)) ||
+                                 (local_1c0 = (XAssetHeader *)CONCAT44(local_1c0._4_4_,fVar35),
+                                 ((uint)fVar35 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2100,15 +2100,15 @@ LAB_141fd1f85:
                                                   "%s\n\tPhysics: Trying to Set Rigid Body LinAngVel in world %i with nan angVel"
                                                   );
                               }
-                              local_108 = fVar39 * 0.03125;
-                              local_100 = fVar41 * 0.03125;
-                              local_104 = fVar40 * 0.03125;
+                              local_108 = fVar33 * 0.03125;
+                              local_100 = fVar35 * 0.03125;
+                              local_104 = fVar34 * 0.03125;
                               local_fc = 0;
                               local_10c = 0;
-                              local_118 = fVar36;
+                              local_118 = fVar31;
                               local_114 = local_1a4;
                               local_110 = local_1a8;
-                              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar25) {
+                              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar22) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -2126,8 +2126,8 @@ LAB_141fd1f85:
                                                   "%s\n\tHavok Physics: Trying to Set Rigid Body LinAngVel with invalid body id for world %i"
                                                   );
                               }
-                              pHVar19 = HavokPhysics_GetMutableWorld(PVar25);
-                              phVar1 = pHVar19->world;
+                              pHVar17 = HavokPhysics_GetMutableWorld(PVar22);
+                              phVar1 = pHVar17->world;
                               if (phVar1 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
@@ -2139,15 +2139,15 @@ LAB_141fd1f85:
                               (**(code **)(*(longlong *)&phVar1->field_0x18 + 0x98))
                                         (&phVar1->field_0x18,hVar10.m_serialAndIndex);
                               if (bVar6 != false) {
-                                Physics_ActivateBody(PVar25,hVar10.m_serialAndIndex);
+                                Physics_ActivateBody(PVar22,hVar10.m_serialAndIndex);
                               }
-                              iVar29 = iVar29 + 1;
-                              pDVar34 = local_180;
-                              pMVar37 = local_1a0;
-                            } while (iVar29 < (int)uVar24);
+                              iVar25 = iVar25 + 1;
+                              pDVar29 = local_180;
+                              memFile_00 = local_1a0;
+                            } while (iVar25 < (int)uVar21);
                           }
                         }
-                        MemFile_ReadData(pMVar37,1,local_1ac);
+                        MemFile_ReadData(memFile_00,1,local_1ac);
                         if ((bool)local_1ac[0] != (*(uint *)(pXVar14 + 2) != 0xffffffff)) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
@@ -2155,13 +2155,13 @@ LAB_141fd1f85:
                                              "(hasPhysicsSystemDetailId == (dynEntClient->physicsSystemDetailId != 0xFFFFFFFF))"
                                              ,"%s");
                         }
-                        param_1 = local_1a0;
-                        LVar32 = local_1d0;
+                        memFile = local_1a0;
+                        LVar28 = local_1d0;
                         if (local_1ac[0] != '\0') {
                           iVar4 = local_1d0 * 3;
-                          PVar25 = iVar4 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
-                          MemFile_ReadData(pMVar37,4,&local_164);
-                          uVar24 = local_164;
+                          PVar22 = iVar4 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+                          MemFile_ReadData(memFile_00,4,&local_164);
+                          uVar21 = local_164;
                           uVar9 = *(uint *)(pXVar14 + 2);
                           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -2170,7 +2170,7 @@ LAB_141fd1f85:
                                                "%s\n\tPhysics: Trying to Get Number of Rigid Bodies when system is not initialized"
                                               );
                           }
-                          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar25) {
+                          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar22) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                                ,0x48,ASSERT_TYPE_ASSERT,
@@ -2197,8 +2197,8 @@ LAB_141fd1f85:
                                               );
                           }
                           if (g_physicsServerWorldsCreated == false) {
-                            if ((int)PVar25 < 0) goto LAB_141fd2a7b;
-                            if ((int)PVar25 < 2) {
+                            if ((int)PVar22 < 0) goto LAB_141fd2a7b;
+                            if ((int)PVar22 < 2) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                                  ,0x4b,ASSERT_TYPE_ASSERT,
@@ -2208,7 +2208,7 @@ LAB_141fd1f85:
                                                 );
                             }
                           }
-                          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar25) {
+                          if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar22) {
 LAB_141fd2a7b:
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -2226,8 +2226,8 @@ LAB_141fd2a7b:
                                                "%s\n\tHavok Physics: Trying to Get Number of Rigid Bodies with invalid index in world %i"
                                               );
                           }
-                          pHVar19 = HavokPhysics_GetConstWorld(PVar25);
-                          if (pHVar19->world == (hknpWorld *)0x0) {
+                          pHVar17 = HavokPhysics_GetConstWorld(PVar22);
+                          if (pHVar17->world == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                                ,0x80,ASSERT_TYPE_ASSERT,"(havokPhysicsWorld->world)"
@@ -2236,18 +2236,18 @@ LAB_141fd2a7b:
                                               );
                           }
                           uVar9 = HavokPhysicsInstanceManager_GetBodyCount
-                                            (&pHVar19->instanceManager,uVar9);
-                          param_1 = local_1a0;
-                          if (uVar24 != uVar9) {
+                                            (&pHVar17->instanceManager,uVar9);
+                          memFile = local_1a0;
+                          if (uVar21 != uVar9) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_archive.cpp"
                                                ,0x211,ASSERT_TYPE_ASSERT,
                                                "(numDetailBodies == (int)Physics_GetNumRigidBodys( detailWorldId, dynEntClient->physicsSystemDetailId ))"
                                                ,"%s");
                           }
-                          iVar29 = 0;
-                          LVar32 = local_1d0;
-                          if (0 < (int)uVar24) {
+                          iVar25 = 0;
+                          LVar28 = local_1d0;
+                          if (0 < (int)uVar21) {
                             do {
                               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -2257,7 +2257,7 @@ LAB_141fd2a7b:
                                                   "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                                                   );
                               }
-                              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar25) {
+                              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar22) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2287,7 +2287,7 @@ LAB_141fd2a7b:
                                                   );
                               }
                               if ((g_physicsServerWorldsCreated == false) &&
-                                 (PVar25 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+                                 (PVar22 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -2298,7 +2298,7 @@ LAB_141fd2a7b:
                                                   );
                               }
                               hVar10 = HavokPhysics_GetRigidBodyID
-                                                 ((Physics_WorldId)local_154,PVar25,
+                                                 ((Physics_WorldId)local_154,PVar22,
                                                   *(uint *)(pXVar14 + 2));
                               uVar9 = *(uint *)CONCAT44(extraout_var_00,hVar10.m_serialAndIndex);
                               if ((uVar9 & 0xffffff) == 0xffffff) {
@@ -2308,32 +2308,32 @@ LAB_141fd2a7b:
                                                   ,0x216,ASSERT_TYPE_ASSERT,
                                                   "(Physics_IsRigidBodyIdValid( bodyId ))","%s");
                               }
-                              local_140[0]._0_4_ = MemFile_ReadFloat(param_1);
-                              local_140[0]._4_4_ = MemFile_ReadFloat(param_1);
-                              local_140[0]._8_4_ = MemFile_ReadFloat(param_1);
-                              local_f8.v[0] = MemFile_ReadFloat(param_1);
-                              local_f8.v[1] = MemFile_ReadFloat(param_1);
-                              local_f8.v[2] = MemFile_ReadFloat(param_1);
-                              local_f8.v[3] = MemFile_ReadFloat(param_1);
-                              Physics_WarpRigidBodyTo(PVar25,uVar9,local_140,&local_f8,false,true);
-                              iVar29 = iVar29 + 1;
-                              pDVar34 = local_180;
-                              LVar32 = local_1d0;
-                            } while (iVar29 < (int)uVar24);
+                              local_140[0]._0_4_ = MemFile_ReadFloat(memFile);
+                              local_140[0]._4_4_ = MemFile_ReadFloat(memFile);
+                              local_140[0]._8_4_ = MemFile_ReadFloat(memFile);
+                              local_f8.v[0] = MemFile_ReadFloat(memFile);
+                              local_f8.v[1] = MemFile_ReadFloat(memFile);
+                              local_f8.v[2] = MemFile_ReadFloat(memFile);
+                              local_f8.v[3] = MemFile_ReadFloat(memFile);
+                              Physics_WarpRigidBodyTo(PVar22,uVar9,local_140,&local_f8,false,true);
+                              iVar25 = iVar25 + 1;
+                              pDVar29 = local_180;
+                              LVar28 = local_1d0;
+                            } while (iVar25 < (int)uVar21);
                           }
                         }
                       }
                     }
-                    lVar35 = local_198;
+                    lVar30 = local_198;
                     if (local_1cc != '\0') {
                       if ((pXVar14 == (XAssetHeader *)0x0) ||
                          ((*(byte *)((longlong)pXVar14 + 0x1c) & 0x20) == 0)) {
-                        bVar7 = pDVar34->clientActiveMask & ~(byte)(1 << (LVar32 & 0x1f));
+                        bVar7 = pDVar29->clientActiveMask & ~(byte)(1 << (LVar28 & 0x1f));
                       }
                       else {
-                        bVar7 = pDVar34->clientActiveMask | (byte)(1 << (LVar32 & 0x1f));
+                        bVar7 = pDVar29->clientActiveMask | (byte)(1 << (LVar28 & 0x1f));
                       }
-                      pDVar34->clientActiveMask = bVar7;
+                      pDVar29->clientActiveMask = bVar7;
                     }
                   }
                   local_160 = local_160 + 1;
@@ -2343,27 +2343,27 @@ LAB_141fd2a7b:
               }
               local_1d8 = local_1d8 + DYNENT_BASIS_BRUSH;
             } while (local_1d8 < DYNENT_BASIS_COUNT);
-            local_198 = lVar35 + 1;
+            local_198 = lVar30 + 1;
             local_1d0 = local_1d0 + LOCAL_CLIENT_1;
           } while ((int)local_1d0 < cl_maxLocalClients);
         }
       }
       local_188 = local_188 + 1;
-      cVar28 = local_1cc;
+      cVar24 = local_1cc;
     } while (local_188 < local_170);
   }
-  LVar32 = LOCAL_CLIENT_0;
+  LVar28 = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
-    PVar25 = PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+    PVar22 = PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
     do {
-      if (cVar28 != '\0') {
-        DynEntCL_Spatial_PostLoad(LVar32);
+      if (cVar24 != '\0') {
+        DynEntCL_Spatial_PostLoad(LVar28);
       }
-      Physics_UpdateBroadphase(PVar25,true);
-      DynEntCL_VerifyClientLists(LVar32);
-      LVar32 = LVar32 + LOCAL_CLIENT_1;
-      PVar25 = PVar25 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-    } while ((int)LVar32 < cl_maxLocalClients);
+      Physics_UpdateBroadphase(PVar22,true);
+      DynEntCL_VerifyClientLists(LVar28);
+      LVar28 = LVar28 + LOCAL_CLIENT_1;
+      PVar22 = PVar22 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+    } while ((int)LVar28 < cl_maxLocalClients);
   }
   return;
 }

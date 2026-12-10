@@ -17,7 +17,7 @@ void __thiscall bdClansEventHandler::~bdClansEventHandler(bdClansEventHandler *t
 
 bool __cdecl
 bdStructBufferDeserializerHelpers::deserializeFromBuffer
-          (bdReference<bdByteBuffer> param_1,bdStructBufferSerializable *param_2)
+          (bdReference<bdByteBuffer> buffer,bdStructBufferSerializable *serializable)
 
 {
   int *piVar1;
@@ -35,10 +35,10 @@ bdStructBufferDeserializerHelpers::deserializeFromBuffer
   local_e0[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_108;
   local_e8[0] = 0;
-  local_d0 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readStructStart((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_e8);
+  local_d0 = buffer.m_ptr;
+  bVar4 = bdByteBuffer::readStructStart((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_e8);
   if (bVar4) {
-    local_e0[0] = (param_1.m_ptr)->_padding_;
+    local_e0[0] = (buffer.m_ptr)->_padding_;
     if (local_e0[0] != 0) {
       LOCK();
       *(int *)(local_e0[0] + 8) = *(int *)(local_e0[0] + 8) + 1;
@@ -46,10 +46,10 @@ bdStructBufferDeserializerHelpers::deserializeFromBuffer
     }
     bdStructBufferDeserializer::bdStructBufferDeserializer
               (&local_c8,(bdByteBuffer *)local_e0,local_e8[0],0);
-    cVar5 = (**(code **)(*(longlong *)param_2 + 8))(param_2,&local_c8);
+    cVar5 = (**(code **)(*(longlong *)serializable + 8))(serializable,&local_c8);
     bdStructBufferDeserializer::~bdStructBufferDeserializer(&local_c8);
     if (cVar5 != '\0') {
-      bVar4 = bdByteBuffer::readStructEnd((bdByteBuffer *)(param_1.m_ptr)->_padding_);
+      bVar4 = bdByteBuffer::readStructEnd((bdByteBuffer *)(buffer.m_ptr)->_padding_);
       if (bVar4) {
         bVar4 = true;
         goto LAB_1435c69d2;
@@ -58,18 +58,18 @@ bdStructBufferDeserializerHelpers::deserializeFromBuffer
   }
   bVar4 = false;
 LAB_1435c69d2:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -79,11 +79,11 @@ LAB_1435c69d2:
 // 1435C6A70  getEventTypes  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclanseventhandler.cpp:29)
 
 void __thiscall
-bdClansEventHandler::getEventTypes(bdClansEventHandler *this,bdEventType **param_1,uint *param_2)
+bdClansEventHandler::getEventTypes(bdClansEventHandler *this,bdEventType **events,uint *count)
 
 {
-  *param_1 = s_events;
-  *param_2 = 8;
+  *events = s_events;
+  *count = 8;
   return;
 }
 
@@ -95,7 +95,7 @@ bdClansEventHandler::getEventTypes(bdClansEventHandler *this,bdEventType **param
 
 void __thiscall
 bdClansEventHandler::handlePushMessage
-          (bdClansEventHandler *this,bdEventType param_1,bdReference<bdByteBuffer> param_2)
+          (bdClansEventHandler *this,bdEventType event,bdReference<bdByteBuffer> message)
 
 {
   int *piVar1;
@@ -142,12 +142,12 @@ bdClansEventHandler::handlePushMessage
   
   alStack_e50[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_ec8;
-  local_e40 = param_2.m_ptr;
-  switch(param_1) {
+  local_e40 = message.m_ptr;
+  switch(event) {
   case BD_MW4_CLANS_MEMBERSHIP_PROPOSAL:
     bdClansGroupMembershipProposal::bdClansGroupMembershipProposal
               ((bdClansGroupMembershipProposal *)auStack_5e8);
-    lStack_e80 = (param_2.m_ptr)->_padding_;
+    lStack_e80 = (message.m_ptr)->_padding_;
     if (lStack_e80 != 0) {
       LOCK();
       *(int *)(lStack_e80 + 8) = *(int *)(lStack_e80 + 8) + 1;
@@ -180,7 +180,7 @@ bdClansEventHandler::handlePushMessage
     break;
   case BD_MW4_CLANS_MEMBER_ADDED:
     bdClansMemberInfo::bdClansMemberInfo(&bStack_ce8);
-    lStack_e78 = (param_2.m_ptr)->_padding_;
+    lStack_e78 = (message.m_ptr)->_padding_;
     if (lStack_e78 != 0) {
       LOCK();
       *(int *)(lStack_e78 + 8) = *(int *)(lStack_e78 + 8) + 1;
@@ -202,7 +202,7 @@ bdClansEventHandler::handlePushMessage
   case BD_MW4_CLANS_PROPOSAL_REMOVED:
     bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal
               ((bdClansRemovedMembershipProposal *)auStack_df8);
-    lStack_e70 = (param_2.m_ptr)->_padding_;
+    lStack_e70 = (message.m_ptr)->_padding_;
     if (lStack_e70 != 0) {
       LOCK();
       *(int *)(lStack_e70 + 8) = *(int *)(lStack_e70 + 8) + 1;
@@ -231,7 +231,7 @@ bdClansEventHandler::handlePushMessage
     break;
   case BD_MW4_CLANS_MEMBER_REMOVED:
     bdClansMemberInfo::bdClansMemberInfo(&bStack_bd8);
-    lStack_e68 = (param_2.m_ptr)->_padding_;
+    lStack_e68 = (message.m_ptr)->_padding_;
     if (lStack_e68 != 0) {
       LOCK();
       *(int *)(lStack_e68 + 8) = *(int *)(lStack_e68 + 8) + 1;
@@ -252,7 +252,7 @@ bdClansEventHandler::handlePushMessage
     break;
   case BD_MW4_CLANS_GROUP_DISBANDED:
     bdClansGroupIdentifier::bdClansGroupIdentifier((bdClansGroupIdentifier *)auStack_e38);
-    lStack_e60 = (param_2.m_ptr)->_padding_;
+    lStack_e60 = (message.m_ptr)->_padding_;
     if (lStack_e60 != 0) {
       LOCK();
       *(int *)(lStack_e60 + 8) = *(int *)(lStack_e60 + 8) + 1;
@@ -275,7 +275,7 @@ bdClansEventHandler::handlePushMessage
     break;
   case BD_MW4_CLANS_ACTIVE_GROUP_CHANGED:
     bdClansMemberInfo::bdClansMemberInfo(&bStack_ac8);
-    lStack_e58 = (param_2.m_ptr)->_padding_;
+    lStack_e58 = (message.m_ptr)->_padding_;
     if (lStack_e58 != 0) {
       LOCK();
       *(int *)(lStack_e58 + 8) = *(int *)(lStack_e58 + 8) + 1;
@@ -296,7 +296,7 @@ bdClansEventHandler::handlePushMessage
     break;
   case BD_MW4_CLANS_GROUP_UPDATED:
     bdClansGroupInfo::bdClansGroupInfo((bdClansGroupInfo *)auStack_8a8);
-    alStack_e50[0] = (param_2.m_ptr)->_padding_;
+    alStack_e50[0] = (message.m_ptr)->_padding_;
     if (alStack_e50[0] != 0) {
       LOCK();
       *(int *)(alStack_e50[0] + 8) = *(int *)(alStack_e50[0] + 8) + 1;
@@ -325,7 +325,7 @@ bdClansEventHandler::handlePushMessage
     break;
   case BD_MW4_CLANS_MEMBER_UPDATED:
     bdClansMemberInfo::bdClansMemberInfo(&bStack_9b8);
-    lStack_e88 = (param_2.m_ptr)->_padding_;
+    lStack_e88 = (message.m_ptr)->_padding_;
     if (lStack_e88 != 0) {
       LOCK();
       *(int *)(lStack_e88 + 8) = *(int *)(lStack_e88 + 8) + 1;
@@ -350,18 +350,18 @@ bdClansEventHandler::handlePushMessage
                  ,"bdClansEventHandler::handlePushMessage",0x99,"Recived unhandled Clans event: %s")
     ;
   }
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return;

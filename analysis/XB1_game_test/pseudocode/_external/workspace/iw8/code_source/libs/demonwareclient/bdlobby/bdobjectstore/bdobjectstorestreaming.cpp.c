@@ -6,19 +6,19 @@
 
 bdObjectStoreStreaming * __thiscall
 bdObjectStoreStreaming::bdObjectStoreStreaming
-          (bdObjectStoreStreaming *this,bdRemoteTaskManager *param_1,bdLobbyService *param_2,
-          char *param_3)
+          (bdObjectStoreStreaming *this,bdRemoteTaskManager *remoteTaskManager,
+          bdLobbyService *lobbyService,char *certificateAuthorityPath)
 
 {
   bdHTTPXboxOne *this_00;
   bdHTTPXboxOne *pbVar1;
   
   this->_padding_ = (longlong)&_vftable_;
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   pbVar1 = (bdHTTPXboxOne *)0x0;
   (this->m_overallTask).m_ptr = (bdRemoteTask *)0x0;
   (this->m_remoteTask).m_ptr = (bdStructBufferTask *)0x0;
-  this->m_lobbyService = param_2;
+  this->m_lobbyService = lobbyService;
   this->m_http = (bdHTTP *)0x0;
   this->m_operation = 0;
   this->m_state = BD_READY;
@@ -46,14 +46,14 @@ bdObjectStoreStreaming::bdObjectStoreStreaming
 
 bdReference<bdStructBufferTask> * __thiscall
 bdReference<bdStructBufferTask>::operator=
-          (bdReference<bdStructBufferTask> *this,bdReference<bdStructBufferTask> *param_1)
+          (bdReference<bdStructBufferTask> *this,bdReference<bdStructBufferTask> *other)
 
 {
   longlong *plVar1;
   bdStructBufferTask *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdStructBufferTask *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -64,7 +64,7 @@ bdReference<bdStructBufferTask>::operator=
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdStructBufferTask *)0x0) {
       LOCK();
@@ -201,7 +201,7 @@ bdObjectStoreStreaming::startUserSummaryUpload(bdObjectStoreStreaming *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdObjectStoreStreaming::start(bdObjectStoreStreaming *this,bdObjectStoreOperation param_1)
+bdObjectStoreStreaming::start(bdObjectStoreStreaming *this,bdObjectStoreOperation operation)
 
 {
   longlong *plVar1;
@@ -247,13 +247,13 @@ bdObjectStoreStreaming::start(bdObjectStoreStreaming *this,bdObjectStoreOperatio
     pbVar3 = (this->m_overallTask).m_ptr;
   }
   this->m_state = BD_PRE_HTTP_OPERATION;
-  ((bdRemoteTask *)CONCAT44(in_register_00000014,param_1))->_padding_ = (longlong)pbVar3;
+  ((bdRemoteTask *)CONCAT44(in_register_00000014,operation))->_padding_ = (longlong)pbVar3;
   if (pbVar3 != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,operation);
 }
 
 
@@ -309,32 +309,32 @@ void __thiscall bdObjectStoreStreaming::reset(bdObjectStoreStreaming *this)
 
 void __thiscall
 bdObjectStoreStreaming::setState
-          (bdObjectStoreStreaming *this,bdStatus param_1,bdLobbyErrorCode param_2)
+          (bdObjectStoreStreaming *this,bdStatus newState,bdLobbyErrorCode errorCode)
 
 {
   bdRemoteTask *pbVar1;
   
   pbVar1 = (this->m_overallTask).m_ptr;
   if (pbVar1->m_errorCode == BD_NO_ERROR) {
-    if (param_2 == BD_NO_ERROR) {
+    if (errorCode == BD_NO_ERROR) {
       if ((this->m_state == BD_PRE_HTTP_OPERATION) || (this->m_state == BD_POST_HTTP_OPERATION)) {
         pbVar1->m_errorCode = (bdLobbyErrorCode)((this->m_remoteTask).m_ptr)->_padding_;
       }
     }
     else {
-      pbVar1->m_errorCode = param_2;
+      pbVar1->m_errorCode = errorCode;
     }
   }
-  if (param_1 == BD_DONE) {
+  if (newState == BD_DONE) {
     pbVar1 = (this->m_overallTask).m_ptr;
     pbVar1->m_status = (pbVar1->m_errorCode != BD_NO_ERROR) + BD_DONE;
     this->m_state = BD_DONE;
     return;
   }
-  if ((param_1 == BD_FAILED) || (param_1 == BD_CRITICAL_FAIL)) {
+  if ((newState == BD_FAILED) || (newState == BD_CRITICAL_FAIL)) {
     ((this->m_overallTask).m_ptr)->m_status = BD_FAILED;
   }
-  this->m_state = param_1;
+  this->m_state = newState;
   return;
 }
 
@@ -407,12 +407,12 @@ bool __thiscall bdObjectStoreStreaming::isIdle(bdObjectStoreStreaming *this)
 
 void __thiscall
 bdObjectStoreStreaming::setRemoteTask
-          (bdObjectStoreStreaming *this,bdReference<bdStructBufferTask> *param_1)
+          (bdObjectStoreStreaming *this,bdReference<bdStructBufferTask> *remoteTask)
 
 {
   this->m_operation = 0;
   this->m_state = BD_READY;
-  bdReference<bdStructBufferTask>::operator=(&this->m_remoteTask,param_1);
+  bdReference<bdStructBufferTask>::operator=(&this->m_remoteTask,remoteTask);
   return;
 }
 
@@ -439,23 +439,23 @@ bdStatus __thiscall bdObjectStoreStreaming::getRemoteTaskStatus(bdObjectStoreStr
 
 bool __thiscall
 bdObjectStoreStreaming::initDownload
-          (bdObjectStoreStreaming *this,bdObjectStoreDownloadInterceptor *param_1,uchar *param_2,
-          ulong64 param_3,char *param_4,bdObjectStoreMetadata *param_5)
+          (bdObjectStoreStreaming *this,bdObjectStoreDownloadInterceptor *downloadInterceptor,
+          uchar *data,ulong64 contentSize,char *authorizationHeader,bdObjectStoreMetadata *metadata)
 
 {
   bool bVar1;
   
   bVar1 = isReady(this);
   if (bVar1) {
-    if (param_1 == (bdObjectStoreDownloadInterceptor *)0x0) {
-      param_1 = &this->m_defaultDownloadInterceptor;
-      bdObjectStoreDownloadInterceptor::setData(param_1,param_2,param_3);
+    if (downloadInterceptor == (bdObjectStoreDownloadInterceptor *)0x0) {
+      downloadInterceptor = &this->m_defaultDownloadInterceptor;
+      bdObjectStoreDownloadInterceptor::setData(downloadInterceptor,data,contentSize);
     }
-    this->m_downloadInterceptor = param_1;
-    bdObjectStoreDownloadInterceptor::setMetadata(param_1,param_5);
-    this->m_authorizationHeader = param_4;
+    this->m_downloadInterceptor = downloadInterceptor;
+    bdObjectStoreDownloadInterceptor::setMetadata(downloadInterceptor,metadata);
+    this->m_authorizationHeader = authorizationHeader;
     bVar1 = true;
-    this->m_metadata = param_5;
+    this->m_metadata = metadata;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreStreaming",
@@ -474,19 +474,20 @@ bdObjectStoreStreaming::initDownload
 
 bool __thiscall
 bdObjectStoreStreaming::initUpload
-          (bdObjectStoreStreaming *this,char *param_1,char *param_2,uchar *param_3,ulong64 param_4,
-          bdStructBufferSerializable *param_5,bdStructBufferSerializable *param_6)
+          (bdObjectStoreStreaming *this,char *authorizationHeader,char *uploadURL,uchar *data,
+          ulong64 contentSize,bdStructBufferSerializable *cachedCompleteRequest,
+          bdStructBufferSerializable *cachedCompleteResponse)
 
 {
   bool bVar1;
   
   bVar1 = isReady(this);
   if (bVar1) {
-    this->m_authorizationHeader = param_1;
-    this->m_uploadURL = param_2;
-    bdObjectStoreUploadInterceptor::setData(&this->m_uploadHandler,param_3,param_4);
-    this->m_cachedRequest = param_5;
-    this->m_cachedResponse = param_6;
+    this->m_authorizationHeader = authorizationHeader;
+    this->m_uploadURL = uploadURL;
+    bdObjectStoreUploadInterceptor::setData(&this->m_uploadHandler,data,contentSize);
+    this->m_cachedRequest = cachedCompleteRequest;
+    this->m_cachedResponse = cachedCompleteResponse;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreStreaming",
@@ -504,17 +505,18 @@ bdObjectStoreStreaming::initUpload
 
 bool __thiscall
 bdObjectStoreStreaming::initMultipleUpload
-          (bdObjectStoreStreaming *this,char *param_1,bdStructBufferSerializable *param_2,
-          bdStructBufferSerializable *param_3)
+          (bdObjectStoreStreaming *this,char *authorizationHeader,
+          bdStructBufferSerializable *cachedCompleteRequest,
+          bdStructBufferSerializable *cachedCompleteResponse)
 
 {
   bool bVar1;
   
   bVar1 = isReady(this);
   if (bVar1) {
-    this->m_authorizationHeader = param_1;
-    this->m_cachedRequest = param_2;
-    this->m_cachedResponse = param_3;
+    this->m_authorizationHeader = authorizationHeader;
+    this->m_cachedRequest = cachedCompleteRequest;
+    this->m_cachedResponse = cachedCompleteResponse;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreStreaming",
@@ -532,19 +534,20 @@ bdObjectStoreStreaming::initMultipleUpload
 
 bool __thiscall
 bdObjectStoreStreaming::initUserSummaryUpload
-          (bdObjectStoreStreaming *this,char *param_1,char *param_2,uchar *param_3,ulong64 param_4,
-          bdObjectStoreMetadata *param_5,bdStructBufferSerializable *param_6)
+          (bdObjectStoreStreaming *this,char *authorizationHeader,char *uploadURL,uchar *data,
+          ulong64 contentSize,bdObjectStoreMetadata *metadata,
+          bdStructBufferSerializable *cachedUserSummaryUploadResponse)
 
 {
   bool bVar1;
   
   bVar1 = isReady(this);
   if (bVar1) {
-    this->m_authorizationHeader = param_1;
-    this->m_uploadURL = param_2;
-    bdObjectStoreUploadInterceptor::setData(&this->m_uploadHandler,param_3,param_4);
-    this->m_metadata = param_5;
-    this->m_cachedResponse = param_6;
+    this->m_authorizationHeader = authorizationHeader;
+    this->m_uploadURL = uploadURL;
+    bdObjectStoreUploadInterceptor::setData(&this->m_uploadHandler,data,contentSize);
+    this->m_metadata = metadata;
+    this->m_cachedResponse = cachedUserSummaryUploadResponse;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreStreaming",
@@ -1029,7 +1032,7 @@ void __thiscall bdObjectStoreStreaming::exitHTTPFailed(bdObjectStoreStreaming *t
   bdRemoteTask *pbVar3;
   undefined1 auStackY_118 [32];
   uint uVar4;
-  char *pcVar5;
+  char *format;
   bdJSONDeserializer local_d0;
   bdJSONDeserializer local_b0;
   char local_88 [112];
@@ -1045,11 +1048,11 @@ void __thiscall bdObjectStoreStreaming::exitHTTPFailed(bdObjectStoreStreaming *t
     return;
   }
   if (uVar4 == 1) {
-    pcVar5 = "HTTP GET failed";
+    format = "HTTP GET failed";
     uVar4 = 0x235;
   }
   else if (uVar4 == 2) {
-    pcVar5 = "HTTP PUT failed";
+    format = "HTTP PUT failed";
     uVar4 = 0x23b;
   }
   else {
@@ -1094,12 +1097,12 @@ void __thiscall bdObjectStoreStreaming::exitHTTPFailed(bdObjectStoreStreaming *t
     if (bVar1 != false) {
       return;
     }
-    pcVar5 = "HTTP POST UserSummary failed with unknown error.";
+    format = "HTTP POST UserSummary failed with unknown error.";
     uVar4 = 0x244;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreStreaming",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorestreaming.cpp"
-               ,"bdObjectStoreStreaming::exitHTTPFailed",uVar4,pcVar5);
+               ,"bdObjectStoreStreaming::exitHTTPFailed",uVar4,format);
   pbVar3 = (this->m_overallTask).m_ptr;
   if (pbVar3->m_errorCode == BD_NO_ERROR) {
     pbVar3->m_errorCode = BD_OBJECTSTORE_HTTP_ERROR;
@@ -1177,8 +1180,8 @@ bool __thiscall bdObjectStoreStreaming::setFailedStateFromHTTPError(bdObjectStor
 
 bdStatus __thiscall
 bdObjectStoreStreaming::startContentUpload
-          (bdObjectStoreStreaming *this,char *param_1,ulong64 param_2,char *param_3,
-          bdObjectStoreHTTPHeader *param_4,uint param_5)
+          (bdObjectStoreStreaming *this,char *uploadURL,ulong64 transactionID,
+          char *authorizationHeader,bdObjectStoreHTTPHeader *extraHeaders,uint numExtraHeaders)
 
 {
   bdHTTP *pbVar1;
@@ -1198,7 +1201,7 @@ bdObjectStoreStreaming::startContentUpload
   bdLogMessage(BD_LOG_INFO,"info/","bdHTTPWrapper",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorestreaming.cpp"
                ,"bdObjectStoreStreaming::startContentUpload",0x271,"Starting HTTP PUT of [%s]");
-  cVar3 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,4,param_1);
+  cVar3 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,4,uploadURL);
   bdSnprintf(local_58,0x15,"%I64u");
   if (cVar3 == '\0') {
 LAB_1436e16b5:
@@ -1210,11 +1213,11 @@ LAB_1436e16b5:
     bVar4 = true;
   }
   uVar9 = 0;
-  if (param_5 != 0) {
+  if (numExtraHeaders != 0) {
     do {
       if (bVar4) {
         cVar3 = (**(code **)(this->m_http->_padding_ + 0x18))
-                          (this->m_http,param_4[uVar9].m_key,param_4[uVar9].m_value);
+                          (this->m_http,extraHeaders[uVar9].m_key,extraHeaders[uVar9].m_value);
         if (cVar3 == '\0') goto LAB_1436e16f1;
         bVar4 = true;
       }
@@ -1224,13 +1227,14 @@ LAB_1436e16f1:
       }
       uVar8 = (int)uVar9 + 1;
       uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < param_5);
+    } while (uVar8 < numExtraHeaders);
   }
   if (bVar4) {
     cVar3 = (**(code **)(this->m_http->_padding_ + 0x18))
                       (this->m_http,"Content-Type","application/octet-stream");
     if (cVar3 != '\0') {
-      cVar3 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"Authorization",param_3);
+      cVar3 = (**(code **)(this->m_http->_padding_ + 0x18))
+                        (this->m_http,"Authorization",authorizationHeader);
       if (cVar3 != '\0') {
         pbVar1 = this->m_http;
         pcVar2 = *(code **)(pbVar1->_padding_ + 0x30);
@@ -1263,8 +1267,8 @@ LAB_1436e17bf:
 
 bdStatus __thiscall
 bdObjectStoreStreaming::startContentDownload
-          (bdObjectStoreStreaming *this,char *param_1,bdDownloadInterceptor *param_2,ulong64 param_3
-          ,char *param_4)
+          (bdObjectStoreStreaming *this,char *downloadURL,bdDownloadInterceptor *downloadInterceptor
+          ,ulong64 transactionID,char *authorizationHeader)
 
 {
   char cVar1;
@@ -1278,15 +1282,16 @@ bdObjectStoreStreaming::startContentDownload
   bdLogMessage(BD_LOG_INFO,"info/","bdObjectStore/bdObjectStoreStreaming",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorestreaming.cpp"
                ,"bdObjectStoreStreaming::startContentDownload",0x29c,"Starting HTTP GET of [%s]");
-  cVar1 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,1,param_1);
+  cVar1 = (**(code **)(this->m_http->_padding_ + 8))(this->m_http,1,downloadURL);
   this->m_operation = 1;
   bdSnprintf(local_58,0x15,"%I64u");
   if (cVar1 != '\0') {
     cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"DW-Transaction",local_58);
     if (cVar1 != '\0') {
-      cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))(this->m_http,"Authorization",param_4);
+      cVar1 = (**(code **)(this->m_http->_padding_ + 0x18))
+                        (this->m_http,"Authorization",authorizationHeader);
       if (cVar1 != '\0') {
-        cVar1 = (**(code **)(this->m_http->_padding_ + 0x40))(this->m_http,param_2);
+        cVar1 = (**(code **)(this->m_http->_padding_ + 0x40))(this->m_http,downloadInterceptor);
         if (cVar1 != '\0') {
           iVar2 = (**(code **)(this->m_http->_padding_ + 0x50))();
           if (iVar2 == 3) goto LAB_1436e156d;
@@ -1325,8 +1330,8 @@ void __thiscall bdObjectStoreStreaming::initHTTP(bdObjectStoreStreaming *this)
   bdObjectStoreUploadSession *this_00;
   char *pcVar10;
   bdObjectStoreObject *this_01;
-  uchar *puVar11;
-  bdRemoteTask *pbVar12;
+  uchar *data;
+  bdRemoteTask *pbVar11;
   bdObjectStoreMetadata *this_02;
   bdObjectStoreCompleteUploadSessionsRequest *this_03;
   undefined1 auStackY_1128 [32];
@@ -1389,8 +1394,8 @@ void __thiscall bdObjectStoreStreaming::initHTTP(bdObjectStoreStreaming *this)
       this->m_uploadURL = pcVar10;
       this_01 = bdObjectStoreCompleteUploadSessionsRequest::getNextObject(this_03);
       uVar9 = bdObjectStoreObject::getContentSize(this_01);
-      puVar11 = bdObjectStoreObject::getContent(this_01);
-      bdObjectStoreUploadInterceptor::setData(&this->m_uploadHandler,puVar11,uVar9);
+      data = bdObjectStoreObject::getContent(this_01);
+      bdObjectStoreUploadInterceptor::setData(&this->m_uploadHandler,data,uVar9);
       _eh_vector_vbase_constructor_iterator_
                 (&local_10d8,0x1088,1,bdObjectStoreHTTPHeader::bdObjectStoreHTTPHeader,
                  bdObjectStoreHTTPHeader::_vbase_destructor_);
@@ -1404,14 +1409,14 @@ void __thiscall bdObjectStoreStreaming::initHTTP(bdObjectStoreStreaming *this)
         bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreStreaming",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorestreaming.cpp"
                      ,"bdObjectStoreStreaming::initHTTP",0x301,"Invalid operation specified.");
-        pbVar12 = (this->m_overallTask).m_ptr;
-        if ((pbVar12->m_errorCode == BD_NO_ERROR) &&
+        pbVar11 = (this->m_overallTask).m_ptr;
+        if ((pbVar11->m_errorCode == BD_NO_ERROR) &&
            ((this->m_state == BD_PRE_HTTP_OPERATION || (this->m_state == BD_POST_HTTP_OPERATION))))
         {
-          pbVar12->m_errorCode = (bdLobbyErrorCode)((this->m_remoteTask).m_ptr)->_padding_;
-          pbVar12 = (this->m_overallTask).m_ptr;
+          pbVar11->m_errorCode = (bdLobbyErrorCode)((this->m_remoteTask).m_ptr)->_padding_;
+          pbVar11 = (this->m_overallTask).m_ptr;
         }
-        pbVar12->m_status = BD_FAILED;
+        pbVar11->m_status = BD_FAILED;
         this->m_state = BD_FAILED;
         goto LAB_1436e0264;
       }
@@ -1424,14 +1429,14 @@ void __thiscall bdObjectStoreStreaming::initHTTP(bdObjectStoreStreaming *this)
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorestreaming.cpp"
                      ,"bdObjectStoreStreaming::initHTTP",0x2ec,
                      "Metadata is not set correctly for summary object upload");
-        pbVar12 = (this->m_overallTask).m_ptr;
-        if ((pbVar12->m_errorCode == BD_NO_ERROR) &&
+        pbVar11 = (this->m_overallTask).m_ptr;
+        if ((pbVar11->m_errorCode == BD_NO_ERROR) &&
            ((this->m_state == BD_PRE_HTTP_OPERATION || (this->m_state == BD_POST_HTTP_OPERATION))))
         {
-          pbVar12->m_errorCode = (bdLobbyErrorCode)((this->m_remoteTask).m_ptr)->_padding_;
-          pbVar12 = (this->m_overallTask).m_ptr;
+          pbVar11->m_errorCode = (bdLobbyErrorCode)((this->m_remoteTask).m_ptr)->_padding_;
+          pbVar11 = (this->m_overallTask).m_ptr;
         }
-        pbVar12->m_status = BD_FAILED;
+        pbVar11->m_status = BD_FAILED;
         this->m_state = BD_FAILED;
         this_02 = this->m_metadata;
       }
@@ -1445,14 +1450,14 @@ void __thiscall bdObjectStoreStreaming::initHTTP(bdObjectStoreStreaming *this)
         bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreStreaming",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorestreaming.cpp"
                      ,"bdObjectStoreStreaming::initHTTP",0x2f1,"Cannot serialize http header.");
-        pbVar12 = (this->m_overallTask).m_ptr;
-        if ((pbVar12->m_errorCode == BD_NO_ERROR) &&
+        pbVar11 = (this->m_overallTask).m_ptr;
+        if ((pbVar11->m_errorCode == BD_NO_ERROR) &&
            ((this->m_state == BD_PRE_HTTP_OPERATION || (this->m_state == BD_POST_HTTP_OPERATION))))
         {
-          pbVar12->m_errorCode = (bdLobbyErrorCode)((this->m_remoteTask).m_ptr)->_padding_;
-          pbVar12 = (this->m_overallTask).m_ptr;
+          pbVar11->m_errorCode = (bdLobbyErrorCode)((this->m_remoteTask).m_ptr)->_padding_;
+          pbVar11 = (this->m_overallTask).m_ptr;
         }
-        pbVar12->m_status = BD_FAILED;
+        pbVar11->m_status = BD_FAILED;
         this->m_state = BD_FAILED;
       }
     }
@@ -1463,20 +1468,20 @@ LAB_1436e0264:
   bVar2 = this->m_state;
   if (bVar2 != BD_DONE) {
     if ((bVar7 - BD_PENDING & 0xfffffffd) == 0) {
-      pbVar12 = (this->m_overallTask).m_ptr;
-      if ((pbVar12->m_errorCode == BD_NO_ERROR) &&
+      pbVar11 = (this->m_overallTask).m_ptr;
+      if ((pbVar11->m_errorCode == BD_NO_ERROR) &&
          ((bVar2 == BD_PRE_HTTP_OPERATION || (bVar2 == BD_POST_HTTP_OPERATION)))) {
-        pbVar12->m_errorCode = (bdLobbyErrorCode)((this->m_remoteTask).m_ptr)->_padding_;
+        pbVar11->m_errorCode = (bdLobbyErrorCode)((this->m_remoteTask).m_ptr)->_padding_;
       }
       this->m_state = BD_HTTP_OPERATION;
     }
     else {
-      pbVar12 = (this->m_overallTask).m_ptr;
-      if (pbVar12->m_errorCode == BD_NO_ERROR) {
-        pbVar12->m_errorCode = BD_OBJECTSTORE_FAILED_TO_START_HTTP;
-        pbVar12 = (this->m_overallTask).m_ptr;
+      pbVar11 = (this->m_overallTask).m_ptr;
+      if (pbVar11->m_errorCode == BD_NO_ERROR) {
+        pbVar11->m_errorCode = BD_OBJECTSTORE_FAILED_TO_START_HTTP;
+        pbVar11 = (this->m_overallTask).m_ptr;
       }
-      pbVar12->m_status = BD_FAILED;
+      pbVar11->m_status = BD_FAILED;
       this->m_state = BD_FAILED;
     }
   }
@@ -1494,8 +1499,8 @@ void __thiscall bdObjectStoreStreaming::setUploadStateForIndex(bdObjectStoreStre
   bdObjectStoreUploadSession *this_00;
   char *pcVar1;
   bdObjectStoreObject *this_01;
-  ulong64 uVar2;
-  uchar *puVar3;
+  ulong64 contentSize;
+  uchar *data;
   bdObjectStoreCompleteUploadSessionsRequest *this_02;
   
   this_02 = (bdObjectStoreCompleteUploadSessionsRequest *)(this->m_cachedRequest + -1);
@@ -1506,9 +1511,9 @@ void __thiscall bdObjectStoreStreaming::setUploadStateForIndex(bdObjectStoreStre
   pcVar1 = bdObjectStoreUploadSession::getUploadURL(this_00);
   this->m_uploadURL = pcVar1;
   this_01 = bdObjectStoreCompleteUploadSessionsRequest::getNextObject(this_02);
-  uVar2 = bdObjectStoreObject::getContentSize(this_01);
-  puVar3 = bdObjectStoreObject::getContent(this_01);
-  bdObjectStoreUploadInterceptor::setData(&this->m_uploadHandler,puVar3,uVar2);
+  contentSize = bdObjectStoreObject::getContentSize(this_01);
+  data = bdObjectStoreObject::getContent(this_01);
+  bdObjectStoreUploadInterceptor::setData(&this->m_uploadHandler,data,contentSize);
   return;
 }
 
@@ -1519,7 +1524,7 @@ void __thiscall bdObjectStoreStreaming::setUploadStateForIndex(bdObjectStoreStre
 
 void __thiscall
 bdObjectStoreStreaming::setContentRangeHeader
-          (bdObjectStoreStreaming *this,bdObjectStoreHTTPHeader *param_1)
+          (bdObjectStoreStreaming *this,bdObjectStoreHTTPHeader *header)
 
 {
   char *_Dst;
@@ -1528,7 +1533,7 @@ bdObjectStoreStreaming::setContentRangeHeader
   size_t _Size;
   ulonglong uVar3;
   
-  _Dst = param_1->m_key;
+  _Dst = header->m_key;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -1547,7 +1552,7 @@ bdObjectStoreStreaming::setContentRangeHeader
     _Dst[_Size] = '\0';
   }
   bdObjectStoreUploadInterceptor::getContentSize(&this->m_uploadHandler);
-  bdSnprintf(param_1->m_value,0x1000,"bytes 0-/%I64u");
+  bdSnprintf(header->m_value,0x1000,"bytes 0-/%I64u");
   return;
 }
 

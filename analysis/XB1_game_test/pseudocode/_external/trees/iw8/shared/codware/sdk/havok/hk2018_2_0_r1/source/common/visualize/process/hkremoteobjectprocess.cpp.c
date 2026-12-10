@@ -4,7 +4,7 @@
 
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Load_*>_>::_findEntry
-          (hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Load_*>_> *this,int *param_1)
+          (hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Load_*>_> *this,int *item)
 
 {
   int iVar1;
@@ -13,7 +13,7 @@ hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Load_*>_>::_findEntry
   ulonglong uVar4;
   int iVar5;
   
-  iVar1 = *param_1;
+  iVar1 = *item;
   pEVar2 = (this->m_index).m_entries;
   uVar3 = iVar1 * -0x61c8864f;
   uVar4 = (ulonglong)
@@ -37,56 +37,56 @@ hkHashBase<hkHashMapDetail::MapTuple<int,hkSerialize::Load_*>_>::_findEntry
 
 bool __thiscall
 hkHashMap<int,hkSerialize::Load_*>::insert
-          (hkHashMap<int,hkSerialize::Load_*> *this,int *param_1,Load **param_2)
+          (hkHashMap<int,hkSerialize::Load_*> *this,int *key,Load **val)
 
 {
   longlong lVar1;
   uint uVar2;
   int iVar3;
-  hkMemoryAllocator *phVar4;
-  ulonglong uVar5;
-  int *piVar6;
-  int iVar7;
-  uint *puVar8;
-  uint uVar9;
+  hkMemoryAllocator *mem;
+  ulonglong uVar4;
+  int *piVar5;
+  int iVar6;
+  uint *puVar7;
+  uint uVar8;
   
-  uVar9 = *(uint *)&this->field_0x18;
-  iVar7 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar9 * 2) < iVar7 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar7);
-    uVar9 = *(uint *)&this->field_0x18;
+  uVar8 = *(uint *)&this->field_0x18;
+  iVar6 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar8 * 2) < iVar6 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar6);
+    uVar8 = *(uint *)&this->field_0x18;
   }
-  iVar7 = *param_1;
+  iVar6 = *key;
   lVar1 = *(longlong *)&this->field_0x10;
-  uVar2 = iVar7 * -0x61c8864f;
-  uVar2 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | iVar7 * -0x4f000000;
-  uVar5 = (ulonglong)(uVar2 & uVar9);
-  iVar3 = *(int *)(lVar1 + 4 + uVar5 * 8);
-  puVar8 = (uint *)(lVar1 + uVar5 * 8);
+  uVar2 = iVar6 * -0x61c8864f;
+  uVar2 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | iVar6 * -0x4f000000;
+  uVar4 = (ulonglong)(uVar2 & uVar8);
+  iVar3 = *(int *)(lVar1 + 4 + uVar4 * 8);
+  puVar7 = (uint *)(lVar1 + uVar4 * 8);
   if (-1 < iVar3) {
     do {
-      if (*(int *)(*(longlong *)this + (longlong)iVar3 * 0x10) == iVar7) {
-        *(Load **)(*(longlong *)this + 8 + (longlong)iVar3 * 0x10) = *param_2;
+      if (*(int *)(*(longlong *)this + (longlong)iVar3 * 0x10) == iVar6) {
+        *(Load **)(*(longlong *)this + 8 + (longlong)iVar3 * 0x10) = *val;
         return false;
       }
-      uVar5 = ((longlong)puVar8 - lVar1 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
-      iVar3 = *(int *)(lVar1 + 4 + uVar5 * 8);
-      puVar8 = (uint *)(lVar1 + uVar5 * 8);
+      uVar4 = ((longlong)puVar7 - lVar1 >> 3) + 1U & (longlong)*(int *)&this->field_0x18;
+      iVar3 = *(int *)(lVar1 + 4 + uVar4 * 8);
+      puVar7 = (uint *)(lVar1 + uVar4 * 8);
     } while (-1 < iVar3);
   }
-  uVar9 = *(uint *)&this->field_0x8;
-  *puVar8 = uVar2;
-  puVar8[1] = uVar9;
-  phVar4 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&this->field_0x8;
-  if (uVar9 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,this,0x10);
-    uVar9 = *(uint *)&this->field_0x8;
+  uVar8 = *(uint *)&this->field_0x8;
+  *puVar7 = uVar2;
+  puVar7[1] = uVar8;
+  mem = hkMemHeapAllocator();
+  uVar8 = *(uint *)&this->field_0x8;
+  if (uVar8 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar8 = *(uint *)&this->field_0x8;
   }
-  piVar6 = (int *)((longlong)(int)uVar9 * 0x10 + *(longlong *)this);
-  *(uint *)&this->field_0x8 = uVar9 + 1;
-  *piVar6 = *param_1;
-  *(Load **)(piVar6 + 2) = *param_2;
+  piVar5 = (int *)((longlong)(int)uVar8 * 0x10 + *(longlong *)this);
+  *(uint *)&this->field_0x8 = uVar8 + 1;
+  *piVar5 = *key;
+  *(Load **)(piVar5 + 2) = *val;
   return true;
 }
 
@@ -95,13 +95,13 @@ hkHashMap<int,hkSerialize::Load_*>::insert
 
 void __thiscall
 hkRemoteObjectClientSideListener::sendObject
-          (hkRemoteObjectClientSideListener *this,hkReferencedObject *param_1)
+          (hkRemoteObjectClientSideListener *this,hkReferencedObject *object)
 
 {
   if (this->m_sendFunc != (_func___cdecl_void_hkReferencedObject_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142c4c96c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*this->m_sendFunc)(param_1);
+    (*this->m_sendFunc)(object);
     return;
   }
   return;
@@ -197,14 +197,13 @@ void __thiscall hkRemoteObjectProcess::~hkRemoteObjectProcess(hkRemoteObjectProc
 // 142C4BE70  toObject<hkReferencedObject>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.inl:38)
 
 hkReferencedObject * __thiscall
-hkSerialize::Load::toObject<hkReferencedObject>
-          (Load *this,void *param_1,ulong64 param_2,ulong64 *param_3)
+hkSerialize::Load::toObject<hkReferencedObject>(Load *this,void *buf,ulong64 bufSize,ulong64 *used)
 
 {
   hkReferencedObject *phVar1;
   Var local_28;
   
-  toVar(this,&local_28,param_1,param_2,(QualifiedType<hkReflect::Type>)0x1486e0e80,param_3);
+  toVar(this,&local_28,buf,bufSize,(QualifiedType<hkReflect::Type>)0x1486e0e80,used);
   if (local_28.m_addr != (void *)0x0) {
     phVar1 = hkReflect::upCast<hkReferencedObject,void>(local_28.m_addr,local_28.m_type.m_type);
     if (phVar1 != (hkReferencedObject *)0x0) {
@@ -238,21 +237,21 @@ void __thiscall hkRemoteObjectProcess::init(hkRemoteObjectProcess *this)
 
 void __thiscall
 hkRemoteObjectProcess::addListener
-          (hkRemoteObjectProcess *this,hkRemoteObjectServerSideListener *param_1)
+          (hkRemoteObjectProcess *this,hkRemoteObjectServerSideListener *listener)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_listeners).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_listeners).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_listeners,8);
-    uVar3 = *(uint *)&(this->m_listeners).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_listeners).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_listeners).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_listeners,8);
+    uVar2 = *(uint *)&(this->m_listeners).field_0x8;
   }
-  *(hkRemoteObjectServerSideListener **)(*(longlong *)&this->m_listeners + (longlong)(int)uVar3 * 8)
-       = param_1;
+  *(hkRemoteObjectServerSideListener **)(*(longlong *)&this->m_listeners + (longlong)(int)uVar2 * 8)
+       = listener;
   puVar1 = &(this->m_listeners).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   return;
@@ -263,7 +262,7 @@ hkRemoteObjectProcess::addListener
 
 void __thiscall
 hkRemoteObjectProcess::removeListener
-          (hkRemoteObjectProcess *this,hkRemoteObjectServerSideListener *param_1)
+          (hkRemoteObjectProcess *this,hkRemoteObjectServerSideListener *listener)
 
 {
   int iVar1;
@@ -276,7 +275,7 @@ hkRemoteObjectProcess::removeListener
   if (0 < iVar1) {
     plVar2 = *(longlong **)&this->m_listeners;
     lVar4 = 0;
-    while ((hkRemoteObjectServerSideListener *)*plVar2 != param_1) {
+    while ((hkRemoteObjectServerSideListener *)*plVar2 != listener) {
       iVar3 = iVar3 + 1;
       lVar4 = lVar4 + 1;
       plVar2 = plVar2 + 1;
@@ -297,14 +296,13 @@ hkRemoteObjectProcess::removeListener
 // 142C4C290  _writeLiveObjectData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/process/hkremoteobjectprocess.cpp:58)
 
 void __cdecl
-_writeLiveObjectData
-          (hkVdbOStream *param_1,int param_2,hkArray<char,hkContainerTempAllocator> *param_3)
+_writeLiveObjectData(hkVdbOStream *stream,int tag,hkArray<char,hkContainerTempAllocator> *buf)
 
 {
-  hkOArchive::write8u((hkOArchive *)param_1,0xf5);
-  hkOArchive::write32((hkOArchive *)param_1,param_2);
-  hkOArchive::write32((hkOArchive *)param_1,*(int *)&param_3->field_0x8);
-  hkOArchive::writeRaw((hkOArchive *)param_1,*(void **)param_3,*(int *)&param_3->field_0x8);
+  hkOArchive::write8u((hkOArchive *)stream,0xf5);
+  hkOArchive::write32((hkOArchive *)stream,tag);
+  hkOArchive::write32((hkOArchive *)stream,*(int *)&buf->field_0x8);
+  hkOArchive::writeRaw((hkOArchive *)stream,*(void **)buf,*(int *)&buf->field_0x8);
   return;
 }
 
@@ -312,7 +310,7 @@ _writeLiveObjectData
 // 142C4C980  sendObject  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/process/hkremoteobjectprocess.cpp:66)
 
 void __cdecl
-hkRemoteObjectProcess::sendObject(hkVdbOStream *param_1,Save *param_2,Var *param_3,int param_4)
+hkRemoteObjectProcess::sendObject(hkVdbOStream *stream,Save *serializer,Var *object,int tag)
 
 {
   hkReferencedObject *this;
@@ -323,7 +321,7 @@ hkRemoteObjectProcess::sendObject(hkVdbOStream *param_1,Save *param_2,Var *param
   undefined1 local_30 [16];
   undefined8 local_20;
   
-  if (param_1 != (hkVdbOStream *)0x0) {
+  if (stream != (hkVdbOStream *)0x0) {
     local_3c = 0x80000000;
     local_48 = (void *)0x0;
     local_40 = 0;
@@ -340,12 +338,12 @@ hkRemoteObjectProcess::sendObject(hkVdbOStream *param_1,Save *param_2,Var *param
     local_20 = 0;
     local_30 = (undefined1  [16])0x0;
     local_38 = this;
-    hkSerialize::Save::contentsVar(param_2,(Var *)&stack0x00000008,(WriteBufferAdapter *)param_3);
+    hkSerialize::Save::contentsVar(serializer,(Var *)&stack0x00000008,(WriteBufferAdapter *)object);
     if (local_38 != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(local_38);
     }
-    hkOArchive::write32u((hkOArchive *)param_1,local_40 + 9);
-    _writeLiveObjectData(param_1,param_4,(hkArray<char,hkContainerTempAllocator> *)&local_48);
+    hkOArchive::write32u((hkOArchive *)stream,local_40 + 9);
+    _writeLiveObjectData(stream,tag,(hkArray<char,hkContainerTempAllocator> *)&local_48);
     local_40 = 0;
     if (-1 < (int)local_3c) {
       hkMemoryAllocator::bufFree2
@@ -361,7 +359,7 @@ hkRemoteObjectProcess::sendObject(hkVdbOStream *param_1,Save *param_2,Var *param
 
 void __cdecl
 hkRemoteObjectProcess::writeObjectDataOnly
-          (hkVdbOStream *param_1,Save *param_2,Var *param_3,int param_4)
+          (hkVdbOStream *stream,Save *serializer,Var *object,int tag)
 
 {
   hkReferencedObject *this;
@@ -372,7 +370,7 @@ hkRemoteObjectProcess::writeObjectDataOnly
   undefined1 local_30 [16];
   undefined8 local_20;
   
-  if (param_1 != (hkVdbOStream *)0x0) {
+  if (stream != (hkVdbOStream *)0x0) {
     local_3c = 0x80000000;
     local_48 = (void *)0x0;
     local_40 = 0;
@@ -389,11 +387,11 @@ hkRemoteObjectProcess::writeObjectDataOnly
     local_20 = 0;
     local_30 = (undefined1  [16])0x0;
     local_38 = this;
-    hkSerialize::Save::contentsVar(param_2,(Var *)&stack0x00000008,(WriteBufferAdapter *)param_3);
+    hkSerialize::Save::contentsVar(serializer,(Var *)&stack0x00000008,(WriteBufferAdapter *)object);
     if (local_38 != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(local_38);
     }
-    _writeLiveObjectData(param_1,param_4,(hkArray<char,hkContainerTempAllocator> *)&local_48);
+    _writeLiveObjectData(stream,tag,(hkArray<char,hkContainerTempAllocator> *)&local_48);
     local_40 = 0;
     if (-1 < (int)local_3c) {
       hkMemoryAllocator::bufFree2
@@ -409,11 +407,11 @@ hkRemoteObjectProcess::writeObjectDataOnly
 
 void __thiscall
 hkRemoteObjectProcess::getConsumableCommands
-          (hkRemoteObjectProcess *this,uchar **param_1,int *param_2)
+          (hkRemoteObjectProcess *this,uchar **commands,int *numCommands)
 
 {
-  *param_1 = _remoteObject_cmds;
-  *param_2 = 1;
+  *commands = _remoteObject_cmds;
+  *numCommands = 1;
   return;
 }
 
@@ -425,7 +423,7 @@ hkRemoteObjectProcess::getConsumableCommands
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkRemoteObjectProcess::consumeCommand(hkRemoteObjectProcess *this,uchar param_1)
+void __thiscall hkRemoteObjectProcess::consumeCommand(hkRemoteObjectProcess *this,uchar command)
 
 {
   longlong *plVar1;
@@ -436,7 +434,7 @@ void __thiscall hkRemoteObjectProcess::consumeCommand(hkRemoteObjectProcess *thi
   hkReferencedObject *phVar5;
   Load *pLVar6;
   uint uVar7;
-  uint uVar8;
+  uint numElem;
   undefined1 auStack_288 [32];
   uint local_268 [2];
   void *local_260;
@@ -447,7 +445,7 @@ void __thiscall hkRemoteObjectProcess::consumeCommand(hkRemoteObjectProcess *thi
   char local_228 [512];
   ulonglong local_28;
   
-  if (param_1 == 0xf5) {
+  if (command == 0xf5) {
     local_28 = __security_cookie ^ (ulonglong)auStack_288;
     hkIArchive::readArrayGeneric((hkIArchive *)this->_padding_,local_268,4,1);
     pLVar6 = (Load *)0x0;
@@ -483,12 +481,12 @@ void __thiscall hkRemoteObjectProcess::consumeCommand(hkRemoteObjectProcess *thi
       if (0x3ffffffe < uVar7) {
         uVar7 = 0x3ffffffe;
       }
-      uVar8 = local_268[0];
+      numElem = local_268[0];
       if ((int)local_268[0] < (int)uVar7) {
-        uVar8 = uVar7;
+        numElem = uVar7;
       }
       hkArrayUtil::_reserve
-                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_260,uVar8,1);
+                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_260,numElem,1);
     }
     local_258 = local_268[0];
     hkIArchive::readRaw((hkIArchive *)this->_padding_,local_260,local_268[0]);
@@ -538,7 +536,7 @@ int __thiscall hkRemoteObjectProcess::getProcessTag(hkRemoteObjectProcess *this)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hkRemoteObjectProcess::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hkRemoteObjectProcess::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;

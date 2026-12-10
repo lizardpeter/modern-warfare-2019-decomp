@@ -4,7 +4,7 @@
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-Buffer * __thiscall hkBufferedStreamReader::Buffer::Buffer(Buffer *this,int param_1)
+Buffer * __thiscall hkBufferedStreamReader::Buffer::Buffer(Buffer *this,int cap)
 
 {
   hkMemoryRouter *phVar1;
@@ -14,11 +14,11 @@ Buffer * __thiscall hkBufferedStreamReader::Buffer::Buffer(Buffer *this,int para
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  pcVar2 = hkMemoryRouter::alignedAlloc(phVar1->m_heap,param_1,0x40);
+  pcVar2 = hkMemoryRouter::alignedAlloc(phVar1->m_heap,cap,0x40);
   this->begin = pcVar2;
   this->current = 0;
   this->size = 0;
-  this->capacity = param_1;
+  this->capacity = cap;
   return this;
 }
 
@@ -30,15 +30,15 @@ Buffer * __thiscall hkBufferedStreamReader::Buffer::Buffer(Buffer *this,int para
 void __thiscall hkBufferedStreamReader::Buffer::~Buffer(Buffer *this)
 
 {
-  char *pcVar1;
-  hkMemoryRouter *phVar2;
+  char *p;
+  hkMemoryRouter *phVar1;
   
-  pcVar1 = this->begin;
-  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar2 == (hkMemoryRouter *)0x0) {
-    phVar2 = hkMemoryRouter::s_fallbackRouter;
+  p = this->begin;
+  phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar1 == (hkMemoryRouter *)0x0) {
+    phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  hkMemoryRouter::alignedFree(phVar2->m_heap,pcVar1);
+  hkMemoryRouter::alignedFree(phVar1->m_heap,p);
   return;
 }
 
@@ -47,7 +47,7 @@ void __thiscall hkBufferedStreamReader::Buffer::~Buffer(Buffer *this)
 
 hkBufferedStreamReader * __thiscall
 hkBufferedStreamReader::hkBufferedStreamReader
-          (hkBufferedStreamReader *this,hkStreamReader *param_1,int param_2)
+          (hkBufferedStreamReader *this,hkStreamReader *s,int bufSize)
 
 {
   hkSeekableStreamReader *phVar1;
@@ -55,13 +55,13 @@ hkBufferedStreamReader::hkBufferedStreamReader
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  this->m_stream = param_1;
-  phVar1 = (hkSeekableStreamReader *)(**(code **)(*(longlong *)param_1 + 0x38))(param_1);
+  this->m_stream = s;
+  phVar1 = (hkSeekableStreamReader *)(**(code **)(*(longlong *)s + 0x38))(s);
   this->m_seekStream = phVar1;
-  if (param_2 < 0) {
-    param_2 = 0x10000;
+  if (bufSize < 0) {
+    bufSize = 0x10000;
   }
-  Buffer::Buffer(&this->m_buf,param_2);
+  Buffer::Buffer(&this->m_buf,bufSize);
   hkReferencedObject::addReference((hkReferencedObject *)this->m_stream);
   return this;
 }
@@ -82,7 +82,7 @@ void __thiscall hkBufferedStreamReader::~hkBufferedStreamReader(hkBufferedStream
 
 // 142C171B0  refillBuffer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/reader/buffered/hkbufferedstreamreader.cpp:49)
 
-int __cdecl refillBuffer(hkStreamReader *param_1,void *param_2,int param_3)
+int __cdecl refillBuffer(hkStreamReader *sr,void *buf,int nbytes)
 
 {
   int iVar1;
@@ -90,14 +90,14 @@ int __cdecl refillBuffer(hkStreamReader *param_1,void *param_2,int param_3)
   int iVar3;
   undefined1 local_res8 [8];
   
-  pcVar2 = (char *)(**(code **)(*(longlong *)param_1 + 0x18))(param_1,local_res8);
+  pcVar2 = (char *)(**(code **)(*(longlong *)sr + 0x18))(sr,local_res8);
   if (*pcVar2 != '\0') {
     iVar3 = 0;
-    while ((param_3 != 0 &&
-           (iVar1 = (**(code **)(*(longlong *)param_1 + 0x20))
-                              (param_1,(longlong)iVar3 + (longlong)param_2,param_3), 0 < iVar1))) {
+    while ((nbytes != 0 &&
+           (iVar1 = (**(code **)(*(longlong *)sr + 0x20))(sr,(longlong)iVar3 + (longlong)buf,nbytes)
+           , 0 < iVar1))) {
       iVar3 = iVar3 + iVar1;
-      param_3 = param_3 - iVar1;
+      nbytes = nbytes - iVar1;
     }
     return iVar3;
   }
@@ -107,49 +107,48 @@ int __cdecl refillBuffer(hkStreamReader *param_1,void *param_2,int param_3)
 
 // 142C170D0  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/reader/buffered/hkbufferedstreamreader.cpp:75)
 
-int __thiscall hkBufferedStreamReader::read(hkBufferedStreamReader *this,void *param_1,int param_2)
+int __thiscall hkBufferedStreamReader::read(hkBufferedStreamReader *this,void *buf,int nbytes)
 
 {
   int *piVar1;
-  hkStreamReader *phVar2;
+  hkStreamReader *sr;
+  int iVar2;
+  int n;
   int iVar3;
   int iVar4;
-  int iVar5;
-  int iVar6;
   
-  iVar3 = (this->m_buf).current;
-  iVar4 = (this->m_buf).size - iVar3;
-  iVar6 = 0;
-  iVar5 = 0;
-  if (iVar4 < param_2) {
+  iVar2 = (this->m_buf).current;
+  n = (this->m_buf).size - iVar2;
+  iVar4 = 0;
+  iVar3 = 0;
+  if (n < nbytes) {
     do {
-      hkString::memCpy((void *)((longlong)iVar5 + (longlong)param_1),
-                       (this->m_buf).begin + (this->m_buf).current,iVar4);
-      param_2 = param_2 - iVar4;
-      iVar6 = iVar5 + iVar4;
-      phVar2 = this->m_stream;
+      hkString::memCpy((void *)((longlong)iVar3 + (longlong)buf),
+                       (this->m_buf).begin + (this->m_buf).current,n);
+      nbytes = nbytes - n;
+      iVar4 = iVar3 + n;
+      sr = this->m_stream;
       (this->m_buf).current = 0;
       (this->m_buf).size = 0;
-      iVar4 = refillBuffer(phVar2,(this->m_buf).begin,(this->m_buf).capacity);
-      if (iVar4 == 0) {
-        return iVar6;
+      n = refillBuffer(sr,(this->m_buf).begin,(this->m_buf).capacity);
+      if (n == 0) {
+        return iVar4;
       }
-      (this->m_buf).size = iVar4;
-      iVar5 = iVar6;
-    } while (iVar4 < param_2);
-    iVar3 = (this->m_buf).current;
+      (this->m_buf).size = n;
+      iVar3 = iVar4;
+    } while (n < nbytes);
+    iVar2 = (this->m_buf).current;
   }
-  hkString::memCpy((void *)((longlong)iVar6 + (longlong)param_1),(this->m_buf).begin + iVar3,param_2
-                  );
+  hkString::memCpy((void *)((longlong)iVar4 + (longlong)buf),(this->m_buf).begin + iVar2,nbytes);
   piVar1 = &(this->m_buf).current;
-  *piVar1 = *piVar1 + param_2;
-  return iVar6 + param_2;
+  *piVar1 = *piVar1 + nbytes;
+  return iVar4 + nbytes;
 }
 
 
 // 142C17290  skip  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/reader/buffered/hkbufferedstreamreader.cpp:113)
 
-int __thiscall hkBufferedStreamReader::skip(hkBufferedStreamReader *this,int param_1)
+int __thiscall hkBufferedStreamReader::skip(hkBufferedStreamReader *this,int nbytes)
 
 {
   undefined1 auVar1 [16];
@@ -161,13 +160,13 @@ int __thiscall hkBufferedStreamReader::skip(hkBufferedStreamReader *this,int par
   iVar4 = 0;
   iVar2 = (this->m_buf).current;
   uVar5 = (this->m_buf).size - iVar2;
-  if ((int)uVar5 < param_1) {
+  if ((int)uVar5 < nbytes) {
     (this->m_buf).current = 0;
     (this->m_buf).size = 0;
-    iVar4 = param_1 - uVar5;
+    iVar4 = nbytes - uVar5;
     uVar3 = (iVar4 >> 0x1f & 0x1ffU) + iVar4 & 0xfffffe00;
     iVar2 = (**(code **)(*(longlong *)this->m_stream + 0x28))(this->m_stream,uVar3);
-    param_1 = iVar4 - iVar2;
+    nbytes = iVar4 - iVar2;
     iVar4 = iVar2 + uVar5;
     if (iVar2 < (int)uVar3) {
       return iVar4;
@@ -176,7 +175,7 @@ int __thiscall hkBufferedStreamReader::skip(hkBufferedStreamReader *this,int par
     (this->m_buf).size = uVar5;
     iVar2 = (this->m_buf).current;
   }
-  auVar1 = vpminsd_avx(ZEXT416((uint)param_1),ZEXT416(uVar5));
+  auVar1 = vpminsd_avx(ZEXT416((uint)nbytes),ZEXT416(uVar5));
   (this->m_buf).current = iVar2 + auVar1._0_4_;
   return auVar1._0_4_ + iVar4;
 }
@@ -205,49 +204,49 @@ hkBool __thiscall hkBufferedStreamReader::isOk(hkBufferedStreamReader *this)
 
 // 142C16F90  peek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/reader/buffered/hkbufferedstreamreader.cpp:158)
 
-int __thiscall hkBufferedStreamReader::peek(hkBufferedStreamReader *this,void *param_1,int param_2)
+int __thiscall hkBufferedStreamReader::peek(hkBufferedStreamReader *this,void *buf,int nbytes)
 
 {
   int *piVar1;
   int iVar2;
-  hkStreamReader *phVar3;
-  undefined1 auVar4 [16];
-  uint uVar5;
-  int iVar6;
-  uint uVar7;
-  int iVar8;
+  hkStreamReader *sr;
+  undefined1 auVar3 [16];
+  uint uVar4;
+  int iVar5;
+  uint uVar6;
+  int iVar7;
   
-  iVar6 = (this->m_buf).capacity;
-  if (iVar6 + -0x200 < param_2) {
+  iVar5 = (this->m_buf).capacity;
+  if (iVar5 + -0x200 < nbytes) {
     return -1;
   }
   iVar2 = (this->m_buf).current;
-  iVar8 = (this->m_buf).size;
-  if (iVar8 < iVar2 + param_2) {
-    uVar7 = iVar8 - iVar2;
-    uVar5 = uVar7 & 0x800001ff;
-    if ((int)uVar5 < 0) {
-      uVar5 = (uVar5 - 1 | 0xfffffe00) + 1;
+  iVar7 = (this->m_buf).size;
+  if (iVar7 < iVar2 + nbytes) {
+    uVar6 = iVar7 - iVar2;
+    uVar4 = uVar6 & 0x800001ff;
+    if ((int)uVar4 < 0) {
+      uVar4 = (uVar4 - 1 | 0xfffffe00) + 1;
     }
-    iVar8 = 0x200 - uVar5;
-    if ((iVar8 != iVar2) && (uVar7 != 0)) {
-      hkMemUtil::memMove((this->m_buf).begin + iVar8,(this->m_buf).begin + iVar2,
-                         (longlong)(int)uVar7);
-      iVar6 = (this->m_buf).capacity;
+    iVar7 = 0x200 - uVar4;
+    if ((iVar7 != iVar2) && (uVar6 != 0)) {
+      hkMemUtil::memMove((this->m_buf).begin + iVar7,(this->m_buf).begin + iVar2,
+                         (longlong)(int)uVar6);
+      iVar5 = (this->m_buf).capacity;
     }
-    phVar3 = this->m_stream;
-    iVar2 = iVar8 + uVar7;
-    (this->m_buf).current = iVar8;
+    sr = this->m_stream;
+    iVar2 = iVar7 + uVar6;
+    (this->m_buf).current = iVar7;
     (this->m_buf).size = iVar2;
-    iVar6 = refillBuffer(phVar3,(this->m_buf).begin + iVar2,iVar6 - iVar2);
+    iVar5 = refillBuffer(sr,(this->m_buf).begin + iVar2,iVar5 - iVar2);
     piVar1 = &(this->m_buf).size;
-    *piVar1 = *piVar1 + iVar6;
-    iVar8 = (this->m_buf).size;
+    *piVar1 = *piVar1 + iVar5;
+    iVar7 = (this->m_buf).size;
   }
-  iVar6 = (this->m_buf).current;
-  auVar4 = vpminsd_avx(ZEXT416((uint)param_2),ZEXT416((uint)(iVar8 - iVar6)));
-  hkMemUtil::memCpy(param_1,(this->m_buf).begin + iVar6,(longlong)auVar4._0_4_);
-  return auVar4._0_4_;
+  iVar5 = (this->m_buf).current;
+  auVar3 = vpminsd_avx(ZEXT416((uint)nbytes),ZEXT416((uint)(iVar7 - iVar5)));
+  hkMemUtil::memCpy(buf,(this->m_buf).begin + iVar5,(longlong)auVar3._0_4_);
+  return auVar3._0_4_;
 }
 
 
@@ -270,21 +269,21 @@ hkBufferedStreamReader::isSeekTellSupported(hkBufferedStreamReader *this)
 // 142C17250  seek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/reader/buffered/hkbufferedstreamreader.cpp:198)
 
 hkResult __thiscall
-hkBufferedStreamReader::seek(hkBufferedStreamReader *this,int param_1,SeekWhence param_2)
+hkBufferedStreamReader::seek(hkBufferedStreamReader *this,int offset,SeekWhence whence)
 
 {
   undefined4 in_register_00000084;
   ulonglong uVar1;
   int in_R9D;
   
-  uVar1 = CONCAT44(in_register_00000084,param_2);
+  uVar1 = CONCAT44(in_register_00000084,whence);
   if (in_R9D == 1) {
-    uVar1 = (ulonglong)(param_2 + ((this->m_buf).current - (this->m_buf).size));
+    uVar1 = (ulonglong)(whence + ((this->m_buf).current - (this->m_buf).size));
   }
   (this->m_buf).current = 0;
   (this->m_buf).size = 0;
-  (**(code **)(*(longlong *)this->m_seekStream + 0x48))(this->m_seekStream,param_1,uVar1);
-  return (hkResult)param_1;
+  (**(code **)(*(longlong *)this->m_seekStream + 0x48))(this->m_seekStream,offset,uVar1);
+  return (hkResult)offset;
 }
 
 

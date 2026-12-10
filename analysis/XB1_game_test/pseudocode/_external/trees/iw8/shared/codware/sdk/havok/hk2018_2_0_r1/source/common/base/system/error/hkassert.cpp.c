@@ -5,7 +5,7 @@
 
 bool __cdecl
 hkAssert::Detail::assertFailedNoVarArgs
-          (int param_1,char *param_2,uint param_3,char *param_4,char *param_5,char *param_6)
+          (int id,char *file,uint line,char *function,char *expression,char *userErrorMsg)
 
 {
   bool bVar1;
@@ -16,7 +16,7 @@ hkAssert::Detail::assertFailedNoVarArgs
   }
                     /* WARNING: Could not recover jumptable at 0x000142afeb3f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  bVar1 = (*g_AssertHandler.m_assertHandler)(param_1,param_2,param_3,param_4,param_5,param_6);
+  bVar1 = (*g_AssertHandler.m_assertHandler)(id,file,line,function,expression,userErrorMsg);
   return bVar1;
 }
 
@@ -29,8 +29,8 @@ hkAssert::Detail::assertFailedNoVarArgs
 
 bool __cdecl
 hkAssert::Detail::assertFailed
-          (int param_1,char *param_2,uint param_3,char *param_4,char *param_5,char *param_6,
-          VarArgsTypeArray<0> *param_7)
+          (int id,char *file,uint line,char *function,char *expression,char *userErrorMsg,
+          VarArgsTypeArray<0> *argTypes)
 
 {
   code *pcVar1;
@@ -54,7 +54,7 @@ hkAssert::Detail::assertFailed
     local_158.m_begin = local_148;
     local_158.m_end = &local_48;
     local_200 = &stack0x00000040;
-    uVar4 = hkVarArgs::Vector::unpack(&local_158,param_7,&local_200);
+    uVar4 = hkVarArgs::Vector::unpack(&local_158,argTypes,&local_200);
     if (0x10 < uVar4) {
       local_1f8 = 0x10;
       bVar2 = assertFailed(0,
@@ -87,12 +87,11 @@ hkAssert::Detail::assertFailed
     local_1e8.m_string._padding_._4_4_ = 0x80000080;
     local_1e8.m_string._padding_._0_4_ = 1;
     local_1e8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-    if (param_6 != (char *)0x0) {
-      hkStringBuf::formatV(&local_1e8,param_6,&local_158);
+    if (userErrorMsg != (char *)0x0) {
+      hkStringBuf::formatV(&local_1e8,userErrorMsg,&local_158);
     }
     bVar2 = (*g_AssertHandler.m_assertHandler)
-                      (param_1,param_2,param_3,param_4,param_5,(char *)local_1e8.m_string._padding_)
-    ;
+                      (id,file,line,function,expression,(char *)local_1e8.m_string._padding_);
     local_1e8.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_1e8.m_string._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
@@ -108,13 +107,13 @@ hkAssert::Detail::assertFailed
 // 142AFEB50  disableAssert  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/error/hkassert.cpp:52)
 // global g_AssertHandler 1486ee098 HighGlobal _func___cdecl_void_int * (8)
 
-void __cdecl hkAssert::Detail::disableAssert(int param_1)
+void __cdecl hkAssert::Detail::disableAssert(int id)
 
 {
   if (g_AssertHandler.m_disableAssert != (_func___cdecl_void_int *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142afeb5c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*g_AssertHandler.m_disableAssert)(param_1);
+    (*g_AssertHandler.m_disableAssert)(id);
     return;
   }
   return;
@@ -145,7 +144,7 @@ hkAssert::setAssertHandlers(assertHandlers *__return_storage_ptr__,assertHandler
 
 bool __cdecl
 hkAssert::defaultAssertHandler
-          (int param_1,char *param_2,uint param_3,char *param_4,char *param_5,char *param_6)
+          (int id,char *file,uint line,char *function,char *expression,char *userErrorMsg)
 
 {
   int iVar1;
@@ -160,22 +159,22 @@ hkAssert::defaultAssertHandler
   
   uStack_28 = 0x142afe78f;
   local_38 = __security_cookie ^ (ulonglong)auStack_1078;
-  local_1048 = param_6;
-  local_1050 = param_5;
-  local_1058 = param_4;
+  local_1048 = userErrorMsg;
+  local_1050 = expression;
+  local_1058 = function;
   hkString::snPrintf(local_1038,0x1000,0x1000,"in \'%s\', condition: \'%s\'. %s");
   local_39 = 0;
-  iVar1 = hkErrorFwd::messageAssert(param_1,local_1038,param_2,param_3);
+  iVar1 = hkErrorFwd::messageAssert(id,local_1038,file,line);
   return iVar1 != 0;
 }
 
 
 // 142AFE860  defaultDisableAssert  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/error/hkassert.cpp:120)
 
-void __cdecl hkAssert::defaultDisableAssert(int param_1)
+void __cdecl hkAssert::defaultDisableAssert(int id)
 
 {
-  hkErrorFwd::setEnabled(param_1,false);
+  hkErrorFwd::setEnabled(id,false);
   return;
 }
 

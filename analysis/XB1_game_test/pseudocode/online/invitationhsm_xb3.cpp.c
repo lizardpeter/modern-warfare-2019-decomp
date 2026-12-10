@@ -163,7 +163,7 @@ void __thiscall InviteJoinHSM_xb3::CleanupForInviteFailures(InviteJoinHSM_xb3 *t
 
 void __thiscall
 InviteJoinHSM_xb3::HandleIncomingInvitation
-          (InviteJoinHSM_xb3 *this,XB3LaunchData *param_1,IProtocolActivatedEventArgs *param_2)
+          (InviteJoinHSM_xb3 *this,XB3LaunchData *launchData,IProtocolActivatedEventArgs *args)
 
 {
   IProtocolActivatedEventArgs *pIVar1;
@@ -173,9 +173,9 @@ InviteJoinHSM_xb3::HandleIncomingInvitation
   IProtocolActivatedEventArgs *local_res10;
   
   *(undefined4 *)&this->_padding_ = 0xffffffff;
-  *(bool *)&this->_padding_ = param_1->fromInviteToActivitySession;
-  this->_padding_ = param_1->theirXuid;
-  this->_padding_ = param_1->myXuid;
+  *(bool *)&this->_padding_ = launchData->fromInviteToActivitySession;
+  this->_padding_ = launchData->theirXuid;
+  this->_padding_ = launchData->myXuid;
   if ((char)this->_padding_ == '\0') {
     this->m_bootInvitePendingInit = true;
   }
@@ -203,9 +203,9 @@ InviteJoinHSM_xb3::HandleIncomingInvitation
     InviteJoinHSM::StoreLastEventTriggered((InviteJoinHSM *)this,INVITE_RECEIVED);
   }
   local_res10 = (IProtocolActivatedEventArgs *)0x0;
-  if (param_2 != (IProtocolActivatedEventArgs *)0x0) {
-    (**(code **)(*(longlong *)param_2 + 8))(param_2);
-    local_res10 = param_2;
+  if (args != (IProtocolActivatedEventArgs *)0x0) {
+    (**(code **)(*(longlong *)args + 8))(args);
+    local_res10 = args;
   }
   pIVar1 = local_res10;
   this_00 = PrivatePartySessionHSM::GetInstance();
@@ -276,14 +276,14 @@ void __thiscall InviteJoinHSM_xb3::HandleIncomingBootInvitation(InviteJoinHSM_xb
 
 bool __thiscall
 InviteJoinHSM_xb3::JoinFromOnlineInvitation
-          (InviteJoinHSM_xb3 *this,int param_1,Online_Invitation *param_2)
+          (InviteJoinHSM_xb3 *this,int controllerIndex,Online_Invitation *inviteData)
 
 {
   bool bVar1;
   PrivatePartySessionHSM *this_00;
   undefined8 local_res20;
   
-  bVar1 = InviteJoinHSM::JoinFromOnlineInvitation((InviteJoinHSM *)this,param_1,param_2);
+  bVar1 = InviteJoinHSM::JoinFromOnlineInvitation((InviteJoinHSM *)this,controllerIndex,inviteData);
   if (bVar1) {
     this_00 = PrivatePartySessionHSM::GetInstance();
     local_res20 = 0;
@@ -303,7 +303,7 @@ InviteJoinHSM_xb3::JoinFromOnlineInvitation
 
 bool __thiscall
 InviteJoinHSM_xb3::StartJoiningUser
-          (InviteJoinHSM_xb3 *this,int param_1,XUID param_2,ulong64 param_3)
+          (InviteJoinHSM_xb3 *this,int controllerIndex,XUID xuid,ulong64 platformId)
 
 {
   bool bVar1;
@@ -313,7 +313,7 @@ InviteJoinHSM_xb3::StartJoiningUser
   undefined8 local_18;
   
   local_20 = 0xfffffffffffffffe;
-  bVar1 = InviteJoinHSM::StartJoiningUser((InviteJoinHSM *)this,param_1,param_2,param_3);
+  bVar1 = InviteJoinHSM::StartJoiningUser((InviteJoinHSM *)this,controllerIndex,xuid,platformId);
   if (bVar1) {
     local_18 = 0;
     this_00 = PrivatePartySessionHSM::GetInstance();
@@ -337,37 +337,37 @@ void __thiscall InviteJoinHSM_xb3::VerifyInvitationController(InviteJoinHSM_xb3 
 
 {
   bool bVar1;
-  int iVar2;
-  ulong64 uVar3;
-  LocalClientNum_t LVar4;
-  LocalClientNum_t LVar5;
-  LocalClientNum_t LVar6;
+  int controllerIndex;
+  ulong64 uVar2;
+  LocalClientNum_t controllerIndex_00;
+  LocalClientNum_t localClientNum;
+  LocalClientNum_t LVar3;
   
   Live_AutoSigninUsersWhoAreSignedIntoPlatformIfRequired();
-  LVar4 = LOCAL_CLIENT_0;
-  LVar5 = LVar4;
-  LVar6 = LVar4;
+  controllerIndex_00 = LOCAL_CLIENT_0;
+  localClientNum = controllerIndex_00;
+  LVar3 = controllerIndex_00;
   if ((int)this->_padding_ == -1) {
     do {
-      bVar1 = CL_IsLocalClientActive(LVar5);
+      bVar1 = CL_IsLocalClientActive(localClientNum);
       if (bVar1) {
-        LVar6 = LVar6 + LOCAL_CLIENT_1;
-        iVar2 = CL_Mgr_GetControllerFromClient(LVar5);
-        bVar1 = Live_UserIsGuest(iVar2);
-        if ((((!bVar1) && (bVar1 = Live_IsUserSignedInToLive(iVar2), bVar1)) &&
+        LVar3 = LVar3 + LOCAL_CLIENT_1;
+        controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+        bVar1 = Live_UserIsGuest(controllerIndex);
+        if ((((!bVar1) && (bVar1 = Live_IsUserSignedInToLive(controllerIndex), bVar1)) &&
             (this->_padding_ != 0)) &&
-           (uVar3 = Live_GetPlatformUserId(iVar2), uVar3 == this->_padding_)) {
-          *(int *)&this->_padding_ = iVar2;
-          uVar3 = Live_GetPlatformUserId(iVar2);
-          this->_padding_ = uVar3;
+           (uVar2 = Live_GetPlatformUserId(controllerIndex), uVar2 == this->_padding_)) {
+          *(int *)&this->_padding_ = controllerIndex;
+          uVar2 = Live_GetPlatformUserId(controllerIndex);
+          this->_padding_ = uVar2;
           Com_Printf(0x19,
                      "Active controller %d found bound to the user specified in the invitation PlatformID [%llu]!\n"
                     );
           goto LAB_1426562e7;
         }
       }
-      LVar5 = LVar5 + LOCAL_CLIENT_1;
-    } while ((int)LVar5 < 2);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < 2);
   }
   else {
     Com_Printf(0x19,
@@ -378,14 +378,15 @@ LAB_1426562e7:
     InviteJoinHSM::CopyCurrentStateFromHSMToMemberVariable((InviteJoinHSM *)this);
     InviteJoinHSM::StoreLastEventTriggered((InviteJoinHSM *)this,INVITE_CHECK_PERMISSIONS);
   }
-  if (((int)this->_padding_ == -1) && (LVar6 == LOCAL_CLIENT_0)) {
+  if (((int)this->_padding_ == -1) && (LVar3 == LOCAL_CLIENT_0)) {
     do {
-      bVar1 = Live_UserIsGuest(LVar4);
-      if (((!bVar1) && ((bVar1 = Live_IsUserSignedInToLive(LVar4), bVar1 && (this->_padding_ != 0)))
-          ) && (uVar3 = Live_GetPlatformUserId(LVar4), uVar3 == this->_padding_)) {
-        *(LocalClientNum_t *)&this->_padding_ = LVar4;
-        uVar3 = Live_GetPlatformUserId(LVar4);
-        this->_padding_ = uVar3;
+      bVar1 = Live_UserIsGuest(controllerIndex_00);
+      if (((!bVar1) &&
+          ((bVar1 = Live_IsUserSignedInToLive(controllerIndex_00), bVar1 && (this->_padding_ != 0)))
+          ) && (uVar2 = Live_GetPlatformUserId(controllerIndex_00), uVar2 == this->_padding_)) {
+        *(LocalClientNum_t *)&this->_padding_ = controllerIndex_00;
+        uVar2 = Live_GetPlatformUserId(controllerIndex_00);
+        this->_padding_ = uVar2;
         Com_Printf(0x19,
                    "Inactive controller %d found bound to the user specified in the invitation XUID [%llu]!\n"
                   );
@@ -394,8 +395,8 @@ LAB_1426562e7:
         InviteJoinHSM::StoreLastEventTriggered((InviteJoinHSM *)this,INVITE_CHECK_PERMISSIONS);
         break;
       }
-      LVar4 = LVar4 + LOCAL_CLIENT_1;
-    } while ((int)LVar4 < 8);
+      controllerIndex_00 = controllerIndex_00 + LOCAL_CLIENT_1;
+    } while ((int)controllerIndex_00 < 8);
   }
   if ((int)this->_padding_ != -1) {
     return;
@@ -424,20 +425,20 @@ InviteJoinHSM_xb3::HandleHSMCallback_VerifyInvitablePrivilege(InviteJoinHSM_xb3 
 {
   ClientPlatform CVar1;
   bool bVar2;
-  eHSMEvents eVar3;
+  eHSMEvents event;
   
   CVar1 = GetClientPlatform();
   if ((*(ClientPlatform *)((longlong)&this->_padding_ + 6) == CVar1) ||
      ((char)this->_padding_ == '\0')) {
-    eVar3 = INVITABLE_PRIVILEGE_EXISTS;
+    event = INVITABLE_PRIVILEGE_EXISTS;
   }
   else {
     bVar2 = Live_GetDoesUserHaveCrossplayPrivilege((int)this->_padding_);
-    eVar3 = INVITABLE_PRIVILEGE_MISSING - bVar2;
+    event = INVITABLE_PRIVILEGE_MISSING - bVar2;
   }
-  InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,eVar3);
+  InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,event);
   InviteJoinHSM::CopyCurrentStateFromHSMToMemberVariable((InviteJoinHSM *)this);
-  InviteJoinHSM::StoreLastEventTriggered((InviteJoinHSM *)this,eVar3);
+  InviteJoinHSM::StoreLastEventTriggered((InviteJoinHSM *)this,event);
   return;
 }
 
@@ -456,16 +457,16 @@ void __thiscall InviteJoinHSM_xb3::InviteePermissionsCheckUpdate(InviteJoinHSM_x
   bool bVar1;
   PrivilegeCheckState PVar2;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar3;
-  eHSMEvents eVar4;
+  eHSMEvents event;
   
   PVar2 = Live_GetPrivilegeCheckState((int)this->_padding_,2);
   if (PVar2 == CHECKED) {
     bVar1 = Live_HasOnlinePlayPrivilege((int)this->_padding_);
     if (bVar1) {
-      eVar4 = INVITE_PERMISSIONS_PASSED;
+      event = INVITE_PERMISSIONS_PASSED;
     }
     else {
-      eVar4 = INVITE_MP_PERM_REQUIRED;
+      event = INVITE_MP_PERM_REQUIRED;
       Com_Printf(0x10,
                  "WaitForDemonwareAuthenticationUpdate controller %d doesn\'t have MP permissions!\n"
                 );
@@ -479,9 +480,9 @@ void __thiscall InviteJoinHSM_xb3::InviteePermissionsCheckUpdate(InviteJoinHSM_x
       *(undefined2 *)pbVar3 = 0;
       Live_TryGoldUpsell((int)this->_padding_);
     }
-    InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,eVar4);
+    InvitationHSM_base::HSM_TriggerEvent((InvitationHSM_base *)this,event);
     InviteJoinHSM::CopyCurrentStateFromHSMToMemberVariable((InviteJoinHSM *)this);
-    InviteJoinHSM::StoreLastEventTriggered((InviteJoinHSM *)this,eVar4);
+    InviteJoinHSM::StoreLastEventTriggered((InviteJoinHSM *)this,event);
     return;
   }
   Com_Printf(0x19,"WaitForDemonwareAuthenticationUpdate\n");

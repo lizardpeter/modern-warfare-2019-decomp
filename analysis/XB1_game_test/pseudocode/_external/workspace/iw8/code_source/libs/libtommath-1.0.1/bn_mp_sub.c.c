@@ -2,30 +2,30 @@
 
 // 1437B7740  mp_sub  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_sub.c:21)
 
-int __cdecl mp_sub(mp_int *param_1,mp_int *param_2,mp_int *param_3)
+int __cdecl mp_sub(mp_int *a,mp_int *b,mp_int *c)
 
 {
   int iVar1;
   int iVar2;
-  mp_int *pmVar3;
+  mp_int *a_00;
   
-  iVar1 = param_1->sign;
-  if (iVar1 == param_2->sign) {
-    iVar2 = mp_cmp_mag(param_1,param_2);
+  iVar1 = a->sign;
+  if (iVar1 == b->sign) {
+    iVar2 = mp_cmp_mag(a,b);
     if (iVar2 == -1) {
-      param_3->sign = (uint)(iVar1 == 0);
-      pmVar3 = param_2;
-      param_2 = param_1;
+      c->sign = (uint)(iVar1 == 0);
+      a_00 = b;
+      b = a;
     }
     else {
-      param_3->sign = iVar1;
-      pmVar3 = param_1;
+      c->sign = iVar1;
+      a_00 = a;
     }
-    iVar1 = s_mp_sub(pmVar3,param_2,param_3);
+    iVar1 = s_mp_sub(a_00,b,c);
   }
   else {
-    param_3->sign = iVar1;
-    iVar1 = s_mp_add(param_1,param_2,param_3);
+    c->sign = iVar1;
+    iVar1 = s_mp_add(a,b,c);
   }
   return iVar1;
 }

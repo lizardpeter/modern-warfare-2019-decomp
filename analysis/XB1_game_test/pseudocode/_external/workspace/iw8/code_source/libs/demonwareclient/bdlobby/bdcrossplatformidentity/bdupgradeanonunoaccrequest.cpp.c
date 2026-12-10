@@ -52,21 +52,20 @@ ulong64 __thiscall bdUpgradeAnonUnoAccRequest::getUnoID(bdUpgradeAnonUnoAccReque
 
 // 1435B3210  setClient  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdupgradeanonunoaccrequest.cpp:44)
 
-void __thiscall
-bdUpgradeAnonUnoAccRequest::setClient(bdUpgradeAnonUnoAccRequest *this,char *param_1)
+void __thiscall bdUpgradeAnonUnoAccRequest::setClient(bdUpgradeAnonUnoAccRequest *this,char *client)
 
 {
-  bdStrlcpy(this->m_client,param_1,0x20);
+  bdStrlcpy(this->m_client,client,0x20);
   return;
 }
 
 
 // 1435B3230  setEmail  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdupgradeanonunoaccrequest.cpp:49)
 
-void __thiscall bdUpgradeAnonUnoAccRequest::setEmail(bdUpgradeAnonUnoAccRequest *this,char *param_1)
+void __thiscall bdUpgradeAnonUnoAccRequest::setEmail(bdUpgradeAnonUnoAccRequest *this,char *email)
 
 {
-  bdStrlcpy(this->m_email,param_1,0x100);
+  bdStrlcpy(this->m_email,email,0x100);
   return;
 }
 
@@ -74,21 +73,20 @@ void __thiscall bdUpgradeAnonUnoAccRequest::setEmail(bdUpgradeAnonUnoAccRequest 
 // 1435B31F0  setAuthToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdupgradeanonunoaccrequest.cpp:54)
 
 void __thiscall
-bdUpgradeAnonUnoAccRequest::setAuthToken(bdUpgradeAnonUnoAccRequest *this,char *param_1)
+bdUpgradeAnonUnoAccRequest::setAuthToken(bdUpgradeAnonUnoAccRequest *this,char *authToken)
 
 {
-  bdStrlcpy(this->m_authToken,param_1,0x1a80);
+  bdStrlcpy(this->m_authToken,authToken,0x1a80);
   return;
 }
 
 
 // 1435B3250  setUnoID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdupgradeanonunoaccrequest.cpp:59)
 
-void __thiscall
-bdUpgradeAnonUnoAccRequest::setUnoID(bdUpgradeAnonUnoAccRequest *this,ulong64 param_1)
+void __thiscall bdUpgradeAnonUnoAccRequest::setUnoID(bdUpgradeAnonUnoAccRequest *this,ulong64 unoID)
 
 {
-  this->m_unoID = param_1;
+  this->m_unoID = unoID;
   return;
 }
 
@@ -97,10 +95,10 @@ bdUpgradeAnonUnoAccRequest::setUnoID(bdUpgradeAnonUnoAccRequest *this,ulong64 pa
 
 void __thiscall
 bdUpgradeAnonUnoAccRequest::setAccountInfo
-          (bdUpgradeAnonUnoAccRequest *this,bdUnoAccountInfo *param_1)
+          (bdUpgradeAnonUnoAccRequest *this,bdUnoAccountInfo *accountInfo)
 
 {
-  bdUnoAccountInfo::operator=(&this->m_accountInfo,param_1);
+  bdUnoAccountInfo::operator=(&this->m_accountInfo,accountInfo);
   return;
 }
 
@@ -115,7 +113,7 @@ bdUpgradeAnonUnoAccRequest::setAccountInfo
 
 bool __thiscall
 bdUpgradeAnonUnoAccRequest::restSerializeRequest
-          (bdUpgradeAnonUnoAccRequest *this,bdRESTRequestBuilder *param_1)
+          (bdUpgradeAnonUnoAccRequest *this,bdRESTRequestBuilder *builder)
 
 {
   char *pcVar1;
@@ -135,15 +133,15 @@ bdUpgradeAnonUnoAccRequest::restSerializeRequest
   
   uStack_20 = 0x1435b2b8e;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1ce8;
-  bVar2 = bdRESTRequestBuilder::setServiceName(param_1,"uno");
-  if ((bVar2) && (bVar2 = bdRESTRequestBuilder::setMethod(param_1,BD_PUT), bVar2)) {
-    pbVar3 = bdRESTRequestBuilder::headers(param_1);
+  bVar2 = bdRESTRequestBuilder::setServiceName(builder,"uno");
+  if ((bVar2) && (bVar2 = bdRESTRequestBuilder::setMethod(builder,BD_PUT), bVar2)) {
+    pbVar3 = bdRESTRequestBuilder::headers(builder);
     bVar2 = bdRESTHeaders::setFieldContentType(pbVar3,BD_MIME_JSON);
     if (!bVar2) goto LAB_1435b2c1d;
-    pbVar3 = bdRESTRequestBuilder::headers(param_1);
+    pbVar3 = bdRESTRequestBuilder::headers(builder);
     bVar2 = bdRESTHeaders::setFieldAccept(pbVar3,BD_MIME_JSON);
     if ((!bVar2) ||
-       (bVar2 = bdRESTRequestBuilder::setResourceName(param_1,"UnoRes","updatesecuredfields"),
+       (bVar2 = bdRESTRequestBuilder::setResourceName(builder,"UnoRes","updatesecuredfields"),
        !bVar2)) goto LAB_1435b2c1d;
     bVar2 = true;
   }
@@ -153,7 +151,7 @@ LAB_1435b2c1d:
   }
   bdSnprintf(local_1aa8,0x1a80,"Bearer %s");
   if (bVar2) {
-    pbVar3 = bdRESTRequestBuilder::headers(param_1);
+    pbVar3 = bdRESTRequestBuilder::headers(builder);
     bVar2 = bdRESTHeaders::addField(pbVar3,"Authorization",local_1aa8);
     if (bVar2) {
       bVar2 = true;
@@ -164,16 +162,16 @@ LAB_1435b2c1d:
 LAB_1435b2c6c:
   bdSnprintf(local_1ca8,0x200,"/v1.0/users/%llu/securedfields/");
   if (bVar2) {
-    pbVar4 = bdRESTRequestBuilder::uri(param_1);
+    pbVar4 = bdRESTRequestBuilder::uri(builder);
     bVar2 = bdRESTURI::formatPath(pbVar4,local_1ca8);
     if (bVar2) {
-      pbVar4 = bdRESTRequestBuilder::uri(param_1);
-      this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+      pbVar4 = bdRESTRequestBuilder::uri(builder);
+      this_00 = bdRESTRequestBuilder::lobbyService(builder);
       pbVar5 = bdLobbyService::getAuthInfo(this_00);
       bVar2 = bdRESTURI::addQueryParam(pbVar4,"client",pbVar5->m_clientID);
       if (bVar2) {
         local_1cb8[0] = (bdJSONSerializer *)0x0;
-        bVar2 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,local_1cb8);
+        bVar2 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,local_1cb8);
         if ((bVar2) && (bVar2 = bdJSONSerializer::writeBeginObject(local_1cb8[0]), bVar2)) {
           bVar2 = true;
         }

@@ -3,11 +3,10 @@
 // 14368B3D0  bdStructFixedSizeString<77>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:17)
 
 bdStructFixedSizeString<77> * __thiscall
-bdStructFixedSizeString<77>::bdStructFixedSizeString<77>
-          (bdStructFixedSizeString<77> *this,char *param_1)
+bdStructFixedSizeString<77>::bdStructFixedSizeString<77>(bdStructFixedSizeString<77> *this,char *s)
 
 {
-  copy(this,param_1);
+  copy(this,s);
   return this;
 }
 
@@ -16,10 +15,10 @@ bdStructFixedSizeString<77>::bdStructFixedSizeString<77>
 
 bdStructFixedSizeString<195> * __thiscall
 bdStructFixedSizeString<195>::bdStructFixedSizeString<195>
-          (bdStructFixedSizeString<195> *this,char *param_1)
+          (bdStructFixedSizeString<195> *this,char *s)
 
 {
-  copy(this,param_1);
+  copy(this,s);
   return this;
 }
 
@@ -28,13 +27,14 @@ bdStructFixedSizeString<195>::bdStructFixedSizeString<195>
 
 bdLocalizationToken * __thiscall
 bdLocalizationToken::bdLocalizationToken
-          (bdLocalizationToken *this,char *param_1,char *param_2,ushort param_3)
+          (bdLocalizationToken *this,char *stringSetIdentifier,char *localizationToken,
+          ushort apiVersion)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  bdStructFixedSizeString<77>::copy(&this->m_stringSetIdentifier,param_1);
-  bdStructFixedSizeString<195>::copy(&this->m_localizationToken,param_2);
-  this->m_apiVersion = param_3;
+  bdStructFixedSizeString<77>::copy(&this->m_stringSetIdentifier,stringSetIdentifier);
+  bdStructFixedSizeString<195>::copy(&this->m_localizationToken,localizationToken);
+  this->m_apiVersion = apiVersion;
   return this;
 }
 
@@ -54,17 +54,17 @@ void __thiscall bdLocalizationToken::~bdLocalizationToken(bdLocalizationToken *t
 // 14368B510  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrosstitlelocalizedstrings/localizedstrings/bdlocalizationtoken.cpp:27)
 
 bool __thiscall
-bdLocalizationToken::operator==(bdLocalizationToken *this,bdLocalizationToken *param_1)
+bdLocalizationToken::operator==(bdLocalizationToken *this,bdLocalizationToken *other)
 
 {
   int iVar1;
   
-  iVar1 = strncmp((this->m_stringSetIdentifier).m_buffer,(param_1->m_stringSetIdentifier).m_buffer,
+  iVar1 = strncmp((this->m_stringSetIdentifier).m_buffer,(other->m_stringSetIdentifier).m_buffer,
                   0x4d);
   if (iVar1 == 0) {
-    iVar1 = strncmp((this->m_localizationToken).m_buffer,(param_1->m_localizationToken).m_buffer,
-                    0xc3);
-    if ((iVar1 == 0) && (this->m_apiVersion == param_1->m_apiVersion)) {
+    iVar1 = strncmp((this->m_localizationToken).m_buffer,(other->m_localizationToken).m_buffer,0xc3)
+    ;
+    if ((iVar1 == 0) && (this->m_apiVersion == other->m_apiVersion)) {
       return true;
     }
   }
@@ -75,17 +75,17 @@ bdLocalizationToken::operator==(bdLocalizationToken *this,bdLocalizationToken *p
 // 14368B5A0  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrosstitlelocalizedstrings/localizedstrings/bdlocalizationtoken.cpp:35)
 
 bool __thiscall
-bdLocalizationToken::operator!=(bdLocalizationToken *this,bdLocalizationToken *param_1)
+bdLocalizationToken::operator!=(bdLocalizationToken *this,bdLocalizationToken *other)
 
 {
   int iVar1;
   
-  iVar1 = strncmp((this->m_stringSetIdentifier).m_buffer,(param_1->m_stringSetIdentifier).m_buffer,
+  iVar1 = strncmp((this->m_stringSetIdentifier).m_buffer,(other->m_stringSetIdentifier).m_buffer,
                   0x4d);
   if (iVar1 == 0) {
-    iVar1 = strncmp((this->m_localizationToken).m_buffer,(param_1->m_localizationToken).m_buffer,
-                    0xc3);
-    if ((iVar1 == 0) && (this->m_apiVersion == param_1->m_apiVersion)) {
+    iVar1 = strncmp((this->m_localizationToken).m_buffer,(other->m_localizationToken).m_buffer,0xc3)
+    ;
+    if ((iVar1 == 0) && (this->m_apiVersion == other->m_apiVersion)) {
       return false;
     }
   }
@@ -96,10 +96,10 @@ bdLocalizationToken::operator!=(bdLocalizationToken *this,bdLocalizationToken *p
 // 14368B4D0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<77> * __thiscall
-bdStructFixedSizeString<77>::operator=(bdStructFixedSizeString<77> *this,char *param_1)
+bdStructFixedSizeString<77>::operator=(bdStructFixedSizeString<77> *this,char *s)
 
 {
-  copy(this,param_1);
+  copy(this,s);
   return this;
 }
 
@@ -107,40 +107,42 @@ bdStructFixedSizeString<77>::operator=(bdStructFixedSizeString<77> *this,char *p
 // 14368B4F0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<195> * __thiscall
-bdStructFixedSizeString<195>::operator=(bdStructFixedSizeString<195> *this,char *param_1)
+bdStructFixedSizeString<195>::operator=(bdStructFixedSizeString<195> *this,char *s)
 
 {
-  copy(this,param_1);
+  copy(this,s);
   return this;
 }
 
 
 // 14368C220  setStringSetIdentifier  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrosstitlelocalizedstrings/localizedstrings/bdlocalizationtoken.cpp:40)
 
-void __thiscall bdLocalizationToken::setStringSetIdentifier(bdLocalizationToken *this,char *param_1)
+void __thiscall
+bdLocalizationToken::setStringSetIdentifier(bdLocalizationToken *this,char *stringSetIdentifier)
 
 {
-  bdStructFixedSizeString<77>::copy(&this->m_stringSetIdentifier,param_1);
+  bdStructFixedSizeString<77>::copy(&this->m_stringSetIdentifier,stringSetIdentifier);
   return;
 }
 
 
 // 14368C210  setLocalizationToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrosstitlelocalizedstrings/localizedstrings/bdlocalizationtoken.cpp:45)
 
-void __thiscall bdLocalizationToken::setLocalizationToken(bdLocalizationToken *this,char *param_1)
+void __thiscall
+bdLocalizationToken::setLocalizationToken(bdLocalizationToken *this,char *localizationToken)
 
 {
-  bdStructFixedSizeString<195>::copy(&this->m_localizationToken,param_1);
+  bdStructFixedSizeString<195>::copy(&this->m_localizationToken,localizationToken);
   return;
 }
 
 
 // 14368C200  setAPIVersion  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrosstitlelocalizedstrings/localizedstrings/bdlocalizationtoken.cpp:50)
 
-void __thiscall bdLocalizationToken::setAPIVersion(bdLocalizationToken *this,ushort param_1)
+void __thiscall bdLocalizationToken::setAPIVersion(bdLocalizationToken *this,ushort apiVersion)
 
 {
-  this->m_apiVersion = param_1;
+  this->m_apiVersion = apiVersion;
   return;
 }
 
@@ -192,20 +194,22 @@ char * __thiscall bdStructFixedSizeString<195>::getBuffer(bdStructFixedSizeStrin
 
 // 14368C100  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrosstitlelocalizedstrings/localizedstrings/bdlocalizationtoken.cpp:70)
 
-bool __thiscall bdLocalizationToken::serialize(bdLocalizationToken *this,bdJSONSerializer *param_1)
+bool __thiscall
+bdLocalizationToken::serialize(bdLocalizationToken *this,bdJSONSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1);
+  bVar1 = bdJSONSerializer::writeBeginObject(serializer);
   if (bVar1) {
-    bVar1 = bdJSONSerializer::writeUInt16(param_1,"v",this->m_apiVersion,false);
+    bVar1 = bdJSONSerializer::writeUInt16(serializer,"v",this->m_apiVersion,false);
     if (bVar1) {
-      bVar1 = bdJSONSerializer::writeString(param_1,"id",(this->m_stringSetIdentifier).m_buffer);
+      bVar1 = bdJSONSerializer::writeString(serializer,"id",(this->m_stringSetIdentifier).m_buffer);
       if (bVar1) {
-        bVar1 = bdJSONSerializer::writeString(param_1,"data",(this->m_localizationToken).m_buffer);
+        bVar1 = bdJSONSerializer::writeString
+                          (serializer,"data",(this->m_localizationToken).m_buffer);
         if (bVar1) {
-          bVar1 = bdJSONSerializer::writeEndObject(param_1);
+          bVar1 = bdJSONSerializer::writeEndObject(serializer);
           if (bVar1) {
             return true;
           }
@@ -223,12 +227,12 @@ bool __thiscall bdLocalizationToken::serialize(bdLocalizationToken *this,bdJSONS
 
 // 14368B760  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<77>::copy(bdStructFixedSizeString<77> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<77>::copy(bdStructFixedSizeString<77> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x4e);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x4e);
   if (0x4d < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -245,12 +249,12 @@ void __thiscall bdStructFixedSizeString<77>::copy(bdStructFixedSizeString<77> *t
 
 // 14368B820  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<195>::copy(bdStructFixedSizeString<195> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<195>::copy(bdStructFixedSizeString<195> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0xc4);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0xc4);
   if (0xc3 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -267,32 +271,32 @@ void __thiscall bdStructFixedSizeString<195>::copy(bdStructFixedSizeString<195> 
 
 // 14368B630  bdStrlcat  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformstring/bdplatformstring.inl:90)
 
-ulong64 __cdecl bdStrlcat(char *param_1,char *param_2,ulong64 param_3)
+ulong64 __cdecl bdStrlcat(char *dst,char *src,ulong64 size)
 
 {
   longlong lVar1;
   ulong64 uVar2;
   ulonglong uVar3;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(dst != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar2 = 0xffffffffffffffff;
   uVar3 = 0xffffffffffffffff;
   do {
     uVar3 = uVar3 + 1;
-  } while (param_1[uVar3] != '\0');
-  if (uVar3 < param_3 - 1) {
-    uVar2 = bdStrlcpy(param_1 + uVar3,param_2,param_3 - uVar3);
+  } while (dst[uVar3] != '\0');
+  if (uVar3 < size - 1) {
+    uVar2 = bdStrlcpy(dst + uVar3,src,size - uVar3);
   }
   else {
-    bdHandleAssert(param_2 != (char *)0x0,"s != BD_NULL",
+    bdHandleAssert(src != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
     do {
       lVar1 = uVar2 + 1;
       uVar2 = uVar2 + 1;
-    } while (param_2[lVar1] != '\0');
+    } while (src[lVar1] != '\0');
   }
   return uVar2 + uVar3;
 }
@@ -304,7 +308,7 @@ ulong64 __cdecl bdStrlcat(char *param_1,char *param_2,ulong64 param_3)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdLocalizationToken::deserialize(bdLocalizationToken *this,bdJSONDeserializer *param_1)
+bdLocalizationToken::deserialize(bdLocalizationToken *this,bdJSONDeserializer *deserializer)
 
 {
   bdStructFixedSizeString<77> *_Dst;
@@ -400,10 +404,11 @@ bdLocalizationToken::deserialize(bdLocalizationToken *this,bdJSONDeserializer *p
   local_158[0x4b] = '\0';
   local_158[0x4c] = 0;
   memset(local_108,0,0xc3);
-  bVar2 = bdJSONDeserializer::getUInt16(param_1,"v",local_168);
+  bVar2 = bdJSONDeserializer::getUInt16(deserializer,"v",local_168);
   if (bVar2) {
-    bVar2 = bdJSONDeserializer::getString(param_1,"id",local_158,0x4d);
-    if ((bVar2) && (bVar2 = bdJSONDeserializer::getString(param_1,"data",local_108,0xc3), bVar2)) {
+    bVar2 = bdJSONDeserializer::getString(deserializer,"id",local_158,0x4d);
+    if ((bVar2) &&
+       (bVar2 = bdJSONDeserializer::getString(deserializer,"data",local_108,0xc3), bVar2)) {
       this->m_apiVersion = local_168[0];
       _Dst = &this->m_stringSetIdentifier;
       bdHandleAssert(true,"s != BD_NULL",
@@ -476,13 +481,13 @@ bdLocalizationToken::deserialize(bdLocalizationToken *this,bdJSONDeserializer *p
 
 bool __cdecl
 bdLocalizationToken::createStringSetIdentifier
-          (char *param_1,uint param_2,char *param_3,char *param_4,uint param_5)
+          (char *buffer,uint bufferSize,char *project,char *stringSetName,uint stringSetVersion)
 
 {
   int iVar1;
   
-  iVar1 = bdSnprintf(param_1,(ulonglong)param_2,"%s%s%s%s%u");
-  if (((-1 < iVar1) && (iVar1 < (int)param_2)) && (iVar1 < 0x4d)) {
+  iVar1 = bdSnprintf(buffer,(ulonglong)bufferSize,"%s%s%s%s%u");
+  if (((-1 < iVar1) && (iVar1 < (int)bufferSize)) && (iVar1 < 0x4d)) {
     return true;
   }
   return false;
@@ -493,7 +498,8 @@ bdLocalizationToken::createStringSetIdentifier
 
 bool __cdecl
 bdLocalizationToken::createLocalizationTokenString
-          (char *param_1,uint param_2,char *param_3,uint param_4,char **param_5)
+          (char *buffer,uint bufferSize,char *formatStringID,uint numStringRefIDs,
+          char **stringRefIDs)
 
 {
   char *pcVar1;
@@ -507,23 +513,23 @@ bdLocalizationToken::createLocalizationTokenString
   ulonglong uVar8;
   bool bVar9;
   
-  uVar3 = bdStrlcpy(param_1,param_3,(ulonglong)param_2);
-  bVar9 = (uint)uVar3 < param_2;
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  uVar3 = bdStrlcpy(buffer,formatStringID,(ulonglong)bufferSize);
+  bVar9 = (uint)uVar3 < bufferSize;
+  bdHandleAssert(buffer != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar5 = 0xffffffffffffffff;
   do {
     uVar5 = uVar5 + 1;
-  } while (param_1[uVar5] != '\0');
+  } while (buffer[uVar5] != '\0');
   uVar8 = 0;
-  if ((uint)uVar3 < param_2) {
-    for (; (uint)uVar8 < param_4; uVar8 = (ulonglong)((uint)uVar8 + 1)) {
+  if ((uint)uVar3 < bufferSize) {
+    for (; (uint)uVar8 < numStringRefIDs; uVar8 = (ulonglong)((uint)uVar8 + 1)) {
       bdHandleAssert(true,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
       uVar2 = (int)uVar5 + 2;
-      if (((bVar9 == false) || (0x4c < uVar2)) || (param_2 <= uVar2)) {
+      if (((bVar9 == false) || (0x4c < uVar2)) || (bufferSize <= uVar2)) {
         uVar2 = 0xc6;
 LAB_14368bb2c:
         bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossTitleLocalizedStrings",
@@ -532,19 +538,19 @@ LAB_14368bb2c:
                      "The localization token string exceeded the max buffer size.");
         return false;
       }
-      bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+      bdHandleAssert(buffer != (char *)0x0,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
       uVar5 = 0xffffffffffffffff;
       do {
         uVar6 = uVar5;
         uVar5 = uVar6 + 1;
-      } while (param_1[uVar5] != '\0');
+      } while (buffer[uVar5] != '\0');
       bdHandleAssert(true,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
       if (uVar5 < (ulonglong)uVar2 - 1) {
-        pcVar1 = param_1 + uVar5;
+        pcVar1 = buffer + uVar5;
         lVar7 = uVar2 - uVar5;
         if ((lVar7 != 0) && (pcVar1 != (char *)0x0)) {
           _Size = lVar7 - 1;
@@ -555,7 +561,7 @@ LAB_14368bb2c:
           pcVar1[_Size] = '\0';
         }
       }
-      pcVar1 = param_5[uVar8];
+      pcVar1 = stringRefIDs[uVar8];
       bdHandleAssert(pcVar1 != (char *)0x0,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -565,12 +571,12 @@ LAB_14368bb2c:
         lVar7 = lVar4 + 1;
       } while (pcVar1[lVar7] != '\0');
       uVar2 = (int)lVar4 + (int)uVar6 + 4;
-      if ((0x4c < uVar2) || (param_2 <= uVar2)) {
+      if ((0x4c < uVar2) || (bufferSize <= uVar2)) {
         uVar2 = 0xc1;
         goto LAB_14368bb2c;
       }
       bVar9 = true;
-      uVar3 = bdStrlcat(param_1,param_5[uVar8],(ulonglong)uVar2);
+      uVar3 = bdStrlcat(buffer,stringRefIDs[uVar8],(ulonglong)uVar2);
       uVar5 = uVar3 & 0xffffffff;
     }
   }

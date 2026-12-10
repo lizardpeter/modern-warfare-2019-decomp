@@ -3,8 +3,8 @@
 // 1437ADF60  pkcs_1_v1_5_decode  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/pkcs1/pkcs_1_v1_5_decode.c:37)
 
 int __cdecl
-pkcs_1_v1_5_decode(uchar *param_1,ulong param_2,int param_3,ulong param_4,uchar *param_5,
-                  ulong *param_6,int *param_7)
+pkcs_1_v1_5_decode(uchar *msg,ulong msglen,int block_type,ulong modulus_bitlen,uchar *out,
+                  ulong *outlen,int *is_valid)
 
 {
   uint uVar1;
@@ -13,18 +13,18 @@ pkcs_1_v1_5_decode(uchar *param_1,ulong param_2,int param_3,ulong param_4,uchar 
   int iVar4;
   uint uVar5;
   
-  uVar5 = (uint)((param_4 & 7) != 0) + (param_4 >> 3);
-  *param_7 = 0;
-  if ((uVar5 < param_2) || (uVar5 < 0xb)) {
+  uVar5 = (uint)((modulus_bitlen & 7) != 0) + (modulus_bitlen >> 3);
+  *is_valid = 0;
+  if ((uVar5 < msglen) || (uVar5 < 0xb)) {
     return 0x16;
   }
-  if ((*param_1 != '\0') || (iVar4 = 0, param_1[1] != (uchar)param_3)) {
+  if ((*msg != '\0') || (iVar4 = 0, msg[1] != (uchar)block_type)) {
     iVar4 = 7;
   }
   uVar2 = 2;
-  if (param_3 == 2) {
+  if (block_type == 2) {
     if (2 < uVar5) {
-      puVar3 = param_1 + 2;
+      puVar3 = msg + 2;
       do {
         if (*puVar3 == '\0') break;
         uVar1 = (int)uVar2 + 1;
@@ -39,7 +39,7 @@ pkcs_1_v1_5_decode(uchar *param_1,ulong param_2,int param_3,ulong param_4,uchar 
   }
   else {
     if (2 < uVar5 - 1) {
-      puVar3 = param_1 + 2;
+      puVar3 = msg + 2;
       do {
         if (*puVar3 != 0xff) break;
         uVar1 = (int)uVar2 + 1;
@@ -48,21 +48,21 @@ pkcs_1_v1_5_decode(uchar *param_1,ulong param_2,int param_3,ulong param_4,uchar 
       } while (uVar1 < uVar5 - 1);
     }
     uVar1 = (int)uVar2 - 2;
-    if (param_1[uVar2] != '\0') {
+    if (msg[uVar2] != '\0') {
       iVar4 = 7;
     }
   }
   if (uVar1 < 8) {
     iVar4 = 7;
   }
-  uVar5 = (param_2 - uVar1) - 3;
-  if (*param_6 < uVar5) {
+  uVar5 = (msglen - uVar1) - 3;
+  if (*outlen < uVar5) {
     return 7;
   }
   if (iVar4 == 0) {
-    *param_6 = uVar5;
-    memcpy(param_5,param_1 + (uVar1 + 3),(ulonglong)uVar5);
-    *param_7 = 1;
+    *outlen = uVar5;
+    memcpy(out,msg + (uVar1 + 3),(ulonglong)uVar5);
+    *is_valid = 1;
   }
   return iVar4;
 }

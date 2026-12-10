@@ -49,72 +49,72 @@ void FUN_141f3c862(undefined8 param_1,vec3_t *param_2)
 void FUN_141f3cbd4(void)
 
 {
-  Weapon *pWVar1;
+  Weapon *weapon;
   CgWeaponSystem *this;
-  TagPair TVar2;
-  bool bVar3;
-  int iVar4;
-  meansOfDeath_t mVar5;
-  TagPair *pTVar6;
-  longlong lVar7;
+  TagPair sourceTagPair;
+  bool bVar1;
+  int bulletId;
+  meansOfDeath_t mod;
+  TagPair *pTVar2;
+  longlong lVar3;
   uint unaff_EBX;
   longlong unaff_RBP;
   vec3_t *unaff_RSI;
-  undefined1 *puVar8;
+  undefined1 *puVar4;
   code *in_R10;
   centity_t *unaff_R12;
   int unaff_R13D;
   longlong unaff_R14;
   
-  pWVar1 = *(Weapon **)(unaff_RBP + -0x50);
+  weapon = *(Weapon **)(unaff_RBP + -0x50);
   (*in_R10)();
   this = *(CgWeaponSystem **)(unaff_RBP + 0x18);
-  bVar3 = CgWeaponSystem::ShouldSpawnTracerFromEvent
-                    (this,unaff_R13D,unaff_R12,unaff_EBX,(bitarray<64> *)(unaff_RBP + 0x40),pWVar1,
+  bVar1 = CgWeaponSystem::ShouldSpawnTracerFromEvent
+                    (this,unaff_R13D,unaff_R12,unaff_EBX,(bitarray<64> *)(unaff_RBP + 0x40),weapon,
                      *(bool *)(unaff_RBP + -0x80));
-  if (bVar3) {
-    bVar3 = *(bool *)(unaff_RBP + -0x80);
-    pTVar6 = TagPair::TagPair((TagPair *)(unaff_RBP + 0x18));
-    TVar2 = *pTVar6;
-    iVar4 = CgWeaponSystem::ClaimBulletId(this);
+  if (bVar1) {
+    bVar1 = *(bool *)(unaff_RBP + -0x80);
+    pTVar2 = TagPair::TagPair((TagPair *)(unaff_RBP + 0x18));
+    sourceTagPair = *pTVar2;
+    bulletId = CgWeaponSystem::ClaimBulletId(this);
     unaff_EBX = *(uint *)(unaff_RBP + -0x7c);
     CgWeaponSystem::SpawnTracer
-              (this,iVar4,false,unaff_EBX,(bitarray<64> *)(unaff_RBP + 0x40),WEAPON_HAND_DEFAULT,
-               TVar2,unaff_RSI,(vec3_t *)(unaff_RBP + -0x70),pWVar1,bVar3,0);
+              (this,bulletId,false,unaff_EBX,(bitarray<64> *)(unaff_RBP + 0x40),WEAPON_HAND_DEFAULT,
+               sourceTagPair,unaff_RSI,(vec3_t *)(unaff_RBP + -0x70),weapon,bVar1,0);
   }
-  lVar7 = *(longlong *)(unaff_RBP + -0x58);
+  lVar3 = *(longlong *)(unaff_RBP + -0x58);
   if (GameModeFlagValues::ms_mpValue == ACTIVE) {
-    bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal((void *)(lVar7 + 0x1c),ACTIVE,0x22);
-    if (bVar3) goto LAB_141f3ccfa;
-    bVar3 = Com_GameMode_SupportsFeature(AGENTS);
-    if (bVar3) {
-      bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal((void *)(lVar7 + 0x1c),GameModeFlagValues::ms_mpValue,0x29);
-      if (bVar3) goto LAB_141f3ccfa;
+    bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal((void *)(lVar3 + 0x1c),ACTIVE,0x22);
+    if (bVar1) goto LAB_141f3ccfa;
+    bVar1 = Com_GameMode_SupportsFeature(AGENTS);
+    if (bVar1) {
+      bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal((void *)(lVar3 + 0x1c),GameModeFlagValues::ms_mpValue,0x29);
+      if (bVar1) goto LAB_141f3ccfa;
     }
-    bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal((void *)(lVar7 + 0x1c),GameModeFlagValues::ms_mpValue,0x21);
-    if (bVar3) goto LAB_141f3ccfa;
+    bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal((void *)(lVar3 + 0x1c),GameModeFlagValues::ms_mpValue,0x21);
+    if (bVar1) goto LAB_141f3ccfa;
   }
   else {
 LAB_141f3ccfa:
-    if (unaff_EBX == *(uint *)(lVar7 + 0x1cc)) goto LAB_141f3cd5e;
+    if (unaff_EBX == *(uint *)(lVar3 + 0x1cc)) goto LAB_141f3cd5e;
   }
   if (((*(byte *)(unaff_R14 + 0xc4) & 4) == 0) && (unaff_R13D - 0x5dU < 2)) {
-    mVar5 = BG_WeaponBulletFire_GetMethodOfDeath
-                      ((bitarray<64>)*(uint (*) [2])(unaff_RBP + 0x40),pWVar1,
-                       *(bool *)(unaff_RBP + -0x80));
+    mod = BG_WeaponBulletFire_GetMethodOfDeath
+                    ((bitarray<64>)*(uint (*) [2])(unaff_RBP + 0x40),weapon,
+                     *(bool *)(unaff_RBP + -0x80));
     CgWeaponSystem::BulletScriptableImpact
-              (this,unaff_EBX,*(uint *)(unaff_RBP + -0x78),pWVar1,*(bool *)(unaff_RBP + -0x80),mVar5
-               ,(vec3_t *)(unaff_R14 + 0x58),(vec3_t *)(unaff_RBP + -0x70),
+              (this,unaff_EBX,*(uint *)(unaff_RBP + -0x78),weapon,*(bool *)(unaff_RBP + -0x80),mod,
+               (vec3_t *)(unaff_R14 + 0x58),(vec3_t *)(unaff_RBP + -0x70),
                *(scr_string_t *)(unaff_R14 + 0x74));
   }
 LAB_141f3cd5e:
-  puVar8 = (undefined1 *)(unaff_RBP + -0x70);
-  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-    *puVar8 = 0;
-    puVar8 = puVar8 + 1;
+  puVar4 = (undefined1 *)(unaff_RBP + -0x70);
+  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+    *puVar4 = 0;
+    puVar4 = puVar4 + 1;
   }
   return;
 }
@@ -130,15 +130,15 @@ LAB_141f3cd5e:
 void FUN_141f3cc6a(vec3_t *param_1,undefined8 param_2,PlayerHandIndex param_3)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint inflictorEntNum;
+  bool bVar1;
   int in_EAX;
-  meansOfDeath_t mVar3;
-  longlong lVar4;
+  meansOfDeath_t mod;
+  longlong lVar2;
   longlong unaff_RBP;
   vec3_t *unaff_RSI;
   TagPair unaff_RDI;
-  undefined1 *puVar5;
+  undefined1 *puVar3;
   CgWeaponSystem *unaff_R12;
   int unaff_R13D;
   longlong unaff_R14;
@@ -147,43 +147,44 @@ void FUN_141f3cc6a(vec3_t *param_1,undefined8 param_2,PlayerHandIndex param_3)
   bool in_stack_00000050;
   int in_stack_00000058;
   
-  uVar1 = *(uint *)(unaff_RBP + -0x7c);
+  inflictorEntNum = *(uint *)(unaff_RBP + -0x7c);
   CgWeaponSystem::SpawnTracer
-            (unaff_R12,in_EAX,SUB41(param_3,0),uVar1,(bitarray<64> *)(unaff_RBP + 0x40),param_3,
-             unaff_RDI,unaff_RSI,param_1,in_stack_00000048,in_stack_00000050,in_stack_00000058);
-  lVar4 = *(longlong *)(unaff_RBP + -0x58);
+            (unaff_R12,in_EAX,SUB41(param_3,0),inflictorEntNum,(bitarray<64> *)(unaff_RBP + 0x40),
+             param_3,unaff_RDI,unaff_RSI,param_1,in_stack_00000048,in_stack_00000050,
+             in_stack_00000058);
+  lVar2 = *(longlong *)(unaff_RBP + -0x58);
   if (GameModeFlagValues::ms_mpValue == ACTIVE) {
-    bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal((void *)(lVar4 + 0x1c),ACTIVE,0x22);
-    if (bVar2) goto LAB_141f3ccfa;
-    bVar2 = Com_GameMode_SupportsFeature(AGENTS);
-    if (bVar2) {
-      bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal((void *)(lVar4 + 0x1c),GameModeFlagValues::ms_mpValue,0x29);
-      if (bVar2) goto LAB_141f3ccfa;
+    bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal((void *)(lVar2 + 0x1c),ACTIVE,0x22);
+    if (bVar1) goto LAB_141f3ccfa;
+    bVar1 = Com_GameMode_SupportsFeature(AGENTS);
+    if (bVar1) {
+      bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal((void *)(lVar2 + 0x1c),GameModeFlagValues::ms_mpValue,0x29);
+      if (bVar1) goto LAB_141f3ccfa;
     }
-    bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal((void *)(lVar4 + 0x1c),GameModeFlagValues::ms_mpValue,0x21);
-    if (bVar2) goto LAB_141f3ccfa;
+    bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal((void *)(lVar2 + 0x1c),GameModeFlagValues::ms_mpValue,0x21);
+    if (bVar1) goto LAB_141f3ccfa;
   }
   else {
 LAB_141f3ccfa:
-    if (uVar1 == *(uint *)(lVar4 + 0x1cc)) goto LAB_141f3cd5e;
+    if (inflictorEntNum == *(uint *)(lVar2 + 0x1cc)) goto LAB_141f3cd5e;
   }
   if (((*(byte *)(unaff_R14 + 0xc4) & 4) == 0) && (unaff_R13D - 0x5dU < 2)) {
-    mVar3 = BG_WeaponBulletFire_GetMethodOfDeath
-                      ((bitarray<64>)*(uint (*) [2])(unaff_RBP + 0x40),unaff_R15,
-                       *(bool *)(unaff_RBP + -0x80));
+    mod = BG_WeaponBulletFire_GetMethodOfDeath
+                    ((bitarray<64>)*(uint (*) [2])(unaff_RBP + 0x40),unaff_R15,
+                     *(bool *)(unaff_RBP + -0x80));
     CgWeaponSystem::BulletScriptableImpact
-              (unaff_R12,uVar1,*(uint *)(unaff_RBP + -0x78),unaff_R15,*(bool *)(unaff_RBP + -0x80),
-               mVar3,(vec3_t *)(unaff_R14 + 0x58),(vec3_t *)(unaff_RBP + -0x70),
-               *(scr_string_t *)(unaff_R14 + 0x74));
+              (unaff_R12,inflictorEntNum,*(uint *)(unaff_RBP + -0x78),unaff_R15,
+               *(bool *)(unaff_RBP + -0x80),mod,(vec3_t *)(unaff_R14 + 0x58),
+               (vec3_t *)(unaff_RBP + -0x70),*(scr_string_t *)(unaff_R14 + 0x74));
   }
 LAB_141f3cd5e:
-  puVar5 = (undefined1 *)(unaff_RBP + -0x70);
-  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-    *puVar5 = 0;
-    puVar5 = puVar5 + 1;
+  puVar3 = (undefined1 *)(unaff_RBP + -0x70);
+  for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+    *puVar3 = 0;
+    puVar3 = puVar3 + 1;
   }
   return;
 }

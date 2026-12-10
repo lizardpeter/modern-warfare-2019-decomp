@@ -329,7 +329,7 @@ void __thiscall Online_VideoStreaming::Uninit(Online_VideoStreaming *this)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 bool __thiscall
-Online_VideoStreaming::StartVideo(Online_VideoStreaming *this,char *param_1,bool param_2)
+Online_VideoStreaming::StartVideo(Online_VideoStreaming *this,char *movieURL,bool queue)
 
 {
   char *pcVar1;
@@ -350,7 +350,7 @@ Online_VideoStreaming::StartVideo(Online_VideoStreaming *this,char *param_1,bool
     bVar3 = IsPlayerActive(this);
     if (!bVar3) {
       this->m_stopCause = eSC_Unknown;
-      iVar4 = Initialize(this,param_1);
+      iVar4 = Initialize(this,movieURL);
       if (-1 < iVar4) {
         return true;
       }
@@ -365,15 +365,15 @@ Online_VideoStreaming::StartVideo(Online_VideoStreaming *this,char *param_1,bool
        (1 < (this->m_vidStreamLogEnabled->current).integer)) {
       Com_Printf(0x19,"[OnlineVidStreaming] Online_VideoStreaming::Already playing movie %s!\n");
     }
-    if (param_2) {
+    if (queue) {
       pcVar7 = this->m_currentVideo;
-      if (param_1 == (char *)0x0) {
+      if (movieURL == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
       if (pcVar7 != (char *)0x0) {
-        lVar8 = (longlong)param_1 - (longlong)pcVar7;
+        lVar8 = (longlong)movieURL - (longlong)pcVar7;
         lVar6 = 0x7fffffff;
         while( true ) {
           pcVar1 = pcVar7 + lVar8;
@@ -412,7 +412,7 @@ Online_VideoStreaming::StartVideo(Online_VideoStreaming *this,char *param_1,bool
           }
           this->m_requestStopSeq = VS_STOP_REQUESTED;
         }
-        Core_strcpy(this->m_queuedVideo,0x400,param_1);
+        Core_strcpy(this->m_queuedVideo,0x400,movieURL);
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -436,7 +436,7 @@ Online_VideoStreaming::StartVideo(Online_VideoStreaming *this,char *param_1,bool
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 bool __thiscall
-Online_VideoStreaming::StopVideo(Online_VideoStreaming *this,bool param_1,bool param_2)
+Online_VideoStreaming::StopVideo(Online_VideoStreaming *this,bool immediate,bool playQueue)
 
 {
   bool bVar1;
@@ -447,7 +447,7 @@ Online_VideoStreaming::StopVideo(Online_VideoStreaming *this,bool param_1,bool p
     Com_Printf(0x19,"[OnlineVidStreaming] Online_VideoStreaming::StopVideo: \n");
   }
   this->m_stopCause = eSC_Manual;
-  if (param_1) {
+  if (immediate) {
     if ((this->m_vidStreamLogEnabled != (dvar_t *)0x0) &&
        (1 < (this->m_vidStreamLogEnabled->current).integer)) {
       Com_Printf(0x19,"[OnlineVidStreaming] Online_VideoStreaming::StopVideo - Immediate \n");
@@ -466,7 +466,7 @@ Online_VideoStreaming::StopVideo(Online_VideoStreaming *this,bool param_1,bool p
       if (!bVar1) {
         return false;
       }
-      if (!param_2) {
+      if (!playQueue) {
         this->m_queuedVideo[0] = '\0';
       }
       if ((this->m_vidStreamLogEnabled != (dvar_t *)0x0) &&
@@ -486,11 +486,11 @@ Online_VideoStreaming::StopVideo(Online_VideoStreaming *this,bool param_1,bool p
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-Online_VideoStreaming::GetVideoResolution(Online_VideoStreaming *this,uint *param_1,uint *param_2)
+Online_VideoStreaming::GetVideoResolution(Online_VideoStreaming *this,uint *width,uint *height)
 
 {
-  *param_1 = this->m_videoWidth;
-  *param_2 = this->m_videoHeight;
+  *width = this->m_videoWidth;
+  *height = this->m_videoHeight;
   return;
 }
 
@@ -537,12 +537,12 @@ void __thiscall Online_VideoStreaming::Frame(Online_VideoStreaming *this)
 
 void __thiscall
 Online_VideoStreaming::SetRendererTexturesToFrame
-          (Online_VideoStreaming *this,GfxCmdBufInput *param_1)
+          (Online_VideoStreaming *this,GfxCmdBufInput *cmdBufInput)
 
 {
   GfxImage *pGVar1;
   
-  if (param_1 == (GfxCmdBufInput *)0x0) {
+  if (cmdBufInput == (GfxCmdBufInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\online_videostreaming.cpp"
                        ,0xd2,ASSERT_TYPE_ASSERT,"(cmdBufInput)","%s");
@@ -553,22 +553,22 @@ Online_VideoStreaming::SetRendererTexturesToFrame
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\videostreaming\\online_videostreaming.cpp"
                          ,0xd6,ASSERT_TYPE_ASSERT,"(frameTextures->chromaImage)","%s");
     }
-    if (param_1 == (GfxCmdBufInput *)0x0) {
+    if (cmdBufInput == (GfxCmdBufInput *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
-    param_1->codeImages[0xd] = (this->m_curVideoframe).lumaImage;
-    param_1->codeImages[0x12] = (this->m_curVideoframe).chromaImage;
+    cmdBufInput->codeImages[0xd] = (this->m_curVideoframe).lumaImage;
+    cmdBufInput->codeImages[0x12] = (this->m_curVideoframe).chromaImage;
   }
   pGVar1 = (this->m_curVideoframe).alphaImage;
   if (pGVar1 != (GfxImage *)0x0) {
-    if (param_1 == (GfxCmdBufInput *)0x0) {
+    if (cmdBufInput == (GfxCmdBufInput *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
-    param_1->codeImages[0x10] = pGVar1;
+    cmdBufInput->codeImages[0x10] = pGVar1;
   }
   return;
 }
@@ -579,7 +579,8 @@ Online_VideoStreaming::SetRendererTexturesToFrame
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __thiscall Online_VideoStreaming::OutputCurrentState(Online_VideoStreaming *this,int param_1)
+void __thiscall
+Online_VideoStreaming::OutputCurrentState(Online_VideoStreaming *this,int controllerIndex)
 
 {
   return;
@@ -615,7 +616,8 @@ void __thiscall Online_VideoStreaming::OnUnregistered(Online_VideoStreaming *thi
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __thiscall Online_VideoStreaming::ControllerFrame(Online_VideoStreaming *this,int param_1)
+void __thiscall
+Online_VideoStreaming::ControllerFrame(Online_VideoStreaming *this,int controllerIndex)
 
 {
   return;
@@ -629,7 +631,7 @@ void __thiscall Online_VideoStreaming::ControllerFrame(Online_VideoStreaming *th
 
 void __thiscall
 Online_VideoStreaming::OnSignedIn
-          (Online_VideoStreaming *this,int param_1,GenericSignInState param_2)
+          (Online_VideoStreaming *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -643,7 +645,7 @@ Online_VideoStreaming::OnSignedIn
 
 void __thiscall
 Online_VideoStreaming::OnSignedOut
-          (Online_VideoStreaming *this,int param_1,GenericSignOutState param_2)
+          (Online_VideoStreaming *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -656,7 +658,7 @@ Online_VideoStreaming::OnSignedOut
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-Online_VideoStreaming::OnDisconnect(Online_VideoStreaming *this,ONLINE_DISCONNECT param_1)
+Online_VideoStreaming::OnDisconnect(Online_VideoStreaming *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -674,7 +676,7 @@ Online_VideoStreaming::OnDisconnect(Online_VideoStreaming *this,ONLINE_DISCONNEC
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_LiveStream_LuaCall_StopVideo(lua_State *param_1)
+int __cdecl LUI_LiveStream_LuaCall_StopVideo(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -701,12 +703,12 @@ int __cdecl LUI_LiveStream_LuaCall_StopVideo(lua_State *param_1)
   }
   iVar2 = 1;
 LAB_14268beb3:
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -749,11 +751,11 @@ ntl::heap_allocator<ntl::solitary_buffer_allocator>::~heap_allocator<ntl::solita
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-Online_VideoStreaming::RegisterLuaFunctions(Online_VideoStreaming *this,lua_State *param_1)
+Online_VideoStreaming::RegisterLuaFunctions(Online_VideoStreaming *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"LiveStreaming",LiveStreaming_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"LiveStreaming",LiveStreaming_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -768,15 +770,15 @@ void __cdecl VS_Play_f(void)
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *movieURL;
   
   iVar2 = Cmd_Argc();
   if (iVar2 < 1) {
     Com_Printf(0x19,"online video streaming: Cmd usage \'vs_play <mp4 file url>\' \n");
     return;
   }
-  pcVar3 = Cmd_Argv(1);
-  bVar1 = Online_VideoStreaming::StartVideo(&Online_VideoStreaming::s_instance,pcVar3,false);
+  movieURL = Cmd_Argv(1);
+  bVar1 = Online_VideoStreaming::StartVideo(&Online_VideoStreaming::s_instance,movieURL,false);
   if (!bVar1) {
     Com_Printf(0x19,"online video streaming: Failed to play. Ensure video not already playing. \n");
     return;

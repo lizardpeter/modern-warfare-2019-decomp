@@ -46,7 +46,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-sentient_s * __cdecl Sentient_Alloc(SentientType param_1)
+sentient_s * __cdecl Sentient_Alloc(SentientType type)
 
 {
   ai_common_t **ppaVar1;
@@ -62,7 +62,7 @@ sentient_s * __cdecl Sentient_Alloc(SentientType param_1)
                        ASSERT_TYPE_ASSERT,"(level.sentients != 0)","%s");
   }
   uVar3 = 0;
-  if (param_1 - ST_OTHER < 2) {
+  if (type - ST_OTHER < 2) {
     uVar4 = 0;
     if (level.maxSentients != 0) {
       ppaVar1 = &(level.sentients)->ai;
@@ -100,7 +100,7 @@ sentient_s * __cdecl Sentient_Alloc(SentientType param_1)
       if (_Dst->inuse == false) {
         memset(_Dst,0,0xb8);
         _Dst->inuse = true;
-        _Dst->expendable = param_1 == ST_OTHER_EXPENDABLE;
+        _Dst->expendable = type == ST_OTHER_EXPENDABLE;
         return _Dst;
       }
       uVar3 = uVar3 + 1;
@@ -150,17 +150,17 @@ sentient_s * __cdecl Sentient_Alloc(SentientType param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Sentient_Free(sentient_s *param_1)
+void __cdecl Sentient_Free(sentient_s *sentient)
 
 {
   gentity_s *pgVar1;
   bool bVar2;
   longlong lVar3;
-  actor_s *paVar4;
+  actor_s *pActor;
   AIActorInterface local_48;
   AIActorInterface *local_28;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x88,
                        ASSERT_TYPE_ASSERT,"(sentient)","%s");
@@ -170,7 +170,7 @@ void __cdecl Sentient_Free(sentient_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x89,
                        ASSERT_TYPE_ASSERT,"(level.sentients)","%s");
   }
-  if ((param_1 < level.sentients) || (level.sentients + level.maxSentients <= param_1)) {
+  if ((sentient < level.sentients) || (level.sentients + level.maxSentients <= sentient)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x8a,
                        ASSERT_TYPE_ASSERT,
@@ -178,21 +178,21 @@ void __cdecl Sentient_Free(sentient_s *param_1)
                        ,"%s");
   }
   lVar3 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                 SEXT816((longlong)param_1 - (longlong)level.sentients),8) +
-          ((longlong)param_1 - (longlong)level.sentients);
-  if (level.sentients + ((lVar3 >> 7) - (lVar3 >> 0x3f)) != param_1) {
+                 SEXT816((longlong)sentient - (longlong)level.sentients),8) +
+          ((longlong)sentient - (longlong)level.sentients);
+  if (level.sentients + ((lVar3 >> 7) - (lVar3 >> 0x3f)) != sentient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,
                        "(&level.sentients[sentient - level.sentients] == sentient)","%s");
   }
-  if (param_1->ent != (gentity_s *)0x0) {
-    if (param_1->ent->actor != (actor_s *)0x0) {
+  if (sentient->ent != (gentity_s *)0x0) {
+    if (sentient->ent->actor != (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x8d,
                          ASSERT_TYPE_ASSERT,"(sentient->ent->actor == 0)","%s");
     }
-    pgVar1 = param_1->ent;
+    pgVar1 = sentient->ent;
     bVar2 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
     if (bVar2) {
       if (pgVar1 == (gentity_s *)0x0) {
@@ -217,11 +217,11 @@ void __cdecl Sentient_Free(sentient_s *param_1)
     lVar3 = 0;
     if (bVar2) {
       do {
-        paVar4 = (actor_s *)((longlong)&(level.actors)->_padding_ + lVar3);
-        if ((paVar4->inuse != false) && (paVar4->pPileUpEnt == pgVar1)) {
+        pActor = (actor_s *)((longlong)&(level.actors)->_padding_ + lVar3);
+        if ((pActor->inuse != false) && (pActor->pPileUpEnt == pgVar1)) {
           AIActorInterface::AIActorInterface(&local_48);
           local_28 = (AIActorInterface *)0x0;
-          AIActorInterface::SetActor(&local_48,paVar4);
+          AIActorInterface::SetActor(&local_48,pActor);
           local_28 = &local_48;
           (**(code **)(local_48._padding_ + 0x278))(&local_48);
         }
@@ -229,18 +229,18 @@ void __cdecl Sentient_Free(sentient_s *param_1)
       } while (lVar3 < 0x23540);
     }
     if (GUtils::ms_gUtils != (GUtils *)0x0) {
-      (**(code **)(GUtils::ms_gUtils->_padding_ + 0x30))(GUtils::ms_gUtils,param_1->ent);
-      Sentient_Dissociate(param_1);
-      param_1->ent->sentient = (sentient_s *)0x0;
-      SentientHandleDissociate(param_1);
+      (**(code **)(GUtils::ms_gUtils->_padding_ + 0x30))(GUtils::ms_gUtils,sentient->ent);
+      Sentient_Dissociate(sentient);
+      sentient->ent->sentient = (sentient_s *)0x0;
+      SentientHandleDissociate(sentient);
       if (GSave::ms_gSave != (GSave *)0x0) {
-        (**(code **)((longlong)*GSave::ms_gSave + 0x20))(GSave::ms_gSave,param_1);
-        if (param_1->iDamageParts != -1) {
-          DamageParts_Free(param_1->iDamageParts);
-          param_1->iDamageParts = -1;
+        (**(code **)((longlong)*GSave::ms_gSave + 0x20))(GSave::ms_gSave,sentient);
+        if (sentient->iDamageParts != -1) {
+          DamageParts_Free(sentient->iDamageParts);
+          sentient->iDamageParts = -1;
         }
-        DebugWipe(param_1,0xb8);
-        param_1->inuse = false;
+        DebugWipe(sentient,0xb8);
+        sentient->inuse = false;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -292,15 +292,15 @@ void __cdecl Sentient_Free(sentient_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Sentient_Dissociate(sentient_s *param_1)
+void __cdecl Sentient_Dissociate(sentient_s *pSentient)
 
 {
   bool bVar1;
   bitarray<224> *pbVar2;
   uint *puVar3;
-  sentient_s *psVar4;
+  sentient_s *self;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
   undefined1 auStackY_a8 [32];
   uint local_68 [4];
   undefined8 local_58;
@@ -309,17 +309,17 @@ void __cdecl Sentient_Dissociate(sentient_s *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"( pSentient )","%s");
   }
-  Sentient_SetEnemy(param_1,(gentity_s *)0x0,0,1);
-  if (param_1->pClaimedNode != (pathnode_t *)0x0) {
-    Path_RelinquishNodeNow(param_1);
+  Sentient_SetEnemy(pSentient,(gentity_s *)0x0,0,1);
+  if (pSentient->pClaimedNode != (pathnode_t *)0x0) {
+    Path_RelinquishNodeNow(pSentient);
   }
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-  *(uint *)&param_1->eTeam = -(uint)bVar1 & 5;
+  *(uint *)&pSentient->eTeam = -(uint)bVar1 & 5;
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar1) {
     pbVar2 = Com_TeamsSP_GetAllTeamFlags();
@@ -330,8 +330,8 @@ void __cdecl Sentient_Dissociate(sentient_s *param_1)
   local_48.array._0_8_ = *(undefined8 *)pbVar2->array;
   local_48.array._8_8_ = *(undefined8 *)(pbVar2->array + 2);
   local_48.array._16_8_ = *(undefined8 *)(pbVar2->array + 4);
-  uVar5 = pbVar2->array[6];
-  local_48.array[6] = uVar5;
+  uVar4 = pbVar2->array[6];
+  local_48.array[6] = uVar4;
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar1) {
     pbVar2 = Com_TeamsSP_GetAllTeamFlags();
@@ -340,15 +340,15 @@ void __cdecl Sentient_Dissociate(sentient_s *param_1)
     pbVar2 = Com_TeamsMP_GetAllTeamFlags();
   }
   local_68[0] = ~pbVar2->array[0] & local_48.array[0];
-  local_50 = ~pbVar2->array[6] & uVar5;
+  local_50 = ~pbVar2->array[6] & uVar4;
   local_68[1] = ~pbVar2->array[1] & local_48.array[1];
   local_68[2] = ~pbVar2->array[2] & local_48.array[2];
   local_68[3] = ~pbVar2->array[3] & local_48.array[3];
   local_58._0_4_ = (uint)*(undefined8 *)(pbVar2->array + 4);
   local_58._4_4_ = (uint)((ulonglong)*(undefined8 *)(pbVar2->array + 4) >> 0x20);
-  uVar6 = 0;
-  local_58 = CONCAT44(~local_58._4_4_ & local_48.array[5],~(uint)local_58 & local_48.array[4]);
   uVar5 = 0;
+  local_58 = CONCAT44(~local_58._4_4_ & local_48.array[5],~(uint)local_58 & local_48.array[4]);
+  uVar4 = 0;
   puVar3 = local_68;
   do {
     if (*puVar3 != 0) {
@@ -356,31 +356,31 @@ void __cdecl Sentient_Dissociate(sentient_s *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x3da,
                          ASSERT_TYPE_ASSERT,"( Com_Teams_IsValidTeamFlag( iTeamFlags ) )","%s");
     }
-    uVar5 = uVar5 + 1;
+    uVar4 = uVar4 + 1;
     puVar3 = puVar3 + 1;
-  } while (uVar5 < 7);
+  } while (uVar4 < 7);
   if (level.maxSentients != 0) {
     do {
-      if (level.sentients[uVar6].inuse != false) {
-        uVar5 = *(uint *)&level.sentients[uVar6].eTeam;
-        if (0xdf < uVar5) {
+      if (level.sentients[uVar5].inuse != false) {
+        uVar4 = *(uint *)&level.sentients[uVar5].eTeam;
+        if (0xdf < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((local_48.array[uVar5 >> 5] & 0x80000000U >> ((byte)uVar5 & 0x1f)) != 0) {
-          for (psVar4 = level.sentients + uVar6; psVar4 != (sentient_s *)0x0;
-              psVar4 = Sentient_NextSentient(psVar4,&local_48)) {
-            if (psVar4 != param_1) {
-              Sentient_DissociateSentient(psVar4,param_1);
+        if ((local_48.array[uVar4 >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) != 0) {
+          for (self = level.sentients + uVar5; self != (sentient_s *)0x0;
+              self = Sentient_NextSentient(self,&local_48)) {
+            if (self != pSentient) {
+              Sentient_DissociateSentient(self,pSentient);
             }
           }
           return;
         }
       }
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < level.maxSentients);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < level.maxSentients);
   }
   return;
 }
@@ -403,7 +403,7 @@ void __cdecl Sentient_Dissociate(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_DissociateSentient(sentient_s *param_1,sentient_s *param_2)
+void __cdecl Sentient_DissociateSentient(sentient_s *self,sentient_s *other)
 
 {
   gclient_s *pgVar1;
@@ -416,27 +416,27 @@ void __cdecl Sentient_DissociateSentient(sentient_s *param_1,sentient_s *param_2
   AICommonInterface local_30;
   AICommonInterface *local_18;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0xf3,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  if (param_1 == param_2) {
+  if (self == other) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"(self != other)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (other == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(other)","%s");
   }
-  pgVar4 = param_1->ent;
+  pgVar4 = self->ent;
   AIActorInterface::AIActorInterface((AIActorInterface *)local_88);
   AIAgentInterface::AIAgentInterface(&local_68);
   local_68._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -447,44 +447,44 @@ void __cdecl Sentient_DissociateSentient(sentient_s *param_1,sentient_s *param_2
   local_18 = (AICommonInterface *)0x0;
   AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar4);
   if (local_18 != (AICommonInterface *)0x0) {
-    (**(code **)(local_18->_padding_ + 0x188))(local_18,param_2);
+    (**(code **)(local_18->_padding_ + 0x188))(local_18,other);
   }
-  pgVar4 = param_1->ent;
+  pgVar4 = self->ent;
   pgVar1 = pgVar4->client;
-  if ((pgVar1 != (gclient_s *)0x0) &&
-     ((pgVar1->ps).throwbackGrenadeOwner == (param_2->ent->s).number)) {
+  if ((pgVar1 != (gclient_s *)0x0) && ((pgVar1->ps).throwbackGrenadeOwner == (other->ent->s).number)
+     ) {
     (pgVar1->ps).throwbackGrenadeOwner = 0x7fe;
-    pgVar4 = param_1->ent;
+    pgVar4 = self->ent;
   }
   pgVar2 = pgVar4->agent;
   if ((pgVar2 != (gagent_s *)0x0) &&
-     ((pgVar2->playerState).throwbackGrenadeOwner == (param_2->ent->s).number)) {
+     ((pgVar2->playerState).throwbackGrenadeOwner == (other->ent->s).number)) {
     (pgVar2->playerState).throwbackGrenadeOwner = 0x7fe;
   }
-  if (param_1->ai != (ai_common_t *)0x0) {
-    iVar3 = EntHandle::isDefined(&param_1->targetEnt);
+  if (self->ai != (ai_common_t *)0x0) {
+    iVar3 = EntHandle::isDefined(&self->targetEnt);
     if (iVar3 != 0) {
-      pgVar4 = EntHandle::ent(&param_1->targetEnt);
-      if (pgVar4->sentient == param_2) {
-        (param_1->ai->sight).lastEnemySightPosValid = false;
+      pgVar4 = EntHandle::ent(&self->targetEnt);
+      if (pgVar4->sentient == other) {
+        (self->ai->sight).lastEnemySightPosValid = false;
       }
     }
   }
-  if ((param_1->meleeAttackerSpot[0] != 0) &&
-     (param_1->meleeAttackerSpot[0] == (int)(param_2->ent->s).number)) {
-    param_1->meleeAttackerSpot[0] = 0;
+  if ((self->meleeAttackerSpot[0] != 0) &&
+     (self->meleeAttackerSpot[0] == (int)(other->ent->s).number)) {
+    self->meleeAttackerSpot[0] = 0;
   }
-  if ((param_1->meleeAttackerSpot[1] != 0) &&
-     (param_1->meleeAttackerSpot[1] == (int)(param_2->ent->s).number)) {
-    param_1->meleeAttackerSpot[1] = 0;
+  if ((self->meleeAttackerSpot[1] != 0) &&
+     (self->meleeAttackerSpot[1] == (int)(other->ent->s).number)) {
+    self->meleeAttackerSpot[1] = 0;
   }
-  if ((param_1->meleeAttackerSpot[2] != 0) &&
-     (param_1->meleeAttackerSpot[2] == (int)(param_2->ent->s).number)) {
-    param_1->meleeAttackerSpot[2] = 0;
+  if ((self->meleeAttackerSpot[2] != 0) &&
+     (self->meleeAttackerSpot[2] == (int)(other->ent->s).number)) {
+    self->meleeAttackerSpot[2] = 0;
   }
-  if ((param_1->meleeAttackerSpot[3] != 0) &&
-     (param_1->meleeAttackerSpot[3] == (int)(param_2->ent->s).number)) {
-    param_1->meleeAttackerSpot[3] = 0;
+  if ((self->meleeAttackerSpot[3] != 0) &&
+     (self->meleeAttackerSpot[3] == (int)(other->ent->s).number)) {
+    self->meleeAttackerSpot[3] = 0;
   }
   return;
 }
@@ -520,34 +520,34 @@ void __cdecl Sentient_DissociateSentient(sentient_s *param_1,sentient_s *param_2
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Sentient_Init(sentient_s *param_1,gentity_s *param_2,team_t param_3)
+void __cdecl Sentient_Init(sentient_s *sentient,gentity_s *ent,team_t eTeam)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   
-  param_1->ent = param_2;
+  sentient->ent = ent;
   bVar2 = Com_GameMode_SupportsFeature(ACTORS);
   if (bVar2) {
-    param_1->ai = (ai_common_t *)param_2->actor;
+    sentient->ai = (ai_common_t *)ent->actor;
   }
-  Sentient_SetTeam(param_1,param_3);
-  param_1->iThreatBias = 0;
-  param_1->iThreatBiasGroupIndex = 0;
-  param_1->pPrevClaimedNode = (pathnode_t *)0x0;
-  param_1->locDamageTableIndex = 0;
+  Sentient_SetTeam(sentient,eTeam);
+  sentient->iThreatBias = 0;
+  sentient->iThreatBiasGroupIndex = 0;
+  sentient->pPrevClaimedNode = (pathnode_t *)0x0;
+  sentient->locDamageTableIndex = 0;
   bVar2 = Com_GameMode_SupportsFeature(BOTS);
   auVar1 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x469c4000),0),SUB6416(ZEXT464(0x46000000),0),auVar1);
-  param_1->maxVisibleDist = auVar1._0_4_;
-  param_1->attackerAccuracy = 1.0;
-  param_1->iDamageParts = -1;
-  (param_1->oldOrigin).v[0] = (param_2->r).currentOrigin.v[0];
-  (param_1->oldOrigin).v[1] = (param_2->r).currentOrigin.v[1];
-  (param_1->oldOrigin).v[2] = (param_2->r).currentOrigin.v[2];
-  param_1->lastNavObstacleTime = level.time;
-  param_1->navObstacleActive = false;
-  Scr_SetString(&param_1->enemySelector,scr_const.enemyselector_default);
+  sentient->maxVisibleDist = auVar1._0_4_;
+  sentient->attackerAccuracy = 1.0;
+  sentient->iDamageParts = -1;
+  (sentient->oldOrigin).v[0] = (ent->r).currentOrigin.v[0];
+  (sentient->oldOrigin).v[1] = (ent->r).currentOrigin.v[1];
+  (sentient->oldOrigin).v[2] = (ent->r).currentOrigin.v[2];
+  sentient->lastNavObstacleTime = level.time;
+  sentient->navObstacleActive = false;
+  Scr_SetString(&sentient->enemySelector,scr_const.enemyselector_default);
   return;
 }
 
@@ -569,28 +569,28 @@ void __cdecl Sentient_Init(sentient_s *param_1,gentity_s *param_2,team_t param_3
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_DissociateNode(sentient_s *param_1,pathnode_t *param_2)
+void __cdecl Sentient_DissociateNode(sentient_s *pSentient,pathnode_t *pNode)
 
 {
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x137,
                        ASSERT_TYPE_ASSERT,"( pSentient )","%s");
   }
-  if (param_2 == (pathnode_t *)0x0) {
+  if (pNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"( pNode )","%s");
   }
-  if (param_1->pClaimedNode == param_2) {
-    Path_RelinquishNodeNow(param_1);
+  if (pSentient->pClaimedNode == pNode) {
+    Path_RelinquishNodeNow(pSentient);
   }
-  if (param_1->pPrevClaimedNode == param_2) {
-    param_1->pPrevClaimedNode = (pathnode_t *)0x0;
+  if (pSentient->pPrevClaimedNode == pNode) {
+    pSentient->pPrevClaimedNode = (pathnode_t *)0x0;
   }
-  if (param_1->pNearestNode == param_2) {
-    param_1->pNearestNode = (pathnode_t *)0x0;
-    Sentient_InvalidateNearestNode(param_1);
+  if (pSentient->pNearestNode == pNode) {
+    pSentient->pNearestNode = (pathnode_t *)0x0;
+    Sentient_InvalidateNearestNode(pSentient);
   }
   return;
 }
@@ -613,25 +613,25 @@ void __cdecl Sentient_DissociateNode(sentient_s *param_1,pathnode_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_GetOrigin(sentient_s *param_1,vec3_t *param_2)
+void __cdecl Sentient_GetOrigin(sentient_s *self,vec3_t *vOriginOut)
 
 {
   gentity_s *pgVar1;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x14a,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  pgVar1 = param_1->ent;
-  param_2->v[0] = (pgVar1->r).currentOrigin.v[0];
-  param_2->v[1] = (pgVar1->r).currentOrigin.v[1];
-  param_2->v[2] = (pgVar1->r).currentOrigin.v[2];
+  pgVar1 = self->ent;
+  vOriginOut->v[0] = (pgVar1->r).currentOrigin.v[0];
+  vOriginOut->v[1] = (pgVar1->r).currentOrigin.v[1];
+  vOriginOut->v[2] = (pgVar1->r).currentOrigin.v[2];
   return;
 }
 
@@ -653,20 +653,20 @@ void __cdecl Sentient_GetOrigin(sentient_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_GetForwardDir(sentient_s *param_1,vec3_t *param_2)
+void __cdecl Sentient_GetForwardDir(sentient_s *self,vec3_t *vDirOut)
 
 {
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x155,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  YawVectors((param_1->ent->r).currentAngles.v[1],param_2,(vec3_t *)0x0);
+  YawVectors((self->ent->r).currentAngles.v[1],vDirOut,(vec3_t *)0x0);
   return;
 }
 
@@ -678,12 +678,12 @@ void __cdecl Sentient_GetForwardDir(sentient_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-ushort __cdecl Sentient_GetGroundFromPs(playerState_s *param_1)
+ushort __cdecl Sentient_GetGroundFromPs(playerState_s *ps)
 
 {
   uint uVar1;
   
-  uVar1 = BGMovingPlatformPS::GetMoverThenGroundEnt(&param_1->movingPlatforms,param_1);
+  uVar1 = BGMovingPlatformPS::GetMoverThenGroundEnt(&ps->movingPlatforms,ps);
   if ((-1 < (int)uVar1) && (uVar1 < 0x10000)) {
     return (ushort)uVar1;
   }
@@ -715,30 +715,30 @@ ushort __cdecl Sentient_GetGroundFromPs(playerState_s *param_1)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-ushort __cdecl Sentient_GetGround(sentient_s *param_1)
+ushort __cdecl Sentient_GetGround(sentient_s *self)
 
 {
-  gclient_s *pgVar1;
-  uint uVar2;
+  gclient_s *ps;
+  uint uVar1;
   AIWrapper local_58;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  AIWrapper::AIWrapper(&local_58,param_1->ent);
+  AIWrapper::AIWrapper(&local_58,self->ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
-    pgVar1 = param_1->ent->client;
-    if (pgVar1 != (gclient_s *)0x0) {
-      uVar2 = BGMovingPlatformPS::GetMoverThenGroundEnt(&(pgVar1->ps).movingPlatforms,&pgVar1->ps);
-      if ((-1 < (int)uVar2) && (uVar2 < 0x10000)) {
-        return (ushort)uVar2;
+    ps = self->ent->client;
+    if (ps != (gclient_s *)0x0) {
+      uVar1 = BGMovingPlatformPS::GetMoverThenGroundEnt(&(ps->ps).movingPlatforms,&ps->ps);
+      if ((-1 < (int)uVar1) && (uVar1 < 0x10000)) {
+        return (ushort)uVar1;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -769,28 +769,28 @@ ushort __cdecl Sentient_GetGround(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_GetVelocity(sentient_s *param_1,vec3_t *param_2)
+void __cdecl Sentient_GetVelocity(sentient_s *self,vec3_t *vVelOut)
 
 {
-  gentity_s *pgVar1;
-  gclient_s *pgVar2;
+  gentity_s *ent;
+  gclient_s *pgVar1;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
   AICommonInterface local_30;
   AICommonInterface *local_18;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x177,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x178,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  pgVar1 = param_1->ent;
+  ent = self->ent;
   AIActorInterface::AIActorInterface((AIActorInterface *)local_88);
   AIAgentInterface::AIAgentInterface(&local_68);
   local_68._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -799,21 +799,21 @@ void __cdecl Sentient_GetVelocity(sentient_s *param_1,vec3_t *param_2)
   AICommonInterface::AICommonInterface(&local_30);
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
   local_18 = (AICommonInterface *)0x0;
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   if (local_18 == (AICommonInterface *)0x0) {
-    pgVar2 = param_1->ent->client;
-    if (pgVar2 == (gclient_s *)0x0) {
-      *(undefined8 *)param_2 = 0;
-      param_2->v[2] = 0.0;
+    pgVar1 = self->ent->client;
+    if (pgVar1 == (gclient_s *)0x0) {
+      *(undefined8 *)vVelOut = 0;
+      vVelOut->v[2] = 0.0;
     }
     else {
-      param_2->v[0] = (pgVar2->ps).velocity.v[0];
-      param_2->v[1] = (pgVar2->ps).velocity.v[1];
-      param_2->v[2] = (pgVar2->ps).velocity.v[2];
+      vVelOut->v[0] = (pgVar1->ps).velocity.v[0];
+      vVelOut->v[1] = (pgVar1->ps).velocity.v[1];
+      vVelOut->v[2] = (pgVar1->ps).velocity.v[2];
     }
   }
   else {
-    (**(code **)(local_18->_padding_ + 0x10))(local_18,param_2);
+    (**(code **)(local_18->_padding_ + 0x10))(local_18,vVelOut);
   }
   return;
 }
@@ -836,27 +836,27 @@ void __cdecl Sentient_GetVelocity(sentient_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_GetEyePosition(sentient_s *param_1,vec3_t *param_2)
+void __cdecl Sentient_GetEyePosition(sentient_s *self,vec3_t *vEyePosOut)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *ent;
   undefined1 local_88 [32];
   AIAgentInterface local_68;
   AICommonInterface local_48;
   AICommonInterface local_30;
   AICommonInterface *local_18;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x188,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x189,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  pgVar1 = param_1->ent;
+  ent = self->ent;
   AIActorInterface::AIActorInterface((AIActorInterface *)local_88);
   AIAgentInterface::AIAgentInterface(&local_68);
   local_68._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -865,19 +865,19 @@ void __cdecl Sentient_GetEyePosition(sentient_s *param_1,vec3_t *param_2)
   AICommonInterface::AICommonInterface(&local_30);
   local_18 = (AICommonInterface *)0x0;
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  AICommonWrapper::Setup((AICommonWrapper *)local_88,pgVar1);
+  AICommonWrapper::Setup((AICommonWrapper *)local_88,ent);
   if (local_18 == (AICommonInterface *)0x0) {
-    if (param_1->ent->client == (gclient_s *)0x0) {
-      G_Utils_EntityCentroid(param_1->ent,param_2);
+    if (self->ent->client == (gclient_s *)0x0) {
+      G_Utils_EntityCentroid(self->ent,vEyePosOut);
     }
     else {
       Sys_ProfBeginNamedEvent(0xffffffff,"Client_GetEyePosition");
-      G_Client_GetEyePosition_NoBob(&param_1->ent->client->ps,param_2);
+      G_Client_GetEyePosition_NoBob(&self->ent->client->ps,vEyePosOut);
       Sys_ProfEndNamedEvent();
     }
   }
   else {
-    (**(code **)(local_18->_padding_ + 0x88))(local_18,param_2);
+    (**(code **)(local_18->_padding_ + 0x88))(local_18,vEyePosOut);
   }
   return;
 }
@@ -901,65 +901,65 @@ void __cdecl Sentient_GetEyePosition(sentient_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_GetHeadPosition(sentient_s *param_1,vec3_t *param_2)
+void __cdecl Sentient_GetHeadPosition(sentient_s *self,vec3_t *vEyePosOut)
 
 {
   float fVar1;
   gentity_s *pgVar2;
   bool bVar3;
-  int iVar4;
-  playerState_s *ppVar5;
-  GHandler *pGVar6;
+  int boneIndex;
+  playerState_s *ps;
+  GHandler *handler;
   undefined1 local_98 [32];
   AIAgentInterface local_78;
   AICommonInterface local_58;
   AICommonInterface local_40;
   AICommonInterface *local_28;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x1a6,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
   bVar3 = Com_GameMode_SupportsFeature(BOTS);
   if (bVar3) {
-    bVar3 = Sentient_HasRemoteEyes(param_1);
-    ppVar5 = G_GetEntityPlayerState(param_1->ent);
+    bVar3 = Sentient_HasRemoteEyes(self);
+    ps = G_GetEntityPlayerState(self->ent);
     if (bVar3) {
-      pgVar2 = param_1->ent;
-      param_2->v[0] = (pgVar2->r).currentOrigin.v[0];
-      param_2->v[1] = (pgVar2->r).currentOrigin.v[1];
+      pgVar2 = self->ent;
+      vEyePosOut->v[0] = (pgVar2->r).currentOrigin.v[0];
+      vEyePosOut->v[1] = (pgVar2->r).currentOrigin.v[1];
       fVar1 = (pgVar2->r).currentOrigin.v[2];
-      param_2->v[2] = fVar1;
-      param_2->v[2] = fVar1 + ppVar5->viewHeightCurrent;
+      vEyePosOut->v[2] = fVar1;
+      vEyePosOut->v[2] = fVar1 + ps->viewHeightCurrent;
       return;
     }
-    if (ppVar5 != (playerState_s *)0x0) {
-      pGVar6 = GHandler::getHandler();
-      bVar3 = BG_ShouldHandleThirdPersonVehicleCamera(ppVar5,(BgHandler *)pGVar6);
+    if (ps != (playerState_s *)0x0) {
+      handler = GHandler::getHandler();
+      bVar3 = BG_ShouldHandleThirdPersonVehicleCamera(ps,(BgHandler *)handler);
       if (bVar3) {
-        iVar4 = SV_Game_DObjGetBoneIndex(param_1->ent,scr_const.tag_eye);
-        pgVar2 = param_1->ent;
-        if (-1 < iVar4) {
-          G_Utils_DObjGetWorldBoneIndexPos(pgVar2,iVar4,param_2);
+        boneIndex = SV_Game_DObjGetBoneIndex(self->ent,scr_const.tag_eye);
+        pgVar2 = self->ent;
+        if (-1 < boneIndex) {
+          G_Utils_DObjGetWorldBoneIndexPos(pgVar2,boneIndex,vEyePosOut);
           return;
         }
-        param_2->v[0] = (pgVar2->r).currentOrigin.v[0];
-        param_2->v[1] = (pgVar2->r).currentOrigin.v[1];
+        vEyePosOut->v[0] = (pgVar2->r).currentOrigin.v[0];
+        vEyePosOut->v[1] = (pgVar2->r).currentOrigin.v[1];
         fVar1 = (pgVar2->r).currentOrigin.v[2];
-        param_2->v[2] = fVar1;
-        param_2->v[2] = fVar1 + ppVar5->viewHeightCurrent;
+        vEyePosOut->v[2] = fVar1;
+        vEyePosOut->v[2] = fVar1 + ps->viewHeightCurrent;
         return;
       }
     }
   }
-  if (param_1->ent != (gentity_s *)0x0) {
-    pgVar2 = param_1->ent;
+  if (self->ent != (gentity_s *)0x0) {
+    pgVar2 = self->ent;
     AIActorInterface::AIActorInterface((AIActorInterface *)local_98);
     AIAgentInterface::AIAgentInterface(&local_78);
     local_78._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -970,17 +970,17 @@ void __cdecl Sentient_GetHeadPosition(sentient_s *param_1,vec3_t *param_2)
     local_40._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
     AICommonWrapper::Setup((AICommonWrapper *)local_98,pgVar2);
     if (local_28 == (AICommonInterface *)0x0) {
-      if (param_1->ent->client == (gclient_s *)0x0) {
-        G_Utils_EntityCentroid(param_1->ent,param_2);
+      if (self->ent->client == (gclient_s *)0x0) {
+        G_Utils_EntityCentroid(self->ent,vEyePosOut);
       }
       else {
         Sys_ProfBeginNamedEvent(0xffffffff,"Client_GetEyePosition");
-        G_Client_GetEyePosition_NoBob(&param_1->ent->client->ps,param_2);
+        G_Client_GetEyePosition_NoBob(&self->ent->client->ps,vEyePosOut);
         Sys_ProfEndNamedEvent();
       }
     }
     else {
-      (**(code **)(local_28->_padding_ + 0x88))(local_28,param_2);
+      (**(code **)(local_28->_padding_ + 0x88))(local_28,vEyePosOut);
     }
     return;
   }
@@ -1007,31 +1007,31 @@ void __cdecl Sentient_GetHeadPosition(sentient_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_GetDebugEyePosition(sentient_s *param_1,vec3_t *param_2)
+void __cdecl Sentient_GetDebugEyePosition(sentient_s *self,vec3_t *vEyePosOut)
 
 {
   gentity_s *pgVar1;
-  playerState_s *ppVar2;
+  playerState_s *ps;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x1d7,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  ppVar2 = G_GetEntityPlayerState(param_1->ent);
-  if (ppVar2 != (playerState_s *)0x0) {
-    G_Client_GetEyePosition(ppVar2,param_2);
+  ps = G_GetEntityPlayerState(self->ent);
+  if (ps != (playerState_s *)0x0) {
+    G_Client_GetEyePosition(ps,vEyePosOut);
     return;
   }
-  pgVar1 = param_1->ent;
-  param_2->v[0] = (pgVar1->r).currentOrigin.v[0];
-  param_2->v[1] = (pgVar1->r).currentOrigin.v[1];
-  param_2->v[2] = (pgVar1->r).currentOrigin.v[2] + 56.0;
+  pgVar1 = self->ent;
+  vEyePosOut->v[0] = (pgVar1->r).currentOrigin.v[0];
+  vEyePosOut->v[1] = (pgVar1->r).currentOrigin.v[1];
+  vEyePosOut->v[2] = (pgVar1->r).currentOrigin.v[2] + 56.0;
   return;
 }
 
@@ -1072,7 +1072,7 @@ void __cdecl Sentient_GetDebugEyePosition(sentient_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-float __cdecl Sentient_GetHeadHeight(sentient_s *param_1)
+float __cdecl Sentient_GetHeadHeight(sentient_s *self)
 
 {
   gclient_s *pgVar1;
@@ -1080,18 +1080,18 @@ float __cdecl Sentient_GetHeadHeight(sentient_s *param_1)
   SuitDef *pSVar3;
   AIWrapper local_58;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x1ea,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x1eb,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  AIWrapper::AIWrapper(&local_58,param_1->ent);
-  pgVar1 = param_1->ent->client;
+  AIWrapper::AIWrapper(&local_58,self->ent);
+  pgVar1 = self->ent->client;
   if (pgVar1 != (gclient_s *)0x0) {
     pSVar3 = BG_GetSuitDef((pgVar1->ps).suitIndex);
     if (pSVar3 == (SuitDef *)0x0) {
@@ -1102,7 +1102,7 @@ float __cdecl Sentient_GetHeadHeight(sentient_s *param_1)
 LAB_14122ac44:
     return (float)(pSVar3->bounds_height_stand - pSVar3->viewheight_stand);
   }
-  pgVar2 = param_1->ent->agent;
+  pgVar2 = self->ent->agent;
   if (pgVar2 == (gagent_s *)0x0) {
     if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
       return 0.0;
@@ -1138,25 +1138,25 @@ LAB_14122ac44:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_SetMaxSightDistSqrd(sentient_s *param_1,float param_2)
+void __cdecl Sentient_SetMaxSightDistSqrd(sentient_s *pSelf,float maxSightDistSqrd)
 
 {
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x206,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2 < 0.0) {
+  if (maxSightDistSqrd < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x207,
                        ASSERT_TYPE_ASSERT,"(maxSightDistSqrd >= 0)","%s");
   }
-  if (param_1->ai == (ai_common_t *)0x0) {
+  if (pSelf->ai == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x208,
                        ASSERT_TYPE_ASSERT,"(pSelf->ai)","%s");
   }
-  (param_1->ai->sight).fMaxSightDistSqrd = param_2;
+  (pSelf->ai->sight).fMaxSightDistSqrd = maxSightDistSqrd;
   return;
 }
 
@@ -1178,20 +1178,20 @@ void __cdecl Sentient_SetMaxSightDistSqrd(sentient_s *param_1,float param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-float __cdecl Sentient_GetMaxSightDistSqrd(sentient_s *param_1)
+float __cdecl Sentient_GetMaxSightDistSqrd(sentient_s *pSelf)
 
 {
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x210,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_1->ai == (ai_common_t *)0x0) {
+  if (pSelf->ai == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x211,
                        ASSERT_TYPE_ASSERT,"(pSelf->ai)","%s");
   }
-  return (param_1->ai->sight).fMaxSightDistSqrd;
+  return (pSelf->ai->sight).fMaxSightDistSqrd;
 }
 
 
@@ -1214,18 +1214,18 @@ float __cdecl Sentient_GetMaxSightDistSqrd(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-sentient_s * __cdecl Sentient_GetRemoteVehicleSentient(sentient_s *param_1)
+sentient_s * __cdecl Sentient_GetRemoteVehicleSentient(sentient_s *self)
 
 {
   int iVar1;
   playerState_s *ppVar2;
   
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x219,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  ppVar2 = G_GetEntityPlayerState(param_1->ent);
+  ppVar2 = G_GetEntityPlayerState(self->ent);
   if ((ppVar2 != (playerState_s *)0x0) && (iVar1 = (ppVar2->vehicleState).entity, iVar1 != 0x7ff)) {
     return g_entities[iVar1].sentient;
   }
@@ -1250,24 +1250,23 @@ sentient_s * __cdecl Sentient_GetRemoteVehicleSentient(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __cdecl Sentient_IsAerial(sentient_s *param_1)
+int __cdecl Sentient_IsAerial(sentient_s *self)
 
 {
   entityType_s eVar1;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x226,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  eVar1 = (param_1->ent->s).eType;
-  if ((eVar1 != ET_HELICOPTER) && ((eVar1 != ET_SCRIPTMOVER || ((param_1->sentientFlags & 3) == 0)))
-     ) {
+  eVar1 = (self->ent->s).eType;
+  if ((eVar1 != ET_HELICOPTER) && ((eVar1 != ET_SCRIPTMOVER || ((self->sentientFlags & 3) == 0)))) {
     return 0;
   }
   return 1;
@@ -1292,58 +1291,58 @@ int __cdecl Sentient_IsAerial(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Sentient_HasRemoteEyes(sentient_s *param_1)
+bool __cdecl Sentient_HasRemoteEyes(sentient_s *self)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  bool bVar3;
-  int iVar4;
-  playerState_s *ppVar5;
+  uint entityIndex;
+  longlong lVar1;
+  bool bVar2;
+  int iVar3;
+  playerState_s *ppVar4;
+  gentity_s *pgVar5;
   gentity_s *pgVar6;
-  gentity_s *pgVar7;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x23f,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x240,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  ppVar5 = G_GetEntityPlayerState(param_1->ent);
-  if (ppVar5 != (playerState_s *)0x0) {
-    bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&ppVar5->otherFlags,ACTIVE,1);
-    if ((bVar3) && (ppVar5->remoteEyesEnt != 0x7ff)) {
-      if (0x7ff < (ushort)ppVar5->remoteEyesEnt) {
+  ppVar4 = G_GetEntityPlayerState(self->ent);
+  if (ppVar4 != (playerState_s *)0x0) {
+    bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal(&ppVar4->otherFlags,ACTIVE,1);
+    if ((bVar2) && (ppVar4->remoteEyesEnt != 0x7ff)) {
+      if (0x7ff < (ushort)ppVar4->remoteEyesEnt) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x247,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( ps->remoteEyesEnt ) < (unsigned)( ( 2048 ) )",
                            "ps->remoteEyesEnt doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      iVar4 = G_IsEntityInUse((int)ppVar5->remoteEyesEnt);
-      if (iVar4 != 0) {
+      iVar3 = G_IsEntityInUse((int)ppVar4->remoteEyesEnt);
+      if (iVar3 != 0) {
         return true;
       }
     }
-    bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&ppVar5->otherFlags,ACTIVE,0x18);
-    if (bVar3) {
-      bVar3 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
-      if (!bVar3) {
+    bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+            TestFlagInternal(&ppVar4->otherFlags,ACTIVE,0x18);
+    if (bVar2) {
+      bVar2 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
+      if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x95c,
                            ASSERT_TYPE_ASSERT,
                            "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TURRET_REMOTE_CONTROL ))"
                            ,"%s");
       }
-      if ((ppVar5->remoteTurretEnt != 0x7ff) &&
-         (iVar4 = G_IsEntityInUse((int)ppVar5->remoteTurretEnt), iVar4 != 0)) {
-        if (0x7ff < (ushort)ppVar5->remoteTurretEnt) {
+      if ((ppVar4->remoteTurretEnt != 0x7ff) &&
+         (iVar3 = G_IsEntityInUse((int)ppVar4->remoteTurretEnt), iVar3 != 0)) {
+        if (0x7ff < (ushort)ppVar4->remoteTurretEnt) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x250,
                              ASSERT_TYPE_ASSERT,
@@ -1351,40 +1350,40 @@ bool __cdecl Sentient_HasRemoteEyes(sentient_s *param_1)
                              "ps->remoteTurretEnt doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                             );
         }
-        pgVar6 = G_GetGEntity((int)ppVar5->remoteTurretEnt);
-        if ((pgVar6 != (gentity_s *)0x0) && ((pgVar6->turretHandle).m_objIndex != 0)) {
-          if (pgVar6->tagInfo != (EntityTagInfo *)0x0) {
+        pgVar5 = G_GetGEntity((int)ppVar4->remoteTurretEnt);
+        if ((pgVar5 != (gentity_s *)0x0) && ((pgVar5->turretHandle).m_objIndex != 0)) {
+          if (pgVar5->tagInfo != (EntityTagInfo *)0x0) {
             if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                                  ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
             }
-            lVar2 = ((longlong)pgVar6->tagInfo->parent - (longlong)g_entities) / 0x5b0;
-            if (0x7ff < (uint)lVar2) {
+            lVar1 = ((longlong)pgVar5->tagInfo->parent - (longlong)g_entities) / 0x5b0;
+            if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                                  ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                                  "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
             }
-            iVar4 = G_IsEntityInUse((int)(short)lVar2);
-            if (iVar4 == 0) {
+            iVar3 = G_IsEntityInUse((int)(short)lVar1);
+            if (iVar3 == 0) {
               return false;
             }
-            if (pgVar6->tagInfo->parent == (gentity_s *)0x0) {
+            if (pgVar5->tagInfo->parent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x259,
                                  ASSERT_TYPE_ASSERT,"(turretEnt->tagInfo->parent)","%s");
             }
-            uVar1 = (ppVar5->vehicleState).entity;
-            if ((uVar1 < 0x7ff) && (pgVar7 = G_GetGEntity(uVar1), pgVar7 != pgVar6->tagInfo->parent)
-               ) {
+            entityIndex = (ppVar4->vehicleState).entity;
+            if ((entityIndex < 0x7ff) &&
+               (pgVar6 = G_GetGEntity(entityIndex), pgVar6 != pgVar5->tagInfo->parent)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x25a,
                                  ASSERT_TYPE_ASSERT,
                                  "((ps->vehicleState.entity >= ENTITYNUM_NONE) || (G_GetGEntity( ps->vehicleState.entity ) == turretEnt->tagInfo->parent))"
                                  ,"%s");
             }
-            if ((pgVar6->tagInfo->parent->s).number == ppVar5->remoteTurretEnt) {
+            if ((pgVar5->tagInfo->parent->s).number == ppVar4->remoteTurretEnt) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x25b,
                                  ASSERT_TYPE_ASSERT,
@@ -1435,7 +1434,7 @@ bool __cdecl Sentient_HasRemoteEyes(sentient_s *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Sentient_GetRemoteEyePosition(sentient_s *param_1,vec3_t *param_2)
+void __cdecl Sentient_GetRemoteEyePosition(sentient_s *self,vec3_t *vEyePosOut)
 
 {
   float fVar1;
@@ -1444,10 +1443,10 @@ void __cdecl Sentient_GetRemoteEyePosition(sentient_s *param_1,vec3_t *param_2)
   gentity_s *pgVar4;
   bool bVar5;
   int iVar6;
-  scr_string_t sVar7;
-  playerState_s *ppVar8;
-  VehicleDef *pVVar9;
-  gentity_s *pgVar10;
+  scr_string_t tagName;
+  playerState_s *playerState;
+  VehicleDef *pVVar7;
+  gentity_s *ent;
   undefined1 auStackY_f8 [32];
   float local_c8 [2];
   vec3_t local_c0;
@@ -1457,137 +1456,137 @@ void __cdecl Sentient_GetRemoteEyePosition(sentient_s *param_1,vec3_t *param_2)
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x271,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x272,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  ppVar8 = G_GetEntityPlayerState(param_1->ent);
+  playerState = G_GetEntityPlayerState(self->ent);
   bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&ppVar8->otherFlags,ACTIVE,1);
+          TestFlagInternal(&playerState->otherFlags,ACTIVE,1);
   if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x27c,
                        ASSERT_TYPE_ASSERT,
                        "(ps->otherFlags.TestFlag( POtherFlagsCommon::REMOTE_EYES ))","%s");
   }
-  if (ppVar8->remoteEyesEnt == 0x7ff) {
+  if (playerState->remoteEyesEnt == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x27d,
                        ASSERT_TYPE_ASSERT,"(ps->remoteEyesEnt != ENTITYNUM_NONE)","%s");
   }
-  iVar6 = (ppVar8->vehicleState).entity;
-  if ((iVar6 != 0x7ff) && (iVar6 != ppVar8->remoteEyesEnt)) {
+  iVar6 = (playerState->vehicleState).entity;
+  if ((iVar6 != 0x7ff) && (iVar6 != playerState->remoteEyesEnt)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x27e,
                        ASSERT_TYPE_ASSERT,
                        "((ps->vehicleState.entity == ENTITYNUM_NONE) || (ps->vehicleState.entity == ps->remoteEyesEnt))"
                        ,"%s");
   }
-  if ((ppVar8->remoteControlEnt != 0x7ff) && (ppVar8->remoteControlEnt != ppVar8->remoteEyesEnt)) {
+  if ((playerState->remoteControlEnt != 0x7ff) &&
+     (playerState->remoteControlEnt != playerState->remoteEyesEnt)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,
                        "((ps->remoteControlEnt == ENTITYNUM_NONE) || (ps->remoteControlEnt == ps->remoteEyesEnt))"
                        ,"%s");
   }
-  pgVar10 = g_entities + ppVar8->remoteEyesEnt;
-  if (pgVar10 == (gentity_s *)0x0) {
+  ent = g_entities + playerState->remoteEyesEnt;
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"( remoteEyesEnt )","%s");
   }
-  if ((ppVar8->vehicleState).entity == 0x7ff) {
+  if ((playerState->vehicleState).entity == 0x7ff) {
     if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                          ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
     }
-    sVar7 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x38))
-                      (GConfigStrings::ms_gConfigStrings,ppVar8->remoteEyesTagname);
-    iVar6 = G_Utils_DObjGetWorldTagMatrix(pgVar10,sVar7,&local_b0);
+    tagName = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x38))
+                        (GConfigStrings::ms_gConfigStrings,playerState->remoteEyesTagname);
+    iVar6 = G_Utils_DObjGetWorldTagMatrix(ent,tagName,&local_b0);
     if (iVar6 != 0) {
 LAB_14122b8dc:
-      param_2->v[0] = (float)local_b0._36_4_;
-      param_2->v[2] = (float)local_b0._44_4_;
-      param_2->v[1] = (float)local_b0._40_4_;
+      vEyePosOut->v[0] = (float)local_b0._36_4_;
+      vEyePosOut->v[2] = (float)local_b0._44_4_;
+      vEyePosOut->v[1] = (float)local_b0._40_4_;
       goto LAB_14122b8ff;
     }
-    iVar6 = G_Utils_DObjGetWorldTagMatrix(pgVar10,scr_const.tag_origin,&local_b0);
+    iVar6 = G_Utils_DObjGetWorldTagMatrix(ent,scr_const.tag_origin,&local_b0);
     if (iVar6 != 0) goto LAB_14122b8dc;
   }
   else {
-    iVar6 = G_Utils_DObjGetWorldTagMatrix(pgVar10,scr_const.tag_camera,&local_b0);
+    iVar6 = G_Utils_DObjGetWorldTagMatrix(ent,scr_const.tag_camera,&local_b0);
     if (iVar6 == 0) {
-      iVar6 = G_Utils_DObjGetWorldTagMatrix(pgVar10,scr_const.tag_player,&local_b0);
+      iVar6 = G_Utils_DObjGetWorldTagMatrix(ent,scr_const.tag_player,&local_b0);
       if (iVar6 == 0) {
-        iVar6 = G_Utils_DObjGetWorldTagMatrix(pgVar10,scr_const.tag_origin,&local_b0);
+        iVar6 = G_Utils_DObjGetWorldTagMatrix(ent,scr_const.tag_origin,&local_b0);
         if (iVar6 == 0) goto LAB_14122b903;
       }
     }
-    if (pgVar10->vehicle == (Vehicle *)0x0) {
+    if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x292,
                          ASSERT_TYPE_ASSERT,"( remoteEyesEnt->vehicle )","%s");
     }
-    pVVar9 = G_Vehicle_GetServerDef(pgVar10->vehicle->defIndex);
-    if (pVVar9 == (VehicleDef *)0x0) {
+    pVVar7 = G_Vehicle_GetServerDef(ent->vehicle->defIndex);
+    if (pVVar7 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x294,
                          ASSERT_TYPE_ASSERT,"( vehicleDef )","%s");
     }
-    pgVar4 = param_1->ent;
-    local_c0.v[2] = pVVar9->vehCam_offsetZ;
-    local_c0.v[1] = pVVar9->vehCam_offsetY;
-    local_c0.v[0] = pVVar9->vehCam_offsetX;
-    param_2->v[0] = (pgVar4->r).currentOrigin.v[0];
-    param_2->v[1] = (pgVar4->r).currentOrigin.v[1];
-    param_2->v[2] = (pgVar4->r).currentOrigin.v[2];
-    MatrixTransformVector43(&local_c0,&local_b0,param_2);
+    pgVar4 = self->ent;
+    local_c0.v[2] = pVVar7->vehCam_offsetZ;
+    local_c0.v[1] = pVVar7->vehCam_offsetY;
+    local_c0.v[0] = pVVar7->vehCam_offsetX;
+    vEyePosOut->v[0] = (pgVar4->r).currentOrigin.v[0];
+    vEyePosOut->v[1] = (pgVar4->r).currentOrigin.v[1];
+    vEyePosOut->v[2] = (pgVar4->r).currentOrigin.v[2];
+    MatrixTransformVector43(&local_c0,&local_b0,vEyePosOut);
 LAB_14122b8ff:
     if (iVar6 != 0) goto LAB_14122b920;
   }
 LAB_14122b903:
-  param_2->v[0] = (pgVar10->r).currentOrigin.v[0];
-  param_2->v[1] = (pgVar10->r).currentOrigin.v[1];
-  param_2->v[2] = (pgVar10->r).currentOrigin.v[2];
+  vEyePosOut->v[0] = (ent->r).currentOrigin.v[0];
+  vEyePosOut->v[1] = (ent->r).currentOrigin.v[1];
+  vEyePosOut->v[2] = (ent->r).currentOrigin.v[2];
 LAB_14122b920:
-  if (pgVar10 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x77a,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if ((((pgVar10->s).eType - ET_HELICOPTER & 0xfffd) == 0) && (pgVar10->vehicle != (Vehicle *)0x0))
-  {
-    pVVar9 = G_Vehicle_GetServerDef(pgVar10->vehicle->defIndex);
-    if (pVVar9 == (VehicleDef *)0x0) {
+  if ((((ent->s).eType - ET_HELICOPTER & 0xfffd) == 0) && (ent->vehicle != (Vehicle *)0x0)) {
+    pVVar7 = G_Vehicle_GetServerDef(ent->vehicle->defIndex);
+    if (pVVar7 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x2b4,
                          ASSERT_TYPE_ASSERT,"( vehicleDef )","%s");
     }
-    if ((((pVVar9->camRemoteDrive == 0) && (pVVar9->vehCam_zOffsetMode == VEHCAM_ZMODE_VEHICLE)) &&
-        (pVVar9->vehCam_zOffsetMode3P == VEHCAM_ZMODE_VIEW)) && (0.0 < pVVar9->vehCam_radius3P)) {
-      if ((ppVar8->vehicleState).entity == 0x7ff) {
+    if ((((pVVar7->camRemoteDrive == 0) && (pVVar7->vehCam_zOffsetMode == VEHCAM_ZMODE_VEHICLE)) &&
+        (pVVar7->vehCam_zOffsetMode3P == VEHCAM_ZMODE_VIEW)) && (0.0 < pVVar7->vehCam_radius3P)) {
+      if ((playerState->vehicleState).entity == 0x7ff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x2bd,
                            ASSERT_TYPE_ASSERT,"( ps->vehicleState.entity != ENTITYNUM_NONE )","%s");
       }
-      vectoangles(&(param_1->ai->eyeInfo).dir,&local_80);
+      vectoangles(&(self->ai->eyeInfo).dir,&local_80);
       AnglesToAxis(&local_80,&local_70);
-      local_c0.v[2] = pVVar9->vehCam_offsetZ3P;
-      local_c0.v[1] = pVVar9->vehCam_offsetY3P;
-      local_c0.v[0] = pVVar9->vehCam_offsetX3P;
-      fVar1 = (ppVar8->vehicleState).velocity.v[0];
-      fVar2 = (ppVar8->vehicleState).velocity.v[1];
-      fVar3 = (ppVar8->vehicleState).velocity.v[2];
+      local_c0.v[2] = pVVar7->vehCam_offsetZ3P;
+      local_c0.v[1] = pVVar7->vehCam_offsetY3P;
+      local_c0.v[0] = pVVar7->vehCam_offsetX3P;
+      fVar1 = (playerState->vehicleState).velocity.v[0];
+      fVar2 = (playerState->vehicleState).velocity.v[1];
+      fVar3 = (playerState->vehicleState).velocity.v[2];
       BG_Vehicle_GetCameraTargetFovAndOffset
-                (pVVar9,SQRT(fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3),(float *)0x0,local_c8);
-      G_Vehicle_GetVehicleViewOrigin(ppVar8,param_2);
+                (pVVar7,SQRT(fVar1 * fVar1 + fVar2 * fVar2 + fVar3 * fVar3),(float *)0x0,local_c8);
+      G_Vehicle_GetVehicleViewOrigin(playerState,vEyePosOut);
     }
   }
   return;
@@ -1611,12 +1610,12 @@ LAB_14122b920:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-pathnode_t * __cdecl Sentient_NearestNode(sentient_s *param_1)
+pathnode_t * __cdecl Sentient_NearestNode(sentient_s *pSelf)
 
 {
   pathnode_t *ppVar1;
   
-  ppVar1 = Sentient_NearestNode(param_1,false);
+  ppVar1 = Sentient_NearestNode(pSelf,false);
   return ppVar1;
 }
 
@@ -1641,24 +1640,24 @@ pathnode_t * __cdecl Sentient_NearestNode(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-pathnode_t * __cdecl Sentient_NearestNode(sentient_s *param_1,bool param_2)
+pathnode_t * __cdecl Sentient_NearestNode(sentient_s *self,bool allowDontLinkNodes)
 
 {
   entityType_s eVar1;
   gentity_s *pgVar2;
   bool bVar3;
   int iVar4;
-  int iVar5;
-  pathnode_t *ppVar6;
-  longlong lVar7;
-  pathsort_s *ppVar8;
-  longlong lVar9;
+  int zone;
+  pathnode_t *ppVar5;
+  longlong lVar6;
+  pathsort_s *ppVar7;
+  longlong _Ideal;
+  float fVar8;
+  float maxDist;
+  float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
   undefined1 auStackY_1528 [32];
   int local_14e8 [2];
   NearestNodeInput local_14e0;
@@ -1668,12 +1667,12 @@ pathnode_t * __cdecl Sentient_NearestNode(sentient_s *param_1,bool param_2)
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_1528;
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x308,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->bNearestNodeValid != '\0') goto LAB_14122d4e9;
+  if (self->bNearestNodeValid != '\0') goto LAB_14122d4e9;
   local_14e0.fMaxDist = 192.0;
   local_14e0.typeFlags = -2;
   local_14e0.blockPlanes = (PathBlockPlanes *)0x0;
@@ -1682,12 +1681,12 @@ pathnode_t * __cdecl Sentient_NearestNode(sentient_s *param_1,bool param_2)
   local_14e0.bAllowCrouch = true;
   local_14e0.bAllowProne = true;
   local_14e0.bAllowFailedUnuseable = true;
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x30e,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  pgVar2 = param_1->ent;
+  pgVar2 = self->ent;
   local_14e0.vOrigin = &local_14a8;
   local_14a8.v[0] = (pgVar2->r).currentOrigin.v[0];
   local_14a8.v[1] = (pgVar2->r).currentOrigin.v[1];
@@ -1698,22 +1697,21 @@ pathnode_t * __cdecl Sentient_NearestNode(sentient_s *param_1,bool param_2)
   }
   local_14e0.baseBounds = &(pgVar2->r).box;
   local_14e0.entNum = (int)(pgVar2->s).number;
-  ppVar6 = Path_NearestNodeExtended(&local_14e0,local_1498,0x40,local_14e8,param_2);
-  if (ppVar6 == (pathnode_t *)0x0) {
+  ppVar5 = Path_NearestNodeExtended(&local_14e0,local_1498,0x40,local_14e8,allowDontLinkNodes);
+  if (ppVar5 == (pathnode_t *)0x0) {
     if ((local_14e8[0] == 0) ||
-       ((param_1->bOnlyGoodNearestNodes != false && (param_1->pNearestNode != (pathnode_t *)0x0))))
-    {
+       ((self->bOnlyGoodNearestNodes != false && (self->pNearestNode != (pathnode_t *)0x0)))) {
       bVar3 = Com_GameMode_SupportsFeature(BOTS);
       if (bVar3) {
-        if (param_1->ent == (gentity_s *)0x0) {
+        if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x227,
                              ASSERT_TYPE_ASSERT,"(self->ent)","%s");
         }
-        eVar1 = (param_1->ent->s).eType;
+        eVar1 = (self->ent->s).eType;
         if ((eVar1 == ET_HELICOPTER) ||
-           ((eVar1 == ET_SCRIPTMOVER && ((param_1->sentientFlags & 3) != 0)))) {
-          if (param_1->ent == (gentity_s *)0x0) {
+           ((eVar1 == ET_SCRIPTMOVER && ((self->sentientFlags & 3) != 0)))) {
+          if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x2ce,
                                ASSERT_TYPE_ASSERT,"( self->ent )","%s");
@@ -1724,46 +1722,46 @@ pathnode_t * __cdecl Sentient_NearestNode(sentient_s *param_1,bool param_2)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x2cf,
                                ASSERT_TYPE_ASSERT,"( G_Bot_SystemActive() )","%s");
           }
-          fVar13 = 6000.0;
-          fVar14 = 500.0;
-          fVar15 = 3000.0;
-          fVar12 = 0.25;
-          fVar11 = 0.0;
-          param_1->bNearestNodeBad = '\x01';
+          fVar10 = 6000.0;
+          fVar11 = 500.0;
+          fVar12 = 3000.0;
+          fVar9 = 0.25;
+          maxDist = 0.0;
+          self->bNearestNodeBad = '\x01';
           do {
-            if ((fVar13 < fVar11) || (param_1->bNearestNodeBad == '\0')) break;
-            fVar11 = fVar11 + fVar14;
+            if ((fVar10 < maxDist) || (self->bNearestNodeBad == '\0')) break;
+            maxDist = maxDist + fVar11;
             iVar4 = Path_NodesInCylinder
-                              (&(param_1->ent->r).currentOrigin,(vec3_t *)0x0,fVar11,fVar11 + fVar15
-                               ,local_1098,0x100,-2);
-            lVar9 = (longlong)iVar4;
+                              (&(self->ent->r).currentOrigin,(vec3_t *)0x0,maxDist,maxDist + fVar12,
+                               local_1098,0x100,-2);
+            _Ideal = (longlong)iVar4;
             if (0 < iVar4) {
               std::
               _Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-                        (local_1098,local_1098 + lVar9,lVar9,Path_CompareNodesIncreasing);
-              lVar7 = 0;
+                        (local_1098,local_1098 + _Ideal,_Ideal,Path_CompareNodesIncreasing);
+              lVar6 = 0;
               if (0 < iVar4) {
-                ppVar8 = local_1098;
+                ppVar7 = local_1098;
                 do {
-                  ppVar6 = ppVar8->node;
-                  iVar5 = Path_NodeZoneFromNode(ppVar6);
-                  bVar3 = Path_IsExposedSky(ppVar6);
-                  if (((bVar3) && (iVar5 != 0xff)) &&
-                     (fVar10 = SV_BotZoneGetIndoorPercent(iVar5), fVar10 < fVar12)) {
-                    param_1->pNearestNode = ppVar6;
-                    param_1->bNearestNodeBad = '\0';
+                  ppVar5 = ppVar7->node;
+                  zone = Path_NodeZoneFromNode(ppVar5);
+                  bVar3 = Path_IsExposedSky(ppVar5);
+                  if (((bVar3) && (zone != 0xff)) &&
+                     (fVar8 = SV_BotZoneGetIndoorPercent(zone), fVar8 < fVar9)) {
+                    self->pNearestNode = ppVar5;
+                    self->bNearestNodeBad = '\0';
                     break;
                   }
-                  lVar7 = lVar7 + 1;
-                  ppVar8 = ppVar8 + 1;
-                } while (lVar7 < lVar9);
+                  lVar6 = lVar6 + 1;
+                  ppVar7 = ppVar7 + 1;
+                } while (lVar6 < _Ideal);
               }
             }
           } while (iVar4 == 0);
           goto LAB_14122d495;
         }
       }
-      param_1->bNearestNodeBad = '\x01';
+      self->bNearestNodeBad = '\x01';
     }
     else {
       if (local_1498[0].node == (pathnode_t *)0x0) {
@@ -1771,17 +1769,17 @@ pathnode_t * __cdecl Sentient_NearestNode(sentient_s *param_1,bool param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",799,
                            ASSERT_TYPE_ASSERT,"(nodes[0].node)","%s");
       }
-      param_1->pNearestNode = local_1498[0].node;
+      self->pNearestNode = local_1498[0].node;
     }
   }
   else {
-    param_1->pNearestNode = ppVar6;
-    param_1->bNearestNodeBad = '\0';
+    self->pNearestNode = ppVar5;
+    self->bNearestNodeBad = '\0';
   }
 LAB_14122d495:
-  param_1->bNearestNodeValid = '\x01';
+  self->bNearestNodeValid = '\x01';
 LAB_14122d4e9:
-  return param_1->pNearestNode;
+  return self->pNearestNode;
 }
 
 
@@ -1802,21 +1800,21 @@ LAB_14122d4e9:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-pathnode_t * __cdecl Sentient_NearestNodeOfEnemy(sentient_s *param_1)
+pathnode_t * __cdecl Sentient_NearestNodeOfEnemy(sentient_s *self)
 
 {
   int iVar1;
   gentity_s *pgVar2;
   pathnode_t *ppVar3;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x33b,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  iVar1 = EntHandle::isDefined(&param_1->targetEnt);
+  iVar1 = EntHandle::isDefined(&self->targetEnt);
   if (iVar1 != 0) {
-    pgVar2 = EntHandle::ent(&param_1->targetEnt);
+    pgVar2 = EntHandle::ent(&self->targetEnt);
     if (pgVar2->sentient != (sentient_s *)0x0) {
       ppVar3 = Sentient_NearestNode(pgVar2->sentient,false);
       return ppVar3;
@@ -1843,15 +1841,15 @@ pathnode_t * __cdecl Sentient_NearestNodeOfEnemy(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_InvalidateNearestNode(sentient_s *param_1)
+void __cdecl Sentient_InvalidateNearestNode(sentient_s *self)
 
 {
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x350,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  param_1->bNearestNodeValid = '\0';
+  self->bNearestNodeValid = '\0';
   return;
 }
 
@@ -1873,21 +1871,21 @@ void __cdecl Sentient_InvalidateNearestNode(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-tacpoint_t * __cdecl Sentient_NearestTacPointOfEnemy(sentient_s *param_1)
+tacpoint_t * __cdecl Sentient_NearestTacPointOfEnemy(sentient_s *pSelf)
 
 {
   int iVar1;
   gentity_s *pgVar2;
   tacpoint_t *ptVar3;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x35d,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  iVar1 = EntHandle::isDefined(&param_1->targetEnt);
+  iVar1 = EntHandle::isDefined(&pSelf->targetEnt);
   if (iVar1 != 0) {
-    pgVar2 = EntHandle::ent(&param_1->targetEnt);
+    pgVar2 = EntHandle::ent(&pSelf->targetEnt);
     if (pgVar2 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x362,
@@ -1941,7 +1939,7 @@ tacpoint_t * __cdecl Sentient_NearestTacPointOfEnemy(sentient_s *param_1)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl Sentient_SetEnemy(sentient_s *param_1,gentity_s *param_2,int param_3,int param_4)
+void __cdecl Sentient_SetEnemy(sentient_s *self,gentity_s *enemy,int bNotify,int resetThreatUpdate)
 
 {
   int *piVar1;
@@ -1949,32 +1947,32 @@ void __cdecl Sentient_SetEnemy(sentient_s *param_1,gentity_s *param_2,int param_
   sentient_s *psVar3;
   bool bVar4;
   int iVar5;
-  gentity_s *pgVar6;
-  scrContext_t *psVar7;
-  int iVar8;
+  gentity_s *pPrevEnemy;
+  scrContext_t *scrContext;
+  int iVar6;
   AIWrapper local_78;
   
-  pgVar6 = (gentity_s *)0x0;
-  iVar8 = 0;
-  if (param_1 == (sentient_s *)0x0) {
+  pPrevEnemy = (gentity_s *)0x0;
+  iVar6 = 0;
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x378,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x379,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  if (param_1->ent == param_2) {
+  if (self->ent == enemy) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x37a,
                        ASSERT_TYPE_ASSERT,"(self->ent != enemy)","%s");
   }
-  paVar2 = param_1->ai;
-  iVar5 = EntHandle::isDefined(&param_1->targetEnt);
+  paVar2 = self->ai;
+  iVar5 = EntHandle::isDefined(&self->targetEnt);
   if (iVar5 == 0) {
-    if (param_2 == (gentity_s *)0x0) {
+    if (enemy == (gentity_s *)0x0) {
       if (paVar2 == (ai_common_t *)0x0) {
         return;
       }
@@ -1983,61 +1981,61 @@ void __cdecl Sentient_SetEnemy(sentient_s *param_1,gentity_s *param_2,int param_
     }
   }
   else {
-    pgVar6 = EntHandle::ent(&param_1->targetEnt);
-    psVar3 = pgVar6->sentient;
-    if (((param_3 != 0) && (param_1->iEnemyNotifyTime != 0)) &&
-       (param_1->iEnemyNotifyTime <= level.time)) {
+    pPrevEnemy = EntHandle::ent(&self->targetEnt);
+    psVar3 = pPrevEnemy->sentient;
+    if (((bNotify != 0) && (self->iEnemyNotifyTime != 0)) && (self->iEnemyNotifyTime <= level.time))
+    {
       iVar5 = BG_AISystemEnabled();
       if (iVar5 != 0) {
-        Actor_BroadcastTeamEvent(param_1,AI_EV_NEW_ENEMY);
+        Actor_BroadcastTeamEvent(self,AI_EV_NEW_ENEMY);
       }
-      param_1->iEnemyNotifyTime = 0;
+      self->iEnemyNotifyTime = 0;
     }
-    if (pgVar6 == param_2) {
+    if (pPrevEnemy == enemy) {
       return;
     }
     if (psVar3 != (sentient_s *)0x0) {
-      if ((param_3 != 0) && (param_1->iEnemyNotifyTime != 0)) {
+      if ((bNotify != 0) && (self->iEnemyNotifyTime != 0)) {
         iVar5 = BG_AISystemEnabled();
         if (iVar5 != 0) {
-          Actor_BroadcastTeamEvent(param_1,AI_EV_NEW_ENEMY);
+          Actor_BroadcastTeamEvent(self,AI_EV_NEW_ENEMY);
         }
-        param_1->iEnemyNotifyTime = 0;
+        self->iEnemyNotifyTime = 0;
       }
       piVar1 = &psVar3->attackerCount;
       *piVar1 = *piVar1 + -1;
     }
-    if (param_2 == (gentity_s *)0x0) goto LAB_14122e1e8;
+    if (enemy == (gentity_s *)0x0) goto LAB_14122e1e8;
   }
-  if (param_2->sentient != (sentient_s *)0x0) {
-    if (param_2->sentient->inuse == false) {
+  if (enemy->sentient != (sentient_s *)0x0) {
+    if (enemy->sentient->inuse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x3b2,
                          ASSERT_TYPE_ASSERT,"(enemy->sentient->inuse)","%s");
     }
     bVar4 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-    if ((bVar4) && (*(int *)&param_2->sentient->eTeam == 5)) {
+    if ((bVar4) && (*(int *)&enemy->sentient->eTeam == 5)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x3b3,
                          ASSERT_TYPE_ASSERT,
                          "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ) || enemy->sentient->eTeam != TEAM_DEAD)"
                          ,"%s");
     }
-    piVar1 = &param_2->sentient->attackerCount;
+    piVar1 = &enemy->sentient->attackerCount;
     *piVar1 = *piVar1 + 1;
-    iVar8 = level.time + 1000;
+    iVar6 = level.time + 1000;
   }
 LAB_14122e1e8:
-  param_1->iEnemyNotifyTime = iVar8;
-  EntHandle::setEnt(&param_1->targetEnt,param_2);
-  psVar7 = ScriptContext_Server();
-  if ((param_3 != 0) && (iVar8 = Scr_IsSystemActive(psVar7,'\x01'), iVar8 != 0)) {
-    GScr_Notify(param_1->ent,scr_const.enemy,0);
+  self->iEnemyNotifyTime = iVar6;
+  EntHandle::setEnt(&self->targetEnt,enemy);
+  scrContext = ScriptContext_Server();
+  if ((bNotify != 0) && (iVar6 = Scr_IsSystemActive(scrContext,'\x01'), iVar6 != 0)) {
+    GScr_Notify(self->ent,scr_const.enemy,0);
   }
-  iVar8 = BG_ActorOrAgentSystemEnabled();
-  if ((iVar8 != 0) &&
-     (AIWrapper::AIWrapper(&local_78,param_1->ent), local_78.m_pAI != (AIScriptedInterface *)0x0)) {
-    AIScriptedInterface::OnSetNewEnemy(local_78.m_pAI,pgVar6,param_2,param_4 != 0);
+  iVar6 = BG_ActorOrAgentSystemEnabled();
+  if ((iVar6 != 0) &&
+     (AIWrapper::AIWrapper(&local_78,self->ent), local_78.m_pAI != (AIScriptedInterface *)0x0)) {
+    AIScriptedInterface::OnSetNewEnemy(local_78.m_pAI,pPrevEnemy,enemy,resetThreatUpdate != 0);
   }
   return;
 }
@@ -2078,7 +2076,7 @@ LAB_14122e1e8:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-sentient_s * __cdecl Sentient_FirstSentient(bitarray<224> *param_1)
+sentient_s * __cdecl Sentient_FirstSentient(bitarray<224> *iTeamFlags)
 
 {
   bool bVar1;
@@ -2101,15 +2099,15 @@ sentient_s * __cdecl Sentient_FirstSentient(bitarray<224> *param_1)
   else {
     pbVar2 = Com_TeamsMP_GetAllTeamFlags();
   }
-  local_38[0] = ~pbVar2->array[0] & param_1->array[0];
-  local_38[1] = param_1->array[1] & ~pbVar2->array[1];
-  local_38[2] = param_1->array[2] & ~pbVar2->array[2];
+  local_38[0] = ~pbVar2->array[0] & iTeamFlags->array[0];
+  local_38[1] = iTeamFlags->array[1] & ~pbVar2->array[1];
+  local_38[2] = iTeamFlags->array[2] & ~pbVar2->array[2];
   local_28 = (uint)*(undefined8 *)(pbVar2->array + 4);
-  local_38[3] = param_1->array[3] & ~pbVar2->array[3];
+  local_38[3] = iTeamFlags->array[3] & ~pbVar2->array[3];
   uStack_24 = (uint)((ulonglong)*(undefined8 *)(pbVar2->array + 4) >> 0x20);
-  _local_28 = CONCAT44(param_1->array[5] & ~uStack_24,param_1->array[4] & ~local_28);
+  _local_28 = CONCAT44(iTeamFlags->array[5] & ~uStack_24,iTeamFlags->array[4] & ~local_28);
   uVar5 = 0;
-  local_20 = param_1->array[6] & ~pbVar2->array[6];
+  local_20 = iTeamFlags->array[6] & ~pbVar2->array[6];
   uVar4 = 0;
   puVar3 = local_38;
   do {
@@ -2131,7 +2129,7 @@ sentient_s * __cdecl Sentient_FirstSentient(bitarray<224> *param_1)
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((param_1->array[uVar4 >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) != 0) {
+        if ((iTeamFlags->array[uVar4 >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) != 0) {
           return level.sentients + uVar5;
         }
       }
@@ -2179,7 +2177,7 @@ sentient_s * __cdecl Sentient_FirstSentient(bitarray<224> *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-sentient_s * __cdecl Sentient_NextSentient(sentient_s *param_1,bitarray<224> *param_2)
+sentient_s * __cdecl Sentient_NextSentient(sentient_s *pPrevSentient,bitarray<224> *iTeamFlags)
 
 {
   uint uVar1;
@@ -2203,14 +2201,14 @@ sentient_s * __cdecl Sentient_NextSentient(sentient_s *param_1,bitarray<224> *pa
   else {
     pbVar3 = Com_TeamsMP_GetAllTeamFlags();
   }
-  local_48[0] = ~pbVar3->array[0] & param_2->array[0];
-  local_48[1] = param_2->array[1] & ~pbVar3->array[1];
-  local_48[2] = param_2->array[2] & ~pbVar3->array[2];
+  local_48[0] = ~pbVar3->array[0] & iTeamFlags->array[0];
+  local_48[1] = iTeamFlags->array[1] & ~pbVar3->array[1];
+  local_48[2] = iTeamFlags->array[2] & ~pbVar3->array[2];
   local_38 = (uint)*(undefined8 *)(pbVar3->array + 4);
-  local_48[3] = param_2->array[3] & ~pbVar3->array[3];
+  local_48[3] = iTeamFlags->array[3] & ~pbVar3->array[3];
   uStack_34 = (uint)((ulonglong)*(undefined8 *)(pbVar3->array + 4) >> 0x20);
-  _local_38 = CONCAT44(param_2->array[5] & ~uStack_34,param_2->array[4] & ~local_38);
-  local_30 = param_2->array[6] & ~pbVar3->array[6];
+  _local_38 = CONCAT44(iTeamFlags->array[5] & ~uStack_34,iTeamFlags->array[4] & ~local_38);
+  local_30 = iTeamFlags->array[6] & ~pbVar3->array[6];
   uVar5 = 0;
   puVar4 = local_48;
   do {
@@ -2222,21 +2220,22 @@ sentient_s * __cdecl Sentient_NextSentient(sentient_s *param_1,bitarray<224> *pa
     uVar5 = uVar5 + 1;
     puVar4 = puVar4 + 1;
   } while (uVar5 < 7);
-  if (param_1 != (sentient_s *)0x0) {
-    if ((level.sentients <= param_1) && (param_1 < level.sentients + level.maxSentients)) {
+  if (pPrevSentient != (sentient_s *)0x0) {
+    if ((level.sentients <= pPrevSentient) && (pPrevSentient < level.sentients + level.maxSentients)
+       ) {
       lVar6 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                     SEXT816((longlong)param_1 - (longlong)level.sentients),8) +
-              ((longlong)param_1 - (longlong)level.sentients);
-      if (param_1 != level.sentients + ((lVar6 >> 7) - (lVar6 >> 0x3f))) {
+                     SEXT816((longlong)pPrevSentient - (longlong)level.sentients),8) +
+              ((longlong)pPrevSentient - (longlong)level.sentients);
+      if (pPrevSentient != level.sentients + ((lVar6 >> 7) - (lVar6 >> 0x3f))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x3f8,
                            ASSERT_TYPE_ASSERT,
                            "( pPrevSentient == level.sentients + (pPrevSentient - level.sentients) )"
                            ,"%s");
       }
-      lVar6 = ((longlong)param_1 - (longlong)level.sentients) +
+      lVar6 = ((longlong)pPrevSentient - (longlong)level.sentients) +
               SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                     SEXT816((longlong)param_1 - (longlong)level.sentients),8);
+                     SEXT816((longlong)pPrevSentient - (longlong)level.sentients),8);
       uVar5 = (int)(lVar6 >> 7) - (int)(lVar6 >> 0x3f);
       while( true ) {
         do {
@@ -2247,7 +2246,7 @@ sentient_s * __cdecl Sentient_NextSentient(sentient_s *param_1,bitarray<224> *pa
         } while (level.sentients[uVar5].inuse == false);
         uVar1 = *(uint *)&level.sentients[uVar5].eTeam;
         if (0xdf < uVar1) break;
-        if ((param_2->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
+        if ((iTeamFlags->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0) {
           return level.sentients + uVar5;
         }
       }
@@ -2292,35 +2291,35 @@ sentient_s * __cdecl Sentient_NextSentient(sentient_s *param_1,bitarray<224> *pa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl Sentient_SetTeam(sentient_s *param_1,team_t param_2)
+void __cdecl Sentient_SetTeam(sentient_s *self,team_t eTeam)
 
 {
   bool bVar1;
-  uint uVar2;
-  AINavigator *pAVar3;
-  ai_scripted_t *paVar4;
-  int iVar5;
+  uint flags;
+  AINavigator *pNav;
+  ai_scripted_t *paVar2;
+  int line;
   undefined7 in_register_00000011;
-  uint uVar6;
-  char *pcVar7;
+  uint uVar3;
+  char *expr;
   undefined1 auStackY_98 [32];
   bitarray<224> local_48;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x40e,
                        ASSERT_TYPE_ASSERT,"(self != 0)","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-  uVar6 = (uint)CONCAT71(in_register_00000011,param_2);
+  uVar3 = (uint)CONCAT71(in_register_00000011,eTeam);
   if (bVar1) {
-    if (uVar6 - 1 < 5) {
+    if (uVar3 - 1 < 5) {
 LAB_14122e5a0:
-      *(uint *)&param_1->eTeam = uVar6;
-      if ((param_1->ent != (gentity_s *)0x0) &&
-         (pAVar3 = Nav_GetNavigator(param_1->ent), pAVar3 != (AINavigator *)0x0)) {
+      *(uint *)&self->eTeam = uVar3;
+      if ((self->ent != (gentity_s *)0x0) &&
+         (pNav = Nav_GetNavigator(self->ent), pNav != (AINavigator *)0x0)) {
         local_48.array[0] = 0;
         local_48.array[1] = 0;
         local_48.array[2] = 0;
@@ -2328,36 +2327,36 @@ LAB_14122e5a0:
         local_48.array[4] = 0;
         local_48.array[5] = 0;
         local_48.array[6] = 0;
-        if (0xdf < uVar6) {
+        if (0xdf < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        local_48.array[(CONCAT71(in_register_00000011,param_2) & 0xffffffff) >> 5] =
-             local_48.array[(CONCAT71(in_register_00000011,param_2) & 0xffffffff) >> 5] |
-             0x80000000U >> (param_2 & TEAM_THIRTY_ONE);
-        uVar2 = Nav_GetObstacleBlockageFlagsFromTeamFlags(&local_48);
-        paVar4 = AI_GetAIScripted(param_1->ent);
-        if (((uVar6 == 2) && (paVar4 != (ai_scripted_t *)0x0)) &&
-           (*(char *)((longlong)&paVar4->_padding_ + 3) == '\0')) {
-          uVar2 = uVar2 | 0x4000;
+        local_48.array[(CONCAT71(in_register_00000011,eTeam) & 0xffffffff) >> 5] =
+             local_48.array[(CONCAT71(in_register_00000011,eTeam) & 0xffffffff) >> 5] |
+             0x80000000U >> (eTeam & TEAM_THIRTY_ONE);
+        flags = Nav_GetObstacleBlockageFlagsFromTeamFlags(&local_48);
+        paVar2 = AI_GetAIScripted(self->ent);
+        if (((uVar3 == 2) && (paVar2 != (ai_scripted_t *)0x0)) &&
+           (*(char *)((longlong)&paVar2->_padding_ + 3) == '\0')) {
+          flags = flags | 0x4000;
         }
-        Nav_SetObstacleBlockageFlags(pAVar3,uVar2);
+        Nav_SetObstacleBlockageFlags(pNav,flags);
       }
       return;
     }
-    iVar5 = 0x412;
-    pcVar7 = "(eTeam > TEAM_BAD && eTeam < TEAM_SP_NUM_TEAMS)";
+    line = 0x412;
+    expr = "(eTeam > TEAM_BAD && eTeam < TEAM_SP_NUM_TEAMS)";
   }
   else {
-    if (uVar6 < 0xcb) goto LAB_14122e5a0;
-    iVar5 = 0x418;
-    pcVar7 = "(eTeam >= TEAM_BAD && eTeam < TEAM_MP_NUM_TEAMS)";
+    if (uVar3 < 0xcb) goto LAB_14122e5a0;
+    line = 0x418;
+    expr = "(eTeam >= TEAM_BAD && eTeam < TEAM_MP_NUM_TEAMS)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",iVar5,
-                     ASSERT_TYPE_ASSERT,pcVar7,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -2378,15 +2377,15 @@ LAB_14122e5a0:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_SetPrevClaimNode(sentient_s *param_1)
+void __cdecl Sentient_SetPrevClaimNode(sentient_s *self)
 
 {
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x439,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  param_1->pPrevClaimedNode = param_1->pClaimedNode;
+  self->pPrevClaimedNode = self->pClaimedNode;
   return;
 }
 
@@ -2426,41 +2425,41 @@ void __cdecl Sentient_SetPrevClaimNode(sentient_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Sentient_ClaimNode(sentient_s *param_1,pathnode_t *param_2)
+void __cdecl Sentient_ClaimNode(sentient_s *self,pathnode_t *node)
 
 {
   pathnode_t *ppVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  uint uVar4;
-  int iVar5;
-  longlong lVar6;
+  uint nodeTeam;
+  int iVar4;
+  longlong lVar5;
   AIWrapper local_58;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x449,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent != (gentity_s *)0x0) {
-    AIWrapper::AIWrapper(&local_58,param_1->ent);
+  if (self->ent != (gentity_s *)0x0) {
+    AIWrapper::AIWrapper(&local_58,self->ent);
     if ((local_58.m_pAI != (AIScriptedInterface *)0x0) &&
        (bVar3 = AIScriptedInterface::KeepClaimedNode(local_58.m_pAI), bVar3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x44e,
                          ASSERT_TYPE_ASSERT,"(!pAI || !pAI->KeepClaimedNode())","%s");
     }
-    ppVar1 = param_1->pClaimedNode;
-    if (ppVar1 != param_2) {
-      param_1->pPrevClaimedNode = ppVar1;
+    ppVar1 = self->pClaimedNode;
+    if (ppVar1 != node) {
+      self->pPrevClaimedNode = ppVar1;
       if (ppVar1 != (pathnode_t *)0x0) {
-        Path_RelinquishNodeNow(param_1);
+        Path_RelinquishNodeNow(self);
       }
-      if (param_2 != (pathnode_t *)0x0) {
-        uVar4 = Path_GetNodeTeam((team_t)*(undefined4 *)&param_1->eTeam);
+      if (node != (pathnode_t *)0x0) {
+        nodeTeam = Path_GetNodeTeam((team_t)*(undefined4 *)&self->eTeam);
         if (local_58.m_pAI != (AIScriptedInterface *)0x0) {
-          lVar6 = (**(code **)(local_58.m_pAI)->_padding_)();
-          if (2 < uVar4) {
+          lVar5 = (**(code **)(local_58.m_pAI)->_padding_)();
+          if (2 < nodeTeam) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x461,
                                ASSERT_TYPE_ASSERT,
@@ -2481,20 +2480,20 @@ void __cdecl Sentient_ClaimNode(sentient_s *param_1,pathnode_t *param_2)
             Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugOverlay);
             if (((((pdVar2->current).enabled != false) &&
                  (level.time <
-                  *(int *)((param_2->dynamic).wOverlapCount + (longlong)(int)uVar4 * 4 + 3))) &&
-                (*(char *)(lVar6 + 0x5ed) == '\0')) && (*(char *)(lVar6 + 0x655) == '\0')) {
+                  *(int *)((node->dynamic).wOverlapCount + (longlong)(int)nodeTeam * 4 + 3))) &&
+                (*(char *)(lVar5 + 0x5ed) == '\0')) && (*(char *)(lVar5 + 0x655) == '\0')) {
               Com_PrintWarning(0x12,"AI %d going to dangerous node.\n");
             }
           }
         }
-        if ((((param_2->constant).spawnflags & 0x40) == 0) ||
-           (iVar5 = Path_NodeGetFreeTime(param_2,uVar4), iVar5 <= level.time)) {
-          Path_ClaimNode(param_2,param_1);
+        if ((((node->constant).spawnflags & 0x40) == 0) ||
+           (iVar4 = Path_NodeGetFreeTime(node,nodeTeam), iVar4 <= level.time)) {
+          Path_ClaimNode(node,self);
         }
         else {
-          Path_ForceClaimNode(param_2,param_1);
+          Path_ForceClaimNode(node,self);
         }
-        param_1->timeOfNodeClaim = level.time;
+        self->timeOfNodeClaim = level.time;
       }
     }
     return;
@@ -2527,30 +2526,30 @@ void __cdecl Sentient_ClaimNode(sentient_s *param_1,pathnode_t *param_2)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl Sentient_NodeClaimRevoked(sentient_s *param_1,pathnode_t *param_2)
+void __cdecl Sentient_NodeClaimRevoked(sentient_s *self,pathnode_t *node)
 
 {
   bool bVar1;
   ai_scripted_t *paVar2;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x480,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x481,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_2 != param_1->pClaimedNode) {
+  if (node != self->pClaimedNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x482,
                        ASSERT_TYPE_ASSERT,"(node == self->pClaimedNode)","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(ACTORS);
   if (bVar1) {
-    paVar2 = AI_GetAIScripted(param_1->ent);
+    paVar2 = AI_GetAIScripted(self->ent);
     if (paVar2 == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x483,
@@ -2558,12 +2557,12 @@ void __cdecl Sentient_NodeClaimRevoked(sentient_s *param_1,pathnode_t *param_2)
                          "(!BG_ActorSystemEnabled() || AI_GetAIScripted( self->ent ))","%s");
     }
   }
-  Path_MarkNodeInvalid(param_2,(team_t)*(undefined4 *)&param_1->eTeam,3000);
-  paVar2 = AI_GetAIScripted(param_1->ent);
+  Path_MarkNodeInvalid(node,(team_t)*(undefined4 *)&self->eTeam,3000);
+  paVar2 = AI_GetAIScripted(self->ent);
   if ((paVar2 != (ai_scripted_t *)0x0) && (paVar2->fixedNode != false)) {
     paVar2->fixedNodeNudged = true;
   }
-  if (param_1->pClaimedNode == param_2) {
+  if (self->pClaimedNode == node) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x48e,
                        ASSERT_TYPE_ASSERT,"(self->pClaimedNode != node)","%s");
@@ -2594,25 +2593,25 @@ void __cdecl Sentient_NodeClaimRevoked(sentient_s *param_1,pathnode_t *param_2)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl Sentient_StealClaimNode(sentient_s *param_1,sentient_s *param_2)
+void __cdecl Sentient_StealClaimNode(sentient_s *self,sentient_s *other)
 
 {
   bool bVar1;
   ai_scripted_t *paVar2;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x49b,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (other == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x49c,
                        ASSERT_TYPE_ASSERT,"(other)","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(ACTORS);
   if (bVar1) {
-    paVar2 = AI_GetAIScripted(param_2->ent);
+    paVar2 = AI_GetAIScripted(other->ent);
     if (paVar2 == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x49d,
@@ -2620,8 +2619,8 @@ void __cdecl Sentient_StealClaimNode(sentient_s *param_1,sentient_s *param_2)
                          "(!BG_ActorSystemEnabled() || AI_GetAIScripted( other->ent ))","%s");
     }
   }
-  if (param_2->pClaimedNode != (pathnode_t *)0x0) {
-    Path_ForceClaimNode(param_2->pClaimedNode,param_1);
+  if (other->pClaimedNode != (pathnode_t *)0x0) {
+    Path_ForceClaimNode(other->pClaimedNode,self);
   }
   return;
 }
@@ -2658,44 +2657,44 @@ void __cdecl Sentient_StealClaimNode(sentient_s *param_1,sentient_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Sentient_BanNearNodes(sentient_s *param_1,bool param_2)
+void __cdecl Sentient_BanNearNodes(sentient_s *self,bool ignoreBanNodeTime)
 
 {
   undefined4 uVar1;
   pathnode_t *this;
-  pathnode_t *this_00;
-  gentity_s *pgVar2;
-  gclient_s *pgVar3;
-  undefined1 auVar4 [16];
-  float fVar5;
-  AICommonInterface *this_01;
-  bool bVar6;
-  int iVar7;
-  team_t tVar8;
-  longlong lVar9;
-  pathsort_s *ppVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
+  pathnode_t *node;
+  gentity_s *ent;
+  gclient_s *ps;
+  undefined1 auVar2 [16];
+  float fVar3;
+  AICommonInterface *this_00;
+  bool bVar4;
+  int iVar5;
+  team_t team;
+  longlong lVar6;
+  pathsort_s *ppVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
+  undefined1 auVar11 [16];
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
-  float fVar15;
+  float fVar12;
   undefined8 unaff_XMM9_Qa;
   undefined8 unaff_XMM9_Qb;
-  float fVar16;
+  float fVar13;
   undefined8 unaff_XMM10_Qa;
   undefined8 unaff_XMM10_Qb;
   undefined8 unaff_XMM11_Qa;
   undefined8 unaff_XMM11_Qb;
-  undefined1 auVar17 [64];
+  undefined1 auVar14 [64];
   undefined8 unaff_XMM12_Qa;
   undefined8 unaff_XMM12_Qb;
-  undefined1 auVar18 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_5b8 [32];
   undefined1 local_578 [32];
   AIAgentInterface local_558;
@@ -2725,34 +2724,34 @@ void __cdecl Sentient_BanNearNodes(sentient_s *param_1,bool param_2)
   undefined8 uStack_30;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_5b8;
-  if ((param_2) || (-1 < level.time - param_1->banNodeTime)) {
+  if ((ignoreBanNodeTime) || (-1 < level.time - self->banNodeTime)) {
     if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    this = param_1->pClaimedNode;
-    param_1->banNodeTime = (level.time - level.frameDuration) + 0x9c4;
+    this = self->pClaimedNode;
+    self->banNodeTime = (level.time - level.frameDuration) + 0x9c4;
     if ((this != (pathnode_t *)0x0) && (((this->constant).spawnflags & 0x8000) != 0)) {
       pathnode_t::GetPos(this,&local_4e0);
-      iVar7 = Path_NodesInCylinder(&local_4e0,(vec3_t *)0x0,80.0,80.0,local_4a8,0x40,-0x7d9be104);
-      uVar1 = *(undefined4 *)&param_1->eTeam;
-      lVar9 = (longlong)iVar7;
-      if (0 < iVar7) {
-        ppVar10 = local_4a8;
+      iVar5 = Path_NodesInCylinder(&local_4e0,(vec3_t *)0x0,80.0,80.0,local_4a8,0x40,-0x7d9be104);
+      uVar1 = *(undefined4 *)&self->eTeam;
+      lVar6 = (longlong)iVar5;
+      if (0 < iVar5) {
+        ppVar7 = local_4a8;
         local_68 = unaff_XMM9_Qa;
         uStack_60 = unaff_XMM9_Qb;
-        fVar15 = -0.5;
+        fVar12 = -0.5;
         local_78 = unaff_XMM10_Qa;
         uStack_70 = unaff_XMM10_Qb;
-        fVar16 = 0.5;
+        fVar13 = 0.5;
         local_88 = unaff_XMM11_Qa;
         uStack_80 = unaff_XMM11_Qb;
-        auVar17 = ZEXT464(0x3f800000);
+        auVar14 = ZEXT464(0x3f800000);
         local_98 = unaff_XMM12_Qa;
         uStack_90 = unaff_XMM12_Qb;
-        auVar18 = ZEXT464(0x80000000);
+        auVar15 = ZEXT464(0x80000000);
         local_38 = unaff_XMM6_Qa;
         uStack_30 = unaff_XMM6_Qb;
         local_48 = unaff_XMM7_Qa;
@@ -2760,19 +2759,19 @@ void __cdecl Sentient_BanNearNodes(sentient_s *param_1,bool param_2)
         local_58 = unaff_XMM8_Qa;
         uStack_50 = unaff_XMM8_Qb;
         do {
-          this_00 = ppVar10->node;
-          if (((this_00->constant).spawnflags & 0x8000) != 0) {
-            tVar8 = (team_t)uVar1;
-            iVar7 = Path_GetNodeTeam(tVar8);
-            bVar6 = Path_NodeIsClaimed(this_00,iVar7);
-            if (!bVar6) {
-              pathnode_t::GetPos(this_00,&local_4d0);
-              if (param_1->ent == (gentity_s *)0x0) {
+          node = ppVar7->node;
+          if (((node->constant).spawnflags & 0x8000) != 0) {
+            team = (team_t)uVar1;
+            iVar5 = Path_GetNodeTeam(team);
+            bVar4 = Path_NodeIsClaimed(node,iVar5);
+            if (!bVar4) {
+              pathnode_t::GetPos(node,&local_4d0);
+              if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x4d3,
                                    ASSERT_TYPE_ASSERT,"(self->ent)","%s");
               }
-              pgVar2 = param_1->ent;
+              ent = self->ent;
               AIActorInterface::AIActorInterface((AIActorInterface *)local_578);
               AIAgentInterface::AIAgentInterface(&local_558);
               local_558._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -2781,66 +2780,66 @@ void __cdecl Sentient_BanNearNodes(sentient_s *param_1,bool param_2)
               AICommonInterface::AICommonInterface(&local_520);
               local_508 = (AICommonInterface *)0x0;
               local_520._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-              AICommonWrapper::Setup((AICommonWrapper *)local_578,pgVar2);
-              this_01 = local_508;
-              pgVar3 = param_1->ent->client;
-              if (((pgVar3 != (gclient_s *)0x0) && (bVar6 = BG_IsPlayerZeroG(&pgVar3->ps), bVar6))
-                 || ((this_01 != (AICommonInterface *)0x0 &&
-                     (bVar6 = AICommonInterface::Use3DPathing(this_01), bVar6)))) {
-                fVar13 = local_4e0.v[0] - local_4d0.v[0];
-                fVar12 = local_4e0.v[1] - local_4d0.v[1];
-                fVar5 = local_4e0.v[2] - local_4d0.v[2];
-                auVar14 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar13 * fVar13 + fVar5 * fVar5));
-                auVar4 = vcmpss_avx(auVar14,auVar18._0_16_,2);
-                auVar4 = vblendvps_avx(auVar14,auVar17._0_16_,auVar4);
-                fVar11 = auVar17._0_4_ / auVar4._0_4_;
-                fVar13 = fVar11 * fVar13;
-                fVar12 = fVar11 * fVar12;
-                fVar11 = fVar11 * fVar5;
-                iVar7 = Path_NodeIgnoresAngles(this);
-                if (iVar7 == 0) {
+              AICommonWrapper::Setup((AICommonWrapper *)local_578,ent);
+              this_00 = local_508;
+              ps = self->ent->client;
+              if (((ps != (gclient_s *)0x0) && (bVar4 = BG_IsPlayerZeroG(&ps->ps), bVar4)) ||
+                 ((this_00 != (AICommonInterface *)0x0 &&
+                  (bVar4 = AICommonInterface::Use3DPathing(this_00), bVar4)))) {
+                fVar10 = local_4e0.v[0] - local_4d0.v[0];
+                fVar9 = local_4e0.v[1] - local_4d0.v[1];
+                fVar3 = local_4e0.v[2] - local_4d0.v[2];
+                auVar11 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar10 * fVar10 + fVar3 * fVar3));
+                auVar2 = vcmpss_avx(auVar11,auVar15._0_16_,2);
+                auVar2 = vblendvps_avx(auVar11,auVar14._0_16_,auVar2);
+                fVar8 = auVar14._0_4_ / auVar2._0_4_;
+                fVar10 = fVar8 * fVar10;
+                fVar9 = fVar8 * fVar9;
+                fVar8 = fVar8 * fVar3;
+                iVar5 = Path_NodeIgnoresAngles(this);
+                if (iVar5 == 0) {
                   pathnode_t::GetAngles(this,local_4c0);
                   AngleVectors(local_4c0,&local_4f0,(vec3_t *)0x0,(vec3_t *)0x0);
-                  if (fVar15 < fVar12 * local_4f0.v[1] + fVar13 * local_4f0.v[0] +
-                               fVar11 * local_4f0.v[2]) goto LAB_14122894c;
+                  if (fVar12 < fVar9 * local_4f0.v[1] + fVar10 * local_4f0.v[0] +
+                               fVar8 * local_4f0.v[2]) goto LAB_14122894c;
                 }
-                iVar7 = Path_NodeIgnoresAngles(this_00);
-                if (iVar7 == 0) {
-                  pathnode_t::GetAngles(this_00,local_4c0);
+                iVar5 = Path_NodeIgnoresAngles(node);
+                if (iVar5 == 0) {
+                  pathnode_t::GetAngles(node,local_4c0);
                   AngleVectors(local_4c0,&local_4f0,(vec3_t *)0x0,(vec3_t *)0x0);
-                  fVar13 = fVar12 * local_4f0.v[1] + fVar13 * local_4f0.v[0] +
-                           fVar11 * local_4f0.v[2];
+                  fVar10 = fVar9 * local_4f0.v[1] + fVar10 * local_4f0.v[0] + fVar8 * local_4f0.v[2]
+                  ;
 LAB_14122892d:
-                  if (fVar13 < fVar16) goto LAB_14122894c;
+                  if (fVar10 < fVar13) goto LAB_14122894c;
                 }
               }
               else {
-                fVar13 = local_4e0.v[0] - local_4d0.v[0];
-                fVar11 = local_4e0.v[1] - local_4d0.v[1];
-                auVar14 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar13 * fVar13));
-                auVar4 = vcmpss_avx(auVar14,auVar18._0_16_,2);
-                auVar4 = vblendvps_avx(auVar14,auVar17._0_16_,auVar4);
-                fVar12 = auVar17._0_4_ / auVar4._0_4_;
-                fVar13 = fVar12 * fVar13;
-                fVar12 = fVar12 * fVar11;
-                iVar7 = Path_NodeIgnoresAngles(this);
-                if ((iVar7 == 0) &&
+                fVar10 = local_4e0.v[0] - local_4d0.v[0];
+                fVar8 = local_4e0.v[1] - local_4d0.v[1];
+                auVar11 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar10 * fVar10));
+                auVar2 = vcmpss_avx(auVar11,auVar15._0_16_,2);
+                auVar2 = vblendvps_avx(auVar11,auVar14._0_16_,auVar2);
+                fVar9 = auVar14._0_4_ / auVar2._0_4_;
+                fVar10 = fVar9 * fVar10;
+                fVar9 = fVar9 * fVar8;
+                iVar5 = Path_NodeIgnoresAngles(this);
+                if ((iVar5 == 0) &&
                    (pathnode_t::GetForward(this,&local_4f8),
-                   fVar15 < fVar13 * local_4f8.v[0] + fVar12 * local_4f8.v[1])) goto LAB_14122894c;
-                iVar7 = Path_NodeIgnoresAngles(this_00);
-                if (iVar7 == 0) {
-                  pathnode_t::GetForward(this_00,&local_4f8);
-                  fVar13 = fVar13 * local_4f8.v[0] + fVar12 * local_4f8.v[1];
+                   fVar12 < fVar10 * local_4f8.v[0] + fVar9 * local_4f8.v[1])) goto LAB_14122894c;
+                iVar5 = Path_NodeIgnoresAngles(node);
+                if (iVar5 == 0) {
+                  pathnode_t::GetForward(node,&local_4f8);
+                  fVar10 = fVar10 * local_4f8.v[0] + fVar9 * local_4f8.v[1];
                   goto LAB_14122892d;
                 }
               }
-              Path_MarkNodeInvalid(this_00,tVar8,0x9c4);
+              Path_MarkNodeInvalid(node,team,0x9c4);
             }
           }
 LAB_14122894c:
-          ppVar10 = ppVar10 + 1;
-          lVar9 = lVar9 + -1;
-        } while (lVar9 != 0);
+          ppVar7 = ppVar7 + 1;
+          lVar6 = lVar6 + -1;
+        } while (lVar6 != 0);
       }
     }
   }
@@ -2879,85 +2878,85 @@ LAB_14122894c:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Sentient_BanNodesInDirAndRadius(sentient_s *param_1,float param_2)
+void __cdecl Sentient_BanNodesInDirAndRadius(sentient_s *self,float radius)
 
 {
-  pathnode_t *this;
+  pathnode_t *node;
   bool bVar1;
   int iVar2;
   int iVar3;
-  uint uVar4;
-  longlong lVar5;
-  char *pcVar6;
-  pathsort_s *ppVar7;
-  float fVar8;
+  uint nodeTeam;
+  longlong lVar4;
+  char *expr;
+  pathsort_s *ppVar5;
+  float fVar6;
   undefined1 auStackY_4b8 [32];
-  char *pcVar9;
+  char *fmt;
   vec2_t local_478;
   vec3_t local_470 [2];
   pathsort_s local_458 [64];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  if (-1 < level.time - param_1->banNodeTime) {
+  if (-1 < level.time - self->banNodeTime) {
     if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    param_1->banNodeTime = (level.time - level.frameDuration) + 0x9c4;
+    self->banNodeTime = (level.time - level.frameDuration) + 0x9c4;
     iVar2 = Path_NodesInCylinder
-                      (&(param_1->ent->r).currentOrigin,(vec3_t *)0x0,param_2,80.0,local_458,0x40,
+                      (&(self->ent->r).currentOrigin,(vec3_t *)0x0,radius,80.0,local_458,0x40,
                        -0x7d9be104);
-    iVar3 = *(int *)&param_1->eTeam;
-    lVar5 = (longlong)iVar2;
-    YawVectors((param_1->ent->r).currentAngles.v[1],local_470,(vec3_t *)0x0);
+    iVar3 = *(int *)&self->eTeam;
+    lVar4 = (longlong)iVar2;
+    YawVectors((self->ent->r).currentAngles.v[1],local_470,(vec3_t *)0x0);
     if (0 < iVar2) {
-      ppVar7 = local_458;
-      fVar8 = 0.0;
+      ppVar5 = local_458;
+      fVar6 = 0.0;
       do {
-        this = ppVar7->node;
-        if (((this->constant).spawnflags & 0x8000) != 0) {
+        node = ppVar5->node;
+        if (((node->constant).spawnflags & 0x8000) != 0) {
           bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
           if (bVar1) {
-            uVar4 = 2;
+            nodeTeam = 2;
             if (iVar3 < 3) {
-              uVar4 = iVar3 - 1U;
+              nodeTeam = iVar3 - 1U;
             }
-            if (2 < uVar4) {
-              pcVar6 = "(unsigned)( result ) < (unsigned)( (3) )";
+            if (2 < nodeTeam) {
+              expr = "(unsigned)( result ) < (unsigned)( (3) )";
               iVar3 = 0xcd;
-              pcVar9 = "result doesn\'t index MAX_NODE_TEAMS_SP\n\t%i not in [0, %i)";
+              fmt = "result doesn\'t index MAX_NODE_TEAMS_SP\n\t%i not in [0, %i)";
 LAB_141228cd1:
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",iVar3,
-                                 ASSERT_TYPE_ASSERT,pcVar6,pcVar9);
+                                 ASSERT_TYPE_ASSERT,expr,fmt);
             }
           }
           else {
-            uVar4 = 1;
+            nodeTeam = 1;
             if (iVar3 < 2) {
-              uVar4 = iVar3 - 1U;
+              nodeTeam = iVar3 - 1U;
             }
-            if (1 < uVar4) {
-              pcVar6 = "(unsigned)( result ) < (unsigned)( (2) )";
+            if (1 < nodeTeam) {
+              expr = "(unsigned)( result ) < (unsigned)( (2) )";
               iVar3 = 0xd2;
-              pcVar9 = "result doesn\'t index MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)";
+              fmt = "result doesn\'t index MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)";
               goto LAB_141228cd1;
             }
           }
-          iVar2 = Path_NodeGetFreeTime(this,uVar4);
+          iVar2 = Path_NodeGetFreeTime(node,nodeTeam);
           if ((iVar2 != 0x7fffffff) &&
-             (pathnode_t::GetForward(this,&local_478),
-             fVar8 <= (float)local_470[0]._0_4_ * local_478.v[0] +
+             (pathnode_t::GetForward(node,&local_478),
+             fVar6 <= (float)local_470[0]._0_4_ * local_478.v[0] +
                       (float)local_470[0]._4_4_ * local_478.v[1])) {
-            Path_MarkNodeInvalid(this,(team_t)iVar3,0x9c4);
+            Path_MarkNodeInvalid(node,(team_t)iVar3,0x9c4);
           }
         }
-        ppVar7 = ppVar7 + 1;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
+        ppVar5 = ppVar5 + 1;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
     }
   }
   return;
@@ -2995,19 +2994,19 @@ LAB_141228cd1:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Sentient_InitSentients(uint param_1,uint param_2)
+void __cdecl G_Sentient_InitSentients(uint maxSentients,uint maxNonAiSentients)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 < 0x111) {
+  if (maxSentients < 0x111) {
     memset(g_sentients,0,0xc380);
     uVar1 = 0;
     level.sentients = g_sentients;
-    level.maxSentients = param_1;
-    level.maxNonAiSentients = param_2;
-    if (param_1 != 0) {
+    level.maxSentients = maxSentients;
+    level.maxNonAiSentients = maxNonAiSentients;
+    if (maxSentients != 0) {
       do {
         uVar2 = (ulonglong)uVar1;
         uVar1 = uVar1 + 1;
@@ -3054,20 +3053,20 @@ void __cdecl G_Sentient_InitSentients(uint param_1,uint param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Sentient_CheckAndUpdateNearestData(sentient_s *param_1,bool param_2)
+void __cdecl Sentient_CheckAndUpdateNearestData(sentient_s *pSelf,bool originChanged)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   longlong lVar3;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x548,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2) {
-    param_1->originChanged = true;
+  if (originChanged) {
+    pSelf->originChanged = true;
   }
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
@@ -3075,24 +3074,23 @@ void __cdecl Sentient_CheckAndUpdateNearestData(sentient_s *param_1,bool param_2
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  lVar3 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                 SEXT816((longlong)param_1 - (longlong)level.sentients),8) +
-          ((longlong)param_1 - (longlong)level.sentients);
+  lVar3 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816((longlong)pSelf - (longlong)level.sentients)
+                 ,8) + ((longlong)pSelf - (longlong)level.sentients);
   auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(400.0 / (float)level.frameDuration)),1);
   if (level.framenum % (int)auVar1._0_4_ ==
       ((int)(lVar3 >> 7) - (int)(lVar3 >> 0x3f)) % (int)auVar1._0_4_) {
-    if (param_1->originChanged != false) {
-      param_1->originChanged = false;
-      Sentient_InvalidateNearestNode(param_1);
-      param_1->bNearestTacPointValid = false;
+    if (pSelf->originChanged != false) {
+      pSelf->originChanged = false;
+      Sentient_InvalidateNearestNode(pSelf);
+      pSelf->bNearestTacPointValid = false;
       return;
     }
-    if (param_1->pNearestNode == (pathnode_t *)0x0) {
-      Sentient_InvalidateNearestNode(param_1);
+    if (pSelf->pNearestNode == (pathnode_t *)0x0) {
+      Sentient_InvalidateNearestNode(pSelf);
     }
-    bVar2 = tacpoint_ref_t::IsDefined(&param_1->nearestTacPoint);
+    bVar2 = tacpoint_ref_t::IsDefined(&pSelf->nearestTacPoint);
     if (!bVar2) {
-      param_1->bNearestTacPointValid = false;
+      pSelf->bNearestTacPointValid = false;
     }
   }
   return;
@@ -3116,11 +3114,11 @@ void __cdecl Sentient_CheckAndUpdateNearestData(sentient_s *param_1,bool param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __cdecl Sentient_IsIndoor(sentient_s *param_1)
+int __cdecl Sentient_IsIndoor(sentient_s *self)
 
 {
-  if (((param_1->bNearestNodeValid != '\0') && (param_1->pNearestNode != (pathnode_t *)0x0)) &&
-     (((param_1->pNearestNode->constant).spawnflags & 0x2000) != 0)) {
+  if (((self->bNearestNodeValid != '\0') && (self->pNearestNode != (pathnode_t *)0x0)) &&
+     (((self->pNearestNode->constant).spawnflags & 0x2000) != 0)) {
     return 1;
   }
   return 0;
@@ -3144,16 +3142,16 @@ int __cdecl Sentient_IsIndoor(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __cdecl Sentient_IsEnemyIndoor(sentient_s *param_1)
+int __cdecl Sentient_IsEnemyIndoor(sentient_s *self)
 
 {
   sentient_s *psVar1;
   int iVar2;
   gentity_s *pgVar3;
   
-  iVar2 = EntHandle::isDefined(&param_1->targetEnt);
+  iVar2 = EntHandle::isDefined(&self->targetEnt);
   if (iVar2 != 0) {
-    pgVar3 = EntHandle::ent(&param_1->targetEnt);
+    pgVar3 = EntHandle::ent(&self->targetEnt);
     psVar1 = pgVar3->sentient;
     if ((((psVar1 != (sentient_s *)0x0) && (psVar1->bNearestNodeValid != '\0')) &&
         (psVar1->pNearestNode != (pathnode_t *)0x0)) &&
@@ -3182,44 +3180,43 @@ int __cdecl Sentient_IsEnemyIndoor(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-float __cdecl
-Sentient_GetScarinessForDistance(sentient_s *param_1,sentient_s *param_2,float param_3)
+float __cdecl Sentient_GetScarinessForDistance(sentient_s *self,sentient_s *enemy,float fDist)
 
 {
-  gentity_s *pgVar1;
-  float fVar2;
+  gentity_s *ent;
+  float fVar1;
   undefined1 in_register_00001284 [60];
-  undefined1 auVar3 [64];
+  undefined1 auVar2 [64];
   undefined1 local_98 [32];
   AIAgentInterface local_78;
   AICommonInterface local_58;
   AICommonInterface local_40;
   AICommonInterface *local_28;
   
-  auVar3._4_60_ = in_register_00001284;
-  auVar3._0_4_ = param_3;
-  auVar3 = ZEXT1664(auVar3._0_16_);
-  if (param_1 == (sentient_s *)0x0) {
+  auVar2._4_60_ = in_register_00001284;
+  auVar2._0_4_ = fDist;
+  auVar2 = ZEXT1664(auVar2._0_16_);
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x596,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (self->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x597,
                        ASSERT_TYPE_ASSERT,"(self->ent)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x598,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_3 < 0.0) {
+  if (fDist < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x599,
                        ASSERT_TYPE_ASSERT,"(fDist >= 0)","%s");
   }
-  pgVar1 = param_1->ent;
+  ent = self->ent;
   AIActorInterface::AIActorInterface((AIActorInterface *)local_98);
   AIAgentInterface::AIAgentInterface(&local_78);
   local_78._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -3228,14 +3225,14 @@ Sentient_GetScarinessForDistance(sentient_s *param_1,sentient_s *param_2,float p
   AICommonInterface::AICommonInterface(&local_40);
   local_28 = (AICommonInterface *)0x0;
   local_40._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-  AICommonWrapper::Setup((AICommonWrapper *)local_98,pgVar1);
+  AICommonWrapper::Setup((AICommonWrapper *)local_98,ent);
   if (local_28 == (AICommonInterface *)0x0) {
-    fVar2 = AICommonInterface::GetDefaultScarinessForDistance(param_2,auVar3._0_4_);
+    fVar1 = AICommonInterface::GetDefaultScarinessForDistance(enemy,auVar2._0_4_);
   }
   else {
-    fVar2 = (float)(**(code **)(local_28->_padding_ + 0x90))(local_28,param_2,auVar3._0_8_);
+    fVar1 = (float)(**(code **)(local_28->_padding_ + 0x90))(local_28,enemy,auVar2._0_8_);
   }
-  return fVar2;
+  return fVar1;
 }
 
 
@@ -3270,27 +3267,27 @@ Sentient_GetScarinessForDistance(sentient_s *param_1,sentient_s *param_2,float p
 
 void __cdecl
 Sentient_GetLastKnownEnemyPosWithDuration
-          (sentient_s *param_1,gentity_s *param_2,int param_3,vec3_t *param_4)
+          (sentient_s *pSelf,gentity_s *enemy,int cheatDuration,vec3_t *outLastKnownPos)
 
 {
-  sentient_info_t *psVar1;
+  sentient_info_t *pInfo;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x5b2,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2 != (gentity_s *)0x0) {
-    if ((((param_2->sentient != (sentient_s *)0x0) &&
-         (psVar1 = Sentient_GetSentientInfo(param_1,param_2->sentient),
-         (psVar1->VisCache).bVisible == false)) && (0 < psVar1->lastKnownPosTime)) &&
-       (param_3 < level.time - psVar1->lastKnownPosTime)) {
-      SentientInfo_GetLastKnownPos(psVar1,param_4);
+  if (enemy != (gentity_s *)0x0) {
+    if ((((enemy->sentient != (sentient_s *)0x0) &&
+         (pInfo = Sentient_GetSentientInfo(pSelf,enemy->sentient),
+         (pInfo->VisCache).bVisible == false)) && (0 < pInfo->lastKnownPosTime)) &&
+       (cheatDuration < level.time - pInfo->lastKnownPosTime)) {
+      SentientInfo_GetLastKnownPos(pInfo,outLastKnownPos);
       return;
     }
-    param_4->v[0] = (param_2->r).currentOrigin.v[0];
-    param_4->v[1] = (param_2->r).currentOrigin.v[1];
-    param_4->v[2] = (param_2->r).currentOrigin.v[2];
+    outLastKnownPos->v[0] = (enemy->r).currentOrigin.v[0];
+    outLastKnownPos->v[1] = (enemy->r).currentOrigin.v[1];
+    outLastKnownPos->v[2] = (enemy->r).currentOrigin.v[2];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3328,27 +3325,28 @@ Sentient_GetLastKnownEnemyPosWithDuration
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Sentient_GetLastKnownEnemyPos(sentient_s *param_1,gentity_s *param_2,vec3_t *param_3)
+void __cdecl
+Sentient_GetLastKnownEnemyPos(sentient_s *pSelf,gentity_s *enemy,vec3_t *outLastKnownPos)
 
 {
-  sentient_info_t *psVar1;
+  sentient_info_t *pInfo;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x5b2,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2 != (gentity_s *)0x0) {
-    if ((((param_2->sentient != (sentient_s *)0x0) &&
-         (psVar1 = Sentient_GetSentientInfo(param_1,param_2->sentient),
-         (psVar1->VisCache).bVisible == false)) && (0 < psVar1->lastKnownPosTime)) &&
-       (0 < level.time - psVar1->lastKnownPosTime)) {
-      SentientInfo_GetLastKnownPos(psVar1,param_3);
+  if (enemy != (gentity_s *)0x0) {
+    if ((((enemy->sentient != (sentient_s *)0x0) &&
+         (pInfo = Sentient_GetSentientInfo(pSelf,enemy->sentient),
+         (pInfo->VisCache).bVisible == false)) && (0 < pInfo->lastKnownPosTime)) &&
+       (0 < level.time - pInfo->lastKnownPosTime)) {
+      SentientInfo_GetLastKnownPos(pInfo,outLastKnownPos);
       return;
     }
-    param_3->v[0] = (param_2->r).currentOrigin.v[0];
-    param_3->v[1] = (param_2->r).currentOrigin.v[1];
-    param_3->v[2] = (param_2->r).currentOrigin.v[2];
+    outLastKnownPos->v[0] = (enemy->r).currentOrigin.v[0];
+    outLastKnownPos->v[1] = (enemy->r).currentOrigin.v[1];
+    outLastKnownPos->v[2] = (enemy->r).currentOrigin.v[2];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3374,15 +3372,15 @@ void __cdecl Sentient_GetLastKnownEnemyPos(sentient_s *param_1,gentity_s *param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Sentient_HasDecentVisFromExposed(sentient_s *param_1,sentient_s *param_2)
+bool __cdecl Sentient_HasDecentVisFromExposed(sentient_s *pSelf,sentient_s *pOther)
 
 {
   ai_common_t *paVar1;
   bool bVar2;
-  tacpoint_t *ptVar3;
-  tacpoint_t *ptVar4;
-  pathnode_t *ppVar5;
-  pathnode_t *ppVar6;
+  tacpoint_t *pPoint1;
+  tacpoint_t *pPoint2;
+  pathnode_t *pNode;
+  pathnode_t *pNode_00;
   undefined1 local_128 [32];
   AIAgentInterface local_108;
   AICommonInterface local_e8;
@@ -3394,19 +3392,19 @@ bool __cdecl Sentient_HasDecentVisFromExposed(sentient_s *param_1,sentient_s *pa
   AICommonInterface local_50;
   AICommonInterface *local_38;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x5d1,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (pOther == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x5d2,
                        ASSERT_TYPE_ASSERT,"(pOther)","%s");
   }
-  paVar1 = param_1->ai;
-  ppVar5 = (pathnode_t *)0x0;
-  ppVar6 = ppVar5;
+  paVar1 = pSelf->ai;
+  pNode = (pathnode_t *)0x0;
+  pNode_00 = pNode;
   if (paVar1 != (ai_common_t *)0x0) {
     AIActorInterface::AIActorInterface((AIActorInterface *)local_128);
     AIAgentInterface::AIAgentInterface(&local_108);
@@ -3425,12 +3423,12 @@ bool __cdecl Sentient_HasDecentVisFromExposed(sentient_s *param_1,sentient_s *pa
                          ASSERT_TYPE_ASSERT,"(pSelfAI)","%s");
     }
     bVar2 = AICommonInterface::NearClaimNode(local_b8,48.0);
-    ppVar6 = (pathnode_t *)0x0;
+    pNode_00 = (pathnode_t *)0x0;
     if (bVar2) {
-      ppVar6 = param_1->pClaimedNode;
+      pNode_00 = pSelf->pClaimedNode;
     }
   }
-  paVar1 = param_2->ai;
+  paVar1 = pOther->ai;
   if (paVar1 != (ai_common_t *)0x0) {
     AIActorInterface::AIActorInterface((AIActorInterface *)local_a8);
     AIAgentInterface::AIAgentInterface(&local_88);
@@ -3450,23 +3448,23 @@ bool __cdecl Sentient_HasDecentVisFromExposed(sentient_s *param_1,sentient_s *pa
     }
     bVar2 = AICommonInterface::NearClaimNode(local_38,48.0);
     if (bVar2) {
-      ppVar5 = param_2->pClaimedNode;
+      pNode = pOther->pClaimedNode;
     }
   }
-  if (ppVar6 == (pathnode_t *)0x0) {
-    ptVar3 = Sentient_NearestTacPoint(param_1);
+  if (pNode_00 == (pathnode_t *)0x0) {
+    pPoint1 = Sentient_NearestTacPoint(pSelf);
   }
   else {
-    ptVar3 = TacGraph_GetPointForPathnode(ppVar6);
+    pPoint1 = TacGraph_GetPointForPathnode(pNode_00);
   }
-  if (ppVar5 == (pathnode_t *)0x0) {
-    ptVar4 = Sentient_NearestTacPoint(param_2);
+  if (pNode == (pathnode_t *)0x0) {
+    pPoint2 = Sentient_NearestTacPoint(pOther);
   }
   else {
-    ptVar4 = TacGraph_GetPointForPathnode(ppVar5);
+    pPoint2 = TacGraph_GetPointForPathnode(pNode);
   }
-  if (((ptVar3 != (tacpoint_t *)0x0) && (ptVar4 != (tacpoint_t *)0x0)) &&
-     (bVar2 = TacVisGraph_HasVis(ptVar3,ptVar4), bVar2)) {
+  if (((pPoint1 != (tacpoint_t *)0x0) && (pPoint2 != (tacpoint_t *)0x0)) &&
+     (bVar2 = TacVisGraph_HasVis(pPoint1,pPoint2), bVar2)) {
     return true;
   }
   return false;
@@ -3490,16 +3488,16 @@ bool __cdecl Sentient_HasDecentVisFromExposed(sentient_s *param_1,sentient_s *pa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Sentient_HasDecentVis(sentient_s *param_1,sentient_s *param_2)
+bool __cdecl Sentient_HasDecentVis(sentient_s *pSelf,sentient_s *pOther)
 
 {
   ai_common_t *paVar1;
   bool bVar2;
   int iVar3;
-  tacpoint_t *ptVar4;
-  tacpoint_t *ptVar5;
-  pathnode_t *ppVar6;
-  pathnode_t *ppVar7;
+  tacpoint_t *pPoint;
+  tacpoint_t *pPoint_00;
+  pathnode_t *node1;
+  pathnode_t *node0;
   undefined1 local_128 [32];
   AIAgentInterface local_108;
   AICommonInterface local_e8;
@@ -3511,19 +3509,19 @@ bool __cdecl Sentient_HasDecentVis(sentient_s *param_1,sentient_s *param_2)
   AICommonInterface local_50;
   AICommonInterface *local_38;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x608,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (pOther == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x609,
                        ASSERT_TYPE_ASSERT,"(pOther)","%s");
   }
-  paVar1 = param_1->ai;
-  ppVar6 = (pathnode_t *)0x0;
-  ppVar7 = ppVar6;
+  paVar1 = pSelf->ai;
+  node1 = (pathnode_t *)0x0;
+  node0 = node1;
   if (paVar1 != (ai_common_t *)0x0) {
     AIActorInterface::AIActorInterface((AIActorInterface *)local_128);
     AIAgentInterface::AIAgentInterface(&local_108);
@@ -3542,12 +3540,12 @@ bool __cdecl Sentient_HasDecentVis(sentient_s *param_1,sentient_s *param_2)
                          ASSERT_TYPE_ASSERT,"(pSelfAI)","%s");
     }
     bVar2 = AICommonInterface::NearClaimNode(local_b8,48.0);
-    ppVar7 = (pathnode_t *)0x0;
+    node0 = (pathnode_t *)0x0;
     if (bVar2) {
-      ppVar7 = param_1->pClaimedNode;
+      node0 = pSelf->pClaimedNode;
     }
   }
-  paVar1 = param_2->ai;
+  paVar1 = pOther->ai;
   if (paVar1 != (ai_common_t *)0x0) {
     AIActorInterface::AIActorInterface((AIActorInterface *)local_a8);
     AIAgentInterface::AIAgentInterface(&local_88);
@@ -3567,28 +3565,27 @@ bool __cdecl Sentient_HasDecentVis(sentient_s *param_1,sentient_s *param_2)
     }
     bVar2 = AICommonInterface::NearClaimNode(local_38,48.0);
     if (bVar2) {
-      ppVar6 = param_2->pClaimedNode;
+      node1 = pOther->pClaimedNode;
     }
   }
   bVar2 = Com_GameMode_SupportsFeature(BOTS);
-  if ((bVar2) && (iVar3 = SV_BotIsBotEnt(param_1->ent), iVar3 != 0)) {
-    if (((ppVar7 != (pathnode_t *)0x0) && (ppVar6 != (pathnode_t *)0x0)) &&
-       (iVar3 = Path_NodesVisibleNoPeek(ppVar7,ppVar6), iVar3 != 0)) {
+  if ((bVar2) && (iVar3 = SV_BotIsBotEnt(pSelf->ent), iVar3 != 0)) {
+    if (((node0 != (pathnode_t *)0x0) && (node1 != (pathnode_t *)0x0)) &&
+       (iVar3 = Path_NodesVisibleNoPeek(node0,node1), iVar3 != 0)) {
       return true;
     }
   }
-  else if ((ppVar7 != (pathnode_t *)0x0) &&
-          ((ppVar6 != (pathnode_t *)0x0 && (iVar3 = Path_NodesVisible(ppVar7,ppVar6), iVar3 != 0))))
-  {
+  else if ((node0 != (pathnode_t *)0x0) &&
+          ((node1 != (pathnode_t *)0x0 && (iVar3 = Path_NodesVisible(node0,node1), iVar3 != 0)))) {
     return true;
   }
-  ptVar4 = Sentient_NearestTacPoint(param_1);
-  if (((((ptVar4 == (tacpoint_t *)0x0) || (ppVar6 == (pathnode_t *)0x0)) ||
-       (bVar2 = TacGraph_HasVis(ptVar4,ppVar6), !bVar2)) &&
-      (((ptVar5 = Sentient_NearestTacPoint(param_2), ppVar7 == (pathnode_t *)0x0 ||
-        (ptVar5 == (tacpoint_t *)0x0)) || (bVar2 = TacGraph_HasVis(ptVar5,ppVar7), !bVar2)))) &&
-     (((ptVar4 == (tacpoint_t *)0x0 || (ptVar5 == (tacpoint_t *)0x0)) ||
-      (bVar2 = TacVisGraph_HasVis(ptVar4,ptVar5), !bVar2)))) {
+  pPoint = Sentient_NearestTacPoint(pSelf);
+  if (((((pPoint == (tacpoint_t *)0x0) || (node1 == (pathnode_t *)0x0)) ||
+       (bVar2 = TacGraph_HasVis(pPoint,node1), !bVar2)) &&
+      (((pPoint_00 = Sentient_NearestTacPoint(pOther), node0 == (pathnode_t *)0x0 ||
+        (pPoint_00 == (tacpoint_t *)0x0)) || (bVar2 = TacGraph_HasVis(pPoint_00,node0), !bVar2))))
+     && (((pPoint == (tacpoint_t *)0x0 || (pPoint_00 == (tacpoint_t *)0x0)) ||
+         (bVar2 = TacVisGraph_HasVis(pPoint,pPoint_00), !bVar2)))) {
     return false;
   }
   return true;
@@ -3612,10 +3609,10 @@ bool __cdecl Sentient_HasDecentVis(sentient_s *param_1,sentient_s *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Sentient_InvalidateNearestTacPoint(sentient_s *param_1)
+void __cdecl Sentient_InvalidateNearestTacPoint(sentient_s *pSelf)
 
 {
-  param_1->bNearestTacPointValid = false;
+  pSelf->bNearestTacPointValid = false;
   return;
 }
 
@@ -3639,7 +3636,7 @@ void __cdecl Sentient_InvalidateNearestTacPoint(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-tacpoint_t * __cdecl Sentient_NearestTacPoint(sentient_s *param_1)
+tacpoint_t * __cdecl Sentient_NearestTacPoint(sentient_s *pSelf)
 
 {
   gentity_s *pgVar1;
@@ -3657,45 +3654,45 @@ tacpoint_t * __cdecl Sentient_NearestTacPoint(sentient_s *param_1)
   
   local_38 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x643,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_1->bNearestTacPointValid != false) goto LAB_14122d895;
+  if (pSelf->bNearestTacPointValid != false) goto LAB_14122d895;
   Sys_ProfBeginNamedEvent(0xffffffff,"Sentient_NearestTacPoint");
-  if (param_1->pClaimedNode == (pathnode_t *)0x0) {
+  if (pSelf->pClaimedNode == (pathnode_t *)0x0) {
 LAB_14122d7d2:
-    if ((param_1->ai != (ai_common_t *)0x0) &&
-       ((pAVar2 = param_1->ai->pNavigator, pAVar2 != (AINavigator *)0x0 &&
+    if ((pSelf->ai != (ai_common_t *)0x0) &&
+       ((pAVar2 = pSelf->ai->pNavigator, pAVar2 != (AINavigator *)0x0 &&
         (ptVar6 = (tacpoint_t *)(**(code **)(pAVar2->_padding_ + 0x180))(),
         ptVar6 != (tacpoint_t *)0x0)))) goto LAB_14122d847;
     bfx::AreaHandle::AreaHandle(&local_48);
-    Nav_GetClosestVerticalPosDefault(&(param_1->ent->r).currentOrigin,&local_20,&local_48);
+    Nav_GetClosestVerticalPosDefault(&(pSelf->ent->r).currentOrigin,&local_20,&local_48);
     ptVar6 = TacGraph_FindClosestPointWithStaticNavLos
-                       (&(param_1->ent->r).currentOrigin,&local_20,&local_48);
+                       (&(pSelf->ent->r).currentOrigin,&local_20,&local_48);
     bfx::AreaHandle::~AreaHandle(&local_48);
     if (ptVar6 != (tacpoint_t *)0x0) goto LAB_14122d847;
-    ptVar6 = TacGraph_FindClosestPoint(&(param_1->ent->r).currentOrigin);
-    param_1->bNearestTacPointBad = true;
+    ptVar6 = TacGraph_FindClosestPoint(&(pSelf->ent->r).currentOrigin);
+    pSelf->bNearestTacPointBad = true;
   }
   else {
-    pathnode_t::GetPos(param_1->pClaimedNode,&local_30);
-    pgVar1 = param_1->ent;
+    pathnode_t::GetPos(pSelf->pClaimedNode,&local_30);
+    pgVar1 = pSelf->ent;
     fVar3 = (pgVar1->r).currentOrigin.v[0] - local_30.v[0];
     fVar4 = (pgVar1->r).currentOrigin.v[1] - local_30.v[1];
     fVar5 = (pgVar1->r).currentOrigin.v[2] - local_30.v[2];
     if ((2304.0 <= fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5) ||
-       (ptVar6 = TacGraph_GetPointForPathnode(param_1->pClaimedNode), ptVar6 == (tacpoint_t *)0x0))
+       (ptVar6 = TacGraph_GetPointForPathnode(pSelf->pClaimedNode), ptVar6 == (tacpoint_t *)0x0))
     goto LAB_14122d7d2;
 LAB_14122d847:
-    param_1->bNearestTacPointBad = false;
+    pSelf->bNearestTacPointBad = false;
   }
-  tacpoint_ref_t::SetPoint(&param_1->nearestTacPoint,ptVar6);
-  param_1->bNearestTacPointValid = ptVar6 != (tacpoint_t *)0x0;
+  tacpoint_ref_t::SetPoint(&pSelf->nearestTacPoint,ptVar6);
+  pSelf->bNearestTacPointValid = ptVar6 != (tacpoint_t *)0x0;
   Sys_ProfEndNamedEvent();
 LAB_14122d895:
-  ptVar6 = tacpoint_ref_t::GetPoint(&param_1->nearestTacPoint);
+  ptVar6 = tacpoint_ref_t::GetPoint(&pSelf->nearestTacPoint);
   return ptVar6;
 }
 
@@ -3721,8 +3718,8 @@ LAB_14122d895:
 
 tacpoint_t * __cdecl
 Sentient_FindLastTacPointOnPathWithVis
-          (sentient_s *param_1,sentient_s *param_2,sentient_info_t *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (sentient_s *pSelf,sentient_s *pOtherGuy,sentient_info_t *pInfo,vec3_t *pos,
+          vec3_t *outCornerPos)
 
 {
   gentity_s *pgVar1;
@@ -3730,7 +3727,7 @@ Sentient_FindLastTacPointOnPathWithVis
   AINavigator *this;
   tacpoint_t *ptVar3;
   longlong lVar4;
-  tacpoint_t *ptVar5;
+  tacpoint_t *pPoint2;
   undefined1 auStackY_c8 [32];
   AreaHandle local_88;
   undefined8 local_78;
@@ -3741,30 +3738,30 @@ Sentient_FindLastTacPointOnPathWithVis
   
   local_78 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x672,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (pOtherGuy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x673,
                        ASSERT_TYPE_ASSERT,"(pOtherGuy)","%s");
   }
-  if (param_3 == (sentient_info_t *)0x0) {
+  if (pInfo == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x674,
                        ASSERT_TYPE_ASSERT,"(pInfo)","%s");
   }
-  SentientInfo_GetLastKnownPos(param_3,&local_50);
-  this = Nav_GetNavigator(param_2->ent);
+  SentientInfo_GetLastKnownPos(pInfo,&local_50);
+  this = Nav_GetNavigator(pOtherGuy->ent);
   if ((this != (AINavigator *)0x0) ||
-     (this = Nav_GetNavigator(param_1->ent), this != (AINavigator *)0x0)) {
-    pgVar1 = param_1->ent;
-    if ((param_4->v[0] == (pgVar1->r).currentOrigin.v[0]) &&
-       ((param_4->v[1] == (pgVar1->r).currentOrigin.v[1] &&
-        (param_4->v[2] == (pgVar1->r).currentOrigin.v[2])))) {
-      ptVar3 = Sentient_NearestTacPoint(param_1);
+     (this = Nav_GetNavigator(pSelf->ent), this != (AINavigator *)0x0)) {
+    pgVar1 = pSelf->ent;
+    if ((pos->v[0] == (pgVar1->r).currentOrigin.v[0]) &&
+       ((pos->v[1] == (pgVar1->r).currentOrigin.v[1] &&
+        (pos->v[2] == (pgVar1->r).currentOrigin.v[2])))) {
+      ptVar3 = Sentient_NearestTacPoint(pSelf);
     }
     else {
       bfx::AreaHandle::AreaHandle(&local_88);
@@ -3780,18 +3777,18 @@ Sentient_FindLastTacPointOnPathWithVis
                            ASSERT_TYPE_ASSERT,"(navSpace)","%s");
       }
       Nav_GetClosestVerticalPos
-                (param_4,&local_70,*(uint *)(lVar4 + 0x70),*(SpaceHandle **)(lVar4 + 0x10),
+                (pos,&local_70,*(uint *)(lVar4 + 0x70),*(SpaceHandle **)(lVar4 + 0x10),
                  (PathSpec *)(lVar4 + 0x4a4),&local_60,&local_88);
-      ptVar3 = TacGraph_FindClosestPointWithStaticNavLos(param_4,&local_60,&local_88);
+      ptVar3 = TacGraph_FindClosestPointWithStaticNavLos(pos,&local_60,&local_88);
       bfx::AreaHandle::~AreaHandle(&local_88);
     }
     if (ptVar3 != (tacpoint_t *)0x0) {
-      ptVar5 = Sentient_NearestTacPoint(param_2);
-      if ((ptVar5 != (tacpoint_t *)0x0) && (bVar2 = TacVisGraph_HasVis(ptVar3,ptVar5), bVar2)) {
-        TacGraph_GetApproxGroundPosForPoint(ptVar5,param_5);
-        return ptVar5;
+      pPoint2 = Sentient_NearestTacPoint(pOtherGuy);
+      if ((pPoint2 != (tacpoint_t *)0x0) && (bVar2 = TacVisGraph_HasVis(ptVar3,pPoint2), bVar2)) {
+        TacGraph_GetApproxGroundPosForPoint(pPoint2,outCornerPos);
+        return pPoint2;
       }
-      ptVar3 = (tacpoint_t *)(**(code **)(this->_padding_ + 0x178))(this,&local_50,ptVar3,param_4);
+      ptVar3 = (tacpoint_t *)(**(code **)(this->_padding_ + 0x178))(this,&local_50,ptVar3,pos);
       return ptVar3;
     }
   }
@@ -3830,7 +3827,7 @@ Sentient_FindLastTacPointOnPathWithVis
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Sentient_SetThreatSightState(sentient_s *param_1,sentient_info_t *param_2)
+void __cdecl Sentient_SetThreatSightState(sentient_s *pSelf,sentient_info_t *infoOther)
 
 {
   byte *pbVar1;
@@ -3840,27 +3837,27 @@ void __cdecl Sentient_SetThreatSightState(sentient_s *param_1,sentient_info_t *p
   byte bVar5;
   uint uVar6;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x6b6,
                        ASSERT_TYPE_ASSERT,"( pSelf )","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (pSelf->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x6b7,
                        ASSERT_TYPE_ASSERT,"( pSelf->ent )","%s");
   }
-  if (param_1->ai == (ai_common_t *)0x0) {
+  if (pSelf->ai == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x6b8,
                        ASSERT_TYPE_ASSERT,"( pSelf->ai )","%s");
   }
-  if (param_1->ai->sentientInfo == (sentient_info_t *)0x0) {
+  if (pSelf->ai->sentientInfo == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x6b9,
                        ASSERT_TYPE_ASSERT,"( pSelf->ai->sentientInfo )","%s");
   }
-  uVar6 = (uint)((longlong)param_2 - (longlong)param_1->ai->sentientInfo >> 6);
+  uVar6 = (uint)((longlong)infoOther - (longlong)pSelf->ai->sentientInfo >> 6);
   if (0x10f < uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x6bc,
@@ -3876,7 +3873,7 @@ void __cdecl Sentient_SetThreatSightState(sentient_s *param_1,sentient_info_t *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x6be,
                        ASSERT_TYPE_ASSERT,"(otherEnt)","%s");
   }
-  if ((pgVar3->client != (gclient_s *)0x0) && (param_1->ent->actor != (actor_s *)0x0)) {
+  if ((pgVar3->client != (gclient_s *)0x0) && (pSelf->ent->actor != (actor_s *)0x0)) {
     if ((pgVar3->s).number != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x6c4,
@@ -3886,10 +3883,10 @@ void __cdecl Sentient_SetThreatSightState(sentient_s *param_1,sentient_info_t *p
                          "otherEnt->s.number doesn\'t index ARRAY_COUNT( pSelf->ent->s.lerp.u.actor.threatSight )\n\t%i not in [0, %i)"
                         );
     }
-    bVar2 = *(byte *)((longlong)&param_1->ent->actor->_padding_ + 1);
-    pbVar1 = (byte *)((longlong)(&(param_1->ent->s).lerp.eFlags + 0x14) +
+    bVar2 = *(byte *)((longlong)&pSelf->ent->actor->_padding_ + 1);
+    pbVar1 = (byte *)((longlong)(&(pSelf->ent->s).lerp.eFlags + 0x14) +
                      (longlong)(pgVar3->s).number * 2);
-    if (param_2 == (sentient_info_t *)0x0) {
+    if (infoOther == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x6a7,
                          ASSERT_TYPE_ASSERT,"(info)","%s");
@@ -3902,10 +3899,10 @@ void __cdecl Sentient_SetThreatSightState(sentient_s *param_1,sentient_info_t *p
     bVar4 = 0;
     pbVar1[0] = 0;
     pbVar1[1] = 0;
-    bVar5 = (byte)(int)(param_2->threatSight * 127.0) & 0x7f;
+    bVar5 = (byte)(int)(infoOther->threatSight * 127.0) & 0x7f;
     *pbVar1 = bVar5;
-    if (((param_2->VisCache).bVisible != false) ||
-       ((param_2->VisCache).bPeripherallyVisible != false)) {
+    if (((infoOther->VisCache).bVisible != false) ||
+       ((infoOther->VisCache).bPeripherallyVisible != false)) {
       bVar4 = 0x80;
     }
     pbVar1[1] = pbVar1[1] & 0xfe;
@@ -3947,7 +3944,7 @@ void __cdecl Sentient_SetThreatSightState(sentient_s *param_1,sentient_info_t *p
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Sentient_UpdateNavObstacles(sentient_s *param_1)
+void __cdecl Sentient_UpdateNavObstacles(sentient_s *self)
 
 {
   gentity_s *pgVar1;
@@ -3956,9 +3953,9 @@ void __cdecl Sentient_UpdateNavObstacles(sentient_s *param_1)
   char cVar4;
   AINavigator *pAVar5;
   longlong lVar6;
-  nav_repulsor_s *pnVar7;
-  nav_space_s *pnVar8;
-  uint uVar9;
+  nav_repulsor_s *pRepulsor;
+  nav_space_s *pSpace;
+  uint userDataFlags;
   undefined1 auStackY_e8 [32];
   undefined1 local_a8 [32];
   AIAgentInterface local_88;
@@ -3971,26 +3968,26 @@ void __cdecl Sentient_UpdateNavObstacles(sentient_s *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pgVar1 = param_1->ent;
+  pgVar1 = self->ent;
   if (pgVar1->tagInfo == (EntityTagInfo *)0x0) {
     if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.cpp",0x178,
                          ASSERT_TYPE_ASSERT,"(self->ent)","%s");
     }
-    pgVar1 = param_1->ent;
+    pgVar1 = self->ent;
     AIActorInterface::AIActorInterface((AIActorInterface *)local_a8);
     AIAgentInterface::AIAgentInterface(&local_88);
     local_88._padding_ = (longlong)&AINewAgentInterface::_vftable_;
     AICommonInterface::AICommonInterface(&local_68);
     local_68._padding_ = (longlong)&AIBotInterface::_vftable_;
     AICommonInterface::AICommonInterface(&local_50);
-    uVar9 = 0;
+    userDataFlags = 0;
     local_50._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
     local_38 = (AICommonInterface *)0x0;
     AICommonWrapper::Setup((AICommonWrapper *)local_a8,pgVar1);
     if (local_38 == (AICommonInterface *)0x0) {
-      pgVar2 = param_1->ent->client;
+      pgVar2 = self->ent->client;
       if (pgVar2 == (gclient_s *)0x0) {
         local_28 = 0.0;
         local_24 = 0.0;
@@ -4005,26 +4002,26 @@ void __cdecl Sentient_UpdateNavObstacles(sentient_s *param_1)
     else {
       (**(code **)(local_38->_padding_ + 0x10))(local_38,&local_28);
     }
-    cVar4 = param_1->navObstacleActive;
+    cVar4 = self->navObstacleActive;
     fVar3 = local_24 * local_24 + local_28 * local_28 + local_20 * local_20;
     if ((25.0 <= fVar3) || ((bool)cVar4 == false)) {
       if ((25.0 < fVar3) && ((bool)cVar4 == false)) {
-        param_1->lastNavObstacleTime = level.time;
+        self->lastNavObstacleTime = level.time;
         cVar4 = '\0';
       }
     }
     else {
-      param_1->lastNavObstacleTime = level.time;
+      self->lastNavObstacleTime = level.time;
     }
     if (cVar4 == '\0') {
-      if (3000 < level.time - param_1->lastNavObstacleTime) {
-        pAVar5 = Nav_GetNavigator(param_1->ent);
+      if (3000 < level.time - self->lastNavObstacleTime) {
+        pAVar5 = Nav_GetNavigator(self->ent);
         if (pAVar5 == (AINavigator *)0x0) {
-          for (pnVar7 = Nav_GetFirstRepulsor(); pnVar7 != (nav_repulsor_s *)0x0;
-              pnVar7 = Nav_GetNextRepulsor(pnVar7)) {
-            if ((int)(param_1->ent->s).number == pnVar7->entNum) {
-              pnVar8 = pnVar7->pSpace;
-              uVar9 = 0x8000000;
+          for (pRepulsor = Nav_GetFirstRepulsor(); pRepulsor != (nav_repulsor_s *)0x0;
+              pRepulsor = Nav_GetNextRepulsor(pRepulsor)) {
+            if ((int)(self->ent->s).number == pRepulsor->entNum) {
+              pSpace = pRepulsor->pSpace;
+              userDataFlags = 0x8000000;
               goto LAB_14122ee84;
             }
           }
@@ -4032,27 +4029,27 @@ void __cdecl Sentient_UpdateNavObstacles(sentient_s *param_1)
         else {
           lVar6 = (**(code **)(pAVar5->_padding_ + 0x250))(pAVar5);
           if (lVar6 != 0) {
-            pnVar8 = *(nav_space_s **)(lVar6 + 0x10);
+            pSpace = *(nav_space_s **)(lVar6 + 0x10);
 LAB_14122ee84:
-            if (pnVar8 != (nav_space_s *)0x0) {
-              Nav_CreateObstacleByEnt(pnVar8,param_1->ent,14.0,0xffffffff,0x6000,false,uVar9);
-              param_1->navObstacleActive = true;
+            if (pSpace != (nav_space_s *)0x0) {
+              Nav_CreateObstacleByEnt(pSpace,self->ent,14.0,0xffffffff,0x6000,false,userDataFlags);
+              self->navObstacleActive = true;
             }
           }
         }
       }
     }
-    else if (400 < level.time - param_1->lastNavObstacleTime) {
-      param_1->navObstacleActive = false;
-      Nav_DestroyObstacleByEnt(param_1->ent);
+    else if (400 < level.time - self->lastNavObstacleTime) {
+      self->navObstacleActive = false;
+      Nav_DestroyObstacleByEnt(self->ent);
     }
   }
   else {
-    if (param_1->navObstacleActive != false) {
-      param_1->navObstacleActive = false;
+    if (self->navObstacleActive != false) {
+      self->navObstacleActive = false;
       Nav_DestroyObstacleByEnt(pgVar1);
     }
-    param_1->lastNavObstacleTime = level.time;
+    self->lastNavObstacleTime = level.time;
   }
   return;
 }

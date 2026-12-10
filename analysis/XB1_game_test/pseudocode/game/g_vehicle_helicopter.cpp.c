@@ -35,7 +35,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_CancelAiMove(gentity_s *param_1)
+void __cdecl G_VehicleHeli_CancelAiMove(gentity_s *ent)
 
 {
   vec3_t *pvVar1;
@@ -57,17 +57,17 @@ void __cdecl G_VehicleHeli_CancelAiMove(gentity_s *param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_1->vehicle == (Vehicle *)0x0) {
+  if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
   }
-  pVVar2 = param_1->vehicle;
+  pVVar2 = ent->vehicle;
   fVar5 = 0.0;
   local_a8.v[0] = 0.0;
   local_a8.v[1] = (pVVar2->phys).angles.v[1];
@@ -150,15 +150,15 @@ void __cdecl G_VehicleHeli_CancelAiMove(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_VehicleHeli_IsHovering(HeliPathPos *param_1)
+bool __cdecl G_VehicleHeli_IsHovering(HeliPathPos *pathPos)
 
 {
-  if (param_1 == (HeliPathPos *)0x0) {
+  if (pathPos == (HeliPathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"(pathPos)","%s");
   }
-  return param_1->moveState == VEH_MOVESTATE_HOVER;
+  return pathPos->moveState == VEH_MOVESTATE_HOVER;
 }
 
 
@@ -193,7 +193,8 @@ bool __cdecl G_VehicleHeli_IsHovering(HeliPathPos *param_1)
 
 void __cdecl
 G_VehicleHeli_UpdateAngleAndAngularVel
-          (int param_1,float param_2,float param_3,float param_4,float param_5,HeliPathPos *param_6)
+          (int index,float desiredAngle,float accel,float decel,float overShoot,HeliPathPos *pathPos
+          )
 
 {
   uint uVar1;
@@ -211,8 +212,8 @@ G_VehicleHeli_UpdateAngleAndAngularVel
   float fVar13;
   undefined1 auVar14 [16];
   
-  lVar4 = (longlong)param_1;
-  if (2 < (uint)param_1) {
+  lVar4 = (longlong)index;
+  if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
@@ -221,7 +222,7 @@ G_VehicleHeli_UpdateAngleAndAngularVel
   }
   auVar7._0_12_ = ZEXT412(0);
   auVar7._12_4_ = 0;
-  fVar9 = (param_2 - *(float *)((longlong)&param_6->angles + lVar4 * 4)) * 0.0027777778;
+  fVar9 = (desiredAngle - *(float *)((longlong)&pathPos->angles + lVar4 * 4)) * 0.0027777778;
   auVar14._8_8_ = 0;
   auVar14._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar5._4_12_ = SUB1612(auVar14 << 0x40,4);
@@ -238,40 +239,40 @@ G_VehicleHeli_UpdateAngleAndAngularVel
   fVar13 = 0.001;
   fVar10 = (float)level.frameDuration;
   if (fVar9 * fVar9 * 129600.0 < 0.0001) {
-    if (2 < (uint)param_1) {
+    if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar9 = *(float *)((longlong)&param_6->rotVel + lVar4 * 4);
+    fVar9 = *(float *)((longlong)&pathPos->rotVel + lVar4 * 4);
     if (fVar9 * fVar9 < fVar10 * fVar10 * 1e-06) {
-      pfVar3 = vec3_t::operator[]((vec3_t *)&(param_6->rotVel)._s_1,param_1);
+      pfVar3 = vec3_t::operator[]((vec3_t *)&(pathPos->rotVel)._s_1,index);
       *pfVar3 = 0.0;
-      pfVar3 = vec3_t::operator[]((vec3_t *)&(param_6->angles)._s_1,param_1);
-      *pfVar3 = param_2;
+      pfVar3 = vec3_t::operator[]((vec3_t *)&(pathPos->angles)._s_1,index);
+      *pfVar3 = desiredAngle;
       return;
     }
   }
-  if (2 < (uint)param_1) {
+  if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  fVar9 = ABS(*(float *)((longlong)&param_6->rotVel + lVar4 * 4));
-  if (2 < (uint)param_1) {
+  fVar9 = ABS(*(float *)((longlong)&pathPos->rotVel + lVar4 * 4));
+  if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  uVar1 = *(uint *)((longlong)param_6->droneNavPath + lVar4 * 4 + 0x1e0);
+  uVar1 = *(uint *)((longlong)pathPos->droneNavPath + lVar4 * 4 + 0x1e0);
   auVar14 = ZEXT416(uVar1);
-  if (2 < (uint)param_1) {
+  if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
@@ -280,23 +281,23 @@ G_VehicleHeli_UpdateAngleAndAngularVel
   }
   auVar11._0_12_ = ZEXT812(0);
   auVar11._12_4_ = 0;
-  if (0.0 <= fVar2 * *(float *)((longlong)&param_6->rotVel + lVar4 * 4)) {
-    if (param_4 == 0.0) {
+  if (0.0 <= fVar2 * *(float *)((longlong)&pathPos->rotVel + lVar4 * 4)) {
+    if (decel == 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x71
                          ,ASSERT_TYPE_ASSERT,"(decel)","%s");
     }
-    if ((param_5 < 0.0) || (1.0 <= param_5)) {
+    if ((overShoot < 0.0) || (1.0 <= overShoot)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x75
                          ,ASSERT_TYPE_ASSERT,"(overShoot >= 0.f && overShoot < 1.f)","%s");
     }
-    auVar5 = ZEXT416((uint)((1.0 - param_5) * (fVar9 / param_4) * fVar9 * 0.5));
+    auVar5 = ZEXT416((uint)((1.0 - overShoot) * (fVar9 / decel) * fVar9 * 0.5));
     auVar14 = vcmpss_avx(ZEXT416((uint)ABS(fVar2)),auVar5,2);
     auVar14 = vblendvps_avx(ZEXT416(uVar1),auVar11,auVar14);
     auVar5 = vcmpss_avx(ZEXT416((uint)ABS(fVar2)),auVar5,2);
-    auVar5 = vblendvps_avx(ZEXT416((uint)param_3),ZEXT416((uint)param_4),auVar5);
-    param_3 = auVar5._0_4_;
+    auVar5 = vblendvps_avx(ZEXT416((uint)accel),ZEXT416((uint)decel),auVar5);
+    accel = auVar5._0_4_;
   }
   fVar12 = 0.5;
   auVar6._0_8_ = auVar14._0_8_ ^ 0x8000000080000000;
@@ -304,8 +305,8 @@ G_VehicleHeli_UpdateAngleAndAngularVel
   auVar6._12_4_ = auVar14._12_4_ ^ 0x80000000;
   auVar5 = vcmpss_avx(ZEXT416((uint)fVar2),auVar11,1);
   auVar14 = vblendvps_avx(auVar14,auVar6,auVar5);
-  if ((fVar10 * param_3 * 0.001 <= fVar9) || (fVar9 * fVar10 * 0.001 <= ABS(fVar2))) {
-    if (2 < (uint)param_1) {
+  if ((fVar10 * accel * 0.001 <= fVar9) || (fVar9 * fVar10 * 0.001 <= ABS(fVar2))) {
+    if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
@@ -313,57 +314,57 @@ G_VehicleHeli_UpdateAngleAndAngularVel
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     fVar9 = Vehicle_AccelerateSpeed
-                      (*(float *)((longlong)&param_6->rotVel + lVar4 * 4),auVar14._0_4_,param_3,
+                      (*(float *)((longlong)&pathPos->rotVel + lVar4 * 4),auVar14._0_4_,accel,
                        fVar10 * 0.001);
-    if (2 < (uint)param_1) {
+    if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)((longlong)&param_6->rotVel + lVar4 * 4) = fVar9;
-    if (2 < (uint)param_1) {
+    *(float *)((longlong)&pathPos->rotVel + lVar4 * 4) = fVar9;
+    if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (2 < (uint)param_1) {
+    if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)((longlong)&param_6->angles + lVar4 * 4) =
-         fVar10 * *(float *)((longlong)&param_6->rotVel + lVar4 * 4) * fVar13 +
-         *(float *)((longlong)&param_6->angles + lVar4 * 4);
-    if (2 < (uint)param_1) {
+    *(float *)((longlong)&pathPos->angles + lVar4 * 4) =
+         fVar10 * *(float *)((longlong)&pathPos->rotVel + lVar4 * 4) * fVar13 +
+         *(float *)((longlong)&pathPos->angles + lVar4 * 4);
+    if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar9 = *(float *)((longlong)&param_6->angles + lVar4 * 4) * 0.0027777778;
+    fVar9 = *(float *)((longlong)&pathPos->angles + lVar4 * 4) * 0.0027777778;
     auVar8._0_12_ = ZEXT812(0);
     auVar8._12_4_ = 0;
     auVar14 = vroundss_avx(auVar8,ZEXT416((uint)(fVar9 + fVar12)),1);
-    if (2 < (uint)param_1) {
+    if (2 < (uint)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)((longlong)&param_6->angles + lVar4 * 4) = (fVar9 - auVar14._0_4_) * 360.0;
+    *(float *)((longlong)&pathPos->angles + lVar4 * 4) = (fVar9 - auVar14._0_4_) * 360.0;
   }
   else {
-    pfVar3 = vec3_t::operator[]((vec3_t *)&(param_6->angles)._s_1,param_1);
-    *pfVar3 = param_2;
-    pfVar3 = vec3_t::operator[]((vec3_t *)&(param_6->rotVel)._s_1,param_1);
+    pfVar3 = vec3_t::operator[]((vec3_t *)&(pathPos->angles)._s_1,index);
+    *pfVar3 = desiredAngle;
+    pfVar3 = vec3_t::operator[]((vec3_t *)&(pathPos->rotVel)._s_1,index);
     *pfVar3 = 0.0;
   }
   return;
@@ -389,7 +390,7 @@ G_VehicleHeli_UpdateAngleAndAngularVel
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl G_VehicleHeli_UpdateMove_GetDesiredYaw(HeliPathPos *param_1,vec3_t *param_2)
+float __cdecl G_VehicleHeli_UpdateMove_GetDesiredYaw(HeliPathPos *pathPos,vec3_t *desiredDir)
 
 {
   float fVar1;
@@ -404,23 +405,23 @@ float __cdecl G_VehicleHeli_UpdateMove_GetDesiredYaw(HeliPathPos *param_1,vec3_t
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1->hasLookAtEnt == false) {
-    if ((param_1->hasGoalYaw != 0) &&
-       ((param_1->stopping != 0 || (bVar3 = G_VehicleHeli_IsHovering(param_1), bVar3)))) {
-      if ((param_1->maxAngleVel).v[1] == 0.0) {
+  if (pathPos->hasLookAtEnt == false) {
+    if ((pathPos->hasGoalYaw != 0) &&
+       ((pathPos->stopping != 0 || (bVar3 = G_VehicleHeli_IsHovering(pathPos), bVar3)))) {
+      if ((pathPos->maxAngleVel).v[1] == 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                            0xc5,ASSERT_TYPE_ASSERT,"(pathPos->maxAngleVel[YAW])","%s");
       }
-      if (param_1->manualDecel == 0.0) {
+      if (pathPos->manualDecel == 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                            0xc6,ASSERT_TYPE_ASSERT,"(pathPos->manualDecel)","%s");
       }
-      fVar4 = (param_1->maxAngleVel).v[1];
-      fVar6 = (fVar4 / param_1->yawAccel) * 2.0;
-      fVar5 = (param_1->goalYaw - (param_1->angles).v[1]) * 0.0027777778;
-      fVar7 = param_1->speed / param_1->manualDecel;
+      fVar4 = (pathPos->maxAngleVel).v[1];
+      fVar6 = (fVar4 / pathPos->yawAccel) * 2.0;
+      fVar5 = (pathPos->goalYaw - (pathPos->angles).v[1]) * 0.0027777778;
+      fVar7 = pathPos->speed / pathPos->manualDecel;
       auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar5 + 0.5)),1);
       fVar1 = fVar4 * 0.5 * fVar6;
       fVar5 = ABS((fVar5 - auVar2._0_4_) * 360.0);
@@ -428,42 +429,42 @@ float __cdecl G_VehicleHeli_UpdateMove_GetDesiredYaw(HeliPathPos *param_1,vec3_t
         fVar6 = fVar6 + (fVar5 - fVar1) / fVar4;
       }
       if (fVar7 <= fVar6) {
-        return param_1->goalYaw;
+        return pathPos->goalYaw;
       }
     }
-    if (param_1->hasTargetYaw != 0) {
-      return param_1->targetYaw;
+    if (pathPos->hasTargetYaw != 0) {
+      return pathPos->targetYaw;
     }
-    bVar3 = G_VehicleHeli_IsHovering(param_1);
+    bVar3 = G_VehicleHeli_IsHovering(pathPos);
     if (bVar3) {
-      return (param_1->angles).v[1];
+      return (pathPos->angles).v[1];
     }
   }
   else {
-    local_78.v[0] = (param_1->lookAtEntOrigin).v[0] - (param_1->origin).v[0];
-    local_78.v[1] = (param_1->lookAtEntOrigin).v[1] - (param_1->origin).v[1];
-    local_78.v[2] = (param_1->lookAtEntOrigin).v[2] - (param_1->origin).v[2];
-    param_2 = &local_78;
+    local_78.v[0] = (pathPos->lookAtEntOrigin).v[0] - (pathPos->origin).v[0];
+    local_78.v[1] = (pathPos->lookAtEntOrigin).v[1] - (pathPos->origin).v[1];
+    local_78.v[2] = (pathPos->lookAtEntOrigin).v[2] - (pathPos->origin).v[2];
+    desiredDir = &local_78;
   }
-  fVar4 = vectoyaw((vec2_t *)param_2);
+  fVar4 = vectoyaw((vec2_t *)desiredDir);
   return fVar4;
 }
 
 
 // 140D32290  G_VehicleHeli_CalcAccelFraction  (game/g_vehicle_helicopter.cpp:228)
 
-float __cdecl G_VehicleHeli_CalcAccelFraction(float param_1,float param_2)
+float __cdecl G_VehicleHeli_CalcAccelFraction(float accel,float vehDefAccel)
 
 {
   float fVar1;
   
-  if (param_2 <= 0.0) {
+  if (vehDefAccel <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(maxAccel > minAccel)","%s");
   }
-  fVar1 = I_fclamp(param_1,0.0,param_2);
-  return fVar1 / param_2;
+  fVar1 = I_fclamp(accel,0.0,vehDefAccel);
+  return fVar1 / vehDefAccel;
 }
 
 
@@ -500,170 +501,171 @@ float __cdecl G_VehicleHeli_CalcAccelFraction(float param_1,float param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_UpdateMoveOrientation(HeliPathPos *param_1,vec3_t *param_2,float param_3)
+void __cdecl
+G_VehicleHeli_UpdateMoveOrientation(HeliPathPos *pathPos,vec3_t *desiredDir,float distToGoal)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   float fVar3;
+  float overShoot;
   float fVar4;
   float fVar5;
-  float fVar6;
-  undefined1 auVar7 [16];
+  undefined1 auVar6 [16];
+  float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
-  uint uVar11;
+  float overShoot_00;
+  uint uVar9;
+  undefined1 auVar10 [64];
+  float fVar11;
   undefined1 auVar12 [64];
-  float fVar13;
-  undefined1 auVar14 [64];
   undefined1 auStackY_e8 [32];
   float local_b0;
   float local_ac;
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_e8;
-  fVar3 = G_VehicleHeli_UpdateMove_GetDesiredYaw(param_1,param_2);
-  fVar5 = (param_1->angles).v[1] - param_1->goalYaw;
-  uVar11 = 0x7fffffff;
-  fVar6 = 0.001;
-  if ((param_1->hasGoalYaw == 0) || (ABS(fVar5) <= 0.001)) {
+  fVar3 = G_VehicleHeli_UpdateMove_GetDesiredYaw(pathPos,desiredDir);
+  fVar4 = (pathPos->angles).v[1] - pathPos->goalYaw;
+  uVar9 = 0x7fffffff;
+  fVar5 = 0.001;
+  if ((pathPos->hasGoalYaw == 0) || (ABS(fVar4) <= 0.001)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  fVar13 = (param_1->rotVel).v[1];
-  fVar9 = param_1->yawAccel;
-  fVar8 = param_1->yawDecel;
-  if (ABS(fVar3 - param_1->prevGoalYaw) <= 0.001) {
-    if (param_1->yawSlowDown != 0) {
-      fVar9 = fVar9 * 0.2;
+  fVar11 = (pathPos->rotVel).v[1];
+  fVar8 = pathPos->yawAccel;
+  fVar7 = pathPos->yawDecel;
+  if (ABS(fVar3 - pathPos->prevGoalYaw) <= 0.001) {
+    if (pathPos->yawSlowDown != 0) {
       fVar8 = fVar8 * 0.2;
+      fVar7 = fVar7 * 0.2;
     }
   }
   else {
-    param_1->prevGoalYaw = fVar3;
-    param_1->yawSlowDown = 0;
+    pathPos->prevGoalYaw = fVar3;
+    pathPos->yawSlowDown = 0;
   }
-  fVar10 = 0.0;
-  if ((param_1->hasGoalYaw == 0) && (param_1->hasTargetYaw == 0)) {
-    fVar4 = 0.0;
+  overShoot_00 = 0.0;
+  if ((pathPos->hasGoalYaw == 0) && (pathPos->hasTargetYaw == 0)) {
+    overShoot = 0.0;
   }
   else {
-    fVar4 = param_1->yawOverShoot;
+    overShoot = pathPos->yawOverShoot;
   }
-  G_VehicleHeli_UpdateAngleAndAngularVel(1,fVar3,fVar9,fVar8,fVar4,param_1);
-  if ((((param_1->hasGoalYaw != 0) && (fVar3 == param_1->goalYaw)) ||
-      ((param_1->hasTargetYaw != 0 && (fVar3 == param_1->targetYaw)))) &&
-     (fVar13 * (param_1->rotVel).v[1] < fVar10)) {
-    param_1->yawSlowDown = 1;
+  G_VehicleHeli_UpdateAngleAndAngularVel(1,fVar3,fVar8,fVar7,overShoot,pathPos);
+  if ((((pathPos->hasGoalYaw != 0) && (fVar3 == pathPos->goalYaw)) ||
+      ((pathPos->hasTargetYaw != 0 && (fVar3 == pathPos->targetYaw)))) &&
+     (fVar11 * (pathPos->rotVel).v[1] < overShoot_00)) {
+    pathPos->yawSlowDown = 1;
   }
   if ((bVar2) &&
-     ((fVar3 = (param_1->angles).v[1] - param_1->goalYaw, fVar3 * fVar5 < fVar10 ||
-      ((float)((uint)fVar3 & uVar11) < fVar6)))) {
-    GScr_Notify(param_1->ent,scr_const.goal_yaw,0);
+     ((fVar3 = (pathPos->angles).v[1] - pathPos->goalYaw, fVar3 * fVar4 < overShoot_00 ||
+      ((float)((uint)fVar3 & uVar9) < fVar5)))) {
+    GScr_Notify(pathPos->ent,scr_const.goal_yaw,0);
   }
-  fVar5 = param_1->maxDragSpeed;
-  fVar3 = (param_1->vel).v[0];
-  fVar6 = (param_1->vel).v[1];
-  auVar7 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar3 * fVar3));
-  auVar1 = vminss_avx(auVar7,ZEXT416((uint)fVar5));
-  if (fVar5 == fVar10) {
+  fVar4 = pathPos->maxDragSpeed;
+  fVar3 = (pathPos->vel).v[0];
+  fVar5 = (pathPos->vel).v[1];
+  auVar6 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar3 * fVar3));
+  auVar1 = vminss_avx(auVar6,ZEXT416((uint)fVar4));
+  if (fVar4 == overShoot_00) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x177,
                        ASSERT_TYPE_ASSERT,"(maxDragSpeed)","%s");
   }
-  fVar5 = auVar1._0_4_ / fVar5;
-  auVar12 = ZEXT464(0x3f800000);
-  fVar13 = fVar5 * fVar5 * 5.0;
-  auVar1 = vcmpss_avx(auVar7,SUB6416(ZEXT464(0x80000000),0),2);
-  auVar1 = vblendvps_avx(auVar7,auVar12._0_16_,auVar1);
-  fVar9 = 1.0 / auVar1._0_4_;
-  fVar5 = fVar3 * fVar9 * fVar13 + (param_1->accel).v[0];
-  fVar3 = fVar6 * fVar9 * fVar13 + (param_1->accel).v[1];
-  fVar6 = fVar3 * fVar3 + fVar5 * fVar5;
+  fVar4 = auVar1._0_4_ / fVar4;
+  auVar10 = ZEXT464(0x3f800000);
+  fVar11 = fVar4 * fVar4 * 5.0;
+  auVar1 = vcmpss_avx(auVar6,SUB6416(ZEXT464(0x80000000),0),2);
+  auVar1 = vblendvps_avx(auVar6,auVar10._0_16_,auVar1);
+  fVar8 = 1.0 / auVar1._0_4_;
+  fVar4 = fVar3 * fVar8 * fVar11 + (pathPos->accel).v[0];
+  fVar3 = fVar5 * fVar8 * fVar11 + (pathPos->accel).v[1];
+  fVar5 = fVar3 * fVar3 + fVar4 * fVar4;
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  fVar13 = (1000.0 / (float)level.frameDuration) * SQRT(fVar6);
-  if (param_1->ent->vehicle->useDroneLogic != 0) {
-    fVar13 = fVar13 * droneAngularAccelFactor;
+  fVar11 = (1000.0 / (float)level.frameDuration) * SQRT(fVar5);
+  if (pathPos->ent->vehicle->useDroneLogic != 0) {
+    fVar11 = fVar11 * droneAngularAccelFactor;
   }
-  auVar7 = ZEXT416((uint)SQRT((param_1->accel).v[2] * (param_1->accel).v[2] + fVar6));
-  auVar1 = vcmpss_avx(auVar7,SUB6416(ZEXT464(0x80000000),0),2);
-  auVar1 = vblendvps_avx(auVar7,auVar12._0_16_,auVar1);
-  fVar6 = 1.0 / auVar1._0_4_;
-  fVar5 = fVar5 * fVar6;
-  fVar3 = fVar3 * fVar6;
-  FastSinCos((param_1->angles).v[1] * 0.017453292,&local_ac,&local_b0);
-  auVar14 = ZEXT1664(auVar12._0_16_);
-  if ((((fVar10 != (param_1->hover).hoverRadius) || (param_1->stopAtGoal == 0)) || (15.0 <= param_3)
-      ) || (176.0 <= param_1->speed)) {
-    fVar6 = G_VehicleHeli_CalcAccelFraction(fVar13,param_1->vehDefAccel);
-    fVar9 = auVar12._0_4_;
-    if ((param_1->stopping != 0) && (fVar10 < fVar13)) {
-      fVar8 = SQRT((param_1->vel).v[0] * (param_1->vel).v[0] +
-                   (param_1->vel).v[1] * (param_1->vel).v[1]) * (fVar9 / fVar13);
-      fVar13 = (fVar9 - fVar6) * 3.5 + fVar6 * 2.5;
-      if (fVar13 == fVar10) {
+  auVar6 = ZEXT416((uint)SQRT((pathPos->accel).v[2] * (pathPos->accel).v[2] + fVar5));
+  auVar1 = vcmpss_avx(auVar6,SUB6416(ZEXT464(0x80000000),0),2);
+  auVar1 = vblendvps_avx(auVar6,auVar10._0_16_,auVar1);
+  fVar5 = 1.0 / auVar1._0_4_;
+  fVar4 = fVar4 * fVar5;
+  fVar3 = fVar3 * fVar5;
+  FastSinCos((pathPos->angles).v[1] * 0.017453292,&local_ac,&local_b0);
+  auVar12 = ZEXT1664(auVar10._0_16_);
+  if ((((overShoot_00 != (pathPos->hover).hoverRadius) || (pathPos->stopAtGoal == 0)) ||
+      (15.0 <= distToGoal)) || (176.0 <= pathPos->speed)) {
+    fVar5 = G_VehicleHeli_CalcAccelFraction(fVar11,pathPos->vehDefAccel);
+    fVar8 = auVar10._0_4_;
+    if ((pathPos->stopping != 0) && (overShoot_00 < fVar11)) {
+      fVar7 = SQRT((pathPos->vel).v[0] * (pathPos->vel).v[0] +
+                   (pathPos->vel).v[1] * (pathPos->vel).v[1]) * (fVar8 / fVar11);
+      fVar11 = (fVar8 - fVar5) * 3.5 + fVar5 * 2.5;
+      if (fVar11 == overShoot_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                            0x1c4,ASSERT_TYPE_ASSERT,"(stoppingTime)","%s");
       }
-      if (fVar8 < fVar13) {
-        auVar14 = ZEXT464((uint)(fVar8 / fVar13));
+      if (fVar7 < fVar11) {
+        auVar12 = ZEXT464((uint)(fVar7 / fVar11));
       }
     }
-    fVar13 = (fVar5 * local_b0 + fVar3 * local_ac) * auVar14._0_4_;
-    fVar6 = (fVar9 - fVar6) * 0.1 + fVar6;
+    fVar11 = (fVar4 * local_b0 + fVar3 * local_ac) * auVar12._0_4_;
+    fVar5 = (fVar8 - fVar5) * 0.1 + fVar5;
   }
   else {
-    fVar13 = 0.0;
-    fVar6 = 0.0;
+    fVar11 = 0.0;
+    fVar5 = 0.0;
   }
-  if (param_1->moveState == VEH_MOVESTATE_HOVER) {
-    if ((param_1->hover).useHoverAccelForAngles != 0) {
-      if (param_1->ent->vehicle->useDroneLogic == 0) {
-        fVar9 = (param_1->hover).hoverAccel;
+  if (pathPos->moveState == VEH_MOVESTATE_HOVER) {
+    if ((pathPos->hover).useHoverAccelForAngles != 0) {
+      if (pathPos->ent->vehicle->useDroneLogic == 0) {
+        fVar8 = (pathPos->hover).hoverAccel;
       }
       else {
-        fVar9 = 22.88;
+        fVar8 = 22.88;
       }
       goto LAB_140d37093;
     }
-    if ((((float)((uint)(param_1->angles).v[0] & uVar11) <= 5.0) &&
-        ((float)((uint)(param_1->angles).v[2] & uVar11) <= 5.0)) &&
-       (((float)((uint)(param_1->rotVel).v[0] & uVar11) <= 3.0 &&
-        ((float)((uint)(param_1->rotVel).v[2] & uVar11) <= 3.0)))) {
-      (param_1->hover).useHoverAccelForAngles = 1;
-      fVar9 = G_VehicleHeli_GetHoverAccel(param_1);
+    if ((((float)((uint)(pathPos->angles).v[0] & uVar9) <= 5.0) &&
+        ((float)((uint)(pathPos->angles).v[2] & uVar9) <= 5.0)) &&
+       (((float)((uint)(pathPos->rotVel).v[0] & uVar9) <= 3.0 &&
+        ((float)((uint)(pathPos->rotVel).v[2] & uVar9) <= 3.0)))) {
+      (pathPos->hover).useHoverAccelForAngles = 1;
+      fVar8 = G_VehicleHeli_GetHoverAccel(pathPos);
       goto LAB_140d37093;
     }
   }
   else {
-    (param_1->hover).useHoverAccelForAngles = 0;
+    (pathPos->hover).useHoverAccelForAngles = 0;
   }
-  fVar9 = param_1->manualAccel;
+  fVar8 = pathPos->manualAccel;
 LAB_140d37093:
-  if (param_1->ent->vehicle->useDroneLogic == 0) {
-    fVar9 = G_VehicleHeli_CalcAccelFraction(fVar9,param_1->vehDefAccel);
-    fVar9 = (auVar12._0_4_ - fVar9) + fVar9 * 45.0;
-    fVar8 = fVar9 * 0.4;
+  if (pathPos->ent->vehicle->useDroneLogic == 0) {
+    fVar8 = G_VehicleHeli_CalcAccelFraction(fVar8,pathPos->vehDefAccel);
+    fVar8 = (auVar10._0_4_ - fVar8) + fVar8 * 45.0;
+    fVar7 = fVar8 * 0.4;
   }
   else {
-    fVar9 = G_VehicleHeli_CalcAccelFraction(fVar9 * droneAngularAccelFactor,param_1->vehDefAccel);
-    fVar9 = (auVar12._0_4_ - fVar9) + fVar9 * 45.0;
-    fVar8 = fVar9;
+    fVar8 = G_VehicleHeli_CalcAccelFraction(fVar8 * droneAngularAccelFactor,pathPos->vehDefAccel);
+    fVar8 = (auVar10._0_4_ - fVar8) + fVar8 * 45.0;
+    fVar7 = fVar8;
   }
   G_VehicleHeli_UpdateAngleAndAngularVel
-            (0,fVar13 * param_1->maxPitchAngle * fVar6,fVar9,fVar8,fVar10,param_1);
+            (0,fVar11 * pathPos->maxPitchAngle * fVar5,fVar8,fVar7,overShoot_00,pathPos);
   G_VehicleHeli_UpdateAngleAndAngularVel
-            (2,(fVar5 * local_ac - fVar3 * local_b0) * auVar14._0_4_ * param_1->maxRollAngle * fVar6
-             ,fVar9,fVar8,fVar10,param_1);
+            (2,(fVar4 * local_ac - fVar3 * local_b0) * auVar12._0_4_ * pathPos->maxRollAngle * fVar5
+             ,fVar8,fVar7,overShoot_00,pathPos);
   return;
 }
 
@@ -687,7 +689,7 @@ LAB_140d37093:
 
 void __cdecl
 G_VehicleHeli_CheckHorizontalVelocityToGoal
-          (HeliPathPos *param_1,vec2_t *param_2,float param_3,vec3_t *param_4)
+          (HeliPathPos *pathPos,vec2_t *vecToGoal,float accelMax,vec3_t *inOutAccelVec)
 
 {
   undefined1 auVar1 [16];
@@ -703,16 +705,16 @@ G_VehicleHeli_CheckHorizontalVelocityToGoal
   undefined1 auVar8 [64];
   
   fVar2 = 1.0;
-  fVar4 = SQRT(param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1]);
+  fVar4 = SQRT(vecToGoal->v[0] * vecToGoal->v[0] + vecToGoal->v[1] * vecToGoal->v[1]);
   if (1.0 <= fVar4) {
-    fVar3 = (param_1->vel).v[1];
-    fVar6 = (param_1->vel).v[0];
+    fVar3 = (pathPos->vel).v[1];
+    fVar6 = (pathPos->vel).v[0];
     fVar5 = fVar6 * fVar6 + fVar3 * fVar3;
     fVar7 = SQRT(fVar5);
     auVar8 = ZEXT1664(ZEXT416((uint)fVar7));
-    if (param_1->stopAtGoal != 0) {
-      fVar10 = fVar6 + param_4->v[0];
-      fVar11 = fVar3 + param_4->v[1];
+    if (pathPos->stopAtGoal != 0) {
+      fVar10 = fVar6 + inOutAccelVec->v[0];
+      fVar11 = fVar3 + inOutAccelVec->v[1];
       fVar9 = SQRT(fVar11 * fVar11 + fVar10 * fVar10);
       if (0.0 < fVar9) {
         fVar2 = G_Vehicle_GetDeltaTime();
@@ -721,8 +723,8 @@ G_VehicleHeli_CheckHorizontalVelocityToGoal
           return;
         }
         fVar9 = (auVar8._0_4_ - fVar2) / fVar9;
-        param_4->v[0] = fVar10 * fVar9 - (param_1->vel).v[0];
-        param_4->v[1] = fVar11 * fVar9 - (param_1->vel).v[1];
+        inOutAccelVec->v[0] = fVar10 * fVar9 - (pathPos->vel).v[0];
+        inOutAccelVec->v[1] = fVar11 * fVar9 - (pathPos->vel).v[1];
         return;
       }
     }
@@ -731,18 +733,19 @@ G_VehicleHeli_CheckHorizontalVelocityToGoal
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                          0x21b,ASSERT_TYPE_ASSERT,"(horizontalDist)","%s");
     }
-    fVar3 = ABS(param_2->v[0] * fVar3 - param_2->v[1] * fVar6);
+    fVar3 = ABS(vecToGoal->v[0] * fVar3 - vecToGoal->v[1] * fVar6);
     if (fVar4 < fVar3) {
       fVar6 = 1.0 / fVar7;
       fVar3 = fVar3 * fVar6;
-      fVar4 = (param_2->v[1] * (param_1->vel).v[1] + param_2->v[0] * (param_1->vel).v[0]) * fVar6;
+      fVar4 = (vecToGoal->v[1] * (pathPos->vel).v[1] + vecToGoal->v[0] * (pathPos->vel).v[0]) *
+              fVar6;
       fVar4 = (fVar4 * fVar4 + fVar3 * fVar3) * (0.5 / fVar3);
       if (fVar4 <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                            0x227,ASSERT_TYPE_ASSERT,"(radius > 0.f)","%s");
       }
-      if ((1.0 < fVar4) && (fVar4 * param_3 < fVar5)) {
+      if ((1.0 < fVar4) && (fVar4 * accelMax < fVar5)) {
         if (fVar4 == 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
@@ -750,17 +753,17 @@ G_VehicleHeli_CheckHorizontalVelocityToGoal
         }
         auVar1 = vminss_avx(ZEXT416((uint)(fVar5 / fVar4)),ZEXT416((uint)fVar7));
         auVar8 = ZEXT1664(auVar1);
-        if (param_1->stopAtGoal == 0) {
-          fVar2 = param_1->turningAbility;
+        if (pathPos->stopAtGoal == 0) {
+          fVar2 = pathPos->turningAbility;
         }
         fVar4 = G_Vehicle_GetDeltaTime();
         fVar4 = -(fVar4 * fVar2 * auVar8._0_4_ * fVar6);
-        fVar2 = fVar4 * (param_1->vel).v[0];
-        fVar4 = fVar4 * (param_1->vel).v[1];
-        (param_1->vel).v[0] = fVar2 + (param_1->vel).v[0];
-        (param_1->vel).v[1] = fVar4 + (param_1->vel).v[1];
-        param_4->v[0] = fVar2 + param_4->v[0];
-        param_4->v[1] = fVar4 + param_4->v[1];
+        fVar2 = fVar4 * (pathPos->vel).v[0];
+        fVar4 = fVar4 * (pathPos->vel).v[1];
+        (pathPos->vel).v[0] = fVar2 + (pathPos->vel).v[0];
+        (pathPos->vel).v[1] = fVar4 + (pathPos->vel).v[1];
+        inOutAccelVec->v[0] = fVar2 + inOutAccelVec->v[0];
+        inOutAccelVec->v[1] = fVar4 + inOutAccelVec->v[1];
       }
     }
   }
@@ -786,34 +789,34 @@ G_VehicleHeli_CheckHorizontalVelocityToGoal
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_VehicleHeli_UpdateMove_CheckGoalReached(HeliPathPos *param_1,float param_2)
+int __cdecl G_VehicleHeli_UpdateMove_CheckGoalReached(HeliPathPos *pathPos,float distToGoal)
 
 {
   float fVar1;
   
-  if (param_1->stopAtGoal == 0) {
+  if (pathPos->stopAtGoal == 0) {
     fVar1 = G_Vehicle_GetDeltaTime();
-    if (param_2 <= fVar1 * param_1->speed) {
-      GScr_Notify(param_1->ent,scr_const.goal,0);
+    if (distToGoal <= fVar1 * pathPos->speed) {
+      GScr_Notify(pathPos->ent,scr_const.goal,0);
       return 1;
     }
   }
   else {
-    fVar1 = (param_1->hover).hoverRadius;
+    fVar1 = (pathPos->hover).hoverRadius;
     if (fVar1 == 0.0) {
-      if (((param_1->stopping != 0) || (param_2 == 0.0)) && (param_1->speed == 0.0))
+      if (((pathPos->stopping != 0) || (distToGoal == 0.0)) && (pathPos->speed == 0.0))
       goto LAB_140d380a8;
     }
-    else if ((param_2 <= fVar1) && (param_1->speed < 35.2)) {
+    else if ((distToGoal <= fVar1) && (pathPos->speed < 35.2)) {
 LAB_140d380a8:
-      param_1->moveState = VEH_MOVESTATE_HOVER;
+      pathPos->moveState = VEH_MOVESTATE_HOVER;
       if (fVar1 == 0.0) {
-        *(undefined8 *)&param_1->accel = 0;
-        (param_1->accel).v[2] = 0.0;
-        *(undefined8 *)&param_1->vel = 0;
-        (param_1->vel).v[2] = 0.0;
+        *(undefined8 *)&pathPos->accel = 0;
+        (pathPos->accel).v[2] = 0.0;
+        *(undefined8 *)&pathPos->vel = 0;
+        (pathPos->vel).v[2] = 0.0;
       }
-      GScr_Notify(param_1->ent,scr_const.goal,0);
+      GScr_Notify(pathPos->ent,scr_const.goal,0);
       return 1;
     }
   }
@@ -839,11 +842,11 @@ LAB_140d380a8:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_UpdateMove_CheckNearGoal(HeliPathPos *param_1,float param_2)
+void __cdecl G_VehicleHeli_UpdateMove_CheckNearGoal(HeliPathPos *pathPos,float distToGoal)
 
 {
-  if ((param_1->nearGoalNotifyDist != 0.0) && (param_2 < param_1->nearGoalNotifyDist)) {
-    GScr_Notify(param_1->ent,scr_const.near_goal,0);
+  if ((pathPos->nearGoalNotifyDist != 0.0) && (distToGoal < pathPos->nearGoalNotifyDist)) {
+    GScr_Notify(pathPos->ent,scr_const.near_goal,0);
     return;
   }
   return;
@@ -869,35 +872,35 @@ void __cdecl G_VehicleHeli_UpdateMove_CheckNearGoal(HeliPathPos *param_1,float p
 
 void __cdecl
 G_VehicleHeli_GetNewSpeedAndAccel
-          (HeliPathPos *param_1,float param_2,int param_3,float *param_4,float *param_5)
+          (HeliPathPos *pathPos,float dt,int hovering,float *newSpeed,float *accelMax)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [64];
   
-  if (param_1 == (HeliPathPos *)0x0) {
+  if (pathPos == (HeliPathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x2d1,
                        ASSERT_TYPE_ASSERT,"(pathPos)","%s");
   }
-  if (param_3 == 0) {
-    fVar1 = param_1->manualSpeed;
-    auVar2 = ZEXT416((uint)param_1->manualAccel);
-    auVar3 = ZEXT464((uint)param_1->manualDecel);
+  if (hovering == 0) {
+    fVar1 = pathPos->manualSpeed;
+    auVar2 = ZEXT416((uint)pathPos->manualAccel);
+    auVar3 = ZEXT464((uint)pathPos->manualDecel);
   }
-  else if (param_1->ent->vehicle->useDroneLogic == 0) {
-    fVar1 = (param_1->hover).hoverAccel;
+  else if (pathPos->ent->vehicle->useDroneLogic == 0) {
+    fVar1 = (pathPos->hover).hoverAccel;
     auVar2 = ZEXT416((uint)fVar1);
     auVar3 = ZEXT464((uint)(fVar1 * 0.5));
-    fVar1 = (param_1->hover).hoverSpeed;
+    fVar1 = (pathPos->hover).hoverSpeed;
   }
   else {
     fVar1 = 26.4;
     auVar2 = SUB6416(ZEXT464(0x41b70a3d),0);
     auVar3 = ZEXT1664(auVar2);
   }
-  if (param_1->stopping == 0) {
+  if (pathPos->stopping == 0) {
     if (fVar1 < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
@@ -908,9 +911,9 @@ G_VehicleHeli_GetNewSpeedAndAccel
   else {
     fVar1 = 0.0;
   }
-  fVar1 = Vehicle_AccelerateSpeed(param_1->speed,fVar1,auVar3._0_4_,param_2);
-  *param_4 = fVar1;
-  *param_5 = auVar3._0_4_;
+  fVar1 = Vehicle_AccelerateSpeed(pathPos->speed,fVar1,auVar3._0_4_,dt);
+  *newSpeed = fVar1;
+  *accelMax = auVar3._0_4_;
   return;
 }
 
@@ -946,28 +949,28 @@ G_VehicleHeli_GetNewSpeedAndAccel
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-G_VehicleHeli_TouchTriggers(gentity_s *param_1,Bounds *param_2,ushort *param_3,uint param_4)
+G_VehicleHeli_TouchTriggers(gentity_s *ent,Bounds *boundsToUse,ushort *touch,uint touchCount)
 
 {
   ushort uVar1;
-  uint uVar2;
-  int iVar3;
+  uint physicsInstanceId;
+  int iVar2;
+  GEntityHandlerList *pGVar3;
   GEntityHandlerList *pGVar4;
-  GEntityHandlerList *pGVar5;
-  scrContext_t *psVar6;
-  gentity_s *pgVar7;
-  ulonglong uVar8;
+  scrContext_t *scrContext;
+  gentity_s *ent_00;
+  ulonglong uVar5;
   
-  uVar8 = (ulonglong)param_4;
-  if (param_1 == (gentity_s *)0x0) {
+  uVar5 = (ulonglong)touchCount;
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x2f6,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pGVar4 = G_Main_GetEntHandlerList(param_1);
-  if (param_4 != 0) {
+  pGVar3 = G_Main_GetEntHandlerList(ent);
+  if (touchCount != 0) {
     do {
-      uVar1 = *param_3;
+      uVar1 = *touch;
       if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -987,31 +990,31 @@ G_VehicleHeli_TouchTriggers(gentity_s *param_1,Bounds *param_2,ushort *param_3,u
                            "%s");
       }
       if (g_entityIsInUse[uVar1] != '\0') {
-        pgVar7 = g_entities + *param_3;
-        pGVar5 = G_Main_GetEntHandlerList(pgVar7);
-        if ((pGVar5->touch != (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_int *)0x0) ||
-           (pGVar4->touch != (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_int *)0x0)) {
-          uVar2 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pgVar7);
-          iVar3 = PhysicsQuery_LegacyEntityContactCapsule
-                            (PHYSICS_WORLD_ID_FIRST,param_2,uVar2,pgVar7);
-          if (iVar3 != 0) {
-            psVar6 = ScriptContext_Server();
-            iVar3 = Scr_IsSystemActive(psVar6,'\x01');
-            if (iVar3 != 0) {
-              GScr_AddEntity(param_1);
-              GScr_Notify(pgVar7,scr_const.touch,1);
-              GScr_AddEntity(pgVar7);
-              GScr_Notify(param_1,scr_const.touch,1);
+        ent_00 = g_entities + *touch;
+        pGVar4 = G_Main_GetEntHandlerList(ent_00);
+        if ((pGVar4->touch != (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_int *)0x0) ||
+           (pGVar3->touch != (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_int *)0x0)) {
+          physicsInstanceId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,ent_00);
+          iVar2 = PhysicsQuery_LegacyEntityContactCapsule
+                            (PHYSICS_WORLD_ID_FIRST,boundsToUse,physicsInstanceId,ent_00);
+          if (iVar2 != 0) {
+            scrContext = ScriptContext_Server();
+            iVar2 = Scr_IsSystemActive(scrContext,'\x01');
+            if (iVar2 != 0) {
+              GScr_AddEntity(ent);
+              GScr_Notify(ent_00,scr_const.touch,1);
+              GScr_AddEntity(ent_00);
+              GScr_Notify(ent,scr_const.touch,1);
             }
-            if (pGVar5->touch != (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_int *)0x0) {
-              (*pGVar5->touch)(pgVar7,param_1,1);
+            if (pGVar4->touch != (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_int *)0x0) {
+              (*pGVar4->touch)(ent_00,ent,1);
             }
           }
         }
       }
-      param_3 = param_3 + 1;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      touch = touch + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   return;
 }
@@ -1038,7 +1041,7 @@ G_VehicleHeli_TouchTriggers(gentity_s *param_1,Bounds *param_2,ushort *param_3,u
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_TouchTriggers(gentity_s *param_1)
+void __cdecl G_VehicleHeli_TouchTriggers(gentity_s *entity)
 
 {
   undefined8 uVar1;
@@ -1056,13 +1059,13 @@ void __cdecl G_VehicleHeli_TouchTriggers(gentity_s *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_10b8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",800,
                        ASSERT_TYPE_ASSERT,"( entity )","%s");
   }
-  uVar1 = *(undefined8 *)((longlong)&(param_1->r).absBox.halfSize + 4);
-  auVar2 = *(undefined1 (*) [16])&(param_1->r).absBox;
+  uVar1 = *(undefined8 *)((longlong)&(entity->r).absBox.halfSize + 4);
+  auVar2 = *(undefined1 (*) [16])&(entity->r).absBox;
   local_1078.v[0] = auVar2._0_4_;
   local_1078.v[1] = auVar2._4_4_;
   local_1068 = (float)uVar1 + 20.0;
@@ -1109,7 +1112,7 @@ void __cdecl G_VehicleHeli_TouchTriggers(gentity_s *param_1)
     fStack_106c = (float)auVar2._0_4_;
     auVar3 = vmaxss_avx(ZEXT416((uint)fStack_1064),auVar2);
     _local_1068 = CONCAT44(auVar3._0_4_,auVar2._0_4_);
-    G_VehicleHeli_TouchTriggers(param_1,(Bounds *)&local_1078._s_1,local_1038,local_1088.count);
+    G_VehicleHeli_TouchTriggers(entity,(Bounds *)&local_1078._s_1,local_1038,local_1088.count);
   }
   return;
 }
@@ -1147,7 +1150,7 @@ void __cdecl G_VehicleHeli_TouchTriggers(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_UpdateMoveToGoal(HeliPathPos *param_1,vec3_t *param_2)
+void __cdecl G_VehicleHeli_UpdateMoveToGoal(HeliPathPos *pathPos,vec3_t *goalPos)
 
 {
   float fVar1;
@@ -1156,21 +1159,21 @@ void __cdecl G_VehicleHeli_UpdateMoveToGoal(HeliPathPos *param_1,vec3_t *param_2
   int iVar4;
   bool bVar5;
   float fVar6;
+  float dt;
   float fVar7;
   float fVar8;
-  float fVar9;
-  undefined4 uVar10;
+  undefined4 uVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  undefined1 auVar12 [16];
+  float fVar13;
   float fVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
-  float fVar17;
+  undefined1 auVar15 [16];
+  float distToGoal;
+  float fVar16;
+  undefined1 auVar17 [64];
   float fVar18;
   undefined1 auVar19 [64];
-  float fVar20;
-  undefined1 auVar21 [64];
   undefined1 auStackY_1e8 [32];
   vec3_t local_1a8;
   vec2_t local_198;
@@ -1186,252 +1189,253 @@ void __cdecl G_VehicleHeli_UpdateMoveToGoal(HeliPathPos *param_1,vec3_t *param_2
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  if (param_1 == (HeliPathPos *)0x0) {
+  if (pathPos == (HeliPathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x34f,
                        ASSERT_TYPE_ASSERT,"(pathPos)","%s");
   }
-  local_198.v[0] = param_2->v[0] - (param_1->origin).v[0];
-  local_198.v[1] = param_2->v[1] - (param_1->origin).v[1];
-  fVar9 = param_2->v[2] - (param_1->origin).v[2];
+  local_198.v[0] = goalPos->v[0] - (pathPos->origin).v[0];
+  local_198.v[1] = goalPos->v[1] - (pathPos->origin).v[1];
+  fVar8 = goalPos->v[2] - (pathPos->origin).v[2];
   iVar4 = 0;
-  bVar5 = param_1->moveState == VEH_MOVESTATE_HOVER;
-  fVar17 = SQRT(local_198.v[1] * local_198.v[1] + local_198.v[0] * local_198.v[0] + fVar9 * fVar9);
-  fVar15 = 0.0;
-  local_190 = fVar9;
+  bVar5 = pathPos->moveState == VEH_MOVESTATE_HOVER;
+  distToGoal = SQRT(local_198.v[1] * local_198.v[1] + local_198.v[0] * local_198.v[0] +
+                    fVar8 * fVar8);
+  fVar14 = 0.0;
+  local_190 = fVar8;
   if (!bVar5) {
-    if ((param_1->nearGoalNotifyDist != 0.0) && (fVar17 < param_1->nearGoalNotifyDist)) {
-      GScr_Notify(param_1->ent,scr_const.near_goal,0);
+    if ((pathPos->nearGoalNotifyDist != 0.0) && (distToGoal < pathPos->nearGoalNotifyDist)) {
+      GScr_Notify(pathPos->ent,scr_const.near_goal,0);
     }
-    if (param_1->stopAtGoal == 0) {
+    if (pathPos->stopAtGoal == 0) {
       fVar6 = G_Vehicle_GetDeltaTime();
-      if (fVar6 * param_1->speed < fVar17) goto LAB_140d37504;
+      if (fVar6 * pathPos->speed < distToGoal) goto LAB_140d37504;
 LAB_140d374ef:
-      GScr_Notify(param_1->ent,scr_const.goal,0);
+      GScr_Notify(pathPos->ent,scr_const.goal,0);
     }
     else {
-      fVar6 = (param_1->hover).hoverRadius;
-      if (fVar6 == fVar15) {
-        if (((param_1->stopping != 0) || (fVar17 == fVar15)) && (fVar15 == param_1->speed))
+      fVar6 = (pathPos->hover).hoverRadius;
+      if (fVar6 == fVar14) {
+        if (((pathPos->stopping != 0) || (distToGoal == fVar14)) && (fVar14 == pathPos->speed))
         goto LAB_140d374c3;
       }
-      else if ((fVar17 <= fVar6) && (param_1->speed < 35.2)) {
+      else if ((distToGoal <= fVar6) && (pathPos->speed < 35.2)) {
 LAB_140d374c3:
-        param_1->moveState = VEH_MOVESTATE_HOVER;
-        if (fVar6 == fVar15) {
-          *(undefined8 *)&param_1->accel = 0;
-          (param_1->accel).v[2] = 0.0;
-          *(undefined8 *)&param_1->vel = 0;
-          (param_1->vel).v[2] = 0.0;
+        pathPos->moveState = VEH_MOVESTATE_HOVER;
+        if (fVar6 == fVar14) {
+          *(undefined8 *)&pathPos->accel = 0;
+          (pathPos->accel).v[2] = 0.0;
+          *(undefined8 *)&pathPos->vel = 0;
+          (pathPos->vel).v[2] = 0.0;
         }
         goto LAB_140d374ef;
       }
     }
 LAB_140d37504:
-    bVar5 = param_1->moveState == VEH_MOVESTATE_HOVER;
+    bVar5 = pathPos->moveState == VEH_MOVESTATE_HOVER;
   }
-  if (fVar17 <= fVar15) {
+  if (distToGoal <= fVar14) {
     return;
   }
-  fVar6 = (param_1->vel).v[2];
-  fVar8 = 0.5;
-  fVar14 = (param_1->vel).v[1];
-  fVar18 = (param_1->vel).v[0];
-  fVar12 = fVar14;
-  fVar20 = fVar18;
-  if ((param_1->stopAtGoal != 0) || (bVar5)) {
+  fVar6 = (pathPos->vel).v[2];
+  fVar7 = 0.5;
+  fVar13 = (pathPos->vel).v[1];
+  fVar16 = (pathPos->vel).v[0];
+  fVar11 = fVar13;
+  fVar18 = fVar16;
+  if ((pathPos->stopAtGoal != 0) || (bVar5)) {
     if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    fVar7 = (float)level.frameDuration * 0.001;
-    fVar9 = Vehicle_AccelerateSpeed(param_1->speed,param_1->manualSpeed,param_1->manualAccel,fVar7);
-    if (fVar15 == param_1->manualDecel) {
+    dt = (float)level.frameDuration * 0.001;
+    fVar8 = Vehicle_AccelerateSpeed(pathPos->speed,pathPos->manualSpeed,pathPos->manualAccel,dt);
+    if (fVar14 == pathPos->manualDecel) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                          0x2a4,ASSERT_TYPE_ASSERT,"(pathPos->manualDecel)","%s");
     }
-    fVar11 = (fVar8 / param_1->manualDecel) * fVar9 * fVar9;
-    if ((fVar17 - fVar9 * fVar7 <= fVar11) && (fVar15 < param_1->speed)) {
-      if (fVar11 < fVar17) {
-        fVar7 = I_fclamp(fVar7 - (fVar17 - fVar11) / param_1->speed,0.0,fVar7);
+    fVar10 = (fVar7 / pathPos->manualDecel) * fVar8 * fVar8;
+    if ((distToGoal - fVar8 * dt <= fVar10) && (fVar14 < pathPos->speed)) {
+      if (fVar10 < distToGoal) {
+        dt = I_fclamp(dt - (distToGoal - fVar10) / pathPos->speed,0.0,dt);
       }
       iVar4 = 1;
     }
-    param_1->stopping = iVar4;
-    fVar9 = local_190;
+    pathPos->stopping = iVar4;
+    fVar8 = local_190;
     if (bVar5) {
-      if (param_1->ent->vehicle->useDroneLogic == 0) {
-        fVar1 = (param_1->hover).hoverAccel;
-        auVar16 = ZEXT416((uint)fVar1);
-        fVar11 = (param_1->hover).hoverSpeed;
-        auVar19 = ZEXT464((uint)(fVar1 * fVar8));
+      if (pathPos->ent->vehicle->useDroneLogic == 0) {
+        fVar1 = (pathPos->hover).hoverAccel;
+        auVar15 = ZEXT416((uint)fVar1);
+        fVar10 = (pathPos->hover).hoverSpeed;
+        auVar17 = ZEXT464((uint)(fVar1 * fVar7));
       }
       else {
-        fVar11 = 26.4;
-        auVar16 = SUB6416(ZEXT464(0x41b70a3d),0);
-        auVar19 = ZEXT1664(auVar16);
+        fVar10 = 26.4;
+        auVar15 = SUB6416(ZEXT464(0x41b70a3d),0);
+        auVar17 = ZEXT1664(auVar15);
       }
       goto LAB_140d375b6;
     }
   }
   else {
-    fVar7 = G_Vehicle_GetDeltaTime();
+    dt = G_Vehicle_GetDeltaTime();
   }
-  fVar11 = param_1->manualSpeed;
-  auVar16 = ZEXT416((uint)param_1->manualAccel);
-  auVar19 = ZEXT464((uint)param_1->manualDecel);
+  fVar10 = pathPos->manualSpeed;
+  auVar15 = ZEXT416((uint)pathPos->manualAccel);
+  auVar17 = ZEXT464((uint)pathPos->manualDecel);
 LAB_140d375b6:
-  if (param_1->stopping == 0) {
-    if (fVar11 < fVar15) {
+  if (pathPos->stopping == 0) {
+    if (fVar10 < fVar14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                          0x2e7,ASSERT_TYPE_ASSERT,"(speed >= 0.0f)","%s");
     }
-    auVar19 = ZEXT1664(auVar16);
+    auVar17 = ZEXT1664(auVar15);
   }
   else {
-    fVar11 = 0.0;
+    fVar10 = 0.0;
   }
-  fVar8 = Vehicle_AccelerateSpeed(param_1->speed,fVar11,auVar19._0_4_,fVar7);
-  fVar11 = 1.0 / fVar17;
-  local_168.v[0] = fVar11 * local_198.v[0];
-  local_168.v[1] = fVar11 * local_198.v[1];
-  local_168.v[2] = fVar11 * fVar9;
-  local_1a8.v[0] = fVar8 * local_168.v[0] - fVar20;
-  local_1a8.v[1] = fVar8 * local_168.v[1] - fVar12;
-  local_1a8.v[2] = fVar8 * local_168.v[2] - fVar6;
-  if ((((param_1->stopping == 0) && (param_1->speed <= param_1->manualSpeed)) &&
-      (fVar15 < fVar20 * fVar8 * local_168.v[0] + fVar8 * local_168.v[1] * fVar14)) &&
-     (fVar20 * local_1a8.v[0] + local_1a8.v[1] * fVar14 < fVar15)) {
-    auVar13 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar14 * fVar14));
-    auVar16 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-    auVar16 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar16);
-    fVar11 = 1.0 / auVar16._0_4_;
-    fVar8 = fVar11 * fVar14;
-    fVar11 = fVar11 * fVar20;
-    fVar12 = fVar8 * local_1a8.v[1] + fVar11 * local_1a8.v[0];
-    local_1a8.v[0] = local_1a8.v[0] - fVar12 * fVar11;
-    local_1a8.v[1] = local_1a8.v[1] - fVar12 * fVar8;
+  fVar7 = Vehicle_AccelerateSpeed(pathPos->speed,fVar10,auVar17._0_4_,dt);
+  fVar10 = 1.0 / distToGoal;
+  local_168.v[0] = fVar10 * local_198.v[0];
+  local_168.v[1] = fVar10 * local_198.v[1];
+  local_168.v[2] = fVar10 * fVar8;
+  local_1a8.v[0] = fVar7 * local_168.v[0] - fVar18;
+  local_1a8.v[1] = fVar7 * local_168.v[1] - fVar11;
+  local_1a8.v[2] = fVar7 * local_168.v[2] - fVar6;
+  if ((((pathPos->stopping == 0) && (pathPos->speed <= pathPos->manualSpeed)) &&
+      (fVar14 < fVar18 * fVar7 * local_168.v[0] + fVar7 * local_168.v[1] * fVar13)) &&
+     (fVar18 * local_1a8.v[0] + local_1a8.v[1] * fVar13 < fVar14)) {
+    auVar12 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar13 * fVar13));
+    auVar15 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
+    auVar15 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar15);
+    fVar10 = 1.0 / auVar15._0_4_;
+    fVar7 = fVar10 * fVar13;
+    fVar10 = fVar10 * fVar18;
+    fVar11 = fVar7 * local_1a8.v[1] + fVar10 * local_1a8.v[0];
+    local_1a8.v[0] = local_1a8.v[0] - fVar11 * fVar10;
+    local_1a8.v[1] = local_1a8.v[1] - fVar11 * fVar7;
   }
-  fVar20 = SQRT(local_1a8.v[1] * local_1a8.v[1] + local_1a8.v[0] * local_1a8.v[0] +
+  fVar18 = SQRT(local_1a8.v[1] * local_1a8.v[1] + local_1a8.v[0] * local_1a8.v[0] +
                 local_1a8.v[2] * local_1a8.v[2]);
-  fVar12 = auVar19._0_4_ * fVar7;
-  auVar21 = ZEXT464((uint)fVar12);
-  if (fVar12 < fVar20) {
-    if (fVar20 == fVar15) {
+  fVar11 = auVar17._0_4_ * dt;
+  auVar19 = ZEXT464((uint)fVar11);
+  if (fVar11 < fVar18) {
+    if (fVar18 == fVar14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                          0x38d,ASSERT_TYPE_ASSERT,"(accelMagnitude)","%s");
     }
-    fVar20 = fVar12 / fVar20;
-    local_1a8.v[0] = local_1a8.v[0] * fVar20;
-    local_1a8.v[1] = local_1a8.v[1] * fVar20;
-    local_1a8.v[2] = local_1a8.v[2] * fVar20;
+    fVar18 = fVar11 / fVar18;
+    local_1a8.v[0] = local_1a8.v[0] * fVar18;
+    local_1a8.v[1] = local_1a8.v[1] * fVar18;
+    local_1a8.v[2] = local_1a8.v[2] * fVar18;
   }
-  uVar10 = local_1a8.v[2];
+  uVar9 = local_1a8.v[2];
   if (!bVar5) {
-    G_VehicleHeli_CheckHorizontalVelocityToGoal(param_1,&local_198,auVar19._0_4_,&local_1a8);
-    fVar12 = auVar21._0_4_;
-    uVar10 = local_1a8.v[2];
-    if (((fVar9 != fVar15) && (fVar20 = (param_1->vel).v[2], 0.001 <= ABS(local_1a8.v[2]))) &&
-       ((0.001 <= ABS(fVar20) && ((fVar20 * local_1a8.v[2] < fVar15 && (fVar15 < fVar20 * fVar9)))))
+    G_VehicleHeli_CheckHorizontalVelocityToGoal(pathPos,&local_198,auVar17._0_4_,&local_1a8);
+    fVar11 = auVar19._0_4_;
+    uVar9 = local_1a8.v[2];
+    if (((fVar8 != fVar14) && (fVar18 = (pathPos->vel).v[2], 0.001 <= ABS(local_1a8.v[2]))) &&
+       ((0.001 <= ABS(fVar18) && ((fVar18 * local_1a8.v[2] < fVar14 && (fVar14 < fVar18 * fVar8)))))
        ) {
-      fVar8 = G_Vehicle_GetDeltaTime();
-      fVar12 = auVar21._0_4_;
-      fVar9 = (2.0 / fVar20) * fVar9;
-      if (fVar9 < -((fVar8 * fVar20) / (float)uVar10)) {
-        if (fVar9 == fVar15) {
+      fVar7 = G_Vehicle_GetDeltaTime();
+      fVar11 = auVar19._0_4_;
+      fVar8 = (2.0 / fVar18) * fVar8;
+      if (fVar8 < -((fVar7 * fVar18) / (float)uVar9)) {
+        if (fVar8 == fVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                              0x25a,ASSERT_TYPE_ASSERT,"(desiredStoppingTime)","%s");
         }
-        fVar9 = -((fVar8 * fVar20) / fVar9);
-        if ((float)uVar10 * (float)uVar10 < fVar9 * fVar9) {
-          fVar12 = fVar8 * param_1->manualAccel * 3.0;
-          fVar20 = (float)uVar10;
-          uVar10 = I_fclamp(fVar9,-fVar12,fVar12);
-          fVar12 = auVar21._0_4_;
-          (param_1->vel).v[2] = ((float)uVar10 - fVar20) + (param_1->vel).v[2];
+        fVar8 = -((fVar7 * fVar18) / fVar8);
+        if ((float)uVar9 * (float)uVar9 < fVar8 * fVar8) {
+          fVar11 = fVar7 * pathPos->manualAccel * 3.0;
+          fVar18 = (float)uVar9;
+          uVar9 = I_fclamp(fVar8,-fVar11,fVar11);
+          fVar11 = auVar19._0_4_;
+          (pathPos->vel).v[2] = ((float)uVar9 - fVar18) + (pathPos->vel).v[2];
         }
       }
     }
   }
-  fVar9 = (float)uVar10 + fVar6;
-  (param_1->vel).v[2] = fVar9;
-  fVar20 = fVar18 + local_1a8.v[0];
-  (param_1->vel).v[0] = fVar20;
-  fVar8 = local_1a8.v[1] + fVar14;
-  (param_1->vel).v[1] = fVar8;
-  param_1->speed = SQRT(fVar8 * fVar8 + fVar20 * fVar20 + fVar9 * fVar9);
-  fVar9 = (local_1a8.v[0] - (param_1->accel).v[0]) * 0.5 + (param_1->accel).v[0];
-  (param_1->accel).v[0] = fVar9;
-  fVar20 = (local_1a8.v[1] - (param_1->accel).v[1]) * 0.5 + (param_1->accel).v[1];
-  (param_1->accel).v[1] = fVar20;
-  fVar8 = ((float)uVar10 - (param_1->accel).v[2]) * 0.5 + (param_1->accel).v[2];
-  fVar11 = SQRT(fVar9 * fVar9 + fVar20 * fVar20 + fVar8 * fVar8);
-  (param_1->accel).v[2] = fVar8;
-  if ((fVar12 < fVar11) && (param_1->stopAtGoal == 0)) {
-    fVar12 = fVar12 / fVar11;
-    (param_1->accel).v[0] = fVar9 * fVar12;
-    (param_1->accel).v[2] = fVar12 * fVar8;
-    (param_1->accel).v[1] = fVar12 * fVar20;
+  fVar8 = (float)uVar9 + fVar6;
+  (pathPos->vel).v[2] = fVar8;
+  fVar18 = fVar16 + local_1a8.v[0];
+  (pathPos->vel).v[0] = fVar18;
+  fVar7 = local_1a8.v[1] + fVar13;
+  (pathPos->vel).v[1] = fVar7;
+  pathPos->speed = SQRT(fVar7 * fVar7 + fVar18 * fVar18 + fVar8 * fVar8);
+  fVar8 = (local_1a8.v[0] - (pathPos->accel).v[0]) * 0.5 + (pathPos->accel).v[0];
+  (pathPos->accel).v[0] = fVar8;
+  fVar18 = (local_1a8.v[1] - (pathPos->accel).v[1]) * 0.5 + (pathPos->accel).v[1];
+  (pathPos->accel).v[1] = fVar18;
+  fVar7 = ((float)uVar9 - (pathPos->accel).v[2]) * 0.5 + (pathPos->accel).v[2];
+  fVar10 = SQRT(fVar8 * fVar8 + fVar18 * fVar18 + fVar7 * fVar7);
+  (pathPos->accel).v[2] = fVar7;
+  if ((fVar11 < fVar10) && (pathPos->stopAtGoal == 0)) {
+    fVar11 = fVar11 / fVar10;
+    (pathPos->accel).v[0] = fVar8 * fVar11;
+    (pathPos->accel).v[2] = fVar11 * fVar7;
+    (pathPos->accel).v[1] = fVar11 * fVar18;
   }
-  fVar9 = (fVar18 + (param_1->vel).v[0]) * 0.5;
-  fVar12 = (fVar6 + (param_1->vel).v[2]) * 0.5;
-  fVar20 = (fVar14 + (param_1->vel).v[1]) * 0.5;
-  fVar8 = G_Vehicle_GetDeltaTime();
-  if (fVar7 < fVar8) {
-    fVar8 = fVar8 - fVar7;
-    (param_1->origin).v[0] = fVar8 * fVar18 + (param_1->origin).v[0];
-    (param_1->origin).v[1] = fVar8 * fVar14 + (param_1->origin).v[1];
-    (param_1->origin).v[2] = fVar8 * fVar6 + (param_1->origin).v[2];
+  fVar8 = (fVar16 + (pathPos->vel).v[0]) * 0.5;
+  fVar11 = (fVar6 + (pathPos->vel).v[2]) * 0.5;
+  fVar18 = (fVar13 + (pathPos->vel).v[1]) * 0.5;
+  fVar7 = G_Vehicle_GetDeltaTime();
+  if (dt < fVar7) {
+    fVar7 = fVar7 - dt;
+    (pathPos->origin).v[0] = fVar7 * fVar16 + (pathPos->origin).v[0];
+    (pathPos->origin).v[1] = fVar7 * fVar13 + (pathPos->origin).v[1];
+    (pathPos->origin).v[2] = fVar7 * fVar6 + (pathPos->origin).v[2];
   }
-  local_188.v[0] = (param_1->origin).v[0];
-  local_188.v[1] = (param_1->origin).v[1];
-  local_188.v[2] = (param_1->origin).v[2];
-  (param_1->origin).v[0] = fVar9 * fVar7 + local_188.v[0];
-  (param_1->origin).v[1] = fVar20 * fVar7 + (param_1->origin).v[1];
-  (param_1->origin).v[2] = fVar12 * fVar7 + (param_1->origin).v[2];
-  if (param_1->touchTriggers != false) {
-    G_VehicleHeli_TouchTriggers(param_1->ent);
+  local_188.v[0] = (pathPos->origin).v[0];
+  local_188.v[1] = (pathPos->origin).v[1];
+  local_188.v[2] = (pathPos->origin).v[2];
+  (pathPos->origin).v[0] = fVar8 * dt + local_188.v[0];
+  (pathPos->origin).v[1] = fVar18 * dt + (pathPos->origin).v[1];
+  (pathPos->origin).v[2] = fVar11 * dt + (pathPos->origin).v[2];
+  if (pathPos->touchTriggers != false) {
+    G_VehicleHeli_TouchTriggers(pathPos->ent);
   }
-  if (param_1->breakGlass != false) {
-    pgVar2 = param_1->ent;
+  if (pathPos->breakGlass != false) {
+    pgVar2 = pathPos->ent;
     if (pgVar2 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                          0x33c,ASSERT_TYPE_ASSERT,"( ent )","%s");
     }
-    auVar16 = vmaxss_avx(ZEXT416((uint)(pgVar2->r).box.halfSize.v[1]),
+    auVar15 = vmaxss_avx(ZEXT416((uint)(pgVar2->r).box.halfSize.v[1]),
                          ZEXT416((uint)(pgVar2->r).box.halfSize.v[0]));
-    auVar16 = vmaxss_avx(auVar16,ZEXT416((uint)(pgVar2->r).box.halfSize.v[2]));
-    local_14c = auVar16._0_4_;
-    local_158.v[0] = fVar15;
-    local_158.v[1] = fVar15;
-    local_158.v[2] = fVar15;
+    auVar15 = vmaxss_avx(auVar15,ZEXT416((uint)(pgVar2->r).box.halfSize.v[2]));
+    local_14c = auVar15._0_4_;
+    local_158.v[0] = fVar14;
+    local_158.v[1] = fVar14;
+    local_158.v[2] = fVar14;
     local_148 = local_14c;
     local_144 = local_14c;
-    G_Main_TraceCapsule(&local_138,&local_188,&param_1->origin,(Bounds *)&local_158._s_1,
-                        (int)(param_1->ent->s).number,0x10);
-    auVar19 = ZEXT464(0x3f800000);
+    G_Main_TraceCapsule(&local_138,&local_188,&pathPos->origin,(Bounds *)&local_158._s_1,
+                        (int)(pathPos->ent->s).number,0x10);
+    auVar17 = ZEXT464(0x3f800000);
     if ((local_138.fraction < 1.0) && (uVar3 = Trace_GetGlassHitId(&local_138), uVar3 != 0)) {
-      fVar9 = (param_1->vel).v[1];
-      fVar15 = (param_1->vel).v[0];
-      fVar6 = (param_1->vel).v[2];
-      auVar13 = ZEXT416((uint)SQRT(fVar15 * fVar15 + fVar9 * fVar9 + fVar6 * fVar6));
-      auVar16 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-      auVar16 = vblendvps_avx(auVar13,auVar19._0_16_,auVar16);
-      fVar14 = auVar19._0_4_ / auVar16._0_4_;
-      local_178.v[0] = fVar15 * fVar14;
-      local_178.v[2] = fVar6 * fVar14;
-      local_178.v[1] = fVar9 * fVar14;
-      G_Glass_DestroyPiece(uVar3 - 1,&param_1->origin,&local_178);
+      fVar8 = (pathPos->vel).v[1];
+      fVar14 = (pathPos->vel).v[0];
+      fVar6 = (pathPos->vel).v[2];
+      auVar12 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar8 * fVar8 + fVar6 * fVar6));
+      auVar15 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
+      auVar15 = vblendvps_avx(auVar12,auVar17._0_16_,auVar15);
+      fVar13 = auVar17._0_4_ / auVar15._0_4_;
+      local_178.v[0] = fVar14 * fVar13;
+      local_178.v[2] = fVar6 * fVar13;
+      local_178.v[1] = fVar8 * fVar13;
+      G_Glass_DestroyPiece(uVar3 - 1,&pathPos->origin,&local_178);
     }
   }
-  G_VehicleHeli_UpdateMoveOrientation(param_1,&local_168,fVar17);
+  G_VehicleHeli_UpdateMoveOrientation(pathPos,&local_168,distToGoal);
   return;
 }
 
@@ -1467,7 +1471,7 @@ LAB_140d375b6:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_UpdateAiMoveInternal(HeliPathPos *param_1)
+void __cdecl G_VehicleHeli_UpdateAiMoveInternal(HeliPathPos *pathPos)
 
 {
   gentity_s *pgVar1;
@@ -1487,37 +1491,37 @@ void __cdecl G_VehicleHeli_UpdateAiMoveInternal(HeliPathPos *param_1)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (HeliPathPos *)0x0) {
+  if (pathPos == (HeliPathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x413,
                        ASSERT_TYPE_ASSERT,"(pathPos)","%s");
   }
   uVar7 = 0;
   uVar12 = 0x80000000;
-  if (param_1->moveState == VEH_MOVESTATE_MOVE) {
-    G_VehicleHeli_UpdateMoveToGoal(param_1,&param_1->goalPosition);
+  if (pathPos->moveState == VEH_MOVESTATE_MOVE) {
+    G_VehicleHeli_UpdateMoveToGoal(pathPos,&pathPos->goalPosition);
   }
-  else if (param_1->moveState == VEH_MOVESTATE_HOVER) {
-    fVar10 = (param_1->goalPosition).v[1] + (param_1->hover).hoverGoalPos.v[1];
-    fVar11 = (param_1->goalPosition).v[0] + (param_1->hover).hoverGoalPos.v[0];
-    fVar9 = (param_1->goalPosition).v[2] + (param_1->hover).hoverGoalPos.v[2];
+  else if (pathPos->moveState == VEH_MOVESTATE_HOVER) {
+    fVar10 = (pathPos->goalPosition).v[1] + (pathPos->hover).hoverGoalPos.v[1];
+    fVar11 = (pathPos->goalPosition).v[0] + (pathPos->hover).hoverGoalPos.v[0];
+    fVar9 = (pathPos->goalPosition).v[2] + (pathPos->hover).hoverGoalPos.v[2];
     local_78.v[0] = fVar11;
     local_78.v[1] = fVar10;
     local_78.v[2] = fVar9;
-    G_VehicleHeli_UpdateMoveToGoal(param_1,&local_78);
-    fVar10 = fVar10 - (param_1->origin).v[1];
-    fVar11 = fVar11 - (param_1->origin).v[0];
-    fVar9 = fVar9 - (param_1->origin).v[2];
-    fVar8 = (param_1->hover).hoverRadius;
+    G_VehicleHeli_UpdateMoveToGoal(pathPos,&local_78);
+    fVar10 = fVar10 - (pathPos->origin).v[1];
+    fVar11 = fVar11 - (pathPos->origin).v[0];
+    fVar9 = fVar9 - (pathPos->origin).v[2];
+    fVar8 = (pathPos->hover).hoverRadius;
     if (fVar10 * fVar10 + fVar11 * fVar11 + fVar9 * fVar9 < fVar8 * fVar8 * 0.0625) {
       if (fVar8 == 0.0) {
-        *(undefined8 *)&(param_1->hover).hoverGoalPos = 0;
-        (param_1->hover).hoverGoalPos.v[2] = 0.0;
+        *(undefined8 *)&(pathPos->hover).hoverGoalPos = 0;
+        (pathPos->hover).hoverGoalPos.v[2] = 0.0;
       }
       else {
         pvVar6 = &local_78;
         do {
-          fVar8 = (param_1->hover).hoverRadius;
+          fVar8 = (pathPos->hover).hoverRadius;
           fVar8 = G_flrand((float)((uint)fVar8 ^ uVar12),fVar8);
           if (2 < uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -1530,16 +1534,16 @@ void __cdecl G_VehicleHeli_UpdateAiMoveInternal(HeliPathPos *param_1)
           pvVar6 = (vec3_t *)(pvVar6->v + 1);
           uVar7 = uVar7 + 1;
         } while ((int)uVar7 < 3);
-        (param_1->hover).hoverGoalPos.v[0] =
-             local_78.v[0] - (param_1->hover).hoverGoalPos.v[0] * 0.5;
-        (param_1->hover).hoverGoalPos.v[1] =
-             local_78.v[1] - (param_1->hover).hoverGoalPos.v[1] * 0.5;
-        (param_1->hover).hoverGoalPos.v[2] =
-             local_78.v[2] - (param_1->hover).hoverGoalPos.v[2] * 0.5;
+        (pathPos->hover).hoverGoalPos.v[0] =
+             local_78.v[0] - (pathPos->hover).hoverGoalPos.v[0] * 0.5;
+        (pathPos->hover).hoverGoalPos.v[1] =
+             local_78.v[1] - (pathPos->hover).hoverGoalPos.v[1] * 0.5;
+        (pathPos->hover).hoverGoalPos.v[2] =
+             local_78.v[2] - (pathPos->hover).hoverGoalPos.v[2] * 0.5;
       }
     }
   }
-  pgVar1 = param_1->ent;
+  pgVar1 = pathPos->ent;
   iVar3 = EntHandle::isDefined(&(pgVar1->r).ownerNum);
   if (iVar3 != 0) {
     pgVar4 = EntHandle::ent(&(pgVar1->r).ownerNum);
@@ -1593,15 +1597,15 @@ void __cdecl G_VehicleHeli_UpdateAiMoveInternal(HeliPathPos *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathSetGoalPos(HeliPathPos *param_1,vec3_t *param_2,bool param_3)
+void __cdecl G_VehicleHeli_PathSetGoalPos(HeliPathPos *pathPos,vec3_t *goal,bool stop)
 
 {
-  (param_1->goalPosition).v[0] = param_2->v[0];
-  (param_1->goalPosition).v[1] = param_2->v[1];
-  (param_1->goalPosition).v[2] = param_2->v[2];
-  param_1->stopAtGoal = (uint)param_3;
-  param_1->moveState = VEH_MOVESTATE_MOVE;
-  param_1->stopping = 0;
+  (pathPos->goalPosition).v[0] = goal->v[0];
+  (pathPos->goalPosition).v[1] = goal->v[1];
+  (pathPos->goalPosition).v[2] = goal->v[2];
+  pathPos->stopAtGoal = (uint)stop;
+  pathPos->moveState = VEH_MOVESTATE_MOVE;
+  pathPos->stopping = 0;
   return;
 }
 
@@ -1623,7 +1627,7 @@ void __cdecl G_VehicleHeli_PathSetGoalPos(HeliPathPos *param_1,vec3_t *param_2,b
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathSetAirResistance(HeliPathPos *param_1,float param_2)
+void __cdecl G_VehicleHeli_PathSetAirResistance(HeliPathPos *pathPos,float speed)
 
 {
   undefined1 auVar1 [16];
@@ -1631,9 +1635,9 @@ void __cdecl G_VehicleHeli_PathSetAirResistance(HeliPathPos *param_1,float param
   undefined1 auVar2 [64];
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_2;
+  auVar2._0_4_ = speed;
   auVar1 = vmaxss_avx(auVar2._0_16_,ZEXT416(0x3f800000));
-  param_1->maxDragSpeed = auVar1._0_4_ * 17.6;
+  pathPos->maxDragSpeed = auVar1._0_4_ * 17.6;
   return;
 }
 
@@ -1655,7 +1659,7 @@ void __cdecl G_VehicleHeli_PathSetAirResistance(HeliPathPos *param_1,float param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathSetSpeed(HeliPathPos *param_1,float param_2,float param_3)
+void __cdecl G_VehicleHeli_PathSetSpeed(HeliPathPos *pathPos,float speed,float accel)
 
 {
   float fVar1;
@@ -1666,23 +1670,23 @@ void __cdecl G_VehicleHeli_PathSetSpeed(HeliPathPos *param_1,float param_2,float
   undefined1 auVar5 [16];
   
   auVar3._4_60_ = in_register_00001244;
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = speed;
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar4 = vmaxss_avx(auVar3._0_16_,auVar4);
-  fVar1 = param_3 * 17.6;
+  fVar1 = accel * 17.6;
   auVar5 = ZEXT416((uint)fVar1);
   fVar2 = auVar4._0_4_ * 17.6;
-  param_1->manualSpeed = fVar2;
-  param_1->manualAccel = fVar1;
+  pathPos->manualSpeed = fVar2;
+  pathPos->manualAccel = fVar1;
   if (fVar1 <= 0.0) {
-    param_1->manualAccel = 17.6;
+    pathPos->manualAccel = 17.6;
     auVar5 = SUB6416(ZEXT464(0x418ccccd),0);
   }
-  if (param_1->speed < fVar2) {
+  if (pathPos->speed < fVar2) {
     auVar4 = vcmpss_avx(ZEXT416((uint)fVar2),auVar5,1);
-    auVar4 = vblendvps_avx(ZEXT416((uint)param_1->manualAccel),ZEXT416((uint)fVar2),auVar4);
-    param_1->manualAccel = auVar4._0_4_;
+    auVar4 = vblendvps_avx(ZEXT416((uint)pathPos->manualAccel),ZEXT416((uint)fVar2),auVar4);
+    pathPos->manualAccel = auVar4._0_4_;
   }
   return;
 }
@@ -1705,7 +1709,7 @@ void __cdecl G_VehicleHeli_PathSetSpeed(HeliPathPos *param_1,float param_2,float
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathSetSpeedAccel(HeliPathPos *param_1,float param_2,float param_3)
+void __cdecl G_VehicleHeli_PathSetSpeedAccel(HeliPathPos *pathPos,float speed,float accel)
 
 {
   undefined1 auVar1 [16];
@@ -1717,22 +1721,22 @@ void __cdecl G_VehicleHeli_PathSetSpeedAccel(HeliPathPos *param_1,float param_2,
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar1._4_12_ = in_register_00001244;
-  auVar1._0_4_ = param_2;
+  auVar1._0_4_ = speed;
   auVar1 = vmaxss_avx(auVar1,auVar4);
   fVar2 = auVar1._0_4_ * 17.6;
-  fVar3 = param_3 * 17.6;
-  param_1->manualSpeed = fVar2;
-  param_1->manualAccel = fVar3;
+  fVar3 = accel * 17.6;
+  pathPos->manualSpeed = fVar2;
+  pathPos->manualAccel = fVar3;
   if (fVar3 <= 0.0) {
-    param_1->manualAccel = 17.6;
+    pathPos->manualAccel = 17.6;
     fVar3 = 17.6;
   }
-  if ((param_1->speed < fVar2) && (fVar2 < fVar3)) {
-    param_1->manualDecel = fVar2 * 0.5;
-    param_1->manualAccel = fVar2;
+  if ((pathPos->speed < fVar2) && (fVar2 < fVar3)) {
+    pathPos->manualDecel = fVar2 * 0.5;
+    pathPos->manualAccel = fVar2;
     return;
   }
-  param_1->manualDecel = fVar3 * 0.5;
+  pathPos->manualDecel = fVar3 * 0.5;
   return;
 }
 
@@ -1755,7 +1759,7 @@ void __cdecl G_VehicleHeli_PathSetSpeedAccel(HeliPathPos *param_1,float param_2,
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_VehicleHeli_PathSetSpeedAccelDecel(HeliPathPos *param_1,float param_2,float param_3,float param_4)
+G_VehicleHeli_PathSetSpeedAccelDecel(HeliPathPos *pathPos,float speed,float accel,float decel)
 
 {
   float fVar1;
@@ -1766,27 +1770,27 @@ G_VehicleHeli_PathSetSpeedAccelDecel(HeliPathPos *param_1,float param_2,float pa
   undefined1 auVar5 [16];
   
   auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
+  auVar4._0_4_ = speed;
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
   auVar3 = vmaxss_avx(auVar4._0_16_,auVar5);
-  fVar1 = param_3 * 17.6;
+  fVar1 = accel * 17.6;
   fVar2 = auVar3._0_4_ * 17.6;
-  param_1->manualSpeed = fVar2;
-  param_1->manualAccel = fVar1;
+  pathPos->manualSpeed = fVar2;
+  pathPos->manualAccel = fVar1;
   auVar3 = ZEXT416((uint)fVar1);
   if (fVar1 <= 0.0) {
-    param_1->manualAccel = 17.6;
+    pathPos->manualAccel = 17.6;
     auVar3 = SUB6416(ZEXT464(0x418ccccd),0);
   }
-  if (param_1->speed < fVar2) {
+  if (pathPos->speed < fVar2) {
     auVar3 = vcmpss_avx(ZEXT416((uint)fVar2),auVar3,1);
-    auVar3 = vblendvps_avx(ZEXT416((uint)param_1->manualAccel),ZEXT416((uint)fVar2),auVar3);
-    param_1->manualAccel = auVar3._0_4_;
+    auVar3 = vblendvps_avx(ZEXT416((uint)pathPos->manualAccel),ZEXT416((uint)fVar2),auVar3);
+    pathPos->manualAccel = auVar3._0_4_;
   }
-  auVar3 = vcmpss_avx(ZEXT416((uint)(param_4 * 17.6)),auVar5,2);
-  auVar3 = vblendvps_avx(ZEXT416((uint)(param_4 * 17.6)),SUB6416(ZEXT464(0x418ccccd),0),auVar3);
-  param_1->manualDecel = auVar3._0_4_;
+  auVar3 = vcmpss_avx(ZEXT416((uint)(decel * 17.6)),auVar5,2);
+  auVar3 = vblendvps_avx(ZEXT416((uint)(decel * 17.6)),SUB6416(ZEXT464(0x418ccccd),0),auVar3);
+  pathPos->manualDecel = auVar3._0_4_;
   return;
 }
 
@@ -1808,11 +1812,11 @@ G_VehicleHeli_PathSetSpeedAccelDecel(HeliPathPos *param_1,float param_2,float pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathClearTargetYaw(HeliPathPos *param_1)
+void __cdecl G_VehicleHeli_PathClearTargetYaw(HeliPathPos *pathPos)
 
 {
-  param_1->targetYaw = 0.0;
-  param_1->hasTargetYaw = 0;
+  pathPos->targetYaw = 0.0;
+  pathPos->hasTargetYaw = 0;
   return;
 }
 
@@ -1834,11 +1838,11 @@ void __cdecl G_VehicleHeli_PathClearTargetYaw(HeliPathPos *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathClearGoalYaw(HeliPathPos *param_1)
+void __cdecl G_VehicleHeli_PathClearGoalYaw(HeliPathPos *pathPos)
 
 {
-  param_1->goalYaw = 0.0;
-  param_1->hasGoalYaw = 0;
+  pathPos->goalYaw = 0.0;
+  pathPos->hasGoalYaw = 0;
   return;
 }
 
@@ -1860,11 +1864,11 @@ void __cdecl G_VehicleHeli_PathClearGoalYaw(HeliPathPos *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathSetTargetYaw(HeliPathPos *param_1,float param_2)
+void __cdecl G_VehicleHeli_PathSetTargetYaw(HeliPathPos *pathPos,float yaw)
 
 {
-  param_1->targetYaw = param_2;
-  param_1->hasTargetYaw = 1;
+  pathPos->targetYaw = yaw;
+  pathPos->hasTargetYaw = 1;
   return;
 }
 
@@ -1886,11 +1890,11 @@ void __cdecl G_VehicleHeli_PathSetTargetYaw(HeliPathPos *param_1,float param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathSetGoalYaw(HeliPathPos *param_1,float param_2)
+void __cdecl G_VehicleHeli_PathSetGoalYaw(HeliPathPos *pathPos,float yaw)
 
 {
-  param_1->goalYaw = param_2;
-  param_1->hasGoalYaw = 1;
+  pathPos->goalYaw = yaw;
+  pathPos->hasGoalYaw = 1;
   return;
 }
 
@@ -1914,31 +1918,31 @@ void __cdecl G_VehicleHeli_PathSetGoalYaw(HeliPathPos *param_1,float param_2)
 
 void __cdecl
 G_VehicleHeli_PathSetYawSpeed
-          (HeliPathPos *param_1,float param_2,float param_3,float param_4,float param_5)
+          (HeliPathPos *pathPos,float speed,float accel,float decel,float overshootPercent)
 
 {
   float fVar1;
   
-  if (param_1 == (HeliPathPos *)0x0) {
+  if (pathPos == (HeliPathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x472,
                        ASSERT_TYPE_ASSERT,"(pathPos)","%s");
   }
-  if (param_2 < 0.0) {
+  if (speed < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x473,
                        ASSERT_TYPE_ASSERT,"(speed >= 0)","%s");
   }
-  if (param_3 < 0.0) {
+  if (accel < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x474,
                        ASSERT_TYPE_ASSERT,"(accel >= 0)","%s");
   }
-  (param_1->maxAngleVel).v[1] = param_2;
-  param_1->yawAccel = param_3;
-  param_1->yawDecel = param_4;
-  fVar1 = I_fclamp(param_5,0.0,1.0);
-  param_1->yawOverShoot = fVar1;
+  (pathPos->maxAngleVel).v[1] = speed;
+  pathPos->yawAccel = accel;
+  pathPos->yawDecel = decel;
+  fVar1 = I_fclamp(overshootPercent,0.0,1.0);
+  pathPos->yawOverShoot = fVar1;
   return;
 }
 
@@ -1960,54 +1964,54 @@ G_VehicleHeli_PathSetYawSpeed
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathSetYawSpeedMode(HeliPathPos *param_1,char *param_2)
+void __cdecl G_VehicleHeli_PathSetYawSpeedMode(HeliPathPos *pathPos,char *yawMode)
 
 {
   int iVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
+  float speed;
+  float accel;
+  float decel;
   
-  if (param_1 == (HeliPathPos *)0x0) {
+  if (pathPos == (HeliPathPos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x47f,
                        ASSERT_TYPE_ASSERT,"(pathPos)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (yawMode == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x480,
                        ASSERT_TYPE_ASSERT,"(yawMode)","%s");
   }
-  iVar1 = I_strcmp(param_2,"instant");
+  iVar1 = I_strcmp(yawMode,"instant");
   if (iVar1 == 0) {
-    fVar2 = 290.0;
-    fVar3 = 245.0;
-    fVar4 = 222.5;
+    speed = 290.0;
+    accel = 245.0;
+    decel = 222.5;
   }
   else {
-    iVar1 = I_strcmp(param_2,"faster");
+    iVar1 = I_strcmp(yawMode,"faster");
     if (iVar1 == 0) {
-      fVar2 = 180.0;
-      fVar3 = 90.0;
+      speed = 180.0;
+      accel = 90.0;
     }
     else {
-      iVar1 = I_strcmp(param_2,"fast");
+      iVar1 = I_strcmp(yawMode,"fast");
       if (iVar1 != 0) {
-        iVar1 = I_strcmp(param_2,"slow");
+        iVar1 = I_strcmp(yawMode,"slow");
         if (iVar1 == 0) {
-          fVar2 = 15.0;
-          fVar3 = 5.0;
-          fVar4 = 15.0;
+          speed = 15.0;
+          accel = 5.0;
+          decel = 15.0;
           goto LAB_140d345ae;
         }
       }
-      fVar3 = 45.0;
-      fVar2 = 90.0;
+      accel = 45.0;
+      speed = 90.0;
     }
-    fVar4 = 22.5;
+    decel = 22.5;
   }
 LAB_140d345ae:
-  G_VehicleHeli_PathSetYawSpeed(param_1,fVar2,fVar3,fVar4,0.0);
+  G_VehicleHeli_PathSetYawSpeed(pathPos,speed,accel,decel,0.0);
   return;
 }
 
@@ -2029,7 +2033,7 @@ LAB_140d345ae:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathSetGoal(HeliPathPos *param_1,HeliPathNodeData *param_2)
+void __cdecl G_VehicleHeli_PathSetGoal(HeliPathPos *pathPos,HeliPathNodeData *node)
 
 {
   float fVar1;
@@ -2039,100 +2043,100 @@ void __cdecl G_VehicleHeli_PathSetGoal(HeliPathPos *param_1,HeliPathNodeData *pa
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  if (param_2->setAirResistance != false) {
-    auVar5 = vmaxss_avx(ZEXT416((uint)param_2->airResistance),ZEXT416(0x3f800000));
-    param_1->maxDragSpeed = auVar5._0_4_ * 17.6;
+  if (node->setAirResistance != false) {
+    auVar5 = vmaxss_avx(ZEXT416((uint)node->airResistance),ZEXT416(0x3f800000));
+    pathPos->maxDragSpeed = auVar5._0_4_ * 17.6;
   }
-  if (param_2->setSpeed != false) {
-    if (param_2->hasAccel == false) {
-      auVar5 = vmaxss_avx(ZEXT416((uint)(param_2->speed * 0.25)),ZEXT416(0x41700000));
+  if (node->setSpeed != false) {
+    if (node->hasAccel == false) {
+      auVar5 = vmaxss_avx(ZEXT416((uint)(node->speed * 0.25)),ZEXT416(0x41700000));
       auVar5 = vminss_avx(auVar5,ZEXT416(0x41c80000));
       fVar4 = auVar5._0_4_;
     }
     else {
-      fVar4 = param_2->accel;
+      fVar4 = node->accel;
     }
     fVar4 = fVar4 * 17.6;
-    if (param_2->hasDecel == false) {
+    if (node->hasDecel == false) {
       auVar5._0_12_ = ZEXT812(0);
       auVar5._12_4_ = 0;
-      auVar5 = vmaxss_avx(ZEXT416((uint)param_2->speed),auVar5);
+      auVar5 = vmaxss_avx(ZEXT416((uint)node->speed),auVar5);
       fVar1 = auVar5._0_4_ * 17.6;
-      param_1->manualSpeed = fVar1;
-      param_1->manualAccel = fVar4;
+      pathPos->manualSpeed = fVar1;
+      pathPos->manualAccel = fVar4;
       auVar5 = ZEXT416((uint)fVar4);
       if (fVar4 <= 0.0) {
-        param_1->manualAccel = 17.6;
+        pathPos->manualAccel = 17.6;
         auVar5 = SUB6416(ZEXT464(0x418ccccd),0);
       }
       fVar4 = auVar5._0_4_;
-      if ((param_1->speed < fVar1) && (fVar1 < fVar4)) {
-        param_1->manualAccel = fVar1;
+      if ((pathPos->speed < fVar1) && (fVar1 < fVar4)) {
+        pathPos->manualAccel = fVar1;
         fVar4 = fVar1;
       }
-      param_1->manualDecel = fVar4 * 0.5;
+      pathPos->manualDecel = fVar4 * 0.5;
     }
     else {
       auVar6._0_12_ = ZEXT812(0);
       auVar6._12_4_ = 0;
-      auVar5 = vmaxss_avx(ZEXT416((uint)param_2->speed),auVar6);
+      auVar5 = vmaxss_avx(ZEXT416((uint)node->speed),auVar6);
       fVar2 = auVar5._0_4_ * 17.6;
-      fVar1 = param_2->decel;
-      param_1->manualSpeed = fVar2;
-      param_1->manualAccel = fVar4;
+      fVar1 = node->decel;
+      pathPos->manualSpeed = fVar2;
+      pathPos->manualAccel = fVar4;
       auVar5 = ZEXT416((uint)fVar4);
       if (fVar4 <= 0.0) {
-        param_1->manualAccel = 17.6;
+        pathPos->manualAccel = 17.6;
         auVar5 = SUB6416(ZEXT464(0x418ccccd),0);
       }
-      if (param_1->speed < fVar2) {
+      if (pathPos->speed < fVar2) {
         auVar5 = vcmpss_avx(ZEXT416((uint)fVar2),auVar5,1);
-        auVar5 = vblendvps_avx(ZEXT416((uint)param_1->manualAccel),ZEXT416((uint)fVar2),auVar5);
-        param_1->manualAccel = auVar5._0_4_;
+        auVar5 = vblendvps_avx(ZEXT416((uint)pathPos->manualAccel),ZEXT416((uint)fVar2),auVar5);
+        pathPos->manualAccel = auVar5._0_4_;
       }
       fVar1 = fVar1 * 17.6;
-      param_1->manualDecel = fVar1;
+      pathPos->manualDecel = fVar1;
       if (fVar1 <= 0.0) {
-        param_1->manualDecel = 17.6;
+        pathPos->manualDecel = 17.6;
       }
     }
   }
   iVar3 = 0;
-  if ((((param_2->stopNode != false) || (param_2->unload != false)) || (param_2->flagWait != false))
-     || ((param_2->endOfPath != false || (param_2->hasDelay != false)))) {
+  if ((((node->stopNode != false) || (node->unload != false)) || (node->flagWait != false)) ||
+     ((node->endOfPath != false || (node->hasDelay != false)))) {
     iVar3 = 1;
   }
-  if (param_2->setGoalYaw == false) {
-    if ((param_2->goalYawDefined == false) && (param_2->angleVehicleDefined == false)) {
-      param_1->goalYaw = 0.0;
-      param_1->targetYaw = 0.0;
-      param_1->hasGoalYaw = 0;
-      param_1->hasTargetYaw = 0;
+  if (node->setGoalYaw == false) {
+    if ((node->goalYawDefined == false) && (node->angleVehicleDefined == false)) {
+      pathPos->goalYaw = 0.0;
+      pathPos->targetYaw = 0.0;
+      pathPos->hasGoalYaw = 0;
+      pathPos->hasTargetYaw = 0;
     }
     else {
-      param_1->goalYaw = 0.0;
-      param_1->hasGoalYaw = 0;
-      param_1->targetYaw = param_2->yaw;
-      param_1->hasTargetYaw = 1;
+      pathPos->goalYaw = 0.0;
+      pathPos->hasGoalYaw = 0;
+      pathPos->targetYaw = node->yaw;
+      pathPos->hasTargetYaw = 1;
     }
   }
   else {
-    if (param_2->goalYawDefined == false) {
+    if (node->goalYawDefined == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                          0x4cc,ASSERT_TYPE_ASSERT,"(node->goalYawDefined)","%s");
     }
-    param_1->targetYaw = 0.0;
-    param_1->hasTargetYaw = 0;
-    param_1->goalYaw = param_2->yaw;
-    param_1->hasGoalYaw = 1;
+    pathPos->targetYaw = 0.0;
+    pathPos->hasTargetYaw = 0;
+    pathPos->goalYaw = node->yaw;
+    pathPos->hasGoalYaw = 1;
   }
-  (param_1->goalPosition).v[0] = (param_2->origin).v[0];
-  (param_1->goalPosition).v[1] = (param_2->origin).v[1];
-  (param_1->goalPosition).v[2] = (param_2->origin).v[2];
-  param_1->stopAtGoal = iVar3;
-  param_1->stopping = 0;
-  param_1->moveState = VEH_MOVESTATE_MOVE;
+  (pathPos->goalPosition).v[0] = (node->origin).v[0];
+  (pathPos->goalPosition).v[1] = (node->origin).v[1];
+  (pathPos->goalPosition).v[2] = (node->origin).v[2];
+  pathPos->stopAtGoal = iVar3;
+  pathPos->stopping = 0;
+  pathPos->moveState = VEH_MOVESTATE_MOVE;
   return;
 }
 
@@ -2154,13 +2158,13 @@ void __cdecl G_VehicleHeli_PathSetGoal(HeliPathPos *param_1,HeliPathNodeData *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl G_VehicleHeli_GetHoverSpeed(HeliPathPos *param_1)
+float __cdecl G_VehicleHeli_GetHoverSpeed(HeliPathPos *pathPos)
 
 {
-  if (param_1->ent->vehicle->useDroneLogic != 0) {
+  if (pathPos->ent->vehicle->useDroneLogic != 0) {
     return 26.4;
   }
-  return (param_1->hover).hoverSpeed;
+  return (pathPos->hover).hoverSpeed;
 }
 
 
@@ -2181,13 +2185,13 @@ float __cdecl G_VehicleHeli_GetHoverSpeed(HeliPathPos *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl G_VehicleHeli_GetHoverAccel(HeliPathPos *param_1)
+float __cdecl G_VehicleHeli_GetHoverAccel(HeliPathPos *pathPos)
 
 {
-  if (param_1->ent->vehicle->useDroneLogic != 0) {
+  if (pathPos->ent->vehicle->useDroneLogic != 0) {
     return 22.88;
   }
-  return (param_1->hover).hoverAccel;
+  return (pathPos->hover).hoverAccel;
 }
 
 
@@ -2208,13 +2212,13 @@ float __cdecl G_VehicleHeli_GetHoverAccel(HeliPathPos *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl G_VehicleHeli_GetHoverDecel(HeliPathPos *param_1)
+float __cdecl G_VehicleHeli_GetHoverDecel(HeliPathPos *pathPos)
 
 {
-  if (param_1->ent->vehicle->useDroneLogic != 0) {
+  if (pathPos->ent->vehicle->useDroneLogic != 0) {
     return 22.88;
   }
-  return (param_1->hover).hoverAccel * 0.5;
+  return (pathPos->hover).hoverAccel * 0.5;
 }
 
 
@@ -2246,46 +2250,46 @@ float __cdecl G_VehicleHeli_GetHoverDecel(HeliPathPos *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_PathFromVeh(HeliPathPos *param_1,Vehicle *param_2)
+void __cdecl G_VehicleHeli_PathFromVeh(HeliPathPos *pathPos,Vehicle *veh)
 
 {
   int iVar1;
   gentity_s *pgVar2;
   VehicleDef *pVVar3;
   
-  iVar1 = EntHandle::isDefined(&param_2->lookAtEnt);
+  iVar1 = EntHandle::isDefined(&veh->lookAtEnt);
   if (iVar1 == 0) {
-    param_1->hasLookAtEnt = false;
+    pathPos->hasLookAtEnt = false;
   }
   else {
-    pgVar2 = EntHandle::ent(&param_2->lookAtEnt);
-    param_1->hasLookAtEnt = true;
-    (param_1->lookAtEntOrigin).v[0] = (pgVar2->r).currentOrigin.v[0];
-    (param_1->lookAtEntOrigin).v[1] = (pgVar2->r).currentOrigin.v[1];
-    (param_1->lookAtEntOrigin).v[2] = (pgVar2->r).currentOrigin.v[2];
+    pgVar2 = EntHandle::ent(&veh->lookAtEnt);
+    pathPos->hasLookAtEnt = true;
+    (pathPos->lookAtEntOrigin).v[0] = (pgVar2->r).currentOrigin.v[0];
+    (pathPos->lookAtEntOrigin).v[1] = (pgVar2->r).currentOrigin.v[1];
+    (pathPos->lookAtEntOrigin).v[2] = (pgVar2->r).currentOrigin.v[2];
   }
-  param_1->manualAccel = param_2->manualAccel;
-  param_1->manualDecel = param_2->manualDecel;
-  param_1->manualSpeed = param_2->manualSpeed;
-  pVVar3 = G_Vehicle_GetServerDef(param_2->defIndex);
-  param_1->vehDefAccel = pVVar3->accel;
-  (param_1->origin).v[0] = (param_2->phys).origin.v[0];
-  (param_1->origin).v[1] = (param_2->phys).origin.v[1];
-  (param_1->origin).v[2] = (param_2->phys).origin.v[2];
-  (param_1->angles).v[0] = (param_2->phys).angles.v[0];
-  (param_1->angles).v[1] = (param_2->phys).angles.v[1];
-  (param_1->angles).v[2] = (param_2->phys).angles.v[2];
-  (param_1->vel).v[0] = (param_2->phys).vel.v[0];
-  (param_1->vel).v[1] = (param_2->phys).vel.v[1];
-  (param_1->vel).v[2] = (param_2->phys).vel.v[2];
-  (param_1->rotVel).v[0] = (param_2->phys).rotVel.v[0];
-  (param_1->rotVel).v[1] = (param_2->phys).rotVel.v[1];
-  (param_1->rotVel).v[2] = (param_2->phys).rotVel.v[2];
-  (param_1->accel).v[0] = (param_2->phys).accel.v[0];
-  (param_1->accel).v[1] = (param_2->phys).accel.v[1];
-  (param_1->accel).v[2] = (param_2->phys).accel.v[2];
-  param_1->speed = param_2->speed;
-  param_1->ent = param_2->ent;
+  pathPos->manualAccel = veh->manualAccel;
+  pathPos->manualDecel = veh->manualDecel;
+  pathPos->manualSpeed = veh->manualSpeed;
+  pVVar3 = G_Vehicle_GetServerDef(veh->defIndex);
+  pathPos->vehDefAccel = pVVar3->accel;
+  (pathPos->origin).v[0] = (veh->phys).origin.v[0];
+  (pathPos->origin).v[1] = (veh->phys).origin.v[1];
+  (pathPos->origin).v[2] = (veh->phys).origin.v[2];
+  (pathPos->angles).v[0] = (veh->phys).angles.v[0];
+  (pathPos->angles).v[1] = (veh->phys).angles.v[1];
+  (pathPos->angles).v[2] = (veh->phys).angles.v[2];
+  (pathPos->vel).v[0] = (veh->phys).vel.v[0];
+  (pathPos->vel).v[1] = (veh->phys).vel.v[1];
+  (pathPos->vel).v[2] = (veh->phys).vel.v[2];
+  (pathPos->rotVel).v[0] = (veh->phys).rotVel.v[0];
+  (pathPos->rotVel).v[1] = (veh->phys).rotVel.v[1];
+  (pathPos->rotVel).v[2] = (veh->phys).rotVel.v[2];
+  (pathPos->accel).v[0] = (veh->phys).accel.v[0];
+  (pathPos->accel).v[1] = (veh->phys).accel.v[1];
+  (pathPos->accel).v[2] = (veh->phys).accel.v[2];
+  pathPos->speed = veh->speed;
+  pathPos->ent = veh->ent;
   return;
 }
 
@@ -2309,7 +2313,7 @@ void __cdecl G_VehicleHeli_PathFromVeh(HeliPathPos *param_1,Vehicle *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_UpdateAiMove(Vehicle *param_1)
+void __cdecl G_VehicleHeli_UpdateAiMove(Vehicle *veh)
 
 {
   if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
@@ -2319,8 +2323,8 @@ void __cdecl G_VehicleHeli_UpdateAiMove(Vehicle *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000140d3579d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(GVehicles::ms_gVehiclesSystem->_padding_ + 0x1f8))
-            (GVehicles::ms_gVehiclesSystem,param_1);
+  (**(code **)(GVehicles::ms_gVehiclesSystem->_padding_ + 0x1f8))(GVehicles::ms_gVehiclesSystem,veh)
+  ;
   return;
 }
 
@@ -2330,7 +2334,7 @@ void __cdecl G_VehicleHeli_UpdateAiMove(Vehicle *param_1)
 // global DVARBOOL_vehHelicopterScaleMovement 14a627270 HighGlobal dvar_t * (8)
 // global DVARFLT_vehHelicopterRightStickDeadzone 14a627260 HighGlobal dvar_t * (8)
 
-void __cdecl G_VehicleHeli_CmdScale(char *param_1,vec4_t *param_2)
+void __cdecl G_VehicleHeli_CmdScale(char *move,vec4_t *outFracs)
 
 {
   dvar_t *pdVar1;
@@ -2344,14 +2348,14 @@ void __cdecl G_VehicleHeli_CmdScale(char *param_1,vec4_t *param_2)
   float fVar9;
   float fVar10;
   
-  if (param_1 == (char *)0x0) {
+  if (move == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x6e9,
                        ASSERT_TYPE_ASSERT,"(move)","%s");
   }
   uVar5 = 0;
-  pvVar6 = param_2;
-  pcVar7 = param_1;
+  pvVar6 = outFracs;
+  pcVar7 = move;
   do {
     if (3 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -2366,10 +2370,10 @@ void __cdecl G_VehicleHeli_CmdScale(char *param_1,vec4_t *param_2)
     pcVar7 = pcVar7 + 1;
   } while ((int)uVar5 < 4);
   uVar5 = 0x7fffffff;
-  if ((*param_1 != '\0') || (param_1[1] != '\0')) {
-    uVar8 = (uint)param_1[1];
-    fVar10 = param_2->v[1];
-    uVar2 = (uint)*param_1;
+  if ((*move != '\0') || (move[1] != '\0')) {
+    uVar8 = (uint)move[1];
+    fVar10 = outFracs->v[1];
+    uVar2 = (uint)*move;
     iVar4 = (uVar2 ^ (int)uVar2 >> 0x1f) - ((int)uVar2 >> 0x1f);
     iVar3 = (uVar8 ^ (int)uVar8 >> 0x1f) - ((int)uVar8 >> 0x1f);
     if (iVar4 < iVar3) {
@@ -2378,8 +2382,8 @@ void __cdecl G_VehicleHeli_CmdScale(char *param_1,vec4_t *param_2)
     if (iVar4 != 0) {
       fVar9 = (float)iVar4 / SQRT((float)(int)(uVar2 * uVar2 + uVar8 * uVar8));
       fVar10 = fVar10 * fVar9;
-      param_2->v[0] = fVar9 * param_2->v[0];
-      param_2->v[1] = fVar10;
+      outFracs->v[0] = fVar9 * outFracs->v[0];
+      outFracs->v[1] = fVar10;
     }
     pdVar1 = DVARFLT_vehHelicopterStrafeDeadzone;
     fVar10 = ABS(fVar10);
@@ -2390,7 +2394,7 @@ void __cdecl G_VehicleHeli_CmdScale(char *param_1,vec4_t *param_2)
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehHelicopterStrafeDeadzone);
     if (fVar10 < (pdVar1->current).value) {
-      param_2->v[1] = 0.0;
+      outFracs->v[1] = 0.0;
     }
     pdVar1 = DVARBOOL_vehHelicopterScaleMovement;
     if (DVARBOOL_vehHelicopterScaleMovement == (dvar_t *)0x0) {
@@ -2400,8 +2404,8 @@ void __cdecl G_VehicleHeli_CmdScale(char *param_1,vec4_t *param_2)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_vehHelicopterScaleMovement);
     if ((pdVar1->current).enabled != false) {
-      fVar9 = (float)((uint)param_2->v[0] & uVar5);
-      fVar10 = (float)((uint)param_2->v[1] & uVar5);
+      fVar9 = (float)((uint)outFracs->v[0] & uVar5);
+      fVar10 = (float)((uint)outFracs->v[1] & uVar5);
       if (1.0 < fVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
@@ -2413,15 +2417,15 @@ void __cdecl G_VehicleHeli_CmdScale(char *param_1,vec4_t *param_2)
                            0x709,ASSERT_TYPE_ASSERT,"(absAxis[1] <= 1.0f)","%s");
       }
       if (fVar9 <= fVar10) {
-        param_2->v[0] = (1.0 - (fVar10 - fVar9)) * param_2->v[0];
+        outFracs->v[0] = (1.0 - (fVar10 - fVar9)) * outFracs->v[0];
       }
       else {
-        param_2->v[1] = (1.0 - (fVar9 - fVar10)) * param_2->v[1];
+        outFracs->v[1] = (1.0 - (fVar9 - fVar10)) * outFracs->v[1];
       }
     }
   }
   pdVar1 = DVARFLT_vehHelicopterRightStickDeadzone;
-  fVar10 = (float)((uint)param_2->v[2] & uVar5);
+  fVar10 = (float)((uint)outFracs->v[2] & uVar5);
   if (DVARFLT_vehHelicopterRightStickDeadzone == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2429,14 +2433,14 @@ void __cdecl G_VehicleHeli_CmdScale(char *param_1,vec4_t *param_2)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehHelicopterRightStickDeadzone);
   if (fVar10 < (pdVar1->current).value) {
-    param_2->v[2] = 0.0;
+    outFracs->v[2] = 0.0;
   }
   pdVar1 = DVARFLT_vehHelicopterRightStickDeadzone;
-  fVar10 = (float)((uint)param_2->v[3] & uVar5);
+  fVar10 = (float)((uint)outFracs->v[3] & uVar5);
   if (DVARFLT_vehHelicopterRightStickDeadzone != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARFLT_vehHelicopterRightStickDeadzone);
     if (fVar10 < (pdVar1->current).value) {
-      param_2->v[3] = 0.0;
+      outFracs->v[3] = 0.0;
     }
     return;
   }
@@ -2478,7 +2482,7 @@ void __cdecl G_VehicleHeli_CmdScale(char *param_1,vec4_t *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_UpdateJitter(VehicleJitter *param_1)
+void __cdecl G_VehicleHeli_UpdateJitter(VehicleJitter *jitter)
 
 {
   dvar_t *pdVar1;
@@ -2488,37 +2492,37 @@ void __cdecl G_VehicleHeli_UpdateJitter(VehicleJitter *param_1)
   vec3_t *pvVar5;
   uint uVar6;
   int iVar7;
+  float deltaTime;
   float fVar8;
   float fVar9;
-  float fVar10;
-  uint uVar11;
+  uint uVar10;
   undefined1 auStackY_c8 [32];
   float local_88 [4];
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (VehicleJitter *)0x0) {
+  if (jitter == (VehicleJitter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x722,
                        ASSERT_TYPE_ASSERT,"(jitter)","%s");
   }
-  if ((param_1->jitterPeriodMin != 0) || (param_1->jitterPeriodMax != 0)) {
-    fVar8 = G_Vehicle_GetDeltaTime();
+  if ((jitter->jitterPeriodMin != 0) || (jitter->jitterPeriodMax != 0)) {
+    deltaTime = G_Vehicle_GetDeltaTime();
     uVar6 = 0;
-    if (param_1->jitterEndTime < level.time) {
-      iVar7 = (int)(fVar8 * 1000.0);
-      iVar2 = param_1->jitterPeriodMin;
-      if (param_1->jitterPeriodMin < iVar7) {
-        param_1->jitterPeriodMin = iVar7;
+    if (jitter->jitterEndTime < level.time) {
+      iVar7 = (int)(deltaTime * 1000.0);
+      iVar2 = jitter->jitterPeriodMin;
+      if (jitter->jitterPeriodMin < iVar7) {
+        jitter->jitterPeriodMin = iVar7;
         iVar2 = iVar7;
       }
-      iVar2 = G_irand(iVar2,param_1->jitterPeriodMax);
-      pvVar5 = &param_1->jitterOffsetRange;
-      uVar11 = 0x80000000;
+      iVar2 = G_irand(iVar2,jitter->jitterPeriodMax);
+      pvVar5 = &jitter->jitterOffsetRange;
+      uVar10 = 0x80000000;
       uVar3 = 0;
-      param_1->jitterEndTime = level.time + iVar2;
+      jitter->jitterEndTime = level.time + iVar2;
       lVar4 = (longlong)local_88 - (longlong)pvVar5;
-      fVar9 = 0.0;
+      fVar8 = 0.0;
       do {
         if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -2527,8 +2531,8 @@ void __cdecl G_VehicleHeli_UpdateJitter(VehicleJitter *param_1)
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        fVar10 = fVar9;
-        if (fVar9 == pvVar5->v[0]) {
+        fVar9 = fVar8;
+        if (fVar8 == pvVar5->v[0]) {
           if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -2552,7 +2556,7 @@ void __cdecl G_VehicleHeli_UpdateJitter(VehicleJitter *param_1)
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar9 = G_flrand((float)((uint)pvVar5->v[0] ^ uVar11),pvVar5->v[0]);
+          fVar8 = G_flrand((float)((uint)pvVar5->v[0] ^ uVar10),pvVar5->v[0]);
           if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -2561,28 +2565,28 @@ void __cdecl G_VehicleHeli_UpdateJitter(VehicleJitter *param_1)
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
         }
-        *(float *)((longlong)pvVar5 + lVar4) = fVar9;
+        *(float *)((longlong)pvVar5 + lVar4) = fVar8;
         pvVar5 = (vec3_t *)((longlong)pvVar5 + 4);
         uVar3 = uVar3 + 1;
-        fVar9 = fVar10;
+        fVar8 = fVar9;
       } while ((int)uVar3 < 3);
-      (param_1->jitterDeltaAccel).v[0] = local_88[0] - (param_1->jitterAccel).v[0];
-      (param_1->jitterDeltaAccel).v[1] = local_88[1] - (param_1->jitterAccel).v[1];
-      (param_1->jitterDeltaAccel).v[2] = local_88[2] - (param_1->jitterAccel).v[2];
+      (jitter->jitterDeltaAccel).v[0] = local_88[0] - (jitter->jitterAccel).v[0];
+      (jitter->jitterDeltaAccel).v[1] = local_88[1] - (jitter->jitterAccel).v[1];
+      (jitter->jitterDeltaAccel).v[2] = local_88[2] - (jitter->jitterAccel).v[2];
       if (iVar2 < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                            0x749,ASSERT_TYPE_ASSERT,"(jitterDelay > 0)","%s");
       }
-      fVar9 = (float)iVar7 / (float)iVar2;
-      (param_1->jitterDeltaAccel).v[0] = fVar9 * (param_1->jitterDeltaAccel).v[0];
-      (param_1->jitterDeltaAccel).v[1] = fVar9 * (param_1->jitterDeltaAccel).v[1];
-      (param_1->jitterDeltaAccel).v[2] = fVar9 * (param_1->jitterDeltaAccel).v[2];
+      fVar8 = (float)iVar7 / (float)iVar2;
+      (jitter->jitterDeltaAccel).v[0] = fVar8 * (jitter->jitterDeltaAccel).v[0];
+      (jitter->jitterDeltaAccel).v[1] = fVar8 * (jitter->jitterDeltaAccel).v[1];
+      (jitter->jitterDeltaAccel).v[2] = fVar8 * (jitter->jitterDeltaAccel).v[2];
     }
-    (param_1->jitterAccel).v[0] = (param_1->jitterDeltaAccel).v[0] + (param_1->jitterAccel).v[0];
-    (param_1->jitterAccel).v[1] = (param_1->jitterAccel).v[1] + (param_1->jitterDeltaAccel).v[1];
-    (param_1->jitterAccel).v[2] = (param_1->jitterAccel).v[2] + (param_1->jitterDeltaAccel).v[2];
-    pvVar5 = &param_1->jitterPos;
+    (jitter->jitterAccel).v[0] = (jitter->jitterDeltaAccel).v[0] + (jitter->jitterAccel).v[0];
+    (jitter->jitterAccel).v[1] = (jitter->jitterAccel).v[1] + (jitter->jitterDeltaAccel).v[1];
+    (jitter->jitterAccel).v[2] = (jitter->jitterAccel).v[2] + (jitter->jitterDeltaAccel).v[2];
+    pvVar5 = &jitter->jitterPos;
     do {
       pdVar1 = DVARFLT_vehHelicopterJitterJerkyness;
       if (DVARFLT_vehHelicopterJitterJerkyness == (dvar_t *)0x0) {
@@ -2606,7 +2610,7 @@ void __cdecl G_VehicleHeli_UpdateJitter(VehicleJitter *param_1)
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar9 = DiffTrack(pvVar5[-1].v[0],pvVar5->v[0],(pdVar1->current).value,fVar8);
+      fVar8 = DiffTrack(pvVar5[-1].v[0],pvVar5->v[0],(pdVar1->current).value,deltaTime);
       if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -2614,7 +2618,7 @@ void __cdecl G_VehicleHeli_UpdateJitter(VehicleJitter *param_1)
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      pvVar5->v[0] = fVar9;
+      pvVar5->v[0] = fVar8;
       pvVar5 = (vec3_t *)((longlong)pvVar5 + 4);
       uVar6 = uVar6 + 1;
     } while ((int)uVar6 < 3);
@@ -2677,7 +2681,7 @@ void __cdecl G_VehicleHeli_UpdateJitter(VehicleJitter *param_1)
 
 void __cdecl
 G_VehicleHeli_CalcAccel
-          (gentity_s *param_1,gentity_s *param_2,char *param_3,vec3_t *param_4,vec3_t *param_5)
+          (gentity_s *ent,gentity_s *player,char *move,vec3_t *outBodyAccel,vec3_t *outRotAccel)
 
 {
   Vehicle *pVVar1;
@@ -2731,17 +2735,17 @@ G_VehicleHeli_CalcAccel
   
   pdVar3 = DVARFLT_vehHelicopterMaxSpeedVertical;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_368;
-  if (param_2 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x774,
                        ASSERT_TYPE_ASSERT,"(player)","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (player->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x775,
                        ASSERT_TYPE_ASSERT,"(player->client)","%s");
   }
-  pVVar1 = param_1->vehicle;
+  pVVar1 = ent->vehicle;
   fVar28 = 17.6;
   auVar27 = ZEXT1264(ZEXT812(0));
   if (pVVar1->joltTime <= 0.0) {
@@ -2805,7 +2809,7 @@ G_VehicleHeli_CalcAccel
     local_2e0[3] = local_2e0[2];
     local_2e0[4] = local_2e0[2];
   }
-  G_VehicleHeli_CmdScale(param_3,&local_248);
+  G_VehicleHeli_CmdScale(move,&local_248);
   pdVar3 = DVARFLT_vehHelicopterPitchOffset;
   auVar22 = ZEXT464(0x3f800000);
   uVar5 = 0;
@@ -3063,7 +3067,7 @@ G_VehicleHeli_CalcAccel
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_4->v[lVar7] = local_2e0[lVar7] + local_2c8[lVar7];
+    outBodyAccel->v[lVar7] = local_2e0[lVar7] + local_2c8[lVar7];
     if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -3095,7 +3099,7 @@ G_VehicleHeli_CalcAccel
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                          ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
     }
-    auVar18 = vmaxss_avx(auVar18,ZEXT416((uint)param_4->v[lVar7]));
+    auVar18 = vmaxss_avx(auVar18,ZEXT416((uint)outBodyAccel->v[lVar7]));
     auVar18 = vminss_avx(auVar18,ZEXT416((uint)fVar17));
     if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -3104,7 +3108,7 @@ G_VehicleHeli_CalcAccel
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_4->v[lVar7] = auVar18._0_4_;
+    outBodyAccel->v[lVar7] = auVar18._0_4_;
     pdVar3 = DVARFLT_vehHelicopterDecelerationUp;
     if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -3207,9 +3211,9 @@ G_VehicleHeli_CalcAccel
   }
   fVar17 = DiffTrack(fVar9,fVar17,afStack_288[2],fVar28);
   fVar17 = (fVar17 - (pVVar1->phys).bodyVel.v[2]) * auVar22._0_4_;
-  param_4->v[2] = fVar17;
+  outBodyAccel->v[2] = fVar17;
   fVar17 = I_fclamp(fVar17,(float)((uint)local_2f0[2] ^ uVar5),local_2f0[2]);
-  param_4->v[2] = fVar17;
+  outBodyAccel->v[2] = fVar17;
   pdVar3 = DVARFLT_vehHelicopterMaxYawRate;
   if (DVARFLT_vehHelicopterMaxYawRate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3240,11 +3244,11 @@ G_VehicleHeli_CalcAccel
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehHelicopterMaxYawRate);
   fVar17 = fVar17 / (pdVar3->current).value;
-  iVar4 = EntHandle::isDefined(&param_1->remoteControlledOwner);
+  iVar4 = EntHandle::isDefined(&ent->remoteControlledOwner);
   fVar9 = 0.5;
   if (iVar4 == 0) {
     fVar15 = (pVVar1->phys).prevAngles.v[1];
-    fVar10 = DiffTrackAngle((param_2->client->ps).viewangles.v[1],fVar15,fVar17,fVar28);
+    fVar10 = DiffTrackAngle((player->client->ps).viewangles.v[1],fVar15,fVar17,fVar28);
     fVar15 = (fVar10 - fVar15) * 0.0027777778;
     auVar16._4_8_ = SUB128(ZEXT812(0),4);
     auVar16._0_4_ = fVar15 + fVar9;
@@ -3253,7 +3257,7 @@ G_VehicleHeli_CalcAccel
     fVar15 = (fVar15 - auVar18._0_4_) * 360.0 * auVar22._0_4_;
   }
   else {
-    G_Utils_GetClientCommonUserCommand(param_2->client,&local_208);
+    G_Utils_GetClientCommonUserCommand(player->client,&local_208);
     fVar15 = (float)(int)local_208.remoteControlAngles[1] * 0.9448819;
   }
   pdVar3 = DVARFLT_vehHelicopterMaxYawRate;
@@ -3280,7 +3284,7 @@ G_VehicleHeli_CalcAccel
     fVar12 = auVar22._0_4_;
     fVar15 = (pVVar1->phys).rotVel.v[1];
   }
-  param_5->v[1] = (fVar10 - fVar15) * fVar12;
+  outRotAccel->v[1] = (fVar10 - fVar15) * fVar12;
   pdVar3 = DVARFLT_vehHelicopterMaxYawAccel;
   if (DVARFLT_vehHelicopterMaxYawAccel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3296,10 +3300,10 @@ G_VehicleHeli_CalcAccel
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehHelicopterMaxYawAccel);
-  fVar28 = I_fclamp(param_5->v[1],(float)((pdVar2->current).unsignedInt ^ uVar5),fVar28);
+  fVar28 = I_fclamp(outRotAccel->v[1],(float)((pdVar2->current).unsignedInt ^ uVar5),fVar28);
   fVar17 = 17.6;
   uVar5 = 0;
-  param_5->v[1] = fVar28;
+  outRotAccel->v[1] = fVar28;
   lVar7 = 0;
   do {
     pdVar3 = DVARFLT_vehHelicopterMaxSpeed;
@@ -3653,10 +3657,10 @@ LAB_140d31580:
       fVar28 = fVar28 * local_300.v[0];
       fVar17 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_vehHelicopterPitchOffset,"vehHelicopterPitchOffset");
-      param_5->v[0] = fVar17 + fVar28;
+      outRotAccel->v[0] = fVar17 + fVar28;
       fVar28 = Dvar_GetFloat_Internal_DebugName(DVARFLT_vehHelicopterMaxRoll,"vehHelicopterMaxRoll")
       ;
-      param_5->v[2] = fVar28 * local_300.v[1];
+      outRotAccel->v[2] = fVar28 * local_300.v[1];
       fVar28 = (pVVar1->phys).bodyVel.v[1];
       fVar17 = (pVVar1->phys).bodyVel.v[0];
       fVar28 = fVar17 * fVar17 + fVar28 * fVar28;
@@ -3691,21 +3695,21 @@ LAB_140d31580:
                             "vehHelicopterHoverSpeedThreshold");
         fVar17 = fVar17 / fVar28;
         G_VehicleHeli_UpdateJitter(&pVVar1->jitter);
-        param_5->v[0] = fVar17 * (pVVar1->jitter).jitterPos.v[0] + param_5->v[0];
-        param_5->v[2] = fVar17 * (pVVar1->jitter).jitterPos.v[2] + param_5->v[2];
+        outRotAccel->v[0] = fVar17 * (pVVar1->jitter).jitterPos.v[0] + outRotAccel->v[0];
+        outRotAccel->v[2] = fVar17 * (pVVar1->jitter).jitterPos.v[2] + outRotAccel->v[2];
       }
-      if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-          (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-         (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+      if (((((uint)outBodyAccel->v[0] & 0x7f800000) == 0x7f800000) ||
+          (((uint)outBodyAccel->v[1] & 0x7f800000) == 0x7f800000)) ||
+         (((uint)outBodyAccel->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                            0x850,ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( outBodyAccel )[0] ) && !IS_NAN( ( outBodyAccel )[1] ) && !IS_NAN( ( outBodyAccel )[2] ) )"
                            ,"%s");
       }
-      if (((((uint)param_5->v[0] & 0x7f800000) != 0x7f800000) &&
-          (((uint)param_5->v[1] & 0x7f800000) != 0x7f800000)) &&
-         (((uint)param_5->v[2] & 0x7f800000) != 0x7f800000)) {
+      if (((((uint)outRotAccel->v[0] & 0x7f800000) != 0x7f800000) &&
+          (((uint)outRotAccel->v[1] & 0x7f800000) != 0x7f800000)) &&
+         (((uint)outRotAccel->v[2] & 0x7f800000) != 0x7f800000)) {
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -3748,7 +3752,7 @@ LAB_140d31580:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_SoftenCollisions(gentity_s *param_1,vec3_t *param_2)
+void __cdecl G_VehicleHeli_SoftenCollisions(gentity_s *ent,vec3_t *inOutWorldAccel)
 
 {
   float fVar1;
@@ -3774,17 +3778,17 @@ void __cdecl G_VehicleHeli_SoftenCollisions(gentity_s *param_1,vec3_t *param_2)
   float fVar21;
   
   pdVar6 = DVARFLT_vehHelicopterLookaheadTime;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x87a,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_1->vehicle == (Vehicle *)0x0) {
+  if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x87b,
                        ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
   }
-  pVVar4 = param_1->vehicle;
+  pVVar4 = ent->vehicle;
   fVar13 = 0.0;
   fVar9 = (pVVar4->phys).vel.v[0];
   if (((fVar9 != 0.0) || ((pVVar4->phys).vel.v[1] != 0.0)) || ((pVVar4->phys).vel.v[2] != 0.0)) {
@@ -3812,7 +3816,7 @@ void __cdecl G_VehicleHeli_SoftenCollisions(gentity_s *param_1,vec3_t *param_2)
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    pVVar5 = param_1->vehicle;
+    pVVar5 = ent->vehicle;
     fVar10 = (pVVar5->phys).origin.v[0];
     fVar11 = (float)level.frameDuration;
     fVar14 = fVar11 * (pVVar4->phys).vel.v[0] * 0.001 + (pVVar4->phys).origin.v[0];
@@ -3829,7 +3833,7 @@ void __cdecl G_VehicleHeli_SoftenCollisions(gentity_s *param_1,vec3_t *param_2)
                          ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                          "%s\n\tAccessing frame duration before it\'s been set");
     }
-    iVar8 = G_Vehicle_SlideMove(param_1,0,(float)level.frameDuration * 0.001,(uint *)0x0);
+    iVar8 = G_Vehicle_SlideMove(ent,0,(float)level.frameDuration * 0.001,(uint *)0x0);
     fVar19 = (pVVar5->phys).origin.v[0];
     fVar20 = (pVVar5->phys).origin.v[1];
     fVar21 = (pVVar5->phys).origin.v[2];
@@ -3849,12 +3853,13 @@ void __cdecl G_VehicleHeli_SoftenCollisions(gentity_s *param_1,vec3_t *param_2)
       fVar16 = fVar16 - fVar20;
       fVar9 = fVar16 * fVar16 + fVar14 * fVar14 + fVar18 * fVar18;
       if (1.0 <= fVar9) {
-        fVar9 = (param_2->v[1] * fVar16 + param_2->v[0] * fVar14 + param_2->v[2] * fVar18) / fVar9;
+        fVar9 = (inOutWorldAccel->v[1] * fVar16 + inOutWorldAccel->v[0] * fVar14 +
+                inOutWorldAccel->v[2] * fVar18) / fVar9;
         if (fVar13 < fVar9) {
           fVar9 = -fVar9;
-          param_2->v[0] = fVar9 * fVar14 + param_2->v[0];
-          param_2->v[2] = fVar9 * fVar18 + param_2->v[2];
-          param_2->v[1] = fVar9 * fVar16 + param_2->v[1];
+          inOutWorldAccel->v[0] = fVar9 * fVar14 + inOutWorldAccel->v[0];
+          inOutWorldAccel->v[2] = fVar9 * fVar18 + inOutWorldAccel->v[2];
+          inOutWorldAccel->v[1] = fVar9 * fVar16 + inOutWorldAccel->v[1];
         }
         pdVar6 = DVARFLT_vehHelicopterLookaheadTime;
         fVar19 = fVar19 - (pVVar4->phys).origin.v[0];
@@ -3888,9 +3893,9 @@ void __cdecl G_VehicleHeli_SoftenCollisions(gentity_s *param_1,vec3_t *param_2)
         fVar15 = (pVVar4->phys).vel.v[2];
         fVar10 = G_Vehicle_GetDeltaTime();
         fVar12 = fVar12 / fVar10;
-        param_2->v[0] = (fVar17 * fVar19 - fVar9) * fVar12 + param_2->v[0];
-        param_2->v[1] = (fVar17 * fVar20 - fVar13) * fVar12 + param_2->v[1];
-        param_2->v[2] = (fVar17 * fVar21 - fVar15) * fVar12 + param_2->v[2];
+        inOutWorldAccel->v[0] = (fVar17 * fVar19 - fVar9) * fVar12 + inOutWorldAccel->v[0];
+        inOutWorldAccel->v[1] = (fVar17 * fVar20 - fVar13) * fVar12 + inOutWorldAccel->v[1];
+        inOutWorldAccel->v[2] = (fVar17 * fVar21 - fVar15) * fVar12 + inOutWorldAccel->v[2];
       }
     }
   }
@@ -3923,60 +3928,60 @@ void __cdecl G_VehicleHeli_SoftenCollisions(gentity_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_CheckForPredictedCrash(gentity_s *param_1)
+void __cdecl G_VehicleHeli_CheckForPredictedCrash(gentity_s *ent)
 
 {
-  vec3_t *pvVar1;
-  float fVar2;
-  Vehicle *pVVar3;
+  vec3_t *value;
+  float fVar1;
+  Vehicle *pVVar2;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  scrContext_t *psVar6;
+  scrContext_t *scrContext;
   undefined1 auStackY_e8 [32];
   vec3_t local_a8;
   undefined1 local_98 [96];
   ulonglong local_38;
   
-  pdVar4 = DVARFLT_vehHelicopterLookaheadTime;
+  pdVar3 = DVARFLT_vehHelicopterLookaheadTime;
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x8aa,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_1->vehicle == (Vehicle *)0x0) {
+  if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x8ab,
                        ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
   }
-  pVVar3 = param_1->vehicle;
+  pVVar2 = ent->vehicle;
   if (DVARFLT_vehHelicopterLookaheadTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehHelicopterLookaheadTime);
-  pdVar5 = DVARFLT_vehHelicopterLookaheadTime;
-  if (((pdVar4->current).value != 0.0) &&
-     (((pvVar1 = &(pVVar3->phys).vel, pvVar1->v[0] != 0.0 || ((pVVar3->phys).vel.v[1] != 0.0)) ||
-      ((pVVar3->phys).vel.v[2] != 0.0)))) {
+  pdVar4 = DVARFLT_vehHelicopterLookaheadTime;
+  if (((pdVar3->current).value != 0.0) &&
+     (((value = &(pVVar2->phys).vel, value->v[0] != 0.0 || ((pVVar2->phys).vel.v[1] != 0.0)) ||
+      ((pVVar2->phys).vel.v[2] != 0.0)))) {
     if (DVARFLT_vehHelicopterLookaheadTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehHelicopterLookaheadTime);
-    fVar2 = (pdVar5->current).value;
-    local_a8.v[0] = fVar2 * pvVar1->v[0] + (pVVar3->phys).origin.v[0];
-    local_a8.v[1] = fVar2 * (pVVar3->phys).vel.v[1] + (pVVar3->phys).origin.v[1];
-    local_a8.v[2] = fVar2 * (pVVar3->phys).vel.v[2] + (pVVar3->phys).origin.v[2];
-    G_Main_TraceCapsule((trace_t *)local_98,&(pVVar3->phys).origin,&local_a8,&(pVVar3->phys).bounds,
-                        (int)(param_1->s).number,param_1->clipmask);
+    fVar1 = (pdVar4->current).value;
+    local_a8.v[0] = fVar1 * value->v[0] + (pVVar2->phys).origin.v[0];
+    local_a8.v[1] = fVar1 * (pVVar2->phys).vel.v[1] + (pVVar2->phys).origin.v[1];
+    local_a8.v[2] = fVar1 * (pVVar2->phys).vel.v[2] + (pVVar2->phys).origin.v[2];
+    G_Main_TraceCapsule((trace_t *)local_98,&(pVVar2->phys).origin,&local_a8,&(pVVar2->phys).bounds,
+                        (int)(ent->s).number,ent->clipmask);
     if ((float)local_98._0_4_ < 1.0) {
-      psVar6 = ScriptContext_Server();
-      Scr_AddVector(psVar6,(float *)(local_98 + 0x10));
-      Scr_AddVector(psVar6,pvVar1->v);
-      GScr_Notify(param_1,scr_const.veh_predictedcollision,2);
+      scrContext = ScriptContext_Server();
+      Scr_AddVector(scrContext,(float *)(local_98 + 0x10));
+      Scr_AddVector(scrContext,value->v);
+      GScr_Notify(ent,scr_const.veh_predictedcollision,2);
     }
   }
   return;
@@ -4013,28 +4018,28 @@ void __cdecl G_VehicleHeli_CheckForPredictedCrash(gentity_s *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_UpdatePlayerMove(Vehicle *param_1)
+void __cdecl G_VehicleHeli_UpdatePlayerMove(Vehicle *veh)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *ent;
+  float fVar1;
   float fVar2;
   float fVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
-  dvar_t *pdVar6;
-  bool bVar7;
-  int iVar8;
-  gentity_s *pgVar9;
-  scrContext_t *psVar10;
-  float fVar11;
-  undefined4 uVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
-  float fVar15;
-  undefined4 uVar16;
-  float fVar17;
-  undefined4 uVar18;
-  float fVar19;
+  undefined1 auVar4 [16];
+  dvar_t *pdVar5;
+  bool bVar6;
+  int iVar7;
+  gentity_s *player;
+  scrContext_t *scrContext;
+  float fVar8;
+  undefined4 uVar9;
+  float fVar10;
+  undefined1 auVar11 [64];
+  float fVar12;
+  undefined4 uVar13;
+  float fVar14;
+  undefined4 uVar15;
+  float fVar16;
   undefined1 auStackY_158 [32];
   float local_118;
   char local_114 [4];
@@ -4056,41 +4061,41 @@ void __cdecl G_VehicleHeli_UpdatePlayerMove(Vehicle *param_1)
   local_114[1] = '\0';
   local_114[2] = '\0';
   local_114[3] = '\0';
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x8d3,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  pgVar1 = param_1->ent;
-  if (pgVar1 == (gentity_s *)0x0) {
+  ent = veh->ent;
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x8d8,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  iVar8 = EntHandle::isDefined(&(pgVar1->r).ownerNum);
-  if (iVar8 == 0) {
-    bVar7 = Com_GameMode_SupportsFeature(VEHICLE_REMOTE_CONTROL);
-    if (!bVar7) {
+  iVar7 = EntHandle::isDefined(&(ent->r).ownerNum);
+  if (iVar7 == 0) {
+    bVar6 = Com_GameMode_SupportsFeature(VEHICLE_REMOTE_CONTROL);
+    if (!bVar6) {
       return;
     }
-    iVar8 = EntHandle::isDefined(&pgVar1->remoteControlledOwner);
-    if (iVar8 == 0) {
+    iVar7 = EntHandle::isDefined(&ent->remoteControlledOwner);
+    if (iVar7 == 0) {
       return;
     }
-    pgVar9 = EntHandle::ent(&pgVar1->remoteControlledOwner);
-    if (pgVar9->client == (gclient_s *)0x0) {
-      iVar8 = 0x8e2;
+    player = EntHandle::ent(&ent->remoteControlledOwner);
+    if (player->client == (gclient_s *)0x0) {
+      iVar7 = 0x8e2;
       goto LAB_140d38596;
     }
   }
   else {
-    pgVar9 = EntHandle::ent(&(pgVar1->r).ownerNum);
-    if (pgVar9->client == (gclient_s *)0x0) {
-      iVar8 = 0x8dd;
+    player = EntHandle::ent(&(ent->r).ownerNum);
+    if (player->client == (gclient_s *)0x0) {
+      iVar7 = 0x8dd;
 LAB_140d38596:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
-                         iVar8,ASSERT_TYPE_ASSERT,"(player->client)","%s");
+                         iVar7,ASSERT_TYPE_ASSERT,"(player->client)","%s");
     }
   }
   if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
@@ -4099,19 +4104,19 @@ LAB_140d38596:
                        ASSERT_TYPE_ASSERT,"( ms_gVehiclesSystem )","%s");
   }
   (**(code **)(GVehicles::ms_gVehiclesSystem->_padding_ + 0x250))
-            (GVehicles::ms_gVehiclesSystem,param_1,pgVar9,local_114);
-  G_VehicleHeli_CalcAccel(pgVar1,pgVar9,local_114,&local_100,&local_110);
-  fVar11 = G_Vehicle_GetDeltaTime();
-  fVar15 = fVar11 * local_110.v[1] + (param_1->phys).rotVel.v[1];
-  (param_1->phys).rotVel.v[1] = fVar15;
-  fVar15 = (fVar15 * fVar11 + (param_1->phys).prevAngles.v[1]) * 0.0027777778;
-  auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar15 + 0.5)),1);
-  (param_1->phys).angles.v[1] = (fVar15 - auVar5._0_4_) * 360.0;
-  (param_1->phys).angles.v[0] = local_110.v[0];
-  (param_1->phys).angles.v[2] = local_110.v[2];
-  local_118 = (param_1->phys).angles.v[0];
+            (GVehicles::ms_gVehiclesSystem,veh,player,local_114);
+  G_VehicleHeli_CalcAccel(ent,player,local_114,&local_100,&local_110);
+  fVar8 = G_Vehicle_GetDeltaTime();
+  fVar12 = fVar8 * local_110.v[1] + (veh->phys).rotVel.v[1];
+  (veh->phys).rotVel.v[1] = fVar12;
+  fVar12 = (fVar12 * fVar8 + (veh->phys).prevAngles.v[1]) * 0.0027777778;
+  auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar12 + 0.5)),1);
+  (veh->phys).angles.v[1] = (fVar12 - auVar4._0_4_) * 360.0;
+  (veh->phys).angles.v[0] = local_110.v[0];
+  (veh->phys).angles.v[2] = local_110.v[2];
+  local_118 = (veh->phys).angles.v[0];
   if (((((uint)local_118 & 0x7f800000) == 0x7f800000) ||
-      (local_118 = (param_1->phys).angles.v[1], ((uint)local_118 & 0x7f800000) == 0x7f800000)) ||
+      (local_118 = (veh->phys).angles.v[1], ((uint)local_118 & 0x7f800000) == 0x7f800000)) ||
      (local_118 = local_110.v[2], ((uint)local_110.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x8fc,
@@ -4119,98 +4124,97 @@ LAB_140d38596:
                        "( !IS_NAN( ( phys->angles )[0] ) && !IS_NAN( ( phys->angles )[1] ) && !IS_NAN( ( phys->angles )[2] ) )"
                        ,"%s");
   }
-  local_e0.v[1] = (param_1->phys).angles.v[1];
-  fVar15 = 0.0;
+  local_e0.v[1] = (veh->phys).angles.v[1];
+  fVar12 = 0.0;
   local_e0.v[0] = 0.0;
   local_e0.v[2] = 0.0;
   AngleVectors(&local_e0,(vec3_t *)local_c0,(vec3_t *)(local_c0 + 0xc),local_a8);
-  pdVar6 = DVARBOOL_vehHelicopterSoftCollisions;
-  uVar16 = local_100.v[0] * (float)local_c0._0_4_ + local_100.v[1] * (float)local_c0._12_4_ +
+  pdVar5 = DVARBOOL_vehHelicopterSoftCollisions;
+  uVar13 = local_100.v[0] * (float)local_c0._0_4_ + local_100.v[1] * (float)local_c0._12_4_ +
            local_100.v[2] * (float)local_a8[0]._0_4_;
-  uVar18 = local_100.v[0] * (float)local_c0._4_4_ + local_100.v[1] * (float)local_c0._16_4_ +
+  uVar15 = local_100.v[0] * (float)local_c0._4_4_ + local_100.v[1] * (float)local_c0._16_4_ +
            local_100.v[2] * (float)local_a8[0]._4_4_;
-  uVar12 = local_100.v[0] * (float)local_c0._8_4_ + local_100.v[1] * (float)local_c0._20_4_ +
-           local_100.v[2] * (float)local_a8[0]._8_4_;
-  local_110.v[0] = (float)uVar16;
-  local_110.v[1] = (float)uVar18;
-  local_110.v[2] = (float)uVar12;
-  local_a8[1]._0_4_ = fVar15;
-  local_a8[1]._4_4_ = fVar15;
-  local_a8[1]._8_4_ = fVar15;
+  uVar9 = local_100.v[0] * (float)local_c0._8_4_ + local_100.v[1] * (float)local_c0._20_4_ +
+          local_100.v[2] * (float)local_a8[0]._8_4_;
+  local_110.v[0] = (float)uVar13;
+  local_110.v[1] = (float)uVar15;
+  local_110.v[2] = (float)uVar9;
+  local_a8[1]._0_4_ = fVar12;
+  local_a8[1]._4_4_ = fVar12;
+  local_a8[1]._8_4_ = fVar12;
   if (DVARBOOL_vehHelicopterSoftCollisions == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_vehHelicopterSoftCollisions);
-  if ((pdVar6->current).enabled != false) {
-    G_VehicleHeli_SoftenCollisions(pgVar1,&local_110);
-    uVar16 = local_110.v[0];
-    uVar18 = local_110.v[1];
-    uVar12 = local_110.v[2];
+  if ((pdVar5->current).enabled != false) {
+    G_VehicleHeli_SoftenCollisions(ent,&local_110);
+    uVar13 = local_110.v[0];
+    uVar15 = local_110.v[1];
+    uVar9 = local_110.v[2];
   }
-  auVar14 = ZEXT464(0x3f800000);
-  fVar2 = (float)uVar16 * fVar11 + (param_1->phys).vel.v[0];
-  (param_1->phys).vel.v[0] = fVar2;
-  fVar3 = (float)uVar18 * fVar11 + (param_1->phys).vel.v[1];
-  (param_1->phys).vel.v[1] = fVar3;
-  fVar4 = (float)uVar12 * fVar11 + (param_1->phys).vel.v[2];
-  (param_1->phys).vel.v[2] = fVar4;
-  if (((fVar2 != 0.0) || (fVar3 != 0.0)) || (fVar4 != 0.0)) {
-    fVar13 = (param_1->phys).origin.v[0];
-    fVar17 = (param_1->phys).origin.v[1];
-    fVar19 = (param_1->phys).origin.v[2];
-    local_f0 = fVar2;
-    local_ec = fVar3;
-    local_e8 = fVar4;
-    G_Vehicle_ClearGround(pgVar1);
-    iVar8 = G_Vehicle_SlideMove(pgVar1,0,fVar11,(uint *)&local_118);
-    if (iVar8 != 0) {
-      local_d0 = (param_1->phys).origin.v[0] - (fVar11 * local_f0 + fVar13);
-      fVar2 = (param_1->phys).origin.v[1] - (fVar11 * local_ec + fVar17);
-      local_c8 = (param_1->phys).origin.v[2] - (fVar11 * local_e8 + fVar19);
-      fVar11 = SQRT(fVar2 * fVar2 + local_d0 * local_d0 + local_c8 * local_c8);
-      auVar5 = vcmpss_avx(ZEXT416((uint)fVar11),ZEXT416(0x80000000),2);
-      auVar5 = vblendvps_avx(ZEXT416((uint)fVar11),auVar14._0_16_,auVar5);
-      local_cc = auVar14._0_4_ / auVar5._0_4_;
+  auVar11 = ZEXT464(0x3f800000);
+  fVar1 = (float)uVar13 * fVar8 + (veh->phys).vel.v[0];
+  (veh->phys).vel.v[0] = fVar1;
+  fVar2 = (float)uVar15 * fVar8 + (veh->phys).vel.v[1];
+  (veh->phys).vel.v[1] = fVar2;
+  fVar3 = (float)uVar9 * fVar8 + (veh->phys).vel.v[2];
+  (veh->phys).vel.v[2] = fVar3;
+  if (((fVar1 != 0.0) || (fVar2 != 0.0)) || (fVar3 != 0.0)) {
+    fVar10 = (veh->phys).origin.v[0];
+    fVar14 = (veh->phys).origin.v[1];
+    fVar16 = (veh->phys).origin.v[2];
+    local_f0 = fVar1;
+    local_ec = fVar2;
+    local_e8 = fVar3;
+    G_Vehicle_ClearGround(ent);
+    iVar7 = G_Vehicle_SlideMove(ent,0,fVar8,(uint *)&local_118);
+    if (iVar7 != 0) {
+      local_d0 = (veh->phys).origin.v[0] - (fVar8 * local_f0 + fVar10);
+      fVar1 = (veh->phys).origin.v[1] - (fVar8 * local_ec + fVar14);
+      local_c8 = (veh->phys).origin.v[2] - (fVar8 * local_e8 + fVar16);
+      fVar8 = SQRT(fVar1 * fVar1 + local_d0 * local_d0 + local_c8 * local_c8);
+      auVar4 = vcmpss_avx(ZEXT416((uint)fVar8),ZEXT416(0x80000000),2);
+      auVar4 = vblendvps_avx(ZEXT416((uint)fVar8),auVar11._0_16_,auVar4);
+      local_cc = auVar11._0_4_ / auVar4._0_4_;
       local_d0 = local_cc * local_d0;
       local_c8 = local_cc * local_c8;
-      local_cc = local_cc * fVar2;
-      if (fVar15 < fVar11) {
-        psVar10 = ScriptContext_Server();
+      local_cc = local_cc * fVar1;
+      if (fVar12 < fVar8) {
+        scrContext = ScriptContext_Server();
         if ((int)local_118 - 0x7feU < 2) {
-          Scr_AddUndefined(psVar10);
+          Scr_AddUndefined(scrContext);
         }
         else {
           GScr_AddEntity(g_entities + (uint)local_118);
         }
-        Scr_AddVector(psVar10,&local_d0);
-        Scr_AddVector(psVar10,&local_f0);
-        GScr_Notify(pgVar1,scr_const.veh_collision,3);
+        Scr_AddVector(scrContext,&local_d0);
+        Scr_AddVector(scrContext,&local_f0);
+        GScr_Notify(ent,scr_const.veh_collision,3);
       }
     }
   }
-  G_VehicleHeli_CheckForPredictedCrash(pgVar1);
+  G_VehicleHeli_CheckForPredictedCrash(ent);
   MatrixTransposeTransformVector43
-            (&(param_1->phys).vel,(tmat43_t<vec3_t> *)local_c0,&(param_1->phys).bodyVel);
-  fVar11 = (param_1->phys).vel.v[0];
-  fVar2 = (param_1->phys).vel.v[1];
-  fVar3 = (param_1->phys).vel.v[2];
-  fVar11 = SQRT(fVar11 * fVar11 + fVar2 * fVar2 + fVar3 * fVar3);
-  param_1->speed = fVar11;
-  pdVar6 = DCONST_DVARINT_bg_vehicleDebug;
-  if (fVar15 <= fVar11) {
+            (&(veh->phys).vel,(tmat43_t<vec3_t> *)local_c0,&(veh->phys).bodyVel);
+  fVar8 = (veh->phys).vel.v[0];
+  fVar1 = (veh->phys).vel.v[1];
+  fVar2 = (veh->phys).vel.v[2];
+  fVar8 = SQRT(fVar8 * fVar8 + fVar1 * fVar1 + fVar2 * fVar2);
+  veh->speed = fVar8;
+  pdVar5 = DCONST_DVARINT_bg_vehicleDebug;
+  if (fVar12 <= fVar8) {
     if (DCONST_DVARINT_bg_vehicleDebug != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_vehicleDebug);
-      if ((pdVar6->current).integer != 0) {
-        local_100.v[0] = (param_1->phys).origin.v[0];
-        local_100.v[1] = (param_1->phys).origin.v[1];
-        fVar11 = (param_1->phys).bounds.halfSize.v[2];
-        local_100.v[2] =
-             ((param_1->phys).bounds.midPoint.v[2] - fVar11) + (param_1->phys).origin.v[2];
+      if ((pdVar5->current).integer != 0) {
+        local_100.v[0] = (veh->phys).origin.v[0];
+        local_100.v[1] = (veh->phys).origin.v[1];
+        fVar8 = (veh->phys).bounds.halfSize.v[2];
+        local_100.v[2] = ((veh->phys).bounds.midPoint.v[2] - fVar8) + (veh->phys).origin.v[2];
         G_Vehicle_DebugCapsule
-                  (&local_100,(param_1->phys).bounds.halfSize.v[0],fVar11 * 2.0,auVar14._0_4_,
-                   auVar14._0_4_,fVar15);
+                  (&local_100,(veh->phys).bounds.halfSize.v[0],fVar8 * 2.0,auVar11._0_4_,
+                   auVar11._0_4_,fVar12);
       }
       return;
     }
@@ -4241,27 +4245,27 @@ LAB_140d38596:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleHeli_UpdateDefaultMove(Vehicle *param_1)
+void __cdecl G_VehicleHeli_UpdateDefaultMove(Vehicle *veh)
 
 {
   bool bVar1;
   
-  if (param_1 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x946,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (veh->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x947,
                        ASSERT_TYPE_ASSERT,"(veh->ent)","%s");
   }
-  bVar1 = BGVehicles::PhysicsIsValid(param_1->physicsVehicle);
+  bVar1 = BGVehicles::PhysicsIsValid(veh->physicsVehicle);
   if (bVar1) {
-    G_Vehicle_UpdateDefaultMove_Physics(param_1);
+    G_Vehicle_UpdateDefaultMove_Physics(veh);
     return;
   }
-  G_Vehicle_UpdateDefaultMove_NonPhysics(param_1);
+  G_Vehicle_UpdateDefaultMove_NonPhysics(veh);
   return;
 }
 
@@ -4270,8 +4274,8 @@ void __cdecl G_VehicleHeli_UpdateDefaultMove(Vehicle *param_1)
 
 bool __cdecl
 G_VehicleHeli_RotorContactPlayer
-          (vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4,vec3_t *param_5,
-          float param_6)
+          (vec3_t *planePos,vec3_t *planeNormal,float bladesRad,vec3_t *plCapStart,vec3_t *plCapEnd,
+          float plRadius)
 
 {
   undefined1 auVar1 [16];
@@ -4279,33 +4283,33 @@ G_VehicleHeli_RotorContactPlayer
   float fVar3;
   float fVar4;
   
-  if (param_3 <= 0.0) {
+  if (bladesRad <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x957,
                        ASSERT_TYPE_ASSERT,"(bladesRad > 0.0f)","%s");
   }
-  if (param_6 <= 0.0) {
+  if (plRadius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x958,
                        ASSERT_TYPE_ASSERT,"(plRadius > 0.0f)","%s");
   }
-  if (0.0002 <= ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                    param_2->v[2] * param_2->v[2]) - 1.0)) {
+  if (0.0002 <= ABS((planeNormal->v[0] * planeNormal->v[0] + planeNormal->v[1] * planeNormal->v[1] +
+                    planeNormal->v[2] * planeNormal->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",0x959,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalizedEpsilon( planeNormal, 0.0001f ))","%s");
   }
-  fVar4 = (param_4->v[1] - param_1->v[1]) * param_2->v[1] +
-          (param_4->v[0] - param_1->v[0]) * param_2->v[0] +
-          (param_4->v[2] - param_1->v[2]) * param_2->v[2];
-  fVar3 = (param_5->v[1] - param_1->v[1]) * param_2->v[1] +
-          (param_5->v[0] - param_1->v[0]) * param_2->v[0] +
-          (param_5->v[2] - param_1->v[2]) * param_2->v[2];
+  fVar4 = (plCapStart->v[1] - planePos->v[1]) * planeNormal->v[1] +
+          (plCapStart->v[0] - planePos->v[0]) * planeNormal->v[0] +
+          (plCapStart->v[2] - planePos->v[2]) * planeNormal->v[2];
+  fVar3 = (plCapEnd->v[1] - planePos->v[1]) * planeNormal->v[1] +
+          (plCapEnd->v[0] - planePos->v[0]) * planeNormal->v[0] +
+          (plCapEnd->v[2] - planePos->v[2]) * planeNormal->v[2];
   if ((fVar3 * fVar4 <= 0.0) ||
      (auVar1 = vminss_avx(ZEXT416((uint)ABS(fVar3)),ZEXT416((uint)ABS(fVar4))),
-     auVar1._0_4_ <= param_6)) {
-    fVar4 = param_3 + param_6;
-    fVar3 = PointToLineSegmentDistSq(param_1,param_4,param_5);
+     auVar1._0_4_ <= plRadius)) {
+    fVar4 = bladesRad + plRadius;
+    fVar3 = PointToLineSegmentDistSq(planePos,plCapStart,plCapEnd);
     bVar2 = fVar3 < fVar4 * fVar4;
   }
   else {
@@ -4354,7 +4358,7 @@ G_VehicleHeli_RotorContactPlayer
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-int __cdecl G_VehicleHeli_ContactRotors(gentity_s *param_1,gentity_s *param_2)
+int __cdecl G_VehicleHeli_ContactRotors(gentity_s *vehEnt,gentity_s *pOther)
 
 {
   Vehicle *pVVar1;
@@ -4397,15 +4401,15 @@ int __cdecl G_VehicleHeli_ContactRotors(gentity_s *param_1,gentity_s *param_2)
   undefined1 extraout_var_06 [60];
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (((param_1 != (gentity_s *)0x0) && (param_2 != (gentity_s *)0x0)) &&
-     (pVVar1 = param_1->vehicle, pVVar1 != (Vehicle *)0x0)) {
+  if (((vehEnt != (gentity_s *)0x0) && (pOther != (gentity_s *)0x0)) &&
+     (pVVar1 = vehEnt->vehicle, pVVar1 != (Vehicle *)0x0)) {
     pVVar6 = G_Vehicle_GetServerDef(pVVar1->defIndex);
     if (pVVar6 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_helicopter.cpp",
                          0x987,ASSERT_TYPE_ASSERT,"(vehDef)","%s");
     }
-    if ((param_2->s).eType == ET_PLAYER) {
+    if ((pOther->s).eType == ET_PLAYER) {
       if ((((pVVar6->vehiclePhysicsDef).physicsEnabled == 0) || (pVVar6->type != VEH_AIRCRAFT)) ||
          (((pVVar6->vehiclePhysicsDef).physics_gameProfile != VEH_GAMEPROFILE_ROTARYWING ||
           (bVar3 = BGVehicles::PhysicsIsValid(pVVar1->physicsVehicle), !bVar3)))) {
@@ -4416,7 +4420,7 @@ int __cdecl G_VehicleHeli_ContactRotors(gentity_s *param_1,gentity_s *param_2)
       }
       bVar4 = Dvar_GetBool_Internal_DebugName
                         (DVARBOOL_vehLegacyHeliRotorsDamage,"vehLegacyHeliRotorsDamage");
-      if (((!bVar4) || ((param_1->s).eType != ET_HELICOPTER)) || (pVVar6->dlcFloat[3] <= 0.001)) {
+      if (((!bVar4) || ((vehEnt->s).eType != ET_HELICOPTER)) || (pVVar6->dlcFloat[3] <= 0.001)) {
         bVar4 = false;
       }
       else {
@@ -4452,8 +4456,8 @@ int __cdecl G_VehicleHeli_ContactRotors(gentity_s *param_1,gentity_s *param_2)
           auVar9 = auVar16._0_16_;
         }
         auVar16 = ZEXT1664(auVar9);
-        local_e0._0_8_ = *(undefined8 *)&(param_2->r).currentOrigin;
-        local_e0.v[2] = (param_2->r).currentOrigin.v[2];
+        local_e0._0_8_ = *(undefined8 *)&(pOther->r).currentOrigin;
+        local_e0.v[2] = (pOther->r).currentOrigin.v[2];
         auVar20._0_4_ =
              Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_bg_vehHeliPlayerCapHeight,"bg_vehHeliPlayerCapHeight");
@@ -4483,7 +4487,7 @@ int __cdecl G_VehicleHeli_ContactRotors(gentity_s *param_1,gentity_s *param_2)
         if (auVar9._0_4_ <= fVar17) {
           pGVar8 = GHandler::getHandler();
           cVar5 = (**(code **)((longlong)*pGVar8 + 0xd8))
-                            (pGVar8,(int)(param_1->s).number,scr_const.main_rotor_jnt,local_b0);
+                            (pGVar8,(int)(vehEnt->s).number,scr_const.main_rotor_jnt,local_b0);
           fVar15 = auVar16._0_4_;
           if (cVar5 != '\0') {
             auVar12._0_4_ =
@@ -4513,7 +4517,7 @@ int __cdecl G_VehicleHeli_ContactRotors(gentity_s *param_1,gentity_s *param_2)
         if (auVar9._0_4_ <= fVar15) {
           pGVar8 = GHandler::getHandler();
           cVar5 = (**(code **)((longlong)*pGVar8 + 0xd8))
-                            (pGVar8,(int)(param_1->s).number,scr_const.tail_rotor_jnt,local_b0);
+                            (pGVar8,(int)(vehEnt->s).number,scr_const.tail_rotor_jnt,local_b0);
           if (cVar5 != '\0') {
             auVar14._0_4_ =
                  Dvar_GetFloat_Internal_DebugName

@@ -40,16 +40,16 @@ bdDemonataPushMessageHandler::~bdDemonataPushMessageHandler(bdDemonataPushMessag
 // 1409AE8B0  GetInstance  (dw/dwcrossplatformidentityeventhandler.cpp:22)
 
 DWCrossPlatformIdentityEventHandler * __cdecl
-DWCrossPlatformIdentityEventHandler::GetInstance(int param_1)
+DWCrossPlatformIdentityEventHandler::GetInstance(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwcrossplatformidentityeventhandler.cpp"
                        ,0x17,ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return s_instance + param_1;
+  return s_instance + controllerIndex;
 }
 
 
@@ -80,7 +80,7 @@ DWCrossPlatformIdentityEventHandler::GetControllerIndex(DWCrossPlatformIdentityE
 void __thiscall
 DWCrossPlatformIdentityEventHandler::crossPlatformIdentityUsernameChanged
           (DWCrossPlatformIdentityEventHandler *this,
-          bdCrossPlatformIdentityUsernameChangedPushMessage *param_1)
+          bdCrossPlatformIdentityUsernameChangedPushMessage *message)
 
 {
   bdUserDetails *this_00;
@@ -89,7 +89,7 @@ DWCrossPlatformIdentityEventHandler::crossPlatformIdentityUsernameChanged
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  this_00 = bdCrossPlatformIdentityUsernameChangedPushMessage::getNewUserDetails(param_1);
+  this_00 = bdCrossPlatformIdentityUsernameChangedPushMessage::getNewUserDetails(message);
   bdUserDetails::getUsernameWithHash(this_00,local_88);
   dwDisconnectFromCrossPlatformRenameEvent(local_88);
   return;
@@ -127,16 +127,16 @@ DWCrossPlatformIdentityEventHandler::crossPlatformIdentityAccountBanned
           (DWCrossPlatformIdentityEventHandler *this)
 
 {
-  uint uVar1;
+  uint controllerIndex;
   
-  uVar1 = 0;
+  controllerIndex = 0;
   do {
-    if (s_instance + (int)uVar1 == this) goto LAB_1409ae944;
-    uVar1 = uVar1 + 1;
-  } while (uVar1 < 8);
-  uVar1 = 0xffffffff;
+    if (s_instance + (int)controllerIndex == this) goto LAB_1409ae944;
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
+  controllerIndex = 0xffffffff;
 LAB_1409ae944:
-  LiveAntiCheat_CoDAccountBan(uVar1);
+  LiveAntiCheat_CoDAccountBan(controllerIndex);
   return;
 }
 
@@ -146,7 +146,7 @@ LAB_1409ae944:
 void __thiscall
 DWCrossPlatformIdentityEventHandler::crossPlatformIdentityAccountUnlinked
           (DWCrossPlatformIdentityEventHandler *this,
-          bdCrossPlatformIdentityAccountUnlinkedPushMessage *param_1)
+          bdCrossPlatformIdentityAccountUnlinkedPushMessage *message)
 
 {
   Sys_Restart("ONLINE/EXTERNAL_UNLINK");
@@ -158,7 +158,7 @@ DWCrossPlatformIdentityEventHandler::crossPlatformIdentityAccountUnlinked
 
 void __cdecl
 UNUSED_VAR<bdCrossPlatformIdentityAccountUnlinkedPushMessage>
-          (bdCrossPlatformIdentityAccountUnlinkedPushMessage *param_1)
+          (bdCrossPlatformIdentityAccountUnlinkedPushMessage *__formal)
 
 {
   return;

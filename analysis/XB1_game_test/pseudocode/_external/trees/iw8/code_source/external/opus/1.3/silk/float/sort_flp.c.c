@@ -2,7 +2,7 @@
 
 // 143537300  silk_insertion_sort_decreasing_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/sort_flp.c:45)
 
-void __cdecl silk_insertion_sort_decreasing_FLP(float *param_1,int *param_2,int param_3,int param_4)
+void __cdecl silk_insertion_sort_decreasing_FLP(float *a,int *idx,int L,int K)
 
 {
   float fVar1;
@@ -23,14 +23,14 @@ void __cdecl silk_insertion_sort_decreasing_FLP(float *param_1,int *param_2,int 
   int iVar16;
   
   uVar11 = 0;
-  if (0 < param_4) {
+  if (0 < K) {
     uVar7 = uVar11;
-    if (0xf < (uint)param_4) {
-      uVar5 = param_4 & 0x8000000f;
+    if (0xf < (uint)K) {
+      uVar5 = K & 0x8000000f;
       if ((int)uVar5 < 0) {
         uVar5 = (uVar5 - 1 | 0xfffffff0) + 1;
       }
-      piVar14 = param_2 + 8;
+      piVar14 = idx + 8;
       uVar15 = 8;
       do {
         auVar3 = vpshufd_avx(ZEXT416((uint)uVar7),0);
@@ -57,21 +57,21 @@ void __cdecl silk_insertion_sort_decreasing_FLP(float *param_1,int *param_2,int 
         piVar14[6] = auVar3._8_4_ + 2;
         piVar14[7] = auVar3._12_4_ + 3;
         piVar14 = piVar14 + 0x10;
-      } while ((int)uVar6 < (int)(param_4 - uVar5));
+      } while ((int)uVar6 < (int)(K - uVar5));
     }
-    if ((int)uVar7 < param_4) {
-      piVar14 = param_2 + (int)uVar7;
+    if ((int)uVar7 < K) {
+      piVar14 = idx + (int)uVar7;
       do {
         *piVar14 = (int)uVar7;
         piVar14 = piVar14 + 1;
         uVar5 = (int)uVar7 + 1;
         uVar7 = (ulonglong)uVar5;
-      } while ((int)uVar5 < param_4);
+      } while ((int)uVar5 < K);
     }
   }
   iVar12 = 1;
-  pfVar4 = param_1;
-  if (1 < param_4) {
+  pfVar4 = a;
+  if (1 < K) {
     do {
       iVar16 = iVar12 + -1;
       fVar1 = pfVar4[1];
@@ -81,32 +81,32 @@ void __cdecl silk_insertion_sort_decreasing_FLP(float *param_1,int *param_2,int 
         if (3 < iVar12) {
           do {
             uVar7 = uVar8;
-            if (fVar1 <= param_1[uVar8]) goto LAB_1435374cf;
-            param_1[uVar8 + 1] = param_1[uVar8];
-            param_2[uVar8 + 1] = param_2[uVar8];
+            if (fVar1 <= a[uVar8]) goto LAB_1435374cf;
+            a[uVar8 + 1] = a[uVar8];
+            idx[uVar8 + 1] = idx[uVar8];
             uVar7 = uVar8 - 1;
-            if (fVar1 <= param_1[uVar7]) goto LAB_1435374cf;
-            param_1[uVar8] = param_1[uVar7];
-            param_2[uVar8] = param_2[uVar7];
+            if (fVar1 <= a[uVar7]) goto LAB_1435374cf;
+            a[uVar8] = a[uVar7];
+            idx[uVar8] = idx[uVar7];
             uVar7 = uVar8 - 2;
-            if (fVar1 <= param_1[uVar7]) goto LAB_1435374cf;
-            param_1[uVar8 - 1] = param_1[uVar7];
-            param_2[uVar8 - 1] = param_2[uVar7];
+            if (fVar1 <= a[uVar7]) goto LAB_1435374cf;
+            a[uVar8 - 1] = a[uVar7];
+            idx[uVar8 - 1] = idx[uVar7];
             uVar7 = uVar8 - 3;
-            if (fVar1 <= param_1[uVar7]) goto LAB_1435374cf;
-            param_1[uVar8 - 2] = param_1[uVar7];
+            if (fVar1 <= a[uVar7]) goto LAB_1435374cf;
+            a[uVar8 - 2] = a[uVar7];
             iVar16 = iVar16 + -4;
-            param_2[uVar8 - 2] = param_2[uVar7];
+            idx[uVar8 - 2] = idx[uVar7];
             uVar8 = uVar8 - 4;
           } while (2 < iVar16);
         }
         uVar7 = uVar8;
         if (-1 < iVar16) {
-          piVar14 = param_2 + uVar8 + 1;
+          piVar14 = idx + uVar8 + 1;
           do {
-            fVar2 = *(float *)(((longlong)param_1 - (longlong)param_2) + -4 + (longlong)piVar14);
+            fVar2 = *(float *)(((longlong)a - (longlong)idx) + -4 + (longlong)piVar14);
             if (fVar1 <= fVar2) break;
-            *(float *)(((longlong)param_1 - (longlong)param_2) + (longlong)piVar14) = fVar2;
+            *(float *)(((longlong)a - (longlong)idx) + (longlong)piVar14) = fVar2;
             uVar7 = uVar7 - 1;
             *piVar14 = piVar14[-1];
             piVar14 = piVar14 + -1;
@@ -115,53 +115,53 @@ void __cdecl silk_insertion_sort_decreasing_FLP(float *param_1,int *param_2,int 
         }
       }
 LAB_1435374cf:
-      param_1[uVar7 + 1] = fVar1;
-      param_2[uVar7 + 1] = iVar12;
+      a[uVar7 + 1] = fVar1;
+      idx[uVar7 + 1] = iVar12;
       iVar12 = iVar12 + 1;
       uVar11 = uVar11 + 1;
       pfVar4 = pfVar4 + 1;
-    } while (iVar12 < param_4);
+    } while (iVar12 < K);
   }
-  if (param_4 < param_3) {
-    pfVar13 = param_1 + param_4;
+  if (K < L) {
+    pfVar13 = a + K;
     pfVar4 = pfVar13 + -1;
-    iVar12 = param_4;
+    iVar12 = K;
     do {
       fVar1 = *pfVar13;
       if (*pfVar4 < fVar1) {
-        iVar16 = param_4 + -2;
-        lVar10 = (longlong)param_4 + -2;
+        iVar16 = K + -2;
+        lVar10 = (longlong)K + -2;
         lVar9 = lVar10;
         if (-1 < iVar16) {
-          if (3 < param_4 + -1) {
+          if (3 < K + -1) {
             do {
               lVar9 = lVar10;
-              if (fVar1 <= param_1[lVar10]) goto LAB_1435375ee;
-              param_1[lVar10 + 1] = param_1[lVar10];
-              param_2[lVar10 + 1] = param_2[lVar10];
+              if (fVar1 <= a[lVar10]) goto LAB_1435375ee;
+              a[lVar10 + 1] = a[lVar10];
+              idx[lVar10 + 1] = idx[lVar10];
               lVar9 = lVar10 + -1;
-              if (fVar1 <= param_1[lVar9]) goto LAB_1435375ee;
-              param_1[lVar10] = param_1[lVar9];
-              param_2[lVar10] = param_2[lVar9];
+              if (fVar1 <= a[lVar9]) goto LAB_1435375ee;
+              a[lVar10] = a[lVar9];
+              idx[lVar10] = idx[lVar9];
               lVar9 = lVar10 + -2;
-              if (fVar1 <= param_1[lVar9]) goto LAB_1435375ee;
-              param_1[lVar10 + -1] = param_1[lVar9];
-              param_2[lVar10 + -1] = param_2[lVar9];
+              if (fVar1 <= a[lVar9]) goto LAB_1435375ee;
+              a[lVar10 + -1] = a[lVar9];
+              idx[lVar10 + -1] = idx[lVar9];
               lVar9 = lVar10 + -3;
-              if (fVar1 <= param_1[lVar9]) goto LAB_1435375ee;
-              param_1[lVar10 + -2] = param_1[lVar9];
+              if (fVar1 <= a[lVar9]) goto LAB_1435375ee;
+              a[lVar10 + -2] = a[lVar9];
               iVar16 = iVar16 + -4;
-              param_2[lVar10 + -2] = param_2[lVar9];
+              idx[lVar10 + -2] = idx[lVar9];
               lVar10 = lVar10 + -4;
             } while (2 < iVar16);
           }
           lVar9 = lVar10;
           if (-1 < iVar16) {
-            piVar14 = param_2 + lVar10 + 1;
+            piVar14 = idx + lVar10 + 1;
             do {
-              fVar2 = *(float *)(((longlong)param_1 - (longlong)param_2) + -4 + (longlong)piVar14);
+              fVar2 = *(float *)(((longlong)a - (longlong)idx) + -4 + (longlong)piVar14);
               if (fVar1 <= fVar2) break;
-              *(float *)(((longlong)param_1 - (longlong)param_2) + (longlong)piVar14) = fVar2;
+              *(float *)(((longlong)a - (longlong)idx) + (longlong)piVar14) = fVar2;
               lVar9 = lVar9 + -1;
               *piVar14 = piVar14[-1];
               piVar14 = piVar14 + -1;
@@ -170,12 +170,12 @@ LAB_1435374cf:
           }
         }
 LAB_1435375ee:
-        param_1[lVar9 + 1] = fVar1;
-        param_2[lVar9 + 1] = iVar12;
+        a[lVar9 + 1] = fVar1;
+        idx[lVar9 + 1] = iVar12;
       }
       iVar12 = iVar12 + 1;
       pfVar13 = pfVar13 + 1;
-    } while (iVar12 < param_3);
+    } while (iVar12 < L);
   }
   return;
 }

@@ -5,7 +5,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl silk_interpolate(short *param_1,short *param_2,short *param_3,int param_4,int param_5)
+void __cdecl silk_interpolate(short *xi,short *x0,short *x1,int ifact_Q2,int d)
 
 {
   int iVar1;
@@ -26,37 +26,35 @@ void __cdecl silk_interpolate(short *param_1,short *param_2,short *param_3,int p
   undefined1 auVar16 [16];
   
   iVar9 = 0;
-  if (0 < param_5) {
+  if (0 < d) {
     iVar10 = iVar9;
-    if (7 < (uint)param_5) {
-      iVar1 = param_5 + -1;
+    if (7 < (uint)d) {
+      iVar1 = d + -1;
       iVar10 = 0;
-      if (((param_2 + iVar1 < param_1) || (param_1 + iVar1 < param_2)) &&
-         ((param_3 + iVar1 < param_1 || (param_1 + iVar1 < param_3)))) {
-        uVar6 = param_5 & 0x80000007;
+      if (((x0 + iVar1 < xi) || (xi + iVar1 < x0)) && ((x1 + iVar1 < xi || (xi + iVar1 < x1)))) {
+        uVar6 = d & 0x80000007;
         if ((int)uVar6 < 0) {
           uVar6 = (uVar6 - 1 | 0xfffffff8) + 1;
         }
-        auVar12 = ZEXT416((uint)(int)(short)param_4);
+        auVar12 = ZEXT416((uint)(int)(short)ifact_Q2);
         auVar12 = vpunpcklwd_avx(auVar12,auVar12);
         auVar12 = vpshufd_avx(auVar12,0);
-        puVar7 = (ulonglong *)(param_2 + 4);
+        puVar7 = (ulonglong *)(x0 + 4);
         auVar12 = vpmovsxwd_avx(auVar12);
         do {
           uVar11 = puVar7[-1];
           auVar13._8_8_ = 0;
-          auVar13._0_8_ =
-               *(ulonglong *)(((longlong)param_3 - (longlong)param_2) + -8 + (longlong)puVar7);
+          auVar13._0_8_ = *(ulonglong *)(((longlong)x1 - (longlong)x0) + -8 + (longlong)puVar7);
           auVar15._8_8_ = 0;
           auVar15._0_8_ = uVar11;
           auVar13 = vpsubw_avx(auVar13,auVar15);
-          uVar3 = *(ulonglong *)(((longlong)param_3 - (longlong)param_2) + (longlong)puVar7);
+          uVar3 = *(ulonglong *)(((longlong)x1 - (longlong)x0) + (longlong)puVar7);
           auVar13 = vpmovsxwd_avx(auVar13);
           auVar13 = vpmulld_avx(auVar13,auVar12);
           auVar13 = vpsrad_avx(auVar13,ZEXT416(2));
           auVar13 = vpshufb_avx(auVar13,___xmm_0d0c0908050401000d0c090805040100);
           uVar4 = *puVar7;
-          *(ulonglong *)(((longlong)param_1 - (longlong)param_2) + -8 + (longlong)puVar7) =
+          *(ulonglong *)(((longlong)xi - (longlong)x0) + -8 + (longlong)puVar7) =
                CONCAT26(auVar13._6_2_ + (short)(uVar11 >> 0x30),
                         CONCAT24(auVar13._4_2_ + (short)(uVar11 >> 0x20),
                                  CONCAT22(auVar13._2_2_ + (short)(uVar11 >> 0x10),
@@ -71,26 +69,26 @@ void __cdecl silk_interpolate(short *param_1,short *param_2,short *param_3,int p
           auVar13 = vpsrad_avx(auVar13,ZEXT416(2));
           auVar13 = vpshufb_avx(auVar13,___xmm_0d0c0908050401000d0c090805040100);
           iVar9 = iVar9 + 8;
-          *(ulonglong *)(((longlong)param_1 - (longlong)param_2) + (longlong)puVar7) =
+          *(ulonglong *)(((longlong)xi - (longlong)x0) + (longlong)puVar7) =
                CONCAT26(auVar13._6_2_ + (short)(uVar4 >> 0x30),
                         CONCAT24(auVar13._4_2_ + (short)(uVar4 >> 0x20),
                                  CONCAT22(auVar13._2_2_ + (short)(uVar4 >> 0x10),
                                           auVar13._0_2_ + (short)uVar4)));
           puVar7 = puVar7 + 2;
           iVar10 = iVar9;
-        } while (iVar9 < (int)(param_5 - uVar6));
+        } while (iVar9 < (int)(d - uVar6));
       }
     }
-    if (iVar10 < param_5) {
-      uVar11 = (ulonglong)(uint)(param_5 - iVar10);
-      psVar8 = param_3 + iVar10;
+    if (iVar10 < d) {
+      uVar11 = (ulonglong)(uint)(d - iVar10);
+      psVar8 = x1 + iVar10;
       do {
         sVar5 = *psVar8;
-        psVar2 = (short *)(((longlong)param_2 - (longlong)param_3) + (longlong)psVar8);
+        psVar2 = (short *)(((longlong)x0 - (longlong)x1) + (longlong)psVar8);
         psVar8 = psVar8 + 1;
-        *(short *)((longlong)param_1 + (-2 - (longlong)param_3) + (longlong)psVar8) =
-             (short)((int)(short)(sVar5 - *psVar2) * (int)(short)param_4 >> 2) +
-             *(short *)(((longlong)param_2 - (longlong)param_3) + -2 + (longlong)psVar8);
+        *(short *)((longlong)xi + (-2 - (longlong)x1) + (longlong)psVar8) =
+             (short)((int)(short)(sVar5 - *psVar2) * (int)(short)ifact_Q2 >> 2) +
+             *(short *)(((longlong)x0 - (longlong)x1) + -2 + (longlong)psVar8);
         uVar11 = uVar11 - 1;
       } while (uVar11 != 0);
     }

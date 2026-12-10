@@ -6,30 +6,30 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-IWMem_Dump_ProfileTree_DumpNode(IWMemDumpSizeTree *param_1,IWMemProfileNode *param_2,int param_3)
+IWMem_Dump_ProfileTree_DumpNode(IWMemDumpSizeTree *sizeTree,IWMemProfileNode *r_node,int indent)
 
 {
-  IWMemProfileNode *pIVar1;
-  uint uVar2;
+  IWMemProfileNode *r_node_00;
+  uint trimLen;
   undefined1 auStackY_178 [32];
   SizeEntry local_148;
   char local_128 [256];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
-  IWMemDumpSizeTree::GetSizeEntry(param_1,&local_148,param_2);
-  if ((local_148.recursiveSize != 0) && (uVar2 = 0x32 - param_3, 0 < (int)uVar2)) {
-    if (0xff < uVar2) {
+  IWMemDumpSizeTree::GetSizeEntry(sizeTree,&local_148,r_node);
+  if ((local_148.recursiveSize != 0) && (trimLen = 0x32 - indent, 0 < (int)trimLen)) {
+    if (0xff < trimLen) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_dump_profile_tree.cpp"
                          ,0x40,ASSERT_TYPE_ASSERT,"(maxStrLen < sizeof( nameBuf ))","%s");
     }
-    IWMemProfileNode::GetSanitizedName(param_2,local_128,uVar2);
+    IWMemProfileNode::GetSanitizedName(r_node,local_128,trimLen);
     IWMem_Printf("%*s");
     IWMem_Printf("%-*s %9zuk/%9zuk (%4d blocks)\n");
-    for (pIVar1 = (IWMemProfileNode *)param_2->_padding_; pIVar1 != (IWMemProfileNode *)0x0;
-        pIVar1 = (IWMemProfileNode *)pIVar1->_padding_) {
-      IWMem_Dump_ProfileTree_DumpNode(param_1,pIVar1,param_3 + 2);
+    for (r_node_00 = (IWMemProfileNode *)r_node->_padding_; r_node_00 != (IWMemProfileNode *)0x0;
+        r_node_00 = (IWMemProfileNode *)r_node_00->_padding_) {
+      IWMem_Dump_ProfileTree_DumpNode(sizeTree,r_node_00,indent + 2);
     }
   }
   return;
@@ -72,12 +72,12 @@ void __cdecl IWMem_Dump_ProfileTree_All(void)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl IWMem_Dump_ProfileTree_Allocator(IWMemAllocator *param_1)
+void __cdecl IWMem_Dump_ProfileTree_Allocator(IWMemAllocator *p_allocator)
 
 {
   bool bVar1;
-  IWMemProfileNode *pIVar2;
-  ulong64 uVar3;
+  IWMemProfileNode *r_node;
+  ulong64 uVar2;
   undefined1 auStack_700e8 [32];
   char *pcStack_700c8;
   IWMemDumpSizeTree IStack_700b8;
@@ -87,9 +87,9 @@ void __cdecl IWMem_Dump_ProfileTree_Allocator(IWMemAllocator *param_1)
   
   local_10 = 0x140b35875;
   local_18 = __security_cookie ^ (ulonglong)auStack_700e8;
-  pIVar2 = IWMemDumpSizeTree::CreateSizeTree(&IStack_700b8,param_1);
-  IWMemAllocator::GetTotalSize(param_1);
-  pcStack_700c8 = IWMem_GetAllocatorTypeName(param_1->m_type);
+  r_node = IWMemDumpSizeTree::CreateSizeTree(&IStack_700b8,p_allocator);
+  IWMemAllocator::GetTotalSize(p_allocator);
+  pcStack_700c8 = IWMem_GetAllocatorTypeName(p_allocator->m_type);
   Com_sprintf(local_98,0x80,"%s (%s)");
   IWMem_Printf(
               "--------------------------------------------------------------------------------------\n"
@@ -98,18 +98,18 @@ void __cdecl IWMem_Dump_ProfileTree_Allocator(IWMemAllocator *param_1)
   IWMem_Printf(
               "--------------------------------------------------------------------------------------\n"
               );
-  uVar3 = IWMemAllocator::GetFreeSize(param_1);
-  if (uVar3 != 0) {
+  uVar2 = IWMemAllocator::GetFreeSize(p_allocator);
+  if (uVar2 != 0) {
     IWMem_Printf("%-*s            %9zuk\n");
   }
-  if (pIVar2 != (IWMemProfileNode *)0x0) {
-    bVar1 = IWMemAllocator::UseTableLogging(param_1);
+  if (r_node != (IWMemProfileNode *)0x0) {
+    bVar1 = IWMemAllocator::UseTableLogging(p_allocator);
     if (bVar1) {
-      IWMem_Dump_ProfileTree_DumpNode(&IStack_700b8,pIVar2,0);
+      IWMem_Dump_ProfileTree_DumpNode(&IStack_700b8,r_node,0);
       goto LAB_140b3599a;
     }
   }
-  IWMemAllocator::GetUsedSize(param_1);
+  IWMemAllocator::GetUsedSize(p_allocator);
   IWMem_Printf("%-*s            %9zuk\n");
   IWMem_Printf("<no entry table>\n");
 LAB_140b3599a:

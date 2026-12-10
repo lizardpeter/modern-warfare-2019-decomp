@@ -25773,7 +25773,7 @@ void __cdecl _dynamic_initializer_for__s_clientStateFields_br__(void)
 
 // 141432530  MSG_GetNetFieldListsForListSet  (qcommon_mp/msg_mp_netfields_gen.cpp:4915)
 
-NetFieldLists * __cdecl MSG_GetNetFieldListsForListSet(NetFieldListSet_ID param_1)
+NetFieldLists * __cdecl MSG_GetNetFieldListsForListSet(NetFieldListSet_ID listSetID)
 
 {
   NetFieldLists *pNVar1;
@@ -25782,7 +25782,7 @@ NetFieldLists * __cdecl MSG_GetNetFieldListsForListSet(NetFieldListSet_ID param_
   uVar2 = 0;
   pNVar1 = s_netFieldListsForListSets;
   do {
-    if (pNVar1->listSetID == param_1) {
+    if (pNVar1->listSetID == listSetID) {
       if (uVar2 != 0xffffffff) {
         if (uVar2 < 2) {
           return s_netFieldListsForListSets + (int)uVar2;
@@ -25809,12 +25809,12 @@ NetFieldLists * __cdecl MSG_GetNetFieldListsForListSet(NetFieldListSet_ID param_
 
 // 141432620  MSG_GetNetFieldListsNameForListSet  (qcommon_mp/msg_mp_netfields_gen.cpp:4924)
 
-char * __cdecl MSG_GetNetFieldListsNameForListSet(NetFieldListSet_ID param_1)
+char * __cdecl MSG_GetNetFieldListsNameForListSet(NetFieldListSet_ID listSetID)
 
 {
   NetFieldLists *pNVar1;
   
-  pNVar1 = MSG_GetNetFieldListsForListSet(param_1);
+  pNVar1 = MSG_GetNetFieldListsForListSet(listSetID);
   return pNVar1->listSetName;
 }
 
@@ -25824,23 +25824,23 @@ char * __cdecl MSG_GetNetFieldListsNameForListSet(NetFieldListSet_ID param_1)
 /* WARNING: Enum "NetFieldList_ID": Some values do not have unique names */
 
 NetFieldList * __cdecl
-MSG_GetNetFieldListForListSet(NetFieldListSet_ID param_1,NetFieldList_ID param_2)
+MSG_GetNetFieldListForListSet(NetFieldListSet_ID listSetID,NetFieldList_ID listID)
 
 {
   NetFieldLists *pNVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if ((int)param_2 < 1) {
+  if ((int)listID < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp_netfields_gen.cpp",
                        0x1344,ASSERT_TYPE_ASSERT,"(listID > 0)","%s");
   }
-  pNVar1 = MSG_GetNetFieldListsForListSet(param_1);
+  pNVar1 = MSG_GetNetFieldListsForListSet(listSetID);
   uVar3 = 0;
   if (pNVar1->count != 0) {
     do {
-      if (pNVar1->array[uVar3].listId == param_2) {
+      if (pNVar1->array[uVar3].listId == listID) {
         return pNVar1->array + uVar3;
       }
       uVar2 = (int)uVar3 + 1;

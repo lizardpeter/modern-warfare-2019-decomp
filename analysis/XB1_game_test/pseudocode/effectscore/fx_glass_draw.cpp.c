@@ -2,16 +2,16 @@
 
 // 141FFD220  BitShift  (universal/com_bitops.h:103)
 
-uint __cdecl BitShift(uint param_1)
+uint __cdecl BitShift(uint count)
 
 {
-  if (0x1f < param_1) {
+  if (0x1f < count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                        ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                        "count doesn\'t index 32\n\t%i not in [0, %i)");
   }
-  return 0x80000000 >> ((byte)param_1 & 0x1f);
+  return 0x80000000 >> ((byte)count & 0x1f);
 }
 
 
@@ -19,8 +19,8 @@ uint __cdecl BitShift(uint param_1)
 
 void __cdecl
 Glass_GetBufferReserveCounts
-          (FxGlassPieceState *param_1,FxGlassGeometryData *param_2,uint param_3,uint *param_4,
-          uint *param_5)
+          (FxGlassPieceState *pieceState,FxGlassGeometryData *geoData,uint drawFlags,
+          uint *reserveVertCount,uint *reserveIndexCount)
 
 {
   byte bVar1;
@@ -32,67 +32,67 @@ Glass_GetBufferReserveCounts
   int iVar7;
   int iVar8;
   uint uVar9;
-  char *pcVar10;
-  uint uVar11;
-  int iVar12;
-  uint uVar13;
+  char *expr;
+  uint uVar10;
+  int iVar11;
+  uint uVar12;
   
-  bVar1 = param_1->vertCount;
+  bVar1 = pieceState->vertCount;
   iVar7 = 0;
-  bVar2 = param_1->holeDataCount;
-  uVar13 = (uint)bVar1;
-  iVar12 = bVar1 - 2;
+  bVar2 = pieceState->holeDataCount;
+  uVar12 = (uint)bVar1;
+  iVar11 = bVar1 - 2;
   iVar8 = bVar1 + 1;
-  uVar11 = 0;
-  uVar9 = uVar13;
+  uVar10 = 0;
+  uVar9 = uVar12;
   if (bVar2 != 0) {
     do {
-      uVar4 = uVar11 + bVar1;
-      uVar3 = param_2[uVar4].hole.uniqueVertCount;
-      uVar13 = uVar13 + uVar3;
-      uVar11 = uVar11 + 1 + (uint)uVar3;
-      iVar12 = iVar12 + 2 +
-               ((uint)uVar3 - (uint)(param_2->asBytes[(ulonglong)uVar4 * 4 + 2] != 0xff));
-      iVar5 = (uint)uVar3 + (uint)(param_2->asBytes[(ulonglong)uVar4 * 4 + 2] != 0xff);
+      uVar4 = uVar10 + bVar1;
+      uVar3 = geoData[uVar4].hole.uniqueVertCount;
+      uVar12 = uVar12 + uVar3;
+      uVar10 = uVar10 + 1 + (uint)uVar3;
+      iVar11 = iVar11 + 2 +
+               ((uint)uVar3 - (uint)(geoData->asBytes[(ulonglong)uVar4 * 4 + 2] != 0xff));
+      iVar5 = (uint)uVar3 + (uint)(geoData->asBytes[(ulonglong)uVar4 * 4 + 2] != 0xff);
       uVar9 = uVar9 + iVar5;
       iVar8 = iVar8 + 1 + iVar5;
-    } while (uVar11 < bVar2);
+    } while (uVar10 < bVar2);
   }
-  if (param_3 == 0) {
-    pcVar10 = "( ( drawFlags ) )";
-    iVar12 = 0xad;
+  if (drawFlags == 0) {
+    expr = "( ( drawFlags ) )";
+    iVar11 = 0xad;
   }
   else {
-    if (param_3 < 4) {
-      if ((param_3 & 2) == 0) {
+    if (drawFlags < 4) {
+      if ((drawFlags & 2) == 0) {
         iVar5 = 0;
       }
       else {
-        uVar11 = 0;
-        if (param_1->crackDataCount != 0) {
+        uVar10 = 0;
+        if (pieceState->crackDataCount != 0) {
           do {
-            uVar6 = (ulonglong)((uint)bVar2 + (uint)bVar1 + uVar11);
-            uVar11 = uVar11 + 1 + (uint)param_2[uVar6].hole.uniqueVertCount;
-            iVar7 = (uint)(param_2->asBytes[uVar6 * 4 + 2] != 0xff) +
-                    (uint)param_2[uVar6].hole.uniqueVertCount +
-                    (uint)(param_2->asBytes[uVar6 * 4 + 3] != 0xff);
+            uVar6 = (ulonglong)((uint)bVar2 + (uint)bVar1 + uVar10);
+            uVar10 = uVar10 + 1 + (uint)geoData[uVar6].hole.uniqueVertCount;
+            iVar7 = (uint)(geoData->asBytes[uVar6 * 4 + 2] != 0xff) +
+                    (uint)geoData[uVar6].hole.uniqueVertCount +
+                    (uint)(geoData->asBytes[uVar6 * 4 + 3] != 0xff);
             iVar8 = iVar8 + -2 + iVar7 * 2;
             uVar9 = (uVar9 - 1) + iVar7;
-          } while (uVar11 < param_1->crackDataCount);
+          } while (uVar10 < pieceState->crackDataCount);
         }
         iVar5 = uVar9 * 6;
         iVar7 = iVar8 * 2;
       }
-      *param_4 = iVar7 + uVar13 * (param_3 & 1);
-      *param_5 = iVar5 + 1 + iVar12 * 3 * (param_3 & 1) & 0xfffffffe;
+      *reserveVertCount = iVar7 + uVar12 * (drawFlags & 1);
+      *reserveIndexCount = iVar5 + 1 + iVar11 * 3 * (drawFlags & 1) & 0xfffffffe;
       return;
     }
-    pcVar10 = "( ( drawFlags <= (GLASS_DRAW_FACES | GLASS_DRAW_SIDES) ) )";
-    iVar12 = 0xae;
+    expr = "( ( drawFlags <= (GLASS_DRAW_FACES | GLASS_DRAW_SIDES) ) )";
+    iVar11 = 0xae;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",iVar12,
-                     ASSERT_TYPE_ASSERT,pcVar10,"( drawFlags ) = %i");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",iVar11,
+                     ASSERT_TYPE_ASSERT,expr,"( drawFlags ) = %i");
 }
 
 
@@ -102,7 +102,7 @@ Glass_GetBufferReserveCounts
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Removing unreachable block (ram,0x000142001a8c) */
 
-PackedQuatDec3n __cdecl UnitQuatToQuatDec3n(vec4_t *param_1,float param_2)
+PackedQuatDec3n __cdecl UnitQuatToQuatDec3n(vec4_t *quat,float binormalSign)
 
 {
   undefined1 auVar1 [16];
@@ -121,15 +121,15 @@ PackedQuatDec3n __cdecl UnitQuatToQuatDec3n(vec4_t *param_1,float param_2)
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_60[0] = ABS(param_1->v[0]);
-  auVar1 = vmaxss_avx(ZEXT416((uint)ABS(param_1->v[3])),ZEXT416((uint)ABS(param_1->v[2])));
-  local_60[3] = ABS(param_1->v[3]);
+  local_60[0] = ABS(quat->v[0]);
+  auVar1 = vmaxss_avx(ZEXT416((uint)ABS(quat->v[3])),ZEXT416((uint)ABS(quat->v[2])));
+  local_60[3] = ABS(quat->v[3]);
   uVar6 = 1;
   uVar7 = 0;
-  auVar2 = vmaxss_avx(ZEXT416((uint)ABS(param_1->v[1])),ZEXT416((uint)local_60[0]));
+  auVar2 = vmaxss_avx(ZEXT416((uint)ABS(quat->v[1])),ZEXT416((uint)local_60[0]));
   auVar1 = vmaxss_avx(auVar1,auVar2);
-  local_60[1] = ABS(param_1->v[1]);
-  local_60[2] = ABS(param_1->v[2]);
+  local_60[1] = ABS(quat->v[1]);
+  local_60[2] = ABS(quat->v[2]);
   do {
     if (auVar1._0_4_ == local_60[(int)uVar6]) {
       uVar7 = uVar6;
@@ -137,16 +137,16 @@ PackedQuatDec3n __cdecl UnitQuatToQuatDec3n(vec4_t *param_1,float param_2)
     uVar6 = uVar6 + 1;
   } while (uVar6 < 4);
   if (uVar7 == 0) {
-    fVar9 = param_1->v[1];
+    fVar9 = quat->v[1];
 LAB_142001ad8:
-    fVar10 = param_1->v[2];
+    fVar10 = quat->v[2];
   }
   else {
-    fVar9 = param_1->v[0];
+    fVar9 = quat->v[0];
     if (uVar7 == 1) goto LAB_142001ad8;
-    fVar10 = param_1->v[1];
+    fVar10 = quat->v[1];
     if (uVar7 != 2) {
-      fVar11 = param_1->v[2];
+      fVar11 = quat->v[2];
       if (3 < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x5d,
@@ -157,9 +157,9 @@ LAB_142001ad8:
       goto LAB_142001b33;
     }
   }
-  fVar11 = param_1->v[3];
+  fVar11 = quat->v[3];
 LAB_142001b33:
-  auVar1 = vcmpss_avx(ZEXT416((uint)param_1->v[(int)uVar7]),ZEXT816(0) << 0x40,1);
+  auVar1 = vcmpss_avx(ZEXT416((uint)quat->v[(int)uVar7]),ZEXT816(0) << 0x40,1);
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3fb504f3),0),SUB6416(ZEXT464(0xbfb504f3),0),auVar1);
   fVar8 = auVar1._0_4_;
   uVar6 = (uint)(longlong)((fVar9 * fVar8 + 1.0) * 511.5);
@@ -178,7 +178,7 @@ LAB_142001b33:
     uVar5 = 0;
   }
   uVar3 = 0x200;
-  if (0.0 < param_2) {
+  if (0.0 < binormalSign) {
     uVar3 = 0;
   }
   if ((int)uVar4 < 0) {
@@ -210,7 +210,7 @@ LAB_142001b33:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-Glass_TransformVertexArray(FxGlassDrawState *param_1,FxGlassVertex *param_2,uint param_3)
+Glass_TransformVertexArray(FxGlassDrawState *drawState,FxGlassVertex *vertArray,uint vertCount)
 
 {
   float fVar1;
@@ -226,39 +226,39 @@ Glass_TransformVertexArray(FxGlassDrawState *param_1,FxGlassVertex *param_2,uint
   float fVar11;
   float fVar12;
   
-  pvVar5 = param_1->texVecs;
-  uVar9 = (ulonglong)param_1->vertCount;
+  pvVar5 = drawState->texVecs;
+  uVar9 = (ulonglong)drawState->vertCount;
   uVar8 = 0;
   fVar1 = pvVar5->v[1];
   fVar2 = pvVar5->v[0];
   fVar3 = *(float *)((longlong)pvVar5 + 0xc);
   fVar4 = pvVar5[1].v[0];
-  param_1->vertCount = param_1->vertCount + param_3;
+  drawState->vertCount = drawState->vertCount + vertCount;
   do {
-    auVar10 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_2[uVar8].x));
+    auVar10 = vcvtdq2ps_avx(ZEXT416((uint)(int)vertArray[uVar8].x));
     fVar11 = auVar10._0_4_;
-    auVar10 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_2[uVar8].y));
+    auVar10 = vcvtdq2ps_avx(ZEXT416((uint)(int)vertArray[uVar8].y));
     fVar12 = auVar10._0_4_;
-    param_1->localVerts[uVar9 + uVar8].v[0] =
-         fVar11 * *(float *)&param_1->axis + (param_1->origin).v[0] +
-         fVar12 * *(float *)((longlong)&param_1->axis + 0xc);
-    *(float *)((longlong)param_1->localVerts + uVar8 * 0xc + uVar9 * 0xc + 4) =
-         fVar11 * *(float *)((longlong)&param_1->axis + 4) + (param_1->origin).v[1] +
-         fVar12 * *(float *)((longlong)&param_1->axis + 0x10);
-    *(float *)((longlong)param_1->localVerts + uVar8 * 0xc + uVar9 * 0xc + 8) =
-         fVar11 * *(float *)((longlong)&param_1->axis + 8) + (param_1->origin).v[2] +
-         fVar12 * *(float *)((longlong)&param_1->axis + 0x14);
+    drawState->localVerts[uVar9 + uVar8].v[0] =
+         fVar11 * *(float *)&drawState->axis + (drawState->origin).v[0] +
+         fVar12 * *(float *)((longlong)&drawState->axis + 0xc);
+    *(float *)((longlong)drawState->localVerts + uVar8 * 0xc + uVar9 * 0xc + 4) =
+         fVar11 * *(float *)((longlong)&drawState->axis + 4) + (drawState->origin).v[1] +
+         fVar12 * *(float *)((longlong)&drawState->axis + 0x10);
+    *(float *)((longlong)drawState->localVerts + uVar8 * 0xc + uVar9 * 0xc + 8) =
+         fVar11 * *(float *)((longlong)&drawState->axis + 8) + (drawState->origin).v[2] +
+         fVar12 * *(float *)((longlong)&drawState->axis + 0x14);
     lVar6 = uVar8 + uVar9;
     uVar7 = (int)uVar8 + 1;
     uVar8 = (ulonglong)uVar7;
     auVar10 = vinsertps_avx(ZEXT816(0) << 0x20,
                             ZEXT416((uint)(fVar1 * fVar12 + fVar2 * fVar11 +
-                                          (param_1->texCoordOrigin).v[0])),0);
+                                          (drawState->texCoordOrigin).v[0])),0);
     auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(fVar4 * fVar11 + fVar3 * fVar12 +
-                                                  (param_1->texCoordOrigin).v[1])),0x10);
+                                                  (drawState->texCoordOrigin).v[1])),0x10);
     auVar10 = vcvtps2ph_f16c(auVar10,0);
-    param_1->texCoords[lVar6].packed = auVar10._0_4_;
-  } while (uVar7 != param_3);
+    drawState->texCoords[lVar6].packed = auVar10._0_4_;
+  } while (uVar7 != vertCount);
   return;
 }
 
@@ -283,8 +283,8 @@ Glass_TransformVertexArray(FxGlassDrawState *param_1,FxGlassVertex *param_2,uint
 
 uint __cdecl
 Glass_MakeFaceIndices
-          (FxGlassDrawState *param_1,uint param_2,FxGlassGeometryData *param_3,uint param_4,
-          int param_5,int param_6)
+          (FxGlassDrawState *drawState,uint borderVertCount,FxGlassGeometryData *geoData,
+          uint fanDataCount,int i1,int i2)
 
 {
   FxGlassGeometryData *pFVar1;
@@ -309,16 +309,16 @@ Glass_MakeFaceIndices
   undefined4 local_44;
   undefined4 local_40;
   
-  lVar14 = (longlong)param_5;
-  lVar9 = (longlong)param_6;
-  uVar2 = param_1->baseVertex;
-  prVar5 = param_1->dstIndices + (param_1->totalIndexCount >> 1);
-  if (param_4 == 0) {
+  lVar14 = (longlong)i1;
+  lVar9 = (longlong)i2;
+  uVar2 = drawState->baseVertex;
+  prVar5 = drawState->dstIndices + (drawState->totalIndexCount >> 1);
+  if (fanDataCount == 0) {
     uVar11 = 3;
     _local_58 = CONCAT62(stack0xffffffffffffffaa,uVar2);
     _local_58 = CONCAT26(uVar2,_local_58);
     uVar15 = 3;
-    if (3 < param_2) {
+    if (3 < borderVertCount) {
       do {
         uVar4 = uVar2 + (short)uVar11;
         uVar11 = uVar11 + 2;
@@ -331,32 +331,32 @@ Glass_MakeFaceIndices
         *(undefined4 *)prVar5[2].value = local_50;
         prVar5 = prVar5 + 3;
         uVar15 = uVar11;
-      } while (uVar11 < param_2);
+      } while (uVar11 < borderVertCount);
     }
-    if (uVar15 == param_2) {
+    if (uVar15 == borderVertCount) {
       sVar10 = (short)uVar15 + uVar2;
       local_58.value[lVar14] = sVar10 - 2;
       local_58.value[lVar9] = sVar10 - 1;
       *&prVar5->value = local_58.value;
       *&prVar5[1].value = rStack_54.value;
     }
-    uVar15 = param_2 * 3 - 6;
+    uVar15 = borderVertCount * 3 - 6;
   }
   else {
     iVar7 = 0;
     uVar15 = 0;
     lVar8 = 0;
-    pFVar1 = param_3 + param_4;
-    bVar6 = param_3->asBytes[0];
+    pFVar1 = geoData + fanDataCount;
+    bVar6 = geoData->asBytes[0];
     do {
-      bVar13 = (param_3->hole).touchVert;
+      bVar13 = (geoData->hole).touchVert;
       uVar12 = 2;
       do {
         *(ushort *)((longlong)&local_48 + lVar8 * 6) = bVar6 + uVar2;
         iVar3 = (int)uVar12;
         uVar15 = uVar15 + 3;
         *(ushort *)((longlong)&local_48 + (lVar8 * 3 + lVar14) * 2) =
-             param_3->asBytes[iVar3 - 1] + uVar2;
+             geoData->asBytes[iVar3 - 1] + uVar2;
         *(ushort *)((longlong)&local_48 + (lVar8 * 3 + lVar9) * 2) = bVar13 + uVar2;
         iVar7 = 1 - iVar7;
         lVar8 = 1 - lVar8;
@@ -367,11 +367,11 @@ Glass_MakeFaceIndices
           prVar5 = prVar5 + 3;
         }
         uVar12 = (ulonglong)(iVar3 + 1);
-        bVar13 = param_3->asBytes[uVar12];
+        bVar13 = geoData->asBytes[uVar12];
       } while (bVar13 != 0xff);
-      param_3 = (FxGlassGeometryData *)(param_3->asBytes + (iVar3 + 2));
-      bVar6 = param_3->asBytes[0];
-    } while ((bVar6 != 0xff) && (param_3 != pFVar1));
+      geoData = (FxGlassGeometryData *)(geoData->asBytes + (iVar3 + 2));
+      bVar6 = geoData->asBytes[0];
+    } while ((bVar6 != 0xff) && (geoData != pFVar1));
     if (iVar7 != 0) {
       *&prVar5->value = local_48.value;
       local_44 = CONCAT22(0xffff,(undefined2)local_44);
@@ -402,8 +402,7 @@ Glass_MakeFaceIndices
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 float __cdecl
-Glass_TestCamAgainstBorderSegmentPlane
-          (FxGlassDrawState *param_1,vec3_t *param_2,uint param_3,uint param_4)
+Glass_TestCamAgainstBorderSegmentPlane(FxGlassDrawState *drawState,vec3_t *camOrg,uint i1,uint i2)
 
 {
   ulonglong uVar1;
@@ -414,19 +413,19 @@ Glass_TestCamAgainstBorderSegmentPlane
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar1 = (ulonglong)param_3;
-  uVar2 = (ulonglong)param_4;
-  local_38.v[0] = param_1->localVerts[uVar2].v[0] - param_1->localVerts[uVar1].v[0];
+  uVar1 = (ulonglong)i1;
+  uVar2 = (ulonglong)i2;
+  local_38.v[0] = drawState->localVerts[uVar2].v[0] - drawState->localVerts[uVar1].v[0];
   local_38.v[1] =
-       *(float *)((longlong)param_1->localVerts + uVar2 * 0xc + 4) -
-       *(float *)((longlong)param_1->localVerts + uVar1 * 0xc + 4);
+       *(float *)((longlong)drawState->localVerts + uVar2 * 0xc + 4) -
+       *(float *)((longlong)drawState->localVerts + uVar1 * 0xc + 4);
   local_38.v[2] =
-       *(float *)((longlong)param_1->localVerts + uVar2 * 0xc + 8) -
-       *(float *)((longlong)param_1->localVerts + uVar1 * 0xc + 8);
-  Vec3Cross((param_1->axis).m + 2,&local_38,&local_28);
-  return (param_2->v[1] - *(float *)((longlong)param_1->localVerts + uVar1 * 0xc + 4)) *
-         local_28.v[1] + (param_2->v[0] - param_1->localVerts[uVar1].v[0]) * local_28.v[0] +
-         (param_2->v[2] - *(float *)((longlong)param_1->localVerts + uVar1 * 0xc + 8)) *
+       *(float *)((longlong)drawState->localVerts + uVar2 * 0xc + 8) -
+       *(float *)((longlong)drawState->localVerts + uVar1 * 0xc + 8);
+  Vec3Cross((drawState->axis).m + 2,&local_38,&local_28);
+  return (camOrg->v[1] - *(float *)((longlong)drawState->localVerts + uVar1 * 0xc + 4)) *
+         local_28.v[1] + (camOrg->v[0] - drawState->localVerts[uVar1].v[0]) * local_28.v[0] +
+         (camOrg->v[2] - *(float *)((longlong)drawState->localVerts + uVar1 * 0xc + 8)) *
          local_28.v[2];
 }
 
@@ -452,8 +451,7 @@ Glass_TestCamAgainstBorderSegmentPlane
 
 void __cdecl
 Glass_DrawBorderSegment
-          (FxGlassDrawState *param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          bool param_6)
+          (FxGlassDrawState *drawState,uint i0,uint i1,uint i2,uint i3,bool usedLastEdge)
 
 {
   float fVar1;
@@ -466,17 +464,17 @@ Glass_DrawBorderSegment
   ulonglong uVar8;
   ulonglong uVar9;
   ulonglong uVar10;
-  ushort uVar11;
-  uint uVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
+  ushort baseVertex;
+  uint uVar11;
+  float fVar12;
+  undefined1 auVar13 [16];
+  float fVar14;
   float fVar15;
-  float fVar16;
+  undefined1 auVar16 [64];
   undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  undefined1 auVar19 [16];
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
   undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
   undefined1 auStack_118 [32];
   uint local_f8;
   uint local_f4;
@@ -490,149 +488,149 @@ Glass_DrawBorderSegment
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStack_118;
-  uVar11 = param_1->baseVertex;
-  uVar10 = (ulonglong)param_4;
-  uVar9 = (ulonglong)param_3;
-  local_f8 = param_2;
-  pGVar7 = R_GlassMeshVertIter_Begin(uVar11);
-  auVar20 = ZEXT464(0xbf800000);
-  auVar19 = auVar20._0_16_;
-  auVar18 = ZEXT464(0x3f800000);
-  auVar21 = ZEXT464(0x80000000);
-  GVar3 = param_1->def->color;
+  baseVertex = drawState->baseVertex;
+  uVar10 = (ulonglong)i2;
+  uVar9 = (ulonglong)i1;
+  local_f8 = i0;
+  pGVar7 = R_GlassMeshVertIter_Begin(baseVertex);
+  auVar19 = ZEXT464(0xbf800000);
+  auVar18 = auVar19._0_16_;
+  auVar17 = ZEXT464(0x3f800000);
+  auVar20 = ZEXT464(0x80000000);
+  GVar3 = drawState->def->color;
   local_e8 = uVar10;
-  if (param_6) {
-    uVar12 = param_1->lightingHandle;
-    local_f4 = uVar12;
+  if (usedLastEdge) {
+    uVar11 = drawState->lightingHandle;
+    local_f4 = uVar11;
   }
   else {
     uVar8 = (ulonglong)local_f8;
-    auVar14 = vpcmpgtd_avx(ZEXT416(0),ZEXT416((param_1->packedTangentBinormalSign).packed));
-    auVar19 = vblendvps_avx(auVar18._0_16_,auVar19,auVar14);
-    auVar17 = ZEXT1664(auVar19);
-    local_c0.v[0] = param_1->localVerts[uVar10].v[0] - param_1->localVerts[uVar8].v[0];
+    auVar13 = vpcmpgtd_avx(ZEXT416(0),ZEXT416((drawState->packedTangentBinormalSign).packed));
+    auVar18 = vblendvps_avx(auVar17._0_16_,auVar18,auVar13);
+    auVar16 = ZEXT1664(auVar18);
+    local_c0.v[0] = drawState->localVerts[uVar10].v[0] - drawState->localVerts[uVar8].v[0];
     local_c0.v[1] =
-         *(float *)((longlong)param_1->localVerts + uVar10 * 0xc + 4) -
-         *(float *)((longlong)param_1->localVerts + uVar8 * 0xc + 4);
+         *(float *)((longlong)drawState->localVerts + uVar10 * 0xc + 4) -
+         *(float *)((longlong)drawState->localVerts + uVar8 * 0xc + 4);
     local_c0.v[2] =
-         *(float *)((longlong)param_1->localVerts + uVar10 * 0xc + 8) -
-         *(float *)((longlong)param_1->localVerts + uVar8 * 0xc + 8);
-    Vec3Cross((param_1->axis).m + 2,&local_c0,&local_e0);
-    auVar14 = ZEXT416((uint)SQRT(local_e0.v[0] * local_e0.v[0] + local_e0.v[1] * local_e0.v[1] +
+         *(float *)((longlong)drawState->localVerts + uVar10 * 0xc + 8) -
+         *(float *)((longlong)drawState->localVerts + uVar8 * 0xc + 8);
+    Vec3Cross((drawState->axis).m + 2,&local_c0,&local_e0);
+    auVar13 = ZEXT416((uint)SQRT(local_e0.v[0] * local_e0.v[0] + local_e0.v[1] * local_e0.v[1] +
                                  local_e0.v[2] * local_e0.v[2]));
-    auVar19 = vcmpss_avx(auVar14,auVar21._0_16_,2);
-    auVar19 = vblendvps_avx(auVar14,auVar18._0_16_,auVar19);
-    fVar13 = auVar18._0_4_ / auVar19._0_4_;
-    local_e0.v[0] = local_e0.v[0] * fVar13;
-    local_e0.v[2] = local_e0.v[2] * fVar13;
-    local_e0.v[1] = local_e0.v[1] * fVar13;
-    Vec3UnpackUnitVec((PackedUnitVec)(param_1->packedTangentBinormalSign).packed,&local_d0);
+    auVar18 = vcmpss_avx(auVar13,auVar20._0_16_,2);
+    auVar18 = vblendvps_avx(auVar13,auVar17._0_16_,auVar18);
+    fVar12 = auVar17._0_4_ / auVar18._0_4_;
+    local_e0.v[0] = local_e0.v[0] * fVar12;
+    local_e0.v[2] = local_e0.v[2] * fVar12;
+    local_e0.v[1] = local_e0.v[1] * fVar12;
+    Vec3UnpackUnitVec((PackedUnitVec)(drawState->packedTangentBinormalSign).packed,&local_d0);
     local_b0.v[0] = local_e0.v[1] * local_d0.v[2] - local_e0.v[2] * local_d0.v[1];
     local_b0.v[1] = local_e0.v[2] * local_d0.v[0] - local_d0.v[2] * local_e0.v[0];
     local_b0.v[2] = local_d0.v[1] * local_e0.v[0] - local_e0.v[1] * local_d0.v[0];
     AxisComponentsToQuat(&local_d0,&local_b0,&local_e0,&local_a0);
-    local_f0 = CONCAT44(local_f0._4_4_,auVar17._0_4_);
-    PVar6 = UnitQuatToQuatDec3n(&local_a0,auVar17._0_4_);
-    fVar13 = (param_1->thicknessOffset).v[0];
-    fVar16 = (param_1->thicknessOffset).v[1];
-    fVar15 = (param_1->thicknessOffset).v[2];
-    fVar1 = *(float *)((longlong)param_1->localVerts + uVar9 * 0xc + 4);
-    (pGVar7->position).v[0] = param_1->localVerts[uVar9].v[0] - fVar13;
-    fVar2 = *(float *)((longlong)param_1->localVerts + uVar9 * 0xc + 8);
-    (pGVar7->position).v[1] = fVar1 - fVar16;
-    uVar4 = param_1->texCoords[uVar9].packed;
-    local_f4 = param_1->lightingHandle;
-    (pGVar7->position).v[2] = fVar2 - fVar15;
+    local_f0 = CONCAT44(local_f0._4_4_,auVar16._0_4_);
+    PVar6 = UnitQuatToQuatDec3n(&local_a0,auVar16._0_4_);
+    fVar12 = (drawState->thicknessOffset).v[0];
+    fVar15 = (drawState->thicknessOffset).v[1];
+    fVar14 = (drawState->thicknessOffset).v[2];
+    fVar1 = *(float *)((longlong)drawState->localVerts + uVar9 * 0xc + 4);
+    (pGVar7->position).v[0] = drawState->localVerts[uVar9].v[0] - fVar12;
+    fVar2 = *(float *)((longlong)drawState->localVerts + uVar9 * 0xc + 8);
+    (pGVar7->position).v[1] = fVar1 - fVar15;
+    uVar4 = drawState->texCoords[uVar9].packed;
+    local_f4 = drawState->lightingHandle;
+    (pGVar7->position).v[2] = fVar2 - fVar14;
     pGVar7->lgvIndex = local_f4;
     pGVar7->color = (uint)GVar3;
     pGVar7->texcoord = uVar4;
     pGVar7->tangentFrame = (uint)PVar6;
     local_f0 = uVar9;
     pGVar7 = R_GlassMeshVertIter_Next(pGVar7);
-    auVar19 = auVar20._0_16_;
-    fVar1 = *(float *)((longlong)param_1->localVerts + uVar9 * 0xc + 4);
-    (pGVar7->position).v[0] = fVar13 + param_1->localVerts[uVar9].v[0];
-    fVar13 = *(float *)((longlong)param_1->localVerts + uVar9 * 0xc + 8);
-    param_1->totalVertCount = param_1->totalVertCount + 2;
-    uVar12 = param_1->lightingHandle;
-    uVar11 = uVar11 + 2;
-    (pGVar7->position).v[1] = fVar16 + fVar1;
-    (pGVar7->position).v[2] = fVar15 + fVar13;
+    auVar18 = auVar19._0_16_;
+    fVar1 = *(float *)((longlong)drawState->localVerts + uVar9 * 0xc + 4);
+    (pGVar7->position).v[0] = fVar12 + drawState->localVerts[uVar9].v[0];
+    fVar12 = *(float *)((longlong)drawState->localVerts + uVar9 * 0xc + 8);
+    drawState->totalVertCount = drawState->totalVertCount + 2;
+    uVar11 = drawState->lightingHandle;
+    baseVertex = baseVertex + 2;
+    (pGVar7->position).v[1] = fVar15 + fVar1;
+    (pGVar7->position).v[2] = fVar14 + fVar12;
     pGVar7->texcoord = uVar4;
-    param_1->baseVertex = uVar11;
+    drawState->baseVertex = baseVertex;
     pGVar7->color = (uint)GVar3;
     pGVar7->tangentFrame = (uint)PVar6;
-    pGVar7->lgvIndex = uVar12;
+    pGVar7->lgvIndex = uVar11;
     uVar9 = local_f0;
   }
   uVar10 = local_e8;
-  local_f8 = param_1->totalVertCount;
-  uVar8 = (ulonglong)param_5;
-  auVar14 = vpcmpgtd_avx(ZEXT416(0),ZEXT416((param_1->packedTangentBinormalSign).packed));
-  auVar19 = vblendvps_avx(auVar18._0_16_,auVar19,auVar14);
-  auVar20 = ZEXT1664(auVar19);
-  local_c0.v[0] = param_1->localVerts[uVar8].v[0] - param_1->localVerts[uVar9].v[0];
+  local_f8 = drawState->totalVertCount;
+  uVar8 = (ulonglong)i3;
+  auVar13 = vpcmpgtd_avx(ZEXT416(0),ZEXT416((drawState->packedTangentBinormalSign).packed));
+  auVar18 = vblendvps_avx(auVar17._0_16_,auVar18,auVar13);
+  auVar19 = ZEXT1664(auVar18);
+  local_c0.v[0] = drawState->localVerts[uVar8].v[0] - drawState->localVerts[uVar9].v[0];
   local_c0.v[1] =
-       *(float *)((longlong)param_1->localVerts + uVar8 * 0xc + 4) -
-       *(float *)((longlong)param_1->localVerts + uVar9 * 0xc + 4);
+       *(float *)((longlong)drawState->localVerts + uVar8 * 0xc + 4) -
+       *(float *)((longlong)drawState->localVerts + uVar9 * 0xc + 4);
   local_c0.v[2] =
-       *(float *)((longlong)param_1->localVerts + uVar8 * 0xc + 8) -
-       *(float *)((longlong)param_1->localVerts + uVar9 * 0xc + 8);
-  Vec3Cross((param_1->axis).m + 2,&local_c0,&local_e0);
-  auVar14 = ZEXT416((uint)SQRT(local_e0.v[0] * local_e0.v[0] + local_e0.v[1] * local_e0.v[1] +
+       *(float *)((longlong)drawState->localVerts + uVar8 * 0xc + 8) -
+       *(float *)((longlong)drawState->localVerts + uVar9 * 0xc + 8);
+  Vec3Cross((drawState->axis).m + 2,&local_c0,&local_e0);
+  auVar13 = ZEXT416((uint)SQRT(local_e0.v[0] * local_e0.v[0] + local_e0.v[1] * local_e0.v[1] +
                                local_e0.v[2] * local_e0.v[2]));
-  auVar19 = vcmpss_avx(auVar14,auVar21._0_16_,2);
-  auVar19 = vblendvps_avx(auVar14,auVar18._0_16_,auVar19);
-  fVar13 = auVar18._0_4_ / auVar19._0_4_;
-  local_e0.v[0] = local_e0.v[0] * fVar13;
-  local_e0.v[2] = local_e0.v[2] * fVar13;
-  local_e0.v[1] = local_e0.v[1] * fVar13;
-  Vec3UnpackUnitVec((PackedUnitVec)(param_1->packedTangentBinormalSign).packed,&local_d0);
+  auVar18 = vcmpss_avx(auVar13,auVar20._0_16_,2);
+  auVar18 = vblendvps_avx(auVar13,auVar17._0_16_,auVar18);
+  fVar12 = auVar17._0_4_ / auVar18._0_4_;
+  local_e0.v[0] = local_e0.v[0] * fVar12;
+  local_e0.v[2] = local_e0.v[2] * fVar12;
+  local_e0.v[1] = local_e0.v[1] * fVar12;
+  Vec3UnpackUnitVec((PackedUnitVec)(drawState->packedTangentBinormalSign).packed,&local_d0);
   local_b0.v[0] = local_e0.v[1] * local_d0.v[2] - local_e0.v[2] * local_d0.v[1];
   local_b0.v[1] = local_e0.v[2] * local_d0.v[0] - local_d0.v[2] * local_e0.v[0];
   local_b0.v[2] = local_d0.v[1] * local_e0.v[0] - local_e0.v[1] * local_d0.v[0];
   AxisComponentsToQuat(&local_d0,&local_b0,&local_e0,&local_a0);
-  PVar6 = UnitQuatToQuatDec3n(&local_a0,auVar20._0_4_);
-  if (!param_6) {
+  PVar6 = UnitQuatToQuatDec3n(&local_a0,auVar19._0_4_);
+  if (!usedLastEdge) {
     pGVar7 = R_GlassMeshVertIter_Next(pGVar7);
-    local_f8 = param_1->totalVertCount;
-    local_f4 = uVar12;
+    local_f8 = drawState->totalVertCount;
+    local_f4 = uVar11;
   }
-  fVar13 = (param_1->thicknessOffset).v[0];
-  fVar16 = (param_1->thicknessOffset).v[1];
-  fVar15 = (param_1->thicknessOffset).v[2];
-  uVar12 = param_1->texCoords[uVar10].packed;
-  fVar1 = *(float *)((longlong)param_1->localVerts + uVar10 * 0xc + 4);
-  (pGVar7->position).v[0] = param_1->localVerts[uVar10].v[0] - fVar13;
-  fVar2 = *(float *)((longlong)param_1->localVerts + uVar10 * 0xc + 8);
-  (pGVar7->position).v[1] = fVar1 - fVar16;
-  (pGVar7->position).v[2] = fVar2 - fVar15;
+  fVar12 = (drawState->thicknessOffset).v[0];
+  fVar15 = (drawState->thicknessOffset).v[1];
+  fVar14 = (drawState->thicknessOffset).v[2];
+  uVar11 = drawState->texCoords[uVar10].packed;
+  fVar1 = *(float *)((longlong)drawState->localVerts + uVar10 * 0xc + 4);
+  (pGVar7->position).v[0] = drawState->localVerts[uVar10].v[0] - fVar12;
+  fVar2 = *(float *)((longlong)drawState->localVerts + uVar10 * 0xc + 8);
+  (pGVar7->position).v[1] = fVar1 - fVar15;
+  (pGVar7->position).v[2] = fVar2 - fVar14;
   pGVar7->color = (uint)GVar3;
-  pGVar7->texcoord = uVar12;
+  pGVar7->texcoord = uVar11;
   pGVar7->tangentFrame = (uint)PVar6;
   pGVar7->lgvIndex = local_f4;
   pGVar7 = R_GlassMeshVertIter_Next(pGVar7);
-  fVar1 = *(float *)((longlong)param_1->localVerts + uVar10 * 0xc + 4);
-  (pGVar7->position).v[0] = fVar13 + param_1->localVerts[uVar10].v[0];
-  (pGVar7->position).v[2] = fVar15 + *(float *)((longlong)param_1->localVerts + uVar10 * 0xc + 8);
-  (pGVar7->position).v[1] = fVar16 + fVar1;
+  fVar1 = *(float *)((longlong)drawState->localVerts + uVar10 * 0xc + 4);
+  (pGVar7->position).v[0] = fVar12 + drawState->localVerts[uVar10].v[0];
+  (pGVar7->position).v[2] = fVar14 + *(float *)((longlong)drawState->localVerts + uVar10 * 0xc + 8);
+  (pGVar7->position).v[1] = fVar15 + fVar1;
   pGVar7->lgvIndex = local_f4;
   pGVar7->color = (uint)GVar3;
-  pGVar7->texcoord = uVar12;
+  pGVar7->texcoord = uVar11;
   pGVar7->tangentFrame = (uint)PVar6;
   R_GlassMeshVertIter_End(pGVar7);
-  prVar5 = param_1->dstIndices;
-  uVar12 = param_1->totalIndexCount;
-  uVar10 = (ulonglong)(uVar12 >> 1);
-  param_1->totalVertCount = local_f8 + 2;
-  param_1->baseVertex = uVar11 + 2;
-  prVar5[uVar10].value[0] = uVar11 - 1;
-  prVar5[uVar10 + 1].value[0] = uVar11 + 1;
-  prVar5[uVar10 + 1].value[1] = uVar11 + 1;
-  param_1->totalIndexCount = uVar12 + 6;
-  prVar5[uVar10].value[1] = uVar11 - 2;
-  prVar5[uVar10 + 2].value[0] = uVar11 - 2;
-  prVar5[uVar10 + 2].value[1] = uVar11;
+  prVar5 = drawState->dstIndices;
+  uVar11 = drawState->totalIndexCount;
+  uVar10 = (ulonglong)(uVar11 >> 1);
+  drawState->totalVertCount = local_f8 + 2;
+  drawState->baseVertex = baseVertex + 2;
+  prVar5[uVar10].value[0] = baseVertex - 1;
+  prVar5[uVar10 + 1].value[0] = baseVertex + 1;
+  prVar5[uVar10 + 1].value[1] = baseVertex + 1;
+  drawState->totalIndexCount = uVar11 + 6;
+  prVar5[uVar10].value[1] = baseVertex - 2;
+  prVar5[uVar10 + 2].value[0] = baseVertex - 2;
+  prVar5[uVar10 + 2].value[1] = baseVertex;
   return;
 }
 
@@ -656,8 +654,8 @@ Glass_DrawBorderSegment
 
 void __cdecl
 Glass_MakeAllHoleBorderGeometry
-          (FxGlassDrawState *param_1,vec3_t *param_2,FxGlassGeometryData *param_3,uint param_4,
-          uint param_5)
+          (FxGlassDrawState *drawState,vec3_t *camOrg,FxGlassGeometryData *geoData,
+          uint holeDataCount,uint firstVert)
 
 {
   int iVar1;
@@ -667,30 +665,30 @@ Glass_MakeAllHoleBorderGeometry
   uint uVar5;
   uint uVar6;
   uint uVar7;
-  bool bVar8;
-  uint uVar9;
-  uint uVar10;
-  uint uVar11;
-  float fVar12;
-  float fVar13;
+  bool usedLastEdge;
+  uint i2;
+  uint i2_00;
+  uint i1;
+  float fVar8;
+  float fVar9;
   
-  fVar13 = 0.0;
-  pFVar2 = param_3 + param_4;
+  fVar9 = 0.0;
+  pFVar2 = geoData + holeDataCount;
   do {
-    bVar3 = (param_3->hole).touchVert;
-    uVar10 = (uint)bVar3;
-    uVar6 = (uint)(param_3->hole).uniqueVertCount;
+    bVar3 = (geoData->hole).touchVert;
+    i2_00 = (uint)bVar3;
+    uVar6 = (uint)(geoData->hole).uniqueVertCount;
     if (bVar3 == 0xff) {
       if (uVar6 < 3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                            0x231,ASSERT_TYPE_ASSERT,"(uniqueVertCount >= 3)","%s");
       }
-      iVar1 = uVar6 + param_5;
-      bVar8 = false;
-      uVar11 = iVar1 - 3;
-      uVar9 = iVar1 - 2;
-      uVar10 = iVar1 - 1;
+      iVar1 = uVar6 + firstVert;
+      usedLastEdge = false;
+      i1 = iVar1 - 3;
+      i2 = iVar1 - 2;
+      i2_00 = iVar1 - 1;
     }
     else {
       if (uVar6 < 2) {
@@ -698,39 +696,39 @@ Glass_MakeAllHoleBorderGeometry
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                            0x221,ASSERT_TYPE_ASSERT,"(uniqueVertCount >= 2)","%s");
       }
-      iVar1 = uVar6 + param_5;
-      uVar11 = iVar1 - 2;
-      uVar9 = iVar1 - 1;
-      fVar12 = Glass_TestCamAgainstBorderSegmentPlane(param_1,param_2,uVar11,uVar9);
-      if (fVar13 < fVar12) {
-        uVar5 = uVar10;
+      iVar1 = uVar6 + firstVert;
+      i1 = iVar1 - 2;
+      i2 = iVar1 - 1;
+      fVar8 = Glass_TestCamAgainstBorderSegmentPlane(drawState,camOrg,i1,i2);
+      if (fVar9 < fVar8) {
+        uVar5 = i2_00;
         if (uVar6 != 2) {
           uVar5 = iVar1 - 3;
         }
-        Glass_DrawBorderSegment(param_1,uVar5,uVar11,uVar9,(uint)bVar3,false);
-        bVar8 = true;
+        Glass_DrawBorderSegment(drawState,uVar5,i1,i2,(uint)bVar3,false);
+        usedLastEdge = true;
       }
       else {
-        bVar8 = false;
+        usedLastEdge = false;
       }
     }
-    uVar5 = param_5;
+    uVar5 = firstVert;
     do {
-      fVar12 = Glass_TestCamAgainstBorderSegmentPlane(param_1,param_2,uVar9,uVar10);
-      bVar4 = fVar13 < fVar12;
+      fVar8 = Glass_TestCamAgainstBorderSegmentPlane(drawState,camOrg,i2,i2_00);
+      bVar4 = fVar9 < fVar8;
       if (bVar4) {
-        Glass_DrawBorderSegment(param_1,uVar11,uVar9,uVar10,uVar5,bVar8);
+        Glass_DrawBorderSegment(drawState,i1,i2,i2_00,uVar5,usedLastEdge);
       }
       uVar7 = uVar5 + 1;
-      uVar11 = uVar9;
-      uVar9 = uVar10;
-      uVar10 = uVar5;
-      bVar8 = bVar4;
+      i1 = i2;
+      i2 = i2_00;
+      i2_00 = uVar5;
+      usedLastEdge = bVar4;
       uVar5 = uVar7;
-    } while (uVar7 != uVar6 + param_5);
-    param_5 = param_5 + (param_3->hole).uniqueVertCount;
-    param_3 = param_3 + (ulonglong)(param_3->hole).uniqueVertCount + 1;
-  } while (param_3 != pFVar2);
+    } while (uVar7 != uVar6 + firstVert);
+    firstVert = firstVert + (geoData->hole).uniqueVertCount;
+    geoData = geoData + (ulonglong)(geoData->hole).uniqueVertCount + 1;
+  } while (geoData != pFVar2);
   return;
 }
 
@@ -756,7 +754,8 @@ Glass_MakeAllHoleBorderGeometry
 
 void __cdecl
 Glass_MakeAllCrackBorderGeometry
-          (FxGlassDrawState *param_1,vec3_t *param_2,FxGlassGeometryData *param_3,uint param_4)
+          (FxGlassDrawState *drawState,vec3_t *camOrg,FxGlassGeometryData *geoData,
+          uint crackDataCount)
 
 {
   byte bVar1;
@@ -768,12 +767,12 @@ Glass_MakeAllCrackBorderGeometry
   longlong lVar7;
   uint uVar8;
   longlong lVar9;
-  bool bVar10;
-  FxGlassGeometryData *pFVar11;
+  bool usedLastEdge;
+  FxGlassGeometryData *pFVar10;
+  ulonglong uVar11;
+  FxGlassGeometryData *vertArray;
   ulonglong uVar12;
-  FxGlassGeometryData *pFVar13;
-  ulonglong uVar14;
-  float fVar15;
+  float fVar13;
   undefined1 auStackY_128 [32];
   vec3_t local_b8;
   vec3_t local_a8;
@@ -783,91 +782,93 @@ Glass_MakeAllCrackBorderGeometry
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_128;
-  fVar15 = 0.0;
-  pFVar11 = param_3;
+  fVar13 = 0.0;
+  pFVar10 = geoData;
   do {
-    pFVar13 = pFVar11 + 1;
-    if ((pFVar11->hole).uniqueVertCount == 0) {
-      if (((pFVar11->hole).touchVert == 0xff) || ((pFVar11->hole).pad[0] == 0xff)) {
+    vertArray = pFVar10 + 1;
+    if ((pFVar10->hole).uniqueVertCount == 0) {
+      if (((pFVar10->hole).touchVert == 0xff) || ((pFVar10->hole).pad[0] == 0xff)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                            0x272,ASSERT_TYPE_ASSERT,
                            "(crack->beginVertIndex != 0xff && crack->endVertIndex != 0xff)","%s");
       }
-      bVar1 = (pFVar11->hole).pad[0];
+      bVar1 = (pFVar10->hole).pad[0];
       uVar4 = (ulonglong)bVar1;
-      bVar2 = (pFVar11->hole).touchVert;
-      uVar14 = (ulonglong)bVar2;
-      local_b8.v[0] = param_1->localVerts[uVar4].v[0] - param_1->localVerts[uVar14].v[0];
+      bVar2 = (pFVar10->hole).touchVert;
+      uVar12 = (ulonglong)bVar2;
+      local_b8.v[0] = drawState->localVerts[uVar4].v[0] - drawState->localVerts[uVar12].v[0];
       local_b8.v[1] =
-           *(float *)((longlong)param_1->localVerts + uVar4 * 0xc + 4) -
-           *(float *)((longlong)param_1->localVerts + uVar14 * 0xc + 4);
+           *(float *)((longlong)drawState->localVerts + uVar4 * 0xc + 4) -
+           *(float *)((longlong)drawState->localVerts + uVar12 * 0xc + 4);
       local_b8.v[2] =
-           *(float *)((longlong)param_1->localVerts + uVar4 * 0xc + 8) -
-           *(float *)((longlong)param_1->localVerts + uVar14 * 0xc + 8);
-      Vec3Cross((param_1->axis).m + 2,&local_b8,&local_a8);
+           *(float *)((longlong)drawState->localVerts + uVar4 * 0xc + 8) -
+           *(float *)((longlong)drawState->localVerts + uVar12 * 0xc + 8);
+      Vec3Cross((drawState->axis).m + 2,&local_b8,&local_a8);
       uVar5 = (uint)bVar1;
       uVar8 = (uint)bVar2;
-      if (fVar15 < (param_2->v[0] - param_1->localVerts[uVar14].v[0]) * local_a8.v[0] +
-                   (param_2->v[1] - *(float *)((longlong)param_1->localVerts + uVar14 * 0xc + 4)) *
+      if (fVar13 < (camOrg->v[0] - drawState->localVerts[uVar12].v[0]) * local_a8.v[0] +
+                   (camOrg->v[1] - *(float *)((longlong)drawState->localVerts + uVar12 * 0xc + 4)) *
                    local_a8.v[1] +
-                   (param_2->v[2] - *(float *)((longlong)param_1->localVerts + uVar14 * 0xc + 8)) *
+                   (camOrg->v[2] - *(float *)((longlong)drawState->localVerts + uVar12 * 0xc + 8)) *
                    local_a8.v[2]) {
         uVar5 = (uint)bVar2;
         uVar8 = (uint)bVar1;
       }
-      Glass_DrawBorderSegment(param_1,uVar5,uVar5,uVar8,uVar8,false);
+      Glass_DrawBorderSegment(drawState,uVar5,uVar5,uVar8,uVar8,false);
     }
     else {
-      uVar8 = param_1->vertCount;
-      Glass_TransformVertexArray(param_1,&pFVar13->vert,(uint)(pFVar11->hole).uniqueVertCount);
-      uVar3 = (pFVar11->hole).touchVert;
-      uVar14 = (ulonglong)(pFVar11->hole).uniqueVertCount;
+      uVar8 = drawState->vertCount;
+      Glass_TransformVertexArray(drawState,&vertArray->vert,(uint)(pFVar10->hole).uniqueVertCount);
+      uVar3 = (pFVar10->hole).touchVert;
+      uVar12 = (ulonglong)(pFVar10->hole).uniqueVertCount;
       if (uVar3 != 0xff) {
         abStack_79[2] = uVar3;
       }
       uVar4 = 0;
-      if (uVar14 != 0) {
+      if (uVar12 != 0) {
         do {
           abStack_79[uVar4 + (uVar3 != 0xff) + 2] = (char)uVar8 + (char)uVar4;
           uVar4 = uVar4 + 1;
-        } while (uVar4 < uVar14);
+        } while (uVar4 < uVar12);
       }
-      uVar14 = (uVar3 != 0xff) + uVar14;
-      if ((pFVar11->hole).pad[0] != 0xff) {
-        abStack_79[uVar14 + 2] = (pFVar11->hole).pad[0];
-        uVar14 = uVar14 + 1;
+      uVar12 = (uVar3 != 0xff) + uVar12;
+      if ((pFVar10->hole).pad[0] != 0xff) {
+        abStack_79[uVar12 + 2] = (pFVar10->hole).pad[0];
+        uVar12 = uVar12 + 1;
       }
       uVar8 = 0;
       abStack_79[1] = abStack_79[2];
-      bVar10 = false;
+      usedLastEdge = false;
       uVar4 = 1;
-      abStack_79[uVar14 + 2] = abStack_79[uVar14 + 1];
-      if (1 < uVar14) {
+      abStack_79[uVar12 + 2] = abStack_79[uVar12 + 1];
+      if (1 < uVar12) {
         do {
           uVar6 = (ulonglong)abStack_79[uVar4 + 2];
           bVar1 = abStack_79[uVar4 + 1];
-          uVar12 = (ulonglong)bVar1;
-          local_98.v[0] = param_1->localVerts[uVar6].v[0] - param_1->localVerts[uVar12].v[0];
+          uVar11 = (ulonglong)bVar1;
+          local_98.v[0] = drawState->localVerts[uVar6].v[0] - drawState->localVerts[uVar11].v[0];
           local_98.v[1] =
-               *(float *)((longlong)param_1->localVerts + uVar6 * 0xc + 4) -
-               *(float *)((longlong)param_1->localVerts + uVar12 * 0xc + 4);
+               *(float *)((longlong)drawState->localVerts + uVar6 * 0xc + 4) -
+               *(float *)((longlong)drawState->localVerts + uVar11 * 0xc + 4);
           local_98.v[2] =
-               *(float *)((longlong)param_1->localVerts + uVar6 * 0xc + 8) -
-               *(float *)((longlong)param_1->localVerts + uVar12 * 0xc + 8);
-          Vec3Cross((param_1->axis).m + 2,&local_98,&local_88);
-          if (fVar15 < (param_2->v[1] - *(float *)((longlong)param_1->localVerts + uVar12 * 0xc + 4)
-                       ) * local_88.v[1] +
-                       (param_2->v[0] - param_1->localVerts[uVar12].v[0]) * local_88.v[0] +
-                       (param_2->v[2] - *(float *)((longlong)param_1->localVerts + uVar12 * 0xc + 8)
-                       ) * local_88.v[2]) {
+               *(float *)((longlong)drawState->localVerts + uVar6 * 0xc + 8) -
+               *(float *)((longlong)drawState->localVerts + uVar11 * 0xc + 8);
+          Vec3Cross((drawState->axis).m + 2,&local_98,&local_88);
+          if (fVar13 < (camOrg->v[1] -
+                       *(float *)((longlong)drawState->localVerts + uVar11 * 0xc + 4)) *
+                       local_88.v[1] +
+                       (camOrg->v[0] - drawState->localVerts[uVar11].v[0]) * local_88.v[0] +
+                       (camOrg->v[2] -
+                       *(float *)((longlong)drawState->localVerts + uVar11 * 0xc + 8)) *
+                       local_88.v[2]) {
             Glass_DrawBorderSegment
-                      (param_1,(uint)abStack_79[uVar4],(uint)bVar1,(uint)abStack_79[uVar4 + 2],
-                       (uint)abStack_79[uVar4 + 3],bVar10);
-            bVar10 = true;
+                      (drawState,(uint)abStack_79[uVar4],(uint)bVar1,(uint)abStack_79[uVar4 + 2],
+                       (uint)abStack_79[uVar4 + 3],usedLastEdge);
+            usedLastEdge = true;
           }
           else {
-            uVar6 = uVar14 - uVar4;
+            uVar6 = uVar12 - uVar4;
             if (0xffffffff < uVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -881,10 +882,10 @@ Glass_MakeAllCrackBorderGeometry
                                  "count doesn\'t index 32\n\t%i not in [0, %i)");
             }
             uVar8 = uVar8 | 0x80000000U >> ((byte)uVar6 & 0x1f);
-            bVar10 = false;
+            usedLastEdge = false;
           }
           uVar4 = uVar4 + 1;
-        } while (uVar4 < uVar14);
+        } while (uVar4 < uVar12);
       }
       lVar9 = -1;
       for (; uVar8 != 0; uVar8 = uVar8 & ~(0x80000000U >> ((byte)uVar5 & 0x1f))) {
@@ -895,16 +896,16 @@ Glass_MakeAllCrackBorderGeometry
                              ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                              "count doesn\'t index 32\n\t%i not in [0, %i)");
         }
-        lVar7 = uVar14 - uVar5;
+        lVar7 = uVar12 - uVar5;
         Glass_DrawBorderSegment
-                  (param_1,(uint)abStack_79[lVar7 + 3],(uint)abStack_79[lVar7 + 2],
+                  (drawState,(uint)abStack_79[lVar7 + 3],(uint)abStack_79[lVar7 + 2],
                    (uint)abStack_79[lVar7 + 1],(uint)abStack_79[lVar7],lVar7 == lVar9 + -1);
         lVar9 = lVar7;
       }
-      pFVar13 = pFVar13 + (pFVar11->hole).uniqueVertCount;
+      vertArray = vertArray + (pFVar10->hole).uniqueVertCount;
     }
-    pFVar11 = pFVar13;
-    if (pFVar13 == param_3 + param_4) {
+    pFVar10 = vertArray;
+    if (vertArray == geoData + crackDataCount) {
       return;
     }
   } while( true );
@@ -932,30 +933,30 @@ Glass_MakeAllCrackBorderGeometry
 
 void __cdecl
 Glass_MakeFaceGeometry
-          (FxGlassDrawState *param_1,vec3_t *param_2,uint param_3,FxGlassGeometryData *param_4,
-          uint param_5)
+          (FxGlassDrawState *drawState,vec3_t *camOrg,uint vertCount,FxGlassGeometryData *geoData,
+          uint fanCount)
 
 {
   float fVar1;
-  ushort uVar2;
-  GfxColor GVar3;
-  FxGlassDef *pFVar4;
-  vec2_t *pvVar5;
-  float fVar6;
-  undefined1 auVar7 [16];
-  uint uVar8;
-  PackedQuatDec3n PVar9;
-  GfxGlassVertex *pGVar10;
-  uint uVar11;
-  float *pfVar12;
-  PackedTexCoords *pPVar13;
-  undefined1 auVar14 [16];
-  float fVar15;
+  ushort baseVertex;
+  GfxColor GVar2;
+  FxGlassDef *pFVar3;
+  vec2_t *pvVar4;
+  float fVar5;
+  undefined1 auVar6 [16];
+  uint uVar7;
+  PackedQuatDec3n PVar8;
+  GfxGlassVertex *vert;
+  uint uVar9;
+  float *pfVar10;
+  PackedTexCoords *pPVar11;
+  undefined1 auVar12 [16];
+  float fVar13;
+  float fVar14;
+  undefined1 auVar15 [16];
   float fVar16;
-  undefined1 auVar17 [16];
-  float fVar18;
-  float fVar19;
-  undefined1 auVar20 [64];
+  float fVar17;
+  undefined1 auVar18 [64];
   undefined1 auStackY_158 [32];
   float local_120;
   float local_118;
@@ -969,103 +970,106 @@ Glass_MakeFaceGeometry
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_158;
-  pFVar4 = param_1->def;
-  fVar18 = ((param_1->origin).v[1] - param_2->v[1]) * *(float *)((longlong)&param_1->axis + 0x1c) +
-           ((param_1->origin).v[0] - param_2->v[0]) * *(float *)((longlong)&param_1->axis + 0x18) +
-           ((param_1->origin).v[2] - param_2->v[2]) * *(float *)((longlong)&param_1->axis + 0x20);
-  fVar16 = pFVar4->halfThickness;
-  if (fVar16 < ABS(fVar18)) {
+  pFVar3 = drawState->def;
+  fVar16 = ((drawState->origin).v[1] - camOrg->v[1]) * *(float *)((longlong)&drawState->axis + 0x1c)
+           + ((drawState->origin).v[0] - camOrg->v[0]) *
+             *(float *)((longlong)&drawState->axis + 0x18) +
+           ((drawState->origin).v[2] - camOrg->v[2]) * *(float *)((longlong)&drawState->axis + 0x20)
+  ;
+  fVar14 = pFVar3->halfThickness;
+  if (fVar14 < ABS(fVar16)) {
     XSurfacePackSelfVisibility(&kDefaultGlassSelfVisibility);
-    pvVar5 = param_1->texVecs;
-    auVar20 = ZEXT464(0x3f800000);
-    auVar17._0_12_ = ZEXT812(0);
-    auVar17._12_4_ = 0;
-    auVar17 = vcmpss_avx(auVar17,ZEXT416((uint)(*(float *)((longlong)pvVar5 + 0xc) * pvVar5->v[0] -
-                                               pvVar5[1].v[0] * pvVar5->v[1])),2);
-    auVar17 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar20._0_16_,auVar17);
-    fVar19 = auVar17._0_4_;
-    if (fVar18 <= 0.0) {
-      uVar8 = Glass_MakeFaceIndices(param_1,param_3,param_4,param_5,1,2);
-      auVar17 = auVar20._0_16_;
-      param_1->totalIndexCount = param_1->totalIndexCount + uVar8;
-      local_110.v[0] = *(float *)((longlong)&param_1->axis + 0x18);
-      local_110.v[2] = *(float *)((longlong)&param_1->axis + 0x20);
-      local_110.v[1] = *(float *)((longlong)&param_1->axis + 0x1c);
-      local_120 = local_110.v[0] * fVar16;
-      local_118 = local_110.v[2] * fVar16;
-      fVar19 = -fVar19;
-      fVar16 = local_110.v[1] * fVar16;
+    pvVar4 = drawState->texVecs;
+    auVar18 = ZEXT464(0x3f800000);
+    auVar15._0_12_ = ZEXT812(0);
+    auVar15._12_4_ = 0;
+    auVar15 = vcmpss_avx(auVar15,ZEXT416((uint)(*(float *)((longlong)pvVar4 + 0xc) * pvVar4->v[0] -
+                                               pvVar4[1].v[0] * pvVar4->v[1])),2);
+    auVar15 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar18._0_16_,auVar15);
+    fVar17 = auVar15._0_4_;
+    if (fVar16 <= 0.0) {
+      uVar7 = Glass_MakeFaceIndices(drawState,vertCount,geoData,fanCount,1,2);
+      auVar15 = auVar18._0_16_;
+      drawState->totalIndexCount = drawState->totalIndexCount + uVar7;
+      local_110.v[0] = *(float *)((longlong)&drawState->axis + 0x18);
+      local_110.v[2] = *(float *)((longlong)&drawState->axis + 0x20);
+      local_110.v[1] = *(float *)((longlong)&drawState->axis + 0x1c);
+      local_120 = local_110.v[0] * fVar14;
+      local_118 = local_110.v[2] * fVar14;
+      fVar17 = -fVar17;
+      fVar14 = local_110.v[1] * fVar14;
     }
     else {
-      uVar8 = Glass_MakeFaceIndices(param_1,param_3,param_4,param_5,2,1);
-      auVar17 = auVar20._0_16_;
-      param_1->totalIndexCount = param_1->totalIndexCount + uVar8;
-      fVar18 = *(float *)((longlong)&param_1->axis + 0x18);
-      fVar15 = *(float *)((longlong)&param_1->axis + 0x20);
-      fVar1 = *(float *)((longlong)&param_1->axis + 0x1c);
-      fVar16 = -fVar16;
-      local_120 = fVar18 * fVar16;
-      local_118 = fVar15 * fVar16;
-      fVar16 = fVar1 * fVar16;
-      local_110.v[0] = -fVar18;
+      uVar7 = Glass_MakeFaceIndices(drawState,vertCount,geoData,fanCount,2,1);
+      auVar15 = auVar18._0_16_;
+      drawState->totalIndexCount = drawState->totalIndexCount + uVar7;
+      fVar16 = *(float *)((longlong)&drawState->axis + 0x18);
+      fVar13 = *(float *)((longlong)&drawState->axis + 0x20);
+      fVar1 = *(float *)((longlong)&drawState->axis + 0x1c);
+      fVar14 = -fVar14;
+      local_120 = fVar16 * fVar14;
+      local_118 = fVar13 * fVar14;
+      fVar14 = fVar1 * fVar14;
+      local_110.v[0] = -fVar16;
       local_110.v[1] = -fVar1;
-      local_110.v[2] = -fVar15;
+      local_110.v[2] = -fVar13;
     }
-    GVar3 = pFVar4->color;
-    fVar18 = param_1->texVecs->v[1];
-    fVar15 = param_1->texVecs->v[0];
-    fVar1 = fVar18 * *(float *)((longlong)&param_1->axis + 0xc) + fVar15 * *(float *)&param_1->axis;
-    fVar6 = fVar18 * *(float *)((longlong)&param_1->axis + 0x10) +
-            fVar15 * *(float *)((longlong)&param_1->axis + 4);
-    fVar18 = fVar18 * *(float *)((longlong)&param_1->axis + 0x14) +
-             fVar15 * *(float *)((longlong)&param_1->axis + 8);
-    auVar14 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar1 * fVar1 + fVar18 * fVar18));
-    auVar7 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
-    auVar7 = vblendvps_avx(auVar14,auVar17,auVar7);
-    fVar15 = auVar17._0_4_ / auVar7._0_4_;
-    local_f0.v[2] = fVar18 * fVar15;
-    local_f0.v[1] = fVar6 * fVar15;
-    local_f0.v[0] = fVar1 * fVar15;
+    GVar2 = pFVar3->color;
+    fVar16 = drawState->texVecs->v[1];
+    fVar13 = drawState->texVecs->v[0];
+    fVar1 = fVar16 * *(float *)((longlong)&drawState->axis + 0xc) +
+            fVar13 * *(float *)&drawState->axis;
+    fVar5 = fVar16 * *(float *)((longlong)&drawState->axis + 0x10) +
+            fVar13 * *(float *)((longlong)&drawState->axis + 4);
+    fVar16 = fVar16 * *(float *)((longlong)&drawState->axis + 0x14) +
+             fVar13 * *(float *)((longlong)&drawState->axis + 8);
+    auVar12 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar1 * fVar1 + fVar16 * fVar16));
+    auVar6 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
+    auVar6 = vblendvps_avx(auVar12,auVar15,auVar6);
+    fVar13 = auVar15._0_4_ / auVar6._0_4_;
+    local_f0.v[2] = fVar16 * fVar13;
+    local_f0.v[1] = fVar5 * fVar13;
+    local_f0.v[0] = fVar1 * fVar13;
     local_100.v[0] = local_f0.v[2] * local_110.v[1] - local_f0.v[1] * local_110.v[2];
     local_100.v[1] = local_f0.v[0] * local_110.v[2] - local_110.v[0] * local_f0.v[2];
     local_100.v[2] = local_f0.v[1] * local_110.v[0] - local_f0.v[0] * local_110.v[1];
     AxisComponentsToQuat(&local_f0,&local_100,&local_110,&local_c0);
-    PVar9 = UnitQuatToQuatDec3n(&local_c0,fVar19);
+    PVar8 = UnitQuatToQuatDec3n(&local_c0,fVar17);
     local_d8 = local_118;
     local_e0 = local_120;
-    fStack_dc = fVar16;
-    if (param_3 == 0) {
+    fStack_dc = fVar14;
+    if (vertCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                          0x103,ASSERT_TYPE_ASSERT,"(vertCount)","%s");
     }
-    uVar2 = param_1->baseVertex;
-    pGVar10 = R_GlassMeshVertIter_Begin(uVar2);
-    uVar8 = param_1->lightingHandle;
-    pPVar13 = param_1->texCoords;
-    pfVar12 = param_1->localVerts[0].v + 2;
-    uVar11 = param_3;
-    fVar16 = local_d8;
-    fVar18 = fStack_dc;
-    fVar19 = local_e0;
+    baseVertex = drawState->baseVertex;
+    vert = R_GlassMeshVertIter_Begin(baseVertex);
+    uVar7 = drawState->lightingHandle;
+    pPVar11 = drawState->texCoords;
+    pfVar10 = drawState->localVerts[0].v + 2;
+    uVar9 = vertCount;
+    fVar14 = local_d8;
+    fVar16 = fStack_dc;
+    fVar17 = local_e0;
     while( true ) {
-      fVar15 = pfVar12[-1];
-      (pGVar10->position).v[0] = fVar19 + pfVar12[-2];
-      (pGVar10->position).v[2] = fVar16 + *pfVar12;
-      (pGVar10->position).v[1] = fVar18 + fVar15;
-      pGVar10->color = (uint)GVar3;
-      pGVar10->texcoord = pPVar13->packed;
-      pGVar10->tangentFrame = (uint)PVar9;
-      pGVar10->lgvIndex = uVar8;
-      uVar11 = uVar11 - 1;
-      if (uVar11 == 0) break;
-      pfVar12 = pfVar12 + 3;
-      pPVar13 = pPVar13 + 1;
-      pGVar10 = R_GlassMeshVertIter_Next(pGVar10);
+      fVar13 = pfVar10[-1];
+      (vert->position).v[0] = fVar17 + pfVar10[-2];
+      (vert->position).v[2] = fVar14 + *pfVar10;
+      (vert->position).v[1] = fVar16 + fVar13;
+      vert->color = (uint)GVar2;
+      vert->texcoord = pPVar11->packed;
+      vert->tangentFrame = (uint)PVar8;
+      vert->lgvIndex = uVar7;
+      uVar9 = uVar9 - 1;
+      if (uVar9 == 0) break;
+      pfVar10 = pfVar10 + 3;
+      pPVar11 = pPVar11 + 1;
+      vert = R_GlassMeshVertIter_Next(vert);
     }
-    R_GlassMeshVertIter_End(pGVar10);
-    param_1->totalVertCount = param_1->totalVertCount + param_3;
-    param_1->baseVertex = uVar2 + (short)param_3;
+    R_GlassMeshVertIter_End(vert);
+    drawState->totalVertCount = drawState->totalVertCount + vertCount;
+    drawState->baseVertex = baseVertex + (short)vertCount;
   }
   return;
 }
@@ -1092,30 +1096,30 @@ Glass_MakeFaceGeometry
 
 void __cdecl
 Glass_MakePieceGeometry
-          (FxGlassDrawState *param_1,FxGlassPiecePlace *param_2,FxGlassPieceState *param_3,
-          FxGlassDef *param_4,FxGlassGeometryData *param_5,vec3_t *param_6,uint param_7)
+          (FxGlassDrawState *drawState,FxGlassPiecePlace *piecePlace,FxGlassPieceState *pieceState,
+          FxGlassDef *def,FxGlassGeometryData *geoData,vec3_t *camOrg,uint drawFlags)
 
 {
   FxGlassGeometryData *pFVar1;
   byte bVar2;
   byte bVar3;
   byte bVar4;
-  uint uVar5;
-  float fVar6;
-  ushort uVar7;
-  PackedUnitVec PVar8;
-  vec2_t *pvVar9;
-  uint uVar10;
-  bool bVar11;
-  uint uVar12;
-  uint uVar13;
-  FxGlassGeometryData *pFVar14;
-  uint uVar15;
-  uint uVar16;
-  uint uVar17;
-  uint uVar18;
-  float fVar19;
-  float fVar20;
+  uint vertCount;
+  float fVar5;
+  ushort uVar6;
+  PackedUnitVec PVar7;
+  vec2_t *pvVar8;
+  uint i1;
+  bool usedLastEdge;
+  uint i3;
+  uint uVar9;
+  FxGlassGeometryData *pFVar10;
+  uint i0;
+  uint holeDataCount;
+  uint i2;
+  uint firstVert;
+  float fVar11;
+  float fVar12;
   undefined1 auStackY_c8 [32];
   vec2_t local_60;
   undefined4 local_58;
@@ -1123,111 +1127,112 @@ Glass_MakePieceGeometry
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_c8;
-  bVar2 = param_3->holeDataCount;
-  bVar3 = param_3->crackDataCount;
-  bVar4 = param_3->vertCount;
-  param_1->totalVertCount = 0;
-  param_1->totalIndexCount = 0;
-  (param_1->origin).v[0] = (param_2->_s_0).frame.origin.v[0];
-  (param_1->origin).v[1] = (param_2->_s_0).frame.origin.v[1];
-  (param_1->origin).v[2] = (param_2->_s_0).frame.origin.v[2];
-  (param_1->texCoordOrigin).v[0] = (param_3->texCoordOrigin).v[0];
-  (param_1->texCoordOrigin).v[1] = (param_3->texCoordOrigin).v[1];
-  uVar16 = (uint)bVar2;
-  UnitQuatToAxis((vec4_t *)param_2,&param_1->axis);
-  fVar20 = *(float *)((longlong)&param_1->axis + 4);
-  fVar19 = *(float *)((longlong)&param_1->axis + 8);
-  fVar6 = *(float *)((longlong)&param_1->axis + 0xc);
-  *(float *)&param_1->axis = *(float *)&param_1->axis * 0.03125;
-  *(float *)((longlong)&param_1->axis + 4) = fVar20 * 0.03125;
-  *(float *)((longlong)&param_1->axis + 8) = fVar19 * 0.03125;
-  *(float *)((longlong)&param_1->axis + 0xc) = fVar6 * 0.03125;
-  *(float *)((longlong)&param_1->axis + 0x10) =
-       *(float *)((longlong)&param_1->axis + 0x10) * 0.03125;
-  uVar7 = param_3->flags;
-  *(float *)((longlong)&param_1->axis + 0x14) =
-       *(float *)((longlong)&param_1->axis + 0x14) * 0.03125;
-  param_1->def = param_4;
-  fVar20 = 0.0;
-  if (((uVar7 & 1) == 0) || (param_4->materialShattered == param_4->material)) {
-    pvVar9 = param_4->texVecs;
+  bVar2 = pieceState->holeDataCount;
+  bVar3 = pieceState->crackDataCount;
+  bVar4 = pieceState->vertCount;
+  drawState->totalVertCount = 0;
+  drawState->totalIndexCount = 0;
+  (drawState->origin).v[0] = (piecePlace->_s_0).frame.origin.v[0];
+  (drawState->origin).v[1] = (piecePlace->_s_0).frame.origin.v[1];
+  (drawState->origin).v[2] = (piecePlace->_s_0).frame.origin.v[2];
+  (drawState->texCoordOrigin).v[0] = (pieceState->texCoordOrigin).v[0];
+  (drawState->texCoordOrigin).v[1] = (pieceState->texCoordOrigin).v[1];
+  holeDataCount = (uint)bVar2;
+  UnitQuatToAxis((vec4_t *)piecePlace,&drawState->axis);
+  fVar12 = *(float *)((longlong)&drawState->axis + 4);
+  fVar11 = *(float *)((longlong)&drawState->axis + 8);
+  fVar5 = *(float *)((longlong)&drawState->axis + 0xc);
+  *(float *)&drawState->axis = *(float *)&drawState->axis * 0.03125;
+  *(float *)((longlong)&drawState->axis + 4) = fVar12 * 0.03125;
+  *(float *)((longlong)&drawState->axis + 8) = fVar11 * 0.03125;
+  *(float *)((longlong)&drawState->axis + 0xc) = fVar5 * 0.03125;
+  *(float *)((longlong)&drawState->axis + 0x10) =
+       *(float *)((longlong)&drawState->axis + 0x10) * 0.03125;
+  uVar6 = pieceState->flags;
+  *(float *)((longlong)&drawState->axis + 0x14) =
+       *(float *)((longlong)&drawState->axis + 0x14) * 0.03125;
+  drawState->def = def;
+  fVar12 = 0.0;
+  if (((uVar6 & 1) == 0) || (def->materialShattered == def->material)) {
+    pvVar8 = def->texVecs;
   }
   else {
-    local_60.v[0] = 0.03125 / param_1->shatteredScale;
+    local_60.v[0] = 0.03125 / drawState->shatteredScale;
     local_60.v[1] = 0.0;
     local_58 = 0;
-    pvVar9 = &local_60;
+    pvVar8 = &local_60;
     local_54 = local_60.v[0];
   }
-  param_1->texVecs = pvVar9;
-  param_1->vertCount = 0;
-  Glass_TransformVertexArray(param_1,&param_5->vert,(uint)bVar4);
-  if (uVar16 != 0) {
-    pFVar14 = param_5 + bVar4;
-    pFVar1 = pFVar14 + bVar2;
+  drawState->texVecs = pvVar8;
+  drawState->vertCount = 0;
+  Glass_TransformVertexArray(drawState,&geoData->vert,(uint)bVar4);
+  if (holeDataCount != 0) {
+    pFVar10 = geoData + bVar4;
+    pFVar1 = pFVar10 + bVar2;
     do {
-      Glass_TransformVertexArray(param_1,&pFVar14[1].vert,(uint)(pFVar14->hole).uniqueVertCount);
-      pFVar14 = pFVar14 + (ulonglong)(pFVar14->hole).uniqueVertCount + 1;
-    } while (pFVar14 != pFVar1);
+      Glass_TransformVertexArray(drawState,&pFVar10[1].vert,(uint)(pFVar10->hole).uniqueVertCount);
+      pFVar10 = pFVar10 + (ulonglong)(pFVar10->hole).uniqueVertCount + 1;
+    } while (pFVar10 != pFVar1);
   }
-  uVar5 = param_1->vertCount;
-  uVar18 = (uint)bVar4;
-  if ((param_7 & 2) != 0) {
-    fVar19 = param_4->halfThickness;
-    (param_1->thicknessOffset).v[0] = fVar19 * (param_1->axis).m[2].v[0];
-    (param_1->thicknessOffset).v[1] = fVar19 * *(float *)((longlong)&param_1->axis + 0x1c);
-    (param_1->thicknessOffset).v[2] = fVar19 * *(float *)((longlong)&param_1->axis + 0x20);
-    PVar8 = Vec3PackUnitVecWithAlpha((param_1->axis).m + 2,fVar20);
-    bVar11 = false;
-    (param_1->packedTangentBinormalSign).packed = PVar8.packed;
+  vertCount = drawState->vertCount;
+  firstVert = (uint)bVar4;
+  if ((drawFlags & 2) != 0) {
+    fVar11 = def->halfThickness;
+    (drawState->thicknessOffset).v[0] = fVar11 * (drawState->axis).m[2].v[0];
+    (drawState->thicknessOffset).v[1] = fVar11 * *(float *)((longlong)&drawState->axis + 0x1c);
+    (drawState->thicknessOffset).v[2] = fVar11 * *(float *)((longlong)&drawState->axis + 0x20);
+    PVar7 = Vec3PackUnitVecWithAlpha((drawState->axis).m + 2,fVar12);
+    usedLastEdge = false;
+    (drawState->packedTangentBinormalSign).packed = PVar7.packed;
     if (bVar4 < 3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                          0x201,ASSERT_TYPE_ASSERT,"(vertCount >= 3)","%s");
     }
-    uVar15 = bVar4 - 3;
-    uVar10 = bVar4 - 2;
-    uVar17 = bVar4 - 1;
-    uVar12 = 0;
+    i0 = bVar4 - 3;
+    i1 = bVar4 - 2;
+    i2 = bVar4 - 1;
+    i3 = 0;
     do {
-      if (0x1f < uVar10) {
+      if (0x1f < i1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                            ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                            "count doesn\'t index 32\n\t%i not in [0, %i)");
       }
-      if ((param_3->supportMask & 0x80000000U >> ((byte)uVar10 & 0x1f)) == 0) {
-        fVar19 = Glass_TestCamAgainstBorderSegmentPlane(param_1,param_6,uVar10,uVar17);
-        if (fVar20 < fVar19) {
-          Glass_DrawBorderSegment(param_1,uVar15,uVar10,uVar17,uVar12,bVar11);
-          bVar11 = true;
+      if ((pieceState->supportMask & 0x80000000U >> ((byte)i1 & 0x1f)) == 0) {
+        fVar11 = Glass_TestCamAgainstBorderSegmentPlane(drawState,camOrg,i1,i2);
+        if (fVar12 < fVar11) {
+          Glass_DrawBorderSegment(drawState,i0,i1,i2,i3,usedLastEdge);
+          usedLastEdge = true;
         }
         else {
-          bVar11 = false;
+          usedLastEdge = false;
         }
       }
       else {
-        bVar11 = false;
+        usedLastEdge = false;
       }
-      uVar13 = uVar12 + 1;
-      uVar15 = uVar10;
-      uVar10 = uVar17;
-      uVar17 = uVar12;
-      uVar12 = uVar13;
-    } while (uVar13 != uVar18);
-    if (uVar16 != 0) {
-      Glass_MakeAllHoleBorderGeometry(param_1,param_6,param_5 + bVar4,uVar16,uVar18);
+      uVar9 = i3 + 1;
+      i0 = i1;
+      i1 = i2;
+      i2 = i3;
+      i3 = uVar9;
+    } while (uVar9 != firstVert);
+    if (holeDataCount != 0) {
+      Glass_MakeAllHoleBorderGeometry(drawState,camOrg,geoData + bVar4,holeDataCount,firstVert);
     }
     if (bVar3 != 0) {
-      Glass_MakeAllCrackBorderGeometry(param_1,param_6,param_5 + (uVar16 + bVar4),(uint)bVar3);
+      Glass_MakeAllCrackBorderGeometry
+                (drawState,camOrg,geoData + (holeDataCount + bVar4),(uint)bVar3);
     }
   }
-  if ((param_7 & 1) != 0) {
+  if ((drawFlags & 1) != 0) {
     Glass_MakeFaceGeometry
-              (param_1,param_6,uVar5,param_5 + ((uint)bVar3 + (uint)bVar2 + uVar18),
-               (uint)param_3->fanDataCount);
+              (drawState,camOrg,vertCount,geoData + ((uint)bVar3 + (uint)bVar2 + firstVert),
+               (uint)pieceState->fanDataCount);
   }
-  param_1->texVecs = (vec2_t *)0x0;
+  drawState->texVecs = (vec2_t *)0x0;
   return;
 }
 
@@ -1260,9 +1265,10 @@ Glass_MakePieceGeometry
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-Glass_DrawPiece(uint param_1,FxGlassPiecePlace *param_2,FxGlassPieceState *param_3,
-               FxGlassDef *param_4,FxGlassGeometryData *param_5,FxGenerateGlassVertsCmd *param_6,
-               uint param_7,uint param_8,float *param_9,ushort param_10,ushort param_11)
+Glass_DrawPiece(uint pieceIndex,FxGlassPiecePlace *piecePlace,FxGlassPieceState *pieceState,
+               FxGlassDef *def,FxGlassGeometryData *geoData,FxGenerateGlassVertsCmd *cmd,
+               uint drawFlags,uint lightingHandle,float *glassDist,ushort materialSortedIndex,
+               ushort transientIndex)
 
 {
   undefined1 auVar1 [16];
@@ -1272,7 +1278,7 @@ Glass_DrawPiece(uint param_1,FxGlassPiecePlace *param_2,FxGlassPieceState *param
   ushort uVar5;
   FxGlassPiecePlace *pFVar6;
   bool bVar7;
-  Material *pMVar8;
+  Material *material;
   undefined1 auStackY_948 [32];
   uint local_8f8;
   uint local_8f4;
@@ -1283,43 +1289,43 @@ Glass_DrawPiece(uint param_1,FxGlassPiecePlace *param_2,FxGlassPieceState *param
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_948;
-  local_8e0 = param_9;
-  local_8f0 = param_1;
-  local_8e8 = param_2;
-  if (param_6->backendData == (GfxBackEndData *)0x0) {
+  local_8e0 = glassDist;
+  local_8f0 = pieceIndex;
+  local_8e8 = piecePlace;
+  if (cmd->backendData == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_data.h",0x1bf,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (0x5ff < param_11) {
+  if (0x5ff < transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((param_6->backendData->transientVisibility).array[param_11 >> 5] &
-      0x80000000U >> ((byte)param_11 & 0x1f)) != 0) {
-    if ((param_3->flags & 1) == 0) {
-      pMVar8 = param_4->material;
+  if (((cmd->backendData->transientVisibility).array[transientIndex >> 5] &
+      0x80000000U >> ((byte)transientIndex & 0x1f)) != 0) {
+    if ((pieceState->flags & 1) == 0) {
+      material = def->material;
     }
     else {
-      pMVar8 = param_4->materialShattered;
+      material = def->materialShattered;
     }
-    if (pMVar8 == (Material *)0x0) {
+    if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                          0x351,ASSERT_TYPE_ASSERT,"(material)","%s");
     }
-    if ((ushort)(pMVar8->drawSurf).packed.p1 != param_10) {
+    if ((ushort)(material->drawSurf).packed.p1 != materialSortedIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                          0x352,ASSERT_TYPE_ASSERT,
                          "( material->drawSurf.fields.materialSortedIndex ) == ( materialSortedIndex )"
                          ,"%s == %s\n\t%u, %u");
     }
-    local_8d8.shatteredScale = param_6->shatteredScale;
-    local_8d8.lightingHandle = param_8;
-    Glass_GetBufferReserveCounts(param_3,param_5,param_7,&local_8f4,&local_8f8);
+    local_8d8.shatteredScale = cmd->shatteredScale;
+    local_8d8.lightingHandle = lightingHandle;
+    Glass_GetBufferReserveCounts(pieceState,geoData,drawFlags,&local_8f4,&local_8f8);
     if (local_8f8 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
@@ -1329,8 +1335,7 @@ Glass_DrawPiece(uint param_1,FxGlassPiecePlace *param_2,FxGlassPieceState *param
     if ((bVar7) &&
        (bVar7 = R_ReserveGlassMeshIndices(local_8f8,&local_8d8.dstIndices), pFVar6 = local_8e8,
        bVar7)) {
-      Glass_MakePieceGeometry
-                (&local_8d8,local_8e8,param_3,param_4,param_5,&param_6->viewOrg,param_7);
+      Glass_MakePieceGeometry(&local_8d8,local_8e8,pieceState,def,geoData,&cmd->viewOrg,drawFlags);
       if (local_8d8.totalIndexCount != 0) {
         if (local_8f8 < local_8d8.totalIndexCount) {
                     /* WARNING: Subroutine does not return */
@@ -1346,21 +1351,20 @@ Glass_DrawPiece(uint param_1,FxGlassPiecePlace *param_2,FxGlassPieceState *param
                              "( drawState.totalVertCount ) <= ( reserveVertCount )",
                              "%s <= %s\n\t%i, %i");
         }
-        if ((param_6->lodParms).valid == false) {
+        if ((cmd->lodParms).valid == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                              0x365,ASSERT_TYPE_ASSERT,"(cmd->lodParms.valid)","%s");
         }
-        fVar2 = (param_6->lodParms).origin.v[0] - (pFVar6->_s_0).frame.origin.v[0];
-        fVar3 = (param_6->lodParms).origin.v[1] - (pFVar6->_s_0).frame.origin.v[1];
-        fVar4 = (param_6->lodParms).origin.v[2] - (pFVar6->_s_0).frame.origin.v[2];
-        uVar5 = param_3->flags;
-        auVar1 = vminss_avx(ZEXT416((uint)local_8e0[param_3->defIndex]),
+        fVar2 = (cmd->lodParms).origin.v[0] - (pFVar6->_s_0).frame.origin.v[0];
+        fVar3 = (cmd->lodParms).origin.v[1] - (pFVar6->_s_0).frame.origin.v[1];
+        fVar4 = (cmd->lodParms).origin.v[2] - (pFVar6->_s_0).frame.origin.v[2];
+        uVar5 = pieceState->flags;
+        auVar1 = vminss_avx(ZEXT416((uint)local_8e0[pieceState->defIndex]),
                             ZEXT416((uint)((SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4) -
-                                           (pFVar6->_s_0).radius) * (param_6->lodParms).invFovScale)
-                                   ));
-        local_8e0[param_3->defIndex] = auVar1._0_4_;
-        R_AddGlassSurf(pMVar8,local_8d8.dstIndices,local_8d8.totalIndexCount,local_8f0,
+                                           (pFVar6->_s_0).radius) * (cmd->lodParms).invFovScale)));
+        local_8e0[pieceState->defIndex] = auVar1._0_4_;
+        R_AddGlassSurf(material,local_8d8.dstIndices,local_8d8.totalIndexCount,local_8f0,
                        (uVar5 & 0x48) == 0);
       }
       if (local_8d8.totalVertCount < local_8f4) {
@@ -1377,14 +1381,14 @@ Glass_DrawPiece(uint param_1,FxGlassPiecePlace *param_2,FxGlassPieceState *param
 
 // 141FFEAA0  Glass_CompareVisRefs  (effectscore/fx_glass_draw.cpp:888)
 
-bool __cdecl Glass_CompareVisRefs(FxGlassPieceVisRef *param_1,FxGlassPieceVisRef *param_2)
+bool __cdecl Glass_CompareVisRefs(FxGlassPieceVisRef *visRef0,FxGlassPieceVisRef *visRef1)
 
 {
   bool bVar1;
   
-  bVar1 = param_1->materialSortedIndex < param_2->materialSortedIndex;
-  if (param_1->materialSortedIndex == param_2->materialSortedIndex) {
-    bVar1 = param_2->distSq < param_1->distSq;
+  bVar1 = visRef0->materialSortedIndex < visRef1->materialSortedIndex;
+  if (visRef0->materialSortedIndex == visRef1->materialSortedIndex) {
+    bVar1 = visRef1->distSq < visRef0->distSq;
   }
   return bVar1;
 }
@@ -1408,10 +1412,10 @@ bool __cdecl Glass_CompareVisRefs(FxGlassPieceVisRef *param_1,FxGlassPieceVisRef
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-FxGlassSystem * __cdecl Glass_GetGlassSystemForTransientIndex(uint param_1)
+FxGlassSystem * __cdecl Glass_GetGlassSystemForTransientIndex(uint transientIndex)
 
 {
-  if (fxWorld.transientZoneCount <= param_1) {
+  if (fxWorld.transientZoneCount <= transientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",0x382,
                        ASSERT_TYPE_ASSERT,
@@ -1419,16 +1423,16 @@ FxGlassSystem * __cdecl Glass_GetGlassSystemForTransientIndex(uint param_1)
                        "transientIndex doesn\'t index fxWorld.transientZoneCount\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 == 0xffff) {
+  if (transientIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",899,
                        ASSERT_TYPE_ASSERT,"( transientIndex ) != ( TRANSIENT_ZONE_INVALID )",
                        "%s != %s\n\t%u, %u");
   }
-  if (param_1 == 0) {
+  if (transientIndex == 0) {
     return &fxWorld.glassSys;
   }
-  return &fxWorld.transientZones[param_1]->glassSys;
+  return &fxWorld.transientZones[transientIndex]->glassSys;
 }
 
 
@@ -1463,41 +1467,40 @@ FxGlassSystem * __cdecl Glass_GetGlassSystemForTransientIndex(uint param_1)
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
 void __cdecl
-Glass_GenerateVerts(FxGlassGlobals *param_1,FxGlassVisInfo *param_2,FxGenerateGlassVertsCmd *param_3
-                   )
+Glass_GenerateVerts(FxGlassGlobals *glassGlob,FxGlassVisInfo *visInfo,FxGenerateGlassVertsCmd *cmd)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   byte bVar3;
   ushort uVar4;
-  ushort uVar5;
-  ushort uVar6;
-  float *pfVar7;
-  undefined8 uVar8;
-  FxGlassPiecePlace *pFVar9;
-  bool bVar10;
-  ThreadContext TVar11;
-  uint uVar12;
-  void *pvVar13;
-  FxGlassSystem *pFVar14;
-  Material *pMVar15;
-  FxGlassSystem *pFVar16;
-  ulonglong uVar17;
-  int iVar18;
-  uint uVar19;
-  uint uVar20;
-  float *pfVar21;
-  Material *pMVar22;
-  char *pcVar23;
-  FxGlassPieceState *pFVar24;
-  FxGlassPieceState *pFVar25;
+  ushort materialSortedIndex;
+  ushort transientIndex;
+  float *glassDist;
+  undefined8 uVar5;
+  FxGlassPiecePlace *piecePlace;
+  bool bVar6;
+  ThreadContext threadContext;
+  uint uVar7;
+  void *pvVar8;
+  FxGlassSystem *pFVar9;
+  Material *pMVar10;
+  FxGlassSystem *pFVar11;
+  ulonglong uVar12;
+  int line;
+  uint uVar13;
+  uint uVar14;
+  float *pfVar15;
+  Material *pMVar16;
+  char *expr;
+  FxGlassPieceState *pFVar17;
+  FxGlassPieceState *pFVar18;
   uint local_res10;
   FxGlassPiecePlace *local_70;
   FxGlassPieceState *local_68;
   
-  pvVar13 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar13 + 0x61e0);
+  pvVar8 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar8 + 0x61e0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -1517,8 +1520,8 @@ Glass_GenerateVerts(FxGlassGlobals *param_1,FxGlassVisInfo *param_2,FxGenerateGl
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar13 + 0x828);
-  if (*puVar2 < (longlong)pvVar13 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
+  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -1532,64 +1535,64 @@ Glass_GenerateVerts(FxGlassGlobals *param_1,FxGlassVisInfo *param_2,FxGenerateGl
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar13 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar8 = rdtsc();
-  *(int *)((longlong)pvVar13 + (longlong)(int)*puVar1 * 4 + 0x61e8) = (int)uVar8;
-  bVar10 = Sys_HasValidCurrentThreadContext();
-  if (bVar10) {
-    TVar11 = Sys_GetCurrentThreadContext();
+  uVar5 = rdtsc();
+  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x61e8) = (int)uVar5;
+  bVar6 = Sys_HasValidCurrentThreadContext();
+  if (bVar6) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar11 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar11,0x23e,(char *)0x0,0);
-  pfVar7 = param_1->distances;
-  if (param_1->defCount != 0) {
-    pfVar21 = pfVar7;
-    for (uVar17 = (ulonglong)param_1->defCount; uVar17 != 0; uVar17 = uVar17 - 1) {
-      *pfVar21 = 1e+06;
-      pfVar21 = pfVar21 + 1;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x23e,(char *)0x0,0);
+  glassDist = glassGlob->distances;
+  if (glassGlob->defCount != 0) {
+    pfVar15 = glassDist;
+    for (uVar12 = (ulonglong)glassGlob->defCount; uVar12 != 0; uVar12 = uVar12 - 1) {
+      *pfVar15 = 1e+06;
+      pfVar15 = pfVar15 + 1;
     }
   }
-  uVar12 = param_2->visCount;
-  if (uVar12 != 0) {
-    uVar4 = param_2->visList[0].pieceIndex;
-    pFVar14 = Glass_GetGlassSystemForTransientIndex((uint)param_2->visList[0].transientIndex);
-    uVar17 = (ulonglong)param_2->visCount;
-    pFVar24 = pFVar14->pieceStates + uVar4;
-    uVar20 = 0;
+  uVar7 = visInfo->visCount;
+  if (uVar7 != 0) {
+    uVar4 = visInfo->visList[0].pieceIndex;
+    pFVar9 = Glass_GetGlassSystemForTransientIndex((uint)visInfo->visList[0].transientIndex);
+    uVar12 = (ulonglong)visInfo->visCount;
+    pFVar17 = pFVar9->pieceStates + uVar4;
+    uVar14 = 0;
     do {
-      uVar19 = uVar20 + 1;
-      pFVar25 = pFVar24;
-      if (uVar19 != (uint)uVar17) {
-        uVar4 = param_2->visList[uVar19].pieceIndex;
-        pFVar14 = Glass_GetGlassSystemForTransientIndex
-                            ((uint)param_2->visList[uVar19].transientIndex);
-        pFVar25 = pFVar14->pieceStates + uVar4;
+      uVar13 = uVar14 + 1;
+      pFVar18 = pFVar17;
+      if (uVar13 != (uint)uVar12) {
+        uVar4 = visInfo->visList[uVar13].pieceIndex;
+        pFVar9 = Glass_GetGlassSystemForTransientIndex
+                           ((uint)visInfo->visList[uVar13].transientIndex);
+        pFVar18 = pFVar9->pieceStates + uVar4;
       }
-      if ((pFVar24->flags & 1) == 0) {
-        pMVar22 = param_1->defs[pFVar24->defIndex].material;
+      if ((pFVar17->flags & 1) == 0) {
+        pMVar16 = glassGlob->defs[pFVar17->defIndex].material;
       }
       else {
-        pMVar22 = param_1->defs[pFVar24->defIndex].materialShattered;
+        pMVar16 = glassGlob->defs[pFVar17->defIndex].materialShattered;
       }
-      if (pMVar22 == (Material *)0x0) {
+      if (pMVar16 == (Material *)0x0) {
 LAB_141fffbfd:
-        param_2->visList[uVar20].materialSortedIndex = 0xffff;
-        uVar12 = uVar12 - 1;
+        visInfo->visList[uVar14].materialSortedIndex = 0xffff;
+        uVar7 = uVar7 - 1;
       }
       else {
-        if ((pMVar22->surfaceFlags & 0x80) != 0) {
+        if ((pMVar16->surfaceFlags & 0x80) != 0) {
           R_WarnOncePerFrame(R_WARN_VFX_INVALID_MATERIAL);
           goto LAB_141fffbfd;
         }
-        uVar4 = (pMVar22->drawSurf).fields.materialSortedIndex;
-        param_2->visList[uVar20].materialSortedIndex = uVar4;
+        uVar4 = (pMVar16->drawSurf).fields.materialSortedIndex;
+        visInfo->visList[uVar14].materialSortedIndex = uVar4;
         if (rgp.materialCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
@@ -1597,8 +1600,8 @@ LAB_141fffbfd:
                              "(unsigned)( mtlSortIndex ) < (unsigned)( rgp.materialCount )",
                              "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)");
         }
-        pMVar15 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar4]);
-        if (pMVar15 != pMVar22) {
+        pMVar10 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar4]);
+        if (pMVar10 != pMVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                              0x3df,ASSERT_TYPE_ASSERT,
@@ -1606,75 +1609,75 @@ LAB_141fffbfd:
                              ,"%s");
         }
       }
-      uVar17 = (ulonglong)param_2->visCount;
-      pFVar24 = pFVar25;
-      uVar20 = uVar19;
-    } while (uVar19 != param_2->visCount);
+      uVar12 = (ulonglong)visInfo->visCount;
+      pFVar17 = pFVar18;
+      uVar14 = uVar13;
+    } while (uVar13 != visInfo->visCount);
     std::
     _Sort_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-              (param_2->visList,param_2->visList + uVar17,
-               (longlong)(param_2->visList + uVar17) - (longlong)param_2->visList >> 4,
+              (visInfo->visList,visInfo->visList + uVar12,
+               (longlong)(visInfo->visList + uVar12) - (longlong)visInfo->visList >> 4,
                Glass_CompareVisRefs);
-    param_2->visCount = uVar12;
-    uVar12 = DB_AssetCount(ASSET_TYPE_FXWORLD);
-    if (uVar12 != 1) {
+    visInfo->visCount = uVar7;
+    uVar7 = DB_AssetCount(ASSET_TYPE_FXWORLD);
+    if (uVar7 != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                          0x3e9,ASSERT_TYPE_ASSERT,"(DB_AssetCount( ASSET_TYPE_FXWORLD ) == 1)","%s")
       ;
     }
     R_BeginGlassMeshVerts();
-    uVar17 = 0;
-    if (0x300 < param_2->visCount) {
-      uVar17 = (ulonglong)(param_2->visCount - 0x300);
+    uVar12 = 0;
+    if (0x300 < visInfo->visCount) {
+      uVar12 = (ulonglong)(visInfo->visCount - 0x300);
       R_WarnOncePerFrame(R_WARN_GFX_GLASS_SURF_LIMIT);
     }
-    local_res10 = (uint)param_2->visList[uVar17].pieceIndex;
-    pFVar14 = Glass_GetGlassSystemForTransientIndex((uint)param_2->visList[uVar17].transientIndex);
-    local_70 = pFVar14->piecePlaces + local_res10;
-    local_68 = pFVar14->pieceStates + local_res10;
+    local_res10 = (uint)visInfo->visList[uVar12].pieceIndex;
+    pFVar9 = Glass_GetGlassSystemForTransientIndex((uint)visInfo->visList[uVar12].transientIndex);
+    local_70 = pFVar9->piecePlaces + local_res10;
+    local_68 = pFVar9->pieceStates + local_res10;
     do {
-      pFVar24 = local_68;
-      pFVar9 = local_70;
-      uVar12 = local_res10;
-      bVar3 = param_2->visList[uVar17].drawFlags;
-      uVar4 = param_2->visList[uVar17].lightingHandle;
-      uVar5 = param_2->visList[uVar17].materialSortedIndex;
+      pFVar17 = local_68;
+      piecePlace = local_70;
+      uVar7 = local_res10;
+      bVar3 = visInfo->visList[uVar12].drawFlags;
+      uVar4 = visInfo->visList[uVar12].lightingHandle;
+      materialSortedIndex = visInfo->visList[uVar12].materialSortedIndex;
       if (bVar3 == 0) {
-        pcVar23 = "( ( drawFlags ) )";
-        iVar18 = 0x405;
+        expr = "( ( drawFlags ) )";
+        line = 0x405;
 LAB_141fffc2b:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
-                           iVar18,ASSERT_TYPE_ASSERT,pcVar23,"( drawFlags ) = %i");
+                           line,ASSERT_TYPE_ASSERT,expr,"( drawFlags ) = %i");
       }
       if (3 < bVar3) {
-        pcVar23 = "( ( drawFlags <= (GLASS_DRAW_FACES | GLASS_DRAW_SIDES) ) )";
-        iVar18 = 0x406;
+        expr = "( ( drawFlags <= (GLASS_DRAW_FACES | GLASS_DRAW_SIDES) ) )";
+        line = 0x406;
         goto LAB_141fffc2b;
       }
-      if (0xb3ff < uVar5) {
+      if (0xb3ff < materialSortedIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                            0x407,ASSERT_TYPE_ASSERT,
                            "( materialSortedIndex ) < ( ((( 43 * 1024 ) + 1024) + 1024) )",
                            "%s < %s\n\t%i, %i");
       }
-      uVar6 = param_2->visList[uVar17].transientIndex;
-      pFVar14 = Glass_GetGlassSystemForTransientIndex((uint)uVar6);
-      uVar20 = (int)uVar17 + 1;
-      uVar17 = (ulonglong)uVar20;
-      if (uVar20 != param_2->visCount) {
-        local_res10 = (uint)param_2->visList[uVar20].pieceIndex;
-        pFVar16 = Glass_GetGlassSystemForTransientIndex
-                            ((uint)param_2->visList[uVar20].transientIndex);
-        local_70 = pFVar16->piecePlaces + local_res10;
-        local_68 = pFVar16->pieceStates + local_res10;
+      transientIndex = visInfo->visList[uVar12].transientIndex;
+      pFVar9 = Glass_GetGlassSystemForTransientIndex((uint)transientIndex);
+      uVar14 = (int)uVar12 + 1;
+      uVar12 = (ulonglong)uVar14;
+      if (uVar14 != visInfo->visCount) {
+        local_res10 = (uint)visInfo->visList[uVar14].pieceIndex;
+        pFVar11 = Glass_GetGlassSystemForTransientIndex
+                            ((uint)visInfo->visList[uVar14].transientIndex);
+        local_70 = pFVar11->piecePlaces + local_res10;
+        local_68 = pFVar11->pieceStates + local_res10;
       }
-      Glass_DrawPiece(uVar12,pFVar9,pFVar24,param_1->defs + pFVar24->defIndex,
-                      pFVar14->geoData + pFVar24->geoDataStart,param_3,(uint)bVar3,(uint)uVar4,
-                      pfVar7,uVar5,uVar6);
-    } while (uVar20 != param_2->visCount);
+      Glass_DrawPiece(uVar7,piecePlace,pFVar17,glassGlob->defs + pFVar17->defIndex,
+                      pFVar9->geoData + pFVar17->geoDataStart,cmd,(uint)bVar3,(uint)uVar4,glassDist,
+                      materialSortedIndex,transientIndex);
+    } while (uVar14 != visInfo->visCount);
     R_EndGlassMeshVerts();
   }
   Profile_EndInternal((double *)0x0);
@@ -1686,7 +1689,7 @@ LAB_141fffc2b:
 
 void __cdecl
 FX_GlassUpdatePieceLightingForGlassSystem
-          (FxGlassSystem *param_1,ushort param_2,vec3_t *param_3,FxGlassVisInfo *param_4)
+          (FxGlassSystem *glassSys,ushort transientIndex,vec3_t *viewOrg,FxGlassVisInfo *visInfo)
 
 {
   byte bVar1;
@@ -1699,70 +1702,70 @@ FX_GlassUpdatePieceLightingForGlassSystem
   bool bVar8;
   bool bVar9;
   uint uVar10;
-  vec3_t *pvVar11;
+  vec3_t *samplingPos;
+  uint uVar11;
   uint uVar12;
   uint uVar13;
-  uint uVar14;
-  ulonglong uVar15;
+  ulonglong uVar14;
+  FxGlassPiecePlace *pFVar15;
   FxGlassPiecePlace *pFVar16;
-  FxGlassPiecePlace *pFVar17;
   
-  uVar2 = param_1->pieceWordCount;
+  uVar2 = glassSys->pieceWordCount;
   if (uVar2 != 0) {
-    uVar15 = 0;
-    puVar3 = param_1->isInUse;
-    uVar13 = *puVar3;
-    while (uVar14 = (uint)uVar15, uVar13 == 0) {
-      if (uVar2 <= uVar14) {
+    uVar14 = 0;
+    puVar3 = glassSys->isInUse;
+    uVar12 = *puVar3;
+    while (uVar13 = (uint)uVar14, uVar12 == 0) {
+      if (uVar2 <= uVar13) {
         return;
       }
-      uVar15 = (ulonglong)(uVar14 + 1);
-      uVar13 = puVar3[uVar15];
+      uVar14 = (ulonglong)(uVar13 + 1);
+      uVar12 = puVar3[uVar14];
     }
-    if (uVar14 < uVar2) {
-      uVar13 = puVar3[uVar15];
-      uVar12 = LZCOUNT(uVar13);
-      uVar10 = BitShift(uVar12);
-      uVar13 = uVar13 & ~uVar10;
-      uVar12 = uVar14 << 5 | uVar12;
+    if (uVar13 < uVar2) {
+      uVar12 = puVar3[uVar14];
+      uVar11 = LZCOUNT(uVar12);
+      uVar10 = BitShift(uVar11);
+      uVar12 = uVar12 & ~uVar10;
+      uVar11 = uVar13 << 5 | uVar11;
       bVar8 = false;
       bVar9 = false;
-      pFVar16 = param_1->piecePlaces + uVar12;
+      pFVar15 = glassSys->piecePlaces + uVar11;
 joined_r0x000141ffe70f:
       do {
-        if (uVar13 == 0) {
-          uVar14 = (int)uVar15 + 1;
-          uVar15 = (ulonglong)uVar14;
-          if (uVar14 != uVar2) {
-            uVar13 = puVar3[uVar15];
+        if (uVar12 == 0) {
+          uVar13 = (int)uVar14 + 1;
+          uVar14 = (ulonglong)uVar13;
+          if (uVar13 != uVar2) {
+            uVar12 = puVar3[uVar14];
             goto joined_r0x000141ffe70f;
           }
           bVar8 = true;
           bVar9 = true;
-          pFVar17 = pFVar16;
-          uVar14 = uVar12;
+          pFVar16 = pFVar15;
+          uVar13 = uVar11;
         }
         else {
-          uVar10 = LZCOUNT(uVar13);
+          uVar10 = LZCOUNT(uVar12);
           if (0x1f < uVar10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                                ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
-          uVar14 = (int)uVar15 << 5 | uVar10;
-          uVar13 = uVar13 & ~(0x80000000U >> ((byte)uVar10 & 0x1f));
-          pFVar17 = param_1->piecePlaces + uVar14;
+          uVar13 = (int)uVar14 << 5 | uVar10;
+          uVar12 = uVar12 & ~(0x80000000U >> ((byte)uVar10 & 0x1f));
+          pFVar16 = glassSys->piecePlaces + uVar13;
         }
-        if (param_1->pieceLimit <= uVar12) {
+        if (glassSys->pieceLimit <= uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                              0x461,ASSERT_TYPE_ASSERT,
                              "(unsigned)( pieceIndex ) < (unsigned)( glassSys->pieceLimit )",
                              "pieceIndex doesn\'t index glassSys->pieceLimit\n\t%i not in [0, %i)");
         }
-        puVar4 = param_1->visData;
-        bVar1 = puVar4[uVar12];
+        puVar4 = glassSys->visData;
+        bVar1 = puVar4[uVar11];
         if (bVar1 != 0) {
           if (3 < bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1771,31 +1774,31 @@ joined_r0x000141ffe70f:
                                "(glassSys->visData[pieceIndex] <= (GLASS_DRAW_FACES | GLASS_DRAW_SIDES))"
                                ,"%s\n\tvalue: %d, pieceIndex: %d");
           }
-          param_4->visList[param_4->visCount].pieceIndex = (ushort)uVar12;
-          param_4->visList[param_4->visCount].transientIndex = param_2;
-          param_4->visList[param_4->visCount].drawFlags = puVar4[uVar12];
-          pvVar11 = &(pFVar16->_s_0).frame.origin;
-          fVar5 = param_3->v[0] - pvVar11->v[0];
-          fVar6 = param_3->v[1] - (pFVar16->_s_0).frame.origin.v[1];
-          fVar7 = param_3->v[2] - (pFVar16->_s_0).frame.origin.v[2];
-          param_4->visList[param_4->visCount].distSq = fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7
+          visInfo->visList[visInfo->visCount].pieceIndex = (ushort)uVar11;
+          visInfo->visList[visInfo->visCount].transientIndex = transientIndex;
+          visInfo->visList[visInfo->visCount].drawFlags = puVar4[uVar11];
+          samplingPos = &(pFVar15->_s_0).frame.origin;
+          fVar5 = viewOrg->v[0] - samplingPos->v[0];
+          fVar6 = viewOrg->v[1] - (pFVar15->_s_0).frame.origin.v[1];
+          fVar7 = viewOrg->v[2] - (pFVar15->_s_0).frame.origin.v[2];
+          visInfo->visList[visInfo->visCount].distSq = fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7
           ;
-          uVar12 = R_AddGlassProbeLighting(pvVar11);
-          if (0xffff < uVar12) {
+          uVar11 = R_AddGlassProbeLighting(samplingPos);
+          if (0xffff < uVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          param_4->visList[param_4->visCount].lightingHandle = (ushort)uVar12;
-          param_4->visCount = param_4->visCount + 1;
+          visInfo->visList[visInfo->visCount].lightingHandle = (ushort)uVar11;
+          visInfo->visCount = visInfo->visCount + 1;
           bVar8 = bVar9;
-          if (param_4->visCount == 0xfff0) {
+          if (visInfo->visCount == 0xfff0) {
             return;
           }
         }
-        uVar12 = uVar14;
-        pFVar16 = pFVar17;
+        uVar11 = uVar13;
+        pFVar15 = pFVar16;
       } while (!bVar8);
     }
   }
@@ -1822,39 +1825,39 @@ joined_r0x000141ffe70f:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_GlassUpdatePieceLightingCmd(void *param_1)
+void __cdecl FX_GlassUpdatePieceLightingCmd(void *cmd)
 
 {
   byte bVar1;
   ushort uVar2;
   uint uVar3;
-  FxGlassVisInfo *pFVar4;
-  FxWorldTransientZone *pFVar5;
-  uint *puVar6;
+  FxGlassVisInfo *visInfo;
+  FxWorldTransientZone *pFVar4;
+  uint *puVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
+  bool bVar9;
   bool bVar10;
-  bool bVar11;
+  uint uVar11;
+  vec3_t *samplingPos;
   uint uVar12;
-  vec3_t *pvVar13;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  FxGlassPiecePlace *pFVar18;
-  FxGlassPiecePlace *pFVar19;
+  ulonglong uVar15;
+  FxGlassPiecePlace *pFVar16;
+  FxGlassPiecePlace *pFVar17;
   int local_64;
   ushort *local_50;
   
-  pFVar4 = *(FxGlassVisInfo **)((longlong)param_1 + 0x10);
-  pFVar4->visCount = 0;
-  FX_GlassUpdatePieceLightingForGlassSystem(&fxWorld.glassSys,0,param_1,pFVar4);
+  visInfo = *(FxGlassVisInfo **)((longlong)cmd + 0x10);
+  visInfo->visCount = 0;
+  FX_GlassUpdatePieceLightingForGlassSystem(&fxWorld.glassSys,0,cmd,visInfo);
   local_64 = 0;
   if (fxWorld.activeTransientZoneCount != 0) {
     local_50 = fxWorld.activeTransientZones;
     do {
-      if (pFVar4->visCount == 0xfff0) {
+      if (visInfo->visCount == 0xfff0) {
         return;
       }
       uVar2 = *local_50;
@@ -1867,51 +1870,51 @@ void __cdecl FX_GlassUpdatePieceLightingCmd(void *param_1)
                            "transientIndex doesn\'t index fxWorld.transientZoneCount\n\t%i not in [0, %i)"
                           );
       }
-      pFVar5 = fxWorld.transientZones[uVar2];
-      if ((pFVar5 != (FxWorldTransientZone *)0x0) &&
-         (uVar3 = (pFVar5->glassSys).pieceWordCount, uVar3 != 0)) {
-        puVar6 = (pFVar5->glassSys).isInUse;
-        uVar17 = 0;
-        uVar15 = *puVar6;
-        while (uVar16 = (uint)uVar17, uVar15 == 0) {
-          if (uVar3 <= uVar16) goto LAB_141ffe4cf;
-          uVar17 = (ulonglong)(uVar16 + 1);
-          uVar15 = puVar6[uVar17];
+      pFVar4 = fxWorld.transientZones[uVar2];
+      if ((pFVar4 != (FxWorldTransientZone *)0x0) &&
+         (uVar3 = (pFVar4->glassSys).pieceWordCount, uVar3 != 0)) {
+        puVar5 = (pFVar4->glassSys).isInUse;
+        uVar15 = 0;
+        uVar13 = *puVar5;
+        while (uVar14 = (uint)uVar15, uVar13 == 0) {
+          if (uVar3 <= uVar14) goto LAB_141ffe4cf;
+          uVar15 = (ulonglong)(uVar14 + 1);
+          uVar13 = puVar5[uVar15];
         }
-        if (uVar16 < uVar3) {
-          uVar15 = puVar6[uVar17];
-          uVar14 = LZCOUNT(uVar15);
-          uVar12 = BitShift(uVar14);
-          uVar15 = uVar15 & ~uVar12;
-          uVar14 = uVar16 << 5 | uVar14;
+        if (uVar14 < uVar3) {
+          uVar13 = puVar5[uVar15];
+          uVar12 = LZCOUNT(uVar13);
+          uVar11 = BitShift(uVar12);
+          uVar13 = uVar13 & ~uVar11;
+          uVar12 = uVar14 << 5 | uVar12;
+          bVar9 = false;
           bVar10 = false;
-          bVar11 = false;
-          pFVar18 = (pFVar5->glassSys).piecePlaces + uVar14;
+          pFVar16 = (pFVar4->glassSys).piecePlaces + uVar12;
           do {
-            while (uVar15 == 0) {
-              uVar16 = (int)uVar17 + 1;
-              uVar17 = (ulonglong)uVar16;
-              if (uVar16 == uVar3) {
+            while (uVar13 == 0) {
+              uVar14 = (int)uVar15 + 1;
+              uVar15 = (ulonglong)uVar14;
+              if (uVar14 == uVar3) {
+                bVar9 = true;
                 bVar10 = true;
-                bVar11 = true;
-                pFVar19 = pFVar18;
-                uVar16 = uVar14;
+                pFVar17 = pFVar16;
+                uVar14 = uVar12;
                 goto LAB_141ffe302;
               }
-              uVar15 = puVar6[uVar17];
+              uVar13 = puVar5[uVar15];
             }
-            uVar16 = LZCOUNT(uVar15);
-            if (0x1f < uVar16) {
+            uVar14 = LZCOUNT(uVar13);
+            if (0x1f < uVar14) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",
                                  0x68,ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                  "count doesn\'t index 32\n\t%i not in [0, %i)");
             }
-            uVar15 = uVar15 & ~(0x80000000U >> ((byte)uVar16 & 0x1f));
-            uVar16 = (int)uVar17 << 5 | uVar16;
-            pFVar19 = (pFVar5->glassSys).piecePlaces + uVar16;
+            uVar13 = uVar13 & ~(0x80000000U >> ((byte)uVar14 & 0x1f));
+            uVar14 = (int)uVar15 << 5 | uVar14;
+            pFVar17 = (pFVar4->glassSys).piecePlaces + uVar14;
 LAB_141ffe302:
-            if ((pFVar5->glassSys).pieceLimit <= uVar14) {
+            if ((pFVar4->glassSys).pieceLimit <= uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp"
                                  ,0x461,ASSERT_TYPE_ASSERT,
@@ -1919,7 +1922,7 @@ LAB_141ffe302:
                                  "pieceIndex doesn\'t index glassSys->pieceLimit\n\t%i not in [0, %i)"
                                 );
             }
-            bVar1 = (pFVar5->glassSys).visData[uVar14];
+            bVar1 = (pFVar4->glassSys).visData[uVar12];
             if (bVar1 != 0) {
               if (3 < bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1928,30 +1931,30 @@ LAB_141ffe302:
                                    "(glassSys->visData[pieceIndex] <= (GLASS_DRAW_FACES | GLASS_DRAW_SIDES))"
                                    ,"%s\n\tvalue: %d, pieceIndex: %d");
               }
-              pFVar4->visList[pFVar4->visCount].pieceIndex = (ushort)uVar14;
-              pFVar4->visList[pFVar4->visCount].transientIndex = uVar2;
-              pFVar4->visList[pFVar4->visCount].drawFlags = (pFVar5->glassSys).visData[uVar14];
-              pvVar13 = &(pFVar18->_s_0).frame.origin;
-              fVar7 = *(float *)param_1 - pvVar13->v[0];
-              fVar8 = *(float *)((longlong)param_1 + 4) - (pFVar18->_s_0).frame.origin.v[1];
-              fVar9 = *(float *)((longlong)param_1 + 8) - (pFVar18->_s_0).frame.origin.v[2];
-              pFVar4->visList[pFVar4->visCount].distSq =
-                   fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9;
-              uVar14 = R_AddGlassProbeLighting(pvVar13);
-              if (0xffff < uVar14) {
+              visInfo->visList[visInfo->visCount].pieceIndex = (ushort)uVar12;
+              visInfo->visList[visInfo->visCount].transientIndex = uVar2;
+              visInfo->visList[visInfo->visCount].drawFlags = (pFVar4->glassSys).visData[uVar12];
+              samplingPos = &(pFVar16->_s_0).frame.origin;
+              fVar6 = *(float *)cmd - samplingPos->v[0];
+              fVar7 = *(float *)((longlong)cmd + 4) - (pFVar16->_s_0).frame.origin.v[1];
+              fVar8 = *(float *)((longlong)cmd + 8) - (pFVar16->_s_0).frame.origin.v[2];
+              visInfo->visList[visInfo->visCount].distSq =
+                   fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8;
+              uVar12 = R_AddGlassProbeLighting(samplingPos);
+              if (0xffff < uVar12) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              pFVar4->visList[pFVar4->visCount].lightingHandle = (ushort)uVar14;
-              pFVar4->visCount = pFVar4->visCount + 1;
-              bVar10 = bVar11;
-              if (pFVar4->visCount == 0xfff0) break;
+              visInfo->visList[visInfo->visCount].lightingHandle = (ushort)uVar12;
+              visInfo->visCount = visInfo->visCount + 1;
+              bVar9 = bVar10;
+              if (visInfo->visCount == 0xfff0) break;
             }
-            pFVar18 = pFVar19;
-            uVar14 = uVar16;
-          } while (!bVar10);
+            pFVar16 = pFVar17;
+            uVar12 = uVar14;
+          } while (!bVar9);
         }
       }
 LAB_141ffe4cf:
@@ -1982,9 +1985,9 @@ LAB_141ffe4cf:
 
 bool __cdecl
 FX_GlassTris_AddGlassPieceVerts
-          (FxGlassSystem *param_1,FxGlassDef *param_2,FxGlassPieceState *param_3,
-          FxGlassPiecePlace *param_4,FxGlassGeometryData *param_5,tmat33_t<vec3_t> *param_6,
-          float param_7,vec3_t *param_8,uint *param_9,uint param_10)
+          (FxGlassSystem *glassSys,FxGlassDef *def,FxGlassPieceState *pieceState,
+          FxGlassPiecePlace *piecePlace,FxGlassGeometryData *geoData,tmat33_t<vec3_t> *axis,
+          float side,vec3_t *verts,uint *vertIndex,uint maxVerts)
 
 {
   FxGlassGeometryData *pFVar1;
@@ -1999,77 +2002,77 @@ FX_GlassTris_AddGlassPieceVerts
   float fVar10;
   float fVar11;
   
-  uVar7 = (uint)param_3->vertCount;
-  uVar6 = *param_9;
-  if (param_10 < uVar7 + uVar6) {
+  uVar7 = (uint)pieceState->vertCount;
+  uVar6 = *vertIndex;
+  if (maxVerts < uVar7 + uVar6) {
 LAB_141ffe04d:
     bVar4 = false;
   }
   else {
     uVar8 = 0;
-    if (param_3->vertCount != 0) {
+    if (pieceState->vertCount != 0) {
       do {
-        if (param_10 <= uVar6) {
+        if (maxVerts <= uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                              0x49d,ASSERT_TYPE_ASSERT,
                              "(unsigned)( *vertIndex ) < (unsigned)( maxVerts )",
                              "*vertIndex doesn\'t index maxVerts\n\t%i not in [0, %i)");
         }
-        uVar5 = (ulonglong)*param_9;
-        fVar10 = (float)(int)param_5[uVar8].vert.x;
+        uVar5 = (ulonglong)*vertIndex;
+        fVar10 = (float)(int)geoData[uVar8].vert.x;
         lVar2 = uVar8 * 4;
         uVar9 = (int)uVar8 + 1;
         uVar8 = (ulonglong)uVar9;
-        fVar11 = (float)(int)*(short *)((longlong)param_5 + lVar2 + 2);
-        param_8[uVar5].v[0] =
-             fVar10 * *(float *)param_6 + (param_4->_s_0).frame.origin.v[0] +
-             fVar11 * param_6->m[1].v[0];
-        *(float *)((longlong)param_8 + uVar5 * 0xc + 4) =
-             fVar10 * (param_6->_s_1).row0.v[1] + (param_4->_s_0).frame.origin.v[1] +
-             fVar11 * (param_6->_s_1).row1.v[1];
-        *(float *)((longlong)param_8 + uVar5 * 0xc + 8) =
-             fVar10 * (param_6->_s_1).row0.v[2] + (param_4->_s_0).frame.origin.v[2] +
-             fVar11 * (param_6->_s_1).row1.v[2];
-        *param_9 = *param_9 + 1;
-        uVar7 = (uint)param_3->vertCount;
-        uVar6 = *param_9;
+        fVar11 = (float)(int)*(short *)((longlong)geoData + lVar2 + 2);
+        verts[uVar5].v[0] =
+             fVar10 * *(float *)axis + (piecePlace->_s_0).frame.origin.v[0] +
+             fVar11 * axis->m[1].v[0];
+        *(float *)((longlong)verts + uVar5 * 0xc + 4) =
+             fVar10 * (axis->_s_1).row0.v[1] + (piecePlace->_s_0).frame.origin.v[1] +
+             fVar11 * (axis->_s_1).row1.v[1];
+        *(float *)((longlong)verts + uVar5 * 0xc + 8) =
+             fVar10 * (axis->_s_1).row0.v[2] + (piecePlace->_s_0).frame.origin.v[2] +
+             fVar11 * (axis->_s_1).row1.v[2];
+        *vertIndex = *vertIndex + 1;
+        uVar7 = (uint)pieceState->vertCount;
+        uVar6 = *vertIndex;
       } while (uVar9 < uVar7);
     }
-    pFVar3 = param_5 + uVar7;
-    pFVar1 = pFVar3 + param_3->holeDataCount;
+    pFVar3 = geoData + uVar7;
+    pFVar1 = pFVar3 + pieceState->holeDataCount;
     for (; pFVar3 != pFVar1; pFVar3 = pFVar3 + (ulonglong)uVar7 + 1) {
       uVar7 = (uint)(pFVar3->hole).uniqueVertCount;
-      uVar6 = *param_9;
-      if (param_10 < uVar6 + uVar7) goto LAB_141ffe04d;
+      uVar6 = *vertIndex;
+      if (maxVerts < uVar6 + uVar7) goto LAB_141ffe04d;
       uVar8 = 0;
       if ((pFVar3->hole).uniqueVertCount != 0) {
         do {
-          if (param_10 <= uVar6) {
+          if (maxVerts <= uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp"
                                ,0x4b7,ASSERT_TYPE_ASSERT,
                                "(unsigned)( *vertIndex ) < (unsigned)( maxVerts )",
                                "*vertIndex doesn\'t index maxVerts\n\t%i not in [0, %i)");
           }
-          uVar5 = (ulonglong)*param_9;
+          uVar5 = (ulonglong)*vertIndex;
           fVar10 = (float)(int)pFVar3[uVar8 + 1].vert.x;
           lVar2 = uVar8 * 4;
           uVar9 = (int)uVar8 + 1;
           uVar8 = (ulonglong)uVar9;
           fVar11 = (float)(int)*(short *)((longlong)pFVar3 + lVar2 + 6);
-          param_8[uVar5].v[0] =
-               fVar10 * *(float *)param_6 + (param_4->_s_0).frame.origin.v[0] +
-               fVar11 * param_6->m[1].v[0];
-          *(float *)((longlong)param_8 + uVar5 * 0xc + 4) =
-               fVar10 * (param_6->_s_1).row0.v[1] + (param_4->_s_0).frame.origin.v[1] +
-               fVar11 * (param_6->_s_1).row1.v[1];
-          *(float *)((longlong)param_8 + uVar5 * 0xc + 8) =
-               fVar10 * (param_6->_s_1).row0.v[2] + (param_4->_s_0).frame.origin.v[2] +
-               fVar11 * (param_6->_s_1).row1.v[2];
-          *param_9 = *param_9 + 1;
+          verts[uVar5].v[0] =
+               fVar10 * *(float *)axis + (piecePlace->_s_0).frame.origin.v[0] +
+               fVar11 * axis->m[1].v[0];
+          *(float *)((longlong)verts + uVar5 * 0xc + 4) =
+               fVar10 * (axis->_s_1).row0.v[1] + (piecePlace->_s_0).frame.origin.v[1] +
+               fVar11 * (axis->_s_1).row1.v[1];
+          *(float *)((longlong)verts + uVar5 * 0xc + 8) =
+               fVar10 * (axis->_s_1).row0.v[2] + (piecePlace->_s_0).frame.origin.v[2] +
+               fVar11 * (axis->_s_1).row1.v[2];
+          *vertIndex = *vertIndex + 1;
           uVar7 = (uint)(pFVar3->hole).uniqueVertCount;
-          uVar6 = *param_9;
+          uVar6 = *vertIndex;
         } while (uVar9 < uVar7);
       }
     }
@@ -2098,9 +2101,9 @@ LAB_141ffe04d:
 
 bool __cdecl
 FX_GlassTris_AddGlassPieceTris
-          (FxGlassSystem *param_1,FxGlassDef *param_2,FxGlassPieceState *param_3,
-          FxGlassPiecePlace *param_4,FxGlassGeometryData *param_5,tmat33_t<vec3_t> *param_6,
-          float param_7,uint param_8,GlassTri *param_9,uint *param_10,uint param_11)
+          (FxGlassSystem *glassSys,FxGlassDef *def,FxGlassPieceState *pieceState,
+          FxGlassPiecePlace *piecePlace,FxGlassGeometryData *geoData,tmat33_t<vec3_t> *axis,
+          float side,uint startVertIndex,GlassTri *tris,uint *triIndex,uint maxTris)
 
 {
   FxGlassGeometryData *pFVar1;
@@ -2116,78 +2119,78 @@ FX_GlassTris_AddGlassPieceTris
   uint uVar11;
   FxGlassGeometryData *pFVar12;
   
-  if (param_3->fanDataCount == 0) {
-    uVar9 = *param_10;
-    if (param_11 < (param_3->vertCount - 2) + uVar9) {
+  if (pieceState->fanDataCount == 0) {
+    uVar9 = *triIndex;
+    if (maxTris < (pieceState->vertCount - 2) + uVar9) {
       return false;
     }
     uVar11 = 2;
-    if (2 < param_3->vertCount) {
+    if (2 < pieceState->vertCount) {
       uVar4 = 2;
-      if (param_7 <= 0.0) {
+      if (side <= 0.0) {
         uVar4 = 4;
       }
       lVar8 = 4;
-      if (param_7 <= 0.0) {
+      if (side <= 0.0) {
         lVar8 = 2;
       }
       do {
-        if (param_11 <= uVar9) {
+        if (maxTris <= uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                              0x4e6,ASSERT_TYPE_ASSERT,
                              "(unsigned)( *triIndex ) < (unsigned)( maxTris )",
                              "*triIndex doesn\'t index maxTris\n\t%i not in [0, %i)");
         }
-        pGVar3 = param_9 + *param_10;
-        pGVar3->indices[0] = (ushort)param_8;
-        sVar6 = (ushort)param_8 + (short)uVar11;
+        pGVar3 = tris + *triIndex;
+        pGVar3->indices[0] = (ushort)startVertIndex;
+        sVar6 = (ushort)startVertIndex + (short)uVar11;
         uVar11 = uVar11 + 1;
         *(short *)((longlong)pGVar3->indices + (ulonglong)uVar4) = sVar6 + -1;
         *(short *)((longlong)pGVar3->indices + lVar8) = sVar6;
-        *param_10 = *param_10 + 1;
-        uVar9 = *param_10;
-      } while (uVar11 < param_3->vertCount);
+        *triIndex = *triIndex + 1;
+        uVar9 = *triIndex;
+      } while (uVar11 < pieceState->vertCount);
       return true;
     }
   }
   else {
-    pFVar12 = param_5 + (ulonglong)param_3->crackDataCount + (ulonglong)param_3->holeDataCount +
-                        (ulonglong)param_3->vertCount;
-    uVar9 = *param_10;
-    pFVar1 = pFVar12 + param_3->fanDataCount;
+    pFVar12 = geoData + (ulonglong)pieceState->crackDataCount + (ulonglong)pieceState->holeDataCount
+                        + (ulonglong)pieceState->vertCount;
+    uVar9 = *triIndex;
+    pFVar1 = pFVar12 + pieceState->fanDataCount;
     bVar7 = pFVar12->asBytes[0];
     do {
       uVar10 = 2;
       do {
-        if (param_11 < uVar9 + 1) {
+        if (maxTris < uVar9 + 1) {
           return false;
         }
-        if (param_11 <= uVar9) {
+        if (maxTris <= uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",
                              0x4ff,ASSERT_TYPE_ASSERT,
                              "(unsigned)( *triIndex ) < (unsigned)( maxTris )",
                              "*triIndex doesn\'t index maxTris\n\t%i not in [0, %i)");
         }
-        pGVar3 = param_9 + *param_10;
-        pGVar3->indices[0] = bVar7 + (ushort)param_8;
+        pGVar3 = tris + *triIndex;
+        pGVar3->indices[0] = bVar7 + (ushort)startVertIndex;
         iVar5 = (int)uVar10;
         lVar8 = 2;
-        if (param_7 <= 0.0) {
+        if (side <= 0.0) {
           lVar8 = 4;
         }
         *(ushort *)((longlong)pGVar3->indices + lVar8) =
-             pFVar12->asBytes[iVar5 - 1] + (ushort)param_8;
+             pFVar12->asBytes[iVar5 - 1] + (ushort)startVertIndex;
         pbVar2 = pFVar12->asBytes + uVar10;
         lVar8 = 4;
-        if (param_7 <= 0.0) {
+        if (side <= 0.0) {
           lVar8 = 2;
         }
         uVar10 = (ulonglong)(iVar5 + 1);
-        *(ushort *)((longlong)pGVar3->indices + lVar8) = *pbVar2 + (ushort)param_8;
-        uVar9 = *param_10 + 1;
-        *param_10 = uVar9;
+        *(ushort *)((longlong)pGVar3->indices + lVar8) = *pbVar2 + (ushort)startVertIndex;
+        uVar9 = *triIndex + 1;
+        *triIndex = uVar9;
       } while (pFVar12->asBytes[uVar10] != 0xff);
       pFVar12 = (FxGlassGeometryData *)(pFVar12->asBytes + (iVar5 + 2));
       bVar7 = pFVar12->asBytes[0];
@@ -2225,17 +2228,17 @@ FX_GlassTris_AddGlassPieceTris
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 bool __cdecl
-FX_GlassTrisInPiece(uint param_1,vec3_t *param_2,GlassTri *param_3,uint param_4,vec3_t *param_5,
-                   uint param_6,uint *param_7,vec3_t *param_8)
+FX_GlassTrisInPiece(uint pieceIndex,vec3_t *normal,GlassTri *tris,uint maxTris,vec3_t *verts,
+                   uint maxVerts,uint *triCount,vec3_t *outGlassNormal)
 
 {
   undefined1 auVar1 [16];
-  FxGlassGeometryData *pFVar2;
-  bool bVar3;
-  FxGlassPiecePlace *pFVar4;
-  FxGlassPieceState *pFVar5;
-  FxGlassDef *pFVar6;
-  undefined1 auVar7 [64];
+  FxGlassGeometryData *geoData;
+  bool bVar2;
+  FxGlassPiecePlace *piecePlace;
+  FxGlassPieceState *pieceState;
+  FxGlassDef *def;
+  undefined1 auVar3 [64];
   undefined1 auStackY_f8 [32];
   uint local_98 [2];
   vec3_t *local_90;
@@ -2245,17 +2248,17 @@ FX_GlassTrisInPiece(uint param_1,vec3_t *param_2,GlassTri *param_3,uint param_4,
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_88 = param_5;
-  local_90 = param_8;
-  if (param_6 < 0x10000) {
-    *param_7 = 0;
-    pFVar5 = fxWorld.glassSys.pieceStates + param_1;
+  local_88 = verts;
+  local_90 = outGlassNormal;
+  if (maxVerts < 0x10000) {
+    *triCount = 0;
+    pieceState = fxWorld.glassSys.pieceStates + pieceIndex;
     local_98[0] = 0;
-    pFVar4 = fxWorld.glassSys.piecePlaces + param_1;
-    pFVar6 = fxWorld.glassGlob.defs + pFVar5->defIndex;
-    local_80 = fxWorld.glassSys.geoData + pFVar5->geoDataStart;
-    UnitQuatToAxis((vec4_t *)pFVar4,&local_78);
-    pFVar2 = local_80;
+    piecePlace = fxWorld.glassSys.piecePlaces + pieceIndex;
+    def = fxWorld.glassGlob.defs + pieceState->defIndex;
+    local_80 = fxWorld.glassSys.geoData + pieceState->geoDataStart;
+    UnitQuatToAxis((vec4_t *)piecePlace,&local_78);
+    geoData = local_80;
     local_78._16_4_ = (float)local_78._16_4_ * 0.03125;
     local_78._0_4_ = (float)local_78._0_4_ * 0.03125;
     local_78._4_4_ = (float)local_78._4_4_ * 0.03125;
@@ -2266,25 +2269,25 @@ FX_GlassTrisInPiece(uint param_1,vec3_t *param_2,GlassTri *param_3,uint param_4,
     local_90->v[2] = (float)local_78._32_4_;
     local_90->v[1] = (float)local_78._28_4_;
     auVar1 = vcmpss_avx(ZEXT816(0),
-                        ZEXT416((uint)((float)local_78._28_4_ * param_2->v[1] +
-                                       (float)local_78._24_4_ * param_2->v[0] +
-                                      (float)local_78._32_4_ * param_2->v[2])),1);
+                        ZEXT416((uint)((float)local_78._28_4_ * normal->v[1] +
+                                       (float)local_78._24_4_ * normal->v[0] +
+                                      (float)local_78._32_4_ * normal->v[2])),1);
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),auVar1);
-    auVar7 = ZEXT1664(auVar1);
-    bVar3 = FX_GlassTris_AddGlassPieceVerts
-                      (&fxWorld.glassSys,pFVar6,pFVar5,pFVar4,local_80,&local_78,auVar1._0_4_,
-                       local_88,local_98,param_6);
-    if ((bVar3) &&
-       (bVar3 = FX_GlassTris_AddGlassPieceTris
-                          (&fxWorld.glassSys,pFVar6,pFVar5,pFVar4,pFVar2,&local_78,auVar7._0_4_,0,
-                           param_3,param_7,param_4), bVar3)) {
-      bVar3 = true;
+    auVar3 = ZEXT1664(auVar1);
+    bVar2 = FX_GlassTris_AddGlassPieceVerts
+                      (&fxWorld.glassSys,def,pieceState,piecePlace,local_80,&local_78,auVar1._0_4_,
+                       local_88,local_98,maxVerts);
+    if ((bVar2) &&
+       (bVar2 = FX_GlassTris_AddGlassPieceTris
+                          (&fxWorld.glassSys,def,pieceState,piecePlace,geoData,&local_78,
+                           auVar3._0_4_,0,tris,triCount,maxTris), bVar2)) {
+      bVar2 = true;
     }
     else {
-      *param_7 = 0;
-      bVar3 = false;
+      *triCount = 0;
+      bVar2 = false;
     }
-    return bVar3;
+    return bVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",0x54d,
@@ -2319,7 +2322,8 @@ FX_GlassTrisInPiece(uint param_1,vec3_t *param_2,GlassTri *param_3,uint param_4,
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl FX_GlassPiecesInSphere(Sphere *param_1,ushort *param_2,uint param_3,uint *param_4)
+bool __cdecl
+FX_GlassPiecesInSphere(Sphere *sphere,ushort *pieceIndices,uint maxPieces,uint *pieceCount)
 
 {
   float fVar1;
@@ -2334,23 +2338,23 @@ bool __cdecl FX_GlassPiecesInSphere(Sphere *param_1,ushort *param_2,uint param_3
   uint uVar10;
   longlong lVar11;
   uint uVar12;
-  uint uVar13;
-  uint uVar15;
+  uint val;
+  uint uVar14;
+  float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
   uint local_e4;
-  ulonglong uVar14;
+  ulonglong uVar13;
   
   uVar9 = 0;
-  *param_4 = 0;
+  *pieceCount = 0;
   uVar7 = fxWorld.glassSys.pieceWordCount;
   local_e4 = 0;
   if (fxWorld.glassSys.pieceWordCount != 0) {
-    uVar15 = 0x7fffffff;
-    fVar16 = 1.0;
-    fVar17 = 0.002;
-    fVar18 = 2.0;
+    uVar14 = 0x7fffffff;
+    fVar15 = 1.0;
+    fVar16 = 0.002;
+    fVar17 = 2.0;
     do {
       uVar12 = fxWorld.glassSys.isInUse[uVar9];
       if (uVar12 != 0) {
@@ -2362,52 +2366,52 @@ bool __cdecl FX_GlassPiecesInSphere(Sphere *param_1,ushort *param_2,uint param_3
                                ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
-          uVar13 = (int)uVar9 << 5 | uVar10;
-          uVar14 = (ulonglong)uVar13;
+          val = (int)uVar9 << 5 | uVar10;
+          uVar13 = (ulonglong)val;
           uVar12 = uVar12 & ~(0x80000000U >> ((byte)uVar10 & 0x1f));
-          lVar11 = uVar14 * 0x20;
-          if ((fxWorld.glassSys.pieceStates[uVar14].flags & 0x48) == 0) {
-            fVar4 = (param_1->origin).v[0] -
+          lVar11 = uVar13 * 0x20;
+          if ((fxWorld.glassSys.pieceStates[uVar13].flags & 0x48) == 0) {
+            fVar4 = (sphere->origin).v[0] -
                     *(float *)(lVar11 + 0x10 + (longlong)fxWorld.glassSys.piecePlaces);
-            fVar5 = (param_1->origin).v[1] -
+            fVar5 = (sphere->origin).v[1] -
                     *(float *)(lVar11 + 0x14 + (longlong)fxWorld.glassSys.piecePlaces);
-            fVar6 = (param_1->origin).v[2] -
+            fVar6 = (sphere->origin).v[2] -
                     *(float *)(lVar11 + 0x18 + (longlong)fxWorld.glassSys.piecePlaces);
             fVar3 = *(float *)(lVar11 + 0x1c + (longlong)fxWorld.glassSys.piecePlaces) +
-                    param_1->radius;
+                    sphere->radius;
             if (fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6 <= fVar3 * fVar3) {
               fVar3 = *(float *)(lVar11 + 4 + (longlong)fxWorld.glassSys.piecePlaces);
               fVar1 = *(float *)(lVar11 + 8 + (longlong)fxWorld.glassSys.piecePlaces);
               fVar2 = *(float *)(lVar11 + 0xc + (longlong)fxWorld.glassSys.piecePlaces);
-              if (fVar17 <= (float)((uint)((*(float *)(fxWorld.glassSys.piecePlaces + uVar14) *
-                                            *(float *)(fxWorld.glassSys.piecePlaces + uVar14) +
-                                            fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2) - fVar16)
-                                   & uVar15)) {
+              if (fVar16 <= (float)((uint)((*(float *)(fxWorld.glassSys.piecePlaces + uVar13) *
+                                            *(float *)(fxWorld.glassSys.piecePlaces + uVar13) +
+                                            fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2) - fVar15)
+                                   & uVar14)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_quat_inline.h"
                                    ,0x26,ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )",
                                    "(%g, %g, %g, %g) len: %g");
               }
               fVar3 = *(float *)(lVar11 + 4 + (longlong)fxWorld.glassSys.piecePlaces);
-              fVar1 = *(float *)(fxWorld.glassSys.piecePlaces + uVar14);
+              fVar1 = *(float *)(fxWorld.glassSys.piecePlaces + uVar13);
               if ((float)((uint)((fVar3 * *(float *)(lVar11 + 8 +
                                                     (longlong)fxWorld.glassSys.piecePlaces) -
                                  fVar1 * *(float *)(lVar11 + 0xc +
-                                                   (longlong)fxWorld.glassSys.piecePlaces)) * fVar18
+                                                   (longlong)fxWorld.glassSys.piecePlaces)) * fVar17
                                  * fVar5 + (fVar1 * *(float *)(lVar11 + 8 +
                                                               (longlong)fxWorld.glassSys.piecePlaces
                                                               ) +
                                            fVar3 * *(float *)(lVar11 + 0xc +
                                                              (longlong)fxWorld.glassSys.piecePlaces)
-                                           ) * fVar18 * fVar4 +
-                                (fVar16 - (fVar1 * fVar1 + fVar3 * fVar3) * fVar18) * fVar6) &
-                         uVar15) <= param_1->radius + fxWorld.glassSys.halfThickness[uVar14]) {
-                if (param_3 <= *param_4) {
+                                           ) * fVar17 * fVar4 +
+                                (fVar15 - (fVar1 * fVar1 + fVar3 * fVar3) * fVar17) * fVar6) &
+                         uVar14) <= sphere->radius + fxWorld.glassSys.halfThickness[uVar13]) {
+                if (maxPieces <= *pieceCount) {
                   return false;
                 }
-                uVar8 = truncate_cast<unsigned_short,unsigned_int>(uVar13);
-                param_2[*param_4] = uVar8;
-                *param_4 = *param_4 + 1;
+                uVar8 = truncate_cast<unsigned_short,unsigned_int>(val);
+                pieceIndices[*pieceCount] = uVar8;
+                *pieceCount = *pieceCount + 1;
               }
             }
           }
@@ -2443,10 +2447,10 @@ bool __cdecl FX_GlassPiecesInSphere(Sphere *param_1,ushort *param_2,uint param_3
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-Material * __cdecl FX_GlassPieceMaterial(uint param_1)
+Material * __cdecl FX_GlassPieceMaterial(uint pieceIndex)
 
 {
-  return fxWorld.glassGlob.defs[fxWorld.glassSys.pieceStates[param_1].defIndex].material;
+  return fxWorld.glassGlob.defs[fxWorld.glassSys.pieceStates[pieceIndex].defIndex].material;
 }
 
 
@@ -2475,16 +2479,16 @@ Material * __cdecl FX_GlassPieceMaterial(uint param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl FX_GenerateGlassVertsCmd(void *param_1)
+void __cdecl FX_GenerateGlassVertsCmd(void *cmdInfo)
 
 {
-  if (*(longlong *)((longlong)param_1 + 0x60) == 0) {
+  if (*(longlong *)((longlong)cmdInfo + 0x60) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_glass_draw.cpp",0x5b7,
                        ASSERT_TYPE_ASSERT,"(cmd->glassGlobals)","%s");
   }
-  Glass_GenerateVerts(*(FxGlassGlobals **)((longlong)param_1 + 0x60),
-                      *(FxGlassVisInfo **)((longlong)param_1 + 0x88),param_1);
+  Glass_GenerateVerts(*(FxGlassGlobals **)((longlong)cmdInfo + 0x60),
+                      *(FxGlassVisInfo **)((longlong)cmdInfo + 0x88),cmdInfo);
   return;
 }
 
@@ -2494,8 +2498,8 @@ void __cdecl FX_GenerateGlassVertsCmd(void *param_1)
 void __cdecl
 std::
 _Pop_heap_hole_by_index<FxGlassPieceVisRef_*,FxGlassPieceVisRef,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-          (FxGlassPieceVisRef *param_1,long64 param_2,long64 param_3,FxGlassPieceVisRef *param_4,
-          _func___cdecl_bool_FxGlassPieceVisRef_ptr_FxGlassPieceVisRef_ptr *param_5)
+          (FxGlassPieceVisRef *_First,long64 _Hole,long64 _Bottom,FxGlassPieceVisRef *_Val,
+          _func___cdecl_bool_FxGlassPieceVisRef_ptr_FxGlassPieceVisRef_ptr *_Pred)
 
 {
   FxGlassPieceVisRef *pFVar1;
@@ -2511,22 +2515,22 @@ _Pop_heap_hole_by_index<FxGlassPieceVisRef_*,FxGlassPieceVisRef,bool_(__cdecl*)(
   FxGlassPieceVisRef *pFVar11;
   longlong lVar12;
   
-  lVar10 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar10 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar10) {
     lVar12 = lVar2 * 2 + 2;
-    bVar9 = (*param_5)(param_1 + lVar12,param_1 + lVar12 + -1);
+    bVar9 = (*_Pred)(_First + lVar12,_First + lVar12 + -1);
     if (bVar9) {
       lVar12 = lVar2 * 2 + 1;
     }
-    pFVar11 = param_1 + lVar12;
+    pFVar11 = _First + lVar12;
     uVar3 = pFVar11->materialSortedIndex;
     uVar4 = pFVar11->lightingHandle;
     uVar5 = pFVar11->transientIndex;
     uVar6 = pFVar11->pieceIndex;
     uVar7 = pFVar11->drawFlags;
     uVar8 = *(undefined3 *)&pFVar11->field_0xd;
-    pFVar1 = param_1 + lVar2;
+    pFVar1 = _First + lVar2;
     pFVar1->distSq = pFVar11->distSq;
     pFVar1->materialSortedIndex = uVar3;
     pFVar1->lightingHandle = uVar4;
@@ -2536,15 +2540,15 @@ _Pop_heap_hole_by_index<FxGlassPieceVisRef_*,FxGlassPieceVisRef,bool_(__cdecl*)(
     *(undefined3 *)&pFVar1->field_0xd = uVar8;
     lVar2 = lVar12;
   }
-  if ((lVar2 == lVar10) && ((param_3 & 1U) == 0)) {
-    pFVar1 = param_1 + param_3 + -1;
+  if ((lVar2 == lVar10) && ((_Bottom & 1U) == 0)) {
+    pFVar1 = _First + _Bottom + -1;
     uVar3 = pFVar1->materialSortedIndex;
     uVar4 = pFVar1->lightingHandle;
     uVar5 = pFVar1->transientIndex;
     uVar6 = pFVar1->pieceIndex;
     uVar7 = pFVar1->drawFlags;
     uVar8 = *(undefined3 *)&pFVar1->field_0xd;
-    pFVar11 = param_1 + lVar2;
+    pFVar11 = _First + lVar2;
     pFVar11->distSq = pFVar1->distSq;
     pFVar11->materialSortedIndex = uVar3;
     pFVar11->lightingHandle = uVar4;
@@ -2552,12 +2556,12 @@ _Pop_heap_hole_by_index<FxGlassPieceVisRef_*,FxGlassPieceVisRef,bool_(__cdecl*)(
     pFVar11->pieceIndex = uVar6;
     pFVar11->drawFlags = uVar7;
     *(undefined3 *)&pFVar11->field_0xd = uVar8;
-    lVar2 = param_3 + -1;
+    lVar2 = _Bottom + -1;
   }
-  while (param_2 < lVar2) {
+  while (_Hole < lVar2) {
     lVar10 = lVar2 + -1 >> 1;
-    pFVar11 = param_1 + lVar10;
-    bVar9 = (*param_5)(pFVar11,param_4);
+    pFVar11 = _First + lVar10;
+    bVar9 = (*_Pred)(pFVar11,_Val);
     if (!bVar9) break;
     uVar3 = pFVar11->materialSortedIndex;
     uVar4 = pFVar11->lightingHandle;
@@ -2565,7 +2569,7 @@ _Pop_heap_hole_by_index<FxGlassPieceVisRef_*,FxGlassPieceVisRef,bool_(__cdecl*)(
     uVar6 = pFVar11->pieceIndex;
     uVar7 = pFVar11->drawFlags;
     uVar8 = *(undefined3 *)&pFVar11->field_0xd;
-    pFVar1 = param_1 + lVar2;
+    pFVar1 = _First + lVar2;
     pFVar1->distSq = pFVar11->distSq;
     pFVar1->materialSortedIndex = uVar3;
     pFVar1->lightingHandle = uVar4;
@@ -2575,14 +2579,14 @@ _Pop_heap_hole_by_index<FxGlassPieceVisRef_*,FxGlassPieceVisRef,bool_(__cdecl*)(
     *(undefined3 *)&pFVar1->field_0xd = uVar8;
     lVar2 = lVar10;
   }
-  uVar3 = param_4->materialSortedIndex;
-  uVar4 = param_4->lightingHandle;
-  uVar5 = param_4->transientIndex;
-  uVar6 = param_4->pieceIndex;
-  uVar7 = param_4->drawFlags;
-  uVar8 = *(undefined3 *)&param_4->field_0xd;
-  pFVar11 = param_1 + lVar2;
-  pFVar11->distSq = param_4->distSq;
+  uVar3 = _Val->materialSortedIndex;
+  uVar4 = _Val->lightingHandle;
+  uVar5 = _Val->transientIndex;
+  uVar6 = _Val->pieceIndex;
+  uVar7 = _Val->drawFlags;
+  uVar8 = *(undefined3 *)&_Val->field_0xd;
+  pFVar11 = _First + lVar2;
+  pFVar11->distSq = _Val->distSq;
   pFVar11->materialSortedIndex = uVar3;
   pFVar11->lightingHandle = uVar4;
   pFVar11->transientIndex = uVar5;
@@ -2598,8 +2602,8 @@ _Pop_heap_hole_by_index<FxGlassPieceVisRef_*,FxGlassPieceVisRef,bool_(__cdecl*)(
 void __cdecl
 std::
 _Med3_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-          (FxGlassPieceVisRef *param_1,FxGlassPieceVisRef *param_2,FxGlassPieceVisRef *param_3,
-          _func___cdecl_bool_FxGlassPieceVisRef_ptr_FxGlassPieceVisRef_ptr *param_4)
+          (FxGlassPieceVisRef *_First,FxGlassPieceVisRef *_Mid,FxGlassPieceVisRef *_Last,
+          _func___cdecl_bool_FxGlassPieceVisRef_ptr_FxGlassPieceVisRef_ptr *_Pred)
 
 {
   ushort uVar1;
@@ -2617,94 +2621,94 @@ _Med3_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlas
   undefined3 uVar13;
   bool bVar14;
   
-  bVar14 = (*param_4)(param_2,param_1);
+  bVar14 = (*_Pred)(_Mid,_First);
   if (bVar14) {
-    uVar1 = param_1->materialSortedIndex;
-    uVar2 = param_1->lightingHandle;
-    uVar3 = param_1->transientIndex;
-    uVar4 = param_1->pieceIndex;
-    uVar5 = param_1->drawFlags;
-    uVar6 = *(undefined3 *)&param_1->field_0xd;
-    fVar7 = param_2->distSq;
-    uVar8 = param_2->materialSortedIndex;
-    uVar9 = param_2->lightingHandle;
-    uVar10 = param_2->transientIndex;
-    uVar11 = param_2->pieceIndex;
-    uVar12 = param_2->drawFlags;
-    uVar13 = *(undefined3 *)&param_2->field_0xd;
-    param_2->distSq = param_1->distSq;
-    param_2->materialSortedIndex = uVar1;
-    param_2->lightingHandle = uVar2;
-    param_2->transientIndex = uVar3;
-    param_2->pieceIndex = uVar4;
-    param_2->drawFlags = uVar5;
-    *(undefined3 *)&param_2->field_0xd = uVar6;
-    param_1->distSq = fVar7;
-    param_1->materialSortedIndex = uVar8;
-    param_1->lightingHandle = uVar9;
-    param_1->transientIndex = uVar10;
-    param_1->pieceIndex = uVar11;
-    param_1->drawFlags = uVar12;
-    *(undefined3 *)&param_1->field_0xd = uVar13;
+    uVar1 = _First->materialSortedIndex;
+    uVar2 = _First->lightingHandle;
+    uVar3 = _First->transientIndex;
+    uVar4 = _First->pieceIndex;
+    uVar5 = _First->drawFlags;
+    uVar6 = *(undefined3 *)&_First->field_0xd;
+    fVar7 = _Mid->distSq;
+    uVar8 = _Mid->materialSortedIndex;
+    uVar9 = _Mid->lightingHandle;
+    uVar10 = _Mid->transientIndex;
+    uVar11 = _Mid->pieceIndex;
+    uVar12 = _Mid->drawFlags;
+    uVar13 = *(undefined3 *)&_Mid->field_0xd;
+    _Mid->distSq = _First->distSq;
+    _Mid->materialSortedIndex = uVar1;
+    _Mid->lightingHandle = uVar2;
+    _Mid->transientIndex = uVar3;
+    _Mid->pieceIndex = uVar4;
+    _Mid->drawFlags = uVar5;
+    *(undefined3 *)&_Mid->field_0xd = uVar6;
+    _First->distSq = fVar7;
+    _First->materialSortedIndex = uVar8;
+    _First->lightingHandle = uVar9;
+    _First->transientIndex = uVar10;
+    _First->pieceIndex = uVar11;
+    _First->drawFlags = uVar12;
+    *(undefined3 *)&_First->field_0xd = uVar13;
   }
-  bVar14 = (*param_4)(param_3,param_2);
+  bVar14 = (*_Pred)(_Last,_Mid);
   if (bVar14) {
-    uVar1 = param_2->materialSortedIndex;
-    uVar2 = param_2->lightingHandle;
-    uVar3 = param_2->transientIndex;
-    uVar4 = param_2->pieceIndex;
-    uVar5 = param_2->drawFlags;
-    uVar6 = *(undefined3 *)&param_2->field_0xd;
-    fVar7 = param_3->distSq;
-    uVar8 = param_3->materialSortedIndex;
-    uVar9 = param_3->lightingHandle;
-    uVar10 = param_3->transientIndex;
-    uVar11 = param_3->pieceIndex;
-    uVar12 = param_3->drawFlags;
-    uVar13 = *(undefined3 *)&param_3->field_0xd;
-    param_3->distSq = param_2->distSq;
-    param_3->materialSortedIndex = uVar1;
-    param_3->lightingHandle = uVar2;
-    param_3->transientIndex = uVar3;
-    param_3->pieceIndex = uVar4;
-    param_3->drawFlags = uVar5;
-    *(undefined3 *)&param_3->field_0xd = uVar6;
-    param_2->distSq = fVar7;
-    param_2->materialSortedIndex = uVar8;
-    param_2->lightingHandle = uVar9;
-    param_2->transientIndex = uVar10;
-    param_2->pieceIndex = uVar11;
-    param_2->drawFlags = uVar12;
-    *(undefined3 *)&param_2->field_0xd = uVar13;
-    bVar14 = (*param_4)(param_2,param_1);
+    uVar1 = _Mid->materialSortedIndex;
+    uVar2 = _Mid->lightingHandle;
+    uVar3 = _Mid->transientIndex;
+    uVar4 = _Mid->pieceIndex;
+    uVar5 = _Mid->drawFlags;
+    uVar6 = *(undefined3 *)&_Mid->field_0xd;
+    fVar7 = _Last->distSq;
+    uVar8 = _Last->materialSortedIndex;
+    uVar9 = _Last->lightingHandle;
+    uVar10 = _Last->transientIndex;
+    uVar11 = _Last->pieceIndex;
+    uVar12 = _Last->drawFlags;
+    uVar13 = *(undefined3 *)&_Last->field_0xd;
+    _Last->distSq = _Mid->distSq;
+    _Last->materialSortedIndex = uVar1;
+    _Last->lightingHandle = uVar2;
+    _Last->transientIndex = uVar3;
+    _Last->pieceIndex = uVar4;
+    _Last->drawFlags = uVar5;
+    *(undefined3 *)&_Last->field_0xd = uVar6;
+    _Mid->distSq = fVar7;
+    _Mid->materialSortedIndex = uVar8;
+    _Mid->lightingHandle = uVar9;
+    _Mid->transientIndex = uVar10;
+    _Mid->pieceIndex = uVar11;
+    _Mid->drawFlags = uVar12;
+    *(undefined3 *)&_Mid->field_0xd = uVar13;
+    bVar14 = (*_Pred)(_Mid,_First);
     if (bVar14) {
-      uVar1 = param_1->materialSortedIndex;
-      uVar2 = param_1->lightingHandle;
-      uVar3 = param_1->transientIndex;
-      uVar4 = param_1->pieceIndex;
-      uVar5 = param_1->drawFlags;
-      uVar6 = *(undefined3 *)&param_1->field_0xd;
-      fVar7 = param_2->distSq;
-      uVar8 = param_2->materialSortedIndex;
-      uVar9 = param_2->lightingHandle;
-      uVar10 = param_2->transientIndex;
-      uVar11 = param_2->pieceIndex;
-      uVar12 = param_2->drawFlags;
-      uVar13 = *(undefined3 *)&param_2->field_0xd;
-      param_2->distSq = param_1->distSq;
-      param_2->materialSortedIndex = uVar1;
-      param_2->lightingHandle = uVar2;
-      param_2->transientIndex = uVar3;
-      param_2->pieceIndex = uVar4;
-      param_2->drawFlags = uVar5;
-      *(undefined3 *)&param_2->field_0xd = uVar6;
-      param_1->distSq = fVar7;
-      param_1->materialSortedIndex = uVar8;
-      param_1->lightingHandle = uVar9;
-      param_1->transientIndex = uVar10;
-      param_1->pieceIndex = uVar11;
-      param_1->drawFlags = uVar12;
-      *(undefined3 *)&param_1->field_0xd = uVar13;
+      uVar1 = _First->materialSortedIndex;
+      uVar2 = _First->lightingHandle;
+      uVar3 = _First->transientIndex;
+      uVar4 = _First->pieceIndex;
+      uVar5 = _First->drawFlags;
+      uVar6 = *(undefined3 *)&_First->field_0xd;
+      fVar7 = _Mid->distSq;
+      uVar8 = _Mid->materialSortedIndex;
+      uVar9 = _Mid->lightingHandle;
+      uVar10 = _Mid->transientIndex;
+      uVar11 = _Mid->pieceIndex;
+      uVar12 = _Mid->drawFlags;
+      uVar13 = *(undefined3 *)&_Mid->field_0xd;
+      _Mid->distSq = _First->distSq;
+      _Mid->materialSortedIndex = uVar1;
+      _Mid->lightingHandle = uVar2;
+      _Mid->transientIndex = uVar3;
+      _Mid->pieceIndex = uVar4;
+      _Mid->drawFlags = uVar5;
+      *(undefined3 *)&_Mid->field_0xd = uVar6;
+      _First->distSq = fVar7;
+      _First->materialSortedIndex = uVar8;
+      _First->lightingHandle = uVar9;
+      _First->transientIndex = uVar10;
+      _First->pieceIndex = uVar11;
+      _First->drawFlags = uVar12;
+      *(undefined3 *)&_First->field_0xd = uVar13;
     }
   }
   return;
@@ -2738,16 +2742,16 @@ _Partition_by_median_guess_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlas
   FxGlassPieceVisRef *pFVar15;
   longlong lVar16;
   FxGlassPieceVisRef *pFVar17;
+  FxGlassPieceVisRef *_Mid;
   FxGlassPieceVisRef *pFVar18;
   FxGlassPieceVisRef *pFVar19;
   FxGlassPieceVisRef *pFVar20;
   FxGlassPieceVisRef *pFVar21;
-  FxGlassPieceVisRef *pFVar22;
   
-  pFVar18 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
   lVar16 = (longlong)param_2 + (-0x10 - (longlong)param_1) >> 4;
   if (lVar16 < 0x29) {
-    pFVar21 = param_2 + -1;
+    pFVar20 = param_2 + -1;
     pFVar15 = param_1;
   }
   else {
@@ -2755,61 +2759,61 @@ _Partition_by_median_guess_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlas
     _Med3_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
               (param_1,param_1 + lVar16,param_1 + lVar16 * 2,param_3);
     _Med3_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-              (pFVar18 + -lVar16,pFVar18,pFVar18 + lVar16,param_3);
-    pFVar21 = param_2 + (-1 - lVar16);
+              (_Mid + -lVar16,_Mid,_Mid + lVar16,param_3);
+    pFVar20 = param_2 + (-1 - lVar16);
     _Med3_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-              (param_2 + lVar16 * -2 + -1,pFVar21,param_2 + -1,param_3);
+              (param_2 + lVar16 * -2 + -1,pFVar20,param_2 + -1,param_3);
     pFVar15 = param_1 + lVar16;
   }
   _Med3_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-            (pFVar15,pFVar18,pFVar21,param_3);
-  pFVar21 = pFVar18;
-  while (pFVar15 = pFVar21, param_1 < pFVar15) {
-    pFVar21 = pFVar15 + -1;
-    bVar14 = (*param_3)(pFVar21,pFVar15);
-    if ((bVar14) || (bVar14 = (*param_3)(pFVar15,pFVar21), bVar14)) break;
+            (pFVar15,_Mid,pFVar20,param_3);
+  pFVar20 = _Mid;
+  while (pFVar15 = pFVar20, param_1 < pFVar15) {
+    pFVar20 = pFVar15 + -1;
+    bVar14 = (*param_3)(pFVar20,pFVar15);
+    if ((bVar14) || (bVar14 = (*param_3)(pFVar15,pFVar20), bVar14)) break;
   }
   do {
-    pFVar18 = pFVar18 + 1;
-    pFVar21 = pFVar18;
-    pFVar19 = pFVar15;
-    if (param_2 <= pFVar18) break;
-    bVar14 = (*param_3)(pFVar18,pFVar15);
-    if ((bVar14) || (bVar14 = (*param_3)(pFVar15,pFVar18), bVar14)) break;
+    _Mid = _Mid + 1;
+    pFVar20 = _Mid;
+    pFVar18 = pFVar15;
+    if (param_2 <= _Mid) break;
+    bVar14 = (*param_3)(_Mid,pFVar15);
+    if ((bVar14) || (bVar14 = (*param_3)(pFVar15,_Mid), bVar14)) break;
   } while( true );
 joined_r0x000141ffcb0c:
-  pFVar22 = pFVar15;
-  if (param_2 <= pFVar18) {
+  pFVar21 = pFVar15;
+  if (param_2 <= _Mid) {
 joined_r0x000141ffcb4d:
-    for (; param_1 < pFVar22; pFVar22 = pFVar22 + -1) {
+    for (; param_1 < pFVar21; pFVar21 = pFVar21 + -1) {
       pFVar17 = pFVar15 + -1;
-      bVar14 = (*param_3)(pFVar17,pFVar19);
-      pFVar20 = pFVar19;
+      bVar14 = (*param_3)(pFVar17,pFVar18);
+      pFVar19 = pFVar18;
       if (!bVar14) {
-        bVar14 = (*param_3)(pFVar19,pFVar17);
+        bVar14 = (*param_3)(pFVar18,pFVar17);
         if (bVar14) break;
-        pFVar20 = pFVar19 + -1;
-        if (pFVar20 != pFVar17) {
+        pFVar19 = pFVar18 + -1;
+        if (pFVar19 != pFVar17) {
           uVar1 = pFVar17->materialSortedIndex;
           uVar2 = pFVar17->lightingHandle;
           uVar3 = pFVar15[-1].transientIndex;
           uVar4 = pFVar15[-1].pieceIndex;
           uVar5 = pFVar15[-1].drawFlags;
           uVar6 = *(undefined3 *)&pFVar15[-1].field_0xd;
-          fVar7 = pFVar20->distSq;
-          uVar8 = pFVar20->materialSortedIndex;
-          uVar9 = pFVar20->lightingHandle;
-          uVar10 = pFVar19[-1].transientIndex;
-          uVar11 = pFVar19[-1].pieceIndex;
-          uVar12 = pFVar19[-1].drawFlags;
-          uVar13 = *(undefined3 *)&pFVar19[-1].field_0xd;
-          pFVar20->distSq = pFVar17->distSq;
-          pFVar20->materialSortedIndex = uVar1;
-          pFVar20->lightingHandle = uVar2;
-          pFVar19[-1].transientIndex = uVar3;
-          pFVar19[-1].pieceIndex = uVar4;
-          pFVar19[-1].drawFlags = uVar5;
-          *(undefined3 *)&pFVar19[-1].field_0xd = uVar6;
+          fVar7 = pFVar19->distSq;
+          uVar8 = pFVar19->materialSortedIndex;
+          uVar9 = pFVar19->lightingHandle;
+          uVar10 = pFVar18[-1].transientIndex;
+          uVar11 = pFVar18[-1].pieceIndex;
+          uVar12 = pFVar18[-1].drawFlags;
+          uVar13 = *(undefined3 *)&pFVar18[-1].field_0xd;
+          pFVar19->distSq = pFVar17->distSq;
+          pFVar19->materialSortedIndex = uVar1;
+          pFVar19->lightingHandle = uVar2;
+          pFVar18[-1].transientIndex = uVar3;
+          pFVar18[-1].pieceIndex = uVar4;
+          pFVar18[-1].drawFlags = uVar5;
+          *(undefined3 *)&pFVar18[-1].field_0xd = uVar6;
           pFVar17->distSq = fVar7;
           pFVar17->materialSortedIndex = uVar8;
           pFVar17->lightingHandle = uVar9;
@@ -2820,140 +2824,21 @@ joined_r0x000141ffcb4d:
         }
       }
       pFVar15 = pFVar17;
-      pFVar19 = pFVar20;
+      pFVar18 = pFVar19;
     }
-    if (pFVar22 == param_1) {
-      if (pFVar18 == param_2) {
-        __return_storage_ptr__->first = pFVar19;
-        __return_storage_ptr__->second = pFVar21;
+    if (pFVar21 == param_1) {
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pFVar18;
+        __return_storage_ptr__->second = pFVar20;
         return __return_storage_ptr__;
       }
-      if (pFVar21 != pFVar18) {
-        uVar1 = pFVar21->materialSortedIndex;
-        uVar2 = pFVar21->lightingHandle;
-        uVar3 = pFVar21->transientIndex;
-        uVar4 = pFVar21->pieceIndex;
-        uVar5 = pFVar21->drawFlags;
-        uVar6 = *(undefined3 *)&pFVar21->field_0xd;
-        fVar7 = pFVar19->distSq;
-        uVar8 = pFVar19->materialSortedIndex;
-        uVar9 = pFVar19->lightingHandle;
-        uVar10 = pFVar19->transientIndex;
-        uVar11 = pFVar19->pieceIndex;
-        uVar12 = pFVar19->drawFlags;
-        uVar13 = *(undefined3 *)&pFVar19->field_0xd;
-        pFVar19->distSq = pFVar21->distSq;
-        pFVar19->materialSortedIndex = uVar1;
-        pFVar19->lightingHandle = uVar2;
-        pFVar19->transientIndex = uVar3;
-        pFVar19->pieceIndex = uVar4;
-        pFVar19->drawFlags = uVar5;
-        *(undefined3 *)&pFVar19->field_0xd = uVar6;
-        pFVar21->distSq = fVar7;
-        pFVar21->materialSortedIndex = uVar8;
-        pFVar21->lightingHandle = uVar9;
-        pFVar21->transientIndex = uVar10;
-        pFVar21->pieceIndex = uVar11;
-        pFVar21->drawFlags = uVar12;
-        *(undefined3 *)&pFVar21->field_0xd = uVar13;
-      }
-      uVar1 = pFVar18->materialSortedIndex;
-      uVar2 = pFVar18->lightingHandle;
-      uVar3 = pFVar18->transientIndex;
-      uVar4 = pFVar18->pieceIndex;
-      uVar5 = pFVar18->drawFlags;
-      uVar6 = *(undefined3 *)&pFVar18->field_0xd;
-      fVar7 = pFVar19->distSq;
-      uVar8 = pFVar19->materialSortedIndex;
-      uVar9 = pFVar19->lightingHandle;
-      uVar10 = pFVar19->transientIndex;
-      uVar11 = pFVar19->pieceIndex;
-      uVar12 = pFVar19->drawFlags;
-      uVar13 = *(undefined3 *)&pFVar19->field_0xd;
-      pFVar19->distSq = pFVar18->distSq;
-      pFVar19->materialSortedIndex = uVar1;
-      pFVar19->lightingHandle = uVar2;
-      pFVar19->transientIndex = uVar3;
-      pFVar19->pieceIndex = uVar4;
-      pFVar19->drawFlags = uVar5;
-      *(undefined3 *)&pFVar19->field_0xd = uVar6;
-      pFVar18->distSq = fVar7;
-      pFVar18->materialSortedIndex = uVar8;
-      pFVar18->lightingHandle = uVar9;
-      pFVar18->transientIndex = uVar10;
-      pFVar18->pieceIndex = uVar11;
-      pFVar18->drawFlags = uVar12;
-      *(undefined3 *)&pFVar18->field_0xd = uVar13;
-      pFVar18 = pFVar18 + 1;
-      pFVar21 = pFVar21 + 1;
-      pFVar15 = pFVar22;
-      pFVar19 = pFVar19 + 1;
-    }
-    else {
-      pFVar15 = pFVar22 + -1;
-      if (pFVar18 == param_2) {
-        pFVar20 = pFVar19 + -1;
-        if (pFVar15 != pFVar20) {
-          uVar1 = pFVar20->materialSortedIndex;
-          uVar2 = pFVar20->lightingHandle;
-          uVar3 = pFVar19[-1].transientIndex;
-          uVar4 = pFVar19[-1].pieceIndex;
-          uVar5 = pFVar19[-1].drawFlags;
-          uVar6 = *(undefined3 *)&pFVar19[-1].field_0xd;
-          fVar7 = pFVar15->distSq;
-          uVar8 = pFVar15->materialSortedIndex;
-          uVar9 = pFVar15->lightingHandle;
-          uVar10 = pFVar22[-1].transientIndex;
-          uVar11 = pFVar22[-1].pieceIndex;
-          uVar12 = pFVar22[-1].drawFlags;
-          uVar13 = *(undefined3 *)&pFVar22[-1].field_0xd;
-          pFVar15->distSq = pFVar20->distSq;
-          pFVar15->materialSortedIndex = uVar1;
-          pFVar15->lightingHandle = uVar2;
-          pFVar22[-1].transientIndex = uVar3;
-          pFVar22[-1].pieceIndex = uVar4;
-          pFVar22[-1].drawFlags = uVar5;
-          *(undefined3 *)&pFVar22[-1].field_0xd = uVar6;
-          pFVar20->distSq = fVar7;
-          pFVar20->materialSortedIndex = uVar8;
-          pFVar20->lightingHandle = uVar9;
-          pFVar19[-1].transientIndex = uVar10;
-          pFVar19[-1].pieceIndex = uVar11;
-          pFVar19[-1].drawFlags = uVar12;
-          *(undefined3 *)&pFVar19[-1].field_0xd = uVar13;
-        }
-        uVar1 = pFVar21[-1].materialSortedIndex;
-        uVar2 = pFVar21[-1].lightingHandle;
-        uVar3 = pFVar21[-1].transientIndex;
-        uVar4 = pFVar21[-1].pieceIndex;
-        uVar5 = pFVar21[-1].drawFlags;
-        uVar6 = *(undefined3 *)&pFVar21[-1].field_0xd;
-        fVar7 = pFVar20->distSq;
-        uVar8 = pFVar20->materialSortedIndex;
-        uVar9 = pFVar20->lightingHandle;
-        uVar10 = pFVar19[-1].transientIndex;
-        uVar11 = pFVar19[-1].pieceIndex;
-        uVar12 = pFVar19[-1].drawFlags;
-        uVar13 = *(undefined3 *)&pFVar19[-1].field_0xd;
-        pFVar22 = pFVar21 + -1;
-        pFVar20->distSq = pFVar21[-1].distSq;
-        pFVar20->materialSortedIndex = uVar1;
-        pFVar20->lightingHandle = uVar2;
-        pFVar19[-1].transientIndex = uVar3;
-        pFVar19[-1].pieceIndex = uVar4;
-        pFVar19[-1].drawFlags = uVar5;
-        *(undefined3 *)&pFVar19[-1].field_0xd = uVar6;
-        pFVar22->distSq = fVar7;
-        pFVar22->materialSortedIndex = uVar8;
-        pFVar22->lightingHandle = uVar9;
-        pFVar21[-1].transientIndex = uVar10;
-        pFVar21[-1].pieceIndex = uVar11;
-        pFVar21[-1].drawFlags = uVar12;
-        *(undefined3 *)&pFVar21[-1].field_0xd = uVar13;
-        pFVar21 = pFVar22;
-        pFVar19 = pFVar20;
-      }
-      else {
+      if (pFVar20 != _Mid) {
+        uVar1 = pFVar20->materialSortedIndex;
+        uVar2 = pFVar20->lightingHandle;
+        uVar3 = pFVar20->transientIndex;
+        uVar4 = pFVar20->pieceIndex;
+        uVar5 = pFVar20->drawFlags;
+        uVar6 = *(undefined3 *)&pFVar20->field_0xd;
         fVar7 = pFVar18->distSq;
         uVar8 = pFVar18->materialSortedIndex;
         uVar9 = pFVar18->lightingHandle;
@@ -2961,67 +2846,186 @@ joined_r0x000141ffcb4d:
         uVar11 = pFVar18->pieceIndex;
         uVar12 = pFVar18->drawFlags;
         uVar13 = *(undefined3 *)&pFVar18->field_0xd;
-        uVar1 = pFVar15->materialSortedIndex;
-        uVar2 = pFVar15->lightingHandle;
-        uVar3 = pFVar22[-1].transientIndex;
-        uVar4 = pFVar22[-1].pieceIndex;
-        uVar5 = pFVar22[-1].drawFlags;
-        uVar6 = *(undefined3 *)&pFVar22[-1].field_0xd;
-        pFVar18->distSq = pFVar15->distSq;
+        pFVar18->distSq = pFVar20->distSq;
         pFVar18->materialSortedIndex = uVar1;
         pFVar18->lightingHandle = uVar2;
         pFVar18->transientIndex = uVar3;
         pFVar18->pieceIndex = uVar4;
         pFVar18->drawFlags = uVar5;
         *(undefined3 *)&pFVar18->field_0xd = uVar6;
+        pFVar20->distSq = fVar7;
+        pFVar20->materialSortedIndex = uVar8;
+        pFVar20->lightingHandle = uVar9;
+        pFVar20->transientIndex = uVar10;
+        pFVar20->pieceIndex = uVar11;
+        pFVar20->drawFlags = uVar12;
+        *(undefined3 *)&pFVar20->field_0xd = uVar13;
+      }
+      uVar1 = _Mid->materialSortedIndex;
+      uVar2 = _Mid->lightingHandle;
+      uVar3 = _Mid->transientIndex;
+      uVar4 = _Mid->pieceIndex;
+      uVar5 = _Mid->drawFlags;
+      uVar6 = *(undefined3 *)&_Mid->field_0xd;
+      fVar7 = pFVar18->distSq;
+      uVar8 = pFVar18->materialSortedIndex;
+      uVar9 = pFVar18->lightingHandle;
+      uVar10 = pFVar18->transientIndex;
+      uVar11 = pFVar18->pieceIndex;
+      uVar12 = pFVar18->drawFlags;
+      uVar13 = *(undefined3 *)&pFVar18->field_0xd;
+      pFVar18->distSq = _Mid->distSq;
+      pFVar18->materialSortedIndex = uVar1;
+      pFVar18->lightingHandle = uVar2;
+      pFVar18->transientIndex = uVar3;
+      pFVar18->pieceIndex = uVar4;
+      pFVar18->drawFlags = uVar5;
+      *(undefined3 *)&pFVar18->field_0xd = uVar6;
+      _Mid->distSq = fVar7;
+      _Mid->materialSortedIndex = uVar8;
+      _Mid->lightingHandle = uVar9;
+      _Mid->transientIndex = uVar10;
+      _Mid->pieceIndex = uVar11;
+      _Mid->drawFlags = uVar12;
+      *(undefined3 *)&_Mid->field_0xd = uVar13;
+      _Mid = _Mid + 1;
+      pFVar20 = pFVar20 + 1;
+      pFVar15 = pFVar21;
+      pFVar18 = pFVar18 + 1;
+    }
+    else {
+      pFVar15 = pFVar21 + -1;
+      if (_Mid == param_2) {
+        pFVar19 = pFVar18 + -1;
+        if (pFVar15 != pFVar19) {
+          uVar1 = pFVar19->materialSortedIndex;
+          uVar2 = pFVar19->lightingHandle;
+          uVar3 = pFVar18[-1].transientIndex;
+          uVar4 = pFVar18[-1].pieceIndex;
+          uVar5 = pFVar18[-1].drawFlags;
+          uVar6 = *(undefined3 *)&pFVar18[-1].field_0xd;
+          fVar7 = pFVar15->distSq;
+          uVar8 = pFVar15->materialSortedIndex;
+          uVar9 = pFVar15->lightingHandle;
+          uVar10 = pFVar21[-1].transientIndex;
+          uVar11 = pFVar21[-1].pieceIndex;
+          uVar12 = pFVar21[-1].drawFlags;
+          uVar13 = *(undefined3 *)&pFVar21[-1].field_0xd;
+          pFVar15->distSq = pFVar19->distSq;
+          pFVar15->materialSortedIndex = uVar1;
+          pFVar15->lightingHandle = uVar2;
+          pFVar21[-1].transientIndex = uVar3;
+          pFVar21[-1].pieceIndex = uVar4;
+          pFVar21[-1].drawFlags = uVar5;
+          *(undefined3 *)&pFVar21[-1].field_0xd = uVar6;
+          pFVar19->distSq = fVar7;
+          pFVar19->materialSortedIndex = uVar8;
+          pFVar19->lightingHandle = uVar9;
+          pFVar18[-1].transientIndex = uVar10;
+          pFVar18[-1].pieceIndex = uVar11;
+          pFVar18[-1].drawFlags = uVar12;
+          *(undefined3 *)&pFVar18[-1].field_0xd = uVar13;
+        }
+        uVar1 = pFVar20[-1].materialSortedIndex;
+        uVar2 = pFVar20[-1].lightingHandle;
+        uVar3 = pFVar20[-1].transientIndex;
+        uVar4 = pFVar20[-1].pieceIndex;
+        uVar5 = pFVar20[-1].drawFlags;
+        uVar6 = *(undefined3 *)&pFVar20[-1].field_0xd;
+        fVar7 = pFVar19->distSq;
+        uVar8 = pFVar19->materialSortedIndex;
+        uVar9 = pFVar19->lightingHandle;
+        uVar10 = pFVar18[-1].transientIndex;
+        uVar11 = pFVar18[-1].pieceIndex;
+        uVar12 = pFVar18[-1].drawFlags;
+        uVar13 = *(undefined3 *)&pFVar18[-1].field_0xd;
+        pFVar21 = pFVar20 + -1;
+        pFVar19->distSq = pFVar20[-1].distSq;
+        pFVar19->materialSortedIndex = uVar1;
+        pFVar19->lightingHandle = uVar2;
+        pFVar18[-1].transientIndex = uVar3;
+        pFVar18[-1].pieceIndex = uVar4;
+        pFVar18[-1].drawFlags = uVar5;
+        *(undefined3 *)&pFVar18[-1].field_0xd = uVar6;
+        pFVar21->distSq = fVar7;
+        pFVar21->materialSortedIndex = uVar8;
+        pFVar21->lightingHandle = uVar9;
+        pFVar20[-1].transientIndex = uVar10;
+        pFVar20[-1].pieceIndex = uVar11;
+        pFVar20[-1].drawFlags = uVar12;
+        *(undefined3 *)&pFVar20[-1].field_0xd = uVar13;
+        pFVar20 = pFVar21;
+        pFVar18 = pFVar19;
+      }
+      else {
+        fVar7 = _Mid->distSq;
+        uVar8 = _Mid->materialSortedIndex;
+        uVar9 = _Mid->lightingHandle;
+        uVar10 = _Mid->transientIndex;
+        uVar11 = _Mid->pieceIndex;
+        uVar12 = _Mid->drawFlags;
+        uVar13 = *(undefined3 *)&_Mid->field_0xd;
+        uVar1 = pFVar15->materialSortedIndex;
+        uVar2 = pFVar15->lightingHandle;
+        uVar3 = pFVar21[-1].transientIndex;
+        uVar4 = pFVar21[-1].pieceIndex;
+        uVar5 = pFVar21[-1].drawFlags;
+        uVar6 = *(undefined3 *)&pFVar21[-1].field_0xd;
+        _Mid->distSq = pFVar15->distSq;
+        _Mid->materialSortedIndex = uVar1;
+        _Mid->lightingHandle = uVar2;
+        _Mid->transientIndex = uVar3;
+        _Mid->pieceIndex = uVar4;
+        _Mid->drawFlags = uVar5;
+        *(undefined3 *)&_Mid->field_0xd = uVar6;
         pFVar15->distSq = fVar7;
         pFVar15->materialSortedIndex = uVar8;
         pFVar15->lightingHandle = uVar9;
-        pFVar22[-1].transientIndex = uVar10;
-        pFVar22[-1].pieceIndex = uVar11;
-        pFVar22[-1].drawFlags = uVar12;
-        *(undefined3 *)&pFVar22[-1].field_0xd = uVar13;
-        pFVar18 = pFVar18 + 1;
+        pFVar21[-1].transientIndex = uVar10;
+        pFVar21[-1].pieceIndex = uVar11;
+        pFVar21[-1].drawFlags = uVar12;
+        *(undefined3 *)&pFVar21[-1].field_0xd = uVar13;
+        _Mid = _Mid + 1;
       }
     }
     goto joined_r0x000141ffcb0c;
   }
-  bVar14 = (*param_3)(pFVar19,pFVar18);
+  bVar14 = (*param_3)(pFVar18,_Mid);
   if (!bVar14) {
-    bVar14 = (*param_3)(pFVar18,pFVar19);
+    bVar14 = (*param_3)(_Mid,pFVar18);
     if (bVar14) goto joined_r0x000141ffcb4d;
-    if (pFVar21 != pFVar18) {
-      uVar1 = pFVar18->materialSortedIndex;
-      uVar2 = pFVar18->lightingHandle;
-      uVar3 = pFVar18->transientIndex;
-      uVar4 = pFVar18->pieceIndex;
-      uVar5 = pFVar18->drawFlags;
-      uVar6 = *(undefined3 *)&pFVar18->field_0xd;
-      fVar7 = pFVar21->distSq;
-      uVar8 = pFVar21->materialSortedIndex;
-      uVar9 = pFVar21->lightingHandle;
-      uVar10 = pFVar21->transientIndex;
-      uVar11 = pFVar21->pieceIndex;
-      uVar12 = pFVar21->drawFlags;
-      uVar13 = *(undefined3 *)&pFVar21->field_0xd;
-      pFVar21->distSq = pFVar18->distSq;
-      pFVar21->materialSortedIndex = uVar1;
-      pFVar21->lightingHandle = uVar2;
-      pFVar21->transientIndex = uVar3;
-      pFVar21->pieceIndex = uVar4;
-      pFVar21->drawFlags = uVar5;
-      *(undefined3 *)&pFVar21->field_0xd = uVar6;
-      pFVar18->distSq = fVar7;
-      pFVar18->materialSortedIndex = uVar8;
-      pFVar18->lightingHandle = uVar9;
-      pFVar18->transientIndex = uVar10;
-      pFVar18->pieceIndex = uVar11;
-      pFVar18->drawFlags = uVar12;
-      *(undefined3 *)&pFVar18->field_0xd = uVar13;
+    if (pFVar20 != _Mid) {
+      uVar1 = _Mid->materialSortedIndex;
+      uVar2 = _Mid->lightingHandle;
+      uVar3 = _Mid->transientIndex;
+      uVar4 = _Mid->pieceIndex;
+      uVar5 = _Mid->drawFlags;
+      uVar6 = *(undefined3 *)&_Mid->field_0xd;
+      fVar7 = pFVar20->distSq;
+      uVar8 = pFVar20->materialSortedIndex;
+      uVar9 = pFVar20->lightingHandle;
+      uVar10 = pFVar20->transientIndex;
+      uVar11 = pFVar20->pieceIndex;
+      uVar12 = pFVar20->drawFlags;
+      uVar13 = *(undefined3 *)&pFVar20->field_0xd;
+      pFVar20->distSq = _Mid->distSq;
+      pFVar20->materialSortedIndex = uVar1;
+      pFVar20->lightingHandle = uVar2;
+      pFVar20->transientIndex = uVar3;
+      pFVar20->pieceIndex = uVar4;
+      pFVar20->drawFlags = uVar5;
+      *(undefined3 *)&pFVar20->field_0xd = uVar6;
+      _Mid->distSq = fVar7;
+      _Mid->materialSortedIndex = uVar8;
+      _Mid->lightingHandle = uVar9;
+      _Mid->transientIndex = uVar10;
+      _Mid->pieceIndex = uVar11;
+      _Mid->drawFlags = uVar12;
+      *(undefined3 *)&_Mid->field_0xd = uVar13;
     }
-    pFVar21 = pFVar21 + 1;
+    pFVar20 = pFVar20 + 1;
   }
-  pFVar18 = pFVar18 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x000141ffcb0c;
 }
 
@@ -3034,8 +3038,8 @@ joined_r0x000141ffcb4d:
 void __cdecl
 std::
 _Sort_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-          (FxGlassPieceVisRef *param_1,FxGlassPieceVisRef *param_2,long64 param_3,
-          _func___cdecl_bool_FxGlassPieceVisRef_ptr_FxGlassPieceVisRef_ptr *param_4)
+          (FxGlassPieceVisRef *_First,FxGlassPieceVisRef *_Last,long64 _Ideal,
+          _func___cdecl_bool_FxGlassPieceVisRef_ptr_FxGlassPieceVisRef_ptr *_Pred)
 
 {
   ushort uVar1;
@@ -3060,25 +3064,25 @@ _Sort_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlas
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  lVar9 = (longlong)param_2 - (longlong)param_1;
-  local_78 = param_2;
+  lVar9 = (longlong)_Last - (longlong)_First;
+  local_78 = _Last;
   do {
     lVar9 = lVar9 >> 4;
     if (lVar9 < 0x21) {
 LAB_141ffcf0e:
-      if ((1 < lVar9) && (pFVar12 = param_1, pFVar14 = param_1, param_1 != param_2)) {
-        while (pFVar14 = pFVar14 + 1, pFVar14 != param_2) {
+      if ((1 < lVar9) && (pFVar12 = _First, pFVar14 = _First, _First != _Last)) {
+        while (pFVar14 = pFVar14 + 1, pFVar14 != _Last) {
           local_70 = *(FxGlassPieceVisRef **)pFVar14;
           pFStack_68 = *(FxGlassPieceVisRef **)&pFVar14->transientIndex;
-          bVar8 = (*param_4)((FxGlassPieceVisRef *)&local_70,param_1);
+          bVar8 = (*_Pred)((FxGlassPieceVisRef *)&local_70,_First);
           if (bVar8) {
-            memmove((void *)((longlong)pFVar12 + (0x20 - ((longlong)pFVar14 - (longlong)param_1))),
-                    param_1,(longlong)pFVar14 - (longlong)param_1);
-            *(FxGlassPieceVisRef **)param_1 = local_70;
-            *(FxGlassPieceVisRef **)&param_1->transientIndex = pFStack_68;
+            memmove((void *)((longlong)pFVar12 + (0x20 - ((longlong)pFVar14 - (longlong)_First))),
+                    _First,(longlong)pFVar14 - (longlong)_First);
+            *(FxGlassPieceVisRef **)_First = local_70;
+            *(FxGlassPieceVisRef **)&_First->transientIndex = pFStack_68;
           }
           else {
-            bVar8 = (*param_4)((FxGlassPieceVisRef *)&local_70,pFVar12);
+            bVar8 = (*_Pred)((FxGlassPieceVisRef *)&local_70,pFVar12);
             pFVar7 = pFVar12;
             pFVar11 = pFVar14;
             pFVar10 = pFVar14;
@@ -3098,7 +3102,7 @@ LAB_141ffcf0e:
                 pFVar11->pieceIndex = uVar4;
                 pFVar11->drawFlags = uVar5;
                 *(undefined3 *)&pFVar11->field_0xd = uVar6;
-                bVar8 = (*param_4)((FxGlassPieceVisRef *)&local_70,pFVar10 + -1);
+                bVar8 = (*_Pred)((FxGlassPieceVisRef *)&local_70,pFVar10 + -1);
                 pFVar7 = pFVar10 + -1;
                 pFVar11 = pFVar10;
               } while (bVar8);
@@ -3111,13 +3115,13 @@ LAB_141ffcf0e:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar9) {
-        uVar13 = (longlong)param_2 - (longlong)param_1 >> 4;
-        lVar9 = (longlong)param_2 - (longlong)param_1 >> 5;
+        uVar13 = (longlong)_Last - (longlong)_First >> 4;
+        lVar9 = (longlong)_Last - (longlong)_First >> 5;
         if (0 < lVar9) {
           pFVar14 = (FxGlassPieceVisRef *)((longlong)(uVar13 - 1) >> 1);
-          pFVar12 = param_1 + lVar9;
+          pFVar12 = _First + lVar9;
           local_70 = pFVar14;
           do {
             lVar9 = lVar9 + -1;
@@ -3132,18 +3136,18 @@ LAB_141ffcf0e:
             pFVar12 = (FxGlassPieceVisRef *)lVar9;
             while ((longlong)pFVar12 < (longlong)pFVar14) {
               pFVar11 = (FxGlassPieceVisRef *)((longlong)pFVar12 * 2 + 2);
-              bVar8 = (*param_4)(param_1 + (longlong)pFVar11,param_1 + (longlong)pFVar11 + -1);
+              bVar8 = (*_Pred)(_First + (longlong)pFVar11,_First + (longlong)pFVar11 + -1);
               if (bVar8) {
                 pFVar11 = (FxGlassPieceVisRef *)((longlong)pFVar12 * 2 + 1);
               }
-              pFVar10 = param_1 + (longlong)pFVar11;
+              pFVar10 = _First + (longlong)pFVar11;
               uVar1 = pFVar10->materialSortedIndex;
               uVar2 = pFVar10->lightingHandle;
               uVar3 = pFVar10->transientIndex;
               uVar4 = pFVar10->pieceIndex;
               uVar5 = pFVar10->drawFlags;
               uVar6 = *(undefined3 *)&pFVar10->field_0xd;
-              pFVar12 = param_1 + (longlong)pFVar12;
+              pFVar12 = _First + (longlong)pFVar12;
               pFVar12->distSq = pFVar10->distSq;
               pFVar12->materialSortedIndex = uVar1;
               pFVar12->lightingHandle = uVar2;
@@ -3154,14 +3158,14 @@ LAB_141ffcf0e:
               pFVar12 = pFVar11;
             }
             if ((pFVar12 == pFVar14) && ((uVar13 & 1) == 0)) {
-              pFVar11 = param_1 + (uVar13 - 1);
+              pFVar11 = _First + (uVar13 - 1);
               uVar1 = pFVar11->materialSortedIndex;
               uVar2 = pFVar11->lightingHandle;
               uVar3 = pFVar11->transientIndex;
               uVar4 = pFVar11->pieceIndex;
               uVar5 = pFVar11->drawFlags;
               uVar6 = *(undefined3 *)&pFVar11->field_0xd;
-              pFVar12 = param_1 + (longlong)pFVar12;
+              pFVar12 = _First + (longlong)pFVar12;
               pFVar12->distSq = pFVar11->distSq;
               pFVar12->materialSortedIndex = uVar1;
               pFVar12->lightingHandle = uVar2;
@@ -3173,8 +3177,8 @@ LAB_141ffcf0e:
             }
             while (lVar9 < (longlong)pFVar12) {
               pFVar11 = (FxGlassPieceVisRef *)((longlong)&pFVar12[-1].field_0xf >> 1);
-              pFVar10 = param_1 + (longlong)pFVar11;
-              bVar8 = (*param_4)(pFVar10,&local_60);
+              pFVar10 = _First + (longlong)pFVar11;
+              bVar8 = (*_Pred)(pFVar10,&local_60);
               pFVar14 = local_70;
               if (!bVar8) break;
               uVar1 = pFVar10->materialSortedIndex;
@@ -3183,7 +3187,7 @@ LAB_141ffcf0e:
               uVar4 = pFVar10->pieceIndex;
               uVar5 = pFVar10->drawFlags;
               uVar6 = *(undefined3 *)&pFVar10->field_0xd;
-              pFVar12 = param_1 + (longlong)pFVar12;
+              pFVar12 = _First + (longlong)pFVar12;
               pFVar12->distSq = pFVar10->distSq;
               pFVar12->materialSortedIndex = uVar1;
               pFVar12->lightingHandle = uVar2;
@@ -3193,7 +3197,7 @@ LAB_141ffcf0e:
               *(undefined3 *)&pFVar12->field_0xd = uVar6;
               pFVar12 = pFVar11;
             }
-            pFVar12 = param_1 + (longlong)pFVar12;
+            pFVar12 = _First + (longlong)pFVar12;
             pFVar12->distSq = local_60.distSq;
             pFVar12->materialSortedIndex = local_60.materialSortedIndex;
             pFVar12->lightingHandle = local_60.lightingHandle;
@@ -3201,14 +3205,14 @@ LAB_141ffcf0e:
             pFVar12->pieceIndex = local_60.pieceIndex;
             pFVar12->drawFlags = local_60.drawFlags;
             *(undefined3 *)&pFVar12->field_0xd = local_60._13_3_;
-            param_2 = local_78;
+            _Last = local_78;
             pFVar12 = pFVar7;
           } while (0 < lVar9);
         }
         if ((longlong)uVar13 < 2) {
           return;
         }
-        pFVar14 = param_2 + -1;
+        pFVar14 = _Last + -1;
         do {
           if (1 < (longlong)uVar13) {
             local_60.distSq = pFVar14->distSq;
@@ -3218,13 +3222,13 @@ LAB_141ffcf0e:
             local_60.pieceIndex = pFVar14->pieceIndex;
             local_60.drawFlags = pFVar14->drawFlags;
             local_60._13_3_ = *(undefined3 *)&pFVar14->field_0xd;
-            uVar1 = param_1->materialSortedIndex;
-            uVar2 = param_1->lightingHandle;
-            uVar3 = param_1->transientIndex;
-            uVar4 = param_1->pieceIndex;
-            uVar5 = param_1->drawFlags;
-            uVar6 = *(undefined3 *)&param_1->field_0xd;
-            pFVar14->distSq = param_1->distSq;
+            uVar1 = _First->materialSortedIndex;
+            uVar2 = _First->lightingHandle;
+            uVar3 = _First->transientIndex;
+            uVar4 = _First->pieceIndex;
+            uVar5 = _First->drawFlags;
+            uVar6 = *(undefined3 *)&_First->field_0xd;
+            pFVar14->distSq = _First->distSq;
             pFVar14->materialSortedIndex = uVar1;
             pFVar14->lightingHandle = uVar2;
             pFVar14->transientIndex = uVar3;
@@ -3232,35 +3236,34 @@ LAB_141ffcf0e:
             pFVar14->drawFlags = uVar5;
             *(undefined3 *)&pFVar14->field_0xd = uVar6;
             _Pop_heap_hole_by_index<FxGlassPieceVisRef_*,FxGlassPieceVisRef,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-                      (param_1,0,(longlong)pFVar14 - (longlong)param_1 >> 4,&local_60,param_4);
+                      (_First,0,(longlong)pFVar14 - (longlong)_First >> 4,&local_60,_Pred);
           }
           pFVar14 = pFVar14 + -1;
-          uVar13 = (longlong)pFVar14 + (0x10 - (longlong)param_1) >> 4;
+          uVar13 = (longlong)pFVar14 + (0x10 - (longlong)_First) >> 4;
         } while (1 < (longlong)uVar13);
         return;
       }
       goto LAB_141ffcf0e;
     }
     _Partition_by_median_guess_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-              ((pair<FxGlassPieceVisRef_*,FxGlassPieceVisRef_*> *)&local_70,param_1,param_2,param_4)
-    ;
+              ((pair<FxGlassPieceVisRef_*,FxGlassPieceVisRef_*> *)&local_70,_First,_Last,_Pred);
     pFVar12 = pFStack_68;
     pFVar14 = local_70;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_70 - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - (longlong)pFStack_68 & 0xfffffffffffffff0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_70 - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - (longlong)pFStack_68 & 0xfffffffffffffff0U)) {
       _Sort_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-                (param_1,local_70,param_3,param_4);
-      param_1 = pFVar12;
-      pFVar14 = param_2;
+                (_First,local_70,_Ideal,_Pred);
+      _First = pFVar12;
+      pFVar14 = _Last;
     }
     else {
       _Sort_unchecked<FxGlassPieceVisRef_*,bool_(__cdecl*)(FxGlassPieceVisRef_&,FxGlassPieceVisRef_&)>
-                (pFStack_68,param_2,param_3,param_4);
+                (pFStack_68,_Last,_Ideal,_Pred);
       local_78 = pFVar14;
     }
-    lVar9 = (longlong)pFVar14 - (longlong)param_1;
-    param_2 = pFVar14;
+    lVar9 = (longlong)pFVar14 - (longlong)_First;
+    _Last = pFVar14;
   } while( true );
 }
 

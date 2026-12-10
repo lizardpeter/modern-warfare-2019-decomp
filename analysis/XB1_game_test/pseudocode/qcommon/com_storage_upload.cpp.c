@@ -2,7 +2,7 @@
 
 // 1413BB900  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdvalidationtokenresult.h:22)
 
-void __cdecl bdValidationTokenResult::operator_delete(void *param_1,void *param_2)
+void __cdecl bdValidationTokenResult::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -39,16 +39,16 @@ void __cdecl _dynamic_initializer_for__s_userStorageResponse__(void)
 
 // 1413BCB10  LiveStorage_WritingStats  (qcommon/com_storage_upload.cpp:67)
 
-bool __cdecl LiveStorage_WritingStats(int param_1)
+bool __cdecl LiveStorage_WritingStats(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_upload.cpp",0x44,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return g_isUploadingStats[param_1];
+  return g_isUploadingStats[controllerIndex];
 }
 
 
@@ -57,24 +57,24 @@ bool __cdecl LiveStorage_WritingStats(int param_1)
 // global g_NumUploadUserStatsFailures 14cdc14e0 HighGlobal int (4)
 // global g_LastUploadUserStatsAttemptTime 14cdc14e4 HighGlobal int (4)
 
-bool __cdecl LiveStorage_DoWeNeedOnlineStatsWrite(int param_1)
+bool __cdecl LiveStorage_DoWeNeedOnlineStatsWrite(int localControllerIndex)
 
 {
-  int iVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  StatsSource SVar4;
-  int iVar5;
+  int retryCount;
+  dvar_t *pdVar1;
+  bool bVar2;
+  StatsSource SVar3;
+  int iVar4;
   
-  SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-  if ((controllerStatData[param_1].playerStats[(int)SVar4].onlineStatWritePending == false) ||
-     (SVar4 != STATS_ONLINE)) {
+  SVar3 = LiveStorage_GetActiveStatsSource(localControllerIndex);
+  if ((controllerStatData[localControllerIndex].playerStats[(int)SVar3].onlineStatWritePending ==
+       false) || (SVar3 != STATS_ONLINE)) {
     return false;
   }
-  iVar5 = Sys_Milliseconds();
-  pdVar2 = DVARINT_upload_stats_base_interval;
-  iVar1 = g_NumUploadUserStatsFailures;
-  iVar5 = iVar5 - g_LastUploadUserStatsAttemptTime;
+  iVar4 = Sys_Milliseconds();
+  pdVar1 = DVARINT_upload_stats_base_interval;
+  retryCount = g_NumUploadUserStatsFailures;
+  iVar4 = iVar4 - g_LastUploadUserStatsAttemptTime;
   if (g_LastUploadUserStatsAttemptTime == 0) {
     return true;
   }
@@ -84,9 +84,9 @@ bool __cdecl LiveStorage_DoWeNeedOnlineStatsWrite(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_upload_stats_base_interval);
-  bVar3 = Live_GetShouldDemonwareRetryWithBase((pdVar2->current).unsignedInt,iVar5 / 1000,iVar1,300)
-  ;
-  return bVar3;
+  bVar2 = Live_GetShouldDemonwareRetryWithBase
+                    ((pdVar1->current).unsignedInt,iVar4 / 1000,retryCount,300);
+  return bVar2;
 }
 
 
@@ -94,13 +94,13 @@ bool __cdecl LiveStorage_DoWeNeedOnlineStatsWrite(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnLoadoutValidationComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnLoadoutValidationComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   int iVar1;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
-    iVar1 = param_1->m_controllerIndex;
+  if (taskState == TASKSTATE_SUCCESS) {
+    iVar1 = pTask->m_controllerIndex;
     Com_Printf(0x19,"loadout validation complete %d.\n");
     bdValidationTokenResult::getValidationTokenSize
               ((bdValidationTokenResult *)
@@ -108,14 +108,14 @@ void __cdecl OnLoadoutValidationComplete(GenericTask *param_1,eTaskManagerTaskSt
     Com_Printf(0x19,"validation token size = %d.\n");
     return;
   }
-  if (0 < (int)param_2) {
-    if ((int)param_2 < 3) {
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  if (0 < (int)taskState) {
+    if ((int)taskState < 3) {
+      bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
       Com_PrintError(0x19,"loadout validation - Error: %d (transaction:%zu).\n");
       return;
     }
-    if ((int)param_2 < 5) {
+    if ((int)taskState < 5) {
       Com_PrintError(0x19,"loadout validation - Canceled.\n");
       return;
     }
@@ -130,14 +130,14 @@ void __cdecl OnLoadoutValidationComplete(GenericTask *param_1,eTaskManagerTaskSt
 
 bdObjectStoreValidationToken * __thiscall
 bdArray<bdObjectStoreValidationToken>::operator[]
-          (bdArray<bdObjectStoreValidationToken> *this,uint param_1)
+          (bdArray<bdObjectStoreValidationToken> *this,uint i)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"rangeCheck(i)",
+  bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdObjectStoreValidationToken>::operator []",0x70,
                  "bdArray<T>::operator[], rangecheck failed");
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -145,16 +145,16 @@ bdArray<bdObjectStoreValidationToken>::operator[]
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl CleanupStorageTask(OnlineStorageTask *param_1)
+void __cdecl CleanupStorageTask(OnlineStorageTask *storageTask)
 
 {
-  if (param_1->uploadUserStorageResponse == (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0)
-  {
+  if (storageTask->uploadUserStorageResponse ==
+      (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_upload.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,"(storageTask->uploadUserStorageResponse)","%s");
   }
-  param_1->uploadUserStorageResponse = (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0;
+  storageTask->uploadUserStorageResponse = (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0;
   return;
 }
 
@@ -168,31 +168,31 @@ void __cdecl CleanupStorageTask(OnlineStorageTask *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnStatsWriteComplete(OnlineStorageTask *param_1)
+void __cdecl OnStatsWriteComplete(OnlineStorageTask *storageTask)
 
 {
   longlong *plVar1;
   OnlineStorageTaskStatus OVar2;
-  int iVar3;
-  longlong lVar4;
+  int controllerIndex;
+  longlong lVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  StatsBlobId SVar7;
-  int iVar8;
+  StatsBlobId statsBlob;
+  int iVar6;
   bdArray<bdObjectStoreValidationToken> *this;
-  bdObjectStoreObjectID *pbVar9;
+  bdObjectStoreObjectID *pbVar7;
   char *_Str1;
-  bdValidationTokenResult *pbVar10;
-  bdValidationTokenResult *pbVar11;
-  bdObjectStoreValidationToken *pbVar12;
+  bdValidationTokenResult *pbVar8;
+  bdValidationTokenResult *pbVar9;
+  bdObjectStoreValidationToken *pbVar10;
   Online_Loot *this_00;
-  uchar *puVar13;
+  uchar *tokenData;
   bdReferencable *this_01;
-  undefined1 *puVar14;
-  uint uVar15;
-  bdValidationTokenResult *pbVar16;
-  ulonglong uVar17;
-  uint uVar18;
+  undefined1 *puVar11;
+  uint uVar12;
+  bdValidationTokenResult *pbVar13;
+  ulonglong uVar14;
+  uint i;
   undefined1 auStackY_142e8 [32];
   TaskCreateRequest TStack_142a8;
   PlayerStatNetworkData *pPStack_14268;
@@ -228,51 +228,51 @@ void __cdecl OnStatsWriteComplete(OnlineStorageTask *param_1)
   uStack_29 = '\0';
   uStack_14258 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_142e8;
-  iVar3 = param_1->controllerIndex;
-  uVar17 = (ulonglong)iVar3;
-  pPStack_14268 = controllerStatData + uVar17;
-  pOStack_14260 = param_1;
+  controllerIndex = storageTask->controllerIndex;
+  uVar14 = (ulonglong)controllerIndex;
+  pPStack_14268 = controllerStatData + uVar14;
+  pOStack_14260 = storageTask;
   pPStack_14250 = pPStack_14268;
-  if (7 < uVar17) {
+  if (7 < uVar14) {
                     /* WARNING: Subroutine does not return */
     __report_rangecheckfailure();
   }
-  g_isUploadingStats[uVar17] = false;
-  if (param_1->status == IN_PROGRESS) {
+  g_isUploadingStats[uVar14] = false;
+  if (storageTask->status == IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_upload.cpp",0x98,
                        ASSERT_TYPE_ASSERT,
                        "(storageTask->status != OnlineStorageTaskStatus::IN_PROGRESS)","%s");
   }
-  OVar2 = param_1->status;
-  if (controllerStatData[uVar17].writeStatsBufferInUse == false) {
+  OVar2 = storageTask->status;
+  if (controllerStatData[uVar14].writeStatsBufferInUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_upload.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(controllerStats->writeStatsBufferInUse)","%s");
   }
-  controllerStatData[uVar17].writeStatsBufferInUse = false;
+  controllerStatData[uVar14].writeStatsBufferInUse = false;
   if (OVar2 == SUCCESS) {
-    if (param_1->status != SUCCESS) {
+    if (storageTask->status != SUCCESS) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_upload.cpp",
                          0xba,ASSERT_TYPE_ASSERT,
                          "(storageTask->status == OnlineStorageTaskStatus::SUCCESS)","%s");
     }
-    pbVar16 = (bdValidationTokenResult *)0x0;
+    pbVar13 = (bdValidationTokenResult *)0x0;
     g_NumUploadUserStatsFailures = 0;
     Com_Printf(0x10,"OnStatsWriteComplete: Successfully wrote persistent stats data.\n");
-    if (param_1->uploadUserStorageResponse ==
+    if (storageTask->uploadUserStorageResponse ==
         (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0) {
       Com_PrintWarning(0x19,"OnStatsWriteComplete: uploadUserStorageResponse is not valid.\n");
     }
     else {
       this = bdObjectStoreUploadUserObjectsVectorizedResponse::getValidationTokenList
-                       (param_1->uploadUserStorageResponse);
+                       (storageTask->uploadUserStorageResponse);
       Com_Printf(0x10,
                  "OnStatsWriteComplete: Starting leaderboard update with %d tokens to process.\n");
-      uVar15 = this->m_size;
-      pbVar11 = pbVar16;
-      if (uVar15 != 0) {
+      uVar12 = this->m_size;
+      pbVar9 = pbVar13;
+      if (uVar12 != 0) {
 LAB_1413bcf8b:
         TStack_142a8.m_asyncInfo = (IAsyncInfo *)0x0;
         TStack_142a8.m_controllerIndex = -1;
@@ -286,69 +286,70 @@ LAB_1413bcf8b:
         TStack_142a8.m_onUpdateCallback = (_func___cdecl_void_GenericTask_ptr *)0x0;
         TStack_142a8.m_cancelTaskOnSignoutEvent = true;
         TStack_142a8.m_timeoutInSeconds = 0;
-        uVar18 = (uint)pbVar11;
-        bdHandleAssert(uVar18 < uVar15,"rangeCheck(i)",
+        i = (uint)pbVar9;
+        bdHandleAssert(i < uVar12,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdObjectStoreValidationToken>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        pbVar9 = bdObjectStoreValidationToken::getObjectID(this->m_data + (longlong)pbVar11);
-        _Str1 = bdObjectStoreObjectID::getObjectName(pbVar9);
-        bdHandleAssert(uVar18 < this->m_size,"rangeCheck(i)",
+        pbVar7 = bdObjectStoreValidationToken::getObjectID(this->m_data + (longlong)pbVar9);
+        _Str1 = bdObjectStoreObjectID::getObjectName(pbVar7);
+        bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdObjectStoreValidationToken>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        pbVar10 = bdObjectStoreValidationToken::getValidationTokenResult
-                            (this->m_data + (longlong)pbVar11,
-                             (bdValidationTokenResult *)auStack_14238);
-        bdValidationTokenResult::getValidationTokenSize(pbVar10);
+        pbVar8 = bdObjectStoreValidationToken::getValidationTokenResult
+                           (this->m_data + (longlong)pbVar9,(bdValidationTokenResult *)auStack_14238
+                           );
+        bdValidationTokenResult::getValidationTokenSize(pbVar8);
         Com_Printf(0x19,"OnStatsWriteComplete:validation token of size %d or received %s\n");
         bdValidationTokenResult::~bdValidationTokenResult((bdValidationTokenResult *)auStack_11a10);
         bdReferencable::~bdReferencable((bdReferencable *)auStack_11a10);
-        TStack_142a8.m_controllerIndex = iVar3;
-        bdHandleAssert(uVar18 < this->m_size,"rangeCheck(i)",
+        TStack_142a8.m_controllerIndex = controllerIndex;
+        bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdObjectStoreValidationToken>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        pbVar11 = bdObjectStoreValidationToken::getValidationTokenResult
-                            (this->m_data + (longlong)pbVar11,
-                             (bdValidationTokenResult *)(auStack_11a10 + 0x18));
-        uVar15 = bdValidationTokenResult::getValidationTokenSize(pbVar11);
+        pbVar9 = bdObjectStoreValidationToken::getValidationTokenResult
+                           (this->m_data + (longlong)pbVar9,
+                            (bdValidationTokenResult *)(auStack_11a10 + 0x18));
+        uVar12 = bdValidationTokenResult::getValidationTokenSize(pbVar9);
         bdValidationTokenResult::~bdValidationTokenResult((bdValidationTokenResult *)local_f1d0);
         bdReferencable::~bdReferencable((bdReferencable *)local_f1d0);
-        if (uVar15 != 0) {
-          iVar8 = strcmp(_Str1,"rankedloadouts");
-          if (iVar8 == 0) {
+        if (uVar12 != 0) {
+          iVar6 = strcmp(_Str1,"rankedloadouts");
+          if (iVar6 == 0) {
             puStack_14248 = pPStack_14268->playerStats[0].validatedStatsData;
-            pbVar11 = pbVar16;
+            pbVar9 = pbVar13;
             if (puStack_14248 != (uchar *)0x0) {
-              pbVar11 = bdValidationTokenResult::bdValidationTokenResult
-                                  ((bdValidationTokenResult *)puStack_14248);
+              pbVar9 = bdValidationTokenResult::bdValidationTokenResult
+                                 ((bdValidationTokenResult *)puStack_14248);
             }
             this_00 = Online_Loot::GetInstance();
-            pbVar12 = bdArray<bdObjectStoreValidationToken>::operator[](this,uVar18);
-            pbVar10 = bdObjectStoreValidationToken::getValidationTokenResult
-                                (pbVar12,(bdValidationTokenResult *)(local_c990 + 0x18));
-            uVar15 = Online_Loot::ValidateInventoryItemsToken
-                               (this_00,iVar3,_Str1,pbVar10,pbVar11,OnLoadoutValidationComplete);
+            pbVar10 = bdArray<bdObjectStoreValidationToken>::operator[](this,i);
+            pbVar8 = bdObjectStoreValidationToken::getValidationTokenResult
+                               (pbVar10,(bdValidationTokenResult *)(local_c990 + 0x18));
+            uVar12 = Online_Loot::ValidateInventoryItemsToken
+                               (this_00,controllerIndex,_Str1,pbVar8,pbVar9,
+                                OnLoadoutValidationComplete);
             bdValidationTokenResult::~bdValidationTokenResult((bdValidationTokenResult *)local_a150)
             ;
             bdReferencable::~bdReferencable((bdReferencable *)local_a150);
-            param_1 = pOStack_14260;
+            storageTask = pOStack_14260;
             goto LAB_1413bd42e;
           }
-          iVar8 = strcmp(_Str1,"privateloadouts");
-          if ((iVar8 != 0) && (iVar8 = strcmp(_Str1,"nongamedata"), iVar8 != 0)) {
-            bVar5 = LiveAntiCheat_FeatureIsBanned(iVar3,3);
-            bVar6 = LiveAntiCheat_FeatureIsBanned(iVar3,9);
-            pbVar11 = pbVar16;
+          iVar6 = strcmp(_Str1,"privateloadouts");
+          if ((iVar6 != 0) && (iVar6 = strcmp(_Str1,"nongamedata"), iVar6 != 0)) {
+            bVar4 = LiveAntiCheat_FeatureIsBanned(controllerIndex,3);
+            bVar5 = LiveAntiCheat_FeatureIsBanned(controllerIndex,9);
+            pbVar9 = pbVar13;
             do {
-              puVar14 = &pbVar11->field_0x1;
-              pbVar10 = pbVar16;
-              if (_Str1[(longlong)pbVar11] != pbVar11[0x80e53].m_validationToken[0xf54])
+              puVar11 = &pbVar9->field_0x1;
+              pbVar8 = pbVar13;
+              if (_Str1[(longlong)pbVar9] != pbVar9[0x80e53].m_validationToken[0xf54])
               goto LAB_1413bd340;
-              pbVar11 = (bdValidationTokenResult *)puVar14;
-            } while (puVar14 != (undefined1 *)0x7);
-            if (bVar5) {
+              pbVar9 = (bdValidationTokenResult *)puVar11;
+            } while (puVar11 != (undefined1 *)0x7);
+            if (bVar4) {
               Com_DPrintf(0x16,
                           "OnStatsWriteComplete: Not uploading leaderboard stats: local controller index %i is banned from MP leaderboard writes.\n"
                          );
@@ -359,14 +360,14 @@ LAB_1413bcf8b:
           goto LAB_1413bd4c8;
         }
         bdRESTResponse::getTransactionID
-                  ((bdRESTResponse *)&param_1->uploadUserStorageResponse->field_0x18);
-        pbVar12 = bdArray<bdObjectStoreValidationToken>::operator[](this,uVar18);
-        pbVar11 = bdObjectStoreValidationToken::getValidationTokenResult
-                            (pbVar12,(bdValidationTokenResult *)(local_f1d0 + 0x18));
-        bdValidationTokenResult::getValidationTokenSize(pbVar11);
-        pbVar12 = bdArray<bdObjectStoreValidationToken>::operator[](this,uVar18);
-        pbVar9 = bdObjectStoreValidationToken::getObjectID(pbVar12);
-        bdObjectStoreObjectID::getObjectName(pbVar9);
+                  ((bdRESTResponse *)&storageTask->uploadUserStorageResponse->field_0x18);
+        pbVar10 = bdArray<bdObjectStoreValidationToken>::operator[](this,i);
+        pbVar9 = bdObjectStoreValidationToken::getValidationTokenResult
+                           (pbVar10,(bdValidationTokenResult *)(local_f1d0 + 0x18));
+        bdValidationTokenResult::getValidationTokenSize(pbVar9);
+        pbVar10 = bdArray<bdObjectStoreValidationToken>::operator[](this,i);
+        pbVar7 = bdObjectStoreValidationToken::getObjectID(pbVar10);
+        bdObjectStoreObjectID::getObjectName(pbVar7);
         Com_PrintWarning(0x19,
                          "OnStatsWriteComplete: Validated token size is zero for file %s (size = %d), Transaction ID(%lu) \n"
                         );
@@ -385,10 +386,10 @@ LAB_1413bcf8b:
         if (TStack_142a8.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
           LOCK();
           plVar1 = &(TStack_142a8.m_remoteDemonwareTask.m_ptr)->_padding_;
-          lVar4 = *plVar1;
+          lVar3 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if ((int)lVar4 == 1) {
+          if ((int)lVar3 == 1) {
             if (TStack_142a8.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
               (**(code **)(TStack_142a8.m_remoteDemonwareTask.m_ptr)->_padding_)
                         (TStack_142a8.m_remoteDemonwareTask.m_ptr,1);
@@ -402,76 +403,77 @@ LAB_1413bcf8b:
         goto LAB_1413bd4d2;
       }
 LAB_1413bd4e9:
-      CleanupStorageTask(param_1);
+      CleanupStorageTask(storageTask);
     }
   }
   else {
     Com_PrintError(0x10,"OnStatsWriteComplete: Unable to write persistent stats data\n");
-    controllerStatData[uVar17].playerStats[0].onlineStatWritePending = true;
-    uVar17 = 0;
-    if (param_1->fileEntryCount != 0) {
+    controllerStatData[uVar14].playerStats[0].onlineStatWritePending = true;
+    uVar14 = 0;
+    if (storageTask->fileEntryCount != 0) {
       do {
-        SVar7 = LiveStorage_GetStatsBlobForFile(param_1->fileEntries[uVar17].fileName);
-        if (5 < (int)SVar7) {
+        statsBlob = LiveStorage_GetStatsBlobForFile(storageTask->fileEntries[uVar14].fileName);
+        if (5 < (int)statsBlob) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_upload.cpp"
                              ,0xae,ASSERT_TYPE_ASSERT,"(statsBlob < STATS_BLOB_COUNT)","%s");
         }
-        LiveStorage_SetStatsBlobDirty(iVar3,STATS_ONLINE,SVar7,true);
-        LiveStorage_SetStatsBlobFailedUpload(iVar3,STATS_ONLINE,SVar7,true);
-        uVar15 = (int)uVar17 + 1;
-        uVar17 = (ulonglong)uVar15;
-      } while (uVar15 < param_1->fileEntryCount);
+        LiveStorage_SetStatsBlobDirty(controllerIndex,STATS_ONLINE,statsBlob,true);
+        LiveStorage_SetStatsBlobFailedUpload(controllerIndex,STATS_ONLINE,statsBlob,true);
+        uVar12 = (int)uVar14 + 1;
+        uVar14 = (ulonglong)uVar12;
+      } while (uVar12 < storageTask->fileEntryCount);
     }
     g_NumUploadUserStatsFailures = g_NumUploadUserStatsFailures + 1;
-    if (param_1->uploadUserStorageResponse ==
+    if (storageTask->uploadUserStorageResponse ==
         (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_upload.cpp",
                          0x8b,ASSERT_TYPE_ASSERT,"(storageTask->uploadUserStorageResponse)","%s");
     }
-    param_1->uploadUserStorageResponse = (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0;
+    storageTask->uploadUserStorageResponse = (bdObjectStoreUploadUserObjectsVectorizedResponse *)0x0
+    ;
   }
   return;
-  while (pbVar10 = (bdValidationTokenResult *)&pbVar11->field_0x1,
-        &pbVar11->field_0x1 != (undefined1 *)0x7) {
+  while (pbVar8 = (bdValidationTokenResult *)&pbVar9->field_0x1,
+        &pbVar9->field_0x1 != (undefined1 *)0x7) {
 LAB_1413bd340:
-    pbVar11 = pbVar10;
-    if (_Str1[(longlong)pbVar11] != pbVar11[0x80e53].m_validationToken[0x2100]) {
-      iVar8 = strcmp(_Str1,"commondata");
-      if (((iVar8 != 0) || (!bVar5)) || (!bVar6)) goto LAB_1413bd3a3;
+    pbVar9 = pbVar8;
+    if (_Str1[(longlong)pbVar9] != pbVar9[0x80e53].m_validationToken[0x2100]) {
+      iVar6 = strcmp(_Str1,"commondata");
+      if (((iVar6 != 0) || (!bVar4)) || (!bVar5)) goto LAB_1413bd3a3;
       Com_DPrintf(0x16,
                   "OnStatsWriteComplete: Not uploading leaderboard stats: local controller index %i is banned from MP and CP leaderboard writes.\n"
                  );
       goto LAB_1413bd4c8;
     }
   }
-  if (bVar6) {
-    Com_DPrintf((int)pbVar11 + 0x10,
+  if (bVar5) {
+    Com_DPrintf((int)pbVar9 + 0x10,
                 "OnStatsWriteComplete: Not uploading leaderboard stats: local controller index %i is banned from CP leaderboard writes.\n"
                );
   }
   else {
 LAB_1413bd3a3:
-    pbVar12 = bdArray<bdObjectStoreValidationToken>::operator[](this,uVar18);
-    pbVar11 = bdObjectStoreValidationToken::getValidationTokenResult
-                        (pbVar12,(bdValidationTokenResult *)(local_7910 + 0x18));
-    uVar15 = bdValidationTokenResult::getValidationTokenSize(pbVar11);
-    pbVar12 = bdArray<bdObjectStoreValidationToken>::operator[](this,uVar18);
-    pbVar11 = bdObjectStoreValidationToken::getValidationTokenResult
-                        (pbVar12,(bdValidationTokenResult *)(local_a150 + 0x18));
-    puVar13 = bdValidationTokenResult::getValidationToken(pbVar11);
-    uVar15 = dwWriteServerValidatedStats(&TStack_142a8,puVar13,uVar15);
+    pbVar10 = bdArray<bdObjectStoreValidationToken>::operator[](this,i);
+    pbVar9 = bdObjectStoreValidationToken::getValidationTokenResult
+                       (pbVar10,(bdValidationTokenResult *)(local_7910 + 0x18));
+    uVar12 = bdValidationTokenResult::getValidationTokenSize(pbVar9);
+    pbVar10 = bdArray<bdObjectStoreValidationToken>::operator[](this,i);
+    pbVar9 = bdObjectStoreValidationToken::getValidationTokenResult
+                       (pbVar10,(bdValidationTokenResult *)(local_a150 + 0x18));
+    tokenData = bdValidationTokenResult::getValidationToken(pbVar9);
+    uVar12 = dwWriteServerValidatedStats(&TStack_142a8,tokenData,uVar12);
     bdValidationTokenResult::~bdValidationTokenResult((bdValidationTokenResult *)local_7910);
     bdReferencable::~bdReferencable((bdReferencable *)local_7910);
     bdValidationTokenResult::~bdValidationTokenResult((bdValidationTokenResult *)local_50d0);
     bdReferencable::~bdReferencable((bdReferencable *)local_50d0);
 LAB_1413bd42e:
-    pbVar12 = bdArray<bdObjectStoreValidationToken>::operator[](this,uVar18);
-    if (uVar15 == 0) {
-      pbVar11 = bdObjectStoreValidationToken::getValidationTokenResult
-                          (pbVar12,(bdValidationTokenResult *)(local_2890 + 0x18));
-      bdValidationTokenResult::getValidationTokenSize(pbVar11);
+    pbVar10 = bdArray<bdObjectStoreValidationToken>::operator[](this,i);
+    if (uVar12 == 0) {
+      pbVar9 = bdObjectStoreValidationToken::getValidationTokenResult
+                         (pbVar10,(bdValidationTokenResult *)(local_2890 + 0x18));
+      bdValidationTokenResult::getValidationTokenSize(pbVar9);
       Com_PrintWarning(0x19,
                        "OnStatsWriteComplete: Failed to create task for uploading validated stats for file %s (size = %d)\n"
                       );
@@ -480,9 +482,9 @@ LAB_1413bd42e:
       this_01 = (bdReferencable *)&stack0xffffffffffffffb0;
     }
     else {
-      pbVar11 = bdObjectStoreValidationToken::getValidationTokenResult
-                          (pbVar12,(bdValidationTokenResult *)(local_50d0 + 0x18));
-      bdValidationTokenResult::getValidationTokenSize(pbVar11);
+      pbVar9 = bdObjectStoreValidationToken::getValidationTokenResult
+                         (pbVar10,(bdValidationTokenResult *)(local_50d0 + 0x18));
+      bdValidationTokenResult::getValidationTokenSize(pbVar9);
       Com_Printf(0x19,"OnStatsWriteComplete: Uploading validated stats for file %s (size = %d)\n");
       bdValidationTokenResult::~bdValidationTokenResult((bdValidationTokenResult *)local_2890);
       this_01 = (bdReferencable *)local_2890;
@@ -492,9 +494,9 @@ LAB_1413bd42e:
 LAB_1413bd4c8:
   TaskCreateRequest::~TaskCreateRequest(&TStack_142a8);
 LAB_1413bd4d2:
-  uVar15 = this->m_size;
-  pbVar11 = (bdValidationTokenResult *)(ulonglong)(uVar18 + 1);
-  if (uVar15 <= uVar18 + 1) goto LAB_1413bd4e9;
+  uVar12 = this->m_size;
+  pbVar9 = (bdValidationTokenResult *)(ulonglong)(i + 1);
+  if (uVar12 <= i + 1) goto LAB_1413bd4e9;
   goto LAB_1413bcf8b;
 }
 
@@ -515,23 +517,23 @@ LAB_1413bd4d2:
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_UploadStats_Internal(int param_1)
+void __cdecl LiveStorage_UploadStats_Internal(int controllerIndex)
 
 {
   bool bVar1;
   OnlineStoragePlatform OVar2;
   uint uVar3;
-  StatsBlobId SVar4;
-  StatsGroup SVar5;
-  uchar *puVar6;
-  OnlineStorage *pOVar7;
-  uint uVar8;
+  StatsBlobId statsBlob;
+  StatsGroup statsGroup;
+  uchar *puVar4;
+  OnlineStorage *pOVar5;
+  uint uVar6;
   OnlineStorageTaskFileEntry *this;
-  char *pcVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  byte *pbVar12;
-  uint uVar13;
+  char *pcVar7;
+  ulonglong uVar8;
+  longlong lVar9;
+  byte *from;
+  uint uVar10;
   undefined1 auStackY_758 [32];
   XUID local_720;
   uint local_718;
@@ -548,155 +550,160 @@ void __cdecl LiveStorage_UploadStats_Internal(int param_1)
   local_38 = __security_cookie ^ (ulonglong)auStackY_758;
   TaskCreateRequest::TaskCreateRequest(&local_6e8.taskCreateRequest);
   this = local_6e8.fileEntries;
-  lVar11 = 0x10;
+  lVar9 = 0x10;
   do {
     OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(this);
     this = this + 1;
-    lVar11 = lVar11 + -1;
-  } while (lVar11 != 0);
-  controllerStatData[param_1].playerStats[0].onlineStatWritePending = false;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  controllerStatData[controllerIndex].playerStats[0].onlineStatWritePending = false;
   memset(&local_6e8,0,0x6b0);
   Live_GetXuid((int)&local_720);
-  dwGetOnlineUserID(param_1,&local_6f0);
-  uVar8 = 0;
+  dwGetOnlineUserID(controllerIndex,&local_6f0);
+  uVar6 = 0;
   local_6e8.fileEntryCount = 0;
   local_6e8.operation = UPLOAD;
   local_6e8.destination = USER_STORAGE;
   local_6e8.priority = UPLOAD_PLAYERDATA;
   local_6e8.onTaskCompleteCallback = OnStatsWriteComplete;
   local_6e8.validateUpload = true;
-  local_6e8.controllerIndex = param_1;
+  local_6e8.controllerIndex = controllerIndex;
   bdObjectStoreUploadUserObjectsVectorizedResponse::reset(&s_userStorageResponse);
   local_6e8.uploadUserStorageResponse = &s_userStorageResponse;
-  bVar1 = LiveStorage_IsStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_COMMON);
+  bVar1 = LiveStorage_IsStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_COMMON);
   if (bVar1) {
-    puVar6 = LiveStorage_GetStatsGroupBufferForSource(param_1,STATSGROUP_COMMON,STATS_ONLINE);
+    puVar4 = LiveStorage_GetStatsGroupBufferForSource
+                       (controllerIndex,STATSGROUP_COMMON,STATS_ONLINE);
     uVar3 = LiveStorage_GetStatsGroupDataSize(STATSGROUP_COMMON);
-    pcVar9 = "commondata";
+    pcVar7 = "commondata";
     if ((g_onlineMgr.analyticsFnFMode != (dvar_t *)0x0) &&
-       (pcVar9 = "commondata_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false)) {
-      pcVar9 = "commondata";
+       (pcVar7 = "commondata_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false)) {
+      pcVar7 = "commondata";
     }
-    CL_PlayerData_ApplyValidationHints(param_1,STATS_ONLINE,STATSGROUP_COMMON);
-    LiveStorage_ClearStatsBlobValidationHints(param_1,STATS_ONLINE,STATS_BLOB_COMMON);
-    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar9);
-    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar6;
+    CL_PlayerData_ApplyValidationHints(controllerIndex,STATS_ONLINE,STATSGROUP_COMMON);
+    LiveStorage_ClearStatsBlobValidationHints(controllerIndex,STATS_ONLINE,STATS_BLOB_COMMON);
+    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar7);
+    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar4;
     local_6e8.fileEntries[local_6e8.fileEntryCount].bufferSize = uVar3;
     XUID::operator=(&local_6e8.fileEntries[local_6e8.fileEntryCount].xuid,&local_720);
-    pOVar7 = OnlineStorage::GetInstance();
-    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar7);
+    pOVar5 = OnlineStorage::GetInstance();
+    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
     local_6e8.fileEntries[local_6e8.fileEntryCount].platform = OVar2;
     local_6e8.fileEntryCount = local_6e8.fileEntryCount + 1;
-    LiveStorage_SetStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_COMMON,false);
+    LiveStorage_SetStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_COMMON,false);
   }
-  bVar1 = LiveStorage_IsStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_MP);
+  bVar1 = LiveStorage_IsStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_MP);
   if (bVar1) {
-    puVar6 = LiveStorage_GetStatsGroupBufferForSource(param_1,STATSGROUP_FIRST,STATS_ONLINE);
+    puVar4 = LiveStorage_GetStatsGroupBufferForSource(controllerIndex,STATSGROUP_FIRST,STATS_ONLINE)
+    ;
     uVar3 = LiveStorage_GetStatsGroupDataSize(STATSGROUP_FIRST);
-    pcVar9 = "mpdata";
+    pcVar7 = "mpdata";
     if ((g_onlineMgr.analyticsFnFMode != (dvar_t *)0x0) &&
-       (pcVar9 = "mpdata_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false)) {
-      pcVar9 = "mpdata";
+       (pcVar7 = "mpdata_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false)) {
+      pcVar7 = "mpdata";
     }
-    CL_PlayerData_ApplyValidationHints(param_1,STATS_ONLINE,STATSGROUP_FIRST);
-    LiveStorage_ClearStatsBlobValidationHints(param_1,STATS_ONLINE,STATS_BLOB_MP);
-    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar9);
-    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar6;
+    CL_PlayerData_ApplyValidationHints(controllerIndex,STATS_ONLINE,STATSGROUP_FIRST);
+    LiveStorage_ClearStatsBlobValidationHints(controllerIndex,STATS_ONLINE,STATS_BLOB_MP);
+    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar7);
+    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar4;
     local_6e8.fileEntries[local_6e8.fileEntryCount].bufferSize = uVar3;
     XUID::operator=(&local_6e8.fileEntries[local_6e8.fileEntryCount].xuid,&local_720);
-    pOVar7 = OnlineStorage::GetInstance();
-    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar7);
+    pOVar5 = OnlineStorage::GetInstance();
+    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
     local_6e8.fileEntries[local_6e8.fileEntryCount].platform = OVar2;
     local_6e8.fileEntryCount = local_6e8.fileEntryCount + 1;
-    LiveStorage_SetStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_MP,false);
+    LiveStorage_SetStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_MP,false);
   }
-  bVar1 = LiveStorage_IsStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_CP);
+  bVar1 = LiveStorage_IsStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_CP);
   if (bVar1) {
-    puVar6 = LiveStorage_GetStatsGroupBufferForSource(param_1,STATSGROUP_COOP,STATS_ONLINE);
+    puVar4 = LiveStorage_GetStatsGroupBufferForSource(controllerIndex,STATSGROUP_COOP,STATS_ONLINE);
     uVar3 = LiveStorage_GetStatsGroupDataSize(STATSGROUP_COOP);
-    pcVar9 = "cpdata";
+    pcVar7 = "cpdata";
     if ((g_onlineMgr.analyticsFnFMode != (dvar_t *)0x0) &&
-       (pcVar9 = "cpdata_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false)) {
-      pcVar9 = "cpdata";
+       (pcVar7 = "cpdata_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false)) {
+      pcVar7 = "cpdata";
     }
-    CL_PlayerData_ApplyValidationHints(param_1,STATS_ONLINE,STATSGROUP_COOP);
-    LiveStorage_ClearStatsBlobValidationHints(param_1,STATS_ONLINE,STATS_BLOB_CP);
-    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar9);
-    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar6;
+    CL_PlayerData_ApplyValidationHints(controllerIndex,STATS_ONLINE,STATSGROUP_COOP);
+    LiveStorage_ClearStatsBlobValidationHints(controllerIndex,STATS_ONLINE,STATS_BLOB_CP);
+    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar7);
+    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar4;
     local_6e8.fileEntries[local_6e8.fileEntryCount].bufferSize = uVar3;
     XUID::operator=(&local_6e8.fileEntries[local_6e8.fileEntryCount].xuid,&local_720);
-    pOVar7 = OnlineStorage::GetInstance();
-    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar7);
+    pOVar5 = OnlineStorage::GetInstance();
+    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
     local_6e8.fileEntries[local_6e8.fileEntryCount].platform = OVar2;
     local_6e8.fileEntryCount = local_6e8.fileEntryCount + 1;
-    LiveStorage_SetStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_CP,false);
+    LiveStorage_SetStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_CP,false);
   }
-  bVar1 = LiveStorage_IsStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_RANKEDLOADOUTS);
+  bVar1 = LiveStorage_IsStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_RANKEDLOADOUTS);
   if (bVar1) {
-    puVar6 = LiveStorage_GetStatsGroupBufferForSource
-                       (param_1,STATSGROUP_RANKEDLOADOUTS,STATS_ONLINE);
+    puVar4 = LiveStorage_GetStatsGroupBufferForSource
+                       (controllerIndex,STATSGROUP_RANKEDLOADOUTS,STATS_ONLINE);
     uVar3 = LiveStorage_GetStatsGroupDataSize(STATSGROUP_RANKEDLOADOUTS);
-    pcVar9 = "rankedloadouts";
+    pcVar7 = "rankedloadouts";
     if ((g_onlineMgr.analyticsFnFMode != (dvar_t *)0x0) &&
-       (pcVar9 = "rankedloadouts_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false))
+       (pcVar7 = "rankedloadouts_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false))
     {
-      pcVar9 = "rankedloadouts";
+      pcVar7 = "rankedloadouts";
     }
-    CL_PlayerData_ApplyValidationHints(param_1,STATS_ONLINE,STATSGROUP_RANKEDLOADOUTS);
-    LiveStorage_ClearStatsBlobValidationHints(param_1,STATS_ONLINE,STATS_BLOB_RANKEDLOADOUTS);
-    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar9);
-    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar6;
+    CL_PlayerData_ApplyValidationHints(controllerIndex,STATS_ONLINE,STATSGROUP_RANKEDLOADOUTS);
+    LiveStorage_ClearStatsBlobValidationHints
+              (controllerIndex,STATS_ONLINE,STATS_BLOB_RANKEDLOADOUTS);
+    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar7);
+    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar4;
     local_6e8.fileEntries[local_6e8.fileEntryCount].bufferSize = uVar3;
     XUID::operator=(&local_6e8.fileEntries[local_6e8.fileEntryCount].xuid,&local_720);
-    pOVar7 = OnlineStorage::GetInstance();
-    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar7);
+    pOVar5 = OnlineStorage::GetInstance();
+    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
     local_6e8.fileEntries[local_6e8.fileEntryCount].platform = OVar2;
     local_6e8.fileEntryCount = local_6e8.fileEntryCount + 1;
-    LiveStorage_SetStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_RANKEDLOADOUTS,false);
+    LiveStorage_SetStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_RANKEDLOADOUTS,false);
   }
-  bVar1 = LiveStorage_IsStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_PRIVATELOADOUTS);
+  bVar1 = LiveStorage_IsStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_PRIVATELOADOUTS);
   if (bVar1) {
-    puVar6 = LiveStorage_GetStatsGroupBufferForSource
-                       (param_1,STATSGROUP_PRIVATELOADOUTS,STATS_ONLINE);
+    puVar4 = LiveStorage_GetStatsGroupBufferForSource
+                       (controllerIndex,STATSGROUP_PRIVATELOADOUTS,STATS_ONLINE);
     uVar3 = LiveStorage_GetStatsGroupDataSize(STATSGROUP_PRIVATELOADOUTS);
-    pcVar9 = "privateloadouts";
+    pcVar7 = "privateloadouts";
     if ((g_onlineMgr.analyticsFnFMode != (dvar_t *)0x0) &&
-       (pcVar9 = "privateloadouts_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false))
+       (pcVar7 = "privateloadouts_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false))
     {
-      pcVar9 = "privateloadouts";
+      pcVar7 = "privateloadouts";
     }
-    CL_PlayerData_ApplyValidationHints(param_1,STATS_ONLINE,STATSGROUP_PRIVATELOADOUTS);
-    LiveStorage_ClearStatsBlobValidationHints(param_1,STATS_ONLINE,STATS_BLOB_PRIVATELOADOUTS);
-    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar9);
-    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar6;
+    CL_PlayerData_ApplyValidationHints(controllerIndex,STATS_ONLINE,STATSGROUP_PRIVATELOADOUTS);
+    LiveStorage_ClearStatsBlobValidationHints
+              (controllerIndex,STATS_ONLINE,STATS_BLOB_PRIVATELOADOUTS);
+    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar7);
+    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar4;
     local_6e8.fileEntries[local_6e8.fileEntryCount].bufferSize = uVar3;
     XUID::operator=(&local_6e8.fileEntries[local_6e8.fileEntryCount].xuid,&local_720);
-    pOVar7 = OnlineStorage::GetInstance();
-    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar7);
+    pOVar5 = OnlineStorage::GetInstance();
+    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
     local_6e8.fileEntries[local_6e8.fileEntryCount].platform = OVar2;
     local_6e8.fileEntryCount = local_6e8.fileEntryCount + 1;
-    LiveStorage_SetStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_PRIVATELOADOUTS,false);
+    LiveStorage_SetStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_PRIVATELOADOUTS,false);
   }
-  bVar1 = LiveStorage_IsStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_NONGAME);
+  bVar1 = LiveStorage_IsStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_NONGAME);
   if (bVar1) {
-    puVar6 = LiveStorage_GetStatsGroupBufferForSource(param_1,STATSGROUP_NONGAME,STATS_ONLINE);
+    puVar4 = LiveStorage_GetStatsGroupBufferForSource
+                       (controllerIndex,STATSGROUP_NONGAME,STATS_ONLINE);
     uVar3 = LiveStorage_GetStatsGroupDataSize(STATSGROUP_NONGAME);
-    pcVar9 = "nongamedata";
+    pcVar7 = "nongamedata";
     if ((g_onlineMgr.analyticsFnFMode != (dvar_t *)0x0) &&
-       (pcVar9 = "nongamedata_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false)) {
-      pcVar9 = "nongamedata";
+       (pcVar7 = "nongamedata_fnf", ((g_onlineMgr.analyticsFnFMode)->current).enabled == false)) {
+      pcVar7 = "nongamedata";
     }
-    CL_PlayerData_ApplyValidationHints(param_1,STATS_ONLINE,STATSGROUP_NONGAME);
-    LiveStorage_ClearStatsBlobValidationHints(param_1,STATS_ONLINE,STATS_BLOB_NONGAME);
-    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar9);
-    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar6;
+    CL_PlayerData_ApplyValidationHints(controllerIndex,STATS_ONLINE,STATSGROUP_NONGAME);
+    LiveStorage_ClearStatsBlobValidationHints(controllerIndex,STATS_ONLINE,STATS_BLOB_NONGAME);
+    Core_strcpy_truncate(local_6e8.fileEntries[local_6e8.fileEntryCount].fileName,0x40,pcVar7);
+    local_6e8.fileEntries[local_6e8.fileEntryCount].buffer = puVar4;
     local_6e8.fileEntries[local_6e8.fileEntryCount].bufferSize = uVar3;
     XUID::operator=(&local_6e8.fileEntries[local_6e8.fileEntryCount].xuid,&local_720);
-    pOVar7 = OnlineStorage::GetInstance();
-    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar7);
+    pOVar5 = OnlineStorage::GetInstance();
+    OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
     local_6e8.fileEntries[local_6e8.fileEntryCount].platform = OVar2;
     local_6e8.fileEntryCount = local_6e8.fileEntryCount + 1;
-    LiveStorage_SetStatsBlobDirty(param_1,STATS_ONLINE,STATS_BLOB_NONGAME,false);
+    LiveStorage_SetStatsBlobDirty(controllerIndex,STATS_ONLINE,STATS_BLOB_NONGAME,false);
   }
   if (0x10 < local_6e8.fileEntryCount) {
                     /* WARNING: Subroutine does not return */
@@ -716,77 +723,79 @@ void __cdecl LiveStorage_UploadStats_Internal(int param_1)
                     );
   }
   else {
-    LiveStorage_WaitForWriteStatsBuffer(param_1);
-    controllerStatData[param_1].writeStatsBufferInUse = true;
-    uVar10 = 0;
+    LiveStorage_WaitForWriteStatsBuffer(controllerIndex);
+    controllerStatData[controllerIndex].writeStatsBufferInUse = true;
+    uVar8 = 0;
     local_718 = 0;
     if (local_6e8.fileEntryCount != 0) {
       do {
-        local_708 = &local_6e8.fileEntries[uVar10].buffer;
-        puVar6 = *local_708;
-        local_700 = &local_6e8.fileEntries[uVar10].bufferSize;
+        local_708 = &local_6e8.fileEntries[uVar8].buffer;
+        puVar4 = *local_708;
+        local_700 = &local_6e8.fileEntries[uVar8].bufferSize;
         uVar3 = *local_700;
-        uVar13 = uVar8 + 4;
-        local_714 = uVar8;
+        uVar10 = uVar6 + 4;
+        local_714 = uVar6;
         bVar1 = Sys_IsMainThread();
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_upload.cpp"
                              ,0x22a,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
         }
-        SVar4 = LiveStorage_GetStatsBlobForFile(local_6e8.fileEntries[uVar10].fileName);
-        SVar5 = Com_PlayerData_GetPrimaryStatsGroup(SVar4);
-        bVar1 = LiveStorage_IsStatsGroupObfuscated(param_1,SVar5,STATS_ONLINE);
+        statsBlob = LiveStorage_GetStatsBlobForFile(local_6e8.fileEntries[uVar8].fileName);
+        statsGroup = Com_PlayerData_GetPrimaryStatsGroup(statsBlob);
+        bVar1 = LiveStorage_IsStatsGroupObfuscated(controllerIndex,statsGroup,STATS_ONLINE);
         if (bVar1) {
-          LiveStorage_LocallyUnObfuscateStatsGroup(param_1,SVar5,STATS_ONLINE);
+          LiveStorage_LocallyUnObfuscateStatsGroup(controllerIndex,statsGroup,STATS_ONLINE);
         }
-        CL_PlayerData_UpdateDDLChecksum(param_1,STATS_ONLINE,SVar5);
-        pbVar12 = puVar6 + 4;
+        CL_PlayerData_UpdateDDLChecksum(controllerIndex,STATS_ONLINE,statsGroup);
+        from = puVar4 + 4;
         local_710 = MemFile_CompressWithZLib
-                              (pbVar12,uVar3 - 4,
-                               controllerStatData[param_1].writeStatsBuffer + uVar13,
-                               0x10474 - uVar13);
+                              (from,uVar3 - 4,
+                               controllerStatData[controllerIndex].writeStatsBuffer + uVar10,
+                               0x10474 - uVar10);
         if (local_710 < 1) {
           Com_PrintWarning(0x10,"Couldn\'t compress storage upload, will retry.\n");
-          controllerStatData[param_1].playerStats[0].onlineStatWritePending = true;
-          controllerStatData[param_1].writeStatsBufferInUse = false;
+          controllerStatData[controllerIndex].playerStats[0].onlineStatWritePending = true;
+          controllerStatData[controllerIndex].writeStatsBufferInUse = false;
           if (bVar1) {
-            LiveStorage_LocallyObfuscateStatsGroup(param_1,SVar5,STATS_ONLINE);
+            LiveStorage_LocallyObfuscateStatsGroup(controllerIndex,statsGroup,STATS_ONLINE);
           }
           goto LAB_1413bc817;
         }
-        uVar10 = 0xffffffff;
         uVar8 = 0xffffffff;
-        for (lVar11 = (ulonglong)uVar3 - 4; lVar11 != 0; lVar11 = lVar11 + -1) {
-          uVar8 = g_crc32Table[uVar10 & 0xff ^ (ulonglong)*pbVar12] ^ (uint)(uVar10 >> 8);
-          uVar10 = (ulonglong)uVar8;
-          pbVar12 = pbVar12 + 1;
+        uVar6 = 0xffffffff;
+        for (lVar9 = (ulonglong)uVar3 - 4; lVar9 != 0; lVar9 = lVar9 + -1) {
+          uVar6 = g_crc32Table[uVar8 & 0xff ^ (ulonglong)*from] ^ (uint)(uVar8 >> 8);
+          uVar8 = (ulonglong)uVar6;
+          from = from + 1;
         }
-        uVar8 = ~uVar8;
+        uVar6 = ~uVar6;
         if (bVar1) {
-          LiveStorage_LocallyObfuscateStatsGroup(param_1,SVar5,STATS_ONLINE);
+          LiveStorage_LocallyObfuscateStatsGroup(controllerIndex,statsGroup,STATS_ONLINE);
         }
-        puVar6 = controllerStatData[param_1].writeStatsBuffer + local_714;
-        *puVar6 = (uchar)uVar8;
-        controllerStatData[param_1].writeStatsBuffer[local_714 + 1] = (uchar)(uVar8 >> 8);
-        controllerStatData[param_1].writeStatsBuffer[local_714 + 2] = (uchar)(uVar8 >> 0x10);
-        controllerStatData[param_1].writeStatsBuffer[local_714 + 3] = (uchar)(uVar8 >> 0x18);
-        uVar8 = uVar13 + local_710;
-        if (0x10474 < uVar8) {
+        puVar4 = controllerStatData[controllerIndex].writeStatsBuffer + local_714;
+        *puVar4 = (uchar)uVar6;
+        controllerStatData[controllerIndex].writeStatsBuffer[local_714 + 1] = (uchar)(uVar6 >> 8);
+        controllerStatData[controllerIndex].writeStatsBuffer[local_714 + 2] = (uchar)(uVar6 >> 0x10)
+        ;
+        controllerStatData[controllerIndex].writeStatsBuffer[local_714 + 3] = (uchar)(uVar6 >> 0x18)
+        ;
+        uVar6 = uVar10 + local_710;
+        if (0x10474 < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_upload.cpp"
                              ,0x260,ASSERT_TYPE_ASSERT,
                              "(writeBufferOffset <= sizeof( controllerStats->writeStatsBuffer ))",
                              "%s\n\tExceeded the maximum size of the stats write buffer.");
         }
-        *local_708 = puVar6;
-        *local_700 = uVar8 - local_714;
+        *local_708 = puVar4;
+        *local_700 = uVar6 - local_714;
         local_718 = local_718 + 1;
-        uVar10 = (ulonglong)local_718;
+        uVar8 = (ulonglong)local_718;
       } while (local_718 < local_6e8.fileEntryCount);
     }
-    pOVar7 = OnlineStorage::GetInstance();
-    bVar1 = OnlineStorage::EnqueueTask(pOVar7,&local_6e8);
+    pOVar5 = OnlineStorage::GetInstance();
+    bVar1 = OnlineStorage::EnqueueTask(pOVar5,&local_6e8);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_upload.cpp",
@@ -794,11 +803,11 @@ void __cdecl LiveStorage_UploadStats_Internal(int param_1)
                          "Unable to upload player data: Unable to enqueue the task!");
     }
     Com_Printf(0x10,"Beginning stats upload (%d files) for controller %i\n");
-    g_isUploadingStats[param_1] = true;
-    bVar1 = PlayercardCache_IsUploadRequested(param_1);
-    if ((!bVar1) && (bVar1 = PlayercardCache_HasLocalPlayercard(param_1), bVar1)) {
-      PlayercardCache_LoadPlayercard_ForEdit(param_1);
-      PlayercardCache_RequestUpload(param_1);
+    g_isUploadingStats[controllerIndex] = true;
+    bVar1 = PlayercardCache_IsUploadRequested(controllerIndex);
+    if ((!bVar1) && (bVar1 = PlayercardCache_HasLocalPlayercard(controllerIndex), bVar1)) {
+      PlayercardCache_LoadPlayercard_ForEdit(controllerIndex);
+      PlayercardCache_RequestUpload(controllerIndex);
     }
     g_LastUploadUserStatsAttemptTime = Sys_Milliseconds();
   }
@@ -812,12 +821,12 @@ LAB_1413bc817:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_UploadStats(int param_1)
+void __cdecl LiveStorage_UploadStats(int controllerIndex)
 
 {
   bool bVar1;
   OnlineStorage *pOVar2;
-  char *pcVar3;
+  char *fmt;
   
   pOVar2 = OnlineStorage::GetInstance();
   if (*(char *)((longlong)&pOVar2->_padding_ + 4) == '\0') {
@@ -826,45 +835,45 @@ void __cdecl LiveStorage_UploadStats(int param_1)
               );
     return;
   }
-  if (controllerStatData[param_1].playerStats[0].statsFetched == false) {
+  if (controllerStatData[controllerIndex].playerStats[0].statsFetched == false) {
     Com_Printf(6,"Not uploading stats: stats not fetched (cont %i) will NOT retry.\n");
     return;
   }
-  bVar1 = LiveStorage_HasDirtyStatsBlob(param_1,STATS_ONLINE);
+  bVar1 = LiveStorage_HasDirtyStatsBlob(controllerIndex,STATS_ONLINE);
   if (!bVar1) {
     Com_Printf(6,"Not uploading stats: no statWriteNeeded (cont %i) will NOT retry.\n");
-    controllerStatData[param_1].playerStats[0].onlineStatWritePending = false;
+    controllerStatData[controllerIndex].playerStats[0].onlineStatWritePending = false;
     return;
   }
-  if (controllerStatData[param_1].writeStatsBufferInUse != false) {
+  if (controllerStatData[controllerIndex].writeStatsBufferInUse != false) {
     Com_Printf(6,"Not uploading stats: writeStatsBufferInUse (cont %i) will NOT retry.\n");
     return;
   }
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   if (bVar1) {
-    bVar1 = Live_IsUserSignedInToDemonware(param_1);
+    bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
     if (bVar1) {
-      LiveStorage_UploadStats_Internal(param_1);
+      LiveStorage_UploadStats_Internal(controllerIndex);
       return;
     }
-    pcVar3 = "Not uploading stats: not connected to Demon Ware (cont %i) will retry.\n";
+    fmt = "Not uploading stats: not connected to Demon Ware (cont %i) will retry.\n";
   }
   else {
-    pcVar3 = "Not uploading stats: not connected to live (cont %i) will retry.\n";
+    fmt = "Not uploading stats: not connected to live (cont %i) will retry.\n";
   }
-  Com_Printf(6,pcVar3);
-  controllerStatData[param_1].playerStats[0].onlineStatWritePending = true;
+  Com_Printf(6,fmt);
+  controllerStatData[controllerIndex].playerStats[0].onlineStatWritePending = true;
   return;
 }
 
 
 // 1413BBBC0  LiveStorage_RequestOnlineStatsUpload  (qcommon/com_storage_upload.cpp:771)
 
-void __cdecl LiveStorage_RequestOnlineStatsUpload(int param_1)
+void __cdecl LiveStorage_RequestOnlineStatsUpload(int controllerIndex)
 
 {
   Com_Printf(0x10,"Requesting online stats upload\n");
-  controllerStatData[param_1].playerStats[0].onlineStatWritePending = true;
+  controllerStatData[controllerIndex].playerStats[0].onlineStatWritePending = true;
   return;
 }
 

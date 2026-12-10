@@ -23,7 +23,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<LUIElement_*>(LUIElement **param_1)
+void __cdecl UNUSED_VAR<LUIElement_*>(LUIElement **__formal)
 
 {
   return;
@@ -41,7 +41,7 @@ void __cdecl UNUSED_VAR<LUIElement_*>(LUIElement **param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-ushort __cdecl LUI_Render_ChooseSamplerState(LUIQuadUV *param_1,LUIElement *param_2)
+ushort __cdecl LUI_Render_ChooseSamplerState(LUIQuadUV *uv,LUIElement *element)
 
 {
   float fVar1;
@@ -55,24 +55,24 @@ ushort __cdecl LUI_Render_ChooseSamplerState(LUIQuadUV *param_1,LUIElement *para
   ushort uVar9;
   
   uVar8 = 0;
-  if (param_1->mode == MIN_MAX) {
-    fVar1 = (param_1->minMax).uMin;
+  if (uv->mode == MIN_MAX) {
+    fVar1 = (uv->minMax).uMin;
     uVar9 = 0;
     if ((((0.0 <= fVar1) && (uVar9 = uVar8, fVar1 <= 1.0)) &&
-        (fVar1 = (param_1->minMax).uMax, 0.0 <= fVar1)) && (fVar1 <= 1.0)) {
+        (fVar1 = (uv->minMax).uMax, 0.0 <= fVar1)) && (fVar1 <= 1.0)) {
       uVar9 = 0x80;
     }
-    fVar1 = (param_1->minMax).vMin;
+    fVar1 = (uv->minMax).vMin;
     if (((0.0 <= fVar1) && (fVar1 <= 1.0)) &&
-       ((fVar1 = (param_1->minMax).vMax, 0.0 <= fVar1 && (fVar1 <= 1.0)))) {
+       ((fVar1 = (uv->minMax).vMax, 0.0 <= fVar1 && (fVar1 <= 1.0)))) {
       uVar9 = uVar9 | 0x100;
     }
   }
   else {
     uVar9 = 0x180;
   }
-  LVar2 = param_2->usageFlags;
-  bVar6 = LUIElement_IsImageLike(param_2);
+  LVar2 = element->usageFlags;
+  bVar6 = LUIElement_IsImageLike(element);
   iVar7 = 2;
   if ((bVar6) && (iVar7 = 2, ((byte)(LVar2 >> 0x19) & 1) != 0)) {
     iVar7 = 1;
@@ -84,8 +84,8 @@ ushort __cdecl LUI_Render_ChooseSamplerState(LUIQuadUV *param_1,LUIElement *para
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
   if ((s_rttDepth != 0) && (s_rttStack[s_rttDepth - 1] != '\0')) {
-    bVar6 = LUIElement_IsImageLike(param_2);
-    if ((bVar6) && (pGVar4 = (param_2->field36_0x110).imageData.image, pGVar4 != (GfxImage *)0x0)) {
+    bVar6 = LUIElement_IsImageLike(element);
+    if ((bVar6) && (pGVar4 = (element->field36_0x110).imageData.image, pGVar4 != (GfxImage *)0x0)) {
       GVar3 = pGVar4->format;
       if ((GVar3 - GFX_PF_R8 < 3) || (GVar3 == GFX_PF_BC4)) {
         bVar6 = true;
@@ -121,11 +121,11 @@ ushort __cdecl LUI_Render_ChooseSamplerState(LUIQuadUV *param_1,LUIElement *para
 
 void __cdecl
 LUI_QuadCache_AddDrawListCommand<unsigned_char>
-          (LocalClientNum_t param_1,_func___cdecl_void_uchar_ptr *param_2,uchar *param_3)
+          (LocalClientNum_t localClientNum,_func___cdecl_void_uchar_ptr *function,uchar *data)
 
 {
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,(_func___cdecl_void_void_ptr *)param_2,param_3,1,1);
+            (localClientNum,(_func___cdecl_void_void_ptr *)function,data,1,1);
   return;
 }
 
@@ -136,12 +136,13 @@ LUI_QuadCache_AddDrawListCommand<unsigned_char>
 
 void __cdecl
 LUI_QuadCache_AddDrawListCommand<LUIElementPixelGridSettings>
-          (LocalClientNum_t param_1,_func___cdecl_void_LUIElementPixelGridSettings_ptr *param_2,
-          LUIElementPixelGridSettings *param_3)
+          (LocalClientNum_t localClientNum,
+          _func___cdecl_void_LUIElementPixelGridSettings_ptr *function,
+          LUIElementPixelGridSettings *data)
 
 {
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,(_func___cdecl_void_void_ptr *)param_2,param_3,5,1);
+            (localClientNum,(_func___cdecl_void_void_ptr *)function,data,5,1);
   return;
 }
 
@@ -154,12 +155,12 @@ LUI_QuadCache_AddDrawListCommand<LUIElementPixelGridSettings>
 
 void __cdecl
 LUI_QuadCache_AddDrawListCommand<LUIRenderMaskParams>
-          (LocalClientNum_t param_1,_func___cdecl_void_LUIRenderMaskParams_ptr *param_2,
-          LUIRenderMaskParams *param_3)
+          (LocalClientNum_t localClientNum,_func___cdecl_void_LUIRenderMaskParams_ptr *function,
+          LUIRenderMaskParams *data)
 
 {
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,(_func___cdecl_void_void_ptr *)param_2,param_3,0x48,8);
+            (localClientNum,(_func___cdecl_void_void_ptr *)function,data,0x48,8);
   return;
 }
 
@@ -170,12 +171,12 @@ LUI_QuadCache_AddDrawListCommand<LUIRenderMaskParams>
 
 void __cdecl
 LUI_QuadCache_AddDrawListCommand<StencilRect>
-          (LocalClientNum_t param_1,_func___cdecl_void_StencilRect_ptr *param_2,StencilRect *param_3
-          )
+          (LocalClientNum_t localClientNum,_func___cdecl_void_StencilRect_ptr *function,
+          StencilRect *data)
 
 {
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,(_func___cdecl_void_void_ptr *)param_2,param_3,0x10,4);
+            (localClientNum,(_func___cdecl_void_void_ptr *)function,data,0x10,4);
   return;
 }
 
@@ -185,35 +186,35 @@ LUI_QuadCache_AddDrawListCommand<StencilRect>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_Render_ApplyParallax(vec4_t *param_1,vec4_t *param_2,float *param_3)
+void __cdecl LUI_Render_ApplyParallax(vec4_t *inPosition,vec4_t *outPosition,float *overrideAmount)
 
 {
-  float fVar1;
+  float parallaxAmount;
   undefined1 auStackY_98 [32];
   tmat44_t<vec4_t> local_68;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == param_2) {
+  if (inPosition == outPosition) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(&inPosition != &outPosition)","%s");
   }
-  if (param_3 == (float *)0x0) {
-    fVar1 = LUI_Render_GetCurrentParallaxAmount();
+  if (overrideAmount == (float *)0x0) {
+    parallaxAmount = LUI_Render_GetCurrentParallaxAmount();
   }
   else {
-    fVar1 = *param_3;
+    parallaxAmount = *overrideAmount;
   }
-  if (fVar1 <= 0.0) {
-    param_2->v[0] = param_1->v[0];
-    param_2->v[1] = param_1->v[1];
-    param_2->v[2] = param_1->v[2];
-    param_2->v[3] = param_1->v[3];
+  if (parallaxAmount <= 0.0) {
+    outPosition->v[0] = inPosition->v[0];
+    outPosition->v[1] = inPosition->v[1];
+    outPosition->v[2] = inPosition->v[2];
+    outPosition->v[3] = inPosition->v[3];
   }
   else {
-    LUI_GetCurrentParallaxMatrix(fVar1,&local_68);
-    LUI_Matrix_MultiplyVector(&local_68,param_1,param_2);
+    LUI_GetCurrentParallaxMatrix(parallaxAmount,&local_68);
+    LUI_Matrix_MultiplyVector(&local_68,inPosition,outPosition);
   }
   return;
 }
@@ -224,22 +225,20 @@ void __cdecl LUI_Render_ApplyParallax(vec4_t *param_1,vec4_t *param_2,float *par
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl LUI_RenderImmediate_SetMask(LUIRenderMaskParams *param_1)
+void __cdecl LUI_RenderImmediate_SetMask(LUIRenderMaskParams *data)
 
 {
-  if (param_1->renderMaskPushCount == 0) {
+  if (data->renderMaskPushCount == 0) {
     R_AddCmdSetFirstUIMask
-              ((param_1->maskBounds).v[0],(param_1->maskBounds).v[1],param_1->maskWidth,
-               param_1->maskHeight,param_1->maskRotation,param_1->alphaScale,param_1->alphaOffset,
-               param_1->maskUMin,param_1->maskVMin,param_1->maskUMax,param_1->maskVMax,
-               &param_1->viewportSize,param_1->image);
+              ((data->maskBounds).v[0],(data->maskBounds).v[1],data->maskWidth,data->maskHeight,
+               data->maskRotation,data->alphaScale,data->alphaOffset,data->maskUMin,data->maskVMin,
+               data->maskUMax,data->maskVMax,&data->viewportSize,data->image);
   }
-  else if (param_1->renderMaskPushCount == 1) {
+  else if (data->renderMaskPushCount == 1) {
     R_AddCmdSetSecondUIMask
-              ((param_1->maskBounds).v[0],(param_1->maskBounds).v[1],param_1->maskWidth,
-               param_1->maskHeight,param_1->maskRotation,param_1->alphaScale,param_1->alphaOffset,
-               param_1->maskUMin,param_1->maskVMin,param_1->maskUMax,param_1->maskVMax,
-               &param_1->viewportSize,param_1->image);
+              ((data->maskBounds).v[0],(data->maskBounds).v[1],data->maskWidth,data->maskHeight,
+               data->maskRotation,data->alphaScale,data->alphaOffset,data->maskUMin,data->maskVMin,
+               data->maskUMax,data->maskVMax,&data->viewportSize,data->image);
     return;
   }
   return;
@@ -256,14 +255,15 @@ void __cdecl LUI_RenderImmediate_SetMask(LUIRenderMaskParams *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-LUI_Render_PushMask(LocalClientNum_t param_1,float param_2,float param_3,float param_4,float param_5
-                   ,float param_6,float param_7,float param_8,bool param_9,float param_10,
-                   float param_11,float param_12,float param_13,vec2_t *param_14,GfxImage *param_15)
+LUI_Render_PushMask(LocalClientNum_t localClientNum,float maskCenterX,float maskCenterY,
+                   float maskWidth,float maskHeight,float maskRotation,float alphaScale,
+                   float alphaOffset,bool applyParallax,float maskUMin,float maskVMin,float maskUMax
+                   ,float maskVMax,vec2_t *viewportSize,GfxImage *image)
 
 {
   bool bVar1;
+  float parallaxAmount;
   float fVar2;
-  float fVar3;
   undefined1 auStackY_128 [32];
   int local_f8;
   vec4_t local_f4;
@@ -285,25 +285,26 @@ LUI_Render_PushMask(LocalClientNum_t param_1,float param_2,float param_3,float p
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
   bVar1 = LUI_IsInBuildDrawList();
   if (bVar1) {
-    local_c0 = *param_14;
-    local_dc = param_6;
-    local_d4 = param_8;
-    local_cc = param_11;
-    local_d8 = param_7;
-    local_c4 = param_13;
-    local_d0 = param_10;
-    local_c8 = param_12;
-    local_f4.v[0] = param_2 - param_4 * 0.5;
-    local_f4.v[1] = param_3 - param_5 * 0.5;
-    fVar3 = 0.0;
+    local_c0 = *viewportSize;
+    local_dc = maskRotation;
+    local_d4 = alphaOffset;
+    local_cc = maskVMin;
+    local_d8 = alphaScale;
+    local_c4 = maskVMax;
+    local_d0 = maskUMin;
+    local_c8 = maskUMax;
+    local_f4.v[0] = maskCenterX - maskWidth * 0.5;
+    local_f4.v[1] = maskCenterY - maskHeight * 0.5;
+    fVar2 = 0.0;
     local_f4.v[3] = 1.0;
-    local_e0 = param_5;
+    local_e0 = maskHeight;
     local_f4.v[2] = 0.0;
     local_f8 = s_RenderMaskPushCount;
-    local_b8 = param_15;
-    local_e4 = param_4;
-    if ((param_9) && (fVar2 = LUI_Render_GetCurrentParallaxAmount(), fVar3 < fVar2)) {
-      LUI_GetCurrentParallaxMatrix(fVar2,&local_98);
+    local_b8 = image;
+    local_e4 = maskWidth;
+    if ((applyParallax) &&
+       (parallaxAmount = LUI_Render_GetCurrentParallaxAmount(), fVar2 < parallaxAmount)) {
+      LUI_GetCurrentParallaxMatrix(parallaxAmount,&local_98);
       LUI_Matrix_MultiplyVector(&local_98,&local_f4,&local_a8);
       local_f4.v[0] = local_a8.v[0];
       local_f4.v[1] = local_a8.v[1];
@@ -311,8 +312,8 @@ LUI_Render_PushMask(LocalClientNum_t param_1,float param_2,float param_3,float p
       local_f4.v[3] = local_a8.v[3];
     }
     if ((uint)s_RenderMaskPushCount < 2) {
-      LUI_QuadCache_AddDrawListCommandInternal(param_1,LUI_RenderImmediate_SetMask,&local_f8,0x48,8)
-      ;
+      LUI_QuadCache_AddDrawListCommandInternal
+                (localClientNum,LUI_RenderImmediate_SetMask,&local_f8,0x48,8);
       s_RenderMaskPushCount = s_RenderMaskPushCount + 1;
     }
     return;
@@ -328,11 +329,11 @@ LUI_Render_PushMask(LocalClientNum_t param_1,float param_2,float param_3,float p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Render_PopMask(LocalClientNum_t param_1)
+void __cdecl LUI_Render_PopMask(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  code *pcVar2;
+  code *function;
   
   bVar1 = LUI_IsInBuildDrawList();
   if (!bVar1) {
@@ -342,15 +343,15 @@ void __cdecl LUI_Render_PopMask(LocalClientNum_t param_1)
   }
   if (0 < s_RenderMaskPushCount) {
     if (s_RenderMaskPushCount == 1) {
-      pcVar2 = R_AddCmdClearFirstUIMask;
+      function = R_AddCmdClearFirstUIMask;
     }
     else {
       if (s_RenderMaskPushCount != 2) {
         return;
       }
-      pcVar2 = R_AddCmdClearSecondUIMask;
+      function = R_AddCmdClearSecondUIMask;
     }
-    LUI_QuadCache_AddDrawListCommand(param_1,pcVar2);
+    LUI_QuadCache_AddDrawListCommand(localClientNum,function);
     s_RenderMaskPushCount = s_RenderMaskPushCount + -1;
     return;
   }
@@ -382,7 +383,7 @@ void __cdecl LUI_Render_ClearMask(void)
 // 142634120  LUI_Render_PushParallaxEnabled  (lui/lui_render.cpp:362)
 // global s_currentParallax register:00000010 HighGlobal uchar (1)
 
-void __cdecl LUI_Render_PushParallaxEnabled(uchar param_1)
+void __cdecl LUI_Render_PushParallaxEnabled(uchar value)
 
 {
   bool bVar1;
@@ -404,7 +405,7 @@ void __cdecl LUI_Render_PushParallaxEnabled(uchar param_1)
   if (s_currentParallax != 0) {
     fVar2 = *(float *)(s_blendModeStack + (ulonglong)s_currentParallax * 4 + 4);
   }
-  s_parallaxAmount[s_currentParallax] = (float)param_1 * 0.078431375 + fVar2;
+  s_parallaxAmount[s_currentParallax] = (float)value * 0.078431375 + fVar2;
   return;
 }
 
@@ -506,12 +507,12 @@ bool __cdecl LUI_IsParallaxEnabled(void)
 
 // 14262F060  LUI_RenderImmediate_SetPixelGrid  (lui/lui_render.cpp:410)
 
-void __cdecl LUI_RenderImmediate_SetPixelGrid(LUIElementPixelGridSettings *param_1)
+void __cdecl LUI_RenderImmediate_SetPixelGrid(LUIElementPixelGridSettings *settings)
 
 {
   R_AddCmdSetUIPixelGrid
-            (param_1->blockWidth,param_1->blockHeight,param_1->gutterWidth,param_1->gutterHeight,
-             (float)param_1->contrast * 0.003921569);
+            (settings->blockWidth,settings->blockHeight,settings->gutterWidth,settings->gutterHeight
+             ,(float)settings->contrast * 0.003921569);
   return;
 }
 
@@ -521,7 +522,7 @@ void __cdecl LUI_RenderImmediate_SetPixelGrid(LUIElementPixelGridSettings *param
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-LUI_Render_ApplyPixelGrid(LocalClientNum_t param_1,LUIElementPixelGridSettings *param_2)
+LUI_Render_ApplyPixelGrid(LocalClientNum_t localClientNum,LUIElementPixelGridSettings *settings)
 
 {
   bool bVar1;
@@ -532,7 +533,8 @@ LUI_Render_ApplyPixelGrid(LocalClientNum_t param_1,LUIElementPixelGridSettings *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x1a2,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  LUI_QuadCache_AddDrawListCommandInternal(param_1,LUI_RenderImmediate_SetPixelGrid,param_2,5,1);
+  LUI_QuadCache_AddDrawListCommandInternal
+            (localClientNum,LUI_RenderImmediate_SetPixelGrid,settings,5,1);
   return;
 }
 
@@ -542,7 +544,7 @@ LUI_Render_ApplyPixelGrid(LocalClientNum_t param_1,LUIElementPixelGridSettings *
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Render_ClearPixelGrid(LocalClientNum_t param_1)
+void __cdecl LUI_Render_ClearPixelGrid(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -565,7 +567,7 @@ void __cdecl LUI_Render_ClearPixelGrid(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
     }
     LUI_QuadCache_AddDrawListCommandInternal
-              (param_1,LUI_RenderImmediate_SetPixelGrid,&local_res10,5,1);
+              (localClientNum,LUI_RenderImmediate_SetPixelGrid,&local_res10,5,1);
     s_numPixelGridSettingsActive = 0;
   }
   return;
@@ -582,7 +584,7 @@ void __cdecl LUI_Render_ClearPixelGrid(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Render_PushPixelGrid(LocalClientNum_t param_1,LUIElement *param_2)
+void __cdecl LUI_Render_PushPixelGrid(LocalClientNum_t localClientNum,LUIElement *element)
 
 {
   uchar uVar1;
@@ -590,7 +592,7 @@ void __cdecl LUI_Render_PushPixelGrid(LocalClientNum_t param_1,LUIElement *param
   uchar uVar3;
   bool bVar4;
   int iVar5;
-  LUIElementPixelGridSettings *pLVar6;
+  LUIElementPixelGridSettings *settings;
   
   bVar4 = LUI_IsInBuildDrawList();
   if (!bVar4) {
@@ -605,16 +607,16 @@ void __cdecl LUI_Render_PushPixelGrid(LocalClientNum_t param_1,LUIElement *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"(s_numPixelGridSettingsActive < 4)","%s");
   }
-  pLVar6 = s_pixelGridSettingsStack + iVar5;
-  uVar1 = (param_2->pixelGrid).blockHeight;
-  uVar2 = (param_2->pixelGrid).gutterWidth;
-  uVar3 = (param_2->pixelGrid).gutterHeight;
-  pLVar6->blockWidth = (param_2->pixelGrid).blockWidth;
-  pLVar6->blockHeight = uVar1;
-  pLVar6->gutterWidth = uVar2;
-  pLVar6->gutterHeight = uVar3;
-  s_pixelGridSettingsStack[iVar5].contrast = (param_2->pixelGrid).contrast;
-  LUI_Render_ApplyPixelGrid(param_1,pLVar6);
+  settings = s_pixelGridSettingsStack + iVar5;
+  uVar1 = (element->pixelGrid).blockHeight;
+  uVar2 = (element->pixelGrid).gutterWidth;
+  uVar3 = (element->pixelGrid).gutterHeight;
+  settings->blockWidth = (element->pixelGrid).blockWidth;
+  settings->blockHeight = uVar1;
+  settings->gutterWidth = uVar2;
+  settings->gutterHeight = uVar3;
+  s_pixelGridSettingsStack[iVar5].contrast = (element->pixelGrid).contrast;
+  LUI_Render_ApplyPixelGrid(localClientNum,settings);
   return;
 }
 
@@ -624,7 +626,7 @@ void __cdecl LUI_Render_PushPixelGrid(LocalClientNum_t param_1,LUIElement *param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Render_PopPixelGrid(LocalClientNum_t param_1)
+void __cdecl LUI_Render_PopPixelGrid(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -659,14 +661,15 @@ void __cdecl LUI_Render_PopPixelGrid(LocalClientNum_t param_1)
                            ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
       }
       LUI_QuadCache_AddDrawListCommandInternal
-                (param_1,LUI_RenderImmediate_SetPixelGrid,&local_res10,5,1);
+                (localClientNum,LUI_RenderImmediate_SetPixelGrid,&local_res10,5,1);
       s_numPixelGridSettingsActive = 0;
       return;
     }
   }
   else {
     s_numPixelGridSettingsActive = s_numPixelGridSettingsActive + -1;
-    LUI_Render_ApplyPixelGrid(param_1,s_pixelGridSettingsStack + s_numPixelGridSettingsActive);
+    LUI_Render_ApplyPixelGrid
+              (localClientNum,s_pixelGridSettingsStack + s_numPixelGridSettingsActive);
   }
   return;
 }
@@ -694,7 +697,7 @@ void __cdecl LUI_Render_ClearUnitScale(void)
 // 142634A80  LUI_Render_PushUnitScale  (lui/lui_render.cpp:469)
 // global s_numUnitScaleActive 154c35784 HighGlobal int (4)
 
-void __cdecl LUI_Render_PushUnitScale(float param_1)
+void __cdecl LUI_Render_PushUnitScale(float unitScale)
 
 {
   bool bVar1;
@@ -716,7 +719,7 @@ void __cdecl LUI_Render_PushUnitScale(float param_1)
   }
   lVar3 = (longlong)s_numUnitScaleActive;
   s_numUnitScaleActive = iVar2;
-  s_unitScaleStack[lVar3] = param_1;
+  s_unitScaleStack[lVar3] = unitScale;
   return;
 }
 
@@ -776,7 +779,7 @@ float __cdecl LUI_Render_GetCurrentUnitScale(void)
 // 14262F1B0  LUI_Render_ApplyGlitch  (lui/lui_render.cpp:507)
 // global s_glitchAmount 154c357ac HighGlobal float (4)
 
-void __cdecl LUI_Render_ApplyGlitch(float param_1,float param_2)
+void __cdecl LUI_Render_ApplyGlitch(float intensity,float unitScale)
 
 {
   undefined1 auVar1 [16];
@@ -790,8 +793,8 @@ void __cdecl LUI_Render_ApplyGlitch(float param_1,float param_2)
   undefined1 auVar9 [16];
   float fVar10;
   
-  if (s_glitchAmount != param_1) {
-    s_glitchAmount = param_1;
+  if (s_glitchAmount != intensity) {
+    s_glitchAmount = intensity;
     iVar3 = Sys_Milliseconds();
     if (((iVar3 % 0x226 < 500) && (iVar3 % 800 < 700)) && (iVar3 % 0x9c4 < 0x8fc)) {
       iVar4 = rand();
@@ -815,17 +818,17 @@ void __cdecl LUI_Render_ApplyGlitch(float param_1,float param_2)
     }
     auVar9 = SUB6416(ZEXT464(0x3f800000),0);
     if (0x125c < iVar3 % 0x1324) {
-      auVar1 = vminss_avx(ZEXT416((uint)(param_1 * 1.5)),auVar9);
-      param_1 = auVar1._0_4_;
+      auVar1 = vminss_avx(ZEXT416((uint)(intensity * 1.5)),auVar9);
+      intensity = auVar1._0_4_;
     }
-    auVar1 = vmaxss_avx(ZEXT416((uint)((fVar10 + 0.1) * param_2 * 85.0)),auVar9);
+    auVar1 = vmaxss_avx(ZEXT416((uint)((fVar10 + 0.1) * unitScale * 85.0)),auVar9);
     auVar6 = SUB6416(ZEXT464(0x437f0000),0);
     auVar2 = vminss_avx(auVar1,auVar6);
-    auVar1 = vmaxss_avx(ZEXT416((uint)((fVar8 + 0.1) * param_2 * 85.0)),auVar9);
-    auVar9 = vmaxss_avx(ZEXT416((uint)(fVar7 * param_2)),auVar9);
+    auVar1 = vmaxss_avx(ZEXT416((uint)((fVar8 + 0.1) * unitScale * 85.0)),auVar9);
+    auVar9 = vmaxss_avx(ZEXT416((uint)(fVar7 * unitScale)),auVar9);
     auVar1 = vminss_avx(auVar1,auVar6);
     auVar9 = vminss_avx(auVar9,auVar6);
-    fVar7 = (fVar5 * 2.0 + 0.1) * param_2;
+    fVar7 = (fVar5 * 2.0 + 0.1) * unitScale;
     if (fVar10 + 0.1 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x22b,
@@ -841,7 +844,7 @@ void __cdecl LUI_Render_ApplyGlitch(float param_1,float param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x22d,
                          ASSERT_TYPE_ASSERT,"(outMaskPitch > 0.f)","%s");
     }
-    R_AddCmdSetUIGlitch((uchar)(int)(param_1 * 255.0),(uchar)(int)auVar2._0_4_,
+    R_AddCmdSetUIGlitch((uchar)(int)(intensity * 255.0),(uchar)(int)auVar2._0_4_,
                         (uchar)(int)auVar1._0_4_,(uchar)(int)auVar9._0_4_,fVar7);
   }
   return;
@@ -864,7 +867,7 @@ void __cdecl LUI_RenderImmediate_ClearGlitch(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Render_ClearGlitch(LocalClientNum_t param_1)
+void __cdecl LUI_Render_ClearGlitch(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -875,7 +878,7 @@ void __cdecl LUI_Render_ClearGlitch(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x23b,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  LUI_QuadCache_AddDrawListCommand(param_1,LUI_RenderImmediate_ClearGlitch);
+  LUI_QuadCache_AddDrawListCommand(localClientNum,LUI_RenderImmediate_ClearGlitch);
   s_glitchAmount = 0.0;
   s_numGlitchSettingsActive = 0;
   return;
@@ -885,7 +888,7 @@ void __cdecl LUI_Render_ClearGlitch(LocalClientNum_t param_1)
 // 142633D80  LUI_Render_PushGlitch  (lui/lui_render.cpp:579)
 // global s_numGlitchSettingsActive 154c35794 HighGlobal int (4)
 
-void __cdecl LUI_Render_PushGlitch(float param_1)
+void __cdecl LUI_Render_PushGlitch(float glitchAmount)
 
 {
   bool bVar1;
@@ -904,7 +907,7 @@ void __cdecl LUI_Render_PushGlitch(float param_1)
   }
   lVar2 = (longlong)s_numGlitchSettingsActive;
   s_numGlitchSettingsActive = s_numGlitchSettingsActive + 1;
-  s_glitchSettingsStack[lVar2] = param_1;
+  s_glitchSettingsStack[lVar2] = glitchAmount;
   return;
 }
 
@@ -1034,19 +1037,19 @@ bool __cdecl LUI_Render_GetAsyncRenderSuspended(void)
 // global s_curColorOp 154c357ec HighGlobal float (4)
 // global s_curColorOp unique:00023d00 HighGlobal LUIColorOpData (8)
 
-void __cdecl LUI_Render_ApplyColorOp(LUIColorOpData *param_1)
+void __cdecl LUI_Render_ApplyColorOp(LUIColorOpData *colorOp)
 
 {
-  if (param_1 == (LUIColorOpData *)0x0) {
+  if (colorOp == (LUIColorOpData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x281,
                        ASSERT_TYPE_ASSERT,"(colorOp)","%s");
   }
-  if ((s_curColorOp.op == param_1->op) && (s_curColorOp.param == param_1->param)) {
+  if ((s_curColorOp.op == colorOp->op) && (s_curColorOp.param == colorOp->param)) {
     return;
   }
-  s_curColorOp = *param_1;
-  R_AddCmdSetUIColorOp(s_curColorOp.op,param_1->param);
+  s_curColorOp = *colorOp;
+  R_AddCmdSetUIColorOp(s_curColorOp.op,colorOp->param);
   return;
 }
 
@@ -1068,7 +1071,7 @@ void __cdecl LUI_RenderImmediate_ClearColorOp(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Render_ClearColorOp(LocalClientNum_t param_1)
+void __cdecl LUI_Render_ClearColorOp(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -1079,7 +1082,7 @@ void __cdecl LUI_Render_ClearColorOp(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x294,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  LUI_QuadCache_AddDrawListCommand(param_1,LUI_RenderImmediate_ClearColorOp);
+  LUI_QuadCache_AddDrawListCommand(localClientNum,LUI_RenderImmediate_ClearColorOp);
   s_curColorOp = s_nullColorOp;
   s_numColorOpSettingsActive = 0;
   return;
@@ -1089,7 +1092,7 @@ void __cdecl LUI_Render_ClearColorOp(LocalClientNum_t param_1)
 // 142633B70  LUI_Render_PushColorOp  (lui/lui_render.cpp:668)
 // global s_numColorOpSettingsActive 154c357c4 HighGlobal int (4)
 
-void __cdecl LUI_Render_PushColorOp(LUIColorOpData *param_1)
+void __cdecl LUI_Render_PushColorOp(LUIColorOpData *colorOp)
 
 {
   bool bVar1;
@@ -1112,7 +1115,7 @@ void __cdecl LUI_Render_PushColorOp(LUIColorOpData *param_1)
   }
   lVar2 = (longlong)s_numColorOpSettingsActive;
   s_numColorOpSettingsActive = s_numColorOpSettingsActive + 1;
-  s_ColorOpSettingsStack[lVar2] = *param_1;
+  s_ColorOpSettingsStack[lVar2] = *colorOp;
   return;
 }
 
@@ -1187,7 +1190,7 @@ void __cdecl LUI_RenderImmediate_ClearBlur(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Render_ClearBlur(LocalClientNum_t param_1)
+void __cdecl LUI_Render_ClearBlur(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -1198,7 +1201,7 @@ void __cdecl LUI_Render_ClearBlur(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x2c1,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  LUI_QuadCache_AddDrawListCommand(param_1,LUI_RenderImmediate_ClearBlur);
+  LUI_QuadCache_AddDrawListCommand(localClientNum,LUI_RenderImmediate_ClearBlur);
   s_blurAmount = 0.0;
   s_numBlurSettingsActive = 0;
   return;
@@ -1208,7 +1211,7 @@ void __cdecl LUI_Render_ClearBlur(LocalClientNum_t param_1)
 // 142633A80  LUI_Render_PushBlur  (lui/lui_render.cpp:713)
 // global s_numBlurSettingsActive 154c357f8 HighGlobal int (4)
 
-void __cdecl LUI_Render_PushBlur(float param_1)
+void __cdecl LUI_Render_PushBlur(float amount)
 
 {
   bool bVar1;
@@ -1227,7 +1230,7 @@ void __cdecl LUI_Render_PushBlur(float param_1)
   }
   lVar2 = (longlong)s_numBlurSettingsActive;
   s_numBlurSettingsActive = s_numBlurSettingsActive + 1;
-  s_blurSettingsStack[lVar2] = param_1;
+  s_blurSettingsStack[lVar2] = amount;
   return;
 }
 
@@ -1291,7 +1294,7 @@ void __cdecl LUI_Render_ClearScopeIndex(void)
 // 1426345F0  LUI_Render_PushScopeIndex  (lui/lui_render.cpp:750)
 // global s_numScopeIndexSettingsActive 154c35804 HighGlobal int (4)
 
-void __cdecl LUI_Render_PushScopeIndex(int param_1)
+void __cdecl LUI_Render_PushScopeIndex(int index)
 
 {
   bool bVar1;
@@ -1308,14 +1311,14 @@ void __cdecl LUI_Render_PushScopeIndex(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x2f0,
                        ASSERT_TYPE_ASSERT,"(s_numScopeIndexSettingsActive < 4)","%s");
   }
-  if (1 < (uint)param_1) {
+  if (1 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x2f1,
                        ASSERT_TYPE_ASSERT,"(index >= 0 && index < 2)","%s");
   }
   lVar2 = (longlong)s_numScopeIndexSettingsActive;
   s_numScopeIndexSettingsActive = s_numScopeIndexSettingsActive + 1;
-  s_scopeIndexSettingsStack[lVar2] = param_1;
+  s_scopeIndexSettingsStack[lVar2] = index;
   return;
 }
 
@@ -1362,7 +1365,7 @@ void __cdecl LUI_Render_PopScopeIndex(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUI_Render_SendSpinnerRenderCommand(vec2_t *param_1)
+void __cdecl LUI_Render_SendSpinnerRenderCommand(vec2_t *verts)
 
 {
   ushort uVar1;
@@ -1373,17 +1376,17 @@ void __cdecl LUI_Render_SendSpinnerRenderCommand(vec2_t *param_1)
   dvar_t *pdVar6;
   int iVar7;
   int iVar8;
-  GfxImage *pGVar9;
-  int iVar10;
-  uint uVar11;
+  GfxImage *image;
+  int iVar9;
+  uint uVar10;
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
+  float fVar13;
   float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
+  undefined1 auVar15 [64];
+  float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
   undefined1 auStackY_d8 [32];
   vec2_t local_98;
   float local_90;
@@ -1395,12 +1398,12 @@ void __cdecl LUI_Render_SendSpinnerRenderCommand(vec2_t *param_1)
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pGVar9 = LUI_CoD_GetSpinnerMaterial();
+  image = LUI_CoD_GetSpinnerMaterial();
   pdVar5 = DCONST_DVARFLT_lui_streaming_spinner_width;
-  fVar14 = 0.5;
-  fVar18 = (param_1[2].v[0] - param_1->v[0]) * 0.5 + param_1->v[0];
-  fVar15 = (*(float *)((longlong)param_1 + 0x14) - param_1->v[1]) * 0.5 + param_1->v[1];
-  fVar17 = (float)vidConfig.displayHeight * 0.0013888889;
+  fVar13 = 0.5;
+  fVar17 = (verts[2].v[0] - verts->v[0]) * 0.5 + verts->v[0];
+  fVar14 = (*(float *)((longlong)verts + 0x14) - verts->v[1]) * 0.5 + verts->v[1];
+  fVar16 = (float)vidConfig.displayHeight * 0.0013888889;
   if (DCONST_DVARFLT_lui_streaming_spinner_width == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1408,7 +1411,7 @@ void __cdecl LUI_Render_SendSpinnerRenderCommand(vec2_t *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_lui_streaming_spinner_width);
   pdVar6 = DCONST_DVARFLT_lui_streaming_spinner_height;
-  fVar19 = fVar17 * (pdVar5->current).value;
+  fVar18 = fVar16 * (pdVar5->current).value;
   if (DCONST_DVARFLT_lui_streaming_spinner_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1416,11 +1419,11 @@ void __cdecl LUI_Render_SendSpinnerRenderCommand(vec2_t *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_lui_streaming_spinner_height);
   pdVar5 = DCONST_DVARINT_lui_streaming_spinner_frame_count;
-  local_84 = fVar17 * (pdVar6->current).value * fVar14;
-  local_98.v[1] = fVar15 - local_84;
-  local_98.v[0] = fVar18 - fVar19 * fVar14;
-  local_90 = fVar19 * fVar14 + fVar18;
-  local_84 = local_84 + fVar15;
+  local_84 = fVar16 * (pdVar6->current).value * fVar13;
+  local_98.v[1] = fVar14 - local_84;
+  local_98.v[0] = fVar17 - fVar18 * fVar13;
+  local_90 = fVar18 * fVar13 + fVar17;
+  local_84 = local_84 + fVar14;
   local_8c = local_98.v[1];
   local_88 = local_90;
   local_80 = local_98.v[0];
@@ -1432,27 +1435,27 @@ void __cdecl LUI_Render_SendSpinnerRenderCommand(vec2_t *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_lui_streaming_spinner_frame_count);
   pdVar6 = DCONST_DVARFLT_lui_streaming_spinner_frame_rate;
-  uVar11 = (pdVar5->current).unsignedInt;
+  uVar10 = (pdVar5->current).unsignedInt;
   if (DCONST_DVARFLT_lui_streaming_spinner_frame_rate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_lui_streaming_spinner_frame_rate);
-  auVar13._0_12_ = ZEXT812(0);
-  auVar13._12_4_ = 0;
-  auVar4 = vcvtdq2ps_avx(ZEXT416(uVar11));
-  auVar16 = ZEXT1664(auVar4);
-  auVar12._0_4_ = auVar4._0_4_ / (pdVar6->current).value;
-  auVar12._4_12_ = auVar4._4_12_;
-  auVar4 = vroundss_avx(auVar13,auVar12,2);
-  uVar11 = (uint)(auVar4._0_4_ * 1000.0);
+  auVar12._0_12_ = ZEXT812(0);
+  auVar12._12_4_ = 0;
+  auVar4 = vcvtdq2ps_avx(ZEXT416(uVar10));
+  auVar15 = ZEXT1664(auVar4);
+  auVar11._0_4_ = auVar4._0_4_ / (pdVar6->current).value;
+  auVar11._4_12_ = auVar4._4_12_;
+  auVar4 = vroundss_avx(auVar12,auVar11,2);
+  uVar10 = (uint)(auVar4._0_4_ * 1000.0);
   iVar7 = Sys_Milliseconds();
   pdVar5 = DCONST_DVARINT_lui_streaming_spinner_frame_width;
-  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(iVar7 % (int)uVar11)));
-  auVar12 = vcvtdq2ps_avx(ZEXT416(uVar11));
+  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(iVar7 % (int)uVar10)));
+  auVar11 = vcvtdq2ps_avx(ZEXT416(uVar10));
   auVar4 = vroundss_avx(ZEXT816(0) << 0x20,
-                        ZEXT416((uint)((auVar4._0_4_ * auVar16._0_4_) / auVar12._0_4_)),1);
+                        ZEXT416((uint)((auVar4._0_4_ * auVar15._0_4_) / auVar11._0_4_)),1);
   if (DCONST_DVARINT_lui_streaming_spinner_frame_width == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1467,23 +1470,23 @@ void __cdecl LUI_Render_SendSpinnerRenderCommand(vec2_t *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_lui_streaming_spinner_frame_height);
-  uVar1 = pGVar9->width;
+  uVar1 = image->width;
   iVar3 = (pdVar6->current).integer;
-  uVar2 = pGVar9->height;
+  uVar2 = image->height;
   iVar8 = (int)((longlong)(ulonglong)uVar1 / (longlong)iVar7);
   if (iVar8 < 1) {
     iVar8 = 1;
   }
-  iVar10 = (int)((longlong)(ulonglong)uVar2 / (longlong)iVar3);
-  fVar18 = (float)((int)auVar4._0_4_ % iVar8) / (float)iVar8;
-  if (iVar10 < 1) {
-    iVar10 = 1;
+  iVar9 = (int)((longlong)(ulonglong)uVar2 / (longlong)iVar3);
+  fVar17 = (float)((int)auVar4._0_4_ % iVar8) / (float)iVar8;
+  if (iVar9 < 1) {
+    iVar9 = 1;
   }
-  fVar15 = (float)((int)auVar4._0_4_ / iVar8) / (float)iVar10;
-  R_AddCmdSetCodeTexture(4,pGVar9);
+  fVar14 = (float)((int)auVar4._0_4_ / iVar8) / (float)iVar9;
+  R_AddCmdSetCodeTexture(4,image);
   R_AddCmdDrawQuadPicST
-            (&local_98,fVar18,fVar15,(float)iVar7 / (float)uVar1 + fVar18,
-             (float)iVar3 / (float)uVar2 + fVar15,&colorWhite,s_luiMaterials[1]);
+            (&local_98,fVar17,fVar14,(float)iVar7 / (float)uVar1 + fVar17,
+             (float)iVar3 / (float)uVar2 + fVar14,&colorWhite,s_luiMaterials[1]);
   return;
 }
 
@@ -1498,7 +1501,7 @@ void __cdecl LUI_Render_SendSpinnerRenderCommand(vec2_t *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-Material * __cdecl LUI_Render_GetMaterial(LUIColorSource param_1,bool param_2)
+Material * __cdecl LUI_Render_GetMaterial(LUIColorSource colorSource,bool allowUiPost)
 
 {
   uint uVar1;
@@ -1537,11 +1540,12 @@ Material * __cdecl LUI_Render_GetMaterial(LUIColorSource param_1,bool param_2)
   }
   LVar2 = s_blendModeStack[s_currentBlendMode];
   iVar4 = 0;
-  if ((DVar5 != DrawListMode_ReceivePostFX) && (iVar4 = 0, param_2)) {
+  if ((DVar5 != DrawListMode_ReceivePostFX) && (iVar4 = 0, allowUiPost)) {
     iVar4 = 1;
   }
   bVar3 = LUI_IsScopeUIStencilEnabled();
-  uVar1 = iVar4 + (-(uint)bVar3 & 2) + ((uint)param_1 + (uint)param_1 * 2 + (uint)LVar2) * 4;
+  uVar1 = iVar4 + (-(uint)bVar3 & 2) + ((uint)colorSource + (uint)colorSource * 2 + (uint)LVar2) * 4
+  ;
   if (0x47 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x344,
@@ -1556,7 +1560,7 @@ Material * __cdecl LUI_Render_GetMaterial(LUIColorSource param_1,bool param_2)
 // 1426351E0  LUI_Render_SendCommandForRTT  (lui/lui_render.cpp:845)
 // global s_useRTT 154c3581e HighGlobal bool (1)
 
-void __cdecl LUI_Render_SendCommandForRTT(bool param_1)
+void __cdecl LUI_Render_SendCommandForRTT(bool useRTT)
 
 {
   bool bVar1;
@@ -1567,7 +1571,7 @@ void __cdecl LUI_Render_SendCommandForRTT(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x34e,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInExecDrawList())","%s");
   }
-  s_useRTT = param_1;
+  s_useRTT = useRTT;
   return;
 }
 
@@ -1576,22 +1580,22 @@ void __cdecl LUI_Render_SendCommandForRTT(bool param_1)
 
 float __cdecl
 LUI_Render_CalculatePixelShapeInnerRadius
-          (vec2_t *param_1,float param_2,float param_3,float param_4,float param_5,float param_6)
+          (vec2_t *verts,float uMin,float uMax,float vMin,float vMax,float shapeWidth)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = *(float *)((longlong)param_1 + 0xc) - param_1->v[1];
-  fVar2 = *(float *)((longlong)param_1 + 0x1c) - param_1->v[1];
+  fVar1 = *(float *)((longlong)verts + 0xc) - verts->v[1];
+  fVar2 = *(float *)((longlong)verts + 0x1c) - verts->v[1];
   fVar1 = (float)fminf(SQRT(fVar1 * fVar1 +
-                            (param_1[1].v[0] - param_1->v[0]) * (param_1[1].v[0] - param_1->v[0])),
+                            (verts[1].v[0] - verts->v[0]) * (verts[1].v[0] - verts->v[0])),
                        SQRT(fVar2 * fVar2 +
-                            (param_1[3].v[0] - param_1->v[0]) * (param_1[3].v[0] - param_1->v[0])));
-  fVar2 = (float)fminf(param_3 - param_2,param_5 - param_4);
+                            (verts[3].v[0] - verts->v[0]) * (verts[3].v[0] - verts->v[0])));
+  fVar2 = (float)fminf(uMax - uMin,vMax - vMin);
   fVar3 = 1.0;
-  fVar1 = I_fclamp(fVar2 * param_6 * (2.0 / fVar1),0.0,1.0);
+  fVar1 = I_fclamp(fVar2 * shapeWidth * (2.0 / fVar1),0.0,1.0);
   return fVar3 - fVar1;
 }
 
@@ -1608,37 +1612,38 @@ LUI_Render_CalculatePixelShapeInnerRadius
 
 void __cdecl
 LUI_Render_Send2DQuadRenderCommand
-          (vec2_t *param_1,LUIQuadUV *param_2,vec4_t *param_3,GfxImage *param_4,Material *param_5,
-          float param_6,float param_7,float param_8,ushort param_9,LUIColorOpData *param_10,
-          int param_11,bool param_12,int param_13,float param_14)
+          (vec2_t *verts,LUIQuadUV *uv,vec4_t *color,GfxImage *image,Material *material,
+          float glitchAmount,float unitScale,float blurAmount,ushort samplerState,
+          LUIColorOpData *colorOp,int scopeIndex,bool applyScopeBufferWeight,int flags,
+          float extraParam)
 
 {
   bool bVar1;
-  int iVar2;
-  bool bVar3;
+  int index;
+  bool singleChannel;
+  float fVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
   float local_a8;
   float local_a4;
   float local_a0;
   float local_9c [27];
   
-  LUI_Render_ApplyGlitch(param_6,param_7);
-  if (s_blurAmount != param_8) {
-    s_blurAmount = param_8;
-    R_AddCmdSetUIBlur(0.0 < param_8,param_8);
+  LUI_Render_ApplyGlitch(glitchAmount,unitScale);
+  if (s_blurAmount != blurAmount) {
+    s_blurAmount = blurAmount;
+    R_AddCmdSetUIBlur(0.0 < blurAmount,blurAmount);
   }
-  LUI_Render_ApplyColorOp(param_10);
-  local_9c[0] = (param_2->minMax).uMin;
-  local_a4 = (param_2->minMax).uMax;
-  local_a0 = (param_2->minMax).vMin;
-  local_a8 = (param_2->minMax).vMax;
-  Image_Process2DTextureCoordsForAtlasing(param_4,local_9c,&local_a4,&local_a0,&local_a8);
-  bVar3 = false;
+  LUI_Render_ApplyColorOp(colorOp);
+  local_9c[0] = (uv->minMax).uMin;
+  local_a4 = (uv->minMax).uMax;
+  local_a0 = (uv->minMax).vMin;
+  local_a8 = (uv->minMax).vMax;
+  Image_Process2DTextureCoordsForAtlasing(image,local_9c,&local_a4,&local_a0,&local_a8);
+  singleChannel = false;
   bVar1 = LUI_IsInExecDrawList();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1646,52 +1651,51 @@ LUI_Render_Send2DQuadRenderCommand
                        ASSERT_TYPE_ASSERT,"(LUI_IsInExecDrawList())","%s");
   }
   if (s_useRTT != false) {
-    if ((param_4->format - GFX_PF_R8 < 3) || (param_4->format == GFX_PF_BC4)) {
-      bVar3 = true;
+    if ((image->format - GFX_PF_R8 < 3) || (image->format == GFX_PF_BC4)) {
+      singleChannel = true;
     }
     else {
-      bVar3 = false;
+      singleChannel = false;
     }
   }
-  R_AddCmdUISetCodeSampler(param_9,bVar3);
-  R_AddCmdSetCodeTexture(4,param_4);
-  if ((-1 < param_11) || (param_12)) {
-    iVar2 = 0;
-    if (0 < param_11) {
-      iVar2 = param_11;
+  R_AddCmdUISetCodeSampler(samplerState,singleChannel);
+  R_AddCmdSetCodeTexture(4,image);
+  if ((-1 < scopeIndex) || (applyScopeBufferWeight)) {
+    index = 0;
+    if (0 < scopeIndex) {
+      index = scopeIndex;
     }
-    R_AddCmdUISetScopeIndex(iVar2,param_12);
+    R_AddCmdUISetScopeIndex(index,applyScopeBufferWeight);
   }
-  if ((param_13 & 0x10U) != 0) {
-    fVar4 = *(float *)((longlong)param_1 + 0xc) - param_1->v[1];
-    fVar5 = *(float *)((longlong)param_1 + 0x1c) - param_1->v[1];
-    fVar6 = local_9c[0];
-    fVar7 = local_a0;
-    fVar8 = local_a4;
-    fVar9 = local_a8;
-    fVar4 = (float)fminf(SQRT(fVar4 * fVar4 +
-                              (param_1[1].v[0] - param_1->v[0]) * (param_1[1].v[0] - param_1->v[0]))
-                         ,SQRT(fVar5 * fVar5 +
-                               (param_1[3].v[0] - param_1->v[0]) * (param_1[3].v[0] - param_1->v[0])
-                              ));
-    fVar5 = (float)fminf(fVar8 - fVar6,fVar9 - fVar7);
-    fVar6 = 1.0;
-    fVar4 = I_fclamp(fVar5 * param_14 * (2.0 / fVar4),0.0,1.0);
-    R_AddCmdUISetPixelShapeParams(GFX_PIXEL_SHAPE_TYPE_CIRCLE,(fVar6 - fVar4) - 0.025,0.975);
+  if ((flags & 0x10U) != 0) {
+    fVar2 = *(float *)((longlong)verts + 0xc) - verts->v[1];
+    fVar3 = *(float *)((longlong)verts + 0x1c) - verts->v[1];
+    fVar4 = local_9c[0];
+    fVar5 = local_a0;
+    fVar6 = local_a4;
+    fVar7 = local_a8;
+    fVar2 = (float)fminf(SQRT(fVar2 * fVar2 +
+                              (verts[1].v[0] - verts->v[0]) * (verts[1].v[0] - verts->v[0])),
+                         SQRT(fVar3 * fVar3 +
+                              (verts[3].v[0] - verts->v[0]) * (verts[3].v[0] - verts->v[0])));
+    fVar3 = (float)fminf(fVar6 - fVar4,fVar7 - fVar5);
+    fVar4 = 1.0;
+    fVar2 = I_fclamp(fVar3 * extraParam * (2.0 / fVar2),0.0,1.0);
+    R_AddCmdUISetPixelShapeParams(GFX_PIXEL_SHAPE_TYPE_CIRCLE,(fVar4 - fVar2) - 0.025,0.975);
   }
-  if (param_2->mode != MIN_MAX) {
-    if (param_2->mode != ROTATED) {
+  if (uv->mode != MIN_MAX) {
+    if (uv->mode != ROTATED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x3a3,
                          ASSERT_TYPE_ASSERT,"","Unexpected LUIQuadUVMode: %d");
     }
     R_AddCmdDrawStretchPicRotateST
-              (param_1,(param_2->rotated).uCenter,(param_2->rotated).vCenter,
-               (param_2->rotated).uScale,(param_2->rotated).vScale,local_9c[0],local_a4,local_a0,
-               local_a8,(param_2->rotated).angle,param_3,param_5);
+              (verts,(uv->rotated).uCenter,(uv->rotated).vCenter,(uv->rotated).uScale,
+               (uv->rotated).vScale,local_9c[0],local_a4,local_a0,local_a8,(uv->rotated).angle,color
+               ,material);
     return;
   }
-  R_AddCmdDrawQuadPicST(param_1,local_9c[0],local_a0,local_a4,local_a8,param_3,param_5);
+  R_AddCmdDrawQuadPicST(verts,local_9c[0],local_a0,local_a4,local_a8,color,material);
   return;
 }
 
@@ -1711,19 +1715,20 @@ LUI_Render_Send2DQuadRenderCommand
 
 void __cdecl
 LUI_Render_SendQuadRenderCommand
-          (vec4_t (*param_1) [4],LUIQuadUV *param_2,vec4_t *param_3,GfxImage *param_4,
-          Material *param_5,float param_6,float param_7,float param_8,ushort param_9,float param_10,
-          LUIColorOpData *param_11,bool param_12,int param_13,int param_14,float param_15)
+          (vec4_t (*verts) [4],LUIQuadUV *uv,vec4_t *color,GfxImage *image,Material *material,
+          float glitchAmount,float unitScale,float blurAmount,ushort samplerState,
+          float parallaxAmount,LUIColorOpData *colorOp,bool has3DTransforms,int scopeIndex,int flags
+          ,float extraParam)
 
 {
-  int iVar1;
-  bool bVar2;
-  bool bVar3;
-  float *pfVar4;
-  longlong lVar5;
+  int flags_00;
+  bool bVar1;
+  bool singleChannel;
+  float *pfVar2;
+  longlong lVar3;
+  float fVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
-  float fVar8;
   undefined1 auStackY_198 [32];
   float local_128;
   float local_124;
@@ -1743,118 +1748,118 @@ LUI_Render_SendQuadRenderCommand
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_198;
-  local_108 = param_5;
-  local_100 = param_11;
-  local_110 = param_3;
-  if (param_4 == (GfxImage *)0x0) {
+  local_108 = material;
+  local_100 = colorOp;
+  local_110 = color;
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x3da,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  bVar2 = Stream_CheckImage(param_4,LOWEST);
-  CL_UIStreaming_TouchImage(param_4);
-  iVar1 = param_14;
-  local_118 = (uint)param_14 >> 6 & 0xffffff01;
-  if (param_12 == false) {
-    if (param_10 <= 0.0) {
-      local_a8 = (undefined1  [4])(*param_1)[0].v[0];
-      local_a4[0] = (*param_1)[0].v[1];
-      local_a4[1] = (*param_1)[1].v[0];
-      local_a4[2] = *(float *)((longlong)*param_1 + 0x14);
-      local_a4[3] = (*param_1)[2].v[0];
-      local_94 = *(undefined4 *)((longlong)*param_1 + 0x24);
-      local_90 = (*param_1)[3].v[0];
-      local_8c = *(undefined4 *)((longlong)*param_1 + 0x34);
+  bVar1 = Stream_CheckImage(image,LOWEST);
+  CL_UIStreaming_TouchImage(image);
+  flags_00 = flags;
+  local_118 = (uint)flags >> 6 & 0xffffff01;
+  if (has3DTransforms == false) {
+    if (parallaxAmount <= 0.0) {
+      local_a8 = (undefined1  [4])(*verts)[0].v[0];
+      local_a4[0] = (*verts)[0].v[1];
+      local_a4[1] = (*verts)[1].v[0];
+      local_a4[2] = *(float *)((longlong)*verts + 0x14);
+      local_a4[3] = (*verts)[2].v[0];
+      local_94 = *(undefined4 *)((longlong)*verts + 0x24);
+      local_90 = (*verts)[3].v[0];
+      local_8c = *(undefined4 *)((longlong)*verts + 0x34);
     }
     else {
-      LUI_GetCurrentParallaxMatrix(param_10,&local_e8);
-      pfVar4 = (float *)local_a8;
-      lVar5 = 4;
+      LUI_GetCurrentParallaxMatrix(parallaxAmount,&local_e8);
+      pfVar2 = (float *)local_a8;
+      lVar3 = 4;
       do {
-        LUI_Matrix_MultiplyVector(&local_e8,*param_1,&local_f8);
-        param_1 = (vec4_t (*) [4])((longlong)param_1 + 0x10);
-        *pfVar4 = local_f8.v[0];
-        pfVar4[1] = local_f8.v[1];
-        pfVar4 = pfVar4 + 2;
-        lVar5 = lVar5 + -1;
-        param_5 = local_108;
-        param_3 = local_110;
-      } while (lVar5 != 0);
+        LUI_Matrix_MultiplyVector(&local_e8,*verts,&local_f8);
+        verts = (vec4_t (*) [4])((longlong)verts + 0x10);
+        *pfVar2 = local_f8.v[0];
+        pfVar2[1] = local_f8.v[1];
+        pfVar2 = pfVar2 + 2;
+        lVar3 = lVar3 + -1;
+        material = local_108;
+        color = local_110;
+      } while (lVar3 != 0);
     }
-    if ((bVar2) || (((uint)iVar1 >> 4 & 1) != 0)) {
+    if ((bVar1) || (((uint)flags_00 >> 4 & 1) != 0)) {
       LUI_Render_Send2DQuadRenderCommand
-                ((vec2_t *)local_a8,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                 local_100,param_13,SUB41(local_118,0),iVar1,param_15);
+                ((vec2_t *)local_a8,uv,color,image,material,glitchAmount,unitScale,blurAmount,
+                 samplerState,local_100,scopeIndex,SUB41(local_118,0),flags_00,extraParam);
     }
     else {
       LUI_Render_SendSpinnerRenderCommand((vec2_t *)local_a8);
     }
   }
-  else if (bVar2) {
-    pfVar4 = local_a4;
-    fVar8 = 1.0;
-    lVar5 = 4;
-    fVar7 = 0.0;
+  else if (bVar1) {
+    pfVar2 = local_a4;
+    fVar6 = 1.0;
+    lVar3 = 4;
+    fVar5 = 0.0;
     do {
-      LUI_Render_ApplyParallax(*param_1,&local_f8,&param_10);
-      if (local_f8.v[3] == fVar7) {
+      LUI_Render_ApplyParallax(*verts,&local_f8,&parallaxAmount);
+      if (local_f8.v[3] == fVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x401,
                            ASSERT_TYPE_ASSERT,"(tempVert[3] != 0.0f)","%s");
       }
-      fVar6 = fVar8 / local_f8.v[3];
-      pfVar4[-1] = fVar6 * local_f8.v[0];
-      *pfVar4 = fVar6 * local_f8.v[1];
-      pfVar4[1] = fVar6 * local_f8.v[2];
-      pfVar4 = pfVar4 + 3;
-      param_1 = (vec4_t (*) [4])((longlong)param_1 + 0x10);
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    LUI_Render_ApplyGlitch(param_6,param_7);
-    if (s_blurAmount != param_8) {
-      s_blurAmount = param_8;
-      R_AddCmdSetUIBlur(fVar7 < param_8,param_8);
+      fVar4 = fVar6 / local_f8.v[3];
+      pfVar2[-1] = fVar4 * local_f8.v[0];
+      *pfVar2 = fVar4 * local_f8.v[1];
+      pfVar2[1] = fVar4 * local_f8.v[2];
+      pfVar2 = pfVar2 + 3;
+      verts = (vec4_t (*) [4])((longlong)verts + 0x10);
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
+    LUI_Render_ApplyGlitch(glitchAmount,unitScale);
+    if (s_blurAmount != blurAmount) {
+      s_blurAmount = blurAmount;
+      R_AddCmdSetUIBlur(fVar5 < blurAmount,blurAmount);
     }
     LUI_Render_ApplyColorOp(local_100);
-    local_11c = (param_2->minMax).uMin;
-    local_124 = (param_2->minMax).uMax;
-    local_120 = (param_2->minMax).vMin;
-    local_128 = (param_2->minMax).vMax;
-    Image_Process2DTextureCoordsForAtlasing(param_4,&local_11c,&local_124,&local_120,&local_128);
-    bVar3 = false;
-    bVar2 = LUI_IsInExecDrawList();
-    if (!bVar2) {
+    local_11c = (uv->minMax).uMin;
+    local_124 = (uv->minMax).uMax;
+    local_120 = (uv->minMax).vMin;
+    local_128 = (uv->minMax).vMax;
+    Image_Process2DTextureCoordsForAtlasing(image,&local_11c,&local_124,&local_120,&local_128);
+    singleChannel = false;
+    bVar1 = LUI_IsInExecDrawList();
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x355,
                          ASSERT_TYPE_ASSERT,"(LUI_IsInExecDrawList())","%s");
     }
     if (s_useRTT != false) {
-      if ((param_4->format - GFX_PF_R8 < 3) || (param_4->format == GFX_PF_BC4)) {
-        bVar3 = true;
+      if ((image->format - GFX_PF_R8 < 3) || (image->format == GFX_PF_BC4)) {
+        singleChannel = true;
       }
       else {
-        bVar3 = false;
+        singleChannel = false;
       }
     }
-    R_AddCmdUISetCodeSampler(param_9,bVar3);
-    R_AddCmdSetCodeTexture(4,param_4);
-    if (-1 < param_13) {
-      R_AddCmdUISetScopeIndex(param_13,local_118._0_1_);
+    R_AddCmdUISetCodeSampler(samplerState,singleChannel);
+    R_AddCmdSetCodeTexture(4,image);
+    if (-1 < scopeIndex) {
+      R_AddCmdUISetScopeIndex(scopeIndex,local_118._0_1_);
     }
-    if (param_2->mode == MIN_MAX) {
+    if (uv->mode == MIN_MAX) {
       R_AddCmdDraw3DQuadPicST
                 ((vec3_t *)local_a8,local_11c,local_120,local_124,local_128,local_110,local_108);
     }
     else {
-      if (param_2->mode != ROTATED) {
+      if (uv->mode != ROTATED) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x3d0,
                            ASSERT_TYPE_ASSERT,"","Unexpected LUIQuadUVMode: %d");
       }
       R_AddCmdDraw3DStretchPicRotateST
-                ((vec3_t *)local_a8,(param_2->rotated).uCenter,(param_2->rotated).vCenter,
-                 (param_2->rotated).uScale,(param_2->rotated).vScale,local_11c,local_124,local_120,
-                 local_128,(param_2->rotated).angle,local_110,local_108);
+                ((vec3_t *)local_a8,(uv->rotated).uCenter,(uv->rotated).vCenter,(uv->rotated).uScale
+                 ,(uv->rotated).vScale,local_11c,local_124,local_120,local_128,(uv->rotated).angle,
+                 local_110,local_108);
     }
   }
   return;
@@ -1874,24 +1879,25 @@ LUI_Render_SendQuadRenderCommand
 
 void __cdecl
 LUI_Render_SendTextRenderCommand
-          (char *param_1,int param_2,GfxFont *param_3,int param_4,vec4_t (*param_5) [4],char param_6
-          ,float param_7,vec4_t *param_8,Material *param_9,Material *param_10,bool param_11,
-          FontDecodeStyle *param_12,FontGlowStyle *param_13,float param_14,float param_15,
-          float param_16,float param_17,LUIColorOpData *param_18,bool param_19)
+          (char *text,int maxChars,GfxFont *font,int internalFontSize,vec4_t (*verts) [4],
+          char tracking,float rotation,vec4_t *color,Material *textMaterial,Material *iconsMaterial,
+          bool tintIcons,FontDecodeStyle *fontDecodeStyle,FontGlowStyle *fontGlowStyle,
+          float glitchAmount,float unitScale,float blurAmount,float parallaxAmount,
+          LUIColorOpData *colorOp,bool has3DTransforms)
 
 {
   undefined4 uVar1;
   undefined1 auVar2 [16];
   float fVar3;
-  bool bVar4;
-  undefined4 uVar5;
-  int iVar6;
-  float *pfVar7;
-  float *pfVar8;
-  longlong lVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  bool enabled;
+  undefined4 uVar4;
+  int fontHeight;
+  float *pfVar5;
+  float *pfVar6;
+  longlong lVar7;
+  float fVar8;
+  float xScale;
+  float fVar9;
   undefined1 auStackY_198 [32];
   vec4_t local_e8;
   tmat44_t<vec4_t> local_d8;
@@ -1902,82 +1908,83 @@ LUI_Render_SendTextRenderCommand
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_4 == 0) {
-    if (param_3 == (GfxFont *)0x0) {
+  if (internalFontSize == 0) {
+    if (font == (GfxFont *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x44e,
                          ASSERT_TYPE_ASSERT,"(font)","%s");
     }
     Com_Printf(0xd,"Text render font %s size is 0. The font pixelHeight is %d \n");
   }
-  else if (0 < param_4) {
-    fVar12 = 0.0;
-    bVar4 = 0.0 < param_16;
-    LUI_Render_ApplyGlitch(param_14,param_15);
-    if (s_blurAmount != param_16) {
-      s_blurAmount = param_16;
-      R_AddCmdSetUIBlur(bVar4,param_16);
+  else if (0 < internalFontSize) {
+    fVar9 = 0.0;
+    enabled = 0.0 < blurAmount;
+    LUI_Render_ApplyGlitch(glitchAmount,unitScale);
+    if (s_blurAmount != blurAmount) {
+      s_blurAmount = blurAmount;
+      R_AddCmdSetUIBlur(enabled,blurAmount);
     }
-    LUI_Render_ApplyColorOp(param_18);
-    if (param_19) {
-      LUI_GetCurrentParallaxMatrix(param_17,&local_d8);
-      pfVar7 = (float *)(local_98 + 8);
-      lVar9 = 4;
-      pfVar8 = (*param_5)[0].v + 2;
+    LUI_Render_ApplyColorOp(colorOp);
+    if (has3DTransforms) {
+      LUI_GetCurrentParallaxMatrix(parallaxAmount,&local_d8);
+      pfVar5 = (float *)(local_98 + 8);
+      lVar7 = 4;
+      pfVar6 = (*verts)[0].v + 2;
       do {
-        if (param_17 <= fVar12) {
-          pfVar7[-2] = pfVar8[-2];
-          pfVar7[-1] = pfVar8[-1];
-          *pfVar7 = *pfVar8;
+        if (parallaxAmount <= fVar9) {
+          pfVar5[-2] = pfVar6[-2];
+          pfVar5[-1] = pfVar6[-1];
+          *pfVar5 = *pfVar6;
         }
         else {
-          LUI_Matrix_MultiplyVector(&local_d8,*param_5,&local_e8);
-          pfVar7[-2] = local_e8.v[0];
-          *pfVar7 = local_e8.v[2];
-          pfVar7[-1] = local_e8.v[1];
+          LUI_Matrix_MultiplyVector(&local_d8,*verts,&local_e8);
+          pfVar5[-2] = local_e8.v[0];
+          *pfVar5 = local_e8.v[2];
+          pfVar5[-1] = local_e8.v[1];
         }
-        param_5 = (vec4_t (*) [4])((longlong)param_5 + 0x10);
-        pfVar7 = pfVar7 + 3;
-        pfVar8 = pfVar8 + 4;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
-      iVar6 = FontCache_GetMinHeightForDistanceField();
-      fVar12 = SQRT((local_70 - (float)local_98._4_4_) * (local_70 - (float)local_98._4_4_) +
-                    (local_74 - (float)local_98._0_4_) * (local_74 - (float)local_98._0_4_) +
-                    (local_6c - (float)local_98._8_4_) * (local_6c - (float)local_98._8_4_)) *
-               (1.0 / (float)iVar6);
+        verts = (vec4_t (*) [4])((longlong)verts + 0x10);
+        pfVar5 = pfVar5 + 3;
+        pfVar6 = pfVar6 + 4;
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
+      fontHeight = FontCache_GetMinHeightForDistanceField();
+      fVar9 = SQRT((local_70 - (float)local_98._4_4_) * (local_70 - (float)local_98._4_4_) +
+                   (local_74 - (float)local_98._0_4_) * (local_74 - (float)local_98._0_4_) +
+                   (local_6c - (float)local_98._8_4_) * (local_6c - (float)local_98._8_4_)) *
+              (1.0 / (float)fontHeight);
       R_AddCmdDrawText3DUI
-                (param_1,param_3,param_9,iVar6,(vec3_t *)local_98,fVar12,fVar12,param_6,param_8,
-                 param_12,param_13,param_10);
+                (text,font,textMaterial,fontHeight,(vec3_t *)local_98,fVar9,fVar9,tracking,color,
+                 fontDecodeStyle,fontGlowStyle,iconsMaterial);
     }
     else {
-      uVar1 = *(float *)((longlong)*param_5 + 0x34);
-      fVar11 = 1.0;
-      fVar10 = (*param_5)[0].v[0] - (*param_5)[3].v[0];
-      fVar3 = (*param_5)[0].v[1] - (float)uVar1;
-      auVar2 = vcvtdq2ps_avx(ZEXT416((uint)param_4));
-      fVar10 = SQRT(fVar3 * fVar3 + fVar10 * fVar10);
-      if (1e-06 < ABS(fVar10 - auVar2._0_4_)) {
-        fVar11 = fVar10 / auVar2._0_4_;
+      uVar1 = *(float *)((longlong)*verts + 0x34);
+      xScale = 1.0;
+      fVar8 = (*verts)[0].v[0] - (*verts)[3].v[0];
+      fVar3 = (*verts)[0].v[1] - (float)uVar1;
+      auVar2 = vcvtdq2ps_avx(ZEXT416((uint)internalFontSize));
+      fVar8 = SQRT(fVar3 * fVar3 + fVar8 * fVar8);
+      if (1e-06 < ABS(fVar8 - auVar2._0_4_)) {
+        xScale = fVar8 / auVar2._0_4_;
       }
-      uVar5 = (*param_5)[3].v[0];
-      if (fVar12 < param_17) {
-        LUI_GetCurrentParallaxMatrix(param_17,&local_d8);
-        LUI_Matrix_MultiplyVector(&local_d8,*param_5 + 3,&local_e8);
-        uVar5 = local_e8.v[0];
+      uVar4 = (*verts)[3].v[0];
+      if (fVar9 < parallaxAmount) {
+        LUI_GetCurrentParallaxMatrix(parallaxAmount,&local_d8);
+        LUI_Matrix_MultiplyVector(&local_d8,*verts + 3,&local_e8);
+        uVar4 = local_e8.v[0];
         uVar1 = local_e8.v[1];
       }
       local_e8.v[1] = (float)uVar1;
-      local_e8.v[0] = (float)uVar5;
-      if (param_12 == (FontDecodeStyle *)0x0) {
-        R_AddCmdDrawText(param_1,0x7fffffff,param_3,param_9,param_4,local_e8.v[0],local_e8.v[1],
-                         fVar11,fVar11,param_6,param_7,param_8,param_13,bVar4,(uint)param_11,0,
-                         param_10);
+      local_e8.v[0] = (float)uVar4;
+      if (fontDecodeStyle == (FontDecodeStyle *)0x0) {
+        R_AddCmdDrawText(text,0x7fffffff,font,textMaterial,internalFontSize,local_e8.v[0],
+                         local_e8.v[1],xScale,xScale,tracking,rotation,color,fontGlowStyle,enabled,
+                         (uint)tintIcons,0,iconsMaterial);
       }
       else {
         R_AddCmdDrawTextWithEffects
-                  (param_1,0x7fffffff,param_3,param_9,param_4,local_e8.v[0],local_e8.v[1],fVar11,
-                   fVar11,param_6,param_7,param_8,param_12,param_13,bVar4,param_10,param_11);
+                  (text,0x7fffffff,font,textMaterial,internalFontSize,local_e8.v[0],local_e8.v[1],
+                   xScale,xScale,tracking,rotation,color,fontDecodeStyle,fontGlowStyle,enabled,
+                   iconsMaterial,tintIcons);
       }
     }
     return;
@@ -1998,22 +2005,22 @@ LUI_Render_SendTextRenderCommand
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __cdecl
-LUI_Render_DrawText(LocalClientNum_t param_1,lua_State *param_2,LUIElement *param_3,
-                   vec4_t (*param_4) [4],vec4_t *param_5,GfxFont *param_6,char *param_7,int param_8,
-                   char param_9,float param_10,int param_11,FontDecodeStyle *param_12,
-                   FontGlowStyle *param_13)
+LUI_Render_DrawText(LocalClientNum_t localClientNum,lua_State *luaVM,LUIElement *element,
+                   vec4_t (*verts) [4],vec4_t *color,GfxFont *font,char *text,int style,
+                   char tracking,float rotation,int fontSize,FontDecodeStyle *fontDecodeStyle,
+                   FontGlowStyle *fontGlowStyle)
 
 {
   LUIElementUsageFlag LVar1;
   bool bVar2;
   bool bVar3;
-  Material *pMVar4;
-  LUIColorOpData *pLVar5;
-  Material *pMVar6;
-  LUIColorSource LVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  Material *iconsMaterial;
+  LUIColorOpData *colorOp;
+  Material *fontMaterial;
+  LUIColorSource colorSource;
+  float parallaxAmount;
+  float glitchAmount;
+  float blurAmount;
   
   bVar2 = LUI_IsInBuildDrawList();
   if (!bVar2) {
@@ -2021,49 +2028,50 @@ LUI_Render_DrawText(LocalClientNum_t param_1,lua_State *param_2,LUIElement *para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x4a3,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  fVar8 = LUI_Render_GetCurrentParallaxAmount();
+  parallaxAmount = LUI_Render_GetCurrentParallaxAmount();
   bVar2 = LUI_Is3DTransformEnabled();
-  pMVar4 = LUI_Render_GetMaterial(LUI_COLOR_SOURCE_IMAGE,true);
-  fVar9 = LUI_Render_GetGlitchAmount();
-  fVar10 = LUI_Render_GetBlurAmount();
-  LVar1 = param_3->usageFlags;
-  pLVar5 = LUI_Render_GetColorOp();
-  if ((param_13 == (FontGlowStyle *)0x0) ||
-     ((param_13->glowMinDistance == param_13->glowMaxDistance &&
-      (param_13->outlineGlowMinDistance == param_13->outlineGlowMaxDistance)))) {
-    param_13 = (FontGlowStyle *)0x0;
+  iconsMaterial = LUI_Render_GetMaterial(LUI_COLOR_SOURCE_IMAGE,true);
+  glitchAmount = LUI_Render_GetGlitchAmount();
+  blurAmount = LUI_Render_GetBlurAmount();
+  LVar1 = element->usageFlags;
+  colorOp = LUI_Render_GetColorOp();
+  if ((fontGlowStyle == (FontGlowStyle *)0x0) ||
+     ((fontGlowStyle->glowMinDistance == fontGlowStyle->glowMaxDistance &&
+      (fontGlowStyle->outlineGlowMinDistance == fontGlowStyle->outlineGlowMaxDistance)))) {
+    fontGlowStyle = (FontGlowStyle *)0x0;
   }
-  LVar7 = LUI_COLOR_SOURCE_FONTCACHE;
-  if (param_13 == (FontGlowStyle *)0x0) {
+  colorSource = LUI_COLOR_SOURCE_FONTCACHE;
+  if (fontGlowStyle == (FontGlowStyle *)0x0) {
     bVar3 = LUI_Is3DTransformEnabled();
     if (!bVar3) {
-      bVar3 = FontCache_DoesGlyphUseDistanceField(param_11);
+      bVar3 = FontCache_DoesGlyphUseDistanceField(fontSize);
       if (!bVar3) goto LAB_142631c0f;
     }
-    LVar7 = LUI_COLOR_SOURCE_FONTCACHE_SDF;
+    colorSource = LUI_COLOR_SOURCE_FONTCACHE_SDF;
   }
   else {
-    LVar7 = LUI_COLOR_SOURCE_FONTCACHE_SDF_GLOW;
+    colorSource = LUI_COLOR_SOURCE_FONTCACHE_SDF_GLOW;
   }
 LAB_142631c0f:
-  pMVar6 = LUI_Render_GetMaterial(LVar7,true);
+  fontMaterial = LUI_Render_GetMaterial(colorSource,true);
   LUI_QuadCache_Element_CacheTextQuad
-            (param_2,param_1,param_3,*param_4,param_5,param_6,param_7,param_9,param_10,param_11,
-             pMVar6,pMVar4,(bool)((byte)(LVar1 >> 9) & 1),param_12,param_13,fVar9,fVar10,fVar8,
-             pLVar5,bVar2);
+            (luaVM,localClientNum,element,*verts,color,font,text,tracking,rotation,fontSize,
+             fontMaterial,iconsMaterial,(bool)((byte)(LVar1 >> 9) & 1),fontDecodeStyle,fontGlowStyle
+             ,glitchAmount,blurAmount,parallaxAmount,colorOp,bVar2);
   return;
 }
 
 
 // 142631F70  LUI_Render_GetColorSourceImageType  (lui/lui_render.cpp:1217)
 
-LUIColorSource __cdecl LUI_Render_GetColorSourceImageType(bool param_1,GfxPixelShapeType param_2)
+LUIColorSource __cdecl
+LUI_Render_GetColorSourceImageType(bool isSDF,GfxPixelShapeType pixelShapeType)
 
 {
-  if (param_2 == GFX_PIXEL_SHAPE_TYPE_CIRCLE) {
+  if (pixelShapeType == GFX_PIXEL_SHAPE_TYPE_CIRCLE) {
     return LUI_COLOR_SOURCE_IMAGE_PIXEL_SHAPE;
   }
-  return param_1;
+  return isSDF;
 }
 
 
@@ -2080,48 +2088,49 @@ LUIColorSource __cdecl LUI_Render_GetColorSourceImageType(bool param_1,GfxPixelS
 
 void __cdecl
 LUI_Render_CommitQuad
-          (LocalClientNum_t param_1,LUIElement *param_2,lua_State *param_3,vec4_t (*param_4) [4],
-          LUIQuadUV *param_5,vec4_t *param_6,GfxImage *param_7,bool param_8,
-          GfxPixelShapeType param_9,float param_10)
+          (LocalClientNum_t localClientNum,LUIElement *element,lua_State *luaVM,vec4_t (*verts) [4],
+          LUIQuadUV *uv,vec4_t *color,GfxImage *image,bool isSDF,GfxPixelShapeType pixelShapeType,
+          float extraParam)
 
 {
   bool bVar1;
-  ushort uVar2;
-  DrawListMode DVar3;
-  Material *pMVar4;
-  LUIColorOpData *pLVar5;
-  int iVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  ushort samplerState;
+  DrawListMode DVar2;
+  Material *material;
+  LUIColorOpData *colorOp;
+  int scopeIndex;
+  float parallaxAmount;
+  float glitchAmount;
+  float blurAmount;
   
   bVar1 = LUI_IsInBuildDrawList();
   if (bVar1) {
-    if (param_9 == GFX_PIXEL_SHAPE_TYPE_CIRCLE) {
-      param_8 = true;
+    if (pixelShapeType == GFX_PIXEL_SHAPE_TYPE_CIRCLE) {
+      isSDF = true;
     }
-    pMVar4 = LUI_Render_GetMaterial(param_8,(bool)(~(byte)(param_2->usageFlags >> 0x15) & 1));
-    fVar7 = LUI_Render_GetCurrentParallaxAmount();
+    material = LUI_Render_GetMaterial(isSDF,(bool)(~(byte)(element->usageFlags >> 0x15) & 1));
+    parallaxAmount = LUI_Render_GetCurrentParallaxAmount();
     bVar1 = LUI_Is3DTransformEnabled();
-    uVar2 = LUI_Render_ChooseSamplerState(param_5,param_2);
-    fVar8 = LUI_Render_GetGlitchAmount();
-    fVar9 = LUI_Render_GetBlurAmount();
-    pLVar5 = LUI_Render_GetColorOp();
+    samplerState = LUI_Render_ChooseSamplerState(uv,element);
+    glitchAmount = LUI_Render_GetGlitchAmount();
+    blurAmount = LUI_Render_GetBlurAmount();
+    colorOp = LUI_Render_GetColorOp();
     if (s_numScopeIndexSettingsActive == 0) {
-      iVar6 = -1;
+      scopeIndex = -1;
     }
     else {
-      iVar6 = s_scopeIndexSettingsStack[s_numScopeIndexSettingsActive + -1];
+      scopeIndex = s_scopeIndexSettingsStack[s_numScopeIndexSettingsActive + -1];
     }
     if (s_drawListModeDepth == 0) {
-      DVar3 = DrawListMode_Default;
+      DVar2 = DrawListMode_Default;
     }
     else {
-      DVar3 = s_drawListMode[s_drawListModeDepth - 1];
+      DVar2 = s_drawListMode[s_drawListModeDepth - 1];
     }
     LUI_QuadCache_Element_CacheImageQuad
-              (param_3,param_1,param_2,*param_4,param_6,param_5,param_7,pMVar4,fVar8,fVar9,uVar2,
-               fVar7,pLVar5,bVar1,iVar6,DVar3 == DrawListMode_ReceivePostFXLite,param_8,param_10);
+              (luaVM,localClientNum,element,*verts,color,uv,image,material,glitchAmount,blurAmount,
+               samplerState,parallaxAmount,colorOp,bVar1,scopeIndex,
+               DVar2 == DrawListMode_ReceivePostFXLite,isSDF,extraParam);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2134,7 +2143,7 @@ LUI_Render_CommitQuad
 // global DCONST_DVARBOOL_lui_forcelinedraws 15452aad8 HighGlobal dvar_t * (8)
 // global vidConfig 152ad51e4 HighGlobal uint (4)
 
-void __cdecl LUI_Render_PuffThinQuad(vec4_t *param_1)
+void __cdecl LUI_Render_PuffThinQuad(vec4_t *verts)
 
 {
   float fVar1;
@@ -2157,34 +2166,34 @@ void __cdecl LUI_Render_PuffThinQuad(vec4_t *param_1)
       dVar9 = 1e-06;
       fVar1 = ptVar7->m[1].v[0];
       bVar6 = LUI_Is3DTransformEnabled();
-      fVar2 = param_1->v[1];
-      if ((dVar9 <= (double)(float)((uint)(fVar2 - *(float *)((longlong)param_1 + 0x14)) & uVar8))
-         || (dVar9 <= (double)(float)((uint)(param_1->v[0] - param_1[3].v[0]) & uVar8))) {
+      fVar2 = verts->v[1];
+      if ((dVar9 <= (double)(float)((uint)(fVar2 - *(float *)((longlong)verts + 0x14)) & uVar8)) ||
+         (dVar9 <= (double)(float)((uint)(verts->v[0] - verts[3].v[0]) & uVar8))) {
         bVar4 = false;
       }
       else {
         bVar4 = true;
       }
       if (((ABS(fVar1) <= 1e-06) && (!bVar6)) && (bVar4)) {
-        fVar1 = *(float *)((longlong)param_1 + 0x34) - fVar2;
+        fVar1 = *(float *)((longlong)verts + 0x34) - fVar2;
         auVar10._0_12_ = ZEXT812(0);
         auVar10._12_4_ = 0;
         if (((float)((uint)fVar1 & uVar8) < 1.0) &&
            (0.5 < (float)((uint)((fVar1 * 1080.0) / (float)vidConfig.displayHeight) & uVar8))) {
           auVar3 = vcmpss_avx(auVar10,ZEXT416((uint)fVar1),1);
           auVar3 = vblendvps_avx(ZEXT416((uint)(fVar2 - 1.0)),ZEXT416((uint)(fVar2 + 1.0)),auVar3);
-          *(int *)((longlong)param_1 + 0x34) = auVar3._0_4_;
-          *(int *)((longlong)param_1 + 0x24) = auVar3._0_4_;
+          *(int *)((longlong)verts + 0x34) = auVar3._0_4_;
+          *(int *)((longlong)verts + 0x24) = auVar3._0_4_;
         }
-        fVar1 = param_1->v[0];
-        fVar2 = param_1[1].v[0] - fVar1;
+        fVar1 = verts->v[0];
+        fVar2 = verts[1].v[0] - fVar1;
         if (((float)((uint)fVar2 & uVar8) < 1.0) &&
            (0.5 < (float)((uint)((fVar2 * 1920.0) / (float)vidConfig.displayWidth) & uVar8))) {
           auVar10 = vcmpss_avx(auVar10,ZEXT416((uint)fVar2),1);
           auVar10 = vblendvps_avx(ZEXT416((uint)(fVar1 - 1.0)),ZEXT416((uint)(fVar1 + 1.0)),auVar10)
           ;
-          param_1[1].v[0] = auVar10._0_4_;
-          param_1[2].v[0] = auVar10._0_4_;
+          verts[1].v[0] = auVar10._0_4_;
+          verts[2].v[0] = auVar10._0_4_;
         }
       }
     }
@@ -2209,9 +2218,8 @@ void __cdecl LUI_Render_PuffThinQuad(vec4_t *param_1)
 
 void __cdecl
 LUI_Render_DrawImage
-          (LocalClientNum_t param_1,LUIElement *param_2,lua_State *param_3,vec4_t (*param_4) [4],
-          float param_5,float param_6,float param_7,float param_8,vec4_t *param_9,GfxImage *param_10
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,lua_State *luaVM,vec4_t (*verts) [4],
+          float uMin,float vMin,float uMax,float vMax,vec4_t *color,GfxImage *material)
 
 {
   undefined1 auStackY_f8 [32];
@@ -2226,18 +2234,18 @@ LUI_Render_DrawImage
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_78._0_8_ = *(undefined8 *)*param_4;
-  local_78._8_8_ = *(undefined8 *)((longlong)*param_4 + 8);
-  uStack_68 = *(undefined8 *)(*param_4 + 1);
-  uStack_60 = *(undefined8 *)((longlong)*param_4 + 0x18);
-  local_58 = *(undefined8 *)(*param_4 + 2);
-  uStack_50 = *(undefined8 *)((longlong)*param_4 + 0x28);
-  uStack_48 = *(undefined8 *)(*param_4 + 3);
-  uStack_40 = *(undefined8 *)((longlong)*param_4 + 0x38);
-  local_a8.minMax.uMax = param_7;
-  local_a8.minMax.uMin = param_5;
-  local_a8.minMax.vMax = param_8;
-  local_a8.minMax.vMin = param_6;
+  local_78._0_8_ = *(undefined8 *)*verts;
+  local_78._8_8_ = *(undefined8 *)((longlong)*verts + 8);
+  uStack_68 = *(undefined8 *)(*verts + 1);
+  uStack_60 = *(undefined8 *)((longlong)*verts + 0x18);
+  local_58 = *(undefined8 *)(*verts + 2);
+  uStack_50 = *(undefined8 *)((longlong)*verts + 0x28);
+  uStack_48 = *(undefined8 *)(*verts + 3);
+  uStack_40 = *(undefined8 *)((longlong)*verts + 0x38);
+  local_a8.minMax.uMax = uMax;
+  local_a8.minMax.uMin = uMin;
+  local_a8.minMax.vMax = vMax;
+  local_a8.minMax.vMin = vMin;
   local_a8.rotated.uCenter = 0.0;
   local_a8.rotated.vCenter = 0.0;
   local_a8.rotated.uScale = 0.0;
@@ -2247,7 +2255,7 @@ LUI_Render_DrawImage
   local_a8._37_3_ = 0;
   LUI_Render_PuffThinQuad(&local_78);
   LUI_Render_CommitQuad
-            (param_1,param_2,param_3,(vec4_t (*) [4])&local_78,&local_a8,param_9,param_10,false,
+            (localClientNum,element,luaVM,(vec4_t (*) [4])&local_78,&local_a8,color,material,false,
              GFX_PIXEL_SHAPE_TYPE_NONE,0.0);
   return;
 }
@@ -2266,9 +2274,8 @@ LUI_Render_DrawImage
 
 void __cdecl
 LUI_Render_DrawImage_SDF
-          (LocalClientNum_t param_1,LUIElement *param_2,lua_State *param_3,vec4_t (*param_4) [4],
-          float param_5,float param_6,float param_7,float param_8,vec4_t *param_9,GfxImage *param_10
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,lua_State *luaVM,vec4_t (*verts) [4],
+          float uMin,float vMin,float uMax,float vMax,vec4_t *color,GfxImage *material)
 
 {
   undefined1 auStackY_f8 [32];
@@ -2283,18 +2290,18 @@ LUI_Render_DrawImage_SDF
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_78._0_8_ = *(undefined8 *)*param_4;
-  local_78._8_8_ = *(undefined8 *)((longlong)*param_4 + 8);
-  uStack_68 = *(undefined8 *)(*param_4 + 1);
-  uStack_60 = *(undefined8 *)((longlong)*param_4 + 0x18);
-  local_58 = *(undefined8 *)(*param_4 + 2);
-  uStack_50 = *(undefined8 *)((longlong)*param_4 + 0x28);
-  uStack_48 = *(undefined8 *)(*param_4 + 3);
-  uStack_40 = *(undefined8 *)((longlong)*param_4 + 0x38);
-  local_a8.minMax.uMax = param_7;
-  local_a8.minMax.uMin = param_5;
-  local_a8.minMax.vMax = param_8;
-  local_a8.minMax.vMin = param_6;
+  local_78._0_8_ = *(undefined8 *)*verts;
+  local_78._8_8_ = *(undefined8 *)((longlong)*verts + 8);
+  uStack_68 = *(undefined8 *)(*verts + 1);
+  uStack_60 = *(undefined8 *)((longlong)*verts + 0x18);
+  local_58 = *(undefined8 *)(*verts + 2);
+  uStack_50 = *(undefined8 *)((longlong)*verts + 0x28);
+  uStack_48 = *(undefined8 *)(*verts + 3);
+  uStack_40 = *(undefined8 *)((longlong)*verts + 0x38);
+  local_a8.minMax.uMax = uMax;
+  local_a8.minMax.uMin = uMin;
+  local_a8.minMax.vMax = vMax;
+  local_a8.minMax.vMin = vMin;
   local_a8.rotated.uCenter = 0.0;
   local_a8.rotated.vCenter = 0.0;
   local_a8.rotated.uScale = 0.0;
@@ -2304,7 +2311,7 @@ LUI_Render_DrawImage_SDF
   local_a8._37_3_ = 0;
   LUI_Render_PuffThinQuad(&local_78);
   LUI_Render_CommitQuad
-            (param_1,param_2,param_3,(vec4_t (*) [4])&local_78,&local_a8,param_9,param_10,true,
+            (localClientNum,element,luaVM,(vec4_t (*) [4])&local_78,&local_a8,color,material,true,
              GFX_PIXEL_SHAPE_TYPE_NONE,0.0);
   return;
 }
@@ -2323,9 +2330,9 @@ LUI_Render_DrawImage_SDF
 
 void __cdecl
 LUI_Render_DrawImage_PixelShape
-          (LocalClientNum_t param_1,LUIElement *param_2,lua_State *param_3,vec4_t (*param_4) [4],
-          float param_5,float param_6,float param_7,float param_8,vec4_t *param_9,GfxImage *param_10
-          ,GfxPixelShapeType param_11,float param_12)
+          (LocalClientNum_t localClientNum,LUIElement *element,lua_State *luaVM,vec4_t (*verts) [4],
+          float uMin,float vMin,float uMax,float vMax,vec4_t *color,GfxImage *material,
+          GfxPixelShapeType pixelShapeType,float pixelWidth)
 
 {
   undefined1 auStackY_f8 [32];
@@ -2340,18 +2347,18 @@ LUI_Render_DrawImage_PixelShape
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_78._0_8_ = *(undefined8 *)*param_4;
-  local_78._8_8_ = *(undefined8 *)((longlong)*param_4 + 8);
-  uStack_68 = *(undefined8 *)(*param_4 + 1);
-  uStack_60 = *(undefined8 *)((longlong)*param_4 + 0x18);
-  local_58 = *(undefined8 *)(*param_4 + 2);
-  uStack_50 = *(undefined8 *)((longlong)*param_4 + 0x28);
-  uStack_48 = *(undefined8 *)(*param_4 + 3);
-  uStack_40 = *(undefined8 *)((longlong)*param_4 + 0x38);
-  local_a8.minMax.uMax = param_7;
-  local_a8.minMax.uMin = param_5;
-  local_a8.minMax.vMax = param_8;
-  local_a8.minMax.vMin = param_6;
+  local_78._0_8_ = *(undefined8 *)*verts;
+  local_78._8_8_ = *(undefined8 *)((longlong)*verts + 8);
+  uStack_68 = *(undefined8 *)(*verts + 1);
+  uStack_60 = *(undefined8 *)((longlong)*verts + 0x18);
+  local_58 = *(undefined8 *)(*verts + 2);
+  uStack_50 = *(undefined8 *)((longlong)*verts + 0x28);
+  uStack_48 = *(undefined8 *)(*verts + 3);
+  uStack_40 = *(undefined8 *)((longlong)*verts + 0x38);
+  local_a8.minMax.uMax = uMax;
+  local_a8.minMax.uMin = uMin;
+  local_a8.minMax.vMax = vMax;
+  local_a8.minMax.vMin = vMin;
   local_a8.rotated.uCenter = 0.0;
   local_a8.rotated.vCenter = 0.0;
   local_a8.rotated.uScale = 0.0;
@@ -2361,8 +2368,8 @@ LUI_Render_DrawImage_PixelShape
   local_a8._37_3_ = 0;
   LUI_Render_PuffThinQuad(&local_78);
   LUI_Render_CommitQuad
-            (param_1,param_2,param_3,(vec4_t (*) [4])&local_78,&local_a8,param_9,param_10,false,
-             param_11,param_12);
+            (localClientNum,element,luaVM,(vec4_t (*) [4])&local_78,&local_a8,color,material,false,
+             pixelShapeType,pixelWidth);
   return;
 }
 
@@ -2380,9 +2387,9 @@ LUI_Render_DrawImage_PixelShape
 
 void __cdecl
 LUI_Render_DrawImageRotatedUV
-          (LocalClientNum_t param_1,LUIElement *param_2,lua_State *param_3,vec4_t (*param_4) [4],
-          float param_5,float param_6,float param_7,float param_8,float param_9,vec4_t *param_10,
-          GfxImage *param_11)
+          (LocalClientNum_t localClientNum,LUIElement *element,lua_State *luaVM,vec4_t (*verts) [4],
+          float uCenter,float vCenter,float uScale,float vScale,float uvAngle,vec4_t *color,
+          GfxImage *material)
 
 {
   undefined1 auStackY_88 [32];
@@ -2390,11 +2397,11 @@ LUI_Render_DrawImageRotatedUV
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  local_38.rotated.angle = param_9;
-  local_38.rotated.uCenter = param_5;
-  local_38.rotated.vCenter = param_6;
-  local_38.rotated.uScale = param_7;
-  local_38.rotated.vScale = param_8;
+  local_38.rotated.angle = uvAngle;
+  local_38.rotated.uCenter = uCenter;
+  local_38.rotated.vCenter = vCenter;
+  local_38.rotated.uScale = uScale;
+  local_38.rotated.vScale = vScale;
   local_38.minMax.uMin = 0.0;
   local_38.minMax.vMin = 0.0;
   local_38.minMax.uMax = 1.0;
@@ -2403,7 +2410,7 @@ LUI_Render_DrawImageRotatedUV
   local_38._39_1_ = 0;
   local_38.mode = ROTATED;
   LUI_Render_CommitQuad
-            (param_1,param_2,param_3,param_4,&local_38,param_10,param_11,false,
+            (localClientNum,element,luaVM,verts,&local_38,color,material,false,
              GFX_PIXEL_SHAPE_TYPE_NONE,0.0);
   return;
 }
@@ -2422,9 +2429,9 @@ LUI_Render_DrawImageRotatedUV
 
 void __cdecl
 LUI_Render_DrawImageRotatedUV
-          (LocalClientNum_t param_1,LUIElement *param_2,lua_State *param_3,vec4_t (*param_4) [4],
-          float param_5,float param_6,float param_7,float param_8,float param_9,float param_10,
-          float param_11,float param_12,float param_13,vec4_t *param_14,GfxImage *param_15)
+          (LocalClientNum_t localClientNum,LUIElement *element,lua_State *luaVM,vec4_t (*verts) [4],
+          float uCenter,float vCenter,float uScale,float vScale,float uMin,float vMin,float uMax,
+          float vMax,float uvAngle,vec4_t *color,GfxImage *material)
 
 {
   undefined1 auStackY_88 [32];
@@ -2432,20 +2439,20 @@ LUI_Render_DrawImageRotatedUV
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  local_38.rotated.uCenter = param_5;
-  local_38.rotated.angle = param_13;
-  local_38.rotated.uScale = param_7;
-  local_38.rotated.vCenter = param_6;
-  local_38.minMax.uMin = param_9;
-  local_38.rotated.vScale = param_8;
-  local_38.minMax.uMax = param_11;
-  local_38.minMax.vMin = param_10;
-  local_38.minMax.vMax = param_12;
+  local_38.rotated.uCenter = uCenter;
+  local_38.rotated.angle = uvAngle;
+  local_38.rotated.uScale = uScale;
+  local_38.rotated.vCenter = vCenter;
+  local_38.minMax.uMin = uMin;
+  local_38.rotated.vScale = vScale;
+  local_38.minMax.uMax = uMax;
+  local_38.minMax.vMin = vMin;
+  local_38.minMax.vMax = vMax;
   local_38._37_2_ = 0;
   local_38._39_1_ = 0;
   local_38.mode = ROTATED;
   LUI_Render_CommitQuad
-            (param_1,param_2,param_3,param_4,&local_38,param_14,param_15,false,
+            (localClientNum,element,luaVM,verts,&local_38,color,material,false,
              GFX_PIXEL_SHAPE_TYPE_NONE,0.0);
   return;
 }
@@ -2459,60 +2466,61 @@ LUI_Render_DrawImageRotatedUV
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl LUI_Render_DrawQuadCache(lua_State *param_1,UIQuadCache *param_2)
+void __cdecl LUI_Render_DrawQuadCache(lua_State *luaVM,UIQuadCache *quadCache)
 
 {
   uint uVar1;
   int iVar2;
-  char *pcVar3;
-  FontDecodeStyle *pFVar4;
-  byte bVar5;
-  FontGlowStyle *pFVar6;
+  char *text;
+  FontDecodeStyle *fontDecodeStyle;
+  byte bVar3;
+  FontGlowStyle *fontGlowStyle;
   
-  bVar5 = (byte)((uint)param_2->flags >> 1);
-  if ((param_2->flags & 0x20U) != 0) {
+  bVar3 = (byte)((uint)quadCache->flags >> 1);
+  if ((quadCache->flags & 0x20U) != 0) {
     LUI_Workers_SuspendRender();
   }
-  if (param_2->type == IMAGE) {
+  if (quadCache->type == IMAGE) {
     LUI_Render_SendQuadRenderCommand
-              (param_2->verts,&(param_2->field11_0x78).image.uv,&param_2->color,
-               (param_2->field11_0x78).image.texture,(param_2->field11_0x78).image.material,
-               param_2->glitchAmount,param_2->unitScale,param_2->blurAmount,
-               (param_2->field11_0x78).image.samplerState,param_2->parallaxAmount,&param_2->colorOp,
-               (bool)(bVar5 & 1),param_2->scopeIndex,param_2->flags,param_2->extraParam);
+              (quadCache->verts,&(quadCache->field11_0x78).image.uv,&quadCache->color,
+               (quadCache->field11_0x78).image.texture,(quadCache->field11_0x78).image.material,
+               quadCache->glitchAmount,quadCache->unitScale,quadCache->blurAmount,
+               (quadCache->field11_0x78).image.samplerState,quadCache->parallaxAmount,
+               &quadCache->colorOp,(bool)(bVar3 & 1),quadCache->scopeIndex,quadCache->flags,
+               quadCache->extraParam);
   }
-  else if (param_2->type == TEXT) {
-    if ((param_2->field11_0x78).text.textRef == -2) {
+  else if (quadCache->type == TEXT) {
+    if ((quadCache->field11_0x78).text.textRef == -2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x57b,
                          ASSERT_TYPE_ASSERT,"(quadCache->text.textRef != (-2))","%s");
     }
-    lua_rawgeti(param_1,-10000,(param_2->field11_0x78).text.textRef);
-    iVar2 = lua_isstring(param_1,-1);
+    lua_rawgeti(luaVM,-10000,(quadCache->field11_0x78).text.textRef);
+    iVar2 = lua_isstring(luaVM,-1);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x57d,
                          ASSERT_TYPE_ASSERT,"(lua_isstring( luaVM, -1 ))","%s");
     }
-    pcVar3 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-    uVar1 = param_2->flags;
-    pFVar6 = &(param_2->field11_0x78).text.glowStyle;
-    pFVar4 = &(param_2->field11_0x78).text.decodeStyle;
+    text = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+    uVar1 = quadCache->flags;
+    fontGlowStyle = &(quadCache->field11_0x78).text.glowStyle;
+    fontDecodeStyle = &(quadCache->field11_0x78).text.decodeStyle;
     if ((uVar1 & 8) == 0) {
-      pFVar6 = (FontGlowStyle *)0x0;
+      fontGlowStyle = (FontGlowStyle *)0x0;
     }
     if ((uVar1 & 4) == 0) {
-      pFVar4 = (FontDecodeStyle *)0x0;
+      fontDecodeStyle = (FontDecodeStyle *)0x0;
     }
     LUI_Render_SendTextRenderCommand
-              (pcVar3,0x7fffffff,(param_2->field11_0x78).text.font,
-               (param_2->field11_0x78).text.fontSize,param_2->verts,
-               (param_2->field11_0x78).text.tracking,(param_2->field11_0x78).text.textRotation,
-               &param_2->color,(param_2->field11_0x78).text.fontMaterial,
-               (param_2->field11_0x78).text.iconsMaterial,(bool)((byte)uVar1 & 1),pFVar4,pFVar6,
-               param_2->glitchAmount,param_2->unitScale,param_2->blurAmount,param_2->parallaxAmount,
-               &param_2->colorOp,(bool)(bVar5 & 1));
-    lua_settop(param_1,-2);
+              (text,0x7fffffff,(quadCache->field11_0x78).text.font,
+               (quadCache->field11_0x78).text.fontSize,quadCache->verts,
+               (quadCache->field11_0x78).text.tracking,(quadCache->field11_0x78).text.textRotation,
+               &quadCache->color,(quadCache->field11_0x78).text.fontMaterial,
+               (quadCache->field11_0x78).text.iconsMaterial,(bool)((byte)uVar1 & 1),fontDecodeStyle,
+               fontGlowStyle,quadCache->glitchAmount,quadCache->unitScale,quadCache->blurAmount,
+               quadCache->parallaxAmount,&quadCache->colorOp,(bool)(bVar3 & 1));
+    lua_settop(luaVM,-2);
   }
   return;
 }
@@ -2535,26 +2543,25 @@ void __cdecl LUI_Render_DrawQuadCache(lua_State *param_1,UIQuadCache *param_2)
 
 void __cdecl
 LUI_Render_DrawQuadRotated
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,float param_9,float param_10,float param_11,
-          float param_12,float param_13,float param_14,float param_15,GfxImage *param_16,
-          lua_State *param_17)
+          (LocalClientNum_t localClientNum,LUIElement *element,float centerX,float centerY,
+          float width,float height,float uMin,float vMin,float uMax,float vMax,float angle,float red
+          ,float green,float blue,float alpha,GfxImage *material,lua_State *luaVM)
 
 {
   bool bVar1;
   bool bVar2;
-  ushort uVar3;
-  Material *pMVar4;
-  LUIColorOpData *pLVar5;
-  int iVar6;
-  float *pfVar7;
-  float *pfVar8;
-  uint uVar9;
-  DrawListMode DVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
+  ushort samplerState;
+  Material *material_00;
+  LUIColorOpData *colorOp;
+  int scopeIndex;
+  float *pfVar3;
+  float *pfVar4;
+  uint uVar5;
+  DrawListMode DVar6;
+  float fVar7;
+  float fVar8;
+  float blurAmount;
+  float glitchAmount;
   undefined1 auStackY_1f8 [32];
   float local_168;
   float local_164;
@@ -2580,45 +2587,45 @@ LUI_Render_DrawQuadRotated
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  local_158.v[0] = param_12;
-  local_158.v[1] = param_13;
-  local_158.v[2] = param_14;
-  local_158.v[3] = param_15;
-  local_160 = param_17;
-  if (param_2->quadCached != false) {
+  local_158.v[0] = red;
+  local_158.v[1] = green;
+  local_158.v[2] = blue;
+  local_158.v[3] = alpha;
+  local_160 = luaVM;
+  if (element->quadCached != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x59e,
                        ASSERT_TYPE_ASSERT,"(!element->quadCached)","%s");
   }
-  FastSinCos(param_11 * 0.017453292,&local_164,&local_168);
-  DVar10 = DrawListMode_Default;
-  pfVar7 = (float *)(local_118 + 4);
-  uVar9 = 0;
-  pfVar8 = QUAD_BUILD + 1;
+  FastSinCos(angle * 0.017453292,&local_164,&local_168);
+  DVar6 = DrawListMode_Default;
+  pfVar3 = (float *)(local_118 + 4);
+  uVar5 = 0;
+  pfVar4 = QUAD_BUILD + 1;
   do {
-    fVar11 = pfVar8[-1];
-    fVar12 = *pfVar8;
-    pfVar7[-1] = (param_5 * fVar11 * local_168 - param_6 * fVar12 * local_164) + param_3;
-    *pfVar7 = param_5 * fVar11 * local_164 + param_6 * fVar12 * local_168 + param_4;
-    pfVar7[1] = 0.0;
-    pfVar7[2] = 1.0;
-    LUI_ApplyTransformsToPoint((vec4_t *)(local_118 + (longlong)(int)uVar9 * 0x10));
-    uVar9 = uVar9 + 1;
-    pfVar7 = pfVar7 + 4;
-    pfVar8 = pfVar8 + 2;
-  } while (uVar9 < 4);
+    fVar7 = pfVar4[-1];
+    fVar8 = *pfVar4;
+    pfVar3[-1] = (width * fVar7 * local_168 - height * fVar8 * local_164) + centerX;
+    *pfVar3 = width * fVar7 * local_164 + height * fVar8 * local_168 + centerY;
+    pfVar3[1] = 0.0;
+    pfVar3[2] = 1.0;
+    LUI_ApplyTransformsToPoint((vec4_t *)(local_118 + (longlong)(int)uVar5 * 0x10));
+    uVar5 = uVar5 + 1;
+    pfVar3 = pfVar3 + 4;
+    pfVar4 = pfVar4 + 2;
+  } while (uVar5 < 4);
   local_d8._0_8_ = _local_118;
   local_d8._8_8_ = uStack_110;
   uStack_c8 = uStack_108;
   uStack_c0 = uStack_100;
-  local_148.minMax.uMax = param_9;
-  local_148.minMax.uMin = param_7;
+  local_148.minMax.uMax = uMax;
+  local_148.minMax.uMin = uMin;
   local_b8 = local_f8;
   uStack_b0 = uStack_f0;
   uStack_a8 = uStack_e8;
   uStack_a0 = uStack_e0;
-  local_148.minMax.vMax = param_10;
-  local_148.minMax.vMin = param_8;
+  local_148.minMax.vMax = vMax;
+  local_148.minMax.vMin = vMin;
   local_148.rotated.uCenter = 0.0;
   local_148.rotated.vCenter = 0.0;
   local_148.rotated.uScale = 0.0;
@@ -2633,23 +2640,23 @@ LUI_Render_DrawQuadRotated
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x4d3,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  pMVar4 = LUI_Render_GetMaterial
-                     (LUI_COLOR_SOURCE_IMAGE,(bool)(~(byte)(param_2->usageFlags >> 0x15) & 1));
-  fVar11 = LUI_Render_GetCurrentParallaxAmount();
+  material_00 = LUI_Render_GetMaterial
+                          (LUI_COLOR_SOURCE_IMAGE,(bool)(~(byte)(element->usageFlags >> 0x15) & 1));
+  fVar7 = LUI_Render_GetCurrentParallaxAmount();
   bVar1 = LUI_Is3DTransformEnabled();
-  uVar3 = LUI_Render_ChooseSamplerState(&local_148,param_2);
+  samplerState = LUI_Render_ChooseSamplerState(&local_148,element);
   bVar2 = LUI_IsInBuildDrawList();
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x255,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  fVar12 = 0.0;
+  fVar8 = 0.0;
   if (s_numGlitchSettingsActive == 0) {
-    fVar14 = 0.0;
+    glitchAmount = 0.0;
   }
   else {
-    fVar14 = s_glitchSettingsStack[s_numGlitchSettingsActive + -1];
+    glitchAmount = s_glitchSettingsStack[s_numGlitchSettingsActive + -1];
   }
   bVar2 = LUI_IsInBuildDrawList();
   if (!bVar2) {
@@ -2658,25 +2665,25 @@ LUI_Render_DrawQuadRotated
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
   if (s_numBlurSettingsActive == 0) {
-    fVar13 = 0.0;
+    blurAmount = 0.0;
   }
   else {
-    fVar13 = s_blurSettingsStack[s_numBlurSettingsActive + -1];
+    blurAmount = s_blurSettingsStack[s_numBlurSettingsActive + -1];
   }
-  pLVar5 = LUI_Render_GetColorOp();
+  colorOp = LUI_Render_GetColorOp();
   if (s_numScopeIndexSettingsActive == 0) {
-    iVar6 = -1;
+    scopeIndex = -1;
   }
   else {
-    iVar6 = s_scopeIndexSettingsStack[s_numScopeIndexSettingsActive + -1];
+    scopeIndex = s_scopeIndexSettingsStack[s_numScopeIndexSettingsActive + -1];
   }
   if (s_drawListModeDepth != 0) {
-    DVar10 = s_drawListMode[s_drawListModeDepth - 1];
+    DVar6 = s_drawListMode[s_drawListModeDepth - 1];
   }
   LUI_QuadCache_Element_CacheImageQuad
-            (local_160,param_1,param_2,&local_d8,&local_158,&local_148,param_16,pMVar4,fVar14,fVar13
-             ,uVar3,fVar11,pLVar5,bVar1,iVar6,DVar10 == DrawListMode_ReceivePostFXLite,
-             LUI_COLOR_SOURCE_IMAGE,fVar12);
+            (local_160,localClientNum,element,&local_d8,&local_158,&local_148,material,material_00,
+             glitchAmount,blurAmount,samplerState,fVar7,colorOp,bVar1,scopeIndex,
+             DVar6 == DrawListMode_ReceivePostFXLite,LUI_COLOR_SOURCE_IMAGE,fVar8);
   return;
 }
 
@@ -2698,26 +2705,26 @@ LUI_Render_DrawQuadRotated
 
 void __cdecl
 LUI_Render_DrawQuadRotatedRelativeToPoint
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,float param_9,float param_10,float param_11,
-          float param_12,float param_13,float param_14,float param_15,float param_16,float param_17,
-          GfxImage *param_18,lua_State *param_19)
+          (LocalClientNum_t localClientNum,LUIElement *element,float rotationCenterX,
+          float rotationCenterY,float quadCenterX,float quadCenterY,float width,float height,
+          float uMin,float vMin,float uMax,float vMax,float angle,float red,float green,float blue,
+          float alpha,GfxImage *material,lua_State *luaVM)
 
 {
   bool bVar1;
   bool bVar2;
-  ushort uVar3;
-  Material *pMVar4;
-  LUIColorOpData *pLVar5;
-  int iVar6;
-  float *pfVar7;
-  float *pfVar8;
-  uint uVar9;
-  DrawListMode DVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
+  ushort samplerState;
+  Material *material_00;
+  LUIColorOpData *colorOp;
+  int scopeIndex;
+  float *pfVar3;
+  float *pfVar4;
+  uint uVar5;
+  DrawListMode DVar6;
+  float fVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
   undefined1 auStackY_218 [32];
   float local_188;
   float local_184;
@@ -2743,47 +2750,47 @@ LUI_Render_DrawQuadRotatedRelativeToPoint
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_218;
-  local_178.v[0] = param_14;
-  local_178.v[1] = param_15;
-  local_178.v[2] = param_16;
-  local_178.v[3] = param_17;
-  local_180 = param_19;
-  if (param_2->quadCached != false) {
+  local_178.v[0] = red;
+  local_178.v[1] = green;
+  local_178.v[2] = blue;
+  local_178.v[3] = alpha;
+  local_180 = luaVM;
+  if (element->quadCached != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x5c6,
                        ASSERT_TYPE_ASSERT,"(!element->quadCached)","%s");
   }
-  FastSinCos(param_13 * 0.017453292,&local_184,&local_188);
-  DVar10 = DrawListMode_Default;
-  pfVar7 = (float *)(local_138 + 4);
-  fVar11 = param_5 - param_3;
-  fVar12 = param_6 - param_4;
-  uVar9 = 0;
-  pfVar8 = QUAD_BUILD + 1;
+  FastSinCos(angle * 0.017453292,&local_184,&local_188);
+  DVar6 = DrawListMode_Default;
+  pfVar3 = (float *)(local_138 + 4);
+  fVar7 = quadCenterX - rotationCenterX;
+  fVar8 = quadCenterY - rotationCenterY;
+  uVar5 = 0;
+  pfVar4 = QUAD_BUILD + 1;
   do {
-    fVar14 = param_7 * pfVar8[-1] + fVar11;
-    fVar13 = param_8 * *pfVar8 + fVar12;
-    pfVar7[-1] = (fVar14 * local_188 - fVar13 * local_184) + param_3;
-    *pfVar7 = fVar14 * local_184 + fVar13 * local_188 + param_4;
-    pfVar7[1] = 0.0;
-    pfVar7[2] = 1.0;
-    LUI_ApplyTransformsToPoint((vec4_t *)(local_138 + (longlong)(int)uVar9 * 0x10));
-    uVar9 = uVar9 + 1;
-    pfVar7 = pfVar7 + 4;
-    pfVar8 = pfVar8 + 2;
-  } while (uVar9 < 4);
+    fVar10 = width * pfVar4[-1] + fVar7;
+    fVar9 = height * *pfVar4 + fVar8;
+    pfVar3[-1] = (fVar10 * local_188 - fVar9 * local_184) + rotationCenterX;
+    *pfVar3 = fVar10 * local_184 + fVar9 * local_188 + rotationCenterY;
+    pfVar3[1] = 0.0;
+    pfVar3[2] = 1.0;
+    LUI_ApplyTransformsToPoint((vec4_t *)(local_138 + (longlong)(int)uVar5 * 0x10));
+    uVar5 = uVar5 + 1;
+    pfVar3 = pfVar3 + 4;
+    pfVar4 = pfVar4 + 2;
+  } while (uVar5 < 4);
   local_f8._0_8_ = _local_138;
   local_f8._8_8_ = uStack_130;
   uStack_e8 = uStack_128;
   uStack_e0 = uStack_120;
-  local_168.minMax.uMax = param_11;
-  local_168.minMax.uMin = param_9;
+  local_168.minMax.uMax = uMax;
+  local_168.minMax.uMin = uMin;
   local_d8 = local_118;
   uStack_d0 = uStack_110;
   uStack_c8 = uStack_108;
   uStack_c0 = uStack_100;
-  local_168.minMax.vMax = param_12;
-  local_168.minMax.vMin = param_10;
+  local_168.minMax.vMax = vMax;
+  local_168.minMax.vMin = vMin;
   local_168.rotated.uCenter = 0.0;
   local_168.rotated.vCenter = 0.0;
   local_168.rotated.uScale = 0.0;
@@ -2798,23 +2805,23 @@ LUI_Render_DrawQuadRotatedRelativeToPoint
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x4d3,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  pMVar4 = LUI_Render_GetMaterial
-                     (LUI_COLOR_SOURCE_IMAGE,(bool)(~(byte)(param_2->usageFlags >> 0x15) & 1));
-  fVar11 = LUI_Render_GetCurrentParallaxAmount();
+  material_00 = LUI_Render_GetMaterial
+                          (LUI_COLOR_SOURCE_IMAGE,(bool)(~(byte)(element->usageFlags >> 0x15) & 1));
+  fVar7 = LUI_Render_GetCurrentParallaxAmount();
   bVar1 = LUI_Is3DTransformEnabled();
-  uVar3 = LUI_Render_ChooseSamplerState(&local_168,param_2);
+  samplerState = LUI_Render_ChooseSamplerState(&local_168,element);
   bVar2 = LUI_IsInBuildDrawList();
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x255,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  fVar12 = 0.0;
+  fVar8 = 0.0;
   if (s_numGlitchSettingsActive == 0) {
-    fVar14 = 0.0;
+    fVar10 = 0.0;
   }
   else {
-    fVar14 = s_glitchSettingsStack[s_numGlitchSettingsActive + -1];
+    fVar10 = s_glitchSettingsStack[s_numGlitchSettingsActive + -1];
   }
   bVar2 = LUI_IsInBuildDrawList();
   if (!bVar2) {
@@ -2823,25 +2830,25 @@ LUI_Render_DrawQuadRotatedRelativeToPoint
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
   if (s_numBlurSettingsActive == 0) {
-    fVar13 = 0.0;
+    fVar9 = 0.0;
   }
   else {
-    fVar13 = s_blurSettingsStack[s_numBlurSettingsActive + -1];
+    fVar9 = s_blurSettingsStack[s_numBlurSettingsActive + -1];
   }
-  pLVar5 = LUI_Render_GetColorOp();
+  colorOp = LUI_Render_GetColorOp();
   if (s_numScopeIndexSettingsActive == 0) {
-    iVar6 = -1;
+    scopeIndex = -1;
   }
   else {
-    iVar6 = s_scopeIndexSettingsStack[s_numScopeIndexSettingsActive + -1];
+    scopeIndex = s_scopeIndexSettingsStack[s_numScopeIndexSettingsActive + -1];
   }
   if (s_drawListModeDepth != 0) {
-    DVar10 = s_drawListMode[s_drawListModeDepth - 1];
+    DVar6 = s_drawListMode[s_drawListModeDepth - 1];
   }
   LUI_QuadCache_Element_CacheImageQuad
-            (local_180,param_1,param_2,&local_f8,&local_178,&local_168,param_18,pMVar4,fVar14,fVar13
-             ,uVar3,fVar11,pLVar5,bVar1,iVar6,DVar10 == DrawListMode_ReceivePostFXLite,
-             LUI_COLOR_SOURCE_IMAGE,fVar12);
+            (local_180,localClientNum,element,&local_f8,&local_178,&local_168,material,material_00,
+             fVar10,fVar9,samplerState,fVar7,colorOp,bVar1,scopeIndex,
+             DVar6 == DrawListMode_ReceivePostFXLite,LUI_COLOR_SOURCE_IMAGE,fVar8);
   return;
 }
 
@@ -2859,8 +2866,8 @@ LUI_Render_DrawQuadRotatedRelativeToPoint
 
 void __cdecl
 LUI_Render_ImageFill
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,float param_4,float param_5,
-          float param_6,GfxImage *param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,float red,float green,float blue,
+          float alpha,GfxImage *material,lua_State *luaVM)
 
 {
   bool bVar1;
@@ -2884,25 +2891,25 @@ LUI_Render_ImageFill
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_108.v[2] = param_5;
-  local_108.v[3] = param_6;
-  local_108.v[0] = param_3;
-  local_108.v[1] = param_4;
-  if (param_2->quadCached != false) {
+  local_108.v[2] = blue;
+  local_108.v[3] = alpha;
+  local_108.v[0] = red;
+  local_108.v[1] = green;
+  if (element->quadCached != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x5f2,
                        ASSERT_TYPE_ASSERT,"(!element->quadCached)","%s");
   }
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,param_2->top,param_2->right,param_2->bottom,(vec4_t (*) [4])&local_88);
-  bVar1 = LUIElement_IsImageLike(param_2);
+            (element->left,element->top,element->right,element->bottom,(vec4_t (*) [4])&local_88);
+  bVar1 = LUIElement_IsImageLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x5f7,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
-  local_f8.minMax._0_8_ = *(undefined8 *)((longlong)&param_2->field36_0x110 + 8);
-  local_f8.minMax._8_8_ = *(undefined8 *)((longlong)&param_2->field36_0x110 + 0x10);
+  local_f8.minMax._0_8_ = *(undefined8 *)((longlong)&element->field36_0x110 + 8);
+  local_f8.minMax._8_8_ = *(undefined8 *)((longlong)&element->field36_0x110 + 0x10);
   local_c8._0_8_ = local_88._0_8_;
   local_c8._8_8_ = local_88._8_8_;
   uStack_b8 = uStack_78;
@@ -2920,8 +2927,8 @@ LUI_Render_ImageFill
   local_f8._37_3_ = 0;
   LUI_Render_PuffThinQuad(&local_c8);
   LUI_Render_CommitQuad
-            (param_1,param_2,param_8,(vec4_t (*) [4])&local_c8,&local_f8,&local_108,param_7,false,
-             GFX_PIXEL_SHAPE_TYPE_NONE,0.0);
+            (localClientNum,element,luaVM,(vec4_t (*) [4])&local_c8,&local_f8,&local_108,material,
+             false,GFX_PIXEL_SHAPE_TYPE_NONE,0.0);
   return;
 }
 
@@ -2937,8 +2944,8 @@ LUI_Render_ImageFill
 
 void __cdecl
 LUI_Render_DrawMouseCursor
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,float param_4,float param_5,
-          float param_6,int param_7)
+          (LocalClientNum_t localClientNum,LUIElement *element,float red,float green,float blue,
+          float alpha,int controllerIndex)
 
 {
   return;
@@ -2966,7 +2973,7 @@ void __cdecl LUI_Render_ClearStencilStack(void)
 
 // 14262F0B0  LUI_RenderImmediate_SetScissorRect  (lui/lui_render.cpp:1590)
 
-void __cdecl LUI_RenderImmediate_SetScissorRect(StencilRect *param_1)
+void __cdecl LUI_RenderImmediate_SetScissorRect(StencilRect *nextRect)
 
 {
   undefined1 auVar1 [16];
@@ -2974,9 +2981,10 @@ void __cdecl LUI_RenderImmediate_SetScissorRect(StencilRect *param_1)
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(param_1->bottom - param_1->top)),2);
-  auVar1 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(param_1->right - param_1->left)),2);
-  R_AddCmdSetScissorRect((int)param_1->left,(int)param_1->top,(int)auVar1._0_4_,(int)auVar2._0_4_);
+  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(nextRect->bottom - nextRect->top)),2);
+  auVar1 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(nextRect->right - nextRect->left)),2);
+  R_AddCmdSetScissorRect((int)nextRect->left,(int)nextRect->top,(int)auVar1._0_4_,(int)auVar2._0_4_)
+  ;
   return;
 }
 
@@ -2990,7 +2998,7 @@ void __cdecl LUI_RenderImmediate_SetScissorRect(StencilRect *param_1)
 
 void __cdecl
 LUI_Render_PushStencilRectangle
-          (LocalClientNum_t param_1,float param_2,float param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,float left,float top,float right,float bottom)
 
 {
   undefined1 auVar1 [16];
@@ -2998,11 +3006,11 @@ LUI_Render_PushStencilRectangle
   undefined1 auVar3 [16];
   bool bVar4;
   uint uVar5;
+  StencilRect *data;
   StencilRect *pSVar6;
-  StencilRect *pSVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [64];
+  float fVar7;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [64];
   undefined1 auStackY_118 [32];
   float local_e8;
   float fStack_e4;
@@ -3021,71 +3029,71 @@ LUI_Render_PushStencilRectangle
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x63f,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  pSVar7 = (StencilRect *)0x0;
+  pSVar6 = (StencilRect *)0x0;
   if (-1 < s_currStencilRect) {
-    pSVar7 = s_stencilRects + s_currStencilRect;
+    pSVar6 = s_stencilRects + s_currStencilRect;
   }
   uVar5 = s_currStencilRect + 1;
   s_currStencilRect = uVar5;
   if ((int)uVar5 < 5) {
     if (uVar5 < 5) {
-      auVar10 = ZEXT1264(ZEXT812(0));
-      pSVar6 = s_stencilRects + (int)uVar5;
-      fStack_d4 = param_3;
-      local_d8 = param_2;
+      auVar9 = ZEXT1264(ZEXT812(0));
+      data = s_stencilRects + (int)uVar5;
+      fStack_d4 = top;
+      local_d8 = left;
       uStack_d0 = 0x3f80000000000000;
-      fStack_e4 = param_5;
-      local_e8 = param_4;
+      fStack_e4 = bottom;
+      local_e8 = right;
       uStack_e0 = 0x3f80000000000000;
       LUI_ApplyTransformsToPoint((vec4_t *)&local_d8);
       LUI_ApplyTransformsToPoint((vec4_t *)&local_e8);
-      fVar8 = LUI_Render_GetCurrentParallaxAmount();
-      auVar9 = auVar10._0_16_;
-      if (auVar10._0_4_ < fVar8) {
-        LUI_GetCurrentParallaxMatrix(fVar8,&local_b8);
+      fVar7 = LUI_Render_GetCurrentParallaxAmount();
+      auVar8 = auVar9._0_16_;
+      if (auVar9._0_4_ < fVar7) {
+        LUI_GetCurrentParallaxMatrix(fVar7,&local_b8);
         LUI_Matrix_MultiplyVector(&local_b8,(vec4_t *)&local_d8,&local_c8);
         _local_d8 = local_c8._0_8_;
         uStack_d0 = local_c8._8_8_;
         LUI_Matrix_MultiplyVector(&local_b8,(vec4_t *)&local_e8,&local_c8);
-        auVar9 = auVar10._0_16_;
+        auVar8 = auVar9._0_16_;
         _local_e8 = local_c8._0_8_;
         uStack_e0 = local_c8._8_8_;
       }
-      auVar1 = vmaxss_avx(ZEXT416((uint)local_d8),auVar9);
-      auVar2 = vmaxss_avx(ZEXT416((uint)fStack_d4),auVar9);
-      if (pSVar7 == (StencilRect *)0x0) {
+      auVar1 = vmaxss_avx(ZEXT416((uint)local_d8),auVar8);
+      auVar2 = vmaxss_avx(ZEXT416((uint)fStack_d4),auVar8);
+      if (pSVar6 == (StencilRect *)0x0) {
         s_stencilRects[(int)uVar5].bottom = fStack_e4;
         s_stencilRects[(int)uVar5].top = auVar2._0_4_;
-        pSVar6->left = auVar1._0_4_;
-        fVar8 = local_e8;
+        data->left = auVar1._0_4_;
+        fVar7 = local_e8;
       }
       else {
-        auVar2 = vmaxss_avx(ZEXT416((uint)pSVar7->top),auVar2);
+        auVar2 = vmaxss_avx(ZEXT416((uint)pSVar6->top),auVar2);
         s_stencilRects[(int)uVar5].top = auVar2._0_4_;
-        auVar2 = vminss_avx(ZEXT416((uint)pSVar7->bottom),ZEXT416((uint)fStack_e4));
+        auVar2 = vminss_avx(ZEXT416((uint)pSVar6->bottom),ZEXT416((uint)fStack_e4));
         s_stencilRects[(int)uVar5].bottom = auVar2._0_4_;
-        auVar1 = vmaxss_avx(ZEXT416((uint)pSVar7->left),auVar1);
-        pSVar6->left = auVar1._0_4_;
-        auVar1 = vminss_avx(ZEXT416((uint)pSVar7->right),ZEXT416((uint)local_e8));
-        fVar8 = auVar1._0_4_;
+        auVar1 = vmaxss_avx(ZEXT416((uint)pSVar6->left),auVar1);
+        data->left = auVar1._0_4_;
+        auVar1 = vminss_avx(ZEXT416((uint)pSVar6->right),ZEXT416((uint)local_e8));
+        fVar7 = auVar1._0_4_;
       }
-      s_stencilRects[(int)uVar5].right = fVar8;
-      auVar1 = vmaxss_avx(ZEXT416((uint)s_stencilRects[(int)uVar5].top),auVar9);
-      auVar2 = vmaxss_avx(ZEXT416((uint)s_stencilRects[(int)uVar5].bottom),auVar9);
-      auVar3 = vmaxss_avx(ZEXT416((uint)pSVar6->left),auVar9);
-      auVar9 = vmaxss_avx(ZEXT416((uint)s_stencilRects[(int)uVar5].right),auVar9);
-      s_stencilRects[(int)uVar5].right = auVar9._0_4_;
+      s_stencilRects[(int)uVar5].right = fVar7;
+      auVar1 = vmaxss_avx(ZEXT416((uint)s_stencilRects[(int)uVar5].top),auVar8);
+      auVar2 = vmaxss_avx(ZEXT416((uint)s_stencilRects[(int)uVar5].bottom),auVar8);
+      auVar3 = vmaxss_avx(ZEXT416((uint)data->left),auVar8);
+      auVar8 = vmaxss_avx(ZEXT416((uint)s_stencilRects[(int)uVar5].right),auVar8);
+      s_stencilRects[(int)uVar5].right = auVar8._0_4_;
       s_stencilRects[(int)uVar5].top = auVar1._0_4_;
       s_stencilRects[(int)uVar5].bottom = auVar2._0_4_;
-      pSVar6->left = auVar3._0_4_;
-      if ((auVar2._0_4_ < auVar1._0_4_) || (auVar9._0_4_ < auVar3._0_4_)) {
-        pSVar6->left = 0.0;
-        pSVar6->top = 0.0;
+      data->left = auVar3._0_4_;
+      if ((auVar2._0_4_ < auVar1._0_4_) || (auVar8._0_4_ < auVar3._0_4_)) {
+        data->left = 0.0;
+        data->top = 0.0;
         s_stencilRects[(int)uVar5].right = 0.0;
         s_stencilRects[(int)uVar5].bottom = 0.0;
       }
       LUI_QuadCache_AddDrawListCommandInternal
-                (param_1,LUI_RenderImmediate_SetScissorRect,pSVar6,0x10,4);
+                (localClientNum,LUI_RenderImmediate_SetScissorRect,data,0x10,4);
     }
     return;
   }
@@ -3100,7 +3108,7 @@ LUI_Render_PushStencilRectangle
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Render_PopStencilRectangle(LocalClientNum_t param_1)
+void __cdecl LUI_Render_PopStencilRectangle(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -3115,11 +3123,11 @@ void __cdecl LUI_Render_PopStencilRectangle(LocalClientNum_t param_1)
   if (s_currStencilRect < 5) {
     if (-1 < s_currStencilRect) {
       LUI_QuadCache_AddDrawListCommandInternal
-                (param_1,LUI_RenderImmediate_SetScissorRect,s_stencilRects + s_currStencilRect,0x10,
-                 4);
+                (localClientNum,LUI_RenderImmediate_SetScissorRect,
+                 s_stencilRects + s_currStencilRect,0x10,4);
       return;
     }
-    LUI_QuadCache_AddDrawListCommand(param_1,R_AddCmdClearScissorRect);
+    LUI_QuadCache_AddDrawListCommand(localClientNum,R_AddCmdClearScissorRect);
     return;
   }
   return;
@@ -3128,10 +3136,10 @@ void __cdecl LUI_Render_PopStencilRectangle(LocalClientNum_t param_1)
 
 // 14262EE80  LUI_RenderImmediate_RttBegin  (lui/lui_render.cpp:1695)
 
-void __cdecl LUI_RenderImmediate_RttBegin(uchar *param_1)
+void __cdecl LUI_RenderImmediate_RttBegin(uchar *rttHandle)
 
 {
-  R_AddCmdUIRttBegin((uint)*param_1);
+  R_AddCmdUIRttBegin((uint)*rttHandle);
   return;
 }
 
@@ -3139,7 +3147,7 @@ void __cdecl LUI_RenderImmediate_RttBegin(uchar *param_1)
 // 142634B70  LUI_Render_Push_DrawListMode  (lui/lui_render.cpp:1701)
 // global s_drawListModeDepth 154c3584c HighGlobal uint (4)
 
-void __cdecl LUI_Render_Push_DrawListMode(DrawListMode param_1)
+void __cdecl LUI_Render_Push_DrawListMode(DrawListMode mode)
 
 {
   ulonglong uVar1;
@@ -3153,7 +3161,7 @@ void __cdecl LUI_Render_Push_DrawListMode(DrawListMode param_1)
   }
   uVar1 = (ulonglong)s_drawListModeDepth;
   s_drawListModeDepth = s_drawListModeDepth + 1;
-  s_drawListMode[uVar1] = param_1;
+  s_drawListMode[uVar1] = mode;
   return;
 }
 
@@ -3189,18 +3197,18 @@ void __cdecl LUI_Render_ResetDrawListMode(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LUI_Render_PushRTT(LocalClientNum_t param_1,uchar param_2)
+bool __cdecl LUI_Render_PushRTT(LocalClientNum_t localClientNum,uchar rttHandle)
 
 {
   bool bVar1;
   int iVar2;
-  DrawListMode DVar3;
-  longlong lVar4;
-  uint uVar5;
+  DrawListMode mode;
+  longlong lVar3;
+  uint customList;
   byte local_res10 [8];
-  uint uVar6;
+  uint uVar4;
   
-  local_res10[0] = param_2;
+  local_res10[0] = rttHandle;
   bVar1 = LUI_IsInBuildDrawList();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3213,8 +3221,8 @@ bool __cdecl LUI_Render_PushRTT(LocalClientNum_t param_1,uchar param_2)
   if (s_rttDepth != 0) {
     return false;
   }
-  uVar6 = (uint)local_res10[0];
-  uVar5 = uVar6 + 5;
+  uVar4 = (uint)local_res10[0];
+  customList = uVar4 + 5;
   s_rttStack[0] = local_res10[0];
   s_rttDepth = 1;
   bVar1 = LUI_IsInBuildDrawList();
@@ -3223,31 +3231,32 @@ bool __cdecl LUI_Render_PushRTT(LocalClientNum_t param_1,uchar param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x708,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  if (0xd < uVar5) {
+  if (0xd < customList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x709,
                        ASSERT_TYPE_ASSERT,"(customList < UIDrawList_Count)","%s");
   }
-  LUI_QuadCache_CustomDrawListBegin(param_1,uVar5);
-  if (uVar5 == 5) {
-    DVar3 = DrawListMode_Regular;
+  LUI_QuadCache_CustomDrawListBegin(localClientNum,customList);
+  if (customList == 5) {
+    mode = DrawListMode_Regular;
   }
-  else if (uVar5 == 4) {
-    DVar3 = uVar6 + DrawListMode_RTT;
+  else if (customList == 4) {
+    mode = uVar4 + DrawListMode_RTT;
   }
-  else if (uVar5 == 1) {
-    DVar3 = uVar6 + 8;
+  else if (customList == 1) {
+    mode = uVar4 + 8;
   }
-  else if (uVar6 + 3 < 2) {
-    DVar3 = DrawListMode_ReceivePostFXLite;
+  else if (uVar4 + 3 < 2) {
+    mode = DrawListMode_ReceivePostFXLite;
   }
   else {
-    if (7 < uVar6 - 1) goto LAB_142634494;
-    DVar3 = DrawListMode_RTT;
+    if (7 < uVar4 - 1) goto LAB_142634494;
+    mode = DrawListMode_RTT;
   }
-  LUI_Render_Push_DrawListMode(DVar3);
+  LUI_Render_Push_DrawListMode(mode);
 LAB_142634494:
-  LUI_QuadCache_AddDrawListCommandInternal(param_1,LUI_RenderImmediate_RttBegin,local_res10,1,1);
+  LUI_QuadCache_AddDrawListCommandInternal
+            (localClientNum,LUI_RenderImmediate_RttBegin,local_res10,1,1);
   bVar1 = LUI_IsInBuildDrawList();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3256,9 +3265,9 @@ LAB_142634494:
   }
   iVar2 = s_numUnitScaleActive + 1;
   if (iVar2 < 3) {
-    lVar4 = (longlong)s_numUnitScaleActive;
+    lVar3 = (longlong)s_numUnitScaleActive;
     s_numUnitScaleActive = iVar2;
-    s_unitScaleStack[lVar4] = 1.5;
+    s_unitScaleStack[lVar3] = 1.5;
     return true;
   }
   s_numUnitScaleActive = iVar2;
@@ -3305,17 +3314,17 @@ uchar __cdecl LUI_Render_GetCurrentRTT(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl LUI_RenderImmediate_RttEnd(uchar *param_1)
+void __cdecl LUI_RenderImmediate_RttEnd(uchar *rttHandle)
 
 {
   GfxViewInfo *pGVar1;
   
   pGVar1 = LUI_GetViewInfo();
   if (pGVar1 != (GfxViewInfo *)0x0) {
-    R_AddCmdUIRttEnd(pGVar1->clientIndex,(uint)*param_1);
+    R_AddCmdUIRttEnd(pGVar1->clientIndex,(uint)*rttHandle);
     return;
   }
-  R_AddCmdUIRttEnd(LOCAL_CLIENT_0,(uint)*param_1);
+  R_AddCmdUIRttEnd(LOCAL_CLIENT_0,(uint)*rttHandle);
   return;
 }
 
@@ -3327,7 +3336,7 @@ void __cdecl LUI_RenderImmediate_RttEnd(uchar *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl LUI_Render_PopRTT(LocalClientNum_t param_1)
+uint __cdecl LUI_Render_PopRTT(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -3354,7 +3363,8 @@ uint __cdecl LUI_Render_PopRTT(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(s_numUnitScaleActive > 0)","%s");
     }
     s_numUnitScaleActive = s_numUnitScaleActive + -1;
-    LUI_QuadCache_AddDrawListCommandInternal(param_1,LUI_RenderImmediate_RttEnd,local_res10,1,1);
+    LUI_QuadCache_AddDrawListCommandInternal
+              (localClientNum,LUI_RenderImmediate_RttEnd,local_res10,1,1);
     uVar2 = (uint)local_res10[0];
     bVar1 = LUI_IsInBuildDrawList();
     if (!bVar1) {
@@ -3367,7 +3377,7 @@ uint __cdecl LUI_Render_PopRTT(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x728,
                          ASSERT_TYPE_ASSERT,"(customList < UIDrawList_Count)","%s");
     }
-    LUI_QuadCache_CustomDrawListEnd(param_1,uVar2 + 5);
+    LUI_QuadCache_CustomDrawListEnd(localClientNum,uVar2 + 5);
     uVar2 = s_rttDepth;
     if (s_drawListModeDepth == 0) {
                     /* WARNING: Subroutine does not return */
@@ -3390,11 +3400,11 @@ uint __cdecl LUI_Render_PopRTT(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Render_PushCustomList(LocalClientNum_t param_1,uint param_2)
+void __cdecl LUI_Render_PushCustomList(LocalClientNum_t localClientNum,uint customList)
 
 {
   bool bVar1;
-  DrawListMode DVar2;
+  DrawListMode mode;
   
   bVar1 = LUI_IsInBuildDrawList();
   if (!bVar1) {
@@ -3402,27 +3412,27 @@ void __cdecl LUI_Render_PushCustomList(LocalClientNum_t param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x708,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  if (param_2 < 0xe) {
-    LUI_QuadCache_CustomDrawListBegin(param_1,param_2);
-    if ((param_2 == 0) || (param_2 == 5)) {
-      DVar2 = DrawListMode_Regular;
+  if (customList < 0xe) {
+    LUI_QuadCache_CustomDrawListBegin(localClientNum,customList);
+    if ((customList == 0) || (customList == 5)) {
+      mode = DrawListMode_Regular;
     }
-    else if (param_2 == 4) {
-      DVar2 = DrawListMode_Lowres;
+    else if (customList == 4) {
+      mode = DrawListMode_Lowres;
     }
-    else if (param_2 == 1) {
-      DVar2 = DrawListMode_ReceivePostFX;
+    else if (customList == 1) {
+      mode = DrawListMode_ReceivePostFX;
     }
-    else if (param_2 - 2 < 2) {
-      DVar2 = DrawListMode_ReceivePostFXLite;
+    else if (customList - 2 < 2) {
+      mode = DrawListMode_ReceivePostFXLite;
     }
     else {
-      if (7 < param_2 - 6) {
+      if (7 < customList - 6) {
         return;
       }
-      DVar2 = DrawListMode_RTT;
+      mode = DrawListMode_RTT;
     }
-    LUI_Render_Push_DrawListMode(DVar2);
+    LUI_Render_Push_DrawListMode(mode);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3436,7 +3446,7 @@ void __cdecl LUI_Render_PushCustomList(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Render_PopCustomList(LocalClientNum_t param_1,uint param_2)
+void __cdecl LUI_Render_PopCustomList(LocalClientNum_t localClientNum,uint customList)
 
 {
   bool bVar1;
@@ -3447,12 +3457,12 @@ void __cdecl LUI_Render_PopCustomList(LocalClientNum_t param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x727,
                        ASSERT_TYPE_ASSERT,"(LUI_IsInBuildDrawList())","%s");
   }
-  if (0xd < param_2) {
+  if (0xd < customList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x728,
                        ASSERT_TYPE_ASSERT,"(customList < UIDrawList_Count)","%s");
   }
-  LUI_QuadCache_CustomDrawListEnd(param_1,param_2);
+  LUI_QuadCache_CustomDrawListEnd(localClientNum,customList);
   if (s_drawListModeDepth == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x6ad,
@@ -3469,19 +3479,19 @@ void __cdecl LUI_Render_PopCustomList(LocalClientNum_t param_1,uint param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Render_GetViewportSize(LocalClientNum_t param_1,vec2_t *param_2)
+void __cdecl LUI_Render_GetViewportSize(LocalClientNum_t localClientNum,vec2_t *outSize)
 
 {
   ScreenPlacement *pSVar1;
-  int iVar2;
+  int line;
   int local_res18 [2];
   int local_res20 [2];
-  char *pcVar3;
+  char *fmt;
   
   if (s_rttDepth != 0) {
-    R_RTT_GetSize(param_1,(uint)s_rttStack[s_rttDepth - 1],local_res18,local_res20);
-    param_2->v[0] = (float)local_res18[0];
-    param_2->v[1] = (float)local_res20[0];
+    R_RTT_GetSize(localClientNum,(uint)s_rttStack[s_rttDepth - 1],local_res18,local_res20);
+    outSize->v[0] = (float)local_res18[0];
+    outSize->v[1] = (float)local_res20[0];
     return;
   }
   if (activeScreenPlacementMode == SCRMODE_FULL) {
@@ -3490,21 +3500,21 @@ void __cdecl LUI_Render_GetViewportSize(LocalClientNum_t param_1,vec2_t *param_2
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar2 = 0x7f;
-        pcVar3 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        line = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar2 = 0x82;
-        pcVar3 = "Unsupported activeScreenPlacementMode";
+        line = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar2,
-                         ASSERT_TYPE_ASSERT,"",pcVar3);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar1 = scrPlaceViewDisplay + (int)param_1;
+    pSVar1 = scrPlaceViewDisplay + (int)localClientNum;
   }
-  param_2->v[0] = (pSVar1->realViewportSize).v[0];
-  param_2->v[1] = (pSVar1->realViewportSize).v[1];
+  outSize->v[0] = (pSVar1->realViewportSize).v[0];
+  outSize->v[1] = (pSVar1->realViewportSize).v[1];
   return;
 }
 
@@ -3533,7 +3543,7 @@ void __cdecl LUI_Render_ResetBlendMode(void)
 // 1426339A0  LUI_Render_PushBlendMode  (lui/lui_render.cpp:1863)
 // global s_currentBlendMode 154c35818 HighGlobal int (4)
 
-void __cdecl LUI_Render_PushBlendMode(LUIBlendMode param_1)
+void __cdecl LUI_Render_PushBlendMode(LUIBlendMode blendMode)
 
 {
   bool bVar1;
@@ -3550,7 +3560,7 @@ void __cdecl LUI_Render_PushBlendMode(LUIBlendMode param_1)
                        ASSERT_TYPE_ASSERT,"(s_currentBlendMode < LUI_MAX_BLEND_MODES - 1)","%s");
   }
   s_currentBlendMode = s_currentBlendMode + 1;
-  s_blendModeStack[s_currentBlendMode] = param_1;
+  s_blendModeStack[s_currentBlendMode] = blendMode;
   return;
 }
 
@@ -3632,7 +3642,7 @@ LUIBlendMode __cdecl LUI_Render_GetCurrentBlendMode(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-LUI_Render_ApplyOffsetForCameraShake(LocalClientNum_t param_1,vec4_t *param_2,uint param_3)
+LUI_Render_ApplyOffsetForCameraShake(LocalClientNum_t localClientNum,vec4_t *verts,uint vertCount)
 
 {
   bool bVar1;
@@ -3652,8 +3662,8 @@ LUI_Render_ApplyOffsetForCameraShake(LocalClientNum_t param_1,vec4_t *param_2,ui
   float fVar15;
   float fVar16;
   
-  uVar4 = (ulonglong)param_3;
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  uVar4 = (ulonglong)vertCount;
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -3661,7 +3671,7 @@ LUI_Render_ApplyOffsetForCameraShake(LocalClientNum_t param_1,vec4_t *param_2,ui
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -3675,7 +3685,7 @@ LUI_Render_ApplyOffsetForCameraShake(LocalClientNum_t param_1,vec4_t *param_2,ui
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar2 = cg_t::ms_cgArray[(int)param_1];
+  pcVar2 = cg_t::ms_cgArray[(int)localClientNum];
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_render.cpp",0x763,
@@ -3688,13 +3698,13 @@ LUI_Render_ApplyOffsetForCameraShake(LocalClientNum_t param_1,vec4_t *param_2,ui
     fVar14 = (float)(pcVar2->refdef).displayViewport.width;
     fVar12 = (1.0 - fVar11) * 0.5;
     fVar15 = (float)(pcVar2->refdef).displayViewport.height;
-    if (param_3 != 0) {
+    if (vertCount != 0) {
       fVar16 = 1.0 / fVar14;
       fVar7 = 1.0 / fVar15;
       do {
         fVar8 = 0.5;
-        fVar9 = fVar16 * param_2->v[0] * fVar11 + fVar12;
-        fVar10 = fVar7 * param_2->v[1] * fVar11 + fVar12;
+        fVar9 = fVar16 * verts->v[0] * fVar11 + fVar12;
+        fVar10 = fVar7 * verts->v[1] * fVar11 + fVar12;
         if ((float)bVar1 != 0.0) {
           auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(pcVar2->refdef).time));
           fVar5 = fmodf(auVar3._0_4_ * 0.001,43200.0);
@@ -3709,9 +3719,9 @@ LUI_Render_ApplyOffsetForCameraShake(LocalClientNum_t param_1,vec4_t *param_2,ui
           fVar10 = fVar10 + auVar3._0_4_ * fVar8 * fVar7;
           fVar7 = auVar13._0_4_ / fVar15;
         }
-        param_2->v[0] = fVar9 * fVar14;
-        param_2->v[1] = fVar10 * fVar15;
-        param_2 = param_2 + 1;
+        verts->v[0] = fVar9 * fVar14;
+        verts->v[1] = fVar10 * fVar15;
+        verts = verts + 1;
         uVar4 = uVar4 - 1;
       } while (uVar4 != 0);
     }

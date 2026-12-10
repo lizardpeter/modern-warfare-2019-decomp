@@ -2,10 +2,10 @@
 
 // 1419B0070  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdgethostbyname/bdgethostbyname.h:31)
 
-void __cdecl bdGetHostByName::operator_delete(void *param_1)
+void __cdecl bdGetHostByName::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -26,7 +26,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1419B0840  dwGetOnlineUserID  (dw/dwutils.cpp:94)
 
-bool __cdecl dwGetOnlineUserID(int param_1,ulong64 *param_2)
+bool __cdecl dwGetOnlineUserID(int controllerIndex,ulong64 *userID)
 
 {
   bool bVar1;
@@ -34,11 +34,11 @@ bool __cdecl dwGetOnlineUserID(int param_1,ulong64 *param_2)
   ulong64 uVar2;
   undefined1 local_res18 [16];
   
-  bVar1 = Live_IsConnectedToDemonware(param_1);
+  bVar1 = Live_IsConnectedToDemonware(controllerIndex);
   if (bVar1) {
     this = Live_GetXuid((int)local_res18);
     uVar2 = XUID::GetUniversalId(this.m_id);
-    *param_2 = uVar2;
+    *userID = uVar2;
     return true;
   }
   return false;
@@ -49,7 +49,7 @@ bool __cdecl dwGetOnlineUserID(int param_1,ulong64 *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl dwHasEstablishedConnectionToDemonware(int param_1)
+bool __cdecl dwHasEstablishedConnectionToDemonware(int controllerIndex)
 
 {
   LobbyStatus LVar1;
@@ -57,7 +57,7 @@ bool __cdecl dwHasEstablishedConnectionToDemonware(int param_1)
   DWLobbyService *this_00;
   
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetDWLobbyService(this,param_1);
+  this_00 = DWServicesAccess::GetDWLobbyService(this,controllerIndex);
   LVar1 = DWLobbyService::getStatus(this_00);
   return LVar1 - WAITING_FOR_REPORT_CONSOLE_DETAILS < 2;
 }
@@ -65,10 +65,10 @@ bool __cdecl dwHasEstablishedConnectionToDemonware(int param_1)
 
 // 1419B0730  dwGetLobbyEventHandlerForControllerIndex  (dw/dwutils.cpp:142)
 
-bdLobbyEventHandler * __cdecl dwGetLobbyEventHandlerForControllerIndex(int param_1)
+bdLobbyEventHandler * __cdecl dwGetLobbyEventHandlerForControllerIndex(int controllerIndex)
 
 {
-  switch(param_1) {
+  switch(controllerIndex) {
   case 0:
     return (bdLobbyEventHandler *)&g_dwLobbyEventHandler0;
   case 1:
@@ -97,7 +97,7 @@ bdLobbyEventHandler * __cdecl dwGetLobbyEventHandlerForControllerIndex(int param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwLobbyServiceCleanup(int param_1)
+void __cdecl dwLobbyServiceCleanup(int controllerIndex)
 
 {
   bool bVar1;
@@ -105,16 +105,16 @@ void __cdecl dwLobbyServiceCleanup(int param_1)
   DWLogin *this;
   DWLobbyService *this_00;
   
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (!bVar1) {
     pDVar2 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetLogin(pDVar2,param_1);
+    this = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
     DWLogin::cleanup(this);
     pDVar2 = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetDWLobbyService(pDVar2,param_1);
+    this_00 = DWServicesAccess::GetDWLobbyService(pDVar2,controllerIndex);
     DWLobbyService::cleanup(this_00);
     dwLogonHSM_xb3::LobbyServiceCleanup
-              ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)param_1 * 0x130));
+              ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)controllerIndex * 0x130));
     return;
   }
   return;
@@ -127,7 +127,7 @@ void __cdecl dwLobbyServiceCleanup(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 HostNameTaskStatus __cdecl
-dwGetHostByNamePump(char *param_1,bdGetHostByName **param_2,bdSockAddr *param_3)
+dwGetHostByNamePump(char *domainNameStr,bdGetHostByName **getHostByName,bdSockAddr *resolvedAddr)
 
 {
   bool bVar1;
@@ -145,50 +145,50 @@ dwGetHostByNamePump(char *param_1,bdGetHostByName **param_2,bdSockAddr *param_3)
   
   local_d0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (bdGetHostByName **)0x0) {
+  if (getHostByName == (bdGetHostByName **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils.cpp",0x178,
                        ASSERT_TYPE_ASSERT,"(getHostByName)","%s");
   }
-  if (param_3 == (bdSockAddr *)0x0) {
+  if (resolvedAddr == (bdSockAddr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils.cpp",0x179,
                        ASSERT_TYPE_ASSERT,"(resolvedAddr)","%s");
   }
-  pbVar4 = *param_2;
+  pbVar4 = *getHostByName;
   HVar6 = HNTS_FAILED;
   if (pbVar4 != (bdGetHostByName *)0x0) goto LAB_1419b05dc;
-  this = bdSockAddr::bdSockAddr(&local_c8,param_3);
+  this = bdSockAddr::bdSockAddr(&local_c8,resolvedAddr);
   iVar5 = 2;
   bVar1 = bdSockAddr::isValid(this);
   if (bVar1) {
     iVar5 = 1;
 LAB_1419b05ca:
-    pbVar4 = *param_2;
+    pbVar4 = *getHostByName;
     if (pbVar4 == (bdGetHostByName *)0x0) {
       return HNTS_FAILED;
     }
   }
   else {
-    pbVar4 = *param_2;
+    pbVar4 = *getHostByName;
     if (pbVar4 == (bdGetHostByName *)0x0) {
       local_d8 = bdMemory::allocate(0x240);
       pbVar4 = (bdGetHostByName *)0x0;
       if (local_d8 != (bdGetHostByName *)0x0) {
         pbVar4 = bdGetHostByName::bdGetHostByName(local_d8,0);
       }
-      *param_2 = pbVar4;
+      *getHostByName = pbVar4;
       if (pbVar4 == (bdGetHostByName *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils.cpp",0x118,
                            ASSERT_TYPE_ASSERT,"(*getHostByName)","%s");
       }
-      pbVar4 = *param_2;
+      pbVar4 = *getHostByName;
       iVar5 = 2;
       if (pbVar4 != (bdGetHostByName *)0x0) {
         bdGetHostByNameConfig::bdGetHostByNameConfig((bdGetHostByNameConfig *)&local_d8);
         local_d8 = (bdGetHostByName *)CONCAT44(local_d8._4_4_,0x40400000);
-        bVar1 = bdGetHostByName::start(pbVar4,param_1,(bdGetHostByNameConfig)0x40400000);
+        bVar1 = bdGetHostByName::start(pbVar4,domainNameStr,(bdGetHostByNameConfig)0x40400000);
         iVar5 = 2;
         if (bVar1) {
           iVar5 = 0;
@@ -213,8 +213,8 @@ LAB_1419b05dc:
     if ((bVar2 == BD_LOOKUP_SUCCEEDED) &&
        (uVar3 = bdGetHostByName::getNumAddresses(pbVar4), uVar3 != 0)) {
       bdGetHostByName::getAddressAt(pbVar4,&local_c8,0);
-      bdSockAddr::set(param_3,&local_c8);
-      bVar1 = bdSockAddr::isValid(param_3);
+      bdSockAddr::set(resolvedAddr,&local_c8);
+      bVar1 = bdSockAddr::isValid(resolvedAddr);
       if (bVar1) {
         HVar6 = HNTS_DONE;
       }
@@ -222,7 +222,7 @@ LAB_1419b05dc:
   }
   bdGetHostByName::quit(pbVar4);
   (**(code **)pbVar4->_padding_)(pbVar4,1);
-  *param_2 = (bdGetHostByName *)0x0;
+  *getHostByName = (bdGetHostByName *)0x0;
   return HVar6;
 }
 
@@ -234,7 +234,7 @@ LAB_1419b05dc:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwLobbyErrorCodeToString(bdLobbyErrorCode param_1,char *param_2,uint param_3)
+void __cdecl dwLobbyErrorCodeToString(bdLobbyErrorCode code,char *buffer,uint bufferSize)
 
 {
   bool bVar1;
@@ -1741,7 +1741,7 @@ void __cdecl dwLobbyErrorCodeToString(bdLobbyErrorCode param_1,char *param_2,uin
   uVar2 = 0;
   do {
     if (0x2e8 < (uint)uVar2) break;
-    if (local_bd8[uVar2] == param_1) {
+    if (local_bd8[uVar2] == code) {
       _Src = local_2328[uVar2];
       bVar1 = true;
     }
@@ -1754,12 +1754,12 @@ void __cdecl dwLobbyErrorCodeToString(bdLobbyErrorCode param_1,char *param_2,uin
   do {
     uVar2 = uVar2 + 1;
   } while (_Src[uVar2] != '\0');
-  if ((param_3 != 0) && (param_2 != (char *)0x0)) {
-    if ((ulonglong)param_3 - 1 <= uVar2) {
-      uVar2 = (ulonglong)param_3 - 1;
+  if ((bufferSize != 0) && (buffer != (char *)0x0)) {
+    if ((ulonglong)bufferSize - 1 <= uVar2) {
+      uVar2 = (ulonglong)bufferSize - 1;
     }
-    memcpy(param_2,_Src,uVar2);
-    param_2[uVar2] = '\0';
+    memcpy(buffer,_Src,uVar2);
+    buffer[uVar2] = '\0';
   }
   return;
 }
@@ -1767,13 +1767,13 @@ void __cdecl dwLobbyErrorCodeToString(bdLobbyErrorCode param_1,char *param_2,uin
 
 // 1419B03D0  dwConnectionErrorHandler  (dw/dwutils.cpp:443)
 
-void __cdecl dwConnectionErrorHandler(int param_1)
+void __cdecl dwConnectionErrorHandler(int error_context)
 
 {
-  char *pcVar1;
+  char *sourceString;
   
-  pcVar1 = UI_SafeTranslateString("XBOXLIVE/LOBBY_CONNECTION_ERR");
-  UI_ReplaceConversionInt(pcVar1,param_1);
+  sourceString = UI_SafeTranslateString("XBOXLIVE/LOBBY_CONNECTION_ERR");
+  UI_ReplaceConversionInt(sourceString,error_context);
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c190d4);
   return;
 }
@@ -1783,19 +1783,19 @@ void __cdecl dwConnectionErrorHandler(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwTaskStatusConvert(bdStatus param_1,bdLobbyErrorCode param_2)
+taskCompleteResults __cdecl dwTaskStatusConvert(bdStatus taskStatus,bdLobbyErrorCode lobbyError)
 
 {
   taskCompleteResults tVar1;
   
   tVar1 = TASK_ERROR;
-  if (param_1 == BD_DONE) {
+  if (taskStatus == BD_DONE) {
     tVar1 = TASK_ERROR;
-    if (param_2 == BD_NO_ERROR) {
+    if (lobbyError == BD_NO_ERROR) {
       return TASK_COMPLETE;
     }
   }
-  else if (param_1 == BD_PENDING) {
+  else if (taskStatus == BD_PENDING) {
     tVar1 = TASK_NOTCOMPLETE;
   }
   return tVar1;
@@ -1806,8 +1806,8 @@ taskCompleteResults __cdecl dwTaskStatusConvert(bdStatus param_1,bdLobbyErrorCod
 // global DVARINT_online_demonware_logging 150a509d8 HighGlobal dvar_t * (8)
 
 void __thiscall
-DWLogging::publish(DWLogging *this,bdLogMessageType param_1,char *param_2,char *param_3,
-                  char *param_4,uint param_5,char *param_6)
+DWLogging::publish(DWLogging *this,bdLogMessageType type,char *channelName,char *file,char *function
+                  ,uint line,char *msg)
 
 {
   int iVar1;
@@ -1815,18 +1815,18 @@ DWLogging::publish(DWLogging *this,bdLogMessageType param_1,char *param_2,char *
   iVar1 = Dvar_GetInt_Internal_DebugName
                     (DVARINT_online_demonware_logging,"online_demonware_logging");
   if (0 < iVar1) {
-    if (param_1 == BD_LOG_INFO) {
+    if (type == BD_LOG_INFO) {
       if (2 < iVar1) {
         Com_Printf(0x19,"[DW] (%s) %s\n");
       }
     }
-    else if (param_1 == BD_LOG_WARNING) {
+    else if (type == BD_LOG_WARNING) {
       if (1 < iVar1) {
         Com_PrintWarning(0x19,"[DW] (%s) %s\n");
         return;
       }
     }
-    else if (param_1 == BD_LOG_ERROR) {
+    else if (type == BD_LOG_ERROR) {
       Com_PrintError(1,"[DW] (%s) %s\n");
       return;
     }
@@ -1868,14 +1868,14 @@ void __cdecl SetupDWLogging(void)
 void __cdecl dwStopAllDemonWareReconnects(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
   g_disableLSGReconnect = true;
-  iVar1 = 0;
+  controllerIndex = 0;
   do {
-    Live_DemonwareDisconnectCleanup(iVar1);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 8);
+    Live_DemonwareDisconnectCleanup(controllerIndex);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return;
 }
 
@@ -1883,7 +1883,7 @@ void __cdecl dwStopAllDemonWareReconnects(void)
 // 1419B3E70  dwStopAllReconnectsMultipleLogons  (dw/dwutils.cpp:561)
 // global g_disableReconnectMultipleLogons 1509e4291 HighGlobal bool (1)
 
-void __cdecl dwStopAllReconnectsMultipleLogons(MultipleLoginType param_1)
+void __cdecl dwStopAllReconnectsMultipleLogons(MultipleLoginType type)
 
 {
   g_disableReconnectMultipleLogons = true;
@@ -1903,7 +1903,7 @@ void __cdecl dwDisconnectFromCrossPlatformAccountEvent(void)
 
 // 1419B0430  dwDisconnectFromCrossPlatformRenameEvent  (dw/dwutils.cpp:573)
 
-void __cdecl dwDisconnectFromCrossPlatformRenameEvent(char *param_1)
+void __cdecl dwDisconnectFromCrossPlatformRenameEvent(char *newName)
 
 {
   Sys_Restart("ONLINE/EXTERNAL_ACCOUNT_CHANGE");
@@ -1947,10 +1947,10 @@ bool __cdecl dwHasMultiLoginError(void)
 
 // 1419B08A0  dwGetPlayerBannedType  (dw/dwutils.cpp:597)
 
-BanType __cdecl dwGetPlayerBannedType(int param_1)
+BanType __cdecl dwGetPlayerBannedType(int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils.cpp",0x256,
                        ASSERT_TYPE_SANITY,
@@ -1959,16 +1959,16 @@ BanType __cdecl dwGetPlayerBannedType(int param_1)
                        "controllerIndex doesn\'t index ARRAY_COUNT( g_playerBanned )\n\t%i not in [0, %i)"
                       );
   }
-  return g_playerBanned[param_1];
+  return g_playerBanned[controllerIndex];
 }
 
 
 // 1419B3DC0  dwSetPlayerBannedType  (dw/dwutils.cpp:604)
 
-void __cdecl dwSetPlayerBannedType(int param_1,BanType param_2)
+void __cdecl dwSetPlayerBannedType(int controllerIndex,BanType banType)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils.cpp",0x25d,
                        ASSERT_TYPE_SANITY,
@@ -1977,7 +1977,7 @@ void __cdecl dwSetPlayerBannedType(int param_1,BanType param_2)
                        "controllerIndex doesn\'t index ARRAY_COUNT( g_playerBanned )\n\t%i not in [0, %i)"
                       );
   }
-  g_playerBanned[param_1] = param_2;
+  g_playerBanned[controllerIndex] = banType;
   return;
 }
 
@@ -1986,8 +1986,8 @@ void __cdecl dwSetPlayerBannedType(int param_1,BanType param_2)
 // global __security_cookie 14888ec78 HighGlobal ulong64 (8)
 
 void __cdecl
-dwAssertHandler(bool param_1,char *param_2,char *param_3,char *param_4,uint param_5,char *param_6,
-               char *param_7)
+dwAssertHandler(bool expr,char *exprString,char *file,char *function,uint line,char *format,
+               char *args)
 
 {
   uint uVar1;
@@ -1996,13 +1996,13 @@ dwAssertHandler(bool param_1,char *param_2,char *param_3,char *param_4,uint para
   undefined1 local_148 [256];
   ulonglong local_48;
   
-  if (param_1) {
+  if (expr) {
     return;
   }
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(local_148,0,0x100);
   puVar2 = __local_stdio_printf_options();
-  uVar1 = __stdio_common_vsprintf(*puVar2 | 2,0,0,param_6);
+  uVar1 = __stdio_common_vsprintf(*puVar2 | 2,0,0,format);
   __stdio_common_vsnprintf_s(*puVar2,local_148,0x100,0xffffffffffffffff);
   if ((int)uVar1 < 0) {
     uVar1 = 0xffffffff;
@@ -2012,15 +2012,14 @@ dwAssertHandler(bool param_1,char *param_2,char *param_3,char *param_4,uint para
                  "c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils.cpp","dwAssertHandler",0x273,
                  "Assert Message truncated");
   }
-  if (param_2 != (char *)0x0) {
-    bdLogMessage(BD_LOG_ERROR,"err/",(char *)0x0,param_3,param_4,param_5,
-                 "BD_ASSERT(%s) failed. \"%s\"\n");
+  if (exprString != (char *)0x0) {
+    bdLogMessage(BD_LOG_ERROR,"err/",(char *)0x0,file,function,line,"BD_ASSERT(%s) failed. \"%s\"\n"
+                );
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils.cpp",0x279,
                        ASSERT_TYPE_ASSERT,"","BD_ASSERT(%s) failed. \"%s\"\nIn: %s\n%s [%d]\n");
   }
-  bdLogMessage(BD_LOG_ERROR,"err/",(char *)0x0,param_3,param_4,param_5,"BD_ASSERT failed. \"%s\"\n")
-  ;
+  bdLogMessage(BD_LOG_ERROR,"err/",(char *)0x0,file,function,line,"BD_ASSERT failed. \"%s\"\n");
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwutils.cpp",0x27e,
                      ASSERT_TYPE_ASSERT,"","BD_ASSERT failed. \"%s\"\nIn: %s\n%s [%d]\n");

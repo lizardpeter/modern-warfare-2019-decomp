@@ -28,43 +28,43 @@ void __thiscall BgPlayerEvents::~BgPlayerEvents(BgPlayerEvents *this)
 
 bool __thiscall
 BgPlayerEvents::AddEvent
-          (BgPlayerEvents *this,BgWeaponMap *param_1,entity_event_t param_2,uint param_3,int param_4
-          )
+          (BgPlayerEvents *this,BgWeaponMap *weaponMap,entity_event_t eventType,uint eventParm,
+          int eventTime)
 
 {
-  EntityEvent *pEVar1;
-  uint uVar2;
-  bool bVar3;
+  EntityEvent *event;
+  uint uVar1;
+  bool bVar2;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_player_events.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"( weaponMap != nullptr )","%s");
   }
   if (this->m_eventsEnabled == false) {
-    bVar3 = true;
+    bVar2 = true;
   }
   else {
-    uVar2 = this->m_eventCount;
-    if (uVar2 < 0x10) {
-      pEVar1 = &this->m_events[uVar2].eventItem;
-      if (this->m_events[uVar2].eventItem.eventParm != 0) {
+    uVar1 = this->m_eventCount;
+    if (uVar1 < 0x10) {
+      event = &this->m_events[uVar1].eventItem;
+      if (this->m_events[uVar1].eventItem.eventParm != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_player_events.cpp",0x1f,
                            ASSERT_TYPE_ASSERT,"( ( playerEvent->eventItem.eventParm == 0 ) )",
                            "( playerEvent->eventItem.eventParm ) = %i");
       }
-      pEVar1[1].eventType = param_4;
-      pEVar1->eventType = param_2;
-      BG_SetEventParameter(param_1,pEVar1,param_2,param_3);
+      event[1].eventType = eventTime;
+      event->eventType = eventType;
+      BG_SetEventParameter(weaponMap,event,eventType,eventParm);
       this->m_eventCount = this->m_eventCount + 1;
-      bVar3 = true;
+      bVar2 = true;
     }
     else {
-      bVar3 = false;
+      bVar2 = false;
     }
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -84,24 +84,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1402F4C00  ClearEvents  (bgame/bg_player_events.cpp:47)
 
-void __thiscall BgPlayerEvents::ClearEvents(BgPlayerEvents *this,BgWeaponMap *param_1)
+void __thiscall BgPlayerEvents::ClearEvents(BgPlayerEvents *this,BgWeaponMap *weaponMap)
 
 {
-  EntityEvent *pEVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  EntityEvent *event;
+  uint uVar1;
+  ulonglong uVar2;
   
-  if (param_1 != (BgWeaponMap *)0x0) {
-    uVar3 = 0;
+  if (weaponMap != (BgWeaponMap *)0x0) {
+    uVar2 = 0;
     if (this->m_eventCount != 0) {
       do {
-        pEVar1 = &this->m_events[uVar3].eventItem;
-        BG_ClearEventParameter(param_1,pEVar1);
-        uVar2 = (int)uVar3 + 1;
-        uVar3 = (ulonglong)uVar2;
-        pEVar1->eventType = 0;
-        pEVar1[1].eventType = 0;
-      } while (uVar2 < this->m_eventCount);
+        event = &this->m_events[uVar2].eventItem;
+        BG_ClearEventParameter(weaponMap,event);
+        uVar1 = (int)uVar2 + 1;
+        uVar2 = (ulonglong)uVar1;
+        event->eventType = 0;
+        event[1].eventType = 0;
+      } while (uVar1 < this->m_eventCount);
     }
     this->m_eventCount = 0;
     this->m_eventSequence = 0;

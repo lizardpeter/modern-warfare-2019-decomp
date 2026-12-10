@@ -7,7 +7,7 @@
 
 bdGetPlatformUserIDsRequest * __thiscall
 bdGetPlatformUserIDsRequest::bdGetPlatformUserIDsRequest
-          (bdGetPlatformUserIDsRequest *this,uint param_1,bdUserAccountID *param_2)
+          (bdGetPlatformUserIDsRequest *this,uint numUsers,bdUserAccountID *users)
 
 {
   uint uVar1;
@@ -19,7 +19,7 @@ bdGetPlatformUserIDsRequest::bdGetPlatformUserIDsRequest
   bdStructBufferSerializable local_50;
   
   local_50._24_8_ = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar2 = (ulonglong)param_1;
+  uVar2 = (ulonglong)numUsers;
   if (in_R9D != 0) {
     *(undefined1 **)&this->field_0x8 = &_vbtable_;
     *(undefined ***)&this->field_0x44d8 = &bdReferencable::_vftable_;
@@ -34,13 +34,13 @@ bdGetPlatformUserIDsRequest::bdGetPlatformUserIDsRequest
             (&this->m_users,0x58,200,bdStructUserAccountID::bdStructUserAccountID,
              bdStructUserAccountID::_vbase_destructor_);
   (this->m_users).m_size = 0;
-  bdHandleAssert(param_1 < 0xc9,"numUsers <= BD_CROSS_PLATFORM_IDENTITY_MAX_NUM_USERS",
+  bdHandleAssert(numUsers < 0xc9,"numUsers <= BD_CROSS_PLATFORM_IDENTITY_MAX_NUM_USERS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdgetplatformuseridsrequest.cpp"
                  ,"bdGetPlatformUserIDsRequest::bdGetPlatformUserIDsRequest",0xe,
                  "Number of users in the request exceeded the max limit.");
-  if (param_1 != 0) {
+  if (numUsers != 0) {
     do {
-      bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_98,param_2);
+      bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_98,users);
       bdHandleAssert((this->m_users).m_size < 200,"canPushBack()",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdStructUserAccountID,200>::pushBack",0x40,
@@ -59,7 +59,7 @@ bdGetPlatformUserIDsRequest::bdGetPlatformUserIDsRequest
       bdStructBufferSerializable::~bdStructBufferSerializable(&local_50);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
       bdReferencable::~bdReferencable((bdReferencable *)&local_50);
-      param_2 = param_2 + 1;
+      users = users + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -71,7 +71,7 @@ bdGetPlatformUserIDsRequest::bdGetPlatformUserIDsRequest
 
 bool __thiscall
 bdGetPlatformUserIDsRequest::serialize
-          (bdGetPlatformUserIDsRequest *this,bdStructBufferSerializer *param_1)
+          (bdGetPlatformUserIDsRequest *this,bdStructBufferSerializer *serializer)
 
 {
   uint uVar1;
@@ -93,7 +93,7 @@ LAB_1435a6adc:
                        ,"bdStructFixedSizeArray<class bdStructUserAccountID,200>::operator []",0x54,
                        "i is out of range");
         bVar2 = bdStructBufferSerializer::writeObject
-                          (param_1,1,
+                          (serializer,1,
                            (bdStructBufferSerializable *)
                            &(this->m_users).m_elements[uVar3].field_0x38);
         if (!bVar2) goto LAB_1435a6adc;
@@ -110,7 +110,7 @@ LAB_1435a6adc:
 
 bool __thiscall
 bdGetPlatformUserIDsRequest::deserialize
-          (bdGetPlatformUserIDsRequest *this,bdStructBufferDeserializer *param_1)
+          (bdGetPlatformUserIDsRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

@@ -3,15 +3,16 @@
 // 1436904A0  bdFetchRegulationsRequest  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdregulations/bdfetchregulationsrequest.cpp:13)
 
 bdFetchRegulationsRequest * __thiscall
-bdFetchRegulationsRequest::bdFetchRegulationsRequest(bdFetchRegulationsRequest *this,char *param_1)
+bdFetchRegulationsRequest::bdFetchRegulationsRequest
+          (bdFetchRegulationsRequest *this,char *authToken)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  bdHandleAssert(param_1 != (char *)0x0,"authToken != BD_NULL",
+  bdHandleAssert(authToken != (char *)0x0,"authToken != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdregulations\\bdfetchregulationsrequest.cpp"
                  ,"bdFetchRegulationsRequest::bdFetchRegulationsRequest",0xe,
                  "Must instantiate bdFetchRegulationsRequest with a valid authorization token.");
-  bdStrlcpy(this->m_authToken,param_1,0x1a80);
+  bdStrlcpy(this->m_authToken,authToken,0x1a80);
   return this;
 }
 
@@ -26,7 +27,7 @@ bdFetchRegulationsRequest::bdFetchRegulationsRequest(bdFetchRegulationsRequest *
 
 bool __thiscall
 bdFetchRegulationsRequest::restSerializeRequest
-          (bdFetchRegulationsRequest *this,bdRESTRequestBuilder *param_1)
+          (bdFetchRegulationsRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -41,9 +42,9 @@ bdFetchRegulationsRequest::restSerializeRequest
   
   local_10 = 0x1436905d5;
   local_18 = __security_cookie ^ (ulonglong)auStack_1ab8;
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"umbrella");
-  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_GET), bVar1)) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"umbrella");
+  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_GET), bVar1)) {
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldAccept(pbVar2,BD_MIME_JSON);
     if (bVar1) {
       bVar1 = true;
@@ -54,16 +55,16 @@ bdFetchRegulationsRequest::restSerializeRequest
 LAB_143690633:
   bdSnprintf(local_1a98,0x1a80,"Bearer  %s");
   if (bVar1) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::addField(pbVar2,"Authorization",local_1a98);
     if ((bVar1) &&
-       (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"Regulations","fetchRegulations"),
+       (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"Regulations","fetchRegulations"),
        bVar1)) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
       bVar1 = bdRESTURI::formatPath(pbVar3,"/v1.0/regulations/");
       if (bVar1) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
-        this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
+        this_00 = bdRESTRequestBuilder::lobbyService(builder);
         pbVar4 = bdLobbyService::getAuthInfo(this_00);
         bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",pbVar4->m_clientID);
         if (bVar1) {

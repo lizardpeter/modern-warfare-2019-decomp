@@ -2,20 +2,20 @@
 
 // 1437B7610  mp_neg  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_neg.c:20)
 
-int __cdecl mp_neg(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_neg(mp_int *a,mp_int *b)
 
 {
   int iVar1;
   uint uVar2;
   
-  if ((param_1 != param_2) && (iVar1 = mp_copy(param_1,param_2), iVar1 != 0)) {
+  if ((a != b) && (iVar1 = mp_copy(a,b), iVar1 != 0)) {
     return iVar1;
   }
   uVar2 = 0;
-  if (param_2->used != 0) {
-    uVar2 = (uint)(param_1->sign == 0);
+  if (b->used != 0) {
+    uVar2 = (uint)(a->sign == 0);
   }
-  param_2->sign = uVar2;
+  b->sign = uVar2;
   return 0;
 }
 

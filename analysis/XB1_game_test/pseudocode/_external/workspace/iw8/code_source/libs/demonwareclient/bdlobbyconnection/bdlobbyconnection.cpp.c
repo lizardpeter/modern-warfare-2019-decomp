@@ -4,7 +4,7 @@
 
 void __thiscall
 bdQueue<bdPendingBufferTransfer>::enqueue
-          (bdQueue<bdPendingBufferTransfer> *this,bdPendingBufferTransfer *param_1)
+          (bdQueue<bdPendingBufferTransfer> *this,bdPendingBufferTransfer *item)
 
 {
   uint *puVar1;
@@ -20,16 +20,16 @@ bdQueue<bdPendingBufferTransfer>::enqueue
   else {
     *(undefined4 *)&(pNVar4->m_data)._padding_ = 0;
     (pNVar4->m_data)._padding_ = (longlong)&bdPendingBufferTransfer::_vftable_;
-    pbVar3 = (param_1->m_buffer).m_ptr;
+    pbVar3 = (item->m_buffer).m_ptr;
     (pNVar4->m_data).m_buffer.m_ptr = pbVar3;
     if (pbVar3 != (bdByteBuffer *)0x0) {
       LOCK();
       *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
       UNLOCK();
     }
-    (pNVar4->m_data).m_txPtr = param_1->m_txPtr;
-    (pNVar4->m_data).m_txAvail = param_1->m_txAvail;
-    (pNVar4->m_data).m_isThrottled = param_1->m_isThrottled;
+    (pNVar4->m_data).m_txPtr = item->m_txPtr;
+    (pNVar4->m_data).m_txAvail = item->m_txAvail;
+    (pNVar4->m_data).m_isThrottled = item->m_isThrottled;
   }
   if (pNVar2 == (Node *)0x0) {
     pNVar4->m_next = (Node *)0x0;
@@ -67,17 +67,18 @@ bdQueue<bdPendingBufferTransfer>::enqueue
 
 // 143A713D0  bdByteBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdbytebuffer.inl:31)
 
-bdByteBuffer * __thiscall bdByteBuffer::bdByteBuffer(bdByteBuffer *this,uint param_1,bool param_2)
+bdByteBuffer * __thiscall
+bdByteBuffer::bdByteBuffer(bdByteBuffer *this,uint size,bool isTypeChecked)
 
 {
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_size = param_1;
+  this->m_size = size;
   this->m_data = (uchar *)0x0;
-  this->m_typeChecked = param_2;
-  this->m_typeCheckedCopy = param_2;
+  this->m_typeChecked = isTypeChecked;
+  this->m_typeCheckedCopy = isTypeChecked;
   this->m_allocatedData = false;
-  init(this,param_1);
+  init(this,size);
   return this;
 }
 
@@ -94,21 +95,21 @@ bdLinkedList<bdLobbyConnectionMigrationHeldBackTask>::
   Node *pNVar2;
   bdTaskByteBuffer *pbVar3;
   longlong lVar4;
-  Node *pNVar5;
+  Node *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pNVar5 = this->m_head;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_head;
   if (this->m_head == (Node *)0x0) {
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
   }
   else {
     do {
-      pNVar2 = pNVar5->m_next;
-      pbVar3 = (pNVar5->m_data).m_task.m_ptr;
+      pNVar2 = p->m_next;
+      pbVar3 = (p->m_data).m_task.m_ptr;
       if (pbVar3 != (bdTaskByteBuffer *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
@@ -116,16 +117,16 @@ bdLinkedList<bdLobbyConnectionMigrationHeldBackTask>::
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = (pNVar5->m_data).m_task.m_ptr;
+          pbVar3 = (p->m_data).m_task.m_ptr;
           if (pbVar3 != (bdTaskByteBuffer *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar5);
           }
-          (pNVar5->m_data).m_task.m_ptr = (bdTaskByteBuffer *)0x0;
+          (p->m_data).m_task.m_ptr = (bdTaskByteBuffer *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar5);
+      bdMemory::deallocate(p);
       this->m_head = pNVar2;
-      pNVar5 = pNVar2;
+      p = pNVar2;
     } while (pNVar2 != (Node *)0x0);
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
@@ -218,8 +219,7 @@ bdReference<bdPendingBufferTransfer>::~bdReference<bdPendingBufferTransfer>
 
 // 143A71DB0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.inl:64)
 
-void __thiscall
-bdReference<bdBitBuffer>::operator=(bdReference<bdBitBuffer> *this,bdBitBuffer *param_1)
+void __thiscall bdReference<bdBitBuffer>::operator=(bdReference<bdBitBuffer> *this,bdBitBuffer *p)
 
 {
   longlong *plVar1;
@@ -236,10 +236,10 @@ bdReference<bdBitBuffer>::operator=(bdReference<bdBitBuffer> *this,bdBitBuffer *
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  this->m_ptr = param_1;
-  if (param_1 != (bdBitBuffer *)0x0) {
+  this->m_ptr = p;
+  if (p != (bdBitBuffer *)0x0) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&p->_padding_ = (int)p->_padding_ + 1;
     UNLOCK();
   }
   return;
@@ -249,7 +249,7 @@ bdReference<bdBitBuffer>::operator=(bdReference<bdBitBuffer> *this,bdBitBuffer *
 // 143A71E30  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.inl:64)
 
 void __thiscall
-bdReference<bdByteBuffer>::operator=(bdReference<bdByteBuffer> *this,bdByteBuffer *param_1)
+bdReference<bdByteBuffer>::operator=(bdReference<bdByteBuffer> *this,bdByteBuffer *p)
 
 {
   longlong *plVar1;
@@ -266,10 +266,10 @@ bdReference<bdByteBuffer>::operator=(bdReference<bdByteBuffer> *this,bdByteBuffe
       (**(code **)pbVar2->_padding_)(pbVar2,1);
     }
   }
-  this->m_ptr = param_1;
-  if (param_1 != (bdByteBuffer *)0x0) {
+  this->m_ptr = p;
+  if (p != (bdByteBuffer *)0x0) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&p->_padding_ = (int)p->_padding_ + 1;
     UNLOCK();
   }
   return;
@@ -280,17 +280,17 @@ bdReference<bdByteBuffer>::operator=(bdReference<bdByteBuffer> *this,bdByteBuffe
 
 bdLobbyConnection * __thiscall
 bdLobbyConnection::bdLobbyConnection
-          (bdLobbyConnection *this,bdAddr *param_1,bdLobbyConnectionListener *param_2,bool param_3,
-          bool param_4,ulong64 param_5,ulong64 param_6)
+          (bdLobbyConnection *this,bdAddr *lobbyAddr,bdLobbyConnectionListener *connectionListener,
+          bool isLSGConnection,bool isPlaintext,ulong64 sendBufSize,ulong64 recvBufSize)
 
 {
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  bdAddr::bdAddr(&this->m_lobbyAddr,param_1);
-  this->m_isLSGConnection = param_3;
-  this->m_isPlaintext = param_4;
-  this->m_maxSendMessageSize = (uint)param_5;
-  this->m_maxRecvMessageSize = (uint)param_6;
+  bdAddr::bdAddr(&this->m_lobbyAddr,lobbyAddr);
+  this->m_isLSGConnection = isLSGConnection;
+  this->m_isPlaintext = isPlaintext;
+  this->m_maxSendMessageSize = (uint)sendBufSize;
+  this->m_maxRecvMessageSize = (uint)recvBufSize;
   this->m_recvState = BD_READ_INIT;
   this->m_recvCount = 0;
   this->m_recvEncryptType = '\0';
@@ -302,7 +302,7 @@ bdLobbyConnection::bdLobbyConnection
   (this->m_outgoingBuffers).m_list.m_size = 0;
   bdStreamSocket::bdStreamSocket(&this->m_socket);
   this->m_status = BD_NOT_CONNECTED;
-  this->m_connectionListener = param_2;
+  this->m_connectionListener = connectionListener;
   this->m_encryptionType = 0;
   this->m_cypher = (bdCypher *)0x0;
   this->m_messageCount = 0;
@@ -395,7 +395,7 @@ bdLobbyConnection::bdLobbyConnection
   this->m_cypher210Server = (bdCypherAES *)0x0;
   this->m_serverSelectedProto = 0;
   this->m_migrationState = BD_MIGRATION220_IDLE;
-  bdAddr::bdAddr(&this->m_lobbyMigrationAddr,param_1);
+  bdAddr::bdAddr(&this->m_lobbyMigrationAddr,lobbyAddr);
   (this->m_migrationOutgoingTaskQueue).m_list.m_head = (Node *)0x0;
   (this->m_migrationOutgoingTaskQueue).m_list.m_tail = (Node *)0x0;
   (this->m_migrationOutgoingTaskQueue).m_list.m_size = 0;
@@ -489,7 +489,7 @@ void __thiscall bdLobbyConnection::~bdLobbyConnection(bdLobbyConnection *this)
 
 bdReference<bdByteBuffer> * __thiscall
 bdReference<bdByteBuffer>::operator=<bdTaskByteBuffer>
-          (bdReference<bdByteBuffer> *this,bdReference<bdTaskByteBuffer> *param_1)
+          (bdReference<bdByteBuffer> *this,bdReference<bdTaskByteBuffer> *other)
 
 {
   longlong *plVar1;
@@ -497,7 +497,7 @@ bdReference<bdByteBuffer>::operator=<bdTaskByteBuffer>
   bdTaskByteBuffer *pbVar3;
   longlong lVar4;
   
-  if ((bdReference<bdTaskByteBuffer> *)this != param_1) {
+  if ((bdReference<bdTaskByteBuffer> *)this != other) {
     if (this->m_ptr != (bdByteBuffer *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -508,7 +508,7 @@ bdReference<bdByteBuffer>::operator=<bdTaskByteBuffer>
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar3 = param_1->m_ptr;
+    pbVar3 = other->m_ptr;
     this->m_ptr = (bdByteBuffer *)pbVar3;
     if (pbVar3 != (bdTaskByteBuffer *)0x0) {
       LOCK();
@@ -524,7 +524,7 @@ bdReference<bdByteBuffer>::operator=<bdTaskByteBuffer>
 // 143A79990  setSessionKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdlobbyconnection.cpp:126)
 
 bool __thiscall
-bdLobbyConnection::setSessionKey(bdLobbyConnection *this,uchar *param_1,uint param_2)
+bdLobbyConnection::setSessionKey(bdLobbyConnection *this,uchar *sessionKey,uint encryptionMethod)
 
 {
   return true;
@@ -558,7 +558,8 @@ Status __thiscall bdLobbyConnection::getStatus(bdLobbyConnection *this)
 
 bool __thiscall
 bdLobbyConnection::sendTask
-          (bdLobbyConnection *this,bdReference<bdTaskByteBuffer> param_1,uint param_2,bool param_3)
+          (bdLobbyConnection *this,bdReference<bdTaskByteBuffer> message,uint messageSize,
+          bool encrypt)
 
 {
   int *piVar1;
@@ -568,30 +569,30 @@ bdLobbyConnection::sendTask
   longlong local_res8;
   bdTaskByteBuffer *local_res10;
   
-  local_res10 = param_1.m_ptr;
+  local_res10 = message.m_ptr;
   bdHandleAssert(this->m_isLSGConnection,"m_isLSGConnection",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendTask",0xe5,
                  "LSG-only method used on an auth connection instance.");
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (message.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  bVar4 = sendTask210(this,(bdTaskByteBuffer *)&local_res8,param_2,param_3,0x86);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bVar4 = sendTask210(this,(bdTaskByteBuffer *)&local_res8,messageSize,encrypt,0x86);
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -632,8 +633,8 @@ bool __thiscall bdLobbyConnection::isConnectionMigrationSupported(bdLobbyConnect
 
 bool __thiscall
 bdLobbyConnection::sendTask210
-          (bdLobbyConnection *this,bdReference<bdTaskByteBuffer> param_1,uint param_2,bool param_3,
-          uchar param_4)
+          (bdLobbyConnection *this,bdReference<bdTaskByteBuffer> message,uint messageSize,
+          bool __formal,uchar payloadType)
 
 {
   uint *puVar1;
@@ -672,24 +673,24 @@ bdLobbyConnection::sendTask210
   
   local_70 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_c0[0] = param_2;
-  local_68 = param_1.m_ptr;
+  local_c0[0] = messageSize;
+  local_68 = message.m_ptr;
   bdHandleAssert(this->m_isLSGConnection,"m_isLSGConnection",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendTask210",0x118,
                  "LSG-only method used on an auth connection instance.");
   bVar7 = false;
-  if (this->m_maxSendMessageSize < param_2) {
+  if (this->m_maxSendMessageSize < messageSize) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobby/bdLobbyConnection",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendTask210",0x11e,"Message too big for outgoing buffer.");
     goto LAB_143a795f2;
   }
   if (this->m_migrationState != BD_MIGRATION220_IDLE) {
-    pbVar10 = (bdTaskByteBuffer *)(param_1.m_ptr)->_padding_;
+    pbVar10 = (bdTaskByteBuffer *)(message.m_ptr)->_padding_;
     local_e0 = pbVar10;
     local_60 = pbVar10;
-    local_58 = param_2;
+    local_58 = messageSize;
     if (pbVar10 != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&pbVar10->_padding_ = (int)pbVar10->_padding_ + 1;
@@ -719,7 +720,7 @@ bdLobbyConnection::sendTask210
         UNLOCK();
         pbVar10 = local_e0;
       }
-      (local_c8->m_data).m_messageSize = param_2;
+      (local_c8->m_data).m_messageSize = messageSize;
       pNVar12 = local_c8;
     }
     if (pNVar4 == (Node *)0x0) {
@@ -769,12 +770,12 @@ bdLobbyConnection::sendTask210
   }
   if ((this->m_status != BD_CONNECTED) || (this->m_cryptoState != BD_CRYPTO210_READY))
   goto LAB_143a795f2;
-  local_e4 = param_2 + 0x14 & 0xfffffff0;
-  local_d0 = CONCAT44(local_d0._4_4_,(local_e4 - param_2) + -5);
+  local_e4 = messageSize + 0x14 & 0xfffffff0;
+  local_d0 = CONCAT44(local_d0._4_4_,(local_e4 - messageSize) + -5);
   iVar3 = local_e4 + 0x1e;
   local_e0 = (bdTaskByteBuffer *)CONCAT44(local_e0._4_4_,local_e4 + 0x22);
-  bdTaskByteBuffer::setHeaderSize((bdTaskByteBuffer *)(param_1.m_ptr)->_padding_,0x1f);
-  piVar9 = (int *)bdTaskByteBuffer::getHeaderStart((bdTaskByteBuffer *)(param_1.m_ptr)->_padding_);
+  bdTaskByteBuffer::setHeaderSize((bdTaskByteBuffer *)(message.m_ptr)->_padding_,0x1f);
+  piVar9 = (int *)bdTaskByteBuffer::getHeaderStart((bdTaskByteBuffer *)(message.m_ptr)->_padding_);
   local_e8 = 4;
   bdHandleAssert(true,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
@@ -855,7 +856,7 @@ LAB_143a791b5:
     bVar7 = bdBytePacker::appendBasicType<unsigned_int>(piVar9,0x1f,local_e8,&local_e8,local_c0);
     if ((!bVar7) ||
        (bVar7 = bdBytePacker::appendBasicType<unsigned_char>
-                          (piVar9,0x1f,local_e8,&local_e8,&param_4), !bVar7)) {
+                          (piVar9,0x1f,local_e8,&local_e8,&payloadType), !bVar7)) {
       uVar13 = (ulonglong)local_e8;
       goto LAB_143a79265;
     }
@@ -866,12 +867,12 @@ LAB_143a791b5:
 LAB_143a79265:
     bVar7 = false;
   }
-  bdHandleAssert(uVar13 + (longlong)piVar9 == *(longlong *)((param_1.m_ptr)->_padding_ + 0x18),
+  bdHandleAssert(uVar13 + (longlong)piVar9 == *(longlong *)((message.m_ptr)->_padding_ + 0x18),
                  "headerPtr + headerOffset == message->getData()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendTask210",0x160,"Pointer arithmetic error.");
   if ((bVar7) &&
-     ((ulonglong)local_e8 + (longlong)piVar9 == *(longlong *)((param_1.m_ptr)->_padding_ + 0x18))) {
+     ((ulonglong)local_e8 + (longlong)piVar9 == *(longlong *)((message.m_ptr)->_padding_ + 0x18))) {
     bVar7 = true;
   }
   else {
@@ -881,16 +882,16 @@ LAB_143a79265:
   local_c8 = (Node *)((ulonglong)local_e4 + lVar6);
   puVar1 = &(local_c8->m_data).m_messageSize;
   bdHandleAssert(puVar1 <= (undefined1 *)
-                           ((ulonglong)*(uint *)((param_1.m_ptr)->_padding_ + 0x48) +
-                           *(longlong *)((param_1.m_ptr)->_padding_ + 0x40)),
+                           ((ulonglong)*(uint *)((message.m_ptr)->_padding_ + 0x48) +
+                           *(longlong *)((message.m_ptr)->_padding_ + 0x40)),
                  "payloadStartPtr + plainPayloadTotal + 8 <= message->getStartOfTaskDataBuffer() + message->getSizeOfTaskDataBuffer()"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendTask210",0x166,"Pointer arithmetic error.");
   if ((bVar7) &&
      (puVar1 <= (undefined1 *)
-                ((ulonglong)*(uint *)((param_1.m_ptr)->_padding_ + 0x48) +
-                *(longlong *)((param_1.m_ptr)->_padding_ + 0x40)))) {
+                ((ulonglong)*(uint *)((message.m_ptr)->_padding_ + 0x48) +
+                *(longlong *)((message.m_ptr)->_padding_ + 0x40)))) {
     bVar7 = true;
   }
   else {
@@ -928,15 +929,15 @@ LAB_143a79265:
   bdHMacSHA1::bdHMacSHA1(&local_88,this->m_cypher210ClientMacKey,0x14);
   uVar11 = (uint)local_e0;
   uVar13 = (ulonglong)((uint)local_e0 - 0x14) + (longlong)piVar9;
-  bdHandleAssert(uVar13 < (ulonglong)*(uint *)((param_1.m_ptr)->_padding_ + 0x48) +
-                          *(longlong *)((param_1.m_ptr)->_padding_ + 0x40),
+  bdHandleAssert(uVar13 < (ulonglong)*(uint *)((message.m_ptr)->_padding_ + 0x48) +
+                          *(longlong *)((message.m_ptr)->_padding_ + 0x40),
                  "headerPtr + (recordTotalSize - BD_SHA1_HASH_SIZE) < message->getStartOfTaskDataBuffer() + message->getSizeOfTaskDataBuffer()"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendTask210",0x179,"Pointer arithmetic error.");
   if (((bVar7) &&
-      (uVar13 < (ulonglong)*(uint *)((param_1.m_ptr)->_padding_ + 0x48) +
-                *(longlong *)((param_1.m_ptr)->_padding_ + 0x40))) &&
+      (uVar13 < (ulonglong)*(uint *)((message.m_ptr)->_padding_ + 0x48) +
+                *(longlong *)((message.m_ptr)->_padding_ + 0x40))) &&
      (bVar7 = bdHMacSHA1::process(&local_88,(uchar *)piVar9,uVar11 - 8), bVar7)) {
     local_e4 = 8;
     bVar7 = bdHMacSHA1::getData(&local_88,(uchar *)local_c8,&local_e4);
@@ -955,7 +956,7 @@ LAB_143a794d9:
   if (bVar7) {
     this->m_cypher210SendCounter = this->m_cypher210SendCounter + 1;
     bVar7 = this->m_tasksAreThrottled;
-    local_d0 = (param_1.m_ptr)->_padding_;
+    local_d0 = (message.m_ptr)->_padding_;
     if (local_d0 != 0) {
       LOCK();
       *(int *)(local_d0 + 8) = *(int *)(local_d0 + 8) + 1;
@@ -990,18 +991,18 @@ LAB_143a794d9:
   }
 LAB_143a795f2:
   pump(this);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar9 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar9 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar3 = *piVar9;
     *piVar9 = *piVar9 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar7;
@@ -1015,7 +1016,8 @@ LAB_143a795f2:
 
 bool __thiscall
 bdLobbyConnection::sendTask200
-          (bdLobbyConnection *this,bdReference<bdTaskByteBuffer> param_1,uint param_2,bool param_3)
+          (bdLobbyConnection *this,bdReference<bdTaskByteBuffer> message,uint messageSize,
+          bool encrypt)
 
 {
   longlong *plVar1;
@@ -1031,10 +1033,10 @@ bdLobbyConnection::sendTask200
   uint uVar11;
   int *piVar12;
   uint *puVar13;
-  void *pvVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  uint uVar17;
+  void *dest;
+  uint uVar14;
+  ulonglong uVar15;
+  uint destSize;
   undefined1 auStackY_158 [32];
   uint local_114;
   uint local_110;
@@ -1058,32 +1060,32 @@ bdLobbyConnection::sendTask200
   
   local_68 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_100 = param_2;
+  local_100 = messageSize;
   local_e8 = this;
-  local_d8 = param_1.m_ptr;
-  local_60 = param_1.m_ptr;
+  local_d8 = message.m_ptr;
+  local_60 = message.m_ptr;
   bdHandleAssert(this->m_isLSGConnection,"m_isLSGConnection",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendTask200",0x199,
                  "LSG-only method used on an auth connection instance.");
   bVar7 = false;
-  if (this->m_maxSendMessageSize < param_2) {
+  if (this->m_maxSendMessageSize < messageSize) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobby/bdLobbyConnection",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendTask200",0x19f,"Message too big for outgoing buffer");
     goto LAB_143a78b79;
   }
   if (1 < this->m_status - BD_CONNECTING) goto LAB_143a78b79;
-  if (!param_3) {
-    bdTaskByteBuffer::setHeaderSize((bdTaskByteBuffer *)(param_1.m_ptr)->_padding_,5);
+  if (!encrypt) {
+    bdTaskByteBuffer::setHeaderSize((bdTaskByteBuffer *)(message.m_ptr)->_padding_,5);
     puVar13 = (uint *)bdTaskByteBuffer::getHeaderStart
-                                ((bdTaskByteBuffer *)(param_1.m_ptr)->_padding_);
+                                ((bdTaskByteBuffer *)(message.m_ptr)->_padding_);
     bdHandleAssert(true,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
     if (puVar13 != (uint *)0x0) {
-      *puVar13 = param_2 + 1;
-      local_f8 = param_2 + 1;
+      *puVar13 = messageSize + 1;
+      local_f8 = messageSize + 1;
     }
     bdHandleAssert(true,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
@@ -1093,14 +1095,14 @@ bdLobbyConnection::sendTask200
     }
     bVar7 = true;
     bVar8 = this->m_tasksAreThrottled;
-    local_108 = (param_1.m_ptr)->_padding_;
+    local_108 = (message.m_ptr)->_padding_;
     if (local_108 != 0) {
       LOCK();
       *(int *)(local_108 + 8) = *(int *)(local_108 + 8) + 1;
       UNLOCK();
     }
     bdPendingBufferTransfer::bdPendingBufferTransfer
-              (&local_90,(bdTaskByteBuffer *)&local_108,param_2 + 5,bVar8);
+              (&local_90,(bdTaskByteBuffer *)&local_108,messageSize + 5,bVar8);
     bdQueue<bdPendingBufferTransfer>::enqueue(&this->m_outgoingBuffers,&local_90);
     local_90._padding_ = (longlong)&bdPendingBufferTransfer::_vftable_;
     if (local_90.m_buffer.m_ptr != (bdByteBuffer *)0x0) {
@@ -1126,24 +1128,24 @@ bdLobbyConnection::sendTask200
   if (cVar9 != '\x02') {
     iVar10 = 8;
   }
-  uVar17 = iVar10 + 3 + param_2 & -iVar10;
-  lVar4 = ((bdTaskByteBuffer *)(param_1.m_ptr)->_padding_)->_padding_;
-  uVar11 = bdTaskByteBuffer::getPaddingSize((bdTaskByteBuffer *)(param_1.m_ptr)->_padding_);
-  bdHandleAssert(uVar17 <= uVar11 + (int)lVar4 + local_110,
+  destSize = iVar10 + 3 + messageSize & -iVar10;
+  lVar4 = ((bdTaskByteBuffer *)(message.m_ptr)->_padding_)->_padding_;
+  uVar11 = bdTaskByteBuffer::getPaddingSize((bdTaskByteBuffer *)(message.m_ptr)->_padding_);
+  bdHandleAssert(destSize <= uVar11 + (int)lVar4 + local_110,
                  "(signatureSize + message->getSize() + message->getPaddingSize()) >= cypherSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendTask200",0x1be,"bdTaskBuffer allocation too small");
-  uVar15 = local_110 + 9;
-  bdTaskByteBuffer::setHeaderSize((bdTaskByteBuffer *)(param_1.m_ptr)->_padding_,uVar15);
-  uVar11 = bdTaskByteBuffer::getHeaderSize((bdTaskByteBuffer *)(param_1.m_ptr)->_padding_);
-  if (uVar15 != uVar11) {
+  uVar14 = local_110 + 9;
+  bdTaskByteBuffer::setHeaderSize((bdTaskByteBuffer *)(message.m_ptr)->_padding_,uVar14);
+  uVar11 = bdTaskByteBuffer::getHeaderSize((bdTaskByteBuffer *)(message.m_ptr)->_padding_);
+  if (uVar14 != uVar11) {
     bdHandleAssert(false,"false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                    ,"bdLobbyConnection::sendTask200",0x1c6,
                    "Memory size for encrypted header invalid");
     bdHMacSHA1::~bdHMacSHA1(&local_d0);
     bdReference<bdTaskByteBuffer>::~bdReference<bdTaskByteBuffer>
-              ((bdReference<bdTaskByteBuffer> *)param_1.m_ptr);
+              ((bdReference<bdTaskByteBuffer> *)message.m_ptr);
     return false;
   }
   local_58[0] = '\0';
@@ -1173,9 +1175,9 @@ bdLobbyConnection::sendTask200
   puVar13 = &this->m_messageCount;
   local_f0 = puVar13;
   bdCryptoUtils::calculateInitialVector(*puVar13,local_58);
-  piVar12 = (int *)bdTaskByteBuffer::getHeaderStart((bdTaskByteBuffer *)(param_1.m_ptr)->_padding_);
+  piVar12 = (int *)bdTaskByteBuffer::getHeaderStart((bdTaskByteBuffer *)(message.m_ptr)->_padding_);
   local_114 = 4;
-  if ((uVar15 < 4) && (piVar12 != (int *)0x0)) {
+  if ((uVar14 < 4) && (piVar12 != (int *)0x0)) {
     bVar7 = false;
   }
   else {
@@ -1186,11 +1188,11 @@ bdLobbyConnection::sendTask200
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
   if (piVar12 == (int *)0x0) {
 LAB_143a786df:
-    if (uVar15 < 4) goto LAB_143a786e4;
+    if (uVar14 < 4) goto LAB_143a786e4;
 LAB_143a786ed:
     local_108 = CONCAT44(local_108._4_4_,local_114);
     uVar11 = local_114 + 1;
-    if ((uVar15 < uVar11) && (piVar12 != (int *)0x0)) {
+    if ((uVar14 < uVar11) && (piVar12 != (int *)0x0)) {
       bVar7 = false;
     }
     else {
@@ -1202,10 +1204,10 @@ LAB_143a786ed:
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
     if (piVar12 == (int *)0x0) {
 LAB_143a78762:
-      if (uVar15 < uVar11) goto LAB_143a78767;
+      if (uVar14 < uVar11) goto LAB_143a78767;
     }
     else {
-      if (uVar11 <= uVar15) {
+      if (uVar11 <= uVar14) {
         *(char *)((local_108 & 0xffffffff) + (longlong)piVar12) = cVar9;
         local_10c = cVar9;
         goto LAB_143a78762;
@@ -1213,14 +1215,14 @@ LAB_143a78762:
 LAB_143a78767:
       if (piVar12 != (int *)0x0) goto LAB_143a7878e;
     }
-    bVar7 = bdBytePacker::appendBasicType<unsigned_int>(piVar12,uVar15,local_114,&local_114,puVar13)
+    bVar7 = bdBytePacker::appendBasicType<unsigned_int>(piVar12,uVar14,local_114,&local_114,puVar13)
     ;
     if (!bVar7) goto LAB_143a7878e;
     bVar7 = true;
   }
   else {
-    if (3 < uVar15) {
-      local_e0 = uVar17 + 5;
+    if (3 < uVar14) {
+      local_e0 = destSize + 5;
       *piVar12 = local_e0;
       goto LAB_143a786df;
     }
@@ -1229,16 +1231,16 @@ LAB_143a786e4:
 LAB_143a7878e:
     bVar7 = false;
   }
-  bdHandleAssert(*(longlong *)((param_1.m_ptr)->_padding_ + 0x18) ==
+  bdHandleAssert(*(longlong *)((message.m_ptr)->_padding_ + 0x18) ==
                  (longlong)piVar12 + (ulonglong)local_110 + (ulonglong)local_114,
                  "message->getData() == (writePtr + offset + signatureSize)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendTask200",0x1d9,"Remote task serialization error");
-  pvVar14 = (void *)((longlong)piVar12 + (ulonglong)local_114);
+  dest = (void *)((longlong)piVar12 + (ulonglong)local_114);
   local_114 = 0;
   uVar11 = 0;
   if (bVar7) {
-    bVar8 = bdBytePacker::appendBuffer(pvVar14,uVar17,0,&local_114,local_fc,local_110);
+    bVar8 = bdBytePacker::appendBuffer(dest,destSize,0,&local_114,local_fc,local_110);
     bVar7 = true;
     uVar11 = local_114;
     if (!bVar8) goto LAB_143a78821;
@@ -1250,42 +1252,42 @@ LAB_143a78821:
   puVar6 = local_f0;
   local_f8 = uVar11 + 1;
   local_114 = uVar11 + local_100;
-  uVar11 = (uVar17 - local_100) - local_110;
+  uVar11 = (destSize - local_100) - local_110;
   local_108 = CONCAT44(local_108._4_4_,uVar11);
   iVar10 = 0;
   if (uVar11 != 0) {
-    uVar16 = (ulonglong)uVar11;
+    uVar15 = (ulonglong)uVar11;
     uVar11 = local_114;
     do {
       uVar5 = *puVar6;
-      uVar15 = uVar11 + 1;
-      if ((uVar17 < uVar15) && (pvVar14 != (void *)0x0)) {
+      uVar14 = uVar11 + 1;
+      if ((destSize < uVar14) && (dest != (void *)0x0)) {
         bVar8 = false;
       }
       else {
         bVar8 = true;
       }
-      local_114 = uVar15;
+      local_114 = uVar14;
       bdHandleAssert(bVar8,"ok || (buffer == BD_NULL)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes."
                     );
-      if ((pvVar14 != (void *)0x0) && (uVar15 <= uVar17)) {
-        *(char *)((ulonglong)uVar11 + (longlong)pvVar14) = (char)uVar5;
+      if ((dest != (void *)0x0) && (uVar14 <= destSize)) {
+        *(char *)((ulonglong)uVar11 + (longlong)dest) = (char)uVar5;
         local_10b = (char)uVar5;
       }
-      uVar16 = uVar16 - 1;
+      uVar15 = uVar15 - 1;
       uVar11 = local_114;
-    } while (uVar16 != 0);
+    } while (uVar15 != 0);
     this = local_e8;
     puVar13 = local_f0;
-    param_1.m_ptr = local_d8;
+    message.m_ptr = local_d8;
     iVar10 = (int)local_108;
   }
-  bdHMacSHA1::process(&local_d0,(uchar *)((ulonglong)local_f8 + (longlong)pvVar14),
+  bdHMacSHA1::process(&local_d0,(uchar *)((ulonglong)local_f8 + (longlong)dest),
                       (local_100 - 1) + iVar10);
   bdHMacSHA1::getData(&local_d0,local_fc,&local_110);
-  bdBytePacker::appendBuffer(pvVar14,uVar17,0,&local_114,local_fc,local_110);
+  bdBytePacker::appendBuffer(dest,destSize,0,&local_114,local_fc,local_110);
   pbVar2 = this->m_cypher;
   if (pbVar2 == (bdCypher *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobby/bdLobbyConnection",
@@ -1297,14 +1299,14 @@ LAB_143a7899c:
   }
   else {
     if ((!bVar7) ||
-       (cVar9 = (**(code **)(pbVar2->_padding_ + 0x10))(pbVar2,local_58,pvVar14,pvVar14),
-       cVar9 == '\0')) goto LAB_143a7899c;
+       (cVar9 = (**(code **)(pbVar2->_padding_ + 0x10))(pbVar2,local_58,dest,dest), cVar9 == '\0'))
+    goto LAB_143a7899c;
     bVar7 = true;
   }
   *puVar13 = *puVar13 + 1;
   if (bVar7 != false) {
     bVar8 = this->m_tasksAreThrottled;
-    local_f0 = (uint *)(param_1.m_ptr)->_padding_;
+    local_f0 = (uint *)(message.m_ptr)->_padding_;
     if (local_f0 != (uint *)0x0) {
       LOCK();
       *(int *)&((bdStopwatch *)(local_f0 + 2))->m_start =
@@ -1312,7 +1314,7 @@ LAB_143a7899c:
       UNLOCK();
     }
     bdPendingBufferTransfer::bdPendingBufferTransfer
-              (&local_b8,(bdTaskByteBuffer *)&local_f0,uVar17 + 9,bVar8);
+              (&local_b8,(bdTaskByteBuffer *)&local_f0,destSize + 9,bVar8);
     bdQueue<bdPendingBufferTransfer>::enqueue(&this->m_outgoingBuffers,&local_b8);
     local_b8._padding_ = (longlong)&bdPendingBufferTransfer::_vftable_;
     if (local_b8.m_buffer.m_ptr != (bdByteBuffer *)0x0) {
@@ -1333,18 +1335,18 @@ LAB_143a7899c:
   bdHMacSHA1::~bdHMacSHA1(&local_d0);
 LAB_143a78b79:
   pump(this);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar12 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar12 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar10 = *piVar12;
     *piVar12 = *piVar12 + -1;
     UNLOCK();
     if (iVar10 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar7;
@@ -1353,24 +1355,24 @@ LAB_143a78b79:
 
 // 143A71D90  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdlobbyconnection.h:502)
 
-void __cdecl bdPendingBufferTransfer::operator_delete(void *param_1)
+void __cdecl bdPendingBufferTransfer::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A783D0  sendRaw  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdlobbyconnection.cpp:550)
 
-void __thiscall bdLobbyConnection::sendRaw(bdLobbyConnection *this,void *param_1,uint param_2)
+void __thiscall bdLobbyConnection::sendRaw(bdLobbyConnection *this,void *buffer,uint bufferSize)
 
 {
   bdHandleAssert(this->m_isLSGConnection == false,"!m_isLSGConnection",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::sendRaw",0x228,
                  "Auth-only method used on an LSG connection instance.");
-  sendFramedMessage(this,param_1,param_2);
+  sendFramedMessage(this,buffer,bufferSize);
   return;
 }
 
@@ -1378,7 +1380,7 @@ void __thiscall bdLobbyConnection::sendRaw(bdLobbyConnection *this,void *param_1
 // 143A78190  sendFramedMessage  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdlobbyconnection.cpp:559)
 
 void __thiscall
-bdLobbyConnection::sendFramedMessage(bdLobbyConnection *this,void *param_1,uint param_2)
+bdLobbyConnection::sendFramedMessage(bdLobbyConnection *this,void *buffer,uint bufferSize)
 
 {
   longlong *plVar1;
@@ -1397,19 +1399,19 @@ bdLobbyConnection::sendFramedMessage(bdLobbyConnection *this,void *param_1,uint 
   else {
     *(undefined4 *)&this_00->_padding_ = 0;
     this_00->_padding_ = (longlong)&bdByteBuffer::_vftable_;
-    this_00->m_size = param_2;
+    this_00->m_size = bufferSize;
     this_00->m_data = (uchar *)0x0;
     this_00->m_typeChecked = false;
     this_00->m_typeCheckedCopy = false;
     this_00->m_allocatedData = false;
-    if (param_1 == (void *)0x0) {
+    if (buffer == (void *)0x0) {
       bdHandleAssert(false,"bytesToCopy != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.inl"
                      ,"bdByteBuffer::init",0x41,"Buffer bytestToCopy should not be null");
     }
     else {
-      bdByteBuffer::init(this_00,param_2);
-      memcpy(this_00->m_data,param_1,(ulonglong)param_2);
+      bdByteBuffer::init(this_00,bufferSize);
+      memcpy(this_00->m_data,buffer,(ulonglong)bufferSize);
     }
   }
   if (this_00 != (bdByteBuffer *)0x0) {
@@ -1431,7 +1433,7 @@ bdLobbyConnection::sendFramedMessage(bdLobbyConnection *this,void *param_1,uint 
   local_24 = false;
   local_28 = 0;
   if (local_30 != (uchar *)0x0) {
-    local_28 = param_2;
+    local_28 = bufferSize;
   }
   LOCK();
   plVar1 = &this_00->_padding_;
@@ -1506,18 +1508,18 @@ bdLobbyConnectionMigrationHeldBackTask::~bdLobbyConnectionMigrationHeldBackTask
 
 bool __thiscall
 bdLobbyConnection::getAuthFramedMessage
-          (bdLobbyConnection *this,uchar *param_1,bdReference<bdBitBuffer> *param_2)
+          (bdLobbyConnection *this,uchar *type,bdReference<bdBitBuffer> *payload)
 
 {
   bdTaskByteBuffer *pbVar1;
   bool bVar2;
   uchar *puVar3;
   bdBitBuffer *this_00;
-  bdBitBuffer *pbVar4;
-  bool bVar5;
-  uchar uVar6;
-  uint uVar7;
-  char *pcVar8;
+  bdBitBuffer *p;
+  bool bVar4;
+  uchar uVar5;
+  uint uVar6;
+  char *format;
   
   bdHandleAssert(this->m_isLSGConnection == false,"!m_isLSGConnection",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
@@ -1527,7 +1529,7 @@ bdLobbyConnection::getAuthFramedMessage
     return false;
   }
   pump(this);
-  bVar5 = false;
+  bVar4 = false;
   if (this->m_status != BD_CONNECTED) {
     return false;
   }
@@ -1539,51 +1541,51 @@ bdLobbyConnection::getAuthFramedMessage
     return false;
   }
   puVar3 = bdTaskByteBuffer::getHeaderStart((this->m_recvMessage).m_ptr);
-  uVar7 = this->m_messageSize;
-  uVar6 = '\0';
+  uVar6 = this->m_messageSize;
+  uVar5 = '\0';
   if (this->m_recvEncryptType == '\0') {
-    bdHandleAssert((int)((this->m_recvMessage).m_ptr)->_padding_ == uVar7 - 2,
+    bdHandleAssert((int)((this->m_recvMessage).m_ptr)->_padding_ == uVar6 - 2,
                    "m_recvMessage->getSize() == payloadSize",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                    ,"bdLobbyConnection::getAuthFramedMessage",0x251,"Invalid recv\'d message");
     if (puVar3 != (uchar *)0x0) {
-      if (uVar7 == 1) {
+      if (uVar6 == 1) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        uVar6 = *puVar3;
+        uVar5 = *puVar3;
       }
     }
-    if (((uVar7 != 1) || (puVar3 == (uchar *)0x0)) &&
+    if (((uVar6 != 1) || (puVar3 == (uchar *)0x0)) &&
        ((this->m_recvMessage).m_ptr != (bdTaskByteBuffer *)0x0)) {
-      *param_1 = uVar6;
+      *type = uVar5;
       this_00 = bdMemory::allocate(0x30);
-      pbVar4 = (bdBitBuffer *)0x0;
+      p = (bdBitBuffer *)0x0;
       if (this_00 != (bdBitBuffer *)0x0) {
         pbVar1 = (this->m_recvMessage).m_ptr;
-        pbVar4 = bdBitBuffer::bdBitBuffer
-                           (this_00,(uchar *)pbVar1->_padding_,(int)pbVar1->_padding_ * 8,true);
+        p = bdBitBuffer::bdBitBuffer
+                      (this_00,(uchar *)pbVar1->_padding_,(int)pbVar1->_padding_ * 8,true);
       }
-      bdReference<bdBitBuffer>::operator=(param_2,pbVar4);
-      bVar5 = true;
+      bdReference<bdBitBuffer>::operator=(payload,p);
+      bVar4 = true;
       goto LAB_143a72a53;
     }
-    pcVar8 = "Got malformed auth reply.";
-    uVar7 = 0x25c;
+    format = "Got malformed auth reply.";
+    uVar6 = 0x25c;
   }
   else {
-    pcVar8 = "Got Auth reply with encrypt flag set.";
-    uVar7 = 0x261;
+    format = "Got Auth reply with encrypt flag set.";
+    uVar6 = 0x261;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdLobbyConnection",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
-               ,"bdLobbyConnection::getAuthFramedMessage",uVar7,pcVar8);
+               ,"bdLobbyConnection::getAuthFramedMessage",uVar6,format);
 LAB_143a72a53:
   this->m_recvState = BD_READ_INIT;
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -1591,7 +1593,7 @@ LAB_143a72a53:
 
 bool __thiscall
 bdLobbyConnection::getMessageToDispatch
-          (bdLobbyConnection *this,uchar *param_1,bdReference<bdByteBuffer> *param_2)
+          (bdLobbyConnection *this,uchar *type,bdReference<bdByteBuffer> *payload)
 
 {
   bool bVar1;
@@ -1600,7 +1602,7 @@ bdLobbyConnection::getMessageToDispatch
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::getMessageToDispatch",0x26b,
                  "LSG-only method called on an Auth connection.");
-  bVar1 = getMessageToDispatch210(this,param_1,param_2);
+  bVar1 = getMessageToDispatch210(this,type,payload);
   return bVar1;
 }
 
@@ -1609,13 +1611,13 @@ bdLobbyConnection::getMessageToDispatch
 
 bool __thiscall
 bdLobbyConnection::process220MigrateInit
-          (bdLobbyConnection *this,uchar *param_1,uint param_2,uint *param_3)
+          (bdLobbyConnection *this,uchar *readPtr,uint validBytes,uint *offset)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bool bVar3;
-  uint uVar4;
+  uint messageSize;
   bdTaskByteBuffer *this_00;
   uchar local_28 [8];
   bdTaskByteBuffer *local_20;
@@ -1624,7 +1626,7 @@ bdLobbyConnection::process220MigrateInit
   
   local_18 = 0xfffffffffffffffe;
   local_28[0] = '\0';
-  bVar3 = bdBytePacker::removeBasicType<unsigned_char>(param_1,param_2,*param_3,param_3,local_28);
+  bVar3 = bdBytePacker::removeBasicType<unsigned_char>(readPtr,validBytes,*offset,offset,local_28);
   if ((!bVar3) || (local_28[0] != '\x01')) {
     bVar3 = false;
 LAB_143a76198:
@@ -1650,12 +1652,12 @@ LAB_143a76198:
     UNLOCK();
     bVar3 = bdByteBuffer::writeUByte8((bdByteBuffer *)this_00,'\x01');
     if (bVar3) {
-      uVar4 = bdByteBuffer::getDataSize((bdByteBuffer *)this_00);
+      messageSize = bdByteBuffer::getDataSize((bdByteBuffer *)this_00);
       LOCK();
       *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
       UNLOCK();
       local_20 = this_00;
-      bVar3 = sendTask210(this,(bdTaskByteBuffer *)&local_20,uVar4,true,0x88);
+      bVar3 = sendTask210(this,(bdTaskByteBuffer *)&local_20,messageSize,true,0x88);
       if (bVar3) {
         bVar3 = true;
         goto LAB_143a760cd;
@@ -1699,7 +1701,7 @@ bool __thiscall bdLobbyConnection::send220MigrateInitAck(bdLobbyConnection *this
   longlong *plVar1;
   longlong lVar2;
   bool bVar3;
-  uint uVar4;
+  uint messageSize;
   bdTaskByteBuffer *this_00;
   bdTaskByteBuffer *local_res10;
   bdTaskByteBuffer *local_res18;
@@ -1718,12 +1720,12 @@ bool __thiscall bdLobbyConnection::send220MigrateInitAck(bdLobbyConnection *this
     UNLOCK();
     bVar3 = bdByteBuffer::writeUByte8((bdByteBuffer *)this_00,'\x01');
     if (bVar3) {
-      uVar4 = bdByteBuffer::getDataSize((bdByteBuffer *)this_00);
+      messageSize = bdByteBuffer::getDataSize((bdByteBuffer *)this_00);
       LOCK();
       *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
       UNLOCK();
       local_res10 = this_00;
-      bVar3 = sendTask210(this,(bdTaskByteBuffer *)&local_res10,uVar4,true,0x88);
+      bVar3 = sendTask210(this,(bdTaskByteBuffer *)&local_res10,messageSize,true,0x88);
       if (bVar3) {
         bVar3 = true;
         goto LAB_143a78123;
@@ -1753,7 +1755,7 @@ LAB_143a78123:
 
 bool __thiscall
 bdLobbyConnection::parse220MigrateAck
-          (bdLobbyConnection *this,uchar *param_1,uint param_2,uint *param_3)
+          (bdLobbyConnection *this,uchar *readPtr,uint validBytes,uint *offset)
 
 {
   uint uVar1;
@@ -1778,27 +1780,27 @@ bdLobbyConnection::parse220MigrateAck
   local_58 = __security_cookie ^ (ulonglong)auStackY_198;
   if (this->m_migrationState == BD_MIGRATION220_INIT_ACK_SENT) {
     local_148[0] = 0;
-    bVar5 = bdBytePacker::removeBasicType<unsigned_char>(param_1,param_2,*param_3,param_3,local_148)
-    ;
+    bVar5 = bdBytePacker::removeBasicType<unsigned_char>
+                      (readPtr,validBytes,*offset,offset,local_148);
     if ((!bVar5) || (local_148[0] != 1)) goto LAB_143a73ebe;
     local_148[0] = 0;
-    bVar5 = bdBytePacker::removeBasicType<unsigned_char>(param_1,param_2,*param_3,param_3,local_148)
-    ;
+    bVar5 = bdBytePacker::removeBasicType<unsigned_char>
+                      (readPtr,validBytes,*offset,offset,local_148);
     bVar3 = local_148[0];
     if ((!bVar5) || (1 < (byte)(local_148[0] - 1))) goto LAB_143a73ebe;
     local_148[0] = 0;
-    bVar5 = bdBytePacker::removeBasicType<unsigned_char>(param_1,param_2,*param_3,param_3,local_148)
-    ;
+    bVar5 = bdBytePacker::removeBasicType<unsigned_char>
+                      (readPtr,validBytes,*offset,offset,local_148);
     bVar4 = local_148[0];
     if ((!bVar5) || ((local_148[0] != 0 && (bVar3 != 2)))) goto LAB_143a73ebe;
     bVar5 = true;
     if (bVar3 == 2) {
       bdAddr::bdAddr((bdAddr *)&local_138.m_sockaddrStorage);
-      local_144[0] = *param_3;
-      bVar6 = bdAddr::deserialize((bdAddr *)&local_138.m_sockaddrStorage,param_1,param_2,
+      local_144[0] = *offset;
+      bVar6 = bdAddr::deserialize((bdAddr *)&local_138.m_sockaddrStorage,readPtr,validBytes,
                                   local_144[0],local_144);
-      if ((!bVar6) || (local_144[0] - *param_3 != (uint)bVar4)) goto LAB_143a73ebe;
-      *param_3 = local_144[0];
+      if ((!bVar6) || (local_144[0] - *offset != (uint)bVar4)) goto LAB_143a73ebe;
+      *offset = local_144[0];
       local_78[0] = '\0';
       bdAddr::toString((bdAddr *)&local_138.m_sockaddrStorage,local_78,0x20);
       local_98[0] = '\0';
@@ -1849,12 +1851,12 @@ bdLobbyConnection::parse220MigrateAck
       goto LAB_143a73ec8;
     }
 LAB_143a73ed1:
-    uVar1 = *param_3;
+    uVar1 = *offset;
     uVar7 = 0;
     uVar8 = uVar1 + 2;
-    *param_3 = uVar8;
-    if (param_1 != (uchar *)0x0) {
-      if (param_2 < uVar8) {
+    *offset = uVar8;
+    if (readPtr != (uchar *)0x0) {
+      if (validBytes < uVar8) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
@@ -1862,12 +1864,12 @@ LAB_143a73ed1:
         uVar7 = 0;
       }
       else {
-        uVar7 = *(ushort *)(param_1 + uVar1);
+        uVar7 = *(ushort *)(readPtr + uVar1);
       }
     }
-    if (((uVar8 <= param_2) || (param_1 == (uchar *)0x0)) && (uVar7 < 0x401)) {
+    if (((uVar8 <= validBytes) || (readPtr == (uchar *)0x0)) && (uVar7 < 0x401)) {
       bVar5 = bdBytePacker::removeBuffer
-                        (param_1,param_2,*param_3,param_3,this->m_migrationTicket,(uint)uVar7);
+                        (readPtr,validBytes,*offset,offset,this->m_migrationTicket,(uint)uVar7);
       if (bVar5) {
         bVar5 = true;
         this->m_migrationTicketLen = (uint)uVar7;
@@ -1886,7 +1888,7 @@ LAB_143a73f8a:
   local_144[0] = 0;
   if ((bVar5) &&
      (bVar5 = bdBytePacker::removeBasicType<unsigned_int>
-                        (param_1,param_2,*param_3,param_3,local_144), bVar5)) {
+                        (readPtr,validBytes,*offset,offset,local_144), bVar5)) {
     bVar5 = true;
     auVar2 = vminss_avx(ZEXT416((uint)((float)local_144[0] * 0.001)),ZEXT416(0x41f00000));
     this->m_migrationReconnectTimeout = auVar2._0_4_;
@@ -1906,7 +1908,7 @@ LAB_143a73f8a:
 
 bool __thiscall
 bdLobbyConnection::process220MigrateAck
-          (bdLobbyConnection *this,uchar *param_1,uint param_2,uint *param_3)
+          (bdLobbyConnection *this,uchar *readPtr,uint validBytes,uint *offset)
 
 {
   longlong lVar1;
@@ -1927,11 +1929,11 @@ bdLobbyConnection::process220MigrateAck
   bool bVar16;
   bdSocketStatusCode bVar17;
   bdTrulyRandomImpl *this_00;
-  bdAddr *pbVar18;
+  bdAddr *addr;
   bdAddr local_a8;
   
   if (this->m_migrationState == BD_MIGRATION220_INIT_ACK_SENT) {
-    bVar16 = parse220MigrateAck(this,param_1,param_2,param_3);
+    bVar16 = parse220MigrateAck(this,readPtr,validBytes,offset);
     if (bVar16) {
       bdLogMessage(BD_LOG_INFO,"info/","bdLobby/bdLobbyConnection",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
@@ -2000,8 +2002,8 @@ bdLobbyConnection::process220MigrateAck
       *(undefined4 *)&(this->m_lobbyAddr).m_relayRoute.field_0xc = uVar13;
       (this->m_lobbyAddr).m_type = bVar14;
       *(undefined4 *)&(this->m_lobbyAddr).field_0x94 = uVar15;
-      pbVar18 = bdAddr::bdAddr(&local_a8,&this->m_lobbyMigrationAddr);
-      bVar17 = bdStreamSocket::connect(&this->m_socket,pbVar18);
+      addr = bdAddr::bdAddr(&local_a8,&this->m_lobbyMigrationAddr);
+      bVar17 = bdStreamSocket::connect(&this->m_socket,addr);
       if (bVar17 == BD_NET_SUCCESS) {
         this->m_status = BD_CONNECTED;
         onTcpConnect(this,true);
@@ -2043,8 +2045,8 @@ bdLobbyConnection::process220MigrateAck
 
 bool __thiscall
 bdLobbyConnection::process210ExpectedRecord
-          (bdLobbyConnection *this,uchar *param_1,uint param_2,uint param_3,uchar *param_4,
-          bdReference<bdByteBuffer> *param_5)
+          (bdLobbyConnection *this,uchar *readPtr,uint readOffset,uint validBytes,
+          uchar *returnMsgType,bdReference<bdByteBuffer> *returnPayload)
 
 {
   uchar *puVar1;
@@ -2079,40 +2081,40 @@ bdLobbyConnection::process210ExpectedRecord
   
   local_88 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_a8 = param_4;
-  local_b0 = param_5;
+  local_a8 = returnMsgType;
+  local_b0 = returnPayload;
   local_c8 = "???";
   local_d0 = 0;
   local_d8 = 0;
-  uVar11 = param_2 + 4;
+  uVar11 = readOffset + 4;
   local_d4 = uVar11;
-  if (param_1 != (uchar *)0x0) {
-    if (param_3 < uVar11) {
+  if (readPtr != (uchar *)0x0) {
+    if (validBytes < uVar11) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      local_d8 = *(uint *)(param_1 + param_2);
+      local_d8 = *(uint *)(readPtr + readOffset);
     }
   }
-  if (((param_3 < uVar11) && (param_1 != (uchar *)0x0)) ||
-     (bVar4 = bdBytePacker::removeBuffer(param_1,param_3,local_d4,&local_d4,local_78,0x10), !bVar4))
-  {
+  if (((validBytes < uVar11) && (readPtr != (uchar *)0x0)) ||
+     (bVar4 = bdBytePacker::removeBuffer(readPtr,validBytes,local_d4,&local_d4,local_78,0x10),
+     !bVar4)) {
     bVar4 = false;
   }
   else {
     bVar4 = true;
   }
   uVar11 = local_d4;
-  puVar12 = param_1 + local_d4;
-  if ((bVar4) && (8 < param_3)) {
+  puVar12 = readPtr + local_d4;
+  if ((bVar4) && (8 < validBytes)) {
     bVar4 = true;
   }
   else {
     bVar4 = false;
   }
-  puVar1 = param_1 + ((ulonglong)param_3 - 8);
+  puVar1 = readPtr + ((ulonglong)validBytes - 8);
   local_80 = *(undefined8 *)puVar1;
   bVar9 = false;
   if (bVar4) {
@@ -2189,27 +2191,27 @@ LAB_143a7548a:
   if (cVar5 == '\0') goto LAB_143a7543b;
   uVar8 = uVar11 + 4;
   local_d8 = uVar8;
-  if (param_1 == (uchar *)0x0) {
+  if (readPtr == (uchar *)0x0) {
 LAB_143a75319:
     uVar11 = 0;
   }
   else {
-    if (param_3 < uVar8) {
+    if (validBytes < uVar8) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
       goto LAB_143a75319;
     }
-    uVar11 = *(uint *)(param_1 + uVar11);
+    uVar11 = *(uint *)(readPtr + uVar11);
     local_d0 = uVar11;
   }
-  if (((uVar8 <= param_3) || (param_1 == (uchar *)0x0)) &&
+  if (((uVar8 <= validBytes) || (readPtr == (uchar *)0x0)) &&
      (uVar11 <= (uint)((int)puVar1 - (int)puVar12))) {
     uVar10 = '\0';
     uVar13 = local_d8 + 1;
     uVar8 = uVar13;
-    if (param_1 != (uchar *)0x0) {
-      if (param_3 < uVar13) {
+    if (readPtr != (uchar *)0x0) {
+      if (validBytes < uVar13) {
         local_d8 = uVar13;
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
@@ -2219,24 +2221,24 @@ LAB_143a75319:
         uVar8 = local_d8;
       }
       else {
-        uVar10 = param_1[local_d8];
+        uVar10 = readPtr[local_d8];
         uVar11 = local_d0;
       }
     }
     local_d8 = uVar8;
-    if (((uVar13 <= param_3) || (param_1 == (uchar *)0x0)) &&
-       (uVar8 = uVar11 + local_d8, uVar8 <= param_3)) {
+    if (((uVar13 <= validBytes) || (readPtr == (uchar *)0x0)) &&
+       (uVar8 = uVar11 + local_d8, uVar8 <= validBytes)) {
       if (uVar10 == 0x87) {
         if (0xdb < this->m_serverSelectedProto) {
-          process220MigrateInit(this,param_1,uVar8,&local_d8);
+          process220MigrateInit(this,readPtr,uVar8,&local_d8);
           return false;
         }
       }
       else if ((uVar10 == 0x89) && (0xdb < this->m_serverSelectedProto)) {
-        process220MigrateAck(this,param_1,uVar8,&local_d8);
+        process220MigrateAck(this,readPtr,uVar8,&local_d8);
         return false;
       }
-      bdTaskByteBuffer::adjustPayload((this->m_recvMessage).m_ptr,param_1 + local_d8,uVar11);
+      bdTaskByteBuffer::adjustPayload((this->m_recvMessage).m_ptr,readPtr + local_d8,uVar11);
       bdReference<bdByteBuffer>::operator=<bdTaskByteBuffer>(local_b0,&this->m_recvMessage);
       *local_a8 = uVar10;
       return true;
@@ -2256,25 +2258,26 @@ LAB_143a7543b:
 
 bool __thiscall
 bdLobbyConnection::extract210ExpectedServerError
-          (bdLobbyConnection *this,uchar *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdLobbyConnection *this,uchar *readPtr,uint readOffset,uint validBytes,
+          uint *returnErrorReason)
 
 {
   bool bVar1;
   uint uVar2;
   
   uVar2 = 0;
-  if (param_1 != (uchar *)0x0) {
-    if (param_3 < param_2 + 4) {
+  if (readPtr != (uchar *)0x0) {
+    if (validBytes < readOffset + 4) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
       uVar2 = 0;
     }
     else {
-      uVar2 = *(uint *)(param_1 + param_2);
+      uVar2 = *(uint *)(readPtr + readOffset);
     }
   }
-  if ((param_3 < param_2 + 4) && (param_1 != (uchar *)0x0)) {
+  if ((validBytes < readOffset + 4) && (readPtr != (uchar *)0x0)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdLobbyConnection",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::extract210ExpectedServerError",0x3eb,
@@ -2283,7 +2286,7 @@ bdLobbyConnection::extract210ExpectedServerError
   }
   else {
     bVar1 = true;
-    *param_4 = uVar2;
+    *returnErrorReason = uVar2;
   }
   return bVar1;
 }
@@ -2296,20 +2299,20 @@ bdLobbyConnection::extract210ExpectedServerError
 
 bool __thiscall
 bdLobbyConnection::process210ExpectedServerAuthDone
-          (bdLobbyConnection *this,uchar *param_1,uint param_2,uint param_3)
+          (bdLobbyConnection *this,uchar *readPtr,uint readOffset,uint validBytes)
 
 {
   bool bVar1;
   undefined1 auStackY_68 [32];
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   uint local_28 [2];
   longlong local_20;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  local_28[0] = param_2;
-  bVar1 = bdBytePacker::removeBuffer(param_1,param_3,param_2,local_28,&local_20,8);
+  local_28[0] = readOffset;
+  bVar1 = bdBytePacker::removeBuffer(readPtr,validBytes,readOffset,local_28,&local_20,8);
   if (bVar1) {
     if (*(longlong *)this->m_expectedServerVerify == local_20) {
       if (this->m_migrationState == BD_MIGRATION220_IDLE) {
@@ -2324,16 +2327,16 @@ bdLobbyConnection::process210ExpectedServerAuthDone
       this->m_cypher210SendCounter = 1;
       return true;
     }
-    pcVar3 = "Server replied with an invalid verify. Killing the connection.";
-    uVar2 = 0x40f;
+    format = "Server replied with an invalid verify. Killing the connection.";
+    line = 0x40f;
   }
   else {
-    pcVar3 = "Failed to parse server_auth_done. Killing the connection.";
-    uVar2 = 0x415;
+    format = "Failed to parse server_auth_done. Killing the connection.";
+    line = 0x415;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdLobbyConnection",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
-               ,"bdLobbyConnection::process210ExpectedServerAuthDone",uVar2,pcVar3);
+               ,"bdLobbyConnection::process210ExpectedServerAuthDone",line,format);
   close(this);
   return false;
 }
@@ -2346,8 +2349,9 @@ bdLobbyConnection::process210ExpectedServerAuthDone
 
 bool __thiscall
 bdLobbyConnection::prepare2x0ClientAuthAndDeriveCrypto
-          (bdLobbyConnection *this,uchar *param_1,uint *param_2,uint param_3,uchar *param_4,
-          uint param_5,uint param_6)
+          (bdLobbyConnection *this,uchar *replyPacketPtr,uint *replyPacketOffset,
+          uint replyPacketMaxSize,uchar *serverHeaderAckReadPtr,uint serverHeaderAckReadOffset,
+          uint serverHeaderAckEndOffset)
 
 {
   uint uVar1;
@@ -2399,13 +2403,13 @@ bdLobbyConnection::prepare2x0ClientAuthAndDeriveCrypto
   
   local_580 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_608;
-  local_598 = (bdCypherAES *)param_4;
-  local_5c0 = param_5;
-  local_5a4 = *param_2;
+  local_598 = (bdCypherAES *)serverHeaderAckReadPtr;
+  local_5c0 = serverHeaderAckReadOffset;
+  local_5a4 = *replyPacketOffset;
   uVar12 = (ulonglong)local_5a4;
   uVar9 = local_5a4 + 4;
-  *param_2 = uVar9;
-  if ((param_3 < uVar9) && (param_1 != (uchar *)0x0)) {
+  *replyPacketOffset = uVar9;
+  if ((replyPacketMaxSize < uVar9) && (replyPacketPtr != (uchar *)0x0)) {
     bVar4 = false;
   }
   else {
@@ -2416,14 +2420,14 @@ bdLobbyConnection::prepare2x0ClientAuthAndDeriveCrypto
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
   this_00 = (bdBitBuffer *)0x0;
-  if (param_1 == (uchar *)0x0) {
+  if (replyPacketPtr == (uchar *)0x0) {
 LAB_143a7420d:
-    if (param_3 < uVar9) goto LAB_143a74212;
+    if (replyPacketMaxSize < uVar9) goto LAB_143a74212;
 LAB_143a74217:
-    uVar9 = *param_2;
+    uVar9 = *replyPacketOffset;
     uVar10 = uVar9 + 1;
-    *param_2 = uVar10;
-    if ((param_3 < uVar10) && (param_1 != (uchar *)0x0)) {
+    *replyPacketOffset = uVar10;
+    if ((replyPacketMaxSize < uVar10) && (replyPacketPtr != (uchar *)0x0)) {
       bVar4 = false;
     }
     else {
@@ -2432,25 +2436,25 @@ LAB_143a74217:
     bdHandleAssert(bVar4,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (uchar *)0x0) {
+    if (replyPacketPtr == (uchar *)0x0) {
 LAB_143a74281:
-      if (param_3 < uVar10) goto LAB_143a74286;
+      if (replyPacketMaxSize < uVar10) goto LAB_143a74286;
     }
     else {
-      if (uVar10 <= param_3) {
+      if (uVar10 <= replyPacketMaxSize) {
         local_5a8 = 0xab;
-        param_1[uVar9] = 0xab;
+        replyPacketPtr[uVar9] = 0xab;
         goto LAB_143a74281;
       }
 LAB_143a74286:
-      if (param_1 != (uchar *)0x0) goto LAB_143a7428b;
+      if (replyPacketPtr != (uchar *)0x0) goto LAB_143a7428b;
     }
     bVar4 = true;
   }
   else {
-    if (uVar9 <= param_3) {
+    if (uVar9 <= replyPacketMaxSize) {
       local_590 = 0;
-      puVar8 = param_1 + uVar12;
+      puVar8 = replyPacketPtr + uVar12;
       puVar8[0] = '\0';
       puVar8[1] = '\0';
       puVar8[2] = '\0';
@@ -2458,7 +2462,7 @@ LAB_143a74286:
       goto LAB_143a7420d;
     }
 LAB_143a74212:
-    if (param_1 == (uchar *)0x0) goto LAB_143a74217;
+    if (replyPacketPtr == (uchar *)0x0) goto LAB_143a74217;
 LAB_143a7428b:
     bVar4 = false;
   }
@@ -2466,12 +2470,13 @@ LAB_143a7428b:
     if (bVar4) {
       local_5c4 = 0x90;
       bVar4 = bdBytePacker::appendBasicType<unsigned_char>
-                        (param_1,param_3,*param_2,param_2,&local_5c4);
+                        (replyPacketPtr,replyPacketMaxSize,*replyPacketOffset,replyPacketOffset,
+                         &local_5c4);
       if ((bVar4) && (local_5ac = this->m_migrationTicketLen, local_5ac < 0x400)) {
-        uVar9 = *param_2;
+        uVar9 = *replyPacketOffset;
         uVar10 = uVar9 + 2;
-        *param_2 = uVar10;
-        if ((param_3 < uVar10) && (param_1 != (uchar *)0x0)) {
+        *replyPacketOffset = uVar10;
+        if ((replyPacketMaxSize < uVar10) && (replyPacketPtr != (uchar *)0x0)) {
           bVar4 = false;
         }
         else {
@@ -2481,29 +2486,31 @@ LAB_143a7428b:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                        ,"bdBytePacker::appendBasicType",0x37,
                        "Not enough room left to write %u bytes.");
-        if (param_1 == (uchar *)0x0) {
+        if (replyPacketPtr == (uchar *)0x0) {
 LAB_143a7434e:
-          if (param_3 < uVar10) goto LAB_143a74353;
+          if (replyPacketMaxSize < uVar10) goto LAB_143a74353;
         }
         else {
-          if (uVar10 <= param_3) {
-            *(short *)(param_1 + uVar9) = (short)local_5ac;
+          if (uVar10 <= replyPacketMaxSize) {
+            *(short *)(replyPacketPtr + uVar9) = (short)local_5ac;
             goto LAB_143a7434e;
           }
 LAB_143a74353:
-          if (param_1 != (uchar *)0x0) goto LAB_143a743a4;
+          if (replyPacketPtr != (uchar *)0x0) goto LAB_143a743a4;
         }
         bVar4 = bdBytePacker::appendBuffer
-                          (param_1,param_3,*param_2,param_2,this->m_migrationTicket,
-                           this->m_migrationTicketLen);
+                          (replyPacketPtr,replyPacketMaxSize,*replyPacketOffset,replyPacketOffset,
+                           this->m_migrationTicket,this->m_migrationTicketLen);
         if (bVar4) {
-          bVar4 = bdBytePacker::skipBytes(param_1,param_3,*param_2,param_2,8);
+          bVar4 = bdBytePacker::skipBytes
+                            (replyPacketPtr,replyPacketMaxSize,*replyPacketOffset,replyPacketOffset,
+                             8);
           goto joined_r0x000143a7459a;
         }
       }
     }
 LAB_143a743a4:
-    uVar9 = *param_2;
+    uVar9 = *replyPacketOffset;
 LAB_143a743ab:
     bVar4 = false;
   }
@@ -2545,13 +2552,15 @@ LAB_143a7456f:
       bdBitBuffer::writeBits(this_00,(this->m_authInfo).m_data,0x400);
       local_5c1 = 0x82;
       bVar4 = bdBytePacker::appendBasicType<unsigned_char>
-                        (param_1,param_3,*param_2,param_2,&local_5c1);
+                        (replyPacketPtr,replyPacketMaxSize,*replyPacketOffset,replyPacketOffset,
+                         &local_5c1);
       if (((!bVar4) ||
           (bVar4 = bdBytePacker::appendBuffer
-                             (param_1,param_3,*param_2,param_2,(this_00->m_data).m_data,
-                              (this_00->m_data).m_size), !bVar4)) ||
-         (bVar4 = bdBytePacker::skipBytes(param_1,param_3,*param_2,param_2,8), !bVar4))
-      goto LAB_143a7456f;
+                             (replyPacketPtr,replyPacketMaxSize,*replyPacketOffset,replyPacketOffset
+                              ,(this_00->m_data).m_data,(this_00->m_data).m_size), !bVar4)) ||
+         (bVar4 = bdBytePacker::skipBytes
+                            (replyPacketPtr,replyPacketMaxSize,*replyPacketOffset,replyPacketOffset,
+                             8), !bVar4)) goto LAB_143a7456f;
       bVar4 = true;
     }
     if (this_00 != (bdBitBuffer *)0x0) {
@@ -2566,7 +2575,7 @@ LAB_143a7456f:
     }
 joined_r0x000143a7459a:
     if (!bVar4) goto LAB_143a743a4;
-    uVar9 = *param_2;
+    uVar9 = *replyPacketOffset;
     if (uVar9 <= local_5a0) goto LAB_143a743ab;
     bVar4 = true;
   }
@@ -2575,7 +2584,7 @@ joined_r0x000143a7459a:
   iVar11 = uVar9 - local_5a4;
   uVar9 = iVar11 - 4;
   if (bVar4) {
-    if ((param_3 < local_5a0) && (param_1 != (uchar *)0x0)) {
+    if ((replyPacketMaxSize < local_5a0) && (replyPacketPtr != (uchar *)0x0)) {
       bVar4 = false;
     }
     else {
@@ -2584,17 +2593,17 @@ joined_r0x000143a7459a:
     bdHandleAssert(bVar4,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (uchar *)0x0) {
+    if (replyPacketPtr == (uchar *)0x0) {
 LAB_143a74605:
-      if (param_3 < uVar10) goto LAB_143a7460a;
+      if (replyPacketMaxSize < uVar10) goto LAB_143a7460a;
     }
     else {
-      if (uVar10 <= param_3) {
-        *(uint *)(param_1 + local_5a4) = uVar9;
+      if (uVar10 <= replyPacketMaxSize) {
+        *(uint *)(replyPacketPtr + local_5a4) = uVar9;
         goto LAB_143a74605;
       }
 LAB_143a7460a:
-      if (param_1 != (uchar *)0x0) goto LAB_143a7477a;
+      if (replyPacketPtr != (uchar *)0x0) goto LAB_143a7477a;
     }
     local_5c8 = 4;
     bdHandleAssert(true,"ok || (buffer == BD_NULL)",
@@ -2619,7 +2628,7 @@ LAB_143a7460a:
     if (0x44a < uVar10) goto LAB_143a74783;
     *(uint *)((longlong)local_4a8 + ((ulonglong)local_5b8 & 0xffffffff)) = local_5b0;
     bVar4 = bdBytePacker::appendBuffer(local_4a8,0x44a,local_5c8,&local_5c8,this->m_clientNonce,8);
-    if ((!bVar4) || (param_6 <= local_5c0)) goto LAB_143a74783;
+    if ((!bVar4) || (serverHeaderAckEndOffset <= local_5c0)) goto LAB_143a74783;
     bVar4 = true;
   }
   else {
@@ -2628,7 +2637,7 @@ LAB_143a7477a:
 LAB_143a74783:
     bVar4 = false;
   }
-  uVar10 = param_6 - local_5c0;
+  uVar10 = serverHeaderAckEndOffset - local_5c0;
   local_5b0 = uVar10 + 2;
   if (bVar4) {
     local_5b8 = (bdBitBuffer *)CONCAT44(local_5b8._4_4_,local_5c8);
@@ -2660,8 +2669,8 @@ LAB_143a74783:
                        (void *)((longlong)&local_598->_padding_ + (ulonglong)local_5c0),uVar10);
     if (((!bVar4) || (uVar9 < 0xd)) ||
        (bVar4 = bdBytePacker::appendBuffer
-                          (local_4a8,0x44a,local_5c8,&local_5c8,param_1 + local_5a4,iVar11 - 8),
-       !bVar4)) goto LAB_143a74944;
+                          (local_4a8,0x44a,local_5c8,&local_5c8,replyPacketPtr + local_5a4,
+                           iVar11 - 8), !bVar4)) goto LAB_143a74944;
     bVar4 = true;
   }
   else {
@@ -2707,8 +2716,12 @@ LAB_143a74a18:
   if ((((bVar4) &&
        (bVar4 = bdCryptoUtils::hkdfExpand
                           (local_538,0x14,"CLIENTCHAL",10,local_560,0x10,BD_HASH_SHA1), bVar4)) &&
-      (bVar4 = bdBytePacker::rewindBytes(param_1,param_3,*param_2,param_2,8), bVar4)) &&
-     (bVar4 = bdBytePacker::appendBuffer(param_1,param_3,*param_2,param_2,local_560,8), bVar4)) {
+      (bVar4 = bdBytePacker::rewindBytes
+                         (replyPacketPtr,replyPacketMaxSize,*replyPacketOffset,replyPacketOffset,8),
+      bVar4)) &&
+     (bVar4 = bdBytePacker::appendBuffer
+                        (replyPacketPtr,replyPacketMaxSize,*replyPacketOffset,replyPacketOffset,
+                         local_560,8), bVar4)) {
     bVar4 = true;
   }
   else {
@@ -2767,17 +2780,17 @@ LAB_143a74c1d:
 
 bool __thiscall
 bdLobbyConnection::process210ExpectedServerHeader
-          (bdLobbyConnection *this,uchar *param_1,uint param_2,uint param_3)
+          (bdLobbyConnection *this,uchar *readPtr,uint readOffset,uint validBytes)
 
 {
   uint uVar1;
   bool bVar2;
-  bdLogMessageType bVar3;
-  char *pcVar4;
-  uint uVar5;
+  bdLogMessageType type;
+  char *baseChannel;
+  uint uVar3;
   undefined1 auStackY_4d8 [32];
-  uint uVar6;
-  char *pcVar7;
+  uint uVar4;
+  char *format;
   uint local_488 [2];
   ulong64 local_480 [3];
   uchar local_468 [1056];
@@ -2785,26 +2798,26 @@ bdLobbyConnection::process210ExpectedServerHeader
   
   local_480[1] = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  uVar5 = param_2 + 4;
-  uVar6 = 0;
-  local_488[0] = uVar5;
-  if (param_1 != (uchar *)0x0) {
-    if (param_3 < uVar5) {
+  uVar3 = readOffset + 4;
+  uVar4 = 0;
+  local_488[0] = uVar3;
+  if (readPtr != (uchar *)0x0) {
+    if (validBytes < uVar3) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
-      uVar6 = 0;
+      uVar4 = 0;
     }
     else {
-      uVar6 = *(uint *)(param_1 + param_2);
+      uVar4 = *(uint *)(readPtr + readOffset);
     }
   }
-  if ((uVar5 <= param_3) || (param_1 == (uchar *)0x0)) {
-    uVar5 = local_488[0] + 8;
-    uVar1 = uVar5;
-    if (param_1 != (uchar *)0x0) {
-      if (param_3 < uVar5) {
-        local_488[0] = uVar5;
+  if ((uVar3 <= validBytes) || (readPtr == (uchar *)0x0)) {
+    uVar3 = local_488[0] + 8;
+    uVar1 = uVar3;
+    if (readPtr != (uchar *)0x0) {
+      if (validBytes < uVar3) {
+        local_488[0] = uVar3;
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
@@ -2812,19 +2825,19 @@ bdLobbyConnection::process210ExpectedServerHeader
         uVar1 = local_488[0];
       }
       else {
-        local_480[0] = *(ulong64 *)(param_1 + local_488[0]);
+        local_480[0] = *(ulong64 *)(readPtr + local_488[0]);
         this->m_cypher210ConnID = local_480[0];
       }
     }
     local_488[0] = uVar1;
-    if (((uVar5 <= param_3) || (param_1 == (uchar *)0x0)) &&
-       (bVar2 = bdBytePacker::skipBytes(param_1,param_3,local_488[0],local_488,8), bVar2)) {
-      if (uVar6 - 0xd2 < 0xb) {
+    if (((uVar3 <= validBytes) || (readPtr == (uchar *)0x0)) &&
+       (bVar2 = bdBytePacker::skipBytes(readPtr,validBytes,local_488[0],local_488,8), bVar2)) {
+      if (uVar4 - 0xd2 < 0xb) {
         local_480[0] = local_480[0] & 0xffffffff00000000;
-        this->m_serverSelectedProto = uVar6;
+        this->m_serverSelectedProto = uVar4;
         local_480[2] = 0;
         bVar2 = prepare2x0ClientAuthAndDeriveCrypto
-                          (this,local_468,(uint *)local_480,0x418,param_1,param_2,local_488[0]);
+                          (this,local_468,(uint *)local_480,0x418,readPtr,readOffset,local_488[0]);
         if (!bVar2) {
           bdLogMessage(BD_LOG_ERROR,"err/","bdLobby/bdLobbyConnection",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
@@ -2847,21 +2860,21 @@ bdLobbyConnection::process210ExpectedServerHeader
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                    ,"bdLobbyConnection::process210ExpectedServerHeader",0x549,
                    "ERR: Server selected protocol %i, client requires %i-%i.");
-      pcVar7 = "ERR: Please contact DemonWare Support. Killing the connection.";
-      uVar6 = 0x54a;
-      pcVar4 = "err/";
-      bVar3 = BD_LOG_ERROR;
+      format = "ERR: Please contact DemonWare Support. Killing the connection.";
+      uVar4 = 0x54a;
+      baseChannel = "err/";
+      type = BD_LOG_ERROR;
       goto LAB_143a75b0f;
     }
   }
-  pcVar7 = "Failed to parse server_header_ack. Killing the connection.";
-  uVar6 = 0x551;
-  pcVar4 = "warn/";
-  bVar3 = BD_LOG_WARNING;
+  format = "Failed to parse server_header_ack. Killing the connection.";
+  uVar4 = 0x551;
+  baseChannel = "warn/";
+  type = BD_LOG_WARNING;
 LAB_143a75b0f:
-  bdLogMessage(bVar3,pcVar4,"bdLobby/bdLobbyConnection",
+  bdLogMessage(type,baseChannel,"bdLobby/bdLobbyConnection",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
-               ,"bdLobbyConnection::process210ExpectedServerHeader",uVar6,pcVar7);
+               ,"bdLobbyConnection::process210ExpectedServerHeader",uVar4,format);
   close(this);
   return false;
 }
@@ -2877,12 +2890,12 @@ bool __thiscall bdLobbyConnection::process220MigrationServerAuthDone(bdLobbyConn
 {
   longlong *plVar1;
   uint *puVar2;
-  uint uVar3;
-  Node *pNVar4;
+  uint messageSize;
+  Node *pNVar3;
+  bdTaskByteBuffer *pbVar4;
   bdTaskByteBuffer *pbVar5;
-  bdTaskByteBuffer *pbVar6;
-  longlong lVar7;
-  bool bVar8;
+  longlong lVar6;
+  bool bVar7;
   bdTaskByteBuffer *local_res8;
   
   bdLogMessage(BD_LOG_INFO,"info/","bdLobby/bdLobbyConnection",
@@ -2908,71 +2921,71 @@ bool __thiscall bdLobbyConnection::process220MigrationServerAuthDone(bdLobbyConn
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdlinkedlist.inl"
                    ,"bdLinkedList<class bdLobbyConnectionMigrationHeldBackTask>::getHead",0x42,
                    "bdLinkedList::GetHead, list is empty so has no head.");
-    pNVar4 = (this->m_migrationOutgoingTaskQueue).m_list.m_head;
-    pbVar5 = (pNVar4->m_data).m_task.m_ptr;
-    if (pbVar5 != (bdTaskByteBuffer *)0x0) {
+    pNVar3 = (this->m_migrationOutgoingTaskQueue).m_list.m_head;
+    pbVar4 = (pNVar3->m_data).m_task.m_ptr;
+    if (pbVar4 != (bdTaskByteBuffer *)0x0) {
       LOCK();
-      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+      *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
       UNLOCK();
     }
-    uVar3 = (pNVar4->m_data).m_messageSize;
+    messageSize = (pNVar3->m_data).m_messageSize;
     bdHandleAssert((this->m_migrationOutgoingTaskQueue).m_list.m_size != 0,"getSize() > 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                    ,"bdQueue<class bdLobbyConnectionMigrationHeldBackTask>::dequeue",0x12,
                    "bdQueue::dequeue, queue empty, can\'t dequeue.");
-    pNVar4 = (this->m_migrationOutgoingTaskQueue).m_list.m_head;
-    if (pNVar4 != (Node *)0x0) {
-      (this->m_migrationOutgoingTaskQueue).m_list.m_head = pNVar4->m_next;
-      if (pNVar4 == (this->m_migrationOutgoingTaskQueue).m_list.m_tail) {
-        (this->m_migrationOutgoingTaskQueue).m_list.m_tail = pNVar4->m_prev;
+    pNVar3 = (this->m_migrationOutgoingTaskQueue).m_list.m_head;
+    if (pNVar3 != (Node *)0x0) {
+      (this->m_migrationOutgoingTaskQueue).m_list.m_head = pNVar3->m_next;
+      if (pNVar3 == (this->m_migrationOutgoingTaskQueue).m_list.m_tail) {
+        (this->m_migrationOutgoingTaskQueue).m_list.m_tail = pNVar3->m_prev;
       }
       else {
-        pNVar4->m_next->m_prev = pNVar4->m_prev;
+        pNVar3->m_next->m_prev = pNVar3->m_prev;
       }
-      pbVar6 = (pNVar4->m_data).m_task.m_ptr;
-      if (pbVar6 != (bdTaskByteBuffer *)0x0) {
+      pbVar5 = (pNVar3->m_data).m_task.m_ptr;
+      if (pbVar5 != (bdTaskByteBuffer *)0x0) {
         LOCK();
-        plVar1 = &pbVar6->_padding_;
-        lVar7 = *plVar1;
+        plVar1 = &pbVar5->_padding_;
+        lVar6 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar7 == 1) {
-          pbVar6 = (pNVar4->m_data).m_task.m_ptr;
-          if (pbVar6 != (bdTaskByteBuffer *)0x0) {
-            (**(code **)pbVar6->_padding_)(pbVar6,1);
+        if ((int)lVar6 == 1) {
+          pbVar5 = (pNVar3->m_data).m_task.m_ptr;
+          if (pbVar5 != (bdTaskByteBuffer *)0x0) {
+            (**(code **)pbVar5->_padding_)(pbVar5,1);
           }
-          (pNVar4->m_data).m_task.m_ptr = (bdTaskByteBuffer *)0x0;
+          (pNVar3->m_data).m_task.m_ptr = (bdTaskByteBuffer *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar4);
+      bdMemory::deallocate(pNVar3);
       puVar2 = &(this->m_migrationOutgoingTaskQueue).m_list.m_size;
       *puVar2 = *puVar2 - 1;
     }
-    if (pbVar5 != (bdTaskByteBuffer *)0x0) {
+    if (pbVar4 != (bdTaskByteBuffer *)0x0) {
       LOCK();
-      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+      *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
       UNLOCK();
     }
-    local_res8 = pbVar5;
-    bVar8 = sendTask210(this,(bdTaskByteBuffer *)&local_res8,uVar3,true,0x86);
-    if (!bVar8) {
+    local_res8 = pbVar4;
+    bVar7 = sendTask210(this,(bdTaskByteBuffer *)&local_res8,messageSize,true,0x86);
+    if (!bVar7) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdLobbyConnection",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                    ,"bdLobbyConnection::process220MigrationServerAuthDone",0x56d,
                    "After migration, failed to dispatched a task from the migration queue.");
       close(this);
     }
-    if (pbVar5 != (bdTaskByteBuffer *)0x0) {
+    if (pbVar4 != (bdTaskByteBuffer *)0x0) {
       LOCK();
-      plVar1 = &pbVar5->_padding_;
-      lVar7 = *plVar1;
+      plVar1 = &pbVar4->_padding_;
+      lVar6 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar7 == 1) {
-        (**(code **)pbVar5->_padding_)(pbVar5,1);
+      if ((int)lVar6 == 1) {
+        (**(code **)pbVar4->_padding_)(pbVar4,1);
       }
     }
-  } while (bVar8);
+  } while (bVar7);
   return false;
 }
 
@@ -2984,21 +2997,21 @@ bool __thiscall bdLobbyConnection::process220MigrationServerAuthDone(bdLobbyConn
 
 bool __thiscall
 bdLobbyConnection::getMessageToDispatch210
-          (bdLobbyConnection *this,uchar *param_1,bdReference<bdByteBuffer> *param_2)
+          (bdLobbyConnection *this,uchar *type,bdReference<bdByteBuffer> *payload)
 
 {
   Crypto210State CVar1;
   bool bVar2;
   bool bVar3;
   Migration220State MVar4;
-  uchar *puVar5;
-  bdByteBuffer *pbVar6;
-  bdLogMessageType bVar7;
-  char *pcVar8;
-  uchar uVar9;
-  uint uVar10;
+  uchar *readPtr;
+  bdByteBuffer *pbVar5;
+  bdLogMessageType type_00;
+  char *baseChannel;
+  uchar uVar6;
+  uint uVar7;
   undefined1 auStackY_98 [32];
-  char *pcVar11;
+  char *pcVar8;
   uint local_58 [2];
   undefined8 local_50;
   bdByteBuffer *local_48;
@@ -3027,21 +3040,21 @@ LAB_143a7360a:
     if (this->m_recvState != BD_READ_COMPLETE) {
       return false;
     }
-    puVar5 = bdTaskByteBuffer::getHeaderStart((this->m_recvMessage).m_ptr);
-    uVar10 = this->m_messageSize - 1;
-    uVar9 = '\0';
-    if (puVar5 != (uchar *)0x0) {
-      if (uVar10 == 0) {
+    readPtr = bdTaskByteBuffer::getHeaderStart((this->m_recvMessage).m_ptr);
+    uVar7 = this->m_messageSize - 1;
+    uVar6 = '\0';
+    if (readPtr != (uchar *)0x0) {
+      if (uVar7 == 0) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        uVar9 = *puVar5;
+        uVar6 = *readPtr;
       }
     }
-    if ((uVar10 == 0) && (puVar5 != (uchar *)0x0)) {
+    if ((uVar7 == 0) && (readPtr != (uchar *)0x0)) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdLobbyConnection",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                    ,"bdLobbyConnection::getMessageToDispatch210",0x60d,"Failed to read frame type.")
@@ -3052,41 +3065,41 @@ LAB_143a7360a:
     else {
       CVar1 = this->m_cryptoState;
       if (CVar1 == BD_CRYPTO210_WAIT_SERVER_ACK) {
-        if (uVar9 == 0x81) {
-          process210ExpectedServerHeader(this,puVar5,1,uVar10);
+        if (uVar6 == 0x81) {
+          process210ExpectedServerHeader(this,readPtr,1,uVar7);
         }
         else {
-          if (uVar9 == '\x04') {
+          if (uVar6 == '\x04') {
             bdLogMessage(BD_LOG_ERROR,"err/","bdLobby/bdLobbyConnection",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                          ,"bdLobbyConnection::getMessageToDispatch210",0x5a3,
                          "ERR: The DemonWare LSG server being communicated to is too old for this client\'s protocol."
                         );
-            pcVar11 = "ERR: Please contact DemonWare Support. Killing the connection.";
-            uVar10 = 0x5a5;
+            pcVar8 = "ERR: Please contact DemonWare Support. Killing the connection.";
+            uVar7 = 0x5a5;
 LAB_143a73827:
-            pcVar8 = "err/";
-            bVar7 = BD_LOG_ERROR;
+            baseChannel = "err/";
+            type_00 = BD_LOG_ERROR;
           }
           else {
-            pcVar11 = 
+            pcVar8 = 
             "Received unexpected message while waiting for server_header_ack.  Killing the connection."
             ;
-            uVar10 = 0x5ab;
-            pcVar8 = "warn/";
-            bVar7 = BD_LOG_WARNING;
+            uVar7 = 0x5ab;
+            baseChannel = "warn/";
+            type_00 = BD_LOG_WARNING;
           }
 LAB_143a73841:
-          bdLogMessage(bVar7,pcVar8,"bdLobby/bdLobbyConnection",
+          bdLogMessage(type_00,baseChannel,"bdLobby/bdLobbyConnection",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
-                       ,"bdLobbyConnection::getMessageToDispatch210",uVar10,pcVar11);
+                       ,"bdLobbyConnection::getMessageToDispatch210",uVar7,pcVar8);
           close(this);
         }
       }
       else if (CVar1 == BD_CRYPTO210_WAIT_SERVER_AUTH_DONE) {
-        if (uVar9 == 0x83) {
+        if (uVar6 == 0x83) {
           local_58[0] = 1;
-          bVar2 = bdBytePacker::removeBuffer(puVar5,uVar10,1,local_58,&local_48,8);
+          bVar2 = bdBytePacker::removeBuffer(readPtr,uVar7,1,local_58,&local_48,8);
           if (bVar2) {
             if (*(bdByteBuffer **)this->m_expectedServerVerify == local_48) {
               MVar4 = this->m_migrationState;
@@ -3103,13 +3116,13 @@ LAB_143a73841:
               this->m_cypher210SendCounter = 1;
               if (MVar4 == BD_MIGRATION220_IDLE) {
                 local_48 = bdMemory::allocate(0x38);
-                pbVar6 = (bdByteBuffer *)0x0;
+                pbVar5 = (bdByteBuffer *)0x0;
                 if (local_48 != (bdByteBuffer *)0x0) {
-                  pbVar6 = bdByteBuffer::bdByteBuffer(local_48,8,false);
+                  pbVar5 = bdByteBuffer::bdByteBuffer(local_48,8,false);
                 }
-                bdReference<bdByteBuffer>::operator=(param_2,pbVar6);
-                bdByteBuffer::writeUInt64(param_2->m_ptr,this->m_cypher210ConnID);
-                *param_1 = '\x04';
+                bdReference<bdByteBuffer>::operator=(payload,pbVar5);
+                bdByteBuffer::writeUInt64(payload->m_ptr,this->m_cypher210ConnID);
+                *type = '\x04';
                 bVar3 = true;
               }
               else {
@@ -3118,31 +3131,31 @@ LAB_143a73841:
               }
               goto LAB_143a73853;
             }
-            pcVar11 = "Server replied with an invalid verify. Killing the connection.";
-            uVar10 = 0x40f;
+            pcVar8 = "Server replied with an invalid verify. Killing the connection.";
+            uVar7 = 0x40f;
           }
           else {
-            pcVar11 = "Failed to parse server_auth_done. Killing the connection.";
-            uVar10 = 0x415;
+            pcVar8 = "Failed to parse server_auth_done. Killing the connection.";
+            uVar7 = 0x415;
           }
           bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdLobbyConnection",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
-                       ,"bdLobbyConnection::process210ExpectedServerAuthDone",uVar10,pcVar11);
+                       ,"bdLobbyConnection::process210ExpectedServerAuthDone",uVar7,pcVar8);
           close(this);
           goto LAB_143a7360a;
         }
-        if (uVar9 != 0x84) {
-          pcVar11 = 
+        if (uVar6 != 0x84) {
+          pcVar8 = 
           "Received unexpected message while waiting for server_auth_done. Killing the connection.";
-          uVar10 = 0x5dd;
+          uVar7 = 0x5dd;
 LAB_143a736d8:
-          pcVar8 = "warn/";
-          bVar7 = BD_LOG_WARNING;
+          baseChannel = "warn/";
+          type_00 = BD_LOG_WARNING;
           goto LAB_143a73841;
         }
         local_58[0] = 0;
-        bVar2 = extract210ExpectedServerError(this,puVar5,1,uVar10,local_58);
-        uVar10 = local_58[0];
+        bVar2 = extract210ExpectedServerError(this,readPtr,1,uVar7,local_58);
+        uVar7 = local_58[0];
         bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdLobbyConnection",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                      ,"bdLobbyConnection::getMessageToDispatch210",0x5ce,
@@ -3150,35 +3163,35 @@ LAB_143a736d8:
         close(this);
         if (bVar2) {
           local_48 = bdMemory::allocate(0x38);
-          pbVar6 = (bdByteBuffer *)0x0;
+          pbVar5 = (bdByteBuffer *)0x0;
           if (local_48 != (bdByteBuffer *)0x0) {
-            pbVar6 = bdByteBuffer::bdByteBuffer(local_48,8,true);
+            pbVar5 = bdByteBuffer::bdByteBuffer(local_48,8,true);
           }
 LAB_143a737d3:
-          bdReference<bdByteBuffer>::operator=(param_2,pbVar6);
-          bdByteBuffer::writeUInt32(param_2->m_ptr,uVar10);
-          *param_1 = '\x03';
+          bdReference<bdByteBuffer>::operator=(payload,pbVar5);
+          bdByteBuffer::writeUInt32(payload->m_ptr,uVar7);
+          *type = '\x03';
           bVar3 = true;
         }
       }
       else {
         if (CVar1 != BD_CRYPTO210_READY) {
-          pcVar11 = "Invalid crypto state. Connection unusuable.";
-          uVar10 = 0x607;
+          pcVar8 = "Invalid crypto state. Connection unusuable.";
+          uVar7 = 0x607;
           goto LAB_143a73827;
         }
-        if (uVar9 == 0x85) {
-          bVar3 = process210ExpectedRecord(this,puVar5,1,uVar10,param_1,param_2);
+        if (uVar6 == 0x85) {
+          bVar3 = process210ExpectedRecord(this,readPtr,1,uVar7,type,payload);
         }
         else {
-          if (uVar9 != 0x84) {
-            pcVar11 = "Received unexpected message while in READY state.";
-            uVar10 = 0x601;
+          if (uVar6 != 0x84) {
+            pcVar8 = "Received unexpected message while in READY state.";
+            uVar7 = 0x601;
             goto LAB_143a736d8;
           }
           local_58[0] = 0;
-          bVar2 = extract210ExpectedServerError(this,puVar5,1,uVar10,local_58);
-          uVar10 = local_58[0];
+          bVar2 = extract210ExpectedServerError(this,readPtr,1,uVar7,local_58);
+          uVar7 = local_58[0];
           bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdLobbyConnection",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                        ,"bdLobbyConnection::getMessageToDispatch210",0x5f2,
@@ -3186,9 +3199,9 @@ LAB_143a737d3:
           close(this);
           if (bVar2) {
             local_48 = bdMemory::allocate(0x38);
-            pbVar6 = (bdByteBuffer *)0x0;
+            pbVar5 = (bdByteBuffer *)0x0;
             if (local_48 != (bdByteBuffer *)0x0) {
-              pbVar6 = bdByteBuffer::bdByteBuffer(local_48,8,true);
+              pbVar5 = bdByteBuffer::bdByteBuffer(local_48,8,true);
             }
             goto LAB_143a737d3;
           }
@@ -3209,7 +3222,7 @@ LAB_143a73853:
 
 bool __thiscall
 bdLobbyConnection::getMessageToDispatch200
-          (bdLobbyConnection *this,uchar *param_1,bdReference<bdByteBuffer> *param_2)
+          (bdLobbyConnection *this,uchar *type,bdReference<bdByteBuffer> *payload)
 
 {
   uint uVar1;
@@ -3319,8 +3332,8 @@ LAB_143a7300d:
         }
         if ((4 < uVar9) || (puVar7 == (uint *)0x0)) {
           bVar4 = true;
-          *param_1 = uVar8;
-          bdReference<bdByteBuffer>::operator=<bdTaskByteBuffer>(param_2,&this->m_recvMessage);
+          *type = uVar8;
+          bdReference<bdByteBuffer>::operator=<bdTaskByteBuffer>(payload,&this->m_recvMessage);
           goto LAB_143a7305e;
         }
       }
@@ -3349,9 +3362,9 @@ LAB_143a7300d:
       }
     }
     if ((uVar1 != 1) || (puVar6 == (uint *)0x0)) {
-      *param_1 = uVar8;
+      *type = uVar8;
       bVar4 = true;
-      bdReference<bdByteBuffer>::operator=<bdTaskByteBuffer>(param_2,&this->m_recvMessage);
+      bdReference<bdByteBuffer>::operator=<bdTaskByteBuffer>(payload,&this->m_recvMessage);
       goto LAB_143a7305e;
     }
   }
@@ -3371,16 +3384,16 @@ bool __thiscall bdLobbyConnection::recvMessageData(bdLobbyConnection *this)
   bdPendingBufferTransfer *pbVar2;
   bdTaskByteBuffer *pbVar3;
   longlong lVar4;
-  bool bVar5;
-  uint uVar6;
-  uint uVar7;
-  RecvState RVar8;
-  RecvState RVar9;
+  bool expr;
+  uint amountTransfered;
+  uint uVar5;
+  RecvState RVar6;
+  RecvState RVar7;
   
   if (this->m_status == BD_CONNECTED) {
-    RVar8 = this->m_recvState;
+    RVar6 = this->m_recvState;
     do {
-      if (RVar8 == BD_READ_INIT) {
+      if (RVar6 == BD_READ_INIT) {
         this->m_recvCount = 0;
         this->m_recvEncryptType = '\0';
         this->m_messageSize = 0;
@@ -3411,22 +3424,23 @@ bool __thiscall bdLobbyConnection::recvMessageData(bdLobbyConnection *this)
         }
         (this->m_recvTransfer).m_ptr = (bdPendingBufferTransfer *)0x0;
         this->m_recvState = BD_READ_SIZE;
-        RVar9 = BD_READ_INIT;
+        RVar7 = BD_READ_INIT;
 LAB_143a773a3:
         if ((this->m_messageSize == 0) && (this->m_recvCount < 4)) {
-          bVar5 = true;
+          expr = true;
         }
         else {
-          bVar5 = false;
+          expr = false;
         }
-        bdHandleAssert(bVar5,"!m_messageSize && m_recvCount < BD_MSG_SIZE_BUFFER_SIZE",
+        bdHandleAssert(expr,"!m_messageSize && m_recvCount < BD_MSG_SIZE_BUFFER_SIZE",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                        ,"bdLobbyConnection::recvMessageSize",0x6e7,"BD_READ_SIZE state error");
-        uVar6 = bdStreamSocket::recv
-                          (&this->m_socket,this->m_msgSizeBuffer + this->m_recvCount,
-                           4 - this->m_recvCount);
-        if ((0 < (int)uVar6) &&
-           (this->m_recvCount = this->m_recvCount + uVar6, this->m_recvCount == 4)) {
+        amountTransfered =
+             bdStreamSocket::recv
+                       (&this->m_socket,this->m_msgSizeBuffer + this->m_recvCount,
+                        4 - this->m_recvCount);
+        if ((0 < (int)amountTransfered) &&
+           (this->m_recvCount = this->m_recvCount + amountTransfered, this->m_recvCount == 4)) {
           if (this->m_msgSizeBuffer != (uchar *)0x0) {
             this->m_messageSize = *(uint *)this->m_msgSizeBuffer;
           }
@@ -3439,26 +3453,26 @@ LAB_143a773a3:
                          ,"bdLobbyConnection::recvMessageSize",0x6fb,
                          "Message received is too large to fit in the receive buffer.");
             close(this);
-            uVar6 = 0xfffffff5;
+            amountTransfered = 0xfffffff5;
           }
           else {
             this->m_recvState = BD_READ_ENCRYPT;
           }
         }
 LAB_143a7749a:
-        if (0 < (int)uVar6) {
+        if (0 < (int)amountTransfered) {
           bdStopwatch::reset(&this->m_lastReceivedTimer);
           bdStopwatch::start(&this->m_lastReceivedTimer);
         }
       }
       else {
-        RVar9 = RVar8;
-        if (RVar8 == BD_READ_SIZE) goto LAB_143a773a3;
-        if (RVar8 == BD_READ_ENCRYPT) {
-          uVar6 = recvEncryptType(this);
+        RVar7 = RVar6;
+        if (RVar6 == BD_READ_SIZE) goto LAB_143a773a3;
+        if (RVar6 == BD_READ_ENCRYPT) {
+          amountTransfered = recvEncryptType(this);
           goto LAB_143a7749a;
         }
-        if (RVar8 != BD_READ_MESSAGE) {
+        if (RVar6 != BD_READ_MESSAGE) {
           return true;
         }
         bdHandleAssert(((this->m_recvTransfer).m_ptr)->m_txAvail != 0,
@@ -3466,19 +3480,20 @@ LAB_143a7749a:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                        ,"bdLobbyConnection::recvMessageData",0x6a4,"BD_READ_MESSAGE state error");
         pbVar2 = (this->m_recvTransfer).m_ptr;
-        uVar6 = bdStreamSocket::recv(&this->m_socket,pbVar2->m_txPtr,pbVar2->m_txAvail);
-        if (0 < (int)uVar6) {
-          uVar7 = bdPendingBufferTransfer::updateTransfer((this->m_recvTransfer).m_ptr,uVar6);
-          if (uVar7 == 0) {
+        amountTransfered = bdStreamSocket::recv(&this->m_socket,pbVar2->m_txPtr,pbVar2->m_txAvail);
+        if (0 < (int)amountTransfered) {
+          uVar5 = bdPendingBufferTransfer::updateTransfer
+                            ((this->m_recvTransfer).m_ptr,amountTransfered);
+          if (uVar5 == 0) {
             this->m_recvState = BD_READ_COMPLETE;
           }
           goto LAB_143a7749a;
         }
       }
-      RVar8 = this->m_recvState;
-      if (RVar8 == RVar9) {
-        if (((int)uVar6 < 1) && (RVar8 != BD_READ_COMPLETE)) {
-          switch(uVar6) {
+      RVar6 = this->m_recvState;
+      if (RVar6 == RVar7) {
+        if (((int)amountTransfered < 1) && (RVar6 != BD_READ_COMPLETE)) {
+          switch(amountTransfered) {
           case 0:
             this->m_status = BD_DISCONNECTING;
             close(this);
@@ -3521,28 +3536,28 @@ LAB_143a7749a:
 int __thiscall bdLobbyConnection::recvMessageSize(bdLobbyConnection *this)
 
 {
-  bool bVar1;
-  int iVar2;
+  bool expr;
+  int iVar1;
   
   if ((this->m_messageSize == 0) && (this->m_recvCount < 4)) {
-    bVar1 = true;
+    expr = true;
   }
   else {
-    bVar1 = false;
+    expr = false;
   }
-  bdHandleAssert(bVar1,"!m_messageSize && m_recvCount < BD_MSG_SIZE_BUFFER_SIZE",
+  bdHandleAssert(expr,"!m_messageSize && m_recvCount < BD_MSG_SIZE_BUFFER_SIZE",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::recvMessageSize",0x6e7,"BD_READ_SIZE state error");
-  iVar2 = bdStreamSocket::recv
+  iVar1 = bdStreamSocket::recv
                     (&this->m_socket,this->m_msgSizeBuffer + this->m_recvCount,4 - this->m_recvCount
                     );
-  if ((0 < iVar2) && (this->m_recvCount = this->m_recvCount + iVar2, this->m_recvCount == 4)) {
+  if ((0 < iVar1) && (this->m_recvCount = this->m_recvCount + iVar1, this->m_recvCount == 4)) {
     if (this->m_msgSizeBuffer != (uchar *)0x0) {
       this->m_messageSize = *(uint *)this->m_msgSizeBuffer;
     }
     if (this->m_messageSize == 0) {
       this->m_recvState = BD_READ_INIT;
-      return iVar2;
+      return iVar1;
     }
     if (this->m_maxRecvMessageSize < this->m_messageSize) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdLobbyConnection",
@@ -3554,7 +3569,7 @@ int __thiscall bdLobbyConnection::recvMessageSize(bdLobbyConnection *this)
     }
     this->m_recvState = BD_READ_ENCRYPT;
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -3564,123 +3579,123 @@ int __thiscall bdLobbyConnection::recvEncryptType(bdLobbyConnection *this)
 
 {
   longlong *plVar1;
-  uchar *puVar2;
-  uint *puVar3;
-  uint uVar4;
-  bdPendingBufferTransfer *pbVar5;
-  longlong lVar6;
-  bool bVar7;
-  int iVar8;
-  bdTaskByteBuffer *pbVar9;
-  uchar *puVar10;
-  bdTaskByteBuffer *pbVar11;
-  int iVar12;
-  bdTaskByteBuffer *pbVar13;
+  uchar *var;
+  uint *var_00;
+  uint uVar2;
+  bdPendingBufferTransfer *pbVar3;
+  longlong lVar4;
+  bool bVar5;
+  int iVar6;
+  bdTaskByteBuffer *pbVar7;
+  uchar *buffer;
+  bdTaskByteBuffer *pbVar8;
+  int iVar9;
+  bdTaskByteBuffer *pbVar10;
   bdTaskByteBuffer *local_res8;
   bdPendingBufferTransfer *local_res10;
   bdTaskByteBuffer *local_res18;
   
-  puVar2 = &this->m_recvEncryptType;
-  iVar8 = bdStreamSocket::recv(&this->m_socket,puVar2,1);
-  if (iVar8 < 1) {
-    return iVar8;
+  var = &this->m_recvEncryptType;
+  iVar6 = bdStreamSocket::recv(&this->m_socket,var,1);
+  if (iVar6 < 1) {
+    return iVar6;
   }
   if (((this->m_recvMessage).m_ptr == (bdTaskByteBuffer *)0x0) &&
      ((this->m_recvTransfer).m_ptr == (bdPendingBufferTransfer *)0x0)) {
-    bVar7 = true;
+    bVar5 = true;
   }
   else {
-    bVar7 = false;
+    bVar5 = false;
   }
-  bdHandleAssert(bVar7,"m_recvMessage == BD_NULL && m_recvTransfer == BD_NULL",
+  bdHandleAssert(bVar5,"m_recvMessage == BD_NULL && m_recvTransfer == BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::recvEncryptType",0x70e,"BD_READ_ENCRYPT state error");
-  iVar12 = 1;
-  if ((byte)(*puVar2 - 1) < 2) {
-    iVar12 = 9;
+  iVar9 = 1;
+  if ((byte)(*var - 1) < 2) {
+    iVar9 = 9;
   }
-  local_res10 = (bdPendingBufferTransfer *)CONCAT44(local_res10._4_4_,iVar12);
-  puVar3 = &this->m_messageSize;
-  bdHandleAssert(iVar12 + 1U <= *puVar3,"m_messageSize >= headerSize",
+  local_res10 = (bdPendingBufferTransfer *)CONCAT44(local_res10._4_4_,iVar9);
+  var_00 = &this->m_messageSize;
+  bdHandleAssert(iVar9 + 1U <= *var_00,"m_messageSize >= headerSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::recvEncryptType",0x728,"Message body too small.");
   local_res8 = bdMemory::allocate(0x58);
-  pbVar11 = (bdTaskByteBuffer *)0x0;
-  pbVar9 = pbVar11;
+  pbVar8 = (bdTaskByteBuffer *)0x0;
+  pbVar7 = pbVar8;
   if (local_res8 != (bdTaskByteBuffer *)0x0) {
-    pbVar9 = bdTaskByteBuffer::bdTaskByteBuffer(local_res8,*puVar3 - (iVar12 + 1U),true);
+    pbVar7 = bdTaskByteBuffer::bdTaskByteBuffer(local_res8,*var_00 - (iVar9 + 1U),true);
   }
-  pbVar13 = (this->m_recvMessage).m_ptr;
-  if (pbVar13 != (bdTaskByteBuffer *)0x0) {
+  pbVar10 = (this->m_recvMessage).m_ptr;
+  if (pbVar10 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    plVar1 = &pbVar13->_padding_;
-    lVar6 = *plVar1;
+    plVar1 = &pbVar10->_padding_;
+    lVar4 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar6 == 1) &&
-       (pbVar13 = (this->m_recvMessage).m_ptr, pbVar13 != (bdTaskByteBuffer *)0x0)) {
-      (**(code **)pbVar13->_padding_)(pbVar13,1);
+    if (((int)lVar4 == 1) &&
+       (pbVar10 = (this->m_recvMessage).m_ptr, pbVar10 != (bdTaskByteBuffer *)0x0)) {
+      (**(code **)pbVar10->_padding_)(pbVar10,1);
     }
   }
-  (this->m_recvMessage).m_ptr = pbVar9;
-  pbVar13 = (bdTaskByteBuffer *)0x0;
-  if (pbVar9 != (bdTaskByteBuffer *)0x0) {
+  (this->m_recvMessage).m_ptr = pbVar7;
+  pbVar10 = (bdTaskByteBuffer *)0x0;
+  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
-    pbVar13 = (this->m_recvMessage).m_ptr;
+    pbVar10 = (this->m_recvMessage).m_ptr;
   }
-  bdTaskByteBuffer::setHeaderSize(pbVar13,(uint)local_res10 + 5);
-  puVar10 = bdTaskByteBuffer::getHeaderStart((this->m_recvMessage).m_ptr);
+  bdTaskByteBuffer::setHeaderSize(pbVar10,(uint)local_res10 + 5);
+  buffer = bdTaskByteBuffer::getHeaderStart((this->m_recvMessage).m_ptr);
   local_res8 = (bdTaskByteBuffer *)((ulonglong)local_res8 & 0xffffffff00000000);
-  bVar7 = bdBytePacker::appendBasicType<unsigned_int>(puVar10,5,0,(uint *)&local_res8,puVar3);
-  if (bVar7) {
-    bVar7 = bdBytePacker::appendBasicType<unsigned_char>
-                      (puVar10,5,(uint)local_res8,(uint *)&local_res8,puVar2);
-    if (bVar7) {
-      bVar7 = true;
+  bVar5 = bdBytePacker::appendBasicType<unsigned_int>(buffer,5,0,(uint *)&local_res8,var_00);
+  if (bVar5) {
+    bVar5 = bdBytePacker::appendBasicType<unsigned_char>
+                      (buffer,5,(uint)local_res8,(uint *)&local_res8,var);
+    if (bVar5) {
+      bVar5 = true;
       goto LAB_143a77048;
     }
   }
-  bVar7 = false;
+  bVar5 = false;
 LAB_143a77048:
-  bdHandleAssert(bVar7,"ok",
+  bdHandleAssert(bVar5,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::recvEncryptType",0x73d,"Pointer arithmetic failure");
   bdTaskByteBuffer::setHeaderSize((this->m_recvMessage).m_ptr,(uint)local_res10);
   local_res10 = bdMemory::allocate(0x28);
   if (local_res10 != (bdPendingBufferTransfer *)0x0) {
-    uVar4 = *puVar3;
+    uVar2 = *var_00;
     local_res18 = (this->m_recvMessage).m_ptr;
     if (local_res18 != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&local_res18->_padding_ = (int)local_res18->_padding_ + 1;
       UNLOCK();
     }
-    pbVar11 = (bdTaskByteBuffer *)
-              bdPendingBufferTransfer::bdPendingBufferTransfer
-                        (local_res10,(bdTaskByteBuffer *)&local_res18,uVar4 - 1,false);
+    pbVar8 = (bdTaskByteBuffer *)
+             bdPendingBufferTransfer::bdPendingBufferTransfer
+                       (local_res10,(bdTaskByteBuffer *)&local_res18,uVar2 - 1,false);
   }
-  pbVar5 = (this->m_recvTransfer).m_ptr;
-  if (pbVar5 != (bdPendingBufferTransfer *)0x0) {
+  pbVar3 = (this->m_recvTransfer).m_ptr;
+  if (pbVar3 != (bdPendingBufferTransfer *)0x0) {
     LOCK();
-    plVar1 = &pbVar5->_padding_;
-    lVar6 = *plVar1;
+    plVar1 = &pbVar3->_padding_;
+    lVar4 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar6 == 1) &&
-       (pbVar5 = (this->m_recvTransfer).m_ptr, pbVar5 != (bdPendingBufferTransfer *)0x0)) {
-      (**(code **)pbVar5->_padding_)(pbVar5,1);
+    if (((int)lVar4 == 1) &&
+       (pbVar3 = (this->m_recvTransfer).m_ptr, pbVar3 != (bdPendingBufferTransfer *)0x0)) {
+      (**(code **)pbVar3->_padding_)(pbVar3,1);
     }
   }
-  (this->m_recvTransfer).m_ptr = (bdPendingBufferTransfer *)pbVar11;
-  if (pbVar11 != (bdTaskByteBuffer *)0x0) {
+  (this->m_recvTransfer).m_ptr = (bdPendingBufferTransfer *)pbVar8;
+  if (pbVar8 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar11->_padding_ = (int)pbVar11->_padding_ + 1;
+    *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
     UNLOCK();
   }
   this->m_recvState = BD_READ_MESSAGE;
-  return iVar8;
+  return iVar6;
 }
 
 
@@ -3695,81 +3710,83 @@ uint __thiscall bdLobbyConnection::getReceiveBufferSize(bdLobbyConnection *this)
 
 // 143A72300  connect  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdlobbyconnection.cpp:1872)
 
-bool __thiscall bdLobbyConnection::connect(bdLobbyConnection *this,bdAuthInfo *param_1)
+bool __thiscall bdLobbyConnection::connect(bdLobbyConnection *this,bdAuthInfo *authInfo)
 
 {
   undefined8 uVar1;
   uint uVar2;
   bdSocketStatusCode bVar3;
   bdTrulyRandomImpl *this_00;
-  bdAddr *pbVar4;
+  bdAddr *addr;
   bdAddr local_a8;
   
   this->m_status = BD_CONNECTING;
   this->m_cryptoState = BD_CRYPTO210_INVALID;
-  uVar2 = param_1->m_IVSeed;
-  uVar1 = *(undefined8 *)param_1->m_data;
-  (this->m_authInfo).m_titleID = param_1->m_titleID;
+  uVar2 = authInfo->m_IVSeed;
+  uVar1 = *(undefined8 *)authInfo->m_data;
+  (this->m_authInfo).m_titleID = authInfo->m_titleID;
   (this->m_authInfo).m_IVSeed = uVar2;
   *(undefined8 *)(this->m_authInfo).m_data = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x10);
-  *(undefined8 *)((this->m_authInfo).m_data + 8) = *(undefined8 *)(param_1->m_data + 8);
+  uVar1 = *(undefined8 *)(authInfo->m_data + 0x10);
+  *(undefined8 *)((this->m_authInfo).m_data + 8) = *(undefined8 *)(authInfo->m_data + 8);
   *(undefined8 *)((this->m_authInfo).m_data + 0x10) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x20);
-  *(undefined8 *)((this->m_authInfo).m_data + 0x18) = *(undefined8 *)(param_1->m_data + 0x18);
+  uVar1 = *(undefined8 *)(authInfo->m_data + 0x20);
+  *(undefined8 *)((this->m_authInfo).m_data + 0x18) = *(undefined8 *)(authInfo->m_data + 0x18);
   *(undefined8 *)((this->m_authInfo).m_data + 0x20) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x30);
-  *(undefined8 *)((this->m_authInfo).m_data + 0x28) = *(undefined8 *)(param_1->m_data + 0x28);
+  uVar1 = *(undefined8 *)(authInfo->m_data + 0x30);
+  *(undefined8 *)((this->m_authInfo).m_data + 0x28) = *(undefined8 *)(authInfo->m_data + 0x28);
   *(undefined8 *)((this->m_authInfo).m_data + 0x30) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x40);
-  *(undefined8 *)((this->m_authInfo).m_data + 0x38) = *(undefined8 *)(param_1->m_data + 0x38);
+  uVar1 = *(undefined8 *)(authInfo->m_data + 0x40);
+  *(undefined8 *)((this->m_authInfo).m_data + 0x38) = *(undefined8 *)(authInfo->m_data + 0x38);
   *(undefined8 *)((this->m_authInfo).m_data + 0x40) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x50);
-  *(undefined8 *)((this->m_authInfo).m_data + 0x48) = *(undefined8 *)(param_1->m_data + 0x48);
+  uVar1 = *(undefined8 *)(authInfo->m_data + 0x50);
+  *(undefined8 *)((this->m_authInfo).m_data + 0x48) = *(undefined8 *)(authInfo->m_data + 0x48);
   *(undefined8 *)((this->m_authInfo).m_data + 0x50) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x60);
-  *(undefined8 *)((this->m_authInfo).m_data + 0x58) = *(undefined8 *)(param_1->m_data + 0x58);
+  uVar1 = *(undefined8 *)(authInfo->m_data + 0x60);
+  *(undefined8 *)((this->m_authInfo).m_data + 0x58) = *(undefined8 *)(authInfo->m_data + 0x58);
   *(undefined8 *)((this->m_authInfo).m_data + 0x60) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x70);
-  *(undefined8 *)((this->m_authInfo).m_data + 0x68) = *(undefined8 *)(param_1->m_data + 0x68);
+  uVar1 = *(undefined8 *)(authInfo->m_data + 0x70);
+  *(undefined8 *)((this->m_authInfo).m_data + 0x68) = *(undefined8 *)(authInfo->m_data + 0x68);
   *(undefined8 *)((this->m_authInfo).m_data + 0x70) = uVar1;
-  uVar1 = *(undefined8 *)param_1->m_sessionKey;
-  *(undefined8 *)((this->m_authInfo).m_data + 0x78) = *(undefined8 *)(param_1->m_data + 0x78);
+  uVar1 = *(undefined8 *)authInfo->m_sessionKey;
+  *(undefined8 *)((this->m_authInfo).m_data + 0x78) = *(undefined8 *)(authInfo->m_data + 0x78);
   *(undefined8 *)(this->m_authInfo).m_sessionKey = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_sessionKey + 0x10);
-  *(undefined8 *)((this->m_authInfo).m_sessionKey + 8) = *(undefined8 *)(param_1->m_sessionKey + 8);
+  uVar1 = *(undefined8 *)(authInfo->m_sessionKey + 0x10);
+  *(undefined8 *)((this->m_authInfo).m_sessionKey + 8) = *(undefined8 *)(authInfo->m_sessionKey + 8)
+  ;
   *(undefined8 *)((this->m_authInfo).m_sessionKey + 0x10) = uVar1;
-  uVar1 = *(undefined8 *)param_1->m_accountType;
-  (this->m_authInfo).m_userID = param_1->m_userID;
+  uVar1 = *(undefined8 *)authInfo->m_accountType;
+  (this->m_authInfo).m_userID = authInfo->m_userID;
   *(undefined8 *)(this->m_authInfo).m_accountType = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_clientID + 6);
+  uVar1 = *(undefined8 *)(authInfo->m_clientID + 6);
   *(undefined8 *)((this->m_authInfo).m_accountType + 8) =
-       *(undefined8 *)(param_1->m_accountType + 8);
+       *(undefined8 *)(authInfo->m_accountType + 8);
   *(undefined8 *)((this->m_authInfo).m_clientID + 6) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_clientID + 0x16);
-  *(undefined8 *)((this->m_authInfo).m_clientID + 0xe) = *(undefined8 *)(param_1->m_clientID + 0xe);
+  uVar1 = *(undefined8 *)(authInfo->m_clientID + 0x16);
+  *(undefined8 *)((this->m_authInfo).m_clientID + 0xe) = *(undefined8 *)(authInfo->m_clientID + 0xe)
+  ;
   *(undefined8 *)((this->m_authInfo).m_clientID + 0x16) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_clientID + 0x26);
+  uVar1 = *(undefined8 *)(authInfo->m_clientID + 0x26);
   *(undefined8 *)((this->m_authInfo).m_clientID + 0x1e) =
-       *(undefined8 *)(param_1->m_clientID + 0x1e);
+       *(undefined8 *)(authInfo->m_clientID + 0x1e);
   *(undefined8 *)((this->m_authInfo).m_clientID + 0x26) = uVar1;
-  uVar1 = *(undefined8 *)(param_1->m_clientID + 0x36);
+  uVar1 = *(undefined8 *)(authInfo->m_clientID + 0x36);
   *(undefined8 *)((this->m_authInfo).m_clientID + 0x2e) =
-       *(undefined8 *)(param_1->m_clientID + 0x2e);
+       *(undefined8 *)(authInfo->m_clientID + 0x2e);
   *(undefined8 *)((this->m_authInfo).m_clientID + 0x36) = uVar1;
   *(undefined8 *)((this->m_authInfo).m_clientID + 0x3e) =
-       *(undefined8 *)(param_1->m_clientID + 0x3e);
+       *(undefined8 *)(authInfo->m_clientID + 0x3e);
   this_00 = bdSingleton<bdTrulyRandomImpl>::getInstance();
   bdTrulyRandomImpl::getRandomUByte8(this_00,this->m_clientNonce,8);
   bdHandleAssert(true,"sizeof(m_sessionKey) <= sizeof(authInfo.m_sessionKey)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::connect",0x759,"Session key size constants invalid.");
-  uVar1 = *(undefined8 *)(param_1->m_sessionKey + 8);
-  *(undefined8 *)this->m_sessionKey = *(undefined8 *)param_1->m_sessionKey;
+  uVar1 = *(undefined8 *)(authInfo->m_sessionKey + 8);
+  *(undefined8 *)this->m_sessionKey = *(undefined8 *)authInfo->m_sessionKey;
   *(undefined8 *)(this->m_sessionKey + 8) = uVar1;
-  *(undefined8 *)(this->m_sessionKey + 0x10) = *(undefined8 *)(param_1->m_sessionKey + 0x10);
-  pbVar4 = bdAddr::bdAddr(&local_a8,&this->m_lobbyAddr);
-  bVar3 = bdStreamSocket::connect(&this->m_socket,pbVar4);
+  *(undefined8 *)(this->m_sessionKey + 0x10) = *(undefined8 *)(authInfo->m_sessionKey + 0x10);
+  addr = bdAddr::bdAddr(&local_a8,&this->m_lobbyAddr);
+  bVar3 = bdStreamSocket::connect(&this->m_socket,addr);
   if (bVar3 == BD_NET_SUCCESS) {
     this->m_status = BD_CONNECTED;
     onTcpConnect(this,true);
@@ -4094,8 +4111,8 @@ bool __thiscall bdLobbyConnection::send210ClientHeader(bdLobbyConnection *this)
   longlong *plVar1;
   longlong lVar2;
   bool bVar3;
-  uint uVar4;
-  bdByteBuffer *pbVar5;
+  uint bufferSize;
+  bdByteBuffer *pbVar4;
   bdByteBuffer *local_res8;
   undefined4 local_res10 [2];
   undefined4 local_res18 [2];
@@ -4105,47 +4122,47 @@ bool __thiscall bdLobbyConnection::send210ClientHeader(bdLobbyConnection *this)
   bdByteBuffer *local_28;
   
   local_30 = 0xfffffffffffffffe;
-  pbVar5 = bdMemory::allocate(0x38);
-  local_res8 = pbVar5;
-  if (pbVar5 == (bdByteBuffer *)0x0) {
-    pbVar5 = (bdByteBuffer *)0x0;
+  pbVar4 = bdMemory::allocate(0x38);
+  local_res8 = pbVar4;
+  if (pbVar4 == (bdByteBuffer *)0x0) {
+    pbVar4 = (bdByteBuffer *)0x0;
   }
   else {
-    *(undefined4 *)&pbVar5->_padding_ = 0;
-    pbVar5->_padding_ = (longlong)&bdByteBuffer::_vftable_;
-    pbVar5->m_size = 0x1c;
-    pbVar5->m_data = (uchar *)0x0;
-    pbVar5->m_typeChecked = false;
-    pbVar5->m_typeCheckedCopy = false;
-    pbVar5->m_allocatedData = false;
+    *(undefined4 *)&pbVar4->_padding_ = 0;
+    pbVar4->_padding_ = (longlong)&bdByteBuffer::_vftable_;
+    pbVar4->m_size = 0x1c;
+    pbVar4->m_data = (uchar *)0x0;
+    pbVar4->m_typeChecked = false;
+    pbVar4->m_typeCheckedCopy = false;
+    pbVar4->m_allocatedData = false;
     bdHandleAssert(true,"m_data == BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdbytebuffer.inl"
                    ,"bdByteBuffer::init",0x31,"Buffer already allocated. init() called twice?");
-    pbVar5->m_size = 0x1c;
-    (**(code **)(pbVar5->_padding_ + 8))(pbVar5);
-    pbVar5->m_writePtr = pbVar5->m_data;
-    pbVar5->m_readPtr = pbVar5->m_data;
+    pbVar4->m_size = 0x1c;
+    (**(code **)(pbVar4->_padding_ + 8))(pbVar4);
+    pbVar4->m_writePtr = pbVar4->m_data;
+    pbVar4->m_readPtr = pbVar4->m_data;
   }
-  local_28 = pbVar5;
-  if (pbVar5 != (bdByteBuffer *)0x0) {
+  local_28 = pbVar4;
+  if (pbVar4 != (bdByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+    *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
     UNLOCK();
     local_res8 = (bdByteBuffer *)CONCAT44(local_res8._4_4_,200);
-    bVar3 = bdByteBuffer::write(pbVar5,&local_res8,4);
+    bVar3 = bdByteBuffer::write(pbVar4,&local_res8,4);
     if (bVar3) {
       local_res10[0] = 200;
-      bVar3 = bdByteBuffer::write(pbVar5,local_res10,4);
+      bVar3 = bdByteBuffer::write(pbVar4,local_res10,4);
       if (bVar3) {
         local_res18[0] = 0xd2;
-        bVar3 = bdByteBuffer::write(pbVar5,local_res18,4);
+        bVar3 = bdByteBuffer::write(pbVar4,local_res18,4);
         if (bVar3) {
           local_res20[0] = 0xdc;
-          bVar3 = bdByteBuffer::write(pbVar5,local_res20,4);
+          bVar3 = bdByteBuffer::write(pbVar4,local_res20,4);
           if (bVar3) {
             local_38[0] = this->m_maxRecvMessageSize;
-            bVar3 = bdByteBuffer::write(pbVar5,local_38,4);
-            if ((bVar3) && (bVar3 = bdByteBuffer::write(pbVar5,this->m_clientNonce,8), bVar3)) {
+            bVar3 = bdByteBuffer::write(pbVar4,local_38,4);
+            if ((bVar3) && (bVar3 = bdByteBuffer::write(pbVar4,this->m_clientNonce,8), bVar3)) {
               bVar3 = true;
               goto LAB_143a77f57;
             }
@@ -4160,20 +4177,20 @@ LAB_143a77f57:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdLobbyConnection::send210ClientHeader",0x7f6,"Failed to prepare client_header.")
   ;
-  uVar4 = bdByteBuffer::getDataSize(pbVar5);
-  sendFramedMessage(this,pbVar5->m_data,uVar4);
+  bufferSize = bdByteBuffer::getDataSize(pbVar4);
+  sendFramedMessage(this,pbVar4->m_data,bufferSize);
   if ((this->m_status == BD_CONNECTED) &&
      (this->m_cryptoState = BD_CRYPTO210_WAIT_SERVER_ACK,
      this->m_migrationState != BD_MIGRATION220_IDLE)) {
     this->m_migrationState = BD_MIGRATION220_RECONNECTED;
   }
   LOCK();
-  plVar1 = &pbVar5->_padding_;
+  plVar1 = &pbVar4->_padding_;
   lVar2 = *plVar1;
   *(int *)plVar1 = (int)*plVar1 + -1;
   UNLOCK();
   if ((int)lVar2 == 1) {
-    (**(code **)pbVar5->_padding_)(pbVar5,1);
+    (**(code **)pbVar4->_padding_)(pbVar4,1);
   }
   return bVar3;
 }
@@ -4181,7 +4198,7 @@ LAB_143a77f57:
 
 // 143A73B50  onTcpConnect  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdlobbyconnection.cpp:2057)
 
-void __thiscall bdLobbyConnection::onTcpConnect(bdLobbyConnection *this,bool param_1)
+void __thiscall bdLobbyConnection::onTcpConnect(bdLobbyConnection *this,bool success)
 
 {
   bdLobbyConnectionListener *pbVar1;
@@ -4190,7 +4207,7 @@ void __thiscall bdLobbyConnection::onTcpConnect(bdLobbyConnection *this,bool par
   bdLobbyConnection *local_res18;
   bdLobbyConnection *local_res20;
   
-  if (param_1) {
+  if (success) {
     bdStopwatch::reset(&this->m_keepAliveTimer);
     bdStopwatch::start(&this->m_keepAliveTimer);
     bdStopwatch::reset(&this->m_lastReceivedTimer);
@@ -4274,7 +4291,7 @@ bool __thiscall bdLobbyConnection::pump(bdLobbyConnection *this)
   float fVar14;
   Status local_res8 [2];
   undefined4 local_res10 [2];
-  char *pcVar15;
+  char *format;
   
   bdTokenBucket::fillBucket(&this->m_throttleBucket);
   SVar9 = this->m_status;
@@ -4350,11 +4367,11 @@ LAB_143a76ac8:
 LAB_143a76acd:
           switch(uVar10) {
           case 0xfffffff5:
-            pcVar15 = "not connected to host!";
+            format = "not connected to host!";
             uVar10 = 0x8b7;
             break;
           case 0xfffffff6:
-            pcVar15 = "invalid handle.";
+            format = "invalid handle.";
             uVar10 = 0x8b3;
             break;
           default:
@@ -4373,16 +4390,16 @@ LAB_143a76acd:
           case 0xfffffffe:
             goto LAB_143a76bf1;
           case 0xfffffffd:
-            pcVar15 = "net subsystem error!";
+            format = "net subsystem error!";
             uVar10 = 0x89a;
             break;
           case 0xffffffff:
-            pcVar15 = "unknown error.";
+            format = "unknown error.";
             uVar10 = 0x8a3;
           }
           bdLogMessage(BD_LOG_WARNING,"warn/","bdLobby/bdLobbyConnection",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
-                       ,"bdLobbyConnection::pump",uVar10,pcVar15);
+                       ,"bdLobbyConnection::pump",uVar10,format);
 LAB_143a76be9:
           close(this);
 LAB_143a76bf1:
@@ -4478,7 +4495,7 @@ LAB_143a76c5f:
 
 void __thiscall
 bdLobbyConnection::getHandleInfo
-          (bdLobbyConnection *this,int *param_1,bool *param_2,bool *param_3,float *param_4)
+          (bdLobbyConnection *this,int *handle,bool *read,bool *write,float *timeout)
 
 {
   undefined1 auVar1 [16];
@@ -4491,20 +4508,20 @@ bdLobbyConnection::getHandleInfo
   
   if (this->m_status - BD_CONNECTING < 2) {
     iVar3 = bdStreamSocket::getHandle(&this->m_socket);
-    *param_1 = iVar3;
+    *handle = iVar3;
     SVar4 = this->m_status;
     if (SVar4 == BD_CONNECTED) {
-      *param_2 = true;
+      *read = true;
       SVar4 = this->m_status;
     }
     if ((SVar4 == BD_CONNECTING) || ((this->m_outgoingBuffers).m_list.m_size != 0)) {
-      *param_3 = true;
+      *write = true;
     }
   }
   else {
-    *param_1 = -1;
-    *param_2 = false;
-    *param_3 = false;
+    *handle = -1;
+    *read = false;
+    *write = false;
   }
   if (this->m_status == BD_CONNECTED) {
     fVar5 = bdStopwatch::getElapsedTimeInSeconds(&this->m_keepAliveTimer);
@@ -4515,10 +4532,10 @@ bdLobbyConnection::getHandleInfo
     auVar6._12_4_ = 0;
     auVar1 = vcmpss_avx(auVar2,auVar6,1);
     auVar1 = vblendvps_avx(auVar2,auVar6,auVar1);
-    *param_4 = auVar1._0_4_;
+    *timeout = auVar1._0_4_;
     return;
   }
-  *param_4 = -1.0;
+  *timeout = -1.0;
   return;
 }
 
@@ -4543,10 +4560,10 @@ bdTokenBucket * __thiscall bdLobbyConnection::getThrottleBucket(bdLobbyConnectio
 
 // 143A799A0  setTasksAreThrottled  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdlobbyconnection.cpp:2327)
 
-void __thiscall bdLobbyConnection::setTasksAreThrottled(bdLobbyConnection *this,bool param_1)
+void __thiscall bdLobbyConnection::setTasksAreThrottled(bdLobbyConnection *this,bool areThrottled)
 
 {
-  this->m_tasksAreThrottled = param_1;
+  this->m_tasksAreThrottled = areThrottled;
   return;
 }
 
@@ -4555,8 +4572,8 @@ void __thiscall bdLobbyConnection::setTasksAreThrottled(bdLobbyConnection *this,
 
 bdPendingBufferTransfer * __thiscall
 bdPendingBufferTransfer::bdPendingBufferTransfer
-          (bdPendingBufferTransfer *this,bdReference<bdTaskByteBuffer> param_1,uint param_2,
-          bool param_3)
+          (bdPendingBufferTransfer *this,bdReference<bdTaskByteBuffer> buffer,uint totalSize,
+          bool isThrottled)
 
 {
   int *piVar1;
@@ -4568,33 +4585,33 @@ bdPendingBufferTransfer::bdPendingBufferTransfer
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  pbVar3 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+  pbVar3 = (bdByteBuffer *)(buffer.m_ptr)->_padding_;
   (this->m_buffer).m_ptr = pbVar3;
   if (pbVar3 != (bdByteBuffer *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  puVar5 = bdTaskByteBuffer::getHeaderStart((bdTaskByteBuffer *)(param_1.m_ptr)->_padding_);
+  puVar5 = bdTaskByteBuffer::getHeaderStart((bdTaskByteBuffer *)(buffer.m_ptr)->_padding_);
   this->m_txPtr = puVar5;
-  this->m_isThrottled = param_3;
+  this->m_isThrottled = isThrottled;
   uVar6 = 0;
   if (puVar5 != (uchar *)0x0) {
-    uVar6 = param_2;
+    uVar6 = totalSize;
   }
   this->m_txAvail = uVar6;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -4605,8 +4622,8 @@ bdPendingBufferTransfer::bdPendingBufferTransfer
 
 bdPendingBufferTransfer * __thiscall
 bdPendingBufferTransfer::bdPendingBufferTransfer
-          (bdPendingBufferTransfer *this,bdReference<bdByteBuffer> param_1,uint param_2,bool param_3
-          )
+          (bdPendingBufferTransfer *this,bdReference<bdByteBuffer> buffer,uint totalSize,
+          bool isThrottled)
 
 {
   int *piVar1;
@@ -4618,33 +4635,33 @@ bdPendingBufferTransfer::bdPendingBufferTransfer
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  pbVar3 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+  pbVar3 = (bdByteBuffer *)(buffer.m_ptr)->_padding_;
   (this->m_buffer).m_ptr = pbVar3;
   if (pbVar3 != (bdByteBuffer *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  puVar4 = *(uchar **)((param_1.m_ptr)->_padding_ + 0x18);
+  puVar4 = *(uchar **)((buffer.m_ptr)->_padding_ + 0x18);
   this->m_txPtr = puVar4;
-  this->m_isThrottled = param_3;
+  this->m_isThrottled = isThrottled;
   uVar6 = 0;
   if (puVar4 != (uchar *)0x0) {
-    uVar6 = param_2;
+    uVar6 = totalSize;
   }
   this->m_txAvail = uVar6;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -4655,23 +4672,23 @@ bdPendingBufferTransfer::bdPendingBufferTransfer
 
 bdPendingBufferTransfer * __thiscall
 bdPendingBufferTransfer::bdPendingBufferTransfer
-          (bdPendingBufferTransfer *this,bdPendingBufferTransfer *param_1)
+          (bdPendingBufferTransfer *this,bdPendingBufferTransfer *other)
 
 {
   bdByteBuffer *pbVar1;
   
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  pbVar1 = (param_1->m_buffer).m_ptr;
+  pbVar1 = (other->m_buffer).m_ptr;
   (this->m_buffer).m_ptr = pbVar1;
   if (pbVar1 != (bdByteBuffer *)0x0) {
     LOCK();
     *(int *)&pbVar1->_padding_ = (int)pbVar1->_padding_ + 1;
     UNLOCK();
   }
-  this->m_txPtr = param_1->m_txPtr;
-  this->m_txAvail = param_1->m_txAvail;
-  this->m_isThrottled = param_1->m_isThrottled;
+  this->m_txPtr = other->m_txPtr;
+  this->m_txAvail = other->m_txAvail;
+  this->m_isThrottled = other->m_isThrottled;
   return this;
 }
 
@@ -4726,22 +4743,23 @@ uint __thiscall bdPendingBufferTransfer::getAvail(bdPendingBufferTransfer *this)
 
 // 143A799B0  updateTransfer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdlobbyconnection.cpp:2374)
 
-uint __thiscall bdPendingBufferTransfer::updateTransfer(bdPendingBufferTransfer *this,uint param_1)
+uint __thiscall
+bdPendingBufferTransfer::updateTransfer(bdPendingBufferTransfer *this,uint amountTransfered)
 
 {
   uint uVar1;
   
-  bdHandleAssert(param_1 <= this->m_txAvail,"amountTransfered <= m_txAvail",
+  bdHandleAssert(amountTransfered <= this->m_txAvail,"amountTransfered <= m_txAvail",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobbyconnection\\bdlobbyconnection.cpp"
                  ,"bdPendingBufferTransfer::updateTransfer",0x947,
                  "Transfered too much on lobby task");
   uVar1 = this->m_txAvail;
-  if (uVar1 <= param_1) {
-    param_1 = uVar1;
+  if (uVar1 <= amountTransfered) {
+    amountTransfered = uVar1;
   }
-  this->m_txPtr = this->m_txPtr + param_1;
-  this->m_txAvail = uVar1 - param_1;
-  return uVar1 - param_1;
+  this->m_txPtr = this->m_txPtr + amountTransfered;
+  this->m_txAvail = uVar1 - amountTransfered;
+  return uVar1 - amountTransfered;
 }
 
 
@@ -4765,21 +4783,21 @@ bdQueue<bdLobbyConnectionMigrationHeldBackTask>::~bdQueue<bdLobbyConnectionMigra
   Node *pNVar2;
   bdTaskByteBuffer *pbVar3;
   longlong lVar4;
-  Node *pNVar5;
+  Node *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pNVar5 = (this->m_list).m_head;
-  if (pNVar5 == (Node *)0x0) {
+  uVar5 = 0xfffffffffffffffe;
+  p = (this->m_list).m_head;
+  if (p == (Node *)0x0) {
     (this->m_list).m_tail = (Node *)0x0;
     (this->m_list).m_size = 0;
   }
   else {
     do {
-      pNVar2 = pNVar5->m_next;
-      pbVar3 = (pNVar5->m_data).m_task.m_ptr;
+      pNVar2 = p->m_next;
+      pbVar3 = (p->m_data).m_task.m_ptr;
       if (pbVar3 != (bdTaskByteBuffer *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
@@ -4787,16 +4805,16 @@ bdQueue<bdLobbyConnectionMigrationHeldBackTask>::~bdQueue<bdLobbyConnectionMigra
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = (pNVar5->m_data).m_task.m_ptr;
+          pbVar3 = (p->m_data).m_task.m_ptr;
           if (pbVar3 != (bdTaskByteBuffer *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar5);
           }
-          (pNVar5->m_data).m_task.m_ptr = (bdTaskByteBuffer *)0x0;
+          (p->m_data).m_task.m_ptr = (bdTaskByteBuffer *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar5);
+      bdMemory::deallocate(p);
       (this->m_list).m_head = pNVar2;
-      pNVar5 = pNVar2;
+      p = pNVar2;
     } while (pNVar2 != (Node *)0x0);
     (this->m_list).m_tail = (Node *)0x0;
     (this->m_list).m_size = 0;

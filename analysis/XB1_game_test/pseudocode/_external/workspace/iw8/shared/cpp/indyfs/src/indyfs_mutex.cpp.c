@@ -4,12 +4,12 @@
 
 /* void __cdecl indyfs_mutex_init(struct IndyFsMutex * __ptr64) */
 
-void __cdecl indyfs_mutex_init(IndyFsMutex *param_1)
+void __cdecl indyfs_mutex_init(IndyFsMutex *mutex)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143886be0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  InitializeCriticalSection((LPCRITICAL_SECTION)param_1);
+  InitializeCriticalSection((LPCRITICAL_SECTION)mutex);
   return;
 }
 
@@ -18,12 +18,12 @@ void __cdecl indyfs_mutex_init(IndyFsMutex *param_1)
 
 /* void __cdecl indyfs_mutex_term(struct IndyFsMutex * __ptr64) */
 
-void __cdecl indyfs_mutex_term(IndyFsMutex *param_1)
+void __cdecl indyfs_mutex_term(IndyFsMutex *mutex)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143886c00. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  DeleteCriticalSection((LPCRITICAL_SECTION)param_1);
+  DeleteCriticalSection((LPCRITICAL_SECTION)mutex);
   return;
 }
 
@@ -32,12 +32,12 @@ void __cdecl indyfs_mutex_term(IndyFsMutex *param_1)
 
 /* void __cdecl indyfs_mutex_lock(struct IndyFsMutex * __ptr64) */
 
-void __cdecl indyfs_mutex_lock(IndyFsMutex *param_1)
+void __cdecl indyfs_mutex_lock(IndyFsMutex *mutex)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143886bf0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  EnterCriticalSection((LPCRITICAL_SECTION)param_1);
+  EnterCriticalSection((LPCRITICAL_SECTION)mutex);
   return;
 }
 
@@ -46,12 +46,12 @@ void __cdecl indyfs_mutex_lock(IndyFsMutex *param_1)
 
 /* void __cdecl indyfs_mutex_unlock(struct IndyFsMutex * __ptr64) */
 
-void __cdecl indyfs_mutex_unlock(IndyFsMutex *param_1)
+void __cdecl indyfs_mutex_unlock(IndyFsMutex *mutex)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143886c10. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  LeaveCriticalSection((LPCRITICAL_SECTION)param_1);
+  LeaveCriticalSection((LPCRITICAL_SECTION)mutex);
   return;
 }
 

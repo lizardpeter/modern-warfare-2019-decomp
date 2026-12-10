@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141ACB8A0  UNUSED_VAR<XUID>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<XUID>(XUID *param_1)
+void __cdecl UNUSED_VAR<XUID>(XUID *__formal)
 
 {
   return;
@@ -31,42 +31,42 @@ void __cdecl UNUSED_VAR<XUID>(XUID *param_1)
 
 void __cdecl
 PartyClient_RegisterPlayer
-          (PartyData *param_1,int param_2,int param_3,XNADDR *param_4,netsrc_t param_5)
+          (PartyData *party,int localControllerIndex,int clientNum,XNADDR *xnaddr,netsrc_t netId)
 
 {
   SessionData *pSVar1;
   bool bVar2;
-  netsrc_t nVar3;
-  LocalClientNum_t LVar4;
-  int iVar5;
-  Type TVar6;
-  NetConnection *pNVar7;
+  netsrc_t localNetId;
+  LocalClientNum_t localClientNum;
+  int iVar3;
+  Type type;
+  NetConnection *pNVar4;
   
-  LVar4 = CL_Mgr_GetClientFromController(param_2);
-  pNVar7 = Party_GetHostConnection(param_1,LVar4);
-  bVar2 = NetConnection::CompareAddr(pNVar7,param_4);
+  localClientNum = CL_Mgr_GetClientFromController(localControllerIndex);
+  pNVar4 = Party_GetHostConnection(party,localClientNum);
+  bVar2 = NetConnection::CompareAddr(pNVar4,xnaddr);
   if (!bVar2) {
-    iVar5 = Party_IsMemberLocalPlayer(param_1,param_3);
-    if (iVar5 == 0) {
-      bVar2 = PeerMesh_IsEnabled(param_1);
+    iVar3 = Party_IsMemberLocalPlayer(party,clientNum);
+    if (iVar3 == 0) {
+      bVar2 = PeerMesh_IsEnabled(party);
       if (!bVar2) goto LAB_141ad4e66;
     }
   }
-  TVar6 = Party_GetConnectionType(param_1);
-  pNVar7 = &param_1->partyMembers[param_3].connection;
-  bVar2 = XNADDR::IsNull(param_4);
+  type = Party_GetConnectionType(party);
+  pNVar4 = &party->partyMembers[clientNum].connection;
+  bVar2 = XNADDR::IsNull(xnaddr);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(!xnaddr.IsNull())",
                        "%s\n\tNull xnaddr - most likely peer mesh mismatch");
   }
-  NetConnection::Close(pNVar7,NET_CLOSE_SOFT);
-  pSVar1 = param_1->session;
-  nVar3 = NET_GetLocalNetIDFromControllerIndex(param_2);
-  NetConnection::Open(pNVar7,nVar3,&(pSVar1->dyn).sessionInfo,param_4,param_5,TVar6);
+  NetConnection::Close(pNVar4,NET_CLOSE_SOFT);
+  pSVar1 = party->session;
+  localNetId = NET_GetLocalNetIDFromControllerIndex(localControllerIndex);
+  NetConnection::Open(pNVar4,localNetId,&(pSVar1->dyn).sessionInfo,xnaddr,netId,type);
 LAB_141ad4e66:
-  Party_RegisterPlayer(param_1,param_2,param_3,param_4);
+  Party_RegisterPlayer(party,localControllerIndex,clientNum,xnaddr);
   return;
 }
 
@@ -77,81 +77,80 @@ LAB_141ad4e66:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_RemovePartyMember(PartyData *param_1,int param_2)
+void __cdecl PartyClient_RemovePartyMember(PartyData *party,int slot)
 
 {
   bool bVar1;
   int iVar2;
   Online_InvitationManager *this;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xec,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (199 < (uint)param_2) {
+  if (199 < (uint)slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"( ( slot >= 0 && slot < 200 ) )","( slot ) = %i");
   }
-  if (param_1->partyMembers[param_2].status != '\0') {
-    iVar2 = Party_IsMemberDataAvailable(param_1->partyMembers + param_2);
+  if (party->partyMembers[slot].status != '\0') {
+    iVar2 = Party_IsMemberDataAvailable(party->partyMembers + slot);
     if (iVar2 == 0) {
       Com_Printf(0x19,"[%s] Removing member at index %i with status %i.\n");
     }
     else {
-      XUID::ToDevString(&param_1->partyMembers[param_2].playerUID);
+      XUID::ToDevString(&party->partyMembers[slot].playerUID);
       Com_Printf(0x19,"[%s] Removing member at index %i (%s, %s) with status %i.\n");
     }
   }
-  bVar1 = Party_IsHost(param_1,param_2);
-  if ((bVar1) && (param_1->backingOut = 0, param_1->partyMembers[param_2].status != '\0')) {
-    Party_IsGameLobby(param_1);
-    Party_GetMemberName(param_1,param_2);
+  bVar1 = Party_IsHost(party,slot);
+  if ((bVar1) && (party->backingOut = 0, party->partyMembers[slot].status != '\0')) {
+    Party_IsGameLobby(party);
+    Party_GetMemberName(party,slot);
     Com_PrintWarning(0x19,"[%s] Removing %s, the host of our %s!\n");
   }
-  bVar1 = Party_IsMemberPresent(param_1,param_2);
+  bVar1 = Party_IsMemberPresent(party,slot);
   if (bVar1) {
-    Party_IsGameLobby(param_1);
-    Party_GetMemberName(param_1,param_2);
+    Party_IsGameLobby(party);
+    Party_GetMemberName(party,slot);
     Com_Printf(0x19,"[%s] Removing \'%s\' from %s because they appear to have dropped out\n");
-    if ((((param_1->migrateData).migrateActive != false) &&
-        ((param_1->migrateData).weAreArbitrating != false)) &&
-       ((param_1->migrateData).bestHost.nominee == param_2)) {
-      PartyMigrate_ClearMemberData(param_1,param_2);
+    if ((((party->migrateData).migrateActive != false) &&
+        ((party->migrateData).weAreArbitrating != false)) &&
+       ((party->migrateData).bestHost.nominee == slot)) {
+      PartyMigrate_ClearMemberData(party,slot);
     }
-    iVar2 = Party_InParty(param_1);
+    iVar2 = Party_InParty(party);
     if (iVar2 != 0) {
-      Party_PlayPlayerLeaveSound(param_1,LOCAL_CLIENT_0);
-      bVar1 = Party_IsGameLobby(param_1);
+      Party_PlayPlayerLeaveSound(party,LOCAL_CLIENT_0);
+      bVar1 = Party_IsGameLobby(party);
       if (bVar1) {
-        iVar2 = Party_FindMemberByXUID
-                          (&g_partyData,(XUID)param_1->partyMembers[param_2].playerUID.m_id);
+        iVar2 = Party_FindMemberByXUID(&g_partyData,(XUID)party->partyMembers[slot].playerUID.m_id);
         if (iVar2 < 0) goto LAB_141ad5ad0;
       }
       else {
-        bVar1 = Party_IsPrivateParty(param_1);
+        bVar1 = Party_IsPrivateParty(party);
         if (!bVar1) goto LAB_141ad5ad0;
       }
       iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
       this = Online_InvitationManager::GetInstance();
       Online_InvitationManager::OnReceiveMemberLeftParty
-                (this,iVar2,(XUID)param_1->partyMembers[param_2].playerUID.m_id,
-                 param_1->partyMembers[param_2].info.gamertag,param_1->partyId);
+                (this,iVar2,(XUID)party->partyMembers[slot].playerUID.m_id,
+                 party->partyMembers[slot].info.gamertag,party->partyId);
     }
   }
 LAB_141ad5ad0:
-  Party_ClearMember(param_1,param_2,NET_CLOSE_SOFT);
+  Party_ClearMember(party,slot,NET_CLOSE_SOFT);
   return;
 }
 
@@ -162,101 +161,101 @@ LAB_141ad5ad0:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_RemoveAllPartyMembersAtSlotAddress(PartyData *param_1,uint param_2)
+void __cdecl PartyClient_RemoveAllPartyMembersAtSlotAddress(PartyData *party,uint slot)
 
 {
   bool bVar1;
   int iVar2;
   Online_InvitationManager *this;
-  uint uVar3;
+  uint memberIndex2;
   
-  if (199 < param_2) {
+  if (199 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 200 )",
                        "slot doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  bVar1 = Party_IsMemberRegistered(param_1,param_2);
+  bVar1 = Party_IsMemberRegistered(party,slot);
   if (!bVar1) {
-    PartyClient_RemovePartyMember(param_1,param_2);
+    PartyClient_RemovePartyMember(party,slot);
     return;
   }
-  uVar3 = 0;
+  memberIndex2 = 0;
   do {
-    if (((uVar3 != param_2) && (bVar1 = Party_IsMemberRegistered(param_1,uVar3), bVar1)) &&
-       (bVar1 = Party_CompareMemberAddrs(param_1,param_2,uVar3), bVar1)) {
-      PartyClient_RemovePartyMember(param_1,uVar3);
+    if (((memberIndex2 != slot) && (bVar1 = Party_IsMemberRegistered(party,memberIndex2), bVar1)) &&
+       (bVar1 = Party_CompareMemberAddrs(party,slot,memberIndex2), bVar1)) {
+      PartyClient_RemovePartyMember(party,memberIndex2);
     }
-    uVar3 = uVar3 + 1;
-  } while (uVar3 < 200);
-  if (param_1 == (PartyData *)0x0) {
+    memberIndex2 = memberIndex2 + 1;
+  } while (memberIndex2 < 200);
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xec,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (199 < param_2) {
+  if (199 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"( ( slot >= 0 && slot < 200 ) )","( slot ) = %i");
   }
-  if (param_1->partyMembers[(int)param_2].status != '\0') {
-    iVar2 = Party_IsMemberDataAvailable(param_1->partyMembers + (int)param_2);
+  if (party->partyMembers[(int)slot].status != '\0') {
+    iVar2 = Party_IsMemberDataAvailable(party->partyMembers + (int)slot);
     if (iVar2 == 0) {
       Com_Printf(0x19,"[%s] Removing member at index %i with status %i.\n");
     }
     else {
-      XUID::ToDevString(&param_1->partyMembers[(int)param_2].playerUID);
+      XUID::ToDevString(&party->partyMembers[(int)slot].playerUID);
       Com_Printf(0x19,"[%s] Removing member at index %i (%s, %s) with status %i.\n");
     }
   }
-  bVar1 = Party_IsHost(param_1,param_2);
-  if ((bVar1) && (param_1->backingOut = 0, param_1->partyMembers[(int)param_2].status != '\0')) {
-    Party_IsGameLobby(param_1);
-    Party_GetMemberName(param_1,param_2);
+  bVar1 = Party_IsHost(party,slot);
+  if ((bVar1) && (party->backingOut = 0, party->partyMembers[(int)slot].status != '\0')) {
+    Party_IsGameLobby(party);
+    Party_GetMemberName(party,slot);
     Com_PrintWarning(0x19,"[%s] Removing %s, the host of our %s!\n");
   }
-  bVar1 = Party_IsMemberPresent(param_1,param_2);
+  bVar1 = Party_IsMemberPresent(party,slot);
   if (bVar1) {
-    Party_IsGameLobby(param_1);
-    Party_GetMemberName(param_1,param_2);
+    Party_IsGameLobby(party);
+    Party_GetMemberName(party,slot);
     Com_Printf(0x19,"[%s] Removing \'%s\' from %s because they appear to have dropped out\n");
-    if ((((param_1->migrateData).migrateActive != false) &&
-        ((param_1->migrateData).weAreArbitrating != false)) &&
-       ((param_1->migrateData).bestHost.nominee == param_2)) {
-      PartyMigrate_ClearMemberData(param_1,param_2);
+    if ((((party->migrateData).migrateActive != false) &&
+        ((party->migrateData).weAreArbitrating != false)) &&
+       ((party->migrateData).bestHost.nominee == slot)) {
+      PartyMigrate_ClearMemberData(party,slot);
     }
-    iVar2 = Party_InParty(param_1);
+    iVar2 = Party_InParty(party);
     if (iVar2 != 0) {
-      Party_PlayPlayerLeaveSound(param_1,LOCAL_CLIENT_0);
-      bVar1 = Party_IsGameLobby(param_1);
+      Party_PlayPlayerLeaveSound(party,LOCAL_CLIENT_0);
+      bVar1 = Party_IsGameLobby(party);
       if (bVar1) {
         iVar2 = Party_FindMemberByXUID
-                          (&g_partyData,(XUID)param_1->partyMembers[(int)param_2].playerUID.m_id);
+                          (&g_partyData,(XUID)party->partyMembers[(int)slot].playerUID.m_id);
         if (iVar2 < 0) goto LAB_141ad523a;
       }
       else {
-        bVar1 = Party_IsPrivateParty(param_1);
+        bVar1 = Party_IsPrivateParty(party);
         if (!bVar1) goto LAB_141ad523a;
       }
       iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
       this = Online_InvitationManager::GetInstance();
       Online_InvitationManager::OnReceiveMemberLeftParty
-                (this,iVar2,(XUID)param_1->partyMembers[(int)param_2].playerUID.m_id,
-                 param_1->partyMembers[(int)param_2].info.gamertag,param_1->partyId);
+                (this,iVar2,(XUID)party->partyMembers[(int)slot].playerUID.m_id,
+                 party->partyMembers[(int)slot].info.gamertag,party->partyId);
     }
   }
 LAB_141ad523a:
-  Party_ClearMember(param_1,param_2,NET_CLOSE_SOFT);
+  Party_ClearMember(party,slot,NET_CLOSE_SOFT);
   return;
 }
 
@@ -269,9 +268,9 @@ LAB_141ad523a:
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,signed_char,char_const_*,unsigned_char>
-          (ulong64 param_1,char *param_2,char *param_3,uchar param_4,char *param_5,uchar param_6,
-          char *param_7,ulong64 param_8,char *param_9,ulong64 param_10,char *param_11,
-          ulong64 param_12,char *param_13,schar param_14,char *param_15,uchar param_16)
+          (ulong64 userId,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,uchar <args_3>,
+          char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>,char *<args_8>,
+          ulong64 <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,uchar <args_13>)
 
 {
   bool bVar1;
@@ -285,20 +284,20 @@ DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,unsigned_char,char
   
   uStack_48 = 0x141acb457;
   local_58 = __security_cookie ^ (ulonglong)auStack_11e8;
-  local_11c8 = param_11;
-  local_11c0 = param_13;
+  local_11c8 = <args_8>;
+  local_11c0 = <args_10>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if (((((bVar1) && (bVar1 = DLog_UInt8(&local_11b8,param_3,param_4), bVar1)) &&
-         ((bVar1 = DLog_UInt8(&local_11b8,param_5,param_6), bVar1 &&
-          ((bVar1 = DLog_UInt64(&local_11b8,param_7,param_8), bVar1 &&
-           (bVar1 = DLog_UInt64(&local_11b8,param_9,param_10), bVar1)))))) &&
-        (bVar1 = DLog_UInt64(&local_11b8,local_11c8,param_12), bVar1)) &&
-       (((bVar1 = DLog_Int8(&local_11b8,local_11c0,param_14), bVar1 &&
-         (bVar1 = DLog_UInt8(&local_11b8,param_15,param_16), bVar1)) &&
+    if (((((bVar1) && (bVar1 = DLog_UInt8(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+         ((bVar1 = DLog_UInt8(&local_11b8,<args_2>,<args_3>), bVar1 &&
+          ((bVar1 = DLog_UInt64(&local_11b8,<args_4>,<args_5>), bVar1 &&
+           (bVar1 = DLog_UInt64(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+        (bVar1 = DLog_UInt64(&local_11b8,local_11c8,<args_9>), bVar1)) &&
+       (((bVar1 = DLog_Int8(&local_11b8,local_11c0,<args_11>), bVar1 &&
+         (bVar1 = DLog_UInt8(&local_11b8,<args_12>,<args_13>), bVar1)) &&
         (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))) {
       return true;
     }
@@ -314,15 +313,15 @@ DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,unsigned_char,char
 
 void __cdecl
 PartyClient_SendDisconnectMessage
-          (PartyType param_1,NetConnection *param_2,PartyDisconnectReason param_3,
-          PartyJoinResponse param_4)
+          (PartyType partyId,NetConnection *connection,PartyDisconnectReason disconnectReason,
+          PartyJoinResponse joinResponse)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  char *pcVar4;
-  bdSecurityID *pbVar5;
+  LocalClientNum_t clientNum;
+  int controllerIndex;
+  char *s;
+  bdSecurityID *data;
   XUID local_78;
   undefined8 local_70;
   Mem_LargeLocal local_68;
@@ -330,37 +329,37 @@ PartyClient_SendDisconnectMessage
   
   local_70 = 0xfffffffffffffffe;
   Mem_LargeLocal::Mem_LargeLocal(&local_68,0x9aa,"min_msg_buf partyMsgBuf");
-  bVar1 = NetConnection::IsOpened(param_2);
+  bVar1 = NetConnection::IsOpened(connection);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"(connection->IsOpened())","%s");
   }
-  bVar1 = NetConnection::IsLoopback(param_2);
+  bVar1 = NetConnection::IsLoopback(connection);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x168,
                        ASSERT_TYPE_ASSERT,"(!connection->IsLoopback())","%s");
   }
-  LVar2 = NetConnection::GetLocalClient(param_2);
-  iVar3 = CL_Mgr_GetControllerFromClient(LVar2);
-  bVar1 = Live_IsSignedIn(iVar3);
+  clientNum = NetConnection::GetLocalClient(connection);
+  controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
-    bVar1 = Live_IsUserSignedInToLive(iVar3);
+    bVar1 = Live_IsUserSignedInToLive(controllerIndex);
     if (!bVar1) {
       bVar1 = Live_IsInSystemlinkLobby();
       if (!bVar1) goto LAB_141ad6a89;
     }
     Live_GetXuid((int)&local_78);
     MSG_Init(&local_50,local_68.m_ptr,0x9aa);
-    pcVar4 = va("%ipa_dis");
-    MSG_WriteString(&local_50,pcVar4);
+    s = va("%ipa_dis");
+    MSG_WriteString(&local_50,s);
     XUID::Serialize(&local_78,&local_50);
-    pbVar5 = NetConnection::GetSecurityId(param_2);
-    MSG_WriteData(&local_50,pbVar5,8);
-    MSG_WriteByte(&local_50,(ulonglong)param_3);
-    MSG_WriteByte(&local_50,(ulonglong)param_4 & 0xff);
-    NetConnection::SendReliable(param_2,&local_50,6);
+    data = NetConnection::GetSecurityId(connection);
+    MSG_WriteData(&local_50,data,8);
+    MSG_WriteByte(&local_50,(ulonglong)disconnectReason);
+    MSG_WriteByte(&local_50,(ulonglong)joinResponse & 0xff);
+    NetConnection::SendReliable(connection,&local_50,6);
   }
 LAB_141ad6a89:
   Mem_LargeLocal::~Mem_LargeLocal(&local_68);
@@ -376,9 +375,9 @@ LAB_141ad6a89:
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,signed_char,char_const_*,unsigned_char>
-          (ulong64 param_1,char *param_2,char *param_3,uchar param_4,char *param_5,uchar param_6,
-          char *param_7,ulong64 param_8,char *param_9,ulong64 param_10,char *param_11,
-          ulong64 param_12,char *param_13,schar param_14,char *param_15,uchar param_16)
+          (ulong64 userId,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,uchar <args_3>,
+          char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>,char *<args_8>,
+          ulong64 <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,uchar <args_13>)
 
 {
   bool bVar1;
@@ -392,20 +391,20 @@ DLog_RecordEvent<char_const_*,unsigned_char,char_const_*,unsigned_char,char_cons
   
   uStack_48 = 0x141acb687;
   local_58 = __security_cookie ^ (ulonglong)auStack_11e8;
-  local_11c8 = param_11;
-  local_11c0 = param_13;
+  local_11c8 = <args_8>;
+  local_11c0 = <args_10>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if (((((bVar1) && (bVar1 = DLog_UInt8(&local_11b8,param_3,param_4), bVar1)) &&
-         ((bVar1 = DLog_UInt8(&local_11b8,param_5,param_6), bVar1 &&
-          ((bVar1 = DLog_UInt64(&local_11b8,param_7,param_8), bVar1 &&
-           (bVar1 = DLog_UInt64(&local_11b8,param_9,param_10), bVar1)))))) &&
-        (bVar1 = DLog_UInt64(&local_11b8,local_11c8,param_12), bVar1)) &&
-       (((bVar1 = DLog_Int8(&local_11b8,local_11c0,param_14), bVar1 &&
-         (bVar1 = DLog_UInt8(&local_11b8,param_15,param_16), bVar1)) &&
+    if (((((bVar1) && (bVar1 = DLog_UInt8(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+         ((bVar1 = DLog_UInt8(&local_11b8,<args_2>,<args_3>), bVar1 &&
+          ((bVar1 = DLog_UInt64(&local_11b8,<args_4>,<args_5>), bVar1 &&
+           (bVar1 = DLog_UInt64(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+        (bVar1 = DLog_UInt64(&local_11b8,local_11c8,<args_9>), bVar1)) &&
+       (((bVar1 = DLog_Int8(&local_11b8,local_11c0,<args_11>), bVar1 &&
+         (bVar1 = DLog_UInt8(&local_11b8,<args_12>,<args_13>), bVar1)) &&
         (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))) {
       return true;
     }
@@ -422,8 +421,8 @@ DLog_RecordEvent<char_const_*,unsigned_char,char_const_*,unsigned_char,char_cons
 
 void __cdecl
 PartyClient_DisconnectFromHost_NoUI
-          (PartyData *param_1,PartyActiveClient *param_2,char *param_3,int param_4,
-          PartyDisconnectReason param_5,PartyJoinResponse param_6)
+          (PartyData *party,PartyActiveClient *mainActiveClient,char *message,
+          int sendDisconnectMessage,PartyDisconnectReason reason,PartyJoinResponse joinResponse)
 
 {
   bool bVar1;
@@ -431,57 +430,56 @@ PartyClient_DisconnectFromHost_NoUI
   NetConnection *this;
   PartyActiveClient local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x183,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x184,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  this = Party_GetHostConnection(param_1,param_2->localClientNum);
+  this = Party_GetHostConnection(party,mainActiveClient->localClientNum);
   Sys_Milliseconds();
   NetConnection::GetString(this);
   Com_Printf(0x19,
              "[%s] PartyClient - DisconnectFromHost_NoUI - Disconnecting from %s (%s) at time %i with disconnect reason %i and joinResponse %i\n"
             );
-  Party_DlogDisconnect(param_1,param_2->localClientNum,param_3,param_5,param_6);
-  PartyAtomic_AbortJoinAttemptForParty(&g_partyJoinInfo,param_1,param_5,param_3);
-  if (param_4 != 0) {
-    PartyClient_SendDisconnectMessage(param_1->partyId,this,param_5,param_6);
-    iVar2 = Party_GetSecondaryActiveClient(param_1,&local_res8);
+  Party_DlogDisconnect(party,mainActiveClient->localClientNum,message,reason,joinResponse);
+  PartyAtomic_AbortJoinAttemptForParty(&g_partyJoinInfo,party,reason,message);
+  if (sendDisconnectMessage != 0) {
+    PartyClient_SendDisconnectMessage(party->partyId,this,reason,joinResponse);
+    iVar2 = Party_GetSecondaryActiveClient(party,&local_res8);
     if (iVar2 != 0) {
       PartyClient_SendDisconnectMessage
-                (param_1->partyId,
-                 (param_1->currentHost).connections + (int)local_res8.localClientNum,param_5,param_6
-                );
+                (party->partyId,(party->currentHost).connections + (int)local_res8.localClientNum,
+                 reason,joinResponse);
     }
   }
   bVar1 = OnlineTournament_IsInTournament();
   if (!bVar1) {
-    bVar1 = Party_IsGameLobby(param_1);
+    bVar1 = Party_IsGameLobby(party);
     if (bVar1) {
       OnlineMatchmakerOmniscient::Shutdown(&OnlineMatchmakerOmniscient::ms_instance);
     }
   }
-  PartyMigrate_StopMigration(param_1);
-  bVar1 = Session_IsValid(param_1->session);
+  PartyMigrate_StopMigration(party);
+  bVar1 = Session_IsValid(party->session);
   if (bVar1) {
-    Session_DeleteSession(param_1->session);
+    Session_DeleteSession(party->session);
   }
-  Party_ClearMembers(param_1);
-  if (param_1->areWeHost != 0) {
+  Party_ClearMembers(party);
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  param_1->inParty = 0;
-  param_1->lobbyFlags = 0;
-  param_1->backingOut = 0;
-  param_1->m_lobbyId = 0;
-  PartyProfile_Reset(&param_1->profileState);
+  party->inParty = 0;
+  party->lobbyFlags = 0;
+  party->backingOut = 0;
+  party->m_lobbyId = 0;
+  PartyProfile_Reset(&party->profileState);
   return;
 }
 
@@ -497,8 +495,9 @@ PartyClient_DisconnectFromHost_NoUI
 
 void __cdecl
 PartyClient_DisconnectFromHostInternal
-          (PartyData *param_1,PartyActiveClient *param_2,char *param_3,int param_4,int param_5,
-          PartyDisconnectReason param_6,PartyJoinResponse param_7)
+          (PartyData *party,PartyActiveClient *mainActiveClient,char *reason,
+          int sendDisconnectMessage,int moveUIToPartyScreen,PartyDisconnectReason disconnectReason,
+          PartyJoinResponse joinResponse)
 
 {
   bool bVar1;
@@ -507,25 +506,26 @@ PartyClient_DisconnectFromHostInternal
   int iVar4;
   PartyUIRoot PVar5;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1c9,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1ca,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1cb,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (param_2 != (PartyActiveClient *)0x0) {
-    iVar4 = Party_IsControllerMainActiveClient(param_1,param_2->localControllerIndex);
+  if (mainActiveClient != (PartyActiveClient *)0x0) {
+    iVar4 = Party_IsControllerMainActiveClient(party,mainActiveClient->localControllerIndex);
     if (iVar4 != 0) {
-      PartyClient_DisconnectFromHost_NoUI(param_1,param_2,param_3,param_4,param_6,param_7);
+      PartyClient_DisconnectFromHost_NoUI
+                (party,mainActiveClient,reason,sendDisconnectMessage,disconnectReason,joinResponse);
       bVar1 = Com_FrontEnd_IsInFrontEnd();
       if (bVar1) {
         bVar1 = CL_AllLocalClientsInactive();
@@ -535,21 +535,21 @@ PartyClient_DisconnectFromHostInternal
                     );
         }
         else {
-          bVar1 = Party_IsPrivateParty(param_1);
-          if ((bVar1) && (iVar4 = Party_IsRunning(param_1), iVar4 == 0)) {
+          bVar1 = Party_IsPrivateParty(party);
+          if ((bVar1) && (iVar4 = Party_IsRunning(party), iVar4 == 0)) {
             Com_Printf(0xe,
                        "[%s] PartyClient - DisconnectFromHost - Since the inactive private party got disconnected, we won\'t re-create or mess with the UI just yet. Reason: %s\n"
                       );
           }
           else {
-            bVar1 = Party_IsGameLobby(param_1);
+            bVar1 = Party_IsGameLobby(party);
             if ((bVar1) && (bVar1 = Live_IsInGameBattlesGame(), bVar1)) {
               Com_Printf(0xe,
                          "[%s] PartyClient - DisconnectFromHost - Since we\'re in a GameBattles lobby, we avoid moving to other party screens. Reason: %s\n"
                         );
             }
             else {
-              if (param_5 != 0) {
+              if (moveUIToPartyScreen != 0) {
                 bVar1 = Live_IsInSystemlinkLobby();
                 if (bVar1) {
                   LUI_CoD_CloseAll(LOCAL_CLIENT_0);
@@ -598,11 +598,11 @@ PartyClient_DisconnectFromHostInternal
               }
               LUI_CloseMenu(LOCAL_CLIENT_0,"leavelobbyblockedplayerwarning",1);
               if (((g_partyData.party_systemActive != 0) &&
-                  ((bVar1 = Party_IsGameLobby(param_1), bVar1 ||
+                  ((bVar1 = Party_IsGameLobby(party), bVar1 ||
                    (bVar1 = Live_IsInSystemlinkLobby(), bVar1)))) ||
                  (bVar1 = GameBattles_IsGameBattleActive(), bVar1)) {
-                if ((param_3 != (char *)0x0) && (*param_3 != '\0')) {
-                  Com_SetErrorMessage(param_3);
+                if ((reason != (char *)0x0) && (*reason != '\0')) {
+                  Com_SetErrorMessage(reason);
                 }
                 Dvar_SetBool_Internal(DVARBOOL_xblive_privatematch,false);
               }
@@ -633,26 +633,26 @@ PartyClient_DisconnectFromHostInternal
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,signed_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,uchar param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9,char *param_10,
-          ulong64 param_11,char *param_12,schar param_13,char *param_14,uchar param_15)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,uchar <args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>,
+          char *<args_8>,schar <args_9>,char *<args_10>,uchar <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_Int8(param_1,param_12,param_13);
+            bVar1 = DLog_Int8(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt8(param_1,param_14,param_15);
+              bVar1 = DLog_UInt8(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -670,24 +670,24 @@ DLog_Columns<unsigned_char,char_const_*,unsigned_char,char_const_*,unsigned___in
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,signed_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9,char *param_10,schar param_11,
-          char *param_12,uchar param_13)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,
+          schar <args_7>,char *<args_8>,uchar <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Int8(param_1,param_10,param_11);
+          bVar1 = DLog_Int8(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt8(param_1,param_12,param_13);
+            bVar1 = DLog_UInt8(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -704,21 +704,22 @@ DLog_Columns<unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned__
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,signed_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,schar param_9,char *param_10,uchar param_11)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,schar <args_5>,char *<args_6>,
+          uchar <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Int8(param_1,param_8,param_9);
+        bVar1 = DLog_Int8(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt8(param_1,param_10,param_11);
+          bVar1 = DLog_UInt8(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -734,29 +735,30 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigne
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,signed_char,char_const_*,unsigned_char>
-          (DLogContext *param_1,char *param_2,char *param_3,uchar param_4,char *param_5,
-          uchar param_6,char *param_7,ulong64 param_8,char *param_9,ulong64 param_10,char *param_11,
-          ulong64 param_12,char *param_13,schar param_14,char *param_15,uchar param_16)
+          (DLogContext *context,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,
+          uchar <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>,
+          char *<args_8>,ulong64 <args_9>,char *<args_10>,schar <args_11>,char *<args_12>,
+          uchar <args_13>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if (((((bVar1) && (bVar1 = DLog_UInt8(param_1,param_3,param_4), bVar1)) &&
-         (bVar1 = DLog_UInt8(param_1,param_5,param_6), bVar1)) &&
-        ((bVar1 = DLog_UInt64(param_1,param_7,param_8), bVar1 &&
-         (bVar1 = DLog_UInt64(param_1,param_9,param_10), bVar1)))) &&
-       ((bVar1 = DLog_UInt64(param_1,param_11,param_12), bVar1 &&
-        ((bVar1 = DLog_Int8(param_1,param_13,param_14), bVar1 &&
-         (bVar1 = DLog_UInt8(param_1,param_15,param_16), bVar1)))))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if (((((bVar1) && (bVar1 = DLog_UInt8(context,<args_0>,<args_1>), bVar1)) &&
+         (bVar1 = DLog_UInt8(context,<args_2>,<args_3>), bVar1)) &&
+        ((bVar1 = DLog_UInt64(context,<args_4>,<args_5>), bVar1 &&
+         (bVar1 = DLog_UInt64(context,<args_6>,<args_7>), bVar1)))) &&
+       ((bVar1 = DLog_UInt64(context,<args_8>,<args_9>), bVar1 &&
+        ((bVar1 = DLog_Int8(context,<args_10>,<args_11>), bVar1 &&
+         (bVar1 = DLog_UInt8(context,<args_12>,<args_13>), bVar1)))))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -770,12 +772,13 @@ DLog_Event<char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,un
 
 void __cdecl
 PartyClient_DisconnectFromHost
-          (PartyData *param_1,PartyActiveClient *param_2,char *param_3,int param_4,
-          PartyDisconnectReason param_5)
+          (PartyData *party,PartyActiveClient *mainActiveClient,char *reason,
+          int sendDisconnectMessage,PartyDisconnectReason disconnectReason)
 
 {
   PartyClient_DisconnectFromHostInternal
-            (param_1,param_2,param_3,param_4,1,param_5,JOINRESPONSE_NONE);
+            (party,mainActiveClient,reason,sendDisconnectMessage,1,disconnectReason,
+             JOINRESPONSE_NONE);
   return;
 }
 
@@ -788,12 +791,13 @@ PartyClient_DisconnectFromHost
 
 void __cdecl
 PartyClient_DisconnectFromHostNoUIScreenChange
-          (PartyData *param_1,PartyActiveClient *param_2,char *param_3,int param_4,
-          PartyDisconnectReason param_5)
+          (PartyData *party,PartyActiveClient *mainActiveClient,char *reason,
+          int sendDisconnectMessage,PartyDisconnectReason disconnectReason)
 
 {
   PartyClient_DisconnectFromHostInternal
-            (param_1,param_2,param_3,param_4,0,param_5,JOINRESPONSE_NONE);
+            (party,mainActiveClient,reason,sendDisconnectMessage,0,disconnectReason,
+             JOINRESPONSE_NONE);
   return;
 }
 
@@ -805,14 +809,14 @@ PartyClient_DisconnectFromHostNoUIScreenChange
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl PartyClient_RemoveLobbyHostFromPrivateParty(PartyActiveClient *param_1)
+void __cdecl PartyClient_RemoveLobbyHostFromPrivateParty(PartyActiveClient *mainActiveClient)
 
 {
   int iVar1;
   XUID local_res8;
   
   XUID::XUID(&local_res8);
-  if (param_1 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x252,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
@@ -829,7 +833,7 @@ void __cdecl PartyClient_RemoveLobbyHostFromPrivateParty(PartyActiveClient *para
   }
   iVar1 = Lobby_GetHostXuid(&local_res8);
   if (iVar1 != 0) {
-    Party_LostPrivatePartyPlayer(param_1->localControllerIndex,local_res8,0,1);
+    Party_LostPrivatePartyPlayer(mainActiveClient->localControllerIndex,local_res8,0,1);
   }
   return;
 }
@@ -844,136 +848,138 @@ void __cdecl PartyClient_RemoveLobbyHostFromPrivateParty(PartyActiveClient *para
 
 void __cdecl
 PartyClient_HandleHostLost
-          (PartyData *param_1,PartyActiveClient *param_2,PartyDisconnectReason param_3,char *param_4
-          )
+          (PartyData *party,PartyActiveClient *mainActiveClient,PartyDisconnectReason reason,
+          char *message)
 
 {
-  ulong64 uVar1;
-  dvar_t *pdVar2;
+  ulong64 migrationID;
+  dvar_t *pdVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  int iVar5;
-  uint uVar6;
-  bdSecurityID *pbVar7;
-  char *pcVar8;
+  int iVar4;
+  uint uVar5;
+  bdSecurityID *pbVar6;
+  char *reason_00;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x25d,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x25e,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x25f,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x260,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  bVar3 = Party_IsPrivateParty(param_1);
-  if ((!bVar3) && (bVar3 = Com_IsGameLocalServerRunningOrLoading(), bVar3)) {
+  bVar2 = Party_IsPrivateParty(party);
+  if ((!bVar2) && (bVar2 = Com_IsGameLocalServerRunningOrLoading(), bVar2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x261,
                        ASSERT_TYPE_ASSERT,
                        "(Party_IsPrivateParty( party ) || !Com_IsGameLocalServerRunningOrLoading())"
                        ,"%s");
   }
-  PartyAtomic_AbortJoinAttemptForParty(&g_partyJoinInfo,param_1,param_3,param_4);
-  iVar5 = Party_IsRunning(param_1);
-  if (((iVar5 == 0) && (iVar5 = Party_PrivateDedicatedServerAllowed(param_1), iVar5 != 0)) &&
-     (iVar5 = Party_IsServerDedicated(param_1), iVar5 != 0)) {
-    bVar3 = true;
+  PartyAtomic_AbortJoinAttemptForParty(&g_partyJoinInfo,party,reason,message);
+  iVar4 = Party_IsRunning(party);
+  if (((iVar4 == 0) && (iVar4 = Party_PrivateDedicatedServerAllowed(party), iVar4 != 0)) &&
+     (iVar4 = Party_IsServerDedicated(party), iVar4 != 0)) {
+    bVar2 = true;
   }
   else {
-    bVar3 = false;
+    bVar2 = false;
   }
-  bVar4 = Party_IsGameLobby(param_1);
-  if ((bVar4) && (bVar4 = Live_IsInGameBattlesGame(), bVar4)) {
+  bVar3 = Party_IsGameLobby(party);
+  if ((bVar3) && (bVar3 = Live_IsInGameBattlesGame(), bVar3)) {
     Cbuf_ExecuteBufferInternal
-              (param_2->localClientNum,param_2->localControllerIndex,"xstopparty",false,false);
+              (mainActiveClient->localClientNum,mainActiveClient->localControllerIndex,"xstopparty",
+               false,false);
     return;
   }
-  bVar4 = Party_IsGameLobby(param_1);
-  pdVar2 = DVARBOOL_xblive_privatematch;
-  if (bVar4) {
+  bVar3 = Party_IsGameLobby(party);
+  pdVar1 = DVARBOOL_xblive_privatematch;
+  if (bVar3) {
     if (DVARBOOL_xblive_privatematch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_xblive_privatematch);
-    if (((pdVar2->current).enabled != false) && (!bVar3)) {
-      pcVar8 = "@XBOXLIVE/LOBBYENDED";
+    if (((pdVar1->current).enabled != false) && (!bVar2)) {
+      reason_00 = "@XBOXLIVE/LOBBYENDED";
       goto LAB_141acf2df;
     }
   }
-  iVar5 = Live_GetOurClientNum(param_2->localControllerIndex,param_1);
-  if (iVar5 < 0) {
+  iVar4 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
+  if (iVar4 < 0) {
     Com_PrintError(0x19,
                    "[%s] Party - HandleHostLost - We don\'t know our own clientNum so we can\'t migrate hosts\n"
                   );
-    Party_StopParty(param_1);
+    Party_StopParty(party);
     return;
   }
-  if ((param_1->migrateData).migrateActive == false) {
+  if ((party->migrateData).migrateActive == false) {
     Com_Printf(0x19,
                "[%s] Party - HandleHostLost - The host has timed out and we\'re not currently migrating\n"
               );
-    iVar5 = PartyMigrate_HostMigrationEnabled(param_1);
-    if (iVar5 != 0) {
-      pbVar7 = XSESSION_INFO::GetSecurityId(&(param_1->session->dyn).sessionInfo);
-      uVar1 = *(ulong64 *)pbVar7->ab;
+    iVar4 = PartyMigrate_HostMigrationEnabled(party);
+    if (iVar4 != 0) {
+      pbVar6 = XSESSION_INFO::GetSecurityId(&(party->session->dyn).sessionInfo);
+      migrationID = *(ulong64 *)pbVar6->ab;
       Com_Printf(0x19,"[%s] setting lost host migration id to %zu\n");
       PartyMigrate_SetMigrationCause(MIGRATION_CAUSE_HOST_LOST);
-      PartyMigrate_SetMigrationID(uVar1);
-      bVar3 = Party_IsHostDedicated(param_1);
-      if (!bVar3) {
-        uVar6 = Party_HostNum(param_1);
-        PartyClient_RemoveAllPartyMembersAtSlotAddress(param_1,uVar6);
+      PartyMigrate_SetMigrationID(migrationID);
+      bVar2 = Party_IsHostDedicated(party);
+      if (!bVar2) {
+        uVar5 = Party_HostNum(party);
+        PartyClient_RemoveAllPartyMembersAtSlotAddress(party,uVar5);
       }
-      PartyMigrate_StartTimeout(param_1);
-      PartyMigrate_StartNegotiation(param_1,param_2);
-      iVar5 = Sys_Milliseconds();
-      (param_1->currentHost).lastPacketTime = iVar5;
+      PartyMigrate_StartTimeout(party);
+      PartyMigrate_StartNegotiation(party,mainActiveClient);
+      iVar4 = Sys_Milliseconds();
+      (party->currentHost).lastPacketTime = iVar4;
     }
-    iVar5 = PartyMigrate_MigrateActive(param_1);
-    if (iVar5 != 0) {
+    iVar4 = PartyMigrate_MigrateActive(party);
+    if (iVar4 != 0) {
       return;
     }
   }
   else {
-    bVar3 = Party_IsHostRegistered(param_1);
-    if (bVar3) {
+    bVar2 = Party_IsHostRegistered(party);
+    if (bVar2) {
       Com_Printf(0x19,
                  "[%s] Party - HandleHostLost - Apparently the host actually left and as usual we\'re the last to find out\n"
                 );
-      bVar3 = Party_IsHostDedicated(param_1);
-      if (bVar3) {
+      bVar2 = Party_IsHostDedicated(party);
+      if (bVar2) {
         return;
       }
-      uVar6 = Party_HostNum(param_1);
-      PartyClient_RemoveAllPartyMembersAtSlotAddress(param_1,uVar6);
+      uVar5 = Party_HostNum(party);
+      PartyClient_RemoveAllPartyMembersAtSlotAddress(party,uVar5);
       return;
     }
-    iVar5 = Sys_Milliseconds();
-    if (iVar5 - (param_1->migrateData).startTime < 0xfa1) {
+    iVar4 = Sys_Milliseconds();
+    if (iVar4 - (party->migrateData).startTime < 0xfa1) {
       return;
     }
   }
-  bVar3 = Party_IsGameLobby(param_1);
-  pcVar8 = "@XBOXLIVE/PARTYENDED";
-  if (bVar3) {
-    pcVar8 = "@XBOXLIVE/LOBBYENDED";
+  bVar2 = Party_IsGameLobby(party);
+  reason_00 = "@XBOXLIVE/PARTYENDED";
+  if (bVar2) {
+    reason_00 = "@XBOXLIVE/LOBBYENDED";
   }
 LAB_141acf2df:
-  PartyClient_DisconnectFromHostInternal(param_1,param_2,pcVar8,0,1,param_3,JOINRESPONSE_NONE);
+  PartyClient_DisconnectFromHostInternal
+            (party,mainActiveClient,reason_00,0,1,reason,JOINRESPONSE_NONE);
   return;
 }
 
@@ -987,35 +993,36 @@ LAB_141acf2df:
 
 void __cdecl
 PartyClient_LostConnectionToHost
-          (PartyData *param_1,PartyActiveClient *param_2,PartyDisconnectReason param_3,char *param_4
-          )
+          (PartyData *party,PartyActiveClient *mainActiveClient,PartyDisconnectReason reason,
+          char *message)
 
 {
   bool bVar1;
   int iVar2;
   XUID local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2ad,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2ae,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2af,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2b0,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  bVar1 = NetConnection::IsLocal((param_1->currentHost).connections + (int)param_2->localClientNum);
+  bVar1 = NetConnection::IsLocal
+                    ((party->currentHost).connections + (int)mainActiveClient->localClientNum);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2b1,
@@ -1023,8 +1030,9 @@ PartyClient_LostConnectionToHost
                        "(!party->currentHost.connections[mainActiveClient->localClientNum].IsLocal())"
                        ,"%s");
   }
-  NetConnection::DropReliable((param_1->currentHost).connections + (int)param_2->localClientNum);
-  bVar1 = Party_IsGameLobby(param_1);
+  NetConnection::DropReliable
+            ((party->currentHost).connections + (int)mainActiveClient->localClientNum);
+  bVar1 = Party_IsGameLobby(party);
   if (bVar1) {
     XUID::XUID(&local_res8);
     if (g_partyData.inParty != 0) {
@@ -1037,12 +1045,12 @@ PartyClient_LostConnectionToHost
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                0x2b8,ASSERT_TYPE_ASSERT,"(g_partyData.inParty)","%s");
           }
-          PartyClient_RemoveLobbyHostFromPrivateParty(param_2);
+          PartyClient_RemoveLobbyHostFromPrivateParty(mainActiveClient);
         }
       }
     }
   }
-  PartyClient_HandleHostLost(param_1,param_2,param_3,param_4);
+  PartyClient_HandleHostLost(party,mainActiveClient,reason,message);
   return;
 }
 
@@ -1054,7 +1062,7 @@ PartyClient_LostConnectionToHost
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __cdecl
-PartyClient_SendMessageToHost(PartyData *param_1,msg_t *param_2,PartyActiveClient *param_3)
+PartyClient_SendMessageToHost(PartyData *party,msg_t *msg,PartyActiveClient *activeClient)
 
 {
   bool bVar1;
@@ -1062,29 +1070,29 @@ PartyClient_SendMessageToHost(PartyData *param_1,msg_t *param_2,PartyActiveClien
   uint uVar3;
   NetConnection *this;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2c2,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_3 == (PartyActiveClient *)0x0) {
+  if (activeClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2c3,
                        ASSERT_TYPE_ASSERT,"(activeClient)","%s");
   }
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2c4,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  this = Party_GetHostConnection(param_1,param_3->localClientNum);
+  this = Party_GetHostConnection(party,activeClient->localClientNum);
   bVar1 = NetConnection::IsConnected(this);
   if (!bVar1) {
     Com_Printf(0x19,
                "[%s] PartyClient - SendMessageToHost - Attempting to send message to host when not connected\n"
               );
   }
-  iVar2 = NetConnection::SendUnreliable(this,param_2->data,param_2->cursize);
+  iVar2 = NetConnection::SendUnreliable(this,msg->data,msg->cursize);
   if (iVar2 < 0) {
     Com_Printf(0x19,
                "[%s] PartyClient - SendMessageToHost - Got %d while trying to talk to party host \'%s\'.\n"
@@ -1105,34 +1113,34 @@ PartyClient_SendMessageToHost(PartyData *param_1,msg_t *param_2,PartyActiveClien
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_ChangeMemberStatus(PartyData *param_1,uint param_2,uchar param_3)
+void __cdecl PartyClient_ChangeMemberStatus(PartyData *party,uint clientNum,uchar newStatus)
 
 {
   uchar *puVar1;
   bool bVar2;
   int iVar3;
-  uint uVar4;
+  uint memberIndex;
   XUID local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2f3,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (199 < param_2) {
+  if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2f4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( 200 )",
                        "clientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
   }
-  if (1 < (byte)(param_3 - 4)) {
+  if (1 < (byte)(newStatus - 4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2f5,
                        ASSERT_TYPE_ASSERT,
                        "( ( (newStatus == PARTYSTATUS_PRESENT) || (newStatus == PARTYSTATUS_COMMITTED) ) )"
                        ,"( newStatus ) = %i");
   }
-  iVar3 = Party_IsMemberIndexDataAvailable(param_1,param_2);
+  iVar3 = Party_IsMemberIndexDataAvailable(party,clientNum);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2f6,
@@ -1140,16 +1148,16 @@ void __cdecl PartyClient_ChangeMemberStatus(PartyData *param_1,uint param_2,ucha
                        "%s\n\tShould not be setting member status directly when the member is not fully joined"
                       );
   }
-  Party_GetXuid((PartyData *)&local_res8,(int)param_1);
-  puVar1 = &param_1->partyMembers[param_2].status;
-  if (param_3 != *puVar1) {
+  Party_GetXuid((PartyData *)&local_res8,(int)party);
+  puVar1 = &party->partyMembers[clientNum].status;
+  if (newStatus != *puVar1) {
     XUID::ToDevString(&local_res8);
     Com_Printf(0x19,
                "[%s] PartyClient - MarkMemberStatus - Setting party member %i (%s) to status %i.\n")
     ;
   }
-  *puVar1 = param_3;
-  bVar2 = Party_IsPrivateParty(param_1);
+  *puVar1 = newStatus;
+  bVar2 = Party_IsPrivateParty(party);
   if ((!bVar2) && (g_partyData.inParty != 0)) {
     bVar2 = Live_XUIDIsLocalPlayer(local_res8);
     if (bVar2) {
@@ -1157,9 +1165,9 @@ void __cdecl PartyClient_ChangeMemberStatus(PartyData *param_1,uint param_2,ucha
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x304,
                          ASSERT_TYPE_ASSERT,"(!Live_XUIDIsLocalPlayer( memberXuid ))","%s");
     }
-    uVar4 = Party_FindMemberByXUID_AllowNotPresent(&g_partyData,local_res8);
-    if (-1 < (int)uVar4) {
-      iVar3 = Party_IsMemberIndexDataAvailable(&g_partyData,uVar4);
+    memberIndex = Party_FindMemberByXUID_AllowNotPresent(&g_partyData,local_res8);
+    if (-1 < (int)memberIndex) {
+      iVar3 = Party_IsMemberIndexDataAvailable(&g_partyData,memberIndex);
       if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x309,
@@ -1168,7 +1176,7 @@ void __cdecl PartyClient_ChangeMemberStatus(PartyData *param_1,uint param_2,ucha
                            "%s\n\tShould not be setting member status directly when the member is not fully joined"
                           );
       }
-      bVar2 = XUID::operator==(&g_partyData.partyMembers[(int)uVar4].playerUID,&local_res8);
+      bVar2 = XUID::operator==(&g_partyData.partyMembers[(int)memberIndex].playerUID,&local_res8);
       if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x30a,
@@ -1176,13 +1184,13 @@ void __cdecl PartyClient_ChangeMemberStatus(PartyData *param_1,uint param_2,ucha
                            "(g_partyData.partyMembers[memberPartyIndex].playerUID == memberXuid)",
                            "%s");
       }
-      if (param_3 != g_partyData.partyMembers[(int)uVar4].status) {
+      if (newStatus != g_partyData.partyMembers[(int)memberIndex].status) {
         XUID::ToDevString(&local_res8);
         Com_Printf(0x19,
                    "[%s] PartClient - MarkMemberStatus - Also setting private party member %i (%s) to status %i.\n"
                   );
       }
-      g_partyData.partyMembers[(int)uVar4].status = param_3;
+      g_partyData.partyMembers[(int)memberIndex].status = newStatus;
     }
   }
   return;
@@ -1195,43 +1203,43 @@ void __cdecl PartyClient_ChangeMemberStatus(PartyData *param_1,uint param_2,ucha
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_DemoteRemotePartyMembers(PartyData *param_1)
+void __cdecl PartyClient_DemoteRemotePartyMembers(PartyData *party)
 
 {
   bool bVar1;
-  uint uVar2;
-  uchar *puVar3;
+  uint clientNum;
+  uchar *puVar2;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x318,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x319,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  bVar1 = Party_IsPrivateParty(param_1);
+  bVar1 = Party_IsPrivateParty(party);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x31a,
                        ASSERT_TYPE_ASSERT,"(Party_IsPrivateParty( party ))","%s");
   }
   Com_Printf(0x19,"[%s] PartyClient - DemoteRemotePartyMembers\n");
-  uVar2 = 0;
-  puVar3 = &param_1->partyMembers[0].status;
+  clientNum = 0;
+  puVar2 = &party->partyMembers[0].status;
   do {
-    bVar1 = Party_IsMemberPresent(param_1,uVar2);
-    if ((bVar1) && (*puVar3 != '\x06')) {
-      bVar1 = Party_MemberHasLoopbackAddr(param_1,uVar2);
+    bVar1 = Party_IsMemberPresent(party,clientNum);
+    if ((bVar1) && (*puVar2 != '\x06')) {
+      bVar1 = Party_MemberHasLoopbackAddr(party,clientNum);
       if (!bVar1) {
-        PartyClient_ChangeMemberStatus(param_1,uVar2,'\x04');
+        PartyClient_ChangeMemberStatus(party,clientNum,'\x04');
       }
     }
-    uVar2 = uVar2 + 1;
-    puVar3 = puVar3 + 0x1f8;
-  } while (uVar2 < 200);
+    clientNum = clientNum + 1;
+    puVar2 = puVar2 + 0x1f8;
+  } while (clientNum < 200);
   return;
 }
 
@@ -1242,20 +1250,20 @@ void __cdecl PartyClient_DemoteRemotePartyMembers(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_ClearPartyGo(PartyData *param_1)
+void __cdecl PartyClient_ClearPartyGo(PartyData *party)
 
 {
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x332,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  *(undefined2 *)&param_1->specificData = 0;
+  *(undefined2 *)&party->specificData = 0;
   return;
 }
 
@@ -1267,37 +1275,37 @@ void __cdecl PartyClient_ClearPartyGo(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_TryShowToastForPartyHostChangingCrossplaySetting(PartyData *param_1)
+void __cdecl PartyClient_TryShowToastForPartyHostChangingCrossplaySetting(PartyData *party)
 
 {
   ClientPlatform CVar1;
   uint uVar2;
-  PartyType PVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  ClientPlatform CVar6;
-  int iVar7;
+  PartyType partyId;
+  dvar_t *pdVar3;
+  bool bVar4;
+  ClientPlatform CVar5;
+  int iVar6;
   
-  pdVar4 = DVARINT_online_party_host_crossplay_change_toast_display_mode;
+  pdVar3 = DVARINT_online_party_host_crossplay_change_toast_display_mode;
   if (DVARINT_online_party_host_crossplay_change_toast_display_mode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_party_host_crossplay_change_toast_display_mode);
-  uVar2 = (pdVar4->current).unsignedInt;
-  iVar7 = Party_HostNum(param_1);
-  CVar1 = param_1->partyMembers[iVar7].info.platform;
-  bVar5 = Party_GetCrossplayEnabled(param_1);
-  if (bVar5) {
+  uVar2 = (pdVar3->current).unsignedInt;
+  iVar6 = Party_HostNum(party);
+  CVar1 = party->partyMembers[iVar6].info.platform;
+  bVar4 = Party_GetCrossplayEnabled(party);
+  if (bVar4) {
     if ((uVar2 & 1) == 0) {
       return;
     }
     if (((uVar2 >> 2 & 1) != 0) &&
-       (bVar5 = Live_DoAllActiveControllersHaveCrossplayPermissions(), bVar5)) {
+       (bVar4 = Live_DoAllActiveControllersHaveCrossplayPermissions(), bVar4)) {
       return;
     }
-    if (((uVar2 >> 4 & 1) != 0) && (CVar6 = GetClientPlatform(), CVar6 != CVar1)) {
+    if (((uVar2 >> 4 & 1) != 0) && (CVar5 = GetClientPlatform(), CVar5 != CVar1)) {
       return;
     }
   }
@@ -1306,17 +1314,17 @@ void __cdecl PartyClient_TryShowToastForPartyHostChangingCrossplaySetting(PartyD
       return;
     }
     if (((uVar2 >> 3 & 1) != 0) &&
-       (bVar5 = Live_DoAllActiveControllersHaveCrossplayPermissions(), !bVar5)) {
+       (bVar4 = Live_DoAllActiveControllersHaveCrossplayPermissions(), !bVar4)) {
       return;
     }
-    if (((uVar2 >> 5 & 1) != 0) && (CVar6 = GetClientPlatform(), CVar6 == CVar1)) {
+    if (((uVar2 >> 5 & 1) != 0) && (CVar5 = GetClientPlatform(), CVar5 == CVar1)) {
       return;
     }
   }
-  bVar5 = Party_GetCrossplayEnabled(param_1);
-  PVar3 = param_1->partyId;
-  iVar7 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  LUI_CoD_CrossplaySettingsChanged(iVar7,PVar3,bVar5);
+  bVar4 = Party_GetCrossplayEnabled(party);
+  partyId = party->partyId;
+  iVar6 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  LUI_CoD_CrossplaySettingsChanged(iVar6,partyId,bVar4);
   return;
 }
 
@@ -1363,8 +1371,8 @@ void __cdecl PartyClient_TryShowToastForPartyHostChangingCrossplaySetting(PartyD
 
 bool __cdecl
 PartyClient_ParsePartyStateHeaderData
-          (PartyData *param_1,PartyActiveClient *param_2,msg_t *param_3,
-          PartyStateReadRecord *param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,msg_t *msg,
+          PartyStateReadRecord *record)
 
 {
   dvar_t *pdVar1;
@@ -1376,15 +1384,15 @@ PartyClient_ParsePartyStateHeaderData
   uint uVar7;
   uint uVar8;
   int iVar9;
-  XUID XVar10;
-  GameStateInfo *pGVar11;
-  long64 lVar12;
+  XUID playerXuid;
+  GameStateInfo *pGVar10;
+  long64 lVar11;
   Online_ErrorReporting *this;
-  char *pcVar13;
-  uint uVar14;
-  Online_Error_CAT_PARTY_t OVar15;
-  int iVar16;
-  bool bVar17;
+  char *pcVar12;
+  uint uVar13;
+  Online_Error_CAT_PARTY_t errorCode;
+  int iVar14;
+  bool bVar15;
   undefined1 auStackY_538 [32];
   uint local_4e0;
   int local_4d8 [2];
@@ -1400,21 +1408,21 @@ PartyClient_ParsePartyStateHeaderData
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_538;
-  iVar16 = 0;
+  iVar14 = 0;
   local_4e0 = 0xffffffff;
   local_4c8 = 0;
   local_4d0 = 0;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x38a,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x38b,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  iVar4 = Party_IsControllerMainActiveClient(param_1,param_2->localControllerIndex);
+  iVar4 = Party_IsControllerMainActiveClient(party,mainActiveClient->localControllerIndex);
   if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x38c,
@@ -1422,8 +1430,8 @@ PartyClient_ParsePartyStateHeaderData
                        "(Party_IsControllerMainActiveClient( party, mainActiveClient->localControllerIndex ))"
                        ,"%s");
   }
-  uVar14 = 0;
-  if (param_3->overflowed != 0) {
+  uVar13 = 0;
+  if (msg->overflowed != 0) {
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,PARTY_MESSAGE_OVERFLOW_PRE_HEADER,(char *)0x0);
     pdVar1 = DVARBOOL_online_should_com_error_on_party_state_parsing_failures;
@@ -1434,54 +1442,54 @@ PartyClient_ParsePartyStateHeaderData
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_should_com_error_on_party_state_parsing_failures)
     ;
-    bVar17 = (pdVar1->current).enabled == false;
+    bVar15 = (pdVar1->current).enabled == false;
     goto LAB_141ad3710;
   }
-  iVar4 = MSG_ReadLong(param_3);
+  iVar4 = MSG_ReadLong(msg);
   if (iVar4 != 0x65) {
-    MSG_ReadLong(param_3);
+    MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( 101 )","%s == %s\n\t%i, %i")
     ;
   }
-  iVar4 = MSG_GetUsedBitCount(param_3);
-  iVar5 = MSG_ReadLong(param_3);
+  iVar4 = MSG_GetUsedBitCount(msg);
+  iVar5 = MSG_ReadLong(msg);
   if (iVar5 != iVar4) {
-    MSG_ReadLong(param_3);
+    MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x39d,
                        ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( bits )","%s == %s\n\t%i, %i"
                       );
   }
-  iVar4 = MSG_ReadByte(param_3);
-  param_4->totalMembers = iVar4;
-  iVar4 = MSG_ReadByte(param_3);
-  param_4->totalMatchRulesPackets = iVar4;
-  iVar4 = MSG_ReadBit(param_3);
-  param_4->inPrivateMatch = iVar4 != 0;
+  iVar4 = MSG_ReadByte(msg);
+  record->totalMembers = iVar4;
+  iVar4 = MSG_ReadByte(msg);
+  record->totalMatchRulesPackets = iVar4;
+  iVar4 = MSG_ReadBit(msg);
+  record->inPrivateMatch = iVar4 != 0;
   Dvar_SetBool_Internal(DVARBOOL_xblive_privatematch,iVar4 != 0);
-  iVar4 = MSG_ReadBit(param_3);
+  iVar4 = MSG_ReadBit(msg);
   Dvar_SetBool_Internal(DVARBOOL_xblive_privatematch_solo,iVar4 != 0);
-  iVar4 = MSG_ReadBit(param_3);
-  param_4->isSystemLinkMatch = iVar4 != 0;
-  iVar4 = MSG_ReadBit(param_3);
+  iVar4 = MSG_ReadBit(msg);
+  record->isSystemLinkMatch = iVar4 != 0;
+  iVar4 = MSG_ReadBit(msg);
   OnlineTournament_SetPartyHostIsInTournament(iVar4 != 0);
-  iVar4 = MSG_ReadBit(param_3);
+  iVar4 = MSG_ReadBit(msg);
   OnlineTournament_SetPartyHostIsQueuedForTournament(iVar4 != 0);
   if (iVar4 != 0) {
-    iVar4 = MSG_ReadLong(param_3);
+    iVar4 = MSG_ReadLong(msg);
     OnlineTournament_SetMyTournamentTime(iVar4);
   }
-  iVar4 = MSG_ReadBit(param_3);
-  param_1->chosenToShowSurvey = iVar4 != 0;
-  iVar4 = MSG_ReadBit(param_3);
+  iVar4 = MSG_ReadBit(msg);
+  party->chosenToShowSurvey = iVar4 != 0;
+  iVar4 = MSG_ReadBit(msg);
   if (iVar4 == 0) {
-    param_1->gamebattleMatchId = 0;
+    party->gamebattleMatchId = 0;
     GameBattles_SetCurrentMatchId(0);
   }
   else {
-    uVar6 = MSG_ReadLong(param_3);
+    uVar6 = MSG_ReadLong(msg);
     uVar7 = GameBattles_GetCurrentMatchId();
     if (uVar6 != uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -1489,97 +1497,97 @@ PartyClient_ParsePartyStateHeaderData
                          ASSERT_TYPE_ASSERT,"(gamebattleMatchId == GameBattles_GetCurrentMatchId())"
                          ,"%s");
     }
-    param_1->gamebattleMatchId = uVar6;
+    party->gamebattleMatchId = uVar6;
     GameBattles_SetCurrentMatchId(uVar6);
-    bVar17 = GameBattles_IsGameBattleActive();
-    if (bVar17) {
-      XVar10 = Live_GetXuid((int)local_4d8);
-      bVar17 = GameBattles_IsPlayerWhitelisted((XUID *)XVar10.m_id);
-      if (bVar17) {
-        GameBattles_GetCurrentMatchSchedule(param_2->localControllerIndex);
+    bVar15 = GameBattles_IsGameBattleActive();
+    if (bVar15) {
+      playerXuid = Live_GetXuid((int)local_4d8);
+      bVar15 = GameBattles_IsPlayerWhitelisted((XUID *)playerXuid.m_id);
+      if (bVar15) {
+        GameBattles_GetCurrentMatchSchedule(mainActiveClient->localControllerIndex);
       }
     }
-    iVar4 = MSG_ReadLong(param_3);
-    GameBattles_SetCompletedGameFlags(param_2->localControllerIndex,iVar4);
-    iVar4 = MSG_ReadLong(param_3);
-    GameBattles_SetWonByHomeGameFlags(param_2->localControllerIndex,iVar4);
+    iVar4 = MSG_ReadLong(msg);
+    GameBattles_SetCompletedGameFlags(mainActiveClient->localControllerIndex,iVar4);
+    iVar4 = MSG_ReadLong(msg);
+    GameBattles_SetWonByHomeGameFlags(mainActiveClient->localControllerIndex,iVar4);
   }
-  iVar4 = MSG_ReadBit(param_3);
+  iVar4 = MSG_ReadBit(msg);
   if (iVar4 != 0) {
-    PrivateMatchId::DeserializeFromMsg(&param_1->privateMatchId,param_3);
+    PrivateMatchId::DeserializeFromMsg(&party->privateMatchId,msg);
   }
-  pGVar11 = GameStateInfo_Get();
-  bVar17 = Party_IsGameLobby(param_1);
-  if ((bVar17) && (param_4->inPrivateMatch != false)) {
-    bVar17 = true;
+  pGVar10 = GameStateInfo_Get();
+  bVar15 = Party_IsGameLobby(party);
+  if ((bVar15) && (record->inPrivateMatch != false)) {
+    bVar15 = true;
   }
   else {
-    bVar17 = false;
+    bVar15 = false;
   }
-  bVar2 = Party_IsGameLobby(param_1);
-  if ((bVar2) || (param_4->isSystemLinkMatch == false)) {
+  bVar2 = Party_IsGameLobby(party);
+  if ((bVar2) || (record->isSystemLinkMatch == false)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  if ((bVar17) || (bVar2)) {
-    bVar17 = true;
-    iVar4 = MSG_ReadBit(param_3);
-    pGVar11->usingRecipe = iVar4 != 0;
-    iVar4 = MSG_ReadBit(param_3);
+  if ((bVar15) || (bVar2)) {
+    bVar15 = true;
+    iVar4 = MSG_ReadBit(msg);
+    pGVar10->usingRecipe = iVar4 != 0;
+    iVar4 = MSG_ReadBit(msg);
     uVar6 = (uint)(iVar4 != 0);
   }
   else {
-    bVar17 = false;
-    pGVar11->usingRecipe = false;
-    uVar6 = uVar14;
+    bVar15 = false;
+    pGVar10->usingRecipe = false;
+    uVar6 = uVar13;
   }
-  pGVar11->usingIntermission = uVar6;
-  param_4->usingRecipe = (uint)pGVar11->usingRecipe;
-  iVar4 = MSG_ReadByte(param_3);
+  pGVar10->usingIntermission = uVar6;
+  record->usingRecipe = (uint)pGVar10->usingRecipe;
+  iVar4 = MSG_ReadByte(msg);
   uVar3 = truncate_cast<unsigned_char,int>(iVar4);
-  pGVar11->usingBotsConnectType = uVar3;
-  iVar4 = MSG_ReadByte(param_3);
+  pGVar10->usingBotsConnectType = uVar3;
+  iVar4 = MSG_ReadByte(msg);
   uVar3 = truncate_cast<unsigned_char,int>(iVar4);
-  pGVar11->usingBotsDifficulty[0] = uVar3;
-  iVar4 = MSG_ReadByte(param_3);
+  pGVar10->usingBotsDifficulty[0] = uVar3;
+  iVar4 = MSG_ReadByte(msg);
   uVar3 = truncate_cast<unsigned_char,int>(iVar4);
-  pGVar11->usingBotsDifficulty[1] = uVar3;
-  iVar4 = MSG_ReadByte(param_3);
+  pGVar10->usingBotsDifficulty[1] = uVar3;
+  iVar4 = MSG_ReadByte(msg);
   uVar3 = truncate_cast<unsigned_char,int>(iVar4);
-  pGVar11->usingBotsTeamLimit[0] = uVar3;
-  iVar4 = MSG_ReadByte(param_3);
+  pGVar10->usingBotsTeamLimit[0] = uVar3;
+  iVar4 = MSG_ReadByte(msg);
   uVar3 = truncate_cast<unsigned_char,int>(iVar4);
-  pGVar11->usingBotsTeamLimit[1] = uVar3;
-  iVar4 = MSG_ReadByte(param_3);
+  pGVar10->usingBotsTeamLimit[1] = uVar3;
+  iVar4 = MSG_ReadByte(msg);
   uVar3 = truncate_cast<unsigned_char,int>(iVar4);
-  pGVar11->agentMaxCount = uVar3;
-  iVar4 = MSG_ReadByte(param_3);
+  pGVar10->agentMaxCount = uVar3;
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedBodiesMp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedHeadsMp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedViewArmsMp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedWeaponsMp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedViewWeaponsMp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedClientModelsMp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedBodiesCp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedHeadsCp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedViewArmsCp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedWeaponsCp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedViewWeaponsCp,iVar4);
-  iVar4 = MSG_ReadByte(param_3);
+  iVar4 = MSG_ReadByte(msg);
   Dvar_SetInt_Internal(DVARINT_com_maxStreamedClientModelsCp,iVar4);
-  uVar6 = MSG_ReadLong(param_3);
+  uVar6 = MSG_ReadLong(msg);
   if ((uVar6 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x40b,
@@ -1590,15 +1598,15 @@ PartyClient_ParsePartyStateHeaderData
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x40d,
                        ASSERT_TYPE_ASSERT,"(!(sessionFlags & 0x00000010))","%s");
   }
-  if (((uVar6 & 8) != 0) && (bVar2 = Party_IsGameLobby(param_1), !bVar2)) {
+  if (((uVar6 & 8) != 0) && (bVar2 = Party_IsGameLobby(party), !bVar2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x410,
                        ASSERT_TYPE_ASSERT,
                        "(!(sessionFlags & 0x00000008) || Party_IsGameLobby( party ))","%s");
   }
-  uVar7 = param_1->lobbyFlags;
-  uVar8 = MSG_ReadLong(param_3);
-  if (param_3->overflowed != 0) {
+  uVar7 = party->lobbyFlags;
+  uVar8 = MSG_ReadLong(msg);
+  if (msg->overflowed != 0) {
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,PARTY_MESSAGE_OVERFLOW_PRE_LOBBY,(char *)0x0);
     pdVar1 = DVARBOOL_online_should_com_error_on_party_state_parsing_failures;
@@ -1609,67 +1617,66 @@ PartyClient_ParsePartyStateHeaderData
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_should_com_error_on_party_state_parsing_failures)
     ;
-    bVar17 = (pdVar1->current).enabled == false;
+    bVar15 = (pdVar1->current).enabled == false;
     goto LAB_141ad3710;
   }
-  param_1->lobbyFlags = uVar8;
-  bVar2 = Party_IsGameLobby(param_1);
-  if (((bVar2) && ((uVar7 & 2) != 0)) && ((param_1->lobbyFlags & 2) == 0)) {
-    Party_RandomizeParty(param_1);
+  party->lobbyFlags = uVar8;
+  bVar2 = Party_IsGameLobby(party);
+  if (((bVar2) && ((uVar7 & 2) != 0)) && ((party->lobbyFlags & 2) == 0)) {
+    Party_RandomizeParty(party);
   }
   iVar4 = Sys_Milliseconds();
   local_4d8[0] = iVar4;
-  iVar5 = MSG_ReadLong(param_3);
-  uVar7 = uVar14;
+  iVar5 = MSG_ReadLong(msg);
+  uVar7 = uVar13;
   if (iVar5 != 0) {
     uVar7 = iVar5 + iVar4;
   }
-  param_1->gameStartTime = uVar7;
-  iVar5 = MSG_ReadLong(param_3);
-  uVar7 = uVar14;
+  party->gameStartTime = uVar7;
+  iVar5 = MSG_ReadLong(msg);
+  uVar7 = uVar13;
   if (iVar5 != 0) {
     uVar7 = iVar5 + iVar4;
   }
-  param_1->interEndTime = uVar7;
-  iVar4 = MSG_ReadByte(param_3);
+  party->interEndTime = uVar7;
+  iVar4 = MSG_ReadByte(msg);
   if (200 < iVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x436,
                        ASSERT_TYPE_ASSERT,"(numSlots <= 200)","%s\n\tslots = %i");
   }
-  iVar5 = MSG_ReadShort(param_3);
-  if (iVar5 != (param_1->currentHost).hostNum) {
+  iVar5 = MSG_ReadShort(msg);
+  if (iVar5 != (party->currentHost).hostNum) {
     Com_Printf(0xe,"[%s] Changing currentHost.hostNum from %i to %i\n");
-    (param_1->currentHost).hostNum = iVar5;
+    (party->currentHost).hostNum = iVar5;
   }
-  lVar12 = MSG_ReadBits(param_3,2);
-  iVar5 = truncate_cast<int,__int64>(lVar12);
-  if (((param_1->migrateData).migrateActive != false) && ((param_1->migrateData).indexBits != iVar5)
-     ) {
-    PartyMigrate_StopMigration(param_1);
+  lVar11 = MSG_ReadBits(msg,2);
+  iVar5 = truncate_cast<int,__int64>(lVar11);
+  if (((party->migrateData).migrateActive != false) && ((party->migrateData).indexBits != iVar5)) {
+    PartyMigrate_StopMigration(party);
   }
-  if ((param_1->migrateData).indexBits != iVar5) {
+  if ((party->migrateData).indexBits != iVar5) {
     Com_Printf(0x19,"[%s] Setting migration indexBits to %i\n");
   }
-  (param_1->migrateData).indexBits = iVar5;
-  bVar2 = Party_IsPrivateParty(param_1);
+  (party->migrateData).indexBits = iVar5;
+  bVar2 = Party_IsPrivateParty(party);
   if (bVar2) {
-    lVar12 = MSG_ReadBits(param_3,8);
-    iVar5 = truncate_cast<int,__int64>(lVar12);
-    param_1->hostPresenceIndex = iVar5;
+    lVar11 = MSG_ReadBits(msg,8);
+    iVar5 = truncate_cast<int,__int64>(lVar11);
+    party->hostPresenceIndex = iVar5;
   }
   else {
-    MSG_ReadData(param_3,0x20,&param_1->backedOutMemberBits,0x20);
+    MSG_ReadData(msg,0x20,&party->backedOutMemberBits,0x20);
   }
-  iVar5 = MSG_ReadBit(param_3);
-  (param_1->voting).votePassed = iVar5 != 0;
-  iVar5 = MSG_ReadLong(param_3);
+  iVar5 = MSG_ReadBit(msg);
+  (party->voting).votePassed = iVar5 != 0;
+  iVar5 = MSG_ReadLong(msg);
   if (iVar5 != 0) {
-    uVar14 = iVar5 + local_4d8[0];
+    uVar13 = iVar5 + local_4d8[0];
   }
-  (param_1->voting).voteEndTime = uVar14;
-  MSG_ReadData(param_3,8,&param_1->lobbySteamID,8);
-  if (param_3->overflowed != 0) {
+  (party->voting).voteEndTime = uVar13;
+  MSG_ReadData(msg,8,&party->lobbySteamID,8);
+  if (msg->overflowed != 0) {
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,PARTY_MESSAGE_OVERFLOW_PRE_PARTY,(char *)0x0);
     pdVar1 = DVARBOOL_online_should_com_error_on_party_state_parsing_failures;
@@ -1680,120 +1687,122 @@ PartyClient_ParsePartyStateHeaderData
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_should_com_error_on_party_state_parsing_failures)
     ;
-    bVar17 = (pdVar1->current).enabled == false;
+    bVar15 = (pdVar1->current).enabled == false;
     goto LAB_141ad3710;
   }
-  bVar2 = Party_IsGameLobby(param_1);
-  if ((bVar2) || (param_4->isSystemLinkMatch != false)) {
+  bVar2 = Party_IsGameLobby(party);
+  if ((bVar2) || (record->isSystemLinkMatch != false)) {
     Party_ResetTweakDvars();
-    if ((param_4->inPrivateMatch != false) || (param_4->isSystemLinkMatch != false)) {
-      pcVar13 = MSG_ReadString(param_3,local_458,0x400);
-      Dvar_SetString_Internal(DVARSTR_ui_mapname,pcVar13);
-      pcVar13 = MSG_ReadString(param_3,local_458,0x400);
-      Dvar_SetString_Internal(DVARSTR_ui_gametype,pcVar13);
-      iVar16 = MSG_ReadBit(param_3);
-      Dvar_SetBool_Internal(DVARBOOL_ui_hardcore,iVar16 != 0);
-      iVar16 = MSG_ReadBit(param_3);
-      Dvar_SetBool_Internal(DVARBOOL_ui_tactical,iVar16 != 0);
-      iVar16 = MSG_ReadBit(param_3);
-      Party_SetCodcastingEnabled(param_1,(uint)(iVar16 != 0));
-      iVar16 = MSG_ReadBit(param_3);
-      Party_SetTeamAssignmentEnabled(param_1,(uint)(iVar16 != 0));
-      Dvar_SetBool_Internal(DVARBOOL_lobby_team_select,iVar16 != 0);
-      iVar16 = MSG_ReadByte(param_3);
-      Party_SetDraftLoadoutTimer(param_1,iVar16);
-      iVar16 = MSG_ReadByte(param_3);
-      Party_SetDraftWeaponTimer(param_1,iVar16);
-      iVar16 = MSG_ReadByte(param_3);
-      Party_SetDraftRigTimer(param_1,iVar16);
-      iVar16 = MSG_ReadBit(param_3);
-      if (iVar16 == 0) {
-        Party_SetAliensDifficulty(param_1,0);
+    if ((record->inPrivateMatch != false) || (record->isSystemLinkMatch != false)) {
+      pcVar12 = MSG_ReadString(msg,local_458,0x400);
+      Dvar_SetString_Internal(DVARSTR_ui_mapname,pcVar12);
+      pcVar12 = MSG_ReadString(msg,local_458,0x400);
+      Dvar_SetString_Internal(DVARSTR_ui_gametype,pcVar12);
+      iVar14 = MSG_ReadBit(msg);
+      Dvar_SetBool_Internal(DVARBOOL_ui_hardcore,iVar14 != 0);
+      iVar14 = MSG_ReadBit(msg);
+      Dvar_SetBool_Internal(DVARBOOL_ui_tactical,iVar14 != 0);
+      iVar14 = MSG_ReadBit(msg);
+      Party_SetCodcastingEnabled(party,(uint)(iVar14 != 0));
+      iVar14 = MSG_ReadBit(msg);
+      Party_SetTeamAssignmentEnabled(party,(uint)(iVar14 != 0));
+      Dvar_SetBool_Internal(DVARBOOL_lobby_team_select,iVar14 != 0);
+      iVar14 = MSG_ReadByte(msg);
+      Party_SetDraftLoadoutTimer(party,iVar14);
+      iVar14 = MSG_ReadByte(msg);
+      Party_SetDraftWeaponTimer(party,iVar14);
+      iVar14 = MSG_ReadByte(msg);
+      Party_SetDraftRigTimer(party,iVar14);
+      iVar14 = MSG_ReadBit(msg);
+      if (iVar14 == 0) {
+        Party_SetAliensDifficulty(party,0);
         BG_GameStateInfo_DisableGameLaunchWithBots();
       }
       else {
-        iVar16 = MSG_ReadByte(param_3);
-        Party_SetAliensDifficulty(param_1,iVar16);
+        iVar14 = MSG_ReadByte(msg);
+        Party_SetAliensDifficulty(party,iVar14);
         BG_GameStateInfo_DisableGameLaunchWithBots();
       }
       goto LAB_141ad34b0;
     }
-    Party_SetCodcastingEnabled(param_1,0);
-    Party_SetAliensDifficulty(param_1,0);
-    Party_SetTeamAssignmentEnabled(param_1,0);
-    Party_SetDraftLoadoutTimer(param_1,0x4b);
-    Party_SetDraftWeaponTimer(param_1,0x1e);
-    Party_SetDraftRigTimer(param_1,0x1e);
-    if (7 < (uint)param_1->currentEntry) {
+    Party_SetCodcastingEnabled(party,0);
+    Party_SetAliensDifficulty(party,0);
+    Party_SetTeamAssignmentEnabled(party,0);
+    Party_SetDraftLoadoutTimer(party,0x4b);
+    Party_SetDraftWeaponTimer(party,0x1e);
+    Party_SetDraftRigTimer(party,0x1e);
+    if (7 < (uint)party->currentEntry) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x4c7,
                          ASSERT_TYPE_ASSERT,"(unsigned)( party->currentEntry ) < (unsigned)( 8 )",
                          "party->currentEntry doesn\'t index NUM_LAST_ENTRIES\n\t%i not in [0, %i)")
       ;
     }
-    iVar5 = MSG_ReadByte(param_3);
-    iVar9 = MSG_ReadBit(param_3);
+    iVar5 = MSG_ReadByte(msg);
+    iVar9 = MSG_ReadBit(msg);
     if (iVar9 != 0) {
-      local_4e0 = MSG_ReadByte(param_3);
-      local_4c8 = MSG_ReadInt64(param_3);
-      local_4d0 = MSG_ReadInt64(param_3);
+      local_4e0 = MSG_ReadByte(msg);
+      local_4c8 = MSG_ReadInt64(msg);
+      local_4d0 = MSG_ReadInt64(msg);
     }
-    if (param_3->overflowed == 0) {
-      Live_SetPlaylistNum(param_2->localControllerIndex,iVar5);
+    if (msg->overflowed == 0) {
+      Live_SetPlaylistNum(mainActiveClient->localControllerIndex,iVar5);
       if (iVar9 != 0) {
-        uVar14 = Dvar_GetInt_Internal_DebugName(DVARINT_playlistCategory,"playlistCategory");
-        Playlist_GetFiltersForCategory(param_2->localClientNum,uVar14,&local_4b0,&local_4b8);
+        uVar13 = Dvar_GetInt_Internal_DebugName(DVARINT_playlistCategory,"playlistCategory");
+        Playlist_GetFiltersForCategory
+                  (mainActiveClient->localClientNum,uVar13,&local_4b0,&local_4b8);
         Dvar_SetInt_Internal(DVARINT_playlistCategory,local_4e0);
-        Playlist_SetFiltersForCategory(param_2->localClientNum,local_4e0,local_4c8,local_4d0);
+        Playlist_SetFiltersForCategory
+                  (mainActiveClient->localClientNum,local_4e0,local_4c8,local_4d0);
       }
-      GamerProfile_SetPlaylistNum(param_2->localControllerIndex,iVar5);
-      iVar9 = Party_GetSecondaryActiveClient(param_1,&local_4c0);
+      GamerProfile_SetPlaylistNum(mainActiveClient->localControllerIndex,iVar5);
+      iVar9 = Party_GetSecondaryActiveClient(party,&local_4c0);
       if (iVar9 != 0) {
         GamerProfile_SetPlaylistNum(local_4c0.localControllerIndex,iVar5);
       }
       do {
-        uVar14 = param_1->currentEntry + 1 + iVar16 & 0x80000007;
-        if ((int)uVar14 < 0) {
-          uVar14 = (uVar14 - 1 | 0xfffffff8) + 1;
+        uVar13 = party->currentEntry + 1 + iVar14 & 0x80000007;
+        if ((int)uVar13 < 0) {
+          uVar13 = (uVar13 - 1 | 0xfffffff8) + 1;
         }
-        iVar5 = MSG_ReadByte(param_3);
-        iVar16 = iVar16 + 1;
-        param_1->lastEntries[(int)uVar14] = (uchar)iVar5;
-      } while (iVar16 < 8);
-      iVar16 = MSG_ReadByte(param_3);
-      param_1->alternateMap = (uchar)iVar16;
-      iVar16 = MSG_ReadByte(param_3);
-      param_1->randomMap = (uchar)iVar16;
-      if (param_3->overflowed == 0) {
-        iVar16 = Party_GetPlaylistEntry(param_1);
-        if (iVar16 < 0) {
+        iVar5 = MSG_ReadByte(msg);
+        iVar14 = iVar14 + 1;
+        party->lastEntries[(int)uVar13] = (uchar)iVar5;
+      } while (iVar14 < 8);
+      iVar14 = MSG_ReadByte(msg);
+      party->alternateMap = (uchar)iVar14;
+      iVar14 = MSG_ReadByte(msg);
+      party->randomMap = (uchar)iVar14;
+      if (msg->overflowed == 0) {
+        iVar14 = Party_GetPlaylistEntry(party);
+        if (iVar14 < 0) {
 LAB_141ad3741:
           this = Online_ErrorReporting::GetInstancePtr();
           Dvar_GetInt_Internal_DebugName(DVARINT_playlist,"playlist");
           Playlist_GetVersionNumber();
-          pcVar13 = va("version:%d list:%d entry:%d");
-          Online_ErrorReporting::ReportError(this,PARTY_INVALID_PLAYLIST,pcVar13);
+          pcVar12 = va("version:%d list:%d entry:%d");
+          Online_ErrorReporting::ReportError(this,PARTY_INVALID_PLAYLIST,pcVar12);
           return false;
         }
         iVar5 = Dvar_GetInt_Internal_DebugName(DVARINT_playlist,"playlist");
         iVar5 = Playlist_CountEntries(iVar5);
-        if (iVar5 <= iVar16) goto LAB_141ad3741;
+        if (iVar5 <= iVar14) goto LAB_141ad3741;
         bVar2 = Playlist_CanRunRules();
         if (bVar2) {
-          Playlist_RunRules(param_2->localControllerIndex,iVar16);
+          Playlist_RunRules(mainActiveClient->localControllerIndex,iVar14);
         }
         else {
-          param_1->shouldRunPlaylistRules = true;
+          party->shouldRunPlaylistRules = true;
         }
         Party_SetupVoteEntries
-                  ((uint)param_1->lastEntries[param_1->currentEntry],(uint)param_1->alternateMap,
-                   (uint)param_1->randomMap);
-        iVar16 = MSG_ReadByte(param_3);
-        param_1->axisWins = (uchar)iVar16;
-        iVar16 = MSG_ReadByte(param_3);
-        param_1->alliesWins = (uchar)iVar16;
-        iVar16 = MSG_ReadBit(param_3);
-        if (iVar16 == 0) {
+                  ((uint)party->lastEntries[party->currentEntry],(uint)party->alternateMap,
+                   (uint)party->randomMap);
+        iVar14 = MSG_ReadByte(msg);
+        party->axisWins = (uchar)iVar14;
+        iVar14 = MSG_ReadByte(msg);
+        party->alliesWins = (uchar)iVar14;
+        iVar14 = MSG_ReadBit(msg);
+        if (iVar14 == 0) {
           bVar2 = BG_GameStateInfo_BotsCountTowardsGameLaunch();
           if (bVar2) {
             BG_GameStateInfo_DisableGameLaunchWithBots();
@@ -1804,28 +1813,28 @@ LAB_141ad3741:
         }
         goto LAB_141ad34b0;
       }
-      OVar15 = PARTY_MESSAGE_OVERFLOW_PRE_PLAYLIST_RULES;
+      errorCode = PARTY_MESSAGE_OVERFLOW_PRE_PLAYLIST_RULES;
     }
     else {
-      OVar15 = PARTY_MESSAGE_OVERFLOW_PRE_PLAYLIST_SET;
+      errorCode = PARTY_MESSAGE_OVERFLOW_PRE_PLAYLIST_SET;
     }
   }
   else {
 LAB_141ad34b0:
-    iVar16 = MSG_ReadBit(param_3);
-    Party_SetUsesMLGRules(param_1,(uint)(iVar16 != 0));
-    if ((bVar17) && (param_4->usingRecipe != 0)) {
-      iVar16 = MSG_ReadLong(param_3);
-      param_4->fromSnapTime = iVar16;
-      iVar16 = MSG_ReadLong(param_3);
-      param_4->toSnapTime = iVar16;
-      uVar14 = MSG_ReadLong(param_3);
-      param_4->fromSnapChecksum = uVar14;
-      uVar14 = MSG_ReadShort(param_3);
-      param_4->gametypeIndex = uVar14;
+    iVar14 = MSG_ReadBit(msg);
+    Party_SetUsesMLGRules(party,(uint)(iVar14 != 0));
+    if ((bVar15) && (record->usingRecipe != 0)) {
+      iVar14 = MSG_ReadLong(msg);
+      record->fromSnapTime = iVar14;
+      iVar14 = MSG_ReadLong(msg);
+      record->toSnapTime = iVar14;
+      uVar13 = MSG_ReadLong(msg);
+      record->fromSnapChecksum = uVar13;
+      uVar13 = MSG_ReadShort(msg);
+      record->gametypeIndex = uVar13;
     }
-    iVar16 = MSG_ReadByte(param_3);
-    Party_SetUIRoot(param_1,(PartyUIRoot)iVar16);
+    iVar14 = MSG_ReadByte(msg);
+    Party_SetUIRoot(party,(PartyUIRoot)iVar14);
     pdVar1 = DVARBOOL_always_set_private_party_ui_root;
     if (DVARBOOL_always_set_private_party_ui_root == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1834,14 +1843,14 @@ LAB_141ad34b0:
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_always_set_private_party_ui_root);
     if ((pdVar1->current).enabled != false) {
-      Party_SetUIRoot(&g_partyData,(PartyUIRoot)iVar16);
+      Party_SetUIRoot(&g_partyData,(PartyUIRoot)iVar14);
     }
-    iVar16 = MSG_ReadLong(param_3);
-    Party_SetMapPackFlags(param_1,iVar16);
-    MSG_ReadData(param_3,0x30,local_488,0x30);
-    XUID::Deserialize(&param_1->ps4PlatformHostXUID,param_3);
-    MSG_ReadData(param_3,0x10,&local_498,0x10);
-    XUID::Deserialize(&param_1->xb3PlatformHostXUID,param_3);
+    iVar14 = MSG_ReadLong(msg);
+    Party_SetMapPackFlags(party,iVar14);
+    MSG_ReadData(msg,0x30,local_488,0x30);
+    XUID::Deserialize(&party->ps4PlatformHostXUID,msg);
+    MSG_ReadData(msg,0x10,&local_498,0x10);
+    XUID::Deserialize(&party->xb3PlatformHostXUID,msg);
     local_4a8.Data1 = local_498.Data1;
     local_4a8.Data2 = local_498.Data2;
     local_4a8.Data3 = local_498.Data3;
@@ -1853,45 +1862,45 @@ LAB_141ad34b0:
     local_4a8.Data4[5] = local_498.Data4[5];
     local_4a8.Data4[6] = local_498.Data4[6];
     local_4a8.Data4[7] = local_498.Data4[7];
-    Party_SetXb3SessionId(param_1,&local_4a8);
-    bVar17 = Party_IsPrivateParty(param_1);
-    if (bVar17) {
-      Party_ReadPrivatePartyChatData(param_1,param_3);
+    Party_SetXb3SessionId(party,&local_4a8);
+    bVar15 = Party_IsPrivateParty(party);
+    if (bVar15) {
+      Party_ReadPrivatePartyChatData(party,msg);
     }
-    Party_SetGameFlags(param_1,uVar6 & 0xffffcfff);
-    uVar14 = Party_GetGameFlags(param_1);
-    if (uVar14 != (uVar6 & 0xffffcfff)) {
-      Party_GetGameFlags(param_1);
+    Party_SetGameFlags(party,uVar6 & 0xffffcfff);
+    uVar13 = Party_GetGameFlags(party);
+    if (uVar13 != (uVar6 & 0xffffcfff)) {
+      Party_GetGameFlags(party);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x56a,
                          ASSERT_TYPE_ASSERT,"( Party_GetGameFlags( party ) ) == ( sessionFlags )",
                          "%s == %s\n\t%i, %i");
     }
-    bVar17 = Session_IsValid(param_1->session);
-    if (!bVar17) {
+    bVar15 = Session_IsValid(party->session);
+    if (!bVar15) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x56c,
                          ASSERT_TYPE_ASSERT,"(Session_IsValid( party->session ))","%s");
     }
-    if (param_3->overflowed == 0) {
-      Party_SetNumGameSlots(param_1,iVar4);
+    if (msg->overflowed == 0) {
+      Party_SetNumGameSlots(party,iVar4);
       Dvar_SetInt_Internal(DVARINT_party_maxplayers,iVar4);
       Dvar_SetInt_Internal(DVARINT_ui_maxclients,iVar4);
-      lVar12 = MSG_ReadBits(param_3,2);
-      Party_SetPrivacySetting(param_1,(PartyPrivacySetting)lVar12);
-      iVar16 = MSG_ReadBit(param_3);
-      param_1->iscrossplayParty = iVar16 != 0;
-      iVar16 = MSG_ReadBit(param_3);
-      bVar17 = iVar16 != 0;
-      iVar16 = Dvar_GetInt_Internal_DebugName
+      lVar11 = MSG_ReadBits(msg,2);
+      Party_SetPrivacySetting(party,(PartyPrivacySetting)lVar11);
+      iVar14 = MSG_ReadBit(msg);
+      party->iscrossplayParty = iVar14 != 0;
+      iVar14 = MSG_ReadBit(msg);
+      bVar15 = iVar14 != 0;
+      iVar14 = Dvar_GetInt_Internal_DebugName
                          (DVARINT_online_party_host_crossplay_change_toast_display_mode,
                           "online_party_host_crossplay_change_toast_display_mode");
-      if ((((iVar16 != 0) &&
+      if ((((iVar14 != 0) &&
            (bVar2 = Dvar_GetBool_Internal_DebugName(DVARBOOL_onlinegame,"onlinegame"), bVar2)) &&
           (s_haveShownToastAtleastOnceAfterJoin != false)) &&
-         ((bVar2 = Party_IsPrivateParty(param_1), bVar2 &&
-          (bVar2 = Party_GetCrossplayEnabled(param_1), bVar2 != bVar17)))) {
-        if (s_crossplaySettingOfLastWarningToastShown == bVar17) {
+         ((bVar2 = Party_IsPrivateParty(party), bVar2 &&
+          (bVar2 = Party_GetCrossplayEnabled(party), bVar2 != bVar15)))) {
+        if (s_crossplaySettingOfLastWarningToastShown == bVar15) {
           s_shouldTryShowToastForPartyHostChangingCrossplaySetting = false;
         }
         else {
@@ -1899,26 +1908,26 @@ LAB_141ad34b0:
           s_shouldTryShowToastForPartyHostChangingCrossplaySetting = true;
         }
       }
-      Party_SetCrossplayEnabled(param_1,bVar17);
-      iVar16 = MSG_ReadBit(param_3);
-      Party_SetPlatformSessionHandledByHost(param_1,PLATFORM_PS4,iVar16 != 0);
-      iVar16 = MSG_ReadBit(param_3);
-      Party_SetPlatformSessionHandledByHost(param_1,PLATFORM_XB3,iVar16 != 0);
-      iVar16 = MSG_ReadBit(param_3);
-      param_1->inviteJoinsDisabledForNoJIP = iVar16 != 0;
-      iVar16 = MSG_ReadBit(param_3);
-      param_1->restrictsF2PUsers = iVar16 != 0;
+      Party_SetCrossplayEnabled(party,bVar15);
+      iVar14 = MSG_ReadBit(msg);
+      Party_SetPlatformSessionHandledByHost(party,PLATFORM_PS4,iVar14 != 0);
+      iVar14 = MSG_ReadBit(msg);
+      Party_SetPlatformSessionHandledByHost(party,PLATFORM_XB3,iVar14 != 0);
+      iVar14 = MSG_ReadBit(msg);
+      party->inviteJoinsDisabledForNoJIP = iVar14 != 0;
+      iVar14 = MSG_ReadBit(msg);
+      party->restrictsF2PUsers = iVar14 != 0;
       return true;
     }
-    OVar15 = PARTY_MESSAGE_OVERFLOW_PRE_SESSION;
+    errorCode = PARTY_MESSAGE_OVERFLOW_PRE_SESSION;
   }
-  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,OVar15,(char *)0x0);
-  bVar17 = Dvar_GetBool_Internal_DebugName
+  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,errorCode,(char *)0x0);
+  bVar15 = Dvar_GetBool_Internal_DebugName
                      (DVARBOOL_online_should_com_error_on_party_state_parsing_failures,
                       "online_should_com_error_on_party_state_parsing_failures");
-  bVar17 = !bVar17;
+  bVar15 = !bVar15;
 LAB_141ad3710:
-  if (!bVar17) {
+  if (!bVar15) {
     Live_ThrowError(ERR_DROP,
                     "PartyStateParseError -> Please generate a dump and attach to JIRA - IWH-115809"
                    );
@@ -1937,42 +1946,42 @@ LAB_141ad3710:
 
 int __cdecl
 PartyClient_ParseMemberListFromPacket
-          (PartyData *param_1,PartyActiveClient *param_2,int param_3,msg_t *param_4,
-          PartyStateReadRecord *param_5)
+          (PartyData *party,PartyActiveClient *mainActiveClient,int partNum,msg_t *msg,
+          PartyStateReadRecord *record)
 
 {
-  PartyMember *_Dst;
+  PartyMember *member;
   uint *puVar1;
   undefined8 *puVar2;
   SessionData *pSVar3;
   undefined1 auVar4 [16];
-  PartyData *pPVar5;
-  PartyActiveClient *pPVar6;
-  bool bVar7;
-  netsrc_t nVar8;
-  int iVar9;
-  int iVar10;
-  uint uVar11;
-  uint uVar12;
-  LocalClientNum_t LVar13;
-  Type TVar14;
-  XUID XVar15;
-  long64 lVar16;
-  ulonglong uVar17;
-  long64 lVar18;
-  Online_BlockList *pOVar19;
-  ulong64 uVar20;
+  PartyData *party_00;
+  PartyActiveClient *pPVar5;
+  bool bVar6;
+  netsrc_t localNetId;
+  int iVar7;
+  int iVar8;
+  uint memberIndex;
+  uint uVar9;
+  LocalClientNum_t LVar10;
+  Type type;
+  XUID xuid;
+  long64 lVar11;
+  ulonglong uVar12;
+  long64 lVar13;
+  Online_BlockList *pOVar14;
+  ulong64 uVar15;
   NetConnection *this;
   Online_InvitationManager *this_00;
-  longlong lVar21;
-  undefined8 *puVar22;
-  char *pcVar23;
-  uchar *puVar24;
-  longlong lVar25;
-  undefined1 *puVar26;
-  int *piVar27;
-  char cVar28;
-  uint uVar29;
+  longlong lVar16;
+  undefined8 *puVar17;
+  char *pcVar18;
+  uchar *puVar19;
+  longlong lVar20;
+  undefined1 *puVar21;
+  int *piVar22;
+  char cVar23;
+  uint uVar24;
   undefined1 auStackY_288 [32];
   XUID local_238;
   uint local_230 [2];
@@ -1999,10 +2008,10 @@ PartyClient_ParseMemberListFromPacket
   
   local_1d8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_288;
-  local_1f8 = param_5;
-  local_228 = param_4;
-  local_220 = param_1;
-  local_208 = param_2;
+  local_1f8 = record;
+  local_228 = msg;
+  local_220 = party;
+  local_208 = mainActiveClient;
   XUID::XUID(&local_238);
   XUID::XUID(&local_218);
   bdSecurityID::bdSecurityID(local_1b8);
@@ -2039,17 +2048,17 @@ PartyClient_ParseMemberListFromPacket
   local_68[0x1e] = '\0';
   local_68[0x1f] = '\0';
   memset(local_e8,0,0x80);
-  if (param_5 == (PartyStateReadRecord *)0x0) {
+  if (record == (PartyStateReadRecord *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x5c0,
                        ASSERT_TYPE_ASSERT,"(record)","%s");
   }
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x5c1,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->partyMembersBits < 1) {
+  if (party->partyMembersBits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x5c2,
                        ASSERT_TYPE_ASSERT,"( ( party->partyMembersBits > 0 ) )",
@@ -2058,167 +2067,167 @@ PartyClient_ParseMemberListFromPacket
   Com_Printf(0x19,
              "[%s] Parsing member list from party state packet. Expecting %i members, %i parsed so far.\n"
             );
-  iVar9 = MSG_ReadLong(param_4);
-  if (iVar9 != 0x66) {
-    MSG_ReadLong(param_4);
+  iVar7 = MSG_ReadLong(msg);
+  if (iVar7 != 0x66) {
+    MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x5c6,
                        ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( 102 )","%s == %s\n\t%i, %i")
     ;
   }
-  iVar9 = MSG_GetUsedBitCount(param_4);
-  iVar10 = MSG_ReadLong(param_4);
-  if (iVar10 != iVar9) {
-    MSG_ReadLong(param_4);
+  iVar7 = MSG_GetUsedBitCount(msg);
+  iVar8 = MSG_ReadLong(msg);
+  if (iVar8 != iVar7) {
+    MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x5c7,
                        ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( bits )","%s == %s\n\t%i, %i"
                       );
   }
-  iVar9 = 1;
-  if (param_5->membersParsed != param_5->totalMembers) {
-    uVar11 = param_5->lastMemberIndex;
-    uVar29 = param_5->lastMemberIndex;
-    if (param_5->membersParsed < param_5->totalMembers) {
+  iVar7 = 1;
+  if (record->membersParsed != record->totalMembers) {
+    memberIndex = record->lastMemberIndex;
+    uVar24 = record->lastMemberIndex;
+    if (record->membersParsed < record->totalMembers) {
       do {
-        uVar11 = uVar29;
-        if (param_4->readcount == param_4->splitSize + param_4->cursize) break;
-        uVar11 = MSG_ReadByte(param_4);
-        if (199 < (int)uVar11) {
+        memberIndex = uVar24;
+        if (msg->readcount == msg->splitSize + msg->cursize) break;
+        memberIndex = MSG_ReadByte(msg);
+        if (199 < (int)memberIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                              0x5d4,ASSERT_TYPE_ASSERT,"(memberIndex < 200)","%s");
         }
-        uVar12 = MSG_ReadLong(param_4);
-        if (uVar12 != uVar11) {
-          MSG_ReadLong(param_4);
+        uVar9 = MSG_ReadLong(msg);
+        if (uVar9 != memberIndex) {
+          MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                              0x5d6,ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( memberIndex )",
                              "%s == %s\n\t%i, %i");
         }
-        iVar9 = MSG_GetUsedBitCount(param_4);
-        iVar10 = MSG_ReadLong(param_4);
-        if (iVar10 != iVar9) {
-          MSG_ReadLong(param_4);
+        iVar7 = MSG_GetUsedBitCount(msg);
+        iVar8 = MSG_ReadLong(msg);
+        if (iVar8 != iVar7) {
+          MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                              0x5d7,ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( bits )",
                              "%s == %s\n\t%i, %i");
         }
-        if ((int)uVar11 <= (int)uVar29) {
+        if ((int)memberIndex <= (int)uVar24) {
           Com_PrintError(0x19,
                          "[%s] Invalid memberIndex %i in ParsePartyState - index is <= last parsed index %d\n"
                         );
           break;
         }
-        iVar9 = uVar29 + 1;
-        if (iVar9 < (int)uVar11) {
-          puVar24 = &param_1->partyMembers[iVar9].status;
+        iVar7 = uVar24 + 1;
+        if (iVar7 < (int)memberIndex) {
+          puVar19 = &party->partyMembers[iVar7].status;
           do {
-            if (199 < iVar9) {
+            if (199 < iVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                  0x5e4,ASSERT_TYPE_ASSERT,"(lastMemberIndex < 200)","%s");
             }
-            if ((int)uVar11 <= iVar9) {
+            if ((int)memberIndex <= iVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                  0x5e5,ASSERT_TYPE_ASSERT,"(memberIndex > lastMemberIndex)","%s");
             }
-            if (*puVar24 != '\0') {
+            if (*puVar19 != '\0') {
               Com_Printf(0x19,
                          "[%s] Removing player at index \'%i\' because he is not in the last member list.\n"
                         );
-              PartyClient_RemovePartyMember(param_1,iVar9);
+              PartyClient_RemovePartyMember(party,iVar7);
             }
-            iVar9 = iVar9 + 1;
-            puVar24 = puVar24 + 0x1f8;
-            param_4 = local_228;
-          } while (iVar9 < (int)uVar11);
+            iVar7 = iVar7 + 1;
+            puVar19 = puVar19 + 0x1f8;
+            msg = local_228;
+          } while (iVar7 < (int)memberIndex);
         }
-        lVar25 = (longlong)(int)uVar11;
-        lVar21 = (longlong)&param_1->migrateData + lVar25 * 0x1f8 + -8;
-        _Dst = (PartyMember *)(lVar21 + 0x890);
-        local_200 = lVar21;
-        if (0xff < uVar11) {
+        lVar20 = (longlong)(int)memberIndex;
+        lVar16 = (longlong)&party->migrateData + lVar20 * 0x1f8 + -8;
+        member = (PartyMember *)(lVar16 + 0x890);
+        local_200 = lVar16;
+        if (0xff < memberIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar1 = (local_1f8->membersParsedMask).array + (uVar11 >> 5);
-        *puVar1 = *puVar1 | 0x80000000U >> ((byte)uVar11 & 0x1f);
+        puVar1 = (local_1f8->membersParsedMask).array + (memberIndex >> 5);
+        *puVar1 = *puVar1 | 0x80000000U >> ((byte)memberIndex & 0x1f);
         local_1f8->membersParsed = local_1f8->membersParsed + 1;
-        iVar9 = MSG_ReadBit(param_4);
-        if (iVar9 == 0) {
-          iVar9 = Party_IsMemberAway(_Dst);
-          if ((iVar9 == 0) &&
-             ((bVar7 = Party_FindMemberByXUID_Internal
-                                 (param_1,(XUID)*(ulong64 *)(lVar21 + 0xa30),(int *)local_230),
-              !bVar7 || (local_230[0] != uVar11)))) {
+        iVar7 = MSG_ReadBit(msg);
+        if (iVar7 == 0) {
+          iVar7 = Party_IsMemberAway(member);
+          if ((iVar7 == 0) &&
+             ((bVar6 = Party_FindMemberByXUID_Internal
+                                 (party,(XUID)*(ulong64 *)(lVar16 + 0xa30),(int *)local_230), !bVar6
+              || (local_230[0] != memberIndex)))) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                0x5f9,ASSERT_TYPE_ASSERT,
                                "(memberIsAway || (Party_FindMemberByXUID_Internal( party, partyMember->playerUID, &foundMember ) && (foundMember == memberIndex)))"
                                ,"%s\n\t%d != %d");
           }
-          iVar9 = MSG_GetUsedBitCount(param_4);
-          iVar10 = MSG_ReadLong(param_4);
-          if (iVar10 != iVar9) {
-            MSG_ReadLong(param_4);
+          iVar7 = MSG_GetUsedBitCount(msg);
+          iVar8 = MSG_ReadLong(msg);
+          if (iVar8 != iVar7) {
+            MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                0x5fc,ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( bits )",
                                "%s == %s\n\t%i, %i");
           }
-          iVar9 = Party_IsMemberDataAvailable(_Dst);
-          if (iVar9 == 0) {
+          iVar7 = Party_IsMemberDataAvailable(member);
+          if (iVar7 == 0) {
             Com_Printf(0x19,
                        "[%s] Host told us that client %i did not change, but we don\'t know about him!\n"
                       );
-            iVar9 = 0;
+            iVar7 = 0;
             goto LAB_141ad22ff;
           }
         }
         else {
-          iVar9 = MSG_GetUsedBitCount(param_4);
-          iVar10 = MSG_ReadLong(param_4);
-          if (iVar10 != iVar9) {
-            MSG_ReadLong(param_4);
+          iVar7 = MSG_GetUsedBitCount(msg);
+          iVar8 = MSG_ReadLong(msg);
+          if (iVar8 != iVar7) {
+            MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                0x604,ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( bits )",
                                "%s == %s\n\t%i, %i");
           }
-          iVar9 = MSG_ReadBit(param_4);
-          if (iVar9 != 0) {
-            if (0x1f < (int)uVar11) {
+          iVar7 = MSG_ReadBit(msg);
+          if (iVar7 != 0) {
+            if (0x1f < (int)memberIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                  0x609,ASSERT_TYPE_ASSERT,"(memberIndex < 32)","%s");
             }
-            iVar9 = MSG_ReadLong(param_4);
-            if ((int)uVar11 < 0x20) {
-              local_e8[lVar25] = iVar9;
-              local_68[lVar25] = '\x01';
+            iVar7 = MSG_ReadLong(msg);
+            if ((int)memberIndex < 0x20) {
+              local_e8[lVar20] = iVar7;
+              local_68[lVar20] = '\x01';
             }
           }
-          iVar9 = MSG_GetUsedBitCount(param_4);
-          iVar10 = MSG_ReadLong(param_4);
-          if (iVar10 != iVar9) {
-            MSG_ReadLong(param_4);
+          iVar7 = MSG_GetUsedBitCount(msg);
+          iVar8 = MSG_ReadLong(msg);
+          if (iVar8 != iVar7) {
+            MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                0x613,ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( bits )",
                                "%s == %s\n\t%i, %i");
           }
-          iVar9 = MSG_ReadBit(param_4);
-          if (iVar9 == 0) {
-            iVar9 = MSG_GetUsedBitCount(param_4);
-            iVar10 = MSG_ReadLong(param_4);
-            if (iVar10 != iVar9) {
-              MSG_ReadLong(param_4);
+          iVar7 = MSG_ReadBit(msg);
+          if (iVar7 == 0) {
+            iVar7 = MSG_GetUsedBitCount(msg);
+            iVar8 = MSG_ReadLong(msg);
+            if (iVar8 != iVar7) {
+              MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                  0x6e3,ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( bits )",
@@ -2226,74 +2235,74 @@ PartyClient_ParseMemberListFromPacket
             }
           }
           else {
-            iVar9 = MSG_GetUsedBitCount(param_4);
-            iVar10 = MSG_ReadLong(param_4);
-            if (iVar10 != iVar9) {
-              MSG_ReadLong(param_4);
+            iVar7 = MSG_GetUsedBitCount(msg);
+            iVar8 = MSG_ReadLong(msg);
+            if (iVar8 != iVar7) {
+              MSG_ReadLong(msg);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                  0x618,ASSERT_TYPE_ASSERT,"( MSG_ReadLong( msg ) ) == ( bits )",
                                  "%s == %s\n\t%i, %i");
             }
-            iVar9 = Party_IsMemberDataAvailable(_Dst);
-            if (iVar9 == 0) {
-              XVar15 = XUID::NullXUID();
+            iVar7 = Party_IsMemberDataAvailable(member);
+            if (iVar7 == 0) {
+              xuid = XUID::NullXUID();
             }
             else {
-              local_1f0.m_id = *(ulong64 *)(lVar21 + 0xa30);
-              XVar15.m_id = (ulong64)&local_1f0;
+              local_1f0.m_id = *(ulong64 *)(lVar16 + 0xa30);
+              xuid.m_id = (ulong64)&local_1f0;
             }
-            XUID::operator=(&local_218,(XUID *)XVar15.m_id);
-            local_1b8[0].ab = *&(_Dst->info).privatePartyId.ab;
-            lVar16 = MSG_ReadBits(param_4,2);
-            if (0xffffffff < lVar16 + 0x80000000U) {
+            XUID::operator=(&local_218,(XUID *)xuid.m_id);
+            local_1b8[0].ab = *&(member->info).privatePartyId.ab;
+            lVar11 = MSG_ReadBits(msg,2);
+            if (0xffffffff < lVar11 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            uVar17 = MSG_ReadBits(param_4,3);
-            if (((longlong)uVar17 < 0) || (0xff < uVar17)) {
+            uVar12 = MSG_ReadBits(msg,3);
+            if (((longlong)uVar12 < 0) || (0xff < uVar12)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            iVar9 = MSG_ReadBit(param_4);
-            *(uint *)(lVar21 + 0xa40) = (uint)(iVar9 != 0);
-            XUID::Deserialize(&local_238,param_4);
-            uVar29 = param_1->lobbyFlags >> 10 & 0xffffff01;
-            local_210 = uVar29;
-            bVar7 = XUID::operator!=(&local_238,&local_218);
-            if ((bVar7) && (bVar7 = XUID::IsValid(&local_218), bVar7)) {
-              bVar7 = true;
+            iVar7 = MSG_ReadBit(msg);
+            *(uint *)(lVar16 + 0xa40) = (uint)(iVar7 != 0);
+            XUID::Deserialize(&local_238,msg);
+            uVar24 = party->lobbyFlags >> 10 & 0xffffff01;
+            local_210 = uVar24;
+            bVar6 = XUID::operator!=(&local_238,&local_218);
+            if ((bVar6) && (bVar6 = XUID::IsValid(&local_218), bVar6)) {
+              bVar6 = true;
             }
             else {
-              bVar7 = false;
+              bVar6 = false;
             }
-            if ((char)uVar29 == '\0') {
-              if (bVar7) {
+            if ((char)uVar24 == '\0') {
+              if (bVar6) {
 LAB_141ad168e:
                 XUID::ToDevString(&local_218);
                 XUID::ToDevString(&local_238);
                 Com_DPrintf(0x19,
                             "Removing player at index \'%i\' because the new XUID \'%s\' doesn\'t match the old value \'%s\'.\n"
                            );
-                if (199 < (int)uVar11) {
+                if (199 < (int)memberIndex) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp"
                                      ,0x62b,ASSERT_TYPE_ASSERT,"(memberIndex < 200)","%s");
                 }
-                PartyClient_RemovePartyMember(param_1,uVar11);
+                PartyClient_RemovePartyMember(party,memberIndex);
               }
             }
-            else if ((bVar7) &&
-                    (bVar7 = Party_FindMemberByXUID_Internal(param_1,local_218,(int *)local_230),
-                    !bVar7)) goto LAB_141ad168e;
-            iVar9 = MSG_ReadBit(param_4);
-            if (iVar9 == 0) {
-              bVar7 = PeerMesh_IsEnabled(param_1);
-              if (bVar7) {
+            else if ((bVar6) &&
+                    (bVar6 = Party_FindMemberByXUID_Internal(party,local_218,(int *)local_230),
+                    !bVar6)) goto LAB_141ad168e;
+            iVar7 = MSG_ReadBit(msg);
+            if (iVar7 == 0) {
+              bVar6 = PeerMesh_IsEnabled(party);
+              if (bVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp"
                                    ,0x635,ASSERT_TYPE_ASSERT,"(!PeerMesh_IsEnabled( party ))",
@@ -2302,45 +2311,45 @@ LAB_141ad168e:
               XNADDR::Clear(&local_1a8);
             }
             else {
-              MSG_ReadData(param_4,0x54,&local_1a8,0x54);
+              MSG_ReadData(msg,0x54,&local_1a8,0x54);
             }
-            bVar7 = Live_XUIDIsLocalPlayer(local_238);
-            if (bVar7) {
+            bVar6 = Live_XUIDIsLocalPlayer(local_238);
+            if (bVar6) {
               NET_GetLocalXnaddr(&local_148);
               XNADDR::operator=(&local_1a8,&local_148);
             }
-            lVar18 = MSG_ReadBits(param_4,param_1->partyMembersBits);
-            if (0xffffffff < lVar18 + 0x80000000U) {
+            lVar13 = MSG_ReadBits(msg,party->partyMembersBits);
+            if (0xffffffff < lVar13 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            *(int *)(lVar21 + 0xa1c) = (int)lVar18;
-            lVar18 = MSG_ReadBits(param_4,8);
-            if (0xffffffff < lVar18 + 0x80000000U) {
+            *(int *)(lVar16 + 0xa1c) = (int)lVar13;
+            lVar13 = MSG_ReadBits(msg,8);
+            if (0xffffffff < lVar13 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            *(int *)(lVar21 + 0xa20) = (int)lVar18;
-            lVar18 = MSG_ReadBits(param_4,6);
-            if (0xffffffff < lVar18 + 0x80000000U) {
+            *(int *)(lVar16 + 0xa20) = (int)lVar13;
+            lVar13 = MSG_ReadBits(msg,6);
+            if (0xffffffff < lVar13 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            *(int *)(lVar21 + 0xa24) = (int)lVar18 + -1;
-            MSG_ReadData(param_4,2,(void *)(lVar21 + 0xa28),2);
-            iVar9 = MSG_ReadByte(param_4);
-            *(int *)(lVar21 + 0xa2c) = iVar9;
-            iVar9 = MSG_ReadByte(param_4);
-            *(char *)(lVar21 + 0xa2b) = (char)iVar9;
-            uVar29 = MSG_ReadByte(param_4);
-            cVar28 = (char)uVar17;
-            if ((cVar28 != '\x06') && (1 < uVar29)) {
+            *(int *)(lVar16 + 0xa24) = (int)lVar13 + -1;
+            MSG_ReadData(msg,2,(void *)(lVar16 + 0xa28),2);
+            iVar7 = MSG_ReadByte(msg);
+            *(int *)(lVar16 + 0xa2c) = iVar7;
+            iVar7 = MSG_ReadByte(msg);
+            *(char *)(lVar16 + 0xa2b) = (char)iVar7;
+            uVar24 = MSG_ReadByte(msg);
+            cVar23 = (char)uVar12;
+            if ((cVar23 != '\x06') && (1 < uVar24)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                  0x650,ASSERT_TYPE_ASSERT,
@@ -2348,95 +2357,95 @@ LAB_141ad168e:
                                  "remoteLocalNetID doesn\'t index NS_MAXCLIENTS\n\t%i not in [0, %i)"
                                 );
             }
-            memset(_Dst,0,0xb8);
-            Party_ReadMemberInfo(param_4,(ClientAuthoritativeMemberInfo *)_Dst,local_238);
-            if (param_4->overflowed != 0) {
+            memset(member,0,0xb8);
+            Party_ReadMemberInfo(msg,(ClientAuthoritativeMemberInfo *)member,local_238);
+            if (msg->overflowed != 0) {
               Com_Printf(0x19,"[%s] Invalid packet while reading member %i info of party state.\n");
-              iVar9 = 0;
+              iVar7 = 0;
               goto LAB_141ad22ff;
             }
-            iVar9 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,"leavelobbyblockedplayerwarning");
-            if (iVar9 == 0) {
-              pOVar19 = Online_BlockList::GetInstance();
-              pPVar6 = local_208;
-              bVar7 = Online_BlockList::IsBlocked(pOVar19,local_208->localControllerIndex,local_238)
+            iVar7 = LUI_IsMenuOpenAndVisible(LOCAL_CLIENT_0,"leavelobbyblockedplayerwarning");
+            if (iVar7 == 0) {
+              pOVar14 = Online_BlockList::GetInstance();
+              pPVar5 = local_208;
+              bVar6 = Online_BlockList::IsBlocked(pOVar14,local_208->localControllerIndex,local_238)
               ;
-              if (bVar7) {
-                LVar13 = CL_Mgr_GetClientFromController(pPVar6->localControllerIndex);
-                LUI_OpenMenu(LVar13,"leavelobbyblockedplayerwarning",1,0,1);
-                pOVar19 = Online_BlockList::GetInstance();
+              if (bVar6) {
+                LVar10 = CL_Mgr_GetClientFromController(pPVar5->localControllerIndex);
+                LUI_OpenMenu(LVar10,"leavelobbyblockedplayerwarning",1,0,1);
+                pOVar14 = Online_BlockList::GetInstance();
                 Online_BlockList::NotifyBlockedPlayer
-                          (pOVar19,pPVar6->localControllerIndex,local_238);
+                          (pOVar14,pPVar5->localControllerIndex,local_238);
               }
             }
-            bVar7 = XUID::IsValid(&local_238);
-            if (!bVar7) {
+            bVar6 = XUID::IsValid(&local_238);
+            if (!bVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                  0x671,ASSERT_TYPE_ASSERT,"(xuid.IsValid())","%s");
             }
-            XUID::operator=((XUID *)(lVar21 + 0xa30),&local_238);
-            if (2 < (int)lVar16 - 1U) {
+            XUID::operator=((XUID *)(lVar16 + 0xa30),&local_238);
+            if (2 < (int)lVar11 - 1U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                  0x675,ASSERT_TYPE_ASSERT,
                                  "( ( natType > 0 && natType <= XONLINE_NAT_STRICT ) )",
                                  "( natType ) = %i");
             }
-            *(int *)(lVar21 + 0x9b8) = (int)lVar16;
-            *(char *)(lVar21 + 0xa2a) = cVar28;
-            iVar9 = Live_GetPortForLocalXUID(local_238);
-            pPVar5 = local_220;
-            if (-1 < iVar9) {
-              iVar10 = Party_IsControllerAnActiveClient(local_220,iVar9);
-              if (iVar10 == 0) {
+            *(int *)(lVar16 + 0x9b8) = (int)lVar11;
+            *(char *)(lVar16 + 0xa2a) = cVar23;
+            iVar7 = Live_GetPortForLocalXUID(local_238);
+            party_00 = local_220;
+            if (-1 < iVar7) {
+              iVar8 = Party_IsControllerAnActiveClient(local_220,iVar7);
+              if (iVar8 == 0) {
                 XUID::ToDevString(&local_238);
                 Com_Printf(0x19,
                            "[%s] Received a local player XUID (%s) but its controller (%i) is not active.\n"
                           );
               }
               else {
-                if (cVar28 != '\x05') {
+                if (cVar23 != '\x05') {
                   Com_Printf(0x19,
                              "[%s] Host thinks one of our local clients is not fully present, which is normal since we won\'t be until after we ack this player state. We will override this as we know we\'re here. This is bad if it happens a lot\n"
                             );
-                  *(undefined1 *)(lVar21 + 0xa2a) = 5;
+                  *(undefined1 *)(lVar16 + 0xa2a) = 5;
                 }
                 bdSecurityID::bdSecurityID(&local_1c8);
                 Party_GetOurPrivatePartyId(&local_1c8);
-                bVar7 = bdSecurityID::operator!=(&local_1c8,(bdSecurityID *)_Dst);
-                if (bVar7) {
+                bVar6 = bdSecurityID::operator!=(&local_1c8,(bdSecurityID *)member);
+                if (bVar6) {
                   XUID::ToDevString(&local_238);
                   Com_Printf(0x19,
                              "[%s] Host has out of date information about our private party Id. He may not be up to date with our migration. This is normal if the party host just dropped. XUID %s. Controller %i.\n"
                             );
                 }
-                if (*(char *)(lVar21 + 0x944) != '\0') {
-                  Party_SetLocalMLGFollowerIndex(pPVar5,iVar9,*(int *)(lVar21 + 0x924));
-                  Party_SetLocalMLGFollower(pPVar5,iVar9,*(int *)(lVar21 + 0x920));
-                  Party_SetDesiredTeamSelection(pPVar5,iVar9,*(int *)(lVar21 + 0xa20));
+                if (*(char *)(lVar16 + 0x944) != '\0') {
+                  Party_SetLocalMLGFollowerIndex(party_00,iVar7,*(int *)(lVar16 + 0x924));
+                  Party_SetLocalMLGFollower(party_00,iVar7,*(int *)(lVar16 + 0x920));
+                  Party_SetDesiredTeamSelection(party_00,iVar7,*(int *)(lVar16 + 0xa20));
                 }
                 bdSecurityID::~bdSecurityID(&local_1c8);
               }
             }
-            bVar7 = XUID::operator==(&local_218,&local_238);
-            param_1 = local_220;
-            if (bVar7) {
-              bVar7 = Party_FindMemberByXUID_Internal(local_220,local_238,(int *)local_230);
-              if ((!bVar7) || (local_230[0] != uVar11)) {
+            bVar6 = XUID::operator==(&local_218,&local_238);
+            party = local_220;
+            if (bVar6) {
+              bVar6 = Party_FindMemberByXUID_Internal(local_220,local_238,(int *)local_230);
+              if ((!bVar6) || (local_230[0] != memberIndex)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp"
                                    ,0x69f,ASSERT_TYPE_ASSERT,
                                    "(Party_FindMemberByXUID_Internal( party, xuid, &foundMember ) && (foundMember == memberIndex))"
                                    ,"%s\n\t%d != %d");
               }
-              param_4 = local_228;
-              if (local_1b8[0].ab != *&(_Dst->info).privatePartyId.ab) {
+              msg = local_228;
+              if (local_1b8[0].ab != *&(member->info).privatePartyId.ab) {
                 bdSecurityID::bdSecurityID(&local_1c0);
                 Party_GetOurPrivatePartyId(&local_1c0);
-                bVar7 = Live_XUIDIsLocalPlayer(local_238);
-                if ((bVar7) &&
-                   (bVar7 = bdSecurityID::operator==(&local_1c0,(bdSecurityID *)_Dst), !bVar7)) {
+                bVar6 = Live_XUIDIsLocalPlayer(local_238);
+                if ((bVar6) &&
+                   (bVar6 = bdSecurityID::operator==(&local_1c0,(bdSecurityID *)member), !bVar6)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp"
                                      ,0x6a8,ASSERT_TYPE_ASSERT,
@@ -2445,16 +2454,16 @@ LAB_141ad168e:
                                      "%s\n\tHost has the wrong information about our private party Id"
                                     );
                 }
-                Party_CheckUpdatedPartyMemberPartyId(param_1,local_208->localControllerIndex,uVar11)
-                ;
+                Party_CheckUpdatedPartyMemberPartyId
+                          (party,local_208->localControllerIndex,memberIndex);
                 bdSecurityID::~bdSecurityID(&local_1c0);
-                param_4 = local_228;
+                msg = local_228;
               }
             }
             else {
               if (((char)local_210 == '\0') &&
-                 (bVar7 = Party_FindMemberByXUID_Internal(pPVar5,local_238,(int *)local_230), bVar7)
-                 ) {
+                 (bVar6 = Party_FindMemberByXUID_Internal(party_00,local_238,(int *)local_230),
+                 bVar6)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp"
                                    ,0x6b1,ASSERT_TYPE_ASSERT,
@@ -2463,170 +2472,169 @@ LAB_141ad168e:
                                    "%s\n\tTrying to add member %d but member is already in the party"
                                   );
               }
-              uVar20 = XUID::ToUint64(&local_238);
-              param_1 = local_220;
-              uVar12 = (uint)(uVar20 >> 0x20) ^ (uint)uVar20;
-              uVar17 = CONCAT44(0,uVar12);
+              uVar15 = XUID::ToUint64(&local_238);
+              party = local_220;
+              uVar9 = (uint)(uVar15 >> 0x20) ^ (uint)uVar15;
+              uVar12 = CONCAT44(0,uVar9);
               auVar4._8_8_ = 0;
-              auVar4._0_8_ = uVar17;
-              lVar21 = SUB168(ZEXT816(0x50f22e111c4c56df) * auVar4,8);
-              uVar17 = uVar17 + (((ulonglong)uVar12 - lVar21 >> 1) + lVar21 >> 8) * -0x185;
-              if (0x184 < uVar17) {
+              auVar4._0_8_ = uVar12;
+              lVar16 = SUB168(ZEXT816(0x50f22e111c4c56df) * auVar4,8);
+              uVar12 = uVar12 + (((ulonglong)uVar9 - lVar16 >> 1) + lVar16 >> 8) * -0x185;
+              if (0x184 < uVar12) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                    ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
               }
-              puVar2 = (undefined8 *)((longlong)local_220 + uVar17 * 8 + 0x1a548);
-              puVar22 = (undefined8 *)*puVar2;
-              if (puVar22 != puVar2) {
+              puVar2 = (undefined8 *)((longlong)local_220 + uVar12 * 8 + 0x1a548);
+              puVar17 = (undefined8 *)*puVar2;
+              if (puVar17 != puVar2) {
                 do {
-                  if (puVar22 == (undefined8 *)0x0) {
+                  if (puVar17 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                                        ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                   }
-                  if (puVar22[1] == uVar20) goto LAB_141ad1f99;
-                  puVar22 = (undefined8 *)*puVar22;
-                } while (puVar22 != puVar2);
-                puVar22 = (undefined8 *)*puVar2;
+                  if (puVar17[1] == uVar15) goto LAB_141ad1f99;
+                  puVar17 = (undefined8 *)*puVar17;
+                } while (puVar17 != puVar2);
+                puVar17 = (undefined8 *)*puVar2;
               }
               uStack_1e0 = 0;
-              for (; local_1e8 = uVar20, puVar22 != puVar2; puVar22 = (undefined8 *)*puVar22) {
-                if (puVar22 == (undefined8 *)0x0) {
+              for (; local_1e8 = uVar15, puVar17 != puVar2; puVar17 = (undefined8 *)*puVar17) {
+                if (puVar17 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                                      ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                 }
-                if (puVar22[1] == uVar20) {
-                  puVar22 = (undefined8 *)0x0;
+                if (puVar17[1] == uVar15) {
+                  puVar17 = (undefined8 *)0x0;
                   goto LAB_141ad1f50;
                 }
               }
-              puVar26 = &(local_220->memberMap).field_0x12f0;
-              if (*(longlong *)puVar26 == 0) {
+              puVar21 = &(local_220->memberMap).field_0x12f0;
+              if (*(longlong *)puVar21 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                    ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                                    "This container was memset to zero");
               }
-              if (*(undefined1 **)puVar26 == puVar26) {
+              if (*(undefined1 **)puVar21 == puVar21) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                    ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                    "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)"
                                   );
               }
-              puVar22 = *(undefined8 **)puVar26;
-              *(undefined8 *)puVar26 = *puVar22;
-              *puVar22 = 0;
-              puVar22[1] = uVar20;
-              puVar22[2] = (ulonglong)uStack_1dc << 0x20;
-              *puVar22 = *puVar2;
-              *puVar2 = puVar22;
+              puVar17 = *(undefined8 **)puVar21;
+              *(undefined8 *)puVar21 = *puVar17;
+              *puVar17 = 0;
+              puVar17[1] = uVar15;
+              puVar17[2] = (ulonglong)uStack_1dc << 0x20;
+              *puVar17 = *puVar2;
+              *puVar2 = puVar17;
 LAB_141ad1f50:
-              puVar26 = &(local_220->memberMap).field_0x1f20;
-              *(longlong *)puVar26 = *(longlong *)puVar26 + 1;
-              if (puVar22 == (undefined8 *)0x0) {
+              puVar21 = &(local_220->memberMap).field_0x1f20;
+              *(longlong *)puVar21 = *(longlong *)puVar21 + 1;
+              if (puVar17 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table.h"
                                    ,0x14b,ASSERT_TYPE_ASSERT,"( p_node )","%s");
               }
 LAB_141ad1f99:
-              *(uint *)(puVar22 + 2) = uVar11;
-              Party_CheckUpdatedPartyMemberPartyId(local_220,local_208->localControllerIndex,uVar11)
-              ;
-              param_4 = local_228;
-              if (cVar28 != '\x06') {
-                if (iVar9 < 0) {
-                  iVar9 = Party_GetStartingControllerIndex(param_1);
+              *(uint *)(puVar17 + 2) = memberIndex;
+              Party_CheckUpdatedPartyMemberPartyId
+                        (local_220,local_208->localControllerIndex,memberIndex);
+              msg = local_228;
+              if (cVar23 != '\x06') {
+                if (iVar7 < 0) {
+                  iVar7 = Party_GetStartingControllerIndex(party);
                 }
-                LVar13 = CL_Mgr_GetClientFromController(iVar9);
-                this = Party_GetHostConnection(param_1,LVar13);
-                bVar7 = NetConnection::CompareAddr(this,&local_1a8);
-                if (((bVar7) || (iVar10 = Party_IsMemberLocalPlayer(param_1,uVar11), iVar10 != 0))
-                   || (bVar7 = PeerMesh_IsEnabled(param_1), lVar21 = local_200, bVar7)) {
-                  TVar14 = Party_GetConnectionType(param_1);
-                  lVar21 = local_200;
-                  bVar7 = XNADDR::IsNull(&local_1a8);
-                  if (bVar7) {
+                LVar10 = CL_Mgr_GetClientFromController(iVar7);
+                this = Party_GetHostConnection(party,LVar10);
+                bVar6 = NetConnection::CompareAddr(this,&local_1a8);
+                if (((bVar6) || (iVar8 = Party_IsMemberLocalPlayer(party,memberIndex), iVar8 != 0))
+                   || (bVar6 = PeerMesh_IsEnabled(party), lVar16 = local_200, bVar6)) {
+                  type = Party_GetConnectionType(party);
+                  lVar16 = local_200;
+                  bVar6 = XNADDR::IsNull(&local_1a8);
+                  if (bVar6) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp"
                                        ,0xde,ASSERT_TYPE_ASSERT,"(!xnaddr.IsNull())",
                                        "%s\n\tNull xnaddr - most likely peer mesh mismatch");
                   }
-                  NetConnection::Close((NetConnection *)(lVar21 + 0x980),NET_CLOSE_SOFT);
-                  pSVar3 = param_1->session;
-                  nVar8 = NET_GetLocalNetIDFromControllerIndex(iVar9);
-                  NetConnection::Open((NetConnection *)(lVar21 + 0x980),nVar8,
-                                      &(pSVar3->dyn).sessionInfo,&local_1a8,(netsrc_t)uVar29,TVar14)
-                  ;
+                  NetConnection::Close((NetConnection *)(lVar16 + 0x980),NET_CLOSE_SOFT);
+                  pSVar3 = party->session;
+                  localNetId = NET_GetLocalNetIDFromControllerIndex(iVar7);
+                  NetConnection::Open((NetConnection *)(lVar16 + 0x980),localNetId,
+                                      &(pSVar3->dyn).sessionInfo,&local_1a8,(netsrc_t)uVar24,type);
                 }
-                param_1 = local_220;
-                Party_RegisterPlayer(local_220,iVar9,uVar11,&local_1a8);
+                party = local_220;
+                Party_RegisterPlayer(local_220,iVar7,memberIndex,&local_1a8);
                 if (((char)local_210 == '\0') ||
-                   (bVar7 = Party_FindMemberByXUID_Internal(param_1,local_238,(int *)local_230),
-                   param_4 = local_228, !bVar7)) {
-                  Party_PlayPlayerJoinSound(param_1,LOCAL_CLIENT_0);
-                  bVar7 = Party_IsPrivateParty(param_1);
-                  param_4 = local_228;
-                  if (((bVar7) &&
-                      ((bVar7 = Party_IsMemberHost(param_1,uVar11), param_4 = local_228, !bVar7 &&
-                       (iVar10 = Party_IsMemberLocalPlayer(param_1,uVar11), param_4 = local_228,
-                       iVar10 == 0)))) &&
-                     (bVar7 = InviteJoinHSM::IsHSMHandlingInvitation
-                                        ((InviteJoinHSM *)&g_invitationHSM), param_4 = local_228,
-                     !bVar7)) {
+                   (bVar6 = Party_FindMemberByXUID_Internal(party,local_238,(int *)local_230),
+                   msg = local_228, !bVar6)) {
+                  Party_PlayPlayerJoinSound(party,LOCAL_CLIENT_0);
+                  bVar6 = Party_IsPrivateParty(party);
+                  msg = local_228;
+                  if (((bVar6) &&
+                      ((bVar6 = Party_IsMemberHost(party,memberIndex), msg = local_228, !bVar6 &&
+                       (iVar8 = Party_IsMemberLocalPlayer(party,memberIndex), msg = local_228,
+                       iVar8 == 0)))) &&
+                     (bVar6 = InviteJoinHSM::IsHSMHandlingInvitation
+                                        ((InviteJoinHSM *)&g_invitationHSM), msg = local_228, !bVar6
+                     )) {
                     this_00 = Online_InvitationManager::GetInstance();
                     Online_InvitationManager::OnReceiveIncomingPartyMember
-                              (this_00,iVar9,(XUID)*(ulong64 *)(lVar21 + 0xa30),
-                               (char *)(lVar21 + 0x8c4),param_1->partyId,false,true);
-                    param_4 = local_228;
+                              (this_00,iVar7,(XUID)*(ulong64 *)(lVar16 + 0xa30),
+                               (char *)(lVar16 + 0x8c4),party->partyId,false,true);
+                    msg = local_228;
                   }
                 }
               }
             }
           }
         }
-        param_5 = local_1f8;
-        uVar29 = uVar11;
+        record = local_1f8;
+        uVar24 = memberIndex;
       } while (local_1f8->membersParsed < local_1f8->totalMembers);
     }
-    iVar9 = 1;
-    uVar29 = 0;
+    iVar7 = 1;
+    uVar24 = 0;
     Com_Printf(0x19,"[%s] PartyClient_ParseMemberListFromPacket - total parsed %d\n");
-    param_5->lastMemberIndex = uVar11;
-    if (param_5->totalMembers <= param_5->membersParsed) {
-      iVar9 = uVar11 + 1;
-      if (iVar9 < 200) {
-        puVar24 = &param_1->partyMembers[iVar9].status;
+    record->lastMemberIndex = memberIndex;
+    if (record->totalMembers <= record->membersParsed) {
+      iVar7 = memberIndex + 1;
+      if (iVar7 < 200) {
+        puVar19 = &party->partyMembers[iVar7].status;
         do {
-          if (*puVar24 != '\0') {
+          if (*puVar19 != '\0') {
             Com_DPrintf(0x19,
                         "Removing player at index \'%i\' because he is not on the list. The last member index received is %i.\n"
                        );
-            PartyClient_RemovePartyMember(param_1,iVar9);
+            PartyClient_RemovePartyMember(party,iVar7);
           }
-          iVar9 = iVar9 + 1;
-          puVar24 = puVar24 + 0x1f8;
-        } while (iVar9 < 200);
+          iVar7 = iVar7 + 1;
+          puVar19 = puVar19 + 0x1f8;
+        } while (iVar7 < 200);
       }
-      pcVar23 = local_68;
-      piVar27 = local_e8;
+      pcVar18 = local_68;
+      piVar22 = local_e8;
       do {
-        if (*pcVar23 != '\0') {
-          PeerMesh_SetClientConnectivity(param_1,uVar29,*piVar27);
+        if (*pcVar18 != '\0') {
+          PeerMesh_SetClientConnectivity(party,uVar24,*piVar22);
         }
-        uVar29 = uVar29 + 1;
-        pcVar23 = pcVar23 + 1;
-        piVar27 = piVar27 + 1;
-      } while (uVar29 < 0x20);
-      iVar9 = 1;
+        uVar24 = uVar24 + 1;
+        pcVar18 = pcVar18 + 1;
+        piVar22 = piVar22 + 1;
+      } while (uVar24 < 0x20);
+      iVar7 = 1;
       PlayercardCache_MarkPartyDirty(local_208->localControllerIndex,1);
     }
   }
 LAB_141ad22ff:
   bdSecurityID::~bdSecurityID(local_1b8);
-  return iVar9;
+  return iVar7;
 }
 
 
@@ -2639,8 +2647,8 @@ LAB_141ad22ff:
 
 void __cdecl
 PartyClient_ParseMatchRulesFromPacket
-          (PartyData *param_1,PartyActiveClient *param_2,int param_3,msg_t *param_4,
-          PartyStateReadRecord *param_5)
+          (PartyData *party,PartyActiveClient *mainActiveClient,int partNum,msg_t *msg,
+          PartyStateReadRecord *record)
 
 {
   MatchRules *pMVar1;
@@ -2661,14 +2669,14 @@ PartyClient_ParseMatchRulesFromPacket
   longlong lVar16;
   ushort local_28 [8];
   
-  pPVar4 = param_5;
-  if ((param_5->inPrivateMatch == false) || (bVar5 = Party_IsGameLobby(param_1), !bVar5)) {
+  pPVar4 = record;
+  if ((record->inPrivateMatch == false) || (bVar5 = Party_IsGameLobby(party), !bVar5)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  if ((pPVar4->isSystemLinkMatch == false) || (bVar6 = Party_IsGameLobby(param_1), bVar6)) {
+  if ((pPVar4->isSystemLinkMatch == false) || (bVar6 = Party_IsGameLobby(party), bVar6)) {
     bVar6 = false;
   }
   else {
@@ -2683,7 +2691,7 @@ PartyClient_ParseMatchRulesFromPacket
   if (((pPVar4->usingRecipe != 0) && (pPVar4->toSnapTime != g_matchRulesSnapshot.curSnapTime)) &&
      (bVar5)) {
     pGVar8 = GameStateInfo_Get();
-    if (param_3 == 0) {
+    if (partNum == 0) {
       pcVar9 = BG_MatchRulesData_GetGameTypeFromIndex(pPVar4->gametypeIndex);
       Com_Printf(0x19,"[%s] [PartyClient_ParseMatchRulesFromPacket] Parsing from snap time %d\n");
       if (pPVar4->fromSnapTime == 0) {
@@ -2715,9 +2723,9 @@ PartyClient_ParseMatchRulesFromPacket
     }
     iVar7 = pPVar4->matchRulesPacketsParsed;
     iVar12 = pPVar4->totalMatchRulesPackets;
-    if ((iVar7 < iVar12) && (param_4->readcount != param_4->splitSize + param_4->cursize)) {
+    if ((iVar7 < iVar12) && (msg->readcount != msg->splitSize + msg->cursize)) {
       do {
-        iVar7 = MatchRules_DeserializeDeltaHeader(param_4,(ushort *)&param_5,local_28);
+        iVar7 = MatchRules_DeserializeDeltaHeader(msg,(ushort *)&record,local_28);
         if (iVar7 == 0) {
           Com_PrintError(0x19,
                          "Malformed network packet, tried to write beyond length of match rules\n");
@@ -2727,7 +2735,7 @@ PartyClient_ParseMatchRulesFromPacket
                              "Malformed network packet, tried to write beyond length of match rules\n"
                             );
         }
-        if (0xfff < (uint)local_28[0] + (uint)(ushort)param_5) {
+        if (0xfff < (uint)local_28[0] + (uint)(ushort)record) {
           Com_PrintError(0x19,
                          "Malformed network packet, tried to write beyond length of match rules\n");
                     /* WARNING: Subroutine does not return */
@@ -2736,14 +2744,14 @@ PartyClient_ParseMatchRulesFromPacket
                              "Malformed network packet, tried to write beyond length of match rules\n"
                             );
         }
-        MSG_ReadData(param_4,(uint)local_28[0],pGVar8->matchRules->data + (ushort)param_5,
-                     0x1001 - (uint)(ushort)param_5);
-      } while (param_4->readcount != param_4->splitSize + param_4->cursize);
+        MSG_ReadData(msg,(uint)local_28[0],pGVar8->matchRules->data + (ushort)record,
+                     0x1001 - (uint)(ushort)record);
+      } while (msg->readcount != msg->splitSize + msg->cursize);
       iVar12 = pPVar4->totalMatchRulesPackets;
       iVar7 = pPVar4->matchRulesPacketsParsed + 1;
       pPVar4->matchRulesPacketsParsed = iVar7;
     }
-    if (((param_1->partyStateData).packetCount <= param_3 + 1) && (iVar7 != iVar12)) {
+    if (((party->partyStateData).packetCount <= partNum + 1) && (iVar7 != iVar12)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x75d,
                          ASSERT_TYPE_ASSERT,
@@ -2793,9 +2801,9 @@ PartyClient_ParseMatchRulesFromPacket
           lVar16 = lVar16 + -1;
         } while (*pcVar11 != '\0');
         bVar5 = BG_MatchRulesData_GetCodcasterEnabled(pGVar8->matchRules);
-        Party_SetCodcastingEnabled(param_1,(uint)bVar5);
+        Party_SetCodcastingEnabled(party,(uint)bVar5);
         bVar5 = BG_MatchRulesData_GetCWLEnabled(pGVar8->matchRules);
-        Party_SetUsesMLGRules(param_1,(uint)bVar5);
+        Party_SetUsesMLGRules(party,(uint)bVar5);
       }
       else {
         Com_PrintError(0x19,
@@ -2818,11 +2826,12 @@ PartyClient_ParseMatchRulesFromPacket
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __cdecl
-PartyClient_SendPartyStateAck(PartyData *param_1,PartyActiveClient *param_2,bitarray<256> *param_3)
+PartyClient_SendPartyStateAck
+          (PartyData *party,PartyActiveClient *activeClient,bitarray<256> *ackedMembers)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int now;
+  char *s;
   undefined1 auStackY_a58 [32];
   msg_t local_a28;
   PartyProfile_Event local_9f0;
@@ -2830,26 +2839,26 @@ PartyClient_SendPartyStateAck(PartyData *param_1,PartyActiveClient *param_2,bita
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a58;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x77b,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x77c,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x77d,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
   MSG_Init(&local_a28,local_9d8,0x9aa);
-  pcVar2 = va("%ipsack");
-  MSG_WriteString(&local_a28,pcVar2);
-  MSG_WriteLong(&local_a28,param_1->lastPartyStateTime);
-  MSG_WriteData(&local_a28,param_3,0x20);
+  s = va("%ipsack");
+  MSG_WriteString(&local_a28,s);
+  MSG_WriteLong(&local_a28,party->lastPartyStateTime);
+  MSG_WriteData(&local_a28,ackedMembers,0x20);
   if (local_a28.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x784,
@@ -2857,11 +2866,11 @@ PartyClient_SendPartyStateAck(PartyData *param_1,PartyActiveClient *param_2,bita
   }
   PartyProfile_StartEvent(STATE_UPDATE_ACK,&local_9f0);
   PartyProfile_AddBandwidthData(local_a28.cursize,&local_9f0);
-  iVar1 = Sys_Milliseconds();
-  PartyProfile_RecordOutgoingEvent(&local_9f0,iVar1,&param_1->profileState);
+  now = Sys_Milliseconds();
+  PartyProfile_RecordOutgoingEvent(&local_9f0,now,&party->profileState);
   NetConnection::SendReliable
-            ((param_1->currentHost).connections + (int)param_2->localClientNum,&local_a28);
-  param_1->backingOut = 0;
+            ((party->currentHost).connections + (int)activeClient->localClientNum,&local_a28);
+  party->backingOut = 0;
   RMsg_SendMessages();
   return;
 }
@@ -2876,82 +2885,82 @@ PartyClient_SendPartyStateAck(PartyData *param_1,PartyActiveClient *param_2,bita
 
 void __cdecl
 PartyClient_DoneParsingPartyState
-          (PartyData *param_1,PartyActiveClient *param_2,bitarray<256> *param_3)
+          (PartyData *party,PartyActiveClient *mainActiveClient,bitarray<256> *ackedMembers)
 
 {
   int *piVar1;
   uint uVar2;
   bool bVar3;
   int iVar4;
-  char *pcVar5;
-  uint uVar6;
-  int *piVar7;
-  int iVar8;
+  char *value;
+  uint uVar5;
+  int *piVar6;
+  int clientNum;
   PartyActiveClient local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x7a2,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x7a3,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x7a4,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  iVar8 = 0;
-  param_1->lastPartyStateTime = (param_1->partyStateData).unfinishedPartServerTimes[0];
-  (param_1->partyStateData).unfinishedPartServerTimes[0] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[1] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[2] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[3] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[4] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[5] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[6] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[7] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[8] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[9] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[10] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0xb] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0xc] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0xd] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0xe] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0xf] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x10] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x11] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x12] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x13] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x14] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x15] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x16] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x17] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x18] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x19] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x1a] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x1b] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x1c] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x1d] = 0;
-  (param_1->partyStateData).unfinishedPartServerTimes[0x1e] = 0;
-  pcVar5 = Party_GetHostName(param_1);
-  Dvar_SetString_Internal(DVARSTR_party_hostname,pcVar5);
-  Party_SetUIPlayerCount(param_1);
-  PartyClient_SendPartyStateAck(param_1,param_2,param_3);
-  iVar4 = Party_GetSecondaryActiveClient(param_1,&local_res8);
+  clientNum = 0;
+  party->lastPartyStateTime = (party->partyStateData).unfinishedPartServerTimes[0];
+  (party->partyStateData).unfinishedPartServerTimes[0] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[1] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[2] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[3] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[4] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[5] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[6] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[7] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[8] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[9] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[10] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0xb] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0xc] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0xd] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0xe] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0xf] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x10] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x11] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x12] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x13] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x14] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x15] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x16] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x17] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x18] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x19] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x1a] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x1b] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x1c] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x1d] = 0;
+  (party->partyStateData).unfinishedPartServerTimes[0x1e] = 0;
+  value = Party_GetHostName(party);
+  Dvar_SetString_Internal(DVARSTR_party_hostname,value);
+  Party_SetUIPlayerCount(party);
+  PartyClient_SendPartyStateAck(party,mainActiveClient,ackedMembers);
+  iVar4 = Party_GetSecondaryActiveClient(party,&local_res8);
   if (iVar4 != 0) {
-    PartyClient_SendPartyStateAck(param_1,&local_res8,param_3);
+    PartyClient_SendPartyStateAck(party,&local_res8,ackedMembers);
   }
-  param_1->subpartyCount = 0;
-  memset(param_1->subparties,0,0x319c0);
-  piVar7 = &param_1->partyMembers[0].subpartyIndex;
+  party->subpartyCount = 0;
+  memset(party->subparties,0,0x319c0);
+  piVar6 = &party->partyMembers[0].subpartyIndex;
   do {
-    bVar3 = Party_IsMemberPresent(param_1,iVar8);
+    bVar3 = Party_IsMemberPresent(party,clientNum);
     if (bVar3) {
-      if (199 < (uint)*piVar7) {
+      if (199 < (uint)*piVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x7c1,
                            ASSERT_TYPE_ASSERT,
@@ -2960,21 +2969,21 @@ PartyClient_DoneParsingPartyState
                            "party->partyMembers[ memberIdx ].subpartyIndex doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)"
                           );
       }
-      uVar2 = *piVar7;
-      uVar6 = uVar2 + 1;
-      if ((int)(uVar2 + 1) < (int)param_1->subpartyCount) {
-        uVar6 = param_1->subpartyCount;
+      uVar2 = *piVar6;
+      uVar5 = uVar2 + 1;
+      if ((int)(uVar2 + 1) < (int)party->subpartyCount) {
+        uVar5 = party->subpartyCount;
       }
-      param_1->subpartyCount = uVar6;
-      param_1->subparties[(int)uVar2].members[param_1->subparties[(int)uVar2].count] = iVar8;
-      piVar1 = &param_1->subparties[(int)uVar2].count;
+      party->subpartyCount = uVar5;
+      party->subparties[(int)uVar2].members[party->subparties[(int)uVar2].count] = clientNum;
+      piVar1 = &party->subparties[(int)uVar2].count;
       *piVar1 = *piVar1 + 1;
-      param_1->subparties[(int)uVar2].team = piVar7[1];
+      party->subparties[(int)uVar2].team = piVar6[1];
     }
-    iVar8 = iVar8 + 1;
-    piVar7 = piVar7 + 0x7e;
-  } while (iVar8 < 200);
-  if (200 < param_1->subpartyCount) {
+    clientNum = clientNum + 1;
+    piVar6 = piVar6 + 0x7e;
+  } while (clientNum < 200);
+  if (200 < party->subpartyCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x7c7,
                        ASSERT_TYPE_SANITY,"( ( party->subpartyCount <= 200 ) )",
@@ -2988,7 +2997,7 @@ PartyClient_DoneParsingPartyState
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl PartyClient_PreParsePartyState(PartyStateData *param_1,msg_t *param_2)
+void __cdecl PartyClient_PreParsePartyState(PartyStateData *partyStateData,msg_t *msg)
 
 {
   msg_t *pmVar1;
@@ -3003,15 +3012,15 @@ void __cdecl PartyClient_PreParsePartyState(PartyStateData *param_1,msg_t *param
   int iVar10;
   long64 lVar11;
   
-  if (param_1 == (PartyStateData *)0x0) {
+  if (partyStateData == (PartyStateData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x7d1,
                        ASSERT_TYPE_ASSERT,"(partyStateData)","%s");
   }
-  iVar8 = MSG_ReadLong(param_2);
-  lVar11 = MSG_ReadBits(param_2,5);
+  iVar8 = MSG_ReadLong(msg);
+  lVar11 = MSG_ReadBits(msg,5);
   uVar9 = truncate_cast<int,__int64>(lVar11);
-  lVar11 = MSG_ReadBits(param_2,5);
+  lVar11 = MSG_ReadBits(msg,5);
   iVar10 = truncate_cast<int,__int64>(lVar11);
   if (0x1f < iVar10) {
                     /* WARNING: Subroutine does not return */
@@ -3026,53 +3035,53 @@ void __cdecl PartyClient_PreParsePartyState(PartyStateData *param_1,msg_t *param
                        ASSERT_TYPE_ASSERT,"(partNum >= 0 && partNum < ( 31 ))",
                        "%s\n\tinvalid partystate portion - claims to be part %i");
   }
-  if (0x4e3 < param_2->cursize) {
+  if (0x4e3 < msg->cursize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x7da,
                        ASSERT_TYPE_ASSERT,
                        "(msg->cursize < static_cast<int>( sizeof( partyStateData->partMsgBufs[partNum] ) ))"
                        ,"%s\n\tReceived a %i byte partyState part %i message");
   }
-  if (param_2->readcount != 0x16) {
+  if (msg->readcount != 0x16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x7db,
                        ASSERT_TYPE_ASSERT,"( msg->readcount ) == ( ( ( 18 ) + 4 ) )",
                        "%s == %s\n\t%i, %i");
   }
-  param_1->unfinishedPartServerTimes[(int)uVar9] = iVar8;
-  param_1->packetCount = iVar10;
-  iVar8 = param_2->cursize;
-  param_2->bit = param_2->readcount << 3;
+  partyStateData->unfinishedPartServerTimes[(int)uVar9] = iVar8;
+  partyStateData->packetCount = iVar10;
+  iVar8 = msg->cursize;
+  msg->bit = msg->readcount << 3;
   if (0x4e4 < iVar8) {
     iVar8 = 0x4e4;
   }
-  memcpy(param_1->partMsgBufs + (int)uVar9,param_2->data,(longlong)iVar8);
-  iVar8 = param_2->readOnly;
-  puVar3 = param_2->data;
-  puVar4 = param_2->splitData;
-  iVar10 = param_2->maxsize;
-  iVar5 = param_2->cursize;
-  pmVar1 = param_1->partMsgs + (int)uVar9;
-  pmVar1->overflowed = param_2->overflowed;
+  memcpy(partyStateData->partMsgBufs + (int)uVar9,msg->data,(longlong)iVar8);
+  iVar8 = msg->readOnly;
+  puVar3 = msg->data;
+  puVar4 = msg->splitData;
+  iVar10 = msg->maxsize;
+  iVar5 = msg->cursize;
+  pmVar1 = partyStateData->partMsgs + (int)uVar9;
+  pmVar1->overflowed = msg->overflowed;
   pmVar1->readOnly = iVar8;
   pmVar1->data = puVar3;
   pmVar1->splitData = puVar4;
   pmVar1->maxsize = iVar10;
   pmVar1->cursize = iVar5;
-  iVar8 = param_2->readcount;
-  uVar2 = *(undefined8 *)&param_2->bit;
-  pmVar1 = param_1->partMsgs + (int)uVar9;
-  pmVar1->splitSize = param_2->splitSize;
+  iVar8 = msg->readcount;
+  uVar2 = *(undefined8 *)&msg->bit;
+  pmVar1 = partyStateData->partMsgs + (int)uVar9;
+  pmVar1->splitSize = msg->splitSize;
   pmVar1->readcount = iVar8;
   *(undefined8 *)(&pmVar1->splitSize + 2) = uVar2;
-  uVar6 = *(undefined3 *)&param_2->field_0x31;
-  uVar7 = param_2->compressionFlags;
-  pmVar1 = param_1->partMsgs + (int)uVar9;
-  pmVar1->targetLocalNetID = param_2->targetLocalNetID;
+  uVar6 = *(undefined3 *)&msg->field_0x31;
+  uVar7 = msg->compressionFlags;
+  pmVar1 = partyStateData->partMsgs + (int)uVar9;
+  pmVar1->targetLocalNetID = msg->targetLocalNetID;
   *(undefined3 *)&pmVar1->field_0x31 = uVar6;
   pmVar1->compressionFlags = uVar7;
-  param_1->partMsgs[(int)uVar9].data = param_1->partMsgBufs[(int)uVar9];
-  param_1->partMsgs[(int)uVar9].maxsize = 0x4e4;
+  partyStateData->partMsgs[(int)uVar9].data = partyStateData->partMsgBufs[(int)uVar9];
+  partyStateData->partMsgs[(int)uVar9].maxsize = 0x4e4;
   return;
 }
 
@@ -3084,48 +3093,48 @@ void __cdecl PartyClient_PreParsePartyState(PartyStateData *param_1,msg_t *param
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_ResetPartyState(PartyData *param_1)
+void __cdecl PartyClient_ResetPartyState(PartyData *party)
 
 {
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x7f8,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  param_1->inParty = 1;
-  param_1->areWeHost = 0;
-  param_1->hostTimeouts = 0;
-  (param_1->backedOutMemberBits).array[0] = 0;
-  param_1->hostPresenceIndex = 0;
-  param_1->lobbyFlags = 0;
-  (param_1->backedOutMemberBits).array[1] = 0;
-  (param_1->backedOutMemberBits).array[2] = 0;
-  (param_1->backedOutMemberBits).array[3] = 0;
-  (param_1->backedOutMemberBits).array[4] = 0;
-  (param_1->backedOutMemberBits).array[5] = 0;
-  (param_1->backedOutMemberBits).array[6] = 0;
-  (param_1->backedOutMemberBits).array[7] = 0;
-  param_1->stopAfterRound = 0;
-  param_1->backingOut = 0;
+  party->inParty = 1;
+  party->areWeHost = 0;
+  party->hostTimeouts = 0;
+  (party->backedOutMemberBits).array[0] = 0;
+  party->hostPresenceIndex = 0;
+  party->lobbyFlags = 0;
+  (party->backedOutMemberBits).array[1] = 0;
+  (party->backedOutMemberBits).array[2] = 0;
+  (party->backedOutMemberBits).array[3] = 0;
+  (party->backedOutMemberBits).array[4] = 0;
+  (party->backedOutMemberBits).array[5] = 0;
+  (party->backedOutMemberBits).array[6] = 0;
+  (party->backedOutMemberBits).array[7] = 0;
+  party->stopAfterRound = 0;
+  party->backingOut = 0;
   g_matchRulesSnapshot.curSnapTime = 0;
   g_matchRulesSnapshot.oldSnapTime = 0;
-  *(undefined8 *)&param_1->specificData = 0;
-  *(undefined8 *)((longlong)&param_1->specificData + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->specificData + 0x10) = 0;
-  *(undefined8 *)((longlong)&param_1->specificData + 0x18) = 0;
-  *(undefined8 *)((longlong)&param_1->specificData + 0x20) = 0;
-  *(undefined8 *)&param_1->createSessionForPartyRequestData = 0;
-  (param_1->createSessionForPartyRequestData).m_taskData.party = (PartyData *)0x0;
-  (param_1->createSessionForPartyRequestData).m_taskData.localClientNum = LOCAL_CLIENT_0;
-  (param_1->createSessionForPartyRequestData).m_taskData.taskId =
-       PARTY_CLIENT_TASK_CREATE_SESSION_PS4;
-  (param_1->createSessionForPartyRequestData).m_taskData.result = PARTY_CLIENT_TASK_RESULT_OK;
-  *(undefined2 *)&(param_1->createSessionForPartyRequestData).m_taskData.field_0xe = 0;
-  (param_1->createSessionForPartyRequestData).m_taskData.payload = (void *)0x0;
-  *(undefined8 *)&(param_1->createSessionForPartyRequestData).m_taskData.payloadSize = 0;
-  (param_1->createSessionForPartyRequestData).m_completeCallback =
+  *(undefined8 *)&party->specificData = 0;
+  *(undefined8 *)((longlong)&party->specificData + 8) = 0;
+  *(undefined8 *)((longlong)&party->specificData + 0x10) = 0;
+  *(undefined8 *)((longlong)&party->specificData + 0x18) = 0;
+  *(undefined8 *)((longlong)&party->specificData + 0x20) = 0;
+  *(undefined8 *)&party->createSessionForPartyRequestData = 0;
+  (party->createSessionForPartyRequestData).m_taskData.party = (PartyData *)0x0;
+  (party->createSessionForPartyRequestData).m_taskData.localClientNum = LOCAL_CLIENT_0;
+  (party->createSessionForPartyRequestData).m_taskData.taskId = PARTY_CLIENT_TASK_CREATE_SESSION_PS4
+  ;
+  (party->createSessionForPartyRequestData).m_taskData.result = PARTY_CLIENT_TASK_RESULT_OK;
+  *(undefined2 *)&(party->createSessionForPartyRequestData).m_taskData.field_0xe = 0;
+  (party->createSessionForPartyRequestData).m_taskData.payload = (void *)0x0;
+  *(undefined8 *)&(party->createSessionForPartyRequestData).m_taskData.payloadSize = 0;
+  (party->createSessionForPartyRequestData).m_completeCallback =
        (_func___cdecl_void_PlatformSessionType__GUID_bool_uint *)0x0;
-  Party_SetCrossplayEnabled(param_1,false);
+  Party_SetCrossplayEnabled(party,false);
   return;
 }
 
@@ -3136,29 +3145,29 @@ void __cdecl PartyClient_ResetPartyState(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_MarkPacketReceived(PartyData *param_1,PartyHostDetails *param_2)
+void __cdecl PartyClient_MarkPacketReceived(PartyData *party,PartyHostDetails *partyHost)
 
 {
   int iVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x812,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->session == (SessionData *)0x0) {
+  if (party->session == (SessionData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x813,
                        ASSERT_TYPE_ASSERT,"(party->session)","%s");
   }
-  if (param_2 == (PartyHostDetails *)0x0) {
+  if (partyHost == (PartyHostDetails *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x814,
                        ASSERT_TYPE_ASSERT,"(partyHost)","%s");
   }
   iVar1 = Sys_Milliseconds();
-  param_2->lastPacketTime = iVar1;
-  param_1->hostTimeouts = 0;
+  partyHost->lastPacketTime = iVar1;
+  party->hostTimeouts = 0;
   return;
 }
 
@@ -3169,25 +3178,26 @@ void __cdecl PartyClient_MarkPacketReceived(PartyData *param_1,PartyHostDetails 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_ResetMatchmakingTokenForParty(LocalClientNum_t param_1,PartyData *param_2)
+void __cdecl
+PartyClient_ResetMatchmakingTokenForParty(LocalClientNum_t localClientNum,PartyData *party)
 
 {
-  if (param_2 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x81d,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x81e,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_2->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x81f,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x820,
                        ASSERT_TYPE_ASSERT,
@@ -3196,7 +3206,7 @@ void __cdecl PartyClient_ResetMatchmakingTokenForParty(LocalClientNum_t param_1,
                        "localClientNum doesn\'t index sizeof( party->specificData.clientData.m_matchmakingTokenSent )\n\t%i not in [0, %i)"
                       );
   }
-  (param_2->profileState).gamertag[(longlong)(int)param_1 + -0x40] = '\0';
+  (party->profileState).gamertag[(longlong)(int)localClientNum + -0x40] = '\0';
   return;
 }
 
@@ -3209,11 +3219,11 @@ void __cdecl PartyClient_ResetMatchmakingTokenForParty(LocalClientNum_t param_1,
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl PartyClient_SendHeartbeatAck(PartyData *param_1,PartyActiveClient *param_2)
+int __cdecl PartyClient_SendHeartbeatAck(PartyData *party,PartyActiveClient *activeClient)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *s;
   undefined1 auStackY_a8 [32];
   msg_t local_78;
   PartyProfile_Event local_40;
@@ -3221,37 +3231,37 @@ int __cdecl PartyClient_SendHeartbeatAck(PartyData *param_1,PartyActiveClient *p
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x82c,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x82d,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x82e,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
   MSG_Init(&local_78,local_30,0x20);
-  pcVar2 = va("%ipha");
-  MSG_WriteString(&local_78,pcVar2);
-  MSG_WriteLong(&local_78,param_1->lastPartyStateTime);
+  s = va("%ipha");
+  MSG_WriteString(&local_78,s);
+  MSG_WriteLong(&local_78,party->lastPartyStateTime);
   if (local_78.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x836,
                        ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( &msg ))","%s");
   }
   iVar1 = Sys_Milliseconds();
-  (param_1->currentHost).lastPacketSentTime = iVar1;
+  (party->currentHost).lastPacketSentTime = iVar1;
   PartyProfile_StartEvent(HEARTBEAT_ACK,&local_40);
   PartyProfile_AddBandwidthData(local_78.cursize,&local_40);
   iVar1 = Sys_Milliseconds();
-  PartyProfile_RecordOutgoingEvent(&local_40,iVar1,&param_1->profileState);
-  iVar1 = PartyClient_SendMessageToHost(param_1,&local_78,param_2);
+  PartyProfile_RecordOutgoingEvent(&local_40,iVar1,&party->profileState);
+  iVar1 = PartyClient_SendMessageToHost(party,&local_78,activeClient);
   return iVar1;
 }
 
@@ -3265,117 +3275,117 @@ int __cdecl PartyClient_SendHeartbeatAck(PartyData *param_1,PartyActiveClient *p
 
 void __cdecl
 PartyClient_HandleHeartbeat
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  char *pcVar4;
+  uint clientNum;
+  char *fmt;
   netadr_t local_48;
   PartyActiveClient local_28 [2];
   
-  if (param_1->inParty == 0) {
-    local_48.type = param_3->type;
-    local_48.ip[0] = param_3->ip[0];
-    local_48.ip[1] = param_3->ip[1];
-    local_48.ip[2] = param_3->ip[2];
-    local_48.ip[3] = param_3->ip[3];
-    local_48.port = param_3->port;
-    local_48.flags = param_3->flags;
-    local_48.localNetID = param_3->localNetID;
-    local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_48.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->inParty == 0) {
+    local_48.type = from->type;
+    local_48.ip[0] = from->ip[0];
+    local_48.ip[1] = from->ip[1];
+    local_48.ip[2] = from->ip[2];
+    local_48.ip[3] = from->ip[3];
+    local_48.port = from->port;
+    local_48.flags = from->flags;
+    local_48.localNetID = from->localNetID;
+    local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_48.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_48);
-    pcVar4 = "[%s] Received stray Heartbeat message from %s - not in party\n";
+    fmt = "[%s] Received stray Heartbeat message from %s - not in party\n";
   }
   else {
-    iVar2 = Party_IsRunning(param_1);
+    iVar2 = Party_IsRunning(party);
     if (iVar2 == 0) {
-      local_48.type = param_3->type;
-      local_48.ip[0] = param_3->ip[0];
-      local_48.ip[1] = param_3->ip[1];
-      local_48.ip[2] = param_3->ip[2];
-      local_48.ip[3] = param_3->ip[3];
-      local_48.port = param_3->port;
-      local_48.flags = param_3->flags;
-      local_48.localNetID = param_3->localNetID;
-      local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_48.addrHandleIndex = param_3->addrHandleIndex;
+      local_48.type = from->type;
+      local_48.ip[0] = from->ip[0];
+      local_48.ip[1] = from->ip[1];
+      local_48.ip[2] = from->ip[2];
+      local_48.ip[3] = from->ip[3];
+      local_48.port = from->port;
+      local_48.flags = from->flags;
+      local_48.localNetID = from->localNetID;
+      local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_48.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_48);
-      pcVar4 = "[%s] Received stray Heartbeat message from %s - party is not running\n";
+      fmt = "[%s] Received stray Heartbeat message from %s - party is not running\n";
     }
-    else if (param_1->areWeHost == 0) {
-      if ((param_1->inParty != 0) &&
+    else if (party->areWeHost == 0) {
+      if ((party->inParty != 0) &&
          (bVar1 = NetConnection::operator==
-                            ((param_1->currentHost).connections + (int)param_2->localClientNum,
-                             param_3), bVar1)) {
-        iVar2 = Party_IsHostDataAvailable(param_1);
+                            ((party->currentHost).connections + (int)destClient->localClientNum,from
+                            ), bVar1)) {
+        iVar2 = Party_IsHostDataAvailable(party);
         if (iVar2 == 0) {
-          local_48.type = param_3->type;
-          local_48.ip[0] = param_3->ip[0];
-          local_48.ip[1] = param_3->ip[1];
-          local_48.ip[2] = param_3->ip[2];
-          local_48.ip[3] = param_3->ip[3];
-          local_48.port = param_3->port;
-          local_48.flags = param_3->flags;
-          local_48.localNetID = param_3->localNetID;
-          local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-          local_48.addrHandleIndex = param_3->addrHandleIndex;
+          local_48.type = from->type;
+          local_48.ip[0] = from->ip[0];
+          local_48.ip[1] = from->ip[1];
+          local_48.ip[2] = from->ip[2];
+          local_48.ip[3] = from->ip[3];
+          local_48.port = from->port;
+          local_48.flags = from->flags;
+          local_48.localNetID = from->localNetID;
+          local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+          local_48.addrHandleIndex = from->addrHandleIndex;
           NET_AdrToString(&local_48);
           Com_PrintWarning(0x19,
                            "[%s] Received stray Heartbeat message from %s- from the host but we already removed him\n"
                           );
           return;
         }
-        iVar2 = PartyClient_SendHeartbeatAck(param_1,param_2);
+        iVar2 = PartyClient_SendHeartbeatAck(party,destClient);
         if (iVar2 == 0) {
-          local_48.type = param_3->type;
-          local_48.ip[0] = param_3->ip[0];
-          local_48.ip[1] = param_3->ip[1];
-          local_48.ip[2] = param_3->ip[2];
-          local_48.ip[3] = param_3->ip[3];
-          local_48.port = param_3->port;
-          local_48.flags = param_3->flags;
-          local_48.localNetID = param_3->localNetID;
-          local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-          local_48.addrHandleIndex = param_3->addrHandleIndex;
+          local_48.type = from->type;
+          local_48.ip[0] = from->ip[0];
+          local_48.ip[1] = from->ip[1];
+          local_48.ip[2] = from->ip[2];
+          local_48.ip[3] = from->ip[3];
+          local_48.port = from->port;
+          local_48.flags = from->flags;
+          local_48.localNetID = from->localNetID;
+          local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+          local_48.addrHandleIndex = from->addrHandleIndex;
           NET_AdrToString(&local_48);
           Com_PrintWarning(0x19,
                            "[%s] Received Heartbeat message from %s, but we could not reply back.\n"
                           );
-          local_28[0] = Party_GetMainActiveClient(param_1,param_2->localControllerIndex);
+          local_28[0] = Party_GetMainActiveClient(party,destClient->localControllerIndex);
           OnlineErrorManager::SetLastRecordedErrorCode
                     (&g_onlineMgr.m_errorManager,PARTY_RECEIVED_HEARTBEAT_COULD_NOT_REPLY,
                      (char *)0x0);
           PartyClient_DisconnectFromHostInternal
-                    (param_1,local_28,"@EXE/TRANSMITERROR",0,1,HEARTBEAT_SEND_FAILURE,
+                    (party,local_28,"@EXE/TRANSMITERROR",0,1,HEARTBEAT_SEND_FAILURE,
                      JOINRESPONSE_NONE);
           return;
         }
-        PartyClient_MarkPacketReceived(param_1,&param_1->currentHost);
-        iVar2 = Party_IsHostPresent(param_1);
+        PartyClient_MarkPacketReceived(party,&party->currentHost);
+        iVar2 = Party_IsHostPresent(party);
         if (iVar2 == 0) {
-          iVar2 = Party_IsHostAway(param_1);
-          if ((iVar2 == 0) && (iVar2 = Party_IsHostCommitted(param_1), iVar2 == 0)) {
+          iVar2 = Party_IsHostAway(party);
+          if ((iVar2 == 0) && (iVar2 = Party_IsHostCommitted(party), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                0x870,ASSERT_TYPE_ASSERT,
                                "(Party_IsHostAway( party ) || Party_IsHostCommitted( party ))","%s")
             ;
           }
-          Party_GetHostStatus(param_1);
+          Party_GetHostStatus(party);
           Com_Printf(0x19,"[%s] PartyClient - Heartbeat - Host is now PRESENT from %s\n");
-          uVar3 = Party_HostNum(param_1);
-          PartyClient_ChangeMemberStatus(param_1,uVar3,'\x05');
+          clientNum = Party_HostNum(party);
+          PartyClient_ChangeMemberStatus(party,clientNum,'\x05');
         }
-        iVar2 = Party_IsRunning(param_1);
+        iVar2 = Party_IsRunning(party);
         if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                              0x877,ASSERT_TYPE_ASSERT,"(Party_IsRunning( party ))","%s");
         }
-        iVar2 = Party_IsHostAway(param_1);
+        iVar2 = Party_IsHostAway(party);
         if (iVar2 == 0) {
           return;
         }
@@ -3383,35 +3393,35 @@ PartyClient_HandleHeartbeat
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x878,
                            ASSERT_TYPE_ASSERT,"(!Party_IsHostAway( party ))","%s");
       }
-      local_48.type = param_3->type;
-      local_48.ip[0] = param_3->ip[0];
-      local_48.ip[1] = param_3->ip[1];
-      local_48.ip[2] = param_3->ip[2];
-      local_48.ip[3] = param_3->ip[3];
-      local_48.port = param_3->port;
-      local_48.flags = param_3->flags;
-      local_48.localNetID = param_3->localNetID;
-      local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_48.addrHandleIndex = param_3->addrHandleIndex;
+      local_48.type = from->type;
+      local_48.ip[0] = from->ip[0];
+      local_48.ip[1] = from->ip[1];
+      local_48.ip[2] = from->ip[2];
+      local_48.ip[3] = from->ip[3];
+      local_48.port = from->port;
+      local_48.flags = from->flags;
+      local_48.localNetID = from->localNetID;
+      local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_48.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_48);
-      pcVar4 = "[%s] Received stray Heartbeat message from %s - not from the host\n";
+      fmt = "[%s] Received stray Heartbeat message from %s - not from the host\n";
     }
     else {
-      local_48.type = param_3->type;
-      local_48.ip[0] = param_3->ip[0];
-      local_48.ip[1] = param_3->ip[1];
-      local_48.ip[2] = param_3->ip[2];
-      local_48.ip[3] = param_3->ip[3];
-      local_48.port = param_3->port;
-      local_48.flags = param_3->flags;
-      local_48.localNetID = param_3->localNetID;
-      local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_48.addrHandleIndex = param_3->addrHandleIndex;
+      local_48.type = from->type;
+      local_48.ip[0] = from->ip[0];
+      local_48.ip[1] = from->ip[1];
+      local_48.ip[2] = from->ip[2];
+      local_48.ip[3] = from->ip[3];
+      local_48.port = from->port;
+      local_48.flags = from->flags;
+      local_48.localNetID = from->localNetID;
+      local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_48.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_48);
-      pcVar4 = "[%s] Received stray Heartbeat message from %s - we are the host\n";
+      fmt = "[%s] Received stray Heartbeat message from %s - we are the host\n";
     }
   }
-  Com_Printf(0x19,pcVar4);
+  Com_Printf(0x19,fmt);
   return;
 }
 
@@ -3423,33 +3433,33 @@ PartyClient_HandleHeartbeat
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_MarkAwayPartyMembersPresent(PartyData *param_1)
+void __cdecl PartyClient_MarkAwayPartyMembersPresent(PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
-  uchar *puVar5;
+  uint memberIndex;
+  uint memberIndex_00;
+  uchar *puVar3;
   XUID local_res10;
   
-  puVar5 = &param_1->partyMembers[0].status;
-  uVar4 = 0;
+  puVar3 = &party->partyMembers[0].status;
+  memberIndex_00 = 0;
   do {
-    if ((*puVar5 != '\x06') &&
-       ((iVar2 = Party_IsMemberIndexAway(param_1,uVar4), iVar2 != 0 ||
-        (iVar2 = Party_IsMemberIndexCommitted(param_1,uVar4), iVar2 != 0)))) {
-      XUID::ToDevString(&param_1->partyMembers[uVar4].playerUID);
+    if ((*puVar3 != '\x06') &&
+       ((iVar2 = Party_IsMemberIndexAway(party,memberIndex_00), iVar2 != 0 ||
+        (iVar2 = Party_IsMemberIndexCommitted(party,memberIndex_00), iVar2 != 0)))) {
+      XUID::ToDevString(&party->partyMembers[memberIndex_00].playerUID);
       Com_Printf(0x19,
                  "[%s] PartyClient - MarkAwayPartyMembersPresent - Assuming away member %s (%i) is present\n"
                 );
-      if (199 < uVar4) {
+      if (199 < memberIndex_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2f4,
                            ASSERT_TYPE_ASSERT,"(unsigned)( clientNum ) < (unsigned)( 200 )",
                            "clientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
       }
-      iVar2 = Party_IsMemberIndexDataAvailable(param_1,uVar4);
+      iVar2 = Party_IsMemberIndexDataAvailable(party,memberIndex_00);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x2f6,
@@ -3458,15 +3468,15 @@ void __cdecl PartyClient_MarkAwayPartyMembersPresent(PartyData *param_1)
                            "%s\n\tShould not be setting member status directly when the member is not fully joined"
                           );
       }
-      Party_GetXuid((PartyData *)&local_res10,(int)param_1);
-      if (*puVar5 != '\x05') {
+      Party_GetXuid((PartyData *)&local_res10,(int)party);
+      if (*puVar3 != '\x05') {
         XUID::ToDevString(&local_res10);
         Com_Printf(0x19,
                    "[%s] PartyClient - MarkMemberStatus - Setting party member %i (%s) to status %i.\n"
                   );
       }
-      *puVar5 = '\x05';
-      bVar1 = Party_IsPrivateParty(param_1);
+      *puVar3 = '\x05';
+      bVar1 = Party_IsPrivateParty(party);
       if ((!bVar1) && (g_partyData.inParty != 0)) {
         bVar1 = Live_XUIDIsLocalPlayer(local_res10);
         if (bVar1) {
@@ -3475,9 +3485,9 @@ void __cdecl PartyClient_MarkAwayPartyMembersPresent(PartyData *param_1)
                              0x304,ASSERT_TYPE_ASSERT,"(!Live_XUIDIsLocalPlayer( memberXuid ))","%s"
                             );
         }
-        uVar3 = Party_FindMemberByXUID_AllowNotPresent(&g_partyData,local_res10);
-        if (-1 < (int)uVar3) {
-          iVar2 = Party_IsMemberIndexDataAvailable(&g_partyData,uVar3);
+        memberIndex = Party_FindMemberByXUID_AllowNotPresent(&g_partyData,local_res10);
+        if (-1 < (int)memberIndex) {
+          iVar2 = Party_IsMemberIndexDataAvailable(&g_partyData,memberIndex);
           if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
@@ -3487,7 +3497,8 @@ void __cdecl PartyClient_MarkAwayPartyMembersPresent(PartyData *param_1)
                                "%s\n\tShould not be setting member status directly when the member is not fully joined"
                               );
           }
-          bVar1 = XUID::operator==(&g_partyData.partyMembers[(int)uVar3].playerUID,&local_res10);
+          bVar1 = XUID::operator==(&g_partyData.partyMembers[(int)memberIndex].playerUID,
+                                   &local_res10);
           if (!bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
@@ -3495,19 +3506,19 @@ void __cdecl PartyClient_MarkAwayPartyMembersPresent(PartyData *param_1)
                                "(g_partyData.partyMembers[memberPartyIndex].playerUID == memberXuid)"
                                ,"%s");
           }
-          if (g_partyData.partyMembers[(int)uVar3].status != '\x05') {
+          if (g_partyData.partyMembers[(int)memberIndex].status != '\x05') {
             XUID::ToDevString(&local_res10);
             Com_Printf(0x19,
                        "[%s] PartClient - MarkMemberStatus - Also setting private party member %i (%s) to status %i.\n"
                       );
           }
-          g_partyData.partyMembers[(int)uVar3].status = '\x05';
+          g_partyData.partyMembers[(int)memberIndex].status = '\x05';
         }
       }
     }
-    uVar4 = uVar4 + 1;
-    puVar5 = puVar5 + 0x1f8;
-    if (199 < uVar4) {
+    memberIndex_00 = memberIndex_00 + 1;
+    puVar3 = puVar3 + 0x1f8;
+    if (199 < memberIndex_00) {
       return;
     }
   } while( true );
@@ -3525,21 +3536,22 @@ void __cdecl PartyClient_MarkAwayPartyMembersPresent(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __cdecl
-PartyClient_JoinPartyHostLobby(PartyActiveClient *param_1,XSESSION_INFO *param_2,bool param_3)
+PartyClient_JoinPartyHostLobby
+          (PartyActiveClient *mainActiveClient,XSESSION_INFO *newSessionInfo,bool isPrivateMatch)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   PartyData *pPVar4;
-  PartySplitscreenData *pPVar5;
+  PartySplitscreenData *splitscreenData;
   
-  if (param_2 == (XSESSION_INFO *)0x0) {
+  if (newSessionInfo == (XSESSION_INFO *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x894,
                        ASSERT_TYPE_ASSERT,"(newSessionInfo)","%s");
   }
-  if (param_1 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x895,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
@@ -3556,12 +3568,12 @@ PartyClient_JoinPartyHostLobby(PartyActiveClient *param_1,XSESSION_INFO *param_2
                          ASSERT_TYPE_ASSERT,"(!g_partyData.backingOut)",
                          "%s\n\thostBackout was not cleaned up properly in between requests");
     }
-    iVar3 = PartyAtomic_IsJoiningActiveForSpecificSession(&g_partyJoinInfo,param_2);
+    iVar3 = PartyAtomic_IsJoiningActiveForSpecificSession(&g_partyJoinInfo,newSessionInfo);
     if (iVar3 == 0) {
       bVar2 = Lobby_IsInLobby();
       if (bVar2) {
         pPVar4 = Lobby_GetPartyData();
-        bVar2 = XSESSION_INFO::operator==(param_2,&(pPVar4->session->dyn).sessionInfo);
+        bVar2 = XSESSION_INFO::operator==(newSessionInfo,&(pPVar4->session->dyn).sessionInfo);
         if (bVar2) {
           Com_PrintWarning(0x19,
                            "PartyClient - JoinPartyHostLobby - Not joining host\'s lobby, already in that lobby\n"
@@ -3569,7 +3581,7 @@ PartyClient_JoinPartyHostLobby(PartyActiveClient *param_1,XSESSION_INFO *param_2
           return;
         }
       }
-      bVar2 = XSESSION_INFO::operator==(param_2,&((g_partyData.session)->dyn).sessionInfo);
+      bVar2 = XSESSION_INFO::operator==(newSessionInfo,&((g_partyData.session)->dyn).sessionInfo);
       if (bVar2) {
         Com_PrintWarning(0x19,
                          "PartyClient - JoinPartyHostLobby - Not joining host\'s lobby, he sent us our party address.\n"
@@ -3583,19 +3595,20 @@ PartyClient_JoinPartyHostLobby(PartyActiveClient *param_1,XSESSION_INFO *param_2
           Com_PrintWarning(0x19,
                            "PartyClient - JoinPartyHostLobby - Received host\'s presence while in-game. We can\'t join from there, so we\'ll back out.\n"
                           );
-          Party_Backout(param_1);
+          Party_Backout(mainActiveClient);
           return;
         }
         bVar2 = Lobby_IsInLobby();
         if ((bVar2) && (pPVar4 = Lobby_GetPartyData(), pPVar4->areWeHost == 0)) {
           pPVar4 = Lobby_GetPartyData();
           PartyClient_DisconnectFromHost_NoUI
-                    (pPVar4,param_1,"hostPresence",1,JOIN_PARTY_HOST_LOBBY,JOINRESPONSE_NONE);
+                    (pPVar4,mainActiveClient,"hostPresence",1,JOIN_PARTY_HOST_LOBBY,
+                     JOINRESPONSE_NONE);
         }
-        pPVar5 = Party_GetSplitscreenData(&g_partyData);
+        splitscreenData = Party_GetSplitscreenData(&g_partyData);
         iVar3 = PartyAtomic_SetupPotentialHostForJoining
-                          (param_1->localControllerIndex,param_2,GAME_LOBBY_ID,param_3,
-                           &g_partyJoinInfo,pPVar5);
+                          (mainActiveClient->localControllerIndex,newSessionInfo,GAME_LOBBY_ID,
+                           isPrivateMatch,&g_partyJoinInfo,splitscreenData);
         if (iVar3 == 0) {
           Com_PrintError(0x19,
                          "PartyClient - JoinPartyHostLobby - Could not join our host\'s lobby\n");
@@ -3641,7 +3654,7 @@ PartyClient_JoinPartyHostLobby(PartyActiveClient *param_1,XSESSION_INFO *param_2
 
 void __cdecl
 PartyAtomicClient_HandleHostPresence
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
@@ -3650,8 +3663,8 @@ PartyAtomicClient_HandleHostPresence
   int iVar4;
   int iVar5;
   int iVar6;
-  uint uVar7;
-  long64 lVar8;
+  uint clientNum;
+  long64 val;
   undefined1 auStackY_158 [32];
   netadr_t local_108;
   XSECURITY_INFO *local_e8;
@@ -3665,57 +3678,57 @@ PartyAtomicClient_HandleHostPresence
   local_e8 = &local_c8.m_security;
   bdSecurityID::bdSecurityID(&local_c8.m_security.m_id);
   bdSecurityKey::bdSecurityKey(&local_c8.m_security.m_key);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x8e7,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar1 = Party_IsPrivateParty(param_1);
+  bVar1 = Party_IsPrivateParty(party);
   if (!bVar1) {
-    local_108.type = param_3->type;
-    local_108.ip[0] = param_3->ip[0];
-    local_108.ip[1] = param_3->ip[1];
-    local_108.ip[2] = param_3->ip[2];
-    local_108.ip[3] = param_3->ip[3];
-    local_108.port = param_3->port;
-    local_108.flags = param_3->flags;
-    local_108.localNetID = param_3->localNetID;
-    local_108._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_108.addrHandleIndex = param_3->addrHandleIndex;
+    local_108.type = from->type;
+    local_108.ip[0] = from->ip[0];
+    local_108.ip[1] = from->ip[1];
+    local_108.ip[2] = from->ip[2];
+    local_108.ip[3] = from->ip[3];
+    local_108.port = from->port;
+    local_108.flags = from->flags;
+    local_108.localNetID = from->localNetID;
+    local_108._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_108.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_108);
     Com_PrintWarning(0x19,
                      "[%s] PartyClient - HandleHostPresence - Received stray \'pa_presence\' message from (%s), not targeted at a private party.\n"
                     );
     goto LAB_141ac810e;
   }
-  if (param_1->inParty == 0) {
-    local_108.type = param_3->type;
-    local_108.ip[0] = param_3->ip[0];
-    local_108.ip[1] = param_3->ip[1];
-    local_108.ip[2] = param_3->ip[2];
-    local_108.ip[3] = param_3->ip[3];
-    local_108.port = param_3->port;
-    local_108.flags = param_3->flags;
-    local_108.localNetID = param_3->localNetID;
-    local_108._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_108.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->inParty == 0) {
+    local_108.type = from->type;
+    local_108.ip[0] = from->ip[0];
+    local_108.ip[1] = from->ip[1];
+    local_108.ip[2] = from->ip[2];
+    local_108.ip[3] = from->ip[3];
+    local_108.port = from->port;
+    local_108.flags = from->flags;
+    local_108.localNetID = from->localNetID;
+    local_108._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_108.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_108);
     Com_PrintWarning(0x19,
                      "[%s] PartyClient - HandleHostPresence - Received stray \'pa_presence\' message from (%s), not in party.\n"
                     );
     goto LAB_141ac810e;
   }
-  if (param_1->areWeHost != 0) {
-    local_108.type = param_3->type;
-    local_108.ip[0] = param_3->ip[0];
-    local_108.ip[1] = param_3->ip[1];
-    local_108.ip[2] = param_3->ip[2];
-    local_108.ip[3] = param_3->ip[3];
-    local_108.port = param_3->port;
-    local_108.flags = param_3->flags;
-    local_108.localNetID = param_3->localNetID;
-    local_108._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_108.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->areWeHost != 0) {
+    local_108.type = from->type;
+    local_108.ip[0] = from->ip[0];
+    local_108.ip[1] = from->ip[1];
+    local_108.ip[2] = from->ip[2];
+    local_108.ip[3] = from->ip[3];
+    local_108.port = from->port;
+    local_108.flags = from->flags;
+    local_108.localNetID = from->localNetID;
+    local_108._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_108.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_108);
     Com_PrintWarning(0x19,
                      "[%s] PartyClient - HandleHostPresence - Received stray \'pa_presence\' message from (%s), we are the host\n"
@@ -3723,74 +3736,74 @@ PartyAtomicClient_HandleHostPresence
     goto LAB_141ac810e;
   }
   bVar1 = NetConnection::operator==
-                    ((param_1->currentHost).connections + (int)param_2->localClientNum,param_3);
+                    ((party->currentHost).connections + (int)destClient->localClientNum,from);
   if (!bVar1) {
-    local_108.type = param_3->type;
-    local_108.ip[0] = param_3->ip[0];
-    local_108.ip[1] = param_3->ip[1];
-    local_108.ip[2] = param_3->ip[2];
-    local_108.ip[3] = param_3->ip[3];
-    local_108.port = param_3->port;
-    local_108.flags = param_3->flags;
-    local_108.localNetID = param_3->localNetID;
-    local_108._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_108.addrHandleIndex = param_3->addrHandleIndex;
+    local_108.type = from->type;
+    local_108.ip[0] = from->ip[0];
+    local_108.ip[1] = from->ip[1];
+    local_108.ip[2] = from->ip[2];
+    local_108.ip[3] = from->ip[3];
+    local_108.port = from->port;
+    local_108.flags = from->flags;
+    local_108.localNetID = from->localNetID;
+    local_108._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_108.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_108);
     Com_PrintWarning(0x19,
                      "[%s] PartyClient - HandleHostPresence - Received stray \'pa_presence\' message from (%s), not the host.\n"
                     );
     goto LAB_141ac810e;
   }
-  bVar1 = Party_IsHostDedicated(param_1);
+  bVar1 = Party_IsHostDedicated(party);
   if (bVar1) {
-    local_108.type = param_3->type;
-    local_108.ip[0] = param_3->ip[0];
-    local_108.ip[1] = param_3->ip[1];
-    local_108.ip[2] = param_3->ip[2];
-    local_108.ip[3] = param_3->ip[3];
-    local_108.port = param_3->port;
-    local_108.flags = param_3->flags;
-    local_108.localNetID = param_3->localNetID;
-    local_108._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_108.addrHandleIndex = param_3->addrHandleIndex;
+    local_108.type = from->type;
+    local_108.ip[0] = from->ip[0];
+    local_108.ip[1] = from->ip[1];
+    local_108.ip[2] = from->ip[2];
+    local_108.ip[3] = from->ip[3];
+    local_108.port = from->port;
+    local_108.flags = from->flags;
+    local_108.localNetID = from->localNetID;
+    local_108._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_108.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_108);
     Com_PrintWarning(0x19,
                      "[%s] PartyClient - HandleHostPresence - Received stray \'pa_presence\' message from (%s), host is dedicated.\n"
                     );
     goto LAB_141ac810e;
   }
-  iVar3 = Party_IsHostDataAvailable(param_1);
+  iVar3 = Party_IsHostDataAvailable(party);
   if (iVar3 == 0) {
     Com_PrintWarning(0x19,
                      "[%s] PartyClient - HandleHostPresence - Received stray \'pa_presence\' message from the host but we already removed him from our party\n"
                     );
     goto LAB_141ac810e;
   }
-  iVar3 = MSG_ReadByte(param_4);
-  iVar4 = MSG_ReadByte(param_4);
+  iVar3 = MSG_ReadByte(msg);
+  iVar4 = MSG_ReadByte(msg);
   local_e8 = (XSECURITY_INFO *)CONCAT44(local_e8._4_4_,iVar4);
-  lVar8 = MSG_ReadBits(param_4,8);
-  iVar4 = truncate_cast<int,__int64>(lVar8);
-  iVar5 = MSG_ReadBit(param_4);
+  val = MSG_ReadBits(msg,8);
+  iVar4 = truncate_cast<int,__int64>(val);
+  iVar5 = MSG_ReadBit(msg);
   if (iVar3 == 0) {
-    XSESSION_INFO::Deserialize(&local_c8,param_4);
-    iVar6 = MSG_ReadBit(param_4);
+    XSESSION_INFO::Deserialize(&local_c8,msg);
+    iVar6 = MSG_ReadBit(msg);
     bVar1 = iVar6 != 0;
   }
   else {
     bVar1 = true;
   }
-  if (param_4->overflowed != 0) {
-    local_108.type = param_3->type;
-    local_108.ip[0] = param_3->ip[0];
-    local_108.ip[1] = param_3->ip[1];
-    local_108.ip[2] = param_3->ip[2];
-    local_108.ip[3] = param_3->ip[3];
-    local_108.port = param_3->port;
-    local_108.flags = param_3->flags;
-    local_108.localNetID = param_3->localNetID;
-    local_108._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_108.addrHandleIndex = param_3->addrHandleIndex;
+  if (msg->overflowed != 0) {
+    local_108.type = from->type;
+    local_108.ip[0] = from->ip[0];
+    local_108.ip[1] = from->ip[1];
+    local_108.ip[2] = from->ip[2];
+    local_108.ip[3] = from->ip[3];
+    local_108.port = from->port;
+    local_108.flags = from->flags;
+    local_108.localNetID = from->localNetID;
+    local_108._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_108.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_108);
     Com_PrintWarning(0x19,
                      "PartyClient - HandleHostPresence - Received stray \'pa_presence\' message from (%s), invalid packet.\n"
@@ -3818,33 +3831,33 @@ LAB_141ac7fab:
                       );
     }
     else {
-      local_108.type = param_3->type;
-      local_108.ip[0] = param_3->ip[0];
-      local_108.ip[1] = param_3->ip[1];
-      local_108.ip[2] = param_3->ip[2];
-      local_108.ip[3] = param_3->ip[3];
-      local_108.port = param_3->port;
-      local_108.flags = param_3->flags;
-      local_108.localNetID = param_3->localNetID;
-      local_108._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_108.addrHandleIndex = param_3->addrHandleIndex;
+      local_108.type = from->type;
+      local_108.ip[0] = from->ip[0];
+      local_108.ip[1] = from->ip[1];
+      local_108.ip[2] = from->ip[2];
+      local_108.ip[3] = from->ip[3];
+      local_108.port = from->port;
+      local_108.flags = from->flags;
+      local_108.localNetID = from->localNetID;
+      local_108._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_108.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_108);
       Com_Printf(0x19,
                  "[%s] PartyClient - HandleHostPresence - Processing \'pa_presence\' message from (%s), with type %i. Indices are %i > %i\n"
                 );
-      PartyClient_MarkPacketReceived(param_1,&param_1->currentHost);
-      param_1->hostPresenceIndex = iVar4;
-      iVar4 = Party_IsHostAway(param_1);
+      PartyClient_MarkPacketReceived(party,&party->currentHost);
+      party->hostPresenceIndex = iVar4;
+      iVar4 = Party_IsHostAway(party);
       if (iVar4 != 0) {
         Com_Printf(0x19,
                    "[%s] PartyClient - HandleHostPresence - Host is no longer away, since we got a presence message.\n"
                   );
-        uVar7 = Party_HostNum(param_1);
-        PartyClient_ChangeMemberStatus(param_1,uVar7,'\x04');
+        clientNum = Party_HostNum(party);
+        PartyClient_ChangeMemberStatus(party,clientNum,'\x04');
       }
-      iVar4 = Party_IsHostPresent(param_1);
+      iVar4 = Party_IsHostPresent(party);
       if (iVar4 == 0) {
-        iVar4 = Party_IsHostCommitted(param_1);
+        iVar4 = Party_IsHostCommitted(party);
         if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
@@ -3853,12 +3866,12 @@ LAB_141ac7fab:
                             );
         }
       }
-      local_e0 = Party_GetMainActiveClient(param_1,param_2->localControllerIndex);
+      local_e0 = Party_GetMainActiveClient(party,destClient->localControllerIndex);
       if (iVar3 == 0) {
         g_partyJoinInfo.partyCodPlayMode = (GameModeType)local_e8;
         g_partyJoinInfo.shouldGoToMPBlade = iVar5 != 0;
         PartyClient_JoinPartyHostLobby(&local_e0,&local_c8,bVar1);
-        PartyClient_MarkAwayPartyMembersPresent(param_1);
+        PartyClient_MarkAwayPartyMembersPresent(party);
       }
       else {
         Party_Backout(&local_e0);
@@ -3875,16 +3888,16 @@ LAB_141ac7fab:
       }
       if (bVar2) goto LAB_141ac7fab;
     }
-    local_108.type = param_3->type;
-    local_108.ip[0] = param_3->ip[0];
-    local_108.ip[1] = param_3->ip[1];
-    local_108.ip[2] = param_3->ip[2];
-    local_108.ip[3] = param_3->ip[3];
-    local_108.port = param_3->port;
-    local_108.flags = param_3->flags;
-    local_108.localNetID = param_3->localNetID;
-    local_108._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_108.addrHandleIndex = param_3->addrHandleIndex;
+    local_108.type = from->type;
+    local_108.ip[0] = from->ip[0];
+    local_108.ip[1] = from->ip[1];
+    local_108.ip[2] = from->ip[2];
+    local_108.ip[3] = from->ip[3];
+    local_108.port = from->port;
+    local_108.flags = from->flags;
+    local_108.localNetID = from->localNetID;
+    local_108._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_108.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_108);
     Com_PrintWarning(0x19,
                      "PartyClient - HandleHostPresence - Received duplicate/old \'pa_presence\' message from (%s), current index is %i, received %i.\n"
@@ -3910,7 +3923,7 @@ LAB_141ac810e:
 
 void __cdecl
 PartyAtomicClient_HandleHostAccept_Internal
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
@@ -3924,17 +3937,17 @@ PartyAtomicClient_HandleHostAccept_Internal
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_50.addrHandleIndex = param_3->addrHandleIndex;
-  local_50.type = param_3->type;
-  local_50.ip[0] = param_3->ip[0];
-  local_50.ip[1] = param_3->ip[1];
-  local_50.ip[2] = param_3->ip[2];
-  local_50.ip[3] = param_3->ip[3];
-  local_50.port = param_3->port;
-  local_50.flags = param_3->flags;
-  local_50.localNetID = param_3->localNetID;
-  local_50._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  if (param_1 == (PartyData *)0x0) {
+  local_50.addrHandleIndex = from->addrHandleIndex;
+  local_50.type = from->type;
+  local_50.ip[0] = from->ip[0];
+  local_50.ip[1] = from->ip[1];
+  local_50.ip[2] = from->ip[2];
+  local_50.ip[3] = from->ip[3];
+  local_50.port = from->port;
+  local_50.flags = from->flags;
+  local_50.localNetID = from->localNetID;
+  local_50._13_3_ = *(undefined3 *)&from->field_0xd;
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x961,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
@@ -3969,7 +3982,7 @@ PartyAtomicClient_HandleHostAccept_Internal
                          "%s\n\tPARTYJOIN_REQUESTED while we\'re not in the menus");
     }
     iVar3 = PartyAtomic_PacketIsFromPotentialHost
-                      (&g_partyJoinInfo,param_2->localClientNum,param_1->partyId,&local_50);
+                      (&g_partyJoinInfo,destClient->localClientNum,party->partyId,&local_50);
     if (iVar3 == 0) {
       local_78.type = local_50.type;
       local_78.ip[0] = local_50.ip[0];
@@ -3988,7 +4001,7 @@ PartyAtomicClient_HandleHostAccept_Internal
     }
     else {
       bVar1 = NetConnection::CompareAddr
-                        (g_partyJoinInfo.connections + (int)param_2->localClientNum,&local_50);
+                        (g_partyJoinInfo.connections + (int)destClient->localClientNum,&local_50);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x97a,
@@ -3996,7 +4009,7 @@ PartyAtomicClient_HandleHostAccept_Internal
                            "(partyJoinInfo->connections[destClient->localClientNum].CompareAddr( from ))"
                            ,"%s");
       }
-      MSG_ReadData(param_4,6,local_58,6);
+      MSG_ReadData(msg,6,local_58,6);
       local_78.type = local_50.type;
       local_78.ip[0] = local_50.ip[0];
       local_78.ip[1] = local_50.ip[1];
@@ -4021,7 +4034,7 @@ PartyAtomicClient_HandleHostAccept_Internal
       g_partyJoinInfo.challenge.str[4] = local_54[0];
       g_partyJoinInfo.challenge.str[5] = local_54[1];
       PartyAtomic_SetJoinState(&g_partyJoinInfo,PARTYJOIN_JOIN,0);
-      g_partyJoinInfo.partyType = param_1->partyId;
+      g_partyJoinInfo.partyType = party->partyId;
     }
   }
   else {
@@ -4052,22 +4065,22 @@ PartyAtomicClient_HandleHostAccept_Internal
 
 void __cdecl
 PartyAtomicClient_HandleHostAccept
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   netadr_t local_28 [2];
   
-  local_28[0].type = param_3->type;
-  local_28[0].ip[0] = param_3->ip[0];
-  local_28[0].ip[1] = param_3->ip[1];
-  local_28[0].ip[2] = param_3->ip[2];
-  local_28[0].ip[3] = param_3->ip[3];
-  local_28[0].port = param_3->port;
-  local_28[0].flags = param_3->flags;
-  local_28[0].localNetID = param_3->localNetID;
-  local_28[0]._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_28[0].addrHandleIndex = param_3->addrHandleIndex;
-  PartyAtomicClient_HandleHostAccept_Internal(param_1,param_2,local_28,param_4);
+  local_28[0].type = from->type;
+  local_28[0].ip[0] = from->ip[0];
+  local_28[0].ip[1] = from->ip[1];
+  local_28[0].ip[2] = from->ip[2];
+  local_28[0].ip[3] = from->ip[3];
+  local_28[0].port = from->port;
+  local_28[0].flags = from->flags;
+  local_28[0].localNetID = from->localNetID;
+  local_28[0]._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_28[0].addrHandleIndex = from->addrHandleIndex;
+  PartyAtomicClient_HandleHostAccept_Internal(party,destClient,local_28,msg);
   return;
 }
 
@@ -4088,7 +4101,7 @@ PartyAtomicClient_HandleHostAccept
 
 void __cdecl
 PartyAtomicClient_HandleHostJoined
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   dvar_t *pdVar1;
@@ -4101,9 +4114,9 @@ PartyAtomicClient_HandleHostJoined
   netadr_t local_78;
   netsrc_t local_58 [24];
   
-  iVar3 = MSG_ReadByte(param_4);
-  iVar4 = MSG_ReadBit(param_4);
-  iVar5 = MSG_ReadBit(param_4);
+  iVar3 = MSG_ReadByte(msg);
+  iVar4 = MSG_ReadBit(msg);
+  iVar5 = MSG_ReadBit(msg);
   PVar6 = PartyAtomic_GetJoinState(&g_partyJoinInfo);
   if ((PVar6 == PARTYJOIN_JOIN) ||
      (PVar6 = PartyAtomic_GetJoinState(&g_partyJoinInfo), PVar6 == PARTYJOIN_JOINING)) {
@@ -4117,18 +4130,18 @@ PartyAtomicClient_HandleHostJoined
                            "%s\n\tPARTYJOIN_JOINING while we\'re not in the menus");
       }
       iVar7 = PartyAtomic_PacketIsFromPotentialHost
-                        (&g_partyJoinInfo,param_2->localClientNum,param_1->partyId,param_3);
+                        (&g_partyJoinInfo,destClient->localClientNum,party->partyId,from);
       if (iVar7 == 0) {
-        local_78.type = param_3->type;
-        local_78.ip[0] = param_3->ip[0];
-        local_78.ip[1] = param_3->ip[1];
-        local_78.ip[2] = param_3->ip[2];
-        local_78.ip[3] = param_3->ip[3];
-        local_78.port = param_3->port;
-        local_78.flags = param_3->flags;
-        local_78.localNetID = param_3->localNetID;
-        local_78._13_3_ = *(undefined3 *)&param_3->field_0xd;
-        local_78.addrHandleIndex = param_3->addrHandleIndex;
+        local_78.type = from->type;
+        local_78.ip[0] = from->ip[0];
+        local_78.ip[1] = from->ip[1];
+        local_78.ip[2] = from->ip[2];
+        local_78.ip[3] = from->ip[3];
+        local_78.port = from->port;
+        local_78.flags = from->flags;
+        local_78.localNetID = from->localNetID;
+        local_78._13_3_ = *(undefined3 *)&from->field_0xd;
+        local_78.addrHandleIndex = from->addrHandleIndex;
         NET_AdrToString(&local_78);
         Com_PrintWarning(0x19,
                          "HandleHostJoined - Received joined message from (%s), someone other than the potential host.\n"
@@ -4140,7 +4153,7 @@ PartyAtomicClient_HandleHostJoined
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                              0x9eb,ASSERT_TYPE_ASSERT,"(partyJoinInfo->joinType != PJT_NONE)","%s");
         }
-        if (LOCAL_CLIENT_1 < param_2->localClientNum) {
+        if (LOCAL_CLIENT_1 < destClient->localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                              0x9ec,ASSERT_TYPE_ASSERT,
@@ -4148,22 +4161,22 @@ PartyAtomicClient_HandleHostJoined
                              "destClient->localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        local_78.type = param_3->type;
-        local_78.ip[0] = param_3->ip[0];
-        local_78.ip[1] = param_3->ip[1];
-        local_78.ip[2] = param_3->ip[2];
-        local_78.ip[3] = param_3->ip[3];
-        local_78.port = param_3->port;
-        local_78.flags = param_3->flags;
-        local_78.localNetID = param_3->localNetID;
-        local_78._13_3_ = *(undefined3 *)&param_3->field_0xd;
-        local_78.addrHandleIndex = param_3->addrHandleIndex;
-        if (g_partyJoinInfo.joinAccepted[(int)param_2->localClientNum] == 0) {
+        local_78.type = from->type;
+        local_78.ip[0] = from->ip[0];
+        local_78.ip[1] = from->ip[1];
+        local_78.ip[2] = from->ip[2];
+        local_78.ip[3] = from->ip[3];
+        local_78.port = from->port;
+        local_78.flags = from->flags;
+        local_78.localNetID = from->localNetID;
+        local_78._13_3_ = *(undefined3 *)&from->field_0xd;
+        local_78.addrHandleIndex = from->addrHandleIndex;
+        if (g_partyJoinInfo.joinAccepted[(int)destClient->localClientNum] == 0) {
           NET_AdrToString(&local_78);
           Com_Printf(0x19,
                      "[%s] HandleHostJoined - Received joined message from the host (%s), setting joinAccepted for client %i.\n"
                     );
-          g_partyJoinInfo.joinAccepted[(int)param_2->localClientNum] = 1;
+          g_partyJoinInfo.joinAccepted[(int)destClient->localClientNum] = 1;
           g_partyJoinInfo.partyCodPlayMode = (GameModeType)iVar3;
           g_partyJoinInfo.joiningAGameInProgress = iVar5 != 0;
           g_partyJoinInfo.shouldGoToMPBlade = iVar4 != 0;
@@ -4187,7 +4200,7 @@ PartyAtomicClient_HandleHostJoined
                   (DVARINT_online_party_host_crossplay_change_toast_display_mode);
         if ((((pdVar1->current).integer != 0) &&
             (bVar2 = Dvar_GetBool_Internal_DebugName(DVARBOOL_onlinegame,"onlinegame"), bVar2)) &&
-           (bVar2 = Party_IsPrivateParty(param_1), bVar2)) {
+           (bVar2 = Party_IsPrivateParty(party), bVar2)) {
           s_lastTimeAtWhichHostChangedCrossplaySettings = Sys_Milliseconds();
           s_shouldTryShowToastForPartyHostChangingCrossplaySetting = true;
           s_haveShownToastAtleastOnceAfterJoin = false;
@@ -4195,16 +4208,16 @@ PartyAtomicClient_HandleHostJoined
       }
     }
     else {
-      local_78.type = param_3->type;
-      local_78.ip[0] = param_3->ip[0];
-      local_78.ip[1] = param_3->ip[1];
-      local_78.ip[2] = param_3->ip[2];
-      local_78.ip[3] = param_3->ip[3];
-      local_78.port = param_3->port;
-      local_78.flags = param_3->flags;
-      local_78.localNetID = param_3->localNetID;
-      local_78._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_78.addrHandleIndex = param_3->addrHandleIndex;
+      local_78.type = from->type;
+      local_78.ip[0] = from->ip[0];
+      local_78.ip[1] = from->ip[1];
+      local_78.ip[2] = from->ip[2];
+      local_78.ip[3] = from->ip[3];
+      local_78.port = from->port;
+      local_78.flags = from->flags;
+      local_78.localNetID = from->localNetID;
+      local_78._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_78.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_78);
       Com_PrintWarning(0x19,
                        "HandleHostJoined - Received joined message from (%s), but we already decided to fail through some other message!\n"
@@ -4213,16 +4226,16 @@ PartyAtomicClient_HandleHostJoined
   }
   else {
     PartyAtomic_GetJoinState(&g_partyJoinInfo);
-    local_78.addrHandleIndex = param_3->addrHandleIndex;
-    local_78.type = param_3->type;
-    local_78.ip[0] = param_3->ip[0];
-    local_78.ip[1] = param_3->ip[1];
-    local_78.ip[2] = param_3->ip[2];
-    local_78.ip[3] = param_3->ip[3];
-    local_78.port = param_3->port;
-    local_78.flags = param_3->flags;
-    local_78.localNetID = param_3->localNetID;
-    local_78._13_3_ = *(undefined3 *)&param_3->field_0xd;
+    local_78.addrHandleIndex = from->addrHandleIndex;
+    local_78.type = from->type;
+    local_78.ip[0] = from->ip[0];
+    local_78.ip[1] = from->ip[1];
+    local_78.ip[2] = from->ip[2];
+    local_78.ip[3] = from->ip[3];
+    local_78.port = from->port;
+    local_78.flags = from->flags;
+    local_78.localNetID = from->localNetID;
+    local_78._13_3_ = *(undefined3 *)&from->field_0xd;
     NET_AdrToString(&local_78);
     Com_PrintWarning(0x19,
                      "HandleHostJoined - Received joined message from (%s), not in the PARTYJOIN_JOINING state (%i).\n"
@@ -4244,13 +4257,13 @@ PartyAtomicClient_HandleHostJoined
 
 void __cdecl
 PartyClient_HandleJoinPrivatePartyRequest
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  PartySplitscreenData *pPVar4;
+  PartySplitscreenData *splitscreenData;
   undefined1 auStackY_e8 [32];
   char local_98 [4];
   char local_94 [12];
@@ -4258,20 +4271,20 @@ PartyClient_HandleJoinPrivatePartyRequest
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1->partyId != PRIVATE_PARTY_ID) {
+  if (party->partyId != PRIVATE_PARTY_ID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xa21,
                        ASSERT_TYPE_ASSERT,"(party->partyId == PRIVATE_PARTY_ID)","%s");
   }
   bdSecurityID::bdSecurityID(&local_88.m_security.m_id);
   bdSecurityKey::bdSecurityKey(&local_88.m_security.m_key);
-  XSESSION_INFO::Deserialize(&local_88,param_4);
-  MSG_ReadData(param_4,6,local_98,6);
+  XSESSION_INFO::Deserialize(&local_88,msg);
+  MSG_ReadData(msg,6,local_98,6);
   XSESSION_INFO::GetString(&local_88);
   Com_Printf(0x19,"[%s] %s for session %s with challenge %s\n");
   iVar3 = PartyAtomic_IsJoiningActiveForSpecificSession(&g_partyJoinInfo,&local_88);
   if (iVar3 == 0) {
-    bVar2 = XSESSION_INFO::operator==(&local_88,&(param_1->session->dyn).sessionInfo);
+    bVar2 = XSESSION_INFO::operator==(&local_88,&(party->session->dyn).sessionInfo);
     if (bVar2) {
       Com_PrintWarning(0x19,"[%s] %s - Not joining host\'s lobby, already in that lobby\n");
     }
@@ -4282,10 +4295,10 @@ PartyClient_HandleJoinPrivatePartyRequest
       g_partyJoinInfo.challenge.str[3] = local_98[3];
       g_partyJoinInfo.challenge.str[4] = local_94[0];
       g_partyJoinInfo.challenge.str[5] = local_94[1];
-      iVar3 = Party_GetMainActiveController(param_1);
-      pPVar4 = Party_GetSplitscreenData(param_1);
+      iVar3 = Party_GetMainActiveController(party);
+      splitscreenData = Party_GetSplitscreenData(party);
       iVar3 = PartyAtomic_SetupPotentialHostForJoining
-                        (iVar3,&local_88,PRIVATE_PARTY_ID,true,&g_partyJoinInfo,pPVar4);
+                        (iVar3,&local_88,PRIVATE_PARTY_ID,true,&g_partyJoinInfo,splitscreenData);
       if (iVar3 == 0) {
         Com_PrintError(0x19,"PartyClient - JoinPartyHostLobby - Could not join our host\'s lobby\n")
         ;
@@ -4327,14 +4340,14 @@ PartyClient_HandleJoinPrivatePartyRequest
 
 void __cdecl
 PartyAtomicClient_HandleJoinLobbyRequest
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   ulong64 uVar4;
-  PartySplitscreenData *pPVar5;
+  PartySplitscreenData *splitscreenData;
   undefined1 auStackY_128 [32];
   netadr_t local_f8;
   PartyActiveClient local_d8;
@@ -4349,45 +4362,45 @@ PartyAtomicClient_HandleJoinLobbyRequest
   local_d8 = (PartyActiveClient)&local_b8.m_security;
   bdSecurityID::bdSecurityID(&local_b8.m_security.m_id);
   bdSecurityKey::bdSecurityKey(&local_b8.m_security.m_key);
-  if (param_1->inParty == 0) {
-    local_f8.type = param_3->type;
-    local_f8.ip[0] = param_3->ip[0];
-    local_f8.ip[1] = param_3->ip[1];
-    local_f8.ip[2] = param_3->ip[2];
-    local_f8.ip[3] = param_3->ip[3];
-    local_f8.port = param_3->port;
-    local_f8.flags = param_3->flags;
-    local_f8.localNetID = param_3->localNetID;
-    local_f8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_f8.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->inParty == 0) {
+    local_f8.type = from->type;
+    local_f8.ip[0] = from->ip[0];
+    local_f8.ip[1] = from->ip[1];
+    local_f8.ip[2] = from->ip[2];
+    local_f8.ip[3] = from->ip[3];
+    local_f8.port = from->port;
+    local_f8.flags = from->flags;
+    local_f8.localNetID = from->localNetID;
+    local_f8._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_f8.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_f8);
     Com_PrintWarning(0x19,
                      "PartyAtomicJoin - Received \'pa_joinlobbyrequest\' from %s but we\'re not in a party\n"
                     );
   }
-  else if (param_1->areWeHost == 0) {
+  else if (party->areWeHost == 0) {
     bVar1 = NetConnection::operator==
-                      ((param_1->currentHost).connections + (int)param_2->localClientNum,param_3);
+                      ((party->currentHost).connections + (int)destClient->localClientNum,from);
     if (bVar1) {
-      MSG_ReadData(param_4,6,local_c8,6);
-      XSESSION_INFO::Deserialize(&local_b8,param_4);
-      iVar2 = MSG_ReadBit(param_4);
-      uVar4 = MSG_ReadInt64(param_4);
-      if (param_4->overflowed == 0) {
-        PartyClient_MarkPacketReceived(param_1,&param_1->currentHost);
+      MSG_ReadData(msg,6,local_c8,6);
+      XSESSION_INFO::Deserialize(&local_b8,msg);
+      iVar2 = MSG_ReadBit(msg);
+      uVar4 = MSG_ReadInt64(msg);
+      if (msg->overflowed == 0) {
+        PartyClient_MarkPacketReceived(party,&party->currentHost);
         iVar3 = PartyAtomic_IsJoiningActiveForSpecificSession(&g_partyJoinInfo,&local_b8);
         if (iVar3 == 0) {
-          bVar1 = XSESSION_INFO::operator==(&local_b8,&(param_1->session->dyn).sessionInfo);
+          bVar1 = XSESSION_INFO::operator==(&local_b8,&(party->session->dyn).sessionInfo);
           if (bVar1) {
             Com_PrintWarning(0x19,
                              "PartyAtomicJoin - Received \'pa_joinlobbyrequest\' to join another lobby host, but they\'re telling us to join the lobby we\'re already in!\n"
                             );
           }
           else {
-            if (param_1->inParty != 0) {
-              iVar3 = PartyMigrate_MigrateActive(param_1);
+            if (party->inParty != 0) {
+              iVar3 = PartyMigrate_MigrateActive(party);
               if (iVar3 != 0) {
-                iVar3 = Party_IsHostPresent(param_1);
+                iVar3 = Party_IsHostPresent(party);
                 if (iVar3 == 0) {
                   Com_PrintWarning(0x19,
                                    "PartyAtomicJoin - Received \'pa_joinlobbyrequest\' but ignoring because we have already removed the host and started a migration.\n"
@@ -4397,28 +4410,28 @@ PartyAtomicClient_HandleJoinLobbyRequest
               }
             }
             PartyAtomic_AbortJoinAttempt(&g_partyJoinInfo,JOIN_LOBBY_REQUEST);
-            local_f8.type = param_3->type;
-            local_f8.ip[0] = param_3->ip[0];
-            local_f8.ip[1] = param_3->ip[1];
-            local_f8.ip[2] = param_3->ip[2];
-            local_f8.ip[3] = param_3->ip[3];
-            local_f8.port = param_3->port;
-            local_f8.flags = param_3->flags;
-            local_f8.localNetID = param_3->localNetID;
-            local_f8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-            local_f8.addrHandleIndex = param_3->addrHandleIndex;
+            local_f8.type = from->type;
+            local_f8.ip[0] = from->ip[0];
+            local_f8.ip[1] = from->ip[1];
+            local_f8.ip[2] = from->ip[2];
+            local_f8.ip[3] = from->ip[3];
+            local_f8.port = from->port;
+            local_f8.flags = from->flags;
+            local_f8.localNetID = from->localNetID;
+            local_f8._13_3_ = *(undefined3 *)&from->field_0xd;
+            local_f8.addrHandleIndex = from->addrHandleIndex;
             NET_AdrToString(&local_f8);
             Com_Printf(0x19,
                        "[%s] PartyAtomicJoin - Received \'pa_joinlobbyrequest\' from host at %s - We need to join a new game lobby with challenge \'%s\'.\n"
                       );
-            local_d8 = Party_GetMainActiveClient(param_1,param_2->localControllerIndex);
-            pPVar5 = Party_GetSplitscreenData(param_1);
+            local_d8 = Party_GetMainActiveClient(party,destClient->localControllerIndex);
+            splitscreenData = Party_GetSplitscreenData(party);
             iVar2 = PartyAtomic_SetupPotentialHostForJoining
                               (local_d8.localControllerIndex,&local_b8,GAME_LOBBY_ID,iVar2 != 0,
-                               &g_partyJoinInfo,pPVar5);
+                               &g_partyJoinInfo,splitscreenData);
             iVar3 = Dvar_GetInt_Internal_DebugName
                               (DVARINT_pt_searchConnectAttempts,"pt_searchConnectAttempts");
-            PartyAtomic_StartJoin(&g_partyJoinInfo,param_1,PJT_HOSTREQUEST,PARTYJOIN_JOIN,iVar3);
+            PartyAtomic_StartJoin(&g_partyJoinInfo,party,PJT_HOSTREQUEST,PARTYJOIN_JOIN,iVar3);
             g_partyJoinInfo.challenge.str[0] = local_c8[0];
             g_partyJoinInfo.challenge.str[1] = local_c8[1];
             g_partyJoinInfo.challenge.str[2] = local_c8[2];
@@ -4439,23 +4452,23 @@ PartyAtomicClient_HandleJoinLobbyRequest
               Com_Printf(0xe,
                          "PartyAtomicJoin - pa_joinlobbyrequest: Trying to join new lobby host at %i.\n"
                         );
-              if (param_1->inParty != 0) {
-                PartyMigrate_StopMigration(param_1);
+              if (party->inParty != 0) {
+                PartyMigrate_StopMigration(party);
               }
             }
           }
         }
         else {
-          local_f8.type = param_3->type;
-          local_f8.ip[0] = param_3->ip[0];
-          local_f8.ip[1] = param_3->ip[1];
-          local_f8.ip[2] = param_3->ip[2];
-          local_f8.ip[3] = param_3->ip[3];
-          local_f8.port = param_3->port;
-          local_f8.flags = param_3->flags;
-          local_f8.localNetID = param_3->localNetID;
-          local_f8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-          local_f8.addrHandleIndex = param_3->addrHandleIndex;
+          local_f8.type = from->type;
+          local_f8.ip[0] = from->ip[0];
+          local_f8.ip[1] = from->ip[1];
+          local_f8.ip[2] = from->ip[2];
+          local_f8.ip[3] = from->ip[3];
+          local_f8.port = from->port;
+          local_f8.flags = from->flags;
+          local_f8.localNetID = from->localNetID;
+          local_f8._13_3_ = *(undefined3 *)&from->field_0xd;
+          local_f8.addrHandleIndex = from->addrHandleIndex;
           NET_AdrToString(&local_f8);
           Com_PrintWarning(0x19,
                            "PartyAtomicJoin - Received \'pa_joinlobbyrequest\' from %s but we\'re already joining that other lobby.\n"
@@ -4463,16 +4476,16 @@ PartyAtomicClient_HandleJoinLobbyRequest
         }
       }
       else {
-        local_f8.type = param_3->type;
-        local_f8.ip[0] = param_3->ip[0];
-        local_f8.ip[1] = param_3->ip[1];
-        local_f8.ip[2] = param_3->ip[2];
-        local_f8.ip[3] = param_3->ip[3];
-        local_f8.port = param_3->port;
-        local_f8.flags = param_3->flags;
-        local_f8.localNetID = param_3->localNetID;
-        local_f8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-        local_f8.addrHandleIndex = param_3->addrHandleIndex;
+        local_f8.type = from->type;
+        local_f8.ip[0] = from->ip[0];
+        local_f8.ip[1] = from->ip[1];
+        local_f8.ip[2] = from->ip[2];
+        local_f8.ip[3] = from->ip[3];
+        local_f8.port = from->port;
+        local_f8.flags = from->flags;
+        local_f8.localNetID = from->localNetID;
+        local_f8._13_3_ = *(undefined3 *)&from->field_0xd;
+        local_f8.addrHandleIndex = from->addrHandleIndex;
         NET_AdrToString(&local_f8);
         Com_PrintWarning(0x19,
                          "PartyAtomicJoin - Received \'pa_joinlobbyrequest\' with invalid data from %s\n"
@@ -4480,16 +4493,16 @@ PartyAtomicClient_HandleJoinLobbyRequest
       }
     }
     else {
-      local_f8.type = param_3->type;
-      local_f8.ip[0] = param_3->ip[0];
-      local_f8.ip[1] = param_3->ip[1];
-      local_f8.ip[2] = param_3->ip[2];
-      local_f8.ip[3] = param_3->ip[3];
-      local_f8.port = param_3->port;
-      local_f8.flags = param_3->flags;
-      local_f8.localNetID = param_3->localNetID;
-      local_f8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_f8.addrHandleIndex = param_3->addrHandleIndex;
+      local_f8.type = from->type;
+      local_f8.ip[0] = from->ip[0];
+      local_f8.ip[1] = from->ip[1];
+      local_f8.ip[2] = from->ip[2];
+      local_f8.ip[3] = from->ip[3];
+      local_f8.port = from->port;
+      local_f8.flags = from->flags;
+      local_f8.localNetID = from->localNetID;
+      local_f8._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_f8.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_f8);
       Com_PrintWarning(0x19,
                        "PartyAtomicJoin - Received \'pa_joinlobbyrequest\' from someone other than our current party host (%s).\n"
@@ -4497,16 +4510,16 @@ PartyAtomicClient_HandleJoinLobbyRequest
     }
   }
   else {
-    local_f8.type = param_3->type;
-    local_f8.ip[0] = param_3->ip[0];
-    local_f8.ip[1] = param_3->ip[1];
-    local_f8.ip[2] = param_3->ip[2];
-    local_f8.ip[3] = param_3->ip[3];
-    local_f8.port = param_3->port;
-    local_f8.flags = param_3->flags;
-    local_f8.localNetID = param_3->localNetID;
-    local_f8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_f8.addrHandleIndex = param_3->addrHandleIndex;
+    local_f8.type = from->type;
+    local_f8.ip[0] = from->ip[0];
+    local_f8.ip[1] = from->ip[1];
+    local_f8.ip[2] = from->ip[2];
+    local_f8.ip[3] = from->ip[3];
+    local_f8.port = from->port;
+    local_f8.flags = from->flags;
+    local_f8.localNetID = from->localNetID;
+    local_f8._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_f8.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_f8);
     Com_PrintWarning(0x19,
                      "PartyAtomicJoin - Received \'pa_joinlobbyrequest\' from %s but we\'re the party host\n"
@@ -4528,20 +4541,20 @@ LAB_141ac8dda:
 
 void __cdecl
 PartyAtomicClient_HandleActionResponse
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   int iVar1;
   uint uVar2;
   PartyJoinResponse PVar3;
-  char *pcVar4;
+  char *fmt;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xaad,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
     Com_PrintWarning(0x19,
                      "[%s] PartyAtomicJoin - Received \'pa_actionresponse\' but we\'re the party host\n"
                     );
@@ -4554,11 +4567,11 @@ PartyAtomicClient_HandleActionResponse
                     );
     return;
   }
-  iVar1 = PartyAtomic_ReadAndVerifyJoinIdentifier(param_4,&g_partyJoinInfo);
+  iVar1 = PartyAtomic_ReadAndVerifyJoinIdentifier(msg,&g_partyJoinInfo);
   if (iVar1 != 0) {
-    uVar2 = MSG_ReadByte(param_4);
-    PVar3 = MSG_ReadLong(param_4);
-    if (param_4->overflowed == 0) {
+    uVar2 = MSG_ReadByte(msg);
+    PVar3 = MSG_ReadLong(msg);
+    if (msg->overflowed == 0) {
       if (uVar2 < 2) {
         if (PVar3 - JOINRESPONSE_SUCCESS < 0x4e) {
           Com_Printf(0x19,
@@ -4581,12 +4594,12 @@ PartyAtomicClient_HandleActionResponse
                              "(unsigned)( joinAction ) < (unsigned)( PARTYACTION_COUNT )",
                              "joinAction doesn\'t index PARTYACTION_COUNT\n\t%i not in [0, %i)");
         }
-        pcVar4 = "[%s] PartyAtomicJoin - Received \'pa_actionresponse\' with invalid response %i\n";
+        fmt = "[%s] PartyAtomicJoin - Received \'pa_actionresponse\' with invalid response %i\n";
       }
       else {
-        pcVar4 = "[%s] PartyAtomicJoin - Received \'pa_actionresponse\' with invalid action %i\n";
+        fmt = "[%s] PartyAtomicJoin - Received \'pa_actionresponse\' with invalid action %i\n";
       }
-      Com_PrintWarning(0x19,pcVar4);
+      Com_PrintWarning(0x19,fmt);
     }
     else {
       Com_PrintWarning(0x19,
@@ -4611,21 +4624,22 @@ PartyAtomicClient_HandleActionResponse
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_SendClientTaskResponse(PartyData *param_1,PartyClientTaskData *param_2)
+void __cdecl
+PartyClient_SendClientTaskResponse(PartyData *party,PartyClientTaskData *clientTaskData)
 
 {
-  PartyClientTaskResult PVar1;
-  PartyClientTaskId PVar2;
-  ulong64 uVar3;
-  PartyType PVar4;
-  bool bVar5;
-  ClientPlatform CVar6;
-  int iVar7;
-  char *pcVar8;
-  ulong64 uVar9;
-  ulong64 uVar10;
+  PartyClientTaskResult value;
+  PartyClientTaskId value_00;
+  ulong64 value_01;
+  PartyType PVar1;
+  bool bVar2;
+  ClientPlatform value_02;
+  int iVar3;
+  char *s;
+  ulong64 userId;
+  ulong64 value_03;
   XUID this;
-  ulong64 uVar11;
+  ulong64 value_04;
   undefined1 auStackY_1248 [32];
   msg_t local_1210;
   undefined8 local_11d8;
@@ -4640,17 +4654,17 @@ void __cdecl PartyClient_SendClientTaskResponse(PartyData *param_1,PartyClientTa
   uStack_40._4_4_ = 1;
   local_11d8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1248;
-  iVar7 = Party_AreWeHost(param_1);
-  if (iVar7 == 0) {
+  iVar3 = Party_AreWeHost(party);
+  if (iVar3 == 0) {
     Mem_LargeLocal::Mem_LargeLocal(&local_11c8,0x243d8,"msg_buf_t msgBuf");
     MSG_Init(&local_1210,local_11c8.m_ptr,0x243d8);
-    pcVar8 = va("%ipa_clienttaskresponse");
-    MSG_WriteString(&local_1210,pcVar8);
-    MSG_WriteBits(&local_1210,(longlong)(char)param_2->taskId,3);
-    MSG_WriteBits(&local_1210,(longlong)(char)param_2->result,2);
-    if (param_2->result == PARTY_CLIENT_TASK_RESULT_OK) {
-      MSG_WriteBits(&local_1210,(longlong)param_2->payloadSize,0xb);
-      MSG_WriteData(&local_1210,param_2->payload,param_2->payloadSize);
+    s = va("%ipa_clienttaskresponse");
+    MSG_WriteString(&local_1210,s);
+    MSG_WriteBits(&local_1210,(longlong)(char)clientTaskData->taskId,3);
+    MSG_WriteBits(&local_1210,(longlong)(char)clientTaskData->result,2);
+    if (clientTaskData->result == PARTY_CLIENT_TASK_RESULT_OK) {
+      MSG_WriteBits(&local_1210,(longlong)clientTaskData->payloadSize,0xb);
+      MSG_WriteData(&local_1210,clientTaskData->payload,clientTaskData->payloadSize);
     }
     if (local_1210.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
@@ -4658,48 +4672,48 @@ void __cdecl PartyClient_SendClientTaskResponse(PartyData *param_1,PartyClientTa
                          ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( &msg ))","%s");
     }
     NetConnection::SendReliable
-              ((param_2->party->currentHost).connections + (int)param_2->localClientNum,&local_1210)
-    ;
-    iVar7 = CL_Mgr_GetControllerFromClient(param_2->localClientNum);
-    uVar9 = DLog_GetUserId(iVar7);
-    bVar5 = Party_IsMatchmakingLobby(param_1);
-    if (bVar5) {
-      uVar10 = OnlineMatchmakerOmniscient::GetCurrentMatchmakingId
-                         (&OnlineMatchmakerOmniscient::ms_instance);
+              ((clientTaskData->party->currentHost).connections +
+               (int)clientTaskData->localClientNum,&local_1210);
+    iVar3 = CL_Mgr_GetControllerFromClient(clientTaskData->localClientNum);
+    userId = DLog_GetUserId(iVar3);
+    bVar2 = Party_IsMatchmakingLobby(party);
+    if (bVar2) {
+      value_03 = OnlineMatchmakerOmniscient::GetCurrentMatchmakingId
+                           (&OnlineMatchmakerOmniscient::ms_instance);
     }
     else {
-      uVar10 = 0;
+      value_03 = 0;
     }
-    PVar1 = param_2->result;
-    PVar2 = param_2->taskId;
+    value = clientTaskData->result;
+    value_00 = clientTaskData->taskId;
     this = Party_GetHostXuid((PartyData *)local_11d0);
-    uVar11 = XUID::GetUniversalId(this.m_id);
-    uVar3 = param_1->m_lobbyId;
-    PVar4 = param_1->partyId;
-    CVar6 = GetClientPlatform();
-    bVar5 = DLog_IsActive();
-    if (bVar5) {
-      bVar5 = DLog_CreateContext(&local_11a8,uVar9,local_1048,0x1000);
-      if (bVar5) {
-        bVar5 = DLog_IsActive();
-        if (bVar5) {
-          bVar5 = DLog_BeginEvent(&local_11a8,"dlog_event_clienttask_client_response");
+    value_04 = XUID::GetUniversalId(this.m_id);
+    value_01 = party->m_lobbyId;
+    PVar1 = party->partyId;
+    value_02 = GetClientPlatform();
+    bVar2 = DLog_IsActive();
+    if (bVar2) {
+      bVar2 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000);
+      if (bVar2) {
+        bVar2 = DLog_IsActive();
+        if (bVar2) {
+          bVar2 = DLog_BeginEvent(&local_11a8,"dlog_event_clienttask_client_response");
           local_11a8.autoEndEvent = true;
-          if (bVar5) {
-            bVar5 = DLog_UInt8(&local_11a8,"platform",CVar6);
-            if (bVar5) {
-              bVar5 = DLog_UInt8(&local_11a8,"party_type",(char)PVar4);
-              if (bVar5) {
-                bVar5 = DLog_UInt64(&local_11a8,"lobby_id",uVar3);
-                if (bVar5) {
-                  bVar5 = DLog_UInt64(&local_11a8,"mm_id",uVar10);
-                  if (bVar5) {
-                    bVar5 = DLog_UInt64(&local_11a8,"host_xuid",uVar11);
-                    if (bVar5) {
-                      bVar5 = DLog_Int8(&local_11a8,"task_type",PVar2);
-                      if (bVar5) {
-                        bVar5 = DLog_UInt8(&local_11a8,"result",PVar1);
-                        if (bVar5) {
+          if (bVar2) {
+            bVar2 = DLog_UInt8(&local_11a8,"platform",value_02);
+            if (bVar2) {
+              bVar2 = DLog_UInt8(&local_11a8,"party_type",(char)PVar1);
+              if (bVar2) {
+                bVar2 = DLog_UInt64(&local_11a8,"lobby_id",value_01);
+                if (bVar2) {
+                  bVar2 = DLog_UInt64(&local_11a8,"mm_id",value_03);
+                  if (bVar2) {
+                    bVar2 = DLog_UInt64(&local_11a8,"host_xuid",value_04);
+                    if (bVar2) {
+                      bVar2 = DLog_Int8(&local_11a8,"task_type",value_00);
+                      if (bVar2) {
+                        bVar2 = DLog_UInt8(&local_11a8,"result",value);
+                        if (bVar2) {
                           DLog_RecordContext(&local_11a8);
                         }
                       }
@@ -4732,23 +4746,24 @@ void __cdecl PartyClient_SendClientTaskResponse(PartyData *param_1,PartyClientTa
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_RespondToMatchRulesRequest(PartyData *param_1,PartyClientTaskData *param_2)
+void __cdecl
+PartyClient_RespondToMatchRulesRequest(PartyData *party,PartyClientTaskData *clientTaskData)
 
 {
-  PartyClientTaskResult PVar1;
-  PartyClientTaskId PVar2;
-  ulong64 uVar3;
-  PartyType PVar4;
-  bool bVar5;
-  ClientPlatform CVar6;
-  uint uVar7;
-  int iVar8;
-  MatchRulesSnapshotDelta *pMVar9;
-  char *pcVar10;
-  ulong64 uVar11;
-  ulong64 uVar12;
+  PartyClientTaskResult value;
+  PartyClientTaskId value_00;
+  ulong64 value_01;
+  PartyType PVar1;
+  bool bVar2;
+  ClientPlatform value_02;
+  uint uVar3;
+  int iVar4;
+  MatchRulesSnapshotDelta *pMVar5;
+  char *s;
+  ulong64 userId;
+  ulong64 value_03;
   XUID this;
-  ulong64 uVar13;
+  ulong64 value_04;
   undefined1 auStackY_12a8 [32];
   int local_1274;
   msg_t local_1260;
@@ -4766,38 +4781,38 @@ void __cdecl PartyClient_RespondToMatchRulesRequest(PartyData *param_1,PartyClie
   auStack_40[1] = 1;
   local_1228 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_12a8;
-  PartyClient_RestoreCachedGameSettingsForDedi(param_1);
-  pMVar9 = PartyHost_GetMatchRulesSnapshotDeltaFromDefault();
-  uVar7 = 1;
-  if (1 < pMVar9->partitionCount) {
-    uVar7 = (uint)pMVar9->partitionCount;
+  PartyClient_RestoreCachedGameSettingsForDedi(party);
+  pMVar5 = PartyHost_GetMatchRulesSnapshotDeltaFromDefault();
+  uVar3 = 1;
+  if (1 < pMVar5->partitionCount) {
+    uVar3 = (uint)pMVar5->partitionCount;
   }
   local_1274 = 0;
-  if (uVar7 != 0) {
+  if (uVar3 != 0) {
     do {
       Mem_LargeLocal::Mem_LargeLocal(&local_1200,0x243d8,"msg_buf_t msgBuf");
       MSG_Init(&local_11e8,local_1200.m_ptr,0x243d8);
       BG_CreateGameStateInfoMessage(&local_11e8,local_1274);
       if (local_11e8.overflowed == 0) {
-        param_2->result = PARTY_CLIENT_TASK_RESULT_OK;
-        param_2->payload = local_11e8.data;
-        param_2->payloadSize = local_11e8.cursize;
+        clientTaskData->result = PARTY_CLIENT_TASK_RESULT_OK;
+        clientTaskData->payload = local_11e8.data;
+        clientTaskData->payloadSize = local_11e8.cursize;
       }
       else {
-        param_2->result = PARTY_CLIENT_TASK_RESULT_FAILED;
+        clientTaskData->result = PARTY_CLIENT_TASK_RESULT_FAILED;
         Com_PrintError(0x19,"Match Rules Request response overflowed.\n");
       }
-      iVar8 = Party_AreWeHost(param_1);
-      if (iVar8 == 0) {
+      iVar4 = Party_AreWeHost(party);
+      if (iVar4 == 0) {
         Mem_LargeLocal::Mem_LargeLocal(&local_1218,0x243d8,"msg_buf_t msgBuf");
         MSG_Init(&local_1260,local_1218.m_ptr,0x243d8);
-        pcVar10 = va("%ipa_clienttaskresponse");
-        MSG_WriteString(&local_1260,pcVar10);
-        MSG_WriteBits(&local_1260,(longlong)(char)param_2->taskId,3);
-        MSG_WriteBits(&local_1260,(longlong)(char)param_2->result,2);
-        if (param_2->result == PARTY_CLIENT_TASK_RESULT_OK) {
-          MSG_WriteBits(&local_1260,(longlong)param_2->payloadSize,0xb);
-          MSG_WriteData(&local_1260,param_2->payload,param_2->payloadSize);
+        s = va("%ipa_clienttaskresponse");
+        MSG_WriteString(&local_1260,s);
+        MSG_WriteBits(&local_1260,(longlong)(char)clientTaskData->taskId,3);
+        MSG_WriteBits(&local_1260,(longlong)(char)clientTaskData->result,2);
+        if (clientTaskData->result == PARTY_CLIENT_TASK_RESULT_OK) {
+          MSG_WriteBits(&local_1260,(longlong)clientTaskData->payloadSize,0xb);
+          MSG_WriteData(&local_1260,clientTaskData->payload,clientTaskData->payloadSize);
         }
         if (local_1260.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
@@ -4805,38 +4820,38 @@ void __cdecl PartyClient_RespondToMatchRulesRequest(PartyData *param_1,PartyClie
                              0xafc,ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( &msg ))","%s");
         }
         NetConnection::SendReliable
-                  ((param_2->party->currentHost).connections + (int)param_2->localClientNum,
-                   &local_1260);
-        iVar8 = CL_Mgr_GetControllerFromClient(param_2->localClientNum);
-        uVar11 = DLog_GetUserId(iVar8);
-        bVar5 = Party_IsMatchmakingLobby(param_1);
-        if (bVar5) {
-          uVar12 = OnlineMatchmakerOmniscient::GetCurrentMatchmakingId
-                             (&OnlineMatchmakerOmniscient::ms_instance);
+                  ((clientTaskData->party->currentHost).connections +
+                   (int)clientTaskData->localClientNum,&local_1260);
+        iVar4 = CL_Mgr_GetControllerFromClient(clientTaskData->localClientNum);
+        userId = DLog_GetUserId(iVar4);
+        bVar2 = Party_IsMatchmakingLobby(party);
+        if (bVar2) {
+          value_03 = OnlineMatchmakerOmniscient::GetCurrentMatchmakingId
+                               (&OnlineMatchmakerOmniscient::ms_instance);
         }
         else {
-          uVar12 = 0;
+          value_03 = 0;
         }
-        PVar1 = param_2->result;
-        PVar2 = param_2->taskId;
+        value = clientTaskData->result;
+        value_00 = clientTaskData->taskId;
         this = Party_GetHostXuid((PartyData *)local_1220);
-        uVar13 = XUID::GetUniversalId(this.m_id);
-        uVar3 = param_1->m_lobbyId;
-        PVar4 = param_1->partyId;
-        CVar6 = GetClientPlatform();
-        bVar5 = DLog_IsActive();
-        if ((bVar5) && (bVar5 = DLog_CreateContext(&local_11a8,uVar11,local_1048,0x1000), bVar5)) {
-          bVar5 = DLog_IsActive();
-          if (bVar5) {
-            bVar5 = DLog_BeginEvent(&local_11a8,"dlog_event_clienttask_client_response");
+        value_04 = XUID::GetUniversalId(this.m_id);
+        value_01 = party->m_lobbyId;
+        PVar1 = party->partyId;
+        value_02 = GetClientPlatform();
+        bVar2 = DLog_IsActive();
+        if ((bVar2) && (bVar2 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar2)) {
+          bVar2 = DLog_IsActive();
+          if (bVar2) {
+            bVar2 = DLog_BeginEvent(&local_11a8,"dlog_event_clienttask_client_response");
             local_11a8.autoEndEvent = true;
-            if (((((bVar5) && (bVar5 = DLog_UInt8(&local_11a8,"platform",CVar6), bVar5)) &&
-                 (bVar5 = DLog_UInt8(&local_11a8,"party_type",(char)PVar4), bVar5)) &&
-                ((bVar5 = DLog_UInt64(&local_11a8,"lobby_id",uVar3), bVar5 &&
-                 (bVar5 = DLog_UInt64(&local_11a8,"mm_id",uVar12), bVar5)))) &&
-               ((bVar5 = DLog_UInt64(&local_11a8,"host_xuid",uVar13), bVar5 &&
-                ((bVar5 = DLog_Int8(&local_11a8,"task_type",PVar2), bVar5 &&
-                 (bVar5 = DLog_UInt8(&local_11a8,"result",PVar1), bVar5)))))) {
+            if (((((bVar2) && (bVar2 = DLog_UInt8(&local_11a8,"platform",value_02), bVar2)) &&
+                 (bVar2 = DLog_UInt8(&local_11a8,"party_type",(char)PVar1), bVar2)) &&
+                ((bVar2 = DLog_UInt64(&local_11a8,"lobby_id",value_01), bVar2 &&
+                 (bVar2 = DLog_UInt64(&local_11a8,"mm_id",value_03), bVar2)))) &&
+               ((bVar2 = DLog_UInt64(&local_11a8,"host_xuid",value_04), bVar2 &&
+                ((bVar2 = DLog_Int8(&local_11a8,"task_type",value_00), bVar2 &&
+                 (bVar2 = DLog_UInt8(&local_11a8,"result",value), bVar2)))))) {
               DLog_RecordContext(&local_11a8);
             }
           }
@@ -4853,7 +4868,7 @@ void __cdecl PartyClient_RespondToMatchRulesRequest(PartyData *param_1,PartyClie
       }
       Mem_LargeLocal::~Mem_LargeLocal(&local_1200);
       local_1274 = local_1274 + 1;
-    } while (local_1274 < (int)uVar7);
+    } while (local_1274 < (int)uVar3);
   }
   return;
 }
@@ -4867,54 +4882,54 @@ void __cdecl PartyClient_RespondToMatchRulesRequest(PartyData *param_1,PartyClie
 
 void __cdecl
 PartyClient_RespondToCreateSessionRequest
-          (PlatformSessionType param_1,_GUID *param_2,bool param_3,uint param_4)
+          (PlatformSessionType sessionType,_GUID *sessionId,bool isSuccess,uint partyVersionNumber)
 
 {
-  PartyClientTaskData *pPVar1;
-  PartyClientTaskResult PVar2;
-  int iVar3;
-  PartyData *pPVar4;
+  PartyClientTaskData *clientTaskData;
+  PartyClientTaskResult PVar1;
+  int iVar2;
+  PartyData *party;
   
-  if (param_1 == GAME_LOBBY_SESSION) {
-    pPVar4 = Lobby_GetPartyData();
-    if (pPVar4 == (PartyData *)0x0) {
+  if (sessionType == GAME_LOBBY_SESSION) {
+    party = Lobby_GetPartyData();
+    if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xb66,
                          ASSERT_TYPE_ASSERT,"(party)","%s");
     }
   }
   else {
-    if (param_1 != PRIVATE_PARTY_SESSION) {
+    if (sessionType != PRIVATE_PARTY_SESSION) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xb63,
                          ASSERT_TYPE_ASSERT,"","Unhandled platformsessions type");
     }
-    pPVar4 = &g_partyData;
+    party = &g_partyData;
   }
-  (pPVar4->createSessionForPartyRequestData).m_pending = false;
-  iVar3 = Party_InParty(pPVar4);
-  if (iVar3 == 0) {
+  (party->createSessionForPartyRequestData).m_pending = false;
+  iVar2 = Party_InParty(party);
+  if (iVar2 == 0) {
     Com_Printf(0x19,
                "PartyClient_RespondToCreateSessionRequest returning because we are not in a party\n"
               );
   }
   else {
-    pPVar1 = &(pPVar4->createSessionForPartyRequestData).m_taskData;
-    if (pPVar1->party == (PartyData *)0x0) {
+    clientTaskData = &(party->createSessionForPartyRequestData).m_taskData;
+    if (clientTaskData->party == (PartyData *)0x0) {
       Com_Printf(0x19,
                  "PartyClient_RespondToCreateSessionRequest returning because the party pointer in the task is null\n"
                 );
     }
-    else if (pPVar4->partyVersionNumber == param_4) {
-      (pPVar4->createSessionForPartyRequestData).m_taskData.result = PARTY_CLIENT_TASK_RESULT_OK;
-      PVar2 = (pPVar4->createSessionForPartyRequestData).m_taskData.result;
-      if (!param_3) {
-        PVar2 = PARTY_CLIENT_TASK_RESULT_FAILED;
+    else if (party->partyVersionNumber == partyVersionNumber) {
+      (party->createSessionForPartyRequestData).m_taskData.result = PARTY_CLIENT_TASK_RESULT_OK;
+      PVar1 = (party->createSessionForPartyRequestData).m_taskData.result;
+      if (!isSuccess) {
+        PVar1 = PARTY_CLIENT_TASK_RESULT_FAILED;
       }
-      (pPVar4->createSessionForPartyRequestData).m_taskData.payload = param_2;
-      (pPVar4->createSessionForPartyRequestData).m_taskData.result = PVar2;
-      (pPVar4->createSessionForPartyRequestData).m_taskData.payloadSize = 0x10;
-      PartyClient_SendClientTaskResponse(pPVar4,pPVar1);
+      (party->createSessionForPartyRequestData).m_taskData.payload = sessionId;
+      (party->createSessionForPartyRequestData).m_taskData.result = PVar1;
+      (party->createSessionForPartyRequestData).m_taskData.payloadSize = 0x10;
+      PartyClient_SendClientTaskResponse(party,clientTaskData);
     }
     else {
       Com_Printf(0x19,
@@ -4936,14 +4951,14 @@ PartyClient_RespondToCreateSessionRequest
 
 void __cdecl
 PartyClient_HandleClientTask
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   PartyPrivacySetting PVar4;
-  char *pcVar5;
+  char *s;
   undefined1 auStack_d8 [32];
   PartyClientTaskData local_b8;
   msg_t local_98;
@@ -4953,48 +4968,48 @@ PartyClient_HandleClientTask
   
   local_60 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_d8;
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     Com_PrintWarning(0x19,"Received stray client task message - not in game lobby\n");
   }
   else {
-    iVar2 = Party_AreWeHost(param_1);
+    iVar2 = Party_AreWeHost(party);
     if (iVar2 == 0) {
-      uVar3 = MSG_ReadByte(param_4);
+      uVar3 = MSG_ReadByte(msg);
       if (uVar3 < 7) {
         local_b8.result = PARTY_CLIENT_TASK_RESULT_NOT_SUPPORTED;
         local_b8.payload = (void *)0x0;
         local_b8.payloadSize = 0;
-        local_b8.localClientNum = param_2->localClientNum;
+        local_b8.localClientNum = destClient->localClientNum;
         local_b8.taskId = (PartyClientTaskId)uVar3;
-        local_b8.party = param_1;
+        local_b8.party = party;
         if (uVar3 == 1) {
           bVar1 = PlatformSessionsHSMEnabled();
-          if ((bVar1) && ((param_1->createSessionForPartyRequestData).m_pending == false)) {
-            (param_1->createSessionForPartyRequestData).m_pending = true;
-            (param_1->createSessionForPartyRequestData).m_taskData.party = local_b8.party;
-            (param_1->createSessionForPartyRequestData).m_taskData.localClientNum =
+          if ((bVar1) && ((party->createSessionForPartyRequestData).m_pending == false)) {
+            (party->createSessionForPartyRequestData).m_pending = true;
+            (party->createSessionForPartyRequestData).m_taskData.party = local_b8.party;
+            (party->createSessionForPartyRequestData).m_taskData.localClientNum =
                  local_b8.localClientNum;
-            (param_1->createSessionForPartyRequestData).m_taskData.taskId = local_b8.taskId;
-            (param_1->createSessionForPartyRequestData).m_taskData.result = local_b8.result;
-            *(undefined2 *)&(param_1->createSessionForPartyRequestData).m_taskData.field_0xe =
+            (party->createSessionForPartyRequestData).m_taskData.taskId = local_b8.taskId;
+            (party->createSessionForPartyRequestData).m_taskData.result = local_b8.result;
+            *(undefined2 *)&(party->createSessionForPartyRequestData).m_taskData.field_0xe =
                  local_b8._14_2_;
-            (param_1->createSessionForPartyRequestData).m_taskData.payload = local_b8.payload;
-            *(ulonglong *)&(param_1->createSessionForPartyRequestData).m_taskData.payloadSize =
+            (party->createSessionForPartyRequestData).m_taskData.payload = local_b8.payload;
+            *(ulonglong *)&(party->createSessionForPartyRequestData).m_taskData.payloadSize =
                  CONCAT44(local_b8._28_4_,local_b8.payloadSize);
-            (param_1->createSessionForPartyRequestData).m_completeCallback =
+            (party->createSessionForPartyRequestData).m_completeCallback =
                  PartyClient_RespondToCreateSessionRequest;
           }
         }
         else if (uVar3 == 3) {
-          iVar2 = MSG_ReadLong(param_4);
+          iVar2 = MSG_ReadLong(msg);
           if (iVar2 < 1) {
             Com_PrintError(0x19,
                            "Recieved update session client task with no payload, nothing to do.");
             local_b8.result = PARTY_CLIENT_TASK_RESULT_FAILED;
-            PartyClient_SendClientTaskResponse(param_1,&local_b8);
+            PartyClient_SendClientTaskResponse(party,&local_b8);
           }
           else {
-            MSG_ReadData(param_4,iVar2,&local_58,0x20);
+            MSG_ReadData(msg,iVar2,&local_58,0x20);
             MSG_InitReadOnly(&local_98,(uchar *)&local_58,0x20);
             MSG_BeginReading(&local_98);
             iVar2 = MSG_ReadByte(&local_98);
@@ -5002,25 +5017,25 @@ PartyClient_HandleClientTask
               MSG_ReadBit(&local_98);
               Com_Printf(0x19,"[%s] Privacy client task recieved with value %u\n");
               local_b8.result = PARTY_CLIENT_TASK_RESULT_OK;
-              local_b8.payload = &param_1->ps4SessionId;
+              local_b8.payload = &party->ps4SessionId;
               local_b8.payloadSize = 0x30;
-              PartyClient_SendClientTaskResponse(param_1,&local_b8);
+              PartyClient_SendClientTaskResponse(party,&local_b8);
             }
           }
         }
         else if (uVar3 == 4) {
-          PartyClient_RespondToMatchRulesRequest(param_1,&local_b8);
+          PartyClient_RespondToMatchRulesRequest(party,&local_b8);
         }
         else if (uVar3 == 5) {
-          PartyClient_RestoreCachedGameSettingsForDedi(param_1);
+          PartyClient_RestoreCachedGameSettingsForDedi(party);
           Mem_LargeLocal::Mem_LargeLocal(&local_58,0x9aa,"min_msg_buf msgBuf");
           MSG_Init(&local_98,local_58.m_ptr,0x9aa);
-          pcVar5 = Party_GetMapName();
-          MSG_WriteString(&local_98,pcVar5);
+          s = Party_GetMapName();
+          MSG_WriteString(&local_98,s);
           local_b8.result = PARTY_CLIENT_TASK_RESULT_OK;
           local_b8.payload = local_98.data;
           local_b8.payloadSize = local_98.cursize;
-          PartyClient_SendClientTaskResponse(param_1,&local_b8);
+          PartyClient_SendClientTaskResponse(party,&local_b8);
           Mem_LargeLocal::~Mem_LargeLocal(&local_58);
         }
         else if (uVar3 == 6) {
@@ -5031,12 +5046,12 @@ PartyClient_HandleClientTask
           local_b8.result = PARTY_CLIENT_TASK_RESULT_OK;
           local_b8.payload = local_98.data;
           local_b8.payloadSize = local_98.cursize;
-          PartyClient_SendClientTaskResponse(param_1,&local_b8);
+          PartyClient_SendClientTaskResponse(party,&local_b8);
           Mem_LargeLocal::~Mem_LargeLocal(&local_58);
         }
         else {
           Com_PrintWarning(0x19,"Unhandled DS task received with taskId(%u).\n");
-          PartyClient_SendClientTaskResponse(param_1,&local_b8);
+          PartyClient_SendClientTaskResponse(party,&local_b8);
         }
       }
       else {
@@ -5058,81 +5073,80 @@ PartyClient_HandleClientTask
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyClient_CreateTeamChat
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+PartyClient_CreateTeamChat(PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
   netadr_t local_38;
   
-  if (param_1->inParty == 0) {
-    local_38.type = param_3->type;
-    local_38.ip[0] = param_3->ip[0];
-    local_38.ip[1] = param_3->ip[1];
-    local_38.ip[2] = param_3->ip[2];
-    local_38.ip[3] = param_3->ip[3];
-    local_38.port = param_3->port;
-    local_38.flags = param_3->flags;
-    local_38.localNetID = param_3->localNetID;
-    local_38._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_38.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->inParty == 0) {
+    local_38.type = from->type;
+    local_38.ip[0] = from->ip[0];
+    local_38.ip[1] = from->ip[1];
+    local_38.ip[2] = from->ip[2];
+    local_38.ip[3] = from->ip[3];
+    local_38.port = from->port;
+    local_38.flags = from->flags;
+    local_38.localNetID = from->localNetID;
+    local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_38.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_38);
     Com_Printf(0x19,"[%s] Received stray create team chat message - not in party (%s)\n");
     return;
   }
-  if (param_1->areWeHost != 0) {
-    local_38.type = param_3->type;
-    local_38.ip[0] = param_3->ip[0];
-    local_38.ip[1] = param_3->ip[1];
-    local_38.ip[2] = param_3->ip[2];
-    local_38.ip[3] = param_3->ip[3];
-    local_38.port = param_3->port;
-    local_38.flags = param_3->flags;
-    local_38.localNetID = param_3->localNetID;
-    local_38._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_38.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->areWeHost != 0) {
+    local_38.type = from->type;
+    local_38.ip[0] = from->ip[0];
+    local_38.ip[1] = from->ip[1];
+    local_38.ip[2] = from->ip[2];
+    local_38.ip[3] = from->ip[3];
+    local_38.port = from->port;
+    local_38.flags = from->flags;
+    local_38.localNetID = from->localNetID;
+    local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_38.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_38);
     Com_Printf(0x19,"[%s] Received stray create team chat message - we\'re the host (%s)\n");
     return;
   }
   bVar1 = NetConnection::operator==
-                    ((param_1->currentHost).connections + (int)param_2->localClientNum,param_3);
+                    ((party->currentHost).connections + (int)destClient->localClientNum,from);
   if (!bVar1) {
-    local_38.type = param_3->type;
-    local_38.ip[0] = param_3->ip[0];
-    local_38.ip[1] = param_3->ip[1];
-    local_38.ip[2] = param_3->ip[2];
-    local_38.ip[3] = param_3->ip[3];
-    local_38.port = param_3->port;
-    local_38.flags = param_3->flags;
-    local_38.localNetID = param_3->localNetID;
-    local_38._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_38.addrHandleIndex = param_3->addrHandleIndex;
+    local_38.type = from->type;
+    local_38.ip[0] = from->ip[0];
+    local_38.ip[1] = from->ip[1];
+    local_38.ip[2] = from->ip[2];
+    local_38.ip[3] = from->ip[3];
+    local_38.port = from->port;
+    local_38.flags = from->flags;
+    local_38.localNetID = from->localNetID;
+    local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_38.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_38);
     Com_Printf(0x19,"[%s] Received stray create team chat message - not from host (%s)\n");
     return;
   }
-  iVar2 = Party_IsHostDataAvailable(param_1);
+  iVar2 = Party_IsHostDataAvailable(party);
   if (iVar2 == 0) {
-    local_38.type = param_3->type;
-    local_38.ip[0] = param_3->ip[0];
-    local_38.ip[1] = param_3->ip[1];
-    local_38.ip[2] = param_3->ip[2];
-    local_38.ip[3] = param_3->ip[3];
-    local_38.port = param_3->port;
-    local_38.flags = param_3->flags;
-    local_38.localNetID = param_3->localNetID;
-    local_38._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_38.addrHandleIndex = param_3->addrHandleIndex;
+    local_38.type = from->type;
+    local_38.ip[0] = from->ip[0];
+    local_38.ip[1] = from->ip[1];
+    local_38.ip[2] = from->ip[2];
+    local_38.ip[3] = from->ip[3];
+    local_38.port = from->port;
+    local_38.flags = from->flags;
+    local_38.localNetID = from->localNetID;
+    local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_38.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_38);
     Com_Printf(0x19,
                "[%s] Received stray create team chat message - from the host but we\'ve removed him already (%s)\n"
               );
     return;
   }
-  iVar2 = MSG_ReadByte(param_4);
-  PartyChat_CreateTeamChat(param_1,iVar2);
+  iVar2 = MSG_ReadByte(msg);
+  PartyChat_CreateTeamChat(party,iVar2);
   return;
 }
 
@@ -5145,22 +5159,22 @@ PartyClient_CreateTeamChat
 
 void __cdecl
 PartyClient_HandlePartyChatData
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   netadr_t local_28 [2];
   
-  local_28[0].type = param_3->type;
-  local_28[0].ip[0] = param_3->ip[0];
-  local_28[0].ip[1] = param_3->ip[1];
-  local_28[0].ip[2] = param_3->ip[2];
-  local_28[0].ip[3] = param_3->ip[3];
-  local_28[0].port = param_3->port;
-  local_28[0].flags = param_3->flags;
-  local_28[0].localNetID = param_3->localNetID;
-  local_28[0]._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_28[0].addrHandleIndex = param_3->addrHandleIndex;
-  PartyChat_HandlePartyChatData(param_1,param_2,local_28,param_4);
+  local_28[0].type = from->type;
+  local_28[0].ip[0] = from->ip[0];
+  local_28[0].ip[1] = from->ip[1];
+  local_28[0].ip[2] = from->ip[2];
+  local_28[0].ip[3] = from->ip[3];
+  local_28[0].port = from->port;
+  local_28[0].flags = from->flags;
+  local_28[0].localNetID = from->localNetID;
+  local_28[0]._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_28[0].addrHandleIndex = from->addrHandleIndex;
+  PartyChat_HandlePartyChatData(party,destClient,local_28,msg);
   return;
 }
 
@@ -5173,40 +5187,40 @@ PartyClient_HandlePartyChatData
 
 void __cdecl
 PartyClient_HandleRequestMMInfo
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   uint uVar1;
   bool *pbVar2;
   netadr_t local_38;
   
-  if (param_1->inParty == 0) {
-    local_38.type = param_3->type;
-    local_38.ip[0] = param_3->ip[0];
-    local_38.ip[1] = param_3->ip[1];
-    local_38.ip[2] = param_3->ip[2];
-    local_38.ip[3] = param_3->ip[3];
-    local_38.port = param_3->port;
-    local_38.flags = param_3->flags;
-    local_38.localNetID = param_3->localNetID;
-    local_38._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_38.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->inParty == 0) {
+    local_38.type = from->type;
+    local_38.ip[0] = from->ip[0];
+    local_38.ip[1] = from->ip[1];
+    local_38.ip[2] = from->ip[2];
+    local_38.ip[3] = from->ip[3];
+    local_38.port = from->port;
+    local_38.flags = from->flags;
+    local_38.localNetID = from->localNetID;
+    local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_38.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_38);
     Com_PrintWarning(0x19,
                      "[%s] %s - Received stray \'preqmminfo\' message from (%s), not in party.\n");
     return;
   }
-  if (param_1->areWeHost != 0) {
-    local_38.type = param_3->type;
-    local_38.ip[0] = param_3->ip[0];
-    local_38.ip[1] = param_3->ip[1];
-    local_38.ip[2] = param_3->ip[2];
-    local_38.ip[3] = param_3->ip[3];
-    local_38.port = param_3->port;
-    local_38.flags = param_3->flags;
-    local_38.localNetID = param_3->localNetID;
-    local_38._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_38.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->areWeHost != 0) {
+    local_38.type = from->type;
+    local_38.ip[0] = from->ip[0];
+    local_38.ip[1] = from->ip[1];
+    local_38.ip[2] = from->ip[2];
+    local_38.ip[3] = from->ip[3];
+    local_38.port = from->port;
+    local_38.flags = from->flags;
+    local_38.localNetID = from->localNetID;
+    local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_38.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_38);
     Com_PrintWarning(0x19,
                      "[%s] %s - Received stray \'preqmminfo\' message from (%s), we are the host\n")
@@ -5214,14 +5228,14 @@ PartyClient_HandleRequestMMInfo
     return;
   }
   uVar1 = 0;
-  pbVar2 = (param_1->specificData).clientData.m_matchmakingTokenSent;
+  pbVar2 = (party->specificData).clientData.m_matchmakingTokenSent;
   do {
-    if (param_1->inParty == 0) {
+    if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x81e,
                          ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
     }
-    if (param_1->areWeHost != 0) {
+    if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x81f,
                          ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
@@ -5253,7 +5267,7 @@ PartyClient_HandleRequestMMInfo
 
 void __cdecl
 PartyClient_HandleUpdateXnaddr
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
@@ -5269,55 +5283,55 @@ PartyClient_HandleUpdateXnaddr
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_ae8;
-  local_ab8.type = param_3->type;
-  local_ab8.ip[0] = param_3->ip[0];
-  local_ab8.ip[1] = param_3->ip[1];
-  local_ab8.ip[2] = param_3->ip[2];
-  local_ab8.ip[3] = param_3->ip[3];
-  local_ab8.port = param_3->port;
-  local_ab8.flags = param_3->flags;
-  local_ab8.localNetID = param_3->localNetID;
-  local_ab8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_ab8.addrHandleIndex = param_3->addrHandleIndex;
-  if (param_1->inParty == 0) {
+  local_ab8.type = from->type;
+  local_ab8.ip[0] = from->ip[0];
+  local_ab8.ip[1] = from->ip[1];
+  local_ab8.ip[2] = from->ip[2];
+  local_ab8.ip[3] = from->ip[3];
+  local_ab8.port = from->port;
+  local_ab8.flags = from->flags;
+  local_ab8.localNetID = from->localNetID;
+  local_ab8._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_ab8.addrHandleIndex = from->addrHandleIndex;
+  if (party->inParty == 0) {
     NET_AdrToString(&local_ab8);
     Com_PrintWarning(0x19,
                      "[%s] PartyClient - UpdateXnaddr - Received stray \'pa_updatexnaddr\' message from (%s), not in party.\n"
                     );
   }
-  else if (param_1->areWeHost == 0) {
+  else if (party->areWeHost == 0) {
     XNADDR::Clear(&local_a58);
-    MSG_ReadData(param_4,0x54,&local_a58,0x54);
+    MSG_ReadData(msg,0x54,&local_a58,0x54);
     bVar1 = XNADDR::IsNull(&local_a58);
     if (bVar1) {
-      local_ab8.type = param_3->type;
-      local_ab8.ip[0] = param_3->ip[0];
-      local_ab8.ip[1] = param_3->ip[1];
-      local_ab8.ip[2] = param_3->ip[2];
-      local_ab8.ip[3] = param_3->ip[3];
-      local_ab8.port = param_3->port;
-      local_ab8.flags = param_3->flags;
-      local_ab8.localNetID = param_3->localNetID;
-      local_ab8._13_3_ = *(undefined3 *)&param_3->field_0xd;
+      local_ab8.type = from->type;
+      local_ab8.ip[0] = from->ip[0];
+      local_ab8.ip[1] = from->ip[1];
+      local_ab8.ip[2] = from->ip[2];
+      local_ab8.ip[3] = from->ip[3];
+      local_ab8.port = from->port;
+      local_ab8.flags = from->flags;
+      local_ab8.localNetID = from->localNetID;
+      local_ab8._13_3_ = *(undefined3 *)&from->field_0xd;
       NET_AdrToString(&local_ab8);
       Com_PrintWarning(0x19,
                        "[%s] PartyClient - UpdateXnaddr - Received invalid \'pa_updatexnaddr\' message from (%s), xnaddr was null\n"
                       );
     }
     else {
-      this = Party_GetHostConnection(param_1,param_2->localClientNum);
+      this = Party_GetHostConnection(party,destClient->localClientNum);
       bVar1 = NetConnection::CompareAddr(this,&local_a58);
       if (bVar1) {
         pcVar2 = XNADDR::GetString(&local_a58);
-        local_ab8.type = param_3->type;
-        local_ab8.ip[0] = param_3->ip[0];
-        local_ab8.ip[1] = param_3->ip[1];
-        local_ab8.ip[2] = param_3->ip[2];
-        local_ab8.ip[3] = param_3->ip[3];
-        local_ab8.port = param_3->port;
-        local_ab8.flags = param_3->flags;
-        local_ab8.localNetID = param_3->localNetID;
-        local_ab8._13_3_ = *(undefined3 *)&param_3->field_0xd;
+        local_ab8.type = from->type;
+        local_ab8.ip[0] = from->ip[0];
+        local_ab8.ip[1] = from->ip[1];
+        local_ab8.ip[2] = from->ip[2];
+        local_ab8.ip[3] = from->ip[3];
+        local_ab8.port = from->port;
+        local_ab8.flags = from->flags;
+        local_ab8.localNetID = from->localNetID;
+        local_ab8._13_3_ = *(undefined3 *)&from->field_0xd;
         NET_AdrToString(&local_ab8);
         local_ac8 = pcVar2;
         Com_PrintWarning(0x19,
@@ -5329,7 +5343,7 @@ PartyClient_HandleUpdateXnaddr
         pcVar2 = XNADDR::GetString(&local_a58);
         if (bVar1) {
           Com_Printf(0x19,"[%s] Updating host xnaddr to:\n%s\n");
-          this_00 = XSESSION_INFO::GetAddress(&(param_1->session->dyn).sessionInfo);
+          this_00 = XSESSION_INFO::GetAddress(&(party->session->dyn).sessionInfo);
           XNADDR::operator=(this_00,&local_a58);
           NetConnection::Migrate(this,&local_a58);
           MSG_Init(&local_a98,local_9f8,0x9aa);
@@ -5338,15 +5352,15 @@ PartyClient_HandleUpdateXnaddr
           NetConnection::SendReliable(this,&local_a98,2);
         }
         else {
-          local_ab8.type = param_3->type;
-          local_ab8.ip[0] = param_3->ip[0];
-          local_ab8.ip[1] = param_3->ip[1];
-          local_ab8.ip[2] = param_3->ip[2];
-          local_ab8.ip[3] = param_3->ip[3];
-          local_ab8.port = param_3->port;
-          local_ab8.flags = param_3->flags;
-          local_ab8.localNetID = param_3->localNetID;
-          local_ab8._13_3_ = *(undefined3 *)&param_3->field_0xd;
+          local_ab8.type = from->type;
+          local_ab8.ip[0] = from->ip[0];
+          local_ab8.ip[1] = from->ip[1];
+          local_ab8.ip[2] = from->ip[2];
+          local_ab8.ip[3] = from->ip[3];
+          local_ab8.port = from->port;
+          local_ab8.flags = from->flags;
+          local_ab8.localNetID = from->localNetID;
+          local_ab8._13_3_ = *(undefined3 *)&from->field_0xd;
           NET_AdrToString(&local_ab8);
           local_ac8 = pcVar2;
           Com_PrintWarning(0x19,
@@ -5373,35 +5387,35 @@ PartyClient_HandleUpdateXnaddr
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __cdecl
-PartyClient_RemoveHostPrivatePartyMembers(PartyData *param_1,PartyActiveClient *param_2)
+PartyClient_RemoveHostPrivatePartyMembers(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
+  uint memberIndex;
+  uint memberIndex_00;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xc7c,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xc7d,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xc7e,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xc7f,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  bVar1 = Party_IsGameLobby(param_1);
+  bVar1 = Party_IsGameLobby(party);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xc80,
@@ -5413,32 +5427,32 @@ PartyClient_RemoveHostPrivatePartyMembers(PartyData *param_1,PartyActiveClient *
     Com_Printf(0x19,"PartyClient - RemoveHostPartyMembers - Aborting since we\'re in-game\n");
     return;
   }
-  iVar2 = Party_IsHostDataAvailable(param_1);
+  iVar2 = Party_IsHostDataAvailable(party);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xc89,
                        ASSERT_TYPE_ASSERT,"(Party_IsHostDataAvailable( party ))","%s");
   }
-  uVar4 = 0;
-  uVar3 = 0;
+  memberIndex_00 = 0;
+  memberIndex = 0;
   do {
-    iVar2 = Party_IsMemberIndexDataAvailable(param_1,uVar3);
-    if (((iVar2 != 0) && (iVar2 = Party_MemberHasHostAddress(param_1,uVar3), iVar2 == 0)) &&
-       (iVar2 = Party_MemberIsInHostPrivateParty(param_1,uVar3), iVar2 != 0)) {
-      PartyClient_RemovePartyMember(param_1,uVar3);
+    iVar2 = Party_IsMemberIndexDataAvailable(party,memberIndex);
+    if (((iVar2 != 0) && (iVar2 = Party_MemberHasHostAddress(party,memberIndex), iVar2 == 0)) &&
+       (iVar2 = Party_MemberIsInHostPrivateParty(party,memberIndex), iVar2 != 0)) {
+      PartyClient_RemovePartyMember(party,memberIndex);
     }
-    uVar3 = uVar3 + 1;
-  } while (uVar3 < 200);
-  iVar2 = Party_IsHostDataAvailable(param_1);
+    memberIndex = memberIndex + 1;
+  } while (memberIndex < 200);
+  iVar2 = Party_IsHostDataAvailable(party);
   if (iVar2 != 0) {
     do {
-      iVar2 = Party_IsMemberIndexDataAvailable(param_1,uVar4);
-      if ((iVar2 != 0) && (iVar2 = Party_MemberHasHostAddress(param_1,uVar4), iVar2 != 0)) {
-        PartyClient_RemovePartyMember(param_1,uVar4);
+      iVar2 = Party_IsMemberIndexDataAvailable(party,memberIndex_00);
+      if ((iVar2 != 0) && (iVar2 = Party_MemberHasHostAddress(party,memberIndex_00), iVar2 != 0)) {
+        PartyClient_RemovePartyMember(party,memberIndex_00);
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < 200);
-    iVar2 = Party_IsHostDataAvailable(param_1);
+      memberIndex_00 = memberIndex_00 + 1;
+    } while (memberIndex_00 < 200);
+    iVar2 = Party_IsHostDataAvailable(party);
     if (iVar2 == 0) {
       return;
     }
@@ -5462,7 +5476,7 @@ PartyClient_RemoveHostPrivatePartyMembers(PartyData *param_1,PartyActiveClient *
 
 int __cdecl
 PartyClient_UpdatePrivatePartyOnLobbyEnding
-          (PartyData *param_1,PartyActiveClient *param_2,PartyEndType param_3)
+          (PartyData *party,PartyActiveClient *mainActiveClient,PartyEndType endType)
 
 {
   bool bVar1;
@@ -5470,17 +5484,17 @@ PartyClient_UpdatePrivatePartyOnLobbyEnding
   int iVar3;
   XUID local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xca9,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xcaa,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  bVar1 = Party_IsGameLobby(param_1);
+  bVar1 = Party_IsGameLobby(party);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xcab,
@@ -5499,8 +5513,8 @@ PartyClient_UpdatePrivatePartyOnLobbyEnding
       iVar2 = Party_IsPlayerInPrivateParty(local_res8);
     }
   }
-  if (param_3 != PARTY_END_STOPPED) {
-    if (param_3 == PARTY_END_REMOVED) {
+  if (endType != PARTY_END_STOPPED) {
+    if (endType == PARTY_END_REMOVED) {
       if (iVar2 == 0) {
         return 0;
       }
@@ -5512,30 +5526,30 @@ PartyClient_UpdatePrivatePartyOnLobbyEnding
         Party_StopParty(&g_partyData);
       }
     }
-    else if (param_3 == PARTY_END_BACKOUT) {
+    else if (endType == PARTY_END_BACKOUT) {
       if (iVar2 == 0) {
         Com_Printf(0x19,
                    "Since the lobby host sent us a backout-type end party message, we will remove his private party from the member list\n"
                   );
-        PartyClient_RemoveHostPrivatePartyMembers(param_1,param_2);
+        PartyClient_RemoveHostPrivatePartyMembers(party,mainActiveClient);
         return 0;
       }
       Com_Printf(0x19,
                  "Since the host that closed the lobby is also the party host, we\'ll attempt backing out.\n"
                 );
-      iVar3 = Party_Backout(param_2);
+      iVar3 = Party_Backout(mainActiveClient);
       if (iVar3 != 0) {
         return 1;
       }
     }
-    else if (param_3 != PARTY_END_ROLLOVER) {
+    else if (endType != PARTY_END_ROLLOVER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xccb,
                          ASSERT_TYPE_ASSERT,"","Unhandled endType %d");
     }
   }
   if (((iVar2 != 0) && (g_partyData.inParty != 0)) && (g_partyData.backingOut == 0)) {
-    PartyClient_RemoveLobbyHostFromPrivateParty(param_2);
+    PartyClient_RemoveLobbyHostFromPrivateParty(mainActiveClient);
   }
   return 0;
 }
@@ -5549,49 +5563,51 @@ PartyClient_UpdatePrivatePartyOnLobbyEnding
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyClient_EndParty_Internal(PartyData *param_1,PartyActiveClient *param_2,PartyEndType param_3)
+PartyClient_EndParty_Internal
+          (PartyData *party,PartyActiveClient *mainActiveClient,PartyEndType endType)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  char *pcVar4;
-  PartyDisconnectReason PVar5;
+  char *reason;
+  PartyDisconnectReason reason_00;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xcd9,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xcda,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  bVar2 = Party_IsGameLobby(param_1);
+  bVar2 = Party_IsGameLobby(party);
   if ((bVar2) &&
-     (iVar3 = PartyClient_UpdatePrivatePartyOnLobbyEnding(param_1,param_2,param_3), iVar3 != 0)) {
+     (iVar3 = PartyClient_UpdatePrivatePartyOnLobbyEnding(party,mainActiveClient,endType),
+     iVar3 != 0)) {
     return;
   }
-  bVar2 = Party_IsGameLobby(param_1);
-  pcVar4 = "@XBOXLIVE/PARTYENDED";
+  bVar2 = Party_IsGameLobby(party);
+  reason = "@XBOXLIVE/PARTYENDED";
   if (bVar2) {
-    pcVar4 = "@XBOXLIVE/LOBBYENDED";
+    reason = "@XBOXLIVE/LOBBYENDED";
   }
-  if (param_3 != PARTY_END_STOPPED) {
-    if (param_3 == PARTY_END_REMOVED) {
+  if (endType != PARTY_END_STOPPED) {
+    if (endType == PARTY_END_REMOVED) {
       PartyClient_DisconnectFromHostInternal
-                (param_1,param_2,pcVar4,0,1,PARTY_END_REMOVED,JOINRESPONSE_NONE);
+                (party,mainActiveClient,reason,0,1,PARTY_END_REMOVED,JOINRESPONSE_NONE);
       return;
     }
-    if (param_3 != PARTY_END_BACKOUT) {
-      if (param_3 != PARTY_END_ROLLOVER) {
+    if (endType != PARTY_END_BACKOUT) {
+      if (endType != PARTY_END_ROLLOVER) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xd00,
                            ASSERT_TYPE_ASSERT,"","unexpected end type %d");
       }
       PartyClient_DisconnectFromHostInternal
-                (param_1,param_2,pcVar4,0,0,PARTY_END_ROLLOVER,JOINRESPONSE_NONE);
+                (party,mainActiveClient,reason,0,0,PARTY_END_ROLLOVER,JOINRESPONSE_NONE);
       pdVar1 = DVARBOOL_online_tournament_ignore_rollover;
       if (DVARBOOL_online_tournament_ignore_rollover != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DVARBOOL_online_tournament_ignore_rollover);
@@ -5600,7 +5616,8 @@ PartyClient_EndParty_Internal(PartyData *param_1,PartyActiveClient *param_2,Part
           return;
         }
         Cbuf_ExecuteBufferInternal
-                  (param_2->localClientNum,param_2->localControllerIndex,"xstartlobby",false,false);
+                  (mainActiveClient->localClientNum,mainActiveClient->localControllerIndex,
+                   "xstartlobby",false,false);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -5608,24 +5625,24 @@ PartyClient_EndParty_Internal(PartyData *param_1,PartyActiveClient *param_2,Part
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
   }
-  if (param_3 == PARTY_END_STOPPED) {
-    PVar5 = PARTY_END_STOPPED;
+  if (endType == PARTY_END_STOPPED) {
+    reason_00 = PARTY_END_STOPPED;
   }
-  else if (param_3 == PARTY_END_REMOVED) {
-    PVar5 = PARTY_END_REMOVED;
+  else if (endType == PARTY_END_REMOVED) {
+    reason_00 = PARTY_END_REMOVED;
   }
-  else if (param_3 == PARTY_END_BACKOUT) {
-    PVar5 = PARTY_END_BACKOUT;
+  else if (endType == PARTY_END_BACKOUT) {
+    reason_00 = PARTY_END_BACKOUT;
   }
   else {
-    if (param_3 != PARTY_END_ROLLOVER) {
+    if (endType != PARTY_END_ROLLOVER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\party_local.h",0x136,
                          ASSERT_TYPE_ASSERT,"","unexpected party end type %d");
     }
-    PVar5 = PARTY_END_ROLLOVER;
+    reason_00 = PARTY_END_ROLLOVER;
   }
-  PartyClient_HandleHostLost(param_1,param_2,PVar5,pcVar4);
+  PartyClient_HandleHostLost(party,mainActiveClient,reason_00,reason);
   return;
 }
 
@@ -5639,8 +5656,7 @@ PartyClient_EndParty_Internal(PartyData *param_1,PartyActiveClient *param_2,Part
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyClient_HandleEndParty
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+PartyClient_HandleEndParty(PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
@@ -5653,91 +5669,91 @@ PartyClient_HandleEndParty
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1->inParty == 0) {
-    local_a8.type = param_3->type;
-    local_a8.ip[0] = param_3->ip[0];
-    local_a8.ip[1] = param_3->ip[1];
-    local_a8.ip[2] = param_3->ip[2];
-    local_a8.ip[3] = param_3->ip[3];
-    local_a8.port = param_3->port;
-    local_a8.flags = param_3->flags;
-    local_a8.localNetID = param_3->localNetID;
-    local_a8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_a8.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->inParty == 0) {
+    local_a8.type = from->type;
+    local_a8.ip[0] = from->ip[0];
+    local_a8.ip[1] = from->ip[1];
+    local_a8.ip[2] = from->ip[2];
+    local_a8.ip[3] = from->ip[3];
+    local_a8.port = from->port;
+    local_a8.flags = from->flags;
+    local_a8.localNetID = from->localNetID;
+    local_a8._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_a8.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_a8);
     Com_Printf(0x19,"[%s] Received stray endParty message - not in party (%s)\n");
   }
-  else if (param_1->areWeHost == 0) {
+  else if (party->areWeHost == 0) {
     bVar1 = NetConnection::operator==
-                      ((param_1->currentHost).connections + (int)param_2->localClientNum,param_3);
+                      ((party->currentHost).connections + (int)destClient->localClientNum,from);
     if (bVar1) {
-      iVar2 = Party_IsHostDataAvailable(param_1);
+      iVar2 = Party_IsHostDataAvailable(party);
       if (iVar2 == 0) {
-        local_a8.type = param_3->type;
-        local_a8.ip[0] = param_3->ip[0];
-        local_a8.ip[1] = param_3->ip[1];
-        local_a8.ip[2] = param_3->ip[2];
-        local_a8.ip[3] = param_3->ip[3];
-        local_a8.port = param_3->port;
-        local_a8.flags = param_3->flags;
-        local_a8.localNetID = param_3->localNetID;
-        local_a8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-        local_a8.addrHandleIndex = param_3->addrHandleIndex;
+        local_a8.type = from->type;
+        local_a8.ip[0] = from->ip[0];
+        local_a8.ip[1] = from->ip[1];
+        local_a8.ip[2] = from->ip[2];
+        local_a8.ip[3] = from->ip[3];
+        local_a8.port = from->port;
+        local_a8.flags = from->flags;
+        local_a8.localNetID = from->localNetID;
+        local_a8._13_3_ = *(undefined3 *)&from->field_0xd;
+        local_a8.addrHandleIndex = from->addrHandleIndex;
         NET_AdrToString(&local_a8);
         Com_Printf(0x19,
                    "[%s] Received stray endParty message - from the host but we\'ve removed him already (%s)\n"
                   );
       }
       else {
-        lVar3 = MSG_ReadBits(param_4,2);
+        lVar3 = MSG_ReadBits(msg,2);
         if (0xffffffff < lVar3 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        MSG_ReadString(param_4,local_78,0x40);
-        local_a8.type = param_3->type;
-        local_a8.ip[0] = param_3->ip[0];
-        local_a8.ip[1] = param_3->ip[1];
-        local_a8.ip[2] = param_3->ip[2];
-        local_a8.ip[3] = param_3->ip[3];
-        local_a8.port = param_3->port;
-        local_a8.flags = param_3->flags;
-        local_a8.localNetID = param_3->localNetID;
-        local_a8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-        local_a8.addrHandleIndex = param_3->addrHandleIndex;
+        MSG_ReadString(msg,local_78,0x40);
+        local_a8.type = from->type;
+        local_a8.ip[0] = from->ip[0];
+        local_a8.ip[1] = from->ip[1];
+        local_a8.ip[2] = from->ip[2];
+        local_a8.ip[3] = from->ip[3];
+        local_a8.port = from->port;
+        local_a8.flags = from->flags;
+        local_a8.localNetID = from->localNetID;
+        local_a8._13_3_ = *(undefined3 *)&from->field_0xd;
+        local_a8.addrHandleIndex = from->addrHandleIndex;
         NET_AdrToString(&local_a8);
         Com_Printf(0x19,"[%s] Received endparty message from host with endType %i (%s): %s\n");
-        local_88[0] = Party_GetMainActiveClient(param_1,param_2->localControllerIndex);
-        PartyClient_EndParty_Internal(param_1,local_88,(PartyEndType)lVar3);
+        local_88[0] = Party_GetMainActiveClient(party,destClient->localControllerIndex);
+        PartyClient_EndParty_Internal(party,local_88,(PartyEndType)lVar3);
       }
     }
     else {
-      local_a8.type = param_3->type;
-      local_a8.ip[0] = param_3->ip[0];
-      local_a8.ip[1] = param_3->ip[1];
-      local_a8.ip[2] = param_3->ip[2];
-      local_a8.ip[3] = param_3->ip[3];
-      local_a8.port = param_3->port;
-      local_a8.flags = param_3->flags;
-      local_a8.localNetID = param_3->localNetID;
-      local_a8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_a8.addrHandleIndex = param_3->addrHandleIndex;
+      local_a8.type = from->type;
+      local_a8.ip[0] = from->ip[0];
+      local_a8.ip[1] = from->ip[1];
+      local_a8.ip[2] = from->ip[2];
+      local_a8.ip[3] = from->ip[3];
+      local_a8.port = from->port;
+      local_a8.flags = from->flags;
+      local_a8.localNetID = from->localNetID;
+      local_a8._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_a8.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_a8);
       Com_Printf(0x19,"[%s] Received stray endParty message - not from host (%s)\n");
     }
   }
   else {
-    local_a8.type = param_3->type;
-    local_a8.ip[0] = param_3->ip[0];
-    local_a8.ip[1] = param_3->ip[1];
-    local_a8.ip[2] = param_3->ip[2];
-    local_a8.ip[3] = param_3->ip[3];
-    local_a8.port = param_3->port;
-    local_a8.flags = param_3->flags;
-    local_a8.localNetID = param_3->localNetID;
-    local_a8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_a8.addrHandleIndex = param_3->addrHandleIndex;
+    local_a8.type = from->type;
+    local_a8.ip[0] = from->ip[0];
+    local_a8.ip[1] = from->ip[1];
+    local_a8.ip[2] = from->ip[2];
+    local_a8.ip[3] = from->ip[3];
+    local_a8.port = from->port;
+    local_a8.flags = from->flags;
+    local_a8.localNetID = from->localNetID;
+    local_a8._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_a8.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_a8);
     Com_Printf(0x19,"[%s] Received stray endParty message - we\'re the host (%s)\n");
   }
@@ -5751,28 +5767,28 @@ PartyClient_HandleEndParty
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_DevEndParty(PartyData *param_1,int param_2)
+void __cdecl PartyClient_DevEndParty(PartyData *party,int localControllerIndex)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *message;
   PartyActiveClient local_res8;
   
   Com_Printf(0x19,"[%s] Dev end party command\n");
-  local_res8 = Party_GetMainActiveClient(param_1,param_2);
-  bVar1 = Party_IsGameLobby(param_1);
+  local_res8 = Party_GetMainActiveClient(party,localControllerIndex);
+  bVar1 = Party_IsGameLobby(party);
   if ((bVar1) &&
-     (iVar2 = PartyClient_UpdatePrivatePartyOnLobbyEnding(param_1,&local_res8,PARTY_END_STOPPED),
+     (iVar2 = PartyClient_UpdatePrivatePartyOnLobbyEnding(party,&local_res8,PARTY_END_STOPPED),
      iVar2 != 0)) {
     return;
   }
-  bVar1 = Party_IsGameLobby(param_1);
-  pcVar3 = "@XBOXLIVE/PARTYENDED";
+  bVar1 = Party_IsGameLobby(party);
+  message = "@XBOXLIVE/PARTYENDED";
   if (bVar1) {
-    pcVar3 = "@XBOXLIVE/LOBBYENDED";
+    message = "@XBOXLIVE/LOBBYENDED";
   }
-  PartyClient_HandleHostLost(param_1,&local_res8,PARTY_END_STOPPED,pcVar3);
+  PartyClient_HandleHostLost(party,&local_res8,PARTY_END_STOPPED,message);
   return;
 }
 
@@ -5783,16 +5799,17 @@ void __cdecl PartyClient_DevEndParty(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_DevDisconnect(PartyData *param_1,int param_2)
+void __cdecl PartyClient_DevDisconnect(PartyData *party,int localControllerIndex)
 
 {
-  int iVar1;
+  int sendDisconnectMessage;
   PartyActiveClient local_res18 [2];
   
-  iVar1 = Cmd_ArgInt(1);
-  local_res18[0] = Party_GetMainActiveClient(param_1,param_2);
+  sendDisconnectMessage = Cmd_ArgInt(1);
+  local_res18[0] = Party_GetMainActiveClient(party,localControllerIndex);
   PartyClient_DisconnectFromHostInternal
-            (param_1,local_res18,"@XBOXLIVE/LOBBYENDED",iVar1,1,DEV_SIMULATED,JOINRESPONSE_NONE);
+            (party,local_res18,"@XBOXLIVE/LOBBYENDED",sendDisconnectMessage,1,DEV_SIMULATED,
+             JOINRESPONSE_NONE);
   return;
 }
 
@@ -5803,13 +5820,13 @@ void __cdecl PartyClient_DevDisconnect(PartyData *param_1,int param_2)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_DevTimeoutFromHost(PartyData *param_1,int param_2)
+void __cdecl PartyClient_DevTimeoutFromHost(PartyData *party,int localControllerIndex)
 
 {
   PartyActiveClient local_res18 [2];
   
-  local_res18[0] = Party_GetMainActiveClient(param_1,param_2);
-  PartyClient_LostConnectionToHost(param_1,local_res18,DEV_SIMULATED,(char *)0x0);
+  local_res18[0] = Party_GetMainActiveClient(party,localControllerIndex);
+  PartyClient_LostConnectionToHost(party,local_res18,DEV_SIMULATED,(char *)0x0);
   return;
 }
 
@@ -5823,27 +5840,27 @@ void __cdecl PartyClient_DevTimeoutFromHost(PartyData *param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl PartyClient_DevMigrationFailure(PartyData *param_1,int param_2)
+void __cdecl PartyClient_DevMigrationFailure(PartyData *party,int localControllerIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   bool bVar3;
   int iVar4;
-  LocalClientNum_t LVar5;
+  LocalClientNum_t localClientNum;
   PartyActiveClient PStackX_8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partymigrate.cpp",0xa8a,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  PStackX_8 = Party_GetMainActiveClient(param_1,param_2);
-  iVar4 = Party_IsRunning(param_1);
+  PStackX_8 = Party_GetMainActiveClient(party,localControllerIndex);
+  iVar4 = Party_IsRunning(party);
   if (iVar4 == 0) {
-    LVar5 = CL_Mgr_GetClientFromController(param_2);
-    bVar2 = Party_IsGameLobby(param_1);
-    bVar3 = CL_IsLocalClientActive(LVar5);
+    localClientNum = CL_Mgr_GetClientFromController(localControllerIndex);
+    bVar2 = Party_IsGameLobby(party);
+    bVar3 = CL_IsLocalClientActive(localClientNum);
     if (bVar2) {
       if (!bVar3) {
         Com_PrintError(0x19,
@@ -5873,7 +5890,7 @@ void __cdecl PartyClient_DevMigrationFailure(PartyData *param_1,int param_2)
         LUI_OpenMenu(LOCAL_CLIENT_0,"youarehost",1,0,0);
       }
     }
-    Party_StopParty(param_1);
+    Party_StopParty(party);
   }
   else {
     bVar2 = Com_FrontEnd_IsInFrontEnd();
@@ -5887,9 +5904,9 @@ void __cdecl PartyClient_DevMigrationFailure(PartyData *param_1,int param_2)
                            "%s\n\tDoing this while in-game is not likely to work as expected");
       }
     }
-    if (param_1->areWeHost == 0) {
-      PartyClient_DisconnectFromHost(param_1,&PStackX_8,"@LUA_MENU_MP/NOGOODHOST",1,MIGRATION_FAIL);
-      bVar2 = Party_IsPrivateParty(param_1);
+    if (party->areWeHost == 0) {
+      PartyClient_DisconnectFromHost(party,&PStackX_8,"@LUA_MENU_MP/NOGOODHOST",1,MIGRATION_FAIL);
+      bVar2 = Party_IsPrivateParty(party);
       if (bVar2) {
         bVar2 = Com_FrontEnd_IsInFrontEnd();
         if (bVar2) {
@@ -5959,50 +5976,50 @@ void __cdecl PartyClient_DevMigrationFailure(PartyData *param_1,int param_2)
 
 void __cdecl
 PartyClient_HandleKickedFromParty
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *message;
   OnlineChatManager *this;
-  char *pcVar4;
-  PartyDisconnectReason PVar5;
+  char *reason;
+  PartyDisconnectReason reason_00;
   PartyActiveClient local_38 [3];
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xd55,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if ((param_1->inParty != 0) && (param_1->areWeHost == 0)) {
+  if ((party->inParty != 0) && (party->areWeHost == 0)) {
     bVar1 = NetConnection::operator==
-                      ((param_1->currentHost).connections + (int)param_2->localClientNum,param_3);
+                      ((party->currentHost).connections + (int)destClient->localClientNum,from);
     if (bVar1) {
-      iVar2 = MSG_ReadByte(param_4);
+      iVar2 = MSG_ReadByte(msg);
       Com_Printf(0x19,"[%s] Got \'%s\' message from host with reason %i.\n");
-      PVar5 = (PartyDisconnectReason)iVar2;
-      PartyAtomic_AbortJoinAttemptForParty(&g_partyJoinInfo,param_1,PVar5,(char *)0x0);
-      bVar1 = Party_IsGameLobby(param_1);
+      reason_00 = (PartyDisconnectReason)iVar2;
+      PartyAtomic_AbortJoinAttemptForParty(&g_partyJoinInfo,party,reason_00,(char *)0x0);
+      bVar1 = Party_IsGameLobby(party);
       if (bVar1) {
         Party_StopParty(&g_partyData);
       }
-      pcVar4 = "@PLATFORM/KICKEDFROMPARTY";
-      if (PVar5 == MM_INVALID_PLAYER_INFO) {
-        pcVar4 = "@ONLINE/MM_INVALID_PLAYER_INFO";
+      reason = "@PLATFORM/KICKEDFROMPARTY";
+      if (reason_00 == MM_INVALID_PLAYER_INFO) {
+        reason = "@ONLINE/MM_INVALID_PLAYER_INFO";
       }
-      local_38[0] = Party_GetMainActiveClient(param_1,param_2->localControllerIndex);
-      PartyClient_DisconnectFromHostInternal(param_1,local_38,pcVar4,1,1,PVar5,JOINRESPONSE_NONE);
-      if (PVar5 == MM_INVALID_PLAYER_INFO) {
-        Party_HandleMatchmakingInvalidPlayerInfo(param_1,param_2->localControllerIndex);
+      local_38[0] = Party_GetMainActiveClient(party,destClient->localControllerIndex);
+      PartyClient_DisconnectFromHostInternal(party,local_38,reason,1,1,reason_00,JOINRESPONSE_NONE);
+      if (reason_00 == MM_INVALID_PLAYER_INFO) {
+        Party_HandleMatchmakingInvalidPlayerInfo(party,destClient->localControllerIndex);
       }
-      pcVar3 = SEH_LocalizeTextMessage
-                         ("LUA_MENU/TEXTCHAT_KICKED_FROM_PARTY","ui string",LOCMSG_NOERR);
-      if (pcVar3 != (char *)0x0) {
+      message = SEH_LocalizeTextMessage
+                          ("LUA_MENU/TEXTCHAT_KICKED_FROM_PARTY","ui string",LOCMSG_NOERR);
+      if (message != (char *)0x0) {
         this = OnlineChatManager::GetInstance();
-        OnlineChatManager::SendSystemEvent(this,param_2->localControllerIndex,pcVar3);
+        OnlineChatManager::SendSystemEvent(this,destClient->localControllerIndex,message);
       }
-      Com_SetErrorMessage(pcVar4);
+      Com_SetErrorMessage(reason);
       return;
     }
   }
@@ -6015,21 +6032,21 @@ PartyClient_HandleKickedFromParty
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl PartyClient_HaveAllPacketsForPartyState(PartyStateData *param_1)
+int __cdecl PartyClient_HaveAllPacketsForPartyState(PartyStateData *partyState)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  if (param_1 == (PartyStateData *)0x0) {
+  if (partyState == (PartyStateData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xdc2,
                        ASSERT_TYPE_ASSERT,"(partyState)","%s");
   }
-  if (param_1->packetCount == 0) {
+  if (partyState->packetCount == 0) {
     return 0;
   }
-  if (0x1f < (uint)param_1->packetCount) {
+  if (0x1f < (uint)partyState->packetCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xdc7,
                        ASSERT_TYPE_ASSERT,
@@ -6038,16 +6055,16 @@ int __cdecl PartyClient_HaveAllPacketsForPartyState(PartyStateData *param_1)
                        "partyState->packetCount not in [0, MAX_PARTYSTATE_PACKETS]\n\t%i not in [%i, %i]"
                       );
   }
-  if (1 < param_1->packetCount) {
-    piVar1 = param_1->unfinishedPartServerTimes;
+  if (1 < partyState->packetCount) {
+    piVar1 = partyState->unfinishedPartServerTimes;
     lVar2 = 1;
     do {
       piVar1 = piVar1 + 1;
-      if (*piVar1 != param_1->unfinishedPartServerTimes[0]) {
+      if (*piVar1 != partyState->unfinishedPartServerTimes[0]) {
         return 0;
       }
       lVar2 = lVar2 + 1;
-    } while (lVar2 < param_1->packetCount);
+    } while (lVar2 < partyState->packetCount);
   }
   return 1;
 }
@@ -6059,42 +6076,43 @@ int __cdecl PartyClient_HaveAllPacketsForPartyState(PartyStateData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl PartyClient_GetAvailablePartyMemberList(PartyData *param_1,XUID *param_2,uint param_3)
+uint __cdecl
+PartyClient_GetAvailablePartyMemberList(PartyData *party,XUID *playerList,uint playerListSize)
 
 {
   XUID *this;
   bool bVar1;
   bool bVar2;
   int iVar3;
-  XUID XVar4;
-  uint uVar5;
-  uint uVar6;
+  XUID xuid;
+  uint uVar4;
+  uint memberIndex;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xddb,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (XUID *)0x0) {
+  if (playerList == (XUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xddc,
                        ASSERT_TYPE_ASSERT,"(playerList)","%s");
   }
-  if (param_3 == 0) {
+  if (playerListSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xddd,
                        ASSERT_TYPE_ASSERT,"(playerListSize > 0)","%s");
   }
   bVar1 = false;
-  uVar5 = 0;
-  uVar6 = 0;
-  if (param_3 != 0) {
+  uVar4 = 0;
+  memberIndex = 0;
+  if (playerListSize != 0) {
     do {
-      iVar3 = Party_IsMemberIndexDataAvailable(param_1,uVar6);
+      iVar3 = Party_IsMemberIndexDataAvailable(party,memberIndex);
       if (iVar3 != 0) {
-        this = param_2 + uVar5;
-        XVar4 = Party_GetXuid((PartyData *)&stack0x00000008,(int)param_1);
-        XUID::operator=(this,(XUID *)XVar4.m_id);
+        this = playerList + uVar4;
+        xuid = Party_GetXuid((PartyData *)&stack0x00000008,(int)party);
+        XUID::operator=(this,(XUID *)xuid.m_id);
         bVar2 = XUID::IsValid(this);
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -6105,23 +6123,23 @@ uint __cdecl PartyClient_GetAvailablePartyMemberList(PartyData *param_1,XUID *pa
         if (bVar2) {
           bVar1 = true;
         }
-        uVar5 = uVar5 + 1;
+        uVar4 = uVar4 + 1;
       }
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < param_3);
-    if ((!bVar1) && (uVar5 != 0)) {
+      memberIndex = memberIndex + 1;
+    } while (memberIndex < playerListSize);
+    if ((!bVar1) && (uVar4 != 0)) {
       Com_PrintWarning(0x19,
                        "PartyClient - GetAvailablePartyMemerList - No local players in our own member list! %i members.\n"
                       );
     }
-    if (param_3 < uVar5) {
+    if (playerListSize < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xdf9,
                          ASSERT_TYPE_ASSERT,"( memberCount ) <= ( playerListSize )",
                          "%s <= %s\n\t%i, %i");
     }
   }
-  return uVar5;
+  return uVar4;
 }
 
 
@@ -6134,37 +6152,37 @@ uint __cdecl PartyClient_GetAvailablePartyMemberList(PartyData *param_1,XUID *pa
 
 void __cdecl
 PartyClient_VerifyPartyMemberList
-          (PartyData *param_1,PartyActiveClient *param_2,XUID *param_3,uint param_4)
+          (PartyData *party,PartyActiveClient *mainActiveClient,XUID *playerList,uint playerCount)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe25,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe26,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe27,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (param_3 != (XUID *)0x0) {
-    if (param_2 == (PartyActiveClient *)0x0) {
+  if (playerList != (XUID *)0x0) {
+    if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe29,
                          ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
     }
-    if (((param_4 != 0) && (bVar1 = Party_IsPrivateParty(param_1), !bVar1)) &&
+    if (((playerCount != 0) && (bVar1 = Party_IsPrivateParty(party), !bVar1)) &&
        (g_partyData.inParty != 0)) {
-      bVar1 = Party_IsGameLobby(param_1);
+      bVar1 = Party_IsGameLobby(party);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe2e,
@@ -6185,7 +6203,7 @@ PartyClient_VerifyPartyMemberList
                            "%s");
       }
       uVar3 = 0;
-      if (param_4 != 0) {
+      if (playerCount != 0) {
         do {
           if (199 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -6194,31 +6212,32 @@ PartyClient_VerifyPartyMemberList
                                "(unsigned)( xuidIndex ) < (unsigned)( 200 )",
                                "xuidIndex doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
           }
-          bVar1 = XUID::IsValid(param_3);
+          bVar1 = XUID::IsValid(playerList);
           if (!bVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                0xe35,ASSERT_TYPE_ASSERT,"(playerList[xuidIndex].IsValid())","%s");
           }
-          iVar2 = Party_FindMemberByXUID_AllowNotPresent(param_1,(XUID)param_3->m_id);
+          iVar2 = Party_FindMemberByXUID_AllowNotPresent(party,(XUID)playerList->m_id);
           if (iVar2 < 0) {
-            bVar1 = Live_XUIDIsLocalPlayer((XUID)param_3->m_id);
+            bVar1 = Live_XUIDIsLocalPlayer((XUID)playerList->m_id);
             if (bVar1) {
               Com_PrintError(0x19,
                              "PartyClient - VerifyPartyMemberList - A local client is not in the host\'s member list! Not going to kick from the party...\n"
                             );
             }
             else {
-              XUID::ToDevString(param_3);
+              XUID::ToDevString(playerList);
               Com_Printf(0x19,
                          "PartyClient - VerifyPartyMemberList - Also removing player %s from private party because they are not in the member list\n"
                         );
-              Party_LostPrivatePartyPlayer(param_2->localControllerIndex,(XUID)param_3->m_id,0,1);
+              Party_LostPrivatePartyPlayer
+                        (mainActiveClient->localControllerIndex,(XUID)playerList->m_id,0,1);
             }
           }
           uVar3 = uVar3 + 1;
-          param_3 = param_3 + 1;
-        } while (uVar3 < param_4);
+          playerList = playerList + 1;
+        } while (uVar3 < playerCount);
       }
     }
     return;
@@ -6235,31 +6254,31 @@ PartyClient_VerifyPartyMemberList
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_AccumulateMessageParts(PartyData *param_1,uchar *param_2,msg_t *param_3)
+void __cdecl PartyClient_AccumulateMessageParts(PartyData *party,uchar *buffer,msg_t *msg)
 
 {
   int *piVar1;
   int iVar2;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe4f,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe50,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe51,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  MSG_Init(param_3,param_2,0x243d8);
+  MSG_Init(msg,buffer,0x243d8);
   iVar2 = 0;
-  if (0 < (param_1->partyStateData).packetCount) {
-    piVar1 = &(param_1->partyStateData).partMsgs[0].readcount;
+  if (0 < (party->partyStateData).packetCount) {
+    piVar1 = &(party->partyStateData).partMsgs[0].readcount;
     do {
       if (piVar1[-2] <= *piVar1) {
                     /* WARNING: Subroutine does not return */
@@ -6273,15 +6292,15 @@ void __cdecl PartyClient_AccumulateMessageParts(PartyData *param_1,uchar *param_
                            ASSERT_TYPE_ASSERT,"( msgPart->readcount ) == ( ( ( 18 ) + 4 ) )",
                            "%s == %s\n\t%i, %i");
       }
-      MSG_WriteData(param_3,*(uchar **)(piVar1 + -7) + *piVar1,piVar1[-2] - *piVar1);
-      if (param_3->overflowed != 0) {
+      MSG_WriteData(msg,*(uchar **)(piVar1 + -7) + *piVar1,piVar1[-2] - *piVar1);
+      if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe60,
                            ASSERT_TYPE_ASSERT,"(!msg->overflowed)","%s");
       }
       iVar2 = iVar2 + 1;
       piVar1 = piVar1 + 0xe;
-    } while (iVar2 < (param_1->partyStateData).packetCount);
+    } while (iVar2 < (party->partyStateData).packetCount);
   }
   return;
 }
@@ -6297,18 +6316,18 @@ void __cdecl PartyClient_AccumulateMessageParts(PartyData *param_1,uchar *param_
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl PartyClient_ParsePartyStateMsg(PartyData *param_1,PartyActiveClient *param_2)
+void __cdecl PartyClient_ParsePartyStateMsg(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  bitarray<256> *pbVar4;
-  uint uVar5;
+  uint playerCount;
+  bitarray<256> *pbVar3;
+  uint uVar4;
   XUID *this;
-  longlong lVar6;
+  longlong lVar5;
   undefined1 auStackY_7c8 [32];
-  PartyDisconnectReason PVar7;
+  PartyDisconnectReason disconnectReason;
   undefined1 local_788 [64];
   undefined8 local_748;
   Mem_LargeLocal local_740;
@@ -6322,43 +6341,43 @@ void __cdecl PartyClient_ParsePartyStateMsg(PartyData *param_1,PartyActiveClient
   local_748._4_4_ = -1;
   local_48 = __security_cookie ^ (ulonglong)auStackY_7c8;
   this = local_688;
-  lVar6 = 200;
+  lVar5 = 200;
   do {
     XUID::XUID(this);
     this = this + 1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
   Mem_LargeLocal::Mem_LargeLocal(&local_728,0x243d8,"msg_buf_t partyMsgBuf");
   Mem_LargeLocal::Mem_LargeLocal(&local_740,0x243d8,"msg_buf_t decompressedPartyMsgBuf");
   MSG_Init((msg_t *)(local_788 + 8),local_740.m_ptr,0x243d8);
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe75,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe76,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe77,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe78,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  iVar2 = PartyClient_HaveAllPacketsForPartyState(&param_1->partyStateData);
+  iVar2 = PartyClient_HaveAllPacketsForPartyState(&party->partyStateData);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe79,
                        ASSERT_TYPE_ASSERT,
                        "(PartyClient_HaveAllPacketsForPartyState( &party->partyStateData ))","%s");
   }
-  iVar2 = PartyAtomic_IsJoiningActiveForSpecificParty(&g_partyJoinInfo,param_1);
+  iVar2 = PartyAtomic_IsJoiningActiveForSpecificParty(&g_partyJoinInfo,party);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe7a,
@@ -6367,7 +6386,7 @@ void __cdecl PartyClient_ParsePartyStateMsg(PartyData *param_1,PartyActiveClient
                        "%s\n\tWe\'re joining a party and yet our ac");
   }
   local_6d8.lastMemberIndex = -1;
-  uVar5 = 0;
+  uVar4 = 0;
   local_6d8.membersParsed = 0;
   local_6d8.membersParsedMask.array[0] = 0;
   local_6d8.membersParsedMask.array[1] = 0;
@@ -6379,8 +6398,8 @@ void __cdecl PartyClient_ParsePartyStateMsg(PartyData *param_1,PartyActiveClient
   local_6d8.membersParsedMask.array[7] = 0;
   local_6d8.matchRulesPacketsParsed = 0;
   local_6d8.matchRulesInitialized = 0;
-  uVar3 = PartyClient_GetAvailablePartyMemberList(param_1,local_688,200);
-  if (0x1e < (param_1->partyStateData).packetCount - 1U) {
+  playerCount = PartyClient_GetAvailablePartyMemberList(party,local_688,200);
+  if (0x1e < (party->partyStateData).packetCount - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xe86,
                        ASSERT_TYPE_ASSERT,
@@ -6389,65 +6408,65 @@ void __cdecl PartyClient_ParsePartyStateMsg(PartyData *param_1,PartyActiveClient
                        "party->partyStateData.packetCount not in [1, MAX_PARTYSTATE_PACKETS]\n\t%i not in [%i, %i]"
                       );
   }
-  PartyClient_AccumulateMessageParts(param_1,local_728.m_ptr,&local_710);
+  PartyClient_AccumulateMessageParts(party,local_728.m_ptr,&local_710);
   if (local_710.overflowed == 0) {
     MSG_BeginReading(&local_710);
-    iVar2 = Party_DecompressMessage(param_1,&local_710,(msg_t *)(local_788 + 8));
+    iVar2 = Party_DecompressMessage(party,&local_710,(msg_t *)(local_788 + 8));
     if (iVar2 == 0) {
       Com_PrintError(0x19,
                      "PartyClient - ParsePartyStateMsg - Error decompressing party message, disconnecting from host: overflow %d, cursize %d\n"
                     );
       OnlineErrorManager::SetLastRecordedErrorCode
                 (&g_onlineMgr.m_errorManager,PARTY_MESSAGE_DECOMPRESS_ERROR,(char *)0x0);
-      PVar7 = PARTY_STATE_DECOMPRESS_FAIL;
+      disconnectReason = PARTY_STATE_DECOMPRESS_FAIL;
     }
     else {
       MSG_BeginReading((msg_t *)(local_788 + 8));
       bVar1 = PartyClient_ParsePartyStateHeaderData
-                        (param_1,param_2,(msg_t *)(local_788 + 8),&local_6d8);
+                        (party,mainActiveClient,(msg_t *)(local_788 + 8),&local_6d8);
       if (bVar1) {
-        bVar1 = Party_IsPrivateParty(param_1);
+        bVar1 = Party_IsPrivateParty(party);
         if (((!bVar1) && (g_partyData.inParty != 0)) && (g_partyData.areWeHost == 0)) {
           if (g_partyData.backingOut != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                                0xe08,ASSERT_TYPE_ASSERT,"(!g_partyData.backingOut)","%s");
           }
-          pbVar4 = &param_1->backedOutMemberBits;
+          pbVar3 = &party->backedOutMemberBits;
           do {
-            if (pbVar4->array[0] != 0) {
+            if (pbVar3->array[0] != 0) {
               iVar2 = Party_IsHostDataAvailable(&g_partyData);
               if (iVar2 != 0) {
                 Party_GetHostXuid((PartyData *)local_788);
-                uVar5 = Party_FindMemberByXUID_AllowNotPresent(param_1,(XUID)local_788._0_8_);
-                if (-1 < (int)uVar5) {
+                uVar4 = Party_FindMemberByXUID_AllowNotPresent(party,(XUID)local_788._0_8_);
+                if (-1 < (int)uVar4) {
                   bVar1 = bitarray_base<bitarray<256>_>::testBit
-                                    ((bitarray_base<bitarray<256>_> *)&param_1->backedOutMemberBits,
-                                     uVar5);
+                                    ((bitarray_base<bitarray<256>_> *)&party->backedOutMemberBits,
+                                     uVar4);
                   if (bVar1) {
                     Com_Printf(0x19,
                                "PartyClient - VerifyPartyMemberList - We received notice from the lobby host that our party host backed out, we should back out too\n"
                               );
-                    Party_Backout(param_2);
+                    Party_Backout(mainActiveClient);
                     goto LAB_141ad4413;
                   }
                 }
               }
               break;
             }
-            uVar5 = uVar5 + 1;
-            pbVar4 = (bitarray<256> *)(pbVar4->array + 1);
-          } while (uVar5 < 8);
+            uVar4 = uVar4 + 1;
+            pbVar3 = (bitarray<256> *)(pbVar3->array + 1);
+          } while (uVar4 < 8);
         }
         iVar2 = PartyClient_ParseMemberListFromPacket
-                          (param_1,param_2,0,(msg_t *)(local_788 + 8),&local_6d8);
+                          (party,mainActiveClient,0,(msg_t *)(local_788 + 8),&local_6d8);
         if (iVar2 != 0) {
           BG_GameStateInfo_ReadBotData((msg_t *)(local_788 + 8));
           PartyClient_ParseMatchRulesFromPacket
-                    (param_1,param_2,0,(msg_t *)(local_788 + 8),&local_6d8);
-          PartyClient_VerifyPartyMemberList(param_1,param_2,local_688,uVar3);
-          PartyClient_DoneParsingPartyState(param_1,param_2,&local_6d8.membersParsedMask);
-          iVar2 = Party_IsHostPresent(param_1);
+                    (party,mainActiveClient,0,(msg_t *)(local_788 + 8),&local_6d8);
+          PartyClient_VerifyPartyMemberList(party,mainActiveClient,local_688,playerCount);
+          PartyClient_DoneParsingPartyState(party,mainActiveClient,&local_6d8.membersParsedMask);
+          iVar2 = Party_IsHostPresent(party);
           if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
@@ -6461,13 +6480,13 @@ void __cdecl PartyClient_ParsePartyStateMsg(PartyData *param_1,PartyActiveClient
                       );
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,PARTY_MESSAGE_PARSE_PARTY_BUFFER_PACKET,(char *)0x0);
-        PVar7 = PARTY_STATE_PACKET_FAIL;
+        disconnectReason = PARTY_STATE_PACKET_FAIL;
       }
       else {
         Com_PrintError(0x19,
                        "PartyClient - ParsePartyStateMsg - Error parsing party state header, disconnecting from host\n"
                       );
-        PVar7 = PARTY_STATE_HEADER_FAIL;
+        disconnectReason = PARTY_STATE_HEADER_FAIL;
       }
     }
   }
@@ -6477,10 +6496,10 @@ void __cdecl PartyClient_ParsePartyStateMsg(PartyData *param_1,PartyActiveClient
                   );
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,PARTY_MESSAGE_OVERFLOW,(char *)0x0);
-    PVar7 = PARTY_STATE_OVERFLOW;
+    disconnectReason = PARTY_STATE_OVERFLOW;
   }
   PartyClient_DisconnectFromHostInternal
-            (param_1,param_2,"@EXE/TRANSMITERROR",1,1,PVar7,JOINRESPONSE_NONE);
+            (party,mainActiveClient,"@EXE/TRANSMITERROR",1,1,disconnectReason,JOINRESPONSE_NONE);
 LAB_141ad4413:
   Mem_LargeLocal::~Mem_LargeLocal(&local_740);
   Mem_LargeLocal::~Mem_LargeLocal(&local_728);
@@ -6494,64 +6513,65 @@ LAB_141ad4413:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl PartyAtomicClient_CommitNewPartyState(PartyData *param_1,PartyActiveClient *param_2)
+void __cdecl
+PartyAtomicClient_CommitNewPartyState(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
-  PartyType PVar1;
-  bool bVar2;
-  int iVar3;
-  char *pcVar4;
-  XUID XVar5;
-  bdSecurityID *pbVar6;
+  PartyType partyType;
+  bool bVar1;
+  int iVar2;
+  char *gamertag;
+  XUID XVar3;
+  bdSecurityID *pbVar4;
   undefined1 local_res8 [8];
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xed0,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xed1,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
   Com_Printf(0x19,"[%s] PartyAtomic: Committing party state to new/accepted host.\n");
-  iVar3 = PartyAtomic_IsJoiningActive(&g_partyJoinInfo);
-  if (iVar3 != 0) {
+  iVar2 = PartyAtomic_IsJoiningActive(&g_partyJoinInfo);
+  if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xed5,
                        ASSERT_TYPE_ASSERT,"(!PartyAtomic_IsJoiningActive( &g_partyJoinInfo ))","%s")
     ;
   }
-  Party_ClearMembers(param_1);
-  PartyClient_ResetPartyState(param_1);
-  bVar2 = Party_IsGameLobby(param_1);
-  if (bVar2) {
+  Party_ClearMembers(party);
+  PartyClient_ResetPartyState(party);
+  bVar1 = Party_IsGameLobby(party);
+  if (bVar1) {
     BG_GameStateInfo_ClearActiveState();
   }
-  PartyClient_ParsePartyStateMsg(param_1,param_2);
-  iVar3 = Live_GetOurClientNum(param_2->localControllerIndex,param_1);
-  if (iVar3 != -1) {
-    iVar3 = PeerMesh_GetConnectivityBitsForParty(param_1,iVar3);
-    PeerMesh_InitLocalConnectivity(param_1,iVar3);
+  PartyClient_ParsePartyStateMsg(party,mainActiveClient);
+  iVar2 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
+  if (iVar2 != -1) {
+    iVar2 = PeerMesh_GetConnectivityBitsForParty(party,iVar2);
+    PeerMesh_InitLocalConnectivity(party,iVar2);
   }
-  iVar3 = Sys_Milliseconds();
-  PVar1 = param_1->partyId;
-  param_1->lastMemberInfoTime = iVar3;
-  pcVar4 = Live_GetLocalClientName(param_2->localControllerIndex);
-  XVar5 = Live_GetXuid((int)local_res8);
+  iVar2 = Sys_Milliseconds();
+  partyType = party->partyId;
+  party->lastMemberInfoTime = iVar2;
+  gamertag = Live_GetLocalClientName(mainActiveClient->localControllerIndex);
+  XVar3 = Live_GetXuid((int)local_res8);
                     /* WARNING: Load size is inaccurate */
-  XVar5.m_id = *XVar5.m_id;
-  pbVar6 = XSESSION_INFO::GetSecurityId(&(param_1->session->dyn).sessionInfo);
-  PartyProfile_Init(*(ulong64 *)pbVar6->ab,XVar5,pcVar4,PVar1,&param_1->profileState);
-  (param_1->createSessionForPartyRequestData).m_taskData.party = (PartyData *)0x0;
-  (param_1->createSessionForPartyRequestData).m_taskData.localClientNum = LOCAL_CLIENT_0;
-  (param_1->createSessionForPartyRequestData).m_taskData.taskId =
-       PARTY_CLIENT_TASK_CREATE_SESSION_PS4;
-  (param_1->createSessionForPartyRequestData).m_taskData.result = PARTY_CLIENT_TASK_RESULT_OK;
-  *(undefined2 *)&(param_1->createSessionForPartyRequestData).m_taskData.field_0xe = 0;
-  (param_1->createSessionForPartyRequestData).m_taskData.payload = (void *)0x0;
-  *(undefined8 *)&(param_1->createSessionForPartyRequestData).m_taskData.payloadSize = 0;
+  XVar3.m_id = *XVar3.m_id;
+  pbVar4 = XSESSION_INFO::GetSecurityId(&(party->session->dyn).sessionInfo);
+  PartyProfile_Init(*(ulong64 *)pbVar4->ab,XVar3,gamertag,partyType,&party->profileState);
+  (party->createSessionForPartyRequestData).m_taskData.party = (PartyData *)0x0;
+  (party->createSessionForPartyRequestData).m_taskData.localClientNum = LOCAL_CLIENT_0;
+  (party->createSessionForPartyRequestData).m_taskData.taskId = PARTY_CLIENT_TASK_CREATE_SESSION_PS4
+  ;
+  (party->createSessionForPartyRequestData).m_taskData.result = PARTY_CLIENT_TASK_RESULT_OK;
+  *(undefined2 *)&(party->createSessionForPartyRequestData).m_taskData.field_0xe = 0;
+  (party->createSessionForPartyRequestData).m_taskData.payload = (void *)0x0;
+  *(undefined8 *)&(party->createSessionForPartyRequestData).m_taskData.payloadSize = 0;
   return;
 }
 
@@ -6564,31 +6584,31 @@ void __cdecl PartyAtomicClient_CommitNewPartyState(PartyData *param_1,PartyActiv
 
 void __cdecl
 PartyAtomicClient_HandlePartyStateMsg_FromAcceptedHost
-          (PartyData *param_1,uint param_2,netadr_t *param_3,msg_t *param_4,PartyJoinInfo *param_5,
-          PartyActiveClient *param_6)
+          (PartyData *party,uint localControllerIndex,netadr_t *from,msg_t *msg,
+          PartyJoinInfo *partyJoinInfo,PartyActiveClient *destClient)
 
 {
   PartyJoinState PVar1;
   int iVar2;
-  char *pcVar3;
+  char *fmt;
   netadr_t local_28;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xef7,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_4 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xef8,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_5 == (PartyJoinInfo *)0x0) {
+  if (partyJoinInfo == (PartyJoinInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xef9,
                        ASSERT_TYPE_ASSERT,"(partyJoinInfo)","%s");
   }
-  if ((param_5->partyType != ANY_PARTY_ID) && (param_5->partyType != param_1->partyId)) {
+  if ((partyJoinInfo->partyType != ANY_PARTY_ID) && (partyJoinInfo->partyType != party->partyId)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xefe,
                        ASSERT_TYPE_ASSERT,
@@ -6596,11 +6616,11 @@ PartyAtomicClient_HandlePartyStateMsg_FromAcceptedHost
                        ,"( partyJoinInfo->partyType ) = %i");
   }
   Com_Printf(0x19,"PartyAtomic: Received party state bits from commited host.\n");
-  PVar1 = PartyAtomic_GetJoinState(param_5);
+  PVar1 = PartyAtomic_GetJoinState(partyJoinInfo);
   if (PVar1 != PARTYJOIN_COMMIT) {
-    PVar1 = PartyAtomic_GetJoinState(param_5);
+    PVar1 = PartyAtomic_GetJoinState(partyJoinInfo);
     if (PVar1 != PARTYJOIN_COMMITTING) {
-      PartyAtomic_GetJoinState(param_5);
+      PartyAtomic_GetJoinState(partyJoinInfo);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xf01,
                          ASSERT_TYPE_ASSERT,
@@ -6608,29 +6628,29 @@ PartyAtomicClient_HandlePartyStateMsg_FromAcceptedHost
                          ,"( PartyAtomic_GetJoinState( partyJoinInfo ) ) = %i");
     }
   }
-  PartyClient_PreParsePartyState(&param_5->partyStateData,param_4);
-  iVar2 = PartyClient_HaveAllPacketsForPartyState(&param_5->partyStateData);
-  pcVar3 = "PartyAtomic: Got all party state packets from new/accepted host.\n";
+  PartyClient_PreParsePartyState(&partyJoinInfo->partyStateData,msg);
+  iVar2 = PartyClient_HaveAllPacketsForPartyState(&partyJoinInfo->partyStateData);
+  fmt = "PartyAtomic: Got all party state packets from new/accepted host.\n";
   if (iVar2 == 0) {
-    pcVar3 = "PartyAtomic: Waiting for all packets to be received from new/accepted host.\n";
+    fmt = "PartyAtomic: Waiting for all packets to be received from new/accepted host.\n";
   }
-  Com_Printf(0x19,pcVar3);
-  local_28.type = param_3->type;
-  local_28.ip[0] = param_3->ip[0];
-  local_28.ip[1] = param_3->ip[1];
-  local_28.ip[2] = param_3->ip[2];
-  local_28.ip[3] = param_3->ip[3];
-  local_28.port = param_3->port;
-  local_28.flags = param_3->flags;
-  local_28.localNetID = param_3->localNetID;
-  local_28._13_3_ = *(undefined3 *)&param_3->field_0xd;
-  local_28.addrHandleIndex = param_3->addrHandleIndex;
-  if (param_5->committingAccepted[(int)param_6->localClientNum] == 0) {
+  Com_Printf(0x19,fmt);
+  local_28.type = from->type;
+  local_28.ip[0] = from->ip[0];
+  local_28.ip[1] = from->ip[1];
+  local_28.ip[2] = from->ip[2];
+  local_28.ip[3] = from->ip[3];
+  local_28.port = from->port;
+  local_28.flags = from->flags;
+  local_28.localNetID = from->localNetID;
+  local_28._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_28.addrHandleIndex = from->addrHandleIndex;
+  if (partyJoinInfo->committingAccepted[(int)destClient->localClientNum] == 0) {
     NET_AdrToString(&local_28);
     Com_Printf(0x19,
                "HandleHostJoined - Received committing message from the host (%s), setting committingAccepted for client %i.\n"
               );
-    param_5->committingAccepted[(int)param_6->localClientNum] = 1;
+    partyJoinInfo->committingAccepted[(int)destClient->localClientNum] = 1;
   }
   else {
     NET_AdrToString(&local_28);
@@ -6650,111 +6670,111 @@ PartyAtomicClient_HandlePartyStateMsg_FromAcceptedHost
 
 void __cdecl
 PartyClient_HandlePartyStateMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint clientNum;
   netadr_t local_68;
   PartyActiveClient local_48 [3];
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xf1c,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  local_48[0] = Party_GetMainActiveClient(param_1,param_2->localControllerIndex);
+  local_48[0] = Party_GetMainActiveClient(party,destClient->localControllerIndex);
   iVar2 = PartyAtomic_PacketIsFromJoiningHost
-                    (&g_partyJoinInfo,param_2->localClientNum,param_1->partyId,param_3);
+                    (&g_partyJoinInfo,destClient->localClientNum,party->partyId,from);
   if (iVar2 != 0) {
-    local_68.type = param_3->type;
-    local_68.ip[0] = param_3->ip[0];
-    local_68.ip[1] = param_3->ip[1];
-    local_68.ip[2] = param_3->ip[2];
-    local_68.ip[3] = param_3->ip[3];
-    local_68.port = param_3->port;
-    local_68.flags = param_3->flags;
-    local_68.localNetID = param_3->localNetID;
-    local_68._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_68.addrHandleIndex = param_3->addrHandleIndex;
+    local_68.type = from->type;
+    local_68.ip[0] = from->ip[0];
+    local_68.ip[1] = from->ip[1];
+    local_68.ip[2] = from->ip[2];
+    local_68.ip[3] = from->ip[3];
+    local_68.port = from->port;
+    local_68.flags = from->flags;
+    local_68.localNetID = from->localNetID;
+    local_68._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_68.addrHandleIndex = from->addrHandleIndex;
     PartyAtomicClient_HandlePartyStateMsg_FromAcceptedHost
-              (param_1,local_48[0].localControllerIndex,&local_68,param_4,&g_partyJoinInfo,param_2);
+              (party,local_48[0].localControllerIndex,&local_68,msg,&g_partyJoinInfo,destClient);
     return;
   }
-  if (param_1->inParty == 0) {
-    local_68.type = param_3->type;
-    local_68.ip[0] = param_3->ip[0];
-    local_68.ip[1] = param_3->ip[1];
-    local_68.ip[2] = param_3->ip[2];
-    local_68.ip[3] = param_3->ip[3];
-    local_68.port = param_3->port;
-    local_68.flags = param_3->flags;
-    local_68.localNetID = param_3->localNetID;
-    local_68._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_68.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->inParty == 0) {
+    local_68.type = from->type;
+    local_68.ip[0] = from->ip[0];
+    local_68.ip[1] = from->ip[1];
+    local_68.ip[2] = from->ip[2];
+    local_68.ip[3] = from->ip[3];
+    local_68.port = from->port;
+    local_68.flags = from->flags;
+    local_68.localNetID = from->localNetID;
+    local_68._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_68.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_68);
     Com_Printf(0x19,"[%s] Received stray partystate message from %s - not in that party\n");
     return;
   }
-  if (param_1->areWeHost != 0) {
-    local_68.type = param_3->type;
-    local_68.ip[0] = param_3->ip[0];
-    local_68.ip[1] = param_3->ip[1];
-    local_68.ip[2] = param_3->ip[2];
-    local_68.ip[3] = param_3->ip[3];
-    local_68.port = param_3->port;
-    local_68.flags = param_3->flags;
-    local_68.localNetID = param_3->localNetID;
-    local_68._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_68.addrHandleIndex = param_3->addrHandleIndex;
+  if (party->areWeHost != 0) {
+    local_68.type = from->type;
+    local_68.ip[0] = from->ip[0];
+    local_68.ip[1] = from->ip[1];
+    local_68.ip[2] = from->ip[2];
+    local_68.ip[3] = from->ip[3];
+    local_68.port = from->port;
+    local_68.flags = from->flags;
+    local_68.localNetID = from->localNetID;
+    local_68._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_68.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_68);
     Com_Printf(0x19,"[%s] Received stray partystate message from %s - we are the\n");
     return;
   }
   bVar1 = NetConnection::operator==
-                    ((param_1->currentHost).connections + (int)param_2->localClientNum,param_3);
+                    ((party->currentHost).connections + (int)destClient->localClientNum,from);
   if (!bVar1) {
-    local_68.type = param_3->type;
-    local_68.ip[0] = param_3->ip[0];
-    local_68.ip[1] = param_3->ip[1];
-    local_68.ip[2] = param_3->ip[2];
-    local_68.ip[3] = param_3->ip[3];
-    local_68.port = param_3->port;
-    local_68.flags = param_3->flags;
-    local_68.localNetID = param_3->localNetID;
-    local_68._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_68.addrHandleIndex = param_3->addrHandleIndex;
+    local_68.type = from->type;
+    local_68.ip[0] = from->ip[0];
+    local_68.ip[1] = from->ip[1];
+    local_68.ip[2] = from->ip[2];
+    local_68.ip[3] = from->ip[3];
+    local_68.port = from->port;
+    local_68.flags = from->flags;
+    local_68.localNetID = from->localNetID;
+    local_68._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_68.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_68);
     Com_Printf(0x19,"[%s] Received stray partystate message from %s - not from the host\n");
     return;
   }
-  iVar2 = Party_IsRunning(param_1);
+  iVar2 = Party_IsRunning(party);
   if (iVar2 == 0) {
-    local_68.type = param_3->type;
-    local_68.ip[0] = param_3->ip[0];
-    local_68.ip[1] = param_3->ip[1];
-    local_68.ip[2] = param_3->ip[2];
-    local_68.ip[3] = param_3->ip[3];
-    local_68.port = param_3->port;
-    local_68.flags = param_3->flags;
-    local_68.localNetID = param_3->localNetID;
-    local_68._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    local_68.addrHandleIndex = param_3->addrHandleIndex;
+    local_68.type = from->type;
+    local_68.ip[0] = from->ip[0];
+    local_68.ip[1] = from->ip[1];
+    local_68.ip[2] = from->ip[2];
+    local_68.ip[3] = from->ip[3];
+    local_68.port = from->port;
+    local_68.flags = from->flags;
+    local_68.localNetID = from->localNetID;
+    local_68._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_68.addrHandleIndex = from->addrHandleIndex;
     NET_AdrToString(&local_68);
     Com_Printf(0x19,
                "[%s] PartyClient - HandlePartyStateMsg - Ignoring party state message from \'%s\' while the party is not running\n"
               );
     return;
   }
-  iVar2 = Party_IsHostDataAvailable(param_1);
+  iVar2 = Party_IsHostDataAvailable(party);
   if (iVar2 == 0) {
     Com_Printf(0x19,
                "[%s] PartyClient - HandlePartyStateMsg - Received stray state message - from the host but we already removed him\n"
               );
     return;
   }
-  PartyClient_MarkPacketReceived(param_1,&param_1->currentHost);
+  PartyClient_MarkPacketReceived(party,&party->currentHost);
   iVar2 = PartyAtomic_IsJoiningActive(&g_partyJoinInfo);
   if (iVar2 != 0) {
     Com_Printf(0x19,
@@ -6762,11 +6782,11 @@ PartyClient_HandlePartyStateMsg
               );
     return;
   }
-  iVar2 = Party_IsHostPresent(param_1);
+  iVar2 = Party_IsHostPresent(party);
   if (iVar2 == 0) {
-    iVar2 = Party_IsHostAway(param_1);
+    iVar2 = Party_IsHostAway(party);
     if (iVar2 == 0) {
-      iVar2 = Party_IsHostCommitted(param_1);
+      iVar2 = Party_IsHostCommitted(party);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xf4f,
@@ -6774,18 +6794,18 @@ PartyClient_HandlePartyStateMsg
                            "(Party_IsHostAway( party ) || Party_IsHostCommitted( party ))","%s");
       }
     }
-    Party_GetHostStatus(param_1);
+    Party_GetHostStatus(party);
     Com_Printf(0x19,"[%s] PartyClient - HandlePartyStateMsg - Host is now PRESENT from %s\n");
-    uVar3 = Party_HostNum(param_1);
-    PartyClient_ChangeMemberStatus(param_1,uVar3,'\x05');
+    clientNum = Party_HostNum(party);
+    PartyClient_ChangeMemberStatus(party,clientNum,'\x05');
   }
   Com_Printf(0x19,
              "[%s] PartyClient - HandlePartyStateMsg - Received party state bits from current host.\n"
             );
-  PartyClient_PreParsePartyState(&param_1->partyStateData,param_4);
-  iVar2 = PartyClient_HaveAllPacketsForPartyState(&param_1->partyStateData);
+  PartyClient_PreParsePartyState(&party->partyStateData,msg);
+  iVar2 = PartyClient_HaveAllPacketsForPartyState(&party->partyStateData);
   if (iVar2 != 0) {
-    PartyClient_ParsePartyStateMsg(param_1,local_48);
+    PartyClient_ParsePartyStateMsg(party,local_48);
   }
   return;
 }
@@ -6802,13 +6822,13 @@ PartyClient_HandlePartyStateMsg
 
 void __cdecl
 PartyClient_HandleNotPresentMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  char *pcVar4;
+  uint clientNum;
+  char *pcVar3;
   undefined1 auStackY_c8 [32];
   PartyActiveClient local_88;
   msg_t local_80;
@@ -6816,87 +6836,87 @@ PartyClient_HandleNotPresentMsg
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0xf75,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
-    pcVar4 = "[%s] Ignoring stray notPresent message (not in a party)\n";
+  if (party->inParty == 0) {
+    pcVar3 = "[%s] Ignoring stray notPresent message (not in a party)\n";
   }
-  else if (param_1->areWeHost == 0) {
-    bVar1 = Party_IsPrivateParty(param_1);
+  else if (party->areWeHost == 0) {
+    bVar1 = Party_IsPrivateParty(party);
     if (bVar1) {
-      if ((param_1->inParty == 0) ||
+      if ((party->inParty == 0) ||
          (bVar1 = NetConnection::operator==
-                            ((param_1->currentHost).connections + (int)param_2->localClientNum,
-                             param_3), !bVar1)) {
-        pcVar4 = "[%s] Ignoring stray notPresent message (not from the host)\n";
+                            ((party->currentHost).connections + (int)destClient->localClientNum,from
+                            ), !bVar1)) {
+        pcVar3 = "[%s] Ignoring stray notPresent message (not from the host)\n";
       }
       else {
-        bVar1 = Party_IsHostDedicated(param_1);
+        bVar1 = Party_IsHostDedicated(party);
         if (!bVar1) {
-          iVar2 = Party_IsHostDataAvailable(param_1);
+          iVar2 = Party_IsHostDataAvailable(party);
           if (iVar2 == 0) {
             Com_PrintWarning(0x19,
                              "[%s] Received stray notPresent message - from the host but we already removed him\n"
                             );
             return;
           }
-          local_48.type = param_3->type;
-          local_48.ip[0] = param_3->ip[0];
-          local_48.ip[1] = param_3->ip[1];
-          local_48.ip[2] = param_3->ip[2];
-          local_48.ip[3] = param_3->ip[3];
-          local_48.port = param_3->port;
-          local_48.flags = param_3->flags;
-          local_48.localNetID = param_3->localNetID;
-          local_48._13_3_ = *(undefined3 *)&param_3->field_0xd;
-          local_48.addrHandleIndex = param_3->addrHandleIndex;
+          local_48.type = from->type;
+          local_48.ip[0] = from->ip[0];
+          local_48.ip[1] = from->ip[1];
+          local_48.ip[2] = from->ip[2];
+          local_48.ip[3] = from->ip[3];
+          local_48.port = from->port;
+          local_48.flags = from->flags;
+          local_48.localNetID = from->localNetID;
+          local_48._13_3_ = *(undefined3 *)&from->field_0xd;
+          local_48.addrHandleIndex = from->addrHandleIndex;
           NET_AdrToString(&local_48);
           Com_Printf(0x19,"[%s] PartyClient - Received \'notPresent\' message from the host at %s\n"
                     );
-          uVar3 = Party_HostNum(param_1);
-          PartyClient_MarkPacketReceived(param_1,&param_1->currentHost);
-          PartyClient_ChangeMemberStatus(param_1,uVar3,'\x04');
-          bVar1 = Party_IsPrivateParty(param_1);
+          clientNum = Party_HostNum(party);
+          PartyClient_MarkPacketReceived(party,&party->currentHost);
+          PartyClient_ChangeMemberStatus(party,clientNum,'\x04');
+          bVar1 = Party_IsPrivateParty(party);
           if (bVar1) {
             Com_Printf(0x19,
                        "[%s] PartyClient - SendHostBackoutMessage - Asking the party host to get back to the party screen, we got left behind\n"
                       );
             MSG_Init(&local_80,(uchar *)&local_48,0x20);
-            pcVar4 = va("%ipa_clientpres");
-            MSG_WriteString(&local_80,pcVar4);
+            pcVar3 = va("%ipa_clientpres");
+            MSG_WriteString(&local_80,pcVar3);
             iVar2 = Sys_Milliseconds();
-            (param_1->currentHost).lastPacketSentTime = iVar2;
-            iVar2 = PartyClient_SendMessageToHost(param_1,&local_80,param_2);
+            (party->currentHost).lastPacketSentTime = iVar2;
+            iVar2 = PartyClient_SendMessageToHost(party,&local_80,destClient);
             if (iVar2 != 0) {
               return;
             }
-            local_88 = Party_GetMainActiveClient(param_1,param_2->localControllerIndex);
+            local_88 = Party_GetMainActiveClient(party,destClient->localControllerIndex);
             OnlineErrorManager::SetLastRecordedErrorCode
                       (&g_onlineMgr.m_errorManager,PARTY_SEND_HOST_BACKOUT_MESSAGE_ERROR,(char *)0x0
                       );
             PartyClient_DisconnectFromHostInternal
-                      (param_1,&local_88,"@EXE/TRANSMITERROR",0,1,SEND_BACKOUT_FAIL,
-                       JOINRESPONSE_NONE);
+                      (party,&local_88,"@EXE/TRANSMITERROR",0,1,SEND_BACKOUT_FAIL,JOINRESPONSE_NONE)
+            ;
             return;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                              0xf62,ASSERT_TYPE_ASSERT,"(Party_IsPrivateParty( party ))","%s");
         }
-        pcVar4 = "[%s] Ignoring stray notPresent message (from dedicated host)\n";
+        pcVar3 = "[%s] Ignoring stray notPresent message (from dedicated host)\n";
       }
     }
     else {
-      pcVar4 = "[%s] Ignoring stray notPresent message (not for a private party)\n";
+      pcVar3 = "[%s] Ignoring stray notPresent message (not for a private party)\n";
     }
   }
   else {
-    pcVar4 = "[%s] Ignoring stray notPresent message (we\'re the host)\n";
+    pcVar3 = "[%s] Ignoring stray notPresent message (we\'re the host)\n";
   }
-  Com_Printf(0x19,pcVar4);
+  Com_Printf(0x19,pcVar3);
   return;
 }
 
@@ -6913,23 +6933,22 @@ PartyClient_HandleNotPresentMsg
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyClient_HandleGoMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+PartyClient_HandleGoMsg(PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
+  int entryNum;
   int iVar3;
   int iVar4;
-  int iVar5;
-  char *pcVar6;
-  char *pcVar7;
-  char *pcVar8;
+  char *value;
+  char *value_00;
+  char *pcVar5;
   OnlineChallengesManager *this;
   PartyActiveClient local_48;
   ulong64 local_40;
   
-  bVar1 = Party_IsGameLobby(param_1);
+  bVar1 = Party_IsGameLobby(party);
   if (!bVar1) {
     bVar1 = Live_IsInSystemlinkLobby();
     if (!bVar1) {
@@ -6937,42 +6956,42 @@ PartyClient_HandleGoMsg
       return;
     }
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     Com_DPrintf(0x19,"[%s] Ignoring stray go message; not in party\n");
     return;
   }
-  iVar2 = Party_IsRunning(param_1);
+  iVar2 = Party_IsRunning(party);
   if (iVar2 == 0) {
     Com_DPrintf(0x19,"[%s] Ignoring stray go message; party is not running\n");
     return;
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
     Com_DPrintf(0x19,"[%s] Ignoring stray go message; we are the host\n");
     return;
   }
-  iVar2 = PartyMigrate_MigrateActive(param_1);
+  iVar2 = PartyMigrate_MigrateActive(party);
   if (iVar2 != 0) {
     Com_DPrintf(0x19,"[%s] Ignoring go message: migration is active\n");
     return;
   }
   iVar2 = Cmd_ArgInt(1);
-  iVar3 = Cmd_ArgInt(2);
-  iVar4 = Cmd_ArgInt(3);
-  pcVar6 = Cmd_Argv(4);
-  pcVar7 = Cmd_Argv(5);
+  entryNum = Cmd_ArgInt(2);
+  iVar3 = Cmd_ArgInt(3);
+  value = Cmd_Argv(4);
+  value_00 = Cmd_Argv(5);
   local_40 = Cmd_ArgUInt64(6);
-  local_48 = Party_GetMainActiveClient(param_1,param_2->localControllerIndex);
-  iVar5 = Party_PacketIsFromHost(param_1,param_2->localClientNum,param_3);
-  if (iVar5 == 0) {
+  local_48 = Party_GetMainActiveClient(party,destClient->localControllerIndex);
+  iVar4 = Party_PacketIsFromHost(party,destClient->localClientNum,from);
+  if (iVar4 == 0) {
     Com_PrintError(0x19,"[%s] Unhandled go message!\n");
   }
   else {
-    bVar1 = Session_IsValid(param_1->session);
+    bVar1 = Session_IsValid(party->session);
     if (bVar1) {
       Com_DPrintf(0x19,"[%s] PartyClient - HandleGoMsg\n");
-      PartyClient_MarkPacketReceived(param_1,&param_1->currentHost);
-      if ((param_1->specificData).clientData.m_receivedGoMessage == false) {
-        Dvar_SetBool_Internal(DVARBOOL_xblive_privatematch,0 < iVar4);
+      PartyClient_MarkPacketReceived(party,&party->currentHost);
+      if ((party->specificData).clientData.m_receivedGoMessage == false) {
+        Dvar_SetBool_Internal(DVARBOOL_xblive_privatematch,0 < iVar3);
         bVar1 = Dvar_GetBool_Internal_DebugName(DVARBOOL_systemlink,"systemlink");
         if (bVar1) {
           bVar1 = Live_IsInSystemlinkLobby();
@@ -6985,13 +7004,13 @@ PartyClient_HandleGoMsg
           }
         }
         Party_ResetTweakDvars();
-        bVar1 = Party_IsPrivateOrSystemlinkGame(param_1);
+        bVar1 = Party_IsPrivateOrSystemlinkGame(party);
         if (!bVar1) {
-          iVar4 = local_48.localControllerIndex;
+          iVar3 = local_48.localControllerIndex;
           Live_SetPlaylistNum(local_48.localControllerIndex,iVar2);
-          GamerProfile_SetPlaylistNum(iVar4,iVar2);
-          iVar5 = Party_GetSecondaryActiveClient(param_1,&local_48);
-          if (iVar5 != 0) {
+          GamerProfile_SetPlaylistNum(iVar3,iVar2);
+          iVar4 = Party_GetSecondaryActiveClient(party,&local_48);
+          if (iVar4 != 0) {
             GamerProfile_SetPlaylistNum(local_48.localControllerIndex,iVar2);
           }
           iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_playlist,"playlist");
@@ -7003,31 +7022,31 @@ PartyClient_HandleGoMsg
                                "(Playlist_CountEntries( Dvar_GetInt_Internal_DebugName( DVARINT_playlist, \"playlist\" ) ) > 0)"
                                ,"%s");
           }
-          Playlist_RunRules(iVar4,iVar3);
-          pcVar8 = Dvar_GetStringSafe("NSMOLKMMPM");
-          Party_SetEntryADisplayMapName(pcVar8);
-          pcVar8 = Dvar_GetStringSafe("MSQROKTRSN");
-          Party_SetEntryBDisplayMapName(pcVar8);
-          pcVar8 = Dvar_GetStringSafe("ROLQKTOMM");
-          Party_SetEntryCDisplayMapName(pcVar8);
+          Playlist_RunRules(iVar3,entryNum);
+          pcVar5 = Dvar_GetStringSafe("NSMOLKMMPM");
+          Party_SetEntryADisplayMapName(pcVar5);
+          pcVar5 = Dvar_GetStringSafe("MSQROKTRSN");
+          Party_SetEntryBDisplayMapName(pcVar5);
+          pcVar5 = Dvar_GetStringSafe("ROLQKTOMM");
+          Party_SetEntryCDisplayMapName(pcVar5);
         }
-        Dvar_SetString_Internal(DVARSTR_ui_mapname,pcVar6);
-        Dvar_SetString_Internal(DVARSTR_ui_gametype,pcVar7);
+        Dvar_SetString_Internal(DVARSTR_ui_mapname,value);
+        Dvar_SetString_Internal(DVARSTR_ui_gametype,value_00);
         Com_Printf(0x19,
                    "[%s] PartyClient - HandleGoMsg - Since the host asked us to start, we\'ll assume away members are present\n"
                   );
-        PartyClient_MarkAwayPartyMembersPresent(param_1);
+        PartyClient_MarkAwayPartyMembersPresent(party);
         OnlineMatchId::SetMatchId(local_40);
         OnlineMatchmakerOmniscient::ClientStartGame(&OnlineMatchmakerOmniscient::ms_instance);
-        (param_1->specificData).clientData.m_receivedGoMessage = true;
+        (party->specificData).clientData.m_receivedGoMessage = true;
         Live_MultiplayerRoundStartNotify();
         this = OnlineChallengesManager::GetInstance();
         OnlineChallengesManager::StartMatch(this);
-        bVar1 = Party_IsGameLobby(param_1);
-        if ((bVar1) && (param_1->inParty != 0)) {
+        bVar1 = Party_IsGameLobby(party);
+        if ((bVar1) && (party->inParty != 0)) {
           bVar1 = Live_IsInGameBattlesGame();
           if (bVar1) {
-            GameBattles_NotifyMatchStarted(param_2->localControllerIndex);
+            GameBattles_NotifyMatchStarted(destClient->localControllerIndex);
           }
         }
       }
@@ -7048,46 +7067,45 @@ PartyClient_HandleGoMsg
 
 void __cdecl
 PartyClient_HandleClearGoMsg
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
   netadr_t local_38;
   
-  bVar1 = Party_IsGameLobby(param_1);
+  bVar1 = Party_IsGameLobby(party);
   if (bVar1) {
-    if (param_1->inParty == 0) goto LAB_141acafb8;
+    if (party->inParty == 0) goto LAB_141acafb8;
     bVar1 = Live_IsInGameBattlesGame();
     if (bVar1) {
-      GameBattles_NotifyMatchEnded(param_2->localControllerIndex);
+      GameBattles_NotifyMatchEnded(destClient->localControllerIndex);
     }
   }
-  if (param_1->inParty != 0) {
-    iVar2 = Party_IsRunning(param_1);
+  if (party->inParty != 0) {
+    iVar2 = Party_IsRunning(party);
     if (iVar2 != 0) {
-      if (param_1->inParty != 0) {
+      if (party->inParty != 0) {
         bVar1 = NetConnection::operator==
-                          ((param_1->currentHost).connections + (int)param_2->localClientNum,param_3
-                          );
+                          ((party->currentHost).connections + (int)destClient->localClientNum,from);
         if (bVar1) {
           Com_Printf(0x19,"[%s] Handling cleargo message\n");
-          PartyClient_MarkPacketReceived(param_1,&param_1->currentHost);
-          param_1->joiningAGameInProgress = false;
-          PartyClient_ClearPartyGo(param_1);
+          PartyClient_MarkPacketReceived(party,&party->currentHost);
+          party->joiningAGameInProgress = false;
+          PartyClient_ClearPartyGo(party);
           return;
         }
       }
-      local_38.type = param_3->type;
-      local_38.ip[0] = param_3->ip[0];
-      local_38.ip[1] = param_3->ip[1];
-      local_38.ip[2] = param_3->ip[2];
-      local_38.ip[3] = param_3->ip[3];
-      local_38.port = param_3->port;
-      local_38.flags = param_3->flags;
-      local_38.localNetID = param_3->localNetID;
-      local_38._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_38.addrHandleIndex = param_3->addrHandleIndex;
+      local_38.type = from->type;
+      local_38.ip[0] = from->ip[0];
+      local_38.ip[1] = from->ip[1];
+      local_38.ip[2] = from->ip[2];
+      local_38.ip[3] = from->ip[3];
+      local_38.port = from->port;
+      local_38.flags = from->flags;
+      local_38.localNetID = from->localNetID;
+      local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_38.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_38);
       Com_PrintError(0x19,"[%s] Received cleargo message from unexpected source %s\n");
       return;
@@ -7107,36 +7125,35 @@ LAB_141acafb8:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_UpdateGameStartTimeOverride(PartyData *param_1,int param_2)
+void __cdecl PartyClient_UpdateGameStartTimeOverride(PartyData *party,int now)
 
 {
-  dvar_t *pdVar1;
-  bool bVar2;
+  dvar_t *dvar;
+  bool bVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x104f,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1050,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1051,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  bVar2 = Party_IsPrivateOrSystemlinkGame(param_1);
-  pdVar1 = DVARINT_pt_gameStartTimerLength;
-  if (bVar2) {
-    pdVar1 = DVARINT_pt_privateGameStartTimerLength;
+  bVar1 = Party_IsPrivateOrSystemlinkGame(party);
+  dvar = DVARINT_pt_gameStartTimerLength;
+  if (bVar1) {
+    dvar = DVARINT_pt_privateGameStartTimerLength;
   }
-  if (pdVar1 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar1);
-    (param_1->specificData).hostData.matchRulesChangeTime =
-         (pdVar1->current).integer * 1000 + param_2;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    (party->specificData).hostData.matchRulesChangeTime = (dvar->current).integer * 1000 + now;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -7154,15 +7171,15 @@ void __cdecl PartyClient_UpdateGameStartTimeOverride(PartyData *param_1,int para
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PartyClient_IsStreamingPreloadComplete(PartyData *param_1)
+bool __cdecl PartyClient_IsStreamingPreloadComplete(PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  uint uVar4;
-  XUID *pXVar5;
-  uint uVar6;
+  uint headIndex;
+  uint memberIndex;
+  XUID *pXVar3;
+  uint bodyIndex;
   undefined1 auStackY_c8 [32];
   bool local_98 [8];
   CustomizationModels local_90;
@@ -7172,18 +7189,18 @@ bool __cdecl PartyClient_IsStreamingPreloadComplete(PartyData *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1064,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->areWeHost == 0) {
+  if (party->areWeHost == 0) {
     bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
     if (bVar1) {
-      uVar4 = 0;
-      pXVar5 = &param_1->partyMembers[0].playerUID;
+      memberIndex = 0;
+      pXVar3 = &party->partyMembers[0].playerUID;
       do {
-        iVar2 = Party_IsMemberIndexDataAvailable(param_1,uVar4);
+        iVar2 = Party_IsMemberIndexDataAvailable(party,memberIndex);
         if (iVar2 != 0) {
           local_80.headModelIndex = 0;
           local_80.bodyModelIndex = 0;
@@ -7192,18 +7209,18 @@ bool __cdecl PartyClient_IsStreamingPreloadComplete(PartyData *param_1)
           local_90.bodyModelIndex = 0;
           local_90.executionId = 0;
           PlayercardCache_GetMPActiveCustomizationData
-                    ((XUID)pXVar5->m_id,(char *)((longlong)(pXVar5 + -0x2e) + 4),local_98,&local_80,
+                    ((XUID)pXVar3->m_id,(char *)((longlong)(pXVar3 + -0x2e) + 4),local_98,&local_80,
                      &local_90);
-          if (*(int *)(pXVar5 + -2) == 1) {
-            uVar6 = local_90.bodyModelIndex;
-            uVar3 = local_90.headModelIndex;
+          if (*(int *)(pXVar3 + -2) == 1) {
+            bodyIndex = local_90.bodyModelIndex;
+            headIndex = local_90.headModelIndex;
           }
           else {
-            uVar6 = local_80.bodyModelIndex;
-            uVar3 = local_80.headModelIndex;
+            bodyIndex = local_80.bodyModelIndex;
+            headIndex = local_80.headModelIndex;
           }
           BG_Customization_BuildClientCustomization
-                    (&local_70,uVar3,0,uVar6,(PartyMember *)(pXVar5 + -0x34));
+                    (&local_70,headIndex,0,bodyIndex,(PartyMember *)(pXVar3 + -0x34));
           CL_Streaming_GetCustomizationRequest
                     (CUSTOMIZATION_TYPE_BODY,local_70.modelIndex[1],ASSET_STREAMING_ZERO_PRIORITY,
                      &local_58);
@@ -7220,9 +7237,9 @@ bool __cdecl PartyClient_IsStreamingPreloadComplete(PartyData *param_1)
             return false;
           }
         }
-        uVar4 = uVar4 + 1;
-        pXVar5 = pXVar5 + 0x3f;
-      } while (uVar4 < 200);
+        memberIndex = memberIndex + 1;
+        pXVar3 = pXVar3 + 0x3f;
+      } while (memberIndex < 200);
     }
     return true;
   }
@@ -7238,27 +7255,28 @@ bool __cdecl PartyClient_IsStreamingPreloadComplete(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PartyClient_CheckPreloadComplete(PartyData *param_1,char *param_2,bool param_3)
+bool __cdecl
+PartyClient_CheckPreloadComplete(PartyData *party,char *mapname,bool latchStreamingPreload)
 
 {
   bool bVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x109b,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  bVar1 = Com_FastFile_IsLevelPreloadComplete(param_2);
+  bVar1 = Com_FastFile_IsLevelPreloadComplete(mapname);
   if (!bVar1) {
     return false;
   }
-  if (!param_3) {
-    bVar1 = PartyClient_IsStreamingPreloadComplete(param_1);
+  if (!latchStreamingPreload) {
+    bVar1 = PartyClient_IsStreamingPreloadComplete(party);
     return bVar1;
   }
-  if ((param_1->specificData).clientData.m_preloadStreamingChecked == false) {
-    bVar1 = PartyClient_IsStreamingPreloadComplete(param_1);
-    (param_1->specificData).clientData.m_preloadStreamingChecked = true;
+  if ((party->specificData).clientData.m_preloadStreamingChecked == false) {
+    bVar1 = PartyClient_IsStreamingPreloadComplete(party);
+    (party->specificData).clientData.m_preloadStreamingChecked = true;
     return bVar1;
   }
   return true;
@@ -7273,97 +7291,99 @@ bool __cdecl PartyClient_CheckPreloadComplete(PartyData *param_1,char *param_2,b
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-bool __cdecl PartyClient_ProcessGoRequest(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+bool __cdecl
+PartyClient_ProcessGoRequest(PartyData *party,PartyActiveClient *mainActiveClient,int now)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
+  lua_State *luaVM;
+  bool bVar1;
+  int iVar2;
+  LocalClientNum_t localClient;
   int iVar3;
-  LocalClientNum_t LVar4;
-  int iVar5;
-  char *pcVar6;
-  char *pcVar7;
+  char *pcVar4;
+  char *gametype;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x10bb,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x10bc,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x10bd,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if ((param_1->specificData).clientData.m_receivedGoMessage == false) {
-    if (param_1->gameStartTime != 0) {
-      pcVar6 = Party_GetMapName();
-      bVar2 = Com_FastFile_IsLevelPreloadComplete(pcVar6);
-      if ((bVar2) && (bVar2 = PartyClient_IsStreamingPreloadComplete(param_1), bVar2)) {
+  if ((party->specificData).clientData.m_receivedGoMessage == false) {
+    if (party->gameStartTime != 0) {
+      pcVar4 = Party_GetMapName();
+      bVar1 = Com_FastFile_IsLevelPreloadComplete(pcVar4);
+      if ((bVar1) && (bVar1 = PartyClient_IsStreamingPreloadComplete(party), bVar1)) {
         return false;
       }
-      PartyClient_UpdateGameStartTimeOverride(param_1,param_3);
+      PartyClient_UpdateGameStartTimeOverride(party,now);
     }
     return false;
   }
-  bVar2 = Session_IsValid(param_1->session);
-  if (!bVar2) {
+  bVar1 = Session_IsValid(party->session);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x10cc,
                        ASSERT_TYPE_ASSERT,"(Session_IsValid( party->session ))",
                        "%s\n\tWe don\'t know the host\'s address. Should be validated before accepting the go message"
                       );
   }
-  bVar2 = XSESSION_INFO::IsValidSessionId(&(param_1->session->dyn).sessionInfo);
-  if (bVar2) {
-    pcVar6 = Party_GetMapName();
-    pcVar7 = Party_GetGametype();
-    bVar2 = PartyClient_CheckPreloadComplete(param_1,pcVar6,true);
-    if (bVar2) {
-      if (param_3 < (param_1->specificData).hostData.matchRulesChangeTime) {
-        iVar3 = Sys_Milliseconds();
-        if (nextPrintTime < iVar3) {
+  bVar1 = XSESSION_INFO::IsValidSessionId(&(party->session->dyn).sessionInfo);
+  if (bVar1) {
+    pcVar4 = Party_GetMapName();
+    gametype = Party_GetGametype();
+    bVar1 = PartyClient_CheckPreloadComplete(party,pcVar4,true);
+    if (bVar1) {
+      if (now < (party->specificData).hostData.matchRulesChangeTime) {
+        iVar2 = Sys_Milliseconds();
+        if (nextPrintTime < iVar2) {
           Com_Printf(0x19,
                      "[%s] waiting to get to preload start time (%i) as it\'s later than now (%i) before connecting to host\n"
                     );
-          iVar3 = Sys_Milliseconds();
-          nextPrintTime = iVar3 + 1000;
+          iVar2 = Sys_Milliseconds();
+          nextPrintTime = iVar2 + 1000;
         }
-        iVar3 = Sys_Milliseconds();
-        (param_1->currentHost).lastPacketTime = iVar3;
-        bVar2 = false;
+        iVar2 = Sys_Milliseconds();
+        (party->currentHost).lastPacketTime = iVar2;
+        bVar1 = false;
       }
       else {
-        PartyClient_ClearPartyGo(param_1);
-        Party_ClearGameLobbyId(param_1);
-        plVar1 = LUI_luaVM;
-        LVar4 = CL_Mgr_GetClientFromController(param_2->localControllerIndex);
-        bVar2 = LUI_BeginEvent(LVar4,"lui_game_start_notify",plVar1);
-        if (bVar2) {
+        PartyClient_ClearPartyGo(party);
+        Party_ClearGameLobbyId(party);
+        luaVM = LUI_luaVM;
+        localClient = CL_Mgr_GetClientFromController(mainActiveClient->localControllerIndex);
+        bVar1 = LUI_BeginEvent(localClient,"lui_game_start_notify",luaVM);
+        if (bVar1) {
           LUI_SetTableBool("immediate",true,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
         }
-        Online_Telemetry_SendStartMatchEvent(param_2->localControllerIndex);
-        if ((param_1->splitscreenData).otherClientActive != 0) {
+        Online_Telemetry_SendStartMatchEvent(mainActiveClient->localControllerIndex);
+        if ((party->splitscreenData).otherClientActive != 0) {
           Online_Telemetry_SendStartMatchEvent
-                    ((param_1->splitscreenData).otherClient.localControllerIndex);
+                    ((party->splitscreenData).otherClient.localControllerIndex);
         }
         Com_FrontEndScene_OnMatchStartRequest();
-        bVar2 = CL_AllLocalClientsInactive();
-        if (bVar2) {
+        bVar1 = CL_AllLocalClientsInactive();
+        if (bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                              0x10f8,ASSERT_TYPE_ASSERT,"(!CL_AllLocalClientsInactive())","%s");
         }
         CL_MainMP_ConnectAndPreloadMap
-                  (param_2->localClientNum,&(param_1->session->dyn).sessionInfo,pcVar6,pcVar7);
-        iVar3 = (param_1->splitscreenData).otherClientActive;
-        iVar5 = CL_GetLocalClientActiveCount();
-        if (iVar5 != (iVar3 != 0) + 1) {
+                  (mainActiveClient->localClientNum,&(party->session->dyn).sessionInfo,pcVar4,
+                   gametype);
+        iVar2 = (party->splitscreenData).otherClientActive;
+        iVar3 = CL_GetLocalClientActiveCount();
+        if (iVar3 != (iVar2 != 0) + 1) {
           CL_GetLocalClientActiveCount();
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
@@ -7371,23 +7391,23 @@ bool __cdecl PartyClient_ProcessGoRequest(PartyData *param_1,PartyActiveClient *
                              "( CL_GetLocalClientActiveCount() ) == ( expectedPlayerCount )",
                              "%s == %s\n\t%i, %i");
         }
-        Party_SleepForMatch(param_1);
-        bVar2 = true;
+        Party_SleepForMatch(party);
+        bVar1 = true;
       }
     }
     else {
-      iVar3 = Sys_Milliseconds();
-      if (nextPrintTime < iVar3) {
+      iVar2 = Sys_Milliseconds();
+      if (nextPrintTime < iVar2) {
         Com_Printf(0x19,"[%s] waiting for preload to complete before connecting to host\n");
-        iVar3 = Sys_Milliseconds();
-        nextPrintTime = iVar3 + 1000;
+        iVar2 = Sys_Milliseconds();
+        nextPrintTime = iVar2 + 1000;
       }
-      PartyClient_UpdateGameStartTimeOverride(param_1,param_3);
-      iVar3 = Sys_Milliseconds();
-      (param_1->currentHost).lastPacketTime = iVar3;
-      bVar2 = false;
+      PartyClient_UpdateGameStartTimeOverride(party,now);
+      iVar2 = Sys_Milliseconds();
+      (party->currentHost).lastPacketTime = iVar2;
+      bVar1 = false;
     }
-    return bVar2;
+    return bVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x10cd,
@@ -7407,10 +7427,11 @@ bool __cdecl PartyClient_ProcessGoRequest(PartyData *param_1,PartyActiveClient *
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl PartyClient_BecomePartyHost(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+int __cdecl
+PartyClient_BecomePartyHost(PartyData *party,PartyActiveClient *mainActiveClient,int newHost)
 
 {
-  NetConnection *this;
+  NetConnection *memberConnection;
   int iVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
@@ -7419,39 +7440,39 @@ int __cdecl PartyClient_BecomePartyHost(PartyData *param_1,PartyActiveClient *pa
   int iVar6;
   int iVar7;
   int iVar8;
-  XNADDR *pXVar9;
-  char *pcVar10;
-  uint uVar11;
-  uint *puVar12;
-  uint uVar13;
-  ushort *puVar14;
+  XNADDR *outAddr;
+  char *pcVar9;
+  uint uVar10;
+  uint *puVar11;
+  uint uVar12;
+  ushort *puVar13;
   XUID local_res8;
   PartyActiveClient *local_res10;
   int local_res18;
   XUID local_res20;
   
-  local_res10 = param_2;
-  if (param_1 == (PartyData *)0x0) {
+  local_res10 = mainActiveClient;
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1157,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1158,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1159,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x115a,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  iVar6 = Party_IsControllerMainActiveClient(param_1,param_2->localControllerIndex);
+  iVar6 = Party_IsControllerMainActiveClient(party,mainActiveClient->localControllerIndex);
   if (iVar6 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x115b,
@@ -7459,28 +7480,28 @@ int __cdecl PartyClient_BecomePartyHost(PartyData *param_1,PartyActiveClient *pa
                        "(Party_IsControllerMainActiveClient( party, mainActiveClient->localControllerIndex ))"
                        ,"%s");
   }
-  Party_GetNumGameSlots(param_1);
+  Party_GetNumGameSlots(party);
   Com_Printf(0x19,"[%s] Becoming host. %i slots\n");
-  this = &param_1->partyMembers[param_3].connection;
-  Party_MigrateHostConnections(param_1,this);
-  Party_MigrateClientConnections(param_1,NS_MAXCLIENTS);
-  pcVar10 = param_1->partyMembers[0].info.gamertag;
-  uVar11 = 0;
+  memberConnection = &party->partyMembers[newHost].connection;
+  Party_MigrateHostConnections(party,memberConnection);
+  Party_MigrateClientConnections(party,NS_MAXCLIENTS);
+  pcVar9 = party->partyMembers[0].info.gamertag;
+  uVar10 = 0;
   do {
-    iVar6 = Party_IsMemberIndexDataAvailable(param_1,uVar11);
+    iVar6 = Party_IsMemberIndexDataAvailable(party,uVar10);
     if (iVar6 != 0) {
-      Party_GetXuid((PartyData *)&local_res20,(int)param_1);
-      iVar6 = Party_IsActiveLocalPlayer(param_1,local_res20);
+      Party_GetXuid((PartyData *)&local_res20,(int)party);
+      iVar6 = Party_IsActiveLocalPlayer(party,local_res20);
       if (iVar6 == 0) {
         local_res8.m_id = local_res20.m_id;
-        if (199 < uVar11) {
+        if (199 < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                              0x1130,ASSERT_TYPE_ASSERT,
                              "(unsigned)( memberIndex ) < (unsigned)( 200 )",
                              "memberIndex doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
         }
-        iVar6 = Party_IsActiveLocalPlayer(param_1,local_res20);
+        iVar6 = Party_IsActiveLocalPlayer(party,local_res20);
         if (iVar6 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
@@ -7495,8 +7516,8 @@ int __cdecl PartyClient_BecomePartyHost(PartyData *param_1,PartyActiveClient *pa
                     );
         }
         else {
-          bVar5 = Party_IsMemberRegistered(param_1,uVar11);
-          if ((bVar5) && (bVar5 = Party_MemberHasLoopbackAddr(param_1,uVar11), bVar5)) {
+          bVar5 = Party_IsMemberRegistered(party,uVar10);
+          if ((bVar5) && (bVar5 = Party_MemberHasLoopbackAddr(party,uVar10), bVar5)) {
             XUID::ToDevString(&local_res8);
             Com_Printf(0x19,
                        "[%s] Kicking party member %d (%s) because he was registered with a local address, but he is not an active local client.\n"
@@ -7504,24 +7525,24 @@ int __cdecl PartyClient_BecomePartyHost(PartyData *param_1,PartyActiveClient *pa
           }
           else {
             bVar5 = Live_IsInSystemlinkLobby();
-            if ((bVar5) || (*pcVar10 != '\0')) goto LAB_141acc788;
+            if ((bVar5) || (*pcVar9 != '\0')) goto LAB_141acc788;
             Com_DPrintf(0x19,
                         "[%s] Kicking party member %d because we are becoming host and don\'t know their gamertag yet\n"
                        );
           }
         }
-        bVar5 = Party_IsGameLobby(param_1);
+        bVar5 = Party_IsGameLobby(party);
         if (bVar5) {
-          Party_LostPrivatePartyPlayer(param_2->localControllerIndex,local_res20,0,1);
+          Party_LostPrivatePartyPlayer(mainActiveClient->localControllerIndex,local_res20,0,1);
         }
-        PartyClient_RemovePartyMember(param_1,uVar11);
+        PartyClient_RemovePartyMember(party,uVar10);
       }
     }
 LAB_141acc788:
-    uVar11 = uVar11 + 1;
-    pcVar10 = pcVar10 + 0x1f8;
-  } while ((int)uVar11 < 200);
-  bVar5 = Party_IsGameLobby(param_1);
+    uVar10 = uVar10 + 1;
+    pcVar9 = pcVar9 + 0x1f8;
+  } while ((int)uVar10 < 200);
+  bVar5 = Party_IsGameLobby(party);
   pdVar2 = DVARBOOL_xblive_privatematch;
   iVar6 = 0;
   if (bVar5) {
@@ -7532,17 +7553,17 @@ LAB_141acc788:
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_xblive_privatematch);
     if ((pdVar2->current).enabled == false) {
-      Playlist_MigrateHost(param_1->lastEntries,8);
+      Playlist_MigrateHost(party->lastEntries,8);
     }
   }
-  local_res18 = (param_1->voting).voteEndTime;
-  uVar11 = param_1->lobbyFlags & 100;
-  iVar8 = param_1->gameStartTime;
-  iVar1 = param_1->interEndTime;
-  PartyClient_ClearPartyGo(param_1);
-  PartyHost_SetupParty(param_1,param_2->localControllerIndex);
-  PartyHost_ResetClientTimeouts(param_1);
-  if (param_1->areWeHost == 0) {
+  local_res18 = (party->voting).voteEndTime;
+  uVar10 = party->lobbyFlags & 100;
+  iVar8 = party->gameStartTime;
+  iVar1 = party->interEndTime;
+  PartyClient_ClearPartyGo(party);
+  PartyHost_SetupParty(party,mainActiveClient->localControllerIndex);
+  PartyHost_ResetClientTimeouts(party);
+  if (party->areWeHost == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1188,
                        ASSERT_TYPE_ASSERT,"(party->areWeHost)","%s");
@@ -7551,55 +7572,55 @@ LAB_141acc788:
   if (iVar7 < 1) {
     iVar7 = 1;
   }
-  (param_1->specificData).hostData.partyStateChangeTime = iVar7;
-  (param_1->specificData).hostData.partyStateLastSendTime = iVar7 + -1;
+  (party->specificData).hostData.partyStateChangeTime = iVar7;
+  (party->specificData).hostData.partyStateLastSendTime = iVar7 + -1;
   iVar7 = Sys_Milliseconds();
-  (param_1->specificData).hostData.partyCreationDoneTime = iVar7;
-  RotatingClientNums::Reset(&(param_1->specificData).hostData.m_partyStateClientNums);
+  (party->specificData).hostData.partyCreationDoneTime = iVar7;
+  RotatingClientNums::Reset(&(party->specificData).hostData.m_partyStateClientNums);
   Com_Printf(0x19,"[%s] migration index bits going from %i");
-  uVar13 = (param_1->migrateData).indexBits + 1U & 0x80000003;
-  if ((int)uVar13 < 0) {
-    uVar13 = (uVar13 - 1 | 0xfffffffc) + 1;
+  uVar12 = (party->migrateData).indexBits + 1U & 0x80000003;
+  if ((int)uVar12 < 0) {
+    uVar12 = (uVar12 - 1 | 0xfffffffc) + 1;
   }
-  (param_1->migrateData).indexBits = uVar13;
+  (party->migrateData).indexBits = uVar12;
   Com_Printf(0x19," to %i\n");
-  uVar13 = 0;
-  puVar14 = &param_1->partyMembers[0].score;
-  puVar12 = param_1->partyMembers[0].ackedMembers.array + 2;
+  uVar12 = 0;
+  puVar13 = &party->partyMembers[0].score;
+  puVar11 = party->partyMembers[0].ackedMembers.array + 2;
   do {
-    iVar7 = Party_IsMemberIndexDataAvailable(param_1,uVar13);
+    iVar7 = Party_IsMemberIndexDataAvailable(party,uVar12);
     pPVar4 = local_res10;
     if (iVar7 != 0) {
-      *(int *)(puVar14 + -0x3e) = 0;
-      puVar12[-2] = 0;
-      puVar12[-1] = 0;
-      puVar12[0] = 0;
-      puVar12[1] = 0;
-      puVar12[2] = 0;
-      puVar12[3] = 0;
-      puVar12[4] = 0;
-      puVar12[5] = 0;
-      *(undefined8 *)(puVar12 + 6) = 0;
-      *(undefined8 *)(puVar12 + 8) = 0;
-      *(undefined8 *)(puVar12 + 10) = 0;
-      *(undefined8 *)(puVar12 + 0xc) = 0;
-      *(undefined8 *)(puVar12 + 0xe) = 0;
-      *(undefined8 *)(puVar12 + 0x10) = 0;
-      *(undefined8 *)(puVar12 + 0x12) = 0;
-      *(undefined8 *)(puVar12 + 0x14) = 0;
-      *puVar14 = 0;
+      *(int *)(puVar13 + -0x3e) = 0;
+      puVar11[-2] = 0;
+      puVar11[-1] = 0;
+      puVar11[0] = 0;
+      puVar11[1] = 0;
+      puVar11[2] = 0;
+      puVar11[3] = 0;
+      puVar11[4] = 0;
+      puVar11[5] = 0;
+      *(undefined8 *)(puVar11 + 6) = 0;
+      *(undefined8 *)(puVar11 + 8) = 0;
+      *(undefined8 *)(puVar11 + 10) = 0;
+      *(undefined8 *)(puVar11 + 0xc) = 0;
+      *(undefined8 *)(puVar11 + 0xe) = 0;
+      *(undefined8 *)(puVar11 + 0x10) = 0;
+      *(undefined8 *)(puVar11 + 0x12) = 0;
+      *(undefined8 *)(puVar11 + 0x14) = 0;
+      *puVar13 = 0;
     }
-    uVar13 = uVar13 + 1;
-    puVar12 = puVar12 + 0x7e;
-    puVar14 = puVar14 + 0xfc;
-  } while ((int)uVar13 < 200);
-  PartyHost_ResetState(param_1,local_res10,true);
-  bVar5 = Party_IsGameLobby(param_1);
+    uVar12 = uVar12 + 1;
+    puVar11 = puVar11 + 0x7e;
+    puVar13 = puVar13 + 0xfc;
+  } while ((int)uVar12 < 200);
+  PartyHost_ResetState(party,local_res10,true);
+  bVar5 = Party_IsGameLobby(party);
   if ((bVar5) || (bVar5 = Live_IsInSystemlinkLobby(), bVar5)) {
     Party_ResetTweakDvars();
-    bVar5 = Party_IsPrivateOrSystemlinkGame(param_1);
+    bVar5 = Party_IsPrivateOrSystemlinkGame(party);
     if (bVar5) {
-      iVar7 = Party_PrivateDedicatedServerAllowed(param_1);
+      iVar7 = Party_PrivateDedicatedServerAllowed(party);
       pdVar2 = DVARBOOL_xblive_privatematch;
       if (iVar7 != 0) {
         if (DVARBOOL_xblive_privatematch == (dvar_t *)0x0) {
@@ -7610,19 +7631,19 @@ LAB_141acc788:
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_xblive_privatematch);
         if (((pdVar2->current).enabled != false) &&
-           (iVar7 = Party_IsServerDedicated(param_1), iVar7 != 0)) {
-          PartyHost_MatchRulesStateChanged(param_1);
+           (iVar7 = Party_IsServerDedicated(party), iVar7 != 0)) {
+          PartyHost_MatchRulesStateChanged(party);
         }
       }
     }
     else {
-      iVar7 = Party_GetPlaylistEntry(param_1);
+      iVar7 = Party_GetPlaylistEntry(party);
       Playlist_RunRules(pPVar4->localControllerIndex,iVar7);
       OnlineMatchmakerOmniscient::PostMigrationBecomeHost(&OnlineMatchmakerOmniscient::ms_instance);
     }
-    if (uVar11 == 0x40) {
-      param_1->gameStartTime = 0;
-      param_1->lobbyFlags = param_1->lobbyFlags & 0xffffffdb | 0x40;
+    if (uVar10 == 0x40) {
+      party->gameStartTime = 0;
+      party->lobbyFlags = party->lobbyFlags & 0xffffffdb | 0x40;
       iVar7 = Sys_Milliseconds();
       pdVar2 = DVARINT_party_minLobbyTime;
       if ((iVar8 < iVar7) && (iVar1 < iVar7)) {
@@ -7633,7 +7654,7 @@ LAB_141acc788:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_party_minLobbyTime);
-        param_1->interEndTime = (pdVar2->current).integer * 1000 + iVar7;
+        party->interEndTime = (pdVar2->current).integer * 1000 + iVar7;
         pdVar2 = DVARINT_party_minVoteTime;
         if (DVARINT_party_minVoteTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7642,25 +7663,25 @@ LAB_141acc788:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_party_minVoteTime);
-        (param_1->voting).voteEndTime = (pdVar2->current).integer * 1000 + iVar7;
+        (party->voting).voteEndTime = (pdVar2->current).integer * 1000 + iVar7;
       }
       else {
-        (param_1->voting).voteEndTime = local_res18;
-        param_1->interEndTime = iVar1;
+        (party->voting).voteEndTime = local_res18;
+        party->interEndTime = iVar1;
       }
     }
     else {
-      param_1->lobbyFlags = param_1->lobbyFlags & 0xffffff9f | 4;
-      if (uVar11 != 4) {
+      party->lobbyFlags = party->lobbyFlags & 0xffffff9f | 4;
+      if (uVar10 != 4) {
         iVar8 = 0;
       }
-      param_1->gameStartTime = iVar8;
+      party->gameStartTime = iVar8;
     }
   }
-  pXVar9 = XSESSION_INFO::GetAddress(&(param_1->session->dyn).sessionInfo);
-  NetConnection::GetXnaddr(this,pXVar9);
-  param_1->gameFlags = param_1->gameFlags | 1;
-  bVar5 = Session_IsValid(param_1->session);
+  outAddr = XSESSION_INFO::GetAddress(&(party->session->dyn).sessionInfo);
+  NetConnection::GetXnaddr(memberConnection,outAddr);
+  party->gameFlags = party->gameFlags | 1;
+  bVar5 = Session_IsValid(party->session);
   if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x11d7,
@@ -7670,27 +7691,27 @@ LAB_141acc788:
   if (bVar5) {
     Dvar_SetBool_Internal(DVARBOOL_systemlink_host,true);
   }
-  bVar5 = Party_IsPrivateParty(param_1);
+  bVar5 = Party_IsPrivateParty(party);
   if ((bVar5) && (bVar5 = Com_FrontEnd_IsInFrontEnd(), bVar5)) {
     Com_Printf(0x19,"[%s] PartyMigrate - BecomePartyHost - Opening youarehost menu.\n");
     LUI_OpenMenu(LOCAL_CLIENT_0,"youarehost",1,0,0);
   }
-  param_1->gameFlags = param_1->gameFlags | 0x1000;
+  party->gameFlags = party->gameFlags | 0x1000;
   do {
-    bVar5 = Party_IsMemberRegistered(param_1,iVar6);
+    bVar5 = Party_IsMemberRegistered(party,iVar6);
     if (bVar5) {
-      iVar8 = PeerMesh_GetClientConnectivity(param_1,iVar6);
-      bVar5 = PeerMesh_InitClientConnectivity(param_1,iVar6,iVar8);
+      iVar8 = PeerMesh_GetClientConnectivity(party,iVar6);
+      bVar5 = PeerMesh_InitClientConnectivity(party,iVar6,iVar8);
       if (bVar5) {
-        PartyHost_MemberInfoChanged(param_1,iVar6,1);
+        PartyHost_MemberInfoChanged(party,iVar6,1);
       }
     }
     iVar6 = iVar6 + 1;
   } while (iVar6 < 200);
-  PeerMesh_InitLocalConnectivity(param_1,0);
-  PartyHost_GamestateChanged(param_1);
-  (param_1->specificData).hostData.partyMigrationStateChangeTime =
-       (param_1->specificData).hostData.partyStateChangeTime;
+  PeerMesh_InitLocalConnectivity(party,0);
+  PartyHost_GamestateChanged(party);
+  (party->specificData).hostData.partyMigrationStateChangeTime =
+       (party->specificData).hostData.partyStateChangeTime;
   pdVar2 = DVARBOOL_onlinegame;
   if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7700,12 +7721,12 @@ LAB_141acc788:
   Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
   pdVar3 = DVARBOOL_xblive_privatematch;
   if ((pdVar2->current).enabled != false) {
-    if (param_1->partyId == PRIVATE_PARTY_ID) {
+    if (party->partyId == PRIVATE_PARTY_ID) {
 LAB_141accd96:
-      PartyHost_CopyPartyPrivacyFromPlayerDataToParty(param_1);
+      PartyHost_CopyPartyPrivacyFromPlayerDataToParty(party);
       goto LAB_141accdaa;
     }
-    if (param_1->partyId == GAME_LOBBY_ID) {
+    if (party->partyId == GAME_LOBBY_ID) {
       if (DVARBOOL_xblive_privatematch == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7716,9 +7737,9 @@ LAB_141accd96:
       if ((pdVar3->current).enabled != false) goto LAB_141accd96;
     }
   }
-  Party_SetPrivacySetting(param_1,PUBLIC);
+  Party_SetPrivacySetting(party,PUBLIC);
 LAB_141accdaa:
-  PartyHost_CopyCrossplaySettingsToParty(param_1);
+  PartyHost_CopyCrossplaySettingsToParty(party);
   return 1;
 }
 
@@ -7730,81 +7751,81 @@ LAB_141accdaa:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl PartyClient_CommitPartyHostMigration(PartyData *param_1,int param_2)
+void __cdecl PartyClient_CommitPartyHostMigration(PartyData *party,int newHost)
 
 {
-  NetConnection *this;
+  NetConnection *memberConnection;
   int iVar1;
   bool bVar2;
   int iVar3;
   uint uVar4;
-  XNADDR *pXVar5;
-  char *pcVar6;
-  OnlineChatManager *pOVar7;
-  XUID this_00;
-  ulong64 uVar8;
-  char *pcVar9;
+  XNADDR *outAddr;
+  char *pcVar5;
+  OnlineChatManager *pOVar6;
+  XUID this;
+  ulong64 player;
+  char *gamerTag;
   
-  iVar1 = param_1->areWeHost;
-  Party_GetMemberName(param_1,param_2);
+  iVar1 = party->areWeHost;
+  Party_GetMemberName(party,newHost);
   Com_Printf(0x19,
              "[%s] Migrating the party over so clientNum %i (%s) is the new host instead of client %i. AreWeHost is %i\n"
             );
-  this = &param_1->partyMembers[param_2].connection;
-  Party_MigrateHostConnections(param_1,this);
-  Party_MigrateClientConnections(param_1,NS_CLIENT1);
-  pXVar5 = XSESSION_INFO::GetAddress(&(param_1->session->dyn).sessionInfo);
-  NetConnection::GetXnaddr(this,pXVar5);
-  PartyMigrate_SwapHostAndClient(param_1,param_2);
+  memberConnection = &party->partyMembers[newHost].connection;
+  Party_MigrateHostConnections(party,memberConnection);
+  Party_MigrateClientConnections(party,NS_CLIENT1);
+  outAddr = XSESSION_INFO::GetAddress(&(party->session->dyn).sessionInfo);
+  NetConnection::GetXnaddr(memberConnection,outAddr);
+  PartyMigrate_SwapHostAndClient(party,newHost);
   if (iVar1 != 0) {
-    if (param_1->areWeHost == 0) {
+    if (party->areWeHost == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1215,
                          ASSERT_TYPE_ASSERT,"(party->areWeHost)",
                          "%s\n\t[%s] Should not have changed state yet");
     }
-    iVar3 = Party_HostNum(param_1);
-    if (param_2 != iVar3) {
-      Party_HostNum(param_1);
+    iVar3 = Party_HostNum(party);
+    if (newHost != iVar3) {
+      Party_HostNum(party);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1124,
                          ASSERT_TYPE_ASSERT,
                          "( newHost ) == ( static_cast<uint>(Party_HostNum( party )) )",
                          "%s == %s\n\t%i, %i");
     }
-    iVar3 = PeerMesh_GetConnectivityBitsForRemoteClients(param_1);
-    PeerMesh_InitLocalConnectivity(param_1,iVar3);
-    bVar2 = Party_IsGameLobby(param_1);
+    iVar3 = PeerMesh_GetConnectivityBitsForRemoteClients(party);
+    PeerMesh_InitLocalConnectivity(party,iVar3);
+    bVar2 = Party_IsGameLobby(party);
     if (bVar2) {
       OnlineMatchmakerOmniscient::PostMigrationNoLongerHost
                 (&OnlineMatchmakerOmniscient::ms_instance);
     }
   }
-  PartyClient_ResetPartyState(param_1);
-  PartyClient_MarkPacketReceived(param_1,&param_1->currentHost);
-  uVar4 = Party_GetGameFlags(param_1);
-  Party_SetGameFlags(param_1,uVar4 & 0xfffffffe);
-  pcVar6 = Party_GetHostName(param_1);
-  Dvar_SetString_Internal(DVARSTR_party_hostname,pcVar6);
+  PartyClient_ResetPartyState(party);
+  PartyClient_MarkPacketReceived(party,&party->currentHost);
+  uVar4 = Party_GetGameFlags(party);
+  Party_SetGameFlags(party,uVar4 & 0xfffffffe);
+  pcVar5 = Party_GetHostName(party);
+  Dvar_SetString_Internal(DVARSTR_party_hostname,pcVar5);
   iVar3 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   if (iVar1 == 0) {
-    this_00 = Party_GetXuid((PartyData *)&stack0x00000008,(int)param_1);
-    uVar8 = XUID::ToUint64(this_00.m_id);
-    pcVar6 = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_NEW_LEADER","ui string",LOCMSG_NOERR);
-    if (pcVar6 != (char *)0x0) {
-      pOVar7 = OnlineChatManager::GetInstance();
-      pcVar9 = Party_GetMemberName(param_1,param_2);
-      OnlineChatManager::SendPlayerEvent(pOVar7,iVar3,pcVar6,uVar8,pcVar9);
+    this = Party_GetXuid((PartyData *)&stack0x00000008,(int)party);
+    player = XUID::ToUint64(this.m_id);
+    pcVar5 = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_NEW_LEADER","ui string",LOCMSG_NOERR);
+    if (pcVar5 != (char *)0x0) {
+      pOVar6 = OnlineChatManager::GetInstance();
+      gamerTag = Party_GetMemberName(party,newHost);
+      OnlineChatManager::SendPlayerEvent(pOVar6,iVar3,pcVar5,player,gamerTag);
     }
   }
   else {
-    pcVar6 = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_NOW_LEADER","ui string",LOCMSG_NOERR);
-    if (pcVar6 != (char *)0x0) {
-      pOVar7 = OnlineChatManager::GetInstance();
-      OnlineChatManager::SendSystemEvent(pOVar7,iVar3,pcVar6);
+    pcVar5 = SEH_LocalizeTextMessage("LUA_MENU/TEXTCHAT_NOW_LEADER","ui string",LOCMSG_NOERR);
+    if (pcVar5 != (char *)0x0) {
+      pOVar6 = OnlineChatManager::GetInstance();
+      OnlineChatManager::SendSystemEvent(pOVar6,iVar3,pcVar5);
     }
   }
-  PartyMigrate_StopMigration(param_1);
+  PartyMigrate_StopMigration(party);
   return;
 }
 
@@ -7817,7 +7838,7 @@ void __cdecl PartyClient_CommitPartyHostMigration(PartyData *param_1,int param_2
 
 void __cdecl
 PartyClient_HandleInactiveKeepalive
-          (PartyData *param_1,PartyActiveClient *param_2,netadr_t *param_3,msg_t *param_4)
+          (PartyData *party,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   return;
@@ -7835,67 +7856,66 @@ PartyClient_HandleInactiveKeepalive
 
 int __cdecl
 PartyClient_HandlePacket
-          (PartyData *param_1,char *param_2,PartyActiveClient *param_3,netadr_t *param_4,
-          msg_t *param_5)
+          (PartyData *party,char *c,PartyActiveClient *destClient,netadr_t *from,msg_t *msg)
 
 {
   byte bVar1;
   byte bVar2;
   dvar_t *pdVar3;
   uint uVar4;
-  int iVar5;
-  uint uVar6;
-  byte *pbVar7;
-  int iVar8;
+  int now;
+  uint uVar5;
+  byte *pbVar6;
+  int iVar7;
+  longlong lVar8;
   longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
   undefined1 auStackY_d8 [32];
   netadr_t local_88;
   PartyProfile_Event local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pbVar7 = &s_ph;
-  iVar8 = 0;
-  lVar9 = 0;
+  pbVar6 = &s_ph;
+  iVar7 = 0;
+  lVar8 = 0;
 LAB_141acf479:
-  if (param_2 + 1 == (char *)0x0) {
+  if (c + 1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (pbVar7 == (byte *)0x0) {
+  if (pbVar6 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar11 = (longlong)(param_2 + 1) - (longlong)pbVar7;
-  lVar10 = 0x7fffffff;
+  lVar10 = (longlong)(c + 1) - (longlong)pbVar6;
+  lVar9 = 0x7fffffff;
   do {
-    bVar1 = pbVar7[lVar11];
+    bVar1 = pbVar6[lVar10];
     uVar4 = (uint)bVar1;
-    bVar2 = *pbVar7;
-    pbVar7 = pbVar7 + 1;
-    if (lVar10 == 0) goto LAB_141acf54d;
+    bVar2 = *pbVar6;
+    pbVar6 = pbVar6 + 1;
+    if (lVar9 == 0) goto LAB_141acf54d;
     if ((uint)bVar1 != (uint)bVar2) {
       uVar4 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
         uVar4 = (uint)bVar1;
       }
-      uVar6 = bVar2 + 0x20;
+      uVar5 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar6 = (uint)bVar2;
+        uVar5 = (uint)bVar2;
       }
-      if (uVar4 != uVar6) break;
+      if (uVar4 != uVar5) break;
     }
-    lVar10 = lVar10 + -1;
+    lVar9 = lVar9 + -1;
     if (uVar4 == 0) {
 LAB_141acf54d:
-      PartyProfile_StartEvent(messageHandlers[iVar8].profileEventType,&local_68);
-      PartyProfile_AddBandwidthData(param_5->cursize,&local_68);
-      iVar5 = Sys_Milliseconds();
-      PartyProfile_RecordIncomingEvent(&local_68,iVar5,&param_1->profileState);
+      PartyProfile_StartEvent(messageHandlers[iVar7].profileEventType,&local_68);
+      PartyProfile_AddBandwidthData(msg->cursize,&local_68);
+      now = Sys_Milliseconds();
+      PartyProfile_RecordIncomingEvent(&local_68,now,&party->profileState);
       pdVar3 = DVARBOOL_party_debug;
       if (DVARBOOL_party_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7907,19 +7927,19 @@ LAB_141acf54d:
       if ((pdVar3->current).enabled != false) {
         Com_Printf(0x19,"oob: %s\n");
       }
-      if (messageHandlers[iVar8].func !=
+      if (messageHandlers[iVar7].func !=
           (_func___cdecl_void_PartyData_ptr_PartyActiveClient_ptr_netadr_t_msg_t_ptr *)0x0) {
-        local_88.addrHandleIndex = param_4->addrHandleIndex;
-        local_88.type = param_4->type;
-        local_88.ip[0] = param_4->ip[0];
-        local_88.ip[1] = param_4->ip[1];
-        local_88.ip[2] = param_4->ip[2];
-        local_88.ip[3] = param_4->ip[3];
-        local_88.port = param_4->port;
-        local_88.flags = param_4->flags;
-        local_88.localNetID = param_4->localNetID;
-        local_88._13_3_ = *(undefined3 *)&param_4->field_0xd;
-        (*messageHandlers[iVar8].func)(param_1,param_3,&local_88,param_5);
+        local_88.addrHandleIndex = from->addrHandleIndex;
+        local_88.type = from->type;
+        local_88.ip[0] = from->ip[0];
+        local_88.ip[1] = from->ip[1];
+        local_88.ip[2] = from->ip[2];
+        local_88.ip[3] = from->ip[3];
+        local_88.port = from->port;
+        local_88.flags = from->flags;
+        local_88.localNetID = from->localNetID;
+        local_88._13_3_ = *(undefined3 *)&from->field_0xd;
+        (*messageHandlers[iVar7].func)(party,destClient,&local_88,msg);
         return 1;
       }
                     /* WARNING: Subroutine does not return */
@@ -7927,10 +7947,10 @@ LAB_141acf54d:
                          ASSERT_TYPE_ASSERT,"(messageHandlers[handler].func)","%s");
     }
   } while( true );
-  lVar9 = lVar9 + 1;
-  iVar8 = iVar8 + 1;
-  pbVar7 = (byte *)messageHandlers[lVar9].string;
-  if (*pbVar7 == 0) {
+  lVar8 = lVar8 + 1;
+  iVar7 = iVar7 + 1;
+  pbVar6 = (byte *)messageHandlers[lVar8].string;
+  if (*pbVar6 == 0) {
     return 0;
   }
   goto LAB_141acf479;
@@ -7943,18 +7963,18 @@ LAB_141acf54d:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PartyClient_IsHostTimingOut(PartyData *param_1)
+bool __cdecl PartyClient_IsHostTimingOut(PartyData *party)
 
 {
   int iVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1293,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
   iVar1 = Sys_Milliseconds();
-  return 1000 < iVar1 - (param_1->currentHost).lastPacketTime;
+  return 1000 < iVar1 - (party->currentHost).lastPacketTime;
 }
 
 
@@ -7964,17 +7984,17 @@ bool __cdecl PartyClient_IsHostTimingOut(PartyData *param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl PartyClient_IsHostAway(PartyData *param_1)
+bool __cdecl PartyClient_IsHostAway(PartyData *party)
 
 {
   int iVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x129c,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar1 = Party_IsHostPresent(param_1);
+  iVar1 = Party_IsHostPresent(party);
   return iVar1 == 0;
 }
 
@@ -7985,7 +8005,7 @@ bool __cdecl PartyClient_IsHostAway(PartyData *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl Party_DebugDumpMemberInfo(ClientAuthoritativeMemberInfo *param_1,char *param_2)
+void __cdecl Party_DebugDumpMemberInfo(ClientAuthoritativeMemberInfo *memberInfoIn,char *titleIn)
 
 {
   char cVar1;
@@ -7999,19 +8019,19 @@ void __cdecl Party_DebugDumpMemberInfo(ClientAuthoritativeMemberInfo *param_1,ch
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_278;
-  if (param_1 == (ClientAuthoritativeMemberInfo *)0x0) {
+  if (memberInfoIn == (ClientAuthoritativeMemberInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x12cf,
                        ASSERT_TYPE_ASSERT,"(memberInfoIn)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (titleIn == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x12d0,
                        ASSERT_TYPE_ASSERT,"(titleIn)","%s");
   }
   Com_Printf(0,"======================\n");
   Com_Printf(0,"%s\n");
-  XNKIDToString(&param_1->privatePartyId,local_240,0x15);
+  XNKIDToString(&memberInfoIn->privatePartyId,local_240,0x15);
   Com_Printf(0,"    privatePartyId = \"%s\"\n");
   Com_Printf(0,"    desiredTeam = \"%d\"\n");
   Com_Printf(0,"    playerCardUpdate = %d\n");
@@ -8031,9 +8051,9 @@ void __cdecl Party_DebugDumpMemberInfo(ClientAuthoritativeMemberInfo *param_1,ch
   local_228[0] = '\0';
   lVar3 = 0;
   lVar2 = lVar3;
-  if (param_1->gamertag != (char *)0x0) {
+  if (memberInfoIn->gamertag != (char *)0x0) {
     do {
-      cVar1 = param_1->gamertag[lVar2];
+      cVar1 = memberInfoIn->gamertag[lVar2];
       if (cVar1 == '\0') {
         Com_sprintf(local_248,4,"0");
       }
@@ -8054,9 +8074,9 @@ void __cdecl Party_DebugDumpMemberInfo(ClientAuthoritativeMemberInfo *param_1,ch
   Com_Printf(0,"    gamertag = \"%s\" [%s]\n");
   local_228[0] = '\0';
   lVar2 = lVar3;
-  if (param_1->clanAbbrev != (char *)0x0) {
+  if (memberInfoIn->clanAbbrev != (char *)0x0) {
     do {
-      cVar1 = param_1->clanAbbrev[lVar2];
+      cVar1 = memberInfoIn->clanAbbrev[lVar2];
       if (cVar1 == '\0') {
         Com_sprintf(local_248,4,"0");
       }
@@ -8088,7 +8108,7 @@ void __cdecl Party_DebugDumpMemberInfo(ClientAuthoritativeMemberInfo *param_1,ch
   Com_Printf(0,"    timePlayedTotal = %d ($%x)\n");
   local_228[0] = '\0';
   lVar2 = lVar3;
-  if (param_1 != (ClientAuthoritativeMemberInfo *)0xffffffffffffff58) {
+  if (memberInfoIn != (ClientAuthoritativeMemberInfo *)0xffffffffffffff58) {
     do {
       Com_sprintf(local_248,4,"%2.2x");
       I_strcat(local_228,0x200,local_248);
@@ -8100,7 +8120,7 @@ void __cdecl Party_DebugDumpMemberInfo(ClientAuthoritativeMemberInfo *param_1,ch
   }
   Com_Printf(0,"    killsHistory (0x) = %s\n");
   local_228[0] = '\0';
-  if (param_1 != (ClientAuthoritativeMemberInfo *)0xffffffffffffff53) {
+  if (memberInfoIn != (ClientAuthoritativeMemberInfo *)0xffffffffffffff53) {
     do {
       Com_sprintf(local_248,4,"%2.2x");
       I_strcat(local_228,0x200,local_248);
@@ -8133,13 +8153,13 @@ void __cdecl Party_DebugDumpMemberInfo(ClientAuthoritativeMemberInfo *param_1,ch
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl PartyClient_SendOurMemberInfo(PartyData *param_1,PartyActiveClient *param_2)
+int __cdecl PartyClient_SendOurMemberInfo(PartyData *party,PartyActiveClient *activeClient)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  XUID XVar4;
+  char *s;
+  XUID XVar3;
   undefined1 auStackY_2b8 [32];
   XUID local_288;
   XUID local_280;
@@ -8159,29 +8179,29 @@ int __cdecl PartyClient_SendOurMemberInfo(PartyData *param_1,PartyActiveClient *
   bdSecurityID::bdSecurityID(&local_1b8.privatePartyId);
   Mem_LargeLocal::Mem_LargeLocal(&local_218,0x243d8,"msg_buf_t partyMsgBuf2");
   Mem_LargeLocal::Mem_LargeLocal(&local_230,0x243d8,"msg_buf_t partyMsgBuf");
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1333,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1334,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  iVar2 = Party_IsHostPresent(param_1);
+  iVar2 = Party_IsHostPresent(party);
   if (iVar2 == 0) {
     iVar2 = 1;
     goto LAB_141ad767a;
   }
   MSG_Init(&local_278,local_230.m_ptr,0x243d8);
-  pcVar3 = va("%iclientInfo");
-  MSG_WriteString(&local_278,pcVar3);
+  s = va("%iclientInfo");
+  MSG_WriteString(&local_278,s);
   Live_GetXuid((int)&local_288);
   XUID::Serialize(&local_288,&local_278);
-  MSG_WriteLong(&local_278,param_1->lastPartyStateTime);
+  MSG_WriteLong(&local_278,party->lastPartyStateTime);
   memset(&local_f8,0,0xb8);
-  Party_FillInOurMemberInfo(param_1,param_2->localControllerIndex,&local_f8);
+  Party_FillInOurMemberInfo(party,activeClient->localControllerIndex,&local_f8);
   bVar1 = Com_IsGameLocalServerRunningOrLoading();
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -8189,12 +8209,12 @@ int __cdecl PartyClient_SendOurMemberInfo(PartyData *param_1,PartyActiveClient *
                        ASSERT_TYPE_ASSERT,"(!Com_IsGameLocalServerRunningOrLoading())","%s");
   }
   Live_GetXuid((int)&local_280);
-  iVar2 = Party_FindMemberByXUID_AllowNotPresent(param_1,local_280);
+  iVar2 = Party_FindMemberByXUID_AllowNotPresent(party,local_280);
   if (iVar2 < 0) {
 LAB_141ad74a7:
     MSG_WriteBit1(&local_278);
     memset(&local_1b8,0,0xb8);
-    Party_FillInOurMemberInfo(param_1,param_2->localControllerIndex,&local_1b8);
+    Party_FillInOurMemberInfo(party,activeClient->localControllerIndex,&local_1b8);
     iVar2 = memcmp(&local_f8,&local_1b8,0xb8);
     if (iVar2 != 0) {
       Party_DebugDumpMemberInfo(&local_f8,"Original");
@@ -8204,12 +8224,12 @@ LAB_141ad74a7:
                          ASSERT_TYPE_ASSERT,"","%s");
     }
     MSG_Init(&local_200,local_218.m_ptr,0x243d8);
-    Party_WriteMemberInfo(param_1,&local_200,&local_1b8);
+    Party_WriteMemberInfo(party,&local_200,&local_1b8);
     memset(&local_1b8,0,0xb8);
     MSG_BeginReading(&local_200);
-    XVar4 = XUID::NullXUID();
+    XVar3 = XUID::NullXUID();
                     /* WARNING: Load size is inaccurate */
-    Party_ReadMemberInfo(&local_200,&local_1b8,(XUID)*XVar4.m_id);
+    Party_ReadMemberInfo(&local_200,&local_1b8,(XUID)*XVar3.m_id);
     local_1b8.headsetPresent = local_f8.headsetPresent;
     iVar2 = memcmp(&local_f8,&local_1b8,0xb8);
     if (iVar2 != 0) {
@@ -8219,22 +8239,22 @@ LAB_141ad74a7:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1322,
                          ASSERT_TYPE_ASSERT,"","%s");
     }
-    Party_WriteMemberInfo(param_1,&local_278,&local_f8);
+    Party_WriteMemberInfo(party,&local_278,&local_f8);
   }
   else {
-    iVar2 = memcmp(param_1->partyMembers + iVar2,&local_f8,0xb8);
+    iVar2 = memcmp(party->partyMembers + iVar2,&local_f8,0xb8);
     if (iVar2 != 0) goto LAB_141ad74a7;
     MSG_WriteBit0(&local_278);
   }
   iVar2 = Sys_Milliseconds();
-  (param_1->currentHost).lastPacketSentTime = iVar2;
+  (party->currentHost).lastPacketSentTime = iVar2;
   iVar2 = Sys_Milliseconds();
-  param_1->lastMemberInfoTime = iVar2;
+  party->lastMemberInfoTime = iVar2;
   PartyProfile_StartEvent(CLIENTINFO,&local_1c8);
   PartyProfile_AddBandwidthData(local_278.cursize,&local_1c8);
   iVar2 = Sys_Milliseconds();
-  PartyProfile_RecordOutgoingEvent(&local_1c8,iVar2,&param_1->profileState);
-  iVar2 = PartyClient_SendMessageToHost(param_1,&local_278,param_2);
+  PartyProfile_RecordOutgoingEvent(&local_1c8,iVar2,&party->profileState);
+  iVar2 = PartyClient_SendMessageToHost(party,&local_278,activeClient);
 LAB_141ad767a:
   Mem_LargeLocal::~Mem_LargeLocal(&local_230);
   Mem_LargeLocal::~Mem_LargeLocal(&local_218);
@@ -8254,12 +8274,12 @@ LAB_141ad767a:
 
 int __cdecl
 PartyClient_SendMatchmakingInfo
-          (PartyData *param_1,PartyActiveClient *param_2,PartyMatchmakingInfo *param_3)
+          (PartyData *party,PartyActiveClient *activeClient,PartyMatchmakingInfo *matchmakingInfo)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *s;
   NetConnection *this;
   undefined1 auStackY_d8 [32];
   XUID local_a8;
@@ -8272,39 +8292,39 @@ PartyClient_SendMatchmakingInfo
   local_a0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
   Mem_LargeLocal::Mem_LargeLocal(&local_98,0x243d8,"msg_buf_t partyMsgBuf");
-  if (param_3 == (PartyMatchmakingInfo *)0x0) {
+  if (matchmakingInfo == (PartyMatchmakingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x137a,
                        ASSERT_TYPE_ASSERT,"(matchmakingInfo)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (activeClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x137b,
                        ASSERT_TYPE_ASSERT,"(activeClient)","%s");
   }
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x137c,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->areWeHost == 0) {
-    if (param_3->matchmakingToken != 0) {
+  if (party->areWeHost == 0) {
+    if (matchmakingInfo->matchmakingToken != 0) {
       MSG_Init(&local_80,local_98.m_ptr,0x243d8);
-      pcVar3 = va("%ipmminfo");
-      MSG_WriteString(&local_80,pcVar3);
+      s = va("%ipmminfo");
+      MSG_WriteString(&local_80,s);
       Live_GetXuid((int)&local_a8);
       XUID::Serialize(&local_a8,&local_80);
-      PartyMatchmakingInfo::Serialize(param_3,&local_80);
+      PartyMatchmakingInfo::Serialize(matchmakingInfo,&local_80);
       iVar2 = Sys_Milliseconds();
-      (param_1->currentHost).lastPacketSentTime = iVar2;
+      (party->currentHost).lastPacketSentTime = iVar2;
       iVar2 = Sys_Milliseconds();
-      param_1->lastMemberInfoTime = iVar2;
+      party->lastMemberInfoTime = iVar2;
       PartyProfile_StartEvent(MATCHMAKINGINFO,&local_48);
       PartyProfile_AddBandwidthData(local_80.cursize,&local_48);
       iVar2 = Sys_Milliseconds();
-      PartyProfile_RecordOutgoingEvent(&local_48,iVar2,&param_1->profileState);
-      (param_1->profileState).gamertag[(longlong)(int)param_2->localClientNum + -0x40] = '\x01';
-      this = Party_GetHostConnection(param_1,param_2->localClientNum);
+      PartyProfile_RecordOutgoingEvent(&local_48,iVar2,&party->profileState);
+      (party->profileState).gamertag[(longlong)(int)activeClient->localClientNum + -0x40] = '\x01';
+      this = Party_GetHostConnection(party,activeClient->localClientNum);
       bVar1 = NetConnection::IsConnected(this);
       if (!bVar1) {
         Com_Printf(0x19,
@@ -8335,19 +8355,20 @@ PartyClient_SendMatchmakingInfo
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl PartyClient_ShouldSendMatchmakingInfo(PartyData *param_1,PartyActiveClient *param_2)
+int __cdecl PartyClient_ShouldSendMatchmakingInfo(PartyData *party,PartyActiveClient *activeClient)
 
 {
   int iVar1;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x129c,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar1 = Party_IsHostPresent(param_1);
+  iVar1 = Party_IsHostPresent(party);
   if ((iVar1 != 0) &&
-     ((param_1->profileState).gamertag[(longlong)(int)param_2->localClientNum + -0x40] != '\x01')) {
+     ((party->profileState).gamertag[(longlong)(int)activeClient->localClientNum + -0x40] != '\x01')
+     ) {
     return 1;
   }
   return 0;
@@ -8362,39 +8383,39 @@ int __cdecl PartyClient_ShouldSendMatchmakingInfo(PartyData *param_1,PartyActive
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl PartyClient_TimeOutHost(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+int __cdecl PartyClient_TimeOutHost(PartyData *party,PartyActiveClient *mainActiveClient,int now)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   int iVar3;
-  PartyDisconnectReason PVar4;
+  PartyDisconnectReason reason;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x13a6,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  iVar3 = (param_1->currentHost).lastPacketTime;
+  iVar3 = (party->currentHost).lastPacketTime;
   iVar2 = Sys_Milliseconds();
   if (iVar3 < 7000) {
-    (param_1->currentHost).lastPacketTime = iVar2;
+    (party->currentHost).lastPacketTime = iVar2;
     return 0;
   }
-  if (iVar2 - (param_1->currentHost).lastPacketTime < 0x3e9) {
+  if (iVar2 - (party->currentHost).lastPacketTime < 0x3e9) {
 LAB_141ad7fec:
     iVar3 = 0;
   }
   else {
-    iVar3 = PartyMigrate_MigrateActive(param_1);
-    iVar2 = Party_IsHostDataAvailable(param_1);
+    iVar3 = PartyMigrate_MigrateActive(party);
+    iVar2 = Party_IsHostDataAvailable(party);
     pdVar1 = DVARINT_pt_memberTimeout;
     if ((iVar2 == 0) && (iVar3 == 0)) {
       Com_Printf(0x19,"[%s] %s - Host has been removed, and we\'re not migrating. Disconnecting.\n")
       ;
-      PVar4 = HOST_LOST;
+      reason = HOST_LOST;
 LAB_141ad7f1a:
-      PartyClient_LostConnectionToHost(param_1,param_2,PVar4,(char *)0x0);
+      PartyClient_LostConnectionToHost(party,mainActiveClient,reason,(char *)0x0);
     }
     else {
       if (DVARINT_pt_memberTimeout == (dvar_t *)0x0) {
@@ -8404,32 +8425,32 @@ LAB_141ad7f1a:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_pt_memberTimeout);
-      if (param_3 - (param_1->currentHost).lastPacketTime <= (pdVar1->current).integer) {
-        iVar3 = PartyMigrate_MigrateActive(param_1);
-        if ((iVar3 == 0) && (500 < param_3 - (param_1->currentHost).lastPacketSentTime)) {
-          Party_IsGameLobby(param_1);
+      if (now - (party->currentHost).lastPacketTime <= (pdVar1->current).integer) {
+        iVar3 = PartyMigrate_MigrateActive(party);
+        if ((iVar3 == 0) && (500 < now - (party->currentHost).lastPacketSentTime)) {
+          Party_IsGameLobby(party);
           Com_Printf(0x19,
                      "[%s] %s - %s host is almost timed out, haven\'t heard from him in %i ms. Sending heartbeat...\n"
                     );
-          iVar3 = PartyClient_SendHeartbeatAck(param_1,param_2);
+          iVar3 = PartyClient_SendHeartbeatAck(party,mainActiveClient);
           if (iVar3 == 0) {
             OnlineErrorManager::SetLastRecordedErrorCode
                       (&g_onlineMgr.m_errorManager,PARTY_SEND_HEARTBEAT_ERROR,(char *)0x0);
             PartyClient_DisconnectFromHostInternal
-                      (param_1,param_2,"@EXE/TRANSMITERROR",0,1,HEARTBEAT_SEND_FAILURE,
+                      (party,mainActiveClient,"@EXE/TRANSMITERROR",0,1,HEARTBEAT_SEND_FAILURE,
                        JOINRESPONSE_NONE);
             return 1;
           }
         }
         goto LAB_141ad7fec;
       }
-      param_1->hostTimeouts = param_1->hostTimeouts + 1;
-      if (3 < param_1->hostTimeouts) {
-        Party_IsGameLobby(param_1);
+      party->hostTimeouts = party->hostTimeouts + 1;
+      if (3 < party->hostTimeouts) {
+        Party_IsGameLobby(party);
         Com_Printf(0x19,
                    "[%s] %s - Host has timed out. Disconnecting from %s host. last packet %i, now %i \n"
                   );
-        PVar4 = HOST_TIMEOUT;
+        reason = HOST_TIMEOUT;
         goto LAB_141ad7f1a;
       }
     }
@@ -8447,28 +8468,29 @@ LAB_141ad7f1a:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-int __cdecl PartyClient_ShouldShowTeams(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+int __cdecl
+PartyClient_ShouldShowTeams(PartyData *party,PartyActiveClient *mainActiveClient,int timeToStart)
 
 {
-  dvar_t *pdVar1;
-  bool bVar2;
-  uint uVar3;
+  dvar_t *dvar;
+  bool bVar1;
+  uint uVar2;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x13e4,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_2 == (PartyActiveClient *)0x0) {
+  if (mainActiveClient == (PartyActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x13e5,
                        ASSERT_TYPE_ASSERT,"(mainActiveClient)","%s");
   }
-  if (((byte)param_1->lobbyFlags & 100) == 0x20) {
-    bVar2 = BG_Bots_IsBotMatchMakingAllowedForPlaylist();
-    if ((bVar2) && (bVar2 = BG_GameStateInfo_BotsCountTowardsGameLaunch(), bVar2)) {
-      bVar2 = BG_GameStateInfo_IsBotMatchMakingDataInitialized();
-      if (bVar2) {
+  if (((byte)party->lobbyFlags & 100) == 0x20) {
+    bVar1 = BG_Bots_IsBotMatchMakingAllowedForPlaylist();
+    if ((bVar1) && (bVar1 = BG_GameStateInfo_BotsCountTowardsGameLaunch(), bVar1)) {
+      bVar1 = BG_GameStateInfo_IsBotMatchMakingDataInitialized();
+      if (bVar1) {
         return 1;
       }
                     /* WARNING: Subroutine does not return */
@@ -8476,28 +8498,28 @@ int __cdecl PartyClient_ShouldShowTeams(PartyData *param_1,PartyActiveClient *pa
                          ASSERT_TYPE_ASSERT,"(BG_GameStateInfo_IsBotMatchMakingDataInitialized())",
                          "%s");
     }
-    bVar2 = Party_IsPrivateOrSystemlinkGame(param_1);
-    pdVar1 = DVARINT_pt_gameStartTimerLength;
-    if (bVar2) {
-      pdVar1 = DVARINT_pt_privateGameStartTimerLength;
+    bVar1 = Party_IsPrivateOrSystemlinkGame(party);
+    dvar = DVARINT_pt_gameStartTimerLength;
+    if (bVar1) {
+      dvar = DVARINT_pt_privateGameStartTimerLength;
     }
-    if (pdVar1 == (dvar_t *)0x0) {
+    if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    Dvar_CheckFrontendServerThread(pdVar1);
-    if (param_3 <= (pdVar1->current).integer * 1000) {
-      uVar3 = Live_GetOurClientNum(param_2->localControllerIndex,param_1);
-      if (-1 < (int)uVar3) {
-        if (199 < uVar3) {
+    Dvar_CheckFrontendServerThread(dvar);
+    if (timeToStart <= (dvar->current).integer * 1000) {
+      uVar2 = Live_GetOurClientNum(mainActiveClient->localControllerIndex,party);
+      if (-1 < (int)uVar2) {
+        if (199 < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",
                              0x13ff,ASSERT_TYPE_ASSERT,
                              "(unsigned)( ourClientNum ) < (unsigned)( 200 )",
                              "ourClientNum doesn\'t index MAX_PARTY_MEMBERS\n\t%i not in [0, %i)");
         }
-        if (param_1->partyMembers[(int)uVar3].team - 1U < 2) {
+        if (party->partyMembers[(int)uVar2].team - 1U < 2) {
           return 1;
         }
       }
@@ -8515,7 +8537,7 @@ int __cdecl PartyClient_ShouldShowTeams(PartyData *param_1,PartyActiveClient *pa
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 void __cdecl
-PartyClient_UpdateTeamsVisible(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+PartyClient_UpdateTeamsVisible(PartyData *party,PartyActiveClient *mainActiveClient,int now)
 
 {
   dvar_t *pdVar1;
@@ -8523,46 +8545,46 @@ PartyClient_UpdateTeamsVisible(PartyData *param_1,PartyActiveClient *param_2,int
   int iVar3;
   int iVar4;
   int iVar5;
-  char *pcVar6;
-  PartyData *pPVar7;
+  char *mapname;
+  PartyData *party_00;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1411,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1412,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1413,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  pcVar6 = Party_GetMapName();
-  bVar2 = Com_FastFile_IsLevelPreloadComplete(pcVar6);
+  mapname = Party_GetMapName();
+  bVar2 = Com_FastFile_IsLevelPreloadComplete(mapname);
   if (bVar2) {
-    iVar3 = Party_GetGameStartTime(param_1);
-    iVar5 = iVar3 - param_3;
+    iVar3 = Party_GetGameStartTime(party);
+    iVar5 = iVar3 - now;
   }
   else {
     iVar3 = 0;
     iVar5 = 0;
   }
-  bVar2 = Party_IsGameLobby(param_1);
+  bVar2 = Party_IsGameLobby(party);
   if ((((!bVar2) && (bVar2 = Live_IsInSystemlinkLobby(), !bVar2)) ||
-      (pdVar1 = DVARINT_party_timer, iVar3 == 0)) || ((param_1->lobbyFlags & 1) != 0)) {
-    bVar2 = Party_IsGameLobby(param_1);
+      (pdVar1 = DVARINT_party_timer, iVar3 == 0)) || ((party->lobbyFlags & 1) != 0)) {
+    bVar2 = Party_IsGameLobby(party);
     if ((!bVar2) && (bVar2 = Live_IsInSystemlinkLobby(), !bVar2)) {
-      pPVar7 = Lobby_GetPartyData();
-      iVar5 = Party_IsRunning(pPVar7);
+      party_00 = Lobby_GetPartyData();
+      iVar5 = Party_IsRunning(party_00);
       if (iVar5 != 0) {
         return;
       }
     }
-    Party_HideTeams(param_2->localClientNum);
+    Party_HideTeams(mainActiveClient->localClientNum);
     return;
   }
   if (DVARINT_party_timer == (dvar_t *)0x0) {
@@ -8572,12 +8594,12 @@ PartyClient_UpdateTeamsVisible(PartyData *param_1,PartyActiveClient *param_2,int
   }
   Dvar_CheckFrontendServerThread(DVARINT_party_timer);
   iVar3 = (pdVar1->current).integer;
-  iVar4 = PartyClient_ShouldShowTeams(param_1,param_2,iVar5);
+  iVar4 = PartyClient_ShouldShowTeams(party,mainActiveClient,iVar5);
   if (iVar4 == 0) {
-    Party_HideTeams(param_2->localClientNum);
+    Party_HideTeams(mainActiveClient->localClientNum);
   }
   else {
-    Party_ShowTeams(param_2->localClientNum);
+    Party_ShowTeams(mainActiveClient->localClientNum);
   }
   pdVar1 = DVARINT_party_timer;
   iVar5 = iVar5 / 1000;
@@ -8622,7 +8644,7 @@ PartyClient_UpdateTeamsVisible(PartyData *param_1,PartyActiveClient *param_2,int
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-PartyClient_UpdateMatchmakingInfo(PartyData *param_1,PartyActiveClient *param_2,int param_3)
+PartyClient_UpdateMatchmakingInfo(PartyData *party,PartyActiveClient *mainActiveClient,int now)
 
 {
   int iVar1;
@@ -8635,41 +8657,41 @@ PartyClient_UpdateMatchmakingInfo(PartyData *param_1,PartyActiveClient *param_2,
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x146d,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x146e,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x146f,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
   iVar2 = 1;
-  iVar1 = PartyClient_ShouldSendMatchmakingInfo(param_1,param_2);
+  iVar1 = PartyClient_ShouldSendMatchmakingInfo(party,mainActiveClient);
   if (iVar1 != 0) {
     XVar3 = Live_GetXuid((int)local_30);
                     /* WARNING: Load size is inaccurate */
-    iVar1 = Party_FillMatchmakingInfo(param_1,param_2,(XUID)*XVar3.m_id,&local_28);
+    iVar1 = Party_FillMatchmakingInfo(party,mainActiveClient,(XUID)*XVar3.m_id,&local_28);
     if ((iVar1 != 0) &&
-       (iVar2 = PartyClient_SendMatchmakingInfo(param_1,param_2,&local_28), iVar2 == 0))
+       (iVar2 = PartyClient_SendMatchmakingInfo(party,mainActiveClient,&local_28), iVar2 == 0))
     goto LAB_141ad883e;
   }
-  iVar1 = Party_GetSecondaryActiveClient(param_1,&local_38);
+  iVar1 = Party_GetSecondaryActiveClient(party,&local_38);
   if ((iVar1 != 0) &&
-     ((iVar1 = Party_IsHostPresent(param_1), iVar1 != 0 &&
-      ((param_1->profileState).gamertag[(longlong)(int)local_38.localClientNum + -0x40] != '\x01')))
-     ) {
+     ((iVar1 = Party_IsHostPresent(party), iVar1 != 0 &&
+      ((party->profileState).gamertag[(longlong)(int)local_38.localClientNum + -0x40] != '\x01'))))
+  {
     XVar3 = Live_GetXuid((int)local_30);
                     /* WARNING: Load size is inaccurate */
-    iVar1 = Party_FillMatchmakingInfo(param_1,&local_38,(XUID)*XVar3.m_id,&local_28);
+    iVar1 = Party_FillMatchmakingInfo(party,&local_38,(XUID)*XVar3.m_id,&local_28);
     if (iVar1 != 0) {
-      iVar2 = PartyClient_SendMatchmakingInfo(param_1,&local_38,&local_28);
+      iVar2 = PartyClient_SendMatchmakingInfo(party,&local_38,&local_28);
     }
   }
   if (iVar2 != 0) {
@@ -8679,7 +8701,7 @@ LAB_141ad883e:
   OnlineErrorManager::SetLastRecordedErrorCode
             (&g_onlineMgr.m_errorManager,PARTY_SEND_MATCHMAKING_INFO_ERROR,(char *)0x0);
   PartyClient_DisconnectFromHostInternal
-            (param_1,param_2,"@EXE/TRANSMITERROR",0,1,SEND_MM_INFO_FAIL,JOINRESPONSE_NONE);
+            (party,mainActiveClient,"@EXE/TRANSMITERROR",0,1,SEND_MM_INFO_FAIL,JOINRESPONSE_NONE);
   return 0;
 }
 
@@ -8697,19 +8719,19 @@ LAB_141ad883e:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-PartyClient_TryShowTryShowToastForPartyHostChangingCrossplaySetting_Frame(PartyData *param_1)
+PartyClient_TryShowTryShowToastForPartyHostChangingCrossplaySetting_Frame(PartyData *party)
 
 {
   ClientPlatform CVar1;
   uint uVar2;
-  PartyType PVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  ClientPlatform CVar6;
+  PartyType partyId;
+  dvar_t *pdVar3;
+  bool bVar4;
+  ClientPlatform CVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
   
-  pdVar4 = DVARINT_online_party_host_crossplay_change_toast_wait_time_ms;
+  pdVar3 = DVARINT_online_party_host_crossplay_change_toast_wait_time_ms;
   if (!s_shouldTryShowToastForPartyHostChangingCrossplaySetting) {
     return;
   }
@@ -8719,19 +8741,19 @@ PartyClient_TryShowTryShowToastForPartyHostChangingCrossplaySetting_Frame(PartyD
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_party_host_crossplay_change_toast_wait_time_ms);
-  iVar8 = (pdVar4->current).integer;
-  iVar7 = Sys_Milliseconds();
-  if (iVar7 - s_lastTimeAtWhichHostChangedCrossplaySettings <= iVar8) {
+  iVar7 = (pdVar3->current).integer;
+  iVar6 = Sys_Milliseconds();
+  if (iVar6 - s_lastTimeAtWhichHostChangedCrossplaySettings <= iVar7) {
     return;
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     s_shouldTryShowToastForPartyHostChangingCrossplaySetting = false;
     s_haveShownToastAtleastOnceAfterJoin = true;
     return;
   }
-  iVar8 = Party_AreWeHost(param_1);
-  pdVar4 = DVARINT_online_party_host_crossplay_change_toast_display_mode;
-  if (iVar8 != 0) {
+  iVar7 = Party_AreWeHost(party);
+  pdVar3 = DVARINT_online_party_host_crossplay_change_toast_display_mode;
+  if (iVar7 != 0) {
     s_shouldTryShowToastForPartyHostChangingCrossplaySetting = false;
     s_haveShownToastAtleastOnceAfterJoin = true;
     return;
@@ -8742,28 +8764,28 @@ PartyClient_TryShowTryShowToastForPartyHostChangingCrossplaySetting_Frame(PartyD
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_party_host_crossplay_change_toast_display_mode);
-  uVar2 = (pdVar4->current).unsignedInt;
-  iVar8 = Party_HostNum(param_1);
-  CVar1 = param_1->partyMembers[iVar8].info.platform;
-  bVar5 = Party_GetCrossplayEnabled(param_1);
-  if (bVar5) {
+  uVar2 = (pdVar3->current).unsignedInt;
+  iVar7 = Party_HostNum(party);
+  CVar1 = party->partyMembers[iVar7].info.platform;
+  bVar4 = Party_GetCrossplayEnabled(party);
+  if (bVar4) {
     if ((((uVar2 & 1) == 0) ||
         (((uVar2 >> 2 & 1) != 0 &&
-         (bVar5 = Live_DoAllActiveControllersHaveCrossplayPermissions(), bVar5)))) ||
-       (((uVar2 >> 4 & 1) != 0 && (CVar6 = GetClientPlatform(), CVar6 != CVar1))))
+         (bVar4 = Live_DoAllActiveControllersHaveCrossplayPermissions(), bVar4)))) ||
+       (((uVar2 >> 4 & 1) != 0 && (CVar5 = GetClientPlatform(), CVar5 != CVar1))))
     goto LAB_141ad8429;
   }
   else if ((((uVar2 >> 1 & 1) == 0) ||
            (((uVar2 >> 3 & 1) != 0 &&
-            (bVar5 = Live_DoAllActiveControllersHaveCrossplayPermissions(), !bVar5)))) ||
-          (((uVar2 >> 5 & 1) != 0 && (CVar6 = GetClientPlatform(), CVar6 == CVar1))))
+            (bVar4 = Live_DoAllActiveControllersHaveCrossplayPermissions(), !bVar4)))) ||
+          (((uVar2 >> 5 & 1) != 0 && (CVar5 = GetClientPlatform(), CVar5 == CVar1))))
   goto LAB_141ad8429;
-  bVar5 = Party_GetCrossplayEnabled(param_1);
-  PVar3 = param_1->partyId;
-  iVar8 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  LUI_CoD_CrossplaySettingsChanged(iVar8,PVar3,bVar5);
+  bVar4 = Party_GetCrossplayEnabled(party);
+  partyId = party->partyId;
+  iVar7 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  LUI_CoD_CrossplaySettingsChanged(iVar7,partyId,bVar4);
 LAB_141ad8429:
-  s_crossplaySettingOfLastWarningToastShown = Party_GetCrossplayEnabled(param_1);
+  s_crossplaySettingOfLastWarningToastShown = Party_GetCrossplayEnabled(party);
   s_haveShownToastAtleastOnceAfterJoin = true;
   s_shouldTryShowToastForPartyHostChangingCrossplaySetting = false;
   return;
@@ -8777,66 +8799,67 @@ LAB_141ad8429:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl PartyClient_Frame(PartyData *param_1,PartyActiveClient *param_2)
+void __cdecl PartyClient_Frame(PartyData *party,PartyActiveClient *mainActiveClient)
 
 {
   bool bVar1;
+  int now;
   int iVar2;
   int iVar3;
-  int iVar4;
   PartyActiveClient local_res8;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x14a5,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x14a6,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x14a7,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  iVar2 = Sys_Milliseconds();
-  bVar1 = PartyClient_ProcessGoRequest(param_1,param_2,iVar2);
+  now = Sys_Milliseconds();
+  bVar1 = PartyClient_ProcessGoRequest(party,mainActiveClient,now);
   if (bVar1) {
     return;
   }
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1451,
                        ASSERT_TYPE_ASSERT,"(party->inParty)","%s");
   }
-  if (param_1->areWeHost != 0) {
+  if (party->areWeHost != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\partyclient.cpp",0x1452,
                        ASSERT_TYPE_ASSERT,"(!party->areWeHost)","%s");
   }
-  if (iVar2 - param_1->lastMemberInfoTime < 400) {
+  if (now - party->lastMemberInfoTime < 400) {
 LAB_141acebd8:
-    iVar3 = PartyClient_UpdateMatchmakingInfo(param_1,param_2,iVar2);
-    if (iVar3 != 0) {
-      PartyClient_UpdateTeamsVisible(param_1,param_2,iVar2);
-      PartyClient_TimeOutHost(param_1,param_2,iVar2);
+    iVar2 = PartyClient_UpdateMatchmakingInfo(party,mainActiveClient,now);
+    if (iVar2 != 0) {
+      PartyClient_UpdateTeamsVisible(party,mainActiveClient,now);
+      PartyClient_TimeOutHost(party,mainActiveClient,now);
     }
   }
   else {
-    iVar3 = PartyClient_SendOurMemberInfo(param_1,param_2);
-    if (iVar3 != 0) {
-      iVar4 = Party_GetSecondaryActiveClient(param_1,&local_res8);
-      if (iVar4 != 0) {
-        iVar3 = PartyClient_SendOurMemberInfo(param_1,&local_res8);
+    iVar2 = PartyClient_SendOurMemberInfo(party,mainActiveClient);
+    if (iVar2 != 0) {
+      iVar3 = Party_GetSecondaryActiveClient(party,&local_res8);
+      if (iVar3 != 0) {
+        iVar2 = PartyClient_SendOurMemberInfo(party,&local_res8);
       }
-      if (iVar3 != 0) goto LAB_141acebd8;
+      if (iVar2 != 0) goto LAB_141acebd8;
     }
     OnlineErrorManager::SetLastRecordedErrorCode
               (&g_onlineMgr.m_errorManager,PARTY_SEND_MEMBER_INFO_ERROR,(char *)0x0);
     PartyClient_DisconnectFromHostInternal
-              (param_1,param_2,"@EXE/TRANSMITERROR",0,1,SEND_MEMBER_INFO_FAIL,JOINRESPONSE_NONE);
+              (party,mainActiveClient,"@EXE/TRANSMITERROR",0,1,SEND_MEMBER_INFO_FAIL,
+               JOINRESPONSE_NONE);
   }
   return;
 }

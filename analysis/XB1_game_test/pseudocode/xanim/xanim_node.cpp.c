@@ -18,10 +18,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimIsCustomNodeType(XAnimNodeTypeID param_1)
+bool __cdecl XAnimIsCustomNodeType(XAnimNodeTypeID nodeType)
 
 {
-  return (byte)(param_1 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd;
+  return (byte)(nodeType - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd;
 }
 
 
@@ -29,16 +29,16 @@ bool __cdecl XAnimIsCustomNodeType(XAnimNodeTypeID param_1)
 
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-void __cdecl XAnimTypeRegistry_CheckFields(XAnimTypeFields *param_1)
+void __cdecl XAnimTypeRegistry_CheckFields(XAnimTypeFields *typeFields)
 
 {
   XAnimField *pXVar1;
   uint uVar2;
   
   uVar2 = 0;
-  if (param_1->numFields != 0) {
+  if (typeFields->numFields != 0) {
     do {
-      pXVar1 = param_1->fields + uVar2;
+      pXVar1 = typeFields->fields + uVar2;
       if (SCR_ARRAY_STRING < pXVar1->type) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x89,
@@ -54,7 +54,7 @@ void __cdecl XAnimTypeRegistry_CheckFields(XAnimTypeFields *param_1)
                           );
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_1->numFields);
+    } while (uVar2 < typeFields->numFields);
   }
   return;
 }
@@ -79,18 +79,18 @@ void __cdecl XAnimTypeRegistry_CheckFields(XAnimTypeFields *param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimTypeRegistry_NodeTypeHasSerializableParameters(XAnimNodeTypeInfo *param_1)
+bool __cdecl XAnimTypeRegistry_NodeTypeHasSerializableParameters(XAnimNodeTypeInfo *nodeTypeInfo)
 
 {
   XAnimFieldType XVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar2 = (param_1->fields).numFields;
+  uVar2 = (nodeTypeInfo->fields).numFields;
   uVar3 = 0;
   if (uVar2 != 0) {
     do {
-      XVar1 = (param_1->fields).fields[uVar3].type;
+      XVar1 = (nodeTypeInfo->fields).fields[uVar3].type;
       if ((XVar1 == POINTER) || (XVar1 == SCR_STRING)) {
         return false;
       }
@@ -121,7 +121,7 @@ bool __cdecl XAnimTypeRegistry_NodeTypeHasSerializableParameters(XAnimNodeTypeIn
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 XAnimNodeTypeID __cdecl
-XAnimTypeRegistry_RegisterNodeType(XAnimTypeRegistry *param_1,XAnimNodeTypeInfo *param_2)
+XAnimTypeRegistry_RegisterNodeType(XAnimTypeRegistry *registry,XAnimNodeTypeInfo *typeInfo)
 
 {
   uint uVar1;
@@ -130,21 +130,21 @@ XAnimTypeRegistry_RegisterNodeType(XAnimTypeRegistry *param_1,XAnimNodeTypeInfo 
   _func___cdecl_void_void_ptr_MemoryFile_ptr *p_Var4;
   bool bVar5;
   uint uVar6;
-  char *pcVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  int iVar11;
-  XAnimNodeTypeID XVar12;
-  char *pcVar13;
+  char *fmt;
+  uint uVar8;
+  ulonglong uVar9;
+  int line;
+  XAnimNodeTypeID XVar10;
+  char *expr;
   ulonglong uVar7;
   
-  if (param_2->dataOffset < 0x60) {
+  if (typeInfo->dataOffset < 0x60) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"( typeInfo->dataOffset ) >= ( sizeof( XAnimInfo ) )",
                        "%s >= %s\n\t%i, %i");
   }
-  if (0x1f < param_1->numNodeTypes) {
+  if (0x1f < registry->numNodeTypes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0xac,
                        ASSERT_TYPE_ASSERT,
@@ -153,27 +153,27 @@ XAnimTypeRegistry_RegisterNodeType(XAnimTypeRegistry *param_1,XAnimNodeTypeInfo 
                        "registry->numNodeTypes doesn\'t index XANIM_MAX_CUSTOM_NODE_TYPES\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_2->nodeAllocationSize & 0x1f) != 0) {
+  if ((typeInfo->nodeAllocationSize & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0xad,
                        ASSERT_TYPE_ASSERT,"((typeInfo->nodeAllocationSize & (32 - 1)) == 0)",
                        "%s\n\tnodeAllocationSize %d is not a multiple of %d");
   }
-  if (param_2->nodeAllocationSize < param_2->nodeDataSize) {
+  if (typeInfo->nodeAllocationSize < typeInfo->nodeDataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0xae,
                        ASSERT_TYPE_ASSERT,
                        "( typeInfo->nodeDataSize ) <= ( typeInfo->nodeAllocationSize )",
                        "%s <= %s\n\t%i, %i");
   }
-  uVar1 = param_1->numNodeTypes;
-  uVar10 = 0;
+  uVar1 = registry->numNodeTypes;
   uVar9 = 0;
+  uVar8 = 0;
   if (uVar1 != 0) {
-    uVar7 = uVar10;
+    uVar7 = uVar9;
     do {
-      if ((param_1->nodeTypes[uVar7]->name == param_2->name) ||
-         (param_1->nodeTypes[uVar7] == param_2)) {
+      if ((registry->nodeTypes[uVar7]->name == typeInfo->name) ||
+         (registry->nodeTypes[uVar7] == typeInfo)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0xb4,
                            ASSERT_TYPE_ASSERT,"","custom node type (%d) already registered");
@@ -182,49 +182,49 @@ XAnimTypeRegistry_RegisterNodeType(XAnimTypeRegistry *param_1,XAnimNodeTypeInfo 
       uVar7 = (ulonglong)uVar6;
     } while (uVar6 < uVar1);
   }
-  param_1->numNodeTypes = uVar1 + 1;
-  XVar12 = (char)uVar1 + XANIM_NODE_TYPE_CUSTOM_BEGIN;
-  param_1->nodeTypes[uVar1] = param_2;
-  pXVar2 = (param_2->fields).fields;
-  param_2->nodeTypeID = XVar12;
+  registry->numNodeTypes = uVar1 + 1;
+  XVar10 = (char)uVar1 + XANIM_NODE_TYPE_CUSTOM_BEGIN;
+  registry->nodeTypes[uVar1] = typeInfo;
+  pXVar2 = (typeInfo->fields).fields;
+  typeInfo->nodeTypeID = XVar10;
   if (pXVar2 != (XAnimField *)0x0) {
     psVar3 = pXVar2->name;
     while (psVar3 != (scr_string_t *)0x0) {
-      uVar9 = (int)uVar10 + 1;
-      uVar10 = (ulonglong)uVar9;
+      uVar8 = (int)uVar9 + 1;
+      uVar9 = (ulonglong)uVar8;
       pXVar2 = pXVar2 + 1;
       psVar3 = pXVar2->name;
     }
   }
-  (param_2->fields).numFields = uVar9;
-  XAnimTypeRegistry_CheckFields(&param_2->fields);
-  p_Var4 = (param_2->functions).write;
-  if ((param_2->functions).read == (_func___cdecl_void_void_ptr_MemoryFile_ptr *)0x0) {
+  (typeInfo->fields).numFields = uVar8;
+  XAnimTypeRegistry_CheckFields(&typeInfo->fields);
+  p_Var4 = (typeInfo->functions).write;
+  if ((typeInfo->functions).read == (_func___cdecl_void_void_ptr_MemoryFile_ptr *)0x0) {
     if (p_Var4 == (_func___cdecl_void_void_ptr_MemoryFile_ptr *)0x0) {
-      bVar5 = XAnimTypeRegistry_NodeTypeHasSerializableParameters(param_2);
+      bVar5 = XAnimTypeRegistry_NodeTypeHasSerializableParameters(typeInfo);
       if (bVar5) {
-        return XVar12;
+        return XVar10;
       }
-      SL_ConvertToString(*param_2->name);
-      pcVar13 = "(XAnimTypeRegistry_NodeTypeHasSerializableParameters( typeInfo ))";
-      iVar11 = 0xcd;
-      pcVar8 = 
+      SL_ConvertToString(*typeInfo->name);
+      expr = "(XAnimTypeRegistry_NodeTypeHasSerializableParameters( typeInfo ))";
+      line = 0xcd;
+      fmt = 
       "%s\n\tCustom node \'%s\' requires read/write functions as it contains pointers or scr_string_t parameters"
       ;
       goto LAB_14197ffad;
     }
   }
   else if (p_Var4 != (_func___cdecl_void_void_ptr_MemoryFile_ptr *)0x0) {
-    return XVar12;
+    return XVar10;
   }
-  SL_ConvertToString(*param_2->name);
-  pcVar13 = "(typeInfo->functions.read != 0 && typeInfo->functions.write != 0)";
-  iVar11 = 200;
-  pcVar8 = "%s\n\tCustom node \'%s\' must provide both read and write functions";
+  SL_ConvertToString(*typeInfo->name);
+  expr = "(typeInfo->functions.read != 0 && typeInfo->functions.write != 0)";
+  line = 200;
+  fmt = "%s\n\tCustom node \'%s\' must provide both read and write functions";
 LAB_14197ffad:
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",iVar11,
-                     ASSERT_TYPE_ASSERT,pcVar13,pcVar8);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,fmt);
 }
 
 
@@ -248,22 +248,22 @@ LAB_14197ffad:
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 uint __cdecl
-XAnimTypeRegistry_GetNodeTypeIndexFromID(XAnimTypeRegistry *param_1,XAnimNodeTypeID param_2)
+XAnimTypeRegistry_GetNodeTypeIndexFromID(XAnimTypeRegistry *registry,XAnimNodeTypeID typeID)
 
 {
-  if (0xfc < (byte)(param_2 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
+  if (0xfc < (byte)(typeID - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(XAnimIsCustomNodeType( typeID ))","%s");
   }
-  if (param_1->numNodeTypes <= param_2 - 2) {
+  if (registry->numNodeTypes <= typeID - 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x104,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( registry->numNodeTypes )",
                        "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
   }
-  return param_2 - 2;
+  return typeID - 2;
 }
 
 
@@ -287,22 +287,22 @@ XAnimTypeRegistry_GetNodeTypeIndexFromID(XAnimTypeRegistry *param_1,XAnimNodeTyp
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 XAnimNodeTypeInfo * __cdecl
-XAnimTypeRegistry_GetNodeTypeInfo(XAnimTypeRegistry *param_1,XAnimNodeTypeID param_2)
+XAnimTypeRegistry_GetNodeTypeInfo(XAnimTypeRegistry *registry,XAnimNodeTypeID typeID)
 
 {
-  if (0xfc < (byte)(param_2 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
+  if (0xfc < (byte)(typeID - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x122,
                        ASSERT_TYPE_ASSERT,"(XAnimIsCustomNodeType( typeID ))","%s");
   }
-  if (param_1->numNodeTypes <= param_2 - 2) {
+  if (registry->numNodeTypes <= typeID - 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x125,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( registry->numNodeTypes )",
                        "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
   }
-  return param_1->nodeTypes[param_2 - 2];
+  return registry->nodeTypes[typeID - 2];
 }
 
 
@@ -326,22 +326,22 @@ XAnimTypeRegistry_GetNodeTypeInfo(XAnimTypeRegistry *param_1,XAnimNodeTypeID par
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-XAnimTypeFields * __cdecl XAnimGetTypeFieldsForNodeType(XAnimNodeTypeID param_1)
+XAnimTypeFields * __cdecl XAnimGetTypeFieldsForNodeType(XAnimNodeTypeID typeID)
 
 {
-  if (0xfc < (byte)(param_1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
+  if (0xfc < (byte)(typeID - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(XAnimIsCustomNodeType( typeID ))","%s");
   }
-  if (s_xAnimTypeRegistry.numNodeTypes <= param_1 - 2) {
+  if (s_xAnimTypeRegistry.numNodeTypes <= typeID - 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x104,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( registry->numNodeTypes )",
                        "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
   }
-  return &s_xAnimTypeRegistry.nodeTypes[param_1 - 2]->fields;
+  return &s_xAnimTypeRegistry.nodeTypes[typeID - 2]->fields;
 }
 
 
@@ -364,12 +364,12 @@ XAnimTypeFields * __cdecl XAnimGetTypeFieldsForNodeType(XAnimNodeTypeID param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-XAnimNodeTypeID __cdecl XAnimRegisterNodeTypeInternal(XAnimNodeTypeInfo *param_1)
+XAnimNodeTypeID __cdecl XAnimRegisterNodeTypeInternal(XAnimNodeTypeInfo *typeInfo)
 
 {
   XAnimNodeTypeID XVar1;
   
-  XVar1 = XAnimTypeRegistry_RegisterNodeType(&s_xAnimTypeRegistry,param_1);
+  XVar1 = XAnimTypeRegistry_RegisterNodeType(&s_xAnimTypeRegistry,typeInfo);
   return XVar1;
 }
 
@@ -394,7 +394,7 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeTypeInternal(XAnimNodeTypeInfo *param_1
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-uchar __cdecl XAnimRegisterStructTypeInternal(XAnimGameStructTypeInfo *param_1)
+uchar __cdecl XAnimRegisterStructTypeInternal(XAnimGameStructTypeInfo *typeInfo)
 
 {
   XAnimField *pXVar1;
@@ -418,7 +418,7 @@ uchar __cdecl XAnimRegisterStructTypeInternal(XAnimGameStructTypeInfo *param_1)
   uVar6 = uVar4;
   if (s_xAnimTypeRegistry.numGameTypes != 0) {
     do {
-      if (s_xAnimTypeRegistry.gameTypes[uVar6] == param_1) {
+      if (s_xAnimTypeRegistry.gameTypes[uVar6] == typeInfo) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0xe7,
                            ASSERT_TYPE_ASSERT,"",
@@ -428,8 +428,8 @@ uchar __cdecl XAnimRegisterStructTypeInternal(XAnimGameStructTypeInfo *param_1)
       uVar6 = (ulonglong)uVar5;
     } while (uVar5 < s_xAnimTypeRegistry.numGameTypes);
   }
-  pXVar1 = (param_1->fields).fields;
-  param_1->typeID = (uchar)uVar6;
+  pXVar1 = (typeInfo->fields).fields;
+  typeInfo->typeID = (uchar)uVar6;
   if (pXVar1 != (XAnimField *)0x0) {
     psVar2 = pXVar1->name;
     while (psVar2 != (scr_string_t *)0x0) {
@@ -439,11 +439,11 @@ uchar __cdecl XAnimRegisterStructTypeInternal(XAnimGameStructTypeInfo *param_1)
       psVar2 = pXVar1->name;
     }
   }
-  (param_1->fields).numFields = uVar3;
+  (typeInfo->fields).numFields = uVar3;
   uVar4 = (ulonglong)s_xAnimTypeRegistry.numGameTypes;
   s_xAnimTypeRegistry.numGameTypes = s_xAnimTypeRegistry.numGameTypes + 1;
-  s_xAnimTypeRegistry.gameTypes[uVar4] = param_1;
-  XAnimTypeRegistry_CheckFields(&param_1->fields);
+  s_xAnimTypeRegistry.gameTypes[uVar4] = typeInfo;
+  XAnimTypeRegistry_CheckFields(&typeInfo->fields);
   return (uchar)uVar6;
 }
 
@@ -526,19 +526,19 @@ void __cdecl XAnimShutdownNodeTypes(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-void * __cdecl XAnimGetCustomNodeData(XAnim_s *param_1,XAnimInfo *param_2,uint param_3)
+void * __cdecl XAnimGetCustomNodeData(XAnim_s *anims,XAnimInfo *animInfo,uint animIndex)
 
 {
   XAnimNodeTypeID XVar1;
   uint uVar2;
   
-  if (param_1->size <= param_3) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",400,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  XVar1 = param_1->entries[param_2->animIndex].nodeType;
+  XVar1 = anims->entries[animInfo->animIndex].nodeType;
   if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x122,
@@ -552,7 +552,7 @@ void * __cdecl XAnimGetCustomNodeData(XAnim_s *param_1,XAnimInfo *param_2,uint p
                        "(unsigned)( index ) < (unsigned)( registry->numNodeTypes )",
                        "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
   }
-  return param_2->pad + ((ulonglong)s_xAnimTypeRegistry.nodeTypes[uVar2]->dataOffset - 0x12);
+  return animInfo->pad + ((ulonglong)s_xAnimTypeRegistry.nodeTypes[uVar2]->dataOffset - 0x12);
 }
 
 
@@ -576,20 +576,20 @@ void * __cdecl XAnimGetCustomNodeData(XAnim_s *param_1,XAnimInfo *param_2,uint p
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-XAnimNodeTypeInfo * __cdecl XAnimGetCustomNodeTypeInfo(XAnim_s *param_1,XAnimInfo *param_2)
+XAnimNodeTypeInfo * __cdecl XAnimGetCustomNodeTypeInfo(XAnim_s *anims,XAnimInfo *animInfo)
 
 {
   XAnimNodeTypeID XVar1;
   uint uVar2;
   
-  if (param_1->size <= (uint)param_2->animIndex) {
+  if (anims->size <= (uint)animInfo->animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x19a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( animInfo->animIndex ) < (unsigned)( anims->size )",
                        "animInfo->animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  XVar1 = param_1->entries[param_2->animIndex].nodeType;
+  XVar1 = anims->entries[animInfo->animIndex].nodeType;
   if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x122,
@@ -629,52 +629,52 @@ XAnimNodeTypeInfo * __cdecl XAnimGetCustomNodeTypeInfo(XAnim_s *param_1,XAnimInf
 
 void __cdecl
 XAnimCloneCustomNodeData
-          (XAnimInfo *param_1,XAnimInfo *param_2,XAnimTree *param_3,XAnimTree *param_4)
+          (XAnimInfo *fromInfo,XAnimInfo *toInfo,XAnimTree *fromTree,XAnimTree *toTree)
 
 {
   XAnimNodeTypeID XVar1;
   XAnim_s *pXVar2;
   ulonglong uVar3;
   
-  pXVar2 = XAnimGetSubTreeAnims(param_3,param_1->subTreeID);
+  pXVar2 = XAnimGetSubTreeAnims(fromTree,fromInfo->subTreeID);
   if (pXVar2 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1a4,
                        ASSERT_TYPE_ASSERT,"(fromAnims)","%s");
   }
-  if (pXVar2->size <= (uint)param_1->animIndex) {
+  if (pXVar2->size <= (uint)fromInfo->animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1a5,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( fromInfo->animIndex ) < (unsigned)( fromAnims->size )",
                        "fromInfo->animIndex doesn\'t index fromAnims->size\n\t%i not in [0, %i)");
   }
-  if (pXVar2->entries + param_1->animIndex == (XAnimEntry *)0x0) {
+  if (pXVar2->entries + fromInfo->animIndex == (XAnimEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(fromAnim)","%s");
   }
-  XVar1 = pXVar2->entries[param_1->animIndex].nodeType;
+  XVar1 = pXVar2->entries[fromInfo->animIndex].nodeType;
   if ((byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd) {
-    pXVar2 = XAnimGetSubTreeAnims(param_4,param_2->subTreeID);
+    pXVar2 = XAnimGetSubTreeAnims(toTree,toInfo->subTreeID);
     if (pXVar2 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1ae,
                          ASSERT_TYPE_ASSERT,"(toAnims)","%s");
     }
-    if (pXVar2->size <= (uint)param_2->animIndex) {
+    if (pXVar2->size <= (uint)toInfo->animIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1af,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( toInfo->animIndex ) < (unsigned)( toAnims->size )",
                          "toInfo->animIndex doesn\'t index toAnims->size\n\t%i not in [0, %i)");
     }
-    if (pXVar2->entries + param_2->animIndex == (XAnimEntry *)0x0) {
+    if (pXVar2->entries + toInfo->animIndex == (XAnimEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1b1,
                          ASSERT_TYPE_ASSERT,"(toAnim)","%s");
     }
-    if (XVar1 != pXVar2->entries[param_2->animIndex].nodeType) {
+    if (XVar1 != pXVar2->entries[toInfo->animIndex].nodeType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1b3,
                          ASSERT_TYPE_ASSERT,"(fromNodeType == toAnim->nodeType)","%s");
@@ -687,7 +687,7 @@ XAnimCloneCustomNodeData
                          "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
     }
     uVar3 = (ulonglong)s_xAnimTypeRegistry.nodeTypes[XVar1 - 2]->dataOffset;
-    memcpy(param_2->pad + (uVar3 - 0x12),param_1->pad + (uVar3 - 0x12),
+    memcpy(toInfo->pad + (uVar3 - 0x12),fromInfo->pad + (uVar3 - 0x12),
            (ulonglong)s_xAnimTypeRegistry.nodeTypes[XVar1 - 2]->nodeDataSize);
   }
   return;
@@ -700,18 +700,17 @@ XAnimCloneCustomNodeData
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimIsCustomNode(XAnim_s *param_1,XAnimInfo *param_2)
+bool __cdecl XAnimIsCustomNode(XAnim_s *anims,XAnimInfo *animInfo)
 
 {
-  if (param_1->size <= (uint)param_2->animIndex) {
+  if (anims->size <= (uint)animInfo->animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1c0,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( animInfo->animIndex ) < (unsigned)( anims->size )",
                        "animInfo->animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  return (byte)(param_1->entries[param_2->animIndex].nodeType - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd
-  ;
+  return (byte)(anims->entries[animInfo->animIndex].nodeType - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd;
 }
 
 
@@ -735,30 +734,30 @@ bool __cdecl XAnimIsCustomNode(XAnim_s *param_1,XAnimInfo *param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimIsCustomNodeByName(XAnim_s *param_1,uint param_2,scr_string_t param_3)
+bool __cdecl XAnimIsCustomNodeByName(XAnim_s *anims,uint animIndex,scr_string_t customNodeName)
 
 {
   XAnimNodeTypeID XVar1;
   uint uVar2;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1c7,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1c8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  if (param_3 == 0) {
+  if (customNodeName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1c9,
                        ASSERT_TYPE_ASSERT,"(customNodeName != ( static_cast< scr_string_t >( 0 ) ))"
                        ,"%s");
   }
-  XVar1 = param_1->entries[param_2].nodeType;
+  XVar1 = anims->entries[animIndex].nodeType;
   if ((byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd) {
     uVar2 = XVar1 - 2;
     if (s_xAnimTypeRegistry.numNodeTypes <= uVar2) {
@@ -768,7 +767,7 @@ bool __cdecl XAnimIsCustomNodeByName(XAnim_s *param_1,uint param_2,scr_string_t 
                          "(unsigned)( index ) < (unsigned)( registry->numNodeTypes )",
                          "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
     }
-    if (*s_xAnimTypeRegistry.nodeTypes[uVar2]->name == param_3) {
+    if (*s_xAnimTypeRegistry.nodeTypes[uVar2]->name == customNodeName) {
       return true;
     }
   }
@@ -796,20 +795,20 @@ bool __cdecl XAnimIsCustomNodeByName(XAnim_s *param_1,uint param_2,scr_string_t 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimIsCustomCalcNode(XAnim_s *param_1,XAnimInfo *param_2)
+bool __cdecl XAnimIsCustomCalcNode(XAnim_s *anims,XAnimInfo *animInfo)
 
 {
   XAnimNodeTypeID XVar1;
   uint uVar2;
   
-  if (param_1->size <= (uint)param_2->animIndex) {
+  if (anims->size <= (uint)animInfo->animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x1e0,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( animInfo->animIndex ) < (unsigned)( anims->size )",
                        "animInfo->animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  XVar1 = param_1->entries[param_2->animIndex].nodeType;
+  XVar1 = anims->entries[animInfo->animIndex].nodeType;
   if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
     return false;
   }
@@ -848,8 +847,8 @@ bool __cdecl XAnimIsCustomCalcNode(XAnim_s *param_1,XAnimInfo *param_2)
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 void __cdecl
-XAnimCustomNodeCalc(XAnimCalcAnimInfo *param_1,DObj *param_2,XAnimInfo *param_3,float param_4,
-                   bool param_5,XAnimCalcBuffer *param_6)
+XAnimCustomNodeCalc(XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,float weightScale,
+                   bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
   XAnimNodeTypeID XVar1;
@@ -858,15 +857,15 @@ XAnimCustomNodeCalc(XAnimCalcAnimInfo *param_1,DObj *param_2,XAnimInfo *param_3,
   XAnim_s *pXVar3;
   uint uVar4;
   
-  pXVar3 = XAnimGetSubTreeAnims(param_2->tree,param_3->subTreeID);
-  if (pXVar3->size <= (uint)param_3->animIndex) {
+  pXVar3 = XAnimGetSubTreeAnims(obj->tree,animInfo->subTreeID);
+  if (pXVar3->size <= (uint)animInfo->animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",499,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( animInfo->animIndex ) < (unsigned)( anims->size )",
                        "animInfo->animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  XVar1 = pXVar3->entries[param_3->animIndex].nodeType;
+  XVar1 = pXVar3->entries[animInfo->animIndex].nodeType;
   if ((byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd) {
     uVar4 = XVar1 - 2;
     if (s_xAnimTypeRegistry.numNodeTypes <= uVar4) {
@@ -879,8 +878,8 @@ XAnimCustomNodeCalc(XAnimCalcAnimInfo *param_1,DObj *param_2,XAnimInfo *param_3,
     p_Var2 = (s_xAnimTypeRegistry.nodeTypes[uVar4]->functions).calc;
     if (p_Var2 != (_func___cdecl_void_void_ptr_XAnimCalcAnimInfo_ptr_DObj_ptr_XAnimInfo_ptr_float_bool_XAnimCalcBuffer_ptr
                    *)0x0) {
-      (*p_Var2)(param_3->pad + ((ulonglong)s_xAnimTypeRegistry.nodeTypes[uVar4]->dataOffset - 0x12),
-                param_1,param_2,param_3,param_4,param_5,param_6);
+      (*p_Var2)(animInfo->pad + ((ulonglong)s_xAnimTypeRegistry.nodeTypes[uVar4]->dataOffset - 0x12)
+                ,animCalcInfo,obj,animInfo,weightScale,bNormQuat,destBuffer);
     }
   }
   return;
@@ -894,7 +893,7 @@ XAnimCustomNodeCalc(XAnimCalcAnimInfo *param_1,DObj *param_2,XAnimInfo *param_3,
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimShouldIgnoreClientOnlyNode(XAnimTree *param_1,XAnimInfo *param_2)
+bool __cdecl XAnimShouldIgnoreClientOnlyNode(XAnimTree *tree,XAnimInfo *nodeInfo)
 
 {
   dvar_t *pdVar1;
@@ -906,9 +905,9 @@ bool __cdecl XAnimShouldIgnoreClientOnlyNode(XAnimTree *param_1,XAnimInfo *param
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_disableClientOnlyNodes);
-  if (((((pdVar1->current).enabled != false) || (param_1->owner != CLIENT)) &&
-      (param_2->animToModel == (XAnimToXModel *)0x0)) &&
-     ((*(byte *)&param_2->field12_0x20 & 0x40) != 0)) {
+  if (((((pdVar1->current).enabled != false) || (tree->owner != CLIENT)) &&
+      (nodeInfo->animToModel == (XAnimToXModel *)0x0)) &&
+     ((*(byte *)&nodeInfo->field12_0x20 & 0x40) != 0)) {
     return true;
   }
   return false;
@@ -935,7 +934,7 @@ bool __cdecl XAnimShouldIgnoreClientOnlyNode(XAnimTree *param_1,XAnimInfo *param
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-void __cdecl XAnimWriteCustomNode(XAnimTree *param_1,XAnimInfo *param_2,MemoryFile *param_3)
+void __cdecl XAnimWriteCustomNode(XAnimTree *tree,XAnimInfo *animInfo,MemoryFile *memFile)
 
 {
   XAnimNodeTypeID XVar1;
@@ -945,30 +944,30 @@ void __cdecl XAnimWriteCustomNode(XAnimTree *param_1,XAnimInfo *param_2,MemoryFi
   XAnim_s *pXVar5;
   uint uVar6;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x214,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x215,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if (param_2 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x216,
                        ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  bVar4 = XAnimShouldIgnoreClientOnlyNode(param_1,param_2);
+  bVar4 = XAnimShouldIgnoreClientOnlyNode(tree,animInfo);
   if (!bVar4) {
-    pXVar5 = XAnimGetSubTreeAnims(param_1,param_2->subTreeID);
+    pXVar5 = XAnimGetSubTreeAnims(tree,animInfo->subTreeID);
     if (pXVar5 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x21f,
                          ASSERT_TYPE_ASSERT,"(anims)","%s");
     }
-    XVar1 = pXVar5->entries[param_2->animIndex].nodeType;
+    XVar1 = pXVar5->entries[animInfo->animIndex].nodeType;
     if ((byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd) {
       uVar6 = XVar1 - 2;
       if (s_xAnimTypeRegistry.numNodeTypes <= uVar6) {
@@ -981,11 +980,11 @@ void __cdecl XAnimWriteCustomNode(XAnimTree *param_1,XAnimInfo *param_2,MemoryFi
       pXVar2 = s_xAnimTypeRegistry.nodeTypes[uVar6];
       p_Var3 = (pXVar2->functions).write;
       if (p_Var3 == (_func___cdecl_void_void_ptr_MemoryFile_ptr *)0x0) {
-        MemFile_WriteData(param_3,(ulonglong)pXVar2->nodeDataSize,
-                          param_2->pad + ((ulonglong)pXVar2->dataOffset - 0x12));
+        MemFile_WriteData(memFile,(ulonglong)pXVar2->nodeDataSize,
+                          animInfo->pad + ((ulonglong)pXVar2->dataOffset - 0x12));
       }
       else {
-        (*p_Var3)(param_2->pad + ((ulonglong)pXVar2->dataOffset - 0x12),param_3);
+        (*p_Var3)(animInfo->pad + ((ulonglong)pXVar2->dataOffset - 0x12),memFile);
       }
     }
   }
@@ -1013,7 +1012,7 @@ void __cdecl XAnimWriteCustomNode(XAnimTree *param_1,XAnimInfo *param_2,MemoryFi
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-void __cdecl XAnimReadCustomNode(XAnimTree *param_1,XAnimInfo *param_2,MemoryFile *param_3)
+void __cdecl XAnimReadCustomNode(XAnimTree *tree,XAnimInfo *animInfo,MemoryFile *memFile)
 
 {
   XAnimNodeTypeID XVar1;
@@ -1023,30 +1022,30 @@ void __cdecl XAnimReadCustomNode(XAnimTree *param_1,XAnimInfo *param_2,MemoryFil
   XAnim_s *pXVar5;
   uint uVar6;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->anims == (XAnim_s *)0x0) {
+  if (tree->anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x237,
                        ASSERT_TYPE_ASSERT,"(tree->anims)","%s");
   }
-  if (param_2 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x238,
                        ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  bVar4 = XAnimShouldIgnoreClientOnlyNode(param_1,param_2);
+  bVar4 = XAnimShouldIgnoreClientOnlyNode(tree,animInfo);
   if (!bVar4) {
-    pXVar5 = XAnimGetSubTreeAnims(param_1,param_2->subTreeID);
+    pXVar5 = XAnimGetSubTreeAnims(tree,animInfo->subTreeID);
     if (pXVar5 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x241,
                          ASSERT_TYPE_ASSERT,"(anims)","%s");
     }
-    XVar1 = pXVar5->entries[param_2->animIndex].nodeType;
+    XVar1 = pXVar5->entries[animInfo->animIndex].nodeType;
     if ((byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd) {
       uVar6 = XVar1 - 2;
       if (s_xAnimTypeRegistry.numNodeTypes <= uVar6) {
@@ -1059,11 +1058,11 @@ void __cdecl XAnimReadCustomNode(XAnimTree *param_1,XAnimInfo *param_2,MemoryFil
       pXVar2 = s_xAnimTypeRegistry.nodeTypes[uVar6];
       p_Var3 = (pXVar2->functions).read;
       if (p_Var3 == (_func___cdecl_void_void_ptr_MemoryFile_ptr *)0x0) {
-        MemFile_ReadData(param_3,(ulonglong)pXVar2->nodeDataSize,
-                         param_2->pad + ((ulonglong)pXVar2->dataOffset - 0x12));
+        MemFile_ReadData(memFile,(ulonglong)pXVar2->nodeDataSize,
+                         animInfo->pad + ((ulonglong)pXVar2->dataOffset - 0x12));
       }
       else {
-        (*p_Var3)(param_2->pad + ((ulonglong)pXVar2->dataOffset - 0x12),param_3);
+        (*p_Var3)(animInfo->pad + ((ulonglong)pXVar2->dataOffset - 0x12),memFile);
       }
     }
   }
@@ -1077,11 +1076,11 @@ void __cdecl XAnimReadCustomNode(XAnimTree *param_1,XAnimInfo *param_2,MemoryFil
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimIsClientOnlyNode(XAnimInfo *param_1)
+bool __cdecl XAnimIsClientOnlyNode(XAnimInfo *animInfo)
 
 {
-  if ((param_1->animToModel == (XAnimToXModel *)0x0) &&
-     ((*(byte *)&param_1->field12_0x20 & 0x40) != 0)) {
+  if ((animInfo->animToModel == (XAnimToXModel *)0x0) &&
+     ((*(byte *)&animInfo->field12_0x20 & 0x40) != 0)) {
     return true;
   }
   return false;
@@ -1094,11 +1093,11 @@ bool __cdecl XAnimIsClientOnlyNode(XAnimInfo *param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimIsClientAuthNode(XAnimInfo *param_1)
+bool __cdecl XAnimIsClientAuthNode(XAnimInfo *animInfo)
 
 {
-  if ((param_1->animToModel == (XAnimToXModel *)0x0) &&
-     (((param_1->field12_0x20).animParent.flags & 0x800) != 0)) {
+  if ((animInfo->animToModel == (XAnimToXModel *)0x0) &&
+     (((animInfo->field12_0x20).animParent.flags & 0x800) != 0)) {
     return true;
   }
   return false;
@@ -1110,31 +1109,31 @@ bool __cdecl XAnimIsClientAuthNode(XAnimInfo *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimFindPublicNode(XAnim_s *param_1,scr_string_t param_2,ushort *param_3)
+bool __cdecl XAnimFindPublicNode(XAnim_s *anims,scr_string_t name,ushort *outAnimIndex)
 
 {
   XAnimPublicNode *pXVar1;
   longlong lVar2;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(anims != 0)","%s");
   }
-  pXVar1 = param_1->publicNodes;
-  if ((pXVar1 != (XAnimPublicNode *)0x0) && (param_2 != 0)) {
+  pXVar1 = anims->publicNodes;
+  if ((pXVar1 != (XAnimPublicNode *)0x0) && (name != 0)) {
     lVar2 = 0;
-    if (param_1->numPublicNodes != 0) {
+    if (anims->numPublicNodes != 0) {
       do {
-        if (*pXVar1->name == param_2) {
-          if (param_3 != (ushort *)0x0) {
-            *param_3 = pXVar1->nodeIndex;
+        if (*pXVar1->name == name) {
+          if (outAnimIndex != (ushort *)0x0) {
+            *outAnimIndex = pXVar1->nodeIndex;
           }
           return true;
         }
         lVar2 = lVar2 + 1;
         pXVar1 = pXVar1 + 1;
-      } while (lVar2 < (longlong)(ulonglong)param_1->numPublicNodes);
+      } while (lVar2 < (longlong)(ulonglong)anims->numPublicNodes);
     }
   }
   return false;
@@ -1161,23 +1160,24 @@ bool __cdecl XAnimFindPublicNode(XAnim_s *param_1,scr_string_t param_2,ushort *p
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimFindPublicNodeByTypeName(XAnim_s *param_1,scr_string_t param_2,ushort *param_3)
+bool __cdecl
+XAnimFindPublicNodeByTypeName(XAnim_s *anims,scr_string_t typeName,ushort *outAnimIndex)
 
 {
   XAnimNodeTypeID XVar1;
   uint uVar2;
   ushort uVar3;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"(anims != 0)","%s");
   }
-  if ((param_1->publicNodes != (XAnimPublicNode *)0x0) && (param_2 != 0)) {
+  if ((anims->publicNodes != (XAnimPublicNode *)0x0) && (typeName != 0)) {
     uVar3 = 0;
-    if (param_1->numPublicNodes != 0) {
+    if (anims->numPublicNodes != 0) {
       do {
-        XVar1 = param_1->publicNodes[uVar3].nodeType;
+        XVar1 = anims->publicNodes[uVar3].nodeType;
         if ((byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd) {
           uVar2 = XVar1 - 2;
           if (s_xAnimTypeRegistry.numNodeTypes <= uVar2) {
@@ -1192,15 +1192,15 @@ bool __cdecl XAnimFindPublicNodeByTypeName(XAnim_s *param_1,scr_string_t param_2
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x290,
                                ASSERT_TYPE_ASSERT,"(typeInfo != nullptr)","%s");
           }
-          if (*s_xAnimTypeRegistry.nodeTypes[uVar2]->name == param_2) {
-            if (param_3 != (ushort *)0x0) {
-              *param_3 = param_1->publicNodes[uVar3].nodeIndex;
+          if (*s_xAnimTypeRegistry.nodeTypes[uVar2]->name == typeName) {
+            if (outAnimIndex != (ushort *)0x0) {
+              *outAnimIndex = anims->publicNodes[uVar3].nodeIndex;
             }
             return true;
           }
         }
         uVar3 = uVar3 + 1;
-      } while (uVar3 < param_1->numPublicNodes);
+      } while (uVar3 < anims->numPublicNodes);
     }
   }
   return false;
@@ -1212,7 +1212,7 @@ bool __cdecl XAnimFindPublicNodeByTypeName(XAnim_s *param_1,scr_string_t param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimAddPublicNode(XAnim_s *param_1,scr_string_t param_2,ushort param_3)
+void __cdecl XAnimAddPublicNode(XAnim_s *anims,scr_string_t name,ushort animIndex)
 
 {
   ushort uVar1;
@@ -1220,17 +1220,17 @@ void __cdecl XAnimAddPublicNode(XAnim_s *param_1,scr_string_t param_2,ushort par
   longlong lVar3;
   int iVar4;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x2a3,
                        ASSERT_TYPE_ASSERT,"(anims != 0)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x2a4,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  if (param_1->maxPublicNodes <= param_1->numPublicNodes) {
+  if (anims->maxPublicNodes <= anims->numPublicNodes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x2a5,
                        ASSERT_TYPE_ASSERT,
@@ -1238,29 +1238,29 @@ void __cdecl XAnimAddPublicNode(XAnim_s *param_1,scr_string_t param_2,ushort par
                        "anims->numPublicNodes doesn\'t index anims->maxPublicNodes\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)param_3 < param_1->size) {
-    psVar2 = XAnimRegisterConstString(param_2);
+  if ((uint)animIndex < anims->size) {
+    psVar2 = XAnimRegisterConstString(name);
     iVar4 = 0;
     uVar1 = 0;
-    if (param_1->numPublicNodes != 0) {
+    if (anims->numPublicNodes != 0) {
       lVar3 = 0;
       do {
-        if (*(scr_string_t **)((longlong)&param_1->publicNodes->name + lVar3) == psVar2) {
+        if (*(scr_string_t **)((longlong)&anims->publicNodes->name + lVar3) == psVar2) {
           SL_ConvertToString(*psVar2);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x2ad,
                              ASSERT_TYPE_ASSERT,"(anims->publicNodes[i].name != constName)",
                              "%s\n\tfound duplicate public node name \'%s\'");
         }
-        uVar1 = param_1->numPublicNodes;
+        uVar1 = anims->numPublicNodes;
         iVar4 = iVar4 + 1;
         lVar3 = lVar3 + 0x10;
       } while (iVar4 < (int)(uint)uVar1);
     }
-    param_1->publicNodes[uVar1].name = psVar2;
-    param_1->publicNodes[uVar1].nodeIndex = param_3;
-    param_1->publicNodes[uVar1].nodeType = param_1->entries[param_3].nodeType;
-    param_1->numPublicNodes = param_1->numPublicNodes + 1;
+    anims->publicNodes[uVar1].name = psVar2;
+    anims->publicNodes[uVar1].nodeIndex = animIndex;
+    anims->publicNodes[uVar1].nodeType = anims->entries[animIndex].nodeType;
+    anims->numPublicNodes = anims->numPublicNodes + 1;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1278,12 +1278,13 @@ void __cdecl XAnimAddPublicNode(XAnim_s *param_1,scr_string_t param_2,ushort par
 
 XAnimParameterBinding * __cdecl
 XAnimFindConstantBindParameterByFieldNameNonConst
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,XAnimTypeFields *param_4)
+          (XAnim_s *anims,uint animIndex,scr_string_t fieldName,XAnimTypeFields *typeFields)
 
 {
   XAnimParameterBinding *pXVar1;
   
-  pXVar1 = XAnimFindBindParameterByFieldNameAllBindings(param_1,param_2,param_3,CONSTANT,param_4);
+  pXVar1 = XAnimFindBindParameterByFieldNameAllBindings
+                     (anims,animIndex,fieldName,CONSTANT,typeFields);
   return pXVar1;
 }
 
@@ -1296,8 +1297,8 @@ XAnimFindConstantBindParameterByFieldNameNonConst
 
 XAnimParameterBinding * __cdecl
 XAnimFindBindParameterByFieldNameAllBindings
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,XAnimBindingType param_4,
-          XAnimTypeFields *param_5)
+          (XAnim_s *anims,uint animIndex,scr_string_t fieldName,XAnimBindingType bindingType,
+          XAnimTypeFields *typeFields)
 
 {
   ushort uVar1;
@@ -1309,30 +1310,30 @@ XAnimFindBindParameterByFieldNameAllBindings
   ulonglong uVar8;
   ulonglong uVar5;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x2c9,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_3 != 0) {
-    if (param_5 == (XAnimTypeFields *)0x0) {
+  if (fieldName != 0) {
+    if (typeFields == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x2cb,
                          ASSERT_TYPE_ASSERT,"(typeFields)","%s");
     }
     uVar7 = 0;
-    if (param_5->numFields != 0) {
-      pXVar2 = param_5->fields;
+    if (typeFields->numFields != 0) {
+      pXVar2 = typeFields->fields;
       uVar5 = uVar7;
       do {
-        if (*pXVar2[uVar5].name == param_3) {
-          uVar1 = param_1->numBindings;
+        if (*pXVar2[uVar5].name == fieldName) {
+          uVar1 = anims->numBindings;
           uVar8 = uVar7;
           if (uVar1 == 0) {
             return (XAnimParameterBinding *)0x0;
           }
-          while ((((pXVar6 = (XAnimParameterBinding *)(&param_1->bindings->type + uVar7),
-                   pXVar6->destAnimIndex != param_2 || (param_4 != pXVar6->type)) ||
+          while ((((pXVar6 = (XAnimParameterBinding *)(&anims->bindings->type + uVar7),
+                   pXVar6->destAnimIndex != animIndex || (bindingType != pXVar6->type)) ||
                   (uVar3 = truncate_cast<unsigned_short,unsigned_int>(pXVar2[uVar5].offset),
                   pXVar6->destParameterOffset != uVar3)) ||
                  (pXVar6->destParameterSize != pXVar2[uVar5].size))) {
@@ -1347,7 +1348,7 @@ XAnimFindBindParameterByFieldNameAllBindings
         }
         uVar4 = (int)uVar5 + 1;
         uVar5 = (ulonglong)uVar4;
-      } while (uVar4 < param_5->numFields);
+      } while (uVar4 < typeFields->numFields);
     }
     return (XAnimParameterBinding *)0x0;
   }
@@ -1365,8 +1366,8 @@ XAnimFindBindParameterByFieldNameAllBindings
 
 XAnimParameterBinding * __cdecl
 XAnimFindBindParameterByFieldName
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,XAnimBindingType param_4,
-          XAnimTypeFields *param_5)
+          (XAnim_s *anims,uint animIndex,scr_string_t fieldName,XAnimBindingType bindingType,
+          XAnimTypeFields *typeFields)
 
 {
   ushort uVar1;
@@ -1378,53 +1379,53 @@ XAnimFindBindParameterByFieldName
   uint uVar7;
   ulonglong uVar8;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x2e7,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_3 == 0) {
+  if (fieldName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x2e8,
                        ASSERT_TYPE_ASSERT,"(fieldName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_5 == (XAnimTypeFields *)0x0) {
+  if (typeFields == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x2e9,
                        ASSERT_TYPE_ASSERT,"(typeFields)","%s");
   }
   uVar4 = 0;
-  if (param_5->numFields == 0) {
+  if (typeFields->numFields == 0) {
     return (XAnimParameterBinding *)0x0;
   }
-  pXVar2 = param_5->fields;
-  while (*pXVar2[uVar4].name != param_3) {
+  pXVar2 = typeFields->fields;
+  while (*pXVar2[uVar4].name != fieldName) {
     uVar4 = uVar4 + 1;
-    if (param_5->numFields <= uVar4) {
+    if (typeFields->numFields <= uVar4) {
       return (XAnimParameterBinding *)0x0;
     }
   }
-  uVar1 = param_1->numBindings;
-  if (param_1->size <= param_2) {
+  uVar1 = anims->numBindings;
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x2f2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  if (param_1->entries[param_2].bindingIndex != 0xffff) {
-    uVar3 = param_1->entries[param_2].bindingIndex;
+  if (anims->entries[animIndex].bindingIndex != 0xffff) {
+    uVar3 = anims->entries[animIndex].bindingIndex;
     uVar8 = (ulonglong)uVar3;
     if ((uint)uVar1 <= (uint)uVar3) {
       return (XAnimParameterBinding *)0x0;
     }
     lVar6 = uVar8 * 0x18;
     while( true ) {
-      pXVar5 = (XAnimParameterBinding *)(&param_1->bindings->type + lVar6);
-      if (pXVar5->destAnimIndex != param_2) {
+      pXVar5 = (XAnimParameterBinding *)(&anims->bindings->type + lVar6);
+      if (pXVar5->destAnimIndex != animIndex) {
         return (XAnimParameterBinding *)0x0;
       }
-      if (((param_4 == pXVar5->type) &&
+      if (((bindingType == pXVar5->type) &&
           (uVar3 = truncate_cast<unsigned_short,unsigned_int>(pXVar2[uVar4].offset),
           pXVar5->destParameterOffset == uVar3)) &&
          (pXVar5->destParameterSize == pXVar2[uVar4].size)) break;
@@ -1452,9 +1453,9 @@ XAnimFindBindParameterByFieldName
 
 void __cdecl
 XAnimCustomNodeVisitBindingsByParameterName
-          (XAnim_s *param_1,scr_string_t param_2,XAnimBindingType param_3,
-          _func___cdecl_void_XAnim_s_ptr_scr_string_t_XAnimParameterBinding_ptr_void_ptr *param_4,
-          void *param_5)
+          (XAnim_s *anims,scr_string_t gameParameterName,XAnimBindingType bindingType,
+          _func___cdecl_void_XAnim_s_ptr_scr_string_t_XAnimParameterBinding_ptr_void_ptr
+          *visitorFunc,void *visitorFuncData)
 
 {
   XAnimParameterBinding *pXVar1;
@@ -1463,25 +1464,25 @@ XAnimCustomNodeVisitBindingsByParameterName
   ulonglong uVar4;
   ushort local_res10 [4];
   
-  if (param_4 ==
+  if (visitorFunc ==
       (_func___cdecl_void_XAnim_s_ptr_scr_string_t_XAnimParameterBinding_ptr_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x310,
                        ASSERT_TYPE_ASSERT,"(visitorFunc)","%s");
   }
-  if (param_1 != (XAnim_s *)0x0) {
-    if (param_2 != 0) {
-      bVar2 = XAnimFindGameParameterIndexByName(param_1,param_2,local_res10);
-      if ((bVar2) && (uVar4 = 0, param_1->numBindings != 0)) {
+  if (anims != (XAnim_s *)0x0) {
+    if (gameParameterName != 0) {
+      bVar2 = XAnimFindGameParameterIndexByName(anims,gameParameterName,local_res10);
+      if ((bVar2) && (uVar4 = 0, anims->numBindings != 0)) {
         do {
-          pXVar1 = param_1->bindings + uVar4;
-          if ((param_1->bindings[uVar4].field4_0x8.dynamic.sourceParameterIndex == local_res10[0])
-             && (pXVar1->type == param_3)) {
-            (*param_4)(param_1,param_2,pXVar1,param_5);
+          pXVar1 = anims->bindings + uVar4;
+          if ((anims->bindings[uVar4].field4_0x8.dynamic.sourceParameterIndex == local_res10[0]) &&
+             (pXVar1->type == bindingType)) {
+            (*visitorFunc)(anims,gameParameterName,pXVar1,visitorFuncData);
           }
           uVar3 = (int)uVar4 + 1;
           uVar4 = (ulonglong)uVar3;
-        } while (uVar3 < param_1->numBindings);
+        } while (uVar3 < anims->numBindings);
       }
       return;
     }
@@ -1504,12 +1505,13 @@ XAnimCustomNodeVisitBindingsByParameterName
 
 XAnimParameterBinding * __cdecl
 XAnimFindConstantBindParameterByFieldNameAllBindings
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,XAnimTypeFields *param_4)
+          (XAnim_s *anims,uint animIndex,scr_string_t fieldName,XAnimTypeFields *typeFields)
 
 {
   XAnimParameterBinding *pXVar1;
   
-  pXVar1 = XAnimFindBindParameterByFieldNameAllBindings(param_1,param_2,param_3,CONSTANT,param_4);
+  pXVar1 = XAnimFindBindParameterByFieldNameAllBindings
+                     (anims,animIndex,fieldName,CONSTANT,typeFields);
   return pXVar1;
 }
 
@@ -1522,12 +1524,13 @@ XAnimFindConstantBindParameterByFieldNameAllBindings
 
 XAnimParameterBinding * __cdecl
 XAnimFindDynamicBindParameterByFieldNameAllBindings
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,XAnimTypeFields *param_4)
+          (XAnim_s *anims,uint animIndex,scr_string_t fieldName,XAnimTypeFields *typeFields)
 
 {
   XAnimParameterBinding *pXVar1;
   
-  pXVar1 = XAnimFindBindParameterByFieldNameAllBindings(param_1,param_2,param_3,DYNAMIC,param_4);
+  pXVar1 = XAnimFindBindParameterByFieldNameAllBindings
+                     (anims,animIndex,fieldName,DYNAMIC,typeFields);
   return pXVar1;
 }
 
@@ -1540,12 +1543,12 @@ XAnimFindDynamicBindParameterByFieldNameAllBindings
 
 XAnimParameterBinding * __cdecl
 XAnimFindConstantBindParameterByFieldName
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,XAnimTypeFields *param_4)
+          (XAnim_s *anims,uint animIndex,scr_string_t fieldName,XAnimTypeFields *typeFields)
 
 {
   XAnimParameterBinding *pXVar1;
   
-  pXVar1 = XAnimFindBindParameterByFieldName(param_1,param_2,param_3,CONSTANT,param_4);
+  pXVar1 = XAnimFindBindParameterByFieldName(anims,animIndex,fieldName,CONSTANT,typeFields);
   return pXVar1;
 }
 
@@ -1558,12 +1561,12 @@ XAnimFindConstantBindParameterByFieldName
 
 XAnimParameterBinding * __cdecl
 XAnimFindDynamicBindParameterByFieldName
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,XAnimTypeFields *param_4)
+          (XAnim_s *anims,uint animIndex,scr_string_t fieldName,XAnimTypeFields *typeFields)
 
 {
   XAnimParameterBinding *pXVar1;
   
-  pXVar1 = XAnimFindBindParameterByFieldName(param_1,param_2,param_3,DYNAMIC,param_4);
+  pXVar1 = XAnimFindBindParameterByFieldName(anims,animIndex,fieldName,DYNAMIC,typeFields);
   return pXVar1;
 }
 
@@ -1571,30 +1574,30 @@ XAnimFindDynamicBindParameterByFieldName
 // 141978400  SetBoundValue<unsigned_char>  (xanim/xanim_node.cpp:832)
 
 void __cdecl
-SetBoundValue<unsigned_char>(XAnimParameterBinding *param_1,void *param_2,uchar param_3)
+SetBoundValue<unsigned_char>(XAnimParameterBinding *binding,void *destPointer,uchar value)
 
 {
-  if (param_1->destParameterSize != 1) {
+  if (binding->destParameterSize != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x341,
                        ASSERT_TYPE_ASSERT,"(binding->destParameterSize == sizeof( T ))","%s");
   }
-  *(uchar *)param_2 = param_3;
+  *(uchar *)destPointer = value;
   return;
 }
 
 
 // 141978490  SetBoundValue<float>  (xanim/xanim_node.cpp:832)
 
-void __cdecl SetBoundValue<float>(XAnimParameterBinding *param_1,void *param_2,float param_3)
+void __cdecl SetBoundValue<float>(XAnimParameterBinding *binding,void *destPointer,float value)
 
 {
-  if (param_1->destParameterSize != 4) {
+  if (binding->destParameterSize != 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x341,
                        ASSERT_TYPE_ASSERT,"(binding->destParameterSize == sizeof( T ))","%s");
   }
-  *(float *)param_2 = param_3;
+  *(float *)destPointer = value;
   return;
 }
 
@@ -1621,28 +1624,29 @@ void __cdecl SetBoundValue<float>(XAnimParameterBinding *param_1,void *param_2,f
 
 void __cdecl
 CopyParameterFromStructField
-          (XAnimTree *param_1,XAnim_s *param_2,XAnimParameterBinding *param_3,void *param_4)
+          (XAnimTree *tree,XAnim_s *anims,XAnimParameterBinding *binding,
+          void *destNodeParameterPointer)
 
 {
   ushort uVar1;
-  scr_string_t sVar2;
-  uint uVar3;
-  XAnimParameterValue *pXVar4;
-  cpose_t *pcVar5;
-  undefined1 auVar6 [16];
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var7;
-  uint uVar8;
-  longlong lVar9;
-  XAnimField *pXVar10;
-  vec3_t *pvVar11;
+  scr_string_t stringValue;
+  uint uVar2;
+  XAnimParameterValue *pXVar3;
+  cpose_t *pose;
+  undefined1 auVar4 [16];
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var5;
+  uint uVar6;
+  longlong lVar7;
+  XAnimField *pXVar8;
+  vec3_t *pvVar9;
   vec3_t local_40 [2];
   
-  if (param_3->type != DYNAMIC) {
+  if (binding->type != DYNAMIC) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x34c,
                        ASSERT_TYPE_ASSERT,"(binding->type == XAnimBindingType::DYNAMIC)","%s");
   }
-  if (param_2->numGameParameters <= (param_3->field4_0x8).dynamic.sourceParameterIndex) {
+  if (anims->numGameParameters <= (binding->field4_0x8).dynamic.sourceParameterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x34e,
                        ASSERT_TYPE_ASSERT,
@@ -1651,7 +1655,7 @@ CopyParameterFromStructField
                        "binding->dynamic.sourceParameterIndex doesn\'t index anims->numGameParameters\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->maxParameters <= (param_3->field4_0x8).dynamic.sourceParameterIndex) {
+  if (tree->maxParameters <= (binding->field4_0x8).dynamic.sourceParameterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x34f,
                        ASSERT_TYPE_ASSERT,
@@ -1660,44 +1664,45 @@ CopyParameterFromStructField
                        "binding->dynamic.sourceParameterIndex doesn\'t index tree->maxParameters\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = (param_3->field4_0x8).dynamic.sourceParameterIndex;
-  pXVar4 = param_1->parameterValues;
-  if (pXVar4[uVar1].gameStructTypeID == 0xff) {
+  uVar1 = (binding->field4_0x8).dynamic.sourceParameterIndex;
+  pXVar3 = tree->parameterValues;
+  if (pXVar3[uVar1].gameStructTypeID == 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x352,
                        ASSERT_TYPE_ASSERT,
                        "(inputParam->gameStructTypeID != XANIM_GAME_STRUCT_TYPE_ID_INVALID)",
                        "%s\n\tunrecognized type for game parameter");
   }
-  if ((param_3->field4_0x8).dynamic.fieldName == 0) {
-    if (param_3->destParameterSize == 8) {
-      *(void **)param_4 = pXVar4[uVar1].field3_0x8.structPointer;
+  if ((binding->field4_0x8).dynamic.fieldName == 0) {
+    if (binding->destParameterSize == 8) {
+      *(void **)destNodeParameterPointer = pXVar3[uVar1].field3_0x8.structPointer;
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x341,
                        ASSERT_TYPE_ASSERT,"(binding->destParameterSize == sizeof( T ))","%s");
   }
-  if (s_xAnimTypeRegistry.numGameTypes <= pXVar4[uVar1].gameStructTypeID) {
+  if (s_xAnimTypeRegistry.numGameTypes <= pXVar3[uVar1].gameStructTypeID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x12d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( typeID ) < (unsigned)( registry->numGameTypes )",
                        "typeID doesn\'t index registry->numGameTypes\n\t%i not in [0, %i)");
   }
-  sVar2 = (param_3->field4_0x8).dynamic.fieldName;
-  uVar8 = 0;
-  uVar3 = (s_xAnimTypeRegistry.gameTypes[pXVar4[uVar1].gameStructTypeID]->fields).numFields;
-  if (uVar3 != 0) {
+  stringValue = (binding->field4_0x8).dynamic.fieldName;
+  uVar6 = 0;
+  uVar2 = (s_xAnimTypeRegistry.gameTypes[pXVar3[uVar1].gameStructTypeID]->fields).numFields;
+  if (uVar2 != 0) {
     do {
-      pXVar10 = (s_xAnimTypeRegistry.gameTypes[pXVar4[uVar1].gameStructTypeID]->fields).fields +
-                uVar8;
-      if (*pXVar10->name == sVar2) {
-        if (pXVar10->type != VEC4_SECURE) {
-          if (pXVar10->size == param_3->destParameterSize) {
-            memcpy(param_4,(void *)((ulonglong)pXVar10->offset +
-                                   (longlong)pXVar4[uVar1].field3_0x8.structPointer),
-                   (ulonglong)pXVar10->size);
+      pXVar8 = (s_xAnimTypeRegistry.gameTypes[pXVar3[uVar1].gameStructTypeID]->fields).fields +
+               uVar6;
+      if (*pXVar8->name == stringValue) {
+        if (pXVar8->type != VEC4_SECURE) {
+          if (pXVar8->size == binding->destParameterSize) {
+            memcpy(destNodeParameterPointer,
+                   (void *)((ulonglong)pXVar8->offset +
+                           (longlong)pXVar3[uVar1].field3_0x8.structPointer),(ulonglong)pXVar8->size
+                  );
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -1705,35 +1710,35 @@ CopyParameterFromStructField
                              ASSERT_TYPE_ASSERT,"( field->size ) == ( binding->destParameterSize )",
                              "%s == %s\n\t%i, %i");
         }
-        if ((ulonglong)pXVar10->size != (ulonglong)param_3->destParameterSize + 4) {
+        if ((ulonglong)pXVar8->size != (ulonglong)binding->destParameterSize + 4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x365,
                              ASSERT_TYPE_ASSERT,
                              "( field->size ) == ( binding->destParameterSize + sizeof(vec_t) )",
                              "%s == %s\n\t%i, %i");
         }
-        pcVar5 = pXVar4[uVar1].field3_0x8.structPointer;
-        if (pcVar5 == (cpose_t *)0x0) {
+        pose = pXVar3[uVar1].field3_0x8.structPointer;
+        if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                              ASSERT_TYPE_ASSERT,"(pose)","%s");
         }
-        if ((pcVar5->origin).Get_origin != (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
-          p_Var7 = ObfuscateGetFunctionPointer_origin((pcVar5->origin).Get_origin,pcVar5);
-          (*p_Var7)((vec4_t *)&(pcVar5->origin).origin,local_40);
-          if (pcVar5->isPosePrecise != '\0') {
-            auVar6 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._0_4_));
-            local_40[0]._0_4_ = (undefined4)(auVar6._0_8_ * 0.000244140625);
-            auVar6 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._4_4_));
-            local_40[0]._4_4_ = (undefined4)(auVar6._0_8_ * 0.000244140625);
-            auVar6 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._8_4_));
-            local_40[0]._8_4_ = (undefined4)(auVar6._0_8_ * 0.000244140625);
+        if ((pose->origin).Get_origin != (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+          p_Var5 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+          (*p_Var5)((vec4_t *)&(pose->origin).origin,local_40);
+          if (pose->isPosePrecise != '\0') {
+            auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._0_4_));
+            local_40[0]._0_4_ = (undefined4)(auVar4._0_8_ * 0.000244140625);
+            auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._4_4_));
+            local_40[0]._4_4_ = (undefined4)(auVar4._0_8_ * 0.000244140625);
+            auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_40[0]._8_4_));
+            local_40[0]._8_4_ = (undefined4)(auVar4._0_8_ * 0.000244140625);
           }
-          memcpy(param_4,local_40,(ulonglong)param_3->destParameterSize);
-          pvVar11 = local_40;
-          for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-            *(undefined1 *)pvVar11 = 0;
-            pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
+          memcpy(destNodeParameterPointer,local_40,(ulonglong)binding->destParameterSize);
+          pvVar9 = local_40;
+          for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+            *(undefined1 *)pvVar9 = 0;
+            pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
           }
           return;
         }
@@ -1741,11 +1746,11 @@ CopyParameterFromStructField
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                            ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
       }
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < uVar3);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < uVar2);
   }
-  SL_ConvertToString(sVar2);
-  if (s_xAnimTypeRegistry.numGameTypes <= pXVar4[uVar1].gameStructTypeID) {
+  SL_ConvertToString(stringValue);
+  if (s_xAnimTypeRegistry.numGameTypes <= pXVar3[uVar1].gameStructTypeID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x10d,
                        ASSERT_TYPE_ASSERT,
@@ -1768,8 +1773,8 @@ CopyParameterFromStructField
 
 void __cdecl
 CopyGameParameterToNode
-          (XAnimTree *param_1,XAnim_s *param_2,XAnimInfo *param_3,XAnimParameterBinding *param_4,
-          void *param_5)
+          (XAnimTree *tree,XAnim_s *anims,XAnimInfo *animInfo,XAnimParameterBinding *binding,
+          void *destNodeParameterPointer)
 
 {
   ushort uVar1;
@@ -1777,31 +1782,31 @@ CopyGameParameterToNode
   float *pfVar3;
   bool bVar4;
   
-  uVar1 = (param_4->field4_0x8).dynamic.sourceParameterIndex;
-  if (param_4->type != DYNAMIC) {
+  uVar1 = (binding->field4_0x8).dynamic.sourceParameterIndex;
+  if (binding->type != DYNAMIC) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x385,
                        ASSERT_TYPE_ASSERT,"(binding->type == XAnimBindingType::DYNAMIC)","%s");
   }
-  if (uVar1 < param_2->numGameParameters) {
-    if (param_1->maxParameters <= uVar1) {
+  if (uVar1 < anims->numGameParameters) {
+    if (tree->maxParameters <= uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x387,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( gameParamIndex ) < (unsigned)( tree->maxParameters )",
                          "gameParamIndex doesn\'t index tree->maxParameters\n\t%i not in [0, %i)");
     }
-    pXVar2 = param_1->parameterValues;
+    pXVar2 = tree->parameterValues;
     switch(pXVar2[uVar1].type) {
     case INVALID:
-      if ((0.0 < (param_3->state).goalWeight) &&
+      if ((0.0 < (animInfo->state).goalWeight) &&
          (bVar4 = Dvar_GetBool_Internal_DebugName
                             (DCONST_DVARBOOL_xanim_silenceParamWarn,"xanim_silenceParamWarn"),
          !bVar4)) {
-        XAnimGetAnimTreeDebugName(param_2);
-        XAnimGetAnimDebugName(param_2,(uint)param_3->animIndex);
-        if (param_2->gameParameterNames != (scr_string_t **)0x0) {
-          SL_ConvertToString(*param_2->gameParameterNames[uVar1]);
+        XAnimGetAnimTreeDebugName(anims);
+        XAnimGetAnimDebugName(anims,(uint)animInfo->animIndex);
+        if (anims->gameParameterNames != (scr_string_t **)0x0) {
+          SL_ConvertToString(*anims->gameParameterNames[uVar1]);
         }
         Com_PrintWarning(0x13,
                          "Anim tree parameter (%2d) - \'%s\' has not been set for node \'%s\' in \'%s\' tree.\n"
@@ -1809,59 +1814,61 @@ CopyGameParameterToNode
       }
       break;
     case BOOL_VALUE:
-      if (param_4->destParameterSize != 1) {
+      if (binding->destParameterSize != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x341,
                            ASSERT_TYPE_ASSERT,"(binding->destParameterSize == sizeof( T ))","%s");
       }
-      *(bool *)param_5 = pXVar2[uVar1].field3_0x8.boolValue;
+      *(bool *)destNodeParameterPointer = pXVar2[uVar1].field3_0x8.boolValue;
       break;
     case BYTE_VALUE:
-      SetBoundValue<unsigned_char>(param_4,param_5,pXVar2[uVar1].field3_0x8.byteValue);
+      SetBoundValue<unsigned_char>
+                (binding,destNodeParameterPointer,pXVar2[uVar1].field3_0x8.byteValue);
       break;
     case BYTE_POINTER:
-      SetBoundValue<unsigned_char>(param_4,param_5,*pXVar2[uVar1].field3_0x8.bytePointer);
+      SetBoundValue<unsigned_char>
+                (binding,destNodeParameterPointer,*pXVar2[uVar1].field3_0x8.bytePointer);
       break;
     case INT_VALUE:
-      if (param_4->destParameterSize != 4) {
+      if (binding->destParameterSize != 4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x341,
                            ASSERT_TYPE_ASSERT,"(binding->destParameterSize == sizeof( T ))","%s");
       }
-      *(float *)param_5 = pXVar2[uVar1].field3_0x8.floatValue;
+      *(float *)destNodeParameterPointer = pXVar2[uVar1].field3_0x8.floatValue;
     case FLOAT_VALUE:
-      SetBoundValue<float>(param_4,param_5,pXVar2[uVar1].field3_0x8.floatValue);
+      SetBoundValue<float>(binding,destNodeParameterPointer,pXVar2[uVar1].field3_0x8.floatValue);
       break;
     case FLOAT_POINTER:
-      SetBoundValue<float>(param_4,param_5,*pXVar2[uVar1].field3_0x8.floatPointer);
+      SetBoundValue<float>(binding,destNodeParameterPointer,*pXVar2[uVar1].field3_0x8.floatPointer);
       break;
     case VEC3_VALUE:
-      if (param_4->destParameterSize != 0xc) {
+      if (binding->destParameterSize != 0xc) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x3af,
                            ASSERT_TYPE_ASSERT,"(binding->destParameterSize == sizeof( vec3_t ))",
                            "%s");
       }
-      *(float *)param_5 = pXVar2[uVar1].field3_0x8.floatValue;
-      *(undefined4 *)((longlong)param_5 + 4) =
+      *(float *)destNodeParameterPointer = pXVar2[uVar1].field3_0x8.floatValue;
+      *(undefined4 *)((longlong)destNodeParameterPointer + 4) =
            *(undefined4 *)((longlong)&pXVar2[uVar1].field3_0x8 + 4);
-      *(undefined4 *)((longlong)param_5 + 8) =
+      *(undefined4 *)((longlong)destNodeParameterPointer + 8) =
            *(undefined4 *)((longlong)&pXVar2[uVar1].field3_0x8 + 8);
       break;
     case VEC3_POINTER:
-      if (param_4->destParameterSize != 0xc) {
+      if (binding->destParameterSize != 0xc) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x3b4,
                            ASSERT_TYPE_ASSERT,"(binding->destParameterSize == sizeof( vec3_t ))",
                            "%s");
       }
       pfVar3 = pXVar2[uVar1].field3_0x8.floatPointer;
-      *(float *)param_5 = *pfVar3;
-      *(float *)((longlong)param_5 + 4) = pfVar3[1];
-      *(float *)((longlong)param_5 + 8) = pfVar3[2];
+      *(float *)destNodeParameterPointer = *pfVar3;
+      *(float *)((longlong)destNodeParameterPointer + 4) = pfVar3[1];
+      *(float *)((longlong)destNodeParameterPointer + 8) = pfVar3[2];
       break;
     case STRUCT_POINTER:
-      CopyParameterFromStructField(param_1,param_2,param_4,param_5);
+      CopyParameterFromStructField(tree,anims,binding,destNodeParameterPointer);
       break;
     default:
                     /* WARNING: Subroutine does not return */
@@ -1899,8 +1906,8 @@ CopyGameParameterToNode
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 void __cdecl
-XAnimCustomNodeInit(XAnim_s *param_1,XAnimOwner param_2,uint param_3,XAnimInfo *param_4,
-                   XAnimNodeTypeID param_5)
+XAnimCustomNodeInit(XAnim_s *anims,XAnimOwner owner,uint animIndex,XAnimInfo *animInfo,
+                   XAnimNodeTypeID nodeType)
 
 {
   uchar *_Dst;
@@ -1913,36 +1920,36 @@ XAnimCustomNodeInit(XAnim_s *param_1,XAnimOwner param_2,uint param_3,XAnimInfo *
   ulonglong uVar7;
   longlong lVar8;
   
-  if (0xfc < (byte)(param_5 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
+  if (0xfc < (byte)(nodeType - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x122,
                        ASSERT_TYPE_ASSERT,"(XAnimIsCustomNodeType( typeID ))","%s");
   }
-  if (s_xAnimTypeRegistry.numNodeTypes <= param_5 - 2) {
+  if (s_xAnimTypeRegistry.numNodeTypes <= nodeType - 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x125,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( registry->numNodeTypes )",
                        "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
   }
-  pXVar3 = s_xAnimTypeRegistry.nodeTypes[param_5 - 2];
-  _Dst = param_4->pad + ((ulonglong)pXVar3->dataOffset - 0x12);
+  pXVar3 = s_xAnimTypeRegistry.nodeTypes[nodeType - 2];
+  _Dst = animInfo->pad + ((ulonglong)pXVar3->dataOffset - 0x12);
   memset(_Dst,0,(ulonglong)pXVar3->nodeAllocationSize - (ulonglong)pXVar3->dataOffset);
-  if (param_1 != (XAnim_s *)0x0) {
-    if (param_1->size <= param_3) {
+  if (anims != (XAnim_s *)0x0) {
+    if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x3dd,
                          ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                          "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
     }
-    uVar1 = param_1->numBindings;
-    if ((uVar1 != 0) && (uVar2 = param_1->entries[param_3].bindingIndex, uVar2 != 0xffff)) {
+    uVar1 = anims->numBindings;
+    if ((uVar1 != 0) && (uVar2 = anims->entries[animIndex].bindingIndex, uVar2 != 0xffff)) {
       uVar7 = (ulonglong)uVar2;
       if ((uint)uVar2 < (uint)uVar1) {
         lVar8 = uVar7 * 0x18;
         do {
-          pXVar5 = &param_1->bindings->type + lVar8;
-          if (*(ushort *)(pXVar5 + 2) != param_3) break;
+          pXVar5 = &anims->bindings->type + lVar8;
+          if (*(ushort *)(pXVar5 + 2) != animIndex) break;
           if (*pXVar5 != DYNAMIC) {
             if (*pXVar5 != CONSTANT) {
                     /* WARNING: Subroutine does not return */
@@ -1950,8 +1957,8 @@ XAnimCustomNodeInit(XAnim_s *param_1,XAnimOwner param_2,uint param_3,XAnimInfo *
                                  ,ASSERT_TYPE_ASSERT,"(binding->type == XAnimBindingType::CONSTANT)"
                                  ,"%s");
             }
-            if ((param_2 != CLIENT) &&
-               ((*(byte *)&param_1->entries[*(ushort *)(pXVar5 + 2)].field5_0x8 & 0x40) != 0)) {
+            if ((owner != CLIENT) &&
+               ((*(byte *)&anims->entries[*(ushort *)(pXVar5 + 2)].field5_0x8 & 0x40) != 0)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x3d0
                                  ,ASSERT_TYPE_ASSERT,
@@ -1970,7 +1977,7 @@ XAnimCustomNodeInit(XAnim_s *param_1,XAnimOwner param_2,uint param_3,XAnimInfo *
   }
   p_Var4 = (pXVar3->functions).init;
   if (p_Var4 != (_func___cdecl_void_void_ptr_XAnim_s_ptr_uint *)0x0) {
-    (*p_Var4)(_Dst,param_1,param_3);
+    (*p_Var4)(_Dst,anims,animIndex);
   }
   return;
 }
@@ -1982,50 +1989,50 @@ XAnimCustomNodeInit(XAnim_s *param_1,XAnimOwner param_2,uint param_3,XAnimInfo *
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl XAnimCustomNodeRestart(XAnimTree *param_1,XAnimInfo *param_2)
+void __cdecl XAnimCustomNodeRestart(XAnimTree *tree,XAnimInfo *info)
 
 {
   ushort uVar1;
   bool bVar2;
   byte bVar3;
-  XAnim_s *pXVar4;
+  XAnim_s *anims;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_2 == (XAnimInfo *)0x0) {
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x40b,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  pXVar4 = XAnimGetSubTreeAnims(param_1,param_2->subTreeID);
-  if (pXVar4 == (XAnim_s *)0x0) {
+  anims = XAnimGetSubTreeAnims(tree,info->subTreeID);
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x40e,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  bVar2 = XAnimIsCustomNode(pXVar4,param_2);
+  bVar2 = XAnimIsCustomNode(anims,info);
   if (bVar2) {
-    bVar2 = XAnimShouldIgnoreClientOnlyNode(param_1,param_2);
+    bVar2 = XAnimShouldIgnoreClientOnlyNode(tree,info);
     if (!bVar2) {
-      bVar3 = (param_2->state).flags;
+      bVar3 = (info->state).flags;
       if ((bVar3 & 0x20) == 0) {
-        if (pXVar4->size <= (uint)param_2->animIndex) {
+        if (anims->size <= (uint)info->animIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x41d,
                              ASSERT_TYPE_ASSERT,"( info->animIndex ) < ( anims->size )",
                              "%s < %s\n\t%i, %i");
         }
-        uVar1 = param_2->animIndex;
-        XAnimDestroyNode(param_1,param_2);
-        XAnimCustomNodeInit(pXVar4,param_1->owner,(uint)param_2->animIndex,param_2,
-                            pXVar4->entries[uVar1].nodeType);
-        param_1->parametersDirty = true;
-        bVar3 = (param_2->state).flags;
+        uVar1 = info->animIndex;
+        XAnimDestroyNode(tree,info);
+        XAnimCustomNodeInit(anims,tree->owner,(uint)info->animIndex,info,
+                            anims->entries[uVar1].nodeType);
+        tree->parametersDirty = true;
+        bVar3 = (info->state).flags;
       }
-      (param_2->state).flags = bVar3 & 0xdf | 8;
+      (info->state).flags = bVar3 & 0xdf | 8;
     }
   }
   return;
@@ -2038,7 +2045,7 @@ void __cdecl XAnimCustomNodeRestart(XAnimTree *param_1,XAnimInfo *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl XAnimAllocateNodeMemory(XAnimTree *param_1,ulong64 param_2,ushort *param_3)
+bool __cdecl XAnimAllocateNodeMemory(XAnimTree *tree,ulong64 allocationSize,ushort *outInfoID)
 
 {
   bool bVar1;
@@ -2046,9 +2053,9 @@ bool __cdecl XAnimAllocateNodeMemory(XAnimTree *param_1,ulong64 param_2,ushort *
   
   ScopedCriticalSection::ScopedCriticalSection
             (&local_20,CRITSECT_XANIM_ALLOC,SCOPED_CRITSECT_NORMAL);
-  bVar1 = XAnimAllocInfoMemory(param_2,param_3);
+  bVar1 = XAnimAllocInfoMemory(allocationSize,outInfoID);
   if (bVar1) {
-    XAnimTrackInfoAllocation(param_1);
+    XAnimTrackInfoAllocation(tree);
   }
   ScopedCriticalSection::~ScopedCriticalSection(&local_20);
   return bVar1;
@@ -2076,50 +2083,50 @@ bool __cdecl XAnimAllocateNodeMemory(XAnimTree *param_1,ulong64 param_2,ushort *
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __cdecl
-XAnimCreateNode(XAnimNodeTypeID param_1,XAnimTree *param_2,XAnim_s *param_3,uint param_4,
-               ushort *param_5)
+XAnimCreateNode(XAnimNodeTypeID nodeType,XAnimTree *tree,XAnim_s *anims,uint animIndex,
+               ushort *outInfoID)
 
 {
-  XAnimOwner XVar1;
+  XAnimOwner owner;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  XAnimNodeTypeInfo *pXVar4;
-  XAnimInfo *pXVar5;
+  XAnimNodeTypeInfo *pXVar3;
+  XAnimInfo *animInfo;
   ScopedCriticalSection local_30;
   
-  if (param_5 == (ushort *)0x0) {
+  if (outInfoID == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x448,
                        ASSERT_TYPE_ASSERT,"(outInfoID != 0)","%s");
   }
-  XVar1 = param_2->owner;
-  if ((XVar1 == CLIENT) || ((*(byte *)&param_3->entries[param_4].field5_0x8 & 0x40) == 0)) {
-    bVar3 = false;
+  owner = tree->owner;
+  if ((owner == CLIENT) || ((*(byte *)&anims->entries[animIndex].field5_0x8 & 0x40) == 0)) {
+    bVar2 = false;
   }
   else {
-    bVar3 = true;
+    bVar2 = true;
   }
-  if ((0xfc < (byte)(param_1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) || (bVar3)) {
+  if ((0xfc < (byte)(nodeType - XANIM_NODE_TYPE_CUSTOM_BEGIN)) || (bVar2)) {
     ScopedCriticalSection::ScopedCriticalSection
               (&local_30,CRITSECT_XANIM_ALLOC,SCOPED_CRITSECT_NORMAL);
-    bVar3 = XAnimAllocInfoMemory(0x60,param_5);
-    if (bVar3) {
-      XAnimTrackInfoAllocation(param_2);
+    bVar2 = XAnimAllocInfoMemory(0x60,outInfoID);
+    if (bVar2) {
+      XAnimTrackInfoAllocation(tree);
     }
     ScopedCriticalSection::~ScopedCriticalSection(&local_30);
   }
   else {
-    pXVar4 = XAnimTypeRegistry_GetNodeTypeInfo(&s_xAnimTypeRegistry,param_1);
-    bVar2 = XAnimAllocateNodeMemory(param_2,(ulonglong)pXVar4->nodeAllocationSize,param_5);
-    bVar3 = false;
-    if (bVar2) {
-      pXVar5 = XAnimGetAnimInfo(*param_5);
-      XAnimCustomNodeInit(param_3,XVar1,param_4,pXVar5,param_1);
-      param_2->parametersDirty = true;
-      bVar3 = true;
+    pXVar3 = XAnimTypeRegistry_GetNodeTypeInfo(&s_xAnimTypeRegistry,nodeType);
+    bVar1 = XAnimAllocateNodeMemory(tree,(ulonglong)pXVar3->nodeAllocationSize,outInfoID);
+    bVar2 = false;
+    if (bVar1) {
+      animInfo = XAnimGetAnimInfo(*outInfoID);
+      XAnimCustomNodeInit(anims,owner,animIndex,animInfo,nodeType);
+      tree->parametersDirty = true;
+      bVar2 = true;
     }
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -2143,7 +2150,7 @@ XAnimCreateNode(XAnimNodeTypeID param_1,XAnimTree *param_2,XAnim_s *param_3,uint
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-void __cdecl XAnimDestroyNode(XAnimTree *param_1,XAnimInfo *param_2)
+void __cdecl XAnimDestroyNode(XAnimTree *tree,XAnimInfo *animInfo)
 
 {
   XAnimNodeTypeID XVar1;
@@ -2152,26 +2159,26 @@ void __cdecl XAnimDestroyNode(XAnimTree *param_1,XAnimInfo *param_2)
   XAnim_s *pXVar4;
   uint uVar5;
   
-  if (param_2 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x46e,
                        ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  bVar3 = XAnimShouldIgnoreClientOnlyNode(param_1,param_2);
+  bVar3 = XAnimShouldIgnoreClientOnlyNode(tree,animInfo);
   if (!bVar3) {
-    pXVar4 = XAnimGetSubTreeAnims(param_1,param_2->subTreeID);
+    pXVar4 = XAnimGetSubTreeAnims(tree,animInfo->subTreeID);
     if (pXVar4 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x476,
                          ASSERT_TYPE_ASSERT,"(anims)","%s");
     }
-    if (pXVar4->size <= (uint)param_2->animIndex) {
+    if (pXVar4->size <= (uint)animInfo->animIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x477,
                          ASSERT_TYPE_ASSERT,"( animInfo->animIndex ) < ( anims->size )",
                          "%s < %s\n\t%i, %i");
     }
-    XVar1 = pXVar4->entries[param_2->animIndex].nodeType;
+    XVar1 = pXVar4->entries[animInfo->animIndex].nodeType;
     if ((byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd) {
       uVar5 = XVar1 - 2;
       if (s_xAnimTypeRegistry.numNodeTypes <= uVar5) {
@@ -2183,7 +2190,7 @@ void __cdecl XAnimDestroyNode(XAnimTree *param_1,XAnimInfo *param_2)
       }
       p_Var2 = (s_xAnimTypeRegistry.nodeTypes[uVar5]->functions).destroy;
       if (p_Var2 != (_func___cdecl_void_void_ptr *)0x0) {
-        (*p_Var2)(param_2->pad +
+        (*p_Var2)(animInfo->pad +
                   ((ulonglong)s_xAnimTypeRegistry.nodeTypes[uVar5]->dataOffset - 0x12));
       }
     }
@@ -2212,7 +2219,7 @@ void __cdecl XAnimDestroyNode(XAnimTree *param_1,XAnimInfo *param_2)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimFindNodeTypeByName(scr_string_t param_1,XAnimNodeTypeID *param_2)
+bool __cdecl XAnimFindNodeTypeByName(scr_string_t nodeTypeName,XAnimNodeTypeID *outNodeTypeID)
 
 {
   uint uVar1;
@@ -2221,8 +2228,8 @@ bool __cdecl XAnimFindNodeTypeByName(scr_string_t param_1,XAnimNodeTypeID *param
   uVar2 = 0;
   if (s_xAnimTypeRegistry.numNodeTypes != 0) {
     do {
-      if (*s_xAnimTypeRegistry.nodeTypes[uVar2]->name == param_1) {
-        *param_2 = s_xAnimTypeRegistry.nodeTypes[uVar2]->nodeTypeID;
+      if (*s_xAnimTypeRegistry.nodeTypes[uVar2]->name == nodeTypeName) {
+        *outNodeTypeID = s_xAnimTypeRegistry.nodeTypes[uVar2]->nodeTypeID;
         return true;
       }
       uVar1 = (int)uVar2 + 1;
@@ -2252,12 +2259,12 @@ bool __cdecl XAnimFindNodeTypeByName(scr_string_t param_1,XAnimNodeTypeID *param
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-scr_string_t __cdecl XAnimGetCustomNodeName(XAnimNodeTypeID param_1)
+scr_string_t __cdecl XAnimGetCustomNodeName(XAnimNodeTypeID typeID)
 
 {
   uint uVar1;
   
-  uVar1 = XAnimTypeRegistry_GetNodeTypeIndexFromID(&s_xAnimTypeRegistry,param_1);
+  uVar1 = XAnimTypeRegistry_GetNodeTypeIndexFromID(&s_xAnimTypeRegistry,typeID);
   return *s_xAnimTypeRegistry.nodeTypes[uVar1]->name;
 }
 
@@ -2283,25 +2290,26 @@ scr_string_t __cdecl XAnimGetCustomNodeName(XAnimNodeTypeID param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 bool __cdecl
-XAnimFindCustomNodeParameter(XAnimNodeTypeID param_1,scr_string_t param_2,XAnimFieldType *param_3)
+XAnimFindCustomNodeParameter
+          (XAnimNodeTypeID nodeTypeID,scr_string_t parameterName,XAnimFieldType *outParameterType)
 
 {
   uint uVar1;
   XAnimField *pXVar2;
   uint uVar3;
   
-  if (0xfc < (byte)(param_1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
+  if (0xfc < (byte)(nodeTypeID - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x4a7,
                        ASSERT_TYPE_ASSERT,"(XAnimIsCustomNodeType( nodeTypeID ))","%s");
   }
-  if (param_2 != 0) {
-    if (0xfc < (byte)(param_1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
+  if (parameterName != 0) {
+    if (0xfc < (byte)(nodeTypeID - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x102,
                          ASSERT_TYPE_ASSERT,"(XAnimIsCustomNodeType( typeID ))","%s");
     }
-    if (s_xAnimTypeRegistry.numNodeTypes <= param_1 - 2) {
+    if (s_xAnimTypeRegistry.numNodeTypes <= nodeTypeID - 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x104,
                          ASSERT_TYPE_ASSERT,
@@ -2309,12 +2317,12 @@ XAnimFindCustomNodeParameter(XAnimNodeTypeID param_1,scr_string_t param_2,XAnimF
                          "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
     }
     uVar3 = 0;
-    uVar1 = (s_xAnimTypeRegistry.nodeTypes[param_1 - 2]->fields).numFields;
+    uVar1 = (s_xAnimTypeRegistry.nodeTypes[nodeTypeID - 2]->fields).numFields;
     if (uVar1 != 0) {
-      pXVar2 = (s_xAnimTypeRegistry.nodeTypes[param_1 - 2]->fields).fields;
+      pXVar2 = (s_xAnimTypeRegistry.nodeTypes[nodeTypeID - 2]->fields).fields;
       do {
-        if (*pXVar2[uVar3].name == param_2) {
-          *param_3 = pXVar2[uVar3].type;
+        if (*pXVar2[uVar3].name == parameterName) {
+          *outParameterType = pXVar2[uVar3].type;
           return true;
         }
         uVar3 = uVar3 + 1;
@@ -2347,52 +2355,52 @@ XAnimFindCustomNodeParameter(XAnimNodeTypeID param_1,scr_string_t param_2,XAnimF
 
 void __cdecl
 XAnimCustomNodeUpdate
-          (DObj *param_1,XAnimInfo *param_2,ushort param_3,float param_4,bool param_5,
-          XModelNameMap *param_6)
+          (DObj *obj,XAnimInfo *animInfo,ushort infoIndex,float dtime,bool isInstantInit,
+          XModelNameMap *modelNameMap)
 
 {
   uchar *puVar1;
   XAnimNodeTypeID XVar2;
   _func___cdecl_void_void_ptr_DObj_ptr_XAnimInfo_ptr_ushort_float_bool_XModelNameMap_ptr *p_Var3;
   bool bVar4;
-  XAnim_s *pXVar5;
-  uint uVar6;
+  XAnim_s *anims;
+  uint uVar5;
   
-  pXVar5 = XAnimGetSubTreeAnims(param_1->tree,param_2->subTreeID);
-  if (pXVar5 == (XAnim_s *)0x0) {
+  anims = XAnimGetSubTreeAnims(obj->tree,animInfo->subTreeID);
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x4c0,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (pXVar5->size <= (uint)param_2->animIndex) {
+  if (anims->size <= (uint)animInfo->animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x4c1,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( animInfo->animIndex ) < (unsigned)( anims->size )",
                        "animInfo->animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  bVar4 = XAnimIsCustomNode(pXVar5,param_2);
+  bVar4 = XAnimIsCustomNode(anims,animInfo);
   if (bVar4) {
-    puVar1 = &(param_2->state).flags;
+    puVar1 = &(animInfo->state).flags;
     *puVar1 = *puVar1 & 0xf7;
   }
-  bVar4 = XAnimShouldIgnoreClientOnlyNode(param_1->tree,param_2);
+  bVar4 = XAnimShouldIgnoreClientOnlyNode(obj->tree,animInfo);
   if ((!bVar4) &&
-     (XVar2 = pXVar5->entries[param_2->animIndex].nodeType,
+     (XVar2 = anims->entries[animInfo->animIndex].nodeType,
      (byte)(XVar2 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd)) {
-    uVar6 = XVar2 - 2;
-    if (s_xAnimTypeRegistry.numNodeTypes <= uVar6) {
+    uVar5 = XVar2 - 2;
+    if (s_xAnimTypeRegistry.numNodeTypes <= uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x125,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( index ) < (unsigned)( registry->numNodeTypes )",
                          "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
     }
-    p_Var3 = (s_xAnimTypeRegistry.nodeTypes[uVar6]->functions).update;
+    p_Var3 = (s_xAnimTypeRegistry.nodeTypes[uVar5]->functions).update;
     if (p_Var3 != (_func___cdecl_void_void_ptr_DObj_ptr_XAnimInfo_ptr_ushort_float_bool_XModelNameMap_ptr
                    *)0x0) {
-      (*p_Var3)(param_2->pad + ((ulonglong)s_xAnimTypeRegistry.nodeTypes[uVar6]->dataOffset - 0x12),
-                param_1,param_2,param_3,param_4,param_5,param_6);
+      (*p_Var3)(animInfo->pad + ((ulonglong)s_xAnimTypeRegistry.nodeTypes[uVar5]->dataOffset - 0x12)
+                ,obj,animInfo,infoIndex,dtime,isInstantInit,modelNameMap);
     }
   }
   return;
@@ -2404,7 +2412,8 @@ XAnimCustomNodeUpdate
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimCloneParameterValuesInternal(XAnimTree *param_1,XAnimTree *param_2,bool param_3)
+void __cdecl
+XAnimCloneParameterValuesInternal(XAnimTree *from,XAnimTree *to,bool fromServerToClient)
 
 {
   XAnimParameterType *pXVar1;
@@ -2416,14 +2425,14 @@ void __cdecl XAnimCloneParameterValuesInternal(XAnimTree *param_1,XAnimTree *par
   longlong lVar7;
   ulonglong uVar8;
   
-  uVar3 = param_1->anims->numGameParameters;
-  if (param_1->maxParameters != param_2->maxParameters) {
+  uVar3 = from->anims->numGameParameters;
+  if (from->maxParameters != to->maxParameters) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x4eb,
                        ASSERT_TYPE_ASSERT,"( from->maxParameters ) == ( to->maxParameters )",
                        "%s == %s\n\t%i, %i");
   }
-  if (param_1->maxParameters < param_1->anims->numGameParameters) {
+  if (from->maxParameters < from->anims->numGameParameters) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x4ec,
                        ASSERT_TYPE_ASSERT,
@@ -2435,9 +2444,9 @@ void __cdecl XAnimCloneParameterValuesInternal(XAnimTree *param_1,XAnimTree *par
   if (uVar3 != 0) {
     uVar8 = (ulonglong)uVar3;
     do {
-      pXVar4 = param_1->parameterValues;
-      pXVar5 = param_2->parameterValues;
-      if ((!param_3) ||
+      pXVar4 = from->parameterValues;
+      pXVar5 = to->parameterValues;
+      if ((!fromServerToClient) ||
          (((XVar2 = (&pXVar4->type)[lVar7], STRUCT_POINTER < XVar2 ||
            ((0x348U >> (XVar2 & 0x1f) & 1) == 0)) && (XVar2 != INVALID)))) {
         pvVar6 = ((XAnimParameterValue_u_8 *)(&pXVar4->type + lVar7 + 8))->structPointer;
@@ -2460,20 +2469,21 @@ void __cdecl XAnimCloneParameterValuesInternal(XAnimTree *param_1,XAnimTree *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimCloneParameterValuesFromServerToClient(XAnimTree *param_1,XAnimTree *param_2)
+void __cdecl
+XAnimCloneParameterValuesFromServerToClient(XAnimTree *serverTree,XAnimTree *clientTree)
 
 {
-  if (param_1->owner != SERVER) {
+  if (serverTree->owner != SERVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x509,
                        ASSERT_TYPE_ASSERT,"(serverTree->owner == XAnimOwner::SERVER)","%s");
   }
-  if (param_2->owner != CLIENT) {
+  if (clientTree->owner != CLIENT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x50a,
                        ASSERT_TYPE_ASSERT,"(clientTree->owner == XAnimOwner::CLIENT)","%s");
   }
-  XAnimCloneParameterValuesInternal(param_1,param_2,true);
+  XAnimCloneParameterValuesInternal(serverTree,clientTree,true);
   return;
 }
 
@@ -2483,10 +2493,10 @@ void __cdecl XAnimCloneParameterValuesFromServerToClient(XAnimTree *param_1,XAni
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimCloneParameterValues(XAnimTree *param_1,XAnimTree *param_2)
+void __cdecl XAnimCloneParameterValues(XAnimTree *from,XAnimTree *to)
 
 {
-  XAnimCloneParameterValuesInternal(param_1,param_2,false);
+  XAnimCloneParameterValuesInternal(from,to,false);
   return;
 }
 
@@ -2496,59 +2506,59 @@ void __cdecl XAnimCloneParameterValues(XAnimTree *param_1,XAnimTree *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimWriteParameterValues(XAnimTree *param_1,MemoryFile *param_2)
+void __cdecl XAnimWriteParameterValues(XAnimTree *tree,MemoryFile *memFile)
 
 {
   XAnimParameterType XVar1;
   ushort uVar2;
   XAnimParameterValue *pXVar3;
-  ulong64 uVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  uint *puVar7;
+  ulong64 byteCount;
+  ulonglong uVar4;
+  longlong lVar5;
+  uint *p;
   uint local_res8 [2];
   
-  uVar2 = param_1->anims->numGameParameters;
+  uVar2 = tree->anims->numGameParameters;
   local_res8[0] = (uint)uVar2;
-  MemFile_WriteData(param_2,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   if (uVar2 != 0) {
-    uVar5 = (ulonglong)uVar2;
-    lVar6 = 0;
+    uVar4 = (ulonglong)uVar2;
+    lVar5 = 0;
     do {
-      pXVar3 = param_1->parameterValues;
-      XVar1 = (&pXVar3->type)[lVar6];
+      pXVar3 = tree->parameterValues;
+      XVar1 = (&pXVar3->type)[lVar5];
       if (XVar1 == BOOL_VALUE) {
         local_res8[0]._0_1_ = 1;
 LAB_14198052d:
-        MemFile_WriteData(param_2,1,local_res8);
-        puVar7 = local_res8;
+        MemFile_WriteData(memFile,1,local_res8);
+        p = local_res8;
         local_res8[0] =
-             CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)&pXVar3->field3_0x8 + lVar6));
-        uVar4 = 1;
+             CONCAT31(local_res8[0]._1_3_,*(undefined1 *)((longlong)&pXVar3->field3_0x8 + lVar5));
+        byteCount = 1;
 LAB_141980555:
-        MemFile_WriteData(param_2,uVar4,puVar7);
+        MemFile_WriteData(memFile,byteCount,p);
       }
       else {
         if (XVar1 == BYTE_VALUE) {
           local_res8[0]._0_1_ = 2;
           goto LAB_14198052d;
         }
-        puVar7 = local_res8;
-        uVar4 = 1;
+        p = local_res8;
+        byteCount = 1;
         if (XVar1 == INT_VALUE) {
           local_res8[0] = CONCAT31(local_res8[0]._1_3_,5);
-          MemFile_WriteData(param_2,1,puVar7);
-          local_res8[0] = *(uint *)((longlong)&pXVar3->field3_0x8 + lVar6);
-          puVar7 = local_res8;
-          uVar4 = 4;
+          MemFile_WriteData(memFile,1,p);
+          local_res8[0] = *(uint *)((longlong)&pXVar3->field3_0x8 + lVar5);
+          p = local_res8;
+          byteCount = 4;
           goto LAB_141980555;
         }
         if (XVar1 != FLOAT_VALUE) {
           if (XVar1 == VEC3_VALUE) {
             local_res8[0] = CONCAT31(local_res8[0]._1_3_,4);
-            MemFile_WriteData(param_2,1,puVar7);
-            puVar7 = (uint *)((longlong)&pXVar3->field3_0x8 + lVar6);
-            uVar4 = 0xc;
+            MemFile_WriteData(memFile,1,p);
+            p = (uint *)((longlong)&pXVar3->field3_0x8 + lVar5);
+            byteCount = 0xc;
           }
           else {
             local_res8[0] = (uint)local_res8[0]._1_3_ << 8;
@@ -2556,14 +2566,14 @@ LAB_141980555:
           goto LAB_141980555;
         }
         local_res8[0] = CONCAT31(local_res8[0]._1_3_,3);
-        MemFile_WriteData(param_2,1,puVar7);
-        MemFile_WriteFloat(param_2,*(float *)((longlong)&pXVar3->field3_0x8 + lVar6));
+        MemFile_WriteData(memFile,1,p);
+        MemFile_WriteFloat(memFile,*(float *)((longlong)&pXVar3->field3_0x8 + lVar5));
       }
-      local_res8[0] = CONCAT31(local_res8[0]._1_3_,(&pXVar3->flags)[lVar6]);
-      MemFile_WriteData(param_2,1,local_res8);
-      lVar6 = lVar6 + 0x18;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      local_res8[0] = CONCAT31(local_res8[0]._1_3_,(&pXVar3->flags)[lVar5]);
+      MemFile_WriteData(memFile,1,local_res8);
+      lVar5 = lVar5 + 0x18;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   return;
 }
@@ -2574,7 +2584,7 @@ LAB_141980555:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimReadParameterValues(XAnimTree *param_1,MemoryFile *param_2)
+void __cdecl XAnimReadParameterValues(XAnimTree *tree,MemoryFile *memFile)
 
 {
   ushort uVar1;
@@ -2588,58 +2598,58 @@ void __cdecl XAnimReadParameterValues(XAnimTree *param_1,MemoryFile *param_2)
   uchar local_38 [4];
   undefined4 auStack_34 [3];
   
-  uVar1 = param_1->anims->numGameParameters;
-  MemFile_ReadData(param_2,4,local_res8);
+  uVar1 = tree->anims->numGameParameters;
+  MemFile_ReadData(memFile,4,local_res8);
   uVar4 = (ulonglong)local_res8[0];
   if (local_res8[0] <= uVar1) {
     if (local_res8[0] != 0) {
       lVar3 = 0;
       do {
-        pXVar2 = param_1->parameterValues;
-        MemFile_ReadData(param_2,1,local_res8);
+        pXVar2 = tree->parameterValues;
+        MemFile_ReadData(memFile,1,local_res8);
         switch((undefined1)local_res8[0]) {
         case 0:
           (&pXVar2->type)[lVar3] = INVALID;
           break;
         case 1:
           *(undefined2 *)(&pXVar2->type + lVar3) = 0xff01;
-          MemFile_ReadData(param_2,1,auStackX_18);
+          MemFile_ReadData(memFile,1,auStackX_18);
           *(undefined1 *)((longlong)&pXVar2->field3_0x8 + lVar3) = auStackX_18[0];
           break;
         case 2:
           *(undefined2 *)(&pXVar2->type + lVar3) = 0xff02;
-          MemFile_ReadData(param_2,1,auStackX_20);
+          MemFile_ReadData(memFile,1,auStackX_20);
           *(undefined1 *)((longlong)&pXVar2->field3_0x8 + lVar3) = auStackX_20[0];
           break;
         case 3:
           *(undefined2 *)(&pXVar2->type + lVar3) = 0xff05;
-          fVar5 = MemFile_ReadFloat(param_2);
+          fVar5 = MemFile_ReadFloat(memFile);
           *(float *)((longlong)&pXVar2->field3_0x8 + lVar3) = fVar5;
           break;
         case 4:
           *(undefined2 *)(&pXVar2->type + lVar3) = 0xff07;
-          fVar5 = MemFile_ReadFloat(param_2);
+          fVar5 = MemFile_ReadFloat(memFile);
           *(float *)((longlong)&pXVar2->field3_0x8 + lVar3) = fVar5;
-          fVar5 = MemFile_ReadFloat(param_2);
+          fVar5 = MemFile_ReadFloat(memFile);
           *(float *)((longlong)&pXVar2->field3_0x8 + lVar3 + 4) = fVar5;
-          fVar5 = MemFile_ReadFloat(param_2);
+          fVar5 = MemFile_ReadFloat(memFile);
           *(float *)((longlong)&pXVar2->field3_0x8 + lVar3 + 8) = fVar5;
           break;
         case 5:
           *(undefined2 *)(&pXVar2->type + lVar3) = 0xff04;
-          MemFile_ReadData(param_2,4,auStack_34);
+          MemFile_ReadData(memFile,4,auStack_34);
           *(undefined4 *)((longlong)&pXVar2->field3_0x8 + lVar3) = auStack_34[0];
           break;
         default:
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441b6880);
         }
-        MemFile_ReadData(param_2,1,local_38);
+        MemFile_ReadData(memFile,1,local_38);
         (&pXVar2->flags)[lVar3] = local_38[0];
         lVar3 = lVar3 + 0x18;
         uVar4 = uVar4 - 1;
       } while (uVar4 != 0);
     }
-    param_1->parametersDirty = true;
+    tree->parametersDirty = true;
     return;
   }
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441b6810);
@@ -2649,64 +2659,64 @@ void __cdecl XAnimReadParameterValues(XAnimTree *param_1,MemoryFile *param_2)
 
 // 141980090  XAnimWriteConstString  (xanim/xanim_node.cpp:1420)
 
-void __cdecl XAnimWriteConstString(MemoryFile *param_1,scr_string_t param_2)
+void __cdecl XAnimWriteConstString(MemoryFile *memFile,scr_string_t str)
 
 {
-  char *pcVar1;
+  char *string;
   
-  pcVar1 = SL_ConvertToString(param_2);
-  MemFile_WriteCString(param_1,pcVar1);
+  string = SL_ConvertToString(str);
+  MemFile_WriteCString(memFile,string);
   return;
 }
 
 
 // 1419800C0  XAnimWriteConstStringOfSize  (xanim/xanim_node.cpp:1429)
 
-void __cdecl XAnimWriteConstStringOfSize(MemoryFile *param_1,scr_string_t param_2)
+void __cdecl XAnimWriteConstStringOfSize(MemoryFile *memFile,scr_string_t str)
 
 {
-  uint uVar1;
-  char *pcVar2;
+  uint size;
+  char *string;
   uint local_res10 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x596,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_2 == 0) {
+  if (str == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x597,
                        ASSERT_TYPE_ASSERT,"(str != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  pcVar2 = SL_ConvertToString(param_2);
-  uVar1 = XAnimGetConstStringSize(param_2);
-  if (uVar1 == 0) {
+  string = SL_ConvertToString(str);
+  size = XAnimGetConstStringSize(str);
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x59b,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  local_res10[0] = uVar1;
-  MemFile_WriteData(param_1,4,local_res10);
-  MemFile_WriteCString(param_1,pcVar2,uVar1);
+  local_res10[0] = size;
+  MemFile_WriteData(memFile,4,local_res10);
+  MemFile_WriteCString(memFile,string,size);
   return;
 }
 
 
 // 14197DDB0  XAnimReadConstString  (xanim/xanim_node.cpp:1446)
 
-scr_string_t __cdecl XAnimReadConstString(MemoryFile *param_1)
+scr_string_t __cdecl XAnimReadConstString(MemoryFile *memFile)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
+  scr_string_t str;
+  char *str_00;
   
-  pcVar2 = MemFile_ReadCString(param_1);
-  if (pcVar2 != (char *)0x0) {
-    sVar1 = SL_GetString(pcVar2,0);
-    XAnimRegisterConstString(sVar1);
-    SL_RemoveRefToString(sVar1);
-    return sVar1;
+  str_00 = MemFile_ReadCString(memFile);
+  if (str_00 != (char *)0x0) {
+    str = SL_GetString(str_00,0);
+    XAnimRegisterConstString(str);
+    SL_RemoveRefToString(str);
+    return str;
   }
   return 0;
 }
@@ -2714,25 +2724,25 @@ scr_string_t __cdecl XAnimReadConstString(MemoryFile *param_1)
 
 // 14197DE00  XAnimReadConstStringOfSize  (xanim/xanim_node.cpp:1466)
 
-scr_string_t __cdecl XAnimReadConstStringOfSize(MemoryFile *param_1)
+scr_string_t __cdecl XAnimReadConstStringOfSize(MemoryFile *memFile)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
+  scr_string_t str;
+  char *str_00;
   uint local_res10 [6];
   
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   if (local_res10[0] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5be,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  pcVar2 = MemFile_ReadCString(param_1,local_res10[0]);
-  if (pcVar2 != (char *)0x0) {
-    sVar1 = SL_GetStringOfSize(pcVar2,0,(ulonglong)local_res10[0],4);
-    XAnimRegisterConstString(sVar1,local_res10[0]);
-    SL_RemoveRefToString(sVar1);
-    return sVar1;
+  str_00 = MemFile_ReadCString(memFile,local_res10[0]);
+  if (str_00 != (char *)0x0) {
+    str = SL_GetStringOfSize(str_00,0,(ulonglong)local_res10[0],4);
+    XAnimRegisterConstString(str,local_res10[0]);
+    SL_RemoveRefToString(str);
+    return str;
   }
   return 0;
 }
@@ -2743,10 +2753,10 @@ scr_string_t __cdecl XAnimReadConstStringOfSize(MemoryFile *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-ushort __cdecl XAnimGetNumGameParameters(XAnim_s *param_1)
+ushort __cdecl XAnimGetNumGameParameters(XAnim_s *anims)
 
 {
-  return param_1->numGameParameters;
+  return anims->numGameParameters;
 }
 
 
@@ -2755,16 +2765,16 @@ ushort __cdecl XAnimGetNumGameParameters(XAnim_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSetNumGameParameters(XAnim_s *param_1,ushort param_2)
+void __cdecl XAnimSetNumGameParameters(XAnim_s *anims,ushort numParameters)
 
 {
-  if (param_1->maxGameParameters < param_2) {
+  if (anims->maxGameParameters < numParameters) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5e3,
                        ASSERT_TYPE_ASSERT,"( numParameters ) <= ( anims->maxGameParameters )",
                        "numParameters not in [0, anims->maxGameParameters]\n\t%u not in [0, %u]");
   }
-  param_1->numGameParameters = param_2;
+  anims->numGameParameters = numParameters;
   return;
 }
 
@@ -2774,12 +2784,12 @@ void __cdecl XAnimSetNumGameParameters(XAnim_s *param_1,ushort param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSetGameParameterName(XAnim_s *param_1,ushort param_2,scr_string_t *param_3)
+void __cdecl XAnimSetGameParameterName(XAnim_s *anims,ushort parameterIndex,scr_string_t *name)
 
 {
   int iVar1;
   
-  if (param_1->numGameParameters <= param_2) {
+  if (anims->numGameParameters <= parameterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5ea,
                        ASSERT_TYPE_ASSERT,
@@ -2787,23 +2797,23 @@ void __cdecl XAnimSetGameParameterName(XAnim_s *param_1,ushort param_2,scr_strin
                        "parameterIndex doesn\'t index anims->numGameParameters\n\t%i not in [0, %i)"
                       );
   }
-  if (*param_3 == 0) {
+  if (*name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5eb,
                        ASSERT_TYPE_ASSERT,"(*name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar1 = SL_IsLowercaseString(*param_3);
+  iVar1 = SL_IsLowercaseString(*name);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5ed,
                        ASSERT_TYPE_ASSERT,"(SL_IsLowercaseString( *name ))","%s");
   }
-  if (param_1->gameParameterNames == (scr_string_t **)0x0) {
+  if (anims->gameParameterNames == (scr_string_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5ef,
                        ASSERT_TYPE_ASSERT,"(anims->gameParameterNames != 0)","%s");
   }
-  param_1->gameParameterNames[param_2] = param_3;
+  anims->gameParameterNames[parameterIndex] = name;
   return;
 }
 
@@ -2813,7 +2823,7 @@ void __cdecl XAnimSetGameParameterName(XAnim_s *param_1,ushort param_2,scr_strin
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimSetGameParameterNames(XAnim_s *param_1,scr_string_t **param_2,ushort param_3)
+void __cdecl XAnimSetGameParameterNames(XAnim_s *anims,scr_string_t **names,ushort numParameters)
 
 {
   scr_string_t *psVar1;
@@ -2822,24 +2832,24 @@ void __cdecl XAnimSetGameParameterNames(XAnim_s *param_1,scr_string_t **param_2,
   ulonglong uVar5;
   ulonglong uVar4;
   
-  if (param_1->maxGameParameters < param_3) {
+  if (anims->maxGameParameters < numParameters) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5f7,
                        ASSERT_TYPE_ASSERT,"( numParameters ) <= ( anims->maxGameParameters )",
                        "numParameters not in [0, anims->maxGameParameters]\n\t%u not in [0, %u]");
   }
-  if (param_1->gameParameterNames == (scr_string_t **)0x0) {
+  if (anims->gameParameterNames == (scr_string_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5f8,
                        ASSERT_TYPE_ASSERT,"(anims->gameParameterNames != 0)","%s");
   }
   uVar4 = 0;
-  param_1->numGameParameters = param_3;
+  anims->numGameParameters = numParameters;
   uVar5 = uVar4;
-  if (param_3 != 0) {
+  if (numParameters != 0) {
     do {
-      psVar1 = *(scr_string_t **)(uVar5 + (longlong)param_2);
-      if (param_1->numGameParameters <= (ushort)uVar4) {
+      psVar1 = *(scr_string_t **)(uVar5 + (longlong)names);
+      if (anims->numGameParameters <= (ushort)uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5ea,
                            ASSERT_TYPE_ASSERT,
@@ -2859,16 +2869,16 @@ void __cdecl XAnimSetGameParameterNames(XAnim_s *param_1,scr_string_t **param_2,
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5ed,
                            ASSERT_TYPE_ASSERT,"(SL_IsLowercaseString( *name ))","%s");
       }
-      if (param_1->gameParameterNames == (scr_string_t **)0x0) {
+      if (anims->gameParameterNames == (scr_string_t **)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x5ef,
                            ASSERT_TYPE_ASSERT,"(anims->gameParameterNames != 0)","%s");
       }
       uVar3 = (ushort)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-      *(scr_string_t **)(uVar5 + (longlong)param_1->gameParameterNames) = psVar1;
+      *(scr_string_t **)(uVar5 + (longlong)anims->gameParameterNames) = psVar1;
       uVar5 = uVar5 + 8;
-    } while (uVar3 < param_3);
+    } while (uVar3 < numParameters);
   }
   return;
 }
@@ -2880,27 +2890,27 @@ void __cdecl XAnimSetGameParameterNames(XAnim_s *param_1,scr_string_t **param_2,
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-XAnimFindGameParameterIndexByName(XAnim_s *param_1,scr_string_t param_2,ushort *param_3)
+XAnimFindGameParameterIndexByName(XAnim_s *anims,scr_string_t name,ushort *outParameterIndex)
 
 {
   int iVar1;
   scr_string_t **ppsVar2;
   ushort uVar3;
   
-  iVar1 = SL_IsLowercaseString(param_2);
+  iVar1 = SL_IsLowercaseString(name);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x609,
                        ASSERT_TYPE_ASSERT,"(SL_IsLowercaseString( name ))","%s");
   }
-  if (param_1->gameParameterNames == (scr_string_t **)0x0) {
+  if (anims->gameParameterNames == (scr_string_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x60b,
                        ASSERT_TYPE_ASSERT,"(anims->gameParameterNames != 0)","%s");
   }
   uVar3 = 0;
-  if (param_1->numGameParameters != 0) {
-    ppsVar2 = param_1->gameParameterNames;
+  if (anims->numGameParameters != 0) {
+    ppsVar2 = anims->gameParameterNames;
     do {
       if (*ppsVar2[uVar3] == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2909,13 +2919,13 @@ XAnimFindGameParameterIndexByName(XAnim_s *param_1,scr_string_t param_2,ushort *
                            "(*anims->gameParameterNames[gameParameterIndex] != ( static_cast< scr_string_t >( 0 ) ))"
                            ,"%s");
       }
-      ppsVar2 = param_1->gameParameterNames;
-      if (*ppsVar2[uVar3] == param_2) {
-        *param_3 = uVar3;
+      ppsVar2 = anims->gameParameterNames;
+      if (*ppsVar2[uVar3] == name) {
+        *outParameterIndex = uVar3;
         return true;
       }
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_1->numGameParameters);
+    } while (uVar3 < anims->numGameParameters);
   }
   return false;
 }
@@ -2941,7 +2951,7 @@ XAnimFindGameParameterIndexByName(XAnim_s *param_1,scr_string_t param_2,ushort *
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CheckFieldIsNotBound(XAnim_s *param_1,uint param_2,XAnimField *param_3)
+void __cdecl CheckFieldIsNotBound(XAnim_s *anims,uint animIndex,XAnimField *field)
 
 {
   XAnimNodeTypeID XVar1;
@@ -2949,23 +2959,23 @@ void __cdecl CheckFieldIsNotBound(XAnim_s *param_1,uint param_2,XAnimField *para
   uint uVar3;
   ulonglong uVar4;
   
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x622,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
   uVar4 = 0;
-  if (param_1->numBindings != 0) {
+  if (anims->numBindings != 0) {
     do {
-      if (param_1->bindings[uVar4].destAnimIndex == param_2) {
-        if (0xffff < param_3->offset) {
+      if (anims->bindings[uVar4].destAnimIndex == animIndex) {
+        if (0xffff < field->offset) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        if (param_1->bindings[uVar4].destParameterOffset == (ushort)param_3->offset) {
-          XVar1 = param_1->entries[param_2].nodeType;
+        if (anims->bindings[uVar4].destParameterOffset == (ushort)field->offset) {
+          XVar1 = anims->entries[animIndex].nodeType;
           if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x122,
@@ -2980,7 +2990,7 @@ void __cdecl CheckFieldIsNotBound(XAnim_s *param_1,uint param_2,XAnimField *para
                                "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
           }
           pXVar2 = s_xAnimTypeRegistry.nodeTypes[uVar3];
-          SL_ConvertToString(*param_3->name);
+          SL_ConvertToString(*field->name);
           XVar1 = pXVar2->nodeTypeID;
           if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
@@ -3005,7 +3015,7 @@ void __cdecl CheckFieldIsNotBound(XAnim_s *param_1,uint param_2,XAnimField *para
       }
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-    } while (uVar3 < param_1->numBindings);
+    } while (uVar3 < anims->numBindings);
   }
   return;
 }
@@ -3018,35 +3028,35 @@ void __cdecl CheckFieldIsNotBound(XAnim_s *param_1,uint param_2,XAnimField *para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 XAnimParameterBinding * __cdecl
-AddNodeParameterBinding(XAnim_s *param_1,XAnimBindingType param_2,uint param_3,XAnimField *param_4)
+AddNodeParameterBinding(XAnim_s *anims,XAnimBindingType type,uint animIndex,XAnimField *nodeField)
 
 {
   XAnimParameterBinding *pXVar1;
   ushort uVar2;
   
-  if (param_1->size <= param_3) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x637,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  if ((uint)param_1->maxBindings < param_1->numBindings + 1) {
-    XAnimGetAnimTreeDebugName(param_1);
+  if ((uint)anims->maxBindings < anims->numBindings + 1) {
+    XAnimGetAnimTreeDebugName(anims);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x638,
                        ASSERT_TYPE_ASSERT,"(anims->numBindings + 1 <= anims->maxBindings)",
                        "%s\n\tMax anim parameter bindings (%d) reached for anim tree \'%s\'. If this is the viewmodel, do you need to increase MAX_WEAP_ANIM_TREE_BINDINGS ?"
                       );
   }
-  pXVar1 = param_1->bindings + param_1->numBindings;
-  param_1->numBindings = param_1->numBindings + 1;
-  pXVar1->type = param_2;
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_3);
+  pXVar1 = anims->bindings + anims->numBindings;
+  anims->numBindings = anims->numBindings + 1;
+  pXVar1->type = type;
+  uVar2 = truncate_cast<unsigned_short,unsigned_int>(animIndex);
   pXVar1->destAnimIndex = uVar2;
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_4->offset);
+  uVar2 = truncate_cast<unsigned_short,unsigned_int>(nodeField->offset);
   pXVar1->destParameterOffset = uVar2;
-  pXVar1->destParameterSize = param_4->size;
-  param_1->dirtyBindings = true;
+  pXVar1->destParameterSize = nodeField->size;
+  anims->dirtyBindings = true;
   return pXVar1;
 }
 
@@ -3073,7 +3083,8 @@ AddNodeParameterBinding(XAnim_s *param_1,XAnimBindingType param_2,uint param_3,X
 
 bool __cdecl
 XAnimBindGameParameterToNodeParameterInternal
-          (XAnim_s *param_1,uint param_2,ushort param_3,scr_string_t param_4,scr_string_t param_5)
+          (XAnim_s *anims,uint animIndex,ushort gameParameterIndex,
+          scr_string_t gameParameterFieldName,scr_string_t nodeParameterName)
 
 {
   XAnimNodeTypeID XVar1;
@@ -3081,9 +3092,9 @@ XAnimBindGameParameterToNodeParameterInternal
   XAnimParameterBinding *pXVar3;
   uint uVar4;
   uint uVar5;
-  XAnimField *pXVar6;
+  XAnimField *field;
   
-  if (param_1->numGameParameters <= param_3) {
+  if (anims->numGameParameters <= gameParameterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x650,
                        ASSERT_TYPE_ASSERT,
@@ -3091,13 +3102,13 @@ XAnimBindGameParameterToNodeParameterInternal
                        "gameParameterIndex doesn\'t index anims->numGameParameters\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x651,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  XVar1 = param_1->entries[param_2].nodeType;
+  XVar1 = anims->entries[animIndex].nodeType;
   if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x102,
@@ -3115,24 +3126,24 @@ XAnimBindGameParameterToNodeParameterInternal
   uVar2 = (s_xAnimTypeRegistry.nodeTypes[uVar5]->fields).numFields;
   if (uVar2 != 0) {
     do {
-      pXVar6 = (s_xAnimTypeRegistry.nodeTypes[uVar5]->fields).fields + uVar4;
-      if (*pXVar6->name == param_5) {
-        CheckFieldIsNotBound(param_1,param_2,pXVar6);
-        pXVar3 = AddNodeParameterBinding(param_1,DYNAMIC,param_2,pXVar6);
-        (pXVar3->field4_0x8).dynamic.fieldName = param_4;
-        if (0xff < param_3) {
+      field = (s_xAnimTypeRegistry.nodeTypes[uVar5]->fields).fields + uVar4;
+      if (*field->name == nodeParameterName) {
+        CheckFieldIsNotBound(anims,animIndex,field);
+        pXVar3 = AddNodeParameterBinding(anims,DYNAMIC,animIndex,field);
+        (pXVar3->field4_0x8).dynamic.fieldName = gameParameterFieldName;
+        if (0xff < gameParameterIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        (pXVar3->field4_0x8).dynamic.sourceParameterIndex = param_3 & 0xff;
+        (pXVar3->field4_0x8).dynamic.sourceParameterIndex = gameParameterIndex & 0xff;
         return true;
       }
       uVar4 = uVar4 + 1;
     } while (uVar4 < uVar2);
   }
-  SL_ConvertToString(param_5);
-  XVar1 = param_1->entries[param_2].nodeType;
+  SL_ConvertToString(nodeParameterName);
+  XVar1 = anims->entries[animIndex].nodeType;
   if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x102,
@@ -3161,12 +3172,13 @@ XAnimBindGameParameterToNodeParameterInternal
 
 bool __cdecl
 XAnimBindGameParameterToNodeParameterByIndex
-          (XAnim_s *param_1,uint param_2,ushort param_3,scr_string_t param_4)
+          (XAnim_s *anims,uint animIndex,ushort gameParameterIndex,scr_string_t nodeParameterName)
 
 {
   bool bVar1;
   
-  bVar1 = XAnimBindGameParameterToNodeParameterInternal(param_1,param_2,param_3,0,param_4);
+  bVar1 = XAnimBindGameParameterToNodeParameterInternal
+                    (anims,animIndex,gameParameterIndex,0,nodeParameterName);
   return bVar1;
 }
 
@@ -3178,20 +3190,22 @@ XAnimBindGameParameterToNodeParameterByIndex
 
 bool __cdecl
 XAnimBindGameParameterToNodeParameterByName
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,scr_string_t param_4)
+          (XAnim_s *anims,uint animIndex,scr_string_t gameParameterName,
+          scr_string_t nodeParameterName)
 
 {
   bool bVar1;
   ushort local_18 [8];
   
-  bVar1 = XAnimFindGameParameterIndexByName(param_1,param_3,local_18);
+  bVar1 = XAnimFindGameParameterIndexByName(anims,gameParameterName,local_18);
   if (!bVar1) {
-    SL_ConvertToString(param_3);
+    SL_ConvertToString(gameParameterName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x670,
                        ASSERT_TYPE_ASSERT,"","missing game parameter \'%s\'");
   }
-  bVar1 = XAnimBindGameParameterToNodeParameterInternal(param_1,param_2,local_18[0],0,param_4);
+  bVar1 = XAnimBindGameParameterToNodeParameterInternal
+                    (anims,animIndex,local_18[0],0,nodeParameterName);
   return bVar1;
 }
 
@@ -3218,7 +3232,8 @@ XAnimBindGameParameterToNodeParameterByName
 
 bool __cdecl
 XAnimBindGameParameterFieldToNodeParameterByIndex
-          (XAnim_s *param_1,uint param_2,ushort param_3,scr_string_t param_4,scr_string_t param_5)
+          (XAnim_s *anims,uint animIndex,ushort gameParameterIndex,
+          scr_string_t gameParameterFieldName,scr_string_t nodeParameterName)
 
 {
   XAnimNodeTypeID XVar1;
@@ -3226,9 +3241,9 @@ XAnimBindGameParameterFieldToNodeParameterByIndex
   XAnimParameterBinding *pXVar3;
   uint uVar4;
   uint uVar5;
-  XAnimField *pXVar6;
+  XAnimField *field;
   
-  if (param_1->numGameParameters <= param_3) {
+  if (anims->numGameParameters <= gameParameterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x650,
                        ASSERT_TYPE_ASSERT,
@@ -3236,13 +3251,13 @@ XAnimBindGameParameterFieldToNodeParameterByIndex
                        "gameParameterIndex doesn\'t index anims->numGameParameters\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x651,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  XVar1 = param_1->entries[param_2].nodeType;
+  XVar1 = anims->entries[animIndex].nodeType;
   if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x102,
@@ -3260,24 +3275,24 @@ XAnimBindGameParameterFieldToNodeParameterByIndex
   uVar2 = (s_xAnimTypeRegistry.nodeTypes[uVar5]->fields).numFields;
   if (uVar2 != 0) {
     do {
-      pXVar6 = (s_xAnimTypeRegistry.nodeTypes[uVar5]->fields).fields + uVar4;
-      if (*pXVar6->name == param_5) {
-        CheckFieldIsNotBound(param_1,param_2,pXVar6);
-        pXVar3 = AddNodeParameterBinding(param_1,DYNAMIC,param_2,pXVar6);
-        (pXVar3->field4_0x8).dynamic.fieldName = param_4;
-        if (0xff < param_3) {
+      field = (s_xAnimTypeRegistry.nodeTypes[uVar5]->fields).fields + uVar4;
+      if (*field->name == nodeParameterName) {
+        CheckFieldIsNotBound(anims,animIndex,field);
+        pXVar3 = AddNodeParameterBinding(anims,DYNAMIC,animIndex,field);
+        (pXVar3->field4_0x8).dynamic.fieldName = gameParameterFieldName;
+        if (0xff < gameParameterIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        (pXVar3->field4_0x8).dynamic.sourceParameterIndex = param_3 & 0xff;
+        (pXVar3->field4_0x8).dynamic.sourceParameterIndex = gameParameterIndex & 0xff;
         return true;
       }
       uVar4 = uVar4 + 1;
     } while (uVar4 < uVar2);
   }
-  SL_ConvertToString(param_5);
-  XVar1 = param_1->entries[param_2].nodeType;
+  SL_ConvertToString(nodeParameterName);
+  XVar1 = anims->entries[animIndex].nodeType;
   if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x102,
@@ -3306,22 +3321,22 @@ XAnimBindGameParameterFieldToNodeParameterByIndex
 
 bool __cdecl
 XAnimBindGameParameterFieldToNodeParameterByName
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,scr_string_t param_4,
-          scr_string_t param_5)
+          (XAnim_s *anims,uint animIndex,scr_string_t gameParameterName,
+          scr_string_t gameParameterFieldName,scr_string_t nodeParameterName)
 
 {
   bool bVar1;
   ushort local_18 [8];
   
-  bVar1 = XAnimFindGameParameterIndexByName(param_1,param_3,local_18);
+  bVar1 = XAnimFindGameParameterIndexByName(anims,gameParameterName,local_18);
   if (!bVar1) {
-    SL_ConvertToString(param_3);
+    SL_ConvertToString(gameParameterName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x684,
                        ASSERT_TYPE_ASSERT,"","missing game parameter \'%s\'");
   }
-  bVar1 = XAnimBindGameParameterToNodeParameterInternal(param_1,param_2,local_18[0],param_4,param_5)
-  ;
+  bVar1 = XAnimBindGameParameterToNodeParameterInternal
+                    (anims,animIndex,local_18[0],gameParameterFieldName,nodeParameterName);
   return bVar1;
 }
 
@@ -3346,7 +3361,7 @@ XAnimBindGameParameterFieldToNodeParameterByName
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimCustomNodePostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimCustomNodePostParse(XAnim_s *anims,uint animIndex)
 
 {
   XAnimNodeTypeID XVar1;
@@ -3354,18 +3369,18 @@ bool __cdecl XAnimCustomNodePostParse(XAnim_s *param_1,uint param_2)
   bool bVar2;
   uint uVar3;
   
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x68d,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x68e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  XVar1 = param_1->entries[param_2].nodeType;
+  XVar1 = anims->entries[animIndex].nodeType;
   if ((byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd) {
     uVar3 = XVar1 - 2;
     if (s_xAnimTypeRegistry.numNodeTypes <= uVar3) {
@@ -3379,7 +3394,7 @@ bool __cdecl XAnimCustomNodePostParse(XAnim_s *param_1,uint param_2)
     if (UNRECOVERED_JUMPTABLE != (_func___cdecl_bool_XAnim_s_ptr_uint *)0x0) {
                     /* WARNING: Could not emulate address calculation at 0x00014197b979 */
                     /* WARNING: Treating indirect jump as call */
-      bVar2 = (*UNRECOVERED_JUMPTABLE)(param_1,param_2);
+      bVar2 = (*UNRECOVERED_JUMPTABLE)(anims,animIndex);
       return bVar2;
     }
   }
@@ -3409,8 +3424,8 @@ bool __cdecl XAnimCustomNodePostParse(XAnim_s *param_1,uint param_2)
 
 bool __cdecl
 XAnimCustomNodePrintDebugInfo
-          (XAnimTree *param_1,XAnim_s *param_2,XAnimInfo *param_3,char *param_4,int param_5,
-          int param_6,int *param_7)
+          (XAnimTree *tree,XAnim_s *anims,XAnimInfo *info,char *buffer,int bufferSize,int depth,
+          int *inoutBufferPos)
 
 {
   XAnimNodeTypeID XVar1;
@@ -3419,43 +3434,43 @@ XAnimCustomNodePrintDebugInfo
   void *pvVar4;
   uint uVar5;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x6a5,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_2 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x6a6,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_3 == (XAnimInfo *)0x0) {
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x6a7,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x6a8,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_7 == (int *)0x0) {
+  if (inoutBufferPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x6a9,
                        ASSERT_TYPE_ASSERT,"(inoutBufferPos)","%s");
   }
-  bVar3 = XAnimIsCustomNode(param_2,param_3);
+  bVar3 = XAnimIsCustomNode(anims,info);
   if (bVar3) {
-    bVar3 = XAnimShouldIgnoreClientOnlyNode(param_1,param_3);
+    bVar3 = XAnimShouldIgnoreClientOnlyNode(tree,info);
     if (!bVar3) {
-      if (param_2->size <= (uint)param_3->animIndex) {
+      if (anims->size <= (uint)info->animIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x19a,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( animInfo->animIndex ) < (unsigned)( anims->size )",
                            "animInfo->animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
       }
-      XVar1 = param_2->entries[param_3->animIndex].nodeType;
+      XVar1 = anims->entries[info->animIndex].nodeType;
       if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x122,
@@ -3476,8 +3491,8 @@ XAnimCustomNodePrintDebugInfo
       }
       p_Var2 = (s_xAnimTypeRegistry.nodeTypes[uVar5]->functions).printDebug;
       if (p_Var2 != (_func___cdecl_void_void_ptr_XAnimInfo_ptr_char_ptr_int_int_int_ptr *)0x0) {
-        pvVar4 = XAnimGetCustomNodeData(param_2,param_3,(uint)param_3->animIndex);
-        (*p_Var2)(pvVar4,param_3,param_4,param_5,param_6,param_7);
+        pvVar4 = XAnimGetCustomNodeData(anims,info,(uint)info->animIndex);
+        (*p_Var2)(pvVar4,info,buffer,bufferSize,depth,inoutBufferPos);
       }
     }
   }
@@ -3507,8 +3522,8 @@ XAnimCustomNodePrintDebugInfo
 
 bool __cdecl
 SetConstantNodeParameterByName
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,void *param_4,ulong64 param_5,
-          XAnimFieldType param_6)
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeFieldName,void *value,ulong64 valueSize,
+          XAnimFieldType expectedFieldType)
 
 {
   XAnimNodeTypeID XVar1;
@@ -3516,15 +3531,15 @@ SetConstantNodeParameterByName
   XAnimParameterBinding *pXVar3;
   uint uVar4;
   uint uVar5;
-  XAnimField *pXVar6;
+  XAnimField *field;
   
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x6c5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  if (0xc < param_5) {
+  if (0xc < valueSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x6c6,
                        ASSERT_TYPE_ASSERT,
@@ -3532,7 +3547,7 @@ SetConstantNodeParameterByName
                        "valueSize not in [0, sizeof( binding->constant.rawBytes )]\n\t%u not in [0, %u]"
                       );
   }
-  XVar1 = param_1->entries[param_2].nodeType;
+  XVar1 = anims->entries[animIndex].nodeType;
   if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x102,
@@ -3550,23 +3565,23 @@ SetConstantNodeParameterByName
   uVar2 = (s_xAnimTypeRegistry.nodeTypes[uVar5]->fields).numFields;
   if (uVar2 != 0) {
     do {
-      pXVar6 = (s_xAnimTypeRegistry.nodeTypes[uVar5]->fields).fields + uVar4;
-      if (*pXVar6->name == param_3) {
-        CheckFieldIsNotBound(param_1,param_2,pXVar6);
-        if (pXVar6->type != param_6) {
+      field = (s_xAnimTypeRegistry.nodeTypes[uVar5]->fields).fields + uVar4;
+      if (*field->name == nodeFieldName) {
+        CheckFieldIsNotBound(anims,animIndex,field);
+        if (field->type != expectedFieldType) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x6d1,
                              ASSERT_TYPE_ASSERT,"(nodeField->type == expectedFieldType)","%s");
         }
-        pXVar3 = AddNodeParameterBinding(param_1,CONSTANT,param_2,pXVar6);
-        memcpy(&pXVar3->field4_0x8,param_4,param_5);
+        pXVar3 = AddNodeParameterBinding(anims,CONSTANT,animIndex,field);
+        memcpy(&pXVar3->field4_0x8,value,valueSize);
         return true;
       }
       uVar4 = uVar4 + 1;
     } while (uVar4 < uVar2);
   }
-  SL_ConvertToString(param_3);
-  XVar1 = param_1->entries[param_2].nodeType;
+  SL_ConvertToString(nodeFieldName);
+  XVar1 = anims->entries[animIndex].nodeType;
   if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x102,
@@ -3594,14 +3609,15 @@ SetConstantNodeParameterByName
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 bool __cdecl
-XAnimBindBoolToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,bool param_4)
+XAnimBindBoolToNodeParameter
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,bool value)
 
 {
   bool bVar1;
   undefined1 local_res20 [8];
   
-  local_res20[0] = param_4;
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,local_res20,1,BOOL);
+  local_res20[0] = value;
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,local_res20,1,BOOL);
   return bVar1;
 }
 
@@ -3613,14 +3629,15 @@ XAnimBindBoolToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 bool __cdecl
-XAnimBindByteToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,uchar param_4)
+XAnimBindByteToNodeParameter
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,uchar value)
 
 {
   bool bVar1;
   uchar local_res20 [8];
   
-  local_res20[0] = param_4;
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,local_res20,1,BYTE);
+  local_res20[0] = value;
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,local_res20,1,BYTE);
   return bVar1;
 }
 
@@ -3632,14 +3649,15 @@ XAnimBindByteToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 bool __cdecl
-XAnimBindUInt16ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,ushort param_4)
+XAnimBindUInt16ToNodeParameter
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,ushort value)
 
 {
   bool bVar1;
   ushort local_res20 [4];
   
-  local_res20[0] = param_4;
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,local_res20,2,USHORT);
+  local_res20[0] = value;
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,local_res20,2,USHORT);
   return bVar1;
 }
 
@@ -3651,14 +3669,15 @@ XAnimBindUInt16ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 bool __cdecl
-XAnimBindInt16ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,short param_4)
+XAnimBindInt16ToNodeParameter
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,short value)
 
 {
   bool bVar1;
   short local_res20 [4];
   
-  local_res20[0] = param_4;
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,local_res20,2,SHORT);
+  local_res20[0] = value;
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,local_res20,2,SHORT);
   return bVar1;
 }
 
@@ -3670,14 +3689,15 @@ XAnimBindInt16ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 bool __cdecl
-XAnimBindFloatToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,float param_4)
+XAnimBindFloatToNodeParameter
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,float value)
 
 {
   bool bVar1;
   float local_res20 [2];
   
-  local_res20[0] = param_4;
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,local_res20,4,FLOAT);
+  local_res20[0] = value;
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,local_res20,4,FLOAT);
   return bVar1;
 }
 
@@ -3689,12 +3709,13 @@ XAnimBindFloatToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 bool __cdecl
-XAnimBindVec2ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,vec2_t *param_4)
+XAnimBindVec2ToNodeParameter
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,vec2_t *value)
 
 {
   bool bVar1;
   
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,param_4,8,VEC2);
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,value,8,VEC2);
   return bVar1;
 }
 
@@ -3706,12 +3727,13 @@ XAnimBindVec2ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 bool __cdecl
-XAnimBindVec3ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,vec3_t *param_4)
+XAnimBindVec3ToNodeParameter
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,vec3_t *value)
 
 {
   bool bVar1;
   
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,param_4,0xc,VEC3);
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,value,0xc,VEC3);
   return bVar1;
 }
 
@@ -3723,14 +3745,15 @@ XAnimBindVec3ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 bool __cdecl
-XAnimBindUInt32ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,uint param_4)
+XAnimBindUInt32ToNodeParameter
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,uint value)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_4;
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,local_res20,4,UINT);
+  local_res20[0] = value;
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,local_res20,4,UINT);
   return bVar1;
 }
 
@@ -3742,14 +3765,15 @@ XAnimBindUInt32ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 bool __cdecl
-XAnimBindInt32ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,int param_4)
+XAnimBindInt32ToNodeParameter
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,int value)
 
 {
   bool bVar1;
   int local_res20 [2];
   
-  local_res20[0] = param_4;
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,local_res20,4,INT);
+  local_res20[0] = value;
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,local_res20,4,INT);
   return bVar1;
 }
 
@@ -3761,14 +3785,15 @@ XAnimBindInt32ToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 bool __cdecl
-XAnimBindPointerToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param_3,void *param_4)
+XAnimBindPointerToNodeParameter
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,void *value)
 
 {
   bool bVar1;
   void *local_res20;
   
-  local_res20 = param_4;
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,&local_res20,8,POINTER);
+  local_res20 = value;
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,&local_res20,8,POINTER);
   return bVar1;
 }
 
@@ -3781,15 +3806,16 @@ XAnimBindPointerToNodeParameter(XAnim_s *param_1,uint param_2,scr_string_t param
 
 bool __cdecl
 XAnimBindStringToNodeParameter
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,scr_string_t param_4)
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,scr_string_t value)
 
 {
   bool bVar1;
   scr_string_t local_res20 [2];
   
-  local_res20[0] = param_4;
-  XAnimRegisterConstString(param_4);
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,local_res20,4,SCR_STRING);
+  local_res20[0] = value;
+  XAnimRegisterConstString(value);
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,local_res20,4,SCR_STRING)
+  ;
   return bVar1;
 }
 
@@ -3802,15 +3828,15 @@ XAnimBindStringToNodeParameter
 
 bool __cdecl
 XAnimBindArrayToNodeParameter
-          (XAnim_s *param_1,uint param_2,scr_string_t param_3,scr_string_t param_4,
-          XAnimFieldType param_5)
+          (XAnim_s *anims,uint animIndex,scr_string_t nodeParameterName,scr_string_t value,
+          XAnimFieldType fieldType)
 
 {
   bool bVar1;
   scr_string_t local_res20 [2];
   
-  local_res20[0] = param_4;
-  bVar1 = SetConstantNodeParameterByName(param_1,param_2,param_3,local_res20,4,param_5);
+  local_res20[0] = value;
+  bVar1 = SetConstantNodeParameterByName(anims,animIndex,nodeParameterName,local_res20,4,fieldType);
   return bVar1;
 }
 
@@ -3837,7 +3863,7 @@ XAnimBindArrayToNodeParameter
 
 bool __cdecl
 XAnimBindFieldValuesToMatchingNodeParameters
-          (XAnim_s *param_1,uint param_2,uchar param_3,void *param_4)
+          (XAnim_s *anims,uint animIndex,uchar typeID,void *structPointer)
 
 {
   XAnimNodeTypeID XVar1;
@@ -3850,25 +3876,25 @@ XAnimBindFieldValuesToMatchingNodeParameters
   int iVar8;
   uint uVar9;
   XAnimField *pXVar10;
-  XAnimField *pXVar11;
-  int iVar12;
+  XAnimField *field;
+  int iVar11;
   int local_res18;
   
-  if (param_1->size <= param_2) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x72c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
                        "animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  if (s_xAnimTypeRegistry.numGameTypes <= param_3) {
+  if (s_xAnimTypeRegistry.numGameTypes <= typeID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x12d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( typeID ) < (unsigned)( registry->numGameTypes )",
                        "typeID doesn\'t index registry->numGameTypes\n\t%i not in [0, %i)");
   }
-  pXVar3 = s_xAnimTypeRegistry.gameTypes[param_3];
-  XVar1 = param_1->entries[param_2].nodeType;
+  pXVar3 = s_xAnimTypeRegistry.gameTypes[typeID];
+  XVar1 = anims->entries[animIndex].nodeType;
   if (0xfc < (byte)(XVar1 - XANIM_NODE_TYPE_CUSTOM_BEGIN)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x102,
@@ -3884,7 +3910,7 @@ XAnimBindFieldValuesToMatchingNodeParameters
   }
   pXVar4 = s_xAnimTypeRegistry.nodeTypes[uVar9];
   iVar8 = 0;
-  iVar12 = 0;
+  iVar11 = 0;
   local_res18 = 0;
   uVar9 = 0;
   if ((pXVar3->fields).numFields != 0) {
@@ -3894,14 +3920,14 @@ XAnimBindFieldValuesToMatchingNodeParameters
       pXVar10 = (pXVar3->fields).fields + uVar9;
       if (uVar2 != 0) {
         do {
-          uVar5 = (ulonglong)(uVar7 + iVar12) % (ulonglong)uVar2;
-          pXVar11 = (pXVar4->fields).fields + uVar5;
-          if (*pXVar11->name == *pXVar10->name) {
+          uVar5 = (ulonglong)(uVar7 + iVar11) % (ulonglong)uVar2;
+          field = (pXVar4->fields).fields + uVar5;
+          if (*field->name == *pXVar10->name) {
             uVar2 = pXVar10->offset;
-            iVar12 = (int)uVar5 + 1;
-            CheckFieldIsNotBound(param_1,param_2,pXVar11);
-            pXVar6 = AddNodeParameterBinding(param_1,CONSTANT,param_2,pXVar11);
-            memcpy(&pXVar6->field4_0x8,(void *)((ulonglong)uVar2 + (longlong)param_4),
+            iVar11 = (int)uVar5 + 1;
+            CheckFieldIsNotBound(anims,animIndex,field);
+            pXVar6 = AddNodeParameterBinding(anims,CONSTANT,animIndex,field);
+            memcpy(&pXVar6->field4_0x8,(void *)((ulonglong)uVar2 + (longlong)structPointer),
                    (ulonglong)pXVar10->size);
             local_res18 = local_res18 + 1;
             iVar8 = local_res18;
@@ -3935,22 +3961,22 @@ XAnimBindFieldValuesToMatchingNodeParameters
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimTreeSetParameterDirtyFlag(DObj *param_1,uint param_2)
+void __cdecl XAnimTreeSetParameterDirtyFlag(DObj *obj,uint parameterIndex)
 
 {
   uchar *puVar1;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x74d,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_1->tree == (XAnimTree *)0x0) {
+  if (obj->tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(obj->tree)","%s");
   }
-  if (param_1->tree->maxParameters <= param_2) {
+  if (obj->tree->maxParameters <= parameterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x74f,
                        ASSERT_TYPE_ASSERT,
@@ -3958,8 +3984,8 @@ void __cdecl XAnimTreeSetParameterDirtyFlag(DObj *param_1,uint param_2)
                        "parameterIndex doesn\'t index obj->tree->maxParameters\n\t%i not in [0, %i)"
                       );
   }
-  param_1->tree->parametersDirty = true;
-  puVar1 = &param_1->tree->parameterValues[param_2].flags;
+  obj->tree->parametersDirty = true;
+  puVar1 = &obj->tree->parameterValues[parameterIndex].flags;
   *puVar1 = *puVar1 | 2;
   return;
 }
@@ -3982,10 +4008,10 @@ void __cdecl XAnimTreeSetParameterDirtyFlag(DObj *param_1,uint param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-XAnimParameterValue * __cdecl GetGameParameterValue(DObj *param_1,ushort param_2)
+XAnimParameterValue * __cdecl GetGameParameterValue(DObj *obj,ushort parameterIndex)
 
 {
-  if (param_1->tree->anims->numGameParameters <= param_2) {
+  if (obj->tree->anims->numGameParameters <= parameterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x758,
                        ASSERT_TYPE_ASSERT,
@@ -3994,7 +4020,7 @@ XAnimParameterValue * __cdecl GetGameParameterValue(DObj *param_1,ushort param_2
                        "parameterIndex doesn\'t index obj->tree->anims->numGameParameters\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->tree->maxParameters <= param_2) {
+  if (obj->tree->maxParameters <= parameterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x759,
                        ASSERT_TYPE_ASSERT,
@@ -4002,7 +4028,7 @@ XAnimParameterValue * __cdecl GetGameParameterValue(DObj *param_1,ushort param_2
                        "parameterIndex doesn\'t index obj->tree->maxParameters\n\t%i not in [0, %i)"
                       );
   }
-  return param_1->tree->parameterValues + param_2;
+  return obj->tree->parameterValues + parameterIndex;
 }
 
 
@@ -4023,18 +4049,18 @@ XAnimParameterValue * __cdecl GetGameParameterValue(DObj *param_1,ushort param_2
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetBoolGameParameterByIndex(DObj *param_1,ushort param_2,bool param_3)
+void __cdecl XAnimSetBoolGameParameterByIndex(DObj *obj,ushort parameterIndex,bool value)
 
 {
   XAnimParameterValue *pXVar1;
   
-  pXVar1 = GetGameParameterValue(param_1,param_2);
-  if ((pXVar1->type != BOOL_VALUE) || ((pXVar1->field3_0x8).boolValue != param_3)) {
-    XAnimTreeSetParameterDirtyFlag(param_1,(uint)param_2);
+  pXVar1 = GetGameParameterValue(obj,parameterIndex);
+  if ((pXVar1->type != BOOL_VALUE) || ((pXVar1->field3_0x8).boolValue != value)) {
+    XAnimTreeSetParameterDirtyFlag(obj,(uint)parameterIndex);
   }
   pXVar1->type = BOOL_VALUE;
   pXVar1->gameStructTypeID = 0xff;
-  (pXVar1->field3_0x8).boolValue = param_3;
+  (pXVar1->field3_0x8).boolValue = value;
   return;
 }
 
@@ -4056,23 +4082,23 @@ void __cdecl XAnimSetBoolGameParameterByIndex(DObj *param_1,ushort param_2,bool 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl XAnimSetBoolGameParameterByName(DObj *param_1,scr_string_t param_2,bool param_3)
+bool __cdecl XAnimSetBoolGameParameterByName(DObj *obj,scr_string_t name,bool value)
 
 {
   bool bVar1;
   XAnimParameterValue *pXVar2;
   ushort local_res8 [4];
   
-  if (param_1->tree != (XAnimTree *)0x0) {
-    bVar1 = XAnimFindGameParameterIndexByName(param_1->tree->anims,param_2,local_res8);
+  if (obj->tree != (XAnimTree *)0x0) {
+    bVar1 = XAnimFindGameParameterIndexByName(obj->tree->anims,name,local_res8);
     if (bVar1) {
-      pXVar2 = GetGameParameterValue(param_1,local_res8[0]);
-      if ((pXVar2->type != BOOL_VALUE) || ((pXVar2->field3_0x8).boolValue != param_3)) {
-        XAnimTreeSetParameterDirtyFlag(param_1,(uint)local_res8[0]);
+      pXVar2 = GetGameParameterValue(obj,local_res8[0]);
+      if ((pXVar2->type != BOOL_VALUE) || ((pXVar2->field3_0x8).boolValue != value)) {
+        XAnimTreeSetParameterDirtyFlag(obj,(uint)local_res8[0]);
       }
       pXVar2->type = BOOL_VALUE;
       pXVar2->gameStructTypeID = 0xff;
-      (pXVar2->field3_0x8).boolValue = param_3;
+      (pXVar2->field3_0x8).boolValue = value;
       return true;
     }
   }
@@ -4097,18 +4123,18 @@ bool __cdecl XAnimSetBoolGameParameterByName(DObj *param_1,scr_string_t param_2,
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetByteGameParameterByIndex(DObj *param_1,ushort param_2,uchar param_3)
+void __cdecl XAnimSetByteGameParameterByIndex(DObj *obj,ushort parameterIndex,uchar value)
 
 {
   XAnimParameterValue *pXVar1;
   
-  pXVar1 = GetGameParameterValue(param_1,param_2);
-  if ((pXVar1->type != BYTE_VALUE) || ((pXVar1->field3_0x8).boolValue != (bool)param_3)) {
-    XAnimTreeSetParameterDirtyFlag(param_1,(uint)param_2);
+  pXVar1 = GetGameParameterValue(obj,parameterIndex);
+  if ((pXVar1->type != BYTE_VALUE) || ((pXVar1->field3_0x8).boolValue != (bool)value)) {
+    XAnimTreeSetParameterDirtyFlag(obj,(uint)parameterIndex);
   }
   pXVar1->type = BYTE_VALUE;
   pXVar1->gameStructTypeID = 0xff;
-  (pXVar1->field3_0x8).byteValue = param_3;
+  (pXVar1->field3_0x8).byteValue = value;
   return;
 }
 
@@ -4130,23 +4156,23 @@ void __cdecl XAnimSetByteGameParameterByIndex(DObj *param_1,ushort param_2,uchar
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl XAnimSetByteGameParameterByName(DObj *param_1,scr_string_t param_2,uchar param_3)
+bool __cdecl XAnimSetByteGameParameterByName(DObj *obj,scr_string_t name,uchar value)
 
 {
   bool bVar1;
   XAnimParameterValue *pXVar2;
   ushort local_res8 [4];
   
-  if (param_1->tree != (XAnimTree *)0x0) {
-    bVar1 = XAnimFindGameParameterIndexByName(param_1->tree->anims,param_2,local_res8);
+  if (obj->tree != (XAnimTree *)0x0) {
+    bVar1 = XAnimFindGameParameterIndexByName(obj->tree->anims,name,local_res8);
     if (bVar1) {
-      pXVar2 = GetGameParameterValue(param_1,local_res8[0]);
-      if ((pXVar2->type != BYTE_VALUE) || ((pXVar2->field3_0x8).boolValue != (bool)param_3)) {
-        XAnimTreeSetParameterDirtyFlag(param_1,(uint)local_res8[0]);
+      pXVar2 = GetGameParameterValue(obj,local_res8[0]);
+      if ((pXVar2->type != BYTE_VALUE) || ((pXVar2->field3_0x8).boolValue != (bool)value)) {
+        XAnimTreeSetParameterDirtyFlag(obj,(uint)local_res8[0]);
       }
       pXVar2->type = BYTE_VALUE;
       pXVar2->gameStructTypeID = 0xff;
-      (pXVar2->field3_0x8).byteValue = param_3;
+      (pXVar2->field3_0x8).byteValue = value;
       return true;
     }
   }
@@ -4171,14 +4197,15 @@ bool __cdecl XAnimSetByteGameParameterByName(DObj *param_1,scr_string_t param_2,
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetIndirectByteGameParameterByIndex(DObj *param_1,ushort param_2,uchar *param_3)
+void __cdecl
+XAnimSetIndirectByteGameParameterByIndex(DObj *obj,ushort parameterIndex,uchar *valuePointer)
 
 {
   XAnimParameterValue *pXVar1;
   
-  XAnimTreeSetParameterDirtyFlag(param_1,(uint)param_2);
-  pXVar1 = GetGameParameterValue(param_1,param_2);
-  (pXVar1->field3_0x8).bytePointer = param_3;
+  XAnimTreeSetParameterDirtyFlag(obj,(uint)parameterIndex);
+  pXVar1 = GetGameParameterValue(obj,parameterIndex);
+  (pXVar1->field3_0x8).bytePointer = valuePointer;
   pXVar1->type = BYTE_POINTER;
   pXVar1->gameStructTypeID = 0xff;
   return;
@@ -4203,21 +4230,21 @@ void __cdecl XAnimSetIndirectByteGameParameterByIndex(DObj *param_1,ushort param
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 bool __cdecl
-XAnimSetIndirectByteGameParameterByName(DObj *param_1,scr_string_t param_2,uchar *param_3)
+XAnimSetIndirectByteGameParameterByName(DObj *obj,scr_string_t name,uchar *valuePointer)
 
 {
   bool bVar1;
   XAnimParameterValue *pXVar2;
   ushort local_res8 [4];
   
-  if (param_1->tree != (XAnimTree *)0x0) {
-    bVar1 = XAnimFindGameParameterIndexByName(param_1->tree->anims,param_2,local_res8);
+  if (obj->tree != (XAnimTree *)0x0) {
+    bVar1 = XAnimFindGameParameterIndexByName(obj->tree->anims,name,local_res8);
     if (bVar1) {
-      XAnimTreeSetParameterDirtyFlag(param_1,(uint)local_res8[0]);
-      pXVar2 = GetGameParameterValue(param_1,local_res8[0]);
+      XAnimTreeSetParameterDirtyFlag(obj,(uint)local_res8[0]);
+      pXVar2 = GetGameParameterValue(obj,local_res8[0]);
       pXVar2->type = BYTE_POINTER;
       pXVar2->gameStructTypeID = 0xff;
-      (pXVar2->field3_0x8).bytePointer = param_3;
+      (pXVar2->field3_0x8).bytePointer = valuePointer;
       return true;
     }
   }
@@ -4242,16 +4269,16 @@ XAnimSetIndirectByteGameParameterByName(DObj *param_1,scr_string_t param_2,uchar
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetFloatGameParameterByIndex(DObj *param_1,ushort param_2,float param_3)
+void __cdecl XAnimSetFloatGameParameterByIndex(DObj *obj,ushort parameterIndex,float value)
 
 {
   XAnimParameterValue *pXVar1;
   
-  pXVar1 = GetGameParameterValue(param_1,param_2);
-  if ((pXVar1->type != FLOAT_VALUE) || (param_3 != (pXVar1->field3_0x8).floatValue)) {
-    XAnimTreeSetParameterDirtyFlag(param_1,(uint)param_2);
+  pXVar1 = GetGameParameterValue(obj,parameterIndex);
+  if ((pXVar1->type != FLOAT_VALUE) || (value != (pXVar1->field3_0x8).floatValue)) {
+    XAnimTreeSetParameterDirtyFlag(obj,(uint)parameterIndex);
   }
-  (pXVar1->field3_0x8).floatValue = param_3;
+  (pXVar1->field3_0x8).floatValue = value;
   pXVar1->type = FLOAT_VALUE;
   pXVar1->gameStructTypeID = 0xff;
   return;
@@ -4275,21 +4302,21 @@ void __cdecl XAnimSetFloatGameParameterByIndex(DObj *param_1,ushort param_2,floa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl XAnimSetFloatGameParameterByName(DObj *param_1,scr_string_t param_2,float param_3)
+bool __cdecl XAnimSetFloatGameParameterByName(DObj *obj,scr_string_t name,float value)
 
 {
   bool bVar1;
   XAnimParameterValue *pXVar2;
   ushort local_res8 [4];
   
-  if (param_1->tree != (XAnimTree *)0x0) {
-    bVar1 = XAnimFindGameParameterIndexByName(param_1->tree->anims,param_2,local_res8);
+  if (obj->tree != (XAnimTree *)0x0) {
+    bVar1 = XAnimFindGameParameterIndexByName(obj->tree->anims,name,local_res8);
     if (bVar1) {
-      pXVar2 = GetGameParameterValue(param_1,local_res8[0]);
-      if ((pXVar2->type != FLOAT_VALUE) || (param_3 != (pXVar2->field3_0x8).floatValue)) {
-        XAnimTreeSetParameterDirtyFlag(param_1,(uint)local_res8[0]);
+      pXVar2 = GetGameParameterValue(obj,local_res8[0]);
+      if ((pXVar2->type != FLOAT_VALUE) || (value != (pXVar2->field3_0x8).floatValue)) {
+        XAnimTreeSetParameterDirtyFlag(obj,(uint)local_res8[0]);
       }
-      (pXVar2->field3_0x8).floatValue = param_3;
+      (pXVar2->field3_0x8).floatValue = value;
       pXVar2->type = FLOAT_VALUE;
       pXVar2->gameStructTypeID = 0xff;
       return true;
@@ -4316,18 +4343,18 @@ bool __cdecl XAnimSetFloatGameParameterByName(DObj *param_1,scr_string_t param_2
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetIntGameParameterByIndex(DObj *param_1,ushort param_2,int param_3)
+void __cdecl XAnimSetIntGameParameterByIndex(DObj *obj,ushort parameterIndex,int value)
 
 {
   XAnimParameterValue *pXVar1;
   
-  pXVar1 = GetGameParameterValue(param_1,param_2);
-  if ((pXVar1->type != INT_VALUE) || ((pXVar1->field3_0x8).intValue != param_3)) {
-    XAnimTreeSetParameterDirtyFlag(param_1,(uint)param_2);
+  pXVar1 = GetGameParameterValue(obj,parameterIndex);
+  if ((pXVar1->type != INT_VALUE) || ((pXVar1->field3_0x8).intValue != value)) {
+    XAnimTreeSetParameterDirtyFlag(obj,(uint)parameterIndex);
   }
   pXVar1->type = INT_VALUE;
   pXVar1->gameStructTypeID = 0xff;
-  (pXVar1->field3_0x8).intValue = param_3;
+  (pXVar1->field3_0x8).intValue = value;
   return;
 }
 
@@ -4349,23 +4376,23 @@ void __cdecl XAnimSetIntGameParameterByIndex(DObj *param_1,ushort param_2,int pa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl XAnimSetIntGameParameterByName(DObj *param_1,scr_string_t param_2,int param_3)
+bool __cdecl XAnimSetIntGameParameterByName(DObj *obj,scr_string_t name,int value)
 
 {
   bool bVar1;
   XAnimParameterValue *pXVar2;
   ushort local_res8 [4];
   
-  if (param_1->tree != (XAnimTree *)0x0) {
-    bVar1 = XAnimFindGameParameterIndexByName(param_1->tree->anims,param_2,local_res8);
+  if (obj->tree != (XAnimTree *)0x0) {
+    bVar1 = XAnimFindGameParameterIndexByName(obj->tree->anims,name,local_res8);
     if (bVar1) {
-      pXVar2 = GetGameParameterValue(param_1,local_res8[0]);
-      if ((pXVar2->type != INT_VALUE) || ((pXVar2->field3_0x8).intValue != param_3)) {
-        XAnimTreeSetParameterDirtyFlag(param_1,(uint)local_res8[0]);
+      pXVar2 = GetGameParameterValue(obj,local_res8[0]);
+      if ((pXVar2->type != INT_VALUE) || ((pXVar2->field3_0x8).intValue != value)) {
+        XAnimTreeSetParameterDirtyFlag(obj,(uint)local_res8[0]);
       }
       pXVar2->type = INT_VALUE;
       pXVar2->gameStructTypeID = 0xff;
-      (pXVar2->field3_0x8).intValue = param_3;
+      (pXVar2->field3_0x8).intValue = value;
       return true;
     }
   }
@@ -4390,14 +4417,15 @@ bool __cdecl XAnimSetIntGameParameterByName(DObj *param_1,scr_string_t param_2,i
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetIndirectFloatGameParameterByIndex(DObj *param_1,ushort param_2,float *param_3)
+void __cdecl
+XAnimSetIndirectFloatGameParameterByIndex(DObj *obj,ushort parameterIndex,float *valuePointer)
 
 {
   XAnimParameterValue *pXVar1;
   
-  XAnimTreeSetParameterDirtyFlag(param_1,(uint)param_2);
-  pXVar1 = GetGameParameterValue(param_1,param_2);
-  (pXVar1->field3_0x8).floatPointer = param_3;
+  XAnimTreeSetParameterDirtyFlag(obj,(uint)parameterIndex);
+  pXVar1 = GetGameParameterValue(obj,parameterIndex);
+  (pXVar1->field3_0x8).floatPointer = valuePointer;
   pXVar1->type = FLOAT_POINTER;
   pXVar1->gameStructTypeID = 0xff;
   return;
@@ -4422,21 +4450,21 @@ void __cdecl XAnimSetIndirectFloatGameParameterByIndex(DObj *param_1,ushort para
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 bool __cdecl
-XAnimSetIndirectFloatGameParameterByName(DObj *param_1,scr_string_t param_2,float *param_3)
+XAnimSetIndirectFloatGameParameterByName(DObj *obj,scr_string_t name,float *valuePointer)
 
 {
   bool bVar1;
   XAnimParameterValue *pXVar2;
   ushort local_res8 [4];
   
-  if (param_1->tree != (XAnimTree *)0x0) {
-    bVar1 = XAnimFindGameParameterIndexByName(param_1->tree->anims,param_2,local_res8);
+  if (obj->tree != (XAnimTree *)0x0) {
+    bVar1 = XAnimFindGameParameterIndexByName(obj->tree->anims,name,local_res8);
     if (bVar1) {
-      XAnimTreeSetParameterDirtyFlag(param_1,(uint)local_res8[0]);
-      pXVar2 = GetGameParameterValue(param_1,local_res8[0]);
+      XAnimTreeSetParameterDirtyFlag(obj,(uint)local_res8[0]);
+      pXVar2 = GetGameParameterValue(obj,local_res8[0]);
       pXVar2->type = FLOAT_POINTER;
       pXVar2->gameStructTypeID = 0xff;
-      (pXVar2->field3_0x8).floatPointer = param_3;
+      (pXVar2->field3_0x8).floatPointer = valuePointer;
       return true;
     }
   }
@@ -4461,21 +4489,21 @@ XAnimSetIndirectFloatGameParameterByName(DObj *param_1,scr_string_t param_2,floa
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetVec3GameParameterByIndex(DObj *param_1,ushort param_2,vec3_t *param_3)
+void __cdecl XAnimSetVec3GameParameterByIndex(DObj *obj,ushort parameterIndex,vec3_t *value)
 
 {
   XAnimParameterValue *pXVar1;
   
-  pXVar1 = GetGameParameterValue(param_1,param_2);
-  if ((((pXVar1->type != VEC3_VALUE) || (param_3->v[0] != (pXVar1->field3_0x8).floatValue)) ||
-      (param_3->v[1] != *(float *)((longlong)&pXVar1->field3_0x8 + 4))) ||
-     (param_3->v[2] != *(float *)((longlong)&pXVar1->field3_0x8 + 8))) {
-    XAnimTreeSetParameterDirtyFlag(param_1,(uint)param_2);
+  pXVar1 = GetGameParameterValue(obj,parameterIndex);
+  if ((((pXVar1->type != VEC3_VALUE) || (value->v[0] != (pXVar1->field3_0x8).floatValue)) ||
+      (value->v[1] != *(float *)((longlong)&pXVar1->field3_0x8 + 4))) ||
+     (value->v[2] != *(float *)((longlong)&pXVar1->field3_0x8 + 8))) {
+    XAnimTreeSetParameterDirtyFlag(obj,(uint)parameterIndex);
   }
   pXVar1->type = VEC3_VALUE;
-  (pXVar1->field3_0x8).floatValue = param_3->v[0];
-  *(float *)((longlong)&pXVar1->field3_0x8 + 4) = param_3->v[1];
-  *(float *)((longlong)&pXVar1->field3_0x8 + 8) = param_3->v[2];
+  (pXVar1->field3_0x8).floatValue = value->v[0];
+  *(float *)((longlong)&pXVar1->field3_0x8 + 4) = value->v[1];
+  *(float *)((longlong)&pXVar1->field3_0x8 + 8) = value->v[2];
   pXVar1->gameStructTypeID = 0xff;
   return;
 }
@@ -4498,26 +4526,26 @@ void __cdecl XAnimSetVec3GameParameterByIndex(DObj *param_1,ushort param_2,vec3_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl XAnimSetVec3GameParameterByName(DObj *param_1,scr_string_t param_2,vec3_t *param_3)
+bool __cdecl XAnimSetVec3GameParameterByName(DObj *obj,scr_string_t name,vec3_t *value)
 
 {
   bool bVar1;
   XAnimParameterValue *pXVar2;
   ushort local_res8 [4];
   
-  if (param_1->tree != (XAnimTree *)0x0) {
-    bVar1 = XAnimFindGameParameterIndexByName(param_1->tree->anims,param_2,local_res8);
+  if (obj->tree != (XAnimTree *)0x0) {
+    bVar1 = XAnimFindGameParameterIndexByName(obj->tree->anims,name,local_res8);
     if (bVar1) {
-      pXVar2 = GetGameParameterValue(param_1,local_res8[0]);
-      if ((((pXVar2->type != VEC3_VALUE) || (param_3->v[0] != (pXVar2->field3_0x8).floatValue)) ||
-          (param_3->v[1] != *(float *)((longlong)&pXVar2->field3_0x8 + 4))) ||
-         (param_3->v[2] != *(float *)((longlong)&pXVar2->field3_0x8 + 8))) {
-        XAnimTreeSetParameterDirtyFlag(param_1,(uint)local_res8[0]);
+      pXVar2 = GetGameParameterValue(obj,local_res8[0]);
+      if ((((pXVar2->type != VEC3_VALUE) || (value->v[0] != (pXVar2->field3_0x8).floatValue)) ||
+          (value->v[1] != *(float *)((longlong)&pXVar2->field3_0x8 + 4))) ||
+         (value->v[2] != *(float *)((longlong)&pXVar2->field3_0x8 + 8))) {
+        XAnimTreeSetParameterDirtyFlag(obj,(uint)local_res8[0]);
       }
       pXVar2->type = VEC3_VALUE;
-      (pXVar2->field3_0x8).floatValue = param_3->v[0];
-      *(float *)((longlong)&pXVar2->field3_0x8 + 4) = param_3->v[1];
-      *(float *)((longlong)&pXVar2->field3_0x8 + 8) = param_3->v[2];
+      (pXVar2->field3_0x8).floatValue = value->v[0];
+      *(float *)((longlong)&pXVar2->field3_0x8 + 4) = value->v[1];
+      *(float *)((longlong)&pXVar2->field3_0x8 + 8) = value->v[2];
       pXVar2->gameStructTypeID = 0xff;
       return true;
     }
@@ -4543,14 +4571,15 @@ bool __cdecl XAnimSetVec3GameParameterByName(DObj *param_1,scr_string_t param_2,
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimSetIndirectVec3GameParameterByIndex(DObj *param_1,ushort param_2,vec3_t *param_3)
+void __cdecl
+XAnimSetIndirectVec3GameParameterByIndex(DObj *obj,ushort parameterIndex,vec3_t *valuePointer)
 
 {
   XAnimParameterValue *pXVar1;
   
-  XAnimTreeSetParameterDirtyFlag(param_1,(uint)param_2);
-  pXVar1 = GetGameParameterValue(param_1,param_2);
-  (pXVar1->field3_0x8).vec3Pointer = param_3;
+  XAnimTreeSetParameterDirtyFlag(obj,(uint)parameterIndex);
+  pXVar1 = GetGameParameterValue(obj,parameterIndex);
+  (pXVar1->field3_0x8).vec3Pointer = valuePointer;
   pXVar1->type = VEC3_POINTER;
   pXVar1->gameStructTypeID = 0xff;
   return;
@@ -4575,21 +4604,21 @@ void __cdecl XAnimSetIndirectVec3GameParameterByIndex(DObj *param_1,ushort param
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 bool __cdecl
-XAnimSetIndirectVec3GameParameterByName(DObj *param_1,scr_string_t param_2,vec3_t *param_3)
+XAnimSetIndirectVec3GameParameterByName(DObj *obj,scr_string_t name,vec3_t *valuePointer)
 
 {
   bool bVar1;
   XAnimParameterValue *pXVar2;
   ushort local_res8 [4];
   
-  if (param_1->tree != (XAnimTree *)0x0) {
-    bVar1 = XAnimFindGameParameterIndexByName(param_1->tree->anims,param_2,local_res8);
+  if (obj->tree != (XAnimTree *)0x0) {
+    bVar1 = XAnimFindGameParameterIndexByName(obj->tree->anims,name,local_res8);
     if (bVar1) {
-      XAnimTreeSetParameterDirtyFlag(param_1,(uint)local_res8[0]);
-      pXVar2 = GetGameParameterValue(param_1,local_res8[0]);
+      XAnimTreeSetParameterDirtyFlag(obj,(uint)local_res8[0]);
+      pXVar2 = GetGameParameterValue(obj,local_res8[0]);
       pXVar2->type = VEC3_POINTER;
       pXVar2->gameStructTypeID = 0xff;
-      (pXVar2->field3_0x8).vec3Pointer = param_3;
+      (pXVar2->field3_0x8).vec3Pointer = valuePointer;
       return true;
     }
   }
@@ -4615,15 +4644,16 @@ XAnimSetIndirectVec3GameParameterByName(DObj *param_1,scr_string_t param_2,vec3_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimSetStructGameParameterByIndex(DObj *param_1,ushort param_2,uchar param_3,void *param_4)
+XAnimSetStructGameParameterByIndex
+          (DObj *obj,ushort parameterIndex,uchar structureTypeID,void *valuePointer)
 
 {
   XAnimParameterValue *pXVar1;
   
-  XAnimTreeSetParameterDirtyFlag(param_1,(uint)param_2);
-  pXVar1 = GetGameParameterValue(param_1,param_2);
-  (pXVar1->field3_0x8).structPointer = param_4;
-  pXVar1->gameStructTypeID = param_3;
+  XAnimTreeSetParameterDirtyFlag(obj,(uint)parameterIndex);
+  pXVar1 = GetGameParameterValue(obj,parameterIndex);
+  (pXVar1->field3_0x8).structPointer = valuePointer;
+  pXVar1->gameStructTypeID = structureTypeID;
   pXVar1->type = STRUCT_POINTER;
   return;
 }
@@ -4647,21 +4677,22 @@ XAnimSetStructGameParameterByIndex(DObj *param_1,ushort param_2,uchar param_3,vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 bool __cdecl
-XAnimSetStructGameParameterByName(DObj *param_1,scr_string_t param_2,uchar param_3,void *param_4)
+XAnimSetStructGameParameterByName
+          (DObj *obj,scr_string_t name,uchar structureTypeID,void *valuePointer)
 
 {
   bool bVar1;
   XAnimParameterValue *pXVar2;
   ushort local_res8 [4];
   
-  if (param_1->tree != (XAnimTree *)0x0) {
-    bVar1 = XAnimFindGameParameterIndexByName(param_1->tree->anims,param_2,local_res8);
+  if (obj->tree != (XAnimTree *)0x0) {
+    bVar1 = XAnimFindGameParameterIndexByName(obj->tree->anims,name,local_res8);
     if (bVar1) {
-      XAnimTreeSetParameterDirtyFlag(param_1,(uint)local_res8[0]);
-      pXVar2 = GetGameParameterValue(param_1,local_res8[0]);
+      XAnimTreeSetParameterDirtyFlag(obj,(uint)local_res8[0]);
+      pXVar2 = GetGameParameterValue(obj,local_res8[0]);
       pXVar2->type = STRUCT_POINTER;
-      (pXVar2->field3_0x8).structPointer = param_4;
-      pXVar2->gameStructTypeID = param_3;
+      (pXVar2->field3_0x8).structPointer = valuePointer;
+      pXVar2->gameStructTypeID = structureTypeID;
       return true;
     }
   }
@@ -4690,14 +4721,14 @@ XAnimSetStructGameParameterByName(DObj *param_1,scr_string_t param_2,uchar param
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 void __cdecl
-XAnimCustomNode(scr_string_t param_1,XAnim_s *param_2,uint param_3,char *param_4,uint param_5,
-               uint param_6,uint param_7,XAnimSyncGroupID param_8,bool param_9)
+XAnimCustomNode(scr_string_t customNodeTypeName,XAnim_s *anims,uint animIndex,char *name,
+               uint children,uint num,uint flags,XAnimSyncGroupID syncGroup,bool allowAllocs)
 
 {
   XAnimNodeTypeID XVar1;
   uint uVar2;
   
-  if (param_2->size <= param_3) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x839,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animIndex ) < (unsigned)( anims->size )",
@@ -4706,16 +4737,16 @@ XAnimCustomNode(scr_string_t param_1,XAnim_s *param_2,uint param_3,char *param_4
   uVar2 = 0;
   if (s_xAnimTypeRegistry.numNodeTypes != 0) {
     do {
-      if (*s_xAnimTypeRegistry.nodeTypes[uVar2]->name == param_1) {
+      if (*s_xAnimTypeRegistry.nodeTypes[uVar2]->name == customNodeTypeName) {
         XVar1 = s_xAnimTypeRegistry.nodeTypes[uVar2]->nodeTypeID;
-        XAnimBlend(param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9);
-        param_2->entries[param_3].nodeType = XVar1;
+        XAnimBlend(anims,animIndex,name,children,num,flags,syncGroup,allowAllocs);
+        anims->entries[animIndex].nodeType = XVar1;
         return;
       }
       uVar2 = uVar2 + 1;
     } while (uVar2 < s_xAnimTypeRegistry.numNodeTypes);
   }
-  SL_ConvertToString(param_1);
+  SL_ConvertToString(customNodeTypeName);
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441b7278);
   return;
 }
@@ -4738,26 +4769,26 @@ XAnimCustomNode(scr_string_t param_1,XAnim_s *param_2,uint param_3,char *param_4
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl XAnimTreeIsParameterUsed(DObj *param_1,ushort param_2)
+bool __cdecl XAnimTreeIsParameterUsed(DObj *obj,ushort parameterIndex)
 
 {
   XAnimTree *pXVar1;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x86f,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pXVar1 = param_1->tree;
+  pXVar1 = obj->tree;
   if ((pXVar1 != (XAnimTree *)0x0) && (pXVar1->children != 0)) {
-    if (pXVar1->maxParameters <= param_2) {
+    if (pXVar1->maxParameters <= parameterIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x87d,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( parameterIndex ) < (unsigned)( tree->maxParameters )",
                          "parameterIndex doesn\'t index tree->maxParameters\n\t%i not in [0, %i)");
     }
-    return (bool)(pXVar1->parameterValues[param_2].flags & 1);
+    return (bool)(pXVar1->parameterValues[parameterIndex].flags & 1);
   }
   return false;
 }
@@ -4773,59 +4804,59 @@ bool __cdecl XAnimTreeIsParameterUsed(DObj *param_1,ushort param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimCustomNodeUpdateParameters(XAnimTree *param_1,ushort param_2)
+void __cdecl XAnimCustomNodeUpdateParameters(XAnimTree *tree,ushort infoIndex)
 
 {
-  XAnimParameterBinding *pXVar1;
-  uchar *puVar2;
+  XAnimParameterBinding *binding;
+  uchar *puVar1;
+  ushort uVar2;
   ushort uVar3;
-  ushort uVar4;
-  bool bVar5;
-  XAnimInfo *pXVar6;
-  XAnim_s *pXVar7;
-  void *pvVar8;
-  uint uVar9;
-  ushort uVar10;
+  bool bVar4;
+  XAnimInfo *pXVar5;
+  XAnim_s *anims;
+  void *pvVar6;
+  uint uVar7;
+  ushort uVar8;
   
-  if (param_2 != 0) {
-    pXVar6 = XAnimGetAnimInfo(param_2);
-    if (pXVar6 == (XAnimInfo *)0x0) {
+  if (infoIndex != 0) {
+    pXVar5 = XAnimGetAnimInfo(infoIndex);
+    if (pXVar5 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x89a,
                          ASSERT_TYPE_ASSERT,"(animInfo)","%s");
     }
-    bVar5 = XAnimShouldIgnoreClientOnlyNode(param_1,pXVar6);
-    if ((!bVar5) && (pXVar6->animToModel == (XAnimToXModel *)0x0)) {
-      pXVar7 = XAnimGetSubTreeAnims(param_1,pXVar6->subTreeID);
-      if (pXVar7 == (XAnim_s *)0x0) {
+    bVar4 = XAnimShouldIgnoreClientOnlyNode(tree,pXVar5);
+    if ((!bVar4) && (pXVar5->animToModel == (XAnimToXModel *)0x0)) {
+      anims = XAnimGetSubTreeAnims(tree,pXVar5->subTreeID);
+      if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x8a8,
                            ASSERT_TYPE_ASSERT,"(anims)","%s");
       }
-      bVar5 = XAnimIsCustomNode(pXVar7,pXVar6);
-      if (bVar5) {
-        uVar3 = pXVar7->numBindings;
-        if (pXVar7->size <= (uint)pXVar6->animIndex) {
+      bVar4 = XAnimIsCustomNode(anims,pXVar5);
+      if (bVar4) {
+        uVar2 = anims->numBindings;
+        if (anims->size <= (uint)pXVar5->animIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x8ae,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( animInfo->animIndex ) < (unsigned)( anims->size )",
                              "animInfo->animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
         }
-        if ((uVar3 != 0) &&
-           (uVar10 = pXVar7->entries[pXVar6->animIndex].bindingIndex, uVar10 != 0xffff)) {
-          for (; uVar10 < uVar3; uVar10 = uVar10 + 1) {
-            pXVar1 = pXVar7->bindings + uVar10;
-            uVar4 = pXVar7->bindings[uVar10].destAnimIndex;
-            if ((uVar4 != pXVar6->animIndex) || (pXVar1->type != DYNAMIC)) break;
-            pvVar8 = XAnimGetCustomNodeData(pXVar7,pXVar6,(uint)uVar4);
-            uVar4 = (pXVar1->field4_0x8).dynamic.sourceParameterIndex;
-            if (param_1 == (XAnimTree *)0x0) {
+        if ((uVar2 != 0) &&
+           (uVar8 = anims->entries[pXVar5->animIndex].bindingIndex, uVar8 != 0xffff)) {
+          for (; uVar8 < uVar2; uVar8 = uVar8 + 1) {
+            binding = anims->bindings + uVar8;
+            uVar3 = anims->bindings[uVar8].destAnimIndex;
+            if ((uVar3 != pXVar5->animIndex) || (binding->type != DYNAMIC)) break;
+            pvVar6 = XAnimGetCustomNodeData(anims,pXVar5,(uint)uVar3);
+            uVar3 = (binding->field4_0x8).dynamic.sourceParameterIndex;
+            if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x885
                                  ,ASSERT_TYPE_ASSERT,"(tree)","%s");
             }
-            if (param_1->maxParameters <= uVar4) {
+            if (tree->maxParameters <= uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x887
                                  ,ASSERT_TYPE_ASSERT,
@@ -4833,18 +4864,18 @@ void __cdecl XAnimCustomNodeUpdateParameters(XAnimTree *param_1,ushort param_2)
                                  "parameterIndex doesn\'t index tree->maxParameters\n\t%i not in [0, %i)"
                                 );
             }
-            if ((param_1->parameterValues[uVar4].flags & 2) != 0) {
-              puVar2 = &(pXVar6->state).flags;
-              *puVar2 = *puVar2 | 8;
+            if ((tree->parameterValues[uVar3].flags & 2) != 0) {
+              puVar1 = &(pXVar5->state).flags;
+              *puVar1 = *puVar1 | 8;
             }
-            if (pXVar1->type != DYNAMIC) {
+            if (binding->type != DYNAMIC) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x3c6
                                  ,ASSERT_TYPE_ASSERT,"(binding->type == XAnimBindingType::DYNAMIC)",
                                  "%s");
             }
-            if ((param_1->owner != CLIENT) &&
-               ((*(byte *)&pXVar7->entries[pXVar1->destAnimIndex].field5_0x8 & 0x40) != 0)) {
+            if ((tree->owner != CLIENT) &&
+               ((*(byte *)&anims->entries[binding->destAnimIndex].field5_0x8 & 0x40) != 0)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x3c7
                                  ,ASSERT_TYPE_ASSERT,
@@ -4852,10 +4883,10 @@ void __cdecl XAnimCustomNodeUpdateParameters(XAnimTree *param_1,ushort param_2)
                                  ,"%s");
             }
             CopyGameParameterToNode
-                      (param_1,pXVar7,pXVar6,pXVar1,
-                       (void *)((ulonglong)pXVar1->destParameterOffset + (longlong)pvVar8));
-            uVar4 = (pXVar1->field4_0x8).dynamic.sourceParameterIndex;
-            if (param_1->maxParameters <= uVar4) {
+                      (tree,anims,pXVar5,binding,
+                       (void *)((ulonglong)binding->destParameterOffset + (longlong)pvVar6));
+            uVar3 = (binding->field4_0x8).dynamic.sourceParameterIndex;
+            if (tree->maxParameters <= uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x84e
                                  ,ASSERT_TYPE_ASSERT,
@@ -4864,16 +4895,16 @@ void __cdecl XAnimCustomNodeUpdateParameters(XAnimTree *param_1,ushort param_2)
                                  "binding->dynamic.sourceParameterIndex doesn\'t index tree->maxParameters\n\t%i not in [0, %i)"
                                 );
             }
-            puVar2 = &param_1->parameterValues[uVar4].flags;
-            *puVar2 = *puVar2 | 1;
+            puVar1 = &tree->parameterValues[uVar3].flags;
+            *puVar1 = *puVar1 | 1;
           }
         }
       }
-      uVar3 = pXVar6->children;
-      while (uVar3 != 0) {
-        if ((short)uVar3 < 0) {
-          uVar9 = (uVar3 & 0xffff7fff) << 5;
-          if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar9) {
+      uVar2 = pXVar5->children;
+      while (uVar2 != 0) {
+        if ((short)uVar2 < 0) {
+          uVar7 = (uVar2 & 0xffff7fff) << 5;
+          if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                                ASSERT_TYPE_ASSERT,
@@ -4881,10 +4912,10 @@ void __cdecl XAnimCustomNodeUpdateParameters(XAnimTree *param_1,ushort param_2)
                                "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                               );
           }
-          pXVar6 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar9);
+          pXVar5 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar7);
         }
         else {
-          if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar3) {
+          if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                                ASSERT_TYPE_ASSERT,
@@ -4893,16 +4924,16 @@ void __cdecl XAnimCustomNodeUpdateParameters(XAnimTree *param_1,ushort param_2)
                                "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                               );
           }
-          pXVar6 = g_xanimMemoryGlobals.infoPool + uVar3;
+          pXVar5 = g_xanimMemoryGlobals.infoPool + uVar2;
         }
-        if (pXVar6 == (XAnimInfo *)0x0) {
+        if (pXVar5 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x8d8,
                              ASSERT_TYPE_ASSERT,"(childInfo)","%s");
         }
-        uVar10 = pXVar6->next;
-        XAnimCustomNodeUpdateParameters(param_1,uVar3);
-        uVar3 = uVar10;
+        uVar8 = pXVar5->next;
+        XAnimCustomNodeUpdateParameters(tree,uVar2);
+        uVar2 = uVar8;
       }
     }
   }
@@ -4928,25 +4959,25 @@ void __cdecl XAnimCustomNodeUpdateParameters(XAnimTree *param_1,ushort param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl XAnimTreeUpdateParameters(DObj *param_1)
+void __cdecl XAnimTreeUpdateParameters(DObj *obj)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   uchar *puVar3;
-  XAnimTree *pXVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  ThreadContext TVar7;
-  void *pvVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  ulonglong uVar11;
+  XAnimTree *tree;
+  undefined8 uVar4;
+  bool bVar5;
+  ThreadContext threadContext;
+  void *pvVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  ulonglong uVar9;
   
-  pXVar4 = param_1->tree;
-  if ((pXVar4 != (XAnimTree *)0x0) && (pXVar4->children != 0)) {
-    pvVar8 = Sys_GetValue(0);
-    puVar1 = (uint *)((longlong)pvVar8 + 0x4c28);
+  tree = obj->tree;
+  if ((tree != (XAnimTree *)0x0) && (tree->children != 0)) {
+    pvVar6 = Sys_GetValue(0);
+    puVar1 = (uint *)((longlong)pvVar6 + 0x4c28);
     if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -4966,8 +4997,8 @@ void __cdecl XAnimTreeUpdateParameters(DObj *param_1)
                          "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                         );
     }
-    puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
-    if (*puVar2 < (longlong)pvVar8 + 0x28U) {
+    puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
+    if (*puVar2 < (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                          ASSERT_TYPE_ASSERT,
@@ -4981,49 +5012,49 @@ void __cdecl XAnimTreeUpdateParameters(DObj *param_1)
                          "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
     }
     *(uint **)*puVar2 = puVar1;
-    if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
+    if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                          ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )"
                          ,"%s");
     }
-    uVar5 = rdtsc();
-    *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x4c30) = (int)uVar5;
-    bVar6 = Sys_HasValidCurrentThreadContext();
-    if (bVar6) {
-      TVar7 = Sys_GetCurrentThreadContext();
+    uVar4 = rdtsc();
+    *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x4c30) = (int)uVar4;
+    bVar5 = Sys_HasValidCurrentThreadContext();
+    if (bVar5) {
+      threadContext = Sys_GetCurrentThreadContext();
     }
     else {
-      TVar7 = THREAD_CONTEXT_COUNT;
+      threadContext = THREAD_CONTEXT_COUNT;
     }
-    uVar11 = 0;
-    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar7,0x1b3,(char *)0x0,0);
-    uVar10 = uVar11;
-    if (pXVar4->maxParameters != 0) {
+    uVar9 = 0;
+    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x1b3,(char *)0x0,0);
+    uVar8 = uVar9;
+    if (tree->maxParameters != 0) {
       do {
-        uVar9 = (int)uVar10 + 1;
-        puVar3 = &pXVar4->parameterValues[uVar10].flags;
+        uVar7 = (int)uVar8 + 1;
+        puVar3 = &tree->parameterValues[uVar8].flags;
         *puVar3 = *puVar3 & 0xfe;
-        uVar10 = (ulonglong)uVar9;
-      } while (uVar9 < pXVar4->maxParameters);
+        uVar8 = (ulonglong)uVar7;
+      } while (uVar7 < tree->maxParameters);
     }
-    if (pXVar4->anims->dirtyBindings != false) {
+    if (tree->anims->dirtyBindings != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x8f5,
                          ASSERT_TYPE_ASSERT,"(!tree->anims->dirtyBindings)",
                          "%s\n\tXAnimTreeUpdateParameters(): Binding indexes not set on anim nodes. Forgot to call XAnimSetupBindingIndexes()?."
                         );
     }
-    XAnimCustomNodeUpdateParameters(pXVar4,pXVar4->children);
-    if (pXVar4->maxParameters != 0) {
+    XAnimCustomNodeUpdateParameters(tree,tree->children);
+    if (tree->maxParameters != 0) {
       do {
-        uVar9 = (int)uVar11 + 1;
-        puVar3 = &pXVar4->parameterValues[uVar11].flags;
+        uVar7 = (int)uVar9 + 1;
+        puVar3 = &tree->parameterValues[uVar9].flags;
         *puVar3 = *puVar3 & 0xfd;
-        uVar11 = (ulonglong)uVar9;
-      } while (uVar9 < pXVar4->maxParameters);
+        uVar9 = (ulonglong)uVar7;
+      } while (uVar7 < tree->maxParameters);
     }
-    pXVar4->parametersDirty = false;
+    tree->parametersDirty = false;
     Profile_EndInternal((double *)0x0);
   }
   return;
@@ -5053,8 +5084,8 @@ void __cdecl XAnimTreeUpdateParameters(DObj *param_1)
 
 void __cdecl
 XAnimCustomNodeInstantInit
-          (DObj *param_1,XAnimTree *param_2,XAnimInfo *param_3,ushort param_4,XModelNameMap *param_5
-          )
+          (DObj *obj,XAnimTree *tree,XAnimInfo *animInfo,ushort infoIndex,
+          XModelNameMap *modelNameMap)
 
 {
   uchar *puVar1;
@@ -5062,21 +5093,21 @@ XAnimCustomNodeInstantInit
   _func___cdecl_void_void_ptr_DObj_ptr_XAnimInfo_ptr_ushort_float_bool_XModelNameMap_ptr *p_Var3;
   dvar_t *pdVar4;
   bool bVar5;
-  XAnim_s *pXVar6;
-  uint uVar7;
+  XAnim_s *anims;
+  uint uVar6;
   
   pdVar4 = DCONST_DVARBOOL_xanim_custom_node_instant_update;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x904,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x905,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_3 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x906,
                        ASSERT_TYPE_ASSERT,"(animInfo)","%s");
@@ -5088,51 +5119,51 @@ XAnimCustomNodeInstantInit
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_custom_node_instant_update);
   if ((pdVar4->current).enabled != false) {
-    if (param_3 == (XAnimInfo *)0x0) {
+    if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x26a,
                          ASSERT_TYPE_ASSERT,"(info)","%s");
     }
-    if ((((param_3->animToModel == (XAnimToXModel *)0x0) &&
-         (((param_3->field12_0x20).animParent.flags & 0x10000) == 0)) && (param_4 != 0)) &&
-       (((param_3->state).flags & 8) != 0)) {
-      XAnimCustomNodeUpdateParameters(param_2,param_4);
-      pXVar6 = XAnimGetSubTreeAnims(param_1->tree,param_3->subTreeID);
-      if (pXVar6 == (XAnim_s *)0x0) {
+    if ((((animInfo->animToModel == (XAnimToXModel *)0x0) &&
+         (((animInfo->field12_0x20).animParent.flags & 0x10000) == 0)) && (infoIndex != 0)) &&
+       (((animInfo->state).flags & 8) != 0)) {
+      XAnimCustomNodeUpdateParameters(tree,infoIndex);
+      anims = XAnimGetSubTreeAnims(obj->tree,animInfo->subTreeID);
+      if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x4c0,
                            ASSERT_TYPE_ASSERT,"(anims)","%s");
       }
-      if (pXVar6->size <= (uint)param_3->animIndex) {
+      if (anims->size <= (uint)animInfo->animIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x4c1,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( animInfo->animIndex ) < (unsigned)( anims->size )",
                            "animInfo->animIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
       }
-      bVar5 = XAnimIsCustomNode(pXVar6,param_3);
+      bVar5 = XAnimIsCustomNode(anims,animInfo);
       if (bVar5) {
-        puVar1 = &(param_3->state).flags;
+        puVar1 = &(animInfo->state).flags;
         *puVar1 = *puVar1 & 0xf7;
       }
-      bVar5 = XAnimShouldIgnoreClientOnlyNode(param_1->tree,param_3);
+      bVar5 = XAnimShouldIgnoreClientOnlyNode(obj->tree,animInfo);
       if ((!bVar5) &&
-         (XVar2 = pXVar6->entries[param_3->animIndex].nodeType,
+         (XVar2 = anims->entries[animInfo->animIndex].nodeType,
          (byte)(XVar2 - XANIM_NODE_TYPE_CUSTOM_BEGIN) < 0xfd)) {
-        uVar7 = XVar2 - 2;
-        if (s_xAnimTypeRegistry.numNodeTypes <= uVar7) {
+        uVar6 = XVar2 - 2;
+        if (s_xAnimTypeRegistry.numNodeTypes <= uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_node.cpp",0x125,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( registry->numNodeTypes )",
                              "index doesn\'t index registry->numNodeTypes\n\t%i not in [0, %i)");
         }
-        p_Var3 = (s_xAnimTypeRegistry.nodeTypes[uVar7]->functions).update;
+        p_Var3 = (s_xAnimTypeRegistry.nodeTypes[uVar6]->functions).update;
         if (p_Var3 != (_func___cdecl_void_void_ptr_DObj_ptr_XAnimInfo_ptr_ushort_float_bool_XModelNameMap_ptr
                        *)0x0) {
-          (*p_Var3)(param_3->pad +
-                    ((ulonglong)s_xAnimTypeRegistry.nodeTypes[uVar7]->dataOffset - 0x12),param_1,
-                    param_3,param_4,0.0,true,param_5);
+          (*p_Var3)(animInfo->pad +
+                    ((ulonglong)s_xAnimTypeRegistry.nodeTypes[uVar6]->dataOffset - 0x12),obj,
+                    animInfo,infoIndex,0.0,true,modelNameMap);
         }
       }
     }

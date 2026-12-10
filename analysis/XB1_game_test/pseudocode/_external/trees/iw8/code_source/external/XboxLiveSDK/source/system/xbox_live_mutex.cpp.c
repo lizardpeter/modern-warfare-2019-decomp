@@ -15,7 +15,7 @@ xbox::services::system::xbox_live_mutex::xbox_live_mutex(xbox_live_mutex *this)
 
 xbox_live_mutex * __thiscall
 xbox::services::system::xbox_live_mutex::xbox_live_mutex
-          (xbox_live_mutex *this,xbox_live_mutex *param_1)
+          (xbox_live_mutex *this,xbox_live_mutex *other)
 
 {
   _Mtx_init_in_situ(this,2);

@@ -2,20 +2,20 @@
 
 // 141468BC0  Init  (server_mp/sv_bandwidth_limiter.cpp:9)
 
-void __thiscall SvBandwidthLimiter::Init(SvBandwidthLimiter *this,int param_1,int param_2)
+void __thiscall SvBandwidthLimiter::Init(SvBandwidthLimiter *this,int bandwidth,int binCount)
 
 {
   long *plVar1;
   longlong lVar2;
   
-  this->m_bandwidth = param_1;
+  this->m_bandwidth = bandwidth;
   plVar1 = this->m_usage;
   lVar2 = 0x3c;
   this->m_binIndex = -1;
-  if (0x3c < param_2) {
-    param_2 = 0x3c;
+  if (0x3c < binCount) {
+    binCount = 0x3c;
   }
-  this->m_binCount = param_2;
+  this->m_binCount = binCount;
   do {
     plVar1[-0x3c] = 0;
     *plVar1 = 0;
@@ -43,7 +43,7 @@ void __thiscall SvBandwidthLimiter::Frame(SvBandwidthLimiter *this)
 
 // 141468DA0  Track  (server_mp/sv_bandwidth_limiter.cpp:35)
 
-void __thiscall SvBandwidthLimiter::Track(SvBandwidthLimiter *this,int param_1)
+void __thiscall SvBandwidthLimiter::Track(SvBandwidthLimiter *this,int size)
 
 {
   long *plVar1;
@@ -63,7 +63,7 @@ void __thiscall SvBandwidthLimiter::Track(SvBandwidthLimiter *this,int param_1)
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar1 = *plVar1 - param_1;
+  *plVar1 = *plVar1 - size;
   UNLOCK();
   plVar1 = this->m_usage + iVar2;
   if (((ulonglong)plVar1 & 3) != 0) {
@@ -73,7 +73,7 @@ void __thiscall SvBandwidthLimiter::Track(SvBandwidthLimiter *this,int param_1)
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar1 = *plVar1 + param_1;
+  *plVar1 = *plVar1 + size;
   UNLOCK();
   return;
 }
@@ -81,7 +81,7 @@ void __thiscall SvBandwidthLimiter::Track(SvBandwidthLimiter *this,int param_1)
 
 // 141468C20  Request  (server_mp/sv_bandwidth_limiter.cpp:46)
 
-bool __thiscall SvBandwidthLimiter::Request(SvBandwidthLimiter *this,int param_1)
+bool __thiscall SvBandwidthLimiter::Request(SvBandwidthLimiter *this,int size)
 
 {
   int iVar1;
@@ -100,7 +100,7 @@ bool __thiscall SvBandwidthLimiter::Request(SvBandwidthLimiter *this,int param_1
       iVar3 = iVar3 + 1;
     } while (iVar3 < this->m_binCount);
   }
-  if (iVar4 < param_1) {
+  if (iVar4 < size) {
     return false;
   }
   if (this->m_binIndex < 0) {
@@ -117,7 +117,7 @@ bool __thiscall SvBandwidthLimiter::Request(SvBandwidthLimiter *this,int param_1
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar2 = *plVar2 - param_1;
+  *plVar2 = *plVar2 - size;
   UNLOCK();
   plVar2 = this->m_usage + iVar3;
   if (((ulonglong)plVar2 & 3) != 0) {
@@ -127,7 +127,7 @@ bool __thiscall SvBandwidthLimiter::Request(SvBandwidthLimiter *this,int param_1
                        "( addend ) = %p");
   }
   LOCK();
-  *plVar2 = *plVar2 + param_1;
+  *plVar2 = *plVar2 + size;
   UNLOCK();
   return true;
 }
@@ -219,7 +219,7 @@ bool __thiscall SvBandwidthLimiter::CanSend(SvBandwidthLimiter *this)
 
 // 141468A80  CanSend  (server_mp/sv_bandwidth_limiter.cpp:97)
 
-bool __thiscall SvBandwidthLimiter::CanSend(SvBandwidthLimiter *this,int param_1)
+bool __thiscall SvBandwidthLimiter::CanSend(SvBandwidthLimiter *this,int size)
 
 {
   int iVar1;
@@ -238,7 +238,7 @@ bool __thiscall SvBandwidthLimiter::CanSend(SvBandwidthLimiter *this,int param_1
       iVar3 = iVar3 + 1;
     } while (iVar3 < this->m_binCount);
   }
-  return param_1 <= iVar4;
+  return size <= iVar4;
 }
 
 

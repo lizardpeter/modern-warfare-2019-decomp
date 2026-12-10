@@ -186,10 +186,10 @@ bdStructFixedSizeArray<bdMarketplaceInventoryItemInfoV2,1000>::
 // 1436A6CD0  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdgetinventoryiteminfo.cpp:26)
 
 void __thiscall
-bdGetInventoryItemInfoRequest::setContext(bdGetInventoryItemInfoRequest *this,char *param_1)
+bdGetInventoryItemInfoRequest::setContext(bdGetInventoryItemInfoRequest *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::operator=(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::operator=(&this->m_context,context);
   return;
 }
 
@@ -241,15 +241,16 @@ bdStructFixedSizeString<769>::~bdStructFixedSizeString<769>(bdStructFixedSizeStr
 // 1436A6CE0  setItemsPerPage  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdgetinventoryiteminfo.cpp:31)
 
 void __thiscall
-bdGetInventoryItemInfoRequest::setItemsPerPage(bdGetInventoryItemInfoRequest *this,uint param_1)
+bdGetInventoryItemInfoRequest::setItemsPerPage
+          (bdGetInventoryItemInfoRequest *this,uint itemsPerPage)
 
 {
-  bdHandleAssert(param_1 - 1 < 1000,
+  bdHandleAssert(itemsPerPage - 1 < 1000,
                  "(itemsPerPage > 0 && itemsPerPage <= BD_MAX_INVENTORY_ITEMS_PER_PAGE)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\marketplacestructclasses\\bdgetinventoryiteminfo.cpp"
                  ,"bdGetInventoryItemInfoRequest::setItemsPerPage",0x23,
                  "itemsPerPage must be between 1 and BD_MAX_INVENTORY_ITEMS_PER_PAGE");
-  this->m_itemsPerPage = param_1;
+  this->m_itemsPerPage = itemsPerPage;
   return;
 }
 
@@ -257,10 +258,10 @@ bdGetInventoryItemInfoRequest::setItemsPerPage(bdGetInventoryItemInfoRequest *th
 // 1436A6D50  setPageToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdgetinventoryiteminfo.cpp:40)
 
 void __thiscall
-bdGetInventoryItemInfoRequest::setPageToken(bdGetInventoryItemInfoRequest *this,char *param_1)
+bdGetInventoryItemInfoRequest::setPageToken(bdGetInventoryItemInfoRequest *this,char *pageToken)
 
 {
-  bdStrlcpy(this->m_pageToken,param_1,0x41);
+  bdStrlcpy(this->m_pageToken,pageToken,0x41);
   return;
 }
 
@@ -269,25 +270,25 @@ bdGetInventoryItemInfoRequest::setPageToken(bdGetInventoryItemInfoRequest *this,
 
 bool __thiscall
 bdGetInventoryItemInfoRequest::serialize
-          (bdGetInventoryItemInfoRequest *this,bdStructBufferSerializer *param_1)
+          (bdGetInventoryItemInfoRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<16> *_Buf;
+  bdStructFixedSizeString<16> *value;
   bool bVar1;
   void *pvVar2;
   uint uVar3;
   ulonglong uVar4;
   
-  _Buf = &this->m_context;
-  pvVar2 = memchr(_Buf,0,0x10);
+  value = &this->m_context;
+  pvVar2 = memchr(value,0,0x10);
   uVar3 = 0x10;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    uVar3 = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,uVar3);
   if (((bVar1) &&
-      (bVar1 = bdStructBufferSerializer::writeString(param_1,2,this->m_pageToken,0x41), bVar1)) &&
-     (bVar1 = bdStructBufferSerializer::writeUInt32(param_1,3,this->m_itemsPerPage), bVar1)) {
+      (bVar1 = bdStructBufferSerializer::writeString(serializer,2,this->m_pageToken,0x41), bVar1))
+     && (bVar1 = bdStructBufferSerializer::writeUInt32(serializer,3,this->m_itemsPerPage), bVar1)) {
     bVar1 = true;
   }
   else {
@@ -305,8 +306,8 @@ LAB_1436a6c6a:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<unsigned int,1000>::operator []",0x54,
                        "i is out of range");
-        bVar1 = bdStructBufferSerializer::writeUInt32(param_1,4,(this->m_itemIDs).m_elements[uVar4])
-        ;
+        bVar1 = bdStructBufferSerializer::writeUInt32
+                          (serializer,4,(this->m_itemIDs).m_elements[uVar4]);
         if (!bVar1) goto LAB_1436a6c6a;
         bVar1 = true;
       }
@@ -322,7 +323,7 @@ LAB_1436a6c6a:
 
 bdGetInventoryItemInfoRequest * __thiscall
 bdGetInventoryItemInfoRequest::bdGetInventoryItemInfoRequest
-          (bdGetInventoryItemInfoRequest *this,bdStructFixedSizeArray<unsigned_int,1000> *param_1)
+          (bdGetInventoryItemInfoRequest *this,bdStructFixedSizeArray<unsigned_int,1000> *itemIDs)
 
 {
   uint uVar1;
@@ -410,10 +411,10 @@ bdGetInventoryItemInfoRequest::bdGetInventoryItemInfoRequest
   this->m_pageToken[0x40] = '\0';
   this->m_itemsPerPage = 300;
   (this->m_itemIDs).m_size = 0;
-  if ((&this->m_itemIDs != param_1) &&
-     (uVar1 = param_1->m_size, (this->m_itemIDs).m_size = uVar1, uVar1 != 0)) {
+  if ((&this->m_itemIDs != itemIDs) &&
+     (uVar1 = itemIDs->m_size, (this->m_itemIDs).m_size = uVar1, uVar1 != 0)) {
     do {
-      (this->m_itemIDs).m_elements[uVar2] = param_1->m_elements[uVar2];
+      (this->m_itemIDs).m_elements[uVar2] = itemIDs->m_elements[uVar2];
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < (this->m_itemIDs).m_size);
@@ -526,8 +527,8 @@ bdGetInventoryItemInfoResponse::bdGetInventoryItemInfoResponse(bdGetInventoryIte
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdMarketplaceInventoryItemInfoV2,1000>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<bdMarketplaceInventoryItemInfoV2,1000> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructFixedSizeArray<bdMarketplaceInventoryItemInfoV2,1000> *objects)
 
 {
   uint uVar1;
@@ -546,7 +547,7 @@ bdStructBufferDeserializer::readObjectArray<bdMarketplaceInventoryItemInfoV2,100
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_478;
   bVar3 = true;
-  param_2->m_size = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
@@ -554,15 +555,14 @@ bdStructBufferDeserializer::readObjectArray<bdMarketplaceInventoryItemInfoV2,100
     }
     bdMarketplaceInventoryItemInfoV2::bdMarketplaceInventoryItemInfoV2
               ((bdMarketplaceInventoryItemInfoV2 *)local_418);
-    if ((bVar3) && (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)local_418), bVar3)
-       ) {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)local_418), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        if (999 < param_2->m_size) {
+        if (999 < objects->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -574,11 +574,11 @@ bdStructBufferDeserializer::readObjectArray<bdMarketplaceInventoryItemInfoV2,100
                        ,
                        "bdStructFixedSizeArray<class bdMarketplaceInventoryItemInfoV2,1000>::pushBack"
                        ,0x40,"No more capacity for pushBack");
-        uVar1 = param_2->m_size;
+        uVar1 = objects->m_size;
         if (uVar1 < 1000) {
-          param_2->m_size = uVar1 + 1;
+          objects->m_size = uVar1 + 1;
           bdMarketplaceInventoryItemInfoV2::operator=
-                    (param_2->m_elements + uVar1,(bdMarketplaceInventoryItemInfoV2 *)local_418);
+                    (objects->m_elements + uVar1,(bdMarketplaceInventoryItemInfoV2 *)local_418);
         }
       }
     }
@@ -719,20 +719,21 @@ ulong64 __thiscall bdStructFixedSizeString<16>::getBufferSize(bdStructFixedSizeS
 
 bool __thiscall
 bdGetInventoryItemInfoResponse::deserialize
-          (bdGetInventoryItemInfoResponse *this,bdStructBufferDeserializer *param_1)
+          (bdGetInventoryItemInfoResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_userAccount).field_0x38);
+                    (deserializer,1,(bdStructBufferSerializable *)&(this->m_userAccount).field_0x38)
+  ;
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readString(param_1,2,(this->m_context).m_buffer,0x11);
+    bVar1 = bdStructBufferDeserializer::readString(deserializer,2,(this->m_context).m_buffer,0x11);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readString(param_1,3,this->m_nextPageToken,0x41);
+      bVar1 = bdStructBufferDeserializer::readString(deserializer,3,this->m_nextPageToken,0x41);
       if (bVar1) {
         bVar1 = bdStructBufferDeserializer::readObjectArray<bdMarketplaceInventoryItemInfoV2,1000>
-                          (param_1,4,&this->m_inventoryItems);
+                          (deserializer,4,&this->m_inventoryItems);
         if (bVar1) {
           return true;
         }
@@ -748,18 +749,18 @@ bdGetInventoryItemInfoResponse::deserialize
 void __thiscall
 bdStructFixedSizeArray<unsigned_int,1000>::copy
           (bdStructFixedSizeArray<unsigned_int,1000> *this,
-          bdStructFixedSizeArray<unsigned_int,1000> *param_1)
+          bdStructFixedSizeArray<unsigned_int,1000> *a)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
+  uVar1 = a->m_size;
   uVar2 = 0;
   this->m_size = uVar1;
   if (uVar1 != 0) {
     do {
-      this->m_elements[uVar2] = param_1->m_elements[uVar2];
+      this->m_elements[uVar2] = a->m_elements[uVar2];
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_size);
@@ -772,12 +773,12 @@ bdStructFixedSizeArray<unsigned_int,1000>::copy
 
 bool __thiscall
 bdStructBufferDeserializer::readString<16>
-          (bdStructBufferDeserializer *this,uint param_1,bdStructFixedSizeString<16> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeString<16> *string)
 
 {
   bool bVar1;
   
-  bVar1 = readString(this,param_1,param_2->m_buffer,0x11);
+  bVar1 = readString(this,tag,string->m_buffer,0x11);
   return bVar1;
 }
 
@@ -786,7 +787,7 @@ bdStructBufferDeserializer::readString<16>
 
 bdMarketplaceInventoryItemInfoV2 * __thiscall
 bdMarketplaceInventoryItemInfoV2::operator=
-          (bdMarketplaceInventoryItemInfoV2 *this,bdMarketplaceInventoryItemInfoV2 *param_1)
+          (bdMarketplaceInventoryItemInfoV2 *this,bdMarketplaceInventoryItemInfoV2 *__that)
 
 {
   undefined8 uVar1;
@@ -800,84 +801,84 @@ bdMarketplaceInventoryItemInfoV2::operator=
             ((bdReferencable *)
              (this->m_data + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x14),
              (bdReferencable *)
-             (param_1->m_data + (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x14));
-  this->m_itemId = param_1->m_itemId;
-  this->m_quantity = param_1->m_quantity;
-  this->m_xp = param_1->m_xp;
-  this->m_data[0] = param_1->m_data[0];
-  this->m_data[1] = param_1->m_data[1];
-  this->m_data[2] = param_1->m_data[2];
-  this->m_data[3] = param_1->m_data[3];
-  this->m_data[4] = param_1->m_data[4];
-  this->m_data[5] = param_1->m_data[5];
-  this->m_data[6] = param_1->m_data[6];
-  this->m_data[7] = param_1->m_data[7];
-  this->m_data[8] = param_1->m_data[8];
-  this->m_data[9] = param_1->m_data[9];
-  this->m_data[10] = param_1->m_data[10];
-  this->m_data[0xb] = param_1->m_data[0xb];
-  this->m_data[0xc] = param_1->m_data[0xc];
-  this->m_data[0xd] = param_1->m_data[0xd];
-  this->m_data[0xe] = param_1->m_data[0xe];
-  this->m_data[0xf] = param_1->m_data[0xf];
-  this->m_data[0x10] = param_1->m_data[0x10];
-  this->m_data[0x11] = param_1->m_data[0x11];
-  this->m_data[0x12] = param_1->m_data[0x12];
-  this->m_data[0x13] = param_1->m_data[0x13];
-  this->m_data[0x14] = param_1->m_data[0x14];
-  this->m_data[0x15] = param_1->m_data[0x15];
-  this->m_data[0x16] = param_1->m_data[0x16];
-  this->m_data[0x17] = param_1->m_data[0x17];
-  this->m_data[0x18] = param_1->m_data[0x18];
-  this->m_data[0x19] = param_1->m_data[0x19];
-  this->m_data[0x1a] = param_1->m_data[0x1a];
-  this->m_data[0x1b] = param_1->m_data[0x1b];
-  this->m_data[0x1c] = param_1->m_data[0x1c];
-  this->m_data[0x1d] = param_1->m_data[0x1d];
-  this->m_data[0x1e] = param_1->m_data[0x1e];
-  this->m_data[0x1f] = param_1->m_data[0x1f];
-  this->m_data[0x20] = param_1->m_data[0x20];
-  this->m_data[0x21] = param_1->m_data[0x21];
+             (__that->m_data + (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x14));
+  this->m_itemId = __that->m_itemId;
+  this->m_quantity = __that->m_quantity;
+  this->m_xp = __that->m_xp;
+  this->m_data[0] = __that->m_data[0];
+  this->m_data[1] = __that->m_data[1];
+  this->m_data[2] = __that->m_data[2];
+  this->m_data[3] = __that->m_data[3];
+  this->m_data[4] = __that->m_data[4];
+  this->m_data[5] = __that->m_data[5];
+  this->m_data[6] = __that->m_data[6];
+  this->m_data[7] = __that->m_data[7];
+  this->m_data[8] = __that->m_data[8];
+  this->m_data[9] = __that->m_data[9];
+  this->m_data[10] = __that->m_data[10];
+  this->m_data[0xb] = __that->m_data[0xb];
+  this->m_data[0xc] = __that->m_data[0xc];
+  this->m_data[0xd] = __that->m_data[0xd];
+  this->m_data[0xe] = __that->m_data[0xe];
+  this->m_data[0xf] = __that->m_data[0xf];
+  this->m_data[0x10] = __that->m_data[0x10];
+  this->m_data[0x11] = __that->m_data[0x11];
+  this->m_data[0x12] = __that->m_data[0x12];
+  this->m_data[0x13] = __that->m_data[0x13];
+  this->m_data[0x14] = __that->m_data[0x14];
+  this->m_data[0x15] = __that->m_data[0x15];
+  this->m_data[0x16] = __that->m_data[0x16];
+  this->m_data[0x17] = __that->m_data[0x17];
+  this->m_data[0x18] = __that->m_data[0x18];
+  this->m_data[0x19] = __that->m_data[0x19];
+  this->m_data[0x1a] = __that->m_data[0x1a];
+  this->m_data[0x1b] = __that->m_data[0x1b];
+  this->m_data[0x1c] = __that->m_data[0x1c];
+  this->m_data[0x1d] = __that->m_data[0x1d];
+  this->m_data[0x1e] = __that->m_data[0x1e];
+  this->m_data[0x1f] = __that->m_data[0x1f];
+  this->m_data[0x20] = __that->m_data[0x20];
+  this->m_data[0x21] = __that->m_data[0x21];
   lVar5 = 6;
-  this->m_data[0x22] = param_1->m_data[0x22];
-  this->m_data[0x23] = param_1->m_data[0x23];
-  this->m_data[0x24] = param_1->m_data[0x24];
-  this->m_data[0x25] = param_1->m_data[0x25];
-  this->m_data[0x26] = param_1->m_data[0x26];
-  this->m_data[0x27] = param_1->m_data[0x27];
-  this->m_data[0x28] = param_1->m_data[0x28];
-  this->m_data[0x29] = param_1->m_data[0x29];
-  this->m_data[0x2a] = param_1->m_data[0x2a];
-  this->m_data[0x2b] = param_1->m_data[0x2b];
-  this->m_data[0x2c] = param_1->m_data[0x2c];
-  this->m_data[0x2d] = param_1->m_data[0x2d];
-  this->m_data[0x2e] = param_1->m_data[0x2e];
-  this->m_data[0x2f] = param_1->m_data[0x2f];
-  this->m_data[0x30] = param_1->m_data[0x30];
-  this->m_data[0x31] = param_1->m_data[0x31];
-  this->m_data[0x32] = param_1->m_data[0x32];
-  this->m_data[0x33] = param_1->m_data[0x33];
-  this->m_data[0x34] = param_1->m_data[0x34];
-  this->m_data[0x35] = param_1->m_data[0x35];
-  this->m_data[0x36] = param_1->m_data[0x36];
-  this->m_data[0x37] = param_1->m_data[0x37];
-  this->m_data[0x38] = param_1->m_data[0x38];
-  this->m_data[0x39] = param_1->m_data[0x39];
-  this->m_data[0x3a] = param_1->m_data[0x3a];
-  this->m_data[0x3b] = param_1->m_data[0x3b];
-  this->m_data[0x3c] = param_1->m_data[0x3c];
-  this->m_data[0x3d] = param_1->m_data[0x3d];
-  this->m_data[0x3e] = param_1->m_data[0x3e];
-  this->m_data[0x3f] = param_1->m_data[0x3f];
-  this->m_dataSize = param_1->m_dataSize;
-  this->m_isRental = param_1->m_isRental;
-  this->m_expiry = param_1->m_expiry;
-  this->m_usageExpiry = param_1->m_usageExpiry;
-  this->m_lastUpdate = param_1->m_lastUpdate;
-  this->m_collisionField = param_1->m_collisionField;
-  this->m_expiryDuration = param_1->m_expiryDuration;
-  this->m_sourceType = param_1->m_sourceType;
-  pbVar4 = &param_1->m_itemName;
+  this->m_data[0x22] = __that->m_data[0x22];
+  this->m_data[0x23] = __that->m_data[0x23];
+  this->m_data[0x24] = __that->m_data[0x24];
+  this->m_data[0x25] = __that->m_data[0x25];
+  this->m_data[0x26] = __that->m_data[0x26];
+  this->m_data[0x27] = __that->m_data[0x27];
+  this->m_data[0x28] = __that->m_data[0x28];
+  this->m_data[0x29] = __that->m_data[0x29];
+  this->m_data[0x2a] = __that->m_data[0x2a];
+  this->m_data[0x2b] = __that->m_data[0x2b];
+  this->m_data[0x2c] = __that->m_data[0x2c];
+  this->m_data[0x2d] = __that->m_data[0x2d];
+  this->m_data[0x2e] = __that->m_data[0x2e];
+  this->m_data[0x2f] = __that->m_data[0x2f];
+  this->m_data[0x30] = __that->m_data[0x30];
+  this->m_data[0x31] = __that->m_data[0x31];
+  this->m_data[0x32] = __that->m_data[0x32];
+  this->m_data[0x33] = __that->m_data[0x33];
+  this->m_data[0x34] = __that->m_data[0x34];
+  this->m_data[0x35] = __that->m_data[0x35];
+  this->m_data[0x36] = __that->m_data[0x36];
+  this->m_data[0x37] = __that->m_data[0x37];
+  this->m_data[0x38] = __that->m_data[0x38];
+  this->m_data[0x39] = __that->m_data[0x39];
+  this->m_data[0x3a] = __that->m_data[0x3a];
+  this->m_data[0x3b] = __that->m_data[0x3b];
+  this->m_data[0x3c] = __that->m_data[0x3c];
+  this->m_data[0x3d] = __that->m_data[0x3d];
+  this->m_data[0x3e] = __that->m_data[0x3e];
+  this->m_data[0x3f] = __that->m_data[0x3f];
+  this->m_dataSize = __that->m_dataSize;
+  this->m_isRental = __that->m_isRental;
+  this->m_expiry = __that->m_expiry;
+  this->m_usageExpiry = __that->m_usageExpiry;
+  this->m_lastUpdate = __that->m_lastUpdate;
+  this->m_collisionField = __that->m_collisionField;
+  this->m_expiryDuration = __that->m_expiryDuration;
+  this->m_sourceType = __that->m_sourceType;
+  pbVar4 = &__that->m_itemName;
   pbVar6 = &this->m_itemName;
   do {
     pcVar2 = pbVar6->m_buffer;
@@ -912,31 +913,31 @@ bdMarketplaceInventoryItemInfoV2::operator=
   } while (lVar5 != 0);
   *(undefined2 *)((bdStructFixedSizeString<769> *)(pcVar2 + 0x80))->m_buffer =
        *(undefined2 *)((bdStructFixedSizeString<769> *)(pcVar3 + 0x80))->m_buffer;
-  *(undefined8 *)(this->m_itemType).m_buffer = *(undefined8 *)(param_1->m_itemType).m_buffer;
+  *(undefined8 *)(this->m_itemType).m_buffer = *(undefined8 *)(__that->m_itemType).m_buffer;
   *(undefined2 *)((this->m_itemType).m_buffer + 8) =
-       *(undefined2 *)((param_1->m_itemType).m_buffer + 8);
-  (this->m_itemType).m_buffer[10] = (param_1->m_itemType).m_buffer[10];
-  *(undefined8 *)(this->m_itemSubtype).m_buffer = *(undefined8 *)(param_1->m_itemSubtype).m_buffer;
+       *(undefined2 *)((__that->m_itemType).m_buffer + 8);
+  (this->m_itemType).m_buffer[10] = (__that->m_itemType).m_buffer[10];
+  *(undefined8 *)(this->m_itemSubtype).m_buffer = *(undefined8 *)(__that->m_itemSubtype).m_buffer;
   *(undefined2 *)((this->m_itemSubtype).m_buffer + 8) =
-       *(undefined2 *)((param_1->m_itemSubtype).m_buffer + 8);
-  (this->m_itemSubtype).m_buffer[10] = (param_1->m_itemSubtype).m_buffer[10];
-  this->m_isConsumable = param_1->m_isConsumable;
-  this->m_isExpirable = param_1->m_isExpirable;
-  this->m_maxQuantity = param_1->m_maxQuantity;
-  this->m_maxUsageTime = param_1->m_maxUsageTime;
-  this->m_platform[0] = param_1->m_platform[0];
-  this->m_platform[1] = param_1->m_platform[1];
-  this->m_platform[2] = param_1->m_platform[2];
-  this->m_platform[3] = param_1->m_platform[3];
-  this->m_platform[4] = param_1->m_platform[4];
-  this->m_platform[5] = param_1->m_platform[5];
-  this->m_platform[6] = param_1->m_platform[6];
-  this->m_platform[7] = param_1->m_platform[7];
-  this->m_platform[8] = param_1->m_platform[8];
-  this->m_platform[9] = param_1->m_platform[9];
-  this->m_platform[10] = param_1->m_platform[10];
-  this->m_platformSince = param_1->m_platformSince;
-  this->m_platformUntil = param_1->m_platformUntil;
+       *(undefined2 *)((__that->m_itemSubtype).m_buffer + 8);
+  (this->m_itemSubtype).m_buffer[10] = (__that->m_itemSubtype).m_buffer[10];
+  this->m_isConsumable = __that->m_isConsumable;
+  this->m_isExpirable = __that->m_isExpirable;
+  this->m_maxQuantity = __that->m_maxQuantity;
+  this->m_maxUsageTime = __that->m_maxUsageTime;
+  this->m_platform[0] = __that->m_platform[0];
+  this->m_platform[1] = __that->m_platform[1];
+  this->m_platform[2] = __that->m_platform[2];
+  this->m_platform[3] = __that->m_platform[3];
+  this->m_platform[4] = __that->m_platform[4];
+  this->m_platform[5] = __that->m_platform[5];
+  this->m_platform[6] = __that->m_platform[6];
+  this->m_platform[7] = __that->m_platform[7];
+  this->m_platform[8] = __that->m_platform[8];
+  this->m_platform[9] = __that->m_platform[9];
+  this->m_platform[10] = __that->m_platform[10];
+  this->m_platformSince = __that->m_platformSince;
+  this->m_platformUntil = __that->m_platformUntil;
   return this;
 }
 

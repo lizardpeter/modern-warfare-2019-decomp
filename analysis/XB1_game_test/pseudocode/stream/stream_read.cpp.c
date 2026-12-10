@@ -2,7 +2,7 @@
 
 // 141799CA0  UNUSED_VAR<StreamDistance>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<StreamDistance>(StreamDistance *param_1)
+void __cdecl UNUSED_VAR<StreamDistance>(StreamDistance *__formal)
 
 {
   return;
@@ -11,14 +11,14 @@ void __cdecl UNUSED_VAR<StreamDistance>(StreamDistance *param_1)
 
 // 14179C8A0  InList  (stream/stream_sortlist.h:78)
 
-bool __thiscall StreamSortList<327680>::InList(StreamSortList<327680> *this,int param_1)
+bool __thiscall StreamSortList<327680>::InList(StreamSortList<327680> *this,int index)
 
 {
   bool bVar1;
   FastCriticalSectionScopeRead local_res8;
   
   FastCriticalSectionScopeRead::FastCriticalSectionScopeRead(&local_res8,&this->mCS);
-  bVar1 = Com_BitCheckAssert(this->mActive,param_1,0xa000);
+  bVar1 = Com_BitCheckAssert(this->mActive,index,0xa000);
   FastCriticalSectionScopeRead::~FastCriticalSectionScopeRead(&local_res8);
   return bVar1;
 }
@@ -26,14 +26,14 @@ bool __thiscall StreamSortList<327680>::InList(StreamSortList<327680> *this,int 
 
 // 14179C910  InList  (stream/stream_sortlist.h:78)
 
-bool __thiscall StreamSortList<37888>::InList(StreamSortList<37888> *this,int param_1)
+bool __thiscall StreamSortList<37888>::InList(StreamSortList<37888> *this,int index)
 
 {
   bool bVar1;
   FastCriticalSectionScopeRead local_res8;
   
   FastCriticalSectionScopeRead::FastCriticalSectionScopeRead(&local_res8,&this->mCS);
-  bVar1 = Com_BitCheckAssert(this->mActive,param_1,0x1280);
+  bVar1 = Com_BitCheckAssert(this->mActive,index,0x1280);
   FastCriticalSectionScopeRead::~FastCriticalSectionScopeRead(&local_res8);
   return bVar1;
 }
@@ -41,14 +41,14 @@ bool __thiscall StreamSortList<37888>::InList(StreamSortList<37888> *this,int pa
 
 // 14179C980  InList  (stream/stream_sortlist.h:78)
 
-bool __thiscall StreamSortList<45056>::InList(StreamSortList<45056> *this,int param_1)
+bool __thiscall StreamSortList<45056>::InList(StreamSortList<45056> *this,int index)
 
 {
   bool bVar1;
   FastCriticalSectionScopeRead local_res8;
   
   FastCriticalSectionScopeRead::FastCriticalSectionScopeRead(&local_res8,&this->mCS);
-  bVar1 = Com_BitCheckAssert(this->mActive,param_1,0x1600);
+  bVar1 = Com_BitCheckAssert(this->mActive,index,0x1600);
   FastCriticalSectionScopeRead::~FastCriticalSectionScopeRead(&local_res8);
   return bVar1;
 }
@@ -206,9 +206,9 @@ uint __thiscall ItemPickInfo::GetSizeInBytes(ItemPickInfo *this)
 {
   GfxImageStreamLevelCountAndSize *pGVar1;
   StreamItemType SVar2;
-  GfxImage *pGVar3;
+  GfxImage *image;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
   
   if ((this->field0_0x0).item == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -227,21 +227,21 @@ uint __thiscall ItemPickInfo::GetSizeInBytes(ItemPickInfo *this)
     }
     return ((this->field0_0x0).streamKey)->dataSize;
   }
-  pGVar3 = (this->field0_0x0).image;
-  uVar5 = this->itemPartIndex & 3;
-  if (pGVar3 == (GfxImage *)0x0) {
+  image = (this->field0_0x0).image;
+  uVar4 = this->itemPartIndex & 3;
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",200,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((pGVar3->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc9,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar4 = Image_GetStreamedPartCount(pGVar3);
-  if (uVar4 <= uVar5) {
-    Image_GetStreamedPartCount(pGVar3);
+  uVar3 = Image_GetStreamedPartCount(image);
+  if (uVar3 <= uVar4) {
+    Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xca,
                        ASSERT_TYPE_ASSERT,
@@ -249,11 +249,11 @@ uint __thiscall ItemPickInfo::GetSizeInBytes(ItemPickInfo *this)
                        "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                       );
   }
-  pGVar1 = &pGVar3->streams[uVar5].levelCountAndSize;
-  if (uVar5 == 0) {
+  pGVar1 = &image->streams[uVar4].levelCountAndSize;
+  if (uVar4 == 0) {
     return *pGVar1 >> 4;
   }
-  return (*pGVar1 >> 4) - (pGVar3->streams[uVar5 - 1].levelCountAndSize >> 4);
+  return (*pGVar1 >> 4) - (image->streams[uVar4 - 1].levelCountAndSize >> 4);
 }
 
 
@@ -354,7 +354,7 @@ void __thiscall ItemReadInfo::UnlockDst(ItemReadInfo *this)
 {
   StreamItemType SVar1;
   streamer_handle_t sVar2;
-  uint uVar3;
+  uint part;
   
   if ((this->pickedItem).field0_0x0.item == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -376,14 +376,14 @@ void __thiscall ItemReadInfo::UnlockDst(ItemReadInfo *this)
   SVar1 = (this->pickedItem).type;
   this->isWriteAddressLocked = false;
   if (SVar1 == STREAM_ITEM_IMAGE) {
-    uVar3 = (this->pickedItem).itemPartIndex & 3;
+    part = (this->pickedItem).itemPartIndex & 3;
   }
   else {
-    uVar3 = 0;
+    part = 0;
   }
   sVar2 = ItemPickInfo::GetHandle(&this->pickedItem);
                     /* WARNING: Load size is inaccurate */
-  Stream_AddressSpace_UnlockFrontendAddr((streamer_handle_t)*sVar2.data,uVar3);
+  Stream_AddressSpace_UnlockFrontendAddr((streamer_handle_t)*sVar2.data,part);
   return;
 }
 
@@ -392,15 +392,15 @@ void __thiscall ItemReadInfo::UnlockDst(ItemReadInfo *this)
 
 FastCriticalSectionScopeRead * __thiscall
 FastCriticalSectionScopeRead::FastCriticalSectionScopeRead
-          (FastCriticalSectionScopeRead *this,FastCriticalSection *param_1)
+          (FastCriticalSectionScopeRead *this,FastCriticalSection *_cs)
 
 {
   int iVar1;
   FastCriticalSection *pFVar2;
   threadId_t tVar3;
   
-  this->cs = param_1;
-  if (param_1 == (FastCriticalSection *)0x0) {
+  this->cs = _cs;
+  if (_cs == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
@@ -436,7 +436,7 @@ FastCriticalSectionScopeRead::FastCriticalSectionScopeRead
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall StreamableBits::ClearLoading(StreamableBits *this,int param_1)
+void __thiscall StreamableBits::ClearLoading(StreamableBits *this,int index)
 
 {
   uint *puVar1;
@@ -448,7 +448,7 @@ void __thiscall StreamableBits::ClearLoading(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x103,
                        ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))","%s");
   }
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x104,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -459,8 +459,8 @@ void __thiscall StreamableBits::ClearLoading(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  puVar1 = this->mLoading + ((longlong)param_1 >> 5);
-  *puVar1 = *puVar1 & ~(1 << ((byte)param_1 & 0x1f));
+  puVar1 = this->mLoading + ((longlong)index >> 5);
+  *puVar1 = *puVar1 & ~(1 << ((byte)index & 0x1f));
   return;
 }
 
@@ -469,7 +469,7 @@ void __thiscall StreamableBits::ClearLoading(StreamableBits *this,int param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __thiscall StreamableBits::SetLoadingConditional(StreamableBits *this,int param_1)
+bool __thiscall StreamableBits::SetLoadingConditional(StreamableBits *this,int index)
 
 {
   uint *puVar1;
@@ -482,7 +482,7 @@ bool __thiscall StreamableBits::SetLoadingConditional(StreamableBits *this,int p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x113,
                        ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))","%s");
   }
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x114,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -493,14 +493,14 @@ bool __thiscall StreamableBits::SetLoadingConditional(StreamableBits *this,int p
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  uVar3 = 1 << ((byte)param_1 & 0x1f);
-  if ((this->mLoading[(longlong)param_1 >> 5] & uVar3) == 0) {
+  uVar3 = 1 << ((byte)index & 0x1f);
+  if ((this->mLoading[(longlong)index >> 5] & uVar3) == 0) {
     if (this->mLoading == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                          ASSERT_TYPE_SANITY,"( array )","%s");
     }
-    puVar1 = this->mLoading + ((longlong)param_1 >> 5);
+    puVar1 = this->mLoading + ((longlong)index >> 5);
     *puVar1 = *puVar1 | uVar3;
     bVar2 = true;
   }
@@ -582,7 +582,7 @@ void __cdecl _dynamic_initializer_for__s_streamReadGlob__(void)
 
 void __cdecl
 stdext::inplace_function<void___cdecl(bool),32,16>::
-invoke<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>(bool param_1,void *param_2)
+invoke<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>(bool <args_0>,void *dataPtr)
 
 {
   longlong lVar1;
@@ -591,7 +591,7 @@ invoke<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>(bool param_1,void *param_2)
   int iVar4;
   undefined4 local_res10 [6];
   
-  lVar1 = *(longlong *)param_2;
+  lVar1 = *(longlong *)dataPtr;
   iVar3 = Sys_Milliseconds();
   iVar4 = 0;
   if (*(int *)(lVar1 + 8) != 0) {
@@ -601,7 +601,7 @@ invoke<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>(bool param_1,void *param_2)
        s_streamReadGlob.cumulativeMsReadStatus[*(int *)(lVar1 + 0xc)] + iVar4;
   *(int *)(lVar1 + 8) = iVar3;
   *(undefined4 *)(lVar1 + 0xc) = 5;
-  if (param_1) {
+  if (<args_0>) {
     bVar2 = Sys_ExistsWorkerCmdsOfType(WRKCMD_STREAM_UPDATE_FILE_BLOCKS);
     if (!bVar2) {
       local_res10[0] = 0;
@@ -617,10 +617,10 @@ invoke<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>(bool param_1,void *param_2)
 void __cdecl
 stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::
 invoke<<lambda_328b2e944ae36d6c22a5f0090e8f9622>_>
-          (int param_1,StreamDecompressItem *param_2,void *param_3)
+          (int <args_0>,StreamDecompressItem *<args_1>,void *dataPtr)
 
 {
-  <lambda_328b2e944ae36d6c22a5f0090e8f9622>::operator()(param_3,param_1,param_2);
+  <lambda_328b2e944ae36d6c22a5f0090e8f9622>::operator()(dataPtr,<args_0>,<args_1>);
   return;
 }
 
@@ -651,14 +651,14 @@ invoke<<lambda_328b2e944ae36d6c22a5f0090e8f9622>_>
 
 void __cdecl
 stdext::inplace_function<void___cdecl(int),32,16>::
-invoke<<lambda_7b07db8156081b523269319337ea7a5b>_>(int param_1,void *param_2)
+invoke<<lambda_7b07db8156081b523269319337ea7a5b>_>(int <args_0>,void *dataPtr)
 
 {
   char cVar1;
   bool bVar2;
   longlong lVar3;
   
-  lVar3 = (longlong)param_1 * 0x30 + *(longlong *)param_2;
+  lVar3 = (longlong)<args_0> * 0x30 + *(longlong *)dataPtr;
   cVar1 = *(char *)(lVar3 + 0x48);
   if (cVar1 == '\0') {
     bVar2 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,*(int *)(lVar3 + 0x40));
@@ -713,7 +713,7 @@ invoke<<lambda_7b07db8156081b523269319337ea7a5b>_>(int param_1,void *param_2)
 bool __cdecl
 stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::
 invoke<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>
-          (int param_1,StreamDecompressItem *param_2,void *param_3)
+          (int <args_0>,StreamDecompressItem *<args_1>,void *dataPtr)
 
 {
   uint uVar1;
@@ -723,21 +723,21 @@ invoke<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>
   undefined1 uStack_10;
   undefined7 uStack_f;
   
-  lVar3 = (longlong)param_1 * 0x30 + *(longlong *)param_3;
+  lVar3 = (longlong)<args_0> * 0x30 + *(longlong *)dataPtr;
   if (*(char *)(lVar3 + 0x50) != '\x02') {
     return false;
   }
   puVar2 = ItemPickInfo::GetData((ItemPickInfo *)(lVar3 + 0x38));
-  param_2->dst = puVar2;
+  <args_1>->dst = puVar2;
   uVar1 = ItemPickInfo::GetSizeInBytes((ItemPickInfo *)(lVar3 + 0x38));
-  param_2->dstSize = uVar1;
-  param_2->src = *(StreamDecompressSrc *)(lVar3 + 0x30);
-  if (param_2->dst == (uchar *)0x0) {
+  <args_1>->dstSize = uVar1;
+  <args_1>->src = *(StreamDecompressSrc *)(lVar3 + 0x30);
+  if (<args_1>->dst == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x714,
                        ASSERT_TYPE_ASSERT,"(item->dst)","%s");
   }
-  if (param_2->dstSize == 0) {
+  if (<args_1>->dstSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x715,
                        ASSERT_TYPE_ASSERT,"( item->dstSize ) > ( 0 )","%s > %s\n\t%u, %u");
@@ -746,8 +746,8 @@ invoke<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>
   local_18 = *(Stream_Logger_Item_u_0 *)(lVar3 + 0x38);
   Stream_Logger_OnDecompressBegin
             ("Stream_QueueDecompressCommand::<lambda_e3e9b9d2139572c601a0054bef0cac2e>::operator ()"
-             ,(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_18,param_2->dst,param_2->dstSize,
-             &param_2->src);
+             ,(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_18,<args_1>->dst,<args_1>->dstSize,
+             &<args_1>->src);
   return true;
 }
 
@@ -760,19 +760,19 @@ invoke<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>
 
 char * __cdecl
 stdext::inplace_function<char_const_*___cdecl(int),32,16>::
-invoke<<lambda_f2ba40f5fbf0cba90dc6efb7604ea8f4>_>(int param_1,void *param_2)
+invoke<<lambda_f2ba40f5fbf0cba90dc6efb7604ea8f4>_>(int <args_0>,void *dataPtr)
 
 {
   XPakEntryInfo *pXVar1;
   char *pcVar2;
   
   pXVar1 = ItemPickInfo::GetXPakEntryInfo
-                     ((ItemPickInfo *)(*(longlong *)param_2 + 0x38 + (longlong)param_1 * 0x30));
+                     ((ItemPickInfo *)(*(longlong *)dataPtr + 0x38 + (longlong)<args_0> * 0x30));
   if (pXVar1 == (XPakEntryInfo *)0x0) {
     return "unknown";
   }
   XPak_IndexToName((uint)pXVar1->xpakIndex);
-  pcVar2 = va("key 0x%zx size %lu from xpak %s");
+  pcVar2 = ::va("key 0x%zx size %lu from xpak %s");
   return pcVar2;
 }
 
@@ -782,11 +782,11 @@ invoke<<lambda_f2ba40f5fbf0cba90dc6efb7604ea8f4>_>(int param_1,void *param_2)
 void __cdecl
 stdext::inplace_function<void___cdecl(bool),32,16>::
 manage<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
-  if ((param_3 == Copy) || (param_3 == Move)) {
-    *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  if ((op == Copy) || (op == Move)) {
+    *(undefined8 *)dataPtr = *(undefined8 *)fromPtr;
   }
   return;
 }
@@ -797,11 +797,11 @@ manage<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>
 void __cdecl
 stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::
 manage<<lambda_328b2e944ae36d6c22a5f0090e8f9622>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
-  if ((param_3 == Copy) || (param_3 == Move)) {
-    *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  if ((op == Copy) || (op == Move)) {
+    *(undefined8 *)dataPtr = *(undefined8 *)fromPtr;
   }
   return;
 }
@@ -812,11 +812,11 @@ manage<<lambda_328b2e944ae36d6c22a5f0090e8f9622>_>
 void __cdecl
 stdext::inplace_function<void___cdecl(int),32,16>::
 manage<<lambda_7b07db8156081b523269319337ea7a5b>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
-  if ((param_3 == Copy) || (param_3 == Move)) {
-    *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  if ((op == Copy) || (op == Move)) {
+    *(undefined8 *)dataPtr = *(undefined8 *)fromPtr;
   }
   return;
 }
@@ -827,11 +827,11 @@ manage<<lambda_7b07db8156081b523269319337ea7a5b>_>
 void __cdecl
 stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::
 manage<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
-  if ((param_3 == Copy) || (param_3 == Move)) {
-    *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  if ((op == Copy) || (op == Move)) {
+    *(undefined8 *)dataPtr = *(undefined8 *)fromPtr;
   }
   return;
 }
@@ -842,11 +842,11 @@ manage<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>
 void __cdecl
 stdext::inplace_function<char_const_*___cdecl(int),32,16>::
 manage<<lambda_f2ba40f5fbf0cba90dc6efb7604ea8f4>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
-  if ((param_3 == Copy) || (param_3 == Move)) {
-    *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  if ((op == Copy) || (op == Move)) {
+    *(undefined8 *)dataPtr = *(undefined8 *)fromPtr;
   }
   return;
 }
@@ -967,14 +967,14 @@ void __cdecl Stream_Read_Init(void)
 
 // 14179BEB0  CheckInUseOrLoading  (stream/stream_bits.h:408)
 
-bool __thiscall StreamableBits::CheckInUseOrLoading(StreamableBits *this,int param_1)
+bool __thiscall StreamableBits::CheckInUseOrLoading(StreamableBits *this,int index)
 
 {
   bool bVar1;
   
-  bVar1 = CheckInUse(this,param_1);
+  bVar1 = CheckInUse(this,index);
   if (!bVar1) {
-    bVar1 = CheckLoading(this,param_1);
+    bVar1 = CheckLoading(this,index);
     if (!bVar1) {
       return false;
     }
@@ -1222,7 +1222,7 @@ char * __cdecl Stream_Read_GetProfileDebugText(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Stream_IsStreamingPart(StreamItemType param_1,uint param_2)
+bool __cdecl Stream_IsStreamingPart(StreamItemType type,uint itemPartIndex)
 
 {
   StreamKey *pSVar1;
@@ -1231,8 +1231,8 @@ bool __cdecl Stream_IsStreamingPart(StreamItemType param_1,uint param_2)
   GfxImageFlags GVar4;
   uchar uVar5;
   
-  if (param_1 == STREAM_ITEM_IMAGE) {
-    pGVar3 = DB_GetGfxImageAtIndex(param_2 >> 2);
+  if (type == STREAM_ITEM_IMAGE) {
+    pGVar3 = DB_GetGfxImageAtIndex(itemPartIndex >> 2);
     GVar4 = pGVar3->flags;
     uVar5 = pGVar3->streamedPartCount;
     if ((bool)(~(byte)(GVar4 >> 6) & 1) != (uVar5 == '\0')) {
@@ -1246,18 +1246,18 @@ bool __cdecl Stream_IsStreamingPart(StreamItemType param_1,uint param_2)
                          ASSERT_TYPE_ASSERT,
                          "(!R_IsStreamedImage( image ) == ( image->streamedPartCount == 0 ))","%s");
     }
-    return (param_2 & 3) < (uint)pGVar3->streamedPartCount;
+    return (itemPartIndex & 3) < (uint)pGVar3->streamedPartCount;
   }
-  if (param_1 == STREAM_ITEM_MESH) {
-    pXVar2 = DB_GetXModelSurfsAtIndex(param_2);
+  if (type == STREAM_ITEM_MESH) {
+    pXVar2 = DB_GetXModelSurfsAtIndex(itemPartIndex);
     return (bool)((char)pXVar2->shared->flags & STREAMED);
   }
-  if (param_1 != STREAM_ITEM_GENERIC) {
+  if (type != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x231,
                        ASSERT_TYPE_ASSERT,"(0)","%s");
   }
-  pSVar1 = DB_GetStreamKeyAtIndex(param_2);
+  pSVar1 = DB_GetStreamKeyAtIndex(itemPartIndex);
   return (bool)(~(pSVar1->flags >> 1) & 1);
 }
 
@@ -1287,19 +1287,19 @@ bool __cdecl Stream_IsStreamingPart(StreamItemType param_1,uint param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-StreamableBits * __cdecl Stream_GetStremableBitsForType(StreamItemType param_1)
+StreamableBits * __cdecl Stream_GetStremableBitsForType(StreamItemType type)
 
 {
   StreamableBits *pSVar1;
   
-  if (param_1 == STREAM_ITEM_IMAGE) {
+  if (type == STREAM_ITEM_IMAGE) {
     pSVar1 = &streamFrontendGlob->imageBits;
   }
-  else if (param_1 == STREAM_ITEM_MESH) {
+  else if (type == STREAM_ITEM_MESH) {
     pSVar1 = &streamFrontendGlob->meshBits;
   }
   else {
-    if (param_1 != STREAM_ITEM_GENERIC) {
+    if (type != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x247,
                          ASSERT_TYPE_ASSERT,"","unreachable code");
@@ -1321,15 +1321,15 @@ StreamableBits * __cdecl Stream_GetStremableBitsForType(StreamItemType param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_ClearItemLoading(ItemReadInfo *param_1)
+void __cdecl Stream_ClearItemLoading(ItemReadInfo *readInfo)
 
 {
-  uint uVar1;
+  uint index;
   StreamableBits *this;
   
-  uVar1 = (param_1->pickedItem).itemPartIndex;
-  this = Stream_GetStremableBitsForType((param_1->pickedItem).type);
-  if (this->mBitCount <= uVar1) {
+  index = (readInfo->pickedItem).itemPartIndex;
+  this = Stream_GetStremableBitsForType((readInfo->pickedItem).type);
+  if (this->mBitCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -1340,12 +1340,12 @@ void __cdecl Stream_ClearItemLoading(ItemReadInfo *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if ((this->mLoading[(longlong)(int)uVar1 >> 5] >> (uVar1 & 0x1f) & 1) == 0) {
+  if ((this->mLoading[(longlong)(int)index >> 5] >> (index & 0x1f) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x255,
                        ASSERT_TYPE_ASSERT,"(bits.CheckLoading( itemPartIndex ))","%s");
   }
-  StreamableBits::ClearLoading(this,uVar1);
+  StreamableBits::ClearLoading(this,index);
   return;
 }
 
@@ -1358,20 +1358,21 @@ void __cdecl Stream_ClearItemLoading(ItemReadInfo *param_1)
 
 void __cdecl
 Stream_InitItemReadInfo
-          (StreamSortListFrame *param_1,StreamItemType param_2,uint param_3,ItemReadInfo *param_4)
+          (StreamSortListFrame *sortList,StreamItemType type,uint itemPartIndex,
+          ItemReadInfo *itemReadInfo)
 
 {
   StreamKey *pSVar1;
   XModelSurfs *pXVar2;
   GfxImage *pGVar3;
   
-  (param_4->pickedItem).itemPartIndex = param_3;
-  param_4->allocResult = NORESULT;
-  (param_4->pickedItem).type = param_2;
-  if (param_2 == STREAM_ITEM_IMAGE) {
-    pGVar3 = DB_GetGfxImageAtIndex(param_3 >> 2);
-    (param_4->pickedItem).field0_0x0.image = pGVar3;
-    if (0x4ffff < param_3) {
+  (itemReadInfo->pickedItem).itemPartIndex = itemPartIndex;
+  itemReadInfo->allocResult = NORESULT;
+  (itemReadInfo->pickedItem).type = type;
+  if (type == STREAM_ITEM_IMAGE) {
+    pGVar3 = DB_GetGfxImageAtIndex(itemPartIndex >> 2);
+    (itemReadInfo->pickedItem).field0_0x0.image = pGVar3;
+    if (0x4ffff < itemPartIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162,
                          ASSERT_TYPE_ASSERT,
@@ -1379,24 +1380,25 @@ Stream_InitItemReadInfo
                          ,"assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                         );
     }
-    (param_4->pickedItem).distance.mValue =
-         *(uint *)((longlong)&(param_1->imagePartDistance)._padding_ + (longlong)(int)param_3 * 4);
+    (itemReadInfo->pickedItem).distance.mValue =
+         *(uint *)((longlong)&(sortList->imagePartDistance)._padding_ +
+                  (longlong)(int)itemPartIndex * 4);
     return;
   }
-  if (param_2 != STREAM_ITEM_MESH) {
-    if (param_2 != STREAM_ITEM_GENERIC) {
+  if (type != STREAM_ITEM_MESH) {
+    if (type != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x277,
                          ASSERT_TYPE_ASSERT,"","invalid stream item type");
     }
-    pSVar1 = DB_GetStreamKeyAtIndex(param_3);
-    (param_4->pickedItem).field0_0x0.streamKey = pSVar1;
-    (param_4->pickedItem).distance.mValue = 0x10000;
+    pSVar1 = DB_GetStreamKeyAtIndex(itemPartIndex);
+    (itemReadInfo->pickedItem).field0_0x0.streamKey = pSVar1;
+    (itemReadInfo->pickedItem).distance.mValue = 0x10000;
     return;
   }
-  pXVar2 = DB_GetXModelSurfsAtIndex(param_3);
-  (param_4->pickedItem).field0_0x0.mesh = pXVar2;
-  (param_4->pickedItem).distance.mValue = 0x10000;
+  pXVar2 = DB_GetXModelSurfsAtIndex(itemPartIndex);
+  (itemReadInfo->pickedItem).field0_0x0.mesh = pXVar2;
+  (itemReadInfo->pickedItem).distance.mValue = 0x10000;
   return;
 }
 
@@ -1427,7 +1429,7 @@ Stream_InitItemReadInfo
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_ShouldReadImagePartNow(StreamSortListFrame *param_1,uint param_2)
+bool __cdecl Stream_ShouldReadImagePartNow(StreamSortListFrame *sortList,uint imagePartIndex)
 
 {
   uint *puVar1;
@@ -1437,8 +1439,8 @@ bool __cdecl Stream_ShouldReadImagePartNow(StreamSortListFrame *param_1,uint par
   FastCriticalSectionScopeRead local_res8;
   
   FastCriticalSectionScopeRead::FastCriticalSectionScopeRead
-            (&local_res8,&(param_1->imageSortList).mCS);
-  bVar4 = Com_BitCheckAssert((param_1->imageSortList).mActive,param_2,0xa000);
+            (&local_res8,&(sortList->imageSortList).mCS);
+  bVar4 = Com_BitCheckAssert((sortList->imageSortList).mActive,imagePartIndex,0xa000);
   FastCriticalSectionScopeRead::~FastCriticalSectionScopeRead(&local_res8);
   pSVar2 = streamFrontendGlob;
   if (!bVar4) {
@@ -1447,12 +1449,13 @@ bool __cdecl Stream_ShouldReadImagePartNow(StreamSortListFrame *param_1,uint par
                        ASSERT_TYPE_ASSERT,"(sortList->imageSortList.InList( imagePartIndex ))","%s")
     ;
   }
-  bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,param_2);
-  if ((!bVar4) && (bVar4 = StreamableBits::CheckLoading(&pSVar2->imageBits,param_2), !bVar4)) {
-    bVar4 = Stream_Primer_IsPrimingImageIndex(param_2 >> 2);
+  bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,imagePartIndex);
+  if ((!bVar4) && (bVar4 = StreamableBits::CheckLoading(&pSVar2->imageBits,imagePartIndex), !bVar4))
+  {
+    bVar4 = Stream_Primer_IsPrimingImageIndex(imagePartIndex >> 2);
     pdVar3 = DCONST_DVARBOOL_stream_concurrentImagePartLoading;
     if (!bVar4) {
-      if ((streamFrontendGlob->imageBits).mBitCount <= param_2) {
+      if ((streamFrontendGlob->imageBits).mBitCount <= imagePartIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x22a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -1464,13 +1467,13 @@ bool __cdecl Stream_ShouldReadImagePartNow(StreamSortListFrame *param_1,uint par
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      if ((puVar1[(longlong)(int)param_2 >> 5] >> (param_2 & 0x1f) & 1) != 0) {
+      if ((puVar1[(longlong)(int)imagePartIndex >> 5] >> (imagePartIndex & 0x1f) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x291,
                            ASSERT_TYPE_ASSERT,
                            "(!streamFrontendGlob->imageBits.CheckPriming( imagePartIndex ))","%s");
       }
-      if ((param_2 & 3) != 0) {
+      if ((imagePartIndex & 3) != 0) {
         if (DCONST_DVARBOOL_stream_concurrentImagePartLoading == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1479,10 +1482,11 @@ bool __cdecl Stream_ShouldReadImagePartNow(StreamSortListFrame *param_1,uint par
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_concurrentImagePartLoading);
         if ((pdVar3->current).enabled == false) {
-          bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,param_2 - 1);
+          bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,imagePartIndex - 1);
         }
         else {
-          bVar4 = StreamableBits::CheckInUseOrLoading(&streamFrontendGlob->imageBits,param_2 - 1);
+          bVar4 = StreamableBits::CheckInUseOrLoading
+                            (&streamFrontendGlob->imageBits,imagePartIndex - 1);
         }
         if (bVar4 == false) {
           return false;
@@ -1518,7 +1522,7 @@ bool __cdecl Stream_ShouldReadImagePartNow(StreamSortListFrame *param_1,uint par
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_ShouldReadMeshNow(StreamSortListFrame *param_1,uint param_2)
+bool __cdecl Stream_ShouldReadMeshNow(StreamSortListFrame *sortList,uint meshIndex)
 
 {
   StreamFrontendGlob *pSVar1;
@@ -1526,8 +1530,8 @@ bool __cdecl Stream_ShouldReadMeshNow(StreamSortListFrame *param_1,uint param_2)
   FastCriticalSectionScopeRead local_res8;
   
   FastCriticalSectionScopeRead::FastCriticalSectionScopeRead
-            (&local_res8,&(param_1->meshSortList).mCS);
-  bVar2 = Com_BitCheckAssert((param_1->meshSortList).mActive,param_2,0x1600);
+            (&local_res8,&(sortList->meshSortList).mCS);
+  bVar2 = Com_BitCheckAssert((sortList->meshSortList).mActive,meshIndex,0x1600);
   FastCriticalSectionScopeRead::~FastCriticalSectionScopeRead(&local_res8);
   pSVar1 = streamFrontendGlob;
   if (!bVar2) {
@@ -1535,13 +1539,13 @@ bool __cdecl Stream_ShouldReadMeshNow(StreamSortListFrame *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",699,
                        ASSERT_TYPE_ASSERT,"(sortList->meshSortList.InList( meshIndex ))","%s");
   }
-  bVar2 = StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,param_2);
+  bVar2 = StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,meshIndex);
   if (!bVar2) {
-    bVar2 = StreamableBits::CheckLoading(&pSVar1->meshBits,param_2);
+    bVar2 = StreamableBits::CheckLoading(&pSVar1->meshBits,meshIndex);
     if (!bVar2) {
-      bVar2 = RequestBits::CheckDanger(&streamFrontendGlob->meshRequest,param_2);
+      bVar2 = RequestBits::CheckDanger(&streamFrontendGlob->meshRequest,meshIndex);
       if (!bVar2) {
-        bVar2 = Stream_Primer_IsPrimingMesh(param_2);
+        bVar2 = Stream_Primer_IsPrimingMesh(meshIndex);
         if (bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x2c9,
@@ -1578,7 +1582,7 @@ bool __cdecl Stream_ShouldReadMeshNow(StreamSortListFrame *param_1,uint param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_ShouldReadGenericNow(StreamSortListFrame *param_1,uint param_2)
+bool __cdecl Stream_ShouldReadGenericNow(StreamSortListFrame *sortList,uint genericIndex)
 
 {
   StreamFrontendGlob *pSVar1;
@@ -1586,8 +1590,8 @@ bool __cdecl Stream_ShouldReadGenericNow(StreamSortListFrame *param_1,uint param
   FastCriticalSectionScopeRead local_res8;
   
   FastCriticalSectionScopeRead::FastCriticalSectionScopeRead
-            (&local_res8,&(param_1->genericSortList).mCS);
-  bVar2 = Com_BitCheckAssert((param_1->genericSortList).mActive,param_2,0x1280);
+            (&local_res8,&(sortList->genericSortList).mCS);
+  bVar2 = Com_BitCheckAssert((sortList->genericSortList).mActive,genericIndex,0x1280);
   FastCriticalSectionScopeRead::~FastCriticalSectionScopeRead(&local_res8);
   pSVar1 = streamFrontendGlob;
   if (!bVar2) {
@@ -1596,13 +1600,13 @@ bool __cdecl Stream_ShouldReadGenericNow(StreamSortListFrame *param_1,uint param
                        ASSERT_TYPE_ASSERT,"(sortList->genericSortList.InList( genericIndex ))","%s")
     ;
   }
-  bVar2 = StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,param_2);
+  bVar2 = StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,genericIndex);
   if (!bVar2) {
-    bVar2 = StreamableBits::CheckLoading(&pSVar1->genericBits,param_2);
+    bVar2 = StreamableBits::CheckLoading(&pSVar1->genericBits,genericIndex);
     if (!bVar2) {
-      bVar2 = RequestBits::CheckDanger(&streamFrontendGlob->genericRequest,param_2);
+      bVar2 = RequestBits::CheckDanger(&streamFrontendGlob->genericRequest,genericIndex);
       if (!bVar2) {
-        bVar2 = Stream_Primer_IsPrimingGeneric(param_2);
+        bVar2 = Stream_Primer_IsPrimingGeneric(genericIndex);
         if (bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x2e0,
@@ -1620,7 +1624,7 @@ bool __cdecl Stream_ShouldReadGenericNow(StreamSortListFrame *param_1,uint param
 // 14179D080  Stream_ApplyFreeInertiaToImageDistance  (stream/stream_read.cpp:744)
 // global DCONST_DVARFLT_stream_distanceImageInertia 14ec41198 HighGlobal dvar_t * (8)
 
-float __cdecl Stream_ApplyFreeInertiaToImageDistance(StreamDistance param_1)
+float __cdecl Stream_ApplyFreeInertiaToImageDistance(StreamDistance distance)
 
 {
   dvar_t *pdVar1;
@@ -1640,11 +1644,11 @@ float __cdecl Stream_ApplyFreeInertiaToImageDistance(StreamDistance param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x2eb,
                        ASSERT_TYPE_ASSERT,"( inertia ) >= ( 1.0f )","%s >= %s\n\t%g, %g");
   }
-  if (param_1.mValue == 0xffffffff) {
+  if (distance.mValue == 0xffffffff) {
     fVar3 = 3.4027977e+38;
   }
   else {
-    fVar3 = (float)(param_1.mValue << 7);
+    fVar3 = (float)(distance.mValue << 7);
   }
   fVar3 = fVar3 * (pdVar1->current).value;
   local_res8[0] = fVar3;
@@ -1681,19 +1685,19 @@ float __cdecl Stream_ApplyFreeInertiaToImageDistance(StreamDistance param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-MultiReadBuilder::ShouldAddItem(MultiReadBuilder *this,StreamItemType param_1,uint param_2)
+MultiReadBuilder::ShouldAddItem(MultiReadBuilder *this,StreamItemType type,uint itemPartIndex)
 
 {
   uint *puVar1;
   bool bVar2;
   longlong lVar3;
   
-  if ((param_2 == (this->mItemReadInfoArray->pickedItem).itemPartIndex) &&
-     (param_1 == (this->mItemReadInfoArray->pickedItem).type)) {
+  if ((itemPartIndex == (this->mItemReadInfoArray->pickedItem).itemPartIndex) &&
+     (type == (this->mItemReadInfoArray->pickedItem).type)) {
     return false;
   }
-  if (param_1 == STREAM_ITEM_IMAGE) {
-    if (0x4ffff < param_2) {
+  if (type == STREAM_ITEM_IMAGE) {
+    if (0x4ffff < itemPartIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162,
                          ASSERT_TYPE_ASSERT,
@@ -1702,9 +1706,10 @@ MultiReadBuilder::ShouldAddItem(MultiReadBuilder *this,StreamItemType param_1,ui
                         );
     }
     if ((*(uint *)((longlong)&(this->mSortList->imagePartDistance)._padding_ +
-                  (longlong)(int)param_2 * 4) <= (this->mMaxDistance).mValue) &&
-       (bVar2 = StreamSortList<327680>::InList(&this->mSortList->imageSortList,param_2), bVar2)) {
-      bVar2 = Stream_ShouldReadImagePartNow(this->mSortList,param_2);
+                  (longlong)(int)itemPartIndex * 4) <= (this->mMaxDistance).mValue) &&
+       (bVar2 = StreamSortList<327680>::InList(&this->mSortList->imageSortList,itemPartIndex), bVar2
+       )) {
+      bVar2 = Stream_ShouldReadImagePartNow(this->mSortList,itemPartIndex);
       if (bVar2) {
         return true;
       }
@@ -1712,25 +1717,25 @@ MultiReadBuilder::ShouldAddItem(MultiReadBuilder *this,StreamItemType param_1,ui
     }
   }
   else {
-    lVar3 = (longlong)(int)param_2 >> 5;
-    if (param_1 == STREAM_ITEM_MESH) {
+    lVar3 = (longlong)(int)itemPartIndex >> 5;
+    if (type == STREAM_ITEM_MESH) {
       puVar1 = (streamFrontendGlob->meshRequest).bitsStable;
       if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      if ((puVar1[lVar3] >> (param_2 & 0x1f) & 1) == 0) {
+      if ((puVar1[lVar3] >> (itemPartIndex & 0x1f) & 1) == 0) {
         return false;
       }
-      bVar2 = StreamSortList<45056>::InList(&this->mSortList->meshSortList,param_2);
+      bVar2 = StreamSortList<45056>::InList(&this->mSortList->meshSortList,itemPartIndex);
       if (!bVar2) {
         return false;
       }
-      bVar2 = Stream_ShouldReadMeshNow(this->mSortList,param_2);
+      bVar2 = Stream_ShouldReadMeshNow(this->mSortList,itemPartIndex);
     }
     else {
-      if (param_1 != STREAM_ITEM_GENERIC) {
+      if (type != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x340,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
@@ -1741,14 +1746,14 @@ MultiReadBuilder::ShouldAddItem(MultiReadBuilder *this,StreamItemType param_1,ui
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      if ((puVar1[lVar3] >> (param_2 & 0x1f) & 1) == 0) {
+      if ((puVar1[lVar3] >> (itemPartIndex & 0x1f) & 1) == 0) {
         return false;
       }
-      bVar2 = StreamSortList<37888>::InList(&this->mSortList->genericSortList,param_2);
+      bVar2 = StreamSortList<37888>::InList(&this->mSortList->genericSortList,itemPartIndex);
       if (!bVar2) {
         return false;
       }
-      bVar2 = Stream_ShouldReadGenericNow(this->mSortList,param_2);
+      bVar2 = Stream_ShouldReadGenericNow(this->mSortList,itemPartIndex);
     }
     if (bVar2 != false) {
       return true;
@@ -1765,7 +1770,7 @@ MultiReadBuilder::ShouldAddItem(MultiReadBuilder *this,StreamItemType param_1,ui
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 bool __thiscall
-MultiReadBuilder::AddItem(MultiReadBuilder *this,StreamItemType param_1,uint param_2)
+MultiReadBuilder::AddItem(MultiReadBuilder *this,StreamItemType type,uint itemPartIndex)
 
 {
   longlong lVar1;
@@ -1775,14 +1780,14 @@ MultiReadBuilder::AddItem(MultiReadBuilder *this,StreamItemType param_1,uint par
   StreamableBits *this_00;
   XPakEntryInfo *pXVar5;
   XPakEntryInfo *pXVar6;
-  ItemReadInfo *pIVar7;
+  ItemReadInfo *itemReadInfo;
   
-  bVar2 = ShouldAddItem(this,param_1,param_2);
+  bVar2 = ShouldAddItem(this,type,itemPartIndex);
   if (bVar2) {
-    this_00 = Stream_GetStremableBitsForType(param_1);
-    bVar2 = StreamableBits::SetLoadingConditional(this_00,param_2);
+    this_00 = Stream_GetStremableBitsForType(type);
+    bVar2 = StreamableBits::SetLoadingConditional(this_00,itemPartIndex);
     if (bVar2) {
-      pXVar5 = XPak_GetEntryInfo(param_1,param_2);
+      pXVar5 = XPak_GetEntryInfo(type,itemPartIndex);
       if (pXVar5 == (XPakEntryInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x353,
@@ -1827,10 +1832,10 @@ MultiReadBuilder::AddItem(MultiReadBuilder *this,StreamItemType param_1,uint par
                              "mNumItemsToRead doesn\'t index STREAM_MAX_ITEMS_PER_READ\n\t%i not in [0, %i)"
                             );
         }
-        pIVar7 = this->mItemReadInfoArray + this->mNumItemsToRead;
-        Stream_InitItemReadInfo(this->mSortList,param_1,param_2,pIVar7);
+        itemReadInfo = this->mItemReadInfoArray + this->mNumItemsToRead;
+        Stream_InitItemReadInfo(this->mSortList,type,itemPartIndex,itemReadInfo);
         uVar4 = truncate_cast<unsigned_int,__int64>(lVar1 - this->mMinOffset);
-        (pIVar7->decompress).srcOffset = uVar4;
+        (itemReadInfo->decompress).srcOffset = uVar4;
         if (0x1fffff < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x368,
@@ -1840,7 +1845,7 @@ MultiReadBuilder::AddItem(MultiReadBuilder *this,StreamItemType param_1,uint par
                              "itemReadInfo->decompress.srcOffset doesn\'t index STREAM_FILEBUF_BLOCK_SIZE * 2\n\t%i not in [0, %i)"
                             );
         }
-        (pIVar7->decompress).srcBytes = uVar3;
+        (itemReadInfo->decompress).srcBytes = uVar3;
         this->mNumItemsToRead = this->mNumItemsToRead + 1;
         bVar2 = this->mNumItemsToRead < 0x40;
       }
@@ -1862,8 +1867,8 @@ MultiReadBuilder::AddItem(MultiReadBuilder *this,StreamItemType param_1,uint par
 
 void __cdecl
 Stream_IterateAdjacentItemParts<<lambda_df66829bed3e02a437b8219c01dfee38>_>
-          (StreamItemType param_1,uint param_2,long64 param_3,long64 param_4,
-          <lambda_df66829bed3e02a437b8219c01dfee38> param_5)
+          (StreamItemType type,uint itemPartIndex,long64 minOffset,long64 maxOffset,
+          <lambda_df66829bed3e02a437b8219c01dfee38> iterator)
 
 {
   byte *pbVar1;
@@ -1871,41 +1876,41 @@ Stream_IterateAdjacentItemParts<<lambda_df66829bed3e02a437b8219c01dfee38>_>
   bool bVar3;
   XPakEntryInfo *pXVar4;
   XPakEntryInfo *pXVar5;
-  StreamItemType SVar6;
-  uint uVar7;
-  uint uVar8;
-  StreamItemType SVar9;
+  StreamItemType type_00;
+  uint itemPartIndex_00;
+  uint itemPartIndex_01;
+  StreamItemType type_01;
   
-  if (param_3 < 0) {
+  if (minOffset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x381,
                        ASSERT_TYPE_ASSERT,"(minOffset >= 0)","%s");
   }
-  if (param_4 < param_3) {
+  if (maxOffset < minOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x382,
                        ASSERT_TYPE_ASSERT,"(maxOffset >= minOffset)","%s");
   }
-  pXVar4 = XPak_GetEntryInfo(param_1,param_2);
+  pXVar4 = XPak_GetEntryInfo(type,itemPartIndex);
   uVar2 = *(ulonglong *)&pXVar4->xpakIndex;
-  SVar6 = param_1;
-  uVar7 = param_2;
+  type_00 = type;
+  itemPartIndex_00 = itemPartIndex;
   while ((uVar2 & 0x7ffff0000) != 0x7ffff0000) {
     if (pXVar4->valid == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x38b,
                          ASSERT_TYPE_ASSERT,"(searchXPakEntry->valid)","%s");
     }
-    uVar8 = pXVar4->adjacentLeft;
-    SVar9 = pXVar4->adjacentLeftType;
-    bVar3 = Stream_IsStreamingPart(SVar9,uVar8);
+    itemPartIndex_01 = pXVar4->adjacentLeft;
+    type_01 = pXVar4->adjacentLeftType;
+    bVar3 = Stream_IsStreamingPart(type_01,itemPartIndex_01);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x390,
                          ASSERT_TYPE_ASSERT,
                          "(Stream_IsStreamingPart( adjacentType, adjacentItemPartIndex ))","%s");
     }
-    pXVar5 = XPak_GetEntryInfo(SVar9,uVar8);
+    pXVar5 = XPak_GetEntryInfo(type_01,itemPartIndex_01);
     if (pXVar5->valid == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x393,
@@ -1918,14 +1923,14 @@ Stream_IterateAdjacentItemParts<<lambda_df66829bed3e02a437b8219c01dfee38>_>
                          "( adjacentXPakEntry->xpakIndex ) == ( searchXPakEntry->xpakIndex )",
                          "%s == %s\n\t%llu, %llu");
     }
-    if (pXVar5->adjacentRight != uVar7) {
+    if (pXVar5->adjacentRight != itemPartIndex_00) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x395,
                          ASSERT_TYPE_ASSERT,
                          "( adjacentXPakEntry->adjacentRight ) == ( searchItemPartIndex )",
                          "%s == %s\n\t%u, %u");
     }
-    if (pXVar5->adjacentRightType != SVar6) {
+    if (pXVar5->adjacentRightType != type_00) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x396,
                          ASSERT_TYPE_ASSERT,
@@ -1939,15 +1944,15 @@ Stream_IterateAdjacentItemParts<<lambda_df66829bed3e02a437b8219c01dfee38>_>
                          "( adjacentXPakEntry->offset ) <= ( searchXPakEntry->offset )",
                          "%s <= %s\n\t%lli, %lli");
     }
-    if (pXVar5->offset < param_3) break;
-    if ((param_1 == SVar9) && (param_2 == uVar8)) {
+    if (pXVar5->offset < minOffset) break;
+    if ((type == type_01) && (itemPartIndex == itemPartIndex_01)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x3a2,
                          ASSERT_TYPE_ASSERT,
                          "(type != searchType || itemPartIndex != searchItemPartIndex)","%s");
     }
-    SVar6 = SVar9;
-    uVar7 = uVar8;
+    type_00 = type_01;
+    itemPartIndex_00 = itemPartIndex_01;
     pXVar4 = pXVar5;
     uVar2 = *(ulonglong *)&pXVar5->xpakIndex;
   }
@@ -1957,18 +1962,18 @@ Stream_IterateAdjacentItemParts<<lambda_df66829bed3e02a437b8219c01dfee38>_>
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if ((param_4 < (longlong)(pXVar4->offset + pXVar4->size)) ||
-       (bVar3 = MultiReadBuilder::AddItem(param_5.readBuilder,SVar6,uVar7), !bVar3)) {
+    if ((maxOffset < (longlong)(pXVar4->offset + pXVar4->size)) ||
+       (bVar3 = MultiReadBuilder::AddItem(iterator.readBuilder,type_00,itemPartIndex_00), !bVar3)) {
       return;
     }
     if (pXVar4->adjacentRight == 0x7ffff) {
       return;
     }
-    uVar7 = pXVar4->adjacentRight;
-    SVar6 = pXVar4->adjacentRightType;
-    bVar3 = Stream_IsStreamingPart(SVar6,uVar7);
+    itemPartIndex_00 = pXVar4->adjacentRight;
+    type_00 = pXVar4->adjacentRightType;
+    bVar3 = Stream_IsStreamingPart(type_00,itemPartIndex_00);
     if (!bVar3) break;
-    pXVar4 = XPak_GetEntryInfo(SVar6,uVar7);
+    pXVar4 = XPak_GetEntryInfo(type_00,itemPartIndex_00);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x3b5,
@@ -2007,48 +2012,48 @@ Stream_IterateAdjacentItemParts<<lambda_df66829bed3e02a437b8219c01dfee38>_>
 
 StreamDistance __cdecl
 Stream_ComputeMultipleItemReadAheadDistance
-          (StreamSortListFrame *param_1,StreamDistance param_2,ItemPickInfo *param_3)
+          (StreamSortListFrame *sortList,StreamDistance maxDistance,ItemPickInfo *primaryItem)
 
 {
   undefined1 auVar1 [16];
-  StreamDistance SVar2;
+  StreamDistance distSkip;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  uint uVar5;
-  ItemPickInfo *pIVar6;
+  uint uVar4;
+  ItemPickInfo *pIVar5;
   undefined4 in_register_00000014;
-  StreamSortListFrame *pSVar7;
+  StreamSortListFrame *sortList_00;
   longlong in_R9;
-  float fVar8;
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
+  float fVar6;
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [64];
+  undefined1 auVar9 [64];
   uint local_res8 [2];
   ItemPickInfo local_60 [2];
   
-  pSVar7 = (StreamSortListFrame *)CONCAT44(in_register_00000014,param_2.mValue);
+  sortList_00 = (StreamSortListFrame *)CONCAT44(in_register_00000014,maxDistance.mValue);
   if (*(char *)(in_R9 + 0x10) == '\0') {
-    SVar2.mValue = *(uint *)(in_R9 + 0xc);
+    distSkip.mValue = *(uint *)(in_R9 + 0xc);
   }
   else {
-    local_res8[0] = (pSVar7->imageSortList).mCount - 1;
-    pIVar6 = Stream_UpdateFileBlock_GetBestImage
-                       (local_60,pSVar7,(int *)local_res8,(StreamDistance)(uint)param_3);
-    SVar2.mValue = (pIVar6->distance).mValue;
-    if ((pIVar6->field0_0x0).item == (void *)0x0) {
-      SVar2.mValue = 0x7000a;
+    local_res8[0] = (sortList_00->imageSortList).mCount - 1;
+    pIVar5 = Stream_UpdateFileBlock_GetBestImage
+                       (local_60,sortList_00,(int *)local_res8,(StreamDistance)(uint)primaryItem);
+    distSkip.mValue = (pIVar5->distance).mValue;
+    if ((pIVar5->field0_0x0).item == (void *)0x0) {
+      distSkip.mValue = 0x7000a;
     }
     else {
     }
   }
-  *(uint *)&(param_1->imagePartDistance)._padding_ = SVar2.mValue;
-  pdVar3 = DVARFLT_stream_distanceImageNeeded;
-  if (SVar2.mValue == 0xffffffff) {
-    auVar11 = ZEXT464(0x7f7fff80);
+  *(uint *)&(sortList->imagePartDistance)._padding_ = distSkip.mValue;
+  pdVar2 = DVARFLT_stream_distanceImageNeeded;
+  if (distSkip.mValue == 0xffffffff) {
+    auVar9 = ZEXT464(0x7f7fff80);
   }
   else {
-    local_res8[0] = SVar2.mValue << 7;
-    auVar11 = ZEXT464(local_res8[0]);
+    local_res8[0] = distSkip.mValue << 7;
+    auVar9 = ZEXT464(local_res8[0]);
   }
   if (DVARFLT_stream_distanceImageNeeded == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2056,10 +2061,10 @@ Stream_ComputeMultipleItemReadAheadDistance
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_stream_distanceImageNeeded);
-  if (auVar11._0_4_ < (pdVar3->current).value * (pdVar3->current).value * 9.0) {
-    uVar5 = Stream_Alloc_GetImagePartToFree(pSVar7,SVar2);
-    if (-1 < (int)uVar5) {
-      if (0x4ffff < uVar5) {
+  if (auVar9._0_4_ < (pdVar2->current).value * (pdVar2->current).value * 9.0) {
+    uVar4 = Stream_Alloc_GetImagePartToFree(sortList_00,distSkip);
+    if (-1 < (int)uVar4) {
+      if (0x4ffff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162,
                            ASSERT_TYPE_ASSERT,
@@ -2068,15 +2073,15 @@ Stream_ComputeMultipleItemReadAheadDistance
                            "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                           );
       }
-      fVar8 = Stream_ApplyFreeInertiaToImageDistance
+      fVar6 = Stream_ApplyFreeInertiaToImageDistance
                         ((StreamDistance)
-                         *(uint *)((longlong)&(pSVar7->imagePartDistance)._padding_ +
-                                  (longlong)(int)uVar5 * 4));
-      pdVar4 = DCONST_DVARFLT_stream_syncSP_imageQuality;
-      pdVar3 = DVARFLT_stream_readAheadMaxDistanceRange;
-      auVar10 = ZEXT1664(auVar11._0_16_);
-      if (auVar11._0_4_ < fVar8) {
-        auVar10 = ZEXT464((uint)((auVar11._0_4_ + fVar8) * 0.5));
+                         *(uint *)((longlong)&(sortList_00->imagePartDistance)._padding_ +
+                                  (longlong)(int)uVar4 * 4));
+      pdVar3 = DCONST_DVARFLT_stream_syncSP_imageQuality;
+      pdVar2 = DVARFLT_stream_readAheadMaxDistanceRange;
+      auVar8 = ZEXT1664(auVar9._0_16_);
+      if (auVar9._0_4_ < fVar6) {
+        auVar8 = ZEXT464((uint)((auVar9._0_4_ + fVar6) * 0.5));
       }
       if (((streamFrontendGlob->loadSync).startTimeMs < 1) &&
          ((streamFrontendGlob->loadSync).isActiveInFrontend == false)) {
@@ -2087,8 +2092,8 @@ Stream_ComputeMultipleItemReadAheadDistance
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_stream_readAheadMaxDistanceRange);
-        auVar9 = auVar10._0_16_;
-        fVar8 = (pdVar3->current).value * (pdVar3->current).value + auVar11._0_4_;
+        auVar7 = auVar8._0_16_;
+        fVar6 = (pdVar2->current).value * (pdVar2->current).value + auVar9._0_4_;
       }
       else {
         if (DCONST_DVARFLT_stream_syncSP_imageQuality == (dvar_t *)0x0) {
@@ -2098,8 +2103,8 @@ Stream_ComputeMultipleItemReadAheadDistance
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_syncSP_imageQuality);
-        pdVar3 = DCONST_DVARFLT_stream_syncMP_imageQuality;
-        auVar11 = ZEXT464((pdVar4->current).unsignedInt);
+        pdVar2 = DCONST_DVARFLT_stream_syncMP_imageQuality;
+        auVar9 = ZEXT464((pdVar3->current).unsignedInt);
         if (DCONST_DVARFLT_stream_syncMP_imageQuality == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2107,21 +2112,21 @@ Stream_ComputeMultipleItemReadAheadDistance
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_syncMP_imageQuality);
-        auVar9 = auVar10._0_16_;
-        auVar1 = vminss_avx(ZEXT416((pdVar3->current).unsignedInt),auVar11._0_16_);
-        fVar8 = auVar1._0_4_ * auVar1._0_4_;
+        auVar7 = auVar8._0_16_;
+        auVar1 = vminss_avx(ZEXT416((pdVar2->current).unsignedInt),auVar9._0_16_);
+        fVar6 = auVar1._0_4_ * auVar1._0_4_;
       }
-      auVar1 = vminss_avx(ZEXT416((uint)fVar8),auVar9);
+      auVar1 = vminss_avx(ZEXT416((uint)fVar6),auVar7);
       local_res8[0] = auVar1._0_4_;
       if ((local_res8[0] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xbc,
                            ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
       }
-      *(uint *)&(param_1->imagePartDistance)._padding_ = local_res8[0] >> 7;
+      *(uint *)&(sortList->imagePartDistance)._padding_ = local_res8[0] >> 7;
     }
   }
-  return (StreamDistance)(uint)param_1;
+  return (StreamDistance)(uint)sortList;
 }
 
 
@@ -2137,7 +2142,7 @@ Stream_ComputeMultipleItemReadAheadDistance
 
 void __cdecl
 Stream_UpdateFileBlock_SetupMultiItemRead
-          (StreamSortListFrame *param_1,StreamDistance param_2,StreamBufferReadInfo *param_3)
+          (StreamSortListFrame *sortList,StreamDistance maxDistance,StreamBufferReadInfo *readInfo)
 
 {
   ItemReadInfo *pIVar1;
@@ -2179,10 +2184,10 @@ Stream_UpdateFileBlock_SetupMultiItemRead
   
   local_458 = -2;
   local_40 = __security_cookie ^ (ulonglong)auStackY_538;
-  local_4e0._8_8_ = param_3;
+  local_4e0._8_8_ = readInfo;
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateFileBlock_SetupMultiItemRead");
   pdVar3 = DCONST_DVARINT_stream_readPacked;
-  if (param_3->numItems != 1) {
+  if (readInfo->numItems != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x405,
                        ASSERT_TYPE_ASSERT,"(readInfo->numItems == 1)","%s");
@@ -2195,13 +2200,13 @@ Stream_UpdateFileBlock_SetupMultiItemRead
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_readPacked);
   iVar18 = (pdVar3->current).integer;
   if (iVar18 != 0) {
-    if (param_3->itemReadInfo[0].pickedItem.type == STREAM_ITEM_COUNT) {
+    if (readInfo->itemReadInfo[0].pickedItem.type == STREAM_ITEM_COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x40f,
                          ASSERT_TYPE_ASSERT,"(primaryItem.pickedItem.type != STREAM_ITEM_INVALID)",
                          "%s");
     }
-    pXVar7 = ItemPickInfo::GetXPakEntryInfo(&param_3->itemReadInfo[0].pickedItem);
+    pXVar7 = ItemPickInfo::GetXPakEntryInfo(&readInfo->itemReadInfo[0].pickedItem);
     uVar15 = pXVar7->offset & 0xffffffffffff8000;
     uVar10 = pXVar7->offset + 0x7fffU + pXVar7->size & 0xffffffffffff8000;
     if ((longlong)(uVar10 - uVar15) < 0x100000) {
@@ -2217,16 +2222,16 @@ Stream_UpdateFileBlock_SetupMultiItemRead
         uVar10 = uVar15 + 0x100000;
       }
       Stream_ComputeMultipleItemReadAheadDistance
-                ((StreamSortListFrame *)local_4e0,(StreamDistance)(uint)param_1,
-                 (ItemPickInfo *)(ulonglong)param_2.mValue);
+                ((StreamSortListFrame *)local_4e0,(StreamDistance)(uint)sortList,
+                 (ItemPickInfo *)(ulonglong)maxDistance.mValue);
       uVar5 = local_4e0._40_8_;
       uVar4 = local_4e0._8_8_;
-      if (param_1 == (StreamSortListFrame *)0x0) {
+      if (sortList == (StreamSortListFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x2f7,
                            ASSERT_TYPE_ASSERT,"(sortList)","%s");
       }
-      if (param_3->itemReadInfo == (ItemReadInfo *)0x0) {
+      if (readInfo->itemReadInfo == (ItemReadInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x2f8,
                            ASSERT_TYPE_ASSERT,"(multipleItemReadInfo)","%s");
@@ -2234,8 +2239,8 @@ Stream_UpdateFileBlock_SetupMultiItemRead
       local_4e0._72_8_ = local_4e0._40_8_;
       local_4e0._84_4_ = local_4e0._0_4_;
       local_4e0._80_4_ = 1;
-      local_4e0._56_8_ = param_1;
-      local_4e0._64_8_ = param_3->itemReadInfo;
+      local_4e0._56_8_ = sortList;
+      local_4e0._64_8_ = readInfo->itemReadInfo;
       Stream_IterateAdjacentItemParts<<lambda_df66829bed3e02a437b8219c01dfee38>_>
                 ((((ItemReadInfo *)(local_4e0._8_8_ + 0x10))->pickedItem).type,
                  (((ItemReadInfo *)(local_4e0._8_8_ + 0x10))->pickedItem).itemPartIndex,
@@ -2534,11 +2539,11 @@ Stream_UpdateFileBlock_SetupMultiItemRead
 
 _Trivially_copyable_ptr_iterator_tag __cdecl
 std::_Ptr_move_cat<StreamBufferReadInfo,StreamBufferReadInfo>
-          (StreamBufferReadInfo **param_1,StreamBufferReadInfo **param_2)
+          (StreamBufferReadInfo **__formal,StreamBufferReadInfo **__formal_2)
 
 {
-  *(undefined1 *)param_1 = 0;
-  return SUB81(param_1,0);
+  *(undefined1 *)__formal = 0;
+  return SUB81(__formal,0);
 }
 
 
@@ -2548,7 +2553,7 @@ std::_Ptr_move_cat<StreamBufferReadInfo,StreamBufferReadInfo>
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_SetStatus(StreamBufferBlockInfo *param_1,StreamReadBlockStatus param_2)
+void __cdecl Stream_SetStatus(StreamBufferBlockInfo *blockInfo,StreamReadBlockStatus newStatus)
 
 {
   int iVar1;
@@ -2556,13 +2561,13 @@ void __cdecl Stream_SetStatus(StreamBufferBlockInfo *param_1,StreamReadBlockStat
   
   iVar1 = Sys_Milliseconds();
   iVar2 = 0;
-  if (param_1->modifyTimeMs != 0) {
-    iVar2 = iVar1 - param_1->modifyTimeMs;
+  if (blockInfo->modifyTimeMs != 0) {
+    iVar2 = iVar1 - blockInfo->modifyTimeMs;
   }
-  s_streamReadGlob.cumulativeMsReadStatus[(int)param_1->status] =
-       s_streamReadGlob.cumulativeMsReadStatus[(int)param_1->status] + iVar2;
-  param_1->modifyTimeMs = iVar1;
-  param_1->status = param_2;
+  s_streamReadGlob.cumulativeMsReadStatus[(int)blockInfo->status] =
+       s_streamReadGlob.cumulativeMsReadStatus[(int)blockInfo->status] + iVar2;
+  blockInfo->modifyTimeMs = iVar1;
+  blockInfo->status = newStatus;
   return;
 }
 
@@ -2576,7 +2581,7 @@ void __cdecl Stream_SetStatus(StreamBufferBlockInfo *param_1,StreamReadBlockStat
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Stream_ResetFileBlock(StreamBufferBlockInfo *param_1)
+void __cdecl Stream_ResetFileBlock(StreamBufferBlockInfo *blockInfo)
 
 {
   uchar *puVar1;
@@ -2606,13 +2611,13 @@ void __cdecl Stream_ResetFileBlock(StreamBufferBlockInfo *param_1)
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  if (param_1->status == READINPROGRESS) {
+  if (blockInfo->status == READINPROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x500,
                        ASSERT_TYPE_ASSERT,
                        "(blockInfo->status != StreamReadBlockStatus::READINPROGRESS)","%s");
   }
-  if (param_1->status == DECOMPRESSING) {
+  if (blockInfo->status == DECOMPRESSING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x501,
                        ASSERT_TYPE_ASSERT,
@@ -2626,13 +2631,13 @@ void __cdecl Stream_ResetFileBlock(StreamBufferBlockInfo *param_1)
   local_c50 = 0;
   local_c48 = 0;
   iVar4 = 0;
-  if (param_1->modifyTimeMs != 0) {
-    iVar4 = iVar3 - param_1->modifyTimeMs;
+  if (blockInfo->modifyTimeMs != 0) {
+    iVar4 = iVar3 - blockInfo->modifyTimeMs;
   }
-  s_streamReadGlob.cumulativeMsReadStatus[(int)param_1->status] =
-       s_streamReadGlob.cumulativeMsReadStatus[(int)param_1->status] + iVar4;
-  puVar1 = param_1->readBuffer;
-  param_1->modifyTimeMs = iVar3;
+  s_streamReadGlob.cumulativeMsReadStatus[(int)blockInfo->status] =
+       s_streamReadGlob.cumulativeMsReadStatus[(int)blockInfo->status] + iVar4;
+  puVar1 = blockInfo->readBuffer;
+  blockInfo->modifyTimeMs = iVar3;
   memset(local_c44,0,0xc04);
   this = local_c40;
   lVar5 = 0x40;
@@ -2643,10 +2648,10 @@ void __cdecl Stream_ResetFileBlock(StreamBufferBlockInfo *param_1)
   } while (lVar5 != 0);
   local_40 = 0;
   local_38 = 0;
-  memcpy(param_1,&local_c68,0xc38);
+  memcpy(blockInfo,&local_c68,0xc38);
   iVar4 = Sys_Milliseconds();
-  param_1->modifyTimeMs = iVar4;
-  param_1->readBuffer = puVar1;
+  blockInfo->modifyTimeMs = iVar4;
+  blockInfo->readBuffer = puVar1;
   return;
 }
 
@@ -2657,7 +2662,7 @@ void __cdecl Stream_ResetFileBlock(StreamBufferBlockInfo *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_ClearFileBlockItemsLoading(StreamBufferBlockInfo *param_1)
+void __cdecl Stream_ClearFileBlockItemsLoading(StreamBufferBlockInfo *blockInfo)
 
 {
   StreamableBits *this;
@@ -2665,11 +2670,11 @@ void __cdecl Stream_ClearFileBlockItemsLoading(StreamBufferBlockInfo *param_1)
   ulonglong uVar2;
   
   uVar2 = 0;
-  if ((param_1->readInfo).numItems != 0) {
+  if ((blockInfo->readInfo).numItems != 0) {
     do {
-      uVar1 = (param_1->readInfo).itemReadInfo[uVar2].pickedItem.itemPartIndex;
-      this = Stream_GetStremableBitsForType((param_1->readInfo).itemReadInfo[uVar2].pickedItem.type)
-      ;
+      uVar1 = (blockInfo->readInfo).itemReadInfo[uVar2].pickedItem.itemPartIndex;
+      this = Stream_GetStremableBitsForType
+                       ((blockInfo->readInfo).itemReadInfo[uVar2].pickedItem.type);
       if (this->mBitCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120,
@@ -2689,7 +2694,7 @@ void __cdecl Stream_ClearFileBlockItemsLoading(StreamBufferBlockInfo *param_1)
       StreamableBits::ClearLoading(this,uVar1);
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < (param_1->readInfo).numItems);
+    } while (uVar1 < (blockInfo->readInfo).numItems);
   }
   return;
 }
@@ -2704,7 +2709,7 @@ void __cdecl Stream_ClearFileBlockItemsLoading(StreamBufferBlockInfo *param_1)
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Stream_FreeAndResetFileBlock(StreamBufferBlockInfo *param_1)
+void __cdecl Stream_FreeAndResetFileBlock(StreamBufferBlockInfo *blockInfo)
 
 {
   uchar *puVar1;
@@ -2730,14 +2735,14 @@ void __cdecl Stream_FreeAndResetFileBlock(StreamBufferBlockInfo *param_1)
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c98;
   uVar6 = 0;
-  if ((param_1->readInfo).numItems != 0) {
+  if ((blockInfo->readInfo).numItems != 0) {
     do {
       Stream_Alloc_Deallocate
-                ((param_1->readInfo).itemReadInfo[uVar6].pickedItem.type,
-                 (param_1->readInfo).itemReadInfo[uVar6].pickedItem.itemPartIndex);
+                ((blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.type,
+                 (blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.itemPartIndex);
       uVar5 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < (param_1->readInfo).numItems);
+    } while (uVar5 < (blockInfo->readInfo).numItems);
   }
   bVar2 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
   if (!bVar2) {
@@ -2746,13 +2751,13 @@ void __cdecl Stream_FreeAndResetFileBlock(StreamBufferBlockInfo *param_1)
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  if (param_1->status == READINPROGRESS) {
+  if (blockInfo->status == READINPROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x500,
                        ASSERT_TYPE_ASSERT,
                        "(blockInfo->status != StreamReadBlockStatus::READINPROGRESS)","%s");
   }
-  if (param_1->status == DECOMPRESSING) {
+  if (blockInfo->status == DECOMPRESSING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x501,
                        ASSERT_TYPE_ASSERT,
@@ -2766,13 +2771,13 @@ void __cdecl Stream_FreeAndResetFileBlock(StreamBufferBlockInfo *param_1)
   local_c50 = 0;
   local_c48 = 0;
   iVar4 = 0;
-  if (param_1->modifyTimeMs != 0) {
-    iVar4 = iVar3 - param_1->modifyTimeMs;
+  if (blockInfo->modifyTimeMs != 0) {
+    iVar4 = iVar3 - blockInfo->modifyTimeMs;
   }
-  s_streamReadGlob.cumulativeMsReadStatus[(int)param_1->status] =
-       s_streamReadGlob.cumulativeMsReadStatus[(int)param_1->status] + iVar4;
-  puVar1 = param_1->readBuffer;
-  param_1->modifyTimeMs = iVar3;
+  s_streamReadGlob.cumulativeMsReadStatus[(int)blockInfo->status] =
+       s_streamReadGlob.cumulativeMsReadStatus[(int)blockInfo->status] + iVar4;
+  puVar1 = blockInfo->readBuffer;
+  blockInfo->modifyTimeMs = iVar3;
   memset(local_c44,0,0xc04);
   this = local_c40;
   lVar7 = 0x40;
@@ -2783,10 +2788,10 @@ void __cdecl Stream_FreeAndResetFileBlock(StreamBufferBlockInfo *param_1)
   } while (lVar7 != 0);
   local_40 = 0;
   local_38 = 0;
-  memcpy(param_1,&local_c68,0xc38);
+  memcpy(blockInfo,&local_c68,0xc38);
   iVar4 = Sys_Milliseconds();
-  param_1->modifyTimeMs = iVar4;
-  param_1->readBuffer = puVar1;
+  blockInfo->modifyTimeMs = iVar4;
+  blockInfo->readBuffer = puVar1;
   return;
 }
 
@@ -2798,7 +2803,7 @@ void __cdecl Stream_FreeAndResetFileBlock(StreamBufferBlockInfo *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-bool __cdecl Stream_UpdateFileBlock_IsAllocDone(StreamBufferBlockInfo *param_1)
+bool __cdecl Stream_UpdateFileBlock_IsAllocDone(StreamBufferBlockInfo *blockInfo)
 
 {
   ItemReadInfo *pIVar1;
@@ -2809,10 +2814,10 @@ bool __cdecl Stream_UpdateFileBlock_IsAllocDone(StreamBufferBlockInfo *param_1)
   ulonglong uVar6;
   
   uVar6 = 0;
-  if ((param_1->readInfo).numItems != 0) {
+  if ((blockInfo->readInfo).numItems != 0) {
     do {
-      pIVar1 = (param_1->readInfo).itemReadInfo + uVar6;
-      if ((param_1->readInfo).itemReadInfo[uVar6].allocResult == SUCCESS) {
+      pIVar1 = (blockInfo->readInfo).itemReadInfo + uVar6;
+      if ((blockInfo->readInfo).itemReadInfo[uVar6].allocResult == SUCCESS) {
         bVar2 = Stream_BackendQueue_IsComplete(pIVar1->updateId);
         if (!bVar2) {
           return false;
@@ -2861,7 +2866,7 @@ bool __cdecl Stream_UpdateFileBlock_IsAllocDone(StreamBufferBlockInfo *param_1)
       }
       uVar3 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar3;
-    } while (uVar3 < (param_1->readInfo).numItems);
+    } while (uVar3 < (blockInfo->readInfo).numItems);
   }
   return true;
 }
@@ -2890,38 +2895,38 @@ bool __cdecl Stream_UpdateFileBlock_IsAllocDone(StreamBufferBlockInfo *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_IssueBlockAllocs(StreamBufferBlockInfo *param_1)
+bool __cdecl Stream_IssueBlockAllocs(StreamBufferBlockInfo *blockInfo)
 
 {
   bool bVar1;
   bool bVar2;
   StreamAllocResult SVar3;
   bool bVar4;
-  StreamDistance SVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  float fVar8;
+  StreamDistance distance;
+  uint uVar5;
+  ulonglong uVar6;
+  float fVar7;
   StreamUpdateId local_res18;
   
   bVar4 = false;
   bVar1 = false;
-  uVar7 = 0;
-  if ((param_1->readInfo).numItems != 0) {
+  uVar6 = 0;
+  if ((blockInfo->readInfo).numItems != 0) {
     do {
-      if (((param_1->readInfo).itemReadInfo[uVar7].pickedItem.type == STREAM_ITEM_IMAGE) &&
+      if (((blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.type == STREAM_ITEM_IMAGE) &&
          (bVar2 = Stream_Primer_IsPrimingImagePart
-                            ((param_1->readInfo).itemReadInfo[uVar7].pickedItem.field0_0x0.image,
-                             (param_1->readInfo).itemReadInfo[uVar7].pickedItem.itemPartIndex & 3),
-         bVar2)) {
+                            ((blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.image,
+                             (blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.itemPartIndex & 3)
+         , bVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x53f,
                            ASSERT_TYPE_ASSERT,
                            "(itemReadInfo->pickedItem.type != STREAM_ITEM_IMAGE || !Stream_Primer_IsPrimingImagePart( itemReadInfo->pickedItem.image, itemReadInfo->pickedItem.itemPartIndex % IMAGE_STREAM_COUNT ))"
                            ,"%s");
       }
-      if (((param_1->readInfo).itemReadInfo[uVar7].pickedItem.type == STREAM_ITEM_MESH) &&
+      if (((blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.type == STREAM_ITEM_MESH) &&
          (bVar2 = Stream_Primer_IsPrimingMesh
-                            ((param_1->readInfo).itemReadInfo[uVar7].pickedItem.field0_0x0.mesh),
+                            ((blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.mesh),
          bVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x540,
@@ -2929,54 +2934,54 @@ bool __cdecl Stream_IssueBlockAllocs(StreamBufferBlockInfo *param_1)
                            "(itemReadInfo->pickedItem.type != STREAM_ITEM_MESH || !Stream_Primer_IsPrimingMesh( itemReadInfo->pickedItem.mesh ))"
                            ,"%s");
       }
-      if (((param_1->readInfo).itemReadInfo[uVar7].pickedItem.type == STREAM_ITEM_GENERIC) &&
+      if (((blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.type == STREAM_ITEM_GENERIC) &&
          (bVar2 = Stream_Primer_IsPrimingGeneric
-                            ((param_1->readInfo).itemReadInfo[uVar7].pickedItem.field0_0x0.streamKey
-                            ), bVar2)) {
+                            ((blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.
+                             streamKey), bVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x541,
                            ASSERT_TYPE_ASSERT,
                            "(itemReadInfo->pickedItem.type != STREAM_ITEM_GENERIC || !Stream_Primer_IsPrimingGeneric( itemReadInfo->pickedItem.streamKey ))"
                            ,"%s");
       }
-      if ((param_1->readInfo).itemReadInfo[uVar7].allocResult == SUCCESS) {
+      if ((blockInfo->readInfo).itemReadInfo[uVar6].allocResult == SUCCESS) {
         bVar4 = true;
       }
       else {
-        SVar5.mValue = (param_1->readInfo).itemReadInfo[uVar7].pickedItem.distance.mValue;
-        if ((param_1->readInfo).itemReadInfo[uVar7].pickedItem.type == STREAM_ITEM_IMAGE) {
-          fVar8 = Stream_ApplyFreeInertiaToImageDistance(SVar5);
-          if (((uint)fVar8 & 0x7f800000) == 0x7f800000) {
+        distance.mValue = (blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.distance.mValue;
+        if ((blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.type == STREAM_ITEM_IMAGE) {
+          fVar7 = Stream_ApplyFreeInertiaToImageDistance(distance);
+          if (((uint)fVar7 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",
                                0xbc,ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
           }
-          SVar5.mValue = (uint)fVar8 >> 7;
+          distance.mValue = (uint)fVar7 >> 7;
         }
-        else if (SVar5.mValue != 0x10000) {
+        else if (distance.mValue != 0x10000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x551,
                              ASSERT_TYPE_ASSERT,"(distance == StreamDistance::Min())","%s");
         }
         SVar3 = Stream_Alloc_Allocate
-                          ((param_1->readInfo).itemReadInfo[uVar7].pickedItem.type,
-                           (param_1->readInfo).itemReadInfo[uVar7].pickedItem.itemPartIndex,SVar5,
-                           (StreamerMemLoan *)0x0,&local_res18);
+                          ((blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.type,
+                           (blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.itemPartIndex,
+                           distance,(StreamerMemLoan *)0x0,&local_res18);
         if (SVar3 == SUCCESS) {
-          (param_1->readInfo).itemReadInfo[uVar7].allocResult = SUCCESS;
+          (blockInfo->readInfo).itemReadInfo[uVar6].allocResult = SUCCESS;
           bVar4 = true;
-          (param_1->readInfo).itemReadInfo[uVar7].updateId = local_res18;
+          (blockInfo->readInfo).itemReadInfo[uVar6].updateId = local_res18;
         }
         else {
-          (param_1->readInfo).itemReadInfo[uVar7].allocResult = SVar3;
+          (blockInfo->readInfo).itemReadInfo[uVar6].allocResult = SVar3;
           if (SVar3 == OUTOFMEMORY) {
             bVar1 = true;
           }
         }
       }
-      uVar6 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-    } while (uVar6 < (param_1->readInfo).numItems);
+      uVar5 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+    } while (uVar5 < (blockInfo->readInfo).numItems);
     if ((bVar4 == false) && (bVar1)) {
       streamFrontendGlob->canStreamMoreForWrite = false;
       return false;
@@ -2996,60 +3001,60 @@ bool __cdecl Stream_IssueBlockAllocs(StreamBufferBlockInfo *param_1)
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DLogAnalytics(StreamBufferBlockInfo *param_1)
+void __cdecl Stream_DLogAnalytics(StreamBufferBlockInfo *blockInfo)
 
 {
-  int iVar1;
-  ItemPickInfo *pIVar2;
-  StreamItemType SVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  int iVar6;
-  ulong64 uVar7;
-  GfxImageStreamData *pGVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  int <args_2>;
+  ItemPickInfo *pIVar1;
+  StreamItemType SVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int controllerIndex;
+  ulong64 userId;
+  GfxImageStreamData *pGVar5;
+  ulonglong uVar6;
+  uint uVar7;
   
-  pdVar4 = DVARBOOL_stream_dlog_analytics_enabled;
+  pdVar3 = DVARBOOL_stream_dlog_analytics_enabled;
   if (DVARBOOL_stream_dlog_analytics_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_stream_dlog_analytics_enabled);
-  if (((pdVar4->current).enabled != false) && (uVar9 = 0, (param_1->readInfo).numItems != 0)) {
+  if (((pdVar3->current).enabled != false) && (uVar6 = 0, (blockInfo->readInfo).numItems != 0)) {
     do {
-      pIVar2 = &(param_1->readInfo).itemReadInfo[uVar9].pickedItem;
-      if ((param_1->readInfo).itemReadInfo[uVar9].pickedItem.field0_0x0.item == (void *)0x0) {
+      pIVar1 = &(blockInfo->readInfo).itemReadInfo[uVar6].pickedItem;
+      if ((blockInfo->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.item == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b,
                            ASSERT_TYPE_ASSERT,"(item)","%s");
       }
-      if (STREAM_ITEM_GENERIC < pIVar2->type) {
+      if (STREAM_ITEM_GENERIC < pIVar1->type) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6c,
                            ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( STREAM_ITEM_COUNT )"
                            ,"type doesn\'t index STREAM_ITEM_COUNT\n\t%i not in [0, %i)");
       }
-      SVar3 = pIVar2->type;
-      if (SVar3 == STREAM_ITEM_IMAGE) {
-        pGVar8 = ((pIVar2->field0_0x0).image)->streams + (pIVar2->itemPartIndex & 3);
+      SVar2 = pIVar1->type;
+      if (SVar2 == STREAM_ITEM_IMAGE) {
+        pGVar5 = ((pIVar1->field0_0x0).image)->streams + (pIVar1->itemPartIndex & 3);
       }
-      else if (SVar3 == STREAM_ITEM_MESH) {
-        pGVar8 = (GfxImageStreamData *)&((pIVar2->field0_0x0).mesh)->xpakEntry;
+      else if (SVar2 == STREAM_ITEM_MESH) {
+        pGVar5 = (GfxImageStreamData *)&((pIVar1->field0_0x0).mesh)->xpakEntry;
       }
       else {
-        if (SVar3 != STREAM_ITEM_GENERIC) {
+        if (SVar2 != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x78,
                              ASSERT_TYPE_ASSERT,"","unreachable code");
         }
-        if ((((pIVar2->field0_0x0).streamKey)->flags & 2) != 0) {
+        if ((((pIVar1->field0_0x0).streamKey)->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x75,
                              ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
         }
-        pGVar8 = (GfxImageStreamData *)&((pIVar2->field0_0x0).image)->packedAtlasData;
+        pGVar5 = (GfxImageStreamData *)&((pIVar1->field0_0x0).image)->packedAtlasData;
       }
       if (0x6ff < (uint)s_XPakKeyLoggingCurrentIndex) {
                     /* WARNING: Subroutine does not return */
@@ -3060,23 +3065,23 @@ void __cdecl Stream_DLogAnalytics(StreamBufferBlockInfo *param_1)
                            "s_XPakKeyLoggingCurrentIndex doesn\'t index XPAK_KEY_LOGGING_BUFFER_NUM_ENTRIES\n\t%i not in [0, %i)"
                           );
       }
-      s_XPakKeyLoggingBuffer[s_XPakKeyLoggingCurrentIndex] = (ulong64)(pGVar8->xpakEntry).key;
+      s_XPakKeyLoggingBuffer[s_XPakKeyLoggingCurrentIndex] = (ulong64)(pGVar5->xpakEntry).key;
       s_XPakKeyLoggingCurrentIndex = s_XPakKeyLoggingCurrentIndex + 1;
       if (0x6ff < s_XPakKeyLoggingCurrentIndex) {
-        bVar5 = CL_Mgr_IsClientActive(LOCAL_CLIENT_0);
-        if (bVar5) {
-          iVar1 = s_XPakKeyLoggingCurrentIndex * 8;
-          iVar6 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-          uVar7 = DLog_GetUserId(iVar6);
+        bVar4 = CL_Mgr_IsClientActive(LOCAL_CLIENT_0);
+        if (bVar4) {
+          <args_2> = s_XPakKeyLoggingCurrentIndex * 8;
+          controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+          userId = DLog_GetUserId(controllerIndex);
           DLog_RecordEvent<16384,char_const_*,unsigned_char_*,int>
-                    (uVar7,"dlog_event_xpak_analytics","xpak_keys",(uchar *)s_XPakKeyLoggingBuffer,
-                     iVar1);
+                    (userId,"dlog_event_xpak_analytics","xpak_keys",(uchar *)s_XPakKeyLoggingBuffer,
+                     <args_2>);
         }
         s_XPakKeyLoggingCurrentIndex = 0;
       }
-      uVar10 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar10;
-    } while (uVar10 < (param_1->readInfo).numItems);
+      uVar7 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar7;
+    } while (uVar7 < (blockInfo->readInfo).numItems);
   }
   return;
 }
@@ -3091,18 +3096,18 @@ void __cdecl Stream_DLogAnalytics(StreamBufferBlockInfo *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_LogRead(StreamBufferBlockInfo *param_1)
+void __cdecl Stream_LogRead(StreamBufferBlockInfo *blockInfo)
 
 {
   StreamItemType SVar1;
   dvar_t *pdVar2;
   uchar uVar3;
-  char *pcVar4;
-  fileHandle_t fVar5;
-  XPakEntryInfo *pXVar6;
-  GfxImageStreamData *pGVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  char *filename;
+  fileHandle_t h;
+  XPakEntryInfo *pXVar4;
+  GfxImageStreamData *pGVar5;
+  uint uVar6;
+  ulonglong uVar7;
   
   pdVar2 = DVARBOOL_stream_readLog;
   if (DVARBOOL_stream_readLog == (dvar_t *)0x0) {
@@ -3118,55 +3123,56 @@ void __cdecl Stream_LogRead(StreamBufferBlockInfo *param_1)
                          ASSERT_TYPE_ASSERT,"( s_logBufferPos ) <= ( sizeof( s_logBuffer ) )",
                          "%s <= %s\n\t%zu, %zu");
     }
-    if (0x8000 - s_logBufferPos < (ulonglong)((param_1->readInfo).numItems * 0xd + 0xf)) {
+    if (0x8000 - s_logBufferPos < (ulonglong)((blockInfo->readInfo).numItems * 0xd + 0xf)) {
       _time64((__time64_t *)0x0);
-      pcVar4 = va("StreamReadLog-%d.bin");
-      fVar5 = FS_FOpenFileWrite(pcVar4);
-      if (fVar5.handle.handle == -1) {
+      filename = va("StreamReadLog-%d.bin");
+      h = FS_FOpenFileWrite(filename);
+      if (h.handle.handle == -1) {
         Com_PrintWarning(0x23,
                          "WARNING: Couldn\'t flush streamer read log. Couldn\'t open %s for write!\n"
                         );
       }
       else {
-        FS_Write(s_logBuffer,s_logBufferPos,fVar5);
-        FS_FCloseFile(fVar5);
+        FS_Write(s_logBuffer,s_logBufferPos,h);
+        FS_FCloseFile(h);
       }
       s_logBufferPos = 0;
     }
-    pXVar6 = ItemPickInfo::GetXPakEntryInfo(&(param_1->readInfo).itemReadInfo[0].pickedItem);
-    *(long64 *)(s_logBuffer + s_logBufferPos) = (param_1->readInfo).readOffset;
-    *(uint *)(s_logBuffer + s_logBufferPos + 8) = (param_1->readInfo).readBytes;
-    s_logBuffer[s_logBufferPos + 0xc] = pXVar6->xpakIndex;
+    pXVar4 = ItemPickInfo::GetXPakEntryInfo(&(blockInfo->readInfo).itemReadInfo[0].pickedItem);
+    *(long64 *)(s_logBuffer + s_logBufferPos) = (blockInfo->readInfo).readOffset;
+    *(uint *)(s_logBuffer + s_logBufferPos + 8) = (blockInfo->readInfo).readBytes;
+    s_logBuffer[s_logBufferPos + 0xc] = pXVar4->xpakIndex;
     s_logBufferPos = s_logBufferPos + 0xd;
-    uVar3 = truncate_cast<unsigned_char,unsigned_int>((param_1->multiBlockReadInfo).blockIndex);
+    uVar3 = truncate_cast<unsigned_char,unsigned_int>((blockInfo->multiBlockReadInfo).blockIndex);
     s_logBuffer[s_logBufferPos] = uVar3;
     s_logBufferPos = s_logBufferPos + 1;
-    uVar3 = truncate_cast<unsigned_char,unsigned_int>((param_1->readInfo).numItems);
-    uVar9 = 0;
+    uVar3 = truncate_cast<unsigned_char,unsigned_int>((blockInfo->readInfo).numItems);
+    uVar7 = 0;
     s_logBuffer[s_logBufferPos] = uVar3;
     s_logBufferPos = s_logBufferPos + 1;
-    if ((param_1->readInfo).numItems != 0) {
+    if ((blockInfo->readInfo).numItems != 0) {
       do {
-        if ((param_1->readInfo).itemReadInfo[uVar9].pickedItem.field0_0x0.item == (void *)0x0) {
+        if ((blockInfo->readInfo).itemReadInfo[uVar7].pickedItem.field0_0x0.item == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b,
                              ASSERT_TYPE_ASSERT,"(item)","%s");
         }
-        if (STREAM_ITEM_GENERIC < (param_1->readInfo).itemReadInfo[uVar9].pickedItem.type) {
+        if (STREAM_ITEM_GENERIC < (blockInfo->readInfo).itemReadInfo[uVar7].pickedItem.type) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6c,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( type ) < (unsigned)( STREAM_ITEM_COUNT )",
                              "type doesn\'t index STREAM_ITEM_COUNT\n\t%i not in [0, %i)");
         }
-        SVar1 = (param_1->readInfo).itemReadInfo[uVar9].pickedItem.type;
+        SVar1 = (blockInfo->readInfo).itemReadInfo[uVar7].pickedItem.type;
         if (SVar1 == STREAM_ITEM_IMAGE) {
-          pGVar7 = ((param_1->readInfo).itemReadInfo[uVar9].pickedItem.field0_0x0.image)->streams +
-                   ((param_1->readInfo).itemReadInfo[uVar9].pickedItem.itemPartIndex & 3);
+          pGVar5 = ((blockInfo->readInfo).itemReadInfo[uVar7].pickedItem.field0_0x0.image)->streams
+                   + ((blockInfo->readInfo).itemReadInfo[uVar7].pickedItem.itemPartIndex & 3);
         }
         else if (SVar1 == STREAM_ITEM_MESH) {
-          pGVar7 = (GfxImageStreamData *)
-                   &((param_1->readInfo).itemReadInfo[uVar9].pickedItem.field0_0x0.mesh)->xpakEntry;
+          pGVar5 = (GfxImageStreamData *)
+                   &((blockInfo->readInfo).itemReadInfo[uVar7].pickedItem.field0_0x0.mesh)->
+                    xpakEntry;
         }
         else {
           if (SVar1 != STREAM_ITEM_GENERIC) {
@@ -3174,24 +3180,24 @@ void __cdecl Stream_LogRead(StreamBufferBlockInfo *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x78,
                                ASSERT_TYPE_ASSERT,"","unreachable code");
           }
-          if ((((param_1->readInfo).itemReadInfo[uVar9].pickedItem.field0_0x0.streamKey)->flags & 2)
-              != 0) {
+          if ((((blockInfo->readInfo).itemReadInfo[uVar7].pickedItem.field0_0x0.streamKey)->flags &
+              2) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x75,
                                ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
           }
-          pGVar7 = (GfxImageStreamData *)
-                   &((param_1->readInfo).itemReadInfo[uVar9].pickedItem.field0_0x0.image)->
+          pGVar5 = (GfxImageStreamData *)
+                   &((blockInfo->readInfo).itemReadInfo[uVar7].pickedItem.field0_0x0.image)->
                     packedAtlasData;
         }
-        uVar8 = (int)uVar9 + 1;
-        s_logBuffer[s_logBufferPos] = (param_1->readInfo).itemReadInfo[uVar9].pickedItem.type;
+        uVar6 = (int)uVar7 + 1;
+        s_logBuffer[s_logBufferPos] = (blockInfo->readInfo).itemReadInfo[uVar7].pickedItem.type;
         *(uint *)(s_logBuffer + s_logBufferPos + 1) =
-             (param_1->readInfo).itemReadInfo[uVar9].pickedItem.itemPartIndex;
-        *(uchar **)(s_logBuffer + s_logBufferPos + 5) = (uchar *)(pGVar7->xpakEntry).key;
+             (blockInfo->readInfo).itemReadInfo[uVar7].pickedItem.itemPartIndex;
+        *(uchar **)(s_logBuffer + s_logBufferPos + 5) = (uchar *)(pGVar5->xpakEntry).key;
         s_logBufferPos = s_logBufferPos + 0xd;
-        uVar9 = (ulonglong)uVar8;
-      } while (uVar8 < (param_1->readInfo).numItems);
+        uVar7 = (ulonglong)uVar6;
+      } while (uVar6 < (blockInfo->readInfo).numItems);
     }
     if (0x8000 < s_logBufferPos) {
                     /* WARNING: Subroutine does not return */
@@ -3230,7 +3236,7 @@ void __cdecl Stream_LogRead(StreamBufferBlockInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Stream_ReadVerbosePrint(StreamBufferBlockInfo *param_1,ItemReadInfo *param_2,char *param_3)
+Stream_ReadVerbosePrint(StreamBufferBlockInfo *blockInfo,ItemReadInfo *itemInfo,char *status)
 
 {
   dvar_t *pdVar1;
@@ -3251,12 +3257,12 @@ Stream_ReadVerbosePrint(StreamBufferBlockInfo *param_1,ItemReadInfo *param_2,cha
       return;
     }
   }
-  pXVar3 = ItemPickInfo::GetXPakEntryInfo(&param_2->pickedItem);
-  lVar4 = (longlong)param_2 + (-0x28 - (longlong)param_1);
+  pXVar3 = ItemPickInfo::GetXPakEntryInfo(&itemInfo->pickedItem);
+  lVar4 = (longlong)itemInfo + (-0x28 - (longlong)blockInfo);
   lVar4 = lVar4 / 6 + (lVar4 >> 0x3f);
   uVar2 = truncate_cast<unsigned_int,__int64>((lVar4 >> 3) - (lVar4 >> 0x3f));
   if (uVar2 < 0x40) {
-    ItemPickInfo::GetName(&param_2->pickedItem);
+    ItemPickInfo::GetName(&itemInfo->pickedItem);
     Sys_Milliseconds();
     XPak_IndexToName((uint)*(undefined8 *)&pXVar3->xpakIndex & 0xff);
     Streamer_StatusPrint
@@ -3283,7 +3289,7 @@ Stream_ReadVerbosePrint(StreamBufferBlockInfo *param_1,ItemReadInfo *param_2,cha
 
 uint __cdecl
 Stream_UpdateFileBlock_SetupItemRead
-          (ItemPickInfo *param_1,StreamSortListFrame *param_2,StreamBufferReadInfo *param_3)
+          (ItemPickInfo *pickedItem,StreamSortListFrame *sortList,StreamBufferReadInfo *readInfo)
 
 {
   StreamDistance SVar1;
@@ -3295,7 +3301,7 @@ Stream_UpdateFileBlock_SetupItemRead
   XPakEntryInfo *pXVar7;
   ulonglong uVar8;
   
-  pXVar7 = ItemPickInfo::GetXPakEntryInfo(param_1);
+  pXVar7 = ItemPickInfo::GetXPakEntryInfo(pickedItem);
   uVar8 = pXVar7->offset & 0xffffffffffff8000;
   uVar4 = truncate_cast<unsigned_int,__int64>
                     ((pXVar7->offset + 0x7fffU + pXVar7->size & 0xffffffffffff8000) - uVar8);
@@ -3305,32 +3311,33 @@ Stream_UpdateFileBlock_SetupItemRead
                        ASSERT_TYPE_ASSERT,
                        "(IsAligned( totalAlignedReadBytes, STREAM_DISK_READ_ALIGNMENT ))","%s");
   }
-  uVar5 = param_1->itemPartIndex;
-  SVar1.mValue = (param_1->distance).mValue;
-  param_3->itemReadInfo[0].pickedItem.field0_0x0 = param_1->field0_0x0;
-  param_3->itemReadInfo[0].pickedItem.itemPartIndex = uVar5;
-  param_3->itemReadInfo[0].pickedItem.distance = (StreamDistance)SVar1.mValue;
-  SVar2 = param_1->type;
-  uVar3 = *(undefined7 *)&param_1->field_0x11;
-  param_3->readOffset = uVar8;
-  param_3->numItems = 1;
-  param_3->itemReadInfo[0].pickedItem.type = SVar2;
-  *(undefined7 *)&param_3->itemReadInfo[0].pickedItem.field_0x11 = uVar3;
+  uVar5 = pickedItem->itemPartIndex;
+  SVar1.mValue = (pickedItem->distance).mValue;
+  readInfo->itemReadInfo[0].pickedItem.field0_0x0 = pickedItem->field0_0x0;
+  readInfo->itemReadInfo[0].pickedItem.itemPartIndex = uVar5;
+  readInfo->itemReadInfo[0].pickedItem.distance = (StreamDistance)SVar1.mValue;
+  SVar2 = pickedItem->type;
+  uVar3 = *(undefined7 *)&pickedItem->field_0x11;
+  readInfo->readOffset = uVar8;
+  readInfo->numItems = 1;
+  readInfo->itemReadInfo[0].pickedItem.type = SVar2;
+  *(undefined7 *)&readInfo->itemReadInfo[0].pickedItem.field_0x11 = uVar3;
   uVar5 = uVar4;
   if (0x100000 < uVar4) {
     uVar5 = 0x100000;
   }
-  param_3->readBytes = uVar5;
-  pXVar7 = ItemPickInfo::GetXPakEntryInfo(param_1);
-  if (pXVar7->offset < param_3->readOffset) {
+  readInfo->readBytes = uVar5;
+  pXVar7 = ItemPickInfo::GetXPakEntryInfo(pickedItem);
+  if (pXVar7->offset < readInfo->readOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x60e,
                        ASSERT_TYPE_ASSERT,"( xpakEntry->offset ) >= ( readInfo.readOffset )",
                        "%s >= %s\n\t%u, %u");
   }
-  Stream_InitItemReadInfo(param_2,param_1->type,param_1->itemPartIndex,param_3->itemReadInfo);
-  uVar5 = truncate_cast<unsigned_int,__int64>(pXVar7->offset - param_3->readOffset);
-  param_3->itemReadInfo[0].decompress.srcOffset = uVar5;
+  Stream_InitItemReadInfo
+            (sortList,pickedItem->type,pickedItem->itemPartIndex,readInfo->itemReadInfo);
+  uVar5 = truncate_cast<unsigned_int,__int64>(pXVar7->offset - readInfo->readOffset);
+  readInfo->itemReadInfo[0].decompress.srcOffset = uVar5;
   if (0xfffff < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x614,
@@ -3340,12 +3347,12 @@ Stream_UpdateFileBlock_SetupItemRead
                        "itemReadInfo.decompress.srcOffset doesn\'t index STREAM_FILEBUF_BLOCK_SIZE\n\t%i not in [0, %i)"
                       );
   }
-  uVar5 = 0x100000 - param_3->itemReadInfo[0].decompress.srcOffset;
+  uVar5 = 0x100000 - readInfo->itemReadInfo[0].decompress.srcOffset;
   uVar6 = truncate_cast<unsigned_int,unsigned___int64>(pXVar7->size);
   if (uVar6 < uVar5) {
     uVar5 = uVar6;
   }
-  param_3->itemReadInfo[0].decompress.srcBytes = uVar5;
+  readInfo->itemReadInfo[0].decompress.srcBytes = uVar5;
   return uVar4;
 }
 
@@ -3357,37 +3364,37 @@ Stream_UpdateFileBlock_SetupItemRead
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-bool __cdecl Stream_ValidateItemReadXPakEntries(StreamBufferBlockInfo *param_1)
+bool __cdecl Stream_ValidateItemReadXPakEntries(StreamBufferBlockInfo *blockInfo)
 
 {
   StreamItemType SVar1;
-  GfxImage *pGVar2;
-  uint uVar3;
-  XPakEntryInfo *pXVar4;
-  ulong64 *puVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  GfxImage *image;
+  uint uVar2;
+  XPakEntryInfo *pXVar3;
+  ulong64 *puVar4;
+  ulonglong uVar5;
+  uint uVar6;
   
-  if ((param_1->readInfo).numItems == 0) {
+  if ((blockInfo->readInfo).numItems == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x61e,
                        ASSERT_TYPE_ASSERT,"(readInfo.numItems > 0)","%s");
   }
-  if (((param_1->readInfo).readBytes & 0x7fff) != 0) {
+  if (((blockInfo->readInfo).readBytes & 0x7fff) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x61f,
                        ASSERT_TYPE_ASSERT,
                        "( ( IsAligned( readInfo.readBytes, STREAM_DISK_READ_ALIGNMENT ) ) )",
                        "( readInfo.readBytes ) = %u");
   }
-  if (0xfffff < (param_1->readInfo).readBytes - 1) {
+  if (0xfffff < (blockInfo->readInfo).readBytes - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x620,
                        ASSERT_TYPE_ASSERT,
                        "( ( readInfo.readBytes <= STREAM_FILEBUF_BLOCK_SIZE && readInfo.readBytes > 0 ) )"
                        ,"( readInfo.readBytes ) = %u");
   }
-  if ((param_1->multiBlockReadInfo).numBlocks <= (param_1->multiBlockReadInfo).blockIndex) {
+  if ((blockInfo->multiBlockReadInfo).numBlocks <= (blockInfo->multiBlockReadInfo).blockIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x621,
                        ASSERT_TYPE_ASSERT,
@@ -3396,32 +3403,32 @@ bool __cdecl Stream_ValidateItemReadXPakEntries(StreamBufferBlockInfo *param_1)
                        "blockInfo->multiBlockReadInfo.blockIndex doesn\'t index blockInfo->multiBlockReadInfo.numBlocks\n\t%i not in [0, %i)"
                       );
   }
-  pXVar4 = ItemPickInfo::GetXPakEntryInfo(&(param_1->readInfo).itemReadInfo[0].pickedItem);
-  uVar6 = 0;
-  if ((param_1->readInfo).numItems != 0) {
+  pXVar3 = ItemPickInfo::GetXPakEntryInfo(&(blockInfo->readInfo).itemReadInfo[0].pickedItem);
+  uVar5 = 0;
+  if ((blockInfo->readInfo).numItems != 0) {
     do {
-      if ((param_1->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.item == (void *)0x0) {
+      if ((blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.field0_0x0.item == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x93,
                            ASSERT_TYPE_ASSERT,"(item)","%s");
       }
-      SVar1 = (param_1->readInfo).itemReadInfo[uVar6].pickedItem.type;
+      SVar1 = (blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.type;
       if (SVar1 == STREAM_ITEM_IMAGE) {
-        pGVar2 = (param_1->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.image;
-        uVar7 = (param_1->readInfo).itemReadInfo[uVar6].pickedItem.itemPartIndex & 3;
-        if (pGVar2 == (GfxImage *)0x0) {
+        image = (blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.field0_0x0.image;
+        uVar6 = (blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.itemPartIndex & 3;
+        if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              200,ASSERT_TYPE_ASSERT,"(image)","%s");
         }
-        if ((pGVar2->flags >> 6 & 1) == 0) {
+        if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        uVar3 = Image_GetStreamedPartCount(pGVar2);
-        if (uVar3 <= uVar7) {
-          Image_GetStreamedPartCount(pGVar2);
+        uVar2 = Image_GetStreamedPartCount(image);
+        if (uVar2 <= uVar6) {
+          Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -3430,13 +3437,13 @@ bool __cdecl Stream_ValidateItemReadXPakEntries(StreamBufferBlockInfo *param_1)
                              "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                             );
         }
-        uVar3 = pGVar2->streams[uVar7].levelCountAndSize >> 4;
-        if (uVar7 != 0) {
-          uVar3 = uVar3 - (pGVar2->streams[uVar7 - 1].levelCountAndSize >> 4);
+        uVar2 = image->streams[uVar6].levelCountAndSize >> 4;
+        if (uVar6 != 0) {
+          uVar2 = uVar2 - (image->streams[uVar6 - 1].levelCountAndSize >> 4);
         }
       }
       else if (SVar1 == STREAM_ITEM_MESH) {
-        uVar3 = ((param_1->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.mesh)->shared->
+        uVar2 = ((blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.field0_0x0.mesh)->shared->
                 dataSize;
       }
       else {
@@ -3445,36 +3452,38 @@ bool __cdecl Stream_ValidateItemReadXPakEntries(StreamBufferBlockInfo *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x9e,
                              ASSERT_TYPE_ASSERT,"","unreachable code");
         }
-        uVar3 = ((param_1->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.streamKey)->dataSize;
+        uVar2 = ((blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.field0_0x0.streamKey)->
+                dataSize;
       }
-      if (uVar3 == 0) {
+      if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x628,
                            ASSERT_TYPE_ASSERT,"(itemReadInfo.pickedItem.GetSizeInBytes() > 0)","%s")
         ;
       }
-      if ((param_1->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.item == (void *)0x0) {
+      if ((blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.field0_0x0.item == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b,
                            ASSERT_TYPE_ASSERT,"(item)","%s");
       }
-      if (STREAM_ITEM_GENERIC < (param_1->readInfo).itemReadInfo[uVar6].pickedItem.type) {
+      if (STREAM_ITEM_GENERIC < (blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.type) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6c,
                            ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( STREAM_ITEM_COUNT )"
                            ,"type doesn\'t index STREAM_ITEM_COUNT\n\t%i not in [0, %i)");
       }
-      SVar1 = (param_1->readInfo).itemReadInfo[uVar6].pickedItem.type;
+      SVar1 = (blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.type;
       if (SVar1 == STREAM_ITEM_IMAGE) {
-        puVar5 = (ulong64 *)
-                 ((longlong)(param_1->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.item +
-                 ((ulonglong)((param_1->readInfo).itemReadInfo[uVar6].pickedItem.itemPartIndex & 3)
-                  * 5 + 10) * 8);
+        puVar4 = (ulong64 *)
+                 ((longlong)(blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.field0_0x0.item +
+                 ((ulonglong)
+                  ((blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.itemPartIndex & 3) * 5 + 10)
+                 * 8);
       }
       else if (SVar1 == STREAM_ITEM_MESH) {
-        puVar5 = (ulong64 *)
-                 &(((param_1->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.mesh)->xpakEntry).
-                  xpakIndex;
+        puVar4 = (ulong64 *)
+                 &(((blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.field0_0x0.mesh)->xpakEntry
+                  ).xpakIndex;
       }
       else {
         if (SVar1 != STREAM_ITEM_GENERIC) {
@@ -3482,33 +3491,33 @@ bool __cdecl Stream_ValidateItemReadXPakEntries(StreamBufferBlockInfo *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x78,
                              ASSERT_TYPE_ASSERT,"","unreachable code");
         }
-        if ((((param_1->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.streamKey)->flags & 2)
+        if ((((blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.field0_0x0.streamKey)->flags & 2)
             != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x75,
                              ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
         }
-        puVar5 = &(((param_1->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.mesh)->xpakEntry).
-                  size;
+        puVar4 = &(((blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.field0_0x0.mesh)->xpakEntry
+                  ).size;
       }
-      if ((*(ulonglong *)&pXVar4->xpakIndex & 0xff) != (*puVar5 & 0xff)) {
+      if ((*(ulonglong *)&pXVar3->xpakIndex & 0xff) != (*puVar4 & 0xff)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x62b,
                            ASSERT_TYPE_ASSERT,
                            "( primaryXPakEntry->xpakIndex ) == ( itemXPakEntry->xpakIndex )",
                            "%s == %s\n\t%llu, %llu");
       }
-      if (((uint)*puVar5 >> 9 & 1) == 0) {
-        ItemPickInfo::GetName(&(param_1->readInfo).itemReadInfo[uVar6].pickedItem);
+      if (((uint)*puVar4 >> 9 & 1) == 0) {
+        ItemPickInfo::GetName(&(blockInfo->readInfo).itemReadInfo[uVar5].pickedItem);
         Com_PrintWarning(0x23,
                          "XPAK ISSUE: Could not find xpak data for \'%s\' part %u in any loaded xpak. Check for xpak-related warnings when linking fastfiles.\n"
                         );
-        if ((param_1->readInfo).itemReadInfo[uVar6].pickedItem.field0_0x0.item == (void *)0x0) {
+        if ((blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.field0_0x0.item == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xb3,
                              ASSERT_TYPE_ASSERT,"(item)","%s");
         }
-        SVar1 = (param_1->readInfo).itemReadInfo[uVar6].pickedItem.type;
+        SVar1 = (blockInfo->readInfo).itemReadInfo[uVar5].pickedItem.type;
         if (((SVar1 != STREAM_ITEM_IMAGE) && (SVar1 != STREAM_ITEM_MESH)) &&
            (SVar1 != STREAM_ITEM_GENERIC)) {
                     /* WARNING: Subroutine does not return */
@@ -3521,9 +3530,9 @@ bool __cdecl Stream_ValidateItemReadXPakEntries(StreamBufferBlockInfo *param_1)
                            "XPAK ISSUE: Could not find xpak data for \'%s\' part %u in any loaded xpak\n"
                           );
       }
-      uVar7 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar7;
-    } while (uVar7 < (param_1->readInfo).numItems);
+      uVar6 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar6;
+    } while (uVar6 < (blockInfo->readInfo).numItems);
   }
   return true;
 }
@@ -3543,76 +3552,76 @@ bool __cdecl Stream_ValidateItemReadXPakEntries(StreamBufferBlockInfo *param_1)
 
 bool __cdecl
 Stream_UpdateFileBlock_RequestItemRead
-          (StreamSortListFrame *param_1,StreamDistance param_2,bool param_3,
-          StreamBufferBlockInfo *param_4)
+          (StreamSortListFrame *sortList,StreamDistance maxDistance,bool favorSeekOrder,
+          StreamBufferBlockInfo *blockInfo)
 
 {
-  FileStreamPriority FVar1;
-  ulonglong uVar2;
-  long64 lVar3;
-  uchar *puVar4;
-  dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  int iVar8;
-  FileStreamFileID FVar9;
-  XPakEntryInfo *pXVar10;
-  int iVar11;
-  uint uVar12;
-  ulonglong uVar13;
+  FileStreamPriority priority;
+  ulonglong uVar1;
+  long64 offs;
+  uchar *buf;
+  dvar_t *pdVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int iVar5;
+  FileStreamFileID handle;
+  XPakEntryInfo *pXVar6;
+  int iVar7;
+  uint uVar8;
+  ulonglong uVar9;
   
-  if (param_4->status != READYFORREAD) {
+  if (blockInfo->status != READYFORREAD) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x643,
                        ASSERT_TYPE_ASSERT,
                        "( ( blockInfo->status == StreamReadBlockStatus::READYFORREAD ) )",
                        "( blockInfo->status ) = %i");
   }
-  if (param_4->schedulerId != INVALID) {
+  if (blockInfo->schedulerId != INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x644,
                        ASSERT_TYPE_ASSERT,"(blockInfo->schedulerId == FileStreamRequestID::INVALID)"
                        ,"%s");
   }
-  if (param_4->readBuffer == (uchar *)0x0) {
+  if (blockInfo->readBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x645,
                        ASSERT_TYPE_ASSERT,"(blockInfo->readBuffer != nullptr)","%s");
   }
-  if (param_4->cancelled != false) {
+  if (blockInfo->cancelled != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x646,
                        ASSERT_TYPE_ASSERT,"(!blockInfo->cancelled)","%s");
   }
-  bVar7 = Stream_ValidateItemReadXPakEntries(param_4);
-  if (bVar7) {
-    bVar7 = Stream_IssueBlockAllocs(param_4);
-    if (bVar7) {
-      iVar8 = Sys_Milliseconds();
-      uVar13 = 0;
-      iVar11 = 0;
-      if (param_4->modifyTimeMs != 0) {
-        iVar11 = iVar8 - param_4->modifyTimeMs;
+  bVar4 = Stream_ValidateItemReadXPakEntries(blockInfo);
+  if (bVar4) {
+    bVar4 = Stream_IssueBlockAllocs(blockInfo);
+    if (bVar4) {
+      iVar5 = Sys_Milliseconds();
+      uVar9 = 0;
+      iVar7 = 0;
+      if (blockInfo->modifyTimeMs != 0) {
+        iVar7 = iVar5 - blockInfo->modifyTimeMs;
       }
-      s_streamReadGlob.cumulativeMsReadStatus[(int)param_4->status] =
-           s_streamReadGlob.cumulativeMsReadStatus[(int)param_4->status] + iVar11;
-      uVar2 = (param_4->readInfo).readOffset;
-      param_4->modifyTimeMs = iVar8;
-      param_4->status = READINPROGRESS;
-      pdVar6 = DCONST_DVARBOOL_stream_readWipeBuffersBeforeRead;
-      if ((uVar2 & 0xfff) != 0) {
+      s_streamReadGlob.cumulativeMsReadStatus[(int)blockInfo->status] =
+           s_streamReadGlob.cumulativeMsReadStatus[(int)blockInfo->status] + iVar7;
+      uVar1 = (blockInfo->readInfo).readOffset;
+      blockInfo->modifyTimeMs = iVar5;
+      blockInfo->status = READINPROGRESS;
+      pdVar3 = DCONST_DVARBOOL_stream_readWipeBuffersBeforeRead;
+      if ((uVar1 & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x657,
                            ASSERT_TYPE_ASSERT,"(IsAligned( blockInfo->readInfo.readOffset, 4096 ))",
                            "%s");
       }
-      if (((param_4->readInfo).readBytes & 0xfff) != 0) {
+      if (((blockInfo->readInfo).readBytes & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x658,
                            ASSERT_TYPE_ASSERT,"(IsAligned( blockInfo->readInfo.readBytes, 4096 ))",
                            "%s");
       }
-      if (((ulonglong)param_4->readBuffer & 0xfff) != 0) {
+      if (((ulonglong)blockInfo->readBuffer & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x659,
                            ASSERT_TYPE_ASSERT,"(IsAligned( blockInfo->readBuffer, 4096 ))","%s");
@@ -3624,10 +3633,10 @@ Stream_UpdateFileBlock_RequestItemRead
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_readWipeBuffersBeforeRead);
-      if ((pdVar6->current).enabled != false) {
-        memset(param_4->readBuffer,0xcd,0x100000);
+      if ((pdVar3->current).enabled != false) {
+        memset(blockInfo->readBuffer,0xcd,0x100000);
       }
-      pdVar6 = DCONST_DVARINT_fileStream_readDeadlineMS_XPak;
+      pdVar3 = DCONST_DVARINT_fileStream_readDeadlineMS_XPak;
       if (DCONST_DVARINT_fileStream_readDeadlineMS_XPak == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -3635,8 +3644,8 @@ Stream_UpdateFileBlock_RequestItemRead
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_fileStream_readDeadlineMS_XPak);
-      pdVar5 = DCONST_DVARINT_fileStream_readPriority_XPak;
-      iVar11 = (pdVar6->current).integer;
+      pdVar2 = DCONST_DVARINT_fileStream_readPriority_XPak;
+      iVar7 = (pdVar3->current).integer;
       if (DCONST_DVARINT_fileStream_readPriority_XPak == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -3644,54 +3653,54 @@ Stream_UpdateFileBlock_RequestItemRead
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_fileStream_readPriority_XPak);
-      FVar1 = (pdVar5->current).unsignedInt;
-      pXVar10 = ItemPickInfo::GetXPakEntryInfo(&(param_4->readInfo).itemReadInfo[0].pickedItem);
-      uVar12 = (param_4->readInfo).readBytes;
-      lVar3 = (param_4->readInfo).readOffset;
-      if (uVar12 == 0) {
-        XPak_IndexToName((uint)*(undefined8 *)&pXVar10->xpakIndex & 0xff);
-        ItemPickInfo::GetName(&(param_4->readInfo).itemReadInfo[0].pickedItem);
+      priority = (pdVar2->current).unsignedInt;
+      pXVar6 = ItemPickInfo::GetXPakEntryInfo(&(blockInfo->readInfo).itemReadInfo[0].pickedItem);
+      uVar8 = (blockInfo->readInfo).readBytes;
+      offs = (blockInfo->readInfo).readOffset;
+      if (uVar8 == 0) {
+        XPak_IndexToName((uint)*(undefined8 *)&pXVar6->xpakIndex & 0xff);
+        ItemPickInfo::GetName(&(blockInfo->readInfo).itemReadInfo[0].pickedItem);
         Com_PrintError(0x23,
                        "FileStream_AddRequest failed for item %s xpak %s(%d): offset=%zd. Bytes passed was zero!\n"
                       );
-        Stream_ReadVerbosePrint(param_4,(param_4->readInfo).itemReadInfo,"ISSUE FAILED");
+        Stream_ReadVerbosePrint(blockInfo,(blockInfo->readInfo).itemReadInfo,"ISSUE FAILED");
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x671,
                            ASSERT_TYPE_ASSERT,"",
                            "Zero byte read in Stream_UpdateFileBlock_RequestItemRead, see TTY for more details"
                           );
       }
-      puVar4 = param_4->readBuffer;
-      FVar9 = XPak_IndexToFileID((uint)pXVar10->xpakIndex);
-      bVar7 = FileStream_AddRequest
-                        (FVar9,lVar3,(ulonglong)uVar12,puVar4,iVar11,FVar1,
-                         Stream_FileStreamReadCallback,param_4,&param_4->schedulerId,
+      buf = blockInfo->readBuffer;
+      handle = XPak_IndexToFileID((uint)pXVar6->xpakIndex);
+      bVar4 = FileStream_AddRequest
+                        (handle,offs,(ulonglong)uVar8,buf,iVar7,priority,
+                         Stream_FileStreamReadCallback,blockInfo,&blockInfo->schedulerId,
                          FILE_STREAM_TRACK_STREAM);
-      if (bVar7) {
-        if (param_4->issuedRead == false) {
-          param_4->issuedRead = true;
-          s_streamReadGlob.lastIssuedXPakIndex = (uint)pXVar10->xpakIndex;
-          s_streamReadGlob.lastIssuedXPakOffset = (param_4->readInfo).readOffset;
-          Stream_LogRead(param_4);
-          Stream_DLogAnalytics(param_4);
-          Stream_ReadVerbosePrint(param_4,(param_4->readInfo).itemReadInfo,"issued");
+      if (bVar4) {
+        if (blockInfo->issuedRead == false) {
+          blockInfo->issuedRead = true;
+          s_streamReadGlob.lastIssuedXPakIndex = (uint)pXVar6->xpakIndex;
+          s_streamReadGlob.lastIssuedXPakOffset = (blockInfo->readInfo).readOffset;
+          Stream_LogRead(blockInfo);
+          Stream_DLogAnalytics(blockInfo);
+          Stream_ReadVerbosePrint(blockInfo,(blockInfo->readInfo).itemReadInfo,"issued");
           s_streamReadGlob.readIssuedStats.sizeRead =
-               s_streamReadGlob.readIssuedStats.sizeRead + (param_4->readInfo).readBytes;
+               s_streamReadGlob.readIssuedStats.sizeRead + (blockInfo->readInfo).readBytes;
           s_streamReadGlob.readIssuedStats.numReads = s_streamReadGlob.readIssuedStats.numReads + 1;
-          if ((param_4->multiBlockReadInfo).blockIndex == 0) {
+          if ((blockInfo->multiBlockReadInfo).blockIndex == 0) {
             s_streamReadGlob.readIssuedStats.numItemsRead =
-                 s_streamReadGlob.readIssuedStats.numItemsRead + (param_4->readInfo).numItems;
+                 s_streamReadGlob.readIssuedStats.numItemsRead + (blockInfo->readInfo).numItems;
           }
-          if ((param_4->readInfo).numItems != 0) {
+          if ((blockInfo->readInfo).numItems != 0) {
             do {
-              pXVar10 = ItemPickInfo::GetXPakEntryInfo
-                                  (&(param_4->readInfo).itemReadInfo[uVar13].pickedItem);
+              pXVar6 = ItemPickInfo::GetXPakEntryInfo
+                                 (&(blockInfo->readInfo).itemReadInfo[uVar9].pickedItem);
               Stream_Debug_AddToHeatMap
-                        ((uint)pXVar10->xpakIndex,(param_4->readInfo).readOffset,
-                         (ulonglong)(param_4->readInfo).readBytes,FILE_STREAM_TRACK_STREAM);
-              uVar12 = (int)uVar13 + 1;
-              uVar13 = (ulonglong)uVar12;
-            } while (uVar12 < (param_4->readInfo).numItems);
+                        ((uint)pXVar6->xpakIndex,(blockInfo->readInfo).readOffset,
+                         (ulonglong)(blockInfo->readInfo).readBytes,FILE_STREAM_TRACK_STREAM);
+              uVar8 = (int)uVar9 + 1;
+              uVar9 = (ulonglong)uVar8;
+            } while (uVar8 < (blockInfo->readInfo).numItems);
           }
           return true;
         }
@@ -3699,15 +3708,15 @@ Stream_UpdateFileBlock_RequestItemRead
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x68b,
                            ASSERT_TYPE_ASSERT,"(!blockInfo->issuedRead)","%s");
       }
-      XPak_IndexToName((uint)*(undefined8 *)&pXVar10->xpakIndex & 0xff);
-      ItemPickInfo::GetName(&(param_4->readInfo).itemReadInfo[0].pickedItem);
+      XPak_IndexToName((uint)*(undefined8 *)&pXVar6->xpakIndex & 0xff);
+      ItemPickInfo::GetName(&(blockInfo->readInfo).itemReadInfo[0].pickedItem);
       Com_PrintError(0x23,
                      "FileStream_AddRequest failed for item %s xpak %s(%d): offset=%zd, bytes=%u\n")
       ;
-      Stream_ReadVerbosePrint(param_4,(param_4->readInfo).itemReadInfo,"ISSUE FAILED");
+      Stream_ReadVerbosePrint(blockInfo,(blockInfo->readInfo).itemReadInfo,"ISSUE FAILED");
     }
-    else if (((param_4->multiBlockReadInfo).numBlocks != 1) &&
-            ((param_4->multiBlockReadInfo).blockIndex != 0)) {
+    else if (((blockInfo->multiBlockReadInfo).numBlocks != 1) &&
+            ((blockInfo->multiBlockReadInfo).blockIndex != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x650,
                          ASSERT_TYPE_ASSERT,
@@ -3725,7 +3734,7 @@ Stream_UpdateFileBlock_RequestItemRead
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_LockBlockWriteAddress(StreamBufferBlockInfo *param_1)
+void __cdecl Stream_LockBlockWriteAddress(StreamBufferBlockInfo *blockInfo)
 
 {
   StreamItemType SVar1;
@@ -3737,18 +3746,18 @@ void __cdecl Stream_LockBlockWriteAddress(StreamBufferBlockInfo *param_1)
   longlong lVar7;
   ulonglong uVar8;
   
-  uVar3 = (param_1->readInfo).numItems;
-  if ((param_1->multiBlockReadInfo).numBlocks == 1) {
+  uVar3 = (blockInfo->readInfo).numItems;
+  if ((blockInfo->multiBlockReadInfo).numBlocks == 1) {
     uVar8 = 0;
     if (uVar3 != 0) {
       do {
-        if ((param_1->readInfo).itemReadInfo[uVar8].allocResult == SUCCESS) {
-          if ((param_1->readInfo).itemReadInfo[uVar8].pickedItem.field0_0x0.item == (void *)0x0) {
+        if ((blockInfo->readInfo).itemReadInfo[uVar8].allocResult == SUCCESS) {
+          if ((blockInfo->readInfo).itemReadInfo[uVar8].pickedItem.field0_0x0.item == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xd2,
                                ASSERT_TYPE_ASSERT,"(pickedItem.item)","%s");
           }
-          if (STREAM_ITEM_GENERIC < (param_1->readInfo).itemReadInfo[uVar8].pickedItem.type) {
+          if (STREAM_ITEM_GENERIC < (blockInfo->readInfo).itemReadInfo[uVar8].pickedItem.type) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xd3,
                                ASSERT_TYPE_ASSERT,
@@ -3756,32 +3765,32 @@ void __cdecl Stream_LockBlockWriteAddress(StreamBufferBlockInfo *param_1)
                                "pickedItem.type doesn\'t index STREAM_ITEM_COUNT\n\t%i not in [0, %i)"
                               );
           }
-          if ((param_1->readInfo).itemReadInfo[uVar8].isWriteAddressLocked != false) {
+          if ((blockInfo->readInfo).itemReadInfo[uVar8].isWriteAddressLocked != false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xd4,
                                ASSERT_TYPE_ASSERT,"(!isWriteAddressLocked)","%s");
           }
-          SVar1 = (param_1->readInfo).itemReadInfo[uVar8].pickedItem.type;
-          (param_1->readInfo).itemReadInfo[uVar8].isWriteAddressLocked = true;
+          SVar1 = (blockInfo->readInfo).itemReadInfo[uVar8].pickedItem.type;
+          (blockInfo->readInfo).itemReadInfo[uVar8].isWriteAddressLocked = true;
           if (SVar1 == STREAM_ITEM_IMAGE) {
             puVar4 = Stream_AddressSpace_LockFrontendAddr
                                ((streamer_handle_t)
-                                (((param_1->readInfo).itemReadInfo[uVar8].pickedItem.field0_0x0.
+                                (((blockInfo->readInfo).itemReadInfo[uVar8].pickedItem.field0_0x0.
                                  image)->pixels).streamedDataHandle.data,
-                                (param_1->readInfo).itemReadInfo[uVar8].pickedItem.itemPartIndex & 3
-                               );
+                                (blockInfo->readInfo).itemReadInfo[uVar8].pickedItem.itemPartIndex &
+                                3);
             if (puVar4 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",
                                  0xdb,ASSERT_TYPE_ASSERT,"(baseAddress)","%s");
             }
-            uVar3 = Image_PartOffset((param_1->readInfo).itemReadInfo[uVar8].pickedItem.field0_0x0.
-                                     image,(param_1->readInfo).itemReadInfo[uVar8].pickedItem.
-                                           itemPartIndex & 3);
+            uVar3 = Image_PartOffset((blockInfo->readInfo).itemReadInfo[uVar8].pickedItem.field0_0x0
+                                     .image,(blockInfo->readInfo).itemReadInfo[uVar8].pickedItem.
+                                            itemPartIndex & 3);
             puVar4 = puVar4 + uVar3;
           }
           else {
-            sVar5 = ItemPickInfo::GetHandle(&(param_1->readInfo).itemReadInfo[uVar8].pickedItem);
+            sVar5 = ItemPickInfo::GetHandle(&(blockInfo->readInfo).itemReadInfo[uVar8].pickedItem);
                     /* WARNING: Load size is inaccurate */
             puVar4 = Stream_AddressSpace_LockFrontendAddr((streamer_handle_t)*sVar5.data,0);
             if (puVar4 == (uchar *)0x0) {
@@ -3798,7 +3807,7 @@ void __cdecl Stream_LockBlockWriteAddress(StreamBufferBlockInfo *param_1)
         }
         uVar3 = (int)uVar8 + 1;
         uVar8 = (ulonglong)uVar3;
-      } while (uVar3 < (param_1->readInfo).numItems);
+      } while (uVar3 < (blockInfo->readInfo).numItems);
     }
   }
   else {
@@ -3807,28 +3816,28 @@ void __cdecl Stream_LockBlockWriteAddress(StreamBufferBlockInfo *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6dd,
                          ASSERT_TYPE_ASSERT,"(blockInfo->readInfo.numItems == 1)","%s");
     }
-    if ((param_1->readInfo).itemReadInfo[0].allocResult == SUCCESS) {
-      if ((param_1->multiBlockReadInfo).isWriteAddressLocked == false) {
-        puVar4 = ItemReadInfo::LockDst((param_1->readInfo).itemReadInfo);
+    if ((blockInfo->readInfo).itemReadInfo[0].allocResult == SUCCESS) {
+      if ((blockInfo->multiBlockReadInfo).isWriteAddressLocked == false) {
+        puVar4 = ItemReadInfo::LockDst((blockInfo->readInfo).itemReadInfo);
         if (puVar4 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6e8,
                              ASSERT_TYPE_ASSERT,"(dst)","%s");
         }
-        if ((param_1->multiBlockReadInfo).numBlocks < 2) {
+        if ((blockInfo->multiBlockReadInfo).numBlocks < 2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b3,
                              ASSERT_TYPE_ASSERT,"(block.multiBlockReadInfo.numBlocks > 1)","%s");
         }
-        if ((param_1->readInfo).numItems != 1) {
+        if ((blockInfo->readInfo).numItems != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b4,
                              ASSERT_TYPE_ASSERT,"(block.readInfo.numItems == 1)","%s");
         }
-        SVar1 = (param_1->readInfo).itemReadInfo[0].pickedItem.type;
+        SVar1 = (blockInfo->readInfo).itemReadInfo[0].pickedItem.type;
         puVar6 = &s_streamReadGlob.blocks[0].readInfo.itemReadInfo[0].pickedItem.itemPartIndex;
-        uVar3 = (param_1->readInfo).itemReadInfo[0].pickedItem.itemPartIndex;
-        uVar2 = (param_1->multiBlockReadInfo).numBlocks;
+        uVar3 = (blockInfo->readInfo).itemReadInfo[0].pickedItem.itemPartIndex;
+        uVar2 = (blockInfo->multiBlockReadInfo).numBlocks;
         lVar7 = 0x20;
         do {
           if ((*(StreamItemType *)(puVar6 + 2) == SVar1) && (*puVar6 == uVar3)) {
@@ -3858,7 +3867,7 @@ void __cdecl Stream_LockBlockWriteAddress(StreamBufferBlockInfo *param_1)
         } while (lVar7 != 0);
       }
       else {
-        (param_1->readInfo).itemReadInfo[0].isWriteAddressLocked = true;
+        (blockInfo->readInfo).itemReadInfo[0].isWriteAddressLocked = true;
       }
     }
   }
@@ -3892,19 +3901,19 @@ void __cdecl Stream_LockBlockWriteAddress(StreamBufferBlockInfo *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_QueueDecompressCommand(int param_1)
+void __cdecl Stream_QueueDecompressCommand(int decompressIndex)
 
 {
   longlong *plVar1;
   char cVar2;
   int iVar3;
-  GfxImage *pGVar4;
-  int iVar5;
-  uint uVar6;
-  int iVar7;
-  StreamBufferBlockInfo *pSVar8;
-  uint uVar9;
-  longlong lVar10;
+  GfxImage *image;
+  int iVar4;
+  uint uVar5;
+  int iVar6;
+  StreamBufferBlockInfo *blockInfo;
+  uint uVar7;
+  longlong lVar8;
   undefined1 auStackY_198 [32];
   undefined1 local_148 [16];
   StreamBufferBlockInfo *local_138 [4];
@@ -3927,8 +3936,8 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
-  lVar10 = (longlong)param_1;
-  pSVar8 = s_streamReadGlob.blocks + lVar10;
+  lVar8 = (longlong)decompressIndex;
+  blockInfo = s_streamReadGlob.blocks + lVar8;
   local_148._0_8_ =
        stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::DefaultFunction;
   local_148._8_8_ = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
@@ -3941,32 +3950,32 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
   local_90 = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
   local_68 = stdext::inplace_function<void___cdecl(int),32,16>::DefaultFunction;
   local_60 = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  if (s_streamReadGlob.blocks[lVar10].status != WAITFORMEMMAPPED) {
+  if (s_streamReadGlob.blocks[lVar8].status != WAITFORMEMMAPPED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x702,
                        ASSERT_TYPE_ASSERT,
                        "(blockInfo->status == StreamReadBlockStatus::WAITFORMEMMAPPED)","%s");
   }
-  iVar5 = Sys_Milliseconds();
-  iVar3 = s_streamReadGlob.blocks[lVar10].modifyTimeMs;
-  iVar7 = 0;
+  iVar4 = Sys_Milliseconds();
+  iVar3 = s_streamReadGlob.blocks[lVar8].modifyTimeMs;
+  iVar6 = 0;
   if (iVar3 != 0) {
-    iVar7 = iVar5 - iVar3;
+    iVar6 = iVar4 - iVar3;
   }
-  s_streamReadGlob.cumulativeMsReadStatus[(int)s_streamReadGlob.blocks[lVar10].status] =
-       s_streamReadGlob.cumulativeMsReadStatus[(int)s_streamReadGlob.blocks[lVar10].status] + iVar7;
-  s_streamReadGlob.blocks[lVar10].modifyTimeMs = iVar5;
-  s_streamReadGlob.blocks[lVar10].status = DECOMPRESSING;
-  if (s_streamReadGlob.blocks[lVar10].decompressStarted != false) {
+  s_streamReadGlob.cumulativeMsReadStatus[(int)s_streamReadGlob.blocks[lVar8].status] =
+       s_streamReadGlob.cumulativeMsReadStatus[(int)s_streamReadGlob.blocks[lVar8].status] + iVar6;
+  s_streamReadGlob.blocks[lVar8].modifyTimeMs = iVar4;
+  s_streamReadGlob.blocks[lVar8].status = DECOMPRESSING;
+  if (s_streamReadGlob.blocks[lVar8].decompressStarted != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x704,
                        ASSERT_TYPE_ASSERT,"(!blockInfo->decompressStarted)","%s");
   }
-  s_streamReadGlob.blocks[lVar10].decompressStarted = true;
-  Stream_LockBlockWriteAddress(pSVar8);
-  local_b8 = pSVar8->readBuffer;
-  local_b0 = &s_streamReadGlob.blocks[lVar10].cancelled;
-  local_a8 = s_streamReadGlob.blocks[lVar10].readInfo.numItems;
+  s_streamReadGlob.blocks[lVar8].decompressStarted = true;
+  Stream_LockBlockWriteAddress(blockInfo);
+  local_b8 = blockInfo->readBuffer;
+  local_b0 = &s_streamReadGlob.blocks[lVar8].cancelled;
+  local_a8 = s_streamReadGlob.blocks[lVar8].readInfo.numItems;
   local_148._0_8_ =
        stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::DefaultFunction;
   if ((_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)local_148._8_8_ !=
@@ -3981,7 +3990,7 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
        invoke<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>;
   local_118 = stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::
               DefaultFunction;
-  local_138[0] = pSVar8;
+  local_138[0] = blockInfo;
   if (local_110 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
     (*local_110)(local_108,(void *)0x0,Destroy);
   }
@@ -3990,7 +3999,7 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
   local_118 = stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::
               invoke<<lambda_328b2e944ae36d6c22a5f0090e8f9622>_>;
   local_e8 = stdext::inplace_function<void___cdecl(bool),32,16>::DefaultFunction;
-  local_108[0] = pSVar8;
+  local_108[0] = blockInfo;
   if (local_e0 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
     (*local_e0)(local_d8,(void *)0x0,Destroy);
   }
@@ -4000,7 +4009,7 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
              invoke<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>;
   local_a4 = (streamFrontendGlob->levelInit).state == DONE;
   local_98 = stdext::inplace_function<char_const_*___cdecl(int),32,16>::DefaultFunction;
-  local_d8[0] = pSVar8;
+  local_d8[0] = blockInfo;
   if (local_90 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
     (*local_90)(local_88,(void *)0x0,Destroy);
   }
@@ -4009,7 +4018,7 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
   local_98 = stdext::inplace_function<char_const_*___cdecl(int),32,16>::
              invoke<<lambda_f2ba40f5fbf0cba90dc6efb7604ea8f4>_>;
   local_68 = stdext::inplace_function<void___cdecl(int),32,16>::DefaultFunction;
-  local_88[0] = pSVar8;
+  local_88[0] = blockInfo;
   if (local_60 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
     (*local_60)(local_58,(void *)0x0,Destroy);
   }
@@ -4017,8 +4026,8 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
              manage<<lambda_7b07db8156081b523269319337ea7a5b>_>;
   local_68 = stdext::inplace_function<void___cdecl(int),32,16>::
              invoke<<lambda_7b07db8156081b523269319337ea7a5b>_>;
-  plVar1 = (longlong *)(lVar10 * 0xc38 + 0x147f2e668 + (longlong)(int)(local_a8 - 1) * 0x30);
-  local_58[0] = pSVar8;
+  plVar1 = (longlong *)(lVar8 * 0xc38 + 0x147f2e668 + (longlong)(int)(local_a8 - 1) * 0x30);
+  local_58[0] = blockInfo;
   if (*plVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x93,
@@ -4026,21 +4035,21 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
   }
   cVar2 = (char)plVar1[2];
   if (cVar2 == '\0') {
-    uVar9 = *(uint *)(plVar1 + 1) & 3;
-    pGVar4 = (GfxImage *)*plVar1;
-    if (pGVar4 == (GfxImage *)0x0) {
+    uVar7 = *(uint *)(plVar1 + 1) & 3;
+    image = (GfxImage *)*plVar1;
+    if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",200,
                          ASSERT_TYPE_ASSERT,"(image)","%s");
     }
-    if ((pGVar4->flags >> 6 & 1) == 0) {
+    if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc9
                          ,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
     }
-    uVar6 = Image_GetStreamedPartCount(pGVar4);
-    if (uVar6 <= uVar9) {
-      Image_GetStreamedPartCount(pGVar4);
+    uVar5 = Image_GetStreamedPartCount(image);
+    if (uVar5 <= uVar7) {
+      Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xca
                          ,ASSERT_TYPE_ASSERT,
@@ -4048,16 +4057,16 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
                          "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                         );
     }
-    if (uVar9 == 0) {
-      uVar9 = pGVar4->streams[0].levelCountAndSize >> 4;
+    if (uVar7 == 0) {
+      uVar7 = image->streams[0].levelCountAndSize >> 4;
     }
     else {
-      uVar9 = (pGVar4->streams[uVar9].levelCountAndSize >> 4) -
-              (pGVar4->streams[uVar9 - 1].levelCountAndSize >> 4);
+      uVar7 = (image->streams[uVar7].levelCountAndSize >> 4) -
+              (image->streams[uVar7 - 1].levelCountAndSize >> 4);
     }
   }
   else if (cVar2 == '\x01') {
-    uVar9 = *(uint *)(*(longlong *)(*plVar1 + 0x30) + 8);
+    uVar7 = *(uint *)(*(longlong *)(*plVar1 + 0x30) + 8);
   }
   else {
     if (cVar2 != '\x02') {
@@ -4065,18 +4074,18 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x9e,
                          ASSERT_TYPE_ASSERT,"","unreachable code");
     }
-    uVar9 = *(uint *)(*plVar1 + 0x38);
+    uVar7 = *(uint *)(*plVar1 + 0x38);
   }
-  if (uVar9 == 0) {
+  if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x768,
                        ASSERT_TYPE_ASSERT,
                        "(blockInfo->readInfo.itemReadInfo[copyCmd.numItems - 1].pickedItem.GetSizeInBytes() > 0)"
                        ,"%s");
   }
-  if ((pSVar8->readInfo).itemReadInfo[(int)(local_a8 - 1)].decompress.srcOffset < 0x100000) {
+  if ((blockInfo->readInfo).itemReadInfo[(int)(local_a8 - 1)].decompress.srcOffset < 0x100000) {
     StreamDecompressor::QueueJob
-              (s_streamReadGlob.decompressor,param_1,(StreamDecompressCmd *)local_148);
+              (s_streamReadGlob.decompressor,decompressIndex,(StreamDecompressCmd *)local_148);
     local_68 = stdext::inplace_function<void___cdecl(int),32,16>::DefaultFunction;
     if (local_60 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
       (*local_60)(local_58,(void *)0x0,Destroy);
@@ -4135,7 +4144,7 @@ void __cdecl Stream_QueueDecompressCommand(int param_1)
 
 void __thiscall
 <lambda_328b2e944ae36d6c22a5f0090e8f9622>::operator()
-          (void *this,int param_1,StreamDecompressItem *param_2)
+          (void *this,int itemIndex,StreamDecompressItem *item)
 
 {
   uint uVar1;
@@ -4146,7 +4155,7 @@ void __thiscall
   undefined1 uStack_30;
   undefined7 uStack_2f;
   
-  lVar4 = (longlong)param_1 * 0x30 + *(longlong *)this;
+  lVar4 = (longlong)itemIndex * 0x30 + *(longlong *)this;
   if (*(char *)(lVar4 + 0x50) != '\x02') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x71f,
@@ -4185,7 +4194,7 @@ void __thiscall
                          ASSERT_TYPE_ASSERT,"(address)","%s");
     }
   }
-  if (param_2->dst != puVar2) {
+  if (item->dst != puVar2) {
     if (*(longlong *)(lVar4 + 0x38) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x80,
@@ -4226,8 +4235,8 @@ void __thiscall
   local_38 = *(Stream_Logger_Item_u_0 *)(lVar4 + 0x38);
   Stream_Logger_OnDecompressEnd
             ("Stream_QueueDecompressCommand::<lambda_328b2e944ae36d6c22a5f0090e8f9622>::operator ()"
-             ,(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_38,param_2->dst,param_2->dstSize,
-             &param_2->src);
+             ,(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_38,item->dst,item->dstSize,
+             &item->src);
   return;
 }
 
@@ -4256,24 +4265,25 @@ void __thiscall
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-Stream_FinishInitialLoadOnBlockReadFailure(StreamBufferBlockInfo *param_1,ItemReadInfo *param_2)
+Stream_FinishInitialLoadOnBlockReadFailure
+          (StreamBufferBlockInfo *blockInfo,ItemReadInfo *itemReadInfo)
 
 {
-  char *pcVar1;
+  char *fmt;
   
   if ((streamFrontendGlob->levelInit).state != LOADING_ALWAYS_LOADED_ASSETS) {
     return;
   }
-  if (param_1->readError == false) {
-    if (param_2->allocResult != OUTOFMEMORY) goto LAB_14179e10d;
-    ItemPickInfo::GetName(&param_2->pickedItem);
-    pcVar1 = "initial load cancelled due to streamer being OOM at %s part %u\n";
+  if (blockInfo->readError == false) {
+    if (itemReadInfo->allocResult != OUTOFMEMORY) goto LAB_14179e10d;
+    ItemPickInfo::GetName(&itemReadInfo->pickedItem);
+    fmt = "initial load cancelled due to streamer being OOM at %s part %u\n";
   }
   else {
-    ItemPickInfo::GetName(&param_2->pickedItem);
-    pcVar1 = "initial load cancelled due to read error at %s part %u\n";
+    ItemPickInfo::GetName(&itemReadInfo->pickedItem);
+    fmt = "initial load cancelled due to read error at %s part %u\n";
   }
-  Com_PrintWarning(0x23,pcVar1);
+  Com_PrintWarning(0x23,fmt);
 LAB_14179e10d:
   Stream_LevelInit_RequestInitialLoadFinishDueToError();
   return;
@@ -4307,83 +4317,83 @@ LAB_14179e10d:
 
 void __cdecl
 Stream_FinishItemPartRead
-          (StreamSortListFrame *param_1,StreamBufferBlockInfo *param_2,ItemReadInfo *param_3)
+          (StreamSortListFrame *sortList,StreamBufferBlockInfo *blockInfo,ItemReadInfo *readInfo)
 
 {
-  StreamItemType SVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  StreamableBits *pSVar5;
-  uint uVar6;
+  StreamItemType type;
+  uint index;
+  dvar_t *pdVar1;
+  bool bVar2;
+  StreamableBits *pSVar3;
+  uint imagePart;
   
-  if (param_2->status != FINISHED) {
+  if (blockInfo->status != FINISHED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x789,
                        ASSERT_TYPE_ASSERT,"(blockInfo->status == StreamReadBlockStatus::FINISHED)",
                        "%s");
   }
-  if (param_2->cancelled != false) {
+  if (blockInfo->cancelled != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x78a,
                        ASSERT_TYPE_ASSERT,"(!blockInfo->cancelled)","%s");
   }
-  if ((param_3->pickedItem).field0_0x0.item == (void *)0x0) {
+  if ((readInfo->pickedItem).field0_0x0.item == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x78b,
                        ASSERT_TYPE_ASSERT,"(readInfo->pickedItem.item != nullptr)","%s");
   }
-  bVar4 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
-  if (!bVar4) {
+  bVar2 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x78c,
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  SVar1 = (param_3->pickedItem).type;
-  uVar2 = (param_3->pickedItem).itemPartIndex;
-  uVar6 = uVar2 & 3;
-  if (SVar1 != STREAM_ITEM_IMAGE) {
-    uVar6 = 0;
+  type = (readInfo->pickedItem).type;
+  index = (readInfo->pickedItem).itemPartIndex;
+  imagePart = index & 3;
+  if (type != STREAM_ITEM_IMAGE) {
+    imagePart = 0;
   }
-  pSVar5 = Stream_GetStremableBitsForType(SVar1);
-  pdVar3 = DCONST_DVARBOOL_stream_concurrentImagePartLoading;
-  if (pSVar5->mBitCount <= uVar2) {
+  pSVar3 = Stream_GetStremableBitsForType(type);
+  pdVar1 = DCONST_DVARBOOL_stream_concurrentImagePartLoading;
+  if (pSVar3->mBitCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                        "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
   }
-  if (pSVar5->mLoading == (uint *)0x0) {
+  if (pSVar3->mLoading == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if (((pSVar5->mLoading[(longlong)(int)uVar2 >> 5] >> (uVar2 & 0x1f) & 1) == 0) &&
-     ((param_2->multiBlockReadInfo).numBlocks < 2)) {
+  if (((pSVar3->mLoading[(longlong)(int)index >> 5] >> (index & 0x1f) & 1) == 0) &&
+     ((blockInfo->multiBlockReadInfo).numBlocks < 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x793,
                        ASSERT_TYPE_ASSERT,
                        "(Stream_GetStremableBitsForType( type ).CheckLoading( itemPartIndex ) || ( blockInfo->multiBlockReadInfo.numBlocks > 1 ))"
                        ,"%s");
   }
-  if (param_3->allocResult == SUCCESS) {
+  if (readInfo->allocResult == SUCCESS) {
     if (DCONST_DVARBOOL_stream_concurrentImagePartLoading == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_concurrentImagePartLoading);
-    if (((((pdVar3->current).enabled == false) && (uVar6 != 0)) && (param_2->cancelled == false)) &&
-       (bVar4 = Stream_IsEnabled(), bVar4)) {
-      if (SVar1 != STREAM_ITEM_IMAGE) {
+    if (((((pdVar1->current).enabled == false) && (imagePart != 0)) &&
+        (blockInfo->cancelled == false)) && (bVar2 = Stream_IsEnabled(), bVar2)) {
+      if (type != STREAM_ITEM_IMAGE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x7a5,
                            ASSERT_TYPE_ASSERT,"(type == STREAM_ITEM_IMAGE)","%s");
       }
-      bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar2 - 1);
-      if (!bVar4) {
-        ItemPickInfo::GetName(&param_3->pickedItem);
+      bVar2 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,index - 1);
+      if (!bVar2) {
+        ItemPickInfo::GetName(&readInfo->pickedItem);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x7a6,
                            ASSERT_TYPE_ASSERT,
@@ -4391,47 +4401,47 @@ Stream_FinishItemPartRead
                            "Stream_FinishItemPartRead OOO %s - %d");
       }
     }
-    ItemReadInfo::UnlockDst(param_3);
-    if (SVar1 == STREAM_ITEM_IMAGE) {
-      bVar4 = StreamSortList<327680>::InList(&param_1->imageSortList,uVar2);
+    ItemReadInfo::UnlockDst(readInfo);
+    if (type == STREAM_ITEM_IMAGE) {
+      bVar2 = StreamSortList<327680>::InList(&sortList->imageSortList,index);
     }
-    else if (SVar1 == STREAM_ITEM_MESH) {
-      bVar4 = StreamSortList<45056>::InList(&param_1->meshSortList,uVar2);
+    else if (type == STREAM_ITEM_MESH) {
+      bVar2 = StreamSortList<45056>::InList(&sortList->meshSortList,index);
     }
     else {
-      if (SVar1 != STREAM_ITEM_GENERIC) {
+      if (type != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x7bb,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
       }
-      bVar4 = StreamSortList<37888>::InList(&param_1->genericSortList,uVar2);
+      bVar2 = StreamSortList<37888>::InList(&sortList->genericSortList,index);
     }
-    if (bVar4 == false) {
-      Stream_ReadVerbosePrint(param_2,param_3,"STALE");
-      Stream_ClearItemLoading(param_3);
-      Stream_Alloc_Deallocate(SVar1,uVar2);
+    if (bVar2 == false) {
+      Stream_ReadVerbosePrint(blockInfo,readInfo,"STALE");
+      Stream_ClearItemLoading(readInfo);
+      Stream_Alloc_Deallocate(type,index);
       return;
     }
-    if (SVar1 == STREAM_ITEM_IMAGE) {
-      Stream_Alloc_LoadedImage((param_3->pickedItem).field0_0x0.image,uVar6);
+    if (type == STREAM_ITEM_IMAGE) {
+      Stream_Alloc_LoadedImage((readInfo->pickedItem).field0_0x0.image,imagePart);
     }
-    else if (SVar1 == STREAM_ITEM_MESH) {
-      Stream_Alloc_LoadedMesh((param_3->pickedItem).field0_0x0.mesh);
+    else if (type == STREAM_ITEM_MESH) {
+      Stream_Alloc_LoadedMesh((readInfo->pickedItem).field0_0x0.mesh);
     }
     else {
-      if (SVar1 != STREAM_ITEM_GENERIC) {
+      if (type != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x7f0,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
       }
-      Stream_Alloc_LoadedGeneric((param_3->pickedItem).field0_0x0.streamKey);
+      Stream_Alloc_LoadedGeneric((readInfo->pickedItem).field0_0x0.streamKey);
     }
   }
   else {
-    Stream_FinishInitialLoadOnBlockReadFailure(param_2,param_3);
-    Stream_ReadVerbosePrint(param_2,param_3,"ALLOC FAILED");
+    Stream_FinishInitialLoadOnBlockReadFailure(blockInfo,readInfo);
+    Stream_ReadVerbosePrint(blockInfo,readInfo,"ALLOC FAILED");
   }
-  Stream_ClearItemLoading(param_3);
+  Stream_ClearItemLoading(readInfo);
   return;
 }
 
@@ -4442,7 +4452,7 @@ Stream_FinishItemPartRead
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-int __cdecl Stream_GetLastBlockBeingRead(StreamBufferBlockInfo *param_1)
+int __cdecl Stream_GetLastBlockBeingRead(StreamBufferBlockInfo *block)
 
 {
   int iVar1;
@@ -4450,18 +4460,18 @@ int __cdecl Stream_GetLastBlockBeingRead(StreamBufferBlockInfo *param_1)
   longlong lVar3;
   int local_res8;
   
-  if ((param_1->readInfo).numItems != 1) {
+  if ((block->readInfo).numItems != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x7fa,
                        ASSERT_TYPE_ASSERT,"(block.readInfo.numItems == 1)","%s");
   }
   local_res8 = -1;
-  if ((param_1->multiBlockReadInfo).numBlocks < 2) {
+  if ((block->multiBlockReadInfo).numBlocks < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b3,
                        ASSERT_TYPE_ASSERT,"(block.multiBlockReadInfo.numBlocks > 1)","%s");
   }
-  if ((param_1->readInfo).numItems != 1) {
+  if ((block->readInfo).numItems != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b4,
                        ASSERT_TYPE_ASSERT,"(block.readInfo.numItems == 1)","%s");
@@ -4470,14 +4480,14 @@ int __cdecl Stream_GetLastBlockBeingRead(StreamBufferBlockInfo *param_1)
   lVar3 = 0x20;
   do {
     iVar1 = local_res8;
-    if ((*(StreamItemType *)(puVar2 + 2) == (param_1->readInfo).itemReadInfo[0].pickedItem.type) &&
-       (*puVar2 == (param_1->readInfo).itemReadInfo[0].pickedItem.itemPartIndex)) {
+    if ((*(StreamItemType *)(puVar2 + 2) == (block->readInfo).itemReadInfo[0].pickedItem.type) &&
+       (*puVar2 == (block->readInfo).itemReadInfo[0].pickedItem.itemPartIndex)) {
       if (puVar2[-7] != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6c0,
                            ASSERT_TYPE_ASSERT,"(iterBlock.readInfo.numItems == 1)","%s");
       }
-      if ((param_1->multiBlockReadInfo).numBlocks != puVar2[0x2fb]) {
+      if ((block->multiBlockReadInfo).numBlocks != puVar2[0x2fb]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6c1,
                            ASSERT_TYPE_ASSERT,
@@ -4504,17 +4514,17 @@ int __cdecl Stream_GetLastBlockBeingRead(StreamBufferBlockInfo *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_ProcessCancel(StreamBufferBlockInfo *param_1)
+void __cdecl Stream_ProcessCancel(StreamBufferBlockInfo *blockInfo)
 
 {
-  if (param_1->cancelled == false) {
+  if (blockInfo->cancelled == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x80f,
                        ASSERT_TYPE_ASSERT,"(blockInfo->cancelled)","%s");
   }
-  Stream_FinishInitialLoadOnBlockReadFailure(param_1,(param_1->readInfo).itemReadInfo);
-  if (param_1->issuedRead != false) {
-    Stream_ReadVerbosePrint(param_1,(param_1->readInfo).itemReadInfo,"CANCELLED");
+  Stream_FinishInitialLoadOnBlockReadFailure(blockInfo,(blockInfo->readInfo).itemReadInfo);
+  if (blockInfo->issuedRead != false) {
+    Stream_ReadVerbosePrint(blockInfo,(blockInfo->readInfo).itemReadInfo,"CANCELLED");
   }
   return;
 }
@@ -4527,7 +4537,7 @@ void __cdecl Stream_ProcessCancel(StreamBufferBlockInfo *param_1)
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Stream_ProcessFinishedButCancelledBlock(StreamBufferBlockInfo *param_1)
+void __cdecl Stream_ProcessFinishedButCancelledBlock(StreamBufferBlockInfo *blockInfo)
 
 {
   StreamItemType SVar1;
@@ -4537,17 +4547,17 @@ void __cdecl Stream_ProcessFinishedButCancelledBlock(StreamBufferBlockInfo *para
   ulonglong uVar5;
   uint *puVar6;
   
-  if (param_1 == (StreamBufferBlockInfo *)0x0) {
+  if (blockInfo == (StreamBufferBlockInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x81b,
                        ASSERT_TYPE_ASSERT,"(blockInfo)","%s");
   }
-  if (param_1->cancelled == false) {
+  if (blockInfo->cancelled == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x81c,
                        ASSERT_TYPE_ASSERT,"(blockInfo->cancelled)","%s");
   }
-  if (param_1->status != FINISHED) {
+  if (blockInfo->status != FINISHED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x81d,
                        ASSERT_TYPE_ASSERT,"(blockInfo->status == StreamReadBlockStatus::FINISHED)",
@@ -4560,43 +4570,44 @@ void __cdecl Stream_ProcessFinishedButCancelledBlock(StreamBufferBlockInfo *para
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  if ((param_1->multiBlockReadInfo).numBlocks == 1) {
-    if ((param_1->decompressStarted != false) && (uVar5 = 0, (param_1->readInfo).numItems != 0)) {
+  if ((blockInfo->multiBlockReadInfo).numBlocks == 1) {
+    if ((blockInfo->decompressStarted != false) && (uVar5 = 0, (blockInfo->readInfo).numItems != 0))
+    {
       do {
-        if ((param_1->readInfo).itemReadInfo[uVar5].allocResult == SUCCESS) {
-          ItemReadInfo::UnlockDst((param_1->readInfo).itemReadInfo + uVar5);
+        if ((blockInfo->readInfo).itemReadInfo[uVar5].allocResult == SUCCESS) {
+          ItemReadInfo::UnlockDst((blockInfo->readInfo).itemReadInfo + uVar5);
         }
         uVar4 = (int)uVar5 + 1;
         uVar5 = (ulonglong)uVar4;
-      } while (uVar4 < (param_1->readInfo).numItems);
+      } while (uVar4 < (blockInfo->readInfo).numItems);
     }
-    Stream_ProcessCancel(param_1);
-    Stream_ClearFileBlockItemsLoading(param_1);
-    Stream_FreeAndResetFileBlock(param_1);
+    Stream_ProcessCancel(blockInfo);
+    Stream_ClearFileBlockItemsLoading(blockInfo);
+    Stream_FreeAndResetFileBlock(blockInfo);
     return;
   }
-  if ((param_1->readInfo).numItems != 1) {
+  if ((blockInfo->readInfo).numItems != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x834,
                        ASSERT_TYPE_ASSERT,"( ( blockInfo->readInfo.numItems == 1 ) )",
                        "( blockInfo->readInfo.numItems ) = %i");
   }
-  if ((param_1->multiBlockReadInfo).numBlocks < 2) {
+  if ((blockInfo->multiBlockReadInfo).numBlocks < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b3,
                        ASSERT_TYPE_ASSERT,"(block.multiBlockReadInfo.numBlocks > 1)","%s");
   }
-  if ((param_1->readInfo).numItems == 1) {
+  if ((blockInfo->readInfo).numItems == 1) {
     puVar6 = &s_streamReadGlob.blocks[0].readInfo.itemReadInfo[0].pickedItem.itemPartIndex;
     do {
-      if ((*(StreamItemType *)(puVar6 + 2) == (param_1->readInfo).itemReadInfo[0].pickedItem.type)
-         && (*puVar6 == (param_1->readInfo).itemReadInfo[0].pickedItem.itemPartIndex)) {
+      if ((*(StreamItemType *)(puVar6 + 2) == (blockInfo->readInfo).itemReadInfo[0].pickedItem.type)
+         && (*puVar6 == (blockInfo->readInfo).itemReadInfo[0].pickedItem.itemPartIndex)) {
         if (puVar6[-7] != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6c0,
                              ASSERT_TYPE_ASSERT,"(iterBlock.readInfo.numItems == 1)","%s");
         }
-        if ((param_1->multiBlockReadInfo).numBlocks != puVar6[0x2fb]) {
+        if ((blockInfo->multiBlockReadInfo).numBlocks != puVar6[0x2fb]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6c1,
                              ASSERT_TYPE_ASSERT,
@@ -4611,26 +4622,26 @@ void __cdecl Stream_ProcessFinishedButCancelledBlock(StreamBufferBlockInfo *para
                          itemPartIndex;
       puVar6 = puVar6 + 0x30e;
     } while (bVar3);
-    if ((param_1->multiBlockReadInfo).isWriteAddressLocked != false) {
-      if ((param_1->readInfo).itemReadInfo[0].allocResult != SUCCESS) {
+    if ((blockInfo->multiBlockReadInfo).isWriteAddressLocked != false) {
+      if ((blockInfo->readInfo).itemReadInfo[0].allocResult != SUCCESS) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x849,
                            ASSERT_TYPE_ASSERT,
                            "(blockInfo->readInfo.itemReadInfo[0].allocResult == StreamAllocResult::SUCCESS)"
                            ,"%s");
       }
-      ItemReadInfo::UnlockDst((param_1->readInfo).itemReadInfo);
+      ItemReadInfo::UnlockDst((blockInfo->readInfo).itemReadInfo);
     }
-    Stream_ClearFileBlockItemsLoading(param_1);
-    if (1 < (param_1->multiBlockReadInfo).numBlocks) {
-      if ((param_1->readInfo).numItems != 1) {
+    Stream_ClearFileBlockItemsLoading(blockInfo);
+    if (1 < (blockInfo->multiBlockReadInfo).numBlocks) {
+      if ((blockInfo->readInfo).numItems != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b4,
                            ASSERT_TYPE_ASSERT,"(block.readInfo.numItems == 1)","%s");
       }
-      SVar1 = (param_1->readInfo).itemReadInfo[0].pickedItem.type;
-      uVar4 = (param_1->readInfo).itemReadInfo[0].pickedItem.itemPartIndex;
-      uVar2 = (param_1->multiBlockReadInfo).numBlocks;
+      SVar1 = (blockInfo->readInfo).itemReadInfo[0].pickedItem.type;
+      uVar4 = (blockInfo->readInfo).itemReadInfo[0].pickedItem.itemPartIndex;
+      uVar2 = (blockInfo->multiBlockReadInfo).numBlocks;
       puVar6 = &s_streamReadGlob.blocks[0].readInfo.itemReadInfo[0].pickedItem.itemPartIndex;
       do {
         if ((*(StreamItemType *)(puVar6 + 2) == SVar1) && (*puVar6 == uVar4)) {
@@ -4661,7 +4672,7 @@ void __cdecl Stream_ProcessFinishedButCancelledBlock(StreamBufferBlockInfo *para
                            itemPartIndex;
         puVar6 = puVar6 + 0x30e;
         if (bVar3) {
-          if (param_1->status == INVALID) {
+          if (blockInfo->status == INVALID) {
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -4689,8 +4700,8 @@ void __cdecl Stream_ProcessFinishedButCancelledBlock(StreamBufferBlockInfo *para
 
 void __cdecl
 Stream_UpdateFileBlock_SetupNextMultiBlockRead
-          (StreamBufferBlockInfo *param_1,ItemReadInfo *param_2,MultiBlockReadInfo *param_3,
-          uint param_4)
+          (StreamBufferBlockInfo *blockInfo,ItemReadInfo *itemReadInfo,
+          MultiBlockReadInfo *multiBlockReadInfo,uint blockToRead)
 
 {
   StreamDecompressSrc SVar1;
@@ -4708,30 +4719,30 @@ Stream_UpdateFileBlock_SetupNextMultiBlockRead
   int iVar13;
   ulonglong uVar14;
   
-  SVar1 = param_2->decompress;
-  IVar2 = (param_2->pickedItem).field0_0x0;
-  uVar8 = (param_2->pickedItem).itemPartIndex;
-  SVar3.mValue = (param_2->pickedItem).distance.mValue;
-  (param_1->readInfo).itemReadInfo[0].updateId = param_2->updateId;
-  (param_1->readInfo).itemReadInfo[0].decompress = SVar1;
-  (param_1->readInfo).itemReadInfo[0].pickedItem.field0_0x0 = IVar2;
-  (param_1->readInfo).itemReadInfo[0].pickedItem.itemPartIndex = uVar8;
-  (param_1->readInfo).itemReadInfo[0].pickedItem.distance = (StreamDistance)SVar3.mValue;
-  uVar4 = *(undefined7 *)&(param_2->pickedItem).field_0x11;
-  SVar5 = param_2->allocResult;
-  bVar6 = param_2->isWriteAddressLocked;
-  uVar7 = *(undefined6 *)&param_2->field_0x2a;
-  (param_1->readInfo).itemReadInfo[0].pickedItem.type = (param_2->pickedItem).type;
-  *(undefined7 *)&(param_1->readInfo).itemReadInfo[0].pickedItem.field_0x11 = uVar4;
-  (param_1->readInfo).itemReadInfo[0].allocResult = SVar5;
-  (param_1->readInfo).itemReadInfo[0].isWriteAddressLocked = bVar6;
-  *(undefined6 *)&(param_1->readInfo).itemReadInfo[0].field_0x2a = uVar7;
-  (param_1->readInfo).numItems = 1;
-  (param_1->multiBlockReadInfo).blockIndex = param_4;
-  (param_1->multiBlockReadInfo).numBlocks = param_3->numBlocks;
-  (param_1->multiBlockReadInfo).isWriteAddressLocked = param_3->isWriteAddressLocked;
-  pXVar10 = ItemPickInfo::GetXPakEntryInfo(&(param_1->readInfo).itemReadInfo[0].pickedItem);
-  pXVar11 = ItemPickInfo::GetXPakEntryInfo(&(param_1->readInfo).itemReadInfo[0].pickedItem);
+  SVar1 = itemReadInfo->decompress;
+  IVar2 = (itemReadInfo->pickedItem).field0_0x0;
+  uVar8 = (itemReadInfo->pickedItem).itemPartIndex;
+  SVar3.mValue = (itemReadInfo->pickedItem).distance.mValue;
+  (blockInfo->readInfo).itemReadInfo[0].updateId = itemReadInfo->updateId;
+  (blockInfo->readInfo).itemReadInfo[0].decompress = SVar1;
+  (blockInfo->readInfo).itemReadInfo[0].pickedItem.field0_0x0 = IVar2;
+  (blockInfo->readInfo).itemReadInfo[0].pickedItem.itemPartIndex = uVar8;
+  (blockInfo->readInfo).itemReadInfo[0].pickedItem.distance = (StreamDistance)SVar3.mValue;
+  uVar4 = *(undefined7 *)&(itemReadInfo->pickedItem).field_0x11;
+  SVar5 = itemReadInfo->allocResult;
+  bVar6 = itemReadInfo->isWriteAddressLocked;
+  uVar7 = *(undefined6 *)&itemReadInfo->field_0x2a;
+  (blockInfo->readInfo).itemReadInfo[0].pickedItem.type = (itemReadInfo->pickedItem).type;
+  *(undefined7 *)&(blockInfo->readInfo).itemReadInfo[0].pickedItem.field_0x11 = uVar4;
+  (blockInfo->readInfo).itemReadInfo[0].allocResult = SVar5;
+  (blockInfo->readInfo).itemReadInfo[0].isWriteAddressLocked = bVar6;
+  *(undefined6 *)&(blockInfo->readInfo).itemReadInfo[0].field_0x2a = uVar7;
+  (blockInfo->readInfo).numItems = 1;
+  (blockInfo->multiBlockReadInfo).blockIndex = blockToRead;
+  (blockInfo->multiBlockReadInfo).numBlocks = multiBlockReadInfo->numBlocks;
+  (blockInfo->multiBlockReadInfo).isWriteAddressLocked = multiBlockReadInfo->isWriteAddressLocked;
+  pXVar10 = ItemPickInfo::GetXPakEntryInfo(&(blockInfo->readInfo).itemReadInfo[0].pickedItem);
+  pXVar11 = ItemPickInfo::GetXPakEntryInfo(&(blockInfo->readInfo).itemReadInfo[0].pickedItem);
   uVar14 = pXVar11->offset & 0xffffffffffff8000;
   uVar8 = truncate_cast<unsigned_int,__int64>
                     ((pXVar11->offset + 0x7fffU + pXVar11->size & 0xffffffffffff8000) - uVar14);
@@ -4741,31 +4752,31 @@ Stream_UpdateFileBlock_SetupNextMultiBlockRead
                        ASSERT_TYPE_ASSERT,
                        "(IsAligned( totalAlignedReadBytes, STREAM_DISK_READ_ALIGNMENT ))","%s");
   }
-  uVar8 = uVar8 + param_4 * -0x100000;
-  lVar12 = param_4 * 0x100000 + uVar14;
-  (param_1->readInfo).readOffset = lVar12;
+  uVar8 = uVar8 + blockToRead * -0x100000;
+  lVar12 = blockToRead * 0x100000 + uVar14;
+  (blockInfo->readInfo).readOffset = lVar12;
   if (0x100000 < uVar8) {
     uVar8 = 0x100000;
   }
-  (param_1->readInfo).readBytes = uVar8;
+  (blockInfo->readInfo).readBytes = uVar8;
   uVar8 = truncate_cast<unsigned_int,unsigned___int64>((pXVar10->size + pXVar10->offset) - lVar12);
   if (0x100000 < uVar8) {
     uVar8 = 0x100000;
   }
-  (param_1->readInfo).itemReadInfo[0].decompress.srcOffset = 0;
-  (param_1->readInfo).itemReadInfo[0].decompress.srcBytes = uVar8;
-  param_1->schedulerId = INVALID;
-  param_1->issuedRead = false;
-  param_1->decompressStarted = false;
+  (blockInfo->readInfo).itemReadInfo[0].decompress.srcOffset = 0;
+  (blockInfo->readInfo).itemReadInfo[0].decompress.srcBytes = uVar8;
+  blockInfo->schedulerId = INVALID;
+  blockInfo->issuedRead = false;
+  blockInfo->decompressStarted = false;
   iVar9 = Sys_Milliseconds();
   iVar13 = 0;
-  if (param_1->modifyTimeMs != 0) {
-    iVar13 = iVar9 - param_1->modifyTimeMs;
+  if (blockInfo->modifyTimeMs != 0) {
+    iVar13 = iVar9 - blockInfo->modifyTimeMs;
   }
-  s_streamReadGlob.cumulativeMsReadStatus[(int)param_1->status] =
-       s_streamReadGlob.cumulativeMsReadStatus[(int)param_1->status] + iVar13;
-  param_1->modifyTimeMs = iVar9;
-  param_1->status = READYFORREAD;
+  s_streamReadGlob.cumulativeMsReadStatus[(int)blockInfo->status] =
+       s_streamReadGlob.cumulativeMsReadStatus[(int)blockInfo->status] + iVar13;
+  blockInfo->modifyTimeMs = iVar9;
+  blockInfo->status = READYFORREAD;
   return;
 }
 
@@ -4780,7 +4791,7 @@ Stream_UpdateFileBlock_SetupNextMultiBlockRead
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Stream_ProcessFinishedBlock(StreamSortListFrame *param_1,StreamBufferBlockInfo *param_2)
+Stream_ProcessFinishedBlock(StreamSortListFrame *sortList,StreamBufferBlockInfo *blockInfo)
 
 {
   bool bVar1;
@@ -4793,7 +4804,7 @@ Stream_ProcessFinishedBlock(StreamSortListFrame *param_1,StreamBufferBlockInfo *
   bool bVar8;
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_ProcessFinishedBlock");
-  if (param_2->status != FINISHED) {
+  if (blockInfo->status != FINISHED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x889,
                        ASSERT_TYPE_ASSERT,"(blockInfo->status == StreamReadBlockStatus::FINISHED)",
@@ -4806,23 +4817,23 @@ Stream_ProcessFinishedBlock(StreamSortListFrame *param_1,StreamBufferBlockInfo *
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  if (param_2->cancelled != false) {
-    Stream_ProcessFinishedButCancelledBlock(param_2);
+  if (blockInfo->cancelled != false) {
+    Stream_ProcessFinishedButCancelledBlock(blockInfo);
     goto LAB_14179fff5;
   }
   s_streamReadGlob.readSucceededStats.sizeRead =
-       s_streamReadGlob.readSucceededStats.sizeRead + (param_2->readInfo).readBytes;
+       s_streamReadGlob.readSucceededStats.sizeRead + (blockInfo->readInfo).readBytes;
   s_streamReadGlob.readSucceededStats.numReads = s_streamReadGlob.readSucceededStats.numReads + 1;
-  uVar5 = (param_2->readInfo).numItems;
-  if ((param_2->multiBlockReadInfo).numBlocks == 1) {
+  uVar5 = (blockInfo->readInfo).numItems;
+  if ((blockInfo->multiBlockReadInfo).numBlocks == 1) {
     uVar6 = 0;
     uVar2 = 0;
     if (uVar5 != 0) {
       do {
-        Stream_FinishItemPartRead(param_1,param_2,(param_2->readInfo).itemReadInfo + uVar6);
+        Stream_FinishItemPartRead(sortList,blockInfo,(blockInfo->readInfo).itemReadInfo + uVar6);
         uVar5 = (int)uVar6 + 1;
         uVar6 = (ulonglong)uVar5;
-        uVar2 = (param_2->readInfo).numItems;
+        uVar2 = (blockInfo->readInfo).numItems;
       } while (uVar5 < uVar2);
     }
     s_streamReadGlob.readSucceededStats.numItemsRead =
@@ -4835,8 +4846,8 @@ Stream_ProcessFinishedBlock(StreamSortListFrame *param_1,StreamBufferBlockInfo *
                          ASSERT_TYPE_ASSERT,"( ( blockInfo->readInfo.numItems == 1 ) )",
                          "( blockInfo->readInfo.numItems ) = %i");
     }
-    uVar5 = (param_2->multiBlockReadInfo).numBlocks;
-    uVar2 = (param_2->multiBlockReadInfo).blockIndex;
+    uVar5 = (blockInfo->multiBlockReadInfo).numBlocks;
+    uVar2 = (blockInfo->multiBlockReadInfo).blockIndex;
     if (uVar2 == uVar5 - 1) {
       bVar1 = true;
       if (uVar5 < 2) {
@@ -4844,28 +4855,29 @@ Stream_ProcessFinishedBlock(StreamSortListFrame *param_1,StreamBufferBlockInfo *
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b3,
                            ASSERT_TYPE_ASSERT,"(block.multiBlockReadInfo.numBlocks > 1)","%s");
       }
-      if ((param_2->readInfo).numItems != 1) {
+      if ((blockInfo->readInfo).numItems != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b4,
                            ASSERT_TYPE_ASSERT,"(block.readInfo.numItems == 1)","%s");
       }
       puVar7 = &s_streamReadGlob.blocks[0].readInfo.itemReadInfo[0].pickedItem.itemPartIndex;
       do {
-        if ((*(StreamItemType *)(puVar7 + 2) == (param_2->readInfo).itemReadInfo[0].pickedItem.type)
-           && (*puVar7 == (param_2->readInfo).itemReadInfo[0].pickedItem.itemPartIndex)) {
+        if ((*(StreamItemType *)(puVar7 + 2) ==
+             (blockInfo->readInfo).itemReadInfo[0].pickedItem.type) &&
+           (*puVar7 == (blockInfo->readInfo).itemReadInfo[0].pickedItem.itemPartIndex)) {
           if (puVar7[-7] != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6c0
                                ,ASSERT_TYPE_ASSERT,"(iterBlock.readInfo.numItems == 1)","%s");
           }
-          if ((param_2->multiBlockReadInfo).numBlocks != puVar7[0x2fb]) {
+          if ((blockInfo->multiBlockReadInfo).numBlocks != puVar7[0x2fb]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6c1
                                ,ASSERT_TYPE_ASSERT,
                                "( numBlocks ) == ( iterBlock.multiBlockReadInfo.numBlocks )",
                                "%s == %s\n\t%u, %u");
           }
-          if (((StreamBufferBlockInfo *)(puVar7 + -0x10) != param_2) && (puVar7[-0xd] != 0)) {
+          if (((StreamBufferBlockInfo *)(puVar7 + -0x10) != blockInfo) && (puVar7[-0xd] != 0)) {
             bVar1 = false;
             break;
           }
@@ -4875,7 +4887,7 @@ Stream_ProcessFinishedBlock(StreamSortListFrame *param_1,StreamBufferBlockInfo *
         puVar7 = puVar7 + 0x30e;
       } while (bVar8);
       if (!bVar1) goto LAB_14179fff5;
-      Stream_FinishItemPartRead(param_1,param_2,(param_2->readInfo).itemReadInfo);
+      Stream_FinishItemPartRead(sortList,blockInfo,(blockInfo->readInfo).itemReadInfo);
       s_streamReadGlob.readSucceededStats.numItemsRead =
            s_streamReadGlob.readSucceededStats.numItemsRead + 1;
     }
@@ -4887,45 +4899,46 @@ Stream_ProcessFinishedBlock(StreamSortListFrame *param_1,StreamBufferBlockInfo *
                            "(blockInfo->multiBlockReadInfo.blockIndex + 1 < blockInfo->multiBlockReadInfo.numBlocks)"
                            ,"%s");
       }
-      if ((param_2->readInfo).numItems != 1) {
+      if ((blockInfo->readInfo).numItems != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x8c5,
                            ASSERT_TYPE_ASSERT,"( ( blockInfo->readInfo.numItems == 1 ) )",
                            "( blockInfo->readInfo.numItems ) = %i");
       }
-      iVar3 = Stream_GetLastBlockBeingRead(param_2);
+      iVar3 = Stream_GetLastBlockBeingRead(blockInfo);
       uVar5 = iVar3 + 1;
       if ((int)uVar5 < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x8c8,
                            ASSERT_TYPE_ASSERT,"( ( blockToRead > 0 ) )","( blockToRead ) = %i");
       }
-      if (uVar5 < (param_2->multiBlockReadInfo).numBlocks) {
-        puVar4 = ItemPickInfo::GetData(&(param_2->readInfo).itemReadInfo[0].pickedItem);
+      if (uVar5 < (blockInfo->multiBlockReadInfo).numBlocks) {
+        puVar4 = ItemPickInfo::GetData(&(blockInfo->readInfo).itemReadInfo[0].pickedItem);
         if (puVar4 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x8ce,
                              ASSERT_TYPE_ASSERT,"(itemReadInfo.pickedItem.GetData())","%s");
         }
-        if ((param_2->readInfo).itemReadInfo[0].isWriteAddressLocked == false) {
+        if ((blockInfo->readInfo).itemReadInfo[0].isWriteAddressLocked == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x8cf,
                              ASSERT_TYPE_ASSERT,"(itemReadInfo.isWriteAddressLocked)","%s");
         }
-        if ((param_2->multiBlockReadInfo).isWriteAddressLocked == false) {
+        if ((blockInfo->multiBlockReadInfo).isWriteAddressLocked == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x8d0,
                              ASSERT_TYPE_ASSERT,
                              "(blockInfo->multiBlockReadInfo.isWriteAddressLocked)","%s");
         }
         Stream_UpdateFileBlock_SetupNextMultiBlockRead
-                  (param_2,(param_2->readInfo).itemReadInfo,&param_2->multiBlockReadInfo,uVar5);
+                  (blockInfo,(blockInfo->readInfo).itemReadInfo,&blockInfo->multiBlockReadInfo,uVar5
+                  );
         goto LAB_14179fff5;
       }
     }
   }
-  Stream_ResetFileBlock(param_2);
-  if (param_2->status != INVALID) {
+  Stream_ResetFileBlock(blockInfo);
+  if (blockInfo->status != INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x8db,
                        ASSERT_TYPE_ASSERT,"(blockInfo->status == StreamReadBlockStatus::INVALID)",
@@ -4944,7 +4957,7 @@ LAB_14179fff5:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-bool __cdecl Stream_UpdateFileBlock_PrepareNextMultiBlockRead(StreamBufferBlockInfo *param_1)
+bool __cdecl Stream_UpdateFileBlock_PrepareNextMultiBlockRead(StreamBufferBlockInfo *blockInfo)
 
 {
   int iVar1;
@@ -4954,14 +4967,14 @@ bool __cdecl Stream_UpdateFileBlock_PrepareNextMultiBlockRead(StreamBufferBlockI
   ulonglong uVar5;
   
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_UpdateFileBlock_PrepareNextMultiBlockRead");
-  if ((param_1->readInfo).itemReadInfo[0].pickedItem.field0_0x0.item != (void *)0x0) {
+  if ((blockInfo->readInfo).itemReadInfo[0].pickedItem.field0_0x0.item != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x8e3,
                        ASSERT_TYPE_ASSERT,
                        "(blockInfo->readInfo.itemReadInfo[0].pickedItem.item == nullptr)","%s");
   }
   uVar5 = 0;
-  if (param_1->status != INVALID) {
+  if (blockInfo->status != INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x8e4,
                        ASSERT_TYPE_ASSERT,
@@ -4971,7 +4984,7 @@ bool __cdecl Stream_UpdateFileBlock_PrepareNextMultiBlockRead(StreamBufferBlockI
   uVar2 = s_streamReadGlob.blockCount;
   if (s_streamReadGlob.blockCount != 0) {
     do {
-      if ((((param_1 != s_streamReadGlob.blocks + uVar5) &&
+      if ((((blockInfo != s_streamReadGlob.blocks + uVar5) &&
            (s_streamReadGlob.blocks[uVar5].status != INVALID)) &&
           (s_streamReadGlob.blocks[uVar5].cancelled == false)) &&
          (1 < s_streamReadGlob.blocks[uVar5].multiBlockReadInfo.numBlocks)) {
@@ -4990,7 +5003,7 @@ bool __cdecl Stream_UpdateFileBlock_PrepareNextMultiBlockRead(StreamBufferBlockI
         uVar2 = s_streamReadGlob.blockCount;
         if (uVar4 < s_streamReadGlob.blocks[uVar5].multiBlockReadInfo.numBlocks) {
           Stream_UpdateFileBlock_SetupNextMultiBlockRead
-                    (param_1,s_streamReadGlob.blocks[uVar5].readInfo.itemReadInfo,
+                    (blockInfo,s_streamReadGlob.blocks[uVar5].readInfo.itemReadInfo,
                      &s_streamReadGlob.blocks[uVar5].multiBlockReadInfo,uVar4);
           bVar3 = true;
           goto LAB_1417a4641;
@@ -5044,7 +5057,7 @@ LAB_1417a4641:
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_UpdateStreamingQuality_Image(StreamSortListFrame *param_1)
+void __cdecl Stream_UpdateStreamingQuality_Image(StreamSortListFrame *sortList)
 
 {
   int iVar1;
@@ -5062,7 +5075,7 @@ void __cdecl Stream_UpdateStreamingQuality_Image(StreamSortListFrame *param_1)
   StreamSortListFrame **local_res10;
   FastCriticalSectionScopeRead local_res18 [2];
   
-  if ((param_1->imageSortList).mCount == 0) {
+  if ((sortList->imageSortList).mCount == 0) {
     if (streamFrontendGlob->sortListValid != false) {
       streamFrontendGlob->imageStreamingQuality = 1.8446674e+19;
       streamFrontendGlob->imageStreamingQualitySmoothed = 1.8446674e+19;
@@ -5070,13 +5083,13 @@ void __cdecl Stream_UpdateStreamingQuality_Image(StreamSortListFrame *param_1)
   }
   else {
     local_res10 = &local_res8;
-    local_res8 = param_1;
+    local_res8 = sortList;
     FastCriticalSectionScopeRead::FastCriticalSectionScopeRead
-              (local_res18,&(param_1->imageSortList).mCS);
-    lVar7 = (longlong)(param_1->imageSortList).mCount;
-    if ((param_1->imageSortList).mSortedRight < lVar7) {
+              (local_res18,&(sortList->imageSortList).mCS);
+    lVar7 = (longlong)(sortList->imageSortList).mCount;
+    if ((sortList->imageSortList).mSortedRight < lVar7) {
       SVar2.field0_0x0 =
-           (StreamSortKeyPacked_u_0)(param_1->imageSortList).mSorted[lVar7 + -1].field0_0x0.bits;
+           (StreamSortKeyPacked_u_0)(sortList->imageSortList).mSorted[lVar7 + -1].field0_0x0.bits;
       if (((ulonglong)SVar2.field0_0x0 & 0x80000000000) == 0) {
         if (0x4ffff < SVar2.field0_0x0._4_4_ >> 0xd) {
                     /* WARNING: Subroutine does not return */
@@ -5287,9 +5300,9 @@ Stream_UpdateFileBlock_GetBestMesh
   bool bVar2;
   XModelSurfs *pXVar3;
   longlong lVar4;
-  uint uVar5;
-  StreamSortKeyPacked_u_0 *pSVar6;
-  longlong lVar7;
+  uint modelSurfsIndex;
+  StreamSortKeyPacked_u_0 *pSVar5;
+  longlong lVar6;
   FastCriticalSectionScopeRead local_res8;
   StreamSortListFrame *local_res10;
   int *local_res18;
@@ -5308,13 +5321,13 @@ Stream_UpdateFileBlock_GetBestMesh
   lVar4 = (longlong)*local_res18;
   FastCriticalSectionScopeRead::FastCriticalSectionScopeRead
             (&local_res8,&(local_res10->meshSortList).mCS);
-  lVar7 = (longlong)(pSVar1->meshSortList).mSortedRight;
-  if (lVar7 <= lVar4) {
-    pSVar6 = &(pSVar1->meshSortList).mSorted[lVar4].field0_0x0;
+  lVar6 = (longlong)(pSVar1->meshSortList).mSortedRight;
+  if (lVar6 <= lVar4) {
+    pSVar5 = &(pSVar1->meshSortList).mSorted[lVar4].field0_0x0;
     do {
       *local_res18 = *local_res18 + -1;
-      uVar5 = SUB84(pSVar6->bits,4) >> 0xd;
-      pXVar3 = DB_GetXModelSurfsAtIndex(uVar5);
+      modelSurfsIndex = SUB84(pSVar5->bits,4) >> 0xd;
+      pXVar3 = DB_GetXModelSurfsAtIndex(modelSurfsIndex);
       if (pXVar3->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x9b1,
@@ -5332,15 +5345,15 @@ Stream_UpdateFileBlock_GetBestMesh
                            ASSERT_TYPE_ASSERT,"( ( XModelSurfs_IsStreamed( mesh ) ) )",
                            "( mesh->name ) = %s");
       }
-      bVar2 = Stream_ShouldReadMeshNow(local_res10,uVar5);
+      bVar2 = Stream_ShouldReadMeshNow(local_res10,modelSurfsIndex);
       if (bVar2) {
         local_50 = 1;
-        uStack_58 = CONCAT44(0x10000,uVar5);
+        uStack_58 = CONCAT44(0x10000,modelSurfsIndex);
         local_60 = pXVar3;
         break;
       }
-      pSVar6 = pSVar6 + -1;
-      bVar2 = lVar7 < lVar4;
+      pSVar5 = pSVar5 + -1;
+      bVar2 = lVar6 < lVar4;
       lVar4 = lVar4 + -1;
     } while (bVar2);
   }
@@ -5370,9 +5383,9 @@ Stream_UpdateFileBlock_GetBestGeneric
   bool bVar2;
   StreamKey *pSVar3;
   longlong lVar4;
-  uint uVar5;
-  StreamSortKeyPacked_u_0 *pSVar6;
-  longlong lVar7;
+  uint index;
+  StreamSortKeyPacked_u_0 *pSVar5;
+  longlong lVar6;
   FastCriticalSectionScopeRead local_res8;
   StreamSortListFrame *local_res10;
   int *local_res18;
@@ -5391,13 +5404,13 @@ Stream_UpdateFileBlock_GetBestGeneric
   lVar4 = (longlong)*local_res18;
   FastCriticalSectionScopeRead::FastCriticalSectionScopeRead
             (&local_res8,&(local_res10->genericSortList).mCS);
-  lVar7 = (longlong)(pSVar1->genericSortList).mSortedRight;
-  if (lVar7 <= lVar4) {
-    pSVar6 = &(pSVar1->genericSortList).mSorted[lVar4].field0_0x0;
+  lVar6 = (longlong)(pSVar1->genericSortList).mSortedRight;
+  if (lVar6 <= lVar4) {
+    pSVar5 = &(pSVar1->genericSortList).mSorted[lVar4].field0_0x0;
     do {
       *local_res18 = *local_res18 + -1;
-      uVar5 = SUB84(pSVar6->bits,4) >> 0xd;
-      pSVar3 = DB_GetStreamKeyAtIndex(uVar5);
+      index = SUB84(pSVar5->bits,4) >> 0xd;
+      pSVar3 = DB_GetStreamKeyAtIndex(index);
       if ((pSVar3->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x9d6,
@@ -5416,15 +5429,15 @@ Stream_UpdateFileBlock_GetBestGeneric
                            ASSERT_TYPE_ASSERT,"( ( streamKey->behaviorIndex != SKBI_COUNT ) )",
                            "( streamKey->name ) = %s");
       }
-      bVar2 = Stream_ShouldReadGenericNow(local_res10,uVar5);
+      bVar2 = Stream_ShouldReadGenericNow(local_res10,index);
       if (bVar2) {
         local_50 = 2;
-        uStack_58 = CONCAT44(0x10000,uVar5);
+        uStack_58 = CONCAT44(0x10000,index);
         local_60 = pSVar3;
         break;
       }
-      pSVar6 = pSVar6 + -1;
-      bVar2 = lVar7 < lVar4;
+      pSVar5 = pSVar5 + -1;
+      bVar2 = lVar6 < lVar4;
       lVar4 = lVar4 + -1;
     } while (bVar2);
   }
@@ -5473,7 +5486,7 @@ Stream_UpdateFileBlock_GetBestGeneric
 
 void __cdecl
 Stream_UpdateFileBlock_PickNextItemsToReadInSeekOrder
-          (StreamSortListFrame *param_1,StreamDistance param_2)
+          (StreamSortListFrame *sortList,StreamDistance maxDistance)
 
 {
   uint *puVar1;
@@ -5484,21 +5497,21 @@ Stream_UpdateFileBlock_PickNextItemsToReadInSeekOrder
   dvar_t *pdVar6;
   undefined1 auVar7 [16];
   undefined4 uVar8;
-  StreamItemType SVar9;
-  bool bVar10;
-  int iVar11;
-  ItemPickInfo *pIVar12;
-  ulong64 *puVar13;
-  StreamableBits *pSVar14;
-  ulonglong uVar15;
-  int iVar16;
-  uint uVar17;
-  longlong lVar18;
-  uint *puVar19;
-  uint uVar20;
-  StreamItemType *pSVar21;
-  StreamBufferReadInfo *pSVar22;
-  ulonglong uVar23;
+  StreamItemType type;
+  bool bVar9;
+  int iVar10;
+  ItemPickInfo *pIVar11;
+  ulong64 *puVar12;
+  StreamableBits *pSVar13;
+  ulonglong uVar14;
+  int iVar15;
+  uint uVar16;
+  longlong lVar17;
+  uint *puVar18;
+  uint uVar19;
+  StreamItemType *pSVar20;
+  StreamBufferReadInfo *readInfo;
+  ulonglong uVar21;
   undefined1 auStackY_f8 [32];
   <lambda_38e76eb61c9a4ebc832041ac28d5065a> local_b8;
   uint local_b4;
@@ -5522,9 +5535,9 @@ Stream_UpdateFileBlock_PickNextItemsToReadInSeekOrder
   }
   Dvar_CheckFrontendServerThread(DVARINT_stream_readSeekOrderMaxSizeKB_Image);
   pdVar6 = DVARINT_stream_readSeekOrderMaxSizeKB_Mesh;
-  uVar17 = (pdVar5->current).unsignedInt;
-  uVar20 = uVar17 * 0x400;
-  local_70[0] = uVar20;
+  uVar16 = (pdVar5->current).unsignedInt;
+  uVar19 = uVar16 * 0x400;
+  local_70[0] = uVar19;
   if (DVARINT_stream_readSeekOrderMaxSizeKB_Mesh == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5532,8 +5545,8 @@ Stream_UpdateFileBlock_PickNextItemsToReadInSeekOrder
   }
   Dvar_CheckFrontendServerThread(DVARINT_stream_readSeekOrderMaxSizeKB_Mesh);
   pdVar5 = DVARINT_stream_readSeekOrderMaxSizeKB_Generic;
-  iVar16 = (pdVar6->current).integer * 0x400;
-  local_70[1] = iVar16;
+  iVar15 = (pdVar6->current).integer * 0x400;
+  local_70[1] = iVar15;
   if (DVARINT_stream_readSeekOrderMaxSizeKB_Generic == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -5543,103 +5556,103 @@ Stream_UpdateFileBlock_PickNextItemsToReadInSeekOrder
   local_70[2] = (pdVar5->current).unsignedInt << 10;
   auVar3 = vminss_avx(ZEXT416((uint)streamFrontendGlob->meshBoost),ZEXT416(0x3f800000));
   if (0.0 < auVar3._0_4_) {
-    iVar11 = (int)((float)((uVar17 & 0x3fffff) << 9) * auVar3._0_4_);
-    local_70[0] = uVar20 - iVar11;
-    local_70[1] = iVar16 + iVar11;
+    iVar10 = (int)((float)((uVar16 & 0x3fffff) << 9) * auVar3._0_4_);
+    local_70[0] = uVar19 - iVar10;
+    local_70[1] = iVar15 + iVar10;
   }
   local_60[0] = 0;
   local_60[1] = 0;
   local_60[2] = 0;
-  local_50[0] = (param_1->imageSortList).mCount + -1;
-  local_50[1] = (param_1->meshSortList).mCount + -1;
-  local_50[2] = (param_1->genericSortList).mCount + -1;
+  local_50[0] = (sortList->imageSortList).mCount + -1;
+  local_50[1] = (sortList->meshSortList).mCount + -1;
+  local_50[2] = (sortList->genericSortList).mCount + -1;
   s_streamReadGlob.seekOrderItemQueue.totalAddedCount =
        s_streamReadGlob.seekOrderItemQueue.totalAddedCount +
        (s_streamReadGlob.seekOrderItemQueue._197632_8_ & 0xffffffff);
   s_streamReadGlob.seekOrderItemQueue.totalProcessedCount =
        s_streamReadGlob.seekOrderItemQueue.totalProcessedCount +
        s_streamReadGlob.seekOrderItemQueue.processedCount;
-  uVar23 = 0;
+  uVar21 = 0;
   s_streamReadGlob.seekOrderItemQueue.count = 0;
   s_streamReadGlob.seekOrderItemQueue.nextIndex = 0;
   s_streamReadGlob.seekOrderItemQueue.processedCount = 0;
   local_b4 = 0;
 LAB_1417a3954:
-  uVar17 = 0;
-  uVar20 = (uint)uVar23;
-  pSVar21 = pickOrder;
+  uVar16 = 0;
+  uVar19 = (uint)uVar21;
+  pSVar20 = pickOrder;
   do {
-    SVar2 = *pSVar21;
+    SVar2 = *pSVar20;
     if (local_60[SVar2] < local_70[SVar2]) {
-      pIVar12 = (*pickFns[SVar2])(&local_88,param_1,local_50 + SVar2,(StreamDistance)param_2.mValue)
-      ;
-      auVar3._0_8_ = pIVar12->field0_0x0;
-      auVar3._8_4_ = pIVar12->itemPartIndex;
-      auVar3._12_4_ = pIVar12->distance;
-      local_98 = pIVar12->type;
-      unique0x0000d401 = *(undefined7 *)&pIVar12->field_0x11;
+      pIVar11 = (*pickFns[SVar2])(&local_88,sortList,local_50 + SVar2,
+                                  (StreamDistance)maxDistance.mValue);
+      auVar3._0_8_ = pIVar11->field0_0x0;
+      auVar3._8_4_ = pIVar11->itemPartIndex;
+      auVar3._12_4_ = pIVar11->distance;
+      local_98 = pIVar11->type;
+      unique0x0000d401 = *(undefined7 *)&pIVar11->field_0x11;
       local_a8 = auVar3;
       if ((GfxImage *)auVar3._0_8_ != (GfxImage *)0x0) break;
     }
-    uVar17 = uVar17 + 1;
-    pSVar21 = pSVar21 + 1;
-    if (2 < uVar17) goto LAB_1417a3d6c;
+    uVar16 = uVar16 + 1;
+    pSVar20 = pSVar20 + 1;
+    if (2 < uVar16) goto LAB_1417a3d6c;
   } while( true );
-  pSVar22 = s_streamReadGlob.seekOrderItemQueue.reads + uVar23;
-  uVar17 = Stream_UpdateFileBlock_SetupItemRead((ItemPickInfo *)local_a8,param_1,pSVar22);
-  SVar9 = local_98;
-  pSVar14 = Stream_GetStremableBitsForType(local_98);
+  readInfo = s_streamReadGlob.seekOrderItemQueue.reads + uVar21;
+  uVar16 = Stream_UpdateFileBlock_SetupItemRead((ItemPickInfo *)local_a8,sortList,readInfo);
+  type = local_98;
+  pSVar13 = Stream_GetStremableBitsForType(local_98);
   auVar7 = local_a8;
   uVar8 = local_a8._8_4_;
-  lVar18 = (longlong)(int)local_a8._8_4_;
-  if (pSVar14->mBitCount <= (uint)local_a8._8_4_) {
+  lVar17 = (longlong)(int)local_a8._8_4_;
+  if (pSVar13->mBitCount <= (uint)local_a8._8_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                        "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
   }
-  if (pSVar14->mLoading == (uint *)0x0) {
+  if (pSVar13->mLoading == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if ((pSVar14->mLoading[lVar18 >> 5] >> (local_a8._8_4_ & 0x1f) & 1) != 0) {
+  if ((pSVar13->mLoading[lVar17 >> 5] >> (local_a8._8_4_ & 0x1f) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xa48,
                        ASSERT_TYPE_ASSERT,
                        "(!Stream_GetStremableBitsForType( pickedItem.type ).CheckLoading( pickedItem.itemPartIndex ))"
                        ,"%s");
   }
-  pSVar14 = Stream_GetStremableBitsForType(SVar9);
-  bVar10 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
-  if (!bVar10) {
+  pSVar13 = Stream_GetStremableBitsForType(type);
+  bVar9 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
+  if (!bVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x10b,
                        ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))","%s");
   }
-  if (pSVar14->mBitCount <= (uint)uVar8) {
+  if (pSVar13->mBitCount <= (uint)uVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x10c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                        "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
   }
-  if (pSVar14->mLoading == (uint *)0x0) {
+  if (pSVar13->mLoading == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  puVar19 = pSVar14->mLoading + (lVar18 >> 5);
-  *puVar19 = *puVar19 | 1 << (auVar7[8] & 0x1f);
-  if (uVar17 < 0x100000) {
-    Stream_UpdateFileBlock_SetupMultiItemRead(param_1,param_2,pSVar22);
+  puVar18 = pSVar13->mLoading + (lVar17 >> 5);
+  *puVar18 = *puVar18 | 1 << (auVar7[8] & 0x1f);
+  if (uVar16 < 0x100000) {
+    Stream_UpdateFileBlock_SetupMultiItemRead(sortList,maxDistance,readInfo);
   }
   if ((GfxImage *)auVar3._0_8_ == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(item)","%s");
   }
-  if (SVar9 == STREAM_ITEM_IMAGE) {
-    uVar17 = uVar8 & 3;
+  if (type == STREAM_ITEM_IMAGE) {
+    uVar16 = uVar8 & 3;
     if ((GfxImage *)auVar3._0_8_ == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",200,
@@ -5650,8 +5663,8 @@ LAB_1417a3954:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc9
                          ,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
     }
-    uVar20 = Image_GetStreamedPartCount((GfxImage *)auVar3._0_8_);
-    if (uVar20 <= uVar17) {
+    uVar19 = Image_GetStreamedPartCount((GfxImage *)auVar3._0_8_);
+    if (uVar19 <= uVar16) {
       Image_GetStreamedPartCount((GfxImage *)auVar3._0_8_);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xca
@@ -5660,69 +5673,69 @@ LAB_1417a3954:
                          "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                         );
     }
-    if (uVar17 == 0) {
-      uVar17 = ((GfxImageStreamData *)(auVar3._0_8_ + 0x38))->levelCountAndSize >> 4;
+    if (uVar16 == 0) {
+      uVar16 = ((GfxImageStreamData *)(auVar3._0_8_ + 0x38))->levelCountAndSize >> 4;
     }
     else {
-      uVar17 = (((GfxImageStreamData *)(auVar3._0_8_ + 0x38))[uVar17].levelCountAndSize >> 4) -
-               (((GfxImageStreamData *)(auVar3._0_8_ + 0x38))[uVar17 - 1].levelCountAndSize >> 4);
+      uVar16 = (((GfxImageStreamData *)(auVar3._0_8_ + 0x38))[uVar16].levelCountAndSize >> 4) -
+               (((GfxImageStreamData *)(auVar3._0_8_ + 0x38))[uVar16 - 1].levelCountAndSize >> 4);
     }
   }
-  else if (SVar9 == STREAM_ITEM_MESH) {
-    uVar17 = *(uint *)(*(longlong *)(auVar3._0_8_ + 0x30) + 8);
+  else if (type == STREAM_ITEM_MESH) {
+    uVar16 = *(uint *)(*(longlong *)(auVar3._0_8_ + 0x30) + 8);
   }
   else {
-    if (SVar9 != STREAM_ITEM_GENERIC) {
+    if (type != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x9e,
                          ASSERT_TYPE_ASSERT,"","unreachable code");
     }
-    uVar17 = (uint)(((GfxImageStreamData *)(auVar3._0_8_ + 0x38))->xpakEntry).key;
+    uVar16 = (uint)(((GfxImageStreamData *)(auVar3._0_8_ + 0x38))->xpakEntry).key;
   }
-  local_60[SVar2] = local_60[SVar2] + uVar17;
-  uVar20 = local_b4 + 1;
-  uVar23 = (ulonglong)uVar20;
-  local_b4 = uVar20;
-  if (0x3f < uVar20) goto LAB_1417a3d6c;
+  local_60[SVar2] = local_60[SVar2] + uVar16;
+  uVar19 = local_b4 + 1;
+  uVar21 = (ulonglong)uVar19;
+  local_b4 = uVar19;
+  if (0x3f < uVar19) goto LAB_1417a3d6c;
   goto LAB_1417a3954;
 LAB_1417a3d6c:
-  if (0x40 < uVar20) {
+  if (0x40 < uVar19) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xa5e,
                        ASSERT_TYPE_ASSERT,
                        "(pickedItemCount <= ( sizeof( *array_counter( queue.reads ) ) + 0 ))","%s");
   }
-  s_streamReadGlob.seekOrderItemQueue.count = uVar20;
-  if (1 < uVar20) {
+  s_streamReadGlob.seekOrderItemQueue.count = uVar19;
+  if (1 < uVar19) {
     std::_Sort_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041ac28d5065a>_>
               (s_streamReadGlob.seekOrderItemQueue.reads,
-               s_streamReadGlob.seekOrderItemQueue.reads + uVar20,
-               ((ulonglong)uVar20 * 0xc10) / 0xc10,local_b8);
-    uVar17 = 0;
-    if (uVar20 != 0) {
+               s_streamReadGlob.seekOrderItemQueue.reads + uVar19,
+               ((ulonglong)uVar19 * 0xc10) / 0xc10,local_b8);
+    uVar16 = 0;
+    if (uVar19 != 0) {
       pIVar4 = s_streamReadGlob.seekOrderItemQueue.reads[0].itemReadInfo;
       do {
-        pIVar12 = &pIVar4->pickedItem;
-        if ((pIVar12->field0_0x0).item == (void *)0x0) {
+        pIVar11 = &pIVar4->pickedItem;
+        if ((pIVar11->field0_0x0).item == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6b,
                              ASSERT_TYPE_ASSERT,"(item)","%s");
         }
-        if (STREAM_ITEM_GENERIC < pIVar12->type) {
+        if (STREAM_ITEM_GENERIC < pIVar11->type) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x6c,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( type ) < (unsigned)( STREAM_ITEM_COUNT )",
                              "type doesn\'t index STREAM_ITEM_COUNT\n\t%i not in [0, %i)");
         }
-        SVar2 = pIVar12->type;
+        SVar2 = pIVar11->type;
         if (SVar2 == STREAM_ITEM_IMAGE) {
-          puVar13 = (ulong64 *)
-                    ((longlong)(pIVar12->field0_0x0).item +
-                    ((ulonglong)(pIVar12->itemPartIndex & 3) * 5 + 10) * 8);
+          puVar12 = (ulong64 *)
+                    ((longlong)(pIVar11->field0_0x0).item +
+                    ((ulonglong)(pIVar11->itemPartIndex & 3) * 5 + 10) * 8);
         }
         else if (SVar2 == STREAM_ITEM_MESH) {
-          puVar13 = (ulong64 *)&(((pIVar12->field0_0x0).mesh)->xpakEntry).xpakIndex;
+          puVar12 = (ulong64 *)&(((pIVar11->field0_0x0).mesh)->xpakEntry).xpakIndex;
         }
         else {
           if (SVar2 != STREAM_ITEM_GENERIC) {
@@ -5730,30 +5743,30 @@ LAB_1417a3d6c:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x78,
                                ASSERT_TYPE_ASSERT,"","unreachable code");
           }
-          if ((((pIVar12->field0_0x0).streamKey)->flags & 2) != 0) {
+          if ((((pIVar11->field0_0x0).streamKey)->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x75,
                                ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
           }
-          puVar13 = &(((pIVar12->field0_0x0).mesh)->xpakEntry).size;
+          puVar12 = &(((pIVar11->field0_0x0).mesh)->xpakEntry).size;
         }
-        if (((ulonglong)s_streamReadGlob.lastIssuedXPakIndex <= (*puVar13 & 0xff)) &&
-           (((*puVar13 & 0xff) != (ulonglong)s_streamReadGlob.lastIssuedXPakIndex ||
-            (s_streamReadGlob.lastIssuedXPakOffset <= *(longlong *)((longlong)(pIVar12 + -2) + 0x10)
+        if (((ulonglong)s_streamReadGlob.lastIssuedXPakIndex <= (*puVar12 & 0xff)) &&
+           (((*puVar12 & 0xff) != (ulonglong)s_streamReadGlob.lastIssuedXPakIndex ||
+            (s_streamReadGlob.lastIssuedXPakOffset <= *(longlong *)((longlong)(pIVar11 + -2) + 0x10)
             )))) break;
         s_streamReadGlob.seekOrderItemQueue.nextIndex =
              s_streamReadGlob.seekOrderItemQueue.nextIndex + 1;
-        uVar17 = uVar17 + 1;
-        pIVar4 = (ItemReadInfo *)(pIVar12 + 0x80);
-      } while (uVar17 < uVar20);
+        uVar16 = uVar16 + 1;
+        pIVar4 = (ItemReadInfo *)(pIVar11 + 0x80);
+      } while (uVar16 < uVar19);
     }
-    uVar17 = 0;
+    uVar16 = 0;
     if (s_streamReadGlob.seekOrderItemQueue.nextIndex != s_streamReadGlob.seekOrderItemQueue.count)
     {
-      uVar17 = s_streamReadGlob.seekOrderItemQueue.nextIndex;
+      uVar16 = s_streamReadGlob.seekOrderItemQueue.nextIndex;
     }
-    s_streamReadGlob.seekOrderItemQueue.nextIndex = uVar17;
-    if (s_streamReadGlob.seekOrderItemQueue.count <= uVar17) {
+    s_streamReadGlob.seekOrderItemQueue.nextIndex = uVar16;
+    if (s_streamReadGlob.seekOrderItemQueue.count <= uVar16) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xa90,
                          ASSERT_TYPE_ASSERT,
@@ -5761,62 +5774,62 @@ LAB_1417a3d6c:
                          "queue.nextIndex doesn\'t index queue.count\n\t%i not in [0, %i)");
     }
   }
-  if (uVar20 != 0) {
-    puVar19 = &s_streamReadGlob.seekOrderItemQueue.reads[0].numItems;
-    uVar23 = (ulonglong)uVar20;
+  if (uVar19 != 0) {
+    puVar18 = &s_streamReadGlob.seekOrderItemQueue.reads[0].numItems;
+    uVar21 = (ulonglong)uVar19;
     do {
-      uVar17 = 0;
-      if (*puVar19 != 0) {
+      uVar16 = 0;
+      if (*puVar18 != 0) {
         do {
-          uVar15 = (ulonglong)uVar17;
-          pSVar14 = Stream_GetStremableBitsForType((StreamItemType)puVar19[uVar15 * 0xc + 9]);
-          uVar20 = puVar19[uVar15 * 0xc + 7];
-          if (pSVar14->mBitCount <= uVar20) {
+          uVar14 = (ulonglong)uVar16;
+          pSVar13 = Stream_GetStremableBitsForType((StreamItemType)puVar18[uVar14 * 0xc + 9]);
+          uVar19 = puVar18[uVar14 * 0xc + 7];
+          if (pSVar13->mBitCount <= uVar19) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120,
                                ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                                "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
           }
-          if (pSVar14->mLoading == (uint *)0x0) {
+          if (pSVar13->mLoading == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          if ((pSVar14->mLoading[(longlong)(int)uVar20 >> 5] >> (uVar20 & 0x1f) & 1) == 0) {
+          if ((pSVar13->mLoading[(longlong)(int)uVar19 >> 5] >> (uVar19 & 0x1f) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xa9b
                                ,ASSERT_TYPE_ASSERT,
                                "(Stream_GetStremableBitsForType( pickedItem.type ).CheckLoading( pickedItem.itemPartIndex ))"
                                ,"%s");
           }
-          pSVar14 = Stream_GetStremableBitsForType((StreamItemType)puVar19[uVar15 * 0xc + 9]);
-          uVar20 = puVar19[uVar15 * 0xc + 7];
-          bVar10 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
-          if (!bVar10) {
+          pSVar13 = Stream_GetStremableBitsForType((StreamItemType)puVar18[uVar14 * 0xc + 9]);
+          uVar19 = puVar18[uVar14 * 0xc + 7];
+          bVar9 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
+          if (!bVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x103,
                                ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))"
                                ,"%s");
           }
-          if (pSVar14->mBitCount <= uVar20) {
+          if (pSVar13->mBitCount <= uVar19) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x104,
                                ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                                "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
           }
-          if (pSVar14->mLoading == (uint *)0x0) {
+          if (pSVar13->mLoading == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          puVar1 = pSVar14->mLoading + ((longlong)(int)uVar20 >> 5);
-          *puVar1 = *puVar1 & ~(1 << ((byte)uVar20 & 0x1f));
-          uVar17 = uVar17 + 1;
-        } while (uVar17 < *puVar19);
+          puVar1 = pSVar13->mLoading + ((longlong)(int)uVar19 >> 5);
+          *puVar1 = *puVar1 & ~(1 << ((byte)uVar19 & 0x1f));
+          uVar16 = uVar16 + 1;
+        } while (uVar16 < *puVar18);
       }
-      puVar19 = puVar19 + 0x304;
-      uVar23 = uVar23 - 1;
-    } while (uVar23 != 0);
+      puVar18 = puVar18 + 0x304;
+      uVar21 = uVar21 - 1;
+    } while (uVar21 != 0);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -5834,7 +5847,8 @@ LAB_1417a3d6c:
 
 bool __cdecl
 Stream_UpdateFileBlock_SetupNextReadBySeekOrder
-          (StreamBufferBlockInfo *param_1,StreamSortListFrame *param_2,StreamDistance param_3)
+          (StreamBufferBlockInfo *blockInfo,StreamSortListFrame *sortList,StreamDistance maxDistance
+          )
 
 {
   uint *puVar1;
@@ -5864,7 +5878,7 @@ Stream_UpdateFileBlock_SetupNextReadBySeekOrder
       return false;
     }
     if ((uint)uVar18 == s_streamReadGlob.seekOrderItemQueue.processedCount) {
-      Stream_UpdateFileBlock_PickNextItemsToReadInSeekOrder(param_2,param_3);
+      Stream_UpdateFileBlock_PickNextItemsToReadInSeekOrder(sortList,maxDistance);
       uVar18 = (ulonglong)s_streamReadGlob.seekOrderItemQueue.count;
       if (s_streamReadGlob.seekOrderItemQueue.count == 0) {
         return false;
@@ -5897,13 +5911,13 @@ Stream_UpdateFileBlock_SetupNextReadBySeekOrder
       cVar3 = *(char *)((longlong)(s_streamReadGlob.blocks + 0x20) + (uVar14 * 0x182 + 7) * 8);
       if (cVar3 == '\0') {
         bVar12 = Stream_ShouldReadImagePartNow
-                           (param_2,*(uint *)((longlong)(s_streamReadGlob.blocks + 0x20) +
-                                             (uVar14 * 0x182 + 6) * 8));
+                           (sortList,*(uint *)((longlong)(s_streamReadGlob.blocks + 0x20) +
+                                              (uVar14 * 0x182 + 6) * 8));
       }
       else if (cVar3 == '\x01') {
         bVar12 = Stream_ShouldReadMeshNow
-                           (param_2,*(uint *)((longlong)(s_streamReadGlob.blocks + 0x20) +
-                                             (uVar14 * 0x182 + 6) * 8));
+                           (sortList,*(uint *)((longlong)(s_streamReadGlob.blocks + 0x20) +
+                                              (uVar14 * 0x182 + 6) * 8));
       }
       else {
         if (cVar3 != '\x02') {
@@ -5912,8 +5926,8 @@ Stream_UpdateFileBlock_SetupNextReadBySeekOrder
                              ASSERT_TYPE_ASSERT,"","unreachable code");
         }
         bVar12 = Stream_ShouldReadGenericNow
-                           (param_2,*(uint *)((longlong)(s_streamReadGlob.blocks + 0x20) +
-                                             (uVar14 * 0x182 + 6) * 8));
+                           (sortList,*(uint *)((longlong)(s_streamReadGlob.blocks + 0x20) +
+                                              (uVar14 * 0x182 + 6) * 8));
       }
       if (bVar12 != false) {
         pSVar15 = Stream_GetStremableBitsForType
@@ -5970,12 +5984,12 @@ Stream_UpdateFileBlock_SetupNextReadBySeekOrder
         }
         uVar18 = 1;
         local_30 = local_30 & 0xffffff00;
-        (param_1->multiBlockReadInfo).blockIndex = 0;
-        (param_1->multiBlockReadInfo).numBlocks = 0;
-        *(uint *)&(param_1->multiBlockReadInfo).isWriteAddressLocked = local_30;
-        (param_1->multiBlockReadInfo).numBlocks = (uint)((ulonglong)uVar13 + 0xfffff >> 0x14);
-        (param_1->readInfo).readOffset = pSVar17->readOffset;
-        (param_1->readInfo).readBytes =
+        (blockInfo->multiBlockReadInfo).blockIndex = 0;
+        (blockInfo->multiBlockReadInfo).numBlocks = 0;
+        *(uint *)&(blockInfo->multiBlockReadInfo).isWriteAddressLocked = local_30;
+        (blockInfo->multiBlockReadInfo).numBlocks = (uint)((ulonglong)uVar13 + 0xfffff >> 0x14);
+        (blockInfo->readInfo).readOffset = pSVar17->readOffset;
+        (blockInfo->readInfo).readBytes =
              *(uint *)((longlong)(s_streamReadGlob.blocks + 0x20) + (uVar14 * 0x182 + 2) * 8);
         SVar5 = *(StreamDecompressSrc *)
                  ((longlong)(s_streamReadGlob.blocks + 0x20) + (uVar14 * 0x182 + 4) * 8);
@@ -5983,31 +5997,31 @@ Stream_UpdateFileBlock_SetupNextReadBySeekOrder
                  ((longlong)(s_streamReadGlob.blocks + 0x20) + (uVar14 * 0x182 + 5) * 8);
         pSVar7 = *(StreamDecompressor **)
                   ((longlong)(s_streamReadGlob.blocks + 0x20) + (uVar14 * 0x182 + 6) * 8);
-        (param_1->readInfo).itemReadInfo[0].updateId =
+        (blockInfo->readInfo).itemReadInfo[0].updateId =
              (StreamUpdateId)
              *(StreamDecompressor **)
               ((longlong)(s_streamReadGlob.blocks + 0x20) + (uVar14 * 0x182 + 3) * 8);
-        (param_1->readInfo).itemReadInfo[0].decompress = SVar5;
-        (param_1->readInfo).itemReadInfo[0].pickedItem.field0_0x0 = IVar6;
-        *(StreamDecompressor **)&(param_1->readInfo).itemReadInfo[0].pickedItem.itemPartIndex =
+        (blockInfo->readInfo).itemReadInfo[0].decompress = SVar5;
+        (blockInfo->readInfo).itemReadInfo[0].pickedItem.field0_0x0 = IVar6;
+        *(StreamDecompressor **)&(blockInfo->readInfo).itemReadInfo[0].pickedItem.itemPartIndex =
              pSVar7;
         pSVar7 = *(StreamDecompressor **)
                   ((longlong)(s_streamReadGlob.blocks + 0x20) + (uVar14 * 0x182 + 8) * 8);
-        *(StreamDecompressor **)&(param_1->readInfo).itemReadInfo[0].pickedItem.type =
+        *(StreamDecompressor **)&(blockInfo->readInfo).itemReadInfo[0].pickedItem.type =
              *(StreamDecompressor **)
               ((longlong)(s_streamReadGlob.blocks + 0x20) + (uVar14 * 0x182 + 7) * 8);
-        *(StreamDecompressor **)&(param_1->readInfo).itemReadInfo[0].allocResult = pSVar7;
-        (param_1->readInfo).numItems = 1;
+        *(StreamDecompressor **)&(blockInfo->readInfo).itemReadInfo[0].allocResult = pSVar7;
+        (blockInfo->readInfo).numItems = 1;
         if (1 < *(uint *)((longlong)(s_streamReadGlob.blocks + 0x20) + uVar14 * 0xc10 + 0x14)) {
           do {
             SVar4 = pSVar17->itemReadInfo[uVar18].pickedItem.type;
             if (SVar4 == STREAM_ITEM_IMAGE) {
               bVar12 = Stream_ShouldReadImagePartNow
-                                 (param_2,pSVar17->itemReadInfo[uVar18].pickedItem.itemPartIndex);
+                                 (sortList,pSVar17->itemReadInfo[uVar18].pickedItem.itemPartIndex);
             }
             else if (SVar4 == STREAM_ITEM_MESH) {
               bVar12 = Stream_ShouldReadMeshNow
-                                 (param_2,pSVar17->itemReadInfo[uVar18].pickedItem.itemPartIndex);
+                                 (sortList,pSVar17->itemReadInfo[uVar18].pickedItem.itemPartIndex);
             }
             else {
               if (SVar4 != STREAM_ITEM_GENERIC) {
@@ -6016,7 +6030,7 @@ Stream_UpdateFileBlock_SetupNextReadBySeekOrder
                                    0xac1,ASSERT_TYPE_ASSERT,"","unreachable code");
               }
               bVar12 = Stream_ShouldReadGenericNow
-                                 (param_2,pSVar17->itemReadInfo[uVar18].pickedItem.itemPartIndex);
+                                 (sortList,pSVar17->itemReadInfo[uVar18].pickedItem.itemPartIndex);
             }
             if (bVar12 != false) {
               pSVar15 = Stream_GetStremableBitsForType
@@ -6060,8 +6074,8 @@ Stream_UpdateFileBlock_SetupNextReadBySeekOrder
               IVar6 = pSVar17->itemReadInfo[uVar18].pickedItem.field0_0x0;
               uVar19 = pSVar17->itemReadInfo[uVar18].pickedItem.itemPartIndex;
               SVar10.mValue = pSVar17->itemReadInfo[uVar18].pickedItem.distance.mValue;
-              uVar13 = (param_1->readInfo).numItems;
-              pIVar2 = (param_1->readInfo).itemReadInfo + uVar13;
+              uVar13 = (blockInfo->readInfo).numItems;
+              pIVar2 = (blockInfo->readInfo).itemReadInfo + uVar13;
               pIVar2->updateId = pSVar17->itemReadInfo[uVar18].updateId;
               pIVar2->decompress = SVar5;
               (pIVar2->pickedItem).field0_0x0 = IVar6;
@@ -6069,11 +6083,11 @@ Stream_UpdateFileBlock_SetupNextReadBySeekOrder
               (pIVar2->pickedItem).distance = (StreamDistance)SVar10.mValue;
               uVar11 = *(undefined7 *)&pSVar17->itemReadInfo[uVar18].pickedItem.field_0x11;
               uVar8 = *(undefined8 *)&pSVar17->itemReadInfo[uVar18].allocResult;
-              pIVar9 = &(param_1->readInfo).itemReadInfo[uVar13].pickedItem;
+              pIVar9 = &(blockInfo->readInfo).itemReadInfo[uVar13].pickedItem;
               pIVar9->type = pSVar17->itemReadInfo[uVar18].pickedItem.type;
               *(undefined7 *)&pIVar9->field_0x11 = uVar11;
               pIVar9[1].field0_0x0 = uVar8;
-              puVar1 = &(param_1->readInfo).numItems;
+              puVar1 = &(blockInfo->readInfo).numItems;
               *puVar1 = *puVar1 + 1;
             }
             uVar13 = (int)uVar18 + 1;
@@ -6117,8 +6131,8 @@ Stream_UpdateFileBlock_SetupNextReadBySeekOrder
 
 bool __cdecl
 Stream_UpdateFileBlock_SetupNextReadByStreamDistance
-          (StreamBufferBlockInfo *param_1,StreamSortListFrame *param_2,StreamDistance param_3,
-          int (*param_4) [3])
+          (StreamBufferBlockInfo *blockInfo,StreamSortListFrame *sortList,StreamDistance maxDistance
+          ,int (*streamablePickIndices) [3])
 
 {
   uint *puVar1;
@@ -6145,8 +6159,9 @@ Stream_UpdateFileBlock_SetupNextReadByStreamDistance
   do {
     SVar2 = s_streamReadGlob.lastPickTypeByDistance;
     pIVar6 = &(*pickFns[s_streamReadGlob.lastPickTypeByDistance])
-                        (local_58,param_2,*param_4 + s_streamReadGlob.lastPickTypeByDistance,
-                         (StreamDistance)param_3.mValue)->field0_0x0;
+                        (local_58,sortList,
+                         *streamablePickIndices + s_streamReadGlob.lastPickTypeByDistance,
+                         (StreamDistance)maxDistance.mValue)->field0_0x0;
     local_70 = (ItemPickInfo_u_0)pIVar6->item;
     pvStack_68 = pIVar6[1].item;
     local_60 = pIVar6[2];
@@ -6191,14 +6206,14 @@ Stream_UpdateFileBlock_SetupNextReadByStreamDistance
         puVar1 = pSVar7->mLoading + (lVar9 >> 5);
         *puVar1 = *puVar1 | uVar8;
         uVar5 = Stream_UpdateFileBlock_SetupItemRead
-                          ((ItemPickInfo *)&local_70,param_2,&param_1->readInfo);
+                          ((ItemPickInfo *)&local_70,sortList,&blockInfo->readInfo);
         local_70.item = (void *)0x0;
         pvStack_68 = (void *)((ulonglong)pvStack_68 & 0xffffffffffffff00);
-        (param_1->multiBlockReadInfo).blockIndex = 0;
-        (param_1->multiBlockReadInfo).numBlocks = 0;
-        *(uint *)&(param_1->multiBlockReadInfo).isWriteAddressLocked = (uint)pvStack_68;
+        (blockInfo->multiBlockReadInfo).blockIndex = 0;
+        (blockInfo->multiBlockReadInfo).numBlocks = 0;
+        *(uint *)&(blockInfo->multiBlockReadInfo).isWriteAddressLocked = (uint)pvStack_68;
         uVar8 = (uint)((ulonglong)uVar5 + 0xfffff >> 0x14);
-        (param_1->multiBlockReadInfo).numBlocks = uVar8;
+        (blockInfo->multiBlockReadInfo).numBlocks = uVar8;
         if (uVar5 < 0x100000) {
           if (uVar8 != 1) {
                     /* WARNING: Subroutine does not return */
@@ -6206,7 +6221,7 @@ Stream_UpdateFileBlock_SetupNextReadByStreamDistance
                                ,ASSERT_TYPE_ASSERT,"(blockInfo->multiBlockReadInfo.numBlocks == 1)",
                                "%s");
           }
-          Stream_UpdateFileBlock_SetupMultiItemRead(param_2,param_3,&param_1->readInfo);
+          Stream_UpdateFileBlock_SetupMultiItemRead(sortList,maxDistance,&blockInfo->readInfo);
         }
         bVar4 = true;
         goto LAB_1417a6af3;
@@ -6237,32 +6252,32 @@ LAB_1417a6af3:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl Stream_UpdateFileBlocks(StreamSortListFrame *param_1)
+void __cdecl Stream_UpdateFileBlocks(StreamSortListFrame *sortList)
 
 {
-  StreamBufferBlockInfo *pSVar1;
-  float fVar2;
-  int iVar3;
+  StreamBufferBlockInfo *blockInfo;
+  float fVar1;
+  int iVar2;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  StreamReadBlockStatus SVar8;
+  StreamReadBlockStatus SVar7;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  StreamDistance SVar11;
-  uint uVar12;
+  StreamDistance maxDistance;
+  uint uVar10;
   undefined1 auStackY_98 [32];
   int local_48;
   int local_44;
   int local_40;
   ulonglong local_38;
-  ulonglong uVar13;
+  ulonglong uVar11;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  bVar6 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
-  pdVar5 = DVARBOOL_stream_readFavorSeekOrder;
-  if (!bVar6) {
+  bVar5 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
+  pdVar4 = DVARBOOL_stream_readFavorSeekOrder;
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xb65,
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
@@ -6274,28 +6289,28 @@ void __cdecl Stream_UpdateFileBlocks(StreamSortListFrame *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_stream_readFavorSeekOrder);
-  pdVar4 = DCONST_DVARFLT_stream_readMaxDistance;
-  bVar6 = (pdVar5->current).enabled;
+  pdVar3 = DCONST_DVARFLT_stream_readMaxDistance;
+  bVar5 = (pdVar4->current).enabled;
   if (DCONST_DVARFLT_stream_readMaxDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_stream_readMaxDistance);
-  fVar2 = (pdVar4->current).value;
-  if (fVar2 <= 0.0) {
-    SVar11.mValue = 0xfeffff;
+  fVar1 = (pdVar3->current).value;
+  if (fVar1 <= 0.0) {
+    maxDistance.mValue = 0xfeffff;
   }
   else {
-    if (((uint)fVar2 & 0x7f800000) == 0x7f800000) {
+    if (((uint)fVar1 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_distance.h",0xbc,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( distance ) )","%s");
     }
-    SVar11.mValue = (uint)fVar2 >> 7;
+    maxDistance.mValue = (uint)fVar1 >> 7;
   }
-  uVar13 = 0;
-  if ((bVar6 == false) || (bVar7 = Stream_IsEnabled(), !bVar7)) {
+  uVar11 = 0;
+  if ((bVar5 == false) || (bVar6 = Stream_IsEnabled(), !bVar6)) {
     s_streamReadGlob.seekOrderItemQueue.totalAddedCount =
          s_streamReadGlob.seekOrderItemQueue.totalAddedCount +
          (s_streamReadGlob.seekOrderItemQueue._197632_8_ & 0xffffffff);
@@ -6307,18 +6322,18 @@ void __cdecl Stream_UpdateFileBlocks(StreamSortListFrame *param_1)
     s_streamReadGlob.seekOrderItemQueue.processedCount = 0;
     s_streamReadGlob.lastSortListBuildIndex = 0;
   }
-  else if (param_1->sortListBuildIndex != s_streamReadGlob.lastSortListBuildIndex) {
-    Stream_UpdateFileBlock_PickNextItemsToReadInSeekOrder(param_1,SVar11);
-    s_streamReadGlob.lastSortListBuildIndex = param_1->sortListBuildIndex;
+  else if (sortList->sortListBuildIndex != s_streamReadGlob.lastSortListBuildIndex) {
+    Stream_UpdateFileBlock_PickNextItemsToReadInSeekOrder(sortList,maxDistance);
+    s_streamReadGlob.lastSortListBuildIndex = sortList->sortListBuildIndex;
   }
-  local_48 = (param_1->imageSortList).mCount + -1;
-  local_44 = (param_1->meshSortList).mCount + -1;
-  local_40 = (param_1->genericSortList).mCount + -1;
+  local_48 = (sortList->imageSortList).mCount + -1;
+  local_44 = (sortList->meshSortList).mCount + -1;
+  local_40 = (sortList->genericSortList).mCount + -1;
   if (s_streamReadGlob.blockCount != 0) {
     do {
-      pSVar1 = s_streamReadGlob.blocks + uVar13;
-      if ((s_streamReadGlob.blocks[uVar13].readBuffer == (uchar *)0x0) &&
-         ((s_streamReadGlob.blocks[uVar13].status != INVALID || (bVar7 = Stream_IsEnabled(), bVar7))
+      blockInfo = s_streamReadGlob.blocks + uVar11;
+      if ((s_streamReadGlob.blocks[uVar11].readBuffer == (uchar *)0x0) &&
+         ((s_streamReadGlob.blocks[uVar11].status != INVALID || (bVar6 = Stream_IsEnabled(), bVar6))
          )) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xb7e,
@@ -6326,81 +6341,82 @@ void __cdecl Stream_UpdateFileBlocks(StreamSortListFrame *param_1)
                            "(thisBlock->readBuffer || ( thisBlock->status == StreamReadBlockStatus::INVALID && !Stream_IsEnabled() ))"
                            ,"%s");
       }
-      SVar8 = s_streamReadGlob.blocks[uVar13].status;
-      if (SVar8 == FINISHED) {
-        Stream_ProcessFinishedBlock(param_1,pSVar1);
-        SVar8 = s_streamReadGlob.blocks[uVar13].status;
+      SVar7 = s_streamReadGlob.blocks[uVar11].status;
+      if (SVar7 == FINISHED) {
+        Stream_ProcessFinishedBlock(sortList,blockInfo);
+        SVar7 = s_streamReadGlob.blocks[uVar11].status;
       }
-      switch(SVar8) {
+      switch(SVar7) {
       case INVALID:
-        bVar7 = Stream_UpdateFileBlock_PrepareNextMultiBlockRead(pSVar1);
-        if (bVar7) {
-          bVar7 = true;
+        bVar6 = Stream_UpdateFileBlock_PrepareNextMultiBlockRead(blockInfo);
+        if (bVar6) {
+          bVar6 = true;
         }
         else {
-          bVar7 = Stream_IsEnabled();
-          if (bVar7) {
-            Stream_UpdateStreamingQuality_Image(param_1);
-            bVar7 = Stream_IsYielding();
-            if (bVar7) {
-              bVar7 = false;
+          bVar6 = Stream_IsEnabled();
+          if (bVar6) {
+            Stream_UpdateStreamingQuality_Image(sortList);
+            bVar6 = Stream_IsYielding();
+            if (bVar6) {
+              bVar6 = false;
             }
-            else if (bVar6 == false) {
-              bVar7 = Stream_UpdateFileBlock_SetupNextReadByStreamDistance
-                                (pSVar1,param_1,SVar11,(int (*) [3])&local_48);
+            else if (bVar5 == false) {
+              bVar6 = Stream_UpdateFileBlock_SetupNextReadByStreamDistance
+                                (blockInfo,sortList,maxDistance,(int (*) [3])&local_48);
             }
             else {
-              bVar7 = Stream_UpdateFileBlock_SetupNextReadBySeekOrder(pSVar1,param_1,SVar11);
+              bVar6 = Stream_UpdateFileBlock_SetupNextReadBySeekOrder
+                                (blockInfo,sortList,maxDistance);
             }
           }
           else {
-            bVar7 = false;
+            bVar6 = false;
           }
         }
-        iVar9 = Sys_Milliseconds();
-        SVar8 = s_streamReadGlob.blocks[uVar13].status;
-        iVar3 = s_streamReadGlob.blocks[uVar13].modifyTimeMs;
-        if (bVar7 != false) {
-          iVar10 = 0;
-          if (iVar3 != 0) {
-            iVar10 = iVar9 - iVar3;
+        iVar8 = Sys_Milliseconds();
+        SVar7 = s_streamReadGlob.blocks[uVar11].status;
+        iVar2 = s_streamReadGlob.blocks[uVar11].modifyTimeMs;
+        if (bVar6 != false) {
+          iVar9 = 0;
+          if (iVar2 != 0) {
+            iVar9 = iVar8 - iVar2;
           }
-          s_streamReadGlob.cumulativeMsReadStatus[(int)SVar8] =
-               iVar10 + s_streamReadGlob.cumulativeMsReadStatus[(int)SVar8];
-          s_streamReadGlob.blocks[uVar13].modifyTimeMs = iVar9;
-          s_streamReadGlob.blocks[uVar13].status = READYFORREAD;
+          s_streamReadGlob.cumulativeMsReadStatus[(int)SVar7] =
+               iVar9 + s_streamReadGlob.cumulativeMsReadStatus[(int)SVar7];
+          s_streamReadGlob.blocks[uVar11].modifyTimeMs = iVar8;
+          s_streamReadGlob.blocks[uVar11].status = READYFORREAD;
           goto switchD_1417a6fa2_caseD_1;
         }
-        iVar10 = 0;
-        if (iVar3 != 0) {
-          iVar10 = iVar9 - iVar3;
+        iVar9 = 0;
+        if (iVar2 != 0) {
+          iVar9 = iVar8 - iVar2;
         }
-        s_streamReadGlob.cumulativeMsReadStatus[(int)SVar8] =
-             iVar10 + s_streamReadGlob.cumulativeMsReadStatus[(int)SVar8];
-        s_streamReadGlob.blocks[uVar13].modifyTimeMs = iVar9;
-        s_streamReadGlob.blocks[uVar13].status = INVALID;
+        s_streamReadGlob.cumulativeMsReadStatus[(int)SVar7] =
+             iVar9 + s_streamReadGlob.cumulativeMsReadStatus[(int)SVar7];
+        s_streamReadGlob.blocks[uVar11].modifyTimeMs = iVar8;
+        s_streamReadGlob.blocks[uVar11].status = INVALID;
         break;
       case READYFORREAD:
 switchD_1417a6fa2_caseD_1:
-        if (s_streamReadGlob.blocks[uVar13].cancelled == false) {
-          bVar7 = Stream_UpdateFileBlock_RequestItemRead(param_1,SVar11,bVar6,pSVar1);
-          if (!bVar7) {
-            s_streamReadGlob.blocks[uVar13].cancelled = true;
-            Stream_SetStatus(pSVar1,FINISHED);
+        if (s_streamReadGlob.blocks[uVar11].cancelled == false) {
+          bVar6 = Stream_UpdateFileBlock_RequestItemRead(sortList,maxDistance,bVar5,blockInfo);
+          if (!bVar6) {
+            s_streamReadGlob.blocks[uVar11].cancelled = true;
+            Stream_SetStatus(blockInfo,FINISHED);
           }
         }
         else {
-          iVar10 = Sys_Milliseconds();
-          iVar3 = s_streamReadGlob.blocks[uVar13].modifyTimeMs;
-          iVar9 = 0;
-          if (iVar3 != 0) {
-            iVar9 = iVar10 - iVar3;
+          iVar9 = Sys_Milliseconds();
+          iVar2 = s_streamReadGlob.blocks[uVar11].modifyTimeMs;
+          iVar8 = 0;
+          if (iVar2 != 0) {
+            iVar8 = iVar9 - iVar2;
           }
-          s_streamReadGlob.cumulativeMsReadStatus[(int)s_streamReadGlob.blocks[uVar13].status] =
-               s_streamReadGlob.cumulativeMsReadStatus[(int)s_streamReadGlob.blocks[uVar13].status]
-               + iVar9;
-          s_streamReadGlob.blocks[uVar13].modifyTimeMs = iVar10;
-          s_streamReadGlob.blocks[uVar13].status = FINISHED;
+          s_streamReadGlob.cumulativeMsReadStatus[(int)s_streamReadGlob.blocks[uVar11].status] =
+               s_streamReadGlob.cumulativeMsReadStatus[(int)s_streamReadGlob.blocks[uVar11].status]
+               + iVar8;
+          s_streamReadGlob.blocks[uVar11].modifyTimeMs = iVar9;
+          s_streamReadGlob.blocks[uVar11].status = FINISHED;
         }
         break;
       case READINPROGRESS:
@@ -6408,9 +6424,9 @@ switchD_1417a6fa2_caseD_1:
       case FINISHED:
         break;
       case WAITFORMEMMAPPED:
-        bVar7 = Stream_UpdateFileBlock_IsAllocDone(pSVar1);
-        if (bVar7) {
-          Stream_QueueDecompressCommand((int)uVar13);
+        bVar6 = Stream_UpdateFileBlock_IsAllocDone(blockInfo);
+        if (bVar6) {
+          Stream_QueueDecompressCommand((int)uVar11);
         }
         break;
       default:
@@ -6418,9 +6434,9 @@ switchD_1417a6fa2_caseD_1:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xbb3,
                            ASSERT_TYPE_ASSERT,"","unexpected imageBufferBlock status: %d\n");
       }
-      uVar12 = (int)uVar13 + 1;
-      uVar13 = (ulonglong)uVar12;
-    } while (uVar12 < s_streamReadGlob.blockCount);
+      uVar10 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar10;
+    } while (uVar10 < s_streamReadGlob.blockCount);
   }
   return;
 }
@@ -6435,8 +6451,8 @@ switchD_1417a6fa2_caseD_1:
 void __cdecl
 std::
 _Pop_heap_hole_by_index<StreamBufferReadInfo_*,StreamBufferReadInfo,<lambda_38e76eb61c9a4ebc832041ac28d5065a>_>
-          (StreamBufferReadInfo *param_1,long64 param_2,long64 param_3,StreamBufferReadInfo *param_4
-          ,<lambda_38e76eb61c9a4ebc832041ac28d5065a> param_5)
+          (StreamBufferReadInfo *_First,long64 _Hole,long64 _Bottom,StreamBufferReadInfo *_Val,
+          <lambda_38e76eb61c9a4ebc832041ac28d5065a> _Pred)
 
 {
   longlong lVar1;
@@ -6448,38 +6464,38 @@ _Pop_heap_hole_by_index<StreamBufferReadInfo_*,StreamBufferReadInfo,<lambda_38e7
   longlong lVar7;
   StreamBufferReadInfo *_Src;
   
-  lVar7 = param_3 + -1 >> 1;
-  lVar1 = param_2;
+  lVar7 = _Bottom + -1 >> 1;
+  lVar1 = _Hole;
   while (lVar1 < lVar7) {
     lVar6 = lVar1 * 2 + 2;
-    pXVar2 = ItemPickInfo::GetXPakEntryInfo(&param_1[lVar1 * 2 + 2].itemReadInfo[0].pickedItem);
-    pXVar3 = ItemPickInfo::GetXPakEntryInfo(&param_1[lVar1 * 2 + 1].itemReadInfo[0].pickedItem);
+    pXVar2 = ItemPickInfo::GetXPakEntryInfo(&_First[lVar1 * 2 + 2].itemReadInfo[0].pickedItem);
+    pXVar3 = ItemPickInfo::GetXPakEntryInfo(&_First[lVar1 * 2 + 1].itemReadInfo[0].pickedItem);
     uVar4 = *(ulonglong *)&pXVar2->xpakIndex & 0xff;
     uVar5 = *(ulonglong *)&pXVar3->xpakIndex & 0xff;
     if ((uVar4 < uVar5) ||
-       ((uVar4 == uVar5 && (param_1[lVar1 * 2 + 2].readOffset < param_1[lVar1 * 2 + 1].readOffset)))
-       ) {
+       ((uVar4 == uVar5 && (_First[lVar1 * 2 + 2].readOffset < _First[lVar1 * 2 + 1].readOffset))))
+    {
       lVar6 = lVar1 * 2 + 1;
     }
-    memcpy(param_1 + lVar1,param_1 + lVar6,0xc10);
+    memcpy(_First + lVar1,_First + lVar6,0xc10);
     lVar1 = lVar6;
   }
-  if ((lVar1 == lVar7) && ((param_3 & 1U) == 0)) {
-    memcpy(param_1 + lVar1,param_1 + param_3 + -1,0xc10);
-    lVar1 = param_3 + -1;
+  if ((lVar1 == lVar7) && ((_Bottom & 1U) == 0)) {
+    memcpy(_First + lVar1,_First + _Bottom + -1,0xc10);
+    lVar1 = _Bottom + -1;
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar7 = lVar1 + -1 >> 1;
-    _Src = param_1 + lVar7;
+    _Src = _First + lVar7;
     pXVar2 = ItemPickInfo::GetXPakEntryInfo(&_Src->itemReadInfo[0].pickedItem);
-    pXVar3 = ItemPickInfo::GetXPakEntryInfo(&param_4->itemReadInfo[0].pickedItem);
+    pXVar3 = ItemPickInfo::GetXPakEntryInfo(&_Val->itemReadInfo[0].pickedItem);
     uVar4 = *(ulonglong *)&pXVar2->xpakIndex & 0xff;
     uVar5 = *(ulonglong *)&pXVar3->xpakIndex & 0xff;
-    if ((uVar5 <= uVar4) && ((uVar4 != uVar5 || (param_4->readOffset <= _Src->readOffset)))) break;
-    memcpy(param_1 + lVar1,_Src,0xc10);
+    if ((uVar5 <= uVar4) && ((uVar4 != uVar5 || (_Val->readOffset <= _Src->readOffset)))) break;
+    memcpy(_First + lVar1,_Src,0xc10);
     lVar1 = lVar7;
   }
-  memcpy(param_1 + lVar1,param_4,0xc10);
+  memcpy(_First + lVar1,_Val,0xc10);
   return;
 }
 
@@ -6505,10 +6521,10 @@ void __cdecl Stream_Read_CancelAllInFlightLoads(void)
   ulong64 uVar5;
   int iVar6;
   StreamReadBlockStatus *pSVar7;
-  StreamBufferBlockInfo *pSVar8;
-  longlong lVar9;
-  StreamReadBlockStatus *pSVar10;
-  longlong lVar11;
+  StreamBufferBlockInfo *blockInfo;
+  longlong lVar8;
+  StreamReadBlockStatus *pSVar9;
+  longlong lVar10;
   ScopedCriticalSection local_40;
   ScopedCriticalSection local_30;
   
@@ -6523,10 +6539,10 @@ void __cdecl Stream_Read_CancelAllInFlightLoads(void)
             (&local_30,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
   Sys_ProfEndNamedEvent();
   bVar1 = false;
-  pSVar10 = &s_streamReadGlob.blocks[0].status;
+  pSVar9 = &s_streamReadGlob.blocks[0].status;
   pSVar7 = &s_streamReadGlob.blocks[0].status;
-  lVar11 = 0x20;
-  lVar9 = 0x20;
+  lVar10 = 0x20;
+  lVar8 = 0x20;
   do {
     if (*pSVar7 != INVALID) {
       ScopedCriticalSection::ScopedCriticalSection
@@ -6550,8 +6566,8 @@ void __cdecl Stream_Read_CancelAllInFlightLoads(void)
       FileStream_FreeRequest(pSVar7[1],true);
     }
     pSVar7 = pSVar7 + 0x30e;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   if (bVar1) {
     uVar4 = Sys_Microseconds();
     bVar1 = FileStream_IsCancelledReadInProgress();
@@ -6568,8 +6584,8 @@ void __cdecl Stream_Read_CancelAllInFlightLoads(void)
                       );
     }
     do {
-      if (*pSVar10 != INVALID) {
-        while ((*pSVar10 - READINPROGRESS & 0xfffffffd) == 0) {
+      if (*pSVar9 != INVALID) {
+        while ((*pSVar9 - READINPROGRESS & 0xfffffffd) == 0) {
           bVar1 = Sys_ExistsWorkerCmdsOfType(WRKCMD_STREAM_DECOMPRESS);
           if (bVar1) {
             Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_STREAM_DECOMPRESS);
@@ -6585,15 +6601,15 @@ void __cdecl Stream_Read_CancelAllInFlightLoads(void)
           }
         }
       }
-      pSVar10 = pSVar10 + 0x30e;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
-    pSVar8 = s_streamReadGlob.blocks;
+      pSVar9 = pSVar9 + 0x30e;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
+    blockInfo = s_streamReadGlob.blocks;
     do {
-      SVar3 = pSVar8->status;
+      SVar3 = blockInfo->status;
       if (SVar3 == FINISHED) {
-        Stream_ProcessFinishedButCancelledBlock(pSVar8);
-        SVar3 = pSVar8->status;
+        Stream_ProcessFinishedButCancelledBlock(blockInfo);
+        SVar3 = blockInfo->status;
       }
       if (SVar3 != INVALID) {
                     /* WARNING: Subroutine does not return */
@@ -6601,8 +6617,8 @@ void __cdecl Stream_Read_CancelAllInFlightLoads(void)
                            ASSERT_TYPE_ASSERT,"(blockInfo.status == StreamReadBlockStatus::INVALID)"
                            ,"%s");
       }
-      pSVar8 = pSVar8 + 1;
-    } while (pSVar8 != (StreamBufferBlockInfo *)&s_streamReadGlob.decompressor);
+      blockInfo = blockInfo + 1;
+    } while (blockInfo != (StreamBufferBlockInfo *)&s_streamReadGlob.decompressor);
   }
   s_streamReadGlob.lastSortListBuildIndex = 0;
   s_streamReadGlob.lastIssuedXPakIndex = 0;
@@ -6623,8 +6639,8 @@ void __cdecl Stream_Read_CancelAllInFlightLoads(void)
 
 void __cdecl
 std::_Make_heap_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041ac28d5065a>_>
-          (StreamBufferReadInfo *param_1,StreamBufferReadInfo *param_2,
-          <lambda_38e76eb61c9a4ebc832041ac28d5065a> param_3)
+          (StreamBufferReadInfo *_First,StreamBufferReadInfo *_Last,
+          <lambda_38e76eb61c9a4ebc832041ac28d5065a> _Pred)
 
 {
   longlong lVar1;
@@ -6646,12 +6662,12 @@ std::_Make_heap_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041a
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_c98;
-  local_c78 = ((longlong)param_2 - (longlong)param_1) / 0xc10;
+  local_c78 = ((longlong)_Last - (longlong)_First) / 0xc10;
   lVar8 = (longlong)local_c78 >> 1;
   if (0 < lVar8) {
     lVar7 = local_c78 - 1;
     lVar9 = lVar7 >> 1;
-    local_c68 = param_1 + lVar8;
+    local_c68 = _First + lVar8;
     local_c70 = lVar7;
     do {
       uVar4 = local_c78;
@@ -6661,40 +6677,40 @@ std::_Make_heap_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041a
       lVar1 = lVar8;
       while (lVar1 < lVar9) {
         lVar7 = lVar1 * 2 + 2;
-        pXVar2 = ItemPickInfo::GetXPakEntryInfo(&param_1[lVar1 * 2 + 2].itemReadInfo[0].pickedItem);
-        pXVar3 = ItemPickInfo::GetXPakEntryInfo(&param_1[lVar1 * 2 + 1].itemReadInfo[0].pickedItem);
+        pXVar2 = ItemPickInfo::GetXPakEntryInfo(&_First[lVar1 * 2 + 2].itemReadInfo[0].pickedItem);
+        pXVar3 = ItemPickInfo::GetXPakEntryInfo(&_First[lVar1 * 2 + 1].itemReadInfo[0].pickedItem);
         uVar4 = *(ulonglong *)&pXVar2->xpakIndex & 0xff;
         uVar5 = *(ulonglong *)&pXVar3->xpakIndex & 0xff;
         if ((uVar4 < uVar5) ||
-           ((uVar4 == uVar5 &&
-            (param_1[lVar1 * 2 + 2].readOffset < param_1[lVar1 * 2 + 1].readOffset)))) {
+           ((uVar4 == uVar5 && (_First[lVar1 * 2 + 2].readOffset < _First[lVar1 * 2 + 1].readOffset)
+            ))) {
           lVar7 = lVar1 * 2 + 1;
         }
-        memcpy(param_1 + lVar1,param_1 + lVar7,0xc10);
+        memcpy(_First + lVar1,_First + lVar7,0xc10);
         lVar1 = lVar7;
         lVar7 = local_c70;
         uVar4 = local_c78;
       }
       lVar6 = local_c58[0];
       if ((lVar1 == lVar9) && ((uVar4 & 1) == 0)) {
-        memcpy(param_1 + lVar1,param_1 + (uVar4 - 1),0xc10);
+        memcpy(_First + lVar1,_First + (uVar4 - 1),0xc10);
         lVar1 = lVar7;
         lVar6 = local_c58[0];
       }
       while (lVar7 = local_c58[0], local_c58[0] = lVar6, lVar8 < lVar1) {
         lVar6 = lVar1 + -1 >> 1;
-        _Src = param_1 + lVar6;
+        _Src = _First + lVar6;
         pXVar2 = ItemPickInfo::GetXPakEntryInfo(&_Src->itemReadInfo[0].pickedItem);
         pXVar3 = ItemPickInfo::GetXPakEntryInfo(local_c38);
         uVar4 = *(ulonglong *)&pXVar2->xpakIndex & 0xff;
         uVar5 = *(ulonglong *)&pXVar3->xpakIndex & 0xff;
         if ((uVar5 <= uVar4) && ((uVar4 != uVar5 || (lVar7 <= _Src->readOffset)))) break;
-        memcpy(param_1 + lVar1,_Src,0xc10);
+        memcpy(_First + lVar1,_Src,0xc10);
         lVar1 = lVar6;
         lVar6 = local_c58[0];
         local_c58[0] = lVar7;
       }
-      memcpy(param_1 + lVar1,local_c58,0xc10);
+      memcpy(_First + lVar1,local_c58,0xc10);
       lVar7 = local_c78 - 1;
     } while (0 < lVar8);
   }
@@ -6729,7 +6745,7 @@ ulong64 __cdecl Stream_Read_GetCommitSize(void)
 
 void __cdecl
 Stream_FileStreamReadCallback
-          (FileStreamRequestID param_1,FileStreamStatus param_2,long64 param_3,void *param_4)
+          (FileStreamRequestID requestID,FileStreamStatus result,long64 numBytesRead,void *user)
 
 {
   long lVar1;
@@ -6742,7 +6758,7 @@ Stream_FileStreamReadCallback
   
   pdVar2 = DCONST_DVARINT_stream_xpakSimulateReadFailures;
   lVar1 = s_streamReadGlob.readCallbackCount;
-  if (*(FileStreamRequestID *)((longlong)param_4 + 0x10) != param_1) {
+  if (*(FileStreamRequestID *)((longlong)user + 0x10) != requestID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xc2e,
                        ASSERT_TYPE_ASSERT,"( blockInfo->schedulerId == requestID )",
@@ -6758,22 +6774,21 @@ Stream_FileStreamReadCallback
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_xpakSimulateReadFailures);
   if ((0 < (pdVar2->current).integer) && ((lVar1 + 1) % (pdVar2->current).integer == 0)) {
-    param_2 = lVar1 + QUEUED & QUEUED | READFAILED;
+    result = lVar1 + QUEUED & QUEUED | READFAILED;
   }
-  if ((param_2 != FINISHED) && (*(undefined1 *)((longlong)param_4 + 0x16) = 1, param_2 != CANCELLED)
-     ) {
-    *(undefined1 *)((longlong)param_4 + 0x17) = 1;
-    ItemPickInfo::GetName((ItemPickInfo *)((longlong)param_4 + 0x38));
+  if ((result != FINISHED) && (*(undefined1 *)((longlong)user + 0x16) = 1, result != CANCELLED)) {
+    *(undefined1 *)((longlong)user + 0x17) = 1;
+    ItemPickInfo::GetName((ItemPickInfo *)((longlong)user + 0x38));
     Com_PrintWarning(0x23,"Could not read streamed item part %d for \'%s\'.  Error %d\n");
   }
-  if (*(int *)((longlong)param_4 + 0xc) != 2) {
+  if (*(int *)((longlong)user + 0xc) != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xc44,
                        ASSERT_TYPE_ASSERT,
                        "( blockInfo->status == StreamReadBlockStatus::READINPROGRESS )",
                        "AssetLoaded called more than once for stream ID %d\n");
   }
-  Stream_ReadVerbosePrint(param_4,(ItemReadInfo *)((longlong)param_4 + 0x28),"completed");
+  Stream_ReadVerbosePrint(user,(ItemReadInfo *)((longlong)user + 0x28),"completed");
   bVar3 = Sys_InCriticalSection(CRITSECT_IO_SCHEDULER);
   if (bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -6782,9 +6797,9 @@ Stream_FileStreamReadCallback
   }
   ScopedCriticalSection::ScopedCriticalSection
             (&local_30,CRITSECT_STREAM_CANCEL,SCOPED_CRITSECT_NORMAL);
-  if (param_2 == FINISHED) {
-    if (*(char *)((longlong)param_4 + 0x16) != '\0') goto LAB_14179df60;
-    if (*(int *)((longlong)param_4 + 0xc) != 2) {
+  if (result == FINISHED) {
+    if (*(char *)((longlong)user + 0x16) != '\0') goto LAB_14179df60;
+    if (*(int *)((longlong)user + 0xc) != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xc50,
                          ASSERT_TYPE_ASSERT,
@@ -6793,16 +6808,16 @@ Stream_FileStreamReadCallback
     }
     iVar4 = Sys_Milliseconds();
     iVar5 = 0;
-    if (*(int *)((longlong)param_4 + 8) != 0) {
-      iVar5 = iVar4 - *(int *)((longlong)param_4 + 8);
+    if (*(int *)((longlong)user + 8) != 0) {
+      iVar5 = iVar4 - *(int *)((longlong)user + 8);
     }
-    s_streamReadGlob.cumulativeMsReadStatus[*(int *)((longlong)param_4 + 0xc)] =
-         s_streamReadGlob.cumulativeMsReadStatus[*(int *)((longlong)param_4 + 0xc)] + iVar5;
-    *(undefined4 *)((longlong)param_4 + 0xc) = 3;
+    s_streamReadGlob.cumulativeMsReadStatus[*(int *)((longlong)user + 0xc)] =
+         s_streamReadGlob.cumulativeMsReadStatus[*(int *)((longlong)user + 0xc)] + iVar5;
+    *(undefined4 *)((longlong)user + 0xc) = 3;
   }
   else {
-    if (4 < param_2 - CANCELLED) goto LAB_14179df96;
-    if (*(char *)((longlong)param_4 + 0x16) == '\0') {
+    if (4 < result - CANCELLED) goto LAB_14179df96;
+    if (*(char *)((longlong)user + 0x16) == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0xc55,
                          ASSERT_TYPE_ASSERT,"(blockInfo->cancelled)","%s");
@@ -6810,14 +6825,14 @@ Stream_FileStreamReadCallback
 LAB_14179df60:
     iVar4 = Sys_Milliseconds();
     iVar5 = 0;
-    if (*(int *)((longlong)param_4 + 8) != 0) {
-      iVar5 = iVar4 - *(int *)((longlong)param_4 + 8);
+    if (*(int *)((longlong)user + 8) != 0) {
+      iVar5 = iVar4 - *(int *)((longlong)user + 8);
     }
-    s_streamReadGlob.cumulativeMsReadStatus[*(int *)((longlong)param_4 + 0xc)] =
-         s_streamReadGlob.cumulativeMsReadStatus[*(int *)((longlong)param_4 + 0xc)] + iVar5;
-    *(undefined4 *)((longlong)param_4 + 0xc) = 5;
+    s_streamReadGlob.cumulativeMsReadStatus[*(int *)((longlong)user + 0xc)] =
+         s_streamReadGlob.cumulativeMsReadStatus[*(int *)((longlong)user + 0xc)] + iVar5;
+    *(undefined4 *)((longlong)user + 0xc) = 5;
   }
-  *(int *)((longlong)param_4 + 8) = iVar4;
+  *(int *)((longlong)user + 8) = iVar4;
 LAB_14179df96:
   ScopedCriticalSection::~ScopedCriticalSection(&local_30);
   bVar3 = Sys_ExistsWorkerCmdsOfType(WRKCMD_STREAM_UPDATE_FILE_BLOCKS);
@@ -6903,7 +6918,7 @@ void __cdecl Stream_QueueFileBlockUpdate(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Stream_UpdateFileBlocksCmd(void *param_1)
+void __cdecl Stream_UpdateFileBlocksCmd(void *data)
 
 {
   long *plVar1;
@@ -6994,7 +7009,7 @@ void __cdecl Stream_UpdateFileBlocksCmd(void *param_1)
     }
     Sys_LeaveCriticalSection(CRITSECT_STREAM_ALLOC);
   }
-  Sys_AddWorkerCmd(WRKCMD_STREAM_UPDATE_FILE_BLOCKS,param_1);
+  Sys_AddWorkerCmd(WRKCMD_STREAM_UPDATE_FILE_BLOCKS,data);
 LAB_1417a753e:
   Sys_ProfEndNamedEvent();
   return;
@@ -7009,8 +7024,8 @@ LAB_1417a753e:
 
 void __cdecl
 std::_Med3_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041ac28d5065a>_>
-          (StreamBufferReadInfo *param_1,StreamBufferReadInfo *param_2,StreamBufferReadInfo *param_3
-          ,<lambda_38e76eb61c9a4ebc832041ac28d5065a> param_4)
+          (StreamBufferReadInfo *_First,StreamBufferReadInfo *_Mid,StreamBufferReadInfo *_Last,
+          <lambda_38e76eb61c9a4ebc832041ac28d5065a> _Pred)
 
 {
   XPakEntryInfo *pXVar1;
@@ -7019,31 +7034,31 @@ std::_Med3_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041ac28d5
   ulonglong uVar4;
   undefined1 local_c28 [3088];
   
-  pXVar1 = ItemPickInfo::GetXPakEntryInfo(&param_2->itemReadInfo[0].pickedItem);
-  pXVar2 = ItemPickInfo::GetXPakEntryInfo(&param_1->itemReadInfo[0].pickedItem);
+  pXVar1 = ItemPickInfo::GetXPakEntryInfo(&_Mid->itemReadInfo[0].pickedItem);
+  pXVar2 = ItemPickInfo::GetXPakEntryInfo(&_First->itemReadInfo[0].pickedItem);
   uVar3 = *(ulonglong *)&pXVar1->xpakIndex & 0xff;
   uVar4 = *(ulonglong *)&pXVar2->xpakIndex & 0xff;
-  if ((uVar3 < uVar4) || ((uVar3 == uVar4 && (param_2->readOffset < param_1->readOffset)))) {
-    memcpy(local_c28,param_2,0xc10);
-    memcpy(param_2,param_1,0xc10);
-    memcpy(param_1,local_c28,0xc10);
+  if ((uVar3 < uVar4) || ((uVar3 == uVar4 && (_Mid->readOffset < _First->readOffset)))) {
+    memcpy(local_c28,_Mid,0xc10);
+    memcpy(_Mid,_First,0xc10);
+    memcpy(_First,local_c28,0xc10);
   }
-  pXVar1 = ItemPickInfo::GetXPakEntryInfo(&param_3->itemReadInfo[0].pickedItem);
-  pXVar2 = ItemPickInfo::GetXPakEntryInfo(&param_2->itemReadInfo[0].pickedItem);
+  pXVar1 = ItemPickInfo::GetXPakEntryInfo(&_Last->itemReadInfo[0].pickedItem);
+  pXVar2 = ItemPickInfo::GetXPakEntryInfo(&_Mid->itemReadInfo[0].pickedItem);
   uVar3 = *(ulonglong *)&pXVar1->xpakIndex & 0xff;
   uVar4 = *(ulonglong *)&pXVar2->xpakIndex & 0xff;
-  if ((uVar3 < uVar4) || ((uVar3 == uVar4 && (param_3->readOffset < param_2->readOffset)))) {
-    memcpy(local_c28,param_3,0xc10);
-    memcpy(param_3,param_2,0xc10);
-    memcpy(param_2,local_c28,0xc10);
-    pXVar1 = ItemPickInfo::GetXPakEntryInfo(&param_2->itemReadInfo[0].pickedItem);
-    pXVar2 = ItemPickInfo::GetXPakEntryInfo(&param_1->itemReadInfo[0].pickedItem);
+  if ((uVar3 < uVar4) || ((uVar3 == uVar4 && (_Last->readOffset < _Mid->readOffset)))) {
+    memcpy(local_c28,_Last,0xc10);
+    memcpy(_Last,_Mid,0xc10);
+    memcpy(_Mid,local_c28,0xc10);
+    pXVar1 = ItemPickInfo::GetXPakEntryInfo(&_Mid->itemReadInfo[0].pickedItem);
+    pXVar2 = ItemPickInfo::GetXPakEntryInfo(&_First->itemReadInfo[0].pickedItem);
     uVar3 = *(ulonglong *)&pXVar1->xpakIndex & 0xff;
     uVar4 = *(ulonglong *)&pXVar2->xpakIndex & 0xff;
-    if ((uVar3 < uVar4) || ((uVar3 == uVar4 && (param_2->readOffset < param_1->readOffset)))) {
-      memcpy(local_c28,param_2,0xc10);
-      memcpy(param_2,param_1,0xc10);
-      memcpy(param_1,local_c28,0xc10);
+    if ((uVar3 < uVar4) || ((uVar3 == uVar4 && (_Mid->readOffset < _First->readOffset)))) {
+      memcpy(local_c28,_Mid,0xc10);
+      memcpy(_Mid,_First,0xc10);
+      memcpy(_First,local_c28,0xc10);
     }
   }
   return;
@@ -7269,8 +7284,8 @@ joined_r0x00014179a49f:
 
 void __cdecl
 std::_Sort_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041ac28d5065a>_>
-          (StreamBufferReadInfo *param_1,StreamBufferReadInfo *param_2,long64 param_3,
-          <lambda_38e76eb61c9a4ebc832041ac28d5065a> param_4)
+          (StreamBufferReadInfo *_First,StreamBufferReadInfo *_Last,long64 _Ideal,
+          <lambda_38e76eb61c9a4ebc832041ac28d5065a> _Pred)
 
 {
   long64 lVar1;
@@ -7290,26 +7305,26 @@ std::_Sort_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041ac28d5
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_ca8;
-  lVar5 = (longlong)param_2 - (longlong)param_1;
+  lVar5 = (longlong)_Last - (longlong)_First;
   do {
     lVar5 = lVar5 / 0xc10;
     if (lVar5 < 0x21) {
 LAB_14179abf8:
-      if (((1 < lVar5) && (param_1 != param_2)) && (pSVar7 = param_1 + 1, pSVar7 != param_2)) {
-        pSVar8 = param_1 + 2;
+      if (((1 < lVar5) && (_First != _Last)) && (pSVar7 = _First + 1, pSVar7 != _Last)) {
+        pSVar8 = _First + 2;
         do {
           memcpy(&local_c58,pSVar7,0xc10);
           pXVar2 = ItemPickInfo::GetXPakEntryInfo(&local_c58.itemReadInfo[0].pickedItem);
-          pXVar3 = ItemPickInfo::GetXPakEntryInfo(&param_1->itemReadInfo[0].pickedItem);
+          pXVar3 = ItemPickInfo::GetXPakEntryInfo(&_First->itemReadInfo[0].pickedItem);
           lVar1 = local_c58.readOffset;
           uVar4 = *(ulonglong *)&pXVar2->xpakIndex & 0xff;
           uVar6 = *(ulonglong *)&pXVar3->xpakIndex & 0xff;
           if ((uVar4 < uVar6) ||
-             ((_Dst = pSVar7, uVar4 == uVar6 && (local_c58.readOffset < param_1->readOffset)))) {
+             ((_Dst = pSVar7, uVar4 == uVar6 && (local_c58.readOffset < _First->readOffset)))) {
             _Ptr_move_cat<StreamBufferReadInfo,StreamBufferReadInfo>(&local_c78,&local_c70.first);
-            memmove((void *)((longlong)pSVar8 - ((longlong)pSVar7 - (longlong)param_1)),param_1,
-                    (longlong)pSVar7 - (longlong)param_1);
-            memcpy(param_1,&local_c58,0xc10);
+            memmove((void *)((longlong)pSVar8 - ((longlong)pSVar7 - (longlong)_First)),_First,
+                    (longlong)pSVar7 - (longlong)_First);
+            memcpy(_First,&local_c58,0xc10);
           }
           else {
             while( true ) {
@@ -7326,47 +7341,47 @@ LAB_14179abf8:
           }
           pSVar7 = pSVar7 + 1;
           pSVar8 = pSVar8 + 1;
-        } while (pSVar7 != param_2);
+        } while (pSVar7 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar5) {
         _Make_heap_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041ac28d5065a>_>
-                  (param_1,param_2,param_4);
-        if (((longlong)param_2 - (longlong)param_1) / 0xc10 < 2) {
+                  (_First,_Last,_Pred);
+        if (((longlong)_Last - (longlong)_First) / 0xc10 < 2) {
           return;
         }
-        pSVar7 = param_2 + -1;
+        pSVar7 = _Last + -1;
         do {
           memcpy(&local_c58,pSVar7,0xc10);
-          memcpy(pSVar7,param_1,0xc10);
+          memcpy(pSVar7,_First,0xc10);
           _Pop_heap_hole_by_index<StreamBufferReadInfo_*,StreamBufferReadInfo,<lambda_38e76eb61c9a4ebc832041ac28d5065a>_>
-                    (param_1,0,((longlong)pSVar7 - (longlong)param_1) / 0xc10,&local_c58,param_4);
+                    (_First,0,((longlong)pSVar7 - (longlong)_First) / 0xc10,&local_c58,_Pred);
           pSVar7 = pSVar7 + -1;
-        } while (1 < ((longlong)pSVar7 + (0xc10 - (longlong)param_1)) / 0xc10);
+        } while (1 < ((longlong)pSVar7 + (0xc10 - (longlong)_First)) / 0xc10);
         return;
       }
       goto LAB_14179abf8;
     }
     _Partition_by_median_guess_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041ac28d5065a>_>
-              (&local_c70,param_1,param_2,param_4);
+              (&local_c70,_First,_Last,_Pred);
     pSVar8 = local_c70.second;
     pSVar7 = local_c70.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if (((longlong)local_c70.first - (longlong)param_1) / 0xc10 <
-        ((longlong)param_2 - (longlong)local_c70.second) / 0xc10) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if (((longlong)local_c70.first - (longlong)_First) / 0xc10 <
+        ((longlong)_Last - (longlong)local_c70.second) / 0xc10) {
       _Sort_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041ac28d5065a>_>
-                (param_1,local_c70.first,param_3,param_4);
-      param_1 = pSVar8;
-      pSVar7 = param_2;
+                (_First,local_c70.first,_Ideal,_Pred);
+      _First = pSVar8;
+      pSVar7 = _Last;
     }
     else {
       _Sort_unchecked<StreamBufferReadInfo_*,<lambda_38e76eb61c9a4ebc832041ac28d5065a>_>
-                (local_c70.second,param_2,param_3,param_4);
+                (local_c70.second,_Last,_Ideal,_Pred);
     }
-    lVar5 = (longlong)pSVar7 - (longlong)param_1;
-    param_2 = pSVar7;
+    lVar5 = (longlong)pSVar7 - (longlong)_First;
+    _Last = pSVar7;
   } while( true );
 }
 

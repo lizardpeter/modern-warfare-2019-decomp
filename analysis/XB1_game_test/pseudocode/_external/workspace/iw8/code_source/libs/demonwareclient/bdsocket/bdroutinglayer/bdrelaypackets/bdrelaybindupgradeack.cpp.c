@@ -4,12 +4,12 @@
 
 bdRelayBindUpgradeAck * __thiscall
 bdRelayBindUpgradeAck::bdRelayBindUpgradeAck
-          (bdRelayBindUpgradeAck *this,uint param_1,uint param_2,ulong64 param_3)
+          (bdRelayBindUpgradeAck *this,uint counter,uint routingID,ulong64 joinID)
 
 {
   bdRelayBasePacket::bdRelayBasePacket
-            ((bdRelayBasePacket *)this,BD_RELAY_PACKET_BIND_UPGRADE_ACK,param_1,param_2,0x10);
-  this->m_joinID = param_3;
+            ((bdRelayBasePacket *)this,BD_RELAY_PACKET_BIND_UPGRADE_ACK,counter,routingID,0x10);
+  this->m_joinID = joinID;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -19,8 +19,8 @@ bdRelayBindUpgradeAck::bdRelayBindUpgradeAck
 
 bool __thiscall
 bdRelayBindUpgradeAck::serialize
-          (bdRelayBindUpgradeAck *this,void *param_1,uint param_2,uint param_3,uint *param_4,
-          uchar *param_5)
+          (bdRelayBindUpgradeAck *this,void *data,uint dataSize,uint offset,uint *newOffset,
+          uchar *hmacKey)
 
 {
   bool bVar1;
@@ -28,13 +28,13 @@ bdRelayBindUpgradeAck::serialize
   ulonglong uVar3;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdRelayBasePacket::serializeHeader
-                    ((bdRelayBasePacket *)this,param_1,param_2,param_3,local_res20);
+                    ((bdRelayBasePacket *)this,data,dataSize,offset,local_res20);
   if (bVar1) {
     uVar3 = (ulonglong)local_res20[0];
     uVar2 = local_res20[0] + 8;
-    if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
+    if ((dataSize < uVar2) && (data != (void *)0x0)) {
       bVar1 = false;
     }
     else {
@@ -44,21 +44,21 @@ bdRelayBindUpgradeAck::serialize
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (data == (void *)0x0) {
 LAB_143772eea:
-      if (param_2 < uVar2) goto LAB_143772eee;
+      if (dataSize < uVar2) goto LAB_143772eee;
     }
     else {
-      if (uVar2 <= param_2) {
-        *(ulong64 *)((longlong)param_1 + uVar3) = this->m_joinID;
+      if (uVar2 <= dataSize) {
+        *(ulong64 *)((longlong)data + uVar3) = this->m_joinID;
         goto LAB_143772eea;
       }
 LAB_143772eee:
-      if (param_1 != (void *)0x0) goto LAB_143772f32;
+      if (data != (void *)0x0) goto LAB_143772f32;
     }
     bVar1 = bdRelayBasePacket::sign
-                      ((bdRelayBasePacket *)this,param_1,param_2,local_res20[0] - param_3,param_3,
-                       local_res20,param_5);
+                      ((bdRelayBasePacket *)this,data,dataSize,local_res20[0] - offset,offset,
+                       local_res20,hmacKey);
     if (bVar1) {
       bVar1 = true;
       goto LAB_143772f34;
@@ -68,9 +68,9 @@ LAB_143772f32:
   bVar1 = false;
 LAB_143772f34:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 
@@ -79,7 +79,7 @@ LAB_143772f34:
 
 bool __thiscall
 bdRelayBindUpgradeAck::deserialize
-          (bdRelayBindUpgradeAck *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdRelayBindUpgradeAck *this,void *data,uint dataSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
@@ -87,25 +87,25 @@ bdRelayBindUpgradeAck::deserialize
   uint uVar3;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
-  bVar1 = bdRelayBasePacket::deserialize
-                    ((bdRelayBasePacket *)this,param_1,param_2,param_3,local_res20);
+  local_res20[0] = offset;
+  bVar1 = bdRelayBasePacket::deserialize((bdRelayBasePacket *)this,data,dataSize,offset,local_res20)
+  ;
   if (bVar1) {
     uVar2 = (ulonglong)local_res20[0];
     uVar3 = local_res20[0] + 8;
     local_res20[0] = uVar3;
-    if (param_1 != (void *)0x0) {
-      if (param_2 < uVar3) {
+    if (data != (void *)0x0) {
+      if (dataSize < uVar3) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        this->m_joinID = *(ulong64 *)(uVar2 + (longlong)param_1);
+        this->m_joinID = *(ulong64 *)(uVar2 + (longlong)data);
       }
     }
-    if ((uVar3 <= param_2) || (param_1 == (void *)0x0)) {
+    if ((uVar3 <= dataSize) || (data == (void *)0x0)) {
       bVar1 = true;
       goto LAB_143772db6;
     }
@@ -113,9 +113,9 @@ bdRelayBindUpgradeAck::deserialize
   bVar1 = false;
 LAB_143772db6:
   if (bVar1 != false) {
-    param_3 = local_res20[0];
+    offset = local_res20[0];
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return bVar1;
 }
 

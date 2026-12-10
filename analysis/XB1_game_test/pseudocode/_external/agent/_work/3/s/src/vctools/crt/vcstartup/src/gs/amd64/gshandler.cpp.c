@@ -3,11 +3,11 @@
 // 1438AD268  __GSHandlerCheck  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/gs/amd64/gshandler.cpp:74)
 
 _EXCEPTION_DISPOSITION __cdecl
-__GSHandlerCheck(_EXCEPTION_RECORD *param_1,void *param_2,_CONTEXT *param_3,
-                _DISPATCHER_CONTEXT *param_4)
+__GSHandlerCheck(_EXCEPTION_RECORD *ExceptionRecord,void *EstablisherFrame,_CONTEXT *ContextRecord,
+                _DISPATCHER_CONTEXT *DispatcherContext)
 
 {
-  __GSHandlerCheckCommon(param_2,param_4,param_4->HandlerData);
+  __GSHandlerCheckCommon(EstablisherFrame,DispatcherContext,DispatcherContext->HandlerData);
   return ExceptionContinueSearch;
 }
 
@@ -17,7 +17,9 @@ __GSHandlerCheck(_EXCEPTION_RECORD *param_1,void *param_2,_CONTEXT *param_3,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-__GSHandlerCheckCommon(void *param_1,_DISPATCHER_CONTEXT *param_2,_GS_HANDLER_DATA *param_3)
+__GSHandlerCheckCommon
+          (void *EstablisherFrame,_DISPATCHER_CONTEXT *DispatcherContext,
+          _GS_HANDLER_DATA *GSHandlerData)
 
 {
   return;

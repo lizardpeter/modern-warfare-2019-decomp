@@ -5,7 +5,7 @@
 void __thiscall
 hclVolumeConstraintMx::
 _calculateBatchesFramePosition<hclMxBatchReaderCpu<hclVolumeConstraintMx::FrameBatchData>_>
-          (hclVolumeConstraintMx *this,hkTransformf *param_1,hkVector4f *param_2)
+          (hclVolumeConstraintMx *this,hkTransformf *instanceTransform,hkVector4f *positionsIn)
 
 {
   hkVector4f *phVar1;
@@ -54,10 +54,10 @@ _calculateBatchesFramePosition<hclMxBatchReaderCpu<hclVolumeConstraintMx::FrameB
   fVar22 = 0.0;
   fVar23 = 0.0;
   if (uVar10 == 0) {
-    (param_1->m_translation).m_quad.m128_f32[0] = 0.0;
-    (param_1->m_translation).m_quad.m128_f32[1] = 0.0;
-    (param_1->m_translation).m_quad.m128_f32[2] = 0.0;
-    (param_1->m_translation).m_quad.m128_f32[3] = 0.0;
+    (instanceTransform->m_translation).m_quad.m128_f32[0] = 0.0;
+    (instanceTransform->m_translation).m_quad.m128_f32[1] = 0.0;
+    (instanceTransform->m_translation).m_quad.m128_f32[2] = 0.0;
+    (instanceTransform->m_translation).m_quad.m128_f32[3] = 0.0;
   }
   else {
     uVar11 = (ulonglong)uVar10;
@@ -70,16 +70,16 @@ _calculateBatchesFramePosition<hclMxBatchReaderCpu<hclVolumeConstraintMx::FrameB
         uVar9 = (ulonglong)uVar8;
         auVar3 = *(undefined1 (*) [16])(lVar7 + 0x120 + uVar9 * 4);
         auVar4 = vshufps_avx(auVar3,auVar3,0);
-        phVar1 = param_2 + *(ushort *)(lVar7 + 0x100 + (ulonglong)uVar8 * 2);
+        phVar1 = positionsIn + *(ushort *)(lVar7 + 0x100 + (ulonglong)uVar8 * 2);
         auVar5 = vshufps_avx(auVar3,auVar3,0x55);
         auVar6 = vshufps_avx(auVar3,auVar3,0xff);
         auVar3 = vshufps_avx(auVar3,auVar3,0xaa);
-        phVar2 = param_2 + *(ushort *)(lVar7 + 0x102 + uVar9 * 2);
+        phVar2 = positionsIn + *(ushort *)(lVar7 + 0x102 + uVar9 * 2);
         fVar12 = auVar4._0_4_ * (phVar1->m_quad).m128_f32[0] + fVar12;
         fVar13 = auVar4._4_4_ * (phVar1->m_quad).m128_f32[1] + fVar13;
         fVar14 = auVar4._8_4_ * (phVar1->m_quad).m128_f32[2] + fVar14;
         fVar15 = auVar4._12_4_ * (phVar1->m_quad).m128_f32[3] + fVar15;
-        phVar1 = param_2 + *(ushort *)(lVar7 + 0x104 + uVar9 * 2);
+        phVar1 = positionsIn + *(ushort *)(lVar7 + 0x104 + uVar9 * 2);
         fVar16 = auVar5._0_4_ * (phVar2->m_quad).m128_f32[0] + fVar16;
         fVar17 = auVar5._4_4_ * (phVar2->m_quad).m128_f32[1] + fVar17;
         fVar18 = auVar5._8_4_ * (phVar2->m_quad).m128_f32[2] + fVar18;
@@ -88,7 +88,7 @@ _calculateBatchesFramePosition<hclMxBatchReaderCpu<hclVolumeConstraintMx::FrameB
         fVar21 = auVar3._4_4_ * (phVar1->m_quad).m128_f32[1] + fVar21;
         fVar22 = auVar3._8_4_ * (phVar1->m_quad).m128_f32[2] + fVar22;
         fVar23 = auVar3._12_4_ * (phVar1->m_quad).m128_f32[3] + fVar23;
-        phVar1 = param_2 + *(ushort *)(lVar7 + 0x106 + uVar9 * 2);
+        phVar1 = positionsIn + *(ushort *)(lVar7 + 0x106 + uVar9 * 2);
         fVar24 = auVar6._0_4_ * (phVar1->m_quad).m128_f32[0] + fVar24;
         fVar25 = auVar6._4_4_ * (phVar1->m_quad).m128_f32[1] + fVar25;
         fVar26 = auVar6._8_4_ * (phVar1->m_quad).m128_f32[2] + fVar26;
@@ -97,10 +97,10 @@ _calculateBatchesFramePosition<hclMxBatchReaderCpu<hclVolumeConstraintMx::FrameB
       uVar11 = uVar11 - 1;
       lVar7 = lVar7 + 0x160;
     } while (uVar11 != 0);
-    (param_1->m_translation).m_quad.m128_f32[0] = fVar20 + fVar24 + fVar16 + fVar12;
-    (param_1->m_translation).m_quad.m128_f32[1] = fVar21 + fVar25 + fVar17 + fVar13;
-    (param_1->m_translation).m_quad.m128_f32[2] = fVar22 + fVar26 + fVar18 + fVar14;
-    (param_1->m_translation).m_quad.m128_f32[3] = fVar23 + fVar27 + fVar19 + fVar15;
+    (instanceTransform->m_translation).m_quad.m128_f32[0] = fVar20 + fVar24 + fVar16 + fVar12;
+    (instanceTransform->m_translation).m_quad.m128_f32[1] = fVar21 + fVar25 + fVar17 + fVar13;
+    (instanceTransform->m_translation).m_quad.m128_f32[2] = fVar22 + fVar26 + fVar18 + fVar14;
+    (instanceTransform->m_translation).m_quad.m128_f32[3] = fVar23 + fVar27 + fVar19 + fVar15;
   }
   return;
 }
@@ -138,7 +138,7 @@ hclVolumeConstraintMx::hclVolumeConstraintMx(hclVolumeConstraintMx *this)
 // global g_vectorfConstants 1486ed080 HighGlobal __m128 (16)
 
 hkReferencedObject * __thiscall
-hclVolumeConstraintMx::createInstanceData(hclVolumeConstraintMx *this,hclSimClothInstance *param_1)
+hclVolumeConstraintMx::createInstanceData(hclVolumeConstraintMx *this,hclSimClothInstance *__formal)
 
 {
   hkMemoryRouter *phVar1;
@@ -178,23 +178,24 @@ hclVolumeConstraintMx::createInstanceData(hclVolumeConstraintMx *this,hclSimClot
 
 void __thiscall
 hclVolumeConstraintMx::apply
-          (hclVolumeConstraintMx *this,hclSimClothInstance *param_1,float param_2,bool param_3)
+          (hclVolumeConstraintMx *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness,bool preserveVelocity)
 
 {
-  hkTransformf *phVar1;
+  hkTransformf *instanceTransform;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  hkVector4f *phVar4;
-  int *piVar5;
+  hkVector4f *positionsIn;
+  int *piVar3;
   hkMonitorStream *this_00;
-  hkMonitorStream *phVar6;
-  hkMonitorStream *phVar7;
+  hkMonitorStream *phVar4;
+  hkMonitorStream *phVar5;
+  ulonglong uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  ulonglong uVar10;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar11 [16];
-  undefined1 auVar13 [64];
+  undefined1 auVar9 [16];
+  undefined1 auVar11 [64];
   undefined1 auStack_d8 [32];
   int local_b8;
   int local_b4;
@@ -204,139 +205,140 @@ hclVolumeConstraintMx::apply
   __m128 local_88;
   __m128 local_78;
   ulonglong local_68;
-  undefined1 auVar12 [64];
+  undefined1 auVar10 [64];
   
   local_68 = __security_cookie ^ (ulonglong)auStack_d8;
-  auVar13 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
-  if (0.0 < param_2) {
-    iVar2 = *(int *)&(param_1->m_constraintInstanceDatas).field_0x8;
-    uVar9 = 0;
-    if (0 < iVar2) {
-      piVar5 = *(int **)&param_1->m_constraintInstanceDatas;
-      uVar8 = uVar9;
-      uVar10 = uVar9;
+  auVar11 = ZEXT1664(CONCAT124(in_register_00001284,constraintStiffness));
+  if (0.0 < constraintStiffness) {
+    iVar1 = *(int *)&(simClothInstance->m_constraintInstanceDatas).field_0x8;
+    uVar7 = 0;
+    if (0 < iVar1) {
+      piVar3 = *(int **)&simClothInstance->m_constraintInstanceDatas;
+      uVar6 = uVar7;
+      uVar8 = uVar7;
       do {
-        if (*piVar5 == (int)this->_padding_) {
-          uVar9 = *(ulonglong *)
-                   (*(int **)&param_1->m_constraintInstanceDatas + (longlong)(int)uVar10 * 4 + 2);
+        if (*piVar3 == (int)this->_padding_) {
+          uVar7 = *(ulonglong *)
+                   (*(int **)&simClothInstance->m_constraintInstanceDatas +
+                   (longlong)(int)uVar8 * 4 + 2);
           break;
         }
-        uVar10 = (ulonglong)((int)uVar10 + 1);
-        uVar8 = uVar8 + 1;
-        piVar5 = piVar5 + 4;
-      } while ((longlong)uVar8 < (longlong)iVar2);
+        uVar8 = (ulonglong)((int)uVar8 + 1);
+        uVar6 = uVar6 + 1;
+        piVar3 = piVar3 + 4;
+      } while ((longlong)uVar6 < (longlong)iVar1);
     }
-    phVar4 = *(hkVector4f **)&param_1->m_particlePositions;
+    positionsIn = *(hkVector4f **)&simClothInstance->m_particlePositions;
     hclClothIWProfileStart("Volume Constraints");
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtVolume Constraints");
     }
     local_b0 = *(int *)&(this->m_applySingleDatas).field_0x8;
-    iVar2 = *(int *)&(this->m_frameSingleDatas).field_0x8;
-    iVar3 = *(int *)&(this->m_frameBatchDatas).field_0x8;
+    iVar1 = *(int *)&(this->m_frameSingleDatas).field_0x8;
+    iVar2 = *(int *)&(this->m_frameBatchDatas).field_0x8;
     local_b4 = *(int *)&(this->m_applyBatchDatas).field_0x8;
-    auVar11._0_12_ = ZEXT812(0);
-    auVar11._12_4_ = 0;
-    auVar12 = ZEXT1664(auVar11);
-    *(undefined1 (*) [16])(uVar9 + 0x50) = auVar11;
-    local_b8 = iVar2;
-    phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar6 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar6,"TtCalculate Transform");
-    }
-    if (0 < iVar3) {
-      phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerBegin(phVar7,"TtBatched Calculate Transform");
-      }
-      _calculateBatchesFramePosition<hclMxBatchReaderCpu<hclVolumeConstraintMx::FrameBatchData>_>
-                (this,(hkTransformf *)(uVar9 + 0x20),phVar4);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerEnd(phVar7,"Et");
-      }
+    auVar9._0_12_ = ZEXT812(0);
+    auVar9._12_4_ = 0;
+    auVar10 = ZEXT1664(auVar9);
+    *(undefined1 (*) [16])(uVar7 + 0x50) = auVar9;
+    local_b8 = iVar1;
+    phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar4 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar4,"TtCalculate Transform");
     }
     if (0 < iVar2) {
-      phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerBegin(phVar7,"TtSingle Calculate Transform");
+      phVar5 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerBegin(phVar5,"TtBatched Calculate Transform");
       }
-      _calculateSinglesFramePosition(this,(hkTransformf *)(uVar9 + 0x20),phVar4);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerEnd(phVar7,"Et");
+      _calculateBatchesFramePosition<hclMxBatchReaderCpu<hclVolumeConstraintMx::FrameBatchData>_>
+                (this,(hkTransformf *)(uVar7 + 0x20),positionsIn);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerEnd(phVar5,"Et");
       }
     }
-    local_98 = auVar12._0_16_;
-    if (phVar6 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar6,"Et");
-      local_98 = auVar12._0_16_;
+    if (0 < iVar1) {
+      phVar5 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerBegin(phVar5,"TtSingle Calculate Transform");
+      }
+      _calculateSinglesFramePosition(this,(hkTransformf *)(uVar7 + 0x20),positionsIn);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerEnd(phVar5,"Et");
+      }
+    }
+    local_98 = auVar10._0_16_;
+    if (phVar4 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar4,"Et");
+      local_98 = auVar10._0_16_;
     }
     local_88 = local_98;
     local_78 = local_98;
-    phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar6 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar6,"TtCalculate Transform");
+    phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar4 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar4,"TtCalculate Transform");
     }
-    if (0 < iVar3) {
-      phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerBegin(phVar7,"TtBatched Calculate Transform");
+    if (0 < iVar2) {
+      phVar5 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerBegin(phVar5,"TtBatched Calculate Transform");
       }
       _calculateBatchesOptimalRigidTransform<hclMxBatchReaderCpu<hclVolumeConstraintMx::FrameBatchData>_>
-                (this,(hkTransformf *)(uVar9 + 0x20),(hkMatrix3Impl<float> *)&local_98,phVar4);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerEnd(phVar7,"Et");
+                (this,(hkTransformf *)(uVar7 + 0x20),(hkMatrix3Impl<float> *)&local_98,positionsIn);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerEnd(phVar5,"Et");
       }
     }
     if (0 < local_b8) {
-      phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerBegin(phVar7,"TtSingle Calculate Transform");
+      phVar5 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerBegin(phVar5,"TtSingle Calculate Transform");
       }
       _calculateSinglesOptimalRigidTransform
-                (this,(hkTransformf *)(uVar9 + 0x20),(hkMatrix3Impl<float> *)&local_98,phVar4);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerEnd(phVar7,"Et");
+                (this,(hkTransformf *)(uVar7 + 0x20),(hkMatrix3Impl<float> *)&local_98,positionsIn);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerEnd(phVar5,"Et");
       }
     }
-    phVar1 = (hkTransformf *)(uVar9 + 0x20);
+    instanceTransform = (hkTransformf *)(uVar7 + 0x20);
     _extractFrameRotation
-              (this,phVar1,(hkMatrix3Impl<float> *)&local_98,(hkMatrix3Impl<float> *)(uVar9 + 0x60))
-    ;
-    if (phVar6 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar6,"Et");
+              (this,instanceTransform,(hkMatrix3Impl<float> *)&local_98,
+               (hkMatrix3Impl<float> *)(uVar7 + 0x60));
+    if (phVar4 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar4,"Et");
     }
-    phVar6 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar6 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar6,"TtApply");
+    phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar4 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar4,"TtApply");
     }
     if (0 < local_b4) {
-      phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerBegin(phVar7,"TtBatched Apply");
+      phVar5 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerBegin(phVar5,"TtBatched Apply");
       }
-      local_a8 = (__m128)vshufps_avx(auVar13._0_16_,auVar13._0_16_,0);
+      local_a8 = (__m128)vshufps_avx(auVar11._0_16_,auVar11._0_16_,0);
       _applyBatchesForces<hclMxBatchReaderCpu<hclVolumeConstraintMx::ApplyBatchData>_>
-                (this,phVar1,phVar4,(hkSimdFloat32 *)&local_a8);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerEnd(phVar7,"Et");
+                (this,instanceTransform,positionsIn,(hkSimdFloat32 *)&local_a8);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerEnd(phVar5,"Et");
       }
     }
     if (0 < local_b0) {
-      phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-      auVar11 = auVar13._0_16_;
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerBegin(phVar7,"TtSingle Apply");
-        auVar11 = auVar13._0_16_;
+      phVar5 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+      auVar9 = auVar11._0_16_;
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerBegin(phVar5,"TtSingle Apply");
+        auVar9 = auVar11._0_16_;
       }
-      local_a8 = (__m128)vshufps_avx(auVar11,auVar11,0);
-      _applySinglesForces(this,phVar1,phVar4,(hkSimdFloat32 *)&local_a8);
-      if (phVar7 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerEnd(phVar7,"Et");
+      local_a8 = (__m128)vshufps_avx(auVar9,auVar9,0);
+      _applySinglesForces(this,instanceTransform,positionsIn,(hkSimdFloat32 *)&local_a8);
+      if (phVar5 != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerEnd(phVar5,"Et");
       }
     }
-    if (phVar6 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar6,"Et");
+    if (phVar4 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar4,"Et");
     }
     hclClothIWProfileEnd();
     if (this_00 != (hkMonitorStream *)0x0) {
@@ -353,8 +355,8 @@ hclVolumeConstraintMx::apply
 void __thiscall
 hclVolumeConstraintMx::
 _calculateBatchesOptimalRigidTransform<hclMxBatchReaderCpu<hclVolumeConstraintMx::FrameBatchData>_>
-          (hclVolumeConstraintMx *this,hkTransformf *param_1,hkMatrix3Impl<float> *param_2,
-          hkVector4f *param_3)
+          (hclVolumeConstraintMx *this,hkTransformf *instanceTransform,
+          hkMatrix3Impl<float> *rigidTransform,hkVector4f *positionsIn)
 
 {
   __m128 _Var1;
@@ -451,7 +453,7 @@ _calculateBatchesOptimalRigidTransform<hclMxBatchReaderCpu<hclVolumeConstraintMx
   float fStack_c0;
   float fStack_bc;
   
-  _Var1 = (param_1->m_translation).m_quad;
+  _Var1 = (instanceTransform->m_translation).m_quad;
   uVar30 = *(uint *)&(this->m_frameBatchDatas).field_0x8;
   _local_1b8 = g_vectorfConstants[0x26];
   _local_158 = g_vectorfConstants[0x26];
@@ -476,10 +478,10 @@ _calculateBatchesOptimalRigidTransform<hclMxBatchReaderCpu<hclVolumeConstraintMx
       do {
         uVar28 = (ulonglong)(uVar30 * 4);
         auVar24 = vsubps_avx((undefined1  [16])
-                             param_3[*(ushort *)(lVar26 + 0x100 + (ulonglong)(uVar30 * 4) * 2)].
+                             positionsIn[*(ushort *)(lVar26 + 0x100 + (ulonglong)(uVar30 * 4) * 2)].
                              m_quad,(undefined1  [16])_Var1);
         auVar25 = vsubps_avx((undefined1  [16])
-                             param_3[*(ushort *)(lVar26 + 0x102 + uVar28 * 2)].m_quad,
+                             positionsIn[*(ushort *)(lVar26 + 0x102 + uVar28 * 2)].m_quad,
                              (undefined1  [16])_Var1);
         pauVar27 = (undefined1 (*) [16])(uVar28 * 0x10 + lVar26);
         auVar2 = *pauVar27;
@@ -493,14 +495,14 @@ _calculateBatchesOptimalRigidTransform<hclMxBatchReaderCpu<hclVolumeConstraintMx
         auVar18 = vshufps_avx(auVar4,auVar4,0x55);
         auVar19 = vshufps_avx(auVar5,auVar5,0xaa);
         auVar5 = vsubps_avx((undefined1  [16])
-                            param_3[*(ushort *)(lVar26 + 0x104 + uVar28 * 2)].m_quad,
+                            positionsIn[*(ushort *)(lVar26 + 0x104 + uVar28 * 2)].m_quad,
                             (undefined1  [16])_Var1);
         local_c8 = auVar5._0_4_;
         fStack_c4 = auVar5._4_4_;
         fStack_c0 = auVar5._8_4_;
         fStack_bc = auVar5._12_4_;
         auVar5 = vsubps_avx((undefined1  [16])
-                            param_3[*(ushort *)(lVar26 + 0x106 + uVar28 * 2)].m_quad,
+                            positionsIn[*(ushort *)(lVar26 + 0x106 + uVar28 * 2)].m_quad,
                             (undefined1  [16])_Var1);
         auVar20 = vshufps_avx(auVar3,auVar3,0);
         fVar6 = auVar25._0_4_;
@@ -613,27 +615,30 @@ _calculateBatchesOptimalRigidTransform<hclMxBatchReaderCpu<hclVolumeConstraintMx
     _Var48._8_4_ = fStack_f0 + fStack_100 + fStack_110 + fStack_120;
     _Var48._12_4_ = fStack_ec + fStack_fc + fStack_10c + fStack_11c;
   }
-  fVar6 = (param_2->m_col0).m_quad.m128_f32[1];
-  fVar7 = (param_2->m_col0).m_quad.m128_f32[2];
-  fVar8 = (param_2->m_col0).m_quad.m128_f32[3];
-  (param_2->m_col0).m_quad.m128_f32[0] = _Var36.m128_f32[0] + (param_2->m_col0).m_quad.m128_f32[0];
-  (param_2->m_col0).m_quad.m128_f32[1] = _Var36.m128_f32[1] + fVar6;
-  (param_2->m_col0).m_quad.m128_f32[2] = _Var36.m128_f32[2] + fVar7;
-  (param_2->m_col0).m_quad.m128_f32[3] = _Var36.m128_f32[3] + fVar8;
-  fVar6 = (param_2->m_col1).m_quad.m128_f32[1];
-  fVar7 = (param_2->m_col1).m_quad.m128_f32[2];
-  fVar8 = (param_2->m_col1).m_quad.m128_f32[3];
-  (param_2->m_col1).m_quad.m128_f32[0] = _Var49.m128_f32[0] + (param_2->m_col1).m_quad.m128_f32[0];
-  (param_2->m_col1).m_quad.m128_f32[1] = _Var49.m128_f32[1] + fVar6;
-  (param_2->m_col1).m_quad.m128_f32[2] = _Var49.m128_f32[2] + fVar7;
-  (param_2->m_col1).m_quad.m128_f32[3] = _Var49.m128_f32[3] + fVar8;
-  fVar6 = (param_2->m_col2).m_quad.m128_f32[1];
-  fVar7 = (param_2->m_col2).m_quad.m128_f32[2];
-  fVar8 = (param_2->m_col2).m_quad.m128_f32[3];
-  (param_2->m_col2).m_quad.m128_f32[0] = _Var48.m128_f32[0] + (param_2->m_col2).m_quad.m128_f32[0];
-  (param_2->m_col2).m_quad.m128_f32[1] = _Var48.m128_f32[1] + fVar6;
-  (param_2->m_col2).m_quad.m128_f32[2] = _Var48.m128_f32[2] + fVar7;
-  (param_2->m_col2).m_quad.m128_f32[3] = _Var48.m128_f32[3] + fVar8;
+  fVar6 = (rigidTransform->m_col0).m_quad.m128_f32[1];
+  fVar7 = (rigidTransform->m_col0).m_quad.m128_f32[2];
+  fVar8 = (rigidTransform->m_col0).m_quad.m128_f32[3];
+  (rigidTransform->m_col0).m_quad.m128_f32[0] =
+       _Var36.m128_f32[0] + (rigidTransform->m_col0).m_quad.m128_f32[0];
+  (rigidTransform->m_col0).m_quad.m128_f32[1] = _Var36.m128_f32[1] + fVar6;
+  (rigidTransform->m_col0).m_quad.m128_f32[2] = _Var36.m128_f32[2] + fVar7;
+  (rigidTransform->m_col0).m_quad.m128_f32[3] = _Var36.m128_f32[3] + fVar8;
+  fVar6 = (rigidTransform->m_col1).m_quad.m128_f32[1];
+  fVar7 = (rigidTransform->m_col1).m_quad.m128_f32[2];
+  fVar8 = (rigidTransform->m_col1).m_quad.m128_f32[3];
+  (rigidTransform->m_col1).m_quad.m128_f32[0] =
+       _Var49.m128_f32[0] + (rigidTransform->m_col1).m_quad.m128_f32[0];
+  (rigidTransform->m_col1).m_quad.m128_f32[1] = _Var49.m128_f32[1] + fVar6;
+  (rigidTransform->m_col1).m_quad.m128_f32[2] = _Var49.m128_f32[2] + fVar7;
+  (rigidTransform->m_col1).m_quad.m128_f32[3] = _Var49.m128_f32[3] + fVar8;
+  fVar6 = (rigidTransform->m_col2).m_quad.m128_f32[1];
+  fVar7 = (rigidTransform->m_col2).m_quad.m128_f32[2];
+  fVar8 = (rigidTransform->m_col2).m_quad.m128_f32[3];
+  (rigidTransform->m_col2).m_quad.m128_f32[0] =
+       _Var48.m128_f32[0] + (rigidTransform->m_col2).m_quad.m128_f32[0];
+  (rigidTransform->m_col2).m_quad.m128_f32[1] = _Var48.m128_f32[1] + fVar6;
+  (rigidTransform->m_col2).m_quad.m128_f32[2] = _Var48.m128_f32[2] + fVar7;
+  (rigidTransform->m_col2).m_quad.m128_f32[3] = _Var48.m128_f32[3] + fVar8;
   return;
 }
 
@@ -649,8 +654,8 @@ _calculateBatchesOptimalRigidTransform<hclMxBatchReaderCpu<hclVolumeConstraintMx
 
 void __thiscall
 hclVolumeConstraintMx::_extractFrameRotation
-          (hclVolumeConstraintMx *this,hkTransformf *param_1,hkMatrix3Impl<float> *param_2,
-          hkMatrix3Impl<float> *param_3)
+          (hclVolumeConstraintMx *this,hkTransformf *instanceTransform,
+          hkMatrix3Impl<float> *rigidTransform,hkMatrix3Impl<float> *cachedEigenVec)
 
 {
   uint uVar1;
@@ -718,18 +723,18 @@ hclVolumeConstraintMx::_extractFrameRotation
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_208;
-  local_188.m128_u64[0] = (param_2->m_col0).m_quad.m128_u64[0];
-  local_188.m128_u64[1] = (param_2->m_col0).m_quad.m128_u64[1];
-  uStack_178 = (param_2->m_col1).m_quad.m128_u64[0];
-  uStack_170 = (param_2->m_col1).m_quad.m128_u64[1];
-  local_168 = (param_2->m_col2).m_quad.m128_u64[0];
-  uStack_160 = (param_2->m_col2).m_quad.m128_u64[1];
+  local_188.m128_u64[0] = (rigidTransform->m_col0).m_quad.m128_u64[0];
+  local_188.m128_u64[1] = (rigidTransform->m_col0).m_quad.m128_u64[1];
+  uStack_178 = (rigidTransform->m_col1).m_quad.m128_u64[0];
+  uStack_170 = (rigidTransform->m_col1).m_quad.m128_u64[1];
+  local_168 = (rigidTransform->m_col2).m_quad.m128_u64[0];
+  uStack_160 = (rigidTransform->m_col2).m_quad.m128_u64[1];
   auVar27 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x26]);
   hkMatrix3Impl<float>::transpose((hkMatrix3Impl<float> *)&local_188);
-  hkMatrix3Impl<float>::setMul(&local_c8,(hkMatrix3Impl<float> *)&local_188,param_2);
+  hkMatrix3Impl<float>::setMul(&local_c8,(hkMatrix3Impl<float> *)&local_188,rigidTransform);
   hkMatrix3Impl<float>::diagonalizeSymmetricWarmStart
-            (&local_c8,(hkMatrix3Impl<float> *)local_1d8,&param_3->m_col0,(int)local_198,2.8026e-44)
-  ;
+            (&local_c8,(hkMatrix3Impl<float> *)local_1d8,&cachedEigenVec->m_col0,(int)local_198,
+             2.8026e-44);
   fVar25 = ABS((float)local_198._0_4_);
   fVar26 = ABS((float)local_198._4_4_);
   local_198 = local_198 & 0x7fffffff7fffffff;
@@ -746,10 +751,10 @@ hclVolumeConstraintMx::_extractFrameRotation
   auVar16._8_4_ = fStack_190 * fVar23 * fVar23;
   auVar16._12_4_ = fStack_18c * fVar24 * fVar24;
   auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar16);
-  local_158.m128_u64[0] = (param_3->m_col0).m_quad.m128_u64[0];
-  local_158.m128_u64[1] = (param_3->m_col0).m_quad.m128_u64[1];
-  uStack_148 = (param_3->m_col1).m_quad.m128_u64[0];
-  uStack_140 = (param_3->m_col1).m_quad.m128_u64[1];
+  local_158.m128_u64[0] = (cachedEigenVec->m_col0).m_quad.m128_u64[0];
+  local_158.m128_u64[1] = (cachedEigenVec->m_col0).m_quad.m128_u64[1];
+  uStack_148 = (cachedEigenVec->m_col1).m_quad.m128_u64[0];
+  uStack_140 = (cachedEigenVec->m_col1).m_quad.m128_u64[1];
   local_108 = (float)(~auVar5._0_4_ & (uint)(auVar7._0_4_ * fVar20 * (float)0x3f000000 * fVar25)) +
               auVar27._0_4_;
   fStack_104 = (float)(~auVar5._4_4_ & (uint)(auVar7._4_4_ * fVar22 * (float)0x3f000000 * fVar26)) +
@@ -772,14 +777,14 @@ hclVolumeConstraintMx::_extractFrameRotation
   fStack_104 = fStack_104 * g_vectorfConstants[0x22].m128_f32[1];
   fStack_100 = fStack_100 * g_vectorfConstants[0x22].m128_f32[2];
   fStack_fc = fStack_fc * g_vectorfConstants[0x22].m128_f32[3];
-  local_138 = (param_3->m_col2).m_quad.m128_u64[0];
-  uStack_130 = (param_3->m_col2).m_quad.m128_u64[1];
+  local_138 = (cachedEigenVec->m_col2).m_quad.m128_u64[0];
+  uStack_130 = (cachedEigenVec->m_col2).m_quad.m128_u64[1];
   hkMatrix3Impl<float>::transpose((hkMatrix3Impl<float> *)&local_158);
   hkMatrix3Impl<float>::setMul
             ((hkMatrix3Impl<float> *)(local_1d8 + 0x10),(hkMatrix3Impl<float> *)&local_128,
              (hkMatrix3Impl<float> *)&local_158);
   hkMatrix3Impl<float>::setMul
-            ((hkMatrix3Impl<float> *)(local_1d8 + 0x10),param_3,
+            ((hkMatrix3Impl<float> *)(local_1d8 + 0x10),cachedEigenVec,
              (hkMatrix3Impl<float> *)(local_1d8 + 0x10));
   auVar6._4_4_ = local_1d8._20_4_;
   auVar6._0_4_ = local_1d8._16_4_;
@@ -875,13 +880,14 @@ hclVolumeConstraintMx::_extractFrameRotation
   fStack_1a0 = (float)((uint)(auVar5._8_4_ * fVar23) & uVar3);
   fStack_19c = (float)((uint)(auVar5._12_4_ * fVar24) & uVar4);
   hkMatrix3Impl<float>::setMul
-            ((hkMatrix3Impl<float> *)&local_f8,param_2,(hkMatrix3Impl<float> *)(local_1d8 + 0x10));
-  *(ulong64 *)&param_1->m_rotation = local_f8.m128_u64[0];
-  *(ulong64 *)&(param_1->m_rotation).field_0x8 = local_f8.m128_u64[1];
-  *(undefined8 *)&(param_1->m_rotation).field_0x10 = uStack_e8;
-  *(undefined8 *)&(param_1->m_rotation).field_0x18 = uStack_e0;
-  *(undefined8 *)&(param_1->m_rotation).field_0x20 = local_d8;
-  *(undefined8 *)&(param_1->m_rotation).field_0x28 = uStack_d0;
+            ((hkMatrix3Impl<float> *)&local_f8,rigidTransform,
+             (hkMatrix3Impl<float> *)(local_1d8 + 0x10));
+  *(ulong64 *)&instanceTransform->m_rotation = local_f8.m128_u64[0];
+  *(ulong64 *)&(instanceTransform->m_rotation).field_0x8 = local_f8.m128_u64[1];
+  *(undefined8 *)&(instanceTransform->m_rotation).field_0x10 = uStack_e8;
+  *(undefined8 *)&(instanceTransform->m_rotation).field_0x18 = uStack_e0;
+  *(undefined8 *)&(instanceTransform->m_rotation).field_0x20 = local_d8;
+  *(undefined8 *)&(instanceTransform->m_rotation).field_0x28 = uStack_d0;
   return;
 }
 
@@ -891,8 +897,8 @@ hclVolumeConstraintMx::_extractFrameRotation
 void __thiscall
 hclVolumeConstraintMx::
 _applyBatchesForces<hclMxBatchReaderCpu<hclVolumeConstraintMx::ApplyBatchData>_>
-          (hclVolumeConstraintMx *this,hkTransformf *param_1,hkVector4f *param_2,
-          hkSimdFloat32 *param_3)
+          (hclVolumeConstraintMx *this,hkTransformf *instanceTransform,hkVector4f *positionsInOut,
+          hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -941,22 +947,22 @@ _applyBatchesForces<hclMxBatchReaderCpu<hclVolumeConstraintMx::ApplyBatchData>_>
     do {
       uVar32 = 0;
       do {
-        fVar9 = (param_1->m_translation).m_quad.m128_f32[0];
-        fVar10 = (param_1->m_translation).m_quad.m128_f32[1];
-        fVar11 = (param_1->m_translation).m_quad.m128_f32[2];
-        fVar12 = (param_1->m_translation).m_quad.m128_f32[3];
-        fVar13 = *(float *)&param_1->m_rotation;
-        fVar14 = *(float *)&(param_1->m_rotation).field_0x4;
-        fVar15 = *(float *)&(param_1->m_rotation).field_0x8;
-        fVar16 = *(float *)&(param_1->m_rotation).field_0xc;
-        fVar17 = *(float *)&(param_1->m_rotation).field_0x10;
-        fVar18 = *(float *)&(param_1->m_rotation).field_0x14;
-        fVar19 = *(float *)&(param_1->m_rotation).field_0x18;
-        fVar20 = *(float *)&(param_1->m_rotation).field_0x1c;
-        fVar21 = *(float *)&(param_1->m_rotation).field_0x20;
-        fVar22 = *(float *)&(param_1->m_rotation).field_0x24;
-        fVar23 = *(float *)&(param_1->m_rotation).field_0x28;
-        fVar24 = *(float *)&(param_1->m_rotation).field_0x2c;
+        fVar9 = (instanceTransform->m_translation).m_quad.m128_f32[0];
+        fVar10 = (instanceTransform->m_translation).m_quad.m128_f32[1];
+        fVar11 = (instanceTransform->m_translation).m_quad.m128_f32[2];
+        fVar12 = (instanceTransform->m_translation).m_quad.m128_f32[3];
+        fVar13 = *(float *)&instanceTransform->m_rotation;
+        fVar14 = *(float *)&(instanceTransform->m_rotation).field_0x4;
+        fVar15 = *(float *)&(instanceTransform->m_rotation).field_0x8;
+        fVar16 = *(float *)&(instanceTransform->m_rotation).field_0xc;
+        fVar17 = *(float *)&(instanceTransform->m_rotation).field_0x10;
+        fVar18 = *(float *)&(instanceTransform->m_rotation).field_0x14;
+        fVar19 = *(float *)&(instanceTransform->m_rotation).field_0x18;
+        fVar20 = *(float *)&(instanceTransform->m_rotation).field_0x1c;
+        fVar21 = *(float *)&(instanceTransform->m_rotation).field_0x20;
+        fVar22 = *(float *)&(instanceTransform->m_rotation).field_0x24;
+        fVar23 = *(float *)&(instanceTransform->m_rotation).field_0x28;
+        fVar24 = *(float *)&(instanceTransform->m_rotation).field_0x2c;
         uVar26 = uVar32 * 4;
         uVar7 = *(ushort *)(lVar25 + 0x100 + (ulonglong)uVar26 * 2);
         uVar27 = (ulonglong)uVar26;
@@ -970,10 +976,10 @@ _applyBatchesForces<hclMxBatchReaderCpu<hclVolumeConstraintMx::ApplyBatchData>_>
         auVar6 = pauVar31[2];
         auVar33 = pauVar31[3];
         auVar8 = vshufps_avx(auVar4,auVar4,0x55);
-        auVar37._0_4_ = *pfVar3 * (param_3->m_real).m128_f32[0];
-        auVar37._4_4_ = pfVar3[1] * (param_3->m_real).m128_f32[1];
-        auVar37._8_4_ = pfVar3[2] * (param_3->m_real).m128_f32[2];
-        auVar37._12_4_ = pfVar3[3] * (param_3->m_real).m128_f32[3];
+        auVar37._0_4_ = *pfVar3 * (constraintStiffness->m_real).m128_f32[0];
+        auVar37._4_4_ = pfVar3[1] * (constraintStiffness->m_real).m128_f32[1];
+        auVar37._8_4_ = pfVar3[2] * (constraintStiffness->m_real).m128_f32[2];
+        auVar37._12_4_ = pfVar3[3] * (constraintStiffness->m_real).m128_f32[3];
         auVar35 = vshufps_avx(auVar4,auVar4,0);
         auVar4 = vshufps_avx(auVar4,auVar4,0xaa);
         auVar36._0_4_ =
@@ -1008,9 +1014,9 @@ _applyBatchesForces<hclMxBatchReaderCpu<hclVolumeConstraintMx::ApplyBatchData>_>
              auVar4._12_4_ * fVar16 + fVar12 + auVar5._12_4_ * fVar20 + auVar6._12_4_ * fVar24;
         auVar4 = vshufps_avx(auVar33,auVar33,0);
         auVar5 = vshufps_avx(auVar33,auVar33,0x55);
-        auVar8 = vsubps_avx(auVar36,(undefined1  [16])param_2[uVar7].m_quad);
+        auVar8 = vsubps_avx(auVar36,(undefined1  [16])positionsInOut[uVar7].m_quad);
         auVar6 = vshufps_avx(auVar33,auVar33,0xaa);
-        auVar35 = vsubps_avx(auVar35,(undefined1  [16])param_2[uVar28].m_quad);
+        auVar35 = vsubps_avx(auVar35,(undefined1  [16])positionsInOut[uVar28].m_quad);
         auVar33._0_4_ =
              auVar4._0_4_ * fVar13 + fVar9 + auVar5._0_4_ * fVar17 + auVar6._0_4_ * fVar21;
         auVar33._4_4_ =
@@ -1020,47 +1026,47 @@ _applyBatchesForces<hclMxBatchReaderCpu<hclVolumeConstraintMx::ApplyBatchData>_>
         auVar33._12_4_ =
              auVar4._12_4_ * fVar16 + fVar12 + auVar5._12_4_ * fVar20 + auVar6._12_4_ * fVar24;
         auVar4 = vshufps_avx(auVar37,auVar37,0);
-        auVar34 = vsubps_avx(auVar34,(undefined1  [16])param_2[uVar29].m_quad);
+        auVar34 = vsubps_avx(auVar34,(undefined1  [16])positionsInOut[uVar29].m_quad);
         auVar5 = vshufps_avx(auVar37,auVar37,0xaa);
-        phVar1 = param_2 + uVar7;
+        phVar1 = positionsInOut + uVar7;
         fVar9 = (phVar1->m_quad).m128_f32[1];
         fVar10 = (phVar1->m_quad).m128_f32[2];
         fVar11 = (phVar1->m_quad).m128_f32[3];
-        phVar2 = param_2 + uVar29;
+        phVar2 = positionsInOut + uVar29;
         fVar12 = (phVar2->m_quad).m128_f32[0];
         fVar13 = (phVar2->m_quad).m128_f32[1];
         fVar14 = (phVar2->m_quad).m128_f32[2];
         fVar15 = (phVar2->m_quad).m128_f32[3];
         auVar6 = vshufps_avx(auVar37,auVar37,0x55);
-        auVar36 = vsubps_avx(auVar33,(undefined1  [16])param_2[uVar30].m_quad);
+        auVar36 = vsubps_avx(auVar33,(undefined1  [16])positionsInOut[uVar30].m_quad);
         auVar33 = vshufps_avx(auVar37,auVar37,0xff);
-        phVar2 = param_2 + uVar28;
+        phVar2 = positionsInOut + uVar28;
         fVar16 = (phVar2->m_quad).m128_f32[0];
         fVar17 = (phVar2->m_quad).m128_f32[1];
         fVar18 = (phVar2->m_quad).m128_f32[2];
         fVar19 = (phVar2->m_quad).m128_f32[3];
-        phVar2 = param_2 + uVar30;
+        phVar2 = positionsInOut + uVar30;
         fVar20 = (phVar2->m_quad).m128_f32[0];
         fVar21 = (phVar2->m_quad).m128_f32[1];
         fVar22 = (phVar2->m_quad).m128_f32[2];
         fVar23 = (phVar2->m_quad).m128_f32[3];
         uVar32 = uVar32 + 1;
-        phVar2 = param_2 + uVar7;
+        phVar2 = positionsInOut + uVar7;
         (phVar2->m_quad).m128_f32[0] = auVar8._0_4_ * auVar4._0_4_ + (phVar1->m_quad).m128_f32[0];
         (phVar2->m_quad).m128_f32[1] = auVar8._4_4_ * auVar4._4_4_ + fVar9;
         (phVar2->m_quad).m128_f32[2] = auVar8._8_4_ * auVar4._8_4_ + fVar10;
         (phVar2->m_quad).m128_f32[3] = auVar8._12_4_ * auVar4._12_4_ + fVar11;
-        phVar1 = param_2 + uVar28;
+        phVar1 = positionsInOut + uVar28;
         (phVar1->m_quad).m128_f32[0] = auVar35._0_4_ * auVar6._0_4_ + fVar16;
         (phVar1->m_quad).m128_f32[1] = auVar35._4_4_ * auVar6._4_4_ + fVar17;
         (phVar1->m_quad).m128_f32[2] = auVar35._8_4_ * auVar6._8_4_ + fVar18;
         (phVar1->m_quad).m128_f32[3] = auVar35._12_4_ * auVar6._12_4_ + fVar19;
-        phVar1 = param_2 + uVar29;
+        phVar1 = positionsInOut + uVar29;
         (phVar1->m_quad).m128_f32[0] = auVar34._0_4_ * auVar5._0_4_ + fVar12;
         (phVar1->m_quad).m128_f32[1] = auVar34._4_4_ * auVar5._4_4_ + fVar13;
         (phVar1->m_quad).m128_f32[2] = auVar34._8_4_ * auVar5._8_4_ + fVar14;
         (phVar1->m_quad).m128_f32[3] = auVar34._12_4_ * auVar5._12_4_ + fVar15;
-        phVar1 = param_2 + uVar30;
+        phVar1 = positionsInOut + uVar30;
         (phVar1->m_quad).m128_f32[0] = auVar36._0_4_ * auVar33._0_4_ + fVar20;
         (phVar1->m_quad).m128_f32[1] = auVar36._4_4_ * auVar33._4_4_ + fVar21;
         (phVar1->m_quad).m128_f32[2] = auVar36._8_4_ * auVar33._8_4_ + fVar22;

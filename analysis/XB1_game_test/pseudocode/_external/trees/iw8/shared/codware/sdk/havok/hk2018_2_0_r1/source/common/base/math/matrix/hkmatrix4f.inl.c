@@ -2,37 +2,37 @@
 
 // 142B70EE0  getColumn  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:10)
 
-hkVector4f * __thiscall hkMatrix4Impl<float>::getColumn(hkMatrix4Impl<float> *this,int param_1)
+hkVector4f * __thiscall hkMatrix4Impl<float>::getColumn(hkMatrix4Impl<float> *this,int x)
 
 {
-  return &this->m_col0 + param_1;
+  return &this->m_col0 + x;
 }
 
 
 // 142B70F00  getColumn  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:10)
 
-hkVector4d * __thiscall hkMatrix4Impl<double>::getColumn(hkMatrix4Impl<double> *this,int param_1)
+hkVector4d * __thiscall hkMatrix4Impl<double>::getColumn(hkMatrix4Impl<double> *this,int x)
 
 {
-  return &this->m_col0 + param_1;
+  return &this->m_col0 + x;
 }
 
 
 // 142B70ED0  getColumn  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:15)
 
-hkVector4f * __thiscall hkMatrix4Impl<float>::getColumn(hkMatrix4Impl<float> *this,int param_1)
+hkVector4f * __thiscall hkMatrix4Impl<float>::getColumn(hkMatrix4Impl<float> *this,int x)
 
 {
-  return &this->m_col0 + param_1;
+  return &this->m_col0 + x;
 }
 
 
 // 142B70EF0  getColumn  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:15)
 
-hkVector4d * __thiscall hkMatrix4Impl<double>::getColumn(hkMatrix4Impl<double> *this,int param_1)
+hkVector4d * __thiscall hkMatrix4Impl<double>::getColumn(hkMatrix4Impl<double> *this,int x)
 
 {
-  return &this->m_col0 + param_1;
+  return &this->m_col0 + x;
 }
 
 
@@ -165,7 +165,7 @@ bool __thiscall hkMatrix4Impl<double>::isOk(hkMatrix4Impl<double> *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __cdecl hkMatrix4Impl<float>::operator_new(ulong64 param_1)
+void * __cdecl hkMatrix4Impl<float>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -177,18 +177,17 @@ void * __cdecl hkMatrix4Impl<float>::operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000142b7056e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
 
 // 142B70580  operator_new  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.h:27)
 
-void * __cdecl hkMatrix4Impl<float>::operator_new(ulong64 param_1,void *param_2)
+void * __cdecl hkMatrix4Impl<float>::operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -196,7 +195,7 @@ void * __cdecl hkMatrix4Impl<float>::operator_new(ulong64 param_1,void *param_2)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __cdecl hkMatrix4Impl<double>::operator_new(ulong64 param_1)
+void * __cdecl hkMatrix4Impl<double>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -208,24 +207,23 @@ void * __cdecl hkMatrix4Impl<double>::operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000142b705be. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
 
 // 142B705D0  operator_new  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.h:27)
 
-void * __cdecl hkMatrix4Impl<double>::operator_new(ulong64 param_1,void *param_2)
+void * __cdecl hkMatrix4Impl<double>::operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
 // 142B705E0  operator_delete  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.h:27)
 
-void __cdecl hkMatrix4Impl<float>::operator_delete(void *param_1,void *param_2)
+void __cdecl hkMatrix4Impl<float>::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -236,17 +234,17 @@ void __cdecl hkMatrix4Impl<float>::operator_delete(void *param_1,void *param_2)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkMatrix4Impl<float>::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl hkMatrix4Impl<float>::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -254,7 +252,7 @@ void __cdecl hkMatrix4Impl<float>::operator_delete(void *param_1,ulong64 param_2
 
 // 142B70650  operator_delete  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.h:27)
 
-void __cdecl hkMatrix4Impl<double>::operator_delete(void *param_1,void *param_2)
+void __cdecl hkMatrix4Impl<double>::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -265,17 +263,17 @@ void __cdecl hkMatrix4Impl<double>::operator_delete(void *param_1,void *param_2)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkMatrix4Impl<double>::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl hkMatrix4Impl<double>::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -283,7 +281,7 @@ void __cdecl hkMatrix4Impl<double>::operator_delete(void *param_1,ulong64 param_
 
 // 142B707C0  operator_new[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.h:27)
 
-void * __cdecl hkMatrix4Impl<float>::operator_new__(ulong64 param_1,void *param_2)
+void * __cdecl hkMatrix4Impl<float>::operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -297,7 +295,7 @@ void * __cdecl hkMatrix4Impl<float>::operator_new__(ulong64 param_1,void *param_
 
 // 142B707D0  operator_new[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.h:27)
 
-void * __cdecl hkMatrix4Impl<double>::operator_new__(ulong64 param_1,void *param_2)
+void * __cdecl hkMatrix4Impl<double>::operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -311,7 +309,7 @@ void * __cdecl hkMatrix4Impl<double>::operator_new__(ulong64 param_1,void *param
 
 // 142B707E0  operator_delete[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.h:27)
 
-void __cdecl hkMatrix4Impl<float>::operator_delete__(void *param_1,void *param_2)
+void __cdecl hkMatrix4Impl<float>::operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -324,7 +322,7 @@ void __cdecl hkMatrix4Impl<float>::operator_delete__(void *param_1,void *param_2
 
 // 142B707F0  operator_delete[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.h:27)
 
-void __cdecl hkMatrix4Impl<double>::operator_delete__(void *param_1,void *param_2)
+void __cdecl hkMatrix4Impl<double>::operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -340,7 +338,7 @@ void __cdecl hkMatrix4Impl<double>::operator_delete__(void *param_1,void *param_
 
 hkResult __thiscall
 hkMatrix4Impl<float>::setInverse
-          (hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1,hkSimdFloat32 *param_2)
+          (hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *m,hkSimdFloat32 *eps)
 
 {
   hkSimdFloat32 hVar1;
@@ -386,12 +384,11 @@ hkMatrix4Impl<float>::setInverse
   auVar7 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
   auVar18 = vblendps_avx((undefined1  [16])0x0,auVar7,5);
                     /* WARNING: Load size is inaccurate */
-  hVar1.m_real = *(__m128 *)param_2[1].m_real.m128_f32;
+  hVar1.m_real = *(__m128 *)eps[1].m_real.m128_f32;
   auVar17 = vblendps_avx((undefined1  [16])0x0,auVar7,10);
                     /* WARNING: Load size is inaccurate */
-  hVar2.m_real = *(__m128 *)param_2[3].m_real.m128_f32;
-  auVar24 = vshufps_avx((undefined1  [16])param_2[2].m_real,(undefined1  [16])param_2[2].m_real,0x39
-                       );
+  hVar2.m_real = *(__m128 *)eps[3].m_real.m128_f32;
+  auVar24 = vshufps_avx((undefined1  [16])eps[2].m_real,(undefined1  [16])eps[2].m_real,0x39);
   fVar34 = auVar24._0_4_;
   auVar26._0_4_ = fVar34 * hVar2.m_real._0_4_;
   fVar35 = auVar24._4_4_;
@@ -428,7 +425,7 @@ hkMatrix4Impl<float>::setInverse
            auVar26._8_4_ * auVar38._8_4_;
   fVar29 = auVar7._12_4_ * auVar32._12_4_ + auVar10._12_4_ * auVar22._12_4_ +
            auVar26._12_4_ * auVar38._12_4_;
-  auVar7 = *(undefined1 (*) [16])(param_2->m_real).m128_f32;
+  auVar7 = *(undefined1 (*) [16])(eps->m_real).m128_f32;
   auVar18 = vpsrld_avx(auVar18,0x1f);
   auVar38 = vpslld_avx(auVar18,0x1f);
   uVar13 = auVar38._0_4_;
@@ -545,12 +542,12 @@ hkMatrix4Impl<float>::setInverse
     _Var9 = (__m128)vshufps_avx(auVar18,auVar7,0x88);
     (this->m_col3).m_quad = _Var8;
     (this->m_col2).m_quad = _Var9;
-    (param_1->m_col0).m_quad.m128_f32[0] = 0.0;
+    (m->m_col0).m_quad.m128_f32[0] = 0.0;
   }
   else {
-    (param_1->m_col0).m_quad.m128_f32[0] = -3.68059e-40;
+    (m->m_col0).m_quad.m128_f32[0] = -3.68059e-40;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)m;
 }
 
 
@@ -559,7 +556,7 @@ hkMatrix4Impl<float>::setInverse
 
 hkResult __thiscall
 hkMatrix4Impl<double>::setInverse
-          (hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1,hkSimdDouble64 *param_2)
+          (hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *m,hkSimdDouble64 *eps)
 
 {
   undefined1 auVar1 [16];
@@ -629,9 +626,9 @@ hkMatrix4Impl<double>::setInverse
   auVar24 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
   auVar23 = vblendpd_avx(ZEXT816(0),auVar24,1);
   auVar30 = vblendpd_avx(ZEXT816(0),auVar24,2);
-  auVar2 = *(undefined1 (*) [32])(param_2 + 6);
-  auVar24 = *(undefined1 (*) [16])param_2[4].m_real.m128d_f64;
-  auVar1 = *(undefined1 (*) [16])param_2[5].m_real.m128d_f64;
+  auVar2 = *(undefined1 (*) [32])(eps + 6);
+  auVar24 = *(undefined1 (*) [16])eps[4].m_real.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])eps[5].m_real.m128d_f64;
   auVar9 = vshufpd_avx(auVar1,auVar24,1);
   auVar31 = vshufpd_avx(auVar24,auVar1,1);
   dVar3 = auVar31._0_8_;
@@ -660,7 +657,7 @@ hkMatrix4Impl<double>::setInverse
   auVar48 = vsubpd_avx(auVar29,auVar32);
   auVar29 = vsubpd_avx(auVar32,auVar29);
   auVar24 = vshufpd_avx(auVar42,auVar39,1);
-  auVar2 = *(undefined1 (*) [32])(param_2 + 2);
+  auVar2 = *(undefined1 (*) [32])(eps + 2);
   auVar32 = vsubpd_avx(auVar22,auVar24);
   auVar24 = vshufpd_avx(auVar2._0_16_,auVar2._16_16_,1);
   auVar35 = vsubpd_avx(auVar35,auVar1);
@@ -671,8 +668,8 @@ hkMatrix4Impl<double>::setInverse
   dVar8 = auVar24._8_8_;
   dVar21 = auVar32._0_8_ * dVar41 + auVar48._0_8_ * auVar2._16_8_ + auVar44._0_8_ * dVar38;
   dVar25 = auVar32._8_8_ * dVar8 + auVar48._8_8_ * auVar2._24_8_ + auVar44._8_8_ * dVar7;
-  auVar24 = *(undefined1 (*) [16])param_2[1].m_real.m128d_f64;
-  auVar1 = *(undefined1 (*) [16])(param_2->m_real).m128d_f64;
+  auVar24 = *(undefined1 (*) [16])eps[1].m_real.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(eps->m_real).m128d_f64;
   dVar46 = auVar35._0_8_ * dVar38 + auVar29._0_8_ * auVar2._0_8_ + auVar11._0_8_ * dVar41;
   dVar49 = auVar35._8_8_ * dVar7 + auVar29._8_8_ * auVar2._8_8_ + auVar11._8_8_ * dVar8;
   auVar22 = vpsrlq_avx(auVar23,0x3f);
@@ -706,14 +703,14 @@ hkMatrix4Impl<double>::setInverse
     auVar43._8_8_ = auVar2._24_8_ * dVar28;
     auVar22 = vshufpd_avx(auVar39,auVar42,1);
     auVar10 = vshufpd_avx(auVar42,auVar39,1);
-    auVar36._0_8_ = dVar26 * param_2[2].m_real.m128d_f64[0];
-    auVar36._8_8_ = dVar28 * param_2[2].m_real.m128d_f64[1];
+    auVar36._0_8_ = dVar26 * eps[2].m_real.m128d_f64[0];
+    auVar36._8_8_ = dVar28 * eps[2].m_real.m128d_f64[1];
     auVar24 = vpsrlq_avx(auVar30,0x3f);
     auVar33 = vpsllq_avx(auVar24,0x3f);
     auVar24 = vpsrlq_avx(auVar30,0x3f);
     auVar27 = vpsllq_avx(auVar24,0x3f);
-    auVar30._0_8_ = dVar47 * param_2[3].m_real.m128d_f64[0];
-    auVar30._8_8_ = dVar50 * param_2[3].m_real.m128d_f64[1];
+    auVar30._0_8_ = dVar47 * eps[3].m_real.m128d_f64[0];
+    auVar30._8_8_ = dVar50 * eps[3].m_real.m128d_f64[1];
     auVar24 = vshufpd_avx(auVar43,auVar40,1);
     auVar1 = vshufpd_avx(auVar40,auVar43,1);
     auVar37._0_8_ = dVar41 * dVar26;
@@ -721,13 +718,13 @@ hkMatrix4Impl<double>::setInverse
     auVar12 = vsubpd_avx(auVar24,auVar30);
     auVar24 = vshufpd_avx(auVar36,auVar30,1);
     auVar43 = vsubpd_avx(auVar43,auVar24);
-    auVar24 = *(undefined1 (*) [16])param_2[7].m_real.m128d_f64;
+    auVar24 = *(undefined1 (*) [16])eps[7].m_real.m128d_f64;
     auVar34._0_8_ = dVar38 * dVar47;
     auVar34._8_8_ = dVar7 * dVar50;
     auVar13 = vsubpd_avx(auVar1,auVar36);
     auVar1 = vshufpd_avx(auVar30,auVar36,1);
     auVar14 = vsubpd_avx(auVar40,auVar1);
-    auVar1 = *(undefined1 (*) [16])param_2[6].m_real.m128d_f64;
+    auVar1 = *(undefined1 (*) [16])eps[6].m_real.m128d_f64;
     auVar30 = vshufpd_avx(auVar24,auVar1,1);
     auVar1 = vshufpd_avx(auVar1,auVar24,1);
     auVar36 = vshufpd_avx(auVar1,auVar30,1);
@@ -835,34 +832,32 @@ hkMatrix4Impl<double>::setInverse
     (this->m_col2).m_quad.xy.m128d_f64[1] = (double)local_180._8_8_;
     (this->m_col2).m_quad.zw.m128d_f64[0] = dStack_170;
     (this->m_col2).m_quad.zw.m128d_f64[1] = dStack_168;
-    *(undefined4 *)(param_1->m_col0).m_quad.xy.m128d_f64 = 0;
+    *(undefined4 *)(m->m_col0).m_quad.xy.m128d_f64 = 0;
   }
   else {
-    *(undefined4 *)(param_1->m_col0).m_quad.xy.m128d_f64 = 0x80040200;
+    *(undefined4 *)(m->m_col0).m_quad.xy.m128d_f64 = 0x80040200;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)m;
 }
 
 
 // 142B730F0  setColumn  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:41)
 
-void __thiscall
-hkMatrix4Impl<float>::setColumn(hkMatrix4Impl<float> *this,int param_1,hkVector4f *param_2)
+void __thiscall hkMatrix4Impl<float>::setColumn(hkMatrix4Impl<float> *this,int x,hkVector4f *c)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (&this->m_col0)[param_1].m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
-  (&this->m_col0)[param_1].m_quad.m128_u64[1] = uVar1;
+  uVar1 = (c->m_quad).m128_u64[1];
+  (&this->m_col0)[x].m_quad.m128_u64[0] = (c->m_quad).m128_u64[0];
+  (&this->m_col0)[x].m_quad.m128_u64[1] = uVar1;
   return;
 }
 
 
 // 142B73110  setColumn  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:41)
 
-void __thiscall
-hkMatrix4Impl<double>::setColumn(hkMatrix4Impl<double> *this,int param_1,hkVector4d *param_2)
+void __thiscall hkMatrix4Impl<double>::setColumn(hkMatrix4Impl<double> *this,int x,hkVector4d *c)
 
 {
   hkVector4d *phVar1;
@@ -870,11 +865,11 @@ hkMatrix4Impl<double>::setColumn(hkMatrix4Impl<double> *this,int param_1,hkVecto
   double dVar3;
   double dVar4;
   
-  dVar2 = (param_2->m_quad).xy.m128d_f64[1];
-  dVar3 = (param_2->m_quad).zw.m128d_f64[0];
-  dVar4 = (param_2->m_quad).zw.m128d_f64[1];
-  phVar1 = &this->m_col0 + param_1;
-  (phVar1->m_quad).xy.m128d_f64[0] = (param_2->m_quad).xy.m128d_f64[0];
+  dVar2 = (c->m_quad).xy.m128d_f64[1];
+  dVar3 = (c->m_quad).zw.m128d_f64[0];
+  dVar4 = (c->m_quad).zw.m128d_f64[1];
+  phVar1 = &this->m_col0 + x;
+  (phVar1->m_quad).xy.m128d_f64[0] = (c->m_quad).xy.m128d_f64[0];
   (phVar1->m_quad).xy.m128d_f64[1] = dVar2;
   (phVar1->m_quad).zw.m128d_f64[0] = dVar3;
   (phVar1->m_quad).zw.m128d_f64[1] = dVar4;
@@ -884,47 +879,43 @@ hkMatrix4Impl<double>::setColumn(hkMatrix4Impl<double> *this,int param_1,hkVecto
 
 // 142B70720  operator()  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:47)
 
-float * __thiscall
-hkMatrix4Impl<float>::operator()(hkMatrix4Impl<float> *this,int param_1,int param_2)
+float * __thiscall hkMatrix4Impl<float>::operator()(hkMatrix4Impl<float> *this,int r,int c)
 
 {
-  return (float *)((longlong)&(&this->m_col0)[param_2].m_quad + (longlong)param_1 * 4);
+  return (float *)((longlong)&(&this->m_col0)[c].m_quad + (longlong)r * 4);
 }
 
 
 // 142B70760  operator()  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:47)
 
-double * __thiscall
-hkMatrix4Impl<double>::operator()(hkMatrix4Impl<double> *this,int param_1,int param_2)
+double * __thiscall hkMatrix4Impl<double>::operator()(hkMatrix4Impl<double> *this,int r,int c)
 
 {
-  if (param_1 < 2) {
-    return (&this->m_col0)[param_2].m_quad.xy.m128d_f64 + param_1;
+  if (r < 2) {
+    return (&this->m_col0)[c].m_quad.xy.m128d_f64 + r;
   }
-  return (&this->m_col0)[param_2].m_quad.zw.m128d_f64 + (param_1 + -2);
+  return (&this->m_col0)[c].m_quad.zw.m128d_f64 + (r + -2);
 }
 
 
 // 142B70740  operator()  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:52)
 
-float * __thiscall
-hkMatrix4Impl<float>::operator()(hkMatrix4Impl<float> *this,int param_1,int param_2)
+float * __thiscall hkMatrix4Impl<float>::operator()(hkMatrix4Impl<float> *this,int r,int c)
 
 {
-  return (float *)((longlong)&(&this->m_col0)[param_2].m_quad + (longlong)param_1 * 4);
+  return (float *)((longlong)&(&this->m_col0)[c].m_quad + (longlong)r * 4);
 }
 
 
 // 142B70790  operator()  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:52)
 
-double * __thiscall
-hkMatrix4Impl<double>::operator()(hkMatrix4Impl<double> *this,int param_1,int param_2)
+double * __thiscall hkMatrix4Impl<double>::operator()(hkMatrix4Impl<double> *this,int r,int c)
 
 {
-  if (param_1 < 2) {
-    return (&this->m_col0)[param_2].m_quad.xy.m128d_f64 + param_1;
+  if (r < 2) {
+    return (&this->m_col0)[c].m_quad.xy.m128d_f64 + r;
   }
-  return (&this->m_col0)[param_2].m_quad.zw.m128d_f64 + (param_1 + -2);
+  return (&this->m_col0)[c].m_quad.zw.m128d_f64 + (r + -2);
 }
 
 
@@ -932,8 +923,7 @@ hkMatrix4Impl<double>::operator()(hkMatrix4Impl<double> *this,int param_1,int pa
 
 void __thiscall
 hkMatrix4Impl<float>::setRows
-          (hkMatrix4Impl<float> *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hkMatrix4Impl<float> *this,hkVector4f *r0,hkVector4f *r1,hkVector4f *r2,hkVector4f *r3)
 
 {
   undefined1 auVar1 [16];
@@ -943,10 +933,10 @@ hkMatrix4Impl<float>::setRows
   __m128 _Var5;
   __m128 _Var6;
   
-  auVar1 = vshufps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])param_2->m_quad,0x44);
-  auVar2 = vshufps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])param_2->m_quad,0xee);
-  auVar3 = vshufps_avx((undefined1  [16])param_3->m_quad,(undefined1  [16])param_4->m_quad,0x44);
-  auVar4 = vshufps_avx((undefined1  [16])param_3->m_quad,(undefined1  [16])param_4->m_quad,0xee);
+  auVar1 = vshufps_avx((undefined1  [16])r0->m_quad,(undefined1  [16])r1->m_quad,0x44);
+  auVar2 = vshufps_avx((undefined1  [16])r0->m_quad,(undefined1  [16])r1->m_quad,0xee);
+  auVar3 = vshufps_avx((undefined1  [16])r2->m_quad,(undefined1  [16])r3->m_quad,0x44);
+  auVar4 = vshufps_avx((undefined1  [16])r2->m_quad,(undefined1  [16])r3->m_quad,0xee);
   _Var5 = (__m128)vshufps_avx(auVar1,auVar3,0x88);
   _Var6 = (__m128)vshufps_avx(auVar1,auVar3,0xdd);
   (this->m_col1).m_quad = _Var6;
@@ -963,8 +953,7 @@ hkMatrix4Impl<float>::setRows
 
 void __thiscall
 hkMatrix4Impl<double>::setRows
-          (hkMatrix4Impl<double> *this,hkVector4d *param_1,hkVector4d *param_2,hkVector4d *param_3,
-          hkVector4d *param_4)
+          (hkMatrix4Impl<double> *this,hkVector4d *r0,hkVector4d *r1,hkVector4d *r2,hkVector4d *r3)
 
 {
   undefined1 auVar1 [16];
@@ -990,18 +979,18 @@ hkMatrix4Impl<double>::setRows
   double dStack_30;
   double dStack_28;
   
-  _Var9 = (param_2->m_quad).xy;
-  _Var10 = (param_1->m_quad).xy;
+  _Var9 = (r1->m_quad).xy;
+  _Var10 = (r0->m_quad).xy;
   auVar1 = vunpckhpd_avx((undefined1  [16])_Var10.m128d_f64,(undefined1  [16])_Var9.m128d_f64);
   auVar5 = vunpcklpd_avx((undefined1  [16])_Var10.m128d_f64,(undefined1  [16])_Var9.m128d_f64);
-  _Stack_70 = (param_2->m_quad).zw;
-  _Stack_90 = (param_1->m_quad).zw;
-  _Var10 = (param_3->m_quad).zw;
-  _Var9 = (param_4->m_quad).zw;
+  _Stack_70 = (r1->m_quad).zw;
+  _Stack_90 = (r0->m_quad).zw;
+  _Var10 = (r2->m_quad).zw;
+  _Var9 = (r3->m_quad).zw;
   auVar2 = vunpckhpd_avx((undefined1  [16])_Var10.m128d_f64,(undefined1  [16])_Var9.m128d_f64);
   auVar6 = vunpcklpd_avx((undefined1  [16])_Var10.m128d_f64,(undefined1  [16])_Var9.m128d_f64);
-  local_60 = (param_3->m_quad).xy;
-  local_40 = (param_4->m_quad).xy;
+  local_60 = (r2->m_quad).xy;
+  local_40 = (r3->m_quad).xy;
   auVar7 = vunpcklpd_avx((undefined1  [16])local_60.m128d_f64,(undefined1  [16])local_40.m128d_f64);
   auVar3 = vunpckhpd_avx((undefined1  [16])local_60.m128d_f64,(undefined1  [16])local_40.m128d_f64);
   auVar4 = vunpckhpd_avx((undefined1  [16])_Stack_90.m128d_f64,(undefined1  [16])_Stack_70.m128d_f64
@@ -1074,8 +1063,7 @@ void __cdecl
 
 void __thiscall
 hkMatrix4Impl<float>::getRows
-          (hkMatrix4Impl<float> *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hkMatrix4Impl<float> *this,hkVector4f *r0,hkVector4f *r1,hkVector4f *r2,hkVector4f *r3)
 
 {
   __m128 _Var1;
@@ -1092,13 +1080,13 @@ hkMatrix4Impl<float>::getRows
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(this->m_col1).m_quad,0xee);
   auVar6 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])(this->m_col3).m_quad,0xee);
   _Var1 = (__m128)vshufps_avx(auVar3,auVar4,0x88);
-  param_1->m_quad = _Var1;
+  r0->m_quad = _Var1;
   _Var1 = (__m128)vshufps_avx(auVar3,auVar4,0xdd);
-  param_2->m_quad = _Var1;
+  r1->m_quad = _Var1;
   _Var1 = (__m128)vshufps_avx(auVar5,auVar6,0x88);
   _Var2 = (__m128)vshufps_avx(auVar5,auVar6,0xdd);
-  param_3->m_quad = _Var1;
-  param_4->m_quad = _Var2;
+  r2->m_quad = _Var1;
+  r3->m_quad = _Var2;
   return;
 }
 
@@ -1107,8 +1095,7 @@ hkMatrix4Impl<float>::getRows
 
 void __thiscall
 hkMatrix4Impl<double>::getRows
-          (hkMatrix4Impl<double> *this,hkVector4d *param_1,hkVector4d *param_2,hkVector4d *param_3,
-          hkVector4d *param_4)
+          (hkMatrix4Impl<double> *this,hkVector4d *r0,hkVector4d *r1,hkVector4d *r2,hkVector4d *r3)
 
 {
   hkQuadDouble64 hVar1;
@@ -1165,10 +1152,10 @@ hkMatrix4Impl<double>::getRows
   dStack_98 = auVar9._8_8_;
   _Stack_90.m128d_f64[0] = auVar11._0_8_;
   _Stack_90.m128d_f64[1] = auVar11._8_8_;
-  (param_1->m_quad).xy.m128d_f64[0] = local_a0;
-  (param_1->m_quad).xy.m128d_f64[1] = dStack_98;
-  (param_1->m_quad).zw.m128d_f64[0] = _Stack_90.m128d_f64[0];
-  (param_1->m_quad).zw.m128d_f64[1] = _Stack_90.m128d_f64[1];
+  (r0->m_quad).xy.m128d_f64[0] = local_a0;
+  (r0->m_quad).xy.m128d_f64[1] = dStack_98;
+  (r0->m_quad).zw.m128d_f64[0] = _Stack_90.m128d_f64[0];
+  (r0->m_quad).zw.m128d_f64[1] = _Stack_90.m128d_f64[1];
   local_60.m128d_f64[0] = auVar12._0_8_;
   local_60.m128d_f64[1] = auVar12._8_8_;
   dStack_50 = auVar10._0_8_;
@@ -1177,22 +1164,22 @@ hkMatrix4Impl<double>::getRows
   dStack_78 = auVar5._8_8_;
   _Stack_70.m128d_f64[0] = auVar7._0_8_;
   _Stack_70.m128d_f64[1] = auVar7._8_8_;
-  (param_2->m_quad).xy.m128d_f64[0] = local_80;
-  (param_2->m_quad).xy.m128d_f64[1] = dStack_78;
-  (param_2->m_quad).zw.m128d_f64[0] = _Stack_70.m128d_f64[0];
-  (param_2->m_quad).zw.m128d_f64[1] = _Stack_70.m128d_f64[1];
+  (r1->m_quad).xy.m128d_f64[0] = local_80;
+  (r1->m_quad).xy.m128d_f64[1] = dStack_78;
+  (r1->m_quad).zw.m128d_f64[0] = _Stack_70.m128d_f64[0];
+  (r1->m_quad).zw.m128d_f64[1] = _Stack_70.m128d_f64[1];
   local_40.m128d_f64[0] = auVar8._0_8_;
   local_40.m128d_f64[1] = auVar8._8_8_;
   dStack_30 = auVar6._0_8_;
   dStack_28 = auVar6._8_8_;
-  (param_3->m_quad).xy.m128d_f64[0] = local_60.m128d_f64[0];
-  (param_3->m_quad).xy.m128d_f64[1] = local_60.m128d_f64[1];
-  (param_3->m_quad).zw.m128d_f64[0] = dStack_50;
-  (param_3->m_quad).zw.m128d_f64[1] = dStack_48;
-  (param_4->m_quad).xy.m128d_f64[0] = local_40.m128d_f64[0];
-  (param_4->m_quad).xy.m128d_f64[1] = local_40.m128d_f64[1];
-  (param_4->m_quad).zw.m128d_f64[0] = dStack_30;
-  (param_4->m_quad).zw.m128d_f64[1] = dStack_28;
+  (r2->m_quad).xy.m128d_f64[0] = local_60.m128d_f64[0];
+  (r2->m_quad).xy.m128d_f64[1] = local_60.m128d_f64[1];
+  (r2->m_quad).zw.m128d_f64[0] = dStack_50;
+  (r2->m_quad).zw.m128d_f64[1] = dStack_48;
+  (r3->m_quad).xy.m128d_f64[0] = local_40.m128d_f64[0];
+  (r3->m_quad).xy.m128d_f64[1] = local_40.m128d_f64[1];
+  (r3->m_quad).zw.m128d_f64[0] = dStack_30;
+  (r3->m_quad).zw.m128d_f64[1] = dStack_28;
   return;
 }
 
@@ -1201,23 +1188,22 @@ hkMatrix4Impl<double>::getRows
 
 void __thiscall
 hkMatrix4Impl<float>::setCols
-          (hkMatrix4Impl<float> *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hkMatrix4Impl<float> *this,hkVector4f *c0,hkVector4f *c1,hkVector4f *c2,hkVector4f *c3)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_col0).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (c0->m_quad).m128_u64[1];
+  (this->m_col0).m_quad.m128_u64[0] = (c0->m_quad).m128_u64[0];
   (this->m_col0).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_col1).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (c1->m_quad).m128_u64[1];
+  (this->m_col1).m_quad.m128_u64[0] = (c1->m_quad).m128_u64[0];
   (this->m_col1).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_3->m_quad).m128_u64[1];
-  (this->m_col2).m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
+  uVar1 = (c2->m_quad).m128_u64[1];
+  (this->m_col2).m_quad.m128_u64[0] = (c2->m_quad).m128_u64[0];
   (this->m_col2).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_4->m_quad).m128_u64[1];
-  (this->m_col3).m_quad.m128_u64[0] = (param_4->m_quad).m128_u64[0];
+  uVar1 = (c3->m_quad).m128_u64[1];
+  (this->m_col3).m_quad.m128_u64[0] = (c3->m_quad).m128_u64[0];
   (this->m_col3).m_quad.m128_u64[1] = uVar1;
   return;
 }
@@ -1227,39 +1213,38 @@ hkMatrix4Impl<float>::setCols
 
 void __thiscall
 hkMatrix4Impl<double>::setCols
-          (hkMatrix4Impl<double> *this,hkVector4d *param_1,hkVector4d *param_2,hkVector4d *param_3,
-          hkVector4d *param_4)
+          (hkMatrix4Impl<double> *this,hkVector4d *c0,hkVector4d *c1,hkVector4d *c2,hkVector4d *c3)
 
 {
   double dVar1;
   double dVar2;
   double dVar3;
   
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
-  dVar2 = (param_1->m_quad).zw.m128d_f64[0];
-  dVar3 = (param_1->m_quad).zw.m128d_f64[1];
-  (this->m_col0).m_quad.xy.m128d_f64[0] = (param_1->m_quad).xy.m128d_f64[0];
+  dVar1 = (c0->m_quad).xy.m128d_f64[1];
+  dVar2 = (c0->m_quad).zw.m128d_f64[0];
+  dVar3 = (c0->m_quad).zw.m128d_f64[1];
+  (this->m_col0).m_quad.xy.m128d_f64[0] = (c0->m_quad).xy.m128d_f64[0];
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar1;
   (this->m_col0).m_quad.zw.m128d_f64[0] = dVar2;
   (this->m_col0).m_quad.zw.m128d_f64[1] = dVar3;
-  dVar1 = (param_2->m_quad).xy.m128d_f64[1];
-  dVar2 = (param_2->m_quad).zw.m128d_f64[0];
-  dVar3 = (param_2->m_quad).zw.m128d_f64[1];
-  (this->m_col1).m_quad.xy.m128d_f64[0] = (param_2->m_quad).xy.m128d_f64[0];
+  dVar1 = (c1->m_quad).xy.m128d_f64[1];
+  dVar2 = (c1->m_quad).zw.m128d_f64[0];
+  dVar3 = (c1->m_quad).zw.m128d_f64[1];
+  (this->m_col1).m_quad.xy.m128d_f64[0] = (c1->m_quad).xy.m128d_f64[0];
   (this->m_col1).m_quad.xy.m128d_f64[1] = dVar1;
   (this->m_col1).m_quad.zw.m128d_f64[0] = dVar2;
   (this->m_col1).m_quad.zw.m128d_f64[1] = dVar3;
-  dVar1 = (param_3->m_quad).xy.m128d_f64[1];
-  dVar2 = (param_3->m_quad).zw.m128d_f64[0];
-  dVar3 = (param_3->m_quad).zw.m128d_f64[1];
-  (this->m_col2).m_quad.xy.m128d_f64[0] = (param_3->m_quad).xy.m128d_f64[0];
+  dVar1 = (c2->m_quad).xy.m128d_f64[1];
+  dVar2 = (c2->m_quad).zw.m128d_f64[0];
+  dVar3 = (c2->m_quad).zw.m128d_f64[1];
+  (this->m_col2).m_quad.xy.m128d_f64[0] = (c2->m_quad).xy.m128d_f64[0];
   (this->m_col2).m_quad.xy.m128d_f64[1] = dVar1;
   (this->m_col2).m_quad.zw.m128d_f64[0] = dVar2;
   (this->m_col2).m_quad.zw.m128d_f64[1] = dVar3;
-  dVar1 = (param_4->m_quad).xy.m128d_f64[1];
-  dVar2 = (param_4->m_quad).zw.m128d_f64[0];
-  dVar3 = (param_4->m_quad).zw.m128d_f64[1];
-  (this->m_col3).m_quad.xy.m128d_f64[0] = (param_4->m_quad).xy.m128d_f64[0];
+  dVar1 = (c3->m_quad).xy.m128d_f64[1];
+  dVar2 = (c3->m_quad).zw.m128d_f64[0];
+  dVar3 = (c3->m_quad).zw.m128d_f64[1];
+  (this->m_col3).m_quad.xy.m128d_f64[0] = (c3->m_quad).xy.m128d_f64[0];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar1;
   (this->m_col3).m_quad.zw.m128d_f64[0] = dVar2;
   (this->m_col3).m_quad.zw.m128d_f64[1] = dVar3;
@@ -1269,23 +1254,22 @@ hkMatrix4Impl<double>::setCols
 
 // 142B706C0  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:129)
 
-void __thiscall
-hkMatrix4Impl<float>::operator=(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1)
+void __thiscall hkMatrix4Impl<float>::operator=(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *a)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_col0).m_quad.m128_u64[1];
-  (this->m_col0).m_quad.m128_u64[0] = (param_1->m_col0).m_quad.m128_u64[0];
+  uVar1 = (a->m_col0).m_quad.m128_u64[1];
+  (this->m_col0).m_quad.m128_u64[0] = (a->m_col0).m_quad.m128_u64[0];
   (this->m_col0).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_col1).m_quad.m128_u64[1];
-  (this->m_col1).m_quad.m128_u64[0] = (param_1->m_col1).m_quad.m128_u64[0];
+  uVar1 = (a->m_col1).m_quad.m128_u64[1];
+  (this->m_col1).m_quad.m128_u64[0] = (a->m_col1).m_quad.m128_u64[0];
   (this->m_col1).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_col2).m_quad.m128_u64[1];
-  (this->m_col2).m_quad.m128_u64[0] = (param_1->m_col2).m_quad.m128_u64[0];
+  uVar1 = (a->m_col2).m_quad.m128_u64[1];
+  (this->m_col2).m_quad.m128_u64[0] = (a->m_col2).m_quad.m128_u64[0];
   (this->m_col2).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_col3).m_quad.m128_u64[1];
-  (this->m_col3).m_quad.m128_u64[0] = (param_1->m_col3).m_quad.m128_u64[0];
+  uVar1 = (a->m_col3).m_quad.m128_u64[1];
+  (this->m_col3).m_quad.m128_u64[0] = (a->m_col3).m_quad.m128_u64[0];
   (this->m_col3).m_quad.m128_u64[1] = uVar1;
   return;
 }
@@ -1294,38 +1278,38 @@ hkMatrix4Impl<float>::operator=(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> 
 // 142B706F0  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:129)
 
 void __thiscall
-hkMatrix4Impl<double>::operator=(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1)
+hkMatrix4Impl<double>::operator=(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *a)
 
 {
   double dVar1;
   double dVar2;
   double dVar3;
   
-  dVar1 = (param_1->m_col0).m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_col0).m_quad.zw.m128d_f64[0];
-  dVar3 = (param_1->m_col0).m_quad.zw.m128d_f64[1];
-  (this->m_col0).m_quad.xy.m128d_f64[0] = (param_1->m_col0).m_quad.xy.m128d_f64[0];
+  dVar1 = (a->m_col0).m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_col0).m_quad.zw.m128d_f64[0];
+  dVar3 = (a->m_col0).m_quad.zw.m128d_f64[1];
+  (this->m_col0).m_quad.xy.m128d_f64[0] = (a->m_col0).m_quad.xy.m128d_f64[0];
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar1;
   (this->m_col0).m_quad.zw.m128d_f64[0] = dVar2;
   (this->m_col0).m_quad.zw.m128d_f64[1] = dVar3;
-  dVar1 = (param_1->m_col1).m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_col1).m_quad.zw.m128d_f64[0];
-  dVar3 = (param_1->m_col1).m_quad.zw.m128d_f64[1];
-  (this->m_col1).m_quad.xy.m128d_f64[0] = (param_1->m_col1).m_quad.xy.m128d_f64[0];
+  dVar1 = (a->m_col1).m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_col1).m_quad.zw.m128d_f64[0];
+  dVar3 = (a->m_col1).m_quad.zw.m128d_f64[1];
+  (this->m_col1).m_quad.xy.m128d_f64[0] = (a->m_col1).m_quad.xy.m128d_f64[0];
   (this->m_col1).m_quad.xy.m128d_f64[1] = dVar1;
   (this->m_col1).m_quad.zw.m128d_f64[0] = dVar2;
   (this->m_col1).m_quad.zw.m128d_f64[1] = dVar3;
-  dVar1 = (param_1->m_col2).m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_col2).m_quad.zw.m128d_f64[0];
-  dVar3 = (param_1->m_col2).m_quad.zw.m128d_f64[1];
-  (this->m_col2).m_quad.xy.m128d_f64[0] = (param_1->m_col2).m_quad.xy.m128d_f64[0];
+  dVar1 = (a->m_col2).m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_col2).m_quad.zw.m128d_f64[0];
+  dVar3 = (a->m_col2).m_quad.zw.m128d_f64[1];
+  (this->m_col2).m_quad.xy.m128d_f64[0] = (a->m_col2).m_quad.xy.m128d_f64[0];
   (this->m_col2).m_quad.xy.m128d_f64[1] = dVar1;
   (this->m_col2).m_quad.zw.m128d_f64[0] = dVar2;
   (this->m_col2).m_quad.zw.m128d_f64[1] = dVar3;
-  dVar1 = (param_1->m_col3).m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_col3).m_quad.zw.m128d_f64[0];
-  dVar3 = (param_1->m_col3).m_quad.zw.m128d_f64[1];
-  (this->m_col3).m_quad.xy.m128d_f64[0] = (param_1->m_col3).m_quad.xy.m128d_f64[0];
+  dVar1 = (a->m_col3).m_quad.xy.m128d_f64[1];
+  dVar2 = (a->m_col3).m_quad.zw.m128d_f64[0];
+  dVar3 = (a->m_col3).m_quad.zw.m128d_f64[1];
+  (this->m_col3).m_quad.xy.m128d_f64[0] = (a->m_col3).m_quad.xy.m128d_f64[0];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar1;
   (this->m_col3).m_quad.zw.m128d_f64[0] = dVar2;
   (this->m_col3).m_quad.zw.m128d_f64[1] = dVar3;
@@ -1337,24 +1321,23 @@ hkMatrix4Impl<double>::operator=(hkMatrix4Impl<double> *this,hkMatrix4Impl<doubl
 
 void __thiscall
 hkMatrix4Impl<float>::getCols
-          (hkMatrix4Impl<float> *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hkMatrix4Impl<float> *this,hkVector4f *c0,hkVector4f *c1,hkVector4f *c2,hkVector4f *c3)
 
 {
   ulong64 uVar1;
   
   uVar1 = (this->m_col0).m_quad.m128_u64[1];
-  (param_1->m_quad).m128_u64[0] = (this->m_col0).m_quad.m128_u64[0];
-  (param_1->m_quad).m128_u64[1] = uVar1;
+  (c0->m_quad).m128_u64[0] = (this->m_col0).m_quad.m128_u64[0];
+  (c0->m_quad).m128_u64[1] = uVar1;
   uVar1 = (this->m_col1).m_quad.m128_u64[1];
-  (param_2->m_quad).m128_u64[0] = (this->m_col1).m_quad.m128_u64[0];
-  (param_2->m_quad).m128_u64[1] = uVar1;
+  (c1->m_quad).m128_u64[0] = (this->m_col1).m_quad.m128_u64[0];
+  (c1->m_quad).m128_u64[1] = uVar1;
   uVar1 = (this->m_col2).m_quad.m128_u64[1];
-  (param_3->m_quad).m128_u64[0] = (this->m_col2).m_quad.m128_u64[0];
-  (param_3->m_quad).m128_u64[1] = uVar1;
+  (c2->m_quad).m128_u64[0] = (this->m_col2).m_quad.m128_u64[0];
+  (c2->m_quad).m128_u64[1] = uVar1;
   uVar1 = (this->m_col3).m_quad.m128_u64[1];
-  (param_4->m_quad).m128_u64[0] = (this->m_col3).m_quad.m128_u64[0];
-  (param_4->m_quad).m128_u64[1] = uVar1;
+  (c3->m_quad).m128_u64[0] = (this->m_col3).m_quad.m128_u64[0];
+  (c3->m_quad).m128_u64[1] = uVar1;
   return;
 }
 
@@ -1363,8 +1346,7 @@ hkMatrix4Impl<float>::getCols
 
 void __thiscall
 hkMatrix4Impl<double>::getCols
-          (hkMatrix4Impl<double> *this,hkVector4d *param_1,hkVector4d *param_2,hkVector4d *param_3,
-          hkVector4d *param_4)
+          (hkMatrix4Impl<double> *this,hkVector4d *c0,hkVector4d *c1,hkVector4d *c2,hkVector4d *c3)
 
 {
   double dVar1;
@@ -1374,57 +1356,55 @@ hkMatrix4Impl<double>::getCols
   dVar1 = (this->m_col0).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col0).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col0).m_quad.zw.m128d_f64[1];
-  (param_1->m_quad).xy.m128d_f64[0] = (this->m_col0).m_quad.xy.m128d_f64[0];
-  (param_1->m_quad).xy.m128d_f64[1] = dVar1;
-  (param_1->m_quad).zw.m128d_f64[0] = dVar2;
-  (param_1->m_quad).zw.m128d_f64[1] = dVar3;
+  (c0->m_quad).xy.m128d_f64[0] = (this->m_col0).m_quad.xy.m128d_f64[0];
+  (c0->m_quad).xy.m128d_f64[1] = dVar1;
+  (c0->m_quad).zw.m128d_f64[0] = dVar2;
+  (c0->m_quad).zw.m128d_f64[1] = dVar3;
   dVar1 = (this->m_col1).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col1).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col1).m_quad.zw.m128d_f64[1];
-  (param_2->m_quad).xy.m128d_f64[0] = (this->m_col1).m_quad.xy.m128d_f64[0];
-  (param_2->m_quad).xy.m128d_f64[1] = dVar1;
-  (param_2->m_quad).zw.m128d_f64[0] = dVar2;
-  (param_2->m_quad).zw.m128d_f64[1] = dVar3;
+  (c1->m_quad).xy.m128d_f64[0] = (this->m_col1).m_quad.xy.m128d_f64[0];
+  (c1->m_quad).xy.m128d_f64[1] = dVar1;
+  (c1->m_quad).zw.m128d_f64[0] = dVar2;
+  (c1->m_quad).zw.m128d_f64[1] = dVar3;
   dVar1 = (this->m_col2).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col2).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col2).m_quad.zw.m128d_f64[1];
-  (param_3->m_quad).xy.m128d_f64[0] = (this->m_col2).m_quad.xy.m128d_f64[0];
-  (param_3->m_quad).xy.m128d_f64[1] = dVar1;
-  (param_3->m_quad).zw.m128d_f64[0] = dVar2;
-  (param_3->m_quad).zw.m128d_f64[1] = dVar3;
+  (c2->m_quad).xy.m128d_f64[0] = (this->m_col2).m_quad.xy.m128d_f64[0];
+  (c2->m_quad).xy.m128d_f64[1] = dVar1;
+  (c2->m_quad).zw.m128d_f64[0] = dVar2;
+  (c2->m_quad).zw.m128d_f64[1] = dVar3;
   dVar1 = (this->m_col3).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col3).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col3).m_quad.zw.m128d_f64[1];
-  (param_4->m_quad).xy.m128d_f64[0] = (this->m_col3).m_quad.xy.m128d_f64[0];
-  (param_4->m_quad).xy.m128d_f64[1] = dVar1;
-  (param_4->m_quad).zw.m128d_f64[0] = dVar2;
-  (param_4->m_quad).zw.m128d_f64[1] = dVar3;
+  (c3->m_quad).xy.m128d_f64[0] = (this->m_col3).m_quad.xy.m128d_f64[0];
+  (c3->m_quad).xy.m128d_f64[1] = dVar1;
+  (c3->m_quad).zw.m128d_f64[0] = dVar2;
+  (c3->m_quad).zw.m128d_f64[1] = dVar3;
   return;
 }
 
 
 // 142B71070  getRow  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:145)
 
-void __thiscall
-hkMatrix4Impl<float>::getRow(hkMatrix4Impl<float> *this,int param_1,hkVector4f *param_2)
+void __thiscall hkMatrix4Impl<float>::getRow(hkMatrix4Impl<float> *this,int row,hkVector4f *r)
 
 {
   undefined1 auVar1 [16];
   __m128 _Var2;
   
-  auVar1 = vinsertps_avx(ZEXT416((this->m_col0).m_quad.m128_u32[param_1]),
-                         ZEXT416((this->m_col1).m_quad.m128_u32[param_1]),0x10);
-  auVar1 = vinsertps_avx(auVar1,ZEXT416((this->m_col2).m_quad.m128_u32[param_1]),0x20);
-  _Var2 = (__m128)vinsertps_avx(auVar1,ZEXT416((this->m_col3).m_quad.m128_u32[param_1]),0x30);
-  param_2->m_quad = _Var2;
+  auVar1 = vinsertps_avx(ZEXT416((this->m_col0).m_quad.m128_u32[row]),
+                         ZEXT416((this->m_col1).m_quad.m128_u32[row]),0x10);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416((this->m_col2).m_quad.m128_u32[row]),0x20);
+  _Var2 = (__m128)vinsertps_avx(auVar1,ZEXT416((this->m_col3).m_quad.m128_u32[row]),0x30);
+  r->m_quad = _Var2;
   return;
 }
 
 
 // 142B710A0  getRow  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:145)
 
-void __thiscall
-hkMatrix4Impl<double>::getRow(hkMatrix4Impl<double> *this,int param_1,hkVector4d *param_2)
+void __thiscall hkMatrix4Impl<double>::getRow(hkMatrix4Impl<double> *this,int row,hkVector4d *r)
 
 {
   double *pdVar1;
@@ -1437,10 +1417,10 @@ hkMatrix4Impl<double>::getRow(hkMatrix4Impl<double> *this,int param_1,hkVector4d
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   
-  lVar5 = (longlong)param_1;
-  iVar3 = param_1 + -2;
+  lVar5 = (longlong)row;
+  iVar3 = row + -2;
   pdVar1 = (this->m_col3).m_quad.xy.m128d_f64 + lVar5;
-  if (param_1 < 2) {
+  if (row < 2) {
     pdVar4 = (this->m_col2).m_quad.xy.m128d_f64 + lVar5;
   }
   else {
@@ -1449,7 +1429,7 @@ hkMatrix4Impl<double>::getRow(hkMatrix4Impl<double> *this,int param_1,hkVector4d
   }
   lVar5 = lVar5 * 8;
   lVar2 = lVar5;
-  if (1 < param_1) {
+  if (1 < row) {
     lVar2 = (longlong)iVar3 * 8 + 0x10;
     lVar5 = (longlong)iVar3 * 8 + 0x10;
   }
@@ -1462,31 +1442,29 @@ hkMatrix4Impl<double>::getRow(hkMatrix4Impl<double> *this,int param_1,hkVector4d
   auVar9._8_8_ = 0;
   auVar9._0_8_ = *pdVar4;
   auVar6 = vunpcklpd_avx(auVar6,auVar7);
-  *(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64 = auVar6;
+  *(undefined1 (*) [16])(r->m_quad).xy.m128d_f64 = auVar6;
   auVar6 = vunpcklpd_avx(auVar9,auVar8);
-  *(undefined1 (*) [16])(param_2->m_quad).zw.m128d_f64 = auVar6;
+  *(undefined1 (*) [16])(r->m_quad).zw.m128d_f64 = auVar6;
   return;
 }
 
 
 // 142B74790  setRow  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:157)
 
-void __thiscall
-hkMatrix4Impl<float>::setRow(hkMatrix4Impl<float> *this,int param_1,hkVector4f *param_2)
+void __thiscall hkMatrix4Impl<float>::setRow(hkMatrix4Impl<float> *this,int row,hkVector4f *r)
 
 {
-  (this->m_col0).m_quad.m128_f32[param_1] = (param_2->m_quad).m128_f32[0];
-  (this->m_col1).m_quad.m128_f32[param_1] = (param_2->m_quad).m128_f32[1];
-  (this->m_col2).m_quad.m128_f32[param_1] = (param_2->m_quad).m128_f32[2];
-  (this->m_col3).m_quad.m128_f32[param_1] = (param_2->m_quad).m128_f32[3];
+  (this->m_col0).m_quad.m128_f32[row] = (r->m_quad).m128_f32[0];
+  (this->m_col1).m_quad.m128_f32[row] = (r->m_quad).m128_f32[1];
+  (this->m_col2).m_quad.m128_f32[row] = (r->m_quad).m128_f32[2];
+  (this->m_col3).m_quad.m128_f32[row] = (r->m_quad).m128_f32[3];
   return;
 }
 
 
 // 142B747C0  setRow  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:157)
 
-void __thiscall
-hkMatrix4Impl<double>::setRow(hkMatrix4Impl<double> *this,int param_1,hkVector4d *param_2)
+void __thiscall hkMatrix4Impl<double>::setRow(hkMatrix4Impl<double> *this,int row,hkVector4d *r)
 
 {
   double dVar1;
@@ -1495,30 +1473,29 @@ hkMatrix4Impl<double>::setRow(hkMatrix4Impl<double> *this,int param_1,hkVector4d
   longlong lVar4;
   int iVar5;
   
-  lVar3 = (longlong)param_1;
-  iVar5 = param_1 + -2;
-  if (param_1 < 2) {
+  lVar3 = (longlong)row;
+  iVar5 = row + -2;
+  if (row < 2) {
     pdVar2 = (this->m_col0).m_quad.xy.m128d_f64 + lVar3;
   }
   else {
     pdVar2 = (this->m_col0).m_quad.zw.m128d_f64 + iVar5;
   }
-  *pdVar2 = (param_2->m_quad).xy.m128d_f64[0];
-  if (param_1 < 2) {
+  *pdVar2 = (r->m_quad).xy.m128d_f64[0];
+  if (row < 2) {
     pdVar2 = (this->m_col1).m_quad.xy.m128d_f64 + lVar3;
   }
   else {
     pdVar2 = (this->m_col1).m_quad.zw.m128d_f64 + iVar5;
   }
   lVar4 = lVar3 * 8;
-  *pdVar2 = (param_2->m_quad).xy.m128d_f64[1];
-  if (1 < param_1) {
+  *pdVar2 = (r->m_quad).xy.m128d_f64[1];
+  if (1 < row) {
     lVar4 = (longlong)iVar5 * 8 + 0x10;
   }
-  *(double *)((longlong)(this->m_col2).m_quad.xy.m128d_f64 + lVar4) =
-       (param_2->m_quad).zw.m128d_f64[0];
-  dVar1 = (param_2->m_quad).zw.m128d_f64[1];
-  if (param_1 < 2) {
+  *(double *)((longlong)(this->m_col2).m_quad.xy.m128d_f64 + lVar4) = (r->m_quad).zw.m128d_f64[0];
+  dVar1 = (r->m_quad).zw.m128d_f64[1];
+  if (row < 2) {
     (this->m_col3).m_quad.xy.m128d_f64[lVar3] = dVar1;
     return;
   }
@@ -1581,7 +1558,7 @@ void __thiscall hkMatrix4Impl<double>::setZero(hkMatrix4Impl<double> *this)
 
 void __thiscall
 hkMatrix4Impl<float>::setDiagonal
-          (hkMatrix4Impl<float> *this,float param_1,float param_2,float param_3,float param_4)
+          (hkMatrix4Impl<float> *this,float m00,float m11,float m22,float m33)
 
 {
   undefined1 auVar1 [32];
@@ -1591,10 +1568,10 @@ hkMatrix4Impl<float>::setDiagonal
   this->m_col1 = (hkVector4f)auVar1._16_16_;
   this->m_col2 = (hkVector4f)auVar1._0_16_;
   this->m_col3 = (hkVector4f)auVar1._16_16_;
-  (this->m_col3).m_quad.m128_f32[3] = param_4;
-  (this->m_col0).m_quad.m128_f32[0] = param_1;
-  (this->m_col1).m_quad.m128_f32[1] = param_2;
-  (this->m_col2).m_quad.m128_f32[2] = param_3;
+  (this->m_col3).m_quad.m128_f32[3] = m33;
+  (this->m_col0).m_quad.m128_f32[0] = m00;
+  (this->m_col1).m_quad.m128_f32[1] = m11;
+  (this->m_col2).m_quad.m128_f32[2] = m22;
   return;
 }
 
@@ -1603,7 +1580,7 @@ hkMatrix4Impl<float>::setDiagonal
 
 void __thiscall
 hkMatrix4Impl<double>::setDiagonal
-          (hkMatrix4Impl<double> *this,double param_1,double param_2,double param_3,double param_4)
+          (hkMatrix4Impl<double> *this,double m00,double m11,double m22,double m33)
 
 {
   undefined1 auVar1 [16];
@@ -1613,10 +1590,10 @@ hkMatrix4Impl<double>::setDiagonal
   (this->m_col1).m_quad = (hkQuadDouble64)ZEXT1632(auVar1);
   (this->m_col2).m_quad = (hkQuadDouble64)ZEXT1632(auVar1);
   (this->m_col3).m_quad = (hkQuadDouble64)ZEXT1632(auVar1);
-  (this->m_col0).m_quad.xy.m128d_f64[0] = param_1;
-  (this->m_col1).m_quad.xy.m128d_f64[1] = param_2;
-  (this->m_col2).m_quad.zw.m128d_f64[0] = param_3;
-  (this->m_col3).m_quad.zw.m128d_f64[1] = param_4;
+  (this->m_col0).m_quad.xy.m128d_f64[0] = m00;
+  (this->m_col1).m_quad.xy.m128d_f64[1] = m11;
+  (this->m_col2).m_quad.zw.m128d_f64[0] = m22;
+  (this->m_col3).m_quad.zw.m128d_f64[1] = m33;
   return;
 }
 
@@ -1625,8 +1602,8 @@ hkMatrix4Impl<double>::setDiagonal
 
 void __thiscall
 hkMatrix4Impl<float>::setDiagonal
-          (hkMatrix4Impl<float> *this,hkSimdFloat32 *param_1,hkSimdFloat32 *param_2,
-          hkSimdFloat32 *param_3,hkSimdFloat32 *param_4)
+          (hkMatrix4Impl<float> *this,hkSimdFloat32 *m00,hkSimdFloat32 *m11,hkSimdFloat32 *m22,
+          hkSimdFloat32 *m33)
 
 {
   float fVar1;
@@ -1636,47 +1613,47 @@ hkMatrix4Impl<float>::setDiagonal
   float fVar5;
   float fVar6;
   
-  fVar1 = (param_1->m_real).m128_f32[1];
-  fVar2 = (param_1->m_real).m128_f32[2];
-  fVar3 = (param_1->m_real).m128_f32[3];
+  fVar1 = (m00->m_real).m128_f32[1];
+  fVar2 = (m00->m_real).m128_f32[2];
+  fVar3 = (m00->m_real).m128_f32[3];
   fVar4 = g_vectorfConstants[0x20].m128_f32[1];
   fVar5 = g_vectorfConstants[0x20].m128_f32[2];
   fVar6 = g_vectorfConstants[0x20].m128_f32[3];
   (this->m_col0).m_quad.m128_f32[0] =
-       g_vectorfConstants[0x20].m128_f32[0] * (param_1->m_real).m128_f32[0];
+       g_vectorfConstants[0x20].m128_f32[0] * (m00->m_real).m128_f32[0];
   (this->m_col0).m_quad.m128_f32[1] = fVar4 * fVar1;
   (this->m_col0).m_quad.m128_f32[2] = fVar5 * fVar2;
   (this->m_col0).m_quad.m128_f32[3] = fVar6 * fVar3;
-  fVar1 = (param_2->m_real).m128_f32[1];
-  fVar2 = (param_2->m_real).m128_f32[2];
-  fVar3 = (param_2->m_real).m128_f32[3];
+  fVar1 = (m11->m_real).m128_f32[1];
+  fVar2 = (m11->m_real).m128_f32[2];
+  fVar3 = (m11->m_real).m128_f32[3];
   fVar4 = g_vectorfConstants[0x21].m128_f32[1];
   fVar5 = g_vectorfConstants[0x21].m128_f32[2];
   fVar6 = g_vectorfConstants[0x21].m128_f32[3];
   (this->m_col1).m_quad.m128_f32[0] =
-       g_vectorfConstants[0x21].m128_f32[0] * (param_2->m_real).m128_f32[0];
+       g_vectorfConstants[0x21].m128_f32[0] * (m11->m_real).m128_f32[0];
   (this->m_col1).m_quad.m128_f32[1] = fVar4 * fVar1;
   (this->m_col1).m_quad.m128_f32[2] = fVar5 * fVar2;
   (this->m_col1).m_quad.m128_f32[3] = fVar6 * fVar3;
-  fVar1 = (param_3->m_real).m128_f32[1];
-  fVar2 = (param_3->m_real).m128_f32[2];
-  fVar3 = (param_3->m_real).m128_f32[3];
+  fVar1 = (m22->m_real).m128_f32[1];
+  fVar2 = (m22->m_real).m128_f32[2];
+  fVar3 = (m22->m_real).m128_f32[3];
   fVar4 = g_vectorfConstants[0x22].m128_f32[1];
   fVar5 = g_vectorfConstants[0x22].m128_f32[2];
   fVar6 = g_vectorfConstants[0x22].m128_f32[3];
   (this->m_col2).m_quad.m128_f32[0] =
-       g_vectorfConstants[0x22].m128_f32[0] * (param_3->m_real).m128_f32[0];
+       g_vectorfConstants[0x22].m128_f32[0] * (m22->m_real).m128_f32[0];
   (this->m_col2).m_quad.m128_f32[1] = fVar4 * fVar1;
   (this->m_col2).m_quad.m128_f32[2] = fVar5 * fVar2;
   (this->m_col2).m_quad.m128_f32[3] = fVar6 * fVar3;
-  fVar2 = (param_4->m_real).m128_f32[1];
-  fVar3 = (param_4->m_real).m128_f32[2];
-  fVar4 = (param_4->m_real).m128_f32[3];
+  fVar2 = (m33->m_real).m128_f32[1];
+  fVar3 = (m33->m_real).m128_f32[2];
+  fVar4 = (m33->m_real).m128_f32[3];
   fVar5 = g_vectorfConstants[0x23].m128_f32[1];
   fVar6 = g_vectorfConstants[0x23].m128_f32[2];
   fVar1 = g_vectorfConstants[0x23].m128_f32[3];
   (this->m_col3).m_quad.m128_f32[0] =
-       g_vectorfConstants[0x23].m128_f32[0] * (param_4->m_real).m128_f32[0];
+       g_vectorfConstants[0x23].m128_f32[0] * (m33->m_real).m128_f32[0];
   (this->m_col3).m_quad.m128_f32[1] = fVar5 * fVar2;
   (this->m_col3).m_quad.m128_f32[2] = fVar6 * fVar3;
   (this->m_col3).m_quad.m128_f32[3] = fVar1 * fVar4;
@@ -1688,52 +1665,52 @@ hkMatrix4Impl<float>::setDiagonal
 
 void __thiscall
 hkMatrix4Impl<double>::setDiagonal
-          (hkMatrix4Impl<double> *this,hkSimdDouble64 *param_1,hkSimdDouble64 *param_2,
-          hkSimdDouble64 *param_3,hkSimdDouble64 *param_4)
+          (hkMatrix4Impl<double> *this,hkSimdDouble64 *m00,hkSimdDouble64 *m11,hkSimdDouble64 *m22,
+          hkSimdDouble64 *m33)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = (param_1->m_real).m128d_f64[1];
+  dVar1 = (m00->m_real).m128d_f64[1];
   dVar2 = g_vectorfConstants[0x20].m128_u64[1];
   (this->m_col0).m_quad.xy.m128d_f64[0] =
-       g_vectorfConstants[0x20].m128_u64[0] * (param_1->m_real).m128d_f64[0];
+       g_vectorfConstants[0x20].m128_u64[0] * (m00->m_real).m128d_f64[0];
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_1->m_real).m128d_f64[1];
+  dVar1 = (m00->m_real).m128d_f64[1];
   dVar2 = g_vectorfConstants[0x21].m128_u64[1];
   (this->m_col0).m_quad.zw.m128d_f64[0] =
-       g_vectorfConstants[0x21].m128_u64[0] * (param_1->m_real).m128d_f64[0];
+       g_vectorfConstants[0x21].m128_u64[0] * (m00->m_real).m128d_f64[0];
   (this->m_col0).m_quad.zw.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_2->m_real).m128d_f64[1];
+  dVar1 = (m11->m_real).m128d_f64[1];
   dVar2 = g_vectorfConstants[0x22].m128_u64[1];
   (this->m_col1).m_quad.xy.m128d_f64[0] =
-       g_vectorfConstants[0x22].m128_u64[0] * (param_2->m_real).m128d_f64[0];
+       g_vectorfConstants[0x22].m128_u64[0] * (m11->m_real).m128d_f64[0];
   (this->m_col1).m_quad.xy.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_2->m_real).m128d_f64[1];
+  dVar1 = (m11->m_real).m128d_f64[1];
   dVar2 = g_vectorfConstants[0x23].m128_u64[1];
   (this->m_col1).m_quad.zw.m128d_f64[0] =
-       g_vectorfConstants[0x23].m128_u64[0] * (param_2->m_real).m128d_f64[0];
+       g_vectorfConstants[0x23].m128_u64[0] * (m11->m_real).m128d_f64[0];
   (this->m_col1).m_quad.zw.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_3->m_real).m128d_f64[1];
+  dVar1 = (m22->m_real).m128d_f64[1];
   dVar2 = g_vectorfConstants[0x24].m128_u64[1];
   (this->m_col2).m_quad.xy.m128d_f64[0] =
-       g_vectorfConstants[0x24].m128_u64[0] * (param_3->m_real).m128d_f64[0];
+       g_vectorfConstants[0x24].m128_u64[0] * (m22->m_real).m128d_f64[0];
   (this->m_col2).m_quad.xy.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_3->m_real).m128d_f64[1];
+  dVar1 = (m22->m_real).m128d_f64[1];
   dVar2 = g_vectorfConstants[0x25].m128_u64[1];
   (this->m_col2).m_quad.zw.m128d_f64[0] =
-       g_vectorfConstants[0x25].m128_u64[0] * (param_3->m_real).m128d_f64[0];
+       g_vectorfConstants[0x25].m128_u64[0] * (m22->m_real).m128d_f64[0];
   (this->m_col2).m_quad.zw.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_4->m_real).m128d_f64[1];
+  dVar1 = (m33->m_real).m128d_f64[1];
   dVar2 = g_vectorfConstants[0x26].m128_u64[1];
   (this->m_col3).m_quad.xy.m128d_f64[0] =
-       g_vectorfConstants[0x26].m128_u64[0] * (param_4->m_real).m128d_f64[0];
+       g_vectorfConstants[0x26].m128_u64[0] * (m33->m_real).m128d_f64[0];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_4->m_real).m128d_f64[1];
+  dVar1 = (m33->m_real).m128d_f64[1];
   dVar2 = g_vectorfConstants[0x27].m128_u64[1];
   (this->m_col3).m_quad.zw.m128d_f64[0] =
-       g_vectorfConstants[0x27].m128_u64[0] * (param_4->m_real).m128d_f64[0];
+       g_vectorfConstants[0x27].m128_u64[0] * (m33->m_real).m128d_f64[0];
   (this->m_col3).m_quad.zw.m128d_f64[1] = dVar2 * dVar1;
   return;
 }
@@ -1745,7 +1722,7 @@ hkMatrix4Impl<double>::setDiagonal
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkMatrix4Impl<float>::invert(hkMatrix4Impl<float> *this,hkSimdFloat32 *param_1)
+hkResult __thiscall hkMatrix4Impl<float>::invert(hkMatrix4Impl<float> *this,hkSimdFloat32 *epsilon)
 
 {
   undefined1 auStack_88 [32];
@@ -1769,8 +1746,8 @@ hkResult __thiscall hkMatrix4Impl<float>::invert(hkMatrix4Impl<float> *this,hkSi
   uStack_28 = (this->m_col3).m_quad.m128_u64[0];
   uStack_20 = (this->m_col3).m_quad.m128_u64[1];
   local_68 = g_vectorfConstants[5];
-  setInverse(this,(hkMatrix4Impl<float> *)param_1,(hkSimdFloat32 *)&local_58);
-  return (hkResult)(int)param_1;
+  setInverse(this,(hkMatrix4Impl<float> *)epsilon,(hkSimdFloat32 *)&local_58);
+  return (hkResult)(int)epsilon;
 }
 
 
@@ -1781,7 +1758,7 @@ hkResult __thiscall hkMatrix4Impl<float>::invert(hkMatrix4Impl<float> *this,hkSi
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __thiscall
-hkMatrix4Impl<double>::invert(hkMatrix4Impl<double> *this,hkSimdDouble64 *param_1)
+hkMatrix4Impl<double>::invert(hkMatrix4Impl<double> *this,hkSimdDouble64 *epsilon)
 
 {
   undefined1 auStack_f8 [56];
@@ -1821,8 +1798,8 @@ hkMatrix4Impl<double>::invert(hkMatrix4Impl<double> *this,hkSimdDouble64 *param_
   dStack_30 = (this->m_col3).m_quad.zw.m128d_f64[0];
   dStack_28 = (this->m_col3).m_quad.zw.m128d_f64[1];
   local_c0 = g_vectordConstants[5].xy.m128d_f64;
-  setInverse(this,(hkMatrix4Impl<double> *)param_1,&local_a0);
-  return (hkResult)(int)param_1;
+  setInverse(this,(hkMatrix4Impl<double> *)epsilon,&local_a0);
+  return (hkResult)(int)epsilon;
 }
 
 
@@ -1893,7 +1870,7 @@ void __thiscall hkMatrix4Impl<double>::transpose(hkMatrix4Impl<double> *this)
 
 // 142B73190  setDiagonal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:209)
 
-void __thiscall hkMatrix4Impl<float>::setDiagonal(hkMatrix4Impl<float> *this,hkVector4f *param_1)
+void __thiscall hkMatrix4Impl<float>::setDiagonal(hkMatrix4Impl<float> *this,hkVector4f *v)
 
 {
   float fVar1;
@@ -1903,47 +1880,47 @@ void __thiscall hkMatrix4Impl<float>::setDiagonal(hkMatrix4Impl<float> *this,hkV
   float fVar5;
   float fVar6;
   
-  fVar1 = (param_1->m_quad).m128_f32[1];
-  fVar2 = (param_1->m_quad).m128_f32[2];
-  fVar3 = (param_1->m_quad).m128_f32[3];
+  fVar1 = (v->m_quad).m128_f32[1];
+  fVar2 = (v->m_quad).m128_f32[2];
+  fVar3 = (v->m_quad).m128_f32[3];
   fVar4 = g_vectorfConstants[0x20].m128_f32[1];
   fVar5 = g_vectorfConstants[0x20].m128_f32[2];
   fVar6 = g_vectorfConstants[0x20].m128_f32[3];
-  (this->m_col0).m_quad.m128_f32[0] =
-       g_vectorfConstants[0x20].m128_f32[0] * (param_1->m_quad).m128_f32[0];
+  (this->m_col0).m_quad.m128_f32[0] = g_vectorfConstants[0x20].m128_f32[0] * (v->m_quad).m128_f32[0]
+  ;
   (this->m_col0).m_quad.m128_f32[1] = fVar4 * fVar1;
   (this->m_col0).m_quad.m128_f32[2] = fVar5 * fVar2;
   (this->m_col0).m_quad.m128_f32[3] = fVar6 * fVar3;
-  fVar1 = (param_1->m_quad).m128_f32[1];
-  fVar2 = (param_1->m_quad).m128_f32[2];
-  fVar3 = (param_1->m_quad).m128_f32[3];
+  fVar1 = (v->m_quad).m128_f32[1];
+  fVar2 = (v->m_quad).m128_f32[2];
+  fVar3 = (v->m_quad).m128_f32[3];
   fVar4 = g_vectorfConstants[0x21].m128_f32[1];
   fVar5 = g_vectorfConstants[0x21].m128_f32[2];
   fVar6 = g_vectorfConstants[0x21].m128_f32[3];
-  (this->m_col1).m_quad.m128_f32[0] =
-       g_vectorfConstants[0x21].m128_f32[0] * (param_1->m_quad).m128_f32[0];
+  (this->m_col1).m_quad.m128_f32[0] = g_vectorfConstants[0x21].m128_f32[0] * (v->m_quad).m128_f32[0]
+  ;
   (this->m_col1).m_quad.m128_f32[1] = fVar4 * fVar1;
   (this->m_col1).m_quad.m128_f32[2] = fVar5 * fVar2;
   (this->m_col1).m_quad.m128_f32[3] = fVar6 * fVar3;
-  fVar1 = (param_1->m_quad).m128_f32[1];
-  fVar2 = (param_1->m_quad).m128_f32[2];
-  fVar3 = (param_1->m_quad).m128_f32[3];
+  fVar1 = (v->m_quad).m128_f32[1];
+  fVar2 = (v->m_quad).m128_f32[2];
+  fVar3 = (v->m_quad).m128_f32[3];
   fVar4 = g_vectorfConstants[0x22].m128_f32[1];
   fVar5 = g_vectorfConstants[0x22].m128_f32[2];
   fVar6 = g_vectorfConstants[0x22].m128_f32[3];
-  (this->m_col2).m_quad.m128_f32[0] =
-       g_vectorfConstants[0x22].m128_f32[0] * (param_1->m_quad).m128_f32[0];
+  (this->m_col2).m_quad.m128_f32[0] = g_vectorfConstants[0x22].m128_f32[0] * (v->m_quad).m128_f32[0]
+  ;
   (this->m_col2).m_quad.m128_f32[1] = fVar4 * fVar1;
   (this->m_col2).m_quad.m128_f32[2] = fVar5 * fVar2;
   (this->m_col2).m_quad.m128_f32[3] = fVar6 * fVar3;
-  fVar1 = (param_1->m_quad).m128_f32[1];
-  fVar2 = (param_1->m_quad).m128_f32[2];
-  fVar3 = (param_1->m_quad).m128_f32[3];
+  fVar1 = (v->m_quad).m128_f32[1];
+  fVar2 = (v->m_quad).m128_f32[2];
+  fVar3 = (v->m_quad).m128_f32[3];
   fVar4 = g_vectorfConstants[0x23].m128_f32[1];
   fVar5 = g_vectorfConstants[0x23].m128_f32[2];
   fVar6 = g_vectorfConstants[0x23].m128_f32[3];
-  (this->m_col3).m_quad.m128_f32[0] =
-       g_vectorfConstants[0x23].m128_f32[0] * (param_1->m_quad).m128_f32[0];
+  (this->m_col3).m_quad.m128_f32[0] = g_vectorfConstants[0x23].m128_f32[0] * (v->m_quad).m128_f32[0]
+  ;
   (this->m_col3).m_quad.m128_f32[1] = fVar4 * fVar1;
   (this->m_col3).m_quad.m128_f32[2] = fVar5 * fVar2;
   (this->m_col3).m_quad.m128_f32[3] = fVar6 * fVar3;
@@ -1953,51 +1930,51 @@ void __thiscall hkMatrix4Impl<float>::setDiagonal(hkMatrix4Impl<float> *this,hkV
 
 // 142B732E0  setDiagonal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:209)
 
-void __thiscall hkMatrix4Impl<double>::setDiagonal(hkMatrix4Impl<double> *this,hkVector4d *param_1)
+void __thiscall hkMatrix4Impl<double>::setDiagonal(hkMatrix4Impl<double> *this,hkVector4d *v)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
+  dVar1 = (v->m_quad).xy.m128d_f64[1];
   dVar2 = g_vectorfConstants[0x20].m128_u64[1];
   (this->m_col0).m_quad.xy.m128d_f64[0] =
-       g_vectorfConstants[0x20].m128_u64[0] * (param_1->m_quad).xy.m128d_f64[0];
+       g_vectorfConstants[0x20].m128_u64[0] * (v->m_quad).xy.m128d_f64[0];
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[1];
+  dVar1 = (v->m_quad).zw.m128d_f64[1];
   dVar2 = g_vectorfConstants[0x21].m128_u64[1];
   (this->m_col0).m_quad.zw.m128d_f64[0] =
-       g_vectorfConstants[0x21].m128_u64[0] * (param_1->m_quad).zw.m128d_f64[0];
+       g_vectorfConstants[0x21].m128_u64[0] * (v->m_quad).zw.m128d_f64[0];
   (this->m_col0).m_quad.zw.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
+  dVar1 = (v->m_quad).xy.m128d_f64[1];
   dVar2 = g_vectorfConstants[0x22].m128_u64[1];
   (this->m_col1).m_quad.xy.m128d_f64[0] =
-       g_vectorfConstants[0x22].m128_u64[0] * (param_1->m_quad).xy.m128d_f64[0];
+       g_vectorfConstants[0x22].m128_u64[0] * (v->m_quad).xy.m128d_f64[0];
   (this->m_col1).m_quad.xy.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[1];
+  dVar1 = (v->m_quad).zw.m128d_f64[1];
   dVar2 = g_vectorfConstants[0x23].m128_u64[1];
   (this->m_col1).m_quad.zw.m128d_f64[0] =
-       g_vectorfConstants[0x23].m128_u64[0] * (param_1->m_quad).zw.m128d_f64[0];
+       g_vectorfConstants[0x23].m128_u64[0] * (v->m_quad).zw.m128d_f64[0];
   (this->m_col1).m_quad.zw.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
+  dVar1 = (v->m_quad).xy.m128d_f64[1];
   dVar2 = g_vectorfConstants[0x24].m128_u64[1];
   (this->m_col2).m_quad.xy.m128d_f64[0] =
-       g_vectorfConstants[0x24].m128_u64[0] * (param_1->m_quad).xy.m128d_f64[0];
+       g_vectorfConstants[0x24].m128_u64[0] * (v->m_quad).xy.m128d_f64[0];
   (this->m_col2).m_quad.xy.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[1];
+  dVar1 = (v->m_quad).zw.m128d_f64[1];
   dVar2 = g_vectorfConstants[0x25].m128_u64[1];
   (this->m_col2).m_quad.zw.m128d_f64[0] =
-       g_vectorfConstants[0x25].m128_u64[0] * (param_1->m_quad).zw.m128d_f64[0];
+       g_vectorfConstants[0x25].m128_u64[0] * (v->m_quad).zw.m128d_f64[0];
   (this->m_col2).m_quad.zw.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_1->m_quad).xy.m128d_f64[1];
+  dVar1 = (v->m_quad).xy.m128d_f64[1];
   dVar2 = g_vectorfConstants[0x26].m128_u64[1];
   (this->m_col3).m_quad.xy.m128d_f64[0] =
-       g_vectorfConstants[0x26].m128_u64[0] * (param_1->m_quad).xy.m128d_f64[0];
+       g_vectorfConstants[0x26].m128_u64[0] * (v->m_quad).xy.m128d_f64[0];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar2 * dVar1;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[1];
+  dVar1 = (v->m_quad).zw.m128d_f64[1];
   dVar2 = g_vectorfConstants[0x27].m128_u64[1];
   (this->m_col3).m_quad.zw.m128d_f64[0] =
-       g_vectorfConstants[0x27].m128_u64[0] * (param_1->m_quad).zw.m128d_f64[0];
+       g_vectorfConstants[0x27].m128_u64[0] * (v->m_quad).zw.m128d_f64[0];
   (this->m_col3).m_quad.zw.m128d_f64[1] = dVar2 * dVar1;
   return;
 }
@@ -2005,7 +1982,7 @@ void __thiscall hkMatrix4Impl<double>::setDiagonal(hkMatrix4Impl<double> *this,h
 
 // 142B708F0  add  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:214)
 
-void __thiscall hkMatrix4Impl<float>::add(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1)
+void __thiscall hkMatrix4Impl<float>::add(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *a)
 
 {
   float fVar1;
@@ -2015,47 +1992,47 @@ void __thiscall hkMatrix4Impl<float>::add(hkMatrix4Impl<float> *this,hkMatrix4Im
   float fVar5;
   float fVar6;
   
-  fVar1 = (param_1->m_col0).m_quad.m128_f32[1];
-  fVar2 = (param_1->m_col0).m_quad.m128_f32[2];
-  fVar3 = (param_1->m_col0).m_quad.m128_f32[3];
+  fVar1 = (a->m_col0).m_quad.m128_f32[1];
+  fVar2 = (a->m_col0).m_quad.m128_f32[2];
+  fVar3 = (a->m_col0).m_quad.m128_f32[3];
   fVar4 = (this->m_col0).m_quad.m128_f32[1];
   fVar5 = (this->m_col0).m_quad.m128_f32[2];
   fVar6 = (this->m_col0).m_quad.m128_f32[3];
   (this->m_col0).m_quad.m128_f32[0] =
-       (param_1->m_col0).m_quad.m128_f32[0] + (this->m_col0).m_quad.m128_f32[0];
+       (a->m_col0).m_quad.m128_f32[0] + (this->m_col0).m_quad.m128_f32[0];
   (this->m_col0).m_quad.m128_f32[1] = fVar1 + fVar4;
   (this->m_col0).m_quad.m128_f32[2] = fVar2 + fVar5;
   (this->m_col0).m_quad.m128_f32[3] = fVar3 + fVar6;
-  fVar1 = (param_1->m_col1).m_quad.m128_f32[1];
-  fVar2 = (param_1->m_col1).m_quad.m128_f32[2];
-  fVar3 = (param_1->m_col1).m_quad.m128_f32[3];
+  fVar1 = (a->m_col1).m_quad.m128_f32[1];
+  fVar2 = (a->m_col1).m_quad.m128_f32[2];
+  fVar3 = (a->m_col1).m_quad.m128_f32[3];
   fVar4 = (this->m_col1).m_quad.m128_f32[1];
   fVar5 = (this->m_col1).m_quad.m128_f32[2];
   fVar6 = (this->m_col1).m_quad.m128_f32[3];
   (this->m_col1).m_quad.m128_f32[0] =
-       (param_1->m_col1).m_quad.m128_f32[0] + (this->m_col1).m_quad.m128_f32[0];
+       (a->m_col1).m_quad.m128_f32[0] + (this->m_col1).m_quad.m128_f32[0];
   (this->m_col1).m_quad.m128_f32[1] = fVar1 + fVar4;
   (this->m_col1).m_quad.m128_f32[2] = fVar2 + fVar5;
   (this->m_col1).m_quad.m128_f32[3] = fVar3 + fVar6;
-  fVar1 = (param_1->m_col2).m_quad.m128_f32[1];
-  fVar2 = (param_1->m_col2).m_quad.m128_f32[2];
-  fVar3 = (param_1->m_col2).m_quad.m128_f32[3];
+  fVar1 = (a->m_col2).m_quad.m128_f32[1];
+  fVar2 = (a->m_col2).m_quad.m128_f32[2];
+  fVar3 = (a->m_col2).m_quad.m128_f32[3];
   fVar4 = (this->m_col2).m_quad.m128_f32[1];
   fVar5 = (this->m_col2).m_quad.m128_f32[2];
   fVar6 = (this->m_col2).m_quad.m128_f32[3];
   (this->m_col2).m_quad.m128_f32[0] =
-       (param_1->m_col2).m_quad.m128_f32[0] + (this->m_col2).m_quad.m128_f32[0];
+       (a->m_col2).m_quad.m128_f32[0] + (this->m_col2).m_quad.m128_f32[0];
   (this->m_col2).m_quad.m128_f32[1] = fVar1 + fVar4;
   (this->m_col2).m_quad.m128_f32[2] = fVar2 + fVar5;
   (this->m_col2).m_quad.m128_f32[3] = fVar3 + fVar6;
-  fVar1 = (param_1->m_col3).m_quad.m128_f32[1];
-  fVar2 = (param_1->m_col3).m_quad.m128_f32[2];
-  fVar3 = (param_1->m_col3).m_quad.m128_f32[3];
+  fVar1 = (a->m_col3).m_quad.m128_f32[1];
+  fVar2 = (a->m_col3).m_quad.m128_f32[2];
+  fVar3 = (a->m_col3).m_quad.m128_f32[3];
   fVar4 = (this->m_col3).m_quad.m128_f32[1];
   fVar5 = (this->m_col3).m_quad.m128_f32[2];
   fVar6 = (this->m_col3).m_quad.m128_f32[3];
   (this->m_col3).m_quad.m128_f32[0] =
-       (param_1->m_col3).m_quad.m128_f32[0] + (this->m_col3).m_quad.m128_f32[0];
+       (a->m_col3).m_quad.m128_f32[0] + (this->m_col3).m_quad.m128_f32[0];
   (this->m_col3).m_quad.m128_f32[1] = fVar1 + fVar4;
   (this->m_col3).m_quad.m128_f32[2] = fVar2 + fVar5;
   (this->m_col3).m_quad.m128_f32[3] = fVar3 + fVar6;
@@ -2065,52 +2042,51 @@ void __thiscall hkMatrix4Impl<float>::add(hkMatrix4Impl<float> *this,hkMatrix4Im
 
 // 142B70940  add  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:214)
 
-void __thiscall
-hkMatrix4Impl<double>::add(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1)
+void __thiscall hkMatrix4Impl<double>::add(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *a)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = (param_1->m_col0).m_quad.xy.m128d_f64[1];
+  dVar1 = (a->m_col0).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col0).m_quad.xy.m128d_f64[1];
   (this->m_col0).m_quad.xy.m128d_f64[0] =
-       (param_1->m_col0).m_quad.xy.m128d_f64[0] + (this->m_col0).m_quad.xy.m128d_f64[0];
+       (a->m_col0).m_quad.xy.m128d_f64[0] + (this->m_col0).m_quad.xy.m128d_f64[0];
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col0).m_quad.zw.m128d_f64[1];
+  dVar1 = (a->m_col0).m_quad.zw.m128d_f64[1];
   dVar2 = (this->m_col0).m_quad.zw.m128d_f64[1];
   (this->m_col0).m_quad.zw.m128d_f64[0] =
-       (param_1->m_col0).m_quad.zw.m128d_f64[0] + (this->m_col0).m_quad.zw.m128d_f64[0];
+       (a->m_col0).m_quad.zw.m128d_f64[0] + (this->m_col0).m_quad.zw.m128d_f64[0];
   (this->m_col0).m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col1).m_quad.xy.m128d_f64[1];
+  dVar1 = (a->m_col1).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col1).m_quad.xy.m128d_f64[1];
   (this->m_col1).m_quad.xy.m128d_f64[0] =
-       (param_1->m_col1).m_quad.xy.m128d_f64[0] + (this->m_col1).m_quad.xy.m128d_f64[0];
+       (a->m_col1).m_quad.xy.m128d_f64[0] + (this->m_col1).m_quad.xy.m128d_f64[0];
   (this->m_col1).m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col1).m_quad.zw.m128d_f64[1];
+  dVar1 = (a->m_col1).m_quad.zw.m128d_f64[1];
   dVar2 = (this->m_col1).m_quad.zw.m128d_f64[1];
   (this->m_col1).m_quad.zw.m128d_f64[0] =
-       (param_1->m_col1).m_quad.zw.m128d_f64[0] + (this->m_col1).m_quad.zw.m128d_f64[0];
+       (a->m_col1).m_quad.zw.m128d_f64[0] + (this->m_col1).m_quad.zw.m128d_f64[0];
   (this->m_col1).m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col2).m_quad.xy.m128d_f64[1];
+  dVar1 = (a->m_col2).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col2).m_quad.xy.m128d_f64[1];
   (this->m_col2).m_quad.xy.m128d_f64[0] =
-       (param_1->m_col2).m_quad.xy.m128d_f64[0] + (this->m_col2).m_quad.xy.m128d_f64[0];
+       (a->m_col2).m_quad.xy.m128d_f64[0] + (this->m_col2).m_quad.xy.m128d_f64[0];
   (this->m_col2).m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col2).m_quad.zw.m128d_f64[1];
+  dVar1 = (a->m_col2).m_quad.zw.m128d_f64[1];
   dVar2 = (this->m_col2).m_quad.zw.m128d_f64[1];
   (this->m_col2).m_quad.zw.m128d_f64[0] =
-       (param_1->m_col2).m_quad.zw.m128d_f64[0] + (this->m_col2).m_quad.zw.m128d_f64[0];
+       (a->m_col2).m_quad.zw.m128d_f64[0] + (this->m_col2).m_quad.zw.m128d_f64[0];
   (this->m_col2).m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col3).m_quad.xy.m128d_f64[1];
+  dVar1 = (a->m_col3).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col3).m_quad.xy.m128d_f64[1];
   (this->m_col3).m_quad.xy.m128d_f64[0] =
-       (param_1->m_col3).m_quad.xy.m128d_f64[0] + (this->m_col3).m_quad.xy.m128d_f64[0];
+       (a->m_col3).m_quad.xy.m128d_f64[0] + (this->m_col3).m_quad.xy.m128d_f64[0];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col3).m_quad.zw.m128d_f64[1];
+  dVar1 = (a->m_col3).m_quad.zw.m128d_f64[1];
   dVar2 = (this->m_col3).m_quad.zw.m128d_f64[1];
   (this->m_col3).m_quad.zw.m128d_f64[0] =
-       (param_1->m_col3).m_quad.zw.m128d_f64[0] + (this->m_col3).m_quad.zw.m128d_f64[0];
+       (a->m_col3).m_quad.zw.m128d_f64[0] + (this->m_col3).m_quad.zw.m128d_f64[0];
   (this->m_col3).m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
   return;
 }
@@ -2118,18 +2094,18 @@ hkMatrix4Impl<double>::add(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *pa
 
 // 142B74BA0  sub  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:223)
 
-void __thiscall hkMatrix4Impl<float>::sub(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1)
+void __thiscall hkMatrix4Impl<float>::sub(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *a)
 
 {
   __m128 _Var1;
   
-  _Var1.m128_f32 = (float  [4])vsubps_avx((this->m_col0).m_quad,(param_1->m_col0).m_quad);
+  _Var1.m128_f32 = (float  [4])vsubps_avx((this->m_col0).m_quad,(a->m_col0).m_quad);
   (this->m_col0).m_quad = _Var1;
-  _Var1.m128_f32 = (float  [4])vsubps_avx((this->m_col1).m_quad,(param_1->m_col1).m_quad);
+  _Var1.m128_f32 = (float  [4])vsubps_avx((this->m_col1).m_quad,(a->m_col1).m_quad);
   (this->m_col1).m_quad = _Var1;
-  _Var1.m128_f32 = (float  [4])vsubps_avx((this->m_col2).m_quad,(param_1->m_col2).m_quad);
+  _Var1.m128_f32 = (float  [4])vsubps_avx((this->m_col2).m_quad,(a->m_col2).m_quad);
   (this->m_col2).m_quad = _Var1;
-  _Var1.m128_f32 = (float  [4])vsubps_avx((this->m_col3).m_quad,(param_1->m_col3).m_quad);
+  _Var1.m128_f32 = (float  [4])vsubps_avx((this->m_col3).m_quad,(a->m_col3).m_quad);
   (this->m_col3).m_quad = _Var1;
   return;
 }
@@ -2137,36 +2113,35 @@ void __thiscall hkMatrix4Impl<float>::sub(hkMatrix4Impl<float> *this,hkMatrix4Im
 
 // 142B74BF0  sub  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:223)
 
-void __thiscall
-hkMatrix4Impl<double>::sub(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1)
+void __thiscall hkMatrix4Impl<double>::sub(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *a)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
   auVar2 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col0).m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col0).m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])(a->m_col0).m_quad.xy.m128d_f64);
   auVar1 = *(undefined1 (*) [16])(this->m_col0).m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])(this->m_col0).m_quad.xy.m128d_f64 = auVar2;
-  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])(param_1->m_col0).m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])(a->m_col0).m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])(this->m_col0).m_quad.zw.m128d_f64 = auVar1;
   auVar2 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col1).m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col1).m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])(a->m_col1).m_quad.xy.m128d_f64);
   auVar1 = *(undefined1 (*) [16])(this->m_col1).m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])(this->m_col1).m_quad.xy.m128d_f64 = auVar2;
-  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])(param_1->m_col1).m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])(a->m_col1).m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])(this->m_col1).m_quad.zw.m128d_f64 = auVar1;
   auVar2 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col2).m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col2).m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])(a->m_col2).m_quad.xy.m128d_f64);
   auVar1 = *(undefined1 (*) [16])(this->m_col2).m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])(this->m_col2).m_quad.xy.m128d_f64 = auVar2;
-  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])(param_1->m_col2).m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])(a->m_col2).m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])(this->m_col2).m_quad.zw.m128d_f64 = auVar1;
   auVar2 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col3).m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col3).m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])(a->m_col3).m_quad.xy.m128d_f64);
   auVar1 = *(undefined1 (*) [16])(this->m_col3).m_quad.zw.m128d_f64;
   *(undefined1 (*) [16])(this->m_col3).m_quad.xy.m128d_f64 = auVar2;
-  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])(param_1->m_col3).m_quad.zw.m128d_f64);
+  auVar1 = vsubpd_avx(auVar1,*(undefined1 (*) [16])(a->m_col3).m_quad.zw.m128d_f64);
   *(undefined1 (*) [16])(this->m_col3).m_quad.zw.m128d_f64 = auVar1;
   return;
 }
@@ -2174,7 +2149,7 @@ hkMatrix4Impl<double>::sub(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *pa
 
 // 142B70F10  getDiagonal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:226)
 
-void __thiscall hkMatrix4Impl<float>::getDiagonal(hkMatrix4Impl<float> *this,hkVector4f *param_1)
+void __thiscall hkMatrix4Impl<float>::getDiagonal(hkMatrix4Impl<float> *this,hkVector4f *v)
 
 {
   float fVar1;
@@ -2192,44 +2167,44 @@ void __thiscall hkMatrix4Impl<float>::getDiagonal(hkMatrix4Impl<float> *this,hkV
   fVar8 = g_vectorfConstants[0x20].m128_f32[1] * (this->m_col0).m_quad.m128_f32[1];
   fVar9 = g_vectorfConstants[0x20].m128_f32[2] * (this->m_col0).m_quad.m128_f32[2];
   fVar10 = g_vectorfConstants[0x20].m128_f32[3] * (this->m_col0).m_quad.m128_f32[3];
-  (param_1->m_quad).m128_f32[0] = fVar7;
-  (param_1->m_quad).m128_f32[1] = fVar8;
-  (param_1->m_quad).m128_f32[2] = fVar9;
-  (param_1->m_quad).m128_f32[3] = fVar10;
+  (v->m_quad).m128_f32[0] = fVar7;
+  (v->m_quad).m128_f32[1] = fVar8;
+  (v->m_quad).m128_f32[2] = fVar9;
+  (v->m_quad).m128_f32[3] = fVar10;
   fVar7 = g_vectorfConstants[0x21].m128_f32[0] * (this->m_col1).m_quad.m128_f32[0] + fVar7;
   fVar8 = g_vectorfConstants[0x21].m128_f32[1] * (this->m_col1).m_quad.m128_f32[1] + fVar8;
   fVar9 = g_vectorfConstants[0x21].m128_f32[2] * (this->m_col1).m_quad.m128_f32[2] + fVar9;
   fVar10 = g_vectorfConstants[0x21].m128_f32[3] * (this->m_col1).m_quad.m128_f32[3] + fVar10;
-  (param_1->m_quad).m128_f32[0] = fVar7;
-  (param_1->m_quad).m128_f32[1] = fVar8;
-  (param_1->m_quad).m128_f32[2] = fVar9;
-  (param_1->m_quad).m128_f32[3] = fVar10;
+  (v->m_quad).m128_f32[0] = fVar7;
+  (v->m_quad).m128_f32[1] = fVar8;
+  (v->m_quad).m128_f32[2] = fVar9;
+  (v->m_quad).m128_f32[3] = fVar10;
   fVar7 = g_vectorfConstants[0x22].m128_f32[0] * (this->m_col2).m_quad.m128_f32[0] + fVar7;
   fVar8 = g_vectorfConstants[0x22].m128_f32[1] * (this->m_col2).m_quad.m128_f32[1] + fVar8;
   fVar9 = g_vectorfConstants[0x22].m128_f32[2] * (this->m_col2).m_quad.m128_f32[2] + fVar9;
   fVar10 = g_vectorfConstants[0x22].m128_f32[3] * (this->m_col2).m_quad.m128_f32[3] + fVar10;
-  (param_1->m_quad).m128_f32[0] = fVar7;
-  (param_1->m_quad).m128_f32[1] = fVar8;
-  (param_1->m_quad).m128_f32[2] = fVar9;
-  (param_1->m_quad).m128_f32[3] = fVar10;
+  (v->m_quad).m128_f32[0] = fVar7;
+  (v->m_quad).m128_f32[1] = fVar8;
+  (v->m_quad).m128_f32[2] = fVar9;
+  (v->m_quad).m128_f32[3] = fVar10;
   fVar1 = (this->m_col3).m_quad.m128_f32[1];
   fVar2 = (this->m_col3).m_quad.m128_f32[2];
   fVar3 = (this->m_col3).m_quad.m128_f32[3];
   fVar4 = g_vectorfConstants[0x23].m128_f32[1];
   fVar5 = g_vectorfConstants[0x23].m128_f32[2];
   fVar6 = g_vectorfConstants[0x23].m128_f32[3];
-  (param_1->m_quad).m128_f32[0] =
+  (v->m_quad).m128_f32[0] =
        g_vectorfConstants[0x23].m128_f32[0] * (this->m_col3).m_quad.m128_f32[0] + fVar7;
-  (param_1->m_quad).m128_f32[1] = fVar4 * fVar1 + fVar8;
-  (param_1->m_quad).m128_f32[2] = fVar5 * fVar2 + fVar9;
-  (param_1->m_quad).m128_f32[3] = fVar6 * fVar3 + fVar10;
+  (v->m_quad).m128_f32[1] = fVar4 * fVar1 + fVar8;
+  (v->m_quad).m128_f32[2] = fVar5 * fVar2 + fVar9;
+  (v->m_quad).m128_f32[3] = fVar6 * fVar3 + fVar10;
   return;
 }
 
 
 // 142B70F80  getDiagonal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:226)
 
-void __thiscall hkMatrix4Impl<double>::getDiagonal(hkMatrix4Impl<double> *this,hkVector4d *param_1)
+void __thiscall hkMatrix4Impl<double>::getDiagonal(hkMatrix4Impl<double> *this,hkVector4d *v)
 
 {
   double dVar1;
@@ -2241,38 +2216,38 @@ void __thiscall hkMatrix4Impl<double>::getDiagonal(hkMatrix4Impl<double> *this,h
   
   dVar3 = g_vectorfConstants[0x20].m128_u64[0] * (this->m_col0).m_quad.xy.m128d_f64[0];
   dVar4 = g_vectorfConstants[0x20].m128_u64[1] * (this->m_col0).m_quad.xy.m128d_f64[1];
-  (param_1->m_quad).xy.m128d_f64[0] = dVar3;
-  (param_1->m_quad).xy.m128d_f64[1] = dVar4;
+  (v->m_quad).xy.m128d_f64[0] = dVar3;
+  (v->m_quad).xy.m128d_f64[1] = dVar4;
   dVar5 = g_vectorfConstants[0x21].m128_u64[0] * (this->m_col0).m_quad.zw.m128d_f64[0];
   dVar6 = g_vectorfConstants[0x21].m128_u64[1] * (this->m_col0).m_quad.zw.m128d_f64[1];
-  (param_1->m_quad).zw.m128d_f64[0] = dVar5;
-  (param_1->m_quad).zw.m128d_f64[1] = dVar6;
+  (v->m_quad).zw.m128d_f64[0] = dVar5;
+  (v->m_quad).zw.m128d_f64[1] = dVar6;
   dVar3 = g_vectorfConstants[0x22].m128_u64[0] * (this->m_col1).m_quad.xy.m128d_f64[0] + dVar3;
   dVar4 = g_vectorfConstants[0x22].m128_u64[1] * (this->m_col1).m_quad.xy.m128d_f64[1] + dVar4;
-  (param_1->m_quad).xy.m128d_f64[0] = dVar3;
-  (param_1->m_quad).xy.m128d_f64[1] = dVar4;
+  (v->m_quad).xy.m128d_f64[0] = dVar3;
+  (v->m_quad).xy.m128d_f64[1] = dVar4;
   dVar5 = g_vectorfConstants[0x23].m128_u64[0] * (this->m_col1).m_quad.zw.m128d_f64[0] + dVar5;
   dVar6 = g_vectorfConstants[0x23].m128_u64[1] * (this->m_col1).m_quad.zw.m128d_f64[1] + dVar6;
-  (param_1->m_quad).zw.m128d_f64[0] = dVar5;
-  (param_1->m_quad).zw.m128d_f64[1] = dVar6;
+  (v->m_quad).zw.m128d_f64[0] = dVar5;
+  (v->m_quad).zw.m128d_f64[1] = dVar6;
   dVar3 = g_vectorfConstants[0x24].m128_u64[0] * (this->m_col2).m_quad.xy.m128d_f64[0] + dVar3;
   dVar4 = g_vectorfConstants[0x24].m128_u64[1] * (this->m_col2).m_quad.xy.m128d_f64[1] + dVar4;
-  (param_1->m_quad).xy.m128d_f64[0] = dVar3;
-  (param_1->m_quad).xy.m128d_f64[1] = dVar4;
+  (v->m_quad).xy.m128d_f64[0] = dVar3;
+  (v->m_quad).xy.m128d_f64[1] = dVar4;
   dVar5 = g_vectorfConstants[0x25].m128_u64[0] * (this->m_col2).m_quad.zw.m128d_f64[0] + dVar5;
   dVar6 = g_vectorfConstants[0x25].m128_u64[1] * (this->m_col2).m_quad.zw.m128d_f64[1] + dVar6;
-  (param_1->m_quad).zw.m128d_f64[0] = dVar5;
-  (param_1->m_quad).zw.m128d_f64[1] = dVar6;
+  (v->m_quad).zw.m128d_f64[0] = dVar5;
+  (v->m_quad).zw.m128d_f64[1] = dVar6;
   dVar1 = (this->m_col3).m_quad.xy.m128d_f64[1];
   dVar2 = g_vectorfConstants[0x26].m128_u64[1];
-  (param_1->m_quad).xy.m128d_f64[0] =
+  (v->m_quad).xy.m128d_f64[0] =
        g_vectorfConstants[0x26].m128_u64[0] * (this->m_col3).m_quad.xy.m128d_f64[0] + dVar3;
-  (param_1->m_quad).xy.m128d_f64[1] = dVar2 * dVar1 + dVar4;
+  (v->m_quad).xy.m128d_f64[1] = dVar2 * dVar1 + dVar4;
   dVar1 = (this->m_col3).m_quad.zw.m128d_f64[1];
   dVar2 = g_vectorfConstants[0x27].m128_u64[1];
-  (param_1->m_quad).zw.m128d_f64[0] =
+  (v->m_quad).zw.m128d_f64[0] =
        g_vectorfConstants[0x27].m128_u64[0] * (this->m_col3).m_quad.zw.m128d_f64[0] + dVar5;
-  (param_1->m_quad).zw.m128d_f64[1] = dVar2 * dVar1 + dVar6;
+  (v->m_quad).zw.m128d_f64[1] = dVar2 * dVar1 + dVar6;
   return;
 }
 
@@ -2417,7 +2392,7 @@ void __thiscall hkMatrix4Impl<double>::setIdentity(hkMatrix4Impl<double> *this)
 
 void __thiscall
 hkMatrix4Impl<float>::transformPosition
-          (hkMatrix4Impl<float> *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hkMatrix4Impl<float> *this,hkVector4f *positionIn,hkVector4f *positionOut)
 
 {
   __m128 _Var1;
@@ -2437,7 +2412,7 @@ hkMatrix4Impl<float>::transformPosition
   float fVar15;
   float fVar16;
   
-  _Var1 = param_1->m_quad;
+  _Var1 = positionIn->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   fVar5 = (this->m_col0).m_quad.m128_f32[1];
   fVar6 = (this->m_col0).m_quad.m128_f32[2];
@@ -2453,15 +2428,15 @@ hkMatrix4Impl<float>::transformPosition
   fVar14 = (this->m_col2).m_quad.m128_f32[1];
   fVar15 = (this->m_col2).m_quad.m128_f32[2];
   fVar16 = (this->m_col2).m_quad.m128_f32[3];
-  (param_2->m_quad).m128_f32[0] =
+  (positionOut->m_quad).m128_f32[0] =
        auVar2._0_4_ * (this->m_col0).m_quad.m128_f32[0] + (this->m_col3).m_quad.m128_f32[0] +
        auVar3._0_4_ * (this->m_col1).m_quad.m128_f32[0] +
        auVar4._0_4_ * (this->m_col2).m_quad.m128_f32[0];
-  (param_2->m_quad).m128_f32[1] =
+  (positionOut->m_quad).m128_f32[1] =
        auVar2._4_4_ * fVar5 + fVar8 + auVar3._4_4_ * fVar11 + auVar4._4_4_ * fVar14;
-  (param_2->m_quad).m128_f32[2] =
+  (positionOut->m_quad).m128_f32[2] =
        auVar2._8_4_ * fVar6 + fVar9 + auVar3._8_4_ * fVar12 + auVar4._8_4_ * fVar15;
-  (param_2->m_quad).m128_f32[3] =
+  (positionOut->m_quad).m128_f32[3] =
        auVar2._12_4_ * fVar7 + fVar10 + auVar3._12_4_ * fVar13 + auVar4._12_4_ * fVar16;
   return;
 }
@@ -2471,7 +2446,7 @@ hkMatrix4Impl<float>::transformPosition
 
 void __thiscall
 hkMatrix4Impl<double>::transformPosition
-          (hkMatrix4Impl<double> *this,hkVector4d *param_1,hkVector4d *param_2)
+          (hkMatrix4Impl<double> *this,hkVector4d *positionIn,hkVector4d *positionOut)
 
 {
   undefined1 auVar1 [16];
@@ -2490,10 +2465,10 @@ hkMatrix4Impl<double>::transformPosition
   double dVar14;
   double dVar15;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(positionIn->m_quad).xy.m128d_f64;
   dVar15 = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar2 = (param_1->m_quad).zw.m128d_f64[0];
+  dVar2 = (positionIn->m_quad).zw.m128d_f64[0];
   dVar3 = (this->m_col0).m_quad.xy.m128d_f64[1];
   dVar4 = (this->m_col3).m_quad.xy.m128d_f64[1];
   dVar5 = (this->m_col0).m_quad.zw.m128d_f64[0];
@@ -2506,15 +2481,15 @@ hkMatrix4Impl<double>::transformPosition
   dVar12 = (this->m_col2).m_quad.xy.m128d_f64[1];
   dVar13 = (this->m_col2).m_quad.zw.m128d_f64[0];
   dVar14 = (this->m_col2).m_quad.zw.m128d_f64[1];
-  (param_2->m_quad).xy.m128d_f64[0] =
+  (positionOut->m_quad).xy.m128d_f64[0] =
        dVar2 * (this->m_col2).m_quad.xy.m128d_f64[0] +
        auVar1._0_8_ * (this->m_col1).m_quad.xy.m128d_f64[0] +
        dVar15 * (this->m_col0).m_quad.xy.m128d_f64[0] + (this->m_col3).m_quad.xy.m128d_f64[0];
-  (param_2->m_quad).xy.m128d_f64[1] = dVar2 * dVar12 + auVar1._8_8_ * dVar9 + dVar15 * dVar3 + dVar4
-  ;
-  (param_2->m_quad).zw.m128d_f64[0] =
+  (positionOut->m_quad).xy.m128d_f64[1] =
+       dVar2 * dVar12 + auVar1._8_8_ * dVar9 + dVar15 * dVar3 + dVar4;
+  (positionOut->m_quad).zw.m128d_f64[0] =
        dVar2 * dVar13 + auVar1._0_8_ * dVar10 + dVar15 * dVar5 + dVar7;
-  (param_2->m_quad).zw.m128d_f64[1] =
+  (positionOut->m_quad).zw.m128d_f64[1] =
        dVar2 * dVar14 + auVar1._8_8_ * dVar11 + dVar15 * dVar6 + dVar8;
   return;
 }
@@ -2522,7 +2497,7 @@ hkMatrix4Impl<double>::transformPosition
 
 // 142B70B20  get4x4RowMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:251)
 
-void __thiscall hkMatrix4Impl<float>::get4x4RowMajor(hkMatrix4Impl<float> *this,float *param_1)
+void __thiscall hkMatrix4Impl<float>::get4x4RowMajor(hkMatrix4Impl<float> *this,float *d)
 
 {
   __m128 _Var1;
@@ -2539,20 +2514,20 @@ void __thiscall hkMatrix4Impl<float>::get4x4RowMajor(hkMatrix4Impl<float> *this,
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(this->m_col3).m_quad,0x44);
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(this->m_col3).m_quad,0xee);
   auVar6 = vshufps_avx(auVar2,auVar4,0x88);
-  *(undefined1 (*) [16])param_1 = auVar6;
+  *(undefined1 (*) [16])d = auVar6;
   auVar2 = vshufps_avx(auVar2,auVar4,0xdd);
-  *(undefined1 (*) [16])(param_1 + 4) = auVar2;
+  *(undefined1 (*) [16])(d + 4) = auVar2;
   auVar2 = vshufps_avx(auVar3,auVar5,0x88);
   auVar3 = vshufps_avx(auVar3,auVar5,0xdd);
-  *(undefined1 (*) [16])(param_1 + 8) = auVar2;
-  *(undefined1 (*) [16])(param_1 + 0xc) = auVar3;
+  *(undefined1 (*) [16])(d + 8) = auVar2;
+  *(undefined1 (*) [16])(d + 0xc) = auVar3;
   return;
 }
 
 
 // 142B70C50  get4x4RowMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:251)
 
-void __thiscall hkMatrix4Impl<double>::get4x4RowMajor(hkMatrix4Impl<double> *this,float *param_1)
+void __thiscall hkMatrix4Impl<double>::get4x4RowMajor(hkMatrix4Impl<double> *this,float *d)
 
 {
   hkQuadDouble64 hVar1;
@@ -2579,13 +2554,13 @@ void __thiscall hkMatrix4Impl<double>::get4x4RowMajor(hkMatrix4Impl<double> *thi
   auVar6 = vunpcklpd_avx((undefined1  [16])_Var10.m128d_f64,(undefined1  [16])_Var9.m128d_f64);
   auVar6 = vcvtpd2ps_avx(auVar6);
   auVar5 = vmovlhps_avx(auVar5,auVar6);
-  *(undefined1 (*) [16])param_1 = auVar5;
+  *(undefined1 (*) [16])d = auVar5;
   auVar5 = vunpckhpd_avx((undefined1  [16])_Var8.m128d_f64,(undefined1  [16])_Var7.m128d_f64);
   auVar5 = vcvtpd2ps_avx(auVar5);
   auVar6 = vunpckhpd_avx((undefined1  [16])_Var10.m128d_f64,(undefined1  [16])_Var9.m128d_f64);
   auVar6 = vcvtpd2ps_avx(auVar6);
   auVar5 = vmovlhps_avx(auVar5,auVar6);
-  *(undefined1 (*) [16])(param_1 + 4) = auVar5;
+  *(undefined1 (*) [16])(d + 4) = auVar5;
   _Var7 = hVar2.zw.m128d_f64;
   _Var8 = hVar1.zw.m128d_f64;
   auVar5 = vunpcklpd_avx((undefined1  [16])_Var8.m128d_f64,(undefined1  [16])_Var7.m128d_f64);
@@ -2595,13 +2570,13 @@ void __thiscall hkMatrix4Impl<double>::get4x4RowMajor(hkMatrix4Impl<double> *thi
   auVar6 = vunpcklpd_avx((undefined1  [16])_Var10.m128d_f64,(undefined1  [16])_Var9.m128d_f64);
   auVar6 = vcvtpd2ps_avx(auVar6);
   auVar5 = vmovlhps_avx(auVar5,auVar6);
-  *(undefined1 (*) [16])(param_1 + 8) = auVar5;
+  *(undefined1 (*) [16])(d + 8) = auVar5;
   auVar5 = vunpckhpd_avx((undefined1  [16])_Var10.m128d_f64,(undefined1  [16])_Var9.m128d_f64);
   auVar6 = vunpckhpd_avx((undefined1  [16])_Var8.m128d_f64,(undefined1  [16])_Var7.m128d_f64);
   auVar5 = vcvtpd2ps_avx(auVar5);
   auVar6 = vcvtpd2ps_avx(auVar6);
   auVar5 = vmovlhps_avx(auVar6,auVar5);
-  *(undefined1 (*) [16])(param_1 + 0xc) = auVar5;
+  *(undefined1 (*) [16])(d + 0xc) = auVar5;
   return;
 }
 
@@ -2609,8 +2584,7 @@ void __thiscall hkMatrix4Impl<double>::get4x4RowMajor(hkMatrix4Impl<double> *thi
 // 142B724A0  multiplyVector  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:265)
 
 void __thiscall
-hkMatrix4Impl<float>::multiplyVector
-          (hkMatrix4Impl<float> *this,hkVector4f *param_1,hkVector4f *param_2)
+hkMatrix4Impl<float>::multiplyVector(hkMatrix4Impl<float> *this,hkVector4f *v,hkVector4f *resultOut)
 
 {
   __m128 _Var1;
@@ -2631,7 +2605,7 @@ hkMatrix4Impl<float>::multiplyVector
   float fVar16;
   float fVar17;
   
-  _Var1 = param_1->m_quad;
+  _Var1 = v->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   fVar6 = (this->m_col1).m_quad.m128_f32[1];
   fVar7 = (this->m_col1).m_quad.m128_f32[2];
@@ -2648,16 +2622,16 @@ hkMatrix4Impl<float>::multiplyVector
   fVar15 = (this->m_col3).m_quad.m128_f32[1];
   fVar16 = (this->m_col3).m_quad.m128_f32[2];
   fVar17 = (this->m_col3).m_quad.m128_f32[3];
-  (param_2->m_quad).m128_f32[0] =
+  (resultOut->m_quad).m128_f32[0] =
        auVar2._0_4_ * (this->m_col1).m_quad.m128_f32[0] +
        auVar3._0_4_ * (this->m_col0).m_quad.m128_f32[0] +
        auVar4._0_4_ * (this->m_col2).m_quad.m128_f32[0] +
        auVar5._0_4_ * (this->m_col3).m_quad.m128_f32[0];
-  (param_2->m_quad).m128_f32[1] =
+  (resultOut->m_quad).m128_f32[1] =
        auVar2._4_4_ * fVar6 + auVar3._4_4_ * fVar9 + auVar4._4_4_ * fVar12 + auVar5._4_4_ * fVar15;
-  (param_2->m_quad).m128_f32[2] =
+  (resultOut->m_quad).m128_f32[2] =
        auVar2._8_4_ * fVar7 + auVar3._8_4_ * fVar10 + auVar4._8_4_ * fVar13 + auVar5._8_4_ * fVar16;
-  (param_2->m_quad).m128_f32[3] =
+  (resultOut->m_quad).m128_f32[3] =
        auVar2._12_4_ * fVar8 + auVar3._12_4_ * fVar11 + auVar4._12_4_ * fVar14 +
        auVar5._12_4_ * fVar17;
   return;
@@ -2668,7 +2642,7 @@ hkMatrix4Impl<float>::multiplyVector
 
 void __thiscall
 hkMatrix4Impl<double>::multiplyVector
-          (hkMatrix4Impl<double> *this,hkVector4d *param_1,hkVector4d *param_2)
+          (hkMatrix4Impl<double> *this,hkVector4d *v,hkVector4d *resultOut)
 
 {
   undefined1 auVar1 [16];
@@ -2688,8 +2662,8 @@ hkMatrix4Impl<double>::multiplyVector
   double dVar15;
   double dVar16;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(v->m_quad).xy.m128d_f64;
+  auVar2 = *(undefined1 (*) [16])(v->m_quad).zw.m128d_f64;
   dVar15 = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
   dVar3 = (this->m_col1).m_quad.xy.m128d_f64[1];
@@ -2706,16 +2680,16 @@ hkMatrix4Impl<double>::multiplyVector
   dVar12 = (this->m_col3).m_quad.xy.m128d_f64[1];
   dVar13 = (this->m_col3).m_quad.zw.m128d_f64[0];
   dVar14 = (this->m_col3).m_quad.zw.m128d_f64[1];
-  (param_2->m_quad).xy.m128d_f64[0] =
+  (resultOut->m_quad).xy.m128d_f64[0] =
        auVar2._0_8_ * (this->m_col3).m_quad.xy.m128d_f64[0] +
        dVar16 * (this->m_col2).m_quad.xy.m128d_f64[0] +
        auVar1._0_8_ * (this->m_col1).m_quad.xy.m128d_f64[0] +
        dVar15 * (this->m_col0).m_quad.xy.m128d_f64[0];
-  (param_2->m_quad).xy.m128d_f64[1] =
+  (resultOut->m_quad).xy.m128d_f64[1] =
        auVar2._8_8_ * dVar12 + dVar16 * dVar9 + auVar1._8_8_ * dVar3 + dVar15 * dVar4;
-  (param_2->m_quad).zw.m128d_f64[0] =
+  (resultOut->m_quad).zw.m128d_f64[0] =
        auVar2._0_8_ * dVar13 + dVar16 * dVar10 + auVar1._0_8_ * dVar7 + dVar15 * dVar5;
-  (param_2->m_quad).zw.m128d_f64[1] =
+  (resultOut->m_quad).zw.m128d_f64[1] =
        auVar2._8_8_ * dVar14 + dVar16 * dVar11 + auVar1._8_8_ * dVar8 + dVar15 * dVar6;
   return;
 }
@@ -2725,7 +2699,7 @@ hkMatrix4Impl<double>::multiplyVector
 
 void __thiscall
 hkMatrix4Impl<float>::transformDirection
-          (hkMatrix4Impl<float> *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hkMatrix4Impl<float> *this,hkVector4f *directionIn,hkVector4f *directionOut)
 
 {
   __m128 _Var1;
@@ -2742,7 +2716,7 @@ hkMatrix4Impl<float>::transformDirection
   float fVar12;
   float fVar13;
   
-  _Var1 = param_1->m_quad;
+  _Var1 = directionIn->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   fVar5 = (this->m_col1).m_quad.m128_f32[1];
   fVar6 = (this->m_col1).m_quad.m128_f32[2];
@@ -2755,15 +2729,15 @@ hkMatrix4Impl<float>::transformDirection
   fVar11 = (this->m_col2).m_quad.m128_f32[1];
   fVar12 = (this->m_col2).m_quad.m128_f32[2];
   fVar13 = (this->m_col2).m_quad.m128_f32[3];
-  (param_2->m_quad).m128_f32[0] =
+  (directionOut->m_quad).m128_f32[0] =
        auVar2._0_4_ * (this->m_col1).m_quad.m128_f32[0] +
        auVar3._0_4_ * (this->m_col0).m_quad.m128_f32[0] +
        auVar4._0_4_ * (this->m_col2).m_quad.m128_f32[0];
-  (param_2->m_quad).m128_f32[1] =
+  (directionOut->m_quad).m128_f32[1] =
        auVar2._4_4_ * fVar5 + auVar3._4_4_ * fVar8 + auVar4._4_4_ * fVar11;
-  (param_2->m_quad).m128_f32[2] =
+  (directionOut->m_quad).m128_f32[2] =
        auVar2._8_4_ * fVar6 + auVar3._8_4_ * fVar9 + auVar4._8_4_ * fVar12;
-  (param_2->m_quad).m128_f32[3] =
+  (directionOut->m_quad).m128_f32[3] =
        auVar2._12_4_ * fVar7 + auVar3._12_4_ * fVar10 + auVar4._12_4_ * fVar13;
   return;
 }
@@ -2773,7 +2747,7 @@ hkMatrix4Impl<float>::transformDirection
 
 void __thiscall
 hkMatrix4Impl<double>::transformDirection
-          (hkMatrix4Impl<double> *this,hkVector4d *param_1,hkVector4d *param_2)
+          (hkMatrix4Impl<double> *this,hkVector4d *directionIn,hkVector4d *directionOut)
 
 {
   undefined1 auVar1 [16];
@@ -2789,33 +2763,33 @@ hkMatrix4Impl<double>::transformDirection
   double dVar11;
   double dVar12;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(directionIn->m_quad).xy.m128d_f64;
   dVar12 = auVar1._0_8_;
   dVar2 = (this->m_col0).m_quad.xy.m128d_f64[1];
   dVar3 = (this->m_col0).m_quad.zw.m128d_f64[0];
   dVar4 = (this->m_col0).m_quad.zw.m128d_f64[1];
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar5 = (param_1->m_quad).zw.m128d_f64[0];
+  dVar5 = (directionIn->m_quad).zw.m128d_f64[0];
   dVar6 = (this->m_col1).m_quad.xy.m128d_f64[1];
   dVar7 = (this->m_col1).m_quad.zw.m128d_f64[0];
   dVar8 = (this->m_col1).m_quad.zw.m128d_f64[1];
   dVar9 = (this->m_col2).m_quad.xy.m128d_f64[1];
   dVar10 = (this->m_col2).m_quad.zw.m128d_f64[0];
   dVar11 = (this->m_col2).m_quad.zw.m128d_f64[1];
-  (param_2->m_quad).xy.m128d_f64[0] =
+  (directionOut->m_quad).xy.m128d_f64[0] =
        dVar5 * (this->m_col2).m_quad.xy.m128d_f64[0] +
        auVar1._0_8_ * (this->m_col1).m_quad.xy.m128d_f64[0] +
        dVar12 * (this->m_col0).m_quad.xy.m128d_f64[0];
-  (param_2->m_quad).xy.m128d_f64[1] = dVar5 * dVar9 + auVar1._8_8_ * dVar6 + dVar12 * dVar2;
-  (param_2->m_quad).zw.m128d_f64[0] = dVar5 * dVar10 + auVar1._0_8_ * dVar7 + dVar12 * dVar3;
-  (param_2->m_quad).zw.m128d_f64[1] = dVar5 * dVar11 + auVar1._8_8_ * dVar8 + dVar12 * dVar4;
+  (directionOut->m_quad).xy.m128d_f64[1] = dVar5 * dVar9 + auVar1._8_8_ * dVar6 + dVar12 * dVar2;
+  (directionOut->m_quad).zw.m128d_f64[0] = dVar5 * dVar10 + auVar1._0_8_ * dVar7 + dVar12 * dVar3;
+  (directionOut->m_quad).zw.m128d_f64[1] = dVar5 * dVar11 + auVar1._8_8_ * dVar8 + dVar12 * dVar4;
   return;
 }
 
 
 // 142B70B80  get4x4RowMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:284)
 
-void __thiscall hkMatrix4Impl<float>::get4x4RowMajor(hkMatrix4Impl<float> *this,double *param_1)
+void __thiscall hkMatrix4Impl<float>::get4x4RowMajor(hkMatrix4Impl<float> *this,double *d)
 
 {
   __m128 _Var1;
@@ -2835,34 +2809,34 @@ void __thiscall hkMatrix4Impl<float>::get4x4RowMajor(hkMatrix4Impl<float> *this,
   auVar7 = vshufps_avx(auVar3,auVar4,0x88);
   auVar4 = vshufps_avx(auVar3,auVar4,0xdd);
   auVar3 = vcvtps2pd_avx(auVar7);
-  *(undefined1 (*) [16])param_1 = auVar3;
+  *(undefined1 (*) [16])d = auVar3;
   auVar3 = vmovhlps_avx(auVar7,auVar7);
   auVar3 = vcvtps2pd_avx(auVar3);
-  *(undefined1 (*) [16])(param_1 + 2) = auVar3;
+  *(undefined1 (*) [16])(d + 2) = auVar3;
   auVar3 = vcvtps2pd_avx(auVar4);
-  *(undefined1 (*) [16])(param_1 + 4) = auVar3;
+  *(undefined1 (*) [16])(d + 4) = auVar3;
   auVar3 = vmovhlps_avx(auVar4,auVar4);
   auVar3 = vcvtps2pd_avx(auVar3);
-  *(undefined1 (*) [16])(param_1 + 6) = auVar3;
+  *(undefined1 (*) [16])(d + 6) = auVar3;
   auVar4 = vshufps_avx(auVar5,auVar6,0x88);
   auVar3 = vcvtps2pd_avx(auVar4);
-  *(undefined1 (*) [16])(param_1 + 8) = auVar3;
+  *(undefined1 (*) [16])(d + 8) = auVar3;
   auVar3 = vmovhlps_avx(auVar4,auVar4);
   auVar3 = vcvtps2pd_avx(auVar3);
-  *(undefined1 (*) [16])(param_1 + 10) = auVar3;
+  *(undefined1 (*) [16])(d + 10) = auVar3;
   auVar4 = vshufps_avx(auVar5,auVar6,0xdd);
   auVar3 = vcvtps2pd_avx(auVar4);
-  *(undefined1 (*) [16])(param_1 + 0xc) = auVar3;
+  *(undefined1 (*) [16])(d + 0xc) = auVar3;
   auVar3 = vmovhlps_avx(auVar4,auVar4);
   auVar3 = vcvtps2pd_avx(auVar3);
-  *(undefined1 (*) [16])(param_1 + 0xe) = auVar3;
+  *(undefined1 (*) [16])(d + 0xe) = auVar3;
   return;
 }
 
 
 // 142B70D40  get4x4RowMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:284)
 
-void __thiscall hkMatrix4Impl<double>::get4x4RowMajor(hkMatrix4Impl<double> *this,double *param_1)
+void __thiscall hkMatrix4Impl<double>::get4x4RowMajor(hkMatrix4Impl<double> *this,double *d)
 
 {
   hkQuadDouble64 hVar1;
@@ -2881,28 +2855,28 @@ void __thiscall hkMatrix4Impl<double>::get4x4RowMajor(hkMatrix4Impl<double> *thi
   _Var6 = hVar2.xy.m128d_f64;
   _Var7 = hVar1.xy.m128d_f64;
   auVar4 = vunpcklpd_avx((undefined1  [16])_Var7.m128d_f64,(undefined1  [16])_Var6.m128d_f64);
-  *(undefined1 (*) [16])param_1 = auVar4;
+  *(undefined1 (*) [16])d = auVar4;
   auVar4 = vunpckhpd_avx((undefined1  [16])_Var7.m128d_f64,(undefined1  [16])_Var6.m128d_f64);
   _Var7 = hVar1.zw.m128d_f64;
   hVar1 = (this->m_col2).m_quad;
   _Var6 = hVar3.xy.m128d_f64;
   _Var8 = hVar1.xy.m128d_f64;
   auVar5 = vunpcklpd_avx((undefined1  [16])_Var8.m128d_f64,(undefined1  [16])_Var6.m128d_f64);
-  *(undefined1 (*) [16])(param_1 + 2) = auVar5;
-  *(undefined1 (*) [16])(param_1 + 4) = auVar4;
+  *(undefined1 (*) [16])(d + 2) = auVar5;
+  *(undefined1 (*) [16])(d + 4) = auVar4;
   auVar4 = vunpckhpd_avx((undefined1  [16])_Var8.m128d_f64,(undefined1  [16])_Var6.m128d_f64);
-  *(undefined1 (*) [16])(param_1 + 6) = auVar4;
+  *(undefined1 (*) [16])(d + 6) = auVar4;
   _Var6 = hVar2.zw.m128d_f64;
   auVar4 = vunpcklpd_avx((undefined1  [16])_Var7.m128d_f64,(undefined1  [16])_Var6.m128d_f64);
-  *(undefined1 (*) [16])(param_1 + 8) = auVar4;
+  *(undefined1 (*) [16])(d + 8) = auVar4;
   _Var9 = hVar1.zw.m128d_f64;
   _Var8 = hVar3.zw.m128d_f64;
   auVar4 = vunpcklpd_avx((undefined1  [16])_Var9.m128d_f64,(undefined1  [16])_Var8.m128d_f64);
-  *(undefined1 (*) [16])(param_1 + 10) = auVar4;
+  *(undefined1 (*) [16])(d + 10) = auVar4;
   auVar4 = vunpckhpd_avx((undefined1  [16])_Var7.m128d_f64,(undefined1  [16])_Var6.m128d_f64);
   auVar5 = vunpckhpd_avx((undefined1  [16])_Var9.m128d_f64,(undefined1  [16])_Var8.m128d_f64);
-  *(undefined1 (*) [16])(param_1 + 0xc) = auVar4;
-  *(undefined1 (*) [16])(param_1 + 0xe) = auVar5;
+  *(undefined1 (*) [16])(d + 0xc) = auVar4;
+  *(undefined1 (*) [16])(d + 0xe) = auVar5;
   return;
 }
 
@@ -2910,7 +2884,7 @@ void __thiscall hkMatrix4Impl<double>::get4x4RowMajor(hkMatrix4Impl<double> *thi
 // 142B749F0  setTranspose  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:295)
 
 void __thiscall
-hkMatrix4Impl<float>::setTranspose(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1)
+hkMatrix4Impl<float>::setTranspose(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *s)
 
 {
   __m128 _Var1;
@@ -2920,12 +2894,12 @@ hkMatrix4Impl<float>::setTranspose(hkMatrix4Impl<float> *this,hkMatrix4Impl<floa
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  _Var1 = (param_1->m_col0).m_quad;
-  auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(param_1->m_col1).m_quad,0x44);
-  _Var2 = (param_1->m_col2).m_quad;
-  auVar4 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])(param_1->m_col3).m_quad,0x44);
-  auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(param_1->m_col1).m_quad,0xee);
-  auVar6 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])(param_1->m_col3).m_quad,0xee);
+  _Var1 = (s->m_col0).m_quad;
+  auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(s->m_col1).m_quad,0x44);
+  _Var2 = (s->m_col2).m_quad;
+  auVar4 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])(s->m_col3).m_quad,0x44);
+  auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(s->m_col1).m_quad,0xee);
+  auVar6 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])(s->m_col3).m_quad,0xee);
   _Var1 = (__m128)vshufps_avx(auVar3,auVar4,0x88);
   _Var2 = (__m128)vshufps_avx(auVar3,auVar4,0xdd);
   (this->m_col1).m_quad = _Var2;
@@ -2941,7 +2915,7 @@ hkMatrix4Impl<float>::setTranspose(hkMatrix4Impl<float> *this,hkMatrix4Impl<floa
 // 142B74A50  setTranspose  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:295)
 
 void __thiscall
-hkMatrix4Impl<double>::setTranspose(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1)
+hkMatrix4Impl<double>::setTranspose(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *s)
 
 {
   hkQuadDouble64 hVar1;
@@ -2971,10 +2945,10 @@ hkMatrix4Impl<double>::setTranspose(hkMatrix4Impl<double> *this,hkMatrix4Impl<do
   double dStack_30;
   double dStack_28;
   
-  hVar1 = (param_1->m_col0).m_quad;
-  hVar2 = (param_1->m_col1).m_quad;
-  hVar3 = (param_1->m_col2).m_quad;
-  hVar4 = (param_1->m_col3).m_quad;
+  hVar1 = (s->m_col0).m_quad;
+  hVar2 = (s->m_col1).m_quad;
+  hVar3 = (s->m_col2).m_quad;
+  hVar4 = (s->m_col3).m_quad;
   _Var13 = hVar2.xy.m128d_f64;
   _Var14 = hVar1.xy.m128d_f64;
   auVar5 = vunpckhpd_avx((undefined1  [16])_Var14.m128d_f64,(undefined1  [16])_Var13.m128d_f64);
@@ -3034,7 +3008,7 @@ hkMatrix4Impl<double>::setTranspose(hkMatrix4Impl<double> *this,hkMatrix4Impl<do
 
 void __thiscall
 hkMatrix4Impl<float>::transformInverseDirection
-          (hkMatrix4Impl<float> *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hkMatrix4Impl<float> *this,hkVector4f *directionIn,hkVector4f *directionOut)
 
 {
   __m128 _Var1;
@@ -3054,18 +3028,18 @@ hkMatrix4Impl<float>::transformInverseDirection
   auVar3 = vshufps_avx(auVar4,auVar3,0xdd);
   auVar4 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])(this->m_col1).m_quad,0xee);
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])(this->m_col3).m_quad,0xee);
-  _Var1 = param_1->m_quad;
+  _Var1 = directionIn->m_quad;
   auVar4 = vshufps_avx(auVar4,auVar6,0x88);
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  (param_2->m_quad).m128_f32[0] =
+  (directionOut->m_quad).m128_f32[0] =
        auVar6._0_4_ * auVar3._0_4_ + auVar7._0_4_ * auVar5._0_4_ + auVar8._0_4_ * auVar4._0_4_;
-  (param_2->m_quad).m128_f32[1] =
+  (directionOut->m_quad).m128_f32[1] =
        auVar6._4_4_ * auVar3._4_4_ + auVar7._4_4_ * auVar5._4_4_ + auVar8._4_4_ * auVar4._4_4_;
-  (param_2->m_quad).m128_f32[2] =
+  (directionOut->m_quad).m128_f32[2] =
        auVar6._8_4_ * auVar3._8_4_ + auVar7._8_4_ * auVar5._8_4_ + auVar8._8_4_ * auVar4._8_4_;
-  (param_2->m_quad).m128_f32[3] =
+  (directionOut->m_quad).m128_f32[3] =
        auVar6._12_4_ * auVar3._12_4_ + auVar7._12_4_ * auVar5._12_4_ + auVar8._12_4_ * auVar4._12_4_
   ;
   return;
@@ -3076,7 +3050,7 @@ hkMatrix4Impl<float>::transformInverseDirection
 
 void __thiscall
 hkMatrix4Impl<double>::transformInverseDirection
-          (hkMatrix4Impl<double> *this,hkVector4d *param_1,hkVector4d *param_2)
+          (hkMatrix4Impl<double> *this,hkVector4d *directionIn,hkVector4d *directionOut)
 
 {
   undefined1 auVar1 [16];
@@ -3116,17 +3090,17 @@ hkMatrix4Impl<double>::transformInverseDirection
   local_a0 = hVar5.xy.m128d_f64;
   auVar11 = vunpcklpd_avx((undefined1  [16])local_a0.m128d_f64,(undefined1  [16])_Var14.m128d_f64);
   auVar7 = vunpckhpd_avx((undefined1  [16])local_a0.m128d_f64,(undefined1  [16])_Var14.m128d_f64);
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(directionIn->m_quad).xy.m128d_f64;
   dVar13 = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar12 = (param_1->m_quad).zw.m128d_f64[0];
-  (param_2->m_quad).xy.m128d_f64[0] =
+  dVar12 = (directionIn->m_quad).zw.m128d_f64[0];
+  (directionOut->m_quad).xy.m128d_f64[0] =
        auVar9._0_8_ * dVar12 + auVar6._0_8_ * auVar1._0_8_ + auVar8._0_8_ * dVar13;
-  (param_2->m_quad).xy.m128d_f64[1] =
+  (directionOut->m_quad).xy.m128d_f64[1] =
        auVar9._8_8_ * dVar12 + auVar6._8_8_ * auVar1._8_8_ + auVar8._8_8_ * dVar13;
-  (param_2->m_quad).zw.m128d_f64[0] =
+  (directionOut->m_quad).zw.m128d_f64[0] =
        auVar10._0_8_ * dVar12 + auVar7._0_8_ * auVar1._0_8_ + auVar11._0_8_ * dVar13;
-  (param_2->m_quad).zw.m128d_f64[1] =
+  (directionOut->m_quad).zw.m128d_f64[1] =
        auVar10._8_8_ * dVar12 + auVar7._8_8_ * auVar1._8_8_ + auVar11._8_8_ * dVar13;
   return;
 }
@@ -3136,7 +3110,7 @@ hkMatrix4Impl<double>::transformInverseDirection
 
 void __thiscall
 hkMatrix4Impl<float>::setMulAffine
-          (hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1,hkMatrix4Impl<float> *param_2)
+          (hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *a,hkMatrix4Impl<float> *b)
 
 {
   __m128 _Var1;
@@ -3167,27 +3141,27 @@ hkMatrix4Impl<float>::setMulAffine
   float fVar26;
   float fVar27;
   
-  _Var1 = (param_2->m_col0).m_quad;
-  _Var2 = (param_2->m_col1).m_quad;
-  fVar12 = (param_1->m_col0).m_quad.m128_f32[0];
-  fVar13 = (param_1->m_col0).m_quad.m128_f32[1];
-  fVar14 = (param_1->m_col0).m_quad.m128_f32[2];
-  fVar15 = (param_1->m_col0).m_quad.m128_f32[3];
-  _Var3 = (param_2->m_col2).m_quad;
-  _Var4 = (param_2->m_col3).m_quad;
-  fVar16 = (param_1->m_col1).m_quad.m128_f32[0];
-  fVar17 = (param_1->m_col1).m_quad.m128_f32[1];
-  fVar18 = (param_1->m_col1).m_quad.m128_f32[2];
-  fVar19 = (param_1->m_col1).m_quad.m128_f32[3];
-  fVar20 = (param_1->m_col2).m_quad.m128_f32[0];
-  fVar21 = (param_1->m_col2).m_quad.m128_f32[1];
-  fVar22 = (param_1->m_col2).m_quad.m128_f32[2];
-  fVar23 = (param_1->m_col2).m_quad.m128_f32[3];
+  _Var1 = (b->m_col0).m_quad;
+  _Var2 = (b->m_col1).m_quad;
+  fVar12 = (a->m_col0).m_quad.m128_f32[0];
+  fVar13 = (a->m_col0).m_quad.m128_f32[1];
+  fVar14 = (a->m_col0).m_quad.m128_f32[2];
+  fVar15 = (a->m_col0).m_quad.m128_f32[3];
+  _Var3 = (b->m_col2).m_quad;
+  _Var4 = (b->m_col3).m_quad;
+  fVar16 = (a->m_col1).m_quad.m128_f32[0];
+  fVar17 = (a->m_col1).m_quad.m128_f32[1];
+  fVar18 = (a->m_col1).m_quad.m128_f32[2];
+  fVar19 = (a->m_col1).m_quad.m128_f32[3];
+  fVar20 = (a->m_col2).m_quad.m128_f32[0];
+  fVar21 = (a->m_col2).m_quad.m128_f32[1];
+  fVar22 = (a->m_col2).m_quad.m128_f32[2];
+  fVar23 = (a->m_col2).m_quad.m128_f32[3];
   auVar5 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
-  fVar24 = (param_1->m_col3).m_quad.m128_f32[0];
-  fVar25 = (param_1->m_col3).m_quad.m128_f32[1];
-  fVar26 = (param_1->m_col3).m_quad.m128_f32[2];
-  fVar27 = (param_1->m_col3).m_quad.m128_f32[3];
+  fVar24 = (a->m_col3).m_quad.m128_f32[0];
+  fVar25 = (a->m_col3).m_quad.m128_f32[1];
+  fVar26 = (a->m_col3).m_quad.m128_f32[2];
+  fVar27 = (a->m_col3).m_quad.m128_f32[3];
   auVar6 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
@@ -3239,8 +3213,7 @@ hkMatrix4Impl<float>::setMulAffine
 
 void __thiscall
 hkMatrix4Impl<double>::setMulAffine
-          (hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1,hkMatrix4Impl<double> *param_2
-          )
+          (hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *a,hkMatrix4Impl<double> *b)
 
 {
   undefined1 auVar1 [16];
@@ -3272,38 +3245,38 @@ hkMatrix4Impl<double>::setMulAffine
   double dVar27;
   double dVar28;
   
-  auVar1 = *(undefined1 (*) [16])(param_2->m_col0).m_quad.xy.m128d_f64;
-  dVar5 = (param_1->m_col0).m_quad.xy.m128d_f64[0];
-  dVar6 = (param_1->m_col0).m_quad.xy.m128d_f64[1];
-  dVar7 = (param_1->m_col1).m_quad.xy.m128d_f64[0];
-  dVar8 = (param_1->m_col1).m_quad.xy.m128d_f64[1];
-  dVar9 = (param_1->m_col0).m_quad.zw.m128d_f64[0];
-  dVar10 = (param_1->m_col0).m_quad.zw.m128d_f64[1];
-  dVar11 = (param_1->m_col1).m_quad.zw.m128d_f64[0];
-  dVar12 = (param_1->m_col1).m_quad.zw.m128d_f64[1];
-  dVar13 = (param_1->m_col2).m_quad.xy.m128d_f64[0];
-  dVar14 = (param_1->m_col2).m_quad.xy.m128d_f64[1];
-  dVar15 = (param_1->m_col2).m_quad.zw.m128d_f64[0];
-  dVar16 = (param_1->m_col2).m_quad.zw.m128d_f64[1];
+  auVar1 = *(undefined1 (*) [16])(b->m_col0).m_quad.xy.m128d_f64;
+  dVar5 = (a->m_col0).m_quad.xy.m128d_f64[0];
+  dVar6 = (a->m_col0).m_quad.xy.m128d_f64[1];
+  dVar7 = (a->m_col1).m_quad.xy.m128d_f64[0];
+  dVar8 = (a->m_col1).m_quad.xy.m128d_f64[1];
+  dVar9 = (a->m_col0).m_quad.zw.m128d_f64[0];
+  dVar10 = (a->m_col0).m_quad.zw.m128d_f64[1];
+  dVar11 = (a->m_col1).m_quad.zw.m128d_f64[0];
+  dVar12 = (a->m_col1).m_quad.zw.m128d_f64[1];
+  dVar13 = (a->m_col2).m_quad.xy.m128d_f64[0];
+  dVar14 = (a->m_col2).m_quad.xy.m128d_f64[1];
+  dVar15 = (a->m_col2).m_quad.zw.m128d_f64[0];
+  dVar16 = (a->m_col2).m_quad.zw.m128d_f64[1];
   dVar25 = auVar1._0_8_;
   auVar2 = vunpckhpd_avx(auVar1,auVar1);
-  dVar17 = (param_2->m_col0).m_quad.zw.m128d_f64[0];
-  auVar1 = *(undefined1 (*) [16])(param_2->m_col1).m_quad.xy.m128d_f64;
+  dVar17 = (b->m_col0).m_quad.zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(b->m_col1).m_quad.xy.m128d_f64;
   dVar26 = auVar1._0_8_;
   auVar3 = vunpckhpd_avx(auVar1,auVar1);
-  dVar18 = (param_2->m_col1).m_quad.zw.m128d_f64[0];
-  auVar1 = *(undefined1 (*) [16])(param_2->m_col2).m_quad.xy.m128d_f64;
+  dVar18 = (b->m_col1).m_quad.zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(b->m_col2).m_quad.xy.m128d_f64;
   auVar4 = vunpckhpd_avx(auVar1,auVar1);
-  dVar19 = (param_2->m_col2).m_quad.zw.m128d_f64[0];
+  dVar19 = (b->m_col2).m_quad.zw.m128d_f64[0];
   dVar27 = auVar1._0_8_;
-  auVar1 = *(undefined1 (*) [16])(param_2->m_col3).m_quad.xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(b->m_col3).m_quad.xy.m128d_f64;
   dVar28 = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar20 = (param_2->m_col3).m_quad.zw.m128d_f64[0];
-  dVar21 = (param_1->m_col3).m_quad.xy.m128d_f64[0];
-  dVar22 = (param_1->m_col3).m_quad.xy.m128d_f64[1];
-  dVar23 = (param_1->m_col3).m_quad.zw.m128d_f64[0];
-  dVar24 = (param_1->m_col3).m_quad.zw.m128d_f64[1];
+  dVar20 = (b->m_col3).m_quad.zw.m128d_f64[0];
+  dVar21 = (a->m_col3).m_quad.xy.m128d_f64[0];
+  dVar22 = (a->m_col3).m_quad.xy.m128d_f64[1];
+  dVar23 = (a->m_col3).m_quad.zw.m128d_f64[0];
+  dVar24 = (a->m_col3).m_quad.zw.m128d_f64[1];
   (this->m_col0).m_quad.xy.m128d_f64[0] = dVar13 * dVar17 + dVar7 * auVar2._0_8_ + dVar5 * dVar25;
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar14 * dVar17 + dVar8 * auVar2._8_8_ + dVar6 * dVar25;
   (this->m_col0).m_quad.zw.m128d_f64[0] = dVar15 * dVar17 + dVar11 * auVar2._0_8_ + dVar9 * dVar25;
@@ -3330,7 +3303,7 @@ hkMatrix4Impl<double>::setMulAffine
 
 // 142B72810  set4x4RowMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:317)
 
-void __thiscall hkMatrix4Impl<float>::set4x4RowMajor(hkMatrix4Impl<float> *this,float *param_1)
+void __thiscall hkMatrix4Impl<float>::set4x4RowMajor(hkMatrix4Impl<float> *this,float *p)
 
 {
   undefined1 auVar1 [16];
@@ -3342,12 +3315,10 @@ void __thiscall hkMatrix4Impl<float>::set4x4RowMajor(hkMatrix4Impl<float> *this,
   __m128 _Var7;
   __m128 _Var8;
   
-  auVar1 = vshufps_avx(*(undefined1 (*) [16])param_1,*(undefined1 (*) [16])(param_1 + 4),0xee);
-  auVar2 = vshufps_avx(*(undefined1 (*) [16])(param_1 + 8),*(undefined1 (*) [16])(param_1 + 0xc),
-                       0x44);
-  auVar3 = vshufps_avx(*(undefined1 (*) [16])param_1,*(undefined1 (*) [16])(param_1 + 4),0x44);
-  auVar4 = vshufps_avx(*(undefined1 (*) [16])(param_1 + 8),*(undefined1 (*) [16])(param_1 + 0xc),
-                       0xee);
+  auVar1 = vshufps_avx(*(undefined1 (*) [16])p,*(undefined1 (*) [16])(p + 4),0xee);
+  auVar2 = vshufps_avx(*(undefined1 (*) [16])(p + 8),*(undefined1 (*) [16])(p + 0xc),0x44);
+  auVar3 = vshufps_avx(*(undefined1 (*) [16])p,*(undefined1 (*) [16])(p + 4),0x44);
+  auVar4 = vshufps_avx(*(undefined1 (*) [16])(p + 8),*(undefined1 (*) [16])(p + 0xc),0xee);
   _Var5 = (__m128)vshufps_avx(auVar3,auVar2,0x88);
   _Var6 = (__m128)vshufps_avx(auVar3,auVar2,0xdd);
   _Var7 = (__m128)vshufps_avx(auVar1,auVar4,0xdd);
@@ -3362,7 +3333,7 @@ void __thiscall hkMatrix4Impl<float>::set4x4RowMajor(hkMatrix4Impl<float> *this,
 
 // 142B72920  set4x4RowMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:317)
 
-void __thiscall hkMatrix4Impl<double>::set4x4RowMajor(hkMatrix4Impl<double> *this,float *param_1)
+void __thiscall hkMatrix4Impl<double>::set4x4RowMajor(hkMatrix4Impl<double> *this,float *p)
 
 {
   undefined1 auVar1 [16];
@@ -3392,16 +3363,16 @@ void __thiscall hkMatrix4Impl<double>::set4x4RowMajor(hkMatrix4Impl<double> *thi
   double dStack_70;
   double dStack_68;
   
-  auVar1 = *(undefined1 (*) [16])param_1;
-  auVar2 = *(undefined1 (*) [16])(param_1 + 4);
+  auVar1 = *(undefined1 (*) [16])p;
+  auVar2 = *(undefined1 (*) [16])(p + 4);
   auVar3 = vcvtps2pd_avx(auVar1);
   auVar1 = vshufps_avx(auVar1,auVar1,0x4e);
   auVar4 = vcvtps2pd_avx(auVar1);
-  auVar1 = *(undefined1 (*) [16])(param_1 + 8);
+  auVar1 = *(undefined1 (*) [16])(p + 8);
   auVar5 = vcvtps2pd_avx(auVar1);
   auVar1 = vshufps_avx(auVar1,auVar1,0x4e);
   auVar6 = vcvtps2pd_avx(auVar1);
-  auVar1 = *(undefined1 (*) [16])(param_1 + 0xc);
+  auVar1 = *(undefined1 (*) [16])(p + 0xc);
   auVar7 = vcvtps2pd_avx(auVar1);
   auVar1 = vshufps_avx(auVar1,auVar1,0x4e);
   auVar1 = vcvtps2pd_avx(auVar1);
@@ -3454,8 +3425,7 @@ void __thiscall hkMatrix4Impl<double>::set4x4RowMajor(hkMatrix4Impl<double> *thi
 
 // 142B720E0  mulAffine  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:323)
 
-void __thiscall
-hkMatrix4Impl<float>::mulAffine(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1)
+void __thiscall hkMatrix4Impl<float>::mulAffine(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *a)
 
 {
   __m128 _Var1;
@@ -3483,10 +3453,10 @@ hkMatrix4Impl<float>::mulAffine(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> 
   float fVar23;
   float fVar24;
   
-  _Var1 = (param_1->m_col0).m_quad;
-  _Var2 = (param_1->m_col2).m_quad;
-  _Var3 = (param_1->m_col1).m_quad;
-  _Var4 = (param_1->m_col3).m_quad;
+  _Var1 = (a->m_col0).m_quad;
+  _Var2 = (a->m_col2).m_quad;
+  _Var3 = (a->m_col1).m_quad;
+  _Var4 = (a->m_col3).m_quad;
   fVar9 = (this->m_col0).m_quad.m128_f32[0];
   fVar10 = (this->m_col0).m_quad.m128_f32[1];
   fVar11 = (this->m_col0).m_quad.m128_f32[2];
@@ -3554,7 +3524,7 @@ hkMatrix4Impl<float>::mulAffine(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> 
 // 142B72250  mulAffine  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:323)
 
 void __thiscall
-hkMatrix4Impl<double>::mulAffine(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1)
+hkMatrix4Impl<double>::mulAffine(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *a)
 
 {
   undefined1 auVar1 [16];
@@ -3586,7 +3556,7 @@ hkMatrix4Impl<double>::mulAffine(hkMatrix4Impl<double> *this,hkMatrix4Impl<doubl
   double dVar27;
   double dVar28;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col0).m_quad.xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_col0).m_quad.xy.m128d_f64;
   dVar5 = (this->m_col0).m_quad.xy.m128d_f64[0];
   dVar6 = (this->m_col0).m_quad.xy.m128d_f64[1];
   dVar7 = (this->m_col1).m_quad.xy.m128d_f64[0];
@@ -3601,19 +3571,19 @@ hkMatrix4Impl<double>::mulAffine(hkMatrix4Impl<double> *this,hkMatrix4Impl<doubl
   dVar16 = (this->m_col2).m_quad.zw.m128d_f64[1];
   dVar25 = auVar1._0_8_;
   auVar2 = vunpckhpd_avx(auVar1,auVar1);
-  dVar17 = (param_1->m_col0).m_quad.zw.m128d_f64[0];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col1).m_quad.xy.m128d_f64;
+  dVar17 = (a->m_col0).m_quad.zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(a->m_col1).m_quad.xy.m128d_f64;
   dVar26 = auVar1._0_8_;
   auVar3 = vunpckhpd_avx(auVar1,auVar1);
-  dVar18 = (param_1->m_col1).m_quad.zw.m128d_f64[0];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col2).m_quad.xy.m128d_f64;
+  dVar18 = (a->m_col1).m_quad.zw.m128d_f64[0];
+  auVar1 = *(undefined1 (*) [16])(a->m_col2).m_quad.xy.m128d_f64;
   auVar4 = vunpckhpd_avx(auVar1,auVar1);
-  dVar19 = (param_1->m_col2).m_quad.zw.m128d_f64[0];
+  dVar19 = (a->m_col2).m_quad.zw.m128d_f64[0];
   dVar27 = auVar1._0_8_;
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col3).m_quad.xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_col3).m_quad.xy.m128d_f64;
   dVar28 = auVar1._0_8_;
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar20 = (param_1->m_col3).m_quad.zw.m128d_f64[0];
+  dVar20 = (a->m_col3).m_quad.zw.m128d_f64[0];
   dVar21 = (this->m_col3).m_quad.xy.m128d_f64[0];
   dVar22 = (this->m_col3).m_quad.xy.m128d_f64[1];
   dVar23 = (this->m_col3).m_quad.zw.m128d_f64[0];
@@ -3664,7 +3634,7 @@ hkMatrix4Impl<double> * __cdecl hkMatrix4Impl<double>::getIdentity(void)
 
 bool __thiscall
 hkMatrix4Impl<float>::isApproximatelyEqual
-          (hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1,hkSimdFloat32 *param_2)
+          (hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *m,hkSimdFloat32 *epsilon)
 
 {
   undefined1 auVar1 [16];
@@ -3673,21 +3643,17 @@ hkMatrix4Impl<float>::isApproximatelyEqual
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  auVar1 = vsubps_avx((undefined1  [16])(this->m_col3).m_quad,
-                      (undefined1  [16])(param_1->m_col3).m_quad);
+  auVar1 = vsubps_avx((undefined1  [16])(this->m_col3).m_quad,(undefined1  [16])(m->m_col3).m_quad);
   auVar4._0_8_ = auVar1._0_8_ & 0x7fffffff7fffffff;
   auVar4._8_4_ = auVar1._8_4_ & 0x7fffffff;
   auVar4._12_4_ = auVar1._12_4_ & 0x7fffffff;
-  auVar1 = vsubps_avx((undefined1  [16])(this->m_col2).m_quad,
-                      (undefined1  [16])(param_1->m_col2).m_quad);
+  auVar1 = vsubps_avx((undefined1  [16])(this->m_col2).m_quad,(undefined1  [16])(m->m_col2).m_quad);
   auVar3._0_8_ = auVar1._0_8_ & 0x7fffffff7fffffff;
   auVar3._8_4_ = auVar1._8_4_ & 0x7fffffff;
   auVar3._12_4_ = auVar1._12_4_ & 0x7fffffff;
-  auVar2 = vsubps_avx((undefined1  [16])(this->m_col1).m_quad,
-                      (undefined1  [16])(param_1->m_col1).m_quad);
+  auVar2 = vsubps_avx((undefined1  [16])(this->m_col1).m_quad,(undefined1  [16])(m->m_col1).m_quad);
   auVar1 = vmaxps_avx(auVar3,auVar4);
-  auVar3 = vsubps_avx((undefined1  [16])(this->m_col0).m_quad,
-                      (undefined1  [16])(param_1->m_col0).m_quad);
+  auVar3 = vsubps_avx((undefined1  [16])(this->m_col0).m_quad,(undefined1  [16])(m->m_col0).m_quad);
   auVar5._0_8_ = auVar2._0_8_ & 0x7fffffff7fffffff;
   auVar5._8_4_ = auVar2._8_4_ & 0x7fffffff;
   auVar5._12_4_ = auVar2._12_4_ & 0x7fffffff;
@@ -3696,7 +3662,7 @@ hkMatrix4Impl<float>::isApproximatelyEqual
   auVar2._12_4_ = auVar3._12_4_ & 0x7fffffff;
   auVar2 = vmaxps_avx(auVar2,auVar5);
   auVar1 = vmaxps_avx(auVar2,auVar1);
-  auVar1 = vcmpps_avx(auVar1,(undefined1  [16])param_2->m_real,2);
+  auVar1 = vcmpps_avx(auVar1,(undefined1  [16])epsilon->m_real,2);
   auVar2 = vpcmpeqd_avx(auVar1,auVar1);
   return (auVar2 & ~auVar1) == (undefined1  [16])0x0;
 }
@@ -3706,7 +3672,7 @@ hkMatrix4Impl<float>::isApproximatelyEqual
 
 bool __thiscall
 hkMatrix4Impl<double>::isApproximatelyEqual
-          (hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1,hkSimdDouble64 *param_2)
+          (hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *m,hkSimdDouble64 *epsilon)
 
 {
   undefined1 auVar1 [16];
@@ -3720,33 +3686,33 @@ hkMatrix4Impl<double>::isApproximatelyEqual
   undefined1 auVar9 [16];
   
   auVar1 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col0).m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col0).m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])(m->m_col0).m_quad.xy.m128d_f64);
   auVar3 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col0).m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col0).m_quad.zw.m128d_f64);
+                      *(undefined1 (*) [16])(m->m_col0).m_quad.zw.m128d_f64);
   auVar1 = vpsllq_avx(auVar1,1);
   auVar9 = vpsrlq_avx(auVar1,1);
   auVar1 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col1).m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col1).m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])(m->m_col1).m_quad.xy.m128d_f64);
   auVar3 = vpsllq_avx(auVar3,1);
   auVar8 = vpsrlq_avx(auVar3,1);
   auVar3 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col1).m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col1).m_quad.zw.m128d_f64);
+                      *(undefined1 (*) [16])(m->m_col1).m_quad.zw.m128d_f64);
   auVar1 = vpsllq_avx(auVar1,1);
   auVar7 = vpsrlq_avx(auVar1,1);
   auVar1 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col2).m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col2).m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])(m->m_col2).m_quad.xy.m128d_f64);
   auVar3 = vpsllq_avx(auVar3,1);
   auVar4 = vpsrlq_avx(auVar3,1);
   auVar3 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col2).m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col2).m_quad.zw.m128d_f64);
+                      *(undefined1 (*) [16])(m->m_col2).m_quad.zw.m128d_f64);
   auVar1 = vpsllq_avx(auVar1,1);
   auVar6 = vpsrlq_avx(auVar1,1);
   auVar1 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col3).m_quad.xy.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col3).m_quad.xy.m128d_f64);
+                      *(undefined1 (*) [16])(m->m_col3).m_quad.xy.m128d_f64);
   auVar3 = vpsllq_avx(auVar3,1);
   auVar5 = vpsrlq_avx(auVar3,1);
   auVar3 = vsubpd_avx(*(undefined1 (*) [16])(this->m_col3).m_quad.zw.m128d_f64,
-                      *(undefined1 (*) [16])(param_1->m_col3).m_quad.zw.m128d_f64);
+                      *(undefined1 (*) [16])(m->m_col3).m_quad.zw.m128d_f64);
   auVar2 = vpsllq_avx(auVar1,1);
   auVar3 = vpsllq_avx(auVar3,1);
   auVar1 = vmaxpd_avx(auVar9,auVar7);
@@ -3757,8 +3723,8 @@ hkMatrix4Impl<double>::isApproximatelyEqual
   auVar1 = vmaxpd_avx(auVar1,auVar2);
   auVar2 = vmaxpd_avx(auVar8,auVar4);
   auVar3 = vmaxpd_avx(auVar2,auVar3);
-  auVar1 = vcmppd_avx(auVar1,*(undefined1 (*) [16])(param_2->m_real).m128d_f64,2);
-  auVar3 = vcmppd_avx(auVar3,*(undefined1 (*) [16])(param_2->m_real).m128d_f64,2);
+  auVar1 = vcmppd_avx(auVar1,*(undefined1 (*) [16])(epsilon->m_real).m128d_f64,2);
+  auVar3 = vcmppd_avx(auVar3,*(undefined1 (*) [16])(epsilon->m_real).m128d_f64,2);
   auVar2 = vpcmpeqd_avx(auVar1,auVar1);
   auVar4 = vpcmpeqd_avx(auVar3,auVar3);
   return (auVar4 & ~auVar3) == (undefined1  [16])0x0 && (auVar2 & ~auVar1) == (undefined1  [16])0x0;
@@ -3769,7 +3735,7 @@ hkMatrix4Impl<double>::isApproximatelyEqual
 // global g_vectorfConstants 1486ed0a0 HighGlobal __m128 (16)
 
 uint __thiscall
-hkMatrix4Impl<float>::isApproximatelyIdentity(hkMatrix4Impl<float> *this,hkSimdFloat32 *param_1)
+hkMatrix4Impl<float>::isApproximatelyIdentity(hkMatrix4Impl<float> *this,hkSimdFloat32 *epsilon)
 
 {
   undefined1 auVar1 [16];
@@ -3801,7 +3767,7 @@ hkMatrix4Impl<float>::isApproximatelyIdentity(hkMatrix4Impl<float> *this,hkSimdF
   auVar2._12_4_ = auVar3._12_4_ & 0x7fffffff;
   auVar2 = vmaxps_avx(auVar2,auVar5);
   auVar1 = vmaxps_avx(auVar2,auVar1);
-  auVar1 = vcmpps_avx(auVar1,(undefined1  [16])param_1->m_real,2);
+  auVar1 = vcmpps_avx(auVar1,(undefined1  [16])epsilon->m_real,2);
   auVar2 = vpcmpeqd_avx(auVar1,auVar1);
   return (uint)((auVar2 & ~auVar1) == (undefined1  [16])0x0);
 }
@@ -3811,7 +3777,7 @@ hkMatrix4Impl<float>::isApproximatelyIdentity(hkMatrix4Impl<float> *this,hkSimdF
 // global g_vectorfConstants 1486ed080 HighGlobal __m128 (16)
 
 uint __thiscall
-hkMatrix4Impl<double>::isApproximatelyIdentity(hkMatrix4Impl<double> *this,hkSimdDouble64 *param_1)
+hkMatrix4Impl<double>::isApproximatelyIdentity(hkMatrix4Impl<double> *this,hkSimdDouble64 *epsilon)
 
 {
   undefined1 auVar1 [16];
@@ -3862,8 +3828,8 @@ hkMatrix4Impl<double>::isApproximatelyIdentity(hkMatrix4Impl<double> *this,hkSim
   auVar1 = vmaxpd_avx(auVar1,auVar2);
   auVar2 = vmaxpd_avx(auVar8,auVar4);
   auVar3 = vmaxpd_avx(auVar2,auVar3);
-  auVar1 = vcmppd_avx(auVar1,*(undefined1 (*) [16])(param_1->m_real).m128d_f64,2);
-  auVar3 = vcmppd_avx(auVar3,*(undefined1 (*) [16])(param_1->m_real).m128d_f64,2);
+  auVar1 = vcmppd_avx(auVar1,*(undefined1 (*) [16])(epsilon->m_real).m128d_f64,2);
+  auVar3 = vcmppd_avx(auVar3,*(undefined1 (*) [16])(epsilon->m_real).m128d_f64,2);
   auVar2 = vpcmpeqd_avx(auVar1,auVar1);
   auVar4 = vpcmpeqd_avx(auVar3,auVar3);
   return (uint)((auVar2 & ~auVar1) == (undefined1  [16])0x0 &&
@@ -3873,7 +3839,7 @@ hkMatrix4Impl<double>::isApproximatelyIdentity(hkMatrix4Impl<double> *this,hkSim
 
 // 142B72870  set4x4RowMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:350)
 
-void __thiscall hkMatrix4Impl<float>::set4x4RowMajor(hkMatrix4Impl<float> *this,double *param_1)
+void __thiscall hkMatrix4Impl<float>::set4x4RowMajor(hkMatrix4Impl<float> *this,double *p)
 
 {
   undefined1 auVar1 [16];
@@ -3887,17 +3853,17 @@ void __thiscall hkMatrix4Impl<float>::set4x4RowMajor(hkMatrix4Impl<float> *this,
   __m128 _Var9;
   __m128 _Var10;
   
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])param_1);
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 2));
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])p);
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 2));
   auVar3 = vmovlhps_avx(auVar1,auVar2);
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 4));
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 6));
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 4));
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 6));
   auVar4 = vmovlhps_avx(auVar1,auVar2);
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 8));
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 10));
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 8));
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 10));
   auVar5 = vmovlhps_avx(auVar1,auVar2);
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 0xc));
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 0xe));
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 0xc));
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 0xe));
   auVar1 = vmovlhps_avx(auVar1,auVar2);
   auVar2 = vshufps_avx(auVar5,auVar1,0x44);
   auVar6 = vshufps_avx(auVar3,auVar4,0x44);
@@ -3917,7 +3883,7 @@ void __thiscall hkMatrix4Impl<float>::set4x4RowMajor(hkMatrix4Impl<float> *this,
 
 // 142B72A70  set4x4RowMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:350)
 
-void __thiscall hkMatrix4Impl<double>::set4x4RowMajor(hkMatrix4Impl<double> *this,double *param_1)
+void __thiscall hkMatrix4Impl<double>::set4x4RowMajor(hkMatrix4Impl<double> *this,double *p)
 
 {
   undefined1 auVar1 [16];
@@ -3945,16 +3911,14 @@ void __thiscall hkMatrix4Impl<double>::set4x4RowMajor(hkMatrix4Impl<double> *thi
   double dStack_50;
   double dStack_48;
   
-  auVar1 = vunpckhpd_avx(*(undefined1 (*) [16])param_1,*(undefined1 (*) [16])(param_1 + 4));
-  auVar5 = vunpcklpd_avx(*(undefined1 (*) [16])param_1,*(undefined1 (*) [16])(param_1 + 4));
-  auVar6 = vunpcklpd_avx(*(undefined1 (*) [16])(param_1 + 10),*(undefined1 (*) [16])(param_1 + 0xe))
-  ;
-  auVar2 = vunpckhpd_avx(*(undefined1 (*) [16])(param_1 + 10),*(undefined1 (*) [16])(param_1 + 0xe))
-  ;
-  auVar3 = vunpckhpd_avx(*(undefined1 (*) [16])(param_1 + 8),*(undefined1 (*) [16])(param_1 + 0xc));
-  auVar7 = vunpcklpd_avx(*(undefined1 (*) [16])(param_1 + 8),*(undefined1 (*) [16])(param_1 + 0xc));
-  auVar4 = vunpckhpd_avx(*(undefined1 (*) [16])(param_1 + 2),*(undefined1 (*) [16])(param_1 + 6));
-  auVar8 = vunpcklpd_avx(*(undefined1 (*) [16])(param_1 + 2),*(undefined1 (*) [16])(param_1 + 6));
+  auVar1 = vunpckhpd_avx(*(undefined1 (*) [16])p,*(undefined1 (*) [16])(p + 4));
+  auVar5 = vunpcklpd_avx(*(undefined1 (*) [16])p,*(undefined1 (*) [16])(p + 4));
+  auVar6 = vunpcklpd_avx(*(undefined1 (*) [16])(p + 10),*(undefined1 (*) [16])(p + 0xe));
+  auVar2 = vunpckhpd_avx(*(undefined1 (*) [16])(p + 10),*(undefined1 (*) [16])(p + 0xe));
+  auVar3 = vunpckhpd_avx(*(undefined1 (*) [16])(p + 8),*(undefined1 (*) [16])(p + 0xc));
+  auVar7 = vunpcklpd_avx(*(undefined1 (*) [16])(p + 8),*(undefined1 (*) [16])(p + 0xc));
+  auVar4 = vunpckhpd_avx(*(undefined1 (*) [16])(p + 2),*(undefined1 (*) [16])(p + 6));
+  auVar8 = vunpcklpd_avx(*(undefined1 (*) [16])(p + 2),*(undefined1 (*) [16])(p + 6));
   local_a0 = auVar1._0_8_;
   dStack_98 = auVar1._8_8_;
   dStack_90 = auVar3._0_8_;
@@ -3995,7 +3959,7 @@ void __thiscall hkMatrix4Impl<double>::set4x4RowMajor(hkMatrix4Impl<double> *thi
 
 void __thiscall
 hkMatrix4Impl<float>::setMul
-          (hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1,hkMatrix4Impl<float> *param_2)
+          (hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *a,hkMatrix4Impl<float> *b)
 
 {
   __m128 _Var1;
@@ -4023,26 +3987,26 @@ hkMatrix4Impl<float>::setMul
   float fVar23;
   float fVar24;
   
-  _Var1 = (param_2->m_col0).m_quad;
-  _Var2 = (param_2->m_col1).m_quad;
-  _Var3 = (param_2->m_col2).m_quad;
-  _Var4 = (param_2->m_col3).m_quad;
-  fVar9 = (param_1->m_col1).m_quad.m128_f32[0];
-  fVar10 = (param_1->m_col1).m_quad.m128_f32[1];
-  fVar11 = (param_1->m_col1).m_quad.m128_f32[2];
-  fVar12 = (param_1->m_col1).m_quad.m128_f32[3];
-  fVar13 = (param_1->m_col0).m_quad.m128_f32[0];
-  fVar14 = (param_1->m_col0).m_quad.m128_f32[1];
-  fVar15 = (param_1->m_col0).m_quad.m128_f32[2];
-  fVar16 = (param_1->m_col0).m_quad.m128_f32[3];
-  fVar17 = (param_1->m_col2).m_quad.m128_f32[0];
-  fVar18 = (param_1->m_col2).m_quad.m128_f32[1];
-  fVar19 = (param_1->m_col2).m_quad.m128_f32[2];
-  fVar20 = (param_1->m_col2).m_quad.m128_f32[3];
-  fVar21 = (param_1->m_col3).m_quad.m128_f32[0];
-  fVar22 = (param_1->m_col3).m_quad.m128_f32[1];
-  fVar23 = (param_1->m_col3).m_quad.m128_f32[2];
-  fVar24 = (param_1->m_col3).m_quad.m128_f32[3];
+  _Var1 = (b->m_col0).m_quad;
+  _Var2 = (b->m_col1).m_quad;
+  _Var3 = (b->m_col2).m_quad;
+  _Var4 = (b->m_col3).m_quad;
+  fVar9 = (a->m_col1).m_quad.m128_f32[0];
+  fVar10 = (a->m_col1).m_quad.m128_f32[1];
+  fVar11 = (a->m_col1).m_quad.m128_f32[2];
+  fVar12 = (a->m_col1).m_quad.m128_f32[3];
+  fVar13 = (a->m_col0).m_quad.m128_f32[0];
+  fVar14 = (a->m_col0).m_quad.m128_f32[1];
+  fVar15 = (a->m_col0).m_quad.m128_f32[2];
+  fVar16 = (a->m_col0).m_quad.m128_f32[3];
+  fVar17 = (a->m_col2).m_quad.m128_f32[0];
+  fVar18 = (a->m_col2).m_quad.m128_f32[1];
+  fVar19 = (a->m_col2).m_quad.m128_f32[2];
+  fVar20 = (a->m_col2).m_quad.m128_f32[3];
+  fVar21 = (a->m_col3).m_quad.m128_f32[0];
+  fVar22 = (a->m_col3).m_quad.m128_f32[1];
+  fVar23 = (a->m_col3).m_quad.m128_f32[2];
+  fVar24 = (a->m_col3).m_quad.m128_f32[3];
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
@@ -4111,8 +4075,7 @@ hkMatrix4Impl<float>::setMul
 
 void __thiscall
 hkMatrix4Impl<double>::setMul
-          (hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1,hkMatrix4Impl<double> *param_2
-          )
+          (hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *a,hkMatrix4Impl<double> *b)
 
 {
   undefined1 auVar1 [16];
@@ -4159,59 +4122,59 @@ hkMatrix4Impl<double>::setMul
   double dVar42;
   double dVar43;
   
-  dVar9 = (param_1->m_col0).m_quad.xy.m128d_f64[0];
-  dVar10 = (param_1->m_col0).m_quad.xy.m128d_f64[1];
-  dVar11 = (param_1->m_col0).m_quad.zw.m128d_f64[0];
-  dVar12 = (param_1->m_col0).m_quad.zw.m128d_f64[1];
-  dVar13 = (param_1->m_col1).m_quad.xy.m128d_f64[0];
-  dVar14 = (param_1->m_col1).m_quad.xy.m128d_f64[1];
-  auVar1 = *(undefined1 (*) [16])(param_2->m_col0).m_quad.xy.m128d_f64;
-  auVar2 = *(undefined1 (*) [16])(param_2->m_col1).m_quad.xy.m128d_f64;
-  auVar3 = *(undefined1 (*) [16])(param_2->m_col2).m_quad.xy.m128d_f64;
-  auVar4 = *(undefined1 (*) [16])(param_2->m_col3).m_quad.xy.m128d_f64;
+  dVar9 = (a->m_col0).m_quad.xy.m128d_f64[0];
+  dVar10 = (a->m_col0).m_quad.xy.m128d_f64[1];
+  dVar11 = (a->m_col0).m_quad.zw.m128d_f64[0];
+  dVar12 = (a->m_col0).m_quad.zw.m128d_f64[1];
+  dVar13 = (a->m_col1).m_quad.xy.m128d_f64[0];
+  dVar14 = (a->m_col1).m_quad.xy.m128d_f64[1];
+  auVar1 = *(undefined1 (*) [16])(b->m_col0).m_quad.xy.m128d_f64;
+  auVar2 = *(undefined1 (*) [16])(b->m_col1).m_quad.xy.m128d_f64;
+  auVar3 = *(undefined1 (*) [16])(b->m_col2).m_quad.xy.m128d_f64;
+  auVar4 = *(undefined1 (*) [16])(b->m_col3).m_quad.xy.m128d_f64;
   dVar36 = auVar1._0_8_;
   dVar38 = auVar2._0_8_;
   dVar40 = auVar3._0_8_;
   dVar41 = auVar4._0_8_;
   auVar5 = vunpckhpd_avx(auVar1,auVar1);
-  dVar15 = (param_1->m_col1).m_quad.zw.m128d_f64[0];
-  dVar16 = (param_1->m_col1).m_quad.zw.m128d_f64[1];
+  dVar15 = (a->m_col1).m_quad.zw.m128d_f64[0];
+  dVar16 = (a->m_col1).m_quad.zw.m128d_f64[1];
   auVar6 = vunpckhpd_avx(auVar3,auVar3);
   auVar7 = vunpckhpd_avx(auVar2,auVar2);
   auVar8 = vunpckhpd_avx(auVar4,auVar4);
-  dVar17 = (param_1->m_col2).m_quad.xy.m128d_f64[0];
-  dVar18 = (param_1->m_col2).m_quad.xy.m128d_f64[1];
-  auVar1 = *(undefined1 (*) [16])(param_2->m_col3).m_quad.zw.m128d_f64;
-  dVar19 = (param_1->m_col2).m_quad.zw.m128d_f64[0];
-  dVar20 = (param_1->m_col2).m_quad.zw.m128d_f64[1];
-  auVar2 = *(undefined1 (*) [16])(param_2->m_col0).m_quad.zw.m128d_f64;
+  dVar17 = (a->m_col2).m_quad.xy.m128d_f64[0];
+  dVar18 = (a->m_col2).m_quad.xy.m128d_f64[1];
+  auVar1 = *(undefined1 (*) [16])(b->m_col3).m_quad.zw.m128d_f64;
+  dVar19 = (a->m_col2).m_quad.zw.m128d_f64[0];
+  dVar20 = (a->m_col2).m_quad.zw.m128d_f64[1];
+  auVar2 = *(undefined1 (*) [16])(b->m_col0).m_quad.zw.m128d_f64;
   dVar42 = auVar2._0_8_;
-  auVar3 = *(undefined1 (*) [16])(param_2->m_col1).m_quad.zw.m128d_f64;
+  auVar3 = *(undefined1 (*) [16])(b->m_col1).m_quad.zw.m128d_f64;
   dVar37 = auVar3._0_8_;
-  auVar4 = *(undefined1 (*) [16])(param_2->m_col2).m_quad.zw.m128d_f64;
+  auVar4 = *(undefined1 (*) [16])(b->m_col2).m_quad.zw.m128d_f64;
   dVar39 = auVar4._0_8_;
   dVar43 = auVar1._0_8_;
   auVar2 = vunpckhpd_avx(auVar2,auVar2);
-  dVar21 = (param_1->m_col3).m_quad.xy.m128d_f64[0];
-  dVar22 = (param_1->m_col3).m_quad.xy.m128d_f64[1];
-  dVar23 = (param_1->m_col3).m_quad.zw.m128d_f64[0];
-  dVar24 = (param_1->m_col3).m_quad.zw.m128d_f64[1];
+  dVar21 = (a->m_col3).m_quad.xy.m128d_f64[0];
+  dVar22 = (a->m_col3).m_quad.xy.m128d_f64[1];
+  dVar23 = (a->m_col3).m_quad.zw.m128d_f64[0];
+  dVar24 = (a->m_col3).m_quad.zw.m128d_f64[1];
   auVar3 = vunpckhpd_avx(auVar3,auVar3);
-  dVar25 = (param_1->m_col3).m_quad.xy.m128d_f64[1];
-  dVar26 = (param_1->m_col3).m_quad.zw.m128d_f64[0];
-  dVar27 = (param_1->m_col3).m_quad.zw.m128d_f64[1];
+  dVar25 = (a->m_col3).m_quad.xy.m128d_f64[1];
+  dVar26 = (a->m_col3).m_quad.zw.m128d_f64[0];
+  dVar27 = (a->m_col3).m_quad.zw.m128d_f64[1];
   auVar4 = vunpckhpd_avx(auVar4,auVar4);
-  dVar28 = (param_1->m_col3).m_quad.xy.m128d_f64[0];
-  dVar29 = (param_1->m_col3).m_quad.xy.m128d_f64[1];
-  dVar30 = (param_1->m_col3).m_quad.zw.m128d_f64[0];
-  dVar31 = (param_1->m_col3).m_quad.zw.m128d_f64[1];
+  dVar28 = (a->m_col3).m_quad.xy.m128d_f64[0];
+  dVar29 = (a->m_col3).m_quad.xy.m128d_f64[1];
+  dVar30 = (a->m_col3).m_quad.zw.m128d_f64[0];
+  dVar31 = (a->m_col3).m_quad.zw.m128d_f64[1];
   auVar1 = vunpckhpd_avx(auVar1,auVar1);
-  dVar32 = (param_1->m_col3).m_quad.xy.m128d_f64[0];
-  dVar33 = (param_1->m_col3).m_quad.xy.m128d_f64[1];
-  dVar34 = (param_1->m_col3).m_quad.zw.m128d_f64[0];
-  dVar35 = (param_1->m_col3).m_quad.zw.m128d_f64[1];
+  dVar32 = (a->m_col3).m_quad.xy.m128d_f64[0];
+  dVar33 = (a->m_col3).m_quad.xy.m128d_f64[1];
+  dVar34 = (a->m_col3).m_quad.zw.m128d_f64[0];
+  dVar35 = (a->m_col3).m_quad.zw.m128d_f64[1];
   (this->m_col1).m_quad.xy.m128d_f64[0] =
-       auVar3._0_8_ * (param_1->m_col3).m_quad.xy.m128d_f64[0] +
+       auVar3._0_8_ * (a->m_col3).m_quad.xy.m128d_f64[0] +
        dVar17 * dVar37 + dVar13 * auVar7._0_8_ + dVar9 * dVar38;
   (this->m_col1).m_quad.xy.m128d_f64[1] =
        auVar3._8_8_ * dVar25 + dVar18 * dVar37 + dVar14 * auVar7._8_8_ + dVar10 * dVar38;
@@ -4249,7 +4212,7 @@ hkMatrix4Impl<double>::setMul
 
 // 142B709E0  get4x4ColumnMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:383)
 
-void __thiscall hkMatrix4Impl<float>::get4x4ColumnMajor(hkMatrix4Impl<float> *this,float *param_1)
+void __thiscall hkMatrix4Impl<float>::get4x4ColumnMajor(hkMatrix4Impl<float> *this,float *d)
 
 {
   ulong64 uVar1;
@@ -4259,24 +4222,24 @@ void __thiscall hkMatrix4Impl<float>::get4x4ColumnMajor(hkMatrix4Impl<float> *th
   uVar1 = (this->m_col0).m_quad.m128_u64[1];
   uVar2 = (this->m_col1).m_quad.m128_u64[0];
   uVar3 = (this->m_col1).m_quad.m128_u64[1];
-  *(ulong64 *)param_1 = (this->m_col0).m_quad.m128_u64[0];
-  *(ulong64 *)(param_1 + 2) = uVar1;
-  *(ulong64 *)(param_1 + 4) = uVar2;
-  *(ulong64 *)(param_1 + 6) = uVar3;
+  *(ulong64 *)d = (this->m_col0).m_quad.m128_u64[0];
+  *(ulong64 *)(d + 2) = uVar1;
+  *(ulong64 *)(d + 4) = uVar2;
+  *(ulong64 *)(d + 6) = uVar3;
   uVar1 = (this->m_col2).m_quad.m128_u64[1];
   uVar2 = (this->m_col3).m_quad.m128_u64[0];
   uVar3 = (this->m_col3).m_quad.m128_u64[1];
-  *(ulong64 *)(param_1 + 8) = (this->m_col2).m_quad.m128_u64[0];
-  *(ulong64 *)(param_1 + 10) = uVar1;
-  *(ulong64 *)(param_1 + 0xc) = uVar2;
-  *(ulong64 *)(param_1 + 0xe) = uVar3;
+  *(ulong64 *)(d + 8) = (this->m_col2).m_quad.m128_u64[0];
+  *(ulong64 *)(d + 10) = uVar1;
+  *(ulong64 *)(d + 0xc) = uVar2;
+  *(ulong64 *)(d + 0xe) = uVar3;
   return;
 }
 
 
 // 142B70A90  get4x4ColumnMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:383)
 
-void __thiscall hkMatrix4Impl<double>::get4x4ColumnMajor(hkMatrix4Impl<double> *this,float *param_1)
+void __thiscall hkMatrix4Impl<double>::get4x4ColumnMajor(hkMatrix4Impl<double> *this,float *d)
 
 {
   undefined1 auVar1 [16];
@@ -4286,40 +4249,40 @@ void __thiscall hkMatrix4Impl<double>::get4x4ColumnMajor(hkMatrix4Impl<double> *
   auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(this->m_col0).m_quad.zw.m128d_f64);
   auVar2 = vmovlhps_avx(auVar1,auVar2);
   auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(this->m_col1).m_quad.xy.m128d_f64);
-  *(undefined1 (*) [16])param_1 = auVar2;
+  *(undefined1 (*) [16])d = auVar2;
   auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(this->m_col1).m_quad.zw.m128d_f64);
   auVar2 = vmovlhps_avx(auVar1,auVar2);
   auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(this->m_col2).m_quad.xy.m128d_f64);
-  *(undefined1 (*) [16])(param_1 + 4) = auVar2;
+  *(undefined1 (*) [16])(d + 4) = auVar2;
   auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(this->m_col2).m_quad.zw.m128d_f64);
   auVar2 = vmovlhps_avx(auVar1,auVar2);
   auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(this->m_col3).m_quad.xy.m128d_f64);
-  *(undefined1 (*) [16])(param_1 + 8) = auVar2;
+  *(undefined1 (*) [16])(d + 8) = auVar2;
   auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(this->m_col3).m_quad.zw.m128d_f64);
   auVar1 = vmovlhps_avx(auVar1,auVar2);
-  *(undefined1 (*) [16])(param_1 + 0xc) = auVar1;
+  *(undefined1 (*) [16])(d + 0xc) = auVar1;
   return;
 }
 
 
 // 142B72680  set4x4ColumnMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:392)
 
-void __thiscall hkMatrix4Impl<float>::set4x4ColumnMajor(hkMatrix4Impl<float> *this,float *param_1)
+void __thiscall hkMatrix4Impl<float>::set4x4ColumnMajor(hkMatrix4Impl<float> *this,float *p)
 
 {
   ulong64 uVar1;
   
-  uVar1 = *(ulong64 *)(param_1 + 2);
-  (this->m_col0).m_quad.m128_u64[0] = *(ulong64 *)param_1;
+  uVar1 = *(ulong64 *)(p + 2);
+  (this->m_col0).m_quad.m128_u64[0] = *(ulong64 *)p;
   (this->m_col0).m_quad.m128_u64[1] = uVar1;
-  uVar1 = *(ulong64 *)(param_1 + 6);
-  (this->m_col1).m_quad.m128_u64[0] = *(ulong64 *)(param_1 + 4);
+  uVar1 = *(ulong64 *)(p + 6);
+  (this->m_col1).m_quad.m128_u64[0] = *(ulong64 *)(p + 4);
   (this->m_col1).m_quad.m128_u64[1] = uVar1;
-  uVar1 = *(ulong64 *)(param_1 + 10);
-  (this->m_col2).m_quad.m128_u64[0] = *(ulong64 *)(param_1 + 8);
+  uVar1 = *(ulong64 *)(p + 10);
+  (this->m_col2).m_quad.m128_u64[0] = *(ulong64 *)(p + 8);
   (this->m_col2).m_quad.m128_u64[1] = uVar1;
-  uVar1 = *(ulong64 *)(param_1 + 0xe);
-  (this->m_col3).m_quad.m128_u64[0] = *(ulong64 *)(param_1 + 0xc);
+  uVar1 = *(ulong64 *)(p + 0xe);
+  (this->m_col3).m_quad.m128_u64[0] = *(ulong64 *)(p + 0xc);
   (this->m_col3).m_quad.m128_u64[1] = uVar1;
   return;
 }
@@ -4327,31 +4290,31 @@ void __thiscall hkMatrix4Impl<float>::set4x4ColumnMajor(hkMatrix4Impl<float> *th
 
 // 142B72710  set4x4ColumnMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:392)
 
-void __thiscall hkMatrix4Impl<double>::set4x4ColumnMajor(hkMatrix4Impl<double> *this,float *param_1)
+void __thiscall hkMatrix4Impl<double>::set4x4ColumnMajor(hkMatrix4Impl<double> *this,float *p)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
-  auVar1 = *(undefined1 (*) [16])param_1;
+  auVar1 = *(undefined1 (*) [16])p;
   auVar2 = vcvtps2pd_avx(auVar1);
   *(undefined1 (*) [16])(this->m_col0).m_quad.xy.m128d_f64 = auVar2;
   auVar1 = vshufps_avx(auVar1,auVar1,0x4e);
   auVar1 = vcvtps2pd_avx(auVar1);
   *(undefined1 (*) [16])(this->m_col0).m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = *(undefined1 (*) [16])(param_1 + 4);
+  auVar1 = *(undefined1 (*) [16])(p + 4);
   auVar2 = vcvtps2pd_avx(auVar1);
   *(undefined1 (*) [16])(this->m_col1).m_quad.xy.m128d_f64 = auVar2;
   auVar1 = vshufps_avx(auVar1,auVar1,0x4e);
   auVar1 = vcvtps2pd_avx(auVar1);
   *(undefined1 (*) [16])(this->m_col1).m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = *(undefined1 (*) [16])(param_1 + 8);
+  auVar1 = *(undefined1 (*) [16])(p + 8);
   auVar2 = vcvtps2pd_avx(auVar1);
   *(undefined1 (*) [16])(this->m_col2).m_quad.xy.m128d_f64 = auVar2;
   auVar1 = vshufps_avx(auVar1,auVar1,0x4e);
   auVar1 = vcvtps2pd_avx(auVar1);
   *(undefined1 (*) [16])(this->m_col2).m_quad.zw.m128d_f64 = auVar1;
-  auVar1 = *(undefined1 (*) [16])(param_1 + 0xc);
+  auVar1 = *(undefined1 (*) [16])(p + 0xc);
   auVar2 = vcvtps2pd_avx(auVar1);
   auVar1 = vshufps_avx(auVar1,auVar1,0x4e);
   auVar1 = vcvtps2pd_avx(auVar1);
@@ -4363,7 +4326,7 @@ void __thiscall hkMatrix4Impl<double>::set4x4ColumnMajor(hkMatrix4Impl<double> *
 
 // 142B70A00  get4x4ColumnMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:401)
 
-void __thiscall hkMatrix4Impl<float>::get4x4ColumnMajor(hkMatrix4Impl<float> *this,double *param_1)
+void __thiscall hkMatrix4Impl<float>::get4x4ColumnMajor(hkMatrix4Impl<float> *this,double *d)
 
 {
   __m128 _Var1;
@@ -4373,35 +4336,34 @@ void __thiscall hkMatrix4Impl<float>::get4x4ColumnMajor(hkMatrix4Impl<float> *th
   _Var1 = (this->m_col0).m_quad;
   _Var2 = (this->m_col1).m_quad;
   auVar3 = vcvtps2pd_avx((undefined1  [16])_Var1);
-  *(undefined1 (*) [16])param_1 = auVar3;
+  *(undefined1 (*) [16])d = auVar3;
   auVar3 = vmovhlps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1);
   auVar3 = vcvtps2pd_avx(auVar3);
-  *(undefined1 (*) [16])(param_1 + 2) = auVar3;
+  *(undefined1 (*) [16])(d + 2) = auVar3;
   auVar3 = vcvtps2pd_avx((undefined1  [16])_Var2);
-  *(undefined1 (*) [16])(param_1 + 4) = auVar3;
+  *(undefined1 (*) [16])(d + 4) = auVar3;
   auVar3 = vmovhlps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2);
   _Var1 = (this->m_col2).m_quad;
   auVar3 = vcvtps2pd_avx(auVar3);
-  *(undefined1 (*) [16])(param_1 + 6) = auVar3;
+  *(undefined1 (*) [16])(d + 6) = auVar3;
   auVar3 = vcvtps2pd_avx((undefined1  [16])_Var1);
-  *(undefined1 (*) [16])(param_1 + 8) = auVar3;
+  *(undefined1 (*) [16])(d + 8) = auVar3;
   auVar3 = vmovhlps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1);
   _Var1 = (this->m_col3).m_quad;
   auVar3 = vcvtps2pd_avx(auVar3);
-  *(undefined1 (*) [16])(param_1 + 10) = auVar3;
+  *(undefined1 (*) [16])(d + 10) = auVar3;
   auVar3 = vcvtps2pd_avx((undefined1  [16])_Var1);
-  *(undefined1 (*) [16])(param_1 + 0xc) = auVar3;
+  *(undefined1 (*) [16])(d + 0xc) = auVar3;
   auVar3 = vmovhlps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1);
   auVar3 = vcvtps2pd_avx(auVar3);
-  *(undefined1 (*) [16])(param_1 + 0xe) = auVar3;
+  *(undefined1 (*) [16])(d + 0xe) = auVar3;
   return;
 }
 
 
 // 142B70AF0  get4x4ColumnMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:401)
 
-void __thiscall
-hkMatrix4Impl<double>::get4x4ColumnMajor(hkMatrix4Impl<double> *this,double *param_1)
+void __thiscall hkMatrix4Impl<double>::get4x4ColumnMajor(hkMatrix4Impl<double> *this,double *d)
 
 {
   double dVar1;
@@ -4411,58 +4373,58 @@ hkMatrix4Impl<double>::get4x4ColumnMajor(hkMatrix4Impl<double> *this,double *par
   dVar1 = (this->m_col0).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col0).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col0).m_quad.zw.m128d_f64[1];
-  *param_1 = (this->m_col0).m_quad.xy.m128d_f64[0];
-  param_1[1] = dVar1;
-  param_1[2] = dVar2;
-  param_1[3] = dVar3;
+  *d = (this->m_col0).m_quad.xy.m128d_f64[0];
+  d[1] = dVar1;
+  d[2] = dVar2;
+  d[3] = dVar3;
   dVar1 = (this->m_col1).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col1).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col1).m_quad.zw.m128d_f64[1];
-  param_1[4] = (this->m_col1).m_quad.xy.m128d_f64[0];
-  param_1[5] = dVar1;
-  param_1[6] = dVar2;
-  param_1[7] = dVar3;
+  d[4] = (this->m_col1).m_quad.xy.m128d_f64[0];
+  d[5] = dVar1;
+  d[6] = dVar2;
+  d[7] = dVar3;
   dVar1 = (this->m_col2).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col2).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col2).m_quad.zw.m128d_f64[1];
-  param_1[8] = (this->m_col2).m_quad.xy.m128d_f64[0];
-  param_1[9] = dVar1;
-  param_1[10] = dVar2;
-  param_1[0xb] = dVar3;
+  d[8] = (this->m_col2).m_quad.xy.m128d_f64[0];
+  d[9] = dVar1;
+  d[10] = dVar2;
+  d[0xb] = dVar3;
   dVar1 = (this->m_col3).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col3).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col3).m_quad.zw.m128d_f64[1];
-  param_1[0xc] = (this->m_col3).m_quad.xy.m128d_f64[0];
-  param_1[0xd] = dVar1;
-  param_1[0xe] = dVar2;
-  param_1[0xf] = dVar3;
+  d[0xc] = (this->m_col3).m_quad.xy.m128d_f64[0];
+  d[0xd] = dVar1;
+  d[0xe] = dVar2;
+  d[0xf] = dVar3;
   return;
 }
 
 
 // 142B726B0  set4x4ColumnMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:410)
 
-void __thiscall hkMatrix4Impl<float>::set4x4ColumnMajor(hkMatrix4Impl<float> *this,double *param_1)
+void __thiscall hkMatrix4Impl<float>::set4x4ColumnMajor(hkMatrix4Impl<float> *this,double *p)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   __m128 _Var3;
   
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])param_1);
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 2));
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])p);
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 2));
   _Var3 = (__m128)vmovlhps_avx(auVar1,auVar2);
   (this->m_col0).m_quad = _Var3;
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 4));
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 6));
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 4));
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 6));
   _Var3 = (__m128)vmovlhps_avx(auVar1,auVar2);
   (this->m_col1).m_quad = _Var3;
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 8));
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 10));
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 8));
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 10));
   _Var3 = (__m128)vmovlhps_avx(auVar1,auVar2);
   (this->m_col2).m_quad = _Var3;
-  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 0xc));
-  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(param_1 + 0xe));
+  auVar1 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 0xc));
+  auVar2 = vcvtpd2ps_avx(*(undefined1 (*) [16])(p + 0xe));
   _Var3 = (__m128)vmovlhps_avx(auVar1,auVar2);
   (this->m_col3).m_quad = _Var3;
   return;
@@ -4471,35 +4433,34 @@ void __thiscall hkMatrix4Impl<float>::set4x4ColumnMajor(hkMatrix4Impl<float> *th
 
 // 142B727A0  set4x4ColumnMajor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.cpp:410)
 
-void __thiscall
-hkMatrix4Impl<double>::set4x4ColumnMajor(hkMatrix4Impl<double> *this,double *param_1)
+void __thiscall hkMatrix4Impl<double>::set4x4ColumnMajor(hkMatrix4Impl<double> *this,double *p)
 
 {
   double dVar1;
   
-  dVar1 = param_1[1];
-  (this->m_col0).m_quad.xy.m128d_f64[0] = *param_1;
+  dVar1 = p[1];
+  (this->m_col0).m_quad.xy.m128d_f64[0] = *p;
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar1;
-  dVar1 = param_1[3];
-  (this->m_col0).m_quad.zw.m128d_f64[0] = param_1[2];
+  dVar1 = p[3];
+  (this->m_col0).m_quad.zw.m128d_f64[0] = p[2];
   (this->m_col0).m_quad.zw.m128d_f64[1] = dVar1;
-  dVar1 = param_1[5];
-  (this->m_col1).m_quad.xy.m128d_f64[0] = param_1[4];
+  dVar1 = p[5];
+  (this->m_col1).m_quad.xy.m128d_f64[0] = p[4];
   (this->m_col1).m_quad.xy.m128d_f64[1] = dVar1;
-  dVar1 = param_1[7];
-  (this->m_col1).m_quad.zw.m128d_f64[0] = param_1[6];
+  dVar1 = p[7];
+  (this->m_col1).m_quad.zw.m128d_f64[0] = p[6];
   (this->m_col1).m_quad.zw.m128d_f64[1] = dVar1;
-  dVar1 = param_1[9];
-  (this->m_col2).m_quad.xy.m128d_f64[0] = param_1[8];
+  dVar1 = p[9];
+  (this->m_col2).m_quad.xy.m128d_f64[0] = p[8];
   (this->m_col2).m_quad.xy.m128d_f64[1] = dVar1;
-  dVar1 = param_1[0xb];
-  (this->m_col2).m_quad.zw.m128d_f64[0] = param_1[10];
+  dVar1 = p[0xb];
+  (this->m_col2).m_quad.zw.m128d_f64[0] = p[10];
   (this->m_col2).m_quad.zw.m128d_f64[1] = dVar1;
-  dVar1 = param_1[0xd];
-  (this->m_col3).m_quad.xy.m128d_f64[0] = param_1[0xc];
+  dVar1 = p[0xd];
+  (this->m_col3).m_quad.xy.m128d_f64[0] = p[0xc];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar1;
-  dVar1 = param_1[0xf];
-  (this->m_col3).m_quad.zw.m128d_f64[0] = param_1[0xe];
+  dVar1 = p[0xf];
+  (this->m_col3).m_quad.zw.m128d_f64[0] = p[0xe];
   (this->m_col3).m_quad.zw.m128d_f64[1] = dVar1;
   return;
 }
@@ -4507,7 +4468,7 @@ hkMatrix4Impl<double>::set4x4ColumnMajor(hkMatrix4Impl<double> *this,double *par
 
 // 142B71B30  mul  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:415)
 
-void __thiscall hkMatrix4Impl<float>::mul(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1)
+void __thiscall hkMatrix4Impl<float>::mul(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *a)
 
 {
   __m128 _Var1;
@@ -4544,7 +4505,7 @@ void __thiscall hkMatrix4Impl<float>::mul(hkMatrix4Impl<float> *this,hkMatrix4Im
   float fVar32;
   float fVar33;
   
-  _Var1 = (param_1->m_col0).m_quad;
+  _Var1 = (a->m_col0).m_quad;
   fVar18 = (this->m_col0).m_quad.m128_f32[0];
   fVar19 = (this->m_col0).m_quad.m128_f32[1];
   fVar20 = (this->m_col0).m_quad.m128_f32[2];
@@ -4565,17 +4526,17 @@ void __thiscall hkMatrix4Impl<float>::mul(hkMatrix4Impl<float> *this,hkMatrix4Im
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
-  _Var1 = (param_1->m_col1).m_quad;
+  _Var1 = (a->m_col1).m_quad;
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   auVar9 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
-  _Var1 = (param_1->m_col2).m_quad;
+  _Var1 = (a->m_col2).m_quad;
   auVar10 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar12 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
-  _Var1 = (param_1->m_col3).m_quad;
+  _Var1 = (a->m_col3).m_quad;
   auVar14 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar15 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar16 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
@@ -4634,8 +4595,7 @@ void __thiscall hkMatrix4Impl<float>::mul(hkMatrix4Impl<float> *this,hkMatrix4Im
 
 // 142B71D40  mul  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:415)
 
-void __thiscall
-hkMatrix4Impl<double>::mul(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1)
+void __thiscall hkMatrix4Impl<double>::mul(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *a)
 
 {
   undefined1 auVar1 [16];
@@ -4688,10 +4648,10 @@ hkMatrix4Impl<double>::mul(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *pa
   dVar12 = (this->m_col0).m_quad.zw.m128d_f64[1];
   dVar13 = (this->m_col1).m_quad.xy.m128d_f64[0];
   dVar14 = (this->m_col1).m_quad.xy.m128d_f64[1];
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col0).m_quad.xy.m128d_f64;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_col1).m_quad.xy.m128d_f64;
-  auVar3 = *(undefined1 (*) [16])(param_1->m_col2).m_quad.xy.m128d_f64;
-  auVar4 = *(undefined1 (*) [16])(param_1->m_col3).m_quad.xy.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_col0).m_quad.xy.m128d_f64;
+  auVar2 = *(undefined1 (*) [16])(a->m_col1).m_quad.xy.m128d_f64;
+  auVar3 = *(undefined1 (*) [16])(a->m_col2).m_quad.xy.m128d_f64;
+  auVar4 = *(undefined1 (*) [16])(a->m_col3).m_quad.xy.m128d_f64;
   dVar36 = auVar1._0_8_;
   dVar38 = auVar2._0_8_;
   dVar40 = auVar3._0_8_;
@@ -4701,17 +4661,17 @@ hkMatrix4Impl<double>::mul(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *pa
   dVar16 = (this->m_col1).m_quad.zw.m128d_f64[1];
   auVar6 = vunpckhpd_avx(auVar3,auVar3);
   auVar7 = vunpckhpd_avx(auVar2,auVar2);
-  auVar1 = *(undefined1 (*) [16])(param_1->m_col3).m_quad.zw.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(a->m_col3).m_quad.zw.m128d_f64;
   auVar8 = vunpckhpd_avx(auVar4,auVar4);
   dVar17 = (this->m_col2).m_quad.xy.m128d_f64[0];
   dVar18 = (this->m_col2).m_quad.xy.m128d_f64[1];
   dVar19 = (this->m_col2).m_quad.zw.m128d_f64[0];
   dVar20 = (this->m_col2).m_quad.zw.m128d_f64[1];
-  auVar2 = *(undefined1 (*) [16])(param_1->m_col0).m_quad.zw.m128d_f64;
+  auVar2 = *(undefined1 (*) [16])(a->m_col0).m_quad.zw.m128d_f64;
   dVar43 = auVar2._0_8_;
-  auVar3 = *(undefined1 (*) [16])(param_1->m_col1).m_quad.zw.m128d_f64;
+  auVar3 = *(undefined1 (*) [16])(a->m_col1).m_quad.zw.m128d_f64;
   dVar37 = auVar3._0_8_;
-  auVar4 = *(undefined1 (*) [16])(param_1->m_col2).m_quad.zw.m128d_f64;
+  auVar4 = *(undefined1 (*) [16])(a->m_col2).m_quad.zw.m128d_f64;
   dVar39 = auVar4._0_8_;
   dVar41 = auVar1._0_8_;
   auVar2 = vunpckhpd_avx(auVar2,auVar2);
@@ -4776,7 +4736,7 @@ hkMatrix4Impl<double>::mul(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkQTransformf *param_1)
+void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkQTransformf *qt)
 
 {
   __m128 _Var1;
@@ -4789,8 +4749,8 @@ void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkQTransfor
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  hkRotationImpl<float>::set((hkRotationImpl<float> *)local_58,&param_1->m_rotation);
-  _Var1 = (param_1->m_translation).m_quad;
+  hkRotationImpl<float>::set((hkRotationImpl<float> *)local_58,&qt->m_rotation);
+  _Var1 = (qt->m_translation).m_quad;
   auVar2 = vpslldq_avx(local_58,4);
   _Var3 = (__m128)vpsrldq_avx(auVar2,4);
   auVar2 = vpslldq_avx(local_48,4);
@@ -4811,7 +4771,7 @@ void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkQTransfor
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkQTransformd *param_1)
+void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkQTransformd *qt)
 
 {
   double dVar1;
@@ -4831,10 +4791,10 @@ void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkQTransf
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_d8;
-  hkRotationImpl<double>::set((hkRotationImpl<double> *)&local_a0,&param_1->m_rotation);
-  dVar1 = (param_1->m_translation).m_quad.xy.m128d_f64[0];
-  dVar2 = (param_1->m_translation).m_quad.xy.m128d_f64[1];
-  dVar3 = (param_1->m_translation).m_quad.zw.m128d_f64[0];
+  hkRotationImpl<double>::set((hkRotationImpl<double> *)&local_a0,&qt->m_rotation);
+  dVar1 = (qt->m_translation).m_quad.xy.m128d_f64[0];
+  dVar2 = (qt->m_translation).m_quad.xy.m128d_f64[1];
+  dVar3 = (qt->m_translation).m_quad.zw.m128d_f64[0];
   (this->m_col0).m_quad.xy.m128d_f64[0] = local_a0;
   (this->m_col0).m_quad.xy.m128d_f64[1] = dStack_98;
   (this->m_col0).m_quad.zw.m128d_f64[0] = local_90;
@@ -4860,7 +4820,7 @@ void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkQTransf
 
 void __thiscall
 hkMatrix4Impl<float>::setMul
-          (hkMatrix4Impl<float> *this,hkSimdFloat32 *param_1,hkMatrix4Impl<float> *param_2)
+          (hkMatrix4Impl<float> *this,hkSimdFloat32 *scale,hkMatrix4Impl<float> *a)
 
 {
   float fVar1;
@@ -4870,47 +4830,43 @@ hkMatrix4Impl<float>::setMul
   float fVar5;
   float fVar6;
   
-  fVar1 = (param_1->m_real).m128_f32[1];
-  fVar2 = (param_1->m_real).m128_f32[2];
-  fVar3 = (param_1->m_real).m128_f32[3];
-  fVar4 = (param_2->m_col0).m_quad.m128_f32[1];
-  fVar5 = (param_2->m_col0).m_quad.m128_f32[2];
-  fVar6 = (param_2->m_col0).m_quad.m128_f32[3];
-  (this->m_col0).m_quad.m128_f32[0] =
-       (param_1->m_real).m128_f32[0] * (param_2->m_col0).m_quad.m128_f32[0];
+  fVar1 = (scale->m_real).m128_f32[1];
+  fVar2 = (scale->m_real).m128_f32[2];
+  fVar3 = (scale->m_real).m128_f32[3];
+  fVar4 = (a->m_col0).m_quad.m128_f32[1];
+  fVar5 = (a->m_col0).m_quad.m128_f32[2];
+  fVar6 = (a->m_col0).m_quad.m128_f32[3];
+  (this->m_col0).m_quad.m128_f32[0] = (scale->m_real).m128_f32[0] * (a->m_col0).m_quad.m128_f32[0];
   (this->m_col0).m_quad.m128_f32[1] = fVar1 * fVar4;
   (this->m_col0).m_quad.m128_f32[2] = fVar2 * fVar5;
   (this->m_col0).m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = (param_2->m_col1).m_quad.m128_f32[1];
-  fVar2 = (param_2->m_col1).m_quad.m128_f32[2];
-  fVar3 = (param_2->m_col1).m_quad.m128_f32[3];
-  fVar4 = (param_1->m_real).m128_f32[1];
-  fVar5 = (param_1->m_real).m128_f32[2];
-  fVar6 = (param_1->m_real).m128_f32[3];
-  (this->m_col1).m_quad.m128_f32[0] =
-       (param_2->m_col1).m_quad.m128_f32[0] * (param_1->m_real).m128_f32[0];
+  fVar1 = (a->m_col1).m_quad.m128_f32[1];
+  fVar2 = (a->m_col1).m_quad.m128_f32[2];
+  fVar3 = (a->m_col1).m_quad.m128_f32[3];
+  fVar4 = (scale->m_real).m128_f32[1];
+  fVar5 = (scale->m_real).m128_f32[2];
+  fVar6 = (scale->m_real).m128_f32[3];
+  (this->m_col1).m_quad.m128_f32[0] = (a->m_col1).m_quad.m128_f32[0] * (scale->m_real).m128_f32[0];
   (this->m_col1).m_quad.m128_f32[1] = fVar1 * fVar4;
   (this->m_col1).m_quad.m128_f32[2] = fVar2 * fVar5;
   (this->m_col1).m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = (param_2->m_col2).m_quad.m128_f32[1];
-  fVar2 = (param_2->m_col2).m_quad.m128_f32[2];
-  fVar3 = (param_2->m_col2).m_quad.m128_f32[3];
-  fVar4 = (param_1->m_real).m128_f32[1];
-  fVar5 = (param_1->m_real).m128_f32[2];
-  fVar6 = (param_1->m_real).m128_f32[3];
-  (this->m_col2).m_quad.m128_f32[0] =
-       (param_2->m_col2).m_quad.m128_f32[0] * (param_1->m_real).m128_f32[0];
+  fVar1 = (a->m_col2).m_quad.m128_f32[1];
+  fVar2 = (a->m_col2).m_quad.m128_f32[2];
+  fVar3 = (a->m_col2).m_quad.m128_f32[3];
+  fVar4 = (scale->m_real).m128_f32[1];
+  fVar5 = (scale->m_real).m128_f32[2];
+  fVar6 = (scale->m_real).m128_f32[3];
+  (this->m_col2).m_quad.m128_f32[0] = (a->m_col2).m_quad.m128_f32[0] * (scale->m_real).m128_f32[0];
   (this->m_col2).m_quad.m128_f32[1] = fVar1 * fVar4;
   (this->m_col2).m_quad.m128_f32[2] = fVar2 * fVar5;
   (this->m_col2).m_quad.m128_f32[3] = fVar3 * fVar6;
-  fVar1 = (param_2->m_col3).m_quad.m128_f32[1];
-  fVar2 = (param_2->m_col3).m_quad.m128_f32[2];
-  fVar3 = (param_2->m_col3).m_quad.m128_f32[3];
-  fVar4 = (param_1->m_real).m128_f32[1];
-  fVar5 = (param_1->m_real).m128_f32[2];
-  fVar6 = (param_1->m_real).m128_f32[3];
-  (this->m_col3).m_quad.m128_f32[0] =
-       (param_2->m_col3).m_quad.m128_f32[0] * (param_1->m_real).m128_f32[0];
+  fVar1 = (a->m_col3).m_quad.m128_f32[1];
+  fVar2 = (a->m_col3).m_quad.m128_f32[2];
+  fVar3 = (a->m_col3).m_quad.m128_f32[3];
+  fVar4 = (scale->m_real).m128_f32[1];
+  fVar5 = (scale->m_real).m128_f32[2];
+  fVar6 = (scale->m_real).m128_f32[3];
+  (this->m_col3).m_quad.m128_f32[0] = (a->m_col3).m_quad.m128_f32[0] * (scale->m_real).m128_f32[0];
   (this->m_col3).m_quad.m128_f32[1] = fVar1 * fVar4;
   (this->m_col3).m_quad.m128_f32[2] = fVar2 * fVar5;
   (this->m_col3).m_quad.m128_f32[3] = fVar3 * fVar6;
@@ -4922,51 +4878,51 @@ hkMatrix4Impl<float>::setMul
 
 void __thiscall
 hkMatrix4Impl<double>::setMul
-          (hkMatrix4Impl<double> *this,hkSimdDouble64 *param_1,hkMatrix4Impl<double> *param_2)
+          (hkMatrix4Impl<double> *this,hkSimdDouble64 *scale,hkMatrix4Impl<double> *a)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = (param_1->m_real).m128d_f64[1];
-  dVar2 = (param_2->m_col0).m_quad.xy.m128d_f64[1];
+  dVar1 = (scale->m_real).m128d_f64[1];
+  dVar2 = (a->m_col0).m_quad.xy.m128d_f64[1];
   (this->m_col0).m_quad.xy.m128d_f64[0] =
-       (param_1->m_real).m128d_f64[0] * (param_2->m_col0).m_quad.xy.m128d_f64[0];
+       (scale->m_real).m128d_f64[0] * (a->m_col0).m_quad.xy.m128d_f64[0];
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_2->m_col0).m_quad.zw.m128d_f64[1];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  dVar1 = (a->m_col0).m_quad.zw.m128d_f64[1];
+  dVar2 = (scale->m_real).m128d_f64[1];
   (this->m_col0).m_quad.zw.m128d_f64[0] =
-       (param_2->m_col0).m_quad.zw.m128d_f64[0] * (param_1->m_real).m128d_f64[0];
+       (a->m_col0).m_quad.zw.m128d_f64[0] * (scale->m_real).m128d_f64[0];
   (this->m_col0).m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_real).m128d_f64[1];
-  dVar2 = (param_2->m_col1).m_quad.xy.m128d_f64[1];
+  dVar1 = (scale->m_real).m128d_f64[1];
+  dVar2 = (a->m_col1).m_quad.xy.m128d_f64[1];
   (this->m_col1).m_quad.xy.m128d_f64[0] =
-       (param_1->m_real).m128d_f64[0] * (param_2->m_col1).m_quad.xy.m128d_f64[0];
+       (scale->m_real).m128d_f64[0] * (a->m_col1).m_quad.xy.m128d_f64[0];
   (this->m_col1).m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_2->m_col1).m_quad.zw.m128d_f64[1];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  dVar1 = (a->m_col1).m_quad.zw.m128d_f64[1];
+  dVar2 = (scale->m_real).m128d_f64[1];
   (this->m_col1).m_quad.zw.m128d_f64[0] =
-       (param_2->m_col1).m_quad.zw.m128d_f64[0] * (param_1->m_real).m128d_f64[0];
+       (a->m_col1).m_quad.zw.m128d_f64[0] * (scale->m_real).m128d_f64[0];
   (this->m_col1).m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_2->m_col2).m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  dVar1 = (a->m_col2).m_quad.xy.m128d_f64[1];
+  dVar2 = (scale->m_real).m128d_f64[1];
   (this->m_col2).m_quad.xy.m128d_f64[0] =
-       (param_2->m_col2).m_quad.xy.m128d_f64[0] * (param_1->m_real).m128d_f64[0];
+       (a->m_col2).m_quad.xy.m128d_f64[0] * (scale->m_real).m128d_f64[0];
   (this->m_col2).m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_2->m_col2).m_quad.zw.m128d_f64[1];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  dVar1 = (a->m_col2).m_quad.zw.m128d_f64[1];
+  dVar2 = (scale->m_real).m128d_f64[1];
   (this->m_col2).m_quad.zw.m128d_f64[0] =
-       (param_2->m_col2).m_quad.zw.m128d_f64[0] * (param_1->m_real).m128d_f64[0];
+       (a->m_col2).m_quad.zw.m128d_f64[0] * (scale->m_real).m128d_f64[0];
   (this->m_col2).m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_real).m128d_f64[1];
-  dVar2 = (param_2->m_col3).m_quad.xy.m128d_f64[1];
+  dVar1 = (scale->m_real).m128d_f64[1];
+  dVar2 = (a->m_col3).m_quad.xy.m128d_f64[1];
   (this->m_col3).m_quad.xy.m128d_f64[0] =
-       (param_1->m_real).m128d_f64[0] * (param_2->m_col3).m_quad.xy.m128d_f64[0];
+       (scale->m_real).m128d_f64[0] * (a->m_col3).m_quad.xy.m128d_f64[0];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_2->m_col3).m_quad.zw.m128d_f64[1];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  dVar1 = (a->m_col3).m_quad.zw.m128d_f64[1];
+  dVar2 = (scale->m_real).m128d_f64[1];
   (this->m_col3).m_quad.zw.m128d_f64[0] =
-       (param_2->m_col3).m_quad.zw.m128d_f64[0] * (param_1->m_real).m128d_f64[0];
+       (a->m_col3).m_quad.zw.m128d_f64[0] * (scale->m_real).m128d_f64[0];
   (this->m_col3).m_quad.zw.m128d_f64[1] = dVar1 * dVar2;
   return;
 }
@@ -4974,7 +4930,7 @@ hkMatrix4Impl<double>::setMul
 
 // 142B71CF0  mul  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:431)
 
-void __thiscall hkMatrix4Impl<float>::mul(hkMatrix4Impl<float> *this,hkSimdFloat32 *param_1)
+void __thiscall hkMatrix4Impl<float>::mul(hkMatrix4Impl<float> *this,hkSimdFloat32 *scale)
 
 {
   float fVar1;
@@ -4984,47 +4940,47 @@ void __thiscall hkMatrix4Impl<float>::mul(hkMatrix4Impl<float> *this,hkSimdFloat
   float fVar5;
   float fVar6;
   
-  fVar1 = (param_1->m_real).m128_f32[1];
-  fVar2 = (param_1->m_real).m128_f32[2];
-  fVar3 = (param_1->m_real).m128_f32[3];
+  fVar1 = (scale->m_real).m128_f32[1];
+  fVar2 = (scale->m_real).m128_f32[2];
+  fVar3 = (scale->m_real).m128_f32[3];
   fVar4 = (this->m_col0).m_quad.m128_f32[1];
   fVar5 = (this->m_col0).m_quad.m128_f32[2];
   fVar6 = (this->m_col0).m_quad.m128_f32[3];
   (this->m_col0).m_quad.m128_f32[0] =
-       (param_1->m_real).m128_f32[0] * (this->m_col0).m_quad.m128_f32[0];
+       (scale->m_real).m128_f32[0] * (this->m_col0).m_quad.m128_f32[0];
   (this->m_col0).m_quad.m128_f32[1] = fVar1 * fVar4;
   (this->m_col0).m_quad.m128_f32[2] = fVar2 * fVar5;
   (this->m_col0).m_quad.m128_f32[3] = fVar3 * fVar6;
   fVar1 = (this->m_col1).m_quad.m128_f32[1];
   fVar2 = (this->m_col1).m_quad.m128_f32[2];
   fVar3 = (this->m_col1).m_quad.m128_f32[3];
-  fVar4 = (param_1->m_real).m128_f32[1];
-  fVar5 = (param_1->m_real).m128_f32[2];
-  fVar6 = (param_1->m_real).m128_f32[3];
+  fVar4 = (scale->m_real).m128_f32[1];
+  fVar5 = (scale->m_real).m128_f32[2];
+  fVar6 = (scale->m_real).m128_f32[3];
   (this->m_col1).m_quad.m128_f32[0] =
-       (this->m_col1).m_quad.m128_f32[0] * (param_1->m_real).m128_f32[0];
+       (this->m_col1).m_quad.m128_f32[0] * (scale->m_real).m128_f32[0];
   (this->m_col1).m_quad.m128_f32[1] = fVar1 * fVar4;
   (this->m_col1).m_quad.m128_f32[2] = fVar2 * fVar5;
   (this->m_col1).m_quad.m128_f32[3] = fVar3 * fVar6;
   fVar1 = (this->m_col2).m_quad.m128_f32[1];
   fVar2 = (this->m_col2).m_quad.m128_f32[2];
   fVar3 = (this->m_col2).m_quad.m128_f32[3];
-  fVar4 = (param_1->m_real).m128_f32[1];
-  fVar5 = (param_1->m_real).m128_f32[2];
-  fVar6 = (param_1->m_real).m128_f32[3];
+  fVar4 = (scale->m_real).m128_f32[1];
+  fVar5 = (scale->m_real).m128_f32[2];
+  fVar6 = (scale->m_real).m128_f32[3];
   (this->m_col2).m_quad.m128_f32[0] =
-       (this->m_col2).m_quad.m128_f32[0] * (param_1->m_real).m128_f32[0];
+       (this->m_col2).m_quad.m128_f32[0] * (scale->m_real).m128_f32[0];
   (this->m_col2).m_quad.m128_f32[1] = fVar1 * fVar4;
   (this->m_col2).m_quad.m128_f32[2] = fVar2 * fVar5;
   (this->m_col2).m_quad.m128_f32[3] = fVar3 * fVar6;
   fVar1 = (this->m_col3).m_quad.m128_f32[1];
   fVar2 = (this->m_col3).m_quad.m128_f32[2];
   fVar3 = (this->m_col3).m_quad.m128_f32[3];
-  fVar4 = (param_1->m_real).m128_f32[1];
-  fVar5 = (param_1->m_real).m128_f32[2];
-  fVar6 = (param_1->m_real).m128_f32[3];
+  fVar4 = (scale->m_real).m128_f32[1];
+  fVar5 = (scale->m_real).m128_f32[2];
+  fVar6 = (scale->m_real).m128_f32[3];
   (this->m_col3).m_quad.m128_f32[0] =
-       (this->m_col3).m_quad.m128_f32[0] * (param_1->m_real).m128_f32[0];
+       (this->m_col3).m_quad.m128_f32[0] * (scale->m_real).m128_f32[0];
   (this->m_col3).m_quad.m128_f32[1] = fVar1 * fVar4;
   (this->m_col3).m_quad.m128_f32[2] = fVar2 * fVar5;
   (this->m_col3).m_quad.m128_f32[3] = fVar3 * fVar6;
@@ -5034,7 +4990,7 @@ void __thiscall hkMatrix4Impl<float>::mul(hkMatrix4Impl<float> *this,hkSimdFloat
 
 // 142B72050  mul  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:431)
 
-void __thiscall hkMatrix4Impl<double>::mul(hkMatrix4Impl<double> *this,hkSimdDouble64 *param_1)
+void __thiscall hkMatrix4Impl<double>::mul(hkMatrix4Impl<double> *this,hkSimdDouble64 *scale)
 
 {
   double dVar1;
@@ -5042,45 +4998,45 @@ void __thiscall hkMatrix4Impl<double>::mul(hkMatrix4Impl<double> *this,hkSimdDou
   double dVar3;
   double dVar4;
   
-  dVar1 = (param_1->m_real).m128d_f64[1];
+  dVar1 = (scale->m_real).m128d_f64[1];
   dVar2 = (this->m_col0).m_quad.xy.m128d_f64[1];
   dVar3 = (this->m_col0).m_quad.zw.m128d_f64[0];
   dVar4 = (this->m_col0).m_quad.zw.m128d_f64[1];
   (this->m_col0).m_quad.xy.m128d_f64[0] =
-       (param_1->m_real).m128d_f64[0] * (this->m_col0).m_quad.xy.m128d_f64[0];
+       (scale->m_real).m128d_f64[0] * (this->m_col0).m_quad.xy.m128d_f64[0];
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_real).m128d_f64[1];
-  (this->m_col0).m_quad.zw.m128d_f64[0] = dVar3 * (param_1->m_real).m128d_f64[0];
+  dVar1 = (scale->m_real).m128d_f64[1];
+  (this->m_col0).m_quad.zw.m128d_f64[0] = dVar3 * (scale->m_real).m128d_f64[0];
   (this->m_col0).m_quad.zw.m128d_f64[1] = dVar4 * dVar1;
   dVar1 = (this->m_col1).m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  dVar2 = (scale->m_real).m128d_f64[1];
   dVar3 = (this->m_col1).m_quad.zw.m128d_f64[0];
   dVar4 = (this->m_col1).m_quad.zw.m128d_f64[1];
   (this->m_col1).m_quad.xy.m128d_f64[0] =
-       (this->m_col1).m_quad.xy.m128d_f64[0] * (param_1->m_real).m128d_f64[0];
+       (this->m_col1).m_quad.xy.m128d_f64[0] * (scale->m_real).m128d_f64[0];
   (this->m_col1).m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_real).m128d_f64[1];
-  (this->m_col1).m_quad.zw.m128d_f64[0] = dVar3 * (param_1->m_real).m128d_f64[0];
+  dVar1 = (scale->m_real).m128d_f64[1];
+  (this->m_col1).m_quad.zw.m128d_f64[0] = dVar3 * (scale->m_real).m128d_f64[0];
   (this->m_col1).m_quad.zw.m128d_f64[1] = dVar4 * dVar1;
   dVar1 = (this->m_col2).m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  dVar2 = (scale->m_real).m128d_f64[1];
   dVar3 = (this->m_col2).m_quad.zw.m128d_f64[0];
   dVar4 = (this->m_col2).m_quad.zw.m128d_f64[1];
   (this->m_col2).m_quad.xy.m128d_f64[0] =
-       (this->m_col2).m_quad.xy.m128d_f64[0] * (param_1->m_real).m128d_f64[0];
+       (this->m_col2).m_quad.xy.m128d_f64[0] * (scale->m_real).m128d_f64[0];
   (this->m_col2).m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_real).m128d_f64[1];
-  (this->m_col2).m_quad.zw.m128d_f64[0] = dVar3 * (param_1->m_real).m128d_f64[0];
+  dVar1 = (scale->m_real).m128d_f64[1];
+  (this->m_col2).m_quad.zw.m128d_f64[0] = dVar3 * (scale->m_real).m128d_f64[0];
   (this->m_col2).m_quad.zw.m128d_f64[1] = dVar4 * dVar1;
   dVar1 = (this->m_col3).m_quad.xy.m128d_f64[1];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  dVar2 = (scale->m_real).m128d_f64[1];
   dVar3 = (this->m_col3).m_quad.zw.m128d_f64[0];
   dVar4 = (this->m_col3).m_quad.zw.m128d_f64[1];
   (this->m_col3).m_quad.xy.m128d_f64[0] =
-       (this->m_col3).m_quad.xy.m128d_f64[0] * (param_1->m_real).m128d_f64[0];
+       (this->m_col3).m_quad.xy.m128d_f64[0] * (scale->m_real).m128d_f64[0];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar1 * dVar2;
-  dVar1 = (param_1->m_real).m128d_f64[1];
-  (this->m_col3).m_quad.zw.m128d_f64[0] = dVar3 * (param_1->m_real).m128d_f64[0];
+  dVar1 = (scale->m_real).m128d_f64[1];
+  (this->m_col3).m_quad.zw.m128d_f64[0] = dVar3 * (scale->m_real).m128d_f64[0];
   (this->m_col3).m_quad.zw.m128d_f64[1] = dVar4 * dVar1;
   return;
 }
@@ -5092,7 +5048,7 @@ void __thiscall hkMatrix4Impl<double>::mul(hkMatrix4Impl<double> *this,hkSimdDou
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkQsTransformf *param_1)
+void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkQsTransformf *qst)
 
 {
   __m128 _Var1;
@@ -5117,8 +5073,8 @@ void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkQsTransfo
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  hkRotationImpl<float>::set((hkRotationImpl<float> *)&local_48,&param_1->m_rotation);
-  _Var1 = (param_1->m_scale).m_quad;
+  hkRotationImpl<float>::set((hkRotationImpl<float> *)&local_48,&qst->m_rotation);
+  _Var1 = (qst->m_scale).m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar4._0_4_ = auVar2._0_4_ * local_48;
   auVar4._4_4_ = auVar2._4_4_ * fStack_44;
@@ -5144,7 +5100,7 @@ void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkQsTransfo
   (this->m_col2).m_quad = _Var3;
   (this->m_col1).m_quad = _Var1;
   _Var1.m128_f32 =
-       (float  [4])vblendps_avx((param_1->m_translation).m_quad,g_vectorfConstants[6].m128_f32,8);
+       (float  [4])vblendps_avx((qst->m_translation).m_quad,g_vectorfConstants[6].m128_f32,8);
   (this->m_col3).m_quad = _Var1;
   return;
 }
@@ -5156,7 +5112,7 @@ void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkQsTransfo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkQsTransformd *param_1)
+void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkQsTransformd *qst)
 
 {
   undefined1 auVar1 [16];
@@ -5176,9 +5132,9 @@ void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkQsTrans
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStack_e8;
-  hkRotationImpl<double>::set((hkRotationImpl<double> *)&local_c0,&param_1->m_rotation);
-  auVar1 = *(undefined1 (*) [16])(param_1->m_scale).m_quad.xy.m128d_f64;
-  dVar2 = (param_1->m_scale).m_quad.zw.m128d_f64[0];
+  hkRotationImpl<double>::set((hkRotationImpl<double> *)&local_c0,&qst->m_rotation);
+  auVar1 = *(undefined1 (*) [16])(qst->m_scale).m_quad.xy.m128d_f64;
+  dVar2 = (qst->m_scale).m_quad.zw.m128d_f64[0];
   dVar4 = auVar1._0_8_;
   (this->m_col0).m_quad.xy.m128d_f64[0] = dVar4 * local_c0;
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar4 * dStack_b8;
@@ -5194,10 +5150,10 @@ void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkQsTrans
   (this->m_col2).m_quad.zw.m128d_f64[0] = dVar2 * local_70;
   (this->m_col2).m_quad.zw.m128d_f64[1] = 0.0;
   _Var3 = g_vectordConstants[6].xy;
-  dVar2 = (param_1->m_translation).m_quad.xy.m128d_f64[1];
-  (this->m_col3).m_quad.xy.m128d_f64[0] = (param_1->m_translation).m_quad.xy.m128d_f64[0];
+  dVar2 = (qst->m_translation).m_quad.xy.m128d_f64[1];
+  (this->m_col3).m_quad.xy.m128d_f64[0] = (qst->m_translation).m_quad.xy.m128d_f64[0];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar2;
-  (this->m_col3).m_quad.zw.m128d_f64[0] = (param_1->m_translation).m_quad.zw.m128d_f64[0];
+  (this->m_col3).m_quad.zw.m128d_f64[0] = (qst->m_translation).m_quad.zw.m128d_f64[0];
   (this->m_col3).m_quad.zw.m128d_f64[1] = _Var3.m128d_f64[1];
   return;
 }
@@ -5249,23 +5205,23 @@ void __thiscall hkMatrix4Impl<double>::resetFourthRow(hkMatrix4Impl<double> *thi
 // 142B72D10  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:447)
 // global g_vectorfConstants 1486ecee0 HighGlobal __m128 (16)
 
-void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkTransformf *param_1)
+void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkTransformf *t)
 
 {
   undefined1 auVar1 [16];
   __m128 _Var2;
   
-  auVar1 = vpslldq_avx(*(undefined1 (*) [16])&param_1->m_rotation,4);
+  auVar1 = vpslldq_avx(*(undefined1 (*) [16])&t->m_rotation,4);
   _Var2 = (__m128)vpsrldq_avx(auVar1,4);
   (this->m_col0).m_quad = _Var2;
-  auVar1 = vpslldq_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,4);
+  auVar1 = vpslldq_avx(*(undefined1 (*) [16])&(t->m_rotation).field_0x10,4);
   _Var2 = (__m128)vpsrldq_avx(auVar1,4);
   (this->m_col1).m_quad = _Var2;
-  auVar1 = vpslldq_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,4);
+  auVar1 = vpslldq_avx(*(undefined1 (*) [16])&(t->m_rotation).field_0x20,4);
   _Var2 = (__m128)vpsrldq_avx(auVar1,4);
   (this->m_col2).m_quad = _Var2;
   _Var2.m128_f32 =
-       (float  [4])vblendps_avx((param_1->m_translation).m_quad,g_vectorfConstants[6].m128_f32,8);
+       (float  [4])vblendps_avx((t->m_translation).m_quad,g_vectorfConstants[6].m128_f32,8);
   (this->m_col3).m_quad = _Var2;
   return;
 }
@@ -5274,32 +5230,32 @@ void __thiscall hkMatrix4Impl<float>::set(hkMatrix4Impl<float> *this,hkTransform
 // 142B72FE0  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:447)
 // global g_vectordConstants 1486ed320 HighGlobal __m128d (16)
 
-void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkTransformd *param_1)
+void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkTransformd *t)
 
 {
   double dVar1;
   __m128d _Var2;
   
-  dVar1 = *(double *)&(param_1->m_rotation).field_0x8;
-  (this->m_col0).m_quad.xy.m128d_f64[0] = *(double *)&param_1->m_rotation;
+  dVar1 = *(double *)&(t->m_rotation).field_0x8;
+  (this->m_col0).m_quad.xy.m128d_f64[0] = *(double *)&t->m_rotation;
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar1;
-  (this->m_col0).m_quad.zw.m128d_f64[0] = *(double *)&(param_1->m_rotation).field_0x10;
+  (this->m_col0).m_quad.zw.m128d_f64[0] = *(double *)&(t->m_rotation).field_0x10;
   (this->m_col0).m_quad.zw.m128d_f64[1] = 0.0;
-  dVar1 = *(double *)&(param_1->m_rotation).field_0x28;
-  (this->m_col1).m_quad.xy.m128d_f64[0] = *(double *)&(param_1->m_rotation).field_0x20;
+  dVar1 = *(double *)&(t->m_rotation).field_0x28;
+  (this->m_col1).m_quad.xy.m128d_f64[0] = *(double *)&(t->m_rotation).field_0x20;
   (this->m_col1).m_quad.xy.m128d_f64[1] = dVar1;
-  (this->m_col1).m_quad.zw.m128d_f64[0] = *(double *)&(param_1->m_rotation).field_0x30;
+  (this->m_col1).m_quad.zw.m128d_f64[0] = *(double *)&(t->m_rotation).field_0x30;
   (this->m_col1).m_quad.zw.m128d_f64[1] = 0.0;
-  dVar1 = *(double *)&(param_1->m_rotation).field_0x48;
-  (this->m_col2).m_quad.xy.m128d_f64[0] = *(double *)&(param_1->m_rotation).field_0x40;
+  dVar1 = *(double *)&(t->m_rotation).field_0x48;
+  (this->m_col2).m_quad.xy.m128d_f64[0] = *(double *)&(t->m_rotation).field_0x40;
   (this->m_col2).m_quad.xy.m128d_f64[1] = dVar1;
-  (this->m_col2).m_quad.zw.m128d_f64[0] = *(double *)&(param_1->m_rotation).field_0x50;
+  (this->m_col2).m_quad.zw.m128d_f64[0] = *(double *)&(t->m_rotation).field_0x50;
   (this->m_col2).m_quad.zw.m128d_f64[1] = 0.0;
   _Var2 = g_vectordConstants[6].xy;
-  dVar1 = (param_1->m_translation).m_quad.xy.m128d_f64[1];
-  (this->m_col3).m_quad.xy.m128d_f64[0] = (param_1->m_translation).m_quad.xy.m128d_f64[0];
+  dVar1 = (t->m_translation).m_quad.xy.m128d_f64[1];
+  (this->m_col3).m_quad.xy.m128d_f64[0] = (t->m_translation).m_quad.xy.m128d_f64[0];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar1;
-  (this->m_col3).m_quad.zw.m128d_f64[0] = (param_1->m_translation).m_quad.zw.m128d_f64[0];
+  (this->m_col3).m_quad.zw.m128d_f64[0] = (t->m_translation).m_quad.zw.m128d_f64[0];
   (this->m_col3).m_quad.zw.m128d_f64[1] = _Var2.m128d_f64[1];
   return;
 }
@@ -5307,30 +5263,30 @@ void __thiscall hkMatrix4Impl<double>::set(hkMatrix4Impl<double> *this,hkTransfo
 
 // 142B70DF0  get  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:455)
 
-void __thiscall hkMatrix4Impl<float>::get(hkMatrix4Impl<float> *this,hkTransformf *param_1)
+void __thiscall hkMatrix4Impl<float>::get(hkMatrix4Impl<float> *this,hkTransformf *t)
 
 {
   ulong64 uVar1;
   
   uVar1 = (this->m_col0).m_quad.m128_u64[1];
-  *(ulong64 *)&param_1->m_rotation = (this->m_col0).m_quad.m128_u64[0];
-  *(ulong64 *)&(param_1->m_rotation).field_0x8 = uVar1;
+  *(ulong64 *)&t->m_rotation = (this->m_col0).m_quad.m128_u64[0];
+  *(ulong64 *)&(t->m_rotation).field_0x8 = uVar1;
   uVar1 = (this->m_col1).m_quad.m128_u64[1];
-  *(ulong64 *)&(param_1->m_rotation).field_0x10 = (this->m_col1).m_quad.m128_u64[0];
-  *(ulong64 *)&(param_1->m_rotation).field_0x18 = uVar1;
+  *(ulong64 *)&(t->m_rotation).field_0x10 = (this->m_col1).m_quad.m128_u64[0];
+  *(ulong64 *)&(t->m_rotation).field_0x18 = uVar1;
   uVar1 = (this->m_col2).m_quad.m128_u64[1];
-  *(ulong64 *)&(param_1->m_rotation).field_0x20 = (this->m_col2).m_quad.m128_u64[0];
-  *(ulong64 *)&(param_1->m_rotation).field_0x28 = uVar1;
+  *(ulong64 *)&(t->m_rotation).field_0x20 = (this->m_col2).m_quad.m128_u64[0];
+  *(ulong64 *)&(t->m_rotation).field_0x28 = uVar1;
   uVar1 = (this->m_col3).m_quad.m128_u64[1];
-  (param_1->m_translation).m_quad.m128_u64[0] = (this->m_col3).m_quad.m128_u64[0];
-  (param_1->m_translation).m_quad.m128_u64[1] = uVar1;
+  (t->m_translation).m_quad.m128_u64[0] = (this->m_col3).m_quad.m128_u64[0];
+  (t->m_translation).m_quad.m128_u64[1] = uVar1;
   return;
 }
 
 
 // 142B70E20  get  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:455)
 
-void __thiscall hkMatrix4Impl<double>::get(hkMatrix4Impl<double> *this,hkTransformd *param_1)
+void __thiscall hkMatrix4Impl<double>::get(hkMatrix4Impl<double> *this,hkTransformd *t)
 
 {
   double dVar1;
@@ -5340,38 +5296,38 @@ void __thiscall hkMatrix4Impl<double>::get(hkMatrix4Impl<double> *this,hkTransfo
   dVar1 = (this->m_col0).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col0).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col0).m_quad.zw.m128d_f64[1];
-  *(double *)&param_1->m_rotation = (this->m_col0).m_quad.xy.m128d_f64[0];
-  *(double *)&(param_1->m_rotation).field_0x8 = dVar1;
-  *(double *)&(param_1->m_rotation).field_0x10 = dVar2;
-  *(double *)&(param_1->m_rotation).field_0x18 = dVar3;
+  *(double *)&t->m_rotation = (this->m_col0).m_quad.xy.m128d_f64[0];
+  *(double *)&(t->m_rotation).field_0x8 = dVar1;
+  *(double *)&(t->m_rotation).field_0x10 = dVar2;
+  *(double *)&(t->m_rotation).field_0x18 = dVar3;
   dVar1 = (this->m_col1).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col1).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col1).m_quad.zw.m128d_f64[1];
-  *(double *)&(param_1->m_rotation).field_0x20 = (this->m_col1).m_quad.xy.m128d_f64[0];
-  *(double *)&(param_1->m_rotation).field_0x28 = dVar1;
-  *(double *)&(param_1->m_rotation).field_0x30 = dVar2;
-  *(double *)&(param_1->m_rotation).field_0x38 = dVar3;
+  *(double *)&(t->m_rotation).field_0x20 = (this->m_col1).m_quad.xy.m128d_f64[0];
+  *(double *)&(t->m_rotation).field_0x28 = dVar1;
+  *(double *)&(t->m_rotation).field_0x30 = dVar2;
+  *(double *)&(t->m_rotation).field_0x38 = dVar3;
   dVar1 = (this->m_col2).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col2).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col2).m_quad.zw.m128d_f64[1];
-  *(double *)&(param_1->m_rotation).field_0x40 = (this->m_col2).m_quad.xy.m128d_f64[0];
-  *(double *)&(param_1->m_rotation).field_0x48 = dVar1;
-  *(double *)&(param_1->m_rotation).field_0x50 = dVar2;
-  *(double *)&(param_1->m_rotation).field_0x58 = dVar3;
+  *(double *)&(t->m_rotation).field_0x40 = (this->m_col2).m_quad.xy.m128d_f64[0];
+  *(double *)&(t->m_rotation).field_0x48 = dVar1;
+  *(double *)&(t->m_rotation).field_0x50 = dVar2;
+  *(double *)&(t->m_rotation).field_0x58 = dVar3;
   dVar1 = (this->m_col3).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col3).m_quad.zw.m128d_f64[0];
   dVar3 = (this->m_col3).m_quad.zw.m128d_f64[1];
-  (param_1->m_translation).m_quad.xy.m128d_f64[0] = (this->m_col3).m_quad.xy.m128d_f64[0];
-  (param_1->m_translation).m_quad.xy.m128d_f64[1] = dVar1;
-  (param_1->m_translation).m_quad.zw.m128d_f64[0] = dVar2;
-  (param_1->m_translation).m_quad.zw.m128d_f64[1] = dVar3;
+  (t->m_translation).m_quad.xy.m128d_f64[0] = (this->m_col3).m_quad.xy.m128d_f64[0];
+  (t->m_translation).m_quad.xy.m128d_f64[1] = dVar1;
+  (t->m_translation).m_quad.zw.m128d_f64[0] = dVar2;
+  (t->m_translation).m_quad.zw.m128d_f64[1] = dVar3;
   return;
 }
 
 
 // 142B70800  _add  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:463)
 
-void __thiscall hkMatrix4Impl<float>::_add(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *param_1)
+void __thiscall hkMatrix4Impl<float>::_add(hkMatrix4Impl<float> *this,hkMatrix4Impl<float> *a)
 
 {
   float fVar1;
@@ -5381,47 +5337,47 @@ void __thiscall hkMatrix4Impl<float>::_add(hkMatrix4Impl<float> *this,hkMatrix4I
   float fVar5;
   float fVar6;
   
-  fVar1 = (param_1->m_col0).m_quad.m128_f32[1];
-  fVar2 = (param_1->m_col0).m_quad.m128_f32[2];
-  fVar3 = (param_1->m_col0).m_quad.m128_f32[3];
+  fVar1 = (a->m_col0).m_quad.m128_f32[1];
+  fVar2 = (a->m_col0).m_quad.m128_f32[2];
+  fVar3 = (a->m_col0).m_quad.m128_f32[3];
   fVar4 = (this->m_col0).m_quad.m128_f32[1];
   fVar5 = (this->m_col0).m_quad.m128_f32[2];
   fVar6 = (this->m_col0).m_quad.m128_f32[3];
   (this->m_col0).m_quad.m128_f32[0] =
-       (param_1->m_col0).m_quad.m128_f32[0] + (this->m_col0).m_quad.m128_f32[0];
+       (a->m_col0).m_quad.m128_f32[0] + (this->m_col0).m_quad.m128_f32[0];
   (this->m_col0).m_quad.m128_f32[1] = fVar1 + fVar4;
   (this->m_col0).m_quad.m128_f32[2] = fVar2 + fVar5;
   (this->m_col0).m_quad.m128_f32[3] = fVar3 + fVar6;
-  fVar1 = (param_1->m_col1).m_quad.m128_f32[1];
-  fVar2 = (param_1->m_col1).m_quad.m128_f32[2];
-  fVar3 = (param_1->m_col1).m_quad.m128_f32[3];
+  fVar1 = (a->m_col1).m_quad.m128_f32[1];
+  fVar2 = (a->m_col1).m_quad.m128_f32[2];
+  fVar3 = (a->m_col1).m_quad.m128_f32[3];
   fVar4 = (this->m_col1).m_quad.m128_f32[1];
   fVar5 = (this->m_col1).m_quad.m128_f32[2];
   fVar6 = (this->m_col1).m_quad.m128_f32[3];
   (this->m_col1).m_quad.m128_f32[0] =
-       (param_1->m_col1).m_quad.m128_f32[0] + (this->m_col1).m_quad.m128_f32[0];
+       (a->m_col1).m_quad.m128_f32[0] + (this->m_col1).m_quad.m128_f32[0];
   (this->m_col1).m_quad.m128_f32[1] = fVar1 + fVar4;
   (this->m_col1).m_quad.m128_f32[2] = fVar2 + fVar5;
   (this->m_col1).m_quad.m128_f32[3] = fVar3 + fVar6;
-  fVar1 = (param_1->m_col2).m_quad.m128_f32[1];
-  fVar2 = (param_1->m_col2).m_quad.m128_f32[2];
-  fVar3 = (param_1->m_col2).m_quad.m128_f32[3];
+  fVar1 = (a->m_col2).m_quad.m128_f32[1];
+  fVar2 = (a->m_col2).m_quad.m128_f32[2];
+  fVar3 = (a->m_col2).m_quad.m128_f32[3];
   fVar4 = (this->m_col2).m_quad.m128_f32[1];
   fVar5 = (this->m_col2).m_quad.m128_f32[2];
   fVar6 = (this->m_col2).m_quad.m128_f32[3];
   (this->m_col2).m_quad.m128_f32[0] =
-       (param_1->m_col2).m_quad.m128_f32[0] + (this->m_col2).m_quad.m128_f32[0];
+       (a->m_col2).m_quad.m128_f32[0] + (this->m_col2).m_quad.m128_f32[0];
   (this->m_col2).m_quad.m128_f32[1] = fVar1 + fVar4;
   (this->m_col2).m_quad.m128_f32[2] = fVar2 + fVar5;
   (this->m_col2).m_quad.m128_f32[3] = fVar3 + fVar6;
-  fVar1 = (param_1->m_col3).m_quad.m128_f32[1];
-  fVar2 = (param_1->m_col3).m_quad.m128_f32[2];
-  fVar3 = (param_1->m_col3).m_quad.m128_f32[3];
+  fVar1 = (a->m_col3).m_quad.m128_f32[1];
+  fVar2 = (a->m_col3).m_quad.m128_f32[2];
+  fVar3 = (a->m_col3).m_quad.m128_f32[3];
   fVar4 = (this->m_col3).m_quad.m128_f32[1];
   fVar5 = (this->m_col3).m_quad.m128_f32[2];
   fVar6 = (this->m_col3).m_quad.m128_f32[3];
   (this->m_col3).m_quad.m128_f32[0] =
-       (param_1->m_col3).m_quad.m128_f32[0] + (this->m_col3).m_quad.m128_f32[0];
+       (a->m_col3).m_quad.m128_f32[0] + (this->m_col3).m_quad.m128_f32[0];
   (this->m_col3).m_quad.m128_f32[1] = fVar1 + fVar4;
   (this->m_col3).m_quad.m128_f32[2] = fVar2 + fVar5;
   (this->m_col3).m_quad.m128_f32[3] = fVar3 + fVar6;
@@ -5431,52 +5387,51 @@ void __thiscall hkMatrix4Impl<float>::_add(hkMatrix4Impl<float> *this,hkMatrix4I
 
 // 142B70850  _add  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkmatrix4f.inl:463)
 
-void __thiscall
-hkMatrix4Impl<double>::_add(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *param_1)
+void __thiscall hkMatrix4Impl<double>::_add(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *a)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = (param_1->m_col0).m_quad.xy.m128d_f64[1];
+  dVar1 = (a->m_col0).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col0).m_quad.xy.m128d_f64[1];
   (this->m_col0).m_quad.xy.m128d_f64[0] =
-       (param_1->m_col0).m_quad.xy.m128d_f64[0] + (this->m_col0).m_quad.xy.m128d_f64[0];
+       (a->m_col0).m_quad.xy.m128d_f64[0] + (this->m_col0).m_quad.xy.m128d_f64[0];
   (this->m_col0).m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col0).m_quad.zw.m128d_f64[1];
+  dVar1 = (a->m_col0).m_quad.zw.m128d_f64[1];
   dVar2 = (this->m_col0).m_quad.zw.m128d_f64[1];
   (this->m_col0).m_quad.zw.m128d_f64[0] =
-       (param_1->m_col0).m_quad.zw.m128d_f64[0] + (this->m_col0).m_quad.zw.m128d_f64[0];
+       (a->m_col0).m_quad.zw.m128d_f64[0] + (this->m_col0).m_quad.zw.m128d_f64[0];
   (this->m_col0).m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col1).m_quad.xy.m128d_f64[1];
+  dVar1 = (a->m_col1).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col1).m_quad.xy.m128d_f64[1];
   (this->m_col1).m_quad.xy.m128d_f64[0] =
-       (param_1->m_col1).m_quad.xy.m128d_f64[0] + (this->m_col1).m_quad.xy.m128d_f64[0];
+       (a->m_col1).m_quad.xy.m128d_f64[0] + (this->m_col1).m_quad.xy.m128d_f64[0];
   (this->m_col1).m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col1).m_quad.zw.m128d_f64[1];
+  dVar1 = (a->m_col1).m_quad.zw.m128d_f64[1];
   dVar2 = (this->m_col1).m_quad.zw.m128d_f64[1];
   (this->m_col1).m_quad.zw.m128d_f64[0] =
-       (param_1->m_col1).m_quad.zw.m128d_f64[0] + (this->m_col1).m_quad.zw.m128d_f64[0];
+       (a->m_col1).m_quad.zw.m128d_f64[0] + (this->m_col1).m_quad.zw.m128d_f64[0];
   (this->m_col1).m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col2).m_quad.xy.m128d_f64[1];
+  dVar1 = (a->m_col2).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col2).m_quad.xy.m128d_f64[1];
   (this->m_col2).m_quad.xy.m128d_f64[0] =
-       (param_1->m_col2).m_quad.xy.m128d_f64[0] + (this->m_col2).m_quad.xy.m128d_f64[0];
+       (a->m_col2).m_quad.xy.m128d_f64[0] + (this->m_col2).m_quad.xy.m128d_f64[0];
   (this->m_col2).m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col2).m_quad.zw.m128d_f64[1];
+  dVar1 = (a->m_col2).m_quad.zw.m128d_f64[1];
   dVar2 = (this->m_col2).m_quad.zw.m128d_f64[1];
   (this->m_col2).m_quad.zw.m128d_f64[0] =
-       (param_1->m_col2).m_quad.zw.m128d_f64[0] + (this->m_col2).m_quad.zw.m128d_f64[0];
+       (a->m_col2).m_quad.zw.m128d_f64[0] + (this->m_col2).m_quad.zw.m128d_f64[0];
   (this->m_col2).m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col3).m_quad.xy.m128d_f64[1];
+  dVar1 = (a->m_col3).m_quad.xy.m128d_f64[1];
   dVar2 = (this->m_col3).m_quad.xy.m128d_f64[1];
   (this->m_col3).m_quad.xy.m128d_f64[0] =
-       (param_1->m_col3).m_quad.xy.m128d_f64[0] + (this->m_col3).m_quad.xy.m128d_f64[0];
+       (a->m_col3).m_quad.xy.m128d_f64[0] + (this->m_col3).m_quad.xy.m128d_f64[0];
   (this->m_col3).m_quad.xy.m128d_f64[1] = dVar1 + dVar2;
-  dVar1 = (param_1->m_col3).m_quad.zw.m128d_f64[1];
+  dVar1 = (a->m_col3).m_quad.zw.m128d_f64[1];
   dVar2 = (this->m_col3).m_quad.zw.m128d_f64[1];
   (this->m_col3).m_quad.zw.m128d_f64[0] =
-       (param_1->m_col3).m_quad.zw.m128d_f64[0] + (this->m_col3).m_quad.zw.m128d_f64[0];
+       (a->m_col3).m_quad.zw.m128d_f64[0] + (this->m_col3).m_quad.zw.m128d_f64[0];
   (this->m_col3).m_quad.zw.m128d_f64[1] = dVar1 + dVar2;
   return;
 }
@@ -5487,7 +5442,7 @@ hkMatrix4Impl<double>::_add(hkMatrix4Impl<double> *this,hkMatrix4Impl<double> *p
 
 void __thiscall
 hkMatrix4Impl<float>::transformHomogeneousAndNormalize
-          (hkMatrix4Impl<float> *this,hkVector4f *param_1,hkVector4f *param_2)
+          (hkMatrix4Impl<float> *this,hkVector4f *vectorIn,hkVector4f *resultOut)
 
 {
   __m128 _Var1;
@@ -5497,7 +5452,7 @@ hkMatrix4Impl<float>::transformHomogeneousAndNormalize
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  _Var1 = param_1->m_quad;
+  _Var1 = vectorIn->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
@@ -5526,10 +5481,10 @@ hkMatrix4Impl<float>::transformHomogeneousAndNormalize
   auVar5._8_4_ = auVar3._8_4_ * auVar2._8_4_;
   auVar5._12_4_ = auVar3._12_4_ * auVar2._12_4_;
   auVar3 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar5);
-  (param_2->m_quad).m128_f32[0] = auVar3._0_4_ * auVar2._0_4_ * auVar6._0_4_;
-  (param_2->m_quad).m128_f32[1] = auVar3._4_4_ * auVar2._4_4_ * auVar6._4_4_;
-  (param_2->m_quad).m128_f32[2] = auVar3._8_4_ * auVar2._8_4_ * auVar6._8_4_;
-  (param_2->m_quad).m128_f32[3] = auVar3._12_4_ * auVar2._12_4_ * auVar6._12_4_;
+  (resultOut->m_quad).m128_f32[0] = auVar3._0_4_ * auVar2._0_4_ * auVar6._0_4_;
+  (resultOut->m_quad).m128_f32[1] = auVar3._4_4_ * auVar2._4_4_ * auVar6._4_4_;
+  (resultOut->m_quad).m128_f32[2] = auVar3._8_4_ * auVar2._8_4_ * auVar6._8_4_;
+  (resultOut->m_quad).m128_f32[3] = auVar3._12_4_ * auVar2._12_4_ * auVar6._12_4_;
   return;
 }
 
@@ -5539,7 +5494,7 @@ hkMatrix4Impl<float>::transformHomogeneousAndNormalize
 
 void __thiscall
 hkMatrix4Impl<double>::transformHomogeneousAndNormalize
-          (hkMatrix4Impl<double> *this,hkVector4d *param_1,hkVector4d *param_2)
+          (hkMatrix4Impl<double> *this,hkVector4d *vectorIn,hkVector4d *resultOut)
 
 {
   undefined1 auVar1 [16];
@@ -5560,8 +5515,8 @@ hkMatrix4Impl<double>::transformHomogeneousAndNormalize
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64;
+  auVar1 = *(undefined1 (*) [16])(vectorIn->m_quad).xy.m128d_f64;
+  auVar2 = *(undefined1 (*) [16])(vectorIn->m_quad).zw.m128d_f64;
   dVar13 = auVar1._0_8_;
   auVar3 = vunpckhpd_avx(auVar1,auVar1);
   dVar5 = (this->m_col1).m_quad.xy.m128d_f64[0];
@@ -5600,12 +5555,12 @@ hkMatrix4Impl<double>::transformHomogeneousAndNormalize
   auVar1 = vshufps_avx(auVar16,auVar16,0x4e);
   auVar1 = vcvtps2pd_avx(auVar1);
   auVar2 = vcvtps2pd_avx(auVar16);
-  (param_2->m_quad).zw.m128d_f64[0] = auVar1._0_8_ * auVar17._0_8_;
-  (param_2->m_quad).zw.m128d_f64[1] = auVar1._8_8_ * auVar17._8_8_;
-  (param_2->m_quad).xy.m128d_f64[0] =
+  (resultOut->m_quad).zw.m128d_f64[0] = auVar1._0_8_ * auVar17._0_8_;
+  (resultOut->m_quad).zw.m128d_f64[1] = auVar1._8_8_ * auVar17._8_8_;
+  (resultOut->m_quad).xy.m128d_f64[0] =
        auVar2._0_8_ *
        (auVar4._0_8_ * dVar11 + dVar14 * dVar9 + auVar3._0_8_ * dVar5 + dVar13 * dVar7);
-  (param_2->m_quad).xy.m128d_f64[1] =
+  (resultOut->m_quad).xy.m128d_f64[1] =
        auVar2._8_8_ *
        (auVar4._8_8_ * dVar12 + dVar14 * dVar10 + auVar3._8_8_ * dVar6 + dVar13 * dVar8);
   return;

@@ -18,7 +18,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_AllowInput(LocalClientNum_t param_1)
+bool __cdecl CL_Input_AllowInput(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -27,7 +27,7 @@ bool __cdecl CL_Input_AllowInput(LocalClientNum_t param_1)
   
   bVar1 = Com_IsAnyLocalServerRunning();
   if (bVar1) {
-    pCVar3 = ClActiveClient::GetClient(param_1);
+    pCVar3 = ClActiveClient::GetClient(localClientNum);
     bVar1 = Com_GameMode_SupportsFeature(INPUT_DISABLED_WHILE_PAUSED);
     if (((bVar1) && (bVar1 = CL_Pause_IsGamePaused(), bVar1)) &&
        (iVar2 = (**(code **)(pCVar3->_padding_ + 0x78))(pCVar3), iVar2 == 0)) {
@@ -47,33 +47,33 @@ bool __cdecl CL_Input_AllowInput(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsValidStateForInput(LocalClientNum_t param_1)
+bool __cdecl CL_Input_IsValidStateForInput(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return 2 < (int)clientUIActives[(int)param_1].connectionState;
+  return 2 < (int)clientUIActives[(int)localClientNum].connectionState;
 }
 
 
 // 141A15640  CL_Input_ClampInputChar  (client/cl_input.cpp:151)
 
-schar __cdecl CL_Input_ClampInputChar(int param_1)
+schar __cdecl CL_Input_ClampInputChar(int i)
 
 {
   schar sVar1;
   
-  if (param_1 < -0x7f) {
+  if (i < -0x7f) {
     return -0x7f;
   }
   sVar1 = '\x7f';
-  if (param_1 < 0x80) {
-    sVar1 = (schar)param_1;
+  if (i < 0x80) {
+    sVar1 = (schar)i;
   }
   return sVar1;
 }
@@ -85,7 +85,7 @@ schar __cdecl CL_Input_ClampInputChar(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_UpdateCmdTime(ulong64 param_1)
+void __cdecl CL_Input_UpdateCmdTime(ulong64 usec)
 
 {
   ClActiveClient *pCVar1;
@@ -133,7 +133,7 @@ void __cdecl CL_Input_UpdateCmdTime(ulong64 param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xb9,
                              ASSERT_TYPE_ASSERT,"(cl)","%s");
         }
-        (**(code **)(pCVar1->_padding_ + 0x80))(pCVar1,param_1);
+        (**(code **)(pCVar1->_padding_ + 0x80))(pCVar1,usec);
       }
     }
     uVar6 = uVar6 + 1;
@@ -150,17 +150,17 @@ void __cdecl CL_Input_UpdateCmdTime(ulong64 param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ClFrontEndSceneState __cdecl CL_GetLocalClientFrontEntState(LocalClientNum_t param_1)
+ClFrontEndSceneState __cdecl CL_GetLocalClientFrontEntState(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return clientUIActives[(int)param_1].frontEndSceneState;
+  return clientUIActives[(int)localClientNum].frontEndSceneState;
 }
 
 
@@ -168,32 +168,32 @@ ClFrontEndSceneState __cdecl CL_GetLocalClientFrontEntState(LocalClientNum_t par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-connstate_t __cdecl CL_GetLocalClientAnyConnectionState(LocalClientNum_t param_1)
+connstate_t __cdecl CL_GetLocalClientAnyConnectionState(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return clientUIActives[(int)param_1].connectionState;
+  return clientUIActives[(int)localClientNum].connectionState;
 }
 
 
 // 141A1B5D0  CL_Input_KeyClear  (client/cl_input.cpp:195)
 
-void __cdecl CL_Input_KeyClear(kbutton_t *param_1)
+void __cdecl CL_Input_KeyClear(kbutton_t *button)
 
 {
-  param_1->active = false;
-  param_1->wasPressed = false;
-  param_1->down[0] = 0;
-  param_1->down[1] = 0;
-  param_1->downtime = 0;
-  param_1->msec = 0;
-  param_1->flags = 0;
+  button->active = false;
+  button->wasPressed = false;
+  button->down[0] = 0;
+  button->down[1] = 0;
+  button->downtime = 0;
+  button->msec = 0;
+  button->flags = 0;
   return;
 }
 
@@ -202,25 +202,25 @@ void __cdecl CL_Input_KeyClear(kbutton_t *param_1)
 // global g_lastInputTimeForAnyLocalPlayer 150ac2dd0 HighGlobal int (4)
 // global com_frameTime 14cdc9ddc HighGlobal int (4)
 
-void __cdecl CL_Input_KeyDown(kbutton_t *param_1,int param_2,uint param_3)
+void __cdecl CL_Input_KeyDown(kbutton_t *b,int key,uint time)
 
 {
   g_lastInputTimeForAnyLocalPlayer = com_frameTime;
-  if ((param_2 != param_1->down[0]) && (param_2 != param_1->down[1])) {
-    if (param_1->down[0] == 0) {
-      param_1->down[0] = param_2;
+  if ((key != b->down[0]) && (key != b->down[1])) {
+    if (b->down[0] == 0) {
+      b->down[0] = key;
     }
     else {
-      if (param_1->down[1] != 0) {
+      if (b->down[1] != 0) {
         Com_Printf(0xe,"Three keys down for a button!\n");
         return;
       }
-      param_1->down[1] = param_2;
+      b->down[1] = key;
     }
-    if (param_1->active == false) {
-      param_1->downtime = param_3;
-      param_1->active = true;
-      param_1->wasPressed = true;
+    if (b->active == false) {
+      b->downtime = time;
+      b->active = true;
+      b->wasPressed = true;
       return;
     }
   }
@@ -232,17 +232,17 @@ void __cdecl CL_Input_KeyDown(kbutton_t *param_1,int param_2,uint param_3)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_IsLocalClientConnectionActiveForAnyServer(LocalClientNum_t param_1)
+bool __cdecl CL_IsLocalClientConnectionActiveForAnyServer(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return clientUIActives[(int)param_1].connectionState == CA_ACTIVE;
+  return clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE;
 }
 
 
@@ -251,38 +251,38 @@ bool __cdecl CL_IsLocalClientConnectionActiveForAnyServer(LocalClientNum_t param
 // global com_frameTime 14cdc9ddc HighGlobal int (4)
 // global frame_msec 150ac2dd4 HighGlobal uint (4)
 
-void __cdecl CL_Input_KeyUp(kbutton_t *param_1,int param_2,uint param_3)
+void __cdecl CL_Input_KeyUp(kbutton_t *b,int key,uint time)
 
 {
   int iVar1;
   int iVar2;
   
   g_lastInputTimeForAnyLocalPlayer = com_frameTime;
-  iVar1 = param_1->down[0];
-  if (iVar1 == param_2) {
-    param_1->down[0] = 0;
-    iVar2 = param_1->down[1];
+  iVar1 = b->down[0];
+  if (iVar1 == key) {
+    b->down[0] = 0;
+    iVar2 = b->down[1];
   }
   else {
-    if (param_1->down[1] != param_2) {
+    if (b->down[1] != key) {
       g_lastInputTimeForAnyLocalPlayer = com_frameTime;
       return;
     }
     iVar2 = 0;
-    param_1->down[1] = 0;
+    b->down[1] = 0;
     if (iVar1 != 0) {
       return;
     }
   }
   if (iVar2 == 0) {
-    param_1->active = false;
-    if (param_3 != 0) {
-      param_1->msec = param_1->msec + (param_3 - param_1->downtime);
-      param_1->mustRelease = false;
+    b->active = false;
+    if (time != 0) {
+      b->msec = b->msec + (time - b->downtime);
+      b->mustRelease = false;
       return;
     }
-    param_1->msec = param_1->msec + (frame_msec >> 1);
-    param_1->mustRelease = false;
+    b->msec = b->msec + (frame_msec >> 1);
+    b->mustRelease = false;
   }
   return;
 }
@@ -290,25 +290,24 @@ void __cdecl CL_Input_KeyUp(kbutton_t *param_1,int param_2,uint param_3)
 
 // 141A21040  setBit  (qcommon/bitarray.h:262)
 
-void __thiscall
-bitarray_base<bitarray<96>_>::setBit(bitarray_base<bitarray<96>_> *this,uint param_1)
+void __thiscall bitarray_base<bitarray<96>_>::setBit(bitarray_base<bitarray<96>_> *this,uint pos)
 
 {
-  if (0x5f < param_1) {
+  if (0x5f < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
 
 // 141A1B660  CL_Input_KeyDownCheat  (client/cl_input.cpp:282)
 
-void __cdecl CL_Input_KeyDownCheat(kbutton_t *param_1)
+void __cdecl CL_Input_KeyDownCheat(kbutton_t *b)
 
 {
   int iVar1;
@@ -322,23 +321,23 @@ void __cdecl CL_Input_KeyDownCheat(kbutton_t *param_1)
   else {
     iVar1 = atoi(pcVar3);
   }
-  if ((iVar1 != param_1->down[0]) && (iVar1 != param_1->down[1])) {
-    if (param_1->down[0] == 0) {
-      param_1->down[0] = iVar1;
+  if ((iVar1 != b->down[0]) && (iVar1 != b->down[1])) {
+    if (b->down[0] == 0) {
+      b->down[0] = iVar1;
     }
     else {
-      if (param_1->down[1] != 0) {
+      if (b->down[1] != 0) {
         Com_Printf(0xe,"Three keys down for a button!\n");
         return;
       }
-      param_1->down[1] = iVar1;
+      b->down[1] = iVar1;
     }
-    if (param_1->active == false) {
+    if (b->active == false) {
       pcVar3 = Cmd_Argv(2);
       uVar2 = atoi(pcVar3);
-      param_1->downtime = uVar2;
-      param_1->active = true;
-      param_1->wasPressed = true;
+      b->downtime = uVar2;
+      b->active = true;
+      b->wasPressed = true;
       return;
     }
   }
@@ -350,27 +349,27 @@ void __cdecl CL_Input_KeyDownCheat(kbutton_t *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_IsGameClientActive(LocalClientNum_t param_1)
+bool __cdecl CL_IsGameClientActive(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) {
     return false;
   }
-  return clientUIActives[(int)param_1].cgameInitialized;
+  return clientUIActives[(int)localClientNum].cgameInitialized;
 }
 
 
 // 141A1B870  CL_Input_KeyUpCheat  (client/cl_input.cpp:330)
 // global frame_msec 150ac2dd4 HighGlobal uint (4)
 
-void __cdecl CL_Input_KeyUpCheat(kbutton_t *param_1)
+void __cdecl CL_Input_KeyUpCheat(kbutton_t *b)
 
 {
   int iVar1;
@@ -379,24 +378,24 @@ void __cdecl CL_Input_KeyUpCheat(kbutton_t *param_1)
   
   pcVar3 = Cmd_Argv(1);
   if (*pcVar3 == '\0') {
-    param_1->down[0] = 0;
-    param_1->down[1] = 0;
-    param_1->active = false;
-    param_1->mustRelease = false;
+    b->down[0] = 0;
+    b->down[1] = 0;
+    b->active = false;
+    b->mustRelease = false;
     return;
   }
   iVar1 = atoi(pcVar3);
-  iVar2 = param_1->down[0];
+  iVar2 = b->down[0];
   if (iVar2 == iVar1) {
-    param_1->down[0] = 0;
-    iVar1 = param_1->down[1];
+    b->down[0] = 0;
+    iVar1 = b->down[1];
   }
   else {
-    if (param_1->down[1] != iVar1) {
+    if (b->down[1] != iVar1) {
       return;
     }
     iVar1 = 0;
-    param_1->down[1] = 0;
+    b->down[1] = 0;
     if (iVar2 != 0) {
       return;
     }
@@ -404,18 +403,18 @@ void __cdecl CL_Input_KeyUpCheat(kbutton_t *param_1)
   if (iVar1 != 0) {
     return;
   }
-  param_1->active = false;
+  b->active = false;
   pcVar3 = Cmd_Argv(2);
   iVar2 = atoi(pcVar3);
   if (iVar2 == 0) {
-    param_1->msec = param_1->msec + (frame_msec >> 1);
-    param_1->active = false;
-    param_1->mustRelease = false;
+    b->msec = b->msec + (frame_msec >> 1);
+    b->active = false;
+    b->mustRelease = false;
     return;
   }
-  param_1->msec = param_1->msec + (iVar2 - param_1->downtime);
-  param_1->active = false;
-  param_1->mustRelease = false;
+  b->msec = b->msec + (iVar2 - b->downtime);
+  b->active = false;
+  b->mustRelease = false;
   return;
 }
 
@@ -429,32 +428,32 @@ void __cdecl CL_Input_UpDown(void)
 {
   StanceState SVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  ClActiveClient *pCVar4;
-  StanceState *pSVar5;
-  uint uVar6;
+  LocalClientNum_t localClientNum;
+  ClActiveClient *pCVar3;
+  StanceState *pSVar4;
+  uint uVar5;
   
-  LVar3 = Cmd_LocalClientNum();
-  CL_Input_KeyDownCheat(g_playersKb[(int)LVar3] + 0xc);
-  pCVar4 = ClActiveClient::GetClient(LVar3);
-  uVar6 = 0;
-  pSVar5 = (pCVar4->heldInputs).heldStances + 1;
+  localClientNum = Cmd_LocalClientNum();
+  CL_Input_KeyDownCheat(g_playersKb[(int)localClientNum] + 0xc);
+  pCVar3 = ClActiveClient::GetClient(localClientNum);
+  uVar5 = 0;
+  pSVar4 = (pCVar3->heldInputs).heldStances + 1;
   do {
-    uVar6 = uVar6 + 2;
-    pSVar5[-1] = CL_STANCE_STAND;
-    pSVar5[0] = CL_STANCE_STAND;
-    pSVar5 = pSVar5 + 2;
-  } while (uVar6 < 2);
-  (pCVar4->heldInputs).stackIndex = 0;
-  bVar2 = CL_Input_IsValidStateForInput(LVar3);
+    uVar5 = uVar5 + 2;
+    pSVar4[-1] = CL_STANCE_STAND;
+    pSVar4[0] = CL_STANCE_STAND;
+    pSVar4 = pSVar4 + 2;
+  } while (uVar5 < 2);
+  (pCVar3->heldInputs).stackIndex = 0;
+  bVar2 = CL_Input_IsValidStateForInput(localClientNum);
   if (bVar2) {
-    pCVar4 = ClActiveClient::GetClient(LVar3);
-    SVar1 = pCVar4->stance;
+    pCVar3 = ClActiveClient::GetClient(localClientNum);
+    SVar1 = pCVar3->stance;
     if (SVar1 == CL_STANCE_CROUCH) {
-      pCVar4->stance = CL_STANCE_STAND;
+      pCVar3->stance = CL_STANCE_STAND;
     }
     else if (SVar1 == CL_STANCE_PRONE) {
-      pCVar4->stance = CL_STANCE_CROUCH;
+      pCVar3->stance = CL_STANCE_CROUCH;
     }
     else {
       if (SVar1 != CL_STANCE_STAND) {
@@ -462,7 +461,7 @@ void __cdecl CL_Input_UpDown(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x19a,
                            ASSERT_TYPE_SANITY,"( cl->stance == CL_STANCE_STAND )","%s");
       }
-      CL_Input_KeyDownCheat(g_playersKb[(int)LVar3] + 10);
+      CL_Input_KeyDownCheat(g_playersKb[(int)localClientNum] + 10);
     }
   }
   return;
@@ -572,32 +571,32 @@ void __cdecl CL_Input_LowerStance_Cheat(void)
 {
   StanceState SVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  ClActiveClient *pCVar4;
-  StanceState *pSVar5;
-  uint uVar6;
+  LocalClientNum_t localClientNum;
+  ClActiveClient *pCVar3;
+  StanceState *pSVar4;
+  uint uVar5;
   
-  LVar3 = Cmd_LocalClientNum();
-  bVar2 = CL_Input_IsValidStateForInput(LVar3);
+  localClientNum = Cmd_LocalClientNum();
+  bVar2 = CL_Input_IsValidStateForInput(localClientNum);
   if (bVar2) {
-    pCVar4 = ClActiveClient::GetClient(LVar3);
-    uVar6 = 0;
-    pSVar5 = (pCVar4->heldInputs).heldStances + 1;
+    pCVar3 = ClActiveClient::GetClient(localClientNum);
+    uVar5 = 0;
+    pSVar4 = (pCVar3->heldInputs).heldStances + 1;
     do {
-      uVar6 = uVar6 + 2;
-      pSVar5[-1] = CL_STANCE_STAND;
-      pSVar5[0] = CL_STANCE_STAND;
-      pSVar5 = pSVar5 + 2;
-    } while (uVar6 < 2);
-    (pCVar4->heldInputs).stackIndex = 0;
-    pCVar4 = ClActiveClient::GetClient(LVar3);
-    SVar1 = pCVar4->stance;
+      uVar5 = uVar5 + 2;
+      pSVar4[-1] = CL_STANCE_STAND;
+      pSVar4[0] = CL_STANCE_STAND;
+      pSVar4 = pSVar4 + 2;
+    } while (uVar5 < 2);
+    (pCVar3->heldInputs).stackIndex = 0;
+    pCVar3 = ClActiveClient::GetClient(localClientNum);
+    SVar1 = pCVar3->stance;
     if (SVar1 == CL_STANCE_STAND) {
-      pCVar4->stance = CL_STANCE_CROUCH;
+      pCVar3->stance = CL_STANCE_CROUCH;
     }
     else {
       if (SVar1 == CL_STANCE_CROUCH) {
-        pCVar4->stance = CL_STANCE_PRONE;
+        pCVar3->stance = CL_STANCE_PRONE;
         return;
       }
       if (SVar1 != CL_STANCE_PRONE) {
@@ -620,32 +619,32 @@ void __cdecl CL_Input_RaiseStance_Cheat(void)
 {
   StanceState SVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  ClActiveClient *pCVar4;
-  StanceState *pSVar5;
-  uint uVar6;
+  LocalClientNum_t localClientNum;
+  ClActiveClient *pCVar3;
+  StanceState *pSVar4;
+  uint uVar5;
   
-  LVar3 = Cmd_LocalClientNum();
-  bVar2 = CL_Input_IsValidStateForInput(LVar3);
+  localClientNum = Cmd_LocalClientNum();
+  bVar2 = CL_Input_IsValidStateForInput(localClientNum);
   if (bVar2) {
-    pCVar4 = ClActiveClient::GetClient(LVar3);
-    uVar6 = 0;
-    pSVar5 = (pCVar4->heldInputs).heldStances + 1;
+    pCVar3 = ClActiveClient::GetClient(localClientNum);
+    uVar5 = 0;
+    pSVar4 = (pCVar3->heldInputs).heldStances + 1;
     do {
-      uVar6 = uVar6 + 2;
-      pSVar5[-1] = CL_STANCE_STAND;
-      pSVar5[0] = CL_STANCE_STAND;
-      pSVar5 = pSVar5 + 2;
-    } while (uVar6 < 2);
-    (pCVar4->heldInputs).stackIndex = 0;
-    pCVar4 = ClActiveClient::GetClient(LVar3);
-    SVar1 = pCVar4->stance;
+      uVar5 = uVar5 + 2;
+      pSVar4[-1] = CL_STANCE_STAND;
+      pSVar4[0] = CL_STANCE_STAND;
+      pSVar4 = pSVar4 + 2;
+    } while (uVar5 < 2);
+    (pCVar3->heldInputs).stackIndex = 0;
+    pCVar3 = ClActiveClient::GetClient(localClientNum);
+    SVar1 = pCVar3->stance;
     if (SVar1 == CL_STANCE_CROUCH) {
-      pCVar4->stance = CL_STANCE_STAND;
+      pCVar3->stance = CL_STANCE_STAND;
     }
     else {
       if (SVar1 == CL_STANCE_PRONE) {
-        pCVar4->stance = CL_STANCE_CROUCH;
+        pCVar3->stance = CL_STANCE_CROUCH;
         return;
       }
       if (SVar1 != CL_STANCE_STAND) {
@@ -663,21 +662,21 @@ void __cdecl CL_Input_RaiseStance_Cheat(void)
 // global com_frameTime 14cdc9ddc HighGlobal int (4)
 // global frame_msec 150ac2dd4 HighGlobal uint (4)
 
-float __cdecl CL_Input_KeyState(kbutton_t *param_1)
+float __cdecl CL_Input_KeyState(kbutton_t *key)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1->msec;
-  param_1->msec = 0;
-  if (param_1->active != false) {
+  uVar2 = key->msec;
+  key->msec = 0;
+  if (key->active != false) {
     uVar1 = com_frameTime;
-    if (param_1->downtime != 0) {
-      uVar1 = uVar2 + (com_frameTime - param_1->downtime);
+    if (key->downtime != 0) {
+      uVar1 = uVar2 + (com_frameTime - key->downtime);
     }
     uVar2 = uVar1;
-    param_1->downtime = com_frameTime;
+    key->downtime = com_frameTime;
   }
   if ((int)uVar2 < 1) {
     return 0.0;
@@ -698,7 +697,7 @@ float __cdecl CL_Input_KeyState(kbutton_t *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_PushHeldStance(LocalClientNum_t param_1,StanceState param_2)
+void __cdecl CL_Input_PushHeldStance(LocalClientNum_t localClientNum,StanceState stance)
 
 {
   int *piVar1;
@@ -706,7 +705,7 @@ void __cdecl CL_Input_PushHeldStance(LocalClientNum_t param_1,StanceState param_
   HeldStanceInputStack *pHVar3;
   uint uVar4;
   
-  pCVar2 = ClActiveClient::GetClient(param_1);
+  pCVar2 = ClActiveClient::GetClient(localClientNum);
   if (1 < (uint)(pCVar2->heldInputs).stackIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x236,
@@ -719,7 +718,7 @@ void __cdecl CL_Input_PushHeldStance(LocalClientNum_t param_1,StanceState param_
   uVar4 = 0;
   pHVar3 = &pCVar2->heldInputs;
   do {
-    if (pHVar3->heldStances[0] == param_2) {
+    if (pHVar3->heldStances[0] == stance) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x23a,
                          ASSERT_TYPE_ASSERT,"(cl->heldInputs.heldStances[i] != stance)",
@@ -728,7 +727,7 @@ void __cdecl CL_Input_PushHeldStance(LocalClientNum_t param_1,StanceState param_
     uVar4 = uVar4 + 1;
     pHVar3 = (HeldStanceInputStack *)(pHVar3->heldStances + 1);
   } while (uVar4 < 2);
-  (pCVar2->heldInputs).heldStances[(pCVar2->heldInputs).stackIndex] = param_2;
+  (pCVar2->heldInputs).heldStances[(pCVar2->heldInputs).stackIndex] = stance;
   piVar1 = &(pCVar2->heldInputs).stackIndex;
   *piVar1 = *piVar1 + 1;
   return;
@@ -739,7 +738,7 @@ void __cdecl CL_Input_PushHeldStance(LocalClientNum_t param_1,StanceState param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_PopHeldStance(LocalClientNum_t param_1,StanceState param_2)
+void __cdecl CL_Input_PopHeldStance(LocalClientNum_t localClientNum,StanceState stance)
 
 {
   StanceState SVar1;
@@ -750,7 +749,7 @@ void __cdecl CL_Input_PopHeldStance(LocalClientNum_t param_1,StanceState param_2
   HeldStanceInputStack *pHVar6;
   int iVar7;
   
-  pCVar4 = ClActiveClient::GetClient(param_1);
+  pCVar4 = ClActiveClient::GetClient(localClientNum);
   iVar5 = (pCVar4->heldInputs).stackIndex;
   if (iVar5 != 0) {
     uVar3 = iVar5 - 1;
@@ -765,7 +764,7 @@ void __cdecl CL_Input_PopHeldStance(LocalClientNum_t param_1,StanceState param_2
                         );
     }
     iVar5 = (pCVar4->heldInputs).stackIndex;
-    if ((pCVar4->heldInputs).heldStances[iVar5] == param_2) {
+    if ((pCVar4->heldInputs).heldStances[iVar5] == stance) {
       (pCVar4->heldInputs).heldStances[iVar5] = CL_STANCE_STAND;
       return;
     }
@@ -778,7 +777,7 @@ void __cdecl CL_Input_PopHeldStance(LocalClientNum_t param_1,StanceState param_2
         if (bVar2) {
           pHVar6->heldStances[0] = SVar1;
         }
-        else if (SVar1 == param_2) {
+        else if (SVar1 == stance) {
           bVar2 = true;
         }
         iVar5 = (pCVar4->heldInputs).stackIndex;
@@ -796,14 +795,14 @@ void __cdecl CL_Input_PopHeldStance(LocalClientNum_t param_1,StanceState param_2
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ClearHeldStances(LocalClientNum_t param_1)
+void __cdecl CL_Input_ClearHeldStances(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   StanceState *pSVar2;
   uint uVar3;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   uVar3 = 0;
   pSVar2 = (pCVar1->heldInputs).heldStances + 1;
   do {
@@ -821,12 +820,12 @@ void __cdecl CL_Input_ClearHeldStances(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_HasHeldStance(LocalClientNum_t param_1)
+bool __cdecl CL_HasHeldStance(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   return 0 < (pCVar1->heldInputs).stackIndex;
 }
 
@@ -836,7 +835,7 @@ bool __cdecl CL_HasHeldStance(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_SetStance(LocalClientNum_t param_1,StanceState param_2,uint param_3)
+void __cdecl CL_SetStance(LocalClientNum_t localClientNum,StanceState stance,uint eventParm)
 
 {
   ClActiveClient *pCVar1;
@@ -844,9 +843,9 @@ void __cdecl CL_SetStance(LocalClientNum_t param_1,StanceState param_2,uint para
   StanceState *pSVar3;
   uint uVar4;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
-  if (param_3 != 5) {
-    pCVar2 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
+  if (eventParm != 5) {
+    pCVar2 = ClActiveClient::GetClient(localClientNum);
     uVar4 = 0;
     pSVar3 = (pCVar2->heldInputs).heldStances + 1;
     do {
@@ -857,8 +856,8 @@ void __cdecl CL_SetStance(LocalClientNum_t param_1,StanceState param_2,uint para
     } while (uVar4 < 2);
     (pCVar2->heldInputs).stackIndex = 0;
   }
-  pCVar1->stance = param_2;
-  if ((param_3 == 5) || ((param_3 == 4 && (param_2 == CL_STANCE_CROUCH)))) {
+  pCVar1->stance = stance;
+  if ((eventParm == 5) || ((eventParm == 4 && (stance == CL_STANCE_CROUCH)))) {
     if (pCVar1->stanceHeld != false) {
       pCVar1->stanceTime = com_frameTime;
     }
@@ -875,7 +874,7 @@ void __cdecl CL_SetStance(LocalClientNum_t param_1,StanceState param_2,uint para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ToggleStance(LocalClientNum_t param_1,StanceState param_2)
+void __cdecl CL_Input_ToggleStance(LocalClientNum_t localClientNum,StanceState preferredStance)
 
 {
   ClActiveClient *pCVar1;
@@ -883,8 +882,8 @@ void __cdecl CL_Input_ToggleStance(LocalClientNum_t param_1,StanceState param_2)
   StanceState *pSVar3;
   uint uVar4;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
-  pCVar2 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
+  pCVar2 = ClActiveClient::GetClient(localClientNum);
   uVar4 = 0;
   pSVar3 = (pCVar2->heldInputs).heldStances + 1;
   do {
@@ -894,10 +893,10 @@ void __cdecl CL_Input_ToggleStance(LocalClientNum_t param_1,StanceState param_2)
     pSVar3 = pSVar3 + 2;
   } while (uVar4 < 2);
   (pCVar2->heldInputs).stackIndex = 0;
-  if (pCVar1->stance == param_2) {
-    param_2 = CL_STANCE_STAND;
+  if (pCVar1->stance == preferredStance) {
+    preferredStance = CL_STANCE_STAND;
   }
-  pCVar1->stance = param_2;
+  pCVar1->stance = preferredStance;
   return;
 }
 
@@ -909,35 +908,35 @@ void __cdecl CL_Input_ToggleStance(LocalClientNum_t param_1,StanceState param_2)
 void __cdecl CL_Input_RemoteKeyboard(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t clientNum;
+  int iVar1;
   int iVar2;
   int iVar3;
-  int iVar4;
-  wchar32 wVar5;
-  uint uVar6;
+  wchar32 key;
+  uint time;
   
-  LVar1 = Cmd_LocalClientNum();
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 2) {
+  clientNum = Cmd_LocalClientNum();
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 2) {
     Com_Printf(0,"USAGE: remoteKey <key value> <state value> (optional: <char value>)\n");
     return;
   }
-  iVar2 = Cmd_ArgInt(1);
-  iVar3 = Cmd_ArgInt(2);
-  iVar4 = Cmd_Argc();
-  if (iVar4 < 3) {
-    wVar5 = L'\0';
+  iVar1 = Cmd_ArgInt(1);
+  iVar2 = Cmd_ArgInt(2);
+  iVar3 = Cmd_Argc();
+  if (iVar3 < 3) {
+    key = L'\0';
   }
   else {
-    wVar5 = Cmd_ArgInt(3);
+    key = Cmd_ArgInt(3);
   }
-  if (iVar2 != 0) {
-    iVar4 = CL_Mgr_GetControllerFromClient(LVar1);
-    uVar6 = Sys_Milliseconds();
-    CL_Keys_Event(LVar1,iVar2,iVar3 != 0,uVar6,0,iVar4);
+  if (iVar1 != 0) {
+    iVar3 = CL_Mgr_GetControllerFromClient(clientNum);
+    time = Sys_Milliseconds();
+    CL_Keys_Event(clientNum,iVar1,iVar2 != 0,time,0,iVar3);
   }
-  if ((wVar5 != L'\0') && (iVar3 != 0)) {
-    CL_Keys_CharEvent(LVar1,wVar5);
+  if ((key != L'\0') && (iVar2 != 0)) {
+    CL_Keys_CharEvent(clientNum,key);
   }
   return;
 }
@@ -951,18 +950,18 @@ void __cdecl CL_Input_RemoteText(void)
 
 {
   int iVar1;
-  LocalClientNum_t LVar2;
-  wchar32 wVar3;
+  LocalClientNum_t localClientNum;
+  wchar32 key;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 1) {
     Com_Printf(0,"USAGE: remoteChar <char value>\n");
     return;
   }
-  LVar2 = Cmd_LocalClientNum();
-  wVar3 = Cmd_ArgInt(1);
-  if (wVar3 != L'\0') {
-    CL_Keys_CharEvent(LVar2,wVar3);
+  localClientNum = Cmd_LocalClientNum();
+  key = Cmd_ArgInt(1);
+  if (key != L'\0') {
+    CL_Keys_CharEvent(localClientNum,key);
     return;
   }
   return;
@@ -978,27 +977,27 @@ void __cdecl CL_Input_RemoteMouseMove(void)
 {
   bool bVar1;
   char cVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  int iVar5;
-  ClActiveClient *pCVar6;
+  LocalClientNum_t localClientNum;
+  int iVar3;
+  int dy;
+  ClActiveClient *pCVar4;
   
-  LVar3 = Cmd_LocalClientNum();
-  bVar1 = CL_Input_IsValidStateForInput(LVar3);
+  localClientNum = Cmd_LocalClientNum();
+  bVar1 = CL_Input_IsValidStateForInput(localClientNum);
   if (bVar1) {
-    pCVar6 = ClActiveClient::GetClient(LVar3);
-    cVar2 = (**(code **)(pCVar6->_padding_ + 0x70))();
+    pCVar4 = ClActiveClient::GetClient(localClientNum);
+    cVar2 = (**(code **)(pCVar4->_padding_ + 0x70))();
     if (cVar2 != '\0') {
-      iVar4 = Cmd_Argc();
-      if (iVar4 < 2) {
+      iVar3 = Cmd_Argc();
+      if (iVar3 < 2) {
         Com_Printf(0,"USAGE: mouseMove <dx value> <dy value>\n");
         return;
       }
-      iVar4 = Cmd_ArgInt(1);
-      iVar5 = Cmd_ArgInt(2);
-      pCVar6->mouseDx[pCVar6->mouseIndex] = iVar4;
-      pCVar6->mouseDy[pCVar6->mouseIndex] = iVar5;
-      DevMouse::RemoteMouseMove(&g_devMouse,iVar4,iVar5);
+      iVar3 = Cmd_ArgInt(1);
+      dy = Cmd_ArgInt(2);
+      pCVar4->mouseDx[pCVar4->mouseIndex] = iVar3;
+      pCVar4->mouseDy[pCVar4->mouseIndex] = dy;
+      DevMouse::RemoteMouseMove(&g_devMouse,iVar3,dy);
     }
   }
   return;
@@ -1032,19 +1031,19 @@ void __cdecl CL_Input_RemoteMouseMove(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Input_AddStandToProneToCmd(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_AddStandToProneToCmd(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   bool bVar1;
   ClActiveClient *pCVar2;
   cg_t *pcVar3;
   
-  pCVar2 = ClActiveClient::GetClient(param_1);
+  pCVar2 = ClActiveClient::GetClient(localClientNum);
   if (pCVar2->standToProne != false) {
-    if ((param_2->buttons & 0x40) != 0) {
-      param_2->buttons = param_2->buttons | 0x100000000000000;
+    if ((cmd->buttons & 0x40) != 0) {
+      cmd->buttons = cmd->buttons | 0x100000000000000;
     }
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(&(pcVar3->predictedPlayerState).pm_flags,ACTIVE,0x36);
     if (bVar1) {
@@ -1088,7 +1087,7 @@ void __cdecl CL_Input_AddStandToProneToCmd(LocalClientNum_t param_1,usercmd_s *p
 
 bool __cdecl
 CL_Input_SlideToHoldProneUpdate
-          (LocalClientNum_t param_1,ClActiveClient *param_2,StanceState *param_3)
+          (LocalClientNum_t localClientNum,ClActiveClient *cl,StanceState *wantedState)
 
 {
   int iVar1;
@@ -1101,7 +1100,7 @@ CL_Input_SlideToHoldProneUpdate
   int iVar8;
   int iVar9;
   
-  *param_3 = CL_STANCE_STAND;
+  *wantedState = CL_STANCE_STAND;
   pdVar2 = DCONST_DVARBOOL_cl_slideToProneEnabled;
   if (DCONST_DVARBOOL_cl_slideToProneEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1110,10 +1109,10 @@ CL_Input_SlideToHoldProneUpdate
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_slideToProneEnabled);
   if (((pdVar2->current).enabled != false) &&
-     (pCVar4 = ClActiveClient::GetClient(param_1),
+     (pCVar4 = ClActiveClient::GetClient(localClientNum),
      (pCVar4->heldInputs).heldStances[(longlong)(pCVar4->heldInputs).stackIndex + -1] ==
      CL_STANCE_PRONE)) {
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar5 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x325,
@@ -1128,7 +1127,7 @@ CL_Input_SlideToHoldProneUpdate
     if ((pSVar6->slide_disableProneTransition == false) &&
        ((pcVar5->predictedPlayerState).slideState.slideStartTime <=
         (pcVar5->predictedPlayerState).slideState.slideEndTime)) {
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
+      pcVar7 = CG_GetLocalClientGlobals(localClientNum);
       iVar8 = pcVar7->time - (pcVar5->predictedPlayerState).slideState.slideEndTime;
       if (-1 < iVar8) {
         iVar1 = pSVar6->slide_proneDelayMs;
@@ -1150,12 +1149,12 @@ CL_Input_SlideToHoldProneUpdate
                              ASSERT_TYPE_ASSERT,"( endWindowMs ) >= ( 0 )","%s >= %s\n\t%i, %i");
         }
         if (iVar8 < iVar1) {
-          *param_3 = CL_STANCE_CROUCH;
+          *wantedState = CL_STANCE_CROUCH;
           return true;
         }
         if ((iVar8 <= iVar9) &&
-           (bVar3 = CL_GameInterface_Input_DoSlideToProne(param_1,param_2), bVar3)) {
-          *param_3 = CL_STANCE_PRONE;
+           (bVar3 = CL_GameInterface_Input_DoSlideToProne(localClientNum,cl), bVar3)) {
+          *wantedState = CL_STANCE_PRONE;
           return true;
         }
       }
@@ -1192,62 +1191,62 @@ CL_Input_SlideToHoldProneUpdate
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Input_AddTempStanceToCmd(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_AddTempStanceToCmd(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   short sVar1;
   StanceState SVar2;
   bool bVar3;
   int iVar4;
+  ClActiveClient *cl;
   ClActiveClient *pCVar5;
-  ClActiveClient *pCVar6;
-  cg_t *pcVar7;
+  cg_t *pcVar6;
+  StanceState SVar7;
   StanceState SVar8;
   StanceState SVar9;
-  StanceState SVar10;
   StanceState local_res10 [2];
   
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x362,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  pCVar5 = ClActiveClient::GetClient(param_1);
-  pCVar6 = ClActiveClient::GetClient(param_1);
-  SVar8 = (pCVar6->heldInputs).heldStances[(longlong)(pCVar6->heldInputs).stackIndex + -1];
-  SVar2 = pCVar5->stance;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  SVar9 = CL_STANCE_STAND;
+  cl = ClActiveClient::GetClient(localClientNum);
+  pCVar5 = ClActiveClient::GetClient(localClientNum);
+  SVar7 = (pCVar5->heldInputs).heldStances[(longlong)(pCVar5->heldInputs).stackIndex + -1];
+  SVar2 = cl->stance;
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  SVar8 = CL_STANCE_STAND;
   local_res10[0] = CL_STANCE_STAND;
-  sVar1 = (pcVar7->predictedPlayerState).groundEntityNum;
-  bVar3 = CL_Input_SlideToHoldProneUpdate(param_1,pCVar5,local_res10);
+  sVar1 = (pcVar6->predictedPlayerState).groundEntityNum;
+  bVar3 = CL_Input_SlideToHoldProneUpdate(localClientNum,cl,local_res10);
   if (bVar3) {
-    SVar8 = local_res10[0];
+    SVar7 = local_res10[0];
   }
-  iVar4 = Slide_IsEnabled(&pcVar7->predictedPlayerState);
-  SVar10 = CL_STANCE_STAND;
-  if ((((iVar4 != 0) && (SVar10 = SVar9, pCVar5->stanceHeld != false)) &&
-      ((pCVar5->wasSprinting != false || ((SVar2 - CL_STANCE_SLIDE < 2 || (sVar1 == 0x7ff)))))) &&
+  iVar4 = Slide_IsEnabled(&pcVar6->predictedPlayerState);
+  SVar9 = CL_STANCE_STAND;
+  if ((((iVar4 != 0) && (SVar9 = SVar8, cl->stanceHeld != false)) &&
+      ((cl->wasSprinting != false || ((SVar2 - CL_STANCE_SLIDE < 2 || (sVar1 == 0x7ff)))))) &&
      (bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&(pcVar7->predictedPlayerState).pm_flags,ACTIVE,6), !bVar3)) {
-    SVar8 = CL_STANCE_SLIDE;
-    pCVar5->wasSprinting = false;
-    SVar10 = CL_STANCE_SLIDE;
+              TestFlagInternal(&(pcVar6->predictedPlayerState).pm_flags,ACTIVE,6), !bVar3)) {
+    SVar7 = CL_STANCE_SLIDE;
+    cl->wasSprinting = false;
+    SVar9 = CL_STANCE_SLIDE;
   }
-  pCVar5->stance = SVar10;
-  if (SVar8 == CL_STANCE_PRONE) {
-    param_2->buttons = param_2->buttons & 0xffffffffffffff7f | 0x40;
-    CL_Input_AddStandToProneToCmd(param_1,param_2);
+  cl->stance = SVar9;
+  if (SVar7 == CL_STANCE_PRONE) {
+    cmd->buttons = cmd->buttons & 0xffffffffffffff7f | 0x40;
+    CL_Input_AddStandToProneToCmd(localClientNum,cmd);
   }
-  else if (SVar8 == CL_STANCE_CROUCH) {
-    param_2->buttons = param_2->buttons & 0xffffffffffffffbf | 0x80;
+  else if (SVar7 == CL_STANCE_CROUCH) {
+    cmd->buttons = cmd->buttons & 0xffffffffffffffbf | 0x80;
   }
-  else if (SVar8 == CL_STANCE_SLIDE) {
-    param_2->buttons = param_2->buttons & 0xffffffffffffff3f;
-    param_2->buttons = param_2->buttons | 0x400400;
+  else if (SVar7 == CL_STANCE_SLIDE) {
+    cmd->buttons = cmd->buttons & 0xffffffffffffff3f;
+    cmd->buttons = cmd->buttons | 0x400400;
     return;
   }
-  param_2->buttons = param_2->buttons | 0x400;
+  cmd->buttons = cmd->buttons | 0x400;
   return;
 }
 
@@ -1279,7 +1278,7 @@ void __cdecl CL_Input_AddTempStanceToCmd(LocalClientNum_t param_1,usercmd_s *par
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Input_AddCurrentStanceToCmd(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_AddCurrentStanceToCmd(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   short sVar1;
@@ -1289,39 +1288,39 @@ void __cdecl CL_Input_AddCurrentStanceToCmd(LocalClientNum_t param_1,usercmd_s *
   ulonglong uVar5;
   ulonglong uVar6;
   
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x39a,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  pCVar3 = ClActiveClient::GetClient(param_1);
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pCVar3 = ClActiveClient::GetClient(localClientNum);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   sVar1 = (pcVar4->predictedPlayerState).groundEntityNum;
   SVar2 = pCVar3->stance;
   if (SVar2 == CL_STANCE_CROUCH) {
-    uVar6 = param_2->buttons & 0xffffffffffffffbf | 0x80;
+    uVar6 = cmd->buttons & 0xffffffffffffffbf | 0x80;
   }
   else {
     if (SVar2 != CL_STANCE_PRONE) {
       if (SVar2 == CL_STANCE_SLIDE) {
-        uVar6 = param_2->buttons;
+        uVar6 = cmd->buttons;
         uVar5 = uVar6 & 0xffffffffffffffbf;
-        param_2->buttons = uVar5;
+        cmd->buttons = uVar5;
         if (pCVar3->crouchHoldPressed == false) {
           uVar5 = uVar6 & 0xffffffffffffff3f;
-          param_2->buttons = uVar5;
+          cmd->buttons = uVar5;
         }
         if ((pCVar3->crouchToggle != false) && (sVar1 == 0x7ff)) {
           uVar5 = uVar5 | 0x80;
-          param_2->buttons = uVar5;
+          cmd->buttons = uVar5;
         }
         if ((pCVar3->stanceHeld != false) || (pCVar3->requireSlideRelease != false)) {
-          param_2->buttons = uVar5 | 0x400000;
+          cmd->buttons = uVar5 | 0x400000;
         }
       }
       else if (SVar2 == CL_STANCE_SLIDE_NOHOLD) {
-        param_2->buttons = param_2->buttons & 0xffffffffffffff3f;
-        param_2->buttons = param_2->buttons | 0x40000000400000;
+        cmd->buttons = cmd->buttons & 0xffffffffffffff3f;
+        cmd->buttons = cmd->buttons | 0x40000000400000;
       }
       else {
         if (SVar2 != CL_STANCE_STAND) {
@@ -1329,16 +1328,16 @@ void __cdecl CL_Input_AddCurrentStanceToCmd(LocalClientNum_t param_1,usercmd_s *
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x3c7,
                              ASSERT_TYPE_ASSERT,"(cl->stance == CL_STANCE_STAND)","%s");
         }
-        param_2->buttons = param_2->buttons & 0xffffffffffffff3f;
+        cmd->buttons = cmd->buttons & 0xffffffffffffff3f;
       }
       goto LAB_141a13f1e;
     }
-    uVar6 = param_2->buttons & 0xffffffffffffff7f | 0x40;
+    uVar6 = cmd->buttons & 0xffffffffffffff7f | 0x40;
   }
-  param_2->buttons = uVar6;
+  cmd->buttons = uVar6;
 LAB_141a13f1e:
-  CL_Input_AddStandToProneToCmd(param_1,param_2);
-  param_2->buttons = param_2->buttons & 0xfffffffffffffbff;
+  CL_Input_AddStandToProneToCmd(localClientNum,cmd);
+  cmd->buttons = cmd->buttons & 0xfffffffffffffbff;
   return;
 }
 
@@ -1347,15 +1346,15 @@ LAB_141a13f1e:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsToggleAdsEnabled(LocalClientNum_t param_1)
+bool __cdecl CL_Input_IsToggleAdsEnabled(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   if (bVar1) {
     bVar1 = GamerProfile_GetToggleADSEnabledGamepad(iVar2);
     return bVar1;
@@ -1393,43 +1392,43 @@ bool __cdecl CL_Input_IsToggleAdsEnabled(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ClearUsingAdsFlag(LocalClientNum_t param_1)
+void __cdecl CL_Input_ClearUsingAdsFlag(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ClActiveClient *pCVar2;
   cg_t *pcVar3;
-  BgWeaponMap *pBVar4;
-  Weapon *pWVar5;
-  char cVar6;
-  playerState_s *ppVar7;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  char cVar4;
+  playerState_s *ps;
   
-  pCVar2 = ClActiveClient::GetClient(param_1);
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  ppVar7 = &pcVar3->predictedPlayerState;
-  if (ppVar7 == (playerState_s *)0x0) {
+  pCVar2 = ClActiveClient::GetClient(localClientNum);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar3->predictedPlayerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x3e5,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&(pcVar3->predictedPlayerState).pm_flags,ACTIVE,0x1c);
-  cVar6 = pCVar2->usingAds;
-  if (((bool)cVar6 != false) && (bVar1 != pCVar2->isRemoteControlling)) {
+  cVar4 = pCVar2->usingAds;
+  if (((bool)cVar4 != false) && (bVar1 != pCVar2->isRemoteControlling)) {
     pCVar2->usingAds = false;
-    cVar6 = '\0';
+    cVar4 = '\0';
   }
   pCVar2->isRemoteControlling = bVar1;
-  if (cVar6 == '\0') {
+  if (cVar4 == '\0') {
     return;
   }
   bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
           ::TestFlagInternal(&(pcVar3->predictedPlayerState).weapCommon.weapFlags,ACTIVE,5);
-  if ((!bVar1) && (bVar1 = BG_IsUsingOffhandGestureWeapon(ppVar7), !bVar1)) {
-    pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar5 = BG_GetViewmodelWeapon(pBVar4,ppVar7);
-    bVar1 = BG_UsingAlternate(ppVar7);
-    bVar1 = BG_IsAimDownSight(pWVar5,bVar1);
+  if ((!bVar1) && (bVar1 = BG_IsUsingOffhandGestureWeapon(ps), !bVar1)) {
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    r_weapon = BG_GetViewmodelWeapon(weaponMap,ps);
+    bVar1 = BG_UsingAlternate(ps);
+    bVar1 = BG_IsAimDownSight(r_weapon,bVar1);
     if (bVar1) {
       return;
     }
@@ -1448,12 +1447,12 @@ void __cdecl CL_Input_ClearUsingAdsFlag(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ClearAutoForwardFlag(LocalClientNum_t param_1)
+void __cdecl CL_Input_ClearAutoForwardFlag(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   pCVar1->autoForward = false;
   return;
 }
@@ -1463,13 +1462,13 @@ void __cdecl CL_Input_ClearAutoForwardFlag(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ClearOnFootFlags(LocalClientNum_t param_1)
+void __cdecl CL_Input_ClearOnFootFlags(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   
-  CL_Input_ClearUsingAdsFlag(param_1);
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  CL_Input_ClearUsingAdsFlag(localClientNum);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   pCVar1->autoForward = false;
   return;
 }
@@ -1479,7 +1478,7 @@ void __cdecl CL_Input_ClearOnFootFlags(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_AdjustSpeedForAds(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_AdjustSpeedForAds(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   bool bVar1;
@@ -1489,16 +1488,16 @@ void __cdecl CL_Input_AdjustSpeedForAds(LocalClientNum_t param_1,usercmd_s *para
   ulong64 uVar5;
   bool *pbVar6;
   
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x42f,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  pCVar3 = ClActiveClient::GetClient(param_1);
-  CL_Input_ClearUsingAdsFlag(param_1);
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  pCVar3 = ClActiveClient::GetClient(localClientNum);
+  CL_Input_ClearUsingAdsFlag(localClientNum);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   if (bVar1) {
     bVar1 = GamerProfile_GetToggleADSEnabledGamepad(iVar2);
   }
@@ -1506,22 +1505,22 @@ void __cdecl CL_Input_AdjustSpeedForAds(LocalClientNum_t param_1,usercmd_s *para
     bVar1 = GamerProfile_GetToggleADSEnabledKeyboard(iVar2);
   }
   if (bVar1 == false) {
-    pbVar6 = &g_playersKb[(int)param_1][9].active;
-    uVar4 = param_2->buttons & 0xfffffffffffffdff;
+    pbVar6 = &g_playersKb[(int)localClientNum][9].active;
+    uVar4 = cmd->buttons & 0xfffffffffffffdff;
     if (*pbVar6 != pCVar3->usingAds) {
-      uVar4 = param_2->buttons | 0x200;
+      uVar4 = cmd->buttons | 0x200;
     }
-    param_2->buttons = uVar4;
+    cmd->buttons = uVar4;
     if ((pCVar3->usingAds == false) || (*pbVar6 != false)) {
       uVar5 = uVar4 & 0xffffffffffdfffff;
     }
     else {
       uVar5 = uVar4 | 0x200000;
     }
-    param_2->buttons = uVar5;
+    cmd->buttons = uVar5;
   }
   else if (pCVar3->usingAds != false) {
-    param_2->buttons = param_2->buttons | 0x200200;
+    cmd->buttons = cmd->buttons | 0x200200;
   }
   return;
 }
@@ -1530,11 +1529,11 @@ void __cdecl CL_Input_AdjustSpeedForAds(LocalClientNum_t param_1,usercmd_s *para
 // 141A13C90  _Ptr_move_cat<float,float>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xutility:1086)
 
 _Really_trivial_ptr_iterator_tag __cdecl
-std::_Ptr_move_cat<float,float>(float **param_1,float **param_2)
+std::_Ptr_move_cat<float,float>(float **__formal,float **__formal_2)
 
 {
-  *(undefined1 *)param_1 = 0;
-  return SUB81(param_1,0);
+  *(undefined1 *)__formal = 0;
+  return SUB81(__formal,0);
 }
 
 
@@ -1542,30 +1541,30 @@ std::_Ptr_move_cat<float,float>(float **param_1,float **param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_AddPitchYawMoveToCmd(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_AddPitchYawMoveToCmd(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   bool bVar1;
   byte bVar2;
   byte bVar3;
   
-  bVar1 = g_playersKb[(int)param_1][4].active;
-  if ((bVar1 != false) || (g_playersKb[(int)param_1][5].active != false)) {
+  bVar1 = g_playersKb[(int)localClientNum][4].active;
+  if ((bVar1 != false) || (g_playersKb[(int)localClientNum][5].active != false)) {
     bVar3 = -(bVar1 != false) & 0x81;
     bVar2 = bVar3 + 0x7f;
-    if (g_playersKb[(int)param_1][5].active == false) {
+    if (g_playersKb[(int)localClientNum][5].active == false) {
       bVar2 = bVar3;
     }
-    param_2->pitchmove = bVar2;
+    cmd->pitchmove = bVar2;
   }
-  bVar1 = g_playersKb[(int)param_1][1].active;
-  if ((bVar1 != false) || (g_playersKb[(int)param_1][0].active != false)) {
+  bVar1 = g_playersKb[(int)localClientNum][1].active;
+  if ((bVar1 != false) || (g_playersKb[(int)localClientNum][0].active != false)) {
     bVar3 = -(bVar1 != false) & 0x81;
     bVar2 = bVar3 + 0x7f;
-    if (g_playersKb[(int)param_1][0].active == false) {
+    if (g_playersKb[(int)localClientNum][0].active == false) {
       bVar2 = bVar3;
     }
-    param_2->yawmove = bVar2;
+    cmd->yawmove = bVar2;
   }
   return;
 }
@@ -1598,109 +1597,109 @@ void __cdecl CL_Input_AddPitchYawMoveToCmd(LocalClientNum_t param_1,usercmd_s *p
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Input_AddLateralMoveToCmd(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_AddLateralMoveToCmd(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   bool bVar1;
   bool bVar2;
   schar sVar3;
-  int iVar4;
-  ClActiveClient *pCVar5;
-  ulonglong uVar6;
-  BgWeaponMap *pBVar7;
-  cg_t *pcVar8;
-  Weapon *pWVar9;
-  playerState_s *ppVar10;
-  int iVar11;
-  int iVar12;
-  float fVar13;
-  float fVar14;
+  int controllerIndex;
+  ClActiveClient *pCVar4;
+  ulonglong uVar5;
+  BgWeaponMap *weaponMap;
+  cg_t *pcVar6;
+  Weapon *r_weapon;
+  playerState_s *ps;
+  int iVar7;
+  int iVar8;
+  float fVar9;
+  float fVar10;
   
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x486,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  pCVar5 = ClActiveClient::GetClient(param_1);
-  fVar13 = CL_Input_KeyState(g_playersKb[(int)param_1] + 7);
-  fVar14 = CL_Input_KeyState(g_playersKb[(int)param_1] + 6);
-  iVar12 = (int)(fVar13 * 127.0) + (int)(fVar14 * -127.0);
-  fVar13 = CL_Input_KeyState(g_playersKb[(int)param_1] + 2);
-  fVar14 = CL_Input_KeyState(g_playersKb[(int)param_1] + 3);
-  iVar11 = (int)(fVar13 * 127.0) + (int)(fVar14 * -127.0);
-  if ((pCVar5->autoForward != false) && (-1 < iVar11)) {
-    iVar11 = 0x7f;
+  pCVar4 = ClActiveClient::GetClient(localClientNum);
+  fVar9 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 7);
+  fVar10 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 6);
+  iVar8 = (int)(fVar9 * 127.0) + (int)(fVar10 * -127.0);
+  fVar9 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 2);
+  fVar10 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 3);
+  iVar7 = (int)(fVar9 * 127.0) + (int)(fVar10 * -127.0);
+  if ((pCVar4->autoForward != false) && (-1 < iVar7)) {
+    iVar7 = 0x7f;
   }
-  if ((g_playersKb[(int)param_1][0x20].active == false) &&
-     (g_playersKb[(int)param_1][0x20].wasPressed == false)) {
-    param_2->buttons = param_2->buttons & 0xfffffffffffffffd;
+  if ((g_playersKb[(int)localClientNum][0x20].active == false) &&
+     (g_playersKb[(int)localClientNum][0x20].wasPressed == false)) {
+    cmd->buttons = cmd->buttons & 0xfffffffffffffffd;
   }
   else {
-    param_2->buttons = param_2->buttons | 2;
-    g_playersKb[(int)param_1][0x20].wasPressed = false;
+    cmd->buttons = cmd->buttons | 2;
+    g_playersKb[(int)localClientNum][0x20].wasPressed = false;
   }
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = GamerProfile_GetHoldSprint(iVar4);
-  uVar6 = param_2->buttons & 0xffffbfffffffffff;
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = GamerProfile_GetHoldSprint(controllerIndex);
+  uVar5 = cmd->buttons & 0xffffbfffffffffff;
   if (bVar1) {
-    uVar6 = param_2->buttons | 0x400000000000;
+    uVar5 = cmd->buttons | 0x400000000000;
   }
-  param_2->buttons = uVar6;
-  if ((g_playersKb[(int)param_1][8].active != false) && ((uVar6 & 2) == 0)) {
-    fVar13 = CL_Input_KeyState(g_playersKb[(int)param_1] + 1);
-    fVar14 = CL_Input_KeyState(g_playersKb[(int)param_1]);
-    iVar12 = iVar12 + (int)(fVar13 * 127.0) + (int)(fVar14 * -127.0);
-    uVar6 = param_2->buttons;
+  cmd->buttons = uVar5;
+  if ((g_playersKb[(int)localClientNum][8].active != false) && ((uVar5 & 2) == 0)) {
+    fVar9 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 1);
+    fVar10 = CL_Input_KeyState(g_playersKb[(int)localClientNum]);
+    iVar8 = iVar8 + (int)(fVar9 * 127.0) + (int)(fVar10 * -127.0);
+    uVar5 = cmd->buttons;
   }
-  if ((uVar6 & 1) != 0) {
-    pBVar7 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    ppVar10 = &pcVar8->predictedPlayerState;
-    if (ppVar10 == (playerState_s *)0x0) {
+  if ((uVar5 & 1) != 0) {
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+    ps = &pcVar6->predictedPlayerState;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x4b8,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar1 = BG_IsUsingOffhandGestureWeaponADSSupport(pBVar7,ppVar10);
+    bVar1 = BG_IsUsingOffhandGestureWeaponADSSupport(weaponMap,ps);
     if (bVar1) {
-      pWVar9 = BG_GetOffhandGestureWeapon(pBVar7,ppVar10);
+      r_weapon = BG_GetOffhandGestureWeapon(weaponMap,ps);
     }
     else {
-      pWVar9 = BG_GetCurrentWeaponForPlayer(pBVar7,ppVar10);
+      r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
     }
-    bVar2 = BG_UsingAlternate(ppVar10);
+    bVar2 = BG_UsingAlternate(ps);
     if ((!bVar2) || (bVar1)) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
     }
-    bVar2 = BG_IsMeleeOnlyWeapon(pWVar9,bVar1);
-    if (((bVar2) && (bVar2 = BG_IsWeaponMeleeOverride(pBVar7,ppVar10,pWVar9), !bVar2)) ||
-       ((bVar2 = BG_IsThrowingAxe(pWVar9), bVar2 &&
-        (bVar1 = BG_IsFauxFists(ppVar10,pWVar9,bVar1), !bVar1)))) {
-      param_2->buttons = param_2->buttons | 4;
+    bVar2 = BG_IsMeleeOnlyWeapon(r_weapon,bVar1);
+    if (((bVar2) && (bVar2 = BG_IsWeaponMeleeOverride(weaponMap,ps,r_weapon), !bVar2)) ||
+       ((bVar2 = BG_IsThrowingAxe(r_weapon), bVar2 &&
+        (bVar1 = BG_IsFauxFists(ps,r_weapon,bVar1), !bVar1)))) {
+      cmd->buttons = cmd->buttons | 4;
     }
   }
-  if (iVar11 < -0x7f) {
+  if (iVar7 < -0x7f) {
     sVar3 = -0x7f;
   }
   else {
-    sVar3 = (schar)iVar11;
-    if (0x7f < iVar11) {
+    sVar3 = (schar)iVar7;
+    if (0x7f < iVar7) {
       sVar3 = '\x7f';
     }
   }
-  param_2->forwardmove = sVar3;
-  if (-0x80 < iVar12) {
-    sVar3 = (schar)iVar12;
-    if (0x7f < iVar12) {
+  cmd->forwardmove = sVar3;
+  if (-0x80 < iVar8) {
+    sVar3 = (schar)iVar8;
+    if (0x7f < iVar8) {
       sVar3 = '\x7f';
     }
-    param_2->rightmove = sVar3;
+    cmd->rightmove = sVar3;
     return;
   }
-  param_2->rightmove = -0x7f;
+  cmd->rightmove = -0x7f;
   return;
 }
 
@@ -1709,25 +1708,25 @@ void __cdecl CL_Input_AddLateralMoveToCmd(LocalClientNum_t param_1,usercmd_s *pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CL_Input_HandleLuiMouseEvent(LocalClientNum_t param_1,bool param_2)
+int __cdecl CL_Input_HandleLuiMouseEvent(LocalClientNum_t localClientNum,bool forceUpdate)
 
 {
   bool bVar1;
-  int iVar2;
-  clientUIActive_t *pcVar3;
+  int controllerIndex;
+  clientUIActive_t *pcVar2;
   MouseCursorPos local_res18 [2];
   
   bVar1 = Com_FrontEndScene_IsActive();
   if ((bVar1) && (bVar1 = Com_FrontEndScene_FreeCamEnabled(), bVar1)) {
     return 0;
   }
-  pcVar3 = CL_GetLocalClientUIGlobals(param_1);
+  pcVar2 = CL_GetLocalClientUIGlobals(localClientNum);
   bVar1 = LUI_CoD_IsEnabled();
-  if ((bVar1) && ((pcVar3->keyCatchers & 0x140U) != 0)) {
+  if ((bVar1) && ((pcVar2->keyCatchers & 0x140U) != 0)) {
     IN_ShowSystemCursor(0);
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-    IN_GetCursorPos(iVar2,local_res18);
-    LUI_CoD_MouseMove(param_1,local_res18[0].x,local_res18[0].y,param_2);
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    IN_GetCursorPos(controllerIndex,local_res18);
+    LUI_CoD_MouseMove(localClientNum,local_res18[0].x,local_res18[0].y,forceUpdate);
     return 1;
   }
   return 0;
@@ -1739,19 +1738,19 @@ int __cdecl CL_Input_HandleLuiMouseEvent(LocalClientNum_t param_1,bool param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CL_Input_MouseEvent(int param_1,int param_2,int param_3,int param_4,int param_5)
+int __cdecl CL_Input_MouseEvent(int controllerIndex,int x,int y,int dx,int dy)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
-  connstate_t cVar4;
-  clientUIActive_t *pcVar5;
-  ClActiveClient *pCVar6;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  connstate_t cVar3;
+  clientUIActive_t *pcVar4;
+  ClActiveClient *pCVar5;
   MouseCursorPos local_28 [2];
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  if (LOCAL_CLIENT_1 < LVar2) {
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1762,7 +1761,7 @@ int __cdecl CL_Input_MouseEvent(int param_1,int param_2,int param_3,int param_4,
   if ((bVar1) ||
      ((g_cpuProfiler.m_enabled != false && (bVar1 = R_IsCPUTimelineProfilerViewEnabled(), bVar1))))
   {
-    DevGui_MouseEvent(param_2,param_3,param_4,param_5);
+    DevGui_MouseEvent(x,y,dx,dy);
     bVar1 = DevGui_ShouldShowMouseCursor();
     if (!bVar1) {
       if ((g_cpuProfiler.m_enabled != false) &&
@@ -1773,34 +1772,34 @@ int __cdecl CL_Input_MouseEvent(int param_1,int param_2,int param_3,int param_4,
       return 1;
     }
   }
-  else if ((clientUIActives[(int)LVar2].keyCatchers & 1) == 0) {
-    iVar3 = IN_IsMouseActive(param_1);
-    if (iVar3 == 0) {
+  else if ((clientUIActives[(int)localClientNum].keyCatchers & 1) == 0) {
+    iVar2 = IN_IsMouseActive(controllerIndex);
+    if (iVar2 == 0) {
       return 0;
     }
     bVar1 = Com_FrontEndScene_IsActive();
     if ((!bVar1) || (bVar1 = Com_FrontEndScene_FreeCamEnabled(), !bVar1)) {
-      pcVar5 = CL_GetLocalClientUIGlobals(LVar2);
+      pcVar4 = CL_GetLocalClientUIGlobals(localClientNum);
       bVar1 = LUI_CoD_IsEnabled();
-      if ((bVar1) && ((pcVar5->keyCatchers & 0x140U) != 0)) {
+      if ((bVar1) && ((pcVar4->keyCatchers & 0x140U) != 0)) {
         IN_ShowSystemCursor(0);
-        iVar3 = CL_Mgr_GetControllerFromClient(LVar2);
-        IN_GetCursorPos(iVar3,local_28);
-        LUI_CoD_MouseMove(LVar2,local_28[0].x,local_28[0].y,false);
+        iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+        IN_GetCursorPos(iVar2,local_28);
+        LUI_CoD_MouseMove(localClientNum,local_28[0].x,local_28[0].y,false);
         return 0;
       }
     }
     bVar1 = Com_GameMode_SupportsFeature(MOUSE_VISIBLE_IN_LOADSCREEN);
     if (bVar1) {
-      if (LOCAL_CLIENT_1 < LVar2) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xb6,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if ((clientUIActives[(int)LVar2].frontEndSceneState == INACTIVE) &&
-         (cVar4 = CL_GetLocalClientAnyConnectionState(LVar2), cVar4 - CA_CONNECTING < 8)) {
+      if ((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+         (cVar3 = CL_GetLocalClientAnyConnectionState(localClientNum), cVar3 - CA_CONNECTING < 8)) {
         IN_ShowSystemCursor(0);
         return 0;
       }
@@ -1808,25 +1807,25 @@ int __cdecl CL_Input_MouseEvent(int param_1,int param_2,int param_3,int param_4,
     IN_ShowSystemCursor(0);
     bVar1 = Com_IsAnyLocalServerRunning();
     if (bVar1) {
-      pCVar6 = ClActiveClient::GetClient(LVar2);
+      pCVar5 = ClActiveClient::GetClient(localClientNum);
       bVar1 = Com_GameMode_SupportsFeature(INPUT_DISABLED_WHILE_PAUSED);
       if (((bVar1) && (bVar1 = CL_Pause_IsGamePaused(), bVar1)) &&
-         (iVar3 = (**(code **)(pCVar6->_padding_ + 0x78))(pCVar6), iVar3 == 0)) {
+         (iVar2 = (**(code **)(pCVar5->_padding_ + 0x78))(pCVar5), iVar2 == 0)) {
         return 1;
       }
-      iVar3 = (**(code **)(pCVar6->_padding_ + 0x78))(pCVar6);
-      if (((iVar3 == 0) && (bVar1 = CL_Pause_IsGamePaused(), !bVar1)) &&
+      iVar2 = (**(code **)(pCVar5->_padding_ + 0x78))(pCVar5);
+      if (((iVar2 == 0) && (bVar1 = CL_Pause_IsGamePaused(), !bVar1)) &&
          (bVar1 = SV_IsDemoPlayingForClient(), bVar1)) {
         return 1;
       }
     }
-    bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(LVar2);
+    bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
     if (!bVar1) {
       return 1;
     }
-    pCVar6 = ClActiveClient::GetClient(LVar2);
-    pCVar6->mouseDx[pCVar6->mouseIndex] = param_4;
-    pCVar6->mouseDy[pCVar6->mouseIndex] = param_5;
+    pCVar5 = ClActiveClient::GetClient(localClientNum);
+    pCVar5->mouseDx[pCVar5->mouseIndex] = dx;
+    pCVar5->mouseDy[pCVar5->mouseIndex] = dy;
     return 1;
   }
   IN_ShowSystemCursor(1);
@@ -1839,13 +1838,13 @@ int __cdecl CL_Input_MouseEvent(int param_1,int param_2,int param_3,int param_4,
 // global s_wmv 150a68d90 HighGlobal CursorType (4)
 // global s_wmv 150a68d88 HighGlobal CoreCursor * (8)
 
-void __cdecl CL_Input_ShowSystemCursor(int param_1)
+void __cdecl CL_Input_ShowSystemCursor(int show)
 
 {
   ushort uVar1;
   longlong *plVar2;
-  long lVar3;
-  int iVar4;
+  long __hrArg;
+  int iVar3;
   longlong *plStackX_8;
   longlong *plStackX_10;
   undefined8 uStackX_18;
@@ -1853,7 +1852,7 @@ void __cdecl CL_Input_ShowSystemCursor(int param_1)
   Guid GStack_28;
   
   uVar1 = s_wmv.cursorVisiblityFlags;
-  if (param_1 == 0) {
+  if (show == 0) {
     s_wmv.cursorVisiblityFlags = s_wmv.cursorVisiblityFlags & 0xfffe;
   }
   else {
@@ -1874,18 +1873,18 @@ void __cdecl CL_Input_ShowSystemCursor(int param_1)
   GStack_28.__j = 0x93;
   GStack_28.__k = 0xb1;
   plStackX_10 = (longlong *)0x0;
-  lVar3 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.UI.Core.CoreWindow",&GStack_28,&plStackX_10);
-  if (lVar3 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.UI.Core.CoreWindow",&GStack_28,&plStackX_10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar3);
+    __abi_WinRTraiseException(__hrArg);
   }
   plStackX_8 = (longlong *)0x0;
-  iVar4 = (**(code **)(*plStackX_10 + 0x30))(plStackX_10,&plStackX_8);
+  iVar3 = (**(code **)(*plStackX_10 + 0x30))(plStackX_10,&plStackX_8);
   plVar2 = plStackX_8;
-  if (iVar4 < 0) {
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
   plStackX_20 = plStackX_8;
   if (plStackX_8 != (longlong *)0x0) {
@@ -1902,32 +1901,32 @@ void __cdecl CL_Input_ShowSystemCursor(int param_1)
   if (plVar2 != (longlong *)0x0) {
     if ((s_wmv.cursorVisiblityFlags & 1) == 0) {
       if ((s_wmv.cursorVisiblityFlags & 2) == 0) {
-        iVar4 = (**(code **)(*plVar2 + 0x160))(plVar2,0);
-        if (iVar4 < 0) {
+        iVar3 = (**(code **)(*plVar2 + 0x160))(plVar2,0);
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
       }
       else if (s_wmv.gameCursors[(int)s_wmv.cursorType] == (CoreCursor *)0x0) {
-        iVar4 = (**(code **)(*plVar2 + 0x160))(plVar2,s_wmv.arrowCursor);
-        if (iVar4 < 0) {
+        iVar3 = (**(code **)(*plVar2 + 0x160))(plVar2,s_wmv.arrowCursor);
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
       }
       else {
-        iVar4 = (**(code **)(*plVar2 + 0x160))();
-        if (iVar4 < 0) {
+        iVar3 = (**(code **)(*plVar2 + 0x160))();
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
       }
     }
     else {
-      iVar4 = (**(code **)(*plVar2 + 0x160))(plVar2,s_wmv.arrowCursor);
-      if (iVar4 < 0) {
+      iVar3 = (**(code **)(*plVar2 + 0x160))(plVar2,s_wmv.arrowCursor);
+      if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar4);
+        __abi_WinRTraiseException(iVar3);
       }
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
@@ -1939,7 +1938,7 @@ void __cdecl CL_Input_ShowSystemCursor(int param_1)
 
 // 141A13DC0  CL_IgnoreMouse  (client/cl_input.cpp:1519)
 
-void __cdecl CL_IgnoreMouse(int param_1)
+void __cdecl CL_IgnoreMouse(int ignore)
 
 {
   return;
@@ -1950,18 +1949,18 @@ void __cdecl CL_IgnoreMouse(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl CL_Input_GetClientLookInversion(LocalClientNum_t param_1)
+float __cdecl CL_Input_GetClientLookInversion(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  int iVar4;
+  int controllerIndex;
   
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = GamerProfile_GetGamepadEnabled(iVar4);
-  bVar2 = CgVehicleSystem::PhysicsIsInFlyingVehicle(param_1);
+  iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
+  bVar2 = CgVehicleSystem::PhysicsIsInFlyingVehicle(localClientNum);
   if (bVar1) {
     bVar1 = GamerProfile_GetInvertedVerticalLookGamepad(iVar3);
     if (!bVar1) {
@@ -1991,29 +1990,30 @@ float __cdecl CL_Input_GetClientLookInversion(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsGamepadActiveForContext(LocalClientNum_t param_1,InputContext param_2)
+bool __cdecl
+CL_Input_IsGamepadActiveForContext(LocalClientNum_t localClientNum,InputContext inputContext)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == COUNT) {
+  if (inputContext == COUNT) {
     bVar1 = LUI_CoD_InFrontend();
-    if ((bVar1) || ((clientUIActives[(int)param_1].keyCatchers & 0x40) != 0)) {
+    if ((bVar1) || ((clientUIActives[(int)localClientNum].keyCatchers & 0x40) != 0)) {
 LAB_141a1b127:
-      return clientUIActives[(int)param_1].lastInputType == GAMEPAD;
+      return clientUIActives[(int)localClientNum].lastInputType == GAMEPAD;
     }
   }
-  else if (param_2 == MENU) goto LAB_141a1b127;
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
+  else if (inputContext == MENU) goto LAB_141a1b127;
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
   return bVar1;
 }
 
@@ -2022,14 +2022,14 @@ LAB_141a1b127:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsGamepadEnabled(LocalClientNum_t param_1)
+bool __cdecl CL_Input_IsGamepadEnabled(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
   return bVar1;
 }
 
@@ -2038,16 +2038,18 @@ bool __cdecl CL_Input_IsGamepadEnabled(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_SetGamepadEnabled_Internal(LocalClientNum_t param_1,int param_2,bool param_3)
+void __cdecl
+CL_Input_SetGamepadEnabled_Internal
+          (LocalClientNum_t localClientNum,int controllerIndex,bool enabled)
 
 {
   char *pcVar1;
   
   pcVar1 = va("profile_toggleEnableGamepad %d");
-  Cbuf_ExecuteBufferInternal(param_1,param_2,pcVar1,false,false);
-  if (param_1 == LOCAL_CLIENT_0) {
+  Cbuf_ExecuteBufferInternal(localClientNum,controllerIndex,pcVar1,false,false);
+  if (localClientNum == LOCAL_CLIENT_0) {
     pcVar1 = "kb+m";
-    if (param_3) {
+    if (enabled) {
       pcVar1 = "gamepad";
     }
     CrashReport_AddKVP("Input",pcVar1);
@@ -2060,35 +2062,35 @@ void __cdecl CL_Input_SetGamepadEnabled_Internal(LocalClientNum_t param_1,int pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_SetGamepadEnabled(int param_1,bool param_2)
+void __cdecl CL_Input_SetGamepadEnabled(int controllerIndex,bool enabled)
 
 {
-  LocalClientNum_t LVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
-  char *pcVar4;
-  int iVar5;
+  LocalClientNum_t localClientNum;
+  bool bVar1;
+  LocalClientNum_t localClientNum_00;
+  char *buffer;
+  int controllerIndex_00;
   LocalClientNum_t local_res10 [2];
   
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  CL_Input_SetGamepadEnabled_Internal(LVar3,param_1,param_2);
-  if (!param_2) {
-    iVar5 = 0;
+  localClientNum_00 = CL_Mgr_GetClientFromController(controllerIndex);
+  CL_Input_SetGamepadEnabled_Internal(localClientNum_00,controllerIndex,enabled);
+  if (!enabled) {
+    controllerIndex_00 = 0;
     do {
-      if (param_1 != iVar5) {
-        bVar2 = CL_Mgr_IsControllerMappedToClient(iVar5,local_res10);
-        LVar1 = local_res10[0];
-        if (bVar2) {
-          pcVar4 = va("profile_toggleEnableGamepad %d");
-          Cbuf_ExecuteBufferInternal(LVar1,iVar5,pcVar4,false,false);
-          if (LVar1 == LOCAL_CLIENT_0) {
+      if (controllerIndex != controllerIndex_00) {
+        bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex_00,local_res10);
+        localClientNum = local_res10[0];
+        if (bVar1) {
+          buffer = va("profile_toggleEnableGamepad %d");
+          Cbuf_ExecuteBufferInternal(localClientNum,controllerIndex_00,buffer,false,false);
+          if (localClientNum == LOCAL_CLIENT_0) {
             CrashReport_AddKVP("Input","gamepad");
           }
         }
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 8);
-    LUI_CoD_SetCurrentLocalClient(LVar3);
+      controllerIndex_00 = controllerIndex_00 + 1;
+    } while (controllerIndex_00 < 8);
+    LUI_CoD_SetCurrentLocalClient(localClientNum_00);
   }
   return;
 }
@@ -2124,97 +2126,98 @@ void __cdecl CL_Input_SetGamepadEnabled(int param_1,bool param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Input_GamepadAccessibility(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_GamepadAccessibility(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   bool bVar1;
   int iVar2;
   ClActiveClient *pCVar3;
   cg_t *pcVar4;
-  BgWeaponMap *pBVar5;
-  Weapon *pWVar6;
-  AmmoStore *pAVar7;
-  ulonglong uVar8;
-  playerState_s *ppVar9;
+  BgWeaponMap *weaponMap;
+  Weapon *weapon;
+  AmmoStore *pAVar5;
+  ulonglong uVar6;
+  playerState_s *ps;
   undefined1 auStackY_f8 [32];
   AmmoStore local_b8;
   AmmoStore local_78;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x672,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pCVar3 = ClActiveClient::GetClient(param_1);
+  pCVar3 = ClActiveClient::GetClient(localClientNum);
   if (pCVar3 == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x675,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if ((g_playersKb[(int)param_1][0x26].active == false) &&
-     (g_playersKb[(int)param_1][0x26].wasPressed == false)) {
+  if ((g_playersKb[(int)localClientNum][0x26].active == false) &&
+     (g_playersKb[(int)localClientNum][0x26].wasPressed == false)) {
     return;
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  ppVar9 = &pcVar4->predictedPlayerState;
-  if (ppVar9 == (playerState_s *)0x0) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar4->predictedPlayerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x556,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_Skydive_IsSkydiving(ppVar9);
-  if (((!bVar1) && (bVar1 = BG_Ladder_IsDualWieldingAllowed(ppVar9), bVar1)) &&
+  bVar1 = BG_Skydive_IsSkydiving(ps);
+  if (((!bVar1) && (bVar1 = BG_Ladder_IsDualWieldingAllowed(ps), bVar1)) &&
      ((pcVar4->predictedPlayerState).weapCommon.lastWeaponHand == WEAPON_HAND_LEFT)) {
     if ((pcVar4->predictedPlayerState).weapState[1].weaponState == 0x10) {
-      param_2->buttons = param_2->buttons | 0x20000;
+      cmd->buttons = cmd->buttons | 0x20000;
     }
     else {
       if ((pcVar4->predictedPlayerState).weapState[0].weaponState != 0x10) {
         bVar1 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_cl_accessibilityTurboEnabled,
                            "cl_accessibilityTurboEnabled");
-        if ((!bVar1) && (g_playersKb[(int)param_1][0x26].wasPressed == false)) goto LAB_141a19f4c;
-        pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        pWVar6 = BG_GetCurrentWeaponForPlayer(pBVar5,ppVar9);
-        bVar1 = BG_UsingAlternate(ppVar9);
-        pAVar7 = BG_AmmoStoreForWeapon(&local_b8,pWVar6,bVar1);
-        local_78.weapon.weaponIdx = (pAVar7->weapon).weaponIdx;
-        local_78.weapon.stickerIndices[0] = (pAVar7->weapon).stickerIndices[0];
-        local_78.weapon.stickerIndices[1] = (pAVar7->weapon).stickerIndices[1];
-        local_78.weapon.stickerIndices[2] = (pAVar7->weapon).stickerIndices[2];
-        local_78.weapon._8_8_ = *(undefined8 *)((pAVar7->weapon).stickerIndices + 3);
+        if ((!bVar1) && (g_playersKb[(int)localClientNum][0x26].wasPressed == false))
+        goto LAB_141a19f4c;
+        weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+        bVar1 = BG_UsingAlternate(ps);
+        pAVar5 = BG_AmmoStoreForWeapon(&local_b8,weapon,bVar1);
+        local_78.weapon.weaponIdx = (pAVar5->weapon).weaponIdx;
+        local_78.weapon.stickerIndices[0] = (pAVar5->weapon).stickerIndices[0];
+        local_78.weapon.stickerIndices[1] = (pAVar5->weapon).stickerIndices[1];
+        local_78.weapon.stickerIndices[2] = (pAVar5->weapon).stickerIndices[2];
+        local_78.weapon._8_8_ = *(undefined8 *)((pAVar5->weapon).stickerIndices + 3);
         local_78.weapon.weaponAttachments._2_8_ =
-             *(undefined8 *)((pAVar7->weapon).weaponAttachments + 2);
-        local_78.weapon._24_8_ = *(undefined8 *)((pAVar7->weapon).weaponAttachments + 10);
+             *(undefined8 *)((pAVar5->weapon).weaponAttachments + 2);
+        local_78.weapon._24_8_ = *(undefined8 *)((pAVar5->weapon).weaponAttachments + 10);
         local_78.weapon.attachmentVariationIndices._5_8_ =
-             *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 5);
+             *(undefined8 *)((pAVar5->weapon).attachmentVariationIndices + 5);
         local_78.weapon.attachmentVariationIndices._13_8_ =
-             *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0xd);
+             *(undefined8 *)((pAVar5->weapon).attachmentVariationIndices + 0xd);
         local_78.weapon.attachmentVariationIndices._21_8_ =
-             *(undefined8 *)((pAVar7->weapon).attachmentVariationIndices + 0x15);
-        local_78._56_8_ = *(undefined8 *)&(pAVar7->weapon).weaponCamo;
-        iVar2 = BG_GetAmmoInClipForClipType(ppVar9,&local_78,WEAPON_HAND_LEFT);
+             *(undefined8 *)((pAVar5->weapon).attachmentVariationIndices + 0x15);
+        local_78._56_8_ = *(undefined8 *)&(pAVar5->weapon).weaponCamo;
+        iVar2 = BG_GetAmmoInClipForClipType(ps,&local_78,WEAPON_HAND_LEFT);
         if (iVar2 != 0) {
-          iVar2 = BG_ShotLimitReached(ppVar9,pWVar6,WEAPON_HAND_LEFT);
+          iVar2 = BG_ShotLimitReached(ps,weapon,WEAPON_HAND_LEFT);
           if (iVar2 == 0) {
-            uVar8 = param_2->buttons | 0x20000;
+            uVar6 = cmd->buttons | 0x20000;
           }
           else {
-            uVar8 = param_2->buttons | 1;
+            uVar6 = cmd->buttons | 1;
           }
-          param_2->buttons = uVar8;
+          cmd->buttons = uVar6;
           goto LAB_141a19f4c;
         }
       }
-      param_2->buttons = param_2->buttons | 1;
+      cmd->buttons = cmd->buttons | 1;
     }
   }
 LAB_141a19f4c:
-  g_playersKb[(int)param_1][0x26].wasPressed = false;
+  g_playersKb[(int)localClientNum][0x26].wasPressed = false;
   return;
 }
 
@@ -2223,12 +2226,12 @@ LAB_141a19f4c:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_EndFrame(LocalClientNum_t param_1)
+void __cdecl CL_Input_EndFrame(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   pCVar1->mouseDx[pCVar1->mouseIndex] = 0;
   pCVar1->mouseDy[pCVar1->mouseIndex] = 0;
   return;
@@ -2273,7 +2276,7 @@ void __cdecl CL_Input_ValidateMouseMovementCalls(void)
 /* WARNING: Removing unreachable block (ram,0x000141a1a1e9) */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_GetMouseMovement(LocalClientNum_t param_1,float *param_2,float *param_3)
+void __cdecl CL_Input_GetMouseMovement(LocalClientNum_t localClientNum,float *mx,float *my)
 
 {
   float *_Src;
@@ -2309,21 +2312,21 @@ void __cdecl CL_Input_GetMouseMovement(LocalClientNum_t param_1,float *param_2,f
   undefined8 local_a8;
   
   local_a8 = 0xfffffffffffffffe;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x6bd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pCVar19 = ClActiveClient::GetClient(param_1);
+  pCVar19 = ClActiveClient::GetClient(localClientNum);
   pdVar16 = DCONST_DVARBOOL_cl_inputVelocityLogging;
-  if (param_2 == (float *)0x0) {
+  if (mx == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x6c0,
                        ASSERT_TYPE_ASSERT,"(mx)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (my == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x6c1,
                        ASSERT_TYPE_ASSERT,"(my)","%s");
@@ -2363,16 +2366,16 @@ void __cdecl CL_Input_GetMouseMovement(LocalClientNum_t param_1,float *param_2,f
       pCVar19->mouseDx[pCVar19->mouseIndex] = (int)(fVar22 * (pdVar16->current).value);
       timeLast = uVar20;
     }
-    iVar18 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar18 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar17 = GamerProfile_GetMouseSmoothing(iVar18);
     if (bVar17) {
-      *param_2 = (float)(pCVar19->mouseDx[1] + pCVar19->mouseDx[0]) * 0.5;
-      *param_3 = (float)(pCVar19->mouseDy[1] + pCVar19->mouseDy[0]) * 0.5;
+      *mx = (float)(pCVar19->mouseDx[1] + pCVar19->mouseDx[0]) * 0.5;
+      *my = (float)(pCVar19->mouseDy[1] + pCVar19->mouseDy[0]) * 0.5;
       pCVar19->mouseIndex = pCVar19->mouseIndex ^ 1;
     }
     else {
-      *param_2 = (float)pCVar19->mouseDx[pCVar19->mouseIndex];
-      *param_3 = (float)pCVar19->mouseDy[pCVar19->mouseIndex];
+      *mx = (float)pCVar19->mouseDx[pCVar19->mouseIndex];
+      *my = (float)pCVar19->mouseDy[pCVar19->mouseIndex];
     }
     fVar22 = GamerProfile_GetMouseFilter(iVar18);
     fVar22 = fVar22 * 0.05;
@@ -2386,9 +2389,9 @@ void __cdecl CL_Input_GetMouseMovement(LocalClientNum_t param_1,float *param_2,f
       std::_Ptr_move_cat<float,float>(local_res10,&local_b0);
       sVar21 = (longlong)pCVar19 + (0x5c - (longlong)_Src);
       memmove((void *)((longlong)pCVar19 + (0x60 - sVar21)),_Src,sVar21);
-      fVar1 = *param_2;
+      fVar1 = *mx;
       *_Src_00 = fVar1;
-      fVar2 = *param_3;
+      fVar2 = *my;
       *_Src = fVar2;
       fVar3 = pCVar19->weightedDy[1];
       fVar10 = fVar22 * fVar22;
@@ -2410,18 +2413,18 @@ void __cdecl CL_Input_GetMouseMovement(LocalClientNum_t param_1,float *param_2,f
                            ASSERT_TYPE_ASSERT,"(weightSum > 0)","%s");
       }
       fVar23 = 1.0 / fVar23;
-      *param_2 = fVar23 * (fVar1 + fVar22 * pCVar19->weightedDx[1] + fVar10 * pCVar19->weightedDx[2]
-                           + fVar11 * pCVar19->weightedDx[3] + fVar12 * pCVar19->weightedDx[4] +
-                           fVar13 * pCVar19->weightedDx[5] + fVar14 * pCVar19->weightedDx[6] +
-                          fVar15 * pCVar19->weightedDx[7]);
-      *param_3 = fVar23 * (fVar2 + fVar22 * fVar3 + fVar10 * fVar4 + fVar11 * fVar5 + fVar12 * fVar6
-                           + fVar13 * fVar7 + fVar14 * fVar8 + fVar15 * fVar9);
+      *mx = fVar23 * (fVar1 + fVar22 * pCVar19->weightedDx[1] + fVar10 * pCVar19->weightedDx[2] +
+                      fVar11 * pCVar19->weightedDx[3] + fVar12 * pCVar19->weightedDx[4] +
+                      fVar13 * pCVar19->weightedDx[5] + fVar14 * pCVar19->weightedDx[6] +
+                     fVar15 * pCVar19->weightedDx[7]);
+      *my = fVar23 * (fVar2 + fVar22 * fVar3 + fVar10 * fVar4 + fVar11 * fVar5 + fVar12 * fVar6 +
+                      fVar13 * fVar7 + fVar14 * fVar8 + fVar15 * fVar9);
     }
-    iVar18 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar18 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar17 = GamerProfile_GetGamepadEnabled(iVar18);
     if (bVar17) {
-      *param_2 = 0.0;
-      *param_3 = 0.0;
+      *mx = 0.0;
+      *my = 0.0;
     }
     return;
   }
@@ -2436,7 +2439,7 @@ void __cdecl CL_Input_GetMouseMovement(LocalClientNum_t param_1,float *param_2,f
 
 // 141A1A0D0  CL_Input_GetCurrentMousePosition  (client/cl_input.cpp:1811)
 
-void __cdecl CL_Input_GetCurrentMousePosition(float *param_1,float *param_2)
+void __cdecl CL_Input_GetCurrentMousePosition(float *outX,float *outY)
 
 {
   return;
@@ -2472,7 +2475,7 @@ void __cdecl CL_Input_GetCurrentMousePosition(float *param_1,float *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CL_Input_GetSensitivityScale(LocalClientNum_t param_1)
+float __cdecl CL_Input_GetSensitivityScale(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -2483,20 +2486,20 @@ float __cdecl CL_Input_GetSensitivityScale(LocalClientNum_t param_1)
   int iVar6;
   ClActiveClient *pCVar7;
   cg_t *pcVar8;
-  BgWeaponMap *pBVar9;
+  BgWeaponMap *weaponMap;
+  float fVar9;
   float fVar10;
-  float fVar11;
+  undefined1 auVar11 [64];
   undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
   float local_res10 [2];
   
-  pCVar7 = ClActiveClient::GetClient(param_1);
+  pCVar7 = ClActiveClient::GetClient(localClientNum);
   if (pCVar7 == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x71e,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
   pdVar4 = DCONST_DVARBOOL_cl_legacyMouseSensitivity;
   if (DCONST_DVARBOOL_cl_legacyMouseSensitivity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2507,15 +2510,15 @@ float __cdecl CL_Input_GetSensitivityScale(LocalClientNum_t param_1)
   if ((pdVar4->current).enabled != false) {
     return (pcVar8->shellshock).sensitivity * pCVar7->cgameFOVSensitivityScale;
   }
-  auVar13 = ZEXT464(0x3f800000);
-  auVar12 = ZEXT1664(auVar13._0_16_);
-  pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-  fVar10 = BG_GetWeaponOrOffhandAdsFrac(pBVar9,&pcVar8->predictedPlayerState);
+  auVar12 = ZEXT464(0x3f800000);
+  auVar11 = ZEXT1664(auVar12._0_16_);
+  weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+  fVar9 = BG_GetWeaponOrOffhandAdsFrac(weaponMap,&pcVar8->predictedPlayerState);
   pdVar4 = DVARBOOL_cl_fovAdsMouseSensitivityScaleImmediately;
   uVar1 = (pcVar8->predictedPlayerState).linkFlags.m_flags[0];
-  bVar2 = auVar13._0_4_ <= fVar10;
-  fVar11 = 0.0;
-  if (fVar10 <= 0.0) {
+  bVar2 = auVar12._0_4_ <= fVar9;
+  fVar10 = 0.0;
+  if (fVar9 <= 0.0) {
 LAB_141a1a912:
     if ((bVar2) || ((uVar1 >> 2 & 1) != 0)) goto LAB_141a1a91c;
   }
@@ -2528,26 +2531,26 @@ LAB_141a1a912:
     Dvar_CheckFrontendServerThread(DVARBOOL_cl_fovAdsMouseSensitivityScaleImmediately);
     if ((pdVar4->current).enabled == false) goto LAB_141a1a912;
 LAB_141a1a91c:
-    auVar3 = vminss_avx(ZEXT416((uint)pCVar7->cgameFOVSensitivityScale),auVar13._0_16_);
-    auVar12 = ZEXT1664(auVar3);
+    auVar3 = vminss_avx(ZEXT416((uint)pCVar7->cgameFOVSensitivityScale),auVar12._0_16_);
+    auVar11 = ZEXT1664(auVar3);
   }
-  iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-  local_res10[0] = fVar11;
-  bVar5 = CL_Input_UseHighLowZoomSensitivity(param_1,local_res10);
-  fVar11 = auVar12._0_4_;
-  if ((!bVar5) || (ABS(local_res10[0] - auVar13._0_4_) <= 0.001)) goto LAB_141a1a9a7;
+  iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
+  local_res10[0] = fVar10;
+  bVar5 = CL_Input_UseHighLowZoomSensitivity(localClientNum,local_res10);
+  fVar10 = auVar11._0_4_;
+  if ((!bVar5) || (ABS(local_res10[0] - auVar12._0_4_) <= 0.001)) goto LAB_141a1a9a7;
   iVar6 = GamerProfile_GetAdsSensitivityMultiplierTiming(iVar6);
-  fVar11 = auVar12._0_4_;
+  fVar10 = auVar11._0_4_;
   if (iVar6 != 0) {
     if (iVar6 != 2) {
-      fVar11 = local_res10[0] * fVar11 * fVar10 + (auVar13._0_4_ - fVar10) * fVar11;
+      fVar10 = local_res10[0] * fVar10 * fVar9 + (auVar12._0_4_ - fVar9) * fVar10;
       goto LAB_141a1a9a7;
     }
     if (!bVar2) goto LAB_141a1a9a7;
   }
-  fVar11 = fVar11 * local_res10[0];
+  fVar10 = fVar10 * local_res10[0];
 LAB_141a1a9a7:
-  return fVar11 * (pcVar8->shellshock).sensitivity * 0.3;
+  return fVar10 * (pcVar8->shellshock).sensitivity * 0.3;
 }
 
 
@@ -2577,7 +2580,7 @@ LAB_141a1a9a7:
 
 void __cdecl
 CL_Input_ApplyVehicleMouseSensitivityMultipliers
-          (LocalClientNum_t param_1,float *param_2,float *param_3)
+          (LocalClientNum_t localClientNum,float *outHorzSensitivity,float *outVertSensitivity)
 
 {
   VehicleType VVar1;
@@ -2585,17 +2588,17 @@ CL_Input_ApplyVehicleMouseSensitivityMultipliers
   CgEntitySystem *pCVar3;
   dvar_t *pdVar4;
   bool bVar5;
-  int iVar6;
-  ClActiveClient *pCVar7;
-  longlong lVar8;
-  VehicleClient *pVVar9;
-  VehicleDef *pVVar10;
-  float fVar11;
-  float fVar12;
+  int controllerIndex;
+  ClActiveClient *pCVar6;
+  longlong lVar7;
+  VehicleClient *veh;
+  VehicleDef *pVVar8;
+  float fVar9;
+  float fVar10;
   
-  pCVar7 = ClActiveClient::GetClient(param_1);
-  lVar8 = (**(code **)(pCVar7->_padding_ + 0x10))(pCVar7);
-  uVar2 = *(ushort *)(lVar8 + 0x9c);
+  pCVar6 = ClActiveClient::GetClient(localClientNum);
+  lVar7 = (**(code **)(pCVar6->_padding_ + 0x10))(pCVar6);
+  uVar2 = *(ushort *)(lVar7 + 0x9c);
   if (uVar2 != 0x7ff) {
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -2604,21 +2607,21 @@ CL_Input_ApplyVehicleMouseSensitivityMultipliers
                          "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                         );
     }
-    if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+    if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    pCVar3 = CgEntitySystem::ms_entitySystemArray[(int)param_1];
+    pCVar3 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
     if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
@@ -2635,42 +2638,42 @@ CL_Input_ApplyVehicleMouseSensitivityMultipliers
                            "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type is not known\n"
                           );
       }
-      if ((uint)CgVehicleSystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgVehicleSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x197,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] == (CgVehicleSystem *)0x0) {
+      if (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x198,
                            ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated vehicle system for localClientNum %d\n"
                           );
       }
-      if (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] == (CgVehicleSystem *)0x0) {
+      if (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x75e,
                            ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
       }
-      pVVar9 = CgVehicleSystem::GetClient
-                         (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1],
-                          pCVar3->m_entities + (short)uVar2);
-      if (pVVar9 == (VehicleClient *)0x0) {
+      veh = CgVehicleSystem::GetClient
+                      (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum],
+                       pCVar3->m_entities + (short)uVar2);
+      if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x760,
                            ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
       }
-      pVVar10 = CgVehicleSystem::GetClientDef(pVVar9);
-      if (pVVar10 == (VehicleDef *)0x0) {
+      pVVar8 = CgVehicleSystem::GetClientDef(veh);
+      if (pVVar8 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x762,
                            ASSERT_TYPE_ASSERT,"(vehDef)","%s");
       }
-      iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-      fVar11 = GamerProfile_GetLandVehicleMouseSensitivityMultiplier(iVar6);
-      fVar12 = GamerProfile_GetAirVehicleMouseSensitivityMultiplier(iVar6);
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+      fVar9 = GamerProfile_GetLandVehicleMouseSensitivityMultiplier(controllerIndex);
+      fVar10 = GamerProfile_GetAirVehicleMouseSensitivityMultiplier(controllerIndex);
       pdVar4 = DVARBOOL_scaledRemoteAnglesKbmEnabled;
       if (DVARBOOL_scaledRemoteAnglesKbmEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2680,21 +2683,21 @@ CL_Input_ApplyVehicleMouseSensitivityMultipliers
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_scaledRemoteAnglesKbmEnabled);
       if ((pdVar4->current).enabled != false) {
-        fVar11 = fVar11 * 0.5;
+        fVar9 = fVar9 * 0.5;
       }
-      VVar1 = pVVar10->type;
+      VVar1 = pVVar8->type;
       if (((VVar1 == VEH_TREADED) || (VVar1 == VEH_ARMOURED)) || (VVar1 == VEH_CAR)) {
-        *param_3 = fVar11 * *param_3;
-        fVar12 = fVar11 * *param_2;
+        *outVertSensitivity = fVar9 * *outVertSensitivity;
+        fVar10 = fVar9 * *outHorzSensitivity;
       }
       else {
         if (VVar1 != VEH_AIRCRAFT) {
           return;
         }
-        *param_3 = fVar12 * *param_3;
-        fVar12 = fVar12 * *param_2;
+        *outVertSensitivity = fVar10 * *outVertSensitivity;
+        fVar10 = fVar10 * *outHorzSensitivity;
       }
-      *param_2 = fVar12;
+      *outHorzSensitivity = fVar10;
     }
   }
   return;
@@ -2709,39 +2712,40 @@ CL_Input_ApplyVehicleMouseSensitivityMultipliers
 
 void __cdecl
 CL_Input_ApplyGeneralMouseSensitivity
-          (LocalClientNum_t param_1,float param_2,float param_3,float *param_4,float *param_5)
+          (LocalClientNum_t localClientNum,float sensitivityX,float sensitivityY,float *outMx,
+          float *outMy)
 
 {
   dvar_t *pdVar1;
-  int iVar2;
+  int controllerIndex;
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
   float local_res10 [2];
   float local_res18 [4];
   
-  if (param_4 == (float *)0x0) {
+  if (outMx == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x78c,
                        ASSERT_TYPE_ASSERT,"(outMx)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (outMy == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x78d,
                        ASSERT_TYPE_ASSERT,"(outMy)","%s");
   }
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  fVar3 = GamerProfile_GetMouseAccel(iVar2);
-  fVar5 = SQRT(*param_5 * *param_5 + *param_4 * *param_4) * (1.0 / (float)frame_msec);
-  fVar3 = fVar5 * fVar3;
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  fVar2 = GamerProfile_GetMouseAccel(controllerIndex);
+  fVar4 = SQRT(*outMy * *outMy + *outMx * *outMx) * (1.0 / (float)frame_msec);
+  fVar2 = fVar4 * fVar2;
   local_res10[0] = 1.0;
   local_res18[0] = 1.0;
-  CG_Utils_GetActiveBindingSetMouseSentitivityFactors(param_1,local_res10,local_res18);
-  fVar4 = CL_Input_GetSensitivityScale(param_1);
-  *param_4 = (param_2 * local_res10[0] + fVar3) * fVar4 * *param_4;
-  *param_5 = (param_3 * local_res18[0] + fVar3) * fVar4 * *param_5;
+  CG_Utils_GetActiveBindingSetMouseSentitivityFactors(localClientNum,local_res10,local_res18);
+  fVar3 = CL_Input_GetSensitivityScale(localClientNum);
+  *outMx = (sensitivityX * local_res10[0] + fVar2) * fVar3 * *outMx;
+  *outMy = (sensitivityY * local_res18[0] + fVar2) * fVar3 * *outMy;
   pdVar1 = DVARBOOL_cl_showmouserate;
-  if (fVar5 != 0.0) {
+  if (fVar4 != 0.0) {
     if (DVARBOOL_cl_showmouserate == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2760,7 +2764,8 @@ CL_Input_ApplyGeneralMouseSensitivity
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ApplyMouseSensitivity(LocalClientNum_t param_1,float *param_2,float *param_3)
+void __cdecl
+CL_Input_ApplyMouseSensitivity(LocalClientNum_t localClientNum,float *outMx,float *outMy)
 
 {
   bool bVar1;
@@ -2769,26 +2774,26 @@ void __cdecl CL_Input_ApplyMouseSensitivity(LocalClientNum_t param_1,float *para
   float local_res10 [2];
   float local_res18 [4];
   
-  if (param_2 == (float *)0x0) {
+  if (outMx == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x7a9,
                        ASSERT_TYPE_ASSERT,"(outMx)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (outMy == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x7aa,
                        ASSERT_TYPE_ASSERT,"(outMy)","%s");
   }
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
   if (!bVar1) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
     fVar3 = GamerProfile_GetMouseHorizontalSensitivity(iVar2);
     local_res18[0] = fVar3;
     local_res10[0] = GamerProfile_GetMouseVerticalSensitivity(iVar2);
     local_res10[0] = local_res10[0] * fVar3;
-    CL_Input_ApplyVehicleMouseSensitivityMultipliers(param_1,local_res18,local_res10);
-    CL_Input_ApplyGeneralMouseSensitivity(param_1,local_res18[0],local_res10[0],param_2,param_3);
+    CL_Input_ApplyVehicleMouseSensitivityMultipliers(localClientNum,local_res18,local_res10);
+    CL_Input_ApplyGeneralMouseSensitivity(localClientNum,local_res18[0],local_res10[0],outMx,outMy);
   }
   return;
 }
@@ -2799,37 +2804,37 @@ void __cdecl CL_Input_ApplyMouseSensitivity(LocalClientNum_t param_1,float *para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_Input_ApplyMouseFlightSensitivity(LocalClientNum_t param_1,float *param_2,float *param_3)
+CL_Input_ApplyMouseFlightSensitivity(LocalClientNum_t localClientNum,float *outMx,float *outMy)
 
 {
+  float sensitivityX;
   float fVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
-  int iVar4;
-  GamerSettingState *pGVar5;
-  undefined1 auVar6 [16];
+  undefined1 auVar2 [16];
+  int controllerIndex;
+  GamerSettingState *pGVar3;
+  undefined1 auVar4 [16];
   
-  if (param_2 == (float *)0x0) {
+  if (outMx == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x7c4,
                        ASSERT_TYPE_ASSERT,"(outMx)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (outMy == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x7c5,
                        ASSERT_TYPE_ASSERT,"(outMy)","%s");
   }
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1);
-  pGVar5 = GamerProfile_GetProfileSettings(iVar4);
-  fVar1 = (pGVar5->config).viewMouseFlightHorzSensitivity;
-  fVar2 = fVar1 * (pGVar5->config).viewMouseFlightVertSensitivity;
-  auVar6._0_4_ = -fVar2;
-  auVar6._4_4_ = 0x80000000;
-  auVar6._8_4_ = 0x80000000;
-  auVar6._12_4_ = 0x80000000;
-  auVar3 = vpcmpeqd_avx(ZEXT116((pGVar5->config).invertPitchGamepad),ZEXT416(0));
-  auVar3 = vblendvps_avx(auVar6,ZEXT416((uint)fVar2),auVar3);
-  CL_Input_ApplyGeneralMouseSensitivity(param_1,fVar1,auVar3._0_4_,param_2,param_3);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  pGVar3 = GamerProfile_GetProfileSettings(controllerIndex);
+  sensitivityX = (pGVar3->config).viewMouseFlightHorzSensitivity;
+  fVar1 = sensitivityX * (pGVar3->config).viewMouseFlightVertSensitivity;
+  auVar4._0_4_ = -fVar1;
+  auVar4._4_4_ = 0x80000000;
+  auVar4._8_4_ = 0x80000000;
+  auVar4._12_4_ = 0x80000000;
+  auVar2 = vpcmpeqd_avx(ZEXT116((pGVar3->config).invertPitchGamepad),ZEXT416(0));
+  auVar2 = vblendvps_avx(auVar4,ZEXT416((uint)fVar1),auVar2);
+  CL_Input_ApplyGeneralMouseSensitivity(localClientNum,sensitivityX,auVar2._0_4_,outMx,outMy);
   return;
 }
 
@@ -2837,7 +2842,7 @@ CL_Input_ApplyMouseFlightSensitivity(LocalClientNum_t param_1,float *param_2,flo
 // 141A1C9D0  CL_Input_LogMouseInputVelocity  (client/cl_input.cpp:2005)
 // global DCONST_DVARBOOL_cl_inputVelocityLogging 150ad8ed8 HighGlobal dvar_t * (8)
 
-void __cdecl CL_Input_LogMouseInputVelocity(float param_1,float param_2,float param_3,float param_4)
+void __cdecl CL_Input_LogMouseInputVelocity(float deltaTime,float mx,float deltaYaw,float yaw)
 
 {
   dvar_t *pdVar1;
@@ -2854,7 +2859,7 @@ void __cdecl CL_Input_LogMouseInputVelocity(float param_1,float param_2,float pa
     Com_Printf(0,"M time:    %.4f\n");
     Com_Printf(0,"M mouseX:\t%.4f\n");
     Com_Printf(0,"M yawDelt: %.4f\n");
-    AngleNormalize360(param_4);
+    AngleNormalize360(yaw);
     Com_Printf(0,"M yaw:     %.4f\n");
   }
   return;
@@ -2865,12 +2870,12 @@ void __cdecl CL_Input_LogMouseInputVelocity(float param_1,float param_2,float pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsMouseWheelScrollingUp(LocalClientNum_t param_1)
+bool __cdecl CL_Input_IsMouseWheelScrollingUp(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   if ((pCVar1 != (ClActiveClient *)0x0) && (0 < pCVar1->mouseWheelDelta)) {
     return true;
   }
@@ -2882,12 +2887,12 @@ bool __cdecl CL_Input_IsMouseWheelScrollingUp(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsMouseWheelScrollingDown(LocalClientNum_t param_1)
+bool __cdecl CL_Input_IsMouseWheelScrollingDown(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   if ((pCVar1 != (ClActiveClient *)0x0) && (pCVar1->mouseWheelDelta < 0)) {
     return true;
   }
@@ -2899,15 +2904,15 @@ bool __cdecl CL_Input_IsMouseWheelScrollingDown(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_HandleMouseWheel(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Input_HandleMouseWheel(LocalClientNum_t localClientNum,int delta)
 
 {
   ClActiveClient *pCVar1;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   if (pCVar1 != (ClActiveClient *)0x0) {
     pCVar1->mouseWheelDeltaSustainTime = 0.2;
-    pCVar1->mouseWheelDelta = param_2;
+    pCVar1->mouseWheelDelta = delta;
   }
   return;
 }
@@ -2917,15 +2922,15 @@ void __cdecl CL_Input_HandleMouseWheel(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_UpdateMouseWheelSustainState(LocalClientNum_t param_1,float param_2)
+void __cdecl CL_Input_UpdateMouseWheelSustainState(LocalClientNum_t localClientNum,float deltaTime)
 
 {
   float fVar1;
   ClActiveClient *pCVar2;
   
-  pCVar2 = ClActiveClient::GetClient(param_1);
+  pCVar2 = ClActiveClient::GetClient(localClientNum);
   if (((pCVar2 != (ClActiveClient *)0x0) && (0.0 < pCVar2->mouseWheelDeltaSustainTime)) &&
-     (fVar1 = pCVar2->mouseWheelDeltaSustainTime - param_2,
+     (fVar1 = pCVar2->mouseWheelDeltaSustainTime - deltaTime,
      pCVar2->mouseWheelDeltaSustainTime = fVar1, fVar1 <= 0.0)) {
     pCVar2->mouseWheelDelta = 0;
   }
@@ -2937,12 +2942,12 @@ void __cdecl CL_Input_UpdateMouseWheelSustainState(LocalClientNum_t param_1,floa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ClearMouseWheelState(LocalClientNum_t param_1)
+void __cdecl CL_Input_ClearMouseWheelState(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *pCVar1;
   
-  pCVar1 = ClActiveClient::GetClient(param_1);
+  pCVar1 = ClActiveClient::GetClient(localClientNum);
   if (pCVar1 != (ClActiveClient *)0x0) {
     pCVar1->mouseWheelDelta = 0;
   }
@@ -2956,14 +2961,15 @@ void __cdecl CL_Input_ClearMouseWheelState(LocalClientNum_t param_1)
 
 void __cdecl
 CL_Input_UpdateCmdButton
-          (LocalClientNum_t param_1,ulong64 *param_2,int param_3,ulong64 param_4,ButtonSet *param_5)
+          (LocalClientNum_t localClientNum,ulong64 *cmdButtons,int kbButton,ulong64 buttonFlag,
+          ButtonSet *outClearButtons)
 
 {
-  if ((g_playersKb[(int)param_1][param_3].active != false) ||
-     (g_playersKb[(int)param_1][param_3].wasPressed != false)) {
-    *param_2 = *param_2 | param_4;
+  if ((g_playersKb[(int)localClientNum][kbButton].active != false) ||
+     (g_playersKb[(int)localClientNum][kbButton].wasPressed != false)) {
+    *cmdButtons = *cmdButtons | buttonFlag;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_5,param_3);
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,kbButton);
   return;
 }
 
@@ -2975,25 +2981,27 @@ CL_Input_UpdateCmdButton
 
 void __cdecl
 CL_Input_UpdateCmdButtonConditionalDelay
-          (LocalClientNum_t param_1,ulong64 *param_2,int param_3,ulong64 param_4,
-          _func___cdecl_bool_LocalClientNum_t_ulong64 *param_5,int param_6,int *param_7)
+          (LocalClientNum_t localClientNum,ulong64 *cmdButtons,int kbButton,ulong64 buttonFlag,
+          _func___cdecl_bool_LocalClientNum_t_ulong64 *cmdConditionFunc,int stickyDurationMs,
+          int *inOutRegisterTime)
 
 {
   uint uVar1;
   bool bVar2;
   int iVar3;
   
-  uVar1 = g_playersKb[(int)param_1][param_3].downtime;
+  uVar1 = g_playersKb[(int)localClientNum][kbButton].downtime;
   iVar3 = com_frameTime - uVar1;
-  if ((g_playersKb[(int)param_1][param_3].active != false) || ((uint)*param_7 < uVar1)) {
-    if ((param_5 == (_func___cdecl_bool_LocalClientNum_t_ulong64 *)0x0) ||
-       (bVar2 = (*param_5)(param_1,*param_2), bVar2)) {
-      *param_2 = *param_2 | param_4;
+  if ((g_playersKb[(int)localClientNum][kbButton].active != false) ||
+     ((uint)*inOutRegisterTime < uVar1)) {
+    if ((cmdConditionFunc == (_func___cdecl_bool_LocalClientNum_t_ulong64 *)0x0) ||
+       (bVar2 = (*cmdConditionFunc)(localClientNum,*cmdButtons), bVar2)) {
+      *cmdButtons = *cmdButtons | buttonFlag;
     }
-    else if (iVar3 < param_6) {
+    else if (iVar3 < stickyDurationMs) {
       return;
     }
-    *param_7 = com_frameTime;
+    *inOutRegisterTime = com_frameTime;
   }
   return;
 }
@@ -3029,7 +3037,8 @@ CL_Input_UpdateCmdButtonConditionalDelay
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CL_Input_UpdateCmdOffHandButtons(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet *param_3)
+CL_Input_UpdateCmdOffHandButtons
+          (LocalClientNum_t localClientNum,usercmd_s *cmd,ButtonSet *outClearButtons)
 
 {
   char cVar1;
@@ -3045,16 +3054,16 @@ CL_Input_UpdateCmdOffHandButtons(LocalClientNum_t param_1,usercmd_s *param_2,But
   longlong lVar11;
   int iVar12;
   
-  if ((g_playersKb[(int)param_1][0x2d].active != false) ||
-     (g_playersKb[(int)param_1][0x2d].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x100000000;
+  if ((g_playersKb[(int)localClientNum][0x2d].active != false) ||
+     (g_playersKb[(int)localClientNum][0x2d].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x100000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x2d);
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x2d);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   iVar12 = (pcVar6->predictedPlayerState).vehicleState.entity;
   bVar4 = Com_GameMode_SupportsFeature(SPECIAL_OFFHAND_SLOT);
   if (bVar4) {
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar4 = GamerProfile_GetGamepadEnabled(iVar5);
     if ((!bVar4) || (iVar12 != 0x7ff)) goto LAB_141a1fc2c;
     bVar4 = true;
@@ -3065,12 +3074,12 @@ LAB_141a1fc2c:
   }
   pdVar3 = DCONST_DVARINT_cl_specialOffhandDelay;
   iVar12 = -1;
-  if ((g_playersKb[(int)param_1][0x41].active == false) &&
-     (g_playersKb[(int)param_1][0x41].wasPressed == false)) {
+  if ((g_playersKb[(int)localClientNum][0x41].active == false) &&
+     (g_playersKb[(int)localClientNum][0x41].wasPressed == false)) {
     bVar10 = 0xff;
   }
   else {
-    bVar10 = (byte)(com_frameTime - g_playersKb[(int)param_1][0x41].downtime >> 0x18);
+    bVar10 = (byte)(com_frameTime - g_playersKb[(int)localClientNum][0x41].downtime >> 0x18);
   }
   uVar9 = 0x1000;
   if (pcVar6->equipSelectInAlt != false) {
@@ -3082,27 +3091,27 @@ LAB_141a1fc2c:
     lVar11 = 0x42;
   }
   if (bVar4) {
-    if ((g_playersKb[(int)param_1][0x17].active == false) &&
-       (g_playersKb[(int)param_1][0x17].wasPressed == false)) {
+    if ((g_playersKb[(int)localClientNum][0x17].active == false) &&
+       (g_playersKb[(int)localClientNum][0x17].wasPressed == false)) {
       iVar5 = -1;
     }
     else {
-      iVar5 = com_frameTime - g_playersKb[(int)param_1][0x17].downtime;
+      iVar5 = com_frameTime - g_playersKb[(int)localClientNum][0x17].downtime;
     }
-    if ((g_playersKb[(int)param_1][lVar11].active != false) ||
-       (g_playersKb[(int)param_1][lVar11].wasPressed != false)) {
-      iVar12 = com_frameTime - g_playersKb[(int)param_1][lVar11].downtime;
+    if ((g_playersKb[(int)localClientNum][lVar11].active != false) ||
+       (g_playersKb[(int)localClientNum][lVar11].wasPressed != false)) {
+      iVar12 = com_frameTime - g_playersKb[(int)localClientNum][lVar11].downtime;
     }
     if ((-1 < iVar5) && (-1 < iVar12)) {
-      param_2->buttons = param_2->buttons | 0x100000000;
-      ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x228))->wasPressed = false;
-      ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x228))->mustRelease = true;
-      g_playersKb[(int)param_1][lVar11].wasPressed = false;
-      g_playersKb[(int)param_1][lVar11].mustRelease = true;
-      pcVar7 = GamerProfile_GetCurrentButtonLayout(param_1);
+      cmd->buttons = cmd->buttons | 0x100000000;
+      ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x228))->wasPressed = false;
+      ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x228))->mustRelease = true;
+      g_playersKb[(int)localClientNum][lVar11].wasPressed = false;
+      g_playersKb[(int)localClientNum][lVar11].mustRelease = true;
+      pcVar7 = GamerProfile_GetCurrentButtonLayout(localClientNum);
       pcVar7 = I_strstr(pcVar7,"buttons_br_ping_lb");
-      pCVar8 = ClActiveClient::GetClient(param_1);
-      iVar12 = CL_Mgr_GetControllerFromClient(param_1);
+      pCVar8 = ClActiveClient::GetClient(localClientNum);
+      iVar12 = CL_Mgr_GetControllerFromClient(localClientNum);
       bVar4 = GamerProfile_GetGamepadEnabled(iVar12);
       if ((bVar4) && (pcVar7 != (char *)0x0)) {
         pCVar8->mustNotActivatePing = true;
@@ -3119,58 +3128,58 @@ LAB_141a1fc2c:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_specialOffhandDelay);
     iVar2 = (pdVar3->current).integer;
-    bVar4 = g_playersKb[(int)param_1][0x17].mustRelease;
+    bVar4 = g_playersKb[(int)localClientNum][0x17].mustRelease;
     if (bVar10 != 0) {
       if ((bVar4 != false) || (iVar5 <= iVar2)) goto LAB_141a1ff30;
-      if (g_playersKb[(int)param_1][0x17].active == false) {
-        cVar1 = g_playersKb[(int)param_1][0x17].wasPressed;
+      if (g_playersKb[(int)localClientNum][0x17].active == false) {
+        cVar1 = g_playersKb[(int)localClientNum][0x17].wasPressed;
         goto joined_r0x000141a1fed0;
       }
       goto LAB_141a1fe2e;
     }
     if ((bVar4 != false) || (iVar5 <= iVar2)) {
-      if ((g_playersKb[(int)param_1][lVar11].mustRelease == false) && (iVar2 < iVar12)) {
-        CL_Input_UpdateCmdButton(param_1,&param_2->buttons,(int)lVar11,0x2000,param_3);
+      if ((g_playersKb[(int)localClientNum][lVar11].mustRelease == false) && (iVar2 < iVar12)) {
+        CL_Input_UpdateCmdButton(localClientNum,&cmd->buttons,(int)lVar11,0x2000,outClearButtons);
       }
       goto LAB_141a1ff30;
     }
-    if ((g_playersKb[(int)param_1][0x17].active != false) ||
-       (g_playersKb[(int)param_1][0x17].wasPressed != false)) {
-      param_2->buttons = param_2->buttons | 0x1000;
+    if ((g_playersKb[(int)localClientNum][0x17].active != false) ||
+       (g_playersKb[(int)localClientNum][0x17].wasPressed != false)) {
+      cmd->buttons = cmd->buttons | 0x1000;
     }
     uVar9 = 0x17;
   }
   else {
-    bVar4 = g_playersKb[(int)param_1][0x17].active;
+    bVar4 = g_playersKb[(int)localClientNum][0x17].active;
     if (bVar10 == 0) {
-      if ((bVar4 != false) || (g_playersKb[(int)param_1][0x17].wasPressed != false)) {
-        param_2->buttons = param_2->buttons | 0x1000;
+      if ((bVar4 != false) || (g_playersKb[(int)localClientNum][0x17].wasPressed != false)) {
+        cmd->buttons = cmd->buttons | 0x1000;
       }
-      bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x17);
-      if ((g_playersKb[(int)param_1][0x18].active != false) ||
-         (g_playersKb[(int)param_1][0x18].wasPressed != false)) {
-        param_2->buttons = param_2->buttons | 0x2000;
+      bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x17);
+      if ((g_playersKb[(int)localClientNum][0x18].active != false) ||
+         (g_playersKb[(int)localClientNum][0x18].wasPressed != false)) {
+        cmd->buttons = cmd->buttons | 0x2000;
       }
       uVar9 = 0x18;
     }
     else {
       if (bVar4 == false) {
-        cVar1 = g_playersKb[(int)param_1][0x17].wasPressed;
+        cVar1 = g_playersKb[(int)localClientNum][0x17].wasPressed;
 joined_r0x000141a1fed0:
         if (cVar1 != '\0') goto LAB_141a1fe2e;
       }
       else {
 LAB_141a1fe2e:
-        param_2->buttons = param_2->buttons | (ulonglong)uVar9;
+        cmd->buttons = cmd->buttons | (ulonglong)uVar9;
       }
-      bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x17);
+      bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x17);
       uVar9 = 0x17;
     }
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,uVar9);
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,uVar9);
 LAB_141a1ff30:
-  *(uint *)&param_3->field_0x8 = *(uint *)&param_3->field_0x8 | 0x60000000;
-  CL_GameInterface_Input_UpdateCmdOffHandButtons(param_1,param_2);
+  *(uint *)&outClearButtons->field_0x8 = *(uint *)&outClearButtons->field_0x8 | 0x60000000;
+  CL_GameInterface_Input_UpdateCmdOffHandButtons(localClientNum,cmd);
   return;
 }
 
@@ -3179,12 +3188,12 @@ LAB_141a1ff30:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_UpdateCmdBreathButton(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_UpdateCmdBreathButton(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
-  if ((g_playersKb[(int)param_1][0x14].active != false) ||
-     (g_playersKb[(int)param_1][0x14].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x800;
+  if ((g_playersKb[(int)localClientNum][0x14].active != false) ||
+     (g_playersKb[(int)localClientNum][0x14].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x800;
   }
   return;
 }
@@ -3217,152 +3226,153 @@ void __cdecl CL_Input_UpdateCmdBreathButton(LocalClientNum_t param_1,usercmd_s *
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Input_CmdButtons(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet *param_3)
+void __cdecl
+CL_Input_CmdButtons(LocalClientNum_t localClientNum,usercmd_s *cmd,ButtonSet *outClearButtons)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  uint uVar3;
+  uint pos;
   
-  if ((g_playersKb[(int)param_1][0x13].active != false) ||
-     (g_playersKb[(int)param_1][0x13].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 1;
+  if ((g_playersKb[(int)localClientNum][0x13].active != false) ||
+     (g_playersKb[(int)localClientNum][0x13].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 1;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x13);
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x13);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = BG_Skydive_CanThirdPersonCam(&pcVar2->predictedPlayerState);
   if (bVar1) {
-    if ((g_playersKb[(int)param_1][0x18].active != false) ||
-       (g_playersKb[(int)param_1][0x18].wasPressed != false)) {
-      param_2->buttons = param_2->buttons | 0x100000;
+    if ((g_playersKb[(int)localClientNum][0x18].active != false) ||
+       (g_playersKb[(int)localClientNum][0x18].wasPressed != false)) {
+      cmd->buttons = cmd->buttons | 0x100000;
     }
-    bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x18);
-    if ((g_playersKb[(int)param_1][0x41].active != false) ||
-       (g_playersKb[(int)param_1][0x41].wasPressed != false)) {
-      param_2->buttons = param_2->buttons | 0x100000;
+    bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x18);
+    if ((g_playersKb[(int)localClientNum][0x41].active != false) ||
+       (g_playersKb[(int)localClientNum][0x41].wasPressed != false)) {
+      cmd->buttons = cmd->buttons | 0x100000;
     }
-    bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x41);
+    bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x41);
   }
-  if ((g_playersKb[(int)param_1][0x15].active != false) ||
-     (g_playersKb[(int)param_1][0x15].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x2000000;
+  if ((g_playersKb[(int)localClientNum][0x15].active != false) ||
+     (g_playersKb[(int)localClientNum][0x15].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x2000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x15);
-  if ((g_playersKb[(int)param_1][0x16].active != false) ||
-     (g_playersKb[(int)param_1][0x16].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x200000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x15);
+  if ((g_playersKb[(int)localClientNum][0x16].active != false) ||
+     (g_playersKb[(int)localClientNum][0x16].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x200000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x16);
-  if ((g_playersKb[(int)param_1][0x19].active != false) ||
-     (g_playersKb[(int)param_1][0x19].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 4;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x16);
+  if ((g_playersKb[(int)localClientNum][0x19].active != false) ||
+     (g_playersKb[(int)localClientNum][0x19].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 4;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x19);
-  if ((g_playersKb[(int)param_1][0x1a].active != false) ||
-     (g_playersKb[(int)param_1][0x1a].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 8;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x19);
+  if ((g_playersKb[(int)localClientNum][0x1a].active != false) ||
+     (g_playersKb[(int)localClientNum][0x1a].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 8;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x1a);
-  if ((g_playersKb[(int)param_1][0x1b].active != false) ||
-     (g_playersKb[(int)param_1][0x1b].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x10;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x1a);
+  if ((g_playersKb[(int)localClientNum][0x1b].active != false) ||
+     (g_playersKb[(int)localClientNum][0x1b].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x10;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x1b);
-  if ((g_playersKb[(int)param_1][0x1c].active != false) ||
-     (g_playersKb[(int)param_1][0x1c].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x20;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x1b);
+  if ((g_playersKb[(int)localClientNum][0x1c].active != false) ||
+     (g_playersKb[(int)localClientNum][0x1c].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x20;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x1c);
-  if ((g_playersKb[(int)param_1][0x1d].active != false) ||
-     (g_playersKb[(int)param_1][0x1d].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x40;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x1c);
+  if ((g_playersKb[(int)localClientNum][0x1d].active != false) ||
+     (g_playersKb[(int)localClientNum][0x1d].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x40;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x1d);
-  if ((g_playersKb[(int)param_1][0x1e].active != false) ||
-     (g_playersKb[(int)param_1][0x1e].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x80;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x1d);
+  if ((g_playersKb[(int)localClientNum][0x1e].active != false) ||
+     (g_playersKb[(int)localClientNum][0x1e].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x80;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x1e);
-  if ((g_playersKb[(int)param_1][0xd].active != false) ||
-     (g_playersKb[(int)param_1][0xd].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x4000000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x1e);
+  if ((g_playersKb[(int)localClientNum][0xd].active != false) ||
+     (g_playersKb[(int)localClientNum][0xd].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x4000000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0xd);
-  if ((g_playersKb[(int)param_1][10].active != false) ||
-     (g_playersKb[(int)param_1][10].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x100;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0xd);
+  if ((g_playersKb[(int)localClientNum][10].active != false) ||
+     (g_playersKb[(int)localClientNum][10].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x100;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,10);
-  if ((g_playersKb[(int)param_1][0x1f].active != false) ||
-     (g_playersKb[(int)param_1][0x1f].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x20000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,10);
+  if ((g_playersKb[(int)localClientNum][0x1f].active != false) ||
+     (g_playersKb[(int)localClientNum][0x1f].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x20000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x1f);
-  if ((g_playersKb[(int)param_1][0x29].active != false) ||
-     (g_playersKb[(int)param_1][0x29].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x40000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x1f);
+  if ((g_playersKb[(int)localClientNum][0x29].active != false) ||
+     (g_playersKb[(int)localClientNum][0x29].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x40000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x29);
-  if ((g_playersKb[(int)param_1][0x2a].active != false) ||
-     (g_playersKb[(int)param_1][0x2a].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x10000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x29);
+  if ((g_playersKb[(int)localClientNum][0x2a].active != false) ||
+     (g_playersKb[(int)localClientNum][0x2a].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x10000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x2a);
-  if ((g_playersKb[(int)param_1][0x2f].active != false) ||
-     (g_playersKb[(int)param_1][0x2f].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x1000000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x2a);
+  if ((g_playersKb[(int)localClientNum][0x2f].active != false) ||
+     (g_playersKb[(int)localClientNum][0x2f].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x1000000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x2f);
-  if ((g_playersKb[(int)param_1][0x39].active != false) ||
-     (g_playersKb[(int)param_1][0x39].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x80000000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x2f);
+  if ((g_playersKb[(int)localClientNum][0x39].active != false) ||
+     (g_playersKb[(int)localClientNum][0x39].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x80000000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x39);
-  if ((g_playersKb[(int)param_1][0x21].active != false) ||
-     (g_playersKb[(int)param_1][0x21].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x800000000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x39);
+  if ((g_playersKb[(int)localClientNum][0x21].active != false) ||
+     (g_playersKb[(int)localClientNum][0x21].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x800000000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x21);
-  if ((g_playersKb[(int)param_1][0x33].active != false) ||
-     (g_playersKb[(int)param_1][0x33].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x10000000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x21);
+  if ((g_playersKb[(int)localClientNum][0x33].active != false) ||
+     (g_playersKb[(int)localClientNum][0x33].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x10000000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x33);
-  if ((g_playersKb[(int)param_1][0x34].active != false) ||
-     (g_playersKb[(int)param_1][0x34].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x20000000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x33);
+  if ((g_playersKb[(int)localClientNum][0x34].active != false) ||
+     (g_playersKb[(int)localClientNum][0x34].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x20000000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x34);
-  if ((g_playersKb[(int)param_1][0x38].active != false) ||
-     (g_playersKb[(int)param_1][0x38].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x20000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x34);
+  if ((g_playersKb[(int)localClientNum][0x38].active != false) ||
+     (g_playersKb[(int)localClientNum][0x38].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x20000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x38);
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x38);
   if (pcVar2->inKillCam == 0) {
-    if ((g_playersKb[(int)param_1][0x30].active != false) ||
-       (g_playersKb[(int)param_1][0x30].wasPressed != false)) {
-      param_2->buttons = param_2->buttons | 0x40000000000;
+    if ((g_playersKb[(int)localClientNum][0x30].active != false) ||
+       (g_playersKb[(int)localClientNum][0x30].wasPressed != false)) {
+      cmd->buttons = cmd->buttons | 0x40000000000;
     }
-    uVar3 = 0x30;
+    pos = 0x30;
   }
   else {
-    if ((g_playersKb[(int)param_1][0x37].active != false) ||
-       (g_playersKb[(int)param_1][0x37].wasPressed != false)) {
-      param_2->buttons = param_2->buttons | 0x40000000000;
+    if ((g_playersKb[(int)localClientNum][0x37].active != false) ||
+       (g_playersKb[(int)localClientNum][0x37].wasPressed != false)) {
+      cmd->buttons = cmd->buttons | 0x40000000000;
     }
-    uVar3 = 0x37;
+    pos = 0x37;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,uVar3);
-  CL_Input_UpdateCmdOffHandButtons(param_1,param_2,param_3);
-  if ((g_playersKb[(int)param_1][0x14].active != false) ||
-     (g_playersKb[(int)param_1][0x14].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x800;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,pos);
+  CL_Input_UpdateCmdOffHandButtons(localClientNum,cmd,outClearButtons);
+  if ((g_playersKb[(int)localClientNum][0x14].active != false) ||
+     (g_playersKb[(int)localClientNum][0x14].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x800;
   }
-  if ((g_playersKb[(int)param_1][0x32].active != false) ||
-     (g_playersKb[(int)param_1][0x32].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x8000000;
+  if ((g_playersKb[(int)localClientNum][0x32].active != false) ||
+     (g_playersKb[(int)localClientNum][0x32].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x8000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_3,0x32);
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x32);
   return;
 }
 
@@ -3408,8 +3418,8 @@ void __cdecl CL_Input_CmdButtons(LocalClientNum_t param_1,usercmd_s *param_2,But
 
 bool __cdecl
 CL_Input_LocationSelection
-          (LocalClientNum_t param_1,usercmd_s *param_2,float param_3,float param_4,
-          ButtonSet *param_5)
+          (LocalClientNum_t localClientNum,usercmd_s *cmd,float mx,float my,
+          ButtonSet *outClearButtons)
 
 {
   undefined1 auVar1 [16];
@@ -3418,29 +3428,29 @@ CL_Input_LocationSelection
   int iVar4;
   int iVar5;
   CompassType CVar6;
+  cg_t *cgameGlob;
   cg_t *pcVar7;
-  cg_t *pcVar8;
-  PlayerKeyState *pPVar9;
-  CgCompassSystem *pCVar10;
+  PlayerKeyState *pPVar8;
+  CgCompassSystem *pCVar9;
+  PlayerKeyState *pPVar10;
   PlayerKeyState *pPVar11;
-  PlayerKeyState *pPVar12;
-  ulonglong uVar13;
-  char cVar14;
+  ulonglong uVar12;
+  char cVar13;
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  undefined1 auVar21 [16];
+  undefined1 auVar20 [16];
+  float fVar21;
   float fVar22;
-  float fVar23;
-  undefined1 auVar24 [16];
-  undefined1 auVar25 [64];
+  undefined1 auVar23 [16];
+  undefined1 auVar24 [64];
+  float fVar25;
   float fVar26;
-  float fVar27;
-  undefined4 uVar28;
-  undefined1 auVar29 [64];
+  undefined4 uVar27;
+  undefined1 auVar28 [64];
   undefined1 auStackY_188 [32];
   float local_148 [2];
   MouseCursorPos local_140;
@@ -3457,71 +3467,71 @@ CL_Input_LocationSelection
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_148[0] = param_3;
-  local_118 = param_4;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  local_148[0] = mx;
+  local_118 = my;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  local_130 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  local_138 = &pcVar7->predictedPlayerState;
+  local_130 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  local_138 = &cgameGlob->predictedPlayerState;
   bVar3 = BG_IsLocationSelectorActive(local_130,local_138);
   if (!bVar3) {
-    CL_Keys_RemoveCatcher(param_1,-9);
-    bVar3 = CL_Keys_IsCatcherActive(param_1,0x10);
+    CL_Keys_RemoveCatcher(localClientNum,-9);
+    bVar3 = CL_Keys_IsCatcherActive(localClientNum,0x10);
     if (!bVar3) {
       return false;
     }
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  bVar3 = BG_ContextMount_IsActive(&pcVar8->predictedPlayerState);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  bVar3 = BG_ContextMount_IsActive(&pcVar7->predictedPlayerState);
   if (!bVar3) {
-    if (&pcVar8->predictedPlayerState == (playerState_s *)0x0) {
+    if (&pcVar7->predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x979,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
     bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagInternal(&(pcVar8->predictedPlayerState).otherFlags,ACTIVE,0x20);
+            TestFlagInternal(&(pcVar7->predictedPlayerState).otherFlags,ACTIVE,0x20);
     if (!bVar3) {
-      CL_Input_AddCurrentStanceToCmd(param_1,param_2);
+      CL_Input_AddCurrentStanceToCmd(localClientNum,cmd);
     }
   }
-  uVar28 = (pcVar7->compassMapWorldSize).v[0] / (pcVar7->compassMapWorldSize).v[1];
-  fVar19 = (float)pcVar7->frametime * 0.001;
-  local_120.v[0] = (float)uVar28;
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+  uVar27 = (cgameGlob->compassMapWorldSize).v[0] / (cgameGlob->compassMapWorldSize).v[1];
+  fVar18 = (float)cgameGlob->frametime * 0.001;
+  local_120.v[0] = (float)uVar27;
+  iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar3 = GamerProfile_GetGamepadEnabled(iVar4);
-  fVar27 = 0.5;
-  auVar25 = ZEXT464(0x3f800000);
-  fVar23 = 0.0;
+  fVar26 = 0.5;
+  auVar24 = ZEXT464(0x3f800000);
+  fVar22 = 0.0;
   if (bVar3) {
-    pPVar9 = CL_Keys_GetKeyState(param_1);
-    iVar4 = pPVar9->flipSticks;
+    pPVar8 = CL_Keys_GetKeyState(localClientNum);
+    iVar4 = pPVar8->flipSticks;
     if (iVar4 == 1) {
-      local_128.v[0] = CL_GamepadAxisValue(param_1,2);
+      local_128.v[0] = CL_GamepadAxisValue(localClientNum,2);
       iVar5 = 3;
     }
     else {
-      local_128.v[0] = CL_GamepadAxisValue(param_1,0);
+      local_128.v[0] = CL_GamepadAxisValue(localClientNum,0);
       iVar5 = 1;
     }
-    local_128.v[1] = CL_GamepadAxisValue(param_1,iVar5);
-    fVar20 = local_128.v[1] * local_128.v[1] + local_128.v[0] * local_128.v[0];
-    if (auVar25._0_4_ < fVar20) {
-      fVar20 = auVar25._0_4_ / SQRT(fVar20);
-      local_128.v[0] = local_128.v[0] * fVar20;
-      local_128.v[1] = local_128.v[1] * fVar20;
+    local_128.v[1] = CL_GamepadAxisValue(localClientNum,iVar5);
+    fVar19 = local_128.v[1] * local_128.v[1] + local_128.v[0] * local_128.v[0];
+    if (auVar24._0_4_ < fVar19) {
+      fVar19 = auVar24._0_4_ / SQRT(fVar19);
+      local_128.v[0] = local_128.v[0] * fVar19;
+      local_128.v[1] = local_128.v[1] * fVar19;
     }
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    fVar20 = GamerProfile_GetLocationSelectorCursorGamepadSpeedMultiplier(iVar5);
-    pCVar10 = CgCompassSystem::GetCompassSystem(param_1);
-    if ((pCVar10 != (CgCompassSystem *)0x0) &&
-       (CVar6 = CgCompassSystem::GetCurrentCompassType(pCVar10), CVar6 == COMPASS_TYPE_TACMAP)) {
-      fVar15 = CgCompassSystem::GetCurrentCompassZoomLevel(pCVar10);
-      fVar20 = fVar20 * fVar15 * 2.0;
+    iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
+    fVar19 = GamerProfile_GetLocationSelectorCursorGamepadSpeedMultiplier(iVar5);
+    pCVar9 = CgCompassSystem::GetCompassSystem(localClientNum);
+    if ((pCVar9 != (CgCompassSystem *)0x0) &&
+       (CVar6 = CgCompassSystem::GetCurrentCompassType(pCVar9), CVar6 == COMPASS_TYPE_TACMAP)) {
+      fVar14 = CgCompassSystem::GetCurrentCompassZoomLevel(pCVar9);
+      fVar19 = fVar19 * fVar14 * 2.0;
     }
     pdVar2 = DVARFLT_cg_mapLocationSelectionCursorSpeed;
     if (DVARFLT_cg_mapLocationSelectionCursorSpeed == (dvar_t *)0x0) {
@@ -3530,9 +3540,9 @@ CL_Input_LocationSelection
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_mapLocationSelectionCursorSpeed);
-    (pcVar7->locationSelectorCursor).v[0] =
-         local_128.v[0] * (pdVar2->current).value * fVar19 * fVar20 +
-         (pcVar7->locationSelectorCursor).v[0];
+    (cgameGlob->locationSelectorCursor).v[0] =
+         local_128.v[0] * (pdVar2->current).value * fVar18 * fVar19 +
+         (cgameGlob->locationSelectorCursor).v[0];
     pdVar2 = DVARFLT_cg_mapLocationSelectionCursorSpeed;
     if (DVARFLT_cg_mapLocationSelectionCursorSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3540,28 +3550,28 @@ CL_Input_LocationSelection
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_mapLocationSelectionCursorSpeed);
-    (pcVar7->locationSelectorCursor).v[1] =
-         (pcVar7->locationSelectorCursor).v[1] -
-         local_128.v[1] * (pdVar2->current).value * fVar19 * (float)uVar28 * fVar20;
-    if (((uint)(int)(pcVar7->predictedPlayerState).locationSelectionInfo >> 2 & 1) != 0) {
+    (cgameGlob->locationSelectorCursor).v[1] =
+         (cgameGlob->locationSelectorCursor).v[1] -
+         local_128.v[1] * (pdVar2->current).value * fVar18 * (float)uVar27 * fVar19;
+    if (((uint)(int)(cgameGlob->predictedPlayerState).locationSelectionInfo >> 2 & 1) != 0) {
       if (iVar4 == 1) {
-        local_128.v[0] = CL_GamepadAxisValue(param_1,1);
+        local_128.v[0] = CL_GamepadAxisValue(localClientNum,1);
         iVar4 = 0;
       }
       else {
-        local_128.v[0] = CL_GamepadAxisValue(param_1,3);
+        local_128.v[0] = CL_GamepadAxisValue(localClientNum,3);
         iVar4 = 2;
       }
-      fVar20 = CL_GamepadAxisValue(param_1,iVar4);
+      fVar19 = CL_GamepadAxisValue(localClientNum,iVar4);
       pdVar2 = DCONST_DVARFLT_cl_dirSelMinStickThreshold;
-      fVar20 = -fVar20;
-      auVar24 = ZEXT416((uint)SQRT(fVar20 * fVar20 + local_128.v[0] * local_128.v[0]));
-      auVar29 = ZEXT1664(auVar24);
-      auVar21 = vcmpss_avx(auVar24,ZEXT416(0x80000000),2);
-      auVar21 = vblendvps_avx(auVar24,auVar25._0_16_,auVar21);
-      fVar15 = auVar25._0_4_ / auVar21._0_4_;
-      local_128.v[0] = local_128.v[0] * fVar15;
-      local_128.v[1] = fVar20 * fVar15;
+      fVar19 = -fVar19;
+      auVar23 = ZEXT416((uint)SQRT(fVar19 * fVar19 + local_128.v[0] * local_128.v[0]));
+      auVar28 = ZEXT1664(auVar23);
+      auVar20 = vcmpss_avx(auVar23,ZEXT416(0x80000000),2);
+      auVar20 = vblendvps_avx(auVar23,auVar24._0_16_,auVar20);
+      fVar14 = auVar24._0_4_ / auVar20._0_4_;
+      local_128.v[0] = local_128.v[0] * fVar14;
+      local_128.v[1] = fVar19 * fVar14;
       if (DCONST_DVARFLT_cl_dirSelMinStickThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3569,72 +3579,72 @@ CL_Input_LocationSelection
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_dirSelMinStickThreshold);
-      fVar20 = (pdVar2->current).value;
-      param_4 = local_118;
-      if (fVar20 < auVar29._0_4_) {
-        fVar15 = Dvar_GetFloat_Internal_DebugName
+      fVar19 = (pdVar2->current).value;
+      my = local_118;
+      if (fVar19 < auVar28._0_4_) {
+        fVar14 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_cl_dirSelConvergeTimeGross,"cl_dirSelConvergeTimeGross");
-        fVar16 = Dvar_GetFloat_Internal_DebugName
+        fVar15 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_cl_dirSelConvergeTimePrecise,
                             "cl_dirSelConvergeTimePrecise");
-        fVar17 = Dvar_GetFloat_Internal_DebugName
+        fVar16 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_cl_dirSelPreciseOuterAngle,"cl_dirSelPreciseOuterAngle");
-        fVar18 = Dvar_GetFloat_Internal_DebugName
+        fVar17 = Dvar_GetFloat_Internal_DebugName
                            (DCONST_DVARFLT_cl_dirSelPreciseInnerAngle,"cl_dirSelPreciseInnerAngle");
-        if (auVar25._0_4_ <= fVar20) {
+        if (auVar24._0_4_ <= fVar19) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x9a4,
                              ASSERT_TYPE_ASSERT,"(1.0f - minStickThreshold > 0.0f)","%s");
         }
-        local_140.x = (int)((auVar29._0_4_ - fVar20) / (auVar25._0_4_ - fVar20));
-        fVar20 = vectoyaw(&local_128);
-        fVar20 = (fVar20 - pcVar7->locationSelectorAngle) * 0.0027777778;
-        auVar21._4_8_ = SUB128(ZEXT812(0),4);
-        auVar21._0_4_ = fVar20 + fVar27;
-        auVar21._12_4_ = 0;
-        auVar21 = vroundss_avx(ZEXT816(0),auVar21,1);
-        fVar20 = (fVar20 - auVar21._0_4_) * 360.0;
-        fVar26 = ABS(fVar20);
-        fVar22 = fVar15;
-        if ((fVar26 <= fVar17) && (fVar22 = fVar16, fVar18 < fVar26)) {
-          if (fVar17 <= fVar18) {
+        local_140.x = (int)((auVar28._0_4_ - fVar19) / (auVar24._0_4_ - fVar19));
+        fVar19 = vectoyaw(&local_128);
+        fVar19 = (fVar19 - cgameGlob->locationSelectorAngle) * 0.0027777778;
+        auVar20._4_8_ = SUB128(ZEXT812(0),4);
+        auVar20._0_4_ = fVar19 + fVar26;
+        auVar20._12_4_ = 0;
+        auVar20 = vroundss_avx(ZEXT816(0),auVar20,1);
+        fVar19 = (fVar19 - auVar20._0_4_) * 360.0;
+        fVar25 = ABS(fVar19);
+        fVar21 = fVar14;
+        if ((fVar25 <= fVar16) && (fVar21 = fVar15, fVar17 < fVar25)) {
+          if (fVar16 <= fVar17) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x9b4,
                                ASSERT_TYPE_ASSERT,"(preciseOuterAngle > preciseInnerAngle)","%s");
           }
-          if (fVar16 <= fVar15) {
+          if (fVar15 <= fVar14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x9b6,
                                ASSERT_TYPE_ASSERT,"(convergeTimePrecise > convergeTimeGross)","%s");
           }
-          fVar22 = (fVar15 - fVar16) * ((fVar26 - fVar18) / (fVar17 - fVar18)) + fVar16;
+          fVar21 = (fVar14 - fVar15) * ((fVar25 - fVar17) / (fVar16 - fVar17)) + fVar15;
         }
-        if (fVar22 <= fVar23) {
+        if (fVar21 <= fVar22) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x9be,
                              ASSERT_TYPE_ASSERT,"( ( convergenceTime > 0.0f ) )",
                              "( convergenceTime ) = %g");
         }
-        fVar20 = AngleNormalize360(((fVar19 * (float)local_140.x) / fVar22) * fVar20 +
-                                   pcVar7->locationSelectorAngle);
-        pcVar7->locationSelectorAngle = fVar20;
-        uVar28 = local_120.v[0];
-        param_4 = local_118;
-        param_3 = local_148[0];
+        fVar19 = AngleNormalize360(((fVar18 * (float)local_140.x) / fVar21) * fVar19 +
+                                   cgameGlob->locationSelectorAngle);
+        cgameGlob->locationSelectorAngle = fVar19;
+        uVar27 = local_120.v[0];
+        my = local_118;
+        mx = local_148[0];
       }
     }
   }
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar3 = GamerProfile_GetGamepadEnabled(iVar4);
-  fVar20 = 0.1;
+  fVar19 = 0.1;
   if (!bVar3) {
-    iVar4 = CL_Mgr_GetControllerFromClient(param_1);
-    fVar15 = GamerProfile_GetLocationSelectorCursorMouseSpeedMultiplier(iVar4);
-    pCVar10 = CgCompassSystem::GetCompassSystem(param_1);
-    if ((pCVar10 == (CgCompassSystem *)0x0) ||
-       (CVar6 = CgCompassSystem::GetCurrentCompassType(pCVar10), CVar6 != COMPASS_TYPE_TACMAP)) {
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    fVar14 = GamerProfile_GetLocationSelectorCursorMouseSpeedMultiplier(iVar4);
+    pCVar9 = CgCompassSystem::GetCompassSystem(localClientNum);
+    if ((pCVar9 == (CgCompassSystem *)0x0) ||
+       (CVar6 = CgCompassSystem::GetCurrentCompassType(pCVar9), CVar6 != COMPASS_TYPE_TACMAP)) {
       pdVar2 = DVARFLT_cg_mapLocationSelectionCursorSpeedMouse;
-      cVar14 = (pcVar7->predictedPlayerState).locationSelectionInfo;
+      cVar13 = (cgameGlob->predictedPlayerState).locationSelectionInfo;
       if (DVARFLT_cg_mapLocationSelectionCursorSpeedMouse == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3642,139 +3652,142 @@ CL_Input_LocationSelection
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cg_mapLocationSelectionCursorSpeedMouse);
-      fVar16 = (pdVar2->current).value;
-      if ((((uint)(int)cVar14 >> 2 & 1) == 0) ||
-         (iVar4 = CL_Keys_IsKeyDown(param_1,0xbc), iVar4 == 0)) {
-        (pcVar7->locationSelectorCursor).v[0] =
-             fVar16 * param_3 * fVar19 * fVar20 * fVar15 + (pcVar7->locationSelectorCursor).v[0];
-        (pcVar7->locationSelectorCursor).v[1] =
-             fVar16 * param_4 * fVar19 * fVar20 * fVar15 + (pcVar7->locationSelectorCursor).v[1];
-        (pcVar7->locationSelectorAngleLocation).v[0] = (pcVar7->locationSelectorCursor).v[0];
-        (pcVar7->locationSelectorAngleLocation).v[1] = (pcVar7->locationSelectorCursor).v[1];
+      fVar15 = (pdVar2->current).value;
+      if ((((uint)(int)cVar13 >> 2 & 1) == 0) ||
+         (iVar4 = CL_Keys_IsKeyDown(localClientNum,0xbc), iVar4 == 0)) {
+        (cgameGlob->locationSelectorCursor).v[0] =
+             fVar15 * mx * fVar18 * fVar19 * fVar14 + (cgameGlob->locationSelectorCursor).v[0];
+        (cgameGlob->locationSelectorCursor).v[1] =
+             fVar15 * my * fVar18 * fVar19 * fVar14 + (cgameGlob->locationSelectorCursor).v[1];
+        (cgameGlob->locationSelectorAngleLocation).v[0] = (cgameGlob->locationSelectorCursor).v[0];
+        (cgameGlob->locationSelectorAngleLocation).v[1] = (cgameGlob->locationSelectorCursor).v[1];
       }
       else {
-        (pcVar7->locationSelectorAngleLocation).v[0] =
-             fVar16 * param_3 * fVar19 * fVar20 * fVar15 +
-             (pcVar7->locationSelectorAngleLocation).v[0];
-        (pcVar7->locationSelectorAngleLocation).v[1] =
-             (float)uVar28 * param_4 * fVar16 * fVar19 * fVar20 * fVar15 +
-             (pcVar7->locationSelectorAngleLocation).v[1];
+        (cgameGlob->locationSelectorAngleLocation).v[0] =
+             fVar15 * mx * fVar18 * fVar19 * fVar14 +
+             (cgameGlob->locationSelectorAngleLocation).v[0];
+        (cgameGlob->locationSelectorAngleLocation).v[1] =
+             (float)uVar27 * my * fVar15 * fVar18 * fVar19 * fVar14 +
+             (cgameGlob->locationSelectorAngleLocation).v[1];
         local_110.v[0] =
-             (pcVar7->locationSelectorCursor).v[1] - (pcVar7->locationSelectorAngleLocation).v[1];
+             (cgameGlob->locationSelectorCursor).v[1] -
+             (cgameGlob->locationSelectorAngleLocation).v[1];
         local_110.v[1] =
-             (pcVar7->locationSelectorCursor).v[0] - (pcVar7->locationSelectorAngleLocation).v[0];
-        fVar19 = vectoyaw(&local_110);
-        fVar19 = AngleNormalize360(fVar19);
-        pcVar7->locationSelectorAngle = fVar19;
+             (cgameGlob->locationSelectorCursor).v[0] -
+             (cgameGlob->locationSelectorAngleLocation).v[0];
+        fVar18 = vectoyaw(&local_110);
+        fVar18 = AngleNormalize360(fVar18);
+        cgameGlob->locationSelectorAngle = fVar18;
       }
     }
     else {
-      iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
       IN_GetCursorPos(iVar4,&local_140);
-      CgCompassSystem::getTacmapMapRectangle(pCVar10,&local_f8);
-      CgCompassSystem::GetTacmapMapCenter(pCVar10);
-      fVar19 = CgCompassSystem::GetCurrentCompassZoomLevel(pCVar10);
-      if ((local_f8.w != fVar23) && (local_f8.h != fVar23)) {
-        auVar21 = vcvtdq2ps_avx(ZEXT416((uint)local_140.x));
-        auVar24 = vcvtdq2ps_avx(ZEXT416((uint)local_140.y));
-        (pcVar7->locationSelectorCursor).v[0] =
-             (((auVar21._0_4_ - local_f8.x) - local_f8.w * fVar27) * fVar19) / local_f8.w +
+      CgCompassSystem::getTacmapMapRectangle(pCVar9,&local_f8);
+      CgCompassSystem::GetTacmapMapCenter(pCVar9);
+      fVar18 = CgCompassSystem::GetCurrentCompassZoomLevel(pCVar9);
+      if ((local_f8.w != fVar22) && (local_f8.h != fVar22)) {
+        auVar20 = vcvtdq2ps_avx(ZEXT416((uint)local_140.x));
+        auVar23 = vcvtdq2ps_avx(ZEXT416((uint)local_140.y));
+        (cgameGlob->locationSelectorCursor).v[0] =
+             (((auVar20._0_4_ - local_f8.x) - local_f8.w * fVar26) * fVar18) / local_f8.w +
              local_118;
-        (pcVar7->locationSelectorCursor).v[1] =
-             (((auVar24._0_4_ - local_f8.y) - local_f8.h * fVar27) * fVar19) / local_f8.h +
+        (cgameGlob->locationSelectorCursor).v[1] =
+             (((auVar23._0_4_ - local_f8.y) - local_f8.h * fVar26) * fVar18) / local_f8.h +
              local_114;
       }
     }
-    fVar19 = I_fclamp((pcVar7->locationSelectorAngleLocation).v[0],0.0,auVar25._0_4_);
-    (pcVar7->locationSelectorAngleLocation).v[0] = fVar19;
-    fVar19 = I_fclamp((pcVar7->locationSelectorAngleLocation).v[1],0.0,auVar25._0_4_);
-    (pcVar7->locationSelectorAngleLocation).v[1] = fVar19;
+    fVar18 = I_fclamp((cgameGlob->locationSelectorAngleLocation).v[0],0.0,auVar24._0_4_);
+    (cgameGlob->locationSelectorAngleLocation).v[0] = fVar18;
+    fVar18 = I_fclamp((cgameGlob->locationSelectorAngleLocation).v[1],0.0,auVar24._0_4_);
+    (cgameGlob->locationSelectorAngleLocation).v[1] = fVar18;
   }
-  fVar19 = I_fclamp((pcVar7->locationSelectorCursor).v[0],0.0,auVar25._0_4_);
-  (pcVar7->locationSelectorCursor).v[0] = fVar19;
-  fVar19 = I_fclamp((pcVar7->locationSelectorCursor).v[1],0.0,auVar25._0_4_);
-  (pcVar7->locationSelectorCursor).v[1] = fVar19;
-  fVar19 = I_fclamp(pcVar7->locationSelectorAngle,0.0,360.0);
-  fVar15 = 255.0;
-  fVar16 = 0.7083333;
-  pcVar7->locationSelectorAngle = fVar19;
-  auVar24._0_12_ = ZEXT812(0);
-  auVar24._12_4_ = 0;
-  auVar25 = ZEXT1664(auVar24);
-  auVar21 = vroundss_avx(auVar24,ZEXT416((uint)((pcVar7->locationSelectorCursor).v[0] * 255.0 +
-                                               fVar27)),1);
-  param_2->mlgSelectedLoc[0] = (char)(int)auVar21._0_4_ + -0x80;
-  auVar21 = vroundss_avx(auVar24,ZEXT416((uint)((pcVar7->locationSelectorCursor).v[1] * 255.0 +
-                                               fVar27)),1);
-  param_2->mlgSelectedLoc[1] = (char)(int)auVar21._0_4_ + -0x80;
-  auVar21 = vroundss_avx(auVar24,ZEXT416((uint)(pcVar7->locationSelectorAngle * 0.7083333 + fVar27))
-                         ,1);
-  param_2->mlgSelectedAngle = (char)(int)auVar21._0_4_ + -0x80;
-  pPVar9 = CL_Keys_GetKeyState(param_1);
-  pPVar11 = CL_Keys_GetKeyState(param_1);
-  pPVar12 = CL_Keys_GetKeyState(param_1);
-  if ((pPVar11->overrideLocSelInputState != LOC_SEL_INPUT_NONE) || (pPVar12->overrideIsMaster != 0))
+  fVar18 = I_fclamp((cgameGlob->locationSelectorCursor).v[0],0.0,auVar24._0_4_);
+  (cgameGlob->locationSelectorCursor).v[0] = fVar18;
+  fVar18 = I_fclamp((cgameGlob->locationSelectorCursor).v[1],0.0,auVar24._0_4_);
+  (cgameGlob->locationSelectorCursor).v[1] = fVar18;
+  fVar18 = I_fclamp(cgameGlob->locationSelectorAngle,0.0,360.0);
+  fVar14 = 255.0;
+  fVar15 = 0.7083333;
+  cgameGlob->locationSelectorAngle = fVar18;
+  auVar23._0_12_ = ZEXT812(0);
+  auVar23._12_4_ = 0;
+  auVar24 = ZEXT1664(auVar23);
+  auVar20 = vroundss_avx(auVar23,ZEXT416((uint)((cgameGlob->locationSelectorCursor).v[0] * 255.0 +
+                                               fVar26)),1);
+  cmd->mlgSelectedLoc[0] = (char)(int)auVar20._0_4_ + -0x80;
+  auVar20 = vroundss_avx(auVar23,ZEXT416((uint)((cgameGlob->locationSelectorCursor).v[1] * 255.0 +
+                                               fVar26)),1);
+  cmd->mlgSelectedLoc[1] = (char)(int)auVar20._0_4_ + -0x80;
+  auVar20 = vroundss_avx(auVar23,ZEXT416((uint)(cgameGlob->locationSelectorAngle * 0.7083333 +
+                                               fVar26)),1);
+  cmd->mlgSelectedAngle = (char)(int)auVar20._0_4_ + -0x80;
+  pPVar8 = CL_Keys_GetKeyState(localClientNum);
+  pPVar10 = CL_Keys_GetKeyState(localClientNum);
+  pPVar11 = CL_Keys_GetKeyState(localClientNum);
+  if ((pPVar10->overrideLocSelInputState != LOC_SEL_INPUT_NONE) || (pPVar11->overrideIsMaster != 0))
   {
-    pPVar9->locSelInputState = pPVar11->overrideLocSelInputState;
+    pPVar8->locSelInputState = pPVar10->overrideLocSelInputState;
   }
-  if (pPVar9->locSelInputState - LOC_SEL_INPUT_CONFIRM < 2) {
-    local_120.v[0] = (pcVar7->locationSelectorCursor).v[0];
-    local_120.v[1] = (pcVar7->locationSelectorCursor).v[1];
-    pCVar10 = CgCompassSystem::GetCompassSystem(param_1);
-    CVar6 = CgCompassSystem::GetCurrentCompassType(pCVar10);
+  if (pPVar8->locSelInputState - LOC_SEL_INPUT_CONFIRM < 2) {
+    local_120.v[0] = (cgameGlob->locationSelectorCursor).v[0];
+    local_120.v[1] = (cgameGlob->locationSelectorCursor).v[1];
+    pCVar9 = CgCompassSystem::GetCompassSystem(localClientNum);
+    CVar6 = CgCompassSystem::GetCurrentCompassType(pCVar9);
     if (CVar6 == COMPASS_TYPE_PARTIAL) {
-      CgCompassSystem::GetCompassYaw(pCVar10,COMPASS_TYPE_PARTIAL,false,pcVar7,local_148,&local_100)
-      ;
-      fVar23 = (local_148[0] - pcVar7->compassNorthYaw) * 0.0027777778;
-      fVar19 = (float)(**(code **)(pCVar10->_padding_ + 0x48))(pCVar10);
+      CgCompassSystem::GetCompassYaw
+                (pCVar9,COMPASS_TYPE_PARTIAL,false,cgameGlob,local_148,&local_100);
+      fVar22 = (local_148[0] - cgameGlob->compassNorthYaw) * 0.0027777778;
+      fVar18 = (float)(**(code **)(pCVar9->_padding_ + 0x48))(pCVar9);
       CG_CompassPartialToWorld
-                (pcVar7,fVar19,&pcVar7->locationSelectorCursor,&local_100,&local_108,&local_120);
-      auVar21 = vroundss_avx(auVar25._0_16_,ZEXT416((uint)(fVar23 + fVar27)),1);
-      fVar23 = fVar23 - auVar21._0_4_;
+                (cgameGlob,fVar18,&cgameGlob->locationSelectorCursor,&local_100,&local_108,
+                 &local_120);
+      auVar20 = vroundss_avx(auVar24._0_16_,ZEXT416((uint)(fVar22 + fVar26)),1);
+      fVar22 = fVar22 - auVar20._0_4_;
     }
     else {
-      CG_CompassFullToWorld(pcVar7,&pcVar7->locationSelectorCursor,&local_108);
+      CG_CompassFullToWorld(cgameGlob,&cgameGlob->locationSelectorCursor,&local_108);
     }
     bVar3 = TopDownMapData_CanUseKillstreakAtPosition(&local_108);
     if ((!bVar3) &&
-       (((uint)(int)(pcVar7->predictedPlayerState).locationSelectionInfo >> 1 & 1) != 0))
+       (((uint)(int)(cgameGlob->predictedPlayerState).locationSelectionInfo >> 1 & 1) != 0))
     goto LAB_141a1c5dd;
-    uVar13 = 0x8000000000000000;
-    if (pPVar9->locSelInputState != LOC_SEL_INPUT_CONFIRM_ALT) {
-      uVar13 = 0x4000;
+    uVar12 = 0x8000000000000000;
+    if (pPVar8->locSelInputState != LOC_SEL_INPUT_CONFIRM_ALT) {
+      uVar12 = 0x4000;
     }
-    param_2->buttons = param_2->buttons | uVar13;
-    auVar21 = auVar25._0_16_;
-    if (((pcVar7->predictedPlayerState).locationSelectionInfo & 0xe0U) == 0x80) {
-      auVar24 = vroundss_avx(auVar21,ZEXT416((uint)((local_120.v[0] -
-                                                    (float)(int)(local_120.v[0] * 10.0) * fVar20) *
-                                                    2550.0 + fVar27)),1);
-      param_2->selectedLoc[0] = (char)(int)auVar24._0_4_ + -0x80;
-      auVar21 = vroundss_avx(auVar21,ZEXT416((uint)((local_120.v[1] -
-                                                    (float)(int)(local_120.v[1] * 10.0) * fVar20) *
-                                                    2550.0 + fVar27)),1);
-      param_2->selectedLoc[1] = (char)(int)auVar21._0_4_ + -0x80;
-      cVar14 = (char)(int)(local_120.v[1] * 10.0) * '\n' + (char)(int)(local_120.v[0] * 10.0);
+    cmd->buttons = cmd->buttons | uVar12;
+    auVar20 = auVar24._0_16_;
+    if (((cgameGlob->predictedPlayerState).locationSelectionInfo & 0xe0U) == 0x80) {
+      auVar23 = vroundss_avx(auVar20,ZEXT416((uint)((local_120.v[0] -
+                                                    (float)(int)(local_120.v[0] * 10.0) * fVar19) *
+                                                    2550.0 + fVar26)),1);
+      cmd->selectedLoc[0] = (char)(int)auVar23._0_4_ + -0x80;
+      auVar20 = vroundss_avx(auVar20,ZEXT416((uint)((local_120.v[1] -
+                                                    (float)(int)(local_120.v[1] * 10.0) * fVar19) *
+                                                    2550.0 + fVar26)),1);
+      cmd->selectedLoc[1] = (char)(int)auVar20._0_4_ + -0x80;
+      cVar13 = (char)(int)(local_120.v[1] * 10.0) * '\n' + (char)(int)(local_120.v[0] * 10.0);
     }
     else {
-      auVar24 = vroundss_avx(auVar21,ZEXT416((uint)(fVar15 * local_120.v[0] + fVar27)),1);
-      auVar1 = vroundss_avx(auVar21,ZEXT416((uint)(fVar15 * local_120.v[1] + fVar27)),1);
-      param_2->selectedLoc[0] = (char)(int)auVar24._0_4_ + -0x80;
-      param_2->selectedLoc[1] = (char)(int)auVar1._0_4_ + -0x80;
-      auVar21 = vroundss_avx(auVar21,ZEXT416((uint)(fVar23 * fVar15 +
-                                                    fVar16 * pcVar7->locationSelectorAngle + fVar27)
-                                            ),1);
-      cVar14 = (char)(int)auVar21._0_4_ + -0x80;
+      auVar23 = vroundss_avx(auVar20,ZEXT416((uint)(fVar14 * local_120.v[0] + fVar26)),1);
+      auVar1 = vroundss_avx(auVar20,ZEXT416((uint)(fVar14 * local_120.v[1] + fVar26)),1);
+      cmd->selectedLoc[0] = (char)(int)auVar23._0_4_ + -0x80;
+      cmd->selectedLoc[1] = (char)(int)auVar1._0_4_ + -0x80;
+      auVar20 = vroundss_avx(auVar20,ZEXT416((uint)(fVar22 * fVar14 +
+                                                    fVar15 * cgameGlob->locationSelectorAngle +
+                                                   fVar26)),1);
+      cVar13 = (char)(int)auVar20._0_4_ + -0x80;
     }
-    param_2->selectedAngle = cVar14;
+    cmd->selectedAngle = cVar13;
   }
   else {
-    if (pPVar9->locSelInputState != LOC_SEL_INPUT_CANCEL) goto LAB_141a1c5dd;
-    param_2->buttons = param_2->buttons | 0x8000;
+    if (pPVar8->locSelInputState != LOC_SEL_INPUT_CANCEL) goto LAB_141a1c5dd;
+    cmd->buttons = cmd->buttons | 0x8000;
   }
-  param_5->locationSelectButton = true;
+  outClearButtons->locationSelectButton = true;
 LAB_141a1c5dd:
-  bVar3 = CL_Keys_IsCatcherActive(param_1,0x10);
+  bVar3 = CL_Keys_IsCatcherActive(localClientNum,0x10);
   if ((!bVar3) && (bVar3 = BG_IsMapLocationSelectorActive(local_130,local_138), !bVar3)) {
     return true;
   }
@@ -3784,14 +3797,14 @@ LAB_141a1c5dd:
 
 // 141A15290  CL_Input_AxisValueToChar  (client/cl_input.cpp:2670)
 
-char __cdecl CL_Input_AxisValueToChar(float param_1)
+char __cdecl CL_Input_AxisValueToChar(float v)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  fVar1 = I_fclamp(param_1,-1.0,1.0);
+  fVar1 = I_fclamp(v,-1.0,1.0);
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._0_4_ = fVar1 * 127.0 + 0.5;
   auVar3._12_4_ = 0;
@@ -3808,10 +3821,10 @@ char __cdecl CL_Input_AxisValueToChar(float param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ClearKeys(LocalClientNum_t param_1)
+void __cdecl CL_Input_ClearKeys(LocalClientNum_t localClientNum)
 
 {
-  memset(g_playersKb + (int)param_1,0,0x660);
+  memset(g_playersKb + (int)localClientNum,0,0x660);
   g_lastInputTimeForAnyLocalPlayer = com_frameTime;
   return;
 }
@@ -3823,7 +3836,7 @@ void __cdecl CL_Input_ClearKeys(LocalClientNum_t param_1)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-void __cdecl CL_Input_ClearButtonsPressed(LocalClientNum_t param_1,ButtonSet *param_2)
+void __cdecl CL_Input_ClearButtonsPressed(LocalClientNum_t localClientNum,ButtonSet *clearButtons)
 
 {
   PlayerKeyState *pPVar1;
@@ -3833,14 +3846,14 @@ void __cdecl CL_Input_ClearButtonsPressed(LocalClientNum_t param_1,ButtonSet *pa
   ulonglong uVar3;
   
   uVar3 = 0;
-  uVar2 = *(uint *)param_2;
+  uVar2 = *(uint *)clearButtons;
   while( true ) {
     while (uVar2 == 0) {
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
       if (2 < uVar2) {
-        if (param_2->contextMountButton != 0x44) {
-          if (0x43 < param_2->contextMountButton) {
+        if (clearButtons->contextMountButton != 0x44) {
+          if (0x43 < clearButtons->contextMountButton) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xa8a,
                                ASSERT_TYPE_ASSERT,
@@ -3849,23 +3862,23 @@ void __cdecl CL_Input_ClearButtonsPressed(LocalClientNum_t param_1,ButtonSet *pa
                                "clearButtons.contextMountButton doesn\'t index NUM_BUTTONS\n\t%i not in [0, %i)"
                               );
           }
-          uVar2 = param_2->contextMountButton;
-          g_playersKb[(int)param_1][uVar2].active = false;
-          g_playersKb[(int)param_1][uVar2].wasPressed = false;
-          g_playersKb[(int)param_1][uVar2].down[0] = 0;
-          g_playersKb[(int)param_1][uVar2].down[1] = 0;
-          g_playersKb[(int)param_1][uVar2].downtime = 0;
-          g_playersKb[(int)param_1][uVar2].msec = 0;
-          g_playersKb[(int)param_1][uVar2].flags = 0;
+          uVar2 = clearButtons->contextMountButton;
+          g_playersKb[(int)localClientNum][uVar2].active = false;
+          g_playersKb[(int)localClientNum][uVar2].wasPressed = false;
+          g_playersKb[(int)localClientNum][uVar2].down[0] = 0;
+          g_playersKb[(int)localClientNum][uVar2].down[1] = 0;
+          g_playersKb[(int)localClientNum][uVar2].downtime = 0;
+          g_playersKb[(int)localClientNum][uVar2].msec = 0;
+          g_playersKb[(int)localClientNum][uVar2].flags = 0;
         }
-        if (param_2->locationSelectButton != false) {
-          pPVar1 = CL_Keys_GetKeyState(param_1);
+        if (clearButtons->locationSelectButton != false) {
+          pPVar1 = CL_Keys_GetKeyState(localClientNum);
           pPVar1->locSelInputState = LOC_SEL_INPUT_NONE;
           pPVar1->overrideLocSelInputState = LOC_SEL_INPUT_NONE;
         }
         return;
       }
-      uVar2 = *(uint *)(&param_2->field_0x0 + uVar3 * 4);
+      uVar2 = *(uint *)(&clearButtons->field_0x0 + uVar3 * 4);
     }
     uVar5 = LZCOUNT(uVar2);
     uVar4 = (int)uVar3 * 0x20 + uVar5;
@@ -3883,7 +3896,7 @@ void __cdecl CL_Input_ClearButtonsPressed(LocalClientNum_t param_1,ButtonSet *pa
     }
     uVar2 = uVar2 & ~uVar5;
     if (0x43 < uVar4) break;
-    g_playersKb[(int)param_1][uVar4].wasPressed = false;
+    g_playersKb[(int)localClientNum][uVar4].wasPressed = false;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xa83,
@@ -3896,18 +3909,18 @@ void __cdecl CL_Input_ClearButtonsPressed(LocalClientNum_t param_1,ButtonSet *pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ExecBinding(LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+void __cdecl CL_Input_ExecBinding(LocalClientNum_t localClientNum,int kb,int key,int forceNotify)
 
 {
   bool bVar1;
   ClActiveClient *pCVar2;
   
-  bVar1 = CL_IsGameClientActive(param_1);
+  bVar1 = CL_IsGameClientActive(localClientNum);
   if (bVar1) {
-    bVar1 = CG_IsFullyInitialized(param_1);
+    bVar1 = CG_IsFullyInitialized(localClientNum);
     if (bVar1) {
-      pCVar2 = ClActiveClient::GetClient(param_1);
-      (**(code **)(pCVar2->_padding_ + 0x20))(pCVar2,param_2,param_3,param_4);
+      pCVar2 = ClActiveClient::GetClient(localClientNum);
+      (**(code **)(pCVar2->_padding_ + 0x20))(pCVar2,kb,key,forceNotify);
     }
   }
   return;
@@ -3918,19 +3931,20 @@ void __cdecl CL_Input_ExecBinding(LocalClientNum_t param_1,int param_2,int param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_UpdateCursorHintBinding(LocalClientNum_t param_1,HintType param_2,int param_3)
+void __cdecl
+CL_Input_UpdateCursorHintBinding(LocalClientNum_t localClientNum,HintType cursorHint,int kb)
 
 {
   int iVar1;
   kbutton_t *pkVar2;
   
-  if (0xfe < (uint)param_3) {
+  if (0xfe < (uint)kb) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xab6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( kb ) < (unsigned)( BIND_COUNT )",
                        "kb doesn\'t index BIND_COUNT\n\t%i not in [0, %i)");
   }
-  pkVar2 = g_playersKb[(int)param_1] + 0x29;
+  pkVar2 = g_playersKb[(int)localClientNum] + 0x29;
   if (0xff < (uint)pkVar2->down[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xaba,
@@ -3938,20 +3952,20 @@ void __cdecl CL_Input_UpdateCursorHintBinding(LocalClientNum_t param_1,HintType 
                        "(unsigned)( cursorHintButton->down[0] ) < (unsigned)( 256 )",
                        "cursorHintButton->down[0] doesn\'t index MAX_KEYS\n\t%i not in [0, %i)");
   }
-  if (g_playersKb[(int)param_1][0x29].down[1] != 0) {
+  if (g_playersKb[(int)localClientNum][0x29].down[1] != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xabb,
                        ASSERT_TYPE_ASSERT,"(cursorHintButton->down[1] == 0)","%s");
   }
-  iVar1 = CL_Keys_GetActiveBinding(param_1,pkVar2->down[0]);
-  if (((param_3 == 0) || (param_3 != iVar1)) || (param_2 == HINT_NONE)) {
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x3d8))->active = false;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x3d8))->wasPressed = false;
+  iVar1 = CL_Keys_GetActiveBinding(localClientNum,pkVar2->down[0]);
+  if (((kb == 0) || (kb != iVar1)) || (cursorHint == HINT_NONE)) {
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x3d8))->active = false;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x3d8))->wasPressed = false;
     pkVar2->down[0] = 0;
     pkVar2->down[1] = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x3d8))->downtime = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x3d8))->msec = 0;
-    g_playersKb[(int)param_1][0x29].flags = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x3d8))->downtime = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x3d8))->msec = 0;
+    g_playersKb[(int)localClientNum][0x29].flags = 0;
   }
   return;
 }
@@ -3961,7 +3975,7 @@ void __cdecl CL_Input_UpdateCursorHintBinding(LocalClientNum_t param_1,HintType 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_CycleWeapon_ToHeavySlot(LocalClientNum_t param_1)
+void __cdecl CL_Input_CycleWeapon_ToHeavySlot(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -3971,40 +3985,40 @@ void __cdecl CL_Input_CycleWeapon_ToHeavySlot(LocalClientNum_t param_1)
   if (!bVar1) {
     return;
   }
-  if (((g_playersKb[(int)param_1][0x2e].active == false) ||
-      (g_playersKb[(int)param_1][0x2e].down[0] == 0)) ||
-     (g_playersKb[(int)param_1][0x2e].down[1] == 0)) {
+  if (((g_playersKb[(int)localClientNum][0x2e].active == false) ||
+      (g_playersKb[(int)localClientNum][0x2e].down[0] == 0)) ||
+     (g_playersKb[(int)localClientNum][0x2e].down[1] == 0)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if (g_playersKb[(int)param_1][0x2d].active == false) {
+  if (g_playersKb[(int)localClientNum][0x2d].active == false) {
     if (!bVar1) {
       return;
     }
   }
   else {
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->active = false;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->wasPressed = false;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->down[0] = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->down[1] = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->downtime = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->msec = 0;
-    g_playersKb[(int)param_1][0x2d].flags = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->active = false;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->wasPressed = false;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->down[0] = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->down[1] = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->downtime = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->msec = 0;
+    g_playersKb[(int)localClientNum][0x2d].flags = 0;
     if (!bVar1) goto LAB_141a16ddf;
   }
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->active = false;
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->wasPressed = false;
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->down[0] = 0;
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->down[1] = 0;
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->downtime = 0;
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->msec = 0;
-  g_playersKb[(int)param_1][0x2e].flags = 0;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->active = false;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->wasPressed = false;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->down[0] = 0;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->down[1] = 0;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->downtime = 0;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->msec = 0;
+  g_playersKb[(int)localClientNum][0x2e].flags = 0;
 LAB_141a16ddf:
-  bVar1 = CG_CanCycleWeapon(param_1);
-  if ((bVar1) && (WVar2 = CG_GetCurrentWeaponSlot(param_1), WVar2 != WEAPON_SLOT_HEAVY)) {
-    CG_CycleWeapon(param_1,1,1);
+  bVar1 = CG_CanCycleWeapon(localClientNum);
+  if ((bVar1) && (WVar2 = CG_GetCurrentWeaponSlot(localClientNum), WVar2 != WEAPON_SLOT_HEAVY)) {
+    CG_CycleWeapon(localClientNum,1,1);
     return;
   }
   return;
@@ -4016,14 +4030,14 @@ LAB_141a16ddf:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CL_Input_CycleWeapon_GetButtonHeldTime(LocalClientNum_t param_1)
+int __cdecl CL_Input_CycleWeapon_GetButtonHeldTime(LocalClientNum_t localClientNum)
 
 {
-  if ((g_playersKb[(int)param_1][0x27].active == false) &&
-     (g_playersKb[(int)param_1][0x27].wasPressed == false)) {
+  if ((g_playersKb[(int)localClientNum][0x27].active == false) &&
+     (g_playersKb[(int)localClientNum][0x27].wasPressed == false)) {
     return 0;
   }
-  return com_frameTime - g_playersKb[(int)param_1][0x27].downtime;
+  return com_frameTime - g_playersKb[(int)localClientNum][0x27].downtime;
 }
 
 
@@ -4063,7 +4077,7 @@ int __cdecl CL_Input_CycleWeapon_GetButtonHeldTime(LocalClientNum_t param_1)
 
 void __cdecl
 CL_Input_CycleWeapon_Direction
-          (LocalClientNum_t param_1,kbutton_t *param_2,usercmd_s *param_3,bool param_4)
+          (LocalClientNum_t localClientNum,kbutton_t *button,usercmd_s *cmd,bool forward)
 
 {
   uint uVar1;
@@ -4076,54 +4090,54 @@ CL_Input_CycleWeapon_Direction
   WeaponSlot WVar8;
   ClActiveClient *pCVar9;
   cg_t *pcVar10;
-  BgWeaponMap *pBVar11;
-  CgHandler *pCVar12;
-  int iVar13;
+  BgWeaponMap *weaponMap;
+  CgHandler *handler;
+  int iVar11;
   
-  bVar3 = CG_GameInterface_Input_CycleWeapon_Direction(param_1,param_2,param_4);
+  bVar3 = CG_GameInterface_Input_CycleWeapon_Direction(localClientNum,button,forward);
   if (bVar3) {
     return;
   }
-  pCVar9 = ClActiveClient::GetClient(param_1);
+  pCVar9 = ClActiveClient::GetClient(localClientNum);
   iVar6 = com_frameTime;
   iVar7 = 0;
-  if ((param_2->active == false) && (param_2->wasPressed == false)) {
+  if ((button->active == false) && (button->wasPressed == false)) {
     return;
   }
-  uVar1 = param_2->downtime;
-  iVar13 = com_frameTime - uVar1;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
+  uVar1 = button->downtime;
+  iVar11 = com_frameTime - uVar1;
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
   if (&pcVar10->predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xb1f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar5 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar3 = GamerProfile_GetGamepadEnabled(iVar5);
   if (((pcVar10->predictedPlayerState).weapCommon.fWeaponPosFrac <= 0.0) ||
-     (((uint)param_3->buttons >> 9 & 1) == 0)) {
+     (((uint)cmd->buttons >> 9 & 1) == 0)) {
     bVar4 = false;
   }
   else {
     bVar4 = true;
   }
   if (bVar3) {
-    if ((iVar6 == uVar1) && (param_4)) {
+    if ((iVar6 == uVar1) && (forward)) {
       pCVar9->weaponForwardHoldStartedInAds = bVar4;
     }
   }
   else {
     bVar3 = false;
-    if (param_4) {
+    if (forward) {
       bVar3 = bVar4;
     }
     pCVar9->weaponForwardHoldStartedInAds = bVar3;
   }
-  iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar3 = GamerProfile_GetGamepadEnabled(iVar6);
   iVar6 = 0;
   if (bVar3) {
-    bVar3 = GamerProfile_IsEquipToggleEnabled(param_1);
+    bVar3 = GamerProfile_IsEquipToggleEnabled(localClientNum);
     pdVar2 = DCONST_DVARINT_cl_weaponToggleAltModeHoldTime;
     if (!bVar3) {
       bVar3 = Dvar_GetBool_Internal_DebugName
@@ -4144,7 +4158,7 @@ CL_Input_CycleWeapon_Direction
       }
       iVar6 = 1;
       iVar5 = 1;
-      if ((param_4) && (bVar3 = CG_Weapons_CurrentWeaponCanAltToggle(param_1), bVar3)) {
+      if ((forward) && (bVar3 = CG_Weapons_CurrentWeaponCanAltToggle(localClientNum), bVar3)) {
         iVar7 = Dvar_GetInt_Internal_DebugName
                           (DCONST_DVARINT_cl_weaponToggleAltModeHoldTime,
                            "cl_weaponToggleAltModeHoldTime");
@@ -4163,42 +4177,42 @@ CL_Input_CycleWeapon_Direction
     iVar7 = (pdVar2->current).integer;
     bVar3 = true;
 LAB_141a169b8:
-    if (param_2->active == false) {
-      if (param_2->wasPressed == false) {
+    if (button->active == false) {
+      if (button->wasPressed == false) {
         return;
       }
-      if (iVar13 < iVar7) {
-        if (param_2->wasPressed == false) {
+      if (iVar11 < iVar7) {
+        if (button->wasPressed == false) {
           return;
         }
         goto LAB_141a16aa2;
       }
     }
-    else if (iVar13 < iVar7) {
+    else if (iVar11 < iVar7) {
       return;
     }
-    param_2->active = false;
-    param_2->wasPressed = false;
-    param_2->down[0] = 0;
-    param_2->down[1] = 0;
-    param_2->downtime = 0;
-    param_2->msec = 0;
-    param_2->flags = 0;
+    button->active = false;
+    button->wasPressed = false;
+    button->down[0] = 0;
+    button->down[1] = 0;
+    button->downtime = 0;
+    button->msec = 0;
+    button->flags = 0;
     if (bVar3) {
       if (iVar6 == 2) {
-        CG_Weapons_ToggleEquip(param_1);
+        CG_Weapons_ToggleEquip(localClientNum);
         return;
       }
       if (iVar6 == 1) {
-        CG_Weapons_ToggleWeaponAltMode(param_1);
+        CG_Weapons_ToggleWeaponAltMode(localClientNum);
         return;
       }
-      pcVar10 = CG_GetLocalClientGlobals(param_1);
+      pcVar10 = CG_GetLocalClientGlobals(localClientNum);
       bVar3 = Dvar_GetBool_Internal_DebugName
                         (DVARBOOL_bg_piggybackArmorOnNVG,"bg_piggybackArmorOnNVG");
       if (bVar3) {
-        iVar7 = CL_Mgr_GetControllerFromClient(param_1);
-        iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+        iVar7 = CL_Mgr_GetControllerFromClient(localClientNum);
+        iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
         bVar3 = GamerProfile_GetGamepadEnabled(iVar6);
         if (bVar3) {
           bVar3 = GamerProfile_GetArmorPlateApplyAllGamepad(iVar7);
@@ -4206,7 +4220,7 @@ LAB_141a169b8:
         else {
           bVar3 = GamerProfile_GetArmorPlateApplyAllKBM(iVar7);
         }
-        CG_ServerCmd_NotifyServer(param_1,"try_use_heal_slot",(uint)bVar3);
+        CG_ServerCmd_NotifyServer(localClientNum,"try_use_heal_slot",(uint)bVar3);
         return;
       }
       bVar3 = CG_Weapons_ActionSlotTypeUsageAllowed(pcVar10,ACTIONSLOTTYPE_NIGHTVISION);
@@ -4220,7 +4234,7 @@ LAB_141a169b8:
   else {
 LAB_141a16951:
     iVar5 = iVar6;
-    if (((iVar6 == 3) && (param_4)) &&
+    if (((iVar6 == 3) && (forward)) &&
        ((bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
                  ::TestFlagInternal(&(pcVar10->predictedPlayerState).pm_flags,ACTIVE,0x39), bVar3 ||
         (bVar3 = Dvar_GetBool_Internal_DebugName
@@ -4234,34 +4248,35 @@ LAB_141a16951:
 LAB_141a169a6:
     iVar6 = iVar5;
     bVar3 = false;
-    bVar4 = CG_NextSlotHasWeapons(param_1);
+    bVar4 = CG_NextSlotHasWeapons(localClientNum);
     if (bVar4) goto LAB_141a169b8;
 LAB_141a16aa2:
-    param_2->active = false;
-    param_2->wasPressed = false;
-    param_2->down[0] = 0;
-    param_2->down[1] = 0;
-    param_2->flags = 0;
-    param_2->downtime = 0;
-    param_2->msec = 0;
+    button->active = false;
+    button->wasPressed = false;
+    button->down[0] = 0;
+    button->down[1] = 0;
+    button->flags = 0;
+    button->downtime = 0;
+    button->msec = 0;
   }
   pdVar2 = DCONST_DVARMPBOOL_bg_enableADSWeapNextToToggleHybrid;
   if (DCONST_DVARMPBOOL_bg_enableADSWeapNextToToggleHybrid != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_bg_enableADSWeapNextToToggleHybrid);
     if ((((pdVar2->current).enabled == false) || (pCVar9->weaponForwardHoldStartedInAds == false))
-       || (bVar3 = CG_Weapons_CurrentWeaponCanHybridToggle(param_1), !bVar3)) {
-      bVar3 = CG_CanCycleWeapon(param_1);
+       || (bVar3 = CG_Weapons_CurrentWeaponCanHybridToggle(localClientNum), !bVar3)) {
+      bVar3 = CG_CanCycleWeapon(localClientNum);
       if (bVar3) {
-        WVar8 = CG_GetCurrentWeaponSlot(param_1);
-        CG_CycleWeapon(param_1,(uint)(WVar8 == WEAPON_SLOT_HEAVY),(uint)param_4);
+        WVar8 = CG_GetCurrentWeaponSlot(localClientNum);
+        CG_CycleWeapon(localClientNum,(uint)(WVar8 == WEAPON_SLOT_HEAVY),(uint)forward);
       }
     }
     else {
-      pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      pCVar12 = CgHandler::getHandler(param_1);
-      bVar3 = BG_HybridToggleIsAllowed(pBVar11,&pcVar10->predictedPlayerState,(BgHandler *)pCVar12);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      handler = CgHandler::getHandler(localClientNum);
+      bVar3 = BG_HybridToggleIsAllowed
+                        (weaponMap,&pcVar10->predictedPlayerState,(BgHandler *)handler);
       if (bVar3) {
-        param_3->buttons = param_3->buttons | 0x200000000;
+        cmd->buttons = cmd->buttons | 0x200000000;
       }
     }
     return;
@@ -4276,52 +4291,52 @@ LAB_141a16aa2:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_CycleWeapon(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_CycleWeapon(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   bool bVar1;
   WeaponSlot WVar2;
   
-  CL_Input_CycleWeapon_Direction(param_1,g_playersKb[(int)param_1] + 0x27,param_2,true);
-  CL_Input_CycleWeapon_Direction(param_1,g_playersKb[(int)param_1] + 0x28,param_2,false);
+  CL_Input_CycleWeapon_Direction(localClientNum,g_playersKb[(int)localClientNum] + 0x27,cmd,true);
+  CL_Input_CycleWeapon_Direction(localClientNum,g_playersKb[(int)localClientNum] + 0x28,cmd,false);
   bVar1 = Com_GameMode_SupportsFeature(WEAPON_HEAVY_SLOT);
   if (!bVar1) {
     return;
   }
-  if (((g_playersKb[(int)param_1][0x2e].active == false) ||
-      (g_playersKb[(int)param_1][0x2e].down[0] == 0)) ||
-     (g_playersKb[(int)param_1][0x2e].down[1] == 0)) {
+  if (((g_playersKb[(int)localClientNum][0x2e].active == false) ||
+      (g_playersKb[(int)localClientNum][0x2e].down[0] == 0)) ||
+     (g_playersKb[(int)localClientNum][0x2e].down[1] == 0)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if (g_playersKb[(int)param_1][0x2d].active == false) {
+  if (g_playersKb[(int)localClientNum][0x2d].active == false) {
     if (!bVar1) {
       return;
     }
   }
   else {
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->active = false;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->wasPressed = false;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->down[0] = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->down[1] = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->downtime = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x438))->msec = 0;
-    g_playersKb[(int)param_1][0x2d].flags = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->active = false;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->wasPressed = false;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->down[0] = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->down[1] = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->downtime = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x438))->msec = 0;
+    g_playersKb[(int)localClientNum][0x2d].flags = 0;
     if (!bVar1) goto LAB_141a1669d;
   }
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->active = false;
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->wasPressed = false;
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->down[0] = 0;
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->down[1] = 0;
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->downtime = 0;
-  ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x450))->msec = 0;
-  g_playersKb[(int)param_1][0x2e].flags = 0;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->active = false;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->wasPressed = false;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->down[0] = 0;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->down[1] = 0;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->downtime = 0;
+  ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x450))->msec = 0;
+  g_playersKb[(int)localClientNum][0x2e].flags = 0;
 LAB_141a1669d:
-  bVar1 = CG_CanCycleWeapon(param_1);
-  if ((bVar1) && (WVar2 = CG_GetCurrentWeaponSlot(param_1), WVar2 != WEAPON_SLOT_HEAVY)) {
-    CG_CycleWeapon(param_1,1,1);
+  bVar1 = CG_CanCycleWeapon(localClientNum);
+  if ((bVar1) && (WVar2 = CG_GetCurrentWeaponSlot(localClientNum), WVar2 != WEAPON_SLOT_HEAVY)) {
+    CG_CycleWeapon(localClientNum,1,1);
   }
   return;
 }
@@ -4356,7 +4371,7 @@ LAB_141a1669d:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Input_HoldBreathHybridAndVZoomToggle(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_HoldBreathHybridAndVZoomToggle(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   dvar_t *pdVar1;
@@ -4366,7 +4381,7 @@ void __cdecl CL_Input_HoldBreathHybridAndVZoomToggle(LocalClientNum_t param_1,us
   cg_t *pcVar5;
   int iVar6;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   pdVar1 = DCONST_DVARINT_cl_holdBreathHoldTime;
   if (&pcVar5->predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4381,7 +4396,7 @@ void __cdecl CL_Input_HoldBreathHybridAndVZoomToggle(LocalClientNum_t param_1,us
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_holdBreathHoldTime);
   iVar4 = (pdVar1->current).integer;
   if (((pcVar5->predictedPlayerState).weapCommon.fWeaponPosFrac <= 0.0) ||
-     (((uint)param_2->buttons >> 9 & 1) == 0)) {
+     (((uint)cmd->buttons >> 9 & 1) == 0)) {
     bVar3 = false;
   }
   else {
@@ -4391,47 +4406,47 @@ void __cdecl CL_Input_HoldBreathHybridAndVZoomToggle(LocalClientNum_t param_1,us
   if (bVar2) {
     bVar3 = true;
   }
-  ClActiveClient::GetClient(param_1);
+  ClActiveClient::GetClient(localClientNum);
   if (bVar3) {
-    if ((g_playersKb[(int)param_1][0x14].active == false) &&
-       (g_playersKb[(int)param_1][0x14].wasPressed == false)) {
+    if ((g_playersKb[(int)localClientNum][0x14].active == false) &&
+       (g_playersKb[(int)localClientNum][0x14].wasPressed == false)) {
       return;
     }
-    iVar6 = com_frameTime - g_playersKb[(int)param_1][0x14].downtime;
-    bVar3 = CG_Weapons_CurrentWeaponCanHoldBreath(param_1);
+    iVar6 = com_frameTime - g_playersKb[(int)localClientNum][0x14].downtime;
+    bVar3 = CG_Weapons_CurrentWeaponCanHoldBreath(localClientNum);
     if (bVar3) {
-      if (g_playersKb[(int)param_1][0x14].active != false) {
+      if (g_playersKb[(int)localClientNum][0x14].active != false) {
         return;
       }
-      if ((g_playersKb[(int)param_1][0x14].wasPressed == false) || (iVar4 <= iVar6))
+      if ((g_playersKb[(int)localClientNum][0x14].wasPressed == false) || (iVar4 <= iVar6))
       goto LAB_141a1ad76;
     }
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->active = false;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->wasPressed = false;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->down[0] = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->down[1] = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->downtime = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->msec = 0;
-    g_playersKb[(int)param_1][0x14].flags = 0;
-    iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->active = false;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->wasPressed = false;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->down[0] = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->down[1] = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->downtime = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->msec = 0;
+    g_playersKb[(int)localClientNum][0x14].flags = 0;
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar3 = GamerProfile_IsHybridBindedToCmdType(iVar4,ZOOM_HYBRID_CMD_BREATH);
-    if ((bVar3) && (bVar3 = CL_Input_CanHybridToggle(param_1), bVar3)) {
-      param_2->buttons = param_2->buttons | 0x200000000;
+    if ((bVar3) && (bVar3 = CL_Input_CanHybridToggle(localClientNum), bVar3)) {
+      cmd->buttons = cmd->buttons | 0x200000000;
     }
     bVar3 = GamerProfile_IsZoomBindedToCmdType(iVar4,ZOOM_HYBRID_CMD_BREATH);
-    if ((bVar3) && (bVar3 = CG_CanChangeZoomLevel(param_1), bVar3)) {
-      param_2->buttons = param_2->buttons | 0x2000000;
+    if ((bVar3) && (bVar3 = CG_CanChangeZoomLevel(localClientNum), bVar3)) {
+      cmd->buttons = cmd->buttons | 0x2000000;
     }
   }
   else {
 LAB_141a1ad76:
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->active = false;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->wasPressed = false;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->down[0] = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->down[1] = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->downtime = 0;
-    ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x1e0))->msec = 0;
-    g_playersKb[(int)param_1][0x14].flags = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->active = false;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->wasPressed = false;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->down[0] = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->down[1] = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->downtime = 0;
+    ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x1e0))->msec = 0;
+    g_playersKb[(int)localClientNum][0x14].flags = 0;
   }
   return;
 }
@@ -4464,15 +4479,15 @@ LAB_141a1ad76:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ValidateCmdButtons(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_Input_ValidateCmdButtons(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  BgWeaponMap *pBVar3;
-  Weapon *pWVar4;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xc28,
@@ -4480,12 +4495,12 @@ void __cdecl CL_Input_ValidateCmdButtons(LocalClientNum_t param_1,usercmd_s *par
   }
   bVar1 = BG_IsPlayerFireDisabled(&pcVar2->predictedPlayerState);
   if (bVar1) {
-    param_2->buttons = param_2->buttons & 0xfffffffffffffffe;
-    pBVar3 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar4 = BG_GetCurrentWeaponForPlayer(pBVar3,&pcVar2->predictedPlayerState);
-    bVar1 = BG_UseLeftTriggerAltFireMode(pWVar4);
+    cmd->buttons = cmd->buttons & 0xfffffffffffffffe;
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,&pcVar2->predictedPlayerState);
+    bVar1 = BG_UseLeftTriggerAltFireMode(r_weapon);
     if (bVar1) {
-      param_2->buttons = param_2->buttons & 0xfffffffffffffdff;
+      cmd->buttons = cmd->buttons & 0xfffffffffffffdff;
     }
   }
   return;
@@ -4523,16 +4538,16 @@ void __cdecl CL_Input_ValidateCmdButtons(LocalClientNum_t param_1,usercmd_s *par
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsSprinting(LocalClientNum_t param_1)
+bool __cdecl CL_Input_IsSprinting(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   cg_t *pcVar4;
-  SuitDef *pSVar5;
+  SuitDef *suitDef;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   if (&pcVar4->predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xc42,
@@ -4543,9 +4558,9 @@ bool __cdecl CL_Input_IsSprinting(LocalClientNum_t param_1)
   if (!bVar2) {
     return false;
   }
-  pSVar5 = BG_GetSuitDef((pcVar4->predictedPlayerState).suitIndex);
+  suitDef = BG_GetSuitDef((pcVar4->predictedPlayerState).suitIndex);
   pdVar1 = DCONST_DVARMPBOOL_enableSprintViewHeight;
-  if (pSVar5 == (SuitDef *)0x0) {
+  if (suitDef == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xc4a,
                        ASSERT_TYPE_ASSERT,"(suitDef)","%s");
@@ -4557,10 +4572,10 @@ bool __cdecl CL_Input_IsSprinting(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_enableSprintViewHeight);
   if ((pdVar1->current).enabled == false) {
-    iVar3 = pSVar5->viewheight_stand;
+    iVar3 = suitDef->viewheight_stand;
   }
   else {
-    iVar3 = BG_GetSuperSprintViewHeight(&pcVar4->predictedPlayerState,pSVar5);
+    iVar3 = BG_GetSuperSprintViewHeight(&pcVar4->predictedPlayerState,suitDef);
   }
   return (float)iVar3 <= (pcVar4->predictedPlayerState).viewHeightCurrent;
 }
@@ -4596,7 +4611,8 @@ bool __cdecl CL_Input_IsSprinting(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CL_Input_ContextMountUpdate(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet *param_3)
+CL_Input_ContextMountUpdate
+          (LocalClientNum_t localClientNum,usercmd_s *cmd,ButtonSet *outClearButtons)
 
 {
   int iVar1;
@@ -4616,18 +4632,18 @@ CL_Input_ContextMountUpdate(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSe
   longlong lVar15;
   ulonglong uVar16;
   
-  CG_ContextMount_UpdateAdsButtonPressed(param_1,param_2);
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  iVar9 = CL_Mgr_GetControllerFromClient(param_1);
+  CG_ContextMount_UpdateAdsButtonPressed(localClientNum,cmd);
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+  iVar9 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar4 = GamerProfile_GetGamepadEnabled(iVar9);
   if (bVar4) {
-    iVar9 = GamerProfile_GetMountButton(param_1);
+    iVar9 = GamerProfile_GetMountButton(localClientNum);
   }
   else {
-    iVar9 = GamerProfile_GetMountButtonKBM(param_1);
+    iVar9 = GamerProfile_GetMountButtonKBM(localClientNum);
   }
   bVar5 = BG_ContextMount_IsActive(&pcVar10->predictedPlayerState);
-  bVar6 = CG_ContextMount_CanEmitMountButton(param_1,param_2->buttons);
+  bVar6 = CG_ContextMount_CanEmitMountButton(localClientNum,cmd->buttons);
   bVar7 = BG_ContextMount_CanMount(&(pcVar10->predictedPlayerState).mountState);
   uVar13 = 0x44;
   uVar16 = 0;
@@ -4657,7 +4673,7 @@ LAB_141a162e0:
     lVar15 = 0x18;
     uVar16 = 0x2000;
     uVar13 = 0x18;
-    if ((bVar5) || ((bVar6 && ((param_2->buttons & 0x2000) != 0)))) {
+    if ((bVar5) || ((bVar6 && ((cmd->buttons & 0x2000) != 0)))) {
       bVar6 = true;
       bVar8 = false;
     }
@@ -4669,7 +4685,7 @@ LAB_141a162e0:
     goto LAB_141a1629e;
   case 6:
     uVar16 = 0x2000;
-    if (((param_2->buttons & 0x2000) == 0) || ((!bVar7 && (!bVar5)))) {
+    if (((cmd->buttons & 0x2000) == 0) || ((!bVar7 && (!bVar5)))) {
       bVar6 = false;
       bVar8 = true;
       lVar15 = 0x18;
@@ -4682,8 +4698,7 @@ LAB_141a162e0:
     goto LAB_141a1629e;
   case 8:
     bVar6 = false;
-    if ((bVar5) ||
-       ((bVar8 = bVar6, bVar7 && (bVar8 = false, (param_2->buttons & 0x80000000000) != 0))))
+    if ((bVar5) || ((bVar8 = bVar6, bVar7 && (bVar8 = false, (cmd->buttons & 0x80000000000) != 0))))
     goto LAB_141a162cf;
 LAB_141a1629c:
     bVar6 = false;
@@ -4691,14 +4706,14 @@ LAB_141a1629c:
   case 9:
     bVar6 = true;
     bVar8 = true;
-    if (((param_2->buttons & 0x80000000000) == 0) || ((!bVar7 && (bVar8 = bVar6, !bVar5))))
+    if (((cmd->buttons & 0x80000000000) == 0) || ((!bVar7 && (bVar8 = bVar6, !bVar5))))
     goto LAB_141a1629c;
 LAB_141a162cf:
     bVar8 = bVar6;
     bVar6 = true;
 LAB_141a1629e:
     if ((bVar6) && ((pcVar10->mountAdsButtonPressed == false || (bVar8)))) {
-      param_2->buttons = param_2->buttons | 0x200;
+      cmd->buttons = cmd->buttons | 0x200;
     }
     goto switchD_141a1620e_default;
   case 10:
@@ -4713,7 +4728,7 @@ LAB_141a1629e:
   }
   bVar8 = false;
 switchD_141a1620e_default:
-  pCVar11 = ClActiveClient::GetClient(param_1);
+  pCVar11 = ClActiveClient::GetClient(localClientNum);
   pdVar3 = DCONST_DVARINT_mount_controls_mount_button_leniency_ms;
   if (DCONST_DVARINT_mount_controls_mount_button_leniency_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4722,13 +4737,13 @@ switchD_141a1620e_default:
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_mount_controls_mount_button_leniency_ms);
   iVar1 = (pdVar3->current).integer;
-  uVar2 = g_playersKb[(int)param_1][lVar15].downtime;
+  uVar2 = g_playersKb[(int)localClientNum][lVar15].downtime;
   iVar14 = com_frameTime - uVar2;
-  if ((g_playersKb[(int)param_1][lVar15].active != false) ||
+  if ((g_playersKb[(int)localClientNum][lVar15].active != false) ||
      ((uint)pCVar11->cgameMountRegisterTime < uVar2)) {
-    bVar6 = CG_ContextMount_CanEmitMountButton(param_1,param_2->buttons);
+    bVar6 = CG_ContextMount_CanEmitMountButton(localClientNum,cmd->buttons);
     if (bVar6) {
-      param_2->buttons = param_2->buttons | 0x80000000000;
+      cmd->buttons = cmd->buttons | 0x80000000000;
       pCVar11->cgameMountRegisterTime = com_frameTime;
     }
     else if (iVar1 <= iVar14) {
@@ -4736,7 +4751,7 @@ switchD_141a1620e_default:
     }
   }
   if (iVar9 == 2) {
-    uVar12 = param_2->buttons;
+    uVar12 = cmd->buttons;
     if ((uVar12 >> 9 & 1) == 0) {
       pCVar11->isDoubleAdsMountHeld = false;
       goto LAB_141a1641d;
@@ -4745,23 +4760,23 @@ switchD_141a1620e_default:
   }
   else {
     if (iVar9 != 7) goto LAB_141a1641d;
-    uVar12 = param_2->buttons;
+    uVar12 = cmd->buttons;
     bVar6 = (uVar12 & 0x200) == 0;
   }
   if (!bVar6) {
-    param_2->buttons = uVar12 | 0x80000000000;
+    cmd->buttons = uVar12 | 0x80000000000;
   }
 LAB_141a1641d:
   if (bVar8) {
-    param_2->stateFlags = param_2->stateFlags | MOUNT_HOLD_CFG;
+    cmd->stateFlags = cmd->stateFlags | MOUNT_HOLD_CFG;
   }
   else {
-    param_2->stateFlags = param_2->stateFlags & ~MOUNT_HOLD_CFG;
+    cmd->stateFlags = cmd->stateFlags & ~MOUNT_HOLD_CFG;
   }
-  param_2->buttons = param_2->buttons & ~uVar16;
-  param_3->contextMountButton = uVar13;
+  cmd->buttons = cmd->buttons & ~uVar16;
+  outClearButtons->contextMountButton = uVar13;
   if (bVar5) {
-    iVar9 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar9 = CL_Mgr_GetControllerFromClient(localClientNum);
     if (bVar4) {
       bVar8 = GamerProfile_GetMountPullAwayEnabled(iVar9);
     }
@@ -4769,12 +4784,12 @@ LAB_141a1641d:
       bVar8 = GamerProfile_GetMountPullAwayEnabledKBM(iVar9);
     }
     if (bVar8 == false) {
-      param_2->buttons = param_2->buttons | 0x80000000000000;
+      cmd->buttons = cmd->buttons | 0x80000000000000;
     }
     else if ((!bVar4) &&
-            (bVar4 = CG_ContextMount_HasPlayerElapsedPullAwayDelayKBM(param_1,param_2), bVar4)) {
-      param_2->stateFlags = param_2->stateFlags & ~MOUNT_HOLD_CFG;
-      param_2->buttons = param_2->buttons | 0x80000000000;
+            (bVar4 = CG_ContextMount_HasPlayerElapsedPullAwayDelayKBM(localClientNum,cmd), bVar4)) {
+      cmd->stateFlags = cmd->stateFlags & ~MOUNT_HOLD_CFG;
+      cmd->buttons = cmd->buttons | 0x80000000000;
     }
   }
   return;
@@ -4814,7 +4829,7 @@ LAB_141a1641d:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CL_Input_FinishCmdButtons(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet *param_3)
+CL_Input_FinishCmdButtons(LocalClientNum_t localClientNum,usercmd_s *cmd,ButtonSet *outClearButtons)
 
 {
   int iVar1;
@@ -4833,42 +4848,42 @@ CL_Input_FinishCmdButtons(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet 
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xcfd,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == ACTIVE) {
-    pcVar6 = CL_GetLocalClientUIGlobals(param_1);
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == ACTIVE) {
+    pcVar6 = CL_GetLocalClientUIGlobals(localClientNum);
     if (pcVar6->lastInputType == GAMEPAD) {
 LAB_141a198b6:
-      param_2->buttons = param_2->buttons | 0x8000000000000;
+      cmd->buttons = cmd->buttons | 0x8000000000000;
     }
   }
   else {
-    iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar3 = GamerProfile_GetGamepadEnabled(iVar4);
     if (bVar3) goto LAB_141a198b6;
   }
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar3 = GamerProfile_GetGamepadEnabled(iVar4);
   if (!bVar3) {
-    CL_Keys_IsCommandBound(param_1,"+specialmove");
+    CL_Keys_IsCommandBound(localClientNum,"+specialmove");
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  pCVar8 = ClActiveClient::GetClient(param_1);
-  param_2->buttons = param_2->buttons | pCVar8->cgameExtraButtons;
-  param_2->stateFlags = pCVar8->cgameUserCmdStateFlags;
-  CL_Input_ContextMountUpdate(param_1,param_2,param_3);
-  CG_Ladder_InputUpdate(param_1,param_2);
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  pCVar8 = ClActiveClient::GetClient(localClientNum);
+  cmd->buttons = cmd->buttons | pCVar8->cgameExtraButtons;
+  cmd->stateFlags = pCVar8->cgameUserCmdStateFlags;
+  CL_Input_ContextMountUpdate(localClientNum,cmd,outClearButtons);
+  CG_Ladder_InputUpdate(localClientNum,cmd);
+  iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar3 = GamerProfile_GetGamepadEnabled(iVar4);
   pdVar2 = DCONST_DVARMPBOOL_enableGamepadSingleTapSuperSprint;
   if (bVar3) {
@@ -4882,7 +4897,7 @@ LAB_141a198b6:
   }
   else {
 LAB_141a19996:
-    pcVar9 = CG_GetLocalClientGlobals(param_1);
+    pcVar9 = CG_GetLocalClientGlobals(localClientNum);
     if (&pcVar9->predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xc61,
@@ -4890,21 +4905,21 @@ LAB_141a19996:
     }
     bVar3 = BG_IsSuperSprinting(&pcVar9->predictedPlayerState);
     if ((!bVar3) &&
-       (((g_playersKb[(int)param_1][0x20].active != false ||
-         (g_playersKb[(int)param_1][0x20].wasPressed != false)) &&
-        (iVar4 = com_frameTime - g_playersKb[(int)param_1][0x20].downtime, -1 < iVar4)))) {
-      pcVar9 = CG_GetLocalClientGlobals(param_1);
-      iVar5 = CL_Mgr_GetControllerFromClient(param_1);
+       (((g_playersKb[(int)localClientNum][0x20].active != false ||
+         (g_playersKb[(int)localClientNum][0x20].wasPressed != false)) &&
+        (iVar4 = com_frameTime - g_playersKb[(int)localClientNum][0x20].downtime, -1 < iVar4)))) {
+      pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+      iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
       bVar3 = GamerProfile_GetGamepadEnabled(iVar5);
       if (bVar3) {
 LAB_141a19a83:
         iVar5 = (pcVar9->predictedPlayerState).serverTime;
         iVar1 = (pcVar9->predictedPlayerState).sprintState.lastSprintStart;
-        bVar3 = CL_Input_IsSprinting(param_1);
+        bVar3 = CL_Input_IsSprinting(localClientNum);
         if ((!bVar3) || (iVar5 - iVar4 <= iVar1)) goto LAB_141a19aa5;
       }
       else {
-        iVar5 = CL_Mgr_GetControllerFromClient(param_1);
+        iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
         bVar3 = GamerProfile_GetHoldSprint(iVar5);
         if (!bVar3) goto LAB_141a19a83;
         iVar4 = (pcVar9->predictedPlayerState).sprintState.lastSprintEnd;
@@ -4912,16 +4927,16 @@ LAB_141a19a83:
                            (DCONST_DVARFLT_cl_superSprintTriggerWindowWithHoldToSprint,
                             "cl_superSprintTriggerWindowWithHoldToSprint");
         if ((fVar11 <= (float)((pcVar9->predictedPlayerState).serverTime - iVar4)) &&
-           (bVar3 = CL_Input_IsAutoSprintEnabled(param_1), !bVar3)) goto LAB_141a19aa5;
+           (bVar3 = CL_Input_IsAutoSprintEnabled(localClientNum), !bVar3)) goto LAB_141a19aa5;
       }
       pCVar8->triggerSuperSprint = true;
     }
   }
 LAB_141a19aa5:
   if (pCVar8->triggerSuperSprint == false) {
-    iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar3 = GamerProfile_GetGamepadEnabled(iVar4);
-    iVar4 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
     iVar5 = GamerProfile_GetAutoSprintGamepad(iVar4);
     iVar4 = GamerProfile_GetAutoSprintKBM(iVar4);
     if (bVar3) {
@@ -4931,14 +4946,14 @@ LAB_141a19aa5:
   }
   else {
 LAB_141a19af5:
-    param_2->buttons = param_2->buttons | 0x800000000000;
-    pcVar9 = CG_GetLocalClientGlobals(param_1);
+    cmd->buttons = cmd->buttons | 0x800000000000;
+    pcVar9 = CG_GetLocalClientGlobals(localClientNum);
     bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(&(pcVar9->predictedPlayerState).pm_flags,ACTIVE,0x14);
     if (bVar3) {
       if ((pcVar9->predictedPlayerState).sprintState.lastSuperSprintStart <=
           (pcVar9->predictedPlayerState).sprintState.lastSuperSprintEnd) goto LAB_141a19b3c;
-      param_2->buttons = param_2->buttons | 2;
+      cmd->buttons = cmd->buttons | 2;
     }
     pCVar8->triggerSuperSprint = false;
   }
@@ -4950,20 +4965,20 @@ LAB_141a19b3c:
   else {
     uVar10 = 0x200000000001000;
   }
-  param_2->buttons = param_2->buttons | uVar10;
+  cmd->buttons = cmd->buttons | uVar10;
   pCVar8->detonateOffhandPrimary = false;
   pCVar8->detonateOffhandSecondary = false;
 LAB_141a19b73:
-  bVar3 = GamerProfile_IsEquipToggleEnabled(param_1);
-  if (((bVar3) && (pcVar7->equipSelectInAlt != false)) && ((param_2->buttons >> 0xc & 1) != 0)) {
-    param_2->buttons = param_2->buttons & 0xffffffffffffefff | 0x2000;
+  bVar3 = GamerProfile_IsEquipToggleEnabled(localClientNum);
+  if (((bVar3) && (pcVar7->equipSelectInAlt != false)) && ((cmd->buttons >> 0xc & 1) != 0)) {
+    cmd->buttons = cmd->buttons & 0xffffffffffffefff | 0x2000;
   }
-  param_2->buttons = param_2->buttons & 0xfffffff7ffffffff;
-  bVar3 = CG_PlayerSecondaryCollision_GetBroadphaseWorkerResult(param_1,&local_c8);
+  cmd->buttons = cmd->buttons & 0xfffffff7ffffffff;
+  bVar3 = CG_PlayerSecondaryCollision_GetBroadphaseWorkerResult(localClientNum,&local_c8);
   if ((bVar3) &&
      (((local_c8.trace.fraction < 1.0 || (local_c8.trace.startsolid != false)) ||
       (local_c8.trace.allsolid != false)))) {
-    param_2->buttons = param_2->buttons | 0x800000000;
+    cmd->buttons = cmd->buttons | 0x800000000;
   }
   return;
 }
@@ -4999,14 +5014,14 @@ LAB_141a19b73:
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsJumping(LocalClientNum_t param_1)
+bool __cdecl CL_Input_IsJumping(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   SuitDef *pSVar3;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xda4,
@@ -5054,15 +5069,15 @@ bool __cdecl CL_Input_IsJumping(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_CanHybridToggle(LocalClientNum_t param_1)
+bool __cdecl CL_Input_CanHybridToggle(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  BgWeaponMap *pBVar3;
-  CgHandler *pCVar4;
+  BgWeaponMap *weaponMap;
+  CgHandler *handler;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xdb9,
@@ -5070,11 +5085,12 @@ bool __cdecl CL_Input_CanHybridToggle(LocalClientNum_t param_1)
   }
   bVar1 = BG_InADS(&pcVar2->predictedPlayerState);
   if (bVar1) {
-    bVar1 = CG_Weapons_CurrentWeaponCanHybridToggle(param_1);
+    bVar1 = CG_Weapons_CurrentWeaponCanHybridToggle(localClientNum);
     if (bVar1) {
-      pBVar3 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      pCVar4 = CgHandler::getHandler(param_1);
-      bVar1 = BG_HybridToggleIsAllowed(pBVar3,&pcVar2->predictedPlayerState,(BgHandler *)pCVar4);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      handler = CgHandler::getHandler(localClientNum);
+      bVar1 = BG_HybridToggleIsAllowed(weaponMap,&pcVar2->predictedPlayerState,(BgHandler *)handler)
+      ;
       if (bVar1) {
         return true;
       }
@@ -5114,36 +5130,36 @@ bool __cdecl CL_Input_CanHybridToggle(LocalClientNum_t param_1)
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
 bool __cdecl
-CL_Input_CanKeybindTriggerCopyLoadout(LocalClientNum_t param_1,int param_2,int param_3,uint param_4)
+CL_Input_CanKeybindTriggerCopyLoadout(LocalClientNum_t localClientNum,int kb,int key,uint time)
 
 {
   bool bVar1;
-  int iVar2;
-  cg_t *pcVar3;
+  int controllerIndex;
+  cg_t *pcVar2;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar3->inKillCam != 0) {
-    iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar2->inKillCam != 0) {
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
     if (bVar1) {
-      bVar1 = param_2 == 0x5d;
+      bVar1 = kb == 0x5d;
     }
     else {
-      bVar1 = CL_Keys_IsActionBoundToKey(param_1,ONFOOT,BIND_MOVEDOWN1,true);
+      bVar1 = CL_Keys_IsActionBoundToKey(localClientNum,ONFOOT,BIND_MOVEDOWN1,true);
       if (bVar1) {
-        bVar1 = param_2 == 0x37;
+        bVar1 = kb == 0x37;
       }
       else {
-        bVar1 = CL_Keys_IsActionBoundToKey(param_1,ONFOOT,BIND_STANCE1,true);
+        bVar1 = CL_Keys_IsActionBoundToKey(localClientNum,ONFOOT,BIND_STANCE1,true);
         if (bVar1) {
-          bVar1 = param_2 == 0x1f;
+          bVar1 = kb == 0x1f;
         }
         else {
-          bVar1 = CL_Keys_IsActionBoundToKey(param_1,ONFOOT,BIND_STANCEDOWN1,true);
+          bVar1 = CL_Keys_IsActionBoundToKey(localClientNum,ONFOOT,BIND_STANCEDOWN1,true);
           if (!bVar1) {
             return false;
           }
-          bVar1 = param_2 == 0x73;
+          bVar1 = kb == 0x73;
         }
       }
     }
@@ -5161,28 +5177,28 @@ CL_Input_CanKeybindTriggerCopyLoadout(LocalClientNum_t param_1,int param_2,int p
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-bool __cdecl CL_Input_CanKeybindTriggerSwitchSeat(LocalClientNum_t param_1,int param_2)
+bool __cdecl CL_Input_CanKeybindTriggerSwitchSeat(LocalClientNum_t localClientNum,int kb)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
   if (bVar1) {
-    return param_2 == 0x21;
+    return kb == 0x21;
   }
-  bVar1 = CL_Keys_IsActionBoundToKey(param_1,ONFOOT,BIND_MOVEDOWN1,true);
+  bVar1 = CL_Keys_IsActionBoundToKey(localClientNum,ONFOOT,BIND_MOVEDOWN1,true);
   if (bVar1) {
-    return param_2 == 0x37;
+    return kb == 0x37;
   }
-  bVar1 = CL_Keys_IsActionBoundToKey(param_1,ONFOOT,BIND_STANCE1,true);
+  bVar1 = CL_Keys_IsActionBoundToKey(localClientNum,ONFOOT,BIND_STANCE1,true);
   if (bVar1) {
-    return param_2 == 0x1f;
+    return kb == 0x1f;
   }
-  bVar1 = CL_Keys_IsActionBoundToKey(param_1,ONFOOT,BIND_STANCEDOWN1,true);
+  bVar1 = CL_Keys_IsActionBoundToKey(localClientNum,ONFOOT,BIND_STANCEDOWN1,true);
   if (bVar1) {
-    return param_2 == 0x73;
+    return kb == 0x73;
   }
   return false;
 }
@@ -5194,29 +5210,29 @@ bool __cdecl CL_Input_CanKeybindTriggerSwitchSeat(LocalClientNum_t param_1,int p
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-bool __cdecl CL_Input_CanKeybindTriggerCutParachute(LocalClientNum_t param_1,int param_2)
+bool __cdecl CL_Input_CanKeybindTriggerCutParachute(LocalClientNum_t localClientNum,int kb)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = GamerProfile_GetGamepadEnabled(controllerIndex);
   if (!bVar1) {
-    bVar1 = CL_Keys_IsActionBoundToKey(param_1,ONFOOT,BIND_MOVEDOWN1,true);
+    bVar1 = CL_Keys_IsActionBoundToKey(localClientNum,ONFOOT,BIND_MOVEDOWN1,true);
     if (bVar1) {
-      return param_2 == 0x37;
+      return kb == 0x37;
     }
-    bVar1 = CL_Keys_IsActionBoundToKey(param_1,ONFOOT,BIND_STANCE1,true);
+    bVar1 = CL_Keys_IsActionBoundToKey(localClientNum,ONFOOT,BIND_STANCE1,true);
     if (!bVar1) {
-      bVar1 = CL_Keys_IsActionBoundToKey(param_1,ONFOOT,BIND_STANCEDOWN1,true);
+      bVar1 = CL_Keys_IsActionBoundToKey(localClientNum,ONFOOT,BIND_STANCEDOWN1,true);
       if (bVar1) {
-        return param_2 == 0x73;
+        return kb == 0x73;
       }
       return false;
     }
   }
-  return param_2 == 0x1f;
+  return kb == 0x1f;
 }
 
 
@@ -5254,7 +5270,8 @@ bool __cdecl CL_Input_CanKeybindTriggerCutParachute(LocalClientNum_t param_1,int
 
 void __cdecl
 CL_Input_OnStanceDown
-          (LocalClientNum_t param_1,ClActiveClient *param_2,int param_3,bool param_4,bool param_5)
+          (LocalClientNum_t localClientNum,ClActiveClient *cl,int key,bool ignoreStance,
+          bool updateStance)
 
 {
   ushort *puVar1;
@@ -5272,17 +5289,17 @@ CL_Input_OnStanceDown
   uint uVar13;
   
   iVar4 = com_frameTime;
-  if ((param_5) && (param_2 == (ClActiveClient *)0x0)) {
+  if ((updateStance) && (cl == (ClActiveClient *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xe36,
                        ASSERT_TYPE_ASSERT,"(!updateStance || cl)","%s");
   }
   g_lastInputTimeForAnyLocalPlayer = com_frameTime;
-  iVar2 = g_playersKb[(int)param_1][0xd].down[0];
+  iVar2 = g_playersKb[(int)localClientNum][0xd].down[0];
   iVar12 = iVar4;
-  if ((param_3 != iVar2) && (iVar3 = g_playersKb[(int)param_1][0xd].down[1], param_3 != iVar3)) {
+  if ((key != iVar2) && (iVar3 = g_playersKb[(int)localClientNum][0xd].down[1], key != iVar3)) {
     if (iVar2 == 0) {
-      g_playersKb[(int)param_1][0xd].down[0] = param_3;
+      g_playersKb[(int)localClientNum][0xd].down[0] = key;
     }
     else {
       if (iVar3 != 0) {
@@ -5290,20 +5307,21 @@ CL_Input_OnStanceDown
         iVar12 = com_frameTime;
         goto LAB_141a1d0d9;
       }
-      g_playersKb[(int)param_1][0xd].down[1] = param_3;
+      g_playersKb[(int)localClientNum][0xd].down[1] = key;
     }
-    if (g_playersKb[(int)param_1][0xd].active == false) {
-      g_playersKb[(int)param_1][0xd].downtime = iVar4;
-      ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x138))->active = true;
-      ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x138))->wasPressed = true;
+    if (g_playersKb[(int)localClientNum][0xd].active == false) {
+      g_playersKb[(int)localClientNum][0xd].downtime = iVar4;
+      ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x138))->active = true;
+      ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x138))->wasPressed = true;
     }
   }
 LAB_141a1d0d9:
-  if (((param_5) &&
-      (iVar2 = g_playersKb[(int)param_1][0x2f].down[0], g_lastInputTimeForAnyLocalPlayer = iVar12,
-      param_3 != iVar2)) && (iVar3 = g_playersKb[(int)param_1][0x2f].down[1], param_3 != iVar3)) {
+  if (((updateStance) &&
+      (iVar2 = g_playersKb[(int)localClientNum][0x2f].down[0],
+      g_lastInputTimeForAnyLocalPlayer = iVar12, key != iVar2)) &&
+     (iVar3 = g_playersKb[(int)localClientNum][0x2f].down[1], key != iVar3)) {
     if (iVar2 == 0) {
-      g_playersKb[(int)param_1][0x2f].down[0] = param_3;
+      g_playersKb[(int)localClientNum][0x2f].down[0] = key;
     }
     else {
       if (iVar3 != 0) {
@@ -5311,22 +5329,22 @@ LAB_141a1d0d9:
         iVar12 = com_frameTime;
         goto LAB_141a1d14d;
       }
-      g_playersKb[(int)param_1][0x2f].down[1] = param_3;
+      g_playersKb[(int)localClientNum][0x2f].down[1] = key;
     }
-    if (g_playersKb[(int)param_1][0x2f].active == false) {
-      g_playersKb[(int)param_1][0x2f].downtime = iVar4;
-      ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x468))->active = true;
-      ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x468))->wasPressed = true;
+    if (g_playersKb[(int)localClientNum][0x2f].active == false) {
+      g_playersKb[(int)localClientNum][0x2f].downtime = iVar4;
+      ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x468))->active = true;
+      ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x468))->wasPressed = true;
     }
   }
 LAB_141a1d14d:
-  if (!param_4) {
-    puVar1 = &g_playersKb[(int)param_1][0x1e].flags;
+  if (!ignoreStance) {
+    puVar1 = &g_playersKb[(int)localClientNum][0x1e].flags;
     *puVar1 = *puVar1 & 0xfffe;
-    if (!param_5) {
+    if (!updateStance) {
       return;
     }
-    pCVar8 = ClActiveClient::GetClient(param_1);
+    pCVar8 = ClActiveClient::GetClient(localClientNum);
     uVar13 = 0;
     pSVar11 = (pCVar8->heldInputs).heldStances + 1;
     do {
@@ -5336,8 +5354,8 @@ LAB_141a1d14d:
       pSVar11 = pSVar11 + 2;
     } while (uVar13 < 2);
     (pCVar8->heldInputs).stackIndex = 0;
-    bVar5 = CL_Input_IsSprinting(param_1);
-    pcVar9 = CG_GetLocalClientGlobals(param_1);
+    bVar5 = CL_Input_IsSprinting(localClientNum);
+    pcVar9 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar9 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xd90,
@@ -5357,13 +5375,13 @@ LAB_141a1d14d:
     else {
       bVar6 = false;
     }
-    bVar7 = CL_Input_IsJumping(param_1);
-    param_2->stanceHeld = true;
-    param_2->crouchToggle = false;
-    param_2->crouchHoldReleased = false;
-    param_2->stanceTime = com_frameTime;
-    param_2->ignoreStanceInput = false;
-    param_2->wasSprinting = bVar5;
+    bVar7 = CL_Input_IsJumping(localClientNum);
+    cl->stanceHeld = true;
+    cl->crouchToggle = false;
+    cl->crouchHoldReleased = false;
+    cl->stanceTime = com_frameTime;
+    cl->ignoreStanceInput = false;
+    cl->wasSprinting = bVar5;
     if (bVar5) {
       return;
     }
@@ -5373,37 +5391,37 @@ LAB_141a1d14d:
     if (bVar7) {
       return;
     }
-    param_2->stanceOnButtonDown = param_2->stance;
-    if (param_2->stance == CL_STANCE_CROUCH) {
+    cl->stanceOnButtonDown = cl->stance;
+    if (cl->stance == CL_STANCE_CROUCH) {
       return;
     }
-    param_2->stance = CL_STANCE_CROUCH;
+    cl->stance = CL_STANCE_CROUCH;
     return;
   }
-  iVar2 = g_playersKb[(int)param_1][0x1e].down[0];
+  iVar2 = g_playersKb[(int)localClientNum][0x1e].down[0];
   g_lastInputTimeForAnyLocalPlayer = iVar12;
-  if ((param_3 != iVar2) && (iVar12 = g_playersKb[(int)param_1][0x1e].down[1], param_3 != iVar12)) {
+  if ((key != iVar2) && (iVar12 = g_playersKb[(int)localClientNum][0x1e].down[1], key != iVar12)) {
     if (iVar2 == 0) {
-      g_playersKb[(int)param_1][0x1e].down[0] = param_3;
+      g_playersKb[(int)localClientNum][0x1e].down[0] = key;
     }
     else {
       if (iVar12 != 0) {
         Com_Printf(0xe,"Three keys down for a button!\n");
         goto LAB_141a1d1cc;
       }
-      g_playersKb[(int)param_1][0x1e].down[1] = param_3;
+      g_playersKb[(int)localClientNum][0x1e].down[1] = key;
     }
-    if (g_playersKb[(int)param_1][0x1e].active == false) {
-      g_playersKb[(int)param_1][0x1e].downtime = iVar4;
-      ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x2d0))->active = true;
-      ((kbutton_t *)((longlong)(g_playersKb + (int)param_1) + 0x2d0))->wasPressed = true;
-      puVar1 = &g_playersKb[(int)param_1][0x1e].flags;
+    if (g_playersKb[(int)localClientNum][0x1e].active == false) {
+      g_playersKb[(int)localClientNum][0x1e].downtime = iVar4;
+      ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x2d0))->active = true;
+      ((kbutton_t *)((longlong)(g_playersKb + (int)localClientNum) + 0x2d0))->wasPressed = true;
+      puVar1 = &g_playersKb[(int)localClientNum][0x1e].flags;
       *puVar1 = *puVar1 | 1;
       return;
     }
   }
 LAB_141a1d1cc:
-  puVar1 = &g_playersKb[(int)param_1][0x1e].flags;
+  puVar1 = &g_playersKb[(int)localClientNum][0x1e].flags;
   *puVar1 = *puVar1 | 1;
   return;
 }
@@ -5418,137 +5436,135 @@ LAB_141a1d1cc:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_Input_OnStanceUp(LocalClientNum_t param_1,ClActiveClient *param_2,int param_3,bool param_4,
-                   bool param_5)
+CL_Input_OnStanceUp(LocalClientNum_t localClientNum,ClActiveClient *cl,int key,bool ignoreStance,
+                   bool updateStance)
 
 {
   ushort *puVar1;
-  int iVar2;
-  uint uVar3;
+  int time;
+  uint uVar2;
+  bool bVar3;
   bool bVar4;
   bool bVar5;
-  bool bVar6;
-  ushort uVar7;
+  ushort uVar6;
+  int iVar7;
   int iVar8;
-  int iVar9;
-  uint uVar10;
-  int iVar11;
+  uint uVar9;
+  int iVar10;
   
-  uVar3 = frame_msec;
-  iVar2 = com_frameTime;
-  iVar11 = 0;
+  uVar2 = frame_msec;
+  time = com_frameTime;
+  iVar10 = 0;
   g_lastInputTimeForAnyLocalPlayer = com_frameTime;
-  iVar9 = g_playersKb[(int)param_1][0xd].down[0];
-  if (iVar9 == param_3) {
-    iVar8 = g_playersKb[(int)param_1][0xd].down[1];
-    g_playersKb[(int)param_1][0xd].down[0] = 0;
+  iVar8 = g_playersKb[(int)localClientNum][0xd].down[0];
+  if (iVar8 == key) {
+    iVar7 = g_playersKb[(int)localClientNum][0xd].down[1];
+    g_playersKb[(int)localClientNum][0xd].down[0] = 0;
 LAB_141a1d4b4:
-    if (iVar8 == 0) {
-      uVar10 = g_playersKb[(int)param_1][0xd].msec;
-      if (iVar2 == 0) {
-        uVar10 = (uVar3 >> 1) + uVar10;
+    if (iVar7 == 0) {
+      uVar9 = g_playersKb[(int)localClientNum][0xd].msec;
+      if (time == 0) {
+        uVar9 = (uVar2 >> 1) + uVar9;
       }
       else {
-        uVar10 = (uVar10 - g_playersKb[(int)param_1][0xd].downtime) + iVar2;
+        uVar9 = (uVar9 - g_playersKb[(int)localClientNum][0xd].downtime) + time;
       }
-      g_playersKb[(int)param_1][0xd].msec = uVar10;
-      g_playersKb[(int)param_1][0xd].active = false;
-      g_playersKb[(int)param_1][0xd].mustRelease = false;
+      g_playersKb[(int)localClientNum][0xd].msec = uVar9;
+      g_playersKb[(int)localClientNum][0xd].active = false;
+      g_playersKb[(int)localClientNum][0xd].mustRelease = false;
     }
   }
-  else if (g_playersKb[(int)param_1][0xd].down[1] == param_3) {
-    g_playersKb[(int)param_1][0xd].down[1] = 0;
-    iVar8 = 0;
-    if (iVar9 == 0) goto LAB_141a1d4b4;
+  else if (g_playersKb[(int)localClientNum][0xd].down[1] == key) {
+    g_playersKb[(int)localClientNum][0xd].down[1] = 0;
+    iVar7 = 0;
+    if (iVar8 == 0) goto LAB_141a1d4b4;
   }
-  if (param_5) {
-    iVar9 = g_playersKb[(int)param_1][0x2f].down[0];
-    g_lastInputTimeForAnyLocalPlayer = iVar2;
-    if (iVar9 == param_3) {
-      iVar8 = g_playersKb[(int)param_1][0x2f].down[1];
-      g_playersKb[(int)param_1][0x2f].down[0] = 0;
+  if (updateStance) {
+    iVar8 = g_playersKb[(int)localClientNum][0x2f].down[0];
+    g_lastInputTimeForAnyLocalPlayer = time;
+    if (iVar8 == key) {
+      iVar7 = g_playersKb[(int)localClientNum][0x2f].down[1];
+      g_playersKb[(int)localClientNum][0x2f].down[0] = 0;
 LAB_141a1d538:
-      if (iVar8 == 0) {
-        uVar10 = g_playersKb[(int)param_1][0x2f].msec;
-        if (iVar2 == 0) {
-          uVar10 = (uVar3 >> 1) + uVar10;
+      if (iVar7 == 0) {
+        uVar9 = g_playersKb[(int)localClientNum][0x2f].msec;
+        if (time == 0) {
+          uVar9 = (uVar2 >> 1) + uVar9;
         }
         else {
-          uVar10 = (uVar10 - g_playersKb[(int)param_1][0x2f].downtime) + iVar2;
+          uVar9 = (uVar9 - g_playersKb[(int)localClientNum][0x2f].downtime) + time;
         }
-        g_playersKb[(int)param_1][0x2f].msec = uVar10;
-        g_playersKb[(int)param_1][0x2f].active = false;
-        g_playersKb[(int)param_1][0x2f].mustRelease = false;
+        g_playersKb[(int)localClientNum][0x2f].msec = uVar9;
+        g_playersKb[(int)localClientNum][0x2f].active = false;
+        g_playersKb[(int)localClientNum][0x2f].mustRelease = false;
       }
     }
-    else if (g_playersKb[(int)param_1][0x2f].down[1] == param_3) {
-      g_playersKb[(int)param_1][0x2f].down[1] = 0;
-      iVar8 = 0;
-      if (iVar9 == 0) goto LAB_141a1d538;
+    else if (g_playersKb[(int)localClientNum][0x2f].down[1] == key) {
+      g_playersKb[(int)localClientNum][0x2f].down[1] = 0;
+      iVar7 = 0;
+      if (iVar8 == 0) goto LAB_141a1d538;
     }
   }
-  if (!param_4) {
-    uVar7 = g_playersKb[(int)param_1][0x1e].flags;
-    if (((uVar7 & 1) != 0) && (g_playersKb[(int)param_1][0x1e].active != false)) {
-      CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x1e,param_3,iVar2);
-      uVar7 = g_playersKb[(int)param_1][0x1e].flags;
+  if (!ignoreStance) {
+    uVar6 = g_playersKb[(int)localClientNum][0x1e].flags;
+    if (((uVar6 & 1) != 0) && (g_playersKb[(int)localClientNum][0x1e].active != false)) {
+      CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x1e,key,time);
+      uVar6 = g_playersKb[(int)localClientNum][0x1e].flags;
     }
-    g_playersKb[(int)param_1][0x1e].flags = uVar7 & 0xfffe;
-    if (param_5) {
-      if (param_2->ignoreStanceInput == false) {
-        if (1 < param_2->stance - CL_STANCE_SLIDE) {
-          bVar4 = CL_Input_IsSprinting(param_1);
-          bVar5 = CL_Input_IsJumping(param_1);
-          bVar6 = CL_Input_IsAutoSprintEnabled(param_1);
-          if (((bVar6) && (param_2->stanceOnButtonDown == CL_STANCE_PRONE)) &&
-             (iVar9 = Dvar_GetInt_Internal_DebugName
+    g_playersKb[(int)localClientNum][0x1e].flags = uVar6 & 0xfffe;
+    if (updateStance) {
+      if (cl->ignoreStanceInput == false) {
+        if (1 < cl->stance - CL_STANCE_SLIDE) {
+          bVar3 = CL_Input_IsSprinting(localClientNum);
+          bVar4 = CL_Input_IsJumping(localClientNum);
+          bVar5 = CL_Input_IsAutoSprintEnabled(localClientNum);
+          if (((bVar5) && (cl->stanceOnButtonDown == CL_STANCE_PRONE)) &&
+             (iVar8 = Dvar_GetInt_Internal_DebugName
                                 (DCONST_DVARINT_stanceStandToProneHoldTime,
-                                 "stanceStandToProneHoldTime"), iVar9 <= iVar2 - param_2->stanceTime
-             )) {
-            bVar6 = true;
+                                 "stanceStandToProneHoldTime"), iVar8 <= time - cl->stanceTime)) {
+            bVar5 = true;
           }
           else {
-            bVar6 = false;
+            bVar5 = false;
           }
-          if (((bVar4) && (!bVar6)) || (bVar5)) {
-            param_2->stance = CL_STANCE_CROUCH;
+          if (((bVar3) && (!bVar5)) || (bVar4)) {
+            cl->stance = CL_STANCE_CROUCH;
           }
-          else if ((param_2->stanceHeld != false) &&
-                  (param_2->stanceOnButtonDown == CL_STANCE_CROUCH)) {
-            param_2->stance = CL_STANCE_STAND;
+          else if ((cl->stanceHeld != false) && (cl->stanceOnButtonDown == CL_STANCE_CROUCH)) {
+            cl->stance = CL_STANCE_STAND;
           }
         }
-        param_2->stanceHeld = false;
-        param_2->crouchToggle = false;
-        param_2->crouchHoldReleased = false;
+        cl->stanceHeld = false;
+        cl->crouchToggle = false;
+        cl->crouchHoldReleased = false;
         return;
       }
       return;
     }
     return;
   }
-  iVar9 = g_playersKb[(int)param_1][0x1e].down[0];
-  g_lastInputTimeForAnyLocalPlayer = iVar2;
-  if (iVar9 == param_3) {
-    g_playersKb[(int)param_1][0x1e].down[0] = 0;
-    iVar11 = g_playersKb[(int)param_1][0x1e].down[1];
+  iVar8 = g_playersKb[(int)localClientNum][0x1e].down[0];
+  g_lastInputTimeForAnyLocalPlayer = time;
+  if (iVar8 == key) {
+    g_playersKb[(int)localClientNum][0x1e].down[0] = 0;
+    iVar10 = g_playersKb[(int)localClientNum][0x1e].down[1];
   }
-  else if ((g_playersKb[(int)param_1][0x1e].down[1] != param_3) ||
-          (g_playersKb[(int)param_1][0x1e].down[1] = 0, iVar9 != 0)) goto LAB_141a1d5f2;
-  if (iVar11 == 0) {
-    uVar10 = g_playersKb[(int)param_1][0x1e].msec;
-    if (iVar2 == 0) {
-      uVar10 = uVar10 + (uVar3 >> 1);
+  else if ((g_playersKb[(int)localClientNum][0x1e].down[1] != key) ||
+          (g_playersKb[(int)localClientNum][0x1e].down[1] = 0, iVar8 != 0)) goto LAB_141a1d5f2;
+  if (iVar10 == 0) {
+    uVar9 = g_playersKb[(int)localClientNum][0x1e].msec;
+    if (time == 0) {
+      uVar9 = uVar9 + (uVar2 >> 1);
     }
     else {
-      uVar10 = (uVar10 - g_playersKb[(int)param_1][0x1e].downtime) + iVar2;
+      uVar9 = (uVar9 - g_playersKb[(int)localClientNum][0x1e].downtime) + time;
     }
-    g_playersKb[(int)param_1][0x1e].msec = uVar10;
-    g_playersKb[(int)param_1][0x1e].active = false;
-    g_playersKb[(int)param_1][0x1e].mustRelease = false;
+    g_playersKb[(int)localClientNum][0x1e].msec = uVar9;
+    g_playersKb[(int)localClientNum][0x1e].active = false;
+    g_playersKb[(int)localClientNum][0x1e].mustRelease = false;
   }
 LAB_141a1d5f2:
-  puVar1 = &g_playersKb[(int)param_1][0x1e].flags;
+  puVar1 = &g_playersKb[(int)localClientNum][0x1e].flags;
   *puVar1 = *puVar1 & 0xfffe;
   return;
 }
@@ -5585,7 +5601,7 @@ LAB_141a1d5f2:
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-bool __cdecl CL_Input_SlideToProneUpdate(LocalClientNum_t param_1,ClActiveClient *param_2)
+bool __cdecl CL_Input_SlideToProneUpdate(LocalClientNum_t localClientNum,ClActiveClient *cl)
 
 {
   int iVar1;
@@ -5598,15 +5614,15 @@ bool __cdecl CL_Input_SlideToProneUpdate(LocalClientNum_t param_1,ClActiveClient
   int iVar8;
   
   pdVar2 = DCONST_DVARBOOL_cl_slideToProneEnabled;
-  if ((param_2->stanceHeld != false) && (param_2->crouchToggle == false)) {
+  if ((cl->stanceHeld != false) && (cl->crouchToggle == false)) {
     if (DCONST_DVARBOOL_cl_slideToProneEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_slideToProneEnabled);
-    if (((pdVar2->current).enabled != false) && (param_2->stance != CL_STANCE_STAND)) {
-      pcVar4 = CG_GetLocalClientGlobals(param_1);
+    if (((pdVar2->current).enabled != false) && (cl->stance != CL_STANCE_STAND)) {
+      pcVar4 = CG_GetLocalClientGlobals(localClientNum);
       if (pcVar4 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xed4,
@@ -5621,7 +5637,7 @@ bool __cdecl CL_Input_SlideToProneUpdate(LocalClientNum_t param_1,ClActiveClient
       if ((pSVar5->slide_disableProneTransition == false) &&
          ((pcVar4->predictedPlayerState).slideState.slideStartTime <=
           (pcVar4->predictedPlayerState).slideState.slideEndTime)) {
-        pcVar6 = CG_GetLocalClientGlobals(param_1);
+        pcVar6 = CG_GetLocalClientGlobals(localClientNum);
         iVar7 = pcVar6->time - (pcVar4->predictedPlayerState).slideState.slideEndTime;
         if (-1 < iVar7) {
           iVar1 = pSVar5->slide_proneDelayMs;
@@ -5647,13 +5663,13 @@ bool __cdecl CL_Input_SlideToProneUpdate(LocalClientNum_t param_1,ClActiveClient
             if (iVar8 < iVar7) {
               return false;
             }
-            bVar3 = CL_GameInterface_Input_DoSlideToProne(param_1,param_2);
+            bVar3 = CL_GameInterface_Input_DoSlideToProne(localClientNum,cl);
             if (!bVar3) {
               return false;
             }
-            param_2->stance = CL_STANCE_PRONE;
-            param_2->stanceHeld = false;
-            param_2->crouchToggle = false;
+            cl->stance = CL_STANCE_PRONE;
+            cl->stanceHeld = false;
+            cl->crouchToggle = false;
           }
           return true;
         }
@@ -5697,7 +5713,7 @@ bool __cdecl CL_Input_SlideToProneUpdate(LocalClientNum_t param_1,ClActiveClient
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_Input_StanceUpdate(LocalClientNum_t param_1,ClActiveClient *param_2)
+void __cdecl CL_Input_StanceUpdate(LocalClientNum_t localClientNum,ClActiveClient *cl)
 
 {
   GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *this;
@@ -5709,59 +5725,59 @@ void __cdecl CL_Input_StanceUpdate(LocalClientNum_t param_1,ClActiveClient *para
   int iVar6;
   StanceState SVar7;
   cg_t *pcVar8;
-  dvar_t *pdVar9;
-  char *pcVar10;
-  playerState_s *ppVar11;
+  dvar_t *dvar;
+  char *dvarName;
+  playerState_s *ps;
   
-  if (param_2 == (ClActiveClient *)0x0) {
+  if (cl == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xf13,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  ppVar11 = &pcVar8->predictedPlayerState;
-  if (ppVar11 == (playerState_s *)0x0) {
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar8->predictedPlayerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0xf16,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   if (6 < (pcVar8->predictedPlayerState).pm_type) {
-    param_2->stance = CL_STANCE_STAND;
+    cl->stance = CL_STANCE_STAND;
     return;
   }
-  bVar4 = CL_Input_SlideToProneUpdate(param_1,param_2);
+  bVar4 = CL_Input_SlideToProneUpdate(localClientNum,cl);
   if (bVar4) {
     return;
   }
-  bVar4 = g_playersKb[(int)param_1][0x24].active;
-  if ((bVar4 == false) && (g_playersKb[(int)param_1][0x24].wasPressed == false)) {
+  bVar4 = g_playersKb[(int)localClientNum][0x24].active;
+  if ((bVar4 == false) && (g_playersKb[(int)localClientNum][0x24].wasPressed == false)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  if ((param_2->wasSprinting == false) || (param_2->stanceOnButtonDown != CL_STANCE_STAND)) {
+  if ((cl->wasSprinting == false) || (cl->stanceOnButtonDown != CL_STANCE_STAND)) {
     bVar3 = false;
   }
   else {
     bVar3 = true;
   }
-  if (((param_2->stanceHeld == false) && (!bVar5)) && (!bVar3)) {
-    if (param_2->crouchHoldReleased == false) {
+  if (((cl->stanceHeld == false) && (!bVar5)) && (!bVar3)) {
+    if (cl->crouchHoldReleased == false) {
       return;
     }
-    if (param_2->stance != CL_STANCE_CROUCH) {
+    if (cl->stance != CL_STANCE_CROUCH) {
       return;
     }
-    param_2->stance = CL_STANCE_STAND;
-    param_2->crouchHoldReleased = false;
+    cl->stance = CL_STANCE_STAND;
+    cl->crouchHoldReleased = false;
     return;
   }
-  bVar2 = param_2->stance - CL_STANCE_SLIDE < 2;
+  bVar2 = cl->stance - CL_STANCE_SLIDE < 2;
   if (bVar5) {
-    g_playersKb[(int)param_1][0x24].wasPressed = false;
+    g_playersKb[(int)localClientNum][0x24].wasPressed = false;
     this = &(pcVar8->predictedPlayerState).pm_flags;
-    if ((param_2->requireSlideRelease != false) &&
+    if ((cl->requireSlideRelease != false) &&
        (bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
                 ::TestFlagInternal(this,ACTIVE,0x1d), bVar5)) {
       return;
@@ -5769,26 +5785,26 @@ void __cdecl CL_Input_StanceUpdate(LocalClientNum_t param_1,ClActiveClient *para
     bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(this,ACTIVE,0x14);
     sVar1 = (pcVar8->predictedPlayerState).groundEntityNum;
-    iVar6 = Slide_IsEnabled(ppVar11);
+    iVar6 = Slide_IsEnabled(ps);
     if ((iVar6 != 0) &&
        ((((bVar5 || (bVar2)) || (sVar1 == 0x7ff)) &&
-        (param_2->stance = CL_STANCE_SLIDE_NOHOLD, bVar4 != false)))) {
-      param_2->requireSlideRelease = true;
+        (cl->stance = CL_STANCE_SLIDE_NOHOLD, bVar4 != false)))) {
+      cl->requireSlideRelease = true;
     }
-    if (param_2->stanceHeld == false) {
+    if (cl->stanceHeld == false) {
       return;
     }
   }
   sVar1 = (pcVar8->predictedPlayerState).groundEntityNum;
   if (sVar1 == 0x7ff) {
-    pcVar10 = "slide_hold_change_stance_time_air_ms";
-    pdVar9 = DCONST_DVARMPSPINT_slide_hold_change_stance_time_air_ms;
+    dvarName = "slide_hold_change_stance_time_air_ms";
+    dvar = DCONST_DVARMPSPINT_slide_hold_change_stance_time_air_ms;
   }
   else {
-    if (param_2->wasSprinting != false) {
-      iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+    if (cl->wasSprinting != false) {
+      iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
       bVar4 = GamerProfile_GetGamepadEnabled(iVar6);
-      iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
       if (bVar4) {
         bVar4 = GamerProfile_GetTapToSlideEnabledGamepad(iVar6);
       }
@@ -5803,48 +5819,48 @@ void __cdecl CL_Input_StanceUpdate(LocalClientNum_t param_1,ClActiveClient *para
       }
       goto LAB_141a1f7f4;
     }
-    if (param_2->stanceOnButtonDown == CL_STANCE_STAND) {
-      pcVar10 = "stanceStandToProneHoldTime";
-      pdVar9 = DCONST_DVARINT_stanceStandToProneHoldTime;
+    if (cl->stanceOnButtonDown == CL_STANCE_STAND) {
+      dvarName = "stanceStandToProneHoldTime";
+      dvar = DCONST_DVARINT_stanceStandToProneHoldTime;
     }
-    else if (param_2->stanceOnButtonDown == CL_STANCE_PRONE) {
-      pcVar10 = "cl_stanceProneToStandHoldTime";
-      pdVar9 = DCONST_DVARINT_cl_stanceProneToStandHoldTime;
+    else if (cl->stanceOnButtonDown == CL_STANCE_PRONE) {
+      dvarName = "cl_stanceProneToStandHoldTime";
+      dvar = DCONST_DVARINT_cl_stanceProneToStandHoldTime;
     }
     else {
-      pcVar10 = "cl_stanceCrouchToProneHoldTime";
-      pdVar9 = DCONST_DVARINT_cl_stanceCrouchToProneHoldTime;
+      dvarName = "cl_stanceCrouchToProneHoldTime";
+      dvar = DCONST_DVARINT_cl_stanceCrouchToProneHoldTime;
     }
   }
-  SVar7 = Dvar_GetInt_Internal_DebugName(pdVar9,pcVar10);
+  SVar7 = Dvar_GetInt_Internal_DebugName(dvar,dvarName);
 LAB_141a1f7f4:
-  if (((int)SVar7 <= com_frameTime - param_2->stanceTime) &&
-     (((int)SVar7 < 1 || (-1 < param_2->stanceTime)))) {
-    iVar6 = Slide_IsEnabled(ppVar11);
+  if (((int)SVar7 <= com_frameTime - cl->stanceTime) && (((int)SVar7 < 1 || (-1 < cl->stanceTime))))
+  {
+    iVar6 = Slide_IsEnabled(ps);
     if ((iVar6 == 0) ||
-       ((((param_2->wasSprinting == false && (!bVar2)) && (sVar1 != 0x7ff)) ||
+       ((((cl->wasSprinting == false && (!bVar2)) && (sVar1 != 0x7ff)) ||
         (bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
                  ::TestFlagInternal(&(pcVar8->predictedPlayerState).pm_flags,ACTIVE,6), bVar4)))) {
-      iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+      iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
       bVar4 = GamerProfile_GetGamepadEnabled(iVar6);
-      if ((bVar4) || (param_2->crouchToggle == false)) {
+      if ((bVar4) || (cl->crouchToggle == false)) {
         SVar7 = CL_STANCE_PRONE;
-        if (param_2->stanceOnButtonDown == CL_STANCE_PRONE) {
+        if (cl->stanceOnButtonDown == CL_STANCE_PRONE) {
           SVar7 = CL_STANCE_STAND;
         }
-        param_2->stance = SVar7;
+        cl->stance = SVar7;
       }
     }
     else {
-      param_2->wasSprinting = false;
-      param_2->stance = CL_STANCE_SLIDE;
+      cl->wasSprinting = false;
+      cl->stance = CL_STANCE_SLIDE;
       if (bVar3) {
-        param_2->requireSlideRelease = true;
+        cl->requireSlideRelease = true;
       }
     }
-    if (param_2->stance != CL_STANCE_SLIDE) {
-      param_2->stanceHeld = false;
-      param_2->crouchToggle = false;
+    if (cl->stance != CL_STANCE_SLIDE) {
+      cl->stanceHeld = false;
+      cl->crouchToggle = false;
     }
   }
   return;
@@ -5855,7 +5871,7 @@ LAB_141a1f7f4:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_LowerStanceDown(LocalClientNum_t param_1,ClActiveClient *param_2)
+void __cdecl CL_Input_LowerStanceDown(LocalClientNum_t localClientNum,ClActiveClient *cl)
 
 {
   StanceState SVar1;
@@ -5864,9 +5880,9 @@ void __cdecl CL_Input_LowerStanceDown(LocalClientNum_t param_1,ClActiveClient *p
   StanceState *pSVar4;
   uint uVar5;
   
-  bVar2 = CL_Input_IsValidStateForInput(param_1);
+  bVar2 = CL_Input_IsValidStateForInput(localClientNum);
   if (bVar2) {
-    pCVar3 = ClActiveClient::GetClient(param_1);
+    pCVar3 = ClActiveClient::GetClient(localClientNum);
     uVar5 = 0;
     pSVar4 = (pCVar3->heldInputs).heldStances + 1;
     do {
@@ -5876,18 +5892,18 @@ void __cdecl CL_Input_LowerStanceDown(LocalClientNum_t param_1,ClActiveClient *p
       pSVar4 = pSVar4 + 2;
     } while (uVar5 < 2);
     (pCVar3->heldInputs).stackIndex = 0;
-    param_2->stanceHeld = false;
-    param_2->crouchToggle = false;
-    param_2->crouchHoldPressed = false;
-    param_2->crouchHoldReleased = false;
-    SVar1 = param_2->stance;
-    param_2->stanceTime = -1;
+    cl->stanceHeld = false;
+    cl->crouchToggle = false;
+    cl->crouchHoldPressed = false;
+    cl->crouchHoldReleased = false;
+    SVar1 = cl->stance;
+    cl->stanceTime = -1;
     if (SVar1 == CL_STANCE_STAND) {
-      param_2->stance = CL_STANCE_CROUCH;
+      cl->stance = CL_STANCE_CROUCH;
     }
     else {
       if (SVar1 == CL_STANCE_CROUCH) {
-        param_2->stance = CL_STANCE_PRONE;
+        cl->stance = CL_STANCE_PRONE;
         return;
       }
       if (2 < SVar1 - CL_STANCE_PRONE) {
@@ -5908,46 +5924,46 @@ void __cdecl CL_Input_LowerStanceDown(LocalClientNum_t param_1,ClActiveClient *p
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_Input_RaiseStanceDown(LocalClientNum_t param_1,ClActiveClient *param_2,int param_3,uint param_4)
+CL_Input_RaiseStanceDown(LocalClientNum_t localClientNum,ClActiveClient *cl,int key,uint time)
 
 {
   StanceState SVar1;
   bool bVar2;
-  int iVar3;
-  ClActiveClient *pCVar4;
-  StanceState *pSVar5;
-  uint uVar6;
+  int controllerIndex;
+  ClActiveClient *pCVar3;
+  StanceState *pSVar4;
+  uint uVar5;
   
-  bVar2 = CL_Input_IsValidStateForInput(param_1);
+  bVar2 = CL_Input_IsValidStateForInput(localClientNum);
   if (bVar2) {
-    pCVar4 = ClActiveClient::GetClient(param_1);
-    uVar6 = 0;
-    pSVar5 = (pCVar4->heldInputs).heldStances + 1;
+    pCVar3 = ClActiveClient::GetClient(localClientNum);
+    uVar5 = 0;
+    pSVar4 = (pCVar3->heldInputs).heldStances + 1;
     do {
-      uVar6 = uVar6 + 2;
-      pSVar5[-1] = CL_STANCE_STAND;
-      pSVar5[0] = CL_STANCE_STAND;
-      pSVar5 = pSVar5 + 2;
-    } while (uVar6 < 2);
-    (pCVar4->heldInputs).stackIndex = 0;
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-    param_2->stanceHeld = false;
-    param_2->crouchToggle = false;
-    param_2->crouchHoldPressed = false;
-    param_2->crouchHoldReleased = false;
-    SVar1 = param_2->stance;
-    param_2->stanceTime = -1;
+      uVar5 = uVar5 + 2;
+      pSVar4[-1] = CL_STANCE_STAND;
+      pSVar4[0] = CL_STANCE_STAND;
+      pSVar4 = pSVar4 + 2;
+    } while (uVar5 < 2);
+    (pCVar3->heldInputs).stackIndex = 0;
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    cl->stanceHeld = false;
+    cl->crouchToggle = false;
+    cl->crouchHoldPressed = false;
+    cl->crouchHoldReleased = false;
+    SVar1 = cl->stance;
+    cl->stanceTime = -1;
     if (SVar1 == CL_STANCE_STAND) {
-      bVar2 = GamerProfile_GetStanceUpJump(iVar3);
+      bVar2 = GamerProfile_GetStanceUpJump(controllerIndex);
       if (bVar2) {
-        CL_Input_KeyDown(g_playersKb[(int)param_1] + 10,param_3,param_4);
+        CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 10,key,time);
       }
     }
     else if (SVar1 == CL_STANCE_CROUCH) {
-      param_2->stance = CL_STANCE_STAND;
+      cl->stance = CL_STANCE_STAND;
     }
     else if (SVar1 == CL_STANCE_PRONE) {
-      param_2->stance = CL_STANCE_CROUCH;
+      cl->stance = CL_STANCE_CROUCH;
     }
     else if (1 < SVar1 - CL_STANCE_SLIDE) {
                     /* WARNING: Subroutine does not return */
@@ -5969,7 +5985,7 @@ CL_Input_RaiseStanceDown(LocalClientNum_t param_1,ClActiveClient *param_2,int pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_Input_RaiseStanceUp(LocalClientNum_t param_1,ClActiveClient *param_2,int param_3,uint param_4)
+CL_Input_RaiseStanceUp(LocalClientNum_t localClientNum,ClActiveClient *cl,int key,uint time)
 
 {
   int iVar1;
@@ -5978,35 +5994,35 @@ CL_Input_RaiseStanceUp(LocalClientNum_t param_1,ClActiveClient *param_2,int para
   uint uVar4;
   
   g_lastInputTimeForAnyLocalPlayer = com_frameTime;
-  iVar1 = g_playersKb[(int)param_1][10].down[0];
-  if (iVar1 == param_3) {
-    g_playersKb[(int)param_1][10].down[0] = 0;
-    iVar3 = g_playersKb[(int)param_1][10].down[1];
+  iVar1 = g_playersKb[(int)localClientNum][10].down[0];
+  if (iVar1 == key) {
+    g_playersKb[(int)localClientNum][10].down[0] = 0;
+    iVar3 = g_playersKb[(int)localClientNum][10].down[1];
   }
   else {
-    if (g_playersKb[(int)param_1][10].down[1] != param_3) {
+    if (g_playersKb[(int)localClientNum][10].down[1] != key) {
       g_lastInputTimeForAnyLocalPlayer = com_frameTime;
       return;
     }
     iVar3 = 0;
-    g_playersKb[(int)param_1][10].down[1] = 0;
+    g_playersKb[(int)localClientNum][10].down[1] = 0;
     if (iVar1 != 0) {
       return;
     }
   }
   if (iVar3 == 0) {
-    uVar2 = g_playersKb[(int)param_1][10].msec;
-    if (param_4 != 0) {
-      uVar4 = g_playersKb[(int)param_1][10].downtime;
-      g_playersKb[(int)param_1][10].active = false;
-      g_playersKb[(int)param_1][10].msec = (uVar2 - uVar4) + param_4;
-      g_playersKb[(int)param_1][10].mustRelease = false;
+    uVar2 = g_playersKb[(int)localClientNum][10].msec;
+    if (time != 0) {
+      uVar4 = g_playersKb[(int)localClientNum][10].downtime;
+      g_playersKb[(int)localClientNum][10].active = false;
+      g_playersKb[(int)localClientNum][10].msec = (uVar2 - uVar4) + time;
+      g_playersKb[(int)localClientNum][10].mustRelease = false;
       return;
     }
     uVar4 = frame_msec >> 1;
-    g_playersKb[(int)param_1][10].active = false;
-    g_playersKb[(int)param_1][10].msec = uVar2 + uVar4;
-    g_playersKb[(int)param_1][10].mustRelease = false;
+    g_playersKb[(int)localClientNum][10].active = false;
+    g_playersKb[(int)localClientNum][10].msec = uVar2 + uVar4;
+    g_playersKb[(int)localClientNum][10].mustRelease = false;
   }
   return;
 }
@@ -6039,13 +6055,13 @@ CL_Input_RaiseStanceUp(LocalClientNum_t param_1,ClActiveClient *param_2,int para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_IgnoreStance(LocalClientNum_t param_1)
+bool __cdecl CL_Input_IgnoreStance(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = BG_ContextMount_IsActive(&pcVar2->predictedPlayerState);
   if (!bVar1) {
     if (&pcVar2->predictedPlayerState == (playerState_s *)0x0) {
@@ -6069,87 +6085,87 @@ bool __cdecl CL_Input_IgnoreStance(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_Input_ExecBindingFrontEnd(LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+CL_Input_ExecBindingFrontEnd(LocalClientNum_t localClientNum,int kb,int key,int forceNotify)
 
 {
-  int iVar1;
+  int time;
+  longlong lVar1;
   longlong lVar2;
-  longlong lVar3;
   
-  iVar1 = com_frameTime;
-  lVar3 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  time = com_frameTime;
+  lVar2 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((int)clientUIActives[lVar3].connectionState < 3) {
+  if ((int)clientUIActives[lVar2].connectionState < 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x1020,
                        ASSERT_TYPE_ASSERT,"(CL_Input_IsValidStateForInput( localClientNum ))","%s");
   }
-  switch(param_2) {
+  switch(kb) {
   case 1:
-    CL_Input_KeyDown(g_playersKb[lVar3] + 0x13,param_3,com_frameTime);
+    CL_Input_KeyDown(g_playersKb[lVar2] + 0x13,key,com_frameTime);
     break;
   case 2:
-    lVar2 = 0x150ac22d8;
+    lVar1 = 0x150ac22d8;
     goto LAB_141a19547;
   case 7:
-    CL_Input_KeyDown(g_playersKb[lVar3] + 0x18,param_3,com_frameTime);
+    CL_Input_KeyDown(g_playersKb[lVar2] + 0x18,key,com_frameTime);
     break;
   case 8:
-    lVar2 = 0x150ac2350;
+    lVar1 = 0x150ac2350;
     goto LAB_141a19547;
   case 0xd:
-    CL_Input_KeyDown(g_playersKb[lVar3] + 0x1f,param_3,com_frameTime);
+    CL_Input_KeyDown(g_playersKb[lVar2] + 0x1f,key,com_frameTime);
     break;
   case 0xe:
-    lVar2 = 0x150ac23f8;
+    lVar1 = 0x150ac23f8;
     goto LAB_141a19547;
   case 0x2f:
-    CL_Input_KeyDown(g_playersKb[lVar3] + 2,param_3,com_frameTime);
+    CL_Input_KeyDown(g_playersKb[lVar2] + 2,key,com_frameTime);
     break;
   case 0x30:
-    lVar2 = 0x150ac2140;
+    lVar1 = 0x150ac2140;
     goto LAB_141a19547;
   case 0x31:
-    CL_Input_KeyDown(g_playersKb[lVar3] + 3,param_3,com_frameTime);
+    CL_Input_KeyDown(g_playersKb[lVar2] + 3,key,com_frameTime);
     break;
   case 0x32:
-    lVar2 = 0x150ac2158;
+    lVar1 = 0x150ac2158;
     goto LAB_141a19547;
   case 0x33:
-    CL_Input_KeyDown(g_playersKb[lVar3] + 6,param_3,com_frameTime);
+    CL_Input_KeyDown(g_playersKb[lVar2] + 6,key,com_frameTime);
     break;
   case 0x34:
-    lVar2 = 0x150ac21a0;
+    lVar1 = 0x150ac21a0;
     goto LAB_141a19547;
   case 0x35:
-    CL_Input_KeyDown(g_playersKb[lVar3] + 7,param_3,com_frameTime);
+    CL_Input_KeyDown(g_playersKb[lVar2] + 7,key,com_frameTime);
     break;
   case 0x36:
-    lVar2 = 0x150ac21b8;
+    lVar1 = 0x150ac21b8;
     goto LAB_141a19547;
   case 0xfb:
-    CL_Input_KeyDown(g_playersKb[lVar3] + 0x41,param_3,com_frameTime);
+    CL_Input_KeyDown(g_playersKb[lVar2] + 0x41,key,com_frameTime);
   case 5:
-    CL_Input_KeyDown(g_playersKb[lVar3] + 0x17,param_3,iVar1);
+    CL_Input_KeyDown(g_playersKb[lVar2] + 0x17,key,time);
     break;
   case 0xfc:
-    CL_Input_KeyUp(g_playersKb[lVar3] + 0x41,param_3,com_frameTime);
+    CL_Input_KeyUp(g_playersKb[lVar2] + 0x41,key,com_frameTime);
   case 6:
-    lVar2 = 0x150ac2338;
+    lVar1 = 0x150ac2338;
     goto LAB_141a19547;
   case 0xfd:
-    CL_Input_KeyDown(g_playersKb[lVar3] + 0x42,param_3,com_frameTime);
+    CL_Input_KeyDown(g_playersKb[lVar2] + 0x42,key,com_frameTime);
     break;
   case 0xfe:
-    lVar2 = 0x150ac2740;
+    lVar1 = 0x150ac2740;
 LAB_141a19547:
-    CL_Input_KeyUp((kbutton_t *)(lVar3 * 0x660 + lVar2),param_3,iVar1);
+    CL_Input_KeyUp((kbutton_t *)(lVar2 * 0x660 + lVar1),key,time);
   }
   return;
 }
@@ -6161,7 +6177,7 @@ LAB_141a19547:
 
 bool __cdecl
 CL_Input_HandleFrontendSceneDebugEvent
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,int param_5)
+          (LocalClientNum_t localClientNum,int kbValue,int key,int isDown,int wasDown)
 
 {
   bool bVar1;
@@ -6170,15 +6186,15 @@ CL_Input_HandleFrontendSceneDebugEvent
   
   bVar1 = Com_FrontEndScene_IsActive();
   if ((((bVar1) && (bVar1 = Com_FrontEndScene_FreeCamEnabled(), bVar1)) &&
-      (bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(param_1), bVar1)) &&
-     ((CVar2 = CL_GetLocalClientFrontEntState(param_1), CVar2 != INACTIVE &&
-      (pcVar3 = CL_GetLocalClientUIGlobals(param_1), (pcVar3->keyCatchers & 0x21) == 0)))) {
-    if (param_4 != 0) {
-      CL_Input_ExecBindingFrontEnd(param_1,param_2,param_3,0);
+      (bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum), bVar1)) &&
+     ((CVar2 = CL_GetLocalClientFrontEntState(localClientNum), CVar2 != INACTIVE &&
+      (pcVar3 = CL_GetLocalClientUIGlobals(localClientNum), (pcVar3->keyCatchers & 0x21) == 0)))) {
+    if (isDown != 0) {
+      CL_Input_ExecBindingFrontEnd(localClientNum,kbValue,key,0);
       return true;
     }
-    if (((param_2 & 1U) != 0) && ((param_2 < 0x75 || (param_2 - 0xf9U < 6)))) {
-      CL_Input_ExecBindingFrontEnd(param_1,param_2 + 1,param_3,param_5);
+    if (((kbValue & 1U) != 0) && ((kbValue < 0x75 || (kbValue - 0xf9U < 6)))) {
+      CL_Input_ExecBindingFrontEnd(localClientNum,kbValue + 1,key,wasDown);
     }
     return true;
   }
@@ -6224,683 +6240,683 @@ CL_Input_HandleFrontendSceneDebugEvent
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 void __cdecl
-CL_Input_ExecBindingCommon(LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+CL_Input_ExecBindingCommon(LocalClientNum_t localClientNum,int kb,int key,int forceNotify)
 
 {
-  playerState_s *ppVar1;
-  StanceState SVar2;
-  bool bVar3;
-  uint uVar4;
+  playerState_s *ps;
+  StanceState SVar1;
+  bool bVar2;
+  uint uVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  cg_t *pcVar7;
+  cg_t *pcVar6;
+  ClActiveClient *pCVar7;
   ClActiveClient *pCVar8;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
   ClActiveClient *pCVar9;
-  BgWeaponMap *pBVar10;
-  Weapon *pWVar11;
-  ClActiveClient *pCVar12;
-  scrContext_t *psVar13;
-  kbutton_t *pkVar14;
-  StanceState *pSVar15;
-  uint uVar16;
-  int iVar17;
-  longlong lVar18;
+  scrContext_t *scrContext;
+  kbutton_t *pkVar10;
+  StanceState *pSVar11;
+  uint uVar12;
+  int iVar13;
+  longlong lVar14;
   
-  lVar18 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar14 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[lVar18].frontEndSceneState != INACTIVE) ||
-     (clientUIActives[lVar18].cgameInitialized == false)) {
+  if ((clientUIActives[lVar14].frontEndSceneState != INACTIVE) ||
+     (clientUIActives[lVar14].cgameInitialized == false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x109c,
                        ASSERT_TYPE_ASSERT,"(CL_IsGameClientActive( localClientNum ))","%s");
   }
-  bVar3 = CG_IsFullyInitialized(param_1);
-  iVar6 = com_frameTime;
-  if (!bVar3) {
+  bVar2 = CG_IsFullyInitialized(localClientNum);
+  iVar5 = com_frameTime;
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x109d,
                        ASSERT_TYPE_ASSERT,"(CG_IsFullyInitialized( localClientNum ))","%s");
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar7->predictedPlayerState;
-  pCVar8 = ClActiveClient::GetClient(param_1);
-  switch(param_2) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar6->predictedPlayerState;
+  pCVar7 = ClActiveClient::GetClient(localClientNum);
+  switch(kb) {
   case 1:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x13,param_3,iVar6);
-    (**(code **)(pCVar8->_padding_ + 0x30))(pCVar8,param_3);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x13,key,iVar5);
+    (**(code **)(pCVar7->_padding_ + 0x30))(pCVar7,key);
     break;
   case 2:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x13,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x13,key,iVar5);
     break;
   case 3:
-    pkVar14 = g_playersKb[lVar18] + 0x19;
+    pkVar10 = g_playersKb[lVar14] + 0x19;
     goto LAB_141a17094;
   case 4:
-    pkVar14 = g_playersKb[lVar18] + 0x19;
+    pkVar10 = g_playersKb[lVar14] + 0x19;
     goto LAB_141a170cf;
   case 6:
     goto switchD_141a1703c_caseD_6;
   case 8:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x34,param_3,iVar6);
-    pkVar14 = g_playersKb[lVar18] + 0x18;
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x34,key,iVar5);
+    pkVar10 = g_playersKb[lVar14] + 0x18;
     goto LAB_141a1712a;
   case 9:
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar3 = GamerProfile_ToggleHoldBreathEnabled(iVar5);
-    if (bVar3) {
-      bVar3 = pCVar8->holdingBreath == false;
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar2 = GamerProfile_ToggleHoldBreathEnabled(iVar4);
+    if (bVar2) {
+      bVar2 = pCVar7->holdingBreath == false;
     }
     else {
-      bVar3 = true;
+      bVar2 = true;
     }
-    pCVar8->holdingBreath = bVar3;
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x14,param_3,iVar6);
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x20,param_3,iVar6);
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x36,param_3,iVar6);
+    pCVar7->holdingBreath = bVar2;
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x14,key,iVar5);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x20,key,iVar5);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x36,key,iVar5);
     break;
   case 10:
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar3 = GamerProfile_ToggleHoldBreathEnabled(iVar5);
-    if (!bVar3) {
-      pCVar8->holdingBreath = false;
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar2 = GamerProfile_ToggleHoldBreathEnabled(iVar4);
+    if (!bVar2) {
+      pCVar7->holdingBreath = false;
     }
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x14,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x20,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x36,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x14,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x20,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x36,key,iVar5);
     break;
   case 0xb:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x1c,param_3,iVar6);
-    if (((pcVar7->predictedPlayerState).cursorHint != HINT_NONE) &&
-       ((pcVar7->predictedPlayerState).cursorHintRange == USE_RANGE)) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x2a,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x1c,key,iVar5);
+    if (((pcVar6->predictedPlayerState).cursorHint != HINT_NONE) &&
+       ((pcVar6->predictedPlayerState).cursorHintRange == USE_RANGE)) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x2a,key,iVar5);
       return;
     }
     goto LAB_141a172a5;
   case 0xc:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x1c,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x1c,key,iVar5);
 LAB_141a172a5:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x2a,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x2a,key,iVar5);
     break;
   case 0xd:
-    bVar3 = CL_Input_IsValidStateForInput(param_1);
-    if (!bVar3) {
+    bVar2 = CL_Input_IsValidStateForInput(localClientNum);
+    if (!bVar2) {
       return;
     }
-    bVar3 = CL_Input_IsToggleAdsEnabled(param_1);
-    if (bVar3) {
-      bVar3 = pCVar8->usingAds == false;
+    bVar2 = CL_Input_IsToggleAdsEnabled(localClientNum);
+    if (bVar2) {
+      bVar2 = pCVar7->usingAds == false;
     }
     else {
-      bVar3 = false;
+      bVar2 = false;
     }
-    pCVar8->usingAds = bVar3;
-    CL_Input_KeyDown(g_playersKb[lVar18] + 9,param_3,iVar6);
+    pCVar7->usingAds = bVar2;
+    CL_Input_KeyDown(g_playersKb[lVar14] + 9,key,iVar5);
     goto LAB_141a17307;
   case 0xe:
-    bVar3 = CL_Input_IsValidStateForInput(param_1);
-    if (!bVar3) {
+    bVar2 = CL_Input_IsValidStateForInput(localClientNum);
+    if (!bVar2) {
       return;
     }
-    bVar3 = CL_Input_IsToggleAdsEnabled(param_1);
-    if (!bVar3) {
-      pCVar8->usingAds = false;
+    bVar2 = CL_Input_IsToggleAdsEnabled(localClientNum);
+    if (!bVar2) {
+      pCVar7->usingAds = false;
     }
     goto LAB_141a17346;
   case 0xf:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0xf,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0xf,key,iVar5);
     break;
   case 0x10:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0xf,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0xf,key,iVar5);
     break;
   case 0x11:
   case 0xf9:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x3a,param_3,iVar6);
-    CG_ActionSlotDown(param_1,0);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x3a,key,iVar5);
+    CG_ActionSlotDown(localClientNum,0);
     break;
   case 0x12:
   case 0xfa:
-    bVar3 = *(bool *)(lVar18 * 0x660 + 0x150ac2692);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x3a,param_3,iVar6);
-    CG_ActionSlotUp(param_1,0,bVar3);
+    bVar2 = *(bool *)(lVar14 * 0x660 + 0x150ac2692);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x3a,key,iVar5);
+    CG_ActionSlotUp(localClientNum,0,bVar2);
     break;
   case 0x13:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x3b,param_3,iVar6);
-    CG_ActionSlotDown(param_1,1);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x3b,key,iVar5);
+    CG_ActionSlotDown(localClientNum,1);
     break;
   case 0x14:
-    bVar3 = *(bool *)(lVar18 * 0x660 + 0x150ac26aa);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x3b,param_3,iVar6);
-    CG_ActionSlotUp(param_1,1,bVar3);
+    bVar2 = *(bool *)(lVar14 * 0x660 + 0x150ac26aa);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x3b,key,iVar5);
+    CG_ActionSlotUp(localClientNum,1,bVar2);
     break;
   case 0x15:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x3c,param_3,iVar6);
-    CG_ActionSlotDown(param_1,2);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x3c,key,iVar5);
+    CG_ActionSlotDown(localClientNum,2);
     break;
   case 0x16:
-    bVar3 = *(bool *)(lVar18 * 0x660 + 0x150ac26c2);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x3c,param_3,iVar6);
-    CG_ActionSlotUp(param_1,2,bVar3);
+    bVar2 = *(bool *)(lVar14 * 0x660 + 0x150ac26c2);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x3c,key,iVar5);
+    CG_ActionSlotUp(localClientNum,2,bVar2);
     break;
   case 0x17:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x3d,param_3,iVar6);
-    CG_ActionSlotDown(param_1,3);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x3d,key,iVar5);
+    CG_ActionSlotDown(localClientNum,3);
     break;
   case 0x18:
-    bVar3 = *(bool *)(lVar18 * 0x660 + 0x150ac26da);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x3d,param_3,iVar6);
-    CG_ActionSlotUp(param_1,3,bVar3);
+    bVar2 = *(bool *)(lVar14 * 0x660 + 0x150ac26da);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x3d,key,iVar5);
+    CG_ActionSlotUp(localClientNum,3,bVar2);
     break;
   case 0x22:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x32,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x33,param_3,iVar6);
-    bVar3 = CL_Input_IsValidStateForInput(param_1);
-    if (bVar3) {
-      CL_Input_ClearHeldStances(param_1);
-      CL_Input_KeyUp(g_playersKb[lVar18] + 0xc,param_3,iVar6);
-      CL_Input_KeyUp(g_playersKb[lVar18] + 10,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x32,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x33,key,iVar5);
+    bVar2 = CL_Input_IsValidStateForInput(localClientNum);
+    if (bVar2) {
+      CL_Input_ClearHeldStances(localClientNum);
+      CL_Input_KeyUp(g_playersKb[lVar14] + 0xc,key,iVar5);
+      CL_Input_KeyUp(g_playersKb[lVar14] + 10,key,iVar5);
     }
     break;
   case 0x23:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x19,param_3,iVar6);
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x2b,param_3,iVar6);
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x31,param_3,iVar6);
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar3 = GamerProfile_IsHybridBindedToCmdType(iVar5,ZOOM_HYBRID_CMD_MELEE);
-    if ((bVar3) && (bVar3 = CL_Input_CanHybridToggle(param_1), bVar3)) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x16,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x19,key,iVar5);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x2b,key,iVar5);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x31,key,iVar5);
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar2 = GamerProfile_IsHybridBindedToCmdType(iVar4,ZOOM_HYBRID_CMD_MELEE);
+    if ((bVar2) && (bVar2 = CL_Input_CanHybridToggle(localClientNum), bVar2)) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x16,key,iVar5);
     }
-    bVar3 = GamerProfile_IsZoomBindedToCmdType(iVar5,ZOOM_HYBRID_CMD_MELEE);
-    if (bVar3) {
-      pkVar14 = g_playersKb[lVar18] + 0x15;
+    bVar2 = GamerProfile_IsZoomBindedToCmdType(iVar4,ZOOM_HYBRID_CMD_MELEE);
+    if (bVar2) {
+      pkVar10 = g_playersKb[lVar14] + 0x15;
       goto LAB_141a170a6;
     }
     goto LAB_141a170b0;
   case 0x24:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x19,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x2b,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x31,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x19,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x2b,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x31,key,iVar5);
     goto LAB_141a1763f;
   case 0x25:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x15,param_3,iVar6);
-    bVar3 = CL_Input_CanHybridToggle(param_1);
-    if (bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x16,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x15,key,iVar5);
+    bVar2 = CL_Input_CanHybridToggle(localClientNum);
+    if (bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x16,key,iVar5);
     }
     break;
   case 0x26:
 LAB_141a1763f:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x15,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x16,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x15,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x16,key,iVar5);
     break;
   case 0x28:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x26,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x26,key,iVar5);
 LAB_141a17346:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 9,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x1f,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 9,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x1f,key,iVar5);
     break;
   case 0x29:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x25,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x25,key,iVar5);
     break;
   case 0x2a:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x25,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x25,key,iVar5);
     break;
   case 0x2b:
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar3 = GamerProfile_ToggleHoldBreathEnabled(iVar5);
-    if (bVar3) {
-      bVar3 = pCVar8->holdingBreath == false;
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar2 = GamerProfile_ToggleHoldBreathEnabled(iVar4);
+    if (bVar2) {
+      bVar2 = pCVar7->holdingBreath == false;
     }
     else {
-      bVar3 = true;
+      bVar2 = true;
     }
-    pCVar8->holdingBreath = bVar3;
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x19,param_3,iVar6);
-    pkVar14 = g_playersKb[lVar18] + 0x14;
+    pCVar7->holdingBreath = bVar2;
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x19,key,iVar5);
+    pkVar10 = g_playersKb[lVar14] + 0x14;
 LAB_141a17094:
-    CL_Input_KeyDown(pkVar14,param_3,iVar6);
-    pkVar14 = g_playersKb[lVar18] + 0x2b;
+    CL_Input_KeyDown(pkVar10,key,iVar5);
+    pkVar10 = g_playersKb[lVar14] + 0x2b;
 LAB_141a170a6:
-    CL_Input_KeyDown(pkVar14,param_3,iVar6);
+    CL_Input_KeyDown(pkVar10,key,iVar5);
 LAB_141a170b0:
-    (**(code **)(pCVar8->_padding_ + 0x28))(pCVar8,param_3);
+    (**(code **)(pCVar7->_padding_ + 0x28))(pCVar7,key);
     break;
   case 0x2c:
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar3 = GamerProfile_ToggleHoldBreathEnabled(iVar5);
-    if (!bVar3) {
-      pCVar8->holdingBreath = false;
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar2 = GamerProfile_ToggleHoldBreathEnabled(iVar4);
+    if (!bVar2) {
+      pCVar7->holdingBreath = false;
     }
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x19,param_3,iVar6);
-    pkVar14 = g_playersKb[lVar18] + 0x14;
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x19,key,iVar5);
+    pkVar10 = g_playersKb[lVar14] + 0x14;
 LAB_141a170cf:
-    CL_Input_KeyUp(pkVar14,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x2b,param_3,iVar6);
+    CL_Input_KeyUp(pkVar10,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x2b,key,iVar5);
     break;
   case 0x2d:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x20,param_3,iVar6);
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x15,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x20,key,iVar5);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x15,key,iVar5);
     break;
   case 0x2e:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x20,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x15,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x20,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x15,key,iVar5);
     break;
   case 0x2f:
-    pkVar14 = g_playersKb[lVar18] + 2;
+    pkVar10 = g_playersKb[lVar14] + 2;
     goto LAB_141a177fd;
   case 0x30:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 2,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 2,key,iVar5);
     break;
   case 0x31:
-    pkVar14 = g_playersKb[lVar18] + 3;
+    pkVar10 = g_playersKb[lVar14] + 3;
 LAB_141a177fd:
-    CL_Input_KeyDown(pkVar14,param_3,iVar6);
-    pCVar8 = ClActiveClient::GetClient(param_1);
-    pCVar8->autoForward = false;
+    CL_Input_KeyDown(pkVar10,key,iVar5);
+    pCVar7 = ClActiveClient::GetClient(localClientNum);
+    pCVar7->autoForward = false;
     break;
   case 0x32:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 3,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 3,key,iVar5);
     break;
   case 0x33:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 6,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 6,key,iVar5);
     break;
   case 0x34:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 6,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 6,key,iVar5);
     break;
   case 0x35:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 7,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 7,key,iVar5);
     break;
   case 0x36:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 7,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 7,key,iVar5);
     break;
   case 0x37:
-    bVar3 = CL_Input_CanKeybindTriggerCopyLoadout(param_1,param_2,param_3,iVar6);
-    if (bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x37,param_3,iVar6);
+    bVar2 = CL_Input_CanKeybindTriggerCopyLoadout(localClientNum,kb,key,iVar5);
+    if (bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x37,key,iVar5);
     }
-    bVar3 = CL_Input_CanKeybindTriggerCutParachute(param_1,param_2);
-    if (bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x38,param_3,iVar6);
+    bVar2 = CL_Input_CanKeybindTriggerCutParachute(localClientNum,kb);
+    if (bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x38,key,iVar5);
     }
-    bVar3 = CL_Input_CanKeybindTriggerSwitchSeat(param_1,param_2);
-    if (bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x32,param_3,iVar6);
+    bVar2 = CL_Input_CanKeybindTriggerSwitchSeat(localClientNum,kb);
+    if (bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x32,key,iVar5);
     }
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0xd,param_3,iVar6);
-    bVar3 = CL_Input_IsValidStateForInput(param_1);
-    if (!bVar3) {
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0xd,key,iVar5);
+    bVar2 = CL_Input_IsValidStateForInput(localClientNum);
+    if (!bVar2) {
       return;
     }
-    pCVar8->stanceHeld = true;
-    pCVar8->crouchToggle = false;
-    pCVar8->crouchHoldPressed = false;
-    pCVar8->crouchHoldReleased = false;
-    pCVar8->wasSprinting = false;
-    pCVar8->stanceTime = com_frameTime;
-    iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-    iVar6 = GamerProfile_GetCrouchType(iVar6);
-    if (iVar6 == 1) {
-      pCVar8->crouchToggle = true;
-      bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_auto_sprint_enabled,"auto_sprint_enabled");
-      if (bVar3) {
-        pCVar8->stanceOnButtonDown = pCVar8->stance;
+    pCVar7->stanceHeld = true;
+    pCVar7->crouchToggle = false;
+    pCVar7->crouchHoldPressed = false;
+    pCVar7->crouchHoldReleased = false;
+    pCVar7->wasSprinting = false;
+    pCVar7->stanceTime = com_frameTime;
+    iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
+    iVar5 = GamerProfile_GetCrouchType(iVar5);
+    if (iVar5 == 1) {
+      pCVar7->crouchToggle = true;
+      bVar2 = Dvar_GetBool_Internal_DebugName(DVARBOOL_auto_sprint_enabled,"auto_sprint_enabled");
+      if (bVar2) {
+        pCVar7->stanceOnButtonDown = pCVar7->stance;
       }
-      iVar6 = Slide_IsEnabled(ppVar1);
-      if ((iVar6 == 0) ||
-         (bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                  ::TestFlagInternal(&(pcVar7->predictedPlayerState).pm_flags,ACTIVE,0x14), !bVar3))
+      iVar5 = Slide_IsEnabled(ps);
+      if ((iVar5 == 0) ||
+         (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                  ::TestFlagInternal(&(pcVar6->predictedPlayerState).pm_flags,ACTIVE,0x14), !bVar2))
       {
-        CL_Input_ToggleStance(param_1,CL_STANCE_CROUCH);
+        CL_Input_ToggleStance(localClientNum,CL_STANCE_CROUCH);
         return;
       }
     }
-    else if (iVar6 == 2) {
-      pCVar8->crouchHoldPressed = true;
-      CL_Input_PushHeldStance(param_1,CL_STANCE_CROUCH);
-      iVar6 = Slide_IsEnabled(ppVar1);
-      if (iVar6 == 0) {
+    else if (iVar5 == 2) {
+      pCVar7->crouchHoldPressed = true;
+      CL_Input_PushHeldStance(localClientNum,CL_STANCE_CROUCH);
+      iVar5 = Slide_IsEnabled(ps);
+      if (iVar5 == 0) {
         return;
       }
-      bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&(pcVar7->predictedPlayerState).pm_flags,ACTIVE,0x14);
-      if (!bVar3) {
+      bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&(pcVar6->predictedPlayerState).pm_flags,ACTIVE,0x14);
+      if (!bVar2) {
         return;
       }
     }
     else {
-      if (iVar6 != 3) {
+      if (iVar5 != 3) {
         return;
       }
-      bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_auto_sprint_enabled,"auto_sprint_enabled");
-      if (bVar3) {
-        pCVar8->stanceOnButtonDown = pCVar8->stance;
+      bVar2 = Dvar_GetBool_Internal_DebugName(DVARBOOL_auto_sprint_enabled,"auto_sprint_enabled");
+      if (bVar2) {
+        pCVar7->stanceOnButtonDown = pCVar7->stance;
       }
-      iVar6 = Slide_IsEnabled(ppVar1);
-      if ((iVar6 == 0) ||
-         (bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                  ::TestFlagInternal(&(pcVar7->predictedPlayerState).pm_flags,ACTIVE,0x14), !bVar3))
+      iVar5 = Slide_IsEnabled(ps);
+      if ((iVar5 == 0) ||
+         (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                  ::TestFlagInternal(&(pcVar6->predictedPlayerState).pm_flags,ACTIVE,0x14), !bVar2))
       {
-        pCVar8 = ClActiveClient::GetClient(param_1);
-        pCVar12 = ClActiveClient::GetClient(param_1);
-        uVar16 = 0;
-        pSVar15 = (pCVar12->heldInputs).heldStances + 1;
+        pCVar7 = ClActiveClient::GetClient(localClientNum);
+        pCVar9 = ClActiveClient::GetClient(localClientNum);
+        uVar12 = 0;
+        pSVar11 = (pCVar9->heldInputs).heldStances + 1;
         do {
-          uVar16 = uVar16 + 2;
-          pSVar15[-1] = CL_STANCE_STAND;
-          pSVar15[0] = CL_STANCE_STAND;
-          pSVar15 = pSVar15 + 2;
-        } while (uVar16 < 2);
+          uVar12 = uVar12 + 2;
+          pSVar11[-1] = CL_STANCE_STAND;
+          pSVar11[0] = CL_STANCE_STAND;
+          pSVar11 = pSVar11 + 2;
+        } while (uVar12 < 2);
         goto LAB_141a18630;
       }
     }
-    pCVar8->wasSprinting = true;
+    pCVar7->wasSprinting = true;
     break;
   case 0x38:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x37,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x38,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x32,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0xd,param_3,iVar6);
-    bVar3 = CL_Input_IsValidStateForInput(param_1);
-    if (!bVar3) {
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x37,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x38,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x32,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0xd,key,iVar5);
+    bVar2 = CL_Input_IsValidStateForInput(localClientNum);
+    if (!bVar2) {
       return;
     }
-    pCVar8->stanceHeld = false;
-    pCVar8->crouchToggle = false;
-    pCVar8->crouchHoldReleased = false;
-    iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-    iVar6 = GamerProfile_GetCrouchType(iVar6);
-    if (iVar6 == 1) {
+    pCVar7->stanceHeld = false;
+    pCVar7->crouchToggle = false;
+    pCVar7->crouchHoldReleased = false;
+    iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
+    iVar5 = GamerProfile_GetCrouchType(iVar5);
+    if (iVar5 == 1) {
 LAB_141a17b52:
-      bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&(pcVar7->predictedPlayerState).pm_flags,ACTIVE,0x14);
-      if ((bVar3) &&
-         ((bVar3 = CL_Input_IsAutoSprintEnabled(param_1), !bVar3 ||
-          (pCVar8->stanceOnButtonDown != CL_STANCE_CROUCH)))) {
-        pCVar8->stance = CL_STANCE_CROUCH;
+      bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&(pcVar6->predictedPlayerState).pm_flags,ACTIVE,0x14);
+      if ((bVar2) &&
+         ((bVar2 = CL_Input_IsAutoSprintEnabled(localClientNum), !bVar2 ||
+          (pCVar7->stanceOnButtonDown != CL_STANCE_CROUCH)))) {
+        pCVar7->stance = CL_STANCE_CROUCH;
       }
     }
     else {
-      if (iVar6 == 2) {
-        pCVar8->crouchHoldReleased = pCVar8->crouchHoldPressed;
-        bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&(pcVar7->predictedPlayerState).pm_flags,ACTIVE,0x14);
-        if (bVar3) {
-          g_playersKb[lVar18][0x20].wasPressed = true;
+      if (iVar5 == 2) {
+        pCVar7->crouchHoldReleased = pCVar7->crouchHoldPressed;
+        bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&(pcVar6->predictedPlayerState).pm_flags,ACTIVE,0x14);
+        if (bVar2) {
+          g_playersKb[lVar14][0x20].wasPressed = true;
         }
-        CL_Input_PopHeldStance(param_1,CL_STANCE_CROUCH);
-        pCVar8->crouchHoldPressed = false;
+        CL_Input_PopHeldStance(localClientNum,CL_STANCE_CROUCH);
+        pCVar7->crouchHoldPressed = false;
         return;
       }
-      if (iVar6 == 3) goto LAB_141a17b52;
+      if (iVar5 == 3) goto LAB_141a17b52;
     }
-    pCVar8->crouchHoldPressed = false;
+    pCVar7->crouchHoldPressed = false;
     break;
   case 0x39:
-    CL_Input_KeyDown(g_playersKb[lVar18],param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14],key,iVar5);
     break;
   case 0x3a:
-    CL_Input_KeyUp(g_playersKb[lVar18],param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14],key,iVar5);
     break;
   case 0x3b:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 1,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 1,key,iVar5);
     break;
   case 0x3c:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 1,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 1,key,iVar5);
     break;
   case 0x3d:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 4,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 4,key,iVar5);
     break;
   case 0x3e:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 4,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 4,key,iVar5);
     break;
   case 0x3f:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 5,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 5,key,iVar5);
     break;
   case 0x40:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 5,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 5,key,iVar5);
     break;
   case 0x41:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 8,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 8,key,iVar5);
     break;
   case 0x42:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 8,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 8,key,iVar5);
     break;
   case 0x43:
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar3 = GamerProfile_ToggleHoldBreathEnabled(iVar5);
-    if (bVar3) {
-      bVar3 = pCVar8->holdingBreath == false;
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar2 = GamerProfile_ToggleHoldBreathEnabled(iVar4);
+    if (bVar2) {
+      bVar2 = pCVar7->holdingBreath == false;
     }
     else {
-      bVar3 = true;
+      bVar2 = true;
     }
-    pCVar8->holdingBreath = bVar3;
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x14,param_3,iVar6);
+    pCVar7->holdingBreath = bVar2;
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x14,key,iVar5);
     break;
   case 0x44:
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar3 = GamerProfile_ToggleHoldBreathEnabled(iVar5);
-    if (!bVar3) {
-      pCVar8->holdingBreath = false;
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar2 = GamerProfile_ToggleHoldBreathEnabled(iVar4);
+    if (!bVar2) {
+      pCVar7->holdingBreath = false;
     }
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x14,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x14,key,iVar5);
     break;
   case 0x45:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x1a,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x1a,key,iVar5);
     break;
   case 0x46:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x1a,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x1a,key,iVar5);
     break;
   case 0x47:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x1b,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x1b,key,iVar5);
     break;
   case 0x48:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x1b,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x1b,key,iVar5);
     break;
   case 0x49:
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar3 = GamerProfile_GetGamepadEnabled(iVar5);
-    if (!bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x34,param_3,iVar6);
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar2 = GamerProfile_GetGamepadEnabled(iVar4);
+    if (!bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x34,key,iVar5);
     }
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0xd,param_3,iVar6);
-    pCVar8->standToProne = true;
-    pCVar8->stanceTime = -1;
-    iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-    iVar6 = GamerProfile_GetProneType(iVar6);
-    if (iVar6 == 1) {
-      CL_Input_ToggleStance(param_1,CL_STANCE_PRONE);
-      pCVar8->stanceHeld = pCVar8->stance == CL_STANCE_PRONE;
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0xd,key,iVar5);
+    pCVar7->standToProne = true;
+    pCVar7->stanceTime = -1;
+    iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
+    iVar5 = GamerProfile_GetProneType(iVar5);
+    if (iVar5 == 1) {
+      CL_Input_ToggleStance(localClientNum,CL_STANCE_PRONE);
+      pCVar7->stanceHeld = pCVar7->stance == CL_STANCE_PRONE;
     }
-    else if (iVar6 == 2) {
-      CL_Input_PushHeldStance(param_1,CL_STANCE_PRONE);
+    else if (iVar5 == 2) {
+      CL_Input_PushHeldStance(localClientNum,CL_STANCE_PRONE);
     }
-    else if (iVar6 == 3) {
-      pCVar12 = ClActiveClient::GetClient(param_1);
-      pCVar9 = ClActiveClient::GetClient(param_1);
-      uVar16 = 0;
-      pSVar15 = (pCVar9->heldInputs).heldStances + 1;
+    else if (iVar5 == 3) {
+      pCVar9 = ClActiveClient::GetClient(localClientNum);
+      pCVar8 = ClActiveClient::GetClient(localClientNum);
+      uVar12 = 0;
+      pSVar11 = (pCVar8->heldInputs).heldStances + 1;
       do {
-        uVar16 = uVar16 + 2;
-        pSVar15[-1] = CL_STANCE_STAND;
-        pSVar15[0] = CL_STANCE_STAND;
-        pSVar15 = pSVar15 + 2;
-      } while (uVar16 < 2);
-      (pCVar9->heldInputs).stackIndex = 0;
-      pCVar12->stance = CL_STANCE_PRONE;
-      pCVar12->stanceHeld = false;
-      pCVar12->crouchToggle = false;
-      pCVar8->stanceHeld = true;
+        uVar12 = uVar12 + 2;
+        pSVar11[-1] = CL_STANCE_STAND;
+        pSVar11[0] = CL_STANCE_STAND;
+        pSVar11 = pSVar11 + 2;
+      } while (uVar12 < 2);
+      (pCVar8->heldInputs).stackIndex = 0;
+      pCVar9->stance = CL_STANCE_PRONE;
+      pCVar9->stanceHeld = false;
+      pCVar9->crouchToggle = false;
+      pCVar7->stanceHeld = true;
     }
     break;
   case 0x4a:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x34,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0xd,param_3,iVar6);
-    iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-    iVar6 = GamerProfile_GetProneType(iVar6);
-    if (iVar6 == 2) {
-      CL_Input_PopHeldStance(param_1,CL_STANCE_PRONE);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x34,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0xd,key,iVar5);
+    iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
+    iVar5 = GamerProfile_GetProneType(iVar5);
+    if (iVar5 == 2) {
+      CL_Input_PopHeldStance(localClientNum,CL_STANCE_PRONE);
     }
     break;
   case 0x4b:
-    g_playersKb[lVar18][0xe].active = true;
+    g_playersKb[lVar14][0xe].active = true;
     break;
   case 0x4d:
-    bVar3 = CL_Input_IsValidStateForInput(param_1);
-    if (!bVar3) {
+    bVar2 = CL_Input_IsValidStateForInput(localClientNum);
+    if (!bVar2) {
       return;
     }
-    pCVar8->usingAds = pCVar8->usingAds == false;
+    pCVar7->usingAds = pCVar7->usingAds == false;
 LAB_141a17307:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x1f,param_3,iVar6);
-    (**(code **)(pCVar8->_padding_ + 0x38))(pCVar8,param_3);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x1f,key,iVar5);
+    (**(code **)(pCVar7->_padding_ + 0x38))(pCVar7,key);
     break;
   case 0x4e:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x1f,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x1f,key,iVar5);
     break;
   case 0x4f:
-    CL_Input_ClearHeldStances(param_1);
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x20,param_3,iVar6);
+    CL_Input_ClearHeldStances(localClientNum);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x20,key,iVar5);
     break;
   case 0x50:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x20,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x20,key,iVar5);
     break;
   case 0x51:
-    CL_Input_ClearHeldStances(param_1);
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x21,param_3,iVar6);
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x20,param_3,iVar6);
+    CL_Input_ClearHeldStances(localClientNum);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x21,key,iVar5);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x20,key,iVar5);
     break;
   case 0x52:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x21,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x20,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x21,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x20,key,iVar5);
     break;
   case 0x57:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x30,param_3,iVar6);
-    bVar3 = CG_CanCycleWeapon(param_1);
-    if (bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x28,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x30,key,iVar5);
+    bVar2 = CG_CanCycleWeapon(localClientNum);
+    if (bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x28,key,iVar5);
     }
-    iVar5 = BGVehicles::IsRemoteDrivingVehicle(ppVar1);
-    if (iVar5 != 0) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x2c,param_3,iVar6);
+    iVar4 = BGVehicles::IsRemoteDrivingVehicle(ps);
+    if (iVar4 != 0) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x2c,key,iVar5);
     }
     break;
   case 0x58:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x30,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x28,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x2c,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x30,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x28,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x2c,key,iVar5);
     break;
   case 0x5d:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x30,param_3,iVar6);
-    bVar3 = CG_CanCycleWeapon(param_1);
-    if ((bVar3) &&
-       ((bVar3 = Dvar_GetBool_Internal_DebugName
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x30,key,iVar5);
+    bVar2 = CG_CanCycleWeapon(localClientNum);
+    if ((bVar2) &&
+       ((bVar2 = Dvar_GetBool_Internal_DebugName
                            (DCONST_DVARMPBOOL_bg_enableADSWeapNextToToggleVariableZoom,
-                            "bg_enableADSWeapNextToToggleVariableZoom"), !bVar3 ||
-        (bVar3 = CG_CanChangeZoomLevel(param_1), !bVar3)))) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x27,param_3,iVar6);
+                            "bg_enableADSWeapNextToToggleVariableZoom"), !bVar2 ||
+        (bVar2 = CG_CanChangeZoomLevel(localClientNum), !bVar2)))) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x27,key,iVar5);
     }
-    bVar3 = Dvar_GetBool_Internal_DebugName
+    bVar2 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARMPBOOL_bg_enableADSWeapNextToToggleVariableZoom,
                        "bg_enableADSWeapNextToToggleVariableZoom");
-    if (bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x15,param_3,iVar6);
+    if (bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x15,key,iVar5);
     }
-    iVar5 = BGVehicles::IsRemoteDrivingVehicle(ppVar1);
-    if (iVar5 != 0) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x2c,param_3,iVar6);
+    iVar4 = BGVehicles::IsRemoteDrivingVehicle(ps);
+    if (iVar4 != 0) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x2c,key,iVar5);
     }
-    bVar3 = CL_Input_CanKeybindTriggerCopyLoadout(param_1,param_2,param_3,iVar6);
-    if (bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x37,param_3,iVar6);
+    bVar2 = CL_Input_CanKeybindTriggerCopyLoadout(localClientNum,kb,key,iVar5);
+    if (bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x37,key,iVar5);
     }
     break;
   case 0x5e:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x30,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x27,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x2c,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x15,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x37,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x30,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x27,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x2c,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x15,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x37,key,iVar5);
     break;
   case 0x5f:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x2d,param_3,iVar6);
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x35,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x2d,key,iVar5);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x35,key,iVar5);
     break;
   case 0x60:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x2d,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x35,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x2d,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x35,key,iVar5);
     break;
   case 99:
-    CL_Input_ClearHeldStances(param_1);
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x24,param_3,iVar6);
+    CL_Input_ClearHeldStances(localClientNum);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x24,key,iVar5);
     break;
   case 100:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x24,param_3,iVar6);
-    pCVar8->requireSlideRelease = false;
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x24,key,iVar5);
+    pCVar7->requireSlideRelease = false;
     break;
   case 0x6b:
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar3 = GamerProfile_GetGamepadEnabled(iVar5);
-    if (bVar3) {
-      iVar5 = GamerProfile_GetMountButton(param_1);
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar2 = GamerProfile_GetGamepadEnabled(iVar4);
+    if (bVar2) {
+      iVar4 = GamerProfile_GetMountButton(localClientNum);
     }
     else {
-      iVar5 = GamerProfile_GetMountButtonKBM(param_1);
+      iVar4 = GamerProfile_GetMountButtonKBM(localClientNum);
     }
-    if (iVar5 - 8U < 2) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x39,param_3,iVar6);
+    if (iVar4 - 8U < 2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x39,key,iVar5);
     }
     break;
   case 0x6c:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x39,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x39,key,iVar5);
     break;
   case 0x6d:
-    CL_Input_KeyDown(g_playersKb[lVar18] + 0x23,param_3,iVar6);
+    CL_Input_KeyDown(g_playersKb[lVar14] + 0x23,key,iVar5);
     break;
   case 0x6e:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x23,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x23,key,iVar5);
     break;
   case 0x71:
-    bVar3 = CL_Input_IsValidStateForInput(param_1);
-    if (!bVar3) {
+    bVar2 = CL_Input_IsValidStateForInput(localClientNum);
+    if (!bVar2) {
       return;
     }
-    pCVar12 = ClActiveClient::GetClient(param_1);
-    uVar16 = 0;
-    pSVar15 = (pCVar12->heldInputs).heldStances + 1;
+    pCVar9 = ClActiveClient::GetClient(localClientNum);
+    uVar12 = 0;
+    pSVar11 = (pCVar9->heldInputs).heldStances + 1;
     do {
-      uVar16 = uVar16 + 2;
-      pSVar15[-1] = CL_STANCE_STAND;
-      pSVar15[0] = CL_STANCE_STAND;
-      pSVar15 = pSVar15 + 2;
-    } while (uVar16 < 2);
-    (pCVar12->heldInputs).stackIndex = 0;
-    iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-    pCVar8->stanceHeld = false;
-    pCVar8->crouchToggle = false;
-    pCVar8->crouchHoldPressed = false;
-    pCVar8->crouchHoldReleased = false;
-    SVar2 = pCVar8->stance;
-    pCVar8->stanceTime = -1;
-    if (SVar2 == CL_STANCE_STAND) {
-      bVar3 = GamerProfile_GetStanceUpJump(iVar5);
-      if (!bVar3) {
+      uVar12 = uVar12 + 2;
+      pSVar11[-1] = CL_STANCE_STAND;
+      pSVar11[0] = CL_STANCE_STAND;
+      pSVar11 = pSVar11 + 2;
+    } while (uVar12 < 2);
+    (pCVar9->heldInputs).stackIndex = 0;
+    iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+    pCVar7->stanceHeld = false;
+    pCVar7->crouchToggle = false;
+    pCVar7->crouchHoldPressed = false;
+    pCVar7->crouchHoldReleased = false;
+    SVar1 = pCVar7->stance;
+    pCVar7->stanceTime = -1;
+    if (SVar1 == CL_STANCE_STAND) {
+      bVar2 = GamerProfile_GetStanceUpJump(iVar4);
+      if (!bVar2) {
         return;
       }
-      CL_Input_KeyDown(g_playersKb[lVar18] + 10,param_3,iVar6);
+      CL_Input_KeyDown(g_playersKb[lVar14] + 10,key,iVar5);
       return;
     }
-    if (SVar2 == CL_STANCE_CROUCH) {
-      pCVar8->stance = CL_STANCE_STAND;
+    if (SVar1 == CL_STANCE_CROUCH) {
+      pCVar7->stance = CL_STANCE_STAND;
       return;
     }
-    if (SVar2 != CL_STANCE_PRONE) {
-      if (SVar2 - CL_STANCE_SLIDE < 2) {
+    if (SVar1 != CL_STANCE_PRONE) {
+      if (SVar1 - CL_STANCE_SLIDE < 2) {
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -6912,77 +6928,77 @@ LAB_141a17307:
     goto LAB_141a181b2;
   case 0x72:
     g_lastInputTimeForAnyLocalPlayer = com_frameTime;
-    iVar5 = g_playersKb[lVar18][10].down[0];
-    if (iVar5 == param_3) {
-      g_playersKb[lVar18][10].down[0] = 0;
-      iVar17 = g_playersKb[lVar18][10].down[1];
+    iVar4 = g_playersKb[lVar14][10].down[0];
+    if (iVar4 == key) {
+      g_playersKb[lVar14][10].down[0] = 0;
+      iVar13 = g_playersKb[lVar14][10].down[1];
     }
     else {
-      if (g_playersKb[lVar18][10].down[1] != param_3) {
+      if (g_playersKb[lVar14][10].down[1] != key) {
         g_lastInputTimeForAnyLocalPlayer = com_frameTime;
         return;
       }
-      iVar17 = 0;
-      g_playersKb[lVar18][10].down[1] = 0;
-      if (iVar5 != 0) {
+      iVar13 = 0;
+      g_playersKb[lVar14][10].down[1] = 0;
+      if (iVar4 != 0) {
         return;
       }
     }
-    if (iVar17 == 0) {
-      uVar16 = g_playersKb[lVar18][10].msec;
-      if (iVar6 == 0) {
-        uVar4 = frame_msec >> 1;
-        g_playersKb[lVar18][10].active = false;
-        g_playersKb[lVar18][10].msec = uVar16 + uVar4;
-        g_playersKb[lVar18][10].mustRelease = false;
+    if (iVar13 == 0) {
+      uVar12 = g_playersKb[lVar14][10].msec;
+      if (iVar5 == 0) {
+        uVar3 = frame_msec >> 1;
+        g_playersKb[lVar14][10].active = false;
+        g_playersKb[lVar14][10].msec = uVar12 + uVar3;
+        g_playersKb[lVar14][10].mustRelease = false;
       }
       else {
-        uVar4 = g_playersKb[lVar18][10].downtime;
-        g_playersKb[lVar18][10].active = false;
-        g_playersKb[lVar18][10].msec = (uVar16 - uVar4) + iVar6;
-        g_playersKb[lVar18][10].mustRelease = false;
+        uVar3 = g_playersKb[lVar14][10].downtime;
+        g_playersKb[lVar14][10].active = false;
+        g_playersKb[lVar14][10].msec = (uVar12 - uVar3) + iVar5;
+        g_playersKb[lVar14][10].mustRelease = false;
       }
     }
     break;
   case 0x73:
-    bVar3 = CL_Input_CanKeybindTriggerCopyLoadout(param_1,param_2,param_3,iVar6);
-    if (bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x37,param_3,iVar6);
+    bVar2 = CL_Input_CanKeybindTriggerCopyLoadout(localClientNum,kb,key,iVar5);
+    if (bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x37,key,iVar5);
     }
-    bVar3 = CL_Input_CanKeybindTriggerCutParachute(param_1,param_2);
-    if (bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x38,param_3,iVar6);
+    bVar2 = CL_Input_CanKeybindTriggerCutParachute(localClientNum,kb);
+    if (bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x38,key,iVar5);
     }
-    bVar3 = CL_Input_CanKeybindTriggerSwitchSeat(param_1,param_2);
-    if (bVar3) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x32,param_3,iVar6);
+    bVar2 = CL_Input_CanKeybindTriggerSwitchSeat(localClientNum,kb);
+    if (bVar2) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x32,key,iVar5);
     }
-    bVar3 = CL_Input_IsValidStateForInput(param_1);
-    if (!bVar3) {
+    bVar2 = CL_Input_IsValidStateForInput(localClientNum);
+    if (!bVar2) {
       return;
     }
-    pCVar12 = ClActiveClient::GetClient(param_1);
-    uVar16 = 0;
-    pSVar15 = (pCVar12->heldInputs).heldStances + 1;
+    pCVar9 = ClActiveClient::GetClient(localClientNum);
+    uVar12 = 0;
+    pSVar11 = (pCVar9->heldInputs).heldStances + 1;
     do {
-      uVar16 = uVar16 + 2;
-      pSVar15[-1] = CL_STANCE_STAND;
-      pSVar15[0] = CL_STANCE_STAND;
-      pSVar15 = pSVar15 + 2;
-    } while (uVar16 < 2);
-    (pCVar12->heldInputs).stackIndex = 0;
-    SVar2 = pCVar8->stance;
-    pCVar8->stanceHeld = false;
-    pCVar8->crouchToggle = false;
-    pCVar8->crouchHoldPressed = false;
-    pCVar8->crouchHoldReleased = false;
-    pCVar8->stanceTime = -1;
-    if (SVar2 != CL_STANCE_STAND) {
-      if (SVar2 == CL_STANCE_CROUCH) {
-        pCVar8->stance = CL_STANCE_PRONE;
+      uVar12 = uVar12 + 2;
+      pSVar11[-1] = CL_STANCE_STAND;
+      pSVar11[0] = CL_STANCE_STAND;
+      pSVar11 = pSVar11 + 2;
+    } while (uVar12 < 2);
+    (pCVar9->heldInputs).stackIndex = 0;
+    SVar1 = pCVar7->stance;
+    pCVar7->stanceHeld = false;
+    pCVar7->crouchToggle = false;
+    pCVar7->crouchHoldPressed = false;
+    pCVar7->crouchHoldReleased = false;
+    pCVar7->stanceTime = -1;
+    if (SVar1 != CL_STANCE_STAND) {
+      if (SVar1 == CL_STANCE_CROUCH) {
+        pCVar7->stance = CL_STANCE_PRONE;
         return;
       }
-      if (SVar2 - CL_STANCE_PRONE < 3) {
+      if (SVar1 - CL_STANCE_PRONE < 3) {
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -6992,101 +7008,101 @@ LAB_141a17307:
                          ,"%s");
     }
 LAB_141a181b2:
-    pCVar8->stance = CL_STANCE_CROUCH;
+    pCVar7->stance = CL_STANCE_CROUCH;
     break;
   case 0x74:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x37,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x38,param_3,iVar6);
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x32,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x37,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x38,key,iVar5);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x32,key,iVar5);
     break;
   case 0x7a:
-    CG_Weapons_ToggleWeaponAltMode(param_1);
+    CG_Weapons_ToggleWeaponAltMode(localClientNum);
     break;
   case 0x7e:
-    pCVar8 = ClActiveClient::GetClient(param_1);
-    pCVar12 = ClActiveClient::GetClient(param_1);
-    uVar16 = 0;
-    pSVar15 = (pCVar12->heldInputs).heldStances + 1;
+    pCVar7 = ClActiveClient::GetClient(localClientNum);
+    pCVar9 = ClActiveClient::GetClient(localClientNum);
+    uVar12 = 0;
+    pSVar11 = (pCVar9->heldInputs).heldStances + 1;
     do {
-      uVar16 = uVar16 + 2;
-      pSVar15[-1] = CL_STANCE_STAND;
-      pSVar15[0] = CL_STANCE_STAND;
-      pSVar15 = pSVar15 + 2;
-    } while (uVar16 < 2);
+      uVar12 = uVar12 + 2;
+      pSVar11[-1] = CL_STANCE_STAND;
+      pSVar11[0] = CL_STANCE_STAND;
+      pSVar11 = pSVar11 + 2;
+    } while (uVar12 < 2);
 LAB_141a18630:
-    (pCVar12->heldInputs).stackIndex = 0;
-    pCVar8->stance = CL_STANCE_CROUCH;
-    pCVar8->stanceHeld = false;
-    pCVar8->crouchToggle = false;
+    (pCVar9->heldInputs).stackIndex = 0;
+    pCVar7->stance = CL_STANCE_CROUCH;
+    pCVar7->stanceHeld = false;
+    pCVar7->crouchToggle = false;
     break;
   case 0x7f:
-    bVar3 = CL_Input_IsValidStateForInput(param_1);
-    if (bVar3) {
-      pCVar8->usingAds = pCVar8->usingAds == false;
+    bVar2 = CL_Input_IsValidStateForInput(localClientNum);
+    if (bVar2) {
+      pCVar7->usingAds = pCVar7->usingAds == false;
     }
     break;
   case 0x80:
-    bVar3 = CL_Input_IsValidStateForInput(param_1);
-    if (bVar3) {
-      pCVar8->usingAds = false;
+    bVar2 = CL_Input_IsValidStateForInput(localClientNum);
+    if (bVar2) {
+      pCVar7->usingAds = false;
     }
     break;
   case 0x86:
-    CG_WeaponInspect(param_1);
+    CG_WeaponInspect(localClientNum);
     break;
   case 0x8b:
-    CG_SelectNthPrimaryWeapon(param_1,0);
+    CG_SelectNthPrimaryWeapon(localClientNum,0);
     break;
   case 0x8c:
-    CG_SelectNthPrimaryWeapon(param_1,1);
+    CG_SelectNthPrimaryWeapon(localClientNum,1);
     break;
   case 0x8d:
-    CG_SelectNthPrimaryWeapon(param_1,2);
+    CG_SelectNthPrimaryWeapon(localClientNum,2);
     break;
   case 0x8e:
   case 0x90:
   case 0x91:
     goto switchD_141a1703c_caseD_8e;
   case 0x8f:
-    bVar3 = CG_GameInterface_PlayingBR();
-    if (bVar3) {
-      iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-      iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-      bVar3 = GamerProfile_GetGamepadEnabled(iVar5);
-      if (bVar3) {
-        bVar3 = GamerProfile_GetArmorPlateApplyAllGamepad(iVar6);
+    bVar2 = CG_GameInterface_PlayingBR();
+    if (bVar2) {
+      iVar5 = CL_Mgr_GetControllerFromClient(localClientNum);
+      iVar4 = CL_Mgr_GetControllerFromClient(localClientNum);
+      bVar2 = GamerProfile_GetGamepadEnabled(iVar4);
+      if (bVar2) {
+        bVar2 = GamerProfile_GetArmorPlateApplyAllGamepad(iVar5);
       }
       else {
-        bVar3 = GamerProfile_GetArmorPlateApplyAllKBM(iVar6);
+        bVar2 = GamerProfile_GetArmorPlateApplyAllKBM(iVar5);
       }
-      CG_ServerCmd_NotifyServer(param_1,"try_use_heal_slot",(uint)bVar3);
+      CG_ServerCmd_NotifyServer(localClientNum,"try_use_heal_slot",(uint)bVar2);
     }
     goto switchD_141a1703c_caseD_8e;
   case 0x92:
-    CG_NightVisionDown(param_1);
-    pBVar10 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar11 = BG_GetViewmodelWeapon(pBVar10,ppVar1);
-    bVar3 = BG_UsingAlternate(ppVar1);
-    bVar3 = BG_IsWeaponHybridThermal(ppVar1,pWVar11,bVar3);
-    if ((bVar3) && (bVar3 = CL_Input_CanHybridToggle(param_1), bVar3)) {
-      CL_Input_KeyDown(g_playersKb[lVar18] + 0x16,param_3,iVar6);
-      CL_Input_KeyUp(g_playersKb[lVar18] + 0x16,param_3,iVar6);
+    CG_NightVisionDown(localClientNum);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    r_weapon = BG_GetViewmodelWeapon(weaponMap,ps);
+    bVar2 = BG_UsingAlternate(ps);
+    bVar2 = BG_IsWeaponHybridThermal(ps,r_weapon,bVar2);
+    if ((bVar2) && (bVar2 = CL_Input_CanHybridToggle(localClientNum), bVar2)) {
+      CL_Input_KeyDown(g_playersKb[lVar14] + 0x16,key,iVar5);
+      CL_Input_KeyUp(g_playersKb[lVar14] + 0x16,key,iVar5);
     }
     break;
   case 0x98:
-    if (s_cmd_textArray + lVar18 == (CmdText *)0x0) {
+    if (s_cmd_textArray + lVar14 == (CmdText *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x149,
                          ASSERT_TYPE_ASSERT,"(cmd_text)","%s");
     }
     Sys_EnterCriticalSection(CRITSECT_CBUF);
-    iVar6 = strlen_noncrt("screenshotJpeg\n");
-    if (iVar6 + s_cmd_textArray[lVar18].cmdsize < s_cmd_textArray[lVar18].maxsize) {
-      memcpy_noncrt(s_cmd_textArray[lVar18].data + s_cmd_textArray[lVar18].cmdsize,
-                    "screenshotJpeg\n",(longlong)(iVar6 + 1));
-      s_cmd_textArray[lVar18].cmdsize = s_cmd_textArray[lVar18].cmdsize + iVar6;
-      psVar13 = ScriptContext_Server();
-      Scr_MonitorCommand(psVar13,"screenshotJpeg\n");
+    iVar5 = strlen_noncrt("screenshotJpeg\n");
+    if (iVar5 + s_cmd_textArray[lVar14].cmdsize < s_cmd_textArray[lVar14].maxsize) {
+      memcpy_noncrt(s_cmd_textArray[lVar14].data + s_cmd_textArray[lVar14].cmdsize,
+                    "screenshotJpeg\n",(longlong)(iVar5 + 1));
+      s_cmd_textArray[lVar14].cmdsize = s_cmd_textArray[lVar14].cmdsize + iVar5;
+      scrContext = ScriptContext_Server();
+      Scr_MonitorCommand(scrContext,"screenshotJpeg\n");
       Sys_LeaveCriticalSection(CRITSECT_CBUF);
     }
     else {
@@ -7095,27 +7111,27 @@ LAB_141a18630:
     }
     break;
   case 0xec:
-    bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_autoForwardEnable,"autoForwardEnable");
-    if (bVar3) {
-      pCVar8->autoForward = pCVar8->autoForward == false;
+    bVar2 = Dvar_GetBool_Internal_DebugName(DVARBOOL_autoForwardEnable,"autoForwardEnable");
+    if (bVar2) {
+      pCVar7->autoForward = pCVar7->autoForward == false;
     }
     break;
   case 0xfc:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x41,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x41,key,iVar5);
     goto switchD_141a1703c_caseD_6;
   case 0xfe:
-    CL_Input_KeyUp(g_playersKb[lVar18] + 0x42,param_3,iVar6);
+    CL_Input_KeyUp(g_playersKb[lVar14] + 0x42,key,iVar5);
   }
   return;
 switchD_141a1703c_caseD_8e:
-  CG_KillstreakSlotDown(param_1,param_2 + -0x8e);
+  CG_KillstreakSlotDown(localClientNum,kb + -0x8e);
   return;
 switchD_141a1703c_caseD_6:
-  CL_Input_KeyUp(g_playersKb[lVar18] + 0x33,param_3,iVar6);
-  pkVar14 = g_playersKb[lVar18] + 0x17;
+  CL_Input_KeyUp(g_playersKb[lVar14] + 0x33,key,iVar5);
+  pkVar10 = g_playersKb[lVar14] + 0x17;
 LAB_141a1712a:
-  CL_Input_KeyUp(pkVar14,param_3,iVar6);
-  CL_Input_KeyUp(g_playersKb[lVar18] + 0x2e,param_3,iVar6);
+  CL_Input_KeyUp(pkVar10,key,iVar5);
+  CL_Input_KeyUp(g_playersKb[lVar14] + 0x2e,key,iVar5);
   return;
 }
 
@@ -7147,46 +7163,48 @@ void __cdecl CL_Input_UnregisterCommands(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_RefreshCommandIcons(LocalClientNum_t param_1)
+void __cdecl CL_Input_RefreshCommandIcons(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   ushort uVar2;
   ushort uVar3;
-  int iVar4;
+  int controllerIndex;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  iVar4 = CL_Mgr_GetControllerFromClient(param_1);
-  uVar2 = LUI_Model_GetModelForController(iVar4);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  uVar2 = LUI_Model_GetModelForController(controllerIndex);
   uVar2 = LUI_Model_CreateModelFromPath(uVar2,"input.commands");
   uVar3 = LUI_Model_CreateModelFromPath(uVar2,"useReloadIcon");
-  bVar1 = FontIcons_GetIconNameForDirective(param_1,"[{+usereload,+activate}]",0x40,local_58);
+  bVar1 = FontIcons_GetIconNameForDirective(localClientNum,"[{+usereload,+activate}]",0x40,local_58)
+  ;
   if (bVar1) {
     LUI_Model_SetString(uVar3,local_58);
   }
   uVar3 = LUI_Model_CreateModelFromPath(uVar2,"speedThrowIcon");
   bVar1 = FontIcons_GetIconNameForDirective
-                    (param_1,"[{+speed_throw,+ads_akimbo_accessible,+toggleads_throw,toggleads}]",
-                     0x40,local_58);
+                    (localClientNum,
+                     "[{+speed_throw,+ads_akimbo_accessible,+toggleads_throw,toggleads}]",0x40,
+                     local_58);
   if (bVar1) {
     LUI_Model_SetString(uVar3,local_58);
   }
   uVar3 = LUI_Model_CreateModelFromPath(uVar2,"fragIcon");
-  bVar1 = FontIcons_GetIconNameForDirective(param_1,"[{+frag}]",0x40,local_58);
+  bVar1 = FontIcons_GetIconNameForDirective(localClientNum,"[{+frag}]",0x40,local_58);
   if (bVar1) {
     LUI_Model_SetString(uVar3,local_58);
   }
   uVar3 = LUI_Model_CreateModelFromPath(uVar2,"smokeIcon");
-  bVar1 = FontIcons_GetIconNameForDirective(param_1,"[{+smoke}]",0x40,local_58);
+  bVar1 = FontIcons_GetIconNameForDirective(localClientNum,"[{+smoke}]",0x40,local_58);
   if (bVar1) {
     LUI_Model_SetString(uVar3,local_58);
   }
   uVar3 = LUI_Model_CreateModelFromPath(uVar2,"attackIcon");
   bVar1 = FontIcons_GetIconNameForDirective
-                    (param_1,"[{+attack,+attack_akimbo_accessible}]",0x40,local_58);
+                    (localClientNum,"[{+attack,+attack_akimbo_accessible}]",0x40,local_58);
   if (bVar1) {
     LUI_Model_SetString(uVar3,local_58);
   }
@@ -7218,8 +7236,8 @@ void __cdecl CL_Input_RefreshCommandIcons(LocalClientNum_t param_1)
 
 void __cdecl
 CL_Input_RemoteControlMove
-          (LocalClientNum_t param_1,usercmd_s *param_2,bool param_3,ButtonSet *param_4,float param_5
-          ,float param_6)
+          (LocalClientNum_t localClientNum,usercmd_s *cmd,bool isSinglePlayer,
+          ButtonSet *outClearButtons,float mx,float my)
 
 {
   ulonglong uVar1;
@@ -7242,80 +7260,80 @@ CL_Input_RemoteControlMove
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
-  float fVar19;
+  float min;
+  undefined1 auVar19 [64];
   undefined1 auVar20 [64];
   undefined1 auVar21 [64];
   undefined1 auVar22 [64];
-  undefined1 auVar23 [64];
+  uint uVar23;
   uint uVar24;
   uint uVar25;
   uint uVar26;
+  float max;
   uint uVar27;
   float fVar28;
-  uint uVar29;
-  float fVar30;
-  float fVar31;
+  float fVar29;
   float local_res8 [2];
   float local_res10 [2];
   float local_res18 [2];
   float local_c8 [36];
   undefined1 extraout_var_00 [60];
   
-  if ((g_playersKb[(int)param_1][0x13].active != false) ||
-     (g_playersKb[(int)param_1][0x13].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 1;
+  if ((g_playersKb[(int)localClientNum][0x13].active != false) ||
+     (g_playersKb[(int)localClientNum][0x13].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 1;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x13);
-  if ((g_playersKb[(int)param_1][0x18].active != false) ||
-     (g_playersKb[(int)param_1][0x18].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x100000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x13);
+  if ((g_playersKb[(int)localClientNum][0x18].active != false) ||
+     (g_playersKb[(int)localClientNum][0x18].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x100000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x18);
-  if ((g_playersKb[(int)param_1][0x41].active != false) ||
-     (g_playersKb[(int)param_1][0x41].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x100000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x18);
+  if ((g_playersKb[(int)localClientNum][0x41].active != false) ||
+     (g_playersKb[(int)localClientNum][0x41].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x100000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x41);
-  if ((g_playersKb[(int)param_1][0x1a].active != false) ||
-     (g_playersKb[(int)param_1][0x1a].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 8;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x41);
+  if ((g_playersKb[(int)localClientNum][0x1a].active != false) ||
+     (g_playersKb[(int)localClientNum][0x1a].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 8;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x1a);
-  if ((g_playersKb[(int)param_1][0x1c].active != false) ||
-     (g_playersKb[(int)param_1][0x1c].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x20;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x1a);
+  if ((g_playersKb[(int)localClientNum][0x1c].active != false) ||
+     (g_playersKb[(int)localClientNum][0x1c].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x20;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x1c);
-  if ((g_playersKb[(int)param_1][0x31].active != false) ||
-     (g_playersKb[(int)param_1][0x31].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x20000000000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x1c);
+  if ((g_playersKb[(int)localClientNum][0x31].active != false) ||
+     (g_playersKb[(int)localClientNum][0x31].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x20000000000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x31);
-  if ((g_playersKb[(int)param_1][0x1b].active != false) ||
-     (g_playersKb[(int)param_1][0x1b].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x10;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x31);
+  if ((g_playersKb[(int)localClientNum][0x1b].active != false) ||
+     (g_playersKb[(int)localClientNum][0x1b].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x10;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x1b);
-  if ((g_playersKb[(int)param_1][0x19].active != false) ||
-     (g_playersKb[(int)param_1][0x19].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 4;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x1b);
+  if ((g_playersKb[(int)localClientNum][0x19].active != false) ||
+     (g_playersKb[(int)localClientNum][0x19].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 4;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x19);
-  if ((g_playersKb[(int)param_1][0x2d].active != false) ||
-     (g_playersKb[(int)param_1][0x2d].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x100000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x19);
+  if ((g_playersKb[(int)localClientNum][0x2d].active != false) ||
+     (g_playersKb[(int)localClientNum][0x2d].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x100000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x2d);
-  if ((g_playersKb[(int)param_1][0x32].active != false) ||
-     (g_playersKb[(int)param_1][0x32].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x8000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x2d);
+  if ((g_playersKb[(int)localClientNum][0x32].active != false) ||
+     (g_playersKb[(int)localClientNum][0x32].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x8000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x32);
-  if ((g_playersKb[(int)param_1][0x2a].active != false) ||
-     (g_playersKb[(int)param_1][0x2a].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x10000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x32);
+  if ((g_playersKb[(int)localClientNum][0x2a].active != false) ||
+     (g_playersKb[(int)localClientNum][0x2a].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x10000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x2a);
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x2a);
   bVar4 = Com_GameMode_SupportsFeature(VEHICLE_REMOTE_CONTROL);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -7324,74 +7342,75 @@ CL_Input_RemoteControlMove
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_REMOTE_CONTROL ))"
                        ,"%s");
   }
-  if ((g_playersKb[(int)param_1][0x17].active != false) ||
-     (g_playersKb[(int)param_1][0x17].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x1000;
+  if ((g_playersKb[(int)localClientNum][0x17].active != false) ||
+     (g_playersKb[(int)localClientNum][0x17].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x1000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x17);
-  if ((g_playersKb[(int)param_1][0x18].active != false) ||
-     (g_playersKb[(int)param_1][0x18].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x2000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x17);
+  if ((g_playersKb[(int)localClientNum][0x18].active != false) ||
+     (g_playersKb[(int)localClientNum][0x18].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x2000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x18);
-  if ((g_playersKb[(int)param_1][0x33].active != false) ||
-     (g_playersKb[(int)param_1][0x33].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x10000000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x18);
+  if ((g_playersKb[(int)localClientNum][0x33].active != false) ||
+     (g_playersKb[(int)localClientNum][0x33].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x10000000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x33);
-  if ((g_playersKb[(int)param_1][0x34].active != false) ||
-     (g_playersKb[(int)param_1][0x34].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x20000000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x33);
+  if ((g_playersKb[(int)localClientNum][0x34].active != false) ||
+     (g_playersKb[(int)localClientNum][0x34].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x20000000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x34);
-  if ((g_playersKb[(int)param_1][0x36].active != false) ||
-     (g_playersKb[(int)param_1][0x36].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x20000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x34);
+  if ((g_playersKb[(int)localClientNum][0x36].active != false) ||
+     (g_playersKb[(int)localClientNum][0x36].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x20000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x36);
-  if ((g_playersKb[(int)param_1][0x35].active != false) ||
-     (g_playersKb[(int)param_1][0x35].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x200000000000;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x36);
+  if ((g_playersKb[(int)localClientNum][0x35].active != false) ||
+     (g_playersKb[(int)localClientNum][0x35].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x200000000000;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x35);
-  CL_Input_AddCurrentStanceToCmd(param_1,param_2);
-  if ((g_playersKb[(int)param_1][0x25].active != false) ||
-     (g_playersKb[(int)param_1][0x25].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 1;
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x35);
+  CL_Input_AddCurrentStanceToCmd(localClientNum,cmd);
+  if ((g_playersKb[(int)localClientNum][0x25].active != false) ||
+     (g_playersKb[(int)localClientNum][0x25].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 1;
   }
-  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)param_4,0x25);
-  param_2->buttons = param_2->buttons | 0x40000;
-  auVar22 = ZEXT1264(ZEXT812(0));
+  bitarray_base<bitarray<96>_>::setBit((bitarray_base<bitarray<96>_> *)outClearButtons,0x25);
+  cmd->buttons = cmd->buttons | 0x40000;
+  auVar21 = ZEXT1264(ZEXT812(0));
   local_res18[0] = 0.0;
   local_res8[0] = 0.0;
   fVar8 = 0.0;
   fVar9 = 0.0;
-  auVar23 = ZEXT1264(ZEXT812(0));
+  auVar22 = ZEXT1264(ZEXT812(0));
   GVar5 = ClStatic::GetActiveGameTypeQuick(&cls);
-  iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar4 = GamerProfile_GetGamepadEnabled(iVar6);
-  uVar29 = 0x7fffffff;
-  fVar28 = 1.0;
-  if ((!bVar4) || ((bVar4 = CL_Keys_IsCatcherActive(param_1,0x10), bVar4 && (GVar5 != BR)))) {
-    iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+  uVar27 = 0x7fffffff;
+  max = 1.0;
+  if ((!bVar4) || ((bVar4 = CL_Keys_IsCatcherActive(localClientNum,0x10), bVar4 && (GVar5 != BR))))
+  {
+    iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar4 = GamerProfile_GetGamepadEnabled(iVar6);
     if (!bVar4) {
-      local_res8[0] = param_5;
-      local_res18[0] = param_6;
-      iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+      local_res8[0] = mx;
+      local_res18[0] = my;
+      iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
       bVar4 = GamerProfile_GetGamepadEnabled(iVar6);
       if (!bVar4) {
-        iVar6 = CL_Mgr_GetControllerFromClient(param_1);
+        iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
         fVar8 = GamerProfile_GetMouseHorizontalSensitivity(iVar6);
         local_c8[0] = fVar8;
         local_res10[0] = GamerProfile_GetMouseVerticalSensitivity(iVar6);
         local_res10[0] = local_res10[0] * fVar8;
-        CL_Input_ApplyVehicleMouseSensitivityMultipliers(param_1,local_c8,local_res10);
+        CL_Input_ApplyVehicleMouseSensitivityMultipliers(localClientNum,local_c8,local_res10);
         CL_Input_ApplyGeneralMouseSensitivity
-                  (param_1,local_c8[0],local_res10[0],local_res8,local_res18);
+                  (localClientNum,local_c8[0],local_res10[0],local_res8,local_res18);
       }
-      if (param_3) {
-        AimAssist_UpdateMouseRaw(param_1,local_res8,local_res18);
+      if (isSinglePlayer) {
+        AimAssist_UpdateMouseRaw(localClientNum,local_res8,local_res18);
       }
       pdVar3 = DVARFLT_m_pitch;
       if (DVARFLT_m_pitch == (dvar_t *)0x0) {
@@ -7402,12 +7421,12 @@ CL_Input_RemoteControlMove
       }
       Dvar_CheckFrontendServerThread(DVARFLT_m_pitch);
       local_res18[0] = local_res18[0] * (pdVar3->current).value;
-      fVar8 = CL_Input_GetClientLookInversion(param_1);
+      fVar8 = CL_Input_GetClientLookInversion(localClientNum);
       pdVar3 = DVARFLT_m_yaw;
-      uVar24 = 0x80000000;
+      uVar23 = 0x80000000;
+      uVar24 = 0;
       uVar25 = 0;
       uVar26 = 0;
-      uVar27 = 0;
       local_res18[0] = -fVar8 * local_res18[0];
       if (DVARFLT_m_yaw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7417,7 +7436,7 @@ CL_Input_RemoteControlMove
       }
       Dvar_CheckFrontendServerThread(DVARFLT_m_yaw);
       pdVar2 = DVARBOOL_scaledRemoteAnglesKbmEnabled;
-      local_res8[0] = (float)((pdVar3->current).unsignedInt ^ uVar24) * local_res8[0];
+      local_res8[0] = (float)((pdVar3->current).unsignedInt ^ uVar23) * local_res8[0];
       if (DVARBOOL_scaledRemoteAnglesKbmEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7426,25 +7445,25 @@ CL_Input_RemoteControlMove
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_scaledRemoteAnglesKbmEnabled);
       if ((pdVar2->current).enabled != false) {
-        auVar20 = ZEXT464((uint)local_res18[0]);
-        auVar15._0_4_ = log10f((float)((uint)local_res18[0] & uVar29) + fVar28);
+        auVar19 = ZEXT464((uint)local_res18[0]);
+        auVar15._0_4_ = log10f((float)((uint)local_res18[0] & uVar27) + max);
         auVar15._4_60_ = extraout_var_00;
-        auVar11 = vcmpss_avx(auVar22._0_16_,auVar20._0_16_,2);
-        auVar21 = ZEXT464((uint)local_res8[0]);
-        auVar17._0_4_ = (uint)auVar15._0_4_ ^ uVar24;
-        auVar17._4_4_ = extraout_var_00._0_4_ ^ uVar25;
-        auVar17._8_4_ = extraout_var_00._4_4_ ^ uVar26;
-        auVar17._12_4_ = extraout_var_00._8_4_ ^ uVar27;
+        auVar11 = vcmpss_avx(auVar21._0_16_,auVar19._0_16_,2);
+        auVar20 = ZEXT464((uint)local_res8[0]);
+        auVar17._0_4_ = (uint)auVar15._0_4_ ^ uVar23;
+        auVar17._4_4_ = extraout_var_00._0_4_ ^ uVar24;
+        auVar17._8_4_ = extraout_var_00._4_4_ ^ uVar25;
+        auVar17._12_4_ = extraout_var_00._8_4_ ^ uVar26;
         auVar11 = vblendvps_avx(auVar17,auVar15._0_16_,auVar11);
         local_res18[0] = auVar11._0_4_;
-        auVar20._0_4_ = log10f((float)((uint)local_res8[0] & uVar29) + fVar28);
-        auVar20._4_60_ = extraout_var_01;
-        auVar18._0_4_ = (uint)auVar20._0_4_ ^ uVar24;
-        auVar18._4_4_ = extraout_var_01._0_4_ ^ uVar25;
-        auVar18._8_4_ = extraout_var_01._4_4_ ^ uVar26;
-        auVar18._12_4_ = extraout_var_01._8_4_ ^ uVar27;
-        auVar11 = vcmpss_avx(auVar22._0_16_,auVar21._0_16_,2);
-        auVar11 = vblendvps_avx(auVar18,auVar20._0_16_,auVar11);
+        auVar19._0_4_ = log10f((float)((uint)local_res8[0] & uVar27) + max);
+        auVar19._4_60_ = extraout_var_01;
+        auVar18._0_4_ = (uint)auVar19._0_4_ ^ uVar23;
+        auVar18._4_4_ = extraout_var_01._0_4_ ^ uVar24;
+        auVar18._8_4_ = extraout_var_01._4_4_ ^ uVar25;
+        auVar18._12_4_ = extraout_var_01._8_4_ ^ uVar26;
+        auVar11 = vcmpss_avx(auVar21._0_16_,auVar20._0_16_,2);
+        auVar11 = vblendvps_avx(auVar18,auVar19._0_16_,auVar11);
         local_res8[0] = auVar11._0_4_;
       }
       bVar4 = Com_GameMode_SupportsFeature(VEHICLE_REMOTE_CONTROL);
@@ -7455,19 +7474,19 @@ CL_Input_RemoteControlMove
                            "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_REMOTE_CONTROL ))"
                            ,"%s");
       }
-      fVar8 = CL_Input_KeyState(g_playersKb[(int)param_1] + 2);
-      fVar9 = CL_Input_KeyState(g_playersKb[(int)param_1] + 3);
+      fVar8 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 2);
+      fVar9 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 3);
       fVar8 = fVar8 - fVar9;
-      fVar9 = CL_Input_KeyState(g_playersKb[(int)param_1] + 7);
-      fVar10 = CL_Input_KeyState(g_playersKb[(int)param_1] + 6);
+      fVar9 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 7);
+      fVar10 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 6);
       fVar9 = fVar9 - fVar10;
     }
   }
   else {
-    local_res18[0] = CL_GamepadAxisValue(param_1,3);
-    fVar8 = CL_Input_GetClientLookInversion(param_1);
+    local_res18[0] = CL_GamepadAxisValue(localClientNum,3);
+    fVar8 = CL_Input_GetClientLookInversion(localClientNum);
     local_res18[0] = fVar8 * local_res18[0];
-    local_res8[0] = CL_GamepadAxisValue(param_1,2);
+    local_res8[0] = CL_GamepadAxisValue(localClientNum,2);
     local_res8[0] = -local_res8[0];
     bVar4 = Com_GameMode_SupportsFeature(VEHICLE_REMOTE_CONTROL);
     if (!bVar4) {
@@ -7477,89 +7496,89 @@ CL_Input_RemoteControlMove
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_REMOTE_CONTROL ))"
                          ,"%s");
     }
-    fVar8 = CL_GamepadAxisValue(param_1,1);
-    fVar9 = CL_GamepadAxisValue(param_1,0);
-    if (fVar8 == auVar22._0_4_) {
-      fVar8 = CL_Input_KeyState(g_playersKb[(int)param_1] + 2);
-      fVar10 = CL_Input_KeyState(g_playersKb[(int)param_1] + 3);
+    fVar8 = CL_GamepadAxisValue(localClientNum,1);
+    fVar9 = CL_GamepadAxisValue(localClientNum,0);
+    if (fVar8 == auVar21._0_4_) {
+      fVar8 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 2);
+      fVar10 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 3);
       fVar8 = fVar8 - fVar10;
     }
-    if (fVar9 == auVar22._0_4_) {
-      fVar9 = CL_Input_KeyState(g_playersKb[(int)param_1] + 7);
-      fVar10 = CL_Input_KeyState(g_playersKb[(int)param_1] + 6);
+    if (fVar9 == auVar21._0_4_) {
+      fVar9 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 7);
+      fVar10 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 6);
       fVar9 = fVar9 - fVar10;
     }
-    auVar23._0_4_ = CL_GamepadAxisValue(param_1,5);
-    auVar23._4_60_ = extraout_var;
-    auVar23 = ZEXT1664(auVar23._0_16_);
+    auVar22._0_4_ = CL_GamepadAxisValue(localClientNum,5);
+    auVar22._4_60_ = extraout_var;
+    auVar22 = ZEXT1664(auVar22._0_16_);
   }
-  if (param_3) {
-    if ((g_playersKb[(int)param_1][0x25].active != false) ||
-       (g_playersKb[(int)param_1][0x25].wasPressed != false)) {
-      param_2->buttons = param_2->buttons | 1;
+  if (isSinglePlayer) {
+    if ((g_playersKb[(int)localClientNum][0x25].active != false) ||
+       (g_playersKb[(int)localClientNum][0x25].wasPressed != false)) {
+      cmd->buttons = cmd->buttons | 1;
     }
-    g_playersKb[(int)param_1][0x25].wasPressed = false;
+    g_playersKb[(int)localClientNum][0x25].wasPressed = false;
   }
-  if ((float)(auVar23._0_4_ & uVar29) < 0.001) {
-    uVar1 = param_2->buttons;
+  if ((float)(auVar22._0_4_ & uVar27) < 0.001) {
+    uVar1 = cmd->buttons;
     if ((((uVar1 & 0x10000000000) != 0) || ((uVar1 >> 0x29 & 1) != 0)) &&
-       (bVar4 = CgVehicleSystem::PhysicsIsInFlyingVehicle(param_1), bVar4)) {
+       (bVar4 = CgVehicleSystem::PhysicsIsInFlyingVehicle(localClientNum), bVar4)) {
       auVar11 = vpcmpeqd_avx(ZEXT116((byte)(uVar1 >> 0x28) & 1),ZEXT416(0));
-      auVar11 = vblendvps_avx(ZEXT416((uint)(auVar23._0_4_ + fVar28)),auVar23._0_16_,auVar11);
-      auVar23 = ZEXT1664(auVar11);
+      auVar11 = vblendvps_avx(ZEXT416((uint)(auVar22._0_4_ + max)),auVar22._0_16_,auVar11);
+      auVar22 = ZEXT1664(auVar11);
       local_res10[0] = auVar11._0_4_;
       if ((uVar1 >> 0x29 & 1) != 0) {
-        auVar23 = ZEXT464((uint)(local_res10[0] - fVar28));
+        auVar22 = ZEXT464((uint)(local_res10[0] - max));
       }
     }
   }
   if (GVar5 == BR) {
-    bVar4 = CL_Keys_IsCatcherActive(param_1,0x10);
+    bVar4 = CL_Keys_IsCatcherActive(localClientNum,0x10);
     if (bVar4) {
-      local_res8[0] = auVar22._0_4_;
-      local_res18[0] = auVar22._0_4_;
+      local_res8[0] = auVar21._0_4_;
+      local_res18[0] = auVar21._0_4_;
     }
   }
-  fVar19 = -1.0;
-  fVar10 = I_fclamp(local_res18[0],-1.0,fVar28);
-  auVar22 = ZEXT1264(ZEXT812(0));
-  fVar10 = I_fclamp(fVar10,fVar19,fVar28);
-  fVar30 = 127.0;
-  fVar31 = 0.5;
+  min = -1.0;
+  fVar10 = I_fclamp(local_res18[0],-1.0,max);
+  auVar21 = ZEXT1264(ZEXT812(0));
+  fVar10 = I_fclamp(fVar10,min,max);
+  fVar28 = 127.0;
+  fVar29 = 0.5;
   auVar16._4_8_ = SUB128(ZEXT812(0),4);
   auVar16._0_4_ = fVar10 * 127.0 + 0.5;
   auVar16._12_4_ = 0;
-  auVar11 = vroundss_avx(auVar22._0_16_,auVar16,1);
-  param_2->remoteControlAngles[0] = (schar)(int)auVar11._0_4_;
-  fVar10 = I_fclamp(local_res8[0],fVar19,fVar28);
-  fVar10 = I_fclamp(fVar10,fVar19,fVar28);
+  auVar11 = vroundss_avx(auVar21._0_16_,auVar16,1);
+  cmd->remoteControlAngles[0] = (schar)(int)auVar11._0_4_;
+  fVar10 = I_fclamp(local_res8[0],min,max);
+  fVar10 = I_fclamp(fVar10,min,max);
   auVar11._4_8_ = SUB128(ZEXT812(0),4);
-  auVar11._0_4_ = fVar10 * fVar30 + fVar31;
+  auVar11._0_4_ = fVar10 * fVar28 + fVar29;
   auVar11._12_4_ = 0;
-  auVar11 = vroundss_avx(auVar22._0_16_,auVar11,1);
-  param_2->remoteControlAngles[1] = (schar)(int)auVar11._0_4_;
+  auVar11 = vroundss_avx(auVar21._0_16_,auVar11,1);
+  cmd->remoteControlAngles[1] = (schar)(int)auVar11._0_4_;
   bVar4 = Com_GameMode_SupportsFeature(VEHICLE_REMOTE_CONTROL);
   if (bVar4) {
-    fVar8 = I_fclamp(fVar8,fVar19,fVar28);
+    fVar8 = I_fclamp(fVar8,min,max);
     auVar12._4_8_ = SUB128(ZEXT812(0),4);
-    auVar12._0_4_ = fVar8 * fVar30 + fVar31;
+    auVar12._0_4_ = fVar8 * fVar28 + fVar29;
     auVar12._12_4_ = 0;
-    auVar11 = vroundss_avx(auVar22._0_16_,auVar12,1);
-    param_2->remoteControlMove[0] = (schar)(int)auVar11._0_4_;
-    fVar8 = I_fclamp(fVar9,fVar19,fVar28);
+    auVar11 = vroundss_avx(auVar21._0_16_,auVar12,1);
+    cmd->remoteControlMove[0] = (schar)(int)auVar11._0_4_;
+    fVar8 = I_fclamp(fVar9,min,max);
     auVar13._4_8_ = SUB128(ZEXT812(0),4);
-    auVar13._0_4_ = fVar8 * fVar30 + fVar31;
+    auVar13._0_4_ = fVar8 * fVar28 + fVar29;
     auVar13._12_4_ = 0;
-    auVar11 = vroundss_avx(auVar22._0_16_,auVar13,1);
-    param_2->remoteControlMove[1] = (schar)(int)auVar11._0_4_;
-    fVar8 = I_fclamp(auVar23._0_4_,fVar19,fVar28);
+    auVar11 = vroundss_avx(auVar21._0_16_,auVar13,1);
+    cmd->remoteControlMove[1] = (schar)(int)auVar11._0_4_;
+    fVar8 = I_fclamp(auVar22._0_4_,min,max);
     auVar14._4_8_ = SUB128(ZEXT812(0),4);
-    auVar14._0_4_ = fVar8 * fVar30 + fVar31;
+    auVar14._0_4_ = fVar8 * fVar28 + fVar29;
     auVar14._12_4_ = 0;
-    auVar11 = vroundss_avx(auVar22._0_16_,auVar14,1);
-    param_2->remoteControlMove[2] = (schar)(int)auVar11._0_4_;
-    CL_Input_ClearUsingAdsFlag(param_1);
-    pCVar7 = ClActiveClient::GetClient(param_1);
+    auVar11 = vroundss_avx(auVar21._0_16_,auVar14,1);
+    cmd->remoteControlMove[2] = (schar)(int)auVar11._0_4_;
+    CL_Input_ClearUsingAdsFlag(localClientNum);
+    pCVar7 = ClActiveClient::GetClient(localClientNum);
     pCVar7->autoForward = false;
     return;
   }
@@ -7575,7 +7594,7 @@ CL_Input_RemoteControlMove
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsPausedFreeMove(ClActiveClient *param_1)
+bool __cdecl CL_Input_IsPausedFreeMove(ClActiveClient *cl)
 
 {
   bool bVar1;
@@ -7583,7 +7602,7 @@ bool __cdecl CL_Input_IsPausedFreeMove(ClActiveClient *param_1)
   
   bVar1 = CL_Pause_IsGamePaused();
   if (!bVar1) {
-    iVar2 = (**(code **)(param_1->_padding_ + 0x78))(param_1);
+    iVar2 = (**(code **)(cl->_padding_ + 0x78))(cl);
     if (iVar2 == 0) {
       return false;
     }
@@ -7596,8 +7615,7 @@ bool __cdecl CL_Input_IsPausedFreeMove(ClActiveClient *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl
-CL_Input_SetExtrapolationCommand(ClActiveClient *param_1,usercmd_s *param_2,int param_3)
+void __cdecl CL_Input_SetExtrapolationCommand(ClActiveClient *cl,usercmd_s *cmd,int deltaTime)
 
 {
   usercmd_s *puVar1;
@@ -7618,43 +7636,42 @@ CL_Input_SetExtrapolationCommand(ClActiveClient *param_1,usercmd_s *param_2,int 
   longlong lVar16;
   usercmd_s *puVar17;
   
-  if (param_1 == (ClActiveClient *)0x0) {
+  if (cl == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x14d4,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x14d5,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
   lVar16 = 2;
-  puVar17 = &param_1->extrapCmd;
+  puVar17 = &cl->extrapCmd;
   do {
     puVar1 = (usercmd_s *)((puVar17->offHand).attachmentVariationIndices + 5);
-    UVar5 = param_2->stateFlags;
-    iVar6 = param_2->serverTime;
-    puVar2 = (usercmd_s *)((param_2->offHand).attachmentVariationIndices + 5);
-    puVar17->buttons = param_2->buttons;
+    UVar5 = cmd->stateFlags;
+    iVar6 = cmd->serverTime;
+    puVar2 = (usercmd_s *)((cmd->offHand).attachmentVariationIndices + 5);
+    puVar17->buttons = cmd->buttons;
     puVar17->stateFlags = UVar5;
     puVar17->serverTime = iVar6;
-    iVar6 = param_2->inputTime;
-    bVar3 = (param_2->angles).xy;
-    puVar17->commandTime = param_2->commandTime;
+    iVar6 = cmd->inputTime;
+    bVar3 = (cmd->angles).xy;
+    puVar17->commandTime = cmd->commandTime;
     puVar17->inputTime = iVar6;
     (puVar17->angles).xy = bVar3;
-    uVar4 = *(undefined8 *)((param_2->weapon).stickerIndices + 1);
-    *(undefined8 *)((longlong)&puVar17->angles + 8) =
-         *(undefined8 *)((longlong)&param_2->angles + 8);
+    uVar4 = *(undefined8 *)((cmd->weapon).stickerIndices + 1);
+    *(undefined8 *)((longlong)&puVar17->angles + 8) = *(undefined8 *)((longlong)&cmd->angles + 8);
     *(undefined8 *)((puVar17->weapon).stickerIndices + 1) = uVar4;
-    uVar7 = (param_2->weapon).weaponAttachments[0];
-    uVar8 = (param_2->weapon).weaponAttachments[1];
-    uVar9 = (param_2->weapon).weaponAttachments[2];
-    uVar10 = (param_2->weapon).weaponAttachments[3];
-    uVar11 = (param_2->weapon).weaponAttachments[4];
-    uVar12 = (param_2->weapon).weaponAttachments[5];
-    uVar4 = *(undefined8 *)((param_2->weapon).weaponAttachments + 6);
-    (puVar17->weapon).weaponOthers = (param_2->weapon).weaponOthers;
+    uVar7 = (cmd->weapon).weaponAttachments[0];
+    uVar8 = (cmd->weapon).weaponAttachments[1];
+    uVar9 = (cmd->weapon).weaponAttachments[2];
+    uVar10 = (cmd->weapon).weaponAttachments[3];
+    uVar11 = (cmd->weapon).weaponAttachments[4];
+    uVar12 = (cmd->weapon).weaponAttachments[5];
+    uVar4 = *(undefined8 *)((cmd->weapon).weaponAttachments + 6);
+    (puVar17->weapon).weaponOthers = (cmd->weapon).weaponOthers;
     (puVar17->weapon).weaponAttachments[0] = uVar7;
     (puVar17->weapon).weaponAttachments[1] = uVar8;
     (puVar17->weapon).weaponAttachments[2] = uVar9;
@@ -7662,33 +7679,33 @@ CL_Input_SetExtrapolationCommand(ClActiveClient *param_1,usercmd_s *param_2,int 
     (puVar17->weapon).weaponAttachments[4] = uVar11;
     (puVar17->weapon).weaponAttachments[5] = uVar12;
     *(undefined8 *)((puVar17->weapon).weaponAttachments + 6) = uVar4;
-    uVar4 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 9);
+    uVar4 = *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 9);
     *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 1) =
-         *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 1);
+         *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 1);
     *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 9) = uVar4;
-    uVar4 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x19);
+    uVar4 = *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x19);
     *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 0x11) =
-         *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x11);
+         *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x11);
     *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 0x19) = uVar4;
-    uVar13 = (param_2->offHand).stickerIndices[0];
-    uVar14 = (param_2->offHand).stickerIndices[1];
-    uVar15 = (param_2->offHand).stickerIndices[2];
-    uVar4 = *(undefined8 *)((param_2->offHand).stickerIndices + 3);
-    (puVar17->offHand).weaponIdx = (param_2->offHand).weaponIdx;
+    uVar13 = (cmd->offHand).stickerIndices[0];
+    uVar14 = (cmd->offHand).stickerIndices[1];
+    uVar15 = (cmd->offHand).stickerIndices[2];
+    uVar4 = *(undefined8 *)((cmd->offHand).stickerIndices + 3);
+    (puVar17->offHand).weaponIdx = (cmd->offHand).weaponIdx;
     (puVar17->offHand).stickerIndices[0] = uVar13;
     (puVar17->offHand).stickerIndices[1] = uVar14;
     (puVar17->offHand).stickerIndices[2] = uVar15;
     *(undefined8 *)((puVar17->offHand).stickerIndices + 3) = uVar4;
-    uVar4 = *(undefined8 *)((param_2->offHand).weaponAttachments + 10);
+    uVar4 = *(undefined8 *)((cmd->offHand).weaponAttachments + 10);
     *(undefined8 *)((puVar17->offHand).weaponAttachments + 2) =
-         *(undefined8 *)((param_2->offHand).weaponAttachments + 2);
+         *(undefined8 *)((cmd->offHand).weaponAttachments + 2);
     *(undefined8 *)((puVar17->offHand).weaponAttachments + 10) = uVar4;
     lVar16 = lVar16 + -1;
     puVar17 = puVar1;
-    param_2 = puVar2;
+    cmd = puVar2;
   } while (lVar16 != 0);
   puVar1->buttons = puVar2->buttons;
-  (param_1->extrapCmd).commandTime = param_1->cmdTimeMsec + param_3;
+  (cl->extrapCmd).commandTime = cl->cmdTimeMsec + deltaTime;
   return;
 }
 
@@ -7721,86 +7738,87 @@ CL_Input_SetExtrapolationCommand(ClActiveClient *param_1,usercmd_s *param_2,int 
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_UseHighLowZoomSensitivity(LocalClientNum_t param_1,float *param_2)
+bool __cdecl
+CL_Input_UseHighLowZoomSensitivity(LocalClientNum_t localClientNum,float *outSensitivity)
 
 {
-  playerState_s *ppVar1;
-  BgWeaponMap *pBVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  bool bVar5;
-  int iVar6;
-  int iVar7;
-  cg_t *pcVar8;
-  Weapon *pWVar9;
-  CgHandler *pCVar10;
-  float fVar11;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  dvar_t *pdVar1;
+  bool bVar2;
+  bool bVar3;
+  int controllerIndex;
+  int controllerIndex_00;
+  cg_t *pcVar4;
+  Weapon *r_weapon;
+  CgHandler *handler;
+  float fVar5;
   
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar8->predictedPlayerState;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar4->predictedPlayerState;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar2 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  fVar11 = BG_GetWeaponOrOffhandAdsFrac(pBVar2,ppVar1);
-  if (fVar11 <= 0.0) {
-    *param_2 = 1.0;
-    bVar4 = false;
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  fVar5 = BG_GetWeaponOrOffhandAdsFrac(weaponMap,ps);
+  if (fVar5 <= 0.0) {
+    *outSensitivity = 1.0;
+    bVar2 = false;
   }
   else {
-    bVar4 = BG_IsUsingOffhandGestureWeaponADSSupport(pBVar2,ppVar1);
-    if (bVar4) {
-      pWVar9 = BG_GetOffhandGestureWeapon(pBVar2,ppVar1);
+    bVar2 = BG_IsUsingOffhandGestureWeaponADSSupport(weaponMap,ps);
+    if (bVar2) {
+      r_weapon = BG_GetOffhandGestureWeapon(weaponMap,ps);
     }
     else {
-      pWVar9 = BG_GetCurrentWeaponForPlayer(pBVar2,ppVar1);
+      r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
     }
-    iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar5 = BG_UsingAlternate(ppVar1);
-    if ((!bVar5) || (bVar4)) {
-      bVar4 = false;
+    controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar3 = BG_UsingAlternate(ps);
+    if ((!bVar3) || (bVar2)) {
+      bVar2 = false;
     }
     else {
-      bVar4 = true;
+      bVar2 = true;
     }
-    pCVar10 = CgHandler::getHandler(param_1);
-    fVar11 = BG_ADSZoomFov((BgHandler *)pCVar10,ppVar1,pWVar9,bVar4);
-    pdVar3 = DCONST_DVARFLT_cl_highAdsZoomFovLimit;
+    handler = CgHandler::getHandler(localClientNum);
+    fVar5 = BG_ADSZoomFov((BgHandler *)handler,ps,r_weapon,bVar2);
+    pdVar1 = DCONST_DVARFLT_cl_highAdsZoomFovLimit;
     if (DCONST_DVARFLT_cl_highAdsZoomFovLimit == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_highAdsZoomFovLimit);
-    bVar4 = (pdVar3->current).value < fVar11;
-    iVar7 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar5 = GamerProfile_GetGamepadEnabled(iVar7);
-    if (bVar5) {
-      if (bVar4) {
-        fVar11 = GamerProfile_GetAdsLowZoomGamepadSensitivityMultiplier(iVar6);
-        *param_2 = fVar11;
-        bVar4 = true;
+    bVar2 = (pdVar1->current).value < fVar5;
+    controllerIndex_00 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar3 = GamerProfile_GetGamepadEnabled(controllerIndex_00);
+    if (bVar3) {
+      if (bVar2) {
+        fVar5 = GamerProfile_GetAdsLowZoomGamepadSensitivityMultiplier(controllerIndex);
+        *outSensitivity = fVar5;
+        bVar2 = true;
       }
       else {
-        fVar11 = GamerProfile_GetAdsHighZoomGamepadSensitivityMultiplier(iVar6);
-        *param_2 = fVar11;
-        bVar4 = true;
+        fVar5 = GamerProfile_GetAdsHighZoomGamepadSensitivityMultiplier(controllerIndex);
+        *outSensitivity = fVar5;
+        bVar2 = true;
       }
     }
-    else if (bVar4) {
-      fVar11 = GamerProfile_GetAdsLowZoomMouseSensitivityMultiplier(iVar6);
-      *param_2 = fVar11;
-      bVar4 = true;
+    else if (bVar2) {
+      fVar5 = GamerProfile_GetAdsLowZoomMouseSensitivityMultiplier(controllerIndex);
+      *outSensitivity = fVar5;
+      bVar2 = true;
     }
     else {
-      fVar11 = GamerProfile_GetAdsHighZoomMouseSensitivityMultiplier(iVar6);
-      *param_2 = fVar11;
-      bVar4 = true;
+      fVar5 = GamerProfile_GetAdsHighZoomMouseSensitivityMultiplier(controllerIndex);
+      *outSensitivity = fVar5;
+      bVar2 = true;
     }
   }
-  return bVar4;
+  return bVar2;
 }
 
 
@@ -7808,16 +7826,16 @@ bool __cdecl CL_Input_UseHighLowZoomSensitivity(LocalClientNum_t param_1,float *
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsAutoSprintEnabled(LocalClientNum_t param_1)
+bool __cdecl CL_Input_IsAutoSprintEnabled(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   iVar3 = GamerProfile_GetAutoSprintGamepad(iVar2);
   iVar2 = GamerProfile_GetAutoSprintKBM(iVar2);
   if (bVar1) {
@@ -7831,16 +7849,16 @@ bool __cdecl CL_Input_IsAutoSprintEnabled(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_IsAutoSuperSprintEnabled(LocalClientNum_t param_1)
+bool __cdecl CL_Input_IsAutoSuperSprintEnabled(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar1 = GamerProfile_GetGamepadEnabled(iVar2);
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   iVar3 = GamerProfile_GetAutoSprintGamepad(iVar2);
   iVar2 = GamerProfile_GetAutoSprintKBM(iVar2);
   if (bVar1) {
@@ -7858,43 +7876,44 @@ bool __cdecl CL_Input_IsAutoSuperSprintEnabled(LocalClientNum_t param_1)
 
 float __cdecl
 CL_Input_UpdateViewAnglesAxis
-          (ClActiveClient *param_1,AngleAxisName param_2,float param_3,bool param_4,float param_5)
+          (ClActiveClient *cl,AngleAxisName axis,float maxAxisSpeed,
+          bool useCombinedCameraRotationSpeed,float capAxisSpeed)
 
 {
   bool *pbVar1;
-  float fVar2;
-  dvar_t *pdVar3;
+  float max;
+  dvar_t *pdVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  longlong lVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  float fVar9;
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [64];
+  longlong lVar5;
+  float fVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
   
-  pdVar3 = DCONST_DVARFLT_cl_maxAccumulatedMouseInput;
-  lVar6 = (longlong)(int)param_2;
-  if (param_1 == (ClActiveClient *)0x0) {
+  pdVar2 = DCONST_DVARFLT_cl_maxAccumulatedMouseInput;
+  lVar5 = (longlong)(int)axis;
+  if (cl == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x151f,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if (YAW < param_2) {
+  if (YAW < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x1520,
                        ASSERT_TYPE_ASSERT,"( ( axis >= PITCH && axis <= YAW ) )","( axis ) = %i");
   }
-  fVar7 = 0.0;
-  if ((param_3 < 0.0) || (3.4028235e+38 < param_3)) {
+  fVar6 = 0.0;
+  if ((maxAxisSpeed < 0.0) || (3.4028235e+38 < maxAxisSpeed)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x1521,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( maxAxisSpeed ) && ( maxAxisSpeed ) <= ( 3.402823466e+38F )",
                        "maxAxisSpeed not in [0.0f, FLT_MAX]\n\t%g not in [%g, %g]");
   }
-  auVar11 = ZEXT464((uint)param_5);
-  if ((param_5 < 0.0) || (3.4028235e+38 < param_5)) {
+  auVar10 = ZEXT464((uint)capAxisSpeed);
+  if ((capAxisSpeed < 0.0) || (3.4028235e+38 < capAxisSpeed)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input.cpp",0x1522,
                        ASSERT_TYPE_ASSERT,
@@ -7907,74 +7926,73 @@ CL_Input_UpdateViewAnglesAxis
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_maxAccumulatedMouseInput);
-  auVar10 = auVar11._0_16_;
-  fVar2 = (pdVar3->current).value;
-  if (YAW < param_2) {
+  auVar9 = auVar10._0_16_;
+  max = (pdVar2->current).value;
+  if (YAW < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  fVar9 = *(float *)(param_1->cmds[0].weapon.stickerIndices + lVar6 * 2 + -0x1b);
-  if (fVar7 < param_3) {
-    if (!param_4) {
-      auVar10 = ZEXT416((uint)((float)frame_msec * param_3 * 0.001));
+  fVar8 = *(float *)(cl->cmds[0].weapon.stickerIndices + lVar5 * 2 + -0x1b);
+  if (fVar6 < maxAxisSpeed) {
+    if (!useCombinedCameraRotationSpeed) {
+      auVar9 = ZEXT416((uint)((float)frame_msec * maxAxisSpeed * 0.001));
     }
   }
-  else if (!param_4) goto LAB_141a206da;
-  auVar8._0_8_ = auVar10._0_8_ ^ 0x8000000080000000;
-  auVar8._8_4_ = auVar10._8_4_ ^ 0x80000000;
-  auVar8._12_4_ = auVar10._12_4_ ^ 0x80000000;
-  auVar10 = vminss_avx(auVar10,ZEXT416((uint)fVar9));
-  auVar10 = vmaxss_avx(auVar10,auVar8);
-  fVar9 = auVar10._0_4_;
+  else if (!useCombinedCameraRotationSpeed) goto LAB_141a206da;
+  auVar7._0_8_ = auVar9._0_8_ ^ 0x8000000080000000;
+  auVar7._8_4_ = auVar9._8_4_ ^ 0x80000000;
+  auVar7._12_4_ = auVar9._12_4_ ^ 0x80000000;
+  auVar9 = vminss_avx(auVar9,ZEXT416((uint)fVar8));
+  auVar9 = vmaxss_avx(auVar9,auVar7);
+  fVar8 = auVar9._0_4_;
 LAB_141a206da:
-  auVar10 = vpcmpeqd_avx(ZEXT416(param_2),ZEXT416(1));
-  auVar10 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0xbf800000),0),auVar10);
-  fVar9 = fVar9 * auVar10._0_4_;
-  if (param_1 == (ClActiveClient *)0x0) {
+  auVar9 = vpcmpeqd_avx(ZEXT416(axis),ZEXT416(1));
+  auVar9 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0xbf800000),0),auVar9);
+  fVar8 = fVar8 * auVar9._0_4_;
+  if (cl == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(activeClient)","%s");
   }
-  if (ROLL < param_2) {
+  if (ROLL < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  pbVar1 = (bool *)((longlong)(param_1->cmdSequenceAxisKeys + 5) + lVar6 * 4 + 4);
-  uVar4 = (uint)pbVar1 ^ param_1->clviewangles_aab;
-  if (ROLL < param_2) {
+  pbVar1 = (bool *)((longlong)(cl->cmdSequenceAxisKeys + 5) + lVar5 * 4 + 4);
+  uVar3 = (uint)pbVar1 ^ cl->clviewangles_aab;
+  if (ROLL < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  uVar5 = (uint)pbVar1 ^ param_1->clviewangles_aab;
+  uVar4 = (uint)pbVar1 ^ cl->clviewangles_aab;
   *(uint *)pbVar1 =
-       (uVar5 + 2) * uVar5 ^ (uint)(fVar9 + (float)((uVar4 + 2) * uVar4 ^ *(uint *)pbVar1));
-  if (param_2 < (ROLL|YAW)) {
-    *(float *)(param_1->cmds[0].weapon.stickerIndices + lVar6 * 2 + -0x21) = fVar9;
-    fVar9 = fVar9 * auVar10._0_4_;
-    if (YAW < param_2) {
+       (uVar4 + 2) * uVar4 ^ (uint)(fVar8 + (float)((uVar3 + 2) * uVar3 ^ *(uint *)pbVar1));
+  if (axis < (ROLL|YAW)) {
+    *(float *)(cl->cmds[0].weapon.stickerIndices + lVar5 * 2 + -0x21) = fVar8;
+    fVar8 = fVar8 * auVar9._0_4_;
+    if (YAW < axis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)(param_1->cmds[0].weapon.stickerIndices + lVar6 * 2 + -0x1b) =
-         *(float *)(param_1->cmds[0].weapon.stickerIndices + lVar6 * 2 + -0x1b) - fVar9;
-    if (param_2 < ROLL) {
-      fVar7 = I_fclamp(*(float *)(param_1->cmds[0].weapon.stickerIndices + lVar6 * 2 + -0x1b),-fVar2
-                       ,fVar2);
-      if (param_2 < ROLL) {
-        *(float *)(param_1->cmds[0].weapon.stickerIndices + lVar6 * 2 + -0x1b) = fVar7;
-        return fVar9;
+    *(float *)(cl->cmds[0].weapon.stickerIndices + lVar5 * 2 + -0x1b) =
+         *(float *)(cl->cmds[0].weapon.stickerIndices + lVar5 * 2 + -0x1b) - fVar8;
+    if (axis < ROLL) {
+      fVar6 = I_fclamp(*(float *)(cl->cmds[0].weapon.stickerIndices + lVar5 * 2 + -0x1b),-max,max);
+      if (axis < ROLL) {
+        *(float *)(cl->cmds[0].weapon.stickerIndices + lVar5 * 2 + -0x1b) = fVar6;
+        return fVar8;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,

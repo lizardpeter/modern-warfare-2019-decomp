@@ -2,7 +2,7 @@
 
 // 142C151A0  SetThreadNameUsingException  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/thread/win32/hkwin32thread.cpp:33)
 
-void __cdecl SetThreadNameUsingException(char *param_1,ulong param_2)
+void __cdecl SetThreadNameUsingException(char *name,ulong threadId)
 
 {
   undefined4 local_28 [2];
@@ -12,8 +12,8 @@ void __cdecl SetThreadNameUsingException(char *param_1,ulong param_2)
   
   local_28[0] = 0x1000;
   local_14 = 0;
-  local_20 = param_1;
-  local_18 = param_2;
+  local_20 = name;
+  local_18 = threadId;
   RaiseException(0x406d1388,0,6,(ULONG_PTR *)local_28);
   return;
 }
@@ -79,8 +79,7 @@ void __thiscall hkThread::joinThread(hkThread *this)
 
 hkResult __thiscall
 hkThread::startThread
-          (hkThread *this,_func___cdecl_void_ptr_void_ptr *param_1,void *param_2,char *param_3,
-          int param_4)
+          (hkThread *this,_func___cdecl_void_ptr_void_ptr *func,void *arg,char *name,int stackSize)
 
 {
   int iVar1;
@@ -94,16 +93,16 @@ hkThread::startThread
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
-  pvVar2 = CreateThread((LPSECURITY_ATTRIBUTES)0x0,(longlong)in_stack_00000030,param_2,param_3,4,
-                        local_258);
+  pvVar2 = CreateThread((LPSECURITY_ATTRIBUTES)0x0,(longlong)in_stack_00000030,arg,name,4,local_258)
+  ;
   this->m_thread = pvVar2;
   if (pvVar2 == (HANDLE)0x0) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)func = 0x80040200;
   }
   else {
     this->m_threadId = (ulonglong)local_258[0];
     pWVar3 = hkUtf8::WideFromUtf8::WideFromUtf8
-                       (&local_248,(char *)CONCAT44(in_stack_0000002c,param_4));
+                       (&local_248,(char *)CONCAT44(in_stack_0000002c,stackSize));
     iVar1 = SetThreadName(this->m_thread,(pWVar3->m_wide)._padding_);
     local_248.m_wide._padding_._0_4_ = 0;
     if (-1 < (int)local_248.m_wide._padding_._4_4_) {
@@ -113,12 +112,12 @@ hkThread::startThread
       ;
     }
     if (iVar1 == 0) {
-      SetThreadNameUsingException((char *)CONCAT44(in_stack_0000002c,param_4),local_258[0]);
+      SetThreadNameUsingException((char *)CONCAT44(in_stack_0000002c,stackSize),local_258[0]);
     }
     ResumeThread(this->m_thread);
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)func = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)func;
 }
 
 
@@ -187,12 +186,12 @@ int __cdecl hkThread::getLowPriority(void)
 
 // 142C15310  setPriority  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/thread/win32/hkwin32thread.cpp:172)
 
-void __thiscall hkThread::setPriority(hkThread *this,int param_1)
+void __thiscall hkThread::setPriority(hkThread *this,int priority)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142c15313. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  SetThreadPriority(this->m_thread,param_1);
+  SetThreadPriority(this->m_thread,priority);
   return;
 }
 
@@ -213,13 +212,13 @@ int __thiscall hkThread::getPriority(hkThread *this)
 
 // 142C152E0  setIdealProcessor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/thread/win32/hkwin32thread.cpp:185)
 
-void __thiscall hkThread::setIdealProcessor(hkThread *this,int param_1)
+void __thiscall hkThread::setIdealProcessor(hkThread *this,int hardwareThreadId)
 
 {
   _PROCESSOR_NUMBER local_res8 [2];
   _PROCESSOR_NUMBER local_res10 [6];
   
-  local_res10[0].Number = (BYTE)param_1;
+  local_res10[0].Number = (BYTE)hardwareThreadId;
   local_res10[0].Group = 0;
   SetThreadIdealProcessorEx(this->m_thread,local_res10,local_res8);
   return;
@@ -228,12 +227,12 @@ void __thiscall hkThread::setIdealProcessor(hkThread *this,int param_1)
 
 // 142C15320  setThreadAffinityMask  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/thread/win32/hkwin32thread.cpp:197)
 
-void __thiscall hkThread::setThreadAffinityMask(hkThread *this,uint param_1)
+void __thiscall hkThread::setThreadAffinityMask(hkThread *this,uint mask)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142c15325. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  SetThreadAffinityMask(this->m_thread,(ulonglong)param_1);
+  SetThreadAffinityMask(this->m_thread,(ulonglong)mask);
   return;
 }
 

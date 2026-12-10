@@ -34,22 +34,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_AllocLocalClientEntities(HunkUser *param_1,int param_2)
+void __cdecl CG_AllocLocalClientEntities(HunkUser *hunkUser,int maxLocalClients)
 
 {
   localEntity_s *_Dst;
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_2;
-  cg_localEntities = Mem_HunkUser_AllocInternal(param_1,lVar2 * 8,8,"CG_AllocLocalClientEntities");
+  lVar2 = (longlong)maxLocalClients;
+  cg_localEntities = Mem_HunkUser_AllocInternal(hunkUser,lVar2 * 8,8,"CG_AllocLocalClientEntities");
   if (0 < lVar2) {
     lVar1 = 0;
     do {
       cg_localEntityCount[lVar1] = 0;
       cg_localEntityNewest[lVar1] = (localEntity_s *)0x0;
       cg_localEntityOldest[lVar1] = (localEntity_s *)0x0;
-      _Dst = Mem_HunkUser_AllocInternal(param_1,0xa000,8,"CG_AllocLocalClientEntities");
+      _Dst = Mem_HunkUser_AllocInternal(hunkUser,0xa000,8,"CG_AllocLocalClientEntities");
       cg_localEntities[lVar1] = _Dst;
       memset(_Dst,0,0xa000);
       lVar1 = lVar1 + 1;
@@ -107,7 +107,7 @@ void __cdecl CG_FreeLocalClientEntities(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_InitLocalEntities(LocalClientNum_t param_1)
+void __cdecl CG_InitLocalEntities(LocalClientNum_t localClientNum)
 
 {
   localEntity_s **pplVar1;
@@ -120,7 +120,7 @@ void __cdecl CG_InitLocalEntities(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(cg_localEntities)",
                        "%s\n\tTrying to access unallocated cg_localEntities for localClientNum %i");
   }
-  if ((uint)cg_maxLocalClients <= param_1) {
+  if ((uint)cg_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x45,
                        ASSERT_TYPE_ASSERT,
@@ -128,11 +128,11 @@ void __cdecl CG_InitLocalEntities(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_maxLocalClients\n\t%i not in [0, %i)");
   }
   lVar2 = 0;
-  cg_localEntityCount[(int)param_1] = 0;
-  cg_localEntityNewest[(int)param_1] = (localEntity_s *)0x0;
-  cg_localEntityOldest[(int)param_1] = (localEntity_s *)0x0;
+  cg_localEntityCount[(int)localClientNum] = 0;
+  cg_localEntityNewest[(int)localClientNum] = (localEntity_s *)0x0;
+  cg_localEntityOldest[(int)localClientNum] = (localEntity_s *)0x0;
   do {
-    *(undefined4 *)((longlong)&pplVar1[(int)param_1]->ownerNum + lVar2) = 0x7ff;
+    *(undefined4 *)((longlong)&pplVar1[(int)localClientNum]->ownerNum + lVar2) = 0x7ff;
     lVar2 = lVar2 + 0x140;
   } while (lVar2 < 0x9ec0);
   return;
@@ -168,7 +168,7 @@ void __cdecl CG_InitLocalEntities(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl CG_FreeLocalEntityAndCompact(LocalClientNum_t param_1,localEntity_s *param_2)
+void __cdecl CG_FreeLocalEntityAndCompact(LocalClientNum_t localClientNum,localEntity_s *le)
 
 {
   ParticleSystemHandle PVar1;
@@ -192,28 +192,28 @@ void __cdecl CG_FreeLocalEntityAndCompact(LocalClientNum_t param_1,localEntity_s
   int iVar18;
   localEntity_s *plVar19;
   longlong lVar20;
-  char *pcVar21;
+  char *expr;
   
-  if ((uint)cg_maxLocalClients <= param_1) {
+  if ((uint)cg_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( cg_maxLocalClients )",
                        "localClientNum doesn\'t index cg_maxLocalClients\n\t%i not in [0, %i)");
   }
-  if (param_2 == (localEntity_s *)0x0) {
+  if (le == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(le)","%s");
   }
-  if (((cg_localEntityCount[(int)param_1] != 1) && (param_2->next == (localEntity_s *)0x0)) &&
-     (param_2->prev == (localEntity_s *)0x0)) {
+  if (((cg_localEntityCount[(int)localClientNum] != 1) && (le->next == (localEntity_s *)0x0)) &&
+     (le->prev == (localEntity_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,
                        "((cg_localEntityCount[localClientNum] == 1) || le->next || le->prev)","%s");
   }
-  plVar19 = cg_localEntities[(int)param_1];
+  plVar19 = cg_localEntities[(int)localClientNum];
   if (plVar19 == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x61,
@@ -230,7 +230,7 @@ void __cdecl CG_FreeLocalEntityAndCompact(LocalClientNum_t param_1,localEntity_s
                        "(Sys_InterlockedDecrement( &g_localEntReadOnlyThread ) == -1)","%s");
   }
   lVar20 = 2;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
     g_localEntReadOnlyThread = iVar18;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
@@ -238,28 +238,29 @@ void __cdecl CG_FreeLocalEntityAndCompact(LocalClientNum_t param_1,localEntity_s
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  this = g_particleManager + (int)param_1;
+  this = g_particleManager + (int)localClientNum;
   g_localEntReadOnlyThread = iVar18;
-  if ((this != (ParticleManager *)0x0) && (g_particleManager[(int)param_1].m_isRunning != false)) {
-    if (param_2->leType == LE_MOVING_TRACER) {
-      PVar1 = (param_2->u).tracer.particleSystem;
+  if ((this != (ParticleManager *)0x0) &&
+     (g_particleManager[(int)localClientNum].m_isRunning != false)) {
+    if (le->leType == LE_MOVING_TRACER) {
+      PVar1 = (le->u).tracer.particleSystem;
       if (PVar1 != PARTICLE_SYSTEM_INVALID_HANDLE) {
         ParticleManager::StopSystem(this,PVar1);
-        (param_2->u).tracer.particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
+        (le->u).tracer.particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
       }
     }
-    else if ((param_2->leType - LE_BEAM_TRACER < 9) &&
-            (PVar1 = (param_2->u).laser.pBeamEffect, PVar1 != PARTICLE_SYSTEM_INVALID_HANDLE)) {
+    else if ((le->leType - LE_BEAM_TRACER < 9) &&
+            (PVar1 = (le->u).laser.pBeamEffect, PVar1 != PARTICLE_SYSTEM_INVALID_HANDLE)) {
       ParticleManager::KillSystem(this,PVar1);
-      (param_2->u).laser.pBeamEffect = PARTICLE_SYSTEM_INVALID_HANDLE;
+      (le->u).laser.pBeamEffect = PARTICLE_SYSTEM_INVALID_HANDLE;
     }
   }
-  plVar2 = param_2->next;
-  param_2->ownerNum = 0x7ff;
+  plVar2 = le->next;
+  le->ownerNum = 0x7ff;
   if (plVar2 == (localEntity_s *)0x0) {
-    plVar3 = param_2->prev;
-    cg_localEntityNewest[(int)param_1] = plVar3;
-    if ((cg_localEntityCount[(int)param_1] != 1) && (plVar3 == (localEntity_s *)0x0)) {
+    plVar3 = le->prev;
+    cg_localEntityNewest[(int)localClientNum] = plVar3;
+    if ((cg_localEntityCount[(int)localClientNum] != 1) && (plVar3 == (localEntity_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x8d,
                          ASSERT_TYPE_ASSERT,
@@ -268,22 +269,22 @@ void __cdecl CG_FreeLocalEntityAndCompact(LocalClientNum_t param_1,localEntity_s
     }
   }
   else {
-    if (plVar2->prev != param_2) {
+    if (plVar2->prev != le) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x85,
                          ASSERT_TYPE_ASSERT,"(le->next->prev == le)","%s");
     }
-    param_2->next->prev = param_2->prev;
-    if (param_2->next->prev == param_2->next) {
+    le->next->prev = le->prev;
+    if (le->next->prev == le->next) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x87,
                          ASSERT_TYPE_ASSERT,"(le->next->prev != le->next)","%s");
     }
-    param_2->next = (localEntity_s *)0x0;
+    le->next = (localEntity_s *)0x0;
   }
-  if (param_2->prev == (localEntity_s *)0x0) {
-    cg_localEntityOldest[(int)param_1] = plVar2;
-    if ((cg_localEntityCount[(int)param_1] != 1) && (plVar2 == (localEntity_s *)0x0)) {
+  if (le->prev == (localEntity_s *)0x0) {
+    cg_localEntityOldest[(int)localClientNum] = plVar2;
+    if ((cg_localEntityCount[(int)localClientNum] != 1) && (plVar2 == (localEntity_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x9a,
                          ASSERT_TYPE_ASSERT,
@@ -292,35 +293,35 @@ void __cdecl CG_FreeLocalEntityAndCompact(LocalClientNum_t param_1,localEntity_s
     }
   }
   else {
-    if (param_2->prev->next != param_2) {
+    if (le->prev->next != le) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x92,
                          ASSERT_TYPE_ASSERT,"(le->prev->next == le)","%s");
     }
-    param_2->prev->next = plVar2;
-    if (param_2->prev->next == param_2->prev) {
+    le->prev->next = plVar2;
+    if (le->prev->next == le->prev) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x94,
                          ASSERT_TYPE_ASSERT,"(le->prev->next != le->prev)","%s");
     }
-    param_2->prev = (localEntity_s *)0x0;
+    le->prev = (localEntity_s *)0x0;
   }
-  lVar5 = ((longlong)param_2 - (longlong)plVar19) / 0x140;
+  lVar5 = ((longlong)le - (longlong)plVar19) / 0x140;
   if (lVar5 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  if ((uint)lVar5 < (uint)cg_localEntityCount[(int)param_1]) {
-    uVar17 = cg_localEntityCount[(int)param_1];
+  if ((uint)lVar5 < (uint)cg_localEntityCount[(int)localClientNum]) {
+    uVar17 = cg_localEntityCount[(int)localClientNum];
     if (lVar5 + 1U != uVar17) {
       if (uVar17 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xa3,
                            ASSERT_TYPE_ASSERT,"(cg_localEntityCount[localClientNum] != 0)","%s");
       }
-      plVar19 = plVar19 + (cg_localEntityCount[(int)param_1] - 1);
-      plVar2 = param_2;
+      plVar19 = plVar19 + (cg_localEntityCount[(int)localClientNum] - 1);
+      plVar2 = le;
       plVar3 = plVar19;
       do {
         plVar16 = plVar3;
@@ -384,43 +385,43 @@ void __cdecl CG_FreeLocalEntityAndCompact(LocalClientNum_t param_1,localEntity_s
       *(undefined8 *)((longlong)&plVar15->u + 0x70) = uVar7;
       plVar19->next = (localEntity_s *)0x0;
       plVar19->prev = (localEntity_s *)0x0;
-      pCVar4 = (param_2->u).tracer.ballistics.ballisticInstance;
+      pCVar4 = (le->u).tracer.ballistics.ballisticInstance;
       if (pCVar4 != (CgBallisticInstance *)0x0) {
-        pCVar4->tracer = param_2;
+        pCVar4->tracer = le;
       }
-      if (cg_localEntityNewest[(int)param_1] == plVar19) {
-        cg_localEntityNewest[(int)param_1] = param_2;
+      if (cg_localEntityNewest[(int)localClientNum] == plVar19) {
+        cg_localEntityNewest[(int)localClientNum] = le;
       }
-      if (cg_localEntityOldest[(int)param_1] == plVar19) {
-        cg_localEntityOldest[(int)param_1] = param_2;
+      if (cg_localEntityOldest[(int)localClientNum] == plVar19) {
+        cg_localEntityOldest[(int)localClientNum] = le;
       }
-      if (param_2->next != (localEntity_s *)0x0) {
-        param_2->next->prev = param_2;
+      if (le->next != (localEntity_s *)0x0) {
+        le->next->prev = le;
       }
-      if (param_2->prev != (localEntity_s *)0x0) {
-        param_2->prev->next = param_2;
+      if (le->prev != (localEntity_s *)0x0) {
+        le->prev->next = le;
       }
-      if (param_2 == param_2->next) {
+      if (le == le->next) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xc2,
                            ASSERT_TYPE_ASSERT,"(le != le->next)","%s");
       }
-      if (param_2 == param_2->prev) {
+      if (le == le->prev) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xc3,
                            ASSERT_TYPE_ASSERT,"(le != le->prev)","%s");
       }
-      if (((cg_localEntityCount[(int)param_1] != 2) && (param_2->next == (localEntity_s *)0x0)) &&
-         (param_2->prev == (localEntity_s *)0x0)) {
+      if (((cg_localEntityCount[(int)localClientNum] != 2) && (le->next == (localEntity_s *)0x0)) &&
+         (le->prev == (localEntity_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xc4,
                            ASSERT_TYPE_ASSERT,
                            "((cg_localEntityCount[localClientNum] == 2) || le->next || le->prev)",
                            "%s");
       }
-      uVar17 = cg_localEntityCount[(int)param_1];
+      uVar17 = cg_localEntityCount[(int)localClientNum];
     }
-    cg_localEntityCount[(int)param_1] = uVar17 - 1;
+    cg_localEntityCount[(int)localClientNum] = uVar17 - 1;
     LOCK();
     g_localEntReadOnlyThread = g_localEntReadOnlyThread + 1;
     UNLOCK();
@@ -430,35 +431,35 @@ void __cdecl CG_FreeLocalEntityAndCompact(LocalClientNum_t param_1,localEntity_s
                          ASSERT_TYPE_ASSERT,
                          "(Sys_InterlockedIncrement( &g_localEntReadOnlyThread ) == 0)","%s");
     }
-    if (cg_localEntityCount[(int)param_1] == 0) {
-      if (cg_localEntityNewest[(int)param_1] != (localEntity_s *)0x0) {
+    if (cg_localEntityCount[(int)localClientNum] == 0) {
+      if (cg_localEntityNewest[(int)localClientNum] != (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xce,
                            ASSERT_TYPE_ASSERT,"(cg_localEntityNewest[localClientNum] == nullptr)",
                            "%s");
       }
-      if (cg_localEntityOldest[(int)param_1] == (localEntity_s *)0x0) {
+      if (cg_localEntityOldest[(int)localClientNum] == (localEntity_s *)0x0) {
         return;
       }
       iVar18 = 0xcf;
-      pcVar21 = "(cg_localEntityOldest[localClientNum] == nullptr)";
+      expr = "(cg_localEntityOldest[localClientNum] == nullptr)";
     }
     else {
-      if (cg_localEntityNewest[(int)param_1] == (localEntity_s *)0x0) {
+      if (cg_localEntityNewest[(int)localClientNum] == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xd3,
                            ASSERT_TYPE_ASSERT,"(cg_localEntityNewest[localClientNum] != nullptr)",
                            "%s");
       }
-      if (cg_localEntityOldest[(int)param_1] != (localEntity_s *)0x0) {
+      if (cg_localEntityOldest[(int)localClientNum] != (localEntity_s *)0x0) {
         return;
       }
       iVar18 = 0xd4;
-      pcVar21 = "(cg_localEntityOldest[localClientNum] != nullptr)";
+      expr = "(cg_localEntityOldest[localClientNum] != nullptr)";
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",iVar18,
-                       ASSERT_TYPE_ASSERT,pcVar21,"%s");
+                       ASSERT_TYPE_ASSERT,expr,"%s");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x9f,
@@ -493,7 +494,7 @@ void __cdecl CG_FreeLocalEntityAndCompact(LocalClientNum_t param_1,localEntity_s
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-localEntity_s * __cdecl CG_AllocLocalEntity(LocalClientNum_t param_1)
+localEntity_s * __cdecl CG_AllocLocalEntity(LocalClientNum_t localClientNum)
 
 {
   ulonglong uVar1;
@@ -504,7 +505,7 @@ localEntity_s * __cdecl CG_AllocLocalEntity(LocalClientNum_t param_1)
   long lVar6;
   localEntity_s *_Dst;
   
-  if ((uint)cg_maxLocalClients <= param_1) {
+  if ((uint)cg_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xde,
                        ASSERT_TYPE_ASSERT,
@@ -521,17 +522,17 @@ localEntity_s * __cdecl CG_AllocLocalEntity(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(Sys_InterlockedIncrement( &g_localEntThread ) == 1)",
                        "%s");
   }
-  uVar1 = cg_localEntityCount[(int)param_1];
+  uVar1 = cg_localEntityCount[(int)localClientNum];
   g_localEntThread = iVar4;
   if (uVar1 == 0x80) {
-    if (cg_localEntityOldest[(int)param_1] == (localEntity_s *)0x0) {
+    if (cg_localEntityOldest[(int)localClientNum] == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xe7,
                          ASSERT_TYPE_ASSERT,"(cg_localEntityOldest[localClientNum] != nullptr)","%s"
                         );
     }
-    CG_FreeLocalEntityAndCompact(param_1,cg_localEntityOldest[(int)param_1]);
-    uVar1 = cg_localEntityCount[(int)param_1];
+    CG_FreeLocalEntityAndCompact(localClientNum,cg_localEntityOldest[(int)localClientNum]);
+    uVar1 = cg_localEntityCount[(int)localClientNum];
   }
   pplVar5 = cg_localEntities;
   if (0x7f < uVar1) {
@@ -539,33 +540,33 @@ localEntity_s * __cdecl CG_AllocLocalEntity(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(cg_localEntityCount[localClientNum] < 128)","%s");
   }
-  uVar2 = cg_localEntityCount[(int)param_1];
+  uVar2 = cg_localEntityCount[(int)localClientNum];
   if (0x7f < (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( freeIndex ) < (unsigned)( 128 )",
                        "freeIndex doesn\'t index MAX_LOCAL_ENTITIES\n\t%i not in [0, %i)");
   }
-  cg_localEntityCount[(int)param_1] = cg_localEntityCount[(int)param_1] + 1;
-  _Dst = pplVar5[(int)param_1] + uVar2;
+  cg_localEntityCount[(int)localClientNum] = cg_localEntityCount[(int)localClientNum] + 1;
+  _Dst = pplVar5[(int)localClientNum] + uVar2;
   memset(_Dst,0,0x140);
-  plVar3 = cg_localEntityOldest[(int)param_1];
+  plVar3 = cg_localEntityOldest[(int)localClientNum];
   _Dst->ownerNum = 0x7ff;
   if (plVar3 == (localEntity_s *)0x0) {
-    cg_localEntityOldest[(int)param_1] = _Dst;
+    cg_localEntityOldest[(int)localClientNum] = _Dst;
   }
-  if ((cg_localEntityNewest[(int)param_1] != (localEntity_s *)0x0) &&
-     (cg_localEntityNewest[(int)param_1]->next != (localEntity_s *)0x0)) {
+  if ((cg_localEntityNewest[(int)localClientNum] != (localEntity_s *)0x0) &&
+     (cg_localEntityNewest[(int)localClientNum]->next != (localEntity_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,
                        "((cg_localEntityNewest[localClientNum] == nullptr) || (cg_localEntityNewest[localClientNum]->next == nullptr))"
                        ,"%s");
   }
-  plVar3 = cg_localEntityNewest[(int)param_1];
+  plVar3 = cg_localEntityNewest[(int)localClientNum];
   _Dst->next = (localEntity_s *)0x0;
   _Dst->prev = plVar3;
-  if ((plVar3 == (localEntity_s *)0x0) && (cg_localEntityCount[(int)param_1] != 1)) {
+  if ((plVar3 == (localEntity_s *)0x0) && (cg_localEntityCount[(int)localClientNum] != 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(le->prev || (cg_localEntityCount[localClientNum] == 1))"
@@ -574,7 +575,7 @@ localEntity_s * __cdecl CG_AllocLocalEntity(LocalClientNum_t param_1)
   if (_Dst->prev != (localEntity_s *)0x0) {
     _Dst->prev->next = _Dst;
   }
-  cg_localEntityNewest[(int)param_1] = _Dst;
+  cg_localEntityNewest[(int)localClientNum] = _Dst;
   lVar6 = g_localEntThread;
   if (_Dst != _Dst->next) {
     if (_Dst == _Dst->prev) {
@@ -582,7 +583,7 @@ localEntity_s * __cdecl CG_AllocLocalEntity(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x109,
                          ASSERT_TYPE_ASSERT,"(le != le->prev)","%s");
     }
-    if (((cg_localEntityCount[(int)param_1] != 1) && (_Dst->next == (localEntity_s *)0x0)) &&
+    if (((cg_localEntityCount[(int)localClientNum] != 1) && (_Dst->next == (localEntity_s *)0x0)) &&
        (_Dst->prev == (localEntity_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x10a,
@@ -596,13 +597,13 @@ localEntity_s * __cdecl CG_AllocLocalEntity(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"((le->prev == nullptr) || (le == le->prev->next))","%s"
                         );
     }
-    if (cg_localEntityCount[(int)param_1] == 0) {
+    if (cg_localEntityCount[(int)localClientNum] == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x10c,
                          ASSERT_TYPE_ASSERT,"(cg_localEntityCount[localClientNum] > 0)","%s");
     }
-    if (cg_localEntityNewest[(int)param_1] != (localEntity_s *)0x0) {
-      if (cg_localEntityOldest[(int)param_1] == (localEntity_s *)0x0) {
+    if (cg_localEntityNewest[(int)localClientNum] != (localEntity_s *)0x0) {
+      if (cg_localEntityOldest[(int)localClientNum] == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x10e,
                            ASSERT_TYPE_ASSERT,"(cg_localEntityOldest[localClientNum] != nullptr)",
@@ -656,14 +657,15 @@ localEntity_s * __cdecl CG_AllocLocalEntity(LocalClientNum_t param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 localEntity_s * __cdecl
-CG_GetLaserLocalEntityByOwner(LocalClientNum_t param_1,int param_2,leType_t param_3,bool param_4)
+CG_GetLaserLocalEntityByOwner
+          (LocalClientNum_t localClientNum,int ownerNum,leType_t leType,bool isSecondaryLaser)
 
 {
   localEntity_s *plVar1;
   localEntity_s *plVar2;
   localEntity_s *plVar3;
   
-  if ((uint)cg_maxLocalClients <= param_1) {
+  if ((uint)cg_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x11f,
                        ASSERT_TYPE_ASSERT,
@@ -673,12 +675,12 @@ CG_GetLaserLocalEntityByOwner(LocalClientNum_t param_1,int param_2,leType_t para
   LOCK();
   UNLOCK();
   if (g_localEntThread == 0) {
-    plVar2 = cg_localEntities[(int)param_1];
-    plVar1 = plVar2 + cg_localEntityCount[(int)param_1];
+    plVar2 = cg_localEntities[(int)localClientNum];
+    plVar1 = plVar2 + cg_localEntityCount[(int)localClientNum];
     for (; (plVar3 = (localEntity_s *)0x0, plVar2 < plVar1 &&
-           (((plVar2->leType != param_3 || (plVar2->ownerNum != param_2)) ||
-            (plVar3 = plVar2, (plVar2->u).laser.isSecondaryLaser != param_4)))); plVar2 = plVar2 + 1
-        ) {
+           (((plVar2->leType != leType || (plVar2->ownerNum != ownerNum)) ||
+            (plVar3 = plVar2, (plVar2->u).laser.isSecondaryLaser != isSecondaryLaser))));
+        plVar2 = plVar2 + 1) {
     }
     LOCK();
     UNLOCK();
@@ -714,26 +716,27 @@ CG_GetLaserLocalEntityByOwner(LocalClientNum_t param_1,int param_2,leType_t para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-localEntity_s * __cdecl CG_GetTracerLocalEntityByBulletId(LocalClientNum_t param_1,int param_2)
+localEntity_s * __cdecl
+CG_GetTracerLocalEntityByBulletId(LocalClientNum_t localClientNum,int bulletId)
 
 {
   localEntity_s *plVar1;
   localEntity_s *plVar2;
   
-  if ((uint)cg_maxLocalClients <= param_1) {
+  if ((uint)cg_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( cg_maxLocalClients )",
                        "localClientNum doesn\'t index cg_maxLocalClients\n\t%i not in [0, %i)");
   }
-  plVar2 = cg_localEntities[(int)param_1];
-  plVar1 = plVar2 + (cg_localEntityCount[(int)param_1] - 1);
+  plVar2 = cg_localEntities[(int)localClientNum];
+  plVar1 = plVar2 + (cg_localEntityCount[(int)localClientNum] - 1);
   while( true ) {
     if (plVar1 < plVar2) {
       return (localEntity_s *)0x0;
     }
-    if ((plVar2->leType == LE_MOVING_TRACER) && ((plVar2->u).tracer.bulletId == param_2)) break;
+    if ((plVar2->leType == LE_MOVING_TRACER) && ((plVar2->u).tracer.bulletId == bulletId)) break;
     plVar2 = plVar2 + 1;
   }
   return plVar2;
@@ -759,22 +762,23 @@ localEntity_s * __cdecl CG_GetTracerLocalEntityByBulletId(LocalClientNum_t param
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 bool __cdecl
-CG_IsStillFiringValidBeamWeapon(localEntity_s *param_1,Weapon *param_2,bool param_3,bool param_4)
+CG_IsStillFiringValidBeamWeapon
+          (localEntity_s *le,Weapon *r_currentWeapon,bool isAlternate,bool isFiring)
 
 {
   int iVar1;
   weapFireType_t wVar2;
   weapClass_t wVar3;
   
-  if (param_1 == (localEntity_s *)0x0) {
+  if (le == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"(le)","%s");
   }
-  if (((param_4) && (param_3 == (param_1->u).laser.isAlternate)) &&
-     (iVar1 = memcmp(param_2,(void *)((longlong)&param_1->u + 0xb8),0x3c), iVar1 == 0)) {
-    wVar2 = BG_GetWeaponFireType(param_2,param_3);
-    wVar3 = BG_GetWeaponClass(param_2,param_3);
+  if (((isFiring) && (isAlternate == (le->u).laser.isAlternate)) &&
+     (iVar1 = memcmp(r_currentWeapon,(void *)((longlong)&le->u + 0xb8),0x3c), iVar1 == 0)) {
+    wVar2 = BG_GetWeaponFireType(r_currentWeapon,isAlternate);
+    wVar3 = BG_GetWeaponClass(r_currentWeapon,isAlternate);
     if ((wVar2 == WEAPON_FIRETYPE_BEAM) || (wVar3 == WEAPCLASS_TURRET)) {
       return true;
     }
@@ -819,23 +823,23 @@ CG_IsStillFiringValidBeamWeapon(localEntity_s *param_1,Weapon *param_2,bool para
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "leType_t": Some values do not have unique names */
 
-void __cdecl CG_UpdateLocalEntities(LocalClientNum_t param_1)
+void __cdecl CG_UpdateLocalEntities(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  entityState_t *peVar2;
+  playerState_s *ps;
+  entityState_t *peVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  CgEntitySystem *pCVar5;
+  CgEntitySystem *pCVar4;
   BgWeaponMap *this;
-  long lVar6;
-  byte bVar7;
-  bool bVar8;
-  bool bVar9;
-  cg_t *pcVar10;
-  Weapon *pWVar11;
+  long lVar5;
+  byte bVar6;
+  bool bVar7;
+  bool isFiring;
+  cg_t *pcVar8;
+  Weapon *r_currentWeapon;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this_00;
-  localEntity_s *plVar12;
+  localEntity_s *le;
   
   LOCK();
   UNLOCK();
@@ -847,12 +851,12 @@ void __cdecl CG_UpdateLocalEntities(LocalClientNum_t param_1)
                        "%s");
   }
   g_localEntThread = g_localEntThread + 1;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  plVar12 = cg_localEntities[(int)param_1];
-  if (plVar12 < plVar12 + cg_localEntityCount[(int)param_1]) {
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  le = cg_localEntities[(int)localClientNum];
+  if (le < le + cg_localEntityCount[(int)localClientNum]) {
     do {
-      if (plVar12->leType - LE_BEAM_TRACER < 9) {
-        uVar3 = plVar12->ownerNum;
+      if (le->leType - LE_BEAM_TRACER < 9) {
+        uVar2 = le->ownerNum;
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -860,7 +864,7 @@ void __cdecl CG_UpdateLocalEntities(LocalClientNum_t param_1)
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -868,24 +872,24 @@ void __cdecl CG_UpdateLocalEntities(LocalClientNum_t param_1)
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        pCVar5 = CgEntitySystem::ms_entitySystemArray[(int)param_1];
-        if (0x7ff < uVar3) {
+        pCVar4 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
+        if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        uVar4 = (plVar12->u).laser.trackedEntNum;
-        if (uVar4 == 0x7ff) {
-          bVar7 = 1;
+        uVar3 = (le->u).laser.trackedEntNum;
+        if (uVar3 == 0x7ff) {
+          bVar6 = 1;
         }
         else {
           if (CgEntitySystem::ms_allocatedType == NONE) {
@@ -895,7 +899,7 @@ void __cdecl CG_UpdateLocalEntities(LocalClientNum_t param_1)
                                "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                               );
           }
-          if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+          if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                                ASSERT_TYPE_ASSERT,
@@ -903,14 +907,14 @@ void __cdecl CG_UpdateLocalEntities(LocalClientNum_t param_1)
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+          if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                                ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                                "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                               );
           }
-          if (0x7ff < uVar4) {
+          if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                                ASSERT_TYPE_ASSERT,
@@ -918,44 +922,44 @@ void __cdecl CG_UpdateLocalEntities(LocalClientNum_t param_1)
                                "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)"
                               );
           }
-          bVar7 = (byte)CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(int)uVar4].
-                        flags & 1;
+          bVar6 = (byte)CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities
+                        [(int)uVar3].flags & 1;
         }
-        if (((pCVar5->m_entities[(int)uVar3].flags & 1) != 0) && (bVar7 != 0)) {
-          if (plVar12->leType == LE_BEAM_SCRIPTED) goto LAB_141cfa11b;
-          if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+        if (((pCVar4->m_entities[(int)uVar2].flags & 1) != 0) && (bVar6 != 0)) {
+          if (le->leType == LE_BEAM_SCRIPTED) goto LAB_141cfa11b;
+          if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                                ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
           }
-          this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-          peVar2 = &pCVar5->m_entities[(int)uVar3].nextState;
-          if ((int)peVar2->number == (pcVar10->predictedPlayerState).clientNum) {
-            ppVar1 = &pcVar10->predictedPlayerState;
-            pWVar11 = BG_GetViewmodelWeapon(this,ppVar1);
-            if (ppVar1 == (playerState_s *)0x0) {
+          this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+          peVar1 = &pCVar4->m_entities[(int)uVar2].nextState;
+          if ((int)peVar1->number == (pcVar8->predictedPlayerState).clientNum) {
+            ps = &pcVar8->predictedPlayerState;
+            r_currentWeapon = BG_GetViewmodelWeapon(this,ps);
+            if (ps == (playerState_s *)0x0) {
               this_00 = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64>
                          *)0x728;
 LAB_141cfa012:
-              if ((ppVar1 != (playerState_s *)0x0) &&
-                 (bVar8 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                          ::TestFlagInternal(this_00,ACTIVE,0x1b), bVar8)) goto LAB_141cfa02c;
+              if ((ps != (playerState_s *)0x0) &&
+                 (bVar7 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                          ::TestFlagInternal(this_00,ACTIVE,0x1b), bVar7)) goto LAB_141cfa02c;
 LAB_141cfa030:
-              bVar8 = false;
+              bVar7 = false;
             }
             else {
-              this_00 = &(pcVar10->predictedPlayerState).weapCommon.weapFlags;
-              bVar8 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+              this_00 = &(pcVar8->predictedPlayerState).weapCommon.weapFlags;
+              bVar7 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
                       ::TestFlagInternal(this_00,ACTIVE,0x22);
-              if (bVar8) goto LAB_141cfa030;
-              bVar8 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+              if (bVar7) goto LAB_141cfa030;
+              bVar7 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
                       ::TestFlagInternal(this_00,ACTIVE,0x11);
-              if (!bVar8) goto LAB_141cfa012;
+              if (!bVar7) goto LAB_141cfa012;
 LAB_141cfa02c:
-              bVar8 = true;
+              bVar7 = true;
             }
-            bVar9 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                    ::TestFlagInternal(&(pcVar10->predictedPlayerState).eFlags,ACTIVE,10);
+            isFiring = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                       ::TestFlagInternal(&(pcVar8->predictedPlayerState).eFlags,ACTIVE,10);
           }
           else {
             if (this == (BgWeaponMap *)0x0) {
@@ -963,35 +967,36 @@ LAB_141cfa02c:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                                  ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
             }
-            if (peVar2 == (entityState_t *)0x0) {
+            if (peVar1 == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b7,
                                  ASSERT_TYPE_ASSERT,"(es)","%s");
             }
-            pWVar11 = BgWeaponMap::GetWeapon
-                                (this,(BgWeaponHandle)
-                                      pCVar5->m_entities[(int)uVar3].nextState.weaponHandle.
-                                      m_mapEntryId);
-            bVar8 = pCVar5->m_entities[(int)uVar3].nextState.inAltWeaponMode;
-            bVar9 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                    ::TestFlagInternal(&pCVar5->m_entities[(int)uVar3].nextState.lerp,ACTIVE,10);
+            r_currentWeapon =
+                 BgWeaponMap::GetWeapon
+                           (this,(BgWeaponHandle)
+                                 pCVar4->m_entities[(int)uVar2].nextState.weaponHandle.m_mapEntryId)
+            ;
+            bVar7 = pCVar4->m_entities[(int)uVar2].nextState.inAltWeaponMode;
+            isFiring = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                       ::TestFlagInternal(&pCVar4->m_entities[(int)uVar2].nextState.lerp,ACTIVE,10);
           }
-          bVar8 = CG_IsStillFiringValidBeamWeapon(plVar12,pWVar11,bVar8,bVar9);
-          if (bVar8) goto LAB_141cfa11b;
+          bVar7 = CG_IsStillFiringValidBeamWeapon(le,r_currentWeapon,bVar7,isFiring);
+          if (bVar7) goto LAB_141cfa11b;
         }
-        CG_FreeLocalEntityAndCompact(param_1,plVar12);
+        CG_FreeLocalEntityAndCompact(localClientNum,le);
       }
       else {
 LAB_141cfa11b:
-        plVar12 = plVar12 + 1;
+        le = le + 1;
       }
-    } while (plVar12 < cg_localEntities[(int)param_1] + cg_localEntityCount[(int)param_1]);
+    } while (le < cg_localEntities[(int)localClientNum] + cg_localEntityCount[(int)localClientNum]);
   }
-  lVar6 = g_localEntThread;
+  lVar5 = g_localEntThread;
   LOCK();
   g_localEntThread = g_localEntThread + -1;
   UNLOCK();
-  if (lVar6 == 1) {
+  if (lVar5 == 1) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1032,9 +1037,9 @@ LAB_141cfa11b:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_AddMovingTracer(cg_t *param_1,localEntity_s *param_2,
+CG_AddMovingTracer(cg_t *cgameGlob,localEntity_s *le,
                   _func___cdecl_void_vec3_t_ptr_vec3_t_ptr_vec3_t_ptr_float_TracerDrawFlags_TracerInfo_ptr_void_ptr
-                  *param_3,void *param_4)
+                  *drawTracerCb,void *data)
 
 {
   float fVar1;
@@ -1059,28 +1064,28 @@ CG_AddMovingTracer(cg_t *param_1,localEntity_s *param_2,
   undefined1 extraout_var [60];
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (localEntity_s *)0x0) {
+  if (le == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x1bf,
                        ASSERT_TYPE_ASSERT,"(le)","%s");
   }
-  if (param_2->leType != LE_MOVING_TRACER) {
+  if (le->leType != LE_MOVING_TRACER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x1c0,
                        ASSERT_TYPE_ASSERT,"(le->leType == LE_MOVING_TRACER)","%s");
   }
-  if (param_3 !=
+  if (drawTracerCb !=
       (_func___cdecl_void_vec3_t_ptr_vec3_t_ptr_vec3_t_ptr_float_TracerDrawFlags_TracerInfo_ptr_void_ptr
        *)0x0) {
-    if (*(int *)&(param_2->pos).field_0x4 <= param_1->time) {
-      fVar10 = *(float *)&(param_2->pos).field_0x1c;
-      fVar12 = *(float *)&(param_2->pos).field_0x18;
-      fVar1 = *(float *)&(param_2->pos).field_0x20;
+    if (*(int *)&(le->pos).field_0x4 <= cgameGlob->time) {
+      fVar10 = *(float *)&(le->pos).field_0x1c;
+      fVar12 = *(float *)&(le->pos).field_0x18;
+      fVar1 = *(float *)&(le->pos).field_0x20;
       dVar9 = 1e-06;
       if (fVar12 * fVar12 + fVar10 * fVar10 + fVar1 * fVar1 <= 1e-06) {
                     /* WARNING: Subroutine does not return */
@@ -1089,19 +1094,19 @@ CG_AddMovingTracer(cg_t *param_1,localEntity_s *param_2,
                            "%s\n\tZero length tracer encountered.  trDelta (%0.2f, %0.2f, %0.2f)");
       }
       BgTrajectory::LegacyEvaluateTrajectory
-                ((trajectory_t_secure *)&param_2->pos,param_1->time,&local_c0);
-      if ((((*(uint *)&(param_2->pos).field_0x18 & 0x7f800000) == 0x7f800000) ||
-          ((*(uint *)&(param_2->pos).field_0x1c & 0x7f800000) == 0x7f800000)) ||
-         ((*(uint *)&(param_2->pos).field_0x20 & 0x7f800000) == 0x7f800000)) {
+                ((trajectory_t_secure *)&le->pos,cgameGlob->time,&local_c0);
+      if ((((*(uint *)&(le->pos).field_0x18 & 0x7f800000) == 0x7f800000) ||
+          ((*(uint *)&(le->pos).field_0x1c & 0x7f800000) == 0x7f800000)) ||
+         ((*(uint *)&(le->pos).field_0x20 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x1d1,
                            ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( le->pos.trDelta )[0] ) && !IS_NAN( ( le->pos.trDelta )[1] ) && !IS_NAN( ( le->pos.trDelta )[2] ) )"
                            ,"%s");
       }
-      fVar10 = *(float *)&(param_2->pos).field_0x1c;
-      fVar12 = *(float *)&(param_2->pos).field_0x18;
-      fVar1 = *(float *)&(param_2->pos).field_0x20;
+      fVar10 = *(float *)&(le->pos).field_0x1c;
+      fVar12 = *(float *)&(le->pos).field_0x18;
+      fVar1 = *(float *)&(le->pos).field_0x20;
       fVar7 = SQRT(fVar12 * fVar12 + fVar10 * fVar10 + fVar1 * fVar1);
       auVar13 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
       auVar4 = SUB6416(ZEXT464(0x3f800000),0);
@@ -1110,10 +1115,10 @@ CG_AddMovingTracer(cg_t *param_1,localEntity_s *param_2,
       local_d0.v[1] = fVar10 * fVar6;
       local_d0.v[2] = fVar1 * fVar6;
       local_d0.v[0] = fVar12 * fVar6;
-      if ((dVar9 < (double)fVar7) || ((param_2->u).tracer.isInstantaneousBeam != 0)) {
-        fVar10 = (local_c0.v[1] - *(float *)&(param_2->pos).field_0x10) * local_d0.v[1] +
-                 (local_c0.v[0] - *(float *)&(param_2->pos).field_0xc) * local_d0.v[0] +
-                 (local_c0.v[2] - *(float *)&(param_2->pos).field_0x14) * local_d0.v[2];
+      if ((dVar9 < (double)fVar7) || ((le->u).tracer.isInstantaneousBeam != 0)) {
+        fVar10 = (local_c0.v[1] - *(float *)&(le->pos).field_0x10) * local_d0.v[1] +
+                 (local_c0.v[0] - *(float *)&(le->pos).field_0xc) * local_d0.v[0] +
+                 (local_c0.v[2] - *(float *)&(le->pos).field_0x14) * local_d0.v[2];
         auVar13._0_12_ = ZEXT812(0);
         auVar13._12_4_ = 0;
         if (fVar10 < 0.0) {
@@ -1122,10 +1127,10 @@ CG_AddMovingTracer(cg_t *param_1,localEntity_s *param_2,
                              ASSERT_TYPE_SANITY,"( ( lengthBaseToStart >= 0.0f ) )",
                              "( lengthBaseToStart ) = %g");
         }
-        fVar12 = (param_2->u).tracer.clipDist;
-        fVar1 = (param_2->u).tracer.length;
+        fVar12 = (le->u).tracer.clipDist;
+        fVar1 = (le->u).tracer.length;
         auVar8 = ZEXT416((uint)fVar12);
-        if ((param_2->u).tracer.isInstantaneousBeam == 0) {
+        if ((le->u).tracer.isInstantaneousBeam == 0) {
           if (fVar12 < 0.0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
@@ -1134,7 +1139,7 @@ CG_AddMovingTracer(cg_t *param_1,localEntity_s *param_2,
           auVar13 = vmaxss_avx(ZEXT416((uint)(fVar10 - fVar1)),auVar13);
           auVar13 = vminss_avx(auVar13,auVar8);
           fVar12 = auVar13._0_4_;
-          auVar13 = vminss_avx(ZEXT416((uint)(param_2->u).tracer.clipDist),ZEXT416((uint)fVar10));
+          auVar13 = vminss_avx(ZEXT416((uint)(le->u).tracer.clipDist),ZEXT416((uint)fVar10));
         }
         else {
           auVar13 = vminss_avx(ZEXT416((uint)(fVar1 + fVar10)),auVar8);
@@ -1148,26 +1153,26 @@ CG_AddMovingTracer(cg_t *param_1,localEntity_s *param_2,
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x1f0,
                              ASSERT_TYPE_ASSERT,"(headDist >= tailDist)","%s");
         }
-        local_b0.v[0] = fVar10 * local_d0.v[0] + *(float *)&(param_2->pos).field_0xc;
-        local_b0.v[1] = fVar10 * local_d0.v[1] + *(float *)&(param_2->pos).field_0x10;
-        local_b0.v[2] = fVar10 * local_d0.v[2] + *(float *)&(param_2->pos).field_0x14;
-        local_a0.v[0] = fVar12 * local_d0.v[0] + *(float *)&(param_2->pos).field_0xc;
-        local_a0.v[1] = fVar12 * local_d0.v[1] + *(float *)&(param_2->pos).field_0x10;
-        local_a0.v[2] = fVar12 * local_d0.v[2] + *(float *)&(param_2->pos).field_0x14;
-        if ((param_2->u).tracer.isInstantaneousBeam != 0) {
-          auVar5._0_4_ = I_fclamp(1.0 - (float)(param_1->time - *(int *)&(param_2->pos).field_0x4) /
-                                        ((float)param_2->endTime -
-                                        (float)*(int *)&(param_2->pos).field_0x4),0.0,1.0);
+        local_b0.v[0] = fVar10 * local_d0.v[0] + *(float *)&(le->pos).field_0xc;
+        local_b0.v[1] = fVar10 * local_d0.v[1] + *(float *)&(le->pos).field_0x10;
+        local_b0.v[2] = fVar10 * local_d0.v[2] + *(float *)&(le->pos).field_0x14;
+        local_a0.v[0] = fVar12 * local_d0.v[0] + *(float *)&(le->pos).field_0xc;
+        local_a0.v[1] = fVar12 * local_d0.v[1] + *(float *)&(le->pos).field_0x10;
+        local_a0.v[2] = fVar12 * local_d0.v[2] + *(float *)&(le->pos).field_0x14;
+        if ((le->u).tracer.isInstantaneousBeam != 0) {
+          auVar5._0_4_ = I_fclamp(1.0 - (float)(cgameGlob->time - *(int *)&(le->pos).field_0x4) /
+                                        ((float)le->endTime - (float)*(int *)&(le->pos).field_0x4),
+                                  0.0,1.0);
           fVar10 = auVar11._0_4_;
           auVar5._4_60_ = extraout_var;
           auVar4 = auVar5._0_16_;
         }
-        TVar3 = (TracerDrawFlags)((param_1->cvsData).transitory.thermalVisionActive != false);
+        TVar3 = (TracerDrawFlags)((cgameGlob->cvsData).transitory.thermalVisionActive != false);
         TVar2 = TVar3 | TRACER_DRAW_FLAG_HEAD_CLIPPED;
-        if (fVar10 < (param_2->u).tracer.clipDist) {
+        if (fVar10 < (le->u).tracer.clipDist) {
           TVar2 = TVar3;
         }
-        (*param_3)(&local_a0,&local_b0,&local_d0,auVar4._0_4_,TVar2,&(param_2->u).tracer,param_4);
+        (*drawTracerCb)(&local_a0,&local_b0,&local_d0,auVar4._0_4_,TVar2,&(le->u).tracer,data);
       }
     }
     return;
@@ -1214,26 +1219,26 @@ CG_AddMovingTracer(cg_t *param_1,localEntity_s *param_2,
 
 void __cdecl
 CG_AddBallisticTracer
-          (cg_t *param_1,localEntity_s *param_2,
+          (cg_t *cgameGlob,localEntity_s *le,
           _func___cdecl_void_vec3_t_ptr_vec3_t_ptr_vec3_t_ptr_float_TracerDrawFlags_TracerInfo_ptr_void_ptr
-          *param_3,void *param_4)
+          *drawTracerCb,void *data)
 
 {
   int iVar1;
   int iVar2;
-  ParticleSystemHandle PVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  int iVar6;
-  dvar_t *pdVar7;
-  char *pcVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [64];
+  ParticleSystemHandle systemHandle;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  int iVar5;
+  dvar_t *pdVar6;
+  char *dvarName;
+  float fVar7;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [64];
+  float fVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
   undefined1 auStackY_138 [32];
   vec3_t local_f8;
   vec3_t local_e8;
@@ -1244,103 +1249,100 @@ CG_AddBallisticTracer
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x20e,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (localEntity_s *)0x0) {
+  if (le == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x20f,
                        ASSERT_TYPE_ASSERT,"(le)","%s");
   }
-  if (param_2->leType != LE_MOVING_TRACER) {
+  if (le->leType != LE_MOVING_TRACER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x210,
                        ASSERT_TYPE_ASSERT,"(le->leType == LE_MOVING_TRACER)","%s");
   }
-  if (param_3 !=
+  if (drawTracerCb !=
       (_func___cdecl_void_vec3_t_ptr_vec3_t_ptr_vec3_t_ptr_float_TracerDrawFlags_TracerInfo_ptr_void_ptr
        *)0x0) {
-    iVar1 = param_2->endTime;
-    auVar11 = ZEXT464(0x3f800000);
-    if ((iVar1 == 0x7fffffff) || (*(float *)((longlong)&param_2->u + 0x50) != 1.0)) {
-      bVar5 = false;
+    iVar1 = le->endTime;
+    auVar9 = ZEXT464(0x3f800000);
+    if ((iVar1 == 0x7fffffff) || (*(float *)((longlong)&le->u + 0x50) != 1.0)) {
+      bVar4 = false;
     }
     else {
-      bVar5 = true;
+      bVar4 = true;
     }
-    if ((iVar1 <= param_1->time) || (bVar5)) {
-      PVar3 = (param_2->u).tracer.particleSystem;
-      if (PVar3 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-        ParticleManager::StopSystem(param_4,PVar3);
-        (param_2->u).tracer.particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
+    if ((iVar1 <= cgameGlob->time) || (bVar4)) {
+      systemHandle = (le->u).tracer.particleSystem;
+      if (systemHandle != PARTICLE_SYSTEM_INVALID_HANDLE) {
+        ParticleManager::StopSystem(data,systemHandle);
+        (le->u).tracer.particleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
       }
     }
     else {
-      iVar2 = *(int *)((longlong)&param_2->u + 0x44);
-      iVar6 = *(int *)((longlong)&param_2->u + 0x48) - iVar2;
-      fVar12 = 0.0;
-      fVar9 = 1.0;
-      if (0 < iVar6) {
-        fVar9 = I_fclamp((float)(param_1->time - iVar2) / (float)iVar6,0.0,1.0);
+      iVar2 = *(int *)((longlong)&le->u + 0x44);
+      iVar5 = *(int *)((longlong)&le->u + 0x48) - iVar2;
+      fVar10 = 0.0;
+      fVar7 = 1.0;
+      if (0 < iVar5) {
+        fVar7 = I_fclamp((float)(cgameGlob->time - iVar2) / (float)iVar5,0.0,1.0);
       }
       if (iVar1 != 0x7fffffff) {
-        *(float *)((longlong)&param_2->u + 0x50) = fVar9;
+        *(float *)((longlong)&le->u + 0x50) = fVar7;
       }
-      fVar13 = *(float *)((longlong)&param_2->u + 8) - *(float *)((longlong)&param_2->u + 0x14);
-      fVar15 = *(float *)((longlong)&param_2->u + 0x10) - *(float *)((longlong)&param_2->u + 0x1c);
-      local_f8.v[0] =
-           *(float *)((longlong)&param_2->u + 0x2c) - *(float *)((longlong)&param_2->u + 0x20);
-      fVar14 = *(float *)((longlong)&param_2->u + 0xc) - *(float *)((longlong)&param_2->u + 0x18);
-      local_f8.v[1] =
-           *(float *)((longlong)&param_2->u + 0x30) - *(float *)((longlong)&param_2->u + 0x24);
-      local_f8.v[2] =
-           *(float *)((longlong)&param_2->u + 0x34) - *(float *)((longlong)&param_2->u + 0x28);
-      local_e8.v[0] = local_f8.v[0] * fVar9 + *(float *)((longlong)&param_2->u + 0x20);
-      local_e8.v[1] = local_f8.v[1] * fVar9 + *(float *)((longlong)&param_2->u + 0x24);
-      local_e8.v[2] = local_f8.v[2] * fVar9 + *(float *)((longlong)&param_2->u + 0x28);
-      local_c8 = fVar12;
-      local_c4 = fVar12;
-      local_c0 = fVar12;
-      bVar5 = VecNCompareCustomEpsilon(local_f8.v,&local_c8,0.001,3);
-      if (bVar5) {
-        local_f8.v[0] = *(float *)((longlong)&param_2->u + 0x38);
-        local_f8.v[1] = *(float *)((longlong)&param_2->u + 0x3c);
-        local_f8.v[2] = *(float *)((longlong)&param_2->u + 0x40);
+      fVar11 = *(float *)((longlong)&le->u + 8) - *(float *)((longlong)&le->u + 0x14);
+      fVar13 = *(float *)((longlong)&le->u + 0x10) - *(float *)((longlong)&le->u + 0x1c);
+      local_f8.v[0] = *(float *)((longlong)&le->u + 0x2c) - *(float *)((longlong)&le->u + 0x20);
+      fVar12 = *(float *)((longlong)&le->u + 0xc) - *(float *)((longlong)&le->u + 0x18);
+      local_f8.v[1] = *(float *)((longlong)&le->u + 0x30) - *(float *)((longlong)&le->u + 0x24);
+      local_f8.v[2] = *(float *)((longlong)&le->u + 0x34) - *(float *)((longlong)&le->u + 0x28);
+      local_e8.v[0] = local_f8.v[0] * fVar7 + *(float *)((longlong)&le->u + 0x20);
+      local_e8.v[1] = local_f8.v[1] * fVar7 + *(float *)((longlong)&le->u + 0x24);
+      local_e8.v[2] = local_f8.v[2] * fVar7 + *(float *)((longlong)&le->u + 0x28);
+      local_c8 = fVar10;
+      local_c4 = fVar10;
+      local_c0 = fVar10;
+      bVar4 = VecNCompareCustomEpsilon(local_f8.v,&local_c8,0.001,3);
+      if (bVar4) {
+        local_f8.v[0] = *(float *)((longlong)&le->u + 0x38);
+        local_f8.v[1] = *(float *)((longlong)&le->u + 0x3c);
+        local_f8.v[2] = *(float *)((longlong)&le->u + 0x40);
       }
       else {
-        fVar9 = local_f8.v[1] * local_f8.v[1] + local_f8.v[0] * local_f8.v[0] +
+        fVar7 = local_f8.v[1] * local_f8.v[1] + local_f8.v[0] * local_f8.v[0] +
                 local_f8.v[2] * local_f8.v[2];
-        if (fVar9 <= fVar12) {
+        if (fVar7 <= fVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                              ASSERT_TYPE_SANITY,"( val > 0 )","%s");
         }
-        auVar10 = vrsqrtss_avx(ZEXT416((uint)fVar9),ZEXT416((uint)fVar9));
-        fVar9 = auVar10._0_4_;
-        local_f8.v[0] = local_f8.v[0] * fVar9;
-        local_f8.v[1] = local_f8.v[1] * fVar9;
-        local_f8.v[2] = local_f8.v[2] * fVar9;
-        *(undefined4 *)((longlong)&param_2->u + 0x38) = local_f8.v[0];
-        *(undefined4 *)((longlong)&param_2->u + 0x3c) = local_f8.v[1];
-        *(undefined4 *)((longlong)&param_2->u + 0x40) = local_f8.v[2];
+        auVar8 = vrsqrtss_avx(ZEXT416((uint)fVar7),ZEXT416((uint)fVar7));
+        fVar7 = auVar8._0_4_;
+        local_f8.v[0] = local_f8.v[0] * fVar7;
+        local_f8.v[1] = local_f8.v[1] * fVar7;
+        local_f8.v[2] = local_f8.v[2] * fVar7;
+        *(undefined4 *)((longlong)&le->u + 0x38) = local_f8.v[0];
+        *(undefined4 *)((longlong)&le->u + 0x3c) = local_f8.v[1];
+        *(undefined4 *)((longlong)&le->u + 0x40) = local_f8.v[2];
       }
-      if (param_1->time == *(int *)((longlong)&param_2->u + 0x4c)) {
-        if (*(char *)((longlong)&(param_2->u).laser.cache.lastCurve.p0 + 9) == '\0') {
-          pcVar8 = "tracer_muzzleOffsetWorldmodel";
-          pdVar7 = DCONST_DVARFLT_tracer_muzzleOffsetWorldmodel;
+      if (cgameGlob->time == *(int *)((longlong)&le->u + 0x4c)) {
+        if (*(char *)((longlong)&(le->u).laser.cache.lastCurve.p0 + 9) == '\0') {
+          dvarName = "tracer_muzzleOffsetWorldmodel";
+          pdVar6 = DCONST_DVARFLT_tracer_muzzleOffsetWorldmodel;
         }
         else {
-          pcVar8 = "tracer_muzzleOffsetViewmodel";
-          pdVar7 = DCONST_DVARFLT_tracer_muzzleOffsetViewmodel;
+          dvarName = "tracer_muzzleOffsetViewmodel";
+          pdVar6 = DCONST_DVARFLT_tracer_muzzleOffsetViewmodel;
         }
-        fVar9 = Dvar_GetFloat_Internal_DebugName(pdVar7,pcVar8);
-        local_e8.v[0] = fVar9 * local_f8.v[0] + *(float *)((longlong)&param_2->u + 0x20);
-        local_e8.v[1] = fVar9 * local_f8.v[1] + *(float *)((longlong)&param_2->u + 0x24);
-        local_e8.v[2] = fVar9 * local_f8.v[2] + *(float *)((longlong)&param_2->u + 0x28);
+        fVar7 = Dvar_GetFloat_Internal_DebugName(pdVar6,dvarName);
+        local_e8.v[0] = fVar7 * local_f8.v[0] + *(float *)((longlong)&le->u + 0x20);
+        local_e8.v[1] = fVar7 * local_f8.v[1] + *(float *)((longlong)&le->u + 0x24);
+        local_e8.v[2] = fVar7 * local_f8.v[2] + *(float *)((longlong)&le->u + 0x28);
       }
-      pdVar7 = DCONST_DVARINT_bg_ballisticsMuzzleOffsetBlendMs;
+      pdVar6 = DCONST_DVARINT_bg_ballisticsMuzzleOffsetBlendMs;
       if (DCONST_DVARINT_bg_ballisticsMuzzleOffsetBlendMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1348,31 +1350,30 @@ CG_AddBallisticTracer
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_ballisticsMuzzleOffsetBlendMs);
-      fVar9 = (param_2->u).tracer.length;
-      auVar10 = vcvtdq2ps_avx(ZEXT416((pdVar7->current).unsignedInt));
-      auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(param_1->time - *(int *)((longlong)&param_2->u + 0x4c)))
-                            );
-      auVar10._0_4_ = auVar4._0_4_ / auVar10._0_4_;
-      auVar10._4_12_ = auVar4._4_12_;
-      auVar10 = vminss_avx(auVar10,auVar11._0_16_);
-      fVar12 = auVar11._0_4_ - auVar10._0_4_;
-      local_e8.v[0] = fVar13 * fVar12 + local_e8.v[0];
-      fVar13 = local_e8.v[0] - *(float *)((longlong)&param_2->u + 8);
-      local_e8.v[1] = fVar14 * fVar12 + local_e8.v[1];
-      local_e8.v[2] = fVar15 * fVar12 + local_e8.v[2];
-      fVar12 = local_e8.v[1] - *(float *)((longlong)&param_2->u + 0xc);
-      fVar15 = local_e8.v[2] - *(float *)((longlong)&param_2->u + 0x10);
-      fVar12 = fVar12 * fVar12 + fVar13 * fVar13 + fVar15 * fVar15;
-      if (fVar12 < fVar9 * fVar9) {
-        fVar9 = SQRT(fVar12);
+      fVar7 = (le->u).tracer.length;
+      auVar8 = vcvtdq2ps_avx(ZEXT416((pdVar6->current).unsignedInt));
+      auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(cgameGlob->time - *(int *)((longlong)&le->u + 0x4c))));
+      auVar8._0_4_ = auVar3._0_4_ / auVar8._0_4_;
+      auVar8._4_12_ = auVar3._4_12_;
+      auVar8 = vminss_avx(auVar8,auVar9._0_16_);
+      fVar10 = auVar9._0_4_ - auVar8._0_4_;
+      local_e8.v[0] = fVar11 * fVar10 + local_e8.v[0];
+      fVar11 = local_e8.v[0] - *(float *)((longlong)&le->u + 8);
+      local_e8.v[1] = fVar12 * fVar10 + local_e8.v[1];
+      local_e8.v[2] = fVar13 * fVar10 + local_e8.v[2];
+      fVar10 = local_e8.v[1] - *(float *)((longlong)&le->u + 0xc);
+      fVar13 = local_e8.v[2] - *(float *)((longlong)&le->u + 0x10);
+      fVar10 = fVar10 * fVar10 + fVar11 * fVar11 + fVar13 * fVar13;
+      if (fVar10 < fVar7 * fVar7) {
+        fVar7 = SQRT(fVar10);
       }
-      fVar9 = -fVar9;
-      local_d8.v[2] = fVar9 * local_f8.v[2] + local_e8.v[2];
-      local_d8.v[1] = fVar9 * local_f8.v[1] + local_e8.v[1];
-      local_d8.v[0] = fVar9 * local_f8.v[0] + local_e8.v[0];
-      (*param_3)(&local_d8,&local_e8,&local_f8,auVar11._0_4_,
-                 (uint)((param_1->cvsData).transitory.thermalVisionActive != false),
-                 &(param_2->u).tracer,param_4);
+      fVar7 = -fVar7;
+      local_d8.v[2] = fVar7 * local_f8.v[2] + local_e8.v[2];
+      local_d8.v[1] = fVar7 * local_f8.v[1] + local_e8.v[1];
+      local_d8.v[0] = fVar7 * local_f8.v[0] + local_e8.v[0];
+      (*drawTracerCb)(&local_d8,&local_e8,&local_f8,auVar9._0_4_,
+                      (uint)((cgameGlob->cvsData).transitory.thermalVisionActive != false),
+                      &(le->u).tracer,data);
     }
     return;
   }
@@ -1417,15 +1418,15 @@ CG_AddBallisticTracer
 /* WARNING: Enum "leType_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_AddLocalEntityTracerParticles(LocalClientNum_t param_1)
+void __cdecl CG_AddLocalEntityTracerParticles(LocalClientNum_t localClientNum)
 
 {
   int *piVar1;
   int iVar2;
   ulonglong uVar3;
   long lVar4;
-  cg_t *pcVar5;
-  localEntity_s *plVar6;
+  cg_t *cgameGlob;
+  localEntity_s *le;
   
   lVar4 = g_localEntReadOnlyThread;
   LOCK();
@@ -1438,17 +1439,17 @@ void __cdecl CG_AddLocalEntityTracerParticles(LocalClientNum_t param_1)
                        "(Sys_InterlockedIncrement( &g_localEntReadOnlyThread ) > 0)","%s");
   }
   Profile_Begin(9);
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  piVar1 = cg_localEntityWorkIndex + (int)param_1;
-  uVar3 = cg_localEntityCount[(int)param_1];
-  if (cg_localEntityWorkIndex[(int)param_1] < -1) {
+  piVar1 = cg_localEntityWorkIndex + (int)localClientNum;
+  uVar3 = cg_localEntityCount[(int)localClientNum];
+  if (cg_localEntityWorkIndex[(int)localClientNum] < -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x2a7,
                        ASSERT_TYPE_ASSERT,"( cg_localEntityWorkIndex[localClientNum] ) >= ( -1 )",
@@ -1459,22 +1460,22 @@ void __cdecl CG_AddLocalEntityTracerParticles(LocalClientNum_t param_1)
   *piVar1 = *piVar1 + 1;
   UNLOCK();
   while ((ulonglong)(longlong)(iVar2 + 1) < uVar3) {
-    plVar6 = cg_localEntities[(int)param_1] + (iVar2 + 1);
-    if ((plVar6->leType == LE_MOVING_TRACER) &&
-       ((plVar6->u).tracer.particleSystemDef != (ParticleSystemDef *)0x0)) {
-      if (*(int *)&plVar6->pos != 2) {
+    le = cg_localEntities[(int)localClientNum] + (iVar2 + 1);
+    if ((le->leType == LE_MOVING_TRACER) &&
+       ((le->u).tracer.particleSystemDef != (ParticleSystemDef *)0x0)) {
+      if (*(int *)&le->pos != 2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"( ( le->pos.trType == TR_LINEAR ) )",
                            "( le->pos.trType ) = %i");
       }
-      if (*(char *)((longlong)&(plVar6->u).laser.cache.lastCurve.p0 + 8) == '\0') {
-        CG_AddMovingTracer(pcVar5,plVar6,Tracer_Draw_ParticleSystem,g_particleManager + (int)param_1
-                          );
+      if (*(char *)((longlong)&(le->u).laser.cache.lastCurve.p0 + 8) == '\0') {
+        CG_AddMovingTracer(cgameGlob,le,Tracer_Draw_ParticleSystem,
+                           g_particleManager + (int)localClientNum);
       }
       else {
         CG_AddBallisticTracer
-                  (pcVar5,plVar6,Tracer_Draw_ParticleSystem,g_particleManager + (int)param_1);
+                  (cgameGlob,le,Tracer_Draw_ParticleSystem,g_particleManager + (int)localClientNum);
       }
     }
     LOCK();
@@ -1532,7 +1533,7 @@ void __cdecl CG_AddLocalEntityTracerParticles(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "leType_t": Some values do not have unique names */
 
-void __cdecl CG_AddLocalEntityTracerBeams(LocalClientNum_t param_1)
+void __cdecl CG_AddLocalEntityTracerBeams(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -1540,8 +1541,8 @@ void __cdecl CG_AddLocalEntityTracerBeams(LocalClientNum_t param_1)
   leType_t lVar3;
   bool bVar4;
   GameModeType GVar5;
-  cg_t *pcVar6;
-  localEntity_s *plVar7;
+  cg_t *cgameGlob;
+  localEntity_s *le;
   
   Profile_Begin(8);
   LOCK();
@@ -1554,38 +1555,38 @@ void __cdecl CG_AddLocalEntityTracerBeams(LocalClientNum_t param_1)
                        "%s");
   }
   g_localEntThread = g_localEntThread + 1;
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  iVar2 = pcVar6->time;
-  plVar7 = cg_localEntities[(int)param_1];
-  if (plVar7 < plVar7 + cg_localEntityCount[(int)param_1]) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  iVar2 = cgameGlob->time;
+  le = cg_localEntities[(int)localClientNum];
+  if (le < le + cg_localEntityCount[(int)localClientNum]) {
     do {
-      uVar1 = plVar7->leType - LE_BEAM_TRACER;
-      if ((plVar7->leType != LE_MOVING_TRACER) && (8 < uVar1)) {
+      uVar1 = le->leType - LE_BEAM_TRACER;
+      if ((le->leType != LE_MOVING_TRACER) && (8 < uVar1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x2df,
                            ASSERT_TYPE_ASSERT,
                            "((le->leType == LE_MOVING_TRACER) || isBeamTracerType)","%s");
       }
-      lVar3 = plVar7->leType;
+      lVar3 = le->leType;
       if (lVar3 == LE_MOVING_TRACER) {
-        if (*(int *)&plVar7->pos != 2) {
+        if (*(int *)&le->pos != 2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x2e3,
                              ASSERT_TYPE_ASSERT,"( ( le->pos.trType == TR_LINEAR ) )",
                              "( le->pos.trType ) = %i");
         }
-        if ((((plVar7->leType == LE_MOVING_TRACER) && ((plVar7->u).tracer.isInstantaneousBeam == 0))
-            && (*(char *)((longlong)&(plVar7->u).laser.cache.lastCurve.p0 + 8) == '\0')) &&
-           ((plVar7->u).tracer.particleSystem != PARTICLE_SYSTEM_INVALID_HANDLE)) {
+        if ((((le->leType == LE_MOVING_TRACER) && ((le->u).tracer.isInstantaneousBeam == 0)) &&
+            (*(char *)((longlong)&(le->u).laser.cache.lastCurve.p0 + 8) == '\0')) &&
+           ((le->u).tracer.particleSystem != PARTICLE_SYSTEM_INVALID_HANDLE)) {
           bVar4 = true;
         }
         else {
           bVar4 = false;
         }
-        if ((iVar2 < plVar7->endTime) || (bVar4)) {
+        if ((iVar2 < le->endTime) || (bVar4)) {
           GVar5 = Com_GameMode_GetActiveGameMode();
           if (GVar5 == SP) {
-            if (iVar2 < plVar7->addTime) {
+            if (iVar2 < le->addTime) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",
                                  0x28b,ASSERT_TYPE_ASSERT,
@@ -1593,22 +1594,22 @@ void __cdecl CG_AddLocalEntityTracerBeams(LocalClientNum_t param_1)
                                  ,"%s");
             }
           }
-          else if (iVar2 < plVar7->addTime) goto LAB_141cf69f7;
-          if ((plVar7->u).tracer.drawLegacyTracer != 0) {
-            CG_AddMovingTracer(pcVar6,plVar7,Tracer_Draw_Legacy,(void *)0x0);
+          else if (iVar2 < le->addTime) goto LAB_141cf69f7;
+          if ((le->u).tracer.drawLegacyTracer != 0) {
+            CG_AddMovingTracer(cgameGlob,le,Tracer_Draw_Legacy,(void *)0x0);
           }
           goto LAB_141cf6acf;
         }
 LAB_141cf69f7:
-        CG_FreeLocalEntityAndCompact(param_1,plVar7);
+        CG_FreeLocalEntityAndCompact(localClientNum,le);
       }
       else {
         if (lVar3 == LE_BEAM_SCRIPTED) {
-          CG_ScriptedBeamDraw(param_1,plVar7);
+          CG_ScriptedBeamDraw(localClientNum,le);
         }
         else if (uVar1 < 9) {
-          if (plVar7->endTime <= iVar2) {
-            CG_FreeLocalEntityAndCompact(param_1,plVar7);
+          if (le->endTime <= iVar2) {
+            CG_FreeLocalEntityAndCompact(localClientNum,le);
             goto LAB_141cf6ad6;
           }
           if (8 < lVar3 - LE_BEAM_TRACER) {
@@ -1617,13 +1618,13 @@ LAB_141cf69f7:
                                ,ASSERT_TYPE_ASSERT,"(CG_LocalEntityTypeIsBeamTracer( le->leType ))",
                                "%s");
           }
-          CG_LaserBeamDraw(param_1,plVar7,&(plVar7->u).laser.weapon,(plVar7->u).laser.isAlternate);
+          CG_LaserBeamDraw(localClientNum,le,&(le->u).laser.weapon,(le->u).laser.isAlternate);
         }
 LAB_141cf6acf:
-        plVar7 = plVar7 + 1;
+        le = le + 1;
       }
 LAB_141cf6ad6:
-    } while (plVar7 < cg_localEntities[(int)param_1] + cg_localEntityCount[(int)param_1]);
+    } while (le < cg_localEntities[(int)localClientNum] + cg_localEntityCount[(int)localClientNum]);
   }
   LOCK();
   UNLOCK();
@@ -1644,10 +1645,10 @@ LAB_141cf6ad6:
 
 /* WARNING: Enum "leType_t": Some values do not have unique names */
 
-bool __cdecl CG_LocalEntityTypeIsBeamTracer(leType_t param_1)
+bool __cdecl CG_LocalEntityTypeIsBeamTracer(leType_t type)
 
 {
-  return param_1 - LE_BEAM_TRACER < 9;
+  return type - LE_BEAM_TRACER < 9;
 }
 
 
@@ -1655,15 +1656,15 @@ bool __cdecl CG_LocalEntityTypeIsBeamTracer(leType_t param_1)
 
 /* WARNING: Enum "leType_t": Some values do not have unique names */
 
-leType_t __cdecl CG_GetLocalEntityTypeForTrackingBeamTracer(int param_1)
+leType_t __cdecl CG_GetLocalEntityTypeForTrackingBeamTracer(int shotIndex)
 
 {
-  if (6 < (uint)param_1) {
+  if (6 < (uint)shotIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x313,
                        ASSERT_TYPE_ASSERT,"(shotIndex >= 0 && shotIndex < 7)","%s");
   }
-  return param_1 + LE_TRACKING_BEAM_TRACER_FIRST;
+  return shotIndex + LE_TRACKING_BEAM_TRACER_FIRST;
 }
 
 
@@ -1691,14 +1692,14 @@ leType_t __cdecl CG_GetLocalEntityTypeForTrackingBeamTracer(int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_LocalEntity_FreeOwnerEntity(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_LocalEntity_FreeOwnerEntity(LocalClientNum_t localClientNum,int entityNum)
 
 {
   long lVar1;
   localEntity_s **pplVar2;
-  localEntity_s *plVar3;
+  localEntity_s *le;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x31b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityNum ) < (unsigned)( (( 2048 ) + 0) )",
@@ -1707,19 +1708,19 @@ void __cdecl CG_LocalEntity_FreeOwnerEntity(LocalClientNum_t param_1,int param_2
   LOCK();
   UNLOCK();
   if (g_localEntThread == 0) {
-    plVar3 = cg_localEntities[(int)param_1];
+    le = cg_localEntities[(int)localClientNum];
     g_localEntThread = 1;
     pplVar2 = cg_localEntities;
-    if (plVar3 < plVar3 + cg_localEntityCount[(int)param_1]) {
+    if (le < le + cg_localEntityCount[(int)localClientNum]) {
       do {
-        if (plVar3->ownerNum == param_2) {
-          CG_FreeLocalEntityAndCompact(param_1,plVar3);
+        if (le->ownerNum == entityNum) {
+          CG_FreeLocalEntityAndCompact(localClientNum,le);
           pplVar2 = cg_localEntities;
         }
         else {
-          plVar3 = plVar3 + 1;
+          le = le + 1;
         }
-      } while (plVar3 < pplVar2[(int)param_1] + cg_localEntityCount[(int)param_1]);
+      } while (le < pplVar2[(int)localClientNum] + cg_localEntityCount[(int)localClientNum]);
     }
     lVar1 = g_localEntThread;
     LOCK();
@@ -1773,8 +1774,8 @@ void __cdecl CG_LocalEntity_FreeOwnerEntity(LocalClientNum_t param_1,int param_2
 
 void __cdecl
 CG_LocalEntity_BeamTargetsUpdate
-          (LocalClientNum_t param_1,centity_t *param_2,int param_3,
-          fixed_array<CAssistTarget,20> *param_4)
+          (LocalClientNum_t localClientNum,centity_t *attackerEnt,int targetCount,
+          fixed_array<CAssistTarget,20> *targetArray)
 
 {
   int iVar1;
@@ -1784,15 +1785,15 @@ CG_LocalEntity_BeamTargetsUpdate
   ConeTargetHitResults *pCVar5;
   ConeTargetHitInfo *pCVar6;
   ConeTargetInfo *this;
-  localEntity_s *plVar7;
-  ulonglong uVar8;
+  localEntity_s *le;
+  ulonglong uVar7;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (attackerEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x34b,
                        ASSERT_TYPE_ASSERT,"(attackerEnt)","%s");
   }
-  if (param_4 == (fixed_array<CAssistTarget,20> *)0x0) {
+  if (targetArray == (fixed_array<CAssistTarget,20> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x34c,
                        ASSERT_TYPE_ASSERT,"(targetArray)","%s");
@@ -1806,11 +1807,11 @@ CG_LocalEntity_BeamTargetsUpdate
                        ASSERT_TYPE_ASSERT,"(Sys_InterlockedIncrement( &g_localEntThread ) == 1)",
                        "%s");
   }
-  plVar7 = cg_localEntities[(int)param_1];
+  le = cg_localEntities[(int)localClientNum];
   g_localEntThread = 1;
-  if (plVar7 < plVar7 + cg_localEntityCount[(int)param_1]) {
+  if (le < le + cg_localEntityCount[(int)localClientNum]) {
     do {
-      if (plVar7->leType - LE_BEAM_TRACER < 9) {
+      if (le->leType - LE_BEAM_TRACER < 9) {
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -1818,7 +1819,7 @@ CG_LocalEntity_BeamTargetsUpdate
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -1826,36 +1827,36 @@ CG_LocalEntity_BeamTargetsUpdate
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < (uint)plVar7->ownerNum) {
+        if (0x7ff < (uint)le->ownerNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        if (((((CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[plVar7->ownerNum].
+        if (((((CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[le->ownerNum].
                 flags & 1) == 0) ||
-             (CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + plVar7->ownerNum !=
-              param_2)) || (iVar1 = (plVar7->u).laser.trackedEntNum, iVar1 == 0x7ff)) ||
-           (plVar7->leType == LE_TRACKING_BEAM_TRACER_FIRST)) goto LAB_141cf9361;
-        sVar2 = (plVar7->u).laser.trackedEntTag;
-        if (param_4 == (fixed_array<CAssistTarget,20> *)0x0) {
+             (CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities + le->ownerNum
+              != attackerEnt)) || (iVar1 = (le->u).laser.trackedEntNum, iVar1 == 0x7ff)) ||
+           (le->leType == LE_TRACKING_BEAM_TRACER_FIRST)) goto LAB_141cf9361;
+        sVar2 = (le->u).laser.trackedEntTag;
+        if (targetArray == (fixed_array<CAssistTarget,20> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_localents.cpp",0x334,
                              ASSERT_TYPE_ASSERT,"(targetArray)","%s");
         }
-        uVar8 = 0;
-        this = (ConeTargetInfo *)param_4;
-        if (0 < (longlong)param_3) {
+        uVar7 = 0;
+        this = (ConeTargetInfo *)targetArray;
+        if (0 < (longlong)targetCount) {
           do {
-            if (0x13 < uVar8) {
+            if (0x13 < uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                  ,0x50,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
@@ -1870,17 +1871,17 @@ CG_LocalEntity_BeamTargetsUpdate
                 if (pCVar6->tagName == sVar2) goto LAB_141cf9361;
               }
             }
-            uVar8 = uVar8 + 1;
+            uVar7 = uVar7 + 1;
             this = (ConeTargetInfo *)&this[1].m_hitResults;
-          } while ((longlong)uVar8 < (longlong)param_3);
+          } while ((longlong)uVar7 < (longlong)targetCount);
         }
-        CG_FreeLocalEntityAndCompact(param_1,plVar7);
+        CG_FreeLocalEntityAndCompact(localClientNum,le);
       }
       else {
 LAB_141cf9361:
-        plVar7 = plVar7 + 1;
+        le = le + 1;
       }
-    } while (plVar7 < cg_localEntities[(int)param_1] + cg_localEntityCount[(int)param_1]);
+    } while (le < cg_localEntities[(int)localClientNum] + cg_localEntityCount[(int)localClientNum]);
   }
   lVar3 = g_localEntThread;
   LOCK();
@@ -1930,10 +1931,10 @@ LAB_141cf9361:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "leType_t": Some values do not have unique names */
 
-void __cdecl CG_LocalEntity_PreAddDObjUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_LocalEntity_PreAddDObjUpdate(LocalClientNum_t localClientNum,int entityNum)
 
 {
-  localEntity_s *plVar1;
+  localEntity_s *le;
   
   Profile_Begin(0x322);
   LOCK();
@@ -1946,18 +1947,18 @@ void __cdecl CG_LocalEntity_PreAddDObjUpdate(LocalClientNum_t param_1,int param_
                        "%s");
   }
   g_localEntThread = g_localEntThread + 1;
-  CG_GetLocalClientGlobals(param_1);
-  plVar1 = cg_localEntities[(int)param_1];
-  if (plVar1 < plVar1 + cg_localEntityCount[(int)param_1]) {
+  CG_GetLocalClientGlobals(localClientNum);
+  le = cg_localEntities[(int)localClientNum];
+  if (le < le + cg_localEntityCount[(int)localClientNum]) {
     do {
-      if (plVar1->leType == LE_BEAM_SCRIPTED) {
-        CG_ScriptedBeamPreAddDObjUpdate(param_1,plVar1,param_2);
+      if (le->leType == LE_BEAM_SCRIPTED) {
+        CG_ScriptedBeamPreAddDObjUpdate(localClientNum,le,entityNum);
       }
-      else if (plVar1->leType - LE_BEAM_TRACER < 9) {
-        CG_LaserBeamPreAddDObjUpdate(param_1,plVar1,param_2);
+      else if (le->leType - LE_BEAM_TRACER < 9) {
+        CG_LaserBeamPreAddDObjUpdate(localClientNum,le,entityNum);
       }
-      plVar1 = plVar1 + 1;
-    } while (plVar1 < cg_localEntities[(int)param_1] + cg_localEntityCount[(int)param_1]);
+      le = le + 1;
+    } while (le < cg_localEntities[(int)localClientNum] + cg_localEntityCount[(int)localClientNum]);
   }
   LOCK();
   UNLOCK();
@@ -1981,7 +1982,7 @@ void __cdecl CG_LocalEntity_PreAddDObjUpdate(LocalClientNum_t param_1,int param_
 /* WARNING: Removing unreachable block (ram,0x000141cf9a63) */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_LocalEntity_ResetWorkIndex(LocalClientNum_t param_1)
+void __cdecl CG_LocalEntity_ResetWorkIndex(LocalClientNum_t localClientNum)
 
 {
   LOCK();
@@ -1994,7 +1995,7 @@ void __cdecl CG_LocalEntity_ResetWorkIndex(LocalClientNum_t param_1)
                        "(Sys_InterlockedDecrement( &g_localEntReadOnlyThread ) == -1)","%s");
   }
   g_localEntReadOnlyThread = g_localEntReadOnlyThread + -1;
-  cg_localEntityWorkIndex[(int)param_1] = -1;
+  cg_localEntityWorkIndex[(int)localClientNum] = -1;
   LOCK();
   g_localEntReadOnlyThread = g_localEntReadOnlyThread + 1;
   UNLOCK();

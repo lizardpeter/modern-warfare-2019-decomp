@@ -29,20 +29,20 @@ void __thiscall bdObjectStorePaginatedRequestBase::reset(bdObjectStorePaginatedR
 
 void __thiscall
 bdObjectStorePaginatedRequestBase::setPageToken
-          (bdObjectStorePaginatedRequestBase *this,char *param_1)
+          (bdObjectStorePaginatedRequestBase *this,char *pageToken)
 
 {
   void *pvVar1;
   ulonglong uVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (pageToken == (char *)0x0) {
     memset(this->m_pageToken,0,0x1a6);
     return;
   }
-  pvVar1 = memchr(param_1,0,0x1a6);
+  pvVar1 = memchr(pageToken,0,0x1a6);
   uVar2 = 0x1a6;
   if (pvVar1 != (void *)0x0) {
-    uVar2 = (longlong)pvVar1 - (longlong)param_1;
+    uVar2 = (longlong)pvVar1 - (longlong)pageToken;
   }
   bdHandleAssert(uVar2 < 0x1a6,
                  "(bdStrnlen(pageToken, BD_OBJECTSTORE_MAX_PAGETOKEN_LENGTH) < BD_OBJECTSTORE_MAX_PAGETOKEN_LENGTH)"
@@ -50,7 +50,7 @@ bdObjectStorePaginatedRequestBase::setPageToken
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorepaginatedrequestbase.cpp"
                  ,"bdObjectStorePaginatedRequestBase::setPageToken",0x1f,
                  "Page Token is too long. Max length is %d");
-  bdStrlcpy(this->m_pageToken,param_1,0x1a6);
+  bdStrlcpy(this->m_pageToken,pageToken,0x1a6);
   return;
 }
 
@@ -58,17 +58,17 @@ bdObjectStorePaginatedRequestBase::setPageToken
 // 143695EE0  setLimit  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstorepaginatedrequestbase.cpp:36)
 
 void __thiscall
-bdObjectStorePaginatedRequestBase::setLimit(bdObjectStorePaginatedRequestBase *this,uint param_1)
+bdObjectStorePaginatedRequestBase::setLimit(bdObjectStorePaginatedRequestBase *this,uint limit)
 
 {
-  bdHandleAssert(param_1 < 0x33,"limit <= BD_OBJECTSTORE_MAX_PAGE_LIMIT_FOR_LIST_OBJECTS",
+  bdHandleAssert(limit < 0x33,"limit <= BD_OBJECTSTORE_MAX_PAGE_LIMIT_FOR_LIST_OBJECTS",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorepaginatedrequestbase.cpp"
                  ,"bdObjectStorePaginatedRequestBase::setLimit",0x26,
                  "limit [%d] too big. Max limit [%d]");
-  bdHandleAssert(param_1 != 0,"limit != 0",
+  bdHandleAssert(limit != 0,"limit != 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorepaginatedrequestbase.cpp"
                  ,"bdObjectStorePaginatedRequestBase::setLimit",0x27,"limit [%d] is invalid.");
-  this->m_limit = param_1;
+  this->m_limit = limit;
   return;
 }
 

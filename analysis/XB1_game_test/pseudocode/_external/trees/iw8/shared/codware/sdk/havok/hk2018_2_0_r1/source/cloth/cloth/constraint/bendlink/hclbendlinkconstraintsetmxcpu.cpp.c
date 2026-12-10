@@ -11,7 +11,8 @@
 
 void __thiscall
 hclBendLinkConstraintSetMx::_solveBatches<hclMxBatchReaderCpu<hclBendLinkConstraintSetMx::Batch>_>
-          (hclBendLinkConstraintSetMx *this,hkVector4f *param_1,hkSimdFloat32 *param_2)
+          (hclBendLinkConstraintSetMx *this,hkVector4f *positions,hkSimdFloat32 *constraintStiffness
+          )
 
 {
   hkVector4f *phVar1;
@@ -41,38 +42,40 @@ hclBendLinkConstraintSetMx::_solveBatches<hclMxBatchReaderCpu<hclBendLinkConstra
   uint uVar25;
   hkMonitorStream *this_00;
   hkMemoryRouter *phVar26;
-  uint *puVar27;
-  undefined1 (*pauVar28) [16];
+  uint *p;
+  undefined1 (*p_00) [16];
+  ulonglong uVar27;
+  uint uVar28;
   ulonglong uVar29;
-  uint uVar30;
-  ulonglong uVar31;
-  longlong lVar32;
-  undefined1 (*pauVar33) [16];
-  ulonglong uVar34;
+  longlong lVar30;
+  undefined1 (*pauVar31) [16];
+  ulonglong uVar32;
+  undefined1 auVar33 [16];
+  undefined1 auVar34 [16];
   undefined1 auVar35 [16];
   undefined1 auVar36 [16];
   undefined1 auVar37 [16];
   undefined1 auVar38 [16];
   undefined1 auVar39 [16];
-  undefined1 auVar40 [16];
-  undefined1 auVar41 [16];
+  float fVar40;
+  float fVar41;
   float fVar42;
   float fVar43;
   float fVar44;
-  float fVar45;
   float fVar46;
+  float fVar47;
   float fVar48;
-  float fVar49;
-  float fVar50;
-  undefined1 auVar47 [16];
+  undefined1 auVar45 [16];
+  undefined1 auVar49 [16];
+  undefined1 auVar50 [16];
   undefined1 auVar51 [16];
-  undefined1 auVar52 [16];
-  undefined1 auVar53 [16];
+  float fVar52;
   float fVar54;
+  float fVar55;
   float fVar56;
+  undefined1 auVar53 [16];
   float fVar57;
   float fVar58;
-  undefined1 auVar55 [16];
   float fVar59;
   float fVar60;
   float fVar61;
@@ -80,12 +83,10 @@ hclBendLinkConstraintSetMx::_solveBatches<hclMxBatchReaderCpu<hclBendLinkConstra
   float fVar63;
   float fVar64;
   float fVar65;
-  float fVar66;
   float fVar67;
+  float fVar68;
   float fVar69;
-  float fVar70;
-  float fVar71;
-  undefined1 auVar68 [64];
+  undefined1 auVar66 [64];
   undefined1 auStack_128 [32];
   undefined1 (*local_108) [16];
   uint *local_100;
@@ -96,11 +97,11 @@ hclBendLinkConstraintSetMx::_solveBatches<hclMxBatchReaderCpu<hclBendLinkConstra
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_128;
-  lVar32 = *(longlong *)&this->m_batches;
-  uVar30 = *(uint *)&(this->m_batches).field_0x8;
-  uVar34 = (ulonglong)uVar30;
-  auVar68 = ZEXT1264(ZEXT812(0));
-  local_f0 = param_2;
+  lVar30 = *(longlong *)&this->m_batches;
+  uVar28 = *(uint *)&(this->m_batches).field_0x8;
+  uVar32 = (ulonglong)uVar28;
+  auVar66 = ZEXT1264(ZEXT812(0));
+  local_f0 = constraintStiffness;
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_e0 = this_00;
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -110,310 +111,310 @@ hclBendLinkConstraintSetMx::_solveBatches<hclMxBatchReaderCpu<hclBendLinkConstra
   if (phVar26 == (hkMemoryRouter *)0x0) {
     phVar26 = hkMemoryRouter::s_fallbackRouter;
   }
-  puVar27 = (phVar26->m_stack).m_cur;
-  if (((phVar26->m_stack).m_slabSize < 0x100) || ((phVar26->m_stack).m_end < puVar27 + 0x40)) {
-    local_100 = puVar27;
-    puVar27 = hkLifoAllocator::allocateFromNewSlab(&phVar26->m_stack,0x100);
+  p = (phVar26->m_stack).m_cur;
+  if (((phVar26->m_stack).m_slabSize < 0x100) || ((phVar26->m_stack).m_end < p + 0x40)) {
+    local_100 = p;
+    p = hkLifoAllocator::allocateFromNewSlab(&phVar26->m_stack,0x100);
   }
   else {
-    (phVar26->m_stack).m_cur = puVar27 + 0x40;
+    (phVar26->m_stack).m_cur = p + 0x40;
   }
-  local_100 = puVar27;
+  local_100 = p;
   phVar26 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar26 == (hkMemoryRouter *)0x0) {
     phVar26 = hkMemoryRouter::s_fallbackRouter;
   }
-  pauVar28 = (phVar26->m_stack).m_cur;
-  if (((phVar26->m_stack).m_slabSize < 0x100) || ((phVar26->m_stack).m_end < pauVar28 + 0x10)) {
-    local_108 = pauVar28;
-    pauVar28 = hkLifoAllocator::allocateFromNewSlab(&phVar26->m_stack,0x100);
+  p_00 = (phVar26->m_stack).m_cur;
+  if (((phVar26->m_stack).m_slabSize < 0x100) || ((phVar26->m_stack).m_end < p_00 + 0x10)) {
+    local_108 = p_00;
+    p_00 = hkLifoAllocator::allocateFromNewSlab(&phVar26->m_stack,0x100);
   }
   else {
-    (phVar26->m_stack).m_cur = pauVar28 + 0x10;
+    (phVar26->m_stack).m_cur = p_00 + 0x10;
   }
-  if (uVar30 != 0) {
-    local_f8 = (longlong)puVar27 - (longlong)pauVar28;
-    lVar32 = lVar32 + 0x240;
+  if (uVar28 != 0) {
+    local_f8 = (longlong)p - (longlong)p_00;
+    lVar30 = lVar30 + 0x240;
     do {
-      local_e8 = lVar32 + 0x1c0;
-      uVar30 = 0;
-      pauVar33 = pauVar28;
+      local_e8 = lVar30 + 0x1c0;
+      uVar28 = 0;
+      pauVar31 = p_00;
       do {
-        uVar25 = uVar30 * 4;
-        uVar30 = uVar30 + 1;
-        uVar29 = (ulonglong)uVar25;
+        uVar25 = uVar28 * 4;
+        uVar28 = uVar28 + 1;
+        uVar27 = (ulonglong)uVar25;
         auVar11 = vsubps_avx((undefined1  [16])
-                             param_1[*(ushort *)(lVar32 + -0xa0 + uVar29 * 2)].m_quad,
+                             positions[*(ushort *)(lVar30 + -0xa0 + uVar27 * 2)].m_quad,
                              (undefined1  [16])
-                             param_1[*(ushort *)(lVar32 + -0xc0 + (ulonglong)uVar25 * 2)].m_quad);
+                             positions[*(ushort *)(lVar30 + -0xc0 + (ulonglong)uVar25 * 2)].m_quad);
+        auVar35 = vsubps_avx((undefined1  [16])
+                             positions[*(ushort *)(lVar30 + -0x9e + uVar27 * 2)].m_quad,
+                             (undefined1  [16])
+                             positions[*(ushort *)(lVar30 + -0xbe + uVar27 * 2)].m_quad);
+        auVar11 = vdpps_avx(auVar11,auVar11,0x7f);
+        auVar35 = vdpps_avx(auVar35,auVar35,0x7f);
         auVar37 = vsubps_avx((undefined1  [16])
-                             param_1[*(ushort *)(lVar32 + -0x9e + uVar29 * 2)].m_quad,
+                             positions[*(ushort *)(lVar30 + -0x9c + uVar27 * 2)].m_quad,
                              (undefined1  [16])
-                             param_1[*(ushort *)(lVar32 + -0xbe + uVar29 * 2)].m_quad);
-        auVar11 = vdpps_avx(auVar11,auVar11,0x7f);
+                             positions[*(ushort *)(lVar30 + -0xbc + uVar27 * 2)].m_quad);
         auVar37 = vdpps_avx(auVar37,auVar37,0x7f);
-        auVar39 = vsubps_avx((undefined1  [16])
-                             param_1[*(ushort *)(lVar32 + -0x9c + uVar29 * 2)].m_quad,
-                             (undefined1  [16])
-                             param_1[*(ushort *)(lVar32 + -0xbc + uVar29 * 2)].m_quad);
-        auVar39 = vdpps_avx(auVar39,auVar39,0x7f);
-        auVar37 = vunpcklps_avx(auVar11,auVar37);
+        auVar35 = vunpcklps_avx(auVar11,auVar35);
         auVar11 = vsubps_avx((undefined1  [16])
-                             param_1[*(ushort *)(lVar32 + -0x9a + uVar29 * 2)].m_quad,
+                             positions[*(ushort *)(lVar30 + -0x9a + uVar27 * 2)].m_quad,
                              (undefined1  [16])
-                             param_1[*(ushort *)(lVar32 + -0xba + uVar29 * 2)].m_quad);
+                             positions[*(ushort *)(lVar30 + -0xba + uVar27 * 2)].m_quad);
         auVar11 = vdpps_avx(auVar11,auVar11,0x7f);
-        auVar11 = vunpcklps_avx(auVar39,auVar11);
-        auVar11 = vmovlhps_avx(auVar37,auVar11);
-        *pauVar33 = auVar11;
+        auVar11 = vunpcklps_avx(auVar37,auVar11);
+        auVar11 = vmovlhps_avx(auVar35,auVar11);
+        *pauVar31 = auVar11;
         auVar24 = hkMath::hkSse_floatThree;
-        pauVar33 = pauVar33 + 1;
-      } while (uVar30 < 4);
-      auVar11 = pauVar28[1];
-      auVar37 = *pauVar28;
-      auVar39 = pauVar28[2];
-      auVar51 = pauVar28[3];
-      auVar36 = vrsqrtps_avx(auVar37);
-      auVar41 = auVar68._0_16_;
-      auVar38 = vcmpps_avx(auVar37,auVar41,2);
-      fVar46 = auVar36._0_4_;
-      fVar48 = auVar36._4_4_;
-      fVar49 = auVar36._8_4_;
-      fVar50 = auVar36._12_4_;
-      auVar36._0_4_ = fVar46 * auVar37._0_4_ * fVar46;
-      auVar36._4_4_ = fVar48 * auVar37._4_4_ * fVar48;
-      auVar36._8_4_ = fVar49 * auVar37._8_4_ * fVar49;
-      auVar36._12_4_ = fVar50 * auVar37._12_4_ * fVar50;
-      auVar36 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar36);
-      auVar37 = vrsqrtps_avx(auVar11);
-      fVar42 = auVar37._0_4_;
-      fVar43 = auVar37._4_4_;
-      fVar44 = auVar37._8_4_;
-      fVar45 = auVar37._12_4_;
-      auVar37._0_4_ = fVar42 * auVar11._0_4_ * fVar42;
-      auVar37._4_4_ = fVar43 * auVar11._4_4_ * fVar43;
-      auVar37._8_4_ = fVar44 * auVar11._8_4_ * fVar44;
-      auVar37._12_4_ = fVar45 * auVar11._12_4_ * fVar45;
-      auVar35 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar37);
-      *puVar27 = ~auVar38._0_4_ & (uint)(auVar36._0_4_ * fVar46 * (float)0x3f000000);
-      puVar27[1] = ~auVar38._4_4_ & (uint)(auVar36._4_4_ * fVar48 * (float)0x3f000000);
-      puVar27[2] = ~auVar38._8_4_ & (uint)(auVar36._8_4_ * fVar49 * (float)0x3f000000);
-      puVar27[3] = ~auVar38._12_4_ & (uint)(auVar36._12_4_ * fVar50 * (float)0x3f000000);
-      auVar11 = vcmpps_avx(auVar11,auVar41,2);
-      auVar37 = vrsqrtps_avx(auVar39);
-      fVar46 = auVar37._0_4_;
-      fVar48 = auVar37._4_4_;
-      fVar49 = auVar37._8_4_;
-      fVar50 = auVar37._12_4_;
-      auVar38._0_4_ = auVar39._0_4_ * fVar46 * fVar46;
-      auVar38._4_4_ = auVar39._4_4_ * fVar48 * fVar48;
-      auVar38._8_4_ = auVar39._8_4_ * fVar49 * fVar49;
-      auVar38._12_4_ = auVar39._12_4_ * fVar50 * fVar50;
-      auVar38 = vsubps_avx((undefined1  [16])auVar24,auVar38);
-      auVar37 = vrsqrtps_avx(auVar51);
-      puVar27[4] = ~auVar11._0_4_ & (uint)(auVar35._0_4_ * fVar42 * (float)0x3f000000);
-      puVar27[5] = ~auVar11._4_4_ & (uint)(auVar35._4_4_ * fVar43 * (float)0x3f000000);
-      puVar27[6] = ~auVar11._8_4_ & (uint)(auVar35._8_4_ * fVar44 * (float)0x3f000000);
-      puVar27[7] = ~auVar11._12_4_ & (uint)(auVar35._12_4_ * fVar45 * (float)0x3f000000);
-      auVar11 = vcmpps_avx(auVar39,auVar41,2);
-      fVar42 = auVar37._0_4_;
-      fVar43 = auVar37._4_4_;
-      fVar44 = auVar37._8_4_;
-      fVar45 = auVar37._12_4_;
-      auVar39._0_4_ = auVar51._0_4_ * fVar42 * fVar42;
-      auVar39._4_4_ = auVar51._4_4_ * fVar43 * fVar43;
-      auVar39._8_4_ = auVar51._8_4_ * fVar44 * fVar44;
-      auVar39._12_4_ = auVar51._12_4_ * fVar45 * fVar45;
-      auVar37 = vsubps_avx((undefined1  [16])auVar24,auVar39);
-      puVar27[8] = ~auVar11._0_4_ & (uint)(auVar38._0_4_ * fVar46 * (float)0x3f000000);
-      puVar27[9] = ~auVar11._4_4_ & (uint)(auVar38._4_4_ * fVar48 * (float)0x3f000000);
-      puVar27[10] = ~auVar11._8_4_ & (uint)(auVar38._8_4_ * fVar49 * (float)0x3f000000);
-      puVar27[0xb] = ~auVar11._12_4_ & (uint)(auVar38._12_4_ * fVar50 * (float)0x3f000000);
-      auVar11 = vcmpps_avx(auVar51,auVar41,2);
-      puVar27[0xc] = ~auVar11._0_4_ & (uint)(auVar37._0_4_ * fVar42 * (float)0x3f000000);
-      puVar27[0xd] = ~auVar11._4_4_ & (uint)(auVar37._4_4_ * fVar43 * (float)0x3f000000);
-      puVar27[0xe] = ~auVar11._8_4_ & (uint)(auVar37._8_4_ * fVar44 * (float)0x3f000000);
-      puVar27[0xf] = ~auVar11._12_4_ & (uint)(auVar37._12_4_ * fVar45 * (float)0x3f000000);
-      uVar30 = 0;
-      pauVar33 = pauVar28;
+        pauVar31 = pauVar31 + 1;
+      } while (uVar28 < 4);
+      auVar11 = p_00[1];
+      auVar35 = *p_00;
+      auVar37 = p_00[2];
+      auVar49 = p_00[3];
+      auVar34 = vrsqrtps_avx(auVar35);
+      auVar39 = auVar66._0_16_;
+      auVar36 = vcmpps_avx(auVar35,auVar39,2);
+      fVar44 = auVar34._0_4_;
+      fVar46 = auVar34._4_4_;
+      fVar47 = auVar34._8_4_;
+      fVar48 = auVar34._12_4_;
+      auVar34._0_4_ = fVar44 * auVar35._0_4_ * fVar44;
+      auVar34._4_4_ = fVar46 * auVar35._4_4_ * fVar46;
+      auVar34._8_4_ = fVar47 * auVar35._8_4_ * fVar47;
+      auVar34._12_4_ = fVar48 * auVar35._12_4_ * fVar48;
+      auVar34 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar34);
+      auVar35 = vrsqrtps_avx(auVar11);
+      fVar40 = auVar35._0_4_;
+      fVar41 = auVar35._4_4_;
+      fVar42 = auVar35._8_4_;
+      fVar43 = auVar35._12_4_;
+      auVar35._0_4_ = fVar40 * auVar11._0_4_ * fVar40;
+      auVar35._4_4_ = fVar41 * auVar11._4_4_ * fVar41;
+      auVar35._8_4_ = fVar42 * auVar11._8_4_ * fVar42;
+      auVar35._12_4_ = fVar43 * auVar11._12_4_ * fVar43;
+      auVar33 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar35);
+      *p = ~auVar36._0_4_ & (uint)(auVar34._0_4_ * fVar44 * (float)0x3f000000);
+      p[1] = ~auVar36._4_4_ & (uint)(auVar34._4_4_ * fVar46 * (float)0x3f000000);
+      p[2] = ~auVar36._8_4_ & (uint)(auVar34._8_4_ * fVar47 * (float)0x3f000000);
+      p[3] = ~auVar36._12_4_ & (uint)(auVar34._12_4_ * fVar48 * (float)0x3f000000);
+      auVar11 = vcmpps_avx(auVar11,auVar39,2);
+      auVar35 = vrsqrtps_avx(auVar37);
+      fVar44 = auVar35._0_4_;
+      fVar46 = auVar35._4_4_;
+      fVar47 = auVar35._8_4_;
+      fVar48 = auVar35._12_4_;
+      auVar36._0_4_ = auVar37._0_4_ * fVar44 * fVar44;
+      auVar36._4_4_ = auVar37._4_4_ * fVar46 * fVar46;
+      auVar36._8_4_ = auVar37._8_4_ * fVar47 * fVar47;
+      auVar36._12_4_ = auVar37._12_4_ * fVar48 * fVar48;
+      auVar36 = vsubps_avx((undefined1  [16])auVar24,auVar36);
+      auVar35 = vrsqrtps_avx(auVar49);
+      p[4] = ~auVar11._0_4_ & (uint)(auVar33._0_4_ * fVar40 * (float)0x3f000000);
+      p[5] = ~auVar11._4_4_ & (uint)(auVar33._4_4_ * fVar41 * (float)0x3f000000);
+      p[6] = ~auVar11._8_4_ & (uint)(auVar33._8_4_ * fVar42 * (float)0x3f000000);
+      p[7] = ~auVar11._12_4_ & (uint)(auVar33._12_4_ * fVar43 * (float)0x3f000000);
+      auVar11 = vcmpps_avx(auVar37,auVar39,2);
+      fVar40 = auVar35._0_4_;
+      fVar41 = auVar35._4_4_;
+      fVar42 = auVar35._8_4_;
+      fVar43 = auVar35._12_4_;
+      auVar37._0_4_ = auVar49._0_4_ * fVar40 * fVar40;
+      auVar37._4_4_ = auVar49._4_4_ * fVar41 * fVar41;
+      auVar37._8_4_ = auVar49._8_4_ * fVar42 * fVar42;
+      auVar37._12_4_ = auVar49._12_4_ * fVar43 * fVar43;
+      auVar35 = vsubps_avx((undefined1  [16])auVar24,auVar37);
+      p[8] = ~auVar11._0_4_ & (uint)(auVar36._0_4_ * fVar44 * (float)0x3f000000);
+      p[9] = ~auVar11._4_4_ & (uint)(auVar36._4_4_ * fVar46 * (float)0x3f000000);
+      p[10] = ~auVar11._8_4_ & (uint)(auVar36._8_4_ * fVar47 * (float)0x3f000000);
+      p[0xb] = ~auVar11._12_4_ & (uint)(auVar36._12_4_ * fVar48 * (float)0x3f000000);
+      auVar11 = vcmpps_avx(auVar49,auVar39,2);
+      p[0xc] = ~auVar11._0_4_ & (uint)(auVar35._0_4_ * fVar40 * (float)0x3f000000);
+      p[0xd] = ~auVar11._4_4_ & (uint)(auVar35._4_4_ * fVar41 * (float)0x3f000000);
+      p[0xe] = ~auVar11._8_4_ & (uint)(auVar35._8_4_ * fVar42 * (float)0x3f000000);
+      p[0xf] = ~auVar11._12_4_ & (uint)(auVar35._12_4_ * fVar43 * (float)0x3f000000);
+      uVar28 = 0;
+      pauVar31 = p_00;
       do {
-        auVar11 = *(undefined1 (*) [16])(local_f8 + (longlong)pauVar33);
-        uVar29 = (ulonglong)(uVar30 * 4);
-        uVar5 = *(ushort *)(lVar32 + -0xc0 + uVar29 * 2);
-        uVar6 = *(ushort *)(lVar32 + -0xbe + uVar29 * 2);
-        uVar7 = *(ushort *)(lVar32 + -0xbc + uVar29 * 2);
-        uVar8 = *(ushort *)(lVar32 + -0xba + uVar29 * 2);
-        uVar31 = (ulonglong)(uVar30 * 4);
-        uVar9 = *(ushort *)(lVar32 + -0xa0 + uVar29 * 2);
-        auVar38 = vshufps_avx(auVar11,auVar11,0xaa);
-        auVar36 = vshufps_avx(auVar11,auVar11,0xff);
-        auVar37 = *(undefined1 (*) [16])(lVar32 + -0x100 + uVar31 * 4);
-        uVar10 = *(ushort *)(lVar32 + -0x9e + uVar31 * 2);
-        auVar53 = vsubps_avx((undefined1  [16])param_1[uVar9].m_quad,
-                             (undefined1  [16])param_1[uVar5].m_quad);
-        auVar55 = vsubps_avx((undefined1  [16])param_1[uVar10].m_quad,
-                             (undefined1  [16])param_1[uVar6].m_quad);
+        auVar11 = *(undefined1 (*) [16])(local_f8 + (longlong)pauVar31);
+        uVar27 = (ulonglong)(uVar28 * 4);
+        uVar5 = *(ushort *)(lVar30 + -0xc0 + uVar27 * 2);
+        uVar6 = *(ushort *)(lVar30 + -0xbe + uVar27 * 2);
+        uVar7 = *(ushort *)(lVar30 + -0xbc + uVar27 * 2);
+        uVar8 = *(ushort *)(lVar30 + -0xba + uVar27 * 2);
+        uVar29 = (ulonglong)(uVar28 * 4);
+        uVar9 = *(ushort *)(lVar30 + -0xa0 + uVar27 * 2);
+        auVar36 = vshufps_avx(auVar11,auVar11,0xaa);
+        auVar34 = vshufps_avx(auVar11,auVar11,0xff);
+        auVar35 = *(undefined1 (*) [16])(lVar30 + -0x100 + uVar29 * 4);
+        uVar10 = *(ushort *)(lVar30 + -0x9e + uVar29 * 2);
+        auVar51 = vsubps_avx((undefined1  [16])positions[uVar9].m_quad,
+                             (undefined1  [16])positions[uVar5].m_quad);
+        auVar53 = vsubps_avx((undefined1  [16])positions[uVar10].m_quad,
+                             (undefined1  [16])positions[uVar6].m_quad);
         auVar12 = vsubps_avx((undefined1  [16])
-                             param_1[*(ushort *)(lVar32 + -0x9c + uVar31 * 2)].m_quad,
-                             (undefined1  [16])param_1[uVar7].m_quad);
-        auVar35 = vshufps_avx(auVar11,auVar11,0);
-        auVar51._0_4_ = auVar11._0_4_ * *(float *)*pauVar33;
-        auVar51._4_4_ = auVar11._4_4_ * *(float *)(*pauVar33 + 4);
-        auVar51._8_4_ = auVar11._8_4_ * *(float *)(*pauVar33 + 8);
-        auVar51._12_4_ = auVar11._12_4_ * *(float *)(*pauVar33 + 0xc);
-        auVar39 = vsubps_avx(auVar51,*(undefined1 (*) [16])(lVar32 + -0x200 + uVar31 * 4));
-        auVar51 = vsubps_avx(*(undefined1 (*) [16])(lVar32 + -0x240 + uVar31 * 4),auVar51);
-        auVar41 = vshufps_avx(auVar11,auVar11,0x55);
-        auVar11 = *(undefined1 (*) [16])(lVar32 + -0x140 + uVar31 * 4);
-        auVar39 = vmaxps_avx(ZEXT816(0) << 0x20,auVar39);
-        auVar51 = vmaxps_avx(ZEXT816(0) << 0x20,auVar51);
-        hVar4.m_quad = param_1[*(ushort *)(lVar32 + -0x9a + uVar31 * 2)].m_quad;
-        auVar13 = vsubps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])param_1[uVar8].m_quad)
-        ;
-        pfVar3 = (float *)(lVar32 + -0x1c0 + uVar31 * 4);
-        auVar47._0_4_ = auVar39._0_4_ * *pfVar3;
-        auVar47._4_4_ = auVar39._4_4_ * pfVar3[1];
-        auVar47._8_4_ = auVar39._8_4_ * pfVar3[2];
-        auVar47._12_4_ = auVar39._12_4_ * pfVar3[3];
-        pfVar3 = (float *)(lVar32 + -0x180 + uVar31 * 4);
-        auVar40._0_4_ = auVar51._0_4_ * *pfVar3;
-        auVar40._4_4_ = auVar51._4_4_ * pfVar3[1];
-        auVar40._8_4_ = auVar51._8_4_ * pfVar3[2];
-        auVar40._12_4_ = auVar51._12_4_ * pfVar3[3];
-        auVar39 = vsubps_avx(auVar47,auVar40);
-        auVar52._0_4_ = auVar39._0_4_ * (local_f0->m_real).m128_f32[0];
-        auVar52._4_4_ = auVar39._4_4_ * (local_f0->m_real).m128_f32[1];
-        auVar52._8_4_ = auVar39._8_4_ * (local_f0->m_real).m128_f32[2];
-        auVar52._12_4_ = auVar39._12_4_ * (local_f0->m_real).m128_f32[3];
-        auVar39 = vshufps_avx(auVar52,auVar52,0);
-        fVar54 = auVar35._0_4_ * auVar53._0_4_ * auVar39._0_4_;
-        fVar56 = auVar35._4_4_ * auVar53._4_4_ * auVar39._4_4_;
-        fVar57 = auVar35._8_4_ * auVar53._8_4_ * auVar39._8_4_;
-        fVar58 = auVar35._12_4_ * auVar53._12_4_ * auVar39._12_4_;
-        auVar39 = vshufps_avx(auVar11,auVar11,0);
-        auVar51 = vshufps_avx(auVar52,auVar52,0x55);
-        fVar59 = auVar51._0_4_ * auVar41._0_4_ * auVar55._0_4_;
-        fVar60 = auVar51._4_4_ * auVar41._4_4_ * auVar55._4_4_;
-        fVar61 = auVar51._8_4_ * auVar41._8_4_ * auVar55._8_4_;
-        fVar62 = auVar51._12_4_ * auVar41._12_4_ * auVar55._12_4_;
-        auVar51 = vshufps_avx(auVar52,auVar52,0xaa);
-        fVar63 = auVar51._0_4_ * auVar38._0_4_ * auVar12._0_4_;
-        fVar64 = auVar51._4_4_ * auVar38._4_4_ * auVar12._4_4_;
-        fVar65 = auVar51._8_4_ * auVar38._8_4_ * auVar12._8_4_;
-        fVar66 = auVar51._12_4_ * auVar38._12_4_ * auVar12._12_4_;
-        auVar51 = vshufps_avx(auVar11,auVar11,0xaa);
-        auVar38 = vshufps_avx(auVar52,auVar52,0xff);
-        fVar67 = auVar38._0_4_ * auVar36._0_4_ * auVar13._0_4_;
-        fVar69 = auVar38._4_4_ * auVar36._4_4_ * auVar13._4_4_;
-        fVar70 = auVar38._8_4_ * auVar36._8_4_ * auVar13._8_4_;
-        fVar71 = auVar38._12_4_ * auVar36._12_4_ * auVar13._12_4_;
-        auVar38 = vshufps_avx(auVar11,auVar11,0xff);
+                             positions[*(ushort *)(lVar30 + -0x9c + uVar29 * 2)].m_quad,
+                             (undefined1  [16])positions[uVar7].m_quad);
+        auVar33 = vshufps_avx(auVar11,auVar11,0);
+        auVar49._0_4_ = auVar11._0_4_ * *(float *)*pauVar31;
+        auVar49._4_4_ = auVar11._4_4_ * *(float *)(*pauVar31 + 4);
+        auVar49._8_4_ = auVar11._8_4_ * *(float *)(*pauVar31 + 8);
+        auVar49._12_4_ = auVar11._12_4_ * *(float *)(*pauVar31 + 0xc);
+        auVar37 = vsubps_avx(auVar49,*(undefined1 (*) [16])(lVar30 + -0x200 + uVar29 * 4));
+        auVar49 = vsubps_avx(*(undefined1 (*) [16])(lVar30 + -0x240 + uVar29 * 4),auVar49);
+        auVar39 = vshufps_avx(auVar11,auVar11,0x55);
+        auVar11 = *(undefined1 (*) [16])(lVar30 + -0x140 + uVar29 * 4);
+        auVar37 = vmaxps_avx(ZEXT816(0) << 0x20,auVar37);
+        auVar49 = vmaxps_avx(ZEXT816(0) << 0x20,auVar49);
+        hVar4.m_quad = positions[*(ushort *)(lVar30 + -0x9a + uVar29 * 2)].m_quad;
+        auVar13 = vsubps_avx((undefined1  [16])hVar4.m_quad,
+                             (undefined1  [16])positions[uVar8].m_quad);
+        pfVar3 = (float *)(lVar30 + -0x1c0 + uVar29 * 4);
+        auVar45._0_4_ = auVar37._0_4_ * *pfVar3;
+        auVar45._4_4_ = auVar37._4_4_ * pfVar3[1];
+        auVar45._8_4_ = auVar37._8_4_ * pfVar3[2];
+        auVar45._12_4_ = auVar37._12_4_ * pfVar3[3];
+        pfVar3 = (float *)(lVar30 + -0x180 + uVar29 * 4);
+        auVar38._0_4_ = auVar49._0_4_ * *pfVar3;
+        auVar38._4_4_ = auVar49._4_4_ * pfVar3[1];
+        auVar38._8_4_ = auVar49._8_4_ * pfVar3[2];
+        auVar38._12_4_ = auVar49._12_4_ * pfVar3[3];
+        auVar37 = vsubps_avx(auVar45,auVar38);
+        auVar50._0_4_ = auVar37._0_4_ * (local_f0->m_real).m128_f32[0];
+        auVar50._4_4_ = auVar37._4_4_ * (local_f0->m_real).m128_f32[1];
+        auVar50._8_4_ = auVar37._8_4_ * (local_f0->m_real).m128_f32[2];
+        auVar50._12_4_ = auVar37._12_4_ * (local_f0->m_real).m128_f32[3];
+        auVar37 = vshufps_avx(auVar50,auVar50,0);
+        fVar52 = auVar33._0_4_ * auVar51._0_4_ * auVar37._0_4_;
+        fVar54 = auVar33._4_4_ * auVar51._4_4_ * auVar37._4_4_;
+        fVar55 = auVar33._8_4_ * auVar51._8_4_ * auVar37._8_4_;
+        fVar56 = auVar33._12_4_ * auVar51._12_4_ * auVar37._12_4_;
+        auVar37 = vshufps_avx(auVar11,auVar11,0);
+        auVar49 = vshufps_avx(auVar50,auVar50,0x55);
+        fVar57 = auVar49._0_4_ * auVar39._0_4_ * auVar53._0_4_;
+        fVar58 = auVar49._4_4_ * auVar39._4_4_ * auVar53._4_4_;
+        fVar59 = auVar49._8_4_ * auVar39._8_4_ * auVar53._8_4_;
+        fVar60 = auVar49._12_4_ * auVar39._12_4_ * auVar53._12_4_;
+        auVar49 = vshufps_avx(auVar50,auVar50,0xaa);
+        fVar61 = auVar49._0_4_ * auVar36._0_4_ * auVar12._0_4_;
+        fVar62 = auVar49._4_4_ * auVar36._4_4_ * auVar12._4_4_;
+        fVar63 = auVar49._8_4_ * auVar36._8_4_ * auVar12._8_4_;
+        fVar64 = auVar49._12_4_ * auVar36._12_4_ * auVar12._12_4_;
+        auVar49 = vshufps_avx(auVar11,auVar11,0xaa);
+        auVar36 = vshufps_avx(auVar50,auVar50,0xff);
+        fVar65 = auVar36._0_4_ * auVar34._0_4_ * auVar13._0_4_;
+        fVar67 = auVar36._4_4_ * auVar34._4_4_ * auVar13._4_4_;
+        fVar68 = auVar36._8_4_ * auVar34._8_4_ * auVar13._8_4_;
+        fVar69 = auVar36._12_4_ * auVar34._12_4_ * auVar13._12_4_;
+        auVar36 = vshufps_avx(auVar11,auVar11,0xff);
         auVar11 = vshufps_avx(auVar11,auVar11,0x55);
-        auVar36 = vshufps_avx(auVar37,auVar37,0);
-        auVar53._0_4_ = fVar54 * auVar36._0_4_;
-        auVar53._4_4_ = fVar56 * auVar36._4_4_;
-        auVar53._8_4_ = fVar57 * auVar36._8_4_;
-        auVar53._12_4_ = fVar58 * auVar36._12_4_;
-        auVar36 = vshufps_avx(auVar37,auVar37,0x55);
-        auVar55._0_4_ = auVar36._0_4_ * fVar59;
-        auVar55._4_4_ = auVar36._4_4_ * fVar60;
-        auVar55._8_4_ = auVar36._8_4_ * fVar61;
-        auVar55._12_4_ = auVar36._12_4_ * fVar62;
-        phVar1 = param_1 + uVar5;
-        fVar46 = (phVar1->m_quad).m128_f32[1];
-        fVar42 = (phVar1->m_quad).m128_f32[2];
-        fVar48 = (phVar1->m_quad).m128_f32[3];
-        phVar2 = param_1 + uVar6;
+        auVar34 = vshufps_avx(auVar35,auVar35,0);
+        auVar51._0_4_ = fVar52 * auVar34._0_4_;
+        auVar51._4_4_ = fVar54 * auVar34._4_4_;
+        auVar51._8_4_ = fVar55 * auVar34._8_4_;
+        auVar51._12_4_ = fVar56 * auVar34._12_4_;
+        auVar34 = vshufps_avx(auVar35,auVar35,0x55);
+        auVar53._0_4_ = auVar34._0_4_ * fVar57;
+        auVar53._4_4_ = auVar34._4_4_ * fVar58;
+        auVar53._8_4_ = auVar34._8_4_ * fVar59;
+        auVar53._12_4_ = auVar34._12_4_ * fVar60;
+        phVar1 = positions + uVar5;
+        fVar44 = (phVar1->m_quad).m128_f32[1];
+        fVar40 = (phVar1->m_quad).m128_f32[2];
+        fVar46 = (phVar1->m_quad).m128_f32[3];
+        phVar2 = positions + uVar6;
+        fVar41 = (phVar2->m_quad).m128_f32[0];
+        fVar47 = (phVar2->m_quad).m128_f32[1];
+        fVar42 = (phVar2->m_quad).m128_f32[2];
+        fVar48 = (phVar2->m_quad).m128_f32[3];
+        auVar34 = vshufps_avx(auVar35,auVar35,0xff);
+        auVar35 = vshufps_avx(auVar35,auVar35,0xaa);
+        auVar33._0_4_ = auVar35._0_4_ * fVar61;
+        auVar33._4_4_ = auVar35._4_4_ * fVar62;
+        auVar33._8_4_ = auVar35._8_4_ * fVar63;
+        auVar33._12_4_ = auVar35._12_4_ * fVar64;
+        phVar2 = positions + uVar8;
         fVar43 = (phVar2->m_quad).m128_f32[0];
-        fVar49 = (phVar2->m_quad).m128_f32[1];
-        fVar44 = (phVar2->m_quad).m128_f32[2];
-        fVar50 = (phVar2->m_quad).m128_f32[3];
-        auVar36 = vshufps_avx(auVar37,auVar37,0xff);
-        auVar37 = vshufps_avx(auVar37,auVar37,0xaa);
-        auVar35._0_4_ = auVar37._0_4_ * fVar63;
-        auVar35._4_4_ = auVar37._4_4_ * fVar64;
-        auVar35._8_4_ = auVar37._8_4_ * fVar65;
-        auVar35._12_4_ = auVar37._12_4_ * fVar66;
-        phVar2 = param_1 + uVar8;
-        fVar45 = (phVar2->m_quad).m128_f32[0];
         fVar17 = (phVar2->m_quad).m128_f32[1];
         fVar18 = (phVar2->m_quad).m128_f32[2];
         fVar19 = (phVar2->m_quad).m128_f32[3];
-        auVar41._0_4_ = auVar36._0_4_ * fVar67;
-        auVar41._4_4_ = auVar36._4_4_ * fVar69;
-        auVar41._8_4_ = auVar36._8_4_ * fVar70;
-        auVar41._12_4_ = auVar36._12_4_ * fVar71;
-        phVar2 = param_1 + uVar7;
+        auVar39._0_4_ = auVar34._0_4_ * fVar65;
+        auVar39._4_4_ = auVar34._4_4_ * fVar67;
+        auVar39._8_4_ = auVar34._8_4_ * fVar68;
+        auVar39._12_4_ = auVar34._12_4_ * fVar69;
+        phVar2 = positions + uVar7;
         fVar20 = (phVar2->m_quad).m128_f32[0];
         fVar21 = (phVar2->m_quad).m128_f32[1];
         fVar22 = (phVar2->m_quad).m128_f32[2];
         fVar23 = (phVar2->m_quad).m128_f32[3];
-        hVar14.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1[uVar9].m_quad,auVar53);
-        hVar15.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1[uVar10].m_quad,auVar55);
+        hVar14.m_quad = (__m128)vsubps_avx((undefined1  [16])positions[uVar9].m_quad,auVar51);
+        hVar15.m_quad = (__m128)vsubps_avx((undefined1  [16])positions[uVar10].m_quad,auVar53);
         hVar16.m_quad =
              (__m128)vsubps_avx((undefined1  [16])
-                                param_1[*(ushort *)(lVar32 + -0x9c + uVar31 * 2)].m_quad,auVar35);
-        phVar2 = param_1 + uVar5;
-        (phVar2->m_quad).m128_f32[0] = auVar39._0_4_ * fVar54 + (phVar1->m_quad).m128_f32[0];
-        (phVar2->m_quad).m128_f32[1] = auVar39._4_4_ * fVar56 + fVar46;
-        (phVar2->m_quad).m128_f32[2] = auVar39._8_4_ * fVar57 + fVar42;
-        (phVar2->m_quad).m128_f32[3] = auVar39._12_4_ * fVar58 + fVar48;
-        phVar1 = param_1 + uVar6;
-        (phVar1->m_quad).m128_f32[0] = auVar11._0_4_ * fVar59 + fVar43;
-        (phVar1->m_quad).m128_f32[1] = auVar11._4_4_ * fVar60 + fVar49;
-        (phVar1->m_quad).m128_f32[2] = auVar11._8_4_ * fVar61 + fVar44;
-        (phVar1->m_quad).m128_f32[3] = auVar11._12_4_ * fVar62 + fVar50;
-        phVar1 = param_1 + uVar7;
-        (phVar1->m_quad).m128_f32[0] = auVar51._0_4_ * fVar63 + fVar20;
-        (phVar1->m_quad).m128_f32[1] = auVar51._4_4_ * fVar64 + fVar21;
-        (phVar1->m_quad).m128_f32[2] = auVar51._8_4_ * fVar65 + fVar22;
-        (phVar1->m_quad).m128_f32[3] = auVar51._12_4_ * fVar66 + fVar23;
-        phVar1 = param_1 + uVar8;
-        (phVar1->m_quad).m128_f32[0] = auVar38._0_4_ * fVar67 + fVar45;
-        (phVar1->m_quad).m128_f32[1] = auVar38._4_4_ * fVar69 + fVar17;
-        (phVar1->m_quad).m128_f32[2] = auVar38._8_4_ * fVar70 + fVar18;
-        (phVar1->m_quad).m128_f32[3] = auVar38._12_4_ * fVar71 + fVar19;
-        pauVar33 = pauVar33 + 1;
-        uVar5 = *(ushort *)(lVar32 + -0x9e + uVar31 * 2);
-        uVar6 = *(ushort *)(lVar32 + -0x9c + uVar31 * 2);
-        uVar7 = *(ushort *)(lVar32 + -0x9a + uVar31 * 2);
-        uVar30 = uVar30 + 1;
-        param_1[*(ushort *)(lVar32 + -0xa0 + uVar31 * 2)].m_quad = hVar14.m_quad;
-        param_1[uVar5].m_quad = hVar15.m_quad;
-        hVar4.m_quad = (__m128)vsubps_avx((undefined1  [16])hVar4.m_quad,auVar41);
-        param_1[uVar6].m_quad = hVar16.m_quad;
-        param_1[uVar7].m_quad = hVar4.m_quad;
-      } while (uVar30 < 4);
-      auVar68 = ZEXT464(0) << 0x20;
-      uVar34 = uVar34 - 1;
+                                positions[*(ushort *)(lVar30 + -0x9c + uVar29 * 2)].m_quad,auVar33);
+        phVar2 = positions + uVar5;
+        (phVar2->m_quad).m128_f32[0] = auVar37._0_4_ * fVar52 + (phVar1->m_quad).m128_f32[0];
+        (phVar2->m_quad).m128_f32[1] = auVar37._4_4_ * fVar54 + fVar44;
+        (phVar2->m_quad).m128_f32[2] = auVar37._8_4_ * fVar55 + fVar40;
+        (phVar2->m_quad).m128_f32[3] = auVar37._12_4_ * fVar56 + fVar46;
+        phVar1 = positions + uVar6;
+        (phVar1->m_quad).m128_f32[0] = auVar11._0_4_ * fVar57 + fVar41;
+        (phVar1->m_quad).m128_f32[1] = auVar11._4_4_ * fVar58 + fVar47;
+        (phVar1->m_quad).m128_f32[2] = auVar11._8_4_ * fVar59 + fVar42;
+        (phVar1->m_quad).m128_f32[3] = auVar11._12_4_ * fVar60 + fVar48;
+        phVar1 = positions + uVar7;
+        (phVar1->m_quad).m128_f32[0] = auVar49._0_4_ * fVar61 + fVar20;
+        (phVar1->m_quad).m128_f32[1] = auVar49._4_4_ * fVar62 + fVar21;
+        (phVar1->m_quad).m128_f32[2] = auVar49._8_4_ * fVar63 + fVar22;
+        (phVar1->m_quad).m128_f32[3] = auVar49._12_4_ * fVar64 + fVar23;
+        phVar1 = positions + uVar8;
+        (phVar1->m_quad).m128_f32[0] = auVar36._0_4_ * fVar65 + fVar43;
+        (phVar1->m_quad).m128_f32[1] = auVar36._4_4_ * fVar67 + fVar17;
+        (phVar1->m_quad).m128_f32[2] = auVar36._8_4_ * fVar68 + fVar18;
+        (phVar1->m_quad).m128_f32[3] = auVar36._12_4_ * fVar69 + fVar19;
+        pauVar31 = pauVar31 + 1;
+        uVar5 = *(ushort *)(lVar30 + -0x9e + uVar29 * 2);
+        uVar6 = *(ushort *)(lVar30 + -0x9c + uVar29 * 2);
+        uVar7 = *(ushort *)(lVar30 + -0x9a + uVar29 * 2);
+        uVar28 = uVar28 + 1;
+        positions[*(ushort *)(lVar30 + -0xa0 + uVar29 * 2)].m_quad = hVar14.m_quad;
+        positions[uVar5].m_quad = hVar15.m_quad;
+        hVar4.m_quad = (__m128)vsubps_avx((undefined1  [16])hVar4.m_quad,auVar39);
+        positions[uVar6].m_quad = hVar16.m_quad;
+        positions[uVar7].m_quad = hVar4.m_quad;
+      } while (uVar28 < 4);
+      auVar66 = ZEXT464(0) << 0x20;
+      uVar32 = uVar32 - 1;
       this_00 = local_e0;
-      lVar32 = local_e8;
-      puVar27 = local_100;
-    } while (uVar34 != 0);
+      lVar30 = local_e8;
+      p = local_100;
+    } while (uVar32 != 0);
   }
-  local_108 = pauVar28;
+  local_108 = p_00;
   phVar26 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar26 == (hkMemoryRouter *)0x0) {
     phVar26 = hkMemoryRouter::s_fallbackRouter;
   }
-  if ((((phVar26->m_stack).m_slabSize < 0x100) || (pauVar28 + 0x10 != (phVar26->m_stack).m_cur)) ||
-     ((phVar26->m_stack).m_firstNonLifoEnd == pauVar28)) {
-    hkLifoAllocator::slowBlockFree(&phVar26->m_stack,pauVar28,0x100);
+  if ((((phVar26->m_stack).m_slabSize < 0x100) || (p_00 + 0x10 != (phVar26->m_stack).m_cur)) ||
+     ((phVar26->m_stack).m_firstNonLifoEnd == p_00)) {
+    hkLifoAllocator::slowBlockFree(&phVar26->m_stack,p_00,0x100);
   }
   else {
-    (phVar26->m_stack).m_cur = pauVar28;
+    (phVar26->m_stack).m_cur = p_00;
   }
   hkMemHeapAllocator();
   phVar26 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar26 == (hkMemoryRouter *)0x0) {
     phVar26 = hkMemoryRouter::s_fallbackRouter;
   }
-  if ((((phVar26->m_stack).m_slabSize < 0x100) || (puVar27 + 0x40 != (phVar26->m_stack).m_cur)) ||
-     ((phVar26->m_stack).m_firstNonLifoEnd == puVar27)) {
-    hkLifoAllocator::slowBlockFree(&phVar26->m_stack,puVar27,0x100);
+  if ((((phVar26->m_stack).m_slabSize < 0x100) || (p + 0x40 != (phVar26->m_stack).m_cur)) ||
+     ((phVar26->m_stack).m_firstNonLifoEnd == p)) {
+    hkLifoAllocator::slowBlockFree(&phVar26->m_stack,p,0x100);
   }
   else {
-    (phVar26->m_stack).m_cur = puVar27;
+    (phVar26->m_stack).m_cur = p;
   }
   hkMemHeapAllocator();
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -451,32 +452,33 @@ hclBendLinkConstraintSetMx::hclBendLinkConstraintSetMx(hclBendLinkConstraintSetM
 
 void __thiscall
 hclBendLinkConstraintSetMx::apply
-          (hclBendLinkConstraintSetMx *this,hclSimClothInstance *param_1,float param_2,bool param_3)
+          (hclBendLinkConstraintSetMx *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness,bool preserveVelocity)
 
 {
-  hkVector4f *phVar1;
+  hkVector4f *positions;
   hkMonitorStream *this_00;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar2 [64];
+  undefined1 auVar1 [64];
   undefined1 auStack_58 [32];
   __m128 local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  auVar2 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
-  if (0.0 < param_2) {
-    phVar1 = *(hkVector4f **)&param_1->m_particlePositions;
+  auVar1 = ZEXT1664(CONCAT124(in_register_00001284,constraintStiffness));
+  if (0.0 < constraintStiffness) {
+    positions = *(hkVector4f **)&simClothInstance->m_particlePositions;
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtBend Link Constraints");
     }
     hclClothIWProfileStart("Bend Link Constraints");
-    local_38 = (__m128)vshufps_avx(auVar2._0_16_,auVar2._0_16_,0);
-    auVar2 = ZEXT1664((undefined1  [16])local_38);
+    local_38 = (__m128)vshufps_avx(auVar1._0_16_,auVar1._0_16_,0);
+    auVar1 = ZEXT1664((undefined1  [16])local_38);
     _solveBatches<hclMxBatchReaderCpu<hclBendLinkConstraintSetMx::Batch>_>
-              (this,phVar1,(hkSimdFloat32 *)&local_38);
-    local_38 = auVar2._0_16_;
-    _solveSingles(this,phVar1,(hkSimdFloat32 *)&local_38);
+              (this,positions,(hkSimdFloat32 *)&local_38);
+    local_38 = auVar1._0_16_;
+    _solveSingles(this,positions,(hkSimdFloat32 *)&local_38);
     hclClothIWProfileEnd();
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEnd(this_00,"Et");

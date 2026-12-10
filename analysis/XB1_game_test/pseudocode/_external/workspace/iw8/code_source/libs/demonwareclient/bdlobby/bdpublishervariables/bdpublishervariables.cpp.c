@@ -6,14 +6,14 @@
 
 bdPublisherVariables * __thiscall
 bdPublisherVariables::bdPublisherVariables
-          (bdPublisherVariables *this,bdRemoteTaskManager *param_1,char *param_2)
+          (bdPublisherVariables *this,bdRemoteTaskManager *remoteTaskManager,char *context)
 
 {
   bdJSONObject *pbVar1;
   bdPublisherVariablesInfo *pbVar2;
   undefined1 local_40 [40];
   
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   bdJSONValue::bdJSONValue(&this->m_json,BD_JSON_OBJECT);
   pbVar1 = bdJSONValue::getObject(&this->m_json);
   this->m_jsonVariables = pbVar1;
@@ -21,7 +21,7 @@ bdPublisherVariables::bdPublisherVariables
             (&this->m_refreshPublisherVariablesResult,(bdPublisherVariables *)0x0);
   this->m_currentMajorVersion = 0;
   this->m_currentMinorVersion = 0;
-  bdStrlcpy(this->m_context,param_2,0x10);
+  bdStrlcpy(this->m_context,context,0x10);
   pbVar2 = bdPublisherVariablesInfo::bdPublisherVariablesInfo
                      ((bdPublisherVariablesInfo *)local_40,this);
   bdReferencable::operator=
@@ -67,7 +67,7 @@ void __thiscall bdPublisherVariables::~bdPublisherVariables(bdPublisherVariables
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdPublisherVariables::retrievePublisherVariables(bdPublisherVariables *this,char *param_1)
+bdPublisherVariables::retrievePublisherVariables(bdPublisherVariables *this,char *nameSpace)
 
 {
   char *in_R8;
@@ -76,14 +76,14 @@ bdPublisherVariables::retrievePublisherVariables(bdPublisherVariables *this,char
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  nameSpace[0] = '\0';
+  nameSpace[1] = '\0';
+  nameSpace[2] = '\0';
+  nameSpace[3] = '\0';
+  nameSpace[4] = '\0';
+  nameSpace[5] = '\0';
+  nameSpace[6] = '\0';
+  nameSpace[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'_','\x01',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_58,this->m_context);
   bdBufferParams::addString((bdBufferParams *)local_58,in_R8,0x20);
@@ -99,10 +99,10 @@ bdPublisherVariables::retrievePublisherVariables(bdPublisherVariables *this,char
     local_58[0x10] = false;
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)nameSpace,
+             (bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)nameSpace;
 }
 
 
@@ -141,14 +141,14 @@ bdReference<bdStructBufferTask>::~bdReference<bdStructBufferTask>
 
 bool __thiscall
 bdRetrievePublisherVariablesRequest::serialize
-          (bdRetrievePublisherVariablesRequest *this,bdStructBufferSerializer *param_1)
+          (bdRetrievePublisherVariablesRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_context,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_context,0x10);
   uVar3 = 0;
   if (this->m_numNameSpaces != 0) {
     do {
@@ -157,7 +157,7 @@ LAB_1435e5b3d:
         bVar1 = false;
       }
       else {
-        bVar1 = bdStructBufferSerializer::writeString(param_1,2,this->m_nameSpaces[uVar3],0x20);
+        bVar1 = bdStructBufferSerializer::writeString(serializer,2,this->m_nameSpaces[uVar3],0x20);
         if (!bVar1) goto LAB_1435e5b3d;
         bVar1 = true;
       }
@@ -173,7 +173,7 @@ LAB_1435e5b3d:
 
 bool __thiscall
 bdRetrievePublisherVariablesRequest::deserialize
-          (bdRetrievePublisherVariablesRequest *this,bdStructBufferDeserializer *param_1)
+          (bdRetrievePublisherVariablesRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -191,8 +191,8 @@ bdRetrievePublisherVariablesRequest::deserialize
 
 bdReference<bdRemoteTask> __thiscall
 bdPublisherVariables::retrievePublisherVariables
-          (bdPublisherVariables *this,ushort param_1,char **param_2,
-          bdRetrievePublisherVariablesResponse *param_3)
+          (bdPublisherVariables *this,ushort numNameSpaces,char **nameSpaces,
+          bdRetrievePublisherVariablesResponse *response)
 
 {
   longlong *plVar1;
@@ -214,11 +214,11 @@ bdPublisherVariables::retrievePublisherVariables
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
   local_a0 = 0;
   local_a8.m_ptr = (bdStructBufferTask *)0x0;
-  bdHandleAssert(param_3 != (bdRetrievePublisherVariablesResponse *)0x0,"(nameSpaces != BD_NULL)",
+  bdHandleAssert(response != (bdRetrievePublisherVariablesResponse *)0x0,"(nameSpaces != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdpublishervariables\\bdpublishervariables.cpp"
                  ,"bdPublisherVariables::retrievePublisherVariables",99,
                  "Cannot call retrievePublisherVariables() with a NULL nameSpaces");
-  bdHandleAssert((short)param_2 != 0,"(numNameSpaces > 0)",
+  bdHandleAssert((short)nameSpaces != 0,"(numNameSpaces > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdpublishervariables\\bdpublishervariables.cpp"
                  ,"bdPublisherVariables::retrievePublisherVariables",100,
                  "Cannot call retrievePublisherVariables() with <= 0 numNameSpaces");
@@ -230,8 +230,8 @@ bdPublisherVariables::retrievePublisherVariables
   local_88 = &bdRetrievePublisherVariablesRequest::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(local_78 + (longlong)*(int *)(local_80 + 4) + -8) =
        &bdRetrievePublisherVariablesRequest::_vftable__for__bdReferencable__;
-  local_78._16_2_ = (short)param_2;
-  local_78._24_8_ = param_3;
+  local_78._16_2_ = (short)nameSpaces;
+  local_78._24_8_ = response;
   bdStrlcpy(local_78,this->m_context,0x10);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_a8,'_','\x03',
@@ -243,7 +243,8 @@ bdPublisherVariables::retrievePublisherVariables
                  ,"bdPublisherVariables::retrievePublisherVariables",0x6c,
                  "Failed to start task: Error %i");
   }
-  ((bdRemoteTask *)CONCAT62(in_register_00000012,param_1))->_padding_ = (longlong)local_a8.m_ptr;
+  ((bdRemoteTask *)CONCAT62(in_register_00000012,numNameSpaces))->_padding_ =
+       (longlong)local_a8.m_ptr;
   if (local_a8.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_a8.m_ptr)->_padding_ = (int)(local_a8.m_ptr)->_padding_ + 1;
@@ -261,7 +262,7 @@ bdPublisherVariables::retrievePublisherVariables
       (**(code **)(local_a8.m_ptr)->_padding_)(local_a8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT62(in_register_00000012,numNameSpaces);
 }
 
 
@@ -270,23 +271,23 @@ bdPublisherVariables::retrievePublisherVariables
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdPublisherVariables::subscribeToGroup(bdPublisherVariables *this,ushort param_1)
+bdPublisherVariables::subscribeToGroup(bdPublisherVariables *this,ushort groupID)
 
 {
   char cVar1;
   bool bVar2;
   undefined6 in_register_00000012;
-  bdRemoteTask *pbVar3;
+  bdRemoteTask *newTask;
   undefined8 in_R8;
-  undefined7 uVar4;
+  undefined7 uVar3;
   bdTaskParams local_58;
   
-  pbVar3 = (bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
-  pbVar3->_padding_ = 0;
-  uVar4 = (undefined7)((ulonglong)in_R8 >> 8);
+  newTask = (bdRemoteTask *)CONCAT62(in_register_00000012,groupID);
+  newTask->_padding_ = 0;
+  uVar3 = (undefined7)((ulonglong)in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,'_','\x02',0x400,0xffff);
   bdTaskParams::addContext(&local_58,this->m_context);
-  cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,2,CONCAT71(uVar4,1));
+  cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,2,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
     if ((char)local_58._padding_ != '\0') {
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
@@ -300,9 +301,9 @@ bdPublisherVariables::subscribeToGroup(bdPublisherVariables *this,ushort param_1
   }
 LAB_1435e5deb:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar3,&local_58);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)pbVar3;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -314,20 +315,20 @@ LAB_1435e5deb:
 
 bool __thiscall
 bdPublisherVariables::setData
-          (bdPublisherVariables *this,char *param_1,bdJSONObject *param_2,ushort param_3,
-          ushort param_4)
+          (bdPublisherVariables *this,char *nameSpace,bdJSONObject *jsonObj,ushort majorVersion,
+          ushort minorVersion)
 
 {
   bdJSONValue *pbVar1;
-  bdJSONObject *pbVar2;
+  bdJSONObject *object;
   bdJSONValue local_30;
   bdJSONValue local_20;
   
-  if (param_2 == (bdJSONObject *)0x0) {
+  if (jsonObj == (bdJSONObject *)0x0) {
     bdJSONValue::bdJSONValue(&local_20,BD_JSON_OBJECT);
-    pbVar2 = bdJSONValue::getObject(&local_20);
-    bdJSONValue::bdJSONValue(&local_30,pbVar2);
-    pbVar1 = bdJSONObject::operator[](this->m_jsonVariables,param_1);
+    object = bdJSONValue::getObject(&local_20);
+    bdJSONValue::bdJSONValue(&local_30,object);
+    pbVar1 = bdJSONObject::operator[](this->m_jsonVariables,nameSpace);
     bdJSONValue::operator=(pbVar1,&local_30);
     bdJSONValue::~bdJSONValue(&local_30);
     bdLogMessage(BD_LOG_WARNING,"warn/","bdPublisherVariables",
@@ -336,17 +337,17 @@ bdPublisherVariables::setData
     pbVar1 = &local_20;
   }
   else {
-    pbVar1 = bdJSONObject::operator[](param_2,BD_MAJOR_KEY);
-    bdJSONValue::operator=(pbVar1,(ulonglong)param_3);
-    pbVar1 = bdJSONObject::operator[](param_2,BD_MINOR_KEY);
-    bdJSONValue::operator=(pbVar1,(ulonglong)param_4);
-    bdJSONValue::bdJSONValue(&local_30,param_2);
-    pbVar1 = bdJSONObject::operator[](this->m_jsonVariables,param_1);
+    pbVar1 = bdJSONObject::operator[](jsonObj,BD_MAJOR_KEY);
+    bdJSONValue::operator=(pbVar1,(ulonglong)majorVersion);
+    pbVar1 = bdJSONObject::operator[](jsonObj,BD_MINOR_KEY);
+    bdJSONValue::operator=(pbVar1,(ulonglong)minorVersion);
+    bdJSONValue::bdJSONValue(&local_30,jsonObj);
+    pbVar1 = bdJSONObject::operator[](this->m_jsonVariables,nameSpace);
     bdJSONValue::operator=(pbVar1,&local_30);
     pbVar1 = &local_30;
   }
   bdJSONValue::~bdJSONValue(pbVar1);
-  return param_2 != (bdJSONObject *)0x0;
+  return jsonObj != (bdJSONObject *)0x0;
 }
 
 
@@ -356,49 +357,49 @@ bdPublisherVariables::setData
 
 bdPublisherVariablesStatus __thiscall
 bdPublisherVariables::getVariable
-          (bdPublisherVariables *this,char *param_1,char *param_2,char *param_3,uint param_4)
+          (bdPublisherVariables *this,char *nameSpace,char *name,char *value,uint size)
 
 {
   bool bVar1;
   bdJSONValue *pbVar2;
   bdJSONObject *this_00;
-  char *pcVar3;
-  bdPublisherVariablesStatus bVar4;
+  char *src;
+  bdPublisherVariablesStatus bVar3;
   bdString local_res8;
   
-  bVar1 = bdJSONObject::containsKey(this->m_jsonVariables,param_1);
+  bVar1 = bdJSONObject::containsKey(this->m_jsonVariables,nameSpace);
   if (bVar1) {
-    pbVar2 = bdJSONObject::operator[](this->m_jsonVariables,param_1);
+    pbVar2 = bdJSONObject::operator[](this->m_jsonVariables,nameSpace);
     this_00 = bdJSONValue::getObject(pbVar2);
-    if ((param_2 == (char *)0x0) || (bVar1 = bdJSONObject::containsKey(this_00,param_2), !bVar1)) {
-      bVar4 = BD_NOT_AVAILABLE;
+    if ((name == (char *)0x0) || (bVar1 = bdJSONObject::containsKey(this_00,name), !bVar1)) {
+      bVar3 = BD_NOT_AVAILABLE;
     }
     else {
       bdString::bdString(&local_res8);
-      pbVar2 = bdJSONObject::operator[](this_00,param_2);
+      pbVar2 = bdJSONObject::operator[](this_00,name);
       bVar1 = bdJSONValue::getString(pbVar2,&local_res8);
       if (bVar1) {
-        pcVar3 = bdString::getBuffer(&local_res8);
-        bdStrlcpy(param_3,pcVar3,(ulonglong)param_4);
-        bVar4 = BD_AVAILABLE;
+        src = bdString::getBuffer(&local_res8);
+        bdStrlcpy(value,src,(ulonglong)size);
+        bVar3 = BD_AVAILABLE;
       }
       else {
-        bVar4 = BD_BAD_JSON_DATA;
+        bVar3 = BD_BAD_JSON_DATA;
       }
       bdString::~bdString(&local_res8);
-      if (bVar4 == BD_AVAILABLE) {
+      if (bVar3 == BD_AVAILABLE) {
         return BD_AVAILABLE;
       }
     }
   }
   else {
-    bVar4 = BD_NOT_RETRIEVED;
+    bVar3 = BD_NOT_RETRIEVED;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdPublisherVariables",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdpublishervariables\\bdpublishervariables.cpp"
                ,"bdPublisherVariables::getVariable",0xb9,
                "Couldn\'t access variable[%s] with status [%i]");
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -410,7 +411,7 @@ bdPublisherVariables::getVariable
 
 bdPublisherVariablesStatus __thiscall
 bdPublisherVariables::getVersions
-          (bdPublisherVariables *this,char *param_1,ushort *param_2,ushort *param_3)
+          (bdPublisherVariables *this,char *nameSpace,ushort *majorVersion,ushort *minorVersion)
 
 {
   bool bVar1;
@@ -426,9 +427,9 @@ bdPublisherVariables::getVersions
   local_40 = 0xfffffffffffffffe;
   bVar3 = BD_NOT_AVAILABLE;
   local_res8 = 0;
-  bVar1 = bdJSONObject::containsKey(this->m_jsonVariables,param_1);
+  bVar1 = bdJSONObject::containsKey(this->m_jsonVariables,nameSpace);
   if (bVar1) {
-    pbVar2 = bdJSONObject::operator[](this->m_jsonVariables,param_1);
+    pbVar2 = bdJSONObject::operator[](this->m_jsonVariables,nameSpace);
     this_00 = bdJSONValue::getObject(pbVar2);
     bVar1 = bdJSONObject::containsKey(this_00,BD_MAJOR_KEY);
     if ((bVar1) && (bVar1 = bdJSONObject::containsKey(this_00,BD_MINOR_KEY), bVar1)) {
@@ -438,8 +439,8 @@ bdPublisherVariables::getVersions
       bdJSONValue::bdJSONValue(&local_38,pbVar2);
       bVar1 = bdJSONValue::getUInt64(&local_28,(ulong64 *)local_48);
       if ((bVar1) && (bVar1 = bdJSONValue::getUInt64(&local_38,&local_res8), bVar1)) {
-        *param_2 = local_48[0];
-        *param_3 = (ushort)local_res8;
+        *majorVersion = local_48[0];
+        *minorVersion = (ushort)local_res8;
         bVar3 = BD_AVAILABLE;
       }
       bdJSONValue::~bdJSONValue(&local_38);
@@ -466,7 +467,7 @@ bdPublisherVariables::getVersions
 
 bdPublisherVariablesStatus __thiscall
 bdPublisherVariables::getIterator
-          (bdPublisherVariables *this,char *param_1,bdPublisherVariablesIterator *param_2)
+          (bdPublisherVariables *this,char *nameSpace,bdPublisherVariablesIterator *iterator)
 
 {
   bool bVar1;
@@ -479,10 +480,10 @@ bdPublisherVariables::getIterator
   Node **ppNVar6;
   
   pNVar5 = (Node *)0x0;
-  bVar1 = bdJSONObject::containsKey(this->m_jsonVariables,param_1);
+  bVar1 = bdJSONObject::containsKey(this->m_jsonVariables,nameSpace);
   bVar3 = BD_NOT_RETRIEVED;
   if (bVar1) {
-    this_00 = bdJSONObject::operator[](this->m_jsonVariables,param_1);
+    this_00 = bdJSONObject::operator[](this->m_jsonVariables,nameSpace);
     this_01 = bdJSONValue::getObject(this_00);
     pbVar2 = bdJSONObject::getMap(this_01);
     if (pbVar2->m_size != 0) {
@@ -504,8 +505,8 @@ bdPublisherVariables::getIterator
       pNVar5 = ppNVar6[(longlong)pNVar5];
     }
     bVar3 = BD_AVAILABLE;
-    param_2->m_it = pNVar5;
-    param_2->m_map = pbVar2;
+    iterator->m_it = pNVar5;
+    iterator->m_map = pbVar2;
   }
   return bVar3;
 }
@@ -517,55 +518,55 @@ bdPublisherVariables::getIterator
 
 bdPublisherVariablesStatus __thiscall
 bdPublisherVariables::getKeyValueByIterator
-          (bdPublisherVariables *this,bdPublisherVariablesIterator *param_1,char *param_2,
-          uint param_3,char *param_4,uint param_5)
+          (bdPublisherVariables *this,bdPublisherVariablesIterator *iterator,char *name,
+          uint nameSize,char *value,uint valueSize)
 
 {
-  bdJSONValue *pbVar1;
-  bdPublisherVariablesStatus bVar2;
-  char *pcVar3;
+  bdJSONValue *other;
+  bdPublisherVariablesStatus bVar1;
+  char *pcVar2;
   bdString *this_00;
   bdString local_res10;
   bdJSONValue local_20;
   
-  pbVar1 = param_1->m_it;
-  bdHandleAssert(param_2 != (char *)0x0,"(name != BD_NULL)",
+  other = iterator->m_it;
+  bdHandleAssert(name != (char *)0x0,"(name != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdpublishervariables\\bdpublishervariables.cpp"
                  ,"bdPublisherVariables::getKeyValueByIterator",0xff,
                  "Cannot call bdPublisherVariables::getKeyValueByIterator with a NULL name");
-  bdHandleAssert(param_3 != 0,"(nameSize > 0)",
+  bdHandleAssert(nameSize != 0,"(nameSize > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdpublishervariables\\bdpublishervariables.cpp"
                  ,"bdPublisherVariables::getKeyValueByIterator",0x100,
                  "Cannot call bdPublisherVariables::getKeyValueByIterator with a zero nameSize");
-  bdHandleAssert(param_4 != (char *)0x0,"(value != BD_NULL)",
+  bdHandleAssert(value != (char *)0x0,"(value != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdpublishervariables\\bdpublishervariables.cpp"
                  ,"bdPublisherVariables::getKeyValueByIterator",0x101,
                  "Cannot call bdPublisherVariables::getKeyValueByIterator with a NULL value");
-  bdHandleAssert(param_5 != 0,"(valueSize > 0)",
+  bdHandleAssert(valueSize != 0,"(valueSize > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdpublishervariables\\bdpublishervariables.cpp"
                  ,"bdPublisherVariables::getKeyValueByIterator",0x102,
                  "Cannot call bdPublisherVariables::getKeyValueByIterator with a zero valueSize");
-  if ((((pbVar1 == (bdJSONValue *)0x0) || (param_2 == (char *)0x0)) || (param_3 == 0)) ||
-     ((param_4 == (char *)0x0 || (param_5 == 0)))) {
+  if ((((other == (bdJSONValue *)0x0) || (name == (char *)0x0)) || (nameSize == 0)) ||
+     ((value == (char *)0x0 || (valueSize == 0)))) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdPublisherVariables",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdpublishervariables\\bdpublishervariables.cpp"
                  ,"bdPublisherVariables::getKeyValueByIterator",0x10e,
                  "NULL parameter passed to bdPublisherVariables::getKeyValueByIterator");
-    bVar2 = BD_NOT_AVAILABLE;
+    bVar1 = BD_NOT_AVAILABLE;
   }
   else {
-    bdString::bdString(&local_res10,(bdString *)(pbVar1 + 1));
-    bdJSONValue::bdJSONValue(&local_20,pbVar1);
-    pcVar3 = bdString::getBuffer(&local_res10);
-    bdStrlcpy(param_2,pcVar3,(ulonglong)param_3);
+    bdString::bdString(&local_res10,(bdString *)(other + 1));
+    bdJSONValue::bdJSONValue(&local_20,other);
+    pcVar2 = bdString::getBuffer(&local_res10);
+    bdStrlcpy(name,pcVar2,(ulonglong)nameSize);
     this_00 = bdJSONValue::getString(&local_20);
-    pcVar3 = bdString::getBuffer(this_00);
-    bdStrlcpy(param_4,pcVar3,(ulonglong)param_5);
+    pcVar2 = bdString::getBuffer(this_00);
+    bdStrlcpy(value,pcVar2,(ulonglong)valueSize);
     bdJSONValue::~bdJSONValue(&local_20);
     bdString::~bdString(&local_res10);
-    bVar2 = BD_AVAILABLE;
+    bVar1 = BD_AVAILABLE;
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -648,8 +649,7 @@ bool __thiscall bdPublisherVariablesIterator::valid(bdPublisherVariablesIterator
 
 bdPublisherVariablesIterator * __thiscall
 bdPublisherVariablesIterator::bdPublisherVariablesIterator
-          (bdPublisherVariablesIterator *this,
-          bdHashMap<bdString,bdJSONValue,bdHashingClass> *param_1)
+          (bdPublisherVariablesIterator *this,bdHashMap<bdString,bdJSONValue,bdHashingClass> *map)
 
 {
   uint uVar1;
@@ -657,25 +657,24 @@ bdPublisherVariablesIterator::bdPublisherVariablesIterator
   Node **ppNVar3;
   
   uVar2 = 0;
-  this->m_map = param_1;
-  if (param_1->m_size == 0) {
+  this->m_map = map;
+  if (map->m_size == 0) {
     this->m_it = (void *)0x0;
     return this;
   }
-  if (param_1->m_capacity != 0) {
+  if (map->m_capacity != 0) {
     do {
-      if (param_1->m_map[uVar2] != (Node *)0x0) break;
+      if (map->m_map[uVar2] != (Node *)0x0) break;
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_1->m_capacity);
+    } while (uVar1 < map->m_capacity);
   }
-  ppNVar3 = param_1->m_map;
+  ppNVar3 = map->m_map;
   if (ppNVar3[uVar2] != (Node *)0x0) {
     LOCK();
-    (param_1->m_numIterators).m_value =
-         (atomic<unsigned_int>)((int)(param_1->m_numIterators).m_value + 1);
+    (map->m_numIterators).m_value = (atomic<unsigned_int>)((int)(map->m_numIterators).m_value + 1);
     UNLOCK();
-    ppNVar3 = param_1->m_map;
+    ppNVar3 = map->m_map;
   }
   this->m_it = ppNVar3[uVar2];
   return this;

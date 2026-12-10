@@ -3,11 +3,11 @@
 // 14372CC30  setDeviceID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatforminfo/bdplatforminfo.cpp:17)
 // global s_deviceIDInitialized 1564c5cc0 HighGlobal bool (1)
 
-void __cdecl bdPlatformInfo::setDeviceID(void *param_1,ulong64 param_2)
+void __cdecl bdPlatformInfo::setDeviceID(void *src,ulong64 len)
 
 {
   s_deviceIDInitialized = true;
-  memcpy(s_deviceID,param_1,param_2);
+  memcpy(s_deviceID,src,len);
   return;
 }
 

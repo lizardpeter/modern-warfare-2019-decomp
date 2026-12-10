@@ -19,7 +19,7 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_HudElemSP_UpdateClient(int param_1)
+void __cdecl G_HudElemSP_UpdateClient(int clientNum)
 
 {
   undefined8 *puVar1;
@@ -49,7 +49,7 @@ void __cdecl G_HudElemSP_UpdateClient(int param_1)
                        "%s\n\tShould not use this function when more than one local clients are possible."
                       );
   }
-  if (param_1 != 0) {
+  if (clientNum != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_hudelem_sp.cpp",0x16,
                        ASSERT_TYPE_ASSERT,"(clientNum == CL_GetOnlyLocalClientNum())",

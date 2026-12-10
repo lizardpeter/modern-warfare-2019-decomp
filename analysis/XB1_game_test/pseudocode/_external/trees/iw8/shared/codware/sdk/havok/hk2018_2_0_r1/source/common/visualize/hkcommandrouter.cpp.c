@@ -2,63 +2,63 @@
 
 // 142C3CF00  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkcommandrouter.cpp:36)
 
-int __thiscall hkReplayStreamReader::read(hkReplayStreamReader *this,void *param_1,int param_2)
+int __thiscall hkReplayStreamReader::read(hkReplayStreamReader *this,void *buf,int nbytes)
 
 {
   int iVar1;
   longlong lVar2;
+  uint numElem;
   uint uVar3;
-  uint uVar4;
-  hkMemoryAllocator *phVar5;
-  int iVar6;
-  longlong lVar7;
-  int iVar8;
-  uint uVar9;
+  hkMemoryAllocator *phVar4;
+  int iVar5;
+  longlong lVar6;
+  int iVar7;
+  uint uVar8;
   
-  uVar4 = this->m_current;
+  uVar3 = this->m_current;
   iVar1 = *(int *)&(this->m_buf).field_0x8;
-  iVar8 = (uVar4 - iVar1) + param_2;
-  if (0 < iVar8) {
-    phVar5 = hkMemHeapAllocator();
-    iVar6 = *(int *)&(this->m_buf).field_0x8;
-    lVar7 = (longlong)iVar6;
-    uVar4 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
-    uVar9 = iVar6 + iVar8;
-    if ((int)uVar4 < (int)uVar9) {
-      uVar4 = uVar4 * 2;
-      if (0x3ffffffe < uVar4) {
-        uVar4 = 0x3ffffffe;
+  iVar7 = (uVar3 - iVar1) + nbytes;
+  if (0 < iVar7) {
+    phVar4 = hkMemHeapAllocator();
+    iVar5 = *(int *)&(this->m_buf).field_0x8;
+    lVar6 = (longlong)iVar5;
+    uVar3 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
+    uVar8 = iVar5 + iVar7;
+    if ((int)uVar3 < (int)uVar8) {
+      uVar3 = uVar3 * 2;
+      if (0x3ffffffe < uVar3) {
+        uVar3 = 0x3ffffffe;
       }
-      if ((int)uVar9 < (int)uVar4) {
-        uVar9 = uVar4;
+      if ((int)uVar8 < (int)uVar3) {
+        uVar8 = uVar3;
       }
-      hkArrayUtil::_reserve(phVar5,&this->m_buf,uVar9,1);
-      iVar6 = *(int *)&(this->m_buf).field_0x8;
+      hkArrayUtil::_reserve(phVar4,&this->m_buf,uVar8,1);
+      iVar5 = *(int *)&(this->m_buf).field_0x8;
     }
     lVar2 = *(longlong *)&this->m_buf;
-    *(int *)&(this->m_buf).field_0x8 = iVar6 + iVar8;
-    iVar8 = (**(code **)(*(longlong *)this->m_stream + 0x20))(this->m_stream,lVar7 + lVar2,iVar8);
-    param_2 = (iVar8 - this->m_current) + iVar1;
-    uVar9 = this->m_current + param_2;
-    phVar5 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
-    if ((int)uVar4 < (int)uVar9) {
-      uVar4 = uVar4 * 2;
-      if (0x3ffffffe < uVar4) {
-        uVar4 = 0x3ffffffe;
+    *(int *)&(this->m_buf).field_0x8 = iVar5 + iVar7;
+    iVar7 = (**(code **)(*(longlong *)this->m_stream + 0x20))(this->m_stream,lVar6 + lVar2,iVar7);
+    nbytes = (iVar7 - this->m_current) + iVar1;
+    uVar8 = this->m_current + nbytes;
+    phVar4 = hkMemHeapAllocator();
+    uVar3 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
+    if ((int)uVar3 < (int)uVar8) {
+      uVar3 = uVar3 * 2;
+      if (0x3ffffffe < uVar3) {
+        uVar3 = 0x3ffffffe;
       }
-      uVar3 = uVar9;
-      if ((int)uVar9 < (int)uVar4) {
-        uVar3 = uVar4;
+      numElem = uVar8;
+      if ((int)uVar8 < (int)uVar3) {
+        numElem = uVar3;
       }
-      hkArrayUtil::_reserve(phVar5,&this->m_buf,uVar3,1);
+      hkArrayUtil::_reserve(phVar4,&this->m_buf,numElem,1);
     }
-    *(uint *)&(this->m_buf).field_0x8 = uVar9;
-    uVar4 = this->m_current;
+    *(uint *)&(this->m_buf).field_0x8 = uVar8;
+    uVar3 = this->m_current;
   }
-  hkString::memCpy(param_1,(void *)((ulonglong)uVar4 + *(longlong *)&this->m_buf),param_2);
-  this->m_current = this->m_current + param_2;
-  return param_2;
+  hkString::memCpy(buf,(void *)((ulonglong)uVar3 + *(longlong *)&this->m_buf),nbytes);
+  this->m_current = this->m_current + nbytes;
+  return nbytes;
 }
 
 
@@ -76,7 +76,7 @@ hkBool __thiscall hkReplayStreamReader::isOk(hkReplayStreamReader *this)
 
 // 142C3D070  registerProcess  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkcommandrouter.cpp:85)
 
-void __thiscall hkCommandRouter::registerProcess(hkCommandRouter *this,hkProcess *param_1)
+void __thiscall hkCommandRouter::registerProcess(hkCommandRouter *this,hkProcess *handler)
 
 {
   uint uVar1;
@@ -88,13 +88,13 @@ void __thiscall hkCommandRouter::registerProcess(hkCommandRouter *this,hkProcess
   uVar2 = 0;
   local_res18[0] = 0;
   local_res10[0] = 0;
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,local_res18,local_res10);
+  (**(code **)(handler->_padding_ + 0x28))(handler,local_res18,local_res10);
   uVar3 = uVar2;
   if (0 < local_res10[0]) {
     do {
       hkMultiMap<unsigned___int64,unsigned___int64,hkMultiMapOperations<unsigned___int64>,hkContainerHeapAllocator>
       ::insert(&(this->m_commandMap).m_map,(ulonglong)*(byte *)(uVar3 + local_res18[0]),
-               (ulong64)param_1);
+               (ulong64)handler);
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
       uVar3 = uVar3 + 1;
@@ -106,7 +106,7 @@ void __thiscall hkCommandRouter::registerProcess(hkCommandRouter *this,hkProcess
 
 // 142C3D0F0  unregisterProcess  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkcommandrouter.cpp:98)
 
-void __thiscall hkCommandRouter::unregisterProcess(hkCommandRouter *this,hkProcess *param_1)
+void __thiscall hkCommandRouter::unregisterProcess(hkCommandRouter *this,hkProcess *handler)
 
 {
   uint uVar1;
@@ -119,7 +119,7 @@ void __thiscall hkCommandRouter::unregisterProcess(hkCommandRouter *this,hkProce
   uVar2 = 0;
   local_res20 = 0;
   local_res10[0] = 0;
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,&local_res20,local_res10);
+  (**(code **)(handler->_padding_ + 0x28))(handler,&local_res20,local_res10);
   uVar3 = uVar2;
   if (0 < local_res10[0]) {
     do {
@@ -142,7 +142,7 @@ void __thiscall hkCommandRouter::unregisterProcess(hkCommandRouter *this,hkProce
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkBool __thiscall hkCommandRouter::consumeCommands(hkCommandRouter *this,hkVdbIStream *param_1)
+hkBool __thiscall hkCommandRouter::consumeCommands(hkCommandRouter *this,hkVdbIStream *stream)
 
 {
   hkPointerMultiMap<unsigned_char,hkProcess_*> *this_00;
@@ -159,10 +159,10 @@ hkBool __thiscall hkCommandRouter::consumeCommands(hkCommandRouter *this,hkVdbIS
   undefined7 extraout_var_00;
   int iVar9;
   byte bVar10;
-  ulonglong uVar11;
+  ulonglong key;
   hkIArchive *in_R8;
-  hkCommandRouter *phVar12;
-  uchar uVar13;
+  hkCommandRouter *phVar11;
+  uchar uVar12;
   undefined1 auStack_1d8 [32];
   byte local_1b8 [8];
   hkCommandRouter *local_1b0;
@@ -180,25 +180,25 @@ hkBool __thiscall hkCommandRouter::consumeCommands(hkCommandRouter *this,hkVdbIS
   
   local_48 = __security_cookie ^ (ulonglong)auStack_1d8;
   local_1b0 = this;
-  local_1a8 = param_1;
+  local_1a8 = stream;
   hkIArchive::readArrayGeneric(in_R8,local_1b8,1,1);
   bVar10 = local_1b8[0];
   hVar3 = hkIArchive::isOk(in_R8);
   if (*(char *)CONCAT71(extraout_var,hVar3.m_bool) == '\0') {
-    *(undefined1 *)param_1 = 1;
+    *(undefined1 *)stream = 1;
   }
   else {
     do {
       if (bVar10 == 0) {
         *(undefined1 *)local_1a8 = 1;
-        param_1 = local_1a8;
+        stream = local_1a8;
         goto LAB_142c3cd96;
       }
       this_00 = &this->m_commandMap;
-      uVar11 = (ulonglong)bVar10;
-      uVar13 = '\0';
+      key = (ulonglong)bVar10;
+      uVar12 = '\0';
       pDVar4 = hkMultiMap<unsigned___int64,unsigned___int64,hkMultiMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-               ::findKey(&this_00->m_map,uVar11);
+               ::findKey(&this_00->m_map,key);
       if ((int)pDVar4 <= (this->m_commandMap).m_map.m_hashMod) {
         phVar5 = hkIArchive::getStreamReader(in_R8);
         local_190 = phVar5;
@@ -227,17 +227,17 @@ hkBool __thiscall hkCommandRouter::consumeCommands(hkCommandRouter *this,hkVdbIS
         }
         hkIArchive::setStreamReader(in_R8,(hkStreamReader *)this_01);
         pDVar4 = hkMultiMap<unsigned___int64,unsigned___int64,hkMultiMapOperations<unsigned___int64>,hkContainerHeapAllocator>
-                 ::findKey(&this_00->m_map,uVar11);
-        phVar12 = local_1b0;
-        uVar13 = '\0';
+                 ::findKey(&this_00->m_map,key);
+        phVar11 = local_1b0;
+        uVar12 = '\0';
         if ((int)pDVar4 <= (local_1b0->m_commandMap).m_map.m_hashMod) {
 LAB_142c3cb15:
           plVar2 = (longlong *)(this_00->m_map).m_elem[(int)pDVar4].val;
           if (plVar2 != (longlong *)0x0) {
-            uVar13 = '\x01';
+            uVar12 = '\x01';
             (**(code **)(*plVar2 + 0x30))(plVar2,bVar10);
             *(undefined4 *)&this_01[1].m_propertyBag.m_bag = 0;
-            phVar12 = local_1b0;
+            phVar11 = local_1b0;
           }
           iVar9 = (int)pDVar4 + 1;
           iVar1 = (this->m_commandMap).m_map.m_hashMod;
@@ -250,10 +250,10 @@ LAB_142c3cb15:
                   iVar9 = iVar1 + 1;
 LAB_142c3cb8b:
                   pDVar4 = (Dummy *)(longlong)iVar9;
-                  if (iVar9 <= (phVar12->m_commandMap).m_map.m_hashMod) goto LAB_142c3cb15;
+                  if (iVar9 <= (phVar11->m_commandMap).m_map.m_hashMod) goto LAB_142c3cb15;
                   goto LAB_142c3cb91;
                 }
-                if (pPVar8->key == uVar11) goto LAB_142c3cb8b;
+                if (pPVar8->key == key) goto LAB_142c3cb8b;
                 iVar9 = iVar9 + 1;
                 pPVar8 = pPVar8 + 1;
               } while (iVar9 <= iVar1);
@@ -267,11 +267,11 @@ LAB_142c3cb91:
         hkReferencedObject::removeReference(this_01);
         this = local_1b0;
       }
-      if (uVar13 == '\0') {
+      if (uVar12 == '\0') {
         local_168.m_string._padding_._4_4_ = 0x80000080;
         local_168.m_string._padding_ = (longlong)&local_168.m_string.m_storage;
         local_168.m_string._padding_._0_4_ = 1;
-        local_168.m_string.m_storage.m_storage.m_storage[0] = uVar13;
+        local_168.m_string.m_storage.m_storage.m_storage[0] = uVar12;
         if (bVar10 == 5) {
           hkVdbIStream::readQuadVector4((hkVdbIStream *)in_R8,&local_178);
           hkIArchive::readArrayGeneric(in_R8,local_188,8,1);
@@ -323,10 +323,10 @@ LAB_142c3cb91:
       hVar3 = hkIArchive::isOk(in_R8);
     } while (*(char *)CONCAT71(extraout_var_00,hVar3.m_bool) != '\0');
     *(undefined1 *)local_1a8 = 1;
-    param_1 = local_1a8;
+    stream = local_1a8;
   }
 LAB_142c3cd96:
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)stream;
 }
 
 

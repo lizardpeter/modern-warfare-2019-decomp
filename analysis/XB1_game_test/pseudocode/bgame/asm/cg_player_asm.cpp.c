@@ -30,22 +30,22 @@ void __thiscall CgPlayer_Asm::~CgPlayer_Asm(CgPlayer_Asm *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgPlayer_Asm * __cdecl CgPlayer_Asm::Singleton(LocalClientNum_t param_1)
+CgPlayer_Asm * __cdecl CgPlayer_Asm::Singleton(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0x1f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (ms_instance[(int)param_1] == (CgPlayer_Asm *)0x0) {
+  if (ms_instance[(int)localClientNum] == (CgPlayer_Asm *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  return ms_instance[(int)param_1];
+  return ms_instance[(int)localClientNum];
 }
 
 
@@ -65,10 +65,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14028C3C0  GetMaxInstances  (bgame/asm/cg_player_asm.cpp:39)
 
-int __cdecl CgPlayer_Asm::GetMaxInstances(int param_1,int param_2)
+int __cdecl CgPlayer_Asm::GetMaxInstances(int maxLocalClients,int maxCharacters)
 
 {
-  return param_1 * 2;
+  return maxLocalClients * 2;
 }
 
 
@@ -77,23 +77,23 @@ int __cdecl CgPlayer_Asm::GetMaxInstances(int param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgPlayer_Asm::AllocateMemory(HunkUser *param_1,int param_2,int param_3)
+void __cdecl CgPlayer_Asm::AllocateMemory(HunkUser *hunkUser,int maxLocalClients,int maxCharacters)
 
 {
   CgPlayer_Asm *this;
   CgPlayer_Asm **ppCVar1;
   LocalClientNum_t LVar2;
   
-  if (2 < param_2) {
+  if (2 < maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(maxLocalClients <= 2)","%s");
   }
   this = Mem_HunkUser_AllocInternal
-                   (param_1,(longlong)(param_2 * 0x28),8,"CgPlayer_Asm::AllocateMemory");
-  memset(this,0,(longlong)(param_2 * 0x28));
+                   (hunkUser,(longlong)(maxLocalClients * 0x28),8,"CgPlayer_Asm::AllocateMemory");
+  memset(this,0,(longlong)(maxLocalClients * 0x28));
   LVar2 = LOCAL_CLIENT_0;
-  if (0 < param_2) {
+  if (0 < maxLocalClients) {
     ppCVar1 = ms_instance;
     do {
       if (*ppCVar1 != (CgPlayer_Asm *)0x0) {
@@ -104,15 +104,15 @@ void __cdecl CgPlayer_Asm::AllocateMemory(HunkUser *param_1,int param_2,int para
       BgPlayer_Asm::BgPlayer_Asm((BgPlayer_Asm *)this);
       this->_padding_ = (longlong)&_vftable_;
       *ppCVar1 = this;
-      *(int *)((longlong)&this->_padding_ + 4) = param_2 * 2;
+      *(int *)((longlong)&this->_padding_ + 4) = maxLocalClients * 2;
       (*ppCVar1)->localClientNum = LVar2;
       BgPlayer_Asm::RegisterBgInstance((BgPlayer_Asm *)*ppCVar1);
       LVar2 = LVar2 + LOCAL_CLIENT_1;
       this = this + 1;
       ppCVar1 = ppCVar1 + 1;
-    } while ((int)LVar2 < param_2);
+    } while ((int)LVar2 < maxLocalClients);
   }
-  ms_allocatedCount = param_2;
+  ms_allocatedCount = maxLocalClients;
   return;
 }
 
@@ -155,10 +155,10 @@ void __cdecl CgPlayer_Asm::FreeMemory(void)
 
 // 14028C3D0  GetMemorySize  (bgame/asm/cg_player_asm.cpp:105)
 
-uint __cdecl CgPlayer_Asm::GetMemorySize(int param_1)
+uint __cdecl CgPlayer_Asm::GetMemorySize(int maxLocalClients)
 
 {
-  return param_1 * 0x28;
+  return maxLocalClients * 0x28;
 }
 
 
@@ -173,7 +173,7 @@ uint __cdecl CgPlayer_Asm::GetMemorySize(int param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ASM_EphemeralTable * __thiscall
-CgPlayer_Asm::GetEphemeralEventTables(CgPlayer_Asm *this,ASM_Instance *param_1)
+CgPlayer_Asm::GetEphemeralEventTables(CgPlayer_Asm *this,ASM_Instance *pInst)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -273,8 +273,8 @@ int __thiscall CgPlayer_Asm::GetGameTime(CgPlayer_Asm *this)
 
 bool __thiscall
 CgPlayer_Asm::CG_PredictTransitionalExit
-          (CgPlayer_Asm *this,ASM *param_1,ASM_State *param_2,PlayerASM_AnimSlot param_3,int param_4
-          ,entityState_t *param_5)
+          (CgPlayer_Asm *this,ASM *pASM,ASM_State *currentState,PlayerASM_AnimSlot slot,
+          int suitIndex,entityState_t *es)
 
 {
   int iVar1;
@@ -293,24 +293,24 @@ CgPlayer_Asm::CG_PredictTransitionalExit
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_278;
-  if (param_1 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  if (param_2 == (ASM_State *)0x0) {
+  if (currentState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0x90,
                        ASSERT_TYPE_ASSERT,"(currentState)","%s");
   }
-  if (param_5 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pAVar2 = CheckTransitionsPredicted(param_1,param_2,param_2);
+  pAVar2 = CheckTransitionsPredicted(pASM,currentState,currentState);
   if (pAVar2 != (ASM_Transition *)0x0) {
-    pAVar3 = Common_Asm::Utils::GetState(param_1,pAVar2->m_ToStateID);
+    pAVar3 = Common_Asm::Utils::GetState(pASM,pAVar2->m_ToStateID);
     if (pAVar3 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0x98,
@@ -323,22 +323,22 @@ CgPlayer_Asm::CG_PredictTransitionalExit
       this_00 = this_00 + 1;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
-    local_208.es = param_5;
+    local_208.es = es;
     local_1f0 = 0;
     local_1e8 = 0;
-    local_200 = param_5;
+    local_200 = es;
     local_1f8 = 1;
     memset(local_1e0,0,400);
-    local_248.asmName = param_1->m_Name;
-    local_248.entNum = param_5->clientNum;
+    local_248.asmName = pASM->m_Name;
+    local_248.entNum = es->clientNum;
     local_248.numParams = 0;
     local_248.pParams = (ASM_Function_Param *)0x0;
     local_248.stateName = pAVar3->m_Name;
     local_248.pAsm = (BgPlayer_Asm *)this;
-    local_248.slot = param_3;
+    local_248.slot = slot;
     BgPlayer_Asm::SetupInstanceState<0>
-              ((BgPlayer_Asm *)this,(PlayerASM_Context *)&local_208,param_4,(playerState_s *)0x0,
-               param_5);
+              ((BgPlayer_Asm *)this,(PlayerASM_Context *)&local_208,suitIndex,(playerState_s *)0x0,
+               es);
     iVar1 = PlayerASM_PlayPredictedAnim((PlayerASM_Context *)&local_208,&local_248);
     if (iVar1 != 0) {
       return true;
@@ -373,60 +373,61 @@ CgPlayer_Asm::CG_PredictTransitionalExit
 
 ASM_Transition * __cdecl
 CgPlayer_Asm::CheckTransitionPredicted
-          (ASM *param_1,ASM_Transition *param_2,ASM_State *param_3,ASM_State *param_4,bool *param_5)
+          (ASM *pASM,ASM_Transition *pTransition,ASM_State *pOriginatingState,ASM_State *pFromState,
+          bool *pbThisTransitionReturn)
 
 {
-  int iVar1;
-  ASM_Function_Param *pAVar2;
-  ASM_State *pAVar3;
-  _func___cdecl_int_PlayerASM_Context_ptr_PlayerASM_Parameters_ptr *p_Var4;
-  ASM_Transition *pAVar5;
+  int i;
+  ASM_Function_Param *pAVar1;
+  ASM_State *pState;
+  _func___cdecl_int_PlayerASM_Context_ptr_PlayerASM_Parameters_ptr *p_Var2;
+  ASM_Transition *pAVar3;
   
-  pAVar3 = Common_Asm::Utils::GetState(param_1,param_2->m_ToStateID);
-  if (pAVar3 == (ASM_State *)0x0) {
+  pState = Common_Asm::Utils::GetState(pASM,pTransition->m_ToStateID);
+  if (pState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(pToState)","%s");
   }
-  if (((param_2->m_FuncName).m_bBuiltin != false) &&
-     (iVar1 = (param_2->m_FuncName).m_FuncID, iVar1 != -1)) {
-    p_Var4 = PlayerASM_GetBuiltinFunc(iVar1);
-    if (p_Var4 == PlayerASM_AnimationFinished) {
+  if (((pTransition->m_FuncName).m_bBuiltin != false) &&
+     (i = (pTransition->m_FuncName).m_FuncID, i != -1)) {
+    p_Var2 = PlayerASM_GetBuiltinFunc(i);
+    if (p_Var2 == PlayerASM_AnimationFinished) {
 LAB_14028bd69:
-      if (param_5 != (bool *)0x0) {
-        *param_5 = true;
+      if (pbThisTransitionReturn != (bool *)0x0) {
+        *pbThisTransitionReturn = true;
       }
-      if (3 < pAVar3->m_Type - 2U) {
-        return param_2;
+      if (3 < pState->m_Type - 2U) {
+        return pTransition;
       }
-      pAVar5 = CheckTransitionsPredicted(param_1,param_3,pAVar3);
-      return pAVar5;
+      pAVar3 = CheckTransitionsPredicted(pASM,pOriginatingState,pState);
+      return pAVar3;
     }
-    if (p_Var4 == PlayerASM_EventFired) {
-      pAVar2 = (param_2->m_FuncName).m_Params;
-      if (pAVar2 == (ASM_Function_Param *)0x0) {
+    if (p_Var2 == PlayerASM_EventFired) {
+      pAVar1 = (pTransition->m_FuncName).m_Params;
+      if (pAVar1 == (ASM_Function_Param *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_builtin.h"
                            ,0x2be,ASSERT_TYPE_ASSERT,"(pParams)","%s");
       }
-      if ((param_2->m_FuncName).m_NumParams == 0) {
+      if ((pTransition->m_FuncName).m_NumParams == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_builtin.h"
                            ,0x2bf,ASSERT_TYPE_ASSERT,
                            "(unsigned)( iParam ) < (unsigned)( numParams )",
                            "iParam doesn\'t index numParams\n\t%i not in [0, %i)");
       }
-      if (pAVar2->m_Type != ParamType_String) {
+      if (pAVar1->m_Type != ParamType_String) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_builtin.h"
                            ,0x2c0,ASSERT_TYPE_ASSERT,"(pParams[iParam].m_Type == ParamType_String)",
                            "%s");
       }
-      if ((pAVar2->u).m_Int == scr_const.end) goto LAB_14028bd69;
+      if ((pAVar1->u).m_Int == scr_const.end) goto LAB_14028bd69;
     }
   }
-  if (param_5 != (bool *)0x0) {
-    *param_5 = false;
+  if (pbThisTransitionReturn != (bool *)0x0) {
+    *pbThisTransitionReturn = false;
   }
   return (ASM_Transition *)0x0;
 }
@@ -457,88 +458,88 @@ LAB_14028bd69:
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 ASM_Transition * __cdecl
-CgPlayer_Asm::CheckTransitionsPredicted(ASM *param_1,ASM_State *param_2,ASM_State *param_3)
+CgPlayer_Asm::CheckTransitionsPredicted(ASM *pASM,ASM_State *pOriginatingState,ASM_State *pState)
 
 {
-  int iVar1;
-  ASM_Function_Param *pAVar2;
-  bool bVar3;
-  ASM_State *pAVar4;
-  _func___cdecl_int_PlayerASM_Context_ptr_PlayerASM_Parameters_ptr *p_Var5;
-  ASM_Transition *pAVar6;
-  longlong lVar7;
-  int iVar8;
+  int i;
+  ASM_Function_Param *pAVar1;
+  bool bVar2;
+  ASM_State *pState_00;
+  _func___cdecl_int_PlayerASM_Context_ptr_PlayerASM_Parameters_ptr *p_Var3;
+  ASM_Transition *pAVar4;
+  longlong lVar5;
+  int iVar6;
   
-  if (param_3 == (ASM_State *)0x0) {
+  if (pState == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  if (param_1 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"(pASM)","%s");
   }
-  iVar8 = 0;
-  if (param_3->m_NumTransitions < 1) {
+  iVar6 = 0;
+  if (pState->m_NumTransitions < 1) {
     return (ASM_Transition *)0x0;
   }
-  lVar7 = 0;
+  lVar5 = 0;
   do {
-    pAVar6 = (ASM_Transition *)((param_3->m_Transitions->m_FuncName).padding + lVar7 + -0x1e);
-    pAVar4 = Common_Asm::Utils::GetState(param_1,pAVar6->m_ToStateID);
-    if (pAVar4 == (ASM_State *)0x0) {
+    pAVar4 = (ASM_Transition *)((pState->m_Transitions->m_FuncName).padding + lVar5 + -0x1e);
+    pState_00 = Common_Asm::Utils::GetState(pASM,pAVar4->m_ToStateID);
+    if (pState_00 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0xb6,
                          ASSERT_TYPE_ASSERT,"(pToState)","%s");
     }
-    if (((pAVar6->m_FuncName).m_bBuiltin == false) ||
-       (iVar1 = (pAVar6->m_FuncName).m_FuncID, iVar1 == -1)) {
+    if (((pAVar4->m_FuncName).m_bBuiltin == false) || (i = (pAVar4->m_FuncName).m_FuncID, i == -1))
+    {
 LAB_14028c079:
-      bVar3 = false;
+      bVar2 = false;
     }
     else {
-      p_Var5 = PlayerASM_GetBuiltinFunc(iVar1);
-      if (p_Var5 != PlayerASM_AnimationFinished) {
-        if (p_Var5 == PlayerASM_EventFired) {
-          pAVar2 = (pAVar6->m_FuncName).m_Params;
-          if (pAVar2 == (ASM_Function_Param *)0x0) {
+      p_Var3 = PlayerASM_GetBuiltinFunc(i);
+      if (p_Var3 != PlayerASM_AnimationFinished) {
+        if (p_Var3 == PlayerASM_EventFired) {
+          pAVar1 = (pAVar4->m_FuncName).m_Params;
+          if (pAVar1 == (ASM_Function_Param *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_builtin.h"
                                ,0x2be,ASSERT_TYPE_ASSERT,"(pParams)","%s");
           }
-          if ((pAVar6->m_FuncName).m_NumParams == 0) {
+          if ((pAVar4->m_FuncName).m_NumParams == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_builtin.h"
                                ,0x2bf,ASSERT_TYPE_ASSERT,
                                "(unsigned)( iParam ) < (unsigned)( numParams )",
                                "iParam doesn\'t index numParams\n\t%i not in [0, %i)");
           }
-          if (pAVar2->m_Type != ParamType_String) {
+          if (pAVar1->m_Type != ParamType_String) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\bg_player_asm_builtin.h"
                                ,0x2c0,ASSERT_TYPE_ASSERT,
                                "(pParams[iParam].m_Type == ParamType_String)","%s");
           }
-          if ((pAVar2->u).m_Int == scr_const.end) goto LAB_14028c02c;
+          if ((pAVar1->u).m_Int == scr_const.end) goto LAB_14028c02c;
         }
         goto LAB_14028c079;
       }
 LAB_14028c02c:
-      if (pAVar4->m_Type - 2U < 4) {
-        pAVar6 = CheckTransitionsPredicted(param_1,param_2,pAVar4);
+      if (pState_00->m_Type - 2U < 4) {
+        pAVar4 = CheckTransitionsPredicted(pASM,pOriginatingState,pState_00);
       }
-      bVar3 = true;
-      if (pAVar6 != (ASM_Transition *)0x0) {
-        return pAVar6;
+      bVar2 = true;
+      if (pAVar4 != (ASM_Transition *)0x0) {
+        return pAVar4;
       }
     }
-    if ((param_3->m_Type == 3) && (bVar3)) {
+    if ((pState->m_Type == 3) && (bVar2)) {
       return (ASM_Transition *)0x0;
     }
-    iVar8 = iVar8 + 1;
-    lVar7 = lVar7 + 0x30;
-    if (param_3->m_NumTransitions <= iVar8) {
+    iVar6 = iVar6 + 1;
+    lVar5 = lVar5 + 0x30;
+    if (pState->m_NumTransitions <= iVar6) {
       return (ASM_Transition *)0x0;
     }
   } while( true );
@@ -570,25 +571,25 @@ LAB_14028c02c:
 
 void __thiscall
 CgPlayer_Asm::HandleMisprediction
-          (CgPlayer_Asm *this,int param_1,PlayerASM_State *param_2,playerState_s *param_3,
-          uint *param_4)
+          (CgPlayer_Asm *this,int predictedLastTime,PlayerASM_State *predictedState,
+          playerState_s *ps,uint *holdrand)
 
 {
-  int iVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
+  int entNum;
+  dvar_t *pdVar1;
+  bool bVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  scr_string_t sVar6;
-  scr_string_t sVar7;
-  PlayerASM_Instance *pPVar8;
-  ASM_State *pAVar9;
-  ASM_Instance *pAVar10;
-  Animset *pAVar11;
-  uint uVar12;
-  uint *puVar13;
-  char *pcVar14;
-  longlong lVar15;
+  scr_string_t sVar5;
+  scr_string_t stringValue;
+  PlayerASM_Instance *pPVar6;
+  ASM_State *pAVar7;
+  ASM_Instance *pInst;
+  Animset *pAnimset;
+  uint uVar8;
+  uint *puVar9;
+  char *pcVar10;
+  longlong lVar11;
   CgPlayer_Asm *this_00;
   undefined1 auStackY_2e8 [32];
   uint local_2a4;
@@ -615,136 +616,136 @@ CgPlayer_Asm::HandleMisprediction
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2e8;
   local_290 = this;
-  local_280 = param_2;
-  if (param_3 == (playerState_s *)0x0) {
+  local_280 = predictedState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp",0xfa,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  bVar3 = PlayerASM_IsEnabled();
-  pdVar2 = DCONST_DVARBOOL_playerasm_misprediction_handling;
-  if (bVar3) {
+  bVar2 = PlayerASM_IsEnabled();
+  pdVar1 = DCONST_DVARBOOL_playerasm_misprediction_handling;
+  if (bVar2) {
     if (DCONST_DVARBOOL_playerasm_misprediction_handling == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_playerasm_misprediction_handling);
-    if ((((pdVar2->current).enabled != false) && (param_1 != 0)) &&
-       (param_3->commandTime == param_1)) {
-      pcVar14 = local_2a0;
-      bVar3 = false;
+    if ((((pdVar1->current).enabled != false) && (predictedLastTime != 0)) &&
+       (ps->commandTime == predictedLastTime)) {
+      pcVar10 = local_2a0;
+      bVar2 = false;
       local_2a0[0] = '\0';
       local_2a0[1] = '\0';
-      uVar12 = 0;
-      puVar13 = &param_2->slot[0].packedAnim;
-      local_298 = puVar13;
+      uVar8 = 0;
+      puVar9 = &predictedState->slot[0].packedAnim;
+      local_298 = puVar9;
       do {
-        uVar5 = *puVar13;
-        uVar4 = BG_PlayerASM_GetAnim(param_3,(PlayerASM_AnimSlot)uVar12);
-        if (((uVar5 != 0) && (uVar4 != 0)) && (uVar5 != uVar4)) {
-          *pcVar14 = '\x01';
-          bVar3 = true;
+        uVar4 = *puVar9;
+        uVar3 = BG_PlayerASM_GetAnim(ps,(PlayerASM_AnimSlot)uVar8);
+        if (((uVar4 != 0) && (uVar3 != 0)) && (uVar4 != uVar3)) {
+          *pcVar10 = '\x01';
+          bVar2 = true;
         }
-        uVar12 = uVar12 + 1;
-        puVar13 = puVar13 + 2;
-        pcVar14 = pcVar14 + 1;
-      } while (uVar12 < 2);
-      if (bVar3) {
+        uVar8 = uVar8 + 1;
+        puVar9 = puVar9 + 2;
+        pcVar10 = pcVar10 + 1;
+      } while (uVar8 < 2);
+      if (bVar2) {
         Sys_ProfBeginNamedEvent(0xffffffff,"CG_PlayerASM_ForceUpdateAnimChoice");
         this_00 = local_290;
-        uVar12 = 0;
+        uVar8 = 0;
         CgHandler::getHandler(local_290->localClientNum);
-        pPVar8 = local_1e0;
-        lVar15 = 2;
+        pPVar6 = local_1e0;
+        lVar11 = 2;
         do {
-          PlayerASM_Instance::PlayerASM_Instance(pPVar8);
-          pPVar8 = pPVar8 + 1;
-          lVar15 = lVar15 + -1;
-        } while (lVar15 != 0);
-        iVar1 = param_3->clientNum;
+          PlayerASM_Instance::PlayerASM_Instance(pPVar6);
+          pPVar6 = pPVar6 + 1;
+          lVar11 = lVar11 + -1;
+        } while (lVar11 != 0);
+        entNum = ps->clientNum;
         local_1f8 = 0;
-        local_208.ps = param_3;
-        local_200 = param_3;
+        local_208.ps = ps;
+        local_200 = ps;
         memset(local_1e0,0,400);
         local_1f0 = this_00;
-        local_1e8 = param_4;
+        local_1e8 = holdrand;
         local_1f7 = 1;
         BgPlayer_Asm::SetupInstanceState<1>
-                  ((BgPlayer_Asm *)this_00,(PlayerASM_Context *)&local_208,param_3->suitIndex,
-                   param_3,(entityState_t *)0x0);
-        pcVar14 = local_2a0;
-        local_268 = pcVar14;
+                  ((BgPlayer_Asm *)this_00,(PlayerASM_Context *)&local_208,ps->suitIndex,ps,
+                   (entityState_t *)0x0);
+        pcVar10 = local_2a0;
+        local_268 = pcVar10;
         do {
-          if (*pcVar14 != '\0') {
-            local_268 = pcVar14;
-            pPVar8 = BgPlayer_Asm::GetInstanceBySlot
+          if (*pcVar10 != '\0') {
+            local_268 = pcVar10;
+            pPVar6 = BgPlayer_Asm::GetInstanceBySlot
                                ((BgPlayer_Asm *)this_00,(PlayerASM_Context *)&local_208,
-                                (PlayerASM_AnimSlot)uVar12);
-            if (pPVar8 == (PlayerASM_Instance *)0x0) {
+                                (PlayerASM_AnimSlot)uVar8);
+            if (pPVar6 == (PlayerASM_Instance *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp"
                                  ,0x142,ASSERT_TYPE_ASSERT,"(pInst)",
                                  "%s\n\tNot running an ASM instance for entity %d");
             }
-            pAVar9 = Common_Asm::Utils::GetState((ASM *)pPVar8->_padding_,(int)pPVar8->_padding_);
-            if (pAVar9 == (ASM_State *)0x0) {
+            pAVar7 = Common_Asm::Utils::GetState((ASM *)pPVar6->_padding_,(int)pPVar6->_padding_);
+            if (pAVar7 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp"
                                  ,0x145,ASSERT_TYPE_ASSERT,"(pCurState)","%s");
             }
-            uVar5 = *local_298;
-            uVar4 = BG_PlayerASM_GetAnim(param_3,(PlayerASM_AnimSlot)uVar12);
+            uVar4 = *local_298;
+            uVar3 = BG_PlayerASM_GetAnim(ps,(PlayerASM_AnimSlot)uVar8);
             local_29c = 0;
             local_288 = 0;
-            BG_PlayerASM_UnpackAnim(local_280->animSet,uVar5,&local_29c,&local_288);
+            BG_PlayerASM_UnpackAnim(local_280->animSet,uVar4,&local_29c,&local_288);
             local_2a4 = 0;
             local_284 = 0;
-            uVar5 = BG_PlayerASM_GetAnimset(param_3);
-            BG_PlayerASM_UnpackAnim(uVar5,uVar4,&local_2a4,&local_284);
-            pdVar2 = DCONST_DVARBOOL_playerasm_misprediction_handling_debug;
+            uVar4 = BG_PlayerASM_GetAnimset(ps);
+            BG_PlayerASM_UnpackAnim(uVar4,uVar3,&local_2a4,&local_284);
+            pdVar1 = DCONST_DVARBOOL_playerasm_misprediction_handling_debug;
             if (local_2a4 == local_29c) {
               this_00 = local_290;
-              if (((pAVar9->u).m_AIState)->m_PowerDownState != -1) {
-                uVar5 = BG_PlayerASM_GetAnimset(param_3);
-                pAVar11 = BG_PlayerASM_GetAnimsetByIndex(uVar5);
-                if (pAVar11 == (Animset *)0x0) {
+              if (((pAVar7->u).m_AIState)->m_PowerDownState != -1) {
+                uVar4 = BG_PlayerASM_GetAnimset(ps);
+                pAnimset = BG_PlayerASM_GetAnimsetByIndex(uVar4);
+                if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\asm\\cg_player_asm.cpp"
                                      ,0x162,ASSERT_TYPE_ASSERT,"(animset)","%s");
                 }
-                bVar3 = BG_PlayerASM_IsAnimEntryValid(pAVar11,local_2a4,local_284);
+                bVar2 = BG_PlayerASM_IsAnimEntryValid(pAnimset,local_2a4,local_284);
                 this_00 = local_290;
-                if ((bVar3) &&
-                   (bVar3 = BG_PlayerASM_IsAnimEntryValid(pAVar11,local_29c,local_288),
-                   this_00 = local_290, bVar3)) {
+                if ((bVar2) &&
+                   (bVar2 = BG_PlayerASM_IsAnimEntryValid(pAnimset,local_29c,local_288),
+                   this_00 = local_290, bVar2)) {
                   BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                            (pAVar11,local_29c,local_288,&local_270,local_248);
+                            (pAnimset,local_29c,local_288,&local_270,local_248);
                   BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-                            (pAVar11,local_2a4,local_284,&local_278,(AnimsetAnim **)&local_258);
+                            (pAnimset,local_2a4,local_284,&local_278,(AnimsetAnim **)&local_258);
                   this_00 = local_290;
                   if (local_278 != local_270) {
-                    bVar3 = Dvar_GetBool_Internal_DebugName
+                    bVar2 = Dvar_GetBool_Internal_DebugName
                                       (DCONST_DVARBOOL_playerasm_misprediction_handling_debug,
                                        "playerasm_misprediction_handling_debug");
-                    uVar5 = local_2a4;
-                    if (bVar3) {
-                      uVar4 = BG_PlayerASM_GetAnimset(param_3);
-                      sVar6 = BG_PlayerASM_GetStateNameFromIndex(uVar4,uVar5);
+                    uVar4 = local_2a4;
+                    if (bVar2) {
+                      uVar3 = BG_PlayerASM_GetAnimset(ps);
+                      sVar5 = BG_PlayerASM_GetStateNameFromIndex(uVar3,uVar4);
                       SL_ConvertToString(local_278->name);
                       SL_ConvertToString(local_270->name);
-                      SL_ConvertToString(sVar6);
+                      SL_ConvertToString(sVar5);
                       Com_PrintWarning(0x13,
                                        "PlayerASM: Misprediction handled for state \'%s\'. Predicted alias is \'%s\' but pmove rewind chose \'%s\'.\n"
                                       );
-                      pcVar14 = local_268;
+                      pcVar10 = local_268;
                     }
                     this_00 = local_290;
                     BgPlayer_Asm::RunFunction_asm_state
                               ((BgPlayer_Asm *)local_290,(ASM_Context *)&local_208,
-                               (ASM_Instance *)pPVar8,*(scr_string_t *)(pPVar8->_padding_ + 8),
-                               (int)pPVar8->_padding_,pAVar9->m_Name,
-                               (ASM_Function *)(pAVar9->u).m_AIState);
+                               (ASM_Instance *)pPVar6,*(scr_string_t *)(pPVar6->_padding_ + 8),
+                               (int)pPVar6->_padding_,pAVar7->m_Name,
+                               (ASM_Function *)(pAVar7->u).m_AIState);
                   }
                 }
               }
@@ -759,13 +760,13 @@ CgPlayer_Asm::HandleMisprediction
               Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_playerasm_misprediction_handling_debug)
               ;
               this_00 = local_290;
-              if ((pdVar2->current).enabled != false) {
-                sVar6 = BG_PlayerASM_GetStateNameFromIndex(local_280->animSet,local_29c);
-                uVar5 = local_2a4;
-                uVar4 = BG_PlayerASM_GetAnimset(param_3);
-                sVar7 = BG_PlayerASM_GetStateNameFromIndex(uVar4,uVar5);
-                SL_ConvertToString(sVar7);
-                SL_ConvertToString(sVar6);
+              if ((pdVar1->current).enabled != false) {
+                sVar5 = BG_PlayerASM_GetStateNameFromIndex(local_280->animSet,local_29c);
+                uVar4 = local_2a4;
+                uVar3 = BG_PlayerASM_GetAnimset(ps);
+                stringValue = BG_PlayerASM_GetStateNameFromIndex(uVar3,uVar4);
+                SL_ConvertToString(stringValue);
+                SL_ConvertToString(sVar5);
                 Com_PrintWarning(0x13,
                                  "PlayerASM: Misprediction not handled. Predicted state is \'%s\' but pmove rewind chose \'%s\'.\n"
                                 );
@@ -773,18 +774,17 @@ CgPlayer_Asm::HandleMisprediction
               }
             }
           }
-          pcVar14 = pcVar14 + 1;
-          uVar12 = uVar12 + 1;
-          local_268 = pcVar14;
+          pcVar10 = pcVar10 + 1;
+          uVar8 = uVar8 + 1;
+          local_268 = pcVar10;
           local_298 = local_298 + 2;
-        } while (uVar12 < 2);
-        pAVar10 = BgPlayer_Asm::GetInstance((BgPlayer_Asm *)this_00,(ASM_Context *)&local_208,iVar1)
-        ;
-        local_258.v[2] = (param_3->origin).v[2];
-        local_258._0_8_ = *(undefined8 *)&param_3->origin;
-        BgPlayer_Asm::DebugRender((BgPlayer_Asm *)this_00,pAVar10,&local_258,0);
+        } while (uVar8 < 2);
+        pInst = BgPlayer_Asm::GetInstance((BgPlayer_Asm *)this_00,(ASM_Context *)&local_208,entNum);
+        local_258.v[2] = (ps->origin).v[2];
+        local_258._0_8_ = *(undefined8 *)&ps->origin;
+        BgPlayer_Asm::DebugRender((BgPlayer_Asm *)this_00,pInst,&local_258,0);
         BgPlayer_Asm::ClearInstanceState
-                  ((BgPlayer_Asm *)this_00,(PlayerASM_Context *)&local_208,pAVar10,param_3);
+                  ((BgPlayer_Asm *)this_00,(PlayerASM_Context *)&local_208,pInst,ps);
         Sys_ProfEndNamedEvent();
       }
     }
@@ -796,7 +796,7 @@ CgPlayer_Asm::HandleMisprediction
 // 14028CB80  NotifyStateFinished  (bgame/asm/bg_player_asm.h:275)
 
 void __thiscall
-BgPlayer_Asm::NotifyStateFinished(BgPlayer_Asm *this,int param_1,scr_string_t param_2)
+BgPlayer_Asm::NotifyStateFinished(BgPlayer_Asm *this,int entNum,scr_string_t stateName)
 
 {
   return;
@@ -812,7 +812,7 @@ BgPlayer_Asm::NotifyStateFinished(BgPlayer_Asm *this,int param_1,scr_string_t pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall BgPlayer_Asm::StoreInstance(BgPlayer_Asm *this,ASM_Instance *param_1,int param_2)
+void __thiscall BgPlayer_Asm::StoreInstance(BgPlayer_Asm *this,ASM_Instance *pInst,int entNum)
 
 {
   return;
@@ -821,7 +821,7 @@ void __thiscall BgPlayer_Asm::StoreInstance(BgPlayer_Asm *this,ASM_Instance *par
 
 // 14028CB90  RemoveInstance  (bgame/asm/bg_player_asm.h:298)
 
-void __thiscall BgPlayer_Asm::RemoveInstance(BgPlayer_Asm *this,int param_1)
+void __thiscall BgPlayer_Asm::RemoveInstance(BgPlayer_Asm *this,int entNum)
 
 {
   return;
@@ -839,7 +839,7 @@ void __thiscall BgPlayer_Asm::RemoveInstance(BgPlayer_Asm *this,int param_1)
 
 void __thiscall
 BgPlayer_Asm::RunServices
-          (BgPlayer_Asm *this,ASM_Context *param_1,ASM_Instance *param_2,ASM *param_3,int param_4)
+          (BgPlayer_Asm *this,ASM_Context *context,ASM_Instance *pInst,ASM *pASM,int entNum)
 
 {
   return;

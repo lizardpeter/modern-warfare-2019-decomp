@@ -6,7 +6,7 @@
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl fast_mp_montgomery_reduce(mp_int *param_1,mp_int *param_2,uint param_3)
+int __cdecl fast_mp_montgomery_reduce(mp_int *x,mp_int *n,uint rho)
 
 {
   undefined1 auVar1 [16];
@@ -36,13 +36,13 @@ int __cdecl fast_mp_montgomery_reduce(mp_int *param_1,mp_int *param_2,uint param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_1078;
-  local_1054 = param_1->used;
-  iVar9 = param_2->used + 1;
-  local_1058 = param_3;
-  if ((iVar9 <= param_1->alloc) || (iVar9 = mp_grow(param_1,iVar9), iVar9 == 0)) {
-    uVar18 = param_1->used;
+  local_1054 = x->used;
+  iVar9 = n->used + 1;
+  local_1058 = rho;
+  if ((iVar9 <= x->alloc) || (iVar9 = mp_grow(x,iVar9), iVar9 == 0)) {
+    uVar18 = x->used;
     iVar9 = 0;
-    puVar11 = param_1->dp;
+    puVar11 = x->dp;
     puVar8 = local_1048;
     uVar15 = 0;
     if (0 < (int)uVar18) {
@@ -57,7 +57,7 @@ int __cdecl fast_mp_montgomery_reduce(mp_int *param_1,mp_int *param_2,uint param
         uVar15 = uVar18;
       } while (uVar10 != 0);
     }
-    uVar18 = param_2->used;
+    uVar18 = n->used;
     iVar2 = uVar18 * 2 + 1;
     if ((int)uVar15 < iVar2) {
       for (lVar7 = (longlong)(int)(iVar2 - uVar15); lVar7 != 0; lVar7 = lVar7 + -1) {
@@ -72,7 +72,7 @@ int __cdecl fast_mp_montgomery_reduce(mp_int *param_1,mp_int *param_2,uint param
       uVar10 = (ulonglong)uVar18;
       do {
         puVar17 = puVar17 + 1;
-        puVar6 = param_2->dp;
+        puVar6 = n->dp;
         uVar3 = puVar17[-1];
         if (0 < (int)uVar18) {
           puVar4 = puVar8;
@@ -143,7 +143,7 @@ int __cdecl fast_mp_montgomery_reduce(mp_int *param_1,mp_int *param_2,uint param
         iVar9 = iVar9 + 1;
         *puVar11 = (uint)uVar10 & 0xfffffff;
         puVar11 = puVar11 + 1;
-        uVar18 = param_2->used;
+        uVar18 = n->used;
       } while (iVar9 < (int)(uVar18 + 1));
     }
     if (iVar9 < local_1054) {
@@ -151,16 +151,16 @@ int __cdecl fast_mp_montgomery_reduce(mp_int *param_1,mp_int *param_2,uint param
         *puVar11 = 0;
         puVar11 = puVar11 + 1;
       }
-      uVar18 = param_2->used;
+      uVar18 = n->used;
     }
-    param_1->used = uVar18 + 1;
-    mp_clamp(param_1);
-    iVar9 = mp_cmp_mag(param_1,param_2);
+    x->used = uVar18 + 1;
+    mp_clamp(x);
+    iVar9 = mp_cmp_mag(x,n);
     if (iVar9 == -1) {
       iVar9 = 0;
     }
     else {
-      iVar9 = s_mp_sub(param_1,param_2,param_1);
+      iVar9 = s_mp_sub(x,n,x);
     }
   }
   return iVar9;

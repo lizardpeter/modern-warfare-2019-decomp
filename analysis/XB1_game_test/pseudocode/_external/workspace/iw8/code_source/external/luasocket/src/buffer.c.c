@@ -2,7 +2,7 @@
 
 // 1438A5000  buffer_open  (<external>/workspace/iw8/code_source/external/luasocket/src/buffer.c:35)
 
-int __cdecl buffer_open(lua_State *param_1)
+int __cdecl buffer_open(lua_State *L)
 
 {
   return 0;
@@ -11,49 +11,49 @@ int __cdecl buffer_open(lua_State *param_1)
 
 // 1438A4630  buffer_init  (<external>/workspace/iw8/code_source/external/luasocket/src/buffer.c:43)
 
-void __cdecl buffer_init(t_buffer_ *param_1,t_io_ *param_2,t_timeout_ *param_3)
+void __cdecl buffer_init(t_buffer_ *buf,t_io_ *io,t_timeout_ *tm)
 
 {
   double dVar1;
   
-  param_1->io = param_2;
-  param_1->last = 0;
-  param_1->first = 0;
-  param_1->sent = 0;
-  param_1->received = 0;
-  param_1->tm = param_3;
+  buf->io = io;
+  buf->last = 0;
+  buf->first = 0;
+  buf->sent = 0;
+  buf->received = 0;
+  buf->tm = tm;
   dVar1 = timeout_gettime();
-  param_1->birthday = dVar1;
+  buf->birthday = dVar1;
   return;
 }
 
 
 // 1438A4690  buffer_meth_getstats  (<external>/workspace/iw8/code_source/external/luasocket/src/buffer.c:54)
 
-int __cdecl buffer_meth_getstats(lua_State *param_1,t_buffer_ *param_2)
+int __cdecl buffer_meth_getstats(lua_State *L,t_buffer_ *buf)
 
 {
   double dVar1;
   
-  dVar1 = (double)(longlong)param_2->received;
-  if ((longlong)param_2->received < 0) {
+  dVar1 = (double)(longlong)buf->received;
+  if ((longlong)buf->received < 0) {
     dVar1 = dVar1 + 1.8446744073709552e+19;
   }
-  lua_pushnumber(param_1,dVar1);
-  dVar1 = (double)(longlong)param_2->sent;
-  if ((longlong)param_2->sent < 0) {
+  lua_pushnumber(L,dVar1);
+  dVar1 = (double)(longlong)buf->sent;
+  if ((longlong)buf->sent < 0) {
     dVar1 = dVar1 + 1.8446744073709552e+19;
   }
-  lua_pushnumber(param_1,dVar1);
+  lua_pushnumber(L,dVar1);
   dVar1 = timeout_gettime();
-  lua_pushnumber(param_1,dVar1 - param_2->birthday);
+  lua_pushnumber(L,dVar1 - buf->birthday);
   return 3;
 }
 
 
 // 1438A4F00  buffer_meth_setstats  (<external>/workspace/iw8/code_source/external/luasocket/src/buffer.c:64)
 
-int __cdecl buffer_meth_setstats(lua_State *param_1,t_buffer_ *param_2)
+int __cdecl buffer_meth_setstats(lua_State *L,t_buffer_ *buf)
 
 {
   int iVar1;
@@ -61,25 +61,25 @@ int __cdecl buffer_meth_setstats(lua_State *param_1,t_buffer_ *param_2)
   double dVar3;
   
   dVar2 = 1.8446744073709552e+19;
-  dVar3 = (double)(longlong)param_2->received;
-  if ((longlong)param_2->received < 0) {
+  dVar3 = (double)(longlong)buf->received;
+  if ((longlong)buf->received < 0) {
     dVar3 = dVar3 + 1.8446744073709552e+19;
   }
-  dVar3 = luaL_optnumber(param_1,2,dVar3);
-  param_2->received = (longlong)(int)dVar3;
-  dVar3 = (double)(longlong)param_2->sent;
-  if ((longlong)param_2->sent < 0) {
+  dVar3 = luaL_optnumber(L,2,dVar3);
+  buf->received = (longlong)(int)dVar3;
+  dVar3 = (double)(longlong)buf->sent;
+  if ((longlong)buf->sent < 0) {
     dVar3 = dVar3 + dVar2;
   }
-  dVar3 = luaL_optnumber(param_1,3,dVar3);
-  param_2->sent = (longlong)(int)dVar3;
-  iVar1 = lua_isnumber(param_1,4);
+  dVar3 = luaL_optnumber(L,3,dVar3);
+  buf->sent = (longlong)(int)dVar3;
+  iVar1 = lua_isnumber(L,4);
   if (iVar1 != 0) {
     dVar3 = timeout_gettime();
-    dVar2 = lua_tonumber(param_1,4);
-    param_2->birthday = dVar3 - dVar2;
+    dVar2 = lua_tonumber(L,4);
+    buf->birthday = dVar3 - dVar2;
   }
-  lua_pushnumber(param_1,1.0);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
@@ -88,7 +88,7 @@ int __cdecl buffer_meth_setstats(lua_State *param_1,t_buffer_ *param_2)
 
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl buffer_meth_send(lua_State *param_1,t_buffer_ *param_2)
+int __cdecl buffer_meth_send(lua_State *L,t_buffer_ *buf)
 
 {
   t_io_ *ptVar1;
@@ -107,16 +107,16 @@ int __cdecl buffer_meth_send(lua_State *param_1,t_buffer_ *param_2)
   ulong64 local_res18;
   char *local_res20;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(L);
   pcVar5 = (char *)0x0;
   local_res18 = 0;
   uVar4 = 0;
-  local_res20 = luaL_checklstring(param_1,2,&local_res18);
-  dVar13 = luaL_optnumber(param_1,3,1.0);
+  local_res20 = luaL_checklstring(L,2,&local_res18);
+  dVar13 = luaL_optnumber(L,3,1.0);
   iVar9 = (int)dVar13;
-  dVar13 = luaL_optnumber(param_1,4,-1.0);
+  dVar13 = luaL_optnumber(L,4,-1.0);
   iVar10 = (int)dVar13;
-  timeout_markstart(param_2->tm);
+  timeout_markstart(buf->tm);
   pcVar7 = local_res20;
   iVar11 = (int)local_res18;
   if (iVar9 < 0) {
@@ -133,9 +133,9 @@ int __cdecl buffer_meth_send(lua_State *param_1,t_buffer_ *param_2)
   }
   pcVar8 = pcVar5;
   if (iVar9 <= iVar10) {
-    ptVar1 = param_2->io;
+    ptVar1 = buf->io;
     iVar11 = (iVar10 - iVar9) + 1;
-    ptVar2 = param_2->tm;
+    ptVar2 = buf->tm;
     uVar4 = 0;
     if (iVar11 != 0) {
       do {
@@ -153,24 +153,24 @@ int __cdecl buffer_meth_send(lua_State *param_1,t_buffer_ *param_2)
         pcVar8 = pcVar8 + (longlong)local_res20;
       } while (pcVar8 < (char *)(longlong)iVar11);
     }
-    param_2->sent = (ulong64)(pcVar8 + param_2->sent);
+    buf->sent = (ulong64)(pcVar8 + buf->sent);
   }
   dVar13 = (double)(longlong)(pcVar8 + (longlong)iVar9 + -1);
   if ((longlong)(pcVar8 + (longlong)iVar9 + -1) < 0) {
     dVar13 = dVar13 + 1.8446744073709552e+19;
   }
   if (uVar4 == 0) {
-    lua_pushnumber(param_1,dVar13);
-    lua_pushnil(param_1);
-    lua_pushnil(param_1);
+    lua_pushnumber(L,dVar13);
+    lua_pushnil(L);
+    lua_pushnil(L);
   }
   else {
-    lua_pushnil(param_1);
-    pcVar7 = (*param_2->io->error)(param_2->io->ctx,uVar4);
-    lua_pushstring(param_1,pcVar7);
-    lua_pushnumber(param_1,dVar13);
+    lua_pushnil(L);
+    pcVar7 = (*buf->io->error)(buf->io->ctx,uVar4);
+    lua_pushstring(L,pcVar7);
+    lua_pushnumber(L,dVar13);
   }
-  iVar11 = lua_gettop(param_1);
+  iVar11 = lua_gettop(L);
   return iVar11 - iVar3;
 }
 
@@ -180,7 +180,7 @@ int __cdecl buffer_meth_send(lua_State *param_1,t_buffer_ *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl buffer_meth_receive(lua_State *param_1,t_buffer_ *param_2)
+int __cdecl buffer_meth_receive(lua_State *L,t_buffer_ *buf)
 
 {
   char cVar1;
@@ -193,10 +193,10 @@ int __cdecl buffer_meth_receive(lua_State *param_1,t_buffer_ *param_2)
   ulong64 uVar8;
   ulonglong uVar9;
   ulonglong uVar10;
+  ulonglong l;
   ulonglong uVar11;
-  ulonglong uVar12;
+  double dVar12;
   double dVar13;
-  double dVar14;
   undefined1 auStackY_2b8 [32];
   ulonglong local_280;
   ulong64 local_278 [2];
@@ -206,30 +206,29 @@ int __cdecl buffer_meth_receive(lua_State *param_1,t_buffer_ *param_2)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2b8;
   uVar10 = 0;
-  iVar2 = lua_gettop(param_1);
-  pcVar4 = luaL_optlstring(param_1,3,"",local_278);
-  timeout_markstart(param_2->tm);
-  luaL_buffinit(param_1,&local_268);
+  iVar2 = lua_gettop(L);
+  pcVar4 = luaL_optlstring(L,3,"",local_278);
+  timeout_markstart(buf->tm);
+  luaL_buffinit(L,&local_268);
   luaL_addlstring(&local_268,pcVar4,local_278[0]);
-  iVar3 = lua_isnumber(param_1,2);
+  iVar3 = lua_isnumber(L,2);
   if (iVar3 == 0) {
-    pcVar4 = luaL_optlstring(param_1,2,"*l",(ulong64 *)0x0);
+    pcVar4 = luaL_optlstring(L,2,"*l",(ulong64 *)0x0);
     if (*pcVar4 != '*') {
 LAB_1438a49a4:
                     /* WARNING: Subroutine does not return */
-      luaL_argerror(param_1,2,"invalid receive pattern");
+      luaL_argerror(L,2,"invalid receive pattern");
     }
     if (pcVar4[1] == 'l') {
-      uVar5 = param_2->first;
-      uVar8 = param_2->last;
+      uVar5 = buf->first;
+      uVar8 = buf->last;
       pcVar4 = local_268.p;
       do {
         iVar3 = 0;
         if (uVar8 <= uVar5) {
-          iVar3 = (*param_2->io->recv)(param_2->io->ctx,param_2->data,0x2000,&local_280,param_2->tm)
-          ;
-          param_2->last = local_280;
-          param_2->first = 0;
+          iVar3 = (*buf->io->recv)(buf->io->ctx,buf->data,0x2000,&local_280,buf->tm);
+          buf->last = local_280;
+          buf->first = 0;
           uVar5 = uVar10;
           pcVar4 = local_268.p;
           uVar8 = local_280;
@@ -237,12 +236,12 @@ LAB_1438a49a4:
         uVar7 = uVar10;
         if (uVar8 != uVar5) {
           do {
-            cVar1 = param_2->data[uVar7 + uVar5 + 0x38 + -0x38];
+            cVar1 = buf->data[uVar7 + uVar5 + 0x38 + -0x38];
             if (cVar1 == '\n') break;
             if (cVar1 != '\r') {
               if (local_50 <= pcVar4) {
                 luaL_prepbuffer(&local_268);
-                cVar1 = param_2->data[uVar7 + uVar5 + 0x38 + -0x38];
+                cVar1 = buf->data[uVar7 + uVar5 + 0x38 + -0x38];
                 pcVar4 = local_268.p;
               }
               *pcVar4 = cVar1;
@@ -252,24 +251,24 @@ LAB_1438a49a4:
             uVar7 = uVar7 + 1;
           } while (uVar7 < uVar8 - uVar5);
         }
-        uVar9 = param_2->last;
+        uVar9 = buf->last;
         if (uVar7 < uVar8 - uVar5) {
-          param_2->received = param_2->received + 1 + uVar7;
-          uVar7 = param_2->first + 1 + uVar7;
-          param_2->first = uVar7;
+          buf->received = buf->received + 1 + uVar7;
+          uVar7 = buf->first + 1 + uVar7;
+          buf->first = uVar7;
           if (uVar9 <= uVar7) {
-            param_2->last = 0;
-            param_2->first = 0;
+            buf->last = 0;
+            buf->first = 0;
           }
           break;
         }
-        param_2->received = param_2->received + uVar7;
-        uVar5 = param_2->first + uVar7;
-        param_2->first = uVar5;
+        buf->received = buf->received + uVar7;
+        uVar5 = buf->first + uVar7;
+        buf->first = uVar5;
         uVar8 = uVar9;
         if (uVar9 <= uVar5) {
-          param_2->last = 0;
-          param_2->first = 0;
+          buf->last = 0;
+          buf->first = 0;
           uVar5 = uVar10;
           uVar8 = uVar10;
         }
@@ -277,29 +276,28 @@ LAB_1438a49a4:
     }
     else {
       if (pcVar4[1] != 'a') goto LAB_1438a49a4;
-      uVar5 = param_2->first;
-      uVar8 = param_2->last;
+      uVar5 = buf->first;
+      uVar8 = buf->last;
       uVar7 = uVar10;
       do {
         iVar3 = 0;
         if (uVar8 <= uVar5) {
-          iVar3 = (*param_2->io->recv)(param_2->io->ctx,param_2->data,0x2000,&local_280,param_2->tm)
-          ;
-          param_2->last = local_280;
-          param_2->first = 0;
+          iVar3 = (*buf->io->recv)(buf->io->ctx,buf->data,0x2000,&local_280,buf->tm);
+          buf->last = local_280;
+          buf->first = 0;
           uVar5 = uVar10;
           uVar8 = local_280;
         }
         uVar8 = uVar8 - uVar5;
         uVar7 = uVar7 + uVar8;
-        luaL_addlstring(&local_268,param_2->data + uVar5,uVar8);
-        param_2->received = param_2->received + uVar8;
-        uVar5 = param_2->first + uVar8;
-        param_2->first = uVar5;
-        uVar8 = param_2->last;
-        if (param_2->last <= uVar5) {
-          param_2->last = 0;
-          param_2->first = 0;
+        luaL_addlstring(&local_268,buf->data + uVar5,uVar8);
+        buf->received = buf->received + uVar8;
+        uVar5 = buf->first + uVar8;
+        buf->first = uVar5;
+        uVar8 = buf->last;
+        if (buf->last <= uVar5) {
+          buf->last = 0;
+          buf->first = 0;
           uVar5 = uVar10;
           uVar8 = uVar10;
         }
@@ -310,73 +308,72 @@ LAB_1438a49a4:
     }
   }
   else {
-    dVar13 = lua_tonumber(param_1,2);
+    dVar12 = lua_tonumber(L,2);
     lVar6 = 0;
-    dVar14 = dVar13;
-    if ((9.223372036854776e+18 <= dVar13) &&
-       (dVar14 = dVar13 - 9.223372036854776e+18, dVar14 < 9.223372036854776e+18)) {
+    dVar13 = dVar12;
+    if ((9.223372036854776e+18 <= dVar12) &&
+       (dVar13 = dVar12 - 9.223372036854776e+18, dVar13 < 9.223372036854776e+18)) {
       lVar6 = -0x8000000000000000;
     }
-    if (dVar13 < 0.0) {
+    if (dVar12 < 0.0) {
                     /* WARNING: Subroutine does not return */
-      luaL_argerror(param_1,2,"invalid receive pattern");
+      luaL_argerror(L,2,"invalid receive pattern");
     }
-    if ((local_278[0] == 0) || (iVar3 = 0, local_278[0] < (ulonglong)((longlong)dVar14 + lVar6))) {
-      uVar5 = param_2->first;
-      uVar12 = ((longlong)dVar14 + lVar6) - local_278[0];
-      uVar7 = param_2->last;
+    if ((local_278[0] == 0) || (iVar3 = 0, local_278[0] < (ulonglong)((longlong)dVar13 + lVar6))) {
+      uVar5 = buf->first;
+      uVar11 = ((longlong)dVar13 + lVar6) - local_278[0];
+      uVar7 = buf->last;
       uVar9 = uVar10;
       do {
         iVar3 = 0;
         if (uVar7 <= uVar5) {
-          iVar3 = (*param_2->io->recv)(param_2->io->ctx,param_2->data,0x2000,&local_280,param_2->tm)
-          ;
-          param_2->last = local_280;
-          param_2->first = 0;
+          iVar3 = (*buf->io->recv)(buf->io->ctx,buf->data,0x2000,&local_280,buf->tm);
+          buf->last = local_280;
+          buf->first = 0;
           uVar7 = local_280;
           uVar5 = uVar10;
         }
-        uVar11 = uVar12 - uVar9;
-        if (uVar7 - uVar5 < uVar11) {
-          uVar11 = uVar7 - uVar5;
+        l = uVar11 - uVar9;
+        if (uVar7 - uVar5 < l) {
+          l = uVar7 - uVar5;
         }
-        luaL_addlstring(&local_268,param_2->data + uVar5,uVar11);
-        param_2->received = param_2->received + uVar11;
-        uVar5 = param_2->first + uVar11;
-        param_2->first = uVar5;
-        uVar7 = param_2->last;
-        if (param_2->last <= uVar5) {
-          param_2->last = 0;
-          param_2->first = 0;
+        luaL_addlstring(&local_268,buf->data + uVar5,l);
+        buf->received = buf->received + l;
+        uVar5 = buf->first + l;
+        buf->first = uVar5;
+        uVar7 = buf->last;
+        if (buf->last <= uVar5) {
+          buf->last = 0;
+          buf->first = 0;
           uVar7 = uVar10;
           uVar5 = uVar10;
         }
-        uVar9 = uVar9 + uVar11;
-      } while ((uVar9 < uVar12) && (iVar3 == 0));
+        uVar9 = uVar9 + l;
+      } while ((uVar9 < uVar11) && (iVar3 == 0));
     }
   }
   luaL_pushresult(&local_268);
   if (iVar3 == 0) {
-    lua_pushnil(param_1);
-    lua_pushnil(param_1);
+    lua_pushnil(L);
+    lua_pushnil(L);
   }
   else {
-    pcVar4 = (*param_2->io->error)(param_2->io->ctx,iVar3);
-    lua_pushstring(param_1,pcVar4);
-    lua_pushvalue(param_1,-2);
-    lua_pushnil(param_1);
-    lua_replace(param_1,-4);
+    pcVar4 = (*buf->io->error)(buf->io->ctx,iVar3);
+    lua_pushstring(L,pcVar4);
+    lua_pushvalue(L,-2);
+    lua_pushnil(L);
+    lua_replace(L,-4);
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(L);
   return iVar3 - iVar2;
 }
 
 
 // 1438A4670  buffer_isempty  (<external>/workspace/iw8/code_source/external/luasocket/src/buffer.c:157)
 
-int __cdecl buffer_isempty(t_buffer_ *param_1)
+int __cdecl buffer_isempty(t_buffer_ *buf)
 
 {
-  return (int)(param_1->last <= param_1->first);
+  return (int)(buf->last <= buf->first);
 }
 

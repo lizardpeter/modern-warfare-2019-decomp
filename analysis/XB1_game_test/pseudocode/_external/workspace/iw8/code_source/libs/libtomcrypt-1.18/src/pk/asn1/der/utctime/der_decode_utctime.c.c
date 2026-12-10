@@ -2,10 +2,10 @@
 
 // 1437B4480  _char_to_int  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/utctime/der_decode_utctime.c:19)
 
-int __cdecl _char_to_int(uchar param_1)
+int __cdecl _char_to_int(uchar x)
 
 {
-  switch(param_1) {
+  switch(x) {
   case '0':
     return 0;
   case '1':
@@ -37,7 +37,7 @@ int __cdecl _char_to_int(uchar param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl der_decode_utctime(uchar *param_1,ulong *param_2,ltc_utctime *param_3)
+int __cdecl der_decode_utctime(uchar *in,ulong *inlen,ltc_utctime *out)
 
 {
   byte bVar1;
@@ -45,8 +45,8 @@ int __cdecl der_decode_utctime(uchar *param_1,ulong *param_2,ltc_utctime *param_
   int iVar3;
   uint uVar4;
   ulonglong uVar5;
-  uchar uVar6;
-  uchar uVar7;
+  uchar x;
+  uchar x_00;
   undefined1 auStack_78 [32];
   undefined8 local_58;
   uchar local_50;
@@ -63,7 +63,7 @@ int __cdecl der_decode_utctime(uchar *param_1,ulong *param_2,ltc_utctime *param_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar7 = '\0';
+  x_00 = '\0';
   local_58 = 0;
   local_50 = '\0';
   uStack_4f = '\0';
@@ -76,66 +76,66 @@ int __cdecl der_decode_utctime(uchar *param_1,ulong *param_2,ltc_utctime *param_
   local_48 = 0;
   uStack_46 = 0;
   uStack_44 = 0;
-  if (((1 < *param_2) && (bVar1 = param_1[1], bVar1 < 0x20)) && (bVar1 + 2 <= *param_2)) {
+  if (((1 < *inlen) && (bVar1 = in[1], bVar1 < 0x20)) && (bVar1 + 2 <= *inlen)) {
     uVar4 = 0;
     uVar5 = 0;
     if (bVar1 != 0) {
       do {
-        iVar2 = der_ia5_value_decode((uint)param_1[(int)uVar5 + 2]);
+        iVar2 = der_ia5_value_decode((uint)in[(int)uVar5 + 2]);
         if (iVar2 == -1) {
           return 7;
         }
         uVar4 = (int)uVar5 + 1;
         *(char *)((longlong)&local_58 + uVar5) = (char)iVar2;
         uVar5 = (ulonglong)uVar4;
-      } while (uVar4 < param_1[1]);
-      uVar7 = (uchar)local_48;
+      } while (uVar4 < in[1]);
+      x_00 = (uchar)local_48;
     }
-    *param_2 = uVar4 + 2;
-    uVar6 = local_50;
+    *inlen = uVar4 + 2;
+    x = local_50;
     iVar2 = _char_to_int((uchar)local_58);
     iVar2 = iVar2 * 5;
     iVar3 = _char_to_int(local_58._1_1_);
     uVar4 = iVar3 + iVar2 * 2;
-    param_3->YY = uVar4;
+    out->YY = uVar4;
     if (uVar4 < 100) {
       iVar2 = _char_to_int(local_58._2_1_);
       iVar2 = iVar2 * 5;
       iVar3 = _char_to_int(local_58._3_1_);
       uVar4 = iVar3 + iVar2 * 2;
-      param_3->MM = uVar4;
+      out->MM = uVar4;
       if (uVar4 < 0xd) {
         iVar2 = _char_to_int(local_58._4_1_);
         iVar2 = iVar2 * 5;
         iVar3 = _char_to_int(local_58._5_1_);
         uVar4 = iVar3 + iVar2 * 2;
-        param_3->DD = uVar4;
+        out->DD = uVar4;
         if (uVar4 < 0x20) {
           iVar2 = _char_to_int(local_58._6_1_);
           iVar2 = iVar2 * 5;
           iVar3 = _char_to_int(local_58._7_1_);
           uVar4 = iVar3 + iVar2 * 2;
-          param_3->hh = uVar4;
+          out->hh = uVar4;
           if (uVar4 < 0x18) {
-            iVar2 = _char_to_int(uVar6);
+            iVar2 = _char_to_int(x);
             iVar2 = iVar2 * 5;
             iVar3 = _char_to_int(uStack_4f);
             uVar4 = iVar3 + iVar2 * 2;
-            param_3->mm = uVar4;
+            out->mm = uVar4;
             if (uVar4 < 0x3c) {
-              param_3->ss = 0;
-              param_3->off_dir = 0;
-              param_3->off_hh = 0;
-              param_3->off_mm = 0;
+              out->ss = 0;
+              out->off_dir = 0;
+              out->off_hh = 0;
+              out->off_mm = 0;
               if (uStack_4e != 'Z') {
                 if ((CONCAT13(uStack_4b,CONCAT12(uStack_4c,CONCAT11(uStack_4d,uStack_4e))) - 0x2bU &
                     0xfd) == 0) {
-                  param_3->off_dir = (uint)(uStack_4e != '+');
+                  out->off_dir = (uint)(uStack_4e != '+');
                   iVar2 = _char_to_int(uStack_4d);
                   iVar2 = iVar2 * 5;
                   iVar3 = _char_to_int(uStack_4c);
                   uVar4 = iVar3 + iVar2 * 2;
-                  param_3->off_hh = uVar4;
+                  out->off_hh = uVar4;
                   if (0x17 < uVar4) {
                     return 7;
                   }
@@ -143,14 +143,14 @@ int __cdecl der_decode_utctime(uchar *param_1,ulong *param_2,ltc_utctime *param_
                   iVar2 = iVar2 * 5;
                   iVar3 = _char_to_int(uStack_4a);
                   uVar4 = iVar3 + iVar2 * 2;
-                  param_3->off_mm = uVar4;
+                  out->off_mm = uVar4;
                 }
                 else {
                   iVar2 = _char_to_int(uStack_4e);
                   iVar2 = iVar2 * 5;
                   iVar3 = _char_to_int(uStack_4d);
                   uVar4 = iVar3 + iVar2 * 2;
-                  param_3->ss = uVar4;
+                  out->ss = uVar4;
                   if (0x3b < uVar4) {
                     return 7;
                   }
@@ -161,20 +161,20 @@ int __cdecl der_decode_utctime(uchar *param_1,ulong *param_2,ltc_utctime *param_
                       & 0xfd) != 0) {
                     return 7;
                   }
-                  param_3->off_dir = (uint)(uStack_4c != '+');
+                  out->off_dir = (uint)(uStack_4c != '+');
                   iVar2 = _char_to_int(uStack_4b);
                   iVar2 = iVar2 * 5;
                   iVar3 = _char_to_int(uStack_4a);
                   uVar4 = iVar3 + iVar2 * 2;
-                  param_3->off_hh = uVar4;
+                  out->off_hh = uVar4;
                   if (0x17 < uVar4) {
                     return 7;
                   }
                   iVar2 = _char_to_int(uStack_49);
                   iVar2 = iVar2 * 5;
-                  iVar3 = _char_to_int(uVar7);
+                  iVar3 = _char_to_int(x_00);
                   uVar4 = iVar3 + iVar2 * 2;
-                  param_3->off_mm = uVar4;
+                  out->off_mm = uVar4;
                 }
                 if (0x3b < uVar4) {
                   return 7;

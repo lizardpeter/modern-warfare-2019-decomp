@@ -2,11 +2,11 @@
 
 // 14379E2B0  error_to_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/error_to_string.c:68)
 
-char * __cdecl error_to_string(int param_1)
+char * __cdecl error_to_string(int err)
 
 {
-  if ((uint)param_1 < 0x1a) {
-    return err_2_str[param_1];
+  if ((uint)err < 0x1a) {
+    return err_2_str[err];
   }
   return "Invalid error code.";
 }

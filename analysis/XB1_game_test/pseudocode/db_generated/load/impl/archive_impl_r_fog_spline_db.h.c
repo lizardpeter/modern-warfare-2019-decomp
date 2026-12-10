@@ -17,19 +17,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140974870  Postload_Stream  (database/db_preload_inline.h:81)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_Stream(DBStreamStart param_1,void *param_2,ulong64 param_3)
+void __cdecl Postload_Stream(DBStreamStart streamStart,void *ptr,ulong64 size)
 
 {
-  if (param_1 != (param_2 != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,param_2,param_3);
+  if (streamStart != (ptr != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,ptr,size);
   }
-  if ((param_1 != NotAtStart) && (param_3 != 0)) {
-    if (0x7fffffff < param_3) {
+  if ((streamStart != NotAtStart) && (size != 0)) {
+    if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",0x62,
                          ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
     }
-    DB_IncStreamPos(param_3);
+    DB_IncStreamPos(size);
   }
   return;
 }
@@ -463,12 +463,12 @@ void __cdecl Load_ProcessStructLayout_LaserDef(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxVolumetricMask(DBStreamStart param_1)
+void __cdecl Load_GfxVolumetricMask(DBStreamStart streamStart)
 
 {
   GfxImage **ppGVar1;
   
-  Load_Stream(param_1,varGfxVolumetricMask,0x28);
+  Load_Stream(streamStart,varGfxVolumetricMask,0x28);
   ppGVar1 = varGfxImagePtr;
   varGfxImagePtr = &varGfxVolumetricMask->image;
   Load_GfxImagePtr(NotAtStart);
@@ -604,10 +604,10 @@ void __cdecl Load_ProcessStructLayout_AccessoryDefPtr(void)
 // 14096BB90  Load_GfxFogSplineData  (db_generated/load/impl/archive_impl_r_fog_spline_db.h:220)
 // global varGfxFogSplineData 148db7330 HighGlobal GfxFogSplineData * (8)
 
-void __cdecl Load_GfxFogSplineData(DBStreamStart param_1)
+void __cdecl Load_GfxFogSplineData(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGfxFogSplineData,0xc);
+  Load_Stream(streamStart,varGfxFogSplineData,0xc);
   return;
 }
 
@@ -635,21 +635,21 @@ GfxVolumetricMask * __cdecl AllocLoad_GfxVolumetricMask(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxVolumetricMaskArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxVolumetricMaskArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxImage **ppGVar1;
-  GfxVolumetricMask *pGVar2;
+  GfxVolumetricMask *ptr;
   
-  Load_Stream(param_1,varGfxVolumetricMask,param_2 * 0x28);
-  pGVar2 = varGfxVolumetricMask;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxVolumetricMask = pGVar2;
-    Load_Stream(NotAtStart,pGVar2,0x28);
+  Load_Stream(streamStart,varGfxVolumetricMask,count * 0x28);
+  ptr = varGfxVolumetricMask;
+  for (; count != 0; count = count - 1) {
+    varGfxVolumetricMask = ptr;
+    Load_Stream(NotAtStart,ptr,0x28);
     ppGVar1 = varGfxImagePtr;
     varGfxImagePtr = &varGfxVolumetricMask->image;
     Load_GfxImagePtr(NotAtStart);
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar1;
   }
   return;
@@ -666,7 +666,7 @@ void __cdecl Load_GfxVolumetricMaskArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db73c0 16 1
 // ptradd PTRSUB 148db73c0 24 1
 
-void __cdecl Load_AccessoryDef(DBStreamStart param_1)
+void __cdecl Load_AccessoryDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -674,7 +674,7 @@ void __cdecl Load_AccessoryDef(DBStreamStart param_1)
   Gesture **ppGVar3;
   
   DB_PatchMem_PushAsset(0x59,varAccessoryDef);
-  Load_Stream(param_1,varAccessoryDef,0x30);
+  Load_Stream(streamStart,varAccessoryDef,0x30);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varAccessoryDef->name;
@@ -707,13 +707,13 @@ void __cdecl Load_AccessoryDef(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxVolumetricMaskStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxVolumetricMaskStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxImage **ppGVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxVolumetricMask,0x28);
       ppGVar1 = varGfxImagePtr;
       varGfxImagePtr = &varGfxVolumetricMask->image;
@@ -741,16 +741,16 @@ void __cdecl Load_GfxVolumetricMaskStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxVolumetric(DBStreamStart param_1)
+void __cdecl Load_GfxVolumetric(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   GfxVolumetricMask *pGVar3;
-  GfxVolumetricMask *pGVar4;
-  longlong lVar5;
+  GfxVolumetricMask *ptr;
+  longlong lVar4;
   
-  Load_Stream(param_1,varGfxVolumetric,0x108);
+  Load_Stream(streamStart,varGfxVolumetric,0x108);
   ppcVar1 = varXString;
   varXString = &varGfxVolumetric->livePath;
   Load_XString(NotAtStart);
@@ -758,18 +758,18 @@ void __cdecl Load_GfxVolumetric(DBStreamStart param_1)
   varGfxVolumetricMask = varGfxVolumetric->masks;
   varXString = ppcVar1;
   Load_Stream(NotAtStart,varGfxVolumetricMask,0xa0);
-  lVar5 = 4;
-  pGVar4 = varGfxVolumetricMask;
+  lVar4 = 4;
+  ptr = varGfxVolumetricMask;
   do {
-    varGfxVolumetricMask = pGVar4;
-    Load_Stream(NotAtStart,pGVar4,0x28);
+    varGfxVolumetricMask = ptr;
+    Load_Stream(NotAtStart,ptr,0x28);
     ppGVar2 = varGfxImagePtr;
     varGfxImagePtr = &varGfxVolumetricMask->image;
     Load_GfxImagePtr(NotAtStart);
-    pGVar4 = pGVar4 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar2;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   varGfxVolumetricMask = pGVar3;
   return;
 }
@@ -799,12 +799,12 @@ GfxFogSplineData * __cdecl AllocLoad_GfxFogSplineData(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_sunflare_t(DBStreamStart param_1)
+void __cdecl Load_sunflare_t(DBStreamStart streamStart)
 
 {
   Material **ppMVar1;
   
-  Load_Stream(param_1,varsunflare_t,0x70);
+  Load_Stream(streamStart,varsunflare_t,0x70);
   ppMVar1 = varMaterialHandle;
   varMaterialHandle = &varsunflare_t->spriteMaterial;
   Load_MaterialHandle(NotAtStart);
@@ -818,10 +818,10 @@ void __cdecl Load_sunflare_t(DBStreamStart param_1)
 // 14096BBB0  Load_GfxFogSplineDataArray  (db_generated/load/impl/archive_impl_r_fog_spline_db.h:308)
 // global varGfxFogSplineData 148db7330 HighGlobal GfxFogSplineData * (8)
 
-void __cdecl Load_GfxFogSplineDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxFogSplineDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGfxFogSplineData,param_2 * 0xc);
+  Load_Stream(streamStart,varGfxFogSplineData,count * 0xc);
   return;
 }
 
@@ -845,11 +845,11 @@ GfxVolumetric * __cdecl AllocLoad_GfxVolumetric(void)
 // global varGfxFogSplineData unique:1000007c HighGlobal GfxFogSplineData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GfxFogSplineDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxFogSplineDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxFogSplineData,0xc);
       varGfxFogSplineData = (GfxFogSplineData *)g_streamPosGlob.pos;
     }
@@ -873,21 +873,21 @@ void __cdecl Load_GfxFogSplineDataStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxVolumetricArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxVolumetricArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   GfxVolumetricMask *pGVar3;
-  GfxVolumetricMask *pGVar4;
-  GfxVolumetric *pGVar5;
-  longlong lVar6;
+  GfxVolumetricMask *ptr;
+  GfxVolumetric *ptr_00;
+  longlong lVar4;
   
-  Load_Stream(param_1,varGfxVolumetric,param_2 * 0x108);
-  pGVar5 = varGfxVolumetric;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxVolumetric = pGVar5;
-    Load_Stream(NotAtStart,pGVar5,0x108);
+  Load_Stream(streamStart,varGfxVolumetric,count * 0x108);
+  ptr_00 = varGfxVolumetric;
+  for (; count != 0; count = count - 1) {
+    varGfxVolumetric = ptr_00;
+    Load_Stream(NotAtStart,ptr_00,0x108);
     ppcVar1 = varXString;
     varXString = &varGfxVolumetric->livePath;
     Load_XString(NotAtStart);
@@ -895,19 +895,19 @@ void __cdecl Load_GfxVolumetricArray(DBStreamStart param_1,ulong64 param_2)
     varGfxVolumetricMask = varGfxVolumetric->masks;
     varXString = ppcVar1;
     Load_Stream(NotAtStart,varGfxVolumetricMask,0xa0);
-    lVar6 = 4;
-    pGVar4 = varGfxVolumetricMask;
+    lVar4 = 4;
+    ptr = varGfxVolumetricMask;
     do {
-      varGfxVolumetricMask = pGVar4;
-      Load_Stream(NotAtStart,pGVar4,0x28);
+      varGfxVolumetricMask = ptr;
+      Load_Stream(NotAtStart,ptr,0x28);
       ppGVar2 = varGfxImagePtr;
       varGfxImagePtr = &varGfxVolumetricMask->image;
       Load_GfxImagePtr(NotAtStart);
-      pGVar4 = pGVar4 + 1;
-      lVar6 = lVar6 + -1;
+      ptr = ptr + 1;
+      lVar4 = lVar4 + -1;
       varGfxImagePtr = ppGVar2;
-    } while (lVar6 != 0);
-    pGVar5 = pGVar5 + 1;
+    } while (lVar4 != 0);
+    ptr_00 = ptr_00 + 1;
     varGfxVolumetricMask = pGVar3;
   }
   return;
@@ -924,14 +924,14 @@ void __cdecl Load_GfxVolumetricArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxFogSpline(DBStreamStart param_1)
+void __cdecl Load_GfxFogSpline(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
   DB_PatchMem_PushAsset(0x21,varGfxFogSpline);
-  Load_Stream(param_1,varGfxFogSpline,0x20);
+  Load_Stream(streamStart,varGfxFogSpline,0x20);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varGfxFogSpline->name;
@@ -960,17 +960,17 @@ void __cdecl Load_GfxFogSpline(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxVolumetricStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxVolumetricStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   GfxVolumetricMask *pGVar3;
-  GfxVolumetricMask *pGVar4;
-  longlong lVar5;
+  GfxVolumetricMask *ptr;
+  longlong lVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxVolumetric,0x108);
       ppcVar1 = varXString;
       varXString = &varGfxVolumetric->livePath;
@@ -979,18 +979,18 @@ void __cdecl Load_GfxVolumetricStream(DBStreamStart param_1,ulong64 param_2)
       varGfxVolumetricMask = varGfxVolumetric->masks;
       varXString = ppcVar1;
       Load_Stream(NotAtStart,varGfxVolumetricMask,0xa0);
-      lVar5 = 4;
-      pGVar4 = varGfxVolumetricMask;
+      lVar4 = 4;
+      ptr = varGfxVolumetricMask;
       do {
-        varGfxVolumetricMask = pGVar4;
-        Load_Stream(NotAtStart,pGVar4,0x28);
+        varGfxVolumetricMask = ptr;
+        Load_Stream(NotAtStart,ptr,0x28);
         ppGVar2 = varGfxImagePtr;
         varGfxImagePtr = &varGfxVolumetricMask->image;
         Load_GfxImagePtr(NotAtStart);
-        pGVar4 = pGVar4 + 1;
-        lVar5 = lVar5 + -1;
+        ptr = ptr + 1;
+        lVar4 = lVar4 + -1;
         varGfxImagePtr = ppGVar2;
-      } while (lVar5 != 0);
+      } while (lVar4 != 0);
       varGfxVolumetric = (GfxVolumetric *)g_streamPosGlob.pos;
       varGfxVolumetricMask = pGVar3;
     }
@@ -1014,7 +1014,7 @@ void __cdecl Load_GfxVolumetricStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxWorldVolumetrics(DBStreamStart param_1)
+void __cdecl Load_GfxWorldVolumetrics(DBStreamStart streamStart)
 
 {
   GfxImage **ppGVar1;
@@ -1023,7 +1023,7 @@ void __cdecl Load_GfxWorldVolumetrics(DBStreamStart param_1)
   GfxVolumetric *pGVar4;
   ulonglong uVar5;
   
-  Load_Stream(param_1,varGfxWorldVolumetrics,0x18);
+  Load_Stream(streamStart,varGfxWorldVolumetrics,0x18);
   pGVar3 = varGfxWorldVolumetrics;
   pGVar2 = varGfxVolumetric;
   if (varGfxWorldVolumetrics->volumetrics != (GfxVolumetric *)0x0) {
@@ -1094,7 +1094,7 @@ void __cdecl Load_ProcessStructLayout_CamoPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_Camo(DBStreamStart param_1)
+void __cdecl Load_Camo(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -1104,7 +1104,7 @@ void __cdecl Load_Camo(DBStreamStart param_1)
   Camo *pCVar5;
   
   DB_PatchMem_PushAsset(0x5f,varCamo);
-  Load_Stream(param_1,varCamo,0xb8);
+  Load_Stream(streamStart,varCamo,0xb8);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varCamo->name;
@@ -1178,7 +1178,7 @@ void __cdecl Load_ProcessStructLayout_LaserDefPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_LaserDef(DBStreamStart param_1)
+void __cdecl Load_LaserDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -1186,7 +1186,7 @@ void __cdecl Load_LaserDef(DBStreamStart param_1)
   FxCombinedDef *pFVar3;
   
   DB_PatchMem_PushAsset(0x40,varLaserDef);
-  Load_Stream(param_1,varLaserDef,0xa8);
+  Load_Stream(streamStart,varLaserDef,0xa8);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varLaserDef->name;
@@ -1252,21 +1252,21 @@ GfxFogSpline * __cdecl AllocLoad_GfxFogSpline(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxWorldVolumetricsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxWorldVolumetricsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxImage **ppGVar1;
   GfxVolumetric *pGVar2;
   GfxWorldVolumetrics *pGVar3;
   GfxVolumetric *pGVar4;
-  GfxWorldVolumetrics *pGVar5;
-  ulonglong uVar6;
+  GfxWorldVolumetrics *ptr;
+  ulonglong uVar5;
   
-  Load_Stream(param_1,varGfxWorldVolumetrics,param_2 * 0x18);
-  pGVar5 = varGfxWorldVolumetrics;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxWorldVolumetrics = pGVar5;
-    Load_Stream(NotAtStart,pGVar5,0x18);
+  Load_Stream(streamStart,varGfxWorldVolumetrics,count * 0x18);
+  ptr = varGfxWorldVolumetrics;
+  for (; count != 0; count = count - 1) {
+    varGfxWorldVolumetrics = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     pGVar3 = varGfxWorldVolumetrics;
     pGVar2 = varGfxVolumetric;
     if (varGfxWorldVolumetrics->volumetrics != (GfxVolumetric *)0x0) {
@@ -1274,10 +1274,10 @@ void __cdecl Load_GfxWorldVolumetricsArray(DBStreamStart param_1,ulong64 param_2
       DB_CheckCanIncStreamPos(0);
       pGVar3->volumetrics = (GfxVolumetric *)g_streamPosGlob.pos;
       varGfxVolumetric = (GfxVolumetric *)g_streamPosGlob.pos;
-      uVar6 = (ulonglong)varGfxWorldVolumetrics->volumetricCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x108);
+      uVar5 = (ulonglong)varGfxWorldVolumetrics->volumetricCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar5 * 0x108);
       pGVar4 = varGfxVolumetric;
-      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+      for (; uVar5 != 0; uVar5 = uVar5 - 1) {
         varGfxVolumetric = pGVar4;
         Load_GfxVolumetric(NotAtStart);
         pGVar4 = pGVar4 + 1;
@@ -1287,7 +1287,7 @@ void __cdecl Load_GfxWorldVolumetricsArray(DBStreamStart param_1,ulong64 param_2
     varGfxImagePtr = &varGfxWorldVolumetrics->volumetricMaskAtlasImage;
     varGfxVolumetric = pGVar2;
     Load_GfxImagePtr(NotAtStart);
-    pGVar5 = pGVar5 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar1;
   }
   return;
@@ -1316,18 +1316,18 @@ AccessoryDef * __cdecl AllocLoad_AccessoryDef(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxFogSplineArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxFogSplineArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
-  GfxFogSpline *pGVar3;
+  GfxFogSpline *data;
   
-  Load_Stream(param_1,varGfxFogSpline,param_2 << 5);
-  pGVar3 = varGfxFogSpline;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxFogSpline = pGVar3;
-    DB_PatchMem_PushAsset(0x21,pGVar3);
+  Load_Stream(streamStart,varGfxFogSpline,count << 5);
+  data = varGfxFogSpline;
+  for (; count != 0; count = count - 1) {
+    varGfxFogSpline = data;
+    DB_PatchMem_PushAsset(0x21,data);
     Load_Stream(NotAtStart,varGfxFogSpline,0x20);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -1340,7 +1340,7 @@ void __cdecl Load_GfxFogSplineArray(DBStreamStart param_1,ulong64 param_2)
     varGfxImagePtr = ppGVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pGVar3 = pGVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -1356,19 +1356,19 @@ void __cdecl Load_GfxFogSplineArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db73c0 16 1
 // ptradd PTRSUB 148db73c0 24 1
 
-void __cdecl Load_AccessoryDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AccessoryDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   Gesture **ppGVar3;
-  AccessoryDef *pAVar4;
+  AccessoryDef *data;
   
-  Load_Stream(param_1,varAccessoryDef,param_2 * 0x30);
-  pAVar4 = varAccessoryDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varAccessoryDef = pAVar4;
-    DB_PatchMem_PushAsset(0x59,pAVar4);
+  Load_Stream(streamStart,varAccessoryDef,count * 0x30);
+  data = varAccessoryDef;
+  for (; count != 0; count = count - 1) {
+    varAccessoryDef = data;
+    DB_PatchMem_PushAsset(0x59,data);
     Load_Stream(NotAtStart,varAccessoryDef,0x30);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -1389,7 +1389,7 @@ void __cdecl Load_AccessoryDefArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pAVar4 = pAVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -1407,7 +1407,7 @@ void __cdecl Load_AccessoryDefArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxWorldVolumetricsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxWorldVolumetricsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxImage **ppGVar1;
@@ -1416,12 +1416,12 @@ void __cdecl Load_GfxWorldVolumetricsStream(DBStreamStart param_1,ulong64 param_
   GfxVolumetric *pGVar4;
   ulonglong uVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_volumetric_db.h"
                        ,0x1cb,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varGfxWorldVolumetrics,0x18);
     pGVar3 = varGfxWorldVolumetrics;
     pGVar2 = varGfxVolumetric;
@@ -1461,14 +1461,14 @@ void __cdecl Load_GfxWorldVolumetricsStream(DBStreamStart param_1,ulong64 param_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxFogSplineStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxFogSplineStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x21,varGfxFogSpline);
       Load_Stream(AtStart,varGfxFogSpline,0x20);
       DB_PushStreamPos(8);
@@ -1503,15 +1503,15 @@ void __cdecl Load_GfxFogSplineStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db73c0 16 1
 // ptradd PTRSUB 148db73c0 24 1
 
-void __cdecl Load_AccessoryDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AccessoryDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   Gesture **ppGVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x59,varAccessoryDef);
       Load_Stream(AtStart,varAccessoryDef,0x30);
       DB_PushStreamPos(8);
@@ -1552,15 +1552,15 @@ void __cdecl Load_AccessoryDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxVolumetricMask(DBStreamStart param_1)
+void __cdecl Postload_GfxVolumetricMask(DBStreamStart streamStart)
 
 {
   GfxImage **ppGVar1;
   
-  if (param_1 != (varGfxVolumetricMask != (GfxVolumetricMask *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxVolumetricMask,0x28);
+  if (streamStart != (varGfxVolumetricMask != (GfxVolumetricMask *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxVolumetricMask,0x28);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x28);
   }
   ppGVar1 = varGfxImagePtr;
@@ -1579,17 +1579,17 @@ void __cdecl Postload_GfxVolumetricMask(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxFogSplinePtr(DBStreamStart param_1)
+void __cdecl Load_GfxFogSplinePtr(DBStreamStart streamStart)
 
 {
   GfxFogSpline *pGVar1;
   GfxFogSpline *pGVar2;
-  GfxFogSpline **ppGVar3;
-  uchar *puVar4;
+  GfxFogSpline **fogSpline;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varGfxFogSplinePtr,8);
+  Load_Stream(streamStart,varGfxFogSplinePtr,8);
   DB_PushStreamPos(1);
-  ppGVar3 = varGfxFogSplinePtr;
+  fogSpline = varGfxFogSplinePtr;
   pGVar1 = *varGfxFogSplinePtr;
   if (pGVar1 != (GfxFogSpline *)0x0) {
     if (pGVar1 == (GfxFogSpline *)0xffffffffffffffff) {
@@ -1604,17 +1604,17 @@ void __cdecl Load_GfxFogSplinePtr(DBStreamStart param_1)
     pGVar2 = varGfxFogSpline;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppGVar3 = (GfxFogSpline *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *fogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
     varGfxFogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
     if (pGVar1 == (GfxFogSpline *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_GfxFogSpline(AtStart);
-    Load_FogSplineAsset(ppGVar3);
+    Load_FogSplineAsset(fogSpline);
     varGfxFogSpline = pGVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(GfxFogSpline **)puVar4 = *ppGVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(GfxFogSpline **)puVar3 = *fogSpline;
     }
     if (pGVar1 == (GfxFogSpline *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -1630,17 +1630,17 @@ void __cdecl Load_GfxFogSplinePtr(DBStreamStart param_1)
 // global varAccessoryDef 148db73c0 HighGlobal AccessoryDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_AccessoryDefPtr(DBStreamStart param_1)
+void __cdecl Load_AccessoryDefPtr(DBStreamStart streamStart)
 
 {
   AccessoryDef *pAVar1;
   AccessoryDef *pAVar2;
-  AccessoryDef **ppAVar3;
-  uchar *puVar4;
+  AccessoryDef **accessoryDefAsset;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varAccessoryDefPtr,8);
+  Load_Stream(streamStart,varAccessoryDefPtr,8);
   DB_PushStreamPos(1);
-  ppAVar3 = varAccessoryDefPtr;
+  accessoryDefAsset = varAccessoryDefPtr;
   pAVar1 = *varAccessoryDefPtr;
   if (pAVar1 != (AccessoryDef *)0x0) {
     if (pAVar1 == (AccessoryDef *)0xffffffffffffffff) {
@@ -1655,17 +1655,17 @@ void __cdecl Load_AccessoryDefPtr(DBStreamStart param_1)
     pAVar2 = varAccessoryDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppAVar3 = (AccessoryDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *accessoryDefAsset = (AccessoryDef *)g_streamPosGlob.pos;
     varAccessoryDef = (AccessoryDef *)g_streamPosGlob.pos;
     if (pAVar1 == (AccessoryDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_AccessoryDef(AtStart);
-    Load_AccessoryDefAsset(ppAVar3);
+    Load_AccessoryDefAsset(accessoryDefAsset);
     varAccessoryDef = pAVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(AccessoryDef **)puVar4 = *ppAVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(AccessoryDef **)puVar3 = *accessoryDefAsset;
     }
     if (pAVar1 == (AccessoryDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -1700,23 +1700,23 @@ GfxVolumetricMask * __cdecl AllocPostload_GfxVolumetricMask(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxVolumetricMaskArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxVolumetricMaskArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxImage **ppGVar1;
-  GfxVolumetricMask *pGVar2;
+  GfxVolumetricMask *ptr;
   
-  Postload_Stream(param_1,varGfxVolumetricMask,param_2 * 0x28);
-  pGVar2 = varGfxVolumetricMask;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxVolumetricMask = pGVar2;
-    if (pGVar2 == (GfxVolumetricMask *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar2,0x28);
+  Postload_Stream(streamStart,varGfxVolumetricMask,count * 0x28);
+  ptr = varGfxVolumetricMask;
+  for (; count != 0; count = count - 1) {
+    varGfxVolumetricMask = ptr;
+    if (ptr == (GfxVolumetricMask *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x28);
     }
     ppGVar1 = varGfxImagePtr;
     varGfxImagePtr = &varGfxVolumetricMask->image;
     Postload_GfxImagePtr(NotAtStart);
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar1;
   }
   return;
@@ -1733,18 +1733,18 @@ void __cdecl Postload_GfxVolumetricMaskArray(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxVolumetricMaskStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxVolumetricMaskStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxImage **ppGVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_volumetric_db.h"
                        ,0x218,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxVolumetricMask != (GfxVolumetricMask *)g_streamPosGlob.pos) {
@@ -1756,7 +1756,7 @@ void __cdecl Postload_GfxVolumetricMaskStream(DBStreamStart param_1,ulong64 para
     varGfxImagePtr = &varGfxVolumetricMask->image;
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x28;
     Postload_GfxImagePtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxVolumetricMask = (GfxVolumetricMask *)g_streamPosGlob.pos;
     varGfxImagePtr = ppGVar1;
   }
@@ -1779,19 +1779,19 @@ void __cdecl Postload_GfxVolumetricMaskStream(DBStreamStart param_1,ulong64 para
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxVolumetric(DBStreamStart param_1)
+void __cdecl Postload_GfxVolumetric(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   GfxVolumetricMask *pGVar3;
   longlong lVar4;
-  GfxVolumetricMask *pGVar5;
+  GfxVolumetricMask *ptr;
   
-  if (param_1 != (varGfxVolumetric != (GfxVolumetric *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxVolumetric,0x108);
+  if (streamStart != (varGfxVolumetric != (GfxVolumetric *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxVolumetric,0x108);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x108);
   }
   ppcVar1 = varXString;
@@ -1799,22 +1799,22 @@ void __cdecl Postload_GfxVolumetric(DBStreamStart param_1)
   Postload_XString(NotAtStart);
   pGVar3 = varGfxVolumetricMask;
   varGfxVolumetricMask = varGfxVolumetric->masks;
-  pGVar5 = varGfxVolumetricMask;
+  ptr = varGfxVolumetricMask;
   varXString = ppcVar1;
   if (varGfxVolumetricMask == (GfxVolumetricMask *)g_streamPosGlob.pos) {
     DB_PatchMem_ValidatePostloadStream(NotAtStart,varGfxVolumetricMask,0xa0);
-    pGVar5 = varGfxVolumetricMask;
+    ptr = varGfxVolumetricMask;
   }
   lVar4 = 4;
   do {
-    varGfxVolumetricMask = pGVar5;
-    if (pGVar5 == (GfxVolumetricMask *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar5,0x28);
+    varGfxVolumetricMask = ptr;
+    if (ptr == (GfxVolumetricMask *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x28);
     }
     ppGVar2 = varGfxImagePtr;
     varGfxImagePtr = &varGfxVolumetricMask->image;
     Postload_GfxImagePtr(NotAtStart);
-    pGVar5 = pGVar5 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar2;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
@@ -1858,25 +1858,25 @@ AccessoryDef ** __cdecl AllocLoad_AccessoryDefPtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxFogSplinePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxFogSplinePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxFogSpline *pGVar1;
   GfxFogSpline *pGVar2;
-  GfxFogSpline **ppGVar3;
-  uchar *puVar4;
-  GfxFogSpline **ppGVar5;
+  GfxFogSpline **fogSpline;
+  uchar *puVar3;
+  GfxFogSpline **ptr;
   
-  Load_Stream(param_1,varGfxFogSplinePtr,param_2 * 8);
-  ppGVar5 = varGfxFogSplinePtr;
+  Load_Stream(streamStart,varGfxFogSplinePtr,count * 8);
+  ptr = varGfxFogSplinePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varGfxFogSplinePtr = ppGVar5;
-    Load_Stream(NotAtStart,ppGVar5,8);
+    varGfxFogSplinePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppGVar3 = varGfxFogSplinePtr;
+    fogSpline = varGfxFogSplinePtr;
     pGVar1 = *varGfxFogSplinePtr;
     if (pGVar1 != (GfxFogSpline *)0x0) {
       if (pGVar1 == (GfxFogSpline *)0xffffffffffffffff) {
@@ -1890,17 +1890,17 @@ void __cdecl Load_GfxFogSplinePtrArray(DBStreamStart param_1,ulong64 param_2)
       pGVar2 = varGfxFogSpline;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppGVar3 = (GfxFogSpline *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *fogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
       varGfxFogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
       if (pGVar1 == (GfxFogSpline *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_GfxFogSpline(AtStart);
-      Load_FogSplineAsset(ppGVar3);
+      Load_FogSplineAsset(fogSpline);
       varGfxFogSpline = pGVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(GfxFogSpline **)puVar4 = *ppGVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(GfxFogSpline **)puVar3 = *fogSpline;
       }
       if (pGVar1 == (GfxFogSpline *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -1908,8 +1908,8 @@ void __cdecl Load_GfxFogSplinePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14096beb6:
     DB_PopStreamPos();
-    ppGVar5 = ppGVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -1919,25 +1919,25 @@ LAB_14096beb6:
 // global varAccessoryDef 148db73c0 HighGlobal AccessoryDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_AccessoryDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AccessoryDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AccessoryDef *pAVar1;
   AccessoryDef *pAVar2;
-  AccessoryDef **ppAVar3;
-  uchar *puVar4;
-  AccessoryDef **ppAVar5;
+  AccessoryDef **accessoryDefAsset;
+  uchar *puVar3;
+  AccessoryDef **ptr;
   
-  Load_Stream(param_1,varAccessoryDefPtr,param_2 * 8);
-  ppAVar5 = varAccessoryDefPtr;
+  Load_Stream(streamStart,varAccessoryDefPtr,count * 8);
+  ptr = varAccessoryDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varAccessoryDefPtr = ppAVar5;
-    Load_Stream(NotAtStart,ppAVar5,8);
+    varAccessoryDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppAVar3 = varAccessoryDefPtr;
+    accessoryDefAsset = varAccessoryDefPtr;
     pAVar1 = *varAccessoryDefPtr;
     if (pAVar1 != (AccessoryDef *)0x0) {
       if (pAVar1 == (AccessoryDef *)0xffffffffffffffff) {
@@ -1951,17 +1951,17 @@ void __cdecl Load_AccessoryDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       pAVar2 = varAccessoryDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppAVar3 = (AccessoryDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *accessoryDefAsset = (AccessoryDef *)g_streamPosGlob.pos;
       varAccessoryDef = (AccessoryDef *)g_streamPosGlob.pos;
       if (pAVar1 == (AccessoryDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_AccessoryDef(AtStart);
-      Load_AccessoryDefAsset(ppAVar3);
+      Load_AccessoryDefAsset(accessoryDefAsset);
       varAccessoryDef = pAVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(AccessoryDef **)puVar4 = *ppAVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(AccessoryDef **)puVar3 = *accessoryDefAsset;
       }
       if (pAVar1 == (AccessoryDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -1969,8 +1969,8 @@ void __cdecl Load_AccessoryDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14096abf6:
     DB_PopStreamPos();
-    ppAVar5 = ppAVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -1983,26 +1983,26 @@ LAB_14096abf6:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxFogSplinePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxFogSplinePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxFogSpline *pGVar1;
   GfxFogSpline *pGVar2;
-  GfxFogSpline **ppGVar3;
-  uchar *puVar4;
+  GfxFogSpline **fogSpline;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_fog_spline_db.h"
                        ,0x24b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varGfxFogSplinePtr,8);
     DB_PushStreamPos(1);
-    ppGVar3 = varGfxFogSplinePtr;
+    fogSpline = varGfxFogSplinePtr;
     pGVar1 = *varGfxFogSplinePtr;
     if (pGVar1 != (GfxFogSpline *)0x0) {
       if (pGVar1 == (GfxFogSpline *)0xffffffffffffffff) {
@@ -2016,17 +2016,17 @@ void __cdecl Load_GfxFogSplinePtrStream(DBStreamStart param_1,ulong64 param_2)
       pGVar2 = varGfxFogSpline;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppGVar3 = (GfxFogSpline *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *fogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
       varGfxFogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
       if (pGVar1 == (GfxFogSpline *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_GfxFogSpline(AtStart);
-      Load_FogSplineAsset(ppGVar3);
+      Load_FogSplineAsset(fogSpline);
       varGfxFogSpline = pGVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(GfxFogSpline **)puVar4 = *ppGVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(GfxFogSpline **)puVar3 = *fogSpline;
       }
       if (pGVar1 == (GfxFogSpline *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -2034,7 +2034,7 @@ void __cdecl Load_GfxFogSplinePtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14096c063:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxFogSplinePtr = (GfxFogSpline **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -2045,26 +2045,26 @@ LAB_14096c063:
 // global varAccessoryDef 148db73c0 HighGlobal AccessoryDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_AccessoryDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AccessoryDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   AccessoryDef *pAVar1;
   AccessoryDef *pAVar2;
-  AccessoryDef **ppAVar3;
-  uchar *puVar4;
+  AccessoryDef **accessoryDefAsset;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_accessory_db.h"
                        ,0x253,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varAccessoryDefPtr,8);
     DB_PushStreamPos(1);
-    ppAVar3 = varAccessoryDefPtr;
+    accessoryDefAsset = varAccessoryDefPtr;
     pAVar1 = *varAccessoryDefPtr;
     if (pAVar1 != (AccessoryDef *)0x0) {
       if (pAVar1 == (AccessoryDef *)0xffffffffffffffff) {
@@ -2078,17 +2078,17 @@ void __cdecl Load_AccessoryDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pAVar2 = varAccessoryDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppAVar3 = (AccessoryDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *accessoryDefAsset = (AccessoryDef *)g_streamPosGlob.pos;
       varAccessoryDef = (AccessoryDef *)g_streamPosGlob.pos;
       if (pAVar1 == (AccessoryDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_AccessoryDef(AtStart);
-      Load_AccessoryDefAsset(ppAVar3);
+      Load_AccessoryDefAsset(accessoryDefAsset);
       varAccessoryDef = pAVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(AccessoryDef **)puVar4 = *ppAVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(AccessoryDef **)puVar3 = *accessoryDefAsset;
       }
       if (pAVar1 == (AccessoryDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -2096,7 +2096,7 @@ void __cdecl Load_AccessoryDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14096ada3:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAccessoryDefPtr = (AccessoryDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -2106,13 +2106,13 @@ LAB_14096ada3:
 // global varGfxFogSplineData 148db7330 HighGlobal GfxFogSplineData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_GfxFogSplineData(DBStreamStart param_1)
+void __cdecl Postload_GfxFogSplineData(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varGfxFogSplineData != (GfxFogSplineData *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxFogSplineData,0xc);
+  if (streamStart != (varGfxFogSplineData != (GfxFogSplineData *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxFogSplineData,0xc);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0xc);
     return;
   }
@@ -2146,7 +2146,7 @@ GfxVolumetric * __cdecl AllocPostload_GfxVolumetric(void)
 // ptradd PTRSUB 148db73c0 16 1
 // ptradd PTRSUB 148db73c0 24 1
 
-void __cdecl Postload_AccessoryDef(DBStreamStart param_1)
+void __cdecl Postload_AccessoryDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -2154,10 +2154,10 @@ void __cdecl Postload_AccessoryDef(DBStreamStart param_1)
   Gesture **ppGVar3;
   
   DB_PatchMem_PostLoad_PushAsset(0x59,varAccessoryDef);
-  if (param_1 != (varAccessoryDef != (AccessoryDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varAccessoryDef,0x30);
+  if (streamStart != (varAccessoryDef != (AccessoryDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varAccessoryDef,0x30);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x30);
   }
   DB_PushStreamPos(8);
@@ -2189,14 +2189,14 @@ void __cdecl Postload_AccessoryDef(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxVolumetricArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxVolumetricArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxVolumetric *pGVar1;
   
-  Postload_Stream(param_1,varGfxVolumetric,param_2 * 0x108);
+  Postload_Stream(streamStart,varGfxVolumetric,count * 0x108);
   pGVar1 = varGfxVolumetric;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varGfxVolumetric = pGVar1;
     Postload_GfxVolumetric(NotAtStart);
     pGVar1 = pGVar1 + 1;
@@ -2219,22 +2219,22 @@ void __cdecl Postload_GfxVolumetricArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxVolumetricStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxVolumetricStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   GfxVolumetricMask *pGVar3;
-  GfxVolumetricMask *pGVar4;
-  longlong lVar5;
+  GfxVolumetricMask *ptr;
+  longlong lVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_volumetric_db.h"
                        ,0x27b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxVolumetric != (GfxVolumetric *)g_streamPosGlob.pos) {
@@ -2248,26 +2248,26 @@ void __cdecl Postload_GfxVolumetricStream(DBStreamStart param_1,ulong64 param_2)
     Postload_XString(NotAtStart);
     pGVar3 = varGfxVolumetricMask;
     varGfxVolumetricMask = varGfxVolumetric->masks;
-    pGVar4 = varGfxVolumetricMask;
+    ptr = varGfxVolumetricMask;
     varXString = ppcVar1;
     if (varGfxVolumetricMask == (GfxVolumetricMask *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varGfxVolumetricMask,0xa0);
-      pGVar4 = varGfxVolumetricMask;
+      ptr = varGfxVolumetricMask;
     }
-    lVar5 = 4;
+    lVar4 = 4;
     do {
-      varGfxVolumetricMask = pGVar4;
-      if (pGVar4 == (GfxVolumetricMask *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar4,0x28);
+      varGfxVolumetricMask = ptr;
+      if (ptr == (GfxVolumetricMask *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x28);
       }
       ppGVar2 = varGfxImagePtr;
       varGfxImagePtr = &varGfxVolumetricMask->image;
       Postload_GfxImagePtr(NotAtStart);
-      pGVar4 = pGVar4 + 1;
-      lVar5 = lVar5 + -1;
+      ptr = ptr + 1;
+      lVar4 = lVar4 + -1;
       varGfxImagePtr = ppGVar2;
-    } while (lVar5 != 0);
-    param_2 = param_2 - 1;
+    } while (lVar4 != 0);
+    count = count - 1;
     varGfxVolumetric = (GfxVolumetric *)g_streamPosGlob.pos;
     varGfxVolumetricMask = pGVar3;
   }
@@ -2289,20 +2289,20 @@ void __cdecl Postload_GfxVolumetricStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxWorldVolumetrics(DBStreamStart param_1)
+void __cdecl Postload_GfxWorldVolumetrics(DBStreamStart streamStart)
 
 {
   GfxVolumetric *pGVar1;
   GfxImage **ppGVar2;
   GfxVolumetric *pGVar3;
   GfxWorldVolumetrics *pGVar4;
-  ulong64 uVar5;
-  ulonglong uVar6;
+  ulong64 size;
+  ulonglong uVar5;
   
-  if (param_1 != (varGfxWorldVolumetrics != (GfxWorldVolumetrics *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxWorldVolumetrics,0x18);
+  if (streamStart != (varGfxWorldVolumetrics != (GfxWorldVolumetrics *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxWorldVolumetrics,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   pGVar4 = varGfxWorldVolumetrics;
@@ -2312,19 +2312,19 @@ void __cdecl Postload_GfxWorldVolumetrics(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pGVar4->volumetrics = (GfxVolumetric *)g_streamPosGlob.pos;
     varGfxVolumetric = (GfxVolumetric *)g_streamPosGlob.pos;
-    uVar6 = (ulonglong)varGfxWorldVolumetrics->volumetricCount;
-    uVar5 = uVar6 * 0x108;
+    uVar5 = (ulonglong)varGfxWorldVolumetrics->volumetricCount;
+    size = uVar5 * 0x108;
     pGVar1 = (GfxVolumetric *)g_streamPosGlob.pos;
-    if (uVar5 != 0) {
-      if (0x7fffffff < uVar5) {
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar5);
+      DB_IncStreamPos(size);
       pGVar1 = varGfxVolumetric;
     }
-    for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+    for (; uVar5 != 0; uVar5 = uVar5 - 1) {
       varGfxVolumetric = pGVar1;
       Postload_GfxVolumetric(NotAtStart);
       pGVar1 = pGVar1 + 1;
@@ -2354,10 +2354,10 @@ GfxFogSplineData * __cdecl AllocPostload_GfxFogSplineData(void)
 // 140972D60  Postload_GfxFogSplineDataArray  (db_generated/load/impl/archive_impl_r_fog_spline_db.h:686)
 // global varGfxFogSplineData 148db7330 HighGlobal GfxFogSplineData * (8)
 
-void __cdecl Postload_GfxFogSplineDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxFogSplineDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varGfxFogSplineData,param_2 * 0xc);
+  Postload_Stream(streamStart,varGfxFogSplineData,count * 0xc);
   return;
 }
 
@@ -2382,16 +2382,16 @@ GfxWorldVolumetrics * __cdecl AllocPostload_GfxWorldVolumetrics(void)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 12 1
 
-void __cdecl Postload_GfxFogSplineDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxFogSplineDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_fog_spline_db.h"
                        ,0x2c6,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxFogSplineData != (GfxFogSplineData *)g_streamPosGlob.pos) {
@@ -2400,7 +2400,7 @@ void __cdecl Postload_GfxFogSplineDataStream(DBStreamStart param_1,ulong64 param
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0xc);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0xc;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxFogSplineData = (GfxFogSplineData *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -2415,14 +2415,14 @@ void __cdecl Postload_GfxFogSplineDataStream(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxWorldVolumetricsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxWorldVolumetricsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxWorldVolumetrics *pGVar1;
   
-  Postload_Stream(param_1,varGfxWorldVolumetrics,param_2 * 0x18);
+  Postload_Stream(streamStart,varGfxWorldVolumetrics,count * 0x18);
   pGVar1 = varGfxWorldVolumetrics;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varGfxWorldVolumetrics = pGVar1;
     Postload_GfxWorldVolumetrics(NotAtStart);
     pGVar1 = pGVar1 + 1;
@@ -2442,17 +2442,17 @@ void __cdecl Postload_GfxWorldVolumetricsArray(DBStreamStart param_1,ulong64 par
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxFogSpline(DBStreamStart param_1)
+void __cdecl Postload_GfxFogSpline(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
   DB_PatchMem_PostLoad_PushAsset(0x21,varGfxFogSpline);
-  if (param_1 != (varGfxFogSpline != (GfxFogSpline *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxFogSpline,0x20);
+  if (streamStart != (varGfxFogSpline != (GfxFogSpline *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxFogSpline,0x20);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x20);
   }
   DB_PushStreamPos(8);
@@ -2483,23 +2483,23 @@ void __cdecl Postload_GfxFogSpline(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxWorldVolumetricsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxWorldVolumetricsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxVolumetric *pGVar1;
   GfxImage **ppGVar2;
   GfxVolumetric *pGVar3;
   GfxWorldVolumetrics *pGVar4;
-  ulong64 uVar5;
-  ulonglong uVar6;
+  ulong64 size;
+  ulonglong uVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_volumetric_db.h"
                        ,0x2e1,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxWorldVolumetrics != (GfxWorldVolumetrics *)g_streamPosGlob.pos) {
@@ -2515,19 +2515,19 @@ void __cdecl Postload_GfxWorldVolumetricsStream(DBStreamStart param_1,ulong64 pa
       DB_CheckCanIncStreamPos(0);
       pGVar4->volumetrics = (GfxVolumetric *)g_streamPosGlob.pos;
       varGfxVolumetric = (GfxVolumetric *)g_streamPosGlob.pos;
-      uVar6 = (ulonglong)varGfxWorldVolumetrics->volumetricCount;
-      uVar5 = uVar6 * 0x108;
+      uVar5 = (ulonglong)varGfxWorldVolumetrics->volumetricCount;
+      size = uVar5 * 0x108;
       pGVar1 = (GfxVolumetric *)g_streamPosGlob.pos;
-      if (uVar5 != 0) {
-        if (0x7fffffff < uVar5) {
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar5);
+        DB_IncStreamPos(size);
         pGVar1 = varGfxVolumetric;
       }
-      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+      for (; uVar5 != 0; uVar5 = uVar5 - 1) {
         varGfxVolumetric = pGVar1;
         Postload_GfxVolumetric(NotAtStart);
         pGVar1 = pGVar1 + 1;
@@ -2537,7 +2537,7 @@ void __cdecl Postload_GfxWorldVolumetricsStream(DBStreamStart param_1,ulong64 pa
     varGfxImagePtr = &varGfxWorldVolumetrics->volumetricMaskAtlasImage;
     varGfxVolumetric = pGVar3;
     Postload_GfxImagePtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxWorldVolumetrics = (GfxWorldVolumetrics *)g_streamPosGlob.pos;
     varGfxImagePtr = ppGVar2;
   }
@@ -2555,12 +2555,12 @@ void __cdecl Postload_GfxWorldVolumetricsStream(DBStreamStart param_1,ulong64 pa
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxVolumetricMask(DBStreamStart param_1)
+void __cdecl Preload_GfxVolumetricMask(DBStreamStart streamStart)
 
 {
   GfxImage **ppGVar1;
   
-  Load_Stream(param_1,varGfxVolumetricMask,0x28);
+  Load_Stream(streamStart,varGfxVolumetricMask,0x28);
   ppGVar1 = varGfxImagePtr;
   varGfxImagePtr = &varGfxVolumetricMask->image;
   Preload_GfxImagePtr(NotAtStart);
@@ -2624,7 +2624,7 @@ Camo * __cdecl AllocLoad_Camo(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_CamoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CamoArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -2632,13 +2632,13 @@ void __cdecl Load_CamoArray(DBStreamStart param_1,ulong64 param_2)
   MaterialTextureDef *pMVar3;
   FxCombinedDef *pFVar4;
   Camo *pCVar5;
-  Camo *pCVar6;
+  Camo *data;
   
-  Load_Stream(param_1,varCamo,param_2 * 0xb8);
-  pCVar6 = varCamo;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCamo = pCVar6;
-    DB_PatchMem_PushAsset(0x5f,pCVar6);
+  Load_Stream(streamStart,varCamo,count * 0xb8);
+  data = varCamo;
+  for (; count != 0; count = count - 1) {
+    varCamo = data;
+    DB_PatchMem_PushAsset(0x5f,data);
     Load_Stream(NotAtStart,varCamo,0xb8);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -2665,7 +2665,7 @@ void __cdecl Load_CamoArray(DBStreamStart param_1,ulong64 param_2)
     varFxCombinedDef = pFVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar6 = pCVar6 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -2694,21 +2694,21 @@ GfxVolumetricMask * __cdecl AllocPreload_GfxVolumetricMask(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxVolumetricMaskArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxVolumetricMaskArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxImage **ppGVar1;
-  GfxVolumetricMask *pGVar2;
+  GfxVolumetricMask *ptr;
   
-  Load_Stream(param_1,varGfxVolumetricMask,param_2 * 0x28);
-  pGVar2 = varGfxVolumetricMask;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxVolumetricMask = pGVar2;
-    Load_Stream(NotAtStart,pGVar2,0x28);
+  Load_Stream(streamStart,varGfxVolumetricMask,count * 0x28);
+  ptr = varGfxVolumetricMask;
+  for (; count != 0; count = count - 1) {
+    varGfxVolumetricMask = ptr;
+    Load_Stream(NotAtStart,ptr,0x28);
     ppGVar1 = varGfxImagePtr;
     varGfxImagePtr = &varGfxVolumetricMask->image;
     Preload_GfxImagePtr(NotAtStart);
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar1;
   }
   return;
@@ -2744,7 +2744,7 @@ void __cdecl Preload_GfxVolumetricMaskArray(DBStreamStart param_1,ulong64 param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_CamoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CamoStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -2753,8 +2753,8 @@ void __cdecl Load_CamoStream(DBStreamStart param_1,ulong64 param_2)
   FxCombinedDef *pFVar4;
   Camo *pCVar5;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x5f,varCamo);
       Load_Stream(AtStart,varCamo,0xb8);
       DB_PushStreamPos(8);
@@ -2839,17 +2839,17 @@ AccessoryDef * __cdecl AllocPostload_AccessoryDef(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_CamoPtr(DBStreamStart param_1)
+void __cdecl Load_CamoPtr(DBStreamStart streamStart)
 
 {
   Camo *pCVar1;
   Camo *pCVar2;
-  Camo **ppCVar3;
-  uchar *puVar4;
+  Camo **camo;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varCamoPtr,8);
+  Load_Stream(streamStart,varCamoPtr,8);
   DB_PushStreamPos(1);
-  ppCVar3 = varCamoPtr;
+  camo = varCamoPtr;
   pCVar1 = *varCamoPtr;
   if (pCVar1 != (Camo *)0x0) {
     if (pCVar1 == (Camo *)0xffffffffffffffff) {
@@ -2863,17 +2863,17 @@ void __cdecl Load_CamoPtr(DBStreamStart param_1)
     pCVar2 = varCamo;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppCVar3 = (Camo *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *camo = (Camo *)g_streamPosGlob.pos;
     varCamo = (Camo *)g_streamPosGlob.pos;
     if (pCVar1 == (Camo *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_Camo(AtStart);
-    Load_CamoAsset(ppCVar3);
+    Load_CamoAsset(camo);
     varCamo = pCVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(Camo **)puVar4 = *ppCVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(Camo **)puVar3 = *camo;
     }
     if (pCVar1 == (Camo *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -2893,13 +2893,13 @@ void __cdecl Load_CamoPtr(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxVolumetricMaskStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxVolumetricMaskStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxImage **ppGVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxVolumetricMask,0x28);
       ppGVar1 = varGfxImagePtr;
       varGfxImagePtr = &varGfxVolumetricMask->image;
@@ -2926,18 +2926,18 @@ void __cdecl Preload_GfxVolumetricMaskStream(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxFogSplineArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxFogSplineArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
-  GfxFogSpline *pGVar3;
+  GfxFogSpline *data;
   
-  Postload_Stream(param_1,varGfxFogSpline,param_2 << 5);
-  pGVar3 = varGfxFogSpline;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxFogSpline = pGVar3;
-    DB_PatchMem_PostLoad_PushAsset(0x21,pGVar3);
+  Postload_Stream(streamStart,varGfxFogSpline,count << 5);
+  data = varGfxFogSpline;
+  for (; count != 0; count = count - 1) {
+    varGfxFogSpline = data;
+    DB_PatchMem_PostLoad_PushAsset(0x21,data);
     if (varGfxFogSpline == (GfxFogSpline *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varGfxFogSpline,0x20);
     }
@@ -2952,7 +2952,7 @@ void __cdecl Postload_GfxFogSplineArray(DBStreamStart param_1,ulong64 param_2)
     varGfxImagePtr = ppGVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pGVar3 = pGVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -2961,14 +2961,14 @@ void __cdecl Postload_GfxFogSplineArray(DBStreamStart param_1,ulong64 param_2)
 // 140971B90  Postload_AccessoryDefArray  (db_generated/load/impl/archive_impl_bg_accessory_db.h:817)
 // global varAccessoryDef 148db73c0 HighGlobal AccessoryDef * (8)
 
-void __cdecl Postload_AccessoryDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AccessoryDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AccessoryDef *pAVar1;
   
-  Postload_Stream(param_1,varAccessoryDef,param_2 * 0x30);
+  Postload_Stream(streamStart,varAccessoryDef,count * 0x30);
   pAVar1 = varAccessoryDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varAccessoryDef = pAVar1;
     Postload_AccessoryDef(NotAtStart);
     pAVar1 = pAVar1 + 1;
@@ -3007,16 +3007,16 @@ sunflare_t * __cdecl AllocLoad_sunflare_t(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxVolumetric(DBStreamStart param_1)
+void __cdecl Preload_GfxVolumetric(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   GfxVolumetricMask *pGVar3;
-  GfxVolumetricMask *pGVar4;
-  longlong lVar5;
+  GfxVolumetricMask *ptr;
+  longlong lVar4;
   
-  Load_Stream(param_1,varGfxVolumetric,0x108);
+  Load_Stream(streamStart,varGfxVolumetric,0x108);
   ppcVar1 = varXString;
   varXString = &varGfxVolumetric->livePath;
   Preload_XString(NotAtStart);
@@ -3024,18 +3024,18 @@ void __cdecl Preload_GfxVolumetric(DBStreamStart param_1)
   varGfxVolumetricMask = varGfxVolumetric->masks;
   varXString = ppcVar1;
   Load_Stream(NotAtStart,varGfxVolumetricMask,0xa0);
-  lVar5 = 4;
-  pGVar4 = varGfxVolumetricMask;
+  lVar4 = 4;
+  ptr = varGfxVolumetricMask;
   do {
-    varGfxVolumetricMask = pGVar4;
-    Load_Stream(NotAtStart,pGVar4,0x28);
+    varGfxVolumetricMask = ptr;
+    Load_Stream(NotAtStart,ptr,0x28);
     ppGVar2 = varGfxImagePtr;
     varGfxImagePtr = &varGfxVolumetricMask->image;
     Preload_GfxImagePtr(NotAtStart);
-    pGVar4 = pGVar4 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar2;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   varGfxVolumetricMask = pGVar3;
   return;
 }
@@ -3053,23 +3053,23 @@ void __cdecl Preload_GfxVolumetric(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_sunflare_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_sunflare_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Material **ppMVar1;
-  sunflare_t *psVar2;
+  sunflare_t *ptr;
   
-  Load_Stream(param_1,varsunflare_t,param_2 * 0x70);
-  psVar2 = varsunflare_t;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varsunflare_t = psVar2;
-    Load_Stream(NotAtStart,psVar2,0x70);
+  Load_Stream(streamStart,varsunflare_t,count * 0x70);
+  ptr = varsunflare_t;
+  for (; count != 0; count = count - 1) {
+    varsunflare_t = ptr;
+    Load_Stream(NotAtStart,ptr,0x70);
     ppMVar1 = varMaterialHandle;
     varMaterialHandle = &varsunflare_t->spriteMaterial;
     Load_MaterialHandle(NotAtStart);
     varMaterialHandle = &varsunflare_t->flareMaterial;
     Load_MaterialHandle(NotAtStart);
-    psVar2 = psVar2 + 1;
+    ptr = ptr + 1;
     varMaterialHandle = ppMVar1;
   }
   return;
@@ -3088,19 +3088,19 @@ void __cdecl Load_sunflare_tArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxFogSplineStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxFogSplineStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_fog_spline_db.h"
                        ,0x348,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x21,varGfxFogSpline);
@@ -3121,7 +3121,7 @@ void __cdecl Postload_GfxFogSplineStream(DBStreamStart param_1,ulong64 param_2)
     varGfxImagePtr = ppGVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxFogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -3142,20 +3142,20 @@ void __cdecl Postload_GfxFogSplineStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db73c0 16 1
 // ptradd PTRSUB 148db73c0 24 1
 
-void __cdecl Postload_AccessoryDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AccessoryDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   Gesture **ppGVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_accessory_db.h"
                        ,0x349,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x59,varAccessoryDef);
@@ -3184,7 +3184,7 @@ void __cdecl Postload_AccessoryDefStream(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAccessoryDef = (AccessoryDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -3201,23 +3201,23 @@ void __cdecl Postload_AccessoryDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxFogSplinePtr(DBStreamStart param_1)
+void __cdecl Postload_GfxFogSplinePtr(DBStreamStart streamStart)
 
 {
   GfxFogSpline *pGVar1;
   GfxFogSpline *pGVar2;
-  GfxFogSpline **ppGVar3;
-  uchar *puVar4;
+  GfxFogSpline **fogSpline;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varGfxFogSplinePtr != (GfxFogSpline **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxFogSplinePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varGfxFogSplinePtr != (GfxFogSpline **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxFogSplinePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppGVar3 = varGfxFogSplinePtr;
+  fogSpline = varGfxFogSplinePtr;
   pGVar1 = *varGfxFogSplinePtr;
   if (pGVar1 != (GfxFogSpline *)0x0) {
     if (pGVar1 == (GfxFogSpline *)0xffffffffffffffff) {
@@ -3231,16 +3231,16 @@ void __cdecl Postload_GfxFogSplinePtr(DBStreamStart param_1)
     pGVar2 = varGfxFogSpline;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppGVar3 = (GfxFogSpline *)g_streamPosGlob.pos;
+    *fogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
     varGfxFogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
     if (pGVar1 == (GfxFogSpline *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_GfxFogSpline(AtStart);
-    Load_FogSplineAsset(ppGVar3);
+    Load_FogSplineAsset(fogSpline);
     varGfxFogSpline = pGVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(GfxFogSpline **)puVar4 = *ppGVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(GfxFogSpline **)puVar3 = *fogSpline;
     }
     if (pGVar1 == (GfxFogSpline *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -3265,13 +3265,13 @@ LAB_140972fa4:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_sunflare_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_sunflare_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Material **ppMVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varsunflare_t,0x70);
       ppMVar1 = varMaterialHandle;
       varMaterialHandle = &varsunflare_t->spriteMaterial;
@@ -3294,23 +3294,23 @@ void __cdecl Load_sunflare_tStream(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // global varAccessoryDef 148db73c0 HighGlobal AccessoryDef * (8)
 
-void __cdecl Postload_AccessoryDefPtr(DBStreamStart param_1)
+void __cdecl Postload_AccessoryDefPtr(DBStreamStart streamStart)
 
 {
   AccessoryDef *pAVar1;
   AccessoryDef *pAVar2;
-  AccessoryDef **ppAVar3;
-  uchar *puVar4;
+  AccessoryDef **accessoryDefAsset;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varAccessoryDefPtr != (AccessoryDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varAccessoryDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varAccessoryDefPtr != (AccessoryDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varAccessoryDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppAVar3 = varAccessoryDefPtr;
+  accessoryDefAsset = varAccessoryDefPtr;
   pAVar1 = *varAccessoryDefPtr;
   if (pAVar1 != (AccessoryDef *)0x0) {
     if (pAVar1 == (AccessoryDef *)0xffffffffffffffff) {
@@ -3324,16 +3324,16 @@ void __cdecl Postload_AccessoryDefPtr(DBStreamStart param_1)
     pAVar2 = varAccessoryDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppAVar3 = (AccessoryDef *)g_streamPosGlob.pos;
+    *accessoryDefAsset = (AccessoryDef *)g_streamPosGlob.pos;
     varAccessoryDef = (AccessoryDef *)g_streamPosGlob.pos;
     if (pAVar1 == (AccessoryDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_AccessoryDef(AtStart);
-    Load_AccessoryDefAsset(ppAVar3);
+    Load_AccessoryDefAsset(accessoryDefAsset);
     varAccessoryDef = pAVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(AccessoryDef **)puVar4 = *ppAVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(AccessoryDef **)puVar3 = *accessoryDefAsset;
     }
     if (pAVar1 == (AccessoryDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -3358,15 +3358,15 @@ LAB_140971cf4:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_sunflare_t(DBStreamStart param_1)
+void __cdecl Postload_sunflare_t(DBStreamStart streamStart)
 
 {
   Material **ppMVar1;
   
-  if (param_1 != (varsunflare_t != (sunflare_t *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varsunflare_t,0x70);
+  if (streamStart != (varsunflare_t != (sunflare_t *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varsunflare_t,0x70);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x70);
   }
   ppMVar1 = varMaterialHandle;
@@ -3406,21 +3406,21 @@ GfxVolumetric * __cdecl AllocPreload_GfxVolumetric(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxVolumetricArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxVolumetricArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   GfxVolumetricMask *pGVar3;
-  GfxVolumetricMask *pGVar4;
-  GfxVolumetric *pGVar5;
-  longlong lVar6;
+  GfxVolumetricMask *ptr;
+  GfxVolumetric *ptr_00;
+  longlong lVar4;
   
-  Load_Stream(param_1,varGfxVolumetric,param_2 * 0x108);
-  pGVar5 = varGfxVolumetric;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxVolumetric = pGVar5;
-    Load_Stream(NotAtStart,pGVar5,0x108);
+  Load_Stream(streamStart,varGfxVolumetric,count * 0x108);
+  ptr_00 = varGfxVolumetric;
+  for (; count != 0; count = count - 1) {
+    varGfxVolumetric = ptr_00;
+    Load_Stream(NotAtStart,ptr_00,0x108);
     ppcVar1 = varXString;
     varXString = &varGfxVolumetric->livePath;
     Preload_XString(NotAtStart);
@@ -3428,19 +3428,19 @@ void __cdecl Preload_GfxVolumetricArray(DBStreamStart param_1,ulong64 param_2)
     varGfxVolumetricMask = varGfxVolumetric->masks;
     varXString = ppcVar1;
     Load_Stream(NotAtStart,varGfxVolumetricMask,0xa0);
-    lVar6 = 4;
-    pGVar4 = varGfxVolumetricMask;
+    lVar4 = 4;
+    ptr = varGfxVolumetricMask;
     do {
-      varGfxVolumetricMask = pGVar4;
-      Load_Stream(NotAtStart,pGVar4,0x28);
+      varGfxVolumetricMask = ptr;
+      Load_Stream(NotAtStart,ptr,0x28);
       ppGVar2 = varGfxImagePtr;
       varGfxImagePtr = &varGfxVolumetricMask->image;
       Preload_GfxImagePtr(NotAtStart);
-      pGVar4 = pGVar4 + 1;
-      lVar6 = lVar6 + -1;
+      ptr = ptr + 1;
+      lVar4 = lVar4 + -1;
       varGfxImagePtr = ppGVar2;
-    } while (lVar6 != 0);
-    pGVar5 = pGVar5 + 1;
+    } while (lVar4 != 0);
+    ptr_00 = ptr_00 + 1;
     varGfxVolumetricMask = pGVar3;
   }
   return;
@@ -3494,25 +3494,25 @@ Camo ** __cdecl AllocLoad_CamoPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_CamoPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CamoPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Camo *pCVar1;
   Camo *pCVar2;
-  Camo **ppCVar3;
-  uchar *puVar4;
-  Camo **ppCVar5;
+  Camo **camo;
+  uchar *puVar3;
+  Camo **ptr;
   
-  Load_Stream(param_1,varCamoPtr,param_2 * 8);
-  ppCVar5 = varCamoPtr;
+  Load_Stream(streamStart,varCamoPtr,count * 8);
+  ptr = varCamoPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varCamoPtr = ppCVar5;
-    Load_Stream(NotAtStart,ppCVar5,8);
+    varCamoPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppCVar3 = varCamoPtr;
+    camo = varCamoPtr;
     pCVar1 = *varCamoPtr;
     if (pCVar1 != (Camo *)0x0) {
       if (pCVar1 == (Camo *)0xffffffffffffffff) {
@@ -3525,17 +3525,17 @@ void __cdecl Load_CamoPtrArray(DBStreamStart param_1,ulong64 param_2)
       pCVar2 = varCamo;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar3 = (Camo *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *camo = (Camo *)g_streamPosGlob.pos;
       varCamo = (Camo *)g_streamPosGlob.pos;
       if (pCVar1 == (Camo *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_Camo(AtStart);
-      Load_CamoAsset(ppCVar3);
+      Load_CamoAsset(camo);
       varCamo = pCVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(Camo **)puVar4 = *ppCVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(Camo **)puVar3 = *camo;
       }
       if (pCVar1 == (Camo *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3543,8 +3543,8 @@ void __cdecl Load_CamoPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14096b576:
     DB_PopStreamPos();
-    ppCVar5 = ppCVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -3562,17 +3562,17 @@ LAB_14096b576:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxVolumetricStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxVolumetricStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   GfxVolumetricMask *pGVar3;
-  GfxVolumetricMask *pGVar4;
-  longlong lVar5;
+  GfxVolumetricMask *ptr;
+  longlong lVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxVolumetric,0x108);
       ppcVar1 = varXString;
       varXString = &varGfxVolumetric->livePath;
@@ -3581,18 +3581,18 @@ void __cdecl Preload_GfxVolumetricStream(DBStreamStart param_1,ulong64 param_2)
       varGfxVolumetricMask = varGfxVolumetric->masks;
       varXString = ppcVar1;
       Load_Stream(NotAtStart,varGfxVolumetricMask,0xa0);
-      lVar5 = 4;
-      pGVar4 = varGfxVolumetricMask;
+      lVar4 = 4;
+      ptr = varGfxVolumetricMask;
       do {
-        varGfxVolumetricMask = pGVar4;
-        Load_Stream(NotAtStart,pGVar4,0x28);
+        varGfxVolumetricMask = ptr;
+        Load_Stream(NotAtStart,ptr,0x28);
         ppGVar2 = varGfxImagePtr;
         varGfxImagePtr = &varGfxVolumetricMask->image;
         Preload_GfxImagePtr(NotAtStart);
-        pGVar4 = pGVar4 + 1;
-        lVar5 = lVar5 + -1;
+        ptr = ptr + 1;
+        lVar4 = lVar4 + -1;
         varGfxImagePtr = ppGVar2;
-      } while (lVar5 != 0);
+      } while (lVar4 != 0);
       varGfxVolumetric = (GfxVolumetric *)g_streamPosGlob.pos;
       varGfxVolumetricMask = pGVar3;
     }
@@ -3624,26 +3624,26 @@ void __cdecl Preload_GfxVolumetricStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_CamoPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CamoPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Camo *pCVar1;
   Camo *pCVar2;
-  Camo **ppCVar3;
-  uchar *puVar4;
+  Camo **camo;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camo_db.h"
                        ,0x39a,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varCamoPtr,8);
     DB_PushStreamPos(1);
-    ppCVar3 = varCamoPtr;
+    camo = varCamoPtr;
     pCVar1 = *varCamoPtr;
     if (pCVar1 != (Camo *)0x0) {
       if (pCVar1 == (Camo *)0xffffffffffffffff) {
@@ -3656,17 +3656,17 @@ void __cdecl Load_CamoPtrStream(DBStreamStart param_1,ulong64 param_2)
       pCVar2 = varCamo;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar3 = (Camo *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *camo = (Camo *)g_streamPosGlob.pos;
       varCamo = (Camo *)g_streamPosGlob.pos;
       if (pCVar1 == (Camo *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_Camo(AtStart);
-      Load_CamoAsset(ppCVar3);
+      Load_CamoAsset(camo);
       varCamo = pCVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(Camo **)puVar4 = *ppCVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(Camo **)puVar3 = *camo;
       }
       if (pCVar1 == (Camo *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3674,7 +3674,7 @@ void __cdecl Load_CamoPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14096b723:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCamoPtr = (Camo **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -3692,7 +3692,7 @@ LAB_14096b723:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxWorldVolumetrics(DBStreamStart param_1)
+void __cdecl Preload_GfxWorldVolumetrics(DBStreamStart streamStart)
 
 {
   GfxImage **ppGVar1;
@@ -3700,7 +3700,7 @@ void __cdecl Preload_GfxWorldVolumetrics(DBStreamStart param_1)
   GfxVolumetric *pGVar3;
   ulonglong uVar4;
   
-  Load_Stream(param_1,varGfxWorldVolumetrics,0x18);
+  Load_Stream(streamStart,varGfxWorldVolumetrics,0x18);
   pGVar2 = varGfxVolumetric;
   if (varGfxWorldVolumetrics->volumetrics != (GfxVolumetric *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
@@ -3753,7 +3753,7 @@ void __cdecl Preload_GfxWorldVolumetrics(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_Camo(DBStreamStart param_1)
+void __cdecl Postload_Camo(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -3763,10 +3763,10 @@ void __cdecl Postload_Camo(DBStreamStart param_1)
   Camo *pCVar5;
   
   DB_PatchMem_PostLoad_PushAsset(0x5f,varCamo);
-  if (param_1 != (varCamo != (Camo *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCamo,0xb8);
+  if (streamStart != (varCamo != (Camo *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCamo,0xb8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0xb8);
   }
   DB_PushStreamPos(8);
@@ -3831,14 +3831,14 @@ AccessoryDef ** __cdecl AllocPostload_AccessoryDefPtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxFogSplinePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxFogSplinePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxFogSpline **ppGVar1;
   
-  Postload_Stream(param_1,varGfxFogSplinePtr,param_2 * 8);
+  Postload_Stream(streamStart,varGfxFogSplinePtr,count * 8);
   ppGVar1 = varGfxFogSplinePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varGfxFogSplinePtr = ppGVar1;
     Postload_GfxFogSplinePtr(NotAtStart);
     ppGVar1 = ppGVar1 + 1;
@@ -3850,14 +3850,14 @@ void __cdecl Postload_GfxFogSplinePtrArray(DBStreamStart param_1,ulong64 param_2
 // 140971D50  Postload_AccessoryDefPtrArray  (db_generated/load/impl/archive_impl_bg_accessory_db.h:944)
 // global varAccessoryDefPtr 148db73c8 HighGlobal AccessoryDef * * (8)
 
-void __cdecl Postload_AccessoryDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AccessoryDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AccessoryDef **ppAVar1;
   
-  Postload_Stream(param_1,varAccessoryDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varAccessoryDefPtr,count * 8);
   ppAVar1 = varAccessoryDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varAccessoryDefPtr = ppAVar1;
     Postload_AccessoryDefPtr(NotAtStart);
     ppAVar1 = ppAVar1 + 1;
@@ -3875,21 +3875,21 @@ void __cdecl Postload_AccessoryDefPtrArray(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxFogSplinePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxFogSplinePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxFogSpline *pGVar1;
   GfxFogSpline *pGVar2;
-  GfxFogSpline **ppGVar3;
-  uchar *puVar4;
+  GfxFogSpline **fogSpline;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_fog_spline_db.h"
                        ,0x3c7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxFogSplinePtr != (GfxFogSpline **)g_streamPosGlob.pos) {
@@ -3903,7 +3903,7 @@ void __cdecl Postload_GfxFogSplinePtrStream(DBStreamStart param_1,ulong64 param_
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppGVar3 = varGfxFogSplinePtr;
+    fogSpline = varGfxFogSplinePtr;
     pGVar1 = *varGfxFogSplinePtr;
     if (pGVar1 != (GfxFogSpline *)0x0) {
       if (pGVar1 == (GfxFogSpline *)0xffffffffffffffff) {
@@ -3917,17 +3917,17 @@ void __cdecl Postload_GfxFogSplinePtrStream(DBStreamStart param_1,ulong64 param_
       pGVar2 = varGfxFogSpline;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppGVar3 = (GfxFogSpline *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *fogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
       varGfxFogSpline = (GfxFogSpline *)g_streamPosGlob.pos;
       if (pGVar1 == (GfxFogSpline *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_GfxFogSpline(AtStart);
-      Load_FogSplineAsset(ppGVar3);
+      Load_FogSplineAsset(fogSpline);
       varGfxFogSpline = pGVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(GfxFogSpline **)puVar4 = *ppGVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(GfxFogSpline **)puVar3 = *fogSpline;
       }
       if (pGVar1 == (GfxFogSpline *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -3935,7 +3935,7 @@ void __cdecl Postload_GfxFogSplinePtrStream(DBStreamStart param_1,ulong64 param_
     }
 LAB_1409731f5:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxFogSplinePtr = (GfxFogSpline **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -3947,21 +3947,21 @@ LAB_1409731f5:
 // global varAccessoryDef 148db73c0 HighGlobal AccessoryDef * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_AccessoryDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AccessoryDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   AccessoryDef *pAVar1;
   AccessoryDef *pAVar2;
-  AccessoryDef **ppAVar3;
-  uchar *puVar4;
+  AccessoryDef **accessoryDefAsset;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_accessory_db.h"
                        ,0x3c8,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varAccessoryDefPtr != (AccessoryDef **)g_streamPosGlob.pos) {
@@ -3975,7 +3975,7 @@ void __cdecl Postload_AccessoryDefPtrStream(DBStreamStart param_1,ulong64 param_
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppAVar3 = varAccessoryDefPtr;
+    accessoryDefAsset = varAccessoryDefPtr;
     pAVar1 = *varAccessoryDefPtr;
     if (pAVar1 != (AccessoryDef *)0x0) {
       if (pAVar1 == (AccessoryDef *)0xffffffffffffffff) {
@@ -3989,17 +3989,17 @@ void __cdecl Postload_AccessoryDefPtrStream(DBStreamStart param_1,ulong64 param_
       pAVar2 = varAccessoryDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppAVar3 = (AccessoryDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *accessoryDefAsset = (AccessoryDef *)g_streamPosGlob.pos;
       varAccessoryDef = (AccessoryDef *)g_streamPosGlob.pos;
       if (pAVar1 == (AccessoryDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_AccessoryDef(AtStart);
-      Load_AccessoryDefAsset(ppAVar3);
+      Load_AccessoryDefAsset(accessoryDefAsset);
       varAccessoryDef = pAVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(AccessoryDef **)puVar4 = *ppAVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(AccessoryDef **)puVar3 = *accessoryDefAsset;
       }
       if (pAVar1 == (AccessoryDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -4007,7 +4007,7 @@ void __cdecl Postload_AccessoryDefPtrStream(DBStreamStart param_1,ulong64 param_
     }
 LAB_140971f45:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAccessoryDefPtr = (AccessoryDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -4016,10 +4016,10 @@ LAB_140971f45:
 // 140975EC0  Preload_GfxFogSplineData  (db_generated/load/impl/archive_impl_r_fog_spline_db.h:978)
 // global varGfxFogSplineData 148db7330 HighGlobal GfxFogSplineData * (8)
 
-void __cdecl Preload_GfxFogSplineData(DBStreamStart param_1)
+void __cdecl Preload_GfxFogSplineData(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGfxFogSplineData,0xc);
+  Load_Stream(streamStart,varGfxFogSplineData,0xc);
   return;
 }
 
@@ -4049,7 +4049,7 @@ GfxWorldVolumetrics * __cdecl AllocPreload_GfxWorldVolumetrics(void)
 // ptradd PTRSUB 148db73c0 16 1
 // ptradd PTRSUB 148db73c0 24 1
 
-void __cdecl Preload_AccessoryDef(DBStreamStart param_1)
+void __cdecl Preload_AccessoryDef(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -4057,7 +4057,7 @@ void __cdecl Preload_AccessoryDef(DBStreamStart param_1)
   Gesture **ppGVar3;
   
   DB_PatchMem_PushAsset(0x59,varAccessoryDef);
-  Load_Stream(param_1,varAccessoryDef,0x30);
+  Load_Stream(streamStart,varAccessoryDef,0x30);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varAccessoryDef->name;
@@ -4093,29 +4093,29 @@ void __cdecl Preload_AccessoryDef(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxWorldVolumetricsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxWorldVolumetricsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxImage **ppGVar1;
   GfxVolumetric *pGVar2;
   GfxVolumetric *pGVar3;
-  GfxWorldVolumetrics *pGVar4;
-  ulonglong uVar5;
+  GfxWorldVolumetrics *ptr;
+  ulonglong uVar4;
   
-  Load_Stream(param_1,varGfxWorldVolumetrics,param_2 * 0x18);
-  pGVar4 = varGfxWorldVolumetrics;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxWorldVolumetrics = pGVar4;
-    Load_Stream(NotAtStart,pGVar4,0x18);
+  Load_Stream(streamStart,varGfxWorldVolumetrics,count * 0x18);
+  ptr = varGfxWorldVolumetrics;
+  for (; count != 0; count = count - 1) {
+    varGfxWorldVolumetrics = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     pGVar2 = varGfxVolumetric;
     if (varGfxWorldVolumetrics->volumetrics != (GfxVolumetric *)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varGfxVolumetric = (GfxVolumetric *)g_streamPosGlob.pos;
-      uVar5 = (ulonglong)varGfxWorldVolumetrics->volumetricCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar5 * 0x108);
+      uVar4 = (ulonglong)varGfxWorldVolumetrics->volumetricCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar4 * 0x108);
       pGVar3 = varGfxVolumetric;
-      for (; uVar5 != 0; uVar5 = uVar5 - 1) {
+      for (; uVar4 != 0; uVar4 = uVar4 - 1) {
         varGfxVolumetric = pGVar3;
         Preload_GfxVolumetric(NotAtStart);
         pGVar3 = pGVar3 + 1;
@@ -4125,7 +4125,7 @@ void __cdecl Preload_GfxWorldVolumetricsArray(DBStreamStart param_1,ulong64 para
     varGfxImagePtr = &varGfxWorldVolumetrics->volumetricMaskAtlasImage;
     varGfxVolumetric = pGVar2;
     Preload_GfxImagePtr(NotAtStart);
-    pGVar4 = pGVar4 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar1;
   }
   return;
@@ -4144,7 +4144,7 @@ void __cdecl Preload_GfxWorldVolumetricsArray(DBStreamStart param_1,ulong64 para
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxWorldVolumetricsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxWorldVolumetricsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxImage **ppGVar1;
@@ -4152,12 +4152,12 @@ void __cdecl Preload_GfxWorldVolumetricsStream(DBStreamStart param_1,ulong64 par
   GfxVolumetric *pGVar3;
   ulonglong uVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_volumetric_db.h"
                        ,0x3f5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varGfxWorldVolumetrics,0x18);
     pGVar2 = varGfxVolumetric;
     if (varGfxWorldVolumetrics->volumetrics != (GfxVolumetric *)0x0) {
@@ -4213,7 +4213,7 @@ int __cdecl Mark_GfxVolumetricMask(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_GfxVolumetricMaskArray(ulong64 param_1)
+int __cdecl Mark_GfxVolumetricMaskArray(ulong64 count)
 
 {
   GfxImage **ppGVar1;
@@ -4224,7 +4224,7 @@ int __cdecl Mark_GfxVolumetricMaskArray(ulong64 param_1)
   ppGVar1 = marGfxImagePtr;
   uVar4 = 0;
   pGVar3 = marGfxVolumetricMask;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marGfxImagePtr = &pGVar3->image;
       marGfxVolumetricMask = pGVar3;
@@ -4235,7 +4235,7 @@ int __cdecl Mark_GfxVolumetricMaskArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pGVar3 = pGVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marGfxImagePtr = ppGVar1;
   return 1;
@@ -4284,10 +4284,10 @@ LaserDef * __cdecl AllocLoad_LaserDef(void)
 // 140975EE0  Preload_GfxFogSplineDataArray  (db_generated/load/impl/archive_impl_r_fog_spline_db.h:1065)
 // global varGfxFogSplineData 148db7330 HighGlobal GfxFogSplineData * (8)
 
-void __cdecl Preload_GfxFogSplineDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxFogSplineDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGfxFogSplineData,param_2 * 0xc);
+  Load_Stream(streamStart,varGfxFogSplineData,count * 0xc);
   return;
 }
 
@@ -4318,19 +4318,19 @@ void __cdecl Preload_GfxFogSplineDataArray(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_LaserDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LaserDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   Material **ppMVar2;
   FxCombinedDef *pFVar3;
-  LaserDef *pLVar4;
+  LaserDef *data;
   
-  Load_Stream(param_1,varLaserDef,param_2 * 0xa8);
-  pLVar4 = varLaserDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varLaserDef = pLVar4;
-    DB_PatchMem_PushAsset(0x40,pLVar4);
+  Load_Stream(streamStart,varLaserDef,count * 0xa8);
+  data = varLaserDef;
+  for (; count != 0; count = count - 1) {
+    varLaserDef = data;
+    DB_PatchMem_PushAsset(0x40,data);
     Load_Stream(NotAtStart,varLaserDef,0xa8);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -4351,7 +4351,7 @@ void __cdecl Load_LaserDefArray(DBStreamStart param_1,ulong64 param_2)
     varFxCombinedDef = pFVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pLVar4 = pLVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4400,11 +4400,11 @@ int __cdecl Mark_GfxVolumetric(void)
 // global varGfxFogSplineData unique:1000007c HighGlobal GfxFogSplineData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GfxFogSplineDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxFogSplineDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxFogSplineData,0xc);
       varGfxFogSplineData = (GfxFogSplineData *)g_streamPosGlob.pos;
     }
@@ -4443,15 +4443,15 @@ void __cdecl Preload_GfxFogSplineDataStream(DBStreamStart param_1,ulong64 param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_LaserDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LaserDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   Material **ppMVar2;
   FxCombinedDef *pFVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x40,varLaserDef);
       Load_Stream(AtStart,varLaserDef,0xa8);
       DB_PushStreamPos(8);
@@ -4493,14 +4493,14 @@ void __cdecl Load_LaserDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxFogSpline(DBStreamStart param_1)
+void __cdecl Preload_GfxFogSpline(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
   DB_PatchMem_PushAsset(0x21,varGfxFogSpline);
-  Load_Stream(param_1,varGfxFogSpline,0x20);
+  Load_Stream(streamStart,varGfxFogSpline,0x20);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varGfxFogSpline->name;
@@ -4536,17 +4536,17 @@ void __cdecl Preload_GfxFogSpline(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_LaserDefPtr(DBStreamStart param_1)
+void __cdecl Load_LaserDefPtr(DBStreamStart streamStart)
 
 {
   LaserDef *pLVar1;
   LaserDef *pLVar2;
-  LaserDef **ppLVar3;
-  uchar *puVar4;
+  LaserDef **laserDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varLaserDefPtr,8);
+  Load_Stream(streamStart,varLaserDefPtr,8);
   DB_PushStreamPos(1);
-  ppLVar3 = varLaserDefPtr;
+  laserDef = varLaserDefPtr;
   pLVar1 = *varLaserDefPtr;
   if (pLVar1 != (LaserDef *)0x0) {
     if (pLVar1 == (LaserDef *)0xffffffffffffffff) {
@@ -4561,17 +4561,17 @@ void __cdecl Load_LaserDefPtr(DBStreamStart param_1)
     pLVar2 = varLaserDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppLVar3 = (LaserDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *laserDef = (LaserDef *)g_streamPosGlob.pos;
     varLaserDef = (LaserDef *)g_streamPosGlob.pos;
     if (pLVar1 == (LaserDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_LaserDef(AtStart);
-    Load_LaserDefAsset(ppLVar3);
+    Load_LaserDefAsset(laserDef);
     varLaserDef = pLVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(LaserDef **)puVar4 = *ppLVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(LaserDef **)puVar3 = *laserDef;
     }
     if (pLVar1 == (LaserDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -4590,7 +4590,7 @@ void __cdecl Load_LaserDefPtr(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_GfxVolumetricArray(ulong64 param_1)
+int __cdecl Mark_GfxVolumetricArray(ulong64 count)
 
 {
   GfxImage **ppGVar1;
@@ -4605,7 +4605,7 @@ int __cdecl Mark_GfxVolumetricArray(ulong64 param_1)
   ppGVar1 = marGfxImagePtr;
   uVar7 = 0;
   pGVar5 = marGfxVolumetric;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pGVar4 = pGVar5->masks;
       uVar6 = 0;
@@ -4624,7 +4624,7 @@ int __cdecl Mark_GfxVolumetricArray(ulong64 param_1)
       } while (uVar6 < 4);
       uVar7 = uVar7 + 1;
       pGVar5 = pGVar5 + 1;
-    } while (uVar7 < param_1);
+    } while (uVar7 < count);
   }
   marGfxImagePtr = ppGVar1;
   marGfxVolumetricMask = pGVar2;
@@ -4760,7 +4760,7 @@ GfxFogSpline * __cdecl AllocPreload_GfxFogSpline(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_GfxWorldVolumetricsArray(ulong64 param_1)
+int __cdecl Mark_GfxWorldVolumetricsArray(ulong64 count)
 
 {
   uint uVar1;
@@ -4778,7 +4778,7 @@ int __cdecl Mark_GfxWorldVolumetricsArray(ulong64 param_1)
   ppGVar2 = marGfxImagePtr;
   local_res10 = 0;
   pGVar9 = marGfxWorldVolumetrics;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pGVar4 = marGfxVolumetric;
       pGVar3 = marGfxVolumetricMask;
@@ -4820,7 +4820,7 @@ int __cdecl Mark_GfxWorldVolumetricsArray(ulong64 param_1)
       }
       local_res10 = local_res10 + 1;
       pGVar9 = pGVar9 + 1;
-    } while (local_res10 < param_1);
+    } while (local_res10 < count);
   }
   marGfxImagePtr = ppGVar2;
   return 1;
@@ -4837,19 +4837,19 @@ int __cdecl Mark_GfxWorldVolumetricsArray(ulong64 param_1)
 // ptradd PTRSUB 148db73c0 16 1
 // ptradd PTRSUB 148db73c0 24 1
 
-void __cdecl Preload_AccessoryDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AccessoryDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   Gesture **ppGVar3;
-  AccessoryDef *pAVar4;
+  AccessoryDef *data;
   
-  Load_Stream(param_1,varAccessoryDef,param_2 * 0x30);
-  pAVar4 = varAccessoryDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varAccessoryDef = pAVar4;
-    DB_PatchMem_PushAsset(0x59,pAVar4);
+  Load_Stream(streamStart,varAccessoryDef,count * 0x30);
+  data = varAccessoryDef;
+  for (; count != 0; count = count - 1) {
+    varAccessoryDef = data;
+    DB_PatchMem_PushAsset(0x59,data);
     Load_Stream(NotAtStart,varAccessoryDef,0x30);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -4870,7 +4870,7 @@ void __cdecl Preload_AccessoryDefArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pAVar4 = pAVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4896,25 +4896,25 @@ void __cdecl Preload_AccessoryDefArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_LaserDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LaserDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   LaserDef *pLVar1;
   LaserDef *pLVar2;
-  LaserDef **ppLVar3;
-  uchar *puVar4;
-  LaserDef **ppLVar5;
+  LaserDef **laserDef;
+  uchar *puVar3;
+  LaserDef **ptr;
   
-  Load_Stream(param_1,varLaserDefPtr,param_2 * 8);
-  ppLVar5 = varLaserDefPtr;
+  Load_Stream(streamStart,varLaserDefPtr,count * 8);
+  ptr = varLaserDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varLaserDefPtr = ppLVar5;
-    Load_Stream(NotAtStart,ppLVar5,8);
+    varLaserDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppLVar3 = varLaserDefPtr;
+    laserDef = varLaserDefPtr;
     pLVar1 = *varLaserDefPtr;
     if (pLVar1 != (LaserDef *)0x0) {
       if (pLVar1 == (LaserDef *)0xffffffffffffffff) {
@@ -4928,17 +4928,17 @@ void __cdecl Load_LaserDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       pLVar2 = varLaserDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppLVar3 = (LaserDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *laserDef = (LaserDef *)g_streamPosGlob.pos;
       varLaserDef = (LaserDef *)g_streamPosGlob.pos;
       if (pLVar1 == (LaserDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_LaserDef(AtStart);
-      Load_LaserDefAsset(ppLVar3);
+      Load_LaserDefAsset(laserDef);
       varLaserDef = pLVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(LaserDef **)puVar4 = *ppLVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(LaserDef **)puVar3 = *laserDef;
       }
       if (pLVar1 == (LaserDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -4946,8 +4946,8 @@ void __cdecl Load_LaserDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14096d236:
     DB_PopStreamPos();
-    ppLVar5 = ppLVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -4962,18 +4962,18 @@ LAB_14096d236:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxFogSplineArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxFogSplineArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
-  GfxFogSpline *pGVar3;
+  GfxFogSpline *data;
   
-  Load_Stream(param_1,varGfxFogSpline,param_2 << 5);
-  pGVar3 = varGfxFogSpline;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxFogSpline = pGVar3;
-    DB_PatchMem_PushAsset(0x21,pGVar3);
+  Load_Stream(streamStart,varGfxFogSpline,count << 5);
+  data = varGfxFogSpline;
+  for (; count != 0; count = count - 1) {
+    varGfxFogSpline = data;
+    DB_PatchMem_PushAsset(0x21,data);
     Load_Stream(NotAtStart,varGfxFogSpline,0x20);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -4986,7 +4986,7 @@ void __cdecl Preload_GfxFogSplineArray(DBStreamStart param_1,ulong64 param_2)
     varGfxImagePtr = ppGVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pGVar3 = pGVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -5003,15 +5003,15 @@ void __cdecl Preload_GfxFogSplineArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db73c0 16 1
 // ptradd PTRSUB 148db73c0 24 1
 
-void __cdecl Preload_AccessoryDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AccessoryDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   Gesture **ppGVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x59,varAccessoryDef);
       Load_Stream(AtStart,varAccessoryDef,0x30);
       DB_PushStreamPos(8);
@@ -5063,26 +5063,26 @@ void __cdecl Preload_AccessoryDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_LaserDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_LaserDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   LaserDef *pLVar1;
   LaserDef *pLVar2;
-  LaserDef **ppLVar3;
-  uchar *puVar4;
+  LaserDef **laserDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_laser_db.h"
                        ,0x4c0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varLaserDefPtr,8);
     DB_PushStreamPos(1);
-    ppLVar3 = varLaserDefPtr;
+    laserDef = varLaserDefPtr;
     pLVar1 = *varLaserDefPtr;
     if (pLVar1 != (LaserDef *)0x0) {
       if (pLVar1 == (LaserDef *)0xffffffffffffffff) {
@@ -5096,17 +5096,17 @@ void __cdecl Load_LaserDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pLVar2 = varLaserDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppLVar3 = (LaserDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *laserDef = (LaserDef *)g_streamPosGlob.pos;
       varLaserDef = (LaserDef *)g_streamPosGlob.pos;
       if (pLVar1 == (LaserDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_LaserDef(AtStart);
-      Load_LaserDefAsset(ppLVar3);
+      Load_LaserDefAsset(laserDef);
       varLaserDef = pLVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(LaserDef **)puVar4 = *ppLVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(LaserDef **)puVar3 = *laserDef;
       }
       if (pLVar1 == (LaserDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -5114,7 +5114,7 @@ void __cdecl Load_LaserDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14096d3e3:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLaserDefPtr = (LaserDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5131,14 +5131,14 @@ LAB_14096d3e3:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxFogSplineStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxFogSplineStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   GfxImage **ppGVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x21,varGfxFogSpline);
       Load_Stream(AtStart,varGfxFogSpline,0x20);
       DB_PushStreamPos(8);
@@ -5167,13 +5167,13 @@ void __cdecl Preload_GfxFogSplineStream(DBStreamStart param_1,ulong64 param_2)
 // global varAccessoryDef 148db73c0 HighGlobal AccessoryDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_AccessoryDefPtr(DBStreamStart param_1)
+void __cdecl Preload_AccessoryDefPtr(DBStreamStart streamStart)
 
 {
   AccessoryDef *pAVar1;
   AccessoryDef *pAVar2;
   
-  Load_Stream(param_1,varAccessoryDefPtr,8);
+  Load_Stream(streamStart,varAccessoryDefPtr,8);
   DB_PushStreamPos(2);
   pAVar1 = *varAccessoryDefPtr;
   if (pAVar1 != (AccessoryDef *)0x0) {
@@ -5228,7 +5228,7 @@ LAB_140974fae:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_LaserDef(DBStreamStart param_1)
+void __cdecl Postload_LaserDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -5236,10 +5236,10 @@ void __cdecl Postload_LaserDef(DBStreamStart param_1)
   FxCombinedDef *pFVar3;
   
   DB_PatchMem_PostLoad_PushAsset(0x40,varLaserDef);
-  if (param_1 != (varLaserDef != (LaserDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varLaserDef,0xa8);
+  if (streamStart != (varLaserDef != (LaserDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varLaserDef,0xa8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0xa8);
   }
   DB_PushStreamPos(8);
@@ -5273,13 +5273,13 @@ void __cdecl Postload_LaserDef(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxFogSplinePtr(DBStreamStart param_1)
+void __cdecl Preload_GfxFogSplinePtr(DBStreamStart streamStart)
 
 {
   GfxFogSpline *pGVar1;
   GfxFogSpline *pGVar2;
   
-  Load_Stream(param_1,varGfxFogSplinePtr,8);
+  Load_Stream(streamStart,varGfxFogSplinePtr,8);
   DB_PushStreamPos(2);
   pGVar1 = *varGfxFogSplinePtr;
   if (pGVar1 != (GfxFogSpline *)0x0) {
@@ -5339,21 +5339,21 @@ GfxFogSpline ** __cdecl AllocPreload_GfxFogSplinePtr(void)
 // global varAccessoryDef 148db73c0 HighGlobal AccessoryDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_AccessoryDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AccessoryDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AccessoryDef *pAVar1;
   AccessoryDef *pAVar2;
-  AccessoryDef **ppAVar3;
+  AccessoryDef **ptr;
   
-  Load_Stream(param_1,varAccessoryDefPtr,param_2 * 8);
-  ppAVar3 = varAccessoryDefPtr;
+  Load_Stream(streamStart,varAccessoryDefPtr,count * 8);
+  ptr = varAccessoryDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varAccessoryDefPtr = ppAVar3;
-    Load_Stream(NotAtStart,ppAVar3,8);
+    varAccessoryDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pAVar1 = *varAccessoryDefPtr;
     if (pAVar1 != (AccessoryDef *)0x0) {
@@ -5377,8 +5377,8 @@ void __cdecl Preload_AccessoryDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1409750c0:
     DB_PopStreamPos();
-    ppAVar3 = ppAVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -5418,21 +5418,21 @@ Camo * __cdecl AllocPostload_Camo(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxFogSplinePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxFogSplinePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxFogSpline *pGVar1;
   GfxFogSpline *pGVar2;
-  GfxFogSpline **ppGVar3;
+  GfxFogSpline **ptr;
   
-  Load_Stream(param_1,varGfxFogSplinePtr,param_2 * 8);
-  ppGVar3 = varGfxFogSplinePtr;
+  Load_Stream(streamStart,varGfxFogSplinePtr,count * 8);
+  ptr = varGfxFogSplinePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varGfxFogSplinePtr = ppGVar3;
-    Load_Stream(NotAtStart,ppGVar3,8);
+    varGfxFogSplinePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pGVar1 = *varGfxFogSplinePtr;
     if (pGVar1 != (GfxFogSpline *)0x0) {
@@ -5456,8 +5456,8 @@ void __cdecl Preload_GfxFogSplinePtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140976150:
     DB_PopStreamPos();
-    ppGVar3 = ppGVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -5480,14 +5480,14 @@ LAB_140976150:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_CamoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CamoArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Camo *pCVar1;
   
-  Postload_Stream(param_1,varCamo,param_2 * 0xb8);
+  Postload_Stream(streamStart,varCamo,count * 0xb8);
   pCVar1 = varCamo;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varCamo = pCVar1;
     Postload_Camo(NotAtStart);
     pCVar1 = pCVar1 + 1;
@@ -5501,19 +5501,19 @@ void __cdecl Postload_CamoArray(DBStreamStart param_1,ulong64 param_2)
 // global varAccessoryDef 148db73c0 HighGlobal AccessoryDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_AccessoryDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AccessoryDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   AccessoryDef *pAVar1;
   AccessoryDef *pAVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_accessory_db.h"
                        ,0x530,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varAccessoryDefPtr,8);
@@ -5540,7 +5540,7 @@ void __cdecl Preload_AccessoryDefPtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_14097521b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAccessoryDefPtr = (AccessoryDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5554,19 +5554,19 @@ LAB_14097521b:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxFogSplinePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxFogSplinePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxFogSpline *pGVar1;
   GfxFogSpline *pGVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_fog_spline_db.h"
                        ,0x536,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varGfxFogSplinePtr,8);
@@ -5593,7 +5593,7 @@ void __cdecl Preload_GfxFogSplinePtrStream(DBStreamStart param_1,ulong64 param_2
     }
 LAB_1409762ab:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxFogSplinePtr = (GfxFogSpline **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5629,7 +5629,7 @@ LAB_1409762ab:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_CamoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CamoStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -5638,13 +5638,13 @@ void __cdecl Postload_CamoStream(DBStreamStart param_1,ulong64 param_2)
   FxCombinedDef *pFVar4;
   Camo *pCVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camo_db.h"
                        ,0x53c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x5f,varCamo);
@@ -5679,7 +5679,7 @@ void __cdecl Postload_CamoStream(DBStreamStart param_1,ulong64 param_2)
     varFxCombinedDef = pFVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCamo = (Camo *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -5749,23 +5749,23 @@ int __cdecl Mark_GfxFogSplineData(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_CamoPtr(DBStreamStart param_1)
+void __cdecl Postload_CamoPtr(DBStreamStart streamStart)
 
 {
   Camo *pCVar1;
   Camo *pCVar2;
-  Camo **ppCVar3;
-  uchar *puVar4;
+  Camo **camo;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varCamoPtr != (Camo **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCamoPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varCamoPtr != (Camo **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCamoPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppCVar3 = varCamoPtr;
+  camo = varCamoPtr;
   pCVar1 = *varCamoPtr;
   if (pCVar1 != (Camo *)0x0) {
     if (pCVar1 == (Camo *)0xffffffffffffffff) {
@@ -5778,16 +5778,16 @@ void __cdecl Postload_CamoPtr(DBStreamStart param_1)
     pCVar2 = varCamo;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppCVar3 = (Camo *)g_streamPosGlob.pos;
+    *camo = (Camo *)g_streamPosGlob.pos;
     varCamo = (Camo *)g_streamPosGlob.pos;
     if (pCVar1 == (Camo *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_Camo(AtStart);
-    Load_CamoAsset(ppCVar3);
+    Load_CamoAsset(camo);
     varCamo = pCVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(Camo **)puVar4 = *ppCVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(Camo **)puVar3 = *camo;
     }
     if (pCVar1 == (Camo *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5830,25 +5830,25 @@ sunflare_t * __cdecl AllocPostload_sunflare_t(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_sunflare_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_sunflare_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Material **ppMVar1;
-  sunflare_t *psVar2;
+  sunflare_t *ptr;
   
-  Postload_Stream(param_1,varsunflare_t,param_2 * 0x70);
-  psVar2 = varsunflare_t;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varsunflare_t = psVar2;
-    if (psVar2 == (sunflare_t *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,psVar2,0x70);
+  Postload_Stream(streamStart,varsunflare_t,count * 0x70);
+  ptr = varsunflare_t;
+  for (; count != 0; count = count - 1) {
+    varsunflare_t = ptr;
+    if (ptr == (sunflare_t *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x70);
     }
     ppMVar1 = varMaterialHandle;
     varMaterialHandle = &varsunflare_t->spriteMaterial;
     Postload_MaterialHandle(NotAtStart);
     varMaterialHandle = &varsunflare_t->flareMaterial;
     Postload_MaterialHandle(NotAtStart);
-    psVar2 = psVar2 + 1;
+    ptr = ptr + 1;
     varMaterialHandle = ppMVar1;
   }
   return;
@@ -5857,7 +5857,7 @@ void __cdecl Postload_sunflare_tArray(DBStreamStart param_1,ulong64 param_2)
 
 // 140970DC0  Mark_GfxFogSplineDataArray  (db_generated/load/impl/archive_impl_r_fog_spline_db.h:1411)
 
-int __cdecl Mark_GfxFogSplineDataArray(ulong64 param_1)
+int __cdecl Mark_GfxFogSplineDataArray(ulong64 count)
 
 {
   return 1;
@@ -5878,18 +5878,18 @@ int __cdecl Mark_GfxFogSplineDataArray(ulong64 param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_sunflare_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_sunflare_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Material **ppMVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_sky_db.h"
                        ,0x585,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varsunflare_t != (sunflare_t *)g_streamPosGlob.pos) {
@@ -5903,7 +5903,7 @@ void __cdecl Postload_sunflare_tStream(DBStreamStart param_1,ulong64 param_2)
     Postload_MaterialHandle(NotAtStart);
     varMaterialHandle = &varsunflare_t->flareMaterial;
     Postload_MaterialHandle(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varsunflare_t = (sunflare_t *)g_streamPosGlob.pos;
     varMaterialHandle = ppMVar1;
   }
@@ -5925,12 +5925,12 @@ void __cdecl Postload_sunflare_tStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_sunflare_t(DBStreamStart param_1)
+void __cdecl Preload_sunflare_t(DBStreamStart streamStart)
 
 {
   Material **ppMVar1;
   
-  Load_Stream(param_1,varsunflare_t,0x70);
+  Load_Stream(streamStart,varsunflare_t,0x70);
   ppMVar1 = varMaterialHandle;
   varMaterialHandle = &varsunflare_t->spriteMaterial;
   Preload_MaterialHandle(NotAtStart);
@@ -6008,14 +6008,14 @@ Camo ** __cdecl AllocPostload_CamoPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_CamoPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CamoPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Camo **ppCVar1;
   
-  Postload_Stream(param_1,varCamoPtr,param_2 * 8);
+  Postload_Stream(streamStart,varCamoPtr,count * 8);
   ppCVar1 = varCamoPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varCamoPtr = ppCVar1;
     Postload_CamoPtr(NotAtStart);
     ppCVar1 = ppCVar1 + 1;
@@ -6045,21 +6045,21 @@ void __cdecl Postload_CamoPtrArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_CamoPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CamoPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Camo *pCVar1;
   Camo *pCVar2;
-  Camo **ppCVar3;
-  uchar *puVar4;
+  Camo **camo;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camo_db.h"
                        ,0x5bb,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varCamoPtr != (Camo **)g_streamPosGlob.pos) {
@@ -6073,7 +6073,7 @@ void __cdecl Postload_CamoPtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppCVar3 = varCamoPtr;
+    camo = varCamoPtr;
     pCVar1 = *varCamoPtr;
     if (pCVar1 != (Camo *)0x0) {
       if (pCVar1 == (Camo *)0xffffffffffffffff) {
@@ -6086,17 +6086,17 @@ void __cdecl Postload_CamoPtrStream(DBStreamStart param_1,ulong64 param_2)
       pCVar2 = varCamo;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppCVar3 = (Camo *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *camo = (Camo *)g_streamPosGlob.pos;
       varCamo = (Camo *)g_streamPosGlob.pos;
       if (pCVar1 == (Camo *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_Camo(AtStart);
-      Load_CamoAsset(ppCVar3);
+      Load_CamoAsset(camo);
       varCamo = pCVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(Camo **)puVar4 = *ppCVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(Camo **)puVar3 = *camo;
       }
       if (pCVar1 == (Camo *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6104,7 +6104,7 @@ void __cdecl Postload_CamoPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140972795:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCamoPtr = (Camo **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -6138,7 +6138,7 @@ LAB_140972795:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_Camo(DBStreamStart param_1)
+void __cdecl Preload_Camo(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -6147,7 +6147,7 @@ void __cdecl Preload_Camo(DBStreamStart param_1)
   FxCombinedDef *pFVar4;
   
   DB_PatchMem_PushAsset(0x5f,varCamo);
-  Load_Stream(param_1,varCamo,0xb8);
+  Load_Stream(streamStart,varCamo,0xb8);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varCamo->name;
@@ -6182,7 +6182,7 @@ void __cdecl Preload_Camo(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_GfxFogSplineArray(ulong64 param_1)
+int __cdecl Mark_GfxFogSplineArray(ulong64 count)
 
 {
   GfxImage **ppGVar1;
@@ -6193,7 +6193,7 @@ int __cdecl Mark_GfxFogSplineArray(ulong64 param_1)
   ppGVar1 = marGfxImagePtr;
   uVar4 = 0;
   pGVar3 = marGfxFogSpline;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marGfxImagePtr = &pGVar3->image;
       marGfxFogSpline = pGVar3;
@@ -6204,7 +6204,7 @@ int __cdecl Mark_GfxFogSplineArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pGVar3 = pGVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marGfxImagePtr = ppGVar1;
   return 1;
@@ -6217,7 +6217,7 @@ int __cdecl Mark_GfxFogSplineArray(ulong64 param_1)
 // global marGesturePtr 148db6fd8 HighGlobal Gesture * * (8)
 // ptradd PTRSUB 148db73d0 16 1
 
-int __cdecl Mark_AccessoryDefArray(ulong64 param_1)
+int __cdecl Mark_AccessoryDefArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -6228,7 +6228,7 @@ int __cdecl Mark_AccessoryDefArray(ulong64 param_1)
   
   uVar5 = 0;
   pAVar4 = marAccessoryDef;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       psVar1 = marscr_string_t;
       marscr_string_t = &pAVar4->VMAttachBone;
@@ -6249,7 +6249,7 @@ int __cdecl Mark_AccessoryDefArray(ulong64 param_1)
       pAVar4 = pAVar4 + 1;
       uVar5 = uVar5 + 1;
       marGesturePtr = ppGVar2;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   return 1;
 }
@@ -6331,7 +6331,7 @@ int __cdecl Mark_AccessoryDefPtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_GfxFogSplinePtrArray(ulong64 param_1)
+int __cdecl Mark_GfxFogSplinePtrArray(ulong64 count)
 
 {
   GfxImage **ppGVar1;
@@ -6343,7 +6343,7 @@ int __cdecl Mark_GfxFogSplinePtrArray(ulong64 param_1)
   pGVar2 = marGfxFogSpline;
   uVar4 = 0;
   ppGVar5 = marGfxFogSplinePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marGfxFogSpline = *ppGVar5;
       marGfxFogSplinePtr = ppGVar5;
@@ -6359,7 +6359,7 @@ int __cdecl Mark_GfxFogSplinePtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppGVar5 = ppGVar5 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marGfxFogSpline = pGVar2;
   return 1;
@@ -6370,7 +6370,7 @@ int __cdecl Mark_GfxFogSplinePtrArray(ulong64 param_1)
 // global marAccessoryDef 148db73d0 HighGlobal AccessoryDef * (8)
 // global marAccessoryDefPtr 148db73d8 HighGlobal AccessoryDef * * (8)
 
-int __cdecl Mark_AccessoryDefPtrArray(ulong64 param_1)
+int __cdecl Mark_AccessoryDefPtrArray(ulong64 count)
 
 {
   AccessoryDef *pAVar1;
@@ -6381,7 +6381,7 @@ int __cdecl Mark_AccessoryDefPtrArray(ulong64 param_1)
   pAVar1 = marAccessoryDef;
   uVar3 = 0;
   ppAVar4 = marAccessoryDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marAccessoryDef = *ppAVar4;
       marAccessoryDefPtr = ppAVar4;
@@ -6394,7 +6394,7 @@ int __cdecl Mark_AccessoryDefPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppAVar4 = ppAVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marAccessoryDef = pAVar1;
   return 1;
@@ -6456,20 +6456,20 @@ Camo * __cdecl AllocPreload_Camo(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_CamoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CamoArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   char **ppcVar2;
   MaterialTextureDef *pMVar3;
   FxCombinedDef *pFVar4;
-  Camo *pCVar5;
+  Camo *data;
   
-  Load_Stream(param_1,varCamo,param_2 * 0xb8);
-  pCVar5 = varCamo;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCamo = pCVar5;
-    DB_PatchMem_PushAsset(0x5f,pCVar5);
+  Load_Stream(streamStart,varCamo,count * 0xb8);
+  data = varCamo;
+  for (; count != 0; count = count - 1) {
+    varCamo = data;
+    DB_PatchMem_PushAsset(0x5f,data);
     Load_Stream(NotAtStart,varCamo,0xb8);
     DB_PushStreamPos(8);
     ppcVar2 = varXString;
@@ -6494,7 +6494,7 @@ void __cdecl Preload_CamoArray(DBStreamStart param_1,ulong64 param_2)
     varFxCombinedDef = pFVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar5 = pCVar5 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -6545,14 +6545,14 @@ LaserDef * __cdecl AllocPostload_LaserDef(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_LaserDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LaserDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   LaserDef *pLVar1;
   
-  Postload_Stream(param_1,varLaserDef,param_2 * 0xa8);
+  Postload_Stream(streamStart,varLaserDef,count * 0xa8);
   pLVar1 = varLaserDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varLaserDef = pLVar1;
     Postload_LaserDef(NotAtStart);
     pLVar1 = pLVar1 + 1;
@@ -6590,7 +6590,7 @@ void __cdecl Postload_LaserDefArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_CamoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CamoStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -6598,8 +6598,8 @@ void __cdecl Preload_CamoStream(DBStreamStart param_1,ulong64 param_2)
   MaterialTextureDef *pMVar3;
   FxCombinedDef *pFVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x5f,varCamo);
       Load_Stream(AtStart,varCamo,0xb8);
       DB_PushStreamPos(8);
@@ -6655,13 +6655,13 @@ void __cdecl Preload_CamoStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_CamoPtr(DBStreamStart param_1)
+void __cdecl Preload_CamoPtr(DBStreamStart streamStart)
 
 {
   Camo *pCVar1;
   Camo *pCVar2;
   
-  Load_Stream(param_1,varCamoPtr,8);
+  Load_Stream(streamStart,varCamoPtr,8);
   DB_PushStreamPos(2);
   pCVar1 = *varCamoPtr;
   if (pCVar1 != (Camo *)0x0) {
@@ -6717,20 +6717,20 @@ LAB_14097580e:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_LaserDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LaserDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   Material **ppMVar2;
   FxCombinedDef *pFVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_laser_db.h"
                        ,0x76f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x40,varLaserDef);
@@ -6759,7 +6759,7 @@ void __cdecl Postload_LaserDefStream(DBStreamStart param_1,ulong64 param_2)
     varFxCombinedDef = pFVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLaserDef = (LaserDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -6788,23 +6788,23 @@ void __cdecl Postload_LaserDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_LaserDefPtr(DBStreamStart param_1)
+void __cdecl Postload_LaserDefPtr(DBStreamStart streamStart)
 
 {
   LaserDef *pLVar1;
   LaserDef *pLVar2;
-  LaserDef **ppLVar3;
-  uchar *puVar4;
+  LaserDef **laserDef;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varLaserDefPtr != (LaserDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varLaserDefPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varLaserDefPtr != (LaserDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varLaserDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppLVar3 = varLaserDefPtr;
+  laserDef = varLaserDefPtr;
   pLVar1 = *varLaserDefPtr;
   if (pLVar1 != (LaserDef *)0x0) {
     if (pLVar1 == (LaserDef *)0xffffffffffffffff) {
@@ -6818,16 +6818,16 @@ void __cdecl Postload_LaserDefPtr(DBStreamStart param_1)
     pLVar2 = varLaserDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppLVar3 = (LaserDef *)g_streamPosGlob.pos;
+    *laserDef = (LaserDef *)g_streamPosGlob.pos;
     varLaserDef = (LaserDef *)g_streamPosGlob.pos;
     if (pLVar1 == (LaserDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_LaserDef(AtStart);
-    Load_LaserDefAsset(ppLVar3);
+    Load_LaserDefAsset(laserDef);
     varLaserDef = pLVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(LaserDef **)puVar4 = *ppLVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(LaserDef **)puVar3 = *laserDef;
     }
     if (pLVar1 == (LaserDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -6869,23 +6869,23 @@ sunflare_t * __cdecl AllocPreload_sunflare_t(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_sunflare_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_sunflare_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Material **ppMVar1;
-  sunflare_t *psVar2;
+  sunflare_t *ptr;
   
-  Load_Stream(param_1,varsunflare_t,param_2 * 0x70);
-  psVar2 = varsunflare_t;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varsunflare_t = psVar2;
-    Load_Stream(NotAtStart,psVar2,0x70);
+  Load_Stream(streamStart,varsunflare_t,count * 0x70);
+  ptr = varsunflare_t;
+  for (; count != 0; count = count - 1) {
+    varsunflare_t = ptr;
+    Load_Stream(NotAtStart,ptr,0x70);
     ppMVar1 = varMaterialHandle;
     varMaterialHandle = &varsunflare_t->spriteMaterial;
     Preload_MaterialHandle(NotAtStart);
     varMaterialHandle = &varsunflare_t->flareMaterial;
     Preload_MaterialHandle(NotAtStart);
-    psVar2 = psVar2 + 1;
+    ptr = ptr + 1;
     varMaterialHandle = ppMVar1;
   }
   return;
@@ -6932,13 +6932,13 @@ Camo ** __cdecl AllocPreload_CamoPtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_sunflare_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_sunflare_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Material **ppMVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varsunflare_t,0x70);
       ppMVar1 = varMaterialHandle;
       varMaterialHandle = &varsunflare_t->spriteMaterial;
@@ -6976,21 +6976,21 @@ void __cdecl Preload_sunflare_tStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_CamoPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CamoPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Camo *pCVar1;
   Camo *pCVar2;
-  Camo **ppCVar3;
+  Camo **ptr;
   
-  Load_Stream(param_1,varCamoPtr,param_2 * 8);
-  ppCVar3 = varCamoPtr;
+  Load_Stream(streamStart,varCamoPtr,count * 8);
+  ptr = varCamoPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varCamoPtr = ppCVar3;
-    Load_Stream(NotAtStart,ppCVar3,8);
+    varCamoPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pCVar1 = *varCamoPtr;
     if (pCVar1 != (Camo *)0x0) {
@@ -7014,8 +7014,8 @@ void __cdecl Preload_CamoPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140975920:
     DB_PopStreamPos();
-    ppCVar3 = ppCVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -7072,19 +7072,19 @@ int __cdecl Mark_sunflare_t(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_CamoPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CamoPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Camo *pCVar1;
   Camo *pCVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camo_db.h"
                        ,0x7cc,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varCamoPtr,8);
@@ -7111,7 +7111,7 @@ void __cdecl Preload_CamoPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140975a7b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCamoPtr = (Camo **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -7162,14 +7162,14 @@ LaserDef ** __cdecl AllocPostload_LaserDefPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_LaserDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LaserDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   LaserDef **ppLVar1;
   
-  Postload_Stream(param_1,varLaserDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varLaserDefPtr,count * 8);
   ppLVar1 = varLaserDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varLaserDefPtr = ppLVar1;
     Postload_LaserDefPtr(NotAtStart);
     ppLVar1 = ppLVar1 + 1;
@@ -7262,21 +7262,21 @@ int __cdecl Mark_Camo(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_LaserDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_LaserDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   LaserDef *pLVar1;
   LaserDef *pLVar2;
-  LaserDef **ppLVar3;
-  uchar *puVar4;
+  LaserDef **laserDef;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_laser_db.h"
                        ,0x7ee,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varLaserDefPtr != (LaserDef **)g_streamPosGlob.pos) {
@@ -7290,7 +7290,7 @@ void __cdecl Postload_LaserDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppLVar3 = varLaserDefPtr;
+    laserDef = varLaserDefPtr;
     pLVar1 = *varLaserDefPtr;
     if (pLVar1 != (LaserDef *)0x0) {
       if (pLVar1 == (LaserDef *)0xffffffffffffffff) {
@@ -7304,17 +7304,17 @@ void __cdecl Postload_LaserDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pLVar2 = varLaserDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppLVar3 = (LaserDef *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *laserDef = (LaserDef *)g_streamPosGlob.pos;
       varLaserDef = (LaserDef *)g_streamPosGlob.pos;
       if (pLVar1 == (LaserDef *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_LaserDef(AtStart);
-      Load_LaserDefAsset(ppLVar3);
+      Load_LaserDefAsset(laserDef);
       varLaserDef = pLVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(LaserDef **)puVar4 = *ppLVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(LaserDef **)puVar3 = *laserDef;
       }
       if (pLVar1 == (LaserDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -7322,7 +7322,7 @@ void __cdecl Postload_LaserDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140974565:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLaserDefPtr = (LaserDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -7354,7 +7354,7 @@ LAB_140974565:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_LaserDef(DBStreamStart param_1)
+void __cdecl Preload_LaserDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -7362,7 +7362,7 @@ void __cdecl Preload_LaserDef(DBStreamStart param_1)
   FxCombinedDef *pFVar3;
   
   DB_PatchMem_PushAsset(0x40,varLaserDef);
-  Load_Stream(param_1,varLaserDef,0xa8);
+  Load_Stream(streamStart,varLaserDef,0xa8);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varLaserDef->name;
@@ -7411,7 +7411,7 @@ void __cdecl Preload_LaserDef(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_CamoArray(ulong64 param_1)
+int __cdecl Mark_CamoArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -7423,7 +7423,7 @@ int __cdecl Mark_CamoArray(ulong64 param_1)
   
   uVar5 = 0;
   pCVar6 = marCamo;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       psVar1 = marscr_string_t;
       marscr_string_t = &pCVar6->internalName;
@@ -7456,7 +7456,7 @@ int __cdecl Mark_CamoArray(ulong64 param_1)
       pCVar6 = pCVar6 + 1;
       uVar5 = uVar5 + 1;
       marFxCombinedDef = pFVar3;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   return 1;
 }
@@ -7525,7 +7525,7 @@ int __cdecl Mark_CamoPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_CamoPtrArray(ulong64 param_1)
+int __cdecl Mark_CamoPtrArray(ulong64 count)
 
 {
   Camo *pCVar1;
@@ -7536,7 +7536,7 @@ int __cdecl Mark_CamoPtrArray(ulong64 param_1)
   pCVar1 = marCamo;
   uVar3 = 0;
   ppCVar4 = marCamoPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marCamo = *ppCVar4;
       marCamoPtr = ppCVar4;
@@ -7547,7 +7547,7 @@ int __cdecl Mark_CamoPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppCVar4 = ppCVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marCamo = pCVar1;
   return 1;
@@ -7565,7 +7565,7 @@ int __cdecl Mark_CamoPtrArray(ulong64 param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_sunflare_tArray(ulong64 param_1)
+int __cdecl Mark_sunflare_tArray(ulong64 count)
 
 {
   Material **ppMVar1;
@@ -7576,7 +7576,7 @@ int __cdecl Mark_sunflare_tArray(ulong64 param_1)
   ppMVar1 = marMaterialHandle;
   uVar4 = 0;
   psVar3 = marsunflare_t;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marMaterialHandle = &psVar3->spriteMaterial;
       marsunflare_t = psVar3;
@@ -7593,7 +7593,7 @@ int __cdecl Mark_sunflare_tArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       psVar3 = psVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marMaterialHandle = ppMVar1;
   return 1;
@@ -7653,19 +7653,19 @@ LaserDef * __cdecl AllocPreload_LaserDef(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_LaserDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LaserDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   Material **ppMVar2;
   FxCombinedDef *pFVar3;
-  LaserDef *pLVar4;
+  LaserDef *data;
   
-  Load_Stream(param_1,varLaserDef,param_2 * 0xa8);
-  pLVar4 = varLaserDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varLaserDef = pLVar4;
-    DB_PatchMem_PushAsset(0x40,pLVar4);
+  Load_Stream(streamStart,varLaserDef,count * 0xa8);
+  data = varLaserDef;
+  for (; count != 0; count = count - 1) {
+    varLaserDef = data;
+    DB_PatchMem_PushAsset(0x40,data);
     Load_Stream(NotAtStart,varLaserDef,0xa8);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -7686,7 +7686,7 @@ void __cdecl Preload_LaserDefArray(DBStreamStart param_1,ulong64 param_2)
     varFxCombinedDef = pFVar3;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pLVar4 = pLVar4 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -7719,15 +7719,15 @@ void __cdecl Preload_LaserDefArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_LaserDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LaserDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   Material **ppMVar2;
   FxCombinedDef *pFVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x40,varLaserDef);
       Load_Stream(AtStart,varLaserDef,0xa8);
       DB_PushStreamPos(8);
@@ -7779,13 +7779,13 @@ void __cdecl Preload_LaserDefStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_LaserDefPtr(DBStreamStart param_1)
+void __cdecl Preload_LaserDefPtr(DBStreamStart streamStart)
 
 {
   LaserDef *pLVar1;
   LaserDef *pLVar2;
   
-  Load_Stream(param_1,varLaserDefPtr,8);
+  Load_Stream(streamStart,varLaserDefPtr,8);
   DB_PushStreamPos(2);
   pLVar1 = *varLaserDefPtr;
   if (pLVar1 != (LaserDef *)0x0) {
@@ -7860,21 +7860,21 @@ LaserDef ** __cdecl AllocPreload_LaserDefPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_LaserDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LaserDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   LaserDef *pLVar1;
   LaserDef *pLVar2;
-  LaserDef **ppLVar3;
+  LaserDef **ptr;
   
-  Load_Stream(param_1,varLaserDefPtr,param_2 * 8);
-  ppLVar3 = varLaserDefPtr;
+  Load_Stream(streamStart,varLaserDefPtr,count * 8);
+  ptr = varLaserDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varLaserDefPtr = ppLVar3;
-    Load_Stream(NotAtStart,ppLVar3,8);
+    varLaserDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pLVar1 = *varLaserDefPtr;
     if (pLVar1 != (LaserDef *)0x0) {
@@ -7898,8 +7898,8 @@ void __cdecl Preload_LaserDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_1409773b0:
     DB_PopStreamPos();
-    ppLVar3 = ppLVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -7924,19 +7924,19 @@ LAB_1409773b0:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_LaserDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_LaserDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   LaserDef *pLVar1;
   LaserDef *pLVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_laser_db.h"
                        ,0xb0f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varLaserDefPtr,8);
@@ -7963,7 +7963,7 @@ void __cdecl Preload_LaserDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14097750b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varLaserDefPtr = (LaserDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -8052,7 +8052,7 @@ int __cdecl Mark_LaserDef(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_LaserDefArray(ulong64 param_1)
+int __cdecl Mark_LaserDefArray(ulong64 count)
 
 {
   Material **ppMVar1;
@@ -8063,7 +8063,7 @@ int __cdecl Mark_LaserDefArray(ulong64 param_1)
   
   uVar5 = 0;
   pLVar4 = marLaserDef;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       ppMVar1 = marMaterialHandle;
       marMaterialHandle = &pLVar4->laserMaterial;
@@ -8096,7 +8096,7 @@ int __cdecl Mark_LaserDefArray(ulong64 param_1)
       pLVar4 = pLVar4 + 1;
       uVar5 = uVar5 + 1;
       marFxCombinedDef = pFVar2;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   return 1;
 }
@@ -8165,7 +8165,7 @@ int __cdecl Mark_LaserDefPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_LaserDefPtrArray(ulong64 param_1)
+int __cdecl Mark_LaserDefPtrArray(ulong64 count)
 
 {
   LaserDef *pLVar1;
@@ -8176,7 +8176,7 @@ int __cdecl Mark_LaserDefPtrArray(ulong64 param_1)
   pLVar1 = marLaserDef;
   uVar3 = 0;
   ppLVar4 = marLaserDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marLaserDef = *ppLVar4;
       marLaserDefPtr = ppLVar4;
@@ -8189,7 +8189,7 @@ int __cdecl Mark_LaserDefPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppLVar4 = ppLVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marLaserDef = pLVar1;
   return 1;

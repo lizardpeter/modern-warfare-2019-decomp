@@ -2,33 +2,33 @@
 
 // 142C09AF0  memSet  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/heartbeat/hkheartbeatalgos.cpp:13)
 
-void __cdecl hkAlgorithm::memSet(void *param_1,int param_2,int param_3,Heartbeat *param_4)
+void __cdecl hkAlgorithm::memSet(void *dst,int c,int n,Heartbeat *heartbeat)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  uint uVar3;
-  int iVar4;
+  void *dst_00;
+  uint uVar2;
+  int n_00;
   
-  param_4->m_heartbeatCounter = param_4->m_heartbeatCounter + 0x2d28412;
-  pvVar2 = param_1;
-  if (param_4->m_heartbeatCounter < 0x2d28412) {
+  heartbeat->m_heartbeatCounter = heartbeat->m_heartbeatCounter + 0x2d28412;
+  dst_00 = dst;
+  if (heartbeat->m_heartbeatCounter < 0x2d28412) {
     hkAsyncHeartbeat::beat(0xabf0c649);
   }
-  while (pvVar1 = (void *)((longlong)pvVar2 + 0x2bceb),
-        pvVar1 <= (void *)((longlong)param_3 + (longlong)param_1)) {
-    hkString::memSet(pvVar2,param_2,0x2bceb);
-    param_4->m_heartbeatCounter = param_4->m_heartbeatCounter + 0x3ffff520;
-    pvVar2 = pvVar1;
-    if (param_4->m_heartbeatCounter < 0x3ffff520) {
+  while (pvVar1 = (void *)((longlong)dst_00 + 0x2bceb),
+        pvVar1 <= (void *)((longlong)n + (longlong)dst)) {
+    hkString::memSet(dst_00,c,0x2bceb);
+    heartbeat->m_heartbeatCounter = heartbeat->m_heartbeatCounter + 0x3ffff520;
+    dst_00 = pvVar1;
+    if (heartbeat->m_heartbeatCounter < 0x3ffff520) {
       hkAsyncHeartbeat::beat(0xabf0c649);
     }
   }
-  iVar4 = (int)(void *)((longlong)param_3 + (longlong)param_1) - (int)pvVar2;
-  hkString::memSet(pvVar2,param_2,iVar4);
-  uVar3 = iVar4 * 0x1760;
-  param_4->m_heartbeatCounter = param_4->m_heartbeatCounter + uVar3;
-  if (param_4->m_heartbeatCounter < uVar3) {
+  n_00 = (int)(void *)((longlong)n + (longlong)dst) - (int)dst_00;
+  hkString::memSet(dst_00,c,n_00);
+  uVar2 = n_00 * 0x1760;
+  heartbeat->m_heartbeatCounter = heartbeat->m_heartbeatCounter + uVar2;
+  if (heartbeat->m_heartbeatCounter < uVar2) {
     hkAsyncHeartbeat::beat(0xabf0c649);
   }
   return;
@@ -37,34 +37,34 @@ void __cdecl hkAlgorithm::memSet(void *param_1,int param_2,int param_3,Heartbeat
 
 // 142C099E0  memCpy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/heartbeat/hkheartbeatalgos.cpp:46)
 
-void __cdecl hkAlgorithm::memCpy(void *param_1,void *param_2,int param_3,Heartbeat *param_4)
+void __cdecl hkAlgorithm::memCpy(void *dst,void *src,int n,Heartbeat *heartbeat)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  uint uVar3;
-  int iVar4;
+  void *dst_00;
+  uint uVar2;
+  int n_00;
   
-  param_4->m_heartbeatCounter = param_4->m_heartbeatCounter + 0x3fde80f;
-  pvVar2 = param_1;
-  if (param_4->m_heartbeatCounter < 0x3fde80f) {
+  heartbeat->m_heartbeatCounter = heartbeat->m_heartbeatCounter + 0x3fde80f;
+  dst_00 = dst;
+  if (heartbeat->m_heartbeatCounter < 0x3fde80f) {
     hkAsyncHeartbeat::beat(0x8a9331c2);
   }
-  while (pvVar1 = (void *)((longlong)pvVar2 + 0x8ad1),
-        pvVar1 <= (void *)((longlong)param_3 + (longlong)param_1)) {
-    hkString::memCpy(pvVar2,param_2,0x8ad1);
-    param_4->m_heartbeatCounter = param_4->m_heartbeatCounter + 0x3fff96e6;
-    param_2 = (void *)((longlong)param_2 + 0x8ad1);
-    pvVar2 = pvVar1;
-    if (param_4->m_heartbeatCounter < 0x3fff96e6) {
+  while (pvVar1 = (void *)((longlong)dst_00 + 0x8ad1),
+        pvVar1 <= (void *)((longlong)n + (longlong)dst)) {
+    hkString::memCpy(dst_00,src,0x8ad1);
+    heartbeat->m_heartbeatCounter = heartbeat->m_heartbeatCounter + 0x3fff96e6;
+    src = (void *)((longlong)src + 0x8ad1);
+    dst_00 = pvVar1;
+    if (heartbeat->m_heartbeatCounter < 0x3fff96e6) {
       hkAsyncHeartbeat::beat(0x8a9331c2);
     }
   }
-  iVar4 = (int)(void *)((longlong)param_3 + (longlong)param_1) - (int)pvVar2;
-  hkString::memCpy(pvVar2,param_2,iVar4);
-  uVar3 = iVar4 * 0x7606;
-  param_4->m_heartbeatCounter = param_4->m_heartbeatCounter + uVar3;
-  if (param_4->m_heartbeatCounter < uVar3) {
+  n_00 = (int)(void *)((longlong)n + (longlong)dst) - (int)dst_00;
+  hkString::memCpy(dst_00,src,n_00);
+  uVar2 = n_00 * 0x7606;
+  heartbeat->m_heartbeatCounter = heartbeat->m_heartbeatCounter + uVar2;
+  if (heartbeat->m_heartbeatCounter < uVar2) {
     hkAsyncHeartbeat::beat(0x8a9331c2);
   }
   return;

@@ -74,7 +74,8 @@ void __thiscall OnlineStickerBookChallenges::OnUnregistered(OnlineStickerBookCha
 // 140E3FD10  OutputCurrentState  (online/online_sticker_book_challenges.cpp:57)
 
 void __thiscall
-OnlineStickerBookChallenges::OutputCurrentState(OnlineStickerBookChallenges *this,int param_1)
+OnlineStickerBookChallenges::OutputCurrentState
+          (OnlineStickerBookChallenges *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"STICKER BOOK CHALLENGES DUMP START controllerIndex %d\n");
@@ -93,14 +94,14 @@ bool __thiscall OnlineStickerBookChallenges::Init(OnlineStickerBookChallenges *t
   char *pcVar3;
   longlong lVar4;
   StickerBookChallengeProgression (*_Dst) [32];
-  int iVar5;
+  int row;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
   StringTable *local_res10;
   
-  lVar7 = 0;
+  lVar6 = 0;
   _Dst = this->m_stickerBookChallengeProgression;
-  lVar6 = 8;
+  lVar5 = 8;
   do {
     StringTable_GetAsset("sticker_book_challenges.csv",&local_res10);
     if (local_res10 == (StringTable *)0x0) {
@@ -110,22 +111,22 @@ bool __thiscall OnlineStickerBookChallenges::Init(OnlineStickerBookChallenges *t
     }
     memset(_Dst,0,0x400);
     iVar1 = StringTable_GetRowCount(local_res10);
-    iVar5 = 0;
+    row = 0;
     lVar4 = 0;
     do {
       if (iVar1 <= lVar4) break;
-      pcVar3 = StringTable_GetColumnValueForRow(local_res10,iVar5,0);
+      pcVar3 = StringTable_GetColumnValueForRow(local_res10,row,0);
       iVar2 = atoi(pcVar3);
-      this->m_stickerBookChallengeProgression[0][lVar7 + lVar4].id = iVar2;
-      pcVar3 = StringTable_GetColumnValueForRow(local_res10,iVar5,1);
-      iVar5 = iVar5 + 1;
-      this->m_stickerBookChallengeProgression[0][lVar4 + lVar7].name = pcVar3;
+      this->m_stickerBookChallengeProgression[0][lVar6 + lVar4].id = iVar2;
+      pcVar3 = StringTable_GetColumnValueForRow(local_res10,row,1);
+      row = row + 1;
+      this->m_stickerBookChallengeProgression[0][lVar4 + lVar6].name = pcVar3;
       lVar4 = lVar4 + 1;
-    } while (iVar5 < 0x20);
+    } while (row < 0x20);
     _Dst = _Dst + 1;
-    lVar7 = lVar7 + 0x20;
-    lVar6 = lVar6 + -1;
-    if (lVar6 == 0) {
+    lVar6 = lVar6 + 0x20;
+    lVar5 = lVar5 + -1;
+    if (lVar5 == 0) {
       return true;
     }
   } while( true );
@@ -153,7 +154,7 @@ void __thiscall OnlineStickerBookChallenges::Frame(OnlineStickerBookChallenges *
 // 140E3FC90  ControllerFrame  (online/online_sticker_book_challenges.cpp:88)
 
 void __thiscall
-OnlineStickerBookChallenges::ControllerFrame(OnlineStickerBookChallenges *this,int param_1)
+OnlineStickerBookChallenges::ControllerFrame(OnlineStickerBookChallenges *this,int controllerIndex)
 
 {
   return;
@@ -164,7 +165,7 @@ OnlineStickerBookChallenges::ControllerFrame(OnlineStickerBookChallenges *this,i
 
 void __thiscall
 OnlineStickerBookChallenges::OnSignedIn
-          (OnlineStickerBookChallenges *this,int param_1,GenericSignInState param_2)
+          (OnlineStickerBookChallenges *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -175,7 +176,7 @@ OnlineStickerBookChallenges::OnSignedIn
 
 void __thiscall
 OnlineStickerBookChallenges::OnSignedOut
-          (OnlineStickerBookChallenges *this,int param_1,GenericSignOutState param_2)
+          (OnlineStickerBookChallenges *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -186,7 +187,7 @@ OnlineStickerBookChallenges::OnSignedOut
 
 void __thiscall
 OnlineStickerBookChallenges::OnDisconnect
-          (OnlineStickerBookChallenges *this,ONLINE_DISCONNECT param_1)
+          (OnlineStickerBookChallenges *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -196,14 +197,14 @@ OnlineStickerBookChallenges::OnDisconnect
 // 140E406E0  ResetProgression  (online/online_sticker_book_challenges.cpp:112)
 
 void __thiscall
-OnlineStickerBookChallenges::ResetProgression(OnlineStickerBookChallenges *this,int param_1)
+OnlineStickerBookChallenges::ResetProgression(OnlineStickerBookChallenges *this,int controllerIndex)
 
 {
   int iVar1;
   int iVar2;
   char *pcVar3;
-  int iVar4;
-  longlong lVar5;
+  int row;
+  longlong lVar4;
   StringTable *local_res8;
   
   StringTable_GetAsset("sticker_book_challenges.csv",&local_res8);
@@ -212,22 +213,22 @@ OnlineStickerBookChallenges::ResetProgression(OnlineStickerBookChallenges *this,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_sticker_book_challenges.cpp"
                        ,0x74,ASSERT_TYPE_ASSERT,"(stickerBookChallengesTable)","%s");
   }
-  memset(this->m_stickerBookChallengeProgression + param_1,0,0x400);
+  memset(this->m_stickerBookChallengeProgression + controllerIndex,0,0x400);
   iVar1 = StringTable_GetRowCount(local_res8);
-  iVar4 = 0;
-  lVar5 = 0;
+  row = 0;
+  lVar4 = 0;
   do {
-    if (iVar1 <= lVar5) {
+    if (iVar1 <= lVar4) {
       return;
     }
-    pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,0);
+    pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,0);
     iVar2 = atoi(pcVar3);
-    this->m_stickerBookChallengeProgression[param_1][lVar5].id = iVar2;
-    pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar4,1);
-    iVar4 = iVar4 + 1;
-    this->m_stickerBookChallengeProgression[param_1][lVar5].name = pcVar3;
-    lVar5 = lVar5 + 1;
-  } while (iVar4 < 0x20);
+    this->m_stickerBookChallengeProgression[controllerIndex][lVar4].id = iVar2;
+    pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,1);
+    row = row + 1;
+    this->m_stickerBookChallengeProgression[controllerIndex][lVar4].name = pcVar3;
+    lVar4 = lVar4 + 1;
+  } while (row < 0x20);
   return;
 }
 
@@ -236,7 +237,7 @@ OnlineStickerBookChallenges::ResetProgression(OnlineStickerBookChallenges *this,
 
 void __thiscall
 OnlineStickerBookChallenges::FindAndUpdateUnlock
-          (OnlineStickerBookChallenges *this,int param_1,ulong64 param_2,ulong64 param_3)
+          (OnlineStickerBookChallenges *this,int controllerIndex,ulong64 id,ulong64 progress)
 
 {
   ulong64 uVar1;
@@ -253,19 +254,19 @@ OnlineStickerBookChallenges::FindAndUpdateUnlock
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_sticker_book_challenges.cpp"
                        ,0x8b,ASSERT_TYPE_ASSERT,"(stickerBookChallengeTable)","%s");
   }
-  iVar2 = truncate_cast<int,unsigned___int64>(param_2);
+  iVar2 = truncate_cast<int,unsigned___int64>(id);
   uVar5 = 0;
-  piVar4 = &this->m_stickerBookChallengeProgression[param_1][0].id;
+  piVar4 = &this->m_stickerBookChallengeProgression[controllerIndex][0].id;
   uVar6 = uVar5;
   do {
     if (*piVar4 == iVar2) {
-      pSVar3 = this->m_stickerBookChallengeProgression[param_1] + (int)uVar6;
+      pSVar3 = this->m_stickerBookChallengeProgression[controllerIndex] + (int)uVar6;
       if (pSVar3 == (StickerBookChallengeProgression *)0x0) {
         return;
       }
       uVar1 = pSVar3->unlock_progress;
-      pSVar3->unlock_progress = param_3;
-      pSVar3->update_aar_multitarget_challenge_xp = uVar1 != param_3;
+      pSVar3->unlock_progress = progress;
+      pSVar3->update_aar_multitarget_challenge_xp = uVar1 != progress;
       return;
     }
     uVar6 = (ulonglong)((int)uVar6 + 1);
@@ -280,15 +281,15 @@ OnlineStickerBookChallenges::FindAndUpdateUnlock
 
 void __thiscall
 OnlineStickerBookChallenges::AddProgression
-          (OnlineStickerBookChallenges *this,int param_1,bdAchievementState *param_2)
+          (OnlineStickerBookChallenges *this,int controllerIndex,bdAchievementState *ae_state)
 
 {
   uint uVar1;
-  ulong64 uVar2;
+  ulong64 id;
   
-  uVar1 = bdAchievementState::getProgress(param_2);
-  uVar2 = bdAchievementState::getId(param_2);
-  FindAndUpdateUnlock(this,param_1,uVar2,(ulonglong)uVar1);
+  uVar1 = bdAchievementState::getProgress(ae_state);
+  id = bdAchievementState::getId(ae_state);
+  FindAndUpdateUnlock(this,controllerIndex,id,(ulonglong)uVar1);
   return;
 }
 
@@ -303,12 +304,12 @@ OnlineStickerBookChallenges::AddProgression
 
 bool __thiscall
 OnlineStickerBookChallenges::UpdateChallenges
-          (OnlineStickerBookChallenges *this,int param_1,int param_2,bdJSONDeserializer *param_3,
-          bool param_4)
+          (OnlineStickerBookChallenges *this,int controllerIndex,int kind,bdJSONDeserializer *json,
+          bool complete)
 
 {
   bool bVar1;
-  ulong64 uVar2;
+  ulong64 userId;
   undefined1 auStack_11c8 [32];
   ulong64 local_11a8;
   ulong64 local_11a0;
@@ -320,22 +321,22 @@ OnlineStickerBookChallenges::UpdateChallenges
   
   uStack_20 = 0x140e40852;
   local_28 = __security_cookie ^ (ulonglong)auStack_11c8;
-  bVar1 = bdJSONDeserializer::getUInt64(param_3,"id_",&local_11a8);
+  bVar1 = bdJSONDeserializer::getUInt64(json,"id_",&local_11a8);
   if (bVar1) {
-    bVar1 = bdJSONDeserializer::getUInt64(param_3,"progress",&local_11a0);
+    bVar1 = bdJSONDeserializer::getUInt64(json,"progress",&local_11a0);
     if (bVar1) {
-      FindAndUpdateUnlock(this,param_1,local_11a8,local_11a0);
-      if ((param_2 == 0x20) && (param_4)) {
+      FindAndUpdateUnlock(this,controllerIndex,local_11a8,local_11a0);
+      if ((kind == 0x20) && (complete)) {
         bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"completed_sticker_book_challenge",LUI_luaVM);
         if (bVar1) {
           LUI_SetTableBool("immediate",true,LUI_luaVM);
           LUI_SetTableInt("id",local_11a8,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
-          bdJSONDeserializer::getUInt64(param_3,"completionTimestamp",local_1198);
-          uVar2 = DLog_GetUserId(param_1);
+          bdJSONDeserializer::getUInt64(json,"completionTimestamp",local_1198);
+          userId = DLog_GetUserId(controllerIndex);
           bVar1 = DLog_IsActive();
           if (bVar1) {
-            bVar1 = DLog_CreateContext(&local_1188,uVar2,local_1028,0x1000);
+            bVar1 = DLog_CreateContext(&local_1188,userId,local_1028,0x1000);
             if (bVar1) {
               bVar1 = DLog_IsActive();
               if (bVar1) {
@@ -365,7 +366,7 @@ OnlineStickerBookChallenges::UpdateChallenges
 
 StickerBookChallengeProgression * __thiscall
 OnlineStickerBookChallenges::GetStickerBookChallengeProgression
-          (OnlineStickerBookChallenges *this,int param_1,int param_2)
+          (OnlineStickerBookChallenges *this,int controllerIndex,int challenge_id)
 
 {
   int *piVar1;
@@ -373,11 +374,11 @@ OnlineStickerBookChallenges::GetStickerBookChallengeProgression
   ulonglong uVar3;
   
   uVar2 = 0;
-  piVar1 = &this->m_stickerBookChallengeProgression[param_1][0].id;
+  piVar1 = &this->m_stickerBookChallengeProgression[controllerIndex][0].id;
   uVar3 = uVar2;
   do {
-    if (*piVar1 == param_2) {
-      return this->m_stickerBookChallengeProgression[param_1] + (int)uVar3;
+    if (*piVar1 == challenge_id) {
+      return this->m_stickerBookChallengeProgression[controllerIndex] + (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
     uVar2 = uVar2 + 1;
@@ -391,7 +392,7 @@ OnlineStickerBookChallenges::GetStickerBookChallengeProgression
 
 StickerBookChallengeProgression * __thiscall
 OnlineStickerBookChallenges::GetStickerBookChallengeProgressionByRef
-          (OnlineStickerBookChallenges *this,int param_1,char *param_2)
+          (OnlineStickerBookChallenges *this,int controllerIndex,char *ref)
 
 {
   byte bVar1;
@@ -406,7 +407,7 @@ OnlineStickerBookChallenges::GetStickerBookChallengeProgressionByRef
   StickerBookChallengeProgression *pSVar10;
   
   uVar7 = 0;
-  pSVar10 = this->m_stickerBookChallengeProgression[param_1];
+  pSVar10 = this->m_stickerBookChallengeProgression[controllerIndex];
   uVar9 = uVar7;
 LAB_140e40271:
   pcVar3 = ((StickerBookChallengeProgression *)&pSVar10->name)->name;
@@ -415,15 +416,15 @@ LAB_140e40271:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (ref == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_2;
+  pbVar6 = (byte *)ref;
   lVar8 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_2];
+    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)ref];
     uVar4 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -442,7 +443,7 @@ LAB_140e40271:
     lVar8 = lVar8 + -1;
     if (uVar4 == 0) {
 LAB_140e4032e:
-      return this->m_stickerBookChallengeProgression[param_1] + (int)uVar9;
+      return this->m_stickerBookChallengeProgression[controllerIndex] + (int)uVar9;
     }
   } while( true );
   uVar9 = (ulonglong)((int)uVar9 + 1);
@@ -458,7 +459,7 @@ LAB_140e4032e:
 // 140E3FDA0  LUI_CoD_LuaCall_GetStickerBookChallengeInfo  (online/online_sticker_book_challenges.cpp:228)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfo(lua_State *luaVM)
 
 {
   int iVar1;
@@ -469,27 +470,27 @@ int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfo(lua_State *param_1)
   int iVar6;
   int iVar7;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OperatorChallenges.GetStickerBookChallengeInfo( <controllerIndex>, <operator_id> )\n"
               );
   }
   iVar6 = 1;
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "USAGE: OperatorChallenges.GetStickerBookChallengeInfo( <controllerIndex> )\n");
+    luaL_error(luaVM,"USAGE: OperatorChallenges.GetStickerBookChallengeInfo( <controllerIndex> )\n")
+    ;
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OperatorChallenges.GetStickerBookChallengeInfo( <challenge_id> )\n");
+    luaL_error(luaVM,"USAGE: OperatorChallenges.GetStickerBookChallengeInfo( <challenge_id> )\n");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
+  iVar1 = lui_tointeger32(luaVM,1);
+  iVar2 = lui_tointeger32(luaVM,2);
   iVar7 = 0;
   lVar4 = 0;
   piVar3 = &OnlineStickerBookChallenges::s_instance.m_stickerBookChallengeProgression[iVar1][0].id;
@@ -498,8 +499,8 @@ int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfo(lua_State *param_1)
       pSVar5 = OnlineStickerBookChallenges::s_instance.m_stickerBookChallengeProgression[iVar1] +
                iVar7;
       if (pSVar5 != (StickerBookChallengeProgression *)0x0) {
-        lua_createtable(param_1,0,0);
-        LUI_BeginTable("Challenges",param_1);
+        lua_createtable(luaVM,0,0);
+        LUI_BeginTable("Challenges",luaVM);
         LUI_SetTableInt("ID",(longlong)
                              OnlineStickerBookChallenges::s_instance.
                              m_stickerBookChallengeProgression[iVar1][iVar7].id,LUI_luaVM);
@@ -518,11 +519,11 @@ int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfo(lua_State *param_1)
   } while (lVar4 < 0x20);
   iVar6 = 0;
 LAB_140e3fe5a:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar6) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -532,18 +533,18 @@ LAB_140e3fe5a:
 
 // 140E3FF80  LUI_CoD_LuaCall_GetStickerBookChallengeInfoByRef  (online/online_sticker_book_challenges.cpp:258)
 
-int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfoByRef(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfoByRef(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetStickerBookChallengeInfoByRef_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetStickerBookChallengeInfoByRef_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -554,7 +555,7 @@ int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfoByRef(lua_State *param_1)
 // 140E403F0  LUI_CoD_LuaCall_GetStickerBookChallengeInfoByRef_impl  (online/online_sticker_book_challenges.cpp:259)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfoByRef_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfoByRef_impl(lua_State *luaVM)
 
 {
   byte bVar1;
@@ -570,27 +571,27 @@ int __cdecl LUI_CoD_LuaCall_GetStickerBookChallengeInfoByRef_impl(lua_State *par
   StickerBookChallengeProgression *pSVar11;
   longlong lVar12;
   
-  iVar5 = lua_gettop(param_1);
+  iVar5 = lua_gettop(luaVM);
   if (iVar5 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OperatorChallenges.GetStickerBookChallengeInfoByRef( <controllerIndex>, <operator_id> )\n"
               );
   }
-  iVar5 = lua_isnumber(param_1,1);
+  iVar5 = lua_isnumber(luaVM,1);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OperatorChallenges.GetStickerBookChallengeInfoByRef( <controllerIndex> )\n");
   }
-  iVar5 = lua_isstring(param_1,2);
+  iVar5 = lua_isstring(luaVM,2);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OperatorChallenges.GetStickerBookChallengeInfoByRef( <challenge_ref> )\n");
   }
-  iVar5 = lui_tointeger32(param_1,1);
-  pbVar7 = (byte *)lua_tolstring(param_1,2,(ulong64 *)0x0);
+  iVar5 = lui_tointeger32(luaVM,1);
+  pbVar7 = (byte *)lua_tolstring(luaVM,2,(ulong64 *)0x0);
   iVar10 = 0;
   lVar12 = 0;
   pSVar11 = OnlineStickerBookChallenges::s_instance.m_stickerBookChallengeProgression[iVar5];
@@ -633,8 +634,8 @@ LAB_140e40584:
       if (pSVar11 == (StickerBookChallengeProgression *)0x0) {
         return 0;
       }
-      lua_createtable(param_1,0,0);
-      LUI_BeginTable("Challenges",param_1);
+      lua_createtable(luaVM,0,0);
+      LUI_BeginTable("Challenges",luaVM);
       LUI_SetTableInt("ID",(longlong)
                            OnlineStickerBookChallenges::s_instance.m_stickerBookChallengeProgression
                            [iVar5][iVar10].id,LUI_luaVM);
@@ -660,11 +661,11 @@ LAB_140e40584:
 
 void __thiscall
 OnlineStickerBookChallenges::RegisterLuaFunctions
-          (OnlineStickerBookChallenges *this,lua_State *param_1)
+          (OnlineStickerBookChallenges *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"StickerBookChallenges",sticker_book_challenges_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"StickerBookChallenges",sticker_book_challenges_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

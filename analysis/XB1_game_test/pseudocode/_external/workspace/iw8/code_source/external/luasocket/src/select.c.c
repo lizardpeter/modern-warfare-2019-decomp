@@ -2,16 +2,16 @@
 
 // 1438A8FD0  select_open  (<external>/workspace/iw8/code_source/external/luasocket/src/select.c:40)
 
-int __cdecl select_open(lua_State *param_1)
+int __cdecl select_open(lua_State *L)
 
 {
-  lua_pushstring(param_1,"_SETSIZE");
-  lua_pushinteger(param_1,0x40);
-  lua_rawset(param_1,-3);
-  lua_pushstring(param_1,"_SOCKETINVALID");
-  lua_pushinteger(param_1,-1);
-  lua_rawset(param_1,-3);
-  luaL_setfuncs(param_1,func,0);
+  lua_pushstring(L,"_SETSIZE");
+  lua_pushinteger(L,0x40);
+  lua_rawset(L,-3);
+  lua_pushstring(L,"_SOCKETINVALID");
+  lua_pushinteger(L,-1);
+  lua_rawset(L,-3);
+  luaL_setfuncs(L,func,0);
   return 0;
 }
 
@@ -21,18 +21,18 @@ int __cdecl select_open(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl global_select(lua_State *param_1)
+int __cdecl global_select(lua_State *L)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
+  int dtab;
+  int tab;
+  uint start;
   int iVar3;
-  int iVar4;
-  uint uVar5;
-  int iVar6;
-  ulong64 uVar7;
+  ulong64 n;
   undefined1 extraout_var [56];
-  undefined1 auVar8 [64];
+  undefined1 auVar4 [64];
   undefined1 auStackY_4b8 [32];
   ulong64 local_488;
   t_timeout_ local_480;
@@ -42,41 +42,41 @@ int __cdecl global_select(lua_State *param_1)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4b8;
   local_488 = 0xffffffffffffffff;
-  auVar8._0_8_ = luaL_optnumber(param_1,3,-1.0);
-  auVar8._8_56_ = extraout_var;
-  auVar8 = ZEXT1664(auVar8._0_16_);
+  auVar4._0_8_ = luaL_optnumber(L,3,-1.0);
+  auVar4._8_56_ = extraout_var;
+  auVar4 = ZEXT1664(auVar4._0_16_);
   local_468.fd_count = 0;
   local_258.fd_count = 0;
-  lua_settop(param_1,3);
-  lua_createtable(param_1,0,0);
-  iVar2 = lua_gettop(param_1);
-  lua_createtable(param_1,0,0);
-  iVar3 = lua_gettop(param_1);
-  lua_createtable(param_1,0,0);
-  iVar4 = lua_gettop(param_1);
-  collect_fd(param_1,1,iVar2,&local_468,&local_488);
-  collect_fd(param_1,2,iVar2,&local_258,&local_488);
-  uVar5 = check_dirty(param_1,1,iVar3,&local_468);
-  auVar1 = vpcmpgtd_avx(ZEXT416(uVar5),ZEXT416(0));
+  lua_settop(L,3);
+  lua_createtable(L,0,0);
+  iVar2 = lua_gettop(L);
+  lua_createtable(L,0,0);
+  dtab = lua_gettop(L);
+  lua_createtable(L,0,0);
+  tab = lua_gettop(L);
+  collect_fd(L,1,iVar2,&local_468,&local_488);
+  collect_fd(L,2,iVar2,&local_258,&local_488);
+  start = check_dirty(L,1,dtab,&local_468);
+  auVar1 = vpcmpgtd_avx(ZEXT416(start),ZEXT416(0));
   auVar1 = vshufps_avx(auVar1,auVar1,0);
-  auVar1 = vblendvpd_avx(auVar8._0_16_,ZEXT816(0),auVar1);
+  auVar1 = vblendvpd_avx(auVar4._0_16_,ZEXT816(0),auVar1);
   timeout_init(&local_480,auVar1._0_8_,-1.0);
   timeout_markstart(&local_480);
-  uVar7 = local_488 + 1;
-  iVar6 = socket_select(uVar7,&local_468,&local_258,(fd_set *)0x0,&local_480);
-  if ((iVar6 < 1) && ((int)uVar5 < 1)) {
-    if (iVar6 != 0) {
+  n = local_488 + 1;
+  iVar3 = socket_select(n,&local_468,&local_258,(fd_set *)0x0,&local_480);
+  if ((iVar3 < 1) && ((int)start < 1)) {
+    if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"select failed");
+      luaL_error(L,"select failed");
     }
-    lua_pushstring(param_1,"timeout");
+    lua_pushstring(L,"timeout");
     iVar2 = 3;
   }
   else {
-    return_fd(param_1,&local_468,uVar7,iVar2,iVar3,uVar5);
-    return_fd(param_1,&local_258,uVar7,iVar2,iVar4,0);
-    make_assoc(param_1,iVar3);
-    make_assoc(param_1,iVar4);
+    return_fd(L,&local_468,n,iVar2,dtab,start);
+    return_fd(L,&local_258,n,iVar2,tab,0);
+    make_assoc(L,dtab);
+    make_assoc(L,tab);
     iVar2 = 2;
   }
   return iVar2;
@@ -85,7 +85,7 @@ int __cdecl global_select(lua_State *param_1)
 
 // 1438A8CA0  getfd  (<external>/workspace/iw8/code_source/external/luasocket/src/select.c:93)
 
-ulong64 __cdecl getfd(lua_State *param_1)
+ulong64 __cdecl getfd(lua_State *L)
 
 {
   int iVar1;
@@ -94,15 +94,15 @@ ulong64 __cdecl getfd(lua_State *param_1)
   double dVar4;
   
   uVar3 = 0xffffffffffffffff;
-  lua_pushstring(param_1,"getfd");
-  lua_gettable(param_1,-2);
-  iVar1 = lua_type(param_1,-1);
+  lua_pushstring(L,"getfd");
+  lua_gettable(L,-2);
+  iVar1 = lua_type(L,-1);
   if (iVar1 != 0) {
-    lua_pushvalue(param_1,-2);
-    lua_call(param_1,1,1);
-    iVar1 = lua_isnumber(param_1,-1);
+    lua_pushvalue(L,-2);
+    lua_call(L,1,1);
+    iVar1 = lua_isnumber(L,-1);
     if (iVar1 != 0) {
-      dVar4 = lua_tonumber(param_1,-1);
+      dVar4 = lua_tonumber(L,-1);
       if (0.0 <= dVar4) {
         lVar2 = 0;
         if ((9.223372036854776e+18 <= dVar4) &&
@@ -113,14 +113,14 @@ ulong64 __cdecl getfd(lua_State *param_1)
       }
     }
   }
-  lua_settop(param_1,-2);
+  lua_settop(L,-2);
   return uVar3;
 }
 
 
 // 1438A8AA0  collect_fd  (<external>/workspace/iw8/code_source/external/luasocket/src/select.c:123)
 
-void __cdecl collect_fd(lua_State *param_1,int param_2,int param_3,fd_set *param_4,ulong64 *param_5)
+void __cdecl collect_fd(lua_State *L,int tab,int itab,fd_set *set,ulong64 *max_fd)
 
 {
   uint uVar1;
@@ -130,59 +130,59 @@ void __cdecl collect_fd(lua_State *param_1,int param_2,int param_3,fd_set *param
   ulonglong uVar5;
   int iVar6;
   int iVar7;
+  double n;
   double dVar8;
-  double dVar9;
   
   iVar6 = 0;
   iVar7 = 1;
-  iVar2 = lua_type(param_1,param_2);
+  iVar2 = lua_type(L,tab);
   if (iVar2 != 0) {
-    luaL_checktype(param_1,param_2,5);
-    lua_pushnumber(param_1,1.0);
-    lua_gettable(param_1,param_2);
-    iVar2 = lua_type(param_1,-1);
+    luaL_checktype(L,tab,5);
+    lua_pushnumber(L,1.0);
+    lua_gettable(L,tab);
+    iVar2 = lua_type(L,-1);
     if (iVar2 != 0) {
-      dVar9 = 1.8446744073709552e+19;
+      dVar8 = 1.8446744073709552e+19;
       do {
-        uVar3 = getfd(param_1);
+        uVar3 = getfd(L);
         if (uVar3 != 0xffffffffffffffff) {
           if (0x3f < iVar6) {
                     /* WARNING: Subroutine does not return */
-            luaL_argerror(param_1,param_2,"too many sockets");
+            luaL_argerror(L,tab,"too many sockets");
           }
-          uVar1 = param_4->fd_count;
+          uVar1 = set->fd_count;
           uVar5 = 0;
           if (uVar1 != 0) {
             do {
-              if (param_4->fd_array[uVar5] == uVar3) break;
+              if (set->fd_array[uVar5] == uVar3) break;
               uVar4 = (int)uVar5 + 1;
               uVar5 = (ulonglong)uVar4;
             } while (uVar4 < uVar1);
           }
           if (((uint)uVar5 == uVar1) && (uVar1 < 0x40)) {
-            param_4->fd_array[uVar5] = uVar3;
-            param_4->fd_count = param_4->fd_count + 1;
+            set->fd_array[uVar5] = uVar3;
+            set->fd_count = set->fd_count + 1;
           }
           iVar6 = iVar6 + 1;
-          if ((*param_5 == 0xffffffffffffffff) || (*param_5 < uVar3)) {
-            *param_5 = uVar3;
+          if ((*max_fd == 0xffffffffffffffff) || (*max_fd < uVar3)) {
+            *max_fd = uVar3;
           }
-          dVar8 = (double)(longlong)uVar3;
+          n = (double)(longlong)uVar3;
           if ((longlong)uVar3 < 0) {
-            dVar8 = dVar8 + dVar9;
+            n = n + dVar8;
           }
-          lua_pushnumber(param_1,dVar8);
-          lua_pushvalue(param_1,-2);
-          lua_settable(param_1,param_3);
+          lua_pushnumber(L,n);
+          lua_pushvalue(L,-2);
+          lua_settable(L,itab);
         }
-        lua_settop(param_1,-2);
+        lua_settop(L,-2);
         iVar7 = iVar7 + 1;
-        lua_pushnumber(param_1,(double)iVar7);
-        lua_gettable(param_1,param_2);
-        iVar2 = lua_type(param_1,-1);
+        lua_pushnumber(L,(double)iVar7);
+        lua_gettable(L,tab);
+        iVar2 = lua_type(L,-1);
       } while (iVar2 != 0);
     }
-    lua_settop(param_1,-2);
+    lua_settop(L,-2);
   }
   return;
 }
@@ -190,7 +190,7 @@ void __cdecl collect_fd(lua_State *param_1,int param_2,int param_3,fd_set *param
 
 // 1438A8860  check_dirty  (<external>/workspace/iw8/code_source/external/luasocket/src/select.c:163)
 
-int __cdecl check_dirty(lua_State *param_1,int param_2,int param_3,fd_set *param_4)
+int __cdecl check_dirty(lua_State *L,int tab,int dtab,fd_set *set)
 
 {
   int iVar1;
@@ -204,58 +204,58 @@ int __cdecl check_dirty(lua_State *param_1,int param_2,int param_3,fd_set *param
   
   iVar7 = 0;
   iVar8 = 1;
-  iVar1 = lua_type(param_1,param_2);
+  iVar1 = lua_type(L,tab);
   if (iVar1 == 0) {
     return 0;
   }
-  lua_pushnumber(param_1,1.0);
-  lua_gettable(param_1,param_2);
-  iVar1 = lua_type(param_1,-1);
+  lua_pushnumber(L,1.0);
+  lua_gettable(L,tab);
+  iVar1 = lua_type(L,-1);
   do {
     if (iVar1 == 0) {
-      lua_settop(param_1,-2);
+      lua_settop(L,-2);
       return iVar7;
     }
-    uVar3 = getfd(param_1);
+    uVar3 = getfd(L);
     if (uVar3 != 0xffffffffffffffff) {
       iVar2 = 0;
-      lua_pushstring(param_1,"dirty");
-      lua_gettable(param_1,-2);
-      iVar1 = lua_type(param_1,-1);
+      lua_pushstring(L,"dirty");
+      lua_gettable(L,-2);
+      iVar1 = lua_type(L,-1);
       if (iVar1 != 0) {
-        lua_pushvalue(param_1,-2);
-        lua_call(param_1,1,1);
-        iVar2 = lua_toboolean(param_1,-1);
+        lua_pushvalue(L,-2);
+        lua_call(L,1,1);
+        iVar2 = lua_toboolean(L,-1);
       }
-      lua_settop(param_1,-2);
+      lua_settop(L,-2);
       if (iVar2 != 0) {
         iVar7 = iVar7 + 1;
-        lua_pushnumber(param_1,(double)iVar7);
-        lua_pushvalue(param_1,-2);
-        lua_settable(param_1,param_3);
-        uVar6 = param_4->fd_count;
+        lua_pushnumber(L,(double)iVar7);
+        lua_pushvalue(L,-2);
+        lua_settable(L,dtab);
+        uVar6 = set->fd_count;
         uVar5 = 0;
         if (uVar6 != 0) {
 LAB_1438a8988:
-          if (param_4->fd_array[uVar5] != uVar3) break;
+          if (set->fd_array[uVar5] != uVar3) break;
           if ((uint)uVar5 < uVar6 - 1) {
             do {
               uVar4 = (int)uVar5 + 1;
-              param_4->fd_array[uVar5] = param_4->fd_array[uVar4];
-              uVar6 = param_4->fd_count;
+              set->fd_array[uVar5] = set->fd_array[uVar4];
+              uVar6 = set->fd_count;
               uVar5 = (ulonglong)uVar4;
             } while (uVar4 < uVar6 - 1);
           }
-          param_4->fd_count = uVar6 - 1;
+          set->fd_count = uVar6 - 1;
         }
       }
     }
 LAB_1438a89bd:
-    lua_settop(param_1,-2);
+    lua_settop(L,-2);
     iVar8 = iVar8 + 1;
-    lua_pushnumber(param_1,(double)iVar8);
-    lua_gettable(param_1,param_2);
-    iVar1 = lua_type(param_1,-1);
+    lua_pushnumber(L,(double)iVar8);
+    lua_gettable(L,tab);
+    iVar1 = lua_type(L,-1);
   } while( true );
   uVar4 = (uint)uVar5 + 1;
   uVar5 = (ulonglong)uVar4;
@@ -266,33 +266,32 @@ LAB_1438a89bd:
 
 // 1438A8ED0  return_fd  (<external>/workspace/iw8/code_source/external/luasocket/src/select.c:189)
 
-void __cdecl
-return_fd(lua_State *param_1,fd_set *param_2,ulong64 param_3,int param_4,int param_5,int param_6)
+void __cdecl return_fd(lua_State *L,fd_set *set,ulong64 max_fd,int itab,int tab,int start)
 
 {
   int iVar1;
   ulonglong uVar2;
+  double n;
   double dVar3;
-  double dVar4;
   
-  if (param_3 != 0) {
+  if (max_fd != 0) {
     uVar2 = 0;
-    dVar4 = 1.8446744073709552e+19;
+    dVar3 = 1.8446744073709552e+19;
     do {
-      iVar1 = __WSAFDIsSet(uVar2,param_2);
+      iVar1 = __WSAFDIsSet(uVar2,set);
       if (iVar1 != 0) {
-        param_6 = param_6 + 1;
-        lua_pushnumber(param_1,(double)param_6);
-        dVar3 = (double)(longlong)uVar2;
+        start = start + 1;
+        lua_pushnumber(L,(double)start);
+        n = (double)(longlong)uVar2;
         if ((longlong)uVar2 < 0) {
-          dVar3 = dVar3 + dVar4;
+          n = n + dVar3;
         }
-        lua_pushnumber(param_1,dVar3);
-        lua_gettable(param_1,param_4);
-        lua_settable(param_1,param_5);
+        lua_pushnumber(L,n);
+        lua_gettable(L,itab);
+        lua_settable(L,tab);
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_3);
+    } while (uVar2 < max_fd);
   }
   return;
 }
@@ -300,34 +299,34 @@ return_fd(lua_State *param_1,fd_set *param_2,ulong64 param_3,int param_4,int par
 
 // 1438A8D90  make_assoc  (<external>/workspace/iw8/code_source/external/luasocket/src/select.c:201)
 
-void __cdecl make_assoc(lua_State *param_1,int param_2)
+void __cdecl make_assoc(lua_State *L,int tab)
 
 {
+  int idx;
   int iVar1;
   int iVar2;
-  int iVar3;
-  double dVar4;
+  double n;
   
-  iVar3 = 1;
-  lua_createtable(param_1,0,0);
-  iVar1 = lua_gettop(param_1);
-  dVar4 = 1.0;
-  lua_pushnumber(param_1,1.0);
-  lua_gettable(param_1,param_2);
-  iVar2 = lua_type(param_1,-1);
-  while (iVar2 != 0) {
-    lua_pushnumber(param_1,dVar4);
-    lua_pushvalue(param_1,-2);
-    lua_settable(param_1,iVar1);
-    lua_pushnumber(param_1,dVar4);
-    lua_settable(param_1,iVar1);
-    iVar3 = iVar3 + 1;
-    dVar4 = (double)iVar3;
-    lua_pushnumber(param_1,dVar4);
-    lua_gettable(param_1,param_2);
-    iVar2 = lua_type(param_1,-1);
+  iVar2 = 1;
+  lua_createtable(L,0,0);
+  idx = lua_gettop(L);
+  n = 1.0;
+  lua_pushnumber(L,1.0);
+  lua_gettable(L,tab);
+  iVar1 = lua_type(L,-1);
+  while (iVar1 != 0) {
+    lua_pushnumber(L,n);
+    lua_pushvalue(L,-2);
+    lua_settable(L,idx);
+    lua_pushnumber(L,n);
+    lua_settable(L,idx);
+    iVar2 = iVar2 + 1;
+    n = (double)iVar2;
+    lua_pushnumber(L,n);
+    lua_gettable(L,tab);
+    iVar1 = lua_type(L,-1);
   }
-  lua_settop(param_1,-2);
+  lua_settop(L,-2);
   return;
 }
 

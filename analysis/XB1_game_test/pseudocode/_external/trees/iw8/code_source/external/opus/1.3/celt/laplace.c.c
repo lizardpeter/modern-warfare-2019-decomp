@@ -2,7 +2,7 @@
 
 // 143520C60  ec_laplace_encode  (<external>/trees/iw8/code_source/external/opus/1.3/celt/laplace.c:52)
 
-void __cdecl ec_laplace_encode(ec_ctx *param_1,int *param_2,uint param_3,int param_4)
+void __cdecl ec_laplace_encode(ec_ctx *enc,int *value,uint fs,int decay)
 
 {
   uint uVar1;
@@ -13,16 +13,16 @@ void __cdecl ec_laplace_encode(ec_ctx *param_1,int *param_2,uint param_3,int par
   uint uVar6;
   int iVar7;
   
-  iVar3 = *param_2;
+  iVar3 = *value;
   uVar4 = 0;
   if (iVar3 != 0) {
     uVar1 = iVar3 >> 0x1f;
     uVar6 = uVar1 + iVar3 ^ uVar1;
-    uVar5 = (0x7fe0 - param_3) * (0x4000 - param_4);
-    uVar4 = param_3;
+    uVar5 = (0x7fe0 - fs) * (0x4000 - decay);
+    uVar4 = fs;
     for (iVar3 = 1; (uVar5 = uVar5 >> 0xf, uVar5 != 0 && (iVar3 < (int)uVar6)); iVar3 = iVar3 + 1) {
       uVar4 = uVar4 + 2 + uVar5 * 2;
-      uVar5 = uVar5 * 2 * param_4;
+      uVar5 = uVar5 * 2 * decay;
     }
     if (uVar5 == 0) {
       iVar7 = uVar6 - iVar3;
@@ -31,25 +31,25 @@ void __cdecl ec_laplace_encode(ec_ctx *param_1,int *param_2,uint param_3,int par
         iVar7 = iVar2;
       }
       uVar4 = uVar4 + 1 + uVar1 + iVar7 * 2;
-      param_3 = 0x8000 - uVar4;
+      fs = 0x8000 - uVar4;
       if (1 < 0x8000 - uVar4) {
-        param_3 = 1;
+        fs = 1;
       }
-      *param_2 = iVar7 + iVar3 + uVar1 ^ uVar1;
+      *value = iVar7 + iVar3 + uVar1 ^ uVar1;
     }
     else {
-      param_3 = uVar5 + 1;
-      uVar4 = uVar4 + (~uVar1 & param_3);
+      fs = uVar5 + 1;
+      uVar4 = uVar4 + (~uVar1 & fs);
     }
   }
-  ec_encode_bin(param_1,uVar4,param_3 + uVar4,0xf);
+  ec_encode_bin(enc,uVar4,fs + uVar4,0xf);
   return;
 }
 
 
 // 143520B40  ec_laplace_decode  (<external>/trees/iw8/code_source/external/opus/1.3/celt/laplace.c:95)
 
-int __cdecl ec_laplace_decode(ec_ctx *param_1,uint param_2,int param_3)
+int __cdecl ec_laplace_decode(ec_ctx *dec,uint fs,int decay)
 
 {
   uint uVar1;
@@ -59,37 +59,37 @@ int __cdecl ec_laplace_decode(ec_ctx *param_1,uint param_2,int param_3)
   uint uVar5;
   
   iVar4 = 0;
-  uVar2 = ec_decode_bin(param_1,0xf);
+  uVar2 = ec_decode_bin(dec,0xf);
   uVar3 = 0;
-  if (param_2 <= uVar2) {
+  if (fs <= uVar2) {
     iVar4 = 1;
-    uVar3 = (0x7fe0 - param_2) * (0x4000 - param_3);
-    uVar5 = param_2;
-    while (param_2 = (uVar3 >> 0xf) + 1, 1 < param_2) {
-      uVar1 = uVar5 + param_2 * 2;
+    uVar3 = (0x7fe0 - fs) * (0x4000 - decay);
+    uVar5 = fs;
+    while (fs = (uVar3 >> 0xf) + 1, 1 < fs) {
+      uVar1 = uVar5 + fs * 2;
       if (uVar2 < uVar1) {
-        if (1 < param_2) goto LAB_143520bd4;
+        if (1 < fs) goto LAB_143520bd4;
         break;
       }
       iVar4 = iVar4 + 1;
       uVar5 = uVar1;
-      uVar3 = (param_2 * 2 + -2) * param_3;
+      uVar3 = (fs * 2 + -2) * decay;
     }
     uVar3 = uVar2 - uVar5 >> 1;
     iVar4 = iVar4 + uVar3;
     uVar5 = uVar5 + uVar3 * 2;
 LAB_143520bd4:
-    uVar3 = uVar5 + param_2;
+    uVar3 = uVar5 + fs;
     if (uVar2 < uVar3) {
       iVar4 = -iVar4;
       uVar3 = uVar5;
     }
   }
   uVar2 = 0x8000;
-  if (uVar3 + param_2 < 0x8000) {
-    uVar2 = uVar3 + param_2;
+  if (uVar3 + fs < 0x8000) {
+    uVar2 = uVar3 + fs;
   }
-  ec_dec_update(param_1,uVar3,uVar2,0x8000);
+  ec_dec_update(dec,uVar3,uVar2,0x8000);
   return iVar4;
 }
 

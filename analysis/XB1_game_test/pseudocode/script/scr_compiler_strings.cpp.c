@@ -3,12 +3,12 @@
 // 141456290  Scr_GetCanonicalStringAtIndex  (script/scr_compiler_strings.cpp:127)
 // global g_scrCanonicalStringPub 14d9327c8 HighGlobal uint (4)
 
-char * __cdecl Scr_GetCanonicalStringAtIndex(uint param_1)
+char * __cdecl Scr_GetCanonicalStringAtIndex(uint index)
 
 {
   char *pcVar1;
   
-  if (param_1 == 0) {
+  if (index == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compiler_strings.cpp",0x82
                        ,ASSERT_TYPE_ASSERT,"( index ) > ( 0 )","index > 0\n\t%i, %i");
@@ -19,7 +19,7 @@ char * __cdecl Scr_GetCanonicalStringAtIndex(uint param_1)
                        ,ASSERT_TYPE_ASSERT,"( g_scrCanonicalStringPub.opaqueStringCount > 0 )","%s")
     ;
   }
-  if (g_scrCanonicalStringPub.opaqueStringCount <= param_1 - 1) {
+  if (g_scrCanonicalStringPub.opaqueStringCount <= index - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compiler_strings.cpp",0x86
                        ,ASSERT_TYPE_ASSERT,
@@ -28,7 +28,7 @@ char * __cdecl Scr_GetCanonicalStringAtIndex(uint param_1)
                        "indexMinusOne doesn\'t index g_scrCanonicalStringPub.opaqueStringCount\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = Scr_OpaqueStrings_GetCompileString(param_1 - 1);
+  pcVar1 = Scr_OpaqueStrings_GetCompileString(index - 1);
   return pcVar1;
 }
 
@@ -39,7 +39,7 @@ char * __cdecl Scr_GetCanonicalStringAtIndex(uint param_1)
 // ptradd PTRSUB 14d9327b0 0 1
 // ptradd PTRSUB 14d9327b0 114688 1
 
-char * __cdecl Scr_GetOpaqueStringAtIndex(uint param_1)
+char * __cdecl Scr_GetOpaqueStringAtIndex(uint canonicalString)
 
 {
   char *pcVar1;
@@ -62,18 +62,18 @@ char * __cdecl Scr_GetOpaqueStringAtIndex(uint param_1)
                        ,ASSERT_TYPE_ASSERT,"( g_scrCanonicalStringPub.opaqueStringCount > 0 )","%s")
     ;
   }
-  if (g_scrCanonicalStringPub.opaqueStringCount < param_1) {
+  if (g_scrCanonicalStringPub.opaqueStringCount < canonicalString) {
     if ((g_scrCanonicalStringPub.canonicalStringData)->stringOffsets
-        [param_1 - g_scrCanonicalStringPub.opaqueStringCount] == 0) {
+        [canonicalString - g_scrCanonicalStringPub.opaqueStringCount] == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compiler_strings.cpp",
                          0x99,ASSERT_TYPE_ASSERT,"( offset )","%s");
     }
     return (g_scrCanonicalStringPub.canonicalStringData)->stringBuffer +
            ((g_scrCanonicalStringPub.canonicalStringData)->stringOffsets
-            [param_1 - g_scrCanonicalStringPub.opaqueStringCount] - 1);
+            [canonicalString - g_scrCanonicalStringPub.opaqueStringCount] - 1);
   }
-  if (param_1 == 0) {
+  if (canonicalString == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compiler_strings.cpp",0x82
                        ,ASSERT_TYPE_ASSERT,"( index ) > ( 0 )","index > 0\n\t%i, %i");
@@ -84,7 +84,7 @@ char * __cdecl Scr_GetOpaqueStringAtIndex(uint param_1)
                        ,ASSERT_TYPE_ASSERT,"( g_scrCanonicalStringPub.opaqueStringCount > 0 )","%s")
     ;
   }
-  if (g_scrCanonicalStringPub.opaqueStringCount <= param_1 - 1) {
+  if (g_scrCanonicalStringPub.opaqueStringCount <= canonicalString - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compiler_strings.cpp",0x86
                        ,ASSERT_TYPE_ASSERT,
@@ -93,7 +93,7 @@ char * __cdecl Scr_GetOpaqueStringAtIndex(uint param_1)
                        "indexMinusOne doesn\'t index g_scrCanonicalStringPub.opaqueStringCount\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = Scr_OpaqueStrings_GetCompileString(param_1 - 1);
+  pcVar1 = Scr_OpaqueStrings_GetCompileString(canonicalString - 1);
   return pcVar1;
 }
 

@@ -21,7 +21,7 @@ hknpVehicleDefaultVelocityDamper::hknpVehicleDefaultVelocityDamper
 
 void __thiscall
 hknpVehicleDefaultVelocityDamper::applyVelocityDamping
-          (hknpVehicleDefaultVelocityDamper *this,float param_1,hknpVehicleInstance *param_2)
+          (hknpVehicleDefaultVelocityDamper *this,float deltaTime,hknpVehicleInstance *vehicle)
 
 {
   return;

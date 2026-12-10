@@ -15,7 +15,7 @@ web::http::details::get_default_reason_phrase
 
 {
   http_status_to_phrase *phVar1;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_15678560c) {
@@ -268,15 +268,13 @@ web::http::details::get_default_reason_phrase
   phVar1 = idToPhraseMap;
   do {
     if (phVar1->id == param_1) {
-      pbVar2 = &phVar1->phrase;
-      if (__return_storage_ptr__ != pbVar2) {
+      _Ptr = &phVar1->phrase;
+      if (__return_storage_ptr__ != _Ptr) {
         if (7 < *(ulonglong *)&(phVar1->phrase).field_0x18) {
-          pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar2;
+          _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Ptr;
         }
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (__return_storage_ptr__,(wchar_t *)pbVar2,*(ulong64 *)&(phVar1->phrase).field_0x10
-                  );
+                  (__return_storage_ptr__,(wchar_t *)_Ptr,*(ulong64 *)&(phVar1->phrase).field_0x10);
       }
       return __return_storage_ptr__;
     }
@@ -290,7 +288,7 @@ web::http::details::get_default_reason_phrase
 
 void __cdecl
 web::http::details::trim_whitespace
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *str)
 
 {
   ulonglong uVar1;
@@ -299,44 +297,42 @@ web::http::details::trim_whitespace
   ulonglong uVar4;
   
   uVar4 = 0;
-  if (*(longlong *)&param_1->field_0x10 != 0) {
+  if (*(longlong *)&str->field_0x10 != 0) {
     do {
-      pbVar3 = param_1;
-      if (7 < *(ulonglong *)&param_1->field_0x18) {
-        pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                  param_1;
+      pbVar3 = str;
+      if (7 < *(ulonglong *)&str->field_0x18) {
+        pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)str;
       }
       iVar2 = isspace((uint)*(ushort *)(&pbVar3->field_0x0 + uVar4 * 2));
-    } while ((iVar2 != 0) && (uVar4 = uVar4 + 1, uVar4 < *(ulonglong *)&param_1->field_0x10));
+    } while ((iVar2 != 0) && (uVar4 = uVar4 + 1, uVar4 < *(ulonglong *)&str->field_0x10));
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x10;
+  uVar1 = *(ulonglong *)&str->field_0x10;
   if (uVar1 < uVar4) {
     uVar4 = uVar1;
   }
-  pbVar3 = param_1;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+  pbVar3 = str;
+  if (7 < *(ulonglong *)&str->field_0x18) {
+    pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)str;
   }
-  *(ulonglong *)&param_1->field_0x10 = uVar1 - uVar4;
+  *(ulonglong *)&str->field_0x10 = uVar1 - uVar4;
   memmove(pbVar3,&pbVar3->field_0x0 + uVar4 * 2,(uVar1 - uVar4) * 2 + 2);
-  for (uVar4 = *(ulonglong *)&param_1->field_0x10; uVar4 != 0; uVar4 = uVar4 - 1) {
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  for (uVar4 = *(ulonglong *)&str->field_0x10; uVar4 != 0; uVar4 = uVar4 - 1) {
+    pbVar3 = str;
+    if (7 < *(ulonglong *)&str->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)str;
     }
     iVar2 = isspace((uint)*(ushort *)((longlong)pbVar3 + uVar4 * 2 + -2));
     if (iVar2 == 0) break;
   }
-  if (*(ulonglong *)&param_1->field_0x10 < uVar4) {
+  if (*(ulonglong *)&str->field_0x10 < uVar4) {
                     /* WARNING: Subroutine does not return */
     std::_String_val<std::_Simple_types<wchar_t>_>::_Xran();
   }
-  *(ulonglong *)&param_1->field_0x10 = uVar4;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+  *(ulonglong *)&str->field_0x10 = uVar4;
+  if (7 < *(ulonglong *)&str->field_0x18) {
+    str = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)str;
   }
-  *(undefined2 *)(&param_1->field_0x0 + uVar4 * 2) = 0;
+  *(undefined2 *)(&str->field_0x0 + uVar4 * 2) = 0;
   return;
 }
 
@@ -348,7 +344,7 @@ web::http::details::trim_whitespace
 
 ulong64 __cdecl
 web::http::details::chunked_encoding::add_chunked_delimiters
-          (uchar *param_1,ulong64 param_2,ulong64 param_3)
+          (uchar *data,ulong64 buffer_size,ulong64 bytes_read)
 
 {
   uchar uVar1;
@@ -363,7 +359,7 @@ web::http::details::chunked_encoding::add_chunked_delimiters
   local_a8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
   uVar2 = 0;
-  if (param_2 < param_3 + 0xc) {
+  if (buffer_size < bytes_read + 0xc) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
               (&local_a0,L"Insufficient buffer size.");
@@ -371,22 +367,22 @@ web::http::details::chunked_encoding::add_chunked_delimiters
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_78,(ThrowInfo *)&_TI2_AVhttp_exception_http_web__);
   }
-  if (param_3 == 0) {
+  if (bytes_read == 0) {
     uVar2 = 7;
-    builtin_memcpy(param_1 + 7,"0\r\n\r\n",5);
+    builtin_memcpy(data + 7,"0\r\n\r\n",5);
   }
   else {
     sprintf_s((char *)local_28,9,"%8IX");
-    *(undefined8 *)param_1 = local_28[0];
+    *(undefined8 *)data = local_28[0];
     uVar1 = (uchar)local_28[0];
     while (uVar1 == ' ') {
       uVar2 = uVar2 + 1;
-      uVar1 = param_1[uVar2];
+      uVar1 = data[uVar2];
     }
-    param_1[8] = '\r';
-    param_1[9] = '\n';
-    (param_1 + param_3 + 10)[0] = '\r';
-    (param_1 + param_3 + 10)[1] = '\n';
+    data[8] = '\r';
+    data[9] = '\n';
+    (data + bytes_read + 10)[0] = '\r';
+    (data + bytes_read + 10)[1] = '\n';
   }
   return uVar2;
 }
@@ -396,21 +392,21 @@ web::http::details::chunked_encoding::add_chunked_delimiters
 
 bool __cdecl
 web::http::details::validate_method
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *method)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
   
-  pbVar2 = param_1;
-  pbVar1 = param_1;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
-    pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+  pbVar2 = method;
+  pbVar1 = method;
+  if (7 < *(ulonglong *)&method->field_0x18) {
+    pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)method;
+    pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)method;
   }
   while( true ) {
     if (pbVar1 == (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                  (&pbVar2->field_0x0 + *(longlong *)&param_1->field_0x10 * 2)) {
+                  (&pbVar2->field_0x0 + *(longlong *)&method->field_0x10 * 2)) {
       return true;
     }
     if ((0x7f < (ulonglong)*(ushort *)pbVar1) || (valid_chars._Elems[*(ushort *)pbVar1] == false))

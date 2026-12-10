@@ -40,12 +40,13 @@ bdLootGenerationOpenLootDropRequest::reset(bdLootGenerationOpenLootDropRequest *
 
 void __thiscall
 bdLootGenerationOpenLootDropRequest::init
-          (bdLootGenerationOpenLootDropRequest *this,uint param_1,char *param_2,char *param_3)
+          (bdLootGenerationOpenLootDropRequest *this,uint lootDropID,char *context,
+          char *jsonClientData)
 
 {
-  this->m_lootDropID = param_1;
-  bdStrlcpy(this->m_context,param_2,0x10);
-  bdStrlcpy(this->m_jsonClientData,param_3,1000);
+  this->m_lootDropID = lootDropID;
+  bdStrlcpy(this->m_context,context,0x10);
+  bdStrlcpy(this->m_jsonClientData,jsonClientData,1000);
   return;
 }
 
@@ -54,7 +55,7 @@ bdLootGenerationOpenLootDropRequest::init
 
 bool __thiscall
 bdLootGenerationOpenLootDropRequest::deserialize
-          (bdLootGenerationOpenLootDropRequest *this,bdStructBufferDeserializer *param_1)
+          (bdLootGenerationOpenLootDropRequest *this,bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -74,8 +75,8 @@ bdLootGenerationOpenLootDropRequest::deserialize
 
 bool __thiscall
 bdLootGenerationOpenLootDropRequest::serializeWithLobbyService
-          (bdLootGenerationOpenLootDropRequest *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdLootGenerationOpenLootDropRequest *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
   bool bVar1;
@@ -91,13 +92,13 @@ bdLootGenerationOpenLootDropRequest::serializeWithLobbyService
   
   uStack_20 = 0x143688b0e;
   local_28 = __security_cookie ^ (ulonglong)auStackY_11f8;
-  if (param_2 != (bdLobbyService *)0x0) {
-    bdLobbyService::getAuthInfo(param_2);
-    bVar1 = bdHTTPProxyRequest::serializeMethod((bdHTTPProxyRequest *)this,param_1,"POST");
+  if (lobbyService != (bdLobbyService *)0x0) {
+    bdLobbyService::getAuthInfo(lobbyService);
+    bVar1 = bdHTTPProxyRequest::serializeMethod((bdHTTPProxyRequest *)this,serializer,"POST");
     if (((bVar1) &&
         (iVar2 = bdSnprintf(local_428,0x400,"%s/v1/users/%s-%llu/loot-drop/%u/?client=%s&context=%s"
                            ), iVar2 - 1U < 0x3ff)) &&
-       (bVar1 = bdHTTPProxyRequest::serializeURL((bdHTTPProxyRequest *)this,param_1,local_428),
+       (bVar1 = bdHTTPProxyRequest::serializeURL((bdHTTPProxyRequest *)this,serializer,local_428),
        bVar1)) {
       bVar1 = true;
     }
@@ -110,7 +111,7 @@ bdLootGenerationOpenLootDropRequest::serializeWithLobbyService
        ((bVar1 = bdJSONSerializer::writeString(&local_1198,"clientData",this->m_jsonClientData),
         bVar1 && (bVar1 = bdJSONSerializer::writeEndObject(&local_1198), bVar1)))) {
       bVar1 = true;
-      bdHTTPProxyRequest::serializeBody((bdHTTPProxyRequest *)this,param_1,local_818,0x400);
+      bdHTTPProxyRequest::serializeBody((bdHTTPProxyRequest *)this,serializer,local_818,0x400);
     }
     else {
       bVar1 = false;
@@ -121,7 +122,7 @@ bdLootGenerationOpenLootDropRequest::serializeWithLobbyService
                            ((bdHTTPProxyHeader *)local_1078,"Content-Type","application/json"),
         bVar1)) &&
        (bVar1 = bdHTTPProxyRequest::serializeHeader
-                          ((bdHTTPProxyRequest *)this,param_1,(bdHTTPProxyHeader *)local_1078),
+                          ((bdHTTPProxyRequest *)this,serializer,(bdHTTPProxyHeader *)local_1078),
        bVar1)) {
       bVar1 = true;
     }

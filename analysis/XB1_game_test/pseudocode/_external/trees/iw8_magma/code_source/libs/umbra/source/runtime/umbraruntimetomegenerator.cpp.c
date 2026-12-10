@@ -143,19 +143,18 @@ void __thiscall Umbra::Array<Umbra::Portal>::~Array<Umbra::Portal>(Array<Umbra::
 // 1429A1FD0  UnionFind<unsigned_int>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraunionfind.hpp:59)
 
 UnionFind<unsigned_int> * __thiscall
-Umbra::UnionFind<unsigned_int>::UnionFind<unsigned_int>
-          (UnionFind<unsigned_int> *this,Allocator *param_1)
+Umbra::UnionFind<unsigned_int>::UnionFind<unsigned_int>(UnionFind<unsigned_int> *this,Allocator *a)
 
 {
   Allocator *pAVar1;
   
-  this->_padding_ = (longlong)param_1;
-  if (param_1 == (Allocator *)0x0) {
+  this->_padding_ = (longlong)a;
+  if (a == (Allocator *)0x0) {
     pAVar1 = getAllocator();
     this->_padding_ = (longlong)pAVar1;
   }
-  (this->m_hash)._padding_ = (longlong)param_1;
-  if (param_1 == (Allocator *)0x0) {
+  (this->m_hash)._padding_ = (longlong)a;
+  if (a == (Allocator *)0x0) {
     pAVar1 = getAllocator();
     (this->m_hash)._padding_ = (longlong)pAVar1;
   }
@@ -164,16 +163,16 @@ Umbra::UnionFind<unsigned_int>::UnionFind<unsigned_int>
   (this->m_hash).first = -1;
   (this->m_hash).size = 0;
   (this->m_hash).numKeys = 0;
-  (this->m_links)._padding_ = (longlong)param_1;
-  if (param_1 == (Allocator *)0x0) {
+  (this->m_links)._padding_ = (longlong)a;
+  if (a == (Allocator *)0x0) {
     pAVar1 = getAllocator();
     (this->m_links)._padding_ = (longlong)pAVar1;
   }
   (this->m_links).m_data = (int *)0x0;
   (this->m_links).m_allocated = 0;
   (this->m_links).m_size = 0;
-  (this->m_height)._padding_ = (longlong)param_1;
-  if (param_1 == (Allocator *)0x0) {
+  (this->m_height)._padding_ = (longlong)a;
+  if (a == (Allocator *)0x0) {
     pAVar1 = getAllocator();
     (this->m_height)._padding_ = (longlong)pAVar1;
   }
@@ -207,7 +206,7 @@ Umbra::KDTree::UnpackResources<Umbra::Allocator>::~UnpackResources<Umbra::Alloca
 
 void __thiscall
 Umbra::KDTree::UnpackResources<Umbra::Allocator>::alloc
-          (UnpackResources<Umbra::Allocator> *this,uint param_1)
+          (UnpackResources<Umbra::Allocator> *this,uint size)
 
 {
   Allocator *pAVar1;
@@ -215,13 +214,13 @@ Umbra::KDTree::UnpackResources<Umbra::Allocator>::alloc
   undefined1 local_res10 [8];
   
   pAVar1 = this->m_a;
-  this->m_size = param_1;
+  this->m_size = size;
   if (pAVar1 == (Allocator *)0x0) {
     _wassert(L"a",L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp"
              ,0x30);
   }
   piVar2 = (int *)(**(code **)((longlong)*pAVar1 + 8))
-                            (pAVar1,(ulonglong)param_1 << 2,
+                            (pAVar1,(ulonglong)size << 2,
                              "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp:66"
                             );
   if (piVar2 != (int *)0x0) {
@@ -248,7 +247,7 @@ Umbra::UnionFind<unsigned_int>::~UnionFind<unsigned_int>(UnionFind<unsigned_int>
 
 // 1429ADEE0  getIndex  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraunionfind.hpp:86)
 
-int __thiscall Umbra::UnionFind<unsigned_int>::getIndex(UnionFind<unsigned_int> *this,uint *param_1)
+int __thiscall Umbra::UnionFind<unsigned_int>::getIndex(UnionFind<unsigned_int> *this,uint *obj)
 
 {
   Entry *pEVar1;
@@ -262,7 +261,7 @@ int __thiscall Umbra::UnionFind<unsigned_int>::getIndex(UnionFind<unsigned_int> 
   
   iVar6 = (this->m_hash).size;
   if (iVar6 != 0) {
-    uVar2 = *param_1;
+    uVar2 = *obj;
     piVar7 = (this->m_hash).hash +
              ((uVar2 >> 5) + (uVar2 >> 10) + uVar2 + (uVar2 >> 0x14) & iVar6 - 1U);
     if ((piVar7 != (int *)0x0) && (iVar6 = *piVar7, iVar6 != -1)) {
@@ -282,7 +281,7 @@ int __thiscall Umbra::UnionFind<unsigned_int>::getIndex(UnionFind<unsigned_int> 
   }
   iVar6 = (this->m_links).m_size;
   local_res8[0] = iVar6;
-  Hash<unsigned_int,int>::insert(&this->m_hash,param_1,local_res8);
+  Hash<unsigned_int,int>::insert(&this->m_hash,obj,local_res8);
   iVar3 = (this->m_links).m_size;
   bVar5 = Array<int>::update(&this->m_links,iVar3 + 1,true,false,false);
   if (!bVar5) {
@@ -305,7 +304,7 @@ int __thiscall Umbra::UnionFind<unsigned_int>::getIndex(UnionFind<unsigned_int> 
 
 // 1429A9960  findSet  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraunionfind.hpp:99)
 
-int __thiscall Umbra::UnionFind<unsigned_int>::findSet(UnionFind<unsigned_int> *this,uint *param_1)
+int __thiscall Umbra::UnionFind<unsigned_int>::findSet(UnionFind<unsigned_int> *this,uint *obj)
 
 {
   Entry *pEVar1;
@@ -320,7 +319,7 @@ int __thiscall Umbra::UnionFind<unsigned_int>::findSet(UnionFind<unsigned_int> *
   
   iVar6 = (this->m_hash).size;
   if (iVar6 != 0) {
-    uVar2 = *param_1;
+    uVar2 = *obj;
     piVar7 = (this->m_hash).hash +
              ((uVar2 >> 5) + (uVar2 >> 10) + uVar2 + (uVar2 >> 0x14) & iVar6 - 1U);
     if ((piVar7 != (int *)0x0) && (iVar6 = *piVar7, iVar6 != -1)) {
@@ -342,7 +341,7 @@ int __thiscall Umbra::UnionFind<unsigned_int>::findSet(UnionFind<unsigned_int> *
   }
   iVar6 = (this->m_links).m_size;
   local_res8[0] = iVar6;
-  Hash<unsigned_int,int>::insert(&this->m_hash,param_1,local_res8);
+  Hash<unsigned_int,int>::insert(&this->m_hash,obj,local_res8);
   iVar8 = (this->m_links).m_size;
   bVar5 = Array<int>::update(&this->m_links,iVar8 + 1,true,false,false);
   if (!bVar5) {
@@ -420,93 +419,93 @@ Allocator * __thiscall Umbra::Base::getAllocator(Base *this)
 
 NodeType __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getType
-          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int param_1)
+          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int idx)
 
 {
-  if ((param_1 < 0) || ((this->m_nodes).m_size <= param_1)) {
+  if ((idx < 0) || ((this->m_nodes).m_size <= idx)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
   }
-  return (this->m_nodes).m_data[param_1].data & (LEAF|MEDIAN_SPLIT);
+  return (this->m_nodes).m_data[idx].data & (LEAF|MEDIAN_SPLIT);
 }
 
 
 // 1429B9C30  unionSets  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraunionfind.hpp:114)
 
 void __thiscall
-Umbra::UnionFind<unsigned_int>::unionSets(UnionFind<unsigned_int> *this,uint *param_1,uint *param_2)
+Umbra::UnionFind<unsigned_int>::unionSets(UnionFind<unsigned_int> *this,uint *a,uint *b)
 
 {
-  int iVar1;
-  int iVar2;
-  int *piVar3;
-  int *piVar4;
+  int i;
+  int i_00;
+  int *piVar1;
+  int *piVar2;
   
-  iVar1 = findSet(this,param_1);
-  iVar2 = findSet(this,param_2);
-  if ((iVar1 < 0) || ((this->m_height).m_size <= iVar1)) {
+  i = findSet(this,a);
+  i_00 = findSet(this,b);
+  if ((i < 0) || ((this->m_height).m_size <= i)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  piVar4 = (this->m_height).m_data;
-  piVar3 = piVar4 + iVar1;
-  if ((iVar2 < 0) || ((this->m_height).m_size <= iVar2)) {
+  piVar2 = (this->m_height).m_data;
+  piVar1 = piVar2 + i;
+  if ((i_00 < 0) || ((this->m_height).m_size <= i_00)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
-    piVar4 = (this->m_height).m_data;
+    piVar2 = (this->m_height).m_data;
   }
-  if (*piVar3 < piVar4[iVar2]) {
-    if ((iVar1 < 0) || ((this->m_links).m_size <= iVar1)) {
+  if (*piVar1 < piVar2[i_00]) {
+    if ((i < 0) || ((this->m_links).m_size <= i)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
     }
-    (this->m_links).m_data[iVar1] = iVar2;
-    if ((iVar2 < 0) || ((this->m_links).m_size <= iVar2)) {
+    (this->m_links).m_data[i] = i_00;
+    if ((i_00 < 0) || ((this->m_links).m_size <= i_00)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
     }
-    (this->m_links).m_data[iVar2] = -1;
+    (this->m_links).m_data[i_00] = -1;
   }
   else {
-    if ((iVar1 < 0) || ((this->m_height).m_size <= iVar1)) {
+    if ((i < 0) || ((this->m_height).m_size <= i)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
-      piVar4 = (this->m_height).m_data;
+      piVar2 = (this->m_height).m_data;
     }
-    piVar3 = piVar4 + iVar1;
-    if ((iVar2 < 0) || ((this->m_height).m_size <= iVar2)) {
+    piVar1 = piVar2 + i;
+    if ((i_00 < 0) || ((this->m_height).m_size <= i_00)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
-      piVar4 = (this->m_height).m_data;
+      piVar2 = (this->m_height).m_data;
     }
-    if (piVar4[iVar2] < *piVar3) {
-      if ((iVar1 < 0) || ((this->m_links).m_size <= iVar1)) {
+    if (piVar2[i_00] < *piVar1) {
+      if ((i < 0) || ((this->m_links).m_size <= i)) {
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xb3);
       }
-      (this->m_links).m_data[iVar1] = -1;
-      if ((iVar2 < 0) || ((this->m_links).m_size <= iVar2)) {
+      (this->m_links).m_data[i] = -1;
+      if ((i_00 < 0) || ((this->m_links).m_size <= i_00)) {
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xb3);
       }
-      (this->m_links).m_data[iVar2] = iVar1;
+      (this->m_links).m_data[i_00] = i;
     }
-    else if (iVar1 != iVar2) {
-      piVar3 = Array<int>::operator[](&this->m_links,iVar1);
-      *piVar3 = iVar2;
-      piVar3 = Array<int>::operator[](&this->m_links,iVar2);
-      *piVar3 = -1;
-      piVar3 = Array<int>::operator[](&this->m_height,iVar2);
-      *piVar3 = *piVar3 + 1;
+    else if (i != i_00) {
+      piVar1 = Array<int>::operator[](&this->m_links,i);
+      *piVar1 = i_00;
+      piVar1 = Array<int>::operator[](&this->m_links,i_00);
+      *piVar1 = -1;
+      piVar1 = Array<int>::operator[](&this->m_height,i_00);
+      *piVar1 = *piVar1 + 1;
     }
   }
   return;
@@ -517,27 +516,27 @@ Umbra::UnionFind<unsigned_int>::unionSets(UnionFind<unsigned_int> *this,uint *pa
 
 float __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getKDSplitPos
-          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int param_1)
+          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int idx)
 
 {
   uint uVar1;
   
-  if ((param_1 < 0) || ((this->m_nodes).m_size <= param_1)) {
+  if ((idx < 0) || ((this->m_nodes).m_size <= idx)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
   }
-  if (((this->m_nodes).m_data[param_1].data & 3) != 0) {
+  if (((this->m_nodes).m_data[idx].data & 3) != 0) {
     _wassert(L"isKDSplit(idx)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.hpp"
              ,0x77);
   }
-  if ((param_1 < 0) || ((this->m_nodes).m_size <= param_1)) {
+  if ((idx < 0) || ((this->m_nodes).m_size <= idx)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
   }
-  uVar1 = (this->m_nodes).m_data[param_1].data >> 2;
+  uVar1 = (this->m_nodes).m_data[idx].data >> 2;
   if ((this->m_kdSplits).m_size <= (int)uVar1) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
@@ -961,7 +960,8 @@ void __thiscall Umbra::Array<Umbra::Portal>::release(Array<Umbra::Portal> *this)
 // 1429A1E70  unpackLUT<Umbra::Allocator>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbrabsptree.hpp:140)
 
 void __thiscall
-Umbra::KDTree::unpackLUT<Umbra::Allocator>(KDTree *this,UnpackResources<Umbra::Allocator> *param_1)
+Umbra::KDTree::unpackLUT<Umbra::Allocator>
+          (KDTree *this,UnpackResources<Umbra::Allocator> *resources)
 
 {
   uint uVar1;
@@ -971,15 +971,15 @@ Umbra::KDTree::unpackLUT<Umbra::Allocator>(KDTree *this,UnpackResources<Umbra::A
   ulonglong uVar5;
   
   uVar3 = 0;
-  if (param_1->m_size < this->m_numNodes) {
-    if (param_1->m_mem != (int *)0x0) {
-      (**(code **)((longlong)*param_1->m_a + 0x10))();
+  if (resources->m_size < this->m_numNodes) {
+    if (resources->m_mem != (int *)0x0) {
+      (**(code **)((longlong)*resources->m_a + 0x10))();
     }
-    param_1->m_mem = (int *)0x0;
-    param_1->m_size = 0;
-    UnpackResources<Umbra::Allocator>::alloc(param_1,this->m_numNodes);
+    resources->m_mem = (int *)0x0;
+    resources->m_size = 0;
+    UnpackResources<Umbra::Allocator>::alloc(resources,this->m_numNodes);
   }
-  this->m_rank = param_1->m_mem;
+  this->m_rank = resources->m_mem;
   uVar1 = this->m_numNodes;
   uVar5 = uVar3;
   if (uVar1 != 0) {
@@ -1108,16 +1108,15 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::finish(Construc
 
 // 1429B9BA0  storeSIMDRect  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.cpp:178)
 
-void __cdecl
-Umbra::storeSIMDRect(RectBase<Umbra::Vector2i,int> *param_1,__m128i *param_2,__m128i *param_3)
+void __cdecl Umbra::storeSIMDRect(RectBase<Umbra::Vector2i,int> *rect,__m128i *mn,__m128i *mx)
 
 {
   undefined1 auVar1 [16];
   
-  auVar1 = *(undefined1 (*) [16])param_3->m128i_i8;
-  param_1->m_min = SUB168((*param_2).m128i_i64,0);
-  param_1->m_max = auVar1._0_8_;
-  if (((param_1->m_min).i <= auVar1._0_4_) && ((param_1->m_min).j <= (param_1->m_max).j)) {
+  auVar1 = *(undefined1 (*) [16])mx->m128i_i8;
+  rect->m_min = SUB168((*mn).m128i_i64,0);
+  rect->m_max = auVar1._0_8_;
+  if (((rect->m_min).i <= auVar1._0_4_) && ((rect->m_min).j <= (rect->m_max).j)) {
     return;
   }
                     /* WARNING: Could not recover jumptable at 0x0001429b9bfe. Too many branches */
@@ -1130,15 +1129,15 @@ Umbra::storeSIMDRect(RectBase<Umbra::Vector2i,int> *param_1,__m128i *param_2,__m
 
 // 1429A3A40  operator[]  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:179)
 
-int * __thiscall Umbra::Array<int>::operator[](Array<int> *this,int param_1)
+int * __thiscall Umbra::Array<int>::operator[](Array<int> *this,int i)
 
 {
-  if ((param_1 < 0) || (this->m_size <= param_1)) {
+  if ((i < 0) || (this->m_size <= i)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -1146,15 +1145,15 @@ int * __thiscall Umbra::Array<int>::operator[](Array<int> *this,int param_1)
 
 ExternalPortal * __thiscall
 Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::operator[]
-          (Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *this,int param_1)
+          (Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *this,int i)
 
 {
-  if ((param_1 < 0) || (this->m_size <= param_1)) {
+  if ((i < 0) || (this->m_size <= i)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -1162,15 +1161,15 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::operator[]
 
 GeneratorTile * __thiscall
 Umbra::Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
-          (Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *this,int param_1)
+          (Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *this,int i)
 
 {
-  if ((param_1 < 0) || (this->m_size <= param_1)) {
+  if ((i < 0) || (this->m_size <= i)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -1178,15 +1177,15 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
 
 KDSplit * __thiscall
 Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::operator[]
-          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit> *this,int param_1)
+          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit> *this,int i)
 
 {
-  if ((param_1 < 0) || (this->m_size <= param_1)) {
+  if ((i < 0) || (this->m_size <= i)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -1194,37 +1193,36 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::opera
 
 Node * __thiscall
 Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::operator[]
-          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node> *this,int param_1)
+          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node> *this,int i)
 
 {
-  if ((param_1 < 0) || (this->m_size <= param_1)) {
+  if ((i < 0) || (this->m_size <= i)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
 // 1429A3C20  operator[]  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:179)
 
-DataPtr * __thiscall
-Umbra::Array<Umbra::DataPtr>::operator[](Array<Umbra::DataPtr> *this,int param_1)
+DataPtr * __thiscall Umbra::Array<Umbra::DataPtr>::operator[](Array<Umbra::DataPtr> *this,int i)
 
 {
-  if ((param_1 < 0) || (this->m_size <= param_1)) {
+  if ((i < 0) || (this->m_size <= i)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
 // 1429B9EA0  update  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:183)
 
 bool __thiscall
-Umbra::Array<int>::update(Array<int> *this,int param_1,bool param_2,bool param_3,bool param_4)
+Umbra::Array<int>::update(Array<int> *this,int size,bool preserve,bool mayShrink,bool exact)
 
 {
   longlong *plVar1;
@@ -1232,21 +1230,21 @@ Umbra::Array<int>::update(Array<int> *this,int param_1,bool param_2,bool param_3
   int *piVar3;
   void *pvVar4;
   int *piVar5;
-  int *piVar6;
-  int iVar7;
-  longlong lVar8;
+  int *t;
+  int iVar6;
+  longlong lVar7;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
-  iVar7 = this->m_allocated;
+  iVar6 = this->m_allocated;
   piVar3 = (int *)0x0;
-  if ((iVar7 < param_1) || ((param_3 && (param_1 < iVar7)))) {
-    iVar7 = param_1;
-    if ((!param_4) && (iVar7 = param_1 * 2, param_1 * 2 < 0x11)) {
-      iVar7 = 0x10;
+  if ((iVar6 < size) || ((mayShrink && (size < iVar6)))) {
+    iVar6 = size;
+    if ((!exact) && (iVar6 = size * 2, size * 2 < 0x11)) {
+      iVar6 = 0x10;
     }
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
@@ -1255,51 +1253,51 @@ Umbra::Array<int>::update(Array<int> *this,int param_1,bool param_2,bool param_3
                0x30);
     }
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,(longlong)iVar7 * 4 + 0x10,
+                              (plVar1,(longlong)iVar6 * 4 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = iVar7;
+    *piVar3 = iVar6;
     piVar3 = piVar3 + 4;
-    this->m_allocated = iVar7;
+    this->m_allocated = iVar6;
   }
-  if (iVar7 < param_1) {
+  if (iVar6 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
   }
   if (piVar3 != (int *)0x0) {
-    piVar6 = this->m_data;
-    if (piVar6 != (int *)0x0) {
-      if ((param_2) && (iVar7 = this->m_size, iVar7 != 0)) {
-        iVar2 = param_1;
-        if (iVar7 <= param_1) {
-          iVar2 = iVar7;
+    t = this->m_data;
+    if (t != (int *)0x0) {
+      if ((preserve) && (iVar6 = this->m_size, iVar6 != 0)) {
+        iVar2 = size;
+        if (iVar6 <= size) {
+          iVar2 = iVar6;
         }
-        lVar8 = (longlong)iVar2;
+        lVar7 = (longlong)iVar2;
         if (0 < iVar2) {
           piVar5 = piVar3;
           do {
-            *piVar5 = *(int *)(((longlong)piVar6 - (longlong)piVar3) + (longlong)piVar5);
+            *piVar5 = *(int *)(((longlong)t - (longlong)piVar3) + (longlong)piVar5);
             piVar5 = piVar5 + 1;
-            lVar8 = lVar8 + -1;
-          } while (lVar8 != 0);
-          piVar6 = this->m_data;
+            lVar7 = lVar7 + -1;
+          } while (lVar7 != 0);
+          t = this->m_data;
         }
       }
-      if (piVar6 != (int *)0x0) {
+      if (t != (int *)0x0) {
         plVar1 = (longlong *)this->_padding_;
-        lVar8 = *plVar1;
-        pvVar4 = deleteArray<int>(piVar6);
-        (**(code **)(lVar8 + 0x10))(plVar1,pvVar4);
+        lVar7 = *plVar1;
+        pvVar4 = deleteArray<int>(t);
+        (**(code **)(lVar7 + 0x10))(plVar1,pvVar4);
       }
     }
     this->m_data = piVar3;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -1308,7 +1306,7 @@ Umbra::Array<int>::update(Array<int> *this,int param_1,bool param_2,bool param_3
 
 bool __thiscall
 Umbra::Array<unsigned_int>::update
-          (Array<unsigned_int> *this,int param_1,bool param_2,bool param_3,bool param_4)
+          (Array<unsigned_int> *this,int size,bool preserve,bool mayShrink,bool exact)
 
 {
   longlong *plVar1;
@@ -1316,22 +1314,22 @@ Umbra::Array<unsigned_int>::update
   int *piVar3;
   void *pvVar4;
   uint *puVar5;
-  uint *puVar6;
-  int iVar7;
-  uint *puVar8;
-  longlong lVar9;
+  uint *t;
+  int iVar6;
+  uint *puVar7;
+  longlong lVar8;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
-  iVar7 = this->m_allocated;
-  puVar8 = (uint *)0x0;
-  if ((iVar7 < param_1) || ((param_3 && (param_1 < iVar7)))) {
-    iVar7 = param_1;
-    if ((!param_4) && (iVar7 = param_1 * 2, param_1 * 2 < 0x11)) {
-      iVar7 = 0x10;
+  iVar6 = this->m_allocated;
+  puVar7 = (uint *)0x0;
+  if ((iVar6 < size) || ((mayShrink && (size < iVar6)))) {
+    iVar6 = size;
+    if ((!exact) && (iVar6 = size * 2, size * 2 < 0x11)) {
+      iVar6 = 0x10;
     }
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
@@ -1340,51 +1338,51 @@ Umbra::Array<unsigned_int>::update
                0x30);
     }
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,(longlong)iVar7 * 4 + 0x10,
+                              (plVar1,(longlong)iVar6 * 4 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = iVar7;
-    puVar8 = (uint *)(piVar3 + 4);
-    this->m_allocated = iVar7;
+    *piVar3 = iVar6;
+    puVar7 = (uint *)(piVar3 + 4);
+    this->m_allocated = iVar6;
   }
-  if (iVar7 < param_1) {
+  if (iVar6 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
   }
-  if (puVar8 != (uint *)0x0) {
-    puVar6 = this->m_data;
-    if (puVar6 != (uint *)0x0) {
-      if ((param_2) && (iVar7 = this->m_size, iVar7 != 0)) {
-        iVar2 = param_1;
-        if (iVar7 <= param_1) {
-          iVar2 = iVar7;
+  if (puVar7 != (uint *)0x0) {
+    t = this->m_data;
+    if (t != (uint *)0x0) {
+      if ((preserve) && (iVar6 = this->m_size, iVar6 != 0)) {
+        iVar2 = size;
+        if (iVar6 <= size) {
+          iVar2 = iVar6;
         }
-        lVar9 = (longlong)iVar2;
+        lVar8 = (longlong)iVar2;
         if (0 < iVar2) {
-          puVar5 = puVar8;
+          puVar5 = puVar7;
           do {
-            *puVar5 = *(uint *)(((longlong)puVar6 - (longlong)puVar8) + (longlong)puVar5);
+            *puVar5 = *(uint *)(((longlong)t - (longlong)puVar7) + (longlong)puVar5);
             puVar5 = puVar5 + 1;
-            lVar9 = lVar9 + -1;
-          } while (lVar9 != 0);
-          puVar6 = this->m_data;
+            lVar8 = lVar8 + -1;
+          } while (lVar8 != 0);
+          t = this->m_data;
         }
       }
-      if (puVar6 != (uint *)0x0) {
+      if (t != (uint *)0x0) {
         plVar1 = (longlong *)this->_padding_;
-        lVar9 = *plVar1;
-        pvVar4 = deleteArray<unsigned_int>(puVar6);
-        (**(code **)(lVar9 + 0x10))(plVar1,pvVar4);
+        lVar8 = *plVar1;
+        pvVar4 = deleteArray<unsigned_int>(t);
+        (**(code **)(lVar8 + 0x10))(plVar1,pvVar4);
       }
     }
-    this->m_data = puVar8;
+    this->m_data = puVar7;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -1392,7 +1390,7 @@ Umbra::Array<unsigned_int>::update
 // 1429BA260  update  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:183)
 
 bool __thiscall
-Umbra::Array<int_*>::update(Array<int_*> *this,int param_1,bool param_2,bool param_3,bool param_4)
+Umbra::Array<int_*>::update(Array<int_*> *this,int size,bool preserve,bool mayShrink,bool exact)
 
 {
   longlong *plVar1;
@@ -1400,22 +1398,22 @@ Umbra::Array<int_*>::update(Array<int_*> *this,int param_1,bool param_2,bool par
   int *piVar3;
   void *pvVar4;
   int **ppiVar5;
-  int **ppiVar6;
-  int iVar7;
-  int **ppiVar8;
-  longlong lVar9;
+  int **t;
+  int iVar6;
+  int **ppiVar7;
+  longlong lVar8;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
-  iVar7 = this->m_allocated;
-  ppiVar8 = (int **)0x0;
-  if ((iVar7 < param_1) || ((param_3 && (param_1 < iVar7)))) {
-    iVar7 = param_1;
-    if ((!param_4) && (iVar7 = param_1 * 2, param_1 * 2 < 0x11)) {
-      iVar7 = 0x10;
+  iVar6 = this->m_allocated;
+  ppiVar7 = (int **)0x0;
+  if ((iVar6 < size) || ((mayShrink && (size < iVar6)))) {
+    iVar6 = size;
+    if ((!exact) && (iVar6 = size * 2, size * 2 < 0x11)) {
+      iVar6 = 0x10;
     }
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
@@ -1424,51 +1422,51 @@ Umbra::Array<int_*>::update(Array<int_*> *this,int param_1,bool param_2,bool par
                0x30);
     }
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,(longlong)iVar7 * 8 + 0x10,
+                              (plVar1,(longlong)iVar6 * 8 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = iVar7;
-    ppiVar8 = (int **)(piVar3 + 4);
-    this->m_allocated = iVar7;
+    *piVar3 = iVar6;
+    ppiVar7 = (int **)(piVar3 + 4);
+    this->m_allocated = iVar6;
   }
-  if (iVar7 < param_1) {
+  if (iVar6 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
   }
-  if (ppiVar8 != (int **)0x0) {
-    ppiVar6 = this->m_data;
-    if (ppiVar6 != (int **)0x0) {
-      if ((param_2) && (iVar7 = this->m_size, iVar7 != 0)) {
-        iVar2 = param_1;
-        if (iVar7 <= param_1) {
-          iVar2 = iVar7;
+  if (ppiVar7 != (int **)0x0) {
+    t = this->m_data;
+    if (t != (int **)0x0) {
+      if ((preserve) && (iVar6 = this->m_size, iVar6 != 0)) {
+        iVar2 = size;
+        if (iVar6 <= size) {
+          iVar2 = iVar6;
         }
-        lVar9 = (longlong)iVar2;
+        lVar8 = (longlong)iVar2;
         if (0 < iVar2) {
-          ppiVar5 = ppiVar8;
+          ppiVar5 = ppiVar7;
           do {
-            *ppiVar5 = *(int **)(((longlong)ppiVar6 - (longlong)ppiVar8) + (longlong)ppiVar5);
+            *ppiVar5 = *(int **)(((longlong)t - (longlong)ppiVar7) + (longlong)ppiVar5);
             ppiVar5 = ppiVar5 + 1;
-            lVar9 = lVar9 + -1;
-          } while (lVar9 != 0);
-          ppiVar6 = this->m_data;
+            lVar8 = lVar8 + -1;
+          } while (lVar8 != 0);
+          t = this->m_data;
         }
       }
-      if (ppiVar6 != (int **)0x0) {
+      if (t != (int **)0x0) {
         plVar1 = (longlong *)this->_padding_;
-        lVar9 = *plVar1;
-        pvVar4 = deleteArray<int_*>(ppiVar6);
-        (**(code **)(lVar9 + 0x10))(plVar1,pvVar4);
+        lVar8 = *plVar1;
+        pvVar4 = deleteArray<int_*>(t);
+        (**(code **)(lVar8 + 0x10))(plVar1,pvVar4);
       }
     }
-    this->m_data = ppiVar8;
+    this->m_data = ppiVar7;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -1477,8 +1475,8 @@ Umbra::Array<int_*>::update(Array<int_*> *this,int param_1,bool param_2,bool par
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeTomeGenerator34::EmptyTile>::update
-          (Array<Umbra::RuntimeTomeGenerator34::EmptyTile> *this,int param_1,bool param_2,
-          bool param_3,bool param_4)
+          (Array<Umbra::RuntimeTomeGenerator34::EmptyTile> *this,int size,bool preserve,
+          bool mayShrink,bool exact)
 
 {
   longlong *plVar1;
@@ -1486,23 +1484,23 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::EmptyTile>::update
   int *piVar3;
   void *pvVar4;
   Vector3 *pVVar5;
-  EmptyTile *pEVar6;
-  longlong lVar7;
-  int iVar8;
-  EmptyTile *pEVar9;
-  longlong lVar10;
+  EmptyTile *t;
+  longlong lVar6;
+  int iVar7;
+  EmptyTile *pEVar8;
+  longlong lVar9;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
-  iVar8 = this->m_allocated;
-  pEVar9 = (EmptyTile *)0x0;
-  if ((iVar8 < param_1) || ((param_3 && (param_1 < iVar8)))) {
-    iVar8 = param_1;
-    if ((!param_4) && (iVar8 = param_1 * 2, param_1 * 2 < 0x11)) {
-      iVar8 = 0x10;
+  iVar7 = this->m_allocated;
+  pEVar8 = (EmptyTile *)0x0;
+  if ((iVar7 < size) || ((mayShrink && (size < iVar7)))) {
+    iVar7 = size;
+    if ((!exact) && (iVar7 = size * 2, size * 2 < 0x11)) {
+      iVar7 = 0x10;
     }
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
@@ -1510,18 +1508,18 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::EmptyTile>::update
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                0x30);
     }
-    lVar10 = (longlong)iVar8;
+    lVar9 = (longlong)iVar7;
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,lVar10 * 0x30 + 0x10,
+                              (plVar1,lVar9 * 0x30 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = iVar8;
-    pEVar9 = (EmptyTile *)(piVar3 + 4);
-    if (0 < iVar8) {
+    *piVar3 = iVar7;
+    pEVar8 = (EmptyTile *)(piVar3 + 4);
+    if (0 < iVar7) {
       piVar3 = piVar3 + 9;
       do {
         piVar3[-5] = 0x7f7fffff;
@@ -1537,57 +1535,57 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::EmptyTile>::update
         piVar3[5] = 0;
         piVar3[6] = 0;
         piVar3 = piVar3 + 0xc;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+        lVar9 = lVar9 + -1;
+      } while (lVar9 != 0);
     }
-    this->m_allocated = iVar8;
+    this->m_allocated = iVar7;
   }
-  if (iVar8 < param_1) {
+  if (iVar7 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
   }
-  if (pEVar9 != (EmptyTile *)0x0) {
-    pEVar6 = this->m_data;
-    if (pEVar6 != (EmptyTile *)0x0) {
-      if ((param_2) && (iVar8 = this->m_size, iVar8 != 0)) {
-        iVar2 = param_1;
-        if (iVar8 <= param_1) {
-          iVar2 = iVar8;
+  if (pEVar8 != (EmptyTile *)0x0) {
+    t = this->m_data;
+    if (t != (EmptyTile *)0x0) {
+      if ((preserve) && (iVar7 = this->m_size, iVar7 != 0)) {
+        iVar2 = size;
+        if (iVar7 <= size) {
+          iVar2 = iVar7;
         }
-        lVar10 = (longlong)iVar2;
+        lVar9 = (longlong)iVar2;
         if (0 < iVar2) {
-          pVVar5 = &(pEVar9->m_aabb).m_max;
-          lVar7 = (longlong)pEVar6 - (longlong)pEVar9;
+          pVVar5 = &(pEVar8->m_aabb).m_max;
+          lVar6 = (longlong)t - (longlong)pEVar8;
           do {
             *(undefined8 *)(((AABB *)(pVVar5 + -1))->m_min).v =
-                 *(undefined8 *)((longlong)pVVar5 + lVar7 + -0xc);
-            (((AABB *)(pVVar5 + -1))->m_min).v[2] = *(float *)((longlong)pVVar5 + lVar7 + -4);
-            *(undefined8 *)pVVar5->v = *(undefined8 *)((longlong)pVVar5 + lVar7);
-            pVVar5->v[2] = *(float *)((longlong)pVVar5 + lVar7 + 8);
-            pVVar5[1].v[0] = *(undefined4 *)((longlong)pVVar5 + lVar7 + 0xc);
+                 *(undefined8 *)((longlong)pVVar5 + lVar6 + -0xc);
+            (((AABB *)(pVVar5 + -1))->m_min).v[2] = *(float *)((longlong)pVVar5 + lVar6 + -4);
+            *(undefined8 *)pVVar5->v = *(undefined8 *)((longlong)pVVar5 + lVar6);
+            pVVar5->v[2] = *(float *)((longlong)pVVar5 + lVar6 + 8);
+            pVVar5[1].v[0] = *(undefined4 *)((longlong)pVVar5 + lVar6 + 0xc);
             *(undefined4 *)((longlong)(pVVar5 + 1) + 4) =
-                 *(undefined4 *)((longlong)pVVar5 + lVar7 + 0x10);
+                 *(undefined4 *)((longlong)pVVar5 + lVar6 + 0x10);
             *(undefined8 *)((longlong)(pVVar5 + 1) + 8) =
-                 *(undefined8 *)((longlong)pVVar5 + lVar7 + 0x14);
+                 *(undefined8 *)((longlong)pVVar5 + lVar6 + 0x14);
             *(undefined8 *)((longlong)(pVVar5 + 2) + 4) =
-                 *(undefined8 *)((longlong)pVVar5 + lVar7 + 0x1c);
+                 *(undefined8 *)((longlong)pVVar5 + lVar6 + 0x1c);
             pVVar5 = pVVar5 + 4;
-            lVar10 = lVar10 + -1;
-          } while (lVar10 != 0);
-          pEVar6 = this->m_data;
+            lVar9 = lVar9 + -1;
+          } while (lVar9 != 0);
+          t = this->m_data;
         }
       }
-      if (pEVar6 != (EmptyTile *)0x0) {
+      if (t != (EmptyTile *)0x0) {
         plVar1 = (longlong *)this->_padding_;
-        lVar10 = *plVar1;
-        pvVar4 = deleteArray<Umbra::RuntimeTomeGenerator34::EmptyTile>(pEVar6);
-        (**(code **)(lVar10 + 0x10))(plVar1,pvVar4);
+        lVar9 = *plVar1;
+        pvVar4 = deleteArray<Umbra::RuntimeTomeGenerator34::EmptyTile>(t);
+        (**(code **)(lVar9 + 0x10))(plVar1,pvVar4);
       }
     }
-    this->m_data = pEVar9;
+    this->m_data = pEVar8;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -1596,8 +1594,8 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::EmptyTile>::update
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::update
-          (Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *this,int param_1,bool param_2,
-          bool param_3,bool param_4)
+          (Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *this,int size,bool preserve,
+          bool mayShrink,bool exact)
 
 {
   longlong *plVar1;
@@ -1606,23 +1604,23 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::update
   int *piVar4;
   void *pvVar5;
   Vector2i *pVVar6;
-  ExternalPortal *pEVar7;
-  longlong lVar8;
-  int iVar9;
-  ExternalPortal *pEVar10;
-  longlong lVar11;
+  ExternalPortal *t;
+  longlong lVar7;
+  int iVar8;
+  ExternalPortal *pEVar9;
+  longlong lVar10;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
-  iVar9 = this->m_allocated;
-  pEVar10 = (ExternalPortal *)0x0;
-  if ((iVar9 < param_1) || ((param_3 && (param_1 < iVar9)))) {
-    iVar9 = param_1;
-    if ((!param_4) && (iVar9 = param_1 * 2, param_1 * 2 < 0x11)) {
-      iVar9 = 0x10;
+  iVar8 = this->m_allocated;
+  pEVar9 = (ExternalPortal *)0x0;
+  if ((iVar8 < size) || ((mayShrink && (size < iVar8)))) {
+    iVar8 = size;
+    if ((!exact) && (iVar8 = size * 2, size * 2 < 0x11)) {
+      iVar8 = 0x10;
     }
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
@@ -1630,70 +1628,70 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::update
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                0x30);
     }
-    lVar11 = (longlong)iVar9;
+    lVar10 = (longlong)iVar8;
     piVar4 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,lVar11 * 0x1c + 0x10,
+                              (plVar1,lVar10 * 0x1c + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar4 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar4 = iVar9;
-    pEVar10 = (ExternalPortal *)(piVar4 + 4);
-    if (0 < iVar9) {
+    *piVar4 = iVar8;
+    pEVar9 = (ExternalPortal *)(piVar4 + 4);
+    if (0 < iVar8) {
       do {
         piVar4[6] = 0x7fffffff;
         piVar4[7] = 0x7fffffff;
         piVar4[8] = -0x7fffffff;
         piVar4[9] = -0x7fffffff;
-        lVar11 = lVar11 + -1;
+        lVar10 = lVar10 + -1;
         piVar4 = piVar4 + 7;
-      } while (lVar11 != 0);
+      } while (lVar10 != 0);
     }
-    this->m_allocated = iVar9;
+    this->m_allocated = iVar8;
   }
-  if (iVar9 < param_1) {
+  if (iVar8 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
   }
-  if (pEVar10 != (ExternalPortal *)0x0) {
-    pEVar7 = this->m_data;
-    if (pEVar7 != (ExternalPortal *)0x0) {
-      if ((param_2) && (iVar9 = this->m_size, iVar9 != 0)) {
-        iVar3 = param_1;
-        if (iVar9 <= param_1) {
-          iVar3 = iVar9;
+  if (pEVar9 != (ExternalPortal *)0x0) {
+    t = this->m_data;
+    if (t != (ExternalPortal *)0x0) {
+      if ((preserve) && (iVar8 = this->m_size, iVar8 != 0)) {
+        iVar3 = size;
+        if (iVar8 <= size) {
+          iVar3 = iVar8;
         }
-        lVar11 = (longlong)iVar3;
+        lVar10 = (longlong)iVar3;
         if (0 < iVar3) {
-          pVVar6 = &(pEVar10->rect).m_max;
-          lVar8 = (longlong)pEVar7 - (longlong)pEVar10;
+          pVVar6 = &(pEVar9->rect).m_max;
+          lVar7 = (longlong)t - (longlong)pEVar9;
           do {
-            pVVar6[-2].i = *(int *)(lVar8 + -0x10 + (longlong)pVVar6);
-            pVVar6[-2].j = *(int *)(lVar8 + -0xc + (longlong)pVVar6);
-            uVar2 = *(undefined8 *)(lVar8 + -8 + (longlong)pVVar6);
+            pVVar6[-2].i = *(int *)(lVar7 + -0x10 + (longlong)pVVar6);
+            pVVar6[-2].j = *(int *)(lVar7 + -0xc + (longlong)pVVar6);
+            uVar2 = *(undefined8 *)(lVar7 + -8 + (longlong)pVVar6);
             pVVar6[-1].i = (int)uVar2;
             pVVar6[-1].j = (int)((ulonglong)uVar2 >> 0x20);
-            *pVVar6 = *(Vector2i *)(lVar8 + (longlong)pVVar6);
-            pVVar6[1].i = *(int *)(lVar8 + 8 + (longlong)pVVar6);
+            *pVVar6 = *(Vector2i *)(lVar7 + (longlong)pVVar6);
+            pVVar6[1].i = *(int *)(lVar7 + 8 + (longlong)pVVar6);
             pVVar6 = (Vector2i *)&pVVar6[3].j;
-            lVar11 = lVar11 + -1;
-          } while (lVar11 != 0);
-          pEVar7 = this->m_data;
+            lVar10 = lVar10 + -1;
+          } while (lVar10 != 0);
+          t = this->m_data;
         }
       }
-      if (pEVar7 != (ExternalPortal *)0x0) {
+      if (t != (ExternalPortal *)0x0) {
         plVar1 = (longlong *)this->_padding_;
-        lVar11 = *plVar1;
-        pvVar5 = deleteArray<Umbra::RuntimeTomeGenerator34::ExternalPortal>(pEVar7);
-        (**(code **)(lVar11 + 0x10))(plVar1,pvVar5);
+        lVar10 = *plVar1;
+        pvVar5 = deleteArray<Umbra::RuntimeTomeGenerator34::ExternalPortal>(t);
+        (**(code **)(lVar10 + 0x10))(plVar1,pvVar5);
       }
     }
-    this->m_data = pEVar10;
+    this->m_data = pEVar9;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -1702,31 +1700,31 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::update
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::update
-          (Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *this,int param_1,bool param_2,
-          bool param_3,bool param_4)
+          (Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *this,int size,bool preserve,
+          bool mayShrink,bool exact)
 
 {
   longlong *plVar1;
   int iVar2;
   int *piVar3;
   void *pvVar4;
-  GeneratorTile *pGVar5;
-  longlong lVar6;
-  int iVar7;
-  GeneratorTile *pGVar8;
-  longlong lVar9;
+  GeneratorTile *t;
+  longlong lVar5;
+  int iVar6;
+  GeneratorTile *pGVar7;
+  longlong lVar8;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
-  iVar7 = this->m_allocated;
-  pGVar8 = (GeneratorTile *)0x0;
-  if ((iVar7 < param_1) || ((param_3 && (param_1 < iVar7)))) {
-    iVar7 = param_1;
-    if ((!param_4) && (iVar7 = param_1 * 2, param_1 * 2 < 0x11)) {
-      iVar7 = 0x10;
+  iVar6 = this->m_allocated;
+  pGVar7 = (GeneratorTile *)0x0;
+  if ((iVar6 < size) || ((mayShrink && (size < iVar6)))) {
+    iVar6 = size;
+    if ((!exact) && (iVar6 = size * 2, size * 2 < 0x11)) {
+      iVar6 = 0x10;
     }
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
@@ -1734,18 +1732,18 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::update
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                0x30);
     }
-    lVar9 = (longlong)iVar7;
+    lVar8 = (longlong)iVar6;
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,lVar9 * 0x48 + 0x10,
+                              (plVar1,lVar8 * 0x48 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = iVar7;
-    pGVar8 = (GeneratorTile *)(piVar3 + 4);
-    if (0 < iVar7) {
+    *piVar3 = iVar6;
+    pGVar7 = (GeneratorTile *)(piVar3 + 4);
+    if (0 < iVar6) {
       piVar3 = piVar3 + 0x10;
       do {
         piVar3[-0xc] = 0;
@@ -1766,59 +1764,59 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::update
         piVar3[4] = 0;
         piVar3[5] = 0;
         piVar3 = piVar3 + 0x12;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
     }
-    this->m_allocated = iVar7;
+    this->m_allocated = iVar6;
   }
-  if (iVar7 < param_1) {
+  if (iVar6 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
   }
-  if (pGVar8 != (GeneratorTile *)0x0) {
-    pGVar5 = this->m_data;
-    if (pGVar5 != (GeneratorTile *)0x0) {
-      if ((param_2) && (iVar7 = this->m_size, iVar7 != 0)) {
-        iVar2 = param_1;
-        if (iVar7 <= param_1) {
-          iVar2 = iVar7;
+  if (pGVar7 != (GeneratorTile *)0x0) {
+    t = this->m_data;
+    if (t != (GeneratorTile *)0x0) {
+      if ((preserve) && (iVar6 = this->m_size, iVar6 != 0)) {
+        iVar2 = size;
+        if (iVar6 <= size) {
+          iVar2 = iVar6;
         }
-        lVar9 = (longlong)iVar2;
+        lVar8 = (longlong)iVar2;
         if (0 < iVar2) {
-          piVar3 = &(pGVar8->m_inner).m_max.j;
-          lVar6 = (longlong)pGVar5 - (longlong)pGVar8;
+          piVar3 = &(pGVar7->m_inner).m_max.j;
+          lVar5 = (longlong)t - (longlong)pGVar7;
           do {
-            *(undefined8 *)(piVar3 + -0xb) = *(undefined8 *)(lVar6 + -0x2c + (longlong)piVar3);
-            piVar3[-9] = *(undefined4 *)(lVar6 + -0x24 + (longlong)piVar3);
-            piVar3[-8] = *(undefined4 *)(lVar6 + -0x20 + (longlong)piVar3);
-            piVar3[-7] = *(undefined4 *)(lVar6 + -0x1c + (longlong)piVar3);
-            piVar3[-6] = *(undefined4 *)(lVar6 + -0x18 + (longlong)piVar3);
-            piVar3[-5] = *(undefined4 *)(lVar6 + -0x14 + (longlong)piVar3);
-            piVar3[-4] = *(undefined4 *)(lVar6 + -0x10 + (longlong)piVar3);
-            piVar3[-3] = *(undefined4 *)(lVar6 + -0xc + (longlong)piVar3);
-            piVar3[-2] = *(undefined4 *)(lVar6 + -8 + (longlong)piVar3);
-            ((Vector3i *)(piVar3 + -1))->i = *(int *)(lVar6 + -4 + (longlong)piVar3);
-            *piVar3 = *(int *)(lVar6 + (longlong)piVar3);
-            piVar3[1] = *(int *)(lVar6 + 4 + (longlong)piVar3);
-            *(undefined8 *)(piVar3 + 3) = *(undefined8 *)(lVar6 + 0xc + (longlong)piVar3);
-            *(undefined8 *)(piVar3 + 5) = *(undefined8 *)(lVar6 + 0x14 + (longlong)piVar3);
+            *(undefined8 *)(piVar3 + -0xb) = *(undefined8 *)(lVar5 + -0x2c + (longlong)piVar3);
+            piVar3[-9] = *(undefined4 *)(lVar5 + -0x24 + (longlong)piVar3);
+            piVar3[-8] = *(undefined4 *)(lVar5 + -0x20 + (longlong)piVar3);
+            piVar3[-7] = *(undefined4 *)(lVar5 + -0x1c + (longlong)piVar3);
+            piVar3[-6] = *(undefined4 *)(lVar5 + -0x18 + (longlong)piVar3);
+            piVar3[-5] = *(undefined4 *)(lVar5 + -0x14 + (longlong)piVar3);
+            piVar3[-4] = *(undefined4 *)(lVar5 + -0x10 + (longlong)piVar3);
+            piVar3[-3] = *(undefined4 *)(lVar5 + -0xc + (longlong)piVar3);
+            piVar3[-2] = *(undefined4 *)(lVar5 + -8 + (longlong)piVar3);
+            ((Vector3i *)(piVar3 + -1))->i = *(int *)(lVar5 + -4 + (longlong)piVar3);
+            *piVar3 = *(int *)(lVar5 + (longlong)piVar3);
+            piVar3[1] = *(int *)(lVar5 + 4 + (longlong)piVar3);
+            *(undefined8 *)(piVar3 + 3) = *(undefined8 *)(lVar5 + 0xc + (longlong)piVar3);
+            *(undefined8 *)(piVar3 + 5) = *(undefined8 *)(lVar5 + 0x14 + (longlong)piVar3);
             piVar3 = piVar3 + 0x12;
-            lVar9 = lVar9 + -1;
-          } while (lVar9 != 0);
-          pGVar5 = this->m_data;
+            lVar8 = lVar8 + -1;
+          } while (lVar8 != 0);
+          t = this->m_data;
         }
       }
-      if (pGVar5 != (GeneratorTile *)0x0) {
+      if (t != (GeneratorTile *)0x0) {
         plVar1 = (longlong *)this->_padding_;
-        lVar9 = *plVar1;
-        pvVar4 = deleteArray<Umbra::RuntimeTomeGenerator34::GeneratorTile>(pGVar5);
-        (**(code **)(lVar9 + 0x10))(plVar1,pvVar4);
+        lVar8 = *plVar1;
+        pvVar4 = deleteArray<Umbra::RuntimeTomeGenerator34::GeneratorTile>(t);
+        (**(code **)(lVar8 + 0x10))(plVar1,pvVar4);
       }
     }
-    this->m_data = pGVar8;
+    this->m_data = pGVar7;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -1827,8 +1825,8 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::update
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeStructBuilder::HeapBlock>::update
-          (Array<Umbra::RuntimeStructBuilder::HeapBlock> *this,int param_1,bool param_2,bool param_3
-          ,bool param_4)
+          (Array<Umbra::RuntimeStructBuilder::HeapBlock> *this,int size,bool preserve,bool mayShrink
+          ,bool exact)
 
 {
   undefined8 *puVar1;
@@ -1837,23 +1835,23 @@ Umbra::Array<Umbra::RuntimeStructBuilder::HeapBlock>::update
   int iVar4;
   int *piVar5;
   HeapBlock *pHVar6;
-  HeapBlock *pHVar7;
-  void *pvVar8;
-  longlong lVar9;
-  int iVar10;
-  HeapBlock *pHVar11;
+  HeapBlock *t;
+  void *pvVar7;
+  longlong lVar8;
+  int iVar9;
+  HeapBlock *pHVar10;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
-  iVar10 = this->m_allocated;
-  pHVar11 = (HeapBlock *)0x0;
-  if ((iVar10 < param_1) || ((param_3 && (param_1 < iVar10)))) {
-    iVar10 = param_1;
-    if ((!param_4) && (iVar10 = param_1 * 2, param_1 * 2 < 0x11)) {
-      iVar10 = 0x10;
+  iVar9 = this->m_allocated;
+  pHVar10 = (HeapBlock *)0x0;
+  if ((iVar9 < size) || ((mayShrink && (size < iVar9)))) {
+    iVar9 = size;
+    if ((!exact) && (iVar9 = size * 2, size * 2 < 0x11)) {
+      iVar9 = 0x10;
     }
     plVar2 = (longlong *)this->_padding_;
     if (plVar2 == (longlong *)0x0) {
@@ -1862,56 +1860,56 @@ Umbra::Array<Umbra::RuntimeStructBuilder::HeapBlock>::update
                0x30);
     }
     piVar5 = (int *)(**(code **)(*plVar2 + 8))
-                              (plVar2,(longlong)iVar10 * 0x18 + 0x10,
+                              (plVar2,(longlong)iVar9 * 0x18 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar5 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar5 = iVar10;
-    pHVar11 = (HeapBlock *)(piVar5 + 4);
-    this->m_allocated = iVar10;
+    *piVar5 = iVar9;
+    pHVar10 = (HeapBlock *)(piVar5 + 4);
+    this->m_allocated = iVar9;
   }
-  if (iVar10 < param_1) {
+  if (iVar9 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
   }
-  if (pHVar11 != (HeapBlock *)0x0) {
-    pHVar7 = this->m_data;
-    if (pHVar7 != (HeapBlock *)0x0) {
-      if ((param_2) && (iVar10 = this->m_size, iVar10 != 0)) {
-        iVar4 = param_1;
-        if (iVar10 <= param_1) {
-          iVar4 = iVar10;
+  if (pHVar10 != (HeapBlock *)0x0) {
+    t = this->m_data;
+    if (t != (HeapBlock *)0x0) {
+      if ((preserve) && (iVar9 = this->m_size, iVar9 != 0)) {
+        iVar4 = size;
+        if (iVar9 <= size) {
+          iVar4 = iVar9;
         }
-        lVar9 = (longlong)iVar4;
-        if (0 < lVar9) {
-          pHVar6 = pHVar11;
+        lVar8 = (longlong)iVar4;
+        if (0 < lVar8) {
+          pHVar6 = pHVar10;
           do {
-            puVar1 = (undefined8 *)(((longlong)pHVar7 - (longlong)pHVar11) + (longlong)pHVar6);
+            puVar1 = (undefined8 *)(((longlong)t - (longlong)pHVar10) + (longlong)pHVar6);
             puVar3 = (uchar *)puVar1[1];
             pHVar6->mem = (uchar *)*puVar1;
             pHVar6->cur = puVar3;
             *(undefined8 *)&pHVar6->size =
-                 *(undefined8 *)(((longlong)pHVar7 - (longlong)pHVar11) + 0x10 + (longlong)pHVar6);
+                 *(undefined8 *)(((longlong)t - (longlong)pHVar10) + 0x10 + (longlong)pHVar6);
             pHVar6 = pHVar6 + 1;
-            lVar9 = lVar9 + -1;
-          } while (lVar9 != 0);
-          pHVar7 = this->m_data;
+            lVar8 = lVar8 + -1;
+          } while (lVar8 != 0);
+          t = this->m_data;
         }
       }
-      if (pHVar7 != (HeapBlock *)0x0) {
+      if (t != (HeapBlock *)0x0) {
         plVar2 = (longlong *)this->_padding_;
-        lVar9 = *plVar2;
-        pvVar8 = deleteArray<Umbra::RuntimeStructBuilder::HeapBlock>(pHVar7);
-        (**(code **)(lVar9 + 0x10))(plVar2,pvVar8);
+        lVar8 = *plVar2;
+        pvVar7 = deleteArray<Umbra::RuntimeStructBuilder::HeapBlock>(t);
+        (**(code **)(lVar8 + 0x10))(plVar2,pvVar7);
       }
     }
-    this->m_data = pHVar11;
+    this->m_data = pHVar10;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -1920,8 +1918,8 @@ Umbra::Array<Umbra::RuntimeStructBuilder::HeapBlock>::update
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::update
-          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit> *this,int param_1,
-          bool param_2,bool param_3,bool param_4)
+          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit> *this,int size,
+          bool preserve,bool mayShrink,bool exact)
 
 {
   longlong *plVar1;
@@ -1929,22 +1927,22 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::updat
   int *piVar3;
   void *pvVar4;
   KDSplit *pKVar5;
-  KDSplit *pKVar6;
-  int iVar7;
-  KDSplit *pKVar8;
-  longlong lVar9;
+  KDSplit *t;
+  int iVar6;
+  KDSplit *pKVar7;
+  longlong lVar8;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
-  iVar7 = this->m_allocated;
-  pKVar8 = (KDSplit *)0x0;
-  if ((iVar7 < param_1) || ((param_3 && (param_1 < iVar7)))) {
-    iVar7 = param_1;
-    if ((!param_4) && (iVar7 = param_1 * 2, param_1 * 2 < 0x11)) {
-      iVar7 = 0x10;
+  iVar6 = this->m_allocated;
+  pKVar7 = (KDSplit *)0x0;
+  if ((iVar6 < size) || ((mayShrink && (size < iVar6)))) {
+    iVar6 = size;
+    if ((!exact) && (iVar6 = size * 2, size * 2 < 0x11)) {
+      iVar6 = 0x10;
     }
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
@@ -1953,51 +1951,51 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::updat
                0x30);
     }
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,(longlong)iVar7 * 8 + 0x10,
+                              (plVar1,(longlong)iVar6 * 8 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = iVar7;
-    pKVar8 = (KDSplit *)(piVar3 + 4);
-    this->m_allocated = iVar7;
+    *piVar3 = iVar6;
+    pKVar7 = (KDSplit *)(piVar3 + 4);
+    this->m_allocated = iVar6;
   }
-  if (iVar7 < param_1) {
+  if (iVar6 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
   }
-  if (pKVar8 != (KDSplit *)0x0) {
-    pKVar6 = this->m_data;
-    if (pKVar6 != (KDSplit *)0x0) {
-      if ((param_2) && (iVar7 = this->m_size, iVar7 != 0)) {
-        iVar2 = param_1;
-        if (iVar7 <= param_1) {
-          iVar2 = iVar7;
+  if (pKVar7 != (KDSplit *)0x0) {
+    t = this->m_data;
+    if (t != (KDSplit *)0x0) {
+      if ((preserve) && (iVar6 = this->m_size, iVar6 != 0)) {
+        iVar2 = size;
+        if (iVar6 <= size) {
+          iVar2 = iVar6;
         }
-        lVar9 = (longlong)iVar2;
+        lVar8 = (longlong)iVar2;
         if (0 < iVar2) {
-          pKVar5 = pKVar8;
+          pKVar5 = pKVar7;
           do {
-            *pKVar5 = *(KDSplit *)(((longlong)pKVar6 - (longlong)pKVar8) + (longlong)pKVar5);
+            *pKVar5 = *(KDSplit *)(((longlong)t - (longlong)pKVar7) + (longlong)pKVar5);
             pKVar5 = pKVar5 + 1;
-            lVar9 = lVar9 + -1;
-          } while (lVar9 != 0);
-          pKVar6 = this->m_data;
+            lVar8 = lVar8 + -1;
+          } while (lVar8 != 0);
+          t = this->m_data;
         }
       }
-      if (pKVar6 != (KDSplit *)0x0) {
+      if (t != (KDSplit *)0x0) {
         plVar1 = (longlong *)this->_padding_;
-        lVar9 = *plVar1;
-        pvVar4 = deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>(pKVar6);
-        (**(code **)(lVar9 + 0x10))(plVar1,pvVar4);
+        lVar8 = *plVar1;
+        pvVar4 = deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>(t);
+        (**(code **)(lVar8 + 0x10))(plVar1,pvVar4);
       }
     }
-    this->m_data = pKVar8;
+    this->m_data = pKVar7;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -2006,8 +2004,8 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::updat
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::update
-          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node> *this,int param_1,
-          bool param_2,bool param_3,bool param_4)
+          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node> *this,int size,
+          bool preserve,bool mayShrink,bool exact)
 
 {
   longlong *plVar1;
@@ -2015,22 +2013,22 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::update
   int *piVar3;
   void *pvVar4;
   Node *pNVar5;
-  Node *pNVar6;
-  int iVar7;
-  Node *pNVar8;
-  longlong lVar9;
+  Node *t;
+  int iVar6;
+  Node *pNVar7;
+  longlong lVar8;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
-  iVar7 = this->m_allocated;
-  pNVar8 = (Node *)0x0;
-  if ((iVar7 < param_1) || ((param_3 && (param_1 < iVar7)))) {
-    iVar7 = param_1;
-    if ((!param_4) && (iVar7 = param_1 * 2, param_1 * 2 < 0x11)) {
-      iVar7 = 0x10;
+  iVar6 = this->m_allocated;
+  pNVar7 = (Node *)0x0;
+  if ((iVar6 < size) || ((mayShrink && (size < iVar6)))) {
+    iVar6 = size;
+    if ((!exact) && (iVar6 = size * 2, size * 2 < 0x11)) {
+      iVar6 = 0x10;
     }
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
@@ -2039,51 +2037,51 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::update
                0x30);
     }
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,(longlong)iVar7 * 8 + 0x10,
+                              (plVar1,(longlong)iVar6 * 8 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = iVar7;
-    pNVar8 = (Node *)(piVar3 + 4);
-    this->m_allocated = iVar7;
+    *piVar3 = iVar6;
+    pNVar7 = (Node *)(piVar3 + 4);
+    this->m_allocated = iVar6;
   }
-  if (iVar7 < param_1) {
+  if (iVar6 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
   }
-  if (pNVar8 != (Node *)0x0) {
-    pNVar6 = this->m_data;
-    if (pNVar6 != (Node *)0x0) {
-      if ((param_2) && (iVar7 = this->m_size, iVar7 != 0)) {
-        iVar2 = param_1;
-        if (iVar7 <= param_1) {
-          iVar2 = iVar7;
+  if (pNVar7 != (Node *)0x0) {
+    t = this->m_data;
+    if (t != (Node *)0x0) {
+      if ((preserve) && (iVar6 = this->m_size, iVar6 != 0)) {
+        iVar2 = size;
+        if (iVar6 <= size) {
+          iVar2 = iVar6;
         }
-        lVar9 = (longlong)iVar2;
+        lVar8 = (longlong)iVar2;
         if (0 < iVar2) {
-          pNVar5 = pNVar8;
+          pNVar5 = pNVar7;
           do {
-            *pNVar5 = *(Node *)(((longlong)pNVar6 - (longlong)pNVar8) + (longlong)pNVar5);
+            *pNVar5 = *(Node *)(((longlong)t - (longlong)pNVar7) + (longlong)pNVar5);
             pNVar5 = pNVar5 + 1;
-            lVar9 = lVar9 + -1;
-          } while (lVar9 != 0);
-          pNVar6 = this->m_data;
+            lVar8 = lVar8 + -1;
+          } while (lVar8 != 0);
+          t = this->m_data;
         }
       }
-      if (pNVar6 != (Node *)0x0) {
+      if (t != (Node *)0x0) {
         plVar1 = (longlong *)this->_padding_;
-        lVar9 = *plVar1;
-        pvVar4 = deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>(pNVar6);
-        (**(code **)(lVar9 + 0x10))(plVar1,pvVar4);
+        lVar8 = *plVar1;
+        pvVar4 = deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>(t);
+        (**(code **)(lVar8 + 0x10))(plVar1,pvVar4);
       }
     }
-    this->m_data = pNVar8;
+    this->m_data = pNVar7;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -2092,7 +2090,7 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::update
 
 bool __thiscall
 Umbra::Array<Umbra::DataPtr>::update
-          (Array<Umbra::DataPtr> *this,int param_1,bool param_2,bool param_3,bool param_4)
+          (Array<Umbra::DataPtr> *this,int size,bool preserve,bool mayShrink,bool exact)
 
 {
   longlong *plVar1;
@@ -2106,15 +2104,15 @@ Umbra::Array<Umbra::DataPtr>::update
   longlong lVar9;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
   iVar7 = this->m_allocated;
   pDVar8 = (DataPtr *)0x0;
-  if ((iVar7 < param_1) || ((param_3 && (param_1 < iVar7)))) {
-    iVar7 = param_1;
-    if ((!param_4) && (iVar7 = param_1 * 2, param_1 * 2 < 0x11)) {
+  if ((iVar7 < size) || ((mayShrink && (size < iVar7)))) {
+    iVar7 = size;
+    if ((!exact) && (iVar7 = size * 2, size * 2 < 0x11)) {
       iVar7 = 0x10;
     }
     plVar1 = (longlong *)this->_padding_;
@@ -2143,7 +2141,7 @@ Umbra::Array<Umbra::DataPtr>::update
     }
     this->m_allocated = iVar7;
   }
-  if (iVar7 < param_1) {
+  if (iVar7 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
@@ -2151,9 +2149,9 @@ Umbra::Array<Umbra::DataPtr>::update
   if (pDVar8 != (DataPtr *)0x0) {
     pDVar6 = this->m_data;
     if (pDVar6 != (DataPtr *)0x0) {
-      if ((param_2) && (iVar7 = this->m_size, iVar7 != 0)) {
-        iVar2 = param_1;
-        if (iVar7 <= param_1) {
+      if ((preserve) && (iVar7 = this->m_size, iVar7 != 0)) {
+        iVar2 = size;
+        if (iVar7 <= size) {
           iVar2 = iVar7;
         }
         lVar9 = (longlong)iVar2;
@@ -2176,7 +2174,7 @@ Umbra::Array<Umbra::DataPtr>::update
     }
     this->m_data = pDVar8;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -2185,7 +2183,7 @@ Umbra::Array<Umbra::DataPtr>::update
 
 bool __thiscall
 Umbra::Array<Umbra::Portal>::update
-          (Array<Umbra::Portal> *this,int param_1,bool param_2,bool param_3,bool param_4)
+          (Array<Umbra::Portal> *this,int size,bool preserve,bool mayShrink,bool exact)
 
 {
   undefined8 *puVar1;
@@ -2195,23 +2193,23 @@ Umbra::Array<Umbra::Portal>::update
   int iVar5;
   int *piVar6;
   Portal *pPVar7;
-  Portal *pPVar8;
-  void *pvVar9;
-  int iVar10;
-  Portal *pPVar11;
-  longlong lVar12;
+  Portal *t;
+  void *pvVar8;
+  int iVar9;
+  Portal *pPVar10;
+  longlong lVar11;
   undefined1 local_res10 [8];
   
-  if ((param_1 == 0) && (param_3)) {
+  if ((size == 0) && (mayShrink)) {
     release(this);
     return true;
   }
-  iVar10 = this->m_allocated;
-  pPVar11 = (Portal *)0x0;
-  if ((iVar10 < param_1) || ((param_3 && (param_1 < iVar10)))) {
-    iVar10 = param_1;
-    if ((!param_4) && (iVar10 = param_1 * 2, param_1 * 2 < 0x11)) {
-      iVar10 = 0x10;
+  iVar9 = this->m_allocated;
+  pPVar10 = (Portal *)0x0;
+  if ((iVar9 < size) || ((mayShrink && (size < iVar9)))) {
+    iVar9 = size;
+    if ((!exact) && (iVar9 = size * 2, size * 2 < 0x11)) {
+      iVar9 = 0x10;
     }
     plVar2 = (longlong *)this->_padding_;
     if (plVar2 == (longlong *)0x0) {
@@ -2219,18 +2217,18 @@ Umbra::Array<Umbra::Portal>::update
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                0x30);
     }
-    lVar12 = (longlong)iVar10;
+    lVar11 = (longlong)iVar9;
     piVar6 = (int *)(**(code **)(*plVar2 + 8))
-                              (plVar2,(lVar12 + 1) * 0x10,
+                              (plVar2,(lVar11 + 1) * 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar6 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar6 = iVar10;
-    pPVar11 = (Portal *)(piVar6 + 4);
-    if (0 < iVar10) {
+    *piVar6 = iVar9;
+    pPVar10 = (Portal *)(piVar6 + 4);
+    if (0 < iVar9) {
       piVar6 = piVar6 + 6;
       do {
         piVar6[-2] = 0;
@@ -2238,29 +2236,29 @@ Umbra::Array<Umbra::Portal>::update
         piVar6[0] = 0;
         piVar6[1] = 0;
         piVar6 = piVar6 + 4;
-        lVar12 = lVar12 + -1;
-      } while (lVar12 != 0);
+        lVar11 = lVar11 + -1;
+      } while (lVar11 != 0);
     }
-    this->m_allocated = iVar10;
+    this->m_allocated = iVar9;
   }
-  if (iVar10 < param_1) {
+  if (iVar9 < size) {
     _wassert(L"m_allocated >= size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xc9)
     ;
   }
-  if (pPVar11 != (Portal *)0x0) {
-    pPVar8 = this->m_data;
-    if (pPVar8 != (Portal *)0x0) {
-      if ((param_2) && (iVar10 = this->m_size, iVar10 != 0)) {
-        iVar5 = param_1;
-        if (iVar10 <= param_1) {
-          iVar5 = iVar10;
+  if (pPVar10 != (Portal *)0x0) {
+    t = this->m_data;
+    if (t != (Portal *)0x0) {
+      if ((preserve) && (iVar9 = this->m_size, iVar9 != 0)) {
+        iVar5 = size;
+        if (iVar9 <= size) {
+          iVar5 = iVar9;
         }
-        lVar12 = (longlong)iVar5;
-        if (0 < lVar12) {
-          pPVar7 = pPVar11;
+        lVar11 = (longlong)iVar5;
+        if (0 < lVar11) {
+          pPVar7 = pPVar10;
           do {
-            puVar1 = (undefined8 *)(((longlong)pPVar8 - (longlong)pPVar11) + (longlong)pPVar7);
+            puVar1 = (undefined8 *)(((longlong)t - (longlong)pPVar10) + (longlong)pPVar7);
             uVar3 = *puVar1;
             uVar4 = puVar1[1];
             pPVar7->link = (int)uVar3;
@@ -2268,21 +2266,21 @@ Umbra::Array<Umbra::Portal>::update
             pPVar7->xmn_xmx = (int)uVar4;
             pPVar7->ymn_ymx = (int)((ulonglong)uVar4 >> 0x20);
             pPVar7 = pPVar7 + 1;
-            lVar12 = lVar12 + -1;
-          } while (lVar12 != 0);
-          pPVar8 = this->m_data;
+            lVar11 = lVar11 + -1;
+          } while (lVar11 != 0);
+          t = this->m_data;
         }
       }
-      if (pPVar8 != (Portal *)0x0) {
+      if (t != (Portal *)0x0) {
         plVar2 = (longlong *)this->_padding_;
-        lVar12 = *plVar2;
-        pvVar9 = deleteArray<Umbra::Portal>(pPVar8);
-        (**(code **)(lVar12 + 0x10))(plVar2,pvVar9);
+        lVar11 = *plVar2;
+        pvVar8 = deleteArray<Umbra::Portal>(t);
+        (**(code **)(lVar11 + 0x10))(plVar2,pvVar8);
       }
     }
-    this->m_data = pPVar11;
+    this->m_data = pPVar10;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return true;
 }
 
@@ -2291,7 +2289,7 @@ Umbra::Array<Umbra::Portal>::update
 
 bool __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::kdSplit
-          (Constructor *this,int param_1,float param_2)
+          (Constructor *this,int axis,float p)
 
 {
   int iVar1;
@@ -2300,7 +2298,7 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::kdSplit
   RuntimeSpatialSubdivision<Umbra::Allocator> *pRVar4;
   uint uVar5;
   
-  if (2 < (uint)param_1) {
+  if (2 < (uint)axis) {
     _wassert(L"axis >= 0 && axis <= 2",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.hpp"
              ,0xcc);
@@ -2328,8 +2326,7 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::kdSplit
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xb3);
       }
-      (pRVar4->m_kdSplits).m_data[uVar5] = (KDSplit)(CONCAT44(param_2,param_1) & 0xffffffff00000003)
-      ;
+      (pRVar4->m_kdSplits).m_data[uVar5] = (KDSplit)(CONCAT44(p,axis) & 0xffffffff00000003);
       goto LAB_1429afd75;
     }
   }
@@ -2342,7 +2339,7 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::kdSplit
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xf1)
     ;
   }
-  (pRVar2->m_kdSplits).m_data[iVar1] = (KDSplit)(CONCAT44(param_2,param_1) & 0xffffffff00000003);
+  (pRVar2->m_kdSplits).m_data[iVar1] = (KDSplit)(CONCAT44(p,axis) & 0xffffffff00000003);
   uVar5 = (this->sss->m_kdSplits).m_size - 1;
 LAB_1429afd75:
   iVar1 = this->idx;
@@ -2364,8 +2361,7 @@ LAB_1429afd75:
 
 // 1429AF8C0  insert  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrahash.hpp:211)
 
-int * __thiscall
-Umbra::Hash<unsigned_int,int>::insert(Hash<unsigned_int,int> *this,uint *param_1,int *param_2)
+int * __thiscall Umbra::Hash<unsigned_int,int>::insert(Hash<unsigned_int,int> *this,uint *s,int *d)
 
 {
   uint uVar1;
@@ -2374,7 +2370,7 @@ Umbra::Hash<unsigned_int,int>::insert(Hash<unsigned_int,int> *this,uint *param_1
   uint uVar4;
   
   if (this->size != 0) {
-    uVar1 = *param_1;
+    uVar1 = *s;
     if ((this->hash + ((uVar1 >> 5) + (uVar1 >> 10) + uVar1 + (uVar1 >> 0x14) & this->size - 1U) !=
          (int *)0x0) &&
        (iVar3 = this->hash[(uVar1 >> 5) + (uVar1 >> 10) + uVar1 + (uVar1 >> 0x14) & this->size - 1U]
@@ -2395,10 +2391,10 @@ Umbra::Hash<unsigned_int,int>::insert(Hash<unsigned_int,int> *this,uint *param_1
   }
   iVar3 = this->first;
   this->first = this->table[iVar3].next;
-  uVar1 = *param_1;
+  uVar1 = *s;
   uVar4 = (uVar1 >> 5) + (uVar1 >> 10) + uVar1 + (uVar1 >> 0x14) & this->size - 1U;
   this->table[iVar3].key = uVar1;
-  this->table[iVar3].value = *param_2;
+  this->table[iVar3].value = *d;
   this->table[iVar3].next = this->hash[uVar4];
   this->hash[uVar4] = iVar3;
   this->numKeys = this->numKeys + 1;
@@ -2409,8 +2405,8 @@ Umbra::Hash<unsigned_int,int>::insert(Hash<unsigned_int,int> *this,uint *param_1
 // 1429B3090  newPortal  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.cpp:212)
 
 void __cdecl
-Umbra::newPortal(Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *param_1,int *param_2,
-                int param_3,uint param_4,uint param_5,__m128i *param_6,__m128i *param_7)
+Umbra::newPortal(Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *portals,int *firstHead,
+                int lastHead,uint plink,uint idx_z,__m128i *rectMn,__m128i *rectMx)
 
 {
   RectBase<Umbra::Vector2i,int> *pRVar1;
@@ -2432,58 +2428,58 @@ Umbra::newPortal(Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *param_1,i
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   
-  iVar3 = *param_2;
+  iVar3 = *firstHead;
   do {
-    if (iVar3 == param_3) {
+    if (iVar3 == lastHead) {
 LAB_1429b3227:
-      auVar5 = *(undefined1 (*) [16])param_6->m128i_i8;
-      auVar6 = *(undefined1 (*) [16])param_7->m128i_i8;
+      auVar5 = *(undefined1 (*) [16])rectMn->m128i_i8;
+      auVar6 = *(undefined1 (*) [16])rectMx->m128i_i8;
       if ((auVar6._0_4_ < auVar5._0_4_) || (auVar6._4_4_ < auVar5._4_4_)) {
         _wassert(L"isOK()",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp",
                  0xbf);
       }
-      iVar3 = param_1->m_size;
-      iVar13 = *param_2;
+      iVar3 = portals->m_size;
+      iVar13 = *firstHead;
       bVar10 = Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::update
-                         (param_1,iVar3 + 1,true,false,false);
+                         (portals,iVar3 + 1,true,false,false);
       if (!bVar10) {
         _wassert(L"status",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xf1);
       }
-      pEVar12 = param_1->m_data + iVar3;
-      pEVar12->link = param_4;
-      pEVar12->idx_z = param_5;
+      pEVar12 = portals->m_data + iVar3;
+      pEVar12->link = plink;
+      pEVar12->idx_z = idx_z;
       (pEVar12->rect).m_min = auVar5._0_8_;
       (pEVar12->rect).m_max = auVar6._0_8_;
       pEVar12->next = iVar13;
-      *param_2 = param_1->m_size;
+      *firstHead = portals->m_size;
       return;
     }
-    if ((iVar3 < 1) || (param_1->m_size < iVar3)) {
+    if ((iVar3 < 1) || (portals->m_size < iVar3)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
     }
-    pEVar12 = param_1->m_data;
+    pEVar12 = portals->m_data;
     lVar11 = (longlong)iVar3 + -1;
-    if (pEVar12[lVar11].link == param_4) {
-      if ((iVar3 < 1) || (param_1->m_size < iVar3)) {
+    if (pEVar12[lVar11].link == plink) {
+      if ((iVar3 < 1) || (portals->m_size < iVar3)) {
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xb3);
-        pEVar12 = param_1->m_data;
+        pEVar12 = portals->m_data;
       }
-      if (pEVar12[lVar11].idx_z == param_5) {
-        if ((iVar3 < 1) || (param_1->m_size < iVar3)) {
+      if (pEVar12[lVar11].idx_z == idx_z) {
+        if ((iVar3 < 1) || (portals->m_size < iVar3)) {
           _wassert(L"i >= 0 && i < m_size",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                    ,0xb3);
-          pEVar12 = param_1->m_data;
+          pEVar12 = portals->m_data;
         }
         iVar13 = pEVar12[lVar11].rect.m_min.i;
-        _Var2 = *param_6;
+        _Var2 = *rectMn;
         auVar17._4_4_ = iVar13;
         auVar17._0_4_ = iVar13;
         auVar17._8_4_ = iVar13;
@@ -2497,9 +2493,9 @@ LAB_1429b3227:
         auVar5 = vpand_avx((undefined1  [16])_Var2,auVar7);
         auVar6 = vpandn_avx(auVar7,auVar17);
         auVar9 = vpor_avx(auVar5,auVar6);
-        auVar6 = vpcmpgtd_avx((undefined1  [16])*param_7,auVar15);
+        auVar6 = vpcmpgtd_avx((undefined1  [16])*rectMx,auVar15);
         auVar5 = vpand_avx(auVar6,auVar15);
-        auVar6 = vpandn_avx(auVar6,(undefined1  [16])*param_7);
+        auVar6 = vpandn_avx(auVar6,(undefined1  [16])*rectMx);
         auVar5 = vpor_avx(auVar5,auVar6);
         auVar5 = vpcmpgtd_avx(auVar9,auVar5);
         if ((((((((((((((((SUB161(auVar5 >> 7,0) & 1) == 0 && (SUB161(auVar5 >> 0xf,0) & 1) == 0) &&
@@ -2514,38 +2510,38 @@ LAB_1429b3227:
           auVar6 = vpandn_avx(auVar7,(undefined1  [16])_Var2);
           auVar5 = vpand_avx(auVar7,auVar17);
           _Var2 = (__m128i)vpor_avx(auVar5,auVar6);
-          *param_6 = _Var2;
-          auVar6 = vpcmpgtd_avx((undefined1  [16])*param_7,auVar15);
-          auVar5 = vpand_avx((undefined1  [16])*param_7,auVar6);
+          *rectMn = _Var2;
+          auVar6 = vpcmpgtd_avx((undefined1  [16])*rectMx,auVar15);
+          auVar5 = vpand_avx((undefined1  [16])*rectMx,auVar6);
           auVar6 = vpandn_avx(auVar6,auVar15);
           _Var2 = (__m128i)vpor_avx(auVar5,auVar6);
-          *param_7 = _Var2;
-          if (iVar3 != param_3) {
+          *rectMx = _Var2;
+          if (iVar3 != lastHead) {
             iVar13 = iVar3 + -1;
-            if ((iVar13 < 0) || (param_1->m_size <= iVar13)) {
+            if ((iVar13 < 0) || (portals->m_size <= iVar13)) {
               _wassert(L"i >= 0 && i < m_size",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                        ,0xb3);
             }
-            storeSIMDRect(&param_1->m_data[iVar13].rect,param_6,param_7);
+            storeSIMDRect(&portals->m_data[iVar13].rect,rectMn,rectMx);
             break;
           }
           goto LAB_1429b3227;
         }
       }
     }
-    if ((iVar3 < 1) || (param_1->m_size < iVar3)) {
+    if ((iVar3 < 1) || (portals->m_size < iVar3)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
-      pEVar12 = param_1->m_data;
+      pEVar12 = portals->m_data;
     }
     iVar3 = pEVar12[lVar11].next;
   } while( true );
 LAB_1429b33a5:
-  iVar13 = *param_2;
-  piVar14 = param_2;
-  if (iVar13 == param_3) {
+  iVar13 = *firstHead;
+  piVar14 = firstHead;
+  if (iVar13 == lastHead) {
 LAB_1429b3515:
     if (0 < iVar13) {
       return;
@@ -2557,33 +2553,33 @@ LAB_1429b3515:
   }
   do {
     if (iVar3 != iVar13) {
-      if ((iVar13 < 1) || (param_1->m_size < iVar13)) {
+      if ((iVar13 < 1) || (portals->m_size < iVar13)) {
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xb3);
       }
-      pEVar12 = param_1->m_data;
+      pEVar12 = portals->m_data;
       lVar11 = (longlong)iVar13 + -1;
-      if (pEVar12[lVar11].link == param_4) {
-        if ((iVar13 < 1) || (param_1->m_size < iVar13)) {
+      if (pEVar12[lVar11].link == plink) {
+        if ((iVar13 < 1) || (portals->m_size < iVar13)) {
           _wassert(L"i >= 0 && i < m_size",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                    ,0xb3);
-          pEVar12 = param_1->m_data;
+          pEVar12 = portals->m_data;
         }
-        if (pEVar12[lVar11].idx_z == param_5) {
-          if ((iVar13 < 1) || (param_1->m_size < iVar13)) {
+        if (pEVar12[lVar11].idx_z == idx_z) {
+          if ((iVar13 < 1) || (portals->m_size < iVar13)) {
             _wassert(L"i >= 0 && i < m_size",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                      ,0xb3);
-            pEVar12 = param_1->m_data;
+            pEVar12 = portals->m_data;
           }
           iVar4 = pEVar12[lVar11].rect.m_min.i;
           auVar18._4_4_ = iVar4;
           auVar18._0_4_ = iVar4;
           auVar18._8_4_ = iVar4;
           auVar18._12_4_ = iVar4;
-          _Var2 = *param_6;
+          _Var2 = *rectMn;
           iVar4 = pEVar12[lVar11].rect.m_max.i;
           auVar16._4_4_ = iVar4;
           auVar16._0_4_ = iVar4;
@@ -2593,9 +2589,9 @@ LAB_1429b3515:
           auVar5 = vpand_avx((undefined1  [16])_Var2,auVar7);
           auVar6 = vpandn_avx(auVar7,auVar18);
           auVar9 = vpor_avx(auVar5,auVar6);
-          auVar6 = vpcmpgtd_avx((undefined1  [16])*param_7,auVar16);
+          auVar6 = vpcmpgtd_avx((undefined1  [16])*rectMx,auVar16);
           auVar5 = vpand_avx(auVar6,auVar16);
-          auVar6 = vpandn_avx(auVar6,(undefined1  [16])*param_7);
+          auVar6 = vpandn_avx(auVar6,(undefined1  [16])*rectMx);
           auVar5 = vpor_avx(auVar5,auVar6);
           auVar5 = vpcmpgtd_avx(auVar9,auVar5);
           if ((((((((((((((((SUB161(auVar5 >> 7,0) & 1) == 0 && (SUB161(auVar5 >> 0xf,0) & 1) == 0)
@@ -2610,84 +2606,84 @@ LAB_1429b3515:
         }
       }
     }
-    if ((iVar13 < 1) || (param_1->m_size < iVar13)) {
+    if ((iVar13 < 1) || (portals->m_size < iVar13)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
     }
-    iVar4 = param_1->m_data[(longlong)iVar13 + -1].next;
-    piVar14 = &param_1->m_data[(longlong)iVar13 + -1].next;
+    iVar4 = portals->m_data[(longlong)iVar13 + -1].next;
+    piVar14 = &portals->m_data[(longlong)iVar13 + -1].next;
     iVar13 = iVar4;
-    if (iVar4 == param_3) {
-      iVar13 = *param_2;
+    if (iVar4 == lastHead) {
+      iVar13 = *firstHead;
       goto LAB_1429b3515;
     }
   } while( true );
   auVar6 = vpandn_avx(auVar7,(undefined1  [16])_Var2);
   auVar5 = vpand_avx(auVar7,auVar18);
   _Var2 = (__m128i)vpor_avx(auVar5,auVar6);
-  *param_6 = _Var2;
-  auVar6 = vpcmpgtd_avx((undefined1  [16])*param_7,auVar16);
-  auVar5 = vpand_avx((undefined1  [16])*param_7,auVar6);
+  *rectMn = _Var2;
+  auVar6 = vpcmpgtd_avx((undefined1  [16])*rectMx,auVar16);
+  auVar5 = vpand_avx((undefined1  [16])*rectMx,auVar6);
   auVar6 = vpandn_avx(auVar6,auVar16);
   auVar5 = vpor_avx(auVar5,auVar6);
   VVar8 = auVar5._0_8_;
-  *(undefined1 (*) [16])param_7->m128i_i8 = auVar5;
-  if (((longlong)iVar3 + -1 < 0) || (param_1->m_size < iVar3)) {
+  *(undefined1 (*) [16])rectMx->m128i_i8 = auVar5;
+  if (((longlong)iVar3 + -1 < 0) || (portals->m_size < iVar3)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
-    VVar8 = (Vector2i)param_7->m128i_i64[0];
+    VVar8 = (Vector2i)rectMx->m128i_i64[0];
   }
-  pRVar1 = &param_1->m_data[(longlong)iVar3 + -1].rect;
-  pRVar1->m_min = SUB168((*param_6).m128i_i64,0);
+  pRVar1 = &portals->m_data[(longlong)iVar3 + -1].rect;
+  pRVar1->m_min = SUB168((*rectMn).m128i_i64,0);
   pRVar1->m_max = VVar8;
   if ((VVar8.i < (pRVar1->m_min).i) || ((pRVar1->m_max).j < (pRVar1->m_min).j)) {
     _wassert(L"isOK()",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp",0xbf);
   }
-  if ((iVar13 < 1) || (param_1->m_size < iVar13)) {
+  if ((iVar13 < 1) || (portals->m_size < iVar13)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  *piVar14 = param_1->m_data[lVar11].next;
+  *piVar14 = portals->m_data[lVar11].next;
   goto LAB_1429b33a5;
 }
 
 
 // 1429B7DE0  resize  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:224)
 
-bool __thiscall Umbra::Array<int>::resize(Array<int> *this,int param_1)
+bool __thiscall Umbra::Array<int>::resize(Array<int> *this,int newSize)
 
 {
   bool bVar1;
   
-  bVar1 = update(this,param_1,true,false,false);
+  bVar1 = update(this,newSize,true,false,false);
   return bVar1;
 }
 
 
 // 1429B7E00  resize  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:224)
 
-bool __thiscall Umbra::Array<unsigned_int>::resize(Array<unsigned_int> *this,int param_1)
+bool __thiscall Umbra::Array<unsigned_int>::resize(Array<unsigned_int> *this,int newSize)
 
 {
   bool bVar1;
   
-  bVar1 = update(this,param_1,true,false,false);
+  bVar1 = update(this,newSize,true,false,false);
   return bVar1;
 }
 
 
 // 1429B7E20  resize  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:224)
 
-bool __thiscall Umbra::Array<int_*>::resize(Array<int_*> *this,int param_1)
+bool __thiscall Umbra::Array<int_*>::resize(Array<int_*> *this,int newSize)
 
 {
   bool bVar1;
   
-  bVar1 = update(this,param_1,true,false,false);
+  bVar1 = update(this,newSize,true,false,false);
   return bVar1;
 }
 
@@ -2696,24 +2692,24 @@ bool __thiscall Umbra::Array<int_*>::resize(Array<int_*> *this,int param_1)
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::resize
-          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node> *this,int param_1)
+          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node> *this,int newSize)
 
 {
   bool bVar1;
   
-  bVar1 = update(this,param_1,true,false,false);
+  bVar1 = update(this,newSize,true,false,false);
   return bVar1;
 }
 
 
 // 1429B7E60  resize  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:224)
 
-bool __thiscall Umbra::Array<Umbra::Portal>::resize(Array<Umbra::Portal> *this,int param_1)
+bool __thiscall Umbra::Array<Umbra::Portal>::resize(Array<Umbra::Portal> *this,int newSize)
 
 {
   bool bVar1;
   
-  bVar1 = update(this,param_1,true,false,false);
+  bVar1 = update(this,newSize,true,false,false);
   return bVar1;
 }
 
@@ -2722,7 +2718,7 @@ bool __thiscall Umbra::Array<Umbra::Portal>::resize(Array<Umbra::Portal> *this,i
 
 void __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::innerValue
-          (Constructor *this,int param_1)
+          (Constructor *this,int value)
 
 {
   int iVar1;
@@ -2735,14 +2731,14 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::innerValue
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  (pRVar2->m_nodes).m_data[iVar1].value = param_1;
+  (pRVar2->m_nodes).m_data[iVar1].value = value;
   return;
 }
 
 
 // 1429B76B0  reset  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:229)
 
-bool __thiscall Umbra::Array<int>::reset(Array<int> *this,int param_1)
+bool __thiscall Umbra::Array<int>::reset(Array<int> *this,int newSize)
 
 {
   longlong *plVar1;
@@ -2751,7 +2747,7 @@ bool __thiscall Umbra::Array<int>::reset(Array<int> *this,int param_1)
   void *pvVar4;
   undefined1 local_res10 [8];
   
-  if (this->m_allocated < param_1) {
+  if (this->m_allocated < newSize) {
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
       _wassert(L"a",
@@ -2759,15 +2755,15 @@ bool __thiscall Umbra::Array<int>::reset(Array<int> *this,int param_1)
                0x30);
     }
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,(longlong)param_1 * 4 + 0x10,
+                              (plVar1,(longlong)newSize * 4 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = param_1;
-    this->m_allocated = param_1;
+    *piVar3 = newSize;
+    this->m_allocated = newSize;
     if (piVar3 + 4 != (int *)0x0) {
       if (this->m_data != (int *)0x0) {
         plVar1 = (longlong *)this->_padding_;
@@ -2778,14 +2774,14 @@ bool __thiscall Umbra::Array<int>::reset(Array<int> *this,int param_1)
       this->m_data = piVar3 + 4;
     }
   }
-  this->m_size = param_1;
+  this->m_size = newSize;
   return true;
 }
 
 
 // 1429B77A0  reset  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:229)
 
-bool __thiscall Umbra::Array<unsigned_int>::reset(Array<unsigned_int> *this,int param_1)
+bool __thiscall Umbra::Array<unsigned_int>::reset(Array<unsigned_int> *this,int newSize)
 
 {
   longlong *plVar1;
@@ -2794,7 +2790,7 @@ bool __thiscall Umbra::Array<unsigned_int>::reset(Array<unsigned_int> *this,int 
   void *pvVar4;
   undefined1 local_res10 [8];
   
-  if (this->m_allocated < param_1) {
+  if (this->m_allocated < newSize) {
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
       _wassert(L"a",
@@ -2802,15 +2798,15 @@ bool __thiscall Umbra::Array<unsigned_int>::reset(Array<unsigned_int> *this,int 
                0x30);
     }
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,(longlong)param_1 * 4 + 0x10,
+                              (plVar1,(longlong)newSize * 4 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = param_1;
-    this->m_allocated = param_1;
+    *piVar3 = newSize;
+    this->m_allocated = newSize;
     if ((uint *)(piVar3 + 4) != (uint *)0x0) {
       if (this->m_data != (uint *)0x0) {
         plVar1 = (longlong *)this->_padding_;
@@ -2821,7 +2817,7 @@ bool __thiscall Umbra::Array<unsigned_int>::reset(Array<unsigned_int> *this,int 
       this->m_data = (uint *)(piVar3 + 4);
     }
   }
-  this->m_size = param_1;
+  this->m_size = newSize;
   return true;
 }
 
@@ -2830,12 +2826,12 @@ bool __thiscall Umbra::Array<unsigned_int>::reset(Array<unsigned_int> *this,int 
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeTomeGenerator34::EmptyTile>::reset
-          (Array<Umbra::RuntimeTomeGenerator34::EmptyTile> *this,int param_1)
+          (Array<Umbra::RuntimeTomeGenerator34::EmptyTile> *this,int newSize)
 
 {
   bool bVar1;
   
-  bVar1 = update(this,param_1,false,false,true);
+  bVar1 = update(this,newSize,false,false,true);
   return bVar1;
 }
 
@@ -2844,7 +2840,7 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::EmptyTile>::reset
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset
-          (Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *this,int param_1)
+          (Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *this,int newSize)
 
 {
   ExternalPortal *pEVar1;
@@ -2854,8 +2850,8 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset
   longlong lVar5;
   undefined1 local_res10 [8];
   
-  lVar5 = (longlong)param_1;
-  if (this->m_allocated < param_1) {
+  lVar5 = (longlong)newSize;
+  if (this->m_allocated < newSize) {
     plVar2 = (longlong *)this->_padding_;
     if (plVar2 == (longlong *)0x0) {
       _wassert(L"a",
@@ -2871,8 +2867,8 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
     pEVar1 = (ExternalPortal *)(piVar3 + 4);
-    *piVar3 = param_1;
-    if (0 < param_1) {
+    *piVar3 = newSize;
+    if (0 < newSize) {
       do {
         piVar3[6] = 0x7fffffff;
         piVar3[7] = 0x7fffffff;
@@ -2882,7 +2878,7 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset
         piVar3 = piVar3 + 7;
       } while (lVar5 != 0);
     }
-    this->m_allocated = param_1;
+    this->m_allocated = newSize;
     if (pEVar1 != (ExternalPortal *)0x0) {
       if (this->m_data != (ExternalPortal *)0x0) {
         plVar2 = (longlong *)this->_padding_;
@@ -2893,7 +2889,7 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset
       this->m_data = pEVar1;
     }
   }
-  this->m_size = param_1;
+  this->m_size = newSize;
   return true;
 }
 
@@ -2902,12 +2898,12 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::reset
-          (Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *this,int param_1)
+          (Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *this,int newSize)
 
 {
   bool bVar1;
   
-  bVar1 = update(this,param_1,false,false,true);
+  bVar1 = update(this,newSize,false,false,true);
   return bVar1;
 }
 
@@ -2916,7 +2912,7 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::reset
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeStructBuilder::HeapBlock>::reset
-          (Array<Umbra::RuntimeStructBuilder::HeapBlock> *this,int param_1)
+          (Array<Umbra::RuntimeStructBuilder::HeapBlock> *this,int newSize)
 
 {
   longlong *plVar1;
@@ -2925,7 +2921,7 @@ Umbra::Array<Umbra::RuntimeStructBuilder::HeapBlock>::reset
   void *pvVar4;
   undefined1 local_res10 [8];
   
-  if (this->m_allocated < param_1) {
+  if (this->m_allocated < newSize) {
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
       _wassert(L"a",
@@ -2933,15 +2929,15 @@ Umbra::Array<Umbra::RuntimeStructBuilder::HeapBlock>::reset
                0x30);
     }
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,(longlong)param_1 * 0x18 + 0x10,
+                              (plVar1,(longlong)newSize * 0x18 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = param_1;
-    this->m_allocated = param_1;
+    *piVar3 = newSize;
+    this->m_allocated = newSize;
     if ((HeapBlock *)(piVar3 + 4) != (HeapBlock *)0x0) {
       if (this->m_data != (HeapBlock *)0x0) {
         plVar1 = (longlong *)this->_padding_;
@@ -2952,7 +2948,7 @@ Umbra::Array<Umbra::RuntimeStructBuilder::HeapBlock>::reset
       this->m_data = (HeapBlock *)(piVar3 + 4);
     }
   }
-  this->m_size = param_1;
+  this->m_size = newSize;
   return true;
 }
 
@@ -2961,7 +2957,7 @@ Umbra::Array<Umbra::RuntimeStructBuilder::HeapBlock>::reset
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::reset
-          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit> *this,int param_1)
+          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit> *this,int newSize)
 
 {
   longlong *plVar1;
@@ -2970,7 +2966,7 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::reset
   void *pvVar4;
   undefined1 local_res10 [8];
   
-  if (this->m_allocated < param_1) {
+  if (this->m_allocated < newSize) {
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
       _wassert(L"a",
@@ -2978,15 +2974,15 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::reset
                0x30);
     }
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,(longlong)param_1 * 8 + 0x10,
+                              (plVar1,(longlong)newSize * 8 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = param_1;
-    this->m_allocated = param_1;
+    *piVar3 = newSize;
+    this->m_allocated = newSize;
     if ((KDSplit *)(piVar3 + 4) != (KDSplit *)0x0) {
       if (this->m_data != (KDSplit *)0x0) {
         plVar1 = (longlong *)this->_padding_;
@@ -2998,7 +2994,7 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::reset
       this->m_data = (KDSplit *)(piVar3 + 4);
     }
   }
-  this->m_size = param_1;
+  this->m_size = newSize;
   return true;
 }
 
@@ -3007,7 +3003,7 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::reset
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::reset
-          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node> *this,int param_1)
+          (Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node> *this,int newSize)
 
 {
   longlong *plVar1;
@@ -3016,7 +3012,7 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::reset
   void *pvVar4;
   undefined1 local_res10 [8];
   
-  if (this->m_allocated < param_1) {
+  if (this->m_allocated < newSize) {
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 == (longlong *)0x0) {
       _wassert(L"a",
@@ -3024,15 +3020,15 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::reset
                0x30);
     }
     piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                              (plVar1,(longlong)param_1 * 8 + 0x10,
+                              (plVar1,(longlong)newSize * 8 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
     if (piVar3 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar3 = param_1;
-    this->m_allocated = param_1;
+    *piVar3 = newSize;
+    this->m_allocated = newSize;
     if ((Node *)(piVar3 + 4) != (Node *)0x0) {
       if (this->m_data != (Node *)0x0) {
         plVar1 = (longlong *)this->_padding_;
@@ -3044,14 +3040,14 @@ Umbra::Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::reset
       this->m_data = (Node *)(piVar3 + 4);
     }
   }
-  this->m_size = param_1;
+  this->m_size = newSize;
   return true;
 }
 
 
 // 1429B7CC0  reset  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:229)
 
-bool __thiscall Umbra::Array<Umbra::DataPtr>::reset(Array<Umbra::DataPtr> *this,int param_1)
+bool __thiscall Umbra::Array<Umbra::DataPtr>::reset(Array<Umbra::DataPtr> *this,int newSize)
 
 {
   DataPtr *pDVar1;
@@ -3062,8 +3058,8 @@ bool __thiscall Umbra::Array<Umbra::DataPtr>::reset(Array<Umbra::DataPtr> *this,
   DataPtr *pDVar6;
   undefined1 local_res10 [8];
   
-  lVar5 = (longlong)param_1;
-  if (this->m_allocated < param_1) {
+  lVar5 = (longlong)newSize;
+  if (this->m_allocated < newSize) {
     plVar2 = (longlong *)this->_padding_;
     if (plVar2 == (longlong *)0x0) {
       _wassert(L"a",
@@ -3079,15 +3075,15 @@ bool __thiscall Umbra::Array<Umbra::DataPtr>::reset(Array<Umbra::DataPtr> *this,
       _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
     pDVar1 = (DataPtr *)(piVar3 + 4);
-    *piVar3 = param_1;
+    *piVar3 = newSize;
     pDVar6 = pDVar1;
-    if (0 < param_1) {
+    if (0 < newSize) {
       for (; lVar5 != 0; lVar5 = lVar5 + -1) {
         pDVar6->m_offset = 0;
         pDVar6 = pDVar6 + 1;
       }
     }
-    this->m_allocated = param_1;
+    this->m_allocated = newSize;
     if (pDVar1 != (DataPtr *)0x0) {
       if (this->m_data != (DataPtr *)0x0) {
         plVar2 = (longlong *)this->_padding_;
@@ -3098,19 +3094,19 @@ bool __thiscall Umbra::Array<Umbra::DataPtr>::reset(Array<Umbra::DataPtr> *this,
       this->m_data = pDVar1;
     }
   }
-  this->m_size = param_1;
+  this->m_size = newSize;
   return true;
 }
 
 
 // 1429B7DC0  reset  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraarray.hpp:229)
 
-bool __thiscall Umbra::Array<Umbra::Portal>::reset(Array<Umbra::Portal> *this,int param_1)
+bool __thiscall Umbra::Array<Umbra::Portal>::reset(Array<Umbra::Portal> *this,int newSize)
 
 {
   bool bVar1;
   
-  bVar1 = update(this,param_1,false,false,true);
+  bVar1 = update(this,newSize,false,false,true);
   return bVar1;
 }
 
@@ -3118,13 +3114,13 @@ bool __thiscall Umbra::Array<Umbra::Portal>::reset(Array<Umbra::Portal> *this,in
 // 1429AFE50  leaf  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.hpp:232)
 
 void __thiscall
-Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::leaf(Constructor *this,int param_1)
+Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::leaf(Constructor *this,int value)
 
 {
   int iVar1;
   RuntimeSpatialSubdivision<Umbra::Allocator> *pRVar2;
   
-  if (param_1 < 0) {
+  if (value < 0) {
     _wassert(L"value >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.hpp"
              ,0xe9);
@@ -3136,7 +3132,7 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::leaf(Constructo
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  (pRVar2->m_nodes).m_data[iVar1].data = param_1 * 4 | 2;
+  (pRVar2->m_nodes).m_data[iVar1].data = value * 4 | 2;
   iVar1 = this->sss->m_maxAssigned;
   if (iVar1 <= this->idx) {
     iVar1 = this->idx;
@@ -3150,7 +3146,7 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::leaf(Constructo
 
 bool __thiscall
 Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::pushBack
-          (Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *this,ExternalPortal *param_1)
+          (Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *this,ExternalPortal *element)
 
 {
   int iVar1;
@@ -3165,11 +3161,11 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::pushBack
     ;
   }
   pEVar3 = this->m_data + iVar1;
-  pEVar3->link = param_1->link;
-  pEVar3->idx_z = param_1->idx_z;
-  (pEVar3->rect).m_min = (param_1->rect).m_min;
-  (pEVar3->rect).m_max = (param_1->rect).m_max;
-  pEVar3->next = param_1->next;
+  pEVar3->link = element->link;
+  pEVar3->idx_z = element->idx_z;
+  (pEVar3->rect).m_min = (element->rect).m_min;
+  (pEVar3->rect).m_max = (element->rect).m_max;
+  pEVar3->next = element->next;
   return true;
 }
 
@@ -3178,7 +3174,7 @@ Umbra::Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::pushBack
 
 void __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::constructLeft
-          (Constructor *this,Constructor *param_1)
+          (Constructor *this,Constructor *c)
 
 {
   int iVar1;
@@ -3252,9 +3248,9 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::constructLeft
       pRVar5 = (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0;
     }
   }
-  param_1->sss = pRVar5;
-  param_1->parent = this;
-  param_1->idx = iVar1 + 1;
+  c->sss = pRVar5;
+  c->parent = this;
+  c->idx = iVar1 + 1;
   return;
 }
 
@@ -3263,71 +3259,71 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::constructLeft
 
 void __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::constructRight
-          (Constructor *this,Constructor *param_1)
+          (Constructor *this,Constructor *c)
 
 {
+  int size;
   int iVar1;
-  int iVar2;
-  bool bVar3;
-  int iVar4;
+  bool bVar2;
+  int iVar3;
   RuntimeSpatialSubdivision<Umbra::Allocator> *this_00;
-  longlong lVar5;
-  RuntimeSpatialSubdivision<Umbra::Allocator> *pRVar6;
+  longlong lVar4;
+  RuntimeSpatialSubdivision<Umbra::Allocator> *pRVar5;
   
-  iVar4 = this->idx;
-  pRVar6 = this->sss;
-  if ((iVar4 < 0) || ((pRVar6->m_nodes).m_size <= iVar4)) {
+  iVar3 = this->idx;
+  pRVar5 = this->sss;
+  if ((iVar3 < 0) || ((pRVar5->m_nodes).m_size <= iVar3)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
   }
-  if (((byte)(pRVar6->m_nodes).m_data[iVar4].data & 3) != 1) {
-    iVar4 = this->idx;
-    pRVar6 = this->sss;
-    if ((iVar4 < 0) || ((pRVar6->m_nodes).m_size <= iVar4)) {
+  if (((byte)(pRVar5->m_nodes).m_data[iVar3].data & 3) != 1) {
+    iVar3 = this->idx;
+    pRVar5 = this->sss;
+    if ((iVar3 < 0) || ((pRVar5->m_nodes).m_size <= iVar3)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb2);
     }
-    if (((pRVar6->m_nodes).m_data[iVar4].data & 3) != 0) {
+    if (((pRVar5->m_nodes).m_data[iVar3].data & 3) != 0) {
       _wassert(L"sss->getType(idx) == MEDIAN_SPLIT || sss->getType(idx) == KD_SPLIT",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.hpp"
                ,0xf8);
     }
   }
-  iVar4 = this->idx;
-  lVar5 = (longlong)iVar4;
-  pRVar6 = this->sss;
-  if ((iVar4 < 0) || (this_00 = pRVar6, (pRVar6->m_nodes).m_size <= iVar4)) {
+  iVar3 = this->idx;
+  lVar4 = (longlong)iVar3;
+  pRVar5 = this->sss;
+  if ((iVar3 < 0) || (this_00 = pRVar5, (pRVar5->m_nodes).m_size <= iVar3)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
     this_00 = this->sss;
-    iVar4 = this->idx;
+    iVar3 = this->idx;
   }
-  if (((byte)(pRVar6->m_nodes).m_data[lVar5].data & 3) == 1) {
-    iVar4 = getMedianSplitLeftSize(this_00,iVar4);
+  if (((byte)(pRVar5->m_nodes).m_data[lVar4].data & 3) == 1) {
+    iVar3 = getMedianSplitLeftSize(this_00,iVar3);
   }
   else {
-    iVar4 = getKDSplitLeftSize(this_00,iVar4);
+    iVar3 = getKDSplitLeftSize(this_00,iVar3);
   }
-  pRVar6 = this->sss;
-  iVar4 = this->idx + iVar4;
-  iVar2 = (pRVar6->m_nodes).m_size;
-  iVar1 = iVar4 + 2;
-  if (iVar2 < iVar1) {
-    bVar3 = Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::update
-                      (&pRVar6->m_nodes,iVar1,true,false,false);
-    if (bVar3) {
-      memset((pRVar6->m_nodes).m_data + iVar2,0,(longlong)((pRVar6->m_nodes).m_size - iVar2) << 2);
+  pRVar5 = this->sss;
+  iVar3 = this->idx + iVar3;
+  iVar1 = (pRVar5->m_nodes).m_size;
+  size = iVar3 + 2;
+  if (iVar1 < size) {
+    bVar2 = Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::update
+                      (&pRVar5->m_nodes,size,true,false,false);
+    if (bVar2) {
+      memset((pRVar5->m_nodes).m_data + iVar1,0,(longlong)((pRVar5->m_nodes).m_size - iVar1) << 2);
     }
     else {
-      pRVar6 = (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0;
+      pRVar5 = (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0;
     }
   }
-  param_1->sss = pRVar6;
-  param_1->parent = this;
-  param_1->idx = iVar4 + 1;
+  c->sss = pRVar5;
+  c->parent = this;
+  c->idx = iVar3 + 1;
   return;
 }
 
@@ -3374,24 +3370,24 @@ void __thiscall Umbra::Hash<unsigned_int,int>::clear(Hash<unsigned_int,int> *thi
 
 void __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::construct
-          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,Constructor *param_1,int param_2,
-          Allocator *param_3)
+          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,Constructor *c,int maxNodes,
+          Allocator *a)
 
 {
   int iVar1;
   longlong *plVar2;
-  Node *pNVar3;
-  longlong lVar4;
-  KDSplit *pKVar5;
-  bool bVar6;
-  Allocator *pAVar7;
-  int *piVar8;
-  void *pvVar9;
-  longlong lVar10;
-  RuntimeSpatialSubdivision<Umbra::Allocator> *pRVar11;
+  Node *t;
+  longlong lVar3;
+  KDSplit *t_00;
+  bool bVar4;
+  Allocator *pAVar5;
+  int *piVar6;
+  void *pvVar7;
+  longlong lVar8;
+  RuntimeSpatialSubdivision<Umbra::Allocator> *pRVar9;
   undefined1 local_res18 [8];
   
-  lVar10 = (longlong)param_2;
+  lVar8 = (longlong)maxNodes;
   if ((this->m_nodes).m_size != 0) {
     _wassert(L"m_nodes.getSize() == 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.hpp"
@@ -3403,87 +3399,87 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::construct
              ,0x117);
   }
   this->m_maxAssigned = -1;
-  (this->m_nodes)._padding_ = (longlong)param_3;
-  if (param_3 == (Allocator *)0x0) {
-    pAVar7 = getAllocator();
-    (this->m_nodes)._padding_ = (longlong)pAVar7;
+  (this->m_nodes)._padding_ = (longlong)a;
+  if (a == (Allocator *)0x0) {
+    pAVar5 = getAllocator();
+    (this->m_nodes)._padding_ = (longlong)pAVar5;
   }
-  if ((this->m_nodes).m_allocated < param_2) {
+  if ((this->m_nodes).m_allocated < maxNodes) {
     plVar2 = (longlong *)(this->m_nodes)._padding_;
     if (plVar2 == (longlong *)0x0) {
       _wassert(L"a",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                0x30);
     }
-    piVar8 = (int *)(**(code **)(*plVar2 + 8))
-                              (plVar2,lVar10 * 8 + 0x10,
+    piVar6 = (int *)(**(code **)(*plVar2 + 8))
+                              (plVar2,lVar8 * 8 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
-    if (piVar8 == (int *)0x0) {
+    if (piVar6 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res18,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar8 = param_2;
-    (this->m_nodes).m_allocated = param_2;
-    if ((Node *)(piVar8 + 4) != (Node *)0x0) {
-      pNVar3 = (this->m_nodes).m_data;
-      if (pNVar3 != (Node *)0x0) {
+    *piVar6 = maxNodes;
+    (this->m_nodes).m_allocated = maxNodes;
+    if ((Node *)(piVar6 + 4) != (Node *)0x0) {
+      t = (this->m_nodes).m_data;
+      if (t != (Node *)0x0) {
         plVar2 = (longlong *)(this->m_nodes)._padding_;
-        lVar4 = *plVar2;
-        deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>(pNVar3);
-        (**(code **)(lVar4 + 0x10))(plVar2);
+        lVar3 = *plVar2;
+        deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>(t);
+        (**(code **)(lVar3 + 0x10))(plVar2);
       }
-      (this->m_nodes).m_data = (Node *)(piVar8 + 4);
+      (this->m_nodes).m_data = (Node *)(piVar6 + 4);
     }
   }
-  (this->m_nodes).m_size = param_2;
-  memset((this->m_nodes).m_data,0,lVar10 * 8);
-  (this->m_kdSplits)._padding_ = (longlong)param_3;
-  if (param_3 == (Allocator *)0x0) {
-    pAVar7 = getAllocator();
-    (this->m_kdSplits)._padding_ = (longlong)pAVar7;
+  (this->m_nodes).m_size = maxNodes;
+  memset((this->m_nodes).m_data,0,lVar8 * 8);
+  (this->m_kdSplits)._padding_ = (longlong)a;
+  if (a == (Allocator *)0x0) {
+    pAVar5 = getAllocator();
+    (this->m_kdSplits)._padding_ = (longlong)pAVar5;
   }
-  if ((this->m_kdSplits).m_allocated < param_2) {
+  if ((this->m_kdSplits).m_allocated < maxNodes) {
     plVar2 = (longlong *)(this->m_kdSplits)._padding_;
     if (plVar2 == (longlong *)0x0) {
       _wassert(L"a",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                0x30);
     }
-    piVar8 = (int *)(**(code **)(*plVar2 + 8))
-                              (plVar2,lVar10 * 8 + 0x10,
+    piVar6 = (int *)(**(code **)(*plVar2 + 8))
+                              (plVar2,lVar8 * 8 + 0x10,
                                "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                               );
-    if (piVar8 == (int *)0x0) {
+    if (piVar6 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_res18,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
     }
-    *piVar8 = param_2;
-    (this->m_kdSplits).m_allocated = param_2;
-    if ((KDSplit *)(piVar8 + 4) != (KDSplit *)0x0) {
-      pKVar5 = (this->m_kdSplits).m_data;
-      if (pKVar5 != (KDSplit *)0x0) {
+    *piVar6 = maxNodes;
+    (this->m_kdSplits).m_allocated = maxNodes;
+    if ((KDSplit *)(piVar6 + 4) != (KDSplit *)0x0) {
+      t_00 = (this->m_kdSplits).m_data;
+      if (t_00 != (KDSplit *)0x0) {
         plVar2 = (longlong *)(this->m_kdSplits)._padding_;
-        lVar10 = *plVar2;
-        pvVar9 = deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>(pKVar5);
-        (**(code **)(lVar10 + 0x10))(plVar2,pvVar9);
+        lVar8 = *plVar2;
+        pvVar7 = deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>(t_00);
+        (**(code **)(lVar8 + 0x10))(plVar2,pvVar7);
       }
-      (this->m_kdSplits).m_data = (KDSplit *)(piVar8 + 4);
+      (this->m_kdSplits).m_data = (KDSplit *)(piVar6 + 4);
     }
   }
-  (this->m_kdSplits).m_size = param_2;
+  (this->m_kdSplits).m_size = maxNodes;
   iVar1 = (this->m_nodes).m_size;
-  pRVar11 = this;
+  pRVar9 = this;
   if ((iVar1 < 1) &&
-     (bVar6 = Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::update
+     (bVar4 = Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::update
                         (&this->m_nodes,1,true,false,false),
-     pRVar11 = (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0, bVar6)) {
+     pRVar9 = (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0, bVar4)) {
     memset((this->m_nodes).m_data + iVar1,0,(longlong)((this->m_nodes).m_size - iVar1) << 2);
-    pRVar11 = this;
+    pRVar9 = this;
   }
-  param_1->parent = (Constructor *)0x0;
-  param_1->idx = 0;
-  param_1->sss = pRVar11;
+  c->parent = (Constructor *)0x0;
+  c->idx = 0;
+  c->sss = pRVar9;
   return;
 }
 
@@ -3492,18 +3488,18 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::construct
 
 bool __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::serialize
-          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,RuntimeStructBuilder *param_1,
-          SerializedTreeData *param_2,Array<int> *param_3,uint **param_4,float **param_5,
-          AABB *param_6)
+          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,RuntimeStructBuilder *builder,
+          SerializedTreeData *tree,Array<int> *leafMapping,uint **outTreeData,float **outKdData,
+          AABB *aabb)
 
 {
   bool bVar1;
   int iVar2;
-  uint *puVar3;
-  float *pfVar4;
-  uint uVar5;
-  ulong64 uVar6;
-  longlong lVar7;
+  uint *treeData;
+  float *splits;
+  uint uVar3;
+  ulong64 size;
+  longlong lVar4;
   uint local_res8 [2];
   int local_28 [4];
   
@@ -3514,16 +3510,16 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::serialize
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
   }
-  uVar5 = ((this->m_nodes).m_data)->data & 3;
-  if (uVar5 == 0) {
+  uVar3 = ((this->m_nodes).m_data)->data & 3;
+  if (uVar3 == 0) {
     local_28[0] = local_28[0] + 1;
     local_res8[0] = local_res8[0] + 1;
     getSize(this,1,(int *)local_res8,local_28);
-    uVar5 = getKDSplitLeftSize(this,0);
+    uVar3 = getKDSplitLeftSize(this,0);
   }
   else {
-    if (uVar5 != 1) {
-      if (uVar5 == 2) {
+    if (uVar3 != 1) {
+      if (uVar3 == 2) {
         local_res8[0] = local_res8[0] + 1;
       }
       else {
@@ -3550,42 +3546,42 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::serialize
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb2);
     }
-    uVar5 = ((this->m_nodes).m_data)->data >> 4;
+    uVar3 = ((this->m_nodes).m_data)->data >> 4;
   }
-  getSize(this,uVar5 + 1,(int *)local_res8,local_28);
+  getSize(this,uVar3 + 1,(int *)local_res8,local_28);
 LAB_1429b95c7:
-  uVar5 = local_res8[0];
+  uVar3 = local_res8[0];
   iVar2 = KDTree::getLUTSize(local_res8[0]);
-  lVar7 = (longlong)(int)local_res8[0];
-  uVar6 = (longlong)((iVar2 >> 2) + ((int)(uVar5 * 2 + 0x1f) >> 5)) * 4;
-  bVar1 = RuntimeStructBuilder::reserveHeap(param_1,uVar6 + 0x20 + lVar7 * 4,0x10000);
+  lVar4 = (longlong)(int)local_res8[0];
+  size = (longlong)((iVar2 >> 2) + ((int)(uVar3 * 2 + 0x1f) >> 5)) * 4;
+  bVar1 = RuntimeStructBuilder::reserveHeap(builder,size + 0x20 + lVar4 * 4,0x10000);
   if (bVar1) {
-    puVar3 = (uint *)RuntimeStructBuilder::allocOutput(param_1,&param_2->m_treeData,uVar6);
-    pfVar4 = (float *)RuntimeStructBuilder::allocOutput(param_1,&param_2->m_splitValues,lVar7 * 4);
-    if (param_1->m_inHeap == false) {
+    treeData = (uint *)RuntimeStructBuilder::allocOutput(builder,&tree->m_treeData,size);
+    splits = (float *)RuntimeStructBuilder::allocOutput(builder,&tree->m_splitValues,lVar4 * 4);
+    if (builder->m_inHeap == false) {
       _wassert(L"m_inHeap",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                ,400);
     }
-    param_1->m_inHeap = false;
-    if (param_4 != (uint **)0x0) {
-      *param_4 = puVar3;
+    builder->m_inHeap = false;
+    if (outTreeData != (uint **)0x0) {
+      *outTreeData = treeData;
     }
-    if (param_5 != (float **)0x0) {
-      *param_5 = pfVar4;
+    if (outKdData != (float **)0x0) {
+      *outKdData = splits;
     }
     local_res8[0] = 0;
-    bVar1 = serialize(this,(int *)local_res8,puVar3,pfVar4,param_3,param_6);
-    uVar5 = local_res8[0];
+    bVar1 = serialize(this,(int *)local_res8,treeData,splits,leafMapping,aabb);
+    uVar3 = local_res8[0];
     if (bVar1) {
       if (0x7ffffff < local_res8[0]) {
         _wassert(L"(UINT32)nodeCount <= (0xFFFFFFFF >> 5)",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomeprivate.hpp"
                  ,0xd4);
       }
-      param_2->m_nodeCount_mapWidth = param_2->m_nodeCount_mapWidth & 0x1f;
-      param_2->m_nodeCount_mapWidth = param_2->m_nodeCount_mapWidth | uVar5 << 5;
-      param_2->m_numSplitValues = uVar5;
+      tree->m_nodeCount_mapWidth = tree->m_nodeCount_mapWidth & 0x1f;
+      tree->m_nodeCount_mapWidth = tree->m_nodeCount_mapWidth | uVar3 << 5;
+      tree->m_numSplitValues = uVar3;
       return true;
     }
   }
@@ -3620,233 +3616,230 @@ Umbra::FIFOQueue<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::FifoEntry>:
 
 // 1429A1820  deleteArray<int>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl Umbra::deleteArray<int>(int *param_1)
+void * __cdecl Umbra::deleteArray<int>(int *t)
 
 {
-  if (param_1 == (int *)0x0) {
+  if (t == (int *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if (param_1[-4] < 0) {
+  if (t[-4] < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return param_1 + -4;
+  return t + -4;
 }
 
 
 // 1429A1890  deleteArray<int_*>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl Umbra::deleteArray<int_*>(int **param_1)
+void * __cdecl Umbra::deleteArray<int_*>(int **t)
 
 {
-  if (param_1 == (int **)0x0) {
+  if (t == (int **)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if (*(int *)(param_1 + -2) < 0) {
+  if (*(int *)(t + -2) < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return param_1 + -2;
+  return t + -2;
 }
 
 
 // 1429A1900  deleteArray<Umbra::RuntimeTomeGenerator34::EmptyTile>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl Umbra::deleteArray<Umbra::RuntimeTomeGenerator34::EmptyTile>(EmptyTile *param_1)
+void * __cdecl Umbra::deleteArray<Umbra::RuntimeTomeGenerator34::EmptyTile>(EmptyTile *t)
 
 {
-  if (param_1 == (EmptyTile *)0x0) {
+  if (t == (EmptyTile *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if (*(int *)&param_1[-1].m_extCells < 0) {
+  if (*(int *)&t[-1].m_extCells < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return &param_1[-1].m_extCells;
+  return &t[-1].m_extCells;
 }
 
 
 // 1429A1970  deleteArray<Umbra::Hash<int,int>::Entry>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl Umbra::deleteArray<Umbra::Hash<int,int>::Entry>(Entry *param_1)
+void * __cdecl Umbra::deleteArray<Umbra::Hash<int,int>::Entry>(Entry *t)
 
 {
-  if (param_1 == (Entry *)0x0) {
+  if (t == (Entry *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if (param_1[-2].value < 0) {
+  if (t[-2].value < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return &param_1[-2].value;
+  return &t[-2].value;
 }
 
 
 // 1429A19E0  deleteArray<Umbra::Hash<unsigned_int,int>::Entry>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl Umbra::deleteArray<Umbra::Hash<unsigned_int,int>::Entry>(Entry *param_1)
+void * __cdecl Umbra::deleteArray<Umbra::Hash<unsigned_int,int>::Entry>(Entry *t)
 
 {
-  if (param_1 == (Entry *)0x0) {
+  if (t == (Entry *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if (param_1[-2].value < 0) {
+  if (t[-2].value < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return &param_1[-2].value;
+  return &t[-2].value;
 }
 
 
 // 1429A1A50  deleteArray<Umbra::RuntimeTomeGenerator34::ExternalPortal>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl
-Umbra::deleteArray<Umbra::RuntimeTomeGenerator34::ExternalPortal>(ExternalPortal *param_1)
+void * __cdecl Umbra::deleteArray<Umbra::RuntimeTomeGenerator34::ExternalPortal>(ExternalPortal *t)
 
 {
-  if (param_1 == (ExternalPortal *)0x0) {
+  if (t == (ExternalPortal *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if (param_1[-1].rect.m_min.j < 0) {
+  if (t[-1].rect.m_min.j < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return &param_1[-1].rect.m_min.j;
+  return &t[-1].rect.m_min.j;
 }
 
 
 // 1429A1AC0  deleteArray<Umbra::RuntimeTomeGenerator34::GeneratorTile>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl
-Umbra::deleteArray<Umbra::RuntimeTomeGenerator34::GeneratorTile>(GeneratorTile *param_1)
+void * __cdecl Umbra::deleteArray<Umbra::RuntimeTomeGenerator34::GeneratorTile>(GeneratorTile *t)
 
 {
-  if (param_1 == (GeneratorTile *)0x0) {
+  if (t == (GeneratorTile *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if (*(int *)&param_1[-1].m_extCells < 0) {
+  if (*(int *)&t[-1].m_extCells < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return &param_1[-1].m_extCells;
+  return &t[-1].m_extCells;
 }
 
 
 // 1429A1B30  deleteArray<Umbra::RuntimeStructBuilder::HeapBlock>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl Umbra::deleteArray<Umbra::RuntimeStructBuilder::HeapBlock>(HeapBlock *param_1)
+void * __cdecl Umbra::deleteArray<Umbra::RuntimeStructBuilder::HeapBlock>(HeapBlock *t)
 
 {
-  if (param_1 == (HeapBlock *)0x0) {
+  if (t == (HeapBlock *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if (*(int *)&param_1[-1].cur < 0) {
+  if (*(int *)&t[-1].cur < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return &param_1[-1].cur;
+  return &t[-1].cur;
 }
 
 
 // 1429A1BA0  deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
 void * __cdecl
-Umbra::deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>(KDSplit *param_1)
+Umbra::deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>(KDSplit *t)
 
 {
-  if (param_1 == (KDSplit *)0x0) {
+  if (t == (KDSplit *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if ((int)param_1[-2].leftSize < 0) {
+  if ((int)t[-2].leftSize < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return param_1 + -2;
+  return t + -2;
 }
 
 
 // 1429A1C10  deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl
-Umbra::deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>(Node *param_1)
+void * __cdecl Umbra::deleteArray<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>(Node *t)
 
 {
-  if (param_1 == (Node *)0x0) {
+  if (t == (Node *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if ((int)param_1[-2].data < 0) {
+  if ((int)t[-2].data < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return param_1 + -2;
+  return t + -2;
 }
 
 
 // 1429A1C80  deleteArray<Umbra::DataPtr>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl Umbra::deleteArray<Umbra::DataPtr>(DataPtr *param_1)
+void * __cdecl Umbra::deleteArray<Umbra::DataPtr>(DataPtr *t)
 
 {
-  if (param_1 == (DataPtr *)0x0) {
+  if (t == (DataPtr *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if ((int)param_1[-4].m_offset < 0) {
+  if ((int)t[-4].m_offset < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return param_1 + -4;
+  return t + -4;
 }
 
 
 // 1429A1CF0  deleteArray<Umbra::Portal>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbraprivatedefs.hpp:315)
 
-void * __cdecl Umbra::deleteArray<Umbra::Portal>(Portal *param_1)
+void * __cdecl Umbra::deleteArray<Umbra::Portal>(Portal *t)
 
 {
-  if (param_1 == (Portal *)0x0) {
+  if (t == (Portal *)0x0) {
     _wassert(L"t",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13c);
   }
-  if ((int)param_1[-1].link < 0) {
+  if ((int)t[-1].link < 0) {
     _wassert(L"n >= 0",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
              ,0x13f);
   }
-  return param_1 + -1;
+  return t + -1;
 }
 
 
@@ -3854,8 +3847,8 @@ void * __cdecl Umbra::deleteArray<Umbra::Portal>(Portal *param_1)
 
 bool __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::serialize
-          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int *param_1,uint *param_2,
-          float *param_3,Array<int> *param_4,AABB *param_5)
+          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int *treeNodes,uint *treeData,
+          float *splits,Array<int> *leafMapping,AABB *aabb)
 
 {
   int iVar1;
@@ -3940,9 +3933,9 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::serialize
   local_1b0 = 0;
   local_1b8 = 0;
   local_1b4 = 0;
-  local_res10 = param_1;
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res10 = treeNodes;
+  local_res18 = treeData;
+  local_res20 = splits;
   if ((this->m_nodes).m_size < 1) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
@@ -4036,14 +4029,14 @@ LAB_1429b83fb:
     bVar19 = false;
   }
   else {
-    uVar3 = *(undefined8 *)(param_5->m_min).v;
-    uVar4 = *(undefined8 *)((param_5->m_min).v + 2);
+    uVar3 = *(undefined8 *)(aabb->m_min).v;
+    uVar4 = *(undefined8 *)((aabb->m_min).v + 2);
     local_188[1] = (float)uVar3;
     local_188[2] = (float)((ulonglong)uVar3 >> 0x20);
     local_188[3] = (float)uVar4;
     fStack_178 = (float)((ulonglong)uVar4 >> 0x20);
-    fStack_174 = (param_5->m_max).v[1];
-    local_170 = (param_5->m_max).v[2];
+    fStack_174 = (aabb->m_max).v[1];
+    local_170 = (aabb->m_max).v[2];
     if ((int)uVar11 < 1) {
       _wassert(L"hasSpace()",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
@@ -4087,7 +4080,7 @@ LAB_1429b83fb:
       }
       pNVar10 = (this->m_nodes).m_data;
       if (((byte)pNVar10[(int)uVar11].data & 3) == 2) {
-        if (param_4 != (Array<int> *)0x0) {
+        if (leafMapping != (Array<int> *)0x0) {
           if (((int)uVar11 < 0) || ((this->m_nodes).m_size <= (int)uVar11)) {
             _wassert(L"i >= 0 && i < m_size",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
@@ -4095,14 +4088,14 @@ LAB_1429b83fb:
             pNVar10 = (this->m_nodes).m_data;
           }
           iVar18 = pNVar10[(int)uVar11].value;
-          iVar16 = param_4->m_size;
-          bVar19 = Array<int>::update(param_4,iVar16 + 1,true,false,false);
+          iVar16 = leafMapping->m_size;
+          bVar19 = Array<int>::update(leafMapping,iVar16 + 1,true,false,false);
           if (!bVar19) {
             _wassert(L"status",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                      ,0xf1);
           }
-          param_4->m_data[iVar16] = iVar18;
+          leafMapping->m_data[iVar16] = iVar18;
           uVar14 = (ulonglong)local_res8[0];
         }
         iVar18 = local_1b0 * 2 >> 5;
@@ -4120,7 +4113,7 @@ LAB_1429b83fb:
           pNVar10 = (this->m_nodes).m_data;
         }
         if (((byte)pNVar10[(int)uVar11].data & 3) == 1) {
-          if (param_4 != (Array<int> *)0x0) {
+          if (leafMapping != (Array<int> *)0x0) {
             if (((int)uVar11 < 0) || ((this->m_nodes).m_size <= (int)uVar11)) {
               _wassert(L"i >= 0 && i < m_size",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
@@ -4128,14 +4121,14 @@ LAB_1429b83fb:
               pNVar10 = (this->m_nodes).m_data;
             }
             iVar18 = pNVar10[(int)uVar11].value;
-            iVar1 = param_4->m_size;
-            bVar19 = Array<int>::update(param_4,iVar1 + 1,true,false,false);
+            iVar1 = leafMapping->m_size;
+            bVar19 = Array<int>::update(leafMapping,iVar1 + 1,true,false,false);
             if (!bVar19) {
               _wassert(L"status",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                        ,0xf1);
             }
-            param_4->m_data[iVar1] = iVar18;
+            leafMapping->m_data[iVar1] = iVar18;
           }
           if (((int)uVar11 < 0) || ((this->m_nodes).m_size <= (int)uVar11)) {
             _wassert(L"i >= 0 && i < m_size",
@@ -4289,7 +4282,7 @@ LAB_1429b83fb:
             pNVar10 = (this->m_nodes).m_data;
           }
           if ((pNVar10[(int)uVar11].data & 3) != 0) goto LAB_1429b8fe2;
-          if (param_4 != (Array<int> *)0x0) {
+          if (leafMapping != (Array<int> *)0x0) {
             if (((int)uVar11 < 0) || ((this->m_nodes).m_size <= (int)uVar11)) {
               _wassert(L"i >= 0 && i < m_size",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
@@ -4297,14 +4290,14 @@ LAB_1429b83fb:
               pNVar10 = (this->m_nodes).m_data;
             }
             iVar18 = pNVar10[(int)uVar11].value;
-            iVar1 = param_4->m_size;
-            bVar19 = Array<int>::update(param_4,iVar1 + 1,true,false,false);
+            iVar1 = leafMapping->m_size;
+            bVar19 = Array<int>::update(leafMapping,iVar1 + 1,true,false,false);
             if (!bVar19) {
               _wassert(L"status",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                        ,0xf1);
             }
-            param_4->m_data[iVar1] = iVar18;
+            leafMapping->m_data[iVar1] = iVar18;
           }
           if (((int)uVar11 < 0) || ((this->m_nodes).m_size <= (int)uVar11)) {
             _wassert(L"i >= 0 && i < m_size",
@@ -4465,8 +4458,7 @@ LAB_1429b8fe2:
 
 // 1429A1D60  getElem<Umbra::DataPtr>  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbramemoryaccess.hpp:336)
 
-void __thiscall
-Umbra::DataArray::getElem<Umbra::DataPtr>(DataArray *this,DataPtr *param_1,int param_2)
+void __thiscall Umbra::DataArray::getElem<Umbra::DataPtr>(DataArray *this,DataPtr *elem,int idx)
 
 {
   void *pvVar1;
@@ -4482,7 +4474,7 @@ Umbra::DataArray::getElem<Umbra::DataPtr>(DataArray *this,DataPtr *param_1,int p
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
              ,0x152);
   }
-  if ((param_2 < 0) || ((this->m_count <= param_2 && (this->m_count != -1)))) {
+  if ((idx < 0) || ((this->m_count <= idx && (this->m_count != -1)))) {
     _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
              ,0x153);
@@ -4495,14 +4487,14 @@ Umbra::DataArray::getElem<Umbra::DataPtr>(DataArray *this,DataPtr *param_1,int p
              ,0x13c);
     uVar2 = (this->m_ofs).m_offset;
   }
-  param_1->m_offset = *(uint *)((longlong)pvVar1 + (longlong)param_2 * 4 + (ulonglong)uVar2);
+  elem->m_offset = *(uint *)((longlong)pvVar1 + (longlong)idx * 4 + (ulonglong)uVar2);
   return;
 }
 
 
 // 1429AF270  getSharedFace  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.cpp:351)
 
-int __cdecl Umbra::getSharedFace(AABB *param_1,AABB *param_2)
+int __cdecl Umbra::getSharedFace(AABB *aabbA,AABB *aabbB)
 
 {
   uint uVar1;
@@ -4521,7 +4513,7 @@ int __cdecl Umbra::getSharedFace(AABB *param_1,AABB *param_2)
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0xe5);
       }
-      bVar3 = (param_2->m_max).v[(int)uVar1] == (param_1->m_min).v[(int)uVar1];
+      bVar3 = (aabbB->m_max).v[(int)uVar1] == (aabbA->m_min).v[(int)uVar1];
     }
     else {
       if ((2 < uVar1) &&
@@ -4532,7 +4524,7 @@ int __cdecl Umbra::getSharedFace(AABB *param_1,AABB *param_2)
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0xe5);
       }
-      bVar3 = (param_2->m_min).v[(int)uVar1] == (param_1->m_max).v[(int)uVar1];
+      bVar3 = (aabbB->m_min).v[(int)uVar1] == (aabbA->m_max).v[(int)uVar1];
     }
     if (bVar3) break;
     uVar2 = uVar2 + 1;
@@ -4546,7 +4538,7 @@ int __cdecl Umbra::getSharedFace(AABB *param_1,AABB *param_2)
 
 // 1429B65E0  rehash  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrahash.hpp:357)
 
-bool __thiscall Umbra::Hash<int,int>::rehash(Hash<int,int> *this,ulong64 param_1)
+bool __thiscall Umbra::Hash<int,int>::rehash(Hash<int,int> *this,ulong64 newSize)
 
 {
   Entry *_Dst;
@@ -4567,10 +4559,10 @@ bool __thiscall Umbra::Hash<int,int>::rehash(Hash<int,int> *this,ulong64 param_1
   undefined8 local_40;
   
   local_40 = 0xfffffffffffffffe;
-  if ((param_1 == 0) && (param_1 = (ulong64)(this->size * 2), param_1 < 4)) {
-    param_1 = 4;
+  if ((newSize == 0) && (newSize = (ulong64)(this->size * 2), newSize < 4)) {
+    newSize = 4;
   }
-  iVar9 = (int)param_1;
+  iVar9 = (int)newSize;
   if (iVar9 <= this->size) {
     _wassert(L"(int)newSize > size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrahash.hpp",0x16c)
@@ -4583,7 +4575,7 @@ bool __thiscall Umbra::Hash<int,int>::rehash(Hash<int,int> *this,ulong64 param_1
              ,0x30);
   }
   piVar2 = (int *)(**(code **)(*plVar1 + 8))
-                            (plVar1,param_1 * 0xc + 0x10,
+                            (plVar1,newSize * 0xc + 0x10,
                              "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrahash.hpp:374"
                             );
   if (piVar2 == (int *)0x0) {
@@ -4598,7 +4590,7 @@ bool __thiscall Umbra::Hash<int,int>::rehash(Hash<int,int> *this,ulong64 param_1
              ,0x30);
   }
   piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                            (plVar1,param_1 * 4 + 0x10,
+                            (plVar1,newSize * 4 + 0x10,
                              "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrahash.hpp:375"
                             );
   if (piVar3 == (int *)0x0) {
@@ -4607,8 +4599,8 @@ bool __thiscall Umbra::Hash<int,int>::rehash(Hash<int,int> *this,ulong64 param_1
   }
   *piVar3 = iVar9;
   piVar3 = piVar3 + 4;
-  memset(_Dst,0,param_1 * 0xc);
-  memset(piVar3,0,param_1 * 4);
+  memset(_Dst,0,newSize * 0xc);
+  memset(piVar3,0,newSize * 4);
   piVar4 = piVar3;
   pEVar5 = _Dst;
   uVar10 = uVar7;
@@ -4682,7 +4674,7 @@ bool __thiscall Umbra::Hash<int,int>::rehash(Hash<int,int> *this,ulong64 param_1
       pEVar5 = pEVar5 + 1;
     } while ((int)uVar6 < iVar9);
   }
-  _Dst[param_1 - 1].next = -1;
+  _Dst[newSize - 1].next = -1;
   this->first = iVar8;
   this->hash = piVar3;
   this->table = _Dst;
@@ -4693,7 +4685,7 @@ bool __thiscall Umbra::Hash<int,int>::rehash(Hash<int,int> *this,ulong64 param_1
 
 // 1429B69A0  rehash  (<external>/trees/iw8_magma/code_source/libs/umbra/source/common/umbrahash.hpp:357)
 
-bool __thiscall Umbra::Hash<unsigned_int,int>::rehash(Hash<unsigned_int,int> *this,ulong64 param_1)
+bool __thiscall Umbra::Hash<unsigned_int,int>::rehash(Hash<unsigned_int,int> *this,ulong64 newSize)
 
 {
   Entry *_Dst;
@@ -4714,10 +4706,10 @@ bool __thiscall Umbra::Hash<unsigned_int,int>::rehash(Hash<unsigned_int,int> *th
   undefined8 local_40;
   
   local_40 = 0xfffffffffffffffe;
-  if ((param_1 == 0) && (param_1 = (ulong64)(this->size * 2), param_1 < 4)) {
-    param_1 = 4;
+  if ((newSize == 0) && (newSize = (ulong64)(this->size * 2), newSize < 4)) {
+    newSize = 4;
   }
-  iVar9 = (int)param_1;
+  iVar9 = (int)newSize;
   if (iVar9 <= this->size) {
     _wassert(L"(int)newSize > size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrahash.hpp",0x16c)
@@ -4730,7 +4722,7 @@ bool __thiscall Umbra::Hash<unsigned_int,int>::rehash(Hash<unsigned_int,int> *th
              ,0x30);
   }
   piVar2 = (int *)(**(code **)(*plVar1 + 8))
-                            (plVar1,param_1 * 0xc + 0x10,
+                            (plVar1,newSize * 0xc + 0x10,
                              "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrahash.hpp:374"
                             );
   if (piVar2 == (int *)0x0) {
@@ -4745,7 +4737,7 @@ bool __thiscall Umbra::Hash<unsigned_int,int>::rehash(Hash<unsigned_int,int> *th
              ,0x30);
   }
   piVar3 = (int *)(**(code **)(*plVar1 + 8))
-                            (plVar1,param_1 * 4 + 0x10,
+                            (plVar1,newSize * 4 + 0x10,
                              "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrahash.hpp:375"
                             );
   if (piVar3 == (int *)0x0) {
@@ -4754,8 +4746,8 @@ bool __thiscall Umbra::Hash<unsigned_int,int>::rehash(Hash<unsigned_int,int> *th
   }
   *piVar3 = iVar9;
   piVar3 = piVar3 + 4;
-  memset(_Dst,0,param_1 * 0xc);
-  memset(piVar3,0,param_1 * 4);
+  memset(_Dst,0,newSize * 0xc);
+  memset(piVar3,0,newSize * 4);
   piVar4 = piVar3;
   pEVar5 = _Dst;
   uVar10 = uVar7;
@@ -4829,7 +4821,7 @@ bool __thiscall Umbra::Hash<unsigned_int,int>::rehash(Hash<unsigned_int,int> *th
       pEVar5 = pEVar5 + 1;
     } while ((int)uVar6 < iVar9);
   }
-  _Dst[param_1 - 1].next = -1;
+  _Dst[newSize - 1].next = -1;
   this->first = iVar8;
   this->hash = piVar3;
   this->table = _Dst;
@@ -4841,7 +4833,7 @@ bool __thiscall Umbra::Hash<unsigned_int,int>::rehash(Hash<unsigned_int,int> *th
 // 1429B7390  reserveHeap  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.cpp:375)
 
 bool __thiscall
-Umbra::RuntimeStructBuilder::reserveHeap(RuntimeStructBuilder *this,ulong64 param_1,ulong64 param_2)
+Umbra::RuntimeStructBuilder::reserveHeap(RuntimeStructBuilder *this,ulong64 size,ulong64 slack)
 
 {
   HeapBlock *pHVar1;
@@ -4856,11 +4848,11 @@ Umbra::RuntimeStructBuilder::reserveHeap(RuntimeStructBuilder *this,ulong64 para
   if (iVar2 == 0) {
 LAB_1429b73f6:
     if (this->m_reservedOutput == false) {
-      if (param_1 <= param_2) {
-        param_1 = param_1 + param_2;
+      if (size <= slack) {
+        size = size + slack;
       }
       lVar5 = (**(code **)((longlong)*this->m_allocator + 8))
-                        (this->m_allocator,param_1 + 0x14,
+                        (this->m_allocator,size + 0x14,
                          "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp:385"
                         );
       if (lVar5 != 0) {
@@ -4878,7 +4870,7 @@ LAB_1429b73f6:
         pHVar1 = pHVar3 + iVar2;
         pHVar1->mem = puVar6;
         pHVar1->cur = puVar6;
-        *(ulonglong *)&pHVar3[iVar2].size = CONCAT44(uStack_14,(int)param_1);
+        *(ulonglong *)&pHVar3[iVar2].size = CONCAT44(uStack_14,(int)size);
         goto LAB_1429b74a9;
       }
     }
@@ -4892,7 +4884,7 @@ LAB_1429b73f6:
     }
     pHVar3 = (this->m_blocks).m_data;
     pHVar1 = pHVar3 + (longlong)iVar2 + -1;
-    if ((pHVar3[(longlong)iVar2 + -1].size - *(int *)&pHVar1->cur) + *(int *)&pHVar1->mem < param_1)
+    if ((pHVar3[(longlong)iVar2 + -1].size - *(int *)&pHVar1->cur) + *(int *)&pHVar1->mem < size)
     goto LAB_1429b73f6;
 LAB_1429b74a9:
     if (this->m_inHeap != false) {
@@ -4914,8 +4906,8 @@ void `Umbra::Hash<int,int>::rehash'::__l1::catch_0(undefined8 param_1,longlong p
 {
   Base *this;
   Allocator AVar1;
-  Entry *pEVar2;
-  Allocator *pAVar3;
+  Entry *t;
+  Allocator *pAVar2;
   
   this = *(Base **)(param_2 + 0x70);
   if (*(int **)(param_2 + 0x78) != (int *)0x0) {
@@ -4923,11 +4915,11 @@ void `Umbra::Hash<int,int>::rehash'::__l1::catch_0(undefined8 param_1,longlong p
     Umbra::deleteArray<int>(*(int **)(param_2 + 0x78));
     (**(code **)((longlong)AVar1 + 0x10))();
   }
-  pEVar2 = *(Entry **)(param_2 + 0x88);
-  if (pEVar2 != (Entry *)0x0) {
-    pAVar3 = Umbra::Base::getAllocator(this);
-    AVar1 = *pAVar3;
-    Umbra::deleteArray<Umbra::Hash<int,int>::Entry>(pEVar2);
+  t = *(Entry **)(param_2 + 0x88);
+  if (t != (Entry *)0x0) {
+    pAVar2 = Umbra::Base::getAllocator(this);
+    AVar1 = *pAVar2;
+    Umbra::deleteArray<Umbra::Hash<int,int>::Entry>(t);
     (**(code **)((longlong)AVar1 + 0x10))();
   }
                     /* WARNING: Subroutine does not return */
@@ -4942,8 +4934,8 @@ void `Umbra::Hash<unsigned_int,int>::rehash'::__l1::catch_0(undefined8 param_1,l
 {
   Base *this;
   Allocator AVar1;
-  Entry *pEVar2;
-  Allocator *pAVar3;
+  Entry *t;
+  Allocator *pAVar2;
   
   this = *(Base **)(param_2 + 0x70);
   if (*(int **)(param_2 + 0x78) != (int *)0x0) {
@@ -4951,11 +4943,11 @@ void `Umbra::Hash<unsigned_int,int>::rehash'::__l1::catch_0(undefined8 param_1,l
     Umbra::deleteArray<int>(*(int **)(param_2 + 0x78));
     (**(code **)((longlong)AVar1 + 0x10))();
   }
-  pEVar2 = *(Entry **)(param_2 + 0x88);
-  if (pEVar2 != (Entry *)0x0) {
-    pAVar3 = Umbra::Base::getAllocator(this);
-    AVar1 = *pAVar3;
-    Umbra::deleteArray<Umbra::Hash<unsigned_int,int>::Entry>(pEVar2);
+  t = *(Entry **)(param_2 + 0x88);
+  if (t != (Entry *)0x0) {
+    pAVar2 = Umbra::Base::getAllocator(this);
+    AVar1 = *pAVar2;
+    Umbra::deleteArray<Umbra::Hash<unsigned_int,int>::Entry>(t);
     (**(code **)((longlong)AVar1 + 0x10))();
   }
                     /* WARNING: Subroutine does not return */
@@ -5001,14 +4993,14 @@ Umbra::RuntimeStructBuilder::RuntimeStructBuilder(RuntimeStructBuilder *this)
 // 1429AF7C0  init  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.cpp:417)
 
 ErrorCode __thiscall
-Umbra::RuntimeStructBuilder::init(RuntimeStructBuilder *this,Allocator *param_1,uint param_2)
+Umbra::RuntimeStructBuilder::init(RuntimeStructBuilder *this,Allocator *a,uint flags)
 
 {
   Allocator *pAVar1;
   
-  this->m_allocator = param_1;
-  (this->m_blocks)._padding_ = (longlong)param_1;
-  if (param_1 == (Allocator *)0x0) {
+  this->m_allocator = a;
+  (this->m_blocks)._padding_ = (longlong)a;
+  if (a == (Allocator *)0x0) {
     pAVar1 = getAllocator();
     (this->m_blocks)._padding_ = (longlong)pAVar1;
   }
@@ -5038,25 +5030,25 @@ void __thiscall Umbra::RuntimeStructBuilder::~RuntimeStructBuilder(RuntimeStruct
 
 int __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getMedianSplitLeftSize
-          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int param_1)
+          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int idx)
 
 {
-  if ((param_1 < 0) || ((this->m_nodes).m_size <= param_1)) {
+  if ((idx < 0) || ((this->m_nodes).m_size <= idx)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
   }
-  if (((byte)(this->m_nodes).m_data[param_1].data & 3) != 1) {
+  if (((byte)(this->m_nodes).m_data[idx].data & 3) != 1) {
     _wassert(L"isMedianSplit(idx)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.hpp"
              ,0x1b9);
   }
-  if ((param_1 < 0) || ((this->m_nodes).m_size <= param_1)) {
+  if ((idx < 0) || ((this->m_nodes).m_size <= idx)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
   }
-  return (this->m_nodes).m_data[param_1].data >> 4;
+  return (this->m_nodes).m_data[idx].data >> 4;
 }
 
 
@@ -5064,27 +5056,27 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getMedianSplitLeftSize
 
 int __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getKDSplitLeftSize
-          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int param_1)
+          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int idx)
 
 {
   uint uVar1;
   
-  if ((param_1 < 0) || ((this->m_nodes).m_size <= param_1)) {
+  if ((idx < 0) || ((this->m_nodes).m_size <= idx)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
   }
-  if (((this->m_nodes).m_data[param_1].data & 3) != 0) {
+  if (((this->m_nodes).m_data[idx].data & 3) != 0) {
     _wassert(L"isKDSplit(idx)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.hpp"
              ,0x1ba);
   }
-  if ((param_1 < 0) || ((this->m_nodes).m_size <= param_1)) {
+  if ((idx < 0) || ((this->m_nodes).m_size <= idx)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
   }
-  uVar1 = (this->m_nodes).m_data[param_1].data >> 2;
+  uVar1 = (this->m_nodes).m_data[idx].data >> 2;
   if ((this->m_kdSplits).m_size <= (int)uVar1) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
@@ -5098,7 +5090,7 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getKDSplitLeftSize
 
 void __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getSize
-          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int param_1,int *param_2,int *param_3)
+          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int idx,int *size,int *kdSplits)
 
 {
   uint uVar1;
@@ -5106,27 +5098,27 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getSize
   
   while( true ) {
     while( true ) {
-      if ((param_1 < 0) || ((this->m_nodes).m_size <= param_1)) {
+      if ((idx < 0) || ((this->m_nodes).m_size <= idx)) {
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xb2);
       }
-      uVar1 = (this->m_nodes).m_data[param_1].data & 3;
+      uVar1 = (this->m_nodes).m_data[idx].data & 3;
       if (uVar1 != 0) break;
-      *param_3 = *param_3 + 1;
-      *param_2 = *param_2 + 1;
-      getSize(this,param_1 + 1,param_2,param_3);
-      iVar2 = getKDSplitLeftSize(this,param_1);
-      param_1 = param_1 + 1 + iVar2;
+      *kdSplits = *kdSplits + 1;
+      *size = *size + 1;
+      getSize(this,idx + 1,size,kdSplits);
+      iVar2 = getKDSplitLeftSize(this,idx);
+      idx = idx + 1 + iVar2;
     }
     if (uVar1 != 1) break;
-    *param_2 = *param_2 + 1;
-    getSize(this,param_1 + 1,param_2,param_3);
-    iVar2 = getMedianSplitLeftSize(this,param_1);
-    param_1 = param_1 + 1 + iVar2;
+    *size = *size + 1;
+    getSize(this,idx + 1,size,kdSplits);
+    iVar2 = getMedianSplitLeftSize(this,idx);
+    idx = idx + 1 + iVar2;
   }
   if (uVar1 == 2) {
-    *param_2 = *param_2 + 1;
+    *size = *size + 1;
   }
   else {
     _wassert(L"0",
@@ -5242,23 +5234,23 @@ void __thiscall Umbra::Hash<unsigned_int,int>::~Hash<unsigned_int,int>(Hash<unsi
 
 int __thiscall
 Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getSize
-          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int param_1)
+          (RuntimeSpatialSubdivision<Umbra::Allocator> *this,int idx)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   
-  if ((param_1 < 0) || ((this->m_nodes).m_size <= param_1)) {
+  if ((idx < 0) || ((this->m_nodes).m_size <= idx)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb2)
     ;
   }
-  uVar3 = (this->m_nodes).m_data[param_1].data & 3;
+  uVar3 = (this->m_nodes).m_data[idx].data & 3;
   if (uVar3 == 0) {
-    iVar1 = getKDSplitLeftSize(this,param_1);
-    iVar1 = getSize(this,iVar1 + 1 + param_1);
-    iVar2 = getKDSplitLeftSize(this,param_1);
+    iVar1 = getKDSplitLeftSize(this,idx);
+    iVar1 = getSize(this,iVar1 + 1 + idx);
+    iVar2 = getKDSplitLeftSize(this,idx);
   }
   else {
     if (uVar3 != 1) {
@@ -5270,9 +5262,9 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getSize
       }
       return 1;
     }
-    iVar1 = getMedianSplitLeftSize(this,param_1);
-    iVar1 = getSize(this,iVar1 + 1 + param_1);
-    iVar2 = getMedianSplitLeftSize(this,param_1);
+    iVar1 = getMedianSplitLeftSize(this,idx);
+    iVar1 = getSize(this,iVar1 + 1 + idx);
+    iVar2 = getMedianSplitLeftSize(this,idx);
   }
   return iVar1 + 1 + iVar2;
 }
@@ -5280,8 +5272,7 @@ Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::getSize
 
 // 1429A8F20  finalize  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.cpp:473)
 
-void * __thiscall
-Umbra::RuntimeStructBuilder::finalize(RuntimeStructBuilder *this,Allocator *param_1)
+void * __thiscall Umbra::RuntimeStructBuilder::finalize(RuntimeStructBuilder *this,Allocator *a)
 
 {
   int iVar1;
@@ -5333,8 +5324,8 @@ Umbra::RuntimeStructBuilder::finalize(RuntimeStructBuilder *this,Allocator *para
       uVar14 = uVar14 + 0x18;
     } while ((int)uVar10 < iVar5);
     if ((uVar13 != 0) &&
-       (lVar4 = (**(code **)((longlong)*param_1 + 8))
-                          (param_1,uVar13 + 0x14,
+       (lVar4 = (**(code **)((longlong)*a + 8))
+                          (a,uVar13 + 0x14,
                            "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp:487"
                           ), lVar4 != 0)) {
       pvVar12 = (void *)(lVar4 + 0x13U & 0xfffffffffffffff0);
@@ -5397,8 +5388,7 @@ Umbra::RuntimeStructBuilder::finalize(RuntimeStructBuilder *this,Allocator *para
 // 1429B7550  reserveOutput  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.cpp:507)
 
 bool __thiscall
-Umbra::RuntimeStructBuilder::reserveOutput
-          (RuntimeStructBuilder *this,Allocator *param_1,ulong64 param_2)
+Umbra::RuntimeStructBuilder::reserveOutput(RuntimeStructBuilder *this,Allocator *a,ulong64 size)
 
 {
   HeapBlock *pHVar1;
@@ -5414,9 +5404,9 @@ Umbra::RuntimeStructBuilder::reserveOutput
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
              ,0x1fc);
   }
-  if (0x3f < param_2) {
-    lVar5 = (**(code **)((longlong)*param_1 + 8))
-                      (param_1,param_2 - 0x2c,
+  if (0x3f < size) {
+    lVar5 = (**(code **)((longlong)*a + 8))
+                      (a,size - 0x2c,
                        "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp:514"
                       );
     if (lVar5 != 0) {
@@ -5434,7 +5424,7 @@ Umbra::RuntimeStructBuilder::reserveOutput
       pHVar1 = pHVar3 + iVar2;
       pHVar1->mem = puVar6;
       pHVar1->cur = puVar6;
-      *(ulonglong *)&pHVar3[iVar2].size = CONCAT44(uStack_14,(int)param_2 + -0x40);
+      *(ulonglong *)&pHVar3[iVar2].size = CONCAT44(uStack_14,(int)size + -0x40);
       this->m_reservedOutput = true;
       return true;
     }
@@ -5446,8 +5436,7 @@ Umbra::RuntimeStructBuilder::reserveOutput
 // 1429A3DB0  allocOutput  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.cpp:530)
 
 uchar * __thiscall
-Umbra::RuntimeStructBuilder::allocOutput
-          (RuntimeStructBuilder *this,DataPtr *param_1,ulong64 param_2)
+Umbra::RuntimeStructBuilder::allocOutput(RuntimeStructBuilder *this,DataPtr *dataPtr,ulong64 size)
 
 {
   HeapBlock *pHVar1;
@@ -5463,7 +5452,7 @@ Umbra::RuntimeStructBuilder::allocOutput
              ,0x213);
   }
   iVar3 = (this->m_blocks).m_size;
-  uVar5 = (int)param_2 + 0xfU & 0xfffffff0;
+  uVar5 = (int)size + 0xfU & 0xfffffff0;
   if (iVar3 < 1) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
@@ -5479,7 +5468,7 @@ Umbra::RuntimeStructBuilder::allocOutput
   _Dst = pHVar1->cur;
   memset(_Dst,0,(ulonglong)uVar5);
   pHVar1->cur = pHVar1->cur + uVar5;
-  param_1->m_offset = this->m_stack[this->m_stackPos].cur - this->m_stack[this->m_stackPos].base;
+  dataPtr->m_offset = this->m_stack[this->m_stackPos].cur - this->m_stack[this->m_stackPos].base;
   puVar2 = &this->m_stack[this->m_stackPos].cur;
   *puVar2 = *puVar2 + uVar5;
   return _Dst;
@@ -5520,8 +5509,8 @@ uint __thiscall Umbra::RuntimeStructBuilder::endStruct(RuntimeStructBuilder *thi
 
 RuntimeTomeGenerator34 * __thiscall
 Umbra::RuntimeTomeGenerator34::RuntimeTomeGenerator34
-          (RuntimeTomeGenerator34 *this,Allocator *param_1,Allocator *param_2,uint param_3,
-          ImpTome **param_4,int param_5,AABB *param_6)
+          (RuntimeTomeGenerator34 *this,Allocator *main,Allocator *resultAlloc,uint flags,
+          ImpTome **tomes,int numTomes,AABB *aabb)
 
 {
   int iVar1;
@@ -5530,29 +5519,29 @@ Umbra::RuntimeTomeGenerator34::RuntimeTomeGenerator34
   undefined4 uStack_44;
   
   this->_padding_ = (longlong)&___7RuntimeTomeGenerator34_Umbra__6B_;
-  this->m_mainAllocator = param_1;
-  this->m_resultAllocator = param_2;
+  this->m_mainAllocator = main;
+  this->m_resultAllocator = resultAlloc;
   (this->m_topLevelTree).m_numNodes = 0;
   (this->m_topLevelTree).m_data = (uint *)0x0;
   (this->m_topLevelTree).m_splitValues.m_base = (void *)0x0;
   (this->m_topLevelTree).m_splitValues.m_ofs = 0;
   (this->m_topLevelTree).m_splitValues.m_elemSize = 0;
   (this->m_topLevelTree).m_splitValues.m_count = 0;
-  this->m_flags = param_3;
-  this->m_tomes = param_4;
-  this->m_numTomes = param_5;
+  this->m_flags = flags;
+  this->m_tomes = tomes;
+  this->m_numTomes = numTomes;
   (this->m_tiles)._padding_ = 0;
   pAVar2 = Umbra::getAllocator();
   (this->m_tiles)._padding_ = (longlong)pAVar2;
   (this->m_tiles).m_data = (GeneratorTile *)0x0;
   (this->m_tiles).m_allocated = 0;
   (this->m_tiles).m_size = 0;
-  (this->m_minBounds).m_min.v[0] = (param_6->m_min).v[0];
-  (this->m_minBounds).m_min.v[1] = (param_6->m_min).v[1];
-  (this->m_minBounds).m_min.v[2] = (param_6->m_min).v[2];
-  (this->m_minBounds).m_max.v[0] = (param_6->m_max).v[0];
-  (this->m_minBounds).m_max.v[1] = (param_6->m_max).v[1];
-  (this->m_minBounds).m_max.v[2] = (param_6->m_max).v[2];
+  (this->m_minBounds).m_min.v[0] = (aabb->m_min).v[0];
+  (this->m_minBounds).m_min.v[1] = (aabb->m_min).v[1];
+  (this->m_minBounds).m_min.v[2] = (aabb->m_min).v[2];
+  (this->m_minBounds).m_max.v[0] = (aabb->m_max).v[0];
+  (this->m_minBounds).m_max.v[1] = (aabb->m_max).v[1];
+  (this->m_minBounds).m_max.v[2] = (aabb->m_max).v[2];
   (this->m_bounds).m_min.v[0] = 3.4028235e+38;
   (this->m_bounds).m_min.v[1] = 3.4028235e+38;
   (this->m_bounds).m_min.v[2] = 3.4028235e+38;
@@ -5626,10 +5615,10 @@ Umbra::RuntimeTomeGenerator34::RuntimeTomeGenerator34
   this->m_tomeContexts = (TomeContext *)0x0;
   this->m_extTiles = (ExtTile *)0x0;
   this->m_errorCode = SUCCESS;
-  (this->m_unpackResourcesA).m_a = param_1;
+  (this->m_unpackResourcesA).m_a = main;
   (this->m_unpackResourcesA).m_mem = (int *)0x0;
   (this->m_unpackResourcesA).m_size = 0;
-  (this->m_unpackResourcesB).m_a = param_1;
+  (this->m_unpackResourcesB).m_a = main;
   (this->m_unpackResourcesB).m_mem = (int *)0x0;
   (this->m_unpackResourcesB).m_size = 0;
   iVar1 = KDTree::getLUTSize(1);
@@ -5686,8 +5675,8 @@ void __thiscall Umbra::RuntimeTomeGenerator34::~RuntimeTomeGenerator34(RuntimeTo
 
 void __cdecl
 Umbra::RuntimeTomeGenerator34::estimateTome
-          (ImpTome **param_1,int param_2,
-          Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *param_3,Estimate *param_4)
+          (ImpTome **inputs,int numInputs,Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *tiles
+          ,Estimate *estimate)
 
 {
   ImpTome **ppIVar1;
@@ -5701,11 +5690,11 @@ Umbra::RuntimeTomeGenerator34::estimateTome
   ulonglong uVar9;
   
   uVar8 = 0;
-  param_4->numTargets = 0;
-  param_4->numMaxCells = 1;
-  param_4->numGates = 0;
-  param_4->numMaxClusters = 1;
-  iVar2 = param_3->m_size;
+  estimate->numTargets = 0;
+  estimate->numMaxCells = 1;
+  estimate->numGates = 0;
+  estimate->numMaxClusters = 1;
+  iVar2 = tiles->m_size;
   uVar5 = uVar8;
   uVar7 = uVar8;
   uVar9 = uVar8;
@@ -5716,40 +5705,40 @@ Umbra::RuntimeTomeGenerator34::estimateTome
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xb2);
-        iVar2 = param_3->m_size;
+        iVar2 = tiles->m_size;
       }
-      pGVar4 = param_3->m_data;
+      pGVar4 = tiles->m_data;
       if (*(longlong *)((longlong)&pGVar4->m_tile + uVar9) != 0) {
         if (((longlong)uVar5 < 0) || (iVar2 <= iVar6)) {
           _wassert(L"i >= 0 && i < m_size",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                    ,0xb2);
-          pGVar4 = param_3->m_data;
+          pGVar4 = tiles->m_data;
         }
         uVar3 = *(uint *)(*(longlong *)((longlong)&pGVar4->m_tile + uVar9) + 0x34) & 0xffff;
-        if ((int)uVar3 <= param_4->numMaxCells) {
-          uVar3 = param_4->numMaxCells;
+        if ((int)uVar3 <= estimate->numMaxCells) {
+          uVar3 = estimate->numMaxCells;
         }
-        param_4->numMaxCells = uVar3;
-        iVar2 = param_3->m_size;
+        estimate->numMaxCells = uVar3;
+        iVar2 = tiles->m_size;
       }
       uVar5 = uVar5 + 1;
       uVar7 = (ulonglong)(iVar6 + 1U);
       uVar9 = uVar9 + 0x48;
     } while ((int)(iVar6 + 1U) < iVar2);
   }
-  if (0 < (longlong)param_2) {
+  if (0 < (longlong)numInputs) {
     do {
-      iVar2 = param_1[uVar8]->m_numClusters;
-      if (param_1[uVar8]->m_numClusters <= param_4->numMaxClusters) {
-        iVar2 = param_4->numMaxClusters;
+      iVar2 = inputs[uVar8]->m_numClusters;
+      if (inputs[uVar8]->m_numClusters <= estimate->numMaxClusters) {
+        iVar2 = estimate->numMaxClusters;
       }
-      param_4->numMaxClusters = iVar2;
-      param_4->numTargets = param_4->numTargets + param_1[uVar8]->m_numObjects;
-      ppIVar1 = param_1 + uVar8;
+      estimate->numMaxClusters = iVar2;
+      estimate->numTargets = estimate->numTargets + inputs[uVar8]->m_numObjects;
+      ppIVar1 = inputs + uVar8;
       uVar8 = uVar8 + 1;
-      param_4->numGates = param_4->numGates + (*ppIVar1)->m_numGates;
-    } while ((longlong)uVar8 < (longlong)param_2);
+      estimate->numGates = estimate->numGates + (*ppIVar1)->m_numGates;
+    } while ((longlong)uVar8 < (longlong)numInputs);
   }
   return;
 }
@@ -5985,14 +5974,14 @@ LAB_1429adb43:
 // 1429B11B0  mapIndexToSlot  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.hpp:638)
 
 int __thiscall
-Umbra::RuntimeTomeGenerator34::mapIndexToSlot(RuntimeTomeGenerator34 *this,int param_1)
+Umbra::RuntimeTomeGenerator34::mapIndexToSlot(RuntimeTomeGenerator34 *this,int inputIndex)
 
 {
   int iVar1;
   
   iVar1 = (this->m_tiles).m_size;
-  if (iVar1 <= param_1) {
-    iVar1 = param_1 - iVar1;
+  if (iVar1 <= inputIndex) {
+    iVar1 = inputIndex - iVar1;
     if ((iVar1 < 0) || ((this->m_emptyTiles).m_size <= iVar1)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
@@ -6000,27 +5989,27 @@ Umbra::RuntimeTomeGenerator34::mapIndexToSlot(RuntimeTomeGenerator34 *this,int p
     }
     return (this->m_emptyTiles).m_data[iVar1].m_slot;
   }
-  if (param_1 < 0) {
+  if (inputIndex < 0) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  return (this->m_tiles).m_data[param_1].m_slot;
+  return (this->m_tiles).m_data[inputIndex].m_slot;
 }
 
 
 // 1429AF200  getParentTile  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.hpp:640)
 
 int __thiscall
-Umbra::RuntimeTomeGenerator34::getParentTile(RuntimeTomeGenerator34 *this,int param_1)
+Umbra::RuntimeTomeGenerator34::getParentTile(RuntimeTomeGenerator34 *this,int inputIndex)
 
 {
-  if ((param_1 < 0) || ((this->m_tiles).m_size <= param_1)) {
+  if ((inputIndex < 0) || ((this->m_tiles).m_size <= inputIndex)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  return (this->m_tiles).m_data[param_1].m_parentTile;
+  return (this->m_tiles).m_data[inputIndex].m_parentTile;
 }
 
 
@@ -6031,8 +6020,8 @@ Umbra::RuntimeTomeGenerator34::getParentTile(RuntimeTomeGenerator34 *this,int pa
 
 ulong64 __cdecl
 Umbra::RuntimeTomeGenerator34::estimateTomeSize
-          (ImpTome **param_1,int param_2,
-          Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *param_3)
+          (ImpTome **inputs,int numInputs,Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *tiles
+          )
 
 {
   undefined1 auStack_58 [32];
@@ -6041,7 +6030,7 @@ Umbra::RuntimeTomeGenerator34::estimateTomeSize
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  estimateTome(param_1,param_2,param_3,&local_28);
+  estimateTome(inputs,numInputs,tiles,&local_28);
   local_38.m_size = 0x7fffffff;
   local_38.m_current = 0;
   StatsAlloc::allocate
@@ -6075,39 +6064,40 @@ bool __thiscall Umbra::RuntimeTomeGenerator34::collectTiles(RuntimeTomeGenerator
   ulonglong uVar3;
   longlong *plVar4;
   GeneratorTile *pGVar5;
-  ImpTome *pIVar6;
-  ushort *puVar7;
-  EmptyTile *pEVar8;
-  undefined1 auVar9 [16];
-  bool bVar10;
-  Status SVar11;
-  Allocator *pAVar12;
-  undefined4 *puVar13;
-  void *pvVar14;
+  ImpTome *imp;
+  ushort *puVar6;
+  EmptyTile *pEVar7;
+  undefined1 auVar8 [16];
+  bool bVar9;
+  Status SVar10;
+  Allocator *pAVar11;
+  undefined4 *puVar12;
+  void *pvVar13;
+  float *pfVar14;
   float *pfVar15;
   float *pfVar16;
-  float *pfVar17;
-  longlong lVar18;
-  uint *puVar19;
-  int iVar20;
-  ulonglong uVar21;
-  longlong lVar22;
-  int iVar23;
-  uint uVar24;
-  int iVar25;
-  longlong lVar26;
-  ImpTile *pIVar27;
-  uint uVar28;
-  undefined8 *puVar29;
-  int iVar30;
-  uint uVar31;
+  longlong lVar17;
+  uint *puVar18;
+  int iVar19;
+  ulonglong uVar20;
+  longlong lVar21;
+  int iVar22;
+  uint uVar23;
+  int iVar24;
+  longlong lVar25;
+  ImpTile *pIVar26;
+  uint uVar27;
+  undefined8 *puVar28;
+  int iVar29;
+  uint uVar30;
   Array<Umbra::RuntimeTomeGenerator34::GeneratorTile> *this_01;
+  uint uVar31;
   uint uVar32;
   uint uVar33;
-  uint uVar34;
-  float fVar35;
+  float fVar34;
+  undefined1 auVar35 [16];
   undefined1 auVar36 [16];
-  undefined1 auVar37 [16];
+  float fVar37;
   float fVar38;
   float fVar39;
   float fVar40;
@@ -6117,7 +6107,6 @@ bool __thiscall Umbra::RuntimeTomeGenerator34::collectTiles(RuntimeTomeGenerator
   float fVar44;
   float fVar45;
   float fVar46;
-  float fVar47;
   RuntimeTomeGenerator34 *local_res8;
   uint local_res10 [2];
   float local_res18;
@@ -6154,26 +6143,26 @@ bool __thiscall Umbra::RuntimeTomeGenerator34::collectTiles(RuntimeTomeGenerator
   float local_140;
   undefined1 local_118 [16];
   
-  pAVar12 = this->m_mainAllocator;
+  pAVar11 = this->m_mainAllocator;
   this_00 = &this->m_leafStarts;
-  this_00->_padding_ = (longlong)pAVar12;
+  this_00->_padding_ = (longlong)pAVar11;
   local_res8 = this;
-  if (pAVar12 == (Allocator *)0x0) {
-    pAVar12 = Umbra::getAllocator();
-    this_00->_padding_ = (longlong)pAVar12;
+  if (pAVar11 == (Allocator *)0x0) {
+    pAVar11 = Umbra::getAllocator();
+    this_00->_padding_ = (longlong)pAVar11;
   }
   Array<int>::reset(this_00,0);
-  pAVar12 = this->m_mainAllocator;
+  pAVar11 = this->m_mainAllocator;
   this_01 = &this->m_tiles;
-  this_01->_padding_ = (longlong)pAVar12;
+  this_01->_padding_ = (longlong)pAVar11;
   local_188 = this_01;
-  if (pAVar12 == (Allocator *)0x0) {
-    pAVar12 = Umbra::getAllocator();
-    this_01->_padding_ = (longlong)pAVar12;
+  if (pAVar11 == (Allocator *)0x0) {
+    pAVar11 = Umbra::getAllocator();
+    this_01->_padding_ = (longlong)pAVar11;
   }
-  bVar10 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::update
-                     (this_01,this->m_numTomes,false,false,true);
-  if (bVar10) {
+  bVar9 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::update
+                    (this_01,this->m_numTomes,false,false,true);
+  if (bVar9) {
     if ((this->m_tiles).m_allocated < 0) {
       plVar4 = (longlong *)this_01->_padding_;
       if (plVar4 == (longlong *)0x0) {
@@ -6181,393 +6170,393 @@ bool __thiscall Umbra::RuntimeTomeGenerator34::collectTiles(RuntimeTomeGenerator
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                  0x30);
       }
-      puVar13 = (undefined4 *)(**(code **)(*plVar4 + 8))(plVar4,0x10);
-      if (puVar13 == (undefined4 *)0x0) {
+      puVar12 = (undefined4 *)(**(code **)(*plVar4 + 8))(plVar4,0x10);
+      if (puVar12 == (undefined4 *)0x0) {
                     /* WARNING: Subroutine does not return */
         _CxxThrowException(local_res10,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
       }
-      *puVar13 = 0;
+      *puVar12 = 0;
       (this->m_tiles).m_allocated = 0;
-      if ((GeneratorTile *)(puVar13 + 4) != (GeneratorTile *)0x0) {
+      if ((GeneratorTile *)(puVar12 + 4) != (GeneratorTile *)0x0) {
         pGVar5 = (this->m_tiles).m_data;
         if (pGVar5 != (GeneratorTile *)0x0) {
           plVar4 = (longlong *)this_01->_padding_;
-          lVar26 = *plVar4;
-          pvVar14 = deleteArray<Umbra::RuntimeTomeGenerator34::GeneratorTile>(pGVar5);
-          (**(code **)(lVar26 + 0x10))(plVar4,pvVar14);
+          lVar25 = *plVar4;
+          pvVar13 = deleteArray<Umbra::RuntimeTomeGenerator34::GeneratorTile>(pGVar5);
+          (**(code **)(lVar25 + 0x10))(plVar4,pvVar13);
         }
-        (this->m_tiles).m_data = (GeneratorTile *)(puVar13 + 4);
+        (this->m_tiles).m_data = (GeneratorTile *)(puVar12 + 4);
       }
     }
     (this->m_tiles).m_size = 0;
-    iVar20 = this->m_numTomes;
+    iVar19 = this->m_numTomes;
     local_res10[0] = 0;
-    if (iVar20 < 1) {
+    if (iVar19 < 1) {
       _wassert(L"m_numTomes > 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                ,0x2a2);
-      iVar20 = this->m_numTomes;
+      iVar19 = this->m_numTomes;
     }
     this->m_hasPerPortalExpands = 0x13 < (ushort)(*this->m_tomes)->m_versionMagic;
     local_1a8 = 0;
-    if (0 < iVar20) {
+    if (0 < iVar19) {
       local_1a0 = 0;
       do {
-        lVar26 = local_1a0;
-        puVar19 = (uint *)0x0;
-        pIVar6 = *(ImpTome **)((longlong)this->m_tomes + local_1a0);
-        if (pIVar6 == (ImpTome *)0x0) {
+        lVar25 = local_1a0;
+        puVar18 = (uint *)0x0;
+        imp = *(ImpTome **)((longlong)this->m_tomes + local_1a0);
+        if (imp == (ImpTome *)0x0) {
 LAB_1429a5937:
           this->m_errorCode = ERROR_INVALID_PARAM;
           return false;
         }
-        uVar28 = (pIVar6->m_matchingTrees).m_offset;
-        uVar21 = (ulonglong)(uint)pIVar6->m_numMatchingTrees;
-        if (uVar28 != 0) {
-          puVar19 = (uint *)((longlong)(pIVar6->m_treeMin).v + ((ulonglong)uVar28 - 0x14));
+        uVar27 = (imp->m_matchingTrees).m_offset;
+        uVar20 = (ulonglong)(uint)imp->m_numMatchingTrees;
+        if (uVar27 != 0) {
+          puVar18 = (uint *)((longlong)(imp->m_treeMin).v + ((ulonglong)uVar27 - 0x14));
         }
-        uVar28 = local_res10[0];
-        if (0 < pIVar6->m_numMatchingTrees) {
+        uVar27 = local_res10[0];
+        if (0 < imp->m_numMatchingTrees) {
           do {
-            uVar32 = *puVar19;
-            puVar19 = puVar19 + 5;
-            local_res10[0] = uVar32 >> 5;
-            if (uVar32 >> 5 <= uVar28) {
-              local_res10[0] = uVar28;
+            uVar31 = *puVar18;
+            puVar18 = puVar18 + 5;
+            local_res10[0] = uVar31 >> 5;
+            if (uVar31 >> 5 <= uVar27) {
+              local_res10[0] = uVar27;
             }
-            uVar21 = uVar21 - 1;
-            uVar28 = local_res10[0];
-          } while (uVar21 != 0);
+            uVar20 = uVar20 - 1;
+            uVar27 = local_res10[0];
+          } while (uVar20 != 0);
         }
-        SVar11 = checkStatus(pIVar6,true);
-        if (SVar11 == STATUS_CORRUPT) {
+        SVar10 = checkStatus(imp,true);
+        if (SVar10 == STATUS_CORRUPT) {
           this->m_errorCode = ERROR_CORRUPT_TOME;
           return false;
         }
-        if (SVar11 != STATUS_OK) goto LAB_1429a5937;
-        lVar22 = *(longlong *)((longlong)this->m_tomes + lVar26);
-        iVar20 = *(int *)(lVar22 + 0x90);
-        uVar28 = *(uint *)(lVar22 + 0xa0);
-        local_1a4 = iVar20;
-        if (iVar20 < 0) {
+        if (SVar10 != STATUS_OK) goto LAB_1429a5937;
+        lVar21 = *(longlong *)((longlong)this->m_tomes + lVar25);
+        iVar19 = *(int *)(lVar21 + 0x90);
+        uVar27 = *(uint *)(lVar21 + 0xa0);
+        local_1a4 = iVar19;
+        if (iVar19 < 0) {
           _wassert(L"subTiles.m_count >= 0",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                    ,0x2c9);
         }
-        iVar25 = (this->m_leafStarts).m_size;
-        iVar23 = (this->m_tiles).m_size;
-        bVar10 = Array<int>::update(&this->m_leafStarts,iVar25 + 1,true,false,false);
-        if (!bVar10) {
+        iVar24 = (this->m_leafStarts).m_size;
+        iVar22 = (this->m_tiles).m_size;
+        bVar9 = Array<int>::update(&this->m_leafStarts,iVar24 + 1,true,false,false);
+        if (!bVar9) {
           _wassert(L"status",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                    ,0xf1);
         }
         local_res20 = 0;
-        (this->m_leafStarts).m_data[iVar25] = iVar23;
-        if (0 < iVar20) {
-          puVar19 = (uint *)(lVar22 + (ulonglong)uVar28);
+        (this->m_leafStarts).m_data[iVar24] = iVar22;
+        if (0 < iVar19) {
+          puVar18 = (uint *)(lVar21 + (ulonglong)uVar27);
           do {
-            iVar25 = local_res20;
-            local_180 = puVar19;
-            if (uVar28 == 0) {
+            iVar24 = local_res20;
+            local_180 = puVar18;
+            if (uVar27 == 0) {
               _wassert(L"m_base && !!m_ofs",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                        ,0x151);
             }
-            if ((iVar25 < 0) || ((iVar20 <= iVar25 && (iVar20 != -1)))) {
+            if ((iVar24 < 0) || ((iVar19 <= iVar24 && (iVar19 != -1)))) {
               _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                        ,0x153);
             }
-            if (uVar28 == 0) {
+            if (uVar27 == 0) {
               _wassert(L"m_offset",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                        ,0x13c);
             }
-            if (*puVar19 == 0) {
-              pIVar27 = (ImpTile *)0x0;
+            if (*puVar18 == 0) {
+              pIVar26 = (ImpTile *)0x0;
 LAB_1429a5450:
               local_118._12_4_ = __xmm_0000ffff0000ffff0000000000000000._12_4_;
-              uVar24 = 0;
+              uVar23 = 0;
               local_118._8_4_ = __xmm_0000ffff0000ffff0000000000000000._8_4_;
               local_118._4_4_ = __xmm_0000ffff0000ffff0000000000000000._4_4_;
               local_118._0_4_ = (undefined4)__xmm_0000ffff0000ffff0000000000000000;
               local_res18 = 9.18341e-41;
-              uVar32 = local_118._12_4_;
-              uVar31 = local_118._8_4_;
-              uVar34 = local_118._4_4_;
-              uVar33 = local_118._0_4_;
+              uVar31 = local_118._12_4_;
+              uVar30 = local_118._8_4_;
+              uVar33 = local_118._4_4_;
+              uVar32 = local_118._0_4_;
               local_118 = ___xmm_0000ffff0000ffff0000000000000000;
             }
             else {
-              puVar7 = *(ushort **)((longlong)this->m_tomes + lVar26);
-              pIVar27 = (ImpTile *)((ulonglong)*puVar19 + (longlong)puVar7);
-              if (pIVar27 == (ImpTile *)0x0) goto LAB_1429a5450;
-              uVar1 = *(undefined8 *)(pIVar27->m_treeMin).v;
-              fVar43 = (pIVar27->m_treeMin).v[2];
-              local_1b4 = *(undefined8 *)(pIVar27->m_treeMax).v;
-              local_1ac = (pIVar27->m_treeMax).v[2];
+              puVar6 = *(ushort **)((longlong)this->m_tomes + lVar25);
+              pIVar26 = (ImpTile *)((ulonglong)*puVar18 + (longlong)puVar6);
+              if (pIVar26 == (ImpTile *)0x0) goto LAB_1429a5450;
+              uVar1 = *(undefined8 *)(pIVar26->m_treeMin).v;
+              fVar42 = (pIVar26->m_treeMin).v[2];
+              local_1b4 = *(undefined8 *)(pIVar26->m_treeMax).v;
+              local_1ac = (pIVar26->m_treeMax).v[2];
               local_1c0 = uVar1;
-              local_1b8 = fVar43;
+              local_1b8 = fVar42;
               if (this->m_hasPerPortalExpands == false) {
                 local_1c0._0_4_ = (float)uVar1;
                 local_1c0._4_4_ = (float)((ulonglong)uVar1 >> 0x20);
                 local_1b4._4_4_ = (float)((ulonglong)local_1b4 >> 0x20);
-                fVar47 = 65535.0 / ((float)local_1b4 - (float)local_1c0);
+                fVar46 = 65535.0 / ((float)local_1b4 - (float)local_1c0);
                 local_res18 = 65535.0 / (local_1b4._4_4_ - local_1c0._4_4_);
-                fVar35 = 65535.0 / (local_1ac - fVar43);
-                if ((*puVar7 < 0x13) || ((puVar7[8] & 4) != 0)) {
-                  local_158 = *(undefined4 *)(puVar7 + 0xe);
-                  local_160 = *(undefined8 *)(puVar7 + 10);
-                  local_14c = *(undefined4 *)(puVar7 + 0x14);
-                  pfVar15 = (float *)&local_160;
-                  local_154 = *(undefined8 *)(puVar7 + 0x10);
+                fVar34 = 65535.0 / (local_1ac - fVar42);
+                if ((*puVar6 < 0x13) || ((puVar6[8] & 4) != 0)) {
+                  local_158 = *(undefined4 *)(puVar6 + 0xe);
+                  local_160 = *(undefined8 *)(puVar6 + 10);
+                  local_14c = *(undefined4 *)(puVar6 + 0x14);
+                  pfVar14 = (float *)&local_160;
+                  local_154 = *(undefined8 *)(puVar6 + 0x10);
                 }
                 else {
-                  local_170 = *(undefined4 *)(puVar7 + 0xac);
-                  local_178 = *(undefined8 *)(puVar7 + 0xa8);
-                  local_164 = *(undefined4 *)(puVar7 + 0xb2);
-                  pfVar15 = (float *)&local_178;
-                  local_16c = *(undefined8 *)(puVar7 + 0xae);
+                  local_170 = *(undefined4 *)(puVar6 + 0xac);
+                  local_178 = *(undefined8 *)(puVar6 + 0xa8);
+                  local_164 = *(undefined4 *)(puVar6 + 0xb2);
+                  pfVar14 = (float *)&local_178;
+                  local_16c = *(undefined8 *)(puVar6 + 0xae);
                 }
-                local_1dc = (pIVar27->m_treeMax).v[2];
-                local_1e4 = *(undefined8 *)(pIVar27->m_treeMax).v;
+                local_1dc = (pIVar26->m_treeMax).v[2];
+                local_1e4 = *(undefined8 *)(pIVar26->m_treeMax).v;
                 local_1f0 = (float)local_1c0;
-                pfVar16 = &local_1f0;
-                if ((float)local_1c0 < *pfVar15) {
-                  pfVar16 = (float *)&local_1d8;
+                pfVar15 = &local_1f0;
+                if ((float)local_1c0 < *pfVar14) {
+                  pfVar15 = (float *)&local_1d8;
                 }
                 local_1ec = local_1c0._4_4_;
-                local_1e8 = fVar43;
-                local_1d8 = *(ulonglong *)pfVar15;
-                local_1d0 = pfVar15[2];
-                local_1cc = *(ulonglong *)(pfVar15 + 3);
-                local_1c4 = pfVar15[5];
-                local_1f0 = *pfVar16;
-                pfVar16 = &local_1ec;
-                if (local_1c0._4_4_ < pfVar15[1]) {
-                  pfVar16 = (float *)((longlong)&local_1d8 + 4);
+                local_1e8 = fVar42;
+                local_1d8 = *(ulonglong *)pfVar14;
+                local_1d0 = pfVar14[2];
+                local_1cc = *(ulonglong *)(pfVar14 + 3);
+                local_1c4 = pfVar14[5];
+                local_1f0 = *pfVar15;
+                pfVar15 = &local_1ec;
+                if (local_1c0._4_4_ < pfVar14[1]) {
+                  pfVar15 = (float *)((longlong)&local_1d8 + 4);
                 }
                 local_198 = (float)local_1c0;
                 fStack_194 = local_1c0._4_4_;
-                local_1ec = *pfVar16;
-                pfVar16 = &local_1e8;
-                if (fVar43 < pfVar15[2]) {
-                  pfVar16 = &local_1d0;
+                local_1ec = *pfVar15;
+                pfVar15 = &local_1e8;
+                if (fVar42 < pfVar14[2]) {
+                  pfVar15 = &local_1d0;
                 }
-                local_1e8 = *pfVar16;
-                pfVar16 = (float *)&local_1e4;
-                if (pfVar15[3] < (float)local_1e4) {
-                  pfVar16 = (float *)&local_1cc;
+                local_1e8 = *pfVar15;
+                pfVar15 = (float *)&local_1e4;
+                if (pfVar14[3] < (float)local_1e4) {
+                  pfVar15 = (float *)&local_1cc;
                 }
                 local_1e4._4_4_ = (float)((ulonglong)local_1e4 >> 0x20);
-                puVar29 = &local_1e4;
-                if (pfVar15[4] < local_1e4._4_4_) {
-                  puVar29 = &local_1cc;
+                puVar28 = &local_1e4;
+                if (pfVar14[4] < local_1e4._4_4_) {
+                  puVar28 = &local_1cc;
                 }
-                pfVar17 = &local_1dc;
-                if (pfVar15[5] < local_1dc) {
-                  pfVar17 = &local_1c4;
+                pfVar16 = &local_1dc;
+                if (pfVar14[5] < local_1dc) {
+                  pfVar16 = &local_1c4;
                 }
-                auVar36 = vunpcklps_avx(ZEXT416((uint)*pfVar16),
-                                        ZEXT416((uint)*(float *)((longlong)puVar29 + 4)));
-                local_140 = *pfVar17;
-                if (((*pfVar16 < local_1f0) || (*(float *)((longlong)puVar29 + 4) < local_1ec)) ||
-                   (fVar39 = local_1ec, fVar40 = local_1e8, fVar46 = local_1f0,
-                   local_1e4 = auVar36._0_8_, local_1dc = local_140, local_140 < local_1e8)) {
-                  fVar39 = local_1c0._4_4_;
-                  fVar40 = fVar43;
-                  fVar46 = (float)local_1c0;
+                auVar35 = vunpcklps_avx(ZEXT416((uint)*pfVar15),
+                                        ZEXT416((uint)*(float *)((longlong)puVar28 + 4)));
+                local_140 = *pfVar16;
+                if (((*pfVar15 < local_1f0) || (*(float *)((longlong)puVar28 + 4) < local_1ec)) ||
+                   (fVar38 = local_1ec, fVar39 = local_1e8, fVar45 = local_1f0,
+                   local_1e4 = auVar35._0_8_, local_1dc = local_140, local_140 < local_1e8)) {
+                  fVar38 = local_1c0._4_4_;
+                  fVar39 = fVar42;
+                  fVar45 = (float)local_1c0;
                   local_1e4 = uVar1;
-                  local_1dc = fVar43;
+                  local_1dc = fVar42;
                 }
-                fVar42 = local_1c0._4_4_;
-                fVar41 = (float)local_1c0;
-                fVar45 = (float)local_1e4;
-                fVar38 = local_1e4._4_4_;
-                fVar44 = local_1dc;
-                local_190 = fVar43;
-                if ((((float)local_1e4 < fVar46) || (local_1e4._4_4_ < fVar39)) ||
-                   (local_1dc < fVar40)) {
+                fVar41 = local_1c0._4_4_;
+                fVar40 = (float)local_1c0;
+                fVar44 = (float)local_1e4;
+                fVar37 = local_1e4._4_4_;
+                fVar43 = local_1dc;
+                local_190 = fVar42;
+                if ((((float)local_1e4 < fVar45) || (local_1e4._4_4_ < fVar38)) ||
+                   (local_1dc < fVar39)) {
                   _wassert(L"isOK()",
                            L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp"
                            ,0xf5);
                   uVar1 = local_1c0;
                 }
                 local_1c0 = uVar1;
-                auVar36 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((fVar46 - fVar41) * fVar47)),1);
-                auVar9 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((fVar39 - fVar42) * local_res18)),1)
+                auVar35 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((fVar45 - fVar40) * fVar46)),1);
+                auVar8 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((fVar38 - fVar41) * local_res18)),1)
                 ;
-                auVar37 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((fVar40 - fVar43) * fVar35)),1);
-                uVar34 = (uint)auVar37._0_4_;
-                uVar33 = (uint)auVar9._0_4_;
-                uVar24 = (uint)auVar36._0_4_;
+                auVar36 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((fVar39 - fVar42) * fVar34)),1);
+                uVar33 = (uint)auVar36._0_4_;
+                uVar32 = (uint)auVar8._0_4_;
+                uVar23 = (uint)auVar35._0_4_;
+                auVar35 = vroundss_avx(ZEXT816(0) << 0x20,
+                                       ZEXT416((uint)((fVar43 - fVar42) * fVar34)),2);
+                auVar8 = vroundss_avx(ZEXT816(0) << 0x20,
+                                      ZEXT416((uint)((fVar37 - fVar41) * local_res18)),2);
                 auVar36 = vroundss_avx(ZEXT816(0) << 0x20,
-                                       ZEXT416((uint)((fVar44 - fVar43) * fVar35)),2);
-                auVar9 = vroundss_avx(ZEXT816(0) << 0x20,
-                                      ZEXT416((uint)((fVar38 - fVar42) * local_res18)),2);
-                auVar37 = vroundss_avx(ZEXT816(0) << 0x20,
-                                       ZEXT416((uint)((fVar45 - fVar41) * fVar47)),2);
-                local_res18 = (float)(int)auVar36._0_4_;
-                uVar32 = (uint)auVar9._0_4_;
-                uVar31 = (uint)auVar37._0_4_;
+                                       ZEXT416((uint)((fVar44 - fVar40) * fVar46)),2);
+                local_res18 = (float)(int)auVar35._0_4_;
+                uVar31 = (uint)auVar8._0_4_;
+                uVar30 = (uint)auVar36._0_4_;
               }
               else {
-                uVar24 = (uint)(pIVar27->field9_0x44).m_coords.m_tileBounds[0];
-                uVar33 = (uint)(pIVar27->field9_0x44).m_coords.m_tileBounds[2];
-                uVar34 = (uint)(pIVar27->field9_0x44).m_coords.m_tileBounds[4];
-                uVar31 = (uint)(pIVar27->field9_0x44).m_coords.m_tileBounds[1];
-                uVar32 = (uint)(pIVar27->field9_0x44).m_coords.m_tileBounds[3];
-                local_res18 = (float)(uint)(pIVar27->field9_0x44).m_coords.m_tileBounds[5];
+                uVar23 = (uint)(pIVar26->field9_0x44).m_coords.m_tileBounds[0];
+                uVar32 = (uint)(pIVar26->field9_0x44).m_coords.m_tileBounds[2];
+                uVar33 = (uint)(pIVar26->field9_0x44).m_coords.m_tileBounds[4];
+                uVar30 = (uint)(pIVar26->field9_0x44).m_coords.m_tileBounds[1];
+                uVar31 = (uint)(pIVar26->field9_0x44).m_coords.m_tileBounds[3];
+                local_res18 = (float)(uint)(pIVar26->field9_0x44).m_coords.m_tileBounds[5];
               }
             }
-            iVar20 = local_188->m_size;
-            bVar10 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::update
-                               (local_188,iVar20 + 1,true,false,false);
-            if (!bVar10) {
+            iVar19 = local_188->m_size;
+            bVar9 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::update
+                              (local_188,iVar19 + 1,true,false,false);
+            if (!bVar9) {
               _wassert(L"status",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                        ,0xf1);
             }
             pGVar5 = local_188->m_data;
-            pGVar5[iVar20].m_tile = pIVar27;
-            pGVar5[iVar20].m_local = local_res20;
+            pGVar5[iVar19].m_tile = pIVar26;
+            pGVar5[iVar19].m_local = local_res20;
             local_res20 = local_res20 + 1;
-            pGVar5[iVar20].m_slot = 0;
-            pGVar5[iVar20].m_parentTile = -1;
-            pGVar5[iVar20].m_borderMask = 0x3f;
-            pGVar5[iVar20].m_exitPortalMask = 0x3f;
-            pGVar5[iVar20].m_inner.m_min.k = uVar34;
-            pGVar5[iVar20].m_inner.m_min.j = uVar33;
-            puVar19 = local_180 + 1;
-            pGVar5[iVar20].m_inner.m_min.i = uVar24;
-            pGVar5[iVar20].m_inner.m_max.i = uVar31;
-            pGVar5[iVar20].m_inner.m_max.j = uVar32;
-            pGVar5[iVar20].m_inner.m_max.k = (int)local_res18;
-            pGVar5[iVar20].m_extCells = (ExtCellNode *)0x0;
-            pGVar5[iVar20].m_extPortals = (Portal *)0x0;
-            lVar26 = local_1a0;
+            pGVar5[iVar19].m_slot = 0;
+            pGVar5[iVar19].m_parentTile = -1;
+            pGVar5[iVar19].m_borderMask = 0x3f;
+            pGVar5[iVar19].m_exitPortalMask = 0x3f;
+            pGVar5[iVar19].m_inner.m_min.k = uVar33;
+            pGVar5[iVar19].m_inner.m_min.j = uVar32;
+            puVar18 = local_180 + 1;
+            pGVar5[iVar19].m_inner.m_min.i = uVar23;
+            pGVar5[iVar19].m_inner.m_max.i = uVar30;
+            pGVar5[iVar19].m_inner.m_max.j = uVar31;
+            pGVar5[iVar19].m_inner.m_max.k = (int)local_res18;
+            pGVar5[iVar19].m_extCells = (ExtCellNode *)0x0;
+            pGVar5[iVar19].m_extPortals = (Portal *)0x0;
+            lVar25 = local_1a0;
             this = local_res8;
-            iVar20 = local_1a4;
-            local_180 = puVar19;
+            iVar19 = local_1a4;
+            local_180 = puVar18;
           } while (local_res20 < local_1a4);
         }
-        iVar20 = this->m_numTomes;
+        iVar19 = this->m_numTomes;
         local_1a8 = local_1a8 + 1;
-        local_1a0 = lVar26 + 8;
-      } while (local_1a8 < iVar20);
+        local_1a0 = lVar25 + 8;
+      } while (local_1a8 < iVar19);
       this_01 = &this->m_tiles;
     }
-    iVar25 = 0;
-    if (0 < iVar20) {
-      iVar23 = 1;
-      lVar26 = 8;
+    iVar24 = 0;
+    if (0 < iVar19) {
+      iVar22 = 1;
+      lVar25 = 8;
       do {
-        puVar19 = *(uint **)((longlong)this->m_tomes + lVar26 + -8);
-        if (((*puVar19 & 0xffff) < 0x13) || ((puVar19[4] & 4) != 0)) {
-          bVar10 = false;
+        puVar18 = *(uint **)((longlong)this->m_tomes + lVar25 + -8);
+        if (((*puVar18 & 0xffff) < 0x13) || ((puVar18[4] & 4) != 0)) {
+          bVar9 = false;
         }
         else {
-          bVar10 = true;
+          bVar9 = true;
         }
-        lVar22 = 0x20;
-        if (bVar10) {
-          lVar22 = 0x15c;
+        lVar21 = 0x20;
+        if (bVar9) {
+          lVar21 = 0x15c;
         }
-        if (((*puVar19 & 0xffff) < 0x13) || ((puVar19[4] & 4) != 0)) {
-          bVar10 = false;
+        if (((*puVar18 & 0xffff) < 0x13) || ((puVar18[4] & 4) != 0)) {
+          bVar9 = false;
         }
         else {
-          bVar10 = true;
+          bVar9 = true;
         }
-        lVar18 = 0x14;
-        if (bVar10) {
-          lVar18 = 0x150;
+        lVar17 = 0x14;
+        if (bVar9) {
+          lVar17 = 0x150;
         }
-        uVar1 = *(undefined8 *)(lVar18 + (longlong)puVar19);
-        local_1b8 = *(float *)(lVar18 + 8 + (longlong)puVar19);
-        local_1ac = *(float *)(lVar22 + 8 + (longlong)puVar19);
-        uVar2 = *(undefined8 *)(lVar22 + (longlong)puVar19);
-        if (iVar23 < iVar20) {
+        uVar1 = *(undefined8 *)(lVar17 + (longlong)puVar18);
+        local_1b8 = *(float *)(lVar17 + 8 + (longlong)puVar18);
+        local_1ac = *(float *)(lVar21 + 8 + (longlong)puVar18);
+        uVar2 = *(undefined8 *)(lVar21 + (longlong)puVar18);
+        if (iVar22 < iVar19) {
           local_1b4._4_4_ = (float)((ulonglong)uVar2 >> 0x20);
           local_1b4._0_4_ = (float)uVar2;
           local_1c0._4_4_ = (float)((ulonglong)uVar1 >> 0x20);
           local_1c0._0_4_ = (float)uVar1;
-          puVar29 = (undefined8 *)(lVar26 + (longlong)this->m_tomes);
-          iVar30 = iVar23;
+          puVar28 = (undefined8 *)(lVar25 + (longlong)this->m_tomes);
+          iVar29 = iVar22;
           do {
-            puVar19 = (uint *)*puVar29;
-            if (((*puVar19 & 0xffff) < 0x13) || ((puVar19[4] & 4) != 0)) {
-              bVar10 = false;
+            puVar18 = (uint *)*puVar28;
+            if (((*puVar18 & 0xffff) < 0x13) || ((puVar18[4] & 4) != 0)) {
+              bVar9 = false;
             }
             else {
-              bVar10 = true;
+              bVar9 = true;
             }
-            lVar22 = 0x20;
-            if (bVar10) {
-              lVar22 = 0x15c;
+            lVar21 = 0x20;
+            if (bVar9) {
+              lVar21 = 0x15c;
             }
-            if (((*puVar19 & 0xffff) < 0x13) || ((puVar19[4] & 4) != 0)) {
-              bVar10 = false;
+            if (((*puVar18 & 0xffff) < 0x13) || ((puVar18[4] & 4) != 0)) {
+              bVar9 = false;
             }
             else {
-              bVar10 = true;
+              bVar9 = true;
             }
-            uVar21 = *(ulonglong *)(lVar22 + (longlong)puVar19);
+            uVar20 = *(ulonglong *)(lVar21 + (longlong)puVar18);
+            auVar35._8_8_ = 0;
+            auVar35._0_8_ = uVar20;
+            lVar17 = 0x14;
+            if (bVar9) {
+              lVar17 = 0x150;
+            }
+            auVar8 = vminss_avx(auVar35,ZEXT416((uint)(float)local_1b4));
+            uVar3 = *(ulonglong *)(lVar17 + (longlong)puVar18);
             auVar36._8_8_ = 0;
-            auVar36._0_8_ = uVar21;
-            lVar18 = 0x14;
-            if (bVar10) {
-              lVar18 = 0x150;
-            }
-            auVar9 = vminss_avx(auVar36,ZEXT416((uint)(float)local_1b4));
-            uVar3 = *(ulonglong *)(lVar18 + (longlong)puVar19);
-            auVar37._8_8_ = 0;
-            auVar37._0_8_ = uVar3;
-            local_1d0 = *(float *)(lVar18 + 8 + (longlong)puVar19);
-            auVar36 = vmaxss_avx(auVar37,ZEXT416((uint)(float)local_1c0));
-            local_1c4 = *(float *)(lVar22 + 8 + (longlong)puVar19);
-            if (auVar36._0_4_ < auVar9._0_4_) {
+            auVar36._0_8_ = uVar3;
+            local_1d0 = *(float *)(lVar17 + 8 + (longlong)puVar18);
+            auVar35 = vmaxss_avx(auVar36,ZEXT416((uint)(float)local_1c0));
+            local_1c4 = *(float *)(lVar21 + 8 + (longlong)puVar18);
+            if (auVar35._0_4_ < auVar8._0_4_) {
               local_1d8._4_4_ = (uint)(uVar3 >> 0x20);
-              local_1cc._4_4_ = (uint)(uVar21 >> 0x20);
-              auVar36 = vmaxss_avx(ZEXT416(local_1d8._4_4_),ZEXT416((uint)local_1c0._4_4_));
-              auVar9 = vminss_avx(ZEXT416(local_1cc._4_4_),ZEXT416((uint)local_1b4._4_4_));
-              if (auVar36._0_4_ < auVar9._0_4_) {
-                auVar36 = vmaxss_avx(ZEXT416((uint)local_1d0),ZEXT416((uint)local_1b8));
-                auVar9 = vminss_avx(ZEXT416((uint)local_1c4),ZEXT416((uint)local_1ac));
-                if (auVar36._0_4_ < auVar9._0_4_) {
+              local_1cc._4_4_ = (uint)(uVar20 >> 0x20);
+              auVar35 = vmaxss_avx(ZEXT416(local_1d8._4_4_),ZEXT416((uint)local_1c0._4_4_));
+              auVar8 = vminss_avx(ZEXT416(local_1cc._4_4_),ZEXT416((uint)local_1b4._4_4_));
+              if (auVar35._0_4_ < auVar8._0_4_) {
+                auVar35 = vmaxss_avx(ZEXT416((uint)local_1d0),ZEXT416((uint)local_1b8));
+                auVar8 = vminss_avx(ZEXT416((uint)local_1c4),ZEXT416((uint)local_1ac));
+                if (auVar35._0_4_ < auVar8._0_4_) {
                   this->m_errorCode = ERROR_OVERLAPPING_TOMES;
                   return false;
                 }
               }
             }
-            iVar30 = iVar30 + 1;
-            puVar29 = puVar29 + 1;
+            iVar29 = iVar29 + 1;
+            puVar28 = puVar28 + 1;
             local_1d8 = uVar3;
-            local_1cc = uVar21;
-          } while (iVar30 < iVar20);
+            local_1cc = uVar20;
+          } while (iVar29 < iVar19);
         }
-        iVar25 = iVar25 + 1;
-        iVar23 = iVar23 + 1;
-        lVar26 = lVar26 + 8;
+        iVar24 = iVar24 + 1;
+        iVar22 = iVar22 + 1;
+        lVar25 = lVar25 + 8;
         local_1c0 = uVar1;
         local_1b4 = uVar2;
-      } while (iVar25 < iVar20);
+      } while (iVar24 < iVar19);
     }
-    estimateTome(this->m_tomes,iVar20,this_01,&this->m_estimate);
-    pAVar12 = this->m_mainAllocator;
-    (this->m_slotToIndex)._padding_ = (longlong)pAVar12;
-    if (pAVar12 == (Allocator *)0x0) {
-      pAVar12 = Umbra::getAllocator();
-      (this->m_slotToIndex)._padding_ = (longlong)pAVar12;
+    estimateTome(this->m_tomes,iVar19,this_01,&this->m_estimate);
+    pAVar11 = this->m_mainAllocator;
+    (this->m_slotToIndex)._padding_ = (longlong)pAVar11;
+    if (pAVar11 == (Allocator *)0x0) {
+      pAVar11 = Umbra::getAllocator();
+      (this->m_slotToIndex)._padding_ = (longlong)pAVar11;
     }
     Array<int>::reset(&this->m_slotToIndex,(this->m_tiles).m_size);
     Array<int>::reset(&this->m_slotToIndex,0);
-    pAVar12 = this->m_mainAllocator;
-    (this->m_emptyTiles)._padding_ = (longlong)pAVar12;
-    if (pAVar12 == (Allocator *)0x0) {
-      pAVar12 = Umbra::getAllocator();
-      (this->m_emptyTiles)._padding_ = (longlong)pAVar12;
+    pAVar11 = this->m_mainAllocator;
+    (this->m_emptyTiles)._padding_ = (longlong)pAVar11;
+    if (pAVar11 == (Allocator *)0x0) {
+      pAVar11 = Umbra::getAllocator();
+      (this->m_emptyTiles)._padding_ = (longlong)pAVar11;
     }
     if ((this->m_emptyTiles).m_allocated < 0) {
       plVar4 = (longlong *)(this->m_emptyTiles)._padding_;
@@ -6576,42 +6565,42 @@ LAB_1429a5450:
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp",
                  0x30);
       }
-      puVar13 = (undefined4 *)
+      puVar12 = (undefined4 *)
                 (**(code **)(*plVar4 + 8))
                           (plVar4,0x10,
                            "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                           );
-      if (puVar13 == (undefined4 *)0x0) {
+      if (puVar12 == (undefined4 *)0x0) {
                     /* WARNING: Subroutine does not return */
         _CxxThrowException(&local_res8,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
       }
-      *puVar13 = 0;
+      *puVar12 = 0;
       (this->m_emptyTiles).m_allocated = 0;
-      if ((EmptyTile *)(puVar13 + 4) != (EmptyTile *)0x0) {
-        pEVar8 = (this->m_emptyTiles).m_data;
-        if (pEVar8 != (EmptyTile *)0x0) {
+      if ((EmptyTile *)(puVar12 + 4) != (EmptyTile *)0x0) {
+        pEVar7 = (this->m_emptyTiles).m_data;
+        if (pEVar7 != (EmptyTile *)0x0) {
           plVar4 = (longlong *)(this->m_emptyTiles)._padding_;
-          if (*(int *)&pEVar8[-1].m_extCells < 0) {
+          if (*(int *)&pEVar7[-1].m_extCells < 0) {
             _wassert(L"n >= 0",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
                      ,0x13f);
           }
-          (**(code **)(*plVar4 + 0x10))(plVar4,&pEVar8[-1].m_extCells);
+          (**(code **)(*plVar4 + 0x10))(plVar4,&pEVar7[-1].m_extCells);
         }
-        (this->m_emptyTiles).m_data = (EmptyTile *)(puVar13 + 4);
+        (this->m_emptyTiles).m_data = (EmptyTile *)(puVar12 + 4);
       }
     }
     (this->m_emptyTiles).m_size = 0;
     KDTree::UnpackResources<Umbra::Allocator>::alloc(&this->m_unpackResourcesA,local_res10[0]);
     KDTree::UnpackResources<Umbra::Allocator>::alloc(&this->m_unpackResourcesB,local_res10[0]);
-    bVar10 = true;
+    bVar9 = true;
   }
   else {
     this->m_errorCode = ERROR_OUT_OF_MEMORY;
-    bVar10 = false;
+    bVar9 = false;
   }
                     /* WARNING: Read-only address (ram,0x000144550e80) is written */
-  return bVar10;
+  return bVar9;
 }
 
 
@@ -6654,7 +6643,7 @@ AABB * __thiscall Umbra::ImpTome::getBounds(ImpTome *this,AABB *__return_storage
 // 1429ADD60  getCluster  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.cpp:812)
 
 int __thiscall
-Umbra::RuntimeTomeGenerator34::getCluster(RuntimeTomeGenerator34 *this,int param_1,int param_2)
+Umbra::RuntimeTomeGenerator34::getCluster(RuntimeTomeGenerator34 *this,int index,int cell)
 
 {
   uint uVar1;
@@ -6663,12 +6652,12 @@ Umbra::RuntimeTomeGenerator34::getCluster(RuntimeTomeGenerator34 *this,int param
   int iVar4;
   int iStack_28;
   
-  if ((param_1 < 0) || ((this->m_tiles).m_size <= param_1)) {
+  if ((index < 0) || ((this->m_tiles).m_size <= index)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
-  pIVar2 = (this->m_tiles).m_data[param_1].m_tile;
+  pIVar2 = (this->m_tiles).m_data[index].m_tile;
   uVar1 = (pIVar2->m_cells).m_offset;
   iVar4 = pIVar2->m_numCellsAndClusters;
   if (uVar1 == 0) {
@@ -6676,7 +6665,7 @@ Umbra::RuntimeTomeGenerator34::getCluster(RuntimeTomeGenerator34 *this,int param
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
              ,0x151);
   }
-  if ((param_2 < 0) || ((int)(uint)(ushort)iVar4 <= param_2)) {
+  if ((cell < 0) || ((int)(uint)(ushort)iVar4 <= cell)) {
     _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
              ,0x153);
@@ -6687,7 +6676,7 @@ Umbra::RuntimeTomeGenerator34::getCluster(RuntimeTomeGenerator34 *this,int param
              ,0x13c);
   }
   uVar3 = *(ulonglong *)
-           ((longlong)(&pIVar2->m_treeMax)[(longlong)param_2 * 3].v + (ulonglong)uVar1 + 4);
+           ((longlong)(&pIVar2->m_treeMax)[(longlong)cell * 3].v + (ulonglong)uVar1 + 4);
   if ((uVar3 >> 0x20 & 1) == 0) {
     _wassert(L"node.getClusterCount() == 1",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
@@ -6709,7 +6698,7 @@ Umbra::RuntimeTomeGenerator34::getCluster(RuntimeTomeGenerator34 *this,int param
 
 void __thiscall
 Umbra::RuntimeTomeGenerator34::combineClusterPortals
-          (RuntimeTomeGenerator34 *this,int param_1,int param_2)
+          (RuntimeTomeGenerator34 *this,int input,int leafIndex)
 
 {
   int iVar1;
@@ -6796,18 +6785,18 @@ Umbra::RuntimeTomeGenerator34::combineClusterPortals
   undefined8 uStack_30;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_228;
-  lVar15 = (longlong)param_2;
-  if ((param_1 < 0) || (this->m_numTomes <= param_1)) {
+  lVar15 = (longlong)leafIndex;
+  if ((input < 0) || (this->m_numTomes <= input)) {
     _wassert(L"input >= 0 && input < m_numTomes",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
              ,0x335);
   }
-  if ((param_2 < 0) || ((this->m_tiles).m_size <= param_2)) {
+  if ((leafIndex < 0) || ((this->m_tiles).m_size <= leafIndex)) {
     _wassert(L"leafIndex >= 0 && leafIndex < m_tiles.getSize()",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
              ,0x336);
   }
-  if ((param_2 < 0) || ((this->m_tiles).m_size <= param_2)) {
+  if ((leafIndex < 0) || ((this->m_tiles).m_size <= leafIndex)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
@@ -6815,14 +6804,14 @@ Umbra::RuntimeTomeGenerator34::combineClusterPortals
   pGVar5 = (this->m_tiles).m_data;
   local_160 = lVar15 * 9;
   if (pGVar5[lVar15].m_tile != (ImpTile *)0x0) {
-    if ((param_2 < 0) || ((this->m_tiles).m_size <= param_2)) {
+    if ((leafIndex < 0) || ((this->m_tiles).m_size <= leafIndex)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
       pGVar5 = (this->m_tiles).m_data;
     }
     if (((pGVar5[lVar15].m_tile)->m_sizeAndFlags & 1) != 0) {
-      if ((param_2 < 0) || ((this->m_tiles).m_size <= param_2)) {
+      if ((leafIndex < 0) || ((this->m_tiles).m_size <= leafIndex)) {
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xb3);
@@ -6830,19 +6819,19 @@ Umbra::RuntimeTomeGenerator34::combineClusterPortals
       }
       if (pGVar5[lVar15].m_borderMask != 0) {
         pGVar5 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
-                           (&this->m_tiles,param_2);
+                           (&this->m_tiles,leafIndex);
         local_158 = pGVar5->m_tile;
         pGVar5 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
-                           (&this->m_tiles,param_2);
+                           (&this->m_tiles,leafIndex);
         pEVar2 = pGVar5->m_extCells;
         if (pEVar2 != (ExtCellNode *)0x0) {
-          pIVar3 = this->m_tomes[param_1];
+          pIVar3 = this->m_tomes[input];
           local_1d0.m_min.v._0_8_ = *(undefined8 *)(pIVar3->m_treeMin).v;
           local_1d0.m_min.v[2] = (pIVar3->m_treeMin).v[2];
           local_1d0.m_max.v._0_8_ = *(undefined8 *)(pIVar3->m_treeMax).v;
           local_1d0.m_max.v[2] = (pIVar3->m_treeMax).v[2];
           pGVar5 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
-                             (&this->m_tiles,param_2);
+                             (&this->m_tiles,leafIndex);
           uVar16 = 0;
           piVar12 = local_d8;
           pIVar4 = pGVar5->m_tile;
@@ -6927,7 +6916,7 @@ Umbra::RuntimeTomeGenerator34::combineClusterPortals
             local_1b8.v[1] = 0.0;
             do {
               iVar1 = local_1d4;
-              if ((param_2 < 0) || ((this->m_tiles).m_size <= param_2)) {
+              if ((leafIndex < 0) || ((this->m_tiles).m_size <= leafIndex)) {
                 _wassert(L"i >= 0 && i < m_size",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                          ,0xb3);
@@ -6963,7 +6952,7 @@ Umbra::RuntimeTomeGenerator34::combineClusterPortals
               if ((local_108[0x14] & 1) != 0) {
                 local_17c = local_108._16_4_;
               }
-              if ((param_2 < 0) || ((this->m_tiles).m_size <= param_2)) {
+              if ((leafIndex < 0) || ((this->m_tiles).m_size <= leafIndex)) {
                 _wassert(L"i >= 0 && i < m_size",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                          ,0xb3);
@@ -7008,7 +6997,7 @@ Umbra::RuntimeTomeGenerator34::combineClusterPortals
                                                          local_1d0.m_min.v[2])));
                       auVar29 = ZEXT1664(auVar17);
                     }
-                    pAVar7 = getAABBByIndex(this,(AABB *)local_128,param_2);
+                    pAVar7 = getAABBByIndex(this,(AABB *)local_128,leafIndex);
                     if (5 < uVar8) {
                       _wassert(L"face >= 0 && face < 6",
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp"
@@ -7141,8 +7130,8 @@ Umbra::RuntimeTomeGenerator34::combineClusterPortals
                     iVar1 = (this->m_slotToIndex).m_data[uVar16];
                     iVar9 = (this->m_tiles).m_size;
                     if (iVar1 < iVar9) {
-                      if (param_2 < iVar9) {
-                        if (param_2 < 0) {
+                      if (leafIndex < iVar9) {
+                        if (leafIndex < 0) {
                           _wassert(L"i >= 0 && i < m_size",
                                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                                    ,0xb3);
@@ -7150,7 +7139,7 @@ Umbra::RuntimeTomeGenerator34::combineClusterPortals
                         iVar9 = (&((this->m_tiles).m_data)->m_slot)[local_160 * 2];
                       }
                       else {
-                        iVar9 = param_2 - iVar9;
+                        iVar9 = leafIndex - iVar9;
                         if ((iVar9 < 0) || ((this->m_emptyTiles).m_size <= iVar9)) {
                           _wassert(L"i >= 0 && i < m_size",
                                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
@@ -7212,7 +7201,7 @@ Umbra::RuntimeTomeGenerator34::combineClusterPortals
 
 ErrorCode __thiscall
 Umbra::RuntimeTomeGenerator34::buildTome
-          (RuntimeTomeGenerator34 *this,Result *param_1,Result *param_2,ulong64 param_3)
+          (RuntimeTomeGenerator34 *this,Result *result,Result *oldResult,ulong64 fixedResult)
 
 {
   uint *puVar1;
@@ -7221,30 +7210,30 @@ Umbra::RuntimeTomeGenerator34::buildTome
   undefined1 auVar4 [16];
   uint uVar5;
   HeapBlock *pHVar6;
-  Result *pRVar7;
-  bool bVar8;
-  uint uVar9;
-  Allocator *pAVar10;
-  longlong lVar11;
-  ImpTome *pIVar12;
-  uchar *puVar13;
-  int *piVar14;
-  void *pvVar15;
-  GeneratorTile *pGVar16;
-  AABB *pAVar17;
-  DataPtr *pDVar18;
-  ImpTile *pIVar19;
-  int *piVar20;
-  longlong *plVar21;
-  int iVar22;
-  int iVar23;
+  Result *oldResult_00;
+  bool bVar7;
+  uint uVar8;
+  Allocator *pAVar9;
+  longlong lVar10;
+  ImpTome *pIVar11;
+  uchar *puVar12;
+  int *piVar13;
+  void *pvVar14;
+  GeneratorTile *pGVar15;
+  AABB *bounds;
+  DataPtr *pDVar16;
+  ImpTile *pIVar17;
+  int *piVar18;
+  longlong *plVar19;
+  int iVar20;
+  int iVar21;
+  longlong *plVar22;
+  DataPtr *pDVar23;
   longlong *plVar24;
-  DataPtr *pDVar25;
-  longlong *plVar26;
-  ErrorCode EVar27;
-  longlong *plVar28;
-  int iVar29;
-  ErrorCode EVar30;
+  ErrorCode numCells;
+  longlong *plVar25;
+  int i;
+  ErrorCode EVar26;
   DataPtr local_res8 [2];
   Result *local_res10;
   Result *local_res18;
@@ -7260,15 +7249,15 @@ Umbra::RuntimeTomeGenerator34::buildTome
   undefined8 local_40;
   
   local_40 = 0xfffffffffffffffe;
-  pAVar10 = this->m_mainAllocator;
+  pAVar9 = this->m_mainAllocator;
   pRVar2 = &this->m_builder;
-  pRVar2->m_allocator = pAVar10;
-  (this->m_builder).m_blocks._padding_ = (longlong)pAVar10;
-  local_res10 = param_1;
-  local_res18 = param_2;
-  if (pAVar10 == (Allocator *)0x0) {
-    pAVar10 = Umbra::getAllocator();
-    (this->m_builder).m_blocks._padding_ = (longlong)pAVar10;
+  pRVar2->m_allocator = pAVar9;
+  (this->m_builder).m_blocks._padding_ = (longlong)pAVar9;
+  local_res10 = result;
+  local_res18 = oldResult;
+  if (pAVar9 == (Allocator *)0x0) {
+    pAVar9 = Umbra::getAllocator();
+    (this->m_builder).m_blocks._padding_ = (longlong)pAVar9;
   }
   Array<Umbra::RuntimeStructBuilder::HeapBlock>::reset(&(this->m_builder).m_blocks,0x10);
   Array<Umbra::RuntimeStructBuilder::HeapBlock>::reset(&(this->m_builder).m_blocks,0);
@@ -7277,121 +7266,121 @@ Umbra::RuntimeTomeGenerator34::buildTome
   (this->m_builder).m_stackPos = 0;
   (this->m_builder).m_inHeap = false;
   (this->m_builder).m_reservedOutput = false;
-  if (param_3 != 0) {
-    pAVar10 = this->m_resultAllocator;
+  if (fixedResult != 0) {
+    pAVar9 = this->m_resultAllocator;
     if ((this->m_builder).m_blocks.m_size != 0) {
       _wassert(L"m_blocks.getSize() == 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                ,0x1fc);
     }
-    if (param_3 < 0x40) {
+    if (fixedResult < 0x40) {
       return ERROR_OUT_OF_MEMORY;
     }
-    lVar11 = (**(code **)((longlong)*pAVar10 + 8))
-                       (pAVar10,param_3 - 0x2c,
+    lVar10 = (**(code **)((longlong)*pAVar9 + 8))
+                       (pAVar9,fixedResult - 0x2c,
                         "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp:514"
                        );
-    if (lVar11 == 0) {
+    if (lVar10 == 0) {
       return ERROR_OUT_OF_MEMORY;
     }
-    local_98._padding_ = lVar11 + 0x13U & 0xfffffffffffffff0;
-    *(uint *)(local_98._padding_ + -4) = ((uint)(lVar11 + 0x13U) & 0xfffffff0) - (int)lVar11;
+    local_98._padding_ = lVar10 + 0x13U & 0xfffffffffffffff0;
+    *(uint *)(local_98._padding_ + -4) = ((uint)(lVar10 + 0x13U) & 0xfffffff0) - (int)lVar10;
     if ((uint *)local_98._padding_ == (uint *)0x0) {
       return ERROR_OUT_OF_MEMORY;
     }
-    local_98.m_allocated = (int)param_3 + -0x40;
-    iVar22 = (this->m_builder).m_blocks.m_size;
+    local_98.m_allocated = (int)fixedResult + -0x40;
+    iVar20 = (this->m_builder).m_blocks.m_size;
     local_98.m_data = (uint *)local_98._padding_;
-    bVar8 = Array<Umbra::RuntimeStructBuilder::HeapBlock>::update
-                      (&(this->m_builder).m_blocks,iVar22 + 1,true,false,false);
-    if (!bVar8) {
+    bVar7 = Array<Umbra::RuntimeStructBuilder::HeapBlock>::update
+                      (&(this->m_builder).m_blocks,iVar20 + 1,true,false,false);
+    if (!bVar7) {
       _wassert(L"status",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xf1);
     }
     pHVar6 = (this->m_builder).m_blocks.m_data;
-    pHVar3 = pHVar6 + iVar22;
+    pHVar3 = pHVar6 + iVar20;
     pHVar3->mem = (uchar *)local_98._padding_;
     pHVar3->cur = (uchar *)local_98.m_data;
-    pHVar6 = pHVar6 + iVar22;
+    pHVar6 = pHVar6 + iVar20;
     pHVar6->size = local_98.m_allocated;
     *(int *)&pHVar6->field_0x14 = local_98.m_size;
     (this->m_builder).m_reservedOutput = true;
   }
-  param_1->m_contexts = 0;
-  param_1->m_numContexts = 0;
-  param_1->m_result = (ImpTome *)0x0;
-  (param_1->m_extTiles).m_offset = 0;
-  param_1->m_allocator = (Allocator *)0x0;
-  bVar8 = collectTiles(this);
-  if (!bVar8) {
+  result->m_contexts = 0;
+  result->m_numContexts = 0;
+  result->m_result = (ImpTome *)0x0;
+  (result->m_extTiles).m_offset = 0;
+  result->m_allocator = (Allocator *)0x0;
+  bVar7 = collectTiles(this);
+  if (!bVar7) {
 LAB_1429a416d:
     return this->m_errorCode;
   }
-  bVar8 = RuntimeStructBuilder::reserveHeap(pRVar2,0x170,0x10000);
-  if (bVar8) {
+  bVar7 = RuntimeStructBuilder::reserveHeap(pRVar2,0x170,0x10000);
+  if (bVar7) {
     if ((this->m_builder).m_inHeap == false) {
       _wassert(L"m_inHeap",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                ,0x22b);
     }
-    uVar9 = (this->m_builder).m_stack[(this->m_builder).m_stackPos].cur;
-    pIVar12 = (ImpTome *)RuntimeStructBuilder::allocOutput(pRVar2,local_res8,0x170);
-    iVar22 = (this->m_builder).m_stackPos;
-    uVar5 = (this->m_builder).m_stack[iVar22].cur;
-    iVar22 = iVar22 + 1;
-    (this->m_builder).m_stackPos = iVar22;
-    local_80 = pIVar12;
-    if (0xf < iVar22) {
+    uVar8 = (this->m_builder).m_stack[(this->m_builder).m_stackPos].cur;
+    pIVar11 = (ImpTome *)RuntimeStructBuilder::allocOutput(pRVar2,local_res8,0x170);
+    iVar20 = (this->m_builder).m_stackPos;
+    uVar5 = (this->m_builder).m_stack[iVar20].cur;
+    iVar20 = iVar20 + 1;
+    (this->m_builder).m_stackPos = iVar20;
+    local_80 = pIVar11;
+    if (0xf < iVar20) {
       _wassert(L"m_stackPos < 16",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                ,0x231);
-      iVar22 = (this->m_builder).m_stackPos;
+      iVar20 = (this->m_builder).m_stackPos;
     }
-    (this->m_builder).m_stack[iVar22].base = uVar9;
+    (this->m_builder).m_stack[iVar20].base = uVar8;
     (this->m_builder).m_stack[(this->m_builder).m_stackPos].cur = uVar5;
     RuntimeStructBuilder::finishHeap(pRVar2);
-    bVar8 = generateHeader(this,pIVar12,param_1,param_2);
-    if (!bVar8) {
+    bVar7 = generateHeader(this,pIVar11,result,oldResult);
+    if (!bVar7) {
       RuntimeStructBuilder::cancel(pRVar2);
-      param_1->m_contexts = 0;
-      param_1->m_numContexts = 0;
-      param_1->m_result = (ImpTome *)0x0;
-      (param_1->m_extTiles).m_offset = 0;
-      param_1->m_allocator = (Allocator *)0x0;
+      result->m_contexts = 0;
+      result->m_numContexts = 0;
+      result->m_result = (ImpTome *)0x0;
+      (result->m_extTiles).m_offset = 0;
+      result->m_allocator = (Allocator *)0x0;
       goto LAB_1429a416d;
     }
-    pAVar10 = this->m_mainAllocator;
-    (this->m_cellPortalHeads)._padding_ = (longlong)pAVar10;
-    if (pAVar10 == (Allocator *)0x0) {
-      pAVar10 = Umbra::getAllocator();
-      (this->m_cellPortalHeads)._padding_ = (longlong)pAVar10;
+    pAVar9 = this->m_mainAllocator;
+    (this->m_cellPortalHeads)._padding_ = (longlong)pAVar9;
+    if (pAVar9 == (Allocator *)0x0) {
+      pAVar9 = Umbra::getAllocator();
+      (this->m_cellPortalHeads)._padding_ = (longlong)pAVar9;
     }
-    pAVar10 = this->m_mainAllocator;
-    (this->m_extPortals)._padding_ = (longlong)pAVar10;
-    if (pAVar10 == (Allocator *)0x0) {
-      pAVar10 = Umbra::getAllocator();
-      (this->m_extPortals)._padding_ = (longlong)pAVar10;
+    pAVar9 = this->m_mainAllocator;
+    (this->m_extPortals)._padding_ = (longlong)pAVar9;
+    if (pAVar9 == (Allocator *)0x0) {
+      pAVar9 = Umbra::getAllocator();
+      (this->m_extPortals)._padding_ = (longlong)pAVar9;
     }
-    bVar8 = Array<int>::reset(&this->m_cellPortalHeads,(this->m_estimate).numMaxCells);
-    if ((bVar8) &&
-       (bVar8 = Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset
-                          (&this->m_extPortals,0x200), bVar8)) {
+    bVar7 = Array<int>::reset(&this->m_cellPortalHeads,(this->m_estimate).numMaxCells);
+    if ((bVar7) &&
+       (bVar7 = Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset
+                          (&this->m_extPortals,0x200), bVar7)) {
       Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset(&this->m_extPortals,0);
-      bVar8 = RuntimeStructBuilder::reserveHeap
+      bVar7 = RuntimeStructBuilder::reserveHeap
                         (pRVar2,(longlong)this->m_numSlots * 8 + 0x10,0x10000);
-      if (bVar8) {
-        puVar13 = RuntimeStructBuilder::allocOutput
-                            (pRVar2,&pIVar12->m_tiles,(longlong)this->m_numSlots << 3);
+      if (bVar7) {
+        puVar12 = RuntimeStructBuilder::allocOutput
+                            (pRVar2,&pIVar11->m_tiles,(longlong)this->m_numSlots << 3);
         RuntimeStructBuilder::finishHeap(pRVar2);
-        pDVar18 = (DataPtr *)0x0;
+        pDVar16 = (DataPtr *)0x0;
         this->m_connectedFaces = 0;
         this->m_prematchedFaces = 0;
-        pAVar10 = this->m_mainAllocator;
-        (this->m_emptySlotOfs)._padding_ = (longlong)pAVar10;
-        if (pAVar10 == (Allocator *)0x0) {
-          pAVar10 = Umbra::getAllocator();
-          (this->m_emptySlotOfs)._padding_ = (longlong)pAVar10;
+        pAVar9 = this->m_mainAllocator;
+        (this->m_emptySlotOfs)._padding_ = (longlong)pAVar9;
+        if (pAVar9 == (Allocator *)0x0) {
+          pAVar9 = Umbra::getAllocator();
+          (this->m_emptySlotOfs)._padding_ = (longlong)pAVar9;
         }
         local_b0._padding_ = (longlong)this->m_mainAllocator;
         local_98._padding_ = local_b0._padding_;
@@ -7408,326 +7397,326 @@ LAB_1429a416d:
         local_b0.m_data = (int *)0x0;
         local_b0.m_allocated = 0;
         local_b0.m_size = 0;
-        iVar22 = (this->m_emptyTiles).m_size;
-        lVar11 = (longlong)iVar22;
-        if ((this->m_emptySlotOfs).m_allocated < iVar22) {
-          plVar28 = (longlong *)(this->m_emptySlotOfs)._padding_;
-          if (plVar28 == (longlong *)0x0) {
+        iVar20 = (this->m_emptyTiles).m_size;
+        lVar10 = (longlong)iVar20;
+        if ((this->m_emptySlotOfs).m_allocated < iVar20) {
+          plVar25 = (longlong *)(this->m_emptySlotOfs)._padding_;
+          if (plVar25 == (longlong *)0x0) {
             _wassert(L"a",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp"
                      ,0x30);
           }
-          piVar14 = (int *)(**(code **)(*plVar28 + 8))
-                                     (plVar28,lVar11 * 4 + 0x10,
+          piVar13 = (int *)(**(code **)(*plVar25 + 8))
+                                     (plVar25,lVar10 * 4 + 0x10,
                                       "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                                      );
-          if (piVar14 == (int *)0x0) {
+          if (piVar13 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
             _CxxThrowException(local_res8,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
           }
-          *piVar14 = iVar22;
-          pDVar18 = (DataPtr *)(piVar14 + 4);
-          pDVar25 = pDVar18;
-          if (0 < iVar22) {
-            for (; lVar11 != 0; lVar11 = lVar11 + -1) {
-              pDVar25->m_offset = 0;
-              pDVar25 = pDVar25 + 1;
+          *piVar13 = iVar20;
+          pDVar16 = (DataPtr *)(piVar13 + 4);
+          pDVar23 = pDVar16;
+          if (0 < iVar20) {
+            for (; lVar10 != 0; lVar10 = lVar10 + -1) {
+              pDVar23->m_offset = 0;
+              pDVar23 = pDVar23 + 1;
             }
           }
-          (this->m_emptySlotOfs).m_allocated = iVar22;
+          (this->m_emptySlotOfs).m_allocated = iVar20;
         }
-        if (pDVar18 != (DataPtr *)0x0) {
-          pDVar25 = (this->m_emptySlotOfs).m_data;
-          if (pDVar25 != (DataPtr *)0x0) {
-            plVar28 = (longlong *)(this->m_emptySlotOfs)._padding_;
-            lVar11 = *plVar28;
-            pvVar15 = deleteArray<Umbra::DataPtr>(pDVar25);
-            (**(code **)(lVar11 + 0x10))(plVar28,pvVar15);
+        if (pDVar16 != (DataPtr *)0x0) {
+          pDVar23 = (this->m_emptySlotOfs).m_data;
+          if (pDVar23 != (DataPtr *)0x0) {
+            plVar25 = (longlong *)(this->m_emptySlotOfs)._padding_;
+            lVar10 = *plVar25;
+            pvVar14 = deleteArray<Umbra::DataPtr>(pDVar23);
+            (**(code **)(lVar10 + 0x10))(plVar25,pvVar14);
           }
-          (this->m_emptySlotOfs).m_data = pDVar18;
+          (this->m_emptySlotOfs).m_data = pDVar16;
         }
-        (this->m_emptySlotOfs).m_size = iVar22;
-        bVar8 = Array<unsigned_int>::reset(&local_98,4);
-        if ((bVar8) && (bVar8 = Array<int>::reset(&local_b0,0x10), bVar8)) {
-          iVar22 = 0;
-          EVar30 = ERROR_OUT_OF_MEMORY;
+        (this->m_emptySlotOfs).m_size = iVar20;
+        bVar7 = Array<unsigned_int>::reset(&local_98,4);
+        if ((bVar7) && (bVar7 = Array<int>::reset(&local_b0,0x10), bVar7)) {
+          iVar20 = 0;
+          EVar26 = ERROR_OUT_OF_MEMORY;
           if (0 < this->m_numSlots) {
             do {
-              piVar14 = Array<int>::operator[](&this->m_slotToIndex,iVar22);
-              iVar23 = *piVar14;
-              puVar13[0] = '\0';
-              puVar13[1] = '\0';
-              puVar13[2] = '\0';
-              puVar13[3] = '\0';
-              puVar13[4] = '\0';
-              puVar13[5] = '\0';
-              puVar13[6] = '\0';
-              puVar13[7] = '\0';
-              if ((-1 < iVar23) &&
-                 (((this->m_tiles).m_size <= iVar23 ||
-                  (pGVar16 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
-                                       (&this->m_tiles,iVar23), pGVar16->m_tile != (ImpTile *)0x0)))
+              piVar13 = Array<int>::operator[](&this->m_slotToIndex,iVar20);
+              iVar21 = *piVar13;
+              puVar12[0] = '\0';
+              puVar12[1] = '\0';
+              puVar12[2] = '\0';
+              puVar12[3] = '\0';
+              puVar12[4] = '\0';
+              puVar12[5] = '\0';
+              puVar12[6] = '\0';
+              puVar12[7] = '\0';
+              if ((-1 < iVar21) &&
+                 (((this->m_tiles).m_size <= iVar21 ||
+                  (pGVar15 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
+                                       (&this->m_tiles,iVar21), pGVar15->m_tile != (ImpTile *)0x0)))
                  ) {
                 memset((this->m_cellPortalHeads).m_data,0,
                        (longlong)(this->m_cellPortalHeads).m_size << 2);
                 Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset(&this->m_extPortals,0);
                 Array<int>::reset(&local_b0,0);
-                if (((this->m_tiles).m_size <= iVar23) ||
-                   (pGVar16 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
-                                        (&this->m_tiles,iVar23), pGVar16->m_borderMask != 0)) {
+                if (((this->m_tiles).m_size <= iVar21) ||
+                   (pGVar15 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
+                                        (&this->m_tiles,iVar21), pGVar15->m_borderMask != 0)) {
                   local_res8[0].m_offset = 0;
                   ImpTome::getBounds(local_80,&local_58);
-                  findNeighbors(this,&local_b0,&this->m_topLevelTree,0,&local_58,iVar23);
-                  pRVar7 = local_res18;
-                  generatePortals(this,iVar23,&local_b0,local_res18,(int *)local_res8);
-                  makeNeighborBitvector(this,iVar23,&local_b0,true,&local_98,pRVar7);
-                  EVar27 = EVar30;
-                  if (iVar23 < (this->m_tiles).m_size) {
-                    pGVar16 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
-                                        (&this->m_tiles,iVar23);
-                    EVar27 = (uint)(ushort)pGVar16->m_tile->m_numCellsAndClusters;
+                  findNeighbors(this,&local_b0,&this->m_topLevelTree,0,&local_58,iVar21);
+                  oldResult_00 = local_res18;
+                  generatePortals(this,iVar21,&local_b0,local_res18,(int *)local_res8);
+                  makeNeighborBitvector(this,iVar21,&local_b0,true,&local_98,oldResult_00);
+                  numCells = EVar26;
+                  if (iVar21 < (this->m_tiles).m_size) {
+                    pGVar15 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
+                                        (&this->m_tiles,iVar21);
+                    numCells = (uint)(ushort)pGVar15->m_tile->m_numCellsAndClusters;
                   }
-                  bVar8 = outputExternalPortals
-                                    (this,this->m_extTiles + iVar22,EVar27,iVar23,pRVar7,&local_98,
-                                     local_res8[0].m_offset);
-                  if (!bVar8) {
+                  bVar7 = outputExternalPortals
+                                    (this,this->m_extTiles + iVar20,numCells,iVar21,oldResult_00,
+                                     &local_98,local_res8[0].m_offset);
+                  if (!bVar7) {
                     RuntimeStructBuilder::cancel(&this->m_builder);
-                    param_1->m_contexts = 0;
-                    param_1->m_numContexts = 0;
-                    param_1->m_result = (ImpTome *)0x0;
-                    (param_1->m_extTiles).m_offset = 0;
-                    param_1->m_allocator = (Allocator *)0x0;
-                    EVar30 = this->m_errorCode;
+                    result->m_contexts = 0;
+                    result->m_numContexts = 0;
+                    result->m_result = (ImpTome *)0x0;
+                    (result->m_extTiles).m_offset = 0;
+                    result->m_allocator = (Allocator *)0x0;
+                    EVar26 = this->m_errorCode;
                     goto LAB_1429a4a5e;
                   }
                 }
                 local_res8[0].m_offset = (this->m_tiles).m_size;
-                if (iVar23 < (int)local_res8[0].m_offset) {
-                  pGVar16 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
-                                      (&this->m_tiles,iVar23);
-                  pIVar19 = pGVar16->m_tile;
+                if (iVar21 < (int)local_res8[0].m_offset) {
+                  pGVar15 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
+                                      (&this->m_tiles,iVar21);
+                  pIVar17 = pGVar15->m_tile;
                 }
                 else {
-                  pAVar17 = getAABBByIndex(this,&local_58,iVar23);
-                  pDVar18 = Array<Umbra::DataPtr>::operator[]
-                                      (&this->m_emptySlotOfs,iVar23 - local_res8[0].m_offset);
-                  pIVar19 = generateEmptyTile(this,pDVar18,pAVar17,iVar22);
+                  bounds = getAABBByIndex(this,&local_58,iVar21);
+                  pDVar16 = Array<Umbra::DataPtr>::operator[]
+                                      (&this->m_emptySlotOfs,iVar21 - local_res8[0].m_offset);
+                  pIVar17 = generateEmptyTile(this,pDVar16,bounds,iVar20);
                 }
-                *(ImpTile **)puVar13 = pIVar19;
-                if (((this->m_tiles).m_size <= iVar23) && (pIVar19 == (ImpTile *)0x0)) {
+                *(ImpTile **)puVar12 = pIVar17;
+                if (((this->m_tiles).m_size <= iVar21) && (pIVar17 == (ImpTile *)0x0)) {
                   RuntimeStructBuilder::cancel(&this->m_builder);
-                  param_1->m_contexts = 0;
-                  param_1->m_numContexts = 0;
-                  param_1->m_result = (ImpTome *)0x0;
-                  (param_1->m_extTiles).m_offset = 0;
-                  param_1->m_allocator = (Allocator *)0x0;
-                  EVar30 = this->m_errorCode;
-                  if (EVar30 == SUCCESS) {
+                  result->m_contexts = 0;
+                  result->m_numContexts = 0;
+                  result->m_result = (ImpTome *)0x0;
+                  (result->m_extTiles).m_offset = 0;
+                  result->m_allocator = (Allocator *)0x0;
+                  EVar26 = this->m_errorCode;
+                  if (EVar26 == SUCCESS) {
                     _wassert(L"getError() != TomeCollection::SUCCESS",
                              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                              ,0x40e);
-                    EVar30 = this->m_errorCode;
+                    EVar26 = this->m_errorCode;
                   }
                   goto LAB_1429a4a5e;
                 }
               }
-              iVar22 = iVar22 + 1;
-              puVar13 = puVar13 + 8;
-            } while (iVar22 < this->m_numSlots);
+              iVar20 = iVar20 + 1;
+              puVar12 = puVar12 + 8;
+            } while (iVar20 < this->m_numSlots);
           }
           Array<int>::reset(&local_b0,0);
           Array<int>::reset(&this->m_cellPortalHeads,(this->m_estimate).numMaxClusters);
           pRVar2 = &this->m_builder;
-          bVar8 = RuntimeStructBuilder::reserveHeap
+          bVar7 = RuntimeStructBuilder::reserveHeap
                             (pRVar2,(longlong)(this->m_numTomes + 1) * 8 + 0x20,0x10000);
-          pIVar12 = local_80;
-          if (bVar8) {
+          pIVar11 = local_80;
+          if (bVar7) {
             local_70 = RuntimeStructBuilder::allocOutput
                                  (pRVar2,&local_80->m_tomeClusterStarts,
                                   (longlong)this->m_numTomes * 4 + 4);
-            piVar20 = (int *)RuntimeStructBuilder::allocOutput
-                                       (pRVar2,&pIVar12->m_tomeClusterPortalStarts,
+            piVar18 = (int *)RuntimeStructBuilder::allocOutput
+                                       (pRVar2,&pIVar11->m_tomeClusterPortalStarts,
                                         (longlong)this->m_numTomes * 4 + 4);
-            local_60 = piVar20;
+            local_60 = piVar18;
             RuntimeStructBuilder::finishHeap(pRVar2);
             local_res8[0].m_offset = 0;
-            iVar23 = 0;
+            iVar21 = 0;
             local_b8 = 0;
-            iVar29 = 0;
-            iVar22 = this->m_numTomes;
-            piVar14 = piVar20;
-            if (0 < iVar22) {
-              lVar11 = 0;
-              local_68 = (longlong)local_70 - (longlong)piVar20;
+            i = 0;
+            iVar20 = this->m_numTomes;
+            piVar13 = piVar18;
+            if (0 < iVar20) {
+              lVar10 = 0;
+              local_68 = (longlong)local_70 - (longlong)piVar18;
               do {
                 memset((this->m_cellPortalHeads).m_data,0,
                        (longlong)(this->m_cellPortalHeads).m_size << 2);
                 Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset(&this->m_extPortals,0);
-                piVar14 = Array<int>::operator[](&this->m_leafStarts,iVar29);
-                iVar22 = *piVar14;
-                iVar23 = *(int *)(*(longlong *)((longlong)this->m_tomes + lVar11) + 0x90);
-                piVar14 = Array<int>::operator[](&this->m_leafStarts,iVar29);
-                if (iVar22 < *piVar14 + iVar23) {
+                piVar13 = Array<int>::operator[](&this->m_leafStarts,i);
+                iVar20 = *piVar13;
+                iVar21 = *(int *)(*(longlong *)((longlong)this->m_tomes + lVar10) + 0x90);
+                piVar13 = Array<int>::operator[](&this->m_leafStarts,i);
+                if (iVar20 < *piVar13 + iVar21) {
                   do {
-                    combineClusterPortals(this,iVar29,iVar22);
-                    iVar22 = iVar22 + 1;
-                    iVar23 = *(int *)(*(longlong *)((longlong)this->m_tomes + lVar11) + 0x90);
-                    piVar14 = Array<int>::operator[](&this->m_leafStarts,iVar29);
-                  } while (iVar22 < *piVar14 + iVar23);
+                    combineClusterPortals(this,i,iVar20);
+                    iVar20 = iVar20 + 1;
+                    iVar21 = *(int *)(*(longlong *)((longlong)this->m_tomes + lVar10) + 0x90);
+                    piVar13 = Array<int>::operator[](&this->m_leafStarts,i);
+                  } while (iVar20 < *piVar13 + iVar21);
                 }
-                outputClusterPortals(this,iVar29);
-                *(uint *)(local_68 + (longlong)piVar20) = local_res8[0].m_offset;
-                *piVar20 = local_b8;
-                local_78 = *(longlong *)(lVar11 + (longlong)this->m_tomes);
-                iVar22 = *(int *)(local_78 + 0x7c);
-                local_res8[0].m_offset = local_res8[0].m_offset + iVar22;
+                outputClusterPortals(this,i);
+                *(uint *)(local_68 + (longlong)piVar18) = local_res8[0].m_offset;
+                *piVar18 = local_b8;
+                local_78 = *(longlong *)(lVar10 + (longlong)this->m_tomes);
+                iVar20 = *(int *)(local_78 + 0x7c);
+                local_res8[0].m_offset = local_res8[0].m_offset + iVar20;
                 if (*(int *)(local_78 + 0xb4) == 0) {
-                  if (iVar22 == 0) {
-                    iVar22 = 0;
+                  if (iVar20 == 0) {
+                    iVar20 = 0;
                   }
                   else {
-                    uVar9 = *(uint *)(local_78 + 0x80);
-                    if (uVar9 == 0) {
+                    uVar8 = *(uint *)(local_78 + 0x80);
+                    if (uVar8 == 0) {
                       _wassert(L"m_base && !!m_ofs",
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                                ,0x151);
                     }
-                    if ((iVar22 + -1 < 0) || ((iVar22 <= iVar22 + -1 && (iVar22 != -1)))) {
+                    if ((iVar20 + -1 < 0) || ((iVar20 <= iVar20 + -1 && (iVar20 != -1)))) {
                       _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                                ,0x153);
                     }
-                    if (uVar9 == 0) {
+                    if (uVar8 == 0) {
                       _wassert(L"m_offset",
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                                ,0x13c);
                     }
                     auVar4 = *(undefined1 (*) [16])
-                              ((ulonglong)uVar9 + local_78 + -0x14 + (longlong)iVar22 * 0x14);
-                    iVar22 = auVar4._4_4_ + auVar4._0_4_;
+                              ((ulonglong)uVar8 + local_78 + -0x14 + (longlong)iVar20 * 0x14);
+                    iVar20 = auVar4._4_4_ + auVar4._0_4_;
                   }
                 }
                 else {
-                  iVar22 = *(int *)(local_78 + 0xb0);
-                  uVar9 = *(uint *)(local_78 + 0xb8);
-                  if (uVar9 == 0) {
+                  iVar20 = *(int *)(local_78 + 0xb0);
+                  uVar8 = *(uint *)(local_78 + 0xb8);
+                  if (uVar8 == 0) {
                     _wassert(L"m_base && !!m_ofs",
                              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                              ,0x163);
                   }
-                  if ((iVar22 < 0) || ((iVar22 + 1 <= iVar22 && (iVar22 + 1 != -1)))) {
+                  if ((iVar20 < 0) || ((iVar20 + 1 <= iVar20 && (iVar20 + 1 != -1)))) {
                     _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                              ,0x165);
                   }
-                  if (uVar9 == 0) {
+                  if (uVar8 == 0) {
                     _wassert(L"m_offset",
                              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                              ,0x13c);
                   }
-                  piVar14 = (int *)((ulonglong)uVar9 + local_78 + (longlong)iVar22 * 4);
-                  if (((ulonglong)piVar14 & 3) != 0) {
+                  piVar13 = (int *)((ulonglong)uVar8 + local_78 + (longlong)iVar20 * 4);
+                  if (((ulonglong)piVar13 & 3) != 0) {
                     _wassert(L"!((UINTPTR)src & 3)",
                              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                              ,0xc5);
                   }
-                  iVar22 = *piVar14;
+                  iVar20 = *piVar13;
                 }
-                iVar23 = local_b8 + iVar22 + (this->m_extPortals).m_size;
-                iVar29 = iVar29 + 1;
-                piVar20 = piVar20 + 1;
-                lVar11 = lVar11 + 8;
-                iVar22 = this->m_numTomes;
-                piVar14 = local_60;
-                param_1 = local_res10;
-                local_b8 = iVar23;
-              } while (iVar29 < iVar22);
+                iVar21 = local_b8 + iVar20 + (this->m_extPortals).m_size;
+                i = i + 1;
+                piVar18 = piVar18 + 1;
+                lVar10 = lVar10 + 8;
+                iVar20 = this->m_numTomes;
+                piVar13 = local_60;
+                result = local_res10;
+                local_b8 = iVar21;
+              } while (i < iVar20);
             }
-            *(uint *)(local_70 + (longlong)iVar22 * 4) = local_res8[0].m_offset;
-            piVar14[this->m_numTomes] = iVar23;
+            *(uint *)(local_70 + (longlong)iVar20 * 4) = local_res8[0].m_offset;
+            piVar13[this->m_numTomes] = iVar21;
             Array<int>::reset(&this->m_cellPortalHeads,0);
             Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::reset(&this->m_extPortals,0);
-            uVar9 = RuntimeStructBuilder::endStruct(&this->m_builder);
-            local_80->m_size = uVar9;
-            pIVar12 = RuntimeStructBuilder::finalize(&this->m_builder,this->m_resultAllocator);
-            plVar28 = (longlong *)0x0;
-            if (pIVar12 == (ImpTome *)0x0) {
-              param_1->m_contexts = 0;
-              param_1->m_numContexts = 0;
-              param_1->m_result = (ImpTome *)0x0;
-              (param_1->m_extTiles).m_offset = 0;
-              param_1->m_allocator = (Allocator *)0x0;
+            uVar8 = RuntimeStructBuilder::endStruct(&this->m_builder);
+            local_80->m_size = uVar8;
+            pIVar11 = RuntimeStructBuilder::finalize(&this->m_builder,this->m_resultAllocator);
+            plVar25 = (longlong *)0x0;
+            if (pIVar11 == (ImpTome *)0x0) {
+              result->m_contexts = 0;
+              result->m_numContexts = 0;
+              result->m_result = (ImpTome *)0x0;
+              (result->m_extTiles).m_offset = 0;
+              result->m_allocator = (Allocator *)0x0;
               this->m_errorCode = ERROR_OUT_OF_MEMORY;
             }
             else {
-              uVar9 = (pIVar12->m_tiles).m_offset;
-              plVar24 = plVar28;
-              if (uVar9 != 0) {
-                plVar24 = (longlong *)((longlong)(pIVar12->m_treeMin).v + ((ulonglong)uVar9 - 0x14))
+              uVar8 = (pIVar11->m_tiles).m_offset;
+              plVar22 = plVar25;
+              if (uVar8 != 0) {
+                plVar22 = (longlong *)((longlong)(pIVar11->m_treeMin).v + ((ulonglong)uVar8 - 0x14))
                 ;
               }
-              plVar26 = plVar28;
+              plVar24 = plVar25;
               if (0 < this->m_numSlots) {
                 do {
-                  piVar14 = Array<int>::operator[](&this->m_slotToIndex,(int)plVar26);
-                  iVar22 = (this->m_tiles).m_size;
-                  if (iVar22 <= *piVar14) {
-                    pDVar18 = Array<Umbra::DataPtr>::operator[]
-                                        (&this->m_emptySlotOfs,*piVar14 - iVar22);
-                    plVar21 = plVar28;
-                    if (pDVar18->m_offset != 0) {
-                      plVar21 = (longlong *)
-                                ((longlong)(pIVar12->m_treeMin).v +
-                                ((ulonglong)pDVar18->m_offset - 0x14));
+                  piVar13 = Array<int>::operator[](&this->m_slotToIndex,(int)plVar24);
+                  iVar20 = (this->m_tiles).m_size;
+                  if (iVar20 <= *piVar13) {
+                    pDVar16 = Array<Umbra::DataPtr>::operator[]
+                                        (&this->m_emptySlotOfs,*piVar13 - iVar20);
+                    plVar19 = plVar25;
+                    if (pDVar16->m_offset != 0) {
+                      plVar19 = (longlong *)
+                                ((longlong)(pIVar11->m_treeMin).v +
+                                ((ulonglong)pDVar16->m_offset - 0x14));
                     }
-                    *plVar24 = (longlong)plVar21;
+                    *plVar22 = (longlong)plVar19;
                   }
-                  uVar9 = (int)plVar26 + 1;
-                  plVar26 = (longlong *)(ulonglong)uVar9;
-                  plVar24 = plVar24 + 1;
-                  param_1 = local_res10;
-                } while ((int)uVar9 < this->m_numSlots);
+                  uVar8 = (int)plVar24 + 1;
+                  plVar24 = (longlong *)(ulonglong)uVar8;
+                  plVar22 = plVar22 + 1;
+                  result = local_res10;
+                } while ((int)uVar8 < this->m_numSlots);
               }
-              param_1->m_allocator = this->m_resultAllocator;
-              param_1->m_result = pIVar12;
-              param_1->m_numContexts = this->m_numTomes;
+              result->m_allocator = this->m_resultAllocator;
+              result->m_result = pIVar11;
+              result->m_numContexts = this->m_numTomes;
               if (this->m_missingMatchingData == false) {
-                EVar30 = this->m_errorCode;
+                EVar26 = this->m_errorCode;
               }
               else {
-                EVar30 = ERROR_NO_MATCHING_DATA;
+                EVar26 = ERROR_NO_MATCHING_DATA;
                 this->m_errorCode = ERROR_NO_MATCHING_DATA;
               }
             }
             goto LAB_1429a4a5e;
           }
           RuntimeStructBuilder::cancel(pRVar2);
-          param_1->m_contexts = 0;
-          param_1->m_numContexts = 0;
-          param_1->m_result = (ImpTome *)0x0;
-          (param_1->m_extTiles).m_offset = 0;
-          param_1->m_allocator = (Allocator *)0x0;
+          result->m_contexts = 0;
+          result->m_numContexts = 0;
+          result->m_result = (ImpTome *)0x0;
+          (result->m_extTiles).m_offset = 0;
+          result->m_allocator = (Allocator *)0x0;
         }
         else {
           RuntimeStructBuilder::cancel(&this->m_builder);
-          param_1->m_contexts = 0;
-          param_1->m_numContexts = 0;
-          param_1->m_result = (ImpTome *)0x0;
-          (param_1->m_extTiles).m_offset = 0;
-          param_1->m_allocator = (Allocator *)0x0;
+          result->m_contexts = 0;
+          result->m_numContexts = 0;
+          result->m_result = (ImpTome *)0x0;
+          (result->m_extTiles).m_offset = 0;
+          result->m_allocator = (Allocator *)0x0;
         }
-        EVar30 = ERROR_OUT_OF_MEMORY;
+        EVar26 = ERROR_OUT_OF_MEMORY;
         this->m_errorCode = ERROR_OUT_OF_MEMORY;
 LAB_1429a4a5e:
-        lVar11 = local_b0._padding_;
+        lVar10 = local_b0._padding_;
         if (local_b0.m_data != (int *)0x0) {
-          piVar14 = local_b0.m_data + -4;
-          if (*piVar14 < 0) {
+          piVar13 = local_b0.m_data + -4;
+          if (*piVar13 < 0) {
             _wassert(L"n >= 0",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
                      ,0x13f);
           }
-          (**(code **)((longlong)*(Allocator *)lVar11 + 0x10))(lVar11,piVar14);
+          (**(code **)((longlong)*(Allocator *)lVar10 + 0x10))(lVar10,piVar13);
         }
         local_b0.m_data = (int *)0x0;
         local_b0.m_allocated = 0;
@@ -7741,17 +7730,17 @@ LAB_1429a4a5e:
           }
           (**(code **)((longlong)*(Allocator *)local_98._padding_ + 0x10))
                     (local_98._padding_,puVar1);
-          return EVar30;
+          return EVar26;
         }
-        return EVar30;
+        return EVar26;
       }
     }
     RuntimeStructBuilder::cancel(pRVar2);
-    param_1->m_allocator = (Allocator *)0x0;
-    (param_1->m_extTiles).m_offset = 0;
-    param_1->m_result = (ImpTome *)0x0;
-    param_1->m_contexts = 0;
-    param_1->m_numContexts = 0;
+    result->m_allocator = (Allocator *)0x0;
+    (result->m_extTiles).m_offset = 0;
+    result->m_result = (ImpTome *)0x0;
+    result->m_contexts = 0;
+    result->m_numContexts = 0;
   }
   this->m_errorCode = ERROR_OUT_OF_MEMORY;
   return ERROR_OUT_OF_MEMORY;
@@ -7762,7 +7751,7 @@ LAB_1429a4a5e:
 
 ImpTile * __thiscall
 Umbra::RuntimeTomeGenerator34::generateEmptyTile
-          (RuntimeTomeGenerator34 *this,DataPtr *param_1,AABB *param_2,int param_3)
+          (RuntimeTomeGenerator34 *this,DataPtr *ptr,AABB *bounds,int slot)
 
 {
   uint uVar1;
@@ -7794,7 +7783,7 @@ Umbra::RuntimeTomeGenerator34::generateEmptyTile
              ,0x22b);
   }
   uVar1 = (this->m_builder).m_stack[(this->m_builder).m_stackPos].cur;
-  pIVar7 = (ImpTile *)RuntimeStructBuilder::allocOutput(&this->m_builder,param_1,0x60);
+  pIVar7 = (ImpTile *)RuntimeStructBuilder::allocOutput(&this->m_builder,ptr,0x60);
   iVar5 = (this->m_builder).m_stackPos;
   uVar2 = (this->m_builder).m_stack[iVar5].cur;
   iVar5 = iVar5 + 1;
@@ -7807,21 +7796,21 @@ Umbra::RuntimeTomeGenerator34::generateEmptyTile
   }
   (this->m_builder).m_stack[iVar5].base = uVar1;
   (this->m_builder).m_stack[(this->m_builder).m_stackPos].cur = uVar2;
-  *(undefined8 *)(pIVar7->m_treeMin).v = *(undefined8 *)(param_2->m_min).v;
-  (pIVar7->m_treeMin).v[2] = (param_2->m_min).v[2];
-  *(undefined8 *)(pIVar7->m_treeMax).v = *(undefined8 *)(param_2->m_max).v;
-  (pIVar7->m_treeMax).v[2] = (param_2->m_max).v[2];
+  *(undefined8 *)(pIVar7->m_treeMin).v = *(undefined8 *)(bounds->m_min).v;
+  (pIVar7->m_treeMin).v[2] = (bounds->m_min).v[2];
+  *(undefined8 *)(pIVar7->m_treeMax).v = *(undefined8 *)(bounds->m_max).v;
+  (pIVar7->m_treeMax).v[2] = (bounds->m_max).v[2];
   pIVar7->m_numCellsAndClusters = 1;
   pIVar7->m_portalExpand = 0.0;
   if (this->m_hasPerPortalExpands != false) {
-    local_res8[0] = (param_2->m_max).v[0] - (param_2->m_min).v[0];
-    local_48[0] = (param_2->m_max).v[1] - (param_2->m_min).v[1];
+    local_res8[0] = (bounds->m_max).v[0] - (bounds->m_min).v[0];
+    local_48[0] = (bounds->m_max).v[1] - (bounds->m_min).v[1];
     pfVar8 = local_res8;
     if (local_res8[0] < local_48[0]) {
       pfVar8 = local_48;
     }
     auVar3 = vmaxss_avx(ZEXT416((uint)*pfVar8),
-                        ZEXT416((uint)((param_2->m_max).v[2] - (param_2->m_min).v[2])));
+                        ZEXT416((uint)((bounds->m_max).v[2] - (bounds->m_min).v[2])));
     fVar11 = 65535.0 / auVar3._0_4_;
     (pIVar7->field9_0x44).m_coords.m_invScaleFactor = fVar11;
     (pIVar7->field9_0x44).m_coords.m_scaleFactor = 1.0 / fVar11;
@@ -7829,11 +7818,11 @@ Umbra::RuntimeTomeGenerator34::generateEmptyTile
     (pIVar7->field9_0x44).m_coords.m_tileBounds[2] = 0;
     (pIVar7->field9_0x44).m_coords.m_tileBounds[4] = 0;
     (pIVar7->field9_0x44).m_coords.m_tileBounds[1] =
-         (ushort)(int)(((param_2->m_max).v[0] - (param_2->m_min).v[0]) * fVar11);
+         (ushort)(int)(((bounds->m_max).v[0] - (bounds->m_min).v[0]) * fVar11);
     (pIVar7->field9_0x44).m_coords.m_tileBounds[3] =
-         (ushort)(int)(((param_2->m_max).v[1] - (param_2->m_min).v[1]) * fVar11);
+         (ushort)(int)(((bounds->m_max).v[1] - (bounds->m_min).v[1]) * fVar11);
     (pIVar7->field9_0x44).m_coords.m_tileBounds[5] =
-         (ushort)(int)(((param_2->m_max).v[2] - (param_2->m_min).v[2]) * fVar11);
+         (ushort)(int)(((bounds->m_max).v[2] - (bounds->m_min).v[2]) * fVar11);
   }
   (pIVar7->m_viewTree).m_nodeCount_mapWidth = 0x21;
   puVar9 = RuntimeStructBuilder::allocOutput
@@ -7894,7 +7883,7 @@ Umbra::RuntimeTomeGenerator34::generateEmptyTile
 // 1429B37B0  outputClusterPortals  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraruntimetomegenerator.cpp:1203)
 
 bool __thiscall
-Umbra::RuntimeTomeGenerator34::outputClusterPortals(RuntimeTomeGenerator34 *this,int param_1)
+Umbra::RuntimeTomeGenerator34::outputClusterPortals(RuntimeTomeGenerator34 *this,int input)
 
 {
   int iVar1;
@@ -7910,26 +7899,26 @@ Umbra::RuntimeTomeGenerator34::outputClusterPortals(RuntimeTomeGenerator34 *this
   int iVar11;
   int iVar12;
   int iVar13;
-  ulong64 uVar14;
-  ulong64 uVar15;
-  uchar *puVar16;
+  ulong64 size;
+  ulong64 size_00;
+  uchar *puVar14;
   int local_res8;
   longlong local_70;
   longlong local_68;
   
   iVar1 = (this->m_extPortals).m_size;
   if (iVar1 != 0) {
-    uVar14 = (longlong)iVar1 * 0x10;
-    uVar15 = (longlong)this->m_tomes[param_1]->m_numClusters * 8;
-    bVar6 = RuntimeStructBuilder::reserveHeap(&this->m_builder,uVar15 + 0x20 + uVar14,0x10000);
+    size = (longlong)iVar1 * 0x10;
+    size_00 = (longlong)this->m_tomes[input]->m_numClusters * 8;
+    bVar6 = RuntimeStructBuilder::reserveHeap(&this->m_builder,size_00 + 0x20 + size,0x10000);
     if (!bVar6) {
       this->m_errorCode = ERROR_OUT_OF_MEMORY;
       return false;
     }
     puVar7 = RuntimeStructBuilder::allocOutput
-                       (&this->m_builder,&this->m_tomeContexts[param_1].m_extClusters,uVar15);
+                       (&this->m_builder,&this->m_tomeContexts[input].m_extClusters,size_00);
     puVar8 = RuntimeStructBuilder::allocOutput
-                       (&this->m_builder,&this->m_tomeContexts[param_1].m_extPortals,uVar14);
+                       (&this->m_builder,&this->m_tomeContexts[input].m_extPortals,size);
     if ((this->m_builder).m_inHeap == false) {
       _wassert(L"m_inHeap",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
@@ -7939,7 +7928,7 @@ Umbra::RuntimeTomeGenerator34::outputClusterPortals(RuntimeTomeGenerator34 *this
     iVar1 = -(uint)(this->m_hasPerPortalExpands != false);
     iVar12 = 0;
     local_res8 = 0;
-    if (0 < this->m_tomes[param_1]->m_numClusters) {
+    if (0 < this->m_tomes[input]->m_numClusters) {
       local_70 = 0;
       local_68 = 0;
       iVar10 = 0;
@@ -7952,7 +7941,7 @@ Umbra::RuntimeTomeGenerator34::outputClusterPortals(RuntimeTomeGenerator34 *this
         }
         iVar13 = (this->m_cellPortalHeads).m_data[local_68];
         if (iVar13 != 0) {
-          puVar16 = puVar8 + local_70 * 0x10;
+          puVar14 = puVar8 + local_70 * 0x10;
           bVar6 = iVar13 == 0;
           do {
             if ((bVar6 || iVar13 < 0) || ((this->m_extPortals).m_size < iVar13)) {
@@ -7980,10 +7969,10 @@ Umbra::RuntimeTomeGenerator34::outputClusterPortals(RuntimeTomeGenerator34 *this
             }
             local_70 = local_70 + 1;
             iVar12 = iVar12 + 1;
-            *(ulonglong *)puVar16 = CONCAT44(pEVar9[(longlong)iVar13 + -1].idx_z,uVar2);
-            *(ulonglong *)(puVar16 + 8) =
+            *(ulonglong *)puVar14 = CONCAT44(pEVar9[(longlong)iVar13 + -1].idx_z,uVar2);
+            *(ulonglong *)(puVar14 + 8) =
                  CONCAT44(iVar3 << 0x10 | iVar5 + iVar1,iVar11 << 0x10 | iVar4 + iVar1);
-            puVar16 = puVar16 + 0x10;
+            puVar14 = puVar14 + 0x10;
             if ((iVar13 < 1) || ((this->m_extPortals).m_size < iVar13)) {
               _wassert(L"i >= 0 && i < m_size",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
@@ -7999,7 +7988,7 @@ Umbra::RuntimeTomeGenerator34::outputClusterPortals(RuntimeTomeGenerator34 *this
         *(int *)(puVar7 + local_68 * 8 + 4) = iVar11 - iVar10;
         local_68 = local_68 + 1;
         iVar10 = iVar11;
-      } while (local_res8 < this->m_tomes[param_1]->m_numClusters);
+      } while (local_res8 < this->m_tomes[input]->m_numClusters);
     }
   }
   return true;
@@ -8010,8 +7999,8 @@ Umbra::RuntimeTomeGenerator34::outputClusterPortals(RuntimeTomeGenerator34 *this
 
 void __thiscall
 Umbra::RuntimeTomeGenerator34::makeNeighborBitvector
-          (RuntimeTomeGenerator34 *this,int param_1,Array<int> *param_2,bool param_3,
-          Array<unsigned_int> *param_4,Result *param_5)
+          (RuntimeTomeGenerator34 *this,int index,Array<int> *neighbors,bool doHierarchy,
+          Array<unsigned_int> *bitmap,Result *oldResult)
 
 {
   uint uVar1;
@@ -8026,15 +8015,15 @@ Umbra::RuntimeTomeGenerator34::makeNeighborBitvector
   longlong local_58;
   longlong local_48;
   
-  Array<unsigned_int>::reset(param_4,0);
-  if ((param_2->m_size != 0) && ((this->m_newOldTileMap).m_size != 0)) {
-    if (param_5 == (Result *)0x0) {
+  Array<unsigned_int>::reset(bitmap,0);
+  if ((neighbors->m_size != 0) && ((this->m_newOldTileMap).m_size != 0)) {
+    if (oldResult == (Result *)0x0) {
       _wassert(L"oldResult",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                ,0x4f2);
     }
-    pIVar3 = param_5->m_result;
-    iVar5 = mapIndexToSlot(this,param_1);
+    pIVar3 = oldResult->m_result;
+    iVar5 = mapIndexToSlot(this,index);
     if ((iVar5 < 0) || ((this->m_newOldTileMap).m_size <= iVar5)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
@@ -8042,7 +8031,7 @@ Umbra::RuntimeTomeGenerator34::makeNeighborBitvector
     }
     iVar9 = 0;
     iVar5 = (this->m_newOldTileMap).m_data[iVar5];
-    uVar1 = (param_5->m_extTiles).m_offset;
+    uVar1 = (oldResult->m_extTiles).m_offset;
     if (uVar1 == 0) {
       local_58 = 0;
     }
@@ -8050,10 +8039,10 @@ Umbra::RuntimeTomeGenerator34::makeNeighborBitvector
       local_58 = (longlong)(pIVar3->m_treeMin).v + ((ulonglong)uVar1 - 0x14);
     }
     Array<unsigned_int>::update
-              (param_4,((pIVar3->m_tileTree).m_nodeCount_mapWidth >> 5) + 0x1f >> 5,true,false,false
-              );
-    memset(param_4->m_data,0,(longlong)(param_4->m_size << 2));
-    iVar6 = param_2->m_size;
+              (bitmap,((pIVar3->m_tileTree).m_nodeCount_mapWidth >> 5) + 0x1f >> 5,true,false,false)
+    ;
+    memset(bitmap->m_data,0,(longlong)(bitmap->m_size << 2));
+    iVar6 = neighbors->m_size;
     if (0 < iVar6) {
       local_48 = 0;
       do {
@@ -8061,15 +8050,15 @@ Umbra::RuntimeTomeGenerator34::makeNeighborBitvector
           _wassert(L"i >= 0 && i < m_size",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                    ,0xb2);
-          iVar6 = param_2->m_size;
+          iVar6 = neighbors->m_size;
         }
-        piVar8 = param_2->m_data;
+        piVar8 = neighbors->m_data;
         iVar7 = piVar8[local_48];
         if ((local_48 < 0) || (iVar6 <= iVar9)) {
           _wassert(L"i >= 0 && i < m_size",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                    ,0xb2);
-          piVar8 = param_2->m_data;
+          piVar8 = neighbors->m_data;
         }
         iVar6 = piVar8[local_48];
         if ((iVar6 < 0) || ((this->m_slotToIndex).m_size <= iVar6)) {
@@ -8137,9 +8126,9 @@ LAB_1429b0115:
                        ,0x50e);
             }
           }
-          param_4->m_data[(longlong)iVar7 >> 5] =
-               param_4->m_data[(longlong)iVar7 >> 5] | 1 << ((byte)iVar7 & 0x1f);
-          if ((param_3) && (iVar6 < (this->m_tiles).m_size)) {
+          bitmap->m_data[(longlong)iVar7 >> 5] =
+               bitmap->m_data[(longlong)iVar7 >> 5] | 1 << ((byte)iVar7 & 0x1f);
+          if ((doHierarchy) && (iVar6 < (this->m_tiles).m_size)) {
             for (iVar6 = getParentTile(this,iVar6); iVar6 != -1;
                 iVar6 = (this->m_tiles).m_data[iVar6].m_parentTile) {
               iVar7 = mapIndexToSlot(this,iVar6);
@@ -8155,8 +8144,8 @@ LAB_1429b0115:
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                          ,0x51a);
               }
-              param_4->m_data[(longlong)iVar7 >> 5] =
-                   param_4->m_data[(longlong)iVar7 >> 5] | 1 << ((byte)iVar7 & 0x1f);
+              bitmap->m_data[(longlong)iVar7 >> 5] =
+                   bitmap->m_data[(longlong)iVar7 >> 5] | 1 << ((byte)iVar7 & 0x1f);
               if ((iVar6 < 0) || ((this->m_tiles).m_size <= iVar6)) {
                 _wassert(L"i >= 0 && i < m_size",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
@@ -8166,7 +8155,7 @@ LAB_1429b0115:
           }
         }
         iVar9 = iVar9 + 1;
-        iVar6 = param_2->m_size;
+        iVar6 = neighbors->m_size;
         local_48 = local_48 + 1;
       } while (iVar9 < iVar6);
     }
@@ -8182,45 +8171,45 @@ LAB_1429b0115:
 
 bool __thiscall
 Umbra::RuntimeTomeGenerator34::outputExternalPortals
-          (RuntimeTomeGenerator34 *this,ExtTile *param_1,int param_2,int param_3,Result *param_4,
-          Array<unsigned_int> *param_5,int param_6)
+          (RuntimeTomeGenerator34 *this,ExtTile *tile,int numCells,int tileIdx,Result *oldResult,
+          Array<unsigned_int> *bitmap,int bitmapFaces)
 
 {
-  ulong64 uVar1;
-  undefined1 auVar2 [32];
-  int iVar3;
-  Allocator AVar4;
-  GeneratorTile *pGVar5;
-  ImpTile *pIVar6;
+  ulong64 size;
+  undefined1 auVar1 [32];
+  int iVar2;
+  Allocator AVar3;
+  GeneratorTile *pGVar4;
+  ImpTile *pIVar5;
+  undefined8 uVar6;
   undefined8 uVar7;
-  undefined8 uVar8;
-  Portal PVar9;
-  ExtTile *pEVar10;
-  ulonglong uVar11;
+  Portal PVar8;
+  ExtTile *pEVar9;
+  ulonglong uVar10;
+  Portal *pPVar11;
   Portal *pPVar12;
-  Portal *pPVar13;
-  bool bVar14;
+  bool bVar13;
+  int iVar14;
   int iVar15;
-  int iVar16;
-  Allocator *pAVar17;
-  undefined4 *puVar18;
-  undefined8 *puVar19;
-  int *piVar20;
-  void *pvVar21;
-  uint *puVar22;
+  Allocator *pAVar16;
+  undefined4 *puVar17;
+  undefined8 *puVar18;
+  int *piVar19;
+  void *pvVar20;
+  uint *puVar21;
+  Portal *pPVar22;
   Portal *pPVar23;
-  Portal *pPVar24;
-  uint uVar25;
-  longlong lVar26;
-  ExternalPortal *pEVar27;
-  uint uVar28;
-  ulonglong uVar29;
-  Portal *pPVar30;
-  Allocator *pAVar31;
+  uint uVar24;
+  longlong lVar25;
+  ExternalPortal *pEVar26;
+  uint uVar27;
+  ulonglong uVar28;
+  Portal *pPVar29;
+  Allocator *pAVar30;
+  int iVar31;
   int iVar32;
-  int iVar33;
-  ulonglong uVar34;
-  char cVar35;
+  ulonglong uVar33;
+  char cVar34;
   undefined1 auStack_1a8 [32];
   char local_178 [4];
   int local_174;
@@ -8262,415 +8251,415 @@ Umbra::RuntimeTomeGenerator34::outputExternalPortals
   
   local_80 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStack_1a8;
-  local_16c = param_3;
-  local_118 = param_1;
-  iVar15 = mapIndexToSlot(this,param_3);
-  pAVar17 = this->m_mainAllocator;
-  if (pAVar17 == (Allocator *)0x0) {
-    local_d0 = pAVar17;
-    local_b8 = pAVar17;
-    pAVar17 = Umbra::getAllocator();
+  local_16c = tileIdx;
+  local_118 = tile;
+  iVar14 = mapIndexToSlot(this,tileIdx);
+  pAVar16 = this->m_mainAllocator;
+  if (pAVar16 == (Allocator *)0x0) {
+    local_d0 = pAVar16;
+    local_b8 = pAVar16;
+    pAVar16 = Umbra::getAllocator();
   }
   local_a8 = 0;
-  local_d0 = pAVar17;
-  local_b8 = pAVar17;
-  if (pAVar17 == (Allocator *)0x0) {
+  local_d0 = pAVar16;
+  local_b8 = pAVar16;
+  if (pAVar16 == (Allocator *)0x0) {
     _wassert(L"a",L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp"
              ,0x30);
   }
-  puVar18 = (undefined4 *)
-            (**(code **)((longlong)*pAVar17 + 8))
-                      (pAVar17,0x210,
+  puVar17 = (undefined4 *)
+            (**(code **)((longlong)*pAVar16 + 8))
+                      (pAVar16,0x210,
                        "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                       );
-  if (puVar18 == (undefined4 *)0x0) {
+  if (puVar17 == (undefined4 *)0x0) {
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_178,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
   }
-  *puVar18 = 0x20;
-  puVar19 = (undefined8 *)(puVar18 + 6);
-  lVar26 = 0x20;
+  *puVar17 = 0x20;
+  puVar18 = (undefined8 *)(puVar17 + 6);
+  lVar25 = 0x20;
   do {
-    puVar19[-1] = 0;
-    *puVar19 = 0;
-    puVar19 = puVar19 + 2;
-    lVar26 = lVar26 + -1;
-  } while (lVar26 != 0);
+    puVar18[-1] = 0;
+    *puVar18 = 0;
+    puVar18 = puVar18 + 2;
+    lVar25 = lVar25 + -1;
+  } while (lVar25 != 0);
   local_b0 = (undefined4 *)0x0;
-  if (puVar18 + 4 != (undefined4 *)0x0) {
-    local_b0 = puVar18 + 4;
+  if (puVar17 + 4 != (undefined4 *)0x0) {
+    local_b0 = puVar17 + 4;
   }
   local_a8 = 0x2000000020;
-  iVar32 = -1;
+  iVar31 = -1;
   local_e8 = (ImpTome *)0x0;
   local_108 = 0;
   local_120 = 0;
   local_140 = 0;
   local_88 = local_b0;
-  if (param_6 != 0) {
-    if (param_4 == (Result *)0x0) {
+  if (bitmapFaces != 0) {
+    if (oldResult == (Result *)0x0) {
       _wassert(L"oldResult",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                ,0x52f);
     }
-    if ((iVar15 < 0) || ((this->m_newOldTileMap).m_size <= iVar15)) {
+    if ((iVar14 < 0) || ((this->m_newOldTileMap).m_size <= iVar14)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
     }
-    iVar32 = (this->m_newOldTileMap).m_data[iVar15];
-    local_e8 = param_4->m_result;
-    uVar28 = (param_4->m_extTiles).m_offset;
-    if (uVar28 == 0) {
+    iVar31 = (this->m_newOldTileMap).m_data[iVar14];
+    local_e8 = oldResult->m_result;
+    uVar27 = (oldResult->m_extTiles).m_offset;
+    if (uVar27 == 0) {
       local_108 = 0;
     }
     else {
-      local_108 = (longlong)(local_e8->m_treeMin).v + ((ulonglong)uVar28 - 0x14);
+      local_108 = (longlong)(local_e8->m_treeMin).v + ((ulonglong)uVar27 - 0x14);
     }
-    uVar28 = *(uint *)((longlong)iVar32 * 0x20 + 8 + local_108);
-    if (uVar28 == 0) {
+    uVar27 = *(uint *)((longlong)iVar31 * 0x20 + 8 + local_108);
+    if (uVar27 == 0) {
       local_120 = 0;
     }
     else {
-      local_120 = (longlong)(local_e8->m_treeMin).v + ((ulonglong)uVar28 - 0x14);
+      local_120 = (longlong)(local_e8->m_treeMin).v + ((ulonglong)uVar27 - 0x14);
     }
-    if ((this->m_tiles).m_size <= param_3) {
-      local_140 = *(uint *)((longlong)iVar32 * 0x20 + 4 + local_108) & local_118->m_exitPortalMask;
+    if ((this->m_tiles).m_size <= tileIdx) {
+      local_140 = *(uint *)((longlong)iVar31 * 0x20 + 4 + local_108) & local_118->m_exitPortalMask;
     }
   }
-  pEVar10 = local_118;
-  if (((this->m_extPortals).m_size == 0) && (param_6 == 0)) {
-    bVar14 = true;
+  pEVar9 = local_118;
+  if (((this->m_extPortals).m_size == 0) && (bitmapFaces == 0)) {
+    bVar13 = true;
   }
   else {
-    uVar1 = (longlong)param_2 * 8;
-    local_e0 = (longlong)param_2;
-    bVar14 = RuntimeStructBuilder::reserveHeap(&this->m_builder,uVar1 + 0x10,0x10000);
-    if (bVar14) {
+    size = (longlong)numCells * 8;
+    local_e0 = (longlong)numCells;
+    bVar13 = RuntimeStructBuilder::reserveHeap(&this->m_builder,size + 0x10,0x10000);
+    if (bVar13) {
       local_f0 = (ExtCellNode *)
-                 RuntimeStructBuilder::allocOutput(&this->m_builder,&pEVar10->m_extCells,uVar1);
-      pAVar17 = this->m_mainAllocator;
-      iVar15 = (this->m_extPortals).m_size;
-      uVar34 = (ulonglong)iVar15;
-      if (pAVar17 == (Allocator *)0x0) {
-        local_160 = pAVar17;
-        local_158._padding_ = (longlong)pAVar17;
-        pAVar17 = Umbra::getAllocator();
+                 RuntimeStructBuilder::allocOutput(&this->m_builder,&pEVar9->m_extCells,size);
+      pAVar16 = this->m_mainAllocator;
+      iVar14 = (this->m_extPortals).m_size;
+      uVar33 = (ulonglong)iVar14;
+      if (pAVar16 == (Allocator *)0x0) {
+        local_160 = pAVar16;
+        local_158._padding_ = (longlong)pAVar16;
+        pAVar16 = Umbra::getAllocator();
       }
       local_158.m_allocated = 0;
       local_158.m_size = 0;
-      pPVar30 = (Portal *)0x0;
-      uVar29 = 0;
-      local_160 = pAVar17;
-      local_158._padding_ = (longlong)pAVar17;
-      if (0 < iVar15) {
-        if (pAVar17 == (Allocator *)0x0) {
+      pPVar29 = (Portal *)0x0;
+      uVar28 = 0;
+      local_160 = pAVar16;
+      local_158._padding_ = (longlong)pAVar16;
+      if (0 < iVar14) {
+        if (pAVar16 == (Allocator *)0x0) {
           _wassert(L"a",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp"
                    ,0x30);
         }
-        piVar20 = (int *)(**(code **)((longlong)*pAVar17 + 8))
-                                   (pAVar17,(uVar34 + 1) * 0x10,
+        piVar19 = (int *)(**(code **)((longlong)*pAVar16 + 8))
+                                   (pAVar16,(uVar33 + 1) * 0x10,
                                     "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                                    );
-        if (piVar20 == (int *)0x0) {
+        if (piVar19 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
           _CxxThrowException(local_170,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
         }
-        *piVar20 = iVar15;
-        pPVar30 = (Portal *)(piVar20 + 4);
-        if (0 < iVar15) {
-          piVar20 = piVar20 + 6;
-          uVar29 = uVar34;
+        *piVar19 = iVar14;
+        pPVar29 = (Portal *)(piVar19 + 4);
+        if (0 < iVar14) {
+          piVar19 = piVar19 + 6;
+          uVar28 = uVar33;
           do {
-            piVar20[-2] = 0;
-            piVar20[-1] = 0;
-            piVar20[0] = 0;
-            piVar20[1] = 0;
-            piVar20 = piVar20 + 4;
-            uVar29 = uVar29 - 1;
-          } while (uVar29 != 0);
+            piVar19[-2] = 0;
+            piVar19[-1] = 0;
+            piVar19[0] = 0;
+            piVar19[1] = 0;
+            piVar19 = piVar19 + 4;
+            uVar28 = uVar28 - 1;
+          } while (uVar28 != 0);
         }
-        local_158.m_allocated = iVar15;
-        uVar29 = uVar34;
+        local_158.m_allocated = iVar14;
+        uVar28 = uVar33;
       }
-      if ((int)uVar29 < iVar15) {
+      if ((int)uVar28 < iVar14) {
         _wassert(L"m_allocated >= size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xc9);
       }
-      pAVar17 = local_160;
-      pPVar24 = (Portal *)0x0;
-      if (pPVar30 != (Portal *)0x0) {
-        pPVar24 = pPVar30;
+      pAVar16 = local_160;
+      pPVar23 = (Portal *)0x0;
+      if (pPVar29 != (Portal *)0x0) {
+        pPVar23 = pPVar29;
       }
-      pPVar30 = pPVar24;
-      pPVar12 = pPVar24;
-      pPVar13 = pPVar24;
-      if ((int)uVar29 < 0) {
-        local_158.m_data = pPVar24;
-        local_138 = pPVar24;
-        local_158.m_size = iVar15;
+      pPVar29 = pPVar23;
+      pPVar11 = pPVar23;
+      pPVar12 = pPVar23;
+      if ((int)uVar28 < 0) {
+        local_158.m_data = pPVar23;
+        local_138 = pPVar23;
+        local_158.m_size = iVar14;
         if (local_160 == (Allocator *)0x0) {
           _wassert(L"a",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp"
                    ,0x30);
         }
-        puVar18 = (undefined4 *)
-                  (**(code **)((longlong)*pAVar17 + 8))
-                            (pAVar17,0x10,
+        puVar17 = (undefined4 *)
+                  (**(code **)((longlong)*pAVar16 + 8))
+                            (pAVar16,0x10,
                              "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                             );
-        if (puVar18 == (undefined4 *)0x0) {
+        if (puVar17 == (undefined4 *)0x0) {
                     /* WARNING: Subroutine does not return */
           _CxxThrowException(local_178,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
         }
-        *puVar18 = 0;
-        pPVar23 = (Portal *)(puVar18 + 4);
-        uVar29 = 0;
+        *puVar17 = 0;
+        pPVar22 = (Portal *)(puVar17 + 4);
+        uVar28 = 0;
         local_158.m_allocated = 0;
-        pPVar12 = local_158.m_data;
-        pPVar13 = local_138;
-        if ((pPVar23 != (Portal *)0x0) &&
-           (pPVar30 = pPVar23, pPVar12 = pPVar23, pPVar13 = pPVar23, pPVar24 != (Portal *)0x0)) {
-          AVar4 = *pAVar17;
-          pvVar21 = deleteArray<Umbra::Portal>(pPVar24);
-          (**(code **)((longlong)AVar4 + 0x10))(pAVar17,pvVar21);
+        pPVar11 = local_158.m_data;
+        pPVar12 = local_138;
+        if ((pPVar22 != (Portal *)0x0) &&
+           (pPVar29 = pPVar22, pPVar11 = pPVar22, pPVar12 = pPVar22, pPVar23 != (Portal *)0x0)) {
+          AVar3 = *pAVar16;
+          pvVar20 = deleteArray<Umbra::Portal>(pPVar23);
+          (**(code **)((longlong)AVar3 + 0x10))(pAVar16,pvVar20);
         }
       }
-      local_138 = pPVar13;
-      local_158.m_data = pPVar12;
-      iVar15 = 0;
+      local_138 = pPVar12;
+      local_158.m_data = pPVar11;
+      iVar14 = 0;
       local_158.m_size = 0;
       local_110 = -(uint)(this->m_hasPerPortalExpands != false);
       local_174 = 0;
       if (0 < local_e0) {
-        uVar34 = (ulonglong)(int)local_16c;
-        local_d8 = (longlong)iVar32;
+        uVar33 = (ulonglong)(int)local_16c;
+        local_d8 = (longlong)iVar31;
         local_130 = 0;
         local_178[0] = local_120 != 0;
         local_100 = 0;
         local_f8 = (int *)(local_120 + 4);
         local_98 = (longlong)local_f0 - local_120;
         local_a0 = local_98 + -4;
-        iVar15 = 0;
-        local_90 = uVar34;
+        iVar14 = 0;
+        local_90 = uVar33;
         do {
-          uVar11 = local_90;
-          cVar35 = local_178[0];
-          local_10c = iVar15;
+          uVar10 = local_90;
+          cVar34 = local_178[0];
+          local_10c = iVar14;
           if (local_120 != 0) {
-            iVar32 = (this->m_tiles).m_size;
-            if (((int)uVar34 < iVar32) && (param_6 != 0)) {
-              if (((longlong)local_90 < 0) || (iVar32 <= (int)uVar34)) {
+            iVar31 = (this->m_tiles).m_size;
+            if (((int)uVar33 < iVar31) && (bitmapFaces != 0)) {
+              if (((longlong)local_90 < 0) || (iVar31 <= (int)uVar33)) {
                 _wassert(L"i >= 0 && i < m_size",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                          ,0xb3);
               }
-              pGVar5 = (this->m_tiles).m_data;
-              local_128 = pGVar5 + uVar11;
-              pIVar6 = pGVar5[uVar11].m_tile;
-              iVar32 = pIVar6->m_numCellsAndClusters;
-              uVar28 = (pIVar6->m_cells).m_offset;
-              if (uVar28 == 0) {
+              pGVar4 = (this->m_tiles).m_data;
+              local_128 = pGVar4 + uVar10;
+              pIVar5 = pGVar4[uVar10].m_tile;
+              iVar31 = pIVar5->m_numCellsAndClusters;
+              uVar27 = (pIVar5->m_cells).m_offset;
+              if (uVar27 == 0) {
                 _wassert(L"m_base && !!m_ofs",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x151);
               }
-              if ((local_130 < 0) || ((int)(uint)(ushort)iVar32 <= local_174)) {
+              if ((local_130 < 0) || ((int)(uint)(ushort)iVar31 <= local_174)) {
                 _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x153);
               }
-              if (uVar28 == 0) {
+              if (uVar27 == 0) {
                 _wassert(L"m_offset",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
                          ,0x13c);
               }
-              auVar2 = *(undefined1 (*) [32])
-                        ((longlong)(pIVar6->m_treeMin).v + local_100 + (ulonglong)uVar28);
+              auVar1 = *(undefined1 (*) [32])
+                        ((longlong)(pIVar5->m_treeMin).v + local_100 + (ulonglong)uVar27);
               local_58 = *(uint *)((longlong)
-                                   &(((SerializedTreeData *)(&pIVar6->m_treeMax + 1))->m_map).
-                                    m_offset + local_100 + (ulonglong)uVar28);
-              cVar35 = (param_6 &
+                                   &(((SerializedTreeData *)(&pIVar5->m_treeMax + 1))->m_map).
+                                    m_offset + local_100 + (ulonglong)uVar27);
+              cVar34 = (bitmapFaces &
                        ((int)(((local_128->m_inner).m_max.k - (local_58 & 0xffff)) + -1) >> 0x1f &
                         0x20U | (int)(((local_128->m_inner).m_max.j - (local_58 >> 0x10)) + -1) >>
                                 0x1f & 8U |
-                                (int)(((uint)auVar2._30_2_ - (local_128->m_inner).m_min.k) + -1) >>
+                                (int)(((uint)auVar1._30_2_ - (local_128->m_inner).m_min.k) + -1) >>
                                 0x1f & 0x10U |
-                                (int)(((uint)auVar2._24_2_ - (local_128->m_inner).m_min.j) + -1) >>
+                                (int)(((uint)auVar1._24_2_ - (local_128->m_inner).m_min.j) + -1) >>
                                 0x1f & 4U |
-                                (int)(((auVar2._24_4_ >> 0x10) - (local_128->m_inner).m_min.i) + -1)
+                                (int)(((auVar1._24_4_ >> 0x10) - (local_128->m_inner).m_min.i) + -1)
                                 >> 0x1f & 1U |
-                                (int)(((local_128->m_inner).m_max.i - (auVar2._28_4_ & 0xffff)) + -1
+                                (int)(((local_128->m_inner).m_max.i - (auVar1._28_4_ & 0xffff)) + -1
                                      ) >> 0x1f & 2U)) != 0;
             }
           }
-          piVar20 = local_f8;
-          if (cVar35 != '\0') {
-            uVar28 = local_f8[-1] * 0x10 + *(int *)(local_d8 * 0x20 + 0xc + local_108);
-            if (uVar28 == 0) {
-              pPVar30 = (Portal *)0x0;
+          piVar19 = local_f8;
+          if (cVar34 != '\0') {
+            uVar27 = local_f8[-1] * 0x10 + *(int *)(local_d8 * 0x20 + 0xc + local_108);
+            if (uVar27 == 0) {
+              pPVar29 = (Portal *)0x0;
             }
             else {
-              pPVar30 = (Portal *)((longlong)(local_e8->m_treeMin).v + ((ulonglong)uVar28 - 0x14));
+              pPVar29 = (Portal *)((longlong)(local_e8->m_treeMin).v + ((ulonglong)uVar27 - 0x14));
             }
-            bVar14 = Array<Umbra::Portal>::update(&local_158,*local_f8 + iVar15,true,false,false);
-            if (!bVar14) {
+            bVar13 = Array<Umbra::Portal>::update(&local_158,*local_f8 + iVar14,true,false,false);
+            if (!bVar13) {
               this->m_errorCode = ERROR_OUT_OF_MEMORY;
-              bVar14 = false;
-              pAVar31 = (Allocator *)local_158._padding_;
-              pPVar30 = local_158.m_data;
+              bVar13 = false;
+              pAVar30 = (Allocator *)local_158._padding_;
+              pPVar29 = local_158.m_data;
               goto LAB_1429b47ed;
             }
-            pPVar24 = local_158.m_data + iVar15;
-            iVar32 = 0;
-            if (0 < *piVar20) {
+            pPVar23 = local_158.m_data + iVar14;
+            iVar31 = 0;
+            if (0 < *piVar19) {
               do {
-                uVar28 = pPVar30->link;
-                if ((uVar28 >> 0x1c & 1) == 0) {
-                  if ((uVar28 & 0x12000000) != 0) {
+                uVar27 = pPVar29->link;
+                if ((uVar27 >> 0x1c & 1) == 0) {
+                  if ((uVar27 & 0x12000000) != 0) {
                     _wassert(L"!isOutside() && !checkBit(IS_TILE_INTERNAL_SHIFT)",
                              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbratomeprivate.hpp"
                              ,0x18b);
-                    uVar28 = pPVar30->link;
+                    uVar27 = pPVar29->link;
                   }
-                  uVar25 = uVar28 & 0x1ffffff;
-                  if ((param_5->m_data[uVar25 >> 5] >> (uVar28 & 0x1f) & 1) != 0) {
-                    *pPVar24 = *pPVar30;
-                    if ((this->m_oldNewTileMap).m_size <= (int)uVar25) {
+                  uVar24 = uVar27 & 0x1ffffff;
+                  if ((bitmap->m_data[uVar24 >> 5] >> (uVar27 & 0x1f) & 1) != 0) {
+                    *pPVar23 = *pPVar29;
+                    if ((this->m_oldNewTileMap).m_size <= (int)uVar24) {
                       _wassert(L"i >= 0 && i < m_size",
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                                ,0xb3);
                     }
-                    pPVar24->link =
-                         pPVar24->link & 0xfc000000 | (this->m_oldNewTileMap).m_data[uVar25];
+                    pPVar23->link =
+                         pPVar23->link & 0xfc000000 | (this->m_oldNewTileMap).m_data[uVar24];
                     goto LAB_1429b429e;
                   }
 LAB_1429b42a5:
-                  pPVar30 = pPVar30 + 1;
+                  pPVar29 = pPVar29 + 1;
                 }
-                else if ((local_140 >> (uVar28 >> 0x1d) & 1) != 0) {
-                  *pPVar24 = *pPVar30;
+                else if ((local_140 >> (uVar27 >> 0x1d) & 1) != 0) {
+                  *pPVar23 = *pPVar29;
 LAB_1429b429e:
-                  pPVar24 = pPVar24 + 1;
-                  iVar15 = iVar15 + 1;
+                  pPVar23 = pPVar23 + 1;
+                  iVar14 = iVar14 + 1;
                   goto LAB_1429b42a5;
                 }
-                iVar32 = iVar32 + 1;
-              } while (iVar32 < *piVar20);
+                iVar31 = iVar31 + 1;
+              } while (iVar31 < *piVar19);
             }
-            Array<Umbra::Portal>::update(&local_158,iVar15,true,false,false);
-            uVar29 = local_158._16_8_ & 0xffffffff;
+            Array<Umbra::Portal>::update(&local_158,iVar14,true,false,false);
+            uVar28 = local_158._16_8_ & 0xffffffff;
             local_138 = local_158.m_data;
             local_160 = (Allocator *)local_158._padding_;
-            pPVar30 = local_158.m_data;
-            iVar15 = local_158.m_size;
+            pPVar29 = local_158.m_data;
+            iVar14 = local_158.m_size;
           }
-          lVar26 = local_130;
+          lVar25 = local_130;
           if ((local_130 < 0) || ((this->m_cellPortalHeads).m_size <= local_174)) {
             _wassert(L"i >= 0 && i < m_size",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                      ,0xb3);
           }
-          iVar32 = (this->m_cellPortalHeads).m_data[lVar26];
-          while (iVar32 != 0) {
-            if ((iVar32 < 1) || ((this->m_extPortals).m_size < iVar32)) {
+          iVar31 = (this->m_cellPortalHeads).m_data[lVar25];
+          while (iVar31 != 0) {
+            if ((iVar31 < 1) || ((this->m_extPortals).m_size < iVar31)) {
               _wassert(L"i >= 0 && i < m_size",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                        ,0xb3);
             }
-            local_128 = (GeneratorTile *)((longlong)iVar32 * 0x1c + -0x1c);
-            pEVar27 = (this->m_extPortals).m_data;
-            local_c8 = pEVar27[(longlong)iVar32 + -1].link;
-            if ((iVar32 < 1) || ((this->m_extPortals).m_size < iVar32)) {
+            local_128 = (GeneratorTile *)((longlong)iVar31 * 0x1c + -0x1c);
+            pEVar26 = (this->m_extPortals).m_data;
+            local_c8 = pEVar26[(longlong)iVar31 + -1].link;
+            if ((iVar31 < 1) || ((this->m_extPortals).m_size < iVar31)) {
               _wassert(L"i >= 0 && i < m_size",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                        ,0xb3);
-              pEVar27 = (this->m_extPortals).m_data;
+              pEVar26 = (this->m_extPortals).m_data;
             }
-            iVar33 = *(int *)((longlong)&local_128->m_tile + (longlong)&(pEVar27->rect).m_min);
-            iVar16 = *(int *)((longlong)&(pEVar27->rect).m_min.j + (longlong)local_128);
-            iVar3 = *(int *)((longlong)&local_128->m_tile + (longlong)&(pEVar27->rect).m_max.i);
-            local_168 = *(int *)((longlong)&(pEVar27->rect).m_max.j + (longlong)local_128);
-            if ((iVar32 < 1) || ((this->m_extPortals).m_size < iVar32)) {
+            iVar32 = *(int *)((longlong)&local_128->m_tile + (longlong)&(pEVar26->rect).m_min);
+            iVar15 = *(int *)((longlong)&(pEVar26->rect).m_min.j + (longlong)local_128);
+            iVar2 = *(int *)((longlong)&local_128->m_tile + (longlong)&(pEVar26->rect).m_max.i);
+            local_168 = *(int *)((longlong)&(pEVar26->rect).m_max.j + (longlong)local_128);
+            if ((iVar31 < 1) || ((this->m_extPortals).m_size < iVar31)) {
               _wassert(L"i >= 0 && i < m_size",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                        ,0xb3);
-              pEVar27 = (this->m_extPortals).m_data;
+              pEVar26 = (this->m_extPortals).m_data;
             }
-            pAVar17 = local_160;
-            uStack_c4 = *(undefined4 *)((longlong)&pEVar27->idx_z + (longlong)local_128);
-            uStack_c0 = iVar33 << 0x10 | local_110 + iVar3;
-            uStack_bc = local_168 + local_110 | iVar16 << 0x10;
-            iVar33 = iVar15 + 1;
-            pPVar30 = (Portal *)0x0;
-            local_168 = iVar15;
-            if ((int)uVar29 < iVar33) {
-              uVar28 = iVar33 * 2;
-              if (iVar33 * 2 < 0x11) {
-                uVar28 = 0x10;
+            pAVar16 = local_160;
+            uStack_c4 = *(undefined4 *)((longlong)&pEVar26->idx_z + (longlong)local_128);
+            uStack_c0 = iVar32 << 0x10 | local_110 + iVar2;
+            uStack_bc = local_168 + local_110 | iVar15 << 0x10;
+            iVar32 = iVar14 + 1;
+            pPVar29 = (Portal *)0x0;
+            local_168 = iVar14;
+            if ((int)uVar28 < iVar32) {
+              uVar27 = iVar32 * 2;
+              if (iVar32 * 2 < 0x11) {
+                uVar27 = 0x10;
               }
-              uVar29 = (ulonglong)uVar28;
+              uVar28 = (ulonglong)uVar27;
               if (local_160 == (Allocator *)0x0) {
                 _wassert(L"a",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp"
                          ,0x30);
               }
-              lVar26 = (longlong)(int)uVar28;
-              puVar22 = (uint *)(**(code **)((longlong)*pAVar17 + 8))
-                                          (pAVar17,(lVar26 + 1) * 0x10,
+              lVar25 = (longlong)(int)uVar27;
+              puVar21 = (uint *)(**(code **)((longlong)*pAVar16 + 8))
+                                          (pAVar16,(lVar25 + 1) * 0x10,
                                            "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                                           );
-              if (puVar22 == (uint *)0x0) {
+              if (puVar21 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
                 _CxxThrowException(local_178,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
               }
-              *puVar22 = uVar28;
-              pPVar30 = (Portal *)(puVar22 + 4);
-              if (0 < (int)uVar28) {
-                puVar22 = puVar22 + 6;
+              *puVar21 = uVar27;
+              pPVar29 = (Portal *)(puVar21 + 4);
+              if (0 < (int)uVar27) {
+                puVar21 = puVar21 + 6;
                 do {
-                  puVar22[-2] = 0;
-                  puVar22[-1] = 0;
-                  puVar22[0] = 0;
-                  puVar22[1] = 0;
-                  puVar22 = puVar22 + 4;
-                  lVar26 = lVar26 + -1;
-                } while (lVar26 != 0);
+                  puVar21[-2] = 0;
+                  puVar21[-1] = 0;
+                  puVar21[0] = 0;
+                  puVar21[1] = 0;
+                  puVar21 = puVar21 + 4;
+                  lVar25 = lVar25 + -1;
+                } while (lVar25 != 0);
               }
-              local_158.m_allocated = uVar28;
-              if ((int)uVar28 < iVar33) {
+              local_158.m_allocated = uVar27;
+              if ((int)uVar27 < iVar32) {
                 _wassert(L"m_allocated >= size",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                          ,0xc9);
               }
             }
-            pPVar24 = local_138;
-            pPVar12 = local_158.m_data;
-            pPVar13 = local_138;
-            if ((pPVar30 != (Portal *)0x0) &&
-               (pPVar12 = pPVar30, pPVar13 = pPVar30, local_138 != (Portal *)0x0)) {
-              if (iVar15 != 0) {
-                iVar16 = iVar33;
-                if (iVar15 <= iVar33) {
-                  iVar16 = iVar15;
+            pPVar23 = local_138;
+            pPVar11 = local_158.m_data;
+            pPVar12 = local_138;
+            if ((pPVar29 != (Portal *)0x0) &&
+               (pPVar11 = pPVar29, pPVar12 = pPVar29, local_138 != (Portal *)0x0)) {
+              if (iVar14 != 0) {
+                iVar15 = iVar32;
+                if (iVar14 <= iVar32) {
+                  iVar15 = iVar14;
                 }
-                lVar26 = (longlong)iVar16;
-                if (0 < iVar16) {
-                  pPVar23 = pPVar30;
+                lVar25 = (longlong)iVar15;
+                if (0 < iVar15) {
+                  pPVar22 = pPVar29;
                   do {
-                    puVar19 = (undefined8 *)
-                              (((longlong)local_138 - (longlong)pPVar30) + (longlong)pPVar23);
-                    uVar7 = *puVar19;
-                    uVar8 = puVar19[1];
-                    pPVar23->link = (int)uVar7;
-                    pPVar23->idx_z = (int)((ulonglong)uVar7 >> 0x20);
-                    pPVar23->xmn_xmx = (int)uVar8;
-                    pPVar23->ymn_ymx = (int)((ulonglong)uVar8 >> 0x20);
-                    pPVar23 = pPVar23 + 1;
-                    lVar26 = lVar26 + -1;
-                  } while (lVar26 != 0);
+                    puVar18 = (undefined8 *)
+                              (((longlong)local_138 - (longlong)pPVar29) + (longlong)pPVar22);
+                    uVar6 = *puVar18;
+                    uVar7 = puVar18[1];
+                    pPVar22->link = (int)uVar6;
+                    pPVar22->idx_z = (int)((ulonglong)uVar6 >> 0x20);
+                    pPVar22->xmn_xmx = (int)uVar7;
+                    pPVar22->ymn_ymx = (int)((ulonglong)uVar7 >> 0x20);
+                    pPVar22 = pPVar22 + 1;
+                    lVar25 = lVar25 + -1;
+                  } while (lVar25 != 0);
                 }
               }
               if ((int)local_138[-1].link < 0) {
@@ -8678,35 +8667,35 @@ LAB_1429b429e:
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
                          ,0x13f);
               }
-              (**(code **)((longlong)*local_160 + 0x10))(local_160,pPVar24 + -1);
+              (**(code **)((longlong)*local_160 + 0x10))(local_160,pPVar23 + -1);
             }
-            local_138 = pPVar13;
-            local_158.m_data = pPVar12;
-            pPVar30 = local_138;
-            local_158.m_size = iVar33;
-            PVar9.idx_z = uStack_c4;
-            PVar9.link = local_c8;
-            PVar9.xmn_xmx = uStack_c0;
-            PVar9.ymn_ymx = uStack_bc;
-            local_138[local_168] = PVar9;
-            if ((iVar32 < 1) || ((this->m_extPortals).m_size < iVar32)) {
+            local_138 = pPVar12;
+            local_158.m_data = pPVar11;
+            pPVar29 = local_138;
+            local_158.m_size = iVar32;
+            PVar8.idx_z = uStack_c4;
+            PVar8.link = local_c8;
+            PVar8.xmn_xmx = uStack_c0;
+            PVar8.ymn_ymx = uStack_bc;
+            local_138[local_168] = PVar8;
+            if ((iVar31 < 1) || ((this->m_extPortals).m_size < iVar31)) {
               _wassert(L"i >= 0 && i < m_size",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                        ,0xb3);
             }
-            iVar15 = iVar33;
-            lVar26 = local_130;
-            piVar20 = local_f8;
-            iVar32 = *(int *)((longlong)&((this->m_extPortals).m_data)->next + (longlong)local_128);
+            iVar14 = iVar32;
+            lVar25 = local_130;
+            piVar19 = local_f8;
+            iVar31 = *(int *)((longlong)&((this->m_extPortals).m_data)->next + (longlong)local_128);
           }
-          *(int *)(local_a0 + (longlong)piVar20) = local_10c;
-          *(int *)(local_98 + (longlong)piVar20) = iVar15 - local_10c;
+          *(int *)(local_a0 + (longlong)piVar19) = local_10c;
+          *(int *)(local_98 + (longlong)piVar19) = iVar14 - local_10c;
           local_174 = local_174 + 1;
-          local_130 = lVar26 + 1;
+          local_130 = lVar25 + 1;
           local_100 = local_100 + 0x24;
-          local_f8 = piVar20 + 2;
+          local_f8 = piVar19 + 2;
           if (local_e0 <= local_130) break;
-          uVar34 = (ulonglong)local_16c;
+          uVar33 = (ulonglong)local_16c;
         } while( true );
       }
       if ((this->m_builder).m_inHeap == false) {
@@ -8715,87 +8704,87 @@ LAB_1429b429e:
                  ,400);
       }
       (this->m_builder).m_inHeap = false;
-      bVar14 = RuntimeStructBuilder::reserveHeap
-                         (&this->m_builder,(longlong)iVar15 * 0x10 + 0x10,0x10000);
-      if (bVar14) {
-        pPVar24 = (Portal *)
+      bVar13 = RuntimeStructBuilder::reserveHeap
+                         (&this->m_builder,(longlong)iVar14 * 0x10 + 0x10,0x10000);
+      if (bVar13) {
+        pPVar23 = (Portal *)
                   RuntimeStructBuilder::allocOutput
-                            (&this->m_builder,&local_118->m_extPortals,(longlong)iVar15 * 0x10);
-        memcpy(pPVar24,pPVar30,(longlong)(iVar15 << 4));
+                            (&this->m_builder,&local_118->m_extPortals,(longlong)iVar14 * 0x10);
+        memcpy(pPVar23,pPVar29,(longlong)(iVar14 << 4));
         if ((this->m_builder).m_inHeap == false) {
           _wassert(L"m_inHeap",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                    ,400);
         }
-        uVar28 = local_16c;
+        uVar27 = local_16c;
         (this->m_builder).m_inHeap = false;
-        iVar15 = (this->m_tiles).m_size;
-        lVar26 = (longlong)(int)local_16c;
-        if ((int)local_16c < iVar15) {
-          if (((int)local_16c < 0) || (iVar15 <= (int)local_16c)) {
+        iVar14 = (this->m_tiles).m_size;
+        lVar25 = (longlong)(int)local_16c;
+        if ((int)local_16c < iVar14) {
+          if (((int)local_16c < 0) || (iVar14 <= (int)local_16c)) {
             _wassert(L"i >= 0 && i < m_size",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                      ,0xb3);
           }
-          (this->m_tiles).m_data[lVar26].m_extCells = local_f0;
-          if (((int)uVar28 < 0) || ((this->m_tiles).m_size <= (int)uVar28)) {
+          (this->m_tiles).m_data[lVar25].m_extCells = local_f0;
+          if (((int)uVar27 < 0) || ((this->m_tiles).m_size <= (int)uVar27)) {
             _wassert(L"i >= 0 && i < m_size",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                      ,0xb3);
           }
-          (this->m_tiles).m_data[lVar26].m_extPortals = pPVar24;
+          (this->m_tiles).m_data[lVar25].m_extPortals = pPVar23;
         }
         else {
-          iVar15 = local_16c - iVar15;
-          if ((iVar15 < 0) || ((this->m_emptyTiles).m_size <= iVar15)) {
+          iVar14 = local_16c - iVar14;
+          if ((iVar14 < 0) || ((this->m_emptyTiles).m_size <= iVar14)) {
             _wassert(L"i >= 0 && i < m_size",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                      ,0xb3);
           }
-          (this->m_emptyTiles).m_data[iVar15].m_extCells = local_f0;
-          iVar15 = uVar28 - (this->m_tiles).m_size;
-          if ((iVar15 < 0) || ((this->m_emptyTiles).m_size <= iVar15)) {
+          (this->m_emptyTiles).m_data[iVar14].m_extCells = local_f0;
+          iVar14 = uVar27 - (this->m_tiles).m_size;
+          if ((iVar14 < 0) || ((this->m_emptyTiles).m_size <= iVar14)) {
             _wassert(L"i >= 0 && i < m_size",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                      ,0xb3);
           }
-          (this->m_emptyTiles).m_data[iVar15].m_extPortals = pPVar24;
+          (this->m_emptyTiles).m_data[iVar14].m_extPortals = pPVar23;
         }
-        bVar14 = true;
-        pAVar31 = local_160;
+        bVar13 = true;
+        pAVar30 = local_160;
       }
       else {
         this->m_errorCode = ERROR_OUT_OF_MEMORY;
-        bVar14 = false;
-        pAVar31 = local_160;
+        bVar13 = false;
+        pAVar30 = local_160;
       }
 LAB_1429b47ed:
-      pAVar17 = local_d0;
-      if (pPVar30 != (Portal *)0x0) {
-        if ((int)pPVar30[-1].link < 0) {
+      pAVar16 = local_d0;
+      if (pPVar29 != (Portal *)0x0) {
+        if ((int)pPVar29[-1].link < 0) {
           _wassert(L"n >= 0",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
                    ,0x13f);
         }
-        (**(code **)((longlong)*pAVar31 + 0x10))(pAVar31,pPVar30 + -1);
-        pAVar17 = local_d0;
+        (**(code **)((longlong)*pAVar30 + 0x10))(pAVar30,pPVar29 + -1);
+        pAVar16 = local_d0;
       }
     }
     else {
       this->m_errorCode = ERROR_OUT_OF_MEMORY;
-      bVar14 = false;
+      bVar13 = false;
     }
   }
-  puVar18 = local_88;
+  puVar17 = local_88;
   if (local_88 != (undefined4 *)0x0) {
     if ((int)local_88[-4] < 0) {
       _wassert(L"n >= 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
                ,0x13f);
     }
-    (**(code **)((longlong)*pAVar17 + 0x10))(pAVar17,puVar18 + -4);
+    (**(code **)((longlong)*pAVar16 + 0x10))(pAVar16,puVar17 + -4);
   }
-  return bVar14;
+  return bVar13;
 }
 
 
@@ -8803,7 +8792,7 @@ LAB_1429b47ed:
 
 bool __thiscall
 Umbra::RuntimeTomeGenerator34::outputObjects
-          (RuntimeTomeGenerator34 *this,ImpTome *param_1,Hash<unsigned_int,int> *param_2)
+          (RuntimeTomeGenerator34 *this,ImpTome *outTome,Hash<unsigned_int,int> *objectHash)
 
 {
   float *pfVar1;
@@ -8835,47 +8824,47 @@ Umbra::RuntimeTomeGenerator34::outputObjects
   float *pfVar25;
   ulonglong uVar26;
   ulonglong uVar27;
-  ulong64 uVar28;
-  ulonglong uVar29;
-  Tome *pTVar30;
+  ulong64 size;
+  ulonglong uVar28;
+  Tome *pTVar29;
   uint unaff_EDI;
-  ImpTome **ppIVar31;
-  longlong lVar32;
-  ulonglong *puVar33;
-  undefined8 *puVar34;
-  uint uVar35;
+  ImpTome **ppIVar30;
+  longlong lVar31;
+  ulonglong *puVar32;
+  undefined8 *puVar33;
+  uint uVar34;
   ulonglong in_R11;
-  char cVar36;
+  char cVar35;
+  float fVar36;
+  ulong64 size_00;
   float fVar37;
-  ulong64 uVar38;
-  float fVar39;
-  Tome *pTVar40;
-  Entry *pEVar41;
-  ulong64 uVar42;
-  int iVar43;
-  int iVar44;
-  ulong64 uVar45;
-  Tome *pTVar46;
-  undefined1 auVar47 [16];
-  undefined1 auVar48 [16];
-  undefined1 auVar49 [16];
+  Tome *pTVar38;
+  Entry *pEVar39;
+  ulong64 size_01;
+  int iVar40;
+  int iVar41;
+  ulong64 size_02;
+  Tome *pTVar42;
+  undefined1 auVar43 [16];
+  undefined1 auVar44 [16];
+  undefined1 auVar45 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar50 [64];
-  float fVar51;
-  float fVar52;
-  float fVar53;
-  undefined1 auVar54 [16];
+  undefined1 auVar46 [64];
+  float fVar47;
+  float fVar48;
+  float fVar49;
+  undefined1 auVar50 [16];
   undefined1 in_ZMM10 [64];
-  undefined1 auVar56 [16];
+  undefined1 auVar52 [16];
   undefined1 in_ZMM11 [64];
-  undefined1 auVar58 [16];
+  undefined1 auVar54 [16];
   undefined1 in_ZMM12 [64];
-  float fVar60;
-  float fVar61;
+  float fVar56;
+  float fVar57;
   undefined1 in_ZMM14 [64];
-  undefined1 auVar62 [64];
+  undefined1 auVar58 [64];
   undefined1 in_ZMM15 [64];
-  undefined1 auVar63 [64];
+  undefined1 auVar59 [64];
   undefined1 local_res20 [8];
   uint local_258;
   float local_254;
@@ -8923,9 +8912,9 @@ Umbra::RuntimeTomeGenerator34::outputObjects
   undefined1 local_a8 [16];
   undefined1 local_98 [16];
   undefined1 local_58 [16];
+  undefined1 auVar51 [64];
+  undefined1 auVar53 [64];
   undefined1 auVar55 [64];
-  undefined1 auVar57 [64];
-  undefined1 auVar59 [64];
   
   local_f8 = 0xfffffffffffffffe;
   local_58 = in_ZMM6._0_16_;
@@ -8938,7 +8927,7 @@ Umbra::RuntimeTomeGenerator34::outputObjects
   if ((Allocator *)local_240._padding_ == (Allocator *)0x0) {
     local_240._padding_ = (longlong)Umbra::getAllocator();
   }
-  uVar35 = 0;
+  uVar34 = 0;
   local_240.m_data = (uint *)0x0;
   local_240.m_allocated = 0;
   local_240.m_size = 0;
@@ -8946,12 +8935,12 @@ Umbra::RuntimeTomeGenerator34::outputObjects
   in_R11 = in_R11 & 0xffffffffffffff00;
   local_250 = (undefined4)in_R11;
   fVar14 = (float)(unaff_EDI & 0xffffff00);
-  iVar43 = 1;
+  iVar40 = 1;
   if (0 < this->m_numTomes) {
-    ppIVar31 = this->m_tomes;
-    uVar22 = uVar35;
+    ppIVar30 = this->m_tomes;
+    uVar22 = uVar34;
     do {
-      pIVar7 = *ppIVar31;
+      pIVar7 = *ppIVar30;
       uVar5 = (pIVar7->m_userIDStarts).m_offset;
       if ((uVar5 != 0) &&
          (fVar14 = (float)((uint)fVar14 & 0xff),
@@ -8962,37 +8951,37 @@ Umbra::RuntimeTomeGenerator34::outputObjects
       if ((pIVar7->m_objDistances).m_offset != 0) {
         in_R11 = 1;
       }
-      uVar35 = uVar35 + pIVar7->m_numObjects;
+      uVar34 = uVar34 + pIVar7->m_numObjects;
       if ((SUB41(fVar14,0) != '\0') && ((char)in_R11 != '\0')) break;
       uVar22 = uVar22 + 1;
-      ppIVar31 = ppIVar31 + 1;
+      ppIVar30 = ppIVar30 + 1;
     } while ((int)uVar22 < this->m_numTomes);
     local_250 = (undefined4)in_R11;
   }
   local_228 = fVar14;
-  if (1 < uVar35) {
-    uVar22 = uVar35 - 1;
+  if (1 < uVar34) {
+    uVar22 = uVar34 - 1;
     if (uVar22 == 0) {
       _wassert(L"v != 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\standard\\bitwiseops.hpp",
-               uVar35 + 0x45);
+               uVar34 + 0x45);
     }
-    iVar43 = 0x1f;
+    iVar40 = 0x1f;
     if (uVar22 != 0) {
-      for (; uVar22 >> iVar43 == 0; iVar43 = iVar43 + -1) {
+      for (; uVar22 >> iVar40 == 0; iVar40 = iVar40 + -1) {
       }
     }
-    iVar43 = 1 << ((char)iVar43 + 1U & 0x1f);
+    iVar40 = 1 << ((char)iVar40 + 1U & 0x1f);
   }
-  iVar44 = 0x40;
-  if (0x3f < iVar43) {
-    iVar44 = iVar43;
+  iVar41 = 0x40;
+  if (0x3f < iVar40) {
+    iVar41 = iVar40;
   }
-  iVar43 = 0x10000;
-  if (iVar44 < 0x10001) {
-    iVar43 = iVar44;
+  iVar40 = 0x10000;
+  if (iVar41 < 0x10001) {
+    iVar40 = iVar41;
   }
-  Hash<unsigned_int,int>::rehash(param_2,(longlong)iVar43);
+  Hash<unsigned_int,int>::rehash(objectHash,(longlong)iVar40);
   pAVar8 = this->m_mainAllocator;
   local_198._0_8_ = pAVar8;
   local_198._8_8_ = pAVar8;
@@ -9018,15 +9007,15 @@ Umbra::RuntimeTomeGenerator34::outputObjects
   local_150.m_data = (int *)0x0;
   local_150.m_allocated = 0;
   local_150.m_size = 0;
-  if ((SUB41(fVar14,0) != '\0') && (iVar43 = 0, 0 < this->m_numTomes)) {
+  if ((SUB41(fVar14,0) != '\0') && (iVar40 = 0, 0 < this->m_numTomes)) {
     local_220 = (Tome *)0x0;
     do {
-      iVar44 = 0;
-      pTVar40 = *(Tome **)(local_220 + (longlong)this->m_tomes);
-      if (0 < *(int *)(pTVar40 + 0x40)) {
+      iVar41 = 0;
+      pTVar38 = *(Tome **)(local_220 + (longlong)this->m_tomes);
+      if (0 < *(int *)(pTVar38 + 0x40)) {
         do {
-          iVar13 = Tome::getObjectUserIDs(pTVar40,iVar44,(uint *)0x0,0);
-          lVar32 = local_240._padding_;
+          iVar13 = Tome::getObjectUserIDs(pTVar38,iVar41,(uint *)0x0,0);
+          lVar31 = local_240._padding_;
           pfVar1 = (float *)local_240.m_data;
           if (local_240.m_allocated < iVar13) {
             if ((Allocator *)local_240._padding_ == (Allocator *)0x0) {
@@ -9034,8 +9023,8 @@ Umbra::RuntimeTomeGenerator34::outputObjects
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp"
                        ,0x30);
             }
-            piVar15 = (int *)(**(code **)((longlong)*(Allocator *)lVar32 + 8))
-                                       (lVar32,(longlong)iVar13 * 4 + 0x10,
+            piVar15 = (int *)(**(code **)((longlong)*(Allocator *)lVar31 + 8))
+                                       (lVar31,(longlong)iVar13 * 4 + 0x10,
                                         "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                                        );
             if (piVar15 == (int *)0x0) {
@@ -9060,7 +9049,7 @@ Umbra::RuntimeTomeGenerator34::outputObjects
           }
           local_240.m_data = (uint *)pfVar1;
           local_240.m_size = iVar13;
-          Tome::getObjectUserIDs(pTVar40,iVar44,local_240.m_data,iVar13);
+          Tome::getObjectUserIDs(pTVar38,iVar41,local_240.m_data,iVar13);
           puVar2 = local_240.m_data;
           uVar26 = 0;
           uVar27 = uVar26;
@@ -9076,35 +9065,35 @@ Umbra::RuntimeTomeGenerator34::outputObjects
                 UnionFind<unsigned_int>::unionSets
                           ((UnionFind<unsigned_int> *)local_198,puVar2,(uint *)&local_254);
               }
-              uVar35 = (int)uVar27 + 1;
+              uVar34 = (int)uVar27 + 1;
               uVar26 = uVar26 + 1;
-              uVar27 = (ulonglong)uVar35;
-            } while ((int)uVar35 < iVar13);
+              uVar27 = (ulonglong)uVar34;
+            } while ((int)uVar34 < iVar13);
           }
-          iVar44 = iVar44 + 1;
-        } while (iVar44 < *(int *)(pTVar40 + 0x40));
+          iVar41 = iVar41 + 1;
+        } while (iVar41 < *(int *)(pTVar38 + 0x40));
       }
-      iVar43 = iVar43 + 1;
+      iVar40 = iVar40 + 1;
       local_220 = local_220 + 8;
-    } while (iVar43 < this->m_numTomes);
+    } while (iVar40 < this->m_numTomes);
   }
-  iVar43 = 0;
+  iVar40 = 0;
   local_208._0_8_ = this->m_mainAllocator;
   if ((Allocator *)local_208._0_8_ == (Allocator *)0x0) {
     local_208._0_8_ = Umbra::getAllocator();
   }
   uVar27 = 0;
   stack0xfffffffffffffe00 = (undefined1  [16])0x0;
-  iVar44 = -1;
+  iVar41 = -1;
   local_1f0 = -1;
   local_1ec = 0;
   local_254 = 0.0;
   uStack_1f8 = (Entry *)0x0;
-  pEVar41 = uStack_1f8;
+  pEVar39 = uStack_1f8;
   if (0 < this->m_numTomes) {
     local_1b0 = (Tome *)0x0;
     uVar26 = uVar27;
-    iVar43 = 0;
+    iVar40 = 0;
     do {
       local_210 = this->m_tomes[(longlong)local_1b0];
       local_258 = 0;
@@ -9112,7 +9101,7 @@ Umbra::RuntimeTomeGenerator34::outputObjects
       if (0 < local_210->m_numObjects) {
         do {
           fVar14 = (float)Tome::getObjectUserIDs((Tome *)local_210,local_258,(uint *)0x0,0);
-          lVar32 = local_240._padding_;
+          lVar31 = local_240._padding_;
           uVar27 = (ulonglong)(int)fVar14;
           local_24c = fVar14;
           pfVar1 = (float *)local_240.m_data;
@@ -9122,8 +9111,8 @@ Umbra::RuntimeTomeGenerator34::outputObjects
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp"
                        ,0x30);
             }
-            pfVar16 = (float *)(**(code **)((longlong)*(Allocator *)lVar32 + 8))
-                                         (lVar32,uVar27 * 4 + 0x10,
+            pfVar16 = (float *)(**(code **)((longlong)*(Allocator *)lVar31 + 8))
+                                         (lVar31,uVar27 * 4 + 0x10,
                                           "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                                          );
             if (pfVar16 == (float *)0x0) {
@@ -9155,23 +9144,23 @@ Umbra::RuntimeTomeGenerator34::outputObjects
           local_220 = (Tome *)0x0;
           if (0 < iVar13) {
             do {
-              pTVar40 = local_220;
+              pTVar38 = local_220;
               if (((longlong)local_220 < 0) || ((int)uVar27 <= local_248)) {
                 _wassert(L"i >= 0 && i < m_size",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                          ,0xb3);
               }
-              fVar14 = (float)local_240.m_data[(longlong)pTVar40];
-              iVar13 = param_2->size;
+              fVar14 = (float)local_240.m_data[(longlong)pTVar38];
+              iVar13 = objectHash->size;
               local_218[0] = fVar14;
               if (((iVar13 != 0) &&
-                  (param_2->hash +
+                  (objectHash->hash +
                    (((uint)fVar14 >> 10) + (int)fVar14 + ((uint)fVar14 >> 0x14) +
                     ((uint)fVar14 >> 5) & iVar13 - 1U) != (int *)0x0)) &&
-                 (iVar23 = param_2->hash
+                 (iVar23 = objectHash->hash
                            [((uint)fVar14 >> 10) + (int)fVar14 + ((uint)fVar14 >> 0x14) +
                             ((uint)fVar14 >> 5) & iVar13 - 1U], iVar23 != -1)) {
-                pEVar9 = param_2->table;
+                pEVar9 = objectHash->table;
                 do {
                   if ((float)pEVar9[iVar23].key == fVar14) {
                     if (&pEVar9[iVar23].value != (int *)0x0) goto LAB_1429b54f9;
@@ -9181,37 +9170,37 @@ Umbra::RuntimeTomeGenerator34::outputObjects
                 } while (iVar23 != -1);
               }
               if (local_228._0_1_ == '\0') {
-                iVar23 = iVar43 + 1;
+                iVar23 = iVar40 + 1;
                 if (((iVar13 != 0) &&
-                    (param_2->hash +
+                    (objectHash->hash +
                      (((uint)fVar14 >> 10) + (int)fVar14 + ((uint)fVar14 >> 0x14) +
                       ((uint)fVar14 >> 5) & iVar13 - 1U) != (int *)0x0)) &&
-                   (iVar13 = param_2->hash
+                   (iVar13 = objectHash->hash
                              [((uint)fVar14 >> 10) + (int)fVar14 + ((uint)fVar14 >> 0x14) +
                               ((uint)fVar14 >> 5) & iVar13 - 1U], iVar13 != -1)) {
                   do {
-                    if ((float)param_2->table[iVar13].key == fVar14) {
+                    if ((float)objectHash->table[iVar13].key == fVar14) {
                       _wassert(L"!contains(s)",
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrahash.hpp"
                                ,0xd4);
                       break;
                     }
-                    iVar13 = param_2->table[iVar13].next;
+                    iVar13 = objectHash->table[iVar13].next;
                   } while (iVar13 != -1);
                 }
-                if ((param_2->first != -1) ||
-                   (bVar12 = Hash<unsigned_int,int>::rehash(param_2,0), bVar12)) {
-                  iVar13 = param_2->first;
-                  param_2->first = param_2->table[iVar13].next;
-                  uVar35 = ((uint)fVar14 >> 5) +
+                if ((objectHash->first != -1) ||
+                   (bVar12 = Hash<unsigned_int,int>::rehash(objectHash,0), bVar12)) {
+                  iVar13 = objectHash->first;
+                  objectHash->first = objectHash->table[iVar13].next;
+                  uVar34 = ((uint)fVar14 >> 5) +
                            ((uint)fVar14 >> 10) + (int)fVar14 + ((uint)fVar14 >> 0x14) &
-                           param_2->size - 1U;
-                  param_2->table[iVar13].key = (uint)fVar14;
-                  param_2->table[iVar13].value = iVar43;
-                  param_2->table[iVar13].next = param_2->hash[uVar35];
-                  param_2->hash[uVar35] = iVar13;
-                  param_2->numKeys = param_2->numKeys + 1;
-                  if (&param_2->table[iVar13].value != (int *)0x0) goto LAB_1429b54f5;
+                           objectHash->size - 1U;
+                  objectHash->table[iVar13].key = (uint)fVar14;
+                  objectHash->table[iVar13].value = iVar40;
+                  objectHash->table[iVar13].next = objectHash->hash[uVar34];
+                  objectHash->hash[uVar34] = iVar13;
+                  objectHash->numKeys = objectHash->numKeys + 1;
+                  if (&objectHash->table[iVar13].value != (int *)0x0) goto LAB_1429b54f5;
                 }
 LAB_1429b5633:
                 uVar11 = local_208._0_8_;
@@ -9225,34 +9214,34 @@ LAB_1429b5633:
                   }
                   (**(code **)((longlong)*(Allocator *)uVar11 + 0x10))(uVar11,piVar15);
                 }
-                if (pEVar41 != (Entry *)0x0) {
-                  if (pEVar41[-2].value < 0) {
+                if (pEVar39 != (Entry *)0x0) {
+                  if (pEVar39[-2].value < 0) {
                     _wassert(L"n >= 0",
                              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
                              ,0x13f);
                   }
-                  (**(code **)((longlong)*(Allocator *)uVar11 + 0x10))(uVar11,&pEVar41[-2].value);
+                  (**(code **)((longlong)*(Allocator *)uVar11 + 0x10))(uVar11,&pEVar39[-2].value);
                 }
                 bVar12 = false;
                 goto LAB_1429b5f2e;
               }
-              uVar35 = UnionFind<unsigned_int>::findSet
+              uVar34 = UnionFind<unsigned_int>::findSet
                                  ((UnionFind<unsigned_int> *)local_198,(uint *)local_218);
               if ((int)uVar26 != 0) {
                 piVar15 = stack0xfffffffffffffe00 +
-                          ((uVar35 >> 0x14) + (uVar35 >> 10) + uVar35 + (uVar35 >> 5) &
+                          ((uVar34 >> 0x14) + (uVar34 >> 10) + uVar34 + (uVar34 >> 5) &
                           (int)uVar26 - 1U);
                 if (piVar15 != (int *)0x0) {
-                  for (iVar13 = *piVar15; iVar13 != -1; iVar13 = pEVar41[iVar13].next) {
-                    if (pEVar41[iVar13].key == uVar35) {
-                      piVar24 = &pEVar41[iVar13].value;
+                  for (iVar13 = *piVar15; iVar13 != -1; iVar13 = pEVar39[iVar13].next) {
+                    if (pEVar39[iVar13].key == uVar34) {
+                      piVar24 = &pEVar39[iVar13].value;
                       if (piVar24 != (int *)0x0) goto LAB_1429b52e5;
                       break;
                     }
                   }
                   if (piVar15 != (int *)0x0) {
-                    for (iVar13 = *piVar15; iVar13 != -1; iVar13 = pEVar41[iVar13].next) {
-                      if (pEVar41[iVar13].key == uVar35) {
+                    for (iVar13 = *piVar15; iVar13 != -1; iVar13 = pEVar39[iVar13].next) {
+                      if (pEVar39[iVar13].key == uVar34) {
                         _wassert(L"!contains(s)",
                                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrahash.hpp"
                                  ,0xd4);
@@ -9262,67 +9251,68 @@ LAB_1429b5633:
                   }
                 }
               }
-              iVar13 = iVar44;
-              if (iVar44 == -1) {
+              iVar13 = iVar41;
+              if (iVar41 == -1) {
                 bVar12 = Hash<int,int>::rehash((Hash<int,int> *)local_208,0);
-                pEVar41 = uStack_1f8;
+                pEVar39 = uStack_1f8;
                 iVar13 = local_1f0;
                 if (bVar12) goto LAB_1429b5295;
                 piVar24 = (int *)0x0;
-                iVar44 = local_1f0;
+                iVar41 = local_1f0;
               }
               else {
 LAB_1429b5295:
-                iVar44 = pEVar41[iVar13].next;
+                iVar41 = pEVar39[iVar13].next;
                 uVar22 = (int)local_1ec - 1U &
-                         (uVar35 >> 5) + (uVar35 >> 10) + uVar35 + (uVar35 >> 0x14);
-                pEVar41[iVar13].key = uVar35;
-                piVar24 = &pEVar41[iVar13].value;
-                *piVar24 = iVar43;
-                pEVar41[iVar13].next = stack0xfffffffffffffe00[uVar22];
+                         (uVar34 >> 5) + (uVar34 >> 10) + uVar34 + (uVar34 >> 0x14);
+                pEVar39[iVar13].key = uVar34;
+                piVar24 = &pEVar39[iVar13].value;
+                *piVar24 = iVar40;
+                pEVar39[iVar13].next = stack0xfffffffffffffe00[uVar22];
                 stack0xfffffffffffffe00[uVar22] = iVar13;
                 local_1ec = CONCAT44(local_1ec._4_4_ + 1,(int)local_1ec);
-                local_1f0 = iVar44;
+                local_1f0 = iVar41;
               }
 LAB_1429b52e5:
-              iVar23 = iVar43 + 1;
-              if (*piVar24 != iVar43) {
-                iVar23 = iVar43;
+              iVar23 = iVar40 + 1;
+              if (*piVar24 != iVar40) {
+                iVar23 = iVar40;
               }
-              if (((param_2->size != 0) &&
-                  (param_2->hash +
+              if (((objectHash->size != 0) &&
+                  (objectHash->hash +
                    (((uint)fVar14 >> 10) + (int)fVar14 + ((uint)fVar14 >> 0x14) +
-                    ((uint)fVar14 >> 5) & param_2->size - 1U) != (int *)0x0)) &&
-                 (iVar43 = param_2->hash
+                    ((uint)fVar14 >> 5) & objectHash->size - 1U) != (int *)0x0)) &&
+                 (iVar40 = objectHash->hash
                            [((uint)fVar14 >> 10) + (int)fVar14 + ((uint)fVar14 >> 0x14) +
-                            ((uint)fVar14 >> 5) & param_2->size - 1U], iVar43 != -1)) {
+                            ((uint)fVar14 >> 5) & objectHash->size - 1U], iVar40 != -1)) {
                 do {
-                  if ((float)param_2->table[iVar43].key == fVar14) {
+                  if ((float)objectHash->table[iVar40].key == fVar14) {
                     _wassert(L"!contains(s)",
                              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrahash.hpp"
                              ,0xd4);
                     break;
                   }
-                  iVar43 = param_2->table[iVar43].next;
-                } while (iVar43 != -1);
+                  iVar40 = objectHash->table[iVar40].next;
+                } while (iVar40 != -1);
               }
-              if ((param_2->first == -1) &&
-                 (bVar12 = Hash<unsigned_int,int>::rehash(param_2,0), !bVar12)) goto LAB_1429b5633;
-              iVar43 = param_2->first;
-              param_2->first = param_2->table[iVar43].next;
-              uVar35 = param_2->size - 1U &
+              if ((objectHash->first == -1) &&
+                 (bVar12 = Hash<unsigned_int,int>::rehash(objectHash,0), !bVar12))
+              goto LAB_1429b5633;
+              iVar40 = objectHash->first;
+              objectHash->first = objectHash->table[iVar40].next;
+              uVar34 = objectHash->size - 1U &
                        ((uint)fVar14 >> 5) +
                        ((uint)fVar14 >> 10) + (int)fVar14 + ((uint)fVar14 >> 0x14);
-              param_2->table[iVar43].key = (uint)fVar14;
-              param_2->table[iVar43].value = *piVar24;
-              param_2->table[iVar43].next = param_2->hash[uVar35];
-              param_2->hash[uVar35] = iVar43;
-              param_2->numKeys = param_2->numKeys + 1;
-              if (&param_2->table[iVar43].value == (int *)0x0) goto LAB_1429b5633;
+              objectHash->table[iVar40].key = (uint)fVar14;
+              objectHash->table[iVar40].value = *piVar24;
+              objectHash->table[iVar40].next = objectHash->hash[uVar34];
+              objectHash->hash[uVar34] = iVar40;
+              objectHash->numKeys = objectHash->numKeys + 1;
+              if (&objectHash->table[iVar40].value == (int *)0x0) goto LAB_1429b5633;
               uVar26 = local_1ec & 0xffffffff;
 LAB_1429b54f5:
               uVar27 = (ulonglong)(uint)local_24c;
-              iVar43 = iVar23;
+              iVar40 = iVar23;
 LAB_1429b54f9:
               local_248 = local_248 + 1;
               local_220 = local_220 + 1;
@@ -9346,8 +9336,8 @@ LAB_1429b54f9:
     }
     (**(code **)((longlong)*(Allocator *)uVar11 + 0x10))(uVar11);
   }
-  if (pEVar41 != (Entry *)0x0) {
-    if (pEVar41[-2].value < 0) {
+  if (pEVar39 != (Entry *)0x0) {
+    if (pEVar39[-2].value < 0) {
       _wassert(L"n >= 0",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraprivatedefs.hpp"
                ,0x13f);
@@ -9357,34 +9347,34 @@ LAB_1429b54f9:
   Hash<unsigned_int,int>::clear((Hash<unsigned_int,int> *)(local_198 + 8));
   Array<int>::reset(&local_168,0);
   Array<int>::reset(&local_150,0);
-  param_1->m_numObjects = iVar43;
-  uVar45 = (longlong)iVar43 * 0x18;
-  uVar28 = (longlong)iVar43 << 5;
+  outTome->m_numObjects = iVar40;
+  size_02 = (longlong)iVar40 * 0x18;
+  size = (longlong)iVar40 << 5;
   if ((char)local_250 == '\0') {
-    uVar28 = 0;
+    size = 0;
   }
-  uVar38 = (longlong)param_2->numKeys * 4;
+  size_00 = (longlong)objectHash->numKeys * 4;
   if (local_228._0_1_ == '\0') {
-    uVar42 = 0;
+    size_01 = 0;
   }
   else {
-    uVar42 = (longlong)(iVar43 + 1) << 2;
+    size_01 = (longlong)(iVar40 + 1) << 2;
   }
   this_00 = &this->m_builder;
   bVar12 = RuntimeStructBuilder::reserveHeap
-                     (this_00,uVar42 + uVar38 + uVar45 + 0x40 + uVar28,0x10000);
+                     (this_00,size_01 + size_00 + size_02 + 0x40 + size,0x10000);
   if (bVar12) {
-    local_138 = RuntimeStructBuilder::allocOutput(this_00,&param_1->m_objBounds,uVar45);
+    local_138 = RuntimeStructBuilder::allocOutput(this_00,&outTome->m_objBounds,size_02);
     piVar15 = (int *)0x0;
-    if (0 < param_1->m_numObjects) {
+    if (0 < outTome->m_numObjects) {
       puVar17 = local_138;
       piVar24 = piVar15;
       do {
         local_208._0_8_ = (Allocator *)0x7f7fffff7f7fffff;
         stack0xfffffffffffffe00 = (int *)0xff7fffff7f7fffff;
-        auVar47 = stack0xfffffffffffffe00;
+        auVar43 = stack0xfffffffffffffe00;
         uStack_1f8._4_4_ = 0xff7fffff;
-        auVar58 = stack0xfffffffffffffe00;
+        auVar54 = stack0xfffffffffffffe00;
         puVar17[0] = 0xff;
         puVar17[1] = 0xff;
         puVar17[2] = '\x7f';
@@ -9397,30 +9387,30 @@ LAB_1429b54f9:
         puVar17[9] = 0xff;
         puVar17[10] = '\x7f';
         puVar17[0xb] = '\x7f';
-        _auStack_1fc = auVar47._4_8_;
-        auVar47._8_8_ = 0;
-        auVar47._0_8_ = _auStack_1fc;
-        auVar47 = vinsertps_avx(auVar47,SUB6416(ZEXT464(0xff7fffff),0),0x10);
-        *(longlong *)(puVar17 + 0xc) = auVar47._0_8_;
+        _auStack_1fc = auVar43._4_8_;
+        auVar43._8_8_ = 0;
+        auVar43._0_8_ = _auStack_1fc;
+        auVar43 = vinsertps_avx(auVar43,SUB6416(ZEXT464(0xff7fffff),0),0x10);
+        *(longlong *)(puVar17 + 0xc) = auVar43._0_8_;
         puVar17[0x14] = 0xff;
         puVar17[0x15] = 0xff;
         puVar17[0x16] = '\x7f';
         puVar17[0x17] = 0xff;
-        uVar35 = (int)piVar24 + 1;
-        piVar24 = (int *)(ulonglong)uVar35;
+        uVar34 = (int)piVar24 + 1;
+        piVar24 = (int *)(ulonglong)uVar34;
         puVar17 = puVar17 + 0x18;
-        unique0x1000198b = auVar58;
-      } while ((int)uVar35 < param_1->m_numObjects);
+        unique0x1000198b = auVar54;
+      } while ((int)uVar34 < outTome->m_numObjects);
     }
     local_210 = (ImpTome *)0x0;
     if ((char)local_250 != '\0') {
       local_210 = (ImpTome *)
-                  RuntimeStructBuilder::allocOutput(this_00,&param_1->m_objDistances,uVar28);
+                  RuntimeStructBuilder::allocOutput(this_00,&outTome->m_objDistances,size);
     }
-    puVar17 = RuntimeStructBuilder::allocOutput(this_00,&param_1->m_userIDs,uVar38);
-    cVar36 = SUB41(local_228,0);
-    if (cVar36 != '\0') {
-      piVar15 = (int *)RuntimeStructBuilder::allocOutput(this_00,&param_1->m_userIDStarts,uVar42);
+    puVar17 = RuntimeStructBuilder::allocOutput(this_00,&outTome->m_userIDs,size_00);
+    cVar35 = SUB41(local_228,0);
+    if (cVar35 != '\0') {
+      piVar15 = (int *)RuntimeStructBuilder::allocOutput(this_00,&outTome->m_userIDStarts,size_01);
     }
     if ((this->m_builder).m_inHeap == false) {
       _wassert(L"m_inHeap",
@@ -9429,43 +9419,43 @@ LAB_1429b54f9:
     }
     (this->m_builder).m_inHeap = false;
     iVar23 = 0;
-    iVar44 = -1;
-    iVar43 = param_2->size;
+    iVar41 = -1;
+    iVar40 = objectHash->size;
     iVar13 = iVar23;
-    if (iVar43 != 0) {
-      iVar44 = *param_2->hash;
-      while (iVar44 == -1) {
+    if (iVar40 != 0) {
+      iVar41 = *objectHash->hash;
+      while (iVar41 == -1) {
         while( true ) {
-          lVar32 = (longlong)iVar13;
-          if (iVar43 <= iVar13) goto LAB_1429b583b;
+          lVar31 = (longlong)iVar13;
+          if (iVar40 <= iVar13) goto LAB_1429b583b;
           iVar13 = iVar13 + 1;
-          if (iVar13 < iVar43) break;
-          iVar44 = -1;
+          if (iVar13 < iVar40) break;
+          iVar41 = -1;
         }
-        iVar44 = param_2->hash[lVar32 + 1];
+        iVar41 = objectHash->hash[lVar31 + 1];
       }
     }
 LAB_1429b583b:
     do {
-      if ((param_2->size <= iVar13) || (iVar44 == -1)) goto LAB_1429b58a5;
-      uVar35 = param_2->table[iVar44].key;
-      lVar32 = (longlong)param_2->table[iVar44].value;
+      if ((objectHash->size <= iVar13) || (iVar41 == -1)) goto LAB_1429b58a5;
+      uVar34 = objectHash->table[iVar41].key;
+      lVar31 = (longlong)objectHash->table[iVar41].value;
       if (piVar15 != (int *)0x0) {
-        piVar15[lVar32 + 1] = piVar15[lVar32 + 1] + 1;
+        piVar15[lVar31 + 1] = piVar15[lVar31 + 1] + 1;
       }
-      *(uint *)(puVar17 + lVar32 * 4) = uVar35;
-      iVar44 = param_2->table[iVar44].next;
-      if (iVar44 == -1) {
+      *(uint *)(puVar17 + lVar31 * 4) = uVar34;
+      iVar41 = objectHash->table[iVar41].next;
+      if (iVar41 == -1) {
         do {
           while( true ) {
-            lVar32 = (longlong)iVar13;
-            if (param_2->size <= iVar13) goto LAB_1429b583b;
+            lVar31 = (longlong)iVar13;
+            if (objectHash->size <= iVar13) goto LAB_1429b583b;
             iVar13 = iVar13 + 1;
-            if (iVar13 < param_2->size) break;
-            iVar44 = -1;
+            if (iVar13 < objectHash->size) break;
+            iVar41 = -1;
           }
-          iVar44 = param_2->hash[lVar32 + 1];
-        } while (iVar44 == -1);
+          iVar41 = objectHash->hash[lVar31 + 1];
+        } while (iVar41 == -1);
       }
     } while( true );
   }
@@ -9473,74 +9463,75 @@ LAB_1429b583b:
   bVar12 = false;
   goto LAB_1429b5f2e;
 LAB_1429b58a5:
-  if (cVar36 != '\0') {
-    iVar43 = param_1->m_numObjects;
+  if (cVar35 != '\0') {
+    iVar40 = outTome->m_numObjects;
     piVar24 = piVar15;
-    iVar44 = iVar23;
-    if (0 < iVar43) {
+    iVar41 = iVar23;
+    if (0 < iVar40) {
       do {
         piVar19 = piVar24 + 1;
         *piVar19 = *piVar19 + *piVar24;
-        iVar44 = iVar44 + 1;
-        iVar43 = param_1->m_numObjects;
+        iVar41 = iVar41 + 1;
+        iVar40 = outTome->m_numObjects;
         piVar24 = piVar19;
-      } while (iVar44 < iVar43);
+      } while (iVar41 < iVar40);
     }
-    lVar32 = (longlong)(iVar43 + -1);
-    if (-1 < iVar43 + -1) {
-      piVar24 = piVar15 + lVar32;
+    lVar31 = (longlong)(iVar40 + -1);
+    if (-1 < iVar40 + -1) {
+      piVar24 = piVar15 + lVar31;
       do {
-        iVar43 = piVar24[1];
-        for (lVar20 = (longlong)*piVar24; lVar20 < iVar43; lVar20 = lVar20 + 1) {
+        iVar40 = piVar24[1];
+        for (lVar20 = (longlong)*piVar24; lVar20 < iVar40; lVar20 = lVar20 + 1) {
           *(undefined4 *)(puVar17 + lVar20 * 4) =
                *(undefined4 *)(((longlong)puVar17 - (longlong)piVar15) + (longlong)piVar24);
         }
         piVar24 = piVar24 + -1;
-        lVar32 = lVar32 + -1;
-      } while (-1 < lVar32);
+        lVar31 = lVar31 + -1;
+      } while (-1 < lVar31);
     }
-    iVar44 = -1;
-    iVar43 = param_2->size;
-    if (iVar43 != 0) {
-      iVar44 = *param_2->hash;
-      while (iVar44 == -1) {
+    iVar41 = -1;
+    iVar40 = objectHash->size;
+    if (iVar40 != 0) {
+      iVar41 = *objectHash->hash;
+      while (iVar41 == -1) {
         while( true ) {
-          lVar32 = (longlong)iVar23;
-          if (iVar43 <= iVar23) goto LAB_1429b5940;
+          lVar31 = (longlong)iVar23;
+          if (iVar40 <= iVar23) goto LAB_1429b5940;
           iVar23 = iVar23 + 1;
-          if (iVar23 < iVar43) break;
-          iVar44 = -1;
+          if (iVar23 < iVar40) break;
+          iVar41 = -1;
         }
-        iVar44 = param_2->hash[lVar32 + 1];
+        iVar41 = objectHash->hash[lVar31 + 1];
       }
     }
 LAB_1429b5940:
     do {
-      if ((param_2->size <= iVar23) || (iVar44 == -1)) break;
-      uVar35 = param_2->table[iVar44].key;
-      iVar43 = piVar15[param_2->table[iVar44].value] + 1;
-      if (uVar35 != *(uint *)(puVar17 + (longlong)piVar15[param_2->table[iVar44].value] * 4)) {
-        puVar2 = (uint *)(puVar17 + (longlong)iVar43 * 4);
+      if ((objectHash->size <= iVar23) || (iVar41 == -1)) break;
+      uVar34 = objectHash->table[iVar41].key;
+      iVar40 = piVar15[objectHash->table[iVar41].value] + 1;
+      if (uVar34 != *(uint *)(puVar17 + (longlong)piVar15[objectHash->table[iVar41].value] * 4)) {
+        puVar2 = (uint *)(puVar17 + (longlong)iVar40 * 4);
         uVar22 = *puVar2;
-        while (uVar22 != *(uint *)(puVar17 + (longlong)piVar15[param_2->table[iVar44].value] * 4)) {
-          iVar43 = iVar43 + 1;
+        while (uVar22 != *(uint *)(puVar17 + (longlong)piVar15[objectHash->table[iVar41].value] * 4)
+              ) {
+          iVar40 = iVar40 + 1;
           puVar2 = puVar2 + 1;
           uVar22 = *puVar2;
         }
-        *(uint *)(puVar17 + (longlong)iVar43 * 4) = uVar35;
+        *(uint *)(puVar17 + (longlong)iVar40 * 4) = uVar34;
       }
-      iVar44 = param_2->table[iVar44].next;
-      if (iVar44 == -1) {
+      iVar41 = objectHash->table[iVar41].next;
+      if (iVar41 == -1) {
         do {
           while( true ) {
-            lVar32 = (longlong)iVar23;
-            if (param_2->size <= iVar23) goto LAB_1429b5940;
+            lVar31 = (longlong)iVar23;
+            if (objectHash->size <= iVar23) goto LAB_1429b5940;
             iVar23 = iVar23 + 1;
-            if (iVar23 < param_2->size) break;
-            iVar44 = -1;
+            if (iVar23 < objectHash->size) break;
+            iVar41 = -1;
           }
-          iVar44 = param_2->hash[lVar32 + 1];
-        } while (iVar44 == -1);
+          iVar41 = objectHash->hash[lVar31 + 1];
+        } while (iVar41 == -1);
       }
     } while( true );
   }
@@ -9548,45 +9539,45 @@ LAB_1429b5940:
   if (0 < this->m_numTomes) {
     local_1a0 = 0;
     do {
-      pTVar30 = (Tome *)0x0;
+      pTVar29 = (Tome *)0x0;
       local_130 = *(Tome **)(local_1a0 + (longlong)this->m_tomes);
-      pTVar40 = pTVar30;
+      pTVar38 = pTVar29;
       if (*(uint *)(local_130 + 0x44) != 0) {
-        pTVar40 = local_130 + *(uint *)(local_130 + 0x44);
+        pTVar38 = local_130 + *(uint *)(local_130 + 0x44);
       }
-      local_1b0 = pTVar30;
+      local_1b0 = pTVar29;
       if (*(uint *)(local_130 + 0x48) != 0) {
         local_1b0 = local_130 + *(uint *)(local_130 + 0x48);
       }
       local_258 = 0;
-      local_220 = pTVar40;
+      local_220 = pTVar38;
       if (0 < *(int *)(local_130 + 0x40)) {
-        pTVar46 = local_1b0 + 0x1c;
+        pTVar42 = local_1b0 + 0x1c;
         do {
           this_01 = local_130;
-          uVar35 = (uint)pTVar30;
-          local_220 = pTVar40;
-          local_1a8 = pTVar46;
-          iVar43 = Tome::getObjectUserIDs(local_130,uVar35,(uint *)0x0,0);
-          lVar32 = local_240._padding_;
+          uVar34 = (uint)pTVar29;
+          local_220 = pTVar38;
+          local_1a8 = pTVar42;
+          iVar40 = Tome::getObjectUserIDs(local_130,uVar34,(uint *)0x0,0);
+          lVar31 = local_240._padding_;
           pfVar1 = (float *)local_240.m_data;
-          if (local_240.m_allocated < iVar43) {
+          if (local_240.m_allocated < iVar40) {
             if ((Allocator *)local_240._padding_ == (Allocator *)0x0) {
               _wassert(L"a",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp"
                        ,0x30);
             }
-            piVar15 = (int *)(**(code **)((longlong)*(Allocator *)lVar32 + 8))
-                                       (lVar32,(longlong)iVar43 * 4 + 0x10,
+            piVar15 = (int *)(**(code **)((longlong)*(Allocator *)lVar31 + 8))
+                                       (lVar31,(longlong)iVar40 * 4 + 0x10,
                                         "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp:194"
                                        );
             if (piVar15 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
               _CxxThrowException(local_res20,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
             }
-            *piVar15 = iVar43;
+            *piVar15 = iVar40;
             pfVar16 = (float *)(piVar15 + 4);
-            local_240.m_allocated = iVar43;
+            local_240.m_allocated = iVar40;
             pfVar1 = (float *)local_240.m_data;
             if ((pfVar16 != (float *)0x0) &&
                (pfVar1 = pfVar16, (float *)local_240.m_data != (float *)0x0)) {
@@ -9598,122 +9589,122 @@ LAB_1429b5940:
               }
               (**(code **)((longlong)*(Allocator *)local_240._padding_ + 0x10))
                         (local_240._padding_,pfVar16);
-              uVar35 = local_258;
+              uVar34 = local_258;
             }
           }
           local_240.m_data = (uint *)pfVar1;
-          local_240.m_size = iVar43;
-          Tome::getObjectUserIDs(this_01,uVar35,local_240.m_data,iVar43);
-          local_1c8 = *(ulonglong *)pTVar40;
-          auVar58._8_8_ = 0;
-          auVar58._0_8_ = local_1c8;
-          auVar59 = ZEXT1664(auVar58);
-          fVar14 = *(float *)(pTVar40 + 8);
+          local_240.m_size = iVar40;
+          Tome::getObjectUserIDs(this_01,uVar34,local_240.m_data,iVar40);
+          local_1c8 = *(ulonglong *)pTVar38;
+          auVar54._8_8_ = 0;
+          auVar54._0_8_ = local_1c8;
+          auVar55 = ZEXT1664(auVar54);
+          fVar14 = *(float *)(pTVar38 + 8);
           local_218[0] = fVar14;
           local_1d8 = fVar14;
-          fVar60 = *(float *)(pTVar40 + 0xc);
-          fVar51 = *(float *)(pTVar40 + 0x10);
-          local_1bc = *(ulonglong *)(pTVar40 + 0xc);
-          local_24c = *(float *)(pTVar40 + 0x14);
+          fVar56 = *(float *)(pTVar38 + 0xc);
+          fVar47 = *(float *)(pTVar38 + 0x10);
+          local_1bc = *(ulonglong *)(pTVar38 + 0xc);
+          local_24c = *(float *)(pTVar38 + 0x14);
           local_1cc = local_24c;
           local_1e0 = local_1c8;
           uVar27 = local_1e0;
-          auVar62 = ZEXT1664(auVar58);
+          auVar58 = ZEXT1664(auVar54);
           local_1e0._4_4_ = (float)(local_1c8 >> 0x20);
-          auVar47 = ZEXT416((uint)local_1e0._4_4_);
+          auVar43 = ZEXT416((uint)local_1e0._4_4_);
           local_1c0 = fVar14;
-          local_1d4 = fVar60;
-          fStack_1d0 = fVar51;
+          local_1d4 = fVar56;
+          fStack_1d0 = fVar47;
           local_1b4 = local_24c;
           local_228 = 0.0;
           local_224 = 3.4028235e+38;
           if (local_1b0 == (Tome *)0x0) {
-            auVar56._8_8_ = 0;
-            auVar56._0_8_ = local_1bc;
-            auVar54._8_8_ = 0;
-            auVar54._0_8_ = local_1c8;
-            fVar37 = fVar14;
-            fVar39 = local_24c;
-            local_254 = fVar51;
+            auVar52._8_8_ = 0;
+            auVar52._0_8_ = local_1bc;
+            auVar50._8_8_ = 0;
+            auVar50._0_8_ = local_1c8;
+            fVar36 = fVar14;
+            fVar37 = local_24c;
+            local_254 = fVar47;
           }
           else {
-            local_1c8 = *(ulonglong *)(pTVar46 + -0x1c);
-            auVar54._8_8_ = 0;
-            auVar54._0_8_ = local_1c8;
-            local_1c0 = *(float *)(pTVar46 + -0x14);
-            auVar56._8_8_ = 0;
-            auVar56._0_8_ = *(ulonglong *)(pTVar46 + -0xc);
-            local_1b4 = *(float *)(pTVar46 + -4);
-            local_228 = *(float *)(pTVar46 + -0x10);
-            local_224 = *(float *)pTVar46;
-            local_254 = (float)vextractps_avx(auVar56,1);
-            local_1bc = *(ulonglong *)(pTVar46 + -0xc);
-            auVar47 = vshufps_avx(auVar54,auVar54,0x55);
+            local_1c8 = *(ulonglong *)(pTVar42 + -0x1c);
+            auVar50._8_8_ = 0;
+            auVar50._0_8_ = local_1c8;
+            local_1c0 = *(float *)(pTVar42 + -0x14);
+            auVar52._8_8_ = 0;
+            auVar52._0_8_ = *(ulonglong *)(pTVar42 + -0xc);
+            local_1b4 = *(float *)(pTVar42 + -4);
+            local_228 = *(float *)(pTVar42 + -0x10);
+            local_224 = *(float *)pTVar42;
+            local_254 = (float)vextractps_avx(auVar52,1);
+            local_1bc = *(ulonglong *)(pTVar42 + -0xc);
+            auVar43 = vshufps_avx(auVar50,auVar50,0x55);
             uVar26 = local_1c8;
-            auVar62 = ZEXT464((uint)local_1c8);
-            fVar37 = *(float *)(pTVar46 + -0x14);
-            fVar39 = *(float *)(pTVar46 + -4);
+            auVar58 = ZEXT464((uint)local_1c8);
+            fVar36 = *(float *)(pTVar42 + -0x14);
+            fVar37 = *(float *)(pTVar42 + -4);
             local_1c8 = uVar26;
           }
-          auVar63 = ZEXT1664(auVar47);
-          auVar57 = ZEXT1664(auVar56);
-          auVar55 = ZEXT1664(auVar54);
-          uVar29 = 0;
-          uVar26 = uVar29;
+          auVar59 = ZEXT1664(auVar43);
+          auVar53 = ZEXT1664(auVar52);
+          auVar51 = ZEXT1664(auVar50);
+          uVar28 = 0;
+          uVar26 = uVar28;
           fVar3 = local_1e0._4_4_;
-          fVar52 = local_228;
-          fVar53 = local_224;
-          fVar61 = fVar51;
+          fVar48 = local_228;
+          fVar49 = local_224;
+          fVar57 = fVar47;
           local_1e0 = uVar27;
-          local_1c0 = fVar37;
-          local_1b4 = fVar39;
-          if (0 < iVar43) {
+          local_1c0 = fVar36;
+          local_1b4 = fVar37;
+          if (0 < iVar40) {
             do {
-              auVar50 = ZEXT464((uint)local_1c0);
-              auVar47 = ZEXT416((uint)local_1c0);
-              if (((longlong)uVar29 < 0) || (iVar43 <= (int)uVar26)) {
+              auVar46 = ZEXT464((uint)local_1c0);
+              auVar43 = ZEXT416((uint)local_1c0);
+              if (((longlong)uVar28 < 0) || (iVar40 <= (int)uVar26)) {
                 _wassert(L"i >= 0 && i < m_size",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                          ,0xb3);
-                auVar47 = auVar50._0_16_;
+                auVar43 = auVar46._0_16_;
                 fVar3 = local_1e0._4_4_;
               }
               piVar15 = (int *)0x0;
-              fVar6 = (float)local_240.m_data[uVar29];
-              if (((param_2->size != 0) &&
-                  (param_2->hash +
+              fVar6 = (float)local_240.m_data[uVar28];
+              if (((objectHash->size != 0) &&
+                  (objectHash->hash +
                    (((uint)fVar6 >> 10) + (int)fVar6 + ((uint)fVar6 >> 0x14) + ((uint)fVar6 >> 5) &
-                   param_2->size - 1U) != (int *)0x0)) &&
-                 (iVar44 = param_2->hash
+                   objectHash->size - 1U) != (int *)0x0)) &&
+                 (iVar41 = objectHash->hash
                            [((uint)fVar6 >> 10) + (int)fVar6 + ((uint)fVar6 >> 0x14) +
-                            ((uint)fVar6 >> 5) & param_2->size - 1U], iVar44 != -1)) {
-                pEVar9 = param_2->table;
+                            ((uint)fVar6 >> 5) & objectHash->size - 1U], iVar41 != -1)) {
+                pEVar9 = objectHash->table;
                 do {
-                  if ((float)pEVar9[iVar44].key == fVar6) {
-                    piVar15 = &pEVar9[iVar44].value;
+                  if ((float)pEVar9[iVar41].key == fVar6) {
+                    piVar15 = &pEVar9[iVar41].value;
                     break;
                   }
-                  iVar44 = pEVar9[iVar44].next;
-                } while (iVar44 != -1);
+                  iVar41 = pEVar9[iVar41].next;
+                } while (iVar41 != -1);
               }
-              lVar32 = (longlong)*piVar15;
-              pfVar16 = (float *)(local_138 + lVar32 * 0x18);
+              lVar31 = (longlong)*piVar15;
+              pfVar16 = (float *)(local_138 + lVar31 * 0x18);
               pfVar1 = pfVar16 + 3;
               if (*pfVar1 < *pfVar16) {
 LAB_1429b5e6b:
-                *(longlong *)pfVar16 = auVar59._0_8_;
+                *(longlong *)pfVar16 = auVar55._0_8_;
                 pfVar16[2] = fVar14;
-                *pfVar1 = fVar60;
-                pfVar16[4] = fVar61;
+                *pfVar1 = fVar56;
+                pfVar16[4] = fVar57;
                 pfVar16[5] = local_24c;
                 if ((char)local_250 != '\0') {
-                  puVar34 = (undefined8 *)((longlong)&local_210->m_treeMin + lVar32 * 0x20 + -0x14);
-                  *puVar34 = auVar55._0_8_;
-                  *(float *)(puVar34 + 1) = fVar37;
-                  puVar34[2] = auVar57._0_8_;
-                  *(float *)(puVar34 + 3) = fVar39;
-                  *(float *)((longlong)puVar34 + 0xc) = fVar52;
-                  *(float *)((longlong)puVar34 + 0x1c) = fVar53;
+                  puVar33 = (undefined8 *)((longlong)&local_210->m_treeMin + lVar31 * 0x20 + -0x14);
+                  *puVar33 = auVar51._0_8_;
+                  *(float *)(puVar33 + 1) = fVar36;
+                  puVar33[2] = auVar53._0_8_;
+                  *(float *)(puVar33 + 3) = fVar37;
+                  *(float *)((longlong)puVar33 + 0xc) = fVar48;
+                  *(float *)((longlong)puVar33 + 0x1c) = fVar49;
                 }
               }
               else {
@@ -9730,81 +9721,81 @@ LAB_1429b5e6b:
                   pfVar21 = pfVar16 + 1;
                 }
                 pfVar18 = (float *)&local_1e0;
-                if (*pfVar16 <= auVar59._0_4_) {
+                if (*pfVar16 <= auVar55._0_4_) {
                   pfVar18 = pfVar16;
                 }
                 local_120 = *pfVar25;
-                auVar58 = vunpcklps_avx(ZEXT416((uint)*pfVar18),ZEXT416((uint)*pfVar21));
-                *(longlong *)pfVar16 = auVar58._0_8_;
+                auVar54 = vunpcklps_avx(ZEXT416((uint)*pfVar18),ZEXT416((uint)*pfVar21));
+                *(longlong *)pfVar16 = auVar54._0_8_;
                 pfVar16[2] = local_120;
                 pfVar25 = &local_1cc;
                 if (local_1cc <= pfVar16[5]) {
                   pfVar25 = pfVar16 + 5;
                 }
                 pfVar21 = &fStack_1d0;
-                if (fVar51 <= pfVar16[4]) {
+                if (fVar47 <= pfVar16[4]) {
                   pfVar21 = pfVar16 + 4;
                 }
                 pfVar18 = &local_1d4;
-                if (fVar60 <= *pfVar1) {
+                if (fVar56 <= *pfVar1) {
                   pfVar18 = pfVar1;
                 }
                 local_114 = *pfVar25;
-                auVar58 = vunpcklps_avx(ZEXT416((uint)*pfVar18),ZEXT416((uint)*pfVar21));
-                *(longlong *)pfVar1 = auVar58._0_8_;
+                auVar54 = vunpcklps_avx(ZEXT416((uint)*pfVar18),ZEXT416((uint)*pfVar21));
+                *(longlong *)pfVar1 = auVar54._0_8_;
                 pfVar16[5] = local_114;
                 if ((char)local_250 != '\0') {
-                  puVar33 = (ulonglong *)((longlong)&local_210->m_treeMin + lVar32 * 0x20 + -0x14);
-                  auVar48._8_8_ = 0;
-                  auVar48._0_8_ = *puVar33;
-                  local_208._8_4_ = (uint)puVar33[1];
-                  auVar49._8_8_ = 0;
-                  auVar49._0_8_ = puVar33[2];
-                  uStack_1f8._4_4_ = (uint)puVar33[3];
-                  auVar56 = vminss_avx(ZEXT416((uint)puVar33[1]),auVar47);
-                  auVar47 = vshufps_avx(auVar48,auVar48,0x55);
-                  auVar10 = vminss_avx(auVar47,auVar63._0_16_);
-                  auVar48 = vminss_avx(auVar48,auVar62._0_16_);
-                  local_108 = auVar56._0_4_;
-                  auVar47 = vmaxss_avx(ZEXT416((uint)puVar33[3]),ZEXT416((uint)local_1b4));
-                  auVar58 = vshufps_avx(auVar49,auVar49,0x55);
-                  auVar58 = vmaxss_avx(auVar58,ZEXT416((uint)local_254));
-                  auVar54 = vmaxss_avx(auVar49,ZEXT416((uint)local_1bc));
-                  local_fc = auVar47._0_4_;
-                  auVar10 = vunpcklps_avx(auVar48,auVar10);
-                  *puVar33 = auVar10._0_8_;
-                  *(int *)(puVar33 + 1) = auVar56._0_4_;
-                  auVar58 = vunpcklps_avx(auVar54,auVar58);
-                  puVar33[2] = auVar58._0_8_;
-                  *(int *)(puVar33 + 3) = auVar47._0_4_;
-                  pfVar1 = (float *)((longlong)puVar33 + 0xc);
+                  puVar32 = (ulonglong *)((longlong)&local_210->m_treeMin + lVar31 * 0x20 + -0x14);
+                  auVar44._8_8_ = 0;
+                  auVar44._0_8_ = *puVar32;
+                  local_208._8_4_ = (uint)puVar32[1];
+                  auVar45._8_8_ = 0;
+                  auVar45._0_8_ = puVar32[2];
+                  uStack_1f8._4_4_ = (uint)puVar32[3];
+                  auVar52 = vminss_avx(ZEXT416((uint)puVar32[1]),auVar43);
+                  auVar43 = vshufps_avx(auVar44,auVar44,0x55);
+                  auVar10 = vminss_avx(auVar43,auVar59._0_16_);
+                  auVar44 = vminss_avx(auVar44,auVar58._0_16_);
+                  local_108 = auVar52._0_4_;
+                  auVar43 = vmaxss_avx(ZEXT416((uint)puVar32[3]),ZEXT416((uint)local_1b4));
+                  auVar54 = vshufps_avx(auVar45,auVar45,0x55);
+                  auVar54 = vmaxss_avx(auVar54,ZEXT416((uint)local_254));
+                  auVar50 = vmaxss_avx(auVar45,ZEXT416((uint)local_1bc));
+                  local_fc = auVar43._0_4_;
+                  auVar10 = vunpcklps_avx(auVar44,auVar10);
+                  *puVar32 = auVar10._0_8_;
+                  *(int *)(puVar32 + 1) = auVar52._0_4_;
+                  auVar54 = vunpcklps_avx(auVar50,auVar54);
+                  puVar32[2] = auVar54._0_8_;
+                  *(int *)(puVar32 + 3) = auVar43._0_4_;
+                  pfVar1 = (float *)((longlong)puVar32 + 0xc);
                   pfVar16 = &local_228;
-                  if (*pfVar1 <= fVar52) {
+                  if (*pfVar1 <= fVar48) {
                     pfVar16 = pfVar1;
                   }
                   *pfVar1 = *pfVar16;
-                  pfVar1 = (float *)((longlong)puVar33 + 0x1c);
+                  pfVar1 = (float *)((longlong)puVar32 + 0x1c);
                   pfVar16 = &local_224;
-                  if (fVar53 <= *pfVar1) {
+                  if (fVar49 <= *pfVar1) {
                     pfVar16 = pfVar1;
                   }
                   *pfVar1 = *pfVar16;
-                  fVar51 = fStack_1d0;
+                  fVar47 = fStack_1d0;
                 }
               }
-              uVar35 = (int)uVar26 + 1;
-              uVar29 = uVar29 + 1;
-              uVar26 = (ulonglong)uVar35;
-              pTVar46 = local_1a8;
+              uVar34 = (int)uVar26 + 1;
+              uVar28 = uVar28 + 1;
+              uVar26 = (ulonglong)uVar34;
+              pTVar42 = local_1a8;
               fVar3 = local_1e0._4_4_;
-            } while ((int)uVar35 < iVar43);
+            } while ((int)uVar34 < iVar40);
           }
           local_258 = local_258 + 1;
-          pTVar30 = (Tome *)(ulonglong)local_258;
-          pTVar40 = local_220 + 0x18;
-          pTVar46 = pTVar46 + 0x20;
-          local_220 = pTVar40;
-          local_1a8 = pTVar46;
+          pTVar29 = (Tome *)(ulonglong)local_258;
+          pTVar38 = local_220 + 0x18;
+          pTVar42 = pTVar42 + 0x20;
+          local_220 = pTVar38;
+          local_1a8 = pTVar42;
         } while ((int)local_258 < *(int *)(local_130 + 0x40));
       }
       local_248 = local_248 + 1;
@@ -9833,8 +9824,7 @@ LAB_1429b5f2e:
 
 bool __thiscall
 Umbra::RuntimeTomeGenerator34::isGoodSplit
-          (RuntimeTomeGenerator34 *this,int param_1,float param_2,int *param_3,int param_4,
-          int *param_5)
+          (RuntimeTomeGenerator34 *this,int axis,float splitPos,int *inputNodes,int n,int *left)
 
 {
   ImpTome *pIVar1;
@@ -9844,11 +9834,11 @@ Umbra::RuntimeTomeGenerator34::isGoodSplit
   longlong lVar5;
   
   iVar4 = 0;
-  *param_5 = 0;
-  if (0 < (longlong)param_4) {
+  *left = 0;
+  if (0 < (longlong)n) {
     lVar5 = 0;
     do {
-      pIVar1 = this->m_tomes[param_3[lVar5]];
+      pIVar1 = this->m_tomes[inputNodes[lVar5]];
       if (((ushort)pIVar1->m_versionMagic < 0x13) || ((pIVar1->m_flags & 4) != 0)) {
         bVar2 = false;
       }
@@ -9859,14 +9849,14 @@ Umbra::RuntimeTomeGenerator34::isGoodSplit
       if (bVar2) {
         lVar3 = 0x15c;
       }
-      if (2 < (uint)param_1) {
+      if (2 < (uint)axis) {
         _wassert(L"i>=0 && i < 3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0xe5);
       }
-      if (param_2 < *(float *)((longlong)(pIVar1->m_treeMin).v +
-                              (longlong)param_1 * 4 + lVar3 + -0x14)) {
-        pIVar1 = this->m_tomes[param_3[lVar5]];
+      if (splitPos <
+          *(float *)((longlong)(pIVar1->m_treeMin).v + (longlong)axis * 4 + lVar3 + -0x14)) {
+        pIVar1 = this->m_tomes[inputNodes[lVar5]];
         if (((ushort)pIVar1->m_versionMagic < 0x13) || ((pIVar1->m_flags & 4) != 0)) {
           bVar2 = false;
         }
@@ -9877,23 +9867,23 @@ Umbra::RuntimeTomeGenerator34::isGoodSplit
         if (bVar2) {
           lVar3 = 0x150;
         }
-        if (2 < (uint)param_1) {
+        if (2 < (uint)axis) {
           _wassert(L"i>=0 && i < 3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe5);
         }
-        if (*(float *)((longlong)(pIVar1->m_treeMin).v + (longlong)param_1 * 4 + lVar3 + -0x14) <
-            param_2) {
+        if (*(float *)((longlong)(pIVar1->m_treeMin).v + (longlong)axis * 4 + lVar3 + -0x14) <
+            splitPos) {
           return false;
         }
         iVar4 = iVar4 + 1;
       }
       else {
-        *param_5 = *param_5 + 1;
+        *left = *left + 1;
       }
       lVar5 = lVar5 + 1;
-    } while (lVar5 < param_4);
-    if ((*param_5 != 0) && (iVar4 != 0)) {
+    } while (lVar5 < n);
+    if ((*left != 0) && (iVar4 != 0)) {
       return true;
     }
   }
@@ -9907,8 +9897,8 @@ Umbra::RuntimeTomeGenerator34::isGoodSplit
 
 bool __thiscall
 Umbra::RuntimeTomeGenerator34::constructSubtrees
-          (RuntimeTomeGenerator34 *this,int *param_1,int param_2,Constructor *param_3,AABB *param_4,
-          int param_5,float param_6,bool param_7,uint param_8)
+          (RuntimeTomeGenerator34 *this,int *inputNodes,int n,Constructor *c,AABB *bounds,int axis,
+          float splitPos,bool isMedian,uint exitPortalMask)
 
 {
   ImpTome *pIVar1;
@@ -9918,25 +9908,25 @@ Umbra::RuntimeTomeGenerator34::constructSubtrees
   longlong lVar5;
   longlong lVar6;
   longlong lVar7;
-  int iVar8;
-  longlong lVar9;
+  int n_00;
+  longlong lVar8;
   AABB local_98;
   AABB local_80;
   undefined1 local_68 [16];
   int local_58;
   
-  if (param_3->sss == (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0) {
+  if (c->sss == (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0) {
 LAB_1429a84d5:
     this->m_errorCode = ERROR_OUT_OF_MEMORY;
   }
   else {
-    lVar9 = (longlong)param_5;
-    iVar8 = 0;
-    if (0 < param_2) {
+    lVar8 = (longlong)axis;
+    n_00 = 0;
+    if (0 < n) {
       lVar6 = 0;
       lVar5 = 0;
       do {
-        pIVar1 = this->m_tomes[param_1[lVar5]];
+        pIVar1 = this->m_tomes[inputNodes[lVar5]];
         if (((ushort)pIVar1->m_versionMagic < 0x13) || ((pIVar1->m_flags & 4) != 0)) {
           bVar3 = false;
         }
@@ -9947,13 +9937,13 @@ LAB_1429a84d5:
         if (bVar3) {
           lVar7 = 0x15c;
         }
-        if (2 < (uint)param_5) {
+        if (2 < (uint)axis) {
           _wassert(L"i>=0 && i < 3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe5);
         }
-        if (param_6 < *(float *)((longlong)(pIVar1->m_treeMin).v + lVar9 * 4 + lVar7 + -0x14)) {
-          pIVar1 = this->m_tomes[param_1[lVar5]];
+        if (splitPos < *(float *)((longlong)(pIVar1->m_treeMin).v + lVar8 * 4 + lVar7 + -0x14)) {
+          pIVar1 = this->m_tomes[inputNodes[lVar5]];
           if (((ushort)pIVar1->m_versionMagic < 0x13) || ((pIVar1->m_flags & 4) != 0)) {
             bVar3 = false;
           }
@@ -9964,12 +9954,12 @@ LAB_1429a84d5:
           if (bVar3) {
             lVar7 = 0x150;
           }
-          if (2 < (uint)param_5) {
+          if (2 < (uint)axis) {
             _wassert(L"i>=0 && i < 3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                      ,0xe5);
           }
-          if (*(float *)((longlong)(pIVar1->m_treeMin).v + lVar9 * 4 + lVar7 + -0x14) < param_6) {
+          if (*(float *)((longlong)(pIVar1->m_treeMin).v + lVar8 * 4 + lVar7 + -0x14) < splitPos) {
             _wassert(L"false",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                      ,0x6d9);
@@ -9977,92 +9967,91 @@ LAB_1429a84d5:
         }
         else {
           if (lVar5 != lVar6) {
-            iVar4 = param_1[lVar5];
-            param_1[lVar5] = param_1[lVar6];
-            param_1[lVar6] = iVar4;
+            iVar4 = inputNodes[lVar5];
+            inputNodes[lVar5] = inputNodes[lVar6];
+            inputNodes[lVar6] = iVar4;
           }
-          iVar8 = iVar8 + 1;
+          n_00 = n_00 + 1;
           lVar6 = lVar6 + 1;
         }
         lVar5 = lVar5 + 1;
-      } while (lVar5 < param_2);
+      } while (lVar5 < n);
     }
-    if (param_7) {
-      if (2 < (uint)param_5) {
+    if (isMedian) {
+      if (2 < (uint)axis) {
         _wassert(L"axis >= 0 && axis <= 2",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.hpp"
                  ,0xc5);
       }
-      iVar4 = param_3->idx;
-      pRVar2 = param_3->sss;
+      iVar4 = c->idx;
+      pRVar2 = c->sss;
       if ((iVar4 < 0) || ((pRVar2->m_nodes).m_size <= iVar4)) {
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xb3);
       }
-      (pRVar2->m_nodes).m_data[iVar4].data = param_5 * 4 | 1;
-      iVar4 = param_3->sss->m_maxAssigned;
-      if (iVar4 <= param_3->idx) {
-        iVar4 = param_3->idx;
+      (pRVar2->m_nodes).m_data[iVar4].data = axis * 4 | 1;
+      iVar4 = c->sss->m_maxAssigned;
+      if (iVar4 <= c->idx) {
+        iVar4 = c->idx;
       }
-      param_3->sss->m_maxAssigned = iVar4;
+      c->sss->m_maxAssigned = iVar4;
     }
     else {
-      bVar3 = RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::kdSplit
-                        (param_3,param_5,param_6);
+      bVar3 = RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::kdSplit(c,axis,splitPos);
       if (!bVar3) goto LAB_1429a84d5;
     }
-    iVar4 = param_3->idx;
-    pRVar2 = param_3->sss;
+    iVar4 = c->idx;
+    pRVar2 = c->sss;
     if ((iVar4 < 0) || ((pRVar2->m_nodes).m_size <= iVar4)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
     }
     (pRVar2->m_nodes).m_data[iVar4].value = -1;
-    local_98.m_min.v[0] = (param_4->m_min).v[0];
-    local_98.m_min.v[1] = (param_4->m_min).v[1];
-    local_98.m_min.v[2] = (param_4->m_min).v[2];
-    local_98.m_max.v[0] = (param_4->m_max).v[0];
-    local_98.m_max.v[1] = (param_4->m_max).v[1];
-    local_98.m_max.v[2] = (param_4->m_max).v[2];
+    local_98.m_min.v[0] = (bounds->m_min).v[0];
+    local_98.m_min.v[1] = (bounds->m_min).v[1];
+    local_98.m_min.v[2] = (bounds->m_min).v[2];
+    local_98.m_max.v[0] = (bounds->m_max).v[0];
+    local_98.m_max.v[1] = (bounds->m_max).v[1];
+    local_98.m_max.v[2] = (bounds->m_max).v[2];
     local_80.m_min.v[0] = local_98.m_min.v[0];
     local_80.m_min.v[1] = local_98.m_min.v[1];
     local_80.m_min.v[2] = local_98.m_min.v[2];
     local_80.m_max.v[0] = local_98.m_max.v[0];
     local_80.m_max.v[1] = local_98.m_max.v[1];
     local_80.m_max.v[2] = local_98.m_max.v[2];
-    if ((2 < (uint)param_5) &&
+    if ((2 < (uint)axis) &&
        (_wassert(L"i>=0 && i<3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp",
-                 0x5a), 2 < (uint)param_5)) {
+                 0x5a), 2 < (uint)axis)) {
       _wassert(L"i>=0 && i < 3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe6);
     }
-    local_98.m_max.v[lVar9] = param_6;
-    if ((2 < (uint)param_5) &&
+    local_98.m_max.v[lVar8] = splitPos;
+    if ((2 < (uint)axis) &&
        (_wassert(L"i>=0 && i<3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp",
-                 0x59), 2 < (uint)param_5)) {
+                 0x59), 2 < (uint)axis)) {
       _wassert(L"i>=0 && i < 3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe6);
     }
     local_58 = 0;
     local_68 = (undefined1  [16])0x0;
-    local_80.m_min.v[lVar9] = param_6;
+    local_80.m_min.v[lVar8] = splitPos;
     RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::constructLeft
-              (param_3,(Constructor *)local_68);
-    bVar3 = constructTopLevel(this,(Constructor *)local_68,&local_98,param_1,iVar8,
-                              param_8 & ~(1 << (param_5 * 2 + 1U & 0x1f)));
+              (c,(Constructor *)local_68);
+    bVar3 = constructTopLevel(this,(Constructor *)local_68,&local_98,inputNodes,n_00,
+                              exitPortalMask & ~(1 << (axis * 2 + 1U & 0x1f)));
     if (bVar3) {
       RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::constructRight
-                (param_3,(Constructor *)local_68);
-      bVar3 = constructTopLevel(this,(Constructor *)local_68,&local_80,param_1 + iVar8,
-                                param_2 - iVar8,param_8 & ~(1 << (param_5 * 2 & 0x1fU)));
+                (c,(Constructor *)local_68);
+      bVar3 = constructTopLevel(this,(Constructor *)local_68,&local_80,inputNodes + n_00,n - n_00,
+                                exitPortalMask & ~(1 << (axis * 2 & 0x1fU)));
       if (bVar3) {
-        RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::finish(param_3);
+        RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::finish(c);
         return true;
       }
     }
@@ -10075,8 +10064,8 @@ LAB_1429a84d5:
 
 bool __thiscall
 Umbra::RuntimeTomeGenerator34::selectSplit
-          (RuntimeTomeGenerator34 *this,int *param_1,int param_2,AABB *param_3,int param_4,
-          float *param_5,bool *param_6)
+          (RuntimeTomeGenerator34 *this,int *inputNodes,int n,AABB *bounds,int axis,float *splitPos,
+          bool *isMedian)
 
 {
   ImpTome *pIVar1;
@@ -10092,31 +10081,31 @@ Umbra::RuntimeTomeGenerator34::selectSplit
   undefined8 local_58;
   float local_50;
   
-  lVar8 = (longlong)param_4;
+  lVar8 = (longlong)axis;
   local_res20 = local_res20 & 0xffffffff00000000;
-  *param_6 = true;
-  local_58 = CONCAT44(((param_3->m_max).v[1] + (param_3->m_min).v[1]) * 0.5,
-                      ((param_3->m_max).v[0] + (param_3->m_min).v[0]) * 0.5);
-  local_50 = ((param_3->m_max).v[2] + (param_3->m_min).v[2]) * 0.5;
-  if (2 < (uint)param_4) {
+  *isMedian = true;
+  local_58 = CONCAT44(((bounds->m_max).v[1] + (bounds->m_min).v[1]) * 0.5,
+                      ((bounds->m_max).v[0] + (bounds->m_min).v[0]) * 0.5);
+  local_50 = ((bounds->m_max).v[2] + (bounds->m_min).v[2]) * 0.5;
+  if (2 < (uint)axis) {
     _wassert(L"i>=0 && i < 3",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",0xe6
             );
   }
   fVar9 = *(float *)((longlong)&local_58 + lVar8 * 4);
-  *param_5 = fVar9;
-  bVar3 = isGoodSplit(this,param_4,fVar9,param_1,param_2,(int *)&local_res20);
+  *splitPos = fVar9;
+  bVar3 = isGoodSplit(this,axis,fVar9,inputNodes,n,(int *)&local_res20);
   if (bVar3) {
     return true;
   }
-  *param_6 = false;
+  *isMedian = false;
   bVar3 = false;
-  param_6._0_4_ = 0x7fffffff;
-  if (0 < param_2) {
+  isMedian._0_4_ = 0x7fffffff;
+  if (0 < n) {
     local_58 = 0;
-    local_res20 = (longlong)param_2;
+    local_res20 = (longlong)n;
     do {
-      pIVar1 = this->m_tomes[param_1[local_58]];
+      pIVar1 = this->m_tomes[inputNodes[local_58]];
       if (((ushort)pIVar1->m_versionMagic < 0x13) || ((pIVar1->m_flags & 4) != 0)) {
         bVar2 = false;
       }
@@ -10127,7 +10116,7 @@ Umbra::RuntimeTomeGenerator34::selectSplit
       if (bVar2) {
         lVar5 = 0x15c;
       }
-      if (2 < (uint)param_4) {
+      if (2 < (uint)axis) {
         _wassert(L"i>=0 && i < 3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0xe5);
@@ -10137,7 +10126,7 @@ Umbra::RuntimeTomeGenerator34::selectSplit
       iVar4 = 0;
       lVar5 = 0;
       do {
-        pIVar1 = this->m_tomes[param_1[lVar5]];
+        pIVar1 = this->m_tomes[inputNodes[lVar5]];
         if (((ushort)pIVar1->m_versionMagic < 0x13) || ((pIVar1->m_flags & 4) != 0)) {
           bVar2 = false;
         }
@@ -10148,13 +10137,13 @@ Umbra::RuntimeTomeGenerator34::selectSplit
         if (bVar2) {
           lVar6 = 0x15c;
         }
-        if (2 < (uint)param_4) {
+        if (2 < (uint)axis) {
           _wassert(L"i>=0 && i < 3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe5);
         }
         if (fVar9 < *(float *)((longlong)(pIVar1->m_treeMin).v + lVar8 * 4 + lVar6 + -0x14)) {
-          pIVar1 = this->m_tomes[param_1[lVar5]];
+          pIVar1 = this->m_tomes[inputNodes[lVar5]];
           if (((ushort)pIVar1->m_versionMagic < 0x13) || ((pIVar1->m_flags & 4) != 0)) {
             bVar2 = false;
           }
@@ -10165,7 +10154,7 @@ Umbra::RuntimeTomeGenerator34::selectSplit
           if (bVar2) {
             lVar6 = 0x150;
           }
-          if (2 < (uint)param_4) {
+          if (2 < (uint)axis) {
             _wassert(L"i>=0 && i < 3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                      ,0xe5);
@@ -10180,14 +10169,14 @@ Umbra::RuntimeTomeGenerator34::selectSplit
         lVar5 = lVar5 + 1;
       } while (lVar5 < (longlong)local_res20);
       if ((iVar7 != 0) && (iVar4 != 0)) {
-        iVar4 = iVar7 * 2 - param_2;
+        iVar4 = iVar7 * 2 - n;
         if (iVar4 < 0) {
-          iVar4 = param_2 + iVar7 * -2;
+          iVar4 = n + iVar7 * -2;
         }
-        if (((0 < iVar7) && (iVar7 < param_2)) && (iVar4 < (int)param_6)) {
+        if (((0 < iVar7) && (iVar7 < n)) && (iVar4 < (int)isMedian)) {
           bVar3 = true;
-          *param_5 = fVar9;
-          param_6._0_4_ = iVar4;
+          *splitPos = fVar9;
+          isMedian._0_4_ = iVar4;
         }
       }
 LAB_1429b8126:
@@ -10207,21 +10196,21 @@ LAB_1429b8126:
 
 bool __thiscall
 Umbra::RuntimeTomeGenerator34::constructInputTree
-          (RuntimeTomeGenerator34 *this,Constructor *param_1,int param_2,KDTree *param_3,int param_4
-          ,AABB *param_5,AABB *param_6,int param_7,uint param_8,uint param_9)
+          (RuntimeTomeGenerator34 *this,Constructor *c,int inputIndex,KDTree *tree,int nodeIndex,
+          AABB *inTile,AABB *slot,int parent,uint borderMask,uint exitPortalMask)
 
 {
   sbyte sVar1;
-  int iVar2;
-  bool bVar3;
-  int *piVar4;
-  GeneratorTile *pGVar5;
-  int iVar6;
-  uint uVar7;
-  uint *puVar8;
-  longlong lVar9;
-  uint uVar10;
-  float fVar12;
+  int inputIndex_00;
+  bool bVar2;
+  int *piVar3;
+  GeneratorTile *pGVar4;
+  int iVar5;
+  uint value;
+  uint *puVar6;
+  longlong lVar7;
+  uint axis;
+  float p;
   RuntimeSpatialSubdivision<Umbra::Allocator> *local_res10;
   int local_res18;
   DataPtr local_e8 [2];
@@ -10234,269 +10223,268 @@ Umbra::RuntimeTomeGenerator34::constructInputTree
   AABB local_80;
   undefined1 local_68 [16];
   int local_58;
-  ulonglong uVar11;
+  ulonglong uVar8;
   
-  lVar9 = (longlong)param_4;
-  if (param_1->sss == (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0) {
+  lVar7 = (longlong)nodeIndex;
+  if (c->sss == (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0) {
     this->m_errorCode = ERROR_OUT_OF_MEMORY;
     return false;
   }
-  local_res10 = (RuntimeSpatialSubdivision<Umbra::Allocator> *)param_1;
-  local_res18 = param_2;
-  if ((param_4 < 0) || ((int)param_3->m_numNodes <= param_4)) {
+  local_res10 = (RuntimeSpatialSubdivision<Umbra::Allocator> *)c;
+  local_res18 = inputIndex;
+  if ((nodeIndex < 0) || ((int)tree->m_numNodes <= nodeIndex)) {
     _wassert(L"idx >= 0 && idx < getNumNodes()",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
              0xc2);
   }
-  puVar8 = param_3->m_data;
-  if (puVar8 == (uint *)0x0) {
+  puVar6 = tree->m_data;
+  if (puVar6 == (uint *)0x0) {
     _wassert(L"m_data",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
              0xc3);
-    puVar8 = param_3->m_data;
+    puVar6 = tree->m_data;
   }
-  uVar10 = puVar8[(longlong)(param_4 * 2) >> 5] >> ((byte)param_4 & 0xf) * '\x02' & 3;
-  uVar11 = (ulonglong)uVar10;
-  if (uVar10 == 3) {
-    if ((param_2 < 0) || ((this->m_leafStarts).m_size <= param_2)) {
+  axis = puVar6[(longlong)(nodeIndex * 2) >> 5] >> ((byte)nodeIndex & 0xf) * '\x02' & 3;
+  uVar8 = (ulonglong)axis;
+  if (axis == 3) {
+    if ((inputIndex < 0) || ((this->m_leafStarts).m_size <= inputIndex)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
     }
-    iVar6 = (this->m_leafStarts).m_data[param_2] + param_4;
-    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::leaf(param_1,iVar6);
-    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::innerValue(param_1,iVar6);
-    if ((iVar6 < 0) || ((this->m_tiles).m_size <= iVar6)) {
+    iVar5 = (this->m_leafStarts).m_data[inputIndex] + nodeIndex;
+    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::leaf(c,iVar5);
+    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::innerValue(c,iVar5);
+    if ((iVar5 < 0) || ((this->m_tiles).m_size <= iVar5)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
     }
-    (this->m_tiles).m_data[iVar6].m_parentTile = param_7;
-    if ((iVar6 < 0) || ((this->m_tiles).m_size <= iVar6)) {
+    (this->m_tiles).m_data[iVar5].m_parentTile = parent;
+    if ((iVar5 < 0) || ((this->m_tiles).m_size <= iVar5)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
     }
-    (this->m_tiles).m_data[iVar6].m_borderMask = param_8;
-    if ((iVar6 < 0) || ((this->m_tiles).m_size <= iVar6)) {
+    (this->m_tiles).m_data[iVar5].m_borderMask = borderMask;
+    if ((iVar5 < 0) || ((this->m_tiles).m_size <= iVar5)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
     }
-    (this->m_tiles).m_data[iVar6].m_exitPortalMask = param_8 & param_9;
-    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::finish(param_1);
-    bVar3 = true;
+    (this->m_tiles).m_data[iVar5].m_exitPortalMask = borderMask & exitPortalMask;
+    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::finish(c);
+    bVar2 = true;
   }
   else {
     local_e8[0].m_offset = 0;
-    local_e0 = (undefined1  [8])this->m_tomes[param_2];
+    local_e0 = (undefined1  [8])this->m_tomes[inputIndex];
     afStack_d4[0] = 5.60519e-45;
     DStack_d8.m_offset = (((ImpTome *)local_e0)->m_tiles).m_offset;
     afStack_d4[1] = (float)((ImpTome *)local_e0)->m_numTiles;
-    DataArray::getElem<Umbra::DataPtr>((DataArray *)local_e0,local_e8,param_4);
-    if (((((local_e8[0].m_offset == 0) || ((param_6->m_min).v[0] < (param_5->m_min).v[0])) ||
-         ((param_5->m_max).v[0] < (param_6->m_max).v[0])) ||
-        (((param_6->m_min).v[1] < (param_5->m_min).v[1] ||
-         ((param_5->m_max).v[1] < (param_6->m_max).v[1])))) ||
-       (((param_6->m_min).v[2] < (param_5->m_min).v[2] ||
-        ((param_5->m_max).v[2] < (param_6->m_max).v[2])))) {
-      iVar6 = param_1->idx;
-      local_res10 = param_1->sss;
-      if ((iVar6 < 0) || ((local_res10->m_nodes).m_size <= iVar6)) {
+    DataArray::getElem<Umbra::DataPtr>((DataArray *)local_e0,local_e8,nodeIndex);
+    if (((((local_e8[0].m_offset == 0) || ((slot->m_min).v[0] < (inTile->m_min).v[0])) ||
+         ((inTile->m_max).v[0] < (slot->m_max).v[0])) ||
+        (((slot->m_min).v[1] < (inTile->m_min).v[1] || ((inTile->m_max).v[1] < (slot->m_max).v[1])))
+        ) || (((slot->m_min).v[2] < (inTile->m_min).v[2] ||
+              ((inTile->m_max).v[2] < (slot->m_max).v[2])))) {
+      iVar5 = c->idx;
+      local_res10 = c->sss;
+      if ((iVar5 < 0) || ((local_res10->m_nodes).m_size <= iVar5)) {
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                  0xb3);
       }
-      (local_res10->m_nodes).m_data[iVar6].value = -1;
-      local_e8[0].m_offset = param_7;
+      (local_res10->m_nodes).m_data[iVar5].value = -1;
+      local_e8[0].m_offset = parent;
     }
     else {
-      piVar4 = Array<int>::operator[](&this->m_leafStarts,param_2);
-      uVar7 = *piVar4 + param_4;
-      local_e8[0].m_offset = uVar7;
-      RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::innerValue(param_1,uVar7);
-      pGVar5 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[](&this->m_tiles,uVar7)
+      piVar3 = Array<int>::operator[](&this->m_leafStarts,inputIndex);
+      value = *piVar3 + nodeIndex;
+      local_e8[0].m_offset = value;
+      RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::innerValue(c,value);
+      pGVar4 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[](&this->m_tiles,value)
       ;
-      pGVar5->m_parentTile = param_7;
-      pGVar5 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[](&this->m_tiles,uVar7)
+      pGVar4->m_parentTile = parent;
+      pGVar4 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[](&this->m_tiles,value)
       ;
-      pGVar5->m_borderMask = param_8;
-      pGVar5 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
+      pGVar4->m_borderMask = borderMask;
+      pGVar4 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
                          (&this->m_tiles,local_e8[0].m_offset);
-      pGVar5->m_exitPortalMask = param_8 & param_9;
-      param_1 = (Constructor *)local_res10;
+      pGVar4->m_exitPortalMask = borderMask & exitPortalMask;
+      c = (Constructor *)local_res10;
     }
-    if (param_4 < (param_3->m_splitValues).m_count) {
-      DataArray::getElem<float>(&param_3->m_splitValues,(float *)&local_res10,param_4);
-      fVar12 = local_res10._0_4_;
+    if (nodeIndex < (tree->m_splitValues).m_count) {
+      DataArray::getElem<float>(&tree->m_splitValues,(float *)&local_res10,nodeIndex);
+      p = local_res10._0_4_;
     }
     else {
-      local_e0._4_4_ = ((param_5->m_max).v[1] + (param_5->m_min).v[1]) * 0.5;
-      local_e0._0_4_ = ((param_5->m_max).v[0] + (param_5->m_min).v[0]) * 0.5;
-      DStack_d8.m_offset = (uint)(((param_5->m_max).v[2] + (param_5->m_min).v[2]) * 0.5);
-      if (2 < uVar10) {
+      local_e0._4_4_ = ((inTile->m_max).v[1] + (inTile->m_min).v[1]) * 0.5;
+      local_e0._0_4_ = ((inTile->m_max).v[0] + (inTile->m_min).v[0]) * 0.5;
+      DStack_d8.m_offset = (uint)(((inTile->m_max).v[2] + (inTile->m_min).v[2]) * 0.5);
+      if (2 < axis) {
         _wassert(L"i>=0 && i < 3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0xe6);
       }
-      fVar12 = *(float *)(local_e0 + uVar11 * 4);
+      p = *(float *)(local_e0 + uVar8 * 4);
     }
-    if (2 < uVar10) {
+    if (2 < axis) {
       _wassert(L"i>=0 && i < 3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe5);
     }
-    if (fVar12 < (param_6->m_max).v[uVar11]) {
-      if (2 < uVar10) {
+    if (p < (slot->m_max).v[uVar8]) {
+      if (2 < axis) {
         _wassert(L"i>=0 && i < 3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0xe5);
       }
-      if ((param_6->m_min).v[uVar10] < fVar12) {
-        RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::kdSplit(param_1,uVar10,fVar12);
-        local_c8.m_min.v[0] = (param_6->m_min).v[0];
-        local_c8.m_min.v[1] = (param_6->m_min).v[1];
-        local_c8.m_min.v[2] = (param_6->m_min).v[2];
-        local_c8.m_max.v[0] = (param_6->m_max).v[0];
-        local_c8.m_max.v[1] = (param_6->m_max).v[1];
-        local_c8.m_max.v[2] = (param_6->m_max).v[2];
+      if ((slot->m_min).v[axis] < p) {
+        RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::kdSplit(c,axis,p);
+        local_c8.m_min.v[0] = (slot->m_min).v[0];
+        local_c8.m_min.v[1] = (slot->m_min).v[1];
+        local_c8.m_min.v[2] = (slot->m_min).v[2];
+        local_c8.m_max.v[0] = (slot->m_max).v[0];
+        local_c8.m_max.v[1] = (slot->m_max).v[1];
+        local_c8.m_max.v[2] = (slot->m_max).v[2];
         local_98.m_min.v[0] = local_c8.m_min.v[0];
         local_98.m_min.v[1] = local_c8.m_min.v[1];
         local_98.m_min.v[2] = local_c8.m_min.v[2];
         local_98.m_max.v[0] = local_c8.m_max.v[0];
         local_98.m_max.v[1] = local_c8.m_max.v[1];
         local_98.m_max.v[2] = local_c8.m_max.v[2];
-        if ((2 < uVar10) &&
+        if ((2 < axis) &&
            (_wassert(L"i>=0 && i<3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp"
-                     ,0x5a), 2 < uVar10)) {
+                     ,0x5a), 2 < axis)) {
           _wassert(L"i>=0 && i < 3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe6);
         }
-        local_c8.m_max.v[uVar11] = fVar12;
-        if ((2 < uVar10) &&
+        local_c8.m_max.v[uVar8] = p;
+        if ((2 < axis) &&
            (_wassert(L"i>=0 && i<3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp"
-                     ,0x59), 2 < uVar10)) {
+                     ,0x59), 2 < axis)) {
           _wassert(L"i>=0 && i < 3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe6);
         }
-        local_b0.m_min.v[0] = (param_5->m_min).v[0];
-        local_b0.m_min.v[1] = (param_5->m_min).v[1];
-        local_b0.m_min.v[2] = (param_5->m_min).v[2];
-        local_b0.m_max.v[0] = (param_5->m_max).v[0];
-        local_b0.m_max.v[1] = (param_5->m_max).v[1];
-        local_b0.m_max.v[2] = (param_5->m_max).v[2];
+        local_b0.m_min.v[0] = (inTile->m_min).v[0];
+        local_b0.m_min.v[1] = (inTile->m_min).v[1];
+        local_b0.m_min.v[2] = (inTile->m_min).v[2];
+        local_b0.m_max.v[0] = (inTile->m_max).v[0];
+        local_b0.m_max.v[1] = (inTile->m_max).v[1];
+        local_b0.m_max.v[2] = (inTile->m_max).v[2];
         local_80.m_min.v[0] = local_b0.m_min.v[0];
         local_80.m_min.v[1] = local_b0.m_min.v[1];
         local_80.m_min.v[2] = local_b0.m_min.v[2];
         local_80.m_max.v[0] = local_b0.m_max.v[0];
         local_80.m_max.v[1] = local_b0.m_max.v[1];
         local_80.m_max.v[2] = local_b0.m_max.v[2];
-        local_98.m_min.v[uVar11] = fVar12;
-        if ((2 < uVar10) &&
+        local_98.m_min.v[uVar8] = p;
+        if ((2 < axis) &&
            (_wassert(L"i>=0 && i<3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp"
-                     ,0x5a), 2 < uVar10)) {
+                     ,0x5a), 2 < axis)) {
           _wassert(L"i>=0 && i < 3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe6);
         }
-        local_b0.m_max.v[uVar11] = fVar12;
-        if ((2 < uVar10) &&
+        local_b0.m_max.v[uVar8] = p;
+        if ((2 < axis) &&
            (_wassert(L"i>=0 && i<3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp"
-                     ,0x59), 2 < uVar10)) {
+                     ,0x59), 2 < axis)) {
           _wassert(L"i>=0 && i < 3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe6);
         }
-        sVar1 = (char)uVar10 * '\x02';
+        sVar1 = (char)axis * '\x02';
         local_58 = 0;
-        local_80.m_min.v[uVar11] = fVar12;
+        local_80.m_min.v[uVar8] = p;
         local_68 = (undefined1  [16])0x0;
         RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::constructLeft
-                  (param_1,(Constructor *)local_68);
-        if (param_3->m_rank == (int *)0x0) {
-          iVar6 = KDTree::LUTrank(param_3,param_4);
+                  (c,(Constructor *)local_68);
+        if (tree->m_rank == (int *)0x0) {
+          iVar5 = KDTree::LUTrank(tree,nodeIndex);
         }
         else {
-          iVar6 = param_3->m_rank[lVar9];
+          iVar5 = tree->m_rank[lVar7];
         }
-        iVar2 = local_res18;
-        bVar3 = constructInputTree(this,(Constructor *)local_68,local_res18,param_3,iVar6 * 2 + -1,
+        inputIndex_00 = local_res18;
+        bVar2 = constructInputTree(this,(Constructor *)local_68,local_res18,tree,iVar5 * 2 + -1,
                                    &local_b0,&local_c8,local_e8[0].m_offset,
-                                   ~(1 << sVar1 + 1) & param_8,param_9);
-        if (bVar3) {
+                                   ~(1 << sVar1 + 1) & borderMask,exitPortalMask);
+        if (bVar2) {
           RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::constructRight
-                    (param_1,(Constructor *)local_68);
-          if (param_3->m_rank == (int *)0x0) {
-            iVar6 = KDTree::LUTrank(param_3,param_4);
+                    (c,(Constructor *)local_68);
+          if (tree->m_rank == (int *)0x0) {
+            iVar5 = KDTree::LUTrank(tree,nodeIndex);
           }
           else {
-            iVar6 = param_3->m_rank[lVar9];
+            iVar5 = tree->m_rank[lVar7];
           }
-          bVar3 = constructInputTree(this,(Constructor *)local_68,iVar2,param_3,iVar6 * 2,&local_80,
-                                     &local_98,local_e8[0].m_offset,~(1 << sVar1) & param_8,param_9)
-          ;
-          if (bVar3) {
-            RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::finish(param_1);
+          bVar2 = constructInputTree(this,(Constructor *)local_68,inputIndex_00,tree,iVar5 * 2,
+                                     &local_80,&local_98,local_e8[0].m_offset,
+                                     ~(1 << sVar1) & borderMask,exitPortalMask);
+          if (bVar2) {
+            RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::finish(c);
             return true;
           }
         }
         return false;
       }
-      local_e0 = *(undefined1 (*) [8])(param_5->m_min).v;
-      _DStack_d8 = *(undefined8 *)((param_5->m_min).v + 2);
-      afStack_d4[2] = (param_5->m_max).v[2];
-      afStack_d4[1] = (param_5->m_max).v[1];
-      if ((2 < uVar10) &&
+      local_e0 = *(undefined1 (*) [8])(inTile->m_min).v;
+      _DStack_d8 = *(undefined8 *)((inTile->m_min).v + 2);
+      afStack_d4[2] = (inTile->m_max).v[2];
+      afStack_d4[1] = (inTile->m_max).v[1];
+      if ((2 < axis) &&
          (_wassert(L"i>=0 && i<3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp",
-                   0x59), 2 < uVar10)) {
+                   0x59), 2 < axis)) {
         _wassert(L"i>=0 && i < 3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0xe6);
       }
-      piVar4 = param_3->m_rank;
-      *(float *)(local_e0 + uVar11 * 4) = fVar12;
-      if (piVar4 == (int *)0x0) {
-        iVar6 = KDTree::LUTrank(param_3,param_4);
+      piVar3 = tree->m_rank;
+      *(float *)(local_e0 + uVar8 * 4) = p;
+      if (piVar3 == (int *)0x0) {
+        iVar5 = KDTree::LUTrank(tree,nodeIndex);
       }
       else {
-        iVar6 = piVar4[lVar9];
+        iVar5 = piVar3[lVar7];
       }
-      iVar6 = iVar6 * 2;
+      iVar5 = iVar5 * 2;
     }
     else {
-      local_e0 = *(undefined1 (*) [8])(param_5->m_min).v;
-      _DStack_d8 = *(undefined8 *)((param_5->m_min).v + 2);
-      afStack_d4[2] = (param_5->m_max).v[2];
-      afStack_d4[1] = (param_5->m_max).v[1];
-      if ((2 < uVar10) &&
+      local_e0 = *(undefined1 (*) [8])(inTile->m_min).v;
+      _DStack_d8 = *(undefined8 *)((inTile->m_min).v + 2);
+      afStack_d4[2] = (inTile->m_max).v[2];
+      afStack_d4[1] = (inTile->m_max).v[1];
+      if ((2 < axis) &&
          (_wassert(L"i>=0 && i<3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp",
-                   0x5a), 2 < uVar10)) {
+                   0x5a), 2 < axis)) {
         _wassert(L"i>=0 && i < 3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0xe6);
       }
-      piVar4 = param_3->m_rank;
-      afStack_d4[uVar11] = fVar12;
-      if (piVar4 == (int *)0x0) {
-        iVar6 = KDTree::LUTrank(param_3,param_4);
-        iVar6 = iVar6 * 2 + -1;
+      piVar3 = tree->m_rank;
+      afStack_d4[uVar8] = p;
+      if (piVar3 == (int *)0x0) {
+        iVar5 = KDTree::LUTrank(tree,nodeIndex);
+        iVar5 = iVar5 * 2 + -1;
       }
       else {
-        iVar6 = piVar4[lVar9] * 2 + -1;
+        iVar5 = piVar3[lVar7] * 2 + -1;
       }
     }
-    bVar3 = constructInputTree(this,param_1,local_res18,param_3,iVar6,(AABB *)local_e0,param_6,
-                               local_e8[0].m_offset,param_8,param_9);
+    bVar2 = constructInputTree(this,c,local_res18,tree,iVar5,(AABB *)local_e0,slot,
+                               local_e8[0].m_offset,borderMask,exitPortalMask);
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -10506,31 +10494,31 @@ Umbra::RuntimeTomeGenerator34::constructInputTree
 
 bool __thiscall
 Umbra::RuntimeTomeGenerator34::constructTopLevel
-          (RuntimeTomeGenerator34 *this,Constructor *param_1,AABB *param_2,int *param_3,int param_4,
-          uint param_5)
+          (RuntimeTomeGenerator34 *this,Constructor *c,AABB *bounds,int *inputNodes,int n,
+          uint exitPortalMask)
 
 {
   float fVar1;
   ImpTome *pIVar2;
   float fVar3;
-  Constructor *pCVar4;
-  ulonglong uVar5;
-  bool bVar6;
+  Constructor *c_00;
+  ulonglong uVar4;
+  bool bVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  longlong lVar9;
-  EmptyTile *pEVar10;
-  ulonglong uVar11;
+  longlong lVar8;
+  EmptyTile *pEVar9;
+  ulonglong uVar10;
+  int iVar11;
   int iVar12;
-  int iVar13;
-  longlong lVar14;
-  ulonglong uVar15;
-  float fVar16;
+  longlong lVar13;
+  ulonglong uVar14;
+  float fVar15;
+  undefined1 auVar16 [16];
   undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
-  undefined8 uVar19;
-  undefined1 auVar20 [64];
-  undefined8 uVar21;
+  undefined8 uVar18;
+  undefined1 auVar19 [64];
+  undefined8 uVar20;
   Constructor *local_res10;
   uint local_108;
   float local_104;
@@ -10540,174 +10528,174 @@ Umbra::RuntimeTomeGenerator34::constructTopLevel
   float local_ec;
   GeneratorTree local_e8;
   
-  if (param_1->sss == (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0) {
+  if (c->sss == (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0) {
     this->m_errorCode = ERROR_OUT_OF_MEMORY;
     return false;
   }
-  local_res10 = param_1;
-  if (param_4 == 0) {
-    iVar12 = (this->m_emptyTiles).m_size;
-    uVar19 = *(undefined8 *)(param_2->m_min).v;
-    fVar16 = (param_2->m_min).v[2];
-    fVar1 = (param_2->m_max).v[2];
-    uVar21 = *(undefined8 *)(param_2->m_max).v;
-    bVar6 = Array<Umbra::RuntimeTomeGenerator34::EmptyTile>::update
-                      (&this->m_emptyTiles,iVar12 + 1,true,false,false);
-    if (!bVar6) {
+  local_res10 = c;
+  if (n == 0) {
+    iVar11 = (this->m_emptyTiles).m_size;
+    uVar18 = *(undefined8 *)(bounds->m_min).v;
+    fVar15 = (bounds->m_min).v[2];
+    fVar1 = (bounds->m_max).v[2];
+    uVar20 = *(undefined8 *)(bounds->m_max).v;
+    bVar5 = Array<Umbra::RuntimeTomeGenerator34::EmptyTile>::update
+                      (&this->m_emptyTiles,iVar11 + 1,true,false,false);
+    if (!bVar5) {
       _wassert(L"status",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xf1);
     }
-    pEVar10 = (this->m_emptyTiles).m_data + iVar12;
-    *(undefined8 *)(pEVar10->m_aabb).m_min.v = uVar19;
-    *(undefined8 *)(pEVar10->m_aabb).m_max.v = uVar21;
-    (pEVar10->m_aabb).m_min.v[2] = fVar16;
-    (pEVar10->m_aabb).m_max.v[2] = fVar1;
-    pEVar10->m_extCells = (ExtCellNode *)0x0;
-    pEVar10->m_extPortals = (Portal *)0x0;
-    pEVar10->m_slot = -1;
-    pEVar10->m_exitPortalMask = param_5;
-    iVar12 = (this->m_emptyTiles).m_size + -1 + (this->m_tiles).m_size;
-    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::leaf(param_1,iVar12);
-    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::innerValue(param_1,iVar12);
-    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::finish(param_1);
-    bVar6 = true;
+    pEVar9 = (this->m_emptyTiles).m_data + iVar11;
+    *(undefined8 *)(pEVar9->m_aabb).m_min.v = uVar18;
+    *(undefined8 *)(pEVar9->m_aabb).m_max.v = uVar20;
+    (pEVar9->m_aabb).m_min.v[2] = fVar15;
+    (pEVar9->m_aabb).m_max.v[2] = fVar1;
+    pEVar9->m_extCells = (ExtCellNode *)0x0;
+    pEVar9->m_extPortals = (Portal *)0x0;
+    pEVar9->m_slot = -1;
+    pEVar9->m_exitPortalMask = exitPortalMask;
+    iVar11 = (this->m_emptyTiles).m_size + -1 + (this->m_tiles).m_size;
+    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::leaf(c,iVar11);
+    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::innerValue(c,iVar11);
+    RuntimeSpatialSubdivision<Umbra::Allocator>::Constructor::finish(c);
+    bVar5 = true;
   }
   else {
-    if (param_4 == 1) {
-      pIVar2 = this->m_tomes[*param_3];
-      uVar7 = pIVar2->m_versionMagic & 0xffff;
-      if ((uVar7 < 0x13) || ((pIVar2->m_flags & 4) != 0)) {
-        bVar6 = false;
+    if (n == 1) {
+      pIVar2 = this->m_tomes[*inputNodes];
+      uVar6 = pIVar2->m_versionMagic & 0xffff;
+      if ((uVar6 < 0x13) || ((pIVar2->m_flags & 4) != 0)) {
+        bVar5 = false;
       }
       else {
-        bVar6 = true;
+        bVar5 = true;
       }
-      lVar14 = 0x20;
-      if (bVar6) {
-        lVar14 = 0x15c;
+      lVar13 = 0x20;
+      if (bVar5) {
+        lVar13 = 0x15c;
       }
-      if ((uVar7 < 0x13) || ((pIVar2->m_flags & 4) != 0)) {
-        bVar6 = false;
+      if ((uVar6 < 0x13) || ((pIVar2->m_flags & 4) != 0)) {
+        bVar5 = false;
       }
       else {
-        bVar6 = true;
+        bVar5 = true;
       }
-      local_f4 = *(ulonglong *)((longlong)(pIVar2->m_treeMin).v + lVar14 + -0x14);
+      local_f4 = *(ulonglong *)((longlong)(pIVar2->m_treeMin).v + lVar13 + -0x14);
+      auVar16._8_8_ = 0;
+      auVar16._0_8_ = local_f4;
+      auVar16 = vshufps_avx(auVar16,auVar16,0x55);
+      lVar8 = 0x14;
+      if (bVar5) {
+        lVar8 = 0x150;
+      }
+      local_100 = *(ulonglong *)((longlong)(pIVar2->m_treeMin).v + lVar8 + -0x14);
       auVar17._8_8_ = 0;
-      auVar17._0_8_ = local_f4;
+      auVar17._0_8_ = local_100;
+      local_f8 = *(float *)((longlong)(&pIVar2->m_treeMin + -1) + lVar8);
+      fVar15 = ((bounds->m_max).v[0] - (bounds->m_min).v[0]) - ((float)local_f4 - (float)local_100);
       auVar17 = vshufps_avx(auVar17,auVar17,0x55);
-      lVar9 = 0x14;
-      if (bVar6) {
-        lVar9 = 0x150;
-      }
-      local_100 = *(ulonglong *)((longlong)(pIVar2->m_treeMin).v + lVar9 + -0x14);
-      auVar18._8_8_ = 0;
-      auVar18._0_8_ = local_100;
-      local_f8 = *(float *)((longlong)(&pIVar2->m_treeMin + -1) + lVar9);
-      fVar16 = ((param_2->m_max).v[0] - (param_2->m_min).v[0]) -
-               ((float)local_f4 - (float)local_100);
-      auVar18 = vshufps_avx(auVar18,auVar18,0x55);
-      fVar1 = ((param_2->m_max).v[1] - (param_2->m_min).v[1]) - (auVar17._0_4_ - auVar18._0_4_);
-      local_ec = *(float *)((longlong)(&pIVar2->m_treeMin + -1) + lVar14);
-      fVar3 = ((param_2->m_max).v[2] - (param_2->m_min).v[2]) - (local_ec - local_f8);
-      if (fVar1 * fVar1 + fVar16 * fVar16 + fVar3 * fVar3 <= 0.0) {
-        getInputTree(this,&local_e8,*param_3);
-        bVar6 = constructInputTree(this,param_1,*param_3,&local_e8.tree,0,&local_e8.aabb,param_2,-1,
-                                   0x3f,param_5);
+      fVar1 = ((bounds->m_max).v[1] - (bounds->m_min).v[1]) - (auVar16._0_4_ - auVar17._0_4_);
+      local_ec = *(float *)((longlong)(&pIVar2->m_treeMin + -1) + lVar13);
+      fVar3 = ((bounds->m_max).v[2] - (bounds->m_min).v[2]) - (local_ec - local_f8);
+      if (fVar1 * fVar1 + fVar15 * fVar15 + fVar3 * fVar3 <= 0.0) {
+        getInputTree(this,&local_e8,*inputNodes);
+        bVar5 = constructInputTree(this,c,*inputNodes,&local_e8.tree,0,&local_e8.aabb,bounds,-1,0x3f
+                                   ,exitPortalMask);
       }
       else {
-        if (fVar16 < fVar1) {
-          uVar11 = (ulonglong)((fVar1 < fVar3) + 1);
+        if (fVar15 < fVar1) {
+          uVar10 = (ulonglong)((fVar1 < fVar3) + 1);
         }
         else {
-          uVar11 = 2;
-          if (fVar3 <= fVar16) {
-            uVar11 = 0;
+          uVar10 = 2;
+          if (fVar3 <= fVar15) {
+            uVar10 = 0;
           }
         }
-        fVar16 = *(float *)((longlong)&local_f4 + uVar11 * 4);
-        if ((param_2->m_max).v[uVar11] <= fVar16) {
-          fVar16 = *(float *)((longlong)&local_100 + uVar11 * 4);
+        fVar15 = *(float *)((longlong)&local_f4 + uVar10 * 4);
+        if ((bounds->m_max).v[uVar10] <= fVar15) {
+          fVar15 = *(float *)((longlong)&local_100 + uVar10 * 4);
         }
-        bVar6 = constructSubtrees(this,param_3,1,param_1,param_2,(int)uVar11,fVar16,false,param_5);
+        bVar5 = constructSubtrees(this,inputNodes,1,c,bounds,(int)uVar10,fVar15,false,exitPortalMask
+                                 );
       }
-      if (bVar6 != false) {
+      if (bVar5 != false) {
         return true;
       }
     }
     else {
-      iVar12 = 0;
+      iVar11 = 0;
       local_108 = 0;
-      uVar7 = 0;
-      uVar11 = 0;
-      uVar15 = 0;
+      uVar6 = 0;
+      uVar10 = 0;
+      uVar14 = 0;
       do {
-        if (((2 < uVar7) &&
+        if (((2 < uVar6) &&
             (_wassert(L"axis>=0 && axis<=2",
                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp"
-                      ,0x121), 2 < uVar7)) &&
+                      ,0x121), 2 < uVar6)) &&
            (_wassert(L"i>=0 && i < 3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                     ,0xe5), 2 < uVar7)) {
+                     ,0xe5), 2 < uVar6)) {
           _wassert(L"i>=0 && i < 3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe5);
         }
-        fVar16 = (param_2->m_max).v[uVar15] - (param_2->m_min).v[uVar15];
-        auVar20 = ZEXT464((uint)fVar16);
-        if (2 < uVar11) {
+        fVar15 = (bounds->m_max).v[uVar14] - (bounds->m_min).v[uVar14];
+        auVar19 = ZEXT464((uint)fVar15);
+        if (2 < uVar10) {
           _wassert(L"axis>=0 && axis<=2",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp",
                    0x121);
-          fVar16 = auVar20._0_4_;
-          if (2 < uVar11) {
+          fVar15 = auVar19._0_4_;
+          if (2 < uVar10) {
             _wassert(L"i>=0 && i < 3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                      ,0xe5);
-            fVar16 = auVar20._0_4_;
-            if (2 < uVar11) {
+            fVar15 = auVar19._0_4_;
+            if (2 < uVar10) {
               _wassert(L"i>=0 && i < 3",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                        ,0xe5);
-              fVar16 = auVar20._0_4_;
+              fVar15 = auVar19._0_4_;
             }
           }
         }
-        pCVar4 = local_res10;
-        uVar8 = uVar7;
-        uVar5 = uVar15;
-        if (fVar16 < (param_2->m_max).v[uVar11] - (param_2->m_min).v[uVar11]) {
-          uVar8 = local_108;
-          uVar5 = uVar11;
+        c_00 = local_res10;
+        uVar7 = uVar6;
+        uVar4 = uVar14;
+        if (fVar15 < (bounds->m_max).v[uVar10] - (bounds->m_min).v[uVar10]) {
+          uVar7 = local_108;
+          uVar4 = uVar10;
         }
-        uVar11 = uVar5;
-        uVar7 = uVar7 + 1;
-        uVar15 = uVar15 + 1;
-        local_108 = uVar8;
-      } while ((int)uVar7 < 3);
-      fVar16 = 0.0;
+        uVar10 = uVar4;
+        uVar6 = uVar6 + 1;
+        uVar14 = uVar14 + 1;
+        local_108 = uVar7;
+      } while ((int)uVar6 < 3);
+      fVar15 = 0.0;
       do {
-        iVar13 = uVar8 + iVar12;
+        iVar12 = uVar7 + iVar11;
         local_res10 = (Constructor *)CONCAT71(local_res10._1_7_,1);
-        iVar13 = iVar13 + (iVar13 / 3 + (iVar13 >> 0x1f) +
-                          (int)(((longlong)iVar13 / 3 + ((longlong)iVar13 >> 0x3f) & 0xffffffffU) >>
+        iVar12 = iVar12 + (iVar12 / 3 + (iVar12 >> 0x1f) +
+                          (int)(((longlong)iVar12 / 3 + ((longlong)iVar12 >> 0x3f) & 0xffffffffU) >>
                                0x1f)) * -3;
-        local_104 = fVar16;
-        bVar6 = selectSplit(this,param_3,param_4,param_2,iVar13,&local_104,(bool *)&local_res10);
-        if (bVar6) {
-          bVar6 = constructSubtrees(this,param_3,param_4,pCVar4,param_2,iVar13,local_104,
-                                    local_res10._0_1_,param_5);
-          if (bVar6) {
+        local_104 = fVar15;
+        bVar5 = selectSplit(this,inputNodes,n,bounds,iVar12,&local_104,(bool *)&local_res10);
+        if (bVar5) {
+          bVar5 = constructSubtrees(this,inputNodes,n,c_00,bounds,iVar12,local_104,local_res10._0_1_
+                                    ,exitPortalMask);
+          if (bVar5) {
             return true;
           }
         }
-        iVar12 = iVar12 + 1;
-      } while (iVar12 < 3);
+        iVar11 = iVar11 + 1;
+      } while (iVar11 < 3);
     }
-    bVar6 = false;
+    bVar5 = false;
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -10715,7 +10703,7 @@ Umbra::RuntimeTomeGenerator34::constructTopLevel
 
 bool __thiscall
 Umbra::RuntimeTomeGenerator34::makeTopLevel
-          (RuntimeTomeGenerator34 *this,RuntimeSpatialSubdivision<Umbra::Allocator> *param_1)
+          (RuntimeTomeGenerator34 *this,RuntimeSpatialSubdivision<Umbra::Allocator> *topLevel)
 
 {
   float fVar1;
@@ -10728,19 +10716,19 @@ Umbra::RuntimeTomeGenerator34::makeTopLevel
   AABB *pAVar8;
   Vector3 *pVVar9;
   AABB *pAVar10;
-  int *piVar11;
-  ulonglong uVar12;
+  int *inputNodes;
+  ulonglong uVar11;
+  float *pfVar12;
   float *pfVar13;
   float *pfVar14;
-  float *pfVar15;
-  int *piVar16;
+  int *piVar15;
+  float *pfVar16;
   float *pfVar17;
-  float *pfVar18;
-  uint uVar19;
-  Vector3 *pVVar20;
-  ulonglong uVar21;
-  uint uVar22;
-  undefined1 auVar24 [16];
+  uint n;
+  Vector3 *pVVar18;
+  ulonglong uVar19;
+  uint uVar20;
+  undefined1 auVar22 [16];
   undefined1 local_88 [12];
   float local_7c;
   AABB local_78;
@@ -10748,20 +10736,20 @@ Umbra::RuntimeTomeGenerator34::makeTopLevel
   Constructor local_48;
   float local_28;
   undefined8 local_20;
-  ulonglong uVar23;
+  ulonglong uVar21;
   
   local_20 = 0xfffffffffffffffe;
-  uVar12 = 0;
-  uVar19 = 0;
+  uVar11 = 0;
+  n = 0;
   if (0 < this->m_numTomes) {
     pAVar10 = &this->m_bounds;
-    pfVar18 = (this->m_bounds).m_min.v + 2;
-    pfVar15 = (this->m_bounds).m_min.v + 1;
-    pVVar20 = &(this->m_bounds).m_max;
-    uVar21 = uVar12;
-    uVar23 = uVar12;
+    pfVar17 = (this->m_bounds).m_min.v + 2;
+    pfVar14 = (this->m_bounds).m_min.v + 1;
+    pVVar18 = &(this->m_bounds).m_max;
+    uVar19 = uVar11;
+    uVar21 = uVar11;
     do {
-      puVar3 = *(ushort **)(uVar21 + (longlong)this->m_tomes);
+      puVar3 = *(ushort **)(uVar19 + (longlong)this->m_tomes);
       if ((*puVar3 < 0x13) || ((puVar3[8] & 4) != 0)) {
         local_60.sss = *(RuntimeSpatialSubdivision<Umbra::Allocator> **)(puVar3 + 10);
         local_60.parent._0_4_ = *(undefined4 *)(puVar3 + 0xe);
@@ -10783,54 +10771,54 @@ Umbra::RuntimeTomeGenerator34::makeTopLevel
       local_78.m_max.v[0] = *(float *)((longlong)&pCVar7->parent + 4);
       local_78.m_max.v[1] = (float)pCVar7->idx;
       local_78.m_max.v[2] = (float)pCVar7->parentAxis;
-      pfVar17 = local_78.m_min.v + 2;
-      if (*pfVar18 <= *(float *)&pCVar7->parent) {
-        pfVar17 = pfVar18;
+      pfVar16 = local_78.m_min.v + 2;
+      if (*pfVar17 <= *(float *)&pCVar7->parent) {
+        pfVar16 = pfVar17;
       }
-      pfVar13 = local_78.m_min.v + 1;
-      if (*pfVar15 <= local_78.m_min.v[1]) {
-        pfVar13 = pfVar15;
+      pfVar12 = local_78.m_min.v + 1;
+      if (*pfVar14 <= local_78.m_min.v[1]) {
+        pfVar12 = pfVar14;
       }
       pAVar8 = &local_78;
       if ((pAVar10->m_min).v[0] <= *(float *)&pCVar7->sss) {
         pAVar8 = pAVar10;
       }
-      local_28 = *pfVar17;
-      auVar24 = vunpcklps_avx(ZEXT416((uint)(pAVar8->m_min).v[0]),ZEXT416((uint)*pfVar13));
-      *(longlong *)(pAVar10->m_min).v = auVar24._0_8_;
+      local_28 = *pfVar16;
+      auVar22 = vunpcklps_avx(ZEXT416((uint)(pAVar8->m_min).v[0]),ZEXT416((uint)*pfVar12));
+      *(longlong *)(pAVar10->m_min).v = auVar22._0_8_;
       (this->m_bounds).m_min.v[2] = local_28;
-      pfVar17 = (this->m_bounds).m_max.v + 2;
-      pfVar13 = local_78.m_max.v + 2;
-      if (local_78.m_max.v[2] <= *pfVar17) {
-        pfVar13 = pfVar17;
+      pfVar16 = (this->m_bounds).m_max.v + 2;
+      pfVar12 = local_78.m_max.v + 2;
+      if (local_78.m_max.v[2] <= *pfVar16) {
+        pfVar12 = pfVar16;
       }
-      pfVar17 = (this->m_bounds).m_max.v + 1;
-      pfVar14 = local_78.m_max.v + 1;
-      if (local_78.m_max.v[1] <= *pfVar17) {
-        pfVar14 = pfVar17;
+      pfVar16 = (this->m_bounds).m_max.v + 1;
+      pfVar13 = local_78.m_max.v + 1;
+      if (local_78.m_max.v[1] <= *pfVar16) {
+        pfVar13 = pfVar16;
       }
       pVVar9 = &local_78.m_max;
-      if (local_78.m_max.v[0] <= pVVar20->v[0]) {
-        pVVar9 = pVVar20;
+      if (local_78.m_max.v[0] <= pVVar18->v[0]) {
+        pVVar9 = pVVar18;
       }
-      local_7c = *pfVar13;
-      auVar24 = vunpcklps_avx(ZEXT416((uint)pVVar9->v[0]),ZEXT416((uint)*pfVar14));
-      *(longlong *)pVVar20->v = auVar24._0_8_;
+      local_7c = *pfVar12;
+      auVar22 = vunpcklps_avx(ZEXT416((uint)pVVar9->v[0]),ZEXT416((uint)*pfVar13));
+      *(longlong *)pVVar18->v = auVar22._0_8_;
       (this->m_bounds).m_max.v[2] = local_7c;
-      uVar22 = (int)uVar23 + 1;
-      uVar23 = (ulonglong)uVar22;
-      uVar21 = uVar21 + 8;
-    } while ((int)uVar22 < this->m_numTomes);
+      uVar20 = (int)uVar21 + 1;
+      uVar21 = (ulonglong)uVar20;
+      uVar19 = uVar19 + 8;
+    } while ((int)uVar20 < this->m_numTomes);
   }
   pAVar10 = &this->m_minBounds;
   fVar1 = (pAVar10->m_min).v[0];
   if (((fVar1 <= (this->m_minBounds).m_max.v[0]) &&
       ((this->m_minBounds).m_min.v[1] <= (this->m_minBounds).m_max.v[1])) &&
      ((this->m_minBounds).m_min.v[2] <= (this->m_minBounds).m_max.v[2])) {
-    auVar24._0_12_ = ZEXT812(0);
-    auVar24._12_4_ = 0;
-    auVar24 = vroundss_avx(auVar24,ZEXT416((uint)fVar1),1);
-    (pAVar10->m_min).v[0] = auVar24._0_4_;
+    auVar22._0_12_ = ZEXT812(0);
+    auVar22._12_4_ = 0;
+    auVar22 = vroundss_avx(auVar22,ZEXT416((uint)fVar1),1);
+    (pAVar10->m_min).v[0] = auVar22._0_4_;
     auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(this->m_minBounds).m_min.v[1]),1);
     (this->m_minBounds).m_min.v[1] = auVar5._0_4_;
     auVar5 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(this->m_minBounds).m_min.v[2]),1);
@@ -10842,76 +10830,77 @@ Umbra::RuntimeTomeGenerator34::makeTopLevel
     auVar5 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(this->m_minBounds).m_max.v[2]),2);
     (this->m_minBounds).m_max.v[2] = auVar5._0_4_;
     pAVar8 = &this->m_bounds;
-    pfVar18 = (this->m_minBounds).m_min.v + 2;
-    pfVar15 = (this->m_bounds).m_min.v + 2;
-    if (*pfVar15 <= *pfVar18) {
-      pfVar18 = pfVar15;
+    pfVar17 = (this->m_minBounds).m_min.v + 2;
+    pfVar14 = (this->m_bounds).m_min.v + 2;
+    if (*pfVar14 <= *pfVar17) {
+      pfVar17 = pfVar14;
     }
-    pfVar15 = (this->m_minBounds).m_min.v + 1;
-    pfVar17 = (this->m_bounds).m_min.v + 1;
-    if (*pfVar17 <= *pfVar15) {
-      pfVar15 = pfVar17;
+    pfVar14 = (this->m_minBounds).m_min.v + 1;
+    pfVar16 = (this->m_bounds).m_min.v + 1;
+    if (*pfVar16 <= *pfVar14) {
+      pfVar14 = pfVar16;
     }
-    if ((pAVar8->m_min).v[0] <= auVar24._0_4_) {
+    if ((pAVar8->m_min).v[0] <= auVar22._0_4_) {
       pAVar10 = pAVar8;
     }
-    fVar1 = *pfVar18;
-    auVar24 = vunpcklps_avx(ZEXT416((uint)(pAVar10->m_min).v[0]),ZEXT416((uint)*pfVar15));
-    *(longlong *)(pAVar8->m_min).v = auVar24._0_8_;
+    fVar1 = *pfVar17;
+    auVar22 = vunpcklps_avx(ZEXT416((uint)(pAVar10->m_min).v[0]),ZEXT416((uint)*pfVar14));
+    *(longlong *)(pAVar8->m_min).v = auVar22._0_8_;
     (this->m_bounds).m_min.v[2] = fVar1;
-    pVVar20 = &(this->m_minBounds).m_max;
+    pVVar18 = &(this->m_minBounds).m_max;
     pVVar9 = &(this->m_bounds).m_max;
-    pfVar18 = (this->m_minBounds).m_max.v + 2;
-    pfVar15 = (this->m_bounds).m_max.v + 2;
-    if (*pfVar18 <= *pfVar15) {
-      pfVar18 = pfVar15;
+    pfVar17 = (this->m_minBounds).m_max.v + 2;
+    pfVar14 = (this->m_bounds).m_max.v + 2;
+    if (*pfVar17 <= *pfVar14) {
+      pfVar17 = pfVar14;
     }
-    pfVar15 = (this->m_minBounds).m_max.v + 1;
-    pfVar17 = (this->m_bounds).m_max.v + 1;
-    if (*pfVar15 <= *pfVar17) {
-      pfVar15 = pfVar17;
+    pfVar14 = (this->m_minBounds).m_max.v + 1;
+    pfVar16 = (this->m_bounds).m_max.v + 1;
+    if (*pfVar14 <= *pfVar16) {
+      pfVar14 = pfVar16;
     }
-    if (pVVar20->v[0] <= pVVar9->v[0]) {
-      pVVar20 = pVVar9;
+    if (pVVar18->v[0] <= pVVar9->v[0]) {
+      pVVar18 = pVVar9;
     }
-    local_7c = *pfVar18;
-    auVar24 = vunpcklps_avx(ZEXT416((uint)pVVar20->v[0]),ZEXT416((uint)*pfVar15));
-    *(longlong *)pVVar9->v = auVar24._0_8_;
+    local_7c = *pfVar17;
+    auVar22 = vunpcklps_avx(ZEXT416((uint)pVVar18->v[0]),ZEXT416((uint)*pfVar14));
+    *(longlong *)pVVar9->v = auVar22._0_8_;
     (this->m_bounds).m_max.v[2] = local_7c;
   }
   local_60.sss = (RuntimeSpatialSubdivision<Umbra::Allocator> *)0x0;
   local_60.parent._0_4_ = 0;
   local_60.parent._4_4_ = 0;
   local_60.idx = 0;
-  RuntimeSpatialSubdivision<Umbra::Allocator>::construct(param_1,&local_60,0,this->m_mainAllocator);
+  RuntimeSpatialSubdivision<Umbra::Allocator>::construct(topLevel,&local_60,0,this->m_mainAllocator)
+  ;
   pAVar4 = this->m_mainAllocator;
   iVar2 = this->m_numTomes;
   if (pAVar4 == (Allocator *)0x0) {
     _wassert(L"a",L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbramemory.hpp"
              ,0x30);
   }
-  piVar11 = (int *)(**(code **)((longlong)*pAVar4 + 8))
-                             (pAVar4,(longlong)iVar2 << 2,
-                              "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp:2100"
-                             );
-  if (piVar11 == (int *)0x0) {
+  inputNodes = (int *)(**(code **)((longlong)*pAVar4 + 8))
+                                (pAVar4,(longlong)iVar2 << 2,
+                                 "c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp:2100"
+                                );
+  if (inputNodes == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_88,(ThrowInfo *)&_TI1_AVOutOfMemoryException_Umbra__);
   }
-  piVar16 = piVar11;
-  uVar21 = uVar12;
+  piVar15 = inputNodes;
+  uVar19 = uVar11;
   if (0 < this->m_numTomes) {
     do {
-      *piVar16 = (int)uVar12;
-      uVar19 = (int)uVar21 + 1;
-      uVar22 = (int)uVar12 + 1;
-      uVar12 = (ulonglong)uVar22;
-      piVar16 = piVar16 + 1;
-      uVar21 = (ulonglong)uVar19;
-    } while ((int)uVar22 < this->m_numTomes);
+      *piVar15 = (int)uVar11;
+      n = (int)uVar19 + 1;
+      uVar20 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar20;
+      piVar15 = piVar15 + 1;
+      uVar19 = (ulonglong)n;
+    } while ((int)uVar20 < this->m_numTomes);
   }
-  bVar6 = constructTopLevel(this,&local_60,&this->m_bounds,piVar11,uVar19,0x3f);
-  (**(code **)((longlong)*this->m_mainAllocator + 0x10))(this->m_mainAllocator,piVar11);
+  bVar6 = constructTopLevel(this,&local_60,&this->m_bounds,inputNodes,n,0x3f);
+  (**(code **)((longlong)*this->m_mainAllocator + 0x10))(this->m_mainAllocator,inputNodes);
   if (bVar6) {
     bVar6 = true;
   }
@@ -10947,15 +10936,15 @@ void `Umbra::RuntimeTomeGenerator34::makeTopLevel'::__l1::catch_0
 
 bool __thiscall
 Umbra::RuntimeTomeGenerator34::serializeTopLevel
-          (RuntimeTomeGenerator34 *this,RuntimeSpatialSubdivision<Umbra::Allocator> *param_1,
-          ImpTome *param_2)
+          (RuntimeTomeGenerator34 *this,RuntimeSpatialSubdivision<Umbra::Allocator> *topLevel,
+          ImpTome *tome)
 
 {
   undefined8 uVar1;
   int iVar2;
   bool bVar3;
   int iVar4;
-  uint *_Dst;
+  uint *out;
   uint uVar5;
   int iVar6;
   ulonglong uVar8;
@@ -10980,7 +10969,7 @@ Umbra::RuntimeTomeGenerator34::serializeTopLevel
   local_88.m_max.v[0] = (float)uVar1;
   local_88.m_max.v[1] = (float)((ulonglong)uVar1 >> 0x20);
   bVar3 = RuntimeSpatialSubdivision<Umbra::Allocator>::serialize
-                    (param_1,&this->m_builder,&param_2->m_tileTree,&this->m_slotToIndex,local_res18,
+                    (topLevel,&this->m_builder,&tome->m_tileTree,&this->m_slotToIndex,local_res18,
                      &local_res8,&local_88);
   if (bVar3) {
     iVar6 = (this->m_tiles).m_size;
@@ -11034,10 +11023,10 @@ Umbra::RuntimeTomeGenerator34::serializeTopLevel
         uVar7 = uVar7 + 4;
       } while ((int)(iVar4 + 1U) < this->m_numSlots);
     }
-    local_88.m_max.v[1] = (float)(param_2->m_tileTree).m_numSplitValues;
+    local_88.m_max.v[1] = (float)(tome->m_tileTree).m_numSplitValues;
     local_88.m_min.v._0_8_ = local_res8 + -1;
     local_88.m_min.v[2] = 5.60519e-45;
-    local_70 = (param_2->m_tileTree).m_nodeCount_mapWidth >> 5;
+    local_70 = (tome->m_tileTree).m_nodeCount_mapWidth >> 5;
     local_88.m_max.v[0] = 5.60519e-45;
     puStack_68 = local_res18[0];
     piStack_58 = (int *)0x0;
@@ -11060,17 +11049,17 @@ Umbra::RuntimeTomeGenerator34::serializeTopLevel
     iVar6 = (this->m_numSlots * iVar4 + 0x1f >> 5) * 4;
     bVar3 = RuntimeStructBuilder::reserveHeap(&this->m_builder,(longlong)(iVar6 + 0x10),0x10000);
     if (bVar3) {
-      _Dst = (uint *)RuntimeStructBuilder::allocOutput
-                               (&this->m_builder,&param_2->m_slotPaths,(longlong)iVar6);
-      memset(_Dst,0,(longlong)(this->m_numSlots * iVar4 + 0x1f >> 5) << 2);
-      KDTree::getPaths(&this->m_topLevelTree,_Dst,iVar4);
+      out = (uint *)RuntimeStructBuilder::allocOutput
+                              (&this->m_builder,&tome->m_slotPaths,(longlong)iVar6);
+      memset(out,0,(longlong)(this->m_numSlots * iVar4 + 0x1f >> 5) << 2);
+      KDTree::getPaths(&this->m_topLevelTree,out,iVar4);
       if ((this->m_builder).m_inHeap == false) {
         _wassert(L"m_inHeap",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                  ,400);
       }
       (this->m_builder).m_inHeap = false;
-      param_2->m_bitsPerSlotPath = iVar4;
+      tome->m_bitsPerSlotPath = iVar4;
       return true;
     }
   }
@@ -11085,7 +11074,7 @@ Umbra::RuntimeTomeGenerator34::serializeTopLevel
 
 bool __thiscall
 Umbra::RuntimeTomeGenerator34::generateHeader
-          (RuntimeTomeGenerator34 *this,ImpTome *param_1,Result *param_2,Result *param_3)
+          (RuntimeTomeGenerator34 *this,ImpTome *tome,Result *result,Result *oldResult)
 
 {
   float *pfVar1;
@@ -11177,7 +11166,7 @@ Umbra::RuntimeTomeGenerator34::generateHeader
   local_198 = (RuntimeTomeGenerator34 *)0x0;
   local_158._8_8_ = (uint *)0x0;
   local_res8 = this;
-  local_res10 = param_1;
+  local_res10 = tome;
   local_158._8_8_ = Umbra::getAllocator();
   local_158._16_8_ = (Node *)0x0;
   local_158._24_8_ = (int *)0x0;
@@ -11191,8 +11180,8 @@ Umbra::RuntimeTomeGenerator34::generateHeader
   local_120 = -1;
   bVar6 = makeTopLevel(this,(RuntimeSpatialSubdivision<Umbra::Allocator> *)local_158);
   if ((!bVar6) ||
-     (bVar6 = serializeTopLevel(this,(RuntimeSpatialSubdivision<Umbra::Allocator> *)local_158,
-                                param_1), !bVar6)) {
+     (bVar6 = serializeTopLevel(this,(RuntimeSpatialSubdivision<Umbra::Allocator> *)local_158,tome),
+     !bVar6)) {
     Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit>::release
               ((Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit> *)local_138);
     Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::release
@@ -11203,20 +11192,20 @@ Umbra::RuntimeTomeGenerator34::generateHeader
             ((Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::KDSplit> *)local_138);
   Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node>::release
             ((Array<Umbra::RuntimeSpatialSubdivision<Umbra::Allocator>::Node> *)(local_158 + 8));
-  param_1->m_versionMagic = 0xd6000000;
-  param_1->m_versionMagic = (this->m_hasPerPortalExpands != false) + 0xd6000013;
-  *(undefined8 *)(param_1->m_treeMin).v = *(undefined8 *)(this->m_bounds).m_min.v;
-  (param_1->m_treeMin).v[2] = (this->m_bounds).m_min.v[2];
-  *(undefined8 *)(param_1->m_treeMax).v = *(undefined8 *)(this->m_bounds).m_max.v;
-  (param_1->m_treeMax).v[2] = (this->m_bounds).m_max.v[2];
-  *(undefined8 *)(param_1->m_boundsMin).v = *(undefined8 *)(this->m_bounds).m_min.v;
-  (param_1->m_boundsMin).v[2] = (this->m_bounds).m_min.v[2];
-  *(undefined8 *)(param_1->m_boundsMax).v = *(undefined8 *)(this->m_bounds).m_max.v;
-  (param_1->m_boundsMax).v[2] = (this->m_bounds).m_max.v[2];
-  param_1->m_numTiles = this->m_numSlots;
-  param_1->m_lodBaseDistance = 3.4028235e+38;
-  param_1->m_numClusters = 0;
-  param_1->m_numTomes = this->m_numTomes;
+  tome->m_versionMagic = 0xd6000000;
+  tome->m_versionMagic = (this->m_hasPerPortalExpands != false) + 0xd6000013;
+  *(undefined8 *)(tome->m_treeMin).v = *(undefined8 *)(this->m_bounds).m_min.v;
+  (tome->m_treeMin).v[2] = (this->m_bounds).m_min.v[2];
+  *(undefined8 *)(tome->m_treeMax).v = *(undefined8 *)(this->m_bounds).m_max.v;
+  (tome->m_treeMax).v[2] = (this->m_bounds).m_max.v[2];
+  *(undefined8 *)(tome->m_boundsMin).v = *(undefined8 *)(this->m_bounds).m_min.v;
+  (tome->m_boundsMin).v[2] = (this->m_bounds).m_min.v[2];
+  *(undefined8 *)(tome->m_boundsMax).v = *(undefined8 *)(this->m_bounds).m_max.v;
+  (tome->m_boundsMax).v[2] = (this->m_bounds).m_max.v[2];
+  tome->m_numTiles = this->m_numSlots;
+  tome->m_lodBaseDistance = 3.4028235e+38;
+  tome->m_numClusters = 0;
+  tome->m_numTomes = this->m_numTomes;
   pRVar36 = &this->m_builder;
   bVar6 = RuntimeStructBuilder::reserveHeap
                     (pRVar36,((longlong)this->m_numTomes + (longlong)this->m_numSlots) * 0x20,
@@ -11228,12 +11217,12 @@ Umbra::RuntimeTomeGenerator34::generateHeader
   if (this->m_numTomes != 0) {
     pTVar9 = (TomeContext *)
              RuntimeStructBuilder::allocOutput
-                       (pRVar36,&param_2->m_contexts,(longlong)this->m_numTomes << 5);
+                       (pRVar36,&result->m_contexts,(longlong)this->m_numTomes << 5);
     this->m_tomeContexts = pTVar9;
   }
   _Dst = (ExtTile *)
          RuntimeStructBuilder::allocOutput
-                   (pRVar36,&param_2->m_extTiles,(longlong)this->m_numSlots << 5);
+                   (pRVar36,&result->m_extTiles,(longlong)this->m_numSlots << 5);
   this->m_extTiles = _Dst;
   memset(_Dst,0,(longlong)this->m_numSlots << 5);
   RuntimeStructBuilder::finishHeap(pRVar36);
@@ -11245,7 +11234,7 @@ Umbra::RuntimeTomeGenerator34::generateHeader
   local_e0 = -1;
   local_dc._0_4_ = 0;
   local_dc._4_4_ = 0;
-  bVar6 = outputObjects(this,param_1,(Hash<unsigned_int,int> *)local_f8);
+  bVar6 = outputObjects(this,tome,(Hash<unsigned_int,int> *)local_f8);
   if (bVar6) {
     piVar10 = piVar26;
     if (0 < this->m_numTomes) {
@@ -11491,7 +11480,7 @@ LAB_1429aad6b:
           local_200 = CONCAT44(local_200._4_4_,uVar32);
           local_208 = local_208 + 0x20;
           local_1f0 = (Entry *)((longlong)pEVar25 + 8);
-          param_1 = local_res10;
+          tome = local_res10;
         } while ((int)uVar32 < this->m_numTomes);
       }
       iVar28 = local_1b8;
@@ -11503,20 +11492,19 @@ LAB_1429aad6b:
       }
       (this->m_builder).m_inHeap = false;
       Hash<unsigned_int,int>::clear((Hash<unsigned_int,int> *)local_f8);
-      param_1->m_numGates = iVar28;
+      tome->m_numGates = iVar28;
       bVar6 = RuntimeStructBuilder::reserveHeap
                         (pRVar36,((longlong)(this->m_numSlots + 1) + 0x10 +
                                   (longlong)this->m_numSlots * 2 + (longlong)iVar28) * 4,0x10000);
       if (bVar6) {
         puVar13 = RuntimeStructBuilder::allocOutput
-                            (pRVar36,&param_1->m_gateIndexMap,(longlong)param_1->m_numGates << 2);
+                            (pRVar36,&tome->m_gateIndexMap,(longlong)tome->m_numGates << 2);
         local_118 = RuntimeStructBuilder::allocOutput
-                              (pRVar36,&param_1->m_tileLodLevels,(longlong)this->m_numSlots << 2);
+                              (pRVar36,&tome->m_tileLodLevels,(longlong)this->m_numSlots << 2);
         local_190 = RuntimeStructBuilder::allocOutput
-                              (pRVar36,&param_1->m_tilePortalExpands,(longlong)this->m_numSlots << 2
-                              );
+                              (pRVar36,&tome->m_tilePortalExpands,(longlong)this->m_numSlots << 2);
         puVar14 = RuntimeStructBuilder::allocOutput
-                            (pRVar36,&param_1->m_cellStarts,(longlong)this->m_numSlots * 4 + 4);
+                            (pRVar36,&tome->m_cellStarts,(longlong)this->m_numSlots * 4 + 4);
         RuntimeStructBuilder::finishHeap(pRVar36);
         iVar28 = this->m_numSlots;
         piVar10 = piVar26;
@@ -11762,7 +11750,8 @@ LAB_1429ab146:
             pRVar35 = (RuntimeTomeGenerator34 *)&(pRVar35->m_topLevelTree).m_data;
           } while (iVar7 < iVar28);
         }
-        if ((param_3 != (Result *)0x0) && (pIVar3 = param_3->m_result, pIVar3 != (ImpTome *)0x0)) {
+        if ((oldResult != (Result *)0x0) && (pIVar3 = oldResult->m_result, pIVar3 != (ImpTome *)0x0)
+           ) {
           uVar32 = (pIVar3->m_tileTree).m_numSplitValues;
           uStack_1a8 = (pIVar3->m_tileTree).m_splitValues.m_offset;
           uStack_1a4 = 4;
@@ -12063,8 +12052,8 @@ LAB_1429aa944:
 
 void __thiscall
 Umbra::RuntimeTomeGenerator34::makeOldNewMap
-          (RuntimeTomeGenerator34 *this,ImpTome *param_1,KDTree *param_2,int param_3,int *param_4,
-          int param_5,AABB *param_6)
+          (RuntimeTomeGenerator34 *this,ImpTome *oldTome,KDTree *oldTree,int nodeIdx,int *indices,
+          int N,AABB *aabb)
 
 {
   uint uVar1;
@@ -12093,28 +12082,28 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
   ImpTile *local_70;
   AABB local_68 [2];
   
-  lVar17 = (longlong)param_3;
-  if ((param_3 < 0) || ((int)param_2->m_numNodes <= param_3)) {
+  lVar17 = (longlong)nodeIdx;
+  if ((nodeIdx < 0) || ((int)oldTree->m_numNodes <= nodeIdx)) {
     _wassert(L"idx >= 0 && idx < getNumNodes()",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
              0xc2);
   }
-  puVar11 = param_2->m_data;
+  puVar11 = oldTree->m_data;
   if (puVar11 == (uint *)0x0) {
     _wassert(L"m_data",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
              0xc3);
-    puVar11 = param_2->m_data;
+    puVar11 = oldTree->m_data;
   }
-  uVar1 = (param_1->m_tiles).m_offset;
-  iVar3 = param_1->m_numTiles;
-  uVar10 = puVar11[(longlong)(param_3 * 2) >> 5] >> ((byte)param_3 & 0xf) * '\x02' & 3;
+  uVar1 = (oldTome->m_tiles).m_offset;
+  iVar3 = oldTome->m_numTiles;
+  uVar10 = puVar11[(longlong)(nodeIdx * 2) >> 5] >> ((byte)nodeIdx & 0xf) * '\x02' & 3;
   if (uVar1 == 0) {
     _wassert(L"m_base && !!m_ofs",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
              ,0x151);
   }
-  if ((param_3 < 0) || ((iVar3 <= param_3 && (iVar3 != -1)))) {
+  if ((nodeIdx < 0) || ((iVar3 <= nodeIdx && (iVar3 != -1)))) {
     _wassert(L"idx >= 0 && (idx < m_count || m_count == -1)",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
              ,0x153);
@@ -12124,11 +12113,11 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbramemoryaccess.hpp"
              ,0x13c);
   }
-  pIVar2 = *(ImpTile **)((longlong)(param_1->m_treeMin).v + lVar17 * 8 + (ulonglong)uVar1 + -0x14);
+  pIVar2 = *(ImpTile **)((longlong)(oldTome->m_treeMin).v + lVar17 * 8 + (ulonglong)uVar1 + -0x14);
   local_70 = pIVar2;
   if (uVar10 == 3) {
-    if (param_5 == 1) {
-      iVar3 = *param_4;
+    if (N == 1) {
+      iVar3 = *indices;
       if (iVar3 < (this->m_tiles).m_size) {
         if (iVar3 < 0) {
           _wassert(L"i >= 0 && i < m_size",
@@ -12139,7 +12128,7 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
           return;
         }
         pGVar6 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
-                           (&this->m_tiles,*param_4);
+                           (&this->m_tiles,*indices);
         iVar3 = pGVar6->m_slot;
       }
       else {
@@ -12147,35 +12136,35 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
           return;
         }
         pAVar5 = getAABBByIndex(this,local_68,iVar3);
-        if ((param_6->m_min).v[0] != (pAVar5->m_min).v[0]) {
+        if ((aabb->m_min).v[0] != (pAVar5->m_min).v[0]) {
           return;
         }
-        if ((param_6->m_min).v[1] != (pAVar5->m_min).v[1]) {
+        if ((aabb->m_min).v[1] != (pAVar5->m_min).v[1]) {
           return;
         }
-        if ((param_6->m_min).v[2] != (pAVar5->m_min).v[2]) {
+        if ((aabb->m_min).v[2] != (pAVar5->m_min).v[2]) {
           return;
         }
-        if ((param_6->m_max).v[0] != (pAVar5->m_max).v[0]) {
+        if ((aabb->m_max).v[0] != (pAVar5->m_max).v[0]) {
           return;
         }
-        if ((param_6->m_max).v[1] != (pAVar5->m_max).v[1]) {
+        if ((aabb->m_max).v[1] != (pAVar5->m_max).v[1]) {
           return;
         }
-        if ((param_6->m_max).v[2] != (pAVar5->m_max).v[2]) {
+        if ((aabb->m_max).v[2] != (pAVar5->m_max).v[2]) {
           return;
         }
-        iVar3 = mapIndexToSlot(this,*param_4);
+        iVar3 = mapIndexToSlot(this,*indices);
       }
       piVar7 = Array<int>::operator[](&this->m_newOldTileMap,iVar3);
-      *piVar7 = param_3;
-      piVar7 = Array<int>::operator[](&this->m_oldNewTileMap,param_3);
+      *piVar7 = nodeIdx;
+      piVar7 = Array<int>::operator[](&this->m_oldNewTileMap,nodeIdx);
       *piVar7 = iVar3;
     }
   }
   else {
-    if (param_3 < (param_2->m_splitValues).m_count) {
-      DataArray::getElem<float>(&param_2->m_splitValues,local_res20,param_3);
+    if (nodeIdx < (oldTree->m_splitValues).m_count) {
+      DataArray::getElem<float>(&oldTree->m_splitValues,local_res20,nodeIdx);
     }
     else {
       if ((2 < uVar10) &&
@@ -12186,12 +12175,12 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0xe5);
       }
-      local_res20[0] = ((param_6->m_max).v[uVar10] + (param_6->m_min).v[uVar10]) * 0.5;
+      local_res20[0] = ((aabb->m_max).v[uVar10] + (aabb->m_min).v[uVar10]) * 0.5;
     }
-    local_a0.m_min.v._0_8_ = *(undefined8 *)(param_6->m_min).v;
-    local_a0._8_8_ = *(undefined8 *)((param_6->m_min).v + 2);
-    local_a0.m_max.v[1] = (param_6->m_max).v[1];
-    local_a0.m_max.v[2] = (param_6->m_max).v[2];
+    local_a0.m_min.v._0_8_ = *(undefined8 *)(aabb->m_min).v;
+    local_a0._8_8_ = *(undefined8 *)((aabb->m_min).v + 2);
+    local_a0.m_max.v[1] = (aabb->m_max).v[1];
+    local_a0.m_max.v[2] = (aabb->m_max).v[2];
     if ((2 < uVar10) &&
        (_wassert(L"i>=0 && i<3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraaabb.hpp",
@@ -12201,10 +12190,10 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
                0xe6);
     }
     uVar15 = (ulonglong)uVar10;
-    local_88.m_min.v._0_8_ = *(undefined8 *)(param_6->m_min).v;
-    local_88._8_8_ = *(undefined8 *)((param_6->m_min).v + 2);
-    fVar14 = (param_6->m_max).v[2];
-    local_88.m_max.v[1] = (param_6->m_max).v[1];
+    local_88.m_min.v._0_8_ = *(undefined8 *)(aabb->m_min).v;
+    local_88._8_8_ = *(undefined8 *)((aabb->m_min).v + 2);
+    fVar14 = (aabb->m_max).v[2];
+    local_88.m_max.v[1] = (aabb->m_max).v[1];
     local_a0.m_max.v[uVar10] = local_res20[0];
     fVar18 = local_res20[0];
     local_88.m_max.v[2] = fVar14;
@@ -12217,19 +12206,19 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
                0xe6);
       fVar18 = local_res20[0];
     }
-    uVar16 = (ulonglong)param_5;
+    uVar16 = (ulonglong)N;
     uVar9 = 0;
-    local_res20[0] = (float)param_5;
+    local_res20[0] = (float)N;
     local_b8 = 0;
     local_88.m_min.v[uVar10] = fVar18;
     iVar3 = 0;
-    if (0 < param_5) {
-      local_a8 = param_4 + (uVar16 - 1);
+    if (0 < N) {
+      local_a8 = indices + (uVar16 - 1);
       uVar12 = uVar9;
       uVar13 = uVar9;
       do {
         iVar4 = (int)uVar12;
-        getAABBByIndex(this,local_68,param_4[uVar9]);
+        getAABBByIndex(this,local_68,indices[uVar9]);
         if (2 < uVar15) {
           _wassert(L"i>=0 && i < 3",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
@@ -12242,7 +12231,7 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
                      ,0xe5);
           }
           if (local_68[0].m_min.v[uVar15] < fVar18) {
-            iVar3 = param_4[uVar9];
+            iVar3 = indices[uVar9];
             lVar8 = (longlong)iVar3;
             fVar14 = (float)uVar16;
             if (iVar3 < (this->m_tiles).m_size) {
@@ -12250,7 +12239,7 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
                 _wassert(L"i >= 0 && i < m_size",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                          ,0xb3);
-                iVar3 = param_4[uVar9];
+                iVar3 = indices[uVar9];
               }
               fVar14 = local_res20[0];
               if (local_70 == (this->m_tiles).m_data[lVar8].m_tile) {
@@ -12262,21 +12251,21 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
                            L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                            ,0xb3);
                 }
-                (this->m_newOldTileMap).m_data[iVar3] = param_3;
-                if ((param_3 < 0) || ((this->m_oldNewTileMap).m_size <= param_3)) {
+                (this->m_newOldTileMap).m_data[iVar3] = nodeIdx;
+                if ((nodeIdx < 0) || ((this->m_oldNewTileMap).m_size <= nodeIdx)) {
                   _wassert(L"i >= 0 && i < m_size",
                            L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                            ,0xb3);
                 }
                 (this->m_oldNewTileMap).m_data[lVar17] = iVar3;
-                iVar3 = param_4[uVar9];
+                iVar3 = indices[uVar9];
                 fVar14 = local_res20[0];
               }
             }
             local_res20[0] = (float)((int)fVar14 - 1);
             uVar16 = (ulonglong)(uint)local_res20[0];
             iVar4 = iVar4 + -1;
-            param_4[uVar9] = *local_a8;
+            indices[uVar9] = *local_a8;
             *local_a8 = iVar3;
             local_a8 = local_a8 + -1;
             uVar9 = uVar9 - 1;
@@ -12284,33 +12273,33 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
         }
         else {
           if (uVar9 != uVar13) {
-            iVar3 = param_4[uVar9];
-            param_4[uVar9] = param_4[uVar13];
-            param_4[uVar13] = iVar3;
+            iVar3 = indices[uVar9];
+            indices[uVar9] = indices[uVar13];
+            indices[uVar13] = iVar3;
           }
           local_b8 = local_b8 + 1;
           uVar13 = uVar13 + 1;
         }
         uVar12 = (ulonglong)(iVar4 + 1U);
         uVar9 = uVar9 + 1;
-        param_5 = (int)uVar16;
+        N = (int)uVar16;
         iVar3 = local_b8;
-      } while ((int)(iVar4 + 1U) < param_5);
+      } while ((int)(iVar4 + 1U) < N);
     }
-    if (param_2->m_rank == (int *)0x0) {
-      iVar4 = KDTree::LUTrank(param_2,param_3);
-    }
-    else {
-      iVar4 = param_2->m_rank[lVar17];
-    }
-    makeOldNewMap(this,param_1,param_2,iVar4 * 2 + -1,param_4,iVar3,&local_a0);
-    if (param_2->m_rank == (int *)0x0) {
-      iVar4 = KDTree::LUTrank(param_2,param_3);
+    if (oldTree->m_rank == (int *)0x0) {
+      iVar4 = KDTree::LUTrank(oldTree,nodeIdx);
     }
     else {
-      iVar4 = param_2->m_rank[lVar17];
+      iVar4 = oldTree->m_rank[lVar17];
     }
-    makeOldNewMap(this,param_1,param_2,iVar4 * 2,param_4 + iVar3,param_5 - iVar3,&local_88);
+    makeOldNewMap(this,oldTome,oldTree,iVar4 * 2 + -1,indices,iVar3,&local_a0);
+    if (oldTree->m_rank == (int *)0x0) {
+      iVar4 = KDTree::LUTrank(oldTree,nodeIdx);
+    }
+    else {
+      iVar4 = oldTree->m_rank[lVar17];
+    }
+    makeOldNewMap(this,oldTome,oldTree,iVar4 * 2,indices + iVar3,N - iVar3,&local_88);
   }
   return;
 }
@@ -12324,53 +12313,53 @@ Umbra::RuntimeTomeGenerator34::makeOldNewMap
 
 void __thiscall
 Umbra::TileMatcher::matchTiles
-          (TileMatcher *this,int param_1,RectBase<Umbra::Vector2i,int> *param_2,int param_3,
-          RectBase<Umbra::Vector2i,int> *param_4,bool param_5,RectBase<Umbra::Vector2i,int> *param_6
-          ,uint param_7)
+          (TileMatcher *this,int _idxA,RectBase<Umbra::Vector2i,int> *_rectA,int _idxB,
+          RectBase<Umbra::Vector2i,int> *_rectB,bool hierarchy,
+          RectBase<Umbra::Vector2i,int> *commonRect,uint expandOrZ)
 
 {
+  int e_idx;
+  int e_idx_00;
   int iVar1;
   int iVar2;
   int iVar3;
-  int iVar4;
-  int iVar5;
-  Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *pAVar6;
-  byte bVar7;
+  Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *pAVar4;
+  byte bVar5;
+  Vector2i VVar6;
+  Vector2i VVar7;
   Vector2i VVar8;
   Vector2i VVar9;
   Vector2i VVar10;
-  Vector2i VVar11;
-  Vector2i VVar12;
-  int iVar13;
-  longlong lVar14;
-  int *piVar15;
-  ExternalPortal *pEVar16;
-  int iVar17;
+  int iVar11;
+  longlong lVar12;
+  int *piVar13;
+  ExternalPortal *pEVar14;
+  int iVar15;
   KDTree *this_00;
-  KDTree *pKVar18;
-  int iVar19;
-  uint *puVar20;
+  KDTree *pKVar16;
+  int iVar17;
+  uint *puVar18;
+  uint uVar19;
+  int iVar20;
   uint uVar21;
-  int iVar22;
-  uint uVar23;
-  uint uVar24;
-  longlong lVar25;
-  bool bVar26;
+  uint uVar22;
+  longlong lVar23;
+  bool bVar24;
+  undefined1 auVar25 [16];
+  undefined1 auVar26 [16];
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
   undefined1 auVar29 [16];
   undefined1 auVar30 [16];
-  undefined1 auVar31 [16];
-  undefined1 auVar32 [16];
   undefined8 unaff_XMM6_Qa;
-  Vector2i VVar33;
+  Vector2i VVar31;
   undefined8 unaff_XMM6_Qb;
-  undefined1 auVar34 [64];
+  undefined1 auVar32 [64];
   undefined8 unaff_XMM7_Qa;
-  Vector2i VVar35;
+  Vector2i VVar33;
   undefined8 unaff_XMM7_Qb;
-  undefined1 auVar36 [64];
-  float fVar37;
+  undefined1 auVar34 [64];
+  float fVar35;
   undefined1 auStack_c18 [32];
   int local_bf8;
   uint local_bf4;
@@ -12436,292 +12425,377 @@ Umbra::TileMatcher::matchTiles
   KDTree::unpackLUT<Umbra::Allocator>(this->m_treeA,this->m_resourcesA);
   KDTree::unpackLUT<Umbra::Allocator>(this->m_treeB,this->m_resourcesB);
   local_bf8 = 1;
-  fVar37 = 65535.0;
-  local_a68 = param_2->m_min;
-  local_a60 = param_2->m_max;
-  local_a58 = param_4->m_min;
-  local_a50 = param_4->m_max;
+  fVar35 = 65535.0;
+  local_a68 = _rectA->m_min;
+  local_a60 = _rectA->m_max;
+  local_a58 = _rectB->m_min;
+  local_a50 = _rectB->m_max;
   local_38 = unaff_XMM6_Qa;
   uStack_30 = unaff_XMM6_Qb;
-  local_b58 = (this->m_faceA << 3 | (uint)param_5) << 0x1a | this->m_slotB;
-  local_a48[0] = param_1;
-  local_a48[1] = param_3;
+  local_b58 = (this->m_faceA << 3 | (uint)hierarchy) << 0x1a | this->m_slotB;
+  local_a48[0] = _idxA;
+  local_a48[1] = _idxB;
   local_48 = unaff_XMM7_Qa;
   uStack_40 = unaff_XMM7_Qb;
   do {
-    iVar19 = local_bf8 + -1;
-    lVar14 = (longlong)iVar19;
-    local_bb8 = (&local_a68)[lVar14 * 5].i;
-    local_bf4 = (&local_a68)[lVar14 * 5].j;
-    local_bf0 = (&local_a60)[lVar14 * 5].i;
-    local_be8 = (&local_a60)[lVar14 * 5].j;
-    local_bd8 = (&local_a58)[lVar14 * 5].i;
-    local_bc8 = (&local_a58)[lVar14 * 5].j;
-    iVar22 = (&local_a50)[lVar14 * 5].i;
-    iVar13 = (&local_a50)[lVar14 * 5].j;
-    iVar1 = local_a48[lVar14 * 10];
-    iVar2 = local_a48[lVar14 * 10 + 1];
-    local_b68 = lVar14 * 5;
+    iVar17 = local_bf8 + -1;
+    lVar12 = (longlong)iVar17;
+    local_bb8 = (&local_a68)[lVar12 * 5].i;
+    local_bf4 = (&local_a68)[lVar12 * 5].j;
+    local_bf0 = (&local_a60)[lVar12 * 5].i;
+    local_be8 = (&local_a60)[lVar12 * 5].j;
+    local_bd8 = (&local_a58)[lVar12 * 5].i;
+    local_bc8 = (&local_a58)[lVar12 * 5].j;
+    iVar20 = (&local_a50)[lVar12 * 5].i;
+    iVar11 = (&local_a50)[lVar12 * 5].j;
+    e_idx = local_a48[lVar12 * 10];
+    e_idx_00 = local_a48[lVar12 * 10 + 1];
+    local_b68 = lVar12 * 5;
     local_b98.link = local_bb8;
-    iVar17 = (param_6->m_max).i;
+    iVar15 = (commonRect->m_max).i;
     local_b98.idx_z = local_bf4;
     local_b98.rect.m_min.j = local_be8;
     local_b98.rect.m_min.i = local_bf0;
     local_b98.rect.m_max.j = local_bc8;
     local_b98.rect.m_max.i = local_bd8;
-    local_b98.next = iVar22;
-    iStack_b7c = iVar13;
-    local_b78 = iVar1;
-    local_b74 = iVar2;
-    if ((((((int)local_bb8 <= iVar17) && (iVar3 = (param_6->m_max).j, (int)local_bf4 <= iVar3)) &&
-         (iVar4 = (param_6->m_min).i, iVar4 <= local_bf0)) &&
-        ((iVar5 = (param_6->m_min).j, iVar5 <= local_be8 && ((int)local_bd8 <= iVar17)))) &&
-       (((int)local_bc8 <= iVar3 && ((iVar4 <= iVar22 && (iVar5 <= iVar13)))))) {
-      pKVar18 = this->m_treeA;
+    local_b98.next = iVar20;
+    iStack_b7c = iVar11;
+    local_b78 = e_idx;
+    local_b74 = e_idx_00;
+    if ((((((int)local_bb8 <= iVar15) && (iVar1 = (commonRect->m_max).j, (int)local_bf4 <= iVar1))
+         && (iVar2 = (commonRect->m_min).i, iVar2 <= local_bf0)) &&
+        ((iVar3 = (commonRect->m_min).j, iVar3 <= local_be8 && ((int)local_bd8 <= iVar15)))) &&
+       (((int)local_bc8 <= iVar1 && ((iVar2 <= iVar20 && (iVar3 <= iVar11)))))) {
+      pKVar16 = this->m_treeA;
       local_b9c = local_bf8;
-      local_ba8 = iVar22;
-      local_ba0 = iVar13;
-      if ((iVar1 < 0) || ((int)pKVar18->m_numNodes <= iVar1)) {
-        local_bf8 = iVar19;
+      local_ba8 = iVar20;
+      local_ba0 = iVar11;
+      if ((e_idx < 0) || ((int)pKVar16->m_numNodes <= e_idx)) {
+        local_bf8 = iVar17;
         _wassert(L"idx >= 0 && idx < getNumNodes()",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp"
                  ,0xc2);
-        iVar19 = local_bf8;
+        iVar17 = local_bf8;
       }
-      local_bf8 = iVar19;
-      puVar20 = pKVar18->m_data;
-      if (puVar20 == (uint *)0x0) {
+      local_bf8 = iVar17;
+      puVar18 = pKVar16->m_data;
+      if (puVar18 == (uint *)0x0) {
         _wassert(L"m_data",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp"
                  ,0xc3);
-        puVar20 = pKVar18->m_data;
+        puVar18 = pKVar16->m_data;
       }
-      pKVar18 = this->m_treeB;
-      uVar21 = puVar20[(longlong)(iVar1 * 2) >> 5] >> ((byte)iVar1 & 0xf) * '\x02' & 3;
-      if ((iVar2 < 0) || ((int)pKVar18->m_numNodes <= iVar2)) {
+      pKVar16 = this->m_treeB;
+      uVar19 = puVar18[(longlong)(e_idx * 2) >> 5] >> ((byte)e_idx & 0xf) * '\x02' & 3;
+      if ((e_idx_00 < 0) || ((int)pKVar16->m_numNodes <= e_idx_00)) {
         _wassert(L"idx >= 0 && idx < getNumNodes()",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp"
                  ,0xc2);
       }
-      puVar20 = pKVar18->m_data;
-      if (puVar20 == (uint *)0x0) {
+      puVar18 = pKVar16->m_data;
+      if (puVar18 == (uint *)0x0) {
         _wassert(L"m_data",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp"
                  ,0xc3);
-        puVar20 = pKVar18->m_data;
+        puVar18 = pKVar16->m_data;
       }
-      iVar17 = this->m_faceA;
-      uVar23 = puVar20[(longlong)(iVar2 * 2) >> 5] >> ((byte)iVar2 & 0xf) * '\x02' & 3;
-      if (uVar21 == (iVar17 >> 1 & 3U)) {
+      iVar15 = this->m_faceA;
+      uVar21 = puVar18[(longlong)(e_idx_00 * 2) >> 5] >> ((byte)e_idx_00 & 0xf) * '\x02' & 3;
+      if (uVar19 == (iVar15 >> 1 & 3U)) {
         _wassert(L"(int)splitA != ((Umbra::Axis)(((m_faceA) >> 1) & 3))",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                  ,0xa43);
-        iVar17 = this->m_faceA;
+        iVar15 = this->m_faceA;
       }
-      if (uVar23 == (iVar17 >> 1 & 3U)) {
+      if (uVar21 == (iVar15 >> 1 & 3U)) {
         _wassert(L"(int)splitB != ((Umbra::Axis)(((m_faceA^1) >> 1) & 3))",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                  ,0xa44);
       }
-      if ((uVar21 == 3) && (uVar23 == 3)) {
-        piVar15 = this->m_treeA->m_rank;
-        if (piVar15 == (int *)0x0) {
-          iVar22 = KDTree::LUTrank(this->m_treeA,iVar1);
+      if ((uVar19 == 3) && (uVar21 == 3)) {
+        piVar13 = this->m_treeA->m_rank;
+        if (piVar13 == (int *)0x0) {
+          iVar20 = KDTree::LUTrank(this->m_treeA,e_idx);
         }
         else {
-          iVar22 = piVar15[iVar1];
+          iVar20 = piVar13[e_idx];
         }
-        uVar21 = this->m_widthA;
-        puVar20 = this->m_mappingA;
-        iVar22 = (iVar1 - iVar22) * uVar21;
+        uVar19 = this->m_widthA;
+        puVar18 = this->m_mappingA;
+        iVar20 = (e_idx - iVar20) * uVar19;
+        if (0x1f < uVar19) {
+          _wassert(L"width < 32",
+                   L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\standard\\bitwiseops.hpp"
+                   ,0xf8);
+        }
+        bVar5 = (byte)iVar20 & 0x1f;
+        uVar21 = iVar20 >> 5;
+        uVar19 = (puVar18[uVar21 + 1] << (0x20 - bVar5 & 0x1f) & -1 << (0x1f - bVar5 & 0x1f) |
+                 puVar18[uVar21] >> bVar5) & (1 << ((byte)uVar19 & 0x1f)) - 1U;
+        piVar13 = this->m_treeB->m_rank;
+        if (piVar13 == (int *)0x0) {
+          iVar20 = KDTree::LUTrank(this->m_treeB,e_idx_00);
+        }
+        else {
+          iVar20 = piVar13[e_idx_00];
+        }
+        uVar21 = this->m_widthB;
+        puVar18 = this->m_mappingB;
+        iVar20 = (e_idx_00 - iVar20) * uVar21;
         if (0x1f < uVar21) {
           _wassert(L"width < 32",
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\standard\\bitwiseops.hpp"
                    ,0xf8);
         }
-        bVar7 = (byte)iVar22 & 0x1f;
-        uVar23 = iVar22 >> 5;
-        uVar21 = (puVar20[uVar23 + 1] << (0x20 - bVar7 & 0x1f) & -1 << (0x1f - bVar7 & 0x1f) |
-                 puVar20[uVar23] >> bVar7) & (1 << ((byte)uVar21 & 0x1f)) - 1U;
-        piVar15 = this->m_treeB->m_rank;
-        if (piVar15 == (int *)0x0) {
-          iVar22 = KDTree::LUTrank(this->m_treeB,iVar2);
-        }
-        else {
-          iVar22 = piVar15[iVar2];
-        }
-        uVar23 = this->m_widthB;
-        puVar20 = this->m_mappingB;
-        iVar22 = (iVar2 - iVar22) * uVar23;
-        if (0x1f < uVar23) {
-          _wassert(L"width < 32",
-                   L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\standard\\bitwiseops.hpp"
-                   ,0xf8);
-        }
-        bVar7 = (byte)iVar22 & 0x1f;
-        uVar24 = iVar22 >> 5;
-        uVar23 = (puVar20[uVar24 + 1] << (0x20 - bVar7 & 0x1f) & -1 << (0x1f - bVar7 & 0x1f) |
-                 puVar20[uVar24] >> bVar7) & (1 << ((byte)uVar23 & 0x1f)) - 1U;
-        iVar19 = local_bf8;
-        if ((uVar21 != this->m_invalidA) && (uVar23 != this->m_invalidB)) {
-          auVar27._4_4_ = local_bd8;
-          auVar27._0_4_ = local_bd8;
-          auVar27._8_4_ = local_bd8;
-          auVar27._12_4_ = local_bd8;
-          auVar29._4_4_ = local_bb8;
-          auVar29._0_4_ = local_bb8;
-          auVar29._8_4_ = local_bb8;
-          auVar29._12_4_ = local_bb8;
-          auVar28 = vpcmpgtd_avx(auVar29,auVar27);
-          auVar27 = vpandn_avx(auVar28,auVar27);
-          auVar28 = vpand_avx(auVar29,auVar28);
-          auVar29 = vpor_avx(auVar27,auVar28);
-          auVar34 = ZEXT1664(auVar29);
-          auVar32._4_4_ = local_bf0;
-          auVar32._0_4_ = local_bf0;
-          auVar32._8_4_ = local_bf0;
-          auVar32._12_4_ = local_bf0;
-          auVar30._4_4_ = local_ba8;
-          auVar30._0_4_ = local_ba8;
-          auVar30._8_4_ = local_ba8;
-          auVar30._12_4_ = local_ba8;
-          auVar28 = vpcmpgtd_avx(auVar32,auVar30);
-          auVar27 = vpandn_avx(auVar28,auVar32);
-          auVar28 = vpand_avx(auVar30,auVar28);
-          auVar28 = vpor_avx(auVar27,auVar28);
-          auVar36 = ZEXT1664(auVar28);
-          auVar28 = vpcmpgtd_avx(auVar29,auVar28);
-          if ((((((((((((((((SUB161(auVar28 >> 7,0) & 1) == 0 && (SUB161(auVar28 >> 0xf,0) & 1) == 0
-                           ) && (SUB161(auVar28 >> 0x17,0) & 1) == 0) &&
-                         (SUB161(auVar28 >> 0x1f,0) & 1) == 0) &&
-                        (SUB161(auVar28 >> 0x27,0) & 1) == 0) &&
-                       (SUB161(auVar28 >> 0x2f,0) & 1) == 0) && (SUB161(auVar28 >> 0x37,0) & 1) == 0
-                      ) && (SUB161(auVar28 >> 0x3f,0) & 1) == 0) &&
-                    (SUB161(auVar28 >> 0x47,0) & 1) == 0) && (SUB161(auVar28 >> 0x4f,0) & 1) == 0)
-                  && (SUB161(auVar28 >> 0x57,0) & 1) == 0) && (SUB161(auVar28 >> 0x5f,0) & 1) == 0)
-                && (SUB161(auVar28 >> 0x67,0) & 1) == 0) && (SUB161(auVar28 >> 0x6f,0) & 1) == 0) &&
-              (SUB161(auVar28 >> 0x77,0) & 1) == 0) && -1 < auVar28[0xf]) {
-            uVar23 = uVar23 << 0x10 | param_7;
-            piVar15 = Array<int>::operator[](this->m_heads,uVar21);
+        bVar5 = (byte)iVar20 & 0x1f;
+        uVar22 = iVar20 >> 5;
+        uVar21 = (puVar18[uVar22 + 1] << (0x20 - bVar5 & 0x1f) & -1 << (0x1f - bVar5 & 0x1f) |
+                 puVar18[uVar22] >> bVar5) & (1 << ((byte)uVar21 & 0x1f)) - 1U;
+        iVar17 = local_bf8;
+        if ((uVar19 != this->m_invalidA) && (uVar21 != this->m_invalidB)) {
+          auVar25._4_4_ = local_bd8;
+          auVar25._0_4_ = local_bd8;
+          auVar25._8_4_ = local_bd8;
+          auVar25._12_4_ = local_bd8;
+          auVar27._4_4_ = local_bb8;
+          auVar27._0_4_ = local_bb8;
+          auVar27._8_4_ = local_bb8;
+          auVar27._12_4_ = local_bb8;
+          auVar26 = vpcmpgtd_avx(auVar27,auVar25);
+          auVar25 = vpandn_avx(auVar26,auVar25);
+          auVar26 = vpand_avx(auVar27,auVar26);
+          auVar27 = vpor_avx(auVar25,auVar26);
+          auVar32 = ZEXT1664(auVar27);
+          auVar30._4_4_ = local_bf0;
+          auVar30._0_4_ = local_bf0;
+          auVar30._8_4_ = local_bf0;
+          auVar30._12_4_ = local_bf0;
+          auVar28._4_4_ = local_ba8;
+          auVar28._0_4_ = local_ba8;
+          auVar28._8_4_ = local_ba8;
+          auVar28._12_4_ = local_ba8;
+          auVar26 = vpcmpgtd_avx(auVar30,auVar28);
+          auVar25 = vpandn_avx(auVar26,auVar30);
+          auVar26 = vpand_avx(auVar28,auVar26);
+          auVar26 = vpor_avx(auVar25,auVar26);
+          auVar34 = ZEXT1664(auVar26);
+          auVar26 = vpcmpgtd_avx(auVar27,auVar26);
+          if ((((((((((((((((SUB161(auVar26 >> 7,0) & 1) == 0 && (SUB161(auVar26 >> 0xf,0) & 1) == 0
+                           ) && (SUB161(auVar26 >> 0x17,0) & 1) == 0) &&
+                         (SUB161(auVar26 >> 0x1f,0) & 1) == 0) &&
+                        (SUB161(auVar26 >> 0x27,0) & 1) == 0) &&
+                       (SUB161(auVar26 >> 0x2f,0) & 1) == 0) && (SUB161(auVar26 >> 0x37,0) & 1) == 0
+                      ) && (SUB161(auVar26 >> 0x3f,0) & 1) == 0) &&
+                    (SUB161(auVar26 >> 0x47,0) & 1) == 0) && (SUB161(auVar26 >> 0x4f,0) & 1) == 0)
+                  && (SUB161(auVar26 >> 0x57,0) & 1) == 0) && (SUB161(auVar26 >> 0x5f,0) & 1) == 0)
+                && (SUB161(auVar26 >> 0x67,0) & 1) == 0) && (SUB161(auVar26 >> 0x6f,0) & 1) == 0) &&
+              (SUB161(auVar26 >> 0x77,0) & 1) == 0) && -1 < auVar26[0xf]) {
+            uVar21 = uVar21 << 0x10 | expandOrZ;
+            piVar13 = Array<int>::operator[](this->m_heads,uVar19);
+            VVar31 = auVar32._0_8_;
             VVar33 = auVar34._0_8_;
-            VVar35 = auVar36._0_8_;
-            for (iVar22 = *piVar15; iVar22 != 0; iVar22 = pAVar6->m_data[(longlong)iVar22 + -1].next
+            for (iVar20 = *piVar13; iVar20 != 0; iVar20 = pAVar4->m_data[(longlong)iVar20 + -1].next
                 ) {
-              pAVar6 = this->m_portals;
-              if ((iVar22 < 1) || (pAVar6->m_size < iVar22)) {
+              pAVar4 = this->m_portals;
+              if ((iVar20 < 1) || (pAVar4->m_size < iVar20)) {
                 _wassert(L"i >= 0 && i < m_size",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                          ,0xb3);
               }
-              if (pAVar6->m_data[(longlong)iVar22 + -1].link == local_b58) {
-                pAVar6 = this->m_portals;
-                if ((iVar22 < 1) || (pAVar6->m_size < iVar22)) {
+              if (pAVar4->m_data[(longlong)iVar20 + -1].link == local_b58) {
+                pAVar4 = this->m_portals;
+                if ((iVar20 < 1) || (pAVar4->m_size < iVar20)) {
                   _wassert(L"i >= 0 && i < m_size",
                            L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                            ,0xb3);
                 }
-                if (pAVar6->m_data[(longlong)iVar22 + -1].idx_z == uVar23) {
-                  pEVar16 = Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::operator[]
-                                      (this->m_portals,iVar22 + -1);
-                  iVar13 = (pEVar16->rect).m_min.i;
-                  auVar28._4_4_ = iVar13;
-                  auVar28._0_4_ = iVar13;
-                  auVar28._8_4_ = iVar13;
-                  auVar28._12_4_ = iVar13;
-                  iVar13 = (pEVar16->rect).m_max.i;
-                  auVar31._4_4_ = iVar13;
-                  auVar31._0_4_ = iVar13;
-                  auVar31._8_4_ = iVar13;
-                  auVar31._12_4_ = iVar13;
-                  auVar27 = vpcmpgtd_avx(auVar34._0_16_,auVar28);
-                  auVar28 = vpand_avx(auVar28,auVar27);
-                  auVar29 = vpcmpgtd_avx(auVar36._0_16_,auVar31);
-                  auVar27 = vpandn_avx(auVar27,auVar34._0_16_);
-                  auVar28 = vpor_avx(auVar28,auVar27);
-                  VVar33 = auVar28._0_8_;
-                  auVar34 = ZEXT1664(auVar28);
-                  auVar27 = vpandn_avx(auVar29,auVar31);
-                  auVar28 = vpand_avx(auVar29,auVar36._0_16_);
-                  auVar28 = vpor_avx(auVar27,auVar28);
-                  VVar35 = auVar28._0_8_;
-                  auVar36 = ZEXT1664(auVar28);
-                  if (iVar22 != 0) {
-                    pEVar16 = Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::operator[]
-                                        (this->m_portals,iVar22 + -1);
-                    local_b08 = auVar34._0_4_;
-                    uStack_b04 = auVar34._4_4_;
-                    (pEVar16->rect).m_min = auVar34._0_8_;
-                    local_b00 = auVar36._0_4_;
-                    uStack_afc = auVar36._4_4_;
+                if (pAVar4->m_data[(longlong)iVar20 + -1].idx_z == uVar21) {
+                  pEVar14 = Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::operator[]
+                                      (this->m_portals,iVar20 + -1);
+                  iVar11 = (pEVar14->rect).m_min.i;
+                  auVar26._4_4_ = iVar11;
+                  auVar26._0_4_ = iVar11;
+                  auVar26._8_4_ = iVar11;
+                  auVar26._12_4_ = iVar11;
+                  iVar11 = (pEVar14->rect).m_max.i;
+                  auVar29._4_4_ = iVar11;
+                  auVar29._0_4_ = iVar11;
+                  auVar29._8_4_ = iVar11;
+                  auVar29._12_4_ = iVar11;
+                  auVar25 = vpcmpgtd_avx(auVar32._0_16_,auVar26);
+                  auVar26 = vpand_avx(auVar26,auVar25);
+                  auVar27 = vpcmpgtd_avx(auVar34._0_16_,auVar29);
+                  auVar25 = vpandn_avx(auVar25,auVar32._0_16_);
+                  auVar26 = vpor_avx(auVar26,auVar25);
+                  VVar31 = auVar26._0_8_;
+                  auVar32 = ZEXT1664(auVar26);
+                  auVar25 = vpandn_avx(auVar27,auVar29);
+                  auVar26 = vpand_avx(auVar27,auVar34._0_16_);
+                  auVar26 = vpor_avx(auVar25,auVar26);
+                  VVar33 = auVar26._0_8_;
+                  auVar34 = ZEXT1664(auVar26);
+                  if (iVar20 != 0) {
+                    pEVar14 = Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::operator[]
+                                        (this->m_portals,iVar20 + -1);
+                    local_b08 = auVar32._0_4_;
+                    uStack_b04 = auVar32._4_4_;
+                    (pEVar14->rect).m_min = auVar32._0_8_;
+                    local_b00 = auVar34._0_4_;
+                    uStack_afc = auVar34._4_4_;
                     local_b68 = 0;
-                    (pEVar16->rect).m_max = auVar36._0_8_;
-                    if ((auVar36._0_4_ < (pEVar16->rect).m_min.i) ||
-                       (iVar19 = local_bf8, (pEVar16->rect).m_max.j < (pEVar16->rect).m_min.j)) {
+                    (pEVar14->rect).m_max = auVar34._0_8_;
+                    if ((auVar34._0_4_ < (pEVar14->rect).m_min.i) ||
+                       (iVar17 = local_bf8, (pEVar14->rect).m_max.j < (pEVar14->rect).m_min.j)) {
                       _wassert(L"isOK()",
                                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
                                ,0xbf);
-                      iVar19 = local_bf8;
+                      iVar17 = local_bf8;
                     }
                     goto LAB_1429b2b78;
                   }
                   break;
                 }
               }
-              pAVar6 = this->m_portals;
-              if ((iVar22 < 1) || (pAVar6->m_size < iVar22)) {
+              pAVar4 = this->m_portals;
+              if ((iVar20 < 1) || (pAVar4->m_size < iVar20)) {
                 _wassert(L"i >= 0 && i < m_size",
                          L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                          ,0xb3);
               }
+              VVar31 = auVar32._0_8_;
               VVar33 = auVar34._0_8_;
-              VVar35 = auVar36._0_8_;
             }
-            local_af0 = VVar35.i;
-            local_af8 = VVar33.i;
+            local_af0 = VVar33.i;
+            local_af8 = VVar31.i;
             local_b98.link = local_b58;
             local_b68 = 0;
-            iStack_aec = VVar35.j;
-            iStack_af4 = VVar33.j;
-            local_b98.idx_z = uVar23;
-            local_b98.rect.m_min = VVar33;
-            local_b98.rect.m_max = VVar35;
+            iStack_aec = VVar33.j;
+            iStack_af4 = VVar31.j;
+            local_b98.idx_z = uVar21;
+            local_b98.rect.m_min = VVar31;
+            local_b98.rect.m_max = VVar33;
             if ((local_af0 < local_af8) || (iStack_aec < iStack_af4)) {
               _wassert(L"isOK()",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
                        ,0xbf);
             }
-            piVar15 = Array<int>::operator[](this->m_heads,uVar21);
-            local_b98.next = *piVar15;
+            piVar13 = Array<int>::operator[](this->m_heads,uVar19);
+            local_b98.next = *piVar13;
             Array<Umbra::RuntimeTomeGenerator34::ExternalPortal>::pushBack
                       (this->m_portals,&local_b98);
-            iVar22 = this->m_portals->m_size;
-            piVar15 = Array<int>::operator[](this->m_heads,uVar21);
-            *piVar15 = iVar22;
-            iVar19 = local_bf8;
+            iVar20 = this->m_portals->m_size;
+            piVar13 = Array<int>::operator[](this->m_heads,uVar19);
+            *piVar13 = iVar20;
+            iVar17 = local_bf8;
           }
         }
       }
       else if (((local_bb8 == local_bd8) &&
-               (((local_bf4 == local_bc8 && (local_bf0 == iVar22)) && (local_be8 == iVar13)))) &&
-              ((pKVar18 = this->m_treeA, (pKVar18->m_splitValues).m_count <= iVar1 &&
-               (this_00 = this->m_treeB, (this_00->m_splitValues).m_count <= iVar2)))) {
-        if (uVar21 == uVar23) {
-          if (pKVar18->m_rank == (int *)0x0) {
-            iVar22 = KDTree::LUTrank(pKVar18,iVar1);
+               (((local_bf4 == local_bc8 && (local_bf0 == iVar20)) && (local_be8 == iVar11)))) &&
+              ((pKVar16 = this->m_treeA, (pKVar16->m_splitValues).m_count <= e_idx &&
+               (this_00 = this->m_treeB, (this_00->m_splitValues).m_count <= e_idx_00)))) {
+        if (uVar19 == uVar21) {
+          if (pKVar16->m_rank == (int *)0x0) {
+            iVar20 = KDTree::LUTrank(pKVar16,e_idx);
             this_00 = this->m_treeB;
           }
           else {
-            iVar22 = pKVar18->m_rank[iVar1];
+            iVar20 = pKVar16->m_rank[e_idx];
           }
-          local_bb8 = iVar22 * 2;
-          uVar21 = this->m_faceAxes[uVar21];
+          local_bb8 = iVar20 * 2;
+          uVar19 = this->m_faceAxes[uVar19];
           local_ba8 = local_bb8 + -1;
           if (this_00->m_rank == (int *)0x0) {
-            iVar22 = KDTree::LUTrank(this_00,iVar2);
+            iVar20 = KDTree::LUTrank(this_00,e_idx_00);
           }
           else {
-            iVar22 = this_00->m_rank[iVar2];
+            iVar20 = this_00->m_rank[e_idx_00];
           }
+          if ((1 < uVar19) &&
+             (_wassert(L"n>=0 && n < 2",
+                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                       ,0x3d), 1 < uVar19)) {
+            _wassert(L"n>=0 && n < 2",
+                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                     ,0x3d);
+          }
+          VVar31 = local_b98.rect.m_min;
+          VVar6.j = local_b98.idx_z;
+          VVar6.i = local_b98.link;
+          iVar11 = (int)((&local_b98.rect.m_min.i)[(int)uVar19] + (&local_b98.link)[(int)uVar19]) /
+                   2;
+          local_ad0 = VVar6;
+          local_ac8 = local_b98.rect.m_min;
+          if (2 < uVar19) {
+            _wassert(L"i>=0 && i<3",
+                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
+                     ,0x41);
+          }
+          if (1 < uVar19) {
+            _wassert(L"n>=0 && n < 2",
+                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                     ,0x3e);
+          }
+          (&local_ac8.i)[(int)uVar19] = iVar11;
+          local_ac0 = VVar6;
+          local_ab8 = VVar31;
+          if (2 < uVar19) {
+            _wassert(L"i>=0 && i<3",
+                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
+                     ,0x40);
+          }
+          if (1 < uVar19) {
+            _wassert(L"n>=0 && n < 2",
+                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                     ,0x3e);
+          }
+          lVar12 = (longlong)local_b9c;
+          local_a48[local_b68 * 2] = local_ba8;
+          (&local_a60)[local_b68] = local_ac8;
+          (&local_a68)[local_b68] = local_ad0;
+          local_a48[local_b68 * 2 + 1] = iVar20 * 2 + -1;
+          (&local_a50)[local_b68] = local_ac8;
+          (&local_a58)[local_b68] = local_ad0;
+          local_a48[lVar12 * 10] = local_bb8;
+          (&local_ac0.i)[(int)uVar19] = iVar11;
+          (&local_a60)[lVar12 * 5] = local_ab8;
+          (&local_a68)[lVar12 * 5] = local_ac0;
+          local_a48[lVar12 * 10 + 1] = iVar20 * 2;
+          (&local_a58)[lVar12 * 5] = local_ac0;
+          (&local_a50)[lVar12 * 5] = local_ab8;
+          iVar17 = local_b9c + 1;
+        }
+        else {
+          if ((uVar19 == 3) || (uVar21 == 3)) goto LAB_1429b25c1;
+          if (pKVar16->m_rank == (int *)0x0) {
+            iVar20 = KDTree::LUTrank(pKVar16,e_idx);
+            this_00 = this->m_treeB;
+          }
+          else {
+            iVar20 = pKVar16->m_rank[e_idx];
+          }
+          local_bc8 = iVar20 * 2;
+          uVar19 = this->m_faceAxes[uVar19];
+          local_ba0 = local_bc8 + -1;
+          if (this_00->m_rank == (int *)0x0) {
+            iVar20 = KDTree::LUTrank(this_00,e_idx_00);
+          }
+          else {
+            iVar20 = this_00->m_rank[e_idx_00];
+          }
+          uVar21 = this->m_faceAxes[uVar21];
+          local_bd8 = iVar20 * 2;
+          local_bf4 = local_bd8 + -1;
+          if ((1 < uVar19) &&
+             (_wassert(L"n>=0 && n < 2",
+                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                       ,0x3d), 1 < uVar19)) {
+            _wassert(L"n>=0 && n < 2",
+                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                     ,0x3d);
+          }
+          local_bb8 = (int)((&local_b98.rect.m_min.i)[(int)uVar19] + (&local_b98.link)[(int)uVar19])
+                      / 2;
           if ((1 < uVar21) &&
              (_wassert(L"n>=0 && n < 2",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
@@ -12731,211 +12805,126 @@ Umbra::TileMatcher::matchTiles
                      ,0x3d);
           }
           VVar33 = local_b98.rect.m_min;
-          VVar8.j = local_b98.idx_z;
-          VVar8.i = local_b98.link;
-          iVar13 = (int)((&local_b98.rect.m_min.i)[(int)uVar21] + (&local_b98.link)[(int)uVar21]) /
-                   2;
-          local_ad0 = VVar8;
-          local_ac8 = local_b98.rect.m_min;
-          if (2 < uVar21) {
-            _wassert(L"i>=0 && i<3",
-                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
-                     ,0x41);
-          }
-          if (1 < uVar21) {
-            _wassert(L"n>=0 && n < 2",
-                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                     ,0x3e);
-          }
-          (&local_ac8.i)[(int)uVar21] = iVar13;
-          local_ac0 = VVar8;
-          local_ab8 = VVar33;
-          if (2 < uVar21) {
-            _wassert(L"i>=0 && i<3",
-                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
-                     ,0x40);
-          }
-          if (1 < uVar21) {
-            _wassert(L"n>=0 && n < 2",
-                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                     ,0x3e);
-          }
-          lVar14 = (longlong)local_b9c;
-          local_a48[local_b68 * 2] = local_ba8;
-          (&local_a60)[local_b68] = local_ac8;
-          (&local_a68)[local_b68] = local_ad0;
-          local_a48[local_b68 * 2 + 1] = iVar22 * 2 + -1;
-          (&local_a50)[local_b68] = local_ac8;
-          (&local_a58)[local_b68] = local_ad0;
-          local_a48[lVar14 * 10] = local_bb8;
-          (&local_ac0.i)[(int)uVar21] = iVar13;
-          (&local_a60)[lVar14 * 5] = local_ab8;
-          (&local_a68)[lVar14 * 5] = local_ac0;
-          local_a48[lVar14 * 10 + 1] = iVar22 * 2;
-          (&local_a58)[lVar14 * 5] = local_ac0;
-          (&local_a50)[lVar14 * 5] = local_ab8;
-          iVar19 = local_b9c + 1;
-        }
-        else {
-          if ((uVar21 == 3) || (uVar23 == 3)) goto LAB_1429b25c1;
-          if (pKVar18->m_rank == (int *)0x0) {
-            iVar22 = KDTree::LUTrank(pKVar18,iVar1);
-            this_00 = this->m_treeB;
-          }
-          else {
-            iVar22 = pKVar18->m_rank[iVar1];
-          }
-          local_bc8 = iVar22 * 2;
-          uVar21 = this->m_faceAxes[uVar21];
-          local_ba0 = local_bc8 + -1;
-          if (this_00->m_rank == (int *)0x0) {
-            iVar22 = KDTree::LUTrank(this_00,iVar2);
-          }
-          else {
-            iVar22 = this_00->m_rank[iVar2];
-          }
-          uVar23 = this->m_faceAxes[uVar23];
-          local_bd8 = iVar22 * 2;
-          local_bf4 = local_bd8 + -1;
-          if ((1 < uVar21) &&
-             (_wassert(L"n>=0 && n < 2",
-                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                       ,0x3d), 1 < uVar21)) {
-            _wassert(L"n>=0 && n < 2",
-                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                     ,0x3d);
-          }
-          local_bb8 = (int)((&local_b98.rect.m_min.i)[(int)uVar21] + (&local_b98.link)[(int)uVar21])
-                      / 2;
-          if ((1 < uVar23) &&
-             (_wassert(L"n>=0 && n < 2",
-                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                       ,0x3d), 1 < uVar23)) {
-            _wassert(L"n>=0 && n < 2",
-                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                     ,0x3d);
-          }
-          VVar35 = local_b98.rect.m_min;
-          VVar33.j = local_b98.idx_z;
-          VVar33.i = local_b98.link;
-          local_ba8 = ((&local_b98.next)[(int)uVar23] + (&local_b98.rect.m_max.i)[(int)uVar23]) / 2;
-          local_ab0 = VVar33;
+          VVar31.j = local_b98.idx_z;
+          VVar31.i = local_b98.link;
+          local_ba8 = ((&local_b98.next)[(int)uVar21] + (&local_b98.rect.m_max.i)[(int)uVar21]) / 2;
+          local_ab0 = VVar31;
           local_aa8 = local_b98.rect.m_min;
-          if (2 < uVar21) {
+          if (2 < uVar19) {
             _wassert(L"i>=0 && i<3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
                      ,0x41);
           }
-          if (1 < uVar21) {
+          if (1 < uVar19) {
             _wassert(L"n>=0 && n < 2",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                      ,0x3e);
           }
-          (&local_aa8.i)[(int)uVar21] = local_bb8;
-          local_a90 = VVar33;
-          local_a88 = VVar35;
-          if (2 < uVar21) {
+          (&local_aa8.i)[(int)uVar19] = local_bb8;
+          local_a90 = VVar31;
+          local_a88 = VVar33;
+          if (2 < uVar19) {
             _wassert(L"i>=0 && i<3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
                      ,0x40);
           }
-          if (1 < uVar21) {
+          if (1 < uVar19) {
             _wassert(L"n>=0 && n < 2",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                      ,0x3e);
           }
-          VVar33 = local_b98.rect.m_max;
-          VVar35.j = iStack_b7c;
-          VVar35.i = local_b98.next;
+          VVar31 = local_b98.rect.m_max;
+          VVar33.j = iStack_b7c;
+          VVar33.i = local_b98.next;
           local_aa0 = local_b98.rect.m_max;
-          local_a98 = VVar35;
-          (&local_a90.i)[(int)uVar21] = local_bb8;
-          if (2 < uVar23) {
+          local_a98 = VVar33;
+          (&local_a90.i)[(int)uVar19] = local_bb8;
+          if (2 < uVar21) {
             _wassert(L"i>=0 && i<3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
                      ,0x41);
           }
-          if (1 < uVar23) {
+          if (1 < uVar21) {
             _wassert(L"n>=0 && n < 2",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                      ,0x3e);
           }
-          iVar22 = local_ba8;
-          (&local_a98.i)[(int)uVar23] = local_ba8;
-          local_a80 = VVar33;
-          local_a78 = VVar35;
-          if (2 < uVar23) {
+          iVar20 = local_ba8;
+          (&local_a98.i)[(int)uVar21] = local_ba8;
+          local_a80 = VVar31;
+          local_a78 = VVar33;
+          if (2 < uVar21) {
             _wassert(L"i>=0 && i<3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
                      ,0x40);
           }
-          if (1 < uVar23) {
+          if (1 < uVar21) {
             _wassert(L"n>=0 && n < 2",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                      ,0x3e);
           }
-          lVar14 = (longlong)local_b9c;
+          lVar12 = (longlong)local_b9c;
           local_a48[local_b68 * 2] = local_ba0;
           (&local_a60)[local_b68] = local_aa8;
           (&local_a68)[local_b68] = local_ab0;
           local_a48[local_b68 * 2 + 1] = local_bf4;
           (&local_a58)[local_b68] = local_aa0;
           (&local_a50)[local_b68] = local_a98;
-          (&local_a80.i)[(int)uVar23] = iVar22;
-          local_a48[lVar14 * 10] = local_bc8;
-          (&local_a68)[lVar14 * 5] = local_a90;
-          (&local_a60)[lVar14 * 5] = local_a88;
-          local_a48[lVar14 * 10 + 1] = local_bd8;
-          (&local_a50)[lVar14 * 5] = local_a78;
-          (&local_a58)[lVar14 * 5] = local_a80;
-          lVar14 = (longlong)(local_b9c + 1);
-          local_a48[lVar14 * 10] = local_ba0;
-          (&local_a60)[lVar14 * 5] = local_aa8;
-          lVar25 = (longlong)(local_b9c + 2);
-          (&local_a68)[lVar14 * 5] = local_ab0;
-          local_a48[lVar14 * 10 + 1] = local_bd8;
-          (&local_a58)[lVar14 * 5] = local_a80;
-          (&local_a50)[lVar14 * 5] = local_a78;
-          local_a48[lVar25 * 10] = local_bc8;
-          (&local_a68)[lVar25 * 5] = local_a90;
-          (&local_a60)[lVar25 * 5] = local_a88;
-          local_a48[lVar25 * 10 + 1] = local_bf4;
-          (&local_a58)[lVar25 * 5] = local_aa0;
-          (&local_a50)[lVar25 * 5] = local_a98;
-          iVar19 = local_b9c + 3;
+          (&local_a80.i)[(int)uVar21] = iVar20;
+          local_a48[lVar12 * 10] = local_bc8;
+          (&local_a68)[lVar12 * 5] = local_a90;
+          (&local_a60)[lVar12 * 5] = local_a88;
+          local_a48[lVar12 * 10 + 1] = local_bd8;
+          (&local_a50)[lVar12 * 5] = local_a78;
+          (&local_a58)[lVar12 * 5] = local_a80;
+          lVar12 = (longlong)(local_b9c + 1);
+          local_a48[lVar12 * 10] = local_ba0;
+          (&local_a60)[lVar12 * 5] = local_aa8;
+          lVar23 = (longlong)(local_b9c + 2);
+          (&local_a68)[lVar12 * 5] = local_ab0;
+          local_a48[lVar12 * 10 + 1] = local_bd8;
+          (&local_a58)[lVar12 * 5] = local_a80;
+          (&local_a50)[lVar12 * 5] = local_a78;
+          local_a48[lVar23 * 10] = local_bc8;
+          (&local_a68)[lVar23 * 5] = local_a90;
+          (&local_a60)[lVar23 * 5] = local_a88;
+          local_a48[lVar23 * 10 + 1] = local_bf4;
+          (&local_a58)[lVar23 * 5] = local_aa0;
+          (&local_a50)[lVar23 * 5] = local_a98;
+          iVar17 = local_b9c + 3;
         }
       }
       else {
 LAB_1429b25c1:
-        if ((uVar21 == 3) || (uVar23 == 3)) {
-          bVar26 = uVar21 != 3;
+        if ((uVar19 == 3) || (uVar21 == 3)) {
+          bVar24 = uVar19 != 3;
         }
         else {
-          iVar17 = iVar13 - local_bc8;
-          if ((int)(iVar13 - local_bc8) <= (int)(iVar22 - local_bd8)) {
-            iVar17 = iVar22 - local_bd8;
+          iVar15 = iVar11 - local_bc8;
+          if ((int)(iVar11 - local_bc8) <= (int)(iVar20 - local_bd8)) {
+            iVar15 = iVar20 - local_bd8;
           }
-          iVar22 = local_be8 - local_bf4;
+          iVar20 = local_be8 - local_bf4;
           if ((int)(local_be8 - local_bf4) <= (int)(local_bf0 - local_bb8)) {
-            iVar22 = local_bf0 - local_bb8;
+            iVar20 = local_bf0 - local_bb8;
           }
-          bVar26 = iVar17 <= iVar22;
+          bVar24 = iVar15 <= iVar20;
         }
-        if (bVar26) {
-          pKVar18 = this->m_treeA;
-          if (pKVar18->m_rank == (int *)0x0) {
-            iVar22 = KDTree::LUTrank(pKVar18,iVar1);
-            pKVar18 = this->m_treeA;
+        if (bVar24) {
+          pKVar16 = this->m_treeA;
+          if (pKVar16->m_rank == (int *)0x0) {
+            iVar20 = KDTree::LUTrank(pKVar16,e_idx);
+            pKVar16 = this->m_treeA;
           }
           else {
-            iVar22 = pKVar18->m_rank[iVar1];
+            iVar20 = pKVar16->m_rank[e_idx];
           }
-          uVar23 = this->m_faceAxes[uVar21];
-          local_bf4 = iVar22 * 2;
+          uVar21 = this->m_faceAxes[uVar19];
+          local_bf4 = iVar20 * 2;
           local_bb8 = local_bf4 + -1;
-          if (iVar1 < (pKVar18->m_splitValues).m_count) {
-            DataArray::getElem<float>(&pKVar18->m_splitValues,&local_b54,iVar1);
-            if (2 < uVar21) {
+          if (e_idx < (pKVar16->m_splitValues).m_count) {
+            DataArray::getElem<float>(&pKVar16->m_splitValues,&local_b54,e_idx);
+            if (2 < uVar19) {
               _wassert(L"i>=0 && i < 3",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                        ,0xe5);
@@ -12943,109 +12932,13 @@ LAB_1429b25c1:
             local_ae8[0] = (this->m_boundsA).m_max.v[0] - (this->m_boundsA).m_min.v[0];
             local_ae8[2] = (this->m_boundsA).m_max.v[2] - (this->m_boundsA).m_min.v[2];
             local_ae8[1] = (this->m_boundsA).m_max.v[1] - (this->m_boundsA).m_min.v[1];
-            if (2 < uVar21) {
+            if (2 < uVar19) {
               _wassert(L"i>=0 && i < 3",
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                        ,0xe6);
             }
-            iVar22 = (int)(((local_b54 - (this->m_boundsA).m_min.v[uVar21]) / local_ae8[uVar21]) *
-                          fVar37);
-          }
-          else {
-            if ((1 < uVar23) &&
-               (_wassert(L"n>=0 && n < 2",
-                         L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                         ,0x3d), 1 < uVar23)) {
-              _wassert(L"n>=0 && n < 2",
-                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                       ,0x3d);
-            }
-            iVar22 = (int)((&local_b98.rect.m_min.i)[(int)uVar23] + (&local_b98.link)[(int)uVar23])
-                     / 2;
-          }
-          VVar33 = local_b98.rect.m_min;
-          VVar9.j = local_b98.idx_z;
-          VVar9.i = local_b98.link;
-          local_b48 = VVar9;
-          local_b40 = local_b98.rect.m_min;
-          if (2 < uVar23) {
-            _wassert(L"i>=0 && i<3",
-                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
-                     ,0x41);
-          }
-          if (1 < uVar23) {
-            _wassert(L"n>=0 && n < 2",
-                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                     ,0x3e);
-          }
-          (&local_b40.i)[(int)uVar23] = iVar22;
-          local_b38 = VVar9;
-          local_b30 = VVar33;
-          if (2 < uVar23) {
-            _wassert(L"i>=0 && i<3",
-                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
-                     ,0x40);
-          }
-          if (1 < uVar23) {
-            _wassert(L"n>=0 && n < 2",
-                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                     ,0x3e);
-          }
-          VVar11.j = iStack_b7c;
-          VVar11.i = local_b98.next;
-          (&local_b38.i)[(int)uVar23] = iVar22;
-          if ((((local_b48.i < local_ba8) && (local_b48.j < local_ba0)) &&
-              ((int)local_bd8 < local_b40.i)) && ((int)local_bc8 < local_b40.j)) {
-            local_bf8 = local_b9c;
-            local_a48[local_b68 * 2] = local_bb8;
-            (&local_a68)[local_b68] = local_b48;
-            (&local_a60)[local_b68] = local_b40;
-            local_a48[local_b68 * 2 + 1] = iVar2;
-            (&local_a58)[local_b68] = local_b98.rect.m_max;
-            (&local_a50)[local_b68] = VVar11;
-          }
-          iVar19 = local_bf8;
-          if (((local_b38.i < local_ba8) && (local_b38.j < local_ba0)) &&
-             (((int)local_bd8 < local_b30.i && ((int)local_bc8 < local_b30.j)))) {
-            lVar14 = (longlong)local_bf8;
-            local_a48[lVar14 * 10] = local_bf4;
-            (&local_a68)[lVar14 * 5] = local_b38;
-            (&local_a60)[lVar14 * 5] = local_b30;
-            local_a48[lVar14 * 10 + 1] = iVar2;
-            (&local_a58)[lVar14 * 5] = local_b98.rect.m_max;
-            (&local_a50)[lVar14 * 5] = VVar11;
-            iVar19 = local_bf8 + 1;
-          }
-        }
-        else {
-          pKVar18 = this->m_treeB;
-          if (pKVar18->m_rank == (int *)0x0) {
-            local_ba0 = KDTree::LUTrank(pKVar18,iVar2);
-            pKVar18 = this->m_treeB;
-          }
-          else {
-            local_ba0 = pKVar18->m_rank[iVar2];
-          }
-          uVar21 = this->m_faceAxes[uVar23];
-          local_ba0 = local_ba0 * 2;
-          local_ba8 = local_ba0 + -1;
-          if (iVar2 < (pKVar18->m_splitValues).m_count) {
-            DataArray::getElem<float>(&pKVar18->m_splitValues,local_b50,iVar2);
-            if (2 < uVar23) {
-              _wassert(L"i>=0 && i < 3",
-                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                       ,0xe5);
-            }
-            local_ae8[3] = (this->m_boundsA).m_max.v[0] - (this->m_boundsA).m_min.v[0];
-            local_ad4 = (this->m_boundsA).m_max.v[2] - (this->m_boundsA).m_min.v[2];
-            local_ad8 = (this->m_boundsA).m_max.v[1] - (this->m_boundsA).m_min.v[1];
-            if (2 < uVar23) {
-              _wassert(L"i>=0 && i < 3",
-                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
-                       ,0xe6);
-            }
-            iVar22 = (int)(((local_b50[0] - (this->m_boundsA).m_min.v[uVar23]) /
-                           local_ae8[(ulonglong)uVar23 + 3]) * fVar37);
+            iVar20 = (int)(((local_b54 - (this->m_boundsA).m_min.v[uVar19]) / local_ae8[uVar19]) *
+                          fVar35);
           }
           else {
             if ((1 < uVar21) &&
@@ -13056,13 +12949,14 @@ LAB_1429b25c1:
                        L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                        ,0x3d);
             }
-            iVar22 = ((&local_b98.next)[(int)uVar21] + (&local_b98.rect.m_max.i)[(int)uVar21]) / 2;
+            iVar20 = (int)((&local_b98.rect.m_min.i)[(int)uVar21] + (&local_b98.link)[(int)uVar21])
+                     / 2;
           }
-          VVar33 = local_b98.rect.m_max;
-          VVar12.j = iStack_b7c;
-          VVar12.i = local_b98.next;
-          local_b28 = local_b98.rect.m_max;
-          local_b20 = VVar12;
+          VVar31 = local_b98.rect.m_min;
+          VVar7.j = local_b98.idx_z;
+          VVar7.i = local_b98.link;
+          local_b48 = VVar7;
+          local_b40 = local_b98.rect.m_min;
           if (2 < uVar21) {
             _wassert(L"i>=0 && i<3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
@@ -13073,9 +12967,9 @@ LAB_1429b25c1:
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                      ,0x3e);
           }
-          (&local_b20.i)[(int)uVar21] = iVar22;
-          local_b18 = VVar33;
-          local_b10 = VVar12;
+          (&local_b40.i)[(int)uVar21] = iVar20;
+          local_b38 = VVar7;
+          local_b30 = VVar31;
           if (2 < uVar21) {
             _wassert(L"i>=0 && i<3",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
@@ -13086,36 +12980,131 @@ LAB_1429b25c1:
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                      ,0x3e);
           }
-          VVar10.j = local_b98.idx_z;
-          VVar10.i = local_b98.link;
-          (&local_b18.i)[(int)uVar21] = iVar22;
+          VVar9.j = iStack_b7c;
+          VVar9.i = local_b98.next;
+          (&local_b38.i)[(int)uVar21] = iVar20;
+          if ((((local_b48.i < local_ba8) && (local_b48.j < local_ba0)) &&
+              ((int)local_bd8 < local_b40.i)) && ((int)local_bc8 < local_b40.j)) {
+            local_bf8 = local_b9c;
+            local_a48[local_b68 * 2] = local_bb8;
+            (&local_a68)[local_b68] = local_b48;
+            (&local_a60)[local_b68] = local_b40;
+            local_a48[local_b68 * 2 + 1] = e_idx_00;
+            (&local_a58)[local_b68] = local_b98.rect.m_max;
+            (&local_a50)[local_b68] = VVar9;
+          }
+          iVar17 = local_bf8;
+          if (((local_b38.i < local_ba8) && (local_b38.j < local_ba0)) &&
+             (((int)local_bd8 < local_b30.i && ((int)local_bc8 < local_b30.j)))) {
+            lVar12 = (longlong)local_bf8;
+            local_a48[lVar12 * 10] = local_bf4;
+            (&local_a68)[lVar12 * 5] = local_b38;
+            (&local_a60)[lVar12 * 5] = local_b30;
+            local_a48[lVar12 * 10 + 1] = e_idx_00;
+            (&local_a58)[lVar12 * 5] = local_b98.rect.m_max;
+            (&local_a50)[lVar12 * 5] = VVar9;
+            iVar17 = local_bf8 + 1;
+          }
+        }
+        else {
+          pKVar16 = this->m_treeB;
+          if (pKVar16->m_rank == (int *)0x0) {
+            local_ba0 = KDTree::LUTrank(pKVar16,e_idx_00);
+            pKVar16 = this->m_treeB;
+          }
+          else {
+            local_ba0 = pKVar16->m_rank[e_idx_00];
+          }
+          uVar19 = this->m_faceAxes[uVar21];
+          local_ba0 = local_ba0 * 2;
+          local_ba8 = local_ba0 + -1;
+          if (e_idx_00 < (pKVar16->m_splitValues).m_count) {
+            DataArray::getElem<float>(&pKVar16->m_splitValues,local_b50,e_idx_00);
+            if (2 < uVar21) {
+              _wassert(L"i>=0 && i < 3",
+                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                       ,0xe5);
+            }
+            local_ae8[3] = (this->m_boundsA).m_max.v[0] - (this->m_boundsA).m_min.v[0];
+            local_ad4 = (this->m_boundsA).m_max.v[2] - (this->m_boundsA).m_min.v[2];
+            local_ad8 = (this->m_boundsA).m_max.v[1] - (this->m_boundsA).m_min.v[1];
+            if (2 < uVar21) {
+              _wassert(L"i>=0 && i < 3",
+                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                       ,0xe6);
+            }
+            iVar20 = (int)(((local_b50[0] - (this->m_boundsA).m_min.v[uVar21]) /
+                           local_ae8[(ulonglong)uVar21 + 3]) * fVar35);
+          }
+          else {
+            if ((1 < uVar19) &&
+               (_wassert(L"n>=0 && n < 2",
+                         L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                         ,0x3d), 1 < uVar19)) {
+              _wassert(L"n>=0 && n < 2",
+                       L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                       ,0x3d);
+            }
+            iVar20 = ((&local_b98.next)[(int)uVar19] + (&local_b98.rect.m_max.i)[(int)uVar19]) / 2;
+          }
+          VVar31 = local_b98.rect.m_max;
+          VVar10.j = iStack_b7c;
+          VVar10.i = local_b98.next;
+          local_b28 = local_b98.rect.m_max;
+          local_b20 = VVar10;
+          if (2 < uVar19) {
+            _wassert(L"i>=0 && i<3",
+                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
+                     ,0x41);
+          }
+          if (1 < uVar19) {
+            _wassert(L"n>=0 && n < 2",
+                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                     ,0x3e);
+          }
+          (&local_b20.i)[(int)uVar19] = iVar20;
+          local_b18 = VVar31;
+          local_b10 = VVar10;
+          if (2 < uVar19) {
+            _wassert(L"i>=0 && i<3",
+                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp"
+                     ,0x40);
+          }
+          if (1 < uVar19) {
+            _wassert(L"n>=0 && n < 2",
+                     L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
+                     ,0x3e);
+          }
+          VVar8.j = local_b98.idx_z;
+          VVar8.i = local_b98.link;
+          (&local_b18.i)[(int)uVar19] = iVar20;
           if (((((int)local_bb8 < local_b20.i) && ((int)local_bf4 < local_b20.j)) &&
               (local_b28.i < local_bf0)) && (local_b28.j < local_be8)) {
             local_bf8 = local_b9c;
-            local_a48[local_b68 * 2] = iVar1;
-            (&local_a68)[local_b68] = VVar10;
+            local_a48[local_b68 * 2] = e_idx;
+            (&local_a68)[local_b68] = VVar8;
             (&local_a60)[local_b68] = local_b98.rect.m_min;
             local_a48[local_b68 * 2 + 1] = local_ba8;
             (&local_a58)[local_b68] = local_b28;
             (&local_a50)[local_b68] = local_b20;
           }
-          iVar19 = local_bf8;
+          iVar17 = local_bf8;
           if ((((int)local_bb8 < local_b10.i) && ((int)local_bf4 < local_b10.j)) &&
              ((local_b18.i < local_bf0 && (local_b18.j < local_be8)))) {
-            lVar14 = (longlong)local_bf8;
-            local_a48[lVar14 * 10] = iVar1;
-            (&local_a60)[lVar14 * 5] = local_b98.rect.m_min;
-            (&local_a68)[lVar14 * 5] = VVar10;
-            local_a48[lVar14 * 10 + 1] = local_ba0;
-            (&local_a58)[lVar14 * 5] = local_b18;
-            (&local_a50)[lVar14 * 5] = local_b10;
-            iVar19 = local_bf8 + 1;
+            lVar12 = (longlong)local_bf8;
+            local_a48[lVar12 * 10] = e_idx;
+            (&local_a60)[lVar12 * 5] = local_b98.rect.m_min;
+            (&local_a68)[lVar12 * 5] = VVar8;
+            local_a48[lVar12 * 10 + 1] = local_ba0;
+            (&local_a58)[lVar12 * 5] = local_b18;
+            (&local_a50)[lVar12 * 5] = local_b10;
+            iVar17 = local_bf8 + 1;
           }
         }
       }
     }
 LAB_1429b2b78:
-    local_bf8 = iVar19;
+    local_bf8 = iVar17;
     if (local_bf8 < 1) {
       return;
     }
@@ -13138,7 +13127,7 @@ StackEntry * __thiscall `Umbra::TileMatcher::matchTiles'::__l2::StackEntry::Stac
 
 void __thiscall
 Umbra::BorderMatcher::matchBorder
-          (BorderMatcher *this,int param_1,RectBase<Umbra::Vector2i,int> *param_2,uint param_3)
+          (BorderMatcher *this,int idxA,RectBase<Umbra::Vector2i,int> *rectA,uint expandOrZ)
 
 {
   int iVar1;
@@ -13166,7 +13155,7 @@ Umbra::BorderMatcher::matchBorder
   RectBase<Umbra::Vector2i,int> local_50;
   
   pKVar11 = this->m_treeA;
-  if ((param_1 < 0) || ((int)pKVar11->m_numNodes <= param_1)) {
+  if ((idxA < 0) || ((int)pKVar11->m_numNodes <= idxA)) {
     _wassert(L"idx >= 0 && idx < getNumNodes()",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
              0xc2);
@@ -13179,18 +13168,18 @@ Umbra::BorderMatcher::matchBorder
     puVar17 = pKVar11->m_data;
   }
   pKVar11 = this->m_treeA;
-  uVar18 = puVar17[(longlong)(param_1 * 2) >> 5] >> ((byte)param_1 & 0xf) * '\x02' & 3;
+  uVar18 = puVar17[(longlong)(idxA * 2) >> 5] >> ((byte)idxA & 0xf) * '\x02' & 3;
   piVar7 = pKVar11->m_rank;
   if (uVar18 == 3) {
     if (piVar7 == (int *)0x0) {
-      iVar12 = KDTree::LUTrank(pKVar11,param_1);
+      iVar12 = KDTree::LUTrank(pKVar11,idxA);
     }
     else {
-      iVar12 = piVar7[param_1];
+      iVar12 = piVar7[idxA];
     }
     uVar18 = this->m_widthA;
     puVar17 = this->m_mappingA;
-    iVar12 = (param_1 - iVar12) * uVar18;
+    iVar12 = (idxA - iVar12) * uVar18;
     if (0x1f < uVar18) {
       _wassert(L"width < 32",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\standard\\bitwiseops.hpp",
@@ -13201,14 +13190,14 @@ Umbra::BorderMatcher::matchBorder
     uVar18 = (puVar17[uVar16 + 1] << (0x20 - bVar5 & 0x1f) & -1 << (0x1f - bVar5 & 0x1f) |
              puVar17[uVar16] >> bVar5) & (1 << ((byte)uVar18 & 0x1f)) - 1U;
     if (uVar18 != this->m_invalidA) {
-      local_res10[0] = (float)(param_2->m_min).i;
+      local_res10[0] = (float)(rectA->m_min).i;
       pAVar3 = this->m_heads;
-      iVar12 = (param_2->m_min).j;
-      local_80._0_8_ = param_2->m_min;
+      iVar12 = (rectA->m_min).j;
+      local_80._0_8_ = rectA->m_min;
       uVar16 = this->m_faceA << 0x1d;
-      iVar13 = (param_2->m_max).i;
-      iVar1 = (param_2->m_max).j;
-      local_80.rect.m_min = param_2->m_max;
+      iVar13 = (rectA->m_max).i;
+      iVar1 = (rectA->m_max).j;
+      local_80.rect.m_min = rectA->m_max;
       if (((int)uVar18 < 0) || (pAVar3->m_size <= (int)uVar18)) {
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
@@ -13226,7 +13215,7 @@ Umbra::BorderMatcher::matchBorder
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                    ,0xb3);
         }
-        if (pAVar4->m_data[(longlong)iVar2 + -1].idx_z == (param_3 | 0xffff0000)) {
+        if (pAVar4->m_data[(longlong)iVar2 + -1].idx_z == (expandOrZ | 0xffff0000)) {
           pAVar4 = this->m_portals;
           if ((iVar2 < 1) || (pAVar4->m_size < iVar2)) {
             _wassert(L"i >= 0 && i < m_size",
@@ -13281,7 +13270,7 @@ Umbra::BorderMatcher::matchBorder
         VVar14 = (Vector2i)local_80._0_8_;
         VVar15 = local_80.rect.m_min;
       }
-      local_80._0_8_ = CONCAT44(param_3,uVar16) | 0xffff000011ffffff;
+      local_80._0_8_ = CONCAT44(expandOrZ,uVar16) | 0xffff000011ffffff;
       local_80.rect.m_min = VVar14;
       local_80.rect.m_max = VVar15;
       piVar7 = Array<int>::operator[](this->m_heads,uVar18);
@@ -13294,15 +13283,15 @@ Umbra::BorderMatcher::matchBorder
   }
   else {
     if (piVar7 == (int *)0x0) {
-      iVar12 = KDTree::LUTrank(pKVar11,param_1);
+      iVar12 = KDTree::LUTrank(pKVar11,idxA);
       pKVar11 = this->m_treeA;
     }
     else {
-      iVar12 = piVar7[param_1];
+      iVar12 = piVar7[idxA];
     }
     uVar16 = this->m_faceAxes[uVar18];
-    if (param_1 < (pKVar11->m_splitValues).m_count) {
-      DataArray::getElem<float>(&pKVar11->m_splitValues,local_res10,param_1);
+    if (idxA < (pKVar11->m_splitValues).m_count) {
+      DataArray::getElem<float>(&pKVar11->m_splitValues,local_res10,idxA);
       if (2 < uVar18) {
         _wassert(L"i>=0 && i < 3",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
@@ -13328,10 +13317,10 @@ Umbra::BorderMatcher::matchBorder
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                  0x3d);
       }
-      iVar13 = ((&(param_2->m_max).i)[(int)uVar16] + (&(param_2->m_min).i)[(int)uVar16]) / 2;
+      iVar13 = ((&(rectA->m_max).i)[(int)uVar16] + (&(rectA->m_min).i)[(int)uVar16]) / 2;
     }
-    local_60.m_min = param_2->m_min;
-    local_60.m_max = param_2->m_max;
+    local_60.m_min = rectA->m_min;
+    local_60.m_max = rectA->m_max;
     if (2 < uVar16) {
       _wassert(L"i>=0 && i<3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbrarect.hpp",0x41
@@ -13342,8 +13331,8 @@ Umbra::BorderMatcher::matchBorder
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0x3e);
     }
-    local_50.m_min = param_2->m_min;
-    local_50.m_max = param_2->m_max;
+    local_50.m_min = rectA->m_min;
+    local_50.m_max = rectA->m_max;
     (&local_60.m_max.i)[(int)uVar16] = iVar13;
     if (2 < uVar16) {
       _wassert(L"i>=0 && i<3",
@@ -13356,8 +13345,8 @@ Umbra::BorderMatcher::matchBorder
                0x3e);
     }
     (&local_50.m_min.i)[(int)uVar16] = iVar13;
-    matchBorder(this,iVar12 * 2 + -1,&local_60,param_3);
-    matchBorder(this,iVar12 * 2,&local_50,param_3);
+    matchBorder(this,iVar12 * 2 + -1,&local_60,expandOrZ);
+    matchBorder(this,iVar12 * 2,&local_50,expandOrZ);
   }
   return;
 }
@@ -13369,11 +13358,11 @@ Umbra::BorderMatcher::matchBorder
 
 TileMatcher * __thiscall
 Umbra::TileMatcher::TileMatcher
-          (TileMatcher *this,bool param_1,
-          Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *param_2,Array<int> *param_3,
-          GeneratorTree *param_4,GeneratorTree *param_5,int param_6,int param_7,bool param_8,
-          AABB *param_9,AABB *param_10,UnpackResources<Umbra::Allocator> *param_11,
-          UnpackResources<Umbra::Allocator> *param_12)
+          (TileMatcher *this,bool hasPerPortalExpand,
+          Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *portals,Array<int> *heads,
+          GeneratorTree *treeA,GeneratorTree *treeB,int face,int slotB,bool hierarchy,AABB *aTome,
+          AABB *bTome,UnpackResources<Umbra::Allocator> *resourcesA,
+          UnpackResources<Umbra::Allocator> *resourcesB)
 
 {
   int iVar1;
@@ -13397,69 +13386,69 @@ Umbra::TileMatcher::TileMatcher
   RectBase<Umbra::Vector2i,int> local_a0;
   RectBase<Umbra::Vector2i,int> local_90 [6];
   
-  this->m_resourcesA = param_11;
-  this->m_resourcesB = param_12;
-  this->m_faceA = param_6;
-  this->m_portals = param_2;
-  this->m_heads = param_3;
+  this->m_resourcesA = resourcesA;
+  this->m_resourcesB = resourcesB;
+  this->m_faceA = face;
+  this->m_portals = portals;
+  this->m_heads = heads;
   (this->m_boundsA).m_min.v[0] = 3.4028235e+38;
   (this->m_boundsA).m_min.v[1] = 3.4028235e+38;
   (this->m_boundsA).m_min.v[2] = 3.4028235e+38;
   (this->m_boundsA).m_max.v[0] = -3.4028235e+38;
   (this->m_boundsA).m_max.v[1] = -3.4028235e+38;
   (this->m_boundsA).m_max.v[2] = -3.4028235e+38;
-  this->m_treeA = &param_4->tree;
-  this->m_treeB = &param_5->tree;
-  this->m_slotB = param_7;
-  if ((param_4->tree).m_numNodes == 0) {
+  this->m_treeA = &treeA->tree;
+  this->m_treeB = &treeB->tree;
+  this->m_slotB = slotB;
+  if ((treeA->tree).m_numNodes == 0) {
     return this;
   }
-  if ((param_5->tree).m_numNodes != 0) {
-    uVar3 = (param_4->map).m_array.m_ofs.m_offset;
+  if ((treeB->tree).m_numNodes != 0) {
+    uVar3 = (treeA->map).m_array.m_ofs.m_offset;
     if (uVar3 == 0) {
       puVar4 = (uint *)0x0;
     }
     else {
-      puVar4 = (uint *)((ulonglong)uVar3 + (longlong)(param_4->map).m_array.m_base);
+      puVar4 = (uint *)((ulonglong)uVar3 + (longlong)(treeA->map).m_array.m_base);
     }
     this->m_mappingA = puVar4;
-    uVar3 = (param_5->map).m_array.m_ofs.m_offset;
+    uVar3 = (treeB->map).m_array.m_ofs.m_offset;
     if (uVar3 == 0) {
       puVar4 = (uint *)0x0;
     }
     else {
-      puVar4 = (uint *)((ulonglong)uVar3 + (longlong)(param_5->map).m_array.m_base);
+      puVar4 = (uint *)((ulonglong)uVar3 + (longlong)(treeB->map).m_array.m_base);
     }
     this->m_mappingB = puVar4;
-    iVar1 = param_4->mapWidth;
+    iVar1 = treeA->mapWidth;
     this->m_widthA = iVar1;
-    iVar13 = param_5->mapWidth;
+    iVar13 = treeB->mapWidth;
     this->m_invalidA = (1 << ((byte)iVar1 & 0x1f)) + -1;
     this->m_widthB = iVar13;
     this->m_invalidB = (1 << ((byte)iVar13 & 0x1f)) + -1;
-    *(undefined8 *)(this->m_boundsA).m_min.v = *(undefined8 *)(param_4->aabb).m_min.v;
-    (this->m_boundsA).m_min.v[2] = (param_4->aabb).m_min.v[2];
-    *(undefined8 *)(this->m_boundsA).m_max.v = *(undefined8 *)(param_4->aabb).m_max.v;
-    (this->m_boundsA).m_max.v[2] = (param_4->aabb).m_max.v[2];
+    *(undefined8 *)(this->m_boundsA).m_min.v = *(undefined8 *)(treeA->aabb).m_min.v;
+    (this->m_boundsA).m_min.v[2] = (treeA->aabb).m_min.v[2];
+    *(undefined8 *)(this->m_boundsA).m_max.v = *(undefined8 *)(treeA->aabb).m_max.v;
+    (this->m_boundsA).m_max.v[2] = (treeA->aabb).m_max.v[2];
     uVar3 = this->m_faceA >> 1 & 3;
     this->m_faceAxes[uVar3] = -1;
     uVar11 = (uVar3 + 1) % 3;
     uVar10 = (uVar3 + 2) % 3;
-    pfVar9 = (param_10->m_min).v + 2;
+    pfVar9 = (bTome->m_min).v + 2;
     this->m_faceAxes[(int)uVar11] = 0;
-    pfVar6 = (param_10->m_min).v + 1;
+    pfVar6 = (bTome->m_min).v + 1;
     this->m_faceAxes[(int)uVar10] = 1;
-    local_d8[0] = (param_9->m_min).v[0];
-    local_d8[1] = (param_9->m_min).v[1];
-    local_d8[2] = (param_9->m_min).v[2];
-    local_b8.m_max.v[2] = (param_9->m_max).v[2];
+    local_d8[0] = (aTome->m_min).v[0];
+    local_d8[1] = (aTome->m_min).v[1];
+    local_d8[2] = (aTome->m_min).v[2];
+    local_b8.m_max.v[2] = (aTome->m_max).v[2];
     local_b8.m_min.v[0] = local_d8[0];
     local_b8.m_min.v[1] = local_d8[1];
     local_b8.m_min.v[2] = local_d8[2];
-    local_b8.m_max.v._0_8_ = *(undefined8 *)(param_9->m_max).v;
+    local_b8.m_max.v._0_8_ = *(undefined8 *)(aTome->m_max).v;
     pAVar5 = &local_b8;
-    if (local_d8[0] < (param_10->m_min).v[0]) {
-      pAVar5 = param_10;
+    if (local_d8[0] < (bTome->m_min).v[0]) {
+      pAVar5 = bTome;
     }
     local_b8.m_min.v[0] = (pAVar5->m_min).v[0];
     pfVar8 = local_b8.m_min.v + 1;
@@ -13472,14 +13461,14 @@ Umbra::TileMatcher::TileMatcher
       pfVar6 = pfVar9;
     }
     local_b8.m_min.v[2] = *pfVar6;
-    pfVar9 = (param_10->m_max).v + 1;
-    pfVar6 = (param_10->m_max).v + 2;
+    pfVar9 = (bTome->m_max).v + 1;
+    pfVar6 = (bTome->m_max).v + 2;
     pVVar7 = &local_b8.m_max;
-    if ((param_10->m_max).v[0] < (param_9->m_max).v[0]) {
-      pVVar7 = &param_10->m_max;
+    if ((bTome->m_max).v[0] < (aTome->m_max).v[0]) {
+      pVVar7 = &bTome->m_max;
     }
     pfVar8 = local_b8.m_max.v + 1;
-    if (*pfVar9 < (param_9->m_max).v[1]) {
+    if (*pfVar9 < (aTome->m_max).v[1]) {
       pfVar8 = pfVar9;
     }
     pfVar9 = local_b8.m_max.v + 2;
@@ -13494,7 +13483,7 @@ Umbra::TileMatcher::TileMatcher
       local_b8.m_min.v[0] = local_d8[0];
       local_b8.m_min.v[1] = local_d8[1];
       local_b8.m_min.v[2] = local_d8[2];
-      local_b8.m_max.v._0_8_ = *(undefined8 *)(param_9->m_min).v;
+      local_b8.m_max.v._0_8_ = *(undefined8 *)(aTome->m_min).v;
       local_b8.m_max.v[2] = local_d8[2];
     }
     if (((local_b8.m_max.v[0] < local_b8.m_min.v[0]) || (local_b8.m_max.v[1] < local_b8.m_min.v[1]))
@@ -13520,7 +13509,7 @@ Umbra::TileMatcher::TileMatcher
                0xe5);
     }
     iVar13 = iVar13 + 2;
-    local_c8.v[0] = (param_4->aabb).m_min.v[(int)uVar12];
+    local_c8.v[0] = (treeA->aabb).m_min.v[(int)uVar12];
     uVar14 = iVar13 + (iVar13 / 3 + (iVar13 >> 0x1f) +
                       (int)(((longlong)iVar13 / 3 + ((longlong)iVar13 >> 0x3f) & 0xffffffffU) >>
                            0x1f)) * -3;
@@ -13529,20 +13518,20 @@ Umbra::TileMatcher::TileMatcher
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe5);
     }
-    local_c8.v[1] = (param_4->aabb).m_min.v[(int)uVar14];
+    local_c8.v[1] = (treeA->aabb).m_min.v[(int)uVar14];
     if (2 < uVar12) {
       _wassert(L"i>=0 && i < 3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe5);
     }
-    local_c8.v[2] = (param_4->aabb).m_max.v[(int)uVar12];
+    local_c8.v[2] = (treeA->aabb).m_max.v[(int)uVar12];
     if (2 < uVar14) {
       _wassert(L"i>=0 && i < 3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe5);
     }
-    local_c8.v[3] = (param_4->aabb).m_max.v[(int)uVar14];
-    fixedPoint(local_90,&local_c8,&this->m_boundsA,uVar11,uVar10,param_1);
+    local_c8.v[3] = (treeA->aabb).m_max.v[(int)uVar14];
+    fixedPoint(local_90,&local_c8,&this->m_boundsA,uVar11,uVar10,hasPerPortalExpand);
     uVar12 = this->m_faceA ^ 1;
     if (5 < uVar12) {
       _wassert(L"face >= 0 && face < 6",
@@ -13560,7 +13549,7 @@ Umbra::TileMatcher::TileMatcher
                0xe5);
     }
     iVar13 = iVar13 + 2;
-    local_c8.v[0] = (param_5->aabb).m_min.v[(int)uVar12];
+    local_c8.v[0] = (treeB->aabb).m_min.v[(int)uVar12];
     uVar14 = iVar13 + (iVar13 / 3 + (iVar13 >> 0x1f) +
                       (int)(((longlong)iVar13 / 3 + ((longlong)iVar13 >> 0x3f) & 0xffffffffU) >>
                            0x1f)) * -3;
@@ -13569,20 +13558,20 @@ Umbra::TileMatcher::TileMatcher
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe5);
     }
-    local_c8.v[1] = (param_5->aabb).m_min.v[(int)uVar14];
+    local_c8.v[1] = (treeB->aabb).m_min.v[(int)uVar14];
     if (2 < uVar12) {
       _wassert(L"i>=0 && i < 3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe5);
     }
-    local_c8.v[2] = (param_5->aabb).m_max.v[(int)uVar12];
+    local_c8.v[2] = (treeB->aabb).m_max.v[(int)uVar12];
     if (2 < uVar14) {
       _wassert(L"i>=0 && i < 3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
                0xe5);
     }
-    local_c8.v[3] = (param_5->aabb).m_max.v[(int)uVar14];
-    fixedPoint(&local_a0,&local_c8,&this->m_boundsA,uVar11,uVar10,param_1);
+    local_c8.v[3] = (treeB->aabb).m_max.v[(int)uVar14];
+    fixedPoint(&local_a0,&local_c8,&this->m_boundsA,uVar11,uVar10,hasPerPortalExpand);
     uVar12 = this->m_faceA;
     if (5 < uVar12) {
       _wassert(L"face >= 0 && face < 6",
@@ -13623,10 +13612,10 @@ Umbra::TileMatcher::TileMatcher
     }
     local_c8.v[3] = local_b8.m_max.v[(int)uVar14];
     fixedPoint((RectBase<Umbra::Vector2i,int> *)&local_b8,&local_c8,&this->m_boundsA,uVar11,uVar10,
-               param_1);
-    if (param_1) {
-      auVar2 = vmaxss_avx(ZEXT416((uint)param_4->expand),ZEXT416((uint)param_5->expand));
-      fVar15 = auVar2._0_4_ * param_4->invScale;
+               hasPerPortalExpand);
+    if (hasPerPortalExpand) {
+      auVar2 = vmaxss_avx(ZEXT416((uint)treeA->expand),ZEXT416((uint)treeB->expand));
+      fVar15 = auVar2._0_4_ * treeA->invScale;
     }
     else {
       uVar10 = this->m_faceA;
@@ -13642,7 +13631,7 @@ Umbra::TileMatcher::TileMatcher
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe5);
         }
-        fVar15 = (param_9->m_min).v[(int)uVar11];
+        fVar15 = (aTome->m_min).v[(int)uVar11];
       }
       else {
         if (2 < uVar11) {
@@ -13650,7 +13639,7 @@ Umbra::TileMatcher::TileMatcher
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe5);
         }
-        fVar15 = (param_9->m_max).v[(int)uVar11];
+        fVar15 = (aTome->m_max).v[(int)uVar11];
       }
       if (2 < uVar3) {
         _wassert(L"i>=0 && i < 3",
@@ -13668,7 +13657,7 @@ Umbra::TileMatcher::TileMatcher
       fVar15 = ((fVar15 - (this->m_boundsA).m_min.v[uVar3]) / local_d8[uVar3]) * 65535.0;
     }
     if ((this->m_widthA != 0) && (this->m_widthB != 0)) {
-      matchTiles(this,0,local_90,0,&local_a0,param_8,(RectBase<Umbra::Vector2i,int> *)&local_b8,
+      matchTiles(this,0,local_90,0,&local_a0,hierarchy,(RectBase<Umbra::Vector2i,int> *)&local_b8,
                  (uint)(longlong)fVar15);
     }
     return this;
@@ -13681,9 +13670,9 @@ Umbra::TileMatcher::TileMatcher
 
 BorderMatcher * __thiscall
 Umbra::BorderMatcher::BorderMatcher
-          (BorderMatcher *this,bool param_1,
-          Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *param_2,Array<int> *param_3,
-          GeneratorTree *param_4,int param_5)
+          (BorderMatcher *this,bool hasPerPortalExpand,
+          Array<Umbra::RuntimeTomeGenerator34::ExternalPortal> *portals,Array<int> *heads,
+          GeneratorTree *treeA,int face)
 
 {
   int iVar1;
@@ -13703,38 +13692,38 @@ Umbra::BorderMatcher::BorderMatcher
   undefined8 local_38;
   undefined8 uStack_30;
   
-  pGVar3 = param_4;
-  this->m_faceA = param_5;
-  this->m_portals = param_2;
-  this->m_heads = param_3;
+  pGVar3 = treeA;
+  this->m_faceA = face;
+  this->m_portals = portals;
+  this->m_heads = heads;
   (this->m_boundsA).m_min.v[0] = 3.4028235e+38;
   (this->m_boundsA).m_min.v[1] = 3.4028235e+38;
   (this->m_boundsA).m_min.v[2] = 3.4028235e+38;
   (this->m_boundsA).m_max.v[0] = -3.4028235e+38;
   (this->m_boundsA).m_max.v[1] = -3.4028235e+38;
   (this->m_boundsA).m_max.v[2] = -3.4028235e+38;
-  this->m_treeA = &param_4->tree;
-  if ((param_4->tree).m_numNodes != 0) {
-    uVar9 = (param_4->map).m_array.m_ofs.m_offset;
+  this->m_treeA = &treeA->tree;
+  if ((treeA->tree).m_numNodes != 0) {
+    uVar9 = (treeA->map).m_array.m_ofs.m_offset;
     if (uVar9 == 0) {
       puVar5 = (uint *)0x0;
     }
     else {
-      puVar5 = (uint *)((ulonglong)uVar9 + (longlong)(param_4->map).m_array.m_base);
+      puVar5 = (uint *)((ulonglong)uVar9 + (longlong)(treeA->map).m_array.m_base);
     }
     this->m_mappingA = puVar5;
-    this->m_widthA = param_4->mapWidth;
-    *(undefined8 *)(this->m_boundsA).m_min.v = *(undefined8 *)(param_4->aabb).m_min.v;
-    (this->m_boundsA).m_min.v[2] = (param_4->aabb).m_min.v[2];
-    *(undefined8 *)(this->m_boundsA).m_max.v = *(undefined8 *)(param_4->aabb).m_max.v;
-    (this->m_boundsA).m_max.v[2] = (param_4->aabb).m_max.v[2];
+    this->m_widthA = treeA->mapWidth;
+    *(undefined8 *)(this->m_boundsA).m_min.v = *(undefined8 *)(treeA->aabb).m_min.v;
+    (this->m_boundsA).m_min.v[2] = (treeA->aabb).m_min.v[2];
+    *(undefined8 *)(this->m_boundsA).m_max.v = *(undefined8 *)(treeA->aabb).m_max.v;
+    (this->m_boundsA).m_max.v[2] = (treeA->aabb).m_max.v[2];
     this->m_invalidA = (1 << ((byte)this->m_widthA & 0x1f)) + -1;
     uVar4 = this->m_faceA >> 1 & 3;
     this->m_faceAxes[uVar4] = -1;
-    param_4._0_4_ = (float)((uVar4 + 1) % 3);
-    param_5 = (uVar4 + 2) % 3;
-    this->m_faceAxes[(int)param_4._0_4_] = 0;
-    this->m_faceAxes[param_5] = 1;
+    treeA._0_4_ = (float)((uVar4 + 1) % 3);
+    face = (uVar4 + 2) % 3;
+    this->m_faceAxes[(int)treeA._0_4_] = 0;
+    this->m_faceAxes[face] = 1;
     uVar9 = this->m_faceA;
     if (5 < uVar9) {
       _wassert(L"face >= 0 && face < 6",
@@ -13774,9 +13763,9 @@ Umbra::BorderMatcher::BorderMatcher
                0xe5);
     }
     local_58.v[3] = (pGVar3->aabb).m_max.v[(int)uVar8];
-    fixedPoint(&local_48,&local_58,&this->m_boundsA,(int)param_4._0_4_,param_5,param_1);
+    fixedPoint(&local_48,&local_58,&this->m_boundsA,(int)treeA._0_4_,face,hasPerPortalExpand);
     if (this->m_widthA != 0) {
-      if (param_1) {
+      if (hasPerPortalExpand) {
         fVar10 = pGVar3->invScale * pGVar3->expand;
       }
       else {
@@ -13816,11 +13805,11 @@ Umbra::BorderMatcher::BorderMatcher
                    L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp"
                    ,0xe6);
         }
-        param_5 = 0;
-        param_4._0_4_ = (fVar10 - (this->m_boundsA).m_min.v[uVar4]) / local_58.v[uVar4];
-        ppGVar6 = (GeneratorTree **)&param_5;
-        if (0.0 < param_4._0_4_) {
-          ppGVar6 = &param_4;
+        face = 0;
+        treeA._0_4_ = (fVar10 - (this->m_boundsA).m_min.v[uVar4]) / local_58.v[uVar4];
+        ppGVar6 = (GeneratorTree **)&face;
+        if (0.0 < treeA._0_4_) {
+          ppGVar6 = &treeA;
         }
         auVar2 = vminss_avx(ZEXT416(*(uint *)ppGVar6),ZEXT416(0x3f800000));
         fVar10 = auVar2._0_4_ * 65535.0;
@@ -14395,8 +14384,8 @@ Umbra::RuntimeTomeGenerator34::getInputTree
 
 void __thiscall
 Umbra::RuntimeTomeGenerator34::findNeighbors
-          (RuntimeTomeGenerator34 *this,Array<int> *param_1,KDTree *param_2,int param_3,
-          AABB *param_4,int param_5)
+          (RuntimeTomeGenerator34 *this,Array<int> *outNeighbors,KDTree *topLevel,int nodeIdx,
+          AABB *bounds,int index)
 
 {
   longlong lVar1;
@@ -14415,12 +14404,12 @@ Umbra::RuntimeTomeGenerator34::findNeighbors
   AABB local_80;
   AABB local_68 [2];
   
-  getAABBByIndex(this,local_68,param_5);
+  getAABBByIndex(this,local_68,index);
   iVar9 = 0;
   iVar8 = 0;
   uVar5 = 0;
-  lVar1 = -(longlong)param_4;
-  pVVar6 = &param_4->m_max;
+  lVar1 = -(longlong)bounds;
+  pVVar6 = &bounds->m_max;
   local_a8 = pVVar6;
   do {
     if ((2 < uVar5) &&
@@ -14475,89 +14464,89 @@ Umbra::RuntimeTomeGenerator34::findNeighbors
   if (iVar8 < 2) {
     return;
   }
-  if ((param_3 < 0) || ((this->m_slotToIndex).m_size <= param_3)) {
+  if ((nodeIdx < 0) || ((this->m_slotToIndex).m_size <= nodeIdx)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
   piVar3 = (this->m_slotToIndex).m_data;
-  if (-1 < piVar3[param_3]) {
-    if ((param_3 < 0) || ((this->m_slotToIndex).m_size <= param_3)) {
+  if (-1 < piVar3[nodeIdx]) {
+    if ((nodeIdx < 0) || ((this->m_slotToIndex).m_size <= nodeIdx)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
       piVar3 = (this->m_slotToIndex).m_data;
     }
     iVar8 = (this->m_tiles).m_size;
-    if (((piVar3[param_3] < iVar8) && (param_5 < iVar8)) &&
-       (iVar8 = mapIndexToSlot(this,param_5),
-       this->m_extTiles[param_3].m_tomeIdx == this->m_extTiles[iVar8].m_tomeIdx)) {
+    if (((piVar3[nodeIdx] < iVar8) && (index < iVar8)) &&
+       (iVar8 = mapIndexToSlot(this,index),
+       this->m_extTiles[nodeIdx].m_tomeIdx == this->m_extTiles[iVar8].m_tomeIdx)) {
       return;
     }
   }
-  if ((param_3 < 0) || ((int)param_2->m_numNodes <= param_3)) {
+  if ((nodeIdx < 0) || ((int)topLevel->m_numNodes <= nodeIdx)) {
     _wassert(L"idx >= 0 && idx < getNumNodes()",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
              0xc2);
   }
-  puVar7 = param_2->m_data;
+  puVar7 = topLevel->m_data;
   if (puVar7 == (uint *)0x0) {
     _wassert(L"m_data",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbrabsptree.hpp",
              0xc3);
-    puVar7 = param_2->m_data;
+    puVar7 = topLevel->m_data;
   }
-  uVar4 = puVar7[(longlong)(param_3 * 2) >> 5] >> ((byte)param_3 & 0xf) * '\x02' & 3;
+  uVar4 = puVar7[(longlong)(nodeIdx * 2) >> 5] >> ((byte)nodeIdx & 0xf) * '\x02' & 3;
   uVar5 = (ulonglong)uVar4;
-  if ((param_3 < 0) || ((this->m_slotToIndex).m_size <= param_3)) {
+  if ((nodeIdx < 0) || ((this->m_slotToIndex).m_size <= nodeIdx)) {
     _wassert(L"i >= 0 && i < m_size",
              L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",0xb3)
     ;
   }
   piVar3 = (this->m_slotToIndex).m_data;
-  if (-1 < piVar3[param_3]) {
-    if ((param_3 < 0) || ((this->m_slotToIndex).m_size <= param_3)) {
+  if (-1 < piVar3[nodeIdx]) {
+    if ((nodeIdx < 0) || ((this->m_slotToIndex).m_size <= nodeIdx)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xb3);
       piVar3 = (this->m_slotToIndex).m_data;
     }
-    if (piVar3[param_3] == param_5) {
+    if (piVar3[nodeIdx] == index) {
       return;
     }
     iVar8 = (this->m_tiles).m_size;
-    if (((param_5 < iVar8) && (piVar3[param_3] < iVar8)) &&
-       (iVar8 = mapIndexToSlot(this,param_5),
-       this->m_extTiles[param_3].m_tomeIdx == this->m_extTiles[iVar8].m_tomeIdx)) {
+    if (((index < iVar8) && (piVar3[nodeIdx] < iVar8)) &&
+       (iVar8 = mapIndexToSlot(this,index),
+       this->m_extTiles[nodeIdx].m_tomeIdx == this->m_extTiles[iVar8].m_tomeIdx)) {
       return;
     }
-    iVar8 = param_1->m_size;
-    bVar2 = Array<int>::update(param_1,iVar8 + 1,true,false,false);
+    iVar8 = outNeighbors->m_size;
+    bVar2 = Array<int>::update(outNeighbors,iVar8 + 1,true,false,false);
     if (!bVar2) {
       _wassert(L"status",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
                0xf1);
     }
-    param_1->m_data[iVar8] = param_3;
+    outNeighbors->m_data[iVar8] = nodeIdx;
     if (uVar4 == 3) {
       return;
     }
   }
-  if (param_2->m_rank == (int *)0x0) {
-    iVar8 = KDTree::LUTrank(param_2,param_3);
+  if (topLevel->m_rank == (int *)0x0) {
+    iVar8 = KDTree::LUTrank(topLevel,nodeIdx);
   }
   else {
-    iVar8 = param_2->m_rank[param_3];
+    iVar8 = topLevel->m_rank[nodeIdx];
   }
-  if (param_3 < (param_2->m_splitValues).m_count) {
-    DataArray::getElem<float>(&param_2->m_splitValues,(float *)&local_a8,param_3);
+  if (nodeIdx < (topLevel->m_splitValues).m_count) {
+    DataArray::getElem<float>(&topLevel->m_splitValues,(float *)&local_a8,nodeIdx);
     fVar10 = (float)local_a8;
   }
   else {
     local_a8 = (Vector3 *)
-               CONCAT44(((param_4->m_max).v[1] + (param_4->m_min).v[1]) * 0.5,
-                        (local_a8->v[0] + (param_4->m_min).v[0]) * 0.5);
-    local_a0 = ((param_4->m_max).v[2] + (param_4->m_min).v[2]) * 0.5;
+               CONCAT44(((bounds->m_max).v[1] + (bounds->m_min).v[1]) * 0.5,
+                        (local_a8->v[0] + (bounds->m_min).v[0]) * 0.5);
+    local_a0 = ((bounds->m_max).v[2] + (bounds->m_min).v[2]) * 0.5;
     if (2 < uVar4) {
       _wassert(L"i>=0 && i < 3",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbravector.hpp",
@@ -14565,12 +14554,12 @@ Umbra::RuntimeTomeGenerator34::findNeighbors
     }
     fVar10 = *(float *)((longlong)&local_a8 + uVar5 * 4);
   }
-  local_98.m_min.v[0] = (param_4->m_min).v[0];
-  local_98.m_min.v[1] = (param_4->m_min).v[1];
-  local_98.m_min.v[2] = (param_4->m_min).v[2];
-  local_98.m_max.v[0] = (param_4->m_max).v[0];
-  local_98.m_max.v[1] = (param_4->m_max).v[1];
-  local_98.m_max.v[2] = (param_4->m_max).v[2];
+  local_98.m_min.v[0] = (bounds->m_min).v[0];
+  local_98.m_min.v[1] = (bounds->m_min).v[1];
+  local_98.m_min.v[2] = (bounds->m_min).v[2];
+  local_98.m_max.v[0] = (bounds->m_max).v[0];
+  local_98.m_max.v[1] = (bounds->m_max).v[1];
+  local_98.m_max.v[2] = (bounds->m_max).v[2];
   local_80.m_min.v[0] = local_98.m_min.v[0];
   local_80.m_min.v[1] = local_98.m_min.v[1];
   local_80.m_min.v[2] = local_98.m_min.v[2];
@@ -14595,8 +14584,8 @@ Umbra::RuntimeTomeGenerator34::findNeighbors
             );
   }
   local_80.m_min.v[uVar5] = fVar10;
-  findNeighbors(this,param_1,param_2,iVar8 * 2 + -1,&local_98,param_5);
-  findNeighbors(this,param_1,param_2,iVar8 * 2,&local_80,param_5);
+  findNeighbors(this,outNeighbors,topLevel,iVar8 * 2 + -1,&local_98,index);
+  findNeighbors(this,outNeighbors,topLevel,iVar8 * 2,&local_80,index);
   return;
 }
 
@@ -14609,8 +14598,8 @@ Umbra::RuntimeTomeGenerator34::findNeighbors
 
 void __thiscall
 Umbra::RuntimeTomeGenerator34::generatePortals
-          (RuntimeTomeGenerator34 *this,int param_1,Array<int> *param_2,Result *param_3,int *param_4
-          )
+          (RuntimeTomeGenerator34 *this,int index,Array<int> *neighbors,Result *oldResult,
+          int *oldFaceMask)
 
 {
   ushort uVar1;
@@ -14706,18 +14695,18 @@ Umbra::RuntimeTomeGenerator34::generatePortals
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  local_360 = (uint *)param_4;
-  *param_4 = 0;
-  local_3e4 = param_1;
-  local_3d0 = param_2;
-  uVar4 = mapIndexToSlot(this,param_1);
+  local_360 = (uint *)oldFaceMask;
+  *oldFaceMask = 0;
+  local_3e4 = index;
+  local_3d0 = neighbors;
+  uVar4 = mapIndexToSlot(this,index);
   uVar23 = (ulonglong)(int)uVar4;
   local_430 = uVar4;
-  getAABBByIndex(this,&local_2e8,param_1);
+  getAABBByIndex(this,&local_2e8,index);
   iVar26 = -1;
   lVar12 = 0;
   if ((this->m_newOldTileMap).m_size != 0) {
-    if (param_3 == (Result *)0x0) {
+    if (oldResult == (Result *)0x0) {
       _wassert(L"oldResult",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\runtime\\umbraruntimetomegenerator.cpp"
                ,0xca8);
@@ -14729,22 +14718,22 @@ Umbra::RuntimeTomeGenerator34::generatePortals
     }
     iVar26 = (this->m_newOldTileMap).m_data[uVar23];
     if (iVar26 != -1) {
-      uVar4 = (param_3->m_extTiles).m_offset;
+      uVar4 = (oldResult->m_extTiles).m_offset;
       if (uVar4 == 0) {
         lVar12 = 0;
       }
       else {
-        lVar12 = (longlong)(param_3->m_result->m_treeMin).v + ((ulonglong)uVar4 - 0x14);
+        lVar12 = (longlong)(oldResult->m_result->m_treeMin).v + ((ulonglong)uVar4 - 0x14);
       }
       lVar12 = (longlong)iVar26 * 0x20 + lVar12;
       if (*(int *)(lVar12 + 8) == 0) {
         iVar26 = -1;
         lVar12 = 0;
       }
-      else if (param_1 < (this->m_tiles).m_size) {
-        pIVar2 = param_3->m_result;
+      else if (index < (this->m_tiles).m_size) {
+        pIVar2 = oldResult->m_result;
         pGVar5 = Array<Umbra::RuntimeTomeGenerator34::GeneratorTile>::operator[]
-                           (&this->m_tiles,param_1);
+                           (&this->m_tiles,index);
         pIVar6 = ImpTome::getTile(pIVar2,iVar26,true);
         if (pIVar6 != pGVar5->m_tile) {
           _wassert(L"oldSlotIdx == -1 || isEmpty(index) || oldResult->m_result->getTile(oldSlotIdx, true) == m_tiles[index].m_tile"
@@ -14756,8 +14745,8 @@ Umbra::RuntimeTomeGenerator34::generatePortals
     }
   }
   iVar14 = (this->m_tiles).m_size;
-  if (iVar14 <= param_1) {
-    iVar14 = param_1 - iVar14;
+  if (iVar14 <= index) {
+    iVar14 = index - iVar14;
     if ((iVar14 < 0) || ((this->m_emptyTiles).m_size <= iVar14)) {
       _wassert(L"i >= 0 && i < m_size",
                L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
@@ -14769,7 +14758,7 @@ Umbra::RuntimeTomeGenerator34::generatePortals
       if (lVar12 != 0) {
         uVar4 = *(uint *)(lVar12 + 4);
       }
-      iVar14 = param_1 - (this->m_tiles).m_size;
+      iVar14 = index - (this->m_tiles).m_size;
       if ((iVar14 < 0) || ((this->m_emptyTiles).m_size <= iVar14)) {
         _wassert(L"i >= 0 && i < m_size",
                  L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp",
@@ -14782,7 +14771,7 @@ Umbra::RuntimeTomeGenerator34::generatePortals
       iVar14 = 0;
       do {
         if ((uVar18 & ~uVar4 & uVar15) != 0) {
-          getMatchingTree(this,&local_2c8,param_1,iVar14,&local_358);
+          getMatchingTree(this,&local_2c8,index,iVar14,&local_358);
           BorderMatcher::BorderMatcher
                     ((BorderMatcher *)&local_178,this->m_hasPerPortalExpands,&this->m_extPortals,
                      &this->m_cellPortalHeads,&local_2c8,iVar14);
@@ -14831,13 +14820,13 @@ LAB_1429ac5c2:
         local_3d8 = lVar12 + -1;
         local_3d0->m_size = local_3d0->m_size + -1;
         iVar14 = (this->m_tiles).m_size;
-        if (param_1 < iVar14) {
-          if ((param_1 < 0) || (iVar14 <= param_1)) {
+        if (index < iVar14) {
+          if ((index < 0) || (iVar14 <= index)) {
             _wassert(L"i >= 0 && i < m_size",
                      L"c:\\trees\\iw8_magma\\code_source\\libs\\umbra\\source\\common\\umbraarray.hpp"
                      ,0xb3);
           }
-          if ((this->m_tiles).m_data[param_1].m_tile == (ImpTile *)0x0) goto LAB_1429acf3d;
+          if ((this->m_tiles).m_data[index].m_tile == (ImpTile *)0x0) goto LAB_1429acf3d;
         }
         iVar14 = (this->m_tiles).m_size;
         if (iVar26 < iVar14) {
@@ -14912,9 +14901,9 @@ LAB_1429ac5c2:
 LAB_1429ac858:
               local_3e8 = 0;
             }
-            getTreeAABBByIndex(this,(AABB *)local_428,param_1);
+            getTreeAABBByIndex(this,(AABB *)local_428,index);
             getTreeAABBByIndex(this,&local_3c8,iVar26);
-            getAABBByIndex(this,(AABB *)local_408,param_1);
+            getAABBByIndex(this,(AABB *)local_408,index);
             pAVar7 = getAABBByIndex(this,(AABB *)local_378,iVar26);
             uVar18 = getSharedFace((AABB *)local_408,pAVar7);
             local_3ec = uVar18;
@@ -15181,7 +15170,7 @@ LAB_1429ac858:
             uVar42 = 0;
             uVar43 = 0;
             uVar44 = 0;
-            param_1 = local_3e4;
+            index = local_3e4;
           }
         }
         else {
@@ -15215,7 +15204,7 @@ LAB_1429ac858:
             if (bVar22) {
               if (uVar15 != 0xffffffff) {
                 this->m_connectedFaces = this->m_connectedFaces + 1;
-                getMatchingTree(this,&local_2c8,param_1,uVar15,&local_2f0);
+                getMatchingTree(this,&local_2c8,index,uVar15,&local_2f0);
                 getMatchingTree(this,&local_218,iVar26,uVar15 ^ 1,&local_2f8);
                 iVar14 = (this->m_tiles).m_size;
                 if (iVar26 < iVar14) {

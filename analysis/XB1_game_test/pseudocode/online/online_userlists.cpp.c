@@ -54,12 +54,12 @@ OnlineUserLists * __cdecl OnlineUserLists::GetInstance(void)
 // 140E6C140  IsListFetched  (online/online_userlists.cpp:26)
 
 bool __thiscall
-OnlineUserLists::IsListFetched(OnlineUserLists *this,int param_1,UserListType param_2)
+OnlineUserLists::IsListFetched(OnlineUserLists *this,int controllerIndex,UserListType listType)
 
 {
   UserList *pUVar1;
   
-  pUVar1 = GetUserList_Internal(this,param_1,param_2);
+  pUVar1 = GetUserList_Internal(this,controllerIndex,listType);
   return pUVar1->m_fetched != false;
 }
 
@@ -68,17 +68,17 @@ OnlineUserLists::IsListFetched(OnlineUserLists *this,int param_1,UserListType pa
 
 bool __thiscall
 OnlineUserLists::AddUsersToList
-          (OnlineUserLists *this,int param_1,UserListType param_2,User *param_3,int param_4)
+          (OnlineUserLists *this,int controllerIndex,UserListType listType,User *users,int numUsers)
 
 {
   bool bVar1;
   UserList *this_00;
   
-  this_00 = GetUserList_Internal(this,param_1,param_2);
+  this_00 = GetUserList_Internal(this,controllerIndex,listType);
   if (this_00->m_fetched == false) {
     return false;
   }
-  bVar1 = UserList::AddUsersToQueueType(this_00,USERLIST_ADD_QUEUE,param_3,param_4);
+  bVar1 = UserList::AddUsersToQueueType(this_00,USERLIST_ADD_QUEUE,users,numUsers);
   return bVar1;
 }
 
@@ -136,7 +136,7 @@ void __thiscall OnlineUserLists::Frame(OnlineUserLists *this)
 // 140E6C300  OnUserStatsFetched  (online/online_userlists.h:42)
 
 void __thiscall
-OnlineUserLists::OnUserStatsFetched(OnlineUserLists *this,int param_1,StatsSource param_2)
+OnlineUserLists::OnUserStatsFetched(OnlineUserLists *this,int __formal,StatsSource __formal_2)
 
 {
   return;
@@ -145,7 +145,7 @@ OnlineUserLists::OnUserStatsFetched(OnlineUserLists *this,int param_1,StatsSourc
 
 // 140E6C160  OnDisconnect  (online/online_userlists.h:44)
 
-void __thiscall OnlineUserLists::OnDisconnect(OnlineUserLists *this,ONLINE_DISCONNECT param_1)
+void __thiscall OnlineUserLists::OnDisconnect(OnlineUserLists *this,ONLINE_DISCONNECT __formal)
 
 {
   return;
@@ -156,24 +156,24 @@ void __thiscall OnlineUserLists::OnDisconnect(OnlineUserLists *this,ONLINE_DISCO
 
 bool __thiscall
 OnlineUserLists::RemoveUsersFromList
-          (OnlineUserLists *this,int param_1,UserListType param_2,User *param_3,int param_4)
+          (OnlineUserLists *this,int controllerIndex,UserListType listType,User *users,int numUsers)
 
 {
   bool bVar1;
   UserList *this_00;
   
-  this_00 = GetUserList_Internal(this,param_1,param_2);
+  this_00 = GetUserList_Internal(this,controllerIndex,listType);
   if (this_00->m_fetched == false) {
     return false;
   }
-  bVar1 = UserList::AddUsersToQueueType(this_00,USERLIST_REMOVE_QUEUE,param_3,param_4);
+  bVar1 = UserList::AddUsersToQueueType(this_00,USERLIST_REMOVE_QUEUE,users,numUsers);
   return bVar1;
 }
 
 
 // 140E6C320  RegisterLuaFunctions  (online/online_userlists.h:46)
 
-void __thiscall OnlineUserLists::RegisterLuaFunctions(OnlineUserLists *this,lua_State *param_1)
+void __thiscall OnlineUserLists::RegisterLuaFunctions(OnlineUserLists *this,lua_State *__formal)
 
 {
   return;
@@ -182,7 +182,7 @@ void __thiscall OnlineUserLists::RegisterLuaFunctions(OnlineUserLists *this,lua_
 
 // 140E6C310  OutputCurrentState  (online/online_userlists.h:49)
 
-void __thiscall OnlineUserLists::OutputCurrentState(OnlineUserLists *this,int param_1)
+void __thiscall OnlineUserLists::OutputCurrentState(OnlineUserLists *this,int __formal)
 
 {
   return;
@@ -193,17 +193,17 @@ void __thiscall OnlineUserLists::OutputCurrentState(OnlineUserLists *this,int pa
 
 bool __thiscall
 OnlineUserLists::GetUserList
-          (OnlineUserLists *this,int param_1,UserListType param_2,UserList **param_3)
+          (OnlineUserLists *this,int controllerIndex,UserListType listType,UserList **userListOut)
 
 {
   UserList *pUVar1;
   bool bVar2;
   
-  pUVar1 = GetUserList_Internal(this,param_1,param_2);
+  pUVar1 = GetUserList_Internal(this,controllerIndex,listType);
   bVar2 = pUVar1->m_fetched != false;
   if (bVar2) {
-    pUVar1 = GetUserList_Internal(this,param_1,param_2);
-    *param_3 = pUVar1;
+    pUVar1 = GetUserList_Internal(this,controllerIndex,listType);
+    *userListOut = pUVar1;
   }
   return bVar2;
 }
@@ -213,19 +213,19 @@ OnlineUserLists::GetUserList
 
 bool __thiscall
 OnlineUserLists::GetUserByXUID
-          (OnlineUserLists *this,int param_1,UserListType param_2,XUID param_3,User **param_4)
+          (OnlineUserLists *this,int controllerIndex,UserListType listType,XUID xuid,User **userOut)
 
 {
   bool bVar1;
   UserList *pUVar2;
   
-  pUVar2 = GetUserList_Internal(this,param_1,param_2);
+  pUVar2 = GetUserList_Internal(this,controllerIndex,listType);
   if (pUVar2->m_fetched == false) {
     bVar1 = false;
   }
   else {
-    pUVar2 = GetUserList_Internal(this,param_1,param_2);
-    bVar1 = UserList::GetUserByXUID(pUVar2,param_3,param_4);
+    pUVar2 = GetUserList_Internal(this,controllerIndex,listType);
+    bVar1 = UserList::GetUserByXUID(pUVar2,xuid,userOut);
   }
   return bVar1;
 }
@@ -235,19 +235,19 @@ OnlineUserLists::GetUserByXUID
 
 bool __thiscall
 OnlineUserLists::GetUserByIndex
-          (OnlineUserLists *this,int param_1,UserListType param_2,int param_3,User **param_4)
+          (OnlineUserLists *this,int controllerIndex,UserListType listType,int index,User **userOut)
 
 {
   bool bVar1;
   UserList *pUVar2;
   
-  pUVar2 = GetUserList_Internal(this,param_1,param_2);
+  pUVar2 = GetUserList_Internal(this,controllerIndex,listType);
   if (pUVar2->m_fetched == false) {
     bVar1 = false;
   }
   else {
-    pUVar2 = GetUserList_Internal(this,param_1,param_2);
-    bVar1 = UserList::GetUserByIndex(pUVar2,param_3,param_4);
+    pUVar2 = GetUserList_Internal(this,controllerIndex,listType);
+    bVar1 = UserList::GetUserByIndex(pUVar2,index,userOut);
   }
   return bVar1;
 }
@@ -257,13 +257,14 @@ OnlineUserLists::GetUserByIndex
 
 void __thiscall
 OnlineUserLists::RegisterUserListUpdatedCallback
-          (OnlineUserLists *this,int param_1,UserListType param_2,_func___cdecl_void_int *param_3)
+          (OnlineUserLists *this,int controllerIndex,UserListType listType,
+          _func___cdecl_void_int *callback)
 
 {
   UserList *this_00;
   
-  this_00 = GetUserList_Internal(this,param_1,param_2);
-  UserList::RegisterUserListUpdatedCallback(this_00,param_3);
+  this_00 = GetUserList_Internal(this,controllerIndex,listType);
+  UserList::RegisterUserListUpdatedCallback(this_00,callback);
   return;
 }
 
@@ -272,18 +273,18 @@ OnlineUserLists::RegisterUserListUpdatedCallback
 
 bool __thiscall
 OnlineUserLists::SetUserXB3Data
-          (OnlineUserLists *this,int param_1,UserListType param_2,XUID param_3,String *param_4,
-          ulong64 param_5)
+          (OnlineUserLists *this,int controllerIndex,UserListType listType,XUID xuid,
+          String *xb3GamerTag,ulong64 platformId)
 
 {
   bool bVar1;
   UserList *this_00;
   
-  this_00 = GetUserList_Internal(this,param_1,param_2);
+  this_00 = GetUserList_Internal(this,controllerIndex,listType);
   if (this_00->m_fetched == false) {
     return false;
   }
-  bVar1 = UserList::SetUserXB3Data(this_00,param_3,param_4,param_5);
+  bVar1 = UserList::SetUserXB3Data(this_00,xuid,xb3GamerTag,platformId);
   return bVar1;
 }
 
@@ -292,15 +293,15 @@ OnlineUserLists::SetUserXB3Data
 
 ulong64 __thiscall
 OnlineUserLists::GetUserXB3PlatformId
-          (OnlineUserLists *this,int param_1,UserListType param_2,XUID param_3)
+          (OnlineUserLists *this,int controllerIndex,UserListType listType,XUID xuid)
 
 {
   UserList *this_00;
   ulong64 uVar1;
   
-  this_00 = GetUserList_Internal(this,param_1,param_2);
+  this_00 = GetUserList_Internal(this,controllerIndex,listType);
   if (this_00->m_fetched != false) {
-    uVar1 = UserList::GetUserXB3PlatformId(this_00,param_3);
+    uVar1 = UserList::GetUserXB3PlatformId(this_00,xuid);
     return uVar1;
   }
   return 0;
@@ -312,12 +313,13 @@ OnlineUserLists::GetUserXB3PlatformId
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 UserList * __thiscall
-OnlineUserLists::GetUserList_Internal(OnlineUserLists *this,int param_1,UserListType param_2)
+OnlineUserLists::GetUserList_Internal
+          (OnlineUserLists *this,int controllerIndex,UserListType listType)
 
 {
   LocalClientNum_t LVar1;
   
-  if (MUTED_PLAYERS < param_2) {
+  if (MUTED_PLAYERS < listType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userlists.cpp",0x83,
                        ASSERT_TYPE_ASSERT,
@@ -326,8 +328,8 @@ OnlineUserLists::GetUserList_Internal(OnlineUserLists *this,int param_1,UserList
                        "static_cast< int >( listType ) doesn\'t index static_cast< int >( UserListType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  return this->m_userLists[(int)LVar1] + (int)param_2;
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  return this->m_userLists[(int)LVar1] + (int)listType;
 }
 
 
@@ -355,25 +357,26 @@ bool __thiscall OnlineUserLists::Init(OnlineUserLists *this)
 // 140E6C180  OnSignedIn  (online/online_userlists.cpp:155)
 
 void __thiscall
-OnlineUserLists::OnSignedIn(OnlineUserLists *this,int param_1,GenericSignInState param_2)
+OnlineUserLists::OnSignedIn
+          (OnlineUserLists *this,int controllerIndex,GenericSignInState signinState)
 
 {
   bool bVar1;
   UserList *pUVar2;
-  UserListType UVar3;
+  UserListType listType;
   
-  bVar1 = Live_IsUserSignedInToDemonware(param_1);
+  bVar1 = Live_IsUserSignedInToDemonware(controllerIndex);
   if (bVar1) {
-    UVar3 = RECENT_PLAYERS;
+    listType = RECENT_PLAYERS;
     do {
-      pUVar2 = GetUserList_Internal(this,param_1,UVar3);
+      pUVar2 = GetUserList_Internal(this,controllerIndex,listType);
       if (pUVar2->m_fetched == false) {
-        pUVar2 = GetUserList_Internal(this,param_1,UVar3);
+        pUVar2 = GetUserList_Internal(this,controllerIndex,listType);
         UserList::Reset(pUVar2);
-        UserList::FetchUserList(pUVar2,param_1);
+        UserList::FetchUserList(pUVar2,controllerIndex);
       }
-      UVar3 = UVar3 + BLOCKED_PLAYERS;
-    } while ((int)UVar3 < 3);
+      listType = listType + BLOCKED_PLAYERS;
+    } while ((int)listType < 3);
   }
   return;
 }
@@ -384,7 +387,8 @@ OnlineUserLists::OnSignedIn(OnlineUserLists *this,int param_1,GenericSignInState
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineUserLists::OnSignedOut(OnlineUserLists *this,int param_1,GenericSignOutState param_2)
+OnlineUserLists::OnSignedOut
+          (OnlineUserLists *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   LocalClientNum_t LVar1;
@@ -405,7 +409,7 @@ OnlineUserLists::OnSignedOut(OnlineUserLists *this,int param_1,GenericSignOutSta
                          "static_cast< int >( listType ) doesn\'t index static_cast< int >( UserListType::COUNT )\n\t%i not in [0, %i)"
                         );
     }
-    LVar1 = CL_Mgr_GetClientFromController(param_1);
+    LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
     UserList::Reset(this->m_userLists[(int)LVar1] + lVar3);
     uVar2 = uVar2 + 1;
     lVar3 = lVar3 + 1;
@@ -419,7 +423,7 @@ OnlineUserLists::OnSignedOut(OnlineUserLists *this,int param_1,GenericSignOutSta
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineUserLists::ControllerFrame(OnlineUserLists *this,int param_1)
+void __thiscall OnlineUserLists::ControllerFrame(OnlineUserLists *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
@@ -440,8 +444,8 @@ void __thiscall OnlineUserLists::ControllerFrame(OnlineUserLists *this,int param
                          "static_cast< int >( listType ) doesn\'t index static_cast< int >( UserListType::COUNT )\n\t%i not in [0, %i)"
                         );
     }
-    LVar1 = CL_Mgr_GetClientFromController(param_1);
-    UserList::ControllerFrame(this->m_userLists[(int)LVar1] + lVar3,param_1);
+    LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+    UserList::ControllerFrame(this->m_userLists[(int)LVar1] + lVar3,controllerIndex);
     uVar2 = uVar2 + 1;
     lVar3 = lVar3 + 1;
     bVar4 = uVar2 < 3;

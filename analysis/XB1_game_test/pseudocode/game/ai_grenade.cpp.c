@@ -43,7 +43,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-int __thiscall AIScriptedInterface::Grenade_IsPointSafe(AIScriptedInterface *this,vec3_t *param_1)
+int __thiscall AIScriptedInterface::Grenade_IsPointSafe(AIScriptedInterface *this,vec3_t *vPoint)
 
 {
   ushort uVar1;
@@ -52,12 +52,12 @@ int __thiscall AIScriptedInterface::Grenade_IsPointSafe(AIScriptedInterface *thi
   bool bVar3;
   int iVar4;
   weapProjExposion_t wVar5;
-  gentity_s *pgVar6;
-  GWeaponMap *pGVar7;
-  Weapon *pWVar8;
-  uchar *puVar9;
-  longlong lVar10;
-  float fVar11;
+  gentity_s *ent;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  uchar *priorityMap;
+  longlong lVar6;
+  float fVar7;
   
   uVar1 = (this->m_pAI->grenade).pGrenade.number;
   if (uVar1 != 0) {
@@ -72,47 +72,47 @@ int __thiscall AIScriptedInterface::Grenade_IsPointSafe(AIScriptedInterface *thi
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar10 = (ulonglong)uVar1 - 1;
-    if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
+    lVar6 = (ulonglong)uVar1 - 1;
+    if (g_entities[lVar6].r.isInUse != g_entityIsInUse[lVar6]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar10] == '\0') {
+    if (g_entityIsInUse[lVar6] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
     if ((this->m_pAI->grenade).pGrenade.number != 0) {
-      pgVar6 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
-      pGVar7 = GWeaponMap::GetInstance();
-      pWVar8 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar7,&pgVar6->s);
-      iVar4 = BG_ExplosionRadius(pWVar8,false);
-      fVar11 = (float)iVar4;
-      wVar5 = BG_ProjExplosionType(pWVar8,false);
+      ent = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
+      weaponMap = GWeaponMap::GetInstance();
+      r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&ent->s);
+      iVar4 = BG_ExplosionRadius(r_weapon,false);
+      fVar7 = (float)iVar4;
+      wVar5 = BG_ProjExplosionType(r_weapon,false);
       if (wVar5 != WEAPPROJEXP_FLASHBANG) {
-        fVar11 = fVar11 + 128.0;
-        bVar2 = BG_WeaponRadiusDamageDetailTrace(pWVar8,false);
-        puVar9 = BG_GetWeaponPriorityMap(pWVar8,false);
+        fVar7 = fVar7 + 128.0;
+        bVar2 = BG_WeaponRadiusDamageDetailTrace(r_weapon,false);
+        priorityMap = BG_GetWeaponPriorityMap(r_weapon,false);
         this_00 = GCombat::ms_gCombatSystem;
         if (GCombat::ms_gCombatSystem == (GCombat *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_combat.h",0xb1,
                              ASSERT_TYPE_ASSERT,"( ms_gCombatSystem )","%s");
         }
-        bVar3 = G_Missile_IsGrenade(pgVar6);
+        bVar3 = G_Missile_IsGrenade(ent);
         if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x37,
                              ASSERT_TYPE_ASSERT,"(G_Missile_IsGrenade( grenade ))","%s");
         }
         bVar2 = GCombat::CanRadiusDamageFromPos
-                          (this_00,(gentity_s *)this->m_pAI->_padding_,param_1,pgVar6,
-                           (vec3_t *)((longlong)&pgVar6->c + 0x3c),fVar11,1.0,(vec3_t *)0x0,0.0,true
-                           ,0x901011,bVar2,puVar9);
+                          (this_00,(gentity_s *)this->m_pAI->_padding_,vPoint,ent,
+                           (vec3_t *)((longlong)&ent->c + 0x3c),fVar7,1.0,(vec3_t *)0x0,0.0,true,
+                           0x901011,bVar2,priorityMap);
         if (bVar2) {
           return 0;
         }
@@ -152,7 +152,7 @@ int __thiscall AIScriptedInterface::Grenade_IsPointSafe(AIScriptedInterface *thi
 
 void __thiscall
 AIScriptedInterface::Grenade_GetTossFromPosition
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+          (AIScriptedInterface *this,vec3_t *vStandPos,vec3_t *vOffset,vec3_t *vFrom)
 
 {
   float fVar1;
@@ -172,23 +172,20 @@ AIScriptedInterface::Grenade_GetTossFromPosition
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
   AnglesToAxis((vec3_t *)(lVar4 + 0x13c),&local_68);
-  if (param_2 == &local_40) {
+  if (vOffset == &local_40) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  fVar1 = param_2->v[1];
-  fVar2 = param_2->v[0];
-  fVar3 = param_2->v[2];
-  param_3->v[0] =
-       fVar2 * (float)local_68._0_4_ + fVar1 * (float)local_68._12_4_ +
-       fVar3 * (float)local_68._24_4_ + param_1->v[0];
-  param_3->v[1] =
-       fVar2 * (float)local_68._4_4_ + fVar1 * (float)local_68._16_4_ +
-       fVar3 * (float)local_68._28_4_ + param_1->v[1];
-  param_3->v[2] =
-       fVar1 * (float)local_68._20_4_ + fVar2 * (float)local_68._8_4_ +
-       fVar3 * (float)local_68._32_4_ + param_1->v[2];
+  fVar1 = vOffset->v[1];
+  fVar2 = vOffset->v[0];
+  fVar3 = vOffset->v[2];
+  vFrom->v[0] = fVar2 * (float)local_68._0_4_ + fVar1 * (float)local_68._12_4_ +
+                fVar3 * (float)local_68._24_4_ + vStandPos->v[0];
+  vFrom->v[1] = fVar2 * (float)local_68._4_4_ + fVar1 * (float)local_68._16_4_ +
+                fVar3 * (float)local_68._28_4_ + vStandPos->v[1];
+  vFrom->v[2] = fVar1 * (float)local_68._20_4_ + fVar2 * (float)local_68._8_4_ +
+                fVar3 * (float)local_68._32_4_ + vStandPos->v[2];
   return;
 }
 
@@ -220,13 +217,13 @@ AIScriptedInterface::Grenade_GetTossFromPosition
 
 int __thiscall
 AIScriptedInterface::Grenade_CheckToss
-          (AIScriptedInterface *this,AIGrenadeCheckInfo *param_1,vec3_t *param_2,vec3_t *param_3)
+          (AIScriptedInterface *this,AIGrenadeCheckInfo *throwInfo,vec3_t *vPosOut,vec3_t *vVelOut)
 
 {
   ai_scripted_t *paVar1;
   dvar_t *pdVar2;
   int iVar3;
-  sentient_s *psVar4;
+  sentient_s *self;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   vec3_t local_58;
@@ -243,14 +240,14 @@ AIScriptedInterface::Grenade_CheckToss
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (AIGrenadeCheckInfo *)0x0) {
+  if (throwInfo == (AIGrenadeCheckInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(throwInfo)","%s");
   }
-  psVar4 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+  self = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
   pdVar2 = DCONST_DVARFLT_bg_lowGravity;
-  if (psVar4 != (sentient_s *)0x0) {
+  if (self != (sentient_s *)0x0) {
     if (DCONST_DVARFLT_bg_lowGravity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -259,18 +256,18 @@ AIScriptedInterface::Grenade_CheckToss
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
     if ((0.0 < (pdVar2->current).value) &&
        ((iVar3 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade), iVar3 == 0 ||
-        (param_1->bRechecking != 0)))) {
-      Sentient_GetOrigin(psVar4,&local_58);
-      Sentient_GetVelocity(psVar4,&local_68);
-      (param_1->vTargetPos).v[2] = local_68.v[2] + local_58.v[2];
-      (param_1->vTargetPos).v[0] = local_68.v[0] + local_58.v[0];
-      (param_1->vTargetPos).v[1] = local_68.v[1] + local_58.v[1];
+        (throwInfo->bRechecking != 0)))) {
+      Sentient_GetOrigin(self,&local_58);
+      Sentient_GetVelocity(self,&local_68);
+      (throwInfo->vTargetPos).v[2] = local_68.v[2] + local_58.v[2];
+      (throwInfo->vTargetPos).v[0] = local_68.v[0] + local_58.v[0];
+      (throwInfo->vTargetPos).v[1] = local_68.v[1] + local_58.v[1];
       paVar1 = this->m_pAI;
       (paVar1->grenade).vGrenadeTargetPos.v[0] = local_68.v[0] + local_58.v[0];
-      (paVar1->grenade).vGrenadeTargetPos.v[1] = (param_1->vTargetPos).v[1];
-      (paVar1->grenade).vGrenadeTargetPos.v[2] = (param_1->vTargetPos).v[2];
+      (paVar1->grenade).vGrenadeTargetPos.v[1] = (throwInfo->vTargetPos).v[1];
+      (paVar1->grenade).vGrenadeTargetPos.v[2] = (throwInfo->vTargetPos).v[2];
       (this->m_pAI->grenade).bGrenadeTargetValid = true;
-      iVar3 = Grenade_CheckTossPos(this,param_1,param_2,param_3);
+      iVar3 = Grenade_CheckTossPos(this,throwInfo,vPosOut,vVelOut);
       return iVar3;
     }
   }
@@ -280,22 +277,22 @@ AIScriptedInterface::Grenade_CheckToss
 
 // 140C95860  VecRandomRange<vec3_t>  (game/ai_grenade.cpp:122)
 
-void __cdecl VecRandomRange<vec3_t>(vec3_t *param_1,vec3_t *param_2,float param_3,int param_4)
+void __cdecl VecRandomRange<vec3_t>(vec3_t *in,vec3_t *out,float range,int vecSize)
 
 {
   uint uVar1;
   longlong lVar2;
   float fVar3;
   
-  if (3 < (uint)param_4) {
+  if (3 < (uint)vecSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(vecSize <= ( sizeof( *array_counter( VecT::v ) ) + 0 ))"
                        ,"%s");
   }
   uVar1 = 0;
-  if (0 < param_4) {
-    lVar2 = (longlong)param_2 - (longlong)param_1;
+  if (0 < vecSize) {
+    lVar2 = (longlong)out - (longlong)in;
     do {
       if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -311,7 +308,7 @@ void __cdecl VecRandomRange<vec3_t>(vec3_t *param_1,vec3_t *param_2,float param_
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar3 = G_flrand(param_1->v[0] - param_3,param_3 + param_1->v[0]);
+      fVar3 = G_flrand(in->v[0] - range,range + in->v[0]);
       if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -319,10 +316,10 @@ void __cdecl VecRandomRange<vec3_t>(vec3_t *param_1,vec3_t *param_2,float param_
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(float *)((longlong)param_1 + lVar2) = fVar3;
-      param_1 = (vec3_t *)(param_1->v + 1);
+      *(float *)((longlong)in + lVar2) = fVar3;
+      in = (vec3_t *)(in->v + 1);
       uVar1 = uVar1 + 1;
-    } while ((int)uVar1 < param_4);
+    } while ((int)uVar1 < vecSize);
   }
   return;
 }
@@ -378,26 +375,26 @@ void __cdecl VecRandomRange<vec3_t>(vec3_t *param_1,vec3_t *param_2,float param_
 
 int __thiscall
 AIScriptedInterface::Grenade_CheckTossPos
-          (AIScriptedInterface *this,AIGrenadeCheckInfo *param_1,vec3_t *param_2,vec3_t *param_3)
+          (AIScriptedInterface *this,AIGrenadeCheckInfo *throwInfo,vec3_t *vPosOut,vec3_t *vVelOut)
 
 {
   ushort uVar1;
-  scr_string_t sVar2;
-  ai_scripted_t *paVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
+  scr_string_t stringValue;
+  ai_scripted_t *paVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  scrContext_t *psVar8;
-  Weapon *pWVar9;
-  char *pcVar10;
-  uint uVar11;
-  longlong lVar12;
-  vec4_t *pvVar13;
-  scr_string_t *psVar14;
-  float fVar15;
+  scrContext_t *scrContext;
+  Weapon *r_weapon;
+  char *error;
+  uint uVar7;
+  longlong lVar8;
+  vec4_t *color;
+  scr_string_t *psVar9;
+  float fVar10;
   undefined1 auStackY_168 [32];
-  int iVar16;
+  int bLob;
   bool local_118;
   vec3_t local_100;
   vec3_t local_f0;
@@ -405,14 +402,14 @@ AIScriptedInterface::Grenade_CheckTossPos
   trace_t local_c8;
   ulonglong local_68;
   
-  pdVar4 = DCONST_DVARFLT_bg_lowGravity;
+  pdVar3 = DCONST_DVARFLT_bg_lowGravity;
   local_68 = __security_cookie ^ (ulonglong)auStackY_168;
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (AIGrenadeCheckInfo *)0x0) {
+  if (throwInfo == (AIGrenadeCheckInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(throwInfo)","%s");
@@ -423,66 +420,66 @@ AIScriptedInterface::Grenade_CheckTossPos
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
-  fVar15 = 0.0;
-  if ((0.0 < (pdVar4->current).value) &&
-     ((iVar6 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade), iVar6 == 0 ||
-      (param_1->bRechecking != 0)))) {
-    local_f0.v[0] = (param_1->vTargetPos).v[0];
-    local_f0.v[1] = (param_1->vTargetPos).v[1];
-    local_f0.v[2] = (param_1->vTargetPos).v[2];
-    if (param_1->randomRange != fVar15) {
-      VecRandomRange<vec3_t>(&param_1->vTargetPos,&local_f0,param_1->randomRange,2);
-      paVar3 = this->m_pAI;
-      (paVar3->grenade).vGrenadeTargetPos.v[0] = local_f0.v[0];
-      (paVar3->grenade).vGrenadeTargetPos.v[1] = local_f0.v[1];
-      (paVar3->grenade).vGrenadeTargetPos.v[2] = local_f0.v[2];
+  fVar10 = 0.0;
+  if ((0.0 < (pdVar3->current).value) &&
+     ((iVar5 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade), iVar5 == 0 ||
+      (throwInfo->bRechecking != 0)))) {
+    local_f0.v[0] = (throwInfo->vTargetPos).v[0];
+    local_f0.v[1] = (throwInfo->vTargetPos).v[1];
+    local_f0.v[2] = (throwInfo->vTargetPos).v[2];
+    if (throwInfo->randomRange != fVar10) {
+      VecRandomRange<vec3_t>(&throwInfo->vTargetPos,&local_f0,throwInfo->randomRange,2);
+      paVar2 = this->m_pAI;
+      (paVar2->grenade).vGrenadeTargetPos.v[0] = local_f0.v[0];
+      (paVar2->grenade).vGrenadeTargetPos.v[1] = local_f0.v[1];
+      (paVar2->grenade).vGrenadeTargetPos.v[2] = local_f0.v[2];
     }
-    Grenade_GetTossFromPosition(this,&param_1->vStandPos,&param_1->vOffset,param_2);
-    psVar8 = ScriptContext_Server();
-    pWVar9 = GScr_Weapon_GetWeapon(psVar8,(this->m_pAI->grenade).grenadeWeapon);
-    bVar5 = BG_WeaponRadiusDamageDetailTrace(pWVar9,false);
-    iVar6 = 0x7ff;
-    G_Missile_Trace((gentity_s *)0x0,&local_c8,param_2,&local_f0,&bounds_origin,0x7ff,0x7ff,0x811,
-                    bVar5);
+    Grenade_GetTossFromPosition(this,&throwInfo->vStandPos,&throwInfo->vOffset,vPosOut);
+    scrContext = ScriptContext_Server();
+    r_weapon = GScr_Weapon_GetWeapon(scrContext,(this->m_pAI->grenade).grenadeWeapon);
+    bVar4 = BG_WeaponRadiusDamageDetailTrace(r_weapon,false);
+    iVar5 = 0x7ff;
+    G_Missile_Trace((gentity_s *)0x0,&local_c8,vPosOut,&local_f0,&bounds_origin,0x7ff,0x7ff,0x811,
+                    bVar4);
     local_118 = false;
     if (local_c8.fraction == 1.0) {
-      if (param_1->withBounce == 0) {
+      if (throwInfo->withBounce == 0) {
         local_100._0_8_ = CONCAT44(local_f0.v[1],local_f0.v[0]);
-        pvVar13 = &colorRed;
+        color = &colorRed;
         local_100.v[2] = local_f0.v[2];
       }
       else {
-        Grenade_GetTossPositions(param_2,&local_f0,&local_100,pWVar9);
-        pvVar13 = &colorRed;
+        Grenade_GetTossPositions(vPosOut,&local_f0,&local_100,r_weapon);
+        color = &colorRed;
       }
     }
-    else if ((level.grenadeHintCount == 0) ||
-            (local_118 = Grenade_GetTossPositionsFromHints(param_2,&param_1->vTargetPos,local_e0),
+    else if ((::level.grenadeHintCount == 0) ||
+            (local_118 = Grenade_GetTossPositionsFromHints(vPosOut,&throwInfo->vTargetPos,local_e0),
             !local_118)) {
       local_100._0_8_ = CONCAT44(local_f0.v[1],local_f0.v[0]);
-      pvVar13 = &colorBlue;
+      color = &colorBlue;
       local_100.v[2] = local_f0.v[2];
     }
     else {
       VecRandomRange<vec3_t>(local_e0,&local_100,15.0,3);
-      pvVar13 = &colorCyan;
+      color = &colorCyan;
     }
-    uVar11 = 0;
-    Debug_DrawGrenadeTraceLine(param_2,&local_100,0.0,pvVar13,0);
-    if ((local_100.v[1] - param_2->v[1]) * (local_100.v[1] - param_2->v[1]) +
-        (local_100.v[0] - param_2->v[0]) * (local_100.v[0] - param_2->v[0]) +
-        (local_100.v[2] - param_2->v[2]) * (local_100.v[2] - param_2->v[2]) != fVar15) {
-      iVar7 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade);
-      if (iVar7 != 0) {
-        paVar3 = this->m_pAI;
-        if (0x7fe < (paVar3->grenade).pGrenade.number - 1) {
+    uVar7 = 0;
+    Debug_DrawGrenadeTraceLine(vPosOut,&local_100,0.0,color,0);
+    if ((local_100.v[1] - vPosOut->v[1]) * (local_100.v[1] - vPosOut->v[1]) +
+        (local_100.v[0] - vPosOut->v[0]) * (local_100.v[0] - vPosOut->v[0]) +
+        (local_100.v[2] - vPosOut->v[2]) * (local_100.v[2] - vPosOut->v[2]) != fVar10) {
+      iVar6 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade);
+      if (iVar6 != 0) {
+        paVar2 = this->m_pAI;
+        if (0x7fe < (paVar2->grenade).pGrenade.number - 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe7,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                              "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
         }
-        uVar1 = (paVar3->grenade).pGrenade.number;
+        uVar1 = (paVar2->grenade).pGrenade.number;
         if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -494,38 +491,38 @@ AIScriptedInterface::Grenade_CheckTossPos
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        lVar12 = (ulonglong)uVar1 - 1;
-        if (g_entities[lVar12].r.isInUse != g_entityIsInUse[lVar12]) {
+        lVar8 = (ulonglong)uVar1 - 1;
+        if (g_entities[lVar8].r.isInUse != g_entityIsInUse[lVar8]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar12] == '\0') {
+        if (g_entityIsInUse[lVar8] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe8,
                              ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                              "%s\n\t( number - 1 ) = %i");
         }
-        iVar6 = (int)(short)((paVar3->grenade).pGrenade.number - 1);
+        iVar5 = (int)(short)((paVar2->grenade).pGrenade.number - 1);
       }
-      iVar7 = 0;
-      psVar14 = param_1->methods;
+      iVar6 = 0;
+      psVar9 = throwInfo->methods;
       do {
-        sVar2 = *psVar14;
-        if (sVar2 == 0) {
-          return uVar11;
+        stringValue = *psVar9;
+        if (stringValue == 0) {
+          return uVar7;
         }
-        if (sVar2 == scr_const.min_energy) {
-          bVar5 = Grenade_CheckMinimumEnergyToss
-                            ((ai_common_t *)this->m_pAI,iVar6,param_2,&local_100,param_3);
+        if (stringValue == scr_const.min_energy) {
+          bVar4 = Grenade_CheckMinimumEnergyToss
+                            ((ai_common_t *)this->m_pAI,iVar5,vPosOut,&local_100,vVelOut);
 LAB_140c98172:
-          uVar11 = (uint)bVar5;
-          if (bVar5 != false) {
-            Scr_SetString(&(this->m_pAI->grenade).GrenadeTossMethod,param_1->methods[iVar7]);
-            (this->m_pAI->grenade).grenadeTossWithBounce = param_1->withBounce == 1;
-            pdVar4 = DVARINT_g_drawGrenadeHints;
+          uVar7 = (uint)bVar4;
+          if (bVar4 != false) {
+            Scr_SetString(&(this->m_pAI->grenade).GrenadeTossMethod,throwInfo->methods[iVar6]);
+            (this->m_pAI->grenade).grenadeTossWithBounce = throwInfo->withBounce == 1;
+            pdVar3 = DVARINT_g_drawGrenadeHints;
             if (DVARINT_g_drawGrenadeHints == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -533,45 +530,45 @@ LAB_140c98172:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARINT_g_drawGrenadeHints);
-            if ((pdVar4->current).integer < 1) {
-              return uVar11;
+            if ((pdVar3->current).integer < 1) {
+              return uVar7;
             }
-            G_DebugLineWithDuration(param_2,&local_f0,&colorWhite,0,100);
+            G_DebugLineWithDuration(vPosOut,&local_f0,&colorWhite,0,100);
             G_DebugCircle(&local_100,3.0,&colorWhite,1,0,100);
             if (local_118 == false) {
-              return uVar11;
+              return uVar7;
             }
             G_DebugCircle(local_e0,6.0,&colorCyan,1,0,100);
-            return uVar11;
+            return uVar7;
           }
         }
         else {
-          if (sVar2 == scr_const.min_time) {
-            iVar16 = 0;
+          if (stringValue == scr_const.min_time) {
+            bLob = 0;
 LAB_140c98122:
-            bVar5 = Grenade_CheckMaximumEnergyToss
-                              ((ai_common_t *)this->m_pAI,iVar6,param_2,&local_100,iVar16,param_3);
+            bVar4 = Grenade_CheckMaximumEnergyToss
+                              ((ai_common_t *)this->m_pAI,iVar5,vPosOut,&local_100,bLob,vVelOut);
             goto LAB_140c98172;
           }
-          if (sVar2 == scr_const.max_time) {
-            iVar16 = 1;
+          if (stringValue == scr_const.max_time) {
+            bLob = 1;
             goto LAB_140c98122;
           }
-          if (sVar2 == scr_const.infinite_energy) {
-            bVar5 = Grenade_CheckInfiniteEnergyToss
-                              ((ai_common_t *)this->m_pAI,iVar6,param_2,&local_100,param_3);
+          if (stringValue == scr_const.infinite_energy) {
+            bVar4 = Grenade_CheckInfiniteEnergyToss
+                              ((ai_common_t *)this->m_pAI,iVar5,vPosOut,&local_100,vVelOut);
             goto LAB_140c98172;
           }
-          SL_ConvertToString(sVar2);
-          pcVar10 = va(
+          SL_ConvertToString(stringValue);
+          error = ::va(
                       "checkGrenadeThrow: method must be \'min energy\', \'min time\', or \'max time\' - value passed in was %s"
                       );
-          Scr_Error(COM_ERR_3320,psVar8,pcVar10);
+          Scr_Error(COM_ERR_3320,scrContext,error);
         }
-        iVar7 = iVar7 + 1;
-        psVar14 = psVar14 + 1;
-        if (3 < iVar7) {
-          return uVar11;
+        iVar6 = iVar6 + 1;
+        psVar9 = psVar9 + 1;
+        if (3 < iVar6) {
+          return uVar7;
         }
       } while( true );
     }
@@ -609,16 +606,16 @@ LAB_140c98122:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __thiscall
-AIScriptedInterface::Grenade_IsSafeTarget(AIScriptedInterface *this,vec3_t *param_1,float param_2)
+AIScriptedInterface::Grenade_IsSafeTarget(AIScriptedInterface *this,vec3_t *vTargetPos,float radius)
 
 {
   uint uVar1;
-  bool bVar2;
-  int iVar3;
-  scrContext_t *psVar4;
-  Weapon *pWVar5;
-  sentient_s *psVar6;
-  float fVar7;
+  bool isAlternate;
+  int iVar2;
+  scrContext_t *scrContext;
+  Weapon *r_weapon;
+  sentient_s *self;
+  float fVar3;
   undefined1 auStackY_a8 [32];
   bitarray<224> local_58;
   vec3_t local_38;
@@ -631,15 +628,15 @@ AIScriptedInterface::Grenade_IsSafeTarget(AIScriptedInterface *this,vec3_t *para
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
   if (this->m_pAI->_padding_ != 0) {
-    if (param_2 <= 0.0) {
-      psVar4 = ScriptContext_Server();
-      pWVar5 = GScr_Weapon_GetWeapon(psVar4,(this->m_pAI->grenade).grenadeWeapon);
-      bVar2 = GScr_Weapon_IsAlternate(psVar4,(this->m_pAI->grenade).grenadeWeapon);
-      iVar3 = BG_ExplosionRadius(pWVar5,bVar2);
-      fVar7 = ((float)iVar3 + 128.0) * ((float)iVar3 + 128.0);
+    if (radius <= 0.0) {
+      scrContext = ScriptContext_Server();
+      r_weapon = GScr_Weapon_GetWeapon(scrContext,(this->m_pAI->grenade).grenadeWeapon);
+      isAlternate = GScr_Weapon_IsAlternate(scrContext,(this->m_pAI->grenade).grenadeWeapon);
+      iVar2 = BG_ExplosionRadius(r_weapon,isAlternate);
+      fVar3 = ((float)iVar2 + 128.0) * ((float)iVar2 + 128.0);
     }
     else {
-      fVar7 = param_2 * param_2;
+      fVar3 = radius * radius;
     }
     uVar1 = *(uint *)(this->m_pAI->_padding_ + 0x10);
     local_58.array[0] = 0;
@@ -651,17 +648,17 @@ AIScriptedInterface::Grenade_IsSafeTarget(AIScriptedInterface *this,vec3_t *para
     local_58.array[6] = 0;
     if (uVar1 < 0xe0) {
       local_58.array[uVar1 >> 5] = local_58.array[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
-      psVar6 = Sentient_FirstSentient(&local_58);
+      self = Sentient_FirstSentient(&local_58);
       while( true ) {
-        if (psVar6 == (sentient_s *)0x0) {
+        if (self == (sentient_s *)0x0) {
           return 1;
         }
-        if (((psVar6->ent != (gentity_s *)0x0) && (0 < psVar6->ent->health)) &&
-           (Sentient_GetOrigin(psVar6,&local_38),
-           (param_1->v[1] - local_38.v[1]) * (param_1->v[1] - local_38.v[1]) +
-           (param_1->v[0] - local_38.v[0]) * (param_1->v[0] - local_38.v[0]) +
-           (param_1->v[2] - local_38.v[2]) * (param_1->v[2] - local_38.v[2]) <= fVar7)) break;
-        psVar6 = Sentient_NextSentient(psVar6,&local_58);
+        if (((self->ent != (gentity_s *)0x0) && (0 < self->ent->health)) &&
+           (Sentient_GetOrigin(self,&local_38),
+           (vTargetPos->v[1] - local_38.v[1]) * (vTargetPos->v[1] - local_38.v[1]) +
+           (vTargetPos->v[0] - local_38.v[0]) * (vTargetPos->v[0] - local_38.v[0]) +
+           (vTargetPos->v[2] - local_38.v[2]) * (vTargetPos->v[2] - local_38.v[2]) <= fVar3)) break;
+        self = Sentient_NextSentient(self,&local_58);
       }
       return 0;
     }
@@ -722,7 +719,7 @@ GMissile * __cdecl GMissile::GetMissileSystem(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl Sentient_IsEnemyTeam(sentient_s *param_1,sentient_s *param_2)
+bool __cdecl Sentient_IsEnemyTeam(sentient_s *self,sentient_s *other)
 
 {
   uint uVar1;
@@ -735,12 +732,12 @@ bool __cdecl Sentient_IsEnemyTeam(sentient_s *param_1,sentient_s *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x102,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (other == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x103,
                        ASSERT_TYPE_ASSERT,"(other)","%s");
@@ -765,9 +762,9 @@ bool __cdecl Sentient_IsEnemyTeam(sentient_s *param_1,sentient_s *param_2)
     local_38.array[6] = pbVar5->array[6] & 0xff8fffff;
   }
   else {
-    Com_Teams_GetEnemyTeamFlags(&local_38,(team_t)*(undefined4 *)&param_2->eTeam);
+    Com_Teams_GetEnemyTeamFlags(&local_38,(team_t)*(undefined4 *)&other->eTeam);
   }
-  uVar1 = *(uint *)&param_1->eTeam;
+  uVar1 = *(uint *)&self->eTeam;
   if (0xdf < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -801,19 +798,19 @@ bool __cdecl Sentient_IsEnemyTeam(sentient_s *param_1,sentient_s *param_2)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __thiscall
-AIScriptedInterface::Grenade_IsGrenadeThrowable(AIScriptedInterface *this,gentity_s *param_1)
+AIScriptedInterface::Grenade_IsGrenadeThrowable(AIScriptedInterface *this,gentity_s *pGrenade)
 
 {
   weapType_t wVar1;
   WeapStickinessType WVar2;
-  GWeaponMap *pGVar3;
-  Weapon *pWVar4;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
   
-  pGVar3 = GWeaponMap::GetInstance();
-  pWVar4 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar3,&param_1->s);
-  wVar1 = BG_GetWeaponType(pWVar4,false);
+  weaponMap = GWeaponMap::GetInstance();
+  r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&pGrenade->s);
+  wVar1 = BG_GetWeaponType(r_weapon,false);
   if (wVar1 == WEAPTYPE_GRENADE) {
-    WVar2 = BG_WeaponStickinessType(pWVar4,false);
+    WVar2 = BG_WeaponStickinessType(r_weapon,false);
     if (WVar2 == WEAPSTICKINESS_NONE) {
       return true;
     }
@@ -891,7 +888,7 @@ bool __thiscall AIScriptedInterface::Grenade_ShouldTryToReturnThrow(AIScriptedIn
 
 int __thiscall
 AIScriptedInterface::Grenade_AttemptReturnTo
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4
+          (AIScriptedInterface *this,vec3_t *vFrom,vec3_t *vEnemyPos,vec3_t *vLand,vec3_t *vVelocity
           )
 
 {
@@ -919,16 +916,16 @@ AIScriptedInterface::Grenade_AttemptReturnTo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  local_68.v[0] = param_1->v[0];
-  local_68.v[1] = param_1->v[1];
-  local_68.v[2] = param_1->v[2];
+  local_68.v[0] = vFrom->v[0];
+  local_68.v[1] = vFrom->v[1];
+  local_68.v[2] = vFrom->v[2];
   local_38 = scr_const.min_energy;
   local_34 = scr_const.min_time;
-  local_50 = param_2->v[0];
+  local_50 = vEnemyPos->v[0];
   local_30 = scr_const.max_time;
   local_54 = 0x42640000;
-  local_4c = param_2->v[1];
-  local_48 = param_2->v[2];
+  local_4c = vEnemyPos->v[1];
+  local_48 = vEnemyPos->v[2];
   local_5c = 0;
   local_58 = 0;
   local_44 = 0;
@@ -936,7 +933,7 @@ AIScriptedInterface::Grenade_AttemptReturnTo
   local_40 = 1;
   local_2c = 0;
   (this->m_pAI->grenade).bGrenadeTargetValid = true;
-  iVar1 = Grenade_CheckTossPos(this,(AIGrenadeCheckInfo *)&local_68._s_1,param_3,param_4);
+  iVar1 = Grenade_CheckTossPos(this,(AIGrenadeCheckInfo *)&local_68._s_1,vLand,vVelocity);
   return iVar1;
 }
 
@@ -965,14 +962,14 @@ AIScriptedInterface::Grenade_AttemptReturnTo
 
 int __thiscall
 AIScriptedInterface::Grenade_CheckReturnThrowToEnemy
-          (AIScriptedInterface *this,gentity_s *param_1,gentity_s *param_2,
-          AIGrenadeReturnThrowInfo *param_3)
+          (AIScriptedInterface *this,gentity_s *pGrenade,gentity_s *pGrenadeParent,
+          AIGrenadeReturnThrowInfo *info)
 
 {
   int iVar1;
   int iVar2;
-  sentient_info_t *psVar3;
-  sentient_s *psVar4;
+  sentient_info_t *pInfo;
+  sentient_s *self;
   
   iVar2 = 0;
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -980,35 +977,36 @@ AIScriptedInterface::Grenade_CheckReturnThrowToEnemy
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 != (gentity_s *)0x0) {
-    if (param_3 == (AIGrenadeReturnThrowInfo *)0x0) {
+  if (pGrenade != (gentity_s *)0x0) {
+    if (info == (AIGrenadeReturnThrowInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x16f,
                          ASSERT_TYPE_ASSERT,"(info)","%s");
     }
-    if (param_2 != (gentity_s *)0x0) {
-      if (param_2->sentient == (sentient_s *)0x0) {
+    if (pGrenadeParent != (gentity_s *)0x0) {
+      if (pGrenadeParent->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x174,
                            ASSERT_TYPE_ASSERT,"(pGrenadeParent->sentient)","%s");
       }
-      psVar3 = Sentient_GetSentientInfo((sentient_s *)this->m_pAI->_padding_,param_2->sentient);
-      if (psVar3->lastKnownPosTime != 0) {
-        SentientInfo_GetLastKnownPos(psVar3,&param_3->vThrowAtPos);
+      pInfo = Sentient_GetSentientInfo
+                        ((sentient_s *)this->m_pAI->_padding_,pGrenadeParent->sentient);
+      if (pInfo->lastKnownPosTime != 0) {
+        SentientInfo_GetLastKnownPos(pInfo,&info->vThrowAtPos);
         iVar1 = Grenade_AttemptReturnTo
-                          (this,&(this->m_pAI->grenade).pickupPos,&param_3->vThrowAtPos,
-                           &param_3->vLand,&param_3->vVelocity);
+                          (this,&(this->m_pAI->grenade).pickupPos,&info->vThrowAtPos,&info->vLand,
+                           &info->vVelocity);
         if (iVar1 != 0) {
           return 1;
         }
       }
     }
-    psVar4 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-    if (psVar4 != (sentient_s *)0x0) {
-      Sentient_GetOrigin(psVar4,&param_3->vThrowAtPos);
+    self = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+    if (self != (sentient_s *)0x0) {
+      Sentient_GetOrigin(self,&info->vThrowAtPos);
       iVar2 = Grenade_AttemptReturnTo
-                        (this,&(this->m_pAI->grenade).pickupPos,&param_3->vThrowAtPos,
-                         &param_3->vLand,&param_3->vVelocity);
+                        (this,&(this->m_pAI->grenade).pickupPos,&info->vThrowAtPos,&info->vLand,
+                         &info->vVelocity);
     }
     return iVar2;
   }
@@ -1045,7 +1043,7 @@ AIScriptedInterface::Grenade_CheckReturnThrowToEnemy
 
 int __thiscall
 AIScriptedInterface::Grenade_AttemptThrowAway
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4
+          (AIScriptedInterface *this,vec3_t *vFrom,vec3_t *vEnemyPos,vec3_t *vLand,vec3_t *vVelocity
           )
 
 {
@@ -1071,14 +1069,14 @@ AIScriptedInterface::Grenade_AttemptThrowAway
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",400,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  local_68.v[0] = param_1->v[0];
-  local_68.v[1] = param_1->v[1];
-  local_68.v[2] = param_1->v[2];
-  local_50 = param_2->v[0];
+  local_68.v[0] = vFrom->v[0];
+  local_68.v[1] = vFrom->v[1];
+  local_68.v[2] = vFrom->v[2];
+  local_50 = vEnemyPos->v[0];
   local_38 = scr_const.infinite_energy;
   local_54 = 0x42640000;
-  local_4c = param_2->v[1];
-  local_48 = param_2->v[2];
+  local_4c = vEnemyPos->v[1];
+  local_48 = vEnemyPos->v[2];
   local_34 = 0;
   local_2c = 0;
   local_5c = 0;
@@ -1086,7 +1084,7 @@ AIScriptedInterface::Grenade_AttemptThrowAway
   local_44 = 0;
   local_40 = 1;
   (this->m_pAI->grenade).bGrenadeTargetValid = true;
-  iVar1 = Grenade_CheckTossPos(this,(AIGrenadeCheckInfo *)&local_68._s_1,param_3,param_4);
+  iVar1 = Grenade_CheckTossPos(this,(AIGrenadeCheckInfo *)&local_68._s_1,vLand,vVelocity);
   return iVar1;
 }
 
@@ -1118,7 +1116,7 @@ AIScriptedInterface::Grenade_AttemptThrowAway
 
 int __thiscall
 AIScriptedInterface::Grenade_CheckThrowAwayGrenade
-          (AIScriptedInterface *this,gentity_s *param_1,AIGrenadeReturnThrowInfo *param_2)
+          (AIScriptedInterface *this,gentity_s *pGrenade,AIGrenadeReturnThrowInfo *info)
 
 {
   pathnode_t *this_00;
@@ -1153,12 +1151,12 @@ AIScriptedInterface::Grenade_CheckThrowAwayGrenade
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (pGrenade == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x1b1,
                        ASSERT_TYPE_ASSERT,"(pGrenade)","%s");
   }
-  if (param_2 == (AIGrenadeReturnThrowInfo *)0x0) {
+  if (info == (AIGrenadeReturnThrowInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x1b2,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
@@ -1166,9 +1164,9 @@ AIScriptedInterface::Grenade_CheckThrowAwayGrenade
   paVar2 = this->m_pAI;
   bVar3 = (paVar2->grenade).bGrenadeTargetValid == false;
   if (!bVar3) {
-    (param_2->vThrowAtPos).v[0] = (paVar2->grenade).vGrenadeTargetPos.v[0];
-    (param_2->vThrowAtPos).v[1] = (paVar2->grenade).vGrenadeTargetPos.v[1];
-    (param_2->vThrowAtPos).v[2] = (paVar2->grenade).vGrenadeTargetPos.v[2];
+    (info->vThrowAtPos).v[0] = (paVar2->grenade).vGrenadeTargetPos.v[0];
+    (info->vThrowAtPos).v[1] = (paVar2->grenade).vGrenadeTargetPos.v[1];
+    (info->vThrowAtPos).v[2] = (paVar2->grenade).vGrenadeTargetPos.v[2];
     paVar2 = this->m_pAI;
   }
   uVar5 = 0x42640000;
@@ -1178,34 +1176,34 @@ AIScriptedInterface::Grenade_CheckThrowAwayGrenade
     local_148.v[0] = (paVar2->grenade).pickupPos.v[0];
     local_148.v[1] = (paVar2->grenade).pickupPos.v[1];
     local_148.v[2] = (paVar2->grenade).pickupPos.v[2] + 57.0;
-    (param_2->vThrowAtPos).v[2] = *(float *)(paVar2->_padding_ + 0x138) + 400.0;
+    (info->vThrowAtPos).v[2] = *(float *)(paVar2->_padding_ + 0x138) + 400.0;
     uVar4 = 0;
     uVar5 = 0x42640000;
     pathnode_t::GetPos(this_00,local_130);
     pathnode_t::GetForward(this_00,&local_138);
     fVar6 = 300.0;
-    (param_2->vThrowAtPos).v[0] = local_138.v[0] * 300.0 + (float)local_130[0]._0_4_;
-    (param_2->vThrowAtPos).v[1] = local_138.v[1] * 300.0 + (float)local_130[0]._4_4_;
-    G_Main_TraceCapsule(&local_d8,&local_148,&param_2->vThrowAtPos,&bounds_origin,
+    (info->vThrowAtPos).v[0] = local_138.v[0] * 300.0 + (float)local_130[0]._0_4_;
+    (info->vThrowAtPos).v[1] = local_138.v[1] * 300.0 + (float)local_130[0]._4_4_;
+    G_Main_TraceCapsule(&local_d8,&local_148,&info->vThrowAtPos,&bounds_origin,
                         (int)*(short *)this->m_pAI->_padding_,0x2807191);
-    Debug_DrawGrenadeTraceLine(&local_148,&param_2->vThrowAtPos,0.0,&colorYellow,1);
+    Debug_DrawGrenadeTraceLine(&local_148,&info->vThrowAtPos,0.0,&colorYellow,1);
     if (local_d8.fraction < 0.5) {
-      (param_2->vThrowAtPos).v[0] = (float)local_130[0]._0_4_ - fVar6 * local_138.v[0];
-      (param_2->vThrowAtPos).v[1] = (float)local_130[0]._4_4_ - fVar6 * local_138.v[1];
-      G_Main_TraceCapsule(&local_d8,&local_148,&param_2->vThrowAtPos,&bounds_origin,
+      (info->vThrowAtPos).v[0] = (float)local_130[0]._0_4_ - fVar6 * local_138.v[0];
+      (info->vThrowAtPos).v[1] = (float)local_130[0]._4_4_ - fVar6 * local_138.v[1];
+      G_Main_TraceCapsule(&local_d8,&local_148,&info->vThrowAtPos,&bounds_origin,
                           (int)*(short *)this->m_pAI->_padding_,0x2807191);
-      Debug_DrawGrenadeTraceLine(&local_148,&param_2->vThrowAtPos,0.0,&colorYellow,1);
+      Debug_DrawGrenadeTraceLine(&local_148,&info->vThrowAtPos,0.0,&colorYellow,1);
     }
     if (0.5 <= local_d8.fraction) {
       if (local_d8.fraction < 1.0) {
         local_d8.fraction = local_d8.fraction * 0.9;
       }
-      (param_2->vThrowAtPos).v[0] =
-           ((param_2->vThrowAtPos).v[0] - local_148.v[0]) * local_d8.fraction + local_148.v[0];
-      (param_2->vThrowAtPos).v[1] =
-           ((param_2->vThrowAtPos).v[1] - local_148.v[1]) * local_d8.fraction + local_148.v[1];
-      (param_2->vThrowAtPos).v[2] =
-           ((param_2->vThrowAtPos).v[2] - local_148.v[2]) * local_d8.fraction + local_148.v[2];
+      (info->vThrowAtPos).v[0] =
+           ((info->vThrowAtPos).v[0] - local_148.v[0]) * local_d8.fraction + local_148.v[0];
+      (info->vThrowAtPos).v[1] =
+           ((info->vThrowAtPos).v[1] - local_148.v[1]) * local_d8.fraction + local_148.v[1];
+      (info->vThrowAtPos).v[2] =
+           ((info->vThrowAtPos).v[2] - local_148.v[2]) * local_d8.fraction + local_148.v[2];
       goto LAB_140c97732;
     }
   }
@@ -1218,10 +1216,10 @@ LAB_140c97732:
     local_118.v[0] = (paVar2->grenade).pickupPos.v[0];
     local_118.v[1] = (paVar2->grenade).pickupPos.v[1];
     local_118.v[2] = (paVar2->grenade).pickupPos.v[2];
-    local_100 = (param_2->vThrowAtPos).v[0];
+    local_100 = (info->vThrowAtPos).v[0];
     local_e8 = scr_const.infinite_energy;
-    local_f8 = (param_2->vThrowAtPos).v[2];
-    local_fc = (param_2->vThrowAtPos).v[1];
+    local_f8 = (info->vThrowAtPos).v[2];
+    local_fc = (info->vThrowAtPos).v[1];
     local_f0 = 1;
     local_e4 = 0;
     local_dc = 0;
@@ -1231,8 +1229,7 @@ LAB_140c97732:
     local_104 = uVar5;
     local_f4 = uVar4;
     iVar1 = Grenade_CheckTossPos
-                      (this,(AIGrenadeCheckInfo *)&local_118._s_1,&param_2->vLand,
-                       &param_2->vVelocity);
+                      (this,(AIGrenadeCheckInfo *)&local_118._s_1,&info->vLand,&info->vVelocity);
     return iVar1;
   }
                     /* WARNING: Subroutine does not return */
@@ -1265,17 +1262,17 @@ LAB_140c97732:
 
 int __thiscall
 AIScriptedInterface::Grenade_TryReturnThrows
-          (AIScriptedInterface *this,gentity_s *param_1,gentity_s *param_2,
-          AIGrenadeReturnThrowInfo *param_3)
+          (AIScriptedInterface *this,gentity_s *grenade,gentity_s *thrower,
+          AIGrenadeReturnThrowInfo *info)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  sentient_info_t *psVar4;
-  sentient_s *psVar5;
+  sentient_info_t *pInfo;
+  sentient_s *self;
   
-  bVar1 = G_Missile_IsGrenade(param_1);
+  bVar1 = G_Missile_IsGrenade(grenade);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x1f0,
@@ -1287,40 +1284,40 @@ AIScriptedInterface::Grenade_TryReturnThrows
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (grenade == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x16e,
                        ASSERT_TYPE_ASSERT,"(pGrenade)","%s");
   }
-  if (param_3 != (AIGrenadeReturnThrowInfo *)0x0) {
-    if (param_2 != (gentity_s *)0x0) {
-      if (param_2->sentient == (sentient_s *)0x0) {
+  if (info != (AIGrenadeReturnThrowInfo *)0x0) {
+    if (thrower != (gentity_s *)0x0) {
+      if (thrower->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x174,
                            ASSERT_TYPE_ASSERT,"(pGrenadeParent->sentient)","%s");
       }
-      psVar4 = Sentient_GetSentientInfo((sentient_s *)this->m_pAI->_padding_,param_2->sentient);
-      if (psVar4->lastKnownPosTime != 0) {
-        SentientInfo_GetLastKnownPos(psVar4,&param_3->vThrowAtPos);
+      pInfo = Sentient_GetSentientInfo((sentient_s *)this->m_pAI->_padding_,thrower->sentient);
+      if (pInfo->lastKnownPosTime != 0) {
+        SentientInfo_GetLastKnownPos(pInfo,&info->vThrowAtPos);
         iVar2 = Grenade_AttemptReturnTo
-                          (this,&(this->m_pAI->grenade).pickupPos,&param_3->vThrowAtPos,
-                           &param_3->vLand,&param_3->vVelocity);
+                          (this,&(this->m_pAI->grenade).pickupPos,&info->vThrowAtPos,&info->vLand,
+                           &info->vVelocity);
         if (iVar2 != 0) {
           return 1;
         }
       }
     }
-    psVar5 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-    if (psVar5 != (sentient_s *)0x0) {
-      Sentient_GetOrigin(psVar5,&param_3->vThrowAtPos);
+    self = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+    if (self != (sentient_s *)0x0) {
+      Sentient_GetOrigin(self,&info->vThrowAtPos);
       iVar3 = Grenade_AttemptReturnTo
-                        (this,&(this->m_pAI->grenade).pickupPos,&param_3->vThrowAtPos,
-                         &param_3->vLand,&param_3->vVelocity);
+                        (this,&(this->m_pAI->grenade).pickupPos,&info->vThrowAtPos,&info->vLand,
+                         &info->vVelocity);
     }
-    if ((iVar3 == 0) && (iVar3 = Grenade_CheckThrowAwayGrenade(this,param_1,param_3), iVar3 == 0)) {
+    if ((iVar3 == 0) && (iVar3 = Grenade_CheckThrowAwayGrenade(this,grenade,info), iVar3 == 0)) {
       bVar1 = Grenade_CheckDesperateToss
-                        ((ai_common_t *)this->m_pAI,(vec3_t *)((longlong)&param_1->c + 0x3c),
-                         &param_3->vVelocity);
+                        ((ai_common_t *)this->m_pAI,(vec3_t *)((longlong)&grenade->c + 0x3c),
+                         &info->vVelocity);
       return (uint)bVar1;
     }
     return 1;
@@ -1372,18 +1369,19 @@ AIScriptedInterface::Grenade_TryReturnThrows
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::Grenade_AttemptReturn(AIScriptedInterface *this,float param_1)
+bool __thiscall
+AIScriptedInterface::Grenade_AttemptReturn(AIScriptedInterface *this,float maxDistSq)
 
 {
   ushort uVar1;
   bool bVar2;
   bool bVar3;
   int iVar4;
+  gentity_s *ent;
   gentity_s *pgVar5;
-  gentity_s *pgVar6;
-  ai_scripted_t *paVar7;
-  gentity_s *pgVar8;
-  longlong lVar9;
+  ai_scripted_t *paVar6;
+  gentity_s *pgVar7;
+  longlong lVar8;
   undefined1 auStackY_88 [32];
   vec3_t local_48 [2];
   float local_30;
@@ -1410,15 +1408,15 @@ bool __thiscall AIScriptedInterface::Grenade_AttemptReturn(AIScriptedInterface *
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar9 = (ulonglong)uVar1 - 1;
-    if (g_entities[lVar9].r.isInUse != g_entityIsInUse[lVar9]) {
+    lVar8 = (ulonglong)uVar1 - 1;
+    if (g_entities[lVar8].r.isInUse != g_entityIsInUse[lVar8]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar9] == '\0') {
+    if (g_entityIsInUse[lVar8] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
@@ -1430,61 +1428,60 @@ bool __thiscall AIScriptedInterface::Grenade_AttemptReturn(AIScriptedInterface *
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x207,
                            ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
       }
-      pgVar5 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
-      bVar2 = G_Missile_IsGrenade(pgVar5);
+      ent = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
+      bVar2 = G_Missile_IsGrenade(ent);
       if (bVar2) {
-        paVar7 = this->m_pAI;
-        pgVar6 = (gentity_s *)0x0;
-        (paVar7->grenade).pickupPos.v[0] = (pgVar5->c).mover.angle.pos1.v[0];
-        (paVar7->grenade).pickupPos.v[1] = (pgVar5->c).mover.angle.pos1.v[1];
-        (paVar7->grenade).pickupPos.v[2] = (pgVar5->c).mover.angle.pos1.v[2];
-        iVar4 = EntHandle::isDefined(&pgVar5->parent);
+        paVar6 = this->m_pAI;
+        pgVar5 = (gentity_s *)0x0;
+        (paVar6->grenade).pickupPos.v[0] = (ent->c).mover.angle.pos1.v[0];
+        (paVar6->grenade).pickupPos.v[1] = (ent->c).mover.angle.pos1.v[1];
+        (paVar6->grenade).pickupPos.v[2] = (ent->c).mover.angle.pos1.v[2];
+        iVar4 = EntHandle::isDefined(&ent->parent);
         bVar2 = false;
         if (iVar4 != 0) {
-          pgVar6 = EntHandle::ent(&pgVar5->parent);
+          pgVar5 = EntHandle::ent(&ent->parent);
           bVar2 = false;
-          if ((pgVar6->sentient != (sentient_s *)0x0) &&
-             (bVar3 = Sentient_IsEnemyTeam(pgVar6->sentient,(sentient_s *)this->m_pAI->_padding_),
+          if ((pgVar5->sentient != (sentient_s *)0x0) &&
+             (bVar3 = Sentient_IsEnemyTeam(pgVar5->sentient,(sentient_s *)this->m_pAI->_padding_),
              bVar2 = false, bVar3)) {
             bVar2 = true;
           }
         }
-        pgVar8 = (gentity_s *)0x0;
+        pgVar7 = (gentity_s *)0x0;
         if (bVar2) {
-          pgVar8 = pgVar6;
+          pgVar7 = pgVar5;
         }
         iVar4 = Grenade_TryReturnThrows
-                          (this,pgVar5,pgVar8,(AIGrenadeReturnThrowInfo *)&local_48[0]._s_1);
+                          (this,ent,pgVar7,(AIGrenadeReturnThrowInfo *)&local_48[0]._s_1);
         if (iVar4 != 0) {
           (this->m_pAI->grenade).bGrenadeTossValid = true;
-          paVar7 = this->m_pAI;
-          (paVar7->grenade).vGrenadeTossPos.v[0] = (pgVar5->c).mover.angle.pos1.v[0];
-          (paVar7->grenade).vGrenadeTossPos.v[1] = (pgVar5->c).mover.angle.pos1.v[1];
-          (paVar7->grenade).vGrenadeTossPos.v[2] = (pgVar5->c).mover.angle.pos1.v[2];
-          paVar7 = this->m_pAI;
-          (paVar7->grenade).vGrenadeTossVel.v[0] = local_30;
-          (paVar7->grenade).vGrenadeTossVel.v[1] = local_2c;
-          (paVar7->grenade).vGrenadeTossVel.v[2] = local_28;
-          paVar7 = this->m_pAI;
-          if ((paVar7->grenade).bGrenadeTargetValid != false) {
-            (paVar7->grenade).vGrenadeTargetPos.v[0] = (float)local_48[0]._0_4_;
-            (paVar7->grenade).vGrenadeTargetPos.v[1] = (float)local_48[0]._4_4_;
-            (paVar7->grenade).vGrenadeTargetPos.v[2] = (float)local_48[0]._8_4_;
-            paVar7 = this->m_pAI;
+          paVar6 = this->m_pAI;
+          (paVar6->grenade).vGrenadeTossPos.v[0] = (ent->c).mover.angle.pos1.v[0];
+          (paVar6->grenade).vGrenadeTossPos.v[1] = (ent->c).mover.angle.pos1.v[1];
+          (paVar6->grenade).vGrenadeTossPos.v[2] = (ent->c).mover.angle.pos1.v[2];
+          paVar6 = this->m_pAI;
+          (paVar6->grenade).vGrenadeTossVel.v[0] = local_30;
+          (paVar6->grenade).vGrenadeTossVel.v[1] = local_2c;
+          (paVar6->grenade).vGrenadeTossVel.v[2] = local_28;
+          paVar6 = this->m_pAI;
+          if ((paVar6->grenade).bGrenadeTargetValid != false) {
+            (paVar6->grenade).vGrenadeTargetPos.v[0] = (float)local_48[0]._0_4_;
+            (paVar6->grenade).vGrenadeTargetPos.v[1] = (float)local_48[0]._4_4_;
+            (paVar6->grenade).vGrenadeTargetPos.v[2] = (float)local_48[0]._8_4_;
+            paVar6 = this->m_pAI;
           }
-          pgVar6 = (gentity_s *)paVar7->_padding_;
-          iVar4 = EntHandle::isDefined(&pgVar5->grenadeActivator);
-          if ((iVar4 == 0) || (pgVar8 = EntHandle::ent(&pgVar5->grenadeActivator), pgVar8 != pgVar6)
-             ) {
-            paVar7 = this->m_pAI;
-            if (((*(int *)(paVar7->_padding_ + 0x10) == 2) || (!bVar2)) &&
-               ((iVar4 = pgVar5->nextthink, iVar4 - level.time < 3000 &&
-                (((pgVar5->c).missile.flags & 0x400U) == 0)))) {
-              (pgVar5->c).missile.flags = 0;
-              pgVar5->nextthink = iVar4 + 1000;
-              paVar7 = this->m_pAI;
+          pgVar5 = (gentity_s *)paVar6->_padding_;
+          iVar4 = EntHandle::isDefined(&ent->grenadeActivator);
+          if ((iVar4 == 0) || (pgVar7 = EntHandle::ent(&ent->grenadeActivator), pgVar7 != pgVar5)) {
+            paVar6 = this->m_pAI;
+            if (((*(int *)(paVar6->_padding_ + 0x10) == 2) || (!bVar2)) &&
+               ((iVar4 = ent->nextthink, iVar4 - ::level.time < 3000 &&
+                (((ent->c).missile.flags & 0x400U) == 0)))) {
+              (ent->c).missile.flags = 0;
+              ent->nextthink = iVar4 + 1000;
+              paVar6 = this->m_pAI;
             }
-            EntHandle::setEnt(&pgVar5->grenadeActivator,(gentity_s *)paVar7->_padding_);
+            EntHandle::setEnt(&ent->grenadeActivator,(gentity_s *)paVar6->_padding_);
           }
           return true;
         }
@@ -1534,33 +1531,33 @@ bool __thiscall AIScriptedInterface::Grenade_AttemptReturn(AIScriptedInterface *
 bool __thiscall AIScriptedInterface::Grenade_AttemptEscape(AIScriptedInterface *this)
 
 {
-  vec3_t *pvVar1;
-  ushort uVar2;
-  CombatMode CVar3;
-  sentient_s *psVar4;
-  sentient_s *psVar5;
-  ai_scripted_t *paVar6;
-  longlong *plVar7;
-  code *pcVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  bool bVar12;
-  char cVar13;
-  int iVar14;
-  gentity_s *pgVar15;
-  gentity_s *pgVar16;
-  gentity_s *pgVar17;
-  GWeaponMap *pGVar18;
-  Weapon *pWVar19;
+  vec3_t *point;
+  ushort uVar1;
+  CombatMode combatMode;
+  sentient_s *other;
+  sentient_s *self;
+  ai_scripted_t *paVar2;
+  longlong *plVar3;
+  code *pcVar4;
+  float fVar5;
+  float fVar6;
+  float fVar7;
+  bool bVar8;
+  char cVar9;
+  int iVar10;
+  gentity_s *ent;
+  gentity_s *pgVar11;
+  gentity_s *pgVar12;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
   pathnode_t *this_00;
-  tacpoint_t *ptVar20;
-  tacpoint_t *ptVar21;
-  AreaHandle *pAVar22;
-  longlong lVar23;
-  float fVar24;
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
+  tacpoint_t *pTargetPoint;
+  tacpoint_t *pPoint;
+  AreaHandle *pAVar13;
+  longlong lVar14;
+  float maxDistFromPath;
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [64];
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   ulonglong local_48;
@@ -1571,14 +1568,14 @@ bool __thiscall AIScriptedInterface::Grenade_AttemptEscape(AIScriptedInterface *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x240,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  uVar2 = (this->m_pAI->grenade).pGrenade.number;
-  if (uVar2 == 0) {
+  uVar1 = (this->m_pAI->grenade).pGrenade.number;
+  if (uVar1 == 0) {
 LAB_140c961b8:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"(m_pAI->grenade.pGrenade.isDefined())","%s");
   }
-  if (0x7ff < uVar2 - 1) {
+  if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -1589,15 +1586,15 @@ LAB_140c961b8:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar23 = (ulonglong)uVar2 - 1;
-  if (g_entities[lVar23].r.isInUse != g_entityIsInUse[lVar23]) {
+  lVar14 = (ulonglong)uVar1 - 1;
+  if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[lVar23] == '\0') {
+  if (g_entityIsInUse[lVar14] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                        ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
@@ -1609,102 +1606,102 @@ LAB_140c961b8:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x242,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  pgVar15 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
-  iVar14 = EntHandle::isDefined(&pgVar15->parent);
-  if (iVar14 == 0) {
-    pgVar16 = (gentity_s *)0x0;
+  ent = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
+  iVar10 = EntHandle::isDefined(&ent->parent);
+  if (iVar10 == 0) {
+    pgVar11 = (gentity_s *)0x0;
   }
   else {
-    pgVar16 = EntHandle::ent(&pgVar15->parent);
+    pgVar11 = EntHandle::ent(&ent->parent);
   }
-  pgVar17 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-  if (((((pgVar17 == (gentity_s *)0x0) && (*(char *)((longlong)&this->m_pAI->_padding_ + 3) == '\0')
-        ) && (pgVar16 != (gentity_s *)0x0)) &&
-      ((psVar4 = pgVar16->sentient, psVar4 != (sentient_s *)0x0 &&
-       (psVar5 = (sentient_s *)this->m_pAI->_padding_, psVar4 != psVar5)))) &&
-     ((bVar12 = Sentient_IsEnemyTeam(psVar5,psVar4), bVar12 &&
-      (iVar14 = (**(code **)(this->_padding_ + 0x120))(this,this->m_pAI->_padding_), iVar14 == 0))))
+  pgVar12 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
+  if (((((pgVar12 == (gentity_s *)0x0) && (*(char *)((longlong)&this->m_pAI->_padding_ + 3) == '\0')
+        ) && (pgVar11 != (gentity_s *)0x0)) &&
+      ((other = pgVar11->sentient, other != (sentient_s *)0x0 &&
+       (self = (sentient_s *)this->m_pAI->_padding_, other != self)))) &&
+     ((bVar8 = Sentient_IsEnemyTeam(self,other), bVar8 &&
+      (iVar10 = (**(code **)(this->_padding_ + 0x120))(this,this->m_pAI->_padding_), iVar10 == 0))))
   {
-    (**(code **)(this->_padding_ + 0xd0))(this,pgVar16->sentient,0x15);
-    Sentient_SetEnemy((sentient_s *)this->m_pAI->_padding_,pgVar16,1,1);
+    (**(code **)(this->_padding_ + 0xd0))(this,pgVar11->sentient,0x15);
+    Sentient_SetEnemy((sentient_s *)this->m_pAI->_padding_,pgVar11,1,1);
   }
-  pgVar16 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
-  pGVar18 = GWeaponMap::GetInstance();
-  pWVar19 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar18,&pgVar16->s);
-  iVar14 = BG_ExplosionRadius(pWVar19,false);
-  auVar26 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)iVar14));
-  fVar24 = (float)iVar14 + 128.0;
-  bVar12 = G_Missile_IsGrenade(pgVar15);
-  if (!bVar12) {
+  pgVar11 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
+  weaponMap = GWeaponMap::GetInstance();
+  r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&pgVar11->s);
+  iVar10 = BG_ExplosionRadius(r_weapon,false);
+  auVar16 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)iVar10));
+  maxDistFromPath = (float)iVar10 + 128.0;
+  bVar8 = G_Missile_IsGrenade(ent);
+  if (!bVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(G_Missile_IsGrenade( grenade ))","%s");
   }
-  pvVar1 = (vec3_t *)((longlong)&pgVar15->c + 0x3c);
-  bVar12 = AICommonInterface::HasPath((AICommonInterface *)this);
-  if ((bVar12) &&
-     (bVar12 = Nav_IsPointNearPath((AINavigator *)this->m_pAI->_padding_,pvVar1,fVar24,1024.0),
-     !bVar12)) {
+  point = (vec3_t *)((longlong)&ent->c + 0x3c);
+  bVar8 = AICommonInterface::HasPath((AICommonInterface *)this);
+  if ((bVar8) &&
+     (bVar8 = Nav_IsPointNearPath((AINavigator *)this->m_pAI->_padding_,point,maxDistFromPath,1024.0
+                                 ), !bVar8)) {
     return true;
   }
-  CVar3 = (this->m_pAI->combat).combatMode;
-  if ((CVar3 != AI_COMBAT_NO_COVER) &&
-     (this_00 = Cover_FindCoverFromPoint(this,pvVar1,fVar24,CVar3,pgVar15),
+  combatMode = (this->m_pAI->combat).combatMode;
+  if ((combatMode != AI_COMBAT_NO_COVER) &&
+     (this_00 = Cover_FindCoverFromPoint(this,point,maxDistFromPath,combatMode,ent),
      this_00 != (pathnode_t *)0x0)) {
     if (*(pathnode_t **)(this->m_pAI->_padding_ + 0x70) == this_00) {
       return true;
     }
     pathnode_t::GetPos(this_00,&local_58);
-    paVar6 = this->m_pAI;
-    paVar6->btGoals[2]._padding_ = (longlong)this_00;
-    pathnode_t::GetPos(this_00,(vec3_t *)(paVar6->btGoals + 2));
-    EntHandle::setEnt(&paVar6->btGoals[2].hEnt,(gentity_s *)0x0);
-    EntHandle::setEnt((EntHandle *)&paVar6->btGoals[2]._padding_,(gentity_s *)0x0);
-    paVar6->btGoals[2].bValid = true;
+    paVar2 = this->m_pAI;
+    paVar2->btGoals[2]._padding_ = (longlong)this_00;
+    pathnode_t::GetPos(this_00,(vec3_t *)(paVar2->btGoals + 2));
+    EntHandle::setEnt(&paVar2->btGoals[2].hEnt,(gentity_s *)0x0);
+    EntHandle::setEnt((EntHandle *)&paVar2->btGoals[2]._padding_,(gentity_s *)0x0);
+    paVar2->btGoals[2].bValid = true;
     (**(code **)(this->_padding_ + 0x1b0))(this);
     Sentient_ClaimNode((sentient_s *)this->m_pAI->_padding_,this_00);
     return true;
   }
-  ptVar20 = TacGraph_FindClosestPoint(pvVar1);
-  if (ptVar20 != (tacpoint_t *)0x0) {
-    ptVar21 = TacGraph_FindClosestPointWithoutVisWithinRadius
-                        ((vec3_t *)(this->m_pAI->_padding_ + 0x130),0.0,1024.0,pvVar1,fVar24,ptVar20
-                        );
-    auVar25 = auVar26._0_16_;
-    if (ptVar21 != (tacpoint_t *)0x0) {
-      plVar7 = (longlong *)this->m_pAI->_padding_;
-      pcVar8 = *(code **)(*plVar7 + 0x140);
-      pAVar22 = TacGraph_GetAreaForPoint(ptVar21);
-      cVar13 = (*pcVar8)(plVar7,pAVar22);
-      auVar25 = auVar26._0_16_;
-      if (cVar13 != '\0') goto LAB_140c96560;
-      ptVar21 = (tacpoint_t *)0x0;
+  pTargetPoint = TacGraph_FindClosestPoint(point);
+  if (pTargetPoint != (tacpoint_t *)0x0) {
+    pPoint = TacGraph_FindClosestPointWithoutVisWithinRadius
+                       ((vec3_t *)(this->m_pAI->_padding_ + 0x130),0.0,1024.0,point,maxDistFromPath,
+                        pTargetPoint);
+    auVar15 = auVar16._0_16_;
+    if (pPoint != (tacpoint_t *)0x0) {
+      plVar3 = (longlong *)this->m_pAI->_padding_;
+      pcVar4 = *(code **)(*plVar3 + 0x140);
+      pAVar13 = TacGraph_GetAreaForPoint(pPoint);
+      cVar9 = (*pcVar4)(plVar3,pAVar13);
+      auVar15 = auVar16._0_16_;
+      if (cVar9 != '\0') goto LAB_140c96560;
+      pPoint = (tacpoint_t *)0x0;
     }
-    lVar23 = this->m_pAI->_padding_;
-    fVar9 = ((vec3_t *)(lVar23 + 0x130))->v[0] - pvVar1->v[0];
-    fVar10 = *(float *)(lVar23 + 0x134) - (pgVar15->c).mover.angle.pos1.v[1];
-    fVar11 = *(float *)(lVar23 + 0x138) - (pgVar15->c).mover.angle.pos1.v[2];
-    auVar25 = vmaxss_avx(ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11)),
-                         auVar25);
-    if (auVar25._0_4_ < fVar24 + 72.0) {
-      ptVar21 = TacGraph_FindClosestPointWithVisWithinRadius
-                          (pvVar1,auVar25._0_4_,fVar24 + 72.0,80.0,(vec3_t *)(lVar23 + 0x130),
-                           ptVar20);
+    lVar14 = this->m_pAI->_padding_;
+    fVar5 = ((vec3_t *)(lVar14 + 0x130))->v[0] - point->v[0];
+    fVar6 = *(float *)(lVar14 + 0x134) - (ent->c).mover.angle.pos1.v[1];
+    fVar7 = *(float *)(lVar14 + 0x138) - (ent->c).mover.angle.pos1.v[2];
+    auVar15 = vmaxss_avx(ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7)),auVar15)
+    ;
+    if (auVar15._0_4_ < maxDistFromPath + 72.0) {
+      pPoint = TacGraph_FindClosestPointWithVisWithinRadius
+                         (point,auVar15._0_4_,maxDistFromPath + 72.0,80.0,(vec3_t *)(lVar14 + 0x130)
+                          ,pTargetPoint);
     }
-    if (ptVar21 != (tacpoint_t *)0x0) {
-      plVar7 = (longlong *)this->m_pAI->_padding_;
-      pcVar8 = *(code **)(*plVar7 + 0x140);
-      pAVar22 = TacGraph_GetAreaForPoint(ptVar21);
-      cVar13 = (*pcVar8)(plVar7,pAVar22);
-      if (cVar13 != '\0') {
+    if (pPoint != (tacpoint_t *)0x0) {
+      plVar3 = (longlong *)this->m_pAI->_padding_;
+      pcVar4 = *(code **)(*plVar3 + 0x140);
+      pAVar13 = TacGraph_GetAreaForPoint(pPoint);
+      cVar9 = (*pcVar4)(plVar3,pAVar13);
+      if (cVar9 != '\0') {
 LAB_140c96560:
-        paVar6 = this->m_pAI;
-        TacGraph_GetApproxGroundPosForPoint(ptVar21,(vec3_t *)(paVar6->btGoals + 2));
-        *(undefined4 *)((longlong)&paVar6->btGoals[2]._padding_ + 4) = 0x41c00000;
-        paVar6->btGoals[2]._padding_ = 0;
-        EntHandle::setEnt(&paVar6->btGoals[2].hEnt,(gentity_s *)0x0);
-        EntHandle::setEnt((EntHandle *)&paVar6->btGoals[2]._padding_,(gentity_s *)0x0);
-        paVar6->btGoals[2].bValid = true;
+        paVar2 = this->m_pAI;
+        TacGraph_GetApproxGroundPosForPoint(pPoint,(vec3_t *)(paVar2->btGoals + 2));
+        *(undefined4 *)((longlong)&paVar2->btGoals[2]._padding_ + 4) = 0x41c00000;
+        paVar2->btGoals[2]._padding_ = 0;
+        EntHandle::setEnt(&paVar2->btGoals[2].hEnt,(gentity_s *)0x0);
+        EntHandle::setEnt((EntHandle *)&paVar2->btGoals[2]._padding_,(gentity_s *)0x0);
+        paVar2->btGoals[2].bValid = true;
         return true;
       }
     }
@@ -1738,8 +1735,8 @@ LAB_140c96560:
 
 int __thiscall
 AIScriptedInterface::GrenadeLauncher_CheckPos
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,
-          vec3_t *param_5,vec3_t *param_6)
+          (AIScriptedInterface *this,vec3_t *vStandPos,vec3_t *vOffset,vec3_t *vTargetPos,
+          float speed,vec3_t *vPosOut,vec3_t *vVelOut)
 
 {
   float fVar1;
@@ -1768,12 +1765,12 @@ AIScriptedInterface::GrenadeLauncher_CheckPos
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
   fVar6 = 0.0;
   if (0.0 < (pdVar4->current).value) {
-    Grenade_GetTossFromPosition(this,param_1,param_2,param_5);
+    Grenade_GetTossFromPosition(this,vStandPos,vOffset,vPosOut);
     pdVar4 = DCONST_DVARFLT_bg_lowGravity;
-    fVar9 = (param_3->v[1] - param_5->v[1]) * (param_3->v[1] - param_5->v[1]) +
-            (param_3->v[0] - param_5->v[0]) * (param_3->v[0] - param_5->v[0]);
+    fVar9 = (vTargetPos->v[1] - vPosOut->v[1]) * (vTargetPos->v[1] - vPosOut->v[1]) +
+            (vTargetPos->v[0] - vPosOut->v[0]) * (vTargetPos->v[0] - vPosOut->v[0]);
     if (SQRT(fVar9) != fVar6) {
-      fVar8 = param_3->v[2] - param_5->v[2];
+      fVar8 = vTargetPos->v[2] - vPosOut->v[2];
       if (DCONST_DVARFLT_bg_lowGravity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1782,24 +1779,25 @@ AIScriptedInterface::GrenadeLauncher_CheckPos
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
       fVar1 = (pdVar4->current).value;
-      fVar3 = param_4 * param_4;
+      fVar3 = speed * speed;
       fVar8 = (fVar9 - (fVar1 * fVar1 * fVar9 * fVar9) / (fVar3 * fVar3)) +
               (fVar1 * 2.0 * fVar9 * fVar8) / fVar3;
       if (fVar6 <= fVar8) {
         fVar6 = atanf(((SQRT(fVar8) - fVar9) * fVar3) / (fVar9 * fVar1));
         FastSinCos(fVar6,local_94,&local_98);
-        fVar6 = param_3->v[0] - param_5->v[0];
-        param_6->v[0] = fVar6;
-        fVar9 = param_3->v[1] - param_5->v[1];
+        fVar6 = vTargetPos->v[0] - vPosOut->v[0];
+        vVelOut->v[0] = fVar6;
+        fVar9 = vTargetPos->v[1] - vPosOut->v[1];
         auVar7 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar9 * fVar9));
         auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
         auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar2);
         fVar8 = 1.0 / auVar2._0_4_;
-        param_6->v[1] = fVar9 * fVar8 * local_98;
-        param_6->v[1] = param_4 * param_6->v[1];
-        param_6->v[0] = param_4 * fVar6 * fVar8 * local_98;
-        param_6->v[2] = param_4 * local_94[0];
-        bVar5 = Grenade_IsValidTrajectory((ai_common_t *)this->m_pAI,0x7ff,param_5,param_6,param_3);
+        vVelOut->v[1] = fVar9 * fVar8 * local_98;
+        vVelOut->v[1] = speed * vVelOut->v[1];
+        vVelOut->v[0] = speed * fVar6 * fVar8 * local_98;
+        vVelOut->v[2] = speed * local_94[0];
+        bVar5 = Grenade_IsValidTrajectory
+                          ((ai_common_t *)this->m_pAI,0x7ff,vPosOut,vVelOut,vTargetPos);
         return (uint)bVar5;
       }
     }
@@ -1854,18 +1852,18 @@ gentity_s * __thiscall AIScriptedInterface::Grenade_Throw(AIScriptedInterface *t
 {
   uchar uVar1;
   short *psVar2;
-  bool bVar3;
-  int iVar4;
-  scrContext_t *psVar5;
-  DObj *pDVar6;
-  char *pcVar7;
-  Weapon *pWVar8;
-  WeaponDef *pWVar9;
-  gentity_s *pgVar10;
+  bool isAlternate;
+  int iVar3;
+  scrContext_t *scrContext;
+  DObj *obj;
+  char *error;
+  Weapon *r_weapon;
+  WeaponDef *pWVar4;
+  gentity_s *pgVar5;
   BgMissile *this_00;
-  GWeaponMap *pGVar11;
-  ai_scripted_t *paVar12;
-  int iVar13;
+  GWeaponMap *weaponMap;
+  ai_scripted_t *paVar6;
+  int iVar7;
   undefined1 auStackY_138 [32];
   GEntityMissileComponentData local_e0;
   vec3_t local_c8;
@@ -1890,29 +1888,29 @@ gentity_s * __thiscall AIScriptedInterface::Grenade_Throw(AIScriptedInterface *t
     (this->m_pAI->grenade).bGrenadeTossValid = false;
     Scr_SetString(&(this->m_pAI->grenade).GrenadeTossMethod,0);
 LAB_140c99f11:
-    pgVar10 = (gentity_s *)0x0;
+    pgVar5 = (gentity_s *)0x0;
   }
   else {
-    psVar5 = ScriptContext_Server();
-    iVar4 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade);
-    if ((iVar4 == 0) && ((this->m_pAI->grenade).bGrenadeTossValid == false)) {
+    scrContext = ScriptContext_Server();
+    iVar3 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade);
+    if ((iVar3 == 0) && ((this->m_pAI->grenade).bGrenadeTossValid == false)) {
       Scr_ErrorWithDialogMessage
-                (psVar5,
+                (scrContext,
                  "cannot call \'throwGrenade\' before calling \'checkGrenadeThrow\' except in grenade return scripts"
                  ,"");
     }
-    iVar4 = 0;
-    paVar12 = this->m_pAI;
-    if ((paVar12->grenade).bGrenadeTargetValid != false) {
-      iVar4 = G_Utils_DObjGetWorldTagPos
-                        ((gentity_s *)paVar12->_padding_,scr_const.tag_accessory_right,&local_a8);
-      paVar12 = this->m_pAI;
-      if (iVar4 == 0) {
-        pDVar6 = Com_GetServerDObjForEnt((gentity_s *)paVar12->_padding_);
-        DObjGetName(pDVar6);
+    iVar3 = 0;
+    paVar6 = this->m_pAI;
+    if ((paVar6->grenade).bGrenadeTargetValid != false) {
+      iVar3 = G_Utils_DObjGetWorldTagPos
+                        ((gentity_s *)paVar6->_padding_,scr_const.tag_accessory_right,&local_a8);
+      paVar6 = this->m_pAI;
+      if (iVar3 == 0) {
+        obj = Com_GetServerDObjForEnt((gentity_s *)paVar6->_padding_);
+        DObjGetName(obj);
         SL_ConvertToString(scr_const.tag_accessory_right);
-        pcVar7 = va("Missing tag [%s] on entity [%d] (%s)\n");
-        Scr_Error(COM_ERR_3321,psVar5,pcVar7);
+        error = ::va("Missing tag [%s] on entity [%d] (%s)\n");
+        Scr_Error(COM_ERR_3321,scrContext,error);
         return (gentity_s *)0x0;
       }
       local_98.v[0] = local_a8.v[0];
@@ -1921,61 +1919,61 @@ LAB_140c99f11:
       local_8c = 0;
       local_88 = 0;
       local_84 = 0;
-      local_80 = (paVar12->grenade).vGrenadeTargetPos.v[0];
-      local_7c = (paVar12->grenade).vGrenadeTargetPos.v[1];
-      local_78 = (paVar12->grenade).vGrenadeTargetPos.v[2];
+      local_80 = (paVar6->grenade).vGrenadeTargetPos.v[0];
+      local_7c = (paVar6->grenade).vGrenadeTargetPos.v[1];
+      local_78 = (paVar6->grenade).vGrenadeTargetPos.v[2];
       local_74 = 0;
       local_70 = 1;
-      local_6c = (uint)(paVar12->grenade).grenadeTossWithBounce;
-      local_68 = (paVar12->grenade).GrenadeTossMethod;
+      local_6c = (uint)(paVar6->grenade).grenadeTossWithBounce;
+      local_68 = (paVar6->grenade).GrenadeTossMethod;
       local_64 = 0;
-      iVar4 = Grenade_CheckTossPos(this,(AIGrenadeCheckInfo *)&local_98._s_1,&local_b8,&local_c8);
-      paVar12 = this->m_pAI;
+      iVar3 = Grenade_CheckTossPos(this,(AIGrenadeCheckInfo *)&local_98._s_1,&local_b8,&local_c8);
+      paVar6 = this->m_pAI;
     }
-    if (iVar4 == 0) {
-      local_b8.v[0] = (paVar12->grenade).vGrenadeTossPos.v[0];
-      local_b8.v[1] = (paVar12->grenade).vGrenadeTossPos.v[1];
-      local_b8.v[2] = (paVar12->grenade).vGrenadeTossPos.v[2];
-      local_c8.v[0] = (paVar12->grenade).vGrenadeTossVel.v[0];
-      local_c8.v[1] = (paVar12->grenade).vGrenadeTossVel.v[1];
-      local_c8.v[2] = (paVar12->grenade).vGrenadeTossVel.v[2];
+    if (iVar3 == 0) {
+      local_b8.v[0] = (paVar6->grenade).vGrenadeTossPos.v[0];
+      local_b8.v[1] = (paVar6->grenade).vGrenadeTossPos.v[1];
+      local_b8.v[2] = (paVar6->grenade).vGrenadeTossPos.v[2];
+      local_c8.v[0] = (paVar6->grenade).vGrenadeTossVel.v[0];
+      local_c8.v[1] = (paVar6->grenade).vGrenadeTossVel.v[1];
+      local_c8.v[2] = (paVar6->grenade).vGrenadeTossVel.v[2];
     }
-    pWVar8 = GScr_Weapon_GetWeapon(psVar5,(paVar12->grenade).grenadeWeapon);
-    bVar3 = GScr_Weapon_IsAlternate(psVar5,(this->m_pAI->grenade).grenadeWeapon);
-    pWVar9 = BG_WeaponDef(pWVar8,bVar3);
-    if (pWVar9 == (WeaponDef *)0x0) {
+    r_weapon = GScr_Weapon_GetWeapon(scrContext,(paVar6->grenade).grenadeWeapon);
+    isAlternate = GScr_Weapon_IsAlternate(scrContext,(this->m_pAI->grenade).grenadeWeapon);
+    pWVar4 = BG_WeaponDef(r_weapon,isAlternate);
+    if (pWVar4 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x332,
                          ASSERT_TYPE_ASSERT,"(weapDef)","%s");
     }
-    iVar4 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade);
-    if ((iVar4 == 0) ||
-       (pgVar10 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade), pgVar10 == (gentity_s *)0x0)) {
+    iVar3 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade);
+    if ((iVar3 == 0) ||
+       (pgVar5 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade), pgVar5 == (gentity_s *)0x0)) {
 LAB_140c9a2b3:
-      iVar4 = level.time;
-      if (pWVar8->weaponIdx == 0) goto LAB_140c99f11;
-      iVar13 = BG_WeaponAIFuseTime(pWVar8,bVar3);
-      pgVar10 = G_Missile_FireGrenade
-                          ((gentity_s *)this->m_pAI->_padding_,&local_b8,&local_c8,pWVar8,false,
-                           WEAPON_HAND_DEFAULT,1,iVar13,true,iVar4);
+      iVar3 = ::level.time;
+      if (r_weapon->weaponIdx == 0) goto LAB_140c99f11;
+      iVar7 = BG_WeaponAIFuseTime(r_weapon,isAlternate);
+      pgVar5 = G_Missile_FireGrenade
+                         ((gentity_s *)this->m_pAI->_padding_,&local_b8,&local_c8,r_weapon,false,
+                          WEAPON_HAND_DEFAULT,1,iVar7,true,iVar3);
       uVar1 = (this->m_pAI->weaponInfo).grenadeAmmo;
       if (uVar1 != '\0') {
         (this->m_pAI->weaponInfo).grenadeAmmo = uVar1 + 0xff;
       }
     }
     else {
-      iVar4 = EntHandle::isDefined(&pgVar10->parent);
-      if ((iVar4 == 0) ||
-         (pgVar10 = EntHandle::ent(&pgVar10->parent), pgVar10 != (gentity_s *)this->m_pAI->_padding_
-         )) goto LAB_140c9a2b3;
+      iVar3 = EntHandle::isDefined(&pgVar5->parent);
+      if ((iVar3 == 0) ||
+         (pgVar5 = EntHandle::ent(&pgVar5->parent), pgVar5 != (gentity_s *)this->m_pAI->_padding_))
+      goto LAB_140c9a2b3;
       (**(code **)(this->_padding_ + 0x218))(this);
-      pgVar10 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
-      GEntityMissileComponentData::GEntityMissileComponentData(&local_e0,pgVar10);
-      pgVar10 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
+      pgVar5 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
+      GEntityMissileComponentData::GEntityMissileComponentData(&local_e0,pgVar5);
+      pgVar5 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
       GEntityData::GEntityData
-                ((GEntityData *)&local_98._s_1,pgVar10,(BgEntityComponentData *)&local_e0);
+                ((GEntityData *)&local_98._s_1,pgVar5,(BgEntityComponentData *)&local_e0);
       this_00 = (BgMissile *)GMissile::GetMissileSystem();
-      iVar4 = level.time;
+      iVar3 = ::level.time;
       if (this_00 == (BgMissile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x33f,
@@ -1983,29 +1981,30 @@ LAB_140c9a2b3:
       }
       psVar2 = (short *)this->m_pAI->_padding_;
       if (psVar2 == (short *)0x0) {
-        iVar13 = 0x7ff;
+        iVar7 = 0x7ff;
       }
       else {
-        iVar13 = (int)*psVar2;
+        iVar7 = (int)*psVar2;
       }
-      pGVar11 = GWeaponMap::GetInstance();
+      weaponMap = GWeaponMap::GetInstance();
       BgMissile::InitGrenadeEntity
-                (this_00,(BgWeaponMap *)pGVar11,(BgEntityData *)&local_98._s_1,iVar13,iVar4);
+                (this_00,(BgWeaponMap *)weaponMap,(BgEntityData *)&local_98._s_1,iVar7,iVar3);
       BgMissile::InitGrenadeMovement
-                (this_00,(BgEntityData *)&local_98._s_1,&local_b8,&local_c8,pWVar8,true,level.time);
-      pgVar10 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
-      SV_LinkEntity(pgVar10);
-      pgVar10 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
+                (this_00,(BgEntityData *)&local_98._s_1,&local_b8,&local_c8,r_weapon,true,
+                 ::level.time);
+      pgVar5 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
+      SV_LinkEntity(pgVar5);
+      pgVar5 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
     }
     (this->m_pAI->grenade).bGrenadeTossValid = false;
     Scr_SetString(&(this->m_pAI->grenade).GrenadeTossMethod,0);
-    if (pgVar10 == (gentity_s *)0x0) {
+    if (pgVar5 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x358,
                          ASSERT_TYPE_ASSERT,"(pGrenade)","%s");
     }
   }
-  return pgVar10;
+  return pgVar5;
 }
 
 
@@ -2037,47 +2036,47 @@ LAB_140c9a2b3:
 
 bool __thiscall
 AIScriptedInterface::Grenade_CheckLaunch
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4
-          )
+          (AIScriptedInterface *this,vec3_t *vStartPos,vec3_t *vOffset,vec3_t *vTargetPos,
+          vec3_t *outTossVelocity)
 
 {
   ai_scripted_t *paVar1;
   uint uVar2;
   int iVar3;
-  Weapon *pWVar4;
-  scrContext_t *psVar5;
-  char *pcVar6;
+  Weapon *weapon;
+  scrContext_t *psVar4;
+  char *pcVar5;
   int local_res8 [2];
   int local_res20 [2];
   
-  pWVar4 = (Weapon *)(**(code **)(this->_padding_ + 0x390))();
-  if (pWVar4->weaponIdx != 0) {
+  weapon = (Weapon *)(**(code **)(this->_padding_ + 0x390))();
+  if (weapon->weaponIdx != 0) {
     uVar2 = BG_GetNumWeapons();
-    if (pWVar4->weaponIdx < uVar2) goto LAB_140c9706a;
+    if (weapon->weaponIdx < uVar2) goto LAB_140c9706a;
   }
-  psVar5 = ScriptContext_Server();
-  pcVar6 = va("Grenade_CheckLaunch: invalid weapon for entity %d");
-  Scr_Error(COM_ERR_3322,psVar5,pcVar6);
+  psVar4 = ScriptContext_Server();
+  pcVar5 = ::va("Grenade_CheckLaunch: invalid weapon for entity %d");
+  Scr_Error(COM_ERR_3322,psVar4,pcVar5);
 LAB_140c9706a:
   paVar1 = this->m_pAI;
-  (paVar1->grenade).vGrenadeTargetPos.v[0] = param_3->v[0];
-  (paVar1->grenade).vGrenadeTargetPos.v[1] = param_3->v[1];
-  (paVar1->grenade).vGrenadeTargetPos.v[2] = param_3->v[2];
+  (paVar1->grenade).vGrenadeTargetPos.v[0] = vTargetPos->v[0];
+  (paVar1->grenade).vGrenadeTargetPos.v[1] = vTargetPos->v[1];
+  (paVar1->grenade).vGrenadeTargetPos.v[2] = vTargetPos->v[2];
   G_Missile_GetScaledProjectileSpeed
-            ((gentity_s *)this->m_pAI->_padding_,pWVar4,false,local_res8,local_res20);
+            ((gentity_s *)this->m_pAI->_padding_,weapon,false,local_res8,local_res20);
   if (local_res8[0] < 1) {
-    psVar5 = ScriptContext_Server();
-    pcVar6 = va("Grenade_CheckLaunch: grenade launcher speed must be > 0");
-    Scr_Error(COM_ERR_3323,psVar5,pcVar6);
+    psVar4 = ScriptContext_Server();
+    pcVar5 = ::va("Grenade_CheckLaunch: grenade launcher speed must be > 0");
+    Scr_Error(COM_ERR_3323,psVar4,pcVar5);
   }
   iVar3 = GrenadeLauncher_CheckPos
-                    (this,param_1,param_2,&(this->m_pAI->grenade).vGrenadeTargetPos,
-                     (float)local_res8[0],&(this->m_pAI->grenade).vGrenadeTossPos,param_4);
+                    (this,vStartPos,vOffset,&(this->m_pAI->grenade).vGrenadeTargetPos,
+                     (float)local_res8[0],&(this->m_pAI->grenade).vGrenadeTossPos,outTossVelocity);
   (this->m_pAI->grenade).bGrenadeTossValid = iVar3 == 1;
   paVar1 = this->m_pAI;
-  (paVar1->grenade).vGrenadeTossVel.v[0] = param_4->v[0];
-  (paVar1->grenade).vGrenadeTossVel.v[1] = param_4->v[1];
-  (paVar1->grenade).vGrenadeTossVel.v[2] = param_4->v[2];
+  (paVar1->grenade).vGrenadeTossVel.v[0] = outTossVelocity->v[0];
+  (paVar1->grenade).vGrenadeTossVel.v[1] = outTossVelocity->v[1];
+  (paVar1->grenade).vGrenadeTossVel.v[2] = outTossVelocity->v[2];
   return (this->m_pAI->grenade).bGrenadeTossValid;
 }
 
@@ -2113,43 +2112,43 @@ bool __thiscall AIScriptedInterface::Grenade_ShouldReturnThrow(AIScriptedInterfa
   int iVar4;
   weapType_t wVar5;
   WeapStickinessType WVar6;
-  gentity_s *pgVar7;
-  GWeaponMap *pGVar8;
-  Weapon *pWVar9;
-  float fVar10;
+  gentity_s *ent;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  float fVar7;
   
-  pgVar7 = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
-  if (pgVar7 == (gentity_s *)0x0) {
+  ent = EntHandle::ent(&(this->m_pAI->grenade).pGrenade);
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x380,
                        ASSERT_TYPE_ASSERT,"(pGrenade)","%s");
   }
   if (((((this->m_pAI->combat).noGrenadeReturnThrow == false) &&
-       (iVar4 = EntHandle::isDefined(&pgVar7->grenadeActivator), iVar4 == 0)) &&
+       (iVar4 = EntHandle::isDefined(&ent->grenadeActivator), iVar4 == 0)) &&
       ((this->m_pAI->grenade).bGrenadeTossValid == false)) &&
-     (((pgVar7->c).missile.flags & 0x800U) == 0)) {
-    bVar3 = G_Missile_IsGrenade(pgVar7);
+     (((ent->c).missile.flags & 0x800U) == 0)) {
+    bVar3 = G_Missile_IsGrenade(ent);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x387,
                          ASSERT_TYPE_ASSERT,"(G_Missile_IsGrenade( pGrenade ))","%s");
     }
     lVar1 = this->m_pAI->_padding_;
-    fVar10 = (pgVar7->c).mover.angle.pos1.v[1] - *(float *)(lVar1 + 0x134);
-    fVar2 = (pgVar7->c).mover.angle.pos1.v[0] - *(float *)(lVar1 + 0x130);
-    if (fVar10 * fVar10 + fVar2 * fVar2 <= 22500.0) {
-      pGVar8 = GWeaponMap::GetInstance();
-      pWVar9 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar8,&pgVar7->s);
-      wVar5 = BG_GetWeaponType(pWVar9,false);
+    fVar7 = (ent->c).mover.angle.pos1.v[1] - *(float *)(lVar1 + 0x134);
+    fVar2 = (ent->c).mover.angle.pos1.v[0] - *(float *)(lVar1 + 0x130);
+    if (fVar7 * fVar7 + fVar2 * fVar2 <= 22500.0) {
+      weaponMap = GWeaponMap::GetInstance();
+      r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&ent->s);
+      wVar5 = BG_GetWeaponType(r_weapon,false);
       if ((wVar5 == WEAPTYPE_GRENADE) &&
-         (WVar6 = BG_WeaponStickinessType(pWVar9,false), WVar6 == WEAPSTICKINESS_NONE)) {
+         (WVar6 = BG_WeaponStickinessType(r_weapon,false), WVar6 == WEAPSTICKINESS_NONE)) {
         if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x13a,
                              ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
         }
         if ((this->m_pAI->fixedNode == false) &&
-           (fVar10 = G_random(), (this->m_pAI->grenade).grenadeReturnThrowChance < fVar10)) {
+           (fVar7 = G_random(), (this->m_pAI->grenade).grenadeReturnThrowChance < fVar7)) {
           return false;
         }
         return true;
@@ -2171,7 +2170,7 @@ bool __thiscall AIScriptedInterface::Grenade_ShouldReturnThrow(AIScriptedInterfa
 
 void __cdecl
 AIScriptedInterface::Grenade_GetTossMethods
-          (scrContext_t *param_1,AIGrenadeCheckInfo *param_2,int param_3)
+          (scrContext_t *scrContext,AIGrenadeCheckInfo *throwInfo,int firstParamIndex)
 
 {
   uint uVar1;
@@ -2181,18 +2180,18 @@ AIScriptedInterface::Grenade_GetTossMethods
   longlong lVar5;
   scr_string_t *psVar6;
   
-  uVar1 = Scr_GetNumParam(param_1);
-  iVar2 = uVar1 - param_3;
+  uVar1 = Scr_GetNumParam(scrContext);
+  iVar2 = uVar1 - firstParamIndex;
   if (3 < iVar2) {
-    Scr_Error(COM_ERR_3324,param_1,"Too many grenade throw methods\n");
+    Scr_Error(COM_ERR_3324,scrContext,"Too many grenade throw methods\n");
     iVar2 = 4;
   }
   iVar4 = 0;
   lVar5 = (longlong)iVar2;
   if (0 < iVar2) {
-    psVar6 = param_2->methods;
+    psVar6 = throwInfo->methods;
     do {
-      sVar3 = Scr_GetConstString(param_1,iVar4 + param_3);
+      sVar3 = Scr_GetConstString(scrContext,iVar4 + firstParamIndex);
       iVar4 = iVar4 + 1;
       *psVar6 = sVar3;
       psVar6 = psVar6 + 1;
@@ -2202,7 +2201,7 @@ AIScriptedInterface::Grenade_GetTossMethods
       return;
     }
   }
-  param_2->methods[iVar4] = 0;
+  throwInfo->methods[iVar4] = 0;
   return;
 }
 
@@ -2284,21 +2283,22 @@ bool __thiscall AIScriptedInterface::IsAwareOfGrenade(AIScriptedInterface *this)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 bool __thiscall
-AIScriptedInterface::Grenade_ShouldIgnore(AIScriptedInterface *this,gentity_s *param_1,bool param_2)
+AIScriptedInterface::Grenade_ShouldIgnore
+          (AIScriptedInterface *this,gentity_s *grenade,bool bWasPreviouslyAware)
 
 {
   longlong lVar1;
   undefined1 auVar2 [16];
   bool bVar3;
   int iVar4;
-  GWeaponMap *pGVar5;
-  Weapon *pWVar6;
-  WeaponDef *pWVar7;
-  gentity_s *pgVar8;
-  undefined1 auVar9 [16];
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  WeaponDef *pWVar5;
+  gentity_s *pgVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
   undefined1 auStackY_98 [32];
   vec3_t local_68;
   ulonglong local_58;
@@ -2314,16 +2314,16 @@ AIScriptedInterface::Grenade_ShouldIgnore(AIScriptedInterface *this,gentity_s *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (grenade == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x3c9,
                        ASSERT_TYPE_ASSERT,"(grenade)","%s");
   }
-  pGVar5 = GWeaponMap::GetInstance();
-  pWVar6 = BG_GetWeaponForEntity((BgWeaponMap *)pGVar5,&param_1->s);
-  pWVar7 = BG_WeaponDef(pWVar6,false);
-  if ((pWVar7->offhandClass == OFFHAND_CLASS_SMOKE_GRENADE) ||
-     (param_1->targetname == scr_const.car_grenade)) {
+  weaponMap = GWeaponMap::GetInstance();
+  r_weapon = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&grenade->s);
+  pWVar5 = BG_WeaponDef(r_weapon,false);
+  if ((pWVar5->offhandClass == OFFHAND_CLASS_SMOKE_GRENADE) ||
+     (grenade->targetname == scr_const.car_grenade)) {
 LAB_140c99acd:
     bVar3 = true;
   }
@@ -2333,35 +2333,35 @@ LAB_140c99acd:
        (bVar3 = AICommonInterface::PointAtGoal
                           ((AICommonInterface *)this,(vec3_t *)(this->m_pAI->_padding_ + 0x130),
                            (ai_goal_t *)&this->m_pAI->scriptGoal), !bVar3)) {
-      bVar3 = G_Missile_IsGrenade(param_1);
+      bVar3 = G_Missile_IsGrenade(grenade);
       if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x3db,
                            ASSERT_TYPE_ASSERT,"(G_Missile_IsGrenade( grenade ))","%s");
       }
       lVar1 = this->m_pAI->_padding_;
-      fVar11 = (param_1->c).mover.angle.pos1.v[0] - *(float *)(lVar1 + 0x130);
-      fVar12 = (param_1->c).mover.angle.pos1.v[1] - *(float *)(lVar1 + 0x134);
-      auVar9 = ZEXT416((uint)SQRT(fVar12 * fVar12 + fVar11 * fVar11));
-      auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-      auVar2 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-      fVar10 = 1.0 / auVar2._0_4_;
+      fVar9 = (grenade->c).mover.angle.pos1.v[0] - *(float *)(lVar1 + 0x130);
+      fVar10 = (grenade->c).mover.angle.pos1.v[1] - *(float *)(lVar1 + 0x134);
+      auVar7 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar9 * fVar9));
+      auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+      fVar8 = 1.0 / auVar2._0_4_;
       GetPathLookaheadDir(this,&local_68);
-      fVar11 = fVar12 * fVar10 * local_68.v[1] + fVar11 * fVar10 * local_68.v[0];
-      if ((!param_2) && (fVar11 < 0.0)) goto LAB_140c99acd;
-      iVar4 = EntHandle::isDefined(&param_1->parent);
+      fVar9 = fVar10 * fVar8 * local_68.v[1] + fVar9 * fVar8 * local_68.v[0];
+      if ((!bWasPreviouslyAware) && (fVar9 < 0.0)) goto LAB_140c99acd;
+      iVar4 = EntHandle::isDefined(&grenade->parent);
       if ((iVar4 != 0) &&
-         (pgVar8 = EntHandle::ent(&param_1->parent), pgVar8->sentient != (sentient_s *)0x0)) {
-        pgVar8 = EntHandle::ent(&param_1->parent);
-        bVar3 = Sentient_IsEnemyTeam((sentient_s *)this->m_pAI->_padding_,pgVar8->sentient);
+         (pgVar6 = EntHandle::ent(&grenade->parent), pgVar6->sentient != (sentient_s *)0x0)) {
+        pgVar6 = EntHandle::ent(&grenade->parent);
+        bVar3 = Sentient_IsEnemyTeam((sentient_s *)this->m_pAI->_padding_,pgVar6->sentient);
         if (!bVar3) goto LAB_140c99ac9;
       }
-      if (0.7 < fVar11) {
+      if (0.7 < fVar9) {
         lVar1 = this->m_pAI->_padding_;
-        fVar11 = *(float *)(lVar1 + 0x130) - (param_1->c).mover.angle.pos1.v[0];
-        fVar12 = *(float *)(lVar1 + 0x134) - (param_1->c).mover.angle.pos1.v[1];
-        fVar10 = *(float *)(lVar1 + 0x138) - (param_1->c).mover.angle.pos1.v[2];
-        return 1024.0 < fVar12 * fVar12 + fVar11 * fVar11 + fVar10 * fVar10;
+        fVar9 = *(float *)(lVar1 + 0x130) - (grenade->c).mover.angle.pos1.v[0];
+        fVar10 = *(float *)(lVar1 + 0x134) - (grenade->c).mover.angle.pos1.v[1];
+        fVar8 = *(float *)(lVar1 + 0x138) - (grenade->c).mover.angle.pos1.v[2];
+        return 1024.0 < fVar10 * fVar10 + fVar9 * fVar9 + fVar8 * fVar8;
       }
     }
 LAB_140c99ac9:
@@ -2402,7 +2402,7 @@ LAB_140c99ac9:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::Grenade_Ping(AIScriptedInterface *this,gentity_s *param_1,vec3_t *param_2)
+AIScriptedInterface::Grenade_Ping(AIScriptedInterface *this,gentity_s *pGrenade,vec3_t *origin)
 
 {
   ushort uVar1;
@@ -2428,7 +2428,7 @@ AIScriptedInterface::Grenade_Ping(AIScriptedInterface *this,gentity_s *param_1,v
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x401,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (pGrenade == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x402,
                        ASSERT_TYPE_ASSERT,"(pGrenade)","%s");
@@ -2456,9 +2456,9 @@ AIScriptedInterface::Grenade_Ping(AIScriptedInterface *this,gentity_s *param_1,v
       }
     }
     iVar6 = EntHandle::isDefined(&(paVar9->grenade).pGrenade);
-    bVar5 = G_Missile_IsGrenade(param_1);
+    bVar5 = G_Missile_IsGrenade(pGrenade);
     if (bVar5) {
-      EntHandle::setEnt(&(this->m_pAI->grenade).pGrenade,param_1);
+      EntHandle::setEnt(&(this->m_pAI->grenade).pGrenade,pGrenade);
       uVar1 = (this->m_pAI->grenade).pGrenade.number;
       if (uVar1 == 0) {
 LAB_140c995bc:
@@ -2493,20 +2493,20 @@ LAB_140c995bc:
       }
       if ((this->m_pAI->grenade).pGrenade.number == 0) goto LAB_140c995bc;
     }
-    iVar7 = EntHandle::isDefined(&param_1->parent);
+    iVar7 = EntHandle::isDefined(&pGrenade->parent);
     if ((iVar7 != 0) &&
-       (pgVar8 = EntHandle::ent(&param_1->parent), pgVar8->sentient != (sentient_s *)0x0)) {
-      pgVar8 = EntHandle::ent(&param_1->parent);
+       (pgVar8 = EntHandle::ent(&pGrenade->parent), pgVar8->sentient != (sentient_s *)0x0)) {
+      pgVar8 = EntHandle::ent(&pGrenade->parent);
       bVar5 = Sentient_IsEnemyTeam((sentient_s *)this->m_pAI->_padding_,pgVar8->sentient);
       if (bVar5) {
-        GScr_AddEntity(param_1);
+        GScr_AddEntity(pGrenade);
         GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.grenadedanger,1);
       }
     }
-    bVar5 = G_Missile_IsGrenade(param_1);
+    bVar5 = G_Missile_IsGrenade(pGrenade);
     if (bVar5) {
-      G_Missile_PredictGrenadeLandPos(param_1);
-      bVar5 = Grenade_ShouldIgnore(this,param_1,iVar6 != 0);
+      G_Missile_PredictGrenadeLandPos(pGrenade);
+      bVar5 = Grenade_ShouldIgnore(this,pGrenade,iVar6 != 0);
       paVar9 = this->m_pAI;
       if (!bVar5) {
         if ((paVar9->grenade).grenadeEvadeActive != false) {
@@ -2549,7 +2549,8 @@ LAB_140c995bc:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::Projectile_Ping(AIScriptedInterface *this,gentity_s *param_1,vec3_t *param_2)
+AIScriptedInterface::Projectile_Ping
+          (AIScriptedInterface *this,gentity_s *pProjectile,vec3_t *origin)
 
 {
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -2557,12 +2558,12 @@ AIScriptedInterface::Projectile_Ping(AIScriptedInterface *this,gentity_s *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x43f,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (pProjectile == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x440,
                        ASSERT_TYPE_ASSERT,"(pProjectile)","%s");
   }
-  GScr_AddEntity(param_1);
+  GScr_AddEntity(pProjectile);
   GScr_Notify((gentity_s *)this->m_pAI->_padding_,scr_const.projectile_ping,1);
   return;
 }
@@ -2585,29 +2586,29 @@ AIScriptedInterface::Projectile_Ping(AIScriptedInterface *this,gentity_s *param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AIScriptedInterface::GrenadeBounced(gentity_s *param_1,gentity_s *param_2)
+void __cdecl AIScriptedInterface::GrenadeBounced(gentity_s *pGrenade,gentity_s *pHitEnt)
 
 {
   entityType_s eVar1;
   bool bVar2;
   
-  bVar2 = G_Missile_IsGrenade(param_1);
+  bVar2 = G_Missile_IsGrenade(pGrenade);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x449,
                        ASSERT_TYPE_ASSERT,"(G_Missile_IsGrenade( pGrenade ))","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (pHitEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x796,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  eVar1 = (param_2->s).eType;
+  eVar1 = (pHitEnt->s).eType;
   if ((((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) ||
-     ((eVar1 == ET_SCRIPTMOVER && ((param_2->s).un.scriptMoverType == 1)))) {
-    *(undefined8 *)((longlong)&param_1->c + 0x3c) = 0;
-    (param_1->c).mover.angle.pos1.v[2] = 0.0;
-    G_Missile_PredictGrenadeLandPos(param_1);
+     ((eVar1 == ET_SCRIPTMOVER && ((pHitEnt->s).un.scriptMoverType == 1)))) {
+    *(undefined8 *)((longlong)&pGrenade->c + 0x3c) = 0;
+    (pGrenade->c).mover.angle.pos1.v[2] = 0.0;
+    G_Missile_PredictGrenadeLandPos(pGrenade);
   }
   return;
 }
@@ -2658,11 +2659,11 @@ void __thiscall AIScriptedInterface::Grenade_DropIfHeld(AIScriptedInterface *thi
   int iVar2;
   gentity_s *pgVar3;
   gentity_s *pgVar4;
-  scrContext_t *psVar5;
-  Weapon *pWVar6;
+  scrContext_t *scrContext;
+  Weapon *weapon;
   BgMissile *this_00;
-  GWeaponMap *pGVar7;
-  int iVar8;
+  GWeaponMap *weaponMap;
+  int parentEntNum;
   GEntityMissileComponentData local_90;
   GEntityData local_78;
   
@@ -2693,12 +2694,12 @@ void __thiscall AIScriptedInterface::Grenade_DropIfHeld(AIScriptedInterface *thi
           }
           if (((pgVar4->tagInfo->parent->s).eType - ET_AGENT & 0xfffd) == 0) {
             (**(code **)(this->_padding_ + 0x218))(this);
-            psVar5 = ScriptContext_Server();
-            pWVar6 = GScr_Weapon_GetWeapon(psVar5,(this->m_pAI->grenade).grenadeWeapon);
+            scrContext = ScriptContext_Server();
+            weapon = GScr_Weapon_GetWeapon(scrContext,(this->m_pAI->grenade).grenadeWeapon);
             GEntityMissileComponentData::GEntityMissileComponentData(&local_90,pgVar4);
             GEntityData::GEntityData(&local_78,pgVar4,(BgEntityComponentData *)&local_90);
             this_00 = (BgMissile *)GMissile::GetMissileSystem();
-            iVar2 = level.time;
+            iVar2 = ::level.time;
             if (this_00 == (BgMissile *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x468,
@@ -2706,17 +2707,18 @@ void __thiscall AIScriptedInterface::Grenade_DropIfHeld(AIScriptedInterface *thi
             }
             psVar1 = (short *)this->m_pAI->_padding_;
             if (psVar1 == (short *)0x0) {
-              iVar8 = 0x7ff;
+              parentEntNum = 0x7ff;
             }
             else {
-              iVar8 = (int)*psVar1;
+              parentEntNum = (int)*psVar1;
             }
-            pGVar7 = GWeaponMap::GetInstance();
+            weaponMap = GWeaponMap::GetInstance();
             BgMissile::InitGrenadeEntity
-                      (this_00,(BgWeaponMap *)pGVar7,(BgEntityData *)&local_78,iVar8,iVar2);
+                      (this_00,(BgWeaponMap *)weaponMap,(BgEntityData *)&local_78,parentEntNum,iVar2
+                      );
             BgMissile::InitGrenadeMovement
                       (this_00,(BgEntityData *)&local_78,&(pgVar4->r).currentOrigin,&vec3_origin,
-                       pWVar6,true,level.time);
+                       weapon,true,::level.time);
             SV_LinkEntity(pgVar4);
           }
         }
@@ -2798,12 +2800,12 @@ int __thiscall AIScriptedInterface::Grenade_GetFuseEndTime(AIScriptedInterface *
 bool __thiscall AIScriptedInterface::HasGrenadeWeaponSet(AIScriptedInterface *this)
 
 {
-  scrContext_t *psVar1;
-  Weapon *pWVar2;
+  scrContext_t *scrContext;
+  Weapon *pWVar1;
   
-  psVar1 = ScriptContext_Server();
-  pWVar2 = GScr_Weapon_GetWeapon(psVar1,(this->m_pAI->grenade).grenadeWeapon);
-  return pWVar2->weaponIdx != 0;
+  scrContext = ScriptContext_Server();
+  pWVar1 = GScr_Weapon_GetWeapon(scrContext,(this->m_pAI->grenade).grenadeWeapon);
+  return pWVar1->weaponIdx != 0;
 }
 
 
@@ -2824,23 +2826,23 @@ bool __thiscall AIScriptedInterface::HasGrenadeWeaponSet(AIScriptedInterface *th
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl AIScriptedInterface::IsGrenadeInAIHands(gentity_s *param_1)
+int __cdecl AIScriptedInterface::IsGrenadeInAIHands(gentity_s *grenade)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (grenade == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x4c8,
                        ASSERT_TYPE_ASSERT,"(grenade)","%s");
   }
-  if (param_1->tagInfo == (EntityTagInfo *)0x0) {
+  if (grenade->tagInfo == (EntityTagInfo *)0x0) {
     return 0;
   }
-  if (param_1->tagInfo->parent == (gentity_s *)0x0) {
+  if (grenade->tagInfo->parent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x4cc,
                        ASSERT_TYPE_ASSERT,"(grenade->tagInfo->parent)","%s");
   }
-  return (int)(((param_1->tagInfo->parent->s).eType - ET_AGENT & 0xfffd) == 0);
+  return (int)(((grenade->tagInfo->parent->s).eType - ET_AGENT & 0xfffd) == 0);
 }
 
 
@@ -2930,11 +2932,11 @@ bool __thiscall AIScriptedInterface::HasGrenadeValid(AIScriptedInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AIScriptedInterface::DissociateGrenade(gentity_s *param_1)
+void __cdecl AIScriptedInterface::DissociateGrenade(gentity_s *grenade)
 
 {
-  EntHandleDissociate(param_1);
-  EntHandle::setEnt(&param_1->grenadeActivator,(gentity_s *)0x0);
+  EntHandleDissociate(grenade);
+  EntHandle::setEnt(&grenade->grenadeActivator,(gentity_s *)0x0);
   return;
 }
 
@@ -2968,7 +2970,8 @@ void __cdecl AIScriptedInterface::DissociateGrenade(gentity_s *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CheckGrenadeThrowPos(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CheckGrenadeThrowPos
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   ai_scripted_t *paVar1;
@@ -3003,22 +3006,22 @@ AIScriptedInterface::OnScrCmd_CheckGrenadeThrowPos(AIScriptedInterface *this,scr
   local_d8.v[0] = *(float *)(lVar5 + 0x130);
   local_d8.v[1] = *(float *)(lVar5 + 0x134);
   local_d8.v[2] = *(float *)(lVar5 + 0x138);
-  Scr_GetVector(param_1,0,&local_cc);
-  Scr_GetVector(param_1,1,&local_c0);
-  local_ac = Scr_GetInt(param_1,2);
+  Scr_GetVector(scrContext,0,&local_cc);
+  Scr_GetVector(scrContext,1,&local_c0);
+  local_ac = Scr_GetInt(scrContext,2);
   local_b4 = 0;
   local_b0 = 0;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   iVar3 = uVar2 - 3;
   if (3 < iVar3) {
-    Scr_Error(COM_ERR_3324,param_1,"Too many grenade throw methods\n");
+    Scr_Error(COM_ERR_3324,scrContext,"Too many grenade throw methods\n");
     iVar3 = 4;
   }
   iVar6 = 0;
   if (0 < iVar3) {
     lVar5 = 0;
     do {
-      sVar4 = Scr_GetConstString(param_1,iVar6 + 3);
+      sVar4 = Scr_GetConstString(scrContext,iVar6 + 3);
       asStack_a8[lVar5] = sVar4;
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 1;
@@ -3045,7 +3048,7 @@ LAB_140c9b02f:
                      &(paVar1->grenade).vGrenadeTossVel);
   (this->m_pAI->grenade).bGrenadeTossValid = iVar3 == 1;
   if ((this->m_pAI->grenade).bGrenadeTossValid != false) {
-    Scr_AddVector(param_1,(this->m_pAI->grenade).vGrenadeTossVel.v);
+    Scr_AddVector(scrContext,(this->m_pAI->grenade).vGrenadeTossVel.v);
   }
   return;
 }
@@ -3091,7 +3094,7 @@ LAB_140c9b02f:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CheckGrenadeThrow(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CheckGrenadeThrow(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -3099,9 +3102,9 @@ AIScriptedInterface::OnScrCmd_CheckGrenadeThrow(AIScriptedInterface *this,scrCon
   scr_string_t sVar3;
   longlong lVar4;
   sentient_s *psVar5;
-  Weapon *pWVar6;
-  WeaponDef *pWVar7;
-  int iVar8;
+  Weapon *r_weapon;
+  WeaponDef *pWVar6;
+  int iVar7;
   undefined1 auStackY_98 [32];
   vec3_t local_68;
   vec3_t local_5c;
@@ -3128,49 +3131,49 @@ AIScriptedInterface::OnScrCmd_CheckGrenadeThrow(AIScriptedInterface *this,scrCon
   if ((this->m_pAI->weaponInfo).grenadeAmmo == '\0') {
     return;
   }
-  pWVar6 = GScr_Weapon_GetWeapon(param_1,(this->m_pAI->grenade).grenadeWeapon);
-  if (pWVar6->weaponIdx == 0) {
+  r_weapon = GScr_Weapon_GetWeapon(scrContext,(this->m_pAI->grenade).grenadeWeapon);
+  if (r_weapon->weaponIdx == 0) {
     local_3c = 0;
   }
   else {
-    pWVar7 = BG_WeaponDef(pWVar6,false);
-    local_3c = (uint)(pWVar7->stickiness == WEAPSTICKINESS_NONE);
+    pWVar6 = BG_WeaponDef(r_weapon,false);
+    local_3c = (uint)(pWVar6->stickiness == WEAPSTICKINESS_NONE);
   }
   lVar4 = this->m_pAI->_padding_;
   local_68.v[0] = *(float *)(lVar4 + 0x130);
   local_68.v[1] = *(float *)(lVar4 + 0x134);
   local_68.v[2] = *(float *)(lVar4 + 0x138);
-  Scr_GetVector(param_1,0,&local_5c);
+  Scr_GetVector(scrContext,0,&local_5c);
   local_40 = 0;
   local_50 = 0;
   local_4c = 0;
   local_48 = 0;
-  local_44 = Scr_GetFloat(param_1,1);
-  uVar1 = Scr_GetNumParam(param_1);
+  local_44 = Scr_GetFloat(scrContext,1);
+  uVar1 = Scr_GetNumParam(scrContext);
   iVar2 = uVar1 - 2;
   if (3 < iVar2) {
-    Scr_Error(COM_ERR_3324,param_1,"Too many grenade throw methods\n");
+    Scr_Error(COM_ERR_3324,scrContext,"Too many grenade throw methods\n");
     iVar2 = 4;
   }
-  iVar8 = 0;
+  iVar7 = 0;
   if (0 < iVar2) {
     lVar4 = 0;
     do {
-      sVar3 = Scr_GetConstString(param_1,iVar8 + 2);
+      sVar3 = Scr_GetConstString(scrContext,iVar7 + 2);
       asStack_38[lVar4] = sVar3;
-      iVar8 = iVar8 + 1;
+      iVar7 = iVar7 + 1;
       lVar4 = lVar4 + 1;
     } while (lVar4 < iVar2);
-    if (3 < iVar8) goto LAB_140c9adcc;
+    if (3 < iVar7) goto LAB_140c9adcc;
   }
-  asStack_38[iVar8] = 0;
+  asStack_38[iVar7] = 0;
 LAB_140c9adcc:
   iVar2 = Grenade_CheckToss(this,(AIGrenadeCheckInfo *)&local_68._s_1,
                             &(this->m_pAI->grenade).vGrenadeTossPos,
                             &(this->m_pAI->grenade).vGrenadeTossVel);
   (this->m_pAI->grenade).bGrenadeTossValid = iVar2 == 1;
   if ((this->m_pAI->grenade).bGrenadeTossValid != false) {
-    Scr_AddVector(param_1,(this->m_pAI->grenade).vGrenadeTossVel.v);
+    Scr_AddVector(scrContext,(this->m_pAI->grenade).vGrenadeTossVel.v);
   }
   return;
 }
@@ -3205,35 +3208,35 @@ LAB_140c9adcc:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_IsGrenadePosSafe(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_IsGrenadePosSafe(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   uint uVar1;
-  int iVar2;
-  longlong lVar3;
-  float fVar4;
-  undefined1 auVar5 [64];
+  int value;
+  longlong lVar2;
+  float radius;
+  undefined1 auVar3 [64];
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  lVar3 = (**(code **)(this->_padding_ + 0x78))();
-  if (lVar3 == 0) {
+  lVar2 = (**(code **)(this->_padding_ + 0x78))();
+  if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x57c,
                        ASSERT_TYPE_ASSERT,"(GetSentient())","%s");
   }
-  auVar5 = ZEXT1264(ZEXT812(0));
+  auVar3 = ZEXT1264(ZEXT812(0));
   GScr_GetEntity(0);
-  Scr_GetVector(param_1,1,&local_38);
-  uVar1 = Scr_GetNumParam(param_1);
-  fVar4 = auVar5._0_4_;
+  Scr_GetVector(scrContext,1,&local_38);
+  uVar1 = Scr_GetNumParam(scrContext);
+  radius = auVar3._0_4_;
   if (2 < uVar1) {
-    fVar4 = Scr_GetFloat(param_1,2);
+    radius = Scr_GetFloat(scrContext,2);
   }
-  iVar2 = Grenade_IsSafeTarget(this,&local_38,fVar4);
-  Scr_AddBool(param_1,iVar2);
+  value = Grenade_IsSafeTarget(this,&local_38,radius);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -3265,26 +3268,26 @@ AIScriptedInterface::OnScrCmd_IsGrenadePosSafe(AIScriptedInterface *this,scrCont
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_ThrowGrenade(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_ThrowGrenade(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  scrContext_t *psVar1;
-  Weapon *pWVar2;
-  longlong lVar3;
-  char *pcVar4;
-  gentity_s *pgVar5;
+  scrContext_t *scrContext_00;
+  Weapon *pWVar1;
+  longlong lVar2;
+  char *error;
+  gentity_s *ent;
   
-  psVar1 = ScriptContext_Server();
-  pWVar2 = GScr_Weapon_GetWeapon(psVar1,(this->m_pAI->grenade).grenadeWeapon);
-  if (pWVar2->weaponIdx == 0) {
-    lVar3 = (**(code **)(this->_padding_ + 0x70))(this);
-    SL_ConvertToString(*(scr_string_t *)(lVar3 + 0x17c));
-    pcVar4 = va("Actor [%s] doesn\'t have a grenade weapon set.");
-    Scr_Error(COM_ERR_3884,param_1,pcVar4);
+  scrContext_00 = ScriptContext_Server();
+  pWVar1 = GScr_Weapon_GetWeapon(scrContext_00,(this->m_pAI->grenade).grenadeWeapon);
+  if (pWVar1->weaponIdx == 0) {
+    lVar2 = (**(code **)(this->_padding_ + 0x70))(this);
+    SL_ConvertToString(*(scr_string_t *)(lVar2 + 0x17c));
+    error = ::va("Actor [%s] doesn\'t have a grenade weapon set.");
+    Scr_Error(COM_ERR_3884,scrContext,error);
   }
-  pgVar5 = Grenade_Throw(this);
-  if (pgVar5 != (gentity_s *)0x0) {
-    GScr_AddEntity(pgVar5);
+  ent = Grenade_Throw(this);
+  if (ent != (gentity_s *)0x0) {
+    GScr_AddEntity(ent);
   }
   return;
 }
@@ -3317,7 +3320,7 @@ AIScriptedInterface::OnScrCmd_ThrowGrenade(AIScriptedInterface *this,scrContext_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_PickUpGrenade(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_PickUpGrenade(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
@@ -3362,12 +3365,12 @@ AIScriptedInterface::OnScrCmd_PickUpGrenade(AIScriptedInterface *this,scrContext
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CheckGrenadeLaunch(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CheckGrenadeLaunch(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
-  sentient_s *psVar2;
-  longlong lVar3;
+  sentient_s *self;
+  longlong lVar2;
   undefined1 auStackY_98 [32];
   vec3_t local_68;
   vec3_t local_58;
@@ -3377,18 +3380,18 @@ AIScriptedInterface::OnScrCmd_CheckGrenadeLaunch(AIScriptedInterface *this,scrCo
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
-  psVar2 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-  if (psVar2 != (sentient_s *)0x0) {
-    Scr_GetVector(param_1,0,&local_38);
-    Sentient_GetOrigin(psVar2,&local_58);
-    Sentient_GetVelocity(psVar2,&local_68);
+  self = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+  if (self != (sentient_s *)0x0) {
+    Scr_GetVector(scrContext,0,&local_38);
+    Sentient_GetOrigin(self,&local_58);
+    Sentient_GetVelocity(self,&local_68);
     local_48.v[0] = local_58.v[0] + local_68.v[0];
     local_48.v[1] = local_68.v[1] + local_58.v[1];
     local_48.v[2] = local_68.v[2] + local_58.v[2];
-    lVar3 = (**(code **)(this->_padding_ + 0x70))(this);
-    bVar1 = Grenade_CheckLaunch(this,(vec3_t *)(lVar3 + 0x130),&local_38,&local_48,&local_28);
+    lVar2 = (**(code **)(this->_padding_ + 0x70))(this);
+    bVar1 = Grenade_CheckLaunch(this,(vec3_t *)(lVar2 + 0x130),&local_38,&local_48,&local_28);
     if (bVar1) {
-      Scr_AddVector(param_1,local_28.v);
+      Scr_AddVector(scrContext,local_28.v);
     }
   }
   return;
@@ -3424,7 +3427,8 @@ AIScriptedInterface::OnScrCmd_CheckGrenadeLaunch(AIScriptedInterface *this,scrCo
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_CheckGrenadeLaunchPos(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_CheckGrenadeLaunchPos
+          (AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -3442,11 +3446,11 @@ AIScriptedInterface::OnScrCmd_CheckGrenadeLaunchPos(AIScriptedInterface *this,sc
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_grenade.cpp",0x5ea,
                        ASSERT_TYPE_ASSERT,"(ent->sentient)","%s");
   }
-  Scr_GetVector(param_1,0,&local_38);
-  Scr_GetVector(param_1,1,&local_48);
+  Scr_GetVector(scrContext,0,&local_38);
+  Scr_GetVector(scrContext,1,&local_48);
   bVar1 = Grenade_CheckLaunch(this,(vec3_t *)(lVar2 + 0x130),&local_38,&local_48,&local_28);
   if (bVar1) {
-    Scr_AddVector(param_1,local_28.v);
+    Scr_AddVector(scrContext,local_28.v);
   }
   return;
 }
@@ -3492,65 +3496,65 @@ AIScriptedInterface::OnScrCmd_CheckGrenadeLaunchPos(AIScriptedInterface *this,sc
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_MagicGrenade(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_MagicGrenade(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  bool bVar1;
-  uint uVar2;
-  int iVar3;
-  gentity_s *pgVar4;
-  Weapon *pWVar5;
-  char *pcVar6;
-  WeaponDef *pWVar7;
-  int iVar8;
-  float fVar9;
+  bool isAlternate;
+  uint uVar1;
+  int shouldThrow;
+  gentity_s *pgVar2;
+  Weapon *r_weapon;
+  char *error;
+  WeaponDef *pWVar3;
+  int grenadeTime;
+  float fVar4;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  pgVar4 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  uVar2 = Scr_GetNumParam(param_1);
-  if (1 < uVar2) {
-    uVar2 = Scr_GetNumParam(param_1);
-    if (uVar2 < 5) goto LAB_140c9b3e2;
+  pgVar2 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  uVar1 = Scr_GetNumParam(scrContext);
+  if (1 < uVar1) {
+    uVar1 = Scr_GetNumParam(scrContext);
+    if (uVar1 < 5) goto LAB_140c9b3e2;
   }
-  Scr_Error(COM_ERR_3907,param_1,
+  Scr_Error(COM_ERR_3907,scrContext,
             "<ai> MagicGrenade <origin> <target position> [time to blow (seconds)] [should throw].\n"
            );
 LAB_140c9b3e2:
-  Scr_GetVector(param_1,0,&local_48);
-  iVar3 = 1;
-  Scr_GetVector(param_1,1,&local_58);
-  uVar2 = Scr_GetNumParam(param_1);
-  if (uVar2 < 3) {
-    iVar8 = 5000;
+  Scr_GetVector(scrContext,0,&local_48);
+  shouldThrow = 1;
+  Scr_GetVector(scrContext,1,&local_58);
+  uVar1 = Scr_GetNumParam(scrContext);
+  if (uVar1 < 3) {
+    grenadeTime = 5000;
   }
   else {
-    fVar9 = Scr_GetFloat(param_1,2);
-    iVar8 = (int)(fVar9 * 1000.0);
+    fVar4 = Scr_GetFloat(scrContext,2);
+    grenadeTime = (int)(fVar4 * 1000.0);
   }
-  uVar2 = Scr_GetNumParam(param_1);
-  if (uVar2 == 4) {
-    iVar3 = Scr_GetInt(param_1,3);
+  uVar1 = Scr_GetNumParam(scrContext);
+  if (uVar1 == 4) {
+    shouldThrow = Scr_GetInt(scrContext,3);
   }
-  pWVar5 = GScr_Weapon_GetWeapon(param_1,(this->m_pAI->grenade).grenadeWeapon);
-  bVar1 = GScr_Weapon_IsAlternate(param_1,(this->m_pAI->grenade).grenadeWeapon);
-  if (pWVar5->weaponIdx == 0) {
-    SL_ConvertToString(pgVar4->classname);
-    pcVar6 = va("Actor [%s] doesn\'t have a grenade weapon set.");
-    Scr_Error(COM_ERR_3908,param_1,pcVar6);
+  r_weapon = GScr_Weapon_GetWeapon(scrContext,(this->m_pAI->grenade).grenadeWeapon);
+  isAlternate = GScr_Weapon_IsAlternate(scrContext,(this->m_pAI->grenade).grenadeWeapon);
+  if (r_weapon->weaponIdx == 0) {
+    SL_ConvertToString(pgVar2->classname);
+    error = ::va("Actor [%s] doesn\'t have a grenade weapon set.");
+    Scr_Error(COM_ERR_3908,scrContext,error);
   }
-  pWVar7 = BG_WeaponDef(pWVar5,bVar1);
-  pgVar4 = MagicGrenade_Internal
-                     (pgVar4,(ai_common_t *)this->m_pAI,&local_48,&local_58,pWVar5,iVar8,iVar3,
-                      pWVar7->stickiness != WEAPSTICKINESS_NONE);
-  if (pgVar4 == (gentity_s *)0x0) {
-    Scr_AddUndefined(param_1);
+  pWVar3 = BG_WeaponDef(r_weapon,isAlternate);
+  pgVar2 = MagicGrenade_Internal
+                     (pgVar2,(ai_common_t *)this->m_pAI,&local_48,&local_58,r_weapon,grenadeTime,
+                      shouldThrow,pWVar3->stickiness != WEAPSTICKINESS_NONE);
+  if (pgVar2 == (gentity_s *)0x0) {
+    Scr_AddUndefined(scrContext);
   }
   else {
-    GScr_AddEntity(pgVar4);
+    GScr_AddEntity(pgVar2);
   }
   return;
 }
@@ -3597,52 +3601,52 @@ LAB_140c9b3e2:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_MagicGrenadeManual(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_MagicGrenadeManual(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
-  bool bVar1;
-  uint uVar2;
-  gentity_s *pgVar3;
-  Weapon *pWVar4;
-  char *pcVar5;
-  int iVar6;
-  float fVar7;
+  bool isAlternate;
+  uint uVar1;
+  gentity_s *pgVar2;
+  Weapon *r_grenadeWeapon;
+  char *error;
+  int fuseTime;
+  float fVar3;
   undefined1 auStackY_98 [32];
   vec3_t local_48;
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  pgVar3 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  uVar2 = Scr_GetNumParam(param_1);
-  if (uVar2 != 2) {
-    uVar2 = Scr_GetNumParam(param_1);
-    if (uVar2 != 3) {
-      Scr_Error(COM_ERR_3909,param_1,
+  pgVar2 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  uVar1 = Scr_GetNumParam(scrContext);
+  if (uVar1 != 2) {
+    uVar1 = Scr_GetNumParam(scrContext);
+    if (uVar1 != 3) {
+      Scr_Error(COM_ERR_3909,scrContext,
                 "<actor> MagicGrenadeManual <origin> <velocity> [time To Blow (seconds)].\n");
     }
   }
-  Scr_GetVector(param_1,0,&local_38);
-  Scr_GetVector(param_1,1,&local_48);
-  uVar2 = Scr_GetNumParam(param_1);
-  if (uVar2 == 3) {
-    fVar7 = Scr_GetFloat(param_1,2);
-    iVar6 = (int)(fVar7 * 1000.0);
+  Scr_GetVector(scrContext,0,&local_38);
+  Scr_GetVector(scrContext,1,&local_48);
+  uVar1 = Scr_GetNumParam(scrContext);
+  if (uVar1 == 3) {
+    fVar3 = Scr_GetFloat(scrContext,2);
+    fuseTime = (int)(fVar3 * 1000.0);
   }
   else {
-    iVar6 = 5000;
+    fuseTime = 5000;
   }
-  pWVar4 = GScr_Weapon_GetWeapon(param_1,(this->m_pAI->grenade).grenadeWeapon);
-  bVar1 = GScr_Weapon_IsAlternate(param_1,(this->m_pAI->grenade).grenadeWeapon);
-  if (pWVar4->weaponIdx == 0) {
-    SL_ConvertToString(pgVar3->classname);
-    pcVar5 = va("AI [%s] doesn\'t have a grenade weapon set.");
-    Scr_Error(COM_ERR_3910,param_1,pcVar5);
+  r_grenadeWeapon = GScr_Weapon_GetWeapon(scrContext,(this->m_pAI->grenade).grenadeWeapon);
+  isAlternate = GScr_Weapon_IsAlternate(scrContext,(this->m_pAI->grenade).grenadeWeapon);
+  if (r_grenadeWeapon->weaponIdx == 0) {
+    SL_ConvertToString(pgVar2->classname);
+    error = ::va("AI [%s] doesn\'t have a grenade weapon set.");
+    Scr_Error(COM_ERR_3910,scrContext,error);
   }
-  pgVar3 = G_Missile_FireGrenade
-                     (pgVar3,&local_38,&local_48,pWVar4,bVar1,WEAPON_HAND_DEFAULT,1,iVar6,true,
-                      level.time);
-  GScr_AddEntity(pgVar3);
+  pgVar2 = G_Missile_FireGrenade
+                     (pgVar2,&local_38,&local_48,r_grenadeWeapon,isAlternate,WEAPON_HAND_DEFAULT,1,
+                      fuseTime,true,::level.time);
+  GScr_AddEntity(pgVar2);
   return;
 }
 
@@ -3674,17 +3678,17 @@ AIScriptedInterface::OnScrCmd_MagicGrenadeManual(AIScriptedInterface *this,scrCo
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::OnScrCmd_GetGrenadeTossVel(AIScriptedInterface *this,scrContext_t *param_1)
+AIScriptedInterface::OnScrCmd_GetGrenadeTossVel(AIScriptedInterface *this,scrContext_t *scrContext)
 
 {
   int iVar1;
   
   iVar1 = EntHandle::isDefined(&(this->m_pAI->grenade).pGrenade);
   if ((iVar1 == 0) && ((this->m_pAI->grenade).bGrenadeTossValid == false)) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
-  Scr_AddVector(param_1,(this->m_pAI->grenade).vGrenadeTossVel.v);
+  Scr_AddVector(scrContext,(this->m_pAI->grenade).vGrenadeTossVel.v);
   return;
 }
 

@@ -2,37 +2,37 @@
 
 // 143594820  getNewEncryptionKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoutils.cpp:24)
 
-void __cdecl bdCryptoUtils::getNewEncryptionKey(uchar *param_1)
+void __cdecl bdCryptoUtils::getNewEncryptionKey(uchar *aesKey)
 
 {
   bdTrulyRandomImpl *this;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  param_1[8] = '\0';
-  param_1[9] = '\0';
-  param_1[10] = '\0';
-  param_1[0xb] = '\0';
-  param_1[0xc] = '\0';
-  param_1[0xd] = '\0';
-  param_1[0xe] = '\0';
-  param_1[0xf] = '\0';
-  param_1[0x10] = '\0';
-  param_1[0x11] = '\0';
-  param_1[0x12] = '\0';
-  param_1[0x13] = '\0';
-  param_1[0x14] = '\0';
-  param_1[0x15] = '\0';
-  param_1[0x16] = '\0';
-  param_1[0x17] = '\0';
+  aesKey[0] = '\0';
+  aesKey[1] = '\0';
+  aesKey[2] = '\0';
+  aesKey[3] = '\0';
+  aesKey[4] = '\0';
+  aesKey[5] = '\0';
+  aesKey[6] = '\0';
+  aesKey[7] = '\0';
+  aesKey[8] = '\0';
+  aesKey[9] = '\0';
+  aesKey[10] = '\0';
+  aesKey[0xb] = '\0';
+  aesKey[0xc] = '\0';
+  aesKey[0xd] = '\0';
+  aesKey[0xe] = '\0';
+  aesKey[0xf] = '\0';
+  aesKey[0x10] = '\0';
+  aesKey[0x11] = '\0';
+  aesKey[0x12] = '\0';
+  aesKey[0x13] = '\0';
+  aesKey[0x14] = '\0';
+  aesKey[0x15] = '\0';
+  aesKey[0x16] = '\0';
+  aesKey[0x17] = '\0';
   this = bdSingleton<bdTrulyRandomImpl>::getInstance();
-  bdTrulyRandomImpl::getRandomUByte8(this,param_1,0x18);
+  bdTrulyRandomImpl::getRandomUByte8(this,aesKey,0x18);
   return;
 }
 
@@ -53,10 +53,10 @@ uint __cdecl bdCryptoUtils::getNewIVSeed(void)
 
 // 143594050  calculateInitialVector  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoutils.cpp:36)
 
-void __cdecl bdCryptoUtils::calculateInitialVector(uint param_1,uchar *param_2)
+void __cdecl bdCryptoUtils::calculateInitialVector(uint seed,uchar *iv)
 
 {
-  bool bVar1;
+  bool expr;
   uint local_res18 [2];
   uint local_res20 [2];
   bdHashTiger192 local_20;
@@ -66,12 +66,12 @@ void __cdecl bdCryptoUtils::calculateInitialVector(uint param_1,uchar *param_2)
   bdHandleAssert(true,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  local_res20[0] = param_1;
+  local_res20[0] = seed;
   bdHandleAssert(true,"success",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::calculateInitialVector",0x2c,"Failed to serialize ivseed.");
-  bVar1 = bdHashTiger192::hash(&local_20,(uchar *)local_res20,4,param_2,local_res18);
-  bdHandleAssert(bVar1,"success",
+  expr = bdHashTiger192::hash(&local_20,(uchar *)local_res20,4,iv,local_res18);
+  bdHandleAssert(expr,"success",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::calculateInitialVector",0x2e,"Hash function failed.");
   bdHashTiger192::~bdHashTiger192(&local_20);
@@ -81,21 +81,20 @@ void __cdecl bdCryptoUtils::calculateInitialVector(uint param_1,uchar *param_2)
 
 // 143594510  encrypt  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoutils.cpp:54)
 
-bool __cdecl
-bdCryptoUtils::encrypt(void *param_1,void *param_2,void *param_3,void *param_4,uint param_5)
+bool __cdecl bdCryptoUtils::encrypt(void *key,void *initialVector,void *source,void *dest,uint size)
 
 {
   bool bVar1;
   bdCypher3Des local_40;
   
-  bdHandleAssert((param_5 & 7) == 0,"BD_IS_MULTIPLE_OF_M(size, BD_3DES_BLOCK_SIZE)",
+  bdHandleAssert((size & 7) == 0,"BD_IS_MULTIPLE_OF_M(size, BD_3DES_BLOCK_SIZE)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::encrypt",0x38,
                  "Source data length must be a multiple of 8 for 3DES");
-  if ((param_5 & 7) == 0) {
+  if ((size & 7) == 0) {
     bdCypher3Des::bdCypher3Des(&local_40);
-    bdCypher3Des::init(&local_40,param_1,0x18);
-    bVar1 = bdCypher3Des::encrypt(&local_40,param_2,param_3,param_4,param_5);
+    bdCypher3Des::init(&local_40,key,0x18);
+    bVar1 = bdCypher3Des::encrypt(&local_40,initialVector,source,dest,size);
     bdCypher3Des::~bdCypher3Des(&local_40);
   }
   else {
@@ -111,31 +110,30 @@ bdCryptoUtils::encrypt(void *param_1,void *param_2,void *param_3,void *param_4,u
 
 // 143594030  bdMemset  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformmemory/bdplatformmemory.inl:69)
 
-void * __cdecl bdMemset(void *param_1,int param_2,ulong64 param_3)
+void * __cdecl bdMemset(void *s,int c,ulong64 len)
 
 {
-  memset(param_1,param_2,param_3);
-  return param_1;
+  memset(s,c,len);
+  return s;
 }
 
 
 // 143594200  decrypt  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoutils.cpp:82)
 
-bool __cdecl
-bdCryptoUtils::decrypt(void *param_1,void *param_2,void *param_3,void *param_4,uint param_5)
+bool __cdecl bdCryptoUtils::decrypt(void *key,void *initialVector,void *source,void *dest,uint size)
 
 {
   bool bVar1;
   bdCypher3Des local_40;
   
-  bdHandleAssert((param_5 & 7) == 0,"BD_IS_MULTIPLE_OF_M(size, BD_3DES_BLOCK_SIZE)",
+  bdHandleAssert((size & 7) == 0,"BD_IS_MULTIPLE_OF_M(size, BD_3DES_BLOCK_SIZE)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::decrypt",0x54,
                  "Source data length must be a multiple of 8 for 3DES");
-  if ((param_5 & 7) == 0) {
+  if ((size & 7) == 0) {
     bdCypher3Des::bdCypher3Des(&local_40);
-    bdCypher3Des::init(&local_40,param_1,0x18);
-    bVar1 = bdCypher3Des::decrypt(&local_40,param_2,param_3,param_4,param_5);
+    bdCypher3Des::init(&local_40,key,0x18);
+    bVar1 = bdCypher3Des::decrypt(&local_40,initialVector,source,dest,size);
     bdCypher3Des::~bdCypher3Des(&local_40);
   }
   else {
@@ -153,19 +151,19 @@ bdCryptoUtils::decrypt(void *param_1,void *param_2,void *param_3,void *param_4,u
 
 bool __cdecl
 bdCryptoUtils::encryptAES
-          (void *param_1,void *param_2,void *param_3,void *param_4,uint param_5,uint param_6)
+          (void *key,void *initialVector,void *source,void *dest,uint size,uint keySize)
 
 {
   bool bVar1;
   bdCypherAES local_50;
   
-  bdHandleAssert((param_5 & 0xf) == 0,"BD_IS_MULTIPLE_OF_M(size, BD_AES_BLOCK_SIZE)",
+  bdHandleAssert((size & 0xf) == 0,"BD_IS_MULTIPLE_OF_M(size, BD_AES_BLOCK_SIZE)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::encryptAES",0x71,
                  "Source data length must be a multiple of 16 for AES");
-  if ((param_5 & 0xf) == 0) {
+  if ((size & 0xf) == 0) {
     bdCypherAES::bdCypherAES(&local_50);
-    if (((param_6 - 0x10 & 0xffffffe7) == 0) && (param_6 != 0x28)) {
+    if (((keySize - 0x10 & 0xffffffe7) == 0) && (keySize != 0x28)) {
       bVar1 = true;
     }
     else {
@@ -177,8 +175,8 @@ bdCryptoUtils::encryptAES
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                    ,"bdCryptoUtils::encryptAES",0x77,
                    "Cannot encryptAES with key of size[%u] (Key must be 16, 24 or 32 bytes)");
-    bdCypherAES::init(&local_50,param_1,param_6);
-    bVar1 = bdCypherAES::encrypt(&local_50,param_2,param_3,param_4,param_5);
+    bdCypherAES::init(&local_50,key,keySize);
+    bVar1 = bdCypherAES::encrypt(&local_50,initialVector,source,dest,size);
     bdCypherAES::~bdCypherAES(&local_50);
   }
   else {
@@ -196,19 +194,19 @@ bdCryptoUtils::encryptAES
 
 bool __cdecl
 bdCryptoUtils::decryptAES
-          (void *param_1,void *param_2,void *param_3,void *param_4,uint param_5,uint param_6)
+          (void *key,void *initialVector,void *source,void *dest,uint size,uint keySize)
 
 {
   bool bVar1;
   bdCypherAES local_50;
   
-  bdHandleAssert((param_5 & 0xf) == 0,"BD_IS_MULTIPLE_OF_M(size, BD_AES_BLOCK_SIZE)",
+  bdHandleAssert((size & 0xf) == 0,"BD_IS_MULTIPLE_OF_M(size, BD_AES_BLOCK_SIZE)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::decryptAES",0x8d,
                  "Source data length must be a multiple of 16 for AES");
-  if ((param_5 & 0xf) == 0) {
+  if ((size & 0xf) == 0) {
     bdCypherAES::bdCypherAES(&local_50);
-    if (((param_6 - 0x10 & 0xffffffe7) == 0) && (param_6 != 0x28)) {
+    if (((keySize - 0x10 & 0xffffffe7) == 0) && (keySize != 0x28)) {
       bVar1 = true;
     }
     else {
@@ -220,8 +218,8 @@ bdCryptoUtils::decryptAES
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                    ,"bdCryptoUtils::decryptAES",0x93,
                    "Cannot decryptAES with key of size[%u] (Key must be 16, 24 or 32 bytes)");
-    bdCypherAES::init(&local_50,param_1,param_6);
-    bVar1 = bdCypherAES::decrypt(&local_50,param_2,param_3,param_4,param_5);
+    bdCypherAES::init(&local_50,key,keySize);
+    bVar1 = bdCypherAES::decrypt(&local_50,initialVector,source,dest,size);
     bdCypherAES::~bdCypherAES(&local_50);
   }
   else {
@@ -237,7 +235,7 @@ bdCryptoUtils::decryptAES
 
 // 1435941B0  constTimeCompare  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoutils.cpp:164)
 
-bool __cdecl bdCryptoUtils::constTimeCompare(uchar *param_1,uchar *param_2,ulong64 param_3)
+bool __cdecl bdCryptoUtils::constTimeCompare(uchar *buffer1,uchar *buffer2,ulong64 size)
 
 {
   byte *pbVar1;
@@ -247,13 +245,13 @@ bool __cdecl bdCryptoUtils::constTimeCompare(uchar *param_1,uchar *param_2,ulong
   
   bVar4 = 0;
   uVar3 = 0;
-  if (param_3 != 0) {
+  if (size != 0) {
     do {
-      pbVar1 = param_1 + uVar3;
-      pbVar2 = param_2 + uVar3;
+      pbVar1 = buffer1 + uVar3;
+      pbVar2 = buffer2 + uVar3;
       uVar3 = uVar3 + 1;
       bVar4 = bVar4 | *pbVar1 ^ *pbVar2;
-    } while (uVar3 < param_3);
+    } while (uVar3 < size);
   }
   return bVar4 == 0;
 }
@@ -261,10 +259,10 @@ bool __cdecl bdCryptoUtils::constTimeCompare(uchar *param_1,uchar *param_2,ulong
 
 // 1435951F0  zeroBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptoutils.cpp:177)
 
-void __cdecl bdCryptoUtils::zeroBuffer(void *param_1,ulong64 param_2)
+void __cdecl bdCryptoUtils::zeroBuffer(void *buffer,ulong64 size)
 
 {
-  bdMemset(param_1,0,param_2);
+  bdMemset(buffer,0,size);
   return;
 }
 
@@ -273,7 +271,7 @@ void __cdecl bdCryptoUtils::zeroBuffer(void *param_1,ulong64 param_2)
 
 bool __cdecl
 bdCryptoUtils::hkdfExtractSHA1
-          (uchar (*param_1) [20],uchar *param_2,uint param_3,uchar (*param_4) [20])
+          (uchar (*inSalt) [20],uchar *inIKM,uint inIKMSize,uchar (*outPRK) [20])
 
 {
   bool bVar1;
@@ -282,11 +280,11 @@ bdCryptoUtils::hkdfExtractSHA1
   bdHMacSHA1 local_28;
   
   local_30 = 0xfffffffffffffffe;
-  bdHMacSHA1::bdHMacSHA1(&local_28,*param_1,0x14);
-  bVar1 = bdHMacSHA1::process(&local_28,param_2,param_3);
+  bdHMacSHA1::bdHMacSHA1(&local_28,*inSalt,0x14);
+  bVar1 = bdHMacSHA1::process(&local_28,inIKM,inIKMSize);
   local_38[0] = 0x14;
   if (bVar1) {
-    bVar1 = bdHMacSHA1::getData(&local_28,*param_4,local_38);
+    bVar1 = bdHMacSHA1::getData(&local_28,*outPRK,local_38);
     if (bVar1) {
       bVar1 = true;
       goto LAB_14359505e;
@@ -307,7 +305,7 @@ LAB_14359505e:
 
 bool __cdecl
 bdCryptoUtils::hkdfExtractSHA256
-          (uchar (*param_1) [32],uchar *param_2,uint param_3,uchar (*param_4) [32])
+          (uchar (*inSalt) [32],uchar *inIKM,uint inIKMSize,uchar (*outPRK) [32])
 
 {
   bool bVar1;
@@ -316,11 +314,11 @@ bdCryptoUtils::hkdfExtractSHA256
   bdHMacSHA256 local_28;
   
   local_30 = 0xfffffffffffffffe;
-  bdHMacSHA256::bdHMacSHA256(&local_28,*param_1,0x20);
-  bVar1 = bdHMacSHA256::process(&local_28,param_2,param_3);
+  bdHMacSHA256::bdHMacSHA256(&local_28,*inSalt,0x20);
+  bVar1 = bdHMacSHA256::process(&local_28,inIKM,inIKMSize);
   local_38[0] = 0x20;
   if (bVar1) {
-    bVar1 = bdHMacSHA256::getData(&local_28,*param_4,local_38);
+    bVar1 = bdHMacSHA256::getData(&local_28,*outPRK,local_38);
     if (bVar1) {
       bVar1 = true;
       goto LAB_14359515e;
@@ -344,8 +342,8 @@ LAB_14359515e:
 
 bool __cdecl
 bdCryptoUtils::hkdfExpand
-          (void *param_1,uint param_2,void *param_3,uint param_4,void *param_5,uint param_6,
-          bdHashAlgorithms param_7)
+          (void *inPRK,uint inPRKSize,void *inInfo,uint inInfoSize,void *outBuffer,
+          uint outBufferSize,bdHashAlgorithms hmacAlg)
 
 {
   bool bVar1;
@@ -353,7 +351,7 @@ bdCryptoUtils::hkdfExpand
   char cVar3;
   uint uVar4;
   ulonglong uVar5;
-  uint uVar6;
+  uint writeSize;
   undefined1 auStackY_2c8 [32];
   uint local_288;
   uint local_284;
@@ -370,45 +368,45 @@ bdCryptoUtils::hkdfExpand
   
   local_238 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  local_268 = param_5;
-  local_27c = param_4;
-  local_278 = param_3;
-  local_270 = param_1;
-  bdHandleAssert((param_7 & ~BD_HASH_SHA1) == BD_HASH_SHA256,
+  local_268 = outBuffer;
+  local_27c = inInfoSize;
+  local_278 = inInfo;
+  local_270 = inPRK;
+  bdHandleAssert((hmacAlg & ~BD_HASH_SHA1) == BD_HASH_SHA256,
                  "(hmacAlg == BD_HASH_SHA1 || hmacAlg == BD_HASH_SHA256)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::hkdfExpand",0xe3,"Invalid hash function for HKDF");
   local_280 = 0;
-  bdHandleAssert(8 < param_2,"inPRKSize > 8",
+  bdHandleAssert(8 < inPRKSize,"inPRKSize > 8",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::hkdfExpand",0xe7,"Input PRK too small");
-  if (((param_7 & ~BD_HASH_SHA1) == BD_HASH_SHA256) && (8 < param_2)) {
+  if (((hmacAlg & ~BD_HASH_SHA1) == BD_HASH_SHA256) && (8 < inPRKSize)) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  uVar6 = 0x20;
-  if (param_7 == BD_HASH_SHA1) {
-    uVar6 = 0x14;
+  writeSize = 0x20;
+  if (hmacAlg == BD_HASH_SHA1) {
+    writeSize = 0x14;
   }
-  bdHandleAssert(param_6 < uVar6 * 0xff,"outBufferSize < hmacResultSize * 255",
+  bdHandleAssert(outBufferSize < writeSize * 0xff,"outBufferSize < hmacResultSize * 255",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::hkdfExpand",0xeb,
                  "Asked to produce too many bytes from key expansion.");
-  if ((bVar1) && (param_6 < uVar6 * 0xff)) {
+  if ((bVar1) && (outBufferSize < writeSize * 0xff)) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  uVar4 = param_4 + 1 + uVar6;
+  uVar4 = inInfoSize + 1 + writeSize;
   bdHandleAssert(uVar4 < 400,"inInfoSize + hmacResultSize + 1 < hmacInputMaxSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::hkdfExpand",0xf6,"inInfoSize too big");
   if ((bVar1) && (uVar4 < 400)) {
     local_288 = 0;
-    bVar1 = bdBytePacker::appendBuffer(local_1e8,400,0,&local_288,local_278,param_4);
+    bVar1 = bdBytePacker::appendBuffer(local_1e8,400,0,&local_288,local_278,inInfoSize);
     if (!bVar1) goto LAB_143594ac3;
     uVar5 = (ulonglong)local_288;
     uVar4 = local_288 + 1;
@@ -425,8 +423,8 @@ bdCryptoUtils::hkdfExpand
 LAB_143594ac3:
     bVar1 = false;
   }
-  local_284 = uVar6;
-  bdDynamicHMAC::bdDynamicHMAC(&local_260,param_7,local_270,param_2);
+  local_284 = writeSize;
+  bdDynamicHMAC::bdDynamicHMAC(&local_260,hmacAlg,local_270,inPRKSize);
   if (bVar1) {
     bdHandleAssert(local_260.m_hmac != (bdHMac *)0x0,"(m_hmac != BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
@@ -445,15 +443,16 @@ LAB_143594ac3:
 LAB_143594b88:
     bVar1 = false;
   }
-  bdHandleAssert(local_284 == uVar6,"tmp == hmacResultSize",
+  bdHandleAssert(local_284 == writeSize,"tmp == hmacResultSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::hkdfExpand",0x109,"HMAC output length unexpected?");
-  if ((bVar1) && (local_284 == uVar6)) {
-    uVar4 = uVar6;
-    if (param_6 - local_280 <= uVar6) {
-      uVar4 = param_6 - local_280;
+  if ((bVar1) && (local_284 == writeSize)) {
+    uVar4 = writeSize;
+    if (outBufferSize - local_280 <= writeSize) {
+      uVar4 = outBufferSize - local_280;
     }
-    bVar1 = bdBytePacker::appendBuffer(local_268,param_6,local_280,&local_280,local_228,uVar4);
+    bVar1 = bdBytePacker::appendBuffer(local_268,outBufferSize,local_280,&local_280,local_228,uVar4)
+    ;
     if (bVar1) {
       bVar1 = true;
       goto LAB_143594c07;
@@ -465,15 +464,16 @@ LAB_143594c07:
   if (bVar1 != false) {
     cVar2 = '\x01';
     do {
-      if (param_6 <= local_280) {
+      if (outBufferSize <= local_280) {
         return bVar1;
       }
       cVar2 = cVar2 + '\x01';
       local_288 = 0;
       if (((bVar1 == false) ||
-          (bVar1 = bdBytePacker::appendBuffer(local_1e8,400,0,&local_288,local_228,uVar6), !bVar1))
-         || (bVar1 = bdBytePacker::appendBuffer
-                               (local_1e8,400,local_288,&local_288,local_278,local_27c), !bVar1)) {
+          (bVar1 = bdBytePacker::appendBuffer(local_1e8,400,0,&local_288,local_228,writeSize),
+          !bVar1)) ||
+         (bVar1 = bdBytePacker::appendBuffer(local_1e8,400,local_288,&local_288,local_278,local_27c)
+         , !bVar1)) {
 LAB_143594cf4:
         bVar1 = false;
       }
@@ -489,8 +489,8 @@ LAB_143594cf4:
         local_1e8[uVar5] = cVar2;
         bVar1 = true;
       }
-      local_284 = uVar6;
-      bdDynamicHMAC::bdDynamicHMAC(&local_260,param_7,local_270,param_2);
+      local_284 = writeSize;
+      bdDynamicHMAC::bdDynamicHMAC(&local_260,hmacAlg,local_270,inPRKSize);
       if (bVar1) {
         bdHandleAssert(local_260.m_hmac != (bdHMac *)0x0,"(m_hmac != BD_NULL)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptodynamic.h"
@@ -510,15 +510,16 @@ LAB_143594cf4:
 LAB_143594db9:
         bVar1 = false;
       }
-      bdHandleAssert(local_284 == uVar6,"tmp == hmacResultSize",
+      bdHandleAssert(local_284 == writeSize,"tmp == hmacResultSize",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                      ,"bdCryptoUtils::hkdfExpand",0x124,"HMAC output length unexpected?");
-      if ((bVar1) && (local_284 == uVar6)) {
-        uVar4 = uVar6;
-        if (param_6 - local_280 <= uVar6) {
-          uVar4 = param_6 - local_280;
+      if ((bVar1) && (local_284 == writeSize)) {
+        uVar4 = writeSize;
+        if (outBufferSize - local_280 <= writeSize) {
+          uVar4 = outBufferSize - local_280;
         }
-        bVar1 = bdBytePacker::appendBuffer(local_268,param_6,local_280,&local_280,local_228,uVar4);
+        bVar1 = bdBytePacker::appendBuffer
+                          (local_268,outBufferSize,local_280,&local_280,local_228,uVar4);
         if (!bVar1) goto LAB_143594e36;
         bVar1 = true;
       }
@@ -540,7 +541,8 @@ LAB_143594e36:
 
 bool __cdecl
 bdCryptoUtils::aesKeyWrap
-          (uchar *param_1,uint param_2,uchar *param_3,uint param_4,void *param_5,ulong *param_6)
+          (uchar *inKEK,uint inKEKSize,uchar *inKey,uint inKeySize,void *outWrappedKey,
+          ulong *outWrappedKeySize)
 
 {
   ulonglong uVar1;
@@ -577,10 +579,10 @@ bdCryptoUtils::aesKeyWrap
   
   local_e0[1] = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_128;
-  bdHandleAssert(param_1 != (uchar *)0x0,"ok",
+  bdHandleAssert(inKEK != (uchar *)0x0,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::aesKeyWrap",0x138,"inKEK cannot be NULL");
-  if ((param_1 == (uchar *)0x0) || (param_3 == (uchar *)0x0)) {
+  if ((inKEK == (uchar *)0x0) || (inKey == (uchar *)0x0)) {
     bVar2 = false;
   }
   else {
@@ -589,7 +591,7 @@ bdCryptoUtils::aesKeyWrap
   bdHandleAssert(bVar2,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::aesKeyWrap",0x13a,"inKey cannot be NULL");
-  if ((bVar2 == false) || (param_5 == (void *)0x0)) {
+  if ((bVar2 == false) || (outWrappedKey == (void *)0x0)) {
     bVar2 = false;
   }
   else {
@@ -598,7 +600,7 @@ bdCryptoUtils::aesKeyWrap
   bdHandleAssert(bVar2,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::aesKeyWrap",0x13c,"outWrappedKey buffer cannot be NULL");
-  if (((bVar2 == false) || ((param_2 - 0x10 & 0xffffffe7) != 0)) || (param_2 == 0x28)) {
+  if (((bVar2 == false) || ((inKEKSize - 0x10 & 0xffffffe7) != 0)) || (inKEKSize == 0x28)) {
     bVar2 = false;
   }
   else {
@@ -608,7 +610,7 @@ bdCryptoUtils::aesKeyWrap
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::aesKeyWrap",0x13f,
                  "Invalid AES key Length [%u] (inKEK must be 16, 24 or 32 bytes)");
-  if (((bVar2 == false) || ((param_4 - 0x10 & 0xffffffe7) != 0)) || (param_4 == 0x28)) {
+  if (((bVar2 == false) || ((inKeySize - 0x10 & 0xffffffe7) != 0)) || (inKeySize == 0x28)) {
     bVar2 = false;
   }
   else {
@@ -618,7 +620,7 @@ bdCryptoUtils::aesKeyWrap
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::aesKeyWrap",0x141,
                  "Invalid AES key Length [%u] (inKey must be 16, 24 or 32 bytes)");
-  if ((bVar2 == false) || (*param_6 < param_4 + 8)) {
+  if ((bVar2 == false) || (*outWrappedKeySize < inKeySize + 8)) {
     bVar2 = false;
   }
   else {
@@ -631,7 +633,7 @@ bdCryptoUtils::aesKeyWrap
     local_e8 = 0;
     local_b0 = 0xa6a6a6a6;
     local_ac = 0xa6a6a6a6;
-    bVar2 = bdBytePacker::appendBuffer(local_80 + 0x10,0x20,0,&local_e8,param_3,param_4);
+    bVar2 = bdBytePacker::appendBuffer(local_80 + 0x10,0x20,0,&local_e8,inKey,inKeySize);
     bdCypherAES::bdCypherAES(&local_d0);
     local_80[0] = '\0';
     local_80[1] = '\0';
@@ -649,7 +651,7 @@ bdCryptoUtils::aesKeyWrap
     local_80[0xd] = '\0';
     local_80[0xe] = '\0';
     local_80[0xf] = '\0';
-    if ((bVar2) && (bVar2 = bdCypherAES::init(&local_d0,param_1,param_2), bVar2)) {
+    if ((bVar2) && (bVar2 = bdCypherAES::init(&local_d0,inKEK,inKEKSize), bVar2)) {
       bVar2 = true;
     }
     else {
@@ -659,7 +661,7 @@ bdCryptoUtils::aesKeyWrap
     do {
       local_e4 = 0;
       uVar3 = 0;
-      if (param_4 >> 3 != 0) {
+      if (inKeySize >> 3 != 0) {
         do {
           if ((((bVar2) &&
                (bVar2 = bdBytePacker::appendBuffer(local_90,0x10,0,&local_e8,&local_b0,8), bVar2))
@@ -672,7 +674,7 @@ bdCryptoUtils::aesKeyWrap
           else {
             bVar2 = false;
           }
-          uVar1 = (ulonglong)(uVar4 * (param_4 >> 3) + 1 + uVar3);
+          uVar1 = (ulonglong)(uVar4 * (inKeySize >> 3) + 1 + uVar3);
           local_e0[0] = (uVar1 & 0xff000000) << 8 | (uVar1 & 0xff0000) << 0x18 |
                         (uVar1 & 0xff00) << 0x28 | uVar1 << 0x38;
           if ((bVar2) &&
@@ -697,17 +699,18 @@ bdCryptoUtils::aesKeyWrap
             bVar2 = false;
           }
           uVar3 = uVar3 + 1;
-        } while (uVar3 < param_4 >> 3);
+        } while (uVar3 < inKeySize >> 3);
       }
       uVar4 = uVar4 + 1;
     } while (uVar4 < 6);
-    uVar4 = *param_6;
+    uVar4 = *outWrappedKeySize;
     if (((bVar2) &&
-        (bVar2 = bdBytePacker::appendBuffer(param_5,uVar4,0,&local_e8,&local_b0,8), bVar2)) &&
-       (bVar2 = bdBytePacker::appendBuffer(param_5,uVar4,local_e8,&local_e8,local_80 + 0x10,param_4)
-       , bVar2)) {
+        (bVar2 = bdBytePacker::appendBuffer(outWrappedKey,uVar4,0,&local_e8,&local_b0,8), bVar2)) &&
+       (bVar2 = bdBytePacker::appendBuffer
+                          (outWrappedKey,uVar4,local_e8,&local_e8,local_80 + 0x10,inKeySize), bVar2)
+       ) {
       bVar2 = true;
-      *param_6 = local_e8;
+      *outWrappedKeySize = local_e8;
     }
     else {
       bVar2 = false;
@@ -731,7 +734,8 @@ bdCryptoUtils::aesKeyWrap
 
 bool __cdecl
 bdCryptoUtils::aesKeyUnwrap
-          (uchar *param_1,uint param_2,uchar *param_3,uint param_4,void *param_5,ulong *param_6)
+          (uchar *inKEK,uint inKEKSize,uchar *inWrappedKey,uint inWrappedKeySize,void *outKey,
+          ulong *outKeySize)
 
 {
   bool bVar1;
@@ -739,7 +743,7 @@ bdCryptoUtils::aesKeyUnwrap
   ulonglong uVar3;
   uint uVar4;
   int iVar5;
-  uint uVar6;
+  uint writeSize;
   undefined1 auStackY_138 [32];
   uint local_f8;
   uint local_f4;
@@ -780,11 +784,11 @@ bdCryptoUtils::aesKeyUnwrap
   
   local_e0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_e8 = param_5;
-  bdHandleAssert(param_1 != (uchar *)0x0,"ok",
+  local_e8 = outKey;
+  bdHandleAssert(inKEK != (uchar *)0x0,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::aesKeyUnwrap",0x194,"inKEK cannot be NULL");
-  if ((param_1 == (uchar *)0x0) || (param_3 == (uchar *)0x0)) {
+  if ((inKEK == (uchar *)0x0) || (inWrappedKey == (uchar *)0x0)) {
     bVar2 = false;
   }
   else {
@@ -793,16 +797,16 @@ bdCryptoUtils::aesKeyUnwrap
   bdHandleAssert(bVar2,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::aesKeyUnwrap",0x196,"inWrappedKey cannot be NULL");
-  if ((bVar2 == false) || (param_5 == (void *)0x0)) {
+  if ((bVar2 == false) || (outKey == (void *)0x0)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  bdHandleAssert(param_5 != (void *)0x0,"outKey != BD_NULL",
+  bdHandleAssert(outKey != (void *)0x0,"outKey != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::aesKeyUnwrap",0x198,"outKey buffer cannot be NULL");
-  if (((bVar2) && ((param_2 - 0x10 & 0xffffffe7) == 0)) && (param_2 != 0x28)) {
+  if (((bVar2) && ((inKEKSize - 0x10 & 0xffffffe7) == 0)) && (inKEKSize != 0x28)) {
     bVar2 = true;
   }
   else {
@@ -812,7 +816,8 @@ bdCryptoUtils::aesKeyUnwrap
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::aesKeyUnwrap",0x19b,
                  "Invalid AES key Length [%u] (inKEK must be 16, 24 or 32 bytes)");
-  if (((bVar2 == false) || ((param_4 - 0x18 & 0xffffffe7) != 0)) || (param_4 == 0x30)) {
+  if (((bVar2 == false) || ((inWrappedKeySize - 0x18 & 0xffffffe7) != 0)) ||
+     (inWrappedKeySize == 0x30)) {
     bVar2 = false;
   }
   else {
@@ -822,8 +827,8 @@ bdCryptoUtils::aesKeyUnwrap
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcryptoutils.cpp"
                  ,"bdCryptoUtils::aesKeyUnwrap",0x19f,
                  "Invalid Wraped Key Length [%u] (inWrappedKey must be 24, 32 or 40 bytes)");
-  uVar6 = param_4 - 8;
-  if ((bVar2 == false) || (*param_6 < uVar6)) {
+  writeSize = inWrappedKeySize - 8;
+  if ((bVar2 == false) || (*outKeySize < writeSize)) {
     bVar2 = false;
   }
   else {
@@ -835,14 +840,15 @@ bdCryptoUtils::aesKeyUnwrap
   if (bVar2 != false) {
     bVar2 = false;
     local_f8 = 0;
-    bVar1 = bdBytePacker::appendBuffer(&local_b0,8,0,&local_f8,param_3,8);
+    bVar1 = bdBytePacker::appendBuffer(&local_b0,8,0,&local_f8,inWrappedKey,8);
     local_f4 = 0;
     if ((bVar1) &&
-       (bVar1 = bdBytePacker::appendBuffer(local_78,0x20,0,&local_f4,param_3 + 8,uVar6), bVar1)) {
+       (bVar1 = bdBytePacker::appendBuffer(local_78,0x20,0,&local_f4,inWrappedKey + 8,writeSize),
+       bVar1)) {
       bVar2 = true;
     }
     bdCypherAES::bdCypherAES(&local_d8);
-    if ((bVar2) && (bVar2 = bdCypherAES::init(&local_d8,param_1,param_2), bVar2)) {
+    if ((bVar2) && (bVar2 = bdCypherAES::init(&local_d8,inKEK,inKEKSize), bVar2)) {
       bVar2 = true;
     }
     else {
@@ -851,10 +857,10 @@ bdCryptoUtils::aesKeyUnwrap
     local_88 = 0;
     local_80 = 0;
     for (iVar5 = 5; (bVar2 != false && (-1 < iVar5)); iVar5 = iVar5 + -1) {
-      uVar4 = uVar6 >> 3;
+      uVar4 = writeSize >> 3;
       if (bVar2 != false) {
         for (; 0 < (int)uVar4; uVar4 = uVar4 - 1) {
-          uVar3 = (ulonglong)(iVar5 * (uVar6 >> 3) + uVar4);
+          uVar3 = (ulonglong)(iVar5 * (writeSize >> 3) + uVar4);
           local_f0 = (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18 |
                      (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
           if ((bVar2 == false) ||
@@ -912,10 +918,10 @@ bdCryptoUtils::aesKeyUnwrap
                                             CONCAT13(bStack_ad,
                                                      CONCAT12(bStack_ae,CONCAT11(bStack_af,local_b0)
                                                              )))))) == -0x595959595959595a)) {
-      bVar2 = bdBytePacker::appendBuffer(local_e8,*param_6,0,&local_f8,local_78,uVar6);
+      bVar2 = bdBytePacker::appendBuffer(local_e8,*outKeySize,0,&local_f8,local_78,writeSize);
       if (bVar2) {
         bVar2 = true;
-        *param_6 = local_f8;
+        *outKeySize = local_f8;
       }
       else {
         bVar2 = false;

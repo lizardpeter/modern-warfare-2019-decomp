@@ -22,26 +22,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *param_1)
+DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *fallbackFs)
 
 {
   int iVar1;
   int iVar2;
+  dvar_t *dvar;
   dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  char *pcVar6;
-  longlong lVar7;
-  ulong64 uVar9;
+  char *pcVar5;
+  longlong lVar6;
+  ulong64 size;
   IndyFsFileSystem *_Dst;
-  FileSysOpenBehavior FVar10;
-  long *plVar11;
-  IndyFsReadContext *pIVar12;
-  longlong lVar13;
-  longlong lVar14;
+  FileSysOpenBehavior FVar8;
+  long *plVar9;
+  IndyFsReadContext *pIVar10;
+  longlong lVar11;
+  longlong lVar12;
+  undefined8 uVar13;
+  ulong64 uVar14;
   undefined8 uVar15;
-  ulong64 uVar16;
-  undefined8 uVar17;
   undefined1 auStackY_668 [32];
   uint local_608;
   int local_604;
@@ -55,60 +55,60 @@ DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *param_1)
   char local_558 [256];
   char local_458 [1024];
   ulonglong local_58;
-  longlong lVar8;
+  longlong lVar7;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_668;
-  local_5a0 = param_1;
+  local_5a0 = fallbackFs;
   Dvar_BeginPermanentRegistration();
   Dvar_RegisterString("TTQRRSOLQ","",0,"Where to download the chunks from");
-  pdVar3 = Dvar_RegisterEnum("NRKSMSOLQP",s_indyfs_file_source_names,0,0,
-                             "Where to load files from. Enum: [\'indy_only\', \'fallback_only\', \'indy_then_fallback\', fallback_then_indy\'] (Default: \'indy_only\'"
-                            );
-  pdVar4 = Dvar_RegisterString("NQNSKPOOSQ","/game/xb3",0,
+  dvar = Dvar_RegisterEnum("NRKSMSOLQP",s_indyfs_file_source_names,0,0,
+                           "Where to load files from. Enum: [\'indy_only\', \'fallback_only\', \'indy_then_fallback\', fallback_then_indy\'] (Default: \'indy_only\'"
+                          );
+  pdVar3 = Dvar_RegisterString("NQNSKPOOSQ","/game/xb3",0,
                                "Where the game files exist relative to the image root. Ex: \'game/ps4\'"
                               );
-  pdVar5 = Dvar_RegisterInt("LKSTNSPMLP",0,0,0x7fffffff,0,"How much space is free on the machine");
+  pdVar4 = Dvar_RegisterInt("LKSTNSPMLP",0,0,0x7fffffff,0,"How much space is free on the machine");
   Dvar_EndPermanentRegistration();
-  pcVar6 = Dvar_EnumToString(pdVar3);
-  iVar1 = I_strcmp("indy_only",pcVar6);
+  pcVar5 = Dvar_EnumToString(dvar);
+  iVar1 = I_strcmp("indy_only",pcVar5);
   if (iVar1 == 0) {
-    FVar10 = IndyOnly;
+    FVar8 = IndyOnly;
   }
   else {
-    iVar1 = I_strcmp("fallback_only",pcVar6);
+    iVar1 = I_strcmp("fallback_only",pcVar5);
     if (iVar1 == 0) {
-      FVar10 = FallbackOnly;
+      FVar8 = FallbackOnly;
     }
     else {
-      iVar1 = I_strcmp("indy_then_fallback",pcVar6);
+      iVar1 = I_strcmp("indy_then_fallback",pcVar5);
       if (iVar1 == 0) {
-        FVar10 = IndyThenFallback;
+        FVar8 = IndyThenFallback;
       }
       else {
-        iVar1 = I_strcmp("fallback_then_indy",pcVar6);
-        FVar10 = IndyOnly;
+        iVar1 = I_strcmp("fallback_then_indy",pcVar5);
+        FVar8 = IndyOnly;
         if (iVar1 == 0) {
-          FVar10 = FallbackThenIndy;
+          FVar8 = FallbackThenIndy;
         }
       }
     }
   }
   Sys_DefaultInstallPath();
-  lVar14 = 0x100;
+  lVar12 = 0x100;
   snprintf(local_558,0x100,"%s/indy.iimg");
   snprintf(local_458,0x400,"http://%s");
-  pcVar6 = (pdVar4->current).string;
-  lVar13 = -1;
-  lVar7 = -1;
+  pcVar5 = (pdVar3->current).string;
+  lVar11 = -1;
+  lVar6 = -1;
   do {
-    lVar8 = lVar7;
-    lVar7 = lVar8 + 1;
-  } while (pcVar6[lVar7] != '\0');
-  if ((int)lVar7 == 0) {
-    Com_PrintError((int)lVar8 + 0xb,"IndyFs - ERROR: %s is a required DVar\n");
+    lVar7 = lVar6;
+    lVar6 = lVar7 + 1;
+  } while (pcVar5[lVar6] != '\0');
+  if ((int)lVar6 == 0) {
+    Com_PrintError((int)lVar7 + 0xb,"IndyFs - ERROR: %s is a required DVar\n");
   }
   else {
-    iVar1 = (pdVar5->current).integer;
+    iVar1 = (pdVar4->current).integer;
     iVar2 = indyfs_log_init(IndyFsLogCallback);
     if (iVar2 == 0) {
       iVar2 = indyfs_image_parse_header(&local_608,&local_5f0,local_558);
@@ -125,7 +125,7 @@ DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *param_1)
         local_598.httpQueueThreadsToCreate = 0;
         local_598.ioQueueThreadsToCreate = 0;
         local_5e8.statisticsEnabled = true;
-        uVar16 = 0x100000;
+        uVar14 = 0x100000;
         local_5e8.arkVersion = V1;
         local_5e8.cachingBehavior = ChunkDownload_LocalCaching;
         local_598.profilerEnabled = true;
@@ -136,16 +136,16 @@ DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *param_1)
         local_598.statisticsBufferSize = 0x100000;
         local_598.arkVersion = V1;
         local_598.cachingBehavior = ChunkDownload_LocalCaching;
-        uVar17 = local_5e8._48_8_;
-        uVar15 = local_5e8._32_8_;
-        uVar9 = indyfs_memory_size(local_608,local_5f0,&local_598);
-        local_5a8 = uVar9;
+        uVar15 = local_5e8._48_8_;
+        uVar13 = local_5e8._32_8_;
+        size = indyfs_memory_size(local_608,local_5f0,&local_598);
+        local_5a8 = size;
         PMem_BeginAlloc("IndyFs",PMEM_STACK_GAME);
-        local_5f8 = PMem_Alloc(uVar9,0x10,MEM_POOL_MAIN,PMEM_STACK_GAME,"IndyFsInternal");
+        local_5f8 = PMem_Alloc(size,0x10,MEM_POOL_MAIN,PMEM_STACK_GAME,"IndyFsInternal");
         _Dst = PMem_Alloc(0x16018,8,MEM_POOL_MAIN,PMEM_STACK_GAME,"IndyFsFileSystemClass");
         PMem_EndAlloc("IndyFs",PMEM_STACK_GAME);
         if ((local_5f8 == (void *)0x0) || (_Dst == (IndyFsFileSystem *)0x0)) {
-          pcVar6 = "IndyFs: Failed to allocate memory\n";
+          pcVar5 = "IndyFs: Failed to allocate memory\n";
         }
         else {
           Com_Printf(10,"IndyFs: Free space given from cli: %zu\n");
@@ -153,19 +153,19 @@ DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *param_1)
           local_604 = Sys_Milliseconds();
           local_600 = 0;
           iVar1 = indyfs_prune_filecache_folder
-                            ("D:\\indyfs_localcache",200,100,local_5f8,uVar9,(longlong)iVar1 << 0x14
-                             ,&local_600);
+                            ("D:\\indyfs_localcache",200,100,local_5f8,size,(longlong)iVar1 << 0x14,
+                             &local_600);
           if (iVar1 == 0) {
             Sys_Milliseconds();
             Com_Printf(10,"Pruning finished\n");
             Com_Printf(10,"IndyFs - INFO: Start free space: %zu bytes - End free space: %zu bytes\n"
                       );
             Com_Printf(10,"IndyFs - INFO: Deleted %zu bytes in %d ms - [%.2f] b/s\n");
-            local_5e8._32_8_ = uVar15;
-            local_5e8.statisticsBufferSize = uVar16;
-            local_5e8._48_8_ = uVar17;
+            local_5e8._32_8_ = uVar13;
+            local_5e8.statisticsBufferSize = uVar14;
+            local_5e8._48_8_ = uVar15;
             iVar1 = indyfs_init(local_458,"D:\\indyfs_localcache",local_5f8,local_5a8,local_558,
-                                pcVar6,local_608,local_5f0,"D:\\profile.json","D:\\samples.csv",
+                                pcVar5,local_608,local_5f0,"D:\\profile.json","D:\\samples.csv",
                                 &local_5e8);
             if (iVar1 == 0) {
               Cmd_AddCommandInternal
@@ -186,12 +186,12 @@ DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *param_1)
               memset(_Dst,0,0x16018);
               s_indyFs = _Dst;
               _Dst->_padding_ = (longlong)&IndyFsFileSystem::_vftable_;
-              lVar7 = 0x100;
-              _Dst->m_openBehavior = FVar10;
-              plVar11 = &_Dst->m_files[0].taskInProgress;
+              lVar6 = 0x100;
+              _Dst->m_openBehavior = FVar8;
+              plVar9 = &_Dst->m_files[0].taskInProgress;
               _Dst->m_fallbackFs = local_5a0;
               while( true ) {
-                if (((ulonglong)(plVar11 + -10) & 3) != 0) {
+                if (((ulonglong)(plVar9 + -10) & 3) != 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                      ,0x5d,ASSERT_TYPE_ASSERT,
@@ -199,18 +199,18 @@ DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *param_1)
                                      "( target ) = %p");
                 }
                 LOCK();
-                ((IndyFsFileNode *)(plVar11 + -10))->inUse = 0;
+                ((IndyFsFileNode *)(plVar9 + -10))->inUse = 0;
                 UNLOCK();
-                if (((ulonglong)plVar11 & 3) != 0) break;
+                if (((ulonglong)plVar9 & 3) != 0) break;
                 LOCK();
-                *plVar11 = 0;
+                *plVar9 = 0;
                 UNLOCK();
-                plVar11 = plVar11 + 0x4c;
-                lVar7 = lVar7 + -1;
-                if (lVar7 == 0) {
-                  pIVar12 = _Dst->m_reads;
+                plVar9 = plVar9 + 0x4c;
+                lVar6 = lVar6 + -1;
+                if (lVar6 == 0) {
+                  pIVar10 = _Dst->m_reads;
                   do {
-                    if (((ulonglong)pIVar12 & 3) != 0) {
+                    if (((ulonglong)pIVar10 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                          ,0x5d,ASSERT_TYPE_ASSERT,
@@ -218,16 +218,16 @@ DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *param_1)
                                          "( target ) = %p");
                     }
                     LOCK();
-                    pIVar12->inUse = 0;
+                    pIVar10->inUse = 0;
                     UNLOCK();
-                    pIVar12 = pIVar12 + 1;
-                    lVar14 = lVar14 + -1;
-                  } while (lVar14 != 0);
-                  pcVar6 = Sys_DefaultInstallPath();
+                    pIVar10 = pIVar10 + 1;
+                    lVar12 = lVar12 + -1;
+                  } while (lVar12 != 0);
+                  pcVar5 = Sys_DefaultInstallPath();
                   do {
-                    lVar13 = lVar13 + 1;
-                  } while (pcVar6[lVar13] != '\0');
-                  s_installPathLen = (uint)lVar13;
+                    lVar11 = lVar11 + 1;
+                  } while (pcVar5[lVar11] != '\0');
+                  s_installPathLen = (uint)lVar11;
                   return (DB_FileSysInterface *)s_indyFs;
                 }
               }
@@ -237,21 +237,21 @@ DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *param_1)
                                  "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                                  "( target ) = %p");
             }
-            pcVar6 = "IndyFs - ERROR: indyfs_init() failed. \n";
+            pcVar5 = "IndyFs - ERROR: indyfs_init() failed. \n";
           }
           else {
-            pcVar6 = "IndyFs - ERROR: Failed to prune LocalCache folder. \n";
+            pcVar5 = "IndyFs - ERROR: Failed to prune LocalCache folder. \n";
           }
         }
       }
       else {
-        pcVar6 = "IndyFs - ERROR: Failed to parse indy.iimg file header\n";
+        pcVar5 = "IndyFs - ERROR: Failed to parse indy.iimg file header\n";
       }
     }
     else {
-      pcVar6 = "IndyFs - ERROR: Failed to init IndyFs log system\n";
+      pcVar5 = "IndyFs - ERROR: Failed to init IndyFs log system\n";
     }
-    Com_PrintError(10,pcVar6);
+    Com_PrintError(10,pcVar5);
   }
   return (DB_FileSysInterface *)0x0;
 }
@@ -259,7 +259,7 @@ DB_FileSysInterface * __cdecl DB_IndyFsInitialize(DB_FileSysInterface *param_1)
 
 // 14048A430  UNUSED_VAR<int>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<int>(int *param_1)
+void __cdecl UNUSED_VAR<int>(int *__formal)
 
 {
   return;
@@ -270,7 +270,7 @@ void __cdecl UNUSED_VAR<int>(int *param_1)
 
 void __thiscall
 IndyFsFileSystem::Initialize
-          (IndyFsFileSystem *this,FileSysOpenBehavior param_1,DB_FileSysInterface *param_2)
+          (IndyFsFileSystem *this,FileSysOpenBehavior openBehavior,DB_FileSysInterface *fallbackFs)
 
 {
   long *plVar1;
@@ -279,9 +279,9 @@ IndyFsFileSystem::Initialize
   longlong lVar4;
   
   lVar4 = 0x100;
-  this->m_openBehavior = param_1;
+  this->m_openBehavior = openBehavior;
   lVar3 = 0x100;
-  this->m_fallbackFs = param_2;
+  this->m_fallbackFs = fallbackFs;
   plVar1 = &this->m_files[0].taskInProgress;
   while( true ) {
     if (((ulonglong)(plVar1 + -10) & 3) != 0) {
@@ -400,7 +400,7 @@ Type __thiscall IndyFsFileSystem::GetType(IndyFsFileSystem *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 DB_IFileSysFile * __thiscall
-IndyFsFileSystem::OpenFile(IndyFsFileSystem *this,Sys_Folder param_1,char *param_2,int param_3)
+IndyFsFileSystem::OpenFile(IndyFsFileSystem *this,Sys_Folder folder,char *filename,int flags)
 
 {
   FileSysOpenBehavior FVar1;
@@ -411,7 +411,7 @@ IndyFsFileSystem::OpenFile(IndyFsFileSystem *this,Sys_Folder param_1,char *param
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  Sys_BuildRelativePath(local_138,0x100,param_1,param_2,"");
+  Sys_BuildRelativePath(local_138,0x100,folder,filename,"");
   FVar1 = this->m_openBehavior;
   if (FVar1 == IndyOnly) {
 LAB_14048b577:
@@ -431,7 +431,7 @@ LAB_14048b53a:
 LAB_14048b5b0:
       pIVar2 = (IndyFsFile *)
                (**(code **)((longlong)*this->m_fallbackFs + 0x10))
-                         (this->m_fallbackFs,param_1,param_2,param_3);
+                         (this->m_fallbackFs,folder,filename,flags);
       if (pIVar2 == (IndyFsFile *)0x0) goto LAB_14048b53a;
     }
     else {
@@ -446,7 +446,7 @@ LAB_14048b5b0:
       }
       pIVar2 = (IndyFsFile *)
                (**(code **)((longlong)*this->m_fallbackFs + 0x10))
-                         (this->m_fallbackFs,param_1,param_2,param_3);
+                         (this->m_fallbackFs,folder,filename,flags);
       if (pIVar2 == (IndyFsFile *)0x0) goto LAB_14048b577;
     }
     pIVar3 = AllocFile(this);
@@ -459,29 +459,29 @@ LAB_14048b5b0:
 
 // 14048A660  Close  (database/db_filesys_indy.cpp:335)
 
-void __thiscall IndyFsFileSystem::Close(IndyFsFileSystem *this,DB_IFileSysFile *param_1)
+void __thiscall IndyFsFileSystem::Close(IndyFsFileSystem *this,DB_IFileSysFile *handle)
 
 {
-  if (param_1 == (DB_IFileSysFile *)0x0) {
+  if (handle == (DB_IFileSysFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_indy.cpp",0x151,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (*(int *)(param_1 + 4) == 1) {
+  if (*(int *)(handle + 4) == 1) {
     (**(code **)((longlong)*this->m_fallbackFs + 0x28))
-              (this->m_fallbackFs,*(undefined8 *)(param_1 + 8));
+              (this->m_fallbackFs,*(undefined8 *)(handle + 8));
   }
   else {
-    indyfs_close(*(IndyFsFile **)(param_1 + 8));
+    indyfs_close(*(IndyFsFile **)(handle + 8));
   }
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)handle & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)handle = 0;
   UNLOCK();
   return;
 }
@@ -489,24 +489,24 @@ void __thiscall IndyFsFileSystem::Close(IndyFsFileSystem *this,DB_IFileSysFile *
 
 // 14048BAA0  Size  (database/db_filesys_indy.cpp:421)
 
-ulong64 __thiscall IndyFsFileSystem::Size(IndyFsFileSystem *this,DB_IFileSysFile *param_1)
+ulong64 __thiscall IndyFsFileSystem::Size(IndyFsFileSystem *this,DB_IFileSysFile *handle)
 
 {
   ulong64 uVar1;
   
-  if (param_1 == (DB_IFileSysFile *)0x0) {
+  if (handle == (DB_IFileSysFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_indy.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (*(int *)(param_1 + 4) == 1) {
+  if (*(int *)(handle + 4) == 1) {
                     /* WARNING: Could not recover jumptable at 0x00014048bb0b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     uVar1 = (**(code **)((longlong)*this->m_fallbackFs + 0x18))
-                      (this->m_fallbackFs,*(undefined8 *)(param_1 + 8));
+                      (this->m_fallbackFs,*(undefined8 *)(handle + 8));
     return uVar1;
   }
-  uVar1 = indyfs_filesize(*(IndyFsFile **)(param_1 + 8));
+  uVar1 = indyfs_filesize(*(IndyFsFile **)(handle + 8));
   return uVar1;
 }
 
@@ -514,10 +514,10 @@ ulong64 __thiscall IndyFsFileSystem::Size(IndyFsFileSystem *this,DB_IFileSysFile
 // 14048B900  Seek  (database/db_filesys_indy.cpp:434)
 
 ulong64 __thiscall
-IndyFsFileSystem::Seek(IndyFsFileSystem *this,DB_IFileSysFile *param_1,ulong64 param_2)
+IndyFsFileSystem::Seek(IndyFsFileSystem *this,DB_IFileSysFile *handle,ulong64 pos)
 
 {
-  return param_2;
+  return pos;
 }
 
 
@@ -526,7 +526,7 @@ IndyFsFileSystem::Seek(IndyFsFileSystem *this,DB_IFileSysFile *param_1,ulong64 p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall IndyFsFileSystem::Exists(IndyFsFileSystem *this,Sys_Folder param_1,char *param_2)
+bool __thiscall IndyFsFileSystem::Exists(IndyFsFileSystem *this,Sys_Folder folder,char *filename)
 
 {
   FileSysOpenBehavior FVar1;
@@ -538,7 +538,7 @@ bool __thiscall IndyFsFileSystem::Exists(IndyFsFileSystem *this,Sys_Folder param
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_158;
-  Sys_BuildRelativePath(local_128,0x100,param_1,param_2,"");
+  Sys_BuildRelativePath(local_128,0x100,folder,filename,"");
   FVar1 = this->m_openBehavior;
   if (FVar1 == IndyOnly) {
 LAB_14048b03a:
@@ -547,7 +547,7 @@ LAB_14048b03a:
   }
   if (FVar1 == FallbackOnly) {
 LAB_14048b071:
-    uVar4 = (**(code **)((longlong)*this->m_fallbackFs + 0x30))(this->m_fallbackFs,param_1,param_2);
+    uVar4 = (**(code **)((longlong)*this->m_fallbackFs + 0x30))(this->m_fallbackFs,folder,filename);
   }
   else {
     if (FVar1 == IndyThenFallback) {
@@ -560,7 +560,7 @@ LAB_14048b071:
         return false;
       }
       cVar2 = (**(code **)((longlong)*this->m_fallbackFs + 0x30))
-                        (this->m_fallbackFs,param_1,param_2);
+                        (this->m_fallbackFs,folder,filename);
       if (cVar2 == '\0') goto LAB_14048b03a;
     }
     uVar4 = 1;
@@ -573,8 +573,8 @@ LAB_14048b071:
 
 FileSysResult __thiscall
 IndyFsFileSystem::ReadBlocking
-          (IndyFsFileSystem *this,DB_IFileSysFile *param_1,ulong64 param_2,ulong64 param_3,
-          void *param_4,ulong64 *param_5,FileStreamPriority param_6,int param_7)
+          (IndyFsFileSystem *this,DB_IFileSysFile *handle,ulong64 offset,ulong64 size,void *dest,
+          ulong64 *numBytesRead,FileStreamPriority priority,int endDeadline)
 
 {
   FileSysResult FVar1;
@@ -583,27 +583,27 @@ IndyFsFileSystem::ReadBlocking
   IndyFsTaskState local_res10 [2];
   ulong64 local_18 [2];
   
-  if (param_1 == (DB_IFileSysFile *)0x0) {
+  if (handle == (DB_IFileSysFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_indy.cpp",0x1e0,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (*(int *)(param_1 + 4) == 1) {
+  if (*(int *)(handle + 4) == 1) {
     FVar1 = (**(code **)((longlong)*this->m_fallbackFs + 0x38))
-                      (this->m_fallbackFs,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+                      (this->m_fallbackFs,handle,offset,size,dest,numBytesRead,priority,endDeadline)
+    ;
     return FVar1;
   }
   iVar2 = Sys_Milliseconds();
   iVar3 = indyfs_time_now_ms();
-  iVar3 = (iVar3 - iVar2) + param_7;
-  if (param_7 - iVar2 < 1) {
+  iVar3 = (iVar3 - iVar2) + endDeadline;
+  if (endDeadline - iVar2 < 1) {
     iVar3 = 0x7fffffff;
   }
-  iVar2 = indyfs_read(*(IndyFsFile **)(param_1 + 8),param_4,param_2,param_3,local_18,local_res10,
-                      iVar3);
+  iVar2 = indyfs_read(*(IndyFsFile **)(handle + 8),dest,offset,size,local_18,local_res10,iVar3);
   if (iVar2 == 0) {
-    if (param_5 != (ulong64 *)0x0) {
-      *param_5 = local_18[0];
+    if (numBytesRead != (ulong64 *)0x0) {
+      *numBytesRead = local_18[0];
     }
     if (local_res10[0] == Finished) {
       return FILESYSRESULT_SUCCESS;
@@ -624,37 +624,37 @@ IndyFsFileSystem::ReadBlocking
 
 // 14048B190  IndyFsCallbackFunction  (database/db_filesys_indy.cpp:530)
 
-void __cdecl IndyFsCallbackFunction(IndyFsTaskState param_1,ulong64 param_2,void *param_3)
+void __cdecl IndyFsCallbackFunction(IndyFsTaskState finalState,ulong64 bytesRead,void *data)
 
 {
   undefined8 uVar1;
   
-  if (param_3 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_indy.cpp",0x214,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  if (param_1 == Finished) {
+  if (finalState == Finished) {
     uVar1 = 0;
   }
-  else if (param_1 == EndOfFile) {
+  else if (finalState == EndOfFile) {
     uVar1 = 1;
   }
-  else if (param_1 == Cancelled) {
+  else if (finalState == Cancelled) {
     uVar1 = 4;
   }
   else {
     uVar1 = 2;
   }
-  (**(code **)((longlong)param_3 + 8))(*(undefined8 *)((longlong)param_3 + 0x10),uVar1);
-  if (((ulonglong)param_3 & 3) != 0) {
+  (**(code **)((longlong)data + 8))(*(undefined8 *)((longlong)data + 0x10),uVar1);
+  if (((ulonglong)data & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  *(undefined4 *)param_3 = 0;
+  *(undefined4 *)data = 0;
   UNLOCK();
   return;
 }
@@ -664,87 +664,88 @@ void __cdecl IndyFsCallbackFunction(IndyFsTaskState param_1,ulong64 param_2,void
 
 FileReadContext * __thiscall
 IndyFsFileSystem::StartRead
-          (IndyFsFileSystem *this,DB_IFileSysFile *param_1,ulong64 param_2,ulong64 param_3,
-          void *param_4,_func___cdecl_void_void_ptr_FileSysResult_ulong64 *param_5,void *param_6,
-          FileStreamPriority param_7,int param_8)
+          (IndyFsFileSystem *this,DB_IFileSysFile *handle,ulong64 offset,ulong64 size,void *dest,
+          _func___cdecl_void_void_ptr_FileSysResult_ulong64 *cbfn,void *cbContext,
+          FileStreamPriority priority,int endDeadline)
 
 {
-  FileReadContext *pFVar1;
+  FileReadContext *callbackData;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  FileReadContext *pFVar4;
-  FileReadContext *pFVar5;
-  uint uVar6;
+  FileReadContext *pFVar3;
+  FileReadContext *callback;
+  uint uVar4;
   
-  if (param_1 == (DB_IFileSysFile *)0x0) {
+  if (handle == (DB_IFileSysFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_filesys_indy.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (*(int *)(param_1 + 4) == 1) {
+  if (*(int *)(handle + 4) == 1) {
                     /* WARNING: Could not recover jumptable at 0x00014048bbcb. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pFVar4 = (FileReadContext *)
+    pFVar3 = (FileReadContext *)
              (**(code **)((longlong)*this->m_fallbackFs + 0x40))
-                       (this->m_fallbackFs,param_1,param_2,param_3);
-    return pFVar4;
+                       (this->m_fallbackFs,handle,offset,size);
+    return pFVar3;
   }
-  uVar6 = 0;
+  uVar4 = 0;
   do {
-    pFVar4 = (FileReadContext *)(this->m_reads + uVar6);
-    if (((ulonglong)pFVar4 & 3) != 0) {
+    pFVar3 = (FileReadContext *)(this->m_reads + uVar4);
+    if (((ulonglong)pFVar3 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x79,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    iVar3 = *(int *)pFVar4;
-    if (iVar3 == 0) {
-      *(int *)pFVar4 = 1;
+    iVar2 = *(int *)pFVar3;
+    if (iVar2 == 0) {
+      *(int *)pFVar3 = 1;
     }
     UNLOCK();
-    if (iVar3 == 0) goto LAB_14048bc65;
-    uVar6 = uVar6 + 1;
-  } while (uVar6 < 0x100);
+    if (iVar2 == 0) goto LAB_14048bc65;
+    uVar4 = uVar4 + 1;
+  } while (uVar4 < 0x100);
   Sys_Error((ObfuscateErrorText)0x143d1f860);
-  pFVar4 = (FileReadContext *)0x0;
+  pFVar3 = (FileReadContext *)0x0;
 LAB_14048bc65:
-  *(_func___cdecl_void_void_ptr_FileSysResult_ulong64 **)(pFVar4 + 8) = param_5;
-  *(void **)(pFVar4 + 0x10) = param_6;
-  iVar2 = Sys_Milliseconds();
-  iVar3 = indyfs_time_now_ms();
-  iVar3 = (iVar3 - iVar2) + param_8;
-  if (param_8 - iVar2 < 1) {
-    iVar3 = 0x7fffffff;
+  *(_func___cdecl_void_void_ptr_FileSysResult_ulong64 **)(pFVar3 + 8) = cbfn;
+  *(void **)(pFVar3 + 0x10) = cbContext;
+  iVar1 = Sys_Milliseconds();
+  iVar2 = indyfs_time_now_ms();
+  iVar2 = (iVar2 - iVar1) + endDeadline;
+  if (endDeadline - iVar1 < 1) {
+    iVar2 = 0x7fffffff;
   }
-  pFVar5 = (FileReadContext *)IndyFsCallbackFunction;
-  pFVar1 = pFVar4;
-  if (*(longlong *)(pFVar4 + 8) == 0) {
-    pFVar5 = (FileReadContext *)0x0;
-    pFVar1 = (FileReadContext *)0x0;
+  callback = (FileReadContext *)IndyFsCallbackFunction;
+  callbackData = pFVar3;
+  if (*(longlong *)(pFVar3 + 8) == 0) {
+    callback = (FileReadContext *)0x0;
+    callbackData = (FileReadContext *)0x0;
   }
-  iVar3 = indyfs_read_async(*(IndyFsFile **)(param_1 + 8),param_4,param_2,param_3,iVar3,
-                            (IndyFsTaskHandle *)(pFVar4 + 0x18),
-                            (_func___cdecl_void_IndyFsTaskState_ulong64_void_ptr *)pFVar5,pFVar1);
-  if (iVar3 != 0) {
+  iVar2 = indyfs_read_async(*(IndyFsFile **)(handle + 8),dest,offset,size,iVar2,
+                            (IndyFsTaskHandle *)(pFVar3 + 0x18),
+                            (_func___cdecl_void_IndyFsTaskState_ulong64_void_ptr *)callback,
+                            callbackData);
+  if (iVar2 != 0) {
     Com_Printf(10,"IndyFs - ERROR: Failed to push read task\n");
-    pFVar4 = (FileReadContext *)0x0;
+    pFVar3 = (FileReadContext *)0x0;
   }
-  return pFVar4;
+  return pFVar3;
 }
 
 
 // 14048A610  Cancel  (database/db_filesys_indy.cpp:609)
 
-void __thiscall IndyFsFileSystem::Cancel(IndyFsFileSystem *this,FileReadContext *param_1)
+void __thiscall IndyFsFileSystem::Cancel(IndyFsFileSystem *this,FileReadContext *handle)
 
 {
-  if (param_1 == (FileReadContext *)0x0) {
+  if (handle == (FileReadContext *)0x0) {
     return;
   }
-  if ((this->m_reads <= param_1) && (param_1 < &this->m_openBehavior)) {
-    indyfs_cancel((IndyFsTaskHandle *)(param_1 + 0x18));
+  if ((this->m_reads <= handle) && (handle < &this->m_openBehavior)) {
+    indyfs_cancel((IndyFsTaskHandle *)(handle + 0x18));
     return;
   }
                     /* WARNING: Could not recover jumptable at 0x00014048a63f. Too many branches */
@@ -797,17 +798,17 @@ LAB_14048a4c4:
 
 // 14048B0C0  FreeFile  (database/db_filesys_indy.cpp:812)
 
-void __thiscall IndyFsFileSystem::FreeFile(IndyFsFileSystem *this,IndyFsFileNode *param_1)
+void __thiscall IndyFsFileSystem::FreeFile(IndyFsFileSystem *this,IndyFsFileNode *file)
 
 {
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)file & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  param_1->inUse = 0;
+  file->inUse = 0;
   UNLOCK();
   return;
 }
@@ -852,17 +853,17 @@ IndyFsReadContext * __thiscall IndyFsFileSystem::AllocReadContext(IndyFsFileSyst
 
 // 14048B120  FreeReadContext  (database/db_filesys_indy.cpp:834)
 
-void __thiscall IndyFsFileSystem::FreeReadContext(IndyFsFileSystem *this,IndyFsReadContext *param_1)
+void __thiscall IndyFsFileSystem::FreeReadContext(IndyFsFileSystem *this,IndyFsReadContext *context)
 
 {
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)context & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  param_1->inUse = 0;
+  context->inUse = 0;
   UNLOCK();
   return;
 }
@@ -916,13 +917,13 @@ void __thiscall IndyFsFileSystem::PrintLeakedHandles(IndyFsFileSystem *this)
 void __cdecl CloseProfilerFile(void)
 
 {
-  IndyFsMutex *pIVar1;
+  IndyFsMutex *mutex;
   
   if (s_profilerEnabled) {
-    pIVar1 = &s_profiler->lock;
-    indyfs_mutex_lock(pIVar1);
+    mutex = &s_profiler->lock;
+    indyfs_mutex_lock(mutex);
     close_file_and_write_footer();
-    indyfs_mutex_unlock(pIVar1);
+    indyfs_mutex_unlock(mutex);
   }
   return;
 }
@@ -939,17 +940,17 @@ void __cdecl CloseProfilerFile(void)
 void __cdecl CloseStatisticsFile(void)
 
 {
-  IndyFsMutex *pIVar1;
+  IndyFsMutex *mutex;
   
   if (s_statisticsEnabled) {
-    pIVar1 = &s_statistics->lock;
-    indyfs_mutex_lock(pIVar1);
+    mutex = &s_statistics->lock;
+    indyfs_mutex_lock(mutex);
     if (s_statistics->fileClosed == false) {
       statistics_flush();
       indyfs_fclose(s_statistics->file);
       s_statistics->fileClosed = true;
     }
-    indyfs_mutex_unlock(pIVar1);
+    indyfs_mutex_unlock(mutex);
   }
   return;
 }
@@ -959,14 +960,14 @@ void __cdecl CloseStatisticsFile(void)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl IndyFsIOQueue_Thread(uint param_1)
+void __cdecl IndyFsIOQueue_Thread(uint threadContext)
 
 {
-  char *pcVar1;
+  char *threadName;
   
-  pcVar1 = Sys_GetThreadContextName(param_1);
-  indyfs_io_queue_thread_main(pcVar1);
-  Sys_ShutdownThreadDone(param_1);
+  threadName = Sys_GetThreadContextName(threadContext);
+  indyfs_io_queue_thread_main(threadName);
+  Sys_ShutdownThreadDone(threadContext);
   return;
 }
 
@@ -975,29 +976,29 @@ void __cdecl IndyFsIOQueue_Thread(uint param_1)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl IndyFsHTTPQueue_Thread(uint param_1)
+void __cdecl IndyFsHTTPQueue_Thread(uint threadContext)
 
 {
-  char *pcVar1;
+  char *threadName;
   
-  pcVar1 = Sys_GetThreadContextName(param_1);
-  indyfs_http_queue_thread_main(pcVar1);
-  Sys_ShutdownThreadDone(param_1);
+  threadName = Sys_GetThreadContextName(threadContext);
+  indyfs_http_queue_thread_main(threadName);
+  Sys_ShutdownThreadDone(threadContext);
   return;
 }
 
 
 // 14048B300  IndyFsLogCallback  (database/db_filesys_indy.cpp:888)
 
-void __cdecl IndyFsLogCallback(IndyFsLogLevel param_1,char *param_2)
+void __cdecl IndyFsLogCallback(IndyFsLogLevel level,char *line)
 
 {
-  if (param_1 == Debug) {
+  if (level == Debug) {
     Com_Printf(10,"IndyFs - DEBUG: %s\n");
     return;
   }
-  if (param_1 != Warning) {
-    if (param_1 != Error) {
+  if (level != Warning) {
+    if (level != Error) {
       Com_Printf(10,"IndyFs - INFO: %s\n");
       return;
     }
@@ -1011,7 +1012,7 @@ void __cdecl IndyFsLogCallback(IndyFsLogLevel param_1,char *param_2)
 
 // 14048BDB0  snprintf  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/stdio.h:1940)
 
-int __cdecl snprintf(char *param_1,ulong64 param_2,char *param_3)
+int __cdecl snprintf(char *_Buffer,ulong64 _BufferCount,char *_Format)
 
 {
   int iVar1;
@@ -1019,7 +1020,7 @@ int __cdecl snprintf(char *param_1,ulong64 param_2,char *param_3)
   undefined1 local_res20 [8];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,param_1,param_2,param_3,0,local_res20);
+  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,_Buffer,_BufferCount,_Format,0,local_res20);
   if (iVar1 < 0) {
     iVar1 = -1;
   }

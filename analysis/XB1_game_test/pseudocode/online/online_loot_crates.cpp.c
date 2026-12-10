@@ -88,7 +88,7 @@ void __thiscall Online_LootCrate::OnUnregistered(Online_LootCrate *this)
 
 // 140DF8020  OutputCurrentState  (online/online_loot_crates.cpp:55)
 
-void __thiscall Online_LootCrate::OutputCurrentState(Online_LootCrate *this,int param_1)
+void __thiscall Online_LootCrate::OutputCurrentState(Online_LootCrate *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"Online_LootCrate DUMP START controllerIndex %d\n");
@@ -127,7 +127,7 @@ void __thiscall Online_LootCrate::Frame(Online_LootCrate *this)
 
 // 140DF7FA0  ControllerFrame  (online/online_loot_crates.cpp:82)
 
-void __thiscall Online_LootCrate::ControllerFrame(Online_LootCrate *this,int param_1)
+void __thiscall Online_LootCrate::ControllerFrame(Online_LootCrate *this,int controllerIndex)
 
 {
   return;
@@ -137,7 +137,8 @@ void __thiscall Online_LootCrate::ControllerFrame(Online_LootCrate *this,int par
 // 140DF7FB0  OnSignedIn  (online/online_loot_crates.cpp:88)
 
 void __thiscall
-Online_LootCrate::OnSignedIn(Online_LootCrate *this,int param_1,GenericSignInState param_2)
+Online_LootCrate::OnSignedIn
+          (Online_LootCrate *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -147,7 +148,8 @@ Online_LootCrate::OnSignedIn(Online_LootCrate *this,int param_1,GenericSignInSta
 // 140DF7FC0  OnSignedOut  (online/online_loot_crates.cpp:94)
 
 void __thiscall
-Online_LootCrate::OnSignedOut(Online_LootCrate *this,int param_1,GenericSignOutState param_2)
+Online_LootCrate::OnSignedOut
+          (Online_LootCrate *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -156,7 +158,7 @@ Online_LootCrate::OnSignedOut(Online_LootCrate *this,int param_1,GenericSignOutS
 
 // 140DF7FD0  OnDisconnect  (online/online_loot_crates.cpp:100)
 
-void __thiscall Online_LootCrate::OnDisconnect(Online_LootCrate *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_LootCrate::OnDisconnect(Online_LootCrate *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -170,20 +172,21 @@ void __thiscall Online_LootCrate::OnDisconnect(Online_LootCrate *this,ONLINE_DIS
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_LootCrate::DeserialiseLootCrateItems(Online_LootCrate *this,int param_1)
+void __thiscall
+Online_LootCrate::DeserialiseLootCrateItems(Online_LootCrate *this,int controllerIndex)
 
 {
   int *piVar1;
   bool bVar2;
-  lua_State *plVar3;
+  lua_State *luaVM;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  uint uVar6;
-  LocalClientNum_t LVar7;
-  Online_Loot *pOVar8;
-  char *pcVar9;
-  int iVar10;
-  uint uVar11;
+  uint uVar5;
+  LocalClientNum_t localClient;
+  Online_Loot *pOVar6;
+  char *eventName;
+  int iVar7;
+  uint index;
   undefined1 auStackY_1c8 [32];
   int local_190;
   int local_18c;
@@ -203,127 +206,127 @@ void __thiscall Online_LootCrate::DeserialiseLootCrateItems(Online_LootCrate *th
   local_48 = __security_cookie ^ (ulonglong)auStackY_1c8;
   bdJSONDeserializer::bdJSONDeserializer(&local_f0,(this->m_openCrateResponse).m_jsonScriptResponse)
   ;
-  local_140 = this->m_LootCrateRewards + param_1;
+  local_140 = this->m_LootCrateRewards + controllerIndex;
   memset(local_140,0,0x2a4);
-  uVar11 = 0;
+  index = 0;
   if (local_f0.m_parsed != false) {
     bdJSONDeserializer::bdJSONDeserializer(&local_160);
-    bVar4 = bdJSONDeserializer::getObject(&local_f0,"Tracking_Info_Batch",&local_160);
-    if (((bVar4) &&
-        (bVar4 = bdJSONDeserializer::getArray(&local_160,"batched_tracking_info",&local_160), bVar4)
-        ) && (bVar4 = bdJSONDeserializer::getObject(&local_160,0,&local_160), bVar4)) {
+    bVar3 = bdJSONDeserializer::getObject(&local_f0,"Tracking_Info_Batch",&local_160);
+    if (((bVar3) &&
+        (bVar3 = bdJSONDeserializer::getArray(&local_160,"batched_tracking_info",&local_160), bVar3)
+        ) && (bVar3 = bdJSONDeserializer::getObject(&local_160,0,&local_160), bVar3)) {
       bdJSONDeserializer::bdJSONDeserializer(&local_118);
-      bVar4 = bdJSONDeserializer::getObject(&local_160,"items_consumed",&local_118);
-      if (((bVar4) &&
-          (bVar4 = bdJSONDeserializer::getString
-                             (&local_118,"consumption_item_id",(char *)local_c8,0x40), bVar4)) &&
-         (bVar4 = bdJSONDeserializer::getInt32(&local_118,"consumption_item_amount",&local_190),
-         bVar4)) {
-        pOVar8 = Online_Loot::GetInstance();
-        iVar10 = -local_190;
-        uVar6 = atoi((char *)local_c8);
-        Online_Loot::UpdateItemInInventory(pOVar8,param_1,uVar6,iVar10,false);
+      bVar3 = bdJSONDeserializer::getObject(&local_160,"items_consumed",&local_118);
+      if (((bVar3) &&
+          (bVar3 = bdJSONDeserializer::getString
+                             (&local_118,"consumption_item_id",(char *)local_c8,0x40), bVar3)) &&
+         (bVar3 = bdJSONDeserializer::getInt32(&local_118,"consumption_item_amount",&local_190),
+         bVar3)) {
+        pOVar6 = Online_Loot::GetInstance();
+        iVar7 = -local_190;
+        uVar5 = atoi((char *)local_c8);
+        Online_Loot::UpdateItemInInventory(pOVar6,controllerIndex,uVar5,iVar7,false);
       }
       bdJSONDeserializer::bdJSONDeserializer(&local_138);
-      bVar4 = bdJSONDeserializer::getArray(&local_160,"drop_info",&local_138);
-      if ((bVar4) && (local_188 = local_138.m_count, 0 < (int)local_138.m_count)) {
+      bVar3 = bdJSONDeserializer::getArray(&local_160,"drop_info",&local_138);
+      if ((bVar3) && (local_188 = local_138.m_count, 0 < (int)local_138.m_count)) {
         do {
           bdJSONDeserializer::bdJSONDeserializer(local_c8);
           bdJSONDeserializer::bdJSONDeserializer(&local_180);
-          bVar4 = false;
+          bVar3 = false;
           bVar2 = false;
-          bVar5 = bdJSONDeserializer::getObject(&local_138,uVar11,local_c8);
-          if (bVar5) {
-            bVar5 = bdJSONDeserializer::getObject(local_c8,"item_count",&local_180);
-            if ((bVar5) &&
-               (bVar5 = bdJSONDeserializer::getFieldByIndex(&local_180,0,local_88,0x40,&local_180),
-               bVar5)) {
-              uVar6 = atoi(local_88);
-              bVar5 = bdJSONDeserializer::getInt32(&local_180,&local_190);
-              if (bVar5) {
+          bVar4 = bdJSONDeserializer::getObject(&local_138,index,local_c8);
+          if (bVar4) {
+            bVar4 = bdJSONDeserializer::getObject(local_c8,"item_count",&local_180);
+            if ((bVar4) &&
+               (bVar4 = bdJSONDeserializer::getFieldByIndex(&local_180,0,local_88,0x40,&local_180),
+               bVar4)) {
+              uVar5 = atoi(local_88);
+              bVar4 = bdJSONDeserializer::getInt32(&local_180,&local_190);
+              if (bVar4) {
                 Com_Printf(0x19,"Found %d with amount %d\n");
                 if (local_190 < 1) {
                   if (local_190 == 0) {
-                    this->m_LootCrateRewards[param_1].packs
-                    [this->m_LootCrateRewards[param_1].num_packs] = uVar6;
-                    this->m_LootCrateRewards[param_1].pack_is_dupe
-                    [this->m_LootCrateRewards[param_1].num_packs] = true;
-                    bVar4 = true;
+                    this->m_LootCrateRewards[controllerIndex].packs
+                    [this->m_LootCrateRewards[controllerIndex].num_packs] = uVar5;
+                    this->m_LootCrateRewards[controllerIndex].pack_is_dupe
+                    [this->m_LootCrateRewards[controllerIndex].num_packs] = true;
+                    bVar3 = true;
                     bVar2 = true;
                   }
                 }
                 else {
-                  pOVar8 = Online_Loot::GetInstance();
-                  Online_Loot::UpdateItemInInventory(pOVar8,param_1,uVar6,local_190,false);
-                  pOVar8 = Online_Loot::GetInstance();
-                  Online_Loot::AddToLastLootDrops(pOVar8,param_1,uVar6);
-                  iVar10 = this->m_LootCrateRewards[param_1].num_packs;
-                  if (iVar10 < 0x11) {
-                    this->m_LootCrateRewards[param_1].packs[iVar10] = uVar6;
-                    this->m_LootCrateRewards[param_1].pack_is_dupe
-                    [this->m_LootCrateRewards[param_1].num_packs] = false;
+                  pOVar6 = Online_Loot::GetInstance();
+                  Online_Loot::UpdateItemInInventory(pOVar6,controllerIndex,uVar5,local_190,false);
+                  pOVar6 = Online_Loot::GetInstance();
+                  Online_Loot::AddToLastLootDrops(pOVar6,controllerIndex,uVar5);
+                  iVar7 = this->m_LootCrateRewards[controllerIndex].num_packs;
+                  if (iVar7 < 0x11) {
+                    this->m_LootCrateRewards[controllerIndex].packs[iVar7] = uVar5;
+                    this->m_LootCrateRewards[controllerIndex].pack_is_dupe
+                    [this->m_LootCrateRewards[controllerIndex].num_packs] = false;
                     bVar2 = true;
                   }
                 }
               }
             }
-            bVar5 = bdJSONDeserializer::getObject(local_c8,"granted_currencies",&local_180);
-            if ((bVar5) &&
-               (bVar5 = bdJSONDeserializer::getFieldByIndex(&local_180,0,local_88,0x40,&local_180),
-               bVar5)) {
-              iVar10 = atoi(local_88);
-              bVar5 = bdJSONDeserializer::getInt32(&local_180,&local_18c);
-              if (bVar5) {
-                if (bVar4) {
-                  if (iVar10 != 0xc) {
+            bVar4 = bdJSONDeserializer::getObject(local_c8,"granted_currencies",&local_180);
+            if ((bVar4) &&
+               (bVar4 = bdJSONDeserializer::getFieldByIndex(&local_180,0,local_88,0x40,&local_180),
+               bVar4)) {
+              iVar7 = atoi(local_88);
+              bVar4 = bdJSONDeserializer::getInt32(&local_180,&local_18c);
+              if (bVar4) {
+                if (bVar3) {
+                  if (iVar7 != 0xc) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot_crates.cpp"
                                        ,0xbd,ASSERT_TYPE_ASSERT,"(currency_id == 12)","%s");
                   }
-                  this->m_LootCrateRewards[param_1].pack_salvage
-                  [this->m_LootCrateRewards[param_1].num_packs] = local_18c;
+                  this->m_LootCrateRewards[controllerIndex].pack_salvage
+                  [this->m_LootCrateRewards[controllerIndex].num_packs] = local_18c;
                 }
-                else if (iVar10 == 0xb) {
+                else if (iVar7 == 0xb) {
                   local_140->keys = local_18c;
                 }
-                else if (iVar10 == 0xc) {
-                  this->m_LootCrateRewards[param_1].salvage = local_18c;
+                else if (iVar7 == 0xc) {
+                  this->m_LootCrateRewards[controllerIndex].salvage = local_18c;
                 }
                 else {
-                  if (iVar10 != 0x14) {
+                  if (iVar7 != 0x14) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot_crates.cpp"
                                        ,0xce,ASSERT_TYPE_ASSERT,"","Unknown currency in Loot Crates"
                                       );
                   }
-                  this->m_LootCrateRewards[param_1].cod_points = local_18c;
+                  this->m_LootCrateRewards[controllerIndex].cod_points = local_18c;
                 }
               }
             }
             if (bVar2) {
-              piVar1 = &this->m_LootCrateRewards[param_1].num_packs;
+              piVar1 = &this->m_LootCrateRewards[controllerIndex].num_packs;
               *piVar1 = *piVar1 + 1;
             }
           }
           bdJSONDeserializer::~bdJSONDeserializer(&local_180);
           bdJSONDeserializer::~bdJSONDeserializer(local_c8);
-          uVar11 = uVar11 + 1;
-        } while ((int)uVar11 < (int)local_188);
+          index = index + 1;
+        } while ((int)index < (int)local_188);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_138);
       bdJSONDeserializer::~bdJSONDeserializer(&local_118);
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_160);
-    uVar11 = this->m_LootCrateRewards[param_1].num_packs;
+    index = this->m_LootCrateRewards[controllerIndex].num_packs;
   }
-  plVar3 = LUI_luaVM;
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
-  pcVar9 = "loot_crate_open_error";
-  if (uVar11 != 0) {
-    pcVar9 = "loot_crate_opened";
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  eventName = "loot_crate_open_error";
+  if (index != 0) {
+    eventName = "loot_crate_opened";
   }
-  bVar4 = LUI_BeginEvent(LVar7,pcVar9,plVar3);
-  if (bVar4) {
+  bVar3 = LUI_BeginEvent(localClient,eventName,luaVM);
+  if (bVar3) {
     LUI_EndEvent(LUI_luaVM);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_f0);
@@ -337,27 +340,27 @@ void __thiscall Online_LootCrate::DeserialiseLootCrateItems(Online_LootCrate *th
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnOpenLootCrateComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnOpenLootCrateComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"OpenLootCrate complete %d.\n");
     Online_LootCrate::DeserialiseLootCrateItems
-              (&Online_LootCrate::s_instance,param_1->m_controllerIndex);
+              (&Online_LootCrate::s_instance,pTask->m_controllerIndex);
     return;
   }
-  if (param_2 - TASKSTATE_ERROR < 2) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  if (taskState - TASKSTATE_ERROR < 2) {
+    bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"OpenLootCrate - Error %d %zu.\n");
-    plVar1 = LUI_luaVM;
-    LVar3 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-    bVar2 = LUI_BeginEvent(LVar3,"loot_crate_open_error",plVar1);
-    if (bVar2) {
+    luaVM = LUI_luaVM;
+    localClient = CL_Mgr_GetClientFromController(pTask->m_controllerIndex);
+    bVar1 = LUI_BeginEvent(localClient,"loot_crate_open_error",luaVM);
+    if (bVar1) {
       LUI_EndEvent(LUI_luaVM);
       return;
     }
@@ -372,20 +375,21 @@ void __cdecl OnOpenLootCrateComplete(GenericTask *param_1,eTaskManagerTaskState 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_LootCrate::ExchangeLootCrate(Online_LootCrate *this,int param_1,int param_2)
+void __thiscall
+Online_LootCrate::ExchangeLootCrate(Online_LootCrate *this,int controllerIndex,int loot_crate)
 
 {
   longlong *plVar1;
   int *piVar2;
   int iVar3;
   longlong lVar4;
-  lua_State *plVar5;
-  bool bVar6;
-  LocalClientNum_t LVar7;
-  DWServicesAccess *pDVar8;
-  char *pcVar9;
+  lua_State *luaVM;
+  bool bVar5;
+  LocalClientNum_t localClient;
+  DWServicesAccess *pDVar6;
+  char *pcVar7;
   DWLootGen *this_00;
-  bdReference<bdRemoteTask> bVar10;
+  bdReference<bdRemoteTask> bVar8;
   TaskManager *this_01;
   undefined8 *local_res8;
   TaskCreateResult local_80;
@@ -407,18 +411,18 @@ void __thiscall Online_LootCrate::ExchangeLootCrate(Online_LootCrate *this,int p
   local_2c = 0;
   local_80.m_localTaskId = 0;
   local_80.m_task = (GenericTask *)0x0;
-  pDVar8 = DWServicesAccess::GetInstance();
-  DWServicesAccess::GetTitleID(pDVar8);
-  pcVar9 = va("%u");
+  pDVar6 = DWServicesAccess::GetInstance();
+  DWServicesAccess::GetTitleID(pDVar6);
+  pcVar7 = ::va("%u");
   bdLootGenerationOpenLootDropRequest::init
-            (&this->m_openCrateRequest,param_2,pcVar9,
+            (&this->m_openCrateRequest,loot_crate,pcVar7,
              "{\"drop_versions\":[0],\"active_streams\":[0]}");
-  pDVar8 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetLootGen(pDVar8,param_1);
-  bVar10 = DWLootGen::openLootDrop
-                     (this_00,(bdLootGenerationOpenLootDropRequest *)&local_res8,
-                      (bdLootGenerationOpenLootDropResponse *)&this->m_openCrateRequest);
-  if (bVar10.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
+  pDVar6 = DWServicesAccess::GetInstance();
+  this_00 = DWServicesAccess::GetLootGen(pDVar6,controllerIndex);
+  bVar8 = DWLootGen::openLootDrop
+                    (this_00,(bdLootGenerationOpenLootDropRequest *)&local_res8,
+                     (bdLootGenerationOpenLootDropResponse *)&this->m_openCrateRequest);
+  if (bVar8.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_68._32_8_ + 8);
@@ -429,7 +433,7 @@ void __thiscall Online_LootCrate::ExchangeLootCrate(Online_LootCrate *this,int p
         (**(code **)*(longlong *)local_68._32_8_)(local_68._32_8_,1);
       }
     }
-    local_68._32_8_ = (bVar10.m_ptr)->_padding_;
+    local_68._32_8_ = (bVar8.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_68._32_8_)->_padding_ =
@@ -448,24 +452,24 @@ void __thiscall Online_LootCrate::ExchangeLootCrate(Online_LootCrate *this,int p
     }
   }
   if ((bdRemoteTask *)local_68._32_8_ == (bdRemoteTask *)0x0) {
-    pcVar9 = "bdLootGen::openLootDrop failed for controllerIndex %d\n";
+    pcVar7 = "bdLootGen::openLootDrop failed for controllerIndex %d\n";
   }
   else {
-    local_68._0_4_ = param_1;
+    local_68._0_4_ = controllerIndex;
     local_40 = OnOpenLootCrateComplete;
     this_01 = TaskManager::GetInstance();
-    bVar6 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_68,&local_80);
-    if (bVar6) {
+    bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_68,&local_80);
+    if (bVar5) {
       Com_Printf(0x19,"ExchangeLootCrate() - CreateTask created task id %d controllerIndex %d!\n");
       goto LAB_140df8d50;
     }
-    pcVar9 = "ExchangeLootCrate() - CreateTask failed for controllerIndex %d!\n";
+    pcVar7 = "ExchangeLootCrate() - CreateTask failed for controllerIndex %d!\n";
   }
-  Com_PrintError(0x19,pcVar9);
-  plVar5 = LUI_luaVM;
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
-  bVar6 = LUI_BeginEvent(LVar7,"loot_crate_open_error",plVar5);
-  if (bVar6) {
+  Com_PrintError(0x19,pcVar7);
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar5 = LUI_BeginEvent(localClient,"loot_crate_open_error",luaVM);
+  if (bVar5) {
     LUI_EndEvent(LUI_luaVM);
   }
 LAB_140df8d50:
@@ -504,45 +508,45 @@ LAB_140df8d50:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnPurchaseLootCrateComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnPurchaseLootCrateComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  int iVar2;
-  int iVar3;
-  lua_State *plVar4;
-  bool bVar5;
-  LocalClientNum_t LVar6;
+  int controllerIndex;
+  int itemID;
+  int quantity;
+  lua_State *plVar1;
+  bool bVar2;
+  LocalClientNum_t LVar3;
   Online_Commerce *this;
   Online_Loot *this_00;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"PurchaseLootCrate complete %d.\n");
-    iVar3 = Online_LootCrate::s_instance.m_currentLootCrateAmount;
-    iVar2 = Online_LootCrate::s_instance.m_currentLootCrateID;
-    iVar1 = param_1->m_controllerIndex;
+    quantity = Online_LootCrate::s_instance.m_currentLootCrateAmount;
+    itemID = Online_LootCrate::s_instance.m_currentLootCrateID;
+    controllerIndex = pTask->m_controllerIndex;
     this = Online_Commerce::GetInstance();
-    Online_Commerce::GetCurrency(this,iVar1);
+    Online_Commerce::GetCurrency(this,controllerIndex);
     this_00 = Online_Loot::GetInstance();
-    Online_Loot::UpdateItemInInventory(this_00,iVar1,iVar2,iVar3,false);
+    Online_Loot::UpdateItemInInventory(this_00,controllerIndex,itemID,quantity,false);
     Online_Telemetry_SendLootPurchaseEvent
-              (param_1->m_controllerIndex,Online_LootCrate::s_instance.m_currentLootCrateID);
-    plVar4 = LUI_luaVM;
-    LVar6 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-    bVar5 = LUI_BeginEvent(LVar6,"loot_crate_purchased",plVar4);
+              (pTask->m_controllerIndex,Online_LootCrate::s_instance.m_currentLootCrateID);
+    plVar1 = LUI_luaVM;
+    LVar3 = CL_Mgr_GetClientFromController(pTask->m_controllerIndex);
+    bVar2 = LUI_BeginEvent(LVar3,"loot_crate_purchased",plVar1);
   }
   else {
-    if (1 < param_2 - TASKSTATE_ERROR) {
+    if (1 < taskState - TASKSTATE_ERROR) {
       return;
     }
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"PurchaseLootCrate - Error %d %zu.\n");
-    plVar4 = LUI_luaVM;
-    LVar6 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-    bVar5 = LUI_BeginEvent(LVar6,"loot_crate_purchase_error",plVar4);
+    plVar1 = LUI_luaVM;
+    LVar3 = CL_Mgr_GetClientFromController(pTask->m_controllerIndex);
+    bVar2 = LUI_BeginEvent(LVar3,"loot_crate_purchase_error",plVar1);
   }
-  if (bVar5 != false) {
+  if (bVar2 != false) {
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -557,23 +561,23 @@ void __cdecl OnPurchaseLootCrateComplete(GenericTask *param_1,eTaskManagerTaskSt
 
 void __thiscall
 Online_LootCrate::PurchaseLootCrate
-          (Online_LootCrate *this,int param_1,uint param_2,uint param_3,uint param_4)
+          (Online_LootCrate *this,int controllerIndex,uint item_id,uint amount,uint base_id)
 
 {
   longlong *plVar1;
   int *piVar2;
   int iVar3;
   longlong lVar4;
-  lua_State *plVar5;
-  bool bVar6;
-  LocalClientNum_t LVar7;
+  lua_State *luaVM;
+  bool bVar5;
+  LocalClientNum_t localClient;
   DWServicesAccess *this_00;
   DWMarketplace *this_01;
-  bdReference<bdRemoteTask> bVar8;
+  bdReference<bdRemoteTask> bVar6;
   TaskManager *this_02;
-  char *pcVar9;
+  char *fmt;
   undefined4 in_register_0000008c;
-  undefined8 uVar10;
+  undefined8 uVar7;
   undefined8 *local_res8;
   uint local_res10 [2];
   uint local_res18 [4];
@@ -585,7 +589,7 @@ Online_LootCrate::PurchaseLootCrate
   bool local_30;
   uint local_2c;
   
-  uVar10 = CONCAT44(in_register_0000008c,param_3);
+  uVar7 = CONCAT44(in_register_0000008c,amount);
   local_68._24_8_ = (IAsyncInfo *)0x0;
   local_68._0_4_ = -1;
   local_68._4_4_ = -1;
@@ -598,20 +602,19 @@ Online_LootCrate::PurchaseLootCrate
   local_2c = 0;
   local_80.m_localTaskId = 0;
   local_80.m_task = (GenericTask *)0x0;
-  this->m_currentLootCrateID = param_4;
-  this->m_currentLootCrateAmount = param_3;
-  local_res10[0] = param_3;
-  local_res18[0] = param_2;
+  this->m_currentLootCrateID = base_id;
+  this->m_currentLootCrateAmount = amount;
+  local_res10[0] = amount;
+  local_res18[0] = item_id;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetMarketPlace(this_00,param_1);
-  bVar8 = DWMarketplace::purchaseSkus
+  this_01 = DWServicesAccess::GetMarketPlace(this_00,controllerIndex);
+  bVar6 = DWMarketplace::purchaseSkus
                     (this_01,(char *)&local_res8,0xd7,
-                     (uint *)CONCAT71((int7)((ulonglong)uVar10 >> 8),1),local_res18,
-                     (uint)local_res10,
-                     (bdMarketplacePurchaseSkusResult *)CONCAT44(in_stack_ffffffffffffff3c,1),
-                     (uint *)(this->m_purchaseSkusResult + param_1),(bdUserAccountID *)0x0,
+                     (uint *)CONCAT71((int7)((ulonglong)uVar7 >> 8),1),local_res18,(uint)local_res10
+                     ,(bdMarketplacePurchaseSkusResult *)CONCAT44(in_stack_ffffffffffffff3c,1),
+                     (uint *)(this->m_purchaseSkusResult + controllerIndex),(bdUserAccountID *)0x0,
                      (uchar **)0x0,(uint *)0x0,'\0',false);
-  if (bVar8.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
+  if (bVar6.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_68._32_8_ + 8);
@@ -622,7 +625,7 @@ Online_LootCrate::PurchaseLootCrate
         (**(code **)*(longlong *)local_68._32_8_)(local_68._32_8_,1);
       }
     }
-    local_68._32_8_ = (bVar8.m_ptr)->_padding_;
+    local_68._32_8_ = (bVar6.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_68._32_8_)->_padding_ =
@@ -641,24 +644,24 @@ Online_LootCrate::PurchaseLootCrate
     }
   }
   if ((bdRemoteTask *)local_68._32_8_ == (bdRemoteTask *)0x0) {
-    pcVar9 = "bdMarketplace::purchaseSkus failed for controllerIndex %d\n";
+    fmt = "bdMarketplace::purchaseSkus failed for controllerIndex %d\n";
   }
   else {
-    local_68._0_4_ = param_1;
+    local_68._0_4_ = controllerIndex;
     local_40 = OnPurchaseLootCrateComplete;
     this_02 = TaskManager::GetInstance();
-    bVar6 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_68,&local_80);
-    if (bVar6) {
+    bVar5 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_68,&local_80);
+    if (bVar5) {
       Com_Printf(0x19,"PurchaseLootCrate() - CreateTask created task id %d controllerIndex %d!\n");
       goto LAB_140df9635;
     }
-    pcVar9 = "PurchaseLootCrate() - CreateTask failed for controllerIndex %d!\n";
+    fmt = "PurchaseLootCrate() - CreateTask failed for controllerIndex %d!\n";
   }
-  Com_PrintError(0x19,pcVar9);
-  plVar5 = LUI_luaVM;
-  LVar7 = CL_Mgr_GetClientFromController(param_1);
-  bVar6 = LUI_BeginEvent(LVar7,"loot_crate_purchase_error",plVar5);
-  if (bVar6) {
+  Com_PrintError(0x19,fmt);
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar5 = LUI_BeginEvent(localClient,"loot_crate_purchase_error",luaVM);
+  if (bVar5) {
     LUI_EndEvent(LUI_luaVM);
   }
 LAB_140df9635:
@@ -692,18 +695,18 @@ LAB_140df9635:
 
 // 140DF80E0  LUI_CoD_LuaCall_GetLootCrateRewards  (online/online_loot_crates.cpp:412)
 
-int __cdecl LUI_CoD_LuaCall_GetLootCrateRewards(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetLootCrateRewards(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetLootCrateRewards_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetLootCrateRewards_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -716,7 +719,7 @@ int __cdecl LUI_CoD_LuaCall_GetLootCrateRewards(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetLootCrateRewards_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetLootCrateRewards_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -730,19 +733,19 @@ int __cdecl LUI_CoD_LuaCall_GetLootCrateRewards_impl(lua_State *param_1)
   int iVar9;
   double dVar10;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: LootCrates.GetLootCrateRewards( <controller> )\n");
+    luaL_error(luaVM,"USAGE: LootCrates.GetLootCrateRewards( <controller> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: LootCrates.GetLootCrateRewards( <controller> )\n");
+    luaL_error(luaVM,"USAGE: LootCrates.GetLootCrateRewards( <controller> )\n");
   }
-  dVar10 = lua_tonumber(param_1,1);
+  dVar10 = lua_tonumber(luaVM,1);
   iVar2 = (int)dVar10;
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   LUI_BeginTable("items",LUI_luaVM);
   uVar4 = 0;
   iVar9 = 1;
@@ -809,12 +812,12 @@ int __cdecl LUI_CoD_LuaCall_GetLootCrateRewards_impl(lua_State *param_1)
   LUI_EndTable(LUI_luaVM);
   LUI_BeginTable("currencies",LUI_luaVM);
   LUI_SetTableInt("Salvage",(longlong)Online_LootCrate::s_instance.m_LootCrateRewards[iVar2].salvage
-                  ,param_1);
-  LUI_SetTableInt("Keys",(longlong)Online_LootCrate::s_instance.m_LootCrateRewards[iVar2].keys,
-                  param_1);
+                  ,luaVM);
+  LUI_SetTableInt("Keys",(longlong)Online_LootCrate::s_instance.m_LootCrateRewards[iVar2].keys,luaVM
+                 );
   LUI_SetTableInt("CODPoints",
-                  (longlong)Online_LootCrate::s_instance.m_LootCrateRewards[iVar2].cod_points,
-                  param_1);
+                  (longlong)Online_LootCrate::s_instance.m_LootCrateRewards[iVar2].cod_points,luaVM)
+  ;
   LUI_EndTable(LUI_luaVM);
   return 1;
 }
@@ -822,7 +825,7 @@ int __cdecl LUI_CoD_LuaCall_GetLootCrateRewards_impl(lua_State *param_1)
 
 // 140DF8140  LUI_CoD_LuaCall_PurchaseLootCrate  (online/online_loot_crates.cpp:487)
 
-int __cdecl LUI_CoD_LuaCall_PurchaseLootCrate(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PurchaseLootCrate(lua_State *luaVM)
 
 {
   int iVar1;
@@ -831,44 +834,44 @@ int __cdecl LUI_CoD_LuaCall_PurchaseLootCrate(lua_State *param_1)
   double dVar4;
   double dVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 4) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: LootCrates.PurchaseLootCrate( <controller><item_id><amount><base_id> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: LootCrates.PurchaseLootCrate( <controller> )\n");
+    luaL_error(luaVM,"USAGE: LootCrates.PurchaseLootCrate( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: LootCrates.PurchaseLootCrate( <item_id> )\n");
+    luaL_error(luaVM,"USAGE: LootCrates.PurchaseLootCrate( <item_id> )\n");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: LootCrates.PurchaseLootCrate( <amount> )\n");
+    luaL_error(luaVM,"USAGE: LootCrates.PurchaseLootCrate( <amount> )\n");
   }
-  iVar1 = lua_isnumber(param_1,4);
+  iVar1 = lua_isnumber(luaVM,4);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: LootCrates.PurchaseLootCrate( <base_id> )\n");
+    luaL_error(luaVM,"USAGE: LootCrates.PurchaseLootCrate( <base_id> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
-  dVar3 = lua_tonumber(param_1,2);
-  dVar4 = lua_tonumber(param_1,3);
-  dVar5 = lua_tonumber(param_1,4);
+  dVar2 = lua_tonumber(luaVM,1);
+  dVar3 = lua_tonumber(luaVM,2);
+  dVar4 = lua_tonumber(luaVM,3);
+  dVar5 = lua_tonumber(luaVM,4);
   Com_Printf(0x19,"PurchaseLootCrate() - Starting to purchase %d of item %d!\n");
   Online_LootCrate::PurchaseLootCrate
             (&Online_LootCrate::s_instance,(int)dVar2,(int)dVar3,(int)dVar4,(int)dVar5);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -878,37 +881,37 @@ int __cdecl LUI_CoD_LuaCall_PurchaseLootCrate(lua_State *param_1)
 
 // 140DF8310  LUI_CoD_LuaCall_ExchangeLootCrate  (online/online_loot_crates.cpp:519)
 
-int __cdecl LUI_CoD_LuaCall_ExchangeLootCrate(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ExchangeLootCrate(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   double dVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: LootCrates.ExchangeLootCrate( <controller><dw_id> )\n");
+    luaL_error(luaVM,"USAGE: LootCrates.ExchangeLootCrate( <controller><dw_id> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: LootCrates.ExchangeLootCrate( <controller> )\n");
+    luaL_error(luaVM,"USAGE: LootCrates.ExchangeLootCrate( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: LootCrates.ExchangeLootCrate( <item_id> )\n");
+    luaL_error(luaVM,"USAGE: LootCrates.ExchangeLootCrate( <item_id> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
-  dVar3 = lua_tonumber(param_1,2);
+  dVar2 = lua_tonumber(luaVM,1);
+  dVar3 = lua_tonumber(luaVM,2);
   Com_Printf(0x19,"ExchangeLootCrate() - Starting to exchange item %d!\n");
   Online_LootCrate::ExchangeLootCrate(&Online_LootCrate::s_instance,(int)dVar2,(int)dVar3);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -918,11 +921,11 @@ int __cdecl LUI_CoD_LuaCall_ExchangeLootCrate(lua_State *param_1)
 
 // 140DF7FE0  RegisterLuaFunctions  (online/online_loot_crates.cpp:549)
 
-void __thiscall Online_LootCrate::RegisterLuaFunctions(Online_LootCrate *this,lua_State *param_1)
+void __thiscall Online_LootCrate::RegisterLuaFunctions(Online_LootCrate *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"LootCrates",LootCrates_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"LootCrates",LootCrates_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

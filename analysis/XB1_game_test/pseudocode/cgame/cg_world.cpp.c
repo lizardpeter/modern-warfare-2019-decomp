@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -129,30 +129,30 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_LocationTraceDobjCalcPose(DObj *param_1,cpose_t *param_2,DObjPartBits *param_3)
+void __cdecl CG_LocationTraceDobjCalcPose(DObj *dobj,cpose_t *pose,DObjPartBits *partBits)
 
 {
   int iVar1;
   
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0x1f,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  if (param_2 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if (param_3 == (DObjPartBits *)0x0) {
+  if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(partBits)","%s");
   }
-  DObjLock(param_1);
-  CG_Pose_CalcDObjPose(param_2,param_1,param_3);
-  DObjUnlock(param_1);
-  iVar1 = DObjSkelAreBonesUpToDate(param_1,param_3);
+  DObjLock(dobj);
+  CG_Pose_CalcDObjPose(pose,dobj,partBits);
+  DObjUnlock(dobj);
+  iVar1 = DObjSkelAreBonesUpToDate(dobj,partBits);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0x2d,
@@ -206,41 +206,41 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 int __cdecl
-CG_CalcTraceEnd(LocalClientNum_t param_1,int param_2,vec3_t *param_3,int param_4,
-               scr_string_t param_5,vec3_t *param_6)
+CG_CalcTraceEnd(LocalClientNum_t localClientNum,int skelTimeStamp,vec3_t *viewOffset,int entIndex,
+               scr_string_t tagName,vec3_t *outEnd)
 
 {
-  centity_t *pcVar1;
-  short sVar2;
+  centity_t *pose;
+  short sVar1;
+  float fVar2;
   float fVar3;
-  float fVar4;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
-  bool bVar7;
-  int iVar8;
-  DObjAnimMat *pDVar9;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var10;
-  ulonglong uVar11;
-  uint uVar12;
-  DObj *pDVar13;
+  bool bVar6;
+  int iVar7;
+  DObjAnimMat *pDVar8;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var9;
+  ulonglong uVar10;
+  uint uVar11;
+  DObj *obj;
   byte local_res8 [8];
   float local_res20 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7ff < (uint)param_4) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  bVar7 = Com_GameMode_SupportsFeature(TRACE_WORKER);
-  if (!bVar7) {
+  bVar6 = Com_GameMode_SupportsFeature(TRACE_WORKER);
+  if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,
@@ -253,51 +253,51 @@ CG_CalcTraceEnd(LocalClientNum_t param_1,int param_2,vec3_t *param_3,int param_4
                        "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                       );
   }
-  if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+  if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                        ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated entity system for localClientNum %d\n");
   }
-  if (0x7ff < (uint)param_4) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
                        ,"entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities + param_4;
-  if ((pcVar1->flags & 1) != 0) {
-    g_cent = pcVar1;
-    if (param_5 == 0) {
-      if ((pcVar1->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+  pose = CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities + entIndex;
+  if ((pose->flags & 1) != 0) {
+    g_cent = pose;
+    if (tagName == 0) {
+      if ((pose->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                            ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
       }
-      p_Var10 = ObfuscateGetFunctionPointer_origin((pcVar1->pose).origin.Get_origin,&pcVar1->pose);
-      (*p_Var10)((vec4_t *)&(pcVar1->pose).origin.origin,param_6);
-      if ((pcVar1->pose).isPosePrecise == '\0') {
-        local_res20[0] = param_6->v[0];
+      p_Var9 = ObfuscateGetFunctionPointer_origin((pose->pose).origin.Get_origin,&pose->pose);
+      (*p_Var9)((vec4_t *)&(pose->pose).origin.origin,outEnd);
+      if ((pose->pose).isPosePrecise == '\0') {
+        local_res20[0] = outEnd->v[0];
       }
       else {
-        auVar5 = vcvtdq2pd_avx(ZEXT416((uint)param_6->v[0]));
-        local_res20[0] = (float)(auVar5._0_8_ * 0.000244140625);
-        auVar5 = vcvtdq2pd_avx(ZEXT416((uint)param_6->v[1]));
-        auVar6 = vcvtdq2pd_avx(ZEXT416((uint)param_6->v[2]));
-        param_6->v[1] = (float)(auVar5._0_8_ * 0.000244140625);
-        param_6->v[2] = (float)(auVar6._0_8_ * 0.000244140625);
-        param_6->v[0] = local_res20[0];
+        auVar4 = vcvtdq2pd_avx(ZEXT416((uint)outEnd->v[0]));
+        local_res20[0] = (float)(auVar4._0_8_ * 0.000244140625);
+        auVar4 = vcvtdq2pd_avx(ZEXT416((uint)outEnd->v[1]));
+        auVar5 = vcvtdq2pd_avx(ZEXT416((uint)outEnd->v[2]));
+        outEnd->v[1] = (float)(auVar4._0_8_ * 0.000244140625);
+        outEnd->v[2] = (float)(auVar5._0_8_ * 0.000244140625);
+        outEnd->v[0] = local_res20[0];
       }
       if (((((uint)local_res20[0] & 0x7f800000) != 0x7f800000) &&
-          (local_res20[0] = param_6->v[1], ((uint)local_res20[0] & 0x7f800000) != 0x7f800000)) &&
-         (local_res20[0] = param_6->v[2], ((uint)local_res20[0] & 0x7f800000) != 0x7f800000)) {
+          (local_res20[0] = outEnd->v[1], ((uint)local_res20[0] & 0x7f800000) != 0x7f800000)) &&
+         (local_res20[0] = outEnd->v[2], ((uint)local_res20[0] & 0x7f800000) != 0x7f800000)) {
         return 1;
       }
                     /* WARNING: Subroutine does not return */
@@ -307,67 +307,67 @@ CG_CalcTraceEnd(LocalClientNum_t param_1,int param_2,vec3_t *param_3,int param_4
                          ,"%s");
     }
     g_dobj = (DObj *)0x0;
-    if (0x9e4 < (uint)param_4) {
+    if (0x9e4 < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                          ASSERT_TYPE_ASSERT,
                          "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                          "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
     }
-    uVar12 = param_1 * 0x9e5 + param_4;
-    if (0x13c9 < uVar12) {
+    uVar11 = localClientNum * 0x9e5 + entIndex;
+    if (0x13c9 < uVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                          ASSERT_TYPE_ASSERT,
                          "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    sVar2 = clientObjMap[(int)uVar12];
-    if (sVar2 != 0) {
-      if (s_objCount <= (uint)(int)sVar2) {
+    sVar1 = clientObjMap[(int)uVar11];
+    if (sVar1 != 0) {
+      if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x40,
                            ASSERT_TYPE_ASSERT,
                            "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                            "%s\n\t( objIndex ) = %i");
       }
-      pDVar13 = (DObj *)(s_objBuf + (uint)(int)sVar2);
-      if (pDVar13 != (DObj *)0x0) {
-        g_dobj = pDVar13;
-        DObjLock(pDVar13);
-        iVar8 = DObjSkelExistsConst(pDVar13,param_2);
-        if (iVar8 != 0) {
+      obj = (DObj *)(s_objBuf + (uint)(int)sVar1);
+      if (obj != (DObj *)0x0) {
+        g_dobj = obj;
+        DObjLock(obj);
+        iVar7 = DObjSkelExistsConst(obj,skelTimeStamp);
+        if (iVar7 != 0) {
           g_boneIndex = -1;
           local_res8[0] = 0xfe;
-          iVar8 = DObjGetBoneIndexInternal(pDVar13,param_5,local_res8,(int *)local_res20);
-          if (iVar8 != 0) {
+          iVar7 = DObjGetBoneIndexInternal(obj,tagName,local_res8,(int *)local_res20);
+          if (iVar7 != 0) {
             g_boneIndex = (int)local_res8[0];
-            iVar8 = DObjSkelIsBoneUpToDate(pDVar13,g_boneIndex);
-            if (iVar8 != 0) {
+            iVar7 = DObjSkelIsBoneUpToDate(obj,g_boneIndex);
+            if (iVar7 != 0) {
               g_mat = (DObjAnimMat *)0x0;
-              pDVar9 = DObjGetRotTransArray(pDVar13);
-              if (pDVar9 != (DObjAnimMat *)0x0) {
-                uVar11 = (ulonglong)local_res8[0];
-                fVar3 = param_3->v[0] + pDVar9[uVar11].trans.v[0];
-                g_mat = pDVar9;
-                param_6->v[0] = fVar3;
-                fVar4 = pDVar9[uVar11].trans.v[1] + param_3->v[1];
-                param_6->v[1] = fVar4;
-                local_res20[0] = pDVar9[uVar11].trans.v[2] + param_3->v[2];
-                param_6->v[2] = local_res20[0];
-                if (((((uint)fVar3 & 0x7f800000) != 0x7f800000) &&
-                    (fVar3 = fVar4, ((uint)fVar4 & 0x7f800000) != 0x7f800000)) &&
-                   (fVar3 = local_res20[0], ((uint)local_res20[0] & 0x7f800000) != 0x7f800000)) {
-                  DObjUnlock(pDVar13);
+              pDVar8 = DObjGetRotTransArray(obj);
+              if (pDVar8 != (DObjAnimMat *)0x0) {
+                uVar10 = (ulonglong)local_res8[0];
+                fVar2 = viewOffset->v[0] + pDVar8[uVar10].trans.v[0];
+                g_mat = pDVar8;
+                outEnd->v[0] = fVar2;
+                fVar3 = pDVar8[uVar10].trans.v[1] + viewOffset->v[1];
+                outEnd->v[1] = fVar3;
+                local_res20[0] = pDVar8[uVar10].trans.v[2] + viewOffset->v[2];
+                outEnd->v[2] = local_res20[0];
+                if (((((uint)fVar2 & 0x7f800000) != 0x7f800000) &&
+                    (fVar2 = fVar3, ((uint)fVar3 & 0x7f800000) != 0x7f800000)) &&
+                   (fVar2 = local_res20[0], ((uint)local_res20[0] & 0x7f800000) != 0x7f800000)) {
+                  DObjUnlock(obj);
                   return 1;
                 }
-                local_res20[0] = fVar3;
+                local_res20[0] = fVar2;
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0x7e,
                                    ASSERT_TYPE_SANITY,
@@ -377,7 +377,7 @@ CG_CalcTraceEnd(LocalClientNum_t param_1,int param_2,vec3_t *param_3,int param_4
             }
           }
         }
-        DObjUnlock(pDVar13);
+        DObjUnlock(obj);
       }
     }
   }
@@ -414,7 +414,7 @@ CG_CalcTraceEnd(LocalClientNum_t param_1,int param_2,vec3_t *param_3,int param_4
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_InitTraceCmd(LocalClientNum_t param_1,TraceWorkerCmd *param_2)
+void __cdecl CG_InitTraceCmd(LocalClientNum_t localClientNum,TraceWorkerCmd *cmd)
 
 {
   cg_t *pcVar1;
@@ -428,8 +428,8 @@ void __cdecl CG_InitTraceCmd(LocalClientNum_t param_1,TraceWorkerCmd *param_2)
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRACE_WORKER ))","%s");
   }
-  memset(param_2,0,0x120);
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  memset(cmd,0,0x120);
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -437,7 +437,7 @@ void __cdecl CG_InitTraceCmd(LocalClientNum_t param_1,TraceWorkerCmd *param_2)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -451,15 +451,15 @@ void __cdecl CG_InitTraceCmd(LocalClientNum_t param_1,TraceWorkerCmd *param_2)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar1 = cg_t::ms_cgArray[(int)param_1];
-  param_2->localClientNum = param_1;
+  pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
+  cmd->localClientNum = localClientNum;
   iVar3 = CL_Pose_GetSkelTimeStamp();
-  param_2->skelTimeStamp = iVar3;
-  (param_2->viewOffset).v[0] = (pcVar1->refdef).viewOffset.v[0];
-  (param_2->viewOffset).v[1] = (pcVar1->refdef).viewOffset.v[1];
-  (param_2->viewOffset).v[2] = (pcVar1->refdef).viewOffset.v[2];
-  param_2->boundsCylinder = false;
-  param_2->ps = (playerState_s *)0x0;
+  cmd->skelTimeStamp = iVar3;
+  (cmd->viewOffset).v[0] = (pcVar1->refdef).viewOffset.v[0];
+  (cmd->viewOffset).v[1] = (pcVar1->refdef).viewOffset.v[1];
+  (cmd->viewOffset).v[2] = (pcVar1->refdef).viewOffset.v[2];
+  cmd->boundsCylinder = false;
+  cmd->ps = (playerState_s *)0x0;
   return;
 }
 
@@ -470,7 +470,7 @@ void __cdecl CG_InitTraceCmd(LocalClientNum_t param_1,TraceWorkerCmd *param_2)
 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-bool __cdecl CG_WorkerTraceTimeout(void *param_1)
+bool __cdecl CG_WorkerTraceTimeout(void *__formal)
 
 {
   return g_mainThreadWaitTrace->state == 2;
@@ -482,24 +482,24 @@ bool __cdecl CG_WorkerTraceTimeout(void *param_1)
 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl CG_WaitWorkerTrace(workerTrace_t *param_1)
+void __cdecl CG_WaitWorkerTrace(workerTrace_t *results)
 
 {
-  if ((param_1->state != 1) && (param_1->state != 2)) {
+  if ((results->state != 1) && (results->state != 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,
                        "(results->state == WORKER_TRACE_STARTED || results->state == WORKER_TRACE_FINISHED)"
                        ,"%s");
   }
-  if (param_1->state != 2) {
+  if (results->state != 2) {
     Sys_ProfBeginNamedEvent(0xffffffff,"wait trace");
     if (g_mainThreadWaitTrace != (workerTrace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0xae,
                          ASSERT_TYPE_ASSERT,"(g_mainThreadWaitTrace == 0)","%s");
     }
-    g_mainThreadWaitTrace = param_1;
+    g_mainThreadWaitTrace = results;
     Sys_ProcessWorkerCmdsWithTimeout(CG_WorkerTraceTimeout,(void *)0x0);
     g_mainThreadWaitTrace = (workerTrace_t *)0x0;
     Sys_ProfEndNamedEvent();
@@ -518,9 +518,9 @@ void __cdecl CG_WaitWorkerTrace(workerTrace_t *param_1)
 
 void __cdecl
 CG_StartWorkerGroundTrace
-          (LocalClientNum_t param_1,workerTrace_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          int *param_5,int param_6,int param_7,bool param_8,bool param_9,
-          Physics_QueryPhaseSelection param_10,uchar *param_11)
+          (LocalClientNum_t localClientNum,workerTrace_t *workerResults,vec3_t *start,vec3_t *end,
+          int *ignoreEnts,int ignoreEntCount,int contentMask,bool locational,bool staticModels,
+          Physics_QueryPhaseSelection phaseSelection,uchar *priorityMap)
 
 {
   bool bVar1;
@@ -558,7 +558,7 @@ CG_StartWorkerGroundTrace
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  if (((ulonglong)param_2 & 0x7f) != 0) {
+  if (((ulonglong)workerResults & 0x7f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(( (uintptr_t)workerResults & 127 ) == 0)","%s");
@@ -570,21 +570,21 @@ CG_StartWorkerGroundTrace
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRACE_WORKER ))","%s");
   }
-  if (8 < param_6) {
+  if (8 < ignoreEntCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",199,
                        ASSERT_TYPE_ASSERT,"(ignoreEntCount <= 8)","%s");
   }
-  fVar4 = param_4->v[0];
-  fVar3 = param_4->v[1];
-  fVar2 = param_4->v[2];
-  fVar7 = param_3->v[0];
-  fVar6 = param_3->v[1];
-  fVar5 = param_3->v[2];
-  local_18c = param_7;
-  local_1c0 = (uint)param_9 * 2 | 0x11;
-  local_e4 = param_7;
-  local_e0 = (uint)param_8;
+  fVar4 = end->v[0];
+  fVar3 = end->v[1];
+  fVar2 = end->v[2];
+  fVar7 = start->v[0];
+  fVar6 = start->v[1];
+  fVar5 = start->v[2];
+  local_18c = contentMask;
+  local_1c0 = (uint)staticModels * 2 | 0x11;
+  local_e4 = contentMask;
+  local_e0 = (uint)locational;
   local_c8 = 0xffffffffffffffff;
   local_dc = 0;
   local_1bc = fVar7;
@@ -593,10 +593,10 @@ CG_StartWorkerGroundTrace
   local_1b0 = fVar4;
   local_1ac = fVar3;
   local_1a8 = fVar2;
-  local_17c = param_1;
-  memcpy(local_108,param_5,(longlong)param_6 << 2);
-  local_e8 = param_6;
-  local_d8 = param_11;
+  local_17c = localClientNum;
+  memcpy(local_108,ignoreEnts,(longlong)ignoreEntCount << 2);
+  local_e8 = ignoreEntCount;
+  local_d8 = priorityMap;
   local_168.start.v[0] = fVar7;
   local_168.start.v[1] = fVar6;
   local_168.start.v[2] = fVar5;
@@ -607,11 +607,11 @@ CG_StartWorkerGroundTrace
   local_1a4 = 0;
   uStack_19c = 0;
   local_194 = 0;
-  local_c0 = param_10;
+  local_c0 = phaseSelection;
   local_bc = 0;
   local_b8 = 0;
-  param_2->state = 1;
-  local_1c8 = param_2;
+  workerResults->state = 1;
+  local_1c8 = workerResults;
   Sys_AddWorkerCmd(WRKCMD_TRACE_GROUND,&local_1c8);
   return;
 }
@@ -652,9 +652,9 @@ CG_StartWorkerGroundTrace
 
 void __cdecl
 CG_StartWorkerPointTraceInView
-          (LocalClientNum_t param_1,workerTrace_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          int *param_5,int param_6,int param_7,bool param_8,bool param_9,
-          Physics_QueryPhaseSelection param_10,uchar *param_11)
+          (LocalClientNum_t localClientNum,workerTrace_t *workerResults,vec3_t *start,vec3_t *end,
+          int *ignoreEnts,int ignoreEntCount,int contentMask,bool locational,bool staticModels,
+          Physics_QueryPhaseSelection phaseSelection,uchar *priorityMap)
 
 {
   cg_t *pcVar1;
@@ -697,7 +697,7 @@ CG_StartWorkerPointTraceInView
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_218;
-  if (((ulonglong)param_2 & 0x7f) != 0) {
+  if (((ulonglong)workerResults & 0x7f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(( (uintptr_t)workerResults & 127 ) == 0)","%s");
@@ -709,27 +709,27 @@ CG_StartWorkerPointTraceInView
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRACE_WORKER ))","%s");
   }
-  if (8 < param_6) {
+  if (8 < ignoreEntCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(ignoreEntCount <= 8)","%s");
   }
-  if (param_2->state == 1) {
-    if ((param_2->state != 1) && (param_2->state != 2)) {
+  if (workerResults->state == 1) {
+    if ((workerResults->state != 1) && (workerResults->state != 2)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0xa8,
                          ASSERT_TYPE_ASSERT,
                          "(results->state == WORKER_TRACE_STARTED || results->state == WORKER_TRACE_FINISHED)"
                          ,"%s");
     }
-    if (param_2->state != 2) {
+    if (workerResults->state != 2) {
       Sys_ProfBeginNamedEvent(0xffffffff,"wait trace");
       if (g_mainThreadWaitTrace != (workerTrace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_world.cpp",0xae,
                            ASSERT_TYPE_ASSERT,"(g_mainThreadWaitTrace == 0)","%s");
       }
-      g_mainThreadWaitTrace = param_2;
+      g_mainThreadWaitTrace = workerResults;
       Sys_ProcessWorkerCmdsWithTimeout(CG_WorkerTraceTimeout,(void *)0x0);
       g_mainThreadWaitTrace = (workerTrace_t *)0x0;
       Sys_ProfEndNamedEvent();
@@ -743,7 +743,7 @@ CG_StartWorkerPointTraceInView
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRACE_WORKER ))","%s");
   }
   memset(&local_1c8,0,0x120);
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -751,7 +751,7 @@ CG_StartWorkerPointTraceInView
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -765,22 +765,22 @@ CG_StartWorkerPointTraceInView
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar1 = cg_t::ms_cgArray[(int)param_1];
-  local_17c = param_1;
+  pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
+  local_17c = localClientNum;
   local_178 = CL_Pose_GetSkelTimeStamp();
-  fVar8 = param_3->v[0];
-  fVar7 = param_3->v[1];
-  fVar6 = param_3->v[2];
-  fVar5 = param_4->v[0];
-  fVar4 = param_4->v[1];
-  fVar3 = param_4->v[2];
+  fVar8 = start->v[0];
+  fVar7 = start->v[1];
+  fVar6 = start->v[2];
+  fVar5 = end->v[0];
+  fVar4 = end->v[1];
+  fVar3 = end->v[2];
   local_188 = (pcVar1->refdef).viewOffset.v[0];
   local_184 = (pcVar1->refdef).viewOffset.v[1];
-  local_1c0 = (uint)param_9 * 2 | 0x11;
+  local_1c0 = (uint)staticModels * 2 | 0x11;
   local_180 = (pcVar1->refdef).viewOffset.v[2];
-  local_18c = param_7;
-  local_e4 = param_7;
-  local_e0 = (uint)param_8;
+  local_18c = contentMask;
+  local_e4 = contentMask;
+  local_e0 = (uint)locational;
   local_bc = 0;
   local_b8 = 0;
   local_c8 = 0xffffffffffffffff;
@@ -791,9 +791,9 @@ CG_StartWorkerPointTraceInView
   local_1b0 = fVar5;
   local_1ac = fVar4;
   local_1a8 = fVar3;
-  memcpy(local_108,param_5,(longlong)param_6 << 2);
-  local_d8 = param_11;
-  local_e8 = param_6;
+  memcpy(local_108,ignoreEnts,(longlong)ignoreEntCount << 2);
+  local_d8 = priorityMap;
+  local_e8 = ignoreEntCount;
   local_168.start.v[0] = fVar8;
   local_168.start.v[1] = fVar7;
   local_168.start.v[2] = fVar6;
@@ -806,9 +806,9 @@ CG_StartWorkerPointTraceInView
   local_194 = 0;
   local_bc = 0;
   local_b8 = 0;
-  local_c0 = param_10;
-  param_2->state = 1;
-  local_1c8 = param_2;
+  local_c0 = phaseSelection;
+  workerResults->state = 1;
+  local_1c8 = workerResults;
   Sys_AddWorkerCmd(WRKCMD_TRACE,&local_1c8);
   return;
 }

@@ -4,8 +4,8 @@
 
 hknpCharacterContext * __thiscall
 hknpCharacterContext::hknpCharacterContext
-          (hknpCharacterContext *this,hknpCharacterStateManager *param_1,
-          hknpCharacterStateType param_2)
+          (hknpCharacterContext *this,hknpCharacterStateManager *Manager,
+          hknpCharacterStateType initialState)
 
 {
   __m128 _Var1;
@@ -16,16 +16,16 @@ hknpCharacterContext::hknpCharacterContext
   this->m_characterType = HK_CHARACTER_PROXY;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
   *(undefined ***)this = vftable;
-  this->m_stateManager = param_1;
-  this->m_currentState = param_2;
-  this->m_previousState = param_2;
+  this->m_stateManager = Manager;
+  this->m_currentState = initialState;
+  this->m_previousState = initialState;
   (this->m_filterEnable).m_bool = '\x01';
   this->m_numUpdatesInCurrentState = 0;
   this->m_maxLinearAcceleration = 625.0;
   this->m_maxLinearSpeed = 20.0;
   this->m_gain = 1.0;
   (this->m_previousSurfaceVelocity).m_quad = _Var1;
-  hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  hkReferencedObject::addReference((hkReferencedObject *)Manager);
   return this;
 }
 
@@ -55,20 +55,20 @@ hknpCharacterStateType __thiscall hknpCharacterContext::getState(hknpCharacterCo
 
 void __thiscall
 hknpCharacterContext::setState
-          (hknpCharacterContext *this,hknpCharacterStateType param_1,hknpCharacterInput *param_2,
-          hknpCharacterOutput *param_3)
+          (hknpCharacterContext *this,hknpCharacterStateType state,hknpCharacterInput *input,
+          hknpCharacterOutput *output)
 
 {
-  hknpCharacterStateType hVar1;
-  hknpCharacterState *phVar2;
+  hknpCharacterStateType stateType;
+  hknpCharacterState *phVar1;
   
-  hVar1 = this->m_currentState;
-  phVar2 = hknpCharacterStateManager::getState(this->m_stateManager,hVar1);
-  (**(code **)(*(longlong *)phVar2 + 0x38))(phVar2,this,param_1,param_2,param_3);
-  this->m_currentState = param_1;
+  stateType = this->m_currentState;
+  phVar1 = hknpCharacterStateManager::getState(this->m_stateManager,stateType);
+  (**(code **)(*(longlong *)phVar1 + 0x38))(phVar1,this,state,input,output);
+  this->m_currentState = state;
   this->m_numUpdatesInCurrentState = 0;
-  phVar2 = hknpCharacterStateManager::getState(this->m_stateManager,param_1);
-  (**(code **)(*(longlong *)phVar2 + 0x30))(phVar2,this,hVar1,param_2,param_3);
+  phVar1 = hknpCharacterStateManager::getState(this->m_stateManager,state);
+  (**(code **)(*(longlong *)phVar1 + 0x30))(phVar1,this,stateType,input,output);
   return;
 }
 
@@ -78,102 +78,101 @@ hknpCharacterContext::setState
 
 void __thiscall
 hknpCharacterContext::updateInternal
-          (hknpCharacterContext *this,hknpCharacterInput *param_1,hknpCharacterOutput *param_2,
-          bool param_3)
+          (hknpCharacterContext *this,hknpCharacterInput *input,hknpCharacterOutput *output,
+          bool predict)
 
 {
   __m128 _Var1;
   ulong64 uVar2;
   ulong64 uVar3;
-  hknpCharacterStateType hVar4;
-  hknpCharacterState *phVar5;
+  hknpCharacterStateType state;
+  hknpCharacterState *phVar4;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  float fVar10;
-  __m128 _Var11;
+  float fVar9;
+  __m128 _Var10;
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
   
-  uVar2 = (param_1->m_velocity).m_quad.m128_u64[1];
-  (param_2->m_velocity).m_quad.m128_u64[0] = (param_1->m_velocity).m_quad.m128_u64[0];
-  (param_2->m_velocity).m_quad.m128_u64[1] = uVar2;
-  uVar2 = (param_1->m_velocity).m_quad.m128_u64[1];
-  (param_2->m_inputVelocity).m_quad.m128_u64[0] = (param_1->m_velocity).m_quad.m128_u64[0];
-  (param_2->m_inputVelocity).m_quad.m128_u64[1] = uVar2;
-  phVar5 = hknpCharacterStateManager::getState(this->m_stateManager,this->m_currentState);
-  hVar4 = (**(code **)(*(longlong *)phVar5 + 0x28))(phVar5,this,param_1,param_2);
-  if ((!param_3) && (hVar4 != this->m_currentState)) {
-    setState(this,hVar4,param_1,param_2);
+  uVar2 = (input->m_velocity).m_quad.m128_u64[1];
+  (output->m_velocity).m_quad.m128_u64[0] = (input->m_velocity).m_quad.m128_u64[0];
+  (output->m_velocity).m_quad.m128_u64[1] = uVar2;
+  uVar2 = (input->m_velocity).m_quad.m128_u64[1];
+  (output->m_inputVelocity).m_quad.m128_u64[0] = (input->m_velocity).m_quad.m128_u64[0];
+  (output->m_inputVelocity).m_quad.m128_u64[1] = uVar2;
+  phVar4 = hknpCharacterStateManager::getState(this->m_stateManager,this->m_currentState);
+  state = (**(code **)(*(longlong *)phVar4 + 0x28))(phVar4,this,input,output);
+  if ((!predict) && (state != this->m_currentState)) {
+    setState(this,state,input,output);
   }
-  if (hVar4 == this->m_previousState) {
-    phVar5 = hknpCharacterStateManager::getState(this->m_stateManager,hVar4);
-    (**(code **)(*(longlong *)phVar5 + 0x20))(phVar5,this,param_1,param_2);
+  if (state == this->m_previousState) {
+    phVar4 = hknpCharacterStateManager::getState(this->m_stateManager,state);
+    (**(code **)(*(longlong *)phVar4 + 0x20))(phVar4,this,input,output);
   }
   if ((this->m_filterEnable).m_bool != '\0') {
                     /* WARNING: Load size is inaccurate */
-    _Var1 = *(__m128 *)(param_2->m_velocity).m_quad.m128_f32;
-    auVar9 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x7f);
-    auVar7 = vrsqrtps_avx(auVar9);
-    fVar10 = auVar7._0_4_;
-    auVar6._0_4_ = auVar9._0_4_ * fVar10 * fVar10;
-    auVar6._4_4_ = auVar9._4_4_ * auVar7._4_4_ * auVar7._4_4_;
-    auVar6._8_4_ = auVar9._8_4_ * auVar7._8_4_ * auVar7._8_4_;
-    auVar6._12_4_ = auVar9._12_4_ * auVar7._12_4_ * auVar7._12_4_;
-    auVar6 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar6);
-    auVar13._0_12_ = ZEXT812(0);
-    auVar13._12_4_ = 0;
-    auVar7 = vcmpps_avx(auVar9,auVar13,2);
-    fVar10 = (float)(~auVar7._0_4_ &
-                    (uint)(auVar6._0_4_ * fVar10 * (float)0x3f000000 * auVar9._0_4_));
-    _Var11 = _Var1;
-    if (this->m_maxLinearSpeed < fVar10) {
-      auVar7 = ZEXT416((uint)(this->m_maxLinearSpeed / fVar10));
-      auVar7 = vshufps_avx(auVar7,auVar7,0);
-      _Var11._0_4_ = auVar7._0_4_ * _Var1.m128_f32[0];
-      _Var11._4_4_ = auVar7._4_4_ * _Var1.m128_f32[1];
-      _Var11._8_4_ = auVar7._8_4_ * _Var1.m128_f32[2];
-      _Var11._12_4_ = auVar7._12_4_ * _Var1.m128_f32[3];
-      (param_2->m_velocity).m_quad = _Var11;
+    _Var1 = *(__m128 *)(output->m_velocity).m_quad.m128_f32;
+    auVar8 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x7f);
+    auVar6 = vrsqrtps_avx(auVar8);
+    fVar9 = auVar6._0_4_;
+    auVar5._0_4_ = auVar8._0_4_ * fVar9 * fVar9;
+    auVar5._4_4_ = auVar8._4_4_ * auVar6._4_4_ * auVar6._4_4_;
+    auVar5._8_4_ = auVar8._8_4_ * auVar6._8_4_ * auVar6._8_4_;
+    auVar5._12_4_ = auVar8._12_4_ * auVar6._12_4_ * auVar6._12_4_;
+    auVar5 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar5);
+    auVar12._0_12_ = ZEXT812(0);
+    auVar12._12_4_ = 0;
+    auVar6 = vcmpps_avx(auVar8,auVar12,2);
+    fVar9 = (float)(~auVar6._0_4_ & (uint)(auVar5._0_4_ * fVar9 * (float)0x3f000000 * auVar8._0_4_))
+    ;
+    _Var10 = _Var1;
+    if (this->m_maxLinearSpeed < fVar9) {
+      auVar6 = ZEXT416((uint)(this->m_maxLinearSpeed / fVar9));
+      auVar6 = vshufps_avx(auVar6,auVar6,0);
+      _Var10._0_4_ = auVar6._0_4_ * _Var1.m128_f32[0];
+      _Var10._4_4_ = auVar6._4_4_ * _Var1.m128_f32[1];
+      _Var10._8_4_ = auVar6._8_4_ * _Var1.m128_f32[2];
+      _Var10._12_4_ = auVar6._12_4_ * _Var1.m128_f32[3];
+      (output->m_velocity).m_quad = _Var10;
     }
-    fVar10 = (param_1->m_stepInfo).m_invDeltaTime;
-    auVar7 = *(undefined1 (*) [16])(param_2->m_inputVelocity).m_quad.m128_f32;
-    auVar9 = vsubps_avx((undefined1  [16])_Var11,auVar7);
-    auVar12._0_4_ = fVar10 * auVar9._0_4_;
-    auVar12._4_4_ = fVar10 * auVar9._4_4_;
-    auVar12._8_4_ = fVar10 * auVar9._8_4_;
-    auVar12._12_4_ = fVar10 * auVar9._12_4_;
-    auVar6 = vdpps_avx(auVar12,auVar12,0x7f);
-    auVar9 = vrsqrtps_avx(auVar6);
-    fVar10 = auVar9._0_4_;
-    auVar8._0_4_ = auVar6._0_4_ * fVar10 * fVar10;
-    auVar8._4_4_ = auVar6._4_4_ * auVar9._4_4_ * auVar9._4_4_;
-    auVar8._8_4_ = auVar6._8_4_ * auVar9._8_4_ * auVar9._8_4_;
-    auVar8._12_4_ = auVar6._12_4_ * auVar9._12_4_ * auVar9._12_4_;
-    auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar8);
-    auVar9 = vcmpps_avx(auVar6,auVar13,2);
-    fVar10 = (float)(~auVar9._0_4_ &
-                    (uint)(auVar8._0_4_ * fVar10 * (float)0x3f000000 * auVar6._0_4_)) /
-             this->m_maxLinearAcceleration;
-    *(undefined1 (*) [16])(param_2->m_velocity).m_quad.m128_f32 = auVar7;
-    if ((fVar10 <= 1.0) || (this->m_currentState == HK_CHARACTER_JUMPING)) {
-      auVar9 = ZEXT416((uint)((param_1->m_stepInfo).m_deltaTime * this->m_gain));
-      auVar9 = vshufps_avx(auVar9,auVar9,0);
+    fVar9 = (input->m_stepInfo).m_invDeltaTime;
+    auVar6 = *(undefined1 (*) [16])(output->m_inputVelocity).m_quad.m128_f32;
+    auVar8 = vsubps_avx((undefined1  [16])_Var10,auVar6);
+    auVar11._0_4_ = fVar9 * auVar8._0_4_;
+    auVar11._4_4_ = fVar9 * auVar8._4_4_;
+    auVar11._8_4_ = fVar9 * auVar8._8_4_;
+    auVar11._12_4_ = fVar9 * auVar8._12_4_;
+    auVar5 = vdpps_avx(auVar11,auVar11,0x7f);
+    auVar8 = vrsqrtps_avx(auVar5);
+    fVar9 = auVar8._0_4_;
+    auVar7._0_4_ = auVar5._0_4_ * fVar9 * fVar9;
+    auVar7._4_4_ = auVar5._4_4_ * auVar8._4_4_ * auVar8._4_4_;
+    auVar7._8_4_ = auVar5._8_4_ * auVar8._8_4_ * auVar8._8_4_;
+    auVar7._12_4_ = auVar5._12_4_ * auVar8._12_4_ * auVar8._12_4_;
+    auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar7);
+    auVar8 = vcmpps_avx(auVar5,auVar12,2);
+    fVar9 = (float)(~auVar8._0_4_ & (uint)(auVar7._0_4_ * fVar9 * (float)0x3f000000 * auVar5._0_4_))
+            / this->m_maxLinearAcceleration;
+    *(undefined1 (*) [16])(output->m_velocity).m_quad.m128_f32 = auVar6;
+    if ((fVar9 <= 1.0) || (this->m_currentState == HK_CHARACTER_JUMPING)) {
+      auVar8 = ZEXT416((uint)((input->m_stepInfo).m_deltaTime * this->m_gain));
+      auVar8 = vshufps_avx(auVar8,auVar8,0);
     }
     else {
-      auVar9 = ZEXT416((uint)(((param_1->m_stepInfo).m_deltaTime * this->m_gain) / fVar10));
-      auVar9 = vshufps_avx(auVar9,auVar9,0);
+      auVar8 = ZEXT416((uint)(((input->m_stepInfo).m_deltaTime * this->m_gain) / fVar9));
+      auVar8 = vshufps_avx(auVar8,auVar8,0);
     }
-    (param_2->m_velocity).m_quad.m128_f32[0] = auVar9._0_4_ * auVar12._0_4_ + auVar7._0_4_;
-    (param_2->m_velocity).m_quad.m128_f32[1] = auVar9._4_4_ * auVar12._4_4_ + auVar7._4_4_;
-    (param_2->m_velocity).m_quad.m128_f32[2] = auVar9._8_4_ * auVar12._8_4_ + auVar7._8_4_;
-    (param_2->m_velocity).m_quad.m128_f32[3] = auVar9._12_4_ * auVar12._12_4_ + auVar7._12_4_;
+    (output->m_velocity).m_quad.m128_f32[0] = auVar8._0_4_ * auVar11._0_4_ + auVar6._0_4_;
+    (output->m_velocity).m_quad.m128_f32[1] = auVar8._4_4_ * auVar11._4_4_ + auVar6._4_4_;
+    (output->m_velocity).m_quad.m128_f32[2] = auVar8._8_4_ * auVar11._8_4_ + auVar6._8_4_;
+    (output->m_velocity).m_quad.m128_f32[3] = auVar8._12_4_ * auVar11._12_4_ + auVar6._12_4_;
   }
-  if (!param_3) {
+  if (!predict) {
     this->m_previousState = this->m_currentState;
-    uVar2 = (param_1->m_surfaceInfo).m_surfaceVelocity.m_quad.m128_u64[0];
-    uVar3 = (param_1->m_surfaceInfo).m_surfaceVelocity.m_quad.m128_u64[1];
+    uVar2 = (input->m_surfaceInfo).m_surfaceVelocity.m_quad.m128_u64[0];
+    uVar3 = (input->m_surfaceInfo).m_surfaceVelocity.m_quad.m128_u64[1];
     this->m_numUpdatesInCurrentState = this->m_numUpdatesInCurrentState + 1;
     (this->m_previousSurfaceVelocity).m_quad.m128_u64[0] = uVar2;
     (this->m_previousSurfaceVelocity).m_quad.m128_u64[1] = uVar3;
@@ -184,10 +183,10 @@ hknpCharacterContext::updateInternal
 
 // 1430439B0  setFilterEnable  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/statemachine/hknpcharactercontext.cpp:163)
 
-void __thiscall hknpCharacterContext::setFilterEnable(hknpCharacterContext *this,hkBool param_1)
+void __thiscall hknpCharacterContext::setFilterEnable(hknpCharacterContext *this,hkBool status)
 
 {
-  (this->m_filterEnable).m_bool = param_1.m_bool;
+  (this->m_filterEnable).m_bool = status.m_bool;
   return;
 }
 
@@ -196,12 +195,12 @@ void __thiscall hknpCharacterContext::setFilterEnable(hknpCharacterContext *this
 
 void __thiscall
 hknpCharacterContext::setFilterParameters
-          (hknpCharacterContext *this,float param_1,float param_2,float param_3)
+          (hknpCharacterContext *this,float gain,float maxSpeed,float maxAcceleration)
 
 {
-  this->m_gain = param_1;
-  this->m_maxLinearSpeed = param_2;
-  this->m_maxLinearAcceleration = param_3;
+  this->m_gain = gain;
+  this->m_maxLinearSpeed = maxSpeed;
+  this->m_maxLinearAcceleration = maxAcceleration;
   return;
 }
 
@@ -209,10 +208,10 @@ hknpCharacterContext::setFilterParameters
 // 1430439A0  setCharacterType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/statemachine/hknpcharactercontext.cpp:177)
 
 void __thiscall
-hknpCharacterContext::setCharacterType(hknpCharacterContext *this,CharacterType param_1)
+hknpCharacterContext::setCharacterType(hknpCharacterContext *this,CharacterType newType)
 
 {
-  this->m_characterType = param_1;
+  this->m_characterType = newType;
   return;
 }
 

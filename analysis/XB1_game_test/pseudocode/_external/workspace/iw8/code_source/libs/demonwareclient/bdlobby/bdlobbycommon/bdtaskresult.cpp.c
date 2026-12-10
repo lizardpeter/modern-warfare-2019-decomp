@@ -26,7 +26,7 @@ void __thiscall bdTaskResult::~bdTaskResult(bdTaskResult *this)
 
 // 1435CE4C0  bdTaskResult  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdtaskresult.cpp:20)
 
-bdTaskResult * __thiscall bdTaskResult::bdTaskResult(bdTaskResult *this,bdTaskResult *param_1)
+bdTaskResult * __thiscall bdTaskResult::bdTaskResult(bdTaskResult *this,bdTaskResult *__formal)
 
 {
   *(undefined ***)this = &_vftable__for__bdTaskResult__;
@@ -41,19 +41,19 @@ bdTaskResult * __thiscall bdTaskResult::bdTaskResult(bdTaskResult *this,bdTaskRe
 void * __thiscall bdTaskResult::_scalar_deleting_destructor_(bdTaskResult *this,uint param_1)
 
 {
-  undefined1 *puVar1;
+  undefined1 *__formal;
   
-  puVar1 = &this[-1].field_0x10;
-  *(undefined ***)puVar1 = &_vftable__for__bdTaskResult__;
+  __formal = &this[-1].field_0x10;
+  *(undefined ***)__formal = &_vftable__for__bdTaskResult__;
   *(undefined ***)((longlong)*(int *)(*(longlong *)&this[-1].field_0x18 + 4) + -8 + (longlong)this)
        = &_vftable__for__bdReferencable__;
   if ((param_1 & 1) != 0) {
     if ((param_1 & 4) == 0) {
-      bdMemory::deallocate(puVar1);
-      return puVar1;
+      bdMemory::deallocate(__formal);
+      return __formal;
     }
-    __empty_global_delete(puVar1,0x20);
+    __empty_global_delete(__formal,0x20);
   }
-  return puVar1;
+  return __formal;
 }
 

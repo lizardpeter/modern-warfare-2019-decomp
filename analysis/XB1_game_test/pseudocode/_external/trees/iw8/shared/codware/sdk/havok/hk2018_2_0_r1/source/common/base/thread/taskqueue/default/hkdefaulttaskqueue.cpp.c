@@ -23,7 +23,7 @@ hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTas
 int __thiscall
 hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
 ::upHeap(hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
-         *this,int param_1)
+         *this,int i)
 
 {
   undefined8 *puVar1;
@@ -37,12 +37,12 @@ hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTas
   longlong lVar9;
   
   while( true ) {
-    iVar7 = param_1 + -1 >> 1;
+    iVar7 = i + -1 >> 1;
     if (iVar7 < 0) {
-      return param_1;
+      return i;
     }
     lVar3 = *(longlong *)&this->m_contents;
-    lVar8 = (longlong)param_1;
+    lVar8 = (longlong)i;
     lVar9 = (longlong)iVar7;
     if (*(uint *)(lVar3 + lVar8 * 0x10) < *(uint *)(lVar3 + lVar9 * 0x10)) break;
     puVar1 = (undefined8 *)(lVar3 + lVar9 * 0x10);
@@ -56,24 +56,24 @@ hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTas
     puVar1 = (undefined8 *)(lVar3 + lVar9 * 0x10);
     *puVar1 = uVar5;
     puVar1[1] = uVar6;
-    param_1 = iVar7;
+    i = iVar7;
   }
-  return param_1;
+  return i;
 }
 
 
 // 142B1F4C0  HandleGraph  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue_handlegraph.h:25)
 
 HandleGraph * __thiscall
-hkDefaultTaskQueue::HandleGraph::HandleGraph(HandleGraph *this,HandleAllocator *param_1)
+hkDefaultTaskQueue::HandleGraph::HandleGraph(HandleGraph *this,HandleAllocator *handleAllocator)
 
 {
   longlong lVar1;
-  hkHandle<unsigned_int,4294967295,hkDirectedGraphTypes::Array::VertexIdDiscriminant> hVar2;
-  HandleImpl *pHVar3;
-  Block *pBVar4;
-  int iVar5;
-  longlong lVar6;
+  hkHandle<unsigned_int,4294967295,hkDirectedGraphTypes::Array::VertexIdDiscriminant> toVertexId;
+  HandleImpl *pHVar2;
+  Block *pBVar3;
+  int iVar4;
+  longlong lVar5;
   int local_res8 [2];
   undefined1 local_res10 [8];
   
@@ -85,58 +85,58 @@ hkDefaultTaskQueue::HandleGraph::HandleGraph(HandleGraph *this,HandleAllocator *
   *(undefined4 *)&this->field_0x20 = 0;
   *(undefined8 *)&this->field_0x24 = 0xffffffff80000000;
   *(undefined4 *)&this->field_0x2c = 0xffffffff;
-  pBVar4 = param_1->m_firstBlock;
-  iVar5 = 0;
-  while ((pBVar4 != (Block *)0x0 && (iVar5 < 0x2a))) {
-    pHVar3 = pBVar4->m_handles + iVar5;
-    if (pHVar3->m_dependencyCount == 0xfffe) {
-      pHVar3->m_graphVertexId = -1;
+  pBVar3 = handleAllocator->m_firstBlock;
+  iVar4 = 0;
+  while ((pBVar3 != (Block *)0x0 && (iVar4 < 0x2a))) {
+    pHVar2 = pBVar3->m_handles + iVar4;
+    if (pHVar2->m_dependencyCount == 0xfffe) {
+      pHVar2->m_graphVertexId = -1;
     }
     else {
       hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::HandleImpl_*>,hkDirectedGraphTypes::Array::EdgeSet<void>_>
       ::addVertex((hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::HandleImpl_*>,hkDirectedGraphTypes::Array::EdgeSet<void>_>
                    *)this);
-      *(HandleImpl **)(*(longlong *)this + (longlong)local_res8[0] * 0x18) = pHVar3;
-      pHVar3->m_graphVertexId = local_res8[0];
+      *(HandleImpl **)(*(longlong *)this + (longlong)local_res8[0] * 0x18) = pHVar2;
+      pHVar2->m_graphVertexId = local_res8[0];
     }
-    iVar5 = iVar5 + 1;
-    if (iVar5 == 0x2a) {
-      pBVar4 = pBVar4->m_nextBlock;
-      iVar5 = 0;
+    iVar4 = iVar4 + 1;
+    if (iVar4 == 0x2a) {
+      pBVar3 = pBVar3->m_nextBlock;
+      iVar4 = 0;
     }
   }
-  hVar2.m_value = *(uint *)&this->field_0x14;
-  if (hVar2.m_value != 0xffffffff) {
+  toVertexId.m_value = *(uint *)&this->field_0x14;
+  if (toVertexId.m_value != 0xffffffff) {
     lVar1 = *(longlong *)this;
     do {
-      lVar1 = *(longlong *)((longlong)(int)hVar2.m_value * 0x18 + lVar1);
-      iVar5 = *(int *)(lVar1 + 0x28) + -1;
-      lVar6 = (longlong)iVar5;
-      if (-1 < iVar5) {
+      lVar1 = *(longlong *)((longlong)(int)toVertexId.m_value * 0x18 + lVar1);
+      iVar4 = *(int *)(lVar1 + 0x28) + -1;
+      lVar5 = (longlong)iVar4;
+      if (-1 < iVar4) {
         do {
           hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::HandleImpl_*>,hkDirectedGraphTypes::Array::EdgeSet<void>_>
           ::addEdge((hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::HandleImpl_*>,hkDirectedGraphTypes::Array::EdgeSet<void>_>
                      *)this,(hkHandle<unsigned_int,4294967295,hkDirectedGraphTypes::Array::VertexIdDiscriminant>
-                             )(uint)local_res8,hVar2);
-          lVar6 = lVar6 + -1;
-        } while (-1 < lVar6);
+                             )(uint)local_res8,toVertexId);
+          lVar5 = lVar5 + -1;
+        } while (-1 < lVar5);
       }
-      iVar5 = *(int *)(lVar1 + 0x48) + -1;
-      lVar6 = (longlong)iVar5;
-      if (-1 < iVar5) {
+      iVar4 = *(int *)(lVar1 + 0x48) + -1;
+      lVar5 = (longlong)iVar4;
+      if (-1 < iVar4) {
         do {
-          if (*(longlong *)(*(longlong *)(lVar1 + 0x40) + lVar6 * 8) != 0) {
+          if (*(longlong *)(*(longlong *)(lVar1 + 0x40) + lVar5 * 8) != 0) {
             hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::HandleImpl_*>,hkDirectedGraphTypes::Array::EdgeSet<void>_>
             ::addEdge((hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::HandleImpl_*>,hkDirectedGraphTypes::Array::EdgeSet<void>_>
                        *)this,(hkHandle<unsigned_int,4294967295,hkDirectedGraphTypes::Array::VertexIdDiscriminant>
-                               )(uint)local_res10,hVar2);
+                               )(uint)local_res10,toVertexId);
           }
-          lVar6 = lVar6 + -1;
-        } while (-1 < lVar6);
+          lVar5 = lVar5 + -1;
+        } while (-1 < lVar5);
       }
       lVar1 = *(longlong *)this;
-      hVar2.m_value = *(uint *)((longlong)(int)hVar2.m_value * 0x18 + 0x10 + lVar1);
-    } while (hVar2.m_value != 0xffffffff);
+      toVertexId.m_value = *(uint *)((longlong)(int)toVertexId.m_value * 0x18 + 0x10 + lVar1);
+    } while (toVertexId.m_value != 0xffffffff);
   }
   return this;
 }
@@ -377,30 +377,30 @@ Block * __thiscall hkDefaultTaskQueue::HandleAllocator::Block::Block(Block *this
 void __thiscall
 hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
 ::addEntry(hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
-           *this,QueueEntry *param_1)
+           *this,QueueEntry *entry)
 
 {
   undefined1 *puVar1;
-  int iVar2;
-  HandleImpl *pHVar3;
-  hkMemoryAllocator *phVar4;
-  undefined8 *puVar5;
-  uint uVar6;
+  int i;
+  HandleImpl *pHVar2;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar3;
+  uint uVar4;
   
-  iVar2 = *(int *)&(this->m_contents).field_0x8;
-  phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_contents).field_0x8;
-  if (uVar6 == (*(uint *)&(this->m_contents).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,this,0x10);
-    uVar6 = *(uint *)&(this->m_contents).field_0x8;
+  i = *(int *)&(this->m_contents).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_contents).field_0x8;
+  if (uVar4 == (*(uint *)&(this->m_contents).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar4 = *(uint *)&(this->m_contents).field_0x8;
   }
-  pHVar3 = param_1->m_handle;
-  puVar5 = (undefined8 *)((longlong)(int)uVar6 * 0x10 + *(longlong *)&this->m_contents);
-  *puVar5 = *(undefined8 *)param_1;
-  puVar5[1] = pHVar3;
+  pHVar2 = entry->m_handle;
+  puVar3 = (undefined8 *)((longlong)(int)uVar4 * 0x10 + *(longlong *)&this->m_contents);
+  *puVar3 = *(undefined8 *)entry;
+  puVar3[1] = pHVar2;
   puVar1 = &(this->m_contents).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
-  upHeap(this,iVar2);
+  upHeap(this,i);
   return;
 }
 
@@ -445,12 +445,12 @@ hkHandle<unsigned_int,4294967295,hkDirectedGraphTypes::Array::VertexIdDiscrimina
 int __thiscall
 hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
 ::_getSmallerChild(hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
-                   *this,int param_1)
+                   *this,int i)
 
 {
   int iVar1;
   
-  iVar1 = param_1 * 2;
+  iVar1 = i * 2;
   if (*(int *)&(this->m_contents).field_0x8 <= iVar1 + 2) {
     return iVar1 + 1;
   }
@@ -470,59 +470,59 @@ ElementSet<hkDirectedGraphTypes::GenericEdge<void,hkHandle<unsigned_int,42949672
 
 {
   uint uVar1;
-  uint uVar2;
-  int iVar3;
-  hkMemoryAllocator *phVar4;
+  uint numElem;
+  int iVar2;
+  hkMemoryAllocator *phVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
   
   uVar1 = *(uint *)&(this->m_elements).field_0x8;
-  lVar7 = (longlong)(int)uVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(this->m_elements).field_0x8;
+  lVar6 = (longlong)(int)uVar1;
+  phVar3 = hkMemHeapAllocator();
+  iVar2 = *(int *)&(this->m_elements).field_0x8;
+  uVar4 = *(uint *)&(this->m_elements).field_0xc & 0x3fffffff;
+  uVar5 = iVar2 + 1;
+  if ((int)uVar4 < (int)uVar5) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
+    }
+    if ((int)uVar5 < (int)uVar4) {
+      uVar5 = uVar4;
+    }
+    hkArrayUtil::_reserve(phVar3,this,uVar5,0x14);
+    iVar2 = *(int *)&(this->m_elements).field_0x8;
+  }
+  *(int *)&(this->m_elements).field_0x8 = iVar2 + 1;
+  uVar4 = *(uint *)&(this->m_elements).field_0xc & 0x3fffffff;
+  phVar3 = hkMemHeapAllocator();
   uVar5 = *(uint *)&(this->m_elements).field_0xc & 0x3fffffff;
-  uVar6 = iVar3 + 1;
-  if ((int)uVar5 < (int)uVar6) {
+  if (uVar5 < uVar4) {
     uVar5 = uVar5 * 2;
     if (0x3ffffffe < uVar5) {
       uVar5 = 0x3ffffffe;
     }
-    if ((int)uVar6 < (int)uVar5) {
-      uVar6 = uVar5;
+    numElem = uVar4;
+    if (uVar4 < uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar4,this,uVar6,0x14);
-    iVar3 = *(int *)&(this->m_elements).field_0x8;
+    hkArrayUtil::_reserve(phVar3,this,numElem,0x14);
   }
-  *(int *)&(this->m_elements).field_0x8 = iVar3 + 1;
-  uVar5 = *(uint *)&(this->m_elements).field_0xc & 0x3fffffff;
-  phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_elements).field_0xc & 0x3fffffff;
-  if (uVar6 < uVar5) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
-    }
-    uVar2 = uVar5;
-    if (uVar5 < uVar6) {
-      uVar2 = uVar6;
-    }
-    hkArrayUtil::_reserve(phVar4,this,uVar2,0x14);
-  }
-  *(uint *)&(this->m_elements).field_0x8 = uVar5;
-  if (lVar7 < (longlong)(ulonglong)uVar5) {
-    lVar8 = (ulonglong)uVar5 - lVar7;
-    lVar7 = lVar7 * 0x14;
-    uVar6 = uVar1;
+  *(uint *)&(this->m_elements).field_0x8 = uVar4;
+  if (lVar6 < (longlong)(ulonglong)uVar4) {
+    lVar7 = (ulonglong)uVar4 - lVar6;
+    lVar6 = lVar6 * 0x14;
+    uVar5 = uVar1;
     do {
-      uVar6 = uVar6 + 1;
-      *(uint *)(lVar7 + 0x10 + *(longlong *)&this->m_elements) = uVar6;
-      lVar8 = lVar8 + -1;
-      lVar7 = lVar7 + 0x14;
-    } while (lVar8 != 0);
+      uVar5 = uVar5 + 1;
+      *(uint *)(lVar6 + 0x10 + *(longlong *)&this->m_elements) = uVar5;
+      lVar7 = lVar7 + -1;
+      lVar6 = lVar6 + 0x14;
+    } while (lVar7 != 0);
   }
-  *(undefined4 *)(*(longlong *)&this->m_elements + -4 + (ulonglong)uVar5 * 0x14) = 0xffffffff;
+  *(undefined4 *)(*(longlong *)&this->m_elements + -4 + (ulonglong)uVar4 * 0x14) = 0xffffffff;
   (this->m_firstFreeElementId).m_value = uVar1;
   return;
 }
@@ -538,59 +538,59 @@ ElementSet<hkDirectedGraphTypes::GenericVertex<hkDefaultTaskQueue::HandleImpl_*,
 
 {
   uint uVar1;
-  uint uVar2;
-  int iVar3;
-  hkMemoryAllocator *phVar4;
+  uint numElem;
+  int iVar2;
+  hkMemoryAllocator *phVar3;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
   
   uVar1 = *(uint *)&(this->m_elements).field_0x8;
-  lVar7 = (longlong)(int)uVar1;
-  phVar4 = hkMemHeapAllocator();
-  iVar3 = *(int *)&(this->m_elements).field_0x8;
+  lVar6 = (longlong)(int)uVar1;
+  phVar3 = hkMemHeapAllocator();
+  iVar2 = *(int *)&(this->m_elements).field_0x8;
+  uVar4 = *(uint *)&(this->m_elements).field_0xc & 0x3fffffff;
+  uVar5 = iVar2 + 1;
+  if ((int)uVar4 < (int)uVar5) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
+    }
+    if ((int)uVar5 < (int)uVar4) {
+      uVar5 = uVar4;
+    }
+    hkArrayUtil::_reserve(phVar3,this,uVar5,0x18);
+    iVar2 = *(int *)&(this->m_elements).field_0x8;
+  }
+  *(int *)&(this->m_elements).field_0x8 = iVar2 + 1;
+  uVar4 = *(uint *)&(this->m_elements).field_0xc & 0x3fffffff;
+  phVar3 = hkMemHeapAllocator();
   uVar5 = *(uint *)&(this->m_elements).field_0xc & 0x3fffffff;
-  uVar6 = iVar3 + 1;
-  if ((int)uVar5 < (int)uVar6) {
+  if (uVar5 < uVar4) {
     uVar5 = uVar5 * 2;
     if (0x3ffffffe < uVar5) {
       uVar5 = 0x3ffffffe;
     }
-    if ((int)uVar6 < (int)uVar5) {
-      uVar6 = uVar5;
+    numElem = uVar4;
+    if (uVar4 < uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar4,this,uVar6,0x18);
-    iVar3 = *(int *)&(this->m_elements).field_0x8;
+    hkArrayUtil::_reserve(phVar3,this,numElem,0x18);
   }
-  *(int *)&(this->m_elements).field_0x8 = iVar3 + 1;
-  uVar5 = *(uint *)&(this->m_elements).field_0xc & 0x3fffffff;
-  phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_elements).field_0xc & 0x3fffffff;
-  if (uVar6 < uVar5) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
-    }
-    uVar2 = uVar5;
-    if (uVar5 < uVar6) {
-      uVar2 = uVar6;
-    }
-    hkArrayUtil::_reserve(phVar4,this,uVar2,0x18);
-  }
-  *(uint *)&(this->m_elements).field_0x8 = uVar5;
-  if (lVar7 < (longlong)(ulonglong)uVar5) {
-    lVar8 = (ulonglong)uVar5 - lVar7;
-    lVar7 = lVar7 * 0x18;
-    uVar6 = uVar1;
+  *(uint *)&(this->m_elements).field_0x8 = uVar4;
+  if (lVar6 < (longlong)(ulonglong)uVar4) {
+    lVar7 = (ulonglong)uVar4 - lVar6;
+    lVar6 = lVar6 * 0x18;
+    uVar5 = uVar1;
     do {
-      uVar6 = uVar6 + 1;
-      *(uint *)(lVar7 + 0x10 + *(longlong *)&this->m_elements) = uVar6;
-      lVar8 = lVar8 + -1;
-      lVar7 = lVar7 + 0x18;
-    } while (lVar8 != 0);
+      uVar5 = uVar5 + 1;
+      *(uint *)(lVar6 + 0x10 + *(longlong *)&this->m_elements) = uVar5;
+      lVar7 = lVar7 + -1;
+      lVar6 = lVar6 + 0x18;
+    } while (lVar7 != 0);
   }
-  *(undefined4 *)(*(longlong *)&this->m_elements + -8 + (ulonglong)uVar5 * 0x18) = 0xffffffff;
+  *(undefined4 *)(*(longlong *)&this->m_elements + -8 + (ulonglong)uVar4 * 0x18) = 0xffffffff;
   (this->m_firstFreeElementId).m_value = uVar1;
   return;
 }
@@ -632,7 +632,7 @@ void __thiscall hkDefaultTaskQueue::ThreadContext::~ThreadContext(ThreadContext 
 
 void __thiscall
 hkDefaultTaskQueue::HandleGraph::abortHandles
-          (HandleGraph *this,_Handle **param_1,int param_2,int param_3)
+          (HandleGraph *this,_Handle **handles,int numHandles,int striding)
 
 {
   longlong lVar1;
@@ -649,7 +649,7 @@ hkDefaultTaskQueue::HandleGraph::abortHandles
   uint local_20;
   uint local_1c;
   
-  iVar7 = param_2 * 2;
+  iVar7 = numHandles * 2;
   local_28 = (void *)0x0;
   local_20 = 0;
   local_1c = 0x80000000;
@@ -664,8 +664,8 @@ hkDefaultTaskQueue::HandleGraph::abortHandles
     uVar9 = local_20;
     uVar8 = local_1c;
   }
-  while (param_2 = param_2 + -1, -1 < param_2) {
-    iVar7 = *(int *)(*param_1 + 0x14);
+  while (numHandles = numHandles + -1, -1 < numHandles) {
+    iVar7 = *(int *)(*handles + 0x14);
     if (iVar7 != -1) {
       if (uVar9 == (uVar8 & 0x3fffffff)) {
         hkArrayUtil::_reserveMore
@@ -677,7 +677,7 @@ hkDefaultTaskQueue::HandleGraph::abortHandles
       uVar8 = local_1c;
       local_20 = uVar9;
     }
-    param_1 = (_Handle **)((longlong)param_1 + (longlong)param_3);
+    handles = (_Handle **)((longlong)handles + (longlong)striding);
   }
   do {
     do {
@@ -763,7 +763,7 @@ LAB_142b20e53:
 int __thiscall
 hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
 ::downHeap(hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
-           *this,int param_1)
+           *this,int i)
 
 {
   undefined8 *puVar1;
@@ -773,37 +773,37 @@ hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTas
   undefined8 uVar5;
   undefined8 uVar6;
   undefined8 uVar7;
+  int i_00;
   int iVar8;
-  int iVar9;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
   
   iVar3 = *(int *)&(this->m_contents).field_0x8;
-  iVar8 = _getSmallerChild(this,param_1);
+  i_00 = _getSmallerChild(this,i);
   while( true ) {
-    if (iVar3 <= iVar8) {
-      return param_1;
+    if (iVar3 <= i_00) {
+      return i;
     }
     lVar4 = *(longlong *)&this->m_contents;
-    lVar11 = (longlong)param_1;
-    lVar10 = (longlong)iVar8;
-    if (*(uint *)(lVar4 + lVar10 * 0x10) <= *(uint *)(lVar4 + lVar11 * 0x10)) break;
-    puVar1 = (undefined8 *)(lVar4 + lVar10 * 0x10);
+    lVar10 = (longlong)i;
+    lVar9 = (longlong)i_00;
+    if (*(uint *)(lVar4 + lVar9 * 0x10) <= *(uint *)(lVar4 + lVar10 * 0x10)) break;
+    puVar1 = (undefined8 *)(lVar4 + lVar9 * 0x10);
     uVar5 = puVar1[1];
-    puVar2 = (undefined8 *)(lVar4 + lVar11 * 0x10);
+    puVar2 = (undefined8 *)(lVar4 + lVar10 * 0x10);
     uVar6 = *puVar2;
     uVar7 = puVar2[1];
-    puVar2 = (undefined8 *)(lVar4 + lVar11 * 0x10);
+    puVar2 = (undefined8 *)(lVar4 + lVar10 * 0x10);
     *puVar2 = *puVar1;
     puVar2[1] = uVar5;
-    puVar1 = (undefined8 *)(lVar4 + lVar10 * 0x10);
+    puVar1 = (undefined8 *)(lVar4 + lVar9 * 0x10);
     *puVar1 = uVar6;
     puVar1[1] = uVar7;
-    iVar9 = _getSmallerChild(this,iVar8);
-    param_1 = iVar8;
-    iVar8 = iVar9;
+    iVar8 = _getSmallerChild(this,i_00);
+    i = i_00;
+    i_00 = iVar8;
   }
-  return param_1;
+  return i;
 }
 
 
@@ -813,7 +813,7 @@ hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTas
 
 void __thiscall
 hkDefaultTaskQueue::HandleAllocator::allocate
-          (HandleAllocator *this,HandleImpl **param_1,int param_2,int param_3)
+          (HandleAllocator *this,HandleImpl **handlesOut,int numHandles,int striding)
 
 {
   hkMemoryRouter *phVar1;
@@ -821,8 +821,8 @@ hkDefaultTaskQueue::HandleAllocator::allocate
   Block *pBVar2;
   ulonglong uVar3;
   
-  if (0 < param_2) {
-    uVar3 = (ulonglong)(uint)param_2;
+  if (0 < numHandles) {
+    uVar3 = (ulonglong)(uint)numHandles;
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
     do {
       pBVar2 = (Block *)this->m_firstFreeHandle;
@@ -857,8 +857,8 @@ hkDefaultTaskQueue::HandleAllocator::allocate
       pBVar2->m_handles[0].m_abortRequest.m_val = 0;
       LOCK();
       UNLOCK();
-      *param_1 = pBVar2->m_handles;
-      param_1 = (HandleImpl **)((longlong)param_1 + (longlong)param_3);
+      *handlesOut = pBVar2->m_handles;
+      handlesOut = (HandleImpl **)((longlong)handlesOut + (longlong)striding);
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
@@ -872,7 +872,7 @@ hkDefaultTaskQueue::HandleAllocator::allocate
 void __thiscall
 hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
 ::removeEntry(hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
-              *this,int param_1)
+              *this,int removeIndex)
 
 {
   undefined1 *puVar1;
@@ -890,12 +890,12 @@ hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTas
   longlong lVar13;
   
   iVar4 = *(int *)&(this->m_contents).field_0x8;
-  if (param_1 == iVar4 + -1) {
+  if (removeIndex == iVar4 + -1) {
     *(int *)&(this->m_contents).field_0x8 = iVar4 + -1;
     return;
   }
   lVar7 = *(longlong *)&this->m_contents;
-  puVar12 = (uint *)((longlong)param_1 * 0x10 + lVar7);
+  puVar12 = (uint *)((longlong)removeIndex * 0x10 + lVar7);
   puVar3 = (undefined8 *)(lVar7 + -0x10 + (longlong)iVar4 * 0x10);
   uVar5 = *(uint *)(lVar7 + -0x10 + (longlong)iVar4 * 0x10);
   uVar6 = *puVar12;
@@ -906,12 +906,12 @@ hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTas
   *(int *)puVar1 = *(int *)puVar1 + -1;
   if (uVar6 < uVar5) {
     while( true ) {
-      iVar4 = param_1 + -1 >> 1;
+      iVar4 = removeIndex + -1 >> 1;
       if (iVar4 < 0) {
         return;
       }
       lVar7 = *(longlong *)&this->m_contents;
-      lVar11 = (longlong)param_1;
+      lVar11 = (longlong)removeIndex;
       lVar13 = (longlong)iVar4;
       if (*(uint *)(lVar7 + lVar11 * 0x10) < *(uint *)(lVar7 + lVar13 * 0x10)) break;
       puVar3 = (undefined8 *)(lVar7 + lVar13 * 0x10);
@@ -925,11 +925,11 @@ hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTas
       puVar3 = (undefined8 *)(lVar7 + lVar13 * 0x10);
       *puVar3 = uVar9;
       puVar3[1] = uVar10;
-      param_1 = iVar4;
+      removeIndex = iVar4;
     }
     return;
   }
-  downHeap(this,param_1);
+  downHeap(this,removeIndex);
   return;
 }
 
@@ -949,7 +949,7 @@ void __cdecl _dynamic_initializer_for__hkDefaultTaskQueueThreadContext__(void)
 // 142B210A0  abortHandles  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskqueue.h:127)
 
 void __thiscall
-hkTaskQueue::abortHandles(hkTaskQueue *this,_Handle **param_1,int param_2,int param_3)
+hkTaskQueue::abortHandles(hkTaskQueue *this,_Handle **handles,int numHandles,int striding)
 
 {
   return;
@@ -962,9 +962,9 @@ hkHandle<unsigned_int,4294967295,hkDirectedGraphTypes::Array::EdgeIdDiscriminant
 hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::HandleImpl_*>,hkDirectedGraphTypes::Array::EdgeSet<void>_>
 ::addEdge(hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::HandleImpl_*>,hkDirectedGraphTypes::Array::EdgeSet<void>_>
           *this,hkHandle<unsigned_int,4294967295,hkDirectedGraphTypes::Array::VertexIdDiscriminant>
-                param_1,
-         hkHandle<unsigned_int,4294967295,hkDirectedGraphTypes::Array::VertexIdDiscriminant> param_2
-         )
+                fromVertexId,
+         hkHandle<unsigned_int,4294967295,hkDirectedGraphTypes::Array::VertexIdDiscriminant>
+         toVertexId)
 
 {
   longlong lVar1;
@@ -982,23 +982,23 @@ hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::Handl
             *)&this->m_edges);
     iVar4 = *(int *)&(this->m_edges).field_0x10;
   }
-  *(int *)CONCAT44(in_register_00000014,param_1.m_value) = iVar4;
+  *(int *)CONCAT44(in_register_00000014,fromVertexId.m_value) = iVar4;
   lVar1 = (longlong)iVar4 * 0x14;
   lVar2 = *(longlong *)&this->m_edges;
   *(undefined4 *)&(this->m_edges).field_0x10 = *(undefined4 *)(lVar2 + 0x10 + lVar1);
   *(undefined4 *)(lVar2 + 0x10 + lVar1) = *(undefined4 *)&(this->m_edges).field_0x14;
   *(int *)&(this->m_edges).field_0x14 = iVar4;
   puVar3 = (uint *)(*(longlong *)&this->m_edges + lVar1);
-  *puVar3 = param_2.m_value;
+  *puVar3 = toVertexId.m_value;
   puVar3[1] = in_R9D;
   lVar1 = *(longlong *)&this->m_vertices;
-  puVar3[3] = *(uint *)(lVar1 + 8 + (longlong)(int)param_2.m_value * 0x18);
-  *(int *)(lVar1 + (longlong)(int)param_2.m_value * 0x18 + 8) = iVar4;
+  puVar3[3] = *(uint *)(lVar1 + 8 + (longlong)(int)toVertexId.m_value * 0x18);
+  *(int *)(lVar1 + (longlong)(int)toVertexId.m_value * 0x18 + 8) = iVar4;
   lVar1 = *(longlong *)&this->m_vertices;
   puVar3[2] = *(uint *)(lVar1 + 0xc + (longlong)(int)in_R9D * 0x18);
   *(int *)(lVar1 + (longlong)(int)in_R9D * 0x18 + 0xc) = iVar4;
   return (hkHandle<unsigned_int,4294967295,hkDirectedGraphTypes::Array::EdgeIdDiscriminant>)
-         param_1.m_value;
+         fromVertexId.m_value;
 }
 
 
@@ -1006,7 +1006,7 @@ hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::Handl
 
 void __thiscall
 hkDefaultTaskQueue::HandleAllocator::free
-          (HandleAllocator *this,HandleImpl **param_1,int param_2,int param_3)
+          (HandleAllocator *this,HandleImpl **handles,int numHandles,int striding)
 
 {
   uint uVar1;
@@ -1016,17 +1016,17 @@ hkDefaultTaskQueue::HandleAllocator::free
   uint uVar5;
   int iVar6;
   ulonglong uVar7;
-  UninitializedStorage<hkDefaultTaskQueue::HandleImpl_*,2> *pUVar8;
-  UninitializedStorage<hkDefaultTaskQueue::HandleImpl_*,1> *pUVar9;
-  HandleImpl **ppHVar10;
+  UninitializedStorage<hkDefaultTaskQueue::HandleImpl_*,2> *inplaceMem;
+  UninitializedStorage<hkDefaultTaskQueue::HandleImpl_*,1> *inplaceMem_00;
+  HandleImpl **ppHVar8;
   
-  if (0 < param_2) {
-    uVar7 = (ulonglong)(uint)param_2;
+  if (0 < numHandles) {
+    uVar7 = (ulonglong)(uint)numHandles;
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
     pHVar3 = (HandleImpl *)0x0;
-    ppHVar10 = param_1;
+    ppHVar8 = handles;
     do {
-      pHVar2 = *ppHVar10;
+      pHVar2 = *ppHVar8;
       (pHVar2->field12_0x58).m_task = (hkTask *)pHVar3;
       pHVar2->m_dependencyCount = 0xfffe;
       if (((UninitializedStorage<hkDefaultTaskQueue::HandleImpl_*,2> *)
@@ -1040,15 +1040,15 @@ hkDefaultTaskQueue::HandleAllocator::free
         iVar6 = (uVar5 >> 1 | uVar5) + 1;
         if (iVar6 < 2) {
           phVar4 = hkMemHeapAllocator();
-          pUVar8 = &(pHVar2->m_successors).m_storage;
+          inplaceMem = &(pHVar2->m_successors).m_storage;
           iVar6 = 2;
         }
         else {
           if ((int)(uVar1 & 0x3fffffff) <= iVar6) goto LAB_142b21ba2;
           phVar4 = hkMemHeapAllocator();
-          pUVar8 = (UninitializedStorage<hkDefaultTaskQueue::HandleImpl_*,2> *)0x0;
+          inplaceMem = (UninitializedStorage<hkDefaultTaskQueue::HandleImpl_*,2> *)0x0;
         }
-        hkArrayUtil::_reduce(phVar4,&pHVar2->m_successors,8,(char *)pUVar8,iVar6);
+        hkArrayUtil::_reduce(phVar4,&pHVar2->m_successors,8,(char *)inplaceMem,iVar6);
       }
 LAB_142b21ba2:
       if (((UninitializedStorage<hkDefaultTaskQueue::HandleImpl_*,1> *)
@@ -1063,22 +1063,22 @@ LAB_142b21ba2:
         iVar6 = (uVar5 >> 1 | uVar5) + 1;
         if (iVar6 < 1) {
           phVar4 = hkMemHeapAllocator();
-          pUVar9 = &(pHVar2->m_waitingHandles).m_storage;
+          inplaceMem_00 = &(pHVar2->m_waitingHandles).m_storage;
           iVar6 = 1;
         }
         else {
           if ((int)(uVar1 & 0x3fffffff) <= iVar6) goto LAB_142b21c1c;
           phVar4 = hkMemHeapAllocator();
-          pUVar9 = (UninitializedStorage<hkDefaultTaskQueue::HandleImpl_*,1> *)0x0;
+          inplaceMem_00 = (UninitializedStorage<hkDefaultTaskQueue::HandleImpl_*,1> *)0x0;
         }
-        hkArrayUtil::_reduce(phVar4,&pHVar2->m_waitingHandles,8,(char *)pUVar9,iVar6);
+        hkArrayUtil::_reduce(phVar4,&pHVar2->m_waitingHandles,8,(char *)inplaceMem_00,iVar6);
       }
 LAB_142b21c1c:
-      ppHVar10 = (HandleImpl **)((longlong)ppHVar10 + (longlong)param_3);
+      ppHVar8 = (HandleImpl **)((longlong)ppHVar8 + (longlong)striding);
       uVar7 = uVar7 - 1;
       pHVar3 = pHVar2;
     } while (uVar7 != 0);
-    (*param_1)->field12_0x58 = (HandleImpl_u_88)this->m_firstFreeHandle;
+    (*handles)->field12_0x58 = (HandleImpl_u_88)this->m_firstFreeHandle;
     this->m_firstFreeHandle = pHVar2;
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_lock);
   }
@@ -1149,7 +1149,7 @@ hkDirectedGraph<hkDirectedGraphTypes::Array::VertexSet<hkDefaultTaskQueue::Handl
 
 // 142B22310  process  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.h:210)
 
-void __thiscall hkDefaultTaskQueue::EmptyTask::process(EmptyTask *this,Input *param_1)
+void __thiscall hkDefaultTaskQueue::EmptyTask::process(EmptyTask *this,Input *__formal)
 
 {
   return;
@@ -1168,10 +1168,10 @@ char * __thiscall hkDefaultTaskQueue::EmptyTask::getName(EmptyTask *this)
 // 142B21DE0  getDebugAttributes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.h:218)
 
 void __thiscall
-hkDefaultTaskQueue::EmptyTask::getDebugAttributes(EmptyTask *this,DebugAttributes *param_1)
+hkDefaultTaskQueue::EmptyTask::getDebugAttributes(EmptyTask *this,DebugAttributes *attributesOut)
 
 {
-  param_1->m_category = CATEGORY_SYNC;
+  attributesOut->m_category = CATEGORY_SYNC;
   return;
 }
 
@@ -1200,7 +1200,7 @@ void __thiscall hkDefaultTaskQueue::CriticalSection::enter(CriticalSection *this
 // 142B21A40  enter  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:288)
 
 void __thiscall
-hkDefaultTaskQueue::CriticalSection::enter(CriticalSection *this,hkMonitorStream *param_1)
+hkDefaultTaskQueue::CriticalSection::enter(CriticalSection *this,hkMonitorStream *monitorStream)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142b21a43. Too many branches */
@@ -1225,7 +1225,7 @@ void __thiscall hkDefaultTaskQueue::CriticalSection::leave(CriticalSection *this
 // 142B222C0  leave  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:305)
 
 void __thiscall
-hkDefaultTaskQueue::CriticalSection::leave(CriticalSection *this,hkMonitorStream *param_1)
+hkDefaultTaskQueue::CriticalSection::leave(CriticalSection *this,hkMonitorStream *monitorStream)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142b222c3. Too many branches */
@@ -1349,7 +1349,7 @@ bool __thiscall hkDefaultTaskQueueEx::ExecutionContext::isAbortRequested(Executi
 
 // 142B225C0  randomizeQueue  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:643)
 
-void __thiscall hkDefaultTaskQueueEx::randomizeQueue(hkDefaultTaskQueueEx *this,uint param_1)
+void __thiscall hkDefaultTaskQueueEx::randomizeQueue(hkDefaultTaskQueueEx *this,uint seed)
 
 {
   undefined8 *puVar1;
@@ -1357,54 +1357,54 @@ void __thiscall hkDefaultTaskQueueEx::randomizeQueue(hkDefaultTaskQueueEx *this,
   longlong lVar3;
   undefined8 uVar4;
   hkMemoryAllocator *phVar5;
+  undefined8 *p;
   undefined8 *puVar6;
-  undefined8 *puVar7;
-  longlong lVar8;
-  uint uVar9;
-  longlong lVar10;
+  longlong lVar7;
+  uint uVar8;
+  longlong lVar9;
   uint local_res10 [2];
   QueueEntry local_38;
   
   uVar2 = *(uint *)&this->field_0x40;
-  lVar10 = (longlong)(int)uVar2;
+  lVar9 = (longlong)(int)uVar2;
   local_res10[0] = uVar2;
   phVar5 = hkMemHeapAllocator();
-  lVar8 = (longlong)(int)local_res10[0];
+  lVar7 = (longlong)(int)local_res10[0];
   if (local_res10[0] == 0) {
-    puVar6 = (undefined8 *)0x0;
+    p = (undefined8 *)0x0;
   }
   else {
-    puVar6 = hkMemoryAllocator::bufAlloc2(phVar5,0x10,(int *)local_res10);
+    p = hkMemoryAllocator::bufAlloc2(phVar5,0x10,(int *)local_res10);
   }
-  uVar9 = 0x80000000;
+  uVar8 = 0x80000000;
   if (local_res10[0] != 0) {
-    uVar9 = local_res10[0];
+    uVar8 = local_res10[0];
   }
   lVar3 = *(longlong *)&this->field_0x38;
   if (0 < (int)uVar2) {
-    puVar7 = puVar6;
+    puVar6 = p;
     do {
-      puVar1 = (undefined8 *)((lVar3 - (longlong)puVar6) + (longlong)puVar7);
+      puVar1 = (undefined8 *)((lVar3 - (longlong)p) + (longlong)puVar6);
       uVar4 = puVar1[1];
-      *puVar7 = *puVar1;
-      puVar7[1] = uVar4;
-      puVar7 = puVar7 + 2;
-      lVar10 = lVar10 + -1;
-    } while (lVar10 != 0);
+      *puVar6 = *puVar1;
+      puVar6[1] = uVar4;
+      puVar6 = puVar6 + 2;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
   }
   *(undefined4 *)&this->field_0x40 = 0;
-  for (puVar7 = puVar6; puVar7 != puVar6 + lVar8 * 2; puVar7 = puVar7 + 2) {
-    local_38.m_handle = (HandleImpl *)puVar7[1];
-    param_1 = param_1 * 0x19660d + 0x3c6ef35f;
-    local_38._4_4_ = SUB84((ulonglong)*puVar7 >> 0x20,0);
-    local_38.m_priority = param_1;
+  for (puVar6 = p; puVar6 != p + lVar7 * 2; puVar6 = puVar6 + 2) {
+    local_38.m_handle = (HandleImpl *)puVar6[1];
+    seed = seed * 0x19660d + 0x3c6ef35f;
+    local_38._4_4_ = SUB84((ulonglong)*puVar6 >> 0x20,0);
+    local_38.m_priority = seed;
     hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
     ::addEntry((hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
                 *)&this->field_0x38,&local_38);
   }
   phVar5 = hkMemHeapAllocator();
-  if (-1 < (int)uVar9) {
-    hkMemoryAllocator::bufFree2(phVar5,puVar6,0x10,uVar9 & 0x3fffffff);
+  if (-1 < (int)uVar8) {
+    hkMemoryAllocator::bufFree2(phVar5,p,0x10,uVar8 & 0x3fffffff);
   }
   return;
 }
@@ -1422,7 +1422,8 @@ void __thiscall hkDefaultTaskQueueEx::randomizeQueue(hkDefaultTaskQueueEx *this,
 bool __thiscall
 hkDefaultTaskQueueEx::
 processingLoop<1,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefaultTaskQueueDetail::AsyncThreadPoolContext>
-          (hkDefaultTaskQueueEx *this,float *param_1,float *param_2,HandleImpl *param_3)
+          (hkDefaultTaskQueueEx *this,float *timeTaken,float *timeWaiting,
+          HandleImpl *handleToWaitFor)
 
 {
   short *psVar1;
@@ -1432,13 +1433,13 @@ processingLoop<1,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
   *this_01;
   int iVar3;
   ulong64 uVar4;
-  hkMonitorStream *this_02;
-  LPVOID lpTlsValue;
+  hkMonitorStream *monitorStream;
+  LPVOID value;
   char *pcVar5;
   hkMemoryAllocator *phVar6;
   ulonglong *puVar7;
   longlong *plVar8;
-  hkMemoryRouter *this_03;
+  hkMemoryRouter *this_02;
   int iVar9;
   uint uVar10;
   char *pcVar11;
@@ -1485,9 +1486,9 @@ processingLoop<1,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
   
   local_70 = __security_cookie ^ (ulonglong)auStack_3c8;
   local_3a0 = this;
-  local_390 = param_3;
-  local_368 = param_1;
-  local_360 = param_2;
+  local_390 = handleToWaitFor;
+  local_368 = timeTaken;
+  local_360 = timeWaiting;
   uVar4 = hkStopwatch::getTicksPerSecond();
   dVar22 = 1.8446744073709552e+19;
   dVar21 = (double)(longlong)uVar4;
@@ -1500,57 +1501,56 @@ processingLoop<1,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
     local_358 = hkMemoryRouter::s_fallbackRouter;
   }
   hkMemoryRouter::pushFrame(local_358);
-  this_02 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  monitorStream = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   this_00 = *(CriticalSection **)&this->field_0x20;
-  local_398 = this_02;
-  lpTlsValue = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
-  if ((lpTlsValue == (LPVOID)0x0) ||
-     (*(hkDefaultTaskQueueEx **)((longlong)lpTlsValue + 0x178) != this)) {
-    hkDefaultTaskQueue::CriticalSection::enter(this_00,this_02);
+  local_398 = monitorStream;
+  value = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
+  if ((value == (LPVOID)0x0) || (*(hkDefaultTaskQueueEx **)((longlong)value + 0x178) != this)) {
+    hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
     pcVar5 = (char *)0x0;
     iVar3 = *(int *)(*(longlong *)&this->field_0x250 + -4 + (longlong)*(int *)&this->field_0x258 * 4
                     );
     auVar2 = vpmaxsd_avx(ZEXT416(iVar3 + 1),ZEXT416(*(uint *)&this->field_0x4c));
     *(int *)&this->field_0x4c = auVar2._0_4_;
     *(int *)&this->field_0x258 = *(int *)&this->field_0x258 + -1;
-    lpTlsValue = *(LPVOID *)(&this->field_0x50 + (longlong)iVar3 * 8);
-    *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_02;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar5 = this_02->m_end;
+    value = *(LPVOID *)(&this->field_0x50 + (longlong)iVar3 * 8);
+    *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar5 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar5;
-    *(undefined4 *)((longlong)lpTlsValue + 0xc) = 1;
-    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,lpTlsValue);
+    *(char **)((longlong)value + 0x20) = pcVar5;
+    *(undefined4 *)((longlong)value + 0xc) = 1;
+    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,value);
     if (*(int *)&this->field_0x384 == 2) {
       iVar3 = hkAsyncThreadPool::getCurrentThreadIndex();
-      *(int *)((longlong)lpTlsValue + 0x198) = iVar3;
+      *(int *)((longlong)value + 0x198) = iVar3;
     }
-    hkDefaultTaskQueue::CriticalSection::leave(this_00,this_02);
+    hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
   }
   else {
     pcVar5 = (char *)0x0;
-    if (*(hkMonitorStream **)((longlong)lpTlsValue + 0x18) != this_02) {
-      hkDefaultTaskQueue::CriticalSection::enter(this_00,this_02);
-      *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_02;
-      if (this_02 != (hkMonitorStream *)0x0) {
-        pcVar5 = this_02->m_end;
+    if (*(hkMonitorStream **)((longlong)value + 0x18) != monitorStream) {
+      hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
+      *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        pcVar5 = monitorStream->m_end;
       }
-      *(char **)((longlong)lpTlsValue + 0x20) = pcVar5;
-      hkDefaultTaskQueue::CriticalSection::leave(this_00,this_02);
+      *(char **)((longlong)value + 0x20) = pcVar5;
+      hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
     }
-    *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + 1;
+    *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + 1;
   }
   pcVar18 = (char *)0x0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x30) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x38) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x40) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x48) = 0;
-  *(undefined1 *)((longlong)lpTlsValue + 0x58) = 0;
-  *(undefined4 *)((longlong)lpTlsValue + 0x5c) = 0;
+  *(undefined8 *)((longlong)value + 0x30) = 0;
+  *(undefined8 *)((longlong)value + 0x38) = 0;
+  *(undefined8 *)((longlong)value + 0x40) = 0;
+  *(undefined8 *)((longlong)value + 0x48) = 0;
+  *(undefined1 *)((longlong)value + 0x58) = 0;
+  *(undefined4 *)((longlong)value + 0x5c) = 0;
   local_350 = ExecutionContext::vftable;
   local_330 = &this->field_0x18;
   local_318 = 0;
-  local_328 = *(undefined8 *)((longlong)lpTlsValue + 0x18);
+  local_328 = *(undefined8 *)((longlong)value + 0x18);
   local_320 = &local_350;
   local_280 = local_270;
   local_3a8 = 0;
@@ -1560,31 +1560,31 @@ processingLoop<1,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
   local_274 = 0x80000040;
   pcVar5 = pcVar18;
   do {
-    hkAsyncThreadPool::tendToThreadPool
-              (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0x8db8cde);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0x8db8cde);
     pcVar12 = pcVar18;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar12 = this_02->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar12 = monitorStream->m_end;
     }
     local_378 = *(CriticalSection **)&this->field_0x20;
-    hkDefaultTaskQueue::CriticalSection::enter(local_378,this_02);
-    lVar14 = *(longlong *)((longlong)lpTlsValue + 0x180);
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar12;
+    hkDefaultTaskQueue::CriticalSection::enter(local_378,monitorStream);
+    lVar14 = *(longlong *)((longlong)value + 0x180);
+    *(char **)((longlong)value + 0x20) = pcVar12;
     local_388 = lVar14;
-    if ((param_3 != (HandleImpl *)0x0) && (pcVar5 == (char *)0x0)) {
+    if ((handleToWaitFor != (HandleImpl *)0x0) && (pcVar5 == (char *)0x0)) {
       phVar6 = hkMemHeapAllocator();
-      uVar10 = (uint)(param_3->m_waitingHandles)._padding_;
-      if (uVar10 == (*(uint *)((longlong)&(param_3->m_waitingHandles)._padding_ + 4) & 0x3fffffff))
-      {
-        hkArrayUtil::_reserveMore(phVar6,&param_3->m_waitingHandles,8);
-        uVar10 = (uint)(param_3->m_waitingHandles)._padding_;
+      uVar10 = (uint)(handleToWaitFor->m_waitingHandles)._padding_;
+      if (uVar10 == (*(uint *)((longlong)&(handleToWaitFor->m_waitingHandles)._padding_ + 4) &
+                    0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar6,&handleToWaitFor->m_waitingHandles,8);
+        uVar10 = (uint)(handleToWaitFor->m_waitingHandles)._padding_;
       }
-      *(longlong *)((param_3->m_waitingHandles)._padding_ + (longlong)(int)uVar10 * 8) = lVar14;
-      plVar8 = &(param_3->m_waitingHandles)._padding_;
+      *(longlong *)((handleToWaitFor->m_waitingHandles)._padding_ + (longlong)(int)uVar10 * 8) =
+           lVar14;
+      plVar8 = &(handleToWaitFor->m_waitingHandles)._padding_;
       *(int *)plVar8 = (int)*plVar8 + 1;
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBeginList(this_02,"LtGetNextTask","StFinishPrevious");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBeginList(monitorStream,"LtGetNextTask","StFinishPrevious");
     }
     iVar3 = 0;
     if (pcVar5 != (char *)0x0) {
@@ -1661,7 +1661,7 @@ processingLoop<1,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
           pcVar5[0x1d] = '\0';
           pcVar5[0x1e] = '\0';
           pcVar5[0x1f] = '\0';
-          param_3 = local_390;
+          handleToWaitFor = local_390;
         }
         this_01 = local_380;
         pcVar12 = pcVar18;
@@ -1678,7 +1678,7 @@ processingLoop<1,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
             uVar10 = (int)pcVar16 + 1;
             pcVar12 = pcVar12 + 8;
             pcVar16 = (char *)(ulonglong)uVar10;
-            param_3 = local_390;
+            handleToWaitFor = local_390;
           } while ((int)uVar10 < (int)local_308);
         }
         iVar3 = (int)pcVar11;
@@ -1692,55 +1692,52 @@ processingLoop<1,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
         }
         local_310 = (undefined1 *)0x0;
         local_304 = 0x80000000;
-        this_02 = local_398;
+        monitorStream = local_398;
       }
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerSplitList(this_02,"StGetNext");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerSplitList(monitorStream,"StGetNext");
     }
     lVar14 = *(longlong *)&local_3a0->field_0x20;
     while( true ) {
       phVar13 = local_3a0;
-      if ((param_3 != (HandleImpl *)0x0) && (pcVar5 = pcVar18, param_3->m_dependencyCount == 0xffff)
-         ) goto LAB_142b1aeee;
+      if ((handleToWaitFor != (HandleImpl *)0x0) &&
+         (pcVar5 = pcVar18, handleToWaitFor->m_dependencyCount == 0xffff)) goto LAB_142b1aeee;
       if (*(int *)&local_3a0->field_0x40 != 0) break;
       if (local_3a0->field_0x360 == '\0') {
-        if (param_3 != (HandleImpl *)0x0) goto LAB_142b1ae19;
+        if (handleToWaitFor != (HandleImpl *)0x0) goto LAB_142b1ae19;
       }
       else {
         pcVar5 = pcVar18;
-        if (param_3 == (HandleImpl *)0x0) goto LAB_142b1aeee;
+        if (handleToWaitFor == (HandleImpl *)0x0) goto LAB_142b1aeee;
 LAB_142b1ae19:
-        uVar10 = *(uint *)((longlong)lpTlsValue + 8) >> 6;
-        (&param_3->m_waitingThreadsBitfield)[uVar10].m_units[0] =
-             (&param_3->m_waitingThreadsBitfield)[uVar10].m_units[0] |
-             1L << (*(uint *)((longlong)lpTlsValue + 8) & 0x3f);
+        uVar10 = *(uint *)((longlong)value + 8) >> 6;
+        (&handleToWaitFor->m_waitingThreadsBitfield)[uVar10].m_units[0] =
+             (&handleToWaitFor->m_waitingThreadsBitfield)[uVar10].m_units[0] |
+             1L << (*(uint *)((longlong)value + 8) & 0x3f);
       }
-      *(undefined1 *)((longlong)lpTlsValue + 0x10) = 1;
+      *(undefined1 *)((longlong)value + 0x10) = 1;
       hkAsyncThreadPoolMutex::leave((hkAsyncThreadPoolMutex *)(lVar14 + 8));
-      *(undefined1 *)((longlong)lpTlsValue + 0x58) = 1;
+      *(undefined1 *)((longlong)value + 0x58) = 1;
       uVar4 = hkStopwatch::getTickCounter();
-      *(ulong64 *)((longlong)lpTlsValue + 0x30) = uVar4;
-      *(ulong64 *)((longlong)lpTlsValue + 0x40) = uVar4;
+      *(ulong64 *)((longlong)value + 0x30) = uVar4;
+      *(ulong64 *)((longlong)value + 0x40) = uVar4;
       hkAsyncThreadPoolSimpleSemaphore::acquire
-                ((hkAsyncThreadPoolSimpleSemaphore *)((longlong)lpTlsValue + 0x188),
-                 *(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),
-                 *(int *)((longlong)lpTlsValue + 0x198));
+                ((hkAsyncThreadPoolSimpleSemaphore *)((longlong)value + 0x188),
+                 *(hkAsyncThreadPool **)((longlong)value + 400),*(int *)((longlong)value + 0x198));
       uVar4 = hkStopwatch::getTickCounter();
-      *(undefined1 *)((longlong)lpTlsValue + 0x58) = 0;
-      *(int *)((longlong)lpTlsValue + 0x5c) = *(int *)((longlong)lpTlsValue + 0x5c) + 1;
-      *(longlong *)((longlong)lpTlsValue + 0x38) =
-           *(longlong *)((longlong)lpTlsValue + 0x38) +
-           (uVar4 - *(longlong *)((longlong)lpTlsValue + 0x30));
-      *(longlong *)((longlong)lpTlsValue + 0x48) =
-           *(longlong *)((longlong)lpTlsValue + 0x48) +
-           (uVar4 - *(longlong *)((longlong)lpTlsValue + 0x40));
+      *(undefined1 *)((longlong)value + 0x58) = 0;
+      *(int *)((longlong)value + 0x5c) = *(int *)((longlong)value + 0x5c) + 1;
+      *(longlong *)((longlong)value + 0x38) =
+           *(longlong *)((longlong)value + 0x38) + (uVar4 - *(longlong *)((longlong)value + 0x30));
+      *(longlong *)((longlong)value + 0x48) =
+           *(longlong *)((longlong)value + 0x48) + (uVar4 - *(longlong *)((longlong)value + 0x40));
       hkAsyncThreadPoolMutex::enter((hkAsyncThreadPoolMutex *)(lVar14 + 8));
-      if (param_3 != (HandleImpl *)0x0) {
-        uVar10 = *(uint *)((longlong)lpTlsValue + 8) >> 6;
-        (&param_3->m_waitingThreadsBitfield)[uVar10].m_units[0] =
-             (&param_3->m_waitingThreadsBitfield)[uVar10].m_units[0] &
-             ~(1L << (*(uint *)((longlong)lpTlsValue + 8) & 0x3f));
+      if (handleToWaitFor != (HandleImpl *)0x0) {
+        uVar10 = *(uint *)((longlong)value + 8) >> 6;
+        (&handleToWaitFor->m_waitingThreadsBitfield)[uVar10].m_units[0] =
+             (&handleToWaitFor->m_waitingThreadsBitfield)[uVar10].m_units[0] &
+             ~(1L << (*(uint *)((longlong)value + 8) & 0x3f));
       }
     }
     pcVar5 = *(char **)(*(longlong *)&local_3a0->field_0x38 + 8);
@@ -1753,14 +1750,14 @@ LAB_142b1ae19:
                      *)&local_3a0->field_0x38,0);
     }
 LAB_142b1aeee:
-    this_02 = local_398;
+    monitorStream = local_398;
     if (local_398 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEndList(local_398,"lt");
     }
-    if ((param_3 != (HandleImpl *)0x0) && (pcVar5 == (char *)0x0)) {
-      iVar17 = (int)(param_3->m_waitingHandles)._padding_;
+    if ((handleToWaitFor != (HandleImpl *)0x0) && (pcVar5 == (char *)0x0)) {
+      iVar17 = (int)(handleToWaitFor->m_waitingHandles)._padding_;
       if (0 < iVar17) {
-        plVar8 = (longlong *)(param_3->m_waitingHandles)._padding_;
+        plVar8 = (longlong *)(handleToWaitFor->m_waitingHandles)._padding_;
         pcVar12 = pcVar18;
         pcVar11 = pcVar18;
         do {
@@ -1774,24 +1771,24 @@ LAB_142b1aeee:
       iVar9 = -1;
       pcVar11 = (char *)0xffffffffffffffff;
 LAB_142b1af48:
-      *(int *)&(param_3->m_waitingHandles)._padding_ = iVar17 + -1;
+      *(int *)&(handleToWaitFor->m_waitingHandles)._padding_ = iVar17 + -1;
       if (iVar17 + -1 != iVar9) {
-        lVar14 = (param_3->m_waitingHandles)._padding_;
+        lVar14 = (handleToWaitFor->m_waitingHandles)._padding_;
         *(undefined8 *)(lVar14 + (longlong)pcVar11 * 8) =
              *(undefined8 *)(lVar14 + -8 + (longlong)iVar17 * 8);
       }
     }
-    if (*(char *)((longlong)lpTlsValue + 0x28) != '\0') {
-      if (this_02 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::reset(this_02);
+    if (*(char *)((longlong)value + 0x28) != '\0') {
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::reset(monitorStream);
       }
-      *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+      *(undefined1 *)((longlong)value + 0x28) = 0;
     }
     pcVar12 = pcVar18;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar12 = this_02->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar12 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar12;
+    *(char **)((longlong)value + 0x20) = pcVar12;
     if (0 < iVar3) {
       iVar17 = iVar3 + -1;
       if (pcVar5 == (char *)0x0) {
@@ -1815,9 +1812,8 @@ LAB_142b1af48:
         } while ((int)uVar10 < *(int *)&phVar13->field_0x4c);
       }
     }
-    hkDefaultTaskQueue::CriticalSection::leave(local_378,this_02);
-    hkAsyncThreadPool::tendToThreadPool
-              (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0xb011ac3e);
+    hkDefaultTaskQueue::CriticalSection::leave(local_378,monitorStream);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0xb011ac3e);
     if (local_278 != 0) {
       pcVar12 = pcVar18;
       pcVar11 = pcVar18;
@@ -1834,46 +1830,45 @@ LAB_142b1af48:
         } while ((int)uVar10 < local_278);
       }
       local_278 = 0;
-      this_02 = local_398;
+      monitorStream = local_398;
     }
-    hkAsyncThreadPool::tendToThreadPool
-              (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0xf0e3c62c);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0xf0e3c62c);
     if (pcVar5 == (char *)0x0) {
-      hkAsyncThreadPool::tendToThreadPool
-                (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0x77bbddcf);
-      *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + -1;
-      if (*(int *)((longlong)lpTlsValue + 0xc) < 1) {
+      hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0x77bbddcf)
+      ;
+      *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + -1;
+      if (*(int *)((longlong)value + 0xc) < 1) {
         hkDefaultTaskQueue::CriticalSection::enter
                   (*(CriticalSection **)&phVar13->field_0x20,(hkMonitorStream *)0x0);
-        *(undefined8 *)((longlong)lpTlsValue + 0x18) = 0;
-        *(undefined8 *)((longlong)lpTlsValue + 0x20) = 0;
-        *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+        *(undefined8 *)((longlong)value + 0x18) = 0;
+        *(undefined8 *)((longlong)value + 0x20) = 0;
+        *(undefined1 *)((longlong)value + 0x28) = 0;
         *(undefined4 *)
          (*(longlong *)&phVar13->field_0x250 + (longlong)*(int *)&phVar13->field_0x258 * 4) =
-             *(undefined4 *)((longlong)lpTlsValue + 8);
+             *(undefined4 *)((longlong)value + 8);
         *(int *)&phVar13->field_0x258 = *(int *)&phVar13->field_0x258 + 1;
         TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,(LPVOID)0x0);
         hkDefaultTaskQueue::CriticalSection::leave
                   (*(CriticalSection **)&phVar13->field_0x20,(hkMonitorStream *)0x0);
       }
-      hkAsyncThreadPool::tendToThreadPool
-                (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0x51ba5d33);
+      hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0x51ba5d33)
+      ;
       uVar4 = hkStopwatch::getTickCounter();
       dVar20 = (double)(longlong)(uVar4 - local_370);
       if ((longlong)(uVar4 - local_370) < 0) {
         dVar20 = dVar20 + dVar22;
       }
       *local_368 = (float)(dVar20 / dVar21);
-      lVar14 = *(longlong *)((longlong)lpTlsValue + 0x38);
-      if (*(char *)((longlong)lpTlsValue + 0x58) != '\0') {
+      lVar14 = *(longlong *)((longlong)value + 0x38);
+      if (*(char *)((longlong)value + 0x58) != '\0') {
         uVar4 = hkStopwatch::getTickCounter();
-        lVar14 = lVar14 + (uVar4 - *(longlong *)((longlong)lpTlsValue + 0x30));
+        lVar14 = lVar14 + (uVar4 - *(longlong *)((longlong)value + 0x30));
       }
       dVar21 = (double)lVar14;
       if (lVar14 < 0) {
         dVar21 = dVar21 + dVar22;
       }
-      *local_360 = (float)(dVar21 * *(double *)((longlong)lpTlsValue + 0x50));
+      *local_360 = (float)(dVar21 * *(double *)((longlong)value + 0x50));
       phVar6 = hkMemHeapAllocator();
       local_278 = 0;
       if (-1 < (int)local_274) {
@@ -1885,19 +1880,19 @@ LAB_142b1af48:
       hkMemoryRouter::popFrame(local_358);
       return (bool)local_3a8;
     }
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar12 = this_02->m_end, pcVar12 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar12 + 0x10;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar12 = monitorStream->m_end, pcVar12 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar12 + 0x10;
       *(char **)pcVar12 = "G";
       *(undefined4 *)(pcVar12 + 8) = *(undefined4 *)(pcVar5 + 0xc);
     }
-    *(char **)((longlong)lpTlsValue + 0x180) = pcVar5;
+    *(char **)((longlong)value + 0x180) = pcVar5;
     local_348 = pcVar5 + 0x10;
     (**(code **)(**(longlong **)(pcVar5 + 0x58) + 0x10))(*(longlong **)(pcVar5 + 0x58),&local_330);
-    *(longlong *)((longlong)lpTlsValue + 0x180) = local_388;
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar12 = this_02->m_end, pcVar12 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar12 + 0x10;
+    *(longlong *)((longlong)value + 0x180) = local_388;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar12 = monitorStream->m_end, pcVar12 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar12 + 0x10;
       *(char **)pcVar12 = "G";
       pcVar12[8] = '\0';
       pcVar12[9] = '\0';
@@ -1905,13 +1900,12 @@ LAB_142b1af48:
       pcVar12[0xb] = '\0';
     }
     local_3a8 = 1;
-    this_03 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (this_03 == (hkMemoryRouter *)0x0) {
-      this_03 = hkMemoryRouter::s_fallbackRouter;
+    this_02 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (this_02 == (hkMemoryRouter *)0x0) {
+      this_02 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::advanceFrame(this_03);
-    hkAsyncThreadPool::tendToThreadPool
-              (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0xe52d5b60);
+    hkMemoryRouter::advanceFrame(this_02);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0xe52d5b60);
     this = local_3a0;
   } while( true );
 }
@@ -1929,7 +1923,8 @@ LAB_142b1af48:
 bool __thiscall
 hkDefaultTaskQueueEx::
 processingLoop<1,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQueueDetail::BlockingThreadContext>
-          (hkDefaultTaskQueueEx *this,float *param_1,float *param_2,HandleImpl *param_3)
+          (hkDefaultTaskQueueEx *this,float *timeTaken,float *timeWaiting,
+          HandleImpl *handleToWaitFor)
 
 {
   short *psVar1;
@@ -1938,13 +1933,13 @@ processingLoop<1,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQ
   hkDefaultTaskQueueEx *phVar3;
   int iVar4;
   ulong64 uVar5;
-  hkMonitorStream *this_01;
-  LPVOID lpTlsValue;
+  hkMonitorStream *monitorStream;
+  LPVOID value;
   char *pcVar6;
   hkMemoryAllocator *phVar7;
   longlong *plVar8;
   char *pcVar9;
-  hkMemoryRouter *this_02;
+  hkMemoryRouter *this_01;
   int iVar10;
   uint uVar11;
   char *pcVar13;
@@ -1991,9 +1986,9 @@ processingLoop<1,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQ
   
   local_78 = __security_cookie ^ (ulonglong)auStack_3c8;
   local_3a0 = this;
-  local_398 = param_3;
-  local_370 = param_1;
-  local_368 = param_2;
+  local_398 = handleToWaitFor;
+  local_370 = timeTaken;
+  local_368 = timeWaiting;
   uVar5 = hkStopwatch::getTicksPerSecond();
   dVar23 = 1.8446744073709552e+19;
   dVar22 = (double)(longlong)uVar5;
@@ -2006,58 +2001,57 @@ processingLoop<1,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQ
     local_360 = hkMemoryRouter::s_fallbackRouter;
   }
   hkMemoryRouter::pushFrame(local_360);
-  this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  monitorStream = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   this_00 = *(CriticalSection **)&this->field_0x20;
-  lpTlsValue = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
-  if ((lpTlsValue == (LPVOID)0x0) ||
-     (*(hkDefaultTaskQueueEx **)((longlong)lpTlsValue + 0x178) != this)) {
-    hkDefaultTaskQueue::CriticalSection::enter(this_00,this_01);
+  value = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
+  if ((value == (LPVOID)0x0) || (*(hkDefaultTaskQueueEx **)((longlong)value + 0x178) != this)) {
+    hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
     pcVar6 = (char *)0x0;
     iVar4 = *(int *)(*(longlong *)&this->field_0x250 + -4 + (longlong)*(int *)&this->field_0x258 * 4
                     );
     auVar2 = vpmaxsd_avx(ZEXT416(iVar4 + 1),ZEXT416(*(uint *)&this->field_0x4c));
     *(int *)&this->field_0x4c = auVar2._0_4_;
     *(int *)&this->field_0x258 = *(int *)&this->field_0x258 + -1;
-    lpTlsValue = *(LPVOID *)(&this->field_0x50 + (longlong)iVar4 * 8);
-    *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_01;
-    if (this_01 != (hkMonitorStream *)0x0) {
-      pcVar6 = this_01->m_end;
+    value = *(LPVOID *)(&this->field_0x50 + (longlong)iVar4 * 8);
+    *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar6 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar6;
-    *(undefined4 *)((longlong)lpTlsValue + 0xc) = 1;
-    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,lpTlsValue);
+    *(char **)((longlong)value + 0x20) = pcVar6;
+    *(undefined4 *)((longlong)value + 0xc) = 1;
+    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,value);
     if (*(int *)&this->field_0x384 == 2) {
       iVar4 = hkAsyncThreadPool::getCurrentThreadIndex();
-      *(int *)((longlong)lpTlsValue + 0x198) = iVar4;
+      *(int *)((longlong)value + 0x198) = iVar4;
     }
-    hkDefaultTaskQueue::CriticalSection::leave(this_00,this_01);
+    hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
   }
   else {
     pcVar6 = (char *)0x0;
-    if (*(hkMonitorStream **)((longlong)lpTlsValue + 0x18) != this_01) {
-      hkDefaultTaskQueue::CriticalSection::enter(this_00,this_01);
-      *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_01;
-      if (this_01 != (hkMonitorStream *)0x0) {
-        pcVar6 = this_01->m_end;
+    if (*(hkMonitorStream **)((longlong)value + 0x18) != monitorStream) {
+      hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
+      *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        pcVar6 = monitorStream->m_end;
       }
-      *(char **)((longlong)lpTlsValue + 0x20) = pcVar6;
-      hkDefaultTaskQueue::CriticalSection::leave(this_00,this_01);
+      *(char **)((longlong)value + 0x20) = pcVar6;
+      hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
     }
-    *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + 1;
+    *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + 1;
   }
   lVar16 = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x30) = 0;
+  *(undefined8 *)((longlong)value + 0x30) = 0;
   phVar17 = (hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
              *)&this->field_0x38;
-  *(undefined8 *)((longlong)lpTlsValue + 0x38) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x40) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x48) = 0;
-  *(undefined1 *)((longlong)lpTlsValue + 0x58) = 0;
-  *(undefined4 *)((longlong)lpTlsValue + 0x5c) = 0;
+  *(undefined8 *)((longlong)value + 0x38) = 0;
+  *(undefined8 *)((longlong)value + 0x40) = 0;
+  *(undefined8 *)((longlong)value + 0x48) = 0;
+  *(undefined1 *)((longlong)value + 0x58) = 0;
+  *(undefined4 *)((longlong)value + 0x5c) = 0;
   local_358 = ExecutionContext::vftable;
   local_338 = &this->field_0x18;
   local_320 = 0;
-  local_330 = *(undefined8 *)((longlong)lpTlsValue + 0x18);
+  local_330 = *(undefined8 *)((longlong)value + 0x18);
   local_328 = &local_358;
   local_288 = local_278;
   local_3a8 = 0;
@@ -2066,28 +2060,29 @@ processingLoop<1,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQ
   local_388 = phVar17;
   do {
     pcVar6 = (char *)0x0;
-    if (this_01 != (hkMonitorStream *)0x0) {
-      pcVar6 = this_01->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar6 = monitorStream->m_end;
     }
     local_380 = *(CriticalSection **)&this->field_0x20;
-    hkDefaultTaskQueue::CriticalSection::enter(local_380,this_01);
-    lVar15 = *(longlong *)((longlong)lpTlsValue + 0x180);
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar6;
+    hkDefaultTaskQueue::CriticalSection::enter(local_380,monitorStream);
+    lVar15 = *(longlong *)((longlong)value + 0x180);
+    *(char **)((longlong)value + 0x20) = pcVar6;
     local_390 = lVar15;
-    if ((param_3 != (HandleImpl *)0x0) && (lVar16 == 0)) {
+    if ((handleToWaitFor != (HandleImpl *)0x0) && (lVar16 == 0)) {
       phVar7 = hkMemHeapAllocator();
-      uVar11 = (uint)(param_3->m_waitingHandles)._padding_;
-      if (uVar11 == (*(uint *)((longlong)&(param_3->m_waitingHandles)._padding_ + 4) & 0x3fffffff))
-      {
-        hkArrayUtil::_reserveMore(phVar7,&param_3->m_waitingHandles,8);
-        uVar11 = (uint)(param_3->m_waitingHandles)._padding_;
+      uVar11 = (uint)(handleToWaitFor->m_waitingHandles)._padding_;
+      if (uVar11 == (*(uint *)((longlong)&(handleToWaitFor->m_waitingHandles)._padding_ + 4) &
+                    0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar7,&handleToWaitFor->m_waitingHandles,8);
+        uVar11 = (uint)(handleToWaitFor->m_waitingHandles)._padding_;
       }
-      *(longlong *)((param_3->m_waitingHandles)._padding_ + (longlong)(int)uVar11 * 8) = lVar15;
-      plVar8 = &(param_3->m_waitingHandles)._padding_;
+      *(longlong *)((handleToWaitFor->m_waitingHandles)._padding_ + (longlong)(int)uVar11 * 8) =
+           lVar15;
+      plVar8 = &(handleToWaitFor->m_waitingHandles)._padding_;
       *(int *)plVar8 = (int)*plVar8 + 1;
     }
-    if (this_01 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBeginList(this_01,"LtGetNextTask","StFinishPrevious");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBeginList(monitorStream,"LtGetNextTask","StFinishPrevious");
     }
     uVar14 = 0;
     iVar4 = 0;
@@ -2149,7 +2144,7 @@ processingLoop<1,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQ
             uVar14 = uVar14 >> 1;
           } while (bVar20);
           *(undefined8 *)(lVar16 + 0x18) = 0;
-          param_3 = local_398;
+          handleToWaitFor = local_398;
         }
         phVar17 = local_388;
         uVar14 = 0;
@@ -2165,7 +2160,7 @@ processingLoop<1,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQ
             uVar11 = (int)uVar18 + 1;
             uVar14 = uVar14 + 8;
             uVar18 = (ulonglong)uVar11;
-            param_3 = local_398;
+            handleToWaitFor = local_398;
           } while ((int)uVar11 < (int)local_310);
         }
         iVar4 = (int)uVar12;
@@ -2181,47 +2176,45 @@ processingLoop<1,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQ
       }
     }
     lVar16 = 0;
-    if (this_01 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerSplitList(this_01,"StGetNext");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerSplitList(monitorStream,"StGetNext");
     }
     lVar15 = *(longlong *)&local_3a0->field_0x20;
     while( true ) {
-      if ((param_3 != (HandleImpl *)0x0) && (param_3->m_dependencyCount == 0xffff))
+      if ((handleToWaitFor != (HandleImpl *)0x0) && (handleToWaitFor->m_dependencyCount == 0xffff))
       goto LAB_142b1ba50;
       if (*(int *)&local_3a0->field_0x40 != 0) break;
       if (local_3a0->field_0x360 == '\0') {
-        if (param_3 != (HandleImpl *)0x0) goto LAB_142b1b982;
+        if (handleToWaitFor != (HandleImpl *)0x0) goto LAB_142b1b982;
       }
       else {
-        if (param_3 == (HandleImpl *)0x0) goto LAB_142b1ba50;
+        if (handleToWaitFor == (HandleImpl *)0x0) goto LAB_142b1ba50;
 LAB_142b1b982:
-        uVar11 = *(uint *)((longlong)lpTlsValue + 8) >> 6;
-        (&param_3->m_waitingThreadsBitfield)[uVar11].m_units[0] =
-             (&param_3->m_waitingThreadsBitfield)[uVar11].m_units[0] |
-             1L << (*(uint *)((longlong)lpTlsValue + 8) & 0x3f);
+        uVar11 = *(uint *)((longlong)value + 8) >> 6;
+        (&handleToWaitFor->m_waitingThreadsBitfield)[uVar11].m_units[0] =
+             (&handleToWaitFor->m_waitingThreadsBitfield)[uVar11].m_units[0] |
+             1L << (*(uint *)((longlong)value + 8) & 0x3f);
       }
-      *(undefined1 *)((longlong)lpTlsValue + 0x10) = 1;
+      *(undefined1 *)((longlong)value + 0x10) = 1;
       LeaveCriticalSection((LPCRITICAL_SECTION)(lVar15 + 8));
-      *(undefined1 *)((longlong)lpTlsValue + 0x58) = 1;
+      *(undefined1 *)((longlong)value + 0x58) = 1;
       uVar5 = hkStopwatch::getTickCounter();
-      *(ulong64 *)((longlong)lpTlsValue + 0x30) = uVar5;
-      *(ulong64 *)((longlong)lpTlsValue + 0x40) = uVar5;
-      hkSemaphore::acquire((hkSemaphore *)((longlong)lpTlsValue + 0x188));
+      *(ulong64 *)((longlong)value + 0x30) = uVar5;
+      *(ulong64 *)((longlong)value + 0x40) = uVar5;
+      hkSemaphore::acquire((hkSemaphore *)((longlong)value + 0x188));
       uVar5 = hkStopwatch::getTickCounter();
-      *(undefined1 *)((longlong)lpTlsValue + 0x58) = 0;
-      *(int *)((longlong)lpTlsValue + 0x5c) = *(int *)((longlong)lpTlsValue + 0x5c) + 1;
-      *(longlong *)((longlong)lpTlsValue + 0x38) =
-           *(longlong *)((longlong)lpTlsValue + 0x38) +
-           (uVar5 - *(longlong *)((longlong)lpTlsValue + 0x30));
-      *(longlong *)((longlong)lpTlsValue + 0x48) =
-           *(longlong *)((longlong)lpTlsValue + 0x48) +
-           (uVar5 - *(longlong *)((longlong)lpTlsValue + 0x40));
+      *(undefined1 *)((longlong)value + 0x58) = 0;
+      *(int *)((longlong)value + 0x5c) = *(int *)((longlong)value + 0x5c) + 1;
+      *(longlong *)((longlong)value + 0x38) =
+           *(longlong *)((longlong)value + 0x38) + (uVar5 - *(longlong *)((longlong)value + 0x30));
+      *(longlong *)((longlong)value + 0x48) =
+           *(longlong *)((longlong)value + 0x48) + (uVar5 - *(longlong *)((longlong)value + 0x40));
       EnterCriticalSection((LPCRITICAL_SECTION)(lVar15 + 8));
-      if (param_3 != (HandleImpl *)0x0) {
-        uVar11 = *(uint *)((longlong)lpTlsValue + 8) >> 6;
-        (&param_3->m_waitingThreadsBitfield)[uVar11].m_units[0] =
-             (&param_3->m_waitingThreadsBitfield)[uVar11].m_units[0] &
-             ~(1L << (*(uint *)((longlong)lpTlsValue + 8) & 0x3f));
+      if (handleToWaitFor != (HandleImpl *)0x0) {
+        uVar11 = *(uint *)((longlong)value + 8) >> 6;
+        (&handleToWaitFor->m_waitingThreadsBitfield)[uVar11].m_units[0] =
+             (&handleToWaitFor->m_waitingThreadsBitfield)[uVar11].m_units[0] &
+             ~(1L << (*(uint *)((longlong)value + 8) & 0x3f));
       }
     }
     lVar16 = *(longlong *)(*(longlong *)&local_3a0->field_0x38 + 8);
@@ -2234,14 +2227,14 @@ LAB_142b1b982:
                      *)&local_3a0->field_0x38,0);
     }
 LAB_142b1ba50:
-    if (this_01 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEndList(this_01,"lt");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEndList(monitorStream,"lt");
     }
     pcVar6 = (char *)0x0;
-    if ((param_3 != (HandleImpl *)0x0) && (lVar16 == 0)) {
-      iVar19 = (int)(param_3->m_waitingHandles)._padding_;
+    if ((handleToWaitFor != (HandleImpl *)0x0) && (lVar16 == 0)) {
+      iVar19 = (int)(handleToWaitFor->m_waitingHandles)._padding_;
       if (0 < iVar19) {
-        plVar8 = (longlong *)(param_3->m_waitingHandles)._padding_;
+        plVar8 = (longlong *)(handleToWaitFor->m_waitingHandles)._padding_;
         pcVar9 = pcVar6;
         pcVar13 = pcVar6;
         do {
@@ -2255,25 +2248,25 @@ LAB_142b1ba50:
       iVar10 = -1;
       pcVar13 = (char *)0xffffffffffffffff;
 LAB_142b1baa5:
-      *(int *)&(param_3->m_waitingHandles)._padding_ = iVar19 + -1;
+      *(int *)&(handleToWaitFor->m_waitingHandles)._padding_ = iVar19 + -1;
       if (iVar19 + -1 != iVar10) {
-        lVar15 = (param_3->m_waitingHandles)._padding_;
+        lVar15 = (handleToWaitFor->m_waitingHandles)._padding_;
         *(undefined8 *)(lVar15 + (longlong)pcVar13 * 8) =
              *(undefined8 *)(lVar15 + -8 + (longlong)iVar19 * 8);
       }
     }
-    if (*(char *)((longlong)lpTlsValue + 0x28) != '\0') {
-      if (this_01 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::reset(this_01);
+    if (*(char *)((longlong)value + 0x28) != '\0') {
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::reset(monitorStream);
       }
-      *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+      *(undefined1 *)((longlong)value + 0x28) = 0;
     }
     this = local_3a0;
     pcVar9 = pcVar6;
-    if (this_01 != (hkMonitorStream *)0x0) {
-      pcVar9 = this_01->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar9 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar9;
+    *(char **)((longlong)value + 0x20) = pcVar9;
     if (0 < iVar4) {
       iVar19 = iVar4 + -1;
       if (lVar16 == 0) {
@@ -2297,7 +2290,7 @@ LAB_142b1baa5:
         } while ((int)uVar11 < *(int *)&local_3a0->field_0x4c);
       }
     }
-    hkDefaultTaskQueue::CriticalSection::leave(local_380,this_01);
+    hkDefaultTaskQueue::CriticalSection::leave(local_380,monitorStream);
     if (local_280 != 0) {
       pcVar9 = pcVar6;
       if (0 < local_280) {
@@ -2312,15 +2305,15 @@ LAB_142b1baa5:
       local_280 = 0;
     }
     if (lVar16 == 0) {
-      *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + -1;
-      if (*(int *)((longlong)lpTlsValue + 0xc) < 1) {
+      *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + -1;
+      if (*(int *)((longlong)value + 0xc) < 1) {
         hkDefaultTaskQueue::CriticalSection::enter
                   (*(CriticalSection **)&this->field_0x20,(hkMonitorStream *)0x0);
-        *(undefined8 *)((longlong)lpTlsValue + 0x18) = 0;
-        *(undefined8 *)((longlong)lpTlsValue + 0x20) = 0;
-        *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+        *(undefined8 *)((longlong)value + 0x18) = 0;
+        *(undefined8 *)((longlong)value + 0x20) = 0;
+        *(undefined1 *)((longlong)value + 0x28) = 0;
         *(undefined4 *)(*(longlong *)&this->field_0x250 + (longlong)*(int *)&this->field_0x258 * 4)
-             = *(undefined4 *)((longlong)lpTlsValue + 8);
+             = *(undefined4 *)((longlong)value + 8);
         *(int *)&this->field_0x258 = *(int *)&this->field_0x258 + 1;
         TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,(LPVOID)0x0);
         hkDefaultTaskQueue::CriticalSection::leave
@@ -2332,16 +2325,16 @@ LAB_142b1baa5:
         dVar21 = dVar21 + dVar23;
       }
       *local_370 = (float)(dVar21 / dVar22);
-      lVar16 = *(longlong *)((longlong)lpTlsValue + 0x38);
-      if (*(char *)((longlong)lpTlsValue + 0x58) != '\0') {
+      lVar16 = *(longlong *)((longlong)value + 0x38);
+      if (*(char *)((longlong)value + 0x58) != '\0') {
         uVar5 = hkStopwatch::getTickCounter();
-        lVar16 = lVar16 + (uVar5 - *(longlong *)((longlong)lpTlsValue + 0x30));
+        lVar16 = lVar16 + (uVar5 - *(longlong *)((longlong)value + 0x30));
       }
       dVar22 = (double)lVar16;
       if (lVar16 < 0) {
         dVar22 = dVar22 + dVar23;
       }
-      *local_368 = (float)(dVar22 * *(double *)((longlong)lpTlsValue + 0x50));
+      *local_368 = (float)(dVar22 * *(double *)((longlong)value + 0x50));
       phVar7 = hkMemHeapAllocator();
       local_280 = 0;
       if (-1 < (int)local_27c) {
@@ -2353,19 +2346,19 @@ LAB_142b1baa5:
       hkMemoryRouter::popFrame(local_360);
       return (bool)local_3a8;
     }
-    if ((this_01 != (hkMonitorStream *)0x0) &&
-       (pcVar6 = this_01->m_end, pcVar6 < this_01->m_capacityMinus16)) {
-      this_01->m_end = pcVar6 + 0x10;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar6 = monitorStream->m_end, pcVar6 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar6 + 0x10;
       *(char **)pcVar6 = "G";
       *(undefined4 *)(pcVar6 + 8) = *(undefined4 *)(lVar16 + 0xc);
     }
-    *(longlong *)((longlong)lpTlsValue + 0x180) = lVar16;
+    *(longlong *)((longlong)value + 0x180) = lVar16;
     local_350 = lVar16 + 0x10;
     (**(code **)(**(longlong **)(lVar16 + 0x58) + 0x10))(*(longlong **)(lVar16 + 0x58),&local_338);
-    *(longlong *)((longlong)lpTlsValue + 0x180) = local_390;
-    if ((this_01 != (hkMonitorStream *)0x0) &&
-       (pcVar6 = this_01->m_end, pcVar6 < this_01->m_capacityMinus16)) {
-      this_01->m_end = pcVar6 + 0x10;
+    *(longlong *)((longlong)value + 0x180) = local_390;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar6 = monitorStream->m_end, pcVar6 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar6 + 0x10;
       *(char **)pcVar6 = "G";
       pcVar6[8] = '\0';
       pcVar6[9] = '\0';
@@ -2373,11 +2366,11 @@ LAB_142b1baa5:
       pcVar6[0xb] = '\0';
     }
     local_3a8 = 1;
-    this_02 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (this_02 == (hkMemoryRouter *)0x0) {
-      this_02 = hkMemoryRouter::s_fallbackRouter;
+    this_01 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (this_01 == (hkMemoryRouter *)0x0) {
+      this_01 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::advanceFrame(this_02);
+    hkMemoryRouter::advanceFrame(this_01);
     phVar17 = (hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
                *)&this->field_0x38;
   } while( true );
@@ -2396,7 +2389,8 @@ LAB_142b1baa5:
 bool __thiscall
 hkDefaultTaskQueueEx::
 processingLoop<1,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQueueDetail::SpinningThreadContext>
-          (hkDefaultTaskQueueEx *this,float *param_1,float *param_2,HandleImpl *param_3)
+          (hkDefaultTaskQueueEx *this,float *timeTaken,float *timeWaiting,
+          HandleImpl *handleToWaitFor)
 
 {
   short *psVar1;
@@ -2409,13 +2403,13 @@ processingLoop<1,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
   int iVar5;
   int iVar6;
   ulong64 uVar7;
-  hkMonitorStream *this_02;
-  LPVOID lpTlsValue;
+  hkMonitorStream *monitorStream;
+  LPVOID value;
   char *pcVar8;
   hkMemoryAllocator *phVar9;
   ulonglong *puVar10;
   longlong *plVar11;
-  hkMemoryRouter *this_03;
+  hkMemoryRouter *this_02;
   uint uVar12;
   int iVar13;
   uint uVar14;
@@ -2461,9 +2455,9 @@ processingLoop<1,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
   
   local_70 = __security_cookie ^ (ulonglong)auStack_3c8;
   local_3a0 = this;
-  local_390 = param_3;
-  local_368 = param_1;
-  local_360 = param_2;
+  local_390 = handleToWaitFor;
+  local_368 = timeTaken;
+  local_360 = timeWaiting;
   uVar7 = hkStopwatch::getTicksPerSecond();
   dVar24 = 1.8446744073709552e+19;
   dVar23 = (double)(longlong)uVar7;
@@ -2476,57 +2470,56 @@ processingLoop<1,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
     local_358 = hkMemoryRouter::s_fallbackRouter;
   }
   hkMemoryRouter::pushFrame(local_358);
-  this_02 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  monitorStream = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   this_00 = *(CriticalSection **)&this->field_0x20;
-  local_380 = this_02;
-  lpTlsValue = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
-  if ((lpTlsValue == (LPVOID)0x0) ||
-     (*(hkDefaultTaskQueueEx **)((longlong)lpTlsValue + 0x178) != this)) {
-    hkDefaultTaskQueue::CriticalSection::enter(this_00,this_02);
+  local_380 = monitorStream;
+  value = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
+  if ((value == (LPVOID)0x0) || (*(hkDefaultTaskQueueEx **)((longlong)value + 0x178) != this)) {
+    hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
     pcVar8 = (char *)0x0;
     iVar5 = *(int *)(*(longlong *)&this->field_0x250 + -4 + (longlong)*(int *)&this->field_0x258 * 4
                     );
     auVar4 = vpmaxsd_avx(ZEXT416(iVar5 + 1),ZEXT416(*(uint *)&this->field_0x4c));
     *(int *)&this->field_0x4c = auVar4._0_4_;
     *(int *)&this->field_0x258 = *(int *)&this->field_0x258 + -1;
-    lpTlsValue = *(LPVOID *)(&this->field_0x50 + (longlong)iVar5 * 8);
-    *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_02;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar8 = this_02->m_end;
+    value = *(LPVOID *)(&this->field_0x50 + (longlong)iVar5 * 8);
+    *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar8 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar8;
-    *(undefined4 *)((longlong)lpTlsValue + 0xc) = 1;
-    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,lpTlsValue);
+    *(char **)((longlong)value + 0x20) = pcVar8;
+    *(undefined4 *)((longlong)value + 0xc) = 1;
+    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,value);
     if (*(int *)&this->field_0x384 == 2) {
       iVar5 = hkAsyncThreadPool::getCurrentThreadIndex();
-      *(int *)((longlong)lpTlsValue + 0x198) = iVar5;
+      *(int *)((longlong)value + 0x198) = iVar5;
     }
-    hkDefaultTaskQueue::CriticalSection::leave(this_00,this_02);
+    hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
   }
   else {
     pcVar8 = (char *)0x0;
-    if (*(hkMonitorStream **)((longlong)lpTlsValue + 0x18) != this_02) {
-      hkDefaultTaskQueue::CriticalSection::enter(this_00,this_02);
-      *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_02;
-      if (this_02 != (hkMonitorStream *)0x0) {
-        pcVar8 = this_02->m_end;
+    if (*(hkMonitorStream **)((longlong)value + 0x18) != monitorStream) {
+      hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
+      *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        pcVar8 = monitorStream->m_end;
       }
-      *(char **)((longlong)lpTlsValue + 0x20) = pcVar8;
-      hkDefaultTaskQueue::CriticalSection::leave(this_00,this_02);
+      *(char **)((longlong)value + 0x20) = pcVar8;
+      hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
     }
-    *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + 1;
+    *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + 1;
   }
   pcVar20 = (char *)0x0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x30) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x38) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x40) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x48) = 0;
-  *(undefined1 *)((longlong)lpTlsValue + 0x58) = 0;
-  *(undefined4 *)((longlong)lpTlsValue + 0x5c) = 0;
+  *(undefined8 *)((longlong)value + 0x30) = 0;
+  *(undefined8 *)((longlong)value + 0x38) = 0;
+  *(undefined8 *)((longlong)value + 0x40) = 0;
+  *(undefined8 *)((longlong)value + 0x48) = 0;
+  *(undefined1 *)((longlong)value + 0x58) = 0;
+  *(undefined4 *)((longlong)value + 0x5c) = 0;
   local_350 = ExecutionContext::vftable;
   local_330 = &this->field_0x18;
   local_318 = 0;
-  local_328 = *(undefined8 *)((longlong)lpTlsValue + 0x18);
+  local_328 = *(undefined8 *)((longlong)value + 0x18);
   local_320 = &local_350;
   local_280 = local_270;
   local_3a8 = 0;
@@ -2537,28 +2530,29 @@ processingLoop<1,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
   pcVar8 = pcVar20;
   do {
     pcVar16 = pcVar20;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar16 = this_02->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar16 = monitorStream->m_end;
     }
     local_378 = *(CriticalSection **)&this->field_0x20;
-    hkDefaultTaskQueue::CriticalSection::enter(local_378,this_02);
-    lVar17 = *(longlong *)((longlong)lpTlsValue + 0x180);
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar16;
+    hkDefaultTaskQueue::CriticalSection::enter(local_378,monitorStream);
+    lVar17 = *(longlong *)((longlong)value + 0x180);
+    *(char **)((longlong)value + 0x20) = pcVar16;
     local_398 = lVar17;
-    if ((param_3 != (HandleImpl *)0x0) && (pcVar8 == (char *)0x0)) {
+    if ((handleToWaitFor != (HandleImpl *)0x0) && (pcVar8 == (char *)0x0)) {
       phVar9 = hkMemHeapAllocator();
-      uVar14 = (uint)(param_3->m_waitingHandles)._padding_;
-      if (uVar14 == (*(uint *)((longlong)&(param_3->m_waitingHandles)._padding_ + 4) & 0x3fffffff))
-      {
-        hkArrayUtil::_reserveMore(phVar9,&param_3->m_waitingHandles,8);
-        uVar14 = (uint)(param_3->m_waitingHandles)._padding_;
+      uVar14 = (uint)(handleToWaitFor->m_waitingHandles)._padding_;
+      if (uVar14 == (*(uint *)((longlong)&(handleToWaitFor->m_waitingHandles)._padding_ + 4) &
+                    0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar9,&handleToWaitFor->m_waitingHandles,8);
+        uVar14 = (uint)(handleToWaitFor->m_waitingHandles)._padding_;
       }
-      *(longlong *)((param_3->m_waitingHandles)._padding_ + (longlong)(int)uVar14 * 8) = lVar17;
-      plVar11 = &(param_3->m_waitingHandles)._padding_;
+      *(longlong *)((handleToWaitFor->m_waitingHandles)._padding_ + (longlong)(int)uVar14 * 8) =
+           lVar17;
+      plVar11 = &(handleToWaitFor->m_waitingHandles)._padding_;
       *(int *)plVar11 = (int)*plVar11 + 1;
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBeginList(this_02,"LtGetNextTask","StFinishPrevious");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBeginList(monitorStream,"LtGetNextTask","StFinishPrevious");
     }
     iVar5 = 0;
     if (pcVar8 != (char *)0x0) {
@@ -2638,7 +2632,7 @@ processingLoop<1,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
           pcVar8[0x1d] = '\0';
           pcVar8[0x1e] = '\0';
           pcVar8[0x1f] = '\0';
-          param_3 = local_390;
+          handleToWaitFor = local_390;
         }
         pcVar16 = pcVar20;
         pcVar15 = pcVar20;
@@ -2654,7 +2648,7 @@ processingLoop<1,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
             uVar14 = (int)pcVar18 + 1;
             pcVar16 = pcVar16 + 8;
             pcVar18 = (char *)(ulonglong)uVar14;
-            param_3 = local_390;
+            handleToWaitFor = local_390;
           } while ((int)uVar14 < (int)local_308);
         }
         iVar5 = (int)pcVar15;
@@ -2668,43 +2662,43 @@ processingLoop<1,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
         }
         local_310 = (undefined1 *)0x0;
         local_304 = 0x80000000;
-        this_02 = local_380;
+        monitorStream = local_380;
       }
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerSplitList(this_02,"StGetNext");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerSplitList(monitorStream,"StGetNext");
     }
     lVar17 = *(longlong *)&local_3a0->field_0x20;
     while( true ) {
-      if ((param_3 != (HandleImpl *)0x0) && (pcVar8 = pcVar20, param_3->m_dependencyCount == 0xffff)
-         ) goto LAB_142b1c5a9;
+      if ((handleToWaitFor != (HandleImpl *)0x0) &&
+         (pcVar8 = pcVar20, handleToWaitFor->m_dependencyCount == 0xffff)) goto LAB_142b1c5a9;
       if (*(int *)&local_3a0->field_0x40 != 0) break;
       if (local_3a0->field_0x360 == '\0') {
-        if (param_3 != (HandleImpl *)0x0) goto LAB_142b1c479;
+        if (handleToWaitFor != (HandleImpl *)0x0) goto LAB_142b1c479;
       }
       else {
         pcVar8 = pcVar20;
-        if (param_3 == (HandleImpl *)0x0) goto LAB_142b1c5a9;
+        if (handleToWaitFor == (HandleImpl *)0x0) goto LAB_142b1c5a9;
 LAB_142b1c479:
-        uVar14 = *(uint *)((longlong)lpTlsValue + 8) >> 6;
-        (&param_3->m_waitingThreadsBitfield)[uVar14].m_units[0] =
-             (&param_3->m_waitingThreadsBitfield)[uVar14].m_units[0] |
-             1L << (*(uint *)((longlong)lpTlsValue + 8) & 0x3f);
+        uVar14 = *(uint *)((longlong)value + 8) >> 6;
+        (&handleToWaitFor->m_waitingThreadsBitfield)[uVar14].m_units[0] =
+             (&handleToWaitFor->m_waitingThreadsBitfield)[uVar14].m_units[0] |
+             1L << (*(uint *)((longlong)value + 8) & 0x3f);
       }
-      *(undefined1 *)((longlong)lpTlsValue + 0x10) = 1;
+      *(undefined1 *)((longlong)value + 0x10) = 1;
       LOCK();
       if (*(int *)(lVar17 + 8) == 1) {
         *(int *)(lVar17 + 8) = 0;
       }
       UNLOCK();
-      *(undefined1 *)((longlong)lpTlsValue + 0x58) = 1;
+      *(undefined1 *)((longlong)value + 0x58) = 1;
       uVar7 = hkStopwatch::getTickCounter();
-      *(ulong64 *)((longlong)lpTlsValue + 0x30) = uVar7;
-      *(ulong64 *)((longlong)lpTlsValue + 0x40) = uVar7;
+      *(ulong64 *)((longlong)value + 0x30) = uVar7;
+      *(ulong64 *)((longlong)value + 0x40) = uVar7;
       LOCK();
-      bVar21 = *(int *)((longlong)lpTlsValue + 0x1c0) == 1;
+      bVar21 = *(int *)((longlong)value + 0x1c0) == 1;
       if (bVar21) {
-        *(int *)((longlong)lpTlsValue + 0x1c0) = 0;
+        *(int *)((longlong)value + 0x1c0) = 0;
       }
       UNLOCK();
       pcVar8 = pcVar20;
@@ -2718,21 +2712,19 @@ LAB_142b1c479:
         }
         pcVar8 = (char *)(ulonglong)uVar14;
         LOCK();
-        bVar21 = *(int *)((longlong)lpTlsValue + 0x1c0) == 1;
+        bVar21 = *(int *)((longlong)value + 0x1c0) == 1;
         if (bVar21) {
-          *(int *)((longlong)lpTlsValue + 0x1c0) = 0;
+          *(int *)((longlong)value + 0x1c0) = 0;
         }
         UNLOCK();
       }
       uVar7 = hkStopwatch::getTickCounter();
-      *(undefined1 *)((longlong)lpTlsValue + 0x58) = 0;
-      *(longlong *)((longlong)lpTlsValue + 0x38) =
-           *(longlong *)((longlong)lpTlsValue + 0x38) +
-           (uVar7 - *(longlong *)((longlong)lpTlsValue + 0x30));
-      *(longlong *)((longlong)lpTlsValue + 0x48) =
-           *(longlong *)((longlong)lpTlsValue + 0x48) +
-           (uVar7 - *(longlong *)((longlong)lpTlsValue + 0x40));
-      *(int *)((longlong)lpTlsValue + 0x5c) = *(int *)((longlong)lpTlsValue + 0x5c) + 1;
+      *(undefined1 *)((longlong)value + 0x58) = 0;
+      *(longlong *)((longlong)value + 0x38) =
+           *(longlong *)((longlong)value + 0x38) + (uVar7 - *(longlong *)((longlong)value + 0x30));
+      *(longlong *)((longlong)value + 0x48) =
+           *(longlong *)((longlong)value + 0x48) + (uVar7 - *(longlong *)((longlong)value + 0x40));
+      *(int *)((longlong)value + 0x5c) = *(int *)((longlong)value + 0x5c) + 1;
       LOCK();
       bVar21 = *(int *)(lVar17 + 8) == 0;
       if (bVar21) {
@@ -2756,11 +2748,11 @@ LAB_142b1c479:
         }
         UNLOCK();
       }
-      if (param_3 != (HandleImpl *)0x0) {
-        uVar14 = *(uint *)((longlong)lpTlsValue + 8) >> 6;
-        (&param_3->m_waitingThreadsBitfield)[uVar14].m_units[0] =
-             (&param_3->m_waitingThreadsBitfield)[uVar14].m_units[0] &
-             ~(1L << (*(uint *)((longlong)lpTlsValue + 8) & 0x3f));
+      if (handleToWaitFor != (HandleImpl *)0x0) {
+        uVar14 = *(uint *)((longlong)value + 8) >> 6;
+        (&handleToWaitFor->m_waitingThreadsBitfield)[uVar14].m_units[0] =
+             (&handleToWaitFor->m_waitingThreadsBitfield)[uVar14].m_units[0] &
+             ~(1L << (*(uint *)((longlong)value + 8) & 0x3f));
       }
     }
     pcVar8 = *(char **)(*(longlong *)&local_3a0->field_0x38 + 8);
@@ -2773,14 +2765,14 @@ LAB_142b1c479:
                      *)&local_3a0->field_0x38,0);
     }
 LAB_142b1c5a9:
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEndList(this_02,"lt");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEndList(monitorStream,"lt");
     }
     lVar17 = local_398;
-    if ((param_3 != (HandleImpl *)0x0) && (pcVar8 == (char *)0x0)) {
-      iVar6 = (int)(param_3->m_waitingHandles)._padding_;
+    if ((handleToWaitFor != (HandleImpl *)0x0) && (pcVar8 == (char *)0x0)) {
+      iVar6 = (int)(handleToWaitFor->m_waitingHandles)._padding_;
       if (0 < iVar6) {
-        plVar11 = (longlong *)(param_3->m_waitingHandles)._padding_;
+        plVar11 = (longlong *)(handleToWaitFor->m_waitingHandles)._padding_;
         pcVar16 = pcVar20;
         pcVar15 = pcVar20;
         do {
@@ -2794,25 +2786,25 @@ LAB_142b1c5a9:
       iVar13 = -1;
       pcVar15 = (char *)0xffffffffffffffff;
 LAB_142b1c5ff:
-      *(int *)&(param_3->m_waitingHandles)._padding_ = iVar6 + -1;
+      *(int *)&(handleToWaitFor->m_waitingHandles)._padding_ = iVar6 + -1;
       if (iVar6 + -1 != iVar13) {
-        lVar3 = (param_3->m_waitingHandles)._padding_;
+        lVar3 = (handleToWaitFor->m_waitingHandles)._padding_;
         *(undefined8 *)(lVar3 + (longlong)pcVar15 * 8) =
              *(undefined8 *)(lVar3 + -8 + (longlong)iVar6 * 8);
       }
     }
-    if (*(char *)((longlong)lpTlsValue + 0x28) != '\0') {
-      if (this_02 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::reset(this_02);
+    if (*(char *)((longlong)value + 0x28) != '\0') {
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::reset(monitorStream);
       }
-      *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+      *(undefined1 *)((longlong)value + 0x28) = 0;
     }
     this = local_3a0;
     pcVar16 = pcVar20;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar16 = this_02->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar16 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar16;
+    *(char **)((longlong)value + 0x20) = pcVar16;
     if (0 < iVar5) {
       iVar6 = iVar5 + -1;
       if (pcVar8 == (char *)0x0) {
@@ -2836,7 +2828,7 @@ LAB_142b1c5ff:
         } while ((int)uVar14 < *(int *)&local_3a0->field_0x4c);
       }
     }
-    hkDefaultTaskQueue::CriticalSection::leave(local_378,this_02);
+    hkDefaultTaskQueue::CriticalSection::leave(local_378,monitorStream);
     if (local_278 != 0) {
       pcVar16 = pcVar20;
       pcVar15 = pcVar20;
@@ -2855,15 +2847,15 @@ LAB_142b1c5ff:
       local_278 = 0;
     }
     if (pcVar8 == (char *)0x0) {
-      *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + -1;
-      if (*(int *)((longlong)lpTlsValue + 0xc) < 1) {
+      *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + -1;
+      if (*(int *)((longlong)value + 0xc) < 1) {
         hkDefaultTaskQueue::CriticalSection::enter
                   (*(CriticalSection **)&this->field_0x20,(hkMonitorStream *)0x0);
-        *(undefined8 *)((longlong)lpTlsValue + 0x18) = 0;
-        *(undefined8 *)((longlong)lpTlsValue + 0x20) = 0;
-        *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+        *(undefined8 *)((longlong)value + 0x18) = 0;
+        *(undefined8 *)((longlong)value + 0x20) = 0;
+        *(undefined1 *)((longlong)value + 0x28) = 0;
         *(undefined4 *)(*(longlong *)&this->field_0x250 + (longlong)*(int *)&this->field_0x258 * 4)
-             = *(undefined4 *)((longlong)lpTlsValue + 8);
+             = *(undefined4 *)((longlong)value + 8);
         *(int *)&this->field_0x258 = *(int *)&this->field_0x258 + 1;
         TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,(LPVOID)0x0);
         hkDefaultTaskQueue::CriticalSection::leave
@@ -2875,16 +2867,16 @@ LAB_142b1c5ff:
         dVar22 = dVar22 + dVar24;
       }
       *local_368 = (float)(dVar22 / dVar23);
-      lVar17 = *(longlong *)((longlong)lpTlsValue + 0x38);
-      if (*(char *)((longlong)lpTlsValue + 0x58) != '\0') {
+      lVar17 = *(longlong *)((longlong)value + 0x38);
+      if (*(char *)((longlong)value + 0x58) != '\0') {
         uVar7 = hkStopwatch::getTickCounter();
-        lVar17 = lVar17 + (uVar7 - *(longlong *)((longlong)lpTlsValue + 0x30));
+        lVar17 = lVar17 + (uVar7 - *(longlong *)((longlong)value + 0x30));
       }
       dVar23 = (double)lVar17;
       if (lVar17 < 0) {
         dVar23 = dVar23 + dVar24;
       }
-      *local_360 = (float)(dVar23 * *(double *)((longlong)lpTlsValue + 0x50));
+      *local_360 = (float)(dVar23 * *(double *)((longlong)value + 0x50));
       phVar9 = hkMemHeapAllocator();
       local_278 = 0;
       if (-1 < (int)local_274) {
@@ -2896,19 +2888,19 @@ LAB_142b1c5ff:
       hkMemoryRouter::popFrame(local_358);
       return (bool)local_3a8;
     }
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar16 = this_02->m_end, pcVar16 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar16 + 0x10;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar16 = monitorStream->m_end, pcVar16 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar16 + 0x10;
       *(char **)pcVar16 = "G";
       *(undefined4 *)(pcVar16 + 8) = *(undefined4 *)(pcVar8 + 0xc);
     }
-    *(char **)((longlong)lpTlsValue + 0x180) = pcVar8;
+    *(char **)((longlong)value + 0x180) = pcVar8;
     local_348 = pcVar8 + 0x10;
     (**(code **)(**(longlong **)(pcVar8 + 0x58) + 0x10))(*(longlong **)(pcVar8 + 0x58),&local_330);
-    *(longlong *)((longlong)lpTlsValue + 0x180) = lVar17;
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar16 = this_02->m_end, pcVar16 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar16 + 0x10;
+    *(longlong *)((longlong)value + 0x180) = lVar17;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar16 = monitorStream->m_end, pcVar16 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar16 + 0x10;
       *(char **)pcVar16 = "G";
       pcVar16[8] = '\0';
       pcVar16[9] = '\0';
@@ -2916,11 +2908,11 @@ LAB_142b1c5ff:
       pcVar16[0xb] = '\0';
     }
     local_3a8 = 1;
-    this_03 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (this_03 == (hkMemoryRouter *)0x0) {
-      this_03 = hkMemoryRouter::s_fallbackRouter;
+    this_02 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (this_02 == (hkMemoryRouter *)0x0) {
+      this_02 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::advanceFrame(this_03);
+    hkMemoryRouter::advanceFrame(this_02);
   } while( true );
 }
 
@@ -2937,7 +2929,8 @@ LAB_142b1c5ff:
 bool __thiscall
 hkDefaultTaskQueueEx::
 processingLoop<0,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefaultTaskQueueDetail::AsyncThreadPoolContext>
-          (hkDefaultTaskQueueEx *this,float *param_1,float *param_2,HandleImpl *param_3)
+          (hkDefaultTaskQueueEx *this,float *timeTaken,float *timeWaiting,
+          HandleImpl *handleToWaitFor)
 
 {
   short *psVar1;
@@ -2948,13 +2941,13 @@ processingLoop<0,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
   *this_01;
   int iVar4;
   ulong64 uVar5;
-  hkMonitorStream *this_02;
-  LPVOID lpTlsValue;
+  hkMonitorStream *monitorStream;
+  LPVOID value;
   hkMemoryAllocator *phVar6;
   ulonglong *puVar7;
   longlong *plVar8;
   char *pcVar9;
-  hkMemoryRouter *this_03;
+  hkMemoryRouter *this_02;
   int iVar10;
   uint uVar11;
   char *pcVar12;
@@ -3001,9 +2994,9 @@ processingLoop<0,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
   
   local_70 = __security_cookie ^ (ulonglong)auStack_3c8;
   local_3a0 = this;
-  local_390 = param_3;
-  local_368 = param_1;
-  local_360 = param_2;
+  local_390 = handleToWaitFor;
+  local_368 = timeTaken;
+  local_360 = timeWaiting;
   uVar5 = hkStopwatch::getTicksPerSecond();
   dVar23 = 1.8446744073709552e+19;
   dVar22 = (double)(longlong)uVar5;
@@ -3016,57 +3009,56 @@ processingLoop<0,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
     local_358 = hkMemoryRouter::s_fallbackRouter;
   }
   hkMemoryRouter::pushFrame(local_358);
-  this_02 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  monitorStream = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   this_00 = *(CriticalSection **)&this->field_0x20;
-  local_388 = this_02;
-  lpTlsValue = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
-  if ((lpTlsValue == (LPVOID)0x0) ||
-     (*(hkDefaultTaskQueueEx **)((longlong)lpTlsValue + 0x178) != this)) {
-    hkDefaultTaskQueue::CriticalSection::enter(this_00,this_02);
+  local_388 = monitorStream;
+  value = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
+  if ((value == (LPVOID)0x0) || (*(hkDefaultTaskQueueEx **)((longlong)value + 0x178) != this)) {
+    hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
     pcVar19 = (char *)0x0;
     iVar4 = *(int *)(*(longlong *)&this->field_0x250 + -4 + (longlong)*(int *)&this->field_0x258 * 4
                     );
     auVar2 = vpmaxsd_avx(ZEXT416(iVar4 + 1),ZEXT416(*(uint *)&this->field_0x4c));
     *(int *)&this->field_0x4c = auVar2._0_4_;
     *(int *)&this->field_0x258 = *(int *)&this->field_0x258 + -1;
-    lpTlsValue = *(LPVOID *)(&this->field_0x50 + (longlong)iVar4 * 8);
-    *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_02;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar19 = this_02->m_end;
+    value = *(LPVOID *)(&this->field_0x50 + (longlong)iVar4 * 8);
+    *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar19 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar19;
-    *(undefined4 *)((longlong)lpTlsValue + 0xc) = 1;
-    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,lpTlsValue);
+    *(char **)((longlong)value + 0x20) = pcVar19;
+    *(undefined4 *)((longlong)value + 0xc) = 1;
+    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,value);
     if (*(int *)&this->field_0x384 == 2) {
       iVar4 = hkAsyncThreadPool::getCurrentThreadIndex();
-      *(int *)((longlong)lpTlsValue + 0x198) = iVar4;
+      *(int *)((longlong)value + 0x198) = iVar4;
     }
-    hkDefaultTaskQueue::CriticalSection::leave(this_00,this_02);
+    hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
   }
   else {
     pcVar19 = (char *)0x0;
-    if (*(hkMonitorStream **)((longlong)lpTlsValue + 0x18) != this_02) {
-      hkDefaultTaskQueue::CriticalSection::enter(this_00,this_02);
-      *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_02;
-      if (this_02 != (hkMonitorStream *)0x0) {
-        pcVar19 = this_02->m_end;
+    if (*(hkMonitorStream **)((longlong)value + 0x18) != monitorStream) {
+      hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
+      *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        pcVar19 = monitorStream->m_end;
       }
-      *(char **)((longlong)lpTlsValue + 0x20) = pcVar19;
-      hkDefaultTaskQueue::CriticalSection::leave(this_00,this_02);
+      *(char **)((longlong)value + 0x20) = pcVar19;
+      hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
     }
-    *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + 1;
+    *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + 1;
   }
   pcVar18 = (char *)0x0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x30) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x38) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x40) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x48) = 0;
-  *(undefined1 *)((longlong)lpTlsValue + 0x58) = 0;
-  *(undefined4 *)((longlong)lpTlsValue + 0x5c) = 0;
+  *(undefined8 *)((longlong)value + 0x30) = 0;
+  *(undefined8 *)((longlong)value + 0x38) = 0;
+  *(undefined8 *)((longlong)value + 0x40) = 0;
+  *(undefined8 *)((longlong)value + 0x48) = 0;
+  *(undefined1 *)((longlong)value + 0x58) = 0;
+  *(undefined4 *)((longlong)value + 0x5c) = 0;
   local_350 = ExecutionContext::vftable;
   local_330 = &this->field_0x18;
   local_318 = 0;
-  local_328 = *(undefined8 *)((longlong)lpTlsValue + 0x18);
+  local_328 = *(undefined8 *)((longlong)value + 0x18);
   local_320 = &local_350;
   local_280 = local_270;
   local_3a8 = 0;
@@ -3076,37 +3068,37 @@ processingLoop<0,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefau
   local_274 = 0x80000040;
   pcVar19 = pcVar18;
   do {
-    hkAsyncThreadPool::tendToThreadPool
-              (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0x8db8cde);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0x8db8cde);
     pcVar9 = pcVar18;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar9 = this_02->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar9 = monitorStream->m_end;
     }
     local_378 = *(CriticalSection **)&this->field_0x20;
-    hkDefaultTaskQueue::CriticalSection::enter(local_378,this_02);
-    local_398 = *(longlong *)((longlong)lpTlsValue + 0x180);
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar9;
-    if ((param_3 != (HandleImpl *)0x0) && (pcVar19 == (char *)0x0)) {
+    hkDefaultTaskQueue::CriticalSection::enter(local_378,monitorStream);
+    local_398 = *(longlong *)((longlong)value + 0x180);
+    *(char **)((longlong)value + 0x20) = pcVar9;
+    if ((handleToWaitFor != (HandleImpl *)0x0) && (pcVar19 == (char *)0x0)) {
       phVar6 = hkMemHeapAllocator();
-      uVar11 = (uint)(param_3->m_waitingHandles)._padding_;
-      if (uVar11 == (*(uint *)((longlong)&(param_3->m_waitingHandles)._padding_ + 4) & 0x3fffffff))
-      {
-        hkArrayUtil::_reserveMore(phVar6,&param_3->m_waitingHandles,8);
-        uVar11 = (uint)(param_3->m_waitingHandles)._padding_;
+      uVar11 = (uint)(handleToWaitFor->m_waitingHandles)._padding_;
+      if (uVar11 == (*(uint *)((longlong)&(handleToWaitFor->m_waitingHandles)._padding_ + 4) &
+                    0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar6,&handleToWaitFor->m_waitingHandles,8);
+        uVar11 = (uint)(handleToWaitFor->m_waitingHandles)._padding_;
       }
-      *(longlong *)((param_3->m_waitingHandles)._padding_ + (longlong)(int)uVar11 * 8) = local_398;
-      plVar8 = &(param_3->m_waitingHandles)._padding_;
+      *(longlong *)((handleToWaitFor->m_waitingHandles)._padding_ + (longlong)(int)uVar11 * 8) =
+           local_398;
+      plVar8 = &(handleToWaitFor->m_waitingHandles)._padding_;
       *(int *)plVar8 = (int)*plVar8 + 1;
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBeginList(this_02,"LtGetNextTask","StFinishPrevious");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBeginList(monitorStream,"LtGetNextTask","StFinishPrevious");
     }
     pcVar9 = pcVar18;
     if (pcVar19 == (char *)0x0) {
 LAB_142b1cfbe:
       iVar4 = (int)pcVar9;
-      if (this_02 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerSplitList(this_02,"StGetNext");
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerSplitList(monitorStream,"StGetNext");
       }
       pHVar13 = local_390;
       if (((local_390 == (HandleImpl *)0x0) ||
@@ -3197,7 +3189,7 @@ LAB_142b1cfbe:
           pcVar19[0x1d] = '\0';
           pcVar19[0x1e] = '\0';
           pcVar19[0x1f] = '\0';
-          this_02 = local_388;
+          monitorStream = local_388;
         }
         this_01 = local_380;
         pcVar12 = pcVar18;
@@ -3212,7 +3204,7 @@ LAB_142b1cfbe:
             uVar11 = (int)pcVar16 + 1;
             pcVar12 = pcVar12 + 8;
             pcVar16 = (char *)(ulonglong)uVar11;
-            this_02 = local_388;
+            monitorStream = local_388;
           } while ((int)uVar11 < (int)local_308);
         }
         pcVar19[4] = -1;
@@ -3232,8 +3224,8 @@ LAB_142b1cfbe:
       pcVar19 = (char *)0x0;
       pHVar13 = local_390;
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEndList(this_02,"lt");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEndList(monitorStream,"lt");
     }
     if ((pHVar13 != (HandleImpl *)0x0) && (pcVar19 == (char *)0x0)) {
       iVar17 = (int)(pHVar13->m_waitingHandles)._padding_;
@@ -3259,17 +3251,17 @@ LAB_142b1d07f:
              *(undefined8 *)(lVar14 + -8 + (longlong)iVar17 * 8);
       }
     }
-    if (*(char *)((longlong)lpTlsValue + 0x28) != '\0') {
-      if (this_02 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::reset(this_02);
+    if (*(char *)((longlong)value + 0x28) != '\0') {
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::reset(monitorStream);
       }
-      *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+      *(undefined1 *)((longlong)value + 0x28) = 0;
     }
     pcVar9 = pcVar18;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar9 = this_02->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar9 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar9;
+    *(char **)((longlong)value + 0x20) = pcVar9;
     if (0 < iVar4) {
       iVar17 = iVar4 + -1;
       if (pcVar19 == (char *)0x0) {
@@ -3293,9 +3285,8 @@ LAB_142b1d07f:
         } while ((int)uVar11 < *(int *)&this->field_0x4c);
       }
     }
-    hkDefaultTaskQueue::CriticalSection::leave(local_378,this_02);
-    hkAsyncThreadPool::tendToThreadPool
-              (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0xb011ac3e);
+    hkDefaultTaskQueue::CriticalSection::leave(local_378,monitorStream);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0xb011ac3e);
     if (local_278 != 0) {
       pcVar9 = pcVar18;
       pcVar12 = pcVar18;
@@ -3312,45 +3303,44 @@ LAB_142b1d07f:
       }
       local_278 = 0;
     }
-    hkAsyncThreadPool::tendToThreadPool
-              (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0xf0e3c62c);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0xf0e3c62c);
     if (pcVar19 == (char *)0x0) {
-      hkAsyncThreadPool::tendToThreadPool
-                (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0x77bbddcf);
+      hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0x77bbddcf)
+      ;
       phVar3 = local_3a0;
-      *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + -1;
-      if (*(int *)((longlong)lpTlsValue + 0xc) < 1) {
+      *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + -1;
+      if (*(int *)((longlong)value + 0xc) < 1) {
         hkDefaultTaskQueue::CriticalSection::enter
                   (*(CriticalSection **)&local_3a0->field_0x20,(hkMonitorStream *)0x0);
-        *(undefined8 *)((longlong)lpTlsValue + 0x18) = 0;
-        *(undefined8 *)((longlong)lpTlsValue + 0x20) = 0;
-        *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+        *(undefined8 *)((longlong)value + 0x18) = 0;
+        *(undefined8 *)((longlong)value + 0x20) = 0;
+        *(undefined1 *)((longlong)value + 0x28) = 0;
         *(undefined4 *)
          (*(longlong *)&phVar3->field_0x250 + (longlong)*(int *)&phVar3->field_0x258 * 4) =
-             *(undefined4 *)((longlong)lpTlsValue + 8);
+             *(undefined4 *)((longlong)value + 8);
         *(int *)&phVar3->field_0x258 = *(int *)&phVar3->field_0x258 + 1;
         TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,(LPVOID)0x0);
         hkDefaultTaskQueue::CriticalSection::leave
                   (*(CriticalSection **)&phVar3->field_0x20,(hkMonitorStream *)0x0);
       }
-      hkAsyncThreadPool::tendToThreadPool
-                (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0x51ba5d33);
+      hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0x51ba5d33)
+      ;
       uVar5 = hkStopwatch::getTickCounter();
       dVar21 = (double)(longlong)(uVar5 - local_370);
       if ((longlong)(uVar5 - local_370) < 0) {
         dVar21 = dVar21 + dVar23;
       }
       *local_368 = (float)(dVar21 / dVar22);
-      lVar14 = *(longlong *)((longlong)lpTlsValue + 0x38);
-      if (*(char *)((longlong)lpTlsValue + 0x58) != '\0') {
+      lVar14 = *(longlong *)((longlong)value + 0x38);
+      if (*(char *)((longlong)value + 0x58) != '\0') {
         uVar5 = hkStopwatch::getTickCounter();
-        lVar14 = lVar14 + (uVar5 - *(longlong *)((longlong)lpTlsValue + 0x30));
+        lVar14 = lVar14 + (uVar5 - *(longlong *)((longlong)value + 0x30));
       }
       dVar22 = (double)lVar14;
       if (lVar14 < 0) {
         dVar22 = dVar22 + dVar23;
       }
-      *local_360 = (float)(dVar22 * *(double *)((longlong)lpTlsValue + 0x50));
+      *local_360 = (float)(dVar22 * *(double *)((longlong)value + 0x50));
       phVar6 = hkMemHeapAllocator();
       local_278 = 0;
       if (-1 < (int)local_274) {
@@ -3362,20 +3352,20 @@ LAB_142b1d07f:
       hkMemoryRouter::popFrame(local_358);
       return (bool)local_3a8;
     }
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar9 = this_02->m_end, pcVar9 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar9 + 0x10;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar9 = monitorStream->m_end, pcVar9 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar9 + 0x10;
       *(char **)pcVar9 = "G";
       *(undefined4 *)(pcVar9 + 8) = *(undefined4 *)(pcVar19 + 0xc);
     }
-    *(char **)((longlong)lpTlsValue + 0x180) = pcVar19;
+    *(char **)((longlong)value + 0x180) = pcVar19;
     local_348 = pcVar19 + 0x10;
     (**(code **)(**(longlong **)(pcVar19 + 0x58) + 0x10))(*(longlong **)(pcVar19 + 0x58),&local_330)
     ;
-    *(longlong *)((longlong)lpTlsValue + 0x180) = local_398;
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar9 = this_02->m_end, pcVar9 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar9 + 0x10;
+    *(longlong *)((longlong)value + 0x180) = local_398;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar9 = monitorStream->m_end, pcVar9 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar9 + 0x10;
       *(char **)pcVar9 = "G";
       pcVar9[8] = '\0';
       pcVar9[9] = '\0';
@@ -3383,14 +3373,13 @@ LAB_142b1d07f:
       pcVar9[0xb] = '\0';
     }
     local_3a8 = 1;
-    this_03 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (this_03 == (hkMemoryRouter *)0x0) {
-      this_03 = hkMemoryRouter::s_fallbackRouter;
+    this_02 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (this_02 == (hkMemoryRouter *)0x0) {
+      this_02 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::advanceFrame(this_03);
-    hkAsyncThreadPool::tendToThreadPool
-              (*(hkAsyncThreadPool **)((longlong)lpTlsValue + 400),0xe52d5b60);
-    param_3 = local_390;
+    hkMemoryRouter::advanceFrame(this_02);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)((longlong)value + 400),0xe52d5b60);
+    handleToWaitFor = local_390;
     this = local_3a0;
   } while( true );
 }
@@ -3408,37 +3397,38 @@ LAB_142b1d07f:
 bool __thiscall
 hkDefaultTaskQueueEx::
 processingLoop<0,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQueueDetail::BlockingThreadContext>
-          (hkDefaultTaskQueueEx *this,float *param_1,float *param_2,HandleImpl *param_3)
+          (hkDefaultTaskQueueEx *this,float *timeTaken,float *timeWaiting,
+          HandleImpl *handleToWaitFor)
 
 {
-  hkInplaceArray<hkDefaultTaskQueue::HandleImpl_*,1,hkContainerHeapAllocator> *phVar1;
-  short *psVar2;
+  hkInplaceArray<hkDefaultTaskQueue::HandleImpl_*,1,hkContainerHeapAllocator> *array;
+  short *psVar1;
   CriticalSection *this_00;
-  undefined1 auVar3 [16];
+  undefined1 auVar2 [16];
   hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
   *this_01;
-  int iVar4;
-  ulong64 uVar5;
-  hkMonitorStream *this_02;
-  LPVOID lpTlsValue;
-  hkMemoryAllocator *phVar6;
-  longlong *plVar7;
-  char *pcVar8;
-  hkMemoryRouter *this_03;
-  int iVar9;
-  uint uVar10;
-  char *pcVar11;
-  HandleImpl *pHVar12;
-  longlong lVar13;
-  ulonglong uVar14;
-  char *pcVar15;
-  int iVar16;
+  int iVar3;
+  ulong64 uVar4;
+  hkMonitorStream *monitorStream;
+  LPVOID value;
+  hkMemoryAllocator *phVar5;
+  longlong *plVar6;
+  char *pcVar7;
+  hkMemoryRouter *this_02;
+  int iVar8;
+  uint uVar9;
+  char *pcVar10;
+  HandleImpl *pHVar11;
+  longlong lVar12;
+  ulonglong uVar13;
+  char *pcVar14;
+  int iVar15;
+  char *pcVar16;
   char *pcVar17;
-  char *pcVar18;
-  bool bVar19;
+  bool bVar18;
+  double dVar19;
   double dVar20;
   double dVar21;
-  double dVar22;
   undefined1 auStack_3c8 [32];
   undefined1 local_3a8;
   HandleImpl *local_3a0;
@@ -3470,15 +3460,15 @@ processingLoop<0,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQ
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStack_3c8;
-  local_3a0 = param_3;
+  local_3a0 = handleToWaitFor;
   local_380 = this;
-  local_368 = param_1;
-  local_360 = param_2;
-  uVar5 = hkStopwatch::getTicksPerSecond();
-  dVar22 = 1.8446744073709552e+19;
-  dVar21 = (double)(longlong)uVar5;
-  if ((longlong)uVar5 < 0) {
-    dVar21 = dVar21 + 1.8446744073709552e+19;
+  local_368 = timeTaken;
+  local_360 = timeWaiting;
+  uVar4 = hkStopwatch::getTicksPerSecond();
+  dVar21 = 1.8446744073709552e+19;
+  dVar20 = (double)(longlong)uVar4;
+  if ((longlong)uVar4 < 0) {
+    dVar20 = dVar20 + 1.8446744073709552e+19;
   }
   local_370 = hkStopwatch::getTickCounter();
   local_358 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -3486,58 +3476,57 @@ processingLoop<0,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQ
     local_358 = hkMemoryRouter::s_fallbackRouter;
   }
   hkMemoryRouter::pushFrame(local_358);
-  this_02 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  monitorStream = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   this_00 = *(CriticalSection **)&this->field_0x20;
-  lpTlsValue = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
-  local_398 = lpTlsValue;
-  if ((lpTlsValue == (LPVOID)0x0) ||
-     (*(hkDefaultTaskQueueEx **)((longlong)lpTlsValue + 0x178) != this)) {
-    hkDefaultTaskQueue::CriticalSection::enter(this_00,this_02);
-    pcVar18 = (char *)0x0;
-    iVar4 = *(int *)(*(longlong *)&this->field_0x250 + -4 + (longlong)*(int *)&this->field_0x258 * 4
+  value = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
+  local_398 = value;
+  if ((value == (LPVOID)0x0) || (*(hkDefaultTaskQueueEx **)((longlong)value + 0x178) != this)) {
+    hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
+    pcVar17 = (char *)0x0;
+    iVar3 = *(int *)(*(longlong *)&this->field_0x250 + -4 + (longlong)*(int *)&this->field_0x258 * 4
                     );
-    auVar3 = vpmaxsd_avx(ZEXT416(iVar4 + 1),ZEXT416(*(uint *)&this->field_0x4c));
-    *(int *)&this->field_0x4c = auVar3._0_4_;
+    auVar2 = vpmaxsd_avx(ZEXT416(iVar3 + 1),ZEXT416(*(uint *)&this->field_0x4c));
+    *(int *)&this->field_0x4c = auVar2._0_4_;
     *(int *)&this->field_0x258 = *(int *)&this->field_0x258 + -1;
-    lpTlsValue = *(LPVOID *)(&this->field_0x50 + (longlong)iVar4 * 8);
-    *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_02;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar18 = this_02->m_end;
+    value = *(LPVOID *)(&this->field_0x50 + (longlong)iVar3 * 8);
+    *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar17 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar18;
-    *(undefined4 *)((longlong)lpTlsValue + 0xc) = 1;
-    local_398 = lpTlsValue;
-    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,lpTlsValue);
+    *(char **)((longlong)value + 0x20) = pcVar17;
+    *(undefined4 *)((longlong)value + 0xc) = 1;
+    local_398 = value;
+    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,value);
     if (*(int *)&this->field_0x384 == 2) {
-      iVar4 = hkAsyncThreadPool::getCurrentThreadIndex();
-      *(int *)((longlong)lpTlsValue + 0x198) = iVar4;
+      iVar3 = hkAsyncThreadPool::getCurrentThreadIndex();
+      *(int *)((longlong)value + 0x198) = iVar3;
     }
-    hkDefaultTaskQueue::CriticalSection::leave(this_00,this_02);
+    hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
   }
   else {
-    pcVar18 = (char *)0x0;
-    if (*(hkMonitorStream **)((longlong)lpTlsValue + 0x18) != this_02) {
-      hkDefaultTaskQueue::CriticalSection::enter(this_00,this_02);
-      *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_02;
-      if (this_02 != (hkMonitorStream *)0x0) {
-        pcVar18 = this_02->m_end;
+    pcVar17 = (char *)0x0;
+    if (*(hkMonitorStream **)((longlong)value + 0x18) != monitorStream) {
+      hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
+      *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        pcVar17 = monitorStream->m_end;
       }
-      *(char **)((longlong)lpTlsValue + 0x20) = pcVar18;
-      hkDefaultTaskQueue::CriticalSection::leave(this_00,this_02);
+      *(char **)((longlong)value + 0x20) = pcVar17;
+      hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
     }
-    *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + 1;
+    *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + 1;
   }
-  pcVar17 = (char *)0x0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x30) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x38) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x40) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x48) = 0;
-  *(undefined1 *)((longlong)lpTlsValue + 0x58) = 0;
-  *(undefined4 *)((longlong)lpTlsValue + 0x5c) = 0;
+  pcVar16 = (char *)0x0;
+  *(undefined8 *)((longlong)value + 0x30) = 0;
+  *(undefined8 *)((longlong)value + 0x38) = 0;
+  *(undefined8 *)((longlong)value + 0x40) = 0;
+  *(undefined8 *)((longlong)value + 0x48) = 0;
+  *(undefined1 *)((longlong)value + 0x58) = 0;
+  *(undefined4 *)((longlong)value + 0x5c) = 0;
   local_350 = ExecutionContext::vftable;
   local_330 = &this->field_0x18;
   local_318 = 0;
-  local_328 = *(undefined8 *)((longlong)lpTlsValue + 0x18);
+  local_328 = *(undefined8 *)((longlong)value + 0x18);
   local_320 = &local_350;
   local_280 = local_270;
   local_3a8 = 0;
@@ -3545,49 +3534,48 @@ processingLoop<0,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQ
                *)&this->field_0x38;
   local_278 = 0;
   local_274 = 0x80000040;
-  pcVar18 = pcVar17;
+  pcVar17 = pcVar16;
   do {
-    pcVar8 = pcVar17;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar8 = this_02->m_end;
+    pcVar7 = pcVar16;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar7 = monitorStream->m_end;
     }
     local_378 = *(CriticalSection **)&this->field_0x20;
-    hkDefaultTaskQueue::CriticalSection::enter(local_378,this_02);
-    pHVar12 = local_3a0;
-    lVar13 = *(longlong *)((longlong)lpTlsValue + 0x180);
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar8;
-    local_390 = lVar13;
-    if ((local_3a0 != (HandleImpl *)0x0) && (pcVar18 == (char *)0x0)) {
-      phVar1 = &local_3a0->m_waitingHandles;
-      phVar6 = hkMemHeapAllocator();
-      uVar10 = (uint)(pHVar12->m_waitingHandles)._padding_;
-      if (uVar10 == (*(uint *)((longlong)&(pHVar12->m_waitingHandles)._padding_ + 4) & 0x3fffffff))
-      {
-        hkArrayUtil::_reserveMore(phVar6,phVar1,8);
-        uVar10 = (uint)(pHVar12->m_waitingHandles)._padding_;
+    hkDefaultTaskQueue::CriticalSection::enter(local_378,monitorStream);
+    pHVar11 = local_3a0;
+    lVar12 = *(longlong *)((longlong)value + 0x180);
+    *(char **)((longlong)value + 0x20) = pcVar7;
+    local_390 = lVar12;
+    if ((local_3a0 != (HandleImpl *)0x0) && (pcVar17 == (char *)0x0)) {
+      array = &local_3a0->m_waitingHandles;
+      phVar5 = hkMemHeapAllocator();
+      uVar9 = (uint)(pHVar11->m_waitingHandles)._padding_;
+      if (uVar9 == (*(uint *)((longlong)&(pHVar11->m_waitingHandles)._padding_ + 4) & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar5,array,8);
+        uVar9 = (uint)(pHVar11->m_waitingHandles)._padding_;
       }
-      *(longlong *)(phVar1->_padding_ + (longlong)(int)uVar10 * 8) = lVar13;
-      plVar7 = &(pHVar12->m_waitingHandles)._padding_;
-      *(int *)plVar7 = (int)*plVar7 + 1;
+      *(longlong *)(array->_padding_ + (longlong)(int)uVar9 * 8) = lVar12;
+      plVar6 = &(pHVar11->m_waitingHandles)._padding_;
+      *(int *)plVar6 = (int)*plVar6 + 1;
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBeginList(this_02,"LtGetNextTask","StFinishPrevious");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBeginList(monitorStream,"LtGetNextTask","StFinishPrevious");
     }
-    pcVar8 = pcVar17;
-    if (pcVar18 == (char *)0x0) {
+    pcVar7 = pcVar16;
+    if (pcVar17 == (char *)0x0) {
 LAB_142b1da3c:
-      iVar4 = (int)pcVar8;
-      if (this_02 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerSplitList(this_02,"StGetNext");
+      iVar3 = (int)pcVar7;
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerSplitList(monitorStream,"StGetNext");
       }
-      pHVar12 = local_3a0;
+      pHVar11 = local_3a0;
       if (((local_3a0 == (HandleImpl *)0x0) ||
-          (pcVar18 = pcVar17, local_3a0->m_dependencyCount != 0xffff)) &&
-         (pcVar18 = pcVar17, *(int *)&this->field_0x40 != 0)) {
-        pcVar18 = *(char **)(*(longlong *)&this->field_0x38 + 8);
-        *(short *)(pcVar18 + 6) = *(short *)(pcVar18 + 6) + -1;
-        *(short *)(pcVar18 + 8) = *(short *)(pcVar18 + 8) + 1;
-        local_318 = (uint)*(ushort *)(pcVar18 + 6);
+          (pcVar17 = pcVar16, local_3a0->m_dependencyCount != 0xffff)) &&
+         (pcVar17 = pcVar16, *(int *)&this->field_0x40 != 0)) {
+        pcVar17 = *(char **)(*(longlong *)&this->field_0x38 + 8);
+        *(short *)(pcVar17 + 6) = *(short *)(pcVar17 + 6) + -1;
+        *(short *)(pcVar17 + 8) = *(short *)(pcVar17 + 8) + 1;
+        local_318 = (uint)*(ushort *)(pcVar17 + 6);
         if (local_318 == 0) {
           hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
           ::removeEntry((hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
@@ -3596,95 +3584,95 @@ LAB_142b1da3c:
       }
     }
     else {
-      if ((pcVar18[10] != '\0') && (*(short *)(pcVar18 + 6) != 0)) {
-        pcVar18[6] = '\0';
-        pcVar18[7] = '\0';
+      if ((pcVar17[10] != '\0') && (*(short *)(pcVar17 + 6) != 0)) {
+        pcVar17[6] = '\0';
+        pcVar17[7] = '\0';
         if (0 < *(int *)&this->field_0x40) {
-          plVar7 = (longlong *)(*(longlong *)&this->field_0x38 + 8);
-          pcVar11 = pcVar17;
+          plVar6 = (longlong *)(*(longlong *)&this->field_0x38 + 8);
+          pcVar10 = pcVar16;
           do {
-            if (pcVar18 == (char *)*plVar7) {
+            if (pcVar17 == (char *)*plVar6) {
               hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
               ::removeEntry((hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
-                             *)&this->field_0x38,(int)pcVar11);
+                             *)&this->field_0x38,(int)pcVar10);
               break;
             }
-            uVar10 = (int)pcVar11 + 1;
-            pcVar11 = (char *)(ulonglong)uVar10;
-            plVar7 = plVar7 + 2;
-          } while ((int)uVar10 < *(int *)&this->field_0x40);
+            uVar9 = (int)pcVar10 + 1;
+            pcVar10 = (char *)(ulonglong)uVar9;
+            plVar6 = plVar6 + 2;
+          } while ((int)uVar9 < *(int *)&this->field_0x40);
         }
       }
-      *(short *)(pcVar18 + 8) = *(short *)(pcVar18 + 8) + -1;
-      if ((uint)*(ushort *)(pcVar18 + 6) + (uint)*(ushort *)(pcVar18 + 8) == 0) {
-        iVar4 = *(int *)(pcVar18 + 0x28);
+      *(short *)(pcVar17 + 8) = *(short *)(pcVar17 + 8) + -1;
+      if ((uint)*(ushort *)(pcVar17 + 6) + (uint)*(ushort *)(pcVar17 + 8) == 0) {
+        iVar3 = *(int *)(pcVar17 + 0x28);
         local_310 = local_300;
         local_308 = 0;
         local_304 = 0x80000010;
-        pcVar11 = pcVar17;
-        if (0 < (longlong)iVar4) {
+        pcVar10 = pcVar16;
+        if (0 < (longlong)iVar3) {
           do {
-            lVar13 = *(longlong *)(*(longlong *)(pcVar18 + 0x20) + (longlong)pcVar11 * 8);
-            psVar2 = (short *)(lVar13 + 4);
-            *psVar2 = *psVar2 + -1;
-            if (*psVar2 == 0) {
+            lVar12 = *(longlong *)(*(longlong *)(pcVar17 + 0x20) + (longlong)pcVar10 * 8);
+            psVar1 = (short *)(lVar12 + 4);
+            *psVar1 = *psVar1 + -1;
+            if (*psVar1 == 0) {
               if (local_308 == (local_304 & 0x3fffffff)) {
                 hkArrayUtil::_reserveMore
                           ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_310,8);
               }
-              *(longlong *)(local_310 + (longlong)(int)local_308 * 8) = lVar13;
+              *(longlong *)(local_310 + (longlong)(int)local_308 * 8) = lVar12;
               local_308 = local_308 + 1;
             }
-            pcVar11 = pcVar11 + 1;
-          } while ((longlong)pcVar11 < (longlong)iVar4);
+            pcVar10 = pcVar10 + 1;
+          } while ((longlong)pcVar10 < (longlong)iVar3);
         }
-        pcVar18[0x28] = '\0';
-        pcVar18[0x29] = '\0';
-        pcVar18[0x2a] = '\0';
-        pcVar18[0x2b] = '\0';
-        uVar14 = *(ulonglong *)(pcVar18 + 0x18);
-        pcVar11 = pcVar17;
-        if (uVar14 != 0) {
+        pcVar17[0x28] = '\0';
+        pcVar17[0x29] = '\0';
+        pcVar17[0x2a] = '\0';
+        pcVar17[0x2b] = '\0';
+        uVar13 = *(ulonglong *)(pcVar17 + 0x18);
+        pcVar10 = pcVar16;
+        if (uVar13 != 0) {
           do {
-            if (((uVar14 & 1) != 0) &&
-               (*(char *)(*(longlong *)(&this->field_0x50 + (longlong)pcVar11 * 8) + 0x10) != '\0'))
+            if (((uVar13 & 1) != 0) &&
+               (*(char *)(*(longlong *)(&this->field_0x50 + (longlong)pcVar10 * 8) + 0x10) != '\0'))
             {
-              *(undefined1 *)(*(longlong *)(&this->field_0x50 + (longlong)pcVar11 * 8) + 0x10) = 0;
+              *(undefined1 *)(*(longlong *)(&this->field_0x50 + (longlong)pcVar10 * 8) + 0x10) = 0;
               hkSemaphore::release
                         ((hkSemaphore *)
-                         (*(longlong *)(&this->field_0x50 + (longlong)pcVar11 * 8) + 0x188),1);
+                         (*(longlong *)(&this->field_0x50 + (longlong)pcVar10 * 8) + 0x188),1);
             }
-            bVar19 = 1 < uVar14;
-            pcVar11 = pcVar11 + 1;
-            uVar14 = uVar14 >> 1;
-          } while (bVar19);
-          pcVar18[0x18] = '\0';
-          pcVar18[0x19] = '\0';
-          pcVar18[0x1a] = '\0';
-          pcVar18[0x1b] = '\0';
-          pcVar18[0x1c] = '\0';
-          pcVar18[0x1d] = '\0';
-          pcVar18[0x1e] = '\0';
-          pcVar18[0x1f] = '\0';
+            bVar18 = 1 < uVar13;
+            pcVar10 = pcVar10 + 1;
+            uVar13 = uVar13 >> 1;
+          } while (bVar18);
+          pcVar17[0x18] = '\0';
+          pcVar17[0x19] = '\0';
+          pcVar17[0x1a] = '\0';
+          pcVar17[0x1b] = '\0';
+          pcVar17[0x1c] = '\0';
+          pcVar17[0x1d] = '\0';
+          pcVar17[0x1e] = '\0';
+          pcVar17[0x1f] = '\0';
         }
         this_01 = local_388;
-        pcVar11 = pcVar17;
-        pcVar15 = pcVar17;
+        pcVar10 = pcVar16;
+        pcVar14 = pcVar16;
         if (0 < (int)local_308) {
           do {
-            local_340.m_handle = *(HandleImpl **)(local_310 + (longlong)pcVar11);
-            pcVar8 = (char *)(ulonglong)((int)pcVar8 + (uint)(local_340.m_handle)->m_multiplicity);
+            local_340.m_handle = *(HandleImpl **)(local_310 + (longlong)pcVar10);
+            pcVar7 = (char *)(ulonglong)((int)pcVar7 + (uint)(local_340.m_handle)->m_multiplicity);
             local_340.m_priority = (local_340.m_handle)->m_sortKey;
             hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
             ::addEntry(this_01,&local_340);
-            uVar10 = (int)pcVar15 + 1;
-            pcVar11 = pcVar11 + 8;
-            pcVar15 = (char *)(ulonglong)uVar10;
+            uVar9 = (int)pcVar14 + 1;
+            pcVar10 = pcVar10 + 8;
+            pcVar14 = (char *)(ulonglong)uVar9;
             this = local_380;
-          } while ((int)uVar10 < (int)local_308);
+          } while ((int)uVar9 < (int)local_308);
         }
-        pcVar18[4] = -1;
-        pcVar18[5] = -1;
+        pcVar17[4] = -1;
+        pcVar17[5] = -1;
         local_308 = 0;
         if (-1 < (int)local_304) {
           hkMemoryAllocator::bufFree2
@@ -3693,125 +3681,125 @@ LAB_142b1da3c:
         }
         local_310 = (undefined1 *)0x0;
         local_304 = 0x80000000;
-        lpTlsValue = local_398;
+        value = local_398;
       }
-      iVar4 = (int)pcVar8;
-      if (pcVar18 == (char *)0x0) goto LAB_142b1da3c;
-      pcVar18 = (char *)0x0;
-      pHVar12 = local_3a0;
+      iVar3 = (int)pcVar7;
+      if (pcVar17 == (char *)0x0) goto LAB_142b1da3c;
+      pcVar17 = (char *)0x0;
+      pHVar11 = local_3a0;
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEndList(this_02,"lt");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEndList(monitorStream,"lt");
     }
-    if ((pHVar12 != (HandleImpl *)0x0) && (pcVar18 == (char *)0x0)) {
-      iVar16 = (int)(pHVar12->m_waitingHandles)._padding_;
-      if (0 < iVar16) {
-        plVar7 = (longlong *)(pHVar12->m_waitingHandles)._padding_;
-        pcVar8 = pcVar17;
-        pcVar11 = pcVar17;
+    if ((pHVar11 != (HandleImpl *)0x0) && (pcVar17 == (char *)0x0)) {
+      iVar15 = (int)(pHVar11->m_waitingHandles)._padding_;
+      if (0 < iVar15) {
+        plVar6 = (longlong *)(pHVar11->m_waitingHandles)._padding_;
+        pcVar7 = pcVar16;
+        pcVar10 = pcVar16;
         do {
-          iVar9 = (int)pcVar8;
-          if (*plVar7 == local_390) goto LAB_142b1daff;
-          pcVar8 = (char *)(ulonglong)(iVar9 + 1);
-          pcVar11 = pcVar11 + 1;
-          plVar7 = plVar7 + 1;
-        } while ((longlong)pcVar11 < (longlong)iVar16);
+          iVar8 = (int)pcVar7;
+          if (*plVar6 == local_390) goto LAB_142b1daff;
+          pcVar7 = (char *)(ulonglong)(iVar8 + 1);
+          pcVar10 = pcVar10 + 1;
+          plVar6 = plVar6 + 1;
+        } while ((longlong)pcVar10 < (longlong)iVar15);
       }
-      iVar9 = -1;
-      pcVar11 = (char *)0xffffffffffffffff;
+      iVar8 = -1;
+      pcVar10 = (char *)0xffffffffffffffff;
 LAB_142b1daff:
-      *(int *)&(pHVar12->m_waitingHandles)._padding_ = iVar16 + -1;
-      if (iVar16 + -1 != iVar9) {
-        lVar13 = (pHVar12->m_waitingHandles)._padding_;
-        *(undefined8 *)(lVar13 + (longlong)pcVar11 * 8) =
-             *(undefined8 *)(lVar13 + -8 + (longlong)iVar16 * 8);
+      *(int *)&(pHVar11->m_waitingHandles)._padding_ = iVar15 + -1;
+      if (iVar15 + -1 != iVar8) {
+        lVar12 = (pHVar11->m_waitingHandles)._padding_;
+        *(undefined8 *)(lVar12 + (longlong)pcVar10 * 8) =
+             *(undefined8 *)(lVar12 + -8 + (longlong)iVar15 * 8);
       }
     }
-    if (*(char *)((longlong)lpTlsValue + 0x28) != '\0') {
-      if (this_02 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::reset(this_02);
+    if (*(char *)((longlong)value + 0x28) != '\0') {
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::reset(monitorStream);
       }
-      *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+      *(undefined1 *)((longlong)value + 0x28) = 0;
     }
-    pcVar8 = pcVar17;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar8 = this_02->m_end;
+    pcVar7 = pcVar16;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar7 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar8;
-    if (0 < iVar4) {
-      iVar16 = iVar4 + -1;
-      if (pcVar18 == (char *)0x0) {
-        iVar16 = iVar4;
+    *(char **)((longlong)value + 0x20) = pcVar7;
+    if (0 < iVar3) {
+      iVar15 = iVar3 + -1;
+      if (pcVar17 == (char *)0x0) {
+        iVar15 = iVar3;
       }
       if (0 < *(int *)&this->field_0x4c) {
-        plVar7 = (longlong *)&this->field_0x50;
-        pcVar8 = pcVar17;
+        plVar6 = (longlong *)&this->field_0x50;
+        pcVar7 = pcVar16;
         do {
-          if (iVar16 < 1) break;
-          lVar13 = *plVar7;
-          if (*(char *)(lVar13 + 0x10) != '\0') {
-            *(undefined1 *)(lVar13 + 0x10) = 0;
-            *(longlong *)(local_280 + (longlong)local_278 * 8) = lVar13;
+          if (iVar15 < 1) break;
+          lVar12 = *plVar6;
+          if (*(char *)(lVar12 + 0x10) != '\0') {
+            *(undefined1 *)(lVar12 + 0x10) = 0;
+            *(longlong *)(local_280 + (longlong)local_278 * 8) = lVar12;
             local_278 = local_278 + 1;
-            iVar16 = iVar16 + -1;
+            iVar15 = iVar15 + -1;
           }
-          uVar10 = (int)pcVar8 + 1;
-          pcVar8 = (char *)(ulonglong)uVar10;
-          plVar7 = plVar7 + 1;
-        } while ((int)uVar10 < *(int *)&this->field_0x4c);
+          uVar9 = (int)pcVar7 + 1;
+          pcVar7 = (char *)(ulonglong)uVar9;
+          plVar6 = plVar6 + 1;
+        } while ((int)uVar9 < *(int *)&this->field_0x4c);
       }
     }
-    hkDefaultTaskQueue::CriticalSection::leave(local_378,this_02);
+    hkDefaultTaskQueue::CriticalSection::leave(local_378,monitorStream);
     if (local_278 != 0) {
-      pcVar8 = pcVar17;
-      pcVar11 = pcVar17;
+      pcVar7 = pcVar16;
+      pcVar10 = pcVar16;
       if (0 < local_278) {
         do {
           hkSemaphore::release
-                    ((hkSemaphore *)(*(longlong *)(pcVar8 + (longlong)local_280) + 0x188),1);
-          uVar10 = (int)pcVar11 + 1;
-          pcVar8 = pcVar8 + 8;
-          pcVar11 = (char *)(ulonglong)uVar10;
-        } while ((int)uVar10 < local_278);
+                    ((hkSemaphore *)(*(longlong *)(pcVar7 + (longlong)local_280) + 0x188),1);
+          uVar9 = (int)pcVar10 + 1;
+          pcVar7 = pcVar7 + 8;
+          pcVar10 = (char *)(ulonglong)uVar9;
+        } while ((int)uVar9 < local_278);
       }
       local_278 = 0;
-      lpTlsValue = local_398;
+      value = local_398;
     }
-    if (pcVar18 == (char *)0x0) {
-      *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + -1;
-      if (*(int *)((longlong)lpTlsValue + 0xc) < 1) {
+    if (pcVar17 == (char *)0x0) {
+      *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + -1;
+      if (*(int *)((longlong)value + 0xc) < 1) {
         hkDefaultTaskQueue::CriticalSection::enter
                   (*(CriticalSection **)&this->field_0x20,(hkMonitorStream *)0x0);
-        *(undefined8 *)((longlong)lpTlsValue + 0x18) = 0;
-        *(undefined8 *)((longlong)lpTlsValue + 0x20) = 0;
-        *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+        *(undefined8 *)((longlong)value + 0x18) = 0;
+        *(undefined8 *)((longlong)value + 0x20) = 0;
+        *(undefined1 *)((longlong)value + 0x28) = 0;
         *(undefined4 *)(*(longlong *)&this->field_0x250 + (longlong)*(int *)&this->field_0x258 * 4)
-             = *(undefined4 *)((longlong)lpTlsValue + 8);
+             = *(undefined4 *)((longlong)value + 8);
         *(int *)&this->field_0x258 = *(int *)&this->field_0x258 + 1;
         TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,(LPVOID)0x0);
         hkDefaultTaskQueue::CriticalSection::leave
                   (*(CriticalSection **)&this->field_0x20,(hkMonitorStream *)0x0);
       }
-      uVar5 = hkStopwatch::getTickCounter();
-      dVar20 = (double)(longlong)(uVar5 - local_370);
-      if ((longlong)(uVar5 - local_370) < 0) {
-        dVar20 = dVar20 + dVar22;
+      uVar4 = hkStopwatch::getTickCounter();
+      dVar19 = (double)(longlong)(uVar4 - local_370);
+      if ((longlong)(uVar4 - local_370) < 0) {
+        dVar19 = dVar19 + dVar21;
       }
-      *local_368 = (float)(dVar20 / dVar21);
-      lVar13 = *(longlong *)((longlong)lpTlsValue + 0x38);
-      if (*(char *)((longlong)lpTlsValue + 0x58) != '\0') {
-        uVar5 = hkStopwatch::getTickCounter();
-        lVar13 = lVar13 + (uVar5 - *(longlong *)((longlong)lpTlsValue + 0x30));
+      *local_368 = (float)(dVar19 / dVar20);
+      lVar12 = *(longlong *)((longlong)value + 0x38);
+      if (*(char *)((longlong)value + 0x58) != '\0') {
+        uVar4 = hkStopwatch::getTickCounter();
+        lVar12 = lVar12 + (uVar4 - *(longlong *)((longlong)value + 0x30));
       }
-      dVar21 = (double)lVar13;
-      if (lVar13 < 0) {
-        dVar21 = dVar21 + dVar22;
+      dVar20 = (double)lVar12;
+      if (lVar12 < 0) {
+        dVar20 = dVar20 + dVar21;
       }
-      *local_360 = (float)(dVar21 * *(double *)((longlong)lpTlsValue + 0x50));
-      phVar6 = hkMemHeapAllocator();
+      *local_360 = (float)(dVar20 * *(double *)((longlong)value + 0x50));
+      phVar5 = hkMemHeapAllocator();
       local_278 = 0;
       if (-1 < (int)local_274) {
-        hkMemoryAllocator::bufFree2(phVar6,local_280,8,local_274 & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar5,local_280,8,local_274 & 0x3fffffff);
       }
       local_350 = hkTask::ExecutionContext::vftable;
       local_280 = (undefined1 *)0x0;
@@ -3819,32 +3807,32 @@ LAB_142b1daff:
       hkMemoryRouter::popFrame(local_358);
       return (bool)local_3a8;
     }
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar8 = this_02->m_end, pcVar8 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar8 + 0x10;
-      *(char **)pcVar8 = "G";
-      *(undefined4 *)(pcVar8 + 8) = *(undefined4 *)(pcVar18 + 0xc);
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar7 = monitorStream->m_end, pcVar7 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar7 + 0x10;
+      *(char **)pcVar7 = "G";
+      *(undefined4 *)(pcVar7 + 8) = *(undefined4 *)(pcVar17 + 0xc);
     }
-    *(char **)((longlong)lpTlsValue + 0x180) = pcVar18;
-    local_348 = pcVar18 + 0x10;
-    (**(code **)(**(longlong **)(pcVar18 + 0x58) + 0x10))(*(longlong **)(pcVar18 + 0x58),&local_330)
+    *(char **)((longlong)value + 0x180) = pcVar17;
+    local_348 = pcVar17 + 0x10;
+    (**(code **)(**(longlong **)(pcVar17 + 0x58) + 0x10))(*(longlong **)(pcVar17 + 0x58),&local_330)
     ;
-    *(longlong *)((longlong)lpTlsValue + 0x180) = local_390;
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar8 = this_02->m_end, pcVar8 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar8 + 0x10;
-      *(char **)pcVar8 = "G";
-      pcVar8[8] = '\0';
-      pcVar8[9] = '\0';
-      pcVar8[10] = '\0';
-      pcVar8[0xb] = '\0';
+    *(longlong *)((longlong)value + 0x180) = local_390;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar7 = monitorStream->m_end, pcVar7 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar7 + 0x10;
+      *(char **)pcVar7 = "G";
+      pcVar7[8] = '\0';
+      pcVar7[9] = '\0';
+      pcVar7[10] = '\0';
+      pcVar7[0xb] = '\0';
     }
     local_3a8 = 1;
-    this_03 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (this_03 == (hkMemoryRouter *)0x0) {
-      this_03 = hkMemoryRouter::s_fallbackRouter;
+    this_02 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (this_02 == (hkMemoryRouter *)0x0) {
+      this_02 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::advanceFrame(this_03);
+    hkMemoryRouter::advanceFrame(this_02);
   } while( true );
 }
 
@@ -3861,7 +3849,8 @@ LAB_142b1daff:
 bool __thiscall
 hkDefaultTaskQueueEx::
 processingLoop<0,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQueueDetail::SpinningThreadContext>
-          (hkDefaultTaskQueueEx *this,float *param_1,float *param_2,HandleImpl *param_3)
+          (hkDefaultTaskQueueEx *this,float *timeTaken,float *timeWaiting,
+          HandleImpl *handleToWaitFor)
 
 {
   short *psVar1;
@@ -3872,13 +3861,13 @@ processingLoop<0,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
   *this_01;
   int iVar4;
   ulong64 uVar5;
-  hkMonitorStream *this_02;
-  LPVOID lpTlsValue;
+  hkMonitorStream *monitorStream;
+  LPVOID value;
   hkMemoryAllocator *phVar6;
   ulonglong *puVar7;
   longlong *plVar8;
   char *pcVar9;
-  hkMemoryRouter *this_03;
+  hkMemoryRouter *this_02;
   int iVar10;
   uint uVar11;
   char *pcVar12;
@@ -3925,10 +3914,10 @@ processingLoop<0,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_3d8;
-  local_3a8 = param_3;
+  local_3a8 = handleToWaitFor;
   local_388 = this;
-  local_370 = param_1;
-  local_368 = param_2;
+  local_370 = timeTaken;
+  local_368 = timeWaiting;
   uVar5 = hkStopwatch::getTicksPerSecond();
   dVar23 = 1.8446744073709552e+19;
   dVar22 = (double)(longlong)uVar5;
@@ -3941,59 +3930,58 @@ processingLoop<0,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
     local_360 = hkMemoryRouter::s_fallbackRouter;
   }
   hkMemoryRouter::pushFrame(local_360);
-  this_02 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  monitorStream = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   this_00 = *(CriticalSection **)&this->field_0x20;
-  local_398 = this_02;
-  lpTlsValue = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
-  local_3a0 = lpTlsValue;
-  if ((lpTlsValue == (LPVOID)0x0) ||
-     (*(hkDefaultTaskQueueEx **)((longlong)lpTlsValue + 0x178) != this)) {
-    hkDefaultTaskQueue::CriticalSection::enter(this_00,this_02);
+  local_398 = monitorStream;
+  value = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
+  local_3a0 = value;
+  if ((value == (LPVOID)0x0) || (*(hkDefaultTaskQueueEx **)((longlong)value + 0x178) != this)) {
+    hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
     pcVar19 = (char *)0x0;
     iVar4 = *(int *)(*(longlong *)&this->field_0x250 + -4 + (longlong)*(int *)&this->field_0x258 * 4
                     );
     auVar3 = vpmaxsd_avx(ZEXT416(iVar4 + 1),ZEXT416(*(uint *)&this->field_0x4c));
     *(int *)&this->field_0x4c = auVar3._0_4_;
     *(int *)&this->field_0x258 = *(int *)&this->field_0x258 + -1;
-    lpTlsValue = *(LPVOID *)(&this->field_0x50 + (longlong)iVar4 * 8);
-    *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_02;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar19 = this_02->m_end;
+    value = *(LPVOID *)(&this->field_0x50 + (longlong)iVar4 * 8);
+    *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar19 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar19;
-    *(undefined4 *)((longlong)lpTlsValue + 0xc) = 1;
-    local_3a0 = lpTlsValue;
-    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,lpTlsValue);
+    *(char **)((longlong)value + 0x20) = pcVar19;
+    *(undefined4 *)((longlong)value + 0xc) = 1;
+    local_3a0 = value;
+    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,value);
     if (*(int *)&this->field_0x384 == 2) {
       iVar4 = hkAsyncThreadPool::getCurrentThreadIndex();
-      *(int *)((longlong)lpTlsValue + 0x198) = iVar4;
+      *(int *)((longlong)value + 0x198) = iVar4;
     }
-    hkDefaultTaskQueue::CriticalSection::leave(this_00,this_02);
+    hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
   }
   else {
     pcVar19 = (char *)0x0;
-    if (*(hkMonitorStream **)((longlong)lpTlsValue + 0x18) != this_02) {
-      hkDefaultTaskQueue::CriticalSection::enter(this_00,this_02);
-      *(hkMonitorStream **)((longlong)lpTlsValue + 0x18) = this_02;
-      if (this_02 != (hkMonitorStream *)0x0) {
-        pcVar19 = this_02->m_end;
+    if (*(hkMonitorStream **)((longlong)value + 0x18) != monitorStream) {
+      hkDefaultTaskQueue::CriticalSection::enter(this_00,monitorStream);
+      *(hkMonitorStream **)((longlong)value + 0x18) = monitorStream;
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        pcVar19 = monitorStream->m_end;
       }
-      *(char **)((longlong)lpTlsValue + 0x20) = pcVar19;
-      hkDefaultTaskQueue::CriticalSection::leave(this_00,this_02);
+      *(char **)((longlong)value + 0x20) = pcVar19;
+      hkDefaultTaskQueue::CriticalSection::leave(this_00,monitorStream);
     }
-    *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + 1;
+    *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + 1;
   }
   pcVar18 = (char *)0x0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x30) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x38) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x40) = 0;
-  *(undefined8 *)((longlong)lpTlsValue + 0x48) = 0;
-  *(undefined1 *)((longlong)lpTlsValue + 0x58) = 0;
-  *(undefined4 *)((longlong)lpTlsValue + 0x5c) = 0;
+  *(undefined8 *)((longlong)value + 0x30) = 0;
+  *(undefined8 *)((longlong)value + 0x38) = 0;
+  *(undefined8 *)((longlong)value + 0x40) = 0;
+  *(undefined8 *)((longlong)value + 0x48) = 0;
+  *(undefined1 *)((longlong)value + 0x58) = 0;
+  *(undefined4 *)((longlong)value + 0x5c) = 0;
   local_358 = ExecutionContext::vftable;
   local_338 = &this->field_0x18;
   local_320 = 0;
-  local_330 = *(undefined8 *)((longlong)lpTlsValue + 0x18);
+  local_330 = *(undefined8 *)((longlong)value + 0x18);
   local_328 = &local_358;
   local_288 = local_278;
   local_3b8 = 0;
@@ -4004,34 +3992,35 @@ processingLoop<0,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQ
   pcVar19 = pcVar18;
   do {
     pcVar9 = pcVar18;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar9 = this_02->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar9 = monitorStream->m_end;
     }
     local_380 = *(CriticalSection **)&this->field_0x20;
-    hkDefaultTaskQueue::CriticalSection::enter(local_380,this_02);
-    local_3b0 = *(longlong *)((longlong)lpTlsValue + 0x180);
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar9;
-    if ((param_3 != (HandleImpl *)0x0) && (pcVar19 == (char *)0x0)) {
+    hkDefaultTaskQueue::CriticalSection::enter(local_380,monitorStream);
+    local_3b0 = *(longlong *)((longlong)value + 0x180);
+    *(char **)((longlong)value + 0x20) = pcVar9;
+    if ((handleToWaitFor != (HandleImpl *)0x0) && (pcVar19 == (char *)0x0)) {
       phVar6 = hkMemHeapAllocator();
-      uVar11 = (uint)(param_3->m_waitingHandles)._padding_;
-      if (uVar11 == (*(uint *)((longlong)&(param_3->m_waitingHandles)._padding_ + 4) & 0x3fffffff))
-      {
-        hkArrayUtil::_reserveMore(phVar6,&param_3->m_waitingHandles,8);
-        uVar11 = (uint)(param_3->m_waitingHandles)._padding_;
+      uVar11 = (uint)(handleToWaitFor->m_waitingHandles)._padding_;
+      if (uVar11 == (*(uint *)((longlong)&(handleToWaitFor->m_waitingHandles)._padding_ + 4) &
+                    0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar6,&handleToWaitFor->m_waitingHandles,8);
+        uVar11 = (uint)(handleToWaitFor->m_waitingHandles)._padding_;
       }
-      *(longlong *)((param_3->m_waitingHandles)._padding_ + (longlong)(int)uVar11 * 8) = local_3b0;
-      plVar8 = &(param_3->m_waitingHandles)._padding_;
+      *(longlong *)((handleToWaitFor->m_waitingHandles)._padding_ + (longlong)(int)uVar11 * 8) =
+           local_3b0;
+      plVar8 = &(handleToWaitFor->m_waitingHandles)._padding_;
       *(int *)plVar8 = (int)*plVar8 + 1;
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBeginList(this_02,"LtGetNextTask","StFinishPrevious");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBeginList(monitorStream,"LtGetNextTask","StFinishPrevious");
     }
     pcVar9 = pcVar18;
     if (pcVar19 == (char *)0x0) {
 LAB_142b1e42f:
       iVar4 = (int)pcVar9;
-      if (this_02 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::timerSplitList(this_02,"StGetNext");
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::timerSplitList(monitorStream,"StGetNext");
       }
       pHVar13 = local_3a8;
       if (((local_3a8 == (HandleImpl *)0x0) ||
@@ -4123,7 +4112,7 @@ LAB_142b1e42f:
           pcVar19[0x1d] = '\0';
           pcVar19[0x1e] = '\0';
           pcVar19[0x1f] = '\0';
-          this_02 = local_398;
+          monitorStream = local_398;
         }
         pcVar12 = pcVar18;
         pcVar15 = pcVar18;
@@ -4150,15 +4139,15 @@ LAB_142b1e42f:
         }
         local_318 = (undefined1 *)0x0;
         local_30c = 0x80000000;
-        lpTlsValue = local_3a0;
+        value = local_3a0;
       }
       iVar4 = (int)pcVar9;
       if (pcVar19 == (char *)0x0) goto LAB_142b1e42f;
       pcVar19 = (char *)0x0;
       pHVar13 = local_3a8;
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEndList(this_02,"lt");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEndList(monitorStream,"lt");
     }
     if ((pHVar13 != (HandleImpl *)0x0) && (pcVar19 == (char *)0x0)) {
       iVar17 = (int)(pHVar13->m_waitingHandles)._padding_;
@@ -4184,17 +4173,17 @@ LAB_142b1e4e9:
              *(undefined8 *)(lVar14 + -8 + (longlong)iVar17 * 8);
       }
     }
-    if (*(char *)((longlong)lpTlsValue + 0x28) != '\0') {
-      if (this_02 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::reset(this_02);
+    if (*(char *)((longlong)value + 0x28) != '\0') {
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::reset(monitorStream);
       }
-      *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+      *(undefined1 *)((longlong)value + 0x28) = 0;
     }
     pcVar9 = pcVar18;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar9 = this_02->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar9 = monitorStream->m_end;
     }
-    *(char **)((longlong)lpTlsValue + 0x20) = pcVar9;
+    *(char **)((longlong)value + 0x20) = pcVar9;
     if (0 < iVar4) {
       iVar17 = iVar4 + -1;
       if (pcVar19 == (char *)0x0) {
@@ -4218,7 +4207,7 @@ LAB_142b1e4e9:
         } while ((int)uVar11 < *(int *)&this->field_0x4c);
       }
     }
-    hkDefaultTaskQueue::CriticalSection::leave(local_380,this_02);
+    hkDefaultTaskQueue::CriticalSection::leave(local_380,monitorStream);
     if (local_280 != 0) {
       pcVar9 = pcVar18;
       pcVar12 = pcVar18;
@@ -4237,15 +4226,15 @@ LAB_142b1e4e9:
       local_280 = 0;
     }
     if (pcVar19 == (char *)0x0) {
-      *(int *)((longlong)lpTlsValue + 0xc) = *(int *)((longlong)lpTlsValue + 0xc) + -1;
-      if (*(int *)((longlong)lpTlsValue + 0xc) < 1) {
+      *(int *)((longlong)value + 0xc) = *(int *)((longlong)value + 0xc) + -1;
+      if (*(int *)((longlong)value + 0xc) < 1) {
         hkDefaultTaskQueue::CriticalSection::enter
                   (*(CriticalSection **)&this->field_0x20,(hkMonitorStream *)0x0);
-        *(undefined8 *)((longlong)lpTlsValue + 0x18) = 0;
-        *(undefined8 *)((longlong)lpTlsValue + 0x20) = 0;
-        *(undefined1 *)((longlong)lpTlsValue + 0x28) = 0;
+        *(undefined8 *)((longlong)value + 0x18) = 0;
+        *(undefined8 *)((longlong)value + 0x20) = 0;
+        *(undefined1 *)((longlong)value + 0x28) = 0;
         *(undefined4 *)(*(longlong *)&this->field_0x250 + (longlong)*(int *)&this->field_0x258 * 4)
-             = *(undefined4 *)((longlong)lpTlsValue + 8);
+             = *(undefined4 *)((longlong)value + 8);
         *(int *)&this->field_0x258 = *(int *)&this->field_0x258 + 1;
         TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,(LPVOID)0x0);
         hkDefaultTaskQueue::CriticalSection::leave
@@ -4257,16 +4246,16 @@ LAB_142b1e4e9:
         dVar21 = dVar21 + dVar23;
       }
       *local_370 = (float)(dVar21 / dVar22);
-      lVar14 = *(longlong *)((longlong)lpTlsValue + 0x38);
-      if (*(char *)((longlong)lpTlsValue + 0x58) != '\0') {
+      lVar14 = *(longlong *)((longlong)value + 0x38);
+      if (*(char *)((longlong)value + 0x58) != '\0') {
         uVar5 = hkStopwatch::getTickCounter();
-        lVar14 = lVar14 + (uVar5 - *(longlong *)((longlong)lpTlsValue + 0x30));
+        lVar14 = lVar14 + (uVar5 - *(longlong *)((longlong)value + 0x30));
       }
       dVar22 = (double)lVar14;
       if (lVar14 < 0) {
         dVar22 = dVar22 + dVar23;
       }
-      *local_368 = (float)(dVar22 * *(double *)((longlong)lpTlsValue + 0x50));
+      *local_368 = (float)(dVar22 * *(double *)((longlong)value + 0x50));
       phVar6 = hkMemHeapAllocator();
       local_280 = 0;
       if (-1 < (int)local_27c) {
@@ -4278,20 +4267,20 @@ LAB_142b1e4e9:
       hkMemoryRouter::popFrame(local_360);
       return (bool)local_3b8;
     }
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar9 = this_02->m_end, pcVar9 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar9 + 0x10;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar9 = monitorStream->m_end, pcVar9 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar9 + 0x10;
       *(char **)pcVar9 = "G";
       *(undefined4 *)(pcVar9 + 8) = *(undefined4 *)(pcVar19 + 0xc);
     }
-    *(char **)((longlong)lpTlsValue + 0x180) = pcVar19;
+    *(char **)((longlong)value + 0x180) = pcVar19;
     local_350 = pcVar19 + 0x10;
     (**(code **)(**(longlong **)(pcVar19 + 0x58) + 0x10))(*(longlong **)(pcVar19 + 0x58),&local_338)
     ;
-    *(longlong *)((longlong)lpTlsValue + 0x180) = local_3b0;
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar9 = this_02->m_end, pcVar9 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar9 + 0x10;
+    *(longlong *)((longlong)value + 0x180) = local_3b0;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar9 = monitorStream->m_end, pcVar9 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar9 + 0x10;
       *(char **)pcVar9 = "G";
       pcVar9[8] = '\0';
       pcVar9[9] = '\0';
@@ -4299,12 +4288,12 @@ LAB_142b1e4e9:
       pcVar9[0xb] = '\0';
     }
     local_3b8 = 1;
-    this_03 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (this_03 == (hkMemoryRouter *)0x0) {
-      this_03 = hkMemoryRouter::s_fallbackRouter;
+    this_02 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (this_02 == (hkMemoryRouter *)0x0) {
+      this_02 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::advanceFrame(this_03);
-    param_3 = local_3a8;
+    hkMemoryRouter::advanceFrame(this_02);
+    handleToWaitFor = local_3a8;
   } while( true );
 }
 
@@ -4316,7 +4305,7 @@ LAB_142b1e4e9:
 /* WARNING: Type propagation algorithm not settling */
 
 hkDefaultTaskQueue * __thiscall
-hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
+hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *cinfo)
 
 {
   longlong *plVar1;
@@ -4328,20 +4317,20 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
   Block *pBVar7;
   Block *this_00;
   Block *pBVar8;
-  hkMemoryAllocator *phVar9;
-  ulong64 uVar10;
-  uint uVar11;
-  int iVar12;
-  longlong lVar13;
-  ThreadContext **ppTVar14;
-  uint uVar15;
-  longlong lVar16;
-  Block *pBVar17;
+  hkMemoryAllocator *mem;
+  ulong64 uVar9;
+  uint uVar10;
+  int iVar11;
+  longlong lVar12;
+  ThreadContext **ppTVar13;
+  uint numElem;
+  longlong lVar14;
+  Block *pBVar15;
+  double dVar16;
+  double dVar17;
   double dVar18;
-  double dVar19;
-  double dVar20;
   
-  pBVar17 = (Block *)0x0;
+  pBVar15 = (Block *)0x0;
   this->_padding_ = 0;
   *(undefined2 *)&this->_padding_ = 0xffff;
   *(undefined2 *)((longlong)&this->_padding_ + 2) = 1;
@@ -4352,7 +4341,7 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
   ::
   hkMinHeap<hkDefaultTaskQueue::QueueEntry,hkMinHeapDefaultOperations<hkDefaultTaskQueue::QueueEntry>_>
             (&this->m_queue);
-  auVar4 = vpminsd_avx(ZEXT416((uint)param_1->m_maxNumThreads),ZEXT416(0x40));
+  auVar4 = vpminsd_avx(ZEXT416((uint)cinfo->m_maxNumThreads),ZEXT416(0x40));
   this->m_maxNumThreads = auVar4._0_4_;
   (this->m_freeThreadContexts)._padding_ = (longlong)&(this->m_freeThreadContexts).m_storage;
   *(undefined4 *)&(this->m_freeThreadContexts)._padding_ = 0;
@@ -4360,9 +4349,9 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
   this->m_isClosed = false;
   *(undefined ***)&this->m_emptyTask = EmptyTask::vftable;
   this->m_numThreadsHint = 0;
-  this->m_schedulingMode = param_1->m_schedulingMode;
+  this->m_schedulingMode = cinfo->m_schedulingMode;
   (this->m_logger).member = (Logger *)0x0;
-  pBVar8 = pBVar17;
+  pBVar8 = pBVar15;
   if (this->m_schedulingMode == MODE_BLOCKING) {
     phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar6 == (hkMemoryRouter *)0x0) {
@@ -4370,7 +4359,7 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
     }
     pBVar7 = (Block *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x30);
     if (pBVar7 != (Block *)0x0) {
-      iVar5 = param_1->m_spinCount;
+      iVar5 = cinfo->m_spinCount;
       *(undefined ***)pBVar7->m_handles = _anon_C71B24E7::BlockingCriticalSection::vftable;
       hkCriticalSection::hkCriticalSection
                 ((hkCriticalSection *)&pBVar7->m_handles[0].m_numActiveThreads,iVar5);
@@ -4422,15 +4411,15 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
     phVar6 = hkMemoryRouter::s_fallbackRouter;
   }
   pBVar7 = (Block *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x38);
-  pBVar8 = pBVar17;
+  pBVar8 = pBVar15;
   if (pBVar7 != (Block *)0x0) {
     hkCriticalSection::hkCriticalSection
-              ((hkCriticalSection *)&pBVar7->m_handles[0].m_abortRequest,param_1->m_spinCount);
+              ((hkCriticalSection *)&pBVar7->m_handles[0].m_abortRequest,cinfo->m_spinCount);
     pBVar7->m_handles[0].m_numActiveThreads = 0;
     pBVar7->m_handles[0].m_onFinishZeroMultiplicity = '\0';
     pBVar7->m_handles[0].m_priority = '\0';
     pBVar7->m_handles[0].m_parentMonitorStreamTag = 0;
-    lVar13 = 7;
+    lVar12 = 7;
     pBVar7->m_handles[0].m_sortKey = 0;
     pBVar7->m_handles[0].m_dependencyCount = 0;
     pBVar7->m_handles[0].m_multiplicity = 0;
@@ -4440,7 +4429,7 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
         phVar6 = hkMemoryRouter::s_fallbackRouter;
       }
       this_00 = (Block *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0xfc8);
-      pBVar8 = pBVar17;
+      pBVar8 = pBVar15;
       if (this_00 != (Block *)0x0) {
         pBVar8 = HandleAllocator::Block::Block(this_00);
       }
@@ -4449,33 +4438,33 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
       *(Block **)pBVar7->m_handles = pBVar8;
       pBVar8->m_handles[0x29].field12_0x58 = HVar2;
       *(Block **)&pBVar7->m_handles[0].m_numActiveThreads = pBVar8;
-      lVar13 = lVar13 + -1;
+      lVar12 = lVar12 + -1;
       pBVar8 = pBVar7;
-    } while (lVar13 != 0);
+    } while (lVar12 != 0);
   }
   this->m_handleAllocator = (HandleAllocator *)pBVar8;
-  phVar9 = hkMemHeapAllocator();
-  uVar11 = *(uint *)&(this->m_queue).m_contents.field_0xc & 0x3fffffff;
-  if (uVar11 < 0x100) {
-    uVar11 = uVar11 * 2;
-    if (0x3ffffffe < uVar11) {
-      uVar11 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar10 = *(uint *)&(this->m_queue).m_contents.field_0xc & 0x3fffffff;
+  if (uVar10 < 0x100) {
+    uVar10 = uVar10 * 2;
+    if (0x3ffffffe < uVar10) {
+      uVar10 = 0x3ffffffe;
     }
-    uVar15 = 0x100;
-    if (0x100 < uVar11) {
-      uVar15 = uVar11;
+    numElem = 0x100;
+    if (0x100 < uVar10) {
+      numElem = uVar10;
     }
-    hkArrayUtil::_reserve(phVar9,&this->m_queue,uVar15,0x10);
+    hkArrayUtil::_reserve(mem,&this->m_queue,numElem,0x10);
   }
   iVar5 = this->m_maxNumThreads;
   if (0 < iVar5) {
-    ppTVar14 = this->m_threadContexts;
-    dVar19 = 1.8446744073709552e+19;
-    dVar20 = 1.0;
-    pBVar8 = pBVar17;
+    ppTVar13 = this->m_threadContexts;
+    dVar17 = 1.8446744073709552e+19;
+    dVar18 = 1.0;
+    pBVar8 = pBVar15;
     do {
-      iVar12 = (int)pBVar8;
-      pBVar8 = pBVar17;
+      iVar11 = (int)pBVar8;
+      pBVar8 = pBVar15;
       if (this->m_schedulingMode == MODE_BLOCKING) {
         phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
         if (phVar6 == (hkMemoryRouter *)0x0) {
@@ -4483,12 +4472,12 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
         }
         pBVar7 = (Block *)(**(code **)((longlong)*phVar6->m_heap + 8))();
         if (pBVar7 != (Block *)0x0) {
-          iVar5 = param_1->m_spinCount;
+          iVar5 = cinfo->m_spinCount;
           *(undefined ***)pBVar7->m_handles = ThreadContext::vftable;
-          pBVar7->m_handles[0].m_numActiveThreads = (short)iVar12;
-          pBVar7->m_handles[0].m_onFinishZeroMultiplicity = (hkBool)(char)((uint)iVar12 >> 0x10);
+          pBVar7->m_handles[0].m_numActiveThreads = (short)iVar11;
+          pBVar7->m_handles[0].m_onFinishZeroMultiplicity = (hkBool)(char)((uint)iVar11 >> 0x10);
           pBVar7->m_handles[0].m_priority =
-               (hkEnum<hkTask::Priority::Enum,unsigned_char>)(char)((uint)iVar12 >> 0x18);
+               (hkEnum<hkTask::Priority::Enum,unsigned_char>)(char)((uint)iVar11 >> 0x18);
           pBVar7->m_handles[0].m_parentMonitorStreamTag = 0;
           *(undefined1 *)&pBVar7->m_handles[0].m_abortRequest.m_val = 0;
           pBVar7->m_handles[0].m_waitingThreadsBitfield.m_units[0] = 0;
@@ -4503,13 +4492,13 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
           pBVar7->m_handles[0].m_waitingHandles._padding_ = 0;
           *(undefined1 *)&pBVar7->m_handles[0].field12_0x58 = 0;
           *(undefined4 *)((longlong)&pBVar7->m_handles[0].field12_0x58 + 4) = 0;
-          uVar10 = hkStopwatch::getTicksPerSecond();
-          dVar18 = (double)(longlong)uVar10;
-          if ((longlong)uVar10 < 0) {
-            dVar18 = dVar18 + dVar19;
+          uVar9 = hkStopwatch::getTicksPerSecond();
+          dVar16 = (double)(longlong)uVar9;
+          if ((longlong)uVar9 < 0) {
+            dVar16 = dVar16 + dVar17;
           }
           pBVar7->m_handles[0].m_waitingHandles.m_storage.m_storage.m_storage[0] =
-               (char  [8])(dVar20 / dVar18);
+               (char  [8])(dVar18 / dVar16);
           pBVar7->m_handles[1].m_abortRequest.m_val = 0;
           *(hkFixedBitfield<unsigned___int64,64> **)&pBVar7->m_handles[1].m_numActiveThreads =
                &pBVar7->m_handles[1].m_waitingThreadsBitfield;
@@ -4533,10 +4522,10 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
         pBVar7 = (Block *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x200);
         if (pBVar7 != (Block *)0x0) {
           *(undefined ***)pBVar7->m_handles = ThreadContext::vftable;
-          pBVar7->m_handles[0].m_numActiveThreads = (short)iVar12;
-          pBVar7->m_handles[0].m_onFinishZeroMultiplicity = (hkBool)(char)((uint)iVar12 >> 0x10);
+          pBVar7->m_handles[0].m_numActiveThreads = (short)iVar11;
+          pBVar7->m_handles[0].m_onFinishZeroMultiplicity = (hkBool)(char)((uint)iVar11 >> 0x10);
           pBVar7->m_handles[0].m_priority =
-               (hkEnum<hkTask::Priority::Enum,unsigned_char>)(char)((uint)iVar12 >> 0x18);
+               (hkEnum<hkTask::Priority::Enum,unsigned_char>)(char)((uint)iVar11 >> 0x18);
           pBVar7->m_handles[0].m_parentMonitorStreamTag = 0;
           *(undefined1 *)&pBVar7->m_handles[0].m_abortRequest.m_val = 0;
           pBVar7->m_handles[0].m_waitingThreadsBitfield.m_units[0] = 0;
@@ -4551,13 +4540,13 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
           pBVar7->m_handles[0].m_waitingHandles._padding_ = 0;
           *(undefined1 *)&pBVar7->m_handles[0].field12_0x58 = 0;
           *(undefined4 *)((longlong)&pBVar7->m_handles[0].field12_0x58 + 4) = 0;
-          uVar10 = hkStopwatch::getTicksPerSecond();
-          dVar18 = (double)(longlong)uVar10;
-          if ((longlong)uVar10 < 0) {
-            dVar18 = dVar18 + dVar19;
+          uVar9 = hkStopwatch::getTicksPerSecond();
+          dVar16 = (double)(longlong)uVar9;
+          if ((longlong)uVar9 < 0) {
+            dVar16 = dVar16 + dVar17;
           }
           pBVar7->m_handles[0].m_waitingHandles.m_storage.m_storage.m_storage[0] =
-               (char  [8])(dVar20 / dVar18);
+               (char  [8])(dVar18 / dVar16);
           pBVar7->m_handles[1].m_abortRequest.m_val = 0;
           *(hkFixedBitfield<unsigned___int64,64> **)&pBVar7->m_handles[1].m_numActiveThreads =
                &pBVar7->m_handles[1].m_waitingThreadsBitfield;
@@ -4579,12 +4568,12 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
         }
         pBVar7 = (Block *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x1a0);
         if (pBVar7 != (Block *)0x0) {
-          phVar3 = param_1->m_asyncThreadPool;
+          phVar3 = cinfo->m_asyncThreadPool;
           *(undefined ***)pBVar7->m_handles = ThreadContext::vftable;
-          pBVar7->m_handles[0].m_numActiveThreads = (short)iVar12;
-          pBVar7->m_handles[0].m_onFinishZeroMultiplicity = (hkBool)(char)((uint)iVar12 >> 0x10);
+          pBVar7->m_handles[0].m_numActiveThreads = (short)iVar11;
+          pBVar7->m_handles[0].m_onFinishZeroMultiplicity = (hkBool)(char)((uint)iVar11 >> 0x10);
           pBVar7->m_handles[0].m_priority =
-               (hkEnum<hkTask::Priority::Enum,unsigned_char>)(char)((uint)iVar12 >> 0x18);
+               (hkEnum<hkTask::Priority::Enum,unsigned_char>)(char)((uint)iVar11 >> 0x18);
           pBVar7->m_handles[0].m_parentMonitorStreamTag = 0;
           *(undefined1 *)&pBVar7->m_handles[0].m_abortRequest.m_val = 0;
           pBVar7->m_handles[0].m_waitingThreadsBitfield.m_units[0] = 0;
@@ -4599,13 +4588,13 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
           pBVar7->m_handles[0].m_waitingHandles._padding_ = 0;
           *(undefined1 *)&pBVar7->m_handles[0].field12_0x58 = 0;
           *(undefined4 *)((longlong)&pBVar7->m_handles[0].field12_0x58 + 4) = 0;
-          uVar10 = hkStopwatch::getTicksPerSecond();
-          dVar18 = (double)(longlong)uVar10;
-          if ((longlong)uVar10 < 0) {
-            dVar18 = dVar18 + dVar19;
+          uVar9 = hkStopwatch::getTicksPerSecond();
+          dVar16 = (double)(longlong)uVar9;
+          if ((longlong)uVar9 < 0) {
+            dVar16 = dVar16 + dVar17;
           }
           pBVar7->m_handles[0].m_waitingHandles.m_storage.m_storage.m_storage[0] =
-               (char  [8])(dVar20 / dVar18);
+               (char  [8])(dVar18 / dVar16);
           *(hkFixedBitfield<unsigned___int64,64> **)&pBVar7->m_handles[1].m_numActiveThreads =
                &pBVar7->m_handles[1].m_waitingThreadsBitfield;
           pBVar7->m_handles[1].m_abortRequest.m_val = 0;
@@ -4624,24 +4613,24 @@ hkDefaultTaskQueue::hkDefaultTaskQueue(hkDefaultTaskQueue *this,Cinfo *param_1)
           pBVar8 = pBVar7;
         }
       }
-      *ppTVar14 = (ThreadContext *)pBVar8;
-      ppTVar14 = ppTVar14 + 1;
+      *ppTVar13 = (ThreadContext *)pBVar8;
+      ppTVar13 = ppTVar13 + 1;
       pBVar8->m_handles[3].field12_0x58.m_task = (hkTask *)this;
-      pBVar8 = (Block *)(ulonglong)(iVar12 + 1U);
+      pBVar8 = (Block *)(ulonglong)(iVar11 + 1U);
       *(int *)((this->m_freeThreadContexts)._padding_ +
               (longlong)(int)(this->m_freeThreadContexts)._padding_ * 4) =
-           (this->m_maxNumThreads - iVar12) + -1;
+           (this->m_maxNumThreads - iVar11) + -1;
       plVar1 = &(this->m_freeThreadContexts)._padding_;
       *(int *)plVar1 = (int)*plVar1 + 1;
       iVar5 = this->m_maxNumThreads;
-    } while ((int)(iVar12 + 1U) < iVar5);
+    } while ((int)(iVar11 + 1U) < iVar5);
   }
-  lVar13 = (longlong)iVar5;
-  if (lVar13 < 0x40) {
-    ppTVar14 = this->m_threadContexts + lVar13;
-    for (lVar16 = 0x40 - lVar13; lVar16 != 0; lVar16 = lVar16 + -1) {
-      *ppTVar14 = (ThreadContext *)0x0;
-      ppTVar14 = ppTVar14 + 1;
+  lVar12 = (longlong)iVar5;
+  if (lVar12 < 0x40) {
+    ppTVar13 = this->m_threadContexts + lVar12;
+    for (lVar14 = 0x40 - lVar12; lVar14 != 0; lVar14 = lVar14 + -1) {
+      *ppTVar13 = (ThreadContext *)0x0;
+      ppTVar13 = ppTVar13 + 1;
     }
   }
   this->m_maxUsedThreadContext = 0;
@@ -4765,7 +4754,7 @@ void __thiscall hkDefaultTaskQueue::~hkDefaultTaskQueue(hkDefaultTaskQueue *this
 
 void __thiscall
 hkDefaultTaskQueue::allocateHandles
-          (hkDefaultTaskQueue *this,_Handle **param_1,int param_2,int param_3)
+          (hkDefaultTaskQueue *this,_Handle **handlesOut,int numHandles,int striding)
 
 {
   _Handle *p_Var1;
@@ -4773,11 +4762,11 @@ hkDefaultTaskQueue::allocateHandles
   int iVar3;
   int iVar4;
   
-  if (((param_2 < 0x10) &&
+  if (((numHandles < 0x10) &&
       (pvVar2 = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID), pvVar2 != (LPVOID)0x0)) &&
      (*(undefined1 **)((longlong)pvVar2 + 0x178) == &this[-1].m_emptyTask.field_0x8)) {
     iVar3 = *(int *)((longlong)pvVar2 + 0x70);
-    if (iVar3 < param_2) {
+    if (iVar3 < numHandles) {
       HandleAllocator::allocate
                 ((HandleAllocator *)this->_padding_,
                  (HandleImpl **)(*(longlong *)((longlong)pvVar2 + 0x68) + (longlong)iVar3 * 8),0x10,
@@ -4786,7 +4775,7 @@ hkDefaultTaskQueue::allocateHandles
       *(int *)((longlong)pvVar2 + 0x70) = iVar3;
     }
     iVar4 = 0;
-    if (0 < param_2) {
+    if (0 < numHandles) {
       do {
         p_Var1 = *(_Handle **)
                   (*(longlong *)((longlong)pvVar2 + 0x68) + -8 +
@@ -4803,17 +4792,17 @@ hkDefaultTaskQueue::allocateHandles
         *(undefined4 *)(p_Var1 + 0x10) = 0;
         LOCK();
         UNLOCK();
-        *param_1 = p_Var1;
+        *handlesOut = p_Var1;
         iVar4 = iVar4 + 1;
-        param_1 = (_Handle **)((longlong)param_1 + (longlong)param_3);
-      } while (iVar4 < param_2);
+        handlesOut = (_Handle **)((longlong)handlesOut + (longlong)striding);
+      } while (iVar4 < numHandles);
       iVar3 = *(int *)((longlong)pvVar2 + 0x70);
     }
-    *(int *)((longlong)pvVar2 + 0x70) = iVar3 - param_2;
+    *(int *)((longlong)pvVar2 + 0x70) = iVar3 - numHandles;
     return;
   }
   HandleAllocator::allocate
-            ((HandleAllocator *)this->_padding_,(HandleImpl **)param_1,param_2,param_3);
+            ((HandleAllocator *)this->_padding_,(HandleImpl **)handlesOut,numHandles,striding);
   return;
 }
 
@@ -4822,27 +4811,28 @@ hkDefaultTaskQueue::allocateHandles
 // global hkDefaultTaskQueueThreadContext 1564accbc HighGlobal hkThreadLocalData<hkDefaultTaskQueue::ThreadContext_*> (4)
 
 void __thiscall
-hkDefaultTaskQueue::freeHandles(hkDefaultTaskQueue *this,_Handle **param_1,int param_2,int param_3)
+hkDefaultTaskQueue::freeHandles
+          (hkDefaultTaskQueue *this,_Handle **handlesOut,int numHandles,int striding)
 
 {
   _Handle *p_Var1;
   LPVOID pvVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)(uint)param_2;
-  if (((param_2 < 0x10) &&
+  uVar3 = (ulonglong)(uint)numHandles;
+  if (((numHandles < 0x10) &&
       (pvVar2 = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID), pvVar2 != (LPVOID)0x0)) &&
      (*(undefined1 **)((longlong)pvVar2 + 0x178) == &this[-1].m_emptyTask.field_0x8)) {
-    if (0x1f < *(int *)((longlong)pvVar2 + 0x70) + param_2) {
+    if (0x1f < *(int *)((longlong)pvVar2 + 0x70) + numHandles) {
       HandleAllocator::free
                 ((HandleAllocator *)this->_padding_,*(HandleImpl ***)((longlong)pvVar2 + 0x68),
                  *(int *)((longlong)pvVar2 + 0x70),8);
       *(undefined4 *)((longlong)pvVar2 + 0x70) = 0;
     }
-    if (0 < param_2) {
+    if (0 < numHandles) {
       do {
-        p_Var1 = *param_1;
-        param_1 = (_Handle **)((longlong)param_1 + (longlong)param_3);
+        p_Var1 = *handlesOut;
+        handlesOut = (_Handle **)((longlong)handlesOut + (longlong)striding);
         *(_Handle **)
          (*(longlong *)((longlong)pvVar2 + 0x68) + (longlong)*(int *)((longlong)pvVar2 + 0x70) * 8)
              = p_Var1;
@@ -4852,8 +4842,8 @@ hkDefaultTaskQueue::freeHandles(hkDefaultTaskQueue *this,_Handle **param_1,int p
     }
   }
   else {
-    HandleAllocator::free((HandleAllocator *)this->_padding_,(HandleImpl **)param_1,param_2,param_3)
-    ;
+    HandleAllocator::free
+              ((HandleAllocator *)this->_padding_,(HandleImpl **)handlesOut,numHandles,striding);
   }
   return;
 }
@@ -4862,18 +4852,17 @@ hkDefaultTaskQueue::freeHandles(hkDefaultTaskQueue *this,_Handle **param_1,int p
 // 142B22200  initHandle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1319)
 
 void __thiscall
-hkDefaultTaskQueue::initHandle
-          (hkDefaultTaskQueue *this,_Handle *param_1,hkTask *param_2,Enum param_3)
+hkDefaultTaskQueue::initHandle(hkDefaultTaskQueue *this,_Handle *handle,hkTask *task,Enum priority)
 
 {
-  if (param_2 == (hkTask *)0x0) {
-    param_2 = (hkTask *)((this->m_freeThreadContexts).m_storage.m_storage.m_storage + 0x3e);
+  if (task == (hkTask *)0x0) {
+    task = (hkTask *)((this->m_freeThreadContexts).m_storage.m_storage.m_storage + 0x3e);
   }
-  *(hkTask **)(param_1 + 0x58) = param_2;
-  param_1[0xb] = SUB41(param_3,0);
+  *(hkTask **)(handle + 0x58) = task;
+  handle[0xb] = SUB41(priority,0);
   LOCK();
   UNLOCK();
-  *(undefined4 *)(param_1 + 0x10) = 0;
+  *(undefined4 *)(handle + 0x10) = 0;
   LOCK();
   UNLOCK();
   return;
@@ -4884,11 +4873,11 @@ hkDefaultTaskQueue::initHandle
 
 void __thiscall
 hkDefaultTaskQueue::setMultiplicity
-          (hkDefaultTaskQueue *this,_Handle *param_1,int param_2,Enum param_3)
+          (hkDefaultTaskQueue *this,_Handle *handle,int multiplicity,Enum mode)
 
 {
-  *(short *)(param_1 + 6) = (short)param_2;
-  param_1[10] = (_Handle)(param_3 == ABORT_ON_FIRST_FINISHED_TASK);
+  *(short *)(handle + 6) = (short)multiplicity;
+  handle[10] = (_Handle)(mode == ABORT_ON_FIRST_FINISHED_TASK);
   return;
 }
 
@@ -4896,23 +4885,23 @@ hkDefaultTaskQueue::setMultiplicity
 // 142B21260  addDependency  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1347)
 
 void __thiscall
-hkDefaultTaskQueue::addDependency(hkDefaultTaskQueue *this,_Handle *param_1,_Handle *param_2)
+hkDefaultTaskQueue::addDependency(hkDefaultTaskQueue *this,_Handle *predecessor,_Handle *successor)
 
 {
-  hkMemoryAllocator *phVar1;
-  uint uVar2;
+  hkMemoryAllocator *mem;
+  uint uVar1;
   
   CriticalSection::enter((CriticalSection *)this->_padding_,(hkMonitorStream *)0x0);
-  if (*(short *)(param_1 + 4) != -1) {
-    phVar1 = hkMemHeapAllocator();
-    uVar2 = *(uint *)(param_1 + 0x28);
-    if (uVar2 == (*(uint *)(param_1 + 0x2c) & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar1,param_1 + 0x20,8);
-      uVar2 = *(uint *)(param_1 + 0x28);
+  if (*(short *)(predecessor + 4) != -1) {
+    mem = hkMemHeapAllocator();
+    uVar1 = *(uint *)(predecessor + 0x28);
+    if (uVar1 == (*(uint *)(predecessor + 0x2c) & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,predecessor + 0x20,8);
+      uVar1 = *(uint *)(predecessor + 0x28);
     }
-    *(_Handle **)(*(longlong *)(param_1 + 0x20) + (longlong)(int)uVar2 * 8) = param_2;
-    *(int *)(param_1 + 0x28) = *(int *)(param_1 + 0x28) + 1;
-    *(short *)(param_2 + 4) = *(short *)(param_2 + 4) + 1;
+    *(_Handle **)(*(longlong *)(predecessor + 0x20) + (longlong)(int)uVar1 * 8) = successor;
+    *(int *)(predecessor + 0x28) = *(int *)(predecessor + 0x28) + 1;
+    *(short *)(successor + 4) = *(short *)(successor + 4) + 1;
   }
   CriticalSection::leave((CriticalSection *)this->_padding_,(hkMonitorStream *)0x0);
   return;
@@ -4922,26 +4911,27 @@ hkDefaultTaskQueue::addDependency(hkDefaultTaskQueue *this,_Handle *param_1,_Han
 // 142B21180  addDependencies  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1360)
 
 void __thiscall
-hkDefaultTaskQueue::addDependencies(hkDefaultTaskQueue *this,Dependency *param_1,int param_2)
+hkDefaultTaskQueue::addDependencies
+          (hkDefaultTaskQueue *this,Dependency *dependencies,int numDependencies)
 
 {
   uint uVar1;
   _Handle *p_Var2;
   _Handle *p_Var3;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
+  hkMemoryAllocator *mem;
+  longlong lVar4;
   
-  lVar5 = (longlong)param_2;
+  lVar4 = (longlong)numDependencies;
   CriticalSection::enter((CriticalSection *)this->_padding_,(hkMonitorStream *)0x0);
-  if (0 < param_2) {
+  if (0 < numDependencies) {
     do {
-      p_Var2 = param_1->m_predecessor;
-      p_Var3 = param_1->m_successor;
+      p_Var2 = dependencies->m_predecessor;
+      p_Var3 = dependencies->m_successor;
       if (*(short *)(p_Var2 + 4) != -1) {
-        phVar4 = hkMemHeapAllocator();
+        mem = hkMemHeapAllocator();
         uVar1 = *(uint *)(p_Var2 + 0x28);
         if (uVar1 == (*(uint *)(p_Var2 + 0x2c) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar4,p_Var2 + 0x20,8);
+          hkArrayUtil::_reserveMore(mem,p_Var2 + 0x20,8);
           uVar1 = *(uint *)(p_Var2 + 0x28);
         }
         *(_Handle **)(*(longlong *)(p_Var2 + 0x20) + (longlong)(int)uVar1 * 8) = p_Var3;
@@ -4949,9 +4939,9 @@ hkDefaultTaskQueue::addDependencies(hkDefaultTaskQueue *this,Dependency *param_1
         p_Var3 = p_Var3 + 4;
         *(short *)p_Var3 = *(short *)p_Var3 + 1;
       }
-      param_1 = param_1 + 1;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      dependencies = dependencies + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
   CriticalSection::leave((CriticalSection *)this->_padding_,(hkMonitorStream *)0x0);
   return;
@@ -4961,7 +4951,8 @@ hkDefaultTaskQueue::addDependencies(hkDefaultTaskQueue *this,Dependency *param_1
 // 142B20F80  abortHandles  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1376)
 
 void __thiscall
-hkDefaultTaskQueue::abortHandles(hkDefaultTaskQueue *this,_Handle **param_1,int param_2,int param_3)
+hkDefaultTaskQueue::abortHandles
+          (hkDefaultTaskQueue *this,_Handle **handles,int numHandles,int striding)
 
 {
   hkMemoryAllocator *phVar1;
@@ -4972,10 +4963,10 @@ hkDefaultTaskQueue::abortHandles(hkDefaultTaskQueue *this,_Handle **param_1,int 
   undefined4 local_18;
   uint local_14;
   
-  if (param_2 != 0) {
+  if (numHandles != 0) {
     CriticalSection::enter((CriticalSection *)this->_padding_,(hkMonitorStream *)0x0);
     HandleGraph::HandleGraph((HandleGraph *)&local_38,(HandleAllocator *)this->_padding_);
-    HandleGraph::abortHandles((HandleGraph *)&local_38,param_1,param_2,param_3);
+    HandleGraph::abortHandles((HandleGraph *)&local_38,handles,numHandles,striding);
     phVar1 = hkMemHeapAllocator();
     local_18 = 0;
     if (-1 < (int)local_14) {
@@ -5003,7 +4994,7 @@ hkDefaultTaskQueue::abortHandles(hkDefaultTaskQueue *this,_Handle **param_1,int 
 
 void __thiscall
 hkDefaultTaskQueue::submitHandles
-          (hkDefaultTaskQueue *this,_Handle **param_1,int param_2,Enum param_3,int param_4)
+          (hkDefaultTaskQueue *this,_Handle **handles,int numHandles,Enum order,int striding)
 
 {
   ushort *puVar1;
@@ -5035,10 +5026,10 @@ hkDefaultTaskQueue::submitHandles
   undefined1 local_240 [512];
   ulonglong local_40;
   
-  if (param_2 != 0) {
+  if (numHandles != 0) {
     local_40 = __security_cookie ^ (ulonglong)auStack_298;
-    uVar15 = (ulonglong)(uint)param_2;
-    local_278 = param_3;
+    uVar15 = (ulonglong)(uint)numHandles;
+    local_278 = order;
     local_268 = this;
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     local_270 = this_00;
@@ -5051,13 +5042,13 @@ hkDefaultTaskQueue::submitHandles
     else {
       uVar6 = hkMonitorStream::addTag(this_00);
     }
-    pp_Var8 = param_1;
+    pp_Var8 = handles;
     uVar9 = uVar15;
-    if (0 < param_2) {
+    if (0 < numHandles) {
       do {
         *(uint *)(*pp_Var8 + 0xc) = uVar6;
         uVar9 = uVar9 - 1;
-        pp_Var8 = (_Handle **)((longlong)pp_Var8 + (longlong)param_4);
+        pp_Var8 = (_Handle **)((longlong)pp_Var8 + (longlong)striding);
       } while (uVar9 != 0);
     }
     local_250 = local_240;
@@ -5067,16 +5058,16 @@ hkDefaultTaskQueue::submitHandles
     EVar5 = local_278;
     iVar12 = (int)this->_padding_;
     iVar11 = 1;
-    if ((uint)(iVar12 + param_2) < 0x800000) {
+    if ((uint)(iVar12 + numHandles) < 0x800000) {
       iVar11 = iVar12;
     }
     iVar12 = 0;
-    *(int *)&this->_padding_ = iVar11 + param_2;
+    *(int *)&this->_padding_ = iVar11 + numHandles;
     phVar14 = this;
-    if (0 < param_2) {
+    if (0 < numHandles) {
       do {
-        pHVar2 = (HandleImpl *)*param_1;
-        param_1 = (_Handle **)((longlong)param_1 + (longlong)param_4);
+        pHVar2 = (HandleImpl *)*handles;
+        handles = (_Handle **)((longlong)handles + (longlong)striding);
         iVar4 = iVar11;
         if (EVar5 == FIFO) {
           iVar4 = -iVar11;
@@ -5164,24 +5155,25 @@ hkDefaultTaskQueue::submitHandles
 
 // 142B22320  process  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1455)
 
-void __thiscall hkDefaultTaskQueue::process(hkDefaultTaskQueue *this,float *param_1,float *param_2)
+void __thiscall
+hkDefaultTaskQueue::process(hkDefaultTaskQueue *this,float *timeTaken,float *timeWaiting)
 
 {
   if (this->m_schedulingMode == MODE_BLOCKING) {
     hkDefaultTaskQueueEx::
     processingLoop<1,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQueueDetail::BlockingThreadContext>
-              ((hkDefaultTaskQueueEx *)this,param_1,param_2,(HandleImpl *)0x0);
+              ((hkDefaultTaskQueueEx *)this,timeTaken,timeWaiting,(HandleImpl *)0x0);
     return;
   }
   if (this->m_schedulingMode != MODE_SPINNING) {
     hkDefaultTaskQueueEx::
     processingLoop<1,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefaultTaskQueueDetail::AsyncThreadPoolContext>
-              ((hkDefaultTaskQueueEx *)this,param_1,param_2,(HandleImpl *)0x0);
+              ((hkDefaultTaskQueueEx *)this,timeTaken,timeWaiting,(HandleImpl *)0x0);
     return;
   }
   hkDefaultTaskQueueEx::
   processingLoop<1,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQueueDetail::SpinningThreadContext>
-            ((hkDefaultTaskQueueEx *)this,param_1,param_2,(HandleImpl *)0x0);
+            ((hkDefaultTaskQueueEx *)this,timeTaken,timeWaiting,(HandleImpl *)0x0);
   return;
 }
 
@@ -5190,15 +5182,15 @@ void __thiscall hkDefaultTaskQueue::process(hkDefaultTaskQueue *this,float *para
 
 _Handle * __thiscall
 hkDefaultTaskQueue::addAndSubmitTask
-          (hkDefaultTaskQueue *this,hkTask *param_1,int param_2,Enum param_3,Enum param_4)
+          (hkDefaultTaskQueue *this,hkTask *task,int multiplicity,Enum mode,Enum priority)
 
 {
   _Handle *local_res8;
   
   (**(code **)(this->_padding_ + 8))(this,&local_res8,1);
-  (**(code **)(this->_padding_ + 0x18))(this,local_res8,param_1,param_4);
-  if (param_2 != 1) {
-    (**(code **)(this->_padding_ + 0x20))(this,local_res8,param_2,param_3);
+  (**(code **)(this->_padding_ + 0x18))(this,local_res8,task,priority);
+  if (multiplicity != 1) {
+    (**(code **)(this->_padding_ + 0x20))(this,local_res8,multiplicity,mode);
   }
   (**(code **)(this->_padding_ + 0x38))(this,&local_res8,1,1,8);
   return local_res8;
@@ -5207,19 +5199,19 @@ hkDefaultTaskQueue::addAndSubmitTask
 
 // 142B22280  isFinished  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1490)
 
-bool __thiscall hkDefaultTaskQueue::isFinished(hkDefaultTaskQueue *this,_Handle *param_1)
+bool __thiscall hkDefaultTaskQueue::isFinished(hkDefaultTaskQueue *this,_Handle *handle)
 
 {
   bool bVar1;
   
-  bVar1 = isHandleFinished(param_1);
+  bVar1 = isHandleFinished(handle);
   return bVar1;
 }
 
 
 // 142B22360  processAndFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1495)
 
-void __thiscall hkDefaultTaskQueue::processAndFree(hkDefaultTaskQueue *this,_Handle *param_1)
+void __thiscall hkDefaultTaskQueue::processAndFree(hkDefaultTaskQueue *this,_Handle *handle)
 
 {
   undefined4 local_res8 [2];
@@ -5228,8 +5220,8 @@ void __thiscall hkDefaultTaskQueue::processAndFree(hkDefaultTaskQueue *this,_Han
   
   local_res18[0] = 0;
   local_res8[0] = 0;
-  local_res10 = param_1;
-  (**(code **)(this->_padding_ + 0x50))(0,local_res18,local_res8,param_1);
+  local_res10 = handle;
+  (**(code **)(this->_padding_ + 0x50))(0,local_res18,local_res8,handle);
   (**(code **)(this->_padding_ + 0x10))(this,&local_res10,1);
   return;
 }
@@ -5238,7 +5230,7 @@ void __thiscall hkDefaultTaskQueue::processAndFree(hkDefaultTaskQueue *this,_Han
 // 142B223D0  processOnce  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1503)
 
 bool __thiscall
-hkDefaultTaskQueue::processOnce(hkDefaultTaskQueue *this,float *param_1,float *param_2)
+hkDefaultTaskQueue::processOnce(hkDefaultTaskQueue *this,float *timeTaken,float *timeWaiting)
 
 {
   bool bVar1;
@@ -5246,18 +5238,18 @@ hkDefaultTaskQueue::processOnce(hkDefaultTaskQueue *this,float *param_1,float *p
   if (this->m_schedulingMode == MODE_BLOCKING) {
     bVar1 = hkDefaultTaskQueueEx::
             processingLoop<0,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQueueDetail::BlockingThreadContext>
-                      ((hkDefaultTaskQueueEx *)this,param_1,param_2,(HandleImpl *)0x0);
+                      ((hkDefaultTaskQueueEx *)this,timeTaken,timeWaiting,(HandleImpl *)0x0);
     return bVar1;
   }
   if (this->m_schedulingMode != MODE_SPINNING) {
     bVar1 = hkDefaultTaskQueueEx::
             processingLoop<0,0,_anonymous_namespace_::AsyncThreadPoolCriticalSection,hkDefaultTaskQueueDetail::AsyncThreadPoolContext>
-                      ((hkDefaultTaskQueueEx *)this,param_1,param_2,(HandleImpl *)0x0);
+                      ((hkDefaultTaskQueueEx *)this,timeTaken,timeWaiting,(HandleImpl *)0x0);
     return bVar1;
   }
   bVar1 = hkDefaultTaskQueueEx::
           processingLoop<0,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQueueDetail::SpinningThreadContext>
-                    ((hkDefaultTaskQueueEx *)this,param_1,param_2,(HandleImpl *)0x0);
+                    ((hkDefaultTaskQueueEx *)this,timeTaken,timeWaiting,(HandleImpl *)0x0);
   return bVar1;
 }
 
@@ -5274,7 +5266,7 @@ hkDefaultTaskQueue::processOnce(hkDefaultTaskQueue *this,float *param_1,float *p
 
 void __thiscall
 hkDefaultTaskQueue::processUntilFinished
-          (hkDefaultTaskQueue *this,float *param_1,float *param_2,_Handle *param_3)
+          (hkDefaultTaskQueue *this,float *timeTaken,float *timeWaiting,_Handle *handle)
 
 {
   short *psVar1;
@@ -5286,13 +5278,13 @@ hkDefaultTaskQueue::processUntilFinished
   CriticalSection **this_01;
   int iVar6;
   ulong64 uVar7;
-  hkMonitorStream *this_02;
-  ThreadContext *lpTlsValue;
+  hkMonitorStream *monitorStream;
+  ThreadContext *value;
   char *pcVar8;
   hkMemoryAllocator *phVar9;
   longlong *plVar10;
   HandleImpl *pHVar11;
-  hkMemoryRouter *this_03;
+  hkMemoryRouter *this_02;
   ulong64 uVar12;
   int iVar13;
   uint uVar14;
@@ -5337,7 +5329,7 @@ hkDefaultTaskQueue::processUntilFinished
   undefined1 auStack_270 [512];
   ulonglong uStack_70;
   
-  if (*(short *)(param_3 + 4) == -1) {
+  if (*(short *)(handle + 4) == -1) {
     return;
   }
   iVar6 = *(int *)((longlong)&this->_padding_ + 4);
@@ -5345,20 +5337,20 @@ hkDefaultTaskQueue::processUntilFinished
   if (iVar6 == 0) {
     hkDefaultTaskQueueEx::
     processingLoop<1,0,_anonymous_namespace_::BlockingCriticalSection,hkDefaultTaskQueueDetail::BlockingThreadContext>
-              ((hkDefaultTaskQueueEx *)puVar17,param_1,param_2,(HandleImpl *)param_3);
+              ((hkDefaultTaskQueueEx *)puVar17,timeTaken,timeWaiting,(HandleImpl *)handle);
     return;
   }
   if (iVar6 == 1) {
     hkDefaultTaskQueueEx::
     processingLoop<1,0,_anonymous_namespace_::SpinningCriticalSection,hkDefaultTaskQueueDetail::SpinningThreadContext>
-              ((hkDefaultTaskQueueEx *)puVar17,param_1,param_2,(HandleImpl *)param_3);
+              ((hkDefaultTaskQueueEx *)puVar17,timeTaken,timeWaiting,(HandleImpl *)handle);
     return;
   }
   uStack_70 = __security_cookie ^ (ulonglong)auStack_3c8;
   puStack_3a0 = puVar17;
-  p_Stack_390 = param_3;
-  pfStack_368 = param_1;
-  pfStack_360 = param_2;
+  p_Stack_390 = handle;
+  pfStack_368 = timeTaken;
+  pfStack_360 = timeWaiting;
   uVar7 = hkStopwatch::getTicksPerSecond();
   dVar26 = 1.8446744073709552e+19;
   dVar25 = (double)(longlong)uVar7;
@@ -5371,13 +5363,12 @@ hkDefaultTaskQueue::processUntilFinished
     phStack_358 = hkMemoryRouter::s_fallbackRouter;
   }
   hkMemoryRouter::pushFrame(phStack_358);
-  this_02 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  monitorStream = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   this_00 = (CriticalSection *)this->_padding_;
-  phStack_398 = this_02;
-  lpTlsValue = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
-  if ((lpTlsValue == (ThreadContext *)0x0) || (lpTlsValue->m_owner != (hkDefaultTaskQueue *)puVar17)
-     ) {
-    CriticalSection::enter(this_00,this_02);
+  phStack_398 = monitorStream;
+  value = TlsGetValue(hkDefaultTaskQueueThreadContext.m_slotID);
+  if ((value == (ThreadContext *)0x0) || (value->m_owner != (hkDefaultTaskQueue *)puVar17)) {
+    CriticalSection::enter(this_00,monitorStream);
     pcVar8 = (char *)0x0;
     iVar6 = *(int *)((longlong)
                      ((this->m_threadContexts[0x3d]->m_freeHandles).m_storage.m_storage.m_storage +
@@ -5385,43 +5376,43 @@ hkDefaultTaskQueue::processUntilFinished
     auVar5 = vpmaxsd_avx(ZEXT416(iVar6 + 1),ZEXT416((uint)this->_padding_));
     this->_padding_ = auVar5._0_4_;
     *(int *)(this->m_threadContexts + 0x3e) = *(int *)(this->m_threadContexts + 0x3e) + -1;
-    lpTlsValue = this->m_threadContexts[(longlong)iVar6 + -3];
-    lpTlsValue->m_monitorStream = this_02;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pcVar8 = this_02->m_end;
+    value = this->m_threadContexts[(longlong)iVar6 + -3];
+    value->m_monitorStream = monitorStream;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pcVar8 = monitorStream->m_end;
     }
-    lpTlsValue->m_monitorStreamSafeEnd = pcVar8;
-    lpTlsValue->m_recursiveCount = 1;
-    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,lpTlsValue);
+    value->m_monitorStreamSafeEnd = pcVar8;
+    value->m_recursiveCount = 1;
+    TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,value);
     if (*(int *)((longlong)&this->_padding_ + 4) == 2) {
       iVar6 = hkAsyncThreadPool::getCurrentThreadIndex();
-      *(int *)&lpTlsValue[1].m_isWaiting = iVar6;
+      *(int *)&value[1].m_isWaiting = iVar6;
     }
-    CriticalSection::leave(this_00,this_02);
+    CriticalSection::leave(this_00,monitorStream);
   }
   else {
     pcVar8 = (char *)0x0;
-    if (lpTlsValue->m_monitorStream != this_02) {
-      CriticalSection::enter(this_00,this_02);
-      lpTlsValue->m_monitorStream = this_02;
-      if (this_02 != (hkMonitorStream *)0x0) {
-        pcVar8 = this_02->m_end;
+    if (value->m_monitorStream != monitorStream) {
+      CriticalSection::enter(this_00,monitorStream);
+      value->m_monitorStream = monitorStream;
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        pcVar8 = monitorStream->m_end;
       }
-      lpTlsValue->m_monitorStreamSafeEnd = pcVar8;
-      CriticalSection::leave(this_00,this_02);
+      value->m_monitorStreamSafeEnd = pcVar8;
+      CriticalSection::leave(this_00,monitorStream);
     }
-    lpTlsValue->m_recursiveCount = lpTlsValue->m_recursiveCount + 1;
+    value->m_recursiveCount = value->m_recursiveCount + 1;
   }
   pHVar21 = (HandleImpl *)0x0;
-  (lpTlsValue->m_waitTimer).m_ticks_at_start = 0;
-  (lpTlsValue->m_waitTimer).m_ticks_total = 0;
-  (lpTlsValue->m_waitTimer).m_ticks_at_split = 0;
-  (lpTlsValue->m_waitTimer).m_split_total = 0;
-  (lpTlsValue->m_waitTimer).m_running_flag.m_bool = '\0';
-  (lpTlsValue->m_waitTimer).m_num_timings = 0;
+  (value->m_waitTimer).m_ticks_at_start = 0;
+  (value->m_waitTimer).m_ticks_total = 0;
+  (value->m_waitTimer).m_ticks_at_split = 0;
+  (value->m_waitTimer).m_split_total = 0;
+  (value->m_waitTimer).m_running_flag.m_bool = '\0';
+  (value->m_waitTimer).m_num_timings = 0;
   ppuStack_350 = hkDefaultTaskQueueEx::ExecutionContext::vftable;
   uStack_318 = 0;
-  phStack_328 = lpTlsValue->m_monitorStream;
+  phStack_328 = value->m_monitorStream;
   pppuStack_320 = &ppuStack_350;
   puStack_280 = auStack_270;
   uStack_3a8 = 0;
@@ -5431,28 +5422,28 @@ hkDefaultTaskQueue::processUntilFinished
   pHVar22 = pHVar21;
   phStack_330 = this;
   do {
-    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&lpTlsValue[1].m_index,0x8db8cde);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&value[1].m_index,0x8db8cde);
     pHVar11 = pHVar21;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pHVar11 = (HandleImpl *)this_02->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pHVar11 = (HandleImpl *)monitorStream->m_end;
     }
     pCStack_378 = *(CriticalSection **)((longlong)puVar17 + 0x20);
-    CriticalSection::enter(pCStack_378,this_02);
-    pHVar16 = lpTlsValue->m_currentHandle;
-    lpTlsValue->m_monitorStreamSafeEnd = (char *)pHVar11;
+    CriticalSection::enter(pCStack_378,monitorStream);
+    pHVar16 = value->m_currentHandle;
+    value->m_monitorStreamSafeEnd = (char *)pHVar11;
     pHStack_388 = pHVar16;
-    if ((param_3 != (_Handle *)0x0) && (pHVar22 == (HandleImpl *)0x0)) {
+    if ((handle != (_Handle *)0x0) && (pHVar22 == (HandleImpl *)0x0)) {
       phVar9 = hkMemHeapAllocator();
-      uVar14 = *(uint *)(param_3 + 0x48);
-      if (uVar14 == (*(uint *)(param_3 + 0x4c) & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar9,param_3 + 0x40,8);
-        uVar14 = *(uint *)(param_3 + 0x48);
+      uVar14 = *(uint *)(handle + 0x48);
+      if (uVar14 == (*(uint *)(handle + 0x4c) & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar9,handle + 0x40,8);
+        uVar14 = *(uint *)(handle + 0x48);
       }
-      *(HandleImpl **)(*(longlong *)(param_3 + 0x40) + (longlong)(int)uVar14 * 8) = pHVar16;
-      *(int *)(param_3 + 0x48) = *(int *)(param_3 + 0x48) + 1;
+      *(HandleImpl **)(*(longlong *)(handle + 0x40) + (longlong)(int)uVar14 * 8) = pHVar16;
+      *(int *)(handle + 0x48) = *(int *)(handle + 0x48) + 1;
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBeginList(this_02,"LtGetNextTask","StFinishPrevious");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBeginList(monitorStream,"LtGetNextTask","StFinishPrevious");
     }
     iVar6 = 0;
     if (pHVar22 != (HandleImpl *)0x0) {
@@ -5517,7 +5508,7 @@ hkDefaultTaskQueue::processUntilFinished
             uVar7 = uVar7 >> 1;
           } while (bVar23);
           (pHVar22->m_waitingThreadsBitfield).m_units[0] = 0;
-          param_3 = p_Stack_390;
+          handle = p_Stack_390;
         }
         this_01 = ppCStack_380;
         pHVar11 = pHVar21;
@@ -5537,7 +5528,7 @@ hkDefaultTaskQueue::processUntilFinished
             uVar14 = (int)pHVar19 + 1;
             pHVar11 = (HandleImpl *)&pHVar11->m_numActiveThreads;
             pHVar19 = (HandleImpl *)(ulonglong)uVar14;
-            param_3 = p_Stack_390;
+            handle = p_Stack_390;
           } while ((int)uVar14 < (int)uStack_308);
         }
         iVar6 = (int)pHVar16;
@@ -5550,51 +5541,51 @@ hkDefaultTaskQueue::processUntilFinished
         }
         puStack_310 = (undefined1 *)0x0;
         uStack_304 = 0x80000000;
-        this_02 = phStack_398;
+        monitorStream = phStack_398;
       }
     }
-    if (this_02 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerSplitList(this_02,"StGetNext");
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerSplitList(monitorStream,"StGetNext");
     }
     lVar18 = *(longlong *)((longlong)puStack_3a0 + 0x20);
     while( true ) {
       puVar17 = puStack_3a0;
-      if ((param_3 != (_Handle *)0x0) && (pHVar22 = pHVar21, *(short *)(param_3 + 4) == -1))
+      if ((handle != (_Handle *)0x0) && (pHVar22 = pHVar21, *(short *)(handle + 4) == -1))
       goto LAB_142b1aeee;
       if (*(int *)((longlong)puStack_3a0 + 0x40) != 0) break;
       if (*(char *)((longlong)puStack_3a0 + 0x360) == '\0') {
-        if (param_3 != (_Handle *)0x0) goto LAB_142b1ae19;
+        if (handle != (_Handle *)0x0) goto LAB_142b1ae19;
       }
       else {
         pHVar22 = pHVar21;
-        if (param_3 == (_Handle *)0x0) goto LAB_142b1aeee;
+        if (handle == (_Handle *)0x0) goto LAB_142b1aeee;
 LAB_142b1ae19:
-        uVar15 = (ulonglong)((uint)lpTlsValue->m_index >> 6);
-        *(ulonglong *)(param_3 + uVar15 * 8 + 0x18) =
-             *(ulonglong *)(param_3 + uVar15 * 8 + 0x18) | 1L << (lpTlsValue->m_index & 0x3fU);
+        uVar15 = (ulonglong)((uint)value->m_index >> 6);
+        *(ulonglong *)(handle + uVar15 * 8 + 0x18) =
+             *(ulonglong *)(handle + uVar15 * 8 + 0x18) | 1L << (value->m_index & 0x3fU);
       }
-      lpTlsValue->m_isWaiting = true;
+      value->m_isWaiting = true;
       hkAsyncThreadPoolMutex::leave((hkAsyncThreadPoolMutex *)(lVar18 + 8));
-      (lpTlsValue->m_waitTimer).m_running_flag.m_bool = '\x01';
+      (value->m_waitTimer).m_running_flag.m_bool = '\x01';
       uVar7 = hkStopwatch::getTickCounter();
-      (lpTlsValue->m_waitTimer).m_ticks_at_start = uVar7;
-      (lpTlsValue->m_waitTimer).m_ticks_at_split = uVar7;
+      (value->m_waitTimer).m_ticks_at_start = uVar7;
+      (value->m_waitTimer).m_ticks_at_split = uVar7;
       hkAsyncThreadPoolSimpleSemaphore::acquire
-                ((hkAsyncThreadPoolSimpleSemaphore *)(lpTlsValue + 1),
-                 *(hkAsyncThreadPool **)&lpTlsValue[1].m_index,*(int *)&lpTlsValue[1].m_isWaiting);
+                ((hkAsyncThreadPoolSimpleSemaphore *)(value + 1),
+                 *(hkAsyncThreadPool **)&value[1].m_index,*(int *)&value[1].m_isWaiting);
       uVar7 = hkStopwatch::getTickCounter();
-      (lpTlsValue->m_waitTimer).m_running_flag.m_bool = '\0';
-      piVar2 = &(lpTlsValue->m_waitTimer).m_num_timings;
+      (value->m_waitTimer).m_running_flag.m_bool = '\0';
+      piVar2 = &(value->m_waitTimer).m_num_timings;
       *piVar2 = *piVar2 + 1;
-      puVar3 = &(lpTlsValue->m_waitTimer).m_ticks_total;
-      *puVar3 = *puVar3 + (uVar7 - (lpTlsValue->m_waitTimer).m_ticks_at_start);
-      puVar3 = &(lpTlsValue->m_waitTimer).m_split_total;
-      *puVar3 = *puVar3 + (uVar7 - (lpTlsValue->m_waitTimer).m_ticks_at_split);
+      puVar3 = &(value->m_waitTimer).m_ticks_total;
+      *puVar3 = *puVar3 + (uVar7 - (value->m_waitTimer).m_ticks_at_start);
+      puVar3 = &(value->m_waitTimer).m_split_total;
+      *puVar3 = *puVar3 + (uVar7 - (value->m_waitTimer).m_ticks_at_split);
       hkAsyncThreadPoolMutex::enter((hkAsyncThreadPoolMutex *)(lVar18 + 8));
-      if (param_3 != (_Handle *)0x0) {
-        uVar15 = (ulonglong)((uint)lpTlsValue->m_index >> 6);
-        *(ulonglong *)(param_3 + uVar15 * 8 + 0x18) =
-             *(ulonglong *)(param_3 + uVar15 * 8 + 0x18) & ~(1L << (lpTlsValue->m_index & 0x3fU));
+      if (handle != (_Handle *)0x0) {
+        uVar15 = (ulonglong)((uint)value->m_index >> 6);
+        *(ulonglong *)(handle + uVar15 * 8 + 0x18) =
+             *(ulonglong *)(handle + uVar15 * 8 + 0x18) & ~(1L << (value->m_index & 0x3fU));
       }
     }
     pHVar22 = *(HandleImpl **)
@@ -5610,14 +5601,14 @@ LAB_142b1ae19:
                      *)(puStack_3a0 + 0x38),0);
     }
 LAB_142b1aeee:
-    this_02 = phStack_398;
+    monitorStream = phStack_398;
     if (phStack_398 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEndList(phStack_398,"lt");
     }
-    if ((param_3 != (_Handle *)0x0) && (pHVar22 == (HandleImpl *)0x0)) {
-      iVar20 = *(int *)(param_3 + 0x48);
+    if ((handle != (_Handle *)0x0) && (pHVar22 == (HandleImpl *)0x0)) {
+      iVar20 = *(int *)(handle + 0x48);
       if (0 < iVar20) {
-        plVar10 = *(longlong **)(param_3 + 0x40);
+        plVar10 = *(longlong **)(handle + 0x40);
         pHVar11 = pHVar21;
         pHVar16 = pHVar21;
         do {
@@ -5631,23 +5622,23 @@ LAB_142b1aeee:
       iVar13 = -1;
       pHVar16 = (HandleImpl *)0xffffffffffffffff;
 LAB_142b1af48:
-      *(int *)(param_3 + 0x48) = iVar20 + -1;
+      *(int *)(handle + 0x48) = iVar20 + -1;
       if (iVar20 + -1 != iVar13) {
-        *(undefined8 *)(*(longlong *)(param_3 + 0x40) + (longlong)pHVar16 * 8) =
-             *(undefined8 *)(*(longlong *)(param_3 + 0x40) + -8 + (longlong)iVar20 * 8);
+        *(undefined8 *)(*(longlong *)(handle + 0x40) + (longlong)pHVar16 * 8) =
+             *(undefined8 *)(*(longlong *)(handle + 0x40) + -8 + (longlong)iVar20 * 8);
       }
     }
-    if (lpTlsValue->m_clearTimerData != false) {
-      if (this_02 != (hkMonitorStream *)0x0) {
-        hkMonitorStream::reset(this_02);
+    if (value->m_clearTimerData != false) {
+      if (monitorStream != (hkMonitorStream *)0x0) {
+        hkMonitorStream::reset(monitorStream);
       }
-      lpTlsValue->m_clearTimerData = false;
+      value->m_clearTimerData = false;
     }
     pHVar11 = pHVar21;
-    if (this_02 != (hkMonitorStream *)0x0) {
-      pHVar11 = (HandleImpl *)this_02->m_end;
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      pHVar11 = (HandleImpl *)monitorStream->m_end;
     }
-    lpTlsValue->m_monitorStreamSafeEnd = (char *)pHVar11;
+    value->m_monitorStreamSafeEnd = (char *)pHVar11;
     if (0 < iVar6) {
       iVar20 = iVar6 + -1;
       if (pHVar22 == (HandleImpl *)0x0) {
@@ -5671,8 +5662,8 @@ LAB_142b1af48:
         } while ((int)uVar14 < *(int *)((longlong)puVar17 + 0x4c));
       }
     }
-    CriticalSection::leave(pCStack_378,this_02);
-    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&lpTlsValue[1].m_index,0xb011ac3e);
+    CriticalSection::leave(pCStack_378,monitorStream);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&value[1].m_index,0xb011ac3e);
     if (iStack_278 != 0) {
       pHVar11 = pHVar21;
       pHVar16 = pHVar21;
@@ -5689,42 +5680,42 @@ LAB_142b1af48:
         } while ((int)uVar14 < iStack_278);
       }
       iStack_278 = 0;
-      this_02 = phStack_398;
+      monitorStream = phStack_398;
     }
-    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&lpTlsValue[1].m_index,0xf0e3c62c);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&value[1].m_index,0xf0e3c62c);
     if (pHVar22 == (HandleImpl *)0x0) {
-      hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&lpTlsValue[1].m_index,0x77bbddcf);
-      lpTlsValue->m_recursiveCount = lpTlsValue->m_recursiveCount + -1;
-      if (lpTlsValue->m_recursiveCount < 1) {
+      hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&value[1].m_index,0x77bbddcf);
+      value->m_recursiveCount = value->m_recursiveCount + -1;
+      if (value->m_recursiveCount < 1) {
         CriticalSection::enter
                   (*(CriticalSection **)((longlong)puVar17 + 0x20),(hkMonitorStream *)0x0);
-        lpTlsValue->m_monitorStream = (hkMonitorStream *)0x0;
-        lpTlsValue->m_monitorStreamSafeEnd = (char *)0x0;
-        lpTlsValue->m_clearTimerData = false;
+        value->m_monitorStream = (hkMonitorStream *)0x0;
+        value->m_monitorStreamSafeEnd = (char *)0x0;
+        value->m_clearTimerData = false;
         *(int *)(*(longlong *)((longlong)puVar17 + 0x250) +
-                (longlong)*(int *)((longlong)puVar17 + 600) * 4) = lpTlsValue->m_index;
+                (longlong)*(int *)((longlong)puVar17 + 600) * 4) = value->m_index;
         *(int *)((longlong)puVar17 + 600) = *(int *)((longlong)puVar17 + 600) + 1;
         TlsSetValue(hkDefaultTaskQueueThreadContext.m_slotID,(LPVOID)0x0);
         CriticalSection::leave
                   (*(CriticalSection **)((longlong)puVar17 + 0x20),(hkMonitorStream *)0x0);
       }
-      hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&lpTlsValue[1].m_index,0x51ba5d33);
+      hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&value[1].m_index,0x51ba5d33);
       uVar7 = hkStopwatch::getTickCounter();
       dVar24 = (double)(longlong)(uVar7 - uStack_370);
       if ((longlong)(uVar7 - uStack_370) < 0) {
         dVar24 = dVar24 + dVar26;
       }
       *pfStack_368 = (float)(dVar24 / dVar25);
-      uVar7 = (lpTlsValue->m_waitTimer).m_ticks_total;
-      if ((lpTlsValue->m_waitTimer).m_running_flag.m_bool != '\0') {
+      uVar7 = (value->m_waitTimer).m_ticks_total;
+      if ((value->m_waitTimer).m_running_flag.m_bool != '\0') {
         uVar12 = hkStopwatch::getTickCounter();
-        uVar7 = uVar7 + (uVar12 - (lpTlsValue->m_waitTimer).m_ticks_at_start);
+        uVar7 = uVar7 + (uVar12 - (value->m_waitTimer).m_ticks_at_start);
       }
       dVar25 = (double)(longlong)uVar7;
       if ((longlong)uVar7 < 0) {
         dVar25 = dVar25 + dVar26;
       }
-      *pfStack_360 = (float)(dVar25 * (lpTlsValue->m_waitTimer).m_inv_ticks_per_second);
+      *pfStack_360 = (float)(dVar25 * (value->m_waitTimer).m_inv_ticks_per_second);
       phVar9 = hkMemHeapAllocator();
       iStack_278 = 0;
       if (-1 < (int)uStack_274) {
@@ -5736,20 +5727,20 @@ LAB_142b1af48:
       hkMemoryRouter::popFrame(phStack_358);
       return;
     }
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar8 = this_02->m_end, pcVar8 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar8 + 0x10;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar8 = monitorStream->m_end, pcVar8 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar8 + 0x10;
       *(char **)pcVar8 = "G";
       *(uint *)(pcVar8 + 8) = pHVar22->m_parentMonitorStreamTag;
     }
-    lpTlsValue->m_currentHandle = pHVar22;
+    value->m_currentHandle = pHVar22;
     pVStack_348 = &pHVar22->m_abortRequest;
     (**(code **)(*(longlong *)(pHVar22->field12_0x58).m_task + 0x10))
               ((pHVar22->field12_0x58).m_task,&phStack_330);
-    lpTlsValue->m_currentHandle = pHStack_388;
-    if ((this_02 != (hkMonitorStream *)0x0) &&
-       (pcVar8 = this_02->m_end, pcVar8 < this_02->m_capacityMinus16)) {
-      this_02->m_end = pcVar8 + 0x10;
+    value->m_currentHandle = pHStack_388;
+    if ((monitorStream != (hkMonitorStream *)0x0) &&
+       (pcVar8 = monitorStream->m_end, pcVar8 < monitorStream->m_capacityMinus16)) {
+      monitorStream->m_end = pcVar8 + 0x10;
       *(char **)pcVar8 = "G";
       pcVar8[8] = '\0';
       pcVar8[9] = '\0';
@@ -5757,12 +5748,12 @@ LAB_142b1af48:
       pcVar8[0xb] = '\0';
     }
     uStack_3a8 = 1;
-    this_03 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (this_03 == (hkMemoryRouter *)0x0) {
-      this_03 = hkMemoryRouter::s_fallbackRouter;
+    this_02 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (this_02 == (hkMemoryRouter *)0x0) {
+      this_02 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::advanceFrame(this_03);
-    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&lpTlsValue[1].m_index,0xe52d5b60);
+    hkMemoryRouter::advanceFrame(this_02);
+    hkAsyncThreadPool::tendToThreadPool(*(hkAsyncThreadPool **)&value[1].m_index,0xe52d5b60);
     puVar17 = puStack_3a0;
   } while( true );
 }
@@ -5775,7 +5766,8 @@ LAB_142b1af48:
 
 void __thiscall
 hkDefaultTaskQueue::processUntilFinished
-          (hkDefaultTaskQueue *this,float *param_1,float *param_2,_Handle **param_3,int param_4)
+          (hkDefaultTaskQueue *this,float *timeTaken,float *timeWaiting,_Handle **handles,
+          int numHandles)
 
 {
   _Handle *p_Var1;
@@ -5790,23 +5782,23 @@ hkDefaultTaskQueue::processUntilFinished
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar4 = (ulonglong)(uint)param_4;
+  uVar4 = (ulonglong)(uint)numHandles;
   local_c0 = 0;
   local_bc = 0x80000010;
   local_c8 = local_b8;
-  if (0x10 < param_4) {
-    iVar2 = param_4;
-    if (param_4 < 0x20) {
+  if (0x10 < numHandles) {
+    iVar2 = numHandles;
+    if (numHandles < 0x20) {
       iVar2 = 0x20;
     }
     hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_c8,iVar2,8)
     ;
   }
-  pp_Var3 = param_3;
+  pp_Var3 = handles;
   iVar2 = local_c0;
-  if (0 < param_4) {
+  if (0 < numHandles) {
     do {
-      if (((param_3 != (_Handle **)0x0) && (p_Var1 = *pp_Var3, p_Var1 != (_Handle *)0x0)) &&
+      if (((handles != (_Handle **)0x0) && (p_Var1 = *pp_Var3, p_Var1 != (_Handle *)0x0)) &&
          (*(short *)(p_Var1 + 4) != -1)) {
         local_c8[iVar2] = p_Var1;
         iVar2 = local_c0 + 1;
@@ -5816,7 +5808,7 @@ hkDefaultTaskQueue::processUntilFinished
       pp_Var3 = pp_Var3 + 1;
     } while (uVar4 != 0);
   }
-  hkTaskQueue::processUntilFinished((hkTaskQueue *)this,param_1,param_2,local_c8,iVar2);
+  hkTaskQueue::processUntilFinished((hkTaskQueue *)this,timeTaken,timeWaiting,local_c8,iVar2);
   local_c0 = 0;
   if (-1 < (int)local_bc) {
     hkMemoryAllocator::bufFree2
@@ -5997,10 +5989,10 @@ bool __thiscall hkDefaultTaskQueue::isClosed(hkDefaultTaskQueue *this)
 
 // 142B222B0  isHandleFinished  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1650)
 
-bool __cdecl hkDefaultTaskQueue::isHandleFinished(_Handle *param_1)
+bool __cdecl hkDefaultTaskQueue::isHandleFinished(_Handle *handle)
 
 {
-  return *(short *)(param_1 + 4) == -1;
+  return *(short *)(handle + 4) == -1;
 }
 
 
@@ -6070,14 +6062,14 @@ void __thiscall hkDefaultTaskQueue::wakeAllThreads(hkDefaultTaskQueue *this)
 
 // 142B22290  isHandleAborted  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1685)
 
-bool __cdecl hkDefaultTaskQueue::isHandleAborted(_Handle *param_1)
+bool __cdecl hkDefaultTaskQueue::isHandleAborted(_Handle *handle)
 
 {
   LOCK();
   UNLOCK();
   LOCK();
   UNLOCK();
-  return *(int *)(param_1 + 0x10) != 0;
+  return *(int *)(handle + 0x10) != 0;
 }
 
 
@@ -6085,7 +6077,7 @@ bool __cdecl hkDefaultTaskQueue::isHandleAborted(_Handle *param_1)
 
 void __thiscall
 hkDefaultTaskQueue::getTimerData
-          (hkDefaultTaskQueue *this,hkArray<hkTimerData,hkContainerHeapAllocator> *param_1)
+          (hkDefaultTaskQueue *this,hkArray<hkTimerData,hkContainerHeapAllocator> *timerDataOut)
 
 {
   ThreadContext *pTVar1;
@@ -6098,9 +6090,9 @@ hkDefaultTaskQueue::getTimerData
   ThreadContext **ppTVar8;
   
   CriticalSection::enter(this->m_lock,(hkMonitorStream *)0x0);
-  uVar6 = this->m_maxUsedThreadContext + *(int *)&param_1->field_0x8;
+  uVar6 = this->m_maxUsedThreadContext + *(int *)&timerDataOut->field_0x8;
   phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&param_1->field_0xc & 0x3fffffff;
+  uVar3 = *(uint *)&timerDataOut->field_0xc & 0x3fffffff;
   if ((int)uVar3 < (int)uVar6) {
     uVar3 = uVar3 * 2;
     if (0x3ffffffe < uVar3) {
@@ -6109,7 +6101,7 @@ hkDefaultTaskQueue::getTimerData
     if ((int)uVar6 < (int)uVar3) {
       uVar6 = uVar3;
     }
-    hkArrayUtil::_reserve(phVar2,param_1,uVar6,0x10);
+    hkArrayUtil::_reserve(phVar2,timerDataOut,uVar6,0x10);
   }
   iVar7 = 0;
   if (0 < this->m_maxUsedThreadContext) {
@@ -6118,13 +6110,13 @@ hkDefaultTaskQueue::getTimerData
       pTVar1 = *ppTVar8;
       if (pTVar1->m_monitorStream != (hkMonitorStream *)0x0) {
         phVar2 = hkMemHeapAllocator();
-        uVar6 = *(uint *)&param_1->field_0x8;
-        if (uVar6 == (*(uint *)&param_1->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar2,param_1,0x10);
-          uVar6 = *(uint *)&param_1->field_0x8;
+        uVar6 = *(uint *)&timerDataOut->field_0x8;
+        if (uVar6 == (*(uint *)&timerDataOut->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar2,timerDataOut,0x10);
+          uVar6 = *(uint *)&timerDataOut->field_0x8;
         }
-        puVar5 = (undefined8 *)((longlong)(int)uVar6 * 0x10 + *(longlong *)param_1);
-        *(uint *)&param_1->field_0x8 = uVar6 + 1;
+        puVar5 = (undefined8 *)((longlong)(int)uVar6 * 0x10 + *(longlong *)timerDataOut);
+        *(uint *)&timerDataOut->field_0x8 = uVar6 + 1;
         *puVar5 = pTVar1->m_monitorStream->m_start;
         if (pTVar1->m_clearTimerData == false) {
           pcVar4 = pTVar1->m_monitorStreamSafeEnd;
@@ -6177,7 +6169,7 @@ void __thiscall hkDefaultTaskQueue::startTrace(hkDefaultTaskQueue *this)
 
 // 142B21A30  endTrace  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/default/hkdefaulttaskqueue.cpp:1741)
 
-void __thiscall hkDefaultTaskQueue::endTrace(hkDefaultTaskQueue *this,hkTaskGraph *param_1)
+void __thiscall hkDefaultTaskQueue::endTrace(hkDefaultTaskQueue *this,hkTaskGraph *traceGraphOut)
 
 {
   return;

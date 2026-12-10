@@ -2,10 +2,10 @@
 
 // 143A8FE10  bdTokenBucket  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdtokenbucket.cpp:28)
 
-bdTokenBucket * __thiscall bdTokenBucket::bdTokenBucket(bdTokenBucket *this,uint param_1)
+bdTokenBucket * __thiscall bdTokenBucket::bdTokenBucket(bdTokenBucket *this,uint minFragmentTokens)
 
 {
-  this->m_minFragment = param_1;
+  this->m_minFragment = minFragmentTokens;
   this->m_tokensPerMs = 0;
   this->m_capacity = 0;
   this->m_tokens = 0;
@@ -20,59 +20,59 @@ bdTokenBucket * __thiscall bdTokenBucket::bdTokenBucket(bdTokenBucket *this,uint
 void __thiscall bdTokenBucket::fillBucket(bdTokenBucket *this)
 
 {
-  ulong64 uVar1;
-  int iVar2;
-  uint uVar3;
-  float fVar4;
+  ulong64 time2;
+  int iVar1;
+  uint uVar2;
+  float fVar3;
   
-  uVar1 = bdPlatformTiming::getHiResTimeStamp();
-  fVar4 = bdPlatformTiming::getElapsedTime(this->m_lastUpdateTime,uVar1);
-  fVar4 = fVar4 * 1000.0;
-  if ((65000.0 <= fVar4) || (fVar4 < 0.0)) {
-    iVar2 = 0;
+  time2 = bdPlatformTiming::getHiResTimeStamp();
+  fVar3 = bdPlatformTiming::getElapsedTime(this->m_lastUpdateTime,time2);
+  fVar3 = fVar3 * 1000.0;
+  if ((65000.0 <= fVar3) || (fVar3 < 0.0)) {
+    iVar1 = 0;
   }
   else {
-    iVar2 = (int)(longlong)fVar4;
+    iVar1 = (int)(longlong)fVar3;
   }
-  this->m_lastUpdateTime = uVar1;
-  uVar3 = iVar2 * this->m_tokensPerMs + this->m_tokens;
-  if (this->m_capacity <= uVar3) {
-    uVar3 = this->m_capacity;
+  this->m_lastUpdateTime = time2;
+  uVar2 = iVar1 * this->m_tokensPerMs + this->m_tokens;
+  if (this->m_capacity <= uVar2) {
+    uVar2 = this->m_capacity;
   }
-  this->m_tokens = uVar3;
+  this->m_tokens = uVar2;
   return;
 }
 
 
 // 143A8FEB0  getAvailTokens  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdtokenbucket.cpp:53)
 
-uint __thiscall bdTokenBucket::getAvailTokens(bdTokenBucket *this,uint param_1)
+uint __thiscall bdTokenBucket::getAvailTokens(bdTokenBucket *this,uint maxTokens)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if ((this->m_isInfinite == false) && (uVar1 = this->m_tokens, uVar1 < param_1)) {
+  if ((this->m_isInfinite == false) && (uVar1 = this->m_tokens, uVar1 < maxTokens)) {
     uVar2 = 0;
     if (this->m_minFragment <= uVar1) {
       uVar2 = uVar1;
     }
     return uVar2;
   }
-  return param_1;
+  return maxTokens;
 }
 
 
 // 143A8FEE0  removeTokens  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdtokenbucket.cpp:82)
 
-void __thiscall bdTokenBucket::removeTokens(bdTokenBucket *this,uint param_1)
+void __thiscall bdTokenBucket::removeTokens(bdTokenBucket *this,uint numTokens)
 
 {
   uint uVar1;
   
   uVar1 = 0;
-  if (param_1 <= this->m_tokens) {
-    uVar1 = this->m_tokens - param_1;
+  if (numTokens <= this->m_tokens) {
+    uVar1 = this->m_tokens - numTokens;
   }
   this->m_tokens = uVar1;
   return;
@@ -81,63 +81,63 @@ void __thiscall bdTokenBucket::removeTokens(bdTokenBucket *this,uint param_1)
 
 // 143A90060  setTokensRestricted  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdtokenbucket.cpp:94)
 
-void __thiscall bdTokenBucket::setTokensRestricted(bdTokenBucket *this,bool param_1)
+void __thiscall bdTokenBucket::setTokensRestricted(bdTokenBucket *this,bool isRestricted)
 
 {
-  this->m_isInfinite = !param_1;
+  this->m_isInfinite = !isRestricted;
   return;
 }
 
 
 // 143A8FF70  setRates  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdtokenbucket.cpp:100)
 
-void __thiscall bdTokenBucket::setRates(bdTokenBucket *this,uint param_1,uint param_2)
+void __thiscall bdTokenBucket::setRates(bdTokenBucket *this,uint tokensPerMs,uint bucketSize)
 
 {
-  ulong64 uVar1;
-  int iVar2;
-  uint uVar3;
-  float fVar4;
+  ulong64 time2;
+  int iVar1;
+  uint uVar2;
+  float fVar3;
   
-  bdHandleAssert(this->m_minFragment <= param_2,"m_minFragment <= bucketSize",
+  bdHandleAssert(this->m_minFragment <= bucketSize,"m_minFragment <= bucketSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdtokenbucket.cpp"
                  ,"bdTokenBucket::setRates",0x67,"Bucket size must be bigger than minFragmentTokens"
                 );
-  uVar1 = bdPlatformTiming::getHiResTimeStamp();
-  fVar4 = bdPlatformTiming::getElapsedTime(this->m_lastUpdateTime,uVar1);
-  fVar4 = fVar4 * 1000.0;
-  if ((65000.0 <= fVar4) || (fVar4 < 0.0)) {
-    iVar2 = 0;
+  time2 = bdPlatformTiming::getHiResTimeStamp();
+  fVar3 = bdPlatformTiming::getElapsedTime(this->m_lastUpdateTime,time2);
+  fVar3 = fVar3 * 1000.0;
+  if ((65000.0 <= fVar3) || (fVar3 < 0.0)) {
+    iVar1 = 0;
   }
   else {
-    iVar2 = (int)(longlong)fVar4;
+    iVar1 = (int)(longlong)fVar3;
   }
-  uVar3 = this->m_tokensPerMs;
-  this->m_lastUpdateTime = uVar1;
-  this->m_tokensPerMs = param_1;
-  uVar3 = iVar2 * uVar3 + this->m_tokens;
-  if (this->m_capacity <= uVar3) {
-    uVar3 = this->m_capacity;
+  uVar2 = this->m_tokensPerMs;
+  this->m_lastUpdateTime = time2;
+  this->m_tokensPerMs = tokensPerMs;
+  uVar2 = iVar1 * uVar2 + this->m_tokens;
+  if (this->m_capacity <= uVar2) {
+    uVar2 = this->m_capacity;
   }
-  this->m_capacity = param_2;
-  if (uVar3 < param_2) {
-    param_2 = uVar3;
+  this->m_capacity = bucketSize;
+  if (uVar2 < bucketSize) {
+    bucketSize = uVar2;
   }
-  this->m_tokens = param_2;
+  this->m_tokens = bucketSize;
   return;
 }
 
 
 // 143A8FF00  setMinFragment  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdtokenbucket.cpp:114)
 
-void __thiscall bdTokenBucket::setMinFragment(bdTokenBucket *this,uint param_1)
+void __thiscall bdTokenBucket::setMinFragment(bdTokenBucket *this,uint minFragmentTokens)
 
 {
-  bdHandleAssert(param_1 <= this->m_capacity,"minFragmentTokens <= m_capacity",
+  bdHandleAssert(minFragmentTokens <= this->m_capacity,"minFragmentTokens <= m_capacity",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdtokenbucket.cpp"
                  ,"bdTokenBucket::setMinFragment",0x75,
                  "MinFragmentTokens must be smaller than bucket size.");
-  this->m_minFragment = param_1;
+  this->m_minFragment = minFragmentTokens;
   return;
 }
 

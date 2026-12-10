@@ -3,22 +3,22 @@
 // 143596E50  bdRelayRoute  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdrelayroute.cpp:14)
 
 bdRelayRoute * __thiscall
-bdRelayRoute::bdRelayRoute(bdRelayRoute *this,ulong64 param_1,uint param_2)
+bdRelayRoute::bdRelayRoute(bdRelayRoute *this,ulong64 relayID,uint relayRoutingID)
 
 {
-  this->m_relayID = param_1;
-  this->m_relayRoutingID = param_2;
+  this->m_relayID = relayID;
+  this->m_relayRoutingID = relayRoutingID;
   return this;
 }
 
 
 // 143596E60  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdrelayroute.cpp:18)
 
-bool __thiscall bdRelayRoute::operator==(bdRelayRoute *this,bdRelayRoute *param_1)
+bool __thiscall bdRelayRoute::operator==(bdRelayRoute *this,bdRelayRoute *other)
 
 {
-  if ((this->m_relayID == param_1->m_relayID) &&
-     (this->m_relayRoutingID == param_1->m_relayRoutingID)) {
+  if ((this->m_relayID == other->m_relayID) && (this->m_relayRoutingID == other->m_relayRoutingID))
+  {
     return true;
   }
   return false;

@@ -56,8 +56,8 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
 catalog_item_availability * __thiscall
 xbox::services::marketplace::catalog_item_availability::catalog_item_availability
           (catalog_item_availability *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *contentId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *signedOffer)
 
 {
   void *pvVar1;
@@ -70,16 +70,16 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
   
   *(undefined8 *)&(this->m_contentId).field_0x10 = 0;
   *(undefined8 *)&(this->m_contentId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_contentId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&contentId->field_0x8;
+  uVar4 = *(undefined8 *)&contentId->field_0x10;
+  uVar5 = *(undefined8 *)&contentId->field_0x18;
+  *(undefined8 *)&this->m_contentId = *(undefined8 *)contentId;
   *(undefined8 *)&(this->m_contentId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_contentId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_contentId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&contentId->field_0x10 = 0;
+  *(undefined8 *)&contentId->field_0x18 = 7;
+  *(undefined2 *)contentId = 0;
   *(undefined8 *)&this->m_acceptablePaymentInstrumentTypes = 0;
   *(undefined8 *)&(this->m_acceptablePaymentInstrumentTypes).field_0x8 = 0;
   *(undefined8 *)&(this->m_acceptablePaymentInstrumentTypes).field_0x10 = 0;
@@ -110,25 +110,25 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
   *(undefined2 *)&this->m_promotionalText = 0;
   *(undefined8 *)&(this->m_signedOffer).field_0x10 = 0;
   *(undefined8 *)&(this->m_signedOffer).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_signedOffer = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&signedOffer->field_0x8;
+  uVar4 = *(undefined8 *)&signedOffer->field_0x10;
+  uVar5 = *(undefined8 *)&signedOffer->field_0x18;
+  *(undefined8 *)&this->m_signedOffer = *(undefined8 *)signedOffer;
   *(undefined8 *)&(this->m_signedOffer).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_signedOffer).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_signedOffer).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&signedOffer->field_0x10 = 0;
+  *(undefined8 *)&signedOffer->field_0x18 = 7;
+  *(undefined2 *)signedOffer = 0;
   *(undefined8 *)&(this->m_offerId).field_0x10 = 0;
   *(undefined8 *)&(this->m_offerId).field_0x18 = 7;
   *(undefined2 *)&this->m_offerId = 0;
   *(undefined8 *)&(this->m_offerDisplayDataJson).field_0x10 = 0;
   *(undefined8 *)&(this->m_offerDisplayDataJson).field_0x18 = 7;
   *(undefined2 *)&this->m_offerDisplayDataJson = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  if (7 < *(ulonglong *)&contentId->field_0x18) {
+    pvVar1 = *(void **)contentId;
+    lVar2 = *(ulonglong *)&contentId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -138,12 +138,12 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&contentId->field_0x10 = 0;
+  *(undefined8 *)&contentId->field_0x18 = 7;
+  *(undefined2 *)contentId = 0;
+  if (7 < *(ulonglong *)&signedOffer->field_0x18) {
+    pvVar1 = *(void **)signedOffer;
+    lVar2 = *(ulonglong *)&signedOffer->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -157,9 +157,9 @@ LAB_1434ad7f1:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&signedOffer->field_0x10 = 0;
+  *(undefined8 *)&signedOffer->field_0x18 = 7;
+  *(undefined2 *)signedOffer = 0;
   return this;
 }
 
@@ -169,19 +169,24 @@ LAB_1434ad7f1:
 catalog_item_availability * __thiscall
 xbox::services::marketplace::catalog_item_availability::catalog_item_availability
           (catalog_item_availability *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *contentId,
           vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-          *param_2,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3
-          ,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_4,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_5,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_6,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_7,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_8,
-          bool param_9,double param_10,double param_11,uint param_12,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_13,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_14,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_15,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_16)
+          *acceptablePaymentInstrumentTypes,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *availabilityTitle,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *availabilityDescription,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *currencyCode,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *displayPrice,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *displayListPrice
+          ,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+           *distributionType,bool isPurchasable,double listPrice,double price,
+          uint consumableQuantity,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *promotionalText,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *signedOffer,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *offerId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *offerDisplayDataJson)
 
 {
   void *pvVar1;
@@ -194,154 +199,155 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
   
   *(undefined8 *)&(this->m_contentId).field_0x10 = 0;
   *(undefined8 *)&(this->m_contentId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_contentId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&contentId->field_0x8;
+  uVar4 = *(undefined8 *)&contentId->field_0x10;
+  uVar5 = *(undefined8 *)&contentId->field_0x18;
+  *(undefined8 *)&this->m_contentId = *(undefined8 *)contentId;
   *(undefined8 *)&(this->m_contentId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_contentId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_contentId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&contentId->field_0x10 = 0;
+  *(undefined8 *)&contentId->field_0x18 = 7;
+  *(undefined2 *)contentId = 0;
   *(undefined8 *)&this->m_acceptablePaymentInstrumentTypes = 0;
   *(undefined8 *)&(this->m_acceptablePaymentInstrumentTypes).field_0x8 = 0;
   *(undefined8 *)&(this->m_acceptablePaymentInstrumentTypes).field_0x10 = 0;
-  *(undefined8 *)&this->m_acceptablePaymentInstrumentTypes = *(undefined8 *)param_2;
+  *(undefined8 *)&this->m_acceptablePaymentInstrumentTypes =
+       *(undefined8 *)acceptablePaymentInstrumentTypes;
   *(undefined8 *)&(this->m_acceptablePaymentInstrumentTypes).field_0x8 =
-       *(undefined8 *)&param_2->field_0x8;
+       *(undefined8 *)&acceptablePaymentInstrumentTypes->field_0x8;
   *(undefined8 *)&(this->m_acceptablePaymentInstrumentTypes).field_0x10 =
-       *(undefined8 *)&param_2->field_0x10;
-  *(undefined8 *)param_2 = 0;
-  *(undefined8 *)&param_2->field_0x8 = 0;
-  *(undefined8 *)&param_2->field_0x10 = 0;
+       *(undefined8 *)&acceptablePaymentInstrumentTypes->field_0x10;
+  *(undefined8 *)acceptablePaymentInstrumentTypes = 0;
+  *(undefined8 *)&acceptablePaymentInstrumentTypes->field_0x8 = 0;
+  *(undefined8 *)&acceptablePaymentInstrumentTypes->field_0x10 = 0;
   *(undefined8 *)&(this->m_availabilityTitle).field_0x10 = 0;
   *(undefined8 *)&(this->m_availabilityTitle).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_3->field_0x8;
-  uVar4 = *(undefined8 *)&param_3->field_0x10;
-  uVar5 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_availabilityTitle = *(undefined8 *)param_3;
+  uVar3 = *(undefined8 *)&availabilityTitle->field_0x8;
+  uVar4 = *(undefined8 *)&availabilityTitle->field_0x10;
+  uVar5 = *(undefined8 *)&availabilityTitle->field_0x18;
+  *(undefined8 *)&this->m_availabilityTitle = *(undefined8 *)availabilityTitle;
   *(undefined8 *)&(this->m_availabilityTitle).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_availabilityTitle).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_availabilityTitle).field_0x18 = uVar5;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
+  *(undefined8 *)&availabilityTitle->field_0x10 = 0;
+  *(undefined8 *)&availabilityTitle->field_0x18 = 7;
+  *(undefined2 *)availabilityTitle = 0;
   *(undefined8 *)&(this->m_availabilityDescription).field_0x10 = 0;
   *(undefined8 *)&(this->m_availabilityDescription).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_4->field_0x8;
-  uVar4 = *(undefined8 *)&param_4->field_0x10;
-  uVar5 = *(undefined8 *)&param_4->field_0x18;
-  *(undefined8 *)&this->m_availabilityDescription = *(undefined8 *)param_4;
+  uVar3 = *(undefined8 *)&availabilityDescription->field_0x8;
+  uVar4 = *(undefined8 *)&availabilityDescription->field_0x10;
+  uVar5 = *(undefined8 *)&availabilityDescription->field_0x18;
+  *(undefined8 *)&this->m_availabilityDescription = *(undefined8 *)availabilityDescription;
   *(undefined8 *)&(this->m_availabilityDescription).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_availabilityDescription).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_availabilityDescription).field_0x18 = uVar5;
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
+  *(undefined8 *)&availabilityDescription->field_0x10 = 0;
+  *(undefined8 *)&availabilityDescription->field_0x18 = 7;
+  *(undefined2 *)availabilityDescription = 0;
   *(undefined8 *)&(this->m_currencyCode).field_0x10 = 0;
   *(undefined8 *)&(this->m_currencyCode).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_5->field_0x8;
-  uVar4 = *(undefined8 *)&param_5->field_0x10;
-  uVar5 = *(undefined8 *)&param_5->field_0x18;
-  *(undefined8 *)&this->m_currencyCode = *(undefined8 *)param_5;
+  uVar3 = *(undefined8 *)&currencyCode->field_0x8;
+  uVar4 = *(undefined8 *)&currencyCode->field_0x10;
+  uVar5 = *(undefined8 *)&currencyCode->field_0x18;
+  *(undefined8 *)&this->m_currencyCode = *(undefined8 *)currencyCode;
   *(undefined8 *)&(this->m_currencyCode).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_currencyCode).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_currencyCode).field_0x18 = uVar5;
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
+  *(undefined8 *)&currencyCode->field_0x10 = 0;
+  *(undefined8 *)&currencyCode->field_0x18 = 7;
+  *(undefined2 *)currencyCode = 0;
   *(undefined8 *)&(this->m_displayPrice).field_0x10 = 0;
   *(undefined8 *)&(this->m_displayPrice).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_6->field_0x8;
-  uVar4 = *(undefined8 *)&param_6->field_0x10;
-  uVar5 = *(undefined8 *)&param_6->field_0x18;
-  *(undefined8 *)&this->m_displayPrice = *(undefined8 *)param_6;
+  uVar3 = *(undefined8 *)&displayPrice->field_0x8;
+  uVar4 = *(undefined8 *)&displayPrice->field_0x10;
+  uVar5 = *(undefined8 *)&displayPrice->field_0x18;
+  *(undefined8 *)&this->m_displayPrice = *(undefined8 *)displayPrice;
   *(undefined8 *)&(this->m_displayPrice).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_displayPrice).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_displayPrice).field_0x18 = uVar5;
-  *(undefined8 *)&param_6->field_0x10 = 0;
-  *(undefined8 *)&param_6->field_0x18 = 7;
-  *(undefined2 *)param_6 = 0;
+  *(undefined8 *)&displayPrice->field_0x10 = 0;
+  *(undefined8 *)&displayPrice->field_0x18 = 7;
+  *(undefined2 *)displayPrice = 0;
   *(undefined8 *)&(this->m_displayListPrice).field_0x10 = 0;
   *(undefined8 *)&(this->m_displayListPrice).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_7->field_0x8;
-  uVar4 = *(undefined8 *)&param_7->field_0x10;
-  uVar5 = *(undefined8 *)&param_7->field_0x18;
-  *(undefined8 *)&this->m_displayListPrice = *(undefined8 *)param_7;
+  uVar3 = *(undefined8 *)&displayListPrice->field_0x8;
+  uVar4 = *(undefined8 *)&displayListPrice->field_0x10;
+  uVar5 = *(undefined8 *)&displayListPrice->field_0x18;
+  *(undefined8 *)&this->m_displayListPrice = *(undefined8 *)displayListPrice;
   *(undefined8 *)&(this->m_displayListPrice).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_displayListPrice).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_displayListPrice).field_0x18 = uVar5;
-  *(undefined8 *)&param_7->field_0x10 = 0;
-  *(undefined8 *)&param_7->field_0x18 = 7;
-  *(undefined2 *)param_7 = 0;
+  *(undefined8 *)&displayListPrice->field_0x10 = 0;
+  *(undefined8 *)&displayListPrice->field_0x18 = 7;
+  *(undefined2 *)displayListPrice = 0;
   *(undefined8 *)&(this->m_distributionType).field_0x10 = 0;
   *(undefined8 *)&(this->m_distributionType).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_8->field_0x8;
-  uVar4 = *(undefined8 *)&param_8->field_0x10;
-  uVar5 = *(undefined8 *)&param_8->field_0x18;
-  *(undefined8 *)&this->m_distributionType = *(undefined8 *)param_8;
+  uVar3 = *(undefined8 *)&distributionType->field_0x8;
+  uVar4 = *(undefined8 *)&distributionType->field_0x10;
+  uVar5 = *(undefined8 *)&distributionType->field_0x18;
+  *(undefined8 *)&this->m_distributionType = *(undefined8 *)distributionType;
   *(undefined8 *)&(this->m_distributionType).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_distributionType).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_distributionType).field_0x18 = uVar5;
-  *(undefined8 *)&param_8->field_0x10 = 0;
-  *(undefined8 *)&param_8->field_0x18 = 7;
-  *(undefined2 *)param_8 = 0;
-  this->m_isPurchasable = param_9;
-  this->m_consumableQuantity = param_12;
-  this->m_listPrice = param_10;
-  this->m_price = param_11;
+  *(undefined8 *)&distributionType->field_0x10 = 0;
+  *(undefined8 *)&distributionType->field_0x18 = 7;
+  *(undefined2 *)distributionType = 0;
+  this->m_isPurchasable = isPurchasable;
+  this->m_consumableQuantity = consumableQuantity;
+  this->m_listPrice = listPrice;
+  this->m_price = price;
   *(undefined8 *)&(this->m_promotionalText).field_0x10 = 0;
   *(undefined8 *)&(this->m_promotionalText).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_13->field_0x8;
-  uVar4 = *(undefined8 *)&param_13->field_0x10;
-  uVar5 = *(undefined8 *)&param_13->field_0x18;
-  *(undefined8 *)&this->m_promotionalText = *(undefined8 *)param_13;
+  uVar3 = *(undefined8 *)&promotionalText->field_0x8;
+  uVar4 = *(undefined8 *)&promotionalText->field_0x10;
+  uVar5 = *(undefined8 *)&promotionalText->field_0x18;
+  *(undefined8 *)&this->m_promotionalText = *(undefined8 *)promotionalText;
   *(undefined8 *)&(this->m_promotionalText).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_promotionalText).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_promotionalText).field_0x18 = uVar5;
-  *(undefined8 *)&param_13->field_0x10 = 0;
-  *(undefined8 *)&param_13->field_0x18 = 7;
-  *(undefined2 *)param_13 = 0;
+  *(undefined8 *)&promotionalText->field_0x10 = 0;
+  *(undefined8 *)&promotionalText->field_0x18 = 7;
+  *(undefined2 *)promotionalText = 0;
   *(undefined8 *)&(this->m_signedOffer).field_0x10 = 0;
   *(undefined8 *)&(this->m_signedOffer).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_14->field_0x8;
-  uVar4 = *(undefined8 *)&param_14->field_0x10;
-  uVar5 = *(undefined8 *)&param_14->field_0x18;
-  *(undefined8 *)&this->m_signedOffer = *(undefined8 *)param_14;
+  uVar3 = *(undefined8 *)&signedOffer->field_0x8;
+  uVar4 = *(undefined8 *)&signedOffer->field_0x10;
+  uVar5 = *(undefined8 *)&signedOffer->field_0x18;
+  *(undefined8 *)&this->m_signedOffer = *(undefined8 *)signedOffer;
   *(undefined8 *)&(this->m_signedOffer).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_signedOffer).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_signedOffer).field_0x18 = uVar5;
-  *(undefined8 *)&param_14->field_0x10 = 0;
-  *(undefined8 *)&param_14->field_0x18 = 7;
-  *(undefined2 *)param_14 = 0;
+  *(undefined8 *)&signedOffer->field_0x10 = 0;
+  *(undefined8 *)&signedOffer->field_0x18 = 7;
+  *(undefined2 *)signedOffer = 0;
   *(undefined8 *)&(this->m_offerId).field_0x10 = 0;
   *(undefined8 *)&(this->m_offerId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_15->field_0x8;
-  uVar4 = *(undefined8 *)&param_15->field_0x10;
-  uVar5 = *(undefined8 *)&param_15->field_0x18;
-  *(undefined8 *)&this->m_offerId = *(undefined8 *)param_15;
+  uVar3 = *(undefined8 *)&offerId->field_0x8;
+  uVar4 = *(undefined8 *)&offerId->field_0x10;
+  uVar5 = *(undefined8 *)&offerId->field_0x18;
+  *(undefined8 *)&this->m_offerId = *(undefined8 *)offerId;
   *(undefined8 *)&(this->m_offerId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_offerId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_offerId).field_0x18 = uVar5;
-  *(undefined8 *)&param_15->field_0x10 = 0;
-  *(undefined8 *)&param_15->field_0x18 = 7;
-  *(undefined2 *)param_15 = 0;
+  *(undefined8 *)&offerId->field_0x10 = 0;
+  *(undefined8 *)&offerId->field_0x18 = 7;
+  *(undefined2 *)offerId = 0;
   *(undefined8 *)&(this->m_offerDisplayDataJson).field_0x10 = 0;
   *(undefined8 *)&(this->m_offerDisplayDataJson).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_16->field_0x8;
-  uVar4 = *(undefined8 *)&param_16->field_0x10;
-  uVar5 = *(undefined8 *)&param_16->field_0x18;
-  *(undefined8 *)&this->m_offerDisplayDataJson = *(undefined8 *)param_16;
+  uVar3 = *(undefined8 *)&offerDisplayDataJson->field_0x8;
+  uVar4 = *(undefined8 *)&offerDisplayDataJson->field_0x10;
+  uVar5 = *(undefined8 *)&offerDisplayDataJson->field_0x18;
+  *(undefined8 *)&this->m_offerDisplayDataJson = *(undefined8 *)offerDisplayDataJson;
   *(undefined8 *)&(this->m_offerDisplayDataJson).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_offerDisplayDataJson).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_offerDisplayDataJson).field_0x18 = uVar5;
-  *(undefined8 *)&param_16->field_0x10 = 0;
-  *(undefined8 *)&param_16->field_0x18 = 7;
-  *(undefined2 *)param_16 = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  *(undefined8 *)&offerDisplayDataJson->field_0x10 = 0;
+  *(undefined8 *)&offerDisplayDataJson->field_0x18 = 7;
+  *(undefined2 *)offerDisplayDataJson = 0;
+  if (7 < *(ulonglong *)&contentId->field_0x18) {
+    pvVar1 = *(void **)contentId;
+    lVar2 = *(ulonglong *)&contentId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -351,15 +357,15 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&contentId->field_0x10 = 0;
+  *(undefined8 *)&contentId->field_0x18 = 7;
+  *(undefined2 *)contentId = 0;
   std::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-  ::_Tidy(param_2);
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    pvVar1 = *(void **)param_3;
-    lVar2 = *(ulonglong *)&param_3->field_0x18 * 2;
+  ::_Tidy(acceptablePaymentInstrumentTypes);
+  if (7 < *(ulonglong *)&availabilityTitle->field_0x18) {
+    pvVar1 = *(void **)availabilityTitle;
+    lVar2 = *(ulonglong *)&availabilityTitle->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -369,12 +375,12 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined2 *)param_3 = 0;
-  if (7 < *(ulonglong *)&param_4->field_0x18) {
-    pvVar1 = *(void **)param_4;
-    lVar2 = *(ulonglong *)&param_4->field_0x18 * 2;
+  *(undefined8 *)&availabilityTitle->field_0x18 = 7;
+  *(undefined8 *)&availabilityTitle->field_0x10 = 0;
+  *(undefined2 *)availabilityTitle = 0;
+  if (7 < *(ulonglong *)&availabilityDescription->field_0x18) {
+    pvVar1 = *(void **)availabilityDescription;
+    lVar2 = *(ulonglong *)&availabilityDescription->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -384,12 +390,12 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
-  if (7 < *(ulonglong *)&param_5->field_0x18) {
-    pvVar1 = *(void **)param_5;
-    lVar2 = *(ulonglong *)&param_5->field_0x18 * 2;
+  *(undefined8 *)&availabilityDescription->field_0x10 = 0;
+  *(undefined8 *)&availabilityDescription->field_0x18 = 7;
+  *(undefined2 *)availabilityDescription = 0;
+  if (7 < *(ulonglong *)&currencyCode->field_0x18) {
+    pvVar1 = *(void **)currencyCode;
+    lVar2 = *(ulonglong *)&currencyCode->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -399,12 +405,12 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined2 *)param_5 = 0;
-  if (7 < *(ulonglong *)&param_6->field_0x18) {
-    pvVar1 = *(void **)param_6;
-    lVar2 = *(ulonglong *)&param_6->field_0x18 * 2;
+  *(undefined8 *)&currencyCode->field_0x18 = 7;
+  *(undefined8 *)&currencyCode->field_0x10 = 0;
+  *(undefined2 *)currencyCode = 0;
+  if (7 < *(ulonglong *)&displayPrice->field_0x18) {
+    pvVar1 = *(void **)displayPrice;
+    lVar2 = *(ulonglong *)&displayPrice->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -414,12 +420,12 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_6->field_0x10 = 0;
-  *(undefined8 *)&param_6->field_0x18 = 7;
-  *(undefined2 *)param_6 = 0;
-  if (7 < *(ulonglong *)&param_7->field_0x18) {
-    pvVar1 = *(void **)param_7;
-    lVar2 = *(ulonglong *)&param_7->field_0x18 * 2;
+  *(undefined8 *)&displayPrice->field_0x10 = 0;
+  *(undefined8 *)&displayPrice->field_0x18 = 7;
+  *(undefined2 *)displayPrice = 0;
+  if (7 < *(ulonglong *)&displayListPrice->field_0x18) {
+    pvVar1 = *(void **)displayListPrice;
+    lVar2 = *(ulonglong *)&displayListPrice->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -429,12 +435,12 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_7->field_0x10 = 0;
-  *(undefined8 *)&param_7->field_0x18 = 7;
-  *(undefined2 *)param_7 = 0;
-  if (7 < *(ulonglong *)&param_8->field_0x18) {
-    pvVar1 = *(void **)param_8;
-    lVar2 = *(ulonglong *)&param_8->field_0x18 * 2;
+  *(undefined8 *)&displayListPrice->field_0x10 = 0;
+  *(undefined8 *)&displayListPrice->field_0x18 = 7;
+  *(undefined2 *)displayListPrice = 0;
+  if (7 < *(ulonglong *)&distributionType->field_0x18) {
+    pvVar1 = *(void **)distributionType;
+    lVar2 = *(ulonglong *)&distributionType->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -444,12 +450,12 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_8->field_0x10 = 0;
-  *(undefined8 *)&param_8->field_0x18 = 7;
-  *(undefined2 *)param_8 = 0;
-  if (7 < *(ulonglong *)&param_13->field_0x18) {
-    pvVar1 = *(void **)param_13;
-    lVar2 = *(ulonglong *)&param_13->field_0x18 * 2;
+  *(undefined8 *)&distributionType->field_0x10 = 0;
+  *(undefined8 *)&distributionType->field_0x18 = 7;
+  *(undefined2 *)distributionType = 0;
+  if (7 < *(ulonglong *)&promotionalText->field_0x18) {
+    pvVar1 = *(void **)promotionalText;
+    lVar2 = *(ulonglong *)&promotionalText->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -459,12 +465,12 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_13->field_0x10 = 0;
-  *(undefined8 *)&param_13->field_0x18 = 7;
-  *(undefined2 *)param_13 = 0;
-  if (7 < *(ulonglong *)&param_14->field_0x18) {
-    pvVar1 = *(void **)param_14;
-    lVar2 = *(ulonglong *)&param_14->field_0x18 * 2;
+  *(undefined8 *)&promotionalText->field_0x10 = 0;
+  *(undefined8 *)&promotionalText->field_0x18 = 7;
+  *(undefined2 *)promotionalText = 0;
+  if (7 < *(ulonglong *)&signedOffer->field_0x18) {
+    pvVar1 = *(void **)signedOffer;
+    lVar2 = *(ulonglong *)&signedOffer->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -474,12 +480,12 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_14->field_0x10 = 0;
-  *(undefined8 *)&param_14->field_0x18 = 7;
-  *(undefined2 *)param_14 = 0;
-  if (7 < *(ulonglong *)&param_15->field_0x18) {
-    pvVar1 = *(void **)param_15;
-    lVar2 = *(ulonglong *)&param_15->field_0x18 * 2;
+  *(undefined8 *)&signedOffer->field_0x10 = 0;
+  *(undefined8 *)&signedOffer->field_0x18 = 7;
+  *(undefined2 *)signedOffer = 0;
+  if (7 < *(ulonglong *)&offerId->field_0x18) {
+    pvVar1 = *(void **)offerId;
+    lVar2 = *(ulonglong *)&offerId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -489,12 +495,12 @@ xbox::services::marketplace::catalog_item_availability::catalog_item_availabilit
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_15->field_0x10 = 0;
-  *(undefined8 *)&param_15->field_0x18 = 7;
-  *(undefined2 *)param_15 = 0;
-  if (7 < *(ulonglong *)&param_16->field_0x18) {
-    pvVar1 = *(void **)param_16;
-    lVar2 = *(ulonglong *)&param_16->field_0x18 * 2;
+  *(undefined8 *)&offerId->field_0x10 = 0;
+  *(undefined8 *)&offerId->field_0x18 = 7;
+  *(undefined2 *)offerId = 0;
+  if (7 < *(ulonglong *)&offerDisplayDataJson->field_0x18) {
+    pvVar1 = *(void **)offerDisplayDataJson;
+    lVar2 = *(ulonglong *)&offerDisplayDataJson->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -508,9 +514,9 @@ LAB_1434adef2:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_16->field_0x10 = 0;
-  *(undefined8 *)&param_16->field_0x18 = 7;
-  *(undefined2 *)param_16 = 0;
+  *(undefined8 *)&offerDisplayDataJson->field_0x10 = 0;
+  *(undefined8 *)&offerDisplayDataJson->field_0x18 = 7;
+  *(undefined2 *)offerDisplayDataJson = 0;
   return this;
 }
 
@@ -700,23 +706,23 @@ xbox::services::marketplace::catalog_item_availability::_Deserialize
 
 {
   void *pvVar1;
-  bool bVar2;
-  value_type vVar3;
-  int iVar4;
-  uint uVar5;
-  error_category *peVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar8;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar9;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar10;
+  bool isPurchasable;
+  value_type vVar2;
+  int iVar3;
+  uint consumableQuantity;
+  error_category *peVar4;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *availabilityDescription;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *availabilityTitle;
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-  *pvVar11;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar12;
-  catalog_item_availability *pcVar13;
-  void *pvVar14;
-  ulonglong uVar15;
-  double dVar16;
-  double dVar17;
+  *acceptablePaymentInstrumentTypes;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *contentId;
+  catalog_item_availability *pcVar7;
+  void *pvVar8;
+  ulonglong uVar9;
+  double price;
+  double dVar10;
   undefined1 auStackY_9a8 [32];
   undefined1 local_918 [20];
   uint uStack_904;
@@ -792,8 +798,8 @@ xbox::services::marketplace::catalog_item_availability::_Deserialize
   local_8d0 = __return_storage_ptr__;
   local_8c8 = param_1;
   local_898 = __return_storage_ptr__;
-  vVar3 = web::json::value::type(param_1);
-  if (vVar3 == Null) {
+  vVar2 = web::json::value::type(param_1);
+  if (vVar2 == Null) {
     *(undefined8 *)&(__return_storage_ptr__->m_payload).m_contentId.field_0x10 = 0;
     *(undefined8 *)&(__return_storage_ptr__->m_payload).m_contentId.field_0x18 = 7;
     *(undefined2 *)&(__return_storage_ptr__->m_payload).m_contentId = 0;
@@ -838,21 +844,21 @@ xbox::services::marketplace::catalog_item_availability::_Deserialize
     *(undefined2 *)&(__return_storage_ptr__->m_payload).m_offerDisplayDataJson = 0;
     (__return_storage_ptr__->m_errorCode)._Myval = 0;
     (__return_storage_ptr__->m_errorCode)._Mycat = (error_category *)0x0;
-    peVar6 = (error_category *)xbox_services_error_code_category();
+    peVar4 = (error_category *)xbox_services_error_code_category();
     *(ulonglong *)&__return_storage_ptr__->m_errorCode = (ulonglong)uStack_904 << 0x20;
-    (__return_storage_ptr__->m_errorCode)._Mycat = peVar6;
+    (__return_storage_ptr__->m_errorCode)._Mycat = peVar4;
     *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x10 = 0;
     *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x18 = 0xf;
     *(undefined1 *)&__return_storage_ptr__->m_errorMessage = 0;
   }
   else {
     local_918._16_4_ = 0;
-    iVar4 = std::_Execute_once((once_flag *)
+    iVar3 = std::_Execute_once((once_flag *)
                                &`class_std::_System_error_category&___ptr64___cdecl_std::_Immortalize<std::_System_error_category>(void)'
                                 ::__l2::_Flag,std::_Immortalize_impl<std::_System_error_category>,
                                &`class_std::_System_error_category&___ptr64___cdecl_std::_Immortalize<std::_System_error_category>(void)'
                                 ::__l2::_Storage);
-    if (iVar4 == 0) {
+    if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       terminate();
     }
@@ -866,24 +872,24 @@ xbox::services::marketplace::catalog_item_availability::_Deserialize
                (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)param_1,
                (error_code *)&local_508,(bool)((char)local_918 + '\x10'));
     if (7 < (ulonglong)local_508._24_8_) {
-      uVar15 = local_508._24_8_ * 2 + 2;
+      uVar9 = local_508._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_508._2_6_,local_508._0_2_);
-      pvVar14 = pvVar1;
-      if (0xfff < uVar15) {
-        uVar15 = local_508._24_8_ * 2 + 0x29;
-        pvVar14 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+      pvVar8 = pvVar1;
+      if (0xfff < uVar9) {
+        uVar9 = local_508._24_8_ * 2 + 0x29;
+        pvVar8 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar14,uVar15);
+      ::operator_delete(pvVar8,uVar9);
     }
     local_508._16_8_ = 0;
     local_508._24_8_ = 7;
     local_508._0_2_ = 0;
-    vVar3 = web::json::value::type(local_8f8);
-    if (vVar3 == Null) {
+    vVar2 = web::json::value::type(local_8f8);
+    if (vVar2 == Null) {
       local_8d8 = &local_818;
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(&local_4e8,L"");
@@ -895,13 +901,13 @@ xbox::services::marketplace::catalog_item_availability::_Deserialize
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                 (&local_528,L"ContentId");
-      pbVar7 = utils::extract_json_string
+      pbVar5 = utils::extract_json_string
                          (&local_818,param_1,&local_4c8,(error_code *)(local_918 + 0x10),false,
                           &local_4e8);
-      pbVar8 = utils::extract_json_string
+      pbVar6 = utils::extract_json_string
                          (&local_838,param_1,&local_528,(error_code *)(local_918 + 0x10),true,
                           &local_4a8);
-      catalog_item_availability(&local_208,pbVar8,pbVar7);
+      catalog_item_availability(&local_208,pbVar6,pbVar5);
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       ~basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(&local_528);
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
@@ -917,10 +923,10 @@ xbox::services::marketplace::catalog_item_availability::_Deserialize
       local_8e8._4_4_ = uStack_904;
       local_8e8._0_4_ = local_918._16_4_;
       p_Stack_8e0 = p_Stack_900;
-      pcVar13 = catalog_item_availability(&local_6c0,&local_208);
+      pcVar7 = catalog_item_availability(&local_6c0,&local_208);
       xbox_live_result<xbox::services::marketplace::catalog_item_availability>::
       xbox_live_result<xbox::services::marketplace::catalog_item_availability>
-                (__return_storage_ptr__,pcVar13,(error_code *)&local_8e8,
+                (__return_storage_ptr__,pcVar7,(error_code *)&local_8e8,
                  (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)&local_528);
       ~catalog_item_availability(&local_208);
       if (local_8f8[0].m_value !=
@@ -1027,426 +1033,431 @@ xbox::services::marketplace::catalog_item_availability::_Deserialize
                   utils::extract_json_string
                             (&local_760,(value *)local_918,&local_488,
                              (error_code *)(local_918 + 0x10),false,&local_468);
-      pbVar7 = utils::extract_json_string
+      pbVar5 = utils::extract_json_string
                          (&local_740,(value *)local_918,&local_248,(error_code *)(local_918 + 0x10),
                           false,&local_228);
-      pbVar8 = utils::extract_json_string
+      pbVar6 = utils::extract_json_string
                          (&local_720,(value *)local_918,&local_288,(error_code *)(local_918 + 0x10),
                           false,&local_268);
-      pbVar9 = utils::extract_json_string
-                         (&local_700,(value *)local_918,&local_2c8,(error_code *)(local_918 + 0x10),
-                          false,&local_2a8);
-      pbVar10 = utils::extract_json_string
-                          (&local_838,(value *)local_918,&local_348,(error_code *)(local_918 + 0x10)
-                           ,false,&local_368);
-      pvVar11 = utils::
-                extract_json_vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_(__cdecl*)(web::json::value_const_&)>
-                          (&local_7f8,utils::json_string_extractor,(value *)local_918,&local_328,
-                           (error_code *)(local_918 + 0x10),false);
-      pbVar12 = utils::extract_json_string(&local_818,local_8c8,&local_2e8,true,&local_308);
-      uVar5 = utils::extract_json_int
-                        ((value *)local_918,&local_3a8,(error_code *)(local_918 + 0x10),false,0);
-      dVar17 = 0.0;
-      dVar16 = utils::extract_json_double
-                         ((value *)local_918,&local_3c8,(error_code *)(local_918 + 0x10),false,0.0);
-      dVar17 = utils::extract_json_double
+      availabilityDescription =
+           utils::extract_json_string
+                     (&local_700,(value *)local_918,&local_2c8,(error_code *)(local_918 + 0x10),
+                      false,&local_2a8);
+      availabilityTitle =
+           utils::extract_json_string
+                     (&local_838,(value *)local_918,&local_348,(error_code *)(local_918 + 0x10),
+                      false,&local_368);
+      acceptablePaymentInstrumentTypes =
+           utils::
+           extract_json_vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_(__cdecl*)(web::json::value_const_&)>
+                     (&local_7f8,utils::json_string_extractor,(value *)local_918,&local_328,
+                      (error_code *)(local_918 + 0x10),false);
+      contentId = utils::extract_json_string(&local_818,local_8c8,&local_2e8,true,&local_308);
+      consumableQuantity =
+           utils::extract_json_int
+                     ((value *)local_918,&local_3a8,(error_code *)(local_918 + 0x10),false,0);
+      dVar10 = 0.0;
+      price = utils::extract_json_double
+                        ((value *)local_918,&local_3c8,(error_code *)(local_918 + 0x10),false,0.0);
+      dVar10 = utils::extract_json_double
                          ((value *)local_918,&local_3e8,(error_code *)(local_918 + 0x10),false,
-                          dVar17);
-      bVar2 = utils::extract_json_bool
-                        ((value *)local_918,&local_408,(error_code *)(local_918 + 0x10),false,false)
-      ;
+                          dVar10);
+      isPurchasable =
+           utils::extract_json_bool
+                     ((value *)local_918,&local_408,(error_code *)(local_918 + 0x10),false,false);
       catalog_item_availability
-                (&local_208,pbVar12,pvVar11,pbVar10,pbVar9,pbVar8,pbVar7,
+                (&local_208,contentId,acceptablePaymentInstrumentTypes,availabilityTitle,
+                 availabilityDescription,pbVar6,pbVar5,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 local_8d0,local_8a0,bVar2,dVar17,dVar16,uVar5,local_8a8,local_8b0,local_8b8,
-                 local_8c0);
+                 local_8d0,local_8a0,isPurchasable,dVar10,price,consumableQuantity,local_8a8,
+                 local_8b0,local_8b8,local_8c0);
       if (7 < (ulonglong)local_2e8._24_8_) {
-        uVar15 = local_2e8._24_8_ * 2 + 2;
+        uVar9 = local_2e8._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_2e8._2_6_,local_2e8._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_2e8._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_2e8._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_2e8._16_8_ = 0;
       local_2e8._24_8_ = 7;
       local_2e8._0_2_ = 0;
       if (7 < (ulonglong)local_308._24_8_) {
-        uVar15 = local_308._24_8_ * 2 + 2;
+        uVar9 = local_308._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_308._2_6_,local_308._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_308._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_308._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_308._16_8_ = 0;
       local_308._24_8_ = 7;
       local_308._0_2_ = 0;
       if (7 < (ulonglong)local_328._24_8_) {
-        uVar15 = local_328._24_8_ * 2 + 2;
+        uVar9 = local_328._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_328._2_6_,local_328._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_328._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_328._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_328._16_8_ = 0;
       local_328._24_8_ = 7;
       local_328._0_2_ = 0;
       if (7 < (ulonglong)local_348._24_8_) {
-        uVar15 = local_348._24_8_ * 2 + 2;
+        uVar9 = local_348._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_348._2_6_,local_348._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_348._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_348._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_348._16_8_ = 0;
       local_348._24_8_ = 7;
       local_348._0_2_ = 0;
       if (7 < (ulonglong)local_368._24_8_) {
-        uVar15 = local_368._24_8_ * 2 + 2;
+        uVar9 = local_368._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_368._2_6_,local_368._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_368._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_368._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_368._16_8_ = 0;
       local_368._24_8_ = 7;
       local_368._0_2_ = 0;
       if (7 < (ulonglong)local_2c8._24_8_) {
-        uVar15 = local_2c8._24_8_ * 2 + 2;
+        uVar9 = local_2c8._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_2c8._2_6_,local_2c8._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_2c8._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_2c8._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_2c8._16_8_ = 0;
       local_2c8._24_8_ = 7;
       local_2c8._0_2_ = 0;
       if (7 < (ulonglong)local_2a8._24_8_) {
-        uVar15 = local_2a8._24_8_ * 2 + 2;
+        uVar9 = local_2a8._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_2a8._2_6_,local_2a8._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_2a8._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_2a8._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_2a8._16_8_ = 0;
       local_2a8._24_8_ = 7;
       local_2a8._0_2_ = 0;
       if (7 < (ulonglong)local_288._24_8_) {
-        uVar15 = local_288._24_8_ * 2 + 2;
+        uVar9 = local_288._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_288._2_6_,local_288._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_288._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_288._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_288._16_8_ = 0;
       local_288._24_8_ = 7;
       local_288._0_2_ = 0;
       if (7 < (ulonglong)local_268._24_8_) {
-        uVar15 = local_268._24_8_ * 2 + 2;
+        uVar9 = local_268._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_268._2_6_,local_268._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_268._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_268._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_268._16_8_ = 0;
       local_268._24_8_ = 7;
       local_268._0_2_ = 0;
       if (7 < (ulonglong)local_248._24_8_) {
-        uVar15 = local_248._24_8_ * 2 + 2;
+        uVar9 = local_248._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_248._2_6_,local_248._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_248._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_248._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_248._16_8_ = 0;
       local_248._24_8_ = 7;
       local_248._0_2_ = 0;
       if (7 < (ulonglong)local_228._24_8_) {
-        uVar15 = local_228._24_8_ * 2 + 2;
+        uVar9 = local_228._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_228._2_6_,local_228._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_228._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_228._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_228._16_8_ = 0;
       local_228._24_8_ = 7;
       local_228._0_2_ = 0;
       if (7 < (ulonglong)local_488._24_8_) {
-        uVar15 = local_488._24_8_ * 2 + 2;
+        uVar9 = local_488._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_488._2_6_,local_488._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_488._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_488._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_488._16_8_ = 0;
       local_488._24_8_ = 7;
       local_488._0_2_ = 0;
       if (7 < (ulonglong)local_468._24_8_) {
-        uVar15 = local_468._24_8_ * 2 + 2;
+        uVar9 = local_468._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_468._2_6_,local_468._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_468._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_468._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_468._16_8_ = 0;
       local_468._24_8_ = 7;
       local_468._0_2_ = 0;
       if (7 < (ulonglong)local_448._24_8_) {
-        uVar15 = local_448._24_8_ * 2 + 2;
+        uVar9 = local_448._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_448._2_6_,local_448._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_448._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_448._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_448._16_8_ = 0;
       local_448._24_8_ = 7;
       local_448._0_2_ = 0;
       if (7 < (ulonglong)local_428._24_8_) {
-        uVar15 = local_428._24_8_ * 2 + 2;
+        uVar9 = local_428._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_428._2_6_,local_428._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_428._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_428._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_428._16_8_ = 0;
       local_428._24_8_ = 7;
       local_428._0_2_ = 0;
       if (7 < (ulonglong)local_408._24_8_) {
-        uVar15 = local_408._24_8_ * 2 + 2;
+        uVar9 = local_408._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_408._2_6_,local_408._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_408._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_408._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_408._16_8_ = 0;
       local_408._24_8_ = 7;
       local_408._0_2_ = 0;
       if (7 < (ulonglong)local_3e8._24_8_) {
-        uVar15 = local_3e8._24_8_ * 2 + 2;
+        uVar9 = local_3e8._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_3e8._2_6_,local_3e8._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_3e8._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_3e8._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_3e8._16_8_ = 0;
       local_3e8._24_8_ = 7;
       local_3e8._0_2_ = 0;
       if (7 < (ulonglong)local_3c8._24_8_) {
-        uVar15 = local_3c8._24_8_ * 2 + 2;
+        uVar9 = local_3c8._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_3c8._2_6_,local_3c8._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_3c8._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_3c8._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_3c8._16_8_ = 0;
       local_3c8._24_8_ = 7;
       local_3c8._0_2_ = 0;
       if (7 < (ulonglong)local_3a8._24_8_) {
-        uVar15 = local_3a8._24_8_ * 2 + 2;
+        uVar9 = local_3a8._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_3a8._2_6_,local_3a8._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_3a8._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_3a8._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_3a8._16_8_ = 0;
       local_3a8._24_8_ = 7;
       local_3a8._0_2_ = 0;
       if (7 < (ulonglong)local_388._24_8_) {
-        uVar15 = local_388._24_8_ * 2 + 2;
+        uVar9 = local_388._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_388._2_6_,local_388._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_388._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_388._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_388._16_8_ = 0;
       local_388._24_8_ = 7;
       local_388._0_2_ = 0;
       if (7 < (ulonglong)local_4e8._24_8_) {
-        uVar15 = local_4e8._24_8_ * 2 + 2;
+        uVar9 = local_4e8._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_4e8._2_6_,local_4e8._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_4e8._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_4e8._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_4e8._16_8_ = 0;
       local_4e8._24_8_ = 7;
       local_4e8._0_2_ = 0;
       if (7 < (ulonglong)local_4c8._24_8_) {
-        uVar15 = local_4c8._24_8_ * 2 + 2;
+        uVar9 = local_4c8._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_4c8._2_6_,local_4c8._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_4c8._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_4c8._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_4c8._16_8_ = 0;
       local_4c8._24_8_ = 7;
       local_4c8._0_2_ = 0;
       if (7 < (ulonglong)local_4a8._24_8_) {
-        uVar15 = local_4a8._24_8_ * 2 + 2;
+        uVar9 = local_4a8._24_8_ * 2 + 2;
         pvVar1 = (void *)CONCAT62(local_4a8._2_6_,local_4a8._0_2_);
-        pvVar14 = pvVar1;
-        if (0xfff < uVar15) {
-          uVar15 = local_4a8._24_8_ * 2 + 0x29;
-          pvVar14 = *(void **)((longlong)pvVar1 + -8);
-          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar14))) {
+        pvVar8 = pvVar1;
+        if (0xfff < uVar9) {
+          uVar9 = local_4a8._24_8_ * 2 + 0x29;
+          pvVar8 = *(void **)((longlong)pvVar1 + -8);
+          if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar14,uVar15);
+        ::operator_delete(pvVar8,uVar9);
       }
       local_4a8._16_8_ = 0;
       local_4a8._24_8_ = 7;
@@ -1471,11 +1482,11 @@ xbox::services::marketplace::catalog_item_availability::_Deserialize
       local_8e8._4_4_ = uStack_904;
       local_8e8._0_4_ = local_918._16_4_;
       p_Stack_8e0 = p_Stack_900;
-      pcVar13 = catalog_item_availability(&local_6c0,&local_208);
+      pcVar7 = catalog_item_availability(&local_6c0,&local_208);
       __return_storage_ptr__ = local_898;
       xbox_live_result<xbox::services::marketplace::catalog_item_availability>::
       xbox_live_result<xbox::services::marketplace::catalog_item_availability>
-                (local_898,pcVar13,(error_code *)&local_8e8,
+                (local_898,pcVar7,(error_code *)&local_8e8,
                  (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)&local_528);
       ~catalog_item_availability(&local_208);
       if ((unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)
@@ -1564,8 +1575,8 @@ xbox_live_result<xbox::services::marketplace::catalog_item_availability> * __thi
 xbox::services::xbox_live_result<xbox::services::marketplace::catalog_item_availability>::
 xbox_live_result<xbox::services::marketplace::catalog_item_availability>
           (xbox_live_result<xbox::services::marketplace::catalog_item_availability> *this,
-          catalog_item_availability *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          catalog_item_availability *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -1575,46 +1586,46 @@ xbox_live_result<xbox::services::marketplace::catalog_item_availability>
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   
-  marketplace::catalog_item_availability::catalog_item_availability(&this->m_payload,param_1);
-  uVar7 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  (this->m_errorCode)._Myval = param_2->_Myval;
+  marketplace::catalog_item_availability::catalog_item_availability(&this->m_payload,payload);
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  marketplace::catalog_item_availability::~catalog_item_availability(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  marketplace::catalog_item_availability::~catalog_item_availability(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar9 = uVar1 + 1;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      uVar9 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

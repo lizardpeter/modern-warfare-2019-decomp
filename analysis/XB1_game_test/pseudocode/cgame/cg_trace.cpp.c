@@ -34,17 +34,17 @@ CgPlayerTraceInfo * __thiscall CgPlayerTraceInfo::CgPlayerTraceInfo(CgPlayerTrac
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgPlayerTraceInfo * __cdecl CgPlayerTraceInfo::GetPlayerTraceInfo(LocalClientNum_t param_1)
+CgPlayerTraceInfo * __cdecl CgPlayerTraceInfo::GetPlayerTraceInfo(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trace.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return g_cgPlayerTraceInfo + (int)param_1;
+  return g_cgPlayerTraceInfo + (int)localClientNum;
 }
 
 
@@ -78,12 +78,12 @@ CgPlayerTraceInfo * __cdecl CgPlayerTraceInfo::GetPlayerTraceInfo(LocalClientNum
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CgPlayerTraceInfo::Init(LocalClientNum_t param_1)
+void __cdecl CgPlayerTraceInfo::Init(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -91,7 +91,7 @@ void __cdecl CgPlayerTraceInfo::Init(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -105,13 +105,13 @@ void __cdecl CgPlayerTraceInfo::Init(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar1 = cg_t::ms_cgArray[(int)param_1];
+  pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
   if (pcVar1 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trace.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trace.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -119,11 +119,11 @@ void __cdecl CgPlayerTraceInfo::Init(LocalClientNum_t param_1)
                       );
   }
   BgPlayerTraceInfo::SetPlayerInfo
-            ((BgPlayerTraceInfo *)(g_cgPlayerTraceInfo + (int)param_1),param_1,
+            ((BgPlayerTraceInfo *)(g_cgPlayerTraceInfo + (int)localClientNum),localClientNum,
              &pcVar1->predictedPlayerState,(BgHandler *)&pcVar1->m_bgHandler);
   BgTraceBase::ResetBaseInfo
-            ((BgTraceBase *)&g_cgPlayerTraceInfo[(int)param_1]._padding_,
-             param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,0x2014011,
+            ((BgTraceBase *)&g_cgPlayerTraceInfo[(int)localClientNum]._padding_,
+             localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,0x2014011,
              (pcVar1->predictedPlayerState).clientNum);
   return;
 }
@@ -166,17 +166,17 @@ BG_PMove_Cage * __thiscall CgPlayerTraceInfo::GetCage(CgPlayerTraceInfo *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgPlayerTraceInfo::ClearCage(LocalClientNum_t param_1)
+void __cdecl CgPlayerTraceInfo::ClearCage(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trace.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  BgPlayerTraceInfo::ClearCage(&g_cgPlayerTraceInfo[(int)param_1].m_cage);
+  BgPlayerTraceInfo::ClearCage(&g_cgPlayerTraceInfo[(int)localClientNum].m_cage);
   return;
 }
 
@@ -186,14 +186,13 @@ void __cdecl CgPlayerTraceInfo::ClearCage(LocalClientNum_t param_1)
 // ptradd PTRADD 151235770 -1 4
 // ptradd PTRADD 151235770 -1 4
 
-int __cdecl CG_MoverSortCompare(void *param_1,void *param_2)
+int __cdecl CG_MoverSortCompare(void *f1,void *f2)
 
 {
   int iVar1;
   
   iVar1 = 1;
-  if (g_cgAntilagSortDistanceBuffer[*(int *)param_1] <
-      g_cgAntilagSortDistanceBuffer[*(int *)param_2]) {
+  if (g_cgAntilagSortDistanceBuffer[*(int *)f1] < g_cgAntilagSortDistanceBuffer[*(int *)f2]) {
     iVar1 = -1;
   }
   return iVar1;
@@ -204,21 +203,21 @@ int __cdecl CG_MoverSortCompare(void *param_1,void *param_2)
 // global g_cgAntilagSortDistanceBuffer unique:100000a3 HighGlobal float * (8)
 
 void __thiscall
-CgPlayerTraceInfo::SortMoverList(CgPlayerTraceInfo *this,int param_1,int *param_2,float *param_3)
+CgPlayerTraceInfo::SortMoverList(CgPlayerTraceInfo *this,int count,int *indexList,float *distList)
 
 {
-  if (param_2 == (int *)0x0) {
+  if (indexList == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trace.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(indexList)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (distList == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trace.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"(distList)","%s");
   }
-  g_cgAntilagSortDistanceBuffer = param_3;
-  qsort(param_2,(longlong)param_1,4,CG_MoverSortCompare);
+  g_cgAntilagSortDistanceBuffer = distList;
+  qsort(indexList,(longlong)count,4,CG_MoverSortCompare);
   g_cgAntilagSortDistanceBuffer = (float *)0x0;
   return;
 }

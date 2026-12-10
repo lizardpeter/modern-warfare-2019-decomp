@@ -4,11 +4,11 @@
 
 void __cdecl
 _eh_vector_constructor_iterator_
-          (void *param_1,ulong64 param_2,int param_3,_func___cdecl_void_void_ptr *param_4,
-          _func___cdecl_void_void_ptr *param_5)
+          (void *ptr,ulong64 size,int count,_func___cdecl_void_void_ptr *constructor,
+          _func___cdecl_void_void_ptr *destructor)
 
 {
-  _eh_vector_constructor_iterator_(param_1,param_2,(longlong)param_3,param_4,param_5);
+  _eh_vector_constructor_iterator_(ptr,size,(longlong)count,constructor,destructor);
   return;
 }
 
@@ -17,13 +17,13 @@ _eh_vector_constructor_iterator_
 
 void __cdecl
 _eh_vector_constructor_iterator_
-          (void *param_1,ulong64 param_2,ulong64 param_3,_func___cdecl_void_void_ptr *param_4,
-          _func___cdecl_void_void_ptr *param_5)
+          (void *ptr,ulong64 size,ulong64 count,_func___cdecl_void_void_ptr *constructor,
+          _func___cdecl_void_void_ptr *destructor)
 
 {
   ulong64 uVar1;
   
-  for (uVar1 = 0; uVar1 != param_3; uVar1 = uVar1 + 1) {
+  for (uVar1 = 0; uVar1 != count; uVar1 = uVar1 + 1) {
     _guard_dispatch_icall_nop();
   }
   return;

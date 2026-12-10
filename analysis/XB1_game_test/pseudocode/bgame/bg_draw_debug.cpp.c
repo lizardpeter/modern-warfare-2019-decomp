@@ -3,7 +3,7 @@
 // 1402A6500  BG_DrawDebug_PlayerVignetteActive  (bgame/bg_draw_debug.cpp:15)
 // global DCONST_DVARINT_debugVignette 14bb31c50 HighGlobal dvar_t * (8)
 
-bool __cdecl BG_DrawDebug_PlayerVignetteActive(int param_1)
+bool __cdecl BG_DrawDebug_PlayerVignetteActive(int flags)
 
 {
   dvar_t *pdVar1;
@@ -23,7 +23,7 @@ LAB_1402a6576:
     bVar3 = false;
   }
   else {
-    if ((param_1 & 1U) != 0) {
+    if ((flags & 1U) != 0) {
       bVar3 = Sys_IsMainThread();
       pdVar1 = DCONST_DVARINT_debugVignette;
       if (DCONST_DVARINT_debugVignette == (dvar_t *)0x0) {
@@ -80,8 +80,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 BG_DrawDebug_PlayerVignettePrint
-          (playerState_s *param_1,int param_2,char *param_3,uint param_4,bool param_5,int param_6,
-          char *param_7,char *param_8,vec3_t *param_9,vec3_t *param_10)
+          (playerState_s *ps,int client,char *uniqueString,uint flags,bool linked,int time,
+          char *modelName,char *tagName,vec3_t *linkTagOrigin,vec3_t *linkTagAngles)
 
 {
   dvar_t *pdVar1;
@@ -91,22 +91,22 @@ BG_DrawDebug_PlayerVignettePrint
   
   pdVar1 = DCONST_DVARINT_debugVignette;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_598;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_draw_debug.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (uniqueString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_draw_debug.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(uniqueString)","%s");
   }
-  if (param_7 == (char *)0x0) {
+  if (modelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_draw_debug.cpp",0x39,
                        ASSERT_TYPE_ASSERT,"(modelName)","%s");
   }
-  if (param_8 == (char *)0x0) {
+  if (tagName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_draw_debug.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,"(tagName)","%s");
@@ -127,7 +127,7 @@ BG_DrawDebug_PlayerVignettePrint
   Com_sprintf(local_4c8,1000,
               "[Vignette] %s, %s, link %d, time %d, org %.3f %.3f %.3f, ang %.3f %.3f %.3f, lAng %.3f %.3f %.3f, pMod %s, pTag %s, tOrg %.3f %.3f %.3f, tAng %.3f %.3f %.3f\n"
              );
-  if ((param_4 & 2) == 0) {
+  if ((flags & 2) == 0) {
     Com_Printf(0x13,"%s");
   }
   else {

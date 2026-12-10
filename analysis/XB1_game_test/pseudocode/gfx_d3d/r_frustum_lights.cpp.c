@@ -8,7 +8,7 @@
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<GfxCmdBufState_*>(GfxCmdBufState **param_1)
+void __cdecl UNUSED_VAR<GfxCmdBufState_*>(GfxCmdBufState **__formal)
 
 {
   return;
@@ -27,7 +27,7 @@ void __cdecl _dynamic_initializer_for__s_frustumLights__(void)
 
 // 1420C6B40  FrustumGrid_ClusterZFromScreenPos  (gfx_d3d/r_frustum_lights.cpp:175)
 
-uint __cdecl FrustumGrid_ClusterZFromScreenPos(float param_1,vec4_t *param_2)
+uint __cdecl FrustumGrid_ClusterZFromScreenPos(float screenZ,vec4_t *volumetricDepth)
 
 {
   uint uVar1;
@@ -36,17 +36,17 @@ uint __cdecl FrustumGrid_ClusterZFromScreenPos(float param_1,vec4_t *param_2)
   float fVar4;
   float fVar5;
   float fVar6;
+  float max;
   float fVar7;
-  float fVar8;
   
-  fVar4 = (param_1 - 4.0) - param_2->v[0];
-  fVar6 = param_2->v[2];
-  fVar7 = 1.0;
-  fVar8 = fVar4 - param_2->v[1];
-  fVar3 = I_fclamp((param_1 - 4.0) / param_2->v[0],0.0,1.0);
-  fVar4 = I_fclamp(fVar4 / param_2->v[1],0.0,fVar7);
-  fVar5 = I_fclamp(fVar8 / param_2->v[2],0.0,fVar7);
-  fVar6 = I_fclamp((fVar8 - fVar6) / param_2->v[3],0.0,fVar7);
+  fVar4 = (screenZ - 4.0) - volumetricDepth->v[0];
+  fVar6 = volumetricDepth->v[2];
+  max = 1.0;
+  fVar7 = fVar4 - volumetricDepth->v[1];
+  fVar3 = I_fclamp((screenZ - 4.0) / volumetricDepth->v[0],0.0,1.0);
+  fVar4 = I_fclamp(fVar4 / volumetricDepth->v[1],0.0,max);
+  fVar5 = I_fclamp(fVar7 / volumetricDepth->v[2],0.0,max);
+  fVar6 = I_fclamp((fVar7 - fVar6) / volumetricDepth->v[3],0.0,max);
   uVar2 = (uint)(longlong)((fVar6 + fVar4 + fVar3 + fVar5) * 0.25 * 32.0);
   uVar1 = 0x1f;
   if ((int)uVar2 < 0x1f) {
@@ -88,11 +88,11 @@ void __cdecl R_InitFrustumLights(void)
   GfxPackedLightConstants *pGVar8;
   uint *puVar9;
   ushort **ppuVar10;
-  GfxWrappedBuffer *pGVar11;
-  GfxWrappedBuffer *pGVar12;
-  ushort *puVar13;
-  uint **ppuVar14;
-  longlong lVar15;
+  GfxWrappedBuffer *buffer;
+  GfxWrappedBuffer *buffer_00;
+  ushort *puVar11;
+  uint **ppuVar12;
+  longlong lVar13;
   uint6 uStack_46;
   undefined4 uStack_3c;
   
@@ -104,56 +104,56 @@ void __cdecl R_InitFrustumLights(void)
   uVar6 = R_VOL_GetVoxelSizeX((GfxViewInfo *)0x0);
   uVar7 = R_VOL_GetVoxelSizeY((GfxViewInfo *)0x0);
   s_frustumLights.maxClusterCountZ = 0x20;
-  ppuVar14 = s_frustumLights.writeZBinData;
+  ppuVar12 = s_frustumLights.writeZBinData;
   s_frustumLights.maxClusterCountX = ((uVar6 * 4 - 1) + uVar4) / (uVar6 * 4);
-  puVar13 = (ushort *)0x151a9e240;
+  puVar11 = (ushort *)0x151a9e240;
   s_frustumLights.maxClusterCountY = ((uVar7 * 4 - 1) + uVar5) / (uVar7 * 4);
-  pGVar11 = &s_frustumLights.dynamicLightModels[0].vertexBuffer;
-  lVar15 = 2;
-  pGVar12 = s_frustumLights.readZBinBuffers;
+  buffer = &s_frustumLights.dynamicLightModels[0].vertexBuffer;
+  lVar13 = 2;
+  buffer_00 = s_frustumLights.readZBinBuffers;
   ppuVar10 = &s_frustumLights.dynamicLightModels[0].verticesCounts;
   do {
     pGVar8 = PMem_Alloc(0x6000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"frustum lights write");
-    ppuVar14[-2] = (uint *)pGVar8;
+    ppuVar12[-2] = (uint *)pGVar8;
     puVar9 = PMem_Alloc(0x8000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"frustum lights zbin data write");
-    *ppuVar14 = puVar9;
+    *ppuVar12 = puVar9;
     R_CreateGfxWrappedBuffer
-              (pGVar12 + -2,GfxWrappedBuffer_Structured,0x60,0x100,GFX_DATA_FORMAT_R32_UINT,2,
+              (buffer_00 + -2,GfxWrappedBuffer_Structured,0x60,0x100,GFX_DATA_FORMAT_R32_UINT,2,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"frustum lights buffer");
     R_CreateGfxWrappedBuffer
-              (pGVar12,GfxWrappedBuffer_Structured,4,0x2000,GFX_DATA_FORMAT_R32_UINT,2,
+              (buffer_00,GfxWrappedBuffer_Structured,4,0x2000,GFX_DATA_FORMAT_R32_UINT,2,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "frustum lights zbin buffer");
     R_CreateGfxWrappedBuffer
-              (pGVar12 + -6,GfxWrappedBuffer_Raw,0x14,0x100,GFX_DATA_FORMAT_R32_UINT,0x202,
+              (buffer_00 + -6,GfxWrappedBuffer_Raw,0x14,0x100,GFX_DATA_FORMAT_R32_UINT,0x202,
                D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,(uchar **)0x0,(void *)0x0,
                "frustum lights indirect draw buffer tiled");
     R_CreateGfxWrappedBuffer
-              (pGVar12 + -4,GfxWrappedBuffer_Raw,0x14,0x200,GFX_DATA_FORMAT_R32_UINT,0x202,
+              (buffer_00 + -4,GfxWrappedBuffer_Raw,0x14,0x200,GFX_DATA_FORMAT_R32_UINT,0x202,
                D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,(uchar **)0x0,(void *)0x0,
                "frustum lights indirect draw buffer clustered");
     R_CreateGfxWrappedBuffer
-              (pGVar11 + -1,GfxWrappedBuffer_Raw,2,0x10000,GFX_DATA_FORMAT_R32_UINT,0x82,
+              (buffer + -1,GfxWrappedBuffer_Raw,2,0x10000,GFX_DATA_FORMAT_R32_UINT,0x82,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "frustum lights dynamic lights indexBuffer");
     R_CreateGfxWrappedBuffer
-              (pGVar11,GfxWrappedBuffer_Raw,0x10,0x2000,GFX_DATA_FORMAT_R32_UINT,2,
+              (buffer,GfxWrappedBuffer_Raw,0x10,0x2000,GFX_DATA_FORMAT_R32_UINT,2,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "frustum lights dynamic lights vertexBuffer");
-    *ppuVar10 = puVar13;
-    ppuVar10[-1] = puVar13 + -0x20;
-    ppuVar14 = ppuVar14 + 1;
-    pGVar12 = pGVar12 + 1;
-    ppuVar10[-3] = puVar13 + 0x20;
-    pGVar11 = pGVar11 + 4;
-    ppuVar10[-2] = puVar13 + 0x60;
-    ppuVar10[1] = puVar13 + 0xa0;
-    puVar1 = puVar13 + 0x100a0;
-    puVar13 = puVar13 + 0x200c0;
+    *ppuVar10 = puVar11;
+    ppuVar10[-1] = puVar11 + -0x20;
+    ppuVar12 = ppuVar12 + 1;
+    buffer_00 = buffer_00 + 1;
+    ppuVar10[-3] = puVar11 + 0x20;
+    buffer = buffer + 4;
+    ppuVar10[-2] = puVar11 + 0x60;
+    ppuVar10[1] = puVar11 + 0xa0;
+    puVar1 = puVar11 + 0x100a0;
+    puVar11 = puVar11 + 0x200c0;
     ppuVar10[2] = puVar1;
-    lVar15 = lVar15 + -1;
+    lVar13 = lVar13 + -1;
     ppuVar10 = ppuVar10 + 0x10;
-  } while (lVar15 != 0);
+  } while (lVar13 != 0);
   auVar2._6_6_ = 0;
   auVar2._0_6_ = uStack_46;
   s_frustumLights.maskBuffer = (R_RT_BufferHandle)ZEXT1632(CONCAT412(uStack_3c,auVar2 << 0x10));
@@ -282,19 +282,19 @@ void __cdecl R_FrustumLights_FreeRts(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_FL_UseRuntimeGeneratedLightModels(bool param_1)
+void __cdecl R_FL_UseRuntimeGeneratedLightModels(bool use)
 
 {
-  ulong64 uVar1;
-  uint uVar2;
-  ulong64 uVar3;
-  ushort *puVar4;
-  uint *puVar5;
-  uchar *puVar6;
-  GfxFrustumLights *pGVar7;
-  longlong lVar8;
-  GfxWrappedBuffer *pGVar9;
-  ushort **ppuVar10;
+  ulong64 size;
+  uint uVar1;
+  ulong64 size_00;
+  ushort *puVar2;
+  uint *puVar3;
+  uchar *puVar4;
+  GfxFrustumLights *pGVar5;
+  longlong lVar6;
+  GfxWrappedBuffer *pGVar7;
+  ushort **ppuVar8;
   longlong local_res10;
   undefined8 local_a8;
   undefined8 uStack_a0;
@@ -313,80 +313,80 @@ void __cdecl R_FL_UseRuntimeGeneratedLightModels(bool param_1)
   longlong lStack_38;
   void *pvStack_30;
   
-  if (param_1) {
+  if (use) {
     if (s_frustumLights.staticLightModels[0].indices == (ushort *)0x0) {
-      pGVar9 = &s_frustumLights.staticLightModels[0].vertexBuffer;
-      ppuVar10 = &s_frustumLights.staticLightModels[0].verticesCounts;
-      uVar2 = 0x100;
+      pGVar7 = &s_frustumLights.staticLightModels[0].vertexBuffer;
+      ppuVar8 = &s_frustumLights.staticLightModels[0].verticesCounts;
+      uVar1 = 0x100;
       if ((int)(rgp.world)->primaryLightCount < 0x100) {
-        uVar2 = (rgp.world)->primaryLightCount;
+        uVar1 = (rgp.world)->primaryLightCount;
       }
       local_res10 = 2;
-      uVar3 = (ulonglong)uVar2 * 2;
-      uVar1 = (ulonglong)uVar2 * 4;
+      size_00 = (ulonglong)uVar1 * 2;
+      size = (ulonglong)uVar1 * 4;
       do {
         R_CreateGfxWrappedBuffer
-                  (pGVar9 + -1,GfxWrappedBuffer_Raw,2,uVar2 << 0xb,GFX_DATA_FORMAT_R32_UINT,0x82,
+                  (pGVar7 + -1,GfxWrappedBuffer_Raw,2,uVar1 << 0xb,GFX_DATA_FORMAT_R32_UINT,0x82,
                    D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                    "frustum lights static lights indices gpu");
         R_CreateGfxWrappedBuffer
-                  (pGVar9,GfxWrappedBuffer_Raw,0x10,uVar2 << 8,GFX_DATA_FORMAT_R32_UINT,2,
+                  (pGVar7,GfxWrappedBuffer_Raw,0x10,uVar1 << 8,GFX_DATA_FORMAT_R32_UINT,2,
                    D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                    "frustum lights static lights vertices gpu");
-        puVar4 = PMem_Alloc(uVar3,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
+        puVar2 = PMem_Alloc(size_00,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
                             "frustum lights static lights indicesCounts");
-        ppuVar10[-1] = puVar4;
-        puVar4 = PMem_Alloc(uVar3,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
+        ppuVar8[-1] = puVar2;
+        puVar2 = PMem_Alloc(size_00,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
                             "frustum lights static lights verticesCounts");
-        *ppuVar10 = puVar4;
-        puVar5 = PMem_Alloc(uVar1,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
+        *ppuVar8 = puVar2;
+        puVar3 = PMem_Alloc(size,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
                             "frustum lights static lights indicesOffsets");
-        ppuVar10[-3] = (ushort *)puVar5;
-        puVar5 = PMem_Alloc(uVar1,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
+        ppuVar8[-3] = (ushort *)puVar3;
+        puVar3 = PMem_Alloc(size,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
                             "frustum lights static lights indices cpu");
-        ppuVar10[-2] = (ushort *)puVar5;
-        puVar4 = PMem_Alloc((ulonglong)uVar2 << 0xc,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
+        ppuVar8[-2] = (ushort *)puVar3;
+        puVar2 = PMem_Alloc((ulonglong)uVar1 << 0xc,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
                             "frustum lights static lights iverticesOffsets");
-        ppuVar10[1] = puVar4;
-        puVar6 = PMem_Alloc((ulonglong)uVar2 << 0xc,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
+        ppuVar8[1] = puVar2;
+        puVar4 = PMem_Alloc((ulonglong)uVar1 << 0xc,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,
                             "frustum lights static lights vertices");
-        ppuVar10[2] = (ushort *)puVar6;
-        ppuVar10 = ppuVar10 + 0x10;
-        pGVar9 = pGVar9 + 4;
+        ppuVar8[2] = (ushort *)puVar4;
+        ppuVar8 = ppuVar8 + 0x10;
+        pGVar7 = pGVar7 + 4;
         local_res10 = local_res10 + -1;
       } while (local_res10 != 0);
       return;
     }
   }
   else if (s_frustumLights.staticLightModels[0].indices != (ushort *)0x0) {
-    pGVar7 = s_frustumLights.staticLightModels;
-    lVar8 = 2;
-    pGVar9 = &s_frustumLights.staticLightModels[0].vertexBuffer;
+    pGVar5 = s_frustumLights.staticLightModels;
+    lVar6 = 2;
+    pGVar7 = &s_frustumLights.staticLightModels[0].vertexBuffer;
     do {
-      R_ShutdownGfxWrappedBuffer(pGVar9 + -1);
-      R_ShutdownGfxWrappedBuffer(pGVar9);
+      R_ShutdownGfxWrappedBuffer(pGVar7 + -1);
+      R_ShutdownGfxWrappedBuffer(pGVar7);
       memset(&local_a8,0,0x80);
-      pGVar7->lightCount = (undefined4)local_a8;
-      pGVar7->totalIndicesCount = local_a8._4_4_;
-      *(undefined8 *)&pGVar7->totalVerticesCount = uStack_a0;
-      pGVar7->indicesOffsets = puStack_98;
-      pGVar7->verticesOffsets = puStack_90;
-      pGVar7->indicesCounts = local_88;
-      pGVar7->verticesCounts = puStack_80;
-      pGVar7->indices = puStack_78;
-      pGVar7->vertices = puStack_70;
-      (pGVar7->indexBuffer)._padding_ = local_68;
-      (pGVar7->indexBuffer)._padding_ = lStack_60;
-      (pGVar7->indexBuffer)._padding_ = lStack_58;
-      (pGVar7->indexBuffer).data = pvStack_50;
-      pGVar9 = pGVar9 + 4;
-      (pGVar7->vertexBuffer)._padding_ = local_48;
-      (pGVar7->vertexBuffer)._padding_ = lStack_40;
-      (pGVar7->vertexBuffer)._padding_ = lStack_38;
-      (pGVar7->vertexBuffer).data = pvStack_30;
-      pGVar7 = pGVar7 + 1;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      pGVar5->lightCount = (undefined4)local_a8;
+      pGVar5->totalIndicesCount = local_a8._4_4_;
+      *(undefined8 *)&pGVar5->totalVerticesCount = uStack_a0;
+      pGVar5->indicesOffsets = puStack_98;
+      pGVar5->verticesOffsets = puStack_90;
+      pGVar5->indicesCounts = local_88;
+      pGVar5->verticesCounts = puStack_80;
+      pGVar5->indices = puStack_78;
+      pGVar5->vertices = puStack_70;
+      (pGVar5->indexBuffer)._padding_ = local_68;
+      (pGVar5->indexBuffer)._padding_ = lStack_60;
+      (pGVar5->indexBuffer)._padding_ = lStack_58;
+      (pGVar5->indexBuffer).data = pvStack_50;
+      pGVar7 = pGVar7 + 4;
+      (pGVar5->vertexBuffer)._padding_ = local_48;
+      (pGVar5->vertexBuffer)._padding_ = lStack_40;
+      (pGVar5->vertexBuffer)._padding_ = lStack_38;
+      (pGVar5->vertexBuffer).data = pvStack_30;
+      pGVar5 = pGVar5 + 1;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
   }
   return;
 }
@@ -416,7 +416,7 @@ void __cdecl R_FL_UseRuntimeGeneratedLightModels(bool param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl R_IsCameraInsideLightMeshVolume(uint param_1,vec3_t *param_2,float param_3)
+bool __cdecl R_IsCameraInsideLightMeshVolume(uint lightIndex,vec3_t *cameraOrigin,float margin)
 
 {
   undefined1 auVar1 [16];
@@ -436,16 +436,16 @@ bool __cdecl R_IsCameraInsideLightMeshVolume(uint param_1,vec3_t *param_2,float 
   undefined1 local_58 [12];
   
   puVar4 = ((rgp.world)->frustumLights).indices;
-  uVar3 = ((rgp.world)->frustumLights).verticesOffsets[param_1];
-  uVar2 = puVar4[param_1];
+  uVar3 = ((rgp.world)->frustumLights).verticesOffsets[lightIndex];
+  uVar2 = puVar4[lightIndex];
   puVar5 = ((rgp.world)->frustumLights).vertices;
   uVar8 = 0;
-  uVar9 = ((rgp.world)->frustumLights).indicesCounts[param_1] / 3;
+  uVar9 = ((rgp.world)->frustumLights).indicesCounts[lightIndex] / 3;
   auVar14._4_8_ = local_58._4_8_;
-  auVar14._0_4_ = param_2->v[0];
+  auVar14._0_4_ = cameraOrigin->v[0];
   auVar14._12_4_ = 0;
-  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)param_2->v[1]),0x10);
-  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)param_2->v[2]),0x20);
+  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)cameraOrigin->v[1]),0x10);
+  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)cameraOrigin->v[2]),0x20);
   if (uVar9 != 0) {
     do {
       uVar7 = uVar8 * 3;
@@ -488,7 +488,7 @@ bool __cdecl R_IsCameraInsideLightMeshVolume(uint param_1,vec3_t *param_2,float 
       auVar1 = vinsertps_avx(auVar12,auVar12,8);
       auVar1 = vhaddps_avx(auVar1,auVar1);
       auVar1 = vhaddps_avx(auVar1,auVar1);
-      if (param_3 <= auVar1._0_4_) {
+      if (margin <= auVar1._0_4_) {
         return false;
       }
       uVar8 = uVar8 + 1;
@@ -514,26 +514,26 @@ bool __cdecl R_IsCameraInsideLightMeshVolume(uint param_1,vec3_t *param_2,float 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_AccumulateDepthBounds(GfxViewInfo *param_1,vec3_t *param_2,vec2_t *param_3)
+void __cdecl R_AccumulateDepthBounds(GfxViewInfo *viewInfo,vec3_t *vert,vec2_t *inOutDepthBounds)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
-  if (((*(float *)((longlong)&param_1->field0_0x0 + 0x88) == 0.0) &&
-      (*(float *)((longlong)&param_1->field0_0x0 + 0x98) == 0.0)) &&
-     (*(float *)((longlong)&param_1->field0_0x0 + 0xa8) == 0.0)) {
-    auVar2 = ZEXT416((uint)((param_2->v[0] - *(float *)((longlong)&param_1->field0_0x0 + 0x100)) *
-                            *(float *)((longlong)&param_1->field0_0x0 + 0x8c) +
-                            (param_2->v[1] - *(float *)((longlong)&param_1->field0_0x0 + 0x104)) *
-                            *(float *)((longlong)&param_1->field0_0x0 + 0x9c) +
-                            (param_2->v[2] - *(float *)((longlong)&param_1->field0_0x0 + 0x108)) *
-                            *(float *)((longlong)&param_1->field0_0x0 + 0xac) +
-                           *(float *)((longlong)&param_1->field0_0x0 + 0xbc)));
-    auVar1 = vminss_avx(ZEXT416((uint)param_3->v[0]),auVar2);
-    param_3->v[0] = auVar1._0_4_;
-    auVar1 = vmaxss_avx(ZEXT416((uint)param_3->v[1]),auVar2);
-    param_3->v[1] = auVar1._0_4_;
+  if (((*(float *)((longlong)&viewInfo->field0_0x0 + 0x88) == 0.0) &&
+      (*(float *)((longlong)&viewInfo->field0_0x0 + 0x98) == 0.0)) &&
+     (*(float *)((longlong)&viewInfo->field0_0x0 + 0xa8) == 0.0)) {
+    auVar2 = ZEXT416((uint)((vert->v[0] - *(float *)((longlong)&viewInfo->field0_0x0 + 0x100)) *
+                            *(float *)((longlong)&viewInfo->field0_0x0 + 0x8c) +
+                            (vert->v[1] - *(float *)((longlong)&viewInfo->field0_0x0 + 0x104)) *
+                            *(float *)((longlong)&viewInfo->field0_0x0 + 0x9c) +
+                            (vert->v[2] - *(float *)((longlong)&viewInfo->field0_0x0 + 0x108)) *
+                            *(float *)((longlong)&viewInfo->field0_0x0 + 0xac) +
+                           *(float *)((longlong)&viewInfo->field0_0x0 + 0xbc)));
+    auVar1 = vminss_avx(ZEXT416((uint)inOutDepthBounds->v[0]),auVar2);
+    inOutDepthBounds->v[0] = auVar1._0_4_;
+    auVar1 = vmaxss_avx(ZEXT416((uint)inOutDepthBounds->v[1]),auVar2);
+    inOutDepthBounds->v[1] = auVar1._0_4_;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -573,8 +573,8 @@ void __cdecl R_AccumulateDepthBounds(GfxViewInfo *param_1,vec3_t *param_2,vec2_t
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 uint __cdecl
-R_AddFrustumLight(GfxBackEndData *param_1,GfxViewInfo *param_2,uint param_3,vec3_t *param_4,
-                 uint *param_5,uint *param_6)
+R_AddFrustumLight(GfxBackEndData *data,GfxViewInfo *viewInfo,uint lightIndex,vec3_t *cameraOrigin,
+                 uint *lightsMapping,uint *count)
 
 {
   uchar uVar1;
@@ -591,7 +591,7 @@ R_AddFrustumLight(GfxBackEndData *param_1,GfxViewInfo *param_2,uint param_3,vec3
   ulonglong uVar12;
   uint uVar13;
   
-  if (0x1983 < param_3) {
+  if (0x1983 < lightIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x1e6,
                        ASSERT_TYPE_ASSERT,
@@ -599,40 +599,40 @@ R_AddFrustumLight(GfxBackEndData *param_1,GfxViewInfo *param_2,uint param_3,vec3
                        ,"lightIndex doesn\'t index GFX_MAX_SCENE_LIGHTS\n\t%i not in [0, %i)");
   }
   uVar11 = (rgp.world)->primaryLightCount - (rgp.world)->movingScriptablePrimaryLightCount;
-  if (((((rgp.world)->movingScriptablePrimaryLightCount != 0) && (uVar11 <= param_3)) &&
-      (param_3 < (rgp.world)->primaryLightCount)) ||
-     ((param_1->sceneLights[param_3].radius < 1.01 ||
-      ((param_1->sceneLights[param_3].flags & 0x10) != 0)))) {
+  if (((((rgp.world)->movingScriptablePrimaryLightCount != 0) && (uVar11 <= lightIndex)) &&
+      (lightIndex < (rgp.world)->primaryLightCount)) ||
+     ((data->sceneLights[lightIndex].radius < 1.01 ||
+      ((data->sceneLights[lightIndex].flags & 0x10) != 0)))) {
     return 0;
   }
-  auVar2 = vmaxss_avx(ZEXT416((uint)param_1->sceneLights[param_3].colorLinearSrgb.v[1]),
-                      ZEXT416((uint)param_1->sceneLights[param_3].colorLinearSrgb.v[0]));
-  auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)param_1->sceneLights[param_3].colorLinearSrgb.v[2]));
-  if (auVar2._0_4_ * param_1->sceneLights[param_3].intensity == 0.0) {
-    if ((param_2->thermalParams).useNightAndThermalVisionCombo == false) {
+  auVar2 = vmaxss_avx(ZEXT416((uint)data->sceneLights[lightIndex].colorLinearSrgb.v[1]),
+                      ZEXT416((uint)data->sceneLights[lightIndex].colorLinearSrgb.v[0]));
+  auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)data->sceneLights[lightIndex].colorLinearSrgb.v[2]));
+  if (auVar2._0_4_ * data->sceneLights[lightIndex].intensity == 0.0) {
+    if ((viewInfo->thermalParams).useNightAndThermalVisionCombo == false) {
       return 0;
     }
-    if (param_1->sceneLights[param_3].irIntensity <= 0.0) {
+    if (data->sceneLights[lightIndex].irIntensity <= 0.0) {
       return 0;
     }
   }
-  uVar1 = param_1->sceneLights[param_3].type;
+  uVar1 = data->sceneLights[lightIndex].type;
   if (uVar1 == '\x02') {
-    if (param_1->sceneLights[param_3].cosHalfFovOuter == 1.0) {
+    if (data->sceneLights[lightIndex].cosHalfFovOuter == 1.0) {
       return 0;
     }
   }
   else if (uVar1 != '\x03') {
     return 0;
   }
-  if ((param_3 < uVar11) && (bVar9 = R_IsPrimaryLightLoaded(param_1,param_3), !bVar9)) {
+  if ((lightIndex < uVar11) && (bVar9 = R_IsPrimaryLightLoaded(data,lightIndex), !bVar9)) {
     return 0;
   }
-  fVar3 = param_4->v[0] - param_1->sceneLights[param_3].origin.v[0];
-  fVar4 = param_4->v[1] - param_1->sceneLights[param_3].origin.v[1];
-  fVar5 = param_4->v[2] - param_1->sceneLights[param_3].origin.v[2];
+  fVar3 = cameraOrigin->v[0] - data->sceneLights[lightIndex].origin.v[0];
+  fVar4 = cameraOrigin->v[1] - data->sceneLights[lightIndex].origin.v[1];
+  fVar5 = cameraOrigin->v[2] - data->sceneLights[lightIndex].origin.v[2];
   uVar12 = 0;
-  if (*param_6 != 0) {
+  if (*count != 0) {
     do {
       if (0xff < (uint)uVar12) {
                     /* WARNING: Subroutine does not return */
@@ -642,7 +642,7 @@ R_AddFrustumLight(GfxBackEndData *param_1,GfxViewInfo *param_2,uint param_3,vec3
                            "existingIndex doesn\'t index FRUSTUM_GRID_MAX_LIGHTS\n\t%i not in [0, %i)"
                           );
       }
-      uVar11 = param_5[uVar12];
+      uVar11 = lightsMapping[uVar12];
       if (0x1983 < uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
@@ -652,19 +652,19 @@ R_AddFrustumLight(GfxBackEndData *param_1,GfxViewInfo *param_2,uint param_3,vec3
                            "existingLightIndex doesn\'t index GFX_MAX_SCENE_LIGHTS\n\t%i not in [0, %i)"
                           );
       }
-      fVar6 = param_4->v[0] - param_1->sceneLights[uVar11].origin.v[0];
-      fVar7 = param_4->v[1] - param_1->sceneLights[uVar11].origin.v[1];
-      fVar8 = param_4->v[2] - param_1->sceneLights[uVar11].origin.v[2];
+      fVar6 = cameraOrigin->v[0] - data->sceneLights[uVar11].origin.v[0];
+      fVar7 = cameraOrigin->v[1] - data->sceneLights[uVar11].origin.v[1];
+      fVar8 = cameraOrigin->v[2] - data->sceneLights[uVar11].origin.v[2];
     } while ((fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8 <=
               fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5) &&
-            (uVar11 = (uint)uVar12 + 1, uVar12 = (ulonglong)uVar11, uVar11 < *param_6));
+            (uVar11 = (uint)uVar12 + 1, uVar12 = (ulonglong)uVar11, uVar11 < *count));
     if (0xff < (uint)uVar12) {
       return 1;
     }
   }
   uVar11 = (uint)uVar12;
-  if (uVar11 < *param_6) {
-    uVar10 = *param_6 - uVar11;
+  if (uVar11 < *count) {
+    uVar10 = *count - uVar11;
     uVar13 = 0xff - uVar11;
     if (uVar10 < 0xff - uVar11) {
       uVar13 = uVar10;
@@ -678,12 +678,12 @@ R_AddFrustumLight(GfxBackEndData *param_1,GfxViewInfo *param_2,uint param_3,vec3
                            "existingIndex + 1 doesn\'t index FRUSTUM_GRID_MAX_LIGHTS\n\t%i not in [0, %i)"
                           );
       }
-      memmove(param_5 + (uVar11 + 1),param_5 + uVar12,(ulonglong)uVar13 << 2);
+      memmove(lightsMapping + (uVar11 + 1),lightsMapping + uVar12,(ulonglong)uVar13 << 2);
     }
   }
-  param_5[uVar12] = param_3;
-  if (*param_6 < 0x100) {
-    *param_6 = *param_6 + 1;
+  lightsMapping[uVar12] = lightIndex;
+  if (*count < 0x100) {
+    *count = *count + 1;
   }
   return 1;
 }
@@ -732,51 +732,51 @@ R_AddFrustumLight(GfxBackEndData *param_1,GfxViewInfo *param_2,uint param_3,vec3
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_AddFrustumLights(void *param_1)
+void __cdecl R_AddFrustumLights(void *cmdInfo)
 
 {
-  vec3_t *pvVar1;
-  vec4_t *pvVar2;
-  GfxPackedLightConstants *pGVar3;
-  vec4_t *pvVar4;
-  vec3_t *pvVar5;
-  bool bVar6;
-  bool bVar7;
-  ushort uVar8;
-  GfxViewInfo *pGVar9;
-  GfxBackEndData *pGVar10;
-  uint *puVar11;
-  GfxPackedLightConstants *pGVar12;
-  undefined1 auVar13 [16];
-  undefined8 uVar14;
-  undefined8 uVar15;
-  undefined8 uVar16;
-  GfxPackedLightConstants *pGVar17;
-  vec4_t vVar18;
-  GfxWorld *pGVar19;
-  void *pvVar20;
-  longlong lVar21;
-  int iVar22;
-  bool bVar23;
-  undefined1 uVar24;
-  uint (*pauVar25) [256];
-  uint uVar26;
-  undefined4 uVar27;
-  uint uVar28;
-  uint uVar29;
+  vec3_t *cameraOrigin;
+  vec4_t *pvVar1;
+  GfxPackedLightConstants *pGVar2;
+  vec4_t *pvVar3;
+  vec3_t *center;
+  bool bVar4;
+  bool bVar5;
+  ushort uVar6;
+  GfxViewInfo *viewInfo;
+  GfxBackEndData *data;
+  uint *puVar7;
+  GfxPackedLightConstants *pGVar8;
+  undefined1 auVar9 [16];
+  undefined8 uVar10;
+  undefined8 uVar11;
+  undefined8 uVar12;
+  GfxPackedLightConstants *pGVar13;
+  vec4_t vVar14;
+  GfxWorld *pGVar15;
+  void *pvVar16;
+  longlong lVar17;
+  int iVar18;
+  bool bVar19;
+  undefined1 uVar20;
+  uint (*lightsMapping) [256];
+  uint uVar21;
+  undefined4 uVar22;
+  uint uVar23;
+  uint uVar24;
+  ulonglong uVar25;
+  vec3_t *pvVar26;
+  uint uVar27;
+  ulonglong uVar28;
+  longlong lVar29;
   ulonglong uVar30;
-  vec3_t *pvVar31;
-  uint uVar32;
-  ulonglong uVar33;
-  longlong lVar34;
-  ulonglong uVar35;
-  uint uVar36;
-  int iVar37;
-  vec2_t *pvVar38;
-  float fVar39;
-  undefined1 auVar40 [64];
-  float fVar41;
-  undefined1 auVar42 [64];
+  uint uVar31;
+  int iVar32;
+  vec2_t *inOutDepthBounds;
+  float fVar33;
+  undefined1 auVar34 [64];
+  float fVar35;
+  undefined1 auVar36 [64];
   uint local_res18 [2];
   int local_res20;
   uint local_104;
@@ -785,10 +785,10 @@ void __cdecl R_AddFrustumLights(void *param_1)
   longlong local_90;
   longlong local_88;
   
-  pGVar9 = *(GfxViewInfo **)param_1;
-  pGVar10 = *(GfxBackEndData **)((longlong)param_1 + 8);
-  uVar30 = (ulonglong)pGVar10->frustumLightsIndex;
-  if (1 < pGVar10->frustumLightsIndex) {
+  viewInfo = *(GfxViewInfo **)cmdInfo;
+  data = *(GfxBackEndData **)((longlong)cmdInfo + 8);
+  uVar25 = (ulonglong)data->frustumLightsIndex;
+  if (1 < data->frustumLightsIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x25c,
                        ASSERT_TYPE_ASSERT,
@@ -797,300 +797,299 @@ void __cdecl R_AddFrustumLights(void *param_1)
                        "frame doesn\'t index ARRAY_COUNT( s_frustumLights.writeLightData )\n\t%i not in [0, %i)"
                       );
   }
-  uVar33 = 0;
-  iVar37 = 0;
-  pauVar25 = s_frustumLights.lightToSceneLight + uVar30;
+  uVar28 = 0;
+  iVar32 = 0;
+  lightsMapping = s_frustumLights.lightToSceneLight + uVar25;
   local_res18[0] = 0;
-  pvVar1 = (vec3_t *)((longlong)&pGVar9->field0_0x0 + 0x100);
+  cameraOrigin = (vec3_t *)((longlong)&viewInfo->field0_0x0 + 0x100);
   local_res20 = 0;
-  auVar42 = ZEXT464((r_frustumLightProxyMargin->current).unsignedInt);
-  bVar6 = (r_frustumLightProxyUseMeshCheck->current).enabled;
-  bVar7 = (r_frustumLightUseZBinning->current).enabled;
+  auVar36 = ZEXT464((r_frustumLightProxyMargin->current).unsignedInt);
+  bVar4 = (r_frustumLightProxyUseMeshCheck->current).enabled;
+  bVar5 = (r_frustumLightUseZBinning->current).enabled;
   Profile_Begin(0xf5);
-  uVar29 = ((rgp.world)->dpvs).primaryLightVisDataCount;
-  puVar11 = ((rgp.world)->dpvs).primaryLightVisData;
-  if (uVar29 == 0) {
-    uVar28 = 0;
+  uVar24 = ((rgp.world)->dpvs).primaryLightVisDataCount;
+  puVar7 = ((rgp.world)->dpvs).primaryLightVisData;
+  if (uVar24 == 0) {
+    uVar23 = 0;
   }
   else {
-    uVar28 = *puVar11;
-    iVar37 = 0;
+    uVar23 = *puVar7;
+    iVar32 = 0;
   }
   while( true ) {
-    for (; uVar28 != 0; uVar28 = ~uVar32 & uVar28) {
-      uVar36 = LZCOUNT(uVar28);
-      if (0x1f < uVar36) {
+    for (; uVar23 != 0; uVar23 = ~uVar27 & uVar23) {
+      uVar31 = LZCOUNT(uVar23);
+      if (0x1f < uVar31) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                            ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                            "count doesn\'t index 32\n\t%i not in [0, %i)");
       }
-      uVar32 = 0x80000000 >> ((byte)uVar36 & 0x1f);
-      if ((uVar28 & uVar32) == 0) {
+      uVar27 = 0x80000000 >> ((byte)uVar31 & 0x1f);
+      if ((uVar23 & uVar27) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_visdata_inline.h",0x35,
                            ASSERT_TYPE_ASSERT,"(visdata & bit)","%s");
       }
-      uVar36 = R_AddFrustumLight(pGVar10,pGVar9,(int)uVar33 * 0x20 + uVar36,pvVar1,*pauVar25,
-                                 local_res18);
-      local_res20 = local_res20 + uVar36;
-      iVar37 = local_res20;
+      uVar31 = R_AddFrustumLight(data,viewInfo,(int)uVar28 * 0x20 + uVar31,cameraOrigin,
+                                 *lightsMapping,local_res18);
+      local_res20 = local_res20 + uVar31;
+      iVar32 = local_res20;
     }
-    uVar28 = (int)uVar33 + 1;
-    uVar33 = (ulonglong)uVar28;
-    if (uVar29 <= uVar28) break;
-    uVar28 = puVar11[uVar33];
+    uVar23 = (int)uVar28 + 1;
+    uVar28 = (ulonglong)uVar23;
+    if (uVar24 <= uVar23) break;
+    uVar23 = puVar7[uVar28];
   }
-  if ((rgp.world)->primaryLightCount + pGVar10->dynamicLightCount != pGVar10->sceneLightCount) {
+  if ((rgp.world)->primaryLightCount + data->dynamicLightCount != data->sceneLightCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x27b,
                        ASSERT_TYPE_ASSERT,
                        "(rgp.world->primaryLightCount + data->dynamicLightCount == data->sceneLightCount)"
                        ,"%s");
   }
-  uVar29 = 0;
-  iVar22 = local_res20;
-  if (pGVar10->dynamicLightCount != 0) {
+  uVar24 = 0;
+  iVar18 = local_res20;
+  if (data->dynamicLightCount != 0) {
     do {
-      uVar28 = R_AddFrustumLight(pGVar10,pGVar9,(rgp.world)->primaryLightCount + uVar29,
-                                 (vec3_t *)((longlong)&pGVar9->field0_0x0 + 0x100),*pauVar25,
+      uVar23 = R_AddFrustumLight(data,viewInfo,(rgp.world)->primaryLightCount + uVar24,
+                                 (vec3_t *)((longlong)&viewInfo->field0_0x0 + 0x100),*lightsMapping,
                                  local_res18);
-      iVar37 = iVar37 + uVar28;
-      uVar29 = uVar29 + 1;
-      iVar22 = iVar37;
-    } while (uVar29 < pGVar10->dynamicLightCount);
+      iVar32 = iVar32 + uVar23;
+      uVar24 = uVar24 + 1;
+      iVar18 = iVar32;
+    } while (uVar24 < data->dynamicLightCount);
   }
-  local_res20 = iVar22;
+  local_res20 = iVar18;
   Profile_EndInternal((double *)0x0);
   Profile_Begin(0xf6);
-  lVar34 = 0x1000;
-  uVar27 = 0xff;
-  if (bVar7 != false) {
-    uVar27 = 0xffff0000;
+  lVar29 = 0x1000;
+  uVar22 = 0xff;
+  if (bVar5 != false) {
+    uVar22 = 0xffff0000;
   }
-  uVar35 = 0;
-  uVar33 = uVar35;
+  uVar30 = 0;
+  uVar28 = uVar30;
   do {
-    *(undefined4 *)(uVar33 + (longlong)s_frustumLights.writeZBinData[uVar30]) = uVar27;
-    *(undefined4 *)((longlong)s_frustumLights.writeZBinData[uVar30] + uVar33 + 4) = uVar27;
-    lVar34 = lVar34 + -1;
-    uVar33 = uVar33 + 8;
-  } while (lVar34 != 0);
-  s_frustumLights.staticInsideLights[uVar30] = 0;
-  s_frustumLights.dynamicInsideLights[uVar30] = 0;
-  s_frustumLights.staticOutsideLights[uVar30] = 0;
-  s_frustumLights.dynamicOutsideLights[uVar30] = 0;
-  s_frustumLights.staticWalkFrontLights[uVar30] = 0;
-  s_frustumLights.dynamicWalkFrontLights[uVar30] = 0;
-  s_frustumLights.staticLightModels[uVar30].totalIndicesCount = 0;
-  s_frustumLights.staticLightModels[uVar30].totalVerticesCount = 0;
-  s_frustumLights.dynamicLightModels[uVar30].totalIndicesCount = 0;
-  s_frustumLights.dynamicLightModels[uVar30].totalVerticesCount = 0;
+    *(undefined4 *)(uVar28 + (longlong)s_frustumLights.writeZBinData[uVar25]) = uVar22;
+    *(undefined4 *)((longlong)s_frustumLights.writeZBinData[uVar25] + uVar28 + 4) = uVar22;
+    lVar29 = lVar29 + -1;
+    uVar28 = uVar28 + 8;
+  } while (lVar29 != 0);
+  s_frustumLights.staticInsideLights[uVar25] = 0;
+  s_frustumLights.dynamicInsideLights[uVar25] = 0;
+  s_frustumLights.staticOutsideLights[uVar25] = 0;
+  s_frustumLights.dynamicOutsideLights[uVar25] = 0;
+  s_frustumLights.staticWalkFrontLights[uVar25] = 0;
+  s_frustumLights.dynamicWalkFrontLights[uVar25] = 0;
+  s_frustumLights.staticLightModels[uVar25].totalIndicesCount = 0;
+  s_frustumLights.staticLightModels[uVar25].totalVerticesCount = 0;
+  s_frustumLights.dynamicLightModels[uVar25].totalIndicesCount = 0;
+  s_frustumLights.dynamicLightModels[uVar25].totalVerticesCount = 0;
   local_104 = 0;
   if (local_res18[0] != 0) {
-    fVar39 = 3.4028235e+38;
-    local_90 = uVar30 * 0x100 + 0x151a9cbd0;
-    local_88 = uVar30 * 0x100 + 0x151a9ddd0;
-    auVar40 = ZEXT1264(ZEXT812(0));
+    fVar33 = 3.4028235e+38;
+    local_90 = uVar25 * 0x100 + 0x151a9cbd0;
+    local_88 = uVar25 * 0x100 + 0x151a9ddd0;
+    auVar34 = ZEXT1264(ZEXT812(0));
     do {
-      uVar28 = (uint)uVar35;
-      uVar29 = (*pauVar25)[uVar35];
-      if (pGVar10->sceneLightCount <= uVar29) {
+      uVar23 = (uint)uVar30;
+      uVar24 = (*lightsMapping)[uVar30];
+      if (data->sceneLightCount <= uVar24) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
                            0x2a2,ASSERT_TYPE_ASSERT,
                            "(unsigned)( lightIndex ) < (unsigned)( data->sceneLightCount )",
                            "lightIndex doesn\'t index data->sceneLightCount\n\t%i not in [0, %i)");
       }
-      pGVar12 = s_frustumLights.writeLightData[uVar30];
-      pGVar3 = pGVar10->packedSceneLights + uVar29;
-      uVar14 = *(undefined8 *)((longlong)&pGVar3->diffuse + 8);
-      uVar15 = *(undefined8 *)&pGVar3->dir;
-      uVar16 = *(undefined8 *)((longlong)&pGVar3->dir + 8);
-      pGVar17 = pGVar12 + uVar35;
-      *(undefined8 *)&pGVar17->diffuse = *(undefined8 *)&pGVar3->diffuse;
-      *(undefined8 *)((longlong)&pGVar17->diffuse + 8) = uVar14;
-      *(undefined8 *)&pGVar17->dir = uVar15;
-      *(undefined8 *)((longlong)&pGVar17->dir + 8) = uVar16;
-      pGVar17 = pGVar10->packedSceneLights + uVar29;
-      fVar41 = pGVar17->bulbRadius;
-      vVar18 = pGVar17->pos;
-      pGVar3 = pGVar12 + uVar35;
-      pGVar3->bulbDir = pGVar17->bulbDir;
-      pGVar3->bulbRadius = fVar41;
-      pGVar3->pos = vVar18;
-      pvVar4 = &pGVar10->packedSceneLights[uVar29].spotFactors;
-      uVar14 = *(undefined8 *)((longlong)pvVar4 + 8);
-      uVar15 = *(undefined8 *)(pvVar4 + 1);
-      uVar16 = *(undefined8 *)((longlong)pvVar4 + 0x18);
-      pvVar2 = &pGVar12[uVar35].spotFactors;
-      *(undefined8 *)pvVar2 = *(undefined8 *)pvVar4;
-      *(undefined8 *)((longlong)pvVar2 + 8) = uVar14;
-      *(undefined8 *)(pvVar2 + 1) = uVar15;
-      *(undefined8 *)((longlong)pvVar2 + 0x18) = uVar16;
-      pGVar19 = rgp.world;
-      if (uVar29 < (rgp.world)->primaryLightCount) {
-        lVar34 = uVar30 * 0x80 + 0x151a9e000;
-        uVar33 = uVar35;
-        if (s_frustumLights.staticLightModels[uVar30].indices == (ushort *)0x0) {
-          lVar34 = 0;
-          uVar33 = 0xffffffff;
+      pGVar8 = s_frustumLights.writeLightData[uVar25];
+      pGVar2 = data->packedSceneLights + uVar24;
+      uVar10 = *(undefined8 *)((longlong)&pGVar2->diffuse + 8);
+      uVar11 = *(undefined8 *)&pGVar2->dir;
+      uVar12 = *(undefined8 *)((longlong)&pGVar2->dir + 8);
+      pGVar13 = pGVar8 + uVar30;
+      *(undefined8 *)&pGVar13->diffuse = *(undefined8 *)&pGVar2->diffuse;
+      *(undefined8 *)((longlong)&pGVar13->diffuse + 8) = uVar10;
+      *(undefined8 *)&pGVar13->dir = uVar11;
+      *(undefined8 *)((longlong)&pGVar13->dir + 8) = uVar12;
+      pGVar13 = data->packedSceneLights + uVar24;
+      fVar35 = pGVar13->bulbRadius;
+      vVar14 = pGVar13->pos;
+      pGVar2 = pGVar8 + uVar30;
+      pGVar2->bulbDir = pGVar13->bulbDir;
+      pGVar2->bulbRadius = fVar35;
+      pGVar2->pos = vVar14;
+      pvVar3 = &data->packedSceneLights[uVar24].spotFactors;
+      uVar10 = *(undefined8 *)((longlong)pvVar3 + 8);
+      uVar11 = *(undefined8 *)(pvVar3 + 1);
+      uVar12 = *(undefined8 *)((longlong)pvVar3 + 0x18);
+      pvVar1 = &pGVar8[uVar30].spotFactors;
+      *(undefined8 *)pvVar1 = *(undefined8 *)pvVar3;
+      *(undefined8 *)((longlong)pvVar1 + 8) = uVar10;
+      *(undefined8 *)(pvVar1 + 1) = uVar11;
+      *(undefined8 *)((longlong)pvVar1 + 0x18) = uVar12;
+      pGVar15 = rgp.world;
+      if (uVar24 < (rgp.world)->primaryLightCount) {
+        lVar29 = uVar25 * 0x80 + 0x151a9e000;
+        uVar28 = uVar30;
+        if (s_frustumLights.staticLightModels[uVar25].indices == (ushort *)0x0) {
+          lVar29 = 0;
+          uVar28 = 0xffffffff;
         }
       }
       else {
-        if (s_frustumLights.dynamicLightModels[uVar30].indices == (ushort *)0x0) {
+        if (s_frustumLights.dynamicLightModels[uVar25].indices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
                              0x24e,ASSERT_TYPE_ASSERT,
                              "(s_frustumLights.dynamicLightModels[frame].indices != nullptr)","%s");
         }
-        lVar34 = uVar30 * 0x80 + 0x151a9e100;
-        uVar33 = (ulonglong)(uVar29 - (rgp.world)->primaryLightCount);
+        lVar29 = uVar25 * 0x80 + 0x151a9e100;
+        uVar28 = (ulonglong)(uVar24 - (rgp.world)->primaryLightCount);
       }
-      if (lVar34 == 0) {
-        lVar34 = uVar30 * 0x800 + uVar35 * 8;
-        puVar11 = ((rgp.world)->frustumLights).verticesOffsets;
-        pvVar38 = s_frustumLights.depthBounds[uVar30] + uVar35;
-        *pvVar38 = (vec2_t)0x7f7fffff;
-        pvVar31 = (vec3_t *)((pGVar19->frustumLights).vertices + (ulonglong)puVar11[uVar29] * 0x10);
-        uVar8 = (pGVar19->frustumLights).verticesCounts[uVar29];
-        fVar41 = fVar39;
-        if (uVar8 != 0) {
-          uVar33 = (ulonglong)uVar8;
+      if (lVar29 == 0) {
+        lVar29 = uVar25 * 0x800 + uVar30 * 8;
+        puVar7 = ((rgp.world)->frustumLights).verticesOffsets;
+        inOutDepthBounds = s_frustumLights.depthBounds[uVar25] + uVar30;
+        *inOutDepthBounds = (vec2_t)0x7f7fffff;
+        pvVar26 = (vec3_t *)((pGVar15->frustumLights).vertices + (ulonglong)puVar7[uVar24] * 0x10);
+        uVar6 = (pGVar15->frustumLights).verticesCounts[uVar24];
+        fVar35 = fVar33;
+        if (uVar6 != 0) {
+          uVar28 = (ulonglong)uVar6;
           do {
-            R_AccumulateDepthBounds(pGVar9,pvVar31,pvVar38);
-            pvVar31 = (vec3_t *)((longlong)pvVar31 + 0x10);
-            uVar33 = uVar33 - 1;
-          } while (uVar33 != 0);
+            R_AccumulateDepthBounds(viewInfo,pvVar26,inOutDepthBounds);
+            pvVar26 = (vec3_t *)((longlong)pvVar26 + 0x10);
+            uVar28 = uVar28 - 1;
+          } while (uVar28 != 0);
           goto LAB_1420c89e9;
         }
       }
       else {
-        pvVar31 = &pGVar10->sceneLights[uVar29].bulbLength;
+        pvVar26 = &data->sceneLights[uVar24].bulbLength;
         local_c0.positionsStride = 0x10;
         local_c0.normalsStride = 0x10;
         local_c0.indices =
-             (ushort *)(*(longlong *)(lVar34 + 0x30) + (ulonglong)*(uint *)(lVar34 + 4) * 2);
+             (ushort *)(*(longlong *)(lVar29 + 0x30) + (ulonglong)*(uint *)(lVar29 + 4) * 2);
         local_c0.positions =
-             (void *)(*(longlong *)(lVar34 + 0x38) + (ulonglong)*(uint *)(lVar34 + 8) * 0x10);
-        pvVar5 = &pGVar10->sceneLights[uVar29].origin;
+             (void *)(*(longlong *)(lVar29 + 0x38) + (ulonglong)*(uint *)(lVar29 + 8) * 0x10);
+        center = &data->sceneLights[uVar24].origin;
         local_c0.normals = (void *)((longlong)local_c0.positions + 0xc);
-        if (pGVar10->sceneLights[uVar29].type == '\x02') {
+        if (data->sceneLights[uVar24].type == '\x02') {
           R_GenerateSpotLightModelMain
-                    (pvVar5,&pGVar10->sceneLights[uVar29].dir,
-                     pGVar10->sceneLights[uVar29].cosHalfFovOuter,
-                     pGVar10->sceneLights[uVar29].radius,pvVar31,
-                     pGVar10->sceneLights[uVar29].bulbRadius,&local_c0);
+                    (center,&data->sceneLights[uVar24].dir,data->sceneLights[uVar24].cosHalfFovOuter
+                     ,data->sceneLights[uVar24].radius,pvVar26,data->sceneLights[uVar24].bulbRadius,
+                     &local_c0);
         }
         else {
-          R_GenerateOmniLightModelMain(pvVar5,pGVar10->sceneLights[uVar29].radius,pvVar31,&local_c0)
-          ;
+          R_GenerateOmniLightModelMain(center,data->sceneLights[uVar24].radius,pvVar26,&local_c0);
         }
         R_GenerateLightModelNormals(&local_c0);
-        uVar36 = local_c0.positionsStride;
-        pvVar20 = local_c0.positions;
-        uVar28 = local_c0.numVerts;
-        local_98 = uVar30 * 0x800 + uVar35 * 8;
-        pvVar38 = s_frustumLights.depthBounds[uVar30] + uVar35;
-        *pvVar38 = (vec2_t)0x7f7fffff;
-        uVar32 = 0;
+        uVar31 = local_c0.positionsStride;
+        pvVar16 = local_c0.positions;
+        uVar23 = local_c0.numVerts;
+        local_98 = uVar25 * 0x800 + uVar30 * 8;
+        inOutDepthBounds = s_frustumLights.depthBounds[uVar25] + uVar30;
+        *inOutDepthBounds = (vec2_t)0x7f7fffff;
+        uVar27 = 0;
         if (local_c0.numVerts != 0) {
           do {
             R_AccumulateDepthBounds
-                      (pGVar9,(vec3_t *)((ulonglong)(uVar32 * uVar36) + (longlong)pvVar20),pvVar38);
-            uVar32 = uVar32 + 1;
-          } while (uVar32 < uVar28);
-          uVar35 = (ulonglong)local_104;
+                      (viewInfo,(vec3_t *)((ulonglong)(uVar27 * uVar31) + (longlong)pvVar16),
+                       inOutDepthBounds);
+            uVar27 = uVar27 + 1;
+          } while (uVar27 < uVar23);
+          uVar30 = (ulonglong)local_104;
         }
-        *(undefined2 *)(*(longlong *)(lVar34 + 0x20) + uVar33 * 2) = (undefined2)local_c0.numIndices
+        *(undefined2 *)(*(longlong *)(lVar29 + 0x20) + uVar28 * 2) = (undefined2)local_c0.numIndices
         ;
-        *(undefined2 *)(*(longlong *)(lVar34 + 0x28) + uVar33 * 2) = (undefined2)local_c0.numVerts;
-        *(undefined4 *)(*(longlong *)(lVar34 + 0x10) + uVar33 * 4) = *(undefined4 *)(lVar34 + 4);
-        *(undefined4 *)(*(longlong *)(lVar34 + 0x18) + uVar33 * 4) = *(undefined4 *)(lVar34 + 8);
-        *(int *)(lVar34 + 4) = *(int *)(lVar34 + 4) + local_c0.numIndices;
-        *(int *)(lVar34 + 8) = *(int *)(lVar34 + 8) + uVar28;
-        lVar34 = local_98;
-        fVar41 = fVar39;
+        *(undefined2 *)(*(longlong *)(lVar29 + 0x28) + uVar28 * 2) = (undefined2)local_c0.numVerts;
+        *(undefined4 *)(*(longlong *)(lVar29 + 0x10) + uVar28 * 4) = *(undefined4 *)(lVar29 + 4);
+        *(undefined4 *)(*(longlong *)(lVar29 + 0x18) + uVar28 * 4) = *(undefined4 *)(lVar29 + 8);
+        *(int *)(lVar29 + 4) = *(int *)(lVar29 + 4) + local_c0.numIndices;
+        *(int *)(lVar29 + 8) = *(int *)(lVar29 + 8) + uVar23;
+        lVar29 = local_98;
+        fVar35 = fVar33;
 LAB_1420c89e9:
-        uVar28 = (uint)uVar35;
-        fVar39 = pvVar38->v[0];
+        uVar23 = (uint)uVar30;
+        fVar33 = inOutDepthBounds->v[0];
       }
-      if (fVar39 <= auVar42._0_4_) {
-        if ((bVar6 != false) && (uVar29 < (rgp.world)->primaryLightCount)) {
-          bVar23 = R_IsCameraInsideLightMeshVolume(uVar29,pvVar1,auVar42._0_4_);
-          uVar24 = 0;
-          if (!bVar23) goto LAB_1420c8a2a;
+      if (fVar33 <= auVar36._0_4_) {
+        if ((bVar4 != false) && (uVar24 < (rgp.world)->primaryLightCount)) {
+          bVar19 = R_IsCameraInsideLightMeshVolume(uVar24,cameraOrigin,auVar36._0_4_);
+          uVar20 = 0;
+          if (!bVar19) goto LAB_1420c8a2a;
         }
-        uVar24 = 1;
+        uVar20 = 1;
       }
       else {
-        uVar24 = 0;
+        uVar20 = 0;
       }
 LAB_1420c8a2a:
-      lVar21 = local_90;
-      *(undefined1 *)(local_90 + uVar35) = uVar24;
-      uVar36 = FrustumGrid_ClusterZFromScreenPos(pvVar38->v[0],&rg.volumetricDepth);
-      fVar39 = fVar41;
-      uVar32 = FrustumGrid_ClusterZFromScreenPos(pvVar38->v[1],&rg.volumetricDepth);
-      *(bool *)(local_88 + uVar35) = uVar36 == uVar32;
-      uVar36 = (rgp.world)->primaryLightCount;
-      if (uVar29 < uVar36) {
-        if ((*(char *)(lVar21 + uVar35) == '\0') ||
-           (s_frustumLights.staticInsideLights[uVar30] =
-                 s_frustumLights.staticInsideLights[uVar30] + 1, *(char *)(lVar21 + uVar35) == '\0')
+      lVar17 = local_90;
+      *(undefined1 *)(local_90 + uVar30) = uVar20;
+      uVar31 = FrustumGrid_ClusterZFromScreenPos(inOutDepthBounds->v[0],&rg.volumetricDepth);
+      fVar33 = fVar35;
+      uVar27 = FrustumGrid_ClusterZFromScreenPos(inOutDepthBounds->v[1],&rg.volumetricDepth);
+      *(bool *)(local_88 + uVar30) = uVar31 == uVar27;
+      uVar31 = (rgp.world)->primaryLightCount;
+      if (uVar24 < uVar31) {
+        if ((*(char *)(lVar17 + uVar30) == '\0') ||
+           (s_frustumLights.staticInsideLights[uVar25] =
+                 s_frustumLights.staticInsideLights[uVar25] + 1, *(char *)(lVar17 + uVar30) == '\0')
            ) {
-          s_frustumLights.staticOutsideLights[uVar30] =
-               s_frustumLights.staticOutsideLights[uVar30] + 1;
+          s_frustumLights.staticOutsideLights[uVar25] =
+               s_frustumLights.staticOutsideLights[uVar25] + 1;
         }
       }
-      else if ((*(char *)(lVar21 + uVar35) == '\0') ||
-              (s_frustumLights.dynamicInsideLights[uVar30] =
-                    s_frustumLights.dynamicInsideLights[uVar30] + 1,
-              *(char *)(lVar21 + uVar35) == '\0')) {
-        s_frustumLights.dynamicOutsideLights[uVar30] =
-             s_frustumLights.dynamicOutsideLights[uVar30] + 1;
+      else if ((*(char *)(lVar17 + uVar30) == '\0') ||
+              (s_frustumLights.dynamicInsideLights[uVar25] =
+                    s_frustumLights.dynamicInsideLights[uVar25] + 1,
+              *(char *)(lVar17 + uVar30) == '\0')) {
+        s_frustumLights.dynamicOutsideLights[uVar25] =
+             s_frustumLights.dynamicOutsideLights[uVar25] + 1;
       }
-      if (((*(char *)(lVar21 + uVar35) == '\0') && (*(char *)(local_88 + uVar35) == '\0')) &&
-         ((uVar36 <= uVar29 ||
-          (s_frustumLights.staticWalkFrontLights[uVar30] =
-                s_frustumLights.staticWalkFrontLights[uVar30] + 1, uVar36 <= uVar29)))) {
-        s_frustumLights.dynamicWalkFrontLights[uVar30] =
-             s_frustumLights.dynamicWalkFrontLights[uVar30] + 1;
+      if (((*(char *)(lVar17 + uVar30) == '\0') && (*(char *)(local_88 + uVar30) == '\0')) &&
+         ((uVar31 <= uVar24 ||
+          (s_frustumLights.staticWalkFrontLights[uVar25] =
+                s_frustumLights.staticWalkFrontLights[uVar25] + 1, uVar31 <= uVar24)))) {
+        s_frustumLights.dynamicWalkFrontLights[uVar25] =
+             s_frustumLights.dynamicWalkFrontLights[uVar25] + 1;
       }
-      if (bVar7 != false) {
-        auVar13 = vmaxss_avx(ZEXT416((uint)pvVar38->v[0]),auVar40._0_16_);
-        uVar33 = (ulonglong)(longlong)auVar13._0_4_ >> 5 & 0x7ffffff;
-        auVar13 = vmaxss_avx(ZEXT416(*(uint *)((longlong)s_frustumLights.depthBounds[0] + lVar34 + 4
-                                              )),auVar40._0_16_);
-        uVar36 = (uint)((ulonglong)(longlong)auVar13._0_4_ >> 5) & 0x7ffffff;
-        uVar29 = 0x1fff;
-        if (uVar36 < 0x1fff) {
-          uVar29 = uVar36;
+      if (bVar5 != false) {
+        auVar9 = vmaxss_avx(ZEXT416((uint)inOutDepthBounds->v[0]),auVar34._0_16_);
+        uVar28 = (ulonglong)(longlong)auVar9._0_4_ >> 5 & 0x7ffffff;
+        auVar9 = vmaxss_avx(ZEXT416(*(uint *)((longlong)s_frustumLights.depthBounds[0] + lVar29 + 4)
+                                   ),auVar34._0_16_);
+        uVar31 = (uint)((ulonglong)(longlong)auVar9._0_4_ >> 5) & 0x7ffffff;
+        uVar24 = 0x1fff;
+        if (uVar31 < 0x1fff) {
+          uVar24 = uVar31;
         }
-        uVar35 = 0x1fff;
-        if ((uint)uVar33 < 0x1fff) {
-          uVar35 = uVar33;
+        uVar30 = 0x1fff;
+        if ((uint)uVar28 < 0x1fff) {
+          uVar30 = uVar28;
         }
-        uVar36 = (uint)uVar35;
-        while (uVar36 <= uVar29) {
-          uVar36 = s_frustumLights.writeZBinData[uVar30][uVar35];
-          uVar26 = uVar36 >> 0x10;
-          uVar36 = uVar36 & 0xffff;
-          uVar32 = uVar28;
-          if (uVar26 < uVar28) {
-            uVar32 = uVar26;
+        uVar31 = (uint)uVar30;
+        while (uVar31 <= uVar24) {
+          uVar31 = s_frustumLights.writeZBinData[uVar25][uVar30];
+          uVar21 = uVar31 >> 0x10;
+          uVar31 = uVar31 & 0xffff;
+          uVar27 = uVar23;
+          if (uVar21 < uVar23) {
+            uVar27 = uVar21;
           }
-          uVar26 = uVar28;
-          if (uVar28 < uVar36) {
-            uVar26 = uVar36;
+          uVar21 = uVar23;
+          if (uVar23 < uVar31) {
+            uVar21 = uVar31;
           }
-          s_frustumLights.writeZBinData[uVar30][uVar35] = uVar32 << 0x10 | uVar26;
-          uVar36 = (int)uVar35 + 1;
-          uVar35 = (ulonglong)uVar36;
+          s_frustumLights.writeZBinData[uVar25][uVar30] = uVar27 << 0x10 | uVar21;
+          uVar31 = (int)uVar30 + 1;
+          uVar30 = (ulonglong)uVar31;
         }
       }
-      local_104 = uVar28 + 1;
-      uVar35 = (ulonglong)local_104;
+      local_104 = uVar23 + 1;
+      uVar30 = (ulonglong)local_104;
     } while (local_104 < local_res18[0]);
   }
   if (0x100 < local_res18[0]) {
@@ -1098,7 +1097,7 @@ LAB_1420c8a2a:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x309,
                        ASSERT_TYPE_ASSERT,"(count <= 256)","%s");
   }
-  s_frustumLights.lightCount[uVar30] = local_res18[0];
+  s_frustumLights.lightCount[uVar25] = local_res18[0];
   if (0xff < local_res18[0]) {
     R_WarnOncePerFrame(R_WARN_FRUSTUM_GRID_MAX_LIGHTS);
   }
@@ -1114,43 +1113,44 @@ LAB_1420c8a2a:
 
 void __cdecl
 R_SetDescriptorInRange
-          (GfxDescriptorState *param_1,GfxDescriptorRangeIndex param_2,uint param_3,uint param_4)
+          (GfxDescriptorState *descState,GfxDescriptorRangeIndex rangeIndex,uint slot,
+          uint descriptor)
 
 {
   GfxDescriptorSetBase *pGVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_4 != 0) {
-    if (param_2 == PS_VIEW_RANGE) {
-      param_2 = PS_VIEW_RANGE_UPPER - (param_3 < param_1->ranges[3].numSlots);
+  if (descriptor != 0) {
+    if (rangeIndex == PS_VIEW_RANGE) {
+      rangeIndex = PS_VIEW_RANGE_UPPER - (slot < descState->ranges[3].numSlots);
     }
-    uVar3 = param_3 - param_1->ranges[(int)param_2].startSlot;
-    if (param_1->ranges[(int)param_2].type == DESCRIPTOR_RANGE_BUFFER) {
+    uVar3 = slot - descState->ranges[(int)rangeIndex].startSlot;
+    if (descState->ranges[(int)rangeIndex].type == DESCRIPTOR_RANGE_BUFFER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x271,
                          ASSERT_TYPE_ASSERT,"(range->type != DESCRIPTOR_RANGE_BUFFER)","%s");
     }
-    if (param_1->ranges[(int)param_2].numSlots <= uVar3) {
+    if (descState->ranges[(int)rangeIndex].numSlots <= uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x273,
                          ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( range->numSlots )",
                          "slot doesn\'t index range->numSlots\n\t%i not in [0, %i)");
     }
-    if (0x28 < param_1->ranges[(int)param_2].numSlots) {
+    if (0x28 < descState->ranges[(int)rangeIndex].numSlots) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x276,
                          ASSERT_TYPE_ASSERT,"",
                          "R_SetDescriptorInRange cannot be called on persistent table");
     }
-    pGVar1 = param_1->ranges[(int)param_2].descriptorSet;
-    uVar2 = (uint)(1L << ((byte)param_2 & 0x3f));
-    if (*(uint *)(pGVar1 + (ulonglong)uVar3 * 4 + 8) == param_4) {
+    pGVar1 = descState->ranges[(int)rangeIndex].descriptorSet;
+    uVar2 = (uint)(1L << ((byte)rangeIndex & 0x3f));
+    if (*(uint *)(pGVar1 + (ulonglong)uVar3 * 4 + 8) == descriptor) {
       uVar2 = 0;
     }
-    param_1->dirtyDescriptorRangeMask = param_1->dirtyDescriptorRangeMask | uVar2;
+    descState->dirtyDescriptorRangeMask = descState->dirtyDescriptorRangeMask | uVar2;
     *(ulonglong *)pGVar1 = *(ulonglong *)pGVar1 | 1L << ((byte)uVar3 & 0x3f);
-    *(uint *)(pGVar1 + (ulonglong)uVar3 * 4 + 8) = param_4;
+    *(uint *)(pGVar1 + (ulonglong)uVar3 * 4 + 8) = descriptor;
   }
   return;
 }
@@ -1172,10 +1172,10 @@ uint __cdecl R_ToggleFrustumLightsFrame(void)
 
 // 1420CD6B0  R_GetFrustumLightWords  (gfx_d3d/r_frustum_lights.cpp:800)
 
-uint __cdecl R_GetFrustumLightWords(uint param_1)
+uint __cdecl R_GetFrustumLightWords(uint frame)
 
 {
-  return s_frustumLights.lightCount[param_1] + 0x1f >> 5;
+  return s_frustumLights.lightCount[frame] + 0x1f >> 5;
 }
 
 
@@ -1197,23 +1197,23 @@ uint __cdecl R_GetFrustumLightWords(uint param_1)
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_SetFrustumLightsComputeResources(ComputeCmdBufState *param_1,uint param_2,int param_3)
+R_SetFrustumLightsComputeResources(ComputeCmdBufState *state,uint maskSlot,int useCluster)
 
 {
   R_RT_Surface *pRVar1;
   R_RT_Handle *this;
   GfxShaderBufferView *local_res8;
   
-  if (param_1->data == (GfxBackEndData *)0x0) {
+  if (state->data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x329,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
   local_res8 = (GfxShaderBufferView *)
-               &s_frustumLights.readLightBuffers[param_1->data->frustumLightsIndex]._padding_;
-  R_SetComputeViews(param_1,0x13,1,&local_res8);
+               &s_frustumLights.readLightBuffers[state->data->frustumLightsIndex]._padding_;
+  R_SetComputeViews(state,0x13,1,&local_res8);
   this = (R_RT_Handle *)&s_frustumLights.maskClusterBuffer;
-  if (param_3 == 0) {
+  if (useCluster == 0) {
     this = (R_RT_Handle *)&s_frustumLights.maskBuffer;
   }
   pRVar1 = R_RT_Handle::GetSurface(this);
@@ -1224,7 +1224,7 @@ R_SetFrustumLightsComputeResources(ComputeCmdBufState *param_1,uint param_2,int 
                        "%s");
   }
   local_res8 = (GfxShaderBufferView *)((longlong)&pRVar1->field19_0x438 + 8);
-  R_SetComputeViews(param_1,param_2,1,&local_res8);
+  R_SetComputeViews(state,maskSlot,1,&local_res8);
   return;
 }
 
@@ -1253,31 +1253,31 @@ R_SetFrustumLightsComputeResources(ComputeCmdBufState *param_1,uint param_2,int 
 
 void __cdecl
 R_ClearFrustumLightsTileBuffer
-          (ComputeCmdBufState *param_1,uint param_2,uint param_3,uint param_4,
-          R_RT_BufferHandle *param_5)
+          (ComputeCmdBufState *computeState,uint scale,uint width,uint height,
+          R_RT_BufferHandle *maskBuffer)
 
 {
-  GfxDevice *pGVar1;
-  bool bVar2;
-  GfxShaderBufferRWView *pGVar3;
-  ulonglong uVar4;
+  GfxDevice *device;
+  bool bVar1;
+  GfxShaderBufferRWView *pGVar2;
+  ulonglong uVar3;
   
-  pGVar3 = R_RT_BufferHandle::GetRWView(param_5);
-  pGVar1 = (GfxDevice *)param_1->_padding_;
-  bVar2 = R_IsLockedIfGfxImmediateContext(pGVar1);
-  if (!bVar2) {
+  pGVar2 = R_RT_BufferHandle::GetRWView(maskBuffer);
+  device = (GfxDevice *)computeState->_padding_;
+  bVar1 = R_IsLockedIfGfxImmediateContext(device);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  uVar4 = (ulonglong)
-          ((*(int *)&pGVar3->field_0x10 + g_descriptorPools.shaderViewPool.handle.startSlot) *
+  uVar3 = (ulonglong)
+          ((*(int *)&pGVar2->field_0x10 + g_descriptorPools.shaderViewPool.handle.startSlot) *
           (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize);
-  (**(code **)(*(longlong *)pGVar1 + 0x1a8))
-            (pGVar1,((g_descriptorPools.shaderViewPool.handle.parent)->heapStartGPUHandle).ptr +
-                    uVar4,
-             uVar4 + ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr,
-             *(undefined8 *)pGVar3);
+  (**(code **)(*(longlong *)device + 0x1a8))
+            (device,((g_descriptorPools.shaderViewPool.handle.parent)->heapStartGPUHandle).ptr +
+                    uVar3,
+             uVar3 + ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr,
+             *(undefined8 *)pGVar2);
   return;
 }
 
@@ -1306,30 +1306,31 @@ R_ClearFrustumLightsTileBuffer
 
 void __cdecl
 R_ClearFrustumLightsClusterBuffer
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_BufferHandle *param_3)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,
+          R_RT_BufferHandle *maskClusterBuffer)
 
 {
-  GfxDevice *pGVar1;
-  bool bVar2;
-  GfxWrappedRWBuffer *pGVar3;
-  ulonglong uVar4;
+  GfxDevice *device;
+  bool bVar1;
+  GfxWrappedRWBuffer *pGVar2;
+  ulonglong uVar3;
   
-  pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_3);
-  pGVar1 = (GfxDevice *)param_1->_padding_;
-  bVar2 = R_IsLockedIfGfxImmediateContext(pGVar1);
-  if (!bVar2) {
+  pGVar2 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)maskClusterBuffer);
+  device = (GfxDevice *)computeState->_padding_;
+  bVar1 = R_IsLockedIfGfxImmediateContext(device);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  uVar4 = (ulonglong)
-          ((*(int *)&(pGVar3->rwView).field_0x10 + g_descriptorPools.shaderViewPool.handle.startSlot
+  uVar3 = (ulonglong)
+          ((*(int *)&(pGVar2->rwView).field_0x10 + g_descriptorPools.shaderViewPool.handle.startSlot
            ) * (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize);
-  (**(code **)(*(longlong *)pGVar1 + 0x1a8))
-            (pGVar1,((g_descriptorPools.shaderViewPool.handle.parent)->heapStartGPUHandle).ptr +
-                    uVar4,
-             uVar4 + ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr,
-             *(undefined8 *)&pGVar3->rwView);
+  (**(code **)(*(longlong *)device + 0x1a8))
+            (device,((g_descriptorPools.shaderViewPool.handle.parent)->heapStartGPUHandle).ptr +
+                    uVar3,
+             uVar3 + ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr,
+             *(undefined8 *)&pGVar2->rwView);
   return;
 }
 
@@ -1351,19 +1352,19 @@ R_ClearFrustumLightsClusterBuffer
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-RB_SetupFrustumLights(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_SetupFrustumLights(GfxCmdBufContext *context,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
-  GfxCmdBufSourceState *pGVar1;
-  GfxCmdBufState *pGVar2;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *state;
   
-  pGVar1 = param_1->source;
-  pGVar2 = param_1->state;
+  source = context->source;
+  state = context->state;
   Sys_ProfBeginNamedEvent(0xffff7f50,"Setup Frustum Lights");
-  R_InitCmdBufSourceState(pGVar1,&param_2->input);
-  R_InitLocalCmdBufState(pGVar2,&pGVar1->input);
-  R_SetupFrustumLightsUpdateBuffers(param_3);
-  R_ShutdownLocalCmdBufState(pGVar2,&pGVar1->input);
+  R_InitCmdBufSourceState(source,&viewInfo->input);
+  R_InitLocalCmdBufState(state,&source->input);
+  R_SetupFrustumLightsUpdateBuffers(data);
+  R_ShutdownLocalCmdBufState(state,&source->input);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1385,44 +1386,44 @@ RB_SetupFrustumLights(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndD
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_SetupFrustumLightsUpdateBuffers(GfxBackEndData *param_1)
+void __cdecl R_SetupFrustumLightsUpdateBuffers(GfxBackEndData *data)
 
 {
-  ushort *puVar1;
-  ulonglong uVar2;
+  ushort *data_00;
+  ulonglong uVar1;
   
-  uVar2 = (ulonglong)param_1->frustumLightsIndex;
-  if (s_frustumLights.setupForFrame[uVar2] == false) {
-    s_frustumLights.setupForFrame[uVar2 ^ 1] = false;
-    if (0x100 < s_frustumLights.lightCount[uVar2]) {
+  uVar1 = (ulonglong)data->frustumLightsIndex;
+  if (s_frustumLights.setupForFrame[uVar1] == false) {
+    s_frustumLights.setupForFrame[uVar1 ^ 1] = false;
+    if (0x100 < s_frustumLights.lightCount[uVar1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x37f
                          ,ASSERT_TYPE_ASSERT,"(frustumLightCount <= 256)","%s");
     }
     R_UpdateGfxWrappedBuffer
-              (s_frustumLights.readLightBuffers + uVar2,s_frustumLights.writeLightData[uVar2],
-               s_frustumLights.lightCount[uVar2] * 0x60);
+              (s_frustumLights.readLightBuffers + uVar1,s_frustumLights.writeLightData[uVar1],
+               s_frustumLights.lightCount[uVar1] * 0x60);
     R_UpdateGfxWrappedBuffer
-              (s_frustumLights.readZBinBuffers + uVar2,s_frustumLights.writeZBinData[uVar2],0x8000);
+              (s_frustumLights.readZBinBuffers + uVar1,s_frustumLights.writeZBinData[uVar1],0x8000);
     R_UpdateGfxWrappedBuffer
-              (&s_frustumLights.dynamicLightModels[uVar2].indexBuffer,
-               s_frustumLights.dynamicLightModels[uVar2].indices,
-               s_frustumLights.dynamicLightModels[uVar2].totalIndicesCount * 2);
+              (&s_frustumLights.dynamicLightModels[uVar1].indexBuffer,
+               s_frustumLights.dynamicLightModels[uVar1].indices,
+               s_frustumLights.dynamicLightModels[uVar1].totalIndicesCount * 2);
     R_UpdateGfxWrappedBuffer
-              (&s_frustumLights.dynamicLightModels[uVar2].vertexBuffer,
-               s_frustumLights.dynamicLightModels[uVar2].vertices,
-               s_frustumLights.dynamicLightModels[uVar2].totalVerticesCount << 4);
-    puVar1 = s_frustumLights.staticLightModels[uVar2].indices;
-    if (puVar1 != (ushort *)0x0) {
+              (&s_frustumLights.dynamicLightModels[uVar1].vertexBuffer,
+               s_frustumLights.dynamicLightModels[uVar1].vertices,
+               s_frustumLights.dynamicLightModels[uVar1].totalVerticesCount << 4);
+    data_00 = s_frustumLights.staticLightModels[uVar1].indices;
+    if (data_00 != (ushort *)0x0) {
       R_UpdateGfxWrappedBuffer
-                (&s_frustumLights.staticLightModels[uVar2].indexBuffer,puVar1,
-                 s_frustumLights.staticLightModels[uVar2].totalIndicesCount * 2);
+                (&s_frustumLights.staticLightModels[uVar1].indexBuffer,data_00,
+                 s_frustumLights.staticLightModels[uVar1].totalIndicesCount * 2);
       R_UpdateGfxWrappedBuffer
-                (&s_frustumLights.staticLightModels[uVar2].vertexBuffer,
-                 s_frustumLights.staticLightModels[uVar2].vertices,
-                 s_frustumLights.staticLightModels[uVar2].totalVerticesCount << 4);
+                (&s_frustumLights.staticLightModels[uVar1].vertexBuffer,
+                 s_frustumLights.staticLightModels[uVar1].vertices,
+                 s_frustumLights.staticLightModels[uVar1].totalVerticesCount << 4);
     }
-    s_frustumLights.setupForFrame[uVar2] = true;
+    s_frustumLights.setupForFrame[uVar1] = true;
   }
   return;
 }
@@ -1471,55 +1472,55 @@ void __cdecl R_SetupFrustumLightsUpdateBuffers(GfxBackEndData *param_1)
 
 void __cdecl
 R_RenderFrustumLightsTileBuffer
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_DepthHandle *param_4,R_RT_BufferHandle *param_5,R_RT_ColorHandle *param_6)
+          (GfxCmdBufContext *context,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_DepthHandle *depthRt,R_RT_BufferHandle *maskBuffer,R_RT_ColorHandle *volumeTexture)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
-  GfxCmdBufState *pGVar4;
-  ushort *puVar5;
-  ID3D12Resource *pIVar6;
-  longlong *plVar7;
-  int *piVar8;
+  GfxCmdBufState *state;
+  ushort *puVar4;
+  ID3D12Resource *pIVar5;
+  longlong *plVar6;
+  int *piVar7;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  uint uVar12;
-  undefined4 uVar13;
+  uint uVar11;
+  undefined4 uVar12;
+  bool bVar13;
   bool bVar14;
-  bool bVar15;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
-  R_RT_Surface *pRVar18;
+  R_RT_Surface *pRVar17;
+  ulonglong uVar18;
   ulonglong uVar19;
-  ulonglong uVar20;
-  int iVar21;
-  longlong lVar22;
-  ulonglong uVar23;
-  longlong lVar24;
-  uint uVar25;
-  ulonglong uVar26;
-  uint (*pauVar27) [256];
-  int iVar28;
-  GfxFrustumLights *pGVar29;
-  bool (*pabVar30) [256];
-  float *pfVar31;
-  GfxCmdBufSourceState *pGVar32;
-  float fVar33;
-  float fVar34;
-  int iVar35;
+  int iVar20;
+  longlong lVar21;
+  ulonglong uVar22;
+  longlong lVar23;
+  uint uVar24;
+  ulonglong uVar25;
+  uint (*pauVar26) [256];
+  int iVar27;
+  GfxFrustumLights *pGVar28;
+  bool (*pabVar29) [256];
+  float *pfVar30;
+  GfxCmdBufSourceState *source;
+  float fVar31;
+  float fVar32;
+  int iVar33;
+  undefined1 auVar34 [64];
+  float fVar35;
   undefined1 auVar36 [64];
   float fVar37;
   undefined1 auVar38 [64];
-  float fVar39;
+  undefined1 auVar39 [64];
   undefined1 auVar40 [64];
   undefined1 auVar41 [64];
-  undefined1 auVar42 [64];
+  float fVar42;
   undefined1 auVar43 [64];
-  float fVar44;
-  undefined1 auVar45 [64];
   undefined1 auStackY_1678 [32];
   uint local_1620;
   uint local_161c;
@@ -1547,228 +1548,227 @@ R_RenderFrustumLightsTileBuffer
   
   uStack_48 = 0x1420cebff;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1678;
-  uVar26 = (ulonglong)param_3->frustumLightsIndex;
-  pGVar32 = param_1->source;
-  pGVar4 = param_1->state;
-  uVar2 = s_frustumLights.lightCount[uVar26];
-  local_15e8.source = (GfxCmdBufSourceState *)param_5;
-  local_15d8 = param_3;
-  local_15d0 = param_2;
-  local_15c8 = pGVar32;
+  uVar25 = (ulonglong)data->frustumLightsIndex;
+  source = context->source;
+  state = context->state;
+  uVar2 = s_frustumLights.lightCount[uVar25];
+  local_15e8.source = (GfxCmdBufSourceState *)maskBuffer;
+  local_15d8 = data;
+  local_15d0 = viewInfo;
+  local_15c8 = source;
   if (0x100 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x3ed,
                        ASSERT_TYPE_ASSERT,"(frustumLightCount <= 256)","%s");
   }
-  if (s_frustumLights.setupForFrame[uVar26] == false) {
+  if (s_frustumLights.setupForFrame[uVar25] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x3ee,
                        ASSERT_TYPE_ASSERT,"(s_frustumLights.setupForFrame[frame])","%s");
   }
   if (uVar2 != 0) {
-    pGVar32->viewStatsTarget = GFX_VIEW_STATS_OPAQUE;
-    R_BeginViewInternal(pGVar32,&param_2->sceneDef,(GfxViewParms *)param_2,
-                        &(param_2->field0_0x0)._s_1.prevFrameViewParms);
-    R_Set3D(pGVar32);
-    if (pGVar4->depthRangeType != GFX_DEPTH_RANGE_SCENE) {
-      R_ChangeDepthRange(pGVar4,GFX_DEPTH_RANGE_SCENE);
+    source->viewStatsTarget = GFX_VIEW_STATS_OPAQUE;
+    R_BeginViewInternal(source,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                        &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+    R_Set3D(source);
+    if (state->depthRangeType != GFX_DEPTH_RANGE_SCENE) {
+      R_ChangeDepthRange(state,GFX_DEPTH_RANGE_SCENE);
     }
-    R_UpdateViewport(pGVar32,&pGVar32->sceneViewport);
+    R_UpdateViewport(source,&source->sceneViewport);
     iVar1 = (r_frustumLightProxyDebugExpand->current).integer;
-    bVar15 = (r_frustumLightProxyUseStencil->current).enabled;
-    iVar35 = iVar1;
-    pRVar18 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-    local_1520[5] = s_frustumLights.staticOutsideLights[uVar26];
-    iVar28 = 0;
-    uVar16 = pRVar18->m_rtFlags >> 0xe;
-    uVar23 = (ulonglong)uVar16;
+    bVar14 = (r_frustumLightProxyUseStencil->current).enabled;
+    iVar33 = iVar1;
+    pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
+    local_1520[5] = s_frustumLights.staticOutsideLights[uVar25];
+    iVar27 = 0;
+    uVar15 = pRVar17->m_rtFlags >> 0xe;
+    uVar22 = (ulonglong)uVar15;
     local_1520[0] = 0;
     local_1520[1] = 0;
-    local_1520[6] = s_frustumLights.staticInsideLights[uVar26] + local_1520[5];
-    uVar25 = 0;
+    local_1520[6] = s_frustumLights.staticInsideLights[uVar25] + local_1520[5];
+    uVar24 = 0;
     local_1520[2] = 0;
     local_1520[3] = 0;
     local_1520[4] = 0;
     local_1520[7] =
-         s_frustumLights.dynamicOutsideLights[uVar26] + s_frustumLights.staticInsideLights[uVar26] +
+         s_frustumLights.dynamicOutsideLights[uVar25] + s_frustumLights.staticInsideLights[uVar25] +
          local_1520[5];
-    iVar21 = iVar28;
-    local_15c0 = uVar23;
+    iVar20 = iVar27;
+    local_15c0 = uVar22;
     if (uVar2 != 0) {
-      pabVar30 = s_frustumLights.insideLight + uVar26;
-      pauVar27 = s_frustumLights.lightToSceneLight + uVar26;
+      pabVar29 = s_frustumLights.insideLight + uVar25;
+      pauVar26 = s_frustumLights.lightToSceneLight + uVar25;
       do {
-        uVar3 = (*pauVar27)[0];
-        if ((param_3->sceneLightCount <= uVar3) ||
-           (1 < (byte)(param_3->sceneLights[uVar3].type - 2))) {
+        uVar3 = (*pauVar26)[0];
+        if ((data->sceneLightCount <= uVar3) || (1 < (byte)(data->sceneLights[uVar3].type - 2))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
                              0x419,ASSERT_TYPE_ASSERT,
                              "(lightIndex < data->sceneLightCount && ( data->sceneLights[lightIndex].type == 3 || data->sceneLights[lightIndex].type == 2 ))"
                              ,"%s");
         }
-        uVar17 = (rgp.world)->primaryLightCount;
-        if (uVar3 < uVar17) {
-          puVar5 = s_frustumLights.staticLightModels[uVar26].indices;
-          if (puVar5 == (ushort *)0x0) {
-            pGVar29 = &(rgp.world)->frustumLights;
-            uVar20 = (ulonglong)uVar3;
+        uVar16 = (rgp.world)->primaryLightCount;
+        if (uVar3 < uVar16) {
+          puVar4 = s_frustumLights.staticLightModels[uVar25].indices;
+          if (puVar4 == (ushort *)0x0) {
+            pGVar28 = &(rgp.world)->frustumLights;
+            uVar19 = (ulonglong)uVar3;
           }
           else {
-            pGVar29 = s_frustumLights.staticLightModels + uVar26;
-            uVar12 = uVar25;
-            if (puVar5 == (ushort *)0x0) {
-              uVar12 = uVar3;
+            pGVar28 = s_frustumLights.staticLightModels + uVar25;
+            uVar11 = uVar24;
+            if (puVar4 == (ushort *)0x0) {
+              uVar11 = uVar3;
             }
-            uVar20 = (ulonglong)uVar12;
+            uVar19 = (ulonglong)uVar11;
           }
         }
         else {
-          if (s_frustumLights.dynamicLightModels[uVar26].indices == (ushort *)0x0) {
+          if (s_frustumLights.dynamicLightModels[uVar25].indices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
                                ,0x236,ASSERT_TYPE_ASSERT,
                                "(s_frustumLights.dynamicLightModels[frame].indices != nullptr)","%s"
                               );
           }
-          pGVar29 = s_frustumLights.dynamicLightModels + uVar26;
-          uVar17 = (rgp.world)->primaryLightCount;
-          uVar20 = (ulonglong)(uVar3 - uVar17);
+          pGVar28 = s_frustumLights.dynamicLightModels + uVar25;
+          uVar16 = (rgp.world)->primaryLightCount;
+          uVar19 = (ulonglong)(uVar3 - uVar16);
         }
-        lVar24 = 2;
-        if (uVar3 < uVar17) {
-          lVar24 = 0;
+        lVar23 = 2;
+        if (uVar3 < uVar16) {
+          lVar23 = 0;
         }
-        lVar24 = lVar24 + (ulonglong)(*pabVar30)[0];
-        uVar19 = (ulonglong)(local_1520[lVar24 + 4] + local_1520[lVar24]);
-        local_1520[uVar19 * 5 + 10] = (uint)pGVar29->indicesCounts[uVar20];
-        local_1520[uVar19 * 5 + 0xb] = 1;
-        local_1520[uVar19 * 5 + 0xc] = pGVar29->indicesOffsets[uVar20];
-        uVar3 = pGVar29->verticesOffsets[uVar20];
-        if (0x7fffff < pGVar29->verticesCounts[uVar20] + uVar3) {
+        lVar23 = lVar23 + (ulonglong)(*pabVar29)[0];
+        uVar18 = (ulonglong)(local_1520[lVar23 + 4] + local_1520[lVar23]);
+        local_1520[uVar18 * 5 + 10] = (uint)pGVar28->indicesCounts[uVar19];
+        local_1520[uVar18 * 5 + 0xb] = 1;
+        local_1520[uVar18 * 5 + 0xc] = pGVar28->indicesOffsets[uVar19];
+        uVar3 = pGVar28->verticesOffsets[uVar19];
+        if (0x7fffff < pGVar28->verticesCounts[uVar19] + uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\game\\share\\raw\\shaders\\lib\\frustum_grid_cshared.hlsl"
                              ,0x48,ASSERT_TYPE_ASSERT,
                              "( vertexOffset + vertexCount < ( 1 << ( 32 - 8 - 1 ) ) )",
                              "VertexId %d is too big to fit in the bitfield.");
         }
-        if (0xff < uVar25) {
+        if (0xff < uVar24) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\game\\share\\raw\\shaders\\lib\\frustum_grid_cshared.hlsl"
                              ,0x4a,ASSERT_TYPE_ASSERT,"( lightIndex < ( 1 << 8 ) )",
                              "Light index %d is too big to fit in the bitfield.");
         }
-        local_1520[lVar24] = local_1520[lVar24] + 1;
-        uVar17 = uVar25 << 0x18;
-        uVar25 = uVar25 + 1;
-        pauVar27 = (uint (*) [256])(*pauVar27 + 1);
-        local_1520[uVar19 * 5 + 0xd] = uVar17 | uVar3;
-        pabVar30 = (bool (*) [256])(*pabVar30 + 1);
-        local_1520[uVar19 * 5 + 0xe] = 0;
-        param_3 = local_15d8;
-      } while (uVar25 < uVar2);
-      iVar21 = (int)local_1520._8_8_;
-      iVar28 = (int)local_1520._0_8_;
-      param_5 = (R_RT_BufferHandle *)local_15e8.source;
-      pGVar32 = local_15c8;
+        local_1520[lVar23] = local_1520[lVar23] + 1;
+        uVar16 = uVar24 << 0x18;
+        uVar24 = uVar24 + 1;
+        pauVar26 = (uint (*) [256])(*pauVar26 + 1);
+        local_1520[uVar18 * 5 + 0xd] = uVar16 | uVar3;
+        pabVar29 = (bool (*) [256])(*pabVar29 + 1);
+        local_1520[uVar18 * 5 + 0xe] = 0;
+        data = local_15d8;
+      } while (uVar24 < uVar2);
+      iVar20 = (int)local_1520._8_8_;
+      iVar27 = (int)local_1520._0_8_;
+      maskBuffer = (R_RT_BufferHandle *)local_15e8.source;
+      source = local_15c8;
     }
-    iVar21 = local_1520[1] + iVar28 + iVar21 + local_1520[3];
-    if (iVar21 != 0) {
-      local_15b0 = s_frustumLights.indirectDrawBuffersTiled + uVar26;
-      R_UpdateGfxWrappedBuffer(local_15b0,local_1520 + 10,iVar21 * 0x14);
-      local_15b8 = R_RT_BufferHandle::GetRWView(param_5);
-      auVar43 = ZEXT464(0x3a83126f);
-      auVar40 = ZEXT464(0x3f800000);
-      auVar42 = ZEXT464(0x3f7c0000);
+    iVar20 = local_1520[1] + iVar27 + iVar20 + local_1520[3];
+    if (iVar20 != 0) {
+      local_15b0 = s_frustumLights.indirectDrawBuffersTiled + uVar25;
+      R_UpdateGfxWrappedBuffer(local_15b0,local_1520 + 10,iVar20 * 0x14);
+      local_15b8 = R_RT_BufferHandle::GetRWView(maskBuffer);
+      auVar41 = ZEXT464(0x3a83126f);
+      auVar38 = ZEXT464(0x3f800000);
+      auVar40 = ZEXT464(0x3f7c0000);
       local_161c = 0;
       local_1610 = 0;
-      auVar41 = ZEXT1264(ZEXT812(0));
+      auVar39 = ZEXT1264(ZEXT812(0));
       do {
         if (*(int *)((longlong)local_1520 + local_1610) != 0) {
-          if ((bVar15 == false) || ((local_161c & 1) != 0)) {
-            iVar21 = 0;
+          if ((bVar14 == false) || ((local_161c & 1) != 0)) {
+            iVar20 = 0;
           }
           else {
-            iVar21 = 1;
+            iVar20 = 1;
           }
-          local_15a0 = (ulonglong)((uint)uVar23 & 1);
-          fVar44 = (float)((uVar16 & 1) + 1);
-          local_15a8 = uVar26 << 7;
+          local_15a0 = (ulonglong)((uint)uVar22 & 1);
+          fVar42 = (float)((uVar15 & 1) + 1);
+          local_15a8 = uVar25 << 7;
           local_1620 = 0;
-          fVar34 = fVar44;
+          fVar32 = fVar42;
           do {
-            lVar24 = local_15a8;
-            if ((char)iVar21 == '\0') {
-              lVar22 = 0x152ad32d0;
+            lVar23 = local_15a8;
+            if ((char)iVar20 == '\0') {
+              lVar21 = 0x152ad32d0;
               if ((local_161c & 1) != 0) {
-                lVar22 = 0x152ad32e0;
+                lVar21 = 0x152ad32e0;
               }
             }
             else {
-              lVar22 = 0x152ad3300;
+              lVar21 = 0x152ad3300;
               if (local_1620 == 0) {
-                lVar22 = 0x152ad32f0;
+                lVar21 = 0x152ad32f0;
               }
             }
-            bVar14 = R_BeginMaterial(pGVar4,*(Material **)(lVar22 + local_15a0 * 8),
-                                     TECHNIQUE_DEFAULT);
-            if (!bVar14) {
+            bVar13 = R_BeginMaterial(state,*(Material **)(lVar21 + local_15a0 * 8),TECHNIQUE_DEFAULT
+                                    );
+            if (!bVar13) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
                                  ,0x454,ASSERT_TYPE_ASSERT,
                                  "(R_BeginMaterial( state, materialArray[maskShaderVariant], TECHNIQUE_DEFAULT ))"
                                  ,"%s");
             }
-            local_15e8.source = param_1->source;
-            local_15e8.state = param_1->state;
+            local_15e8.source = context->source;
+            local_15e8.state = context->state;
             R_SetupPass(&local_15e8);
             if (local_161c < 2) {
-              if (*(longlong *)((longlong)&s_frustumLights.staticLightModels[0].indices + lVar24) ==
+              if (*(longlong *)((longlong)&s_frustumLights.staticLightModels[0].indices + lVar23) ==
                   0) {
-                pGVar29 = &(rgp.world)->frustumLights;
+                pGVar28 = &(rgp.world)->frustumLights;
               }
               else {
-                pGVar29 = (GfxFrustumLights *)
-                          ((longlong)&s_frustumLights.staticLightModels[0].lightCount + lVar24);
+                pGVar28 = (GfxFrustumLights *)
+                          ((longlong)&s_frustumLights.staticLightModels[0].lightCount + lVar23);
               }
             }
             else {
-              pGVar29 = (GfxFrustumLights *)
-                        ((longlong)&s_frustumLights.dynamicLightModels[0].lightCount + lVar24);
+              pGVar28 = (GfxFrustumLights *)
+                        ((longlong)&s_frustumLights.dynamicLightModels[0].lightCount + lVar23);
             }
-            pIVar6 = (ID3D12Resource *)(pGVar29->indexBuffer)._padding_;
-            bVar14 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&pGVar4->field_0x550);
-            if (!bVar14) {
+            pIVar5 = (ID3D12Resource *)(pGVar28->indexBuffer)._padding_;
+            bVar13 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+            if (!bVar13) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                                  ,0x1d,ASSERT_TYPE_ASSERT,
                                  "(R_IsLockedIfGfxImmediateContext( device ))","%s");
             }
-            if (((pGVar4->indexBuffer != pIVar6) || (pGVar4->indexType != DXGI_FORMAT_R16_UINT)) ||
-               (pGVar4->isIndexBufferBound == false)) {
-              plVar7 = *(longlong **)&pGVar4->field_0x550;
-              if (plVar7 == (longlong *)0x0) {
+            if (((state->indexBuffer != pIVar5) || (state->indexType != DXGI_FORMAT_R16_UINT)) ||
+               (state->isIndexBufferBound == false)) {
+              plVar6 = *(longlong **)&state->field_0x550;
+              if (plVar6 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x66d,
                                    ASSERT_TYPE_ASSERT,"(device)","%s");
               }
-              pGVar4->indexBuffer = pIVar6;
+              state->indexBuffer = pIVar5;
               local_155c = 0x39;
-              pGVar4->indexType = DXGI_FORMAT_R16_UINT;
-              if (pIVar6 == (ID3D12Resource *)0x0) {
+              state->indexType = DXGI_FORMAT_R16_UINT;
+              if (pIVar5 == (ID3D12Resource *)0x0) {
                 local_1568 = 0;
                 local_1560 = 0;
-                uVar13 = local_1560;
+                uVar12 = local_1560;
               }
               else {
-                (**(code **)(*(longlong *)pIVar6 + 0x50))(pIVar6,local_1558);
+                (**(code **)(*(longlong *)pIVar5 + 0x50))(pIVar5,local_1558);
                 if (0xfffffffe < local_1548) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",
                                      0x67a,ASSERT_TYPE_ASSERT,"(ibDesc.Width < 0xffffffff)","%s");
                 }
-                local_1568 = (**(code **)(*(longlong *)pIVar6 + 0x58))(pIVar6);
-                uVar13 = (int)local_1548;
+                local_1568 = (**(code **)(*(longlong *)pIVar5 + 0x58))(pIVar5);
+                uVar12 = (int)local_1548;
                 if (0xffffffff < local_1548) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
@@ -1776,56 +1776,56 @@ R_RenderFrustumLightsTileBuffer
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
               }
-              local_1560 = uVar13;
-              piVar8 = (int *)plVar7[7];
-              if (piVar8 < (int *)plVar7[10]) {
-                *piVar8 = local_155c + 0x4001b700;
-                *(undefined8 *)(piVar8 + 1) = local_1568;
-                plVar7[7] = (longlong)(piVar8 + 3);
+              local_1560 = uVar12;
+              piVar7 = (int *)plVar6[7];
+              if (piVar7 < (int *)plVar6[10]) {
+                *piVar7 = local_155c + 0x4001b700;
+                *(undefined8 *)(piVar7 + 1) = local_1568;
+                plVar6[7] = (longlong)(piVar7 + 3);
               }
               else {
-                (**(code **)(*plVar7 + 0x178))(plVar7,&local_1568);
+                (**(code **)(*plVar6 + 0x178))(plVar6,&local_1568);
               }
-              pGVar4->isIndexBufferBound = pIVar6 != (ID3D12Resource *)0x0;
+              state->isIndexBufferBound = pIVar5 != (ID3D12Resource *)0x0;
             }
-            if (pGVar32 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+            if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                                  ASSERT_TYPE_ASSERT,"(input)","%s");
             }
-            (pGVar32->input).codeBuffers[0x33] = &pGVar29->vertexBuffer;
-            *(int *)((longlong)(pGVar32->input).consts + 0xf4) = iVar35;
-            local_1598.source = param_1->source;
-            local_1598.state = param_1->state;
-            *(float *)((longlong)(pGVar32->input).consts + 0xf8) = fVar34;
-            *(float *)((longlong)(pGVar32->input).consts + 0xfc) = fVar34;
-            (pGVar32->input).consts[0xf].v[0] = 0.0;
-            pGVar32->constVersions[0xf] = pGVar32->constVersions[0xf] + 1;
+            (source->input).codeBuffers[0x33] = &pGVar28->vertexBuffer;
+            *(int *)((longlong)(source->input).consts + 0xf4) = iVar33;
+            local_1598.source = context->source;
+            local_1598.state = context->state;
+            *(float *)((longlong)(source->input).consts + 0xf8) = fVar32;
+            *(float *)((longlong)(source->input).consts + 0xfc) = fVar32;
+            (source->input).consts[0xf].v[0] = 0.0;
+            source->constVersions[0xf] = source->constVersions[0xf] + 1;
             R_SetupPassStableArgsInternal
                       (&local_1598,
                        "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp(1117)");
-            local_1588.source = param_1->source;
-            local_1588.state = param_1->state;
+            local_1588.source = context->source;
+            local_1588.state = context->state;
             R_SetupPassPerObjectArgsInternal
                       (&local_1588,
                        "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp(1118)");
-            local_1578.source = param_1->source;
-            local_1578.state = param_1->state;
+            local_1578.source = context->source;
+            local_1578.state = context->state;
             R_SetupPassPerPrimArgsInternal
                       (&local_1578,
                        "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp(1119)");
             R_SetDescriptorInRange
-                      (*(GfxDescriptorState **)&((*param_1).state)->field_0x9b0,
+                      (*(GfxDescriptorState **)&((*context).state)->field_0x9b0,
                        GRAPHICS_DESC_RANGE_END,4,*(uint *)&local_15b8->field_0x10);
             if (uVar2 != 0) {
-              auVar45 = ZEXT464(0x3c800000);
-              uVar25 = *(int *)((longlong)local_1520 + local_1610 + 0x10) * 0x14;
-              pabVar30 = s_frustumLights.insideLight + uVar26;
-              pfVar31 = s_frustumLights.depthBounds[uVar26][0].v + 1;
-              pauVar27 = s_frustumLights.lightToSceneLight + uVar26;
+              auVar43 = ZEXT464(0x3c800000);
+              uVar24 = *(int *)((longlong)local_1520 + local_1610 + 0x10) * 0x14;
+              pabVar29 = s_frustumLights.insideLight + uVar25;
+              pfVar30 = s_frustumLights.depthBounds[uVar25][0].v + 1;
+              pauVar26 = s_frustumLights.lightToSceneLight + uVar25;
               local_15e8.source = (GfxCmdBufSourceState *)(ulonglong)uVar2;
               do {
-                uVar3 = (*pauVar27)[0];
+                uVar3 = (*pauVar26)[0];
                 if ((local_15d8->sceneLightCount <= uVar3) ||
                    (1 < (byte)(local_15d8->sceneLights[uVar3].type - 2))) {
                     /* WARNING: Subroutine does not return */
@@ -1834,109 +1834,109 @@ R_RenderFrustumLightsTileBuffer
                                      "(lightIndex < data->sceneLightCount && ( data->sceneLights[lightIndex].type == 3 || data->sceneLights[lightIndex].type == 2 ))"
                                      ,"%s");
                 }
-                bVar14 = (*pabVar30)[0];
-                if ((bVar14 == (bool)((byte)local_161c & 1)) &&
+                bVar13 = (*pabVar29)[0];
+                if ((bVar13 == (bool)((byte)local_161c & 1)) &&
                    ((rgp.world)->primaryLightCount <= uVar3 == 1 < local_161c)) {
-                  auVar36 = ZEXT464((uint)*pfVar31);
-                  auVar9 = vmaxss_avx(ZEXT416((uint)pfVar31[-1]),auVar43._0_16_);
-                  fVar34 = *(float *)((longlong)&local_15d0->field0_0x0 + 0xb8);
-                  fVar33 = I_fclamp(fVar34 / auVar9._0_4_,auVar41._0_4_,auVar40._0_4_);
-                  auVar9 = vpcmpeqd_avx(ZEXT116(bVar14),ZEXT416(0));
-                  auVar9 = vblendvps_avx(auVar45._0_16_,auVar42._0_16_,auVar9);
-                  auVar11 = vpcmpeqd_avx(ZEXT116(bVar14),SUB6416(ZEXT464(0),0));
-                  auVar11 = vblendvps_avx(auVar42._0_16_,auVar41._0_16_,auVar11);
-                  auVar10 = vmaxss_avx(auVar36._0_16_,auVar43._0_16_);
-                  auVar38 = ZEXT464((uint)(fVar33 * auVar9._0_4_ + auVar11._0_4_));
-                  fVar34 = I_fclamp(fVar34 / auVar10._0_4_,auVar41._0_4_,auVar40._0_4_);
-                  fVar34 = fVar34 * auVar42._0_4_;
-                  auVar36 = ZEXT464((uint)fVar34);
-                  fVar33 = auVar41._0_4_;
-                  if ((fVar34 < fVar33) || (fVar39 = auVar40._0_4_, fVar39 < fVar34)) {
+                  auVar34 = ZEXT464((uint)*pfVar30);
+                  auVar8 = vmaxss_avx(ZEXT416((uint)pfVar30[-1]),auVar41._0_16_);
+                  fVar32 = *(float *)((longlong)&local_15d0->field0_0x0 + 0xb8);
+                  fVar31 = I_fclamp(fVar32 / auVar8._0_4_,auVar39._0_4_,auVar38._0_4_);
+                  auVar8 = vpcmpeqd_avx(ZEXT116(bVar13),ZEXT416(0));
+                  auVar8 = vblendvps_avx(auVar43._0_16_,auVar40._0_16_,auVar8);
+                  auVar10 = vpcmpeqd_avx(ZEXT116(bVar13),SUB6416(ZEXT464(0),0));
+                  auVar10 = vblendvps_avx(auVar40._0_16_,auVar39._0_16_,auVar10);
+                  auVar9 = vmaxss_avx(auVar34._0_16_,auVar41._0_16_);
+                  auVar36 = ZEXT464((uint)(fVar31 * auVar8._0_4_ + auVar10._0_4_));
+                  fVar32 = I_fclamp(fVar32 / auVar9._0_4_,auVar39._0_4_,auVar38._0_4_);
+                  fVar32 = fVar32 * auVar40._0_4_;
+                  auVar34 = ZEXT464((uint)fVar32);
+                  fVar31 = auVar39._0_4_;
+                  if ((fVar32 < fVar31) || (fVar37 = auVar38._0_4_, fVar37 < fVar32)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",
                                        0x8e7,ASSERT_TYPE_ASSERT,
                                        "( 0.0f ) <= ( depthBoundsMin ) && ( depthBoundsMin ) <= ( 1.0f )"
                                        ,"depthBoundsMin not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
                   }
-                  fVar37 = auVar38._0_4_;
-                  if ((fVar37 < fVar33) || (fVar39 < fVar37)) {
+                  fVar35 = auVar36._0_4_;
+                  if ((fVar35 < fVar31) || (fVar37 < fVar35)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",
                                        0x8e8,ASSERT_TYPE_ASSERT,
                                        "( 0.0f ) <= ( depthBoundsMax ) && ( depthBoundsMax ) <= ( 1.0f )"
                                        ,"depthBoundsMax not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
                   }
-                  if (fVar37 < fVar34) {
+                  if (fVar35 < fVar32) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",
                                        0x8e9,ASSERT_TYPE_ASSERT,
                                        "( depthBoundsMin ) <= ( depthBoundsMax )",
                                        "%s <= %s\n\t%g, %g");
                   }
-                  if ((fVar34 != pGVar4->depthBoundsMin) || (fVar37 != pGVar4->depthBoundsMax)) {
-                    pGVar4->depthBoundsMin = fVar34;
-                    pGVar4->depthBoundsMax = fVar37;
-                    if ((fVar34 < fVar33) || (fVar39 < fVar34)) {
+                  if ((fVar32 != state->depthBoundsMin) || (fVar35 != state->depthBoundsMax)) {
+                    state->depthBoundsMin = fVar32;
+                    state->depthBoundsMax = fVar35;
+                    if ((fVar32 < fVar31) || (fVar37 < fVar32)) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h"
                                          ,0x3f4,ASSERT_TYPE_ASSERT,
                                          "( 0.0f ) <= ( minZ ) && ( minZ ) <= ( 1.0f )",
                                          "minZ not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
                     }
-                    if ((fVar37 < fVar33) || (fVar39 < fVar37)) {
+                    if ((fVar35 < fVar31) || (fVar37 < fVar35)) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h"
                                          ,0x3f5,ASSERT_TYPE_ASSERT,
                                          "( 0.0f ) <= ( maxZ ) && ( maxZ ) <= ( 1.0f )",
                                          "maxZ not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
                     }
-                    if (fVar37 < fVar34) {
+                    if (fVar35 < fVar32) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_setstate_d3d.h"
                                          ,0x3f6,ASSERT_TYPE_ASSERT,"(minZ <= maxZ)","%s");
                     }
-                    bVar14 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&pGVar4->field_0x550);
-                    if (!bVar14) {
+                    bVar13 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+                    if (!bVar13) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                                          ,0x1d,ASSERT_TYPE_ASSERT,
                                          "(R_IsLockedIfGfxImmediateContext( device ))","%s");
                     }
-                    (**(code **)(**(longlong **)&pGVar4->field_0x550 + 0x220))
-                              (*(longlong **)&pGVar4->field_0x550,auVar36._0_8_,auVar38._0_8_);
+                    (**(code **)(**(longlong **)&state->field_0x550 + 0x220))
+                              (*(longlong **)&state->field_0x550,auVar34._0_8_,auVar36._0_8_);
                   }
                   R_DrawMultiIndexedIndirectPrimitive
-                            (pGVar4,(ID3D12Resource *)local_15b0->_padding_,uVar25,1);
-                  uVar25 = uVar25 + 0x14;
+                            (state,(ID3D12Resource *)local_15b0->_padding_,uVar24,1);
+                  uVar24 = uVar24 + 0x14;
                 }
-                pauVar27 = (uint (*) [256])(*pauVar27 + 1);
-                pfVar31 = pfVar31 + 2;
-                pabVar30 = (bool (*) [256])(*pabVar30 + 1);
+                pauVar26 = (uint (*) [256])(*pauVar26 + 1);
+                pfVar30 = pfVar30 + 2;
+                pabVar29 = (bool (*) [256])(*pabVar29 + 1);
                 local_15e8.source = (GfxCmdBufSourceState *)&local_15e8.source[-1].field_0x2daf;
               } while (local_15e8.source != (GfxCmdBufSourceState *)0x0);
               local_15e8.source = (GfxCmdBufSourceState *)0x0;
-              pGVar32 = local_15c8;
-              iVar35 = iVar1;
-              fVar34 = fVar44;
+              source = local_15c8;
+              iVar33 = iVar1;
+              fVar32 = fVar42;
             }
             local_1620 = local_1620 + 1;
-          } while (local_1620 < iVar21 + 1U);
+          } while (local_1620 < iVar20 + 1U);
         }
         local_161c = local_161c + 1;
         local_1610 = local_1610 + 4;
-        uVar23 = local_15c0;
+        uVar22 = local_15c0;
       } while (local_161c < 4);
-      pGVar4->depthBoundsMin = 0.0;
-      pGVar4->depthBoundsMax = 1.0;
-      bVar15 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&pGVar4->field_0x550);
-      if (!bVar15) {
+      state->depthBoundsMin = 0.0;
+      state->depthBoundsMax = 1.0;
+      bVar14 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+      if (!bVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h"
                            ,0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))",
                            "%s");
       }
-      (**(code **)(**(longlong **)&pGVar4->field_0x550 + 0x220))
-                (*(longlong **)&pGVar4->field_0x550,auVar41._0_8_,auVar40._0_8_);
+      (**(code **)(**(longlong **)&state->field_0x550 + 0x220))
+                (*(longlong **)&state->field_0x550,auVar39._0_8_,auVar38._0_8_);
     }
   }
   return;
@@ -1959,27 +1959,27 @@ R_RenderFrustumLightsTileBuffer
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_InitLocalCmdBufState(GfxCmdBufState *param_1,GfxCmdBufInput *param_2)
+void __cdecl R_InitLocalCmdBufState(GfxCmdBufState *state,GfxCmdBufInput *input)
 
 {
   GfxCmdBufContext *pGVar1;
   GfxCmdBufContext local_18;
   
-  if (param_2->cmdBufWorker) {
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    R_InitCmdBufState(param_1);
+  if (input->cmdBufWorker) {
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    R_InitCmdBufState(state);
   }
   else {
     R_LockGfxImmediateContext();
     pGVar1 = RB_GetBackendCmdBufContext(&local_18);
-    if (param_1 != pGVar1->state) {
-      GfxCmdBufState::Copy(param_1,pGVar1->state);
+    if (state != pGVar1->state) {
+      GfxCmdBufState::Copy(state,pGVar1->state);
     }
   }
-  memset(param_1->perPrimConstantState,0xff,0x140);
-  memset(param_1->perObjectConstantState,0xff,0x80);
-  memset(param_1->stableConstantState,0xff,0x118);
-  *(GfxBackEndData **)&param_1->field_0x9c8 = param_2->data;
+  memset(state->perPrimConstantState,0xff,0x140);
+  memset(state->perObjectConstantState,0xff,0x80);
+  memset(state->stableConstantState,0xff,0x118);
+  *(GfxBackEndData **)&state->field_0x9c8 = input->data;
   return;
 }
 
@@ -2000,21 +2000,21 @@ void __cdecl R_InitLocalCmdBufState(GfxCmdBufState *param_1,GfxCmdBufInput *para
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ShutdownLocalCmdBufState(GfxCmdBufState *param_1,GfxCmdBufInput *param_2)
+void __cdecl R_ShutdownLocalCmdBufState(GfxCmdBufState *state,GfxCmdBufInput *input)
 
 {
   GfxCmdBufContext *pGVar1;
   GfxCmdBufContext local_18;
   
-  R_ResetRenderTargets(param_1);
-  if (param_2->cmdBufWorker) {
-    R_ShutdownCmdBufState(param_1);
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
+  R_ResetRenderTargets(state);
+  if (input->cmdBufWorker) {
+    R_ShutdownCmdBufState(state);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
     return;
   }
   pGVar1 = RB_GetBackendCmdBufContext(&local_18);
-  if (param_1 != pGVar1->state) {
-    GfxCmdBufState::Copy(pGVar1->state,param_1);
+  if (state != pGVar1->state) {
+    GfxCmdBufState::Copy(pGVar1->state,state);
     R_FlushImmediateContext();
   }
   R_UnlockGfxImmediateContext();
@@ -2050,25 +2050,25 @@ void __cdecl R_ShutdownLocalCmdBufState(GfxCmdBufState *param_1,GfxCmdBufInput *
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
 void __cdecl
-RB_RenderFrustumLightsTile(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_RenderFrustumLightsTile(GfxCmdBufContext *context,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   R_RT_DepthHandle *pRVar1;
   ushort uVar2;
-  GfxCmdBufState *pGVar3;
-  GfxCmdBufSourceState *pGVar4;
-  GfxDevice *pGVar5;
-  GfxCmdBufSourceState *pGVar6;
-  longlong lVar7;
-  R_RT_BufferHandle RVar8;
-  bool bVar9;
-  ComputeCmdBufState *pCVar10;
-  R_RT_Surface *pRVar11;
-  GfxShaderBufferRWView *pGVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  GfxCmdBufSourceState *pGVar15;
-  GfxCmdBufState *pGVar16;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  GfxDevice *device;
+  GfxCmdBufSourceState *source_00;
+  longlong lVar3;
+  R_RT_BufferHandle RVar4;
+  bool bVar5;
+  ComputeCmdBufState *state_00;
+  R_RT_Surface *pRVar6;
+  GfxShaderBufferRWView *pGVar7;
+  ulonglong uVar8;
+  uint uVar9;
+  GfxCmdBufSourceState *pGVar10;
+  GfxCmdBufState *pGVar11;
   undefined1 auStackY_2f8 [32];
   R_RT_BufferHandle local_2a8;
   undefined1 local_288 [16];
@@ -2103,69 +2103,69 @@ RB_RenderFrustumLightsTile(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBac
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2f8;
-  pGVar3 = param_1->state;
-  pGVar4 = param_1->source;
-  pCVar10 = R_GetGfxComputeCmdBufState(pGVar3);
-  pRVar1 = &(param_2->sceneRtInput).m_mainSceneDepthRt;
+  state = context->state;
+  source = context->source;
+  state_00 = R_GetGfxComputeCmdBufState(state);
+  pRVar1 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt;
   local_268 = *(GfxCmdBufSourceState **)pRVar1;
-  uStack_260 = *(GfxCmdBufState **)&(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x8;
-  uStack_258 = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x10;
-  uStack_250 = *(char **)&(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x18;
+  uStack_260 = *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x8;
+  uStack_258 = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x10;
+  uStack_250 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x18;
   _local_78 = *(R_RT_Handle *)pRVar1;
-  pRVar11 = R_RT_Handle::GetSurface((R_RT_Handle *)local_78);
-  RVar8 = local_2a8;
-  lVar7 = local_2a8._2_8_;
-  local_2a8._0_12_ = CONCAT48(0,lVar7 << 0x10);
-  local_2a8 = (R_RT_BufferHandle)ZEXT1632(CONCAT412(RVar8._12_4_,local_2a8._0_12_));
-  uVar14 = pRVar11->m_rtFlags >> 0xe;
-  R_InitCmdBufSourceState(pGVar4,&param_2->input);
-  R_InitLocalCmdBufState(pGVar3,&pGVar4->input);
-  R_ProfBeginNamedEvent((CmdBufState *)pGVar3,"Frustum Lights Tile");
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_78);
+  RVar4 = local_2a8;
+  lVar3 = local_2a8._2_8_;
+  local_2a8._0_12_ = CONCAT48(0,lVar3 << 0x10);
+  local_2a8 = (R_RT_BufferHandle)ZEXT1632(CONCAT412(RVar4._12_4_,local_2a8._0_12_));
+  uVar9 = pRVar6->m_rtFlags >> 0xe;
+  R_InitCmdBufSourceState(source,&viewInfo->input);
+  R_InitLocalCmdBufState(state,&source->input);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Frustum Lights Tile");
   R_GPU_BeginTimer(GPU_TIMER_FRUSTUM_LIGHTS_TILE);
-  pRVar11 = R_RT_Handle::GetSurface((R_RT_Handle *)local_78);
-  uVar2 = (pRVar11->m_image).m_base.width;
-  pRVar11 = R_RT_Handle::GetSurface((R_RT_Handle *)local_78);
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_78);
+  uVar2 = (pRVar6->m_image).m_base.width;
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_78);
   R_SetRenderTargetSize
-            (pGVar4,(uint)uVar2,(uint)(pRVar11->m_image).m_base.height,GFX_USE_VIEWPORT_FOR_VIEW);
-  if ((uVar14 & 1) != 0) {
+            (source,(uint)uVar2,(uint)(pRVar6->m_image).m_base.height,GFX_USE_VIEWPORT_FOR_VIEW);
+  if ((uVar9 & 1) != 0) {
     stack0xffffffffffffff90 = uStack_260;
     local_78._0_8_ = local_268;
     uStack_68 = (char *)uStack_258;
     uStack_60 = uStack_250;
     R_AddDepthStencilTransition
-              (pGVar3,(R_RT_DepthHandle *)local_78,
+              (state,(R_RT_DepthHandle *)local_78,
                DEPTHSTENCIL_TRANSITION_MODE_WRITE_PRESERVE_COMPRESSION,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
   }
   _local_78 = (R_RT_Handle)s_frustumLights.maskBuffer;
   R_HW_AddResourceTransition
-            ((CmdBufState *)pGVar3,(R_RT_Handle *)local_78,0xffffffff,
+            ((CmdBufState *)state,(R_RT_Handle *)local_78,0xffffffff,
              D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar3);
-  R_ProfBeginNamedEvent((CmdBufState *)pCVar10,"Clear Frustum Lights Tile Masks");
+  R_FlushResourceTransitions((CmdBufState *)state);
+  R_ProfBeginNamedEvent((CmdBufState *)state_00,"Clear Frustum Lights Tile Masks");
   local_248 = s_frustumLights.maskBuffer;
   _local_78 = (GfxCmdBufContext)ZEXT816(0);
-  pGVar12 = R_RT_BufferHandle::GetRWView(&local_248);
-  pGVar5 = (GfxDevice *)pCVar10->_padding_;
-  bVar9 = R_IsLockedIfGfxImmediateContext(pGVar5);
-  if (!bVar9) {
+  pGVar7 = R_RT_BufferHandle::GetRWView(&local_248);
+  device = (GfxDevice *)state_00->_padding_;
+  bVar5 = R_IsLockedIfGfxImmediateContext(device);
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  uVar13 = (ulonglong)
-           ((*(int *)&pGVar12->field_0x10 + g_descriptorPools.shaderViewPool.handle.startSlot) *
-           (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize);
-  (**(code **)(*(longlong *)pGVar5 + 0x1a8))
-            (pGVar5,((g_descriptorPools.shaderViewPool.handle.parent)->heapStartGPUHandle).ptr +
-                    uVar13,
-             uVar13 + ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr,
-             *(undefined8 *)pGVar12);
-  R_ComputeWaitForCompute(pCVar10,PIPE_FLUSH_PARTIAL);
-  R_ProfEndNamedEvent((CmdBufState *)pCVar10);
-  pGVar15 = param_1->source;
-  pGVar16 = param_1->state;
+  uVar8 = (ulonglong)
+          ((*(int *)&pGVar7->field_0x10 + g_descriptorPools.shaderViewPool.handle.startSlot) *
+          (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize);
+  (**(code **)(*(longlong *)device + 0x1a8))
+            (device,((g_descriptorPools.shaderViewPool.handle.parent)->heapStartGPUHandle).ptr +
+                    uVar8,
+             uVar8 + ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr,
+             *(undefined8 *)pGVar7);
+  R_ComputeWaitForCompute(state_00,PIPE_FLUSH_PARTIAL);
+  R_ProfEndNamedEvent((CmdBufState *)state_00);
+  pGVar10 = context->source;
+  pGVar11 = context->state;
   local_78._8_4_ = (int)uStack_260;
   local_78._0_8_ = local_268;
   uStack_6c = uStack_260._4_4_;
@@ -2205,48 +2205,48 @@ RB_RenderFrustumLightsTile(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBac
     RStack_a0._8_8_ = RStack_180._8_8_;
     RStack_a0._16_8_ = RStack_180._16_8_;
     RStack_a0._24_8_ = RStack_180._24_8_;
-    stack0xffffffffffffff90 = pGVar16;
-    local_78._0_8_ = pGVar15;
+    stack0xffffffffffffff90 = pGVar11;
+    local_78._0_8_ = pGVar10;
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)local_78,(R_RT_Group *)local_148,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp(1220)");
-    pGVar6 = param_1->source;
+    source_00 = context->source;
     local_160.x = 0;
     local_160.y = 0;
-    local_160.width = pGVar6->renderTargetWidth;
-    local_160.height = pGVar6->renderTargetHeight;
-    R_SetViewportStruct(pGVar6,&local_160);
-    R_SetViewportAndScissorSeparate(pGVar3,&local_160,&local_160);
+    local_160.width = source_00->renderTargetWidth;
+    local_160.height = source_00->renderTargetHeight;
+    R_SetViewportStruct(source_00,&local_160);
+    R_SetViewportAndScissorSeparate(state,&local_160,&local_160);
     local_248 = local_2a8;
     local_288._8_8_ = uStack_260;
     local_288._0_8_ = local_268;
     uStack_278 = (char *)uStack_258;
     pcStack_270 = uStack_250;
     local_2a8 = s_frustumLights.maskBuffer;
-    stack0xffffffffffffff90 = pGVar16;
-    local_78._0_8_ = pGVar15;
+    stack0xffffffffffffff90 = pGVar11;
+    local_78._0_8_ = pGVar10;
     R_RenderFrustumLightsTileBuffer
-              ((GfxCmdBufContext *)local_78,param_2,param_3,(R_RT_DepthHandle *)local_288,&local_2a8
-               ,(R_RT_ColorHandle *)&local_248);
-    if ((uVar14 & 1) != 0) {
+              ((GfxCmdBufContext *)local_78,viewInfo,data,(R_RT_DepthHandle *)local_288,&local_2a8,
+               (R_RT_ColorHandle *)&local_248);
+    if ((uVar9 & 1) != 0) {
       local_288._8_8_ = uStack_260;
       local_288._0_8_ = local_268;
       uStack_278 = (char *)uStack_258;
       pcStack_270 = uStack_250;
       R_AddDepthStencilTransition
-                (pGVar3,(R_RT_DepthHandle *)local_288,
+                (state,(R_RT_DepthHandle *)local_288,
                  DEPTHSTENCIL_TRANSITION_MODE_READ_PRESERVE_COMPRESSION,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
     }
     _local_288 = (R_RT_Handle)s_frustumLights.maskBuffer;
     R_HW_AddResourceTransition
-              ((CmdBufState *)pGVar3,(R_RT_Handle *)local_288,0xffffffff,
+              ((CmdBufState *)state,(R_RT_Handle *)local_288,0xffffffff,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_GENERIC_READ,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)pGVar3);
+    R_FlushResourceTransitions((CmdBufState *)state);
     R_GPU_EndTimer();
-    R_ProfEndNamedEvent((CmdBufState *)pGVar3);
-    R_ShutdownLocalCmdBufState(pGVar3,&pGVar4->input);
+    R_ProfEndNamedEvent((CmdBufState *)state);
+    R_ShutdownLocalCmdBufState(state,&source->input);
     return;
   }
   if ((int)uStack_260 != 0) {
@@ -2304,40 +2304,40 @@ RB_RenderFrustumLightsTile(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBac
 
 void __cdecl
 R_RenderFrustumLightsClusterBuffer
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_BufferHandle *param_4)
+          (GfxCmdBufContext *context,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_BufferHandle *maskClusterBuffer)
 
 {
   char cVar1;
   uint uVar2;
-  GfxCmdBufSourceState *pGVar3;
-  GfxCmdBufState *pGVar4;
-  ushort *puVar5;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *state;
+  ushort *puVar3;
+  undefined8 uVar4;
+  undefined8 uVar5;
   undefined8 uVar6;
   undefined8 uVar7;
-  undefined8 uVar8;
-  undefined8 uVar9;
-  void *pvVar10;
-  bool bVar11;
-  uint (*pauVar12) [256];
-  ulonglong uVar13;
-  longlong lVar14;
-  GfxConstantBufferDesc *pGVar15;
-  R_RT_Surface *pRVar16;
-  int iVar17;
-  uint uVar18;
-  uint uVar19;
-  ulonglong uVar20;
+  void *state_00;
+  bool bVar8;
+  uint (*pauVar9) [256];
+  ulonglong uVar10;
+  longlong lVar11;
+  GfxConstantBufferDesc *pGVar12;
+  R_RT_Surface *pRVar13;
+  int iVar14;
+  uint uVar15;
+  uint uVar16;
+  ulonglong uVar17;
+  ulonglong uVar18;
+  int iVar19;
+  GfxFrustumLights *pGVar20;
+  char *expr;
   ulonglong uVar21;
-  int iVar22;
-  GfxFrustumLights *pGVar23;
-  char *pcVar24;
-  ulonglong uVar25;
-  uint uVar26;
-  uint uVar27;
-  ulonglong uVar28;
-  float fVar29;
-  float fVar30;
+  uint uVar22;
+  uint uVar23;
+  ulonglong uVar24;
+  float fVar25;
+  float fVar26;
   undefined1 auStackY_2968 [32];
   undefined8 local_2930;
   longlong local_28f8;
@@ -2356,63 +2356,62 @@ R_RenderFrustumLightsClusterBuffer
   
   uStack_48 = 0x1420cdf4f;
   local_78 = __security_cookie ^ (ulonglong)auStackY_2968;
-  uVar28 = (ulonglong)param_3->frustumLightsIndex;
-  pGVar3 = param_1->source;
-  pGVar4 = param_1->state;
-  uVar2 = s_frustumLights.lightCount[uVar28];
-  local_28e8.source = (GfxCmdBufSourceState *)param_2;
-  local_28c0 = (R_RT_Handle *)param_4;
-  local_28b8.bufferData = pGVar4;
+  uVar24 = (ulonglong)data->frustumLightsIndex;
+  source = context->source;
+  state = context->state;
+  uVar2 = s_frustumLights.lightCount[uVar24];
+  local_28e8.source = (GfxCmdBufSourceState *)viewInfo;
+  local_28c0 = (R_RT_Handle *)maskClusterBuffer;
+  local_28b8.bufferData = state;
   if (0x100 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x4f4,
                        ASSERT_TYPE_ASSERT,"(frustumLightCount <= 256)","%s");
   }
-  if (s_frustumLights.setupForFrame[uVar28] == false) {
+  if (s_frustumLights.setupForFrame[uVar24] == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x4f5,
                        ASSERT_TYPE_ASSERT,"(s_frustumLights.setupForFrame[frame])","%s");
   }
   if (uVar2 != 0) {
-    pGVar3->viewStatsTarget = GFX_VIEW_STATS_OPAQUE;
+    source->viewStatsTarget = GFX_VIEW_STATS_OPAQUE;
     R_SetRenderTargetSize
-              (pGVar3,(param_2->frustumGrid).voxelCountX,(param_2->frustumGrid).voxelCountY,
+              (source,(viewInfo->frustumGrid).voxelCountX,(viewInfo->frustumGrid).voxelCountY,
                GFX_USE_VIEWPORT_FOR_VIEW);
-    local_28a8.width = (param_2->frustumGrid).voxelCountX;
-    uVar21 = 0;
-    local_28a8.height = (param_2->frustumGrid).voxelCountY;
+    local_28a8.width = (viewInfo->frustumGrid).voxelCountX;
+    uVar18 = 0;
+    local_28a8.height = (viewInfo->frustumGrid).voxelCountY;
     local_28a8.x = 0;
     local_28a8.y = 0;
-    R_SetViewportStruct(pGVar3,&local_28a8);
-    R_SetViewportAndScissorSeparate(param_1->state,&local_28a8,&local_28a8);
-    R_BeginViewInternal(pGVar3,&param_2->sceneDef,(GfxViewParms *)param_2,
-                        &(param_2->field0_0x0)._s_1.prevFrameViewParms);
-    R_Set3D(pGVar3);
-    if (pGVar4->depthRangeType != GFX_DEPTH_RANGE_SCENE) {
-      R_ChangeDepthRange(pGVar4,GFX_DEPTH_RANGE_SCENE);
+    R_SetViewportStruct(source,&local_28a8);
+    R_SetViewportAndScissorSeparate(context->state,&local_28a8,&local_28a8);
+    R_BeginViewInternal(source,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                        &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+    R_Set3D(source);
+    if (state->depthRangeType != GFX_DEPTH_RANGE_SCENE) {
+      R_ChangeDepthRange(state,GFX_DEPTH_RANGE_SCENE);
     }
-    R_UpdateViewport(pGVar3,&pGVar3->sceneViewport);
+    R_UpdateViewport(source,&source->sceneViewport);
     local_2898[4] = 0;
-    iVar22 = 0;
+    iVar19 = 0;
     local_2898[5] =
-         s_frustumLights.staticInsideLights[uVar28] + s_frustumLights.staticOutsideLights[uVar28];
-    iVar17 = s_frustumLights.dynamicInsideLights[uVar28] +
-             s_frustumLights.dynamicOutsideLights[uVar28];
+         s_frustumLights.staticInsideLights[uVar24] + s_frustumLights.staticOutsideLights[uVar24];
+    iVar14 = s_frustumLights.dynamicInsideLights[uVar24] +
+             s_frustumLights.dynamicOutsideLights[uVar24];
     local_2898[0] = 0;
     local_2898[1] = 0;
     local_2898[2] = 0;
     local_2898[3] = 0;
-    local_2898[6] = iVar17 + local_2898[5];
-    local_2898[7] = iVar17 + local_2898[5] + s_frustumLights.staticWalkFrontLights[uVar28];
+    local_2898[6] = iVar14 + local_2898[5];
+    local_2898[7] = iVar14 + local_2898[5] + s_frustumLights.staticWalkFrontLights[uVar24];
     if (uVar2 != 0) {
       local_28f8 = 0;
-      pauVar12 = s_frustumLights.lightToSceneLight + uVar28;
-      local_28c8 = uVar28 * 0x100 + 0x151a9cbd0;
-      uVar20 = uVar21;
+      pauVar9 = s_frustumLights.lightToSceneLight + uVar24;
+      local_28c8 = uVar24 * 0x100 + 0x151a9cbd0;
+      uVar17 = uVar18;
       do {
-        uVar26 = (*pauVar12)[0];
-        if ((param_3->sceneLightCount <= uVar26) ||
-           (1 < (byte)(param_3->sceneLights[uVar26].type - 2))) {
+        uVar22 = (*pauVar9)[0];
+        if ((data->sceneLightCount <= uVar22) || (1 < (byte)(data->sceneLights[uVar22].type - 2))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
                              0x51a,ASSERT_TYPE_ASSERT,
@@ -2421,142 +2420,142 @@ R_RenderFrustumLightsClusterBuffer
         }
         cVar1 = *(char *)(local_28f8 + local_28c8);
         if ((cVar1 != '\0') ||
-           (bVar11 = true, s_frustumLights.singleSlice[uVar28][local_28f8] != false)) {
-          bVar11 = false;
+           (bVar8 = true, s_frustumLights.singleSlice[uVar24][local_28f8] != false)) {
+          bVar8 = false;
         }
-        uVar19 = (rgp.world)->primaryLightCount;
-        uVar27 = (uint)uVar20;
-        if (uVar26 < uVar19) {
-          puVar5 = s_frustumLights.staticLightModels[uVar28].indices;
-          if (puVar5 == (ushort *)0x0) {
-            pGVar23 = &(rgp.world)->frustumLights;
-            uVar20 = (ulonglong)uVar26;
+        uVar16 = (rgp.world)->primaryLightCount;
+        uVar23 = (uint)uVar17;
+        if (uVar22 < uVar16) {
+          puVar3 = s_frustumLights.staticLightModels[uVar24].indices;
+          if (puVar3 == (ushort *)0x0) {
+            pGVar20 = &(rgp.world)->frustumLights;
+            uVar17 = (ulonglong)uVar22;
           }
           else {
-            pGVar23 = s_frustumLights.staticLightModels + uVar28;
-            if (puVar5 == (ushort *)0x0) {
-              uVar20 = (ulonglong)uVar26;
+            pGVar20 = s_frustumLights.staticLightModels + uVar24;
+            if (puVar3 == (ushort *)0x0) {
+              uVar17 = (ulonglong)uVar22;
             }
           }
         }
         else {
-          if (s_frustumLights.dynamicLightModels[uVar28].indices == (ushort *)0x0) {
+          if (s_frustumLights.dynamicLightModels[uVar24].indices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
                                ,0x236,ASSERT_TYPE_ASSERT,
                                "(s_frustumLights.dynamicLightModels[frame].indices != nullptr)","%s"
                               );
           }
-          pGVar23 = s_frustumLights.dynamicLightModels + uVar28;
-          uVar19 = (rgp.world)->primaryLightCount;
-          uVar20 = (ulonglong)(uVar26 - uVar19);
+          pGVar20 = s_frustumLights.dynamicLightModels + uVar24;
+          uVar16 = (rgp.world)->primaryLightCount;
+          uVar17 = (ulonglong)(uVar22 - uVar16);
         }
-        uVar25 = uVar21;
-        if (uVar19 <= uVar26) {
-          uVar25 = 4;
+        uVar21 = uVar18;
+        if (uVar16 <= uVar22) {
+          uVar21 = 4;
         }
-        uVar13 = (ulonglong)
-                 (uint)(*(int *)((longlong)local_2898 + uVar25 + 0x10) +
-                       *(int *)((longlong)local_2898 + uVar25));
-        local_2878[uVar13 * 5] = (uint)pGVar23->indicesCounts[uVar20];
-        local_2878[uVar13 * 5 + 1] = 1;
-        *(uint *)((longlong)&uStack_2870 + uVar13 * 0x14) = pGVar23->indicesOffsets[uVar20];
-        uVar19 = pGVar23->verticesOffsets[uVar20];
-        if (0x7fffff < pGVar23->verticesCounts[uVar20] + uVar19) {
+        uVar10 = (ulonglong)
+                 (uint)(*(int *)((longlong)local_2898 + uVar21 + 0x10) +
+                       *(int *)((longlong)local_2898 + uVar21));
+        local_2878[uVar10 * 5] = (uint)pGVar20->indicesCounts[uVar17];
+        local_2878[uVar10 * 5 + 1] = 1;
+        *(uint *)((longlong)&uStack_2870 + uVar10 * 0x14) = pGVar20->indicesOffsets[uVar17];
+        uVar16 = pGVar20->verticesOffsets[uVar17];
+        if (0x7fffff < pGVar20->verticesCounts[uVar17] + uVar16) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\game\\share\\raw\\shaders\\lib\\frustum_grid_cshared.hlsl"
                              ,0x48,ASSERT_TYPE_ASSERT,
                              "( vertexOffset + vertexCount < ( 1 << ( 32 - 8 - 1 ) ) )",
                              "VertexId %d is too big to fit in the bitfield.");
         }
-        if (0xff < uVar27) {
+        if (0xff < uVar23) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\game\\share\\raw\\shaders\\lib\\frustum_grid_cshared.hlsl"
                              ,0x4a,ASSERT_TYPE_ASSERT,"( lightIndex < ( 1 << 8 ) )",
                              "Light index %d is too big to fit in the bitfield.");
         }
-        local_2868[uVar13 * 5] = 0;
-        uVar18 = 0;
+        local_2868[uVar10 * 5] = 0;
+        uVar15 = 0;
         if (cVar1 == '\0') {
-          uVar18 = 0x800000;
+          uVar15 = 0x800000;
         }
-        *(int *)((longlong)local_2898 + uVar25) = *(int *)((longlong)local_2898 + uVar25) + 1;
-        local_2868[uVar13 * 5 + -1] = uVar18 | uVar27 << 0x18 | uVar19;
-        if (bVar11) {
-          uVar9 = *(undefined8 *)((longlong)&uStack_2870 + uVar13 * 0x14);
-          uVar19 = (rgp.world)->primaryLightCount;
-          lVar14 = 0xc;
-          if (uVar26 < uVar19) {
-            lVar14 = 8;
+        *(int *)((longlong)local_2898 + uVar21) = *(int *)((longlong)local_2898 + uVar21) + 1;
+        local_2868[uVar10 * 5 + -1] = uVar15 | uVar23 << 0x18 | uVar16;
+        if (bVar8) {
+          uVar7 = *(undefined8 *)((longlong)&uStack_2870 + uVar10 * 0x14);
+          uVar16 = (rgp.world)->primaryLightCount;
+          lVar11 = 0xc;
+          if (uVar22 < uVar16) {
+            lVar11 = 8;
           }
-          iVar17 = *(int *)((longlong)local_2898 + lVar14);
-          uVar20 = (ulonglong)(uint)(*(int *)((longlong)local_2898 + lVar14 + 0x10) + iVar17);
-          *(undefined8 *)(local_2878 + uVar20 * 5) = *(undefined8 *)(local_2878 + uVar13 * 5);
-          *(undefined8 *)((longlong)&uStack_2870 + uVar20 * 0x14) = uVar9;
-          local_2868[uVar20 * 5] = local_2868[uVar13 * 5];
-          lVar14 = 0xc;
-          if (uVar26 < uVar19) {
-            lVar14 = 8;
+          iVar14 = *(int *)((longlong)local_2898 + lVar11);
+          uVar17 = (ulonglong)(uint)(*(int *)((longlong)local_2898 + lVar11 + 0x10) + iVar14);
+          *(undefined8 *)(local_2878 + uVar17 * 5) = *(undefined8 *)(local_2878 + uVar10 * 5);
+          *(undefined8 *)((longlong)&uStack_2870 + uVar17 * 0x14) = uVar7;
+          local_2868[uVar17 * 5] = local_2868[uVar10 * 5];
+          lVar11 = 0xc;
+          if (uVar22 < uVar16) {
+            lVar11 = 8;
           }
-          *(int *)((longlong)local_2898 + lVar14) = iVar17 + 1;
+          *(int *)((longlong)local_2898 + lVar11) = iVar14 + 1;
         }
         local_28f8 = local_28f8 + 1;
-        pauVar12 = (uint (*) [256])(*pauVar12 + 1);
-        uVar20 = (ulonglong)(uVar27 + 1);
-      } while (uVar27 + 1 < uVar2);
-      iVar22 = (int)local_2898._0_8_;
+        pauVar9 = (uint (*) [256])(*pauVar9 + 1);
+        uVar17 = (ulonglong)(uVar23 + 1);
+      } while (uVar23 + 1 < uVar2);
+      iVar19 = (int)local_2898._0_8_;
     }
     R_UpdateGfxWrappedBuffer
-              (s_frustumLights.indirectDrawBuffersClustered + uVar28,local_2878,
-               (local_2898[3] + iVar22 + local_2898[1] + (int)local_2898._8_8_) * 0x14);
-    uVar9 = local_2898._8_8_;
-    pvVar10 = local_28b8.bufferData;
-    lVar14 = 4;
-    uVar20 = uVar21;
-    uVar25 = uVar21;
+              (s_frustumLights.indirectDrawBuffersClustered + uVar24,local_2878,
+               (local_2898[3] + iVar19 + local_2898[1] + (int)local_2898._8_8_) * 0x14);
+    uVar7 = local_2898._8_8_;
+    state_00 = local_28b8.bufferData;
+    lVar11 = 4;
+    uVar17 = uVar18;
+    uVar21 = uVar18;
     do {
-      if (*(int *)((longlong)local_2898 + uVar20 + 0x10) != (int)uVar25) {
+      if (*(int *)((longlong)local_2898 + uVar17 + 0x10) != (int)uVar21) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
                            0x53c,ASSERT_TYPE_ASSERT,"(argsOffsets[i] == argsSum)","%s");
       }
-      uVar26 = (int)uVar25 + *(int *)((longlong)local_2898 + uVar20);
-      uVar25 = (ulonglong)uVar26;
-      uVar20 = uVar20 + 4;
-      lVar14 = lVar14 + -1;
-    } while (lVar14 != 0);
-    if (uVar26 != s_frustumLights.dynamicWalkFrontLights[uVar28] + uVar2 +
-                  s_frustumLights.staticWalkFrontLights[uVar28]) {
+      uVar22 = (int)uVar21 + *(int *)((longlong)local_2898 + uVar17);
+      uVar21 = (ulonglong)uVar22;
+      uVar17 = uVar17 + 4;
+      lVar11 = lVar11 + -1;
+    } while (lVar11 != 0);
+    if (uVar22 != s_frustumLights.dynamicWalkFrontLights[uVar24] + uVar2 +
+                  s_frustumLights.staticWalkFrontLights[uVar24]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x53f
                          ,ASSERT_TYPE_ASSERT,
                          "(argsSum == frustumLightCount + s_frustumLights.staticWalkFrontLights[frame] + s_frustumLights.dynamicWalkFrontLights[frame])"
                          ,"%s");
     }
-    fVar30 = (r_frustumLightProxyConsExpand->current).value + 1.0;
-    fVar29 = fVar30 / (float)(pGVar3->sceneViewport).height;
-    fVar30 = fVar30 / (float)(pGVar3->sceneViewport).width;
-    pGVar15 = R_AllocateConstantBufferBegin
+    fVar26 = (r_frustumLightProxyConsExpand->current).value + 1.0;
+    fVar25 = fVar26 / (float)(source->sceneViewport).height;
+    fVar26 = fVar26 / (float)(source->sceneViewport).width;
+    pGVar12 = R_AllocateConstantBufferBegin
                         (&local_28b8,local_28b8.bufferData,CBUFFER_BSP_SURFACE_INDEX,0x860);
-    local_28d8.bufferData = pGVar15->bufferData;
-    local_28d8.bufferSize = pGVar15->bufferSize;
-    local_28d8._12_4_ = *(undefined4 *)&pGVar15->field_0xc;
-    uVar6 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 8);
-    uVar7 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x10);
-    uVar8 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x18);
+    local_28d8.bufferData = pGVar12->bufferData;
+    local_28d8.bufferSize = pGVar12->bufferSize;
+    local_28d8._12_4_ = *(undefined4 *)&pGVar12->field_0xc;
+    uVar4 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 8);
+    uVar5 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x10);
+    uVar6 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x18);
     *(undefined8 *)local_28d8.bufferData =
          *(undefined8 *)&((local_28e8.source)->matrices).matrix[2].m;
-    *(undefined8 *)((longlong)local_28d8.bufferData + 8) = uVar6;
-    *(undefined8 *)((longlong)local_28d8.bufferData + 0x10) = uVar7;
-    *(undefined8 *)((longlong)local_28d8.bufferData + 0x18) = uVar8;
-    uVar6 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x28);
-    uVar7 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x30);
-    uVar8 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x38);
+    *(undefined8 *)((longlong)local_28d8.bufferData + 8) = uVar4;
+    *(undefined8 *)((longlong)local_28d8.bufferData + 0x10) = uVar5;
+    *(undefined8 *)((longlong)local_28d8.bufferData + 0x18) = uVar6;
+    uVar4 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x28);
+    uVar5 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x30);
+    uVar6 = *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x38);
     *(undefined8 *)((longlong)local_28d8.bufferData + 0x20) =
          *(undefined8 *)((longlong)&((local_28e8.source)->matrices).matrix[2].m + 0x20);
-    *(undefined8 *)((longlong)local_28d8.bufferData + 0x28) = uVar6;
-    *(undefined8 *)((longlong)local_28d8.bufferData + 0x30) = uVar7;
-    *(undefined8 *)((longlong)local_28d8.bufferData + 0x38) = uVar8;
+    *(undefined8 *)((longlong)local_28d8.bufferData + 0x28) = uVar4;
+    *(undefined8 *)((longlong)local_28d8.bufferData + 0x30) = uVar5;
+    *(undefined8 *)((longlong)local_28d8.bufferData + 0x38) = uVar6;
     local_2930 = CONCAT44((float)local_28a8.height,(float)local_28a8.width);
     *(undefined8 *)((longlong)local_28d8.bufferData + 0x40) = local_2930;
     local_2930 = CONCAT44((float)*(uint *)((longlong)&local_28e8.source[1].matrices.matrix[4].m +
@@ -2564,97 +2563,96 @@ R_RenderFrustumLightsClusterBuffer
                           (float)*(uint *)((longlong)&local_28e8.source[1].matrices.matrix[4].m +
                                           0x10));
     *(undefined8 *)((longlong)local_28d8.bufferData + 0x48) = local_2930;
-    local_2930 = CONCAT44(fVar29,fVar30);
+    local_2930 = CONCAT44(fVar25,fVar26);
     *(undefined8 *)((longlong)local_28d8.bufferData + 0x50) = local_2930;
     memcpy((undefined8 *)((longlong)local_28d8.bufferData + 0x60),
-           s_frustumLights.depthBounds + uVar28,0x800);
-    R_AllocateConstantBufferEnd(pvVar10,&local_28d8);
+           s_frustumLights.depthBounds + uVar24,0x800);
+    R_AllocateConstantBufferEnd(state_00,&local_28d8);
     do {
-      iVar17 = (int)uVar21;
-      if (iVar17 == 0) {
-        bVar11 = R_BeginMaterial(pvVar10,rgp.frustumLightsClusterMarkBack,TECHNIQUE_DEFAULT);
-        if (!bVar11) {
-          iVar17 = 0x559;
-          pcVar24 = 
-          "(R_BeginMaterial( state, rgp.frustumLightsClusterMarkBack, TECHNIQUE_DEFAULT ))";
+      iVar14 = (int)uVar18;
+      if (iVar14 == 0) {
+        bVar8 = R_BeginMaterial(state_00,rgp.frustumLightsClusterMarkBack,TECHNIQUE_DEFAULT);
+        if (!bVar8) {
+          iVar14 = 0x559;
+          expr = "(R_BeginMaterial( state, rgp.frustumLightsClusterMarkBack, TECHNIQUE_DEFAULT ))";
 LAB_1420ce6fa:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
-                             iVar17,ASSERT_TYPE_ASSERT,pcVar24,"%s");
+                             iVar14,ASSERT_TYPE_ASSERT,expr,"%s");
         }
 LAB_1420ce713:
-        local_28e8 = *param_1;
+        local_28e8 = *context;
         R_SetupPass(&local_28e8);
-        *(uint *)((longlong)pvVar10 + 0xf0) = local_28d8.bufferSize;
-        *(void **)((longlong)pvVar10 + 0xe8) = local_28d8.bufferData;
-        *(uint *)pvVar10 = *(uint *)pvVar10 | 0x200;
-        *(uint *)((longlong)pvVar10 + 0x240) = local_28d8.bufferSize;
-        *(void **)((longlong)pvVar10 + 0x238) = local_28d8.bufferData;
-        *(uint *)((longlong)pvVar10 + 4) = *(uint *)((longlong)pvVar10 + 4) | 0x200;
-        pRVar16 = R_RT_Handle::GetSurface(local_28c0);
-        if ((~(byte)(pRVar16->m_rtFlagsInternal >> 3) & 1) != 0) {
+        *(uint *)((longlong)state_00 + 0xf0) = local_28d8.bufferSize;
+        *(void **)((longlong)state_00 + 0xe8) = local_28d8.bufferData;
+        *(uint *)state_00 = *(uint *)state_00 | 0x200;
+        *(uint *)((longlong)state_00 + 0x240) = local_28d8.bufferSize;
+        *(void **)((longlong)state_00 + 0x238) = local_28d8.bufferData;
+        *(uint *)((longlong)state_00 + 4) = *(uint *)((longlong)state_00 + 4) | 0x200;
+        pRVar13 = R_RT_Handle::GetSurface(local_28c0);
+        if ((~(byte)(pRVar13->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x24d,
                              ASSERT_TYPE_ASSERT,
                              "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
         }
-        if ((~(byte)(pRVar16->m_rtFlags >> 0xc) & 1) != 0) {
+        if ((~(byte)(pRVar13->m_rtFlags >> 0xc) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x24e,
                              ASSERT_TYPE_ASSERT,"(surface->m_rtFlags & R_RT_Flag_RWView)","%s");
         }
         R_SetDescriptorInRange
-                  (*(GfxDescriptorState **)&((*param_1).state)->field_0x9b0,GRAPHICS_DESC_RANGE_END,
-                   4,*(uint *)((longlong)&pRVar16->field19_0x438 + 0x30));
+                  (*(GfxDescriptorState **)&((*context).state)->field_0x9b0,GRAPHICS_DESC_RANGE_END,
+                   4,*(uint *)((longlong)&pRVar13->field19_0x438 + 0x30));
       }
-      else if (iVar17 == 2) {
-        bVar11 = R_BeginMaterial(pvVar10,rgp.frustumLightsClusterWalkFront,TECHNIQUE_DEFAULT);
-        if (!bVar11) {
-          pcVar24 = 
-          "(R_BeginMaterial( state, rgp.frustumLightsClusterWalkFront, TECHNIQUE_DEFAULT ))";
-          iVar17 = 0x55b;
+      else if (iVar14 == 2) {
+        bVar8 = R_BeginMaterial(state_00,rgp.frustumLightsClusterWalkFront,TECHNIQUE_DEFAULT);
+        if (!bVar8) {
+          expr = "(R_BeginMaterial( state, rgp.frustumLightsClusterWalkFront, TECHNIQUE_DEFAULT ))";
+          iVar14 = 0x55b;
           goto LAB_1420ce6fa;
         }
         goto LAB_1420ce713;
       }
-      uVar2 = local_2898[uVar21];
+      uVar2 = local_2898[uVar18];
       if (uVar2 != 0) {
-        if ((uVar21 & 1) == 0) {
-          if (s_frustumLights.staticLightModels[uVar28].indices == (ushort *)0x0) {
-            pGVar23 = &(rgp.world)->frustumLights;
+        if ((uVar18 & 1) == 0) {
+          if (s_frustumLights.staticLightModels[uVar24].indices == (ushort *)0x0) {
+            pGVar20 = &(rgp.world)->frustumLights;
           }
           else {
-            pGVar23 = s_frustumLights.staticLightModels + uVar28;
+            pGVar20 = s_frustumLights.staticLightModels + uVar24;
           }
         }
         else {
-          pGVar23 = s_frustumLights.dynamicLightModels + uVar28;
+          pGVar20 = s_frustumLights.dynamicLightModels + uVar24;
         }
         R_SetIndicesWithType
-                  (pvVar10,(ID3D12Resource *)(pGVar23->indexBuffer)._padding_,DXGI_FORMAT_R16_UINT);
-        if (pGVar3 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+                  (state_00,(ID3D12Resource *)(pGVar20->indexBuffer)._padding_,DXGI_FORMAT_R16_UINT)
+        ;
+        if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                              ASSERT_TYPE_ASSERT,"(input)","%s");
         }
-        (pGVar3->input).codeBuffers[0x33] = &pGVar23->vertexBuffer;
-        local_28e8 = *param_1;
+        (source->input).codeBuffers[0x33] = &pGVar20->vertexBuffer;
+        local_28e8 = *context;
         R_SetupPassStableArgsInternal
                   (&local_28e8,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp(1391)");
         R_DrawMultiIndexedIndirectPrimitive
-                  (pvVar10,(ID3D12Resource *)
-                           s_frustumLights.indirectDrawBuffersClustered[uVar28]._padding_,
-                   local_2898[uVar21 + 4] * 0x14,uVar2);
+                  (state_00,(ID3D12Resource *)
+                            s_frustumLights.indirectDrawBuffersClustered[uVar24]._padding_,
+                   local_2898[uVar18 + 4] * 0x14,uVar2);
       }
-      if ((iVar17 - 1U & 0xfffffffd) == 0) {
-        R_GfxComputeWaitForGraphics(pvVar10);
-        if (local_2898[3] + (int)uVar9 == 0) {
+      if ((iVar14 - 1U & 0xfffffffd) == 0) {
+        R_GfxComputeWaitForGraphics(state_00);
+        if (local_2898[3] + (int)uVar7 == 0) {
           return;
         }
       }
-      uVar21 = (ulonglong)(iVar17 + 1U);
-    } while (iVar17 + 1U < 4);
+      uVar18 = (ulonglong)(iVar14 + 1U);
+    } while (iVar14 + 1U < 4);
   }
   return;
 }
@@ -2688,19 +2686,18 @@ LAB_1420ce713:
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_RenderFrustumLightsCluster
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_RenderFrustumLightsCluster(GfxCmdBufContext *context,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
-  GfxCmdBufInput *pGVar1;
-  GfxCmdBufSourceState *pGVar2;
-  GfxCmdBufState *pGVar3;
-  GfxDevice *pGVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  ComputeCmdBufState *pCVar7;
-  R_RT_Surface *pRVar8;
-  ulonglong uVar9;
+  GfxCmdBufInput *input;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *state;
+  GfxDevice *device;
+  undefined8 uVar1;
+  bool bVar2;
+  ComputeCmdBufState *pCVar3;
+  R_RT_Surface *pRVar4;
+  ulonglong uVar5;
   undefined1 auStackY_268 [32];
   R_RT_Handle local_228;
   undefined1 local_208;
@@ -2724,51 +2721,51 @@ RB_RenderFrustumLightsCluster
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_268;
-  pGVar2 = param_1->source;
-  pGVar3 = param_1->state;
-  R_InitCmdBufSourceState(pGVar2,&param_2->input);
-  pGVar1 = &pGVar2->input;
-  R_InitLocalCmdBufState(pGVar3,pGVar1);
-  R_ProfBeginNamedEvent((CmdBufState *)pGVar3,"Frustum Lights Cluster");
+  source = context->source;
+  state = context->state;
+  R_InitCmdBufSourceState(source,&viewInfo->input);
+  input = &source->input;
+  R_InitLocalCmdBufState(state,input);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Frustum Lights Cluster");
   R_GPU_BeginTimer(GPU_TIMER_FRUSTUM_LIGHTS_CLUSTER);
   local_68 = (R_RT_Handle)s_frustumLights.maskClusterBuffer;
   R_HW_AddResourceTransition
-            ((CmdBufState *)pGVar3,&local_68,0xffffffff,D3D12_RESOURCE_STATE_GENERIC_READ,
+            ((CmdBufState *)state,&local_68,0xffffffff,D3D12_RESOURCE_STATE_GENERIC_READ,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar3);
-  R_ProfBeginNamedEvent((CmdBufState *)pGVar3,"Clear Frustum Lights Cluster Masks");
+  R_FlushResourceTransitions((CmdBufState *)state);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Clear Frustum Lights Cluster Masks");
   local_68 = (R_RT_Handle)s_frustumLights.maskClusterBuffer;
-  pCVar7 = R_GetGfxComputeCmdBufState(pGVar3);
+  pCVar3 = R_GetGfxComputeCmdBufState(state);
   local_228 = local_68;
   local_68._0_16_ = ZEXT816(0);
-  pRVar8 = R_RT_Handle::GetSurface(&local_228);
-  if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
+  pRVar4 = R_RT_Handle::GetSurface(&local_228);
+  if ((~(byte)(pRVar4->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  pGVar4 = (GfxDevice *)pCVar7->_padding_;
-  bVar6 = R_IsLockedIfGfxImmediateContext(pGVar4);
-  if (!bVar6) {
+  device = (GfxDevice *)pCVar3->_padding_;
+  bVar2 = R_IsLockedIfGfxImmediateContext(device);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  uVar9 = (ulonglong)
-          ((*(int *)((longlong)&pRVar8->field19_0x438 + 0x30) +
+  uVar5 = (ulonglong)
+          ((*(int *)((longlong)&pRVar4->field19_0x438 + 0x30) +
            g_descriptorPools.shaderViewPool.handle.startSlot) *
           (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize);
-  uVar5._0_4_ = *(GfxImageSemanticSpecific *)((longlong)&pRVar8->field19_0x438 + 0x20);
-  uVar5._4_2_ = *(ushort *)((longlong)&pRVar8->field19_0x438 + 0x24);
-  uVar5._6_2_ = *(ushort *)((longlong)&pRVar8->field19_0x438 + 0x26);
-  (**(code **)(*(longlong *)pGVar4 + 0x1a8))
-            (pGVar4,((g_descriptorPools.shaderViewPool.handle.parent)->heapStartGPUHandle).ptr +
-                    uVar9,
-             uVar9 + ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr,
-             uVar5);
-  R_ComputeWaitForCompute((ComputeCmdBufState *)pGVar3,PIPE_FLUSH_PARTIAL);
-  R_ProfEndNamedEvent((CmdBufState *)pGVar3);
+  uVar1._0_4_ = *(GfxImageSemanticSpecific *)((longlong)&pRVar4->field19_0x438 + 0x20);
+  uVar1._4_2_ = *(ushort *)((longlong)&pRVar4->field19_0x438 + 0x24);
+  uVar1._6_2_ = *(ushort *)((longlong)&pRVar4->field19_0x438 + 0x26);
+  (**(code **)(*(longlong *)device + 0x1a8))
+            (device,((g_descriptorPools.shaderViewPool.handle.parent)->heapStartGPUHandle).ptr +
+                    uVar5,
+             uVar5 + ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr,
+             uVar1);
+  R_ComputeWaitForCompute((ComputeCmdBufState *)state,PIPE_FLUSH_PARTIAL);
+  R_ProfEndNamedEvent((CmdBufState *)state);
   auStack_170 = (undefined1  [16])0x0;
   auStack_150 = (undefined1  [16])0x0;
   local_208 = 0;
@@ -2794,7 +2791,7 @@ RB_RenderFrustumLightsCluster
   local_138.m_colorRts[3]._0_8_ = RStack_1a0._0_8_;
   local_138.m_colorRts[3]._8_8_ = RStack_1a0._8_8_;
   local_138.m_colorRts[3]._16_8_ = RStack_1a0._16_8_;
-  local_68._0_16_ = *param_1;
+  local_68._0_16_ = *context;
   local_138.m_colorRts[3]._24_8_ = RStack_1a0._24_8_;
   local_138.m_depthRt._16_8_ = 0;
   local_138.m_vrsRt._0_8_ = (ulonglong)uStack_15e << 0x10;
@@ -2806,17 +2803,17 @@ RB_RenderFrustumLightsCluster
             ((GfxCmdBufContext *)&local_68,&local_138,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp(1443)");
   local_228 = (R_RT_Handle)s_frustumLights.maskClusterBuffer;
-  local_68._0_16_ = *param_1;
+  local_68._0_16_ = *context;
   R_RenderFrustumLightsClusterBuffer
-            ((GfxCmdBufContext *)&local_68,param_2,param_3,(R_RT_BufferHandle *)&local_228);
+            ((GfxCmdBufContext *)&local_68,viewInfo,data,(R_RT_BufferHandle *)&local_228);
   local_228 = (R_RT_Handle)s_frustumLights.maskClusterBuffer;
   R_HW_AddResourceTransition
-            ((CmdBufState *)pGVar3,&local_228,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_228,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar3);
+  R_FlushResourceTransitions((CmdBufState *)state);
   R_GPU_EndTimer();
-  R_ProfEndNamedEvent((CmdBufState *)pGVar3);
-  R_ShutdownLocalCmdBufState(pGVar3,pGVar1);
+  R_ProfEndNamedEvent((CmdBufState *)state);
+  R_ShutdownLocalCmdBufState(state,input);
   return;
 }
 
@@ -2881,10 +2878,10 @@ GfxWrappedBuffer * __cdecl R_GetFrustumLightsClusterBuffer(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_GetFrustumLightsReadLightBuffer(GfxViewInfo *param_1)
+GfxWrappedBuffer * __cdecl R_GetFrustumLightsReadLightBuffer(GfxViewInfo *viewInfo)
 
 {
-  return s_frustumLights.readLightBuffers + ((param_1->input).data)->frustumLightsIndex;
+  return s_frustumLights.readLightBuffers + ((viewInfo->input).data)->frustumLightsIndex;
 }
 
 
@@ -2904,10 +2901,10 @@ GfxWrappedBuffer * __cdecl R_GetFrustumLightsReadLightBuffer(GfxViewInfo *param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_GetFrustumLightsZbinBuffer(GfxViewInfo *param_1)
+GfxWrappedBuffer * __cdecl R_GetFrustumLightsZbinBuffer(GfxViewInfo *viewInfo)
 
 {
-  return s_frustumLights.readZBinBuffers + ((param_1->input).data)->frustumLightsIndex;
+  return s_frustumLights.readZBinBuffers + ((viewInfo->input).data)->frustumLightsIndex;
 }
 
 
@@ -2929,7 +2926,7 @@ GfxWrappedBuffer * __cdecl R_GetFrustumLightsZbinBuffer(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_FL_RenderDebugProxies_Enabled(GfxViewInfo *param_1)
+bool __cdecl R_FL_RenderDebugProxies_Enabled(GfxViewInfo *viewInfo)
 
 {
   return (r_showFrustumLightsProxies->current).integer != 0;
@@ -2957,17 +2954,17 @@ bool __cdecl R_FL_RenderDebugProxies_Enabled(GfxViewInfo *param_1)
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_FL_RenderDebugProxies(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_FL_RenderDebugProxies(GfxCmdBufContext *context,GfxViewInfo *viewInfo)
 
 {
   R_RT_DepthHandle *pRVar1;
   ushort uVar2;
-  GfxCmdBufSourceState *pGVar3;
+  GfxCmdBufSourceState *source;
+  undefined1 *puVar3;
   undefined1 *puVar4;
-  undefined1 *puVar5;
-  R_RT_Surface *pRVar6;
-  GfxCmdBufSourceState *pGVar7;
-  GfxCmdBufState *pGVar8;
+  R_RT_Surface *pRVar5;
+  GfxCmdBufSourceState *pGVar6;
+  GfxCmdBufState *pGVar7;
   undefined1 auStackY_288 [32];
   undefined1 local_258 [16];
   char *pcStack_248;
@@ -3014,45 +3011,45 @@ void __cdecl RB_FL_RenderDebugProxies(GfxCmdBufContext *param_1,GfxViewInfo *par
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
   if ((r_showFrustumLightsProxies->current).integer != 0) {
-    pGVar3 = param_1->source;
-    R_InitCmdBufSourceState(pGVar3,&param_2->input);
-    R_InitLocalCmdBufState(param_1->state,&pGVar3->input);
-    local_258._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneColorRt;
-    local_258._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x8;
-    pcStack_248 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x10;
-    pcStack_240 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x18;
-    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_258);
-    uVar2 = (pRVar6->m_image).m_base.height;
-    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_258);
+    source = context->source;
+    R_InitCmdBufSourceState(source,&viewInfo->input);
+    R_InitLocalCmdBufState(context->state,&source->input);
+    local_258._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+    local_258._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+    pcStack_248 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+    pcStack_240 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
+    pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_258);
+    uVar2 = (pRVar5->m_image).m_base.height;
+    pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_258);
     R_SetRenderTargetSize
-              (pGVar3,(uint)(pRVar6->m_image).m_base.width,(uint)uVar2,GFX_USE_VIEWPORT_FOR_VIEW);
-    R_BeginViewInternal(pGVar3,&param_2->sceneDef,(GfxViewParms *)param_2,
-                        &(param_2->field0_0x0)._s_1.prevFrameViewParms);
-    R_SetViewportStruct(pGVar3,&param_2->sceneViewport);
-    pRVar1 = &(param_2->sceneRtInput).m_mainSceneDepthRt;
+              (source,(uint)(pRVar5->m_image).m_base.width,(uint)uVar2,GFX_USE_VIEWPORT_FOR_VIEW);
+    R_BeginViewInternal(source,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                        &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+    R_SetViewportStruct(source,&viewInfo->sceneViewport);
+    pRVar1 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt;
     local_258._0_8_ = *(undefined8 *)pRVar1;
     local_218 = *(GfxCmdBufSourceState **)pRVar1;
-    puVar4 = &(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x8;
-    local_258._8_8_ = *(undefined8 *)puVar4;
-    pGStack_210 = *(GfxCmdBufState **)puVar4;
-    puVar5 = &(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x10;
-    pcStack_248 = *(char **)puVar5;
-    pcStack_208 = *(char **)puVar5;
-    puVar5 = &(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x18;
-    pcStack_240 = *(char **)puVar5;
-    pcStack_200 = *(char **)puVar5;
-    local_238 = *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_mainSceneColorRt;
-    pGStack_230 = *(GfxCmdBufState **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x8;
-    pcStack_228 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x10;
-    pcStack_220 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x18;
-    pGVar7 = param_1->source;
-    pGVar8 = param_1->state;
+    puVar3 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x8;
+    local_258._8_8_ = *(undefined8 *)puVar3;
+    pGStack_210 = *(GfxCmdBufState **)puVar3;
+    puVar4 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x10;
+    pcStack_248 = *(char **)puVar4;
+    pcStack_208 = *(char **)puVar4;
+    puVar4 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x18;
+    pcStack_240 = *(char **)puVar4;
+    pcStack_200 = *(char **)puVar4;
+    local_238 = *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+    pGStack_230 = *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+    pcStack_228 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+    pcStack_220 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
+    pGVar6 = context->source;
+    pGVar7 = context->state;
     local_1f8 = local_238;
     pGStack_1f0 = pGStack_230;
     pcStack_1e8 = pcStack_228;
     pcStack_1e0 = pcStack_220;
     if ((short)*(undefined4 *)pRVar1 == 0) {
-      if (*(int *)puVar4 != 0) {
+      if (*(int *)puVar3 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                            ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
@@ -3116,16 +3113,16 @@ void __cdecl RB_FL_RenderDebugProxies(GfxCmdBufContext *param_1,GfxViewInfo *par
     RStack_60._8_8_ = RStack_130._8_8_;
     RStack_60._16_8_ = RStack_130._16_8_;
     RStack_60._24_8_ = RStack_130._24_8_;
-    local_258._0_8_ = pGVar7;
-    local_258._8_8_ = pGVar8;
+    local_258._0_8_ = pGVar6;
+    local_258._8_8_ = pGVar7;
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)local_258,(R_RT_Group *)local_108,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp(1520)");
-    pGVar3->viewStatsTarget = GFX_VIEW_STATS_EMISSIVE;
-    local_258._0_8_ = pGVar7;
-    local_258._8_8_ = pGVar8;
-    R_FL_RenderDebugProxies((GfxCmdBufContext *)local_258,param_2);
-    R_ShutdownLocalCmdBufState(param_1->state,&pGVar3->input);
+    source->viewStatsTarget = GFX_VIEW_STATS_EMISSIVE;
+    local_258._0_8_ = pGVar6;
+    local_258._8_8_ = pGVar7;
+    R_FL_RenderDebugProxies((GfxCmdBufContext *)local_258,viewInfo);
+    R_ShutdownLocalCmdBufState(context->state,&source->input);
   }
   return;
 }
@@ -3166,7 +3163,7 @@ void __cdecl RB_FL_RenderDebugProxies(GfxCmdBufContext *param_1,GfxViewInfo *par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_FL_RenderDebugProxies(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl R_FL_RenderDebugProxies(GfxCmdBufContext *context,GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
@@ -3211,7 +3208,7 @@ void __cdecl R_FL_RenderDebugProxies(GfxCmdBufContext *param_1,GfxViewInfo *para
   GfxBackEndData *local_90;
   
   local_c8 = 0;
-  pGVar25 = (param_1->source->input).data;
+  pGVar25 = (context->source->input).data;
   uVar23 = (ulonglong)pGVar25->frustumLightsIndex;
   iVar7 = (r_showFrustumLightsProxies->current).integer;
   uVar8 = s_frustumLights.lightCount[uVar23];
@@ -3240,7 +3237,7 @@ LAB_1420c95df:
       auVar31 = vmaxss_avx(auVar31,ZEXT416((uint)pGVar25->sceneLights[uVar29].colorLinearSrgb.v[2]))
       ;
       if ((auVar31._0_4_ * pGVar25->sceneLights[uVar29].intensity == fVar34) &&
-         (((param_2->thermalParams).useNightAndThermalVisionCombo == false ||
+         (((viewInfo->thermalParams).useNightAndThermalVisionCombo == false ||
           (pGVar25->sceneLights[uVar29].irIntensity <= fVar34)))) goto LAB_1420c95df;
       if (1 < (byte)(pGVar25->sceneLights[uVar29].type - 2)) {
                     /* WARNING: Subroutine does not return */
@@ -3432,8 +3429,8 @@ LAB_1420c9a9b:
             uVar20 = uVar20 - 1;
           } while (uVar20 != 0);
           if (uVar29 == 0) goto LAB_1420c9a9b;
-          local_a8.source = param_1->source;
-          local_a8.state = param_1->state;
+          local_a8.source = context->source;
+          local_a8.state = context->state;
           RB_DrawLines3D(&local_a8,uVar21,1,s_frustumLights.points,1);
         }
         else {
@@ -3478,103 +3475,103 @@ LAB_1420c9a9b:
 
 void __cdecl
 R_FL_ShowDebugOverlay
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxWrappedBuffer *param_3,
-          GfxWrappedBuffer *param_4,GfxWrappedBuffer *param_5,GfxWrappedBuffer *param_6,uint param_7
-          ,uint param_8,uint param_9,float param_10)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxWrappedBuffer *lightMasksTile,
+          GfxWrappedBuffer *lightMasksCluster,GfxWrappedBuffer *volumetricMasksCluster,
+          GfxWrappedBuffer *probeMasksCluster,uint mode,uint beginSlice,uint endSlice,float blend)
 
 {
-  GfxCmdBufSourceState *pGVar1;
-  materialCommands_t *pmVar2;
-  uint uVar3;
+  GfxCmdBufSourceState *source;
+  materialCommands_t *pmVar1;
+  uint uVar2;
+  float s0;
+  float fVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
-  GfxCmdBufSourceState *pGVar7;
-  GfxCmdBufState *pGVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
+  GfxCmdBufSourceState *pGVar5;
+  GfxCmdBufState *pGVar6;
+  float fVar7;
+  float fVar8;
+  float x;
+  float y;
+  float w;
+  float h;
   GfxCmdBufContext local_c8 [11];
   
-  pGVar1 = param_1->source;
-  uVar3 = param_7 - 1;
-  fVar6 = 1.0;
-  fVar5 = fVar6;
-  if (((uVar3 & 1) == 0) && (uVar3 < 10)) {
-    fVar4 = 0.25;
+  source = gfxContext->source;
+  uVar2 = mode - 1;
+  fVar4 = 1.0;
+  fVar3 = fVar4;
+  if (((uVar2 & 1) == 0) && (uVar2 < 10)) {
+    s0 = 0.25;
   }
   else {
-    fVar4 = 0.0;
-    if ((uVar3 & 1) != 0) goto LAB_1420c9e2b;
+    s0 = 0.0;
+    if ((uVar2 & 1) != 0) goto LAB_1420c9e2b;
   }
-  if (uVar3 < 10) {
-    fVar5 = 0.75;
+  if (uVar2 < 10) {
+    fVar3 = 0.75;
   }
 LAB_1420c9e2b:
-  pGVar7 = param_1->source;
-  pGVar8 = param_1->state;
-  fVar9 = (float)(param_2->sceneViewport).width;
-  fVar10 = (float)(param_2->sceneViewport).height;
-  fVar11 = (float)pGVar1->renderTargetWidth * fVar4;
-  fVar12 = (float)pGVar1->renderTargetHeight * fVar4;
-  fVar13 = (fVar5 - fVar4) * (float)pGVar1->renderTargetWidth;
-  fVar14 = (fVar5 - fVar4) * (float)pGVar1->renderTargetHeight;
-  local_c8[0].source = pGVar7;
-  local_c8[0].state = pGVar8;
-  pmVar2 = R_GetTess(local_c8);
-  if (pmVar2->vertexCount == 0) {
-    if (pmVar2->indexCount != 0) {
+  pGVar5 = gfxContext->source;
+  pGVar6 = gfxContext->state;
+  fVar7 = (float)(viewInfo->sceneViewport).width;
+  fVar8 = (float)(viewInfo->sceneViewport).height;
+  x = (float)source->renderTargetWidth * s0;
+  y = (float)source->renderTargetHeight * s0;
+  w = (fVar3 - s0) * (float)source->renderTargetWidth;
+  h = (fVar3 - s0) * (float)source->renderTargetHeight;
+  local_c8[0].source = pGVar5;
+  local_c8[0].state = pGVar6;
+  pmVar1 = R_GetTess(local_c8);
+  if (pmVar1->vertexCount == 0) {
+    if (pmVar1->indexCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xa6,
                          ASSERT_TYPE_ASSERT,"(tess.indexCount == 0)","%s");
     }
-    pmVar2->viewStatsTarget = GFX_VIEW_STATS_INVALID;
-    pmVar2->primStatsTarget = GFX_PRIM_STATS_INVALID;
+    pmVar1->viewStatsTarget = GFX_VIEW_STATS_INVALID;
+    pmVar1->primStatsTarget = GFX_PRIM_STATS_INVALID;
   }
   else {
-    local_c8[0].source = pGVar7;
-    local_c8[0].state = pGVar8;
+    local_c8[0].source = pGVar5;
+    local_c8[0].state = pGVar6;
     RB_EndTessSurfaceInternal
               (local_c8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(162)");
   }
-  R_Set2D(pGVar1);
+  R_Set2D(source);
   R_SetPersistentTables
-            (param_1,*(GfxBackEndData **)&param_1->state->field_0x9c8,PERSISTENT_TABLE_SCENE);
-  (pGVar1->input).consts[5].v[0] = fVar9;
-  *(float *)((longlong)(pGVar1->input).consts + 0x54) = fVar10;
-  *(float *)((longlong)(pGVar1->input).consts + 0x58) = fVar6 / fVar9;
-  *(float *)((longlong)(pGVar1->input).consts + 0x5c) = fVar6 / fVar10;
-  pGVar1->constVersions[5] = pGVar1->constVersions[5] + 1;
-  (pGVar1->input).consts[0x96].v[0] = (float)uVar3;
-  *(float *)((longlong)(pGVar1->input).consts + 0x964) = (float)param_8;
-  *(float *)((longlong)(pGVar1->input).consts + 0x968) = (float)param_9;
-  *(float *)((longlong)(pGVar1->input).consts + 0x96c) = param_10;
-  pGVar1->constVersions[0x96] = pGVar1->constVersions[0x96] + 1;
-  if (pGVar1 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+            (gfxContext,*(GfxBackEndData **)&gfxContext->state->field_0x9c8,PERSISTENT_TABLE_SCENE);
+  (source->input).consts[5].v[0] = fVar7;
+  *(float *)((longlong)(source->input).consts + 0x54) = fVar8;
+  *(float *)((longlong)(source->input).consts + 0x58) = fVar4 / fVar7;
+  *(float *)((longlong)(source->input).consts + 0x5c) = fVar4 / fVar8;
+  source->constVersions[5] = source->constVersions[5] + 1;
+  (source->input).consts[0x96].v[0] = (float)uVar2;
+  *(float *)((longlong)(source->input).consts + 0x964) = (float)beginSlice;
+  *(float *)((longlong)(source->input).consts + 0x968) = (float)endSlice;
+  *(float *)((longlong)(source->input).consts + 0x96c) = blend;
+  source->constVersions[0x96] = source->constVersions[0x96] + 1;
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5df,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar1->input).codePersistentBuffers[10] = param_3;
-  if (pGVar1 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  (source->input).codePersistentBuffers[10] = lightMasksTile;
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5df,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar1->input).codePersistentBuffers[0xb] = param_4;
-  if (pGVar1 != (GfxCmdBufSourceState *)0xfffffffffffff900) {
-    (pGVar1->input).codePersistentBuffers[0xd] = param_5;
-    if (pGVar1 != (GfxCmdBufSourceState *)0xfffffffffffff900) {
-      (pGVar1->input).codePersistentBuffers[6] = param_6;
-      local_c8[0].source = param_1->source;
-      local_c8[0].state = param_1->state;
-      RB_DrawStretchPic(local_c8,rgp.frustumLightsDebug,fVar11,fVar12,fVar13,fVar14,fVar4,fVar4,
-                        fVar5,fVar5,0xffffffff,GFX_PRIM_STATS_CODE);
-      local_c8[0].source = param_1->source;
-      local_c8[0].state = param_1->state;
+  (source->input).codePersistentBuffers[0xb] = lightMasksCluster;
+  if (source != (GfxCmdBufSourceState *)0xfffffffffffff900) {
+    (source->input).codePersistentBuffers[0xd] = volumetricMasksCluster;
+    if (source != (GfxCmdBufSourceState *)0xfffffffffffff900) {
+      (source->input).codePersistentBuffers[6] = probeMasksCluster;
+      local_c8[0].source = gfxContext->source;
+      local_c8[0].state = gfxContext->state;
+      RB_DrawStretchPic(local_c8,rgp.frustumLightsDebug,x,y,w,h,s0,s0,fVar3,fVar3,0xffffffff,
+                        GFX_PRIM_STATS_CODE);
+      local_c8[0].source = gfxContext->source;
+      local_c8[0].state = gfxContext->state;
       RB_EndTessSurfaceInternal
                 (local_c8,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp(1652)");
@@ -3609,84 +3606,85 @@ LAB_1420c9e2b:
 
 void __cdecl
 RB_FL_ShowDebugOverlay
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,uint param_3,uint param_4,uint param_5,
-          float param_6)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,uint mode,uint beginSlice,
+          uint endSlice,float blend)
 
 {
-  GfxWrappedRWBuffer *pGVar1;
-  GfxWrappedRWBuffer *pGVar2;
-  R_RT_Surface *pRVar3;
-  R_RT_Surface *pRVar4;
+  GfxWrappedRWBuffer *volumetricMasksCluster;
+  GfxWrappedRWBuffer *probeMasksCluster;
+  R_RT_Surface *pRVar1;
+  R_RT_Surface *pRVar2;
   GfxCmdBufContext local_38;
   
-  pGVar1 = R_VOL_GetClusterMaskView();
-  pGVar2 = R_ReflectionProbe_GetClusterBuffer();
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_frustumLights.maskClusterBuffer);
-  if ((~(byte)(pRVar3->m_rtFlagsInternal >> 3) & 1) != 0) {
+  volumetricMasksCluster = R_VOL_GetClusterMaskView();
+  probeMasksCluster = R_ReflectionProbe_GetClusterBuffer();
+  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_frustumLights.maskClusterBuffer);
+  if ((~(byte)(pRVar1->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_frustumLights.maskBuffer);
-  if ((~(byte)(pRVar4->m_rtFlagsInternal >> 3) & 1) != 0) {
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)&s_frustumLights.maskBuffer);
+  if ((~(byte)(pRVar2->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
   R_FL_ShowDebugOverlay
-            (&local_38,param_2,(GfxWrappedBuffer *)&(pRVar4->field19_0x438).m_color,
-             (GfxWrappedBuffer *)&(pRVar3->field19_0x438).m_color,(GfxWrappedBuffer *)pGVar1,
-             (GfxWrappedBuffer *)pGVar2,param_3,param_4,param_5,param_6);
+            (&local_38,viewInfo,(GfxWrappedBuffer *)&(pRVar2->field19_0x438).m_color,
+             (GfxWrappedBuffer *)&(pRVar1->field19_0x438).m_color,
+             (GfxWrappedBuffer *)volumetricMasksCluster,(GfxWrappedBuffer *)probeMasksCluster,mode,
+             beginSlice,endSlice,blend);
   return;
 }
 
 
 // 1420C8F60  R_AddQuadToLightModel  (gfx_d3d/r_frustum_lights.cpp:1686)
 
-void __cdecl R_AddQuadToLightModel(uint *param_1,GfxLightModelInterface *param_2,bool param_3)
+void __cdecl R_AddQuadToLightModel(uint *v,GfxLightModelInterface *model,bool flip)
 
 {
   uint uVar1;
   ushort uVar2;
-  uint uVar3;
+  uint val;
   
-  uVar1 = param_2->numIndices;
+  uVar1 = model->numIndices;
   if (0x7ff < uVar1 + 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x698,
                        ASSERT_TYPE_ASSERT,"(firstIndex + 5 < MAX_LIGHT_MODEL_INDICES)","%s");
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(*param_1);
-  param_2->indices[uVar1] = uVar2;
-  if (param_3) {
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_1[2]);
-    param_2->indices[uVar1 + 1] = uVar2;
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_1[1]);
-    param_2->indices[uVar1 + 2] = uVar2;
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(*param_1);
-    param_2->indices[uVar1 + 3] = uVar2;
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_1[3]);
-    param_2->indices[uVar1 + 4] = uVar2;
-    uVar3 = param_1[2];
+  uVar2 = truncate_cast<unsigned_short,unsigned_int>(*v);
+  model->indices[uVar1] = uVar2;
+  if (flip) {
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(v[2]);
+    model->indices[uVar1 + 1] = uVar2;
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(v[1]);
+    model->indices[uVar1 + 2] = uVar2;
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(*v);
+    model->indices[uVar1 + 3] = uVar2;
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(v[3]);
+    model->indices[uVar1 + 4] = uVar2;
+    val = v[2];
   }
   else {
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_1[1]);
-    param_2->indices[uVar1 + 1] = uVar2;
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_1[2]);
-    param_2->indices[uVar1 + 2] = uVar2;
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(*param_1);
-    param_2->indices[uVar1 + 3] = uVar2;
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_1[2]);
-    param_2->indices[uVar1 + 4] = uVar2;
-    uVar3 = param_1[3];
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(v[1]);
+    model->indices[uVar1 + 1] = uVar2;
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(v[2]);
+    model->indices[uVar1 + 2] = uVar2;
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(*v);
+    model->indices[uVar1 + 3] = uVar2;
+    uVar2 = truncate_cast<unsigned_short,unsigned_int>(v[2]);
+    model->indices[uVar1 + 4] = uVar2;
+    val = v[3];
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(uVar3);
-  param_2->indices[uVar1 + 5] = uVar2;
-  param_2->numIndices = param_2->numIndices + 6;
+  uVar2 = truncate_cast<unsigned_short,unsigned_int>(val);
+  model->indices[uVar1 + 5] = uVar2;
+  model->numIndices = model->numIndices + 6;
   return;
 }
 
@@ -3698,7 +3696,7 @@ void __cdecl R_AddQuadToLightModel(uint *param_1,GfxLightModelInterface *param_2
 
 void __cdecl
 R_AdjustSpotLightModelVertForLineLight
-          (float4 *param_1,float param_2,float4 *param_3,float4 *param_4)
+          (float4 *vertInOut,float coneRadius,float4 *lineCenter,float4 *lineHalfDir)
 
 {
   undefined1 auVar1 [64];
@@ -3713,32 +3711,32 @@ R_AdjustSpotLightModelVertForLineLight
   undefined1 extraout_var [60];
   
   auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_2;
+  auVar6._0_4_ = coneRadius;
   local_28 = __security_cookie ^ (ulonglong)auStack_48;
-  auVar4._0_4_ = (param_4->v).m128_f32[0] * (param_4->v).m128_f32[0];
-  auVar4._4_4_ = (param_4->v).m128_f32[1] * (param_4->v).m128_f32[1];
-  auVar4._8_4_ = (param_4->v).m128_f32[2] * (param_4->v).m128_f32[2];
-  auVar4._12_4_ = (param_4->v).m128_f32[3] * (param_4->v).m128_f32[3];
+  auVar4._0_4_ = (lineHalfDir->v).m128_f32[0] * (lineHalfDir->v).m128_f32[0];
+  auVar4._4_4_ = (lineHalfDir->v).m128_f32[1] * (lineHalfDir->v).m128_f32[1];
+  auVar4._8_4_ = (lineHalfDir->v).m128_f32[2] * (lineHalfDir->v).m128_f32[2];
+  auVar4._12_4_ = (lineHalfDir->v).m128_f32[3] * (lineHalfDir->v).m128_f32[3];
   auVar3 = vinsertps_avx(auVar4,auVar4,8);
   auVar6 = ZEXT1664(auVar6._0_16_);
   auVar3 = vhaddps_avx(auVar3,auVar3);
   auVar3 = vhaddps_avx(auVar3,auVar3);
-  auVar4 = vsubps_avx((undefined1  [16])param_1->v,(undefined1  [16])param_3->v);
-  auVar2._0_4_ = auVar4._0_4_ * (param_4->v).m128_f32[0];
-  auVar2._4_4_ = auVar4._4_4_ * (param_4->v).m128_f32[1];
-  auVar2._8_4_ = auVar4._8_4_ * (param_4->v).m128_f32[2];
-  auVar2._12_4_ = auVar4._12_4_ * (param_4->v).m128_f32[3];
+  auVar4 = vsubps_avx((undefined1  [16])vertInOut->v,(undefined1  [16])lineCenter->v);
+  auVar2._0_4_ = auVar4._0_4_ * (lineHalfDir->v).m128_f32[0];
+  auVar2._4_4_ = auVar4._4_4_ * (lineHalfDir->v).m128_f32[1];
+  auVar2._8_4_ = auVar4._8_4_ * (lineHalfDir->v).m128_f32[2];
+  auVar2._12_4_ = auVar4._12_4_ * (lineHalfDir->v).m128_f32[3];
   auVar4 = vinsertps_avx(auVar2,auVar2,8);
   auVar4 = vhaddps_avx(auVar4,auVar4);
   auVar4 = vhaddps_avx(auVar4,auVar4);
   auVar1._0_4_ = I_fclamp(auVar4._0_4_ / auVar3._0_4_,-1.0,1.0);
   auVar1._4_60_ = extraout_var;
   auVar3 = vshufps_avx(auVar1._0_16_,auVar1._0_16_,0);
-  auVar5._0_4_ = auVar3._0_4_ * (param_4->v).m128_f32[0] + (param_3->v).m128_f32[0];
-  auVar5._4_4_ = auVar3._4_4_ * (param_4->v).m128_f32[1] + (param_3->v).m128_f32[1];
-  auVar5._8_4_ = auVar3._8_4_ * (param_4->v).m128_f32[2] + (param_3->v).m128_f32[2];
-  auVar5._12_4_ = auVar3._12_4_ * (param_4->v).m128_f32[3] + (param_3->v).m128_f32[3];
-  auVar4 = vsubps_avx((undefined1  [16])param_1->v,auVar5);
+  auVar5._0_4_ = auVar3._0_4_ * (lineHalfDir->v).m128_f32[0] + (lineCenter->v).m128_f32[0];
+  auVar5._4_4_ = auVar3._4_4_ * (lineHalfDir->v).m128_f32[1] + (lineCenter->v).m128_f32[1];
+  auVar5._8_4_ = auVar3._8_4_ * (lineHalfDir->v).m128_f32[2] + (lineCenter->v).m128_f32[2];
+  auVar5._12_4_ = auVar3._12_4_ * (lineHalfDir->v).m128_f32[3] + (lineCenter->v).m128_f32[3];
+  auVar4 = vsubps_avx((undefined1  [16])vertInOut->v,auVar5);
   auVar3._0_4_ = auVar4._0_4_ * auVar4._0_4_;
   auVar3._4_4_ = auVar4._4_4_ * auVar4._4_4_;
   auVar3._8_4_ = auVar4._8_4_ * auVar4._8_4_;
@@ -3749,10 +3747,10 @@ R_AdjustSpotLightModelVertForLineLight
   auVar3 = vsqrtps_avx(auVar3);
   auVar3 = vdivps_avx(auVar4,auVar3);
   auVar4 = vshufps_avx(auVar6._0_16_,auVar6._0_16_,0);
-  (param_1->v).m128_f32[0] = auVar3._0_4_ * auVar4._0_4_ + auVar5._0_4_;
-  (param_1->v).m128_f32[1] = auVar3._4_4_ * auVar4._4_4_ + auVar5._4_4_;
-  (param_1->v).m128_f32[2] = auVar3._8_4_ * auVar4._8_4_ + auVar5._8_4_;
-  (param_1->v).m128_f32[3] = auVar3._12_4_ * auVar4._12_4_ + auVar5._12_4_;
+  (vertInOut->v).m128_f32[0] = auVar3._0_4_ * auVar4._0_4_ + auVar5._0_4_;
+  (vertInOut->v).m128_f32[1] = auVar3._4_4_ * auVar4._4_4_ + auVar5._4_4_;
+  (vertInOut->v).m128_f32[2] = auVar3._8_4_ * auVar4._8_4_ + auVar5._8_4_;
+  (vertInOut->v).m128_f32[3] = auVar3._12_4_ * auVar4._12_4_ + auVar5._12_4_;
   return;
 }
 
@@ -3763,7 +3761,7 @@ R_AdjustSpotLightModelVertForLineLight
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_GenerateLightModelNormals(GfxLightModelInterface *param_1)
+void __cdecl R_GenerateLightModelNormals(GfxLightModelInterface *lightModel)
 
 {
   ushort uVar1;
@@ -3796,33 +3794,33 @@ void __cdecl R_GenerateLightModelNormals(GfxLightModelInterface *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_2b18;
-  if (param_1->positions == (void *)0x0) {
+  if (lightModel->positions == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x71e,
                        ASSERT_TYPE_ASSERT,"(lightModel->positions)","%s");
   }
-  if (param_1->indices == (ushort *)0x0) {
+  if (lightModel->indices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x71f,
                        ASSERT_TYPE_ASSERT,"(lightModel->indices)","%s");
   }
-  if (0x100 < param_1->numVerts) {
+  if (0x100 < lightModel->numVerts) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x720,
                        ASSERT_TYPE_ASSERT,"( lightModel->numVerts ) <= ( MAX_LIGHT_MODEL_VERTS )",
                        "lightModel->numVerts not in [0, MAX_LIGHT_MODEL_VERTS]\n\t%u not in [0, %u]"
                       );
   }
-  if (param_1->numIndices < 0x801) {
-    uVar17 = param_1->numIndices;
+  if (lightModel->numIndices < 0x801) {
+    uVar17 = lightModel->numIndices;
     memset(local_2ac8,0,0x2aa0);
     uVar18 = 0;
     uVar17 = uVar17 / 3;
     uVar20 = 0;
     if (uVar17 != 0) {
-      puVar5 = param_1->indices;
-      uVar4 = param_1->positionsStride;
-      pvVar6 = param_1->positions;
+      puVar5 = lightModel->indices;
+      uVar4 = lightModel->positionsStride;
+      pvVar6 = lightModel->positions;
       pauVar19 = (undefined1 (*) [16])local_2ac8;
       do {
         uVar8 = uVar20 * 3;
@@ -3891,7 +3889,7 @@ void __cdecl R_GenerateLightModelNormals(GfxLightModelInterface *param_1)
         pauVar19 = pauVar19 + 1;
       } while (uVar20 < uVar17);
     }
-    if (param_1->numVerts != 0) {
+    if (lightModel->numVerts != 0) {
       do {
         auVar22 = *(undefined1 (*) [16])(local_2ac8 + (ulonglong)uVar18 * 4);
         auVar23._0_4_ = auVar22._0_4_ * auVar22._0_4_;
@@ -3907,10 +3905,10 @@ void __cdecl R_GenerateLightModelNormals(GfxLightModelInterface *param_1)
         local_2ad8.v[1] = (float)vextractps_avx(auVar22,1);
         local_2ad8.v[2] = (float)vextractps_avx(auVar22,2);
         PVar15 = Vec3PackUnitVec(&local_2ad8);
-        uVar17 = param_1->normalsStride * uVar18;
+        uVar17 = lightModel->normalsStride * uVar18;
         uVar18 = uVar18 + 1;
-        *(uint *)((ulonglong)uVar17 + (longlong)param_1->normals) = PVar15.packed;
-      } while (uVar18 < param_1->numVerts);
+        *(uint *)((ulonglong)uVar17 + (longlong)lightModel->normals) = PVar15.packed;
+      } while (uVar18 < lightModel->numVerts);
     }
     return;
   }
@@ -3931,36 +3929,38 @@ void __cdecl R_GenerateLightModelNormals(GfxLightModelInterface *param_1)
 
 void __cdecl
 R_GenerateSpotLightModelInternal
-          (LightProxyMesh param_1,uint param_2,uint param_3,float4 *param_4,float4 (*param_5) [3],
-          float param_6,float param_7,float4 *param_8,float4 *param_9,
-          GfxLightModelInterface *param_10)
+          (LightProxyMesh type,uint kCircleSegment,uint kSphereSegment,float4 *topVec,
+          float4 (*axis) [3],float coneAngleHalf,float coneRadius,float4 *lineCenter,
+          float4 *lineHalfVec,GfxLightModelInterface *model)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  undefined4 uVar3;
-  LightProxyMesh LVar4;
-  ushort uVar5;
-  int iVar6;
-  float *pfVar7;
-  undefined4 *puVar8;
+  uint val;
+  longlong lVar1;
+  undefined4 uVar2;
+  LightProxyMesh LVar3;
+  ushort uVar4;
+  int iVar5;
+  float *pfVar6;
+  undefined4 *puVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  ulonglong uVar10;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
+  undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
+  undefined1 auVar20 [64];
+  float fVar21;
   float fVar22;
   float fVar23;
   float fVar24;
   float fVar25;
+  float radians;
   float fVar26;
   float fVar27;
   float fVar28;
@@ -3970,11 +3970,9 @@ R_GenerateSpotLightModelInternal
   float fVar32;
   float fVar33;
   float fVar34;
-  float fVar35;
-  float fVar36;
+  undefined1 auVar35 [64];
+  undefined1 auVar36 [64];
   undefined1 auVar37 [64];
-  undefined1 auVar38 [64];
-  undefined1 auVar39 [64];
   undefined1 auStackY_1a8 [32];
   float local_178;
   float local_174;
@@ -4000,432 +3998,435 @@ R_GenerateSpotLightModelInternal
   undefined1 extraout_var [60];
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  uVar11 = (ulonglong)param_2;
-  fVar23 = (*param_5)[2].v.m128_f32[0];
-  fVar24 = (*param_5)[2].v.m128_f32[1];
-  fVar25 = (*param_5)[2].v.m128_f32[2];
-  fVar26 = (*param_5)[2].v.m128_f32[3];
-  fVar29 = (*param_5)[0].v.m128_f32[0];
-  fVar30 = (*param_5)[0].v.m128_f32[1];
-  fVar31 = (*param_5)[0].v.m128_f32[2];
-  fVar32 = (*param_5)[0].v.m128_f32[3];
-  fVar33 = (*param_5)[1].v.m128_f32[0];
-  fVar34 = (*param_5)[1].v.m128_f32[1];
-  fVar35 = (*param_5)[1].v.m128_f32[2];
-  fVar36 = (*param_5)[1].v.m128_f32[3];
-  fVar28 = param_6 / (float)param_3;
-  local_170 = param_1;
-  local_158 = param_3;
-  local_154 = fVar28;
-  local_14c = param_2;
-  local_148 = param_4;
-  local_138 = fVar23;
-  fStack_134 = fVar24;
-  fStack_130 = fVar25;
-  fStack_12c = fVar26;
-  if (param_2 < 3) {
+  uVar10 = (ulonglong)kCircleSegment;
+  fVar22 = (*axis)[2].v.m128_f32[0];
+  fVar23 = (*axis)[2].v.m128_f32[1];
+  fVar24 = (*axis)[2].v.m128_f32[2];
+  fVar25 = (*axis)[2].v.m128_f32[3];
+  fVar27 = (*axis)[0].v.m128_f32[0];
+  fVar28 = (*axis)[0].v.m128_f32[1];
+  fVar29 = (*axis)[0].v.m128_f32[2];
+  fVar30 = (*axis)[0].v.m128_f32[3];
+  fVar31 = (*axis)[1].v.m128_f32[0];
+  fVar32 = (*axis)[1].v.m128_f32[1];
+  fVar33 = (*axis)[1].v.m128_f32[2];
+  fVar34 = (*axis)[1].v.m128_f32[3];
+  fVar26 = coneAngleHalf / (float)kSphereSegment;
+  local_170 = type;
+  local_158 = kSphereSegment;
+  local_154 = fVar26;
+  local_14c = kCircleSegment;
+  local_148 = topVec;
+  local_138 = fVar22;
+  fStack_134 = fVar23;
+  fStack_130 = fVar24;
+  fStack_12c = fVar25;
+  if (kCircleSegment < 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x767,
                        ASSERT_TYPE_ASSERT,"(kCircleSegment > 2)","%s");
   }
-  auVar37 = ZEXT464(0x3f800000);
-  if (param_1 == MESH_ALL_SIDES) {
-    fVar27 = 6.2831855 / (float)uVar11;
+  auVar35 = ZEXT464(0x3f800000);
+  if (type == MESH_ALL_SIDES) {
+    radians = 6.2831855 / (float)uVar10;
   }
   else {
-    fVar27 = 3.1415927 / ((float)uVar11 - 1.0);
-    if (param_1 == MESH_LEFT_SIDE) {
-      fVar27 = -fVar27;
+    radians = 3.1415927 / ((float)uVar10 - 1.0);
+    if (type == MESH_LEFT_SIDE) {
+      radians = -radians;
     }
   }
-  FastSinCos(param_6,&local_168,&local_16c);
+  FastSinCos(coneAngleHalf,&local_168,&local_16c);
   FastSinCos(0.0,&local_174,&local_178);
-  auVar14 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
-                          ZEXT416((uint)(param_7 * local_168 * local_178)),0);
-  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)(param_7 * local_168 * local_174)),0x10);
-  local_108 = vinsertps_avx(auVar14,ZEXT416((uint)(param_7 * local_16c)),0x20);
-  FastSinCos(param_6,&local_168,&local_16c);
-  FastSinCos(fVar27,&local_174,&local_178);
-  auVar14 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
-                          ZEXT416((uint)(param_7 * local_168 * local_178)),0);
-  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)(param_7 * local_168 * local_174)),0x10);
-  local_f8 = vinsertps_avx(auVar14,ZEXT416((uint)(param_7 * local_16c)),0x20);
-  FastSinCos(param_6 - fVar28,&local_168,&local_16c);
+  auVar13 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
+                          ZEXT416((uint)(coneRadius * local_168 * local_178)),0);
+  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(coneRadius * local_168 * local_174)),0x10);
+  local_108 = vinsertps_avx(auVar13,ZEXT416((uint)(coneRadius * local_16c)),0x20);
+  FastSinCos(coneAngleHalf,&local_168,&local_16c);
+  FastSinCos(radians,&local_174,&local_178);
+  auVar13 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
+                          ZEXT416((uint)(coneRadius * local_168 * local_178)),0);
+  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(coneRadius * local_168 * local_174)),0x10);
+  local_f8 = vinsertps_avx(auVar13,ZEXT416((uint)(coneRadius * local_16c)),0x20);
+  FastSinCos(coneAngleHalf - fVar26,&local_168,&local_16c);
   FastSinCos(0.0,&local_174,&local_178);
-  auVar14 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
-                          ZEXT416((uint)(param_7 * local_168 * local_178)),0);
-  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)(param_7 * local_168 * local_174)),0x10);
-  local_118 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)(param_7 * local_16c)),0x20);
+  auVar13 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
+                          ZEXT416((uint)(coneRadius * local_168 * local_178)),0);
+  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(coneRadius * local_168 * local_174)),0x10);
+  local_118 = (__m128)vinsertps_avx(auVar13,ZEXT416((uint)(coneRadius * local_16c)),0x20);
   PlaneFromPoints(&local_128,(vec3_t *)local_108,(vec3_t *)local_f8,(vec3_t *)&local_118,0.001);
-  if (param_7 / ABS(local_128.v[3]) < auVar37._0_4_) {
+  if (coneRadius / ABS(local_128.v[3]) < auVar35._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x787,
                        ASSERT_TYPE_ASSERT,"(coneRadiusScale >= 1.0f)","%s");
   }
-  auVar38 = ZEXT464((uint)(param_7 * (param_7 / ABS(local_128.v[3]))));
-  fVar28 = cosf(fVar27 * 0.5);
-  auVar14._0_4_ = auVar37._0_4_ / fVar28;
-  auVar14._4_12_ = auVar37._4_12_;
-  auVar14 = vmaxss_avx(auVar14,auVar37._0_16_);
-  auVar21 = ZEXT1664(auVar14);
-  local_150 = auVar14._0_4_;
-  if (local_150 < auVar37._0_4_) {
+  auVar36 = ZEXT464((uint)(coneRadius * (coneRadius / ABS(local_128.v[3]))));
+  fVar26 = cosf(radians * 0.5);
+  auVar13._0_4_ = auVar35._0_4_ / fVar26;
+  auVar13._4_12_ = auVar35._4_12_;
+  auVar13 = vmaxss_avx(auVar13,auVar35._0_16_);
+  auVar20 = ZEXT1664(auVar13);
+  local_150 = auVar13._0_4_;
+  if (local_150 < auVar35._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x792,
                        ASSERT_TYPE_ASSERT,"(circleRadiusScale >= 1.0f)","%s");
   }
-  local_168 = (float)param_10->numVerts;
-  param_10->numVerts = (int)local_168 + 1;
-  auVar14 = *(undefined1 (*) [16])(param_4->v).m128_f32;
-  puVar8 = (undefined4 *)
-           ((ulonglong)((int)local_168 * param_10->positionsStride) + (longlong)param_10->positions)
-  ;
-  *puVar8 = auVar14._0_4_;
-  uVar3 = vextractps_avx(auVar14,1);
-  puVar8[1] = uVar3;
-  uVar3 = vextractps_avx(auVar14,2);
-  puVar8[2] = uVar3;
-  if (param_10->numVerts < 0x101) {
-    fVar28 = (float)param_10->numVerts;
-    auVar14 = vshufps_avx(auVar38._0_16_,auVar38._0_16_,0);
-    auVar39 = ZEXT1664(auVar14);
-    local_118._0_4_ = auVar14._0_4_ * fVar23 + (param_4->v).m128_f32[0];
-    local_118._4_4_ = auVar14._4_4_ * fVar24 + (param_4->v).m128_f32[1];
-    local_118._8_4_ = auVar14._8_4_ * fVar25 + (param_4->v).m128_f32[2];
-    local_118._12_4_ = auVar14._12_4_ * fVar26 + (param_4->v).m128_f32[3];
-    local_16c = fVar28;
-    if ((param_8 != (float4 *)0x0) && (param_9 != (float4 *)0x0)) {
-      R_AdjustSpotLightModelVertForLineLight((float4 *)&local_118,auVar38._0_4_,param_8,param_9);
-      fVar28 = (float)param_10->numVerts;
+  local_168 = (float)model->numVerts;
+  model->numVerts = (int)local_168 + 1;
+  auVar13 = *(undefined1 (*) [16])(topVec->v).m128_f32;
+  puVar7 = (undefined4 *)
+           ((ulonglong)((int)local_168 * model->positionsStride) + (longlong)model->positions);
+  *puVar7 = auVar13._0_4_;
+  uVar2 = vextractps_avx(auVar13,1);
+  puVar7[1] = uVar2;
+  uVar2 = vextractps_avx(auVar13,2);
+  puVar7[2] = uVar2;
+  if (model->numVerts < 0x101) {
+    fVar26 = (float)model->numVerts;
+    auVar13 = vshufps_avx(auVar36._0_16_,auVar36._0_16_,0);
+    auVar37 = ZEXT1664(auVar13);
+    local_118._0_4_ = auVar13._0_4_ * fVar22 + (topVec->v).m128_f32[0];
+    local_118._4_4_ = auVar13._4_4_ * fVar23 + (topVec->v).m128_f32[1];
+    local_118._8_4_ = auVar13._8_4_ * fVar24 + (topVec->v).m128_f32[2];
+    local_118._12_4_ = auVar13._12_4_ * fVar25 + (topVec->v).m128_f32[3];
+    local_16c = fVar26;
+    if ((lineCenter != (float4 *)0x0) && (lineHalfVec != (float4 *)0x0)) {
+      R_AdjustSpotLightModelVertForLineLight
+                ((float4 *)&local_118,auVar36._0_4_,lineCenter,lineHalfVec);
+      fVar26 = (float)model->numVerts;
     }
-    param_10->numVerts = (int)fVar28 + 1;
-    pfVar7 = (float *)((ulonglong)((int)fVar28 * param_10->positionsStride) +
-                      (longlong)param_10->positions);
-    *pfVar7 = local_118.m128_f32[0];
-    fVar28 = (float)vextractps_avx((undefined1  [16])local_118,1);
-    pfVar7[1] = fVar28;
-    fVar28 = (float)vextractps_avx((undefined1  [16])local_118,2);
-    pfVar7[2] = fVar28;
-    if (0x100 < param_10->numVerts) {
+    model->numVerts = (int)fVar26 + 1;
+    pfVar6 = (float *)((ulonglong)((int)fVar26 * model->positionsStride) +
+                      (longlong)model->positions);
+    *pfVar6 = local_118.m128_f32[0];
+    fVar26 = (float)vextractps_avx((undefined1  [16])local_118,1);
+    pfVar6[1] = fVar26;
+    fVar26 = (float)vextractps_avx((undefined1  [16])local_118,2);
+    pfVar6[2] = fVar26;
+    if (0x100 < model->numVerts) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x7a1
                          ,ASSERT_TYPE_ASSERT,"(model->numVerts <= MAX_LIGHT_MODEL_VERTS)","%s");
     }
     local_164 = 0;
-    if (param_3 != 0) {
-      fVar28 = 4.712389;
+    if (kSphereSegment != 0) {
+      fVar26 = 4.712389;
       do {
-        FastSinCos(((float)local_164 + auVar37._0_4_) * local_154,&local_174,&local_178);
-        uVar9 = 0;
-        local_160 = CONCAT44(local_160._4_4_,param_10->numVerts);
-        fVar22 = auVar38._0_4_ * local_174 * auVar21._0_4_;
-        auVar14 = ZEXT416((uint)(auVar38._0_4_ * local_178));
-        auVar14 = vshufps_avx(auVar14,auVar14,0);
-        fVar23 = auVar14._0_4_ * fVar23 + (local_148->v).m128_f32[0];
-        fVar24 = auVar14._4_4_ * fVar24 + (local_148->v).m128_f32[1];
-        fVar25 = auVar14._8_4_ * fVar25 + (local_148->v).m128_f32[2];
-        fVar26 = auVar14._12_4_ * fVar26 + (local_148->v).m128_f32[3];
-        uVar12 = (uint)uVar11;
-        uVar10 = param_10->numVerts;
-        if (uVar12 != 0) {
+        FastSinCos(((float)local_164 + auVar35._0_4_) * local_154,&local_174,&local_178);
+        uVar8 = 0;
+        local_160 = CONCAT44(local_160._4_4_,model->numVerts);
+        fVar21 = auVar36._0_4_ * local_174 * auVar20._0_4_;
+        auVar13 = ZEXT416((uint)(auVar36._0_4_ * local_178));
+        auVar13 = vshufps_avx(auVar13,auVar13,0);
+        fVar22 = auVar13._0_4_ * fVar22 + (local_148->v).m128_f32[0];
+        fVar23 = auVar13._4_4_ * fVar23 + (local_148->v).m128_f32[1];
+        fVar24 = auVar13._8_4_ * fVar24 + (local_148->v).m128_f32[2];
+        fVar25 = auVar13._12_4_ * fVar25 + (local_148->v).m128_f32[3];
+        uVar11 = (uint)uVar10;
+        uVar9 = model->numVerts;
+        if (uVar11 != 0) {
           do {
-            FastSinCos((float)uVar9 * fVar27 + fVar28,&local_174,&local_178);
-            auVar14 = vshufps_avx(ZEXT416((uint)(fVar22 * local_178)),
-                                  ZEXT416((uint)(fVar22 * local_178)),0);
-            auVar17 = vshufps_avx(ZEXT416((uint)(fVar22 * local_174)),
-                                  ZEXT416((uint)(fVar22 * local_174)),0);
-            auVar20._0_4_ = auVar14._0_4_ * fVar29 + fVar23 + auVar17._0_4_ * fVar33;
-            auVar20._4_4_ = auVar14._4_4_ * fVar30 + fVar24 + auVar17._4_4_ * fVar34;
-            auVar20._8_4_ = auVar14._8_4_ * fVar31 + fVar25 + auVar17._8_4_ * fVar35;
-            auVar20._12_4_ = auVar14._12_4_ * fVar32 + fVar26 + auVar17._12_4_ * fVar36;
-            auVar21 = ZEXT1664(auVar20);
-            if ((param_8 != (float4 *)0x0) && (param_9 != (float4 *)0x0)) {
-              auVar17._0_4_ = (param_9->v).m128_f32[0] * (param_9->v).m128_f32[0];
-              auVar17._4_4_ = (param_9->v).m128_f32[1] * (param_9->v).m128_f32[1];
-              auVar17._8_4_ = (param_9->v).m128_f32[2] * (param_9->v).m128_f32[2];
-              auVar17._12_4_ = (param_9->v).m128_f32[3] * (param_9->v).m128_f32[3];
-              auVar14 = vinsertps_avx(auVar17,auVar17,8);
-              auVar17 = vsubps_avx(auVar20,(undefined1  [16])param_8->v);
-              auVar18._0_4_ = auVar17._0_4_ * (param_9->v).m128_f32[0];
-              auVar18._4_4_ = auVar17._4_4_ * (param_9->v).m128_f32[1];
-              auVar18._8_4_ = auVar17._8_4_ * (param_9->v).m128_f32[2];
-              auVar18._12_4_ = auVar17._12_4_ * (param_9->v).m128_f32[3];
-              auVar14 = vhaddps_avx(auVar14,auVar14);
-              auVar17 = vinsertps_avx(auVar18,auVar18,8);
-              auVar14 = vhaddps_avx(auVar14,auVar14);
-              auVar17 = vhaddps_avx(auVar17,auVar17);
-              auVar17 = vhaddps_avx(auVar17,auVar17);
-              auVar16._0_4_ = I_fclamp(auVar17._0_4_ / auVar14._0_4_,-1.0,auVar37._0_4_);
-              auVar16._4_60_ = extraout_var;
-              auVar14 = vshufps_avx(auVar16._0_16_,auVar16._0_16_,0);
-              auVar19._0_4_ = auVar14._0_4_ * (param_9->v).m128_f32[0] + (param_8->v).m128_f32[0];
-              auVar19._4_4_ = auVar14._4_4_ * (param_9->v).m128_f32[1] + (param_8->v).m128_f32[1];
-              auVar19._8_4_ = auVar14._8_4_ * (param_9->v).m128_f32[2] + (param_8->v).m128_f32[2];
-              auVar19._12_4_ = auVar14._12_4_ * (param_9->v).m128_f32[3] + (param_8->v).m128_f32[3];
-              auVar17 = vsubps_avx(auVar21._0_16_,auVar19);
-              auVar15._0_4_ = auVar17._0_4_ * auVar17._0_4_;
-              auVar15._4_4_ = auVar17._4_4_ * auVar17._4_4_;
-              auVar15._8_4_ = auVar17._8_4_ * auVar17._8_4_;
-              auVar15._12_4_ = auVar17._12_4_ * auVar17._12_4_;
-              auVar14 = vinsertps_avx(auVar15,auVar15,8);
-              auVar14 = vhaddps_avx(auVar14,auVar14);
-              auVar14 = vhaddps_avx(auVar14,auVar14);
-              auVar14 = vsqrtps_avx(auVar14);
-              auVar14 = vdivps_avx(auVar17,auVar14);
-              auVar20._0_4_ = auVar14._0_4_ * auVar39._0_4_ + auVar19._0_4_;
-              auVar20._4_4_ = auVar14._4_4_ * auVar39._4_4_ + auVar19._4_4_;
-              auVar20._8_4_ = auVar14._8_4_ * auVar39._8_4_ + auVar19._8_4_;
-              auVar20._12_4_ = auVar14._12_4_ * auVar39._12_4_ + auVar19._12_4_;
+            FastSinCos((float)uVar8 * radians + fVar26,&local_174,&local_178);
+            auVar13 = vshufps_avx(ZEXT416((uint)(fVar21 * local_178)),
+                                  ZEXT416((uint)(fVar21 * local_178)),0);
+            auVar16 = vshufps_avx(ZEXT416((uint)(fVar21 * local_174)),
+                                  ZEXT416((uint)(fVar21 * local_174)),0);
+            auVar19._0_4_ = auVar13._0_4_ * fVar27 + fVar22 + auVar16._0_4_ * fVar31;
+            auVar19._4_4_ = auVar13._4_4_ * fVar28 + fVar23 + auVar16._4_4_ * fVar32;
+            auVar19._8_4_ = auVar13._8_4_ * fVar29 + fVar24 + auVar16._8_4_ * fVar33;
+            auVar19._12_4_ = auVar13._12_4_ * fVar30 + fVar25 + auVar16._12_4_ * fVar34;
+            auVar20 = ZEXT1664(auVar19);
+            if ((lineCenter != (float4 *)0x0) && (lineHalfVec != (float4 *)0x0)) {
+              auVar16._0_4_ = (lineHalfVec->v).m128_f32[0] * (lineHalfVec->v).m128_f32[0];
+              auVar16._4_4_ = (lineHalfVec->v).m128_f32[1] * (lineHalfVec->v).m128_f32[1];
+              auVar16._8_4_ = (lineHalfVec->v).m128_f32[2] * (lineHalfVec->v).m128_f32[2];
+              auVar16._12_4_ = (lineHalfVec->v).m128_f32[3] * (lineHalfVec->v).m128_f32[3];
+              auVar13 = vinsertps_avx(auVar16,auVar16,8);
+              auVar16 = vsubps_avx(auVar19,(undefined1  [16])lineCenter->v);
+              auVar17._0_4_ = auVar16._0_4_ * (lineHalfVec->v).m128_f32[0];
+              auVar17._4_4_ = auVar16._4_4_ * (lineHalfVec->v).m128_f32[1];
+              auVar17._8_4_ = auVar16._8_4_ * (lineHalfVec->v).m128_f32[2];
+              auVar17._12_4_ = auVar16._12_4_ * (lineHalfVec->v).m128_f32[3];
+              auVar13 = vhaddps_avx(auVar13,auVar13);
+              auVar16 = vinsertps_avx(auVar17,auVar17,8);
+              auVar13 = vhaddps_avx(auVar13,auVar13);
+              auVar16 = vhaddps_avx(auVar16,auVar16);
+              auVar16 = vhaddps_avx(auVar16,auVar16);
+              auVar15._0_4_ = I_fclamp(auVar16._0_4_ / auVar13._0_4_,-1.0,auVar35._0_4_);
+              auVar15._4_60_ = extraout_var;
+              auVar13 = vshufps_avx(auVar15._0_16_,auVar15._0_16_,0);
+              auVar18._0_4_ =
+                   auVar13._0_4_ * (lineHalfVec->v).m128_f32[0] + (lineCenter->v).m128_f32[0];
+              auVar18._4_4_ =
+                   auVar13._4_4_ * (lineHalfVec->v).m128_f32[1] + (lineCenter->v).m128_f32[1];
+              auVar18._8_4_ =
+                   auVar13._8_4_ * (lineHalfVec->v).m128_f32[2] + (lineCenter->v).m128_f32[2];
+              auVar18._12_4_ =
+                   auVar13._12_4_ * (lineHalfVec->v).m128_f32[3] + (lineCenter->v).m128_f32[3];
+              auVar16 = vsubps_avx(auVar20._0_16_,auVar18);
+              auVar14._0_4_ = auVar16._0_4_ * auVar16._0_4_;
+              auVar14._4_4_ = auVar16._4_4_ * auVar16._4_4_;
+              auVar14._8_4_ = auVar16._8_4_ * auVar16._8_4_;
+              auVar14._12_4_ = auVar16._12_4_ * auVar16._12_4_;
+              auVar13 = vinsertps_avx(auVar14,auVar14,8);
+              auVar13 = vhaddps_avx(auVar13,auVar13);
+              auVar13 = vhaddps_avx(auVar13,auVar13);
+              auVar13 = vsqrtps_avx(auVar13);
+              auVar13 = vdivps_avx(auVar16,auVar13);
+              auVar19._0_4_ = auVar13._0_4_ * auVar37._0_4_ + auVar18._0_4_;
+              auVar19._4_4_ = auVar13._4_4_ * auVar37._4_4_ + auVar18._4_4_;
+              auVar19._8_4_ = auVar13._8_4_ * auVar37._8_4_ + auVar18._8_4_;
+              auVar19._12_4_ = auVar13._12_4_ * auVar37._12_4_ + auVar18._12_4_;
             }
-            uVar10 = param_10->numVerts;
-            param_10->numVerts = uVar10 + 1;
-            puVar8 = (undefined4 *)
-                     ((ulonglong)(uVar10 * param_10->positionsStride) +
-                     (longlong)param_10->positions);
-            *puVar8 = auVar20._0_4_;
-            uVar3 = vextractps_avx(auVar20,1);
-            puVar8[1] = uVar3;
-            uVar3 = vextractps_avx(auVar20,2);
-            puVar8[2] = uVar3;
-            if (0xff < param_10->numVerts) {
+            uVar9 = model->numVerts;
+            model->numVerts = uVar9 + 1;
+            puVar7 = (undefined4 *)
+                     ((ulonglong)(uVar9 * model->positionsStride) + (longlong)model->positions);
+            *puVar7 = auVar19._0_4_;
+            uVar2 = vextractps_avx(auVar19,1);
+            puVar7[1] = uVar2;
+            uVar2 = vextractps_avx(auVar19,2);
+            puVar7[2] = uVar2;
+            if (0xff < model->numVerts) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
                                  ,0x7c5,ASSERT_TYPE_ASSERT,
                                  "(model->numVerts < MAX_LIGHT_MODEL_VERTS)","%s");
             }
-            uVar9 = uVar9 + 1;
-          } while (uVar9 < uVar12);
-          auVar21 = ZEXT464((uint)local_150);
-          param_1 = local_170;
-          uVar10 = (uint)local_160;
+            uVar8 = uVar8 + 1;
+          } while (uVar8 < uVar11);
+          auVar20 = ZEXT464((uint)local_150);
+          type = local_170;
+          uVar9 = (uint)local_160;
         }
-        LVar4 = local_170;
-        if (param_1 == MESH_ALL_SIDES) {
+        LVar3 = local_170;
+        if (type == MESH_ALL_SIDES) {
           if (local_164 == 0) {
-            if (uVar12 != 0) {
-              uVar9 = param_10->numIndices;
-              local_160 = CONCAT44(local_160._4_4_,1 - uVar10);
-              iVar6 = 1 - uVar10;
-              uVar12 = uVar10;
-              local_128._0_8_ = uVar11;
+            if (uVar11 != 0) {
+              uVar8 = model->numIndices;
+              local_160 = CONCAT44(local_160._4_4_,1 - uVar9);
+              iVar5 = 1 - uVar9;
+              uVar11 = uVar9;
+              local_128._0_8_ = uVar10;
               do {
-                if (0x7ff < uVar9 + 2) {
+                if (0x7ff < uVar8 + 2) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
                                      ,0x6b6,ASSERT_TYPE_ASSERT,
                                      "(firstIndex + 2 < MAX_LIGHT_MODEL_INDICES)","%s");
                 }
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)local_16c);
-                param_10->indices[uVar9] = uVar5;
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>
-                                  (uVar10 + (int)((ulonglong)(iVar6 + uVar12) % uVar11));
-                param_10->indices[uVar9 + 1] = uVar5;
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
-                uVar12 = uVar12 + 1;
-                param_10->indices[uVar9 + 2] = uVar5;
-                param_10->numIndices = param_10->numIndices + 3;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>((uint)local_16c);
+                model->indices[uVar8] = uVar4;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>
+                                  (uVar9 + (int)((ulonglong)(iVar5 + uVar11) % uVar10));
+                model->indices[uVar8 + 1] = uVar4;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar11);
+                uVar11 = uVar11 + 1;
+                model->indices[uVar8 + 2] = uVar4;
+                model->numIndices = model->numIndices + 3;
                 local_128._0_8_ = local_128._0_8_ - 1;
-                uVar9 = param_10->numIndices;
-                iVar6 = (uint)local_160;
+                uVar8 = model->numIndices;
+                iVar5 = (uint)local_160;
               } while (local_128._0_8_ != 0);
               local_128._0_8_ = 0;
-              param_1 = local_170;
+              type = local_170;
             }
           }
-          else if (uVar12 != 0) {
-            uVar9 = param_10->numIndices;
-            uVar13 = uVar10 - uVar12;
-            iVar6 = (uVar12 - uVar10) + 1;
-            local_160 = CONCAT44(local_160._4_4_,iVar6);
-            local_128._0_8_ = uVar11;
+          else if (uVar11 != 0) {
+            uVar8 = model->numIndices;
+            uVar12 = uVar9 - uVar11;
+            iVar5 = (uVar11 - uVar9) + 1;
+            local_160 = CONCAT44(local_160._4_4_,iVar5);
+            local_128._0_8_ = uVar10;
             do {
-              uVar1 = uVar10 + (int)((ulonglong)(iVar6 + uVar13) % uVar11);
-              if (0x7ff < uVar9 + 5) {
+              val = uVar9 + (int)((ulonglong)(iVar5 + uVar12) % uVar10);
+              if (0x7ff < uVar8 + 5) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
                                    ,0x698,ASSERT_TYPE_ASSERT,
                                    "(firstIndex + 5 < MAX_LIGHT_MODEL_INDICES)","%s");
               }
-              uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar13);
-              param_10->indices[uVar9] = uVar5;
-              uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar1 - uVar12);
-              param_10->indices[uVar9 + 1] = uVar5;
-              uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar1);
-              param_10->indices[uVar9 + 2] = uVar5;
-              uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar13);
-              param_10->indices[uVar9 + 3] = uVar5;
-              uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar1);
-              param_10->indices[uVar9 + 4] = uVar5;
-              uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar13 + uVar12);
-              uVar13 = uVar13 + 1;
-              param_10->indices[uVar9 + 5] = uVar5;
-              param_10->numIndices = param_10->numIndices + 6;
+              uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
+              model->indices[uVar8] = uVar4;
+              uVar4 = truncate_cast<unsigned_short,unsigned_int>(val - uVar11);
+              model->indices[uVar8 + 1] = uVar4;
+              uVar4 = truncate_cast<unsigned_short,unsigned_int>(val);
+              model->indices[uVar8 + 2] = uVar4;
+              uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
+              model->indices[uVar8 + 3] = uVar4;
+              uVar4 = truncate_cast<unsigned_short,unsigned_int>(val);
+              model->indices[uVar8 + 4] = uVar4;
+              uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar12 + uVar11);
+              uVar12 = uVar12 + 1;
+              model->indices[uVar8 + 5] = uVar4;
+              model->numIndices = model->numIndices + 6;
               local_128._0_8_ = local_128._0_8_ - 1;
-              uVar9 = param_10->numIndices;
-              iVar6 = (uint)local_160;
+              uVar8 = model->numIndices;
+              iVar5 = (uint)local_160;
             } while (local_128._0_8_ != 0);
             local_128._0_8_ = 0;
-            param_1 = local_170;
+            type = local_170;
           }
         }
         else {
-          uVar9 = uVar12 - 1;
+          uVar8 = uVar11 - 1;
           if (local_164 == 0) {
-            if (uVar9 != 0) {
-              uVar12 = param_10->numIndices;
-              local_128._0_8_ = CONCAT44(0,uVar9);
+            if (uVar8 != 0) {
+              uVar11 = model->numIndices;
+              local_128._0_8_ = CONCAT44(0,uVar8);
               do {
-                if (0x7ff < uVar12 + 2) {
+                if (0x7ff < uVar11 + 2) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
                                      ,0x6b6,ASSERT_TYPE_ASSERT,
                                      "(firstIndex + 2 < MAX_LIGHT_MODEL_INDICES)","%s");
                 }
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)local_16c);
-                param_10->indices[uVar12] = uVar5;
-                if (LVar4 == MESH_LEFT_SIDE) {
-                  uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10);
-                  param_10->indices[uVar12 + 1] = uVar5;
-                  uVar9 = uVar10 + 1;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>((uint)local_16c);
+                model->indices[uVar11] = uVar4;
+                if (LVar3 == MESH_LEFT_SIDE) {
+                  uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
+                  model->indices[uVar11 + 1] = uVar4;
+                  uVar8 = uVar9 + 1;
                 }
                 else {
-                  uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10 + 1);
-                  param_10->indices[uVar12 + 1] = uVar5;
-                  uVar9 = uVar10;
+                  uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9 + 1);
+                  model->indices[uVar11 + 1] = uVar4;
+                  uVar8 = uVar9;
                 }
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-                uVar10 = uVar10 + 1;
-                param_10->indices[uVar12 + 2] = uVar5;
-                param_10->numIndices = param_10->numIndices + 3;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+                uVar9 = uVar9 + 1;
+                model->indices[uVar11 + 2] = uVar4;
+                model->numIndices = model->numIndices + 3;
                 local_128._0_8_ = local_128._0_8_ - 1;
-                uVar12 = param_10->numIndices;
+                uVar11 = model->numIndices;
               } while (local_128._0_8_ != 0);
-              uVar11 = (ulonglong)local_14c;
+              uVar10 = (ulonglong)local_14c;
               local_128._0_8_ = 0;
-              param_1 = local_170;
+              type = local_170;
             }
           }
-          else if (uVar9 != 0) {
-            uVar13 = param_10->numIndices;
-            uVar10 = uVar10 - uVar12;
-            local_118.m128_u64[0] = CONCAT44(0,uVar9);
+          else if (uVar8 != 0) {
+            uVar12 = model->numIndices;
+            uVar9 = uVar9 - uVar11;
+            local_118.m128_u64[0] = CONCAT44(0,uVar8);
             do {
-              auVar17 = local_f8;
-              auVar14 = local_108;
-              if (0x7ff < uVar13 + 5) {
+              auVar16 = local_f8;
+              auVar13 = local_108;
+              if (0x7ff < uVar12 + 5) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
                                    ,0x698,ASSERT_TYPE_ASSERT,
                                    "(firstIndex + 5 < MAX_LIGHT_MODEL_INDICES)","%s");
               }
-              local_128._0_8_ = ZEXT48(uVar13 + 2);
-              local_160 = (ulonglong)(uVar13 + 3);
+              local_128._0_8_ = ZEXT48(uVar12 + 2);
+              local_160 = (ulonglong)(uVar12 + 3);
               local_108._4_4_ = 0;
-              local_108._0_4_ = uVar13 + 4;
-              local_108._8_8_ = auVar14._8_8_;
+              local_108._0_4_ = uVar12 + 4;
+              local_108._8_8_ = auVar13._8_8_;
               local_f8._4_4_ = 0;
-              local_f8._0_4_ = uVar13 + 5;
-              local_f8._8_8_ = auVar17._8_8_;
-              uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10);
-              uVar9 = uVar12 + 1 + uVar10;
-              param_10->indices[uVar13] = uVar5;
+              local_f8._0_4_ = uVar12 + 5;
+              local_f8._8_8_ = auVar16._8_8_;
+              uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
+              uVar8 = uVar11 + 1 + uVar9;
+              model->indices[uVar12] = uVar4;
               if (local_170 == MESH_LEFT_SIDE) {
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-                param_10->indices[uVar13 + 1] = uVar5;
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10 + 1);
-                param_10->indices[local_128._0_8_] = uVar5;
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10);
-                param_10->indices[local_160] = uVar5;
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10 + uVar12);
-                param_10->indices[local_108._0_8_] = uVar5;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+                model->indices[uVar12 + 1] = uVar4;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9 + 1);
+                model->indices[local_128._0_8_] = uVar4;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
+                model->indices[local_160] = uVar4;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9 + uVar11);
+                model->indices[local_108._0_8_] = uVar4;
               }
               else {
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10 + 1);
-                param_10->indices[uVar13 + 1] = uVar5;
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-                param_10->indices[local_128._0_8_] = uVar5;
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10);
-                param_10->indices[local_160] = uVar5;
-                uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-                param_10->indices[local_108._0_8_] = uVar5;
-                uVar9 = uVar10 + uVar12;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9 + 1);
+                model->indices[uVar12 + 1] = uVar4;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+                model->indices[local_128._0_8_] = uVar4;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
+                model->indices[local_160] = uVar4;
+                uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+                model->indices[local_108._0_8_] = uVar4;
+                uVar8 = uVar9 + uVar11;
               }
-              uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-              uVar10 = uVar10 + 1;
-              param_10->indices[local_f8._0_8_] = uVar5;
-              param_10->numIndices = param_10->numIndices + 6;
-              lVar2 = local_118.m128_u64[0] - 1;
-              local_118.m128_u64[0] = lVar2;
-              uVar13 = param_10->numIndices;
-              param_1 = local_170;
-            } while (lVar2 != 0);
+              uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+              uVar9 = uVar9 + 1;
+              model->indices[local_f8._0_8_] = uVar4;
+              model->numIndices = model->numIndices + 6;
+              lVar1 = local_118.m128_u64[0] - 1;
+              local_118.m128_u64[0] = lVar1;
+              uVar12 = model->numIndices;
+              type = local_170;
+            } while (lVar1 != 0);
           }
         }
-        param_2 = (uint)uVar11;
+        kCircleSegment = (uint)uVar10;
         local_164 = local_164 + 1;
-        fVar23 = local_138;
-        fVar24 = fStack_134;
-        fVar25 = fStack_130;
-        fVar26 = fStack_12c;
+        fVar22 = local_138;
+        fVar23 = fStack_134;
+        fVar24 = fStack_130;
+        fVar25 = fStack_12c;
       } while (local_164 < local_158);
     }
-    uVar10 = param_10->numVerts - param_2;
-    if (param_1 == MESH_ALL_SIDES) {
-      if (param_2 != 0) {
-        uVar9 = param_10->numIndices;
-        local_158 = 1 - uVar10;
-        uVar12 = uVar10;
-        local_118.m128_u64[0] = (ulonglong)param_2;
+    uVar9 = model->numVerts - kCircleSegment;
+    if (type == MESH_ALL_SIDES) {
+      if (kCircleSegment != 0) {
+        uVar8 = model->numIndices;
+        local_158 = 1 - uVar9;
+        uVar11 = uVar9;
+        local_118.m128_u64[0] = (ulonglong)kCircleSegment;
         do {
-          uVar13 = local_158 + uVar12;
-          if (0x7ff < uVar9 + 2) {
+          uVar12 = local_158 + uVar11;
+          if (0x7ff < uVar8 + 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
                                ,0x6b6,ASSERT_TYPE_ASSERT,
                                "(firstIndex + 2 < MAX_LIGHT_MODEL_INDICES)","%s");
           }
-          uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)local_168);
-          param_10->indices[uVar9] = uVar5;
-          uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
-          param_10->indices[uVar9 + 1] = uVar5;
-          uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10 + uVar13 % param_2);
-          uVar12 = uVar12 + 1;
-          param_10->indices[uVar9 + 2] = uVar5;
-          param_10->numIndices = param_10->numIndices + 3;
+          uVar4 = truncate_cast<unsigned_short,unsigned_int>((uint)local_168);
+          model->indices[uVar8] = uVar4;
+          uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar11);
+          model->indices[uVar8 + 1] = uVar4;
+          uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9 + uVar12 % kCircleSegment);
+          uVar11 = uVar11 + 1;
+          model->indices[uVar8 + 2] = uVar4;
+          model->numIndices = model->numIndices + 3;
           local_118.m128_u64[0] = local_118.m128_u64[0] - 1;
-          uVar9 = param_10->numIndices;
+          uVar8 = model->numIndices;
         } while (local_118.m128_u64[0] != 0);
       }
     }
-    else if (param_2 - 1 != 0) {
-      uVar9 = param_10->numIndices;
-      uVar11 = (ulonglong)(param_2 - 1);
+    else if (kCircleSegment - 1 != 0) {
+      uVar8 = model->numIndices;
+      uVar10 = (ulonglong)(kCircleSegment - 1);
       do {
-        if (0x7ff < uVar9 + 2) {
+        if (0x7ff < uVar8 + 2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
                              0x6b6,ASSERT_TYPE_ASSERT,"(firstIndex + 2 < MAX_LIGHT_MODEL_INDICES)",
                              "%s");
         }
-        uVar5 = truncate_cast<unsigned_short,unsigned_int>((uint)local_168);
-        param_10->indices[uVar9] = uVar5;
+        uVar4 = truncate_cast<unsigned_short,unsigned_int>((uint)local_168);
+        model->indices[uVar8] = uVar4;
         if (local_170 == MESH_LEFT_SIDE) {
-          uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10 + 1);
-          param_10->indices[uVar9 + 1] = uVar5;
-          uVar12 = uVar10;
+          uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9 + 1);
+          model->indices[uVar8 + 1] = uVar4;
+          uVar11 = uVar9;
         }
         else {
-          uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar10);
-          param_10->indices[uVar9 + 1] = uVar5;
-          uVar12 = uVar10 + 1;
+          uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
+          model->indices[uVar8 + 1] = uVar4;
+          uVar11 = uVar9 + 1;
         }
-        uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
-        uVar10 = uVar10 + 1;
-        param_10->indices[uVar9 + 2] = uVar5;
-        param_10->numIndices = param_10->numIndices + 3;
-        uVar9 = param_10->numIndices;
-        uVar11 = uVar11 - 1;
-      } while (uVar11 != 0);
+        uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar11);
+        uVar9 = uVar9 + 1;
+        model->indices[uVar8 + 2] = uVar4;
+        model->numIndices = model->numIndices + 3;
+        uVar8 = model->numIndices;
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
     return;
   }
@@ -4442,8 +4443,8 @@ R_GenerateSpotLightModelInternal
 
 void __cdecl
 R_GenerateSpotLightModelMain
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5,float param_6
-          ,GfxLightModelInterface *param_7)
+          (vec3_t *lightOrigin,vec3_t *lightDirIn,float cosHalfFov,float radius,vec3_t *bulbLength,
+          float bulbRadius,GfxLightModelInterface *model)
 
 {
   longlong lVar1;
@@ -4453,33 +4454,33 @@ R_GenerateSpotLightModelMain
   uint uVar5;
   uint uVar6;
   int iVar7;
+  uint uVar8;
+  __m128 *lineHalfVec;
   uint uVar9;
-  __m128 *p_Var10;
-  uint uVar11;
-  float fVar12;
-  float fVar13;
+  float coneAngleHalf;
+  float fVar10;
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
+  float fVar20;
+  float fVar21;
+  float fVar22;
   float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  undefined1 auVar27 [16];
-  undefined1 auVar28 [64];
-  undefined1 auVar29 [16];
-  undefined1 auVar30 [64];
-  undefined1 auVar31 [16];
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [64];
+  undefined1 auVar26 [16];
+  undefined1 auVar27 [64];
+  undefined1 auVar28 [16];
+  undefined1 auVar29 [64];
+  undefined1 auVar30 [16];
+  undefined1 auVar31 [64];
   undefined1 auVar32 [64];
-  undefined1 auVar33 [16];
-  undefined1 auVar34 [64];
-  undefined1 auVar35 [64];
   undefined1 auStackY_1c8 [32];
   int local_16c;
   undefined1 local_168 [16];
@@ -4491,221 +4492,222 @@ R_GenerateSpotLightModelMain
   __m128 local_118;
   __m128 local_108;
   ulonglong local_f8;
-  __m128 *p_Var8;
+  __m128 *lineCenter;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  auVar28 = ZEXT464(0x80000000);
-  fVar13 = param_2->v[2];
-  p_Var8 = (__m128 *)0x0;
+  auVar25 = ZEXT464(0x80000000);
+  fVar10 = lightDirIn->v[2];
+  lineCenter = (__m128 *)0x0;
   uVar6 = 0;
-  fVar24 = 1.0;
-  fVar23 = -param_2->v[0];
-  auVar30 = ZEXT464((uint)-param_2->v[1]);
-  param_7->numVerts = 0;
-  param_7->numIndices = 0;
-  auVar35 = ZEXT464((uint)-fVar13);
-  if ((param_4 < 1.01) || (param_3 == 1.0)) {
+  fVar21 = 1.0;
+  fVar20 = -lightDirIn->v[0];
+  auVar27 = ZEXT464((uint)-lightDirIn->v[1]);
+  model->numVerts = 0;
+  model->numIndices = 0;
+  auVar32 = ZEXT464((uint)-fVar10);
+  if ((radius < 1.01) || (cosHalfFov == 1.0)) {
     Com_PrintWarning(8,"Small spot light radius = %f, cosHalfFov = %f\n");
-    uVar6 = param_7->numVerts;
+    uVar6 = model->numVerts;
   }
-  fVar12 = acosf(param_3);
-  auVar27 = auVar28._0_16_;
-  auVar33._4_8_ = local_128._4_8_;
-  auVar33._0_4_ = param_1->v[0];
-  auVar33._12_4_ = 0;
-  auVar14 = vinsertps_avx(auVar33,ZEXT416((uint)param_1->v[1]),0x10);
-  local_118 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)param_1->v[2]),0x20);
-  auVar34 = ZEXT1664((undefined1  [16])local_118);
-  auVar31._4_8_ = local_118._4_8_;
-  auVar31._0_4_ = fVar23;
-  auVar31._12_4_ = 0;
-  auVar14 = vinsertps_avx(auVar31,auVar30._0_16_,0x10);
-  local_138 = vinsertps_avx(auVar14,auVar35._0_16_,0x20);
-  auVar32 = ZEXT1664(local_138);
-  auVar31 = vshufps_avx(local_138,local_138,0xc9);
-  auVar29._4_8_ = local_138._4_8_;
-  auVar29._0_4_ = param_5->v[0];
-  auVar29._12_4_ = 0;
-  auVar14 = vinsertps_avx(auVar29,ZEXT416((uint)param_5->v[1]),0x10);
-  local_108 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)param_5->v[2]),0x20);
-  auVar35 = ZEXT1664((undefined1  [16])local_108);
-  auVar14._0_4_ = local_108.m128_f32[0] * local_108.m128_f32[0];
-  auVar14._4_4_ = local_108.m128_f32[1] * local_108.m128_f32[1];
-  auVar14._8_4_ = local_108.m128_f32[2] * local_108.m128_f32[2];
-  auVar14._12_4_ = local_108.m128_f32[3] * local_108.m128_f32[3];
-  auVar14 = vinsertps_avx(auVar14,auVar14,8);
-  auVar14 = vhaddps_avx(auVar14,auVar14);
-  auVar14 = vhaddps_avx(auVar14,auVar14);
-  auVar14 = vsqrtps_avx(auVar14);
-  auVar14 = vdivps_avx((undefined1  [16])local_108,auVar14);
-  auVar19._0_4_ = auVar14._0_4_ * local_138._0_4_;
-  auVar19._4_4_ = auVar14._4_4_ * local_138._4_4_;
-  auVar19._8_4_ = auVar14._8_4_ * local_138._8_4_;
-  auVar19._12_4_ = auVar14._12_4_ * local_138._12_4_;
-  auVar14 = vinsertps_avx(auVar19,auVar19,8);
-  auVar14 = vhaddps_avx(auVar14,auVar14);
-  auVar14 = vhaddps_avx(auVar14,auVar14);
-  auVar15 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xc9);
-  auVar16 = vshufps_avx(local_138,local_138,0xd2);
-  auVar17._0_4_ = auVar15._0_4_ * auVar16._0_4_;
-  auVar17._4_4_ = auVar15._4_4_ * auVar16._4_4_;
-  auVar17._8_4_ = auVar15._8_4_ * auVar16._8_4_;
-  auVar17._12_4_ = auVar15._12_4_ * auVar16._12_4_;
-  auVar15 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xd2);
-  auVar20._0_4_ = auVar15._0_4_ * auVar31._0_4_;
-  auVar20._4_4_ = auVar15._4_4_ * auVar31._4_4_;
-  auVar20._8_4_ = auVar15._8_4_ * auVar31._8_4_;
-  auVar20._12_4_ = auVar15._12_4_ * auVar31._12_4_;
-  auVar17 = vsubps_avx(auVar20,auVar17);
-  auVar15._0_4_ = auVar17._0_4_ * auVar17._0_4_;
-  auVar15._4_4_ = auVar17._4_4_ * auVar17._4_4_;
-  auVar15._8_4_ = auVar17._8_4_ * auVar17._8_4_;
-  auVar15._12_4_ = auVar17._12_4_ * auVar17._12_4_;
-  auVar15 = vinsertps_avx(auVar15,auVar15,8);
-  auVar15 = vhaddps_avx(auVar15,auVar15);
-  auVar15 = vhaddps_avx(auVar15,auVar15);
-  auVar15 = vsqrtps_avx(auVar15);
-  local_128 = vdivps_avx(auVar17,auVar15);
-  auVar15 = vshufps_avx(local_128,local_128,0xc9);
-  auVar21._0_4_ = auVar15._0_4_ * auVar16._0_4_;
-  auVar21._4_4_ = auVar15._4_4_ * auVar16._4_4_;
-  auVar21._8_4_ = auVar15._8_4_ * auVar16._8_4_;
-  auVar21._12_4_ = auVar15._12_4_ * auVar16._12_4_;
-  auVar15 = vshufps_avx(local_128,local_128,0xd2);
-  auVar18._0_4_ = auVar15._0_4_ * auVar31._0_4_;
-  auVar18._4_4_ = auVar15._4_4_ * auVar31._4_4_;
-  auVar18._8_4_ = auVar15._8_4_ * auVar31._8_4_;
-  auVar18._12_4_ = auVar15._12_4_ * auVar31._12_4_;
-  auVar31 = vsubps_avx(auVar21,auVar18);
-  auVar16._0_4_ = auVar31._0_4_ * auVar31._0_4_;
-  auVar16._4_4_ = auVar31._4_4_ * auVar31._4_4_;
-  auVar16._8_4_ = auVar31._8_4_ * auVar31._8_4_;
-  auVar16._12_4_ = auVar31._12_4_ * auVar31._12_4_;
-  auVar15 = vinsertps_avx(auVar16,auVar16,8);
-  auVar15 = vhaddps_avx(auVar15,auVar15);
-  auVar15 = vhaddps_avx(auVar15,auVar15);
-  auVar15 = vsqrtps_avx(auVar15);
-  local_158 = (__m128)vdivps_avx(auVar31,auVar15);
-  auVar30 = ZEXT1664((undefined1  [16])local_158);
-  p_Var10 = p_Var8;
-  fVar13 = fVar24;
-  if (0.01 < ABS(auVar14._0_4_)) {
-    p_Var8 = &local_118;
-    p_Var10 = &local_108;
-    fVar13 = acosf(ABS(auVar14._0_4_));
-    fVar13 = cosf(1.5707964 - fVar13);
-    local_158 = auVar30._0_16_;
-    local_138 = auVar32._0_16_;
-    auVar27 = auVar28._0_16_;
-    fVar13 = fVar24 / fVar13;
+  coneAngleHalf = acosf(cosHalfFov);
+  auVar24 = auVar25._0_16_;
+  auVar30._4_8_ = local_128._4_8_;
+  auVar30._0_4_ = lightOrigin->v[0];
+  auVar30._12_4_ = 0;
+  auVar11 = vinsertps_avx(auVar30,ZEXT416((uint)lightOrigin->v[1]),0x10);
+  local_118 = (__m128)vinsertps_avx(auVar11,ZEXT416((uint)lightOrigin->v[2]),0x20);
+  auVar31 = ZEXT1664((undefined1  [16])local_118);
+  auVar28._4_8_ = local_118._4_8_;
+  auVar28._0_4_ = fVar20;
+  auVar28._12_4_ = 0;
+  auVar11 = vinsertps_avx(auVar28,auVar27._0_16_,0x10);
+  local_138 = vinsertps_avx(auVar11,auVar32._0_16_,0x20);
+  auVar29 = ZEXT1664(local_138);
+  auVar28 = vshufps_avx(local_138,local_138,0xc9);
+  auVar26._4_8_ = local_138._4_8_;
+  auVar26._0_4_ = bulbLength->v[0];
+  auVar26._12_4_ = 0;
+  auVar11 = vinsertps_avx(auVar26,ZEXT416((uint)bulbLength->v[1]),0x10);
+  local_108 = (__m128)vinsertps_avx(auVar11,ZEXT416((uint)bulbLength->v[2]),0x20);
+  auVar32 = ZEXT1664((undefined1  [16])local_108);
+  auVar11._0_4_ = local_108.m128_f32[0] * local_108.m128_f32[0];
+  auVar11._4_4_ = local_108.m128_f32[1] * local_108.m128_f32[1];
+  auVar11._8_4_ = local_108.m128_f32[2] * local_108.m128_f32[2];
+  auVar11._12_4_ = local_108.m128_f32[3] * local_108.m128_f32[3];
+  auVar11 = vinsertps_avx(auVar11,auVar11,8);
+  auVar11 = vhaddps_avx(auVar11,auVar11);
+  auVar11 = vhaddps_avx(auVar11,auVar11);
+  auVar11 = vsqrtps_avx(auVar11);
+  auVar11 = vdivps_avx((undefined1  [16])local_108,auVar11);
+  auVar16._0_4_ = auVar11._0_4_ * local_138._0_4_;
+  auVar16._4_4_ = auVar11._4_4_ * local_138._4_4_;
+  auVar16._8_4_ = auVar11._8_4_ * local_138._8_4_;
+  auVar16._12_4_ = auVar11._12_4_ * local_138._12_4_;
+  auVar11 = vinsertps_avx(auVar16,auVar16,8);
+  auVar11 = vhaddps_avx(auVar11,auVar11);
+  auVar11 = vhaddps_avx(auVar11,auVar11);
+  auVar12 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xc9);
+  auVar13 = vshufps_avx(local_138,local_138,0xd2);
+  auVar14._0_4_ = auVar12._0_4_ * auVar13._0_4_;
+  auVar14._4_4_ = auVar12._4_4_ * auVar13._4_4_;
+  auVar14._8_4_ = auVar12._8_4_ * auVar13._8_4_;
+  auVar14._12_4_ = auVar12._12_4_ * auVar13._12_4_;
+  auVar12 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xd2);
+  auVar17._0_4_ = auVar12._0_4_ * auVar28._0_4_;
+  auVar17._4_4_ = auVar12._4_4_ * auVar28._4_4_;
+  auVar17._8_4_ = auVar12._8_4_ * auVar28._8_4_;
+  auVar17._12_4_ = auVar12._12_4_ * auVar28._12_4_;
+  auVar14 = vsubps_avx(auVar17,auVar14);
+  auVar12._0_4_ = auVar14._0_4_ * auVar14._0_4_;
+  auVar12._4_4_ = auVar14._4_4_ * auVar14._4_4_;
+  auVar12._8_4_ = auVar14._8_4_ * auVar14._8_4_;
+  auVar12._12_4_ = auVar14._12_4_ * auVar14._12_4_;
+  auVar12 = vinsertps_avx(auVar12,auVar12,8);
+  auVar12 = vhaddps_avx(auVar12,auVar12);
+  auVar12 = vhaddps_avx(auVar12,auVar12);
+  auVar12 = vsqrtps_avx(auVar12);
+  local_128 = vdivps_avx(auVar14,auVar12);
+  auVar12 = vshufps_avx(local_128,local_128,0xc9);
+  auVar18._0_4_ = auVar12._0_4_ * auVar13._0_4_;
+  auVar18._4_4_ = auVar12._4_4_ * auVar13._4_4_;
+  auVar18._8_4_ = auVar12._8_4_ * auVar13._8_4_;
+  auVar18._12_4_ = auVar12._12_4_ * auVar13._12_4_;
+  auVar12 = vshufps_avx(local_128,local_128,0xd2);
+  auVar15._0_4_ = auVar12._0_4_ * auVar28._0_4_;
+  auVar15._4_4_ = auVar12._4_4_ * auVar28._4_4_;
+  auVar15._8_4_ = auVar12._8_4_ * auVar28._8_4_;
+  auVar15._12_4_ = auVar12._12_4_ * auVar28._12_4_;
+  auVar28 = vsubps_avx(auVar18,auVar15);
+  auVar13._0_4_ = auVar28._0_4_ * auVar28._0_4_;
+  auVar13._4_4_ = auVar28._4_4_ * auVar28._4_4_;
+  auVar13._8_4_ = auVar28._8_4_ * auVar28._8_4_;
+  auVar13._12_4_ = auVar28._12_4_ * auVar28._12_4_;
+  auVar12 = vinsertps_avx(auVar13,auVar13,8);
+  auVar12 = vhaddps_avx(auVar12,auVar12);
+  auVar12 = vhaddps_avx(auVar12,auVar12);
+  auVar12 = vsqrtps_avx(auVar12);
+  local_158 = (__m128)vdivps_avx(auVar28,auVar12);
+  auVar27 = ZEXT1664((undefined1  [16])local_158);
+  lineHalfVec = lineCenter;
+  fVar10 = fVar21;
+  if (0.01 < ABS(auVar11._0_4_)) {
+    lineCenter = &local_118;
+    lineHalfVec = &local_108;
+    fVar10 = acosf(ABS(auVar11._0_4_));
+    fVar10 = cosf(1.5707964 - fVar10);
+    local_158 = auVar27._0_16_;
+    local_138 = auVar29._0_16_;
+    auVar24 = auVar25._0_16_;
+    fVar10 = fVar21 / fVar10;
   }
   local_148 = local_128._0_8_;
   uStack_140 = local_128._8_8_;
-  fVar13 = param_4 * fVar13;
-  auVar22._0_4_ = (uint)((param_3 * param_6) / SQRT(fVar24 - param_3 * param_3)) ^ auVar27._0_4_;
-  auVar22._4_4_ = auVar27._4_4_;
-  auVar22._8_4_ = auVar27._8_4_;
-  auVar22._12_4_ = SUB124(SUB6012((undefined1  [60])0x0,0),8) ^ auVar27._12_4_;
-  auVar14 = vshufps_avx(auVar22,auVar22,0);
-  fVar23 = auVar14._0_4_ * local_138._0_4_;
-  fVar24 = auVar14._4_4_ * local_138._4_4_;
-  fVar25 = auVar14._8_4_ * local_138._8_4_;
-  fVar26 = auVar14._12_4_ * local_138._12_4_;
-  auVar14 = vsubps_avx(auVar34._0_16_,auVar35._0_16_);
+  fVar10 = radius * fVar10;
+  auVar19._0_4_ =
+       (uint)((cosHalfFov * bulbRadius) / SQRT(fVar21 - cosHalfFov * cosHalfFov)) ^ auVar24._0_4_;
+  auVar19._4_4_ = auVar24._4_4_;
+  auVar19._8_4_ = auVar24._8_4_;
+  auVar19._12_4_ = SUB124(SUB6012((undefined1  [60])0x0,0),8) ^ auVar24._12_4_;
+  auVar11 = vshufps_avx(auVar19,auVar19,0);
+  fVar20 = auVar11._0_4_ * local_138._0_4_;
+  fVar21 = auVar11._4_4_ * local_138._4_4_;
+  fVar22 = auVar11._8_4_ * local_138._8_4_;
+  fVar23 = auVar11._12_4_ * local_138._12_4_;
+  auVar11 = vsubps_avx(auVar31._0_16_,auVar32._0_16_);
   local_128._0_8_ = 3;
-  local_168._8_4_ = auVar14._8_4_ + fVar25;
-  local_168._12_4_ = auVar14._12_4_ + fVar26;
+  local_168._8_4_ = auVar11._8_4_ + fVar22;
+  local_168._12_4_ = auVar11._12_4_ + fVar23;
   local_16c = 1;
-  local_168._4_4_ = auVar14._4_4_ + fVar24;
-  local_168._0_4_ = auVar14._0_4_ + fVar23;
+  local_168._4_4_ = auVar11._4_4_ + fVar21;
+  local_168._0_4_ = auVar11._0_4_ + fVar20;
   R_GenerateSpotLightModelInternal
-            (MESH_LEFT_SIDE,4,3,(float4 *)local_168,(float4 (*) [3])&local_158,fVar12,fVar13,
-             (float4 *)p_Var8,(float4 *)p_Var10,param_7);
-  uVar2 = param_7->numVerts;
-  local_168._8_4_ = auVar34._8_4_ + auVar35._8_4_ + fVar25;
-  local_168._12_4_ = auVar34._12_4_ + auVar35._12_4_ + fVar26;
-  local_168._4_4_ = auVar34._4_4_ + auVar35._4_4_ + fVar24;
-  local_168._0_4_ = auVar34._0_4_ + auVar35._0_4_ + fVar23;
+            (MESH_LEFT_SIDE,4,3,(float4 *)local_168,(float4 (*) [3])&local_158,coneAngleHalf,fVar10,
+             (float4 *)lineCenter,(float4 *)lineHalfVec,model);
+  uVar2 = model->numVerts;
+  local_168._8_4_ = auVar31._8_4_ + auVar32._8_4_ + fVar22;
+  local_168._12_4_ = auVar31._12_4_ + auVar32._12_4_ + fVar23;
+  local_168._4_4_ = auVar31._4_4_ + auVar32._4_4_ + fVar21;
+  local_168._0_4_ = auVar31._0_4_ + auVar32._0_4_ + fVar20;
   R_GenerateSpotLightModelInternal
-            (MESH_RIGHT_SIDE,4,3,(float4 *)local_168,(float4 (*) [3])&local_158,fVar12,fVar13,
-             (float4 *)p_Var8,(float4 *)p_Var10,param_7);
-  uVar11 = param_7->numIndices;
+            (MESH_RIGHT_SIDE,4,3,(float4 *)local_168,(float4 (*) [3])&local_158,coneAngleHalf,fVar10
+             ,(float4 *)lineCenter,(float4 *)lineHalfVec,model);
+  uVar9 = model->numIndices;
   local_168._0_8_ = 3;
   iVar7 = 1;
   uVar4 = uVar2 + 2;
   do {
-    uVar9 = uVar4;
+    uVar8 = uVar4;
     uVar4 = uVar6 + iVar7;
     uVar5 = iVar7 + uVar2;
-    iVar7 = uVar9 - uVar2;
-    if (0x7ff < uVar11 + 5) {
+    iVar7 = uVar8 - uVar2;
+    if (0x7ff < uVar9 + 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x698
                          ,ASSERT_TYPE_ASSERT,"(firstIndex + 5 < MAX_LIGHT_MODEL_INDICES)","%s");
     }
     uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
-    param_7->indices[uVar11] = uVar3;
+    model->indices[uVar9] = uVar3;
     uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
-    param_7->indices[uVar11 + 1] = uVar3;
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-    param_7->indices[uVar11 + 2] = uVar3;
+    model->indices[uVar9 + 1] = uVar3;
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+    model->indices[uVar9 + 2] = uVar3;
     uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
-    param_7->indices[uVar11 + 3] = uVar3;
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-    param_7->indices[uVar11 + 4] = uVar3;
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>((uVar6 - uVar2) + uVar9);
-    param_7->indices[uVar11 + 5] = uVar3;
-    param_7->numIndices = param_7->numIndices + 6;
+    model->indices[uVar9 + 3] = uVar3;
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+    model->indices[uVar9 + 4] = uVar3;
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>((uVar6 - uVar2) + uVar8);
+    model->indices[uVar9 + 5] = uVar3;
+    model->numIndices = model->numIndices + 6;
     local_168._0_8_ = local_168._0_8_ - 1;
-    uVar11 = param_7->numIndices;
-    uVar4 = uVar9 + 4;
+    uVar9 = model->numIndices;
+    uVar4 = uVar8 + 4;
   } while (local_168._0_8_ != 0);
   local_168._8_4_ = uVar6 + iVar7;
   local_168._4_4_ = uVar6;
   local_168._0_4_ = uVar2;
-  local_168._12_4_ = uVar9;
-  R_AddQuadToLightModel((uint *)local_168,param_7,false);
-  uVar11 = param_7->numIndices;
+  local_168._12_4_ = uVar8;
+  R_AddQuadToLightModel((uint *)local_168,model,false);
+  uVar9 = model->numIndices;
   uVar4 = uVar6 + 5;
   do {
-    uVar9 = uVar4;
+    uVar8 = uVar4;
     uVar5 = local_16c + uVar2;
     uVar4 = uVar6 + local_16c;
-    local_16c = uVar9 - uVar6;
-    if (0x7ff < uVar11 + 5) {
+    local_16c = uVar8 - uVar6;
+    if (0x7ff < uVar9 + 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x698
                          ,ASSERT_TYPE_ASSERT,"(firstIndex + 5 < MAX_LIGHT_MODEL_INDICES)","%s");
     }
     uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
-    param_7->indices[uVar11] = uVar3;
+    model->indices[uVar9] = uVar3;
     uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
-    param_7->indices[uVar11 + 1] = uVar3;
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-    param_7->indices[uVar11 + 2] = uVar3;
+    model->indices[uVar9 + 1] = uVar3;
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+    model->indices[uVar9 + 2] = uVar3;
     uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar5);
-    param_7->indices[uVar11 + 3] = uVar3;
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
-    param_7->indices[uVar11 + 4] = uVar3;
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>((uVar2 - uVar6) + uVar9);
-    param_7->indices[uVar11 + 5] = uVar3;
-    param_7->numIndices = param_7->numIndices + 6;
+    model->indices[uVar9 + 3] = uVar3;
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+    model->indices[uVar9 + 4] = uVar3;
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>((uVar2 - uVar6) + uVar8);
+    model->indices[uVar9 + 5] = uVar3;
+    model->numIndices = model->numIndices + 6;
     lVar1 = local_128._0_8_ + -1;
     local_128._0_8_ = lVar1;
-    uVar11 = param_7->numIndices;
-    uVar4 = uVar9 + 4;
+    uVar9 = model->numIndices;
+    uVar4 = uVar8 + 4;
   } while (lVar1 != 0);
   local_128._0_4_ = uVar6;
   local_128._8_4_ = local_16c + uVar2;
-  local_128._12_4_ = uVar9;
+  local_128._12_4_ = uVar8;
   local_128._4_4_ = uVar2;
-  R_AddQuadToLightModel((uint *)local_128,param_7,false);
-  if (0x7ff < param_7->numIndices) {
+  R_AddQuadToLightModel((uint *)local_128,model,false);
+  if (0x7ff < model->numIndices) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x893,
                        ASSERT_TYPE_ASSERT,"(model->numIndices < MAX_LIGHT_MODEL_INDICES)","%s");
   }
-  if (0xff < param_7->numVerts) {
+  if (0xff < model->numVerts) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x894,
                        ASSERT_TYPE_ASSERT,"(model->numVerts < MAX_LIGHT_MODEL_VERTS)","%s");
@@ -4723,8 +4725,8 @@ R_GenerateSpotLightModelMain
 
 void __cdecl
 R_GenerateOmniLightModelInternal
-          (LightProxyMesh param_1,uint param_2,uint param_3,float4 *param_4,float4 (*param_5) [3],
-          float param_6,GfxLightModelInterface *param_7)
+          (LightProxyMesh type,uint kCircleSegment,uint kSphereSegment,float4 *centerVec,
+          float4 (*axis) [3],float sphereRadius,GfxLightModelInterface *model)
 
 {
   uint uVar1;
@@ -4751,6 +4753,7 @@ R_GenerateOmniLightModelInternal
   float fVar22;
   float fVar23;
   float fVar24;
+  float radians;
   float fVar25;
   float fVar26;
   float fVar27;
@@ -4758,9 +4761,8 @@ R_GenerateOmniLightModelInternal
   float fVar29;
   float fVar30;
   float fVar31;
-  float fVar32;
-  undefined1 auVar33 [64];
-  float fVar34;
+  undefined1 auVar32 [64];
+  float fVar33;
   undefined1 auStackY_188 [32];
   float local_158;
   float local_154;
@@ -4778,142 +4780,145 @@ R_GenerateOmniLightModelInternal
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_188;
-  uVar8 = (ulonglong)param_2;
+  uVar8 = (ulonglong)kCircleSegment;
   local_12c = 1;
   fVar19 = 1.0;
-  fVar12 = (*param_5)[0].v.m128_f32[0];
-  fVar26 = (*param_5)[0].v.m128_f32[1];
-  fVar27 = (*param_5)[0].v.m128_f32[2];
-  fVar28 = (*param_5)[0].v.m128_f32[3];
-  fVar29 = (*param_5)[1].v.m128_f32[0];
-  fVar30 = (*param_5)[1].v.m128_f32[1];
-  fVar31 = (*param_5)[1].v.m128_f32[2];
-  fVar32 = (*param_5)[1].v.m128_f32[3];
+  fVar12 = (*axis)[0].v.m128_f32[0];
+  fVar25 = (*axis)[0].v.m128_f32[1];
+  fVar26 = (*axis)[0].v.m128_f32[2];
+  fVar27 = (*axis)[0].v.m128_f32[3];
+  fVar28 = (*axis)[1].v.m128_f32[0];
+  fVar29 = (*axis)[1].v.m128_f32[1];
+  fVar30 = (*axis)[1].v.m128_f32[2];
+  fVar31 = (*axis)[1].v.m128_f32[3];
   auVar20 = ZEXT464(0x3fc90fdb);
-  fVar25 = 6.2831855 / (float)uVar8;
-  uVar9 = (ulonglong)param_3;
-  auVar33 = ZEXT1264(ZEXT812(0));
-  if (param_1 == MESH_ALL_SIDES) {
+  radians = 6.2831855 / (float)uVar8;
+  uVar9 = (ulonglong)kSphereSegment;
+  auVar32 = ZEXT1264(ZEXT812(0));
+  if (type == MESH_ALL_SIDES) {
     uVar11 = 1;
     local_138 = CONCAT44(local_138._4_4_,1);
-    fVar34 = 3.1415927;
+    fVar33 = 3.1415927;
   }
   else {
-    fVar34 = 1.5707964;
-    if (param_1 == MESH_TOP_SIDE) {
+    fVar33 = 1.5707964;
+    if (type == MESH_TOP_SIDE) {
       uVar11 = 1;
       local_138 = CONCAT44(local_138._4_4_,1);
       goto LAB_1420cae51;
     }
     uVar11 = 0;
     local_138 = (ulonglong)local_138._4_4_ << 0x20;
-    auVar33 = ZEXT1664(auVar20._0_16_);
-    fVar34 = 1.5707964;
+    auVar32 = ZEXT1664(auVar20._0_16_);
+    fVar33 = 1.5707964;
   }
-  param_3 = param_3 - 1;
+  kSphereSegment = kSphereSegment - 1;
 LAB_1420cae51:
-  fVar34 = (1.0 / (float)uVar9) * fVar34;
-  local_140 = param_3;
-  local_130 = param_1;
-  local_128 = param_4;
+  fVar33 = (1.0 / (float)uVar9) * fVar33;
+  local_140 = kSphereSegment;
+  local_130 = type;
+  local_128 = centerVec;
   FastSinCos(1.5707964,&local_154,local_150);
   FastSinCos(0.0,(float *)&local_148,&local_158);
   auVar15 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
-                          ZEXT416((uint)(param_6 * local_154 * local_158)),0);
-  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(param_6 * local_154 * (float)local_148)),0x10);
-  local_f8 = vinsertps_avx(auVar15,ZEXT416((uint)(param_6 * local_150[0])),0x20);
+                          ZEXT416((uint)(sphereRadius * local_154 * local_158)),0);
+  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(sphereRadius * local_154 * (float)local_148)),0x10)
+  ;
+  local_f8 = vinsertps_avx(auVar15,ZEXT416((uint)(sphereRadius * local_150[0])),0x20);
   FastSinCos(auVar20._0_4_,&local_154,local_150);
-  FastSinCos(fVar25,(float *)&local_148,&local_158);
+  FastSinCos(radians,(float *)&local_148,&local_158);
   auVar15 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
-                          ZEXT416((uint)(param_6 * local_154 * local_158)),0);
-  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(param_6 * local_154 * (float)local_148)),0x10);
-  local_108 = vinsertps_avx(auVar15,ZEXT416((uint)(param_6 * local_150[0])),0x20);
-  FastSinCos(auVar20._0_4_ - fVar34,&local_154,local_150);
+                          ZEXT416((uint)(sphereRadius * local_154 * local_158)),0);
+  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(sphereRadius * local_154 * (float)local_148)),0x10)
+  ;
+  local_108 = vinsertps_avx(auVar15,ZEXT416((uint)(sphereRadius * local_150[0])),0x20);
+  FastSinCos(auVar20._0_4_ - fVar33,&local_154,local_150);
   FastSinCos(0.0,(float *)&local_148,&local_158);
   auVar15 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
-                          ZEXT416((uint)(param_6 * local_154 * local_158)),0);
-  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(param_6 * local_154 * (float)local_148)),0x10);
-  local_118 = vinsertps_avx(auVar15,ZEXT416((uint)(param_6 * local_150[0])),0x20);
+                          ZEXT416((uint)(sphereRadius * local_154 * local_158)),0);
+  auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(sphereRadius * local_154 * (float)local_148)),0x10)
+  ;
+  local_118 = vinsertps_avx(auVar15,ZEXT416((uint)(sphereRadius * local_150[0])),0x20);
   PlaneFromPoints(&local_e8,(vec3_t *)local_f8,(vec3_t *)local_108,(vec3_t *)local_118,0.001);
-  if (param_6 / ABS(local_e8.v[3]) < fVar19) {
+  if (sphereRadius / ABS(local_e8.v[3]) < fVar19) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",0x8d0,
                        ASSERT_TYPE_ASSERT,"(sphereRadiusScale >= 1.0f)","%s");
   }
-  auVar20 = ZEXT464((uint)(param_6 * (param_6 / ABS(local_e8.v[3]))));
-  fVar13 = cosf(fVar25 * 0.5);
+  auVar20 = ZEXT464((uint)(sphereRadius * (sphereRadius / ABS(local_e8.v[3]))));
+  fVar13 = cosf(radians * 0.5);
   pfVar3 = local_128;
   fVar13 = fVar19 / fVar13;
   if (fVar19 <= fVar13) {
     local_150[0] = -NAN;
     if (local_130 != MESH_BOTTOM_SIDE) {
-      local_150[0] = (float)param_7->numVerts;
+      local_150[0] = (float)model->numVerts;
       auVar15 = vshufps_avx(auVar20._0_16_,auVar20._0_16_,0);
-      auVar16._0_4_ = auVar15._0_4_ * (*param_5)[2].v.m128_f32[0] + (local_128->v).m128_f32[0];
-      auVar16._4_4_ = auVar15._4_4_ * (*param_5)[2].v.m128_f32[1] + (local_128->v).m128_f32[1];
-      auVar16._8_4_ = auVar15._8_4_ * (*param_5)[2].v.m128_f32[2] + (local_128->v).m128_f32[2];
-      auVar16._12_4_ = auVar15._12_4_ * (*param_5)[2].v.m128_f32[3] + (local_128->v).m128_f32[3];
-      pfVar6 = (float *)((ulonglong)(param_7->positionsStride * (int)local_150[0]) +
-                        (longlong)param_7->positions);
-      param_7->numVerts = (int)local_150[0] + 1;
+      auVar16._0_4_ = auVar15._0_4_ * (*axis)[2].v.m128_f32[0] + (local_128->v).m128_f32[0];
+      auVar16._4_4_ = auVar15._4_4_ * (*axis)[2].v.m128_f32[1] + (local_128->v).m128_f32[1];
+      auVar16._8_4_ = auVar15._8_4_ * (*axis)[2].v.m128_f32[2] + (local_128->v).m128_f32[2];
+      auVar16._12_4_ = auVar15._12_4_ * (*axis)[2].v.m128_f32[3] + (local_128->v).m128_f32[3];
+      pfVar6 = (float *)((ulonglong)(model->positionsStride * (int)local_150[0]) +
+                        (longlong)model->positions);
+      model->numVerts = (int)local_150[0] + 1;
       *pfVar6 = auVar16._0_4_;
       fVar19 = (float)vextractps_avx(auVar16,1);
       pfVar6[1] = fVar19;
       fVar19 = (float)vextractps_avx(auVar16,2);
       pfVar6[2] = fVar19;
-      if (0x100 < param_7->numVerts) {
+      if (0x100 < model->numVerts) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
                            0x8e2,ASSERT_TYPE_ASSERT,"(model->numVerts <= MAX_LIGHT_MODEL_VERTS)",
                            "%s");
       }
     }
-    local_158 = (float)param_7->numVerts;
+    local_158 = (float)model->numVerts;
     local_154 = local_158;
-    if ((uint)local_138 <= param_3) {
+    if ((uint)local_138 <= kSphereSegment) {
       do {
-        FastSinCos((float)uVar11 * fVar34 + auVar33._0_4_,(float *)&local_148,&local_158);
+        FastSinCos((float)uVar11 * fVar33 + auVar32._0_4_,(float *)&local_148,&local_158);
         fVar19 = auVar20._0_4_ * (float)local_148 * fVar13;
         auVar15 = ZEXT416((uint)(auVar20._0_4_ * local_158));
         auVar15 = vshufps_avx(auVar15,auVar15,0);
-        fVar21 = auVar15._0_4_ * (*param_5)[2].v.m128_f32[0] + (pfVar3->v).m128_f32[0];
-        fVar22 = auVar15._4_4_ * (*param_5)[2].v.m128_f32[1] + (pfVar3->v).m128_f32[1];
-        fVar23 = auVar15._8_4_ * (*param_5)[2].v.m128_f32[2] + (pfVar3->v).m128_f32[2];
-        fVar24 = auVar15._12_4_ * (*param_5)[2].v.m128_f32[3] + (pfVar3->v).m128_f32[3];
+        fVar21 = auVar15._0_4_ * (*axis)[2].v.m128_f32[0] + (pfVar3->v).m128_f32[0];
+        fVar22 = auVar15._4_4_ * (*axis)[2].v.m128_f32[1] + (pfVar3->v).m128_f32[1];
+        fVar23 = auVar15._8_4_ * (*axis)[2].v.m128_f32[2] + (pfVar3->v).m128_f32[2];
+        fVar24 = auVar15._12_4_ * (*axis)[2].v.m128_f32[3] + (pfVar3->v).m128_f32[3];
         uVar7 = 0;
-        if (param_2 != 0) {
+        if (kCircleSegment != 0) {
           do {
-            FastSinCos((float)uVar7 * fVar25,(float *)&local_148,&local_158);
-            uVar1 = param_7->numVerts;
+            FastSinCos((float)uVar7 * radians,(float *)&local_148,&local_158);
+            uVar1 = model->numVerts;
             auVar15 = vshufps_avx(ZEXT416((uint)(fVar19 * local_158)),
                                   ZEXT416((uint)(fVar19 * local_158)),0);
-            param_7->numVerts = uVar1 + 1;
+            model->numVerts = uVar1 + 1;
             auVar16 = vshufps_avx(ZEXT416((uint)(fVar19 * (float)local_148)),
                                   ZEXT416((uint)(fVar19 * (float)local_148)),0);
-            pfVar6 = (float *)((ulonglong)(uVar1 * param_7->positionsStride) +
-                              (longlong)param_7->positions);
-            auVar17._0_4_ = auVar15._0_4_ * fVar12 + fVar21 + auVar16._0_4_ * fVar29;
-            auVar17._4_4_ = auVar15._4_4_ * fVar26 + fVar22 + auVar16._4_4_ * fVar30;
-            auVar17._8_4_ = auVar15._8_4_ * fVar27 + fVar23 + auVar16._8_4_ * fVar31;
-            auVar17._12_4_ = auVar15._12_4_ * fVar28 + fVar24 + auVar16._12_4_ * fVar32;
+            pfVar6 = (float *)((ulonglong)(uVar1 * model->positionsStride) +
+                              (longlong)model->positions);
+            auVar17._0_4_ = auVar15._0_4_ * fVar12 + fVar21 + auVar16._0_4_ * fVar28;
+            auVar17._4_4_ = auVar15._4_4_ * fVar25 + fVar22 + auVar16._4_4_ * fVar29;
+            auVar17._8_4_ = auVar15._8_4_ * fVar26 + fVar23 + auVar16._8_4_ * fVar30;
+            auVar17._12_4_ = auVar15._12_4_ * fVar27 + fVar24 + auVar16._12_4_ * fVar31;
             *pfVar6 = auVar17._0_4_;
             fVar2 = (float)vextractps_avx(auVar17,1);
             pfVar6[1] = fVar2;
             fVar2 = (float)vextractps_avx(auVar17,2);
             pfVar6[2] = fVar2;
-            if (0xff < param_7->numVerts) {
+            if (0xff < model->numVerts) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
                                  ,0x903,ASSERT_TYPE_ASSERT,
                                  "(model->numVerts < MAX_LIGHT_MODEL_VERTS)","%s");
             }
             uVar7 = uVar7 + 1;
-            param_3 = local_140;
-          } while (uVar7 < param_2);
+            kSphereSegment = local_140;
+          } while (uVar7 < kCircleSegment);
         }
         uVar11 = uVar11 + 1;
-      } while (uVar11 <= param_3);
-      local_158 = (float)param_7->numVerts;
+      } while (uVar11 <= kSphereSegment);
+      local_158 = (float)model->numVerts;
     }
     if (local_130 != MESH_BOTTOM_SIDE) {
       if (local_150[0] == -NAN) {
@@ -4921,13 +4926,13 @@ LAB_1420cae51:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
                            0x90c,ASSERT_TYPE_ASSERT,"(topVert != 0xffffffff)","%s");
       }
-      if (param_2 != 0) {
-        uVar11 = param_7->numIndices;
+      if (kCircleSegment != 0) {
+        uVar11 = model->numIndices;
         iVar10 = 1 - (int)local_154;
         fVar12 = local_154;
         local_148 = uVar8;
         do {
-          uVar7 = (int)local_154 + (uint)(iVar10 + (int)fVar12) % param_2;
+          uVar7 = (int)local_154 + (uint)(iVar10 + (int)fVar12) % kCircleSegment;
           if (0x7ff < uVar11 + 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
@@ -4935,32 +4940,32 @@ LAB_1420cae51:
                                "(firstIndex + 2 < MAX_LIGHT_MODEL_INDICES)","%s");
           }
           uVar4 = truncate_cast<unsigned_short,unsigned_int>((uint)local_150[0]);
-          param_7->indices[uVar11] = uVar4;
+          model->indices[uVar11] = uVar4;
           uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar7);
-          param_7->indices[uVar11 + 1] = uVar4;
+          model->indices[uVar11 + 1] = uVar4;
           uVar4 = truncate_cast<unsigned_short,unsigned_int>((uint)fVar12);
           fVar12 = (float)((int)fVar12 + 1);
-          param_7->indices[uVar11 + 2] = uVar4;
-          param_7->numIndices = param_7->numIndices + 3;
+          model->indices[uVar11 + 2] = uVar4;
+          model->numIndices = model->numIndices + 3;
           local_148 = local_148 - 1;
-          uVar11 = param_7->numIndices;
+          uVar11 = model->numIndices;
         } while (local_148 != 0);
         local_148 = 0;
-        param_3 = local_140;
+        kSphereSegment = local_140;
       }
     }
     auVar15 = auVar20._0_16_;
-    local_154 = (float)(param_2 + (int)local_154);
-    if ((uint)local_138 + 1 <= param_3) {
-      local_138 = (ulonglong)((param_3 - ((uint)local_138 + 1)) + 1);
+    local_154 = (float)(kCircleSegment + (int)local_154);
+    if ((uint)local_138 + 1 <= kSphereSegment) {
+      local_138 = (ulonglong)((kSphereSegment - ((uint)local_138 + 1)) + 1);
       do {
-        if (param_2 != 0) {
-          uVar11 = param_7->numIndices;
-          uVar7 = (int)local_154 - param_2;
-          local_150[0] = (float)((param_2 - (int)local_154) + 1);
+        if (kCircleSegment != 0) {
+          uVar11 = model->numIndices;
+          uVar7 = (int)local_154 - kCircleSegment;
+          local_150[0] = (float)((kCircleSegment - (int)local_154) + 1);
           local_148 = uVar8;
           do {
-            uVar1 = (int)local_154 + ((int)local_150[0] + uVar7) % param_2;
+            uVar1 = (int)local_154 + ((int)local_150[0] + uVar7) % kCircleSegment;
             if (0x7ff < uVar11 + 5) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp"
@@ -4968,56 +4973,55 @@ LAB_1420cae51:
                                  "(firstIndex + 5 < MAX_LIGHT_MODEL_INDICES)","%s");
             }
             uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar7);
-            param_7->indices[uVar11] = uVar4;
-            uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar1 - param_2);
-            param_7->indices[uVar11 + 1] = uVar4;
+            model->indices[uVar11] = uVar4;
+            uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar1 - kCircleSegment);
+            model->indices[uVar11 + 1] = uVar4;
             uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar1);
-            param_7->indices[uVar11 + 2] = uVar4;
+            model->indices[uVar11 + 2] = uVar4;
             uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar7);
-            param_7->indices[uVar11 + 3] = uVar4;
+            model->indices[uVar11 + 3] = uVar4;
             uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar1);
-            param_7->indices[uVar11 + 4] = uVar4;
-            uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar7 + param_2);
+            model->indices[uVar11 + 4] = uVar4;
+            uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar7 + kCircleSegment);
             uVar7 = uVar7 + 1;
-            param_7->indices[uVar11 + 5] = uVar4;
-            param_7->numIndices = param_7->numIndices + 6;
+            model->indices[uVar11 + 5] = uVar4;
+            model->numIndices = model->numIndices + 6;
             local_148 = local_148 - 1;
-            uVar11 = param_7->numIndices;
+            uVar11 = model->numIndices;
           } while (local_148 != 0);
           local_148 = 0;
         }
         auVar15 = auVar20._0_16_;
-        local_154 = (float)((int)local_154 + param_2);
+        local_154 = (float)((int)local_154 + kCircleSegment);
         local_138 = local_138 - 1;
       } while (local_138 != 0);
     }
     if (local_130 != MESH_TOP_SIDE) {
-      uVar11 = param_7->numVerts;
+      uVar11 = model->numVerts;
       auVar14._0_8_ = auVar15._0_8_ ^ 0x8000000080000000;
       auVar14._8_4_ = auVar15._8_4_ ^ 0x80000000;
       auVar14._12_4_ = auVar15._12_4_ ^ 0x80000000;
       auVar15 = vshufps_avx(auVar14,auVar14,0);
-      pfVar6 = (float *)((ulonglong)(param_7->positionsStride * uVar11) +
-                        (longlong)param_7->positions);
-      auVar18._0_4_ = auVar15._0_4_ * (*param_5)[2].v.m128_f32[0] + (local_128->v).m128_f32[0];
-      auVar18._4_4_ = auVar15._4_4_ * (*param_5)[2].v.m128_f32[1] + (local_128->v).m128_f32[1];
-      auVar18._8_4_ = auVar15._8_4_ * (*param_5)[2].v.m128_f32[2] + (local_128->v).m128_f32[2];
-      auVar18._12_4_ = auVar15._12_4_ * (*param_5)[2].v.m128_f32[3] + (local_128->v).m128_f32[3];
-      param_7->numVerts = uVar11 + 1;
+      pfVar6 = (float *)((ulonglong)(model->positionsStride * uVar11) + (longlong)model->positions);
+      auVar18._0_4_ = auVar15._0_4_ * (*axis)[2].v.m128_f32[0] + (local_128->v).m128_f32[0];
+      auVar18._4_4_ = auVar15._4_4_ * (*axis)[2].v.m128_f32[1] + (local_128->v).m128_f32[1];
+      auVar18._8_4_ = auVar15._8_4_ * (*axis)[2].v.m128_f32[2] + (local_128->v).m128_f32[2];
+      auVar18._12_4_ = auVar15._12_4_ * (*axis)[2].v.m128_f32[3] + (local_128->v).m128_f32[3];
+      model->numVerts = uVar11 + 1;
       *pfVar6 = auVar18._0_4_;
       fVar12 = (float)vextractps_avx(auVar18,1);
       pfVar6[1] = fVar12;
       fVar12 = (float)vextractps_avx(auVar18,2);
       pfVar6[2] = fVar12;
-      if (0x100 < param_7->numVerts) {
+      if (0x100 < model->numVerts) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
                            0x932,ASSERT_TYPE_ASSERT,"(model->numVerts <= MAX_LIGHT_MODEL_VERTS)",
                            "%s");
       }
-      local_158 = (float)((int)local_158 - param_2);
-      if (param_2 != 0) {
-        uVar7 = param_7->numIndices;
+      local_158 = (float)((int)local_158 - kCircleSegment);
+      if (kCircleSegment != 0) {
+        uVar7 = model->numIndices;
         uVar5 = 1;
         uVar9 = uVar8;
         do {
@@ -5029,15 +5033,15 @@ LAB_1420cae51:
                                "(firstIndex + 2 < MAX_LIGHT_MODEL_INDICES)","%s");
           }
           uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar11);
-          param_7->indices[uVar7] = uVar4;
+          model->indices[uVar7] = uVar4;
           uVar4 = truncate_cast<unsigned_short,unsigned_int>((int)local_158 + -1 + local_12c);
-          param_7->indices[uVar7 + 1] = uVar4;
+          model->indices[uVar7 + 1] = uVar4;
           uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar1);
-          param_7->indices[uVar7 + 2] = uVar4;
-          param_7->numIndices = param_7->numIndices + 3;
+          model->indices[uVar7 + 2] = uVar4;
+          model->numIndices = model->numIndices + 3;
           local_12c = local_12c + 1;
           uVar5 = (ulonglong)local_12c;
-          uVar7 = param_7->numIndices;
+          uVar7 = model->numIndices;
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
@@ -5057,7 +5061,7 @@ LAB_1420cae51:
 
 void __cdecl
 R_GenerateOmniLightModelMain
-          (vec3_t *param_1,float param_2,vec3_t *param_3,GfxLightModelInterface *param_4)
+          (vec3_t *center,float radius,vec3_t *bulbLength,GfxLightModelInterface *model)
 
 {
   float fVar1;
@@ -5067,20 +5071,20 @@ R_GenerateOmniLightModelMain
   float fVar5;
   ushort uVar6;
   uint uVar7;
+  uint val;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
-  longlong lVar11;
-  uint uVar12;
+  longlong lVar10;
+  uint val_00;
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
+  undefined1 auVar17 [64];
   undefined1 auVar18 [16];
   undefined1 auVar19 [64];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
   undefined1 auStackY_128 [32];
   undefined1 local_d8 [8];
   float fStack_d0;
@@ -5091,20 +5095,20 @@ R_GenerateOmniLightModelMain
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_128;
-  param_4->numVerts = 0;
-  param_4->numIndices = 0;
-  if (param_2 < 1.01) {
+  model->numVerts = 0;
+  model->numIndices = 0;
+  if (radius < 1.01) {
     Com_PrintWarning(8,"Small omni light radius = %f\n");
   }
-  fVar1 = param_3->v[1];
-  fVar2 = param_3->v[0];
-  fVar3 = param_3->v[2];
-  auVar20._4_8_ = stack0xffffffffffffff2c;
-  auVar20._0_4_ = param_1->v[0];
-  auVar20._12_4_ = 0;
-  auVar20 = vinsertps_avx(auVar20,ZEXT416((uint)param_1->v[1]),0x10);
-  _local_d8 = (__m128)vinsertps_avx(auVar20,ZEXT416((uint)param_1->v[2]),0x20);
-  auVar21 = ZEXT1664((undefined1  [16])_local_d8);
+  fVar1 = bulbLength->v[1];
+  fVar2 = bulbLength->v[0];
+  fVar3 = bulbLength->v[2];
+  auVar18._4_8_ = stack0xffffffffffffff2c;
+  auVar18._0_4_ = center->v[0];
+  auVar18._12_4_ = 0;
+  auVar18 = vinsertps_avx(auVar18,ZEXT416((uint)center->v[1]),0x10);
+  _local_d8 = (__m128)vinsertps_avx(auVar18,ZEXT416((uint)center->v[2]),0x20);
+  auVar19 = ZEXT1664((undefined1  [16])_local_d8);
   fVar5 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
   if (fVar5 <= 16.0) {
     local_c8.m128_u64[1] = 0x3f80000000000000;
@@ -5113,100 +5117,100 @@ R_GenerateOmniLightModelMain
     auStack_b8._0_8_ = 0x3f80000000000000;
     local_a8 = (__m128)(ZEXT816(0x3f8000003f800000) << 0x40);
     R_GenerateOmniLightModelInternal
-              (MESH_ALL_SIDES,6,6,(float4 *)local_d8,(float4 (*) [3])&local_c8,SQRT(fVar5) + param_2
-               ,param_4);
+              (MESH_ALL_SIDES,6,6,(float4 *)local_d8,(float4 (*) [3])&local_c8,SQRT(fVar5) + radius,
+               model);
   }
   else {
-    auVar18._4_8_ = local_d8._4_8_;
-    auVar18._0_4_ = fVar2;
-    auVar18._12_4_ = 0;
-    auVar20 = vinsertps_avx(auVar18,ZEXT416((uint)fVar1),0x10);
-    _local_d8 = (__m128)vinsertps_avx(auVar20,ZEXT416((uint)fVar3),0x20);
-    auVar19 = ZEXT1664((undefined1  [16])_local_d8);
-    auVar13._0_4_ = local_d8._0_4_ * local_d8._0_4_;
-    auVar13._4_4_ = local_d8._4_4_ * local_d8._4_4_;
-    auVar13._8_4_ = local_d8._8_4_ * local_d8._8_4_;
-    auVar13._12_4_ = local_d8._12_4_ * local_d8._12_4_;
-    auVar20 = vinsertps_avx(auVar13,auVar13,8);
-    auVar20 = vhaddps_avx(auVar20,auVar20);
-    auVar20 = vhaddps_avx(auVar20,auVar20);
-    auVar20 = vsqrtps_avx(auVar20);
-    local_a8 = (__m128)vdivps_avx((undefined1  [16])_local_d8,auVar20);
+    auVar16._4_8_ = local_d8._4_8_;
+    auVar16._0_4_ = fVar2;
+    auVar16._12_4_ = 0;
+    auVar18 = vinsertps_avx(auVar16,ZEXT416((uint)fVar1),0x10);
+    _local_d8 = (__m128)vinsertps_avx(auVar18,ZEXT416((uint)fVar3),0x20);
+    auVar17 = ZEXT1664((undefined1  [16])_local_d8);
+    auVar11._0_4_ = local_d8._0_4_ * local_d8._0_4_;
+    auVar11._4_4_ = local_d8._4_4_ * local_d8._4_4_;
+    auVar11._8_4_ = local_d8._8_4_ * local_d8._8_4_;
+    auVar11._12_4_ = local_d8._12_4_ * local_d8._12_4_;
+    auVar18 = vinsertps_avx(auVar11,auVar11,8);
+    auVar18 = vhaddps_avx(auVar18,auVar18);
+    auVar18 = vhaddps_avx(auVar18,auVar18);
+    auVar18 = vsqrtps_avx(auVar18);
+    local_a8 = (__m128)vdivps_avx((undefined1  [16])_local_d8,auVar18);
     PerpendicularVector((vec3_t *)&local_a8,(vec3_t *)&local_c8);
-    auVar14._0_4_ = local_c8.m128_f32[0] * local_c8.m128_f32[0];
-    auVar14._4_4_ = local_c8.m128_f32[1] * local_c8.m128_f32[1];
-    auVar14._8_4_ = local_c8.m128_f32[2] * local_c8.m128_f32[2];
-    auVar14._12_4_ = local_c8.m128_f32[3] * local_c8.m128_f32[3];
-    auVar20 = vinsertps_avx(auVar14,auVar14,8);
-    auVar20 = vhaddps_avx(auVar20,auVar20);
-    auVar20 = vhaddps_avx(auVar20,auVar20);
-    auVar20 = vsqrtps_avx(auVar20);
-    local_c8.m128_f32 = (float  [4])vdivps_avx(local_c8.m128_f32,auVar20);
-    auVar20 = vshufps_avx((undefined1  [16])local_a8,(undefined1  [16])local_a8,0xc9);
-    auVar13 = vshufps_avx((undefined1  [16])local_a8,(undefined1  [16])local_a8,0xd2);
-    auVar14 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xd2);
-    auVar17._0_4_ = auVar20._0_4_ * auVar14._0_4_;
-    auVar17._4_4_ = auVar20._4_4_ * auVar14._4_4_;
-    auVar17._8_4_ = auVar20._8_4_ * auVar14._8_4_;
-    auVar17._12_4_ = auVar20._12_4_ * auVar14._12_4_;
-    auVar20 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xc9);
-    auVar15._0_4_ = auVar13._0_4_ * auVar20._0_4_;
-    auVar15._4_4_ = auVar13._4_4_ * auVar20._4_4_;
-    auVar15._8_4_ = auVar13._8_4_ * auVar20._8_4_;
-    auVar15._12_4_ = auVar13._12_4_ * auVar20._12_4_;
-    auVar13 = vsubps_avx(auVar17,auVar15);
-    auVar16._0_4_ = auVar13._0_4_ * auVar13._0_4_;
-    auVar16._4_4_ = auVar13._4_4_ * auVar13._4_4_;
-    auVar16._8_4_ = auVar13._8_4_ * auVar13._8_4_;
-    auVar16._12_4_ = auVar13._12_4_ * auVar13._12_4_;
-    auVar20 = vinsertps_avx(auVar16,auVar16,8);
-    auVar20 = vhaddps_avx(auVar20,auVar20);
-    auVar20 = vhaddps_avx(auVar20,auVar20);
-    auVar20 = vsqrtps_avx(auVar20);
-    auStack_b8 = vdivps_avx(auVar13,auVar20);
-    lVar11 = 6;
-    local_d8._4_4_ = auVar21._4_4_ + auVar19._4_4_;
-    local_d8._0_4_ = auVar21._0_4_ + auVar19._0_4_;
-    fStack_d0 = auVar21._8_4_ + auVar19._8_4_;
-    fStack_cc = auVar21._12_4_ + auVar19._12_4_;
+    auVar12._0_4_ = local_c8.m128_f32[0] * local_c8.m128_f32[0];
+    auVar12._4_4_ = local_c8.m128_f32[1] * local_c8.m128_f32[1];
+    auVar12._8_4_ = local_c8.m128_f32[2] * local_c8.m128_f32[2];
+    auVar12._12_4_ = local_c8.m128_f32[3] * local_c8.m128_f32[3];
+    auVar18 = vinsertps_avx(auVar12,auVar12,8);
+    auVar18 = vhaddps_avx(auVar18,auVar18);
+    auVar18 = vhaddps_avx(auVar18,auVar18);
+    auVar18 = vsqrtps_avx(auVar18);
+    local_c8.m128_f32 = (float  [4])vdivps_avx(local_c8.m128_f32,auVar18);
+    auVar18 = vshufps_avx((undefined1  [16])local_a8,(undefined1  [16])local_a8,0xc9);
+    auVar11 = vshufps_avx((undefined1  [16])local_a8,(undefined1  [16])local_a8,0xd2);
+    auVar12 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xd2);
+    auVar15._0_4_ = auVar18._0_4_ * auVar12._0_4_;
+    auVar15._4_4_ = auVar18._4_4_ * auVar12._4_4_;
+    auVar15._8_4_ = auVar18._8_4_ * auVar12._8_4_;
+    auVar15._12_4_ = auVar18._12_4_ * auVar12._12_4_;
+    auVar18 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xc9);
+    auVar13._0_4_ = auVar11._0_4_ * auVar18._0_4_;
+    auVar13._4_4_ = auVar11._4_4_ * auVar18._4_4_;
+    auVar13._8_4_ = auVar11._8_4_ * auVar18._8_4_;
+    auVar13._12_4_ = auVar11._12_4_ * auVar18._12_4_;
+    auVar11 = vsubps_avx(auVar15,auVar13);
+    auVar14._0_4_ = auVar11._0_4_ * auVar11._0_4_;
+    auVar14._4_4_ = auVar11._4_4_ * auVar11._4_4_;
+    auVar14._8_4_ = auVar11._8_4_ * auVar11._8_4_;
+    auVar14._12_4_ = auVar11._12_4_ * auVar11._12_4_;
+    auVar18 = vinsertps_avx(auVar14,auVar14,8);
+    auVar18 = vhaddps_avx(auVar18,auVar18);
+    auVar18 = vhaddps_avx(auVar18,auVar18);
+    auVar18 = vsqrtps_avx(auVar18);
+    auStack_b8 = vdivps_avx(auVar11,auVar18);
+    lVar10 = 6;
+    local_d8._4_4_ = auVar19._4_4_ + auVar17._4_4_;
+    local_d8._0_4_ = auVar19._0_4_ + auVar17._0_4_;
+    fStack_d0 = auVar19._8_4_ + auVar17._8_4_;
+    fStack_cc = auVar19._12_4_ + auVar17._12_4_;
     R_GenerateOmniLightModelInternal
-              (MESH_TOP_SIDE,6,3,(float4 *)local_d8,(float4 (*) [3])&local_c8,param_2,param_4);
-    uVar4 = param_4->numVerts;
-    _local_d8 = (__m128)vsubps_avx(auVar21._0_16_,auVar19._0_16_);
+              (MESH_TOP_SIDE,6,3,(float4 *)local_d8,(float4 (*) [3])&local_c8,radius,model);
+    uVar4 = model->numVerts;
+    _local_d8 = (__m128)vsubps_avx(auVar19._0_16_,auVar17._0_16_);
     R_GenerateOmniLightModelInternal
-              (MESH_BOTTOM_SIDE,6,3,(float4 *)local_d8,(float4 (*) [3])&local_c8,param_2,param_4);
-    uVar9 = param_4->numIndices;
-    uVar10 = uVar4 - 6;
-    uVar8 = uVar10;
+              (MESH_BOTTOM_SIDE,6,3,(float4 *)local_d8,(float4 (*) [3])&local_c8,radius,model);
+    uVar8 = model->numIndices;
+    uVar9 = uVar4 - 6;
+    val = uVar9;
     do {
-      uVar7 = ((1 - uVar10) + uVar8) % 6;
-      uVar12 = uVar7 + uVar4;
-      if (0x7ff < uVar9 + 5) {
+      uVar7 = ((1 - uVar9) + val) % 6;
+      val_00 = uVar7 + uVar4;
+      if (0x7ff < uVar8 + 5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_frustum_lights.cpp",
                            0x698,ASSERT_TYPE_ASSERT,"(firstIndex + 5 < MAX_LIGHT_MODEL_INDICES)",
                            "%s");
       }
-      uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
-      param_4->indices[uVar9] = uVar6;
-      uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar7 + uVar10);
-      param_4->indices[uVar9 + 1] = uVar6;
-      uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
-      param_4->indices[uVar9 + 2] = uVar6;
-      uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
-      param_4->indices[uVar9 + 3] = uVar6;
-      uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
-      param_4->indices[uVar9 + 4] = uVar6;
-      uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar8 + 6);
-      uVar8 = uVar8 + 1;
-      param_4->indices[uVar9 + 5] = uVar6;
-      param_4->numIndices = param_4->numIndices + 6;
-      uVar9 = param_4->numIndices;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
+      uVar6 = truncate_cast<unsigned_short,unsigned_int>(val);
+      model->indices[uVar8] = uVar6;
+      uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar7 + uVar9);
+      model->indices[uVar8 + 1] = uVar6;
+      uVar6 = truncate_cast<unsigned_short,unsigned_int>(val_00);
+      model->indices[uVar8 + 2] = uVar6;
+      uVar6 = truncate_cast<unsigned_short,unsigned_int>(val);
+      model->indices[uVar8 + 3] = uVar6;
+      uVar6 = truncate_cast<unsigned_short,unsigned_int>(val_00);
+      model->indices[uVar8 + 4] = uVar6;
+      uVar6 = truncate_cast<unsigned_short,unsigned_int>(val + 6);
+      val = val + 1;
+      model->indices[uVar8 + 5] = uVar6;
+      model->numIndices = model->numIndices + 6;
+      uVar8 = model->numIndices;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
   }
-  if (param_4->numIndices < 0x800) {
-    if (param_4->numVerts < 0x100) {
+  if (model->numIndices < 0x800) {
+    if (model->numVerts < 0x100) {
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -5223,18 +5227,19 @@ R_GenerateOmniLightModelMain
 
 void __cdecl
 R_GenerateSpotLightModel
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5,float param_6
-          ,GfxLightModel *param_7)
+          (vec3_t *lightOrigin,vec3_t *lightDir,float coneCosHalfFov,float radius,
+          vec3_t *bulbLengthVec,float bulbRadius,GfxLightModel *lightModel)
 
 {
   GfxLightModelInterface local_38;
   
   local_38.positionsStride = 0xc;
-  local_38.positions = param_7->verts;
-  local_38.indices = param_7->indices;
-  R_GenerateSpotLightModelMain(param_1,param_2,param_3,param_4,param_5,param_6,&local_38);
-  param_7->numVerts = local_38.numVerts;
-  param_7->numIndices = local_38.numIndices;
+  local_38.positions = lightModel->verts;
+  local_38.indices = lightModel->indices;
+  R_GenerateSpotLightModelMain
+            (lightOrigin,lightDir,coneCosHalfFov,radius,bulbLengthVec,bulbRadius,&local_38);
+  lightModel->numVerts = local_38.numVerts;
+  lightModel->numIndices = local_38.numIndices;
   return;
 }
 
@@ -5242,17 +5247,18 @@ R_GenerateSpotLightModel
 // 1420CACE0  R_GenerateOmniLightModel  (gfx_d3d/r_frustum_lights.cpp:2473)
 
 void __cdecl
-R_GenerateOmniLightModel(vec3_t *param_1,float param_2,vec3_t *param_3,GfxLightModel *param_4)
+R_GenerateOmniLightModel
+          (vec3_t *lightOrigin,float radius,vec3_t *bulbLength,GfxLightModel *lightModel)
 
 {
   GfxLightModelInterface local_38;
   
-  local_38.positions = param_4->verts;
+  local_38.positions = lightModel->verts;
   local_38.positionsStride = 0xc;
-  local_38.indices = param_4->indices;
-  R_GenerateOmniLightModelMain(param_1,param_2,param_3,&local_38);
-  param_4->numVerts = local_38.numVerts;
-  param_4->numIndices = local_38.numIndices;
+  local_38.indices = lightModel->indices;
+  R_GenerateOmniLightModelMain(lightOrigin,radius,bulbLength,&local_38);
+  lightModel->numVerts = local_38.numVerts;
+  lightModel->numIndices = local_38.numIndices;
   return;
 }
 

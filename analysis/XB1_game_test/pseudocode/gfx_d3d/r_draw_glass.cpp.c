@@ -18,7 +18,7 @@
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawGlassSurf_Internal<31>(GfxGlassSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawGlassSurf_Internal<31>(GfxGlassSurfIter *glassSurfIter,GfxCmdBufContext *context)
 
 {
   ushort uVar1;
@@ -30,45 +30,45 @@ void __cdecl R_DrawGlassSurf_Internal<31>(GfxGlassSurfIter *param_1,GfxCmdBufCon
   short *psVar7;
   GfxCmdBufSourceState *pGVar8;
   bool bVar9;
-  GfxDepthRangeType GVar10;
+  GfxDepthRangeType depthRangeType;
   undefined1 auStackY_c8 [32];
   GfxCmdBufContext local_68;
   GfxDrawPrimArgs local_58;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pGVar8 = param_2->source;
-  pGVar6 = param_2->state;
-  pGVar5 = param_2->source;
+  pGVar8 = context->source;
+  pGVar6 = context->state;
+  pGVar5 = context->source;
   pGVar5->objectPlacement = (GfxPlacement *)0x3;
-  GVar10 = pGVar8->cameraView - GFX_DEPTH_RANGE_VIEWMODEL;
-  if (GVar10 != pGVar6->depthRangeType) {
-    R_ChangeDepthRange(pGVar6,GVar10);
+  depthRangeType = pGVar8->cameraView - GFX_DEPTH_RANGE_VIEWMODEL;
+  if (depthRangeType != pGVar6->depthRangeType) {
+    R_ChangeDepthRange(pGVar6,depthRangeType);
   }
-  pGVar6 = param_2->state;
+  pGVar6 = context->state;
   if (pGVar6->vertDeclType != VERTDECL_GENERIC) {
     pGVar6->pipelineStateDirty = true;
   }
   pGVar6->vertDeclType = VERTDECL_GENERIC;
   R_SetIndicesWithType(pGVar6,((pGVar5->input).data)->mesh[2].ib,DXGI_FORMAT_R16_UINT);
   memset(pGVar6->streams,0,100);
-  local_68.source = param_2->source;
-  local_68.state = param_2->state;
+  local_68.source = context->source;
+  local_68.state = context->state;
   R_SetupPassStableArgsInternal
             (&local_68,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_glass.cpp(37)");
-  local_68.source = param_2->source;
-  local_68.state = param_2->state;
+  local_68.source = context->source;
+  local_68.state = context->state;
   R_SetupPassPerObjectArgsInternal
             (&local_68,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_glass.cpp(38)");
-  psVar7 = *(short **)param_1;
+  psVar7 = *(short **)glassSurfIter;
   uVar1 = psVar7[1];
   iVar3 = *(int *)(psVar7 + 2);
   sVar2 = *psVar7;
-  *(short **)param_1 = psVar7 + 4;
+  *(short **)glassSurfIter = psVar7 + 4;
   bVar9 = GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone
-                    ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)param_1);
+                    ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)glassSurfIter);
   local_58.primCount = (uint)uVar1;
-  while ((!bVar9 && (psVar7 = *(short **)param_1, sVar2 == *psVar7))) {
+  while ((!bVar9 && (psVar7 = *(short **)glassSurfIter, sVar2 == *psVar7))) {
     if (*(int *)(psVar7 + 2) != iVar3 + local_58.primCount * 3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_glass.cpp",0x37,
@@ -77,13 +77,13 @@ void __cdecl R_DrawGlassSurf_Internal<31>(GfxGlassSurfIter *param_1,GfxCmdBufCon
                          "%s == %s\n\t%i, %i");
     }
     uVar1 = psVar7[1];
-    *(longlong *)param_1 = *(longlong *)param_1 + 8;
+    *(longlong *)glassSurfIter = *(longlong *)glassSurfIter + 8;
     bVar9 = GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone
-                      ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)param_1);
+                      ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)glassSurfIter);
     local_58.primCount = local_58.primCount + (uint)uVar1;
   }
-  GVar4 = param_2->source->viewStatsTarget;
-  local_58.trackFrameIndex = ((param_2->source->input).data)->endSwapFrame;
+  GVar4 = context->source->viewStatsTarget;
+  local_58.trackFrameIndex = ((context->source->input).data)->endSwapFrame;
   local_58.vertexCount = 0x2100;
   local_58.vertIndexBase = 0;
   local_58.viewStatsTarget = (char)GVar4;
@@ -95,7 +95,7 @@ void __cdecl R_DrawGlassSurf_Internal<31>(GfxGlassSurfIter *param_1,GfxCmdBufCon
   }
   local_58.primStatsTarget = '\x06';
   local_58.triSource = '\x01';
-  R_DrawIndexedPrimitive(param_2->state,&local_58);
+  R_DrawIndexedPrimitive(context->state,&local_58);
   return;
 }
 
@@ -198,24 +198,24 @@ GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone(GfxSurfIter<GfxGlassSurf,GfxG
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_DrawGlassSurf(GfxGlassSurfIter *param_1,GfxCmdBufContext *param_2)
+void __cdecl R_DrawGlassSurf(GfxGlassSurfIter *glassSurfIter,GfxCmdBufContext *context)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
-  MaterialConstantLayout MVar3;
-  ushort uVar4;
-  uint uVar5;
-  undefined8 uVar6;
-  bool bVar7;
-  ThreadContext TVar8;
-  void *pvVar9;
-  Material *pMVar10;
+  MaterialConstantLayout precompiledIndex;
+  ushort uVar3;
+  uint uVar4;
+  undefined8 uVar5;
+  bool bVar6;
+  ThreadContext threadContext;
+  void *pvVar7;
+  Material *pMVar8;
   uint local_res8;
   GfxCmdBufContext local_38 [2];
   
-  pvVar9 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar9 + 0x14d8);
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0x14d8);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -225,9 +225,9 @@ void __cdecl R_DrawGlassSurf(GfxGlassSurfIter *param_1,GfxCmdBufContext *param_2
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar5 = *puVar1;
-  *puVar1 = uVar5 + 1;
-  if (2 < uVar5 + 1) {
+  uVar4 = *puVar1;
+  *puVar1 = uVar4 + 1;
+  if (2 < uVar4 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -236,8 +236,8 @@ void __cdecl R_DrawGlassSurf(GfxGlassSurfIter *param_1,GfxCmdBufContext *param_2
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar9 + 0x828);
-  if (*puVar2 < (longlong)pvVar9 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -251,63 +251,63 @@ void __cdecl R_DrawGlassSurf(GfxGlassSurfIter *param_1,GfxCmdBufContext *param_2
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar9 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar6 = rdtsc();
-  *(int *)((longlong)pvVar9 + (longlong)(int)*puVar1 * 4 + 0x14e0) = (int)uVar6;
-  bVar7 = Sys_HasValidCurrentThreadContext();
-  if (bVar7) {
-    TVar8 = Sys_GetCurrentThreadContext();
+  uVar5 = rdtsc();
+  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x14e0) = (int)uVar5;
+  bVar6 = Sys_HasValidCurrentThreadContext();
+  if (bVar6) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar8 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar8,0x51,(char *)0x0,0);
-  if (param_1 == (GfxGlassSurfIter *)0x0) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x51,(char *)0x0,0);
+  if (glassSurfIter == (GfxGlassSurfIter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_glass.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(glassSurfIter)","%s");
   }
-  if (param_2->state == (GfxCmdBufState *)0x0) {
+  if (context->state == (GfxCmdBufState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_glass.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(context.state)","%s");
   }
-  if (param_2->source == (GfxCmdBufSourceState *)0x0) {
+  if (context->source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_draw_glass.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,"(context.source)","%s");
   }
-  MVar3 = param_2->state->technique->precompiledIndex;
-  if (MVar3 == MTL_CONSTANT_LAYOUT_GLASS) {
-    local_38[0].source = param_2->source;
-    local_38[0].state = param_2->state;
-    R_DrawGlassSurf_Internal<31>(param_1,local_38);
+  precompiledIndex = context->state->technique->precompiledIndex;
+  if (precompiledIndex == MTL_CONSTANT_LAYOUT_GLASS) {
+    local_38[0].source = context->source;
+    local_38[0].state = context->state;
+    R_DrawGlassSurf_Internal<31>(glassSurfIter,local_38);
   }
   else {
-    R_GetConstantLayoutName(MVar3);
+    R_GetConstantLayoutName(precompiledIndex);
     R_WarnOncePerFrame(R_WARN_INVALID_MTL_CONSTANT_LAYOUT);
-    if (*(ulonglong *)&param_1->field_0x8 < *(ulonglong *)param_1) {
+    if (*(ulonglong *)&glassSurfIter->field_0x8 < *(ulonglong *)glassSurfIter) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
                          ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
     }
-    if (*(longlong *)param_1 == *(longlong *)&param_1->field_0x8) {
+    if (*(longlong *)glassSurfIter == *(longlong *)&glassSurfIter->field_0x8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurfiter.h",0x3a,
                          ASSERT_TYPE_ASSERT,"(!IsDone())","%s");
     }
-    GfxGlassSurfIter::GetDrawGroupSetup(param_1);
-    *(longlong *)param_1 = *(longlong *)param_1 + 8;
-    bVar7 = GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone
-                      ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)param_1);
-    while (!bVar7) {
-      uVar4 = **(ushort **)param_1;
-      if (rgp.materialCount <= uVar4) {
+    GfxGlassSurfIter::GetDrawGroupSetup(glassSurfIter);
+    *(longlong *)glassSurfIter = *(longlong *)glassSurfIter + 8;
+    bVar6 = GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone
+                      ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)glassSurfIter);
+    while (!bVar6) {
+      uVar3 = **(ushort **)glassSurfIter;
+      if (rgp.materialCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurfiter.h",0x2d,
                            ASSERT_TYPE_ASSERT,
@@ -316,12 +316,12 @@ void __cdecl R_DrawGlassSurf(GfxGlassSurfIter *param_1,GfxCmdBufContext *param_2
                            "drawGroup.fields.materialSortedIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)"
                           );
       }
-      pMVar10 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar4]);
-      if (((*(uint *)((longlong)&pMVar10->drawSurf + 8) >> 0x16 & 1 | 0x1c) << 0x11 | (uint)uVar4)
-          != local_res8) break;
-      *(longlong *)param_1 = *(longlong *)param_1 + 8;
-      bVar7 = GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone
-                        ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)param_1);
+      pMVar8 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar3]);
+      if (((*(uint *)((longlong)&pMVar8->drawSurf + 8) >> 0x16 & 1 | 0x1c) << 0x11 | (uint)uVar3) !=
+          local_res8) break;
+      *(longlong *)glassSurfIter = *(longlong *)glassSurfIter + 8;
+      bVar6 = GfxSurfIter<GfxGlassSurf,GfxGlassSurfList>::IsDone
+                        ((GfxSurfIter<GfxGlassSurf,GfxGlassSurfList> *)glassSurfIter);
     }
   }
   Profile_EndInternal((double *)0x0);

@@ -18,8 +18,8 @@ Online_Retry * __thiscall Online_Retry::Online_Retry(Online_Retry *this)
 
 void __thiscall
 OnlineChallengesManager::AddToXPCache
-          (OnlineChallengesManager *this,bdUserAccountID *param_1,bdUserAccountID *param_2,
-          bdPlatformID param_3,CachedChallengeEventData *param_4,bool param_5)
+          (OnlineChallengesManager *this,bdUserAccountID *xuid,bdUserAccountID *first_party_xuid,
+          bdPlatformID platform,CachedChallengeEventData *data,bool isPremium)
 
 {
   uint *puVar1;
@@ -41,16 +41,16 @@ OnlineChallengesManager::AddToXPCache
   undefined8 local_78;
   uint uStack_64;
   
-  uVar7 = param_4->params[0];
-  iVar6 = (int)param_4->params[2];
-  uVar13 = (uint)param_4->params[3];
-  uStack_64 = (uint)param_4->params[4];
+  uVar7 = data->params[0];
+  iVar6 = (int)data->params[2];
+  uVar13 = (uint)data->params[3];
+  uStack_64 = (uint)data->params[4];
   iVar15 = 0;
   iVar14 = 0;
   iVar9 = this->m_xpCacheAmount;
   if (0 < iVar9) {
     do {
-      bVar8 = bdUserAccountID::operator==(&this->m_xpCache[iVar14].xuid,param_1);
+      bVar8 = bdUserAccountID::operator==(&this->m_xpCache[iVar14].xuid,xuid);
       if (bVar8) {
         psVar3 = &this->m_xpCache[iVar14].xp_amount;
         if (this->m_xpCache[iVar14].xp_amount.initialized == false) {
@@ -113,10 +113,10 @@ OnlineChallengesManager::AddToXPCache
     } while (iVar14 < iVar9);
   }
   pCVar5 = this->m_xpCache + iVar9;
-  bdUserAccountID::operator=(&pCVar5->xuid,param_1);
-  pCVar5->is_premium = param_5;
-  bdUserAccountID::operator=(&pCVar5->first_party_xuid,param_2);
-  pCVar5->platform = param_3;
+  bdUserAccountID::operator=(&pCVar5->xuid,xuid);
+  pCVar5->is_premium = isPremium;
+  bdUserAccountID::operator=(&pCVar5->first_party_xuid,first_party_xuid);
+  pCVar5->platform = platform;
   if ((pCVar5->xp_amount).initialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
@@ -226,10 +226,10 @@ LAB_140bafcfb:
   piVar4 = &this->m_xpCache[iVar14].weapon_amount;
   *piVar4 = *piVar4 + 1;
 LAB_140bafaf0:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&xuid->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&xuid->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&first_party_xuid->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&first_party_xuid->field_0x38);
   return;
 }
 
@@ -324,11 +324,11 @@ void __cdecl CL_ChallengeEvent(void)
 
 {
   int iVar1;
+  uint controllerIndex;
   uint uVar2;
-  uint uVar3;
-  char *pcVar4;
-  char *pcVar5;
-  XUID XVar6;
+  char *eventName;
+  char *eventParams;
+  XUID XVar3;
   undefined1 local_res8 [8];
   
   iVar1 = Cmd_Argc();
@@ -336,22 +336,22 @@ void __cdecl CL_ChallengeEvent(void)
     Com_Printf(0,"usage: ch_event [event][params]\n");
     return;
   }
-  uVar2 = Cmd_LocalControllerIndex();
-  if (8 < uVar2) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  pcVar4 = Cmd_Argv(1);
-  pcVar5 = Cmd_Argv(2);
-  uVar3 = LiveStorage_GetUTC();
-  XVar6 = Live_GetXuid((int)local_res8);
+  eventName = Cmd_Argv(1);
+  eventParams = Cmd_Argv(2);
+  uVar2 = LiveStorage_GetUTC();
+  XVar3 = Live_GetXuid((int)local_res8);
                     /* WARNING: Load size is inaccurate */
   OnlineChallengesManager::RecordEventForPlayer
-            (&OnlineChallengesManager::s_instance,uVar2,(XUID)*XVar6.m_id,pcVar4,pcVar5,
-             (ulonglong)uVar3);
+            (&OnlineChallengesManager::s_instance,controllerIndex,(XUID)*XVar3.m_id,eventName,
+             eventParams,(ulonglong)uVar2);
   return;
 }
 
@@ -383,9 +383,9 @@ void __thiscall OnlineChallengesManager::OnUnregistered(OnlineChallengesManager 
 
 void __thiscall
 OnlineChallengesManager::AddToEventCache
-          (OnlineChallengesManager *this,ChallengeEventCacheType param_1,bdUserAccountID *param_2,
-          bdUserAccountID *param_3,bdPlatformID param_4,CachedChallengeEventData *param_5,
-          bool param_6)
+          (OnlineChallengesManager *this,ChallengeEventCacheType cacheType,bdUserAccountID *xuid,
+          bdUserAccountID *first_party_xuid,bdPlatformID platform,CachedChallengeEventData *data,
+          bool isPremium)
 
 {
   uchar *puVar1;
@@ -404,7 +404,7 @@ OnlineChallengesManager::AddToEventCache
   ChallengeEventCacheEvent *pCVar14;
   undefined8 local_a8;
   
-  puVar1 = &param_5->params_amount;
+  puVar1 = &data->params_amount;
   uVar13 = 0;
   if (4 < *puVar1) {
                     /* WARNING: Subroutine does not return */
@@ -417,8 +417,8 @@ OnlineChallengesManager::AddToEventCache
   bVar5 = *puVar1;
   if ((bVar5 < 5) && (uVar8 = uVar13, bVar5 != 0)) {
     do {
-      if (param_5->params[uVar8] != 0) {
-        pCVar3 = this->m_caches + (int)param_1;
+      if (data->params[uVar8] != 0) {
+        pCVar3 = this->m_caches + (int)cacheType;
         iVar9 = pCVar3->eventCount;
         if (iVar9 < 1) goto LAB_140baf601;
         pCVar14 = pCVar3->events;
@@ -431,7 +431,7 @@ OnlineChallengesManager::AddToEventCache
   goto LAB_140baf6fc;
 LAB_140baf3a6:
   do {
-    bVar6 = bdUserAccountID::operator==(&pCVar14->xuid,param_2);
+    bVar6 = bdUserAccountID::operator==(&pCVar14->xuid,xuid);
     uVar12 = pCVar3->operatorParamIndex;
     if (uVar12 == 4) {
       if (bVar6) {
@@ -450,7 +450,7 @@ LAB_140baf492:
               puVar2 = puVar11 + 1;
               uVar10 = puVar11[2] ^ (uint)puVar2;
               local_a8 = CONCAT44((uVar10 + 2) * uVar10 ^ *puVar2,(uVar7 + 2) * uVar7 ^ *puVar11);
-              local_a8 = local_a8 + param_5->params[0];
+              local_a8 = local_a8 + data->params[0];
               if ((char)puVar11[4] == '\0') {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
@@ -464,14 +464,14 @@ LAB_140baf492:
               *puVar2 = local_a8._4_4_ ^ (uVar7 + 2) * uVar7;
             }
             uVar7 = (int)uVar8 + 1;
-            param_5 = (CachedChallengeEventData *)(param_5->params + 1);
+            data = (CachedChallengeEventData *)(data->params + 1);
             uVar13 = uVar13 + 0x18;
             uVar8 = (ulonglong)uVar7;
           } while ((int)uVar7 < (int)(uint)*puVar1);
         }
-        bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-        bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
-        bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
+        bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&xuid->field_0x38);
+        bdReferencable::~bdReferencable((bdReferencable *)&xuid->field_0x38);
+        bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&first_party_xuid->field_0x38);
         goto LAB_140baf71e;
       }
     }
@@ -496,7 +496,7 @@ LAB_140baf492:
         puVar11 = (uint *)((longlong)&psVar4->data + 4);
         uVar10 = psVar4->secureInt64_aab ^ (uint)puVar11;
         if (CONCAT44(*puVar11 ^ (uVar10 + 2) * uVar10,(uVar7 + 2) * uVar7 ^ (uint)psVar4->data) ==
-            param_5->params[pCVar3->operatorParamIndex]) goto LAB_140baf492;
+            data->params[pCVar3->operatorParamIndex]) goto LAB_140baf492;
       }
     }
     uVar12 = (int)uVar8 + 1;
@@ -507,10 +507,10 @@ LAB_140baf492:
 LAB_140baf601:
   pCVar14 = pCVar3->events + iVar9;
   pCVar3->eventCount = iVar9 + 1;
-  bdUserAccountID::operator=(&pCVar14->xuid,param_2);
-  pCVar14->is_premium = param_6;
-  bdUserAccountID::operator=(&pCVar14->first_party_xuid,param_3);
-  pCVar14->platform = param_4;
+  bdUserAccountID::operator=(&pCVar14->xuid,xuid);
+  pCVar14->is_premium = isPremium;
+  bdUserAccountID::operator=(&pCVar14->first_party_xuid,first_party_xuid);
+  pCVar14->platform = platform;
   pCVar14->paramsCount = (uint)*puVar1;
   if (*puVar1 != '\0') {
     puVar11 = &pCVar14->params[0].secureInt64_aab;
@@ -523,37 +523,38 @@ LAB_140baf601:
       *puVar11 = *puVar11 + puVar11[1];
       uVar12 = *puVar11 ^ (uint)(secure_uint64_t *)(puVar11 + -2);
       *(uint *)&((secure_uint64_t *)(puVar11 + -2))->data =
-           (uVar12 + 2) * uVar12 ^ (uint)param_5->params[0];
+           (uVar12 + 2) * uVar12 ^ (uint)data->params[0];
       uVar12 = *puVar11 ^ (uint)(puVar11 + -1);
-      puVar11[-1] = *(uint *)((longlong)param_5->params + 4) ^ (uVar12 + 2) * uVar12;
+      puVar11[-1] = *(uint *)((longlong)data->params + 4) ^ (uVar12 + 2) * uVar12;
       uVar12 = (int)uVar13 + 1;
       uVar13 = (ulonglong)uVar12;
       puVar11 = puVar11 + 6;
-      param_5 = (CachedChallengeEventData *)(param_5->params + 1);
+      data = (CachedChallengeEventData *)(data->params + 1);
     } while ((int)uVar12 < (int)(uint)*puVar1);
   }
   if (pCVar3->eventCount == 0x40) {
-    FlushEventCache(this,param_1);
+    FlushEventCache(this,cacheType);
   }
 LAB_140baf6fc:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&xuid->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&xuid->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&first_party_xuid->field_0x38);
 LAB_140baf71e:
-  bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&first_party_xuid->field_0x38);
   return;
 }
 
 
 // 140BBA740  ResetController  (online/online_challenges.cpp:106)
 
-void __thiscall OnlineChallengesManager::ResetController(OnlineChallengesManager *this,int param_1)
+void __thiscall
+OnlineChallengesManager::ResetController(OnlineChallengesManager *this,int controllerIndex)
 
 {
-  this->m_aeFetchState[param_1] = NEEDED;
-  this->m_aeFetchTypeState[param_1] = PROGRESS_AND_FINISHED;
-  this->m_nextGetStateTime[param_1] = 0;
-  this->m_aeInitialFetch[param_1] = false;
+  this->m_aeFetchState[controllerIndex] = NEEDED;
+  this->m_aeFetchTypeState[controllerIndex] = PROGRESS_AND_FINISHED;
+  this->m_nextGetStateTime[controllerIndex] = 0;
+  this->m_aeInitialFetch[controllerIndex] = false;
   return;
 }
 
@@ -563,13 +564,13 @@ void __thiscall OnlineChallengesManager::ResetController(OnlineChallengesManager
 void __thiscall OnlineChallengesManager::Reset(OnlineChallengesManager *this)
 
 {
-  ChallengeEventCacheType CVar1;
+  ChallengeEventCacheType cacheType;
   
   this->m_aeFetchState[0] = NEEDED;
   this->m_aeFetchState[1] = NEEDED;
   this->m_aeFetchState[2] = NEEDED;
   this->m_aeFetchState[3] = NEEDED;
-  CVar1 = CHALLENGE_EVENT_CACHE_DRIVING;
+  cacheType = CHALLENGE_EVENT_CACHE_DRIVING;
   *(undefined8 *)(this->m_aeFetchState + 4) = 0x1010101;
   *(undefined8 *)(this->m_aeFetchTypeState + 4) = 0;
   this->m_nextGetStateTime[0] = 0;
@@ -588,9 +589,9 @@ void __thiscall OnlineChallengesManager::Reset(OnlineChallengesManager *this)
   this->m_xpCacheFlushTime = 0;
   ResetXPCache(this);
   do {
-    ResetEventCache(this,CVar1);
-    CVar1 = CVar1 + CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
-  } while ((int)CVar1 < 4);
+    ResetEventCache(this,cacheType);
+    cacheType = cacheType + CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
+  } while ((int)cacheType < 4);
   return;
 }
 
@@ -600,7 +601,7 @@ void __thiscall OnlineChallengesManager::Reset(OnlineChallengesManager *this)
 void __thiscall
 bdStructFixedSizeArray<bdAchievementProgress,4>::copy
           (bdStructFixedSizeArray<bdAchievementProgress,4> *this,
-          bdStructFixedSizeArray<bdAchievementProgress,4> *param_1)
+          bdStructFixedSizeArray<bdAchievementProgress,4> *a)
 
 {
   undefined8 uVar1;
@@ -609,7 +610,7 @@ bdStructFixedSizeArray<bdAchievementProgress,4>::copy
   uint uVar4;
   ulonglong uVar5;
   
-  uVar4 = param_1->m_size;
+  uVar4 = a->m_size;
   uVar5 = 0;
   this->m_size = uVar4;
   if (uVar4 != 0) {
@@ -619,21 +620,21 @@ bdStructFixedSizeArray<bdAchievementProgress,4>::copy
                  (this->m_elements[uVar5].m_targetName.m_buffer +
                  (longlong)*(int *)(*(longlong *)&this->m_elements[uVar5].field_0x8 + 4) + -8),
                  (bdReferencable *)
-                 (param_1->m_elements[uVar5].m_targetName.m_buffer +
-                 (longlong)*(int *)(*(longlong *)&param_1->m_elements[uVar5].field_0x8 + 4) + -8));
-      uVar1 = *(undefined8 *)(param_1->m_elements[uVar5].m_targetName.m_buffer + 8);
-      uVar2 = *(undefined8 *)(param_1->m_elements[uVar5].m_targetName.m_buffer + 0x10);
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar5].m_targetName.m_buffer + 0x18);
+                 (a->m_elements[uVar5].m_targetName.m_buffer +
+                 (longlong)*(int *)(*(longlong *)&a->m_elements[uVar5].field_0x8 + 4) + -8));
+      uVar1 = *(undefined8 *)(a->m_elements[uVar5].m_targetName.m_buffer + 8);
+      uVar2 = *(undefined8 *)(a->m_elements[uVar5].m_targetName.m_buffer + 0x10);
+      uVar3 = *(undefined8 *)(a->m_elements[uVar5].m_targetName.m_buffer + 0x18);
       *(undefined8 *)this->m_elements[uVar5].m_targetName.m_buffer =
-           *(undefined8 *)param_1->m_elements[uVar5].m_targetName.m_buffer;
+           *(undefined8 *)a->m_elements[uVar5].m_targetName.m_buffer;
       *(undefined8 *)(this->m_elements[uVar5].m_targetName.m_buffer + 8) = uVar1;
       *(undefined8 *)(this->m_elements[uVar5].m_targetName.m_buffer + 0x10) = uVar2;
       *(undefined8 *)(this->m_elements[uVar5].m_targetName.m_buffer + 0x18) = uVar3;
       uVar4 = (int)uVar5 + 1;
       this->m_elements[uVar5].m_targetName.m_buffer[0x20] =
-           param_1->m_elements[uVar5].m_targetName.m_buffer[0x20];
-      this->m_elements[uVar5].m_currentProgress = param_1->m_elements[uVar5].m_currentProgress;
-      this->m_elements[uVar5].m_targetProgress = param_1->m_elements[uVar5].m_targetProgress;
+           a->m_elements[uVar5].m_targetName.m_buffer[0x20];
+      this->m_elements[uVar5].m_currentProgress = a->m_elements[uVar5].m_currentProgress;
+      this->m_elements[uVar5].m_targetProgress = a->m_elements[uVar5].m_targetProgress;
       uVar5 = (ulonglong)uVar4;
     } while (uVar4 < this->m_size);
   }
@@ -646,78 +647,73 @@ bdStructFixedSizeArray<bdAchievementProgress,4>::copy
 void __thiscall
 bdStructFixedSizeArray<bdAchievementState,100>::copy
           (bdStructFixedSizeArray<bdAchievementState,100> *this,
-          bdStructFixedSizeArray<bdAchievementState,100> *param_1)
+          bdStructFixedSizeArray<bdAchievementState,100> *a)
 
 {
-  bdStructFixedSizeArray<bdAchievementProgress,4> *pbVar1;
+  bdStructFixedSizeArray<bdAchievementProgress,4> *a_00;
   bdStructFixedSizeArray<bdAchievementProgress,4> *this_00;
+  undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
-  undefined8 uVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  uint uVar4;
+  ulonglong uVar5;
   
-  uVar5 = param_1->m_size;
-  uVar6 = 0;
-  this->m_size = uVar5;
-  if (uVar5 != 0) {
+  uVar4 = a->m_size;
+  uVar5 = 0;
+  this->m_size = uVar4;
+  if (uVar4 != 0) {
     do {
       bdReferencable::operator=
                 ((bdReferencable *)
-                 (this->m_elements[uVar6].m_name.m_buffer +
-                 (longlong)*(int *)(*(longlong *)&this->m_elements[uVar6].field_0x8 + 4) + -0x10),
+                 (this->m_elements[uVar5].m_name.m_buffer +
+                 (longlong)*(int *)(*(longlong *)&this->m_elements[uVar5].field_0x8 + 4) + -0x10),
                  (bdReferencable *)
-                 (param_1->m_elements[uVar6].m_name.m_buffer +
-                 (longlong)*(int *)(*(longlong *)&param_1->m_elements[uVar6].field_0x8 + 4) + -0x10)
-                );
-      pbVar1 = &param_1->m_elements[uVar6].m_multiProgress;
-      this->m_elements[uVar6].m_id = param_1->m_elements[uVar6].m_id;
-      this_00 = &this->m_elements[uVar6].m_multiProgress;
-      uVar2 = *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 8);
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x10);
-      uVar4 = *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x18);
-      *(undefined8 *)this->m_elements[uVar6].m_name.m_buffer =
-           *(undefined8 *)param_1->m_elements[uVar6].m_name.m_buffer;
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 8) = uVar2;
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 0x10) = uVar3;
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 0x18) = uVar4;
-      uVar2 = *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x28);
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x30);
-      uVar4 = *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x38);
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 0x20) =
-           *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x20);
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 0x28) = uVar2;
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 0x30) = uVar3;
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 0x38) = uVar4;
-      uVar2 = *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x48);
-      uVar3 = *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x50);
-      uVar4 = *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x58);
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 0x40) =
-           *(undefined8 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x40);
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 0x48) = uVar2;
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 0x50) = uVar3;
-      *(undefined8 *)(this->m_elements[uVar6].m_name.m_buffer + 0x58) = uVar4;
-      *(undefined4 *)(this->m_elements[uVar6].m_name.m_buffer + 0x60) =
-           *(undefined4 *)(param_1->m_elements[uVar6].m_name.m_buffer + 0x60);
-      this->m_elements[uVar6].m_name.m_buffer[100] = param_1->m_elements[uVar6].m_name.m_buffer[100]
-      ;
-      this->m_elements[uVar6].m_kind = param_1->m_elements[uVar6].m_kind;
-      this->m_elements[uVar6].m_progress = param_1->m_elements[uVar6].m_progress;
-      this->m_elements[uVar6].m_progressTarget = param_1->m_elements[uVar6].m_progressTarget;
-      this->m_elements[uVar6].m_status = param_1->m_elements[uVar6].m_status;
-      this->m_elements[uVar6].m_completionTimestamp =
-           param_1->m_elements[uVar6].m_completionTimestamp;
-      this->m_elements[uVar6].m_activationTimestamp =
-           param_1->m_elements[uVar6].m_activationTimestamp;
-      this->m_elements[uVar6].m_expirationTimestamp =
-           param_1->m_elements[uVar6].m_expirationTimestamp;
-      this->m_elements[uVar6].m_completionCount = param_1->m_elements[uVar6].m_completionCount;
-      if (this_00 != pbVar1) {
-        bdStructFixedSizeArray<bdAchievementProgress,4>::copy(this_00,pbVar1);
+                 (a->m_elements[uVar5].m_name.m_buffer +
+                 (longlong)*(int *)(*(longlong *)&a->m_elements[uVar5].field_0x8 + 4) + -0x10));
+      a_00 = &a->m_elements[uVar5].m_multiProgress;
+      this->m_elements[uVar5].m_id = a->m_elements[uVar5].m_id;
+      this_00 = &this->m_elements[uVar5].m_multiProgress;
+      uVar1 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 8);
+      uVar2 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x10);
+      uVar3 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x18);
+      *(undefined8 *)this->m_elements[uVar5].m_name.m_buffer =
+           *(undefined8 *)a->m_elements[uVar5].m_name.m_buffer;
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 8) = uVar1;
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x10) = uVar2;
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x18) = uVar3;
+      uVar1 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x28);
+      uVar2 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x30);
+      uVar3 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x38);
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x20) =
+           *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x20);
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x28) = uVar1;
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x30) = uVar2;
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x38) = uVar3;
+      uVar1 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x48);
+      uVar2 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x50);
+      uVar3 = *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x58);
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x40) =
+           *(undefined8 *)(a->m_elements[uVar5].m_name.m_buffer + 0x40);
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x48) = uVar1;
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x50) = uVar2;
+      *(undefined8 *)(this->m_elements[uVar5].m_name.m_buffer + 0x58) = uVar3;
+      *(undefined4 *)(this->m_elements[uVar5].m_name.m_buffer + 0x60) =
+           *(undefined4 *)(a->m_elements[uVar5].m_name.m_buffer + 0x60);
+      this->m_elements[uVar5].m_name.m_buffer[100] = a->m_elements[uVar5].m_name.m_buffer[100];
+      this->m_elements[uVar5].m_kind = a->m_elements[uVar5].m_kind;
+      this->m_elements[uVar5].m_progress = a->m_elements[uVar5].m_progress;
+      this->m_elements[uVar5].m_progressTarget = a->m_elements[uVar5].m_progressTarget;
+      this->m_elements[uVar5].m_status = a->m_elements[uVar5].m_status;
+      this->m_elements[uVar5].m_completionTimestamp = a->m_elements[uVar5].m_completionTimestamp;
+      this->m_elements[uVar5].m_activationTimestamp = a->m_elements[uVar5].m_activationTimestamp;
+      this->m_elements[uVar5].m_expirationTimestamp = a->m_elements[uVar5].m_expirationTimestamp;
+      this->m_elements[uVar5].m_completionCount = a->m_elements[uVar5].m_completionCount;
+      if (this_00 != a_00) {
+        bdStructFixedSizeArray<bdAchievementProgress,4>::copy(this_00,a_00);
       }
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < this->m_size);
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < this->m_size);
   }
   return;
 }
@@ -751,13 +747,13 @@ bool __thiscall OnlineChallengesManager::Init(OnlineChallengesManager *this)
 void __thiscall OnlineChallengesManager::Uninit(OnlineChallengesManager *this)
 
 {
-  ChallengeEventCacheType CVar1;
+  ChallengeEventCacheType cacheType;
   
   this->m_aeFetchState[0] = NEEDED;
   this->m_aeFetchState[1] = NEEDED;
   this->m_aeFetchState[2] = NEEDED;
   this->m_aeFetchState[3] = NEEDED;
-  CVar1 = CHALLENGE_EVENT_CACHE_DRIVING;
+  cacheType = CHALLENGE_EVENT_CACHE_DRIVING;
   *(undefined8 *)(this->m_aeFetchState + 4) = 0x1010101;
   *(undefined8 *)(this->m_aeFetchTypeState + 4) = 0;
   this->m_nextGetStateTime[0] = 0;
@@ -776,9 +772,9 @@ void __thiscall OnlineChallengesManager::Uninit(OnlineChallengesManager *this)
   this->m_xpCacheFlushTime = 0;
   ResetXPCache(this);
   do {
-    ResetEventCache(this,CVar1);
-    CVar1 = CVar1 + CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
-  } while ((int)CVar1 < 4);
+    ResetEventCache(this,cacheType);
+    cacheType = cacheType + CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
+  } while ((int)cacheType < 4);
   return;
 }
 
@@ -790,7 +786,7 @@ void __thiscall OnlineChallengesManager::Uninit(OnlineChallengesManager *this)
 
 char * __thiscall
 OnlineChallengesManager::GetEventCacheEventName
-          (OnlineChallengesManager *this,ChallengeEventCacheType param_1)
+          (OnlineChallengesManager *this,ChallengeEventCacheType cacheType)
 
 {
   char *local_38 [4];
@@ -801,7 +797,7 @@ OnlineChallengesManager::GetEventCacheEventName
   local_38[1] = "alive_in_gas";
   local_38[2] = "alive_not_downed";
   local_38[3] = "pickup";
-  return local_38[(int)param_1];
+  return local_38[(int)cacheType];
 }
 
 
@@ -813,26 +809,26 @@ OnlineChallengesManager::GetEventCacheEventName
 
 int __thiscall
 OnlineChallengesManager::GetEventCacheFlushTime
-          (OnlineChallengesManager *this,ChallengeEventCacheType param_1)
+          (OnlineChallengesManager *this,ChallengeEventCacheType cacheType)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
   
-  pdVar1 = DVARINT_online_challenge_cache_driving_flush_time;
-  if ((((param_1 != CHALLENGE_EVENT_CACHE_DRIVING) &&
-       (pdVar1 = DVARINT_online_challenge_cache_alive_in_gas_flush_time,
-       param_1 != CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS)) &&
-      (pdVar1 = DVARINT_online_challenge_cache_alive_not_downed_flush_time,
-      param_1 != CHALLENGE_EVENT_CACHE_ALIVE_NOT_DOWNED)) &&
-     (pdVar1 = DVARINT_online_challenge_cache_pickup_flush_time,
-     param_1 != CHALLENGE_EVENT_CACHE_PICKUP)) {
+  dvar = DVARINT_online_challenge_cache_driving_flush_time;
+  if ((((cacheType != CHALLENGE_EVENT_CACHE_DRIVING) &&
+       (dvar = DVARINT_online_challenge_cache_alive_in_gas_flush_time,
+       cacheType != CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS)) &&
+      (dvar = DVARINT_online_challenge_cache_alive_not_downed_flush_time,
+      cacheType != CHALLENGE_EVENT_CACHE_ALIVE_NOT_DOWNED)) &&
+     (dvar = DVARINT_online_challenge_cache_pickup_flush_time,
+     cacheType != CHALLENGE_EVENT_CACHE_PICKUP)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"","Unhandled cache type %i");
   }
-  if (pdVar1 != (dvar_t *)0x0) {
-    Dvar_CheckFrontendServerThread(pdVar1);
-    return (pdVar1->current).integer;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_CheckFrontendServerThread(dvar);
+    return (dvar->current).integer;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -857,41 +853,41 @@ OnlineChallengesManager::GetEventCacheFlushTime
 
 void __thiscall
 OnlineChallengesManager::RecordEventForPlayer
-          (OnlineChallengesManager *this,int param_1,XUID param_2,char *param_3,char *param_4,
-          ulong64 param_5)
+          (OnlineChallengesManager *this,int controllerIndex,XUID xuid,char *eventName,
+          char *eventParams,ulong64 timestamp)
 
 {
   byte bVar1;
   byte bVar2;
   dvar_t *pdVar3;
   dvar_t *pdVar4;
-  XUID XVar5;
-  bdPlatformID bVar6;
+  XUID player;
+  bdPlatformID platform;
+  bool bVar5;
+  bool bVar6;
   bool bVar7;
-  bool bVar8;
-  bool bVar9;
-  ClientPlatform CVar10;
-  GameModeType GVar11;
-  uchar uVar12;
-  ENTITLEMENT_STATE EVar13;
-  uint uVar14;
-  Online_Commerce *pOVar15;
-  PartyData *pPVar16;
-  GHandler *pGVar17;
-  bdUserAccountID *pbVar18;
-  bdUserAccountID *pbVar19;
-  char *pcVar20;
+  ClientPlatform CVar8;
+  GameModeType GVar9;
+  uchar value;
+  ENTITLEMENT_STATE EVar10;
+  uint uVar11;
+  Online_Commerce *pOVar12;
+  PartyData *party;
+  GHandler *handler;
+  bdUserAccountID *pbVar13;
+  bdUserAccountID *pbVar14;
+  char *key;
   DWServicesAccess *this_00;
   DWAchievementEngineClient *this_01;
-  ulong64 uVar21;
-  uint uVar22;
-  ChallengeEventCacheType CVar23;
-  int iVar24;
-  byte *pbVar25;
-  longlong lVar26;
-  CachedChallengeEventData *pCVar27;
-  longlong lVar28;
-  ChallengeEventCacheType CVar29;
+  ulong64 val;
+  uint uVar15;
+  ChallengeEventCacheType cacheType;
+  int iVar16;
+  byte *pbVar17;
+  longlong lVar18;
+  CachedChallengeEventData *pCVar19;
+  longlong lVar20;
+  ChallengeEventCacheType cacheType_00;
   XUID local_res18 [2];
   undefined1 auStackY_1708 [32];
   bool local_1698;
@@ -919,15 +915,15 @@ OnlineChallengesManager::RecordEventForPlayer
   uStack_48 = 0x140bb9003;
   local_1630 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1708;
-  local_1680 = (bdUserAccountID *)param_4;
-  local_res18[0].m_id = param_2.m_id;
+  local_1680 = (bdUserAccountID *)eventParams;
+  local_res18[0].m_id = xuid.m_id;
   local_1688 = this;
-  if (param_3 == (char *)0x0) {
+  if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges_inline.h",
                        0xb7,ASSERT_TYPE_ASSERT,"(eventName)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (eventParams == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges_inline.h",
                        0xb8,ASSERT_TYPE_ASSERT,"(eventParams)","%s");
@@ -946,9 +942,9 @@ OnlineChallengesManager::RecordEventForPlayer
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_1540 + 0x18),&local_1690);
   bdUserAccountID::setAccountType((bdUserAccountID *)(local_1540 + 0x18),"uno");
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_15c8);
-  bVar7 = Live_XUIDIsLocalPlayer(local_res18[0]);
-  CVar29 = CHALLENGE_EVENT_CACHE_DRIVING;
-  if (bVar7) {
+  bVar5 = Live_XUIDIsLocalPlayer(local_res18[0]);
+  cacheType_00 = CHALLENGE_EVENT_CACHE_DRIVING;
+  if (bVar5) {
     local_1690 = XUID::GetPlatformIdFromXuid(local_res18[0]);
     bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_1590 + 0x18),&local_1690);
     bdUserAccountID::operator=((bdUserAccountID *)local_15c8,(bdUserAccountID *)(local_1590 + 0x18))
@@ -972,27 +968,27 @@ OnlineChallengesManager::RecordEventForPlayer
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_com_force_premium);
       if ((pdVar4->current).enabled == false) {
-        bVar7 = Content_IsEnumerationDone();
-        if ((bVar7) && (bVar7 = Content_DoWeHavePaidContentPackEntitlement(), bVar7)) {
+        bVar5 = Content_IsEnumerationDone();
+        if ((bVar5) && (bVar5 = Content_DoWeHavePaidContentPackEntitlement(), bVar5)) {
           local_1698 = true;
         }
         else {
-          pOVar15 = Online_Commerce::GetInstance();
-          EVar13 = Online_Commerce::GetPaidEntitlementTaskState(pOVar15,param_1);
-          if (EVar13 == ENTITLEMENT_STATE_COMPLETE) {
+          pOVar12 = Online_Commerce::GetInstance();
+          EVar10 = Online_Commerce::GetPaidEntitlementTaskState(pOVar12,controllerIndex);
+          if (EVar10 == ENTITLEMENT_STATE_COMPLETE) {
 LAB_140bb92ce:
-            bVar7 = true;
+            bVar5 = true;
           }
           else {
-            pOVar15 = Online_Commerce::GetInstance();
-            EVar13 = Online_Commerce::GetPaidEntitlementTaskState(pOVar15,param_1);
-            if (EVar13 == ENTITLEMENT_STATE_ERROR) goto LAB_140bb92ce;
-            bVar7 = false;
+            pOVar12 = Online_Commerce::GetInstance();
+            EVar10 = Online_Commerce::GetPaidEntitlementTaskState(pOVar12,controllerIndex);
+            if (EVar10 == ENTITLEMENT_STATE_ERROR) goto LAB_140bb92ce;
+            bVar5 = false;
           }
-          pOVar15 = Online_Commerce::GetInstance();
-          bVar8 = Online_Commerce::HavePaidEntitlement(pOVar15,param_1);
-          bVar9 = Live_IsUserSignedInToLive(param_1);
-          if (((!bVar9) || (!bVar7)) || (!bVar8)) goto LAB_140bb92fd;
+          pOVar12 = Online_Commerce::GetInstance();
+          bVar6 = Online_Commerce::HavePaidEntitlement(pOVar12,controllerIndex);
+          bVar7 = Live_IsUserSignedInToLive(controllerIndex);
+          if (((!bVar7) || (!bVar5)) || (!bVar6)) goto LAB_140bb92fd;
           local_1698 = true;
         }
       }
@@ -1016,36 +1012,36 @@ LAB_140bb9432:
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_free_kill_events_enabled);
     if ((pdVar3->current).enabled == false) {
-      GVar11 = Com_GameMode_GetActiveGameMode();
-      pGVar17 = GHandler::getHandler();
-      if (((GVar11 == MP) && (bVar7 = BG_IsGameTypeQuick_BR((BgHandler *)pGVar17), !bVar7)) &&
+      GVar9 = Com_GameMode_GetActiveGameMode();
+      handler = GHandler::getHandler();
+      if (((GVar9 == MP) && (bVar5 = BG_IsGameTypeQuick_BR((BgHandler *)handler), !bVar5)) &&
          (local_1698 == false)) {
-        if (param_3 == (char *)0x0) {
+        if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pbVar25 = (byte *)param_3;
-        lVar26 = 0x7fffffff;
+        pbVar17 = (byte *)eventName;
+        lVar18 = 0x7fffffff;
         do {
-          bVar1 = pbVar25[(longlong)&s_kill - (longlong)param_3];
-          uVar14 = (uint)bVar1;
-          bVar2 = *pbVar25;
-          pbVar25 = pbVar25 + 1;
-          if (lVar26 == 0) break;
+          bVar1 = pbVar17[(longlong)&s_kill - (longlong)eventName];
+          uVar11 = (uint)bVar1;
+          bVar2 = *pbVar17;
+          pbVar17 = pbVar17 + 1;
+          if (lVar18 == 0) break;
           if ((uint)bVar1 != (uint)bVar2) {
-            uVar14 = bVar1 + 0x20;
+            uVar11 = bVar1 + 0x20;
             if (0x19 < bVar1 - 0x41) {
-              uVar14 = (uint)bVar1;
+              uVar11 = (uint)bVar1;
             }
-            uVar22 = bVar2 + 0x20;
+            uVar15 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
-              uVar22 = (uint)bVar2;
+              uVar15 = (uint)bVar2;
             }
-            if (uVar14 != uVar22) goto LAB_140bb95cc;
+            if (uVar11 != uVar15) goto LAB_140bb95cc;
           }
-          lVar26 = lVar26 + -1;
-        } while (uVar14 != 0);
+          lVar18 = lVar18 + -1;
+        } while (uVar11 != 0);
         bdUserAccountID::getAccountType((bdUserAccountID *)local_15c8);
         bdUserAccountID::getUserID((bdUserAccountID *)local_15c8);
         bdUserAccountID::getAccountType((bdUserAccountID *)(local_1540 + 0x18));
@@ -1062,84 +1058,84 @@ LAB_140bb95cc:
     bdUserAccountID::getUserID((bdUserAccountID *)local_15c8);
     bdUserAccountID::getAccountType((bdUserAccountID *)(local_1540 + 0x18));
     bdUserAccountID::getUserID((bdUserAccountID *)(local_1540 + 0x18));
-    bVar6 = (bdPlatformID)local_1690;
+    platform = (bdPlatformID)local_1690;
     Com_Printf(0x19,"AE User - (%zu %s) (FP:%zu %s) (%d) (Paid:%s)\n");
     this = local_1688;
-    bVar7 = ProcessParams(local_1688,param_3,(char *)local_1680,&local_1628);
-    if (bVar7) {
-      if (param_3 == (char *)0x0) {
+    bVar5 = ProcessParams(local_1688,eventName,(char *)local_1680,&local_1628);
+    if (bVar5) {
+      if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pbVar25 = (byte *)param_3;
-      lVar26 = 0x7fffffff;
+      pbVar17 = (byte *)eventName;
+      lVar18 = 0x7fffffff;
       do {
-        bVar1 = pbVar25[(longlong)"mp_addxp" - (longlong)param_3];
-        uVar14 = (uint)bVar1;
-        bVar2 = *pbVar25;
-        pbVar25 = pbVar25 + 1;
-        if (lVar26 == 0) break;
+        bVar1 = pbVar17[(longlong)"mp_addxp" - (longlong)eventName];
+        uVar11 = (uint)bVar1;
+        bVar2 = *pbVar17;
+        pbVar17 = pbVar17 + 1;
+        if (lVar18 == 0) break;
         if ((uint)bVar1 != (uint)bVar2) {
-          uVar14 = bVar1 + 0x20;
+          uVar11 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
-            uVar14 = (uint)bVar1;
+            uVar11 = (uint)bVar1;
           }
-          uVar22 = bVar2 + 0x20;
+          uVar15 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar22 = (uint)bVar2;
+            uVar15 = (uint)bVar2;
           }
-          if (uVar14 != uVar22) {
-            if (param_3 == (char *)0x0) {
+          if (uVar11 != uVar15) {
+            if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                                  ASSERT_TYPE_SANITY,"( s1 )","%s");
             }
-            pbVar25 = (byte *)param_3;
-            lVar26 = 0x7fffffff;
+            pbVar17 = (byte *)eventName;
+            lVar18 = 0x7fffffff;
             goto LAB_140bb97a1;
           }
         }
-        lVar26 = lVar26 + -1;
-      } while (uVar14 != 0);
+        lVar18 = lVar18 + -1;
+      } while (uVar11 != 0);
       local_1680 = &local_1678;
-      pbVar18 = bdUserAccountID::bdUserAccountID(&local_1678,(bdUserAccountID *)local_15c8);
-      pbVar19 = bdUserAccountID::bdUserAccountID
+      pbVar13 = bdUserAccountID::bdUserAccountID(&local_1678,(bdUserAccountID *)local_15c8);
+      pbVar14 = bdUserAccountID::bdUserAccountID
                           ((bdUserAccountID *)(local_1590 + 0x18),
                            (bdUserAccountID *)(local_1540 + 0x18));
-      AddToXPCache(this,pbVar19,pbVar18,bVar6,&local_1628,local_1698);
+      AddToXPCache(this,pbVar14,pbVar13,platform,&local_1628,local_1698);
     }
   }
   else {
-    bVar7 = Lobby_AreWeHost();
-    XVar5.m_id = local_res18[0].m_id;
-    if (bVar7) {
-      pPVar16 = SV_MainMP_GetServerLobby();
-      uVar14 = Party_FindMemberByXUID(pPVar16,XVar5);
+    bVar5 = Lobby_AreWeHost();
+    player.m_id = local_res18[0].m_id;
+    if (bVar5) {
+      party = SV_MainMP_GetServerLobby();
+      uVar11 = Party_FindMemberByXUID(party,player);
       this = local_1688;
-      if (uVar14 != 0xffffffff) {
-        CVar10 = Party_GetMemberPlatform(pPVar16,uVar14);
-        local_1690 = Party_GetPlatformId(pPVar16,uVar14);
+      if (uVar11 != 0xffffffff) {
+        CVar8 = Party_GetMemberPlatform(party,uVar11);
+        local_1690 = Party_GetPlatformId(party,uVar11);
         bdUserAccountID::bdUserAccountID((bdUserAccountID *)(local_1590 + 0x18),&local_1690);
         bdUserAccountID::operator=
                   ((bdUserAccountID *)local_15c8,(bdUserAccountID *)(local_1590 + 0x18));
         bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_1540);
         bdReferencable::~bdReferencable((bdReferencable *)local_1540);
-        local_1698 = Party_PartyMemberIsPaid(pPVar16,uVar14);
+        local_1698 = Party_PartyMemberIsPaid(party,uVar11);
         this = local_1688;
-        if ('\0' < (char)CVar10) {
-          if ((char)CVar10 < '\x03') {
+        if ('\0' < (char)CVar8) {
+          if ((char)CVar8 < '\x03') {
             bdUserAccountID::setAccountType((bdUserAccountID *)local_15c8,"bnet");
             local_1690 = CONCAT44(local_1690._4_4_,0x71);
           }
           else {
-            if (CVar10 == PLATFORM_XB3) goto LAB_140bb9305;
-            if (CVar10 == PLATFORM_PS4) {
+            if (CVar8 == PLATFORM_XB3) goto LAB_140bb9305;
+            if (CVar8 == PLATFORM_PS4) {
               bdUserAccountID::setAccountType((bdUserAccountID *)local_15c8,"psn");
               local_1690 = CONCAT44(local_1690._4_4_,0x6d);
             }
             else {
-              if (CVar10 != PLATFORM_WEGAME) goto LAB_140bb984e;
+              if (CVar8 != PLATFORM_WEGAME) goto LAB_140bb984e;
               bdUserAccountID::setAccountType((bdUserAccountID *)local_15c8,"wecn");
               local_1690 = CONCAT44(local_1690._4_4_,0x73);
             }
@@ -1159,152 +1155,151 @@ LAB_140bb95cc:
   goto LAB_140bb984e;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar14 = bVar1 + 0x20;
+      uVar11 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar14 = (uint)bVar1;
+        uVar11 = (uint)bVar1;
       }
-      uVar22 = bVar2 + 0x20;
+      uVar15 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar22 = (uint)bVar2;
+        uVar15 = (uint)bVar2;
       }
-      if (uVar14 != uVar22) {
-        if (param_3 == (char *)0x0) {
+      if (uVar11 != uVar15) {
+        if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pbVar25 = (byte *)param_3;
-        lVar26 = 0x7fffffff;
+        pbVar17 = (byte *)eventName;
+        lVar18 = 0x7fffffff;
         goto LAB_140bb9944;
       }
     }
-    lVar26 = lVar26 + -1;
-    if (uVar14 == 0) break;
+    lVar18 = lVar18 + -1;
+    if (uVar11 == 0) break;
 LAB_140bb97a1:
-    bVar1 = pbVar25[(longlong)"pickup" - (longlong)param_3];
-    uVar14 = (uint)bVar1;
-    bVar2 = *pbVar25;
-    pbVar25 = pbVar25 + 1;
-    if (lVar26 == 0) break;
+    bVar1 = pbVar17[(longlong)"pickup" - (longlong)eventName];
+    uVar11 = (uint)bVar1;
+    bVar2 = *pbVar17;
+    pbVar17 = pbVar17 + 1;
+    if (lVar18 == 0) break;
   }
   local_1680 = &local_1678;
-  pbVar18 = bdUserAccountID::bdUserAccountID(&local_1678,(bdUserAccountID *)local_15c8);
-  pbVar19 = bdUserAccountID::bdUserAccountID
+  pbVar13 = bdUserAccountID::bdUserAccountID(&local_1678,(bdUserAccountID *)local_15c8);
+  pbVar14 = bdUserAccountID::bdUserAccountID
                       ((bdUserAccountID *)(local_1590 + 0x18),(bdUserAccountID *)(local_1540 + 0x18)
                       );
-  CVar23 = CHALLENGE_EVENT_CACHE_PICKUP;
+  cacheType = CHALLENGE_EVENT_CACHE_PICKUP;
   goto LAB_140bb9841;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar14 = bVar1 + 0x20;
+      uVar11 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar14 = (uint)bVar1;
+        uVar11 = (uint)bVar1;
       }
-      uVar22 = bVar2 + 0x20;
+      uVar15 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar22 = (uint)bVar2;
+        uVar15 = (uint)bVar2;
       }
-      if (uVar14 != uVar22) {
-        if (param_3 == (char *)0x0) {
+      if (uVar11 != uVar15) {
+        if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pbVar25 = (byte *)param_3;
-        lVar26 = 0x7fffffff;
+        pbVar17 = (byte *)eventName;
+        lVar18 = 0x7fffffff;
         goto LAB_140bb9a30;
       }
     }
-    lVar26 = lVar26 + -1;
-    if (uVar14 == 0) break;
+    lVar18 = lVar18 + -1;
+    if (uVar11 == 0) break;
 LAB_140bb9944:
-    bVar1 = pbVar25[(longlong)"driving" - (longlong)param_3];
-    uVar14 = (uint)bVar1;
-    bVar2 = *pbVar25;
-    pbVar25 = pbVar25 + 1;
-    if (lVar26 == 0) break;
+    bVar1 = pbVar17[(longlong)"driving" - (longlong)eventName];
+    uVar11 = (uint)bVar1;
+    bVar2 = *pbVar17;
+    pbVar17 = pbVar17 + 1;
+    if (lVar18 == 0) break;
   }
   local_1680 = &local_1678;
-  pbVar18 = bdUserAccountID::bdUserAccountID(&local_1678,(bdUserAccountID *)local_15c8);
-  pbVar19 = bdUserAccountID::bdUserAccountID
+  pbVar13 = bdUserAccountID::bdUserAccountID(&local_1678,(bdUserAccountID *)local_15c8);
+  pbVar14 = bdUserAccountID::bdUserAccountID
                       ((bdUserAccountID *)(local_1590 + 0x18),(bdUserAccountID *)(local_1540 + 0x18)
                       );
-  CVar23 = CHALLENGE_EVENT_CACHE_DRIVING;
+  cacheType = CHALLENGE_EVENT_CACHE_DRIVING;
   goto LAB_140bb9841;
 LAB_140bb9b1f:
-  bVar1 = pbVar25[(longlong)"alive_not_downed" - (longlong)param_3];
-  uVar14 = (uint)bVar1;
-  bVar2 = *pbVar25;
-  pbVar25 = pbVar25 + 1;
-  if (lVar26 != 0) {
+  bVar1 = pbVar17[(longlong)"alive_not_downed" - (longlong)eventName];
+  uVar11 = (uint)bVar1;
+  bVar2 = *pbVar17;
+  pbVar17 = pbVar17 + 1;
+  if (lVar18 != 0) {
     if ((uint)bVar1 == (uint)bVar2) goto LAB_140bb9b5d;
-    uVar14 = bVar1 + 0x20;
+    uVar11 = bVar1 + 0x20;
     if (0x19 < bVar1 - 0x41) {
-      uVar14 = (uint)bVar1;
+      uVar11 = (uint)bVar1;
     }
-    uVar22 = bVar2 + 0x20;
+    uVar15 = bVar2 + 0x20;
     if (0x19 < bVar2 - 0x41) {
-      uVar22 = (uint)bVar2;
+      uVar15 = (uint)bVar2;
     }
-    if (uVar14 == uVar22) goto LAB_140bb9b5d;
+    if (uVar11 == uVar15) goto LAB_140bb9b5d;
     bdAchievementEvent::bdAchievementEvent((bdAchievementEvent *)local_1378);
-    bdAchievementEvent::setName((bdAchievementEvent *)local_1378,param_3);
+    bdAchievementEvent::setName((bdAchievementEvent *)local_1378,eventName);
     bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_1378,"version",1);
     AddGamemode(this,local_1698,(bdAchievementEvent *)local_1378);
-    iVar24 = 0;
+    iVar16 = 0;
     if (local_1628.params_amount != 0) {
-      pCVar27 = &local_1628;
+      pCVar19 = &local_1628;
       do {
-        pcVar20 = va("Param%d");
-        bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_1378,pcVar20,pCVar27->params[0])
-        ;
-        iVar24 = iVar24 + 1;
-        pCVar27 = (CachedChallengeEventData *)(pCVar27->params + 1);
-      } while (iVar24 < (int)(uint)local_1628.params_amount);
+        key = ::va("Param%d");
+        bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_1378,key,pCVar19->params[0]);
+        iVar16 = iVar16 + 1;
+        pCVar19 = (CachedChallengeEventData *)(pCVar19->params + 1);
+      } while (iVar16 < (int)(uint)local_1628.params_amount);
     }
-    bdAchievementEvent::setTimeStamp((bdAchievementEvent *)local_1378,param_5);
+    bdAchievementEvent::setTimeStamp((bdAchievementEvent *)local_1378,timestamp);
     bdAchievementEvent::getKeyValue((bdAchievementEvent *)local_1378,"gamemode");
     Com_Printf(0x19,
                "AE Event (%d Params, Gamemode: %zu) - %zu, %zu, %zu, %zu, %zu, %zu, %zu, %zu, %zu, %zu\n"
               );
     this_00 = DWServicesAccess::GetInstance();
-    this_01 = DWServicesAccess::GetAchievementEngineClient(this_00,param_1);
+    this_01 = DWServicesAccess::GetAchievementEngineClient(this_00,controllerIndex);
     DWAchievementEngineClient::reportUserEvent
               (this_01,(bdUserAccountID *)(local_1540 + 0x18),(bdUserAccountID *)local_15c8,
                (bdPlatformID)local_1690,(bdAchievementEvent *)local_1378);
-    uVar21 = bdAchievementEvent::getKeyValue((bdAchievementEvent *)local_1378,"gamemode");
-    uVar12 = truncate_cast<unsigned_char,unsigned___int64>(uVar21);
-    bVar7 = DLog_IsActive();
-    if ((bVar7) &&
-       (bVar7 = DLog_CreateContext((DLogContext *)(local_14f0 + 0x18),0,local_1058,0x1000), bVar7))
+    val = bdAchievementEvent::getKeyValue((bdAchievementEvent *)local_1378,"gamemode");
+    value = truncate_cast<unsigned_char,unsigned___int64>(val);
+    bVar5 = DLog_IsActive();
+    if ((bVar5) &&
+       (bVar5 = DLog_CreateContext((DLogContext *)(local_14f0 + 0x18),0,local_1058,0x1000), bVar5))
     {
-      bVar7 = DLog_IsActive();
-      if (bVar7) {
-        bVar7 = DLog_BeginEvent((DLogContext *)(local_14f0 + 0x18),
+      bVar5 = DLog_IsActive();
+      if (bVar5) {
+        bVar5 = DLog_BeginEvent((DLogContext *)(local_14f0 + 0x18),
                                 "dlog_event_achievement_engine_event");
         local_14a0 = 1;
-        if ((((((bVar7) &&
-               (bVar7 = DLog_UInt8((DLogContext *)(local_14f0 + 0x18),"game_mode",uVar12), bVar7))
-              && (bVar7 = DLog_String((DLogContext *)(local_14f0 + 0x18),"event_name",param_3,false)
-                 , bVar7)) &&
-             ((bVar7 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param0",local_1628.params[0])
-              , bVar7 &&
-              (bVar7 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param1",local_1628.params[1])
-              , bVar7)))) &&
-            ((bVar7 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param2",local_1628.params[2]),
-             bVar7 && ((bVar7 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param3",
-                                            local_1628.params[3]), bVar7 &&
-                       (bVar7 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param4",
-                                            local_1628.params[4]), bVar7)))))) &&
-           ((bVar7 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param5",local_1628.params[5]),
-            bVar7 && ((((bVar7 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param6",
-                                             local_1628.params[6]), bVar7 &&
-                        (bVar7 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param7",
-                                             local_1628.params[7]), bVar7)) &&
-                       (bVar7 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param8",
-                                            local_1628.params[8]), bVar7)) &&
-                      (bVar7 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param9",
-                                           local_1628.params[9]), bVar7)))))) {
+        if ((((((bVar5) &&
+               (bVar5 = DLog_UInt8((DLogContext *)(local_14f0 + 0x18),"game_mode",value), bVar5)) &&
+              (bVar5 = DLog_String((DLogContext *)(local_14f0 + 0x18),"event_name",eventName,false),
+              bVar5)) &&
+             ((bVar5 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param0",local_1628.params[0])
+              , bVar5 &&
+              (bVar5 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param1",local_1628.params[1])
+              , bVar5)))) &&
+            ((bVar5 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param2",local_1628.params[2]),
+             bVar5 && ((bVar5 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param3",
+                                            local_1628.params[3]), bVar5 &&
+                       (bVar5 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param4",
+                                            local_1628.params[4]), bVar5)))))) &&
+           ((bVar5 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param5",local_1628.params[5]),
+            bVar5 && ((((bVar5 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param6",
+                                             local_1628.params[6]), bVar5 &&
+                        (bVar5 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param7",
+                                             local_1628.params[7]), bVar5)) &&
+                       (bVar5 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param8",
+                                            local_1628.params[8]), bVar5)) &&
+                      (bVar5 = DLog_UInt64((DLogContext *)(local_14f0 + 0x18),"param9",
+                                           local_1628.params[9]), bVar5)))))) {
           DLog_RecordContext((DLogContext *)(local_14f0 + 0x18));
         }
       }
@@ -1323,120 +1318,120 @@ LAB_140bb9b1f:
   }
   goto LAB_140bb9b61;
 LAB_140bb9b5d:
-  lVar26 = lVar26 + -1;
-  if (uVar14 == 0) goto LAB_140bb9b61;
+  lVar18 = lVar18 + -1;
+  if (uVar11 == 0) goto LAB_140bb9b61;
   goto LAB_140bb9b1f;
 LAB_140bb9b61:
   local_1680 = (bdUserAccountID *)(local_1590 + 0x18);
-  pbVar18 = bdUserAccountID::bdUserAccountID
+  pbVar13 = bdUserAccountID::bdUserAccountID
                       ((bdUserAccountID *)(local_1590 + 0x18),(bdUserAccountID *)local_15c8);
-  pbVar19 = bdUserAccountID::bdUserAccountID(&local_1678,(bdUserAccountID *)(local_1540 + 0x18));
-  CVar23 = CHALLENGE_EVENT_CACHE_ALIVE_NOT_DOWNED;
+  pbVar14 = bdUserAccountID::bdUserAccountID(&local_1678,(bdUserAccountID *)(local_1540 + 0x18));
+  cacheType = CHALLENGE_EVENT_CACHE_ALIVE_NOT_DOWNED;
   goto LAB_140bb9841;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar14 = bVar1 + 0x20;
+      uVar11 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar14 = (uint)bVar1;
+        uVar11 = (uint)bVar1;
       }
-      uVar22 = bVar2 + 0x20;
+      uVar15 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar22 = (uint)bVar2;
+        uVar15 = (uint)bVar2;
       }
-      if (uVar14 != uVar22) goto LAB_140bba043;
+      if (uVar11 != uVar15) goto LAB_140bba043;
     }
-    lVar26 = lVar26 + -1;
-    if (uVar14 == 0) break;
+    lVar18 = lVar18 + -1;
+    if (uVar11 == 0) break;
 LAB_140bb9fdd:
-    bVar1 = param_3[lVar28];
-    uVar14 = (uint)bVar1;
-    bVar2 = *param_3;
-    param_3 = param_3 + 1;
-    if (lVar26 == 0) break;
+    bVar1 = eventName[lVar20];
+    uVar11 = (uint)bVar1;
+    bVar2 = *eventName;
+    eventName = eventName + 1;
+    if (lVar18 == 0) break;
   }
   goto LAB_140bba01f;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar14 = bVar1 + 0x20;
+      uVar11 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar14 = (uint)bVar1;
+        uVar11 = (uint)bVar1;
       }
-      uVar22 = bVar2 + 0x20;
+      uVar15 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar22 = (uint)bVar2;
+        uVar15 = (uint)bVar2;
       }
-      if (uVar14 != uVar22) {
-        if (param_3 == (char *)0x0) {
+      if (uVar11 != uVar15) {
+        if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pbVar25 = (byte *)param_3;
-        lVar26 = 0x7fffffff;
+        pbVar17 = (byte *)eventName;
+        lVar18 = 0x7fffffff;
         goto LAB_140bb9b1f;
       }
     }
-    lVar26 = lVar26 + -1;
-    if (uVar14 == 0) break;
+    lVar18 = lVar18 + -1;
+    if (uVar11 == 0) break;
 LAB_140bb9a30:
-    bVar1 = pbVar25[(longlong)"alive_in_gas" - (longlong)param_3];
-    uVar14 = (uint)bVar1;
-    bVar2 = *pbVar25;
-    pbVar25 = pbVar25 + 1;
-    if (lVar26 == 0) break;
+    bVar1 = pbVar17[(longlong)"alive_in_gas" - (longlong)eventName];
+    uVar11 = (uint)bVar1;
+    bVar2 = *pbVar17;
+    pbVar17 = pbVar17 + 1;
+    if (lVar18 == 0) break;
   }
   local_1680 = &local_1678;
-  pbVar18 = bdUserAccountID::bdUserAccountID(&local_1678,(bdUserAccountID *)local_15c8);
-  pbVar19 = bdUserAccountID::bdUserAccountID
+  pbVar13 = bdUserAccountID::bdUserAccountID(&local_1678,(bdUserAccountID *)local_15c8);
+  pbVar14 = bdUserAccountID::bdUserAccountID
                       ((bdUserAccountID *)(local_1590 + 0x18),(bdUserAccountID *)(local_1540 + 0x18)
                       );
-  CVar23 = CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
+  cacheType = CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
 LAB_140bb9841:
-  AddToEventCache(this,CVar23,pbVar19,pbVar18,bVar6,&local_1628,local_1698);
+  AddToEventCache(this,cacheType,pbVar14,pbVar13,platform,&local_1628,local_1698);
 LAB_140bb984e:
   Sys_LeaveCriticalSection(CRITSECT_ONLINE_CHALLENGES);
-  if (param_3 == (char *)0x0) {
+  if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar25 = (byte *)param_3;
-  lVar26 = 0x7fffffff;
+  pbVar17 = (byte *)eventName;
+  lVar18 = 0x7fffffff;
   do {
-    bVar1 = pbVar25[(longlong)"end_match" - (longlong)param_3];
-    uVar14 = (uint)bVar1;
-    bVar2 = *pbVar25;
-    pbVar25 = pbVar25 + 1;
-    if (lVar26 == 0) break;
+    bVar1 = pbVar17[(longlong)"end_match" - (longlong)eventName];
+    uVar11 = (uint)bVar1;
+    bVar2 = *pbVar17;
+    pbVar17 = pbVar17 + 1;
+    if (lVar18 == 0) break;
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar14 = bVar1 + 0x20;
+      uVar11 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar14 = (uint)bVar1;
+        uVar11 = (uint)bVar1;
       }
-      uVar22 = bVar2 + 0x20;
+      uVar15 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar22 = (uint)bVar2;
+        uVar15 = (uint)bVar2;
       }
-      if (uVar14 != uVar22) {
-        if (param_3 == (char *)0x0) {
+      if (uVar11 != uVar15) {
+        if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar28 = (longlong)"match_placement" - (longlong)param_3;
-        lVar26 = 0x7fffffff;
+        lVar20 = (longlong)"match_placement" - (longlong)eventName;
+        lVar18 = 0x7fffffff;
         goto LAB_140bb9fdd;
       }
     }
-    lVar26 = lVar26 + -1;
-  } while (uVar14 != 0);
+    lVar18 = lVar18 + -1;
+  } while (uVar11 != 0);
 LAB_140bba01f:
   FlushXPCache(this);
   do {
-    FlushEventCache(this,CVar29);
-    CVar29 = CVar29 + CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
-  } while ((int)CVar29 < 4);
-  this->m_aeFetchState[param_1] = NEEDED;
+    FlushEventCache(this,cacheType_00);
+    cacheType_00 = cacheType_00 + CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
+  } while ((int)cacheType_00 < 4);
+  this->m_aeFetchState[controllerIndex] = NEEDED;
 LAB_140bba043:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_1590);
   bdReferencable::~bdReferencable((bdReferencable *)local_1590);
@@ -1450,14 +1445,14 @@ LAB_140bba043:
 
 int __thiscall
 OnlineChallengesManager::GetOperatorParamIndex
-          (OnlineChallengesManager *this,ChallengeEventCacheType param_1)
+          (OnlineChallengesManager *this,ChallengeEventCacheType cacheType)
 
 {
-  if (-1 < (int)param_1) {
-    if ((int)param_1 < 3) {
+  if (-1 < (int)cacheType) {
+    if ((int)cacheType < 3) {
       return 1;
     }
-    if (param_1 == CHALLENGE_EVENT_CACHE_PICKUP) {
+    if (cacheType == CHALLENGE_EVENT_CACHE_PICKUP) {
       return 3;
     }
   }
@@ -1473,7 +1468,8 @@ OnlineChallengesManager::GetOperatorParamIndex
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineChallengesManager::ControllerFrame(OnlineChallengesManager *this,int param_1)
+void __thiscall
+OnlineChallengesManager::ControllerFrame(OnlineChallengesManager *this,int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -1484,29 +1480,30 @@ void __thiscall OnlineChallengesManager::ControllerFrame(OnlineChallengesManager
   DWAchievementEngine *this_00;
   DWAchievementEngineClient *pDVar6;
   
-  DVar3 = dwGetLogOnStatus(param_1);
+  DVar3 = dwGetLogOnStatus(controllerIndex);
   if (DVar3 == DW_LIVE_CONNECTED) {
-    if ((this->m_aeFetchState[param_1] == NEEDED) && (s_fenceDependenciesMet[param_1] != false)) {
+    if ((this->m_aeFetchState[controllerIndex] == NEEDED) &&
+       (s_fenceDependenciesMet[controllerIndex] != false)) {
       iVar4 = Sys_Milliseconds();
-      if (this->m_nextGetStateTime[param_1] < iVar4) {
-        this->m_getStateRetry[param_1].m_numRetries = 0;
-        this->m_getStateRetry[param_1].m_nextRetry = 0;
-        this->m_getStateRetry[param_1].m_retrying = false;
+      if (this->m_nextGetStateTime[controllerIndex] < iVar4) {
+        this->m_getStateRetry[controllerIndex].m_numRetries = 0;
+        this->m_getStateRetry[controllerIndex].m_nextRetry = 0;
+        this->m_getStateRetry[controllerIndex].m_retrying = false;
         Com_Printf(0x19,"FetchProgressionState: For controller %d.\n");
-        this->m_aeFetchTypeState[param_1] = PROGRESS_AND_FINISHED;
-        FetchProgressionState(this,param_1,"");
+        this->m_aeFetchTypeState[controllerIndex] = PROGRESS_AND_FINISHED;
+        FetchProgressionState(this,controllerIndex,"");
       }
     }
-    if (this->m_aeFetchState[param_1] == FAILED) {
-      bVar2 = Online_Retry::ShouldRetry(this->m_getStateRetry + param_1);
+    if (this->m_aeFetchState[controllerIndex] == FAILED) {
+      bVar2 = Online_Retry::ShouldRetry(this->m_getStateRetry + controllerIndex);
       if (bVar2) {
         Com_Printf(0x19,"FetchProgressionState: Retry for controller %d.\n");
-        this->m_aeFetchTypeState[param_1] = PROGRESS_AND_FINISHED;
-        FetchProgressionState(this,param_1,"");
+        this->m_aeFetchTypeState[controllerIndex] = PROGRESS_AND_FINISHED;
+        FetchProgressionState(this,controllerIndex,"");
       }
     }
     pDVar5 = DWServicesAccess::GetInstance();
-    this_00 = DWServicesAccess::GetAchievementEngine(pDVar5,param_1);
+    this_00 = DWServicesAccess::GetAchievementEngine(pDVar5,controllerIndex);
     pdVar1 = DVARBOOL_online_challenge_rest_request_enabled;
     if (DVARBOOL_online_challenge_rest_request_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1516,7 +1513,7 @@ void __thiscall OnlineChallengesManager::ControllerFrame(OnlineChallengesManager
     Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_rest_request_enabled);
     DWAchievementEngine::setRestRequestsEnabled(this_00,(pdVar1->current).enabled);
     pDVar5 = DWServicesAccess::GetInstance();
-    pDVar6 = DWServicesAccess::GetAchievementEngineClient(pDVar5,param_1);
+    pDVar6 = DWServicesAccess::GetAchievementEngineClient(pDVar5,controllerIndex);
     pdVar1 = DVARFLT_online_challenge_ae_client_flush_time;
     if (DVARFLT_online_challenge_ae_client_flush_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1526,7 +1523,7 @@ void __thiscall OnlineChallengesManager::ControllerFrame(OnlineChallengesManager
     Dvar_CheckFrontendServerThread(DVARFLT_online_challenge_ae_client_flush_time);
     DWAchievementEngineClient::setFlushIntervalSeconds(pDVar6,(pdVar1->current).value);
     pDVar5 = DWServicesAccess::GetInstance();
-    pDVar6 = DWServicesAccess::GetAchievementEngineClient(pDVar5,param_1);
+    pDVar6 = DWServicesAccess::GetAchievementEngineClient(pDVar5,controllerIndex);
     (**(code **)(*(longlong *)pDVar6 + 8))(pDVar6);
   }
   return;
@@ -1547,7 +1544,7 @@ void __thiscall OnlineChallengesManager::Frame(OnlineChallengesManager *this)
   int iVar2;
   int iVar3;
   int *piVar4;
-  ChallengeEventCacheType CVar5;
+  ChallengeEventCacheType cacheType;
   
   RecordChallenges(this);
   iVar2 = Sys_Milliseconds();
@@ -1564,20 +1561,20 @@ void __thiscall OnlineChallengesManager::Frame(OnlineChallengesManager *this)
     iVar3 = Sys_Milliseconds();
     this->m_xpCacheFlushTime = iVar3 + iVar2;
   }
-  CVar5 = CHALLENGE_EVENT_CACHE_DRIVING;
+  cacheType = CHALLENGE_EVENT_CACHE_DRIVING;
   piVar4 = &this->m_caches[0].cacheFlushTime;
   do {
     iVar2 = Sys_Milliseconds();
     if (*piVar4 < iVar2) {
-      FlushEventCache(this,CVar5);
+      FlushEventCache(this,cacheType);
       pdVar1 = DVARINT_online_challenge_cache_driving_flush_time;
-      if ((((CVar5 != CHALLENGE_EVENT_CACHE_DRIVING) &&
+      if ((((cacheType != CHALLENGE_EVENT_CACHE_DRIVING) &&
            (pdVar1 = DVARINT_online_challenge_cache_alive_in_gas_flush_time,
-           CVar5 != CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS)) &&
+           cacheType != CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS)) &&
           (pdVar1 = DVARINT_online_challenge_cache_alive_not_downed_flush_time,
-          CVar5 != CHALLENGE_EVENT_CACHE_ALIVE_NOT_DOWNED)) &&
+          cacheType != CHALLENGE_EVENT_CACHE_ALIVE_NOT_DOWNED)) &&
          (pdVar1 = DVARINT_online_challenge_cache_pickup_flush_time,
-         CVar5 != CHALLENGE_EVENT_CACHE_PICKUP)) {
+         cacheType != CHALLENGE_EVENT_CACHE_PICKUP)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",
                            0xb6,ASSERT_TYPE_ASSERT,"","Unhandled cache type %i");
@@ -1593,9 +1590,9 @@ void __thiscall OnlineChallengesManager::Frame(OnlineChallengesManager *this)
       iVar3 = Sys_Milliseconds();
       *piVar4 = iVar3 + iVar2;
     }
-    CVar5 = CVar5 + CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
+    cacheType = cacheType + CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
     piVar4 = piVar4 + 0x1004;
-    if (3 < (int)CVar5) {
+    if (3 < (int)cacheType) {
       return;
     }
   } while( true );
@@ -1606,7 +1603,7 @@ void __thiscall OnlineChallengesManager::Frame(OnlineChallengesManager *this)
 
 void __thiscall
 OnlineChallengesManager::OnSignedIn
-          (OnlineChallengesManager *this,int param_1,GenericSignInState param_2)
+          (OnlineChallengesManager *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -1617,12 +1614,12 @@ OnlineChallengesManager::OnSignedIn
 
 void __thiscall
 OnlineChallengesManager::OnSignedOut
-          (OnlineChallengesManager *this,int param_1,GenericSignOutState param_2)
+          (OnlineChallengesManager *this,int controllerIndex,GenericSignOutState signinState)
 
 {
-  this->m_aeFetchState[param_1] = NEEDED;
-  this->m_nextGetStateTime[param_1] = 0;
-  this->m_aeInitialFetch[param_1] = false;
+  this->m_aeFetchState[controllerIndex] = NEEDED;
+  this->m_nextGetStateTime[controllerIndex] = 0;
+  this->m_aeInitialFetch[controllerIndex] = false;
   return;
 }
 
@@ -1632,45 +1629,45 @@ OnlineChallengesManager::OnSignedOut
 
 void __thiscall
 OnlineChallengesManager::AddGamemode
-          (OnlineChallengesManager *this,bool param_1,bdAchievementEvent *param_2)
+          (OnlineChallengesManager *this,bool isPaid,bdAchievementEvent *achievementEvent)
 
 {
   dvar_t *pdVar1;
   GameModeType GVar2;
   bool bVar3;
-  ulong64 uVar4;
-  GHandler *pGVar5;
+  ulong64 value;
+  GHandler *handler;
   
   GVar2 = Com_GameMode_GetActiveGameMode();
   pdVar1 = DVARINT_online_challenge_gamemode_override;
   if (DVARINT_online_challenge_gamemode_override != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_online_challenge_gamemode_override);
-    uVar4 = (ulong64)(pdVar1->current).integer;
+    value = (ulong64)(pdVar1->current).integer;
     if ((pdVar1->current).integer < 1) {
       if (GVar2 == SP) {
-        uVar4 = 1;
+        value = 1;
       }
       else if (GVar2 == MP) {
-        pGVar5 = GHandler::getHandler();
-        bVar3 = BG_IsGameTypeQuick_BR((BgHandler *)pGVar5);
-        if ((bVar3) || (bVar3 = BG_IsGameTypeQuick_BRTDM((BgHandler *)pGVar5), bVar3)) {
-          uVar4 = 8;
-          if (param_1) {
-            uVar4 = 0x18;
+        handler = GHandler::getHandler();
+        bVar3 = BG_IsGameTypeQuick_BR((BgHandler *)handler);
+        if ((bVar3) || (bVar3 = BG_IsGameTypeQuick_BRTDM((BgHandler *)handler), bVar3)) {
+          value = 8;
+          if (isPaid) {
+            value = 0x18;
           }
         }
         else {
-          uVar4 = 2;
+          value = 2;
         }
       }
       else if (GVar2 == CP) {
-        uVar4 = 4;
+        value = 4;
       }
       else {
-        uVar4 = 0;
+        value = 0;
       }
     }
-    bdAchievementEvent::addKeyValue(param_2,"gamemode",uVar4);
+    bdAchievementEvent::addKeyValue(achievementEvent,"gamemode",value);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1681,10 +1678,10 @@ OnlineChallengesManager::AddGamemode
 
 // 140BAD4A0  Core_strcpy<512>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<512>(char (*param_1) [512],char *param_2)
+void __cdecl Core_strcpy<512>(char (*dest) [512],char *src)
 
 {
-  Core_strcpy(*param_1,0x200,param_2);
+  Core_strcpy(*dest,0x200,src);
   return;
 }
 
@@ -1790,11 +1787,11 @@ void __thiscall OnlineChallengesManager::ResetXPCache(OnlineChallengesManager *t
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,uchar param_4,char *param_5,char *param_6,
-          char *param_7,ulong64 param_8,char *param_9,ulong64 param_10,char *param_11,
-          ulong64 param_12,char *param_13,ulong64 param_14,char *param_15,ulong64 param_16,
-          char *param_17,ulong64 param_18,char *param_19,ulong64 param_20,char *param_21,
-          ulong64 param_22,char *param_23,ulong64 param_24,char *param_25,ulong64 param_26)
+          (ulong64 userId,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>,char *<args_8>,
+          ulong64 <args_9>,char *<args_10>,ulong64 <args_11>,char *<args_12>,ulong64 <args_13>,
+          char *<args_14>,ulong64 <args_15>,char *<args_16>,ulong64 <args_17>,char *<args_18>,
+          ulong64 <args_19>,char *<args_20>,ulong64 <args_21>,char *<args_22>,ulong64 <args_23>)
 
 {
   bool bVar1;
@@ -1814,31 +1811,31 @@ DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,char_const_*,char_
   
   uStack_48 = 0x140bae197;
   local_58 = __security_cookie ^ (ulonglong)auStack_1218;
-  local_11f8 = param_11;
-  local_11f0 = param_13;
-  local_11e8 = param_15;
-  local_11e0 = param_17;
-  local_11d8 = param_19;
-  local_11d0 = param_21;
-  local_11c8 = param_23;
-  local_11c0 = param_25;
+  local_11f8 = <args_8>;
+  local_11f0 = <args_10>;
+  local_11e8 = <args_12>;
+  local_11e0 = <args_14>;
+  local_11d8 = <args_16>;
+  local_11d0 = <args_18>;
+  local_11c8 = <args_20>;
+  local_11c0 = <args_22>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt8(&local_11b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_UInt64(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_UInt64(&local_11b8,param_9,param_10), bVar1)))))) &&
-       ((bVar1 = DLog_UInt64(&local_11b8,local_11f8,param_12), bVar1 &&
-        (((((bVar1 = DLog_UInt64(&local_11b8,local_11f0,param_14), bVar1 &&
-            (bVar1 = DLog_UInt64(&local_11b8,local_11e8,param_16), bVar1)) &&
-           (bVar1 = DLog_UInt64(&local_11b8,local_11e0,param_18), bVar1)) &&
-          ((bVar1 = DLog_UInt64(&local_11b8,local_11d8,param_20), bVar1 &&
-           (bVar1 = DLog_UInt64(&local_11b8,local_11d0,param_22), bVar1)))) &&
-         ((bVar1 = DLog_UInt64(&local_11b8,local_11c8,param_24), bVar1 &&
-          ((bVar1 = DLog_UInt64(&local_11b8,local_11c0,param_26), bVar1 &&
+    if ((((bVar1) && (bVar1 = DLog_UInt8(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_UInt64(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_UInt64(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+       ((bVar1 = DLog_UInt64(&local_11b8,local_11f8,<args_9>), bVar1 &&
+        (((((bVar1 = DLog_UInt64(&local_11b8,local_11f0,<args_11>), bVar1 &&
+            (bVar1 = DLog_UInt64(&local_11b8,local_11e8,<args_13>), bVar1)) &&
+           (bVar1 = DLog_UInt64(&local_11b8,local_11e0,<args_15>), bVar1)) &&
+          ((bVar1 = DLog_UInt64(&local_11b8,local_11d8,<args_17>), bVar1 &&
+           (bVar1 = DLog_UInt64(&local_11b8,local_11d0,<args_19>), bVar1)))) &&
+         ((bVar1 = DLog_UInt64(&local_11b8,local_11c8,<args_21>), bVar1 &&
+          ((bVar1 = DLog_UInt64(&local_11b8,local_11c0,<args_23>), bVar1 &&
            (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))))))))) {
       return true;
     }
@@ -1851,7 +1848,7 @@ DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,char_const_*,char_
 
 void __thiscall
 OnlineChallengesManager::ResetEventCache
-          (OnlineChallengesManager *this,ChallengeEventCacheType param_1)
+          (OnlineChallengesManager *this,ChallengeEventCacheType cacheType)
 
 {
   ChallengeEventCache *pCVar1;
@@ -1866,7 +1863,7 @@ OnlineChallengesManager::ResetEventCache
   uint local_res18;
   uint local_res1c;
   
-  pCVar1 = this->m_caches + (int)param_1;
+  pCVar1 = this->m_caches + (int)cacheType;
   uVar5 = 0;
   pbVar6 = &pCVar1->events[0].platform;
   do {
@@ -1899,12 +1896,12 @@ OnlineChallengesManager::ResetEventCache
     pbVar6 = pbVar6 + 0x40;
   } while (uVar5 < 0x40);
   pCVar1->eventCount = 0;
-  if (-1 < (int)param_1) {
-    if ((int)param_1 < 3) {
+  if (-1 < (int)cacheType) {
+    if ((int)cacheType < 3) {
       pCVar1->operatorParamIndex = 1;
     }
     else {
-      if (param_1 != CHALLENGE_EVENT_CACHE_PICKUP) goto LAB_140bba895;
+      if (cacheType != CHALLENGE_EVENT_CACHE_PICKUP) goto LAB_140bba895;
       pCVar1->operatorParamIndex = 3;
     }
     return;
@@ -1920,20 +1917,20 @@ LAB_140bba895:
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned_char,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,uchar param_4,char *param_5,char *param_6,
-          char *param_7,ulong64 param_8,char *param_9,ulong64 param_10,char *param_11,
-          ulong64 param_12,char *param_13,ulong64 param_14,char *param_15,ulong64 param_16,
-          char *param_17,ulong64 param_18,char *param_19,ulong64 param_20,char *param_21,
-          ulong64 param_22,char *param_23,ulong64 param_24,char *param_25,ulong64 param_26)
+          (ulong64 userId,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>,char *<args_8>,
+          ulong64 <args_9>,char *<args_10>,ulong64 <args_11>,char *<args_12>,ulong64 <args_13>,
+          char *<args_14>,ulong64 <args_15>,char *<args_16>,ulong64 <args_17>,char *<args_18>,
+          ulong64 <args_19>,char *<args_20>,ulong64 <args_21>,char *<args_22>,ulong64 <args_23>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                     param_10,param_11,param_12,param_13,param_14,param_15,param_16,param_17,
-                     param_18,param_19,param_20,param_21,param_22,param_23,param_24,param_25,
-                     param_26);
+                    (userId,name,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                     <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                     <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>
+                     ,<args_23>);
   return bVar1;
 }
 
@@ -2024,13 +2021,13 @@ void __thiscall OnlineChallengesManager::FlushXPCache(OnlineChallengesManager *t
 {
   bool bVar1;
   uint uVar2;
-  int iVar3;
-  DWServicesAccess *pDVar4;
-  DWAchievementEngineClient *pDVar5;
-  uint uVar6;
+  int controllerIndex;
+  DWServicesAccess *pDVar3;
+  DWAchievementEngineClient *pDVar4;
+  uint uVar5;
+  uint *puVar6;
   uint *puVar7;
-  uint *puVar8;
-  int iVar9;
+  int iVar8;
   undefined1 auStackY_3c8 [32];
   int local_394;
   undefined1 local_358 [24];
@@ -2045,77 +2042,77 @@ void __thiscall OnlineChallengesManager::FlushXPCache(OnlineChallengesManager *t
     bdAchievementEvent::bdAchievementEvent((bdAchievementEvent *)local_358);
     local_394 = 0;
     if (0 < this->m_xpCacheAmount) {
-      puVar8 = (uint *)((longlong)&this->m_xpCache[0].xp_amount.data + 4);
+      puVar7 = (uint *)((longlong)&this->m_xpCache[0].xp_amount.data + 4);
       do {
-        if (puVar8[0x10b] == 0) {
+        if (puVar7[0x10b] == 0) {
           bdAchievementEvent::reset((bdAchievementEvent *)local_358);
           bdAchievementEvent::setName((bdAchievementEvent *)local_358,"mp_addxp");
           bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_358,"version",1);
-          AddGamemode(this,SUB41(puVar8[-0x29],0),(bdAchievementEvent *)local_358);
-          if ((char)puVar8[3] == '\0') {
+          AddGamemode(this,SUB41(puVar7[-0x29],0),(bdAchievementEvent *)local_358);
+          if ((char)puVar7[3] == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                                ,0x178,ASSERT_TYPE_ASSERT,"(initialized)","%s");
           }
-          uVar2 = puVar8[1] ^ (uint)(puVar8 + -1);
-          uVar6 = puVar8[1] ^ (uint)puVar8;
+          uVar2 = puVar7[1] ^ (uint)(puVar7 + -1);
+          uVar5 = puVar7[1] ^ (uint)puVar7;
           bdAchievementEvent::addKeyValue
                     ((bdAchievementEvent *)local_358,"Param0",
-                     CONCAT44((uVar6 + 2) * uVar6 ^ *puVar8,(uVar2 + 2) * uVar2 ^ puVar8[-1]));
+                     CONCAT44((uVar5 + 2) * uVar5 ^ *puVar7,(uVar2 + 2) * uVar2 ^ puVar7[-1]));
           bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_358,"Param1",0);
           bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_358,"Param2",0);
           bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_358,"Param3",0);
-          if ((char)puVar8[9] == '\0') {
+          if ((char)puVar7[9] == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                                ,0x178,ASSERT_TYPE_ASSERT,"(initialized)","%s");
           }
-          uVar2 = puVar8[7] ^ (uint)(puVar8 + 5);
-          uVar6 = puVar8[7] ^ (uint)(puVar8 + 6);
+          uVar2 = puVar7[7] ^ (uint)(puVar7 + 5);
+          uVar5 = puVar7[7] ^ (uint)(puVar7 + 6);
           bdAchievementEvent::addKeyValue
                     ((bdAchievementEvent *)local_358,"Param4",
-                     CONCAT44(puVar8[6] ^ (uVar6 + 2) * uVar6,(uVar2 + 2) * uVar2 ^ puVar8[5]));
+                     CONCAT44(puVar7[6] ^ (uVar5 + 2) * uVar5,(uVar2 + 2) * uVar2 ^ puVar7[5]));
           uVar2 = LiveStorage_GetUTC();
           bdAchievementEvent::setTimeStamp((bdAchievementEvent *)local_358,(ulonglong)uVar2);
-          pDVar4 = DWServicesAccess::GetInstance();
-          iVar9 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-          pDVar5 = DWServicesAccess::GetAchievementEngineClient(pDVar4,iVar9);
+          pDVar3 = DWServicesAccess::GetInstance();
+          iVar8 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+          pDVar4 = DWServicesAccess::GetAchievementEngineClient(pDVar3,iVar8);
           DWAchievementEngineClient::reportUserEvent
-                    (pDVar5,(bdUserAccountID *)(puVar8 + -0x27),(bdUserAccountID *)(puVar8 + -0x15),
-                     puVar8[-3],(bdAchievementEvent *)local_358);
+                    (pDVar4,(bdUserAccountID *)(puVar7 + -0x27),(bdUserAccountID *)(puVar7 + -0x15),
+                     puVar7[-3],(bdAchievementEvent *)local_358);
         }
         else {
           bVar1 = true;
-          iVar9 = 0;
-          if (0 < (int)puVar8[0x10b]) {
-            puVar7 = puVar8 + 0xe;
+          iVar8 = 0;
+          if (0 < (int)puVar7[0x10b]) {
+            puVar6 = puVar7 + 0xe;
             do {
               bdAchievementEvent::reset((bdAchievementEvent *)local_358);
               bdAchievementEvent::setName((bdAchievementEvent *)local_358,"mp_addxp");
               bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_358,"version",1);
-              AddGamemode(this,SUB41(puVar8[-0x29],0),(bdAchievementEvent *)local_358);
+              AddGamemode(this,SUB41(puVar7[-0x29],0),(bdAchievementEvent *)local_358);
               if (bVar1) {
-                if ((char)puVar8[3] == '\0') {
+                if ((char)puVar7[3] == '\0') {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                                      ,0x178,ASSERT_TYPE_ASSERT,"(initialized)","%s");
                 }
-                uVar2 = puVar8[1] ^ (uint)(puVar8 + -1);
-                uVar6 = puVar8[1] ^ (uint)puVar8;
+                uVar2 = puVar7[1] ^ (uint)(puVar7 + -1);
+                uVar5 = puVar7[1] ^ (uint)puVar7;
                 bdAchievementEvent::addKeyValue
                           ((bdAchievementEvent *)local_358,"Param0",
-                           CONCAT44((uVar6 + 2) * uVar6 ^ *puVar8,(uVar2 + 2) * uVar2 ^ puVar8[-1]))
+                           CONCAT44((uVar5 + 2) * uVar5 ^ *puVar7,(uVar2 + 2) * uVar2 ^ puVar7[-1]))
                 ;
-                if ((char)puVar8[9] == '\0') {
+                if ((char)puVar7[9] == '\0') {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                                      ,0x178,ASSERT_TYPE_ASSERT,"(initialized)","%s");
                 }
-                uVar2 = puVar8[7] ^ (uint)(puVar8 + 5);
-                uVar6 = puVar8[7] ^ (uint)(puVar8 + 6);
+                uVar2 = puVar7[7] ^ (uint)(puVar7 + 5);
+                uVar5 = puVar7[7] ^ (uint)(puVar7 + 6);
                 bdAchievementEvent::addKeyValue
                           ((bdAchievementEvent *)local_358,"Param4",
-                           CONCAT44(puVar8[6] ^ (uVar6 + 2) * uVar6,(uVar2 + 2) * uVar2 ^ puVar8[5])
+                           CONCAT44(puVar7[6] ^ (uVar5 + 2) * uVar5,(uVar2 + 2) * uVar2 ^ puVar7[5])
                           );
                 bVar1 = false;
               }
@@ -2125,33 +2122,33 @@ void __thiscall OnlineChallengesManager::FlushXPCache(OnlineChallengesManager *t
               }
               bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_358,"Param1",0);
               bdAchievementEvent::addKeyValue
-                        ((bdAchievementEvent *)local_358,"Param2",(longlong)(int)puVar7[-3]);
-              if ((char)puVar7[3] == '\0') {
+                        ((bdAchievementEvent *)local_358,"Param2",(longlong)(int)puVar6[-3]);
+              if ((char)puVar6[3] == '\0') {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                                    ,0x178,ASSERT_TYPE_ASSERT,"(initialized)","%s");
               }
-              uVar2 = puVar7[1] ^ (uint)(puVar7 + -1);
-              uVar6 = puVar7[1] ^ (uint)puVar7;
+              uVar2 = puVar6[1] ^ (uint)(puVar6 + -1);
+              uVar5 = puVar6[1] ^ (uint)puVar6;
               bdAchievementEvent::addKeyValue
                         ((bdAchievementEvent *)local_358,"Param3",
-                         CONCAT44(*puVar7 ^ (uVar6 + 2) * uVar6,(uVar2 + 2) * uVar2 ^ puVar7[-1]));
+                         CONCAT44(*puVar6 ^ (uVar5 + 2) * uVar5,(uVar2 + 2) * uVar2 ^ puVar6[-1]));
               uVar2 = LiveStorage_GetUTC();
               bdAchievementEvent::setTimeStamp((bdAchievementEvent *)local_358,(ulonglong)uVar2);
-              pDVar4 = DWServicesAccess::GetInstance();
-              iVar3 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-              pDVar5 = DWServicesAccess::GetAchievementEngineClient(pDVar4,iVar3);
+              pDVar3 = DWServicesAccess::GetInstance();
+              controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+              pDVar4 = DWServicesAccess::GetAchievementEngineClient(pDVar3,controllerIndex);
               DWAchievementEngineClient::reportUserEvent
-                        (pDVar5,(bdUserAccountID *)(puVar8 + -0x27),
-                         (bdUserAccountID *)(puVar8 + -0x15),puVar8[-3],
+                        (pDVar4,(bdUserAccountID *)(puVar7 + -0x27),
+                         (bdUserAccountID *)(puVar7 + -0x15),puVar7[-3],
                          (bdAchievementEvent *)local_358);
-              iVar9 = iVar9 + 1;
-              puVar7 = puVar7 + 8;
-            } while (iVar9 < (int)puVar8[0x10b]);
+              iVar8 = iVar8 + 1;
+              puVar6 = puVar6 + 8;
+            } while (iVar8 < (int)puVar7[0x10b]);
           }
         }
         local_394 = local_394 + 1;
-        puVar8 = puVar8 + 0x136;
+        puVar7 = puVar7 + 0x136;
       } while (local_394 < this->m_xpCacheAmount);
     }
     ResetXPCache(this);
@@ -2189,25 +2186,25 @@ secure_uint64_t * __thiscall secure_uint64_t::secure_uint64_t(secure_uint64_t *t
 
 void __thiscall
 OnlineChallengesManager::FlushEventCache
-          (OnlineChallengesManager *this,ChallengeEventCacheType param_1)
+          (OnlineChallengesManager *this,ChallengeEventCacheType cacheType)
 
 {
   uint *puVar1;
   ChallengeEventCache *pCVar2;
-  char *pcVar3;
-  bool bVar4;
+  char *name;
+  bool bVar3;
+  uint uVar4;
   uint uVar5;
   uint uVar6;
   uint uVar7;
-  uint uVar8;
-  char *pcVar9;
+  char *key;
   DWServicesAccess *this_00;
   DWAchievementEngineClient *this_01;
-  ulong64 uVar10;
-  uint *puVar11;
-  uint *puVar12;
-  int iVar13;
-  bdUserAccountID *pbVar14;
+  ulong64 uVar8;
+  uint *puVar9;
+  uint *puVar10;
+  int iVar11;
+  bdUserAccountID *firstPartyUser;
   undefined1 auStackY_15c8 [32];
   int local_1578;
   DLogContext local_1538;
@@ -2232,7 +2229,7 @@ OnlineChallengesManager::FlushEventCache
   
   uStack_40 = 0x140bb097e;
   local_48 = __security_cookie ^ (ulonglong)auStackY_15c8;
-  pCVar2 = this->m_caches + (int)param_1;
+  pCVar2 = this->m_caches + (int)cacheType;
   if (pCVar2->eventCount != 0) {
     Sys_EnterCriticalSection(CRITSECT_ONLINE_CHALLENGES);
     bdAchievementEvent::bdAchievementEvent((bdAchievementEvent *)local_13d8);
@@ -2240,82 +2237,82 @@ OnlineChallengesManager::FlushEventCache
     local_10b8[1] = "alive_in_gas";
     local_10b8[2] = "alive_not_downed";
     local_10b8[3] = "pickup";
-    pcVar3 = local_10b8[(int)param_1];
+    name = local_10b8[(int)cacheType];
     local_1578 = 0;
     if (0 < pCVar2->eventCount) {
-      pbVar14 = &pCVar2->events[0].first_party_xuid;
+      firstPartyUser = &pCVar2->events[0].first_party_xuid;
       do {
         bdAchievementEvent::reset((bdAchievementEvent *)local_13d8);
-        bdAchievementEvent::setName((bdAchievementEvent *)local_13d8,pcVar3);
+        bdAchievementEvent::setName((bdAchievementEvent *)local_13d8,name);
         bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_13d8,"version",1);
-        AddGamemode(this,(bool)pbVar14[-2].field_0x40,(bdAchievementEvent *)local_13d8);
-        uVar5 = LiveStorage_GetUTC();
-        bdAchievementEvent::setTimeStamp((bdAchievementEvent *)local_13d8,(ulonglong)uVar5);
+        AddGamemode(this,(bool)firstPartyUser[-2].field_0x40,(bdAchievementEvent *)local_13d8);
+        uVar4 = LiveStorage_GetUTC();
+        bdAchievementEvent::setTimeStamp((bdAchievementEvent *)local_13d8,(ulonglong)uVar4);
         memset(&local_1098,0,0x50);
-        iVar13 = 0;
-        if (0 < *(int *)&pbVar14[1].field_0x4) {
-          puVar12 = (uint *)&local_1098;
-          puVar11 = (uint *)&pbVar14[1].field_0xc;
+        iVar11 = 0;
+        if (0 < *(int *)&firstPartyUser[1].field_0x4) {
+          puVar10 = (uint *)&local_1098;
+          puVar9 = (uint *)&firstPartyUser[1].field_0xc;
           do {
-            if ((char)puVar11[3] == '\0') {
+            if ((char)puVar9[3] == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                                  ,0x178,ASSERT_TYPE_ASSERT,"(initialized)","%s");
             }
-            puVar1 = puVar11 + -1;
-            uVar6 = (uint)puVar1 ^ puVar11[1];
-            uVar5 = *puVar1;
-            uVar7 = (uint)puVar11 ^ puVar11[1];
-            uVar8 = *puVar11;
-            pcVar9 = va("Param%d");
+            puVar1 = puVar9 + -1;
+            uVar5 = (uint)puVar1 ^ puVar9[1];
+            uVar4 = *puVar1;
+            uVar6 = (uint)puVar9 ^ puVar9[1];
+            uVar7 = *puVar9;
+            key = ::va("Param%d");
             bdAchievementEvent::addKeyValue
-                      ((bdAchievementEvent *)local_13d8,pcVar9,
-                       CONCAT44(uVar8 ^ (uVar7 + 2) * uVar7,(uVar6 + 2) * uVar6 ^ uVar5));
-            if ((char)puVar11[3] == '\0') {
+                      ((bdAchievementEvent *)local_13d8,key,
+                       CONCAT44(uVar7 ^ (uVar6 + 2) * uVar6,(uVar5 + 2) * uVar5 ^ uVar4));
+            if ((char)puVar9[3] == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                                  ,0x16b,ASSERT_TYPE_ASSERT,"(initialized)","%s");
             }
-            uVar5 = puVar11[1];
-            uVar8 = uVar5 ^ (uint)puVar1;
-            *puVar12 = (uVar8 + 2) * uVar8 ^ *puVar1;
-            uVar5 = uVar5 ^ (uint)puVar11;
-            puVar12[1] = *puVar11 ^ (uVar5 + 2) * uVar5;
-            iVar13 = iVar13 + 1;
-            puVar11 = puVar11 + 6;
-            puVar12 = puVar12 + 2;
-          } while (iVar13 < *(int *)&pbVar14[1].field_0x4);
+            uVar4 = puVar9[1];
+            uVar7 = uVar4 ^ (uint)puVar1;
+            *puVar10 = (uVar7 + 2) * uVar7 ^ *puVar1;
+            uVar4 = uVar4 ^ (uint)puVar9;
+            puVar10[1] = *puVar9 ^ (uVar4 + 2) * uVar4;
+            iVar11 = iVar11 + 1;
+            puVar9 = puVar9 + 6;
+            puVar10 = puVar10 + 2;
+          } while (iVar11 < *(int *)&firstPartyUser[1].field_0x4);
         }
         this_00 = DWServicesAccess::GetInstance();
-        iVar13 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-        this_01 = DWServicesAccess::GetAchievementEngineClient(this_00,iVar13);
+        iVar11 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+        this_01 = DWServicesAccess::GetAchievementEngineClient(this_00,iVar11);
         DWAchievementEngineClient::reportUserEvent
-                  (this_01,pbVar14 + -1,pbVar14,*(bdPlatformID *)(pbVar14 + 1),
+                  (this_01,firstPartyUser + -1,firstPartyUser,*(bdPlatformID *)(firstPartyUser + 1),
                    (bdAchievementEvent *)local_13d8);
-        uVar10 = bdAchievementEvent::getKeyValue((bdAchievementEvent *)local_13d8,"gamemode");
-        if (0xff < uVar10) {
+        uVar8 = bdAchievementEvent::getKeyValue((bdAchievementEvent *)local_13d8,"gamemode");
+        if (0xff < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        bVar4 = DLog_IsActive();
-        if ((bVar4) && (bVar4 = DLog_CreateContext(&local_1538,0,local_1048,0x1000), bVar4)) {
-          bVar4 = DLog_IsActive();
-          if (bVar4) {
-            bVar4 = DLog_BeginEvent(&local_1538,"dlog_event_achievement_engine_event");
+        bVar3 = DLog_IsActive();
+        if ((bVar3) && (bVar3 = DLog_CreateContext(&local_1538,0,local_1048,0x1000), bVar3)) {
+          bVar3 = DLog_IsActive();
+          if (bVar3) {
+            bVar3 = DLog_BeginEvent(&local_1538,"dlog_event_achievement_engine_event");
             local_1538.autoEndEvent = true;
-            if (((((bVar4) && (bVar4 = DLog_UInt8(&local_1538,"game_mode",(uchar)uVar10), bVar4)) &&
-                 (bVar4 = DLog_String(&local_1538,"event_name",pcVar3,false), bVar4)) &&
-                (((bVar4 = DLog_UInt64(&local_1538,"param0",local_1098), bVar4 &&
-                  (bVar4 = DLog_UInt64(&local_1538,"param1",local_1090), bVar4)) &&
-                 ((bVar4 = DLog_UInt64(&local_1538,"param2",local_1088), bVar4 &&
-                  ((bVar4 = DLog_UInt64(&local_1538,"param3",local_1080), bVar4 &&
-                   (bVar4 = DLog_UInt64(&local_1538,"param4",local_1078), bVar4)))))))) &&
-               ((bVar4 = DLog_UInt64(&local_1538,"param5",local_1070), bVar4 &&
-                ((((bVar4 = DLog_UInt64(&local_1538,"param6",local_1068), bVar4 &&
-                   (bVar4 = DLog_UInt64(&local_1538,"param7",local_1060), bVar4)) &&
-                  (bVar4 = DLog_UInt64(&local_1538,"param8",local_1058), bVar4)) &&
-                 (bVar4 = DLog_UInt64(&local_1538,"param9",local_1050), bVar4)))))) {
+            if (((((bVar3) && (bVar3 = DLog_UInt8(&local_1538,"game_mode",(uchar)uVar8), bVar3)) &&
+                 (bVar3 = DLog_String(&local_1538,"event_name",name,false), bVar3)) &&
+                (((bVar3 = DLog_UInt64(&local_1538,"param0",local_1098), bVar3 &&
+                  (bVar3 = DLog_UInt64(&local_1538,"param1",local_1090), bVar3)) &&
+                 ((bVar3 = DLog_UInt64(&local_1538,"param2",local_1088), bVar3 &&
+                  ((bVar3 = DLog_UInt64(&local_1538,"param3",local_1080), bVar3 &&
+                   (bVar3 = DLog_UInt64(&local_1538,"param4",local_1078), bVar3)))))))) &&
+               ((bVar3 = DLog_UInt64(&local_1538,"param5",local_1070), bVar3 &&
+                ((((bVar3 = DLog_UInt64(&local_1538,"param6",local_1068), bVar3 &&
+                   (bVar3 = DLog_UInt64(&local_1538,"param7",local_1060), bVar3)) &&
+                  (bVar3 = DLog_UInt64(&local_1538,"param8",local_1058), bVar3)) &&
+                 (bVar3 = DLog_UInt64(&local_1538,"param9",local_1050), bVar3)))))) {
               DLog_RecordContext(&local_1538);
             }
           }
@@ -2324,10 +2321,10 @@ OnlineChallengesManager::FlushEventCache
           }
         }
         local_1578 = local_1578 + 1;
-        pbVar14 = (bdUserAccountID *)(pbVar14[3].m_accountType + 8);
+        firstPartyUser = (bdUserAccountID *)(firstPartyUser[3].m_accountType + 8);
       } while (local_1578 < pCVar2->eventCount);
     }
-    ResetEventCache(this,param_1);
+    ResetEventCache(this,cacheType);
     Sys_LeaveCriticalSection(CRITSECT_ONLINE_CHALLENGES);
     _eh_vector_destructor_iterator_
               (local_1350,0x40,10,bdAchievementEventKeyValue::_vbase_destructor_);
@@ -2345,13 +2342,13 @@ OnlineChallengesManager::FlushEventCache
 void __thiscall OnlineChallengesManager::FlushAllEventCaches(OnlineChallengesManager *this)
 
 {
-  ChallengeEventCacheType CVar1;
+  ChallengeEventCacheType cacheType;
   
-  CVar1 = CHALLENGE_EVENT_CACHE_DRIVING;
+  cacheType = CHALLENGE_EVENT_CACHE_DRIVING;
   do {
-    FlushEventCache(this,CVar1);
-    CVar1 = CVar1 + CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
-  } while ((int)CVar1 < 4);
+    FlushEventCache(this,cacheType);
+    cacheType = cacheType + CHALLENGE_EVENT_CACHE_ALIVE_IN_GAS;
+  } while ((int)cacheType < 4);
   return;
 }
 
@@ -2362,26 +2359,26 @@ void __thiscall OnlineChallengesManager::FlushAllEventCaches(OnlineChallengesMan
 
 bool __thiscall
 OnlineChallengesManager::HandleChallengeUpdate
-          (OnlineChallengesManager *this,XUID param_1,bdJSONDeserializer *param_2)
+          (OnlineChallengesManager *this,XUID xuid,bdJSONDeserializer *json)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   Online_GunSmith *this_00;
   OnlineOperatorChallenges *this_01;
   OnlineScheduledChallenges *this_02;
   OnlineQuests *this_03;
   OnlineBattlepass *this_04;
   OnlineStickerBookChallenges *this_05;
-  Online_Loot *pOVar3;
-  Online_AAR *pOVar4;
+  Online_Loot *pOVar2;
+  Online_AAR *pOVar3;
   OnlineMiscChallenges *this_06;
   OnlineProgression *this_07;
   XUID local_res10;
   uint local_res18 [4];
   
-  local_res10.m_id = param_1.m_id;
-  if (param_2 == (bdJSONDeserializer *)0x0) {
+  local_res10.m_id = xuid.m_id;
+  if (json == (bdJSONDeserializer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",0x214,
                        ASSERT_TYPE_ASSERT,"(json)","%s");
@@ -2392,63 +2389,65 @@ OnlineChallengesManager::HandleChallengeUpdate
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",0x215,
                        ASSERT_TYPE_ASSERT,"(xuid.IsValid())","%s");
   }
-  iVar2 = Live_GetPortForLocalXUID(local_res10);
-  bVar1 = bdJSONDeserializer::getInt32(param_2,"kind",(int *)local_res18);
+  controllerIndex = Live_GetPortForLocalXUID(local_res10);
+  bVar1 = bdJSONDeserializer::getInt32(json,"kind",(int *)local_res18);
   if (!bVar1) {
     return false;
   }
   if ((local_res18[0] == 0) || (local_res18[0] == 6)) {
     this_07 = OnlineProgression::GetInstance();
-    OnlineProgression::UpdateProgression(this_07,iVar2,param_2,false);
+    OnlineProgression::UpdateProgression(this_07,controllerIndex,json,false);
     goto LAB_140bb26a5;
   }
   if ((local_res18[0] < 0x20) && ((0x82010020U >> (local_res18[0] & 0x1f) & 1) != 0)) {
     this_00 = Online_GunSmith::GetInstance();
-    Online_GunSmith::UpdateWeapon(this_00,iVar2,param_2,local_res18[0],false);
+    Online_GunSmith::UpdateWeapon(this_00,controllerIndex,json,local_res18[0],false);
     if ((local_res18[0] != 5) && (local_res18[0] != 0x1f)) goto LAB_140bb26a5;
 LAB_140bb2621:
-    pOVar3 = Online_Loot::GetInstance();
-    Online_Loot::CheckChallengeAndGiveLoot(pOVar3,iVar2,param_2,local_res18[0]);
-    pOVar4 = Online_AAR::GetInstance();
-    Online_AAR::ParseCompletion(pOVar4,iVar2,local_res18[0],param_2,false);
+    pOVar2 = Online_Loot::GetInstance();
+    Online_Loot::CheckChallengeAndGiveLoot(pOVar2,controllerIndex,json,local_res18[0]);
+    pOVar3 = Online_AAR::GetInstance();
+    Online_AAR::ParseCompletion(pOVar3,controllerIndex,local_res18[0],json,false);
   }
   else {
     if (local_res18[0] == 8) {
       this_01 = OnlineOperatorChallenges::GetInstance();
-      OnlineOperatorChallenges::UpdateChallenges(this_01,iVar2,param_2);
+      OnlineOperatorChallenges::UpdateChallenges(this_01,controllerIndex,json);
       goto LAB_140bb26a5;
     }
     if ((local_res18[0] < 0x1f) && ((0x4c001800U >> (local_res18[0] & 0x1f) & 1) != 0)) {
       this_02 = OnlineScheduledChallenges::GetInstance();
-      OnlineScheduledChallenges::UpdateChallenges(this_02,iVar2,local_res18[0],param_2,false);
+      OnlineScheduledChallenges::UpdateChallenges(this_02,controllerIndex,local_res18[0],json,false)
+      ;
       goto LAB_140bb26a5;
     }
     if (local_res18[0] == 0xf) {
       this_03 = OnlineQuests::GetInstance();
-      OnlineQuests::HandleCompletion(this_03,local_res10,param_2,false);
+      OnlineQuests::HandleCompletion(this_03,local_res10,json,false);
       goto LAB_140bb26a5;
     }
     if (local_res18[0] == 0x14) {
       this_04 = OnlineBattlepass::GetInstance();
-      OnlineBattlepass::HandleUpdate(this_04,iVar2,param_2,false);
+      OnlineBattlepass::HandleUpdate(this_04,controllerIndex,json,false);
       goto LAB_140bb26a5;
     }
     if (local_res18[0] != 0x1c) {
       if (local_res18[0] == 0x20) {
         this_05 = OnlineStickerBookChallenges::GetInstance();
-        OnlineStickerBookChallenges::UpdateChallenges(this_05,iVar2,local_res18[0],param_2,false);
+        OnlineStickerBookChallenges::UpdateChallenges
+                  (this_05,controllerIndex,local_res18[0],json,false);
         goto LAB_140bb2621;
       }
       if (local_res18[0] != 0x22) goto LAB_140bb26a5;
       this_06 = OnlineMiscChallenges::GetInstance();
-      OnlineMiscChallenges::UpdateChallenges(this_06,iVar2,local_res18[0],param_2,false);
+      OnlineMiscChallenges::UpdateChallenges(this_06,controllerIndex,local_res18[0],json,false);
     }
-    pOVar3 = Online_Loot::GetInstance();
-    Online_Loot::CheckChallengeAndGiveLoot(pOVar3,iVar2,param_2,local_res18[0]);
+    pOVar2 = Online_Loot::GetInstance();
+    Online_Loot::CheckChallengeAndGiveLoot(pOVar2,controllerIndex,json,local_res18[0]);
   }
 LAB_140bb26a5:
-  pOVar4 = Online_AAR::GetInstance();
-  Online_AAR::ParseUpdate(pOVar4,iVar2,local_res18[0],param_2);
+  pOVar3 = Online_AAR::GetInstance();
+  Online_AAR::ParseUpdate(pOVar3,controllerIndex,local_res18[0],json);
   return true;
 }
 
@@ -2457,38 +2456,38 @@ LAB_140bb26a5:
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,char *param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9,char *param_10,
-          ulong64 param_11,char *param_12,ulong64 param_13,char *param_14,ulong64 param_15,
-          char *param_16,ulong64 param_17,char *param_18,ulong64 param_19,char *param_20,
-          ulong64 param_21,char *param_22,ulong64 param_23,char *param_24,ulong64 param_25)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,char *<args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>,
+          char *<args_8>,ulong64 <args_9>,char *<args_10>,ulong64 <args_11>,char *<args_12>,
+          ulong64 <args_13>,char *<args_14>,ulong64 <args_15>,char *<args_16>,ulong64 <args_17>,
+          char *<args_18>,ulong64 <args_19>,char *<args_20>,ulong64 <args_21>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt64(param_1,param_12,param_13);
+            bVar1 = DLog_UInt64(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt64(param_1,param_14,param_15);
+              bVar1 = DLog_UInt64(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt64(param_1,param_16,param_17);
+                bVar1 = DLog_UInt64(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt64(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt64(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_UInt64(param_1,param_20,param_21);
+                    bVar1 = DLog_UInt64(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_UInt64(param_1,param_22,param_23);
+                      bVar1 = DLog_UInt64(context,<args_18>,<args_19>);
                       if (bVar1) {
-                        bVar1 = DLog_UInt64(param_1,param_24,param_25);
+                        bVar1 = DLog_UInt64(context,<args_20>,<args_21>);
                         if (bVar1) {
                           return true;
                         }
@@ -2511,36 +2510,36 @@ DLog_Columns<unsigned_char,char_const_*,char_const_*,char_const_*,unsigned___int
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9,char *param_10,
-          ulong64 param_11,char *param_12,ulong64 param_13,char *param_14,ulong64 param_15,
-          char *param_16,ulong64 param_17,char *param_18,ulong64 param_19,char *param_20,
-          ulong64 param_21,char *param_22,ulong64 param_23)
+          (DLogContext *context,char *name,char *value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,
+          ulong64 <args_7>,char *<args_8>,ulong64 <args_9>,char *<args_10>,ulong64 <args_11>,
+          char *<args_12>,ulong64 <args_13>,char *<args_14>,ulong64 <args_15>,char *<args_16>,
+          ulong64 <args_17>,char *<args_18>,ulong64 <args_19>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt64(param_1,param_12,param_13);
+            bVar1 = DLog_UInt64(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt64(param_1,param_14,param_15);
+              bVar1 = DLog_UInt64(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt64(param_1,param_16,param_17);
+                bVar1 = DLog_UInt64(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt64(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt64(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_UInt64(param_1,param_20,param_21);
+                    bVar1 = DLog_UInt64(context,<args_16>,<args_17>);
                     if (bVar1) {
-                      bVar1 = DLog_UInt64(param_1,param_22,param_23);
+                      bVar1 = DLog_UInt64(context,<args_18>,<args_19>);
                       if (bVar1) {
                         return true;
                       }
@@ -2562,19 +2561,19 @@ DLog_Columns<char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -2589,22 +2588,22 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigne
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9,char *param_10,
-          ulong64 param_11)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,
+          ulong64 <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -2620,24 +2619,24 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigne
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9,char *param_10,
-          ulong64 param_11,char *param_12,ulong64 param_13)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,
+          ulong64 <args_7>,char *<args_8>,ulong64 <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt64(param_1,param_12,param_13);
+            bVar1 = DLog_UInt64(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -2654,26 +2653,26 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigne
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9,char *param_10,
-          ulong64 param_11,char *param_12,ulong64 param_13,char *param_14,ulong64 param_15)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,
+          ulong64 <args_7>,char *<args_8>,ulong64 <args_9>,char *<args_10>,ulong64 <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt64(param_1,param_12,param_13);
+            bVar1 = DLog_UInt64(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt64(param_1,param_14,param_15);
+              bVar1 = DLog_UInt64(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -2691,29 +2690,29 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigne
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9,char *param_10,
-          ulong64 param_11,char *param_12,ulong64 param_13,char *param_14,ulong64 param_15,
-          char *param_16,ulong64 param_17)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,
+          ulong64 <args_7>,char *<args_8>,ulong64 <args_9>,char *<args_10>,ulong64 <args_11>,
+          char *<args_12>,ulong64 <args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt64(param_1,param_12,param_13);
+            bVar1 = DLog_UInt64(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt64(param_1,param_14,param_15);
+              bVar1 = DLog_UInt64(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt64(param_1,param_16,param_17);
+                bVar1 = DLog_UInt64(context,<args_12>,<args_13>);
                 if (bVar1) {
                   return true;
                 }
@@ -2732,31 +2731,31 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigne
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9,char *param_10,
-          ulong64 param_11,char *param_12,ulong64 param_13,char *param_14,ulong64 param_15,
-          char *param_16,ulong64 param_17,char *param_18,ulong64 param_19)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,
+          ulong64 <args_7>,char *<args_8>,ulong64 <args_9>,char *<args_10>,ulong64 <args_11>,
+          char *<args_12>,ulong64 <args_13>,char *<args_14>,ulong64 <args_15>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt64(param_1,param_12,param_13);
+            bVar1 = DLog_UInt64(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt64(param_1,param_14,param_15);
+              bVar1 = DLog_UInt64(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt64(param_1,param_16,param_17);
+                bVar1 = DLog_UInt64(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt64(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt64(context,<args_14>,<args_15>);
                   if (bVar1) {
                     return true;
                   }
@@ -2776,34 +2775,34 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigne
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9,char *param_10,
-          ulong64 param_11,char *param_12,ulong64 param_13,char *param_14,ulong64 param_15,
-          char *param_16,ulong64 param_17,char *param_18,ulong64 param_19,char *param_20,
-          ulong64 param_21)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,
+          ulong64 <args_7>,char *<args_8>,ulong64 <args_9>,char *<args_10>,ulong64 <args_11>,
+          char *<args_12>,ulong64 <args_13>,char *<args_14>,ulong64 <args_15>,char *<args_16>,
+          ulong64 <args_17>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt64(param_1,param_12,param_13);
+            bVar1 = DLog_UInt64(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt64(param_1,param_14,param_15);
+              bVar1 = DLog_UInt64(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt64(param_1,param_16,param_17);
+                bVar1 = DLog_UInt64(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt64(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt64(context,<args_14>,<args_15>);
                   if (bVar1) {
-                    bVar1 = DLog_UInt64(param_1,param_20,param_21);
+                    bVar1 = DLog_UInt64(context,<args_16>,<args_17>);
                     if (bVar1) {
                       return true;
                     }
@@ -2824,36 +2823,37 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigne
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned_char,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,uchar param_4,char *param_5,
-          char *param_6,char *param_7,ulong64 param_8,char *param_9,ulong64 param_10,char *param_11,
-          ulong64 param_12,char *param_13,ulong64 param_14,char *param_15,ulong64 param_16,
-          char *param_17,ulong64 param_18,char *param_19,ulong64 param_20,char *param_21,
-          ulong64 param_22,char *param_23,ulong64 param_24,char *param_25,ulong64 param_26)
+          (DLogContext *context,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>,
+          char *<args_8>,ulong64 <args_9>,char *<args_10>,ulong64 <args_11>,char *<args_12>,
+          ulong64 <args_13>,char *<args_14>,ulong64 <args_15>,char *<args_16>,ulong64 <args_17>,
+          char *<args_18>,ulong64 <args_19>,char *<args_20>,ulong64 <args_21>,char *<args_22>,
+          ulong64 <args_23>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if (((((bVar1) && (bVar1 = DLog_UInt8(param_1,param_3,param_4), bVar1)) &&
-         (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-        (((bVar1 = DLog_UInt64(param_1,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_UInt64(param_1,param_9,param_10), bVar1)) &&
-         ((bVar1 = DLog_UInt64(param_1,param_11,param_12), bVar1 &&
-          ((bVar1 = DLog_UInt64(param_1,param_13,param_14), bVar1 &&
-           (bVar1 = DLog_UInt64(param_1,param_15,param_16), bVar1)))))))) &&
-       ((bVar1 = DLog_UInt64(param_1,param_17,param_18), bVar1 &&
-        ((((bVar1 = DLog_UInt64(param_1,param_19,param_20), bVar1 &&
-           (bVar1 = DLog_UInt64(param_1,param_21,param_22), bVar1)) &&
-          (bVar1 = DLog_UInt64(param_1,param_23,param_24), bVar1)) &&
-         (bVar1 = DLog_UInt64(param_1,param_25,param_26), bVar1)))))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if (((((bVar1) && (bVar1 = DLog_UInt8(context,<args_0>,<args_1>), bVar1)) &&
+         (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+        (((bVar1 = DLog_UInt64(context,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_UInt64(context,<args_6>,<args_7>), bVar1)) &&
+         ((bVar1 = DLog_UInt64(context,<args_8>,<args_9>), bVar1 &&
+          ((bVar1 = DLog_UInt64(context,<args_10>,<args_11>), bVar1 &&
+           (bVar1 = DLog_UInt64(context,<args_12>,<args_13>), bVar1)))))))) &&
+       ((bVar1 = DLog_UInt64(context,<args_14>,<args_15>), bVar1 &&
+        ((((bVar1 = DLog_UInt64(context,<args_16>,<args_17>), bVar1 &&
+           (bVar1 = DLog_UInt64(context,<args_18>,<args_19>), bVar1)) &&
+          (bVar1 = DLog_UInt64(context,<args_20>,<args_21>), bVar1)) &&
+         (bVar1 = DLog_UInt64(context,<args_22>,<args_23>), bVar1)))))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -2866,33 +2866,33 @@ DLog_Event<char_const_*,unsigned_char,char_const_*,char_const_*,char_const_*,uns
 
 bool __thiscall
 OnlineChallengesManager::HandleChallengeCompletion
-          (OnlineChallengesManager *this,XUID param_1,bdJSONDeserializer *param_2)
+          (OnlineChallengesManager *this,XUID xuid,bdJSONDeserializer *json)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  int iVar3;
-  Online_GunSmith *pOVar4;
+  int controllerIndex;
+  Online_GunSmith *pOVar3;
   Online_Dailylogin *this_00;
   Online_DailyChurnLogin *this_01;
   OnlineOperatorChallenges *this_02;
-  OnlineScheduledChallenges *pOVar5;
+  OnlineScheduledChallenges *pOVar4;
   OnlineTrials *this_03;
   OnlineQuests *this_04;
   OnlineBattlepass *this_05;
   OnlineStickerBookChallenges *this_06;
   OnlineMiscChallenges *this_07;
-  OnlineProgression *pOVar6;
-  GunsmithWeapons *pGVar7;
+  OnlineProgression *pOVar5;
+  GunsmithWeapons *pGVar6;
   Online_Loot *this_08;
   Online_AAR *this_09;
-  int iVar8;
-  ulong64 *puVar9;
+  int weaponIndex;
+  ulong64 *puVar7;
   XUID local_res10;
   uint local_res18 [2];
   
-  local_res10.m_id = param_1.m_id;
-  if (param_2 == (bdJSONDeserializer *)0x0) {
+  local_res10.m_id = xuid.m_id;
+  if (json == (bdJSONDeserializer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",599,
                        ASSERT_TYPE_ASSERT,"(json)","%s");
@@ -2903,93 +2903,95 @@ OnlineChallengesManager::HandleChallengeCompletion
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",600,
                        ASSERT_TYPE_ASSERT,"(xuid.IsValid())","%s");
   }
-  iVar3 = Live_GetPortForLocalXUID(local_res10);
-  bVar2 = bdJSONDeserializer::getInt32(param_2,"kind",(int *)local_res18);
+  controllerIndex = Live_GetPortForLocalXUID(local_res10);
+  bVar2 = bdJSONDeserializer::getInt32(json,"kind",(int *)local_res18);
   if (!bVar2) {
     return false;
   }
   if ((local_res18[0] == 0) || (local_res18[0] == 6)) {
-    pOVar6 = OnlineProgression::GetInstance();
-    OnlineProgression::UpdateProgression(pOVar6,iVar3,param_2,true);
+    pOVar5 = OnlineProgression::GetInstance();
+    OnlineProgression::UpdateProgression(pOVar5,controllerIndex,json,true);
   }
   else if ((local_res18[0] < 0x20) && ((0x82010020U >> (local_res18[0] & 0x1f) & 1) != 0)) {
-    pOVar4 = Online_GunSmith::GetInstance();
-    Online_GunSmith::UpdateWeapon(pOVar4,iVar3,param_2,local_res18[0],true);
+    pOVar3 = Online_GunSmith::GetInstance();
+    Online_GunSmith::UpdateWeapon(pOVar3,controllerIndex,json,local_res18[0],true);
   }
   else if (local_res18[0] == 7) {
     this_00 = Online_Dailylogin::GetInstance();
-    Online_Dailylogin::UpdateReward(this_00,iVar3,param_2,false);
+    Online_Dailylogin::UpdateReward(this_00,controllerIndex,json,false);
   }
   else if (local_res18[0] == 0x15) {
     this_01 = Online_DailyChurnLogin::GetInstance();
-    Online_DailyChurnLogin::UpdateReward(this_01,iVar3,param_2,false);
+    Online_DailyChurnLogin::UpdateReward(this_01,controllerIndex,json,false);
   }
   else if (local_res18[0] == 8) {
     this_02 = OnlineOperatorChallenges::GetInstance();
-    OnlineOperatorChallenges::UpdateChallenges(this_02,iVar3,param_2);
+    OnlineOperatorChallenges::UpdateChallenges(this_02,controllerIndex,json);
   }
   else if ((local_res18[0] < 0x1f) && ((0x4c001800U >> (local_res18[0] & 0x1f) & 1) != 0)) {
-    pOVar5 = OnlineScheduledChallenges::GetInstance();
-    OnlineScheduledChallenges::UpdateChallenges(pOVar5,iVar3,local_res18[0],param_2,true);
+    pOVar4 = OnlineScheduledChallenges::GetInstance();
+    OnlineScheduledChallenges::UpdateChallenges(pOVar4,controllerIndex,local_res18[0],json,true);
   }
   else if (local_res18[0] == 0xd) {
     this_03 = OnlineTrials::GetInstance();
-    OnlineTrials::HandleCompletion(this_03,local_res10,param_2);
+    OnlineTrials::HandleCompletion(this_03,local_res10,json);
   }
   else if (local_res18[0] == 0xe) {
-    pOVar6 = OnlineProgression::GetInstance();
-    OnlineProgression::TokenComplete(pOVar6,iVar3,param_2);
+    pOVar5 = OnlineProgression::GetInstance();
+    OnlineProgression::TokenComplete(pOVar5,controllerIndex,json);
   }
   else if (local_res18[0] == 0xf) {
     this_04 = OnlineQuests::GetInstance();
-    OnlineQuests::HandleCompletion(this_04,local_res10,param_2,true);
+    OnlineQuests::HandleCompletion(this_04,local_res10,json,true);
   }
   else if (local_res18[0] != 0x12) {
     if (local_res18[0] == 0x14) {
       this_05 = OnlineBattlepass::GetInstance();
-      OnlineBattlepass::HandleUpdate(this_05,iVar3,param_2,true);
+      OnlineBattlepass::HandleUpdate(this_05,controllerIndex,json,true);
     }
     else if ((local_res18[0] - 0xf424a < 0x29) &&
             ((0x12000000001U >> ((ulonglong)(local_res18[0] - 0xf424a) & 0x3f) & 1) != 0)) {
-      pOVar5 = OnlineScheduledChallenges::GetInstance();
-      OnlineScheduledChallenges::TriggerNextDay(pOVar5,iVar3,local_res18[0],param_2);
-      pOVar6 = OnlineProgression::GetInstance();
-      OnlineProgression::RequestUserState(pOVar6,iVar3,ONLINE_USER_STATE_STAGE_NEED_DAILY_INDEX);
+      pOVar4 = OnlineScheduledChallenges::GetInstance();
+      OnlineScheduledChallenges::TriggerNextDay(pOVar4,controllerIndex,local_res18[0],json);
+      pOVar5 = OnlineProgression::GetInstance();
+      OnlineProgression::RequestUserState
+                (pOVar5,controllerIndex,ONLINE_USER_STATE_STAGE_NEED_DAILY_INDEX);
     }
     else if (local_res18[0] == 0x20) {
       this_06 = OnlineStickerBookChallenges::GetInstance();
-      OnlineStickerBookChallenges::UpdateChallenges(this_06,iVar3,local_res18[0],param_2,true);
+      OnlineStickerBookChallenges::UpdateChallenges
+                (this_06,controllerIndex,local_res18[0],json,true);
     }
     else if (local_res18[0] == 0x22) {
       this_07 = OnlineMiscChallenges::GetInstance();
-      OnlineMiscChallenges::UpdateChallenges(this_07,iVar3,local_res18[0],param_2,true);
+      OnlineMiscChallenges::UpdateChallenges(this_07,controllerIndex,local_res18[0],json,true);
     }
   }
   pdVar1 = DVARBOOL_online_challenge_update_player_data_once_when_done;
   if (DVARBOOL_online_challenge_update_player_data_once_when_done != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_update_player_data_once_when_done);
     if ((pdVar1->current).enabled != false) {
-      pOVar6 = OnlineProgression::GetInstance();
-      OnlineProgression::UpdatePlayerStats(pOVar6,iVar3);
-      pOVar4 = Online_GunSmith::GetInstance();
-      pGVar7 = Online_GunSmith::GetWeapons(pOVar4,iVar3);
-      iVar8 = 0;
-      if (0 < pGVar7->total_weapons) {
-        puVar9 = &pGVar7->weapons[0].xp;
+      pOVar5 = OnlineProgression::GetInstance();
+      OnlineProgression::UpdatePlayerStats(pOVar5,controllerIndex);
+      pOVar3 = Online_GunSmith::GetInstance();
+      pGVar6 = Online_GunSmith::GetWeapons(pOVar3,controllerIndex);
+      weaponIndex = 0;
+      if (0 < pGVar6->total_weapons) {
+        puVar7 = &pGVar6->weapons[0].xp;
         do {
-          if (*puVar9 != 0) {
-            pOVar4 = Online_GunSmith::GetInstance();
-            Online_GunSmith::UpdateWeaponStats(pOVar4,iVar3,iVar8);
+          if (*puVar7 != 0) {
+            pOVar3 = Online_GunSmith::GetInstance();
+            Online_GunSmith::UpdateWeaponStats(pOVar3,controllerIndex,weaponIndex);
           }
-          iVar8 = iVar8 + 1;
-          puVar9 = puVar9 + 4;
-        } while (iVar8 < pGVar7->total_weapons);
+          weaponIndex = weaponIndex + 1;
+          puVar7 = puVar7 + 4;
+        } while (weaponIndex < pGVar6->total_weapons);
       }
     }
     this_08 = Online_Loot::GetInstance();
-    Online_Loot::CheckChallengeAndGiveLoot(this_08,iVar3,param_2,local_res18[0]);
+    Online_Loot::CheckChallengeAndGiveLoot(this_08,controllerIndex,json,local_res18[0]);
     this_09 = Online_AAR::GetInstance();
-    Online_AAR::ParseCompletion(this_09,iVar3,local_res18[0],param_2,true);
+    Online_AAR::ParseCompletion(this_09,controllerIndex,local_res18[0],json,true);
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -3001,7 +3003,7 @@ OnlineChallengesManager::HandleChallengeCompletion
 // 140BAD470  OnDisconnect  (online/online_challenges.h:608)
 
 void __thiscall
-OnlineChallengesManager::OnDisconnect(OnlineChallengesManager *this,ONLINE_DISCONNECT param_1)
+OnlineChallengesManager::OnDisconnect(OnlineChallengesManager *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -3011,7 +3013,7 @@ OnlineChallengesManager::OnDisconnect(OnlineChallengesManager *this,ONLINE_DISCO
 // 140BAD480  RegisterLuaFunctions  (online/online_challenges.h:611)
 
 void __thiscall
-OnlineChallengesManager::RegisterLuaFunctions(OnlineChallengesManager *this,lua_State *param_1)
+OnlineChallengesManager::RegisterLuaFunctions(OnlineChallengesManager *this,lua_State *luaVM)
 
 {
   return;
@@ -3021,7 +3023,7 @@ OnlineChallengesManager::RegisterLuaFunctions(OnlineChallengesManager *this,lua_
 // 140BAD490  OutputCurrentState  (online/online_challenges.h:614)
 
 void __thiscall
-OnlineChallengesManager::OutputCurrentState(OnlineChallengesManager *this,int param_1)
+OnlineChallengesManager::OutputCurrentState(OnlineChallengesManager *this,int controllerIndex)
 
 {
   return;
@@ -3035,7 +3037,7 @@ OnlineChallengesManager::OutputCurrentState(OnlineChallengesManager *this,int pa
 
 bool __thiscall
 OnlineChallengesManager::HandleChallengeExpiration
-          (OnlineChallengesManager *this,XUID param_1,bdJSONDeserializer *param_2)
+          (OnlineChallengesManager *this,XUID xuid,bdJSONDeserializer *json)
 
 {
   bool bVar1;
@@ -3045,7 +3047,7 @@ OnlineChallengesManager::HandleChallengeExpiration
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_2 == (bdJSONDeserializer *)0x0) {
+  if (json == (bdJSONDeserializer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",0x2b8,
                        ASSERT_TYPE_ASSERT,"(json)","%s");
@@ -3082,12 +3084,12 @@ OnlineChallengesManager::HandleChallengeExpiration
   local_30[0x1d] = '\0';
   local_30[0x1e] = '\0';
   local_30[0x1f] = '\0';
-  bVar1 = bdJSONDeserializer::getString(param_2,"status",local_30,0x20);
+  bVar1 = bdJSONDeserializer::getString(json,"status",local_30,0x20);
   if (!bVar1) {
     Com_PrintError(0x19,"Achievement message has bad newStatus value\n");
     return false;
   }
-  bVar1 = bdJSONDeserializer::getUInt64(param_2,"expirationTimestamp",&local_38);
+  bVar1 = bdJSONDeserializer::getUInt64(json,"expirationTimestamp",&local_38);
   if (!bVar1) {
     Com_PrintError(0x19,"Achievement message has bad expirationTimestamp value\n");
     return false;
@@ -3109,44 +3111,44 @@ OnlineChallengesManager::HandleChallengeExpiration
 
 void __cdecl
 OnlineChallengesManager::OnGetProgressionComplete
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  bdStructFixedSizeArray<bdAchievementProgress,4> *pbVar1;
-  char *pcVar2;
-  int iVar3;
-  int iVar4;
+  bdStructFixedSizeArray<bdAchievementProgress,4> *a;
+  char *pcVar1;
+  int controllerIndex;
+  int iVar2;
+  undefined8 uVar3;
+  undefined8 uVar4;
   undefined8 uVar5;
-  undefined8 uVar6;
-  undefined8 uVar7;
-  dvar_t *pdVar8;
-  bool bVar9;
-  ushort uVar10;
-  LocalClientNum_t LVar11;
-  int iVar12;
-  bdStructFixedSizeString<1024> *pbVar13;
-  bdAchievementState *pbVar14;
-  Online_GunSmith *pOVar15;
+  dvar_t *pdVar6;
+  bool bVar7;
+  ushort uVar8;
+  LocalClientNum_t LVar9;
+  int iVar10;
+  bdStructFixedSizeString<1024> *pbVar11;
+  bdAchievementState *__formal;
+  Online_GunSmith *pOVar12;
   OnlineOperatorChallenges *this;
   OnlineCommunityChallenges *this_00;
   OnlineTrials *this_01;
   OnlineBattlepass *this_02;
   OnlineStickerBookChallenges *this_03;
   OnlineMiscChallenges *this_04;
-  char *pcVar16;
-  OnlineQuests *pOVar17;
-  OnlineScheduledChallenges *pOVar18;
-  OnlineProgression *pOVar19;
-  GunsmithWeapons *pGVar20;
-  void *pvVar21;
-  ulonglong uVar22;
-  longlong lVar23;
-  ulong64 *puVar24;
-  longlong lVar25;
-  uint uVar26;
-  ulonglong uVar27;
-  bdStructBufferSerializable *pbVar28;
-  uint uVar29;
+  char *pcVar13;
+  OnlineQuests *pOVar14;
+  OnlineScheduledChallenges *pOVar15;
+  OnlineProgression *pOVar16;
+  GunsmithWeapons *pGVar17;
+  void *pvVar18;
+  ulonglong uVar19;
+  longlong lVar20;
+  ulong64 *puVar21;
+  longlong value;
+  uint uVar22;
+  ulonglong uVar23;
+  bdStructBufferSerializable *__formal_00;
+  uint uVar24;
   undefined1 auStackY_de98 [32];
   undefined1 local_de38 [8];
   undefined1 *local_de30;
@@ -3193,36 +3195,36 @@ OnlineChallengesManager::OnGetProgressionComplete
   
   local_30 = 0x140bb279c;
   local_38 = __security_cookie ^ (ulonglong)auStackY_de98;
-  uVar22 = 0;
-  if (param_2 == TASKSTATE_PENDING) {
+  uVar19 = 0;
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",0x2d5,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  iVar3 = param_1->m_controllerIndex;
-  lVar25 = (longlong)iVar3;
-  if (param_2 != TASKSTATE_SUCCESS) {
-    if (1 < param_2 - TASKSTATE_ERROR) {
+  controllerIndex = pTask->m_controllerIndex;
+  value = (longlong)controllerIndex;
+  if (taskState != TASKSTATE_SUCCESS) {
+    if (1 < taskState - TASKSTATE_ERROR) {
       return;
     }
     Com_PrintError(0x19,"getAchievementStates - Error claiming achiemvent.\n");
-    s_instance.m_aeFetchState[lVar25] = FAILED;
-    Online_Retry::SetNextRetry(s_instance.m_getStateRetry + param_1->m_controllerIndex);
+    s_instance.m_aeFetchState[value] = FAILED;
+    Online_Retry::SetNextRetry(s_instance.m_getStateRetry + pTask->m_controllerIndex);
     return;
   }
-  s_instance.m_getStateRetry[lVar25].m_numRetries = 0;
-  s_instance.m_getStateRetry[lVar25].m_nextRetry = 0;
-  s_instance.m_getStateRetry[lVar25].m_retrying = false;
-  LVar11 = CL_Mgr_GetClientFromController(iVar3);
-  pbVar28 = (bdStructBufferSerializable *)(s_instance.m_progressionState + (int)LVar11);
+  s_instance.m_getStateRetry[value].m_numRetries = 0;
+  s_instance.m_getStateRetry[value].m_nextRetry = 0;
+  s_instance.m_getStateRetry[value].m_retrying = false;
+  LVar9 = CL_Mgr_GetClientFromController(controllerIndex);
+  __formal_00 = (bdStructBufferSerializable *)(s_instance.m_progressionState + (int)LVar9);
   local_dc00 = &bdGetAchievementStatesResponse::_vbtable_;
   bdReferencable::bdReferencable
             (&local_48,
              (bdReferencable *)
-             (&pbVar28->field_0x8 +
-             *(int *)(*(longlong *)&s_instance.m_progressionState[(int)LVar11].field_0x8 + 4)));
+             (&__formal_00->field_0x8 +
+             *(int *)(*(longlong *)&s_instance.m_progressionState[(int)LVar9].field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)local_dc08,pbVar28);
+            ((bdStructBufferSerializable *)local_dc08,__formal_00);
   local_dc08 = (undefined1  [8])
                &bdGetAchievementStatesResponse::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(local_dbf8 + (longlong)*(int *)(local_dc00 + 4) + -8) =
@@ -3230,188 +3232,194 @@ OnlineChallengesManager::OnGetProgressionComplete
   _eh_vector_vbase_constructor_iterator_
             (local_dbf8,0x228,100,bdAchievementState::bdAchievementState,
              bdAchievementState::_vbase_destructor_);
-  local_458 = s_instance.m_progressionState[(int)LVar11].m_states.m_size;
-  uVar27 = uVar22;
+  local_458 = s_instance.m_progressionState[(int)LVar9].m_states.m_size;
+  uVar23 = uVar19;
   if (local_458 != 0) {
     do {
-      lVar23 = uVar27 * 0x228;
+      lVar20 = uVar23 * 0x228;
       bdReferencable::operator=
                 ((bdReferencable *)
-                 (local_dbf8 + *(int *)(*(longlong *)(local_dbf8 + lVar23 + 8) + 4) + lVar23 + 8),
+                 (local_dbf8 + *(int *)(*(longlong *)(local_dbf8 + lVar20 + 8) + 4) + lVar20 + 8),
                  (bdReferencable *)
-                 ((longlong)pbVar28 +
-                 (longlong)*(int *)(*(longlong *)((longlong)pbVar28 + lVar23 + 0x18) + 4) +
-                 lVar23 + 0x18));
-      auStack_dbe8[uVar27 * 0x45] = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x20);
-      uVar5 = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x30);
-      uVar6 = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x38);
-      uVar7 = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x40);
-      auStack_dbe8[uVar27 * 0x45 + 1] = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x28);
-      auStack_dbe8[uVar27 * 0x45 + 2] = uVar5;
-      auStack_dbe8[uVar27 * 0x45 + 3] = uVar6;
-      auStack_dbe8[uVar27 * 0x45 + 4] = uVar7;
-      uVar5 = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x50);
-      uVar6 = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x58);
-      uVar7 = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x60);
-      auStack_dbe8[uVar27 * 0x45 + 5] = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x48);
-      auStack_dbe8[uVar27 * 0x45 + 6] = uVar5;
-      auStack_dbe8[uVar27 * 0x45 + 7] = uVar6;
-      auStack_dbe8[uVar27 * 0x45 + 8] = uVar7;
-      uVar5 = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x70);
-      uVar6 = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x78);
-      uVar7 = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x80);
-      auStack_dbe8[uVar27 * 0x45 + 9] = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0x68);
-      auStack_dbe8[uVar27 * 0x45 + 10] = uVar5;
-      auStack_dbe8[uVar27 * 0x45 + 0xb] = uVar6;
-      auStack_dbe8[uVar27 * 0x45 + 0xc] = uVar7;
-      (&uStack_db80)[uVar27 * 0x8a] = *(undefined4 *)((longlong)pbVar28 + lVar23 + 0x88);
-      auStack_db7c[lVar23] = *(undefined1 *)((longlong)pbVar28 + lVar23 + 0x8c);
-      *(undefined2 *)(auStack_db7c + lVar23 + 2) =
-           *(undefined2 *)((longlong)pbVar28 + lVar23 + 0x8e);
-      *(undefined4 *)(auStack_db7c + lVar23 + 4) =
-           *(undefined4 *)((longlong)pbVar28 + lVar23 + 0x90);
-      auStack_db78[uVar27 * 0x8a + 1] = *(undefined4 *)((longlong)pbVar28 + lVar23 + 0x94);
-      auStack_db78[uVar27 * 0x8a + 2] = *(undefined4 *)((longlong)pbVar28 + lVar23 + 0x98);
-      auStack_db68[uVar27 * 0x45] = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0xa0);
-      auStack_db68[uVar27 * 0x45 + 1] = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0xa8);
-      auStack_db68[uVar27 * 0x45 + 2] = *(undefined8 *)((longlong)pbVar28 + lVar23 + 0xb0);
-      auStack_db50[uVar27 * 0x8a] = *(undefined4 *)((longlong)pbVar28 + lVar23 + 0xb8);
-      pbVar1 = (bdStructFixedSizeArray<bdAchievementProgress,4> *)
-               ((longlong)pbVar28 + lVar23 + 0xc0);
-      if ((bdStructFixedSizeArray<bdAchievementProgress,4> *)((longlong)abStack_db48 + lVar23) !=
-          pbVar1) {
+                 ((longlong)__formal_00 +
+                 (longlong)*(int *)(*(longlong *)((longlong)__formal_00 + lVar20 + 0x18) + 4) +
+                 lVar20 + 0x18));
+      auStack_dbe8[uVar23 * 0x45] = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x20);
+      uVar3 = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x30);
+      uVar4 = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x38);
+      uVar5 = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x40);
+      auStack_dbe8[uVar23 * 0x45 + 1] = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x28);
+      auStack_dbe8[uVar23 * 0x45 + 2] = uVar3;
+      auStack_dbe8[uVar23 * 0x45 + 3] = uVar4;
+      auStack_dbe8[uVar23 * 0x45 + 4] = uVar5;
+      uVar3 = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x50);
+      uVar4 = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x58);
+      uVar5 = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x60);
+      auStack_dbe8[uVar23 * 0x45 + 5] = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x48);
+      auStack_dbe8[uVar23 * 0x45 + 6] = uVar3;
+      auStack_dbe8[uVar23 * 0x45 + 7] = uVar4;
+      auStack_dbe8[uVar23 * 0x45 + 8] = uVar5;
+      uVar3 = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x70);
+      uVar4 = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x78);
+      uVar5 = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x80);
+      auStack_dbe8[uVar23 * 0x45 + 9] = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0x68);
+      auStack_dbe8[uVar23 * 0x45 + 10] = uVar3;
+      auStack_dbe8[uVar23 * 0x45 + 0xb] = uVar4;
+      auStack_dbe8[uVar23 * 0x45 + 0xc] = uVar5;
+      (&uStack_db80)[uVar23 * 0x8a] = *(undefined4 *)((longlong)__formal_00 + lVar20 + 0x88);
+      auStack_db7c[lVar20] = *(undefined1 *)((longlong)__formal_00 + lVar20 + 0x8c);
+      *(undefined2 *)(auStack_db7c + lVar20 + 2) =
+           *(undefined2 *)((longlong)__formal_00 + lVar20 + 0x8e);
+      *(undefined4 *)(auStack_db7c + lVar20 + 4) =
+           *(undefined4 *)((longlong)__formal_00 + lVar20 + 0x90);
+      auStack_db78[uVar23 * 0x8a + 1] = *(undefined4 *)((longlong)__formal_00 + lVar20 + 0x94);
+      auStack_db78[uVar23 * 0x8a + 2] = *(undefined4 *)((longlong)__formal_00 + lVar20 + 0x98);
+      auStack_db68[uVar23 * 0x45] = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0xa0);
+      auStack_db68[uVar23 * 0x45 + 1] = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0xa8);
+      auStack_db68[uVar23 * 0x45 + 2] = *(undefined8 *)((longlong)__formal_00 + lVar20 + 0xb0);
+      auStack_db50[uVar23 * 0x8a] = *(undefined4 *)((longlong)__formal_00 + lVar20 + 0xb8);
+      a = (bdStructFixedSizeArray<bdAchievementProgress,4> *)((longlong)__formal_00 + lVar20 + 0xc0)
+      ;
+      if ((bdStructFixedSizeArray<bdAchievementProgress,4> *)((longlong)abStack_db48 + lVar20) != a)
+      {
         bdStructFixedSizeArray<bdAchievementProgress,4>::copy
                   ((bdStructFixedSizeArray<bdAchievementProgress,4> *)
-                   ((longlong)abStack_db48 + lVar23),pbVar1);
+                   ((longlong)abStack_db48 + lVar20),a);
       }
-      uVar29 = (int)uVar27 + 1;
-      uVar27 = (ulonglong)uVar29;
-    } while (uVar29 < local_458);
+      uVar24 = (int)uVar23 + 1;
+      uVar23 = (ulonglong)uVar24;
+    } while (uVar24 < local_458);
   }
-  pbVar13 = &s_instance.m_progressionState[(int)LVar11].m_nextPageToken;
-  lVar23 = 8;
-  pcVar16 = local_450.m_buffer;
+  pbVar11 = &s_instance.m_progressionState[(int)LVar9].m_nextPageToken;
+  lVar20 = 8;
+  pcVar13 = local_450.m_buffer;
   do {
-    uVar5 = *(undefined8 *)(pbVar13->m_buffer + 8);
-    *(undefined8 *)pcVar16 = *(undefined8 *)pbVar13->m_buffer;
-    *(undefined8 *)(pcVar16 + 8) = uVar5;
-    uVar5 = *(undefined8 *)(pbVar13->m_buffer + 0x18);
-    *(undefined8 *)(pcVar16 + 0x10) = *(undefined8 *)(pbVar13->m_buffer + 0x10);
-    *(undefined8 *)(pcVar16 + 0x18) = uVar5;
-    uVar5 = *(undefined8 *)(pbVar13->m_buffer + 0x28);
-    *(undefined8 *)(pcVar16 + 0x20) = *(undefined8 *)(pbVar13->m_buffer + 0x20);
-    *(undefined8 *)(pcVar16 + 0x28) = uVar5;
-    uVar5 = *(undefined8 *)(pbVar13->m_buffer + 0x38);
-    *(undefined8 *)(pcVar16 + 0x30) = *(undefined8 *)(pbVar13->m_buffer + 0x30);
-    *(undefined8 *)(pcVar16 + 0x38) = uVar5;
-    uVar5 = *(undefined8 *)(pbVar13->m_buffer + 0x48);
-    *(undefined8 *)(pcVar16 + 0x40) = *(undefined8 *)(pbVar13->m_buffer + 0x40);
-    *(undefined8 *)(pcVar16 + 0x48) = uVar5;
-    uVar5 = *(undefined8 *)(pbVar13->m_buffer + 0x58);
-    *(undefined8 *)(pcVar16 + 0x50) = *(undefined8 *)(pbVar13->m_buffer + 0x50);
-    *(undefined8 *)(pcVar16 + 0x58) = uVar5;
-    uVar5 = *(undefined8 *)(pbVar13->m_buffer + 0x68);
-    *(undefined8 *)(pcVar16 + 0x60) = *(undefined8 *)(pbVar13->m_buffer + 0x60);
-    *(undefined8 *)(pcVar16 + 0x68) = uVar5;
-    pcVar2 = pcVar16 + 0x80;
-    uVar5 = *(undefined8 *)(pbVar13->m_buffer + 0x78);
-    *(undefined8 *)(pcVar16 + 0x70) = *(undefined8 *)(pbVar13->m_buffer + 0x70);
-    *(undefined8 *)(pcVar16 + 0x78) = uVar5;
-    pbVar13 = (bdStructFixedSizeString<1024> *)(pbVar13->m_buffer + 0x80);
-    lVar23 = lVar23 + -1;
-    pcVar16 = pcVar2;
-  } while (lVar23 != 0);
-  *pcVar2 = pbVar13->m_buffer[0];
+    uVar3 = *(undefined8 *)(pbVar11->m_buffer + 8);
+    *(undefined8 *)pcVar13 = *(undefined8 *)pbVar11->m_buffer;
+    *(undefined8 *)(pcVar13 + 8) = uVar3;
+    uVar3 = *(undefined8 *)(pbVar11->m_buffer + 0x18);
+    *(undefined8 *)(pcVar13 + 0x10) = *(undefined8 *)(pbVar11->m_buffer + 0x10);
+    *(undefined8 *)(pcVar13 + 0x18) = uVar3;
+    uVar3 = *(undefined8 *)(pbVar11->m_buffer + 0x28);
+    *(undefined8 *)(pcVar13 + 0x20) = *(undefined8 *)(pbVar11->m_buffer + 0x20);
+    *(undefined8 *)(pcVar13 + 0x28) = uVar3;
+    uVar3 = *(undefined8 *)(pbVar11->m_buffer + 0x38);
+    *(undefined8 *)(pcVar13 + 0x30) = *(undefined8 *)(pbVar11->m_buffer + 0x30);
+    *(undefined8 *)(pcVar13 + 0x38) = uVar3;
+    uVar3 = *(undefined8 *)(pbVar11->m_buffer + 0x48);
+    *(undefined8 *)(pcVar13 + 0x40) = *(undefined8 *)(pbVar11->m_buffer + 0x40);
+    *(undefined8 *)(pcVar13 + 0x48) = uVar3;
+    uVar3 = *(undefined8 *)(pbVar11->m_buffer + 0x58);
+    *(undefined8 *)(pcVar13 + 0x50) = *(undefined8 *)(pbVar11->m_buffer + 0x50);
+    *(undefined8 *)(pcVar13 + 0x58) = uVar3;
+    uVar3 = *(undefined8 *)(pbVar11->m_buffer + 0x68);
+    *(undefined8 *)(pcVar13 + 0x60) = *(undefined8 *)(pbVar11->m_buffer + 0x60);
+    *(undefined8 *)(pcVar13 + 0x68) = uVar3;
+    pcVar1 = pcVar13 + 0x80;
+    uVar3 = *(undefined8 *)(pbVar11->m_buffer + 0x78);
+    *(undefined8 *)(pcVar13 + 0x70) = *(undefined8 *)(pbVar11->m_buffer + 0x70);
+    *(undefined8 *)(pcVar13 + 0x78) = uVar3;
+    pbVar11 = (bdStructFixedSizeString<1024> *)(pbVar11->m_buffer + 0x80);
+    lVar20 = lVar20 + -1;
+    pcVar13 = pcVar1;
+  } while (lVar20 != 0);
+  *pcVar1 = pbVar11->m_buffer[0];
   Com_Printf(0x19,"getAchievementStates complete, updating player progression for controller %d.\n")
   ;
-  uVar29 = bdGetAchievementStatesResponse::getNumStates
+  uVar24 = bdGetAchievementStatesResponse::getNumStates
                      ((bdGetAchievementStatesResponse *)local_dc08);
-  uVar27 = uVar22;
-  if (uVar29 != 0) {
+  uVar23 = uVar19;
+  if (uVar24 != 0) {
     do {
-      pbVar14 = bdGetAchievementStatesResponse::getState
-                          ((bdGetAchievementStatesResponse *)local_dc08,(uint)uVar27);
+      __formal = bdGetAchievementStatesResponse::getState
+                           ((bdGetAchievementStatesResponse *)local_dc08,(uint)uVar23);
       local_de30 = &bdAchievementState::_vbtable_;
       bdReferencable::bdReferencable
                 (&local_dc20,
                  (bdReferencable *)
-                 ((pbVar14->m_name).m_buffer +
-                 (longlong)*(int *)(*(longlong *)&pbVar14->field_0x8 + 4) + -0x10));
+                 ((__formal->m_name).m_buffer +
+                 (longlong)*(int *)(*(longlong *)&__formal->field_0x8 + 4) + -0x10));
       bdStructBufferSerializable::bdStructBufferSerializable
-                ((bdStructBufferSerializable *)local_de38,(bdStructBufferSerializable *)pbVar14);
+                ((bdStructBufferSerializable *)local_de38,(bdStructBufferSerializable *)__formal);
       local_de38 = (undefined1  [8])&bdAchievementState::_vftable__for__bdStructBufferSerializable__
       ;
       *(undefined ***)((longlong)&local_de30 + (longlong)*(int *)(local_de30 + 4)) =
            &bdAchievementState::_vftable__for__bdReferencable__;
-      local_de28._0_8_ = pbVar14->m_id;
-      local_de28._8_8_ = *(undefined8 *)(pbVar14->m_name).m_buffer;
-      acStack_de18 = *(char (*) [8])((pbVar14->m_name).m_buffer + 8);
-      acStack_de10 = *(char (*) [8])((pbVar14->m_name).m_buffer + 0x10);
-      acStack_de08 = *(char (*) [8])((pbVar14->m_name).m_buffer + 0x18);
-      local_de00 = *(char (*) [8])((pbVar14->m_name).m_buffer + 0x20);
-      acStack_ddf8 = *(char (*) [8])((pbVar14->m_name).m_buffer + 0x28);
-      acStack_ddf0 = *(char (*) [8])((pbVar14->m_name).m_buffer + 0x30);
-      acStack_dde8 = *(char (*) [8])((pbVar14->m_name).m_buffer + 0x38);
-      local_dde0 = *(char (*) [8])((pbVar14->m_name).m_buffer + 0x40);
-      acStack_ddd8 = *(char (*) [8])((pbVar14->m_name).m_buffer + 0x48);
-      acStack_ddd0 = *(char (*) [8])((pbVar14->m_name).m_buffer + 0x50);
-      acStack_ddc8 = *(char (*) [8])((pbVar14->m_name).m_buffer + 0x58);
-      local_ddc0 = *(char (*) [4])((pbVar14->m_name).m_buffer + 0x60);
-      local_ddbc = (pbVar14->m_name).m_buffer[100];
-      local_ddba = pbVar14->m_kind;
-      local_ddb8 = pbVar14->m_progress;
-      local_ddb4 = pbVar14->m_progressTarget;
-      local_ddb0 = pbVar14->m_status;
-      local_dda8 = pbVar14->m_completionTimestamp;
-      local_dda0 = pbVar14->m_activationTimestamp;
-      local_dd98 = pbVar14->m_expirationTimestamp;
-      local_dd90 = pbVar14->m_completionCount;
+      local_de28._0_8_ = __formal->m_id;
+      local_de28._8_8_ = *(undefined8 *)(__formal->m_name).m_buffer;
+      acStack_de18 = *(char (*) [8])((__formal->m_name).m_buffer + 8);
+      acStack_de10 = *(char (*) [8])((__formal->m_name).m_buffer + 0x10);
+      acStack_de08 = *(char (*) [8])((__formal->m_name).m_buffer + 0x18);
+      local_de00 = *(char (*) [8])((__formal->m_name).m_buffer + 0x20);
+      acStack_ddf8 = *(char (*) [8])((__formal->m_name).m_buffer + 0x28);
+      acStack_ddf0 = *(char (*) [8])((__formal->m_name).m_buffer + 0x30);
+      acStack_dde8 = *(char (*) [8])((__formal->m_name).m_buffer + 0x38);
+      local_dde0 = *(char (*) [8])((__formal->m_name).m_buffer + 0x40);
+      acStack_ddd8 = *(char (*) [8])((__formal->m_name).m_buffer + 0x48);
+      acStack_ddd0 = *(char (*) [8])((__formal->m_name).m_buffer + 0x50);
+      acStack_ddc8 = *(char (*) [8])((__formal->m_name).m_buffer + 0x58);
+      local_ddc0 = *(char (*) [4])((__formal->m_name).m_buffer + 0x60);
+      local_ddbc = (__formal->m_name).m_buffer[100];
+      local_ddba = __formal->m_kind;
+      local_ddb8 = __formal->m_progress;
+      local_ddb4 = __formal->m_progressTarget;
+      local_ddb0 = __formal->m_status;
+      local_dda8 = __formal->m_completionTimestamp;
+      local_dda0 = __formal->m_activationTimestamp;
+      local_dd98 = __formal->m_expirationTimestamp;
+      local_dd90 = __formal->m_completionCount;
       _eh_vector_vbase_constructor_iterator_
                 (&local_dd88,0x58,4,bdAchievementProgress::bdAchievementProgress,
                  bdAchievementProgress::_vbase_destructor_);
       local_dd88.m_size = 0;
-      bdStructFixedSizeArray<bdAchievementProgress,4>::copy(&local_dd88,&pbVar14->m_multiProgress);
-      uVar10 = bdAchievementState::getKind((bdAchievementState *)local_de38);
-      uVar29 = (uint)uVar10;
-      if ((uVar10 == 0) || (uVar10 == 6)) {
-        pOVar19 = OnlineProgression::GetInstance();
-        OnlineProgression::OnGetProgressionComplete(pOVar19,iVar3,(bdAchievementState *)local_de38);
+      bdStructFixedSizeArray<bdAchievementProgress,4>::copy(&local_dd88,&__formal->m_multiProgress);
+      uVar8 = bdAchievementState::getKind((bdAchievementState *)local_de38);
+      uVar24 = (uint)uVar8;
+      if ((uVar8 == 0) || (uVar8 == 6)) {
+        pOVar16 = OnlineProgression::GetInstance();
+        OnlineProgression::OnGetProgressionComplete
+                  (pOVar16,controllerIndex,(bdAchievementState *)local_de38);
       }
-      else if ((uVar10 < 0x20) && ((0x82010020U >> (uVar29 & 0x1f) & 1) != 0)) {
-        pOVar15 = Online_GunSmith::GetInstance();
-        Online_GunSmith::AddProgression(pOVar15,iVar3,uVar29,(bdAchievementState *)local_de38);
+      else if ((uVar8 < 0x20) && ((0x82010020U >> (uVar24 & 0x1f) & 1) != 0)) {
+        pOVar12 = Online_GunSmith::GetInstance();
+        Online_GunSmith::AddProgression
+                  (pOVar12,controllerIndex,uVar24,(bdAchievementState *)local_de38);
       }
-      else if (uVar10 == 8) {
+      else if (uVar8 == 8) {
         this = OnlineOperatorChallenges::GetInstance();
-        OnlineOperatorChallenges::AddUnlock(this,iVar3,(bdAchievementState *)local_de38);
+        OnlineOperatorChallenges::AddUnlock(this,controllerIndex,(bdAchievementState *)local_de38);
       }
-      else if (uVar10 == 10) {
+      else if (uVar8 == 10) {
         this_00 = OnlineCommunityChallenges::GetInstance();
-        OnlineCommunityChallenges::AddProgression(this_00,iVar3,(bdAchievementState *)local_de38);
+        OnlineCommunityChallenges::AddProgression
+                  (this_00,controllerIndex,(bdAchievementState *)local_de38);
       }
-      else if ((uVar10 < 0x1f) && ((0x4c001800U >> (uVar29 & 0x1f) & 1) != 0)) {
-        pOVar18 = OnlineScheduledChallenges::GetInstance();
-        OnlineScheduledChallenges::AddProgression(pOVar18,iVar3,(bdAchievementState *)local_de38);
+      else if ((uVar8 < 0x1f) && ((0x4c001800U >> (uVar24 & 0x1f) & 1) != 0)) {
+        pOVar15 = OnlineScheduledChallenges::GetInstance();
+        OnlineScheduledChallenges::AddProgression
+                  (pOVar15,controllerIndex,(bdAchievementState *)local_de38);
       }
-      else if (uVar10 == 0xf) {
-        pOVar17 = OnlineQuests::GetInstance();
-        OnlineQuests::AddProgression(pOVar17,iVar3,(bdAchievementState *)local_de38);
+      else if (uVar8 == 0xf) {
+        pOVar14 = OnlineQuests::GetInstance();
+        OnlineQuests::AddProgression(pOVar14,controllerIndex,(bdAchievementState *)local_de38);
       }
-      else if (uVar10 == 0xd) {
+      else if (uVar8 == 0xd) {
         this_01 = OnlineTrials::GetInstance();
-        OnlineTrials::AddProgression(this_01,iVar3,(bdAchievementState *)local_de38);
+        OnlineTrials::AddProgression(this_01,controllerIndex,(bdAchievementState *)local_de38);
       }
-      else if (uVar10 == 0x14) {
+      else if (uVar8 == 0x14) {
         this_02 = OnlineBattlepass::GetInstance();
-        OnlineBattlepass::AddProgression(this_02,iVar3,(bdAchievementState *)local_de38);
+        OnlineBattlepass::AddProgression(this_02,controllerIndex,(bdAchievementState *)local_de38);
       }
-      else if (uVar10 == 0x20) {
+      else if (uVar8 == 0x20) {
         this_03 = OnlineStickerBookChallenges::GetInstance();
-        OnlineStickerBookChallenges::AddProgression(this_03,iVar3,(bdAchievementState *)local_de38);
+        OnlineStickerBookChallenges::AddProgression
+                  (this_03,controllerIndex,(bdAchievementState *)local_de38);
       }
-      else if (uVar10 == 0x22) {
+      else if (uVar8 == 0x22) {
         this_04 = OnlineMiscChallenges::GetInstance();
-        OnlineMiscChallenges::AddProgression(this_04,iVar3,(bdAchievementState *)local_de38);
+        OnlineMiscChallenges::AddProgression
+                  (this_04,controllerIndex,(bdAchievementState *)local_de38);
       }
       _eh_vector_destructor_iterator_(&local_dd88,0x58,4,bdAchievementProgress::_vbase_destructor_);
       bdStructFixedSizeString<100>::~bdStructFixedSizeString<100>
@@ -3419,91 +3427,91 @@ OnlineChallengesManager::OnGetProgressionComplete
       bdStructBufferSerializable::~bdStructBufferSerializable
                 ((bdStructBufferSerializable *)local_de28);
       bdReferencable::~bdReferencable(&local_dc20);
-      uVar26 = (uint)uVar27 + 1;
-      uVar29 = bdGetAchievementStatesResponse::getNumStates
+      uVar22 = (uint)uVar23 + 1;
+      uVar24 = bdGetAchievementStatesResponse::getNumStates
                          ((bdGetAchievementStatesResponse *)local_dc08);
-      uVar27 = (ulonglong)uVar26;
-    } while (uVar26 < uVar29);
+      uVar23 = (ulonglong)uVar22;
+    } while (uVar22 < uVar24);
   }
-  uVar29 = bdGetAchievementStatesResponse::getNumStates
+  uVar24 = bdGetAchievementStatesResponse::getNumStates
                      ((bdGetAchievementStatesResponse *)local_dc08);
-  if (uVar29 == 100) {
-    pcVar16 = bdGetAchievementStatesResponse::getNextPageToken
+  if (uVar24 == 100) {
+    pcVar13 = bdGetAchievementStatesResponse::getNextPageToken
                         ((bdGetAchievementStatesResponse *)local_dc08);
-    lVar23 = -1;
+    lVar20 = -1;
     do {
-      lVar23 = lVar23 + 1;
-    } while (pcVar16[lVar23] != '\0');
-    if ((int)lVar23 == 0) goto LAB_140bb2e4d;
-    pcVar16 = bdGetAchievementStatesResponse::getNextPageToken
+      lVar20 = lVar20 + 1;
+    } while (pcVar13[lVar20] != '\0');
+    if ((int)lVar20 == 0) goto LAB_140bb2e4d;
+    pcVar13 = bdGetAchievementStatesResponse::getNextPageToken
                         ((bdGetAchievementStatesResponse *)local_dc08);
-    FetchProgressionState(&s_instance,iVar3,pcVar16);
+    FetchProgressionState(&s_instance,controllerIndex,pcVar13);
   }
   else {
 LAB_140bb2e4d:
-    if (s_instance.m_aeFetchTypeState[lVar25] == PROGRESS_AND_FINISHED) {
-      s_instance.m_aeFetchTypeState[lVar25] = INACTIVE;
-      FetchProgressionState(&s_instance,iVar3,"");
+    if (s_instance.m_aeFetchTypeState[value] == PROGRESS_AND_FINISHED) {
+      s_instance.m_aeFetchTypeState[value] = INACTIVE;
+      FetchProgressionState(&s_instance,controllerIndex,"");
       bdStructFixedSizeString<1024>::~bdStructFixedSizeString<1024>(&local_450);
       _eh_vector_destructor_iterator_(local_dbf8,0x228,100,bdAchievementState::_vbase_destructor_);
       goto LAB_140bb30ac;
     }
-    pOVar17 = OnlineQuests::GetInstance();
-    OnlineQuests::NeedToCheckandActivate(pOVar17,iVar3);
-    pOVar18 = OnlineScheduledChallenges::GetInstance();
-    OnlineScheduledChallenges::Finalise(pOVar18,iVar3);
-    s_instance.m_aeFetchState[lVar25] = COMPLETE;
-    s_instance.m_aeInitialFetch[lVar25] = true;
-    pdVar8 = DVARINT_online_challenge_min_get_state_time;
+    pOVar14 = OnlineQuests::GetInstance();
+    OnlineQuests::NeedToCheckandActivate(pOVar14,controllerIndex);
+    pOVar15 = OnlineScheduledChallenges::GetInstance();
+    OnlineScheduledChallenges::Finalise(pOVar15,controllerIndex);
+    s_instance.m_aeFetchState[value] = COMPLETE;
+    s_instance.m_aeInitialFetch[value] = true;
+    pdVar6 = DVARINT_online_challenge_min_get_state_time;
     if (DVARINT_online_challenge_min_get_state_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_online_challenge_min_get_state_time);
-    iVar4 = (pdVar8->current).integer;
-    iVar12 = Sys_Milliseconds();
-    s_instance.m_nextGetStateTime[lVar25] = iVar12 + iVar4;
-    bVar9 = LUI_BeginEvent(LOCAL_CLIENT_0,"challenges_updated",LUI_luaVM);
-    if (bVar9) {
+    iVar2 = (pdVar6->current).integer;
+    iVar10 = Sys_Milliseconds();
+    s_instance.m_nextGetStateTime[value] = iVar10 + iVar2;
+    bVar7 = LUI_BeginEvent(LOCAL_CLIENT_0,"challenges_updated",LUI_luaVM);
+    if (bVar7) {
       LUI_SetTableBool("immediate",true,LUI_luaVM);
-      LUI_SetTableInt("controller",lVar25,LUI_luaVM);
+      LUI_SetTableInt("controller",value,LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
     }
-    pdVar8 = DVARBOOL_online_challenge_update_player_data_once_when_done;
+    pdVar6 = DVARBOOL_online_challenge_update_player_data_once_when_done;
     if (DVARBOOL_online_challenge_update_player_data_once_when_done == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_update_player_data_once_when_done);
-    if ((pdVar8->current).enabled != false) {
-      pOVar19 = OnlineProgression::GetInstance();
-      OnlineProgression::UpdatePlayerStats(pOVar19,iVar3);
-      pOVar15 = Online_GunSmith::GetInstance();
-      pGVar20 = Online_GunSmith::GetWeapons(pOVar15,iVar3);
-      if (0 < pGVar20->total_weapons) {
-        puVar24 = &pGVar20->weapons[0].xp;
+    if ((pdVar6->current).enabled != false) {
+      pOVar16 = OnlineProgression::GetInstance();
+      OnlineProgression::UpdatePlayerStats(pOVar16,controllerIndex);
+      pOVar12 = Online_GunSmith::GetInstance();
+      pGVar17 = Online_GunSmith::GetWeapons(pOVar12,controllerIndex);
+      if (0 < pGVar17->total_weapons) {
+        puVar21 = &pGVar17->weapons[0].xp;
         do {
-          if (*puVar24 != 0) {
-            pOVar15 = Online_GunSmith::GetInstance();
-            Online_GunSmith::UpdateWeaponStats(pOVar15,iVar3,(int)uVar22);
+          if (*puVar21 != 0) {
+            pOVar12 = Online_GunSmith::GetInstance();
+            Online_GunSmith::UpdateWeaponStats(pOVar12,controllerIndex,(int)uVar19);
           }
-          uVar29 = (int)uVar22 + 1;
-          uVar22 = (ulonglong)uVar29;
-          puVar24 = puVar24 + 4;
-        } while ((int)uVar29 < pGVar20->total_weapons);
+          uVar24 = (int)uVar19 + 1;
+          uVar19 = (ulonglong)uVar24;
+          puVar21 = puVar21 + 4;
+        } while ((int)uVar24 < pGVar17->total_weapons);
       }
     }
   }
-  pvVar21 = memchr(&local_450,0,0x401);
-  if (pvVar21 == (void *)0x0) {
-    uVar22 = 0x401;
+  pvVar18 = memchr(&local_450,0,0x401);
+  if (pvVar18 == (void *)0x0) {
+    uVar19 = 0x401;
   }
   else {
-    uVar22 = (longlong)pvVar21 - (longlong)&local_450;
+    uVar19 = (longlong)pvVar18 - (longlong)&local_450;
   }
-  bdHandleAssert(uVar22 < 0x401,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+  bdHandleAssert(uVar19 < 0x401,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                  ,"bdStructFixedSizeString<1024>::~bdStructFixedSizeString",0x1f,
                  "Buffer overrun detected");
@@ -3524,7 +3532,7 @@ LAB_140bb30ac:
 
 void __thiscall
 OnlineChallengesManager::FetchProgressionState
-          (OnlineChallengesManager *this,int param_1,char *param_2)
+          (OnlineChallengesManager *this,int controllerIndex,char *nextPageToken)
 
 {
   longlong *plVar1;
@@ -3564,22 +3572,22 @@ OnlineChallengesManager::FetchProgressionState
   local_6f8._4_1_ = -1;
   local_6f8._5_3_ = 0xffffff;
   local_48 = __security_cookie ^ (ulonglong)auStackY_788;
-  bVar5 = Live_UserIsGuest(param_1);
+  bVar5 = Live_UserIsGuest(controllerIndex);
   if (bVar5) {
     return;
   }
   pDVar7 = DWServicesAccess::GetInstance();
-  bVar5 = DWServicesAccess::isReady(pDVar7,param_1);
+  bVar5 = DWServicesAccess::isReady(pDVar7,controllerIndex);
   if (!bVar5) {
     return;
   }
-  LVar6 = CL_Mgr_GetClientFromController(param_1);
+  LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
   pDVar7 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar7);
-  pcVar8 = va("%u");
+  pcVar8 = ::va("%u");
   bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
-            ((bdGetAchievementStatesRequest *)local_6e8,pcVar8,100,param_2);
-  if (this->m_aeFetchTypeState[param_1] == PROGRESS_AND_FINISHED) {
+            ((bdGetAchievementStatesRequest *)local_6e8,pcVar8,100,nextPageToken);
+  if (this->m_aeFetchTypeState[controllerIndex] == PROGRESS_AND_FINISHED) {
     bdGetAchievementStatesRequest::addKind((bdGetAchievementStatesRequest *)local_6e8,0);
     bdGetAchievementStatesRequest::addKind((bdGetAchievementStatesRequest *)local_6e8,5);
     bdGetAchievementStatesRequest::addKind((bdGetAchievementStatesRequest *)local_6e8,6);
@@ -3607,7 +3615,7 @@ OnlineChallengesManager::FetchProgressionState
     ;
   }
   else {
-    if (this->m_aeFetchTypeState[param_1] != INACTIVE) {
+    if (this->m_aeFetchTypeState[controllerIndex] != INACTIVE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",0x380
                          ,ASSERT_TYPE_ASSERT,"","Illegal OnlineChallengeFetchTypeState");
@@ -3617,7 +3625,7 @@ OnlineChallengesManager::FetchProgressionState
     bdGetAchievementStatesRequest::addKind((bdGetAchievementStatesRequest *)local_6e8,0x1f);
     bdGetAchievementStatesRequest::addStatus((bdGetAchievementStatesRequest *)local_6e8,INACTIVE);
   }
-  this->m_aeFetchState[param_1] = FETCHING;
+  this->m_aeFetchState[controllerIndex] = FETCHING;
   local_758._24_8_ = (IAsyncInfo *)0x0;
   local_758._0_4_ = -1;
   local_758._4_4_ = -1;
@@ -3632,7 +3640,7 @@ OnlineChallengesManager::FetchProgressionState
   local_710.m_task = (GenericTask *)0x0;
   bdGetAchievementStatesResponse::reset(this->m_progressionState + (int)LVar6);
   pDVar7 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,param_1);
+  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,controllerIndex);
   bVar9 = DWAchievementEngine::getAchievementStates
                     (this_00,(bdGetAchievementStatesRequest *)&local_718,
                      (bdGetAchievementStatesResponse *)local_6e8);
@@ -3669,7 +3677,7 @@ OnlineChallengesManager::FetchProgressionState
     pcVar8 = "getAchievementStates() -  failed for controllerIndex %d\n";
   }
   else {
-    local_758._0_4_ = param_1;
+    local_758._0_4_ = controllerIndex;
     local_730 = OnGetProgressionComplete;
     this_01 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_758,&local_710);
@@ -3681,8 +3689,8 @@ OnlineChallengesManager::FetchProgressionState
     pcVar8 = "getAchievementStates() - CreateTask failed for controllerIndex %d!\n";
   }
   Com_PrintError(0x19,pcVar8);
-  this->m_aeFetchState[param_1] = FAILED;
-  Online_Retry::SetNextRetry(this->m_getStateRetry + param_1);
+  this->m_aeFetchState[controllerIndex] = FAILED;
+  Online_Retry::SetNextRetry(this->m_getStateRetry + controllerIndex);
 LAB_140bb06c7:
   local_730 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_728 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -3737,139 +3745,138 @@ OnlineChallengesManager::GetProgressionState
           int param_1)
 
 {
-  bdStructFixedSizeArray<bdAchievementState,100> *pbVar1;
-  bdStructFixedSizeArray<bdAchievementProgress,4> *pbVar2;
+  bdStructFixedSizeArray<bdAchievementState,100> *ptr;
+  bdStructFixedSizeArray<bdAchievementProgress,4> *a;
   bdStructFixedSizeArray<bdAchievementProgress,4> *this_00;
-  bdStructBufferSerializable *pbVar3;
-  uint uVar4;
-  undefined8 uVar5;
-  undefined8 uVar6;
-  undefined8 uVar7;
+  bdStructBufferSerializable *__formal;
+  uint uVar1;
+  undefined8 uVar2;
+  undefined8 uVar3;
+  undefined8 uVar4;
+  char *pcVar5;
+  LocalClientNum_t LVar6;
+  ulonglong uVar7;
   char *pcVar8;
-  LocalClientNum_t LVar9;
-  ulonglong uVar10;
-  char *pcVar11;
-  longlong lVar12;
-  bdStructFixedSizeString<1024> *pbVar13;
-  uint uVar14;
+  longlong lVar9;
+  bdStructFixedSizeString<1024> *pbVar10;
+  uint uVar11;
   
-  uVar14 = 0;
-  LVar9 = CL_Mgr_GetClientFromController(param_1);
-  pbVar3 = (bdStructBufferSerializable *)(this->m_progressionState + (int)LVar9);
+  uVar11 = 0;
+  LVar6 = CL_Mgr_GetClientFromController(param_1);
+  __formal = (bdStructBufferSerializable *)(this->m_progressionState + (int)LVar6);
   *(undefined1 **)&__return_storage_ptr__->field_0x8 = &bdGetAchievementStatesResponse::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&__return_storage_ptr__->field_0xdbc0,
-             (bdReferencable *)(&pbVar3->field_0x8 + *(int *)(*(longlong *)&pbVar3->field_0x8 + 4)))
-  ;
+             (bdReferencable *)
+             (&__formal->field_0x8 + *(int *)(*(longlong *)&__formal->field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)__return_storage_ptr__,pbVar3);
+            ((bdStructBufferSerializable *)__return_storage_ptr__,__formal);
   *(undefined ***)__return_storage_ptr__ =
        &bdGetAchievementStatesResponse::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    ((__return_storage_ptr__->m_states).m_elements[0].m_name.m_buffer +
    (longlong)*(int *)(*(longlong *)&__return_storage_ptr__->field_0x8 + 4) + -0x20) =
        &bdGetAchievementStatesResponse::_vftable__for__bdReferencable__;
-  pbVar1 = &__return_storage_ptr__->m_states;
+  ptr = &__return_storage_ptr__->m_states;
   _eh_vector_vbase_constructor_iterator_
-            (pbVar1,0x228,100,bdAchievementState::bdAchievementState,
+            (ptr,0x228,100,bdAchievementState::bdAchievementState,
              bdAchievementState::_vbase_destructor_);
   (__return_storage_ptr__->m_states).m_size = 0;
-  uVar4 = *(uint *)&pbVar3[0x6bd].field_0x10;
-  (__return_storage_ptr__->m_states).m_size = uVar4;
-  if (uVar4 != 0) {
+  uVar1 = *(uint *)&__formal[0x6bd].field_0x10;
+  (__return_storage_ptr__->m_states).m_size = uVar1;
+  if (uVar1 != 0) {
     do {
-      uVar10 = (ulonglong)uVar14;
-      lVar12 = uVar10 * 0x228;
+      uVar7 = (ulonglong)uVar11;
+      lVar9 = uVar7 * 0x228;
       bdReferencable::operator=
                 ((bdReferencable *)
-                 (pbVar1->m_elements[uVar10].m_name.m_buffer +
-                 (longlong)*(int *)(*(longlong *)&pbVar1->m_elements[uVar10].field_0x8 + 4) + -0x10)
-                 ,(bdReferencable *)
-                  ((longlong)pbVar3 +
-                  (longlong)*(int *)(*(longlong *)((longlong)pbVar3 + lVar12 + 0x18) + 4) +
-                  lVar12 + 0x18));
-      pbVar1->m_elements[uVar10].m_id = *(ulong64 *)((longlong)pbVar3 + lVar12 + 0x20);
-      uVar5 = *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x30);
-      uVar6 = *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x38);
-      uVar7 = *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x40);
-      *(undefined8 *)pbVar1->m_elements[uVar10].m_name.m_buffer =
-           *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x28);
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 8) = uVar5;
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x10) = uVar6;
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x18) = uVar7;
-      uVar5 = *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x50);
-      uVar6 = *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x58);
-      uVar7 = *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x60);
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x20) =
-           *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x48);
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x28) = uVar5;
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x30) = uVar6;
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x38) = uVar7;
-      uVar5 = *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x70);
-      uVar6 = *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x78);
-      uVar7 = *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x80);
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x40) =
-           *(undefined8 *)((longlong)pbVar3 + lVar12 + 0x68);
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x48) = uVar5;
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x50) = uVar6;
-      *(undefined8 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x58) = uVar7;
-      *(undefined4 *)(pbVar1->m_elements[uVar10].m_name.m_buffer + 0x60) =
-           *(undefined4 *)((longlong)pbVar3 + lVar12 + 0x88);
-      pbVar1->m_elements[uVar10].m_name.m_buffer[100] = *(char *)((longlong)pbVar3 + lVar12 + 0x8c);
-      pbVar1->m_elements[uVar10].m_kind = *(ushort *)((longlong)pbVar3 + lVar12 + 0x8e);
-      pbVar1->m_elements[uVar10].m_progress = *(uint *)((longlong)pbVar3 + lVar12 + 0x90);
-      pbVar1->m_elements[uVar10].m_progressTarget = *(uint *)((longlong)pbVar3 + lVar12 + 0x94);
-      pbVar1->m_elements[uVar10].m_status = *(Enum *)((longlong)pbVar3 + lVar12 + 0x98);
-      pbVar1->m_elements[uVar10].m_completionTimestamp =
-           *(ulong64 *)((longlong)pbVar3 + lVar12 + 0xa0);
-      pbVar1->m_elements[uVar10].m_activationTimestamp =
-           *(ulong64 *)((longlong)pbVar3 + lVar12 + 0xa8);
-      pbVar1->m_elements[uVar10].m_expirationTimestamp =
-           *(ulong64 *)((longlong)pbVar3 + lVar12 + 0xb0);
-      pbVar1->m_elements[uVar10].m_completionCount = *(uint *)((longlong)pbVar3 + lVar12 + 0xb8);
-      pbVar2 = (bdStructFixedSizeArray<bdAchievementProgress,4> *)((longlong)pbVar3 + lVar12 + 0xc0)
+                 (ptr->m_elements[uVar7].m_name.m_buffer +
+                 (longlong)*(int *)(*(longlong *)&ptr->m_elements[uVar7].field_0x8 + 4) + -0x10),
+                 (bdReferencable *)
+                 ((longlong)__formal +
+                 (longlong)*(int *)(*(longlong *)((longlong)__formal + lVar9 + 0x18) + 4) +
+                 lVar9 + 0x18));
+      ptr->m_elements[uVar7].m_id = *(ulong64 *)((longlong)__formal + lVar9 + 0x20);
+      uVar2 = *(undefined8 *)((longlong)__formal + lVar9 + 0x30);
+      uVar3 = *(undefined8 *)((longlong)__formal + lVar9 + 0x38);
+      uVar4 = *(undefined8 *)((longlong)__formal + lVar9 + 0x40);
+      *(undefined8 *)ptr->m_elements[uVar7].m_name.m_buffer =
+           *(undefined8 *)((longlong)__formal + lVar9 + 0x28);
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 8) = uVar2;
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x10) = uVar3;
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x18) = uVar4;
+      uVar2 = *(undefined8 *)((longlong)__formal + lVar9 + 0x50);
+      uVar3 = *(undefined8 *)((longlong)__formal + lVar9 + 0x58);
+      uVar4 = *(undefined8 *)((longlong)__formal + lVar9 + 0x60);
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x20) =
+           *(undefined8 *)((longlong)__formal + lVar9 + 0x48);
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x28) = uVar2;
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x30) = uVar3;
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x38) = uVar4;
+      uVar2 = *(undefined8 *)((longlong)__formal + lVar9 + 0x70);
+      uVar3 = *(undefined8 *)((longlong)__formal + lVar9 + 0x78);
+      uVar4 = *(undefined8 *)((longlong)__formal + lVar9 + 0x80);
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x40) =
+           *(undefined8 *)((longlong)__formal + lVar9 + 0x68);
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x48) = uVar2;
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x50) = uVar3;
+      *(undefined8 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x58) = uVar4;
+      *(undefined4 *)(ptr->m_elements[uVar7].m_name.m_buffer + 0x60) =
+           *(undefined4 *)((longlong)__formal + lVar9 + 0x88);
+      ptr->m_elements[uVar7].m_name.m_buffer[100] = *(char *)((longlong)__formal + lVar9 + 0x8c);
+      ptr->m_elements[uVar7].m_kind = *(ushort *)((longlong)__formal + lVar9 + 0x8e);
+      ptr->m_elements[uVar7].m_progress = *(uint *)((longlong)__formal + lVar9 + 0x90);
+      ptr->m_elements[uVar7].m_progressTarget = *(uint *)((longlong)__formal + lVar9 + 0x94);
+      ptr->m_elements[uVar7].m_status = *(Enum *)((longlong)__formal + lVar9 + 0x98);
+      ptr->m_elements[uVar7].m_completionTimestamp = *(ulong64 *)((longlong)__formal + lVar9 + 0xa0)
       ;
-      this_00 = &pbVar1->m_elements[uVar10].m_multiProgress;
-      if (this_00 != pbVar2) {
-        bdStructFixedSizeArray<bdAchievementProgress,4>::copy(this_00,pbVar2);
+      ptr->m_elements[uVar7].m_activationTimestamp = *(ulong64 *)((longlong)__formal + lVar9 + 0xa8)
+      ;
+      ptr->m_elements[uVar7].m_expirationTimestamp = *(ulong64 *)((longlong)__formal + lVar9 + 0xb0)
+      ;
+      ptr->m_elements[uVar7].m_completionCount = *(uint *)((longlong)__formal + lVar9 + 0xb8);
+      a = (bdStructFixedSizeArray<bdAchievementProgress,4> *)((longlong)__formal + lVar9 + 0xc0);
+      this_00 = &ptr->m_elements[uVar7].m_multiProgress;
+      if (this_00 != a) {
+        bdStructFixedSizeArray<bdAchievementProgress,4>::copy(this_00,a);
       }
-      uVar14 = uVar14 + 1;
-    } while (uVar14 < (__return_storage_ptr__->m_states).m_size);
+      uVar11 = uVar11 + 1;
+    } while (uVar11 < (__return_storage_ptr__->m_states).m_size);
   }
-  pcVar11 = &pbVar3[0x6bd].field_0x18;
-  lVar12 = 8;
-  pbVar13 = &__return_storage_ptr__->m_nextPageToken;
+  pcVar8 = &__formal[0x6bd].field_0x18;
+  lVar9 = 8;
+  pbVar10 = &__return_storage_ptr__->m_nextPageToken;
   do {
-    uVar5 = *(undefined8 *)(pcVar11 + 8);
-    *(undefined8 *)pbVar13->m_buffer = *(undefined8 *)pcVar11;
-    *(undefined8 *)(pbVar13->m_buffer + 8) = uVar5;
-    uVar5 = *(undefined8 *)(pcVar11 + 0x18);
-    *(undefined8 *)(pbVar13->m_buffer + 0x10) = *(undefined8 *)(pcVar11 + 0x10);
-    *(undefined8 *)(pbVar13->m_buffer + 0x18) = uVar5;
-    uVar5 = *(undefined8 *)(pcVar11 + 0x28);
-    *(undefined8 *)(pbVar13->m_buffer + 0x20) = *(undefined8 *)(pcVar11 + 0x20);
-    *(undefined8 *)(pbVar13->m_buffer + 0x28) = uVar5;
-    uVar5 = *(undefined8 *)(pcVar11 + 0x38);
-    *(undefined8 *)(pbVar13->m_buffer + 0x30) = *(undefined8 *)(pcVar11 + 0x30);
-    *(undefined8 *)(pbVar13->m_buffer + 0x38) = uVar5;
-    uVar5 = *(undefined8 *)(pcVar11 + 0x48);
-    *(undefined8 *)(pbVar13->m_buffer + 0x40) = *(undefined8 *)(pcVar11 + 0x40);
-    *(undefined8 *)(pbVar13->m_buffer + 0x48) = uVar5;
-    uVar5 = *(undefined8 *)(pcVar11 + 0x58);
-    *(undefined8 *)(pbVar13->m_buffer + 0x50) = *(undefined8 *)(pcVar11 + 0x50);
-    *(undefined8 *)(pbVar13->m_buffer + 0x58) = uVar5;
-    uVar5 = *(undefined8 *)(pcVar11 + 0x68);
-    *(undefined8 *)(pbVar13->m_buffer + 0x60) = *(undefined8 *)(pcVar11 + 0x60);
-    *(undefined8 *)(pbVar13->m_buffer + 0x68) = uVar5;
-    pcVar8 = pbVar13->m_buffer;
-    uVar5 = *(undefined8 *)(pcVar11 + 0x78);
-    *(undefined8 *)(pbVar13->m_buffer + 0x70) = *(undefined8 *)(pcVar11 + 0x70);
-    *(undefined8 *)(pbVar13->m_buffer + 0x78) = uVar5;
-    pcVar11 = pcVar11 + 0x80;
-    lVar12 = lVar12 + -1;
-    pbVar13 = (bdStructFixedSizeString<1024> *)(pcVar8 + 0x80);
-  } while (lVar12 != 0);
-  ((bdStructFixedSizeString<1024> *)(pcVar8 + 0x80))->m_buffer[0] = *pcVar11;
+    uVar2 = *(undefined8 *)(pcVar8 + 8);
+    *(undefined8 *)pbVar10->m_buffer = *(undefined8 *)pcVar8;
+    *(undefined8 *)(pbVar10->m_buffer + 8) = uVar2;
+    uVar2 = *(undefined8 *)(pcVar8 + 0x18);
+    *(undefined8 *)(pbVar10->m_buffer + 0x10) = *(undefined8 *)(pcVar8 + 0x10);
+    *(undefined8 *)(pbVar10->m_buffer + 0x18) = uVar2;
+    uVar2 = *(undefined8 *)(pcVar8 + 0x28);
+    *(undefined8 *)(pbVar10->m_buffer + 0x20) = *(undefined8 *)(pcVar8 + 0x20);
+    *(undefined8 *)(pbVar10->m_buffer + 0x28) = uVar2;
+    uVar2 = *(undefined8 *)(pcVar8 + 0x38);
+    *(undefined8 *)(pbVar10->m_buffer + 0x30) = *(undefined8 *)(pcVar8 + 0x30);
+    *(undefined8 *)(pbVar10->m_buffer + 0x38) = uVar2;
+    uVar2 = *(undefined8 *)(pcVar8 + 0x48);
+    *(undefined8 *)(pbVar10->m_buffer + 0x40) = *(undefined8 *)(pcVar8 + 0x40);
+    *(undefined8 *)(pbVar10->m_buffer + 0x48) = uVar2;
+    uVar2 = *(undefined8 *)(pcVar8 + 0x58);
+    *(undefined8 *)(pbVar10->m_buffer + 0x50) = *(undefined8 *)(pcVar8 + 0x50);
+    *(undefined8 *)(pbVar10->m_buffer + 0x58) = uVar2;
+    uVar2 = *(undefined8 *)(pcVar8 + 0x68);
+    *(undefined8 *)(pbVar10->m_buffer + 0x60) = *(undefined8 *)(pcVar8 + 0x60);
+    *(undefined8 *)(pbVar10->m_buffer + 0x68) = uVar2;
+    pcVar5 = pbVar10->m_buffer;
+    uVar2 = *(undefined8 *)(pcVar8 + 0x78);
+    *(undefined8 *)(pbVar10->m_buffer + 0x70) = *(undefined8 *)(pcVar8 + 0x70);
+    *(undefined8 *)(pbVar10->m_buffer + 0x78) = uVar2;
+    pcVar8 = pcVar8 + 0x80;
+    lVar9 = lVar9 + -1;
+    pbVar10 = (bdStructFixedSizeString<1024> *)(pcVar5 + 0x80);
+  } while (lVar9 != 0);
+  ((bdStructFixedSizeString<1024> *)(pcVar5 + 0x80))->m_buffer[0] = *pcVar8;
   return __return_storage_ptr__;
 }
 
@@ -3878,7 +3885,7 @@ OnlineChallengesManager::GetProgressionState
 // global DVARBOOL_online_challenge_fence_enabled 150a51ec0 HighGlobal dvar_t * (8)
 
 bool __thiscall
-OnlineChallengesManager::ChallengeProgressFetched(OnlineChallengesManager *this,int param_1)
+OnlineChallengesManager::ChallengeProgressFetched(OnlineChallengesManager *this,int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -3891,19 +3898,20 @@ OnlineChallengesManager::ChallengeProgressFetched(OnlineChallengesManager *this,
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_fence_enabled);
   if ((pdVar1->current).enabled != false) {
-    if ((this->m_aeInitialFetch[param_1] == false) && (this->m_aeFetchState[param_1] != COMPLETE)) {
+    if ((this->m_aeInitialFetch[controllerIndex] == false) &&
+       (this->m_aeFetchState[controllerIndex] != COMPLETE)) {
       return false;
     }
     return true;
   }
-  return this->m_aeFetchState[param_1] == COMPLETE;
+  return this->m_aeFetchState[controllerIndex] == COMPLETE;
 }
 
 
 // 140BB34E0  ParseOperators  (online/online_challenges.cpp:957)
 
 ulong64 __thiscall
-OnlineChallengesManager::ParseOperators(OnlineChallengesManager *this,char *param_1)
+OnlineChallengesManager::ParseOperators(OnlineChallengesManager *this,char *eventType)
 
 {
   ulonglong uVar1;
@@ -3920,7 +3928,7 @@ OnlineChallengesManager::ParseOperators(OnlineChallengesManager *this,char *para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",0x3c0,
                        ASSERT_TYPE_ASSERT,"(operatorTable)","%s");
   }
-  pcVar3 = strtok(param_1,"|");
+  pcVar3 = strtok(eventType,"|");
   uVar6 = 0;
   uVar1 = uVar6;
   while( true ) {
@@ -3990,8 +3998,7 @@ OnlineChallengesManager::ParseOperators(OnlineChallengesManager *this,char *para
 
 bool __thiscall
 OnlineChallengesManager::ProcessParams
-          (OnlineChallengesManager *this,char *param_1,char *param_2,
-          CachedChallengeEventData *param_3)
+          (OnlineChallengesManager *this,char *name,char *params,CachedChallengeEventData *data)
 
 {
   char *pcVar1;
@@ -4007,18 +4014,18 @@ OnlineChallengesManager::ProcessParams
   int iVar11;
   char *pcVar12;
   longlong lVar13;
-  StringTable *pSVar14;
-  char *pcVar15;
-  ulong64 uVar16;
-  uint uVar17;
-  ulonglong uVar18;
-  int iVar19;
-  char *pcVar20;
-  ulonglong uVar21;
-  longlong lVar22;
-  int iVar23;
-  ulonglong uVar24;
-  byte *pbVar25;
+  StringTable *value;
+  char *pcVar14;
+  ulong64 uVar15;
+  uint uVar16;
+  ulonglong uVar17;
+  int iVar18;
+  char *pcVar19;
+  ulonglong uVar20;
+  longlong lVar21;
+  int iVar22;
+  ulonglong uVar23;
+  byte *pbVar24;
   undefined1 auStackY_2f8 [32];
   StringTable *local_2b8;
   StringTable *local_2b0;
@@ -4038,8 +4045,8 @@ OnlineChallengesManager::ProcessParams
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2f8;
-  memset(param_3,0,0x58);
-  Core_strcpy(local_248,0x200,param_2);
+  memset(data,0,0x58);
+  Core_strcpy(local_248,0x200,params);
   pdVar5 = DVARBOOL_online_challenge_upload_kill;
   if (DVARBOOL_online_challenge_upload_kill == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4049,54 +4056,54 @@ OnlineChallengesManager::ProcessParams
   Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_upload_kill);
   pdVar6 = DVARBOOL_online_challenge_upload_death;
   if ((pdVar5->current).enabled != false) {
-    if (param_1 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar22 = 0x7fffffff;
-    pbVar25 = (byte *)param_1;
+    lVar21 = 0x7fffffff;
+    pbVar24 = (byte *)name;
     do {
-      bVar2 = pbVar25[(longlong)&s_kill - (longlong)param_1];
+      bVar2 = pbVar24[(longlong)&s_kill - (longlong)name];
       uVar8 = (uint)bVar2;
-      bVar3 = *pbVar25;
-      pbVar25 = pbVar25 + 1;
-      if (lVar22 == 0) break;
+      bVar3 = *pbVar24;
+      pbVar24 = pbVar24 + 1;
+      if (lVar21 == 0) break;
       if ((uint)bVar2 != (uint)bVar3) {
         uVar8 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
           uVar8 = (uint)bVar2;
         }
-        uVar17 = bVar3 + 0x20;
+        uVar16 = bVar3 + 0x20;
         if (0x19 < bVar3 - 0x41) {
-          uVar17 = (uint)bVar3;
+          uVar16 = (uint)bVar3;
         }
-        if (uVar8 != uVar17) goto LAB_140bb46f8;
+        if (uVar8 != uVar16) goto LAB_140bb46f8;
       }
-      lVar22 = lVar22 + -1;
+      lVar21 = lVar21 + -1;
     } while (uVar8 != 0);
     Com_Printf(0x19,"%s (%s)\n");
     local_288 = (char *)0x0;
     pcVar12 = I_strtok_r(local_248,",",&local_288);
     local_2a4 = 0;
-    param_3->params_amount = '\a';
+    data->params_amount = '\a';
     do {
-      iVar19 = local_2a4;
-      uVar18 = 0;
+      iVar18 = local_2a4;
+      uVar17 = 0;
       switch(local_2a4) {
       case 0:
         pcVar12 = strtok(pcVar12,"|");
         while (pcVar12 != (char *)0x0) {
           iVar9 = atoi(pcVar12);
-          iVar23 = (int)uVar18;
-          if (iVar23 == 0) {
-            param_3->params[0] = (longlong)iVar9 << 0x10;
+          iVar22 = (int)uVar17;
+          if (iVar22 == 0) {
+            data->params[0] = (longlong)iVar9 << 0x10;
           }
-          else if (iVar23 == 1) {
-            param_3->params[0] = param_3->params[0] | (longlong)iVar9 << 0x30;
+          else if (iVar22 == 1) {
+            data->params[0] = data->params[0] | (longlong)iVar9 << 0x30;
           }
           pcVar12 = strtok((char *)0x0,"|");
-          uVar18 = (ulonglong)(iVar23 + 1);
+          uVar17 = (ulonglong)(iVar22 + 1);
         }
         break;
       case 1:
@@ -4119,9 +4126,9 @@ OnlineChallengesManager::ProcessParams
           do {
             iVar9 = 0;
             pcStack_270 = pcVar12;
-            pcVar15 = StringTable_Lookup(local_2a0,5,pcVar12,4);
-            iVar19 = StringTable_GetRowCount(local_298);
-            if (0 < iVar19) {
+            pcVar14 = StringTable_Lookup(local_2a0,5,pcVar12,4);
+            iVar18 = StringTable_GetRowCount(local_298);
+            if (0 < iVar18) {
               do {
                 pcVar12 = StringTable_GetColumnValueForRow(local_298,iVar9,1);
                 if (pcVar12 == (char *)0x0) {
@@ -4129,22 +4136,22 @@ OnlineChallengesManager::ProcessParams
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5
                                      ,ASSERT_TYPE_SANITY,"( s0 )","%s");
                 }
-                if (pcVar15 == (char *)0x0) {
+                if (pcVar14 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6
                                      ,ASSERT_TYPE_SANITY,"( s1 )","%s");
                 }
-                pcVar20 = pcVar15;
-                lVar22 = 0x7fffffff;
+                pcVar19 = pcVar14;
+                lVar21 = 0x7fffffff;
 LAB_140bb3ad9:
-                pcVar1 = pcVar20 + ((longlong)pcVar12 - (longlong)pcVar15);
-                cVar4 = *pcVar20;
-                pcVar20 = pcVar20 + 1;
-                if (lVar22 == 0) goto LAB_140bb3afb;
+                pcVar1 = pcVar19 + ((longlong)pcVar12 - (longlong)pcVar14);
+                cVar4 = *pcVar19;
+                pcVar19 = pcVar19 + 1;
+                if (lVar21 == 0) goto LAB_140bb3afb;
                 if (*pcVar1 == cVar4) goto code_r0x000140bb3af7;
                 iVar9 = iVar9 + 1;
                 pcVar12 = pcStack_270;
-              } while (iVar9 < iVar19);
+              } while (iVar9 < iVar18);
             }
             StringTable_GetAsset("loot/equipment_ids.csv",&pSStack_278);
             if (pSStack_278 == (StringTable *)0x0) {
@@ -4152,12 +4159,12 @@ LAB_140bb3ad9:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp"
                                  ,0x450,ASSERT_TYPE_ASSERT,"(equipmentIDTable)","%s");
             }
-            pcVar15 = StringTable_Lookup(pSStack_278,1,pcVar12,0);
-            lVar22 = -1;
+            pcVar14 = StringTable_Lookup(pSStack_278,1,pcVar12,0);
+            lVar21 = -1;
             do {
-              lVar22 = lVar22 + 1;
-            } while (pcVar15[lVar22] != '\0');
-            if ((int)lVar22 == 0) {
+              lVar21 = lVar21 + 1;
+            } while (pcVar14[lVar21] != '\0');
+            if ((int)lVar21 == 0) {
               StringTable_GetAsset("loot/special_weapon_ids.csv",&pSStack_260);
               if (pSStack_260 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4165,51 +4172,51 @@ LAB_140bb3ad9:
                                    ,0x469,ASSERT_TYPE_ASSERT,"(specialWeaponIDTable)","%s");
               }
               pcVar12 = StringTable_Lookup(pSStack_260,1,pcVar12,0);
-              iVar19 = atoi(pcVar12);
+              iVar18 = atoi(pcVar12);
               if (local_2a8 == 0) {
-                param_3->params[0] = param_3->params[0] | (longlong)iVar19;
-                param_3->params[5] = param_3->params[5] | 0x1000000000000000;
+                data->params[0] = data->params[0] | (longlong)iVar18;
+                data->params[5] = data->params[5] | 0x1000000000000000;
               }
               else if (local_2a8 == 1) {
-                param_3->params[0] = param_3->params[0] | (longlong)iVar19 << 0x20;
+                data->params[0] = data->params[0] | (longlong)iVar18 << 0x20;
               }
             }
             else {
-              iVar19 = atoi(pcVar15);
-              uVar18 = (ulonglong)iVar19;
+              iVar18 = atoi(pcVar14);
+              uVar17 = (ulonglong)iVar18;
               pcVar12 = StringTable_Lookup(pSStack_278,1,pcVar12,6);
-              lVar22 = 0x400;
-              iVar19 = atoi(pcVar12);
-              bVar7 = iVar19 == 1;
+              lVar21 = 0x400;
+              iVar18 = atoi(pcVar12);
+              bVar7 = iVar18 == 1;
               lVar13 = 0xc00;
 LAB_140bb3d32:
               if (bVar7) {
-                lVar22 = lVar13;
+                lVar21 = lVar13;
               }
 LAB_140bb3d36:
               if (local_2a8 == 0) {
-                param_3->params[0] = param_3->params[0] | uVar18;
-                param_3->params[5] = param_3->params[5] | lVar22 << 0x30;
+                data->params[0] = data->params[0] | uVar17;
+                data->params[5] = data->params[5] | lVar21 << 0x30;
               }
               else if (local_2a8 == 1) {
-                param_3->params[0] = param_3->params[0] | uVar18 << 0x20;
+                data->params[0] = data->params[0] | uVar17 << 0x20;
               }
             }
-            iVar19 = local_2a8;
+            iVar18 = local_2a8;
             pcVar12 = strtok((char *)0x0,"|");
-            local_2a8 = iVar19 + 1;
+            local_2a8 = iVar18 + 1;
           } while (pcVar12 != (char *)0x0);
           pcStack_270 = (char *)0x0;
-          iVar19 = local_2a4;
+          iVar18 = local_2a4;
         }
         break;
       case 2:
         iVar9 = atoi(pcVar12);
-        param_3->params[1] = (longlong)iVar9;
+        data->params[1] = (longlong)iVar9;
         break;
       case 3:
         iVar9 = atoi(pcVar12);
-        param_3->params[1] = param_3->params[1] | (longlong)iVar9 << 0x20;
+        data->params[1] = data->params[1] | (longlong)iVar9 << 0x20;
         break;
       case 4:
         StringTable_GetAsset("loot/operator_ids.csv",apSStack_258);
@@ -4222,20 +4229,20 @@ LAB_140bb3d36:
         while (pcVar12 != (char *)0x0) {
           pcVar12 = StringTable_Lookup(apSStack_258[0],1,pcVar12,0);
           iVar9 = atoi(pcVar12);
-          iVar23 = (int)uVar18;
-          if (iVar23 == 0) {
-            param_3->params[2] = (longlong)iVar9;
+          iVar22 = (int)uVar17;
+          if (iVar22 == 0) {
+            data->params[2] = (longlong)iVar9;
           }
-          else if (iVar23 == 1) {
-            param_3->params[2] = param_3->params[2] | (longlong)iVar9 << 0x10;
+          else if (iVar22 == 1) {
+            data->params[2] = data->params[2] | (longlong)iVar9 << 0x10;
           }
           pcVar12 = strtok((char *)0x0,"|");
-          uVar18 = (ulonglong)(iVar23 + 1);
+          uVar17 = (ulonglong)(iVar22 + 1);
         }
         break;
       case 5:
         iVar9 = atoi(pcVar12);
-        param_3->params[2] = param_3->params[2] | (longlong)iVar9 << 0x20;
+        data->params[2] = data->params[2] | (longlong)iVar9 << 0x20;
         break;
       case 6:
         StringTable_GetAsset("loot/iw8_pi_golf21_attachment_ids.csv",&pSStack_280);
@@ -4251,87 +4258,87 @@ LAB_140bb3d36:
                              0x4b3,ASSERT_TYPE_ASSERT,"(reticleTable)","%s");
         }
         pcVar12 = strtok(pcVar12,"|");
-        uVar21 = uVar18;
-        uVar24 = uVar18;
+        uVar20 = uVar17;
+        uVar23 = uVar17;
         while (pcVar12 != (char *)0x0) {
-          pcVar15 = "no_attachments";
-          lVar22 = 0x7fffffff;
+          pcVar14 = "no_attachments";
+          lVar21 = 0x7fffffff;
           while( true ) {
-            bVar2 = (pcVar12 + -0x143de4160)[(longlong)pcVar15];
+            bVar2 = (pcVar12 + -0x143de4160)[(longlong)pcVar14];
             uVar8 = (uint)bVar2;
-            bVar3 = *pcVar15;
-            pcVar15 = pcVar15 + 1;
-            if (lVar22 == 0) goto LAB_140bb406c;
+            bVar3 = *pcVar14;
+            pcVar14 = pcVar14 + 1;
+            if (lVar21 == 0) goto LAB_140bb406c;
             if ((uint)bVar2 == (uint)bVar3) goto LAB_140bb4068;
             uVar8 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
               uVar8 = (uint)bVar2;
             }
-            uVar17 = bVar3 + 0x20;
+            uVar16 = bVar3 + 0x20;
             if (0x19 < bVar3 - 0x41) {
-              uVar17 = (uint)bVar3;
+              uVar16 = (uint)bVar3;
             }
-            if (uVar8 != uVar17) break;
+            if (uVar8 != uVar16) break;
 LAB_140bb4068:
-            lVar22 = lVar22 + -1;
+            lVar21 = lVar21 + -1;
             if (uVar8 == 0) {
 LAB_140bb406c:
-              uVar21 = 0xff;
+              uVar20 = 0xff;
               goto LAB_140bb4071;
             }
           }
-          pcVar15 = StringTable_Lookup(pSStack_280,1,pcVar12,0);
-          lVar22 = -1;
+          pcVar14 = StringTable_Lookup(pSStack_280,1,pcVar12,0);
+          lVar21 = -1;
           do {
-            lVar22 = lVar22 + 1;
-          } while (pcVar15[lVar22] != '\0');
-          if ((int)lVar22 != 0) {
-            if ((int)uVar21 < 5) {
-              iVar19 = atoi(pcVar15);
-              param_3->params[3] =
-                   param_3->params[3] | (longlong)(iVar19 % 1000 + 1) << ((byte)uVar18 & 0x3f);
+            lVar21 = lVar21 + 1;
+          } while (pcVar14[lVar21] != '\0');
+          if ((int)lVar21 != 0) {
+            if ((int)uVar20 < 5) {
+              iVar18 = atoi(pcVar14);
+              data->params[3] =
+                   data->params[3] | (longlong)(iVar18 % 1000 + 1) << ((byte)uVar17 & 0x3f);
             }
-            uVar21 = (ulonglong)((int)uVar21 + 1);
-            uVar18 = (ulonglong)((int)uVar18 + 0xc);
+            uVar20 = (ulonglong)((int)uVar20 + 1);
+            uVar17 = (ulonglong)((int)uVar17 + 0xc);
           }
-          pcVar15 = "default_sniper_scope";
-          lVar22 = 0x7fffffff;
+          pcVar14 = "default_sniper_scope";
+          lVar21 = 0x7fffffff;
           do {
-            bVar2 = (pcVar12 + -0x143de4178)[(longlong)pcVar15];
+            bVar2 = (pcVar12 + -0x143de4178)[(longlong)pcVar14];
             uVar8 = (uint)bVar2;
-            bVar3 = *pcVar15;
-            pcVar15 = pcVar15 + 1;
-            if (lVar22 == 0) break;
+            bVar3 = *pcVar14;
+            pcVar14 = pcVar14 + 1;
+            if (lVar21 == 0) break;
             if ((uint)bVar2 != (uint)bVar3) {
               uVar8 = bVar2 + 0x20;
               if (0x19 < bVar2 - 0x41) {
                 uVar8 = (uint)bVar2;
               }
-              uVar17 = bVar3 + 0x20;
+              uVar16 = bVar3 + 0x20;
               if (0x19 < bVar3 - 0x41) {
-                uVar17 = (uint)bVar3;
+                uVar16 = (uint)bVar3;
               }
-              if (uVar8 != uVar17) goto LAB_140bb415c;
+              if (uVar8 != uVar16) goto LAB_140bb415c;
             }
-            lVar22 = lVar22 + -1;
+            lVar21 = lVar21 + -1;
           } while (uVar8 != 0);
-          param_3->params[3] = param_3->params[3] | 0x1000000000000000;
+          data->params[3] = data->params[3] | 0x1000000000000000;
 LAB_140bb415c:
           pcVar12 = StringTable_Lookup(local_290,1,pcVar12,5);
-          lVar22 = -1;
+          lVar21 = -1;
           do {
-            lVar22 = lVar22 + 1;
-          } while (pcVar12[lVar22] != '\0');
-          if ((int)lVar22 != 0) {
+            lVar21 = lVar21 + 1;
+          } while (pcVar12[lVar21] != '\0');
+          if ((int)lVar21 != 0) {
             uVar8 = atoi(pcVar12);
-            uVar24 = (ulonglong)uVar8;
+            uVar23 = (ulonglong)uVar8;
           }
           pcVar12 = strtok((char *)0x0,"|");
         }
 LAB_140bb4071:
-        param_3->params[5] = param_3->params[5] | uVar21 & 0xff;
-        param_3->params[6] = param_3->params[6] | uVar24 & 0xff;
-        iVar19 = local_2a4;
+        data->params[5] = data->params[5] | uVar20 & 0xff;
+        data->params[6] = data->params[6] | uVar23 & 0xff;
+        iVar18 = local_2a4;
         break;
       case 7:
         StringTable_GetAsset("mp/perktable.csv",&local_2b0);
@@ -4341,23 +4348,23 @@ LAB_140bb4071:
                              0x4e6,ASSERT_TYPE_ASSERT,"(perkTable)","%s");
         }
         pcVar12 = strtok(pcVar12,"|");
-        uVar21 = uVar18;
+        uVar20 = uVar17;
         while (pcVar12 != (char *)0x0) {
           pcVar12 = StringTable_Lookup(local_2b0,1,pcVar12,0);
           iVar9 = atoi(pcVar12);
           if (iVar9 != 0) {
-            if ((int)uVar21 < 3) {
-              param_3->params[4] = param_3->params[4] | (longlong)iVar9 << ((byte)uVar18 & 0x3f);
+            if ((int)uVar20 < 3) {
+              data->params[4] = data->params[4] | (longlong)iVar9 << ((byte)uVar17 & 0x3f);
             }
-            uVar21 = (ulonglong)((int)uVar21 + 1);
-            uVar18 = (ulonglong)((int)uVar18 + 0x10);
+            uVar20 = (ulonglong)((int)uVar20 + 1);
+            uVar17 = (ulonglong)((int)uVar17 + 0x10);
           }
           pcVar12 = strtok((char *)0x0,"|");
         }
         break;
       case 8:
         iVar9 = atoi(pcVar12);
-        param_3->params[5] = param_3->params[5] | (longlong)iVar9 << 0x10;
+        data->params[5] = data->params[5] | (longlong)iVar9 << 0x10;
         break;
       case 9:
         StringTable_GetAsset("loot/super_ids.csv",&local_2b8);
@@ -4368,138 +4375,135 @@ LAB_140bb4071:
         }
         pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
         iVar9 = atoi(pcVar12);
-        param_3->params[4] = param_3->params[4] | (longlong)iVar9 << 0x30;
+        data->params[4] = data->params[4] | (longlong)iVar9 << 0x30;
         break;
       case 10:
         iVar9 = atoi(pcVar12);
-        param_3->params[5] = param_3->params[5] | (longlong)iVar9 << 0x20;
+        data->params[5] = data->params[5] | (longlong)iVar9 << 0x20;
         break;
       case 0xb:
         iVar9 = I_strcmp(pcVar12,"MOD_PISTOL_BULLET");
         if (iVar9 == 0) {
-          param_3->params[6] = param_3->params[6] | 0x10000;
+          data->params[6] = data->params[6] | 0x10000;
         }
         else {
           iVar9 = I_strcmp(pcVar12,"MOD_RIFLE_BULLET");
           if (iVar9 == 0) {
-            param_3->params[6] = param_3->params[6] | 0x20000;
+            data->params[6] = data->params[6] | 0x20000;
           }
           else {
             iVar9 = I_strcmp(pcVar12,"MOD_EXPLOSIVE_BULLET");
             if (iVar9 == 0) {
-              param_3->params[6] = param_3->params[6] | 0x30000;
+              data->params[6] = data->params[6] | 0x30000;
             }
             else {
               iVar9 = I_strcmp(pcVar12,"MOD_GRENADE");
               if (iVar9 == 0) {
-                param_3->params[6] = param_3->params[6] | 0x40000;
+                data->params[6] = data->params[6] | 0x40000;
               }
               else {
                 iVar9 = I_strcmp(pcVar12,"MOD_GRENADE_SPLASH");
                 if (iVar9 == 0) {
-                  param_3->params[6] = param_3->params[6] | 0x50000;
+                  data->params[6] = data->params[6] | 0x50000;
                 }
                 else {
                   iVar9 = I_strcmp(pcVar12,"MOD_PROJECTILE");
                   if (iVar9 == 0) {
-                    param_3->params[6] = param_3->params[6] | 0x60000;
+                    data->params[6] = data->params[6] | 0x60000;
                   }
                   else {
                     iVar9 = I_strcmp(pcVar12,"MOD_PROJECTILE_SPLASH");
                     if (iVar9 == 0) {
-                      param_3->params[6] = param_3->params[6] | 0x70000;
+                      data->params[6] = data->params[6] | 0x70000;
                     }
                     else {
                       iVar9 = I_strcmp(pcVar12,"MOD_MELEE");
                       if (iVar9 == 0) {
-                        param_3->params[6] = param_3->params[6] | 0x80000;
+                        data->params[6] = data->params[6] | 0x80000;
                       }
                       else {
                         iVar9 = I_strcmp(pcVar12,"MOD_HEAD_SHOT");
                         if (iVar9 == 0) {
-                          param_3->params[6] = param_3->params[6] | 0x90000;
+                          data->params[6] = data->params[6] | 0x90000;
                         }
                         else {
                           iVar9 = I_strcmp(pcVar12,"MOD_MELEE_DOG");
                           if (iVar9 == 0) {
-                            param_3->params[6] = param_3->params[6] | 0xa0000;
+                            data->params[6] = data->params[6] | 0xa0000;
                           }
                           else {
                             iVar9 = I_strcmp(pcVar12,"MOD_MELEE_ALIEN");
                             if (iVar9 == 0) {
-                              param_3->params[6] = param_3->params[6] | 0xb0000;
+                              data->params[6] = data->params[6] | 0xb0000;
                             }
                             else {
                               iVar9 = I_strcmp(pcVar12,"MOD_CRUSH");
                               if (iVar9 == 0) {
-                                param_3->params[6] = param_3->params[6] | 0xc0000;
+                                data->params[6] = data->params[6] | 0xc0000;
                               }
                               else {
                                 iVar9 = I_strcmp(pcVar12,"MOD_FALLING");
                                 if (iVar9 == 0) {
-                                  param_3->params[6] = param_3->params[6] | 0xd0000;
+                                  data->params[6] = data->params[6] | 0xd0000;
                                 }
                                 else {
                                   iVar9 = I_strcmp(pcVar12,"MOD_SUICIDE");
                                   if (iVar9 == 0) {
-                                    param_3->params[6] = param_3->params[6] | 0xe0000;
+                                    data->params[6] = data->params[6] | 0xe0000;
                                   }
                                   else {
                                     iVar9 = I_strcmp(pcVar12,"MOD_TRIGGER_HURT");
                                     if (iVar9 == 0) {
-                                      param_3->params[6] = param_3->params[6] | 0xf0000;
+                                      data->params[6] = data->params[6] | 0xf0000;
                                     }
                                     else {
                                       iVar9 = I_strcmp(pcVar12,"MOD_EXPLOSIVE");
                                       if (iVar9 == 0) {
-                                        param_3->params[6] = param_3->params[6] | 0x100000;
+                                        data->params[6] = data->params[6] | 0x100000;
                                       }
                                       else {
                                         iVar9 = I_strcmp(pcVar12,"MOD_IMPACT");
                                         if (iVar9 == 0) {
-                                          param_3->params[6] = param_3->params[6] | 0x110000;
+                                          data->params[6] = data->params[6] | 0x110000;
                                         }
                                         else {
                                           iVar9 = I_strcmp(pcVar12,"MOD_SCORESTREAK");
                                           if (iVar9 == 0) {
-                                            param_3->params[6] = param_3->params[6] | 0x120000;
+                                            data->params[6] = data->params[6] | 0x120000;
                                           }
                                           else {
                                             iVar9 = I_strcmp(pcVar12,"MOD_FIRE");
                                             if (iVar9 == 0) {
-                                              param_3->params[6] = param_3->params[6] | 0x130000;
+                                              data->params[6] = data->params[6] | 0x130000;
                                             }
                                             else {
                                               iVar9 = I_strcmp(pcVar12,"MOD_FIRE_BULLET");
                                               if (iVar9 == 0) {
-                                                param_3->params[6] = param_3->params[6] | 0x140000;
+                                                data->params[6] = data->params[6] | 0x140000;
                                               }
                                               else {
                                                 iVar9 = I_strcmp(pcVar12,"MOD_EXECUTION");
                                                 if (iVar9 == 0) {
-                                                  param_3->params[6] = param_3->params[6] | 0x150000
-                                                  ;
+                                                  data->params[6] = data->params[6] | 0x150000;
                                                 }
                                                 else {
                                                   iVar9 = I_strcmp(pcVar12,"MOD_PENETRATION");
                                                   if (iVar9 == 0) {
-                                                    param_3->params[6] =
-                                                         param_3->params[6] | 0x160000;
+                                                    data->params[6] = data->params[6] | 0x160000;
                                                   }
                                                   else {
                                                     iVar9 = I_strcmp(pcVar12,"MOD_DOWN");
                                                     if (iVar9 == 0) {
-                                                      param_3->params[6] =
-                                                           param_3->params[6] | 0x170000;
+                                                      data->params[6] = data->params[6] | 0x170000;
                                                     }
                                                     else {
-                                                      iVar23 = I_strcmp(pcVar12,"MOD_TEAM_WIPED");
+                                                      iVar22 = I_strcmp(pcVar12,"MOD_TEAM_WIPED");
                                                       iVar9 = 0;
-                                                      if (iVar23 == 0) {
+                                                      if (iVar22 == 0) {
                                                         iVar9 = 0x18;
                                                       }
-                                                      param_3->params[6] =
-                                                           param_3->params[6] |
+                                                      data->params[6] =
+                                                           data->params[6] |
                                                            (longlong)(iVar9 << 0x10);
                                                     }
                                                   }
@@ -4527,17 +4531,17 @@ LAB_140bb4071:
         break;
       case 0xc:
         iVar9 = atoi(pcVar12);
-        param_3->params[6] = param_3->params[6] | (longlong)iVar9 << 0x20;
+        data->params[6] = data->params[6] | (longlong)iVar9 << 0x20;
         break;
       case 0xd:
         iVar9 = atoi(pcVar12);
-        param_3->params[6] = param_3->params[6] | (longlong)iVar9 << 0x30;
+        data->params[6] = data->params[6] | (longlong)iVar9 << 0x30;
       }
       if (local_288 == (char *)0x0) {
         return true;
       }
       pcVar12 = I_strtok_r((char *)0x0,",",&local_288);
-      local_2a4 = iVar19 + 1;
+      local_2a4 = iVar18 + 1;
     } while( true );
   }
 LAB_140bb46f8:
@@ -4549,31 +4553,31 @@ LAB_140bb46f8:
   Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_upload_death);
   pdVar5 = DVARBOOL_online_challenge_upload_assist;
   if ((pdVar6->current).enabled != false) {
-    if (param_1 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar22 = 0x7fffffff;
-    pbVar25 = (byte *)param_1;
+    lVar21 = 0x7fffffff;
+    pbVar24 = (byte *)name;
     do {
-      bVar2 = pbVar25[(longlong)"death" - (longlong)param_1];
+      bVar2 = pbVar24[(longlong)"death" - (longlong)name];
       uVar8 = (uint)bVar2;
-      bVar3 = *pbVar25;
-      pbVar25 = pbVar25 + 1;
-      if (lVar22 == 0) break;
+      bVar3 = *pbVar24;
+      pbVar24 = pbVar24 + 1;
+      if (lVar21 == 0) break;
       if ((uint)bVar2 != (uint)bVar3) {
         uVar8 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
           uVar8 = (uint)bVar2;
         }
-        uVar17 = bVar3 + 0x20;
+        uVar16 = bVar3 + 0x20;
         if (0x19 < bVar3 - 0x41) {
-          uVar17 = (uint)bVar3;
+          uVar16 = (uint)bVar3;
         }
-        if (uVar8 != uVar17) goto LAB_140bb47e9;
+        if (uVar8 != uVar16) goto LAB_140bb47e9;
       }
-      lVar22 = lVar22 + -1;
+      lVar21 = lVar21 + -1;
     } while (uVar8 != 0);
     goto LAB_140bb672a;
   }
@@ -4639,39 +4643,39 @@ LAB_140bb578f:
                                 (DVARBOOL_online_challenge_upload_field_end,
                                  "online_challenge_upload_field_end");
               if (bVar7) {
-                if (param_1 == (char *)0x0) {
+                if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5
                                      ,ASSERT_TYPE_SANITY,"( s1 )","%s");
                 }
-                lVar22 = 0x7fffffff;
-                pbVar25 = (byte *)param_1;
+                lVar21 = 0x7fffffff;
+                pbVar24 = (byte *)name;
                 do {
-                  bVar2 = pbVar25[(longlong)"field_end" - (longlong)param_1];
+                  bVar2 = pbVar24[(longlong)"field_end" - (longlong)name];
                   uVar8 = (uint)bVar2;
-                  bVar3 = *pbVar25;
-                  pbVar25 = pbVar25 + 1;
-                  if (lVar22 == 0) break;
+                  bVar3 = *pbVar24;
+                  pbVar24 = pbVar24 + 1;
+                  if (lVar21 == 0) break;
                   if ((uint)bVar2 != (uint)bVar3) {
                     uVar8 = bVar2 + 0x20;
                     if (0x19 < bVar2 - 0x41) {
                       uVar8 = (uint)bVar2;
                     }
-                    uVar17 = bVar3 + 0x20;
+                    uVar16 = bVar3 + 0x20;
                     if (0x19 < bVar3 - 0x41) {
-                      uVar17 = (uint)bVar3;
+                      uVar16 = (uint)bVar3;
                     }
-                    if (uVar8 != uVar17) goto LAB_140bb5a00;
+                    if (uVar8 != uVar16) goto LAB_140bb5a00;
                   }
-                  lVar22 = lVar22 + -1;
+                  lVar21 = lVar21 + -1;
                 } while (uVar8 != 0);
                 Com_Printf(0x19,"%s (%s)\n");
-                param_3->params_amount = '\x03';
+                data->params_amount = '\x03';
                 pcVar12 = strtok(local_248,",");
-                iVar19 = 0;
+                iVar18 = 0;
                 if (pcVar12 != (char *)0x0) {
                   do {
-                    if (iVar19 == 0) {
+                    if (iVar18 == 0) {
                       StringTable_GetAsset("loot/super_ids.csv",&local_2b0);
                       if (local_2b0 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4680,13 +4684,13 @@ LAB_140bb578f:
                       }
                       pcVar12 = StringTable_Lookup(local_2b0,1,pcVar12,0);
                       iVar9 = atoi(pcVar12);
-                      param_3->params[0] = (longlong)iVar9;
+                      data->params[0] = (longlong)iVar9;
                     }
-                    else if (iVar19 == 1) {
+                    else if (iVar18 == 1) {
                       iVar9 = atoi(pcVar12);
-                      param_3->params[1] = (longlong)iVar9;
+                      data->params[1] = (longlong)iVar9;
                     }
-                    else if (iVar19 == 2) {
+                    else if (iVar18 == 2) {
                       StringTable_GetAsset("loot/operator_ids.csv",&local_2b8);
                       if (local_2b8 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4697,19 +4701,19 @@ LAB_140bb578f:
                       iVar9 = 0;
                       while (pcVar12 != (char *)0x0) {
                         pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
-                        iVar23 = atoi(pcVar12);
+                        iVar22 = atoi(pcVar12);
                         if (iVar9 == 0) {
-                          param_3->params[2] = (longlong)iVar23;
+                          data->params[2] = (longlong)iVar22;
                         }
                         else if (iVar9 == 1) {
-                          param_3->params[2] = param_3->params[2] | (longlong)iVar23 << 0x10;
+                          data->params[2] = data->params[2] | (longlong)iVar22 << 0x10;
                         }
                         pcVar12 = strtok((char *)0x0,"|");
                         iVar9 = iVar9 + 1;
                       }
                     }
                     pcVar12 = strtok((char *)0x0,",");
-                    iVar19 = iVar19 + 1;
+                    iVar18 = iVar18 + 1;
                   } while (pcVar12 != (char *)0x0);
                   return true;
                 }
@@ -4720,45 +4724,45 @@ LAB_140bb5a00:
                                   (DVARBOOL_online_challenge_upload_capture,
                                    "online_challenge_upload_capture");
                 if (bVar7) {
-                  if (param_1 == (char *)0x0) {
+                  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
                                        0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                   }
-                  lVar22 = 0x7fffffff;
-                  pbVar25 = (byte *)param_1;
+                  lVar21 = 0x7fffffff;
+                  pbVar24 = (byte *)name;
                   do {
-                    bVar2 = pbVar25[(longlong)"capture" - (longlong)param_1];
+                    bVar2 = pbVar24[(longlong)"capture" - (longlong)name];
                     uVar8 = (uint)bVar2;
-                    bVar3 = *pbVar25;
-                    pbVar25 = pbVar25 + 1;
-                    if (lVar22 == 0) break;
+                    bVar3 = *pbVar24;
+                    pbVar24 = pbVar24 + 1;
+                    if (lVar21 == 0) break;
                     if ((uint)bVar2 != (uint)bVar3) {
                       uVar8 = bVar2 + 0x20;
                       if (0x19 < bVar2 - 0x41) {
                         uVar8 = (uint)bVar2;
                       }
-                      uVar17 = bVar3 + 0x20;
+                      uVar16 = bVar3 + 0x20;
                       if (0x19 < bVar3 - 0x41) {
-                        uVar17 = (uint)bVar3;
+                        uVar16 = (uint)bVar3;
                       }
-                      if (uVar8 != uVar17) goto LAB_140bb5b23;
+                      if (uVar8 != uVar16) goto LAB_140bb5b23;
                     }
-                    lVar22 = lVar22 + -1;
+                    lVar21 = lVar21 + -1;
                   } while (uVar8 != 0);
                   Com_Printf(0x19,"%s (%s)\n");
-                  param_3->params_amount = '\x02';
-                  iVar19 = 0;
+                  data->params_amount = '\x02';
+                  iVar18 = 0;
                   pcVar12 = strtok(local_248,",");
                   if (pcVar12 != (char *)0x0) {
                     do {
-                      if ((iVar19 == 0) || (iVar19 == 1)) {
+                      if ((iVar18 == 0) || (iVar18 == 1)) {
                         iVar9 = atoi(pcVar12);
-                        param_3->params[0] = (longlong)iVar9;
+                        data->params[0] = (longlong)iVar9;
                       }
                       pcVar12 = strtok((char *)0x0,",");
-                      iVar19 = iVar19 + 1;
-                      param_3 = (CachedChallengeEventData *)(param_3->params + 1);
+                      iVar18 = iVar18 + 1;
+                      data = (CachedChallengeEventData *)(data->params + 1);
                     } while (pcVar12 != (char *)0x0);
                     return true;
                   }
@@ -4769,45 +4773,45 @@ LAB_140bb5b23:
                                     (DVARBOOL_online_challenge_upload_defuse,
                                      "online_challenge_upload_defuse");
                   if (bVar7) {
-                    if (param_1 == (char *)0x0) {
+                    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
                                          0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                     }
-                    lVar22 = 0x7fffffff;
-                    pbVar25 = (byte *)param_1;
+                    lVar21 = 0x7fffffff;
+                    pbVar24 = (byte *)name;
                     do {
-                      bVar2 = pbVar25[(longlong)"defuse" - (longlong)param_1];
+                      bVar2 = pbVar24[(longlong)"defuse" - (longlong)name];
                       uVar8 = (uint)bVar2;
-                      bVar3 = *pbVar25;
-                      pbVar25 = pbVar25 + 1;
-                      if (lVar22 == 0) break;
+                      bVar3 = *pbVar24;
+                      pbVar24 = pbVar24 + 1;
+                      if (lVar21 == 0) break;
                       if ((uint)bVar2 != (uint)bVar3) {
                         uVar8 = bVar2 + 0x20;
                         if (0x19 < bVar2 - 0x41) {
                           uVar8 = (uint)bVar2;
                         }
-                        uVar17 = bVar3 + 0x20;
+                        uVar16 = bVar3 + 0x20;
                         if (0x19 < bVar3 - 0x41) {
-                          uVar17 = (uint)bVar3;
+                          uVar16 = (uint)bVar3;
                         }
-                        if (uVar8 != uVar17) goto LAB_140bb5c46;
+                        if (uVar8 != uVar16) goto LAB_140bb5c46;
                       }
-                      lVar22 = lVar22 + -1;
+                      lVar21 = lVar21 + -1;
                     } while (uVar8 != 0);
                     Com_Printf(0x19,"%s (%s)\n");
-                    param_3->params_amount = '\x02';
-                    iVar19 = 0;
+                    data->params_amount = '\x02';
+                    iVar18 = 0;
                     pcVar12 = strtok(local_248,",");
                     if (pcVar12 != (char *)0x0) {
                       do {
-                        if ((iVar19 == 0) || (iVar19 == 1)) {
+                        if ((iVar18 == 0) || (iVar18 == 1)) {
                           iVar9 = atoi(pcVar12);
-                          param_3->params[0] = (longlong)iVar9;
+                          data->params[0] = (longlong)iVar9;
                         }
                         pcVar12 = strtok((char *)0x0,",");
-                        iVar19 = iVar19 + 1;
-                        param_3 = (CachedChallengeEventData *)(param_3->params + 1);
+                        iVar18 = iVar18 + 1;
+                        data = (CachedChallengeEventData *)(data->params + 1);
                       } while (pcVar12 != (char *)0x0);
                       return true;
                     }
@@ -4818,31 +4822,31 @@ LAB_140bb5c46:
                                       (DVARBOOL_online_challenge_upload_plant,
                                        "online_challenge_upload_plant");
                     if (bVar7) {
-                      if (param_1 == (char *)0x0) {
+                      if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                            ,0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                       }
-                      lVar22 = 0x7fffffff;
-                      pbVar25 = (byte *)param_1;
+                      lVar21 = 0x7fffffff;
+                      pbVar24 = (byte *)name;
                       do {
-                        bVar2 = pbVar25[(longlong)"plant" - (longlong)param_1];
+                        bVar2 = pbVar24[(longlong)"plant" - (longlong)name];
                         uVar8 = (uint)bVar2;
-                        bVar3 = *pbVar25;
-                        pbVar25 = pbVar25 + 1;
-                        if (lVar22 == 0) break;
+                        bVar3 = *pbVar24;
+                        pbVar24 = pbVar24 + 1;
+                        if (lVar21 == 0) break;
                         if ((uint)bVar2 != (uint)bVar3) {
                           uVar8 = bVar2 + 0x20;
                           if (0x19 < bVar2 - 0x41) {
                             uVar8 = (uint)bVar2;
                           }
-                          uVar17 = bVar3 + 0x20;
+                          uVar16 = bVar3 + 0x20;
                           if (0x19 < bVar3 - 0x41) {
-                            uVar17 = (uint)bVar3;
+                            uVar16 = (uint)bVar3;
                           }
-                          if (uVar8 != uVar17) goto LAB_140bb5cfd;
+                          if (uVar8 != uVar16) goto LAB_140bb5cfd;
                         }
-                        lVar22 = lVar22 + -1;
+                        lVar21 = lVar21 + -1;
                       } while (uVar8 != 0);
                     }
                     else {
@@ -4856,41 +4860,41 @@ LAB_140bb5e20:
                                           (DVARBOOL_online_challenge_upload_stun,
                                            "online_challenge_upload_stun");
                         if (bVar7) {
-                          if (param_1 == (char *)0x0) {
+                          if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                                ,0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                           }
-                          lVar22 = 0x7fffffff;
-                          pbVar25 = (byte *)param_1;
+                          lVar21 = 0x7fffffff;
+                          pbVar24 = (byte *)name;
                           do {
-                            bVar2 = pbVar25[(longlong)"stun" - (longlong)param_1];
+                            bVar2 = pbVar24[(longlong)"stun" - (longlong)name];
                             uVar8 = (uint)bVar2;
-                            bVar3 = *pbVar25;
-                            pbVar25 = pbVar25 + 1;
-                            if (lVar22 == 0) break;
+                            bVar3 = *pbVar24;
+                            pbVar24 = pbVar24 + 1;
+                            if (lVar21 == 0) break;
                             if ((uint)bVar2 != (uint)bVar3) {
                               uVar8 = bVar2 + 0x20;
                               if (0x19 < bVar2 - 0x41) {
                                 uVar8 = (uint)bVar2;
                               }
-                              uVar17 = bVar3 + 0x20;
+                              uVar16 = bVar3 + 0x20;
                               if (0x19 < bVar3 - 0x41) {
-                                uVar17 = (uint)bVar3;
+                                uVar16 = (uint)bVar3;
                               }
-                              if (uVar8 != uVar17) goto LAB_140bb5fac;
+                              if (uVar8 != uVar16) goto LAB_140bb5fac;
                             }
-                            lVar22 = lVar22 + -1;
+                            lVar21 = lVar21 + -1;
                           } while (uVar8 != 0);
                           Com_Printf(0x19,"%s (%s)\n");
-                          param_3->params_amount = '\x01';
-                          iVar19 = 0;
+                          data->params_amount = '\x01';
+                          iVar18 = 0;
                           pcVar12 = strtok(local_248,",");
                           if (pcVar12 == (char *)0x0) {
                             return true;
                           }
                           do {
-                            if (iVar19 == 0) {
+                            if (iVar18 == 0) {
                               StringTable_GetAsset("loot/equipment_ids.csv",&local_2b8);
                               if (local_2b8 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4901,10 +4905,10 @@ LAB_140bb5e20:
                               }
                               pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
                               iVar9 = atoi(pcVar12);
-                              param_3->params[0] = (longlong)iVar9;
+                              data->params[0] = (longlong)iVar9;
                             }
                             pcVar12 = strtok((char *)0x0,",");
-                            iVar19 = iVar19 + 1;
+                            iVar18 = iVar18 + 1;
                           } while (pcVar12 != (char *)0x0);
                           return true;
                         }
@@ -4913,46 +4917,46 @@ LAB_140bb5fac:
                                           (DVARBOOL_online_challenge_upload_stim,
                                            "online_challenge_upload_stim");
                         if (bVar7) {
-                          if (param_1 == (char *)0x0) {
+                          if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                                ,0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                           }
-                          lVar22 = 0x7fffffff;
-                          pbVar25 = (byte *)param_1;
+                          lVar21 = 0x7fffffff;
+                          pbVar24 = (byte *)name;
                           do {
-                            bVar2 = pbVar25[(longlong)"stim" - (longlong)param_1];
+                            bVar2 = pbVar24[(longlong)"stim" - (longlong)name];
                             uVar8 = (uint)bVar2;
-                            bVar3 = *pbVar25;
-                            pbVar25 = pbVar25 + 1;
-                            if (lVar22 == 0) break;
+                            bVar3 = *pbVar24;
+                            pbVar24 = pbVar24 + 1;
+                            if (lVar21 == 0) break;
                             if ((uint)bVar2 != (uint)bVar3) {
                               uVar8 = bVar2 + 0x20;
                               if (0x19 < bVar2 - 0x41) {
                                 uVar8 = (uint)bVar2;
                               }
-                              uVar17 = bVar3 + 0x20;
+                              uVar16 = bVar3 + 0x20;
                               if (0x19 < bVar3 - 0x41) {
-                                uVar17 = (uint)bVar3;
+                                uVar16 = (uint)bVar3;
                               }
-                              if (uVar8 != uVar17) goto LAB_140bb60c5;
+                              if (uVar8 != uVar16) goto LAB_140bb60c5;
                             }
-                            lVar22 = lVar22 + -1;
+                            lVar21 = lVar21 + -1;
                           } while (uVar8 != 0);
                           Com_Printf(0x19,"%s (%s)\n");
-                          param_3->params_amount = '\x01';
+                          data->params_amount = '\x01';
                           pcVar12 = strtok(local_248,",");
                           if (pcVar12 == (char *)0x0) {
                             return true;
                           }
-                          lVar22 = 0;
+                          lVar21 = 0;
                           do {
-                            if (lVar22 == 0) {
-                              iVar19 = atoi(pcVar12);
-                              param_3->params[0] = (longlong)iVar19;
+                            if (lVar21 == 0) {
+                              iVar18 = atoi(pcVar12);
+                              data->params[0] = (longlong)iVar18;
                             }
                             pcVar12 = strtok((char *)0x0,",");
-                            lVar22 = lVar22 + 1;
+                            lVar21 = lVar21 + 1;
                           } while (pcVar12 != (char *)0x0);
                           return true;
                         }
@@ -4961,46 +4965,46 @@ LAB_140bb60c5:
                                           (DVARBOOL_online_challenge_upload_hack,
                                            "online_challenge_upload_hack");
                         if (bVar7) {
-                          if (param_1 == (char *)0x0) {
+                          if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                                ,0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                           }
-                          lVar22 = 0x7fffffff;
-                          pbVar25 = (byte *)param_1;
+                          lVar21 = 0x7fffffff;
+                          pbVar24 = (byte *)name;
                           do {
-                            bVar2 = pbVar25[(longlong)"hack" - (longlong)param_1];
+                            bVar2 = pbVar24[(longlong)"hack" - (longlong)name];
                             uVar8 = (uint)bVar2;
-                            bVar3 = *pbVar25;
-                            pbVar25 = pbVar25 + 1;
-                            if (lVar22 == 0) break;
+                            bVar3 = *pbVar24;
+                            pbVar24 = pbVar24 + 1;
+                            if (lVar21 == 0) break;
                             if ((uint)bVar2 != (uint)bVar3) {
                               uVar8 = bVar2 + 0x20;
                               if (0x19 < bVar2 - 0x41) {
                                 uVar8 = (uint)bVar2;
                               }
-                              uVar17 = bVar3 + 0x20;
+                              uVar16 = bVar3 + 0x20;
                               if (0x19 < bVar3 - 0x41) {
-                                uVar17 = (uint)bVar3;
+                                uVar16 = (uint)bVar3;
                               }
-                              if (uVar8 != uVar17) goto LAB_140bb62bb;
+                              if (uVar8 != uVar16) goto LAB_140bb62bb;
                             }
-                            lVar22 = lVar22 + -1;
+                            lVar21 = lVar21 + -1;
                           } while (uVar8 != 0);
                           Com_Printf(0x19,"%s (%s)\n");
                           iVar9 = 0;
-                          param_3->params_amount = '\x02';
+                          data->params_amount = '\x02';
                           pcVar12 = strtok(local_248,",");
-                          iVar19 = iVar9;
+                          iVar18 = iVar9;
                           if (pcVar12 == (char *)0x0) {
                             return true;
                           }
                           do {
-                            if (iVar19 == 0) {
-                              iVar23 = atoi(pcVar12);
-                              param_3->params[0] = (longlong)iVar23;
+                            if (iVar18 == 0) {
+                              iVar22 = atoi(pcVar12);
+                              data->params[0] = (longlong)iVar22;
                             }
-                            else if (iVar19 == 1) {
+                            else if (iVar18 == 1) {
                               StringTable_GetAsset("mp/perktable.csv",&local_2b8);
                               if (local_2b8 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5009,25 +5013,25 @@ LAB_140bb60c5:
                                                   ,0x7af,ASSERT_TYPE_ASSERT,"(perkTable)","%s");
                               }
                               pcVar12 = strtok(pcVar12,"|");
-                              iVar23 = iVar9;
+                              iVar22 = iVar9;
                               iVar10 = iVar9;
                               while (pcVar12 != (char *)0x0) {
                                 pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
                                 iVar11 = atoi(pcVar12);
                                 if (iVar11 != 0) {
-                                  if (iVar23 < 3) {
-                                    param_3->params[1] =
-                                         param_3->params[1] |
-                                         (longlong)iVar11 << ((byte)iVar10 & 0x3f);
+                                  if (iVar22 < 3) {
+                                    data->params[1] =
+                                         data->params[1] | (longlong)iVar11 << ((byte)iVar10 & 0x3f)
+                                    ;
                                   }
-                                  iVar23 = iVar23 + 1;
+                                  iVar22 = iVar22 + 1;
                                   iVar10 = iVar10 + 0x10;
                                 }
                                 pcVar12 = strtok((char *)0x0,"|");
                               }
                             }
                             pcVar12 = strtok((char *)0x0,",");
-                            iVar19 = iVar19 + 1;
+                            iVar18 = iVar18 + 1;
                           } while (pcVar12 != (char *)0x0);
                           return true;
                         }
@@ -5041,31 +5045,31 @@ LAB_140bb6372:
                                             (DVARBOOL_online_challenge_upload_sp_mission_complete,
                                              "online_challenge_upload_sp_mission_complete");
                           if (bVar7) {
-                            if (param_1 == (char *)0x0) {
+                            if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                                  ,0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                             }
-                            lVar22 = 0x7fffffff;
-                            pbVar25 = (byte *)param_1;
+                            lVar21 = 0x7fffffff;
+                            pbVar24 = (byte *)name;
                             do {
-                              bVar2 = pbVar25[(longlong)"sp_mission_complete" - (longlong)param_1];
+                              bVar2 = pbVar24[(longlong)"sp_mission_complete" - (longlong)name];
                               uVar8 = (uint)bVar2;
-                              bVar3 = *pbVar25;
-                              pbVar25 = pbVar25 + 1;
-                              if (lVar22 == 0) break;
+                              bVar3 = *pbVar24;
+                              pbVar24 = pbVar24 + 1;
+                              if (lVar21 == 0) break;
                               if ((uint)bVar2 != (uint)bVar3) {
                                 uVar8 = bVar2 + 0x20;
                                 if (0x19 < bVar2 - 0x41) {
                                   uVar8 = (uint)bVar2;
                                 }
-                                uVar17 = bVar3 + 0x20;
+                                uVar16 = bVar3 + 0x20;
                                 if (0x19 < bVar3 - 0x41) {
-                                  uVar17 = (uint)bVar3;
+                                  uVar16 = (uint)bVar3;
                                 }
-                                if (uVar8 != uVar17) goto LAB_140bb6429;
+                                if (uVar8 != uVar16) goto LAB_140bb6429;
                               }
-                              lVar22 = lVar22 + -1;
+                              lVar21 = lVar21 + -1;
                             } while (uVar8 != 0);
                           }
                           else {
@@ -5074,32 +5078,32 @@ LAB_140bb6429:
                                               (DVARBOOL_online_challenge_upload_cp_complete,
                                                "online_challenge_upload_cp_complete");
                             if (bVar7) {
-                              if (param_1 == (char *)0x0) {
+                              if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                                 CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                                   ,0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                               }
-                              lVar22 = 0x7fffffff;
-                              pbVar25 = (byte *)param_1;
+                              lVar21 = 0x7fffffff;
+                              pbVar24 = (byte *)name;
                               do {
-                                bVar2 = pbVar25[(longlong)"cp_complete" - (longlong)param_1];
+                                bVar2 = pbVar24[(longlong)"cp_complete" - (longlong)name];
                                 uVar8 = (uint)bVar2;
-                                bVar3 = *pbVar25;
-                                pbVar25 = pbVar25 + 1;
-                                if (lVar22 == 0) break;
+                                bVar3 = *pbVar24;
+                                pbVar24 = pbVar24 + 1;
+                                if (lVar21 == 0) break;
                                 if ((uint)bVar2 != (uint)bVar3) {
                                   uVar8 = bVar2 + 0x20;
                                   if (0x19 < bVar2 - 0x41) {
                                     uVar8 = (uint)bVar2;
                                   }
-                                  uVar17 = bVar3 + 0x20;
+                                  uVar16 = bVar3 + 0x20;
                                   if (0x19 < bVar3 - 0x41) {
-                                    uVar17 = (uint)bVar3;
+                                    uVar16 = (uint)bVar3;
                                   }
-                                  if (uVar8 != uVar17) goto LAB_140bb64e0;
+                                  if (uVar8 != uVar16) goto LAB_140bb64e0;
                                 }
-                                lVar22 = lVar22 + -1;
+                                lVar21 = lVar21 + -1;
                               } while (uVar8 != 0);
                             }
                             else {
@@ -5108,33 +5112,33 @@ LAB_140bb64e0:
                                                 (DVARBOOL_online_challenge_upload_br_tutorial_complete
                                                  ,"online_challenge_upload_br_tutorial_complete");
                               if (bVar7) {
-                                if (param_1 == (char *)0x0) {
+                                if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                                   CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                                   ,0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                                 }
-                                lVar22 = 0x7fffffff;
-                                pbVar25 = (byte *)param_1;
+                                lVar21 = 0x7fffffff;
+                                pbVar24 = (byte *)name;
                                 do {
-                                  bVar2 = pbVar25[(longlong)"br_tutorial_complete" -
-                                                  (longlong)param_1];
+                                  bVar2 = pbVar24[(longlong)"br_tutorial_complete" - (longlong)name]
+                                  ;
                                   uVar8 = (uint)bVar2;
-                                  bVar3 = *pbVar25;
-                                  pbVar25 = pbVar25 + 1;
-                                  if (lVar22 == 0) break;
+                                  bVar3 = *pbVar24;
+                                  pbVar24 = pbVar24 + 1;
+                                  if (lVar21 == 0) break;
                                   if ((uint)bVar2 != (uint)bVar3) {
                                     uVar8 = bVar2 + 0x20;
                                     if (0x19 < bVar2 - 0x41) {
                                       uVar8 = (uint)bVar2;
                                     }
-                                    uVar17 = bVar3 + 0x20;
+                                    uVar16 = bVar3 + 0x20;
                                     if (0x19 < bVar3 - 0x41) {
-                                      uVar17 = (uint)bVar3;
+                                      uVar16 = (uint)bVar3;
                                     }
-                                    if (uVar8 != uVar17) goto LAB_140bb6597;
+                                    if (uVar8 != uVar16) goto LAB_140bb6597;
                                   }
-                                  lVar22 = lVar22 + -1;
+                                  lVar21 = lVar21 + -1;
                                 } while (uVar8 != 0);
                               }
                               else {
@@ -5148,35 +5152,35 @@ LAB_140bb66b0:
                                                     (DVARBOOL_online_challenge_upload_tokens,
                                                      "online_challenge_upload_tokens");
                                   if ((!bVar7) ||
-                                     ((((iVar19 = I_strnicmp("activate_player_xp_token",param_1,0x18
-                                                            ), iVar19 != 0 &&
-                                        (iVar19 = I_strnicmp("activate_weapon_xp_token",param_1,0x18
-                                                            ), iVar19 != 0)) &&
-                                       (iVar19 = I_strnicmp("activate_keys_token",param_1,0x13),
-                                       iVar19 != 0)) &&
-                                      (iVar19 = I_strnicmp("activate_battle_xp_token",param_1,0x18),
-                                      iVar19 != 0)))) {
+                                     ((((iVar18 = I_strnicmp("activate_player_xp_token",name,0x18),
+                                        iVar18 != 0 &&
+                                        (iVar18 = I_strnicmp("activate_weapon_xp_token",name,0x18),
+                                        iVar18 != 0)) &&
+                                       (iVar18 = I_strnicmp("activate_keys_token",name,0x13),
+                                       iVar18 != 0)) &&
+                                      (iVar18 = I_strnicmp("activate_battle_xp_token",name,0x18),
+                                      iVar18 != 0)))) {
                                     bVar7 = Dvar_GetBool_Internal_DebugName
                                                       (DVARBOOL_online_challenge_upload_spec_ops_end
                                                        ,"online_challenge_upload_spec_ops_end");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("spec_ops_end",param_1,0x7fffffff),
-                                       iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("spec_ops_end",name,0x7fffffff),
+                                       iVar18 == 0)) {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x02';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x02';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if ((iVar19 == 0) || (iVar19 == 1)) {
+                                        if ((iVar18 == 0) || (iVar18 == 1)) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
-                                        param_3 = (CachedChallengeEventData *)(param_3->params + 1);
+                                        iVar18 = iVar18 + 1;
+                                        data = (CachedChallengeEventData *)(data->params + 1);
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5185,30 +5189,30 @@ LAB_140bb66b0:
                                                   DVARBOOL_online_challenge_upload_contract_start,
                                                   "online_challenge_upload_contract_start");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("contract_start",param_1,0x7fffffff),
-                                       iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("contract_start",name,0x7fffffff),
+                                       iVar18 == 0)) {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x03';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x03';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
+                                        else if (iVar18 == 1) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[1] = (longlong)iVar9;
+                                          data->params[1] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 2) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[2] = uVar16;
+                                        else if (iVar18 == 2) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[2] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5216,17 +5220,17 @@ LAB_140bb66b0:
                                                       (DVARBOOL_online_challenge_upload_contract_end
                                                        ,"online_challenge_upload_contract_end");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("contract_end",param_1,0x7fffffff),
-                                       iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("contract_end",name,0x7fffffff),
+                                       iVar18 == 0)) {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x05';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x05';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           StringTable_GetAsset("mp/brmissions.csv",&local_2b8);
                                           if (local_2b8 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5236,26 +5240,26 @@ LAB_140bb66b0:
                                           }
                                           pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
+                                        else if (iVar18 == 1) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[1] = (longlong)iVar9;
+                                          data->params[1] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 2) {
+                                        else if (iVar18 == 2) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[2] = (longlong)iVar9;
+                                          data->params[2] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 3) {
+                                        else if (iVar18 == 3) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[3] = (longlong)iVar9;
+                                          data->params[3] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 4) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[4] = uVar16;
+                                        else if (iVar18 == 4) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[4] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5263,30 +5267,30 @@ LAB_140bb66b0:
                                                       (DVARBOOL_online_challenge_upload_revive,
                                                        "online_challenge_upload_revive");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("revive",param_1,0x7fffffff),
-                                       iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("revive",name,0x7fffffff), iVar18 == 0))
+                                    {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x03';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x03';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
+                                        else if (iVar18 == 1) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[1] = (longlong)iVar9;
+                                          data->params[1] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 2) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[2] = uVar16;
+                                        else if (iVar18 == 2) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[2] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5294,17 +5298,17 @@ LAB_140bb66b0:
                                                       (DVARBOOL_online_challenge_upload_buy_item,
                                                        "online_challenge_upload_buy_item");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("buy_item",param_1,0x7fffffff),
-                                       iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("buy_item",name,0x7fffffff), iVar18 == 0
+                                       )) {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x03';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x03';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           StringTable_GetAsset
                                                     ("mp/achievementenginerefs.csv",&local_2b0);
                                           if (local_2b0 == (StringTable *)0x0) {
@@ -5315,9 +5319,9 @@ LAB_140bb66b0:
                                           }
                                           pcVar12 = StringTable_Lookup(local_2b0,1,pcVar12,0);
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
+                                        else if (iVar18 == 1) {
                                           StringTable_GetAsset
                                                     ("mp/achievementenginerefs.csv",&local_2b8);
                                           if (local_2b8 == (StringTable *)0x0) {
@@ -5328,14 +5332,14 @@ LAB_140bb66b0:
                                           }
                                           pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[1] = (longlong)iVar9;
+                                          data->params[1] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 2) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[2] = uVar16;
+                                        else if (iVar18 == 2) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[2] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5343,34 +5347,34 @@ LAB_140bb66b0:
                                                       (DVARBOOL_online_challenge_upload_pickup,
                                                        "online_challenge_upload_pickup");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("pickup",param_1,0x7fffffff),
-                                       iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("pickup",name,0x7fffffff), iVar18 == 0))
+                                    {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x04';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x04';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
+                                        else if (iVar18 == 1) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[1] = (longlong)iVar9;
+                                          data->params[1] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 2) {
+                                        else if (iVar18 == 2) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[2] = (longlong)iVar9;
+                                          data->params[2] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 3) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[3] = uVar16;
+                                        else if (iVar18 == 3) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[3] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5378,17 +5382,17 @@ LAB_140bb66b0:
                                                       (DVARBOOL_online_challenge_upload_use_item,
                                                        "online_challenge_upload_use_item");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("use_item",param_1,0x7fffffff),
-                                       iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("use_item",name,0x7fffffff), iVar18 == 0
+                                       )) {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x02';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x02';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           StringTable_GetAsset
                                                     ("mp/achievementenginerefs.csv",&local_2b8);
                                           if (local_2b8 == (StringTable *)0x0) {
@@ -5399,14 +5403,14 @@ LAB_140bb66b0:
                                           }
                                           pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[1] = uVar16;
+                                        else if (iVar18 == 1) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[1] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5414,26 +5418,26 @@ LAB_140bb66b0:
                                                       (DVARBOOL_online_challenge_upload_loadout,
                                                        "online_challenge_upload_loadout");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("loadout",param_1,0x7fffffff),
-                                       iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("loadout",name,0x7fffffff), iVar18 == 0)
+                                       ) {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x02';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x02';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[1] = uVar16;
+                                        else if (iVar18 == 1) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[1] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5441,22 +5445,22 @@ LAB_140bb66b0:
                                                       (DVARBOOL_online_challenge_upload_ping,
                                                        "online_challenge_upload_ping");
                                     if (((bVar7) &&
-                                        (iVar19 = I_strnicmp("ping",param_1,0x7fffffff), iVar19 == 0
-                                        )) || ((bVar7 = Dvar_GetBool_Internal_DebugName
-                                                                  (
+                                        (iVar18 = I_strnicmp("ping",name,0x7fffffff), iVar18 == 0))
+                                       || ((bVar7 = Dvar_GetBool_Internal_DebugName
+                                                              (
                                                   DVARBOOL_online_challenge_upload_collect_item,
                                                   "online_challenge_upload_collect_item"), bVar7 &&
-                                               (iVar19 = I_strnicmp("collect_item",param_1,
-                                                                    0x7fffffff), iVar19 == 0)))) {
+                                           (iVar18 = I_strnicmp("collect_item",name,0x7fffffff),
+                                           iVar18 == 0)))) {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x02';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x02';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           StringTable_GetAsset
                                                     ("mp/achievementenginerefs.csv",&local_2b8);
                                           if (local_2b8 == (StringTable *)0x0) {
@@ -5467,14 +5471,14 @@ LAB_140bb66b0:
                                           }
                                           pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[1] = uVar16;
+                                        else if (iVar18 == 1) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[1] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5483,26 +5487,26 @@ LAB_140bb66b0:
                                                   DVARBOOL_online_challenge_upload_gulag_end_match,
                                                   "online_challenge_upload_gulag_end_match");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("gulag_end_match",param_1,0x7fffffff),
-                                       iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("gulag_end_match",name,0x7fffffff),
+                                       iVar18 == 0)) {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x02';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x02';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[1] = uVar16;
+                                        else if (iVar18 == 1) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[1] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5511,30 +5515,30 @@ LAB_140bb66b0:
                                                   DVARBOOL_online_challenge_upload_match_placement,
                                                   "online_challenge_upload_match_placement");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("match_placement",param_1,0x7fffffff),
-                                       iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("match_placement",name,0x7fffffff),
+                                       iVar18 == 0)) {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x03';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x03';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
+                                        else if (iVar18 == 1) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[1] = (longlong)iVar9;
+                                          data->params[1] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 2) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[2] = uVar16;
+                                        else if (iVar18 == 2) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[2] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5542,38 +5546,38 @@ LAB_140bb66b0:
                                                       (DVARBOOL_online_challenge_upload_driving,
                                                        "online_challenge_upload_driving");
                                     if ((((bVar7) &&
-                                         (iVar19 = I_strnicmp("driving",param_1,0x7fffffff),
-                                         iVar19 == 0)) ||
+                                         (iVar18 = I_strnicmp("driving",name,0x7fffffff),
+                                         iVar18 == 0)) ||
                                         ((bVar7 = Dvar_GetBool_Internal_DebugName
                                                             (
                                                   DVARBOOL_online_challenge_upload_alive_in_gas,
                                                   "online_challenge_upload_alive_in_gas"), bVar7 &&
-                                         (iVar19 = I_strnicmp("alive_in_gas",param_1,0x7fffffff),
-                                         iVar19 == 0)))) ||
+                                         (iVar18 = I_strnicmp("alive_in_gas",name,0x7fffffff),
+                                         iVar18 == 0)))) ||
                                        ((bVar7 = Dvar_GetBool_Internal_DebugName
                                                            (
                                                   DVARBOOL_online_challenge_upload_alive_not_downed,
                                                   "online_challenge_upload_alive_not_downed"), bVar7
-                                        && (iVar19 = I_strnicmp("alive_not_downed",param_1,
-                                                                0x7fffffff), iVar19 == 0)))) {
+                                        && (iVar18 = I_strnicmp("alive_not_downed",name,0x7fffffff),
+                                           iVar18 == 0)))) {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x02';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x02';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[1] = uVar16;
+                                        else if (iVar18 == 1) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[1] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5581,26 +5585,26 @@ LAB_140bb66b0:
                                                       (DVARBOOL_online_challenge_upload_spray,
                                                        "online_challenge_upload_spray");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("spray",param_1,0x7fffffff), iVar19 == 0
-                                       )) {
+                                       (iVar18 = I_strnicmp("spray",name,0x7fffffff), iVar18 == 0))
+                                    {
                                       Com_Printf(0x19,"%s (%s)\n");
-                                      param_3->params_amount = '\x02';
-                                      iVar19 = 0;
+                                      data->params_amount = '\x02';
+                                      iVar18 = 0;
                                       pcVar12 = strtok(local_248,",");
                                       if (pcVar12 == (char *)0x0) {
                                         return true;
                                       }
                                       do {
-                                        if (iVar19 == 0) {
+                                        if (iVar18 == 0) {
                                           iVar9 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar9;
+                                          data->params[0] = (longlong)iVar9;
                                         }
-                                        else if (iVar19 == 1) {
-                                          uVar16 = ParseOperators(this,pcVar12);
-                                          param_3->params[1] = uVar16;
+                                        else if (iVar18 == 1) {
+                                          uVar15 = ParseOperators(this,pcVar12);
+                                          data->params[1] = uVar15;
                                         }
                                         pcVar12 = strtok((char *)0x0,",");
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while (pcVar12 != (char *)0x0);
                                       return true;
                                     }
@@ -5609,16 +5613,16 @@ LAB_140bb66b0:
                                                   DVARBOOL_online_challenge_upload_killstreak_available
                                                   ,"online_challenge_upload_killstreak_available");
                                     if ((bVar7) &&
-                                       (iVar19 = I_strnicmp("killstreak_available",param_1,
-                                                            0x7fffffff), iVar19 == 0)) {
+                                       (iVar18 = I_strnicmp("killstreak_available",name,0x7fffffff),
+                                       iVar18 == 0)) {
                                       Com_Printf(0x19,"%s (%s)\n");
                                       iVar9 = 0;
                                       local_288 = (char *)0x0;
                                       pcVar12 = I_strtok_r(local_248,",",&local_288);
-                                      param_3->params_amount = '\x06';
-                                      iVar19 = iVar9;
+                                      data->params_amount = '\x06';
+                                      iVar18 = iVar9;
                                       do {
-                                        switch(iVar19) {
+                                        switch(iVar18) {
                                         case 0:
                                           StringTable_GetAsset("loot/killstreak_ids.csv",&local_2b8)
                                           ;
@@ -5630,16 +5634,16 @@ LAB_140bb66b0:
                                                   );
                                           }
                                           pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
-                                          iVar23 = atoi(pcVar12);
-                                          param_3->params[0] = (longlong)iVar23;
+                                          iVar22 = atoi(pcVar12);
+                                          data->params[0] = (longlong)iVar22;
                                           break;
                                         case 1:
-                                          iVar23 = atoi(pcVar12);
-                                          param_3->params[1] = (longlong)iVar23;
+                                          iVar22 = atoi(pcVar12);
+                                          data->params[1] = (longlong)iVar22;
                                           break;
                                         case 2:
-                                          iVar23 = atoi(pcVar12);
-                                          param_3->params[2] = (longlong)iVar23;
+                                          iVar22 = atoi(pcVar12);
+                                          data->params[2] = (longlong)iVar22;
                                           break;
                                         case 3:
                                           StringTable_GetAsset("loot/operator_ids.csv",&local_2b0);
@@ -5650,19 +5654,19 @@ LAB_140bb66b0:
                                                   ,0x9ce,ASSERT_TYPE_ASSERT,"(operatorTable)","%s");
                                           }
                                           pcVar12 = strtok(pcVar12,"|");
-                                          iVar23 = iVar9;
+                                          iVar22 = iVar9;
                                           while (pcVar12 != (char *)0x0) {
                                             pcVar12 = StringTable_Lookup(local_2b0,1,pcVar12,0);
                                             iVar10 = atoi(pcVar12);
-                                            if (iVar23 == 0) {
-                                              param_3->params[3] = (longlong)iVar10;
+                                            if (iVar22 == 0) {
+                                              data->params[3] = (longlong)iVar10;
                                             }
-                                            else if (iVar23 == 1) {
-                                              param_3->params[3] =
-                                                   param_3->params[3] | (longlong)iVar10 << 0x10;
+                                            else if (iVar22 == 1) {
+                                              data->params[3] =
+                                                   data->params[3] | (longlong)iVar10 << 0x10;
                                             }
                                             pcVar12 = strtok((char *)0x0,"|");
-                                            iVar23 = iVar23 + 1;
+                                            iVar22 = iVar22 + 1;
                                           }
                                           break;
                                         case 4:
@@ -5673,22 +5677,22 @@ LAB_140bb66b0:
                                                   "c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp"
                                                   ,0x9e7,ASSERT_TYPE_ASSERT,"(perkTable)","%s");
                                           }
-                                          pcVar15 = strtok(pcVar12,"|");
-                                          iVar23 = iVar9;
+                                          pcVar14 = strtok(pcVar12,"|");
+                                          iVar22 = iVar9;
                                           iVar10 = iVar9;
-                                          while (pcVar15 != (char *)0x0) {
-                                            pcVar15 = StringTable_Lookup(local_290,1,pcVar15,0);
-                                            iVar11 = atoi(pcVar15);
+                                          while (pcVar14 != (char *)0x0) {
+                                            pcVar14 = StringTable_Lookup(local_290,1,pcVar14,0);
+                                            iVar11 = atoi(pcVar14);
                                             if (iVar11 != 0) {
                                               if (iVar10 < 3) {
-                                                param_3->params[4] =
-                                                     param_3->params[4] |
-                                                     (longlong)iVar11 << ((byte)iVar23 & 0x3f);
+                                                data->params[4] =
+                                                     data->params[4] |
+                                                     (longlong)iVar11 << ((byte)iVar22 & 0x3f);
                                               }
                                               iVar10 = iVar10 + 1;
-                                              iVar23 = iVar23 + 0x10;
+                                              iVar22 = iVar22 + 0x10;
                                             }
-                                            pcVar15 = strtok((char *)0x0,"|");
+                                            pcVar14 = strtok((char *)0x0,"|");
                                           }
                                         case 5:
                                           StringTable_GetAsset("mp/perktable.csv",&pSStack_280);
@@ -5699,19 +5703,19 @@ LAB_140bb66b0:
                                                   ,0xa01,ASSERT_TYPE_ASSERT,"(perkTable)","%s");
                                           }
                                           pcVar12 = strtok(pcVar12,"|");
-                                          iVar23 = iVar9;
+                                          iVar22 = iVar9;
                                           iVar10 = iVar9;
                                           while (pcVar12 != (char *)0x0) {
                                             pcVar12 = StringTable_Lookup(pSStack_280,1,pcVar12,0);
                                             iVar11 = atoi(pcVar12);
                                             if (iVar11 != 0) {
                                               if (iVar10 < 3) {
-                                                param_3->params[5] =
-                                                     param_3->params[5] |
-                                                     (longlong)iVar11 << ((byte)iVar23 & 0x3f);
+                                                data->params[5] =
+                                                     data->params[5] |
+                                                     (longlong)iVar11 << ((byte)iVar22 & 0x3f);
                                               }
                                               iVar10 = iVar10 + 1;
-                                              iVar23 = iVar23 + 0x10;
+                                              iVar22 = iVar22 + 0x10;
                                             }
                                             pcVar12 = strtok((char *)0x0,"|");
                                           }
@@ -5720,150 +5724,150 @@ LAB_140bb66b0:
                                           return true;
                                         }
                                         pcVar12 = I_strtok_r((char *)0x0,",",&local_288);
-                                        iVar19 = iVar19 + 1;
+                                        iVar18 = iVar18 + 1;
                                       } while( true );
                                     }
-                                    iVar19 = I_strnicmp("give_loot",param_1,0x7fffffff);
-                                    if (iVar19 != 0) {
+                                    iVar18 = I_strnicmp("give_loot",name,0x7fffffff);
+                                    if (iVar18 != 0) {
                                       return false;
                                     }
                                     Com_Printf(0x19,"%s (%s)\n");
                                     pcVar12 = strtok(local_248,",");
-                                    param_3->params_amount = '\x01';
+                                    data->params_amount = '\x01';
                                     if (pcVar12 == (char *)0x0) {
                                       return true;
                                     }
-                                    lVar22 = 0;
+                                    lVar21 = 0;
                                     do {
-                                      if (lVar22 == 0) {
-                                        iVar19 = atoi(pcVar12);
-                                        param_3->params[0] = (longlong)iVar19;
+                                      if (lVar21 == 0) {
+                                        iVar18 = atoi(pcVar12);
+                                        data->params[0] = (longlong)iVar18;
                                       }
                                       pcVar12 = strtok((char *)0x0,",");
-                                      lVar22 = lVar22 + 1;
+                                      lVar21 = lVar21 + 1;
                                     } while (pcVar12 != (char *)0x0);
                                     return true;
                                   }
                                   goto LAB_140bb672a;
                                 }
-                                if (param_1 == (char *)0x0) {
+                                if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                                   CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                                   ,0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                                 }
-                                lVar22 = 0x7fffffff;
-                                pbVar25 = (byte *)param_1;
+                                lVar21 = 0x7fffffff;
+                                pbVar24 = (byte *)name;
                                 do {
-                                  bVar2 = pbVar25[(longlong)"happy_hour" - (longlong)param_1];
+                                  bVar2 = pbVar24[(longlong)"happy_hour" - (longlong)name];
                                   uVar8 = (uint)bVar2;
-                                  bVar3 = *pbVar25;
-                                  pbVar25 = pbVar25 + 1;
-                                  if (lVar22 == 0) break;
+                                  bVar3 = *pbVar24;
+                                  pbVar24 = pbVar24 + 1;
+                                  if (lVar21 == 0) break;
                                   if ((uint)bVar2 != (uint)bVar3) {
                                     uVar8 = bVar2 + 0x20;
                                     if (0x19 < bVar2 - 0x41) {
                                       uVar8 = (uint)bVar2;
                                     }
-                                    uVar17 = bVar3 + 0x20;
+                                    uVar16 = bVar3 + 0x20;
                                     if (0x19 < bVar3 - 0x41) {
-                                      uVar17 = (uint)bVar3;
+                                      uVar16 = (uint)bVar3;
                                     }
-                                    if (uVar8 != uVar17) goto LAB_140bb66b0;
+                                    if (uVar8 != uVar16) goto LAB_140bb66b0;
                                   }
-                                  lVar22 = lVar22 + -1;
+                                  lVar21 = lVar21 + -1;
                                 } while (uVar8 != 0);
                               }
                             }
                           }
                           Com_Printf(0x19,"%s (%s)\n");
-                          param_3->params_amount = '\x01';
+                          data->params_amount = '\x01';
                           pcVar12 = strtok(local_248,",");
                           if (pcVar12 == (char *)0x0) {
                             return true;
                           }
-                          lVar22 = 0;
+                          lVar21 = 0;
                           do {
-                            if (lVar22 == 0) {
-                              iVar19 = atoi(pcVar12);
-                              param_3->params[0] = (longlong)iVar19;
+                            if (lVar21 == 0) {
+                              iVar18 = atoi(pcVar12);
+                              data->params[0] = (longlong)iVar18;
                             }
                             pcVar12 = strtok((char *)0x0,",");
-                            lVar22 = lVar22 + 1;
+                            lVar21 = lVar21 + 1;
                           } while (pcVar12 != (char *)0x0);
                           return true;
                         }
-                        if (param_1 == (char *)0x0) {
+                        if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                              ,0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                         }
-                        lVar22 = 0x7fffffff;
-                        pbVar25 = (byte *)param_1;
+                        lVar21 = 0x7fffffff;
+                        pbVar24 = (byte *)name;
                         do {
-                          bVar2 = pbVar25[(longlong)"login_event" - (longlong)param_1];
+                          bVar2 = pbVar24[(longlong)"login_event" - (longlong)name];
                           uVar8 = (uint)bVar2;
-                          bVar3 = *pbVar25;
-                          pbVar25 = pbVar25 + 1;
-                          if (lVar22 == 0) break;
+                          bVar3 = *pbVar24;
+                          pbVar24 = pbVar24 + 1;
+                          if (lVar21 == 0) break;
                           if ((uint)bVar2 != (uint)bVar3) {
                             uVar8 = bVar2 + 0x20;
                             if (0x19 < bVar2 - 0x41) {
                               uVar8 = (uint)bVar2;
                             }
-                            uVar17 = bVar3 + 0x20;
+                            uVar16 = bVar3 + 0x20;
                             if (0x19 < bVar3 - 0x41) {
-                              uVar17 = (uint)bVar3;
+                              uVar16 = (uint)bVar3;
                             }
-                            if (uVar8 != uVar17) goto LAB_140bb6372;
+                            if (uVar8 != uVar16) goto LAB_140bb6372;
                           }
-                          lVar22 = lVar22 + -1;
+                          lVar21 = lVar21 + -1;
                         } while (uVar8 != 0);
 LAB_140bb672a:
                         Com_Printf(0x19,"%s (%s)\n");
-                        param_3->params_amount = '\0';
+                        data->params_amount = '\0';
                         return true;
                       }
-                      if (param_1 == (char *)0x0) {
+                      if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                            ,0xd5,ASSERT_TYPE_SANITY,"( s1 )","%s");
                       }
-                      lVar22 = 0x7fffffff;
-                      pbVar25 = (byte *)param_1;
+                      lVar21 = 0x7fffffff;
+                      pbVar24 = (byte *)name;
                       do {
-                        bVar2 = pbVar25[(longlong)"games_of_summer_complete" - (longlong)param_1];
+                        bVar2 = pbVar24[(longlong)"games_of_summer_complete" - (longlong)name];
                         uVar8 = (uint)bVar2;
-                        bVar3 = *pbVar25;
-                        pbVar25 = pbVar25 + 1;
-                        if (lVar22 == 0) break;
+                        bVar3 = *pbVar24;
+                        pbVar24 = pbVar24 + 1;
+                        if (lVar21 == 0) break;
                         if ((uint)bVar2 != (uint)bVar3) {
                           uVar8 = bVar2 + 0x20;
                           if (0x19 < bVar2 - 0x41) {
                             uVar8 = (uint)bVar2;
                           }
-                          uVar17 = bVar3 + 0x20;
+                          uVar16 = bVar3 + 0x20;
                           if (0x19 < bVar3 - 0x41) {
-                            uVar17 = (uint)bVar3;
+                            uVar16 = (uint)bVar3;
                           }
-                          if (uVar8 != uVar17) goto LAB_140bb5e20;
+                          if (uVar8 != uVar16) goto LAB_140bb5e20;
                         }
-                        lVar22 = lVar22 + -1;
+                        lVar21 = lVar21 + -1;
                       } while (uVar8 != 0);
                     }
                     Com_Printf(0x19,"%s (%s)\n");
-                    param_3->params_amount = '\x02';
-                    iVar19 = 0;
+                    data->params_amount = '\x02';
+                    iVar18 = 0;
                     pcVar12 = strtok(local_248,",");
                     if (pcVar12 != (char *)0x0) {
                       do {
-                        if ((iVar19 == 0) || (iVar19 == 1)) {
+                        if ((iVar18 == 0) || (iVar18 == 1)) {
                           iVar9 = atoi(pcVar12);
-                          param_3->params[0] = (longlong)iVar9;
+                          data->params[0] = (longlong)iVar9;
                         }
                         pcVar12 = strtok((char *)0x0,",");
-                        iVar19 = iVar19 + 1;
-                        param_3 = (CachedChallengeEventData *)(param_3->params + 1);
+                        iVar18 = iVar18 + 1;
+                        data = (CachedChallengeEventData *)(data->params + 1);
                       } while (pcVar12 != (char *)0x0);
                       return true;
                     }
@@ -5872,39 +5876,39 @@ LAB_140bb672a:
               }
             }
             else {
-              if (param_1 == (char *)0x0) {
+              if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                                    ASSERT_TYPE_SANITY,"( s1 )","%s");
               }
-              lVar22 = 0x7fffffff;
-              pbVar25 = (byte *)param_1;
+              lVar21 = 0x7fffffff;
+              pbVar24 = (byte *)name;
               do {
-                bVar2 = pbVar25[(longlong)"killstreak_end" - (longlong)param_1];
+                bVar2 = pbVar24[(longlong)"killstreak_end" - (longlong)name];
                 uVar8 = (uint)bVar2;
-                bVar3 = *pbVar25;
-                pbVar25 = pbVar25 + 1;
-                if (lVar22 == 0) break;
+                bVar3 = *pbVar24;
+                pbVar24 = pbVar24 + 1;
+                if (lVar21 == 0) break;
                 if ((uint)bVar2 != (uint)bVar3) {
                   uVar8 = bVar2 + 0x20;
                   if (0x19 < bVar2 - 0x41) {
                     uVar8 = (uint)bVar2;
                   }
-                  uVar17 = bVar3 + 0x20;
+                  uVar16 = bVar3 + 0x20;
                   if (0x19 < bVar3 - 0x41) {
-                    uVar17 = (uint)bVar3;
+                    uVar16 = (uint)bVar3;
                   }
-                  if (uVar8 != uVar17) goto LAB_140bb578f;
+                  if (uVar8 != uVar16) goto LAB_140bb578f;
                 }
-                lVar22 = lVar22 + -1;
+                lVar21 = lVar21 + -1;
               } while (uVar8 != 0);
               Com_Printf(0x19,"%s (%s)\n");
-              param_3->params_amount = '\b';
-              iVar19 = 0;
+              data->params_amount = '\b';
+              iVar18 = 0;
               pcVar12 = strtok(local_248,",");
               if (pcVar12 != (char *)0x0) {
                 do {
-                  switch(iVar19) {
+                  switch(iVar18) {
                   case 0:
                     StringTable_GetAsset("loot/killstreak_ids.csv",&local_2b8);
                     if (local_2b8 == (StringTable *)0x0) {
@@ -5914,140 +5918,140 @@ LAB_140bb672a:
                     }
                     pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
                     iVar9 = atoi(pcVar12);
-                    param_3->params[0] = (longlong)iVar9;
+                    data->params[0] = (longlong)iVar9;
                     break;
                   case 1:
                     iVar9 = atoi(pcVar12);
-                    param_3->params[5] = (longlong)iVar9;
+                    data->params[5] = (longlong)iVar9;
                     break;
                   case 2:
                     iVar9 = atoi(pcVar12);
-                    param_3->params[6] = (longlong)iVar9;
+                    data->params[6] = (longlong)iVar9;
                     break;
                   case 3:
                     iVar9 = atoi(pcVar12);
-                    param_3->params[1] = (longlong)iVar9;
+                    data->params[1] = (longlong)iVar9;
                     break;
                   case 4:
                     iVar9 = atoi(pcVar12);
-                    param_3->params[2] = (longlong)iVar9;
+                    data->params[2] = (longlong)iVar9;
                     break;
                   case 5:
                     iVar9 = atoi(pcVar12);
-                    param_3->params[3] = (longlong)iVar9;
+                    data->params[3] = (longlong)iVar9;
                     break;
                   case 6:
                     iVar9 = atoi(pcVar12);
-                    param_3->params[4] = (longlong)iVar9;
+                    data->params[4] = (longlong)iVar9;
                     break;
                   case 7:
-                    uVar16 = ParseOperators(this,pcVar12);
-                    param_3->params[7] = uVar16;
+                    uVar15 = ParseOperators(this,pcVar12);
+                    data->params[7] = uVar15;
                   }
                   pcVar12 = strtok((char *)0x0,",");
-                  iVar19 = iVar19 + 1;
+                  iVar18 = iVar18 + 1;
                 } while (pcVar12 != (char *)0x0);
                 return true;
               }
             }
           }
           else {
-            if (param_1 == (char *)0x0) {
+            if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                                  ASSERT_TYPE_SANITY,"( s1 )","%s");
             }
-            lVar22 = 0x7fffffff;
-            pbVar25 = (byte *)param_1;
+            lVar21 = 0x7fffffff;
+            pbVar24 = (byte *)name;
             do {
-              bVar2 = pbVar25[(longlong)"end_trial" - (longlong)param_1];
+              bVar2 = pbVar24[(longlong)"end_trial" - (longlong)name];
               uVar8 = (uint)bVar2;
-              bVar3 = *pbVar25;
-              pbVar25 = pbVar25 + 1;
-              if (lVar22 == 0) break;
+              bVar3 = *pbVar24;
+              pbVar24 = pbVar24 + 1;
+              if (lVar21 == 0) break;
               if ((uint)bVar2 != (uint)bVar3) {
                 uVar8 = bVar2 + 0x20;
                 if (0x19 < bVar2 - 0x41) {
                   uVar8 = (uint)bVar2;
                 }
-                uVar17 = bVar3 + 0x20;
+                uVar16 = bVar3 + 0x20;
                 if (0x19 < bVar3 - 0x41) {
-                  uVar17 = (uint)bVar3;
+                  uVar16 = (uint)bVar3;
                 }
-                if (uVar8 != uVar17) goto LAB_140bb5523;
+                if (uVar8 != uVar16) goto LAB_140bb5523;
               }
-              lVar22 = lVar22 + -1;
+              lVar21 = lVar21 + -1;
             } while (uVar8 != 0);
             Com_Printf(0x19,"%s (%s)\n");
-            param_3->params_amount = '\x01';
+            data->params_amount = '\x01';
             pcVar12 = strtok(local_248,",");
             if (pcVar12 != (char *)0x0) {
-              lVar22 = 0;
+              lVar21 = 0;
               do {
-                if (lVar22 == 0) {
-                  iVar19 = atoi(pcVar12);
-                  param_3->params[0] = (longlong)iVar19;
+                if (lVar21 == 0) {
+                  iVar18 = atoi(pcVar12);
+                  data->params[0] = (longlong)iVar18;
                 }
                 pcVar12 = strtok((char *)0x0,",");
-                lVar22 = lVar22 + 1;
+                lVar21 = lVar21 + 1;
               } while (pcVar12 != (char *)0x0);
               return true;
             }
           }
         }
         else {
-          if (param_1 == (char *)0x0) {
+          if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          lVar22 = 0x7fffffff;
-          pbVar25 = (byte *)param_1;
+          lVar21 = 0x7fffffff;
+          pbVar24 = (byte *)name;
           do {
-            bVar2 = pbVar25[(longlong)"end_match" - (longlong)param_1];
+            bVar2 = pbVar24[(longlong)"end_match" - (longlong)name];
             uVar8 = (uint)bVar2;
-            bVar3 = *pbVar25;
-            pbVar25 = pbVar25 + 1;
-            if (lVar22 == 0) break;
+            bVar3 = *pbVar24;
+            pbVar24 = pbVar24 + 1;
+            if (lVar21 == 0) break;
             if ((uint)bVar2 != (uint)bVar3) {
               uVar8 = bVar2 + 0x20;
               if (0x19 < bVar2 - 0x41) {
                 uVar8 = (uint)bVar2;
               }
-              uVar17 = bVar3 + 0x20;
+              uVar16 = bVar3 + 0x20;
               if (0x19 < bVar3 - 0x41) {
-                uVar17 = (uint)bVar3;
+                uVar16 = (uint)bVar3;
               }
-              if (uVar8 != uVar17) goto LAB_140bb53c9;
+              if (uVar8 != uVar16) goto LAB_140bb53c9;
             }
-            lVar22 = lVar22 + -1;
+            lVar21 = lVar21 + -1;
           } while (uVar8 != 0);
           Com_Printf(0x19,"%s (%s)\n");
-          param_3->params_amount = '\x05';
+          data->params_amount = '\x05';
           pcVar12 = strtok(local_248,",");
-          iVar19 = 0;
+          iVar18 = 0;
           if (pcVar12 != (char *)0x0) {
             do {
-              switch(iVar19) {
+              switch(iVar18) {
               case 0:
                 uVar8 = atoi(pcVar12);
-                param_3->params[0] = param_3->params[0] | (ulonglong)uVar8;
+                data->params[0] = data->params[0] | (ulonglong)uVar8;
                 break;
               case 1:
                 iVar9 = atoi(pcVar12);
-                param_3->params[1] = (longlong)iVar9;
+                data->params[1] = (longlong)iVar9;
                 break;
               case 2:
                 iVar9 = atoi(pcVar12);
-                param_3->params[2] = (longlong)iVar9;
+                data->params[2] = (longlong)iVar9;
                 break;
               case 3:
                 iVar9 = atoi(pcVar12);
-                param_3->params[3] = (longlong)iVar9;
+                data->params[3] = (longlong)iVar9;
                 break;
               case 4:
                 iVar9 = atoi(pcVar12);
-                param_3->params[4] = (longlong)iVar9;
+                data->params[4] = (longlong)iVar9;
                 break;
               case 5:
                 StringTable_GetAsset("loot/operator_ids.csv",&local_2b8);
@@ -6060,14 +6064,14 @@ LAB_140bb672a:
                 iVar9 = 0;
                 while (pcVar12 != (char *)0x0) {
                   pcVar12 = StringTable_Lookup(local_2b8,1,pcVar12,0);
-                  iVar23 = atoi(pcVar12);
+                  iVar22 = atoi(pcVar12);
                   if (iVar9 == 0) {
-                    uVar18 = (longlong)iVar23 << 0x20;
+                    uVar17 = (longlong)iVar22 << 0x20;
 LAB_140bb5385:
-                    param_3->params[0] = param_3->params[0] | uVar18;
+                    data->params[0] = data->params[0] | uVar17;
                   }
                   else if (iVar9 == 1) {
-                    uVar18 = (longlong)iVar23 << 0x30;
+                    uVar17 = (longlong)iVar22 << 0x30;
                     goto LAB_140bb5385;
                   }
                   pcVar12 = strtok((char *)0x0,"|");
@@ -6075,7 +6079,7 @@ LAB_140bb5385:
                 }
               }
               pcVar12 = strtok((char *)0x0,",");
-              iVar19 = iVar19 + 1;
+              iVar18 = iVar18 + 1;
               if (pcVar12 == (char *)0x0) {
                 return true;
               }
@@ -6084,89 +6088,89 @@ LAB_140bb5385:
         }
       }
       else {
-        if (param_1 == (char *)0x0) {
+        if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar22 = 0x7fffffff;
-        pbVar25 = (byte *)param_1;
+        lVar21 = 0x7fffffff;
+        pbVar24 = (byte *)name;
         do {
-          bVar2 = pbVar25[(longlong)"start_match" - (longlong)param_1];
+          bVar2 = pbVar24[(longlong)"start_match" - (longlong)name];
           uVar8 = (uint)bVar2;
-          bVar3 = *pbVar25;
-          pbVar25 = pbVar25 + 1;
-          if (lVar22 == 0) break;
+          bVar3 = *pbVar24;
+          pbVar24 = pbVar24 + 1;
+          if (lVar21 == 0) break;
           if ((uint)bVar2 != (uint)bVar3) {
             uVar8 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
               uVar8 = (uint)bVar2;
             }
-            uVar17 = bVar3 + 0x20;
+            uVar16 = bVar3 + 0x20;
             if (0x19 < bVar3 - 0x41) {
-              uVar17 = (uint)bVar3;
+              uVar16 = (uint)bVar3;
             }
-            if (uVar8 != uVar17) goto LAB_140bb5139;
+            if (uVar8 != uVar16) goto LAB_140bb5139;
           }
-          lVar22 = lVar22 + -1;
+          lVar21 = lVar21 + -1;
         } while (uVar8 != 0);
         Com_Printf(0x19,"%s (%s)\n");
-        param_3->params_amount = '\x02';
-        uVar16 = OnlineMatchId::GetMatchId();
-        param_3->params[0] = uVar16;
-        iVar19 = 0;
+        data->params_amount = '\x02';
+        uVar15 = OnlineMatchId::GetMatchId();
+        data->params[0] = uVar15;
+        iVar18 = 0;
         pcVar12 = strtok(local_248,",");
         if (pcVar12 != (char *)0x0) {
           do {
-            if (iVar19 == 0) {
+            if (iVar18 == 0) {
               iVar9 = atoi(pcVar12);
-              param_3->params[1] = (longlong)iVar9;
+              data->params[1] = (longlong)iVar9;
             }
             pcVar12 = strtok((char *)0x0,",");
-            iVar19 = iVar19 + 1;
+            iVar18 = iVar18 + 1;
           } while (pcVar12 != (char *)0x0);
           return true;
         }
       }
     }
     else {
-      if (param_1 == (char *)0x0) {
+      if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar22 = 0x7fffffff;
-      pbVar25 = (byte *)param_1;
+      lVar21 = 0x7fffffff;
+      pbVar24 = (byte *)name;
       do {
-        bVar2 = pbVar25[(longlong)"mp_addxp" - (longlong)param_1];
+        bVar2 = pbVar24[(longlong)"mp_addxp" - (longlong)name];
         uVar8 = (uint)bVar2;
-        bVar3 = *pbVar25;
-        pbVar25 = pbVar25 + 1;
-        if (lVar22 == 0) break;
+        bVar3 = *pbVar24;
+        pbVar24 = pbVar24 + 1;
+        if (lVar21 == 0) break;
         if ((uint)bVar2 != (uint)bVar3) {
           uVar8 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
             uVar8 = (uint)bVar2;
           }
-          uVar17 = bVar3 + 0x20;
+          uVar16 = bVar3 + 0x20;
           if (0x19 < bVar3 - 0x41) {
-            uVar17 = (uint)bVar3;
+            uVar16 = (uint)bVar3;
           }
-          if (uVar8 != uVar17) goto LAB_140bb4fcf;
+          if (uVar8 != uVar16) goto LAB_140bb4fcf;
         }
-        lVar22 = lVar22 + -1;
+        lVar21 = lVar21 + -1;
       } while (uVar8 != 0);
       Com_Printf(0x19,"%s (%s)\n");
       pcVar12 = strtok(local_248,",");
-      param_3->params_amount = '\x05';
-      iVar19 = 0;
+      data->params_amount = '\x05';
+      iVar18 = 0;
       if (pcVar12 != (char *)0x0) {
         do {
-          if (iVar19 == 0) {
+          if (iVar18 == 0) {
             iVar9 = atoi(pcVar12);
-            param_3->params[0] = (longlong)iVar9;
+            data->params[0] = (longlong)iVar9;
           }
-          else if (iVar19 == 1) {
+          else if (iVar18 == 1) {
             StringTable_GetAsset("loot/operator_ids.csv",&local_2b0);
             if (local_2b0 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6175,9 +6179,9 @@ LAB_140bb5385:
             }
             pcVar12 = StringTable_Lookup(local_2b0,1,pcVar12,0);
             iVar9 = atoi(pcVar12);
-            param_3->params[1] = (longlong)iVar9;
+            data->params[1] = (longlong)iVar9;
           }
-          else if (iVar19 == 2) {
+          else if (iVar18 == 2) {
             StringTable_GetAsset("loot/weapon_ids.csv",&local_2a0);
             if (local_2a0 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6190,34 +6194,34 @@ LAB_140bb5385:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp"
                                  ,0x5f5,ASSERT_TYPE_ASSERT,"(weaponTable)","%s");
             }
-            param_3->params[2] = 0;
+            data->params[2] = 0;
             pcVar12 = StringTable_Lookup(local_2b8,5,pcVar12,4);
-            iVar23 = StringTable_GetRowCount(local_2a0);
+            iVar22 = StringTable_GetRowCount(local_2a0);
             iVar9 = 0;
-            if (0 < iVar23) {
+            if (0 < iVar22) {
               do {
-                pcVar15 = StringTable_GetColumnValueForRow(local_2a0,iVar9,1);
-                iVar10 = I_strcmp(pcVar15,pcVar12);
+                pcVar14 = StringTable_GetColumnValueForRow(local_2a0,iVar9,1);
+                iVar10 = I_strcmp(pcVar14,pcVar12);
                 if (iVar10 == 0) {
                   pcVar12 = StringTable_GetColumnValueForRow(local_2a0,iVar9,0);
                   iVar9 = atoi(pcVar12);
-                  param_3->params[2] = (longlong)iVar9;
+                  data->params[2] = (longlong)iVar9;
                   break;
                 }
                 iVar9 = iVar9 + 1;
-              } while (iVar9 < iVar23);
+              } while (iVar9 < iVar22);
             }
           }
-          else if (iVar19 == 3) {
+          else if (iVar18 == 3) {
             iVar9 = atoi(pcVar12);
-            param_3->params[3] = (longlong)iVar9;
+            data->params[3] = (longlong)iVar9;
           }
-          else if (iVar19 == 4) {
+          else if (iVar18 == 4) {
             iVar9 = atoi(pcVar12);
-            param_3->params[4] = (longlong)iVar9;
+            data->params[4] = (longlong)iVar9;
           }
           pcVar12 = strtok((char *)0x0,",");
-          iVar19 = iVar19 + 1;
+          iVar18 = iVar18 + 1;
           if (pcVar12 == (char *)0x0) {
             return true;
           }
@@ -6226,52 +6230,52 @@ LAB_140bb5385:
     }
   }
   else {
-    if (param_1 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar22 = 0x7fffffff;
-    pbVar25 = (byte *)param_1;
+    lVar21 = 0x7fffffff;
+    pbVar24 = (byte *)name;
     do {
-      bVar2 = pbVar25[(longlong)"assist" - (longlong)param_1];
+      bVar2 = pbVar24[(longlong)"assist" - (longlong)name];
       uVar8 = (uint)bVar2;
-      bVar3 = *pbVar25;
-      pbVar25 = pbVar25 + 1;
-      if (lVar22 == 0) break;
+      bVar3 = *pbVar24;
+      pbVar24 = pbVar24 + 1;
+      if (lVar21 == 0) break;
       if ((uint)bVar2 != (uint)bVar3) {
         uVar8 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
           uVar8 = (uint)bVar2;
         }
-        uVar17 = bVar3 + 0x20;
+        uVar16 = bVar3 + 0x20;
         if (0x19 < bVar3 - 0x41) {
-          uVar17 = (uint)bVar3;
+          uVar16 = (uint)bVar3;
         }
-        if (uVar8 != uVar17) goto LAB_140bb4c79;
+        if (uVar8 != uVar16) goto LAB_140bb4c79;
       }
-      lVar22 = lVar22 + -1;
+      lVar21 = lVar21 + -1;
     } while (uVar8 != 0);
     Com_Printf(0x19,"%s (%s)\n");
     local_2a0 = (StringTable *)0x0;
     pcVar12 = I_strtok_r(local_248,",",(char **)&local_2a0);
-    param_3->params_amount = '\x02';
+    data->params_amount = '\x02';
     local_2a8 = 0;
     if (local_2a0 != (StringTable *)0x0) {
       do {
-        iVar19 = 0;
+        iVar18 = 0;
         if (local_2a8 == 0) {
           pcVar12 = strtok(pcVar12,"|");
           while (pcVar12 != (char *)0x0) {
             iVar9 = atoi(pcVar12);
-            if (iVar19 == 0) {
-              param_3->params[0] = (longlong)iVar9 << 0x10;
+            if (iVar18 == 0) {
+              data->params[0] = (longlong)iVar9 << 0x10;
             }
-            else if (iVar19 == 1) {
-              param_3->params[0] = param_3->params[0] | (longlong)iVar9 << 0x30;
+            else if (iVar18 == 1) {
+              data->params[0] = data->params[0] | (longlong)iVar9 << 0x30;
             }
             pcVar12 = strtok((char *)0x0,"|");
-            iVar19 = iVar19 + 1;
+            iVar18 = iVar18 + 1;
           }
         }
         else if (local_2a8 == 1) {
@@ -6287,20 +6291,20 @@ LAB_140bb5385:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp"
                                ,0x596,ASSERT_TYPE_ASSERT,"(weaponTable)","%s");
           }
-          pSVar14 = (StringTable *)strtok(pcVar12,"|");
+          value = (StringTable *)strtok(pcVar12,"|");
           local_2a4 = 0;
-          local_290 = pSVar14;
-          if (pSVar14 != (StringTable *)0x0) {
+          local_290 = value;
+          if (value != (StringTable *)0x0) {
             do {
-              iVar19 = local_2a4;
-              iVar23 = 0;
-              local_290 = pSVar14;
-              pcVar12 = StringTable_Lookup(local_2b8,5,(char *)pSVar14,4);
+              iVar18 = local_2a4;
+              iVar22 = 0;
+              local_290 = value;
+              pcVar12 = StringTable_Lookup(local_2b8,5,(char *)value,4);
               iVar9 = StringTable_GetRowCount(local_298);
               if (0 < iVar9) {
                 do {
-                  pcVar15 = StringTable_GetColumnValueForRow(local_298,iVar23,1);
-                  if (pcVar15 == (char *)0x0) {
+                  pcVar14 = StringTable_GetColumnValueForRow(local_298,iVar22,1);
+                  if (pcVar14 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
                                        0xb5,ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -6310,18 +6314,18 @@ LAB_140bb5385:
                     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
                                        0xb6,ASSERT_TYPE_SANITY,"( s1 )","%s");
                   }
-                  pcVar20 = pcVar12;
-                  lVar22 = 0x7fffffff;
+                  pcVar19 = pcVar12;
+                  lVar21 = 0x7fffffff;
 LAB_140bb4ae0:
-                  pcVar1 = pcVar20 + ((longlong)pcVar15 - (longlong)pcVar12);
-                  cVar4 = *pcVar20;
-                  pcVar20 = pcVar20 + 1;
-                  if (lVar22 == 0) goto LAB_140bb4afe;
+                  pcVar1 = pcVar19 + ((longlong)pcVar14 - (longlong)pcVar12);
+                  cVar4 = *pcVar19;
+                  pcVar19 = pcVar19 + 1;
+                  if (lVar21 == 0) goto LAB_140bb4afe;
                   if (*pcVar1 == cVar4) goto code_r0x000140bb4afa;
-                  iVar23 = iVar23 + 1;
-                  pSVar14 = local_290;
-                  iVar19 = local_2a4;
-                } while (iVar23 < iVar9);
+                  iVar22 = iVar22 + 1;
+                  value = local_290;
+                  iVar18 = local_2a4;
+                } while (iVar22 < iVar9);
               }
               StringTable_GetAsset("loot/equipment_ids.csv",&local_2b0);
               if (local_2b0 == (StringTable *)0x0) {
@@ -6329,21 +6333,21 @@ LAB_140bb4ae0:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp"
                                    ,0x5b7,ASSERT_TYPE_ASSERT,"(equipmentIDTable)","%s");
               }
-              pcVar12 = StringTable_Lookup(local_2b0,1,(char *)pSVar14,0);
+              pcVar12 = StringTable_Lookup(local_2b0,1,(char *)value,0);
               iVar9 = atoi(pcVar12);
 LAB_140bb4ba3:
-              uVar18 = (ulonglong)iVar9;
-              if (iVar19 == 0) {
+              uVar17 = (ulonglong)iVar9;
+              if (iVar18 == 0) {
 LAB_140bb4bb3:
-                param_3->params[0] = param_3->params[0] | uVar18;
+                data->params[0] = data->params[0] | uVar17;
               }
-              else if (iVar19 == 1) {
-                uVar18 = uVar18 << 0x20;
+              else if (iVar18 == 1) {
+                uVar17 = uVar17 << 0x20;
                 goto LAB_140bb4bb3;
               }
-              pSVar14 = (StringTable *)strtok((char *)0x0,"|");
-              local_2a4 = iVar19 + 1;
-            } while (pSVar14 != (StringTable *)0x0);
+              value = (StringTable *)strtok((char *)0x0,"|");
+              local_2a4 = iVar18 + 1;
+            } while (value != (StringTable *)0x0);
             local_290 = (StringTable *)0x0;
           }
         }
@@ -6357,12 +6361,12 @@ LAB_140bb4bb3:
   }
   return true;
 code_r0x000140bb3af7:
-  lVar22 = lVar22 + -1;
+  lVar21 = lVar21 + -1;
   if (*pcVar1 == '\0') {
 LAB_140bb3afb:
     pcVar12 = StringTable_GetColumnValueForRow(local_298,iVar9,0);
-    iVar19 = atoi(pcVar12);
-    uVar18 = (ulonglong)iVar19;
+    iVar18 = atoi(pcVar12);
+    uVar17 = (ulonglong)iVar18;
     StringTable_GetAsset("mp/weaponClassTable.csv",&pSStack_268);
     if (pSStack_268 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6371,55 +6375,55 @@ LAB_140bb3afb:
     }
     pcVar12 = StringTable_Lookup(local_2a0,5,pcStack_270,1);
     pcVar12 = StringTable_Lookup(pSStack_268,1,pcVar12,6);
-    iVar19 = I_strcmp(pcVar12,"assault");
-    if (iVar19 == 0) {
-      lVar22 = 3;
+    iVar18 = I_strcmp(pcVar12,"assault");
+    if (iVar18 == 0) {
+      lVar21 = 3;
       goto LAB_140bb3d36;
     }
-    iVar19 = I_strcmp(pcVar12,"smg");
-    if (iVar19 == 0) {
-      lVar22 = 5;
+    iVar18 = I_strcmp(pcVar12,"smg");
+    if (iVar18 == 0) {
+      lVar21 = 5;
       goto LAB_140bb3d36;
     }
-    iVar19 = I_strcmp(pcVar12,"shotgun");
-    if (iVar19 == 0) {
-      lVar22 = 9;
+    iVar18 = I_strcmp(pcVar12,"shotgun");
+    if (iVar18 == 0) {
+      lVar21 = 9;
       goto LAB_140bb3d36;
     }
-    iVar19 = I_strcmp(pcVar12,"lmg");
-    if (iVar19 == 0) {
-      lVar22 = 0x11;
+    iVar18 = I_strcmp(pcVar12,"lmg");
+    if (iVar18 == 0) {
+      lVar21 = 0x11;
       goto LAB_140bb3d36;
     }
-    iVar19 = I_strcmp(pcVar12,"sniper");
-    if (iVar19 == 0) {
-      lVar22 = 0x41;
+    iVar18 = I_strcmp(pcVar12,"sniper");
+    if (iVar18 == 0) {
+      lVar21 = 0x41;
       goto LAB_140bb3d36;
     }
-    iVar19 = I_strcmp(pcVar12,"pistol");
-    if (iVar19 == 0) {
-      lVar22 = 0x81;
+    iVar18 = I_strcmp(pcVar12,"pistol");
+    if (iVar18 == 0) {
+      lVar21 = 0x81;
       goto LAB_140bb3d36;
     }
-    iVar19 = I_strcmp(pcVar12,"projectile");
-    if (iVar19 != 0) {
-      iVar19 = I_strcmp(pcVar12,"melee");
-      bVar7 = iVar19 == 0;
-      lVar22 = 1;
+    iVar18 = I_strcmp(pcVar12,"projectile");
+    if (iVar18 != 0) {
+      iVar18 = I_strcmp(pcVar12,"melee");
+      bVar7 = iVar18 == 0;
+      lVar21 = 1;
       lVar13 = 0x201;
       goto LAB_140bb3d32;
     }
-    lVar22 = 0x101;
+    lVar21 = 0x101;
     goto LAB_140bb3d36;
   }
   goto LAB_140bb3ad9;
 code_r0x000140bb4afa:
-  lVar22 = lVar22 + -1;
+  lVar21 = lVar21 + -1;
   if (*pcVar1 == '\0') {
 LAB_140bb4afe:
-    pcVar12 = StringTable_GetColumnValueForRow(local_298,iVar23,0);
+    pcVar12 = StringTable_GetColumnValueForRow(local_298,iVar22,0);
     iVar9 = atoi(pcVar12);
-    iVar19 = local_2a4;
+    iVar18 = local_2a4;
     goto LAB_140bb4ba3;
   }
   goto LAB_140bb4ae0;
@@ -6436,14 +6440,14 @@ LAB_140bb4afe:
 
 bool __thiscall
 OnlineChallengesManager::GetFirstPartyDetailsFromLobby
-          (OnlineChallengesManager *this,XUID param_1,bdUserAccountID *param_2,bdPlatformID *param_3
-          ,bool *param_4)
+          (OnlineChallengesManager *this,XUID xuid,bdUserAccountID *userFirstPartyID,
+          bdPlatformID *platform,bool *isPremium)
 
 {
   ClientPlatform CVar1;
   bool bVar2;
-  uint uVar3;
-  PartyData *pPVar4;
+  uint memberIndex;
+  PartyData *party;
   undefined1 auStack_b8 [32];
   ulong64 local_98 [2];
   undefined1 local_88 [80];
@@ -6451,36 +6455,36 @@ OnlineChallengesManager::GetFirstPartyDetailsFromLobby
   
   local_98[1] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_b8;
-  pPVar4 = SV_MainMP_GetServerLobby();
-  uVar3 = Party_FindMemberByXUID(pPVar4,param_1);
-  if (uVar3 != 0xffffffff) {
-    CVar1 = Party_GetMemberPlatform(pPVar4,uVar3);
-    local_98[0] = Party_GetPlatformId(pPVar4,uVar3);
+  party = SV_MainMP_GetServerLobby();
+  memberIndex = Party_FindMemberByXUID(party,xuid);
+  if (memberIndex != 0xffffffff) {
+    CVar1 = Party_GetMemberPlatform(party,memberIndex);
+    local_98[0] = Party_GetPlatformId(party,memberIndex);
     bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88,local_98);
-    bdUserAccountID::operator=(param_2,(bdUserAccountID *)local_88);
+    bdUserAccountID::operator=(userFirstPartyID,(bdUserAccountID *)local_88);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_88 + 0x38));
     bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x38));
-    bVar2 = Party_PartyMemberIsPaid(pPVar4,uVar3);
-    *param_4 = bVar2;
+    bVar2 = Party_PartyMemberIsPaid(party,memberIndex);
+    *isPremium = bVar2;
     if ('\0' < (char)CVar1) {
       if ((char)CVar1 < '\x03') {
-        bdUserAccountID::setAccountType(param_2,"bnet");
-        *param_3 = BD_PLATFORM_ID_BATTLENET;
+        bdUserAccountID::setAccountType(userFirstPartyID,"bnet");
+        *platform = BD_PLATFORM_ID_BATTLENET;
         return true;
       }
       if (CVar1 == PLATFORM_XB3) {
-        bdUserAccountID::setAccountType(param_2,"xbl");
-        *param_3 = BD_PLATFORM_ID_XBOXONE;
+        bdUserAccountID::setAccountType(userFirstPartyID,"xbl");
+        *platform = BD_PLATFORM_ID_XBOXONE;
         return true;
       }
       if (CVar1 == PLATFORM_PS4) {
-        bdUserAccountID::setAccountType(param_2,"psn");
-        *param_3 = BD_PLATFORM_ID_PS4;
+        bdUserAccountID::setAccountType(userFirstPartyID,"psn");
+        *platform = BD_PLATFORM_ID_PS4;
         return true;
       }
       if (CVar1 == PLATFORM_WEGAME) {
-        bdUserAccountID::setAccountType(param_2,"wecn");
-        *param_3 = BD_PLATFORM_ID_WE_GAME;
+        bdUserAccountID::setAccountType(userFirstPartyID,"wecn");
+        *platform = BD_PLATFORM_ID_WE_GAME;
         return true;
       }
     }
@@ -6496,8 +6500,8 @@ OnlineChallengesManager::GetFirstPartyDetailsFromLobby
 
 void __thiscall
 OnlineChallengesManager::AchievementEvent
-          (OnlineChallengesManager *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (OnlineChallengesManager *this,bdUserAccountID *userID,char *context,
+          bdRewardEventJSONV2 *rewardEvent)
 
 {
   longlong lVar1;
@@ -6518,14 +6522,14 @@ OnlineChallengesManager::AchievementEvent
   
   local_268[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  local_250 = param_1;
-  pcVar5 = bdRewardEventJSONV2::getJsonData(param_3);
+  local_250 = userID;
+  pcVar5 = bdRewardEventJSONV2::getJsonData(rewardEvent);
   bdJSONDeserializer::bdJSONDeserializer(&local_288,pcVar5);
   if (local_288.m_parsed == false) {
     pcVar5 = "Malformed JSON in achievement message\n";
   }
   else {
-    bdRewardEventJSONV2::getJsonData(param_3);
+    bdRewardEventJSONV2::getJsonData(rewardEvent);
     Com_Printf(6,"Achievement Event: %s\n");
     memset(local_248 + 0x20,0,0x200);
     bVar2 = bdJSONDeserializer::getString(&local_288,"type",local_248 + 0x20,0x200);
@@ -6648,22 +6652,22 @@ LAB_140baf017:
   Com_PrintError(0x19,pcVar5);
 LAB_140baf022:
   bdJSONDeserializer::~bdJSONDeserializer(&local_288);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
   return;
 }
 
 
 // 140BB0260  FenceDependeciesUpdated  (online/online_challenges.cpp:2745)
 
-void __cdecl OnlineChallengesManager::FenceDependeciesUpdated(int param_1,bool param_2)
+void __cdecl OnlineChallengesManager::FenceDependeciesUpdated(int controllerIndex,bool value)
 
 {
   int iVar1;
   
   Com_Printf(0x19,"OnlineChallengesManager::FenceDependeciesUpdated( %d, %s )\n");
-  s_fenceDependenciesMet[param_1] = param_2;
-  if (((!param_2) && (s_instance.m_aeFetchState[param_1] != FETCHING)) &&
+  s_fenceDependenciesMet[controllerIndex] = value;
+  if (((!value) && (s_instance.m_aeFetchState[controllerIndex] != FETCHING)) &&
      (iVar1 = Live_IsAnybodySignedInToLive(), iVar1 == 0)) {
     Com_Printf(0x19,"OnlineChallengesManager::FenceDependeciesUpdated Reset()\n");
     Reset(&s_instance);
@@ -6676,7 +6680,8 @@ void __cdecl OnlineChallengesManager::FenceDependeciesUpdated(int param_1,bool p
 
 bool __thiscall
 OnlineChallengesManager::ReadEventParams
-          (OnlineChallengesManager *this,char *param_1,uint param_2,uint param_3)
+          (OnlineChallengesManager *this,char *eventParams,uint eventParamsSize,uint eventParamCount
+          )
 
 {
   bool bVar1;
@@ -6688,55 +6693,56 @@ OnlineChallengesManager::ReadEventParams
   
   uVar3 = 0;
   uVar5 = uVar3;
-  if (param_3 != 0) {
+  if (eventParamCount != 0) {
     do {
-      bVar1 = Com_Challenges_ReadParam(param_1 + uVar3,param_2 - (int)uVar3,local_res20);
+      bVar1 = Com_Challenges_ReadParam(eventParams + uVar3,eventParamsSize - (int)uVar3,local_res20)
+      ;
       if (!bVar1) {
         Com_PrintError(0x10,"Error reading challenge parameter %d/%d from the server\n");
         return false;
       }
       uVar2 = (int)uVar3 + local_res20[0];
       uVar3 = (ulonglong)uVar2;
-      if (param_2 < uVar2) {
+      if (eventParamsSize < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",
                            0xade,ASSERT_TYPE_ASSERT,"( paramReadSize ) <= ( eventParamsSize )",
                            "paramReadSize not in [0, eventParamsSize]\n\t%u not in [0, %u]");
       }
-      if (param_1[uVar3] != '\0') {
+      if (eventParams[uVar3] != '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",
                            0xadf,ASSERT_TYPE_ASSERT,"(eventParams[paramReadSize] == \'\\0\')","%s");
       }
-      if ((uint)uVar5 < param_3 - 1) {
+      if ((uint)uVar5 < eventParamCount - 1) {
         uVar4 = uVar3;
         if (local_res20[0] == 0) {
           uVar4 = (ulonglong)(uVar2 + 1);
-          if (param_2 < uVar2 + 1) goto LAB_140bb8b11;
-          param_1[uVar3] = ' ';
+          if (eventParamsSize < uVar2 + 1) goto LAB_140bb8b11;
+          eventParams[uVar3] = ' ';
         }
         uVar2 = (int)uVar4 + 1;
-        if (param_2 < uVar2) {
+        if (eventParamsSize < uVar2) {
 LAB_140bb8b11:
           Com_PrintError(0x10,
                          "Error reading challenge parameter %d/%d from the server. Next param will not fit.\n"
                         );
           return false;
         }
-        param_1[uVar4] = ',';
+        eventParams[uVar4] = ',';
         uVar3 = (ulonglong)uVar2;
       }
       uVar2 = (uint)uVar5 + 1;
       uVar5 = (ulonglong)uVar2;
-    } while (uVar2 < param_3);
-    if (param_2 < (uint)uVar3) {
+    } while (uVar2 < eventParamCount);
+    if (eventParamsSize < (uint)uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",0xafc
                          ,ASSERT_TYPE_ASSERT,"( paramReadSize ) <= ( eventParamsSize )",
                          "paramReadSize not in [0, eventParamsSize]\n\t%u not in [0, %u]");
     }
   }
-  if (param_1[uVar3] == '\0') {
+  if (eventParams[uVar3] == '\0') {
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -6755,15 +6761,15 @@ LAB_140bb8b11:
 void __thiscall OnlineChallengesManager::RecordChallenges(OnlineChallengesManager *this)
 
 {
-  XUID XVar1;
-  bool bVar2;
-  uint uVar3;
-  int iVar4;
-  longlong lVar5;
-  char *pcVar6;
-  uint uVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  XUID xuid;
+  bool bVar1;
+  uint uVar2;
+  int controllerIndex;
+  longlong lVar3;
+  char *pcVar4;
+  uint uVar5;
+  uint uVar6;
+  ulonglong uVar7;
   undefined1 auStackY_10c8 [32];
   XUID local_1088;
   uint local_1080;
@@ -6774,21 +6780,21 @@ void __thiscall OnlineChallengesManager::RecordChallenges(OnlineChallengesManage
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_10c8;
   XUID::XUID(&local_1088);
-  bVar2 = Com_Challenges_BeginReadEvent(&local_1088,local_1078,0x40,&local_107c);
-  if (bVar2) {
+  bVar1 = Com_Challenges_BeginReadEvent(&local_1088,local_1078,0x40,&local_107c);
+  if (bVar1) {
     do {
-      bVar2 = XUID::IsValid(&local_1088);
-      uVar3 = local_107c;
-      if (bVar2) {
-        uVar9 = 0;
+      bVar1 = XUID::IsValid(&local_1088);
+      uVar2 = local_107c;
+      if (bVar1) {
         uVar7 = 0;
+        uVar5 = 0;
         if (local_107c != 0) {
           do {
-            bVar2 = Com_Challenges_ReadParam(local_1038 + uVar9,0x1000 - (int)uVar9,&local_1080);
-            if (!bVar2) {
-              pcVar6 = "Error reading challenge parameter %d/%d from the server\n";
+            bVar1 = Com_Challenges_ReadParam(local_1038 + uVar7,0x1000 - (int)uVar7,&local_1080);
+            if (!bVar1) {
+              pcVar4 = "Error reading challenge parameter %d/%d from the server\n";
 LAB_140bb8e12:
-              Com_PrintError(0x10,pcVar6);
+              Com_PrintError(0x10,pcVar4);
               XUID::ToDevString(&local_1088);
               Com_PrintError(0x10,
                              "Error reading challenge event parameters for player %s event %s from the server.\n"
@@ -6796,65 +6802,65 @@ LAB_140bb8e12:
               Com_Challenges_DiscardReadEvent();
               goto LAB_140bb8e7f;
             }
-            uVar8 = (int)uVar9 + local_1080;
-            uVar9 = (ulonglong)uVar8;
-            if (0x1000 < uVar8) {
+            uVar6 = (int)uVar7 + local_1080;
+            uVar7 = (ulonglong)uVar6;
+            if (0x1000 < uVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp"
                                  ,0xade,ASSERT_TYPE_ASSERT,
                                  "( paramReadSize ) <= ( eventParamsSize )",
                                  "paramReadSize not in [0, eventParamsSize]\n\t%u not in [0, %u]");
             }
-            pcVar6 = local_1038 + uVar9;
-            if (local_1038[uVar9] != '\0') {
+            pcVar4 = local_1038 + uVar7;
+            if (local_1038[uVar7] != '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp"
                                  ,0xadf,ASSERT_TYPE_ASSERT,"(eventParams[paramReadSize] == \'\\0\')"
                                  ,"%s");
             }
-            if (uVar7 < uVar3 - 1) {
+            if (uVar5 < uVar2 - 1) {
               if (local_1080 == 0) {
-                uVar9 = (ulonglong)(uVar8 + 1);
-                if (uVar8 + 1 < 0x1001) {
-                  *pcVar6 = ' ';
+                uVar7 = (ulonglong)(uVar6 + 1);
+                if (uVar6 + 1 < 0x1001) {
+                  *pcVar4 = ' ';
                   goto LAB_140bb8d3b;
                 }
               }
               else {
 LAB_140bb8d3b:
-                uVar8 = (int)uVar9 + 1;
-                if (uVar8 < 0x1001) {
-                  local_1038[uVar9] = ',';
-                  uVar9 = (ulonglong)uVar8;
+                uVar6 = (int)uVar7 + 1;
+                if (uVar6 < 0x1001) {
+                  local_1038[uVar7] = ',';
+                  uVar7 = (ulonglong)uVar6;
                   goto LAB_140bb8d51;
                 }
               }
-              pcVar6 = 
+              pcVar4 = 
               "Error reading challenge parameter %d/%d from the server. Next param will not fit.\n";
               goto LAB_140bb8e12;
             }
 LAB_140bb8d51:
-            uVar7 = uVar7 + 1;
-          } while (uVar7 < uVar3);
-          if (0x1000 < (uint)uVar9) {
+            uVar5 = uVar5 + 1;
+          } while (uVar5 < uVar2);
+          if (0x1000 < (uint)uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp"
                                ,0xafc,ASSERT_TYPE_ASSERT,"( paramReadSize ) <= ( eventParamsSize )",
                                "paramReadSize not in [0, eventParamsSize]\n\t%u not in [0, %u]");
           }
         }
-        if (local_1038[uVar9] != '\0') {
+        if (local_1038[uVar7] != '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",
                              0xafd,ASSERT_TYPE_ASSERT,"(eventParams[paramReadSize] == \'\\0\')","%s"
                             );
         }
-        bVar2 = Com_Challenges_EndReadEvent();
-        if (bVar2) {
-          uVar3 = LiveStorage_GetUTC();
-          XVar1.m_id = local_1088.m_id;
-          iVar4 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-          RecordEventForPlayer(this,iVar4,XVar1,local_1078,local_1038,(ulonglong)uVar3);
+        bVar1 = Com_Challenges_EndReadEvent();
+        if (bVar1) {
+          uVar2 = LiveStorage_GetUTC();
+          xuid.m_id = local_1088.m_id;
+          controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+          RecordEventForPlayer(this,controllerIndex,xuid,local_1078,local_1038,(ulonglong)uVar2);
         }
         else {
           XUID::ToDevString(&local_1088);
@@ -6868,18 +6874,18 @@ LAB_140bb8d51:
         Com_Challenges_DiscardReadEvent();
       }
 LAB_140bb8e7f:
-      bVar2 = Com_Challenges_BeginReadEvent(&local_1088,local_1078,0x40,&local_107c);
-    } while (bVar2);
+      bVar1 = Com_Challenges_BeginReadEvent(&local_1088,local_1078,0x40,&local_107c);
+    } while (bVar1);
   }
-  pcVar6 = local_1078;
-  for (lVar5 = 0x40; lVar5 != 0; lVar5 = lVar5 + -1) {
-    *pcVar6 = '\0';
-    pcVar6 = pcVar6 + 1;
+  pcVar4 = local_1078;
+  for (lVar3 = 0x40; lVar3 != 0; lVar3 = lVar3 + -1) {
+    *pcVar4 = '\0';
+    pcVar4 = pcVar4 + 1;
   }
-  pcVar6 = local_1038;
-  for (lVar5 = 0x1000; lVar5 != 0; lVar5 = lVar5 + -1) {
-    *pcVar6 = '\0';
-    pcVar6 = pcVar6 + 1;
+  pcVar4 = local_1038;
+  for (lVar3 = 0x1000; lVar3 != 0; lVar3 = lVar3 + -1) {
+    *pcVar4 = '\0';
+    pcVar4 = pcVar4 + 1;
   }
   return;
 }
@@ -6896,33 +6902,33 @@ void __thiscall OnlineChallengesManager::StartMatch(OnlineChallengesManager *thi
   OnlineProgression *this_00;
   Online_GunSmith *pOVar2;
   GunsmithWeapons *pGVar3;
-  int iVar4;
-  int iVar5;
-  ulong64 *puVar6;
+  int weaponIndex;
+  int controllerIndex;
+  ulong64 *puVar4;
   
-  iVar5 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = CL_Mgr_IsControllerMappedToClient(iVar5,(LocalClientNum_t *)0x0);
+    bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
     if (bVar1) {
       this_00 = OnlineProgression::GetInstance();
-      OnlineProgression::UpdatePlayerStats(this_00,iVar5);
+      OnlineProgression::UpdatePlayerStats(this_00,controllerIndex);
       pOVar2 = Online_GunSmith::GetInstance();
-      pGVar3 = Online_GunSmith::GetWeapons(pOVar2,iVar5);
-      iVar4 = 0;
+      pGVar3 = Online_GunSmith::GetWeapons(pOVar2,controllerIndex);
+      weaponIndex = 0;
       if (0 < pGVar3->total_weapons) {
-        puVar6 = &pGVar3->weapons[0].xp;
+        puVar4 = &pGVar3->weapons[0].xp;
         do {
-          if (*puVar6 != 0) {
+          if (*puVar4 != 0) {
             pOVar2 = Online_GunSmith::GetInstance();
-            Online_GunSmith::UpdateWeaponStats(pOVar2,iVar5,iVar4);
+            Online_GunSmith::UpdateWeaponStats(pOVar2,controllerIndex,weaponIndex);
           }
-          iVar4 = iVar4 + 1;
-          puVar6 = puVar6 + 4;
-        } while (iVar4 < pGVar3->total_weapons);
+          weaponIndex = weaponIndex + 1;
+          puVar4 = puVar4 + 4;
+        } while (weaponIndex < pGVar3->total_weapons);
       }
     }
-    iVar5 = iVar5 + 1;
-  } while (iVar5 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return;
 }
 
@@ -6932,7 +6938,7 @@ void __thiscall OnlineChallengesManager::StartMatch(OnlineChallengesManager *thi
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-OnlineChallengesManager::OnResetUserComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineChallengesManager::OnResetUserComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   uint uVar1;
@@ -6942,32 +6948,32 @@ OnlineChallengesManager::OnResetUserComplete(GenericTask *param_1,eTaskManagerTa
   XUID XVar2;
   undefined1 local_res18 [16];
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_challenges.cpp",0xb49,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     this = OnlineProgression::GetInstance();
-    OnlineProgression::ResetProgression(this,param_1->m_controllerIndex);
+    OnlineProgression::ResetProgression(this,pTask->m_controllerIndex);
     this_00 = OnlineOperatorChallenges::GetInstance();
-    OnlineOperatorChallenges::ResetProgression(this_00,param_1->m_controllerIndex);
+    OnlineOperatorChallenges::ResetProgression(this_00,pTask->m_controllerIndex);
     this_01 = Online_GunSmith::GetInstance();
-    Online_GunSmith::ResetProgression(this_01,param_1->m_controllerIndex);
+    Online_GunSmith::ResetProgression(this_01,pTask->m_controllerIndex);
     uVar1 = LiveStorage_GetUTC();
     XVar2 = Live_GetXuid((int)local_res18);
                     /* WARNING: Load size is inaccurate */
     RecordEventForPlayer
-              (&s_instance,param_1->m_controllerIndex,(XUID)*XVar2.m_id,"login_event","",
+              (&s_instance,pTask->m_controllerIndex,(XUID)*XVar2.m_id,"login_event","",
                (ulonglong)uVar1);
     uVar1 = LiveStorage_GetUTC();
     XVar2 = Live_GetXuid((int)local_res18);
                     /* WARNING: Load size is inaccurate */
     RecordEventForPlayer
-              (&s_instance,param_1->m_controllerIndex,(XUID)*XVar2.m_id,"login_churn_event","",
+              (&s_instance,pTask->m_controllerIndex,(XUID)*XVar2.m_id,"login_churn_event","",
                (ulonglong)uVar1);
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
+  else if (taskState - TASKSTATE_ERROR < 2) {
     Com_PrintError(0x19,"deleteUser - Error reseting user.\n");
     return;
   }
@@ -6981,7 +6987,8 @@ OnlineChallengesManager::OnResetUserComplete(GenericTask *param_1,eTaskManagerTa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineChallengesManager::ResetUser(OnlineChallengesManager *this,int param_1)
+void __thiscall
+OnlineChallengesManager::ResetUser(OnlineChallengesManager *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -7027,10 +7034,10 @@ void __thiscall OnlineChallengesManager::ResetUser(OnlineChallengesManager *this
   local_8c = 0;
   pDVar6 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar6);
-  pcVar7 = va("%u");
+  pcVar7 = ::va("%u");
   bdDeleteUserRequest::bdDeleteUserRequest((bdDeleteUserRequest *)local_60,pcVar7);
   pDVar6 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetAchievementEngine(pDVar6,param_1);
+  this_00 = DWServicesAccess::GetAchievementEngine(pDVar6,controllerIndex);
   bVar8 = DWAchievementEngine::deleteUser(this_00,(bdDeleteUserRequest *)&local_88);
   if (bVar8.m_ptr != (bdRemoteTask *)(local_c8 + 0x20)) {
     if ((bdRemoteTask *)local_c8._32_8_ != (bdRemoteTask *)0x0) {
@@ -7067,12 +7074,12 @@ void __thiscall OnlineChallengesManager::ResetUser(OnlineChallengesManager *this
   else {
     local_80.m_localTaskId = 0;
     local_80.m_task = (GenericTask *)0x0;
-    local_c8._0_4_ = param_1;
+    local_c8._0_4_ = controllerIndex;
     local_a0 = OnResetUserComplete;
     this_01 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_c8,&local_80);
     if (bVar5) {
-      local_d8 = param_1;
+      local_d8 = controllerIndex;
       Com_Printf(0xe,"%s - CreateTask created task id %d controllerIndex %d!\n");
       goto LAB_140bbaaeb;
     }

@@ -17,7 +17,7 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_CarryObject_Validate_Callback(uint param_1,char *param_2)
+void __cdecl BG_CarryObject_Validate_Callback(uint carryObjectIndex,char *carryObjectName)
 
 {
   byte bVar1;
@@ -27,12 +27,12 @@ void __cdecl BG_CarryObject_Validate_Callback(uint param_1,char *param_2)
   longlong lVar5;
   longlong lVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (carryObjectName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"(carryObjectName)","%s");
   }
-  if (0x3e < param_1) {
+  if (0x3e < carryObjectIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x16,
                        ASSERT_TYPE_ASSERT,
@@ -40,24 +40,24 @@ void __cdecl BG_CarryObject_Validate_Callback(uint param_1,char *param_2)
                        "carryObjectIndex doesn\'t index INVALID_CARRYOBJECT_DEF\n\t%i not in [0, %i)"
                       );
   }
-  if (s_carryObjectDefs[param_1] == (CarryObjectDef *)0x0) {
+  if (s_carryObjectDefs[carryObjectIndex] == (CarryObjectDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(s_carryObjectDefs[carryObjectIndex])","%s");
   }
-  if (s_carryObjectDefs[param_1]->name != (char *)0x0) {
-    if (param_2 == (char *)0x0) {
+  if (s_carryObjectDefs[carryObjectIndex]->name != (char *)0x0) {
+    if (carryObjectName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar5 = (longlong)s_carryObjectDefs[param_1]->name - (longlong)param_2;
+    lVar5 = (longlong)s_carryObjectDefs[carryObjectIndex]->name - (longlong)carryObjectName;
     lVar6 = 0x7fffffff;
     do {
-      bVar1 = param_2[lVar5];
+      bVar1 = carryObjectName[lVar5];
       uVar4 = (uint)bVar1;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *carryObjectName;
+      carryObjectName = carryObjectName + 1;
       if (lVar6 == 0) {
         return;
       }
@@ -107,24 +107,24 @@ void __cdecl BG_CarryObject_Validate_Callback(uint param_1,char *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_CarryObject_LoadCache_Callback(uint param_1,char *param_2)
+void __cdecl BG_CarryObject_LoadCache_Callback(uint carryObjectIndex,char *carryObjectName)
 
 {
   CarryObjectDef *pCVar1;
   
   pCVar1 = (CarryObjectDef *)0x0;
-  if (param_2 == (char *)0x0) {
+  if (carryObjectName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(carryObjectName)","%s");
   }
-  if (0x3e < param_1) {
+  if (0x3e < carryObjectIndex) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ca1070);
   }
-  if (*param_2 != '\0') {
-    pCVar1 = CarryObject_Register(param_2);
+  if (*carryObjectName != '\0') {
+    pCVar1 = CarryObject_Register(carryObjectName);
   }
-  s_carryObjectDefs[param_1] = pCVar1;
+  s_carryObjectDefs[carryObjectIndex] = pCVar1;
   return;
 }
 
@@ -146,10 +146,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140267AE0  BG_CarryObject_InitDefs  (bgame/bg_carryobject.cpp:50)
 // global s_carryObjectsInitialized 148a5f4a0 HighGlobal bool (1)
 
-void __cdecl BG_CarryObject_InitDefs(bool param_1)
+void __cdecl BG_CarryObject_InitDefs(bool isFullInit)
 
 {
-  if (param_1) {
+  if (isFullInit) {
     NetConstStrings_CallForAllCarryObjectStrings(BG_CarryObject_LoadCache_Callback);
     s_carryObjectsInitialized = true;
     return;
@@ -209,10 +209,10 @@ void __cdecl BG_CarryObject_ClearDefs(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-CarryObjectDef * __cdecl BG_GetCarryObjectDef(int param_1)
+CarryObjectDef * __cdecl BG_GetCarryObjectDef(int carryObjectIndex)
 
 {
-  if (0x3f < (uint)param_1) {
+  if (0x3f < (uint)carryObjectIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x54,
                        ASSERT_TYPE_ASSERT,
@@ -226,12 +226,12 @@ CarryObjectDef * __cdecl BG_GetCarryObjectDef(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(s_carryObjectsInitialized)","%s");
   }
-  if (s_carryObjectDefs[param_1] == (CarryObjectDef *)0x0) {
+  if (s_carryObjectDefs[carryObjectIndex] == (CarryObjectDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(s_carryObjectDefs[carryObjectIndex])","%s");
   }
-  return s_carryObjectDefs[param_1];
+  return s_carryObjectDefs[carryObjectIndex];
 }
 
 
@@ -256,22 +256,22 @@ CarryObjectDef * __cdecl BG_GetCarryObjectDef(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-CarryObjectDef * __cdecl BG_GetPlayerCarryObjectDef(playerState_s *param_1)
+CarryObjectDef * __cdecl BG_GetPlayerCarryObjectDef(playerState_s *ps)
 
 {
   uint uVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (((param_1->carryState).flags & 1) == 0) {
+  if (((ps->carryState).flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"(BG_CarryObject_IsActive( ps ))","%s");
   }
-  uVar1 = (param_1->carryState).carryObjectIndex;
+  uVar1 = (ps->carryState).carryObjectIndex;
   if (0x3f < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x54,
@@ -302,15 +302,15 @@ CarryObjectDef * __cdecl BG_GetPlayerCarryObjectDef(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_CarryObject_IsActive(playerState_s *param_1)
+bool __cdecl BG_CarryObject_IsActive(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  return (bool)((byte)(param_1->carryState).flags & 1);
+  return (bool)((byte)(ps->carryState).flags & 1);
 }
 
 
@@ -340,55 +340,55 @@ bool __cdecl BG_CarryObject_IsActive(playerState_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl PM_CarryObject_UpdateGestureState(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_CarryObject_UpdateGestureState(pmove_t *pm,pml_t *pml)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
+  undefined4 uVar1;
   undefined4 uVar2;
-  undefined4 uVar3;
+  undefined1 uVar3;
   undefined1 uVar4;
   undefined1 uVar5;
-  undefined1 uVar6;
+  bool bVar6;
   bool bVar7;
   bool bVar8;
-  bool bVar9;
-  int iVar10;
-  Gesture *pGVar11;
-  GesturePlayRequest *pGVar12;
-  uint uVar13;
-  GestureState *pGVar14;
+  int iVar9;
+  Gesture *pGVar10;
+  GesturePlayRequest *pGVar11;
+  uint uVar12;
+  GestureState *pGVar13;
   uint local_res8 [2];
   GesturePlayRequest local_88;
   GesturePlayRequest local_50;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x6d,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x6d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (((ppVar1->carryState).flags & 1) == 0) {
-    uVar13 = 0;
-    pGVar14 = &ppVar1->gestureState;
+  if (((ps->carryState).flags & 1) == 0) {
+    uVar12 = 0;
+    pGVar13 = &ps->gestureState;
     do {
-      pGVar11 = BG_Gesture_GetCurrentAsset(ppVar1,uVar13);
-      if ((pGVar11->priority == GESTURE_PRIORITY_CARRY) &&
-         (pGVar14->gestures[0].state == GESTURE_STATE_PLAYING)) {
-        BG_Gesture_StopBySlot(ppVar1,uVar13,(param_1->cmd).serverTime,false,0,false);
+      pGVar10 = BG_Gesture_GetCurrentAsset(ps,uVar12);
+      if ((pGVar10->priority == GESTURE_PRIORITY_CARRY) &&
+         (pGVar13->gestures[0].state == GESTURE_STATE_PLAYING)) {
+        BG_Gesture_StopBySlot(ps,uVar12,(pm->cmd).serverTime,false,0,false);
         return;
       }
-      uVar13 = uVar13 + 1;
-      pGVar14 = (GestureState *)(pGVar14->gestures + 1);
-    } while (uVar13 < 2);
+      uVar12 = uVar12 + 1;
+      pGVar13 = (GestureState *)(pGVar13->gestures + 1);
+    } while (uVar12 < 2);
   }
   else {
-    uVar13 = (ppVar1->carryState).carryObjectIndex;
-    if (0x3f < uVar13) {
+    uVar12 = (ps->carryState).carryObjectIndex;
+    if (0x3f < uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x54,
                          ASSERT_TYPE_ASSERT,
@@ -402,59 +402,59 @@ void __cdecl PM_CarryObject_UpdateGestureState(pmove_t *param_1,pml_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x55,
                          ASSERT_TYPE_ASSERT,"(s_carryObjectsInitialized)","%s");
     }
-    if (s_carryObjectDefs[(int)uVar13] == (CarryObjectDef *)0x0) {
+    if (s_carryObjectDefs[(int)uVar12] == (CarryObjectDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0x56,
                          ASSERT_TYPE_ASSERT,"(s_carryObjectDefs[carryObjectIndex])","%s");
     }
-    if ((s_carryObjectDefs[(int)uVar13]->gesture != (Gesture *)0x0) &&
-       (uVar13 = BG_Gesture_GetIndexFromGesture(s_carryObjectDefs[(int)uVar13]->gesture),
-       uVar13 != 0x100)) {
-      iVar10 = ppVar1->weapState[0].weaponState;
-      if ((iVar10 - 7U < 6) || (iVar10 == 0x32)) {
-        bVar7 = true;
+    if ((s_carryObjectDefs[(int)uVar12]->gesture != (Gesture *)0x0) &&
+       (uVar12 = BG_Gesture_GetIndexFromGesture(s_carryObjectDefs[(int)uVar12]->gesture),
+       uVar12 != 0x100)) {
+      iVar9 = ps->weapState[0].weaponState;
+      if ((iVar9 - 7U < 6) || (iVar9 == 0x32)) {
+        bVar6 = true;
       }
       else {
-        bVar7 = false;
+        bVar6 = false;
       }
-      bVar8 = BG_Gesture_IsPlayingByIndex(ppVar1,uVar13,local_res8);
-      bVar9 = false;
-      if (bVar8) {
-        bVar9 = BG_Gesture_IsStoppingByIndex(ppVar1,uVar13);
-      }
+      bVar7 = BG_Gesture_IsPlayingByIndex(ps,uVar12,local_res8);
+      bVar8 = false;
       if (bVar7) {
-        if ((bVar8) && (bVar9 == false)) {
-          BG_Gesture_StopByIndex(ppVar1,uVar13,(param_1->cmd).serverTime,false,0,false);
+        bVar8 = BG_Gesture_IsStoppingByIndex(ps,uVar12);
+      }
+      if (bVar6) {
+        if ((bVar7) && (bVar8 == false)) {
+          BG_Gesture_StopByIndex(ps,uVar12,(pm->cmd).serverTime,false,0,false);
         }
       }
-      else if ((!bVar8) || (bVar9 != false)) {
-        iVar10 = 0;
-        if (bVar8) {
-          iVar10 = BG_Gesture_CalcRestartTimeOutToIn(ppVar1,uVar13,(param_1->cmd).serverTime);
-          BG_Gesture_StopByIndex(ppVar1,uVar13,(param_1->cmd).serverTime,true,0,false);
+      else if ((!bVar7) || (bVar8 != false)) {
+        iVar9 = 0;
+        if (bVar7) {
+          iVar9 = BG_Gesture_CalcRestartTimeOutToIn(ps,uVar12,(pm->cmd).serverTime);
+          BG_Gesture_StopByIndex(ps,uVar12,(pm->cmd).serverTime,true,0,false);
         }
-        pGVar12 = BG_GesturePriority_SetupRequest
-                            (&local_50,param_1->weaponMap,ppVar1,param_1->m_bgHandler,uVar13,
-                             (param_1->cmd).serverTime);
-        local_88.weaponMap = pGVar12->weaponMap;
-        local_88.ps = pGVar12->ps;
-        local_88.pmHandler = pGVar12->pmHandler;
-        local_88.gestureIndex = pGVar12->gestureIndex;
-        local_88.gameTime = pGVar12->gameTime;
-        uVar2 = pGVar12->slotBlendDuration;
-        uVar3 = pGVar12->targetEntNumber;
-        uVar4 = pGVar12->checkStateAkimboHands;
-        uVar5 = pGVar12->stopAllGestures;
-        uVar6 = pGVar12->slotBlend;
-        local_88.slotBlend = (bool)uVar6;
-        local_88.stopAllGestures = (bool)uVar5;
-        local_88.checkStateAkimboHands = (bool)uVar4;
-        local_88.cancelTransitions = pGVar12->cancelTransitions;
-        local_88._49_7_ = *(undefined7 *)&pGVar12->field_0x31;
-        local_88.slotBlendDuration = uVar2;
-        local_88.startTime = iVar10;
+        pGVar11 = BG_GesturePriority_SetupRequest
+                            (&local_50,pm->weaponMap,ps,pm->m_bgHandler,uVar12,(pm->cmd).serverTime)
+        ;
+        local_88.weaponMap = pGVar11->weaponMap;
+        local_88.ps = pGVar11->ps;
+        local_88.pmHandler = pGVar11->pmHandler;
+        local_88.gestureIndex = pGVar11->gestureIndex;
+        local_88.gameTime = pGVar11->gameTime;
+        uVar1 = pGVar11->slotBlendDuration;
+        uVar2 = pGVar11->targetEntNumber;
+        uVar3 = pGVar11->checkStateAkimboHands;
+        uVar4 = pGVar11->stopAllGestures;
+        uVar5 = pGVar11->slotBlend;
+        local_88.slotBlend = (bool)uVar5;
+        local_88.stopAllGestures = (bool)uVar4;
+        local_88.checkStateAkimboHands = (bool)uVar3;
+        local_88.cancelTransitions = pGVar11->cancelTransitions;
+        local_88._49_7_ = *(undefined7 *)&pGVar11->field_0x31;
+        local_88.slotBlendDuration = uVar1;
+        local_88.startTime = iVar9;
         local_88.ignoreGamePlayState = true;
-        local_88.targetEntNumber = uVar3;
+        local_88.targetEntNumber = uVar2;
         BG_GesturePriority_TryPlay(&local_88,(uint *)0x0,(GestureError *)0x0);
       }
     }
@@ -482,7 +482,8 @@ void __cdecl PM_CarryObject_UpdateGestureState(pmove_t *param_1,pml_t *param_2)
 
 bool __cdecl
 BG_CarryObject_SetCharacterIKInfo
-          (vec3_t *param_1,vec3_t *param_2,tmat43_t<vec3_t> *param_3,characterInfo_t *param_4)
+          (vec3_t *playerPos,vec3_t *playerAngles,tmat43_t<vec3_t> *ikTagWorldTransform,
+          characterInfo_t *ci)
 
 {
   undefined1 auStackY_e8 [32];
@@ -493,22 +494,22 @@ BG_CarryObject_SetCharacterIKInfo
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_4 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_carryobject.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  AnglesToAxis(param_2,(tmat33_t<vec3_t> *)&local_a8);
-  local_a8._36_4_ = param_1->v[0];
-  local_a8._40_4_ = param_1->v[1];
-  local_a8._44_4_ = param_1->v[2];
-  MatrixTransposeTransformVector43(param_3->m + 3,&local_a8,&local_b8);
+  AnglesToAxis(playerAngles,(tmat33_t<vec3_t> *)&local_a8);
+  local_a8._36_4_ = playerPos->v[0];
+  local_a8._40_4_ = playerPos->v[1];
+  local_a8._44_4_ = playerPos->v[2];
+  MatrixTransposeTransformVector43(ikTagWorldTransform->m + 3,&local_a8,&local_b8);
   MatrixTranspose((tmat33_t<vec3_t> *)&local_a8,&local_78);
-  MatrixMultiply((tmat33_t<vec3_t> *)param_3,&local_78,&local_50);
-  AxisToAngles(&local_50,param_4->IKHandAng);
-  param_4->IKHandPos[0].v[0] = local_b8.v[0];
-  param_4->IKHandPos[0].v[2] = local_b8.v[2];
-  param_4->IKHandPos[0].v[1] = local_b8.v[1];
+  MatrixMultiply((tmat33_t<vec3_t> *)ikTagWorldTransform,&local_78,&local_50);
+  AxisToAngles(&local_50,ci->IKHandAng);
+  ci->IKHandPos[0].v[0] = local_b8.v[0];
+  ci->IKHandPos[0].v[2] = local_b8.v[2];
+  ci->IKHandPos[0].v[1] = local_b8.v[1];
   return false;
 }
 

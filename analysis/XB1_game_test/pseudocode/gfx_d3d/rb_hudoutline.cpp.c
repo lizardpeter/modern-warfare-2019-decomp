@@ -17,7 +17,7 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_HudOutline_BRCircleOutlineEnabled(GfxViewInfo *param_1)
+bool __cdecl R_HudOutline_BRCircleOutlineEnabled(GfxViewInfo *viewInfo)
 
 {
   dvar_t *pdVar1;
@@ -29,7 +29,7 @@ bool __cdecl R_HudOutline_BRCircleOutlineEnabled(GfxViewInfo *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_r_brCircleOutlineEnabled);
-  if (((pdVar1->current).enabled != false) && (0.0 < (param_1->brCircle).radius)) {
+  if (((pdVar1->current).enabled != false) && (0.0 < (viewInfo->brCircle).radius)) {
     return true;
   }
   return false;
@@ -52,13 +52,13 @@ bool __cdecl R_HudOutline_BRCircleOutlineEnabled(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_HudOutline_Enabled(GfxViewInfo *param_1)
+bool __cdecl R_HudOutline_Enabled(GfxViewInfo *viewInfo)
 
 {
   bool bVar1;
   
-  if (((param_1->hudOutline).enable == false) || ((param_1->hudOutline).mode == 0)) {
-    bVar1 = R_HudOutline_BRCircleOutlineEnabled(param_1);
+  if (((viewInfo->hudOutline).enable == false) || ((viewInfo->hudOutline).mode == 0)) {
+    bVar1 = R_HudOutline_BRCircleOutlineEnabled(viewInfo);
     if (!bVar1) {
       return false;
     }
@@ -103,7 +103,8 @@ void __cdecl R_HudOutline_ShutdownConstBuffers(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_HudOutline_GetBrCircleConsts(GfxViewInfo *param_1,vec3_t *param_2,float *param_3)
+void __cdecl
+R_HudOutline_GetBrCircleConsts(GfxViewInfo *viewInfo,vec3_t *outColor,float *outThickness)
 
 {
   float fVar1;
@@ -112,7 +113,7 @@ void __cdecl R_HudOutline_GetBrCircleConsts(GfxViewInfo *param_1,vec3_t *param_2
   bool bVar4;
   float fVar5;
   
-  bVar4 = R_HudOutline_BRCircleOutlineEnabled(param_1);
+  bVar4 = R_HudOutline_BRCircleOutlineEnabled(viewInfo);
   pdVar3 = DVARFLT_r_brCircleOutlineThickness;
   if (bVar4) {
     if (DVARFLT_r_brCircleOutlineThickness == (dvar_t *)0x0) {
@@ -126,7 +127,7 @@ void __cdecl R_HudOutline_GetBrCircleConsts(GfxViewInfo *param_1,vec3_t *param_2
   else {
     fVar5 = 0.0;
   }
-  *param_3 = fVar5;
+  *outThickness = fVar5;
   pdVar3 = DVARVEC4_r_brCircleOutlineColor;
   if (DVARVEC4_r_brCircleOutlineColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -137,9 +138,9 @@ void __cdecl R_HudOutline_GetBrCircleConsts(GfxViewInfo *param_1,vec3_t *param_2
   fVar5 = *(float *)((longlong)&pdVar3->current + 0xc);
   fVar1 = *(float *)((longlong)&pdVar3->current + 4);
   fVar2 = *(float *)((longlong)&pdVar3->current + 8);
-  param_2->v[0] = fVar5 * (pdVar3->current).value;
-  param_2->v[2] = fVar5 * fVar2;
-  param_2->v[1] = fVar5 * fVar1;
+  outColor->v[0] = fVar5 * (pdVar3->current).value;
+  outColor->v[2] = fVar5 * fVar2;
+  outColor->v[1] = fVar5 * fVar1;
   return;
 }
 
@@ -178,9 +179,10 @@ void __cdecl R_HudOutline_GetBrCircleConsts(GfxViewInfo *param_1,vec3_t *param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-                 R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6,
-                 R_RT_ColorHandle *param_7,R_RT_ColorHandle *param_8,bool param_9)
+R_ApplyHudOutline(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *dstRt,
+                 R_RT_ColorHandle *entityVelocityRt,R_RT_ColorHandle *packedStencilRt,
+                 R_RT_ColorHandle *tangentFrameRt,R_RT_ColorHandle *lensDistortion,
+                 R_RT_ColorHandle *floatZFull,bool vrsInlineResolve)
 
 {
   uint uVar1;
@@ -191,18 +193,18 @@ R_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandl
   undefined1 auVar6 [16];
   bool bVar7;
   R_RT_Surface *pRVar8;
-  GfxImage *pGVar9;
-  Material *pMVar10;
-  uint uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  ulonglong uVar14;
-  GfxCmdBufContext *pGVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
-  float fVar19;
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
+  GfxImage *image;
+  Material *material;
+  uint uVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  ulonglong uVar12;
+  GfxCmdBufContext *pGVar13;
+  float fVar14;
+  undefined1 auVar15 [16];
+  float fVar17;
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
   undefined1 auStackY_128 [32];
   float local_b4;
   R_RT_Handle *local_b0;
@@ -210,153 +212,158 @@ R_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandl
   undefined1 local_98 [16];
   GfxViewport local_88;
   ulonglong local_78;
-  undefined1 auVar18 [64];
+  undefined1 auVar16 [64];
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_128;
-  uVar13 = 0;
-  pGVar2 = param_1->source;
-  fVar16 = (param_2->hudOutline).width;
-  auVar21 = ZEXT464(0x3f800000);
-  auVar17._0_12_ = ZEXT812(0);
-  auVar17._12_4_ = 0;
-  auVar18 = ZEXT1664(auVar17);
-  auVar4 = vpcmpeqd_avx(ZEXT116((param_2->hudOutline).depthTestInScope),ZEXT416(0));
-  auVar20 = auVar21._0_16_;
-  auVar4 = vblendvps_avx(auVar17,auVar20,auVar4);
-  auVar5 = vpcmpeqd_avx(ZEXT116((param_2->hudOutline).fillInScope),ZEXT416(0));
-  auVar5 = vblendvps_avx(auVar20,auVar17,auVar5);
-  auVar6 = vpcmpeqd_avx(ZEXT116(param_2->scopeLensDistortionEnabled),ZEXT416(0));
-  fVar19 = (param_2->hudOutline).scopeWidth;
-  (pGVar2->input).consts[0x15].v[0] = (param_2->hudOutline).occludedColorFromFill;
+  uVar11 = 0;
+  pGVar2 = gfxContext->source;
+  fVar14 = (viewInfo->hudOutline).width;
+  auVar19 = ZEXT464(0x3f800000);
+  auVar15._0_12_ = ZEXT812(0);
+  auVar15._12_4_ = 0;
+  auVar16 = ZEXT1664(auVar15);
+  auVar4 = vpcmpeqd_avx(ZEXT116((viewInfo->hudOutline).depthTestInScope),ZEXT416(0));
+  auVar18 = auVar19._0_16_;
+  auVar4 = vblendvps_avx(auVar15,auVar18,auVar4);
+  auVar5 = vpcmpeqd_avx(ZEXT116((viewInfo->hudOutline).fillInScope),ZEXT416(0));
+  auVar5 = vblendvps_avx(auVar18,auVar15,auVar5);
+  auVar6 = vpcmpeqd_avx(ZEXT116(viewInfo->scopeLensDistortionEnabled),ZEXT416(0));
+  fVar17 = (viewInfo->hudOutline).scopeWidth;
+  (pGVar2->input).consts[0x15].v[0] = (viewInfo->hudOutline).occludedColorFromFill;
   *(int *)((longlong)(pGVar2->input).consts + 0x154) = auVar4._0_4_;
   *(int *)((longlong)(pGVar2->input).consts + 0x158) = auVar5._0_4_;
-  *(float *)((longlong)(pGVar2->input).consts + 0x15c) = fVar16;
+  *(float *)((longlong)(pGVar2->input).consts + 0x15c) = fVar14;
   pGVar2->constVersions[0x15] = pGVar2->constVersions[0x15] + 1;
-  *(float *)((longlong)(pGVar2->input).consts + 0x1dc) = fVar19;
+  *(float *)((longlong)(pGVar2->input).consts + 0x1dc) = fVar17;
   *(undefined8 *)((longlong)(pGVar2->input).consts + 0x1d4) = 0;
-  auVar4 = vblendvps_avx(auVar20,auVar17,auVar6);
+  auVar4 = vblendvps_avx(auVar18,auVar15,auVar6);
   local_b4 = auVar4._0_4_;
   (pGVar2->input).consts[0x1d].v[0] = local_b4;
   pGVar2->constVersions[0x1d] = pGVar2->constVersions[0x1d] + 1;
-  (pGVar2->input).consts[0x16].v[0] = (param_2->hudOutline).scopeFriendColor.v[0];
-  *(float *)((longlong)(pGVar2->input).consts + 0x164) = (param_2->hudOutline).scopeFriendColor.v[1]
-  ;
-  *(float *)((longlong)(pGVar2->input).consts + 0x168) = (param_2->hudOutline).scopeFriendColor.v[2]
-  ;
-  *(float *)((longlong)(pGVar2->input).consts + 0x16c) = (param_2->hudOutline).scopeFriendColor.v[3]
-  ;
+  (pGVar2->input).consts[0x16].v[0] = (viewInfo->hudOutline).scopeFriendColor.v[0];
+  *(float *)((longlong)(pGVar2->input).consts + 0x164) =
+       (viewInfo->hudOutline).scopeFriendColor.v[1];
+  *(float *)((longlong)(pGVar2->input).consts + 0x168) =
+       (viewInfo->hudOutline).scopeFriendColor.v[2];
+  *(float *)((longlong)(pGVar2->input).consts + 0x16c) =
+       (viewInfo->hudOutline).scopeFriendColor.v[3];
   pGVar2->constVersions[0x16] = pGVar2->constVersions[0x16] + 1;
-  (pGVar2->input).consts[0x17].v[0] = (param_2->hudOutline).scopeFoeColor.v[0];
-  *(float *)((longlong)(pGVar2->input).consts + 0x174) = (param_2->hudOutline).scopeFoeColor.v[1];
-  *(float *)((longlong)(pGVar2->input).consts + 0x178) = (param_2->hudOutline).scopeFoeColor.v[2];
-  *(float *)((longlong)(pGVar2->input).consts + 0x17c) = (param_2->hudOutline).scopeFoeColor.v[3];
+  (pGVar2->input).consts[0x17].v[0] = (viewInfo->hudOutline).scopeFoeColor.v[0];
+  *(float *)((longlong)(pGVar2->input).consts + 0x174) = (viewInfo->hudOutline).scopeFoeColor.v[1];
+  *(float *)((longlong)(pGVar2->input).consts + 0x178) = (viewInfo->hudOutline).scopeFoeColor.v[2];
+  *(float *)((longlong)(pGVar2->input).consts + 0x17c) = (viewInfo->hudOutline).scopeFoeColor.v[3];
   pGVar2->constVersions[0x17] = pGVar2->constVersions[0x17] + 1;
-  (pGVar2->input).consts[0x18].v[0] = (param_2->hudOutline).fillColor0.v[0];
-  *(float *)((longlong)(pGVar2->input).consts + 0x184) = (param_2->hudOutline).fillColor0.v[1];
-  *(float *)((longlong)(pGVar2->input).consts + 0x188) = (param_2->hudOutline).fillColor0.v[2];
-  *(float *)((longlong)(pGVar2->input).consts + 0x18c) = (param_2->hudOutline).fillColor0.v[3];
+  (pGVar2->input).consts[0x18].v[0] = (viewInfo->hudOutline).fillColor0.v[0];
+  *(float *)((longlong)(pGVar2->input).consts + 0x184) = (viewInfo->hudOutline).fillColor0.v[1];
+  *(float *)((longlong)(pGVar2->input).consts + 0x188) = (viewInfo->hudOutline).fillColor0.v[2];
+  *(float *)((longlong)(pGVar2->input).consts + 0x18c) = (viewInfo->hudOutline).fillColor0.v[3];
   pGVar2->constVersions[0x18] = pGVar2->constVersions[0x18] + 1;
-  (pGVar2->input).consts[0x19].v[0] = (param_2->hudOutline).fillColor1.v[0];
-  *(float *)((longlong)(pGVar2->input).consts + 0x194) = (param_2->hudOutline).fillColor1.v[1];
-  *(float *)((longlong)(pGVar2->input).consts + 0x198) = (param_2->hudOutline).fillColor1.v[2];
-  *(float *)((longlong)(pGVar2->input).consts + 0x19c) = (param_2->hudOutline).fillColor1.v[3];
+  (pGVar2->input).consts[0x19].v[0] = (viewInfo->hudOutline).fillColor1.v[0];
+  *(float *)((longlong)(pGVar2->input).consts + 0x194) = (viewInfo->hudOutline).fillColor1.v[1];
+  *(float *)((longlong)(pGVar2->input).consts + 0x198) = (viewInfo->hudOutline).fillColor1.v[2];
+  *(float *)((longlong)(pGVar2->input).consts + 0x19c) = (viewInfo->hudOutline).fillColor1.v[3];
   pGVar2->constVersions[0x19] = pGVar2->constVersions[0x19] + 1;
-  (pGVar2->input).consts[0x1a].v[0] = (param_2->hudOutline).occludedOutlineColor.v[0];
+  (pGVar2->input).consts[0x1a].v[0] = (viewInfo->hudOutline).occludedOutlineColor.v[0];
   *(float *)((longlong)(pGVar2->input).consts + 0x1a4) =
-       (param_2->hudOutline).occludedOutlineColor.v[1];
+       (viewInfo->hudOutline).occludedOutlineColor.v[1];
   *(float *)((longlong)(pGVar2->input).consts + 0x1a8) =
-       (param_2->hudOutline).occludedOutlineColor.v[2];
+       (viewInfo->hudOutline).occludedOutlineColor.v[2];
   *(float *)((longlong)(pGVar2->input).consts + 0x1ac) =
-       (param_2->hudOutline).occludedOutlineColor.v[3];
+       (viewInfo->hudOutline).occludedOutlineColor.v[3];
   pGVar2->constVersions[0x1a] = pGVar2->constVersions[0x1a] + 1;
-  (pGVar2->input).consts[0x1b].v[0] = (param_2->hudOutline).occludedInlineColor.v[0];
+  (pGVar2->input).consts[0x1b].v[0] = (viewInfo->hudOutline).occludedInlineColor.v[0];
   *(float *)((longlong)(pGVar2->input).consts + 0x1b4) =
-       (param_2->hudOutline).occludedInlineColor.v[1];
+       (viewInfo->hudOutline).occludedInlineColor.v[1];
   *(float *)((longlong)(pGVar2->input).consts + 0x1b8) =
-       (param_2->hudOutline).occludedInlineColor.v[2];
+       (viewInfo->hudOutline).occludedInlineColor.v[2];
   *(float *)((longlong)(pGVar2->input).consts + 0x1bc) =
-       (param_2->hudOutline).occludedInlineColor.v[3];
+       (viewInfo->hudOutline).occludedInlineColor.v[3];
   pGVar2->constVersions[0x1b] = pGVar2->constVersions[0x1b] + 1;
-  (pGVar2->input).consts[0x1c].v[0] = (param_2->hudOutline).occludedInteriorColor.v[0];
+  (pGVar2->input).consts[0x1c].v[0] = (viewInfo->hudOutline).occludedInteriorColor.v[0];
   *(float *)((longlong)(pGVar2->input).consts + 0x1c4) =
-       (param_2->hudOutline).occludedInteriorColor.v[1];
+       (viewInfo->hudOutline).occludedInteriorColor.v[1];
   *(float *)((longlong)(pGVar2->input).consts + 0x1c8) =
-       (param_2->hudOutline).occludedInteriorColor.v[2];
+       (viewInfo->hudOutline).occludedInteriorColor.v[2];
   *(float *)((longlong)(pGVar2->input).consts + 0x1cc) =
-       (param_2->hudOutline).occludedInteriorColor.v[3];
+       (viewInfo->hudOutline).occludedInteriorColor.v[3];
   pGVar2->constVersions[0x1c] = pGVar2->constVersions[0x1c] + 1;
-  (pGVar2->input).consts[0x1e].v[0] = (param_2->hudOutline).scopeFillColor0.v[0];
-  *(float *)((longlong)(pGVar2->input).consts + 0x1e4) = (param_2->hudOutline).scopeFillColor0.v[1];
-  *(float *)((longlong)(pGVar2->input).consts + 0x1e8) = (param_2->hudOutline).scopeFillColor0.v[2];
-  *(float *)((longlong)(pGVar2->input).consts + 0x1ec) = (param_2->hudOutline).scopeFillColor0.v[3];
+  (pGVar2->input).consts[0x1e].v[0] = (viewInfo->hudOutline).scopeFillColor0.v[0];
+  *(float *)((longlong)(pGVar2->input).consts + 0x1e4) = (viewInfo->hudOutline).scopeFillColor0.v[1]
+  ;
+  *(float *)((longlong)(pGVar2->input).consts + 0x1e8) = (viewInfo->hudOutline).scopeFillColor0.v[2]
+  ;
+  *(float *)((longlong)(pGVar2->input).consts + 0x1ec) = (viewInfo->hudOutline).scopeFillColor0.v[3]
+  ;
   pGVar2->constVersions[0x1e] = pGVar2->constVersions[0x1e] + 1;
-  (pGVar2->input).consts[0x1f].v[0] = (param_2->hudOutline).scopeFillColor1.v[0];
-  *(float *)((longlong)(pGVar2->input).consts + 500) = (param_2->hudOutline).scopeFillColor1.v[1];
-  *(float *)((longlong)(pGVar2->input).consts + 0x1f8) = (param_2->hudOutline).scopeFillColor1.v[2];
-  *(float *)((longlong)(pGVar2->input).consts + 0x1fc) = (param_2->hudOutline).scopeFillColor1.v[3];
+  (pGVar2->input).consts[0x1f].v[0] = (viewInfo->hudOutline).scopeFillColor1.v[0];
+  *(float *)((longlong)(pGVar2->input).consts + 500) = (viewInfo->hudOutline).scopeFillColor1.v[1];
+  *(float *)((longlong)(pGVar2->input).consts + 0x1f8) = (viewInfo->hudOutline).scopeFillColor1.v[2]
+  ;
+  *(float *)((longlong)(pGVar2->input).consts + 0x1fc) = (viewInfo->hudOutline).scopeFillColor1.v[3]
+  ;
   pGVar2->constVersions[0x1f] = pGVar2->constVersions[0x1f] + 1;
-  (pGVar2->input).consts[0x20].v[0] = (param_2->hudOutline).scopeOccludedOutlineColor.v[0];
+  (pGVar2->input).consts[0x20].v[0] = (viewInfo->hudOutline).scopeOccludedOutlineColor.v[0];
   *(float *)((longlong)(pGVar2->input).consts + 0x204) =
-       (param_2->hudOutline).scopeOccludedOutlineColor.v[1];
+       (viewInfo->hudOutline).scopeOccludedOutlineColor.v[1];
   *(float *)((longlong)(pGVar2->input).consts + 0x208) =
-       (param_2->hudOutline).scopeOccludedOutlineColor.v[2];
+       (viewInfo->hudOutline).scopeOccludedOutlineColor.v[2];
   *(float *)((longlong)(pGVar2->input).consts + 0x20c) =
-       (param_2->hudOutline).scopeOccludedOutlineColor.v[3];
+       (viewInfo->hudOutline).scopeOccludedOutlineColor.v[3];
   pGVar2->constVersions[0x20] = pGVar2->constVersions[0x20] + 1;
-  (pGVar2->input).consts[0x21].v[0] = (param_2->hudOutline).scopeOccludedInlineColor.v[0];
+  (pGVar2->input).consts[0x21].v[0] = (viewInfo->hudOutline).scopeOccludedInlineColor.v[0];
   *(float *)((longlong)(pGVar2->input).consts + 0x214) =
-       (param_2->hudOutline).scopeOccludedInlineColor.v[1];
+       (viewInfo->hudOutline).scopeOccludedInlineColor.v[1];
   *(float *)((longlong)(pGVar2->input).consts + 0x218) =
-       (param_2->hudOutline).scopeOccludedInlineColor.v[2];
+       (viewInfo->hudOutline).scopeOccludedInlineColor.v[2];
   *(float *)((longlong)(pGVar2->input).consts + 0x21c) =
-       (param_2->hudOutline).scopeOccludedInlineColor.v[3];
+       (viewInfo->hudOutline).scopeOccludedInlineColor.v[3];
   pGVar2->constVersions[0x21] = pGVar2->constVersions[0x21] + 1;
-  (pGVar2->input).consts[0x22].v[0] = (param_2->hudOutline).scopeOccludedInteriorColor.v[0];
+  (pGVar2->input).consts[0x22].v[0] = (viewInfo->hudOutline).scopeOccludedInteriorColor.v[0];
   *(float *)((longlong)(pGVar2->input).consts + 0x224) =
-       (param_2->hudOutline).scopeOccludedInteriorColor.v[1];
+       (viewInfo->hudOutline).scopeOccludedInteriorColor.v[1];
   *(float *)((longlong)(pGVar2->input).consts + 0x228) =
-       (param_2->hudOutline).scopeOccludedInteriorColor.v[2];
+       (viewInfo->hudOutline).scopeOccludedInteriorColor.v[2];
   *(float *)((longlong)(pGVar2->input).consts + 0x22c) =
-       (param_2->hudOutline).scopeOccludedInteriorColor.v[3];
+       (viewInfo->hudOutline).scopeOccludedInteriorColor.v[3];
   pGVar2->constVersions[0x22] = pGVar2->constVersions[0x22] + 1;
-  (pGVar2->input).consts[0x23].v[0] = (param_2->hudOutline).shimmerTextureProperties.v[0];
+  (pGVar2->input).consts[0x23].v[0] = (viewInfo->hudOutline).shimmerTextureProperties.v[0];
   *(float *)((longlong)(pGVar2->input).consts + 0x234) =
-       (param_2->hudOutline).shimmerTextureProperties.v[1];
+       (viewInfo->hudOutline).shimmerTextureProperties.v[1];
   *(float *)((longlong)(pGVar2->input).consts + 0x238) =
-       (param_2->hudOutline).shimmerTextureProperties.v[2];
+       (viewInfo->hudOutline).shimmerTextureProperties.v[2];
   *(float *)((longlong)(pGVar2->input).consts + 0x23c) =
-       (param_2->hudOutline).shimmerTextureProperties.v[3];
+       (viewInfo->hudOutline).shimmerTextureProperties.v[3];
   pGVar2->constVersions[0x23] = pGVar2->constVersions[0x23] + 1;
-  (pGVar2->input).consts[0x25].v[0] = (param_2->hudOutline).shimmerTextureProperties1.v[0];
+  (pGVar2->input).consts[0x25].v[0] = (viewInfo->hudOutline).shimmerTextureProperties1.v[0];
   *(float *)((longlong)(pGVar2->input).consts + 0x254) =
-       (param_2->hudOutline).shimmerTextureProperties1.v[1];
+       (viewInfo->hudOutline).shimmerTextureProperties1.v[1];
   *(float *)((longlong)(pGVar2->input).consts + 600) =
-       (param_2->hudOutline).shimmerTextureProperties1.v[2];
+       (viewInfo->hudOutline).shimmerTextureProperties1.v[2];
   *(float *)((longlong)(pGVar2->input).consts + 0x25c) =
-       (param_2->hudOutline).shimmerTextureProperties1.v[3];
-  local_b0 = (R_RT_Handle *)param_4;
-  local_a8 = param_1;
+       (viewInfo->hudOutline).shimmerTextureProperties1.v[3];
+  local_b0 = (R_RT_Handle *)entityVelocityRt;
+  local_a8 = gfxContext;
   R_DirtyCodeConstant(pGVar2,0x25);
-  (pGVar2->input).consts[0x9b].v[0] = (param_2->hudOutline).shimmerTextureProperties2.v[0];
+  (pGVar2->input).consts[0x9b].v[0] = (viewInfo->hudOutline).shimmerTextureProperties2.v[0];
   *(float *)((longlong)(pGVar2->input).consts + 0x9b4) =
-       (param_2->hudOutline).shimmerTextureProperties2.v[1];
+       (viewInfo->hudOutline).shimmerTextureProperties2.v[1];
   *(float *)((longlong)(pGVar2->input).consts + 0x9b8) =
-       (param_2->hudOutline).shimmerTextureProperties2.v[2];
+       (viewInfo->hudOutline).shimmerTextureProperties2.v[2];
   *(float *)((longlong)(pGVar2->input).consts + 0x9bc) =
-       (param_2->hudOutline).shimmerTextureProperties2.v[3];
+       (viewInfo->hudOutline).shimmerTextureProperties2.v[3];
   R_DirtyCodeConstant(pGVar2,0x9b);
-  R_HudOutline_GetBrCircleConsts(param_2,(vec3_t *)local_98,&local_b4);
+  R_HudOutline_GetBrCircleConsts(viewInfo,(vec3_t *)local_98,&local_b4);
   (pGVar2->input).consts[0x9c].v[0] = local_b4;
   *(undefined4 *)((longlong)(pGVar2->input).consts + 0x9c4) = local_98._0_4_;
   *(undefined4 *)((longlong)(pGVar2->input).consts + 0x9c8) = local_98._4_4_;
   *(undefined4 *)((longlong)(pGVar2->input).consts + 0x9cc) = local_98._8_4_;
   R_DirtyCodeConstant(pGVar2,0x9c);
-  R_SetCodeConstantFromVec4(pGVar2,0x24,&(param_2->hudOutline).snapshotEffectProperties);
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_6);
+  R_SetCodeConstantFromVec4(pGVar2,0x24,&(viewInfo->hudOutline).snapshotEffectProperties);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)tangentFrameRt);
   R_SetCodeImageTextureInternal
             (pGVar2,8,&(pRVar8->m_image).m_base,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hudoutline.cpp(109)");
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_8);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)floatZFull);
   R_SetCodeImageTextureInternal
             (pGVar2,9,&(pRVar8->m_image).m_base,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hudoutline.cpp(111)");
@@ -364,70 +371,70 @@ R_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandl
   R_SetCodeImageTextureInternal
             (pGVar2,1,&(pRVar8->m_image).m_base,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hudoutline.cpp(113)");
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)packedStencilRt);
   R_SetCodeImageTextureInternal
             (pGVar2,0x4f,&(pRVar8->m_image).m_base,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hudoutline.cpp(114)");
-  bVar7 = R_RT_Handle::IsValid((R_RT_Handle *)param_7);
-  pGVar9 = rgp.blackImage;
+  bVar7 = R_RT_Handle::IsValid((R_RT_Handle *)lensDistortion);
+  image = rgp.blackImage;
   if (bVar7) {
-    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
-    pGVar9 = &(pRVar8->m_image).m_base;
+    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)lensDistortion);
+    image = &(pRVar8->m_image).m_base;
   }
   R_SetCodeImageTextureInternal
-            (pGVar2,0x50,pGVar9,
+            (pGVar2,0x50,image,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hudoutline.cpp(115)");
-  local_98._0_8_ = param_1->source;
-  local_98._8_8_ = param_1->state;
+  local_98._0_8_ = gfxContext->source;
+  local_98._8_8_ = gfxContext->state;
   RB_UiClut_SetParameters((GfxCmdBufContext *)local_98);
-  pGVar15 = local_a8;
-  fVar16 = auVar18._0_4_;
-  fVar19 = auVar21._0_4_;
-  local_88.x = (param_2->displayViewport).x;
-  local_88.y = (param_2->displayViewport).y;
-  local_88.width = (param_2->displayViewport).width;
-  local_88.height = (param_2->displayViewport).height;
-  pGVar3 = (param_2->input).data;
-  if (((param_2->hudOutline).mode == 3) ||
+  pGVar13 = local_a8;
+  fVar14 = auVar16._0_4_;
+  fVar17 = auVar19._0_4_;
+  local_88.x = (viewInfo->displayViewport).x;
+  local_88.y = (viewInfo->displayViewport).y;
+  local_88.width = (viewInfo->displayViewport).width;
+  local_88.height = (viewInfo->displayViewport).height;
+  pGVar3 = (viewInfo->input).data;
+  if (((viewInfo->hudOutline).mode == 3) ||
      (((pGVar3->scope).scopeUseDualFov != false && ((pGVar3->scope).adsSmoothFade != false)))) {
     bVar7 = true;
   }
   else {
     bVar7 = false;
   }
-  if (param_9) {
+  if (vrsInlineResolve) {
     uVar1 = pGVar3->frameCount;
-    uVar14 = uVar13;
+    uVar12 = uVar11;
     do {
-      uVar11 = (r_vrsDebugFrameSamplePattern->current).unsignedInt;
-      if (uVar11 == 0xffffffff) {
-        uVar11 = uVar1 & 3;
+      uVar9 = (r_vrsDebugFrameSamplePattern->current).unsignedInt;
+      if (uVar9 == 0xffffffff) {
+        uVar9 = uVar1 & 3;
       }
-      uVar12 = (uint)uVar13;
-      if (3 < uVar12) {
+      uVar10 = (uint)uVar11;
+      if (3 < uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_variable_rate_shading.h"
                            ,0x4b,ASSERT_TYPE_ASSERT,"(unsigned)( pixelIndex ) < (unsigned)( 4 )",
                            "pixelIndex doesn\'t index VRS_MAX_SAMPLES\n\t%i not in [0, %i)");
       }
-      if (3 < uVar11) {
+      if (3 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_variable_rate_shading.h"
                            ,0x4c,ASSERT_TYPE_ASSERT,"(unsigned)( samplePattern ) < (unsigned)( 4 )",
                            "samplePattern doesn\'t index VRS_MAX_SAMPLES\n\t%i not in [0, %i)");
       }
-      local_b4 = (float)s_VRSPixelToSampleOrdered[uVar11][uVar14];
-      if (3 < uVar12) {
+      local_b4 = (float)s_VRSPixelToSampleOrdered[uVar9][uVar12];
+      if (3 < uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      uVar14 = uVar14 + 1;
-      uVar13 = (ulonglong)(uVar12 + 1);
-      *(float *)(local_98 + (longlong)(int)uVar12 * 4) = local_b4;
-    } while (uVar12 + 1 < 4);
+      uVar12 = uVar12 + 1;
+      uVar11 = (ulonglong)(uVar10 + 1);
+      *(float *)(local_98 + (longlong)(int)uVar10 * 4) = local_b4;
+    } while (uVar10 + 1 < 4);
     pGVar2 = local_a8->source;
     *(undefined8 *)((pGVar2->input).consts + 0xf) = local_98._0_8_;
     *(undefined8 *)((longlong)(pGVar2->input).consts + 0xf8) = local_98._8_8_;
@@ -436,26 +443,26 @@ R_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandl
     R_SetCodeImageTextureInternal
               (pGVar2,5,(GfxImage *)&(pRVar8->field19_0x438).m_color,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hudoutline.cpp(150)");
-    fVar16 = auVar18._0_4_;
-    fVar19 = auVar21._0_4_;
-    pMVar10 = rgp.hudOutlineVrsInlineResolveMaterial;
+    fVar14 = auVar16._0_4_;
+    fVar17 = auVar19._0_4_;
+    material = rgp.hudOutlineVrsInlineResolveMaterial;
     if (bVar7) {
-      pMVar10 = rgp.hudOutlineScopeVrsInlineResolveMaterial;
+      material = rgp.hudOutlineScopeVrsInlineResolveMaterial;
     }
   }
   else {
-    pMVar10 = rgp.hudOutlineMaterial;
-    pGVar15 = param_1;
+    material = rgp.hudOutlineMaterial;
+    pGVar13 = gfxContext;
     if (bVar7) {
-      pMVar10 = rgp.hudOutlineScopeMaterial;
+      material = rgp.hudOutlineScopeMaterial;
     }
   }
-  local_98._0_8_ = pGVar15->source;
-  local_98._8_8_ = pGVar15->state;
+  local_98._0_8_ = pGVar13->source;
+  local_98._8_8_ = pGVar13->state;
   RB_ViewportFilterDirectInternal
-            ((GfxCmdBufContext *)local_98,pMVar10,0xffffffff,&local_88,fVar16,fVar16,
-             (float)(local_88._8_8_ & 0xffffffff),(float)((ulonglong)local_88._8_8_ >> 0x20),fVar16,
-             fVar16,fVar19,fVar19,
+            ((GfxCmdBufContext *)local_98,material,0xffffffff,&local_88,fVar14,fVar14,
+             (float)(local_88._8_8_ & 0xffffffff),(float)((ulonglong)local_88._8_8_ >> 0x20),fVar14,
+             fVar14,fVar17,fVar17,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hudoutline.cpp(160)");
   return;
 }
@@ -497,10 +504,11 @@ R_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandl
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_ApplyHudOutlineCS(ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-                   R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6,
-                   R_RT_ColorHandle *param_7,GfxWrappedBuffer *param_8,GfxWrappedBuffer *param_9,
-                   R_RT_ColorHandle *param_10,bool param_11)
+R_ApplyHudOutlineCS(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,R_RT_ColorHandle *dstRt,
+                   R_RT_ColorHandle *dstSmaaHudoutlineMask,R_RT_ColorHandle *entityVelocityRt,
+                   R_RT_ColorHandle *packedStencilRt,R_RT_ColorHandle *tangentFrameRt,
+                   GfxWrappedBuffer *workgroups,GfxWrappedBuffer *indirectArgs,
+                   R_RT_ColorHandle *floatZFull,bool vrsInlineResolve)
 
 {
   uint *puVar1;
@@ -514,11 +522,11 @@ R_ApplyHudOutlineCS(ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorH
   R_RT_Surface *pRVar8;
   GfxImage *pGVar9;
   uint uVar10;
-  ComputeShader *pCVar11;
-  longlong lVar12;
+  ComputeShader *computeShader;
+  longlong lVar11;
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [64];
+  undefined1 auVar14 [64];
   undefined1 auStackY_278 [32];
   GfxViewInfo *local_230;
   GfxTexture *local_228;
@@ -584,88 +592,88 @@ R_ApplyHudOutlineCS(ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorH
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_278;
-  local_220 = (GfxTexture *)param_5;
-  local_218 = (GfxTexture *)param_6;
-  local_210 = (GfxTexture *)param_7;
-  local_208 = param_8;
-  local_1e8 = param_9;
-  local_228 = (GfxTexture *)param_10;
-  pGVar3 = (param_2->input).data;
-  if (((param_2->hudOutline).mode == 3) ||
+  local_220 = (GfxTexture *)entityVelocityRt;
+  local_218 = (GfxTexture *)packedStencilRt;
+  local_210 = (GfxTexture *)tangentFrameRt;
+  local_208 = workgroups;
+  local_1e8 = indirectArgs;
+  local_228 = (GfxTexture *)floatZFull;
+  pGVar3 = (viewInfo->input).data;
+  if (((viewInfo->hudOutline).mode == 3) ||
      (((pGVar3->scope).scopeUseDualFov != false && ((pGVar3->scope).adsSmoothFade != false)))) {
     bVar6 = true;
   }
   else {
     bVar6 = false;
   }
-  local_1c8 = (float)(param_2->displayViewport).width;
-  local_1c4 = (float)(param_2->displayViewport).height;
-  auVar15 = ZEXT1264(ZEXT812(0));
+  local_1c8 = (float)(viewInfo->displayViewport).width;
+  local_1c4 = (float)(viewInfo->displayViewport).height;
+  auVar14 = ZEXT1264(ZEXT812(0));
   local_1c0 = 0;
   local_1bc = 0;
-  local_230 = param_2;
-  local_200 = (GfxTexture *)param_3;
-  local_1f8 = (GfxTexture *)param_4;
-  local_1f0 = param_1;
-  R_CalculateGameTime((param_2->sceneDef).floatTime,0.0,&local_1a8);
-  local_198 = (param_2->hudOutline).occludedColorFromFill;
-  auVar4 = vpcmpeqd_avx(ZEXT116((param_2->hudOutline).depthTestInScope),ZEXT416(0));
-  auVar13 = SUB6416(ZEXT464(0x3f800000),0);
-  auVar14 = auVar15._0_16_;
-  auVar4 = vblendvps_avx(auVar14,auVar13,auVar4);
+  local_230 = viewInfo;
+  local_200 = (GfxTexture *)dstRt;
+  local_1f8 = (GfxTexture *)dstSmaaHudoutlineMask;
+  local_1f0 = computeState;
+  R_CalculateGameTime((viewInfo->sceneDef).floatTime,0.0,&local_1a8);
+  local_198 = (viewInfo->hudOutline).occludedColorFromFill;
+  auVar4 = vpcmpeqd_avx(ZEXT116((viewInfo->hudOutline).depthTestInScope),ZEXT416(0));
+  auVar12 = SUB6416(ZEXT464(0x3f800000),0);
+  auVar13 = auVar14._0_16_;
+  auVar4 = vblendvps_avx(auVar13,auVar12,auVar4);
   local_194 = auVar4._0_4_;
-  auVar4 = vpcmpeqd_avx(ZEXT116((param_2->hudOutline).fillInScope),SUB6416(ZEXT464(0),0));
-  local_18c = (param_2->hudOutline).width;
-  auVar4 = vblendvps_avx(auVar13,auVar14,auVar4);
+  auVar4 = vpcmpeqd_avx(ZEXT116((viewInfo->hudOutline).fillInScope),SUB6416(ZEXT464(0),0));
+  local_18c = (viewInfo->hudOutline).width;
+  auVar4 = vblendvps_avx(auVar12,auVar13,auVar4);
   local_190 = auVar4._0_4_;
-  auVar4 = vpcmpeqd_avx(ZEXT116(param_2->scopeLensDistortionEnabled),ZEXT416(0));
-  auVar4 = vblendvps_avx(auVar13,auVar14,auVar4);
-  local_178 = *(undefined8 *)&(param_2->hudOutline).scopeFriendColor;
-  uStack_170 = *(undefined8 *)((longlong)&(param_2->hudOutline).scopeFriendColor + 8);
+  auVar4 = vpcmpeqd_avx(ZEXT116(viewInfo->scopeLensDistortionEnabled),ZEXT416(0));
+  auVar4 = vblendvps_avx(auVar12,auVar13,auVar4);
+  local_178 = *(undefined8 *)&(viewInfo->hudOutline).scopeFriendColor;
+  uStack_170 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).scopeFriendColor + 8);
   local_188 = auVar4._0_4_;
-  local_17c = (param_2->hudOutline).scopeWidth;
-  local_168 = *(undefined8 *)&(param_2->hudOutline).scopeFoeColor;
-  uStack_160 = *(undefined8 *)((longlong)&(param_2->hudOutline).scopeFoeColor + 8);
-  local_108 = *(undefined8 *)&(param_2->hudOutline).fillColor0;
-  uStack_100 = *(undefined8 *)((longlong)&(param_2->hudOutline).fillColor0 + 8);
-  uStack_f8 = *(undefined8 *)&(param_2->hudOutline).fillColor1;
-  uStack_f0 = *(undefined8 *)((longlong)&(param_2->hudOutline).fillColor1 + 8);
-  local_158 = *(undefined8 *)&(param_2->hudOutline).scopeFillColor0;
-  uStack_150 = *(undefined8 *)((longlong)&(param_2->hudOutline).scopeFillColor0 + 8);
-  uStack_148 = *(undefined8 *)&(param_2->hudOutline).scopeFillColor1;
-  uStack_140 = *(undefined8 *)((longlong)&(param_2->hudOutline).scopeFillColor1 + 8);
-  local_e8 = *(undefined8 *)&(param_2->hudOutline).occludedOutlineColor;
-  uStack_e0 = *(undefined8 *)((longlong)&(param_2->hudOutline).occludedOutlineColor + 8);
-  uStack_d8 = *(undefined8 *)&(param_2->hudOutline).occludedInlineColor;
-  uStack_d0 = *(undefined8 *)((longlong)&(param_2->hudOutline).occludedInlineColor + 8);
-  local_138 = *(undefined8 *)&(param_2->hudOutline).scopeOccludedOutlineColor;
-  uStack_130 = *(undefined8 *)((longlong)&(param_2->hudOutline).scopeOccludedOutlineColor + 8);
-  uStack_128 = *(undefined8 *)&(param_2->hudOutline).scopeOccludedInlineColor;
-  uStack_120 = *(undefined8 *)((longlong)&(param_2->hudOutline).scopeOccludedInlineColor + 8);
-  local_c8 = *(undefined8 *)&(param_2->hudOutline).occludedInteriorColor;
-  uStack_c0 = *(undefined8 *)((longlong)&(param_2->hudOutline).occludedInteriorColor + 8);
-  local_118 = *(undefined8 *)&(param_2->hudOutline).scopeOccludedInteriorColor;
-  uStack_110 = *(undefined8 *)((longlong)&(param_2->hudOutline).scopeOccludedInteriorColor + 8);
-  local_b8 = *(undefined8 *)&(param_2->hudOutline).shimmerTextureProperties;
-  uStack_b0 = *(undefined8 *)((longlong)&(param_2->hudOutline).shimmerTextureProperties + 8);
-  local_a8 = *(undefined8 *)&(param_2->hudOutline).snapshotEffectProperties;
-  uStack_a0 = *(undefined8 *)((longlong)&(param_2->hudOutline).snapshotEffectProperties + 8);
-  local_98 = *(undefined8 *)&(param_2->hudOutline).shimmerTextureProperties1;
-  uStack_90 = *(undefined8 *)((longlong)&(param_2->hudOutline).shimmerTextureProperties1 + 8);
-  uStack_88 = *(undefined8 *)&(param_2->hudOutline).shimmerTextureProperties2;
-  uStack_80 = *(undefined8 *)((longlong)&(param_2->hudOutline).shimmerTextureProperties2 + 8);
-  local_184 = auVar15._0_4_;
+  local_17c = (viewInfo->hudOutline).scopeWidth;
+  local_168 = *(undefined8 *)&(viewInfo->hudOutline).scopeFoeColor;
+  uStack_160 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).scopeFoeColor + 8);
+  local_108 = *(undefined8 *)&(viewInfo->hudOutline).fillColor0;
+  uStack_100 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).fillColor0 + 8);
+  uStack_f8 = *(undefined8 *)&(viewInfo->hudOutline).fillColor1;
+  uStack_f0 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).fillColor1 + 8);
+  local_158 = *(undefined8 *)&(viewInfo->hudOutline).scopeFillColor0;
+  uStack_150 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).scopeFillColor0 + 8);
+  uStack_148 = *(undefined8 *)&(viewInfo->hudOutline).scopeFillColor1;
+  uStack_140 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).scopeFillColor1 + 8);
+  local_e8 = *(undefined8 *)&(viewInfo->hudOutline).occludedOutlineColor;
+  uStack_e0 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).occludedOutlineColor + 8);
+  uStack_d8 = *(undefined8 *)&(viewInfo->hudOutline).occludedInlineColor;
+  uStack_d0 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).occludedInlineColor + 8);
+  local_138 = *(undefined8 *)&(viewInfo->hudOutline).scopeOccludedOutlineColor;
+  uStack_130 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).scopeOccludedOutlineColor + 8);
+  uStack_128 = *(undefined8 *)&(viewInfo->hudOutline).scopeOccludedInlineColor;
+  uStack_120 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).scopeOccludedInlineColor + 8);
+  local_c8 = *(undefined8 *)&(viewInfo->hudOutline).occludedInteriorColor;
+  uStack_c0 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).occludedInteriorColor + 8);
+  local_118 = *(undefined8 *)&(viewInfo->hudOutline).scopeOccludedInteriorColor;
+  uStack_110 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).scopeOccludedInteriorColor + 8);
+  local_b8 = *(undefined8 *)&(viewInfo->hudOutline).shimmerTextureProperties;
+  uStack_b0 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).shimmerTextureProperties + 8);
+  local_a8 = *(undefined8 *)&(viewInfo->hudOutline).snapshotEffectProperties;
+  uStack_a0 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).snapshotEffectProperties + 8);
+  local_98 = *(undefined8 *)&(viewInfo->hudOutline).shimmerTextureProperties1;
+  uStack_90 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).shimmerTextureProperties1 + 8);
+  uStack_88 = *(undefined8 *)&(viewInfo->hudOutline).shimmerTextureProperties2;
+  uStack_80 = *(undefined8 *)((longlong)&(viewInfo->hudOutline).shimmerTextureProperties2 + 8);
+  local_184 = auVar14._0_4_;
   local_180 = local_184;
-  R_HudOutline_GetBrCircleConsts(param_2,&local_74,&local_78);
+  R_HudOutline_GetBrCircleConsts(viewInfo,&local_74,&local_78);
   this = local_220;
-  pCVar11 = rgp.csHudoutline;
+  computeShader = rgp.csHudoutline;
   if (bVar6) {
-    pCVar11 = rgp.csHudoutlineScope;
+    computeShader = rgp.csHudoutlineScope;
   }
-  if (param_11) {
+  if (vrsInlineResolve) {
     uVar10 = 0;
-    lVar12 = 0;
-    uVar2 = ((param_2->input).data)->frameCount;
+    lVar11 = 0;
+    uVar2 = ((viewInfo->input).data)->frameCount;
     do {
       uVar5 = uVar2 & 3;
       if ((r_vrsDebugFrameSamplePattern->current).integer != -1) {
@@ -683,7 +691,7 @@ R_ApplyHudOutlineCS(ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorH
                            ,0x4c,ASSERT_TYPE_ASSERT,"(unsigned)( samplePattern ) < (unsigned)( 4 )",
                            "samplePattern doesn\'t index VRS_MAX_SAMPLES\n\t%i not in [0, %i)");
       }
-      puVar1 = s_VRSPixelToSampleOrdered[uVar5] + lVar12;
+      puVar1 = s_VRSPixelToSampleOrdered[uVar5] + lVar11;
       if (3 < uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_vec_types.h",0x3d,
@@ -692,54 +700,54 @@ R_ApplyHudOutlineCS(ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorH
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
       lVar7 = (longlong)(int)uVar10;
-      lVar12 = lVar12 + 1;
+      lVar11 = lVar11 + 1;
       uVar10 = uVar10 + 1;
       *(uint *)((longlong)&local_1e0 + lVar7 * 4) = *puVar1;
     } while (uVar10 < 4);
-    pCVar11 = rgp.csHudoutlineVrsInlineResolve;
+    computeShader = rgp.csHudoutlineVrsInlineResolve;
     if (bVar6) {
-      pCVar11 = rgp.csHudoutlineScopeVrsInlineResolve;
+      computeShader = rgp.csHudoutlineScopeVrsInlineResolve;
     }
     local_1b8 = local_1e0;
     uStack_1b0 = uStack_1d8;
     pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_220);
     local_220 = R_Texture_GetResident(*(GfxTextureId *)((longlong)&pRVar8->field19_0x438 + 0x10));
-    param_1 = local_1f0;
+    computeState = local_1f0;
     R_SetComputeTextures(local_1f0,7,1,&local_220);
-    param_2 = local_230;
+    viewInfo = local_230;
   }
-  R_UploadAndSetComputeConstants(param_1,0,&local_1c8,0x160,(void *)0x0);
-  local_230 = (GfxViewInfo *)param_1->data->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&local_230);
+  R_UploadAndSetComputeConstants(computeState,0,&local_1c8,0x160,(void *)0x0);
+  local_230 = (GfxViewInfo *)computeState->data->globalSceneConstantBuffer->_padding_;
+  R_SetComputeConstantBuffers(computeState,7,1,(ID3D12Resource **)&local_230);
   pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)this);
   local_230 = (GfxViewInfo *)R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0,1,(GfxTexture **)&local_230);
+  R_SetComputeTextures(computeState,0,1,(GfxTexture **)&local_230);
   local_230 = (GfxViewInfo *)R_Texture_GetResident((rgp.shimmerEffectImage)->textureId);
-  R_SetComputeTextures(param_1,1,1,(GfxTexture **)&local_230);
+  R_SetComputeTextures(computeState,1,1,(GfxTexture **)&local_230);
   pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_218);
   local_218 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,3,1,&local_218);
+  R_SetComputeTextures(computeState,3,1,&local_218);
   pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_210);
   local_210 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,8,1,&local_210);
+  R_SetComputeTextures(computeState,8,1,&local_210);
   pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_228);
   local_228 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,2,1,&local_228);
+  R_SetComputeTextures(computeState,2,1,&local_228);
   pGVar9 = RB_UiClut_GetVariant(SRGB);
   local_228 = R_Texture_GetResident(pGVar9->textureId);
-  R_SetComputeTextures(param_1,9,1,&local_228);
-  local_228 = (GfxTexture *)&((param_2->input).data)->entityDataBuffer->_padding_;
-  R_SetComputeViews(param_1,5,1,(GfxShaderBufferView **)&local_228);
+  R_SetComputeTextures(computeState,9,1,&local_228);
+  local_228 = (GfxTexture *)&((viewInfo->input).data)->entityDataBuffer->_padding_;
+  R_SetComputeViews(computeState,5,1,(GfxShaderBufferView **)&local_228);
   local_208 = (GfxWrappedBuffer *)&local_208->_padding_;
-  R_SetComputeViews(param_1,6,1,(GfxShaderBufferView **)&local_208);
+  R_SetComputeViews(computeState,6,1,(GfxShaderBufferView **)&local_208);
   pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_200);
   local_200 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,&local_200);
+  R_SetComputeRWTextures(computeState,0,1,&local_200);
   pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_1f8);
   local_1f8 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,1,1,&local_1f8);
-  R_SetComputeShader(param_1,pCVar11);
-  R_DispatchIndirect(param_1,(ID3D12Resource *)local_1e8->_padding_,0);
+  R_SetComputeRWTextures(computeState,1,1,&local_1f8);
+  R_SetComputeShader(computeState,computeShader);
+  R_DispatchIndirect(computeState,(ID3D12Resource *)local_1e8->_padding_,0);
   return;
 }
 
@@ -775,8 +783,8 @@ R_ApplyHudOutlineCS(ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorH
 
 void __cdecl
 R_HudOutlineGenWorkgroups
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxWrappedRWBuffer *param_3,
-          GfxWrappedRWBuffer *param_4,GfxTexture *param_5,GfxTexture *param_6)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxWrappedRWBuffer *dstTiles,
+          GfxWrappedRWBuffer *stencilMask,GfxTexture *floatZFull,GfxTexture *floatZEighthMipMin)
 
 {
   bool bVar1;
@@ -793,34 +801,35 @@ R_HudOutlineGenWorkgroups
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  local_1b8 = (GfxTexture *)param_1->data->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&local_1b8);
-  local_1b8 = (GfxTexture *)&param_4->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_1b8,(uint *)0x0);
-  local_1b8 = param_5;
-  R_SetComputeTextures(param_1,1,1,&local_1b8);
-  local_1b8 = param_6;
-  R_SetComputeTextures(param_1,2,1,&local_1b8);
-  local_1b0 = &param_3->rwView;
+  local_1b8 = (GfxTexture *)computeState->data->globalSceneConstantBuffer->_padding_;
+  R_SetComputeConstantBuffers(computeState,7,1,(ID3D12Resource **)&local_1b8);
+  local_1b8 = (GfxTexture *)&stencilMask->rwView;
+  R_SetComputeRWViewsWithCounters(computeState,1,1,(GfxShaderBufferRWView **)&local_1b8,(uint *)0x0)
+  ;
+  local_1b8 = floatZFull;
+  R_SetComputeTextures(computeState,1,1,&local_1b8);
+  local_1b8 = floatZEighthMipMin;
+  R_SetComputeTextures(computeState,2,1,&local_1b8);
+  local_1b0 = &dstTiles->rwView;
   local_1b8 = (GfxTexture *)((ulonglong)local_1b8 & 0xffffffff00000000);
-  R_SetComputeRWViewsWithCounters(param_1,0,1,&local_1b0,(uint *)&local_1b8);
-  bVar1 = R_HudOutline_BRCircleOutlineEnabled(param_2);
+  R_SetComputeRWViewsWithCounters(computeState,0,1,&local_1b0,(uint *)&local_1b8);
+  bVar1 = R_HudOutline_BRCircleOutlineEnabled(viewInfo);
   if (bVar1) {
-    R_SetComputeShader(param_1,rgp.csHudoutlineWorkGroupsBrCircle);
+    R_SetComputeShader(computeState,rgp.csHudoutlineWorkGroupsBrCircle);
     memset(local_1a8,0,0x160);
-    R_HudOutline_GetBrCircleConsts(param_2,&local_54,&local_58);
-    R_UploadAndSetComputeConstants(param_1,0,local_1a8,0x160,(void *)0x0);
+    R_HudOutline_GetBrCircleConsts(viewInfo,&local_54,&local_58);
+    R_UploadAndSetComputeConstants(computeState,0,local_1a8,0x160,(void *)0x0);
   }
   else {
-    R_SetComputeShader(param_1,rgp.csHudoutlineWorkGroups);
+    R_SetComputeShader(computeState,rgp.csHudoutlineWorkGroups);
   }
-  uVar4 = (param_2->sceneViewport).width + 7;
-  uVar2 = (param_2->sceneViewport).height + 7;
+  uVar4 = (viewInfo->sceneViewport).width + 7;
+  uVar2 = (viewInfo->sceneViewport).height + 7;
   uVar5 = uVar4 >> 3;
   uVar3 = uVar2 >> 3;
   if ((uVar5 < 0x1000) && (uVar3 < 0x1000)) {
     if ((uVar4 >> 3 != 0) && (uVar2 >> 3 != 0)) {
-      R_Dispatch(param_1,uVar5 + 7 >> 3,uVar3 + 7 >> 3,1);
+      R_Dispatch(computeState,uVar5 + 7 >> 3,uVar3 + 7 >> 3,1);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -864,18 +873,18 @@ R_HudOutlineGenWorkgroups
 
 void __cdecl
 R_HudOutlineWorkgroupArgs
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxWrappedRWBuffer *param_3,
-          GfxWrappedRWBuffer *param_4)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxWrappedRWBuffer *dstArgs,
+          GfxWrappedRWBuffer *tiles)
 
 {
   GfxShaderBufferRWView *local_res18 [2];
   
-  R_SetComputeShader(param_1,rgp.csHudoutlineWorkGroupsArgs);
-  local_res18[0] = &param_4->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,local_res18,(uint *)0x0);
-  local_res18[0] = &param_3->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,local_res18,(uint *)0x0);
-  R_Dispatch(param_1,1,1,1);
+  R_SetComputeShader(computeState,rgp.csHudoutlineWorkGroupsArgs);
+  local_res18[0] = &tiles->rwView;
+  R_SetComputeRWViewsWithCounters(computeState,0,1,local_res18,(uint *)0x0);
+  local_res18[0] = &dstArgs->rwView;
+  R_SetComputeRWViewsWithCounters(computeState,1,1,local_res18,(uint *)0x0);
+  R_Dispatch(computeState,1,1,1);
   return;
 }
 
@@ -901,7 +910,8 @@ R_HudOutlineWorkgroupArgs
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group *param_3)
+void __cdecl
+RB_ApplyHudOutline(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_Group *activeGroup)
 
 {
   ushort uVar1;
@@ -949,12 +959,12 @@ void __cdecl RB_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_318;
-  if ((((param_2->hudOutline).enable == false) || ((param_2->hudOutline).mode == 0)) &&
-     (bVar2 = R_HudOutline_BRCircleOutlineEnabled(param_2), !bVar2)) {
+  if ((((viewInfo->hudOutline).enable == false) || ((viewInfo->hudOutline).mode == 0)) &&
+     (bVar2 = R_HudOutline_BRCircleOutlineEnabled(viewInfo), !bVar2)) {
     return;
   }
   Sys_ProfBeginNamedEvent(0xffff7f50,"Hud Outline");
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"RB_ApplyHudOutline");
+  R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"RB_ApplyHudOutline");
   R_GPU_BeginTimer(GPU_TIMER_HUD_OUTLINE);
   R_RT_GetGlobalColor(&local_288,R_RENDERTARGET_DISPLAY_BUFFER);
   local_2a8 = (GfxCmdBufSourceState *)local_288._0_8_;
@@ -963,10 +973,10 @@ void __cdecl RB_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R
   uVar1 = (pRVar3->m_image).m_base.height;
   pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_2a8);
   R_SetRenderTargetSize
-            (param_1->source,(uint)(pRVar3->m_image).m_base.width,(uint)uVar1,
+            (gfxContext->source,(uint)(pRVar3->m_image).m_base.width,(uint)uVar1,
              GFX_USE_VIEWPORT_FOR_VIEW);
-  pGVar4 = param_1->source;
-  pGVar5 = param_1->state;
+  pGVar4 = gfxContext->source;
+  pGVar5 = gfxContext->state;
   local_2c8._0_4_ = local_288._0_4_;
   local_2c8._4_4_ = local_288._4_4_;
   local_2c8._8_4_ = local_288._8_4_;
@@ -1040,7 +1050,7 @@ void __cdecl RB_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)local_2c8,(R_RT_Group *)local_118,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_hudoutline.cpp(307)");
-    R_SetViewportStruct(param_1->source,&param_2->displayViewport);
+    R_SetViewportStruct(gfxContext->source,&viewInfo->displayViewport);
     auStack_2b8 = (undefined1  [16])0x0;
     local_2a8 = (GfxCmdBufSourceState *)((ulonglong)local_2a8 & 0xffffffffffff0000);
     pGStack_2a0 = (GfxCmdBufState *)((ulonglong)pGStack_2a0 & 0xffffffff00000000);
@@ -1050,31 +1060,33 @@ void __cdecl RB_ApplyHudOutline(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R
     local_268.m_tracking._0_8_ = pGStack_2a0;
     local_268.m_tracking.m_name = (char *)0x0;
     local_268.m_tracking.m_location = (char *)0x0;
-    local_248._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt;
-    local_248._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x8;
-    local_248._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x10;
-    local_248._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneTangentFrameRt.field_0x18;
+    local_248._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt;
+    local_248._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x8;
+    local_248._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x10
+    ;
+    local_248._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneTangentFrameRt.field_0x18
+    ;
     local_2a8 = (GfxCmdBufSourceState *)local_2c8._0_8_;
     pGStack_2a0 = (GfxCmdBufState *)local_2c8._8_8_;
     auStack_298 = ZEXT816(0);
-    local_228._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_packedStencilRt;
-    local_228._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_packedStencilRt.field_0x8;
-    local_228._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_packedStencilRt.field_0x10;
-    local_228._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_packedStencilRt.field_0x18;
-    local_208._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneEntityIDVelocityRt;
+    local_228._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_packedStencilRt;
+    local_228._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x8;
+    local_228._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x10;
+    local_228._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x18;
+    local_208._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneEntityIDVelocityRt;
     local_208._8_8_ =
-         *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x8;
+         *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x8;
     local_208._16_8_ =
-         *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x10;
+         *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x10;
     local_208._24_8_ =
-         *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x18;
+         *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x18;
     local_2c8._0_8_ = pGVar4;
     local_2c8._8_8_ = pGVar5;
-    R_ApplyHudOutline((GfxCmdBufContext *)local_2c8,param_2,&local_288,&local_208,&local_228,
+    R_ApplyHudOutline((GfxCmdBufContext *)local_2c8,viewInfo,&local_288,&local_208,&local_228,
                       &local_248,(R_RT_ColorHandle *)&local_2a8,(R_RT_ColorHandle *)&local_268,false
                      );
     R_GPU_EndTimer();
-    R_ProfEndNamedEvent((CmdBufState *)param_1->state);
+    R_ProfEndNamedEvent((CmdBufState *)gfxContext->state);
     Sys_ProfEndNamedEvent();
     return;
   }

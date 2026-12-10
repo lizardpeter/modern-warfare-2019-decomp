@@ -4,7 +4,7 @@
 // global ltc_mp unique:1000007d HighGlobal _func___cdecl_int_void_ptr_ptr * (8)
 // global ltc_mp unique:100000a2 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl ltc_init_multi(void **param_1)
+int __cdecl ltc_init_multi(void **a)
 
 {
   void **ppvVar1;
@@ -14,7 +14,7 @@ int __cdecl ltc_init_multi(void **param_1)
   undefined8 local_res10 [3];
   
   iVar4 = 0;
-  ppvVar1 = param_1;
+  ppvVar1 = a;
   puVar2 = (undefined1 *)register0x00000020;
   while( true ) {
     if (ppvVar1 == (void **)0x0) {
@@ -27,8 +27,8 @@ int __cdecl ltc_init_multi(void **param_1)
     puVar2 = puVar2 + 8;
   }
   for (; iVar4 != 0; iVar4 = iVar4 + -1) {
-    (*ltc_mp.deinit)(*param_1);
-    param_1 = *(void ***)((longlong)register0x00000020 + 0x10);
+    (*ltc_mp.deinit)(*a);
+    a = *(void ***)((longlong)register0x00000020 + 0x10);
     register0x00000020 = (BADSPACEBASE *)((longlong)register0x00000020 + 8);
   }
   return 0xd;
@@ -38,16 +38,16 @@ int __cdecl ltc_init_multi(void **param_1)
 // 1437AD4D0  ltc_deinit_multi  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/math/multi.c:44)
 // global ltc_mp unique:1000003b HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl ltc_deinit_multi(void *param_1)
+void __cdecl ltc_deinit_multi(void *a)
 
 {
   undefined1 *puVar1;
   undefined8 local_res10 [3];
   
   puVar1 = (undefined1 *)register0x00000020;
-  while (param_1 != (void *)0x0) {
-    (*ltc_mp.deinit)(param_1);
-    param_1 = *(void **)(puVar1 + 0x10);
+  while (a != (void *)0x0) {
+    (*ltc_mp.deinit)(a);
+    a = *(void **)(puVar1 + 0x10);
     puVar1 = puVar1 + 8;
   }
   return;
@@ -57,19 +57,19 @@ void __cdecl ltc_deinit_multi(void *param_1)
 // 1437AD450  ltc_cleanup_multi  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/math/multi.c:57)
 // global ltc_mp unique:1000004c HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl ltc_cleanup_multi(void **param_1)
+void __cdecl ltc_cleanup_multi(void **a)
 
 {
   undefined1 *puVar1;
   undefined8 local_res10 [3];
   
   puVar1 = (undefined1 *)register0x00000020;
-  while (param_1 != (void **)0x0) {
-    if (*param_1 != (void *)0x0) {
-      (*ltc_mp.deinit)(*param_1);
-      *param_1 = (void *)0x0;
+  while (a != (void **)0x0) {
+    if (*a != (void *)0x0) {
+      (*ltc_mp.deinit)(*a);
+      *a = (void *)0x0;
     }
-    param_1 = *(void ***)(puVar1 + 0x10);
+    a = *(void ***)(puVar1 + 0x10);
     puVar1 = puVar1 + 8;
   }
   return;

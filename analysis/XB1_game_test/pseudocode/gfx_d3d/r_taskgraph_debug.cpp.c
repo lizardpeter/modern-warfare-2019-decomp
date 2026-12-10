@@ -20,22 +20,22 @@
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_TG_DumpJson(Compiler *param_1,GfxTaskGraph *param_2,R_TG_DebugHeapInfo *param_3,uint param_4)
+R_TG_DumpJson(Compiler *compiler,GfxTaskGraph *taskGraph,R_TG_DebugHeapInfo *heaps,uint heapCount)
 
 {
   longlong *plVar1;
   Compiler *this;
   uint uVar2;
-  fileHandle_t fVar3;
-  GfxPixelFormat GVar4;
+  fileHandle_t h;
+  GfxPixelFormat format;
+  uint uVar3;
+  char *pcVar4;
   uint uVar5;
-  char *pcVar6;
-  uint uVar7;
-  uint uVar8;
-  int iVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  ulonglong uVar12;
+  uint uVar6;
+  int iVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  ulonglong uVar10;
   undefined1 auStackY_c18 [32];
   uint local_bd8;
   uint local_bd4;
@@ -54,217 +54,217 @@ R_TG_DumpJson(Compiler *param_1,GfxTaskGraph *param_2,R_TG_DebugHeapInfo *param_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c18;
-  local_bc0 = param_2;
-  local_bb0 = param_3;
-  local_ba0 = param_1;
+  local_bc0 = taskGraph;
+  local_bb0 = heaps;
+  local_ba0 = compiler;
   Com_sprintf(local_148,0xff,"tg_%x_res.json");
-  fVar3 = FS_FOpenFileWrite(local_148);
-  if (fVar3.handle.handle != -1) {
+  h = FS_FOpenFileWrite(local_148);
+  if (h.handle.handle != -1) {
     local_bd0 = R_TG_GetBlockSize();
-    local_bd4 = param_1->m_cmdCount;
-    FS_Printf(fVar3,"{\n");
+    local_bd4 = compiler->m_cmdCount;
+    FS_Printf(h,"{\n");
     Sys_GetXB3ConsoleType();
-    FS_Printf(fVar3,"\t\"platformName\": \"%s\",\n");
-    FS_Printf(fVar3,"\t\"platformCode\": \"%s\",\n");
-    FS_Printf(fVar3,"\t\"attachTypes\": [");
-    uVar8 = 0;
+    FS_Printf(h,"\t\"platformName\": \"%s\",\n");
+    FS_Printf(h,"\t\"platformCode\": \"%s\",\n");
+    FS_Printf(h,"\t\"attachTypes\": [");
+    uVar6 = 0;
     do {
-      if (uVar8 != 0) {
-        FS_Printf(fVar3,", ");
+      if (uVar6 != 0) {
+        FS_Printf(h,", ");
       }
-      FS_Printf(fVar3,"\"%s\"");
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < 0xb);
-    FS_Printf(fVar3,"],\n");
-    FS_Printf(fVar3,"\t\"heaps\": [\n");
-    uVar8 = 0;
-    if (param_4 != 0) {
+      FS_Printf(h,"\"%s\"");
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < 0xb);
+    FS_Printf(h,"],\n");
+    FS_Printf(h,"\t\"heaps\": [\n");
+    uVar6 = 0;
+    if (heapCount != 0) {
       do {
-        FS_Printf(fVar3,"\t\t{\n\t\t\t\"name\": \"%s\",\n\t\t\t\"maxUsage\": %u\n");
-        pcVar6 = "\t\t},\n";
-        if (param_4 - 1 <= uVar8) {
-          pcVar6 = "\t\t}\n";
+        FS_Printf(h,"\t\t{\n\t\t\t\"name\": \"%s\",\n\t\t\t\"maxUsage\": %u\n");
+        pcVar4 = "\t\t},\n";
+        if (heapCount - 1 <= uVar6) {
+          pcVar4 = "\t\t}\n";
         }
-        FS_Printf(fVar3,pcVar6);
-        uVar8 = uVar8 + 1;
-        param_2 = local_bc0;
-      } while (uVar8 < param_4);
+        FS_Printf(h,pcVar4);
+        uVar6 = uVar6 + 1;
+        taskGraph = local_bc0;
+      } while (uVar6 < heapCount);
     }
-    FS_Printf(fVar3,"\t],\n\t\"tasks\": [\n");
-    uVar8 = local_bd4;
-    uVar7 = 0;
+    FS_Printf(h,"\t],\n\t\"tasks\": [\n");
+    uVar6 = local_bd4;
+    uVar5 = 0;
     if (local_bd4 != 0) {
-      uVar5 = local_bd4 - 1;
+      uVar3 = local_bd4 - 1;
       do {
-        tg::Compiler::GetTaskInfo(param_1,uVar7,true,&local_b98);
-        FS_Printf(fVar3,"\t\t{\n\t\t\t\"name\": \"%s\",\n");
-        FS_Printf(fVar3,"\t\t\t\"queue\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"asyncPrev\": %d,\n");
-        FS_Printf(fVar3,"\t\t\t\"asyncNext\": %d,\n");
-        uVar2 = tg::Compiler::GetAttachmentInfoCount(param_1,uVar7);
+        tg::Compiler::GetTaskInfo(compiler,uVar5,true,&local_b98);
+        FS_Printf(h,"\t\t{\n\t\t\t\"name\": \"%s\",\n");
+        FS_Printf(h,"\t\t\t\"queue\": %u,\n");
+        FS_Printf(h,"\t\t\t\"asyncPrev\": %d,\n");
+        FS_Printf(h,"\t\t\t\"asyncNext\": %d,\n");
+        uVar2 = tg::Compiler::GetAttachmentInfoCount(compiler,uVar5);
         if (uVar2 != 0) {
-          tg::Compiler::GetAttachmentInfo(param_1,uVar7,0,local_ac8,0x20,&local_bd8);
-          FS_Printf(fVar3,"\t\t\t\"attachments\": [");
+          tg::Compiler::GetAttachmentInfo(compiler,uVar5,0,local_ac8,0x20,&local_bd8);
+          FS_Printf(h,"\t\t\t\"attachments\": [");
           uVar2 = 0;
           if (local_bd8 != 0) {
             do {
               if (uVar2 != 0) {
-                FS_Printf(fVar3,", ");
+                FS_Printf(h,", ");
               }
-              FS_Printf(fVar3,"[%u, %u, %u]");
+              FS_Printf(h,"[%u, %u, %u]");
               uVar2 = uVar2 + 1;
             } while (uVar2 < local_bd8);
           }
-          FS_Printf(fVar3,"],\n");
+          FS_Printf(h,"],\n");
         }
-        FS_Printf(fVar3,"\t\t\t\"children\": [");
+        FS_Printf(h,"\t\t\t\"children\": [");
         uVar2 = 0;
         if (local_b98.childCount != 0) {
           do {
             if (uVar2 != 0) {
-              FS_Printf(fVar3,", ");
+              FS_Printf(h,", ");
             }
-            FS_Printf(fVar3,"%u");
+            FS_Printf(h,"%u");
             uVar2 = uVar2 + 1;
           } while (uVar2 < local_b98.childCount);
         }
-        FS_Printf(fVar3,"],\n");
-        FS_Printf(fVar3,"\t\t\t\"condition\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"type\": %u\n");
-        pcVar6 = "\t\t},\n";
-        if (uVar5 <= uVar7) {
-          pcVar6 = "\t\t}\n";
+        FS_Printf(h,"],\n");
+        FS_Printf(h,"\t\t\t\"condition\": %u,\n");
+        FS_Printf(h,"\t\t\t\"type\": %u\n");
+        pcVar4 = "\t\t},\n";
+        if (uVar3 <= uVar5) {
+          pcVar4 = "\t\t}\n";
         }
-        FS_Printf(fVar3,pcVar6);
-        uVar7 = uVar7 + 1;
-        param_2 = local_bc0;
-      } while (uVar7 < uVar8);
+        FS_Printf(h,pcVar4);
+        uVar5 = uVar5 + 1;
+        taskGraph = local_bc0;
+      } while (uVar5 < uVar6);
     }
-    FS_Printf(fVar3,"\t],\n\t\"resources\": [\n");
+    FS_Printf(h,"\t],\n\t\"resources\": [\n");
     local_bc4 = 0;
-    if (param_2->resourceCount != 0) {
+    if (taskGraph->resourceCount != 0) {
       do {
-        uVar8 = local_bc4;
+        uVar6 = local_bc4;
         local_bb8 = "<Unknown>";
-        lVar10 = (longlong)param_2->allocs + (ulonglong)local_bc4 * 0x328 + -0xc;
-        iVar9 = *(int *)(lVar10 + 0x218b0);
-        local_ba8 = lVar10;
-        if ((iVar9 == 0x20) || (iVar9 == 0x80)) {
-          GVar4 = *(GfxPixelFormat *)
-                   (&g_R_RT_renderTargetFmts + (ulonglong)*(byte *)(lVar10 + 0x218d4) * 4);
+        lVar8 = (longlong)taskGraph->allocs + (ulonglong)local_bc4 * 0x328 + -0xc;
+        iVar7 = *(int *)(lVar8 + 0x218b0);
+        local_ba8 = lVar8;
+        if ((iVar7 == 0x20) || (iVar7 == 0x80)) {
+          format = *(GfxPixelFormat *)
+                    (&g_R_RT_renderTargetFmts + (ulonglong)*(byte *)(lVar8 + 0x218d4) * 4);
 LAB_14212e64b:
-          local_bb8 = PixelFormat_GetName(GVar4);
+          local_bb8 = PixelFormat_GetName(format);
         }
-        else if (iVar9 == 0x40) {
-          GVar4 = *(GfxPixelFormat *)
-                   (&g_R_RT_depthStencilFmts + (ulonglong)*(byte *)(lVar10 + 0x218d4) * 4);
+        else if (iVar7 == 0x40) {
+          format = *(GfxPixelFormat *)
+                    (&g_R_RT_depthStencilFmts + (ulonglong)*(byte *)(lVar8 + 0x218d4) * 4);
           goto LAB_14212e64b;
         }
         local_bcc = 0;
         local_bd8 = 0;
-        FS_Printf(fVar3,"\t\t{\n");
-        FS_Printf(fVar3,"\t\t\t\"name\": \"%s\",\n");
-        FS_Printf(fVar3,"\t\t\t\"allocs\": [");
-        uVar12 = 0;
-        if (*(int *)(lVar10 + 0x21938) != 0) {
+        FS_Printf(h,"\t\t{\n");
+        FS_Printf(h,"\t\t\t\"name\": \"%s\",\n");
+        FS_Printf(h,"\t\t\t\"allocs\": [");
+        uVar10 = 0;
+        if (*(int *)(lVar8 + 0x21938) != 0) {
           do {
-            uVar11 = 0;
-            plVar1 = (longlong *)(lVar10 + 0x21908 + uVar12 * 0x18);
-            uVar8 = *(uint *)(plVar1 + 1);
-            if (uVar8 != 0) {
+            uVar9 = 0;
+            plVar1 = (longlong *)(lVar8 + 0x21908 + uVar10 * 0x18);
+            uVar6 = *(uint *)(plVar1 + 1);
+            if (uVar6 != 0) {
               do {
-                if (*(char *)(lVar10 + 0x21947) == '\0') {
-                  lVar10 = *plVar1;
-                  if (lVar10 == 0) {
-                    uVar7 = 0;
-                    iVar9 = 0;
+                if (*(char *)(lVar8 + 0x21947) == '\0') {
+                  lVar8 = *plVar1;
+                  if (lVar8 == 0) {
+                    uVar5 = 0;
+                    iVar7 = 0;
                   }
                   else {
-                    iVar9 = *(ushort *)(lVar10 + 2 + uVar11 * 6) * local_bd0;
-                    uVar7 = (uint)*(ushort *)(lVar10 + 4 + uVar11 * 6);
+                    iVar7 = *(ushort *)(lVar8 + 2 + uVar9 * 6) * local_bd0;
+                    uVar5 = (uint)*(ushort *)(lVar8 + 4 + uVar9 * 6);
                   }
                 }
                 else {
-                  if (uVar8 != 1) {
+                  if (uVar6 != 1) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_debug.cpp"
                                        ,0x160,ASSERT_TYPE_ASSERT,"(alloc.allocCount == 1)","%s");
                   }
-                  uVar7 = (uint)(local_bc0->smallAlloc).heapIndex;
-                  iVar9 = *(ushort *)&(local_bc0->smallAlloc).field_0x2 * local_bd0 +
+                  uVar5 = (uint)(local_bc0->smallAlloc).heapIndex;
+                  iVar7 = *(ushort *)&(local_bc0->smallAlloc).field_0x2 * local_bd0 +
                           (uint)*(ushort *)(*plVar1 + 2);
                 }
-                if ((int)uVar11 + (int)uVar12 != 0) {
-                  FS_Printf(fVar3,", ");
+                if ((int)uVar9 + (int)uVar10 != 0) {
+                  FS_Printf(h,", ");
                 }
-                FS_Printf(fVar3,"[%u, %u, %u, %u, %u]");
-                uVar8 = *(uint *)(plVar1 + 1);
-                uVar5 = iVar9 + local_bd8;
-                if (local_bb0[uVar7].flags != 0x100) {
-                  uVar5 = local_bd8;
+                FS_Printf(h,"[%u, %u, %u, %u, %u]");
+                uVar6 = *(uint *)(plVar1 + 1);
+                uVar3 = iVar7 + local_bd8;
+                if (local_bb0[uVar5].flags != 0x100) {
+                  uVar3 = local_bd8;
                 }
-                local_bcc = local_bcc + iVar9;
-                uVar7 = (int)uVar11 + 1;
-                uVar11 = (ulonglong)uVar7;
-                lVar10 = local_ba8;
-                local_bd8 = uVar5;
-              } while (uVar7 < uVar8);
+                local_bcc = local_bcc + iVar7;
+                uVar5 = (int)uVar9 + 1;
+                uVar9 = (ulonglong)uVar5;
+                lVar8 = local_ba8;
+                local_bd8 = uVar3;
+              } while (uVar5 < uVar6);
             }
-            uVar7 = (int)uVar12 + 1;
-            uVar12 = (ulonglong)uVar7;
-            uVar8 = local_bc4;
-          } while (uVar7 < *(uint *)(lVar10 + 0x21938));
+            uVar5 = (int)uVar10 + 1;
+            uVar10 = (ulonglong)uVar5;
+            uVar6 = local_bc4;
+          } while (uVar5 < *(uint *)(lVar8 + 0x21938));
         }
-        FS_Printf(fVar3,"],\n");
-        FS_Printf(fVar3,"\t\t\t\"size\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"fastPercent\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"count\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"type\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"width\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"height\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"depth\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"arraySize\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"levels\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"format\": \"%s\",\n");
-        FS_Printf(fVar3,"\t\t\t\"multisample\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"levels\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"access\": [");
+        FS_Printf(h,"],\n");
+        FS_Printf(h,"\t\t\t\"size\": %u,\n");
+        FS_Printf(h,"\t\t\t\"fastPercent\": %u,\n");
+        FS_Printf(h,"\t\t\t\"count\": %u,\n");
+        FS_Printf(h,"\t\t\t\"type\": %u,\n");
+        FS_Printf(h,"\t\t\t\"width\": %u,\n");
+        FS_Printf(h,"\t\t\t\"height\": %u,\n");
+        FS_Printf(h,"\t\t\t\"depth\": %u,\n");
+        FS_Printf(h,"\t\t\t\"arraySize\": %u,\n");
+        FS_Printf(h,"\t\t\t\"levels\": %u,\n");
+        FS_Printf(h,"\t\t\t\"format\": \"%s\",\n");
+        FS_Printf(h,"\t\t\t\"multisample\": %u,\n");
+        FS_Printf(h,"\t\t\t\"levels\": %u,\n");
+        FS_Printf(h,"\t\t\t\"access\": [");
         this = local_ba0;
-        iVar9 = 0;
-        uVar7 = 0;
+        iVar7 = 0;
+        uVar5 = 0;
         if (local_bd4 != 0) {
           do {
-            tg::Compiler::GetAttachmentInfo(this,uVar7,0,local_ac8,0x20,&local_bc8);
+            tg::Compiler::GetAttachmentInfo(this,uVar5,0,local_ac8,0x20,&local_bc8);
             uVar2 = 0;
-            uVar5 = local_bc8;
+            uVar3 = local_bc8;
             if (local_bc8 != 0) {
               do {
-                if (local_ac8[uVar2].resourceIndex == uVar8) {
-                  tg::Compiler::GetTaskInfo(this,uVar7,false,&local_b98);
-                  if (iVar9 != 0) {
-                    FS_Printf(fVar3,", ");
+                if (local_ac8[uVar2].resourceIndex == uVar6) {
+                  tg::Compiler::GetTaskInfo(this,uVar5,false,&local_b98);
+                  if (iVar7 != 0) {
+                    FS_Printf(h,", ");
                   }
-                  FS_Printf(fVar3,"[%u, %u, %u]");
-                  iVar9 = iVar9 + 1;
-                  uVar5 = local_bc8;
+                  FS_Printf(h,"[%u, %u, %u]");
+                  iVar7 = iVar7 + 1;
+                  uVar3 = local_bc8;
                 }
                 uVar2 = uVar2 + 1;
-              } while (uVar2 < uVar5);
+              } while (uVar2 < uVar3);
             }
-            uVar7 = uVar7 + 1;
-          } while (uVar7 < local_bd4);
+            uVar5 = uVar5 + 1;
+          } while (uVar5 < local_bd4);
         }
-        param_2 = local_bc0;
-        pcVar6 = "]\n\t\t},\n";
-        if (local_bc0->resourceCount - 1 <= uVar8) {
-          pcVar6 = "]\n\t\t}\n";
+        taskGraph = local_bc0;
+        pcVar4 = "]\n\t\t},\n";
+        if (local_bc0->resourceCount - 1 <= uVar6) {
+          pcVar4 = "]\n\t\t}\n";
         }
-        FS_Printf(fVar3,pcVar6);
-        local_bc4 = uVar8 + 1;
-      } while (local_bc4 < param_2->resourceCount);
+        FS_Printf(h,pcVar4);
+        local_bc4 = uVar6 + 1;
+      } while (local_bc4 < taskGraph->resourceCount);
     }
-    FS_Printf(fVar3,"\t]\n}\n");
-    FS_FCloseFile(fVar3);
+    FS_Printf(h,"\t]\n}\n");
+    FS_FCloseFile(h);
   }
   return;
 }
@@ -400,7 +400,7 @@ void __cdecl R_TG_VendorInit(void)
 // ptradd PTRSUB 151e839e0 40 1
 // ptradd PTRSUB 151e83a48 40 1
 
-void __cdecl R_TG_GetCompileOptions(R_TG_CompileOptions *param_1)
+void __cdecl R_TG_GetCompileOptions(R_TG_CompileOptions *options)
 
 {
   uint uVar1;
@@ -408,49 +408,49 @@ void __cdecl R_TG_GetCompileOptions(R_TG_CompileOptions *param_1)
   uint uVar3;
   uint uVar4;
   
-  (param_1->field0_0x0).raw = 0;
+  (options->field0_0x0).raw = 0;
   uVar3 = ((r_tgCompileAliasedAllocs->current).color[0] & 1) << 4;
-  (param_1->field0_0x0).raw = uVar3;
+  (options->field0_0x0).raw = uVar3;
   uVar3 = ((r_tgCompileMergedBarriers->current).color[0] & 1) << 7 | uVar3;
-  (param_1->field0_0x0).raw = uVar3;
+  (options->field0_0x0).raw = uVar3;
   uVar3 = ((r_tgCompileExtendResourceLifetimes->current).color[0] & 1) << 3 | uVar3;
-  (param_1->field0_0x0).raw = uVar3;
+  (options->field0_0x0).raw = uVar3;
   uVar4 = ((r_tgCompileBatchCompute->current).color[0] & 1) << 8 | uVar3;
-  (param_1->field0_0x0).raw = uVar4;
+  (options->field0_0x0).raw = uVar4;
   if (((r_tgCompileSplitBarriers->current).enabled == false) || (uVar1 = 0x40, (char)uVar3 < '\0'))
   {
     uVar1 = 0;
   }
   uVar4 = uVar4 | uVar1;
-  (param_1->field0_0x0).raw = uVar4;
+  (options->field0_0x0).raw = uVar4;
   uVar4 = ((r_tgCompileTiledAllocs->current).color[0] & 1) << 5 | uVar4;
-  (param_1->field0_0x0).raw = uVar4;
+  (options->field0_0x0).raw = uVar4;
   if (((r_tgCompileAsyncCompute->current).enabled == false) ||
      (uVar3 = 0x400, (r_asyncCompute->current).enabled == false)) {
     uVar3 = 0;
   }
   uVar4 = uVar4 | uVar3;
-  (param_1->field0_0x0).raw = uVar4;
+  (options->field0_0x0).raw = uVar4;
   uVar3 = 0;
   if ((r_deviceDebug->current).enabled == false) {
     uVar3 = 0x400;
   }
-  (param_1->field0_0x0).raw = (uVar3 | 0xfffffbff) & uVar4;
+  (options->field0_0x0).raw = (uVar3 | 0xfffffbff) & uVar4;
   XVar2 = Sys_GetXB3ConsoleType();
   uVar3 = 0;
   if (((r_tgCompileDccRts->current).enabled != false) && (uVar3 = 0, XVar2 == XB3_CONSOLE_SCORPIO))
   {
     uVar3 = 0x800;
   }
-  uVar3 = (param_1->field0_0x0).raw & 0xfffff7ff | uVar3;
-  (param_1->field0_0x0).raw = uVar3;
+  uVar3 = (options->field0_0x0).raw & 0xfffff7ff | uVar3;
+  (options->field0_0x0).raw = uVar3;
   uVar3 = ((uint)(r_tgCompileFastClearRts->current).color[0] << 0xc ^ uVar3) & 0x1000 ^ uVar3;
-  (param_1->field0_0x0).raw = uVar3;
+  (options->field0_0x0).raw = uVar3;
   uVar3 = ((uint)(r_tgCompileLimitDecompressRts->current).color[0] << 0xd ^ uVar3) & 0x2000 ^ uVar3;
-  (param_1->field0_0x0).raw = uVar3;
+  (options->field0_0x0).raw = uVar3;
   uVar3 = ((r_tgCompileDumpInfo->current).unsignedInt << 0xe ^ uVar3) & 0x4000 ^ uVar3;
-  (param_1->field0_0x0).raw = uVar3;
-  (param_1->field0_0x0).raw =
+  (options->field0_0x0).raw = uVar3;
+  (options->field0_0x0).raw =
        ((r_tgCompileFastMemoryLimitSize->current).unsignedInt << 0xf ^ uVar3) & 0xf8000 ^ uVar3;
   return;
 }
@@ -492,8 +492,8 @@ void __cdecl R_TG_GetCompileOptions(R_TG_CompileOptions *param_1)
 // ptradd PTRSUB 151e839d8 40 1
 
 bool __cdecl
-R_TG_SetScript(uint param_1,uint param_2,uint param_3,uint param_4,GfxViewportFeatures *param_5,
-              uint *param_6,uint *param_7)
+R_TG_SetScript(uint sceneWidth,uint sceneHeight,uint displayWidth,uint displayHeight,
+              GfxViewportFeatures *features,uint *scriptIndex,uint *permutationOverride)
 
 {
   bool bVar1;
@@ -535,14 +535,14 @@ R_TG_SetScript(uint param_1,uint param_2,uint param_3,uint param_4,GfxViewportFe
   uVar6 = ((r_tgCompileDumpInfo->current).unsignedInt << 0xe ^ uVar6) & 0x4000 ^ uVar6;
   local_18[0].raw =
        ((r_tgCompileFastMemoryLimitSize->current).unsignedInt << 0xf ^ uVar6) & 0xf8000 ^ uVar6;
-  uVar6 = R_TG_SetScript((r_tgScript->current).unsignedInt,param_1,param_2,param_3,param_4,param_5,
-                         (R_TG_CompileOptions *)&local_18[0]._s_0);
-  *param_6 = uVar6;
+  uVar6 = R_TG_SetScript((r_tgScript->current).unsignedInt,sceneWidth,sceneHeight,displayWidth,
+                         displayHeight,features,(R_TG_CompileOptions *)&local_18[0]._s_0);
+  *scriptIndex = uVar6;
   uVar6 = 0xffffffff;
   if ((r_tgPermutationIndex->current).integer != -1) {
     uVar6 = (r_tgPermutationIndex->current).integer;
   }
-  *param_7 = uVar6;
+  *permutationOverride = uVar6;
   bVar1 = R_TG_GetEnabled();
   return bVar1;
 }
@@ -569,22 +569,22 @@ R_TG_SetScript(uint param_1,uint param_2,uint param_3,uint param_4,GfxViewportFe
 
 void __cdecl
 R_TG_DumpCompileInfo
-          (Compiler *param_1,GfxTaskGraph *param_2,R_TG_DebugHeapInfo *param_3,uint param_4)
+          (Compiler *compiler,GfxTaskGraph *taskGraph,R_TG_DebugHeapInfo *heaps,uint heapCount)
 
 {
   longlong *plVar1;
   Compiler *this;
   uint uVar2;
-  fileHandle_t fVar3;
-  GfxPixelFormat GVar4;
+  fileHandle_t h;
+  GfxPixelFormat format;
+  uint uVar3;
+  char *pcVar4;
   uint uVar5;
-  char *pcVar6;
-  uint uVar7;
-  uint uVar8;
-  int iVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  ulonglong uVar12;
+  uint uVar6;
+  int iVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  ulonglong uVar10;
   undefined1 auStackY_c18 [32];
   uint uStack_bd8;
   uint uStack_bd4;
@@ -603,217 +603,217 @@ R_TG_DumpCompileInfo
   ulonglong uStack_48;
   
   uStack_48 = __security_cookie ^ (ulonglong)auStackY_c18;
-  pGStack_bc0 = param_2;
-  pRStack_bb0 = param_3;
-  pCStack_ba0 = param_1;
+  pGStack_bc0 = taskGraph;
+  pRStack_bb0 = heaps;
+  pCStack_ba0 = compiler;
   Com_sprintf(acStack_148,0xff,"tg_%x_res.json");
-  fVar3 = FS_FOpenFileWrite(acStack_148);
-  if (fVar3.handle.handle != -1) {
+  h = FS_FOpenFileWrite(acStack_148);
+  if (h.handle.handle != -1) {
     uStack_bd0 = R_TG_GetBlockSize();
-    uStack_bd4 = param_1->m_cmdCount;
-    FS_Printf(fVar3,"{\n");
+    uStack_bd4 = compiler->m_cmdCount;
+    FS_Printf(h,"{\n");
     Sys_GetXB3ConsoleType();
-    FS_Printf(fVar3,"\t\"platformName\": \"%s\",\n");
-    FS_Printf(fVar3,"\t\"platformCode\": \"%s\",\n");
-    FS_Printf(fVar3,"\t\"attachTypes\": [");
-    uVar8 = 0;
+    FS_Printf(h,"\t\"platformName\": \"%s\",\n");
+    FS_Printf(h,"\t\"platformCode\": \"%s\",\n");
+    FS_Printf(h,"\t\"attachTypes\": [");
+    uVar6 = 0;
     do {
-      if (uVar8 != 0) {
-        FS_Printf(fVar3,", ");
+      if (uVar6 != 0) {
+        FS_Printf(h,", ");
       }
-      FS_Printf(fVar3,"\"%s\"");
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < 0xb);
-    FS_Printf(fVar3,"],\n");
-    FS_Printf(fVar3,"\t\"heaps\": [\n");
-    uVar8 = 0;
-    if (param_4 != 0) {
+      FS_Printf(h,"\"%s\"");
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < 0xb);
+    FS_Printf(h,"],\n");
+    FS_Printf(h,"\t\"heaps\": [\n");
+    uVar6 = 0;
+    if (heapCount != 0) {
       do {
-        FS_Printf(fVar3,"\t\t{\n\t\t\t\"name\": \"%s\",\n\t\t\t\"maxUsage\": %u\n");
-        pcVar6 = "\t\t},\n";
-        if (param_4 - 1 <= uVar8) {
-          pcVar6 = "\t\t}\n";
+        FS_Printf(h,"\t\t{\n\t\t\t\"name\": \"%s\",\n\t\t\t\"maxUsage\": %u\n");
+        pcVar4 = "\t\t},\n";
+        if (heapCount - 1 <= uVar6) {
+          pcVar4 = "\t\t}\n";
         }
-        FS_Printf(fVar3,pcVar6);
-        uVar8 = uVar8 + 1;
-        param_2 = pGStack_bc0;
-      } while (uVar8 < param_4);
+        FS_Printf(h,pcVar4);
+        uVar6 = uVar6 + 1;
+        taskGraph = pGStack_bc0;
+      } while (uVar6 < heapCount);
     }
-    FS_Printf(fVar3,"\t],\n\t\"tasks\": [\n");
-    uVar8 = uStack_bd4;
-    uVar7 = 0;
+    FS_Printf(h,"\t],\n\t\"tasks\": [\n");
+    uVar6 = uStack_bd4;
+    uVar5 = 0;
     if (uStack_bd4 != 0) {
-      uVar5 = uStack_bd4 - 1;
+      uVar3 = uStack_bd4 - 1;
       do {
-        tg::Compiler::GetTaskInfo(param_1,uVar7,true,&TStack_b98);
-        FS_Printf(fVar3,"\t\t{\n\t\t\t\"name\": \"%s\",\n");
-        FS_Printf(fVar3,"\t\t\t\"queue\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"asyncPrev\": %d,\n");
-        FS_Printf(fVar3,"\t\t\t\"asyncNext\": %d,\n");
-        uVar2 = tg::Compiler::GetAttachmentInfoCount(param_1,uVar7);
+        tg::Compiler::GetTaskInfo(compiler,uVar5,true,&TStack_b98);
+        FS_Printf(h,"\t\t{\n\t\t\t\"name\": \"%s\",\n");
+        FS_Printf(h,"\t\t\t\"queue\": %u,\n");
+        FS_Printf(h,"\t\t\t\"asyncPrev\": %d,\n");
+        FS_Printf(h,"\t\t\t\"asyncNext\": %d,\n");
+        uVar2 = tg::Compiler::GetAttachmentInfoCount(compiler,uVar5);
         if (uVar2 != 0) {
-          tg::Compiler::GetAttachmentInfo(param_1,uVar7,0,aAStack_ac8,0x20,&uStack_bd8);
-          FS_Printf(fVar3,"\t\t\t\"attachments\": [");
+          tg::Compiler::GetAttachmentInfo(compiler,uVar5,0,aAStack_ac8,0x20,&uStack_bd8);
+          FS_Printf(h,"\t\t\t\"attachments\": [");
           uVar2 = 0;
           if (uStack_bd8 != 0) {
             do {
               if (uVar2 != 0) {
-                FS_Printf(fVar3,", ");
+                FS_Printf(h,", ");
               }
-              FS_Printf(fVar3,"[%u, %u, %u]");
+              FS_Printf(h,"[%u, %u, %u]");
               uVar2 = uVar2 + 1;
             } while (uVar2 < uStack_bd8);
           }
-          FS_Printf(fVar3,"],\n");
+          FS_Printf(h,"],\n");
         }
-        FS_Printf(fVar3,"\t\t\t\"children\": [");
+        FS_Printf(h,"\t\t\t\"children\": [");
         uVar2 = 0;
         if (TStack_b98.childCount != 0) {
           do {
             if (uVar2 != 0) {
-              FS_Printf(fVar3,", ");
+              FS_Printf(h,", ");
             }
-            FS_Printf(fVar3,"%u");
+            FS_Printf(h,"%u");
             uVar2 = uVar2 + 1;
           } while (uVar2 < TStack_b98.childCount);
         }
-        FS_Printf(fVar3,"],\n");
-        FS_Printf(fVar3,"\t\t\t\"condition\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"type\": %u\n");
-        pcVar6 = "\t\t},\n";
-        if (uVar5 <= uVar7) {
-          pcVar6 = "\t\t}\n";
+        FS_Printf(h,"],\n");
+        FS_Printf(h,"\t\t\t\"condition\": %u,\n");
+        FS_Printf(h,"\t\t\t\"type\": %u\n");
+        pcVar4 = "\t\t},\n";
+        if (uVar3 <= uVar5) {
+          pcVar4 = "\t\t}\n";
         }
-        FS_Printf(fVar3,pcVar6);
-        uVar7 = uVar7 + 1;
-        param_2 = pGStack_bc0;
-      } while (uVar7 < uVar8);
+        FS_Printf(h,pcVar4);
+        uVar5 = uVar5 + 1;
+        taskGraph = pGStack_bc0;
+      } while (uVar5 < uVar6);
     }
-    FS_Printf(fVar3,"\t],\n\t\"resources\": [\n");
+    FS_Printf(h,"\t],\n\t\"resources\": [\n");
     uStack_bc4 = 0;
-    if (param_2->resourceCount != 0) {
+    if (taskGraph->resourceCount != 0) {
       do {
-        uVar8 = uStack_bc4;
+        uVar6 = uStack_bc4;
         pcStack_bb8 = "<Unknown>";
-        lVar10 = (longlong)param_2->allocs + (ulonglong)uStack_bc4 * 0x328 + -0xc;
-        iVar9 = *(int *)(lVar10 + 0x218b0);
-        lStack_ba8 = lVar10;
-        if ((iVar9 == 0x20) || (iVar9 == 0x80)) {
-          GVar4 = *(GfxPixelFormat *)
-                   (&g_R_RT_renderTargetFmts + (ulonglong)*(byte *)(lVar10 + 0x218d4) * 4);
+        lVar8 = (longlong)taskGraph->allocs + (ulonglong)uStack_bc4 * 0x328 + -0xc;
+        iVar7 = *(int *)(lVar8 + 0x218b0);
+        lStack_ba8 = lVar8;
+        if ((iVar7 == 0x20) || (iVar7 == 0x80)) {
+          format = *(GfxPixelFormat *)
+                    (&g_R_RT_renderTargetFmts + (ulonglong)*(byte *)(lVar8 + 0x218d4) * 4);
 LAB_14212e64b:
-          pcStack_bb8 = PixelFormat_GetName(GVar4);
+          pcStack_bb8 = PixelFormat_GetName(format);
         }
-        else if (iVar9 == 0x40) {
-          GVar4 = *(GfxPixelFormat *)
-                   (&g_R_RT_depthStencilFmts + (ulonglong)*(byte *)(lVar10 + 0x218d4) * 4);
+        else if (iVar7 == 0x40) {
+          format = *(GfxPixelFormat *)
+                    (&g_R_RT_depthStencilFmts + (ulonglong)*(byte *)(lVar8 + 0x218d4) * 4);
           goto LAB_14212e64b;
         }
         iStack_bcc = 0;
         uStack_bd8 = 0;
-        FS_Printf(fVar3,"\t\t{\n");
-        FS_Printf(fVar3,"\t\t\t\"name\": \"%s\",\n");
-        FS_Printf(fVar3,"\t\t\t\"allocs\": [");
-        uVar12 = 0;
-        if (*(int *)(lVar10 + 0x21938) != 0) {
+        FS_Printf(h,"\t\t{\n");
+        FS_Printf(h,"\t\t\t\"name\": \"%s\",\n");
+        FS_Printf(h,"\t\t\t\"allocs\": [");
+        uVar10 = 0;
+        if (*(int *)(lVar8 + 0x21938) != 0) {
           do {
-            uVar11 = 0;
-            plVar1 = (longlong *)(lVar10 + 0x21908 + uVar12 * 0x18);
-            uVar8 = *(uint *)(plVar1 + 1);
-            if (uVar8 != 0) {
+            uVar9 = 0;
+            plVar1 = (longlong *)(lVar8 + 0x21908 + uVar10 * 0x18);
+            uVar6 = *(uint *)(plVar1 + 1);
+            if (uVar6 != 0) {
               do {
-                if (*(char *)(lVar10 + 0x21947) == '\0') {
-                  lVar10 = *plVar1;
-                  if (lVar10 == 0) {
-                    uVar7 = 0;
-                    iVar9 = 0;
+                if (*(char *)(lVar8 + 0x21947) == '\0') {
+                  lVar8 = *plVar1;
+                  if (lVar8 == 0) {
+                    uVar5 = 0;
+                    iVar7 = 0;
                   }
                   else {
-                    iVar9 = *(ushort *)(lVar10 + 2 + uVar11 * 6) * uStack_bd0;
-                    uVar7 = (uint)*(ushort *)(lVar10 + 4 + uVar11 * 6);
+                    iVar7 = *(ushort *)(lVar8 + 2 + uVar9 * 6) * uStack_bd0;
+                    uVar5 = (uint)*(ushort *)(lVar8 + 4 + uVar9 * 6);
                   }
                 }
                 else {
-                  if (uVar8 != 1) {
+                  if (uVar6 != 1) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_debug.cpp"
                                        ,0x160,ASSERT_TYPE_ASSERT,"(alloc.allocCount == 1)","%s");
                   }
-                  uVar7 = (uint)(pGStack_bc0->smallAlloc).heapIndex;
-                  iVar9 = *(ushort *)&(pGStack_bc0->smallAlloc).field_0x2 * uStack_bd0 +
+                  uVar5 = (uint)(pGStack_bc0->smallAlloc).heapIndex;
+                  iVar7 = *(ushort *)&(pGStack_bc0->smallAlloc).field_0x2 * uStack_bd0 +
                           (uint)*(ushort *)(*plVar1 + 2);
                 }
-                if ((int)uVar11 + (int)uVar12 != 0) {
-                  FS_Printf(fVar3,", ");
+                if ((int)uVar9 + (int)uVar10 != 0) {
+                  FS_Printf(h,", ");
                 }
-                FS_Printf(fVar3,"[%u, %u, %u, %u, %u]");
-                uVar8 = *(uint *)(plVar1 + 1);
-                uVar5 = iVar9 + uStack_bd8;
-                if (pRStack_bb0[uVar7].flags != 0x100) {
-                  uVar5 = uStack_bd8;
+                FS_Printf(h,"[%u, %u, %u, %u, %u]");
+                uVar6 = *(uint *)(plVar1 + 1);
+                uVar3 = iVar7 + uStack_bd8;
+                if (pRStack_bb0[uVar5].flags != 0x100) {
+                  uVar3 = uStack_bd8;
                 }
-                iStack_bcc = iStack_bcc + iVar9;
-                uVar7 = (int)uVar11 + 1;
-                uVar11 = (ulonglong)uVar7;
-                lVar10 = lStack_ba8;
-                uStack_bd8 = uVar5;
-              } while (uVar7 < uVar8);
+                iStack_bcc = iStack_bcc + iVar7;
+                uVar5 = (int)uVar9 + 1;
+                uVar9 = (ulonglong)uVar5;
+                lVar8 = lStack_ba8;
+                uStack_bd8 = uVar3;
+              } while (uVar5 < uVar6);
             }
-            uVar7 = (int)uVar12 + 1;
-            uVar12 = (ulonglong)uVar7;
-            uVar8 = uStack_bc4;
-          } while (uVar7 < *(uint *)(lVar10 + 0x21938));
+            uVar5 = (int)uVar10 + 1;
+            uVar10 = (ulonglong)uVar5;
+            uVar6 = uStack_bc4;
+          } while (uVar5 < *(uint *)(lVar8 + 0x21938));
         }
-        FS_Printf(fVar3,"],\n");
-        FS_Printf(fVar3,"\t\t\t\"size\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"fastPercent\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"count\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"type\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"width\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"height\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"depth\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"arraySize\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"levels\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"format\": \"%s\",\n");
-        FS_Printf(fVar3,"\t\t\t\"multisample\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"levels\": %u,\n");
-        FS_Printf(fVar3,"\t\t\t\"access\": [");
+        FS_Printf(h,"],\n");
+        FS_Printf(h,"\t\t\t\"size\": %u,\n");
+        FS_Printf(h,"\t\t\t\"fastPercent\": %u,\n");
+        FS_Printf(h,"\t\t\t\"count\": %u,\n");
+        FS_Printf(h,"\t\t\t\"type\": %u,\n");
+        FS_Printf(h,"\t\t\t\"width\": %u,\n");
+        FS_Printf(h,"\t\t\t\"height\": %u,\n");
+        FS_Printf(h,"\t\t\t\"depth\": %u,\n");
+        FS_Printf(h,"\t\t\t\"arraySize\": %u,\n");
+        FS_Printf(h,"\t\t\t\"levels\": %u,\n");
+        FS_Printf(h,"\t\t\t\"format\": \"%s\",\n");
+        FS_Printf(h,"\t\t\t\"multisample\": %u,\n");
+        FS_Printf(h,"\t\t\t\"levels\": %u,\n");
+        FS_Printf(h,"\t\t\t\"access\": [");
         this = pCStack_ba0;
-        iVar9 = 0;
-        uVar7 = 0;
+        iVar7 = 0;
+        uVar5 = 0;
         if (uStack_bd4 != 0) {
           do {
-            tg::Compiler::GetAttachmentInfo(this,uVar7,0,aAStack_ac8,0x20,&uStack_bc8);
+            tg::Compiler::GetAttachmentInfo(this,uVar5,0,aAStack_ac8,0x20,&uStack_bc8);
             uVar2 = 0;
-            uVar5 = uStack_bc8;
+            uVar3 = uStack_bc8;
             if (uStack_bc8 != 0) {
               do {
-                if (aAStack_ac8[uVar2].resourceIndex == uVar8) {
-                  tg::Compiler::GetTaskInfo(this,uVar7,false,&TStack_b98);
-                  if (iVar9 != 0) {
-                    FS_Printf(fVar3,", ");
+                if (aAStack_ac8[uVar2].resourceIndex == uVar6) {
+                  tg::Compiler::GetTaskInfo(this,uVar5,false,&TStack_b98);
+                  if (iVar7 != 0) {
+                    FS_Printf(h,", ");
                   }
-                  FS_Printf(fVar3,"[%u, %u, %u]");
-                  iVar9 = iVar9 + 1;
-                  uVar5 = uStack_bc8;
+                  FS_Printf(h,"[%u, %u, %u]");
+                  iVar7 = iVar7 + 1;
+                  uVar3 = uStack_bc8;
                 }
                 uVar2 = uVar2 + 1;
-              } while (uVar2 < uVar5);
+              } while (uVar2 < uVar3);
             }
-            uVar7 = uVar7 + 1;
-          } while (uVar7 < uStack_bd4);
+            uVar5 = uVar5 + 1;
+          } while (uVar5 < uStack_bd4);
         }
-        param_2 = pGStack_bc0;
-        pcVar6 = "]\n\t\t},\n";
-        if (pGStack_bc0->resourceCount - 1 <= uVar8) {
-          pcVar6 = "]\n\t\t}\n";
+        taskGraph = pGStack_bc0;
+        pcVar4 = "]\n\t\t},\n";
+        if (pGStack_bc0->resourceCount - 1 <= uVar6) {
+          pcVar4 = "]\n\t\t}\n";
         }
-        FS_Printf(fVar3,pcVar6);
-        uStack_bc4 = uVar8 + 1;
-      } while (uStack_bc4 < param_2->resourceCount);
+        FS_Printf(h,pcVar4);
+        uStack_bc4 = uVar6 + 1;
+      } while (uStack_bc4 < taskGraph->resourceCount);
     }
-    FS_Printf(fVar3,"\t]\n}\n");
-    FS_FCloseFile(fVar3);
+    FS_Printf(h,"\t]\n}\n");
+    FS_FCloseFile(h);
   }
   return;
 }
@@ -824,7 +824,7 @@ LAB_14212e64b:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl TG_Printf(char *param_1)
+void __cdecl TG_Printf(char *fmt)
 
 {
   char local_res10 [24];
@@ -833,7 +833,7 @@ void __cdecl TG_Printf(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  Com_vsprintf(local_118,0x100,param_1,local_res10);
+  Com_vsprintf(local_118,0x100,fmt,local_res10);
   Com_Printf(8,"%s");
   return;
 }
@@ -841,40 +841,40 @@ void __cdecl TG_Printf(char *param_1)
 
 // 14212F220  R_TG_GpuStatus_DumpForQueue  (gfx_d3d/r_taskgraph_debug.cpp:657)
 
-void __cdecl R_TG_GpuStatus_DumpForQueue(char *param_1,uint param_2)
+void __cdecl R_TG_GpuStatus_DumpForQueue(char *type,uint queueFlags)
 
 {
-  char *pcVar1;
+  char *fmt;
   
-  if (param_2 != 0xffffffff) {
-    if ((param_1 != (char *)0x0) && (*param_1 != '\0')) {
+  if (queueFlags != 0xffffffff) {
+    if ((type != (char *)0x0) && (*type != '\0')) {
       TG_Printf("*    %s queue:\n");
     }
     TG_Printf("*    %s (%d)");
-    if ((param_2 >> 0x1d & 1) == 0) {
-      if ((param_2 >> 0x1c & 1) == 0) {
-        if ((param_2 >> 0x1e & 1) != 0) {
+    if ((queueFlags >> 0x1d & 1) == 0) {
+      if ((queueFlags >> 0x1c & 1) == 0) {
+        if ((queueFlags >> 0x1e & 1) != 0) {
           TG_Printf(" - waiting for task %s\n");
           return;
         }
-        if ((int)param_2 < 0) {
-          pcVar1 = " - waiting for frame start\n";
+        if ((int)queueFlags < 0) {
+          fmt = " - waiting for frame start\n";
         }
         else {
-          pcVar1 = " - finished\n";
-          if ((param_2 >> 0x1b & 1) == 0) {
-            pcVar1 = " - executing\n";
+          fmt = " - finished\n";
+          if ((queueFlags >> 0x1b & 1) == 0) {
+            fmt = " - executing\n";
           }
         }
       }
       else {
-        pcVar1 = " - stuck in decompression\n";
+        fmt = " - stuck in decompression\n";
       }
     }
     else {
-      pcVar1 = " - stuck in barriers\n";
+      fmt = " - stuck in barriers\n";
     }
-    TG_Printf(pcVar1);
+    TG_Printf(fmt);
   }
   return;
 }
@@ -907,7 +907,7 @@ void __cdecl R_TG_GpuStatus_Dump(void)
 
 {
   ulong64 uVar1;
-  uint uVar2;
+  uint queueFlags;
   
   if (g_R_TG_taskGraph.taskCount == 0) {
     return;
@@ -921,18 +921,18 @@ void __cdecl R_TG_GpuStatus_Dump(void)
     TG_Printf("*    Frame Index: %u\n*    Permutation: %u\n");
     uVar1 = g_R_TG_taskGraph.taskLabels[0x150];
     if (g_R_TG_taskGraph.asyncCompute == false) {
-      uVar2 = 0xffffffff;
+      queueFlags = 0xffffffff;
     }
     else {
-      uVar2 = (uint)g_R_TG_taskGraph.taskLabels[0x151];
+      queueFlags = (uint)g_R_TG_taskGraph.taskLabels[0x151];
     }
-    if (((uint)uVar1 == 0xffffffff) && (uVar2 == 0xffffffff)) {
+    if (((uint)uVar1 == 0xffffffff) && (queueFlags == 0xffffffff)) {
       TG_Printf("* Frame completed successfully\n");
     }
     else {
       TG_Printf("* Frame in progress\n");
       R_TG_GpuStatus_DumpForQueue("GFX",(uint)uVar1);
-      R_TG_GpuStatus_DumpForQueue("Compute",uVar2);
+      R_TG_GpuStatus_DumpForQueue("Compute",queueFlags);
       if (g_R_TG_taskGraph.gpuStatusTesting != false) {
         g_R_TG_taskGraph.gpuStatusTesting = false;
         g_R_TG_taskGraph.taskLabels[0x152] = 0;
@@ -990,7 +990,7 @@ bool __cdecl R_TG_GpuStatus_Testing(void)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_TG_GetStats(R_TG_DebugStats *param_1)
+bool __cdecl R_TG_GetStats(R_TG_DebugStats *outStats)
 
 {
   RenderHistory RVar1;
@@ -999,26 +999,26 @@ bool __cdecl R_TG_GetStats(R_TG_DebugStats *param_1)
   RVar1.permutationIndex = g_R_TG_taskGraph.renderHistory[0].permutationIndex;
   if ((g_R_TG_taskGraph.taskCount != 0) && ((r_tgShowStats->current).enabled != false)) {
     uVar2 = (ulonglong)g_R_TG_taskGraph.renderHistory[0].permutationIndex;
-    param_1->taskCount = g_R_TG_taskGraph.taskSharedCount;
-    param_1->queueCount = (g_R_TG_taskGraph.asyncCompute != false) + 1;
-    param_1->taskQueueCount[0] = g_R_TG_taskGraph.taskQueueCount[0];
-    param_1->permutationTaskQueueCount[0] = g_R_TG_taskGraph.permutations[uVar2].taskQueueCount[0];
-    param_1->taskQueueCount[1] = g_R_TG_taskGraph.taskQueueCount[1];
-    param_1->permutationTaskQueueCount[1] = g_R_TG_taskGraph.permutations[uVar2].taskQueueCount[1];
-    param_1->resourceCount = g_R_TG_taskGraph.resourceCount;
-    param_1->heapCount = g_R_TG_taskGraph.heapCount;
-    param_1->memoryUsage = g_R_TG_taskGraph.heapMemoryUsage;
-    param_1->permutationCount = g_R_TG_taskGraph.permutationCount;
-    param_1->permutationIndex = RVar1.permutationIndex;
-    param_1->permutationTaskCount = g_R_TG_taskGraph.permutations[uVar2].taskCount;
-    param_1->permutationBarrierCount = g_R_TG_taskGraph.permutations[uVar2].barrierBatchCount;
-    param_1->permutationBarrierAliasingCount =
+    outStats->taskCount = g_R_TG_taskGraph.taskSharedCount;
+    outStats->queueCount = (g_R_TG_taskGraph.asyncCompute != false) + 1;
+    outStats->taskQueueCount[0] = g_R_TG_taskGraph.taskQueueCount[0];
+    outStats->permutationTaskQueueCount[0] = g_R_TG_taskGraph.permutations[uVar2].taskQueueCount[0];
+    outStats->taskQueueCount[1] = g_R_TG_taskGraph.taskQueueCount[1];
+    outStats->permutationTaskQueueCount[1] = g_R_TG_taskGraph.permutations[uVar2].taskQueueCount[1];
+    outStats->resourceCount = g_R_TG_taskGraph.resourceCount;
+    outStats->heapCount = g_R_TG_taskGraph.heapCount;
+    outStats->memoryUsage = g_R_TG_taskGraph.heapMemoryUsage;
+    outStats->permutationCount = g_R_TG_taskGraph.permutationCount;
+    outStats->permutationIndex = RVar1.permutationIndex;
+    outStats->permutationTaskCount = g_R_TG_taskGraph.permutations[uVar2].taskCount;
+    outStats->permutationBarrierCount = g_R_TG_taskGraph.permutations[uVar2].barrierBatchCount;
+    outStats->permutationBarrierAliasingCount =
          g_R_TG_taskGraph.permutations[uVar2].barrierAliasingCount;
-    param_1->permutationBarrierDecompressCount =
+    outStats->permutationBarrierDecompressCount =
          g_R_TG_taskGraph.permutations[uVar2].barrierDecompressCount;
-    param_1->permutationBarrierElementCount = g_R_TG_taskGraph.permutations[uVar2].barrierCount;
-    param_1->renderCpuTimeUs = g_R_TG_taskGraph.renderCpuTimeUs;
-    param_1->compileTimeMs = g_R_TG_taskGraph.compileTimeMs;
+    outStats->permutationBarrierElementCount = g_R_TG_taskGraph.permutations[uVar2].barrierCount;
+    outStats->renderCpuTimeUs = g_R_TG_taskGraph.renderCpuTimeUs;
+    outStats->compileTimeMs = g_R_TG_taskGraph.compileTimeMs;
     return true;
   }
   return false;

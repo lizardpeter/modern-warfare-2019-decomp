@@ -19,24 +19,24 @@
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFields_ReadOnly(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+GScr_ClientFields_ReadOnly(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  char *pcVar1;
+  char *error;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0xf,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (GClientField *)0x0) {
+  if (pField == (GClientField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  SL_ConvertToString(*param_3->name);
-  pcVar1 = va("player field %s is read-only");
-  Scr_Error(COM_ERR_1928,param_1,pcVar1);
+  SL_ConvertToString(*pField->name);
+  error = va("player field %s is read-only");
+  Scr_Error(COM_ERR_1928,scrContext,error);
   return;
 }
 
@@ -62,7 +62,8 @@ GScr_ClientFields_ReadOnly(scrContext_t *param_1,gclient_s *param_2,GClientField
 
 void __cdecl
 GScr_ClientFields_GetCurrentWeapon
-          (scrContext_t *param_1,gclient_s *param_2,bool param_3,bool param_4,GClientField *param_5)
+          (scrContext_t *scrContext,gclient_s *pSelf,bool forcePrimary,bool checkDisabled,
+          GClientField *pField)
 
 {
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
@@ -71,14 +72,14 @@ GScr_ClientFields_GetCurrentWeapon
   GWeaponMap *this_00;
   Weapon *pWVar3;
   
-  if ((param_2->sess).sessionState != SESS_STATE_PLAYING) goto LAB_141246c30;
+  if ((pSelf->sess).sessionState != SESS_STATE_PLAYING) goto LAB_141246c30;
   this_00 = GWeaponMap::GetInstance();
-  if (param_3) {
+  if (forcePrimary) {
 LAB_141246b8d:
     bVar1 = false;
   }
   else {
-    this = &(param_2->ps).weapCommon.weapFlags;
+    this = &(pSelf->ps).weapCommon.weapFlags;
     bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
             ::TestFlagInternal(this,ACTIVE,0x22);
     if ((bVar1) ||
@@ -95,20 +96,20 @@ LAB_141246b8d:
   }
   pWVar3 = BgWeaponMap::GetWeapon
                      ((BgWeaponMap *)this_00,
-                      (BgWeaponHandle)(param_2->ps).weapCommon.weaponHandle.m_mapEntryId);
+                      (BgWeaponHandle)(pSelf->ps).weapCommon.weaponHandle.m_mapEntryId);
   if (pWVar3->weaponIdx != 0) {
-    GScr_Weapon_AddParam(param_1,pWVar3,bVar1);
+    GScr_Weapon_AddParam(scrContext,pWVar3,bVar1);
     return;
   }
-  if (((param_4) &&
+  if (((checkDisabled) &&
       (bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-               ::TestFlagInternal(&(param_2->ps).weapCommon.weapFlags,ACTIVE,10), bVar2)) &&
-     (pWVar3 = &(param_2->sess).cmd.weapon, pWVar3->weaponIdx != 0)) {
-    GScr_Weapon_AddParam(param_1,pWVar3,bVar1);
+               ::TestFlagInternal(&(pSelf->ps).weapCommon.weapFlags,ACTIVE,10), bVar2)) &&
+     (pWVar3 = &(pSelf->sess).cmd.weapon, pWVar3->weaponIdx != 0)) {
+    GScr_Weapon_AddParam(scrContext,pWVar3,bVar1);
     return;
   }
 LAB_141246c30:
-  Scr_AddEntityNum(param_1,0,ENTITY_CLASS_SAVED_COUNT);
+  Scr_AddEntityNum(scrContext,0,ENTITY_CLASS_SAVED_COUNT);
   return;
 }
 
@@ -146,11 +147,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFields_GetOffHandWeapon(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+GScr_ClientFields_GetOffHandWeapon(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   GWeaponMap *this;
-  Weapon *pWVar1;
+  Weapon *r_weapon;
   
   this = GWeaponMap::GetInstance();
   if (this == (GWeaponMap *)0x0) {
@@ -158,15 +159,15 @@ GScr_ClientFields_GetOffHandWeapon(scrContext_t *param_1,gclient_s *param_2,GCli
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x394,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x395,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar1 = BgWeaponMap::GetWeapon
-                     ((BgWeaponMap *)this,
-                      (BgWeaponHandle)(param_2->ps).weapCommon.offHandHandle.m_mapEntryId);
-  GScr_Weapon_AddParam(param_1,pWVar1,false);
+  r_weapon = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)this,
+                        (BgWeaponHandle)(pSelf->ps).weapCommon.offHandHandle.m_mapEntryId);
+  GScr_Weapon_AddParam(scrContext,r_weapon,false);
   return;
 }
 
@@ -190,11 +191,11 @@ GScr_ClientFields_GetOffHandWeapon(scrContext_t *param_1,gclient_s *param_2,GCli
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFields_GetThrowBackWeapon(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+GScr_ClientFields_GetThrowBackWeapon(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   GWeaponMap *this;
-  Weapon *pWVar1;
+  Weapon *r_weapon;
   
   this = GWeaponMap::GetInstance();
   if (this == (GWeaponMap *)0x0) {
@@ -202,15 +203,15 @@ GScr_ClientFields_GetThrowBackWeapon(scrContext_t *param_1,gclient_s *param_2,GC
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x2ff,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x300,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar1 = BgWeaponMap::GetWeapon
-                     ((BgWeaponMap *)this,
-                      (BgWeaponHandle)(param_2->ps).throwbackWeaponHandle.m_mapEntryId);
-  GScr_Weapon_AddParam(param_1,pWVar1,false);
+  r_weapon = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)this,
+                        (BgWeaponHandle)(pSelf->ps).throwbackWeaponHandle.m_mapEntryId);
+  GScr_Weapon_AddParam(scrContext,r_weapon,false);
   return;
 }
 
@@ -235,15 +236,15 @@ GScr_ClientFields_GetThrowBackWeapon(scrContext_t *param_1,gclient_s *param_2,GC
 
 void __cdecl
 GScr_ClientFields_GetHighPriorityWeapon
-          (scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+          (scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GWeaponMap *pGVar1;
-  Weapon *pWVar2;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
   
-  pGVar1 = GWeaponMap::GetInstance();
-  pWVar2 = BG_HighPriorityWeapon_Get((BgWeaponMap *)pGVar1,&param_2->ps);
-  GScr_Weapon_AddParam(param_1,pWVar2,false);
+  weaponMap = GWeaponMap::GetInstance();
+  r_weapon = BG_HighPriorityWeapon_Get((BgWeaponMap *)weaponMap,&pSelf->ps);
+  GScr_Weapon_AddParam(scrContext,r_weapon,false);
   return;
 }
 
@@ -267,47 +268,47 @@ GScr_ClientFields_GetHighPriorityWeapon
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFields_GetPrimaryWeapons(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+GScr_ClientFields_GetPrimaryWeapons(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   GWeaponMap *this;
-  Weapon *pWVar1;
-  uint uVar2;
-  BgWeaponHandle *pBVar3;
-  WeaponSlot *pWVar4;
+  Weapon *r_weapon;
+  uint uVar1;
+  BgWeaponHandle *pBVar2;
+  WeaponSlot *pWVar3;
   
   this = GWeaponMap::GetInstance();
-  Scr_MakeArray(param_1);
-  uVar2 = 0;
-  pWVar4 = &(param_2->ps).weapEquippedData[0].slot;
-  pBVar3 = (param_2->ps).weaponsEquipped;
+  Scr_MakeArray(scrContext);
+  uVar1 = 0;
+  pWVar3 = &(pSelf->ps).weapEquippedData[0].slot;
+  pBVar2 = (pSelf->ps).weaponsEquipped;
   do {
-    if (*pWVar4 == WEAPON_SLOT_PRIMARY) {
+    if (*pWVar3 == WEAPON_SLOT_PRIMARY) {
       if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_2 == (gclient_s *)0x0) {
+      if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (0xe < uVar2) {
+      if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                            ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                            "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)")
         ;
       }
-      pWVar1 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar3->m_mapEntryId);
-      GScr_Weapon_AddParam(param_1,pWVar1,false);
-      Scr_AddArray(param_1);
+      r_weapon = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar2->m_mapEntryId);
+      GScr_Weapon_AddParam(scrContext,r_weapon,false);
+      Scr_AddArray(scrContext);
     }
-    uVar2 = uVar2 + 1;
-    pBVar3 = pBVar3 + 1;
-    pWVar4 = pWVar4 + 4;
-    if (0xe < (int)uVar2) {
+    uVar1 = uVar1 + 1;
+    pBVar2 = pBVar2 + 1;
+    pWVar3 = pWVar3 + 4;
+    if (0xe < (int)uVar1) {
       return;
     }
   } while( true );
@@ -333,47 +334,47 @@ GScr_ClientFields_GetPrimaryWeapons(scrContext_t *param_1,gclient_s *param_2,GCl
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFields_GetHeavyWeapons(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+GScr_ClientFields_GetHeavyWeapons(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   GWeaponMap *this;
-  Weapon *pWVar1;
-  uint uVar2;
-  BgWeaponHandle *pBVar3;
-  WeaponSlot *pWVar4;
+  Weapon *r_weapon;
+  uint uVar1;
+  BgWeaponHandle *pBVar2;
+  WeaponSlot *pWVar3;
   
   this = GWeaponMap::GetInstance();
-  Scr_MakeArray(param_1);
-  uVar2 = 0;
-  pWVar4 = &(param_2->ps).weapEquippedData[0].slot;
-  pBVar3 = (param_2->ps).weaponsEquipped;
+  Scr_MakeArray(scrContext);
+  uVar1 = 0;
+  pWVar3 = &(pSelf->ps).weapEquippedData[0].slot;
+  pBVar2 = (pSelf->ps).weaponsEquipped;
   do {
-    if (*pWVar4 == WEAPON_SLOT_HEAVY) {
+    if (*pWVar3 == WEAPON_SLOT_HEAVY) {
       if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_2 == (gclient_s *)0x0) {
+      if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (0xe < uVar2) {
+      if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                            ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                            "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)")
         ;
       }
-      pWVar1 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar3->m_mapEntryId);
-      GScr_Weapon_AddParam(param_1,pWVar1,false);
-      Scr_AddArray(param_1);
+      r_weapon = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar2->m_mapEntryId);
+      GScr_Weapon_AddParam(scrContext,r_weapon,false);
+      Scr_AddArray(scrContext);
     }
-    uVar2 = uVar2 + 1;
-    pBVar3 = pBVar3 + 1;
-    pWVar4 = pWVar4 + 4;
-    if (0xe < (int)uVar2) {
+    uVar1 = uVar1 + 1;
+    pBVar2 = pBVar2 + 1;
+    pWVar3 = pWVar3 + 4;
+    if (0xe < (int)uVar1) {
       return;
     }
   } while( true );
@@ -399,47 +400,47 @@ GScr_ClientFields_GetHeavyWeapons(scrContext_t *param_1,gclient_s *param_2,GClie
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFields_GetMeleeWeapons(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+GScr_ClientFields_GetMeleeWeapons(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   GWeaponMap *this;
-  Weapon *pWVar1;
-  uint uVar2;
-  BgWeaponHandle *pBVar3;
-  WeaponSlot *pWVar4;
+  Weapon *r_weapon;
+  uint uVar1;
+  BgWeaponHandle *pBVar2;
+  WeaponSlot *pWVar3;
   
   this = GWeaponMap::GetInstance();
-  Scr_MakeArray(param_1);
-  uVar2 = 0;
-  pWVar4 = &(param_2->ps).weapEquippedData[0].slot;
-  pBVar3 = (param_2->ps).weaponsEquipped;
+  Scr_MakeArray(scrContext);
+  uVar1 = 0;
+  pWVar3 = &(pSelf->ps).weapEquippedData[0].slot;
+  pBVar2 = (pSelf->ps).weaponsEquipped;
   do {
-    if (*pWVar4 == WEAPON_SLOT_MELEE) {
+    if (*pWVar3 == WEAPON_SLOT_MELEE) {
       if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_2 == (gclient_s *)0x0) {
+      if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (0xe < uVar2) {
+      if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                            ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                            "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)")
         ;
       }
-      pWVar1 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar3->m_mapEntryId);
-      GScr_Weapon_AddParam(param_1,pWVar1,false);
-      Scr_AddArray(param_1);
+      r_weapon = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar2->m_mapEntryId);
+      GScr_Weapon_AddParam(scrContext,r_weapon,false);
+      Scr_AddArray(scrContext);
     }
-    uVar2 = uVar2 + 1;
-    pBVar3 = pBVar3 + 1;
-    pWVar4 = pWVar4 + 4;
-    if (0xe < (int)uVar2) {
+    uVar1 = uVar1 + 1;
+    pBVar2 = pBVar2 + 1;
+    pWVar3 = pWVar3 + 4;
+    if (0xe < (int)uVar1) {
       return;
     }
   } while( true );
@@ -465,43 +466,43 @@ GScr_ClientFields_GetMeleeWeapons(scrContext_t *param_1,gclient_s *param_2,GClie
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFields_GetEquippedWeapons(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+GScr_ClientFields_GetEquippedWeapons(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   GWeaponMap *this;
-  Weapon *pWVar1;
-  uint uVar2;
-  BgWeaponHandle *pBVar3;
+  Weapon *r_weapon;
+  uint uVar1;
+  BgWeaponHandle *pBVar2;
   
   this = GWeaponMap::GetInstance();
-  Scr_MakeArray(param_1);
-  uVar2 = 0;
-  pBVar3 = (param_2->ps).weaponsEquipped;
+  Scr_MakeArray(scrContext);
+  uVar1 = 0;
+  pBVar2 = (pSelf->ps).weaponsEquipped;
   do {
     if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_2 == (gclient_s *)0x0) {
+    if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (0xe < uVar2) {
+    if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                          ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                          "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)");
     }
-    pWVar1 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar3->m_mapEntryId);
-    if (pWVar1->weaponIdx != 0) {
-      GScr_Weapon_AddParam(param_1,pWVar1,false);
-      Scr_AddArray(param_1);
+    r_weapon = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar2->m_mapEntryId);
+    if (r_weapon->weaponIdx != 0) {
+      GScr_Weapon_AddParam(scrContext,r_weapon,false);
+      Scr_AddArray(scrContext);
     }
-    uVar2 = uVar2 + 1;
-    pBVar3 = pBVar3 + 1;
-  } while ((int)uVar2 < 0xf);
+    uVar1 = uVar1 + 1;
+    pBVar2 = pBVar2 + 1;
+  } while ((int)uVar1 < 0xf);
   return;
 }
 
@@ -526,47 +527,47 @@ GScr_ClientFields_GetEquippedWeapons(scrContext_t *param_1,gclient_s *param_2,GC
 
 void __cdecl
 GScr_ClientFields_GetAlternateWeapons
-          (scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+          (scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   bool bVar1;
   GWeaponMap *this;
-  Weapon *pWVar2;
-  BgWeaponHandle *pBVar3;
-  uint uVar4;
+  Weapon *r_weapon;
+  BgWeaponHandle *pBVar2;
+  uint uVar3;
   
   this = GWeaponMap::GetInstance();
-  Scr_MakeArray(param_1);
-  uVar4 = 0;
-  pBVar3 = (param_2->ps).weaponsEquipped;
+  Scr_MakeArray(scrContext);
+  uVar3 = 0;
+  pBVar2 = (pSelf->ps).weaponsEquipped;
   do {
     if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_2 == (gclient_s *)0x0) {
+    if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (0xe < uVar4) {
+    if (0xe < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                          ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                          "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)");
     }
-    pWVar2 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar3->m_mapEntryId);
-    if (pWVar2->weaponIdx != 0) {
-      bVar1 = BG_ActiveUnderbarrel(pWVar2);
+    r_weapon = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar2->m_mapEntryId);
+    if (r_weapon->weaponIdx != 0) {
+      bVar1 = BG_ActiveUnderbarrel(r_weapon);
       if (bVar1) {
-        GScr_Weapon_AddParam(param_1,pWVar2,true);
-        Scr_AddArray(param_1);
+        GScr_Weapon_AddParam(scrContext,r_weapon,true);
+        Scr_AddArray(scrContext);
       }
     }
-    uVar4 = uVar4 + 1;
-    pBVar3 = pBVar3 + 1;
-  } while ((int)uVar4 < 0xf);
+    uVar3 = uVar3 + 1;
+    pBVar2 = pBVar2 + 1;
+  } while ((int)uVar3 < 0xf);
   return;
 }
 
@@ -602,38 +603,38 @@ GScr_ClientFields_GetAlternateWeapons
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFields_GetInventory(scrContext_t *param_1,gclient_s *param_2,weapInventoryType_t param_3)
+GScr_ClientFields_GetInventory(scrContext_t *scrContext,gclient_s *pSelf,weapInventoryType_t type)
 
 {
   ushort uVar1;
   GWeaponMap *this;
-  Weapon *pWVar2;
-  uint uVar3;
-  BgWeaponHandle *pBVar4;
+  Weapon *r_weapon;
+  uint uVar2;
+  BgWeaponHandle *pBVar3;
   
   this = GWeaponMap::GetInstance();
-  Scr_MakeArray(param_1);
-  uVar3 = 0;
-  pBVar4 = (param_2->ps).weaponsEquipped;
+  Scr_MakeArray(scrContext);
+  uVar2 = 0;
+  pBVar3 = (pSelf->ps).weaponsEquipped;
   do {
     if (this == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_2 == (gclient_s *)0x0) {
+    if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (0xe < uVar3) {
+    if (0xe < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x349,
                          ASSERT_TYPE_ASSERT,"(unsigned)( equippedIndex ) < (unsigned)( 15 )",
                          "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)");
     }
-    pWVar2 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar4->m_mapEntryId);
-    uVar1 = pWVar2->weaponIdx;
+    r_weapon = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)pBVar3->m_mapEntryId);
+    uVar1 = r_weapon->weaponIdx;
     if (uVar1 != 0) {
       if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -646,14 +647,14 @@ GScr_ClientFields_GetInventory(scrContext_t *param_1,gclient_s *param_2,weapInve
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                            ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
       }
-      if (bg_weaponDefs[uVar1]->inventoryType == param_3) {
-        GScr_Weapon_AddParam(param_1,pWVar2,false);
-        Scr_AddArray(param_1);
+      if (bg_weaponDefs[uVar1]->inventoryType == type) {
+        GScr_Weapon_AddParam(scrContext,r_weapon,false);
+        Scr_AddArray(scrContext);
       }
     }
-    uVar3 = uVar3 + 1;
-    pBVar4 = pBVar4 + 1;
-    if (0xe < (int)uVar3) {
+    uVar2 = uVar2 + 1;
+    pBVar3 = pBVar3 + 1;
+    if (0xe < (int)uVar2) {
       return;
     }
   } while( true );
@@ -680,10 +681,10 @@ GScr_ClientFields_GetInventory(scrContext_t *param_1,gclient_s *param_2,weapInve
 
 void __cdecl
 GScr_ClientFields_GetPrimaryInventory
-          (scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+          (scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GScr_ClientFields_GetInventory(param_1,param_2,WEAPINVENTORY_PRIMARY);
+  GScr_ClientFields_GetInventory(scrContext,pSelf,WEAPINVENTORY_PRIMARY);
   return;
 }
 
@@ -708,10 +709,10 @@ GScr_ClientFields_GetPrimaryInventory
 
 void __cdecl
 GScr_ClientFields_GetOffHandInventory
-          (scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+          (scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GScr_ClientFields_GetInventory(param_1,param_2,WEAPINVENTORY_OFFHAND);
+  GScr_ClientFields_GetInventory(scrContext,pSelf,WEAPINVENTORY_OFFHAND);
   return;
 }
 
@@ -735,10 +736,10 @@ GScr_ClientFields_GetOffHandInventory
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFields_GetItemInventory(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+GScr_ClientFields_GetItemInventory(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GScr_ClientFields_GetInventory(param_1,param_2,WEAPINVENTORY_ITEM);
+  GScr_ClientFields_GetInventory(scrContext,pSelf,WEAPINVENTORY_ITEM);
   return;
 }
 
@@ -763,10 +764,10 @@ GScr_ClientFields_GetItemInventory(scrContext_t *param_1,gclient_s *param_2,GCli
 
 void __cdecl
 GScr_ClientFields_GetAlternateInventory
-          (scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+          (scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GScr_ClientFields_GetInventory(param_1,param_2,WEAPINVENTORY_ALTMODE);
+  GScr_ClientFields_GetInventory(scrContext,pSelf,WEAPINVENTORY_ALTMODE);
   return;
 }
 
@@ -791,10 +792,10 @@ GScr_ClientFields_GetAlternateInventory
 
 void __cdecl
 GScr_ClientFields_GetExclusiveInventory
-          (scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+          (scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GScr_ClientFields_GetInventory(param_1,param_2,WEAPINVENTORY_EXCLUSIVE);
+  GScr_ClientFields_GetInventory(scrContext,pSelf,WEAPINVENTORY_EXCLUSIVE);
   return;
 }
 
@@ -819,10 +820,10 @@ GScr_ClientFields_GetExclusiveInventory
 
 void __cdecl
 GScr_ClientFields_GetScavengerInventory
-          (scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+          (scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GScr_ClientFields_GetInventory(param_1,param_2,WEAPINVENTORY_SCAVENGER);
+  GScr_ClientFields_GetInventory(scrContext,pSelf,WEAPINVENTORY_SCAVENGER);
   return;
 }
 
@@ -847,21 +848,21 @@ GScr_ClientFields_GetScavengerInventory
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl GScr_ClientFields_InitFields(GClientField *param_1,uint param_2)
+void __cdecl GScr_ClientFields_InitFields(GClientField *activeFields,uint fieldCount)
 
 {
-  if (param_1 == (GClientField *)0x0) {
+  if (activeFields == (GClientField *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"( activeFields )","%s");
   }
-  if (0xffff < param_2) {
+  if (0xffff < fieldCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0xee,
                        ASSERT_TYPE_ASSERT,"( fieldCount <= 0xffff )","%s");
   }
-  s_activeFieldCount = param_2;
-  s_activeClientFields = param_1;
+  s_activeFieldCount = fieldCount;
+  s_activeClientFields = activeFields;
   return;
 }
 
@@ -917,7 +918,7 @@ void __cdecl G_ClientFields_Shutdown(void)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_AddFieldsForClient(scrContext_t *param_1)
+void __cdecl GScr_AddFieldsForClient(scrContext_t *scrContext)
 
 {
   GClientField *pGVar1;
@@ -944,7 +945,7 @@ void __cdecl GScr_AddFieldsForClient(scrContext_t *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      Scr_AddClassField(param_1,ENTITY_CLASS_GENTITY,*pGVar1->name,pGVar1->canonicalString,
+      Scr_AddClassField(scrContext,ENTITY_CLASS_GENTITY,*pGVar1->name,pGVar1->canonicalString,
                         uVar2 & 0xffff | 0x6000);
       uVar3 = (ulonglong)(uVar2 + 1);
     } while (uVar2 + 1 < s_activeFieldCount);
@@ -974,12 +975,12 @@ void __cdecl GScr_AddFieldsForClient(scrContext_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl Scr_SetClientField(scrContext_t *param_1,gclient_s *param_2,int param_3)
+void __cdecl Scr_SetClientField(scrContext_t *scrContext,gclient_s *client,int offset)
 
 {
   GClientField *pGVar1;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0x10e,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
@@ -989,23 +990,23 @@ void __cdecl Scr_SetClientField(scrContext_t *param_1,gclient_s *param_2,int par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0x10f,
                        ASSERT_TYPE_ASSERT,"( s_activeClientFields )","%s");
   }
-  if (s_activeFieldCount <= (uint)param_3) {
+  if (s_activeFieldCount <= (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"(unsigned)( offset ) < (unsigned)( s_activeFieldCount )",
                        "offset doesn\'t index s_activeFieldCount\n\t%i not in [0, %i)");
   }
-  pGVar1 = s_activeClientFields + param_3;
+  pGVar1 = s_activeClientFields + offset;
   if (pGVar1->setter == (_func___cdecl_void_scrContext_t_ptr_gclient_s_ptr_GClientField_ptr *)0x0) {
     if (pGVar1->ofs == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0x11a,
                          ASSERT_TYPE_ASSERT,"( f->ofs )","%s");
     }
-    Scr_SetGenericField(param_1,(uchar *)param_2,pGVar1->type,pGVar1->ofs);
+    Scr_SetGenericField(scrContext,(uchar *)client,pGVar1->type,pGVar1->ofs);
   }
   else {
-    (*pGVar1->setter)(param_1,param_2,pGVar1);
+    (*pGVar1->setter)(scrContext,client,pGVar1);
   }
   return;
 }
@@ -1032,12 +1033,12 @@ void __cdecl Scr_SetClientField(scrContext_t *param_1,gclient_s *param_2,int par
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl Scr_GetClientField(scrContext_t *param_1,gclient_s *param_2,int param_3)
+void __cdecl Scr_GetClientField(scrContext_t *scrContext,gclient_s *client,int offset)
 
 {
   GClientField *pGVar1;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
@@ -1047,23 +1048,23 @@ void __cdecl Scr_GetClientField(scrContext_t *param_1,gclient_s *param_2,int par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0x122,
                        ASSERT_TYPE_ASSERT,"( s_activeClientFields )","%s");
   }
-  if (s_activeFieldCount <= (uint)param_3) {
+  if (s_activeFieldCount <= (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0x123,
                        ASSERT_TYPE_ASSERT,"(unsigned)( offset ) < (unsigned)( s_activeFieldCount )",
                        "offset doesn\'t index s_activeFieldCount\n\t%i not in [0, %i)");
   }
-  pGVar1 = s_activeClientFields + param_3;
+  pGVar1 = s_activeClientFields + offset;
   if (pGVar1->getter == (_func___cdecl_void_scrContext_t_ptr_gclient_s_ptr_GClientField_ptr *)0x0) {
     if (pGVar1->ofs == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_fields.cpp",0x12d,
                          ASSERT_TYPE_ASSERT,"( f->ofs )","%s");
     }
-    Scr_GetGenericField(param_1,(uchar *)param_2,pGVar1->type,pGVar1->ofs);
+    Scr_GetGenericField(scrContext,(uchar *)client,pGVar1->type,pGVar1->ofs);
   }
   else {
-    (*pGVar1->getter)(param_1,param_2,pGVar1);
+    (*pGVar1->getter)(scrContext,client,pGVar1);
   }
   return;
 }

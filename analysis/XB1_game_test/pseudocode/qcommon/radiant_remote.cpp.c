@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1413F7460  UNUSED_VAR<RadiantCommandData>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<RadiantCommandData>(RadiantCommandData *param_1)
+void __cdecl UNUSED_VAR<RadiantCommandData>(RadiantCommandData *__formal)
 
 {
   return;
@@ -25,7 +25,7 @@ void __cdecl UNUSED_VAR<RadiantCommandData>(RadiantCommandData *param_1)
 
 // 1413FBDA0  GetPairValue  (qcommon/radiant_remote.cpp:162)
 
-char * __cdecl GetPairValue(SpawnVar *param_1,char *param_2)
+char * __cdecl GetPairValue(SpawnVar *spawnVar,char *key)
 
 {
   byte bVar1;
@@ -39,13 +39,13 @@ char * __cdecl GetPairValue(SpawnVar *param_1,char *param_2)
   char *(*papcVar9) [2];
   
   iVar6 = 0;
-  if (param_1->numSpawnVars < 1) {
+  if (spawnVar->numSpawnVars < 1) {
     return (char *)0x0;
   }
-  papcVar9 = param_1->spawnVars;
+  papcVar9 = spawnVar->spawnVars;
 LAB_1413fbddf:
   pbVar5 = (byte *)(*papcVar9)[0];
-  if (param_2 == (char *)0x0) {
+  if (key == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -55,7 +55,7 @@ LAB_1413fbddf:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_2 - (longlong)pbVar5;
+  lVar8 = (longlong)key - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -77,12 +77,12 @@ LAB_1413fbddf:
     lVar7 = lVar7 + -1;
     if (uVar3 == 0) {
 LAB_1413fbe9d:
-      return param_1->spawnVars[iVar6][1];
+      return spawnVar->spawnVars[iVar6][1];
     }
   } while( true );
   iVar6 = iVar6 + 1;
   papcVar9 = papcVar9 + 1;
-  if (param_1->numSpawnVars <= iVar6) {
+  if (spawnVar->numSpawnVars <= iVar6) {
     return (char *)0x0;
   }
   goto LAB_1413fbddf;
@@ -94,12 +94,12 @@ LAB_1413fbe9d:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BG_RadiantLiveEnable(bool param_1)
+void __cdecl BG_RadiantLiveEnable(bool enable)
 
 {
   Sys_EnterCriticalSection(CRITSECT_RADIANT_CLIENT_COMMAND);
   Sys_EnterCriticalSection(CRITSECT_RADIANT_SERVER_COMMAND);
-  bgRadiantLiveEnabled = param_1;
+  bgRadiantLiveEnabled = enable;
   Sys_LeaveCriticalSection(CRITSECT_RADIANT_SERVER_COMMAND);
   Sys_LeaveCriticalSection(CRITSECT_RADIANT_CLIENT_COMMAND);
   return;
@@ -175,13 +175,13 @@ void __cdecl CG_SetRadiantStatusOff(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CG_SetRadiantStatus(uint param_1)
+void __cdecl CG_SetRadiantStatus(uint inMask)
 
 {
   uint uVar1;
   
-  uVar1 = cgRadiantLiveStatus ^ param_1;
-  cgRadiantLiveStatus = param_1 & 0x7ff;
+  uVar1 = cgRadiantLiveStatus ^ inMask;
+  cgRadiantLiveStatus = inMask & 0x7ff;
   if (((uVar1 & 0x7ff) == 0) && (triggerCnt != 0)) {
     triggerCnt = triggerCnt - 1;
     return;
@@ -199,17 +199,17 @@ void __cdecl CG_SetRadiantStatus(uint param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_IsLocalClientConnectedToAnyServer(LocalClientNum_t param_1)
+bool __cdecl CL_IsLocalClientConnectedToAnyServer(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return 2 < (int)clientUIActives[(int)param_1].connectionState;
+  return 2 < (int)clientUIActives[(int)localClientNum].connectionState;
 }
 
 
@@ -226,12 +226,12 @@ uint __cdecl CG_GetRadiantSyncActive(void)
 // 1413F8560  CG_IsRadiantSync  (qcommon/radiant_remote.cpp:259)
 // global cgRadiantLiveStatus 14d15e8a0 HighGlobal uint (4)
 
-bool __cdecl CG_IsRadiantSync(ERadiantSyncType param_1)
+bool __cdecl CG_IsRadiantSync(ERadiantSyncType syncType)
 
 {
   uint uVar1;
   
-  uVar1 = 1 << ((byte)param_1 & 0x1f);
+  uVar1 = 1 << ((byte)syncType & 0x1f);
   return (cgRadiantLiveStatus & uVar1) == uVar1;
 }
 
@@ -276,15 +276,15 @@ bool __cdecl CG_IsRadiantSyncAny(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ProcessCameraCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessCameraCommand(RadiantCommandData *commandData)
 
 {
-  SpawnVar *pSVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
-  char *pcVar4;
-  char *pcVar5;
-  cg_t *pcVar6;
+  SpawnVar *spawnVar;
+  bool bVar1;
+  LocalClientNum_t localClientNum;
+  char *_Buffer;
+  char *_Buffer_00;
+  cg_t *pcVar2;
   undefined1 auStack_68 [32];
   float *local_48;
   float local_38;
@@ -296,30 +296,30 @@ void __cdecl CG_ProcessCameraCommand(RadiantCommandData *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  LVar3 = ClStatic::GetFirstActiveGameLocalClient(&cls);
-  bVar2 = CL_IsLocalClientConnectedToAnyServer(LVar3);
-  if (bVar2) {
-    pSVar1 = param_1->spawnVar;
-    pcVar4 = GetPairValue(pSVar1,"origin");
-    pcVar5 = GetPairValue(pSVar1,"angles");
-    pcVar6 = CG_GetLocalClientGlobals(LVar3);
-    if (pcVar6 != (cg_t *)0x0) {
-      if (pcVar4 != (char *)0x0) {
+  localClientNum = ClStatic::GetFirstActiveGameLocalClient(&cls);
+  bVar1 = CL_IsLocalClientConnectedToAnyServer(localClientNum);
+  if (bVar1) {
+    spawnVar = commandData->spawnVar;
+    _Buffer = GetPairValue(spawnVar,"origin");
+    _Buffer_00 = GetPairValue(spawnVar,"angles");
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar2 != (cg_t *)0x0) {
+      if (_Buffer != (char *)0x0) {
         local_48 = local_20;
-        sscanf(pcVar4,"%f %f %f");
+        sscanf(_Buffer,"%f %f %f");
       }
-      if (pcVar5 != (char *)0x0) {
+      if (_Buffer_00 != (char *)0x0) {
         local_48 = local_30;
-        sscanf(pcVar5,"%f %f %f");
+        sscanf(_Buffer_00,"%f %f %f");
       }
-      (pcVar6->radiantCameraOrigin).v[0] = local_28;
-      (pcVar6->radiantCameraOrigin).v[1] = local_24;
-      (pcVar6->radiantCameraOrigin).v[2] = local_20[0];
-      (pcVar6->radiantCameraAngles).v[0] = -local_38;
-      (pcVar6->radiantCameraAngles).v[1] = local_34;
-      (pcVar6->radiantCameraAngles).v[2] = local_30[0];
-      pcVar6->radiantCamReceived = 1;
-      pcVar6->radiantCamInUse = 1;
+      (pcVar2->radiantCameraOrigin).v[0] = local_28;
+      (pcVar2->radiantCameraOrigin).v[1] = local_24;
+      (pcVar2->radiantCameraOrigin).v[2] = local_20[0];
+      (pcVar2->radiantCameraAngles).v[0] = -local_38;
+      (pcVar2->radiantCameraAngles).v[1] = local_34;
+      (pcVar2->radiantCameraAngles).v[2] = local_30[0];
+      pcVar2->radiantCamReceived = 1;
+      pcVar2->radiantCamInUse = 1;
     }
   }
   return;
@@ -328,7 +328,7 @@ void __cdecl CG_ProcessCameraCommand(RadiantCommandData *param_1)
 
 // 1413F6940  CG_ProcessLocatorCreateCommand  (qcommon/radiant_remote.cpp:310)
 
-void __cdecl CG_ProcessLocatorCreateCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessLocatorCreateCommand(RadiantCommandData *commandData)
 
 {
   return;
@@ -337,7 +337,7 @@ void __cdecl CG_ProcessLocatorCreateCommand(RadiantCommandData *param_1)
 
 // 1413F6950  CG_ProcessLocatorReadCommand  (qcommon/radiant_remote.cpp:317)
 
-void __cdecl CG_ProcessLocatorReadCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessLocatorReadCommand(RadiantCommandData *commandData)
 
 {
   return;
@@ -346,7 +346,7 @@ void __cdecl CG_ProcessLocatorReadCommand(RadiantCommandData *param_1)
 
 // 1413F6960  CG_ProcessLocatorUpdateCommand  (qcommon/radiant_remote.cpp:324)
 
-void __cdecl CG_ProcessLocatorUpdateCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessLocatorUpdateCommand(RadiantCommandData *commandData)
 
 {
   return;
@@ -355,7 +355,7 @@ void __cdecl CG_ProcessLocatorUpdateCommand(RadiantCommandData *param_1)
 
 // 1413F6970  CG_ProcessLocatorDeleteCommand  (qcommon/radiant_remote.cpp:329)
 
-void __cdecl CG_ProcessLocatorDeleteCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessLocatorDeleteCommand(RadiantCommandData *commandData)
 
 {
   return;
@@ -364,12 +364,12 @@ void __cdecl CG_ProcessLocatorDeleteCommand(RadiantCommandData *param_1)
 
 // 1413F7450  Core_strcpy_truncate<33024>  (<external>/workspace/iw8/shared/codware/core/core_string.h:332)
 
-bool __cdecl Core_strcpy_truncate<33024>(char (*param_1) [33024],char *param_2)
+bool __cdecl Core_strcpy_truncate<33024>(char (*dest) [33024],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate(*param_1,0x8100,param_2);
+  bVar1 = Core_strcpy_truncate(*dest,0x8100,src);
   return bVar1;
 }
 
@@ -422,7 +422,7 @@ LocalClientNum_t __thiscall ClStatic::GetFirstActiveGameLocalClient(ClStatic *th
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-RadiantRemoteVolumetric * __cdecl CG_FindRadiantVolumetric(char *param_1)
+RadiantRemoteVolumetric * __cdecl CG_FindRadiantVolumetric(char *livePath)
 
 {
   char *pcVar1;
@@ -441,15 +441,15 @@ RadiantRemoteVolumetric * __cdecl CG_FindRadiantVolumetric(char *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_1 == (char *)0x0) {
+      if (livePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pcVar3 = param_1;
+      pcVar3 = livePath;
       lVar5 = 0x7fffffff;
       while( true ) {
-        pcVar1 = pcVar3 + ((longlong)pRVar4->livePath - (longlong)param_1);
+        pcVar1 = pcVar3 + ((longlong)pRVar4->livePath - (longlong)livePath);
         cVar2 = *pcVar3;
         pcVar3 = pcVar3 + 1;
         if (lVar5 == 0) {
@@ -502,20 +502,20 @@ RadiantRemoteVolumetric * __cdecl CG_AllocRadiantVolumetric(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl CG_FreeRadiantVolumetric(RadiantRemoteVolumetric *param_1)
+void __cdecl CG_FreeRadiantVolumetric(RadiantRemoteVolumetric *radiantVolumetric)
 
 {
-  if (param_1 == (RadiantRemoteVolumetric *)0x0) {
+  if (radiantVolumetric == (RadiantRemoteVolumetric *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote.cpp",0x19e,
                        ASSERT_TYPE_ASSERT,"(radiantVolumetric)","%s");
   }
-  if (param_1->active == false) {
+  if (radiantVolumetric->active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(radiantVolumetric->active)","%s");
   }
-  param_1->active = false;
+  radiantVolumetric->active = false;
   return;
 }
 
@@ -542,7 +542,7 @@ void __cdecl CG_FreeRadiantVolumetric(RadiantRemoteVolumetric *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ShowWorldVolumetric(char *param_1,bool param_2)
+void __cdecl CG_ShowWorldVolumetric(char *livePath,bool show)
 
 {
   char *pcVar1;
@@ -558,7 +558,7 @@ void __cdecl CG_ShowWorldVolumetric(char *param_1,bool param_2)
     do {
       pGVar7 = ((rgp.world)->draw).volumetrics.volumetrics + uVar3;
       pcVar4 = pGVar7->livePath;
-      if (param_1 == (char *)0x0) {
+      if (livePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -568,7 +568,7 @@ void __cdecl CG_ShowWorldVolumetric(char *param_1,bool param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar6 = (longlong)param_1 - (longlong)pcVar4;
+      lVar6 = (longlong)livePath - (longlong)pcVar4;
       lVar5 = 0x7fffffff;
       while( true ) {
         pcVar1 = pcVar4 + lVar6;
@@ -579,7 +579,7 @@ void __cdecl CG_ShowWorldVolumetric(char *param_1,bool param_2)
         lVar5 = lVar5 + -1;
         if (*pcVar1 == '\0') {
 LAB_1413facbf:
-          if (param_2) {
+          if (show) {
             uVar3 = pGVar7->flags & 0xfffffffe;
           }
           else {
@@ -627,7 +627,7 @@ LAB_1413facbf:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_ProcessVolumetricUpdateCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessVolumetricUpdateCommand(SpawnVar *spawnVar)
 
 {
   byte bVar1;
@@ -666,7 +666,7 @@ void __cdecl CG_ProcessVolumetricUpdateCommand(SpawnVar *param_1)
   float local_74;
   float local_70;
   
-  pcVar5 = GetPairValue(param_1,"livePath");
+  pcVar5 = GetPairValue(spawnVar,"livePath");
   if (pcVar5 == (char *)0x0) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric update command has no livePath KVP.\n");
     return;
@@ -675,27 +675,27 @@ void __cdecl CG_ProcessVolumetricUpdateCommand(SpawnVar *param_1)
   if (pRVar6 == (RadiantRemoteVolumetric *)0x0) {
     return;
   }
-  pcVar5 = GetPairValue(param_1,"obb_origin");
+  pcVar5 = GetPairValue(spawnVar,"obb_origin");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f %f %f"), iVar4 != 3)) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric missing or incomplete origin.\n");
   }
-  pcVar5 = GetPairValue(param_1,"obb_xAxis");
+  pcVar5 = GetPairValue(spawnVar,"obb_xAxis");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f %f %f"), iVar4 != 3)) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric missing or incomplete xAxis.\n");
   }
-  pcVar5 = GetPairValue(param_1,"obb_yAxis");
+  pcVar5 = GetPairValue(spawnVar,"obb_yAxis");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f %f %f"), iVar4 != 3)) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric missing or incomplete yAxis.\n");
   }
-  pcVar5 = GetPairValue(param_1,"obb_zAxis");
+  pcVar5 = GetPairValue(spawnVar,"obb_zAxis");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f %f %f"), iVar4 != 3)) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric missing or incomplete zAxis.\n");
   }
-  pcVar5 = GetPairValue(param_1,"obb_halfSize");
+  pcVar5 = GetPairValue(spawnVar,"obb_halfSize");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f %f %f"), iVar4 != 3)) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric missing or incomplete halfSize.\n");
   }
-  pcVar5 = GetPairValue(param_1,"density");
+  pcVar5 = GetPairValue(spawnVar,"density");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f"), iVar4 != 1)) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric is missing density, will use default: %.2f\n");
     local_ac = 0.1;
@@ -704,7 +704,7 @@ void __cdecl CG_ProcessVolumetricUpdateCommand(SpawnVar *param_1)
   fVar19 = 0.0;
   fVar16 = I_fclamp(local_ac * 0.01,0.0,1.0);
   (pRVar6->volumetric).density = fVar16;
-  pcVar5 = GetPairValue(param_1,"falloff");
+  pcVar5 = GetPairValue(spawnVar,"falloff");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f"), iVar4 != 1)) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric is missing falloff, will use default: %.2f.\n");
 LAB_1413fa064:
@@ -724,7 +724,7 @@ LAB_1413fa064:
   auVar3 = vminss_avx(auVar3,ZEXT416((uint)(pRVar6->volumetric).obb.halfSize.v[2]));
   auVar17 = vminss_avx(auVar3,auVar17);
   (pRVar6->volumetric).falloff = auVar17._0_4_;
-  pcVar5 = GetPairValue(param_1,"height_fade");
+  pcVar5 = GetPairValue(spawnVar,"height_fade");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f"), iVar4 != 1)) {
     Com_PrintWarning(0xe,
                      "Radiant Live: Volumetric is missing height_fade, will use default: %.2f.\n");
@@ -739,14 +739,14 @@ LAB_1413fa064:
 LAB_1413fa100:
   fVar16 = I_fclamp(local_b4,0.0,auVar18._0_4_);
   (pRVar6->volumetric).heightFade = fVar16;
-  pcVar5 = GetPairValue(param_1,"anisotropy");
+  pcVar5 = GetPairValue(spawnVar,"anisotropy");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f"), iVar4 != 1)) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric is missing anisotropy, will be disabled.\n");
     local_a8 = 0.0;
   }
   fVar16 = I_fclamp(local_a8,-1.0,auVar18._0_4_);
   (pRVar6->volumetric).anisotropy = fVar16;
-  pcVar5 = GetPairValue(param_1,"anisotropy_enabled");
+  pcVar5 = GetPairValue(spawnVar,"anisotropy_enabled");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%i"), iVar4 != 1)) {
     Com_PrintWarning(0xe,
                      "Radiant Live: Volumetric is missing anisotropy_enabled, will be disabled.\n");
@@ -758,7 +758,7 @@ LAB_1413fa100:
     uVar9 = uVar13 | 2;
   }
   (pRVar6->volumetric).flags = uVar9;
-  pcVar5 = GetPairValue(param_1,"color");
+  pcVar5 = GetPairValue(spawnVar,"color");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f %f %f"), iVar4 != 3)) {
     Com_PrintWarning(0xe,
                      "Radiant Live: Volumetric color missing or incomplete, will use [%.1f %.1f %.1f]\n"
@@ -770,7 +770,7 @@ LAB_1413fa100:
   (pRVar6->volumetric).color.v[0] = local_78;
   (pRVar6->volumetric).color.v[1] = local_74;
   (pRVar6->volumetric).color.v[2] = local_70;
-  pcVar5 = GetPairValue(param_1,"color_enabled");
+  pcVar5 = GetPairValue(spawnVar,"color_enabled");
   if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%i"), iVar4 != 1)) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric is missing color_enabled, will be disabled.\n");
     local_a0 = 0;
@@ -790,7 +790,7 @@ LAB_1413fa100:
     *(GfxImage **)(pfVar12 + -5) = rgp.whiteImage;
     do {
       pcVar5 = va("mask%d%s");
-      pcVar5 = GetPairValue(param_1,pcVar5);
+      pcVar5 = GetPairValue(spawnVar,pcVar5);
       if (((pcVar5 != (char *)0x0) && (*pcVar5 != '\0')) &&
          (XVar7 = DB_FindXAssetHeader(ASSET_TYPE_IMAGE,pcVar5,0),
          XVar7.physicsLibrary != (PhysicsLibrary *)0x0)) {
@@ -808,7 +808,7 @@ LAB_1413fa100:
     else if (fVar16 != 0.0) {
       pfVar12[-6] = 2.8026e-45;
       pcVar5 = va("mask%daxis");
-      pbVar8 = (byte *)GetPairValue(param_1,pcVar5);
+      pbVar8 = (byte *)GetPairValue(spawnVar,pcVar5);
       if (pbVar8 == (byte *)0x0) {
         Com_PrintWarning(0xe,
                          "Radiant Live: Volumetric mask %d axis not specified, will use +Z axis.\n")
@@ -860,7 +860,7 @@ LAB_1413fa466:
         }
       }
       pcVar5 = va("mask%dscale");
-      pcVar5 = GetPairValue(param_1,pcVar5);
+      pcVar5 = GetPairValue(spawnVar,pcVar5);
       if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f %f"), iVar4 != 2)) {
         Com_PrintWarning(0xe,
                          "Radiant Live: Volumetric mask %d scale missing or incomplete, will use [%.1f %.1f]\n"
@@ -882,7 +882,7 @@ LAB_1413fa466:
       auVar17 = vmaxss_avx(ZEXT416((uint)pfVar12[-2]),auVar18._0_16_);
       pfVar12[-2] = auVar17._0_4_;
       pcVar5 = va("mask%doffset");
-      pcVar5 = GetPairValue(param_1,pcVar5);
+      pcVar5 = GetPairValue(spawnVar,pcVar5);
       if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f %f"), iVar4 != 2)) {
         Com_PrintWarning(0xe,
                          "Radiant Live: Volumetric mask %d offset missing or incomplete, will use [0 0]\n"
@@ -893,7 +893,7 @@ LAB_1413fa466:
       pfVar12[-1] = local_88;
       *pfVar12 = local_84;
       pcVar5 = va("mask%dscroll");
-      pcVar5 = GetPairValue(param_1,pcVar5);
+      pcVar5 = GetPairValue(spawnVar,pcVar5);
       if ((pcVar5 == (char *)0x0) || (iVar4 = sscanf(pcVar5,"%f %f"), iVar4 != 2)) {
         Com_PrintWarning(0xe,
                          "Radiant Live: Volumetric mask %d scroll missing or incomplete, will use [0 0]\n"
@@ -918,25 +918,25 @@ LAB_1413fa466:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl CG_ProcessVolumetricRegisterCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessVolumetricRegisterCommand(SpawnVar *spawnVar)
 
 {
   uint uVar1;
-  char *pcVar2;
-  RadiantRemoteVolumetric *pRVar3;
+  char *livePath;
+  RadiantRemoteVolumetric *pRVar2;
   
-  pcVar2 = GetPairValue(param_1,"livePath");
-  if (pcVar2 == (char *)0x0) {
+  livePath = GetPairValue(spawnVar,"livePath");
+  if (livePath == (char *)0x0) {
     Com_PrintWarning(0xe,"Radiant Live: Volumetric select command has no livePath KVP.\n");
     return;
   }
-  pRVar3 = CG_FindRadiantVolumetric(pcVar2);
-  if (pRVar3 == (RadiantRemoteVolumetric *)0x0) {
-    pRVar3 = s_radiantVolumetrics;
+  pRVar2 = CG_FindRadiantVolumetric(livePath);
+  if (pRVar2 == (RadiantRemoteVolumetric *)0x0) {
+    pRVar2 = s_radiantVolumetrics;
     uVar1 = 0;
-    while (pRVar3->active != false) {
+    while (pRVar2->active != false) {
       uVar1 = uVar1 + 1;
-      pRVar3 = pRVar3 + 1;
+      pRVar2 = pRVar2 + 1;
       if (0x7f < uVar1) {
         Com_PrintWarning(0xe,
                          "Radiant Live: Too many selected volumetric entities (max is %i), %s will not be tracked.\n"
@@ -944,11 +944,11 @@ void __cdecl CG_ProcessVolumetricRegisterCommand(SpawnVar *param_1)
         return;
       }
     }
-    memset(&pRVar3->selected,0,0x14f);
-    pRVar3->active = true;
-    Core_strcpy(pRVar3->livePath,0x40,pcVar2);
-    CG_ShowWorldVolumetric(pcVar2,false);
-    CG_ProcessVolumetricUpdateCommand(param_1);
+    memset(&pRVar2->selected,0,0x14f);
+    pRVar2->active = true;
+    Core_strcpy(pRVar2->livePath,0x40,livePath);
+    CG_ShowWorldVolumetric(livePath,false);
+    CG_ProcessVolumetricUpdateCommand(spawnVar);
   }
   return;
 }
@@ -959,28 +959,28 @@ void __cdecl CG_ProcessVolumetricRegisterCommand(SpawnVar *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl CG_ProcessVolumetricUnregisterCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessVolumetricUnregisterCommand(SpawnVar *spawnVar)
 
 {
-  char *pcVar1;
-  RadiantRemoteVolumetric *pRVar2;
+  char *livePath;
+  RadiantRemoteVolumetric *pRVar1;
   
-  pcVar1 = GetPairValue(param_1,"livePath");
-  if (pcVar1 == (char *)0x0) {
-    pRVar2 = s_radiantVolumetrics;
+  livePath = GetPairValue(spawnVar,"livePath");
+  if (livePath == (char *)0x0) {
+    pRVar1 = s_radiantVolumetrics;
     do {
-      if (pRVar2->active != false) {
-        CG_FreeRadiantVolumetric(pRVar2);
-        CG_ShowWorldVolumetric(pRVar2->livePath,true);
+      if (pRVar1->active != false) {
+        CG_FreeRadiantVolumetric(pRVar1);
+        CG_ShowWorldVolumetric(pRVar1->livePath,true);
       }
-      pRVar2 = pRVar2 + 1;
-    } while (pRVar2 != (RadiantRemoteVolumetric *)s_radiantReflectionVolumes);
+      pRVar1 = pRVar1 + 1;
+    } while (pRVar1 != (RadiantRemoteVolumetric *)s_radiantReflectionVolumes);
   }
   else {
-    pRVar2 = CG_FindRadiantVolumetric(pcVar1);
-    if (pRVar2 != (RadiantRemoteVolumetric *)0x0) {
-      CG_FreeRadiantVolumetric(pRVar2);
-      CG_ShowWorldVolumetric(pcVar1,true);
+    pRVar1 = CG_FindRadiantVolumetric(livePath);
+    if (pRVar1 != (RadiantRemoteVolumetric *)0x0) {
+      CG_FreeRadiantVolumetric(pRVar1);
+      CG_ShowWorldVolumetric(livePath,true);
       return;
     }
   }
@@ -993,19 +993,19 @@ void __cdecl CG_ProcessVolumetricUnregisterCommand(SpawnVar *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl CG_ProcessVolumetricDeleteCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessVolumetricDeleteCommand(SpawnVar *spawnVar)
 
 {
-  char *pcVar1;
-  RadiantRemoteVolumetric *pRVar2;
+  char *livePath;
+  RadiantRemoteVolumetric *radiantVolumetric;
   
-  pcVar1 = GetPairValue(param_1,"livePath");
-  if (pcVar1 != (char *)0x0) {
-    pRVar2 = CG_FindRadiantVolumetric(pcVar1);
-    if (pRVar2 != (RadiantRemoteVolumetric *)0x0) {
-      CG_FreeRadiantVolumetric(pRVar2);
+  livePath = GetPairValue(spawnVar,"livePath");
+  if (livePath != (char *)0x0) {
+    radiantVolumetric = CG_FindRadiantVolumetric(livePath);
+    if (radiantVolumetric != (RadiantRemoteVolumetric *)0x0) {
+      CG_FreeRadiantVolumetric(radiantVolumetric);
     }
-    CG_ShowWorldVolumetric(pcVar1,false);
+    CG_ShowWorldVolumetric(livePath,false);
     return;
   }
   return;
@@ -1017,7 +1017,7 @@ void __cdecl CG_ProcessVolumetricDeleteCommand(SpawnVar *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl CG_ProcessVolumetricSetSelectionCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessVolumetricSetSelectionCommand(SpawnVar *spawnVar)
 
 {
   RadiantRemoteVolumetric *pRVar1;
@@ -1029,8 +1029,8 @@ void __cdecl CG_ProcessVolumetricSetSelectionCommand(SpawnVar *param_1)
     pRVar1 = pRVar1 + 1;
   } while (pRVar1 < s_radiantReflectionVolumes);
   pcVar2 = va("livePath%d");
-  for (pcVar2 = GetPairValue(param_1,pcVar2); pcVar2 != (char *)0x0;
-      pcVar2 = GetPairValue(param_1,pcVar2)) {
+  for (pcVar2 = GetPairValue(spawnVar,pcVar2); pcVar2 != (char *)0x0;
+      pcVar2 = GetPairValue(spawnVar,pcVar2)) {
     pRVar1 = CG_FindRadiantVolumetric(pcVar2);
     if (pRVar1 != (RadiantRemoteVolumetric *)0x0) {
       pRVar1->selected = true;
@@ -1047,7 +1047,7 @@ void __cdecl CG_ProcessVolumetricSetSelectionCommand(SpawnVar *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl CG_UpdateDecalVolumeObb(SpawnVar *param_1,GfxStaticDecalVolumeUnpacked *param_2)
+void __cdecl CG_UpdateDecalVolumeObb(SpawnVar *spawnVar,GfxStaticDecalVolumeUnpacked *decalVolume)
 
 {
   undefined1 auVar1 [16];
@@ -1086,28 +1086,28 @@ void __cdecl CG_UpdateDecalVolumeObb(SpawnVar *param_1,GfxStaticDecalVolumeUnpac
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStack_158;
-  pcVar4 = GetPairValue(param_1,"origin");
-  pcVar5 = GetPairValue(param_1,"angles");
+  pcVar4 = GetPairValue(spawnVar,"origin");
+  pcVar5 = GetPairValue(spawnVar,"angles");
   local_138 = local_110;
   sscanf(pcVar4,"%f %f %f");
   local_138 = ((vec3_t *)local_c0)->v + 2;
   sscanf(pcVar5,"%f %f %f");
   AnglesToAxis((vec3_t *)local_c0,&local_e8);
-  pcVar4 = GetPairValue(param_1,"size_min");
-  pcVar5 = GetPairValue(param_1,"size_max");
+  pcVar4 = GetPairValue(spawnVar,"size_min");
+  pcVar5 = GetPairValue(spawnVar,"size_max");
   uVar12 = 0x80000000;
   uVar13 = 0;
   uVar14 = 0;
   uVar15 = 0;
   auVar11 = ZEXT464(0x3f000000);
   if ((pcVar4 == (char *)0x0) || (pcVar5 == (char *)0x0)) {
-    pcVar4 = GetPairValue(param_1,"decalsize");
+    pcVar4 = GetPairValue(spawnVar,"decalsize");
     local_138 = local_120;
     sscanf(pcVar4,"%f %f %f");
     fVar9 = auVar11._0_4_;
-    (param_2->obb).center.v[0] = local_118;
-    (param_2->obb).center.v[2] = local_110[0];
-    (param_2->obb).center.v[1] = fStack_114;
+    (decalVolume->obb).center.v[0] = local_118;
+    (decalVolume->obb).center.v[2] = local_110[0];
+    (decalVolume->obb).center.v[1] = fStack_114;
   }
   else {
     local_138 = (float *)local_100;
@@ -1148,19 +1148,20 @@ void __cdecl CG_UpdateDecalVolumeObb(SpawnVar *param_1,GfxStaticDecalVolumeUnpac
     local_a0._32_4_ = local_e8._32_4_;
     local_120[0] = auVar6._0_4_;
     local_a0._44_4_ = local_110[0];
-    MatrixTransformVector43(&local_b0,&local_a0,(vec3_t *)param_2);
+    MatrixTransformVector43(&local_b0,&local_a0,(vec3_t *)decalVolume);
     fVar9 = auVar11._0_4_;
   }
-  (param_2->obb).halfSize.v[1] = fVar9 * local_124;
-  (param_2->obb).halfSize.v[0] = fVar9 * local_128;
-  (param_2->obb).halfSize.v[2] = fVar9 * local_120[0];
-  *(uint *)&(param_2->obb).axes = local_e8._0_4_ ^ uVar12;
-  *(uint *)((longlong)&(param_2->obb).axes + 4) = local_e8._4_4_ ^ uVar12;
-  *(uint *)((longlong)&(param_2->obb).axes + 8) = local_e8._8_4_ ^ uVar12;
-  *(undefined8 *)((longlong)&(param_2->obb).axes + 0xc) = local_e8._12_8_;
-  *(ulonglong *)((longlong)&(param_2->obb).axes + 0x14) = CONCAT44(local_e8._24_4_,local_e8._20_4_);
-  *(undefined4 *)((longlong)&(param_2->obb).axes + 0x1c) = local_e8._28_4_;
-  *(undefined4 *)((longlong)&(param_2->obb).axes + 0x20) = local_e8._32_4_;
+  (decalVolume->obb).halfSize.v[1] = fVar9 * local_124;
+  (decalVolume->obb).halfSize.v[0] = fVar9 * local_128;
+  (decalVolume->obb).halfSize.v[2] = fVar9 * local_120[0];
+  *(uint *)&(decalVolume->obb).axes = local_e8._0_4_ ^ uVar12;
+  *(uint *)((longlong)&(decalVolume->obb).axes + 4) = local_e8._4_4_ ^ uVar12;
+  *(uint *)((longlong)&(decalVolume->obb).axes + 8) = local_e8._8_4_ ^ uVar12;
+  *(undefined8 *)((longlong)&(decalVolume->obb).axes + 0xc) = local_e8._12_8_;
+  *(ulonglong *)((longlong)&(decalVolume->obb).axes + 0x14) =
+       CONCAT44(local_e8._24_4_,local_e8._20_4_);
+  *(undefined4 *)((longlong)&(decalVolume->obb).axes + 0x1c) = local_e8._28_4_;
+  *(undefined4 *)((longlong)&(decalVolume->obb).axes + 0x20) = local_e8._32_4_;
   return;
 }
 
@@ -1177,8 +1178,8 @@ void __cdecl CG_UpdateDecalVolumeObb(SpawnVar *param_1,GfxStaticDecalVolumeUnpac
 
 void __cdecl
 CG_UpdateDecalVolumeMaterial
-          (SpawnVar *param_1,GfxStaticDecalVolumeUnpacked *param_2,vec3_t *param_3,float *param_4,
-          uint param_5,bool param_6)
+          (SpawnVar *spawnVar,GfxStaticDecalVolumeUnpacked *decalVolume,vec3_t *outBlendMapAdjust,
+          float *outEdgeFeatherZ,uint decalIndex,bool isDynamic)
 
 {
   ushort uVar1;
@@ -1192,16 +1193,16 @@ CG_UpdateDecalVolumeMaterial
   Material *pMVar9;
   char *pcVar10;
   char *pcVar11;
-  char *pcVar12;
-  vec3_t *pvVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  vec3_t *pvVar16;
-  float fVar17;
-  float fVar18;
+  char *str;
+  vec3_t *size_max;
+  uint uVar12;
+  ulonglong uVar13;
+  vec3_t *_size_min;
+  float fVar14;
+  float texelsPerUnit;
   undefined1 auStackY_388 [32];
-  uint uVar19;
-  bool bVar20;
+  uint textureHeight;
+  bool autoTiling;
   DecalVolumesNormalBlendMode local_328;
   bool local_327 [3];
   float local_324;
@@ -1230,8 +1231,8 @@ CG_UpdateDecalVolumeMaterial
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_388;
   R_DecalVolumes_GetMaterialInfo
-            (param_5,param_6,&local_320,&local_2f8,&local_328,&local_2ec,&local_2f0);
-  pcVar8 = GetPairValue(param_1,"modeloverridematerial");
+            (decalIndex,isDynamic,&local_320,&local_2f8,&local_328,&local_2ec,&local_2f0);
+  pcVar8 = GetPairValue(spawnVar,"modeloverridematerial");
   if (pcVar8 != (char *)0x0) {
     Com_sprintf(local_278,0x1ff,"%s/%s");
     local_79 = 0;
@@ -1250,8 +1251,8 @@ CG_UpdateDecalVolumeMaterial
       }
     }
   }
-  pcVar8 = GetPairValue(param_1,"blendMapImageName");
-  uVar15 = 0;
+  pcVar8 = GetPairValue(spawnVar,"blendMapImageName");
+  uVar13 = 0;
   if ((pcVar8 == (char *)0x0) || (*pcVar8 == '\0')) {
     local_2f8 = (GfxDecalVolumeMask *)0x0;
   }
@@ -1261,7 +1262,7 @@ CG_UpdateDecalVolumeMaterial
           local_2f8 != (GfxDecalVolumeMask *)0x0)) {
     R_DecalVolumes_StartStreaming(local_2f8->blendMap);
   }
-  pcVar8 = GetPairValue(param_1,"normalBlendModeOverride");
+  pcVar8 = GetPairValue(spawnVar,"normalBlendModeOverride");
   if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
     iVar6 = I_stricmp(pcVar8,"blend");
     if (iVar6 == 0) {
@@ -1285,91 +1286,91 @@ CG_UpdateDecalVolumeMaterial
   }
   DVar7 = R_DecalVolumes_RadiantLive_PackMaterialInfo
                     (local_320,local_2f8,local_328,local_2ec,local_2f0);
-  param_2->packedMaterialInfo = (uint)DVar7;
-  pcVar8 = GetPairValue(param_1,"edgeFeatherZ");
-  fVar18 = 0.0;
+  decalVolume->packedMaterialInfo = (uint)DVar7;
+  pcVar8 = GetPairValue(spawnVar,"edgeFeatherZ");
+  texelsPerUnit = 0.0;
   if (pcVar8 == (char *)0x0) {
-    fVar17 = -100000.0;
+    fVar14 = -100000.0;
   }
   else {
     local_318 = 0.0;
     sscanf(pcVar8,"%f");
-    *param_4 = local_318;
-    fVar17 = R_DecalVolumes_CalculateZFeatherRcp(local_318,(param_2->obb).halfSize.v[0]);
+    *outEdgeFeatherZ = local_318;
+    fVar14 = R_DecalVolumes_CalculateZFeatherRcp(local_318,(decalVolume->obb).halfSize.v[0]);
   }
-  param_2->zFeatherRcp = fVar17;
-  pcVar8 = GetPairValue(param_1,"blendMapAdjustEdge0");
-  pcVar10 = GetPairValue(param_1,"blendMapAdjustEdge1");
-  pcVar11 = GetPairValue(param_1,"blendMapAdjustScale");
+  decalVolume->zFeatherRcp = fVar14;
+  pcVar8 = GetPairValue(spawnVar,"blendMapAdjustEdge0");
+  pcVar10 = GetPairValue(spawnVar,"blendMapAdjustEdge1");
+  pcVar11 = GetPairValue(spawnVar,"blendMapAdjustScale");
   if (((pcVar8 == (char *)0x0) || (pcVar10 == (char *)0x0)) || (pcVar11 == (char *)0x0)) {
-    fVar17 = 1.0;
+    fVar14 = 1.0;
     local_308 = 0x3f800000;
-    vVar5.v[1] = fVar18;
+    vVar5.v[1] = texelsPerUnit;
     vVar5.v[0] = 1.0;
-    param_2->blendMapAdjust = vVar5;
-    fStack_304 = fVar18;
+    decalVolume->blendMapAdjust = vVar5;
+    fStack_304 = texelsPerUnit;
   }
   else {
-    fVar17 = 1.0;
+    fVar14 = 1.0;
     local_310 = 1.0;
     local_30c = 1.0;
-    local_314 = fVar18;
+    local_314 = texelsPerUnit;
     sscanf(pcVar8,"%f");
     sscanf(pcVar10,"%f");
     sscanf(pcVar11,"%f");
     auVar3 = vunpcklps_avx(ZEXT416((uint)local_314),ZEXT416((uint)local_310));
     local_300 = local_30c;
-    *(longlong *)param_3 = auVar3._0_8_;
-    param_3->v[2] = local_30c;
+    *(longlong *)outBlendMapAdjust = auVar3._0_8_;
+    outBlendMapAdjust->v[2] = local_30c;
     R_DecalVolumes_PrecalculateBlendMapAdjust
-              (local_314,local_310,local_30c,&param_2->blendMapAdjust);
+              (local_314,local_310,local_30c,&decalVolume->blendMapAdjust);
   }
-  pcVar8 = GetPairValue(param_1,"explicitUVShift");
-  pcVar10 = GetPairValue(param_1,"explicitUVScale");
-  pcVar11 = GetPairValue(param_1,"explicitUVRotateDeg");
-  pcVar12 = GetPairValue(param_1,"uvAutoTiling");
+  pcVar8 = GetPairValue(spawnVar,"explicitUVShift");
+  pcVar10 = GetPairValue(spawnVar,"explicitUVScale");
+  pcVar11 = GetPairValue(spawnVar,"explicitUVRotateDeg");
+  str = GetPairValue(spawnVar,"uvAutoTiling");
   if (((pcVar8 != (char *)0x0) && (pcVar10 != (char *)0x0)) &&
-     ((pcVar11 != (char *)0x0 && (pcVar12 != (char *)0x0)))) {
-    local_324 = fVar18;
-    local_2e8.v[0] = fVar18;
-    local_2e8.v[1] = fVar18;
-    local_2e0.v[0] = fVar17;
-    local_2e0.v[1] = fVar17;
+     ((pcVar11 != (char *)0x0 && (str != (char *)0x0)))) {
+    local_324 = texelsPerUnit;
+    local_2e8.v[0] = texelsPerUnit;
+    local_2e8.v[1] = texelsPerUnit;
+    local_2e0.v[0] = fVar14;
+    local_2e0.v[1] = fVar14;
     sscanf(pcVar8,"%f %f");
     sscanf(pcVar10,"%f %f");
     sscanf(pcVar11,"%f");
     local_327[0] = false;
-    GetBoolFromString(pcVar12,local_327);
+    GetBoolFromString(str,local_327);
     if ((local_327[0] == false) || (local_320 == (GfxDecalVolumeMaterial *)0x0)) {
-      pvVar16 = &local_2a0;
-      pvVar13 = &local_2b0;
-      bVar20 = false;
-      uVar19 = 0;
-      uVar14 = 0;
-      local_2b0.v[0] = fVar18;
-      local_2b0.v[1] = fVar18;
-      local_2b0.v[2] = fVar18;
-      local_2a0.v[0] = fVar18;
-      local_2a0.v[1] = fVar18;
-      local_2a0.v[2] = fVar18;
+      _size_min = &local_2a0;
+      size_max = &local_2b0;
+      autoTiling = false;
+      textureHeight = 0;
+      uVar12 = 0;
+      local_2b0.v[0] = texelsPerUnit;
+      local_2b0.v[1] = texelsPerUnit;
+      local_2b0.v[2] = texelsPerUnit;
+      local_2a0.v[0] = texelsPerUnit;
+      local_2a0.v[1] = texelsPerUnit;
+      local_2a0.v[2] = texelsPerUnit;
 LAB_1413fb35a:
       R_DecalVolumes_CalculateUVTranform
-                (&local_2e0,&local_2e8,local_324,pvVar16,pvVar13,uVar14,uVar19,fVar18,bVar20,
-                 &local_290,&local_2b8);
-      param_2->uvOffset = local_2b8;
-      *(undefined8 *)&param_2->uvMatrix = local_290._0_8_;
-      *(undefined8 *)((longlong)&param_2->uvMatrix + 8) = local_290._8_8_;
+                (&local_2e0,&local_2e8,local_324,_size_min,size_max,uVar12,textureHeight,
+                 texelsPerUnit,autoTiling,&local_290,&local_2b8);
+      decalVolume->uvOffset = local_2b8;
+      *(undefined8 *)&decalVolume->uvMatrix = local_290._0_8_;
+      *(undefined8 *)((longlong)&decalVolume->uvMatrix + 8) = local_290._8_8_;
     }
     else {
-      pcVar8 = GetPairValue(param_1,"RadiantDefaultTextureDensity");
-      pcVar10 = GetPairValue(param_1,"size_min");
-      pcVar11 = GetPairValue(param_1,"size_max");
+      pcVar8 = GetPairValue(spawnVar,"RadiantDefaultTextureDensity");
+      pcVar10 = GetPairValue(spawnVar,"size_min");
+      pcVar11 = GetPairValue(spawnVar,"size_max");
       if (((pcVar8 != (char *)0x0) && (pcVar10 != (char *)0x0)) &&
          (pGVar4 = local_320, pcVar11 != (char *)0x0)) {
         do {
           if (pGVar4->channels[0] != (GfxImage *)0x0) {
-            uVar1 = local_320->channels[uVar15]->width;
-            uVar2 = local_320->channels[uVar15]->height;
+            uVar1 = local_320->channels[uVar13]->width;
+            uVar2 = local_320->channels[uVar13]->height;
             if (uVar1 == 0) {
               return;
             }
@@ -1377,27 +1378,27 @@ LAB_1413fb35a:
               return;
             }
             local_308 = 0x10;
-            local_2d8.v[0] = fVar18;
-            local_2d8.v[1] = fVar18;
-            local_2d8.v[2] = fVar18;
-            local_2c8.v[0] = fVar18;
-            local_2c8.v[1] = fVar18;
-            local_2c8.v[2] = fVar18;
+            local_2d8.v[0] = texelsPerUnit;
+            local_2d8.v[1] = texelsPerUnit;
+            local_2d8.v[2] = texelsPerUnit;
+            local_2c8.v[0] = texelsPerUnit;
+            local_2c8.v[1] = texelsPerUnit;
+            local_2c8.v[2] = texelsPerUnit;
             sscanf(pcVar8,"%u");
             sscanf(pcVar10,"%f %f %f");
             sscanf(pcVar11,"%f %f %f");
-            pvVar16 = &local_2c8;
-            bVar20 = true;
-            fVar18 = (float)local_308;
-            uVar19 = (uint)uVar2;
-            pvVar13 = &local_2d8;
-            uVar14 = (uint)uVar1;
+            _size_min = &local_2c8;
+            autoTiling = true;
+            texelsPerUnit = (float)local_308;
+            textureHeight = (uint)uVar2;
+            size_max = &local_2d8;
+            uVar12 = (uint)uVar1;
             goto LAB_1413fb35a;
           }
-          uVar14 = (int)uVar15 + 1;
-          uVar15 = (ulonglong)uVar14;
+          uVar12 = (int)uVar13 + 1;
+          uVar13 = (ulonglong)uVar12;
           pGVar4 = (GfxDecalVolumeMaterial *)pGVar4->channels;
-        } while (uVar14 < 4);
+        } while (uVar12 < 4);
       }
     }
   }
@@ -1410,22 +1411,22 @@ LAB_1413fb35a:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl CG_GetDecalVolumeUid(SpawnVar *param_1)
+uint __cdecl CG_GetDecalVolumeUid(SpawnVar *spawnVar)
 
 {
-  char *pcVar1;
+  char *str;
   undefined1 auStackY_58 [32];
   checksum128_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  pcVar1 = GetPairValue(param_1,"uid");
-  if (pcVar1 == (char *)0x0) {
+  str = GetPairValue(spawnVar,"uid");
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote.cpp",0x3ef,
                        ASSERT_TYPE_ASSERT,"(uid_string)","%s");
   }
-  Core_StringToChecksum(pcVar1,&local_28);
+  Core_StringToChecksum(str,&local_28);
   local_28.hash[0] =
        (local_28.hash[0] >> 2) + 0x9e3779b9 + local_28.hash[0] * 0x40 + local_28.hash[1] ^
        local_28.hash[0];
@@ -1437,17 +1438,17 @@ uint __cdecl CG_GetDecalVolumeUid(SpawnVar *param_1)
 
 // 1413F8250  CG_GetDecalVolume  (qcommon/radiant_remote.cpp:1014)
 
-bool __cdecl CG_GetDecalVolume(SpawnVar *param_1,uint *param_2,uint *param_3,bool *param_4)
+bool __cdecl CG_GetDecalVolume(SpawnVar *spawnVar,uint *outUid,uint *outIndex,bool *outIsDynamic)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint uid;
   
-  uVar2 = CG_GetDecalVolumeUid(param_1);
-  if (param_2 != (uint *)0x0) {
-    *param_2 = uVar2;
+  uid = CG_GetDecalVolumeUid(spawnVar);
+  if (outUid != (uint *)0x0) {
+    *outUid = uid;
   }
-  bVar1 = R_DecalVolumes_GetUID(uVar2,param_3,param_4);
+  bVar1 = R_DecalVolumes_GetUID(uid,outIndex,outIsDynamic);
   return bVar1;
 }
 
@@ -1457,12 +1458,12 @@ bool __cdecl CG_GetDecalVolume(SpawnVar *param_1,uint *param_2,uint *param_3,boo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_ProcessDecalVolumeRegisterCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessDecalVolumeRegisterCommand(SpawnVar *spawnVar)
 
 {
   bool bVar1;
   GfxDynamicDecalVolumeIndex GVar2;
-  uint uVar3;
+  uint uid;
   undefined1 auStackY_108 [32];
   bool local_d8 [4];
   uint local_d4;
@@ -1473,18 +1474,18 @@ void __cdecl CG_ProcessDecalVolumeRegisterCommand(SpawnVar *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_108;
-  uVar3 = CG_GetDecalVolumeUid(param_1);
-  bVar1 = R_DecalVolumes_GetUID(uVar3,&local_d4,local_d8);
+  uid = CG_GetDecalVolumeUid(spawnVar);
+  bVar1 = R_DecalVolumes_GetUID(uid,&local_d4,local_d8);
   if (!bVar1) {
-    GVar2 = R_DecalVolumes_AllocateDynamic(uVar3);
+    GVar2 = R_DecalVolumes_AllocateDynamic(uid);
     if (GVar2 == DECAL_VOLUMES_INVALID_DYNAMIC_INDEX) {
       return;
     }
     local_d4 = (uint)GVar2;
     local_d8[0] = true;
   }
-  CG_UpdateDecalVolumeObb(param_1,&local_88);
-  CG_UpdateDecalVolumeMaterial(param_1,&local_88,&local_c8,local_d0,local_d4,local_d8[0]);
+  CG_UpdateDecalVolumeObb(spawnVar,&local_88);
+  CG_UpdateDecalVolumeMaterial(spawnVar,&local_88,&local_c8,local_d0,local_d4,local_d8[0]);
   R_DecalVolumes_PackOBB(&local_b8,&local_88.obb);
   R_DecalVolumes_PackUVTransform(&local_b8,&local_88.uvMatrix,&local_88.uvOffset);
   R_DecalVolumes_PackOpacityParams(&local_b8,&local_c8,local_d0[0]);
@@ -1499,11 +1500,11 @@ void __cdecl CG_ProcessDecalVolumeRegisterCommand(SpawnVar *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_ProcessDecalVolumeUpdateCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessDecalVolumeUpdateCommand(SpawnVar *spawnVar)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint uid;
   undefined1 auStackY_108 [32];
   bool local_d8 [4];
   uint local_d4;
@@ -1514,11 +1515,11 @@ void __cdecl CG_ProcessDecalVolumeUpdateCommand(SpawnVar *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_108;
-  uVar2 = CG_GetDecalVolumeUid(param_1);
-  bVar1 = R_DecalVolumes_GetUID(uVar2,&local_d4,local_d8);
+  uid = CG_GetDecalVolumeUid(spawnVar);
+  bVar1 = R_DecalVolumes_GetUID(uid,&local_d4,local_d8);
   if (bVar1) {
-    CG_UpdateDecalVolumeObb(param_1,&local_88);
-    CG_UpdateDecalVolumeMaterial(param_1,&local_88,&local_c8,local_d0,local_d4,local_d8[0]);
+    CG_UpdateDecalVolumeObb(spawnVar,&local_88);
+    CG_UpdateDecalVolumeMaterial(spawnVar,&local_88,&local_c8,local_d0,local_d4,local_d8[0]);
     R_DecalVolumes_PackOBB(&local_b8,&local_88.obb);
     R_DecalVolumes_PackUVTransform(&local_b8,&local_88.uvMatrix,&local_88.uvOffset);
     R_DecalVolumes_PackOpacityParams(&local_b8,&local_c8,local_d0[0]);
@@ -1531,16 +1532,16 @@ void __cdecl CG_ProcessDecalVolumeUpdateCommand(SpawnVar *param_1)
 
 // 1413F8870  CG_ProcessDecalVolumeDeleteCommand  (qcommon/radiant_remote.cpp:1088)
 
-void __cdecl CG_ProcessDecalVolumeDeleteCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessDecalVolumeDeleteCommand(SpawnVar *spawnVar)
 
 {
-  GfxDynamicDecalVolumeIndex GVar1;
-  uint uVar2;
+  GfxDynamicDecalVolumeIndex index;
+  uint uid;
   
-  uVar2 = CG_GetDecalVolumeUid(param_1);
-  GVar1 = R_DecalVolumes_GetDynamicIndex(uVar2);
-  if (GVar1 != DECAL_VOLUMES_INVALID_DYNAMIC_INDEX) {
-    R_DecalVolumes_ReleaseDynamic(GVar1);
+  uid = CG_GetDecalVolumeUid(spawnVar);
+  index = R_DecalVolumes_GetDynamicIndex(uid);
+  if (index != DECAL_VOLUMES_INVALID_DYNAMIC_INDEX) {
+    R_DecalVolumes_ReleaseDynamic(index);
     return;
   }
   return;
@@ -1549,7 +1550,7 @@ void __cdecl CG_ProcessDecalVolumeDeleteCommand(SpawnVar *param_1)
 
 // 1413F8A20  CG_ProcessDecalVolumeSetSelectionCommand  (qcommon/radiant_remote.cpp:1102)
 
-void __cdecl CG_ProcessDecalVolumeSetSelectionCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessDecalVolumeSetSelectionCommand(SpawnVar *spawnVar)
 
 {
   byte bVar1;
@@ -1564,7 +1565,7 @@ void __cdecl CG_ProcessDecalVolumeSetSelectionCommand(SpawnVar *param_1)
   
   R_DecalVolumes_ClearSelection();
   pcVar3 = va("uid%u");
-  pbVar4 = (byte *)GetPairValue(param_1,pcVar3);
+  pbVar4 = (byte *)GetPairValue(spawnVar,pcVar3);
   while( true ) {
     if (pbVar4 == (byte *)0x0) {
       return;
@@ -1585,7 +1586,7 @@ void __cdecl CG_ProcessDecalVolumeSetSelectionCommand(SpawnVar *param_1)
     if ((bVar2) && (bVar2 = R_DecalVolumes_SetSelected(local_res18[0],local_res10[0],true), !bVar2))
     break;
     pcVar3 = va("uid%u");
-    pbVar4 = (byte *)GetPairValue(param_1,pcVar3);
+    pbVar4 = (byte *)GetPairValue(spawnVar,pcVar3);
   }
   return;
 }
@@ -1621,21 +1622,21 @@ void __cdecl CG_ProcessDecalVolumeSetSelectionCommand(SpawnVar *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ProcessDecalVolumeCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessDecalVolumeCommand(RadiantCommandData *commandData)
 
 {
   byte bVar1;
   RadiantCommandType RVar2;
-  SpawnVar *pSVar3;
-  bool bVar4;
-  GfxDynamicDecalVolumeIndex GVar5;
-  LocalClientNum_t LVar6;
-  cg_t *pcVar7;
-  char *pcVar8;
-  byte *pbVar9;
-  longlong lVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  SpawnVar *spawnVar;
+  bool bVar3;
+  GfxDynamicDecalVolumeIndex GVar4;
+  LocalClientNum_t localClientNum;
+  cg_t *pcVar5;
+  char *pcVar6;
+  byte *pbVar7;
+  longlong lVar8;
+  uint uVar9;
+  ulonglong uVar10;
   undefined1 auStackY_108 [32];
   bool local_d8 [4];
   uint local_d4;
@@ -1646,78 +1647,78 @@ void __cdecl CG_ProcessDecalVolumeCommand(RadiantCommandData *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_108;
-  LVar6 = ClStatic::GetFirstActiveGameLocalClient(&cls);
-  bVar4 = CL_IsLocalClientConnectedToAnyServer(LVar6);
-  if (!bVar4) {
+  localClientNum = ClStatic::GetFirstActiveGameLocalClient(&cls);
+  bVar3 = CL_IsLocalClientConnectedToAnyServer(localClientNum);
+  if (!bVar3) {
     return;
   }
-  pcVar7 = CG_GetLocalClientGlobals(LVar6);
-  if (pcVar7 == (cg_t *)0x0) {
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar5 == (cg_t *)0x0) {
     return;
   }
-  pSVar3 = param_1->spawnVar;
-  RVar2 = param_1->radiantCommand->type;
+  spawnVar = commandData->spawnVar;
+  RVar2 = commandData->radiantCommand->type;
   if (RVar2 == RADIANT_COMMAND_DECAL_VOLUME_REGISTER) {
-    uVar11 = CG_GetDecalVolumeUid(pSVar3);
-    bVar4 = R_DecalVolumes_GetUID(uVar11,&local_d4,local_d8);
-    if (!bVar4) {
-      GVar5 = R_DecalVolumes_AllocateDynamic(uVar11);
-      if (GVar5 == DECAL_VOLUMES_INVALID_DYNAMIC_INDEX) {
+    uVar9 = CG_GetDecalVolumeUid(spawnVar);
+    bVar3 = R_DecalVolumes_GetUID(uVar9,&local_d4,local_d8);
+    if (!bVar3) {
+      GVar4 = R_DecalVolumes_AllocateDynamic(uVar9);
+      if (GVar4 == DECAL_VOLUMES_INVALID_DYNAMIC_INDEX) {
         return;
       }
-      local_d4 = (uint)GVar5;
+      local_d4 = (uint)GVar4;
       local_d8[0] = true;
     }
   }
   else {
     if (RVar2 != RADIANT_COMMAND_DECAL_VOLUME_UPDATE) {
       if (RVar2 == RADIANT_COMMAND_DECAL_VOLUME_DELETE) {
-        uVar11 = CG_GetDecalVolumeUid(pSVar3);
-        GVar5 = R_DecalVolumes_GetDynamicIndex(uVar11);
-        if (GVar5 == DECAL_VOLUMES_INVALID_DYNAMIC_INDEX) {
+        uVar9 = CG_GetDecalVolumeUid(spawnVar);
+        GVar4 = R_DecalVolumes_GetDynamicIndex(uVar9);
+        if (GVar4 == DECAL_VOLUMES_INVALID_DYNAMIC_INDEX) {
           return;
         }
-        R_DecalVolumes_ReleaseDynamic(GVar5);
+        R_DecalVolumes_ReleaseDynamic(GVar4);
         return;
       }
       if (RVar2 != RADIANT_COMMAND_DECAL_VOLUME_SET_SELECTION) {
         return;
       }
       R_DecalVolumes_ClearSelection();
-      pcVar8 = va("uid%u");
-      pbVar9 = (byte *)GetPairValue(pSVar3,pcVar8);
+      pcVar6 = va("uid%u");
+      pbVar7 = (byte *)GetPairValue(spawnVar,pcVar6);
       while( true ) {
-        if (pbVar9 == (byte *)0x0) {
+        if (pbVar7 == (byte *)0x0) {
           return;
         }
-        lVar10 = -1;
-        uVar12 = 0xffffffff;
-        uVar11 = 0xffffffff;
+        lVar8 = -1;
+        uVar10 = 0xffffffff;
+        uVar9 = 0xffffffff;
         do {
-          lVar10 = lVar10 + 1;
-        } while (pbVar9[lVar10] != 0);
-        for (; lVar10 != 0; lVar10 = lVar10 + -1) {
-          bVar1 = *pbVar9;
-          pbVar9 = pbVar9 + 1;
-          uVar11 = g_crc32Table[uVar12 & 0xff ^ (ulonglong)bVar1] ^ (uint)(uVar12 >> 8);
-          uVar12 = (ulonglong)uVar11;
+          lVar8 = lVar8 + 1;
+        } while (pbVar7[lVar8] != 0);
+        for (; lVar8 != 0; lVar8 = lVar8 + -1) {
+          bVar1 = *pbVar7;
+          pbVar7 = pbVar7 + 1;
+          uVar9 = g_crc32Table[uVar10 & 0xff ^ (ulonglong)bVar1] ^ (uint)(uVar10 >> 8);
+          uVar10 = (ulonglong)uVar9;
         }
-        bVar4 = R_DecalVolumes_GetUID(~uVar11,&local_d4,local_d8);
-        if ((bVar4) && (bVar4 = R_DecalVolumes_SetSelected(local_d4,local_d8[0],true), !bVar4))
+        bVar3 = R_DecalVolumes_GetUID(~uVar9,&local_d4,local_d8);
+        if ((bVar3) && (bVar3 = R_DecalVolumes_SetSelected(local_d4,local_d8[0],true), !bVar3))
         break;
-        pcVar8 = va("uid%u");
-        pbVar9 = (byte *)GetPairValue(pSVar3,pcVar8);
+        pcVar6 = va("uid%u");
+        pbVar7 = (byte *)GetPairValue(spawnVar,pcVar6);
       }
       return;
     }
-    uVar11 = CG_GetDecalVolumeUid(pSVar3);
-    bVar4 = R_DecalVolumes_GetUID(uVar11,&local_d4,local_d8);
-    if (!bVar4) {
+    uVar9 = CG_GetDecalVolumeUid(spawnVar);
+    bVar3 = R_DecalVolumes_GetUID(uVar9,&local_d4,local_d8);
+    if (!bVar3) {
       return;
     }
   }
-  CG_UpdateDecalVolumeObb(pSVar3,&local_88);
-  CG_UpdateDecalVolumeMaterial(pSVar3,&local_88,&local_c8,local_d0,local_d4,local_d8[0]);
+  CG_UpdateDecalVolumeObb(spawnVar,&local_88);
+  CG_UpdateDecalVolumeMaterial(spawnVar,&local_88,&local_c8,local_d0,local_d4,local_d8[0]);
   R_DecalVolumes_PackOBB(&local_b8,&local_88.obb);
   R_DecalVolumes_PackUVTransform(&local_b8,&local_88.uvMatrix,&local_88.uvOffset);
   R_DecalVolumes_PackOpacityParams(&local_b8,&local_c8,local_d0[0]);
@@ -1739,8 +1740,8 @@ void __cdecl CG_DrawRadiantVolumetrics(void)
 {
   float *pfVar1;
   longlong lVar2;
-  vec4_t *pvVar3;
-  float fVar4;
+  vec4_t *color;
+  float fVar3;
   undefined1 auStackY_98 [32];
   vec3_t local_68;
   float local_5c;
@@ -1752,7 +1753,7 @@ void __cdecl CG_DrawRadiantVolumetrics(void)
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
   pfVar1 = s_radiantVolumetrics[0].volumetric.obb.halfSize.v + 2;
   lVar2 = 0x80;
-  fVar4 = 0.0;
+  fVar3 = 0.0;
   do {
     if (*(char *)(pfVar1 + -0x23) != '\0') {
       local_58 = pfVar1[-1];
@@ -1763,14 +1764,14 @@ void __cdecl CG_DrawRadiantVolumetrics(void)
       local_50._24_8_ = *(undefined8 *)(pfVar1 + -5);
       local_50._32_4_ = pfVar1[-3];
       local_54 = *pfVar1;
-      pvVar3 = &colorRed;
+      color = &colorRed;
       if (*(char *)((longlong)pfVar1 + -0x8b) == '\0') {
-        pvVar3 = &colorWhite;
+        color = &colorWhite;
       }
-      local_68.v[0] = fVar4;
-      local_68.v[1] = fVar4;
-      local_68.v[2] = fVar4;
-      CG_DebugBoxOriented((vec3_t *)(pfVar1 + -0xe),(Bounds *)&local_68._s_1,&local_50,pvVar3,1,0);
+      local_68.v[0] = fVar3;
+      local_68.v[1] = fVar3;
+      local_68.v[2] = fVar3;
+      CG_DebugBoxOriented((vec3_t *)(pfVar1 + -0xe),(Bounds *)&local_68._s_1,&local_50,color,1,0);
       R_AddVolumetricToScene((GfxVolumetric *)(pfVar1 + -0x11));
     }
     pfVar1 = pfVar1 + 0x54;
@@ -1784,19 +1785,19 @@ void __cdecl CG_DrawRadiantVolumetrics(void)
 // global DVARBOOL_r_tonemapUseTweaks 151b686f0 HighGlobal dvar_t * (8)
 // global DVARFLT_r_tonemapExposure 151b68718 HighGlobal dvar_t * (8)
 
-void __cdecl CG_ProcessExposureCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessExposureCommand(RadiantCommandData *commandData)
 
 {
   char *_Str;
   double dVar1;
-  float fVar2;
+  float value;
   
-  _Str = GetPairValue(param_1->spawnVar,"exposure");
+  _Str = GetPairValue(commandData->spawnVar,"exposure");
   if (_Str != (char *)0x0) {
     dVar1 = strtod(_Str,(char **)0x0);
-    fVar2 = (float)dVar1;
+    value = (float)dVar1;
     Dvar_SetBool_Internal(DVARBOOL_r_tonemapUseTweaks,true);
-    Dvar_SetFloat_Internal(DVARFLT_r_tonemapExposure,fVar2);
+    Dvar_SetFloat_Internal(DVARFLT_r_tonemapExposure,value);
   }
   return;
 }
@@ -1810,14 +1811,14 @@ void __cdecl CG_ProcessExposureCommand(RadiantCommandData *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CG_ProcessSyncTypeStatusCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessSyncTypeStatusCommand(RadiantCommandData *commandData)
 
 {
   uint uVar1;
   char *_Str;
   uint uVar2;
   
-  _Str = GetPairValue(param_1->spawnVar,"mask");
+  _Str = GetPairValue(commandData->spawnVar,"mask");
   if (_Str != (char *)0x0) {
     uVar1 = strtol(_Str,(char **)0x0,10);
     uVar2 = cgRadiantLiveStatus ^ uVar1;
@@ -1858,7 +1859,7 @@ void __cdecl CG_ProcessSyncTypeStatusCommand(RadiantCommandData *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl CG_GetReflectionProbeIndexFromLivePath(char *param_1)
+uint __cdecl CG_GetReflectionProbeIndexFromLivePath(char *livePath)
 
 {
   char *pcVar1;
@@ -1875,7 +1876,7 @@ uint __cdecl CG_GetReflectionProbeIndexFromLivePath(char *param_1)
       pcVar3 = ((rgp.world)->draw).reflectionProbeData.reflectionProbes[uVar5].livePath;
       uVar4 = (uint)uVar5;
       if (pcVar3 != (char *)0x0) {
-        if (param_1 == (char *)0x0) {
+        if (livePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1885,7 +1886,7 @@ uint __cdecl CG_GetReflectionProbeIndexFromLivePath(char *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar7 = (longlong)param_1 - (longlong)pcVar3;
+        lVar7 = (longlong)livePath - (longlong)pcVar3;
         lVar6 = 0x7fffffff;
         while( true ) {
           pcVar1 = pcVar3 + lVar7;
@@ -1910,7 +1911,7 @@ uint __cdecl CG_GetReflectionProbeIndexFromLivePath(char *param_1)
 
 // 1413F7DE0  CG_FindRadiantReflectionVolume  (qcommon/radiant_remote.cpp:1263)
 
-RadiantRemoteReflectionVolume * __cdecl CG_FindRadiantReflectionVolume(char *param_1)
+RadiantRemoteReflectionVolume * __cdecl CG_FindRadiantReflectionVolume(char *livePath)
 
 {
   char *pcVar1;
@@ -1929,15 +1930,15 @@ RadiantRemoteReflectionVolume * __cdecl CG_FindRadiantReflectionVolume(char *par
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_1 == (char *)0x0) {
+      if (livePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pcVar3 = param_1;
+      pcVar3 = livePath;
       lVar5 = 0x7fffffff;
       while( true ) {
-        pcVar1 = pcVar3 + ((longlong)pRVar4->livePath - (longlong)param_1);
+        pcVar1 = pcVar3 + ((longlong)pRVar4->livePath - (longlong)livePath);
         cVar2 = *pcVar3;
         pcVar3 = pcVar3 + 1;
         if (lVar5 == 0) {
@@ -1962,7 +1963,8 @@ RadiantRemoteReflectionVolume * __cdecl CG_FindRadiantReflectionVolume(char *par
 // 1413FC990  R_RadiantRemoteGetGfxReflectionProbeInstance  (qcommon/radiant_remote.cpp:1283)
 
 bool __cdecl
-R_RadiantRemoteGetGfxReflectionProbeInstance(char *param_1,GfxReflectionProbeInstance *param_2)
+R_RadiantRemoteGetGfxReflectionProbeInstance
+          (char *livePath,GfxReflectionProbeInstance *outReflectionProbeInstance)
 
 {
   undefined8 uVar1;
@@ -1970,44 +1972,44 @@ R_RadiantRemoteGetGfxReflectionProbeInstance(char *param_1,GfxReflectionProbeIns
   undefined8 uVar3;
   RadiantRemoteReflectionVolume *pRVar4;
   
-  pRVar4 = CG_FindRadiantReflectionVolume(param_1);
+  pRVar4 = CG_FindRadiantReflectionVolume(livePath);
   if (pRVar4 != (RadiantRemoteReflectionVolume *)0x0) {
     uVar1 = *(undefined8 *)&(pRVar4->reflectionProbeInstance).probePosition;
     uVar2 = *(undefined8 *)((longlong)&(pRVar4->reflectionProbeInstance).probePosition + 8);
     uVar3 = *(undefined8 *)&(pRVar4->reflectionProbeInstance).probeRotation;
-    param_2->livePath = (pRVar4->reflectionProbeInstance).livePath;
-    *(undefined8 *)&param_2->probePosition = uVar1;
-    *(undefined8 *)((longlong)&param_2->probePosition + 8) = uVar2;
-    *(undefined8 *)&param_2->probeRotation = uVar3;
+    outReflectionProbeInstance->livePath = (pRVar4->reflectionProbeInstance).livePath;
+    *(undefined8 *)&outReflectionProbeInstance->probePosition = uVar1;
+    *(undefined8 *)((longlong)&outReflectionProbeInstance->probePosition + 8) = uVar2;
+    *(undefined8 *)&outReflectionProbeInstance->probeRotation = uVar3;
     uVar1 = *(undefined8 *)&(pRVar4->reflectionProbeInstance).volumeObb.center;
     uVar2 = *(undefined8 *)((longlong)&(pRVar4->reflectionProbeInstance).volumeObb.center + 8);
     uVar3 = *(undefined8 *)((longlong)&(pRVar4->reflectionProbeInstance).volumeObb.xAxis + 4);
-    *(undefined8 *)((longlong)&param_2->probeRotation + 8) =
+    *(undefined8 *)((longlong)&outReflectionProbeInstance->probeRotation + 8) =
          *(undefined8 *)((longlong)&(pRVar4->reflectionProbeInstance).probeRotation + 8);
-    *(undefined8 *)&(param_2->volumeObb).center = uVar1;
-    *(undefined8 *)((longlong)&(param_2->volumeObb).center + 8) = uVar2;
-    *(undefined8 *)((longlong)&(param_2->volumeObb).xAxis + 4) = uVar3;
+    *(undefined8 *)&(outReflectionProbeInstance->volumeObb).center = uVar1;
+    *(undefined8 *)((longlong)&(outReflectionProbeInstance->volumeObb).center + 8) = uVar2;
+    *(undefined8 *)((longlong)&(outReflectionProbeInstance->volumeObb).xAxis + 4) = uVar3;
     uVar1 = *(undefined8 *)((longlong)&(pRVar4->reflectionProbeInstance).volumeObb.yAxis + 8);
     uVar2 = *(undefined8 *)((longlong)&(pRVar4->reflectionProbeInstance).volumeObb.zAxis + 4);
     uVar3 = *(undefined8 *)&(pRVar4->reflectionProbeInstance).volumeObb.halfSize;
-    *(undefined8 *)&(param_2->volumeObb).yAxis =
+    *(undefined8 *)&(outReflectionProbeInstance->volumeObb).yAxis =
          *(undefined8 *)&(pRVar4->reflectionProbeInstance).volumeObb.yAxis;
-    *(undefined8 *)((longlong)&(param_2->volumeObb).yAxis + 8) = uVar1;
-    *(undefined8 *)((longlong)&(param_2->volumeObb).zAxis + 4) = uVar2;
-    *(undefined8 *)&(param_2->volumeObb).halfSize = uVar3;
+    *(undefined8 *)((longlong)&(outReflectionProbeInstance->volumeObb).yAxis + 8) = uVar1;
+    *(undefined8 *)((longlong)&(outReflectionProbeInstance->volumeObb).zAxis + 4) = uVar2;
+    *(undefined8 *)&(outReflectionProbeInstance->volumeObb).halfSize = uVar3;
     uVar1 = *(undefined8 *)&(pRVar4->reflectionProbeInstance).feather;
     uVar2 = *(undefined8 *)((longlong)&(pRVar4->reflectionProbeInstance).feather + 8);
     uVar3 = *(undefined8 *)((longlong)&(pRVar4->reflectionProbeInstance).expandProjectionNeg + 4);
-    *(undefined8 *)((longlong)&(param_2->volumeObb).halfSize + 8) =
+    *(undefined8 *)((longlong)&(outReflectionProbeInstance->volumeObb).halfSize + 8) =
          *(undefined8 *)((longlong)&(pRVar4->reflectionProbeInstance).volumeObb.halfSize + 8);
-    *(undefined8 *)&param_2->feather = uVar1;
-    *(undefined8 *)((longlong)&param_2->feather + 8) = uVar2;
-    *(undefined8 *)((longlong)&param_2->expandProjectionNeg + 4) = uVar3;
+    *(undefined8 *)&outReflectionProbeInstance->feather = uVar1;
+    *(undefined8 *)((longlong)&outReflectionProbeInstance->feather + 8) = uVar2;
+    *(undefined8 *)((longlong)&outReflectionProbeInstance->expandProjectionNeg + 4) = uVar3;
     uVar1 = *(undefined8 *)((longlong)&(pRVar4->reflectionProbeInstance).expandProjectionPos + 8);
-    *(undefined8 *)&param_2->expandProjectionPos =
+    *(undefined8 *)&outReflectionProbeInstance->expandProjectionPos =
          *(undefined8 *)&(pRVar4->reflectionProbeInstance).expandProjectionPos;
-    *(undefined8 *)((longlong)&param_2->expandProjectionPos + 8) = uVar1;
-    param_2->livePath = (char *)0x0;
+    *(undefined8 *)((longlong)&outReflectionProbeInstance->expandProjectionPos + 8) = uVar1;
+    outReflectionProbeInstance->livePath = (char *)0x0;
     return true;
   }
   return false;
@@ -2039,20 +2041,20 @@ RadiantRemoteReflectionVolume * __cdecl CG_AllocRadiantReflectionVolume(void)
 
 // 1413F80D0  CG_FreeRadiantReflectionVolume  (qcommon/radiant_remote.cpp:1323)
 
-void __cdecl CG_FreeRadiantReflectionVolume(RadiantRemoteReflectionVolume *param_1)
+void __cdecl CG_FreeRadiantReflectionVolume(RadiantRemoteReflectionVolume *radiantReflectionVolume)
 
 {
-  if (param_1 == (RadiantRemoteReflectionVolume *)0x0) {
+  if (radiantReflectionVolume == (RadiantRemoteReflectionVolume *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote.cpp",0x52c,
                        ASSERT_TYPE_ASSERT,"(radiantReflectionVolume)","%s");
   }
-  if (param_1->active == false) {
+  if (radiantReflectionVolume->active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote.cpp",0x52d,
                        ASSERT_TYPE_ASSERT,"(radiantReflectionVolume->active)","%s");
   }
-  param_1->active = false;
+  radiantReflectionVolume->active = false;
   return;
 }
 
@@ -2079,7 +2081,7 @@ void __cdecl CG_FreeRadiantReflectionVolume(RadiantRemoteReflectionVolume *param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ShowWorldReflectionVolume(char *param_1,bool param_2)
+void __cdecl CG_ShowWorldReflectionVolume(char *livePath,bool show)
 
 {
   char *pcVar1;
@@ -2097,7 +2099,7 @@ void __cdecl CG_ShowWorldReflectionVolume(char *param_1,bool param_2)
     do {
       pGVar7 = ((rgp.world)->draw).reflectionProbeData.reflectionProbeInstances + uVar6;
       pcVar4 = pGVar7->livePath;
-      if (param_1 == (char *)0x0) {
+      if (livePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -2107,7 +2109,7 @@ void __cdecl CG_ShowWorldReflectionVolume(char *param_1,bool param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar9 = (longlong)param_1 - (longlong)pcVar4;
+      lVar9 = (longlong)livePath - (longlong)pcVar4;
       lVar8 = 0x7fffffff;
       while( true ) {
         pcVar1 = pcVar4 + lVar9;
@@ -2118,7 +2120,7 @@ void __cdecl CG_ShowWorldReflectionVolume(char *param_1,bool param_2)
         lVar8 = lVar8 + -1;
         if (*pcVar1 == '\0') {
 LAB_1413fab0f:
-          if (param_2) {
+          if (show) {
             bVar3 = pGVar7->flags & 0x7f;
           }
           else {
@@ -2140,7 +2142,8 @@ LAB_1413fab0f:
 
 /* WARNING: Removing unreachable block (ram,0x0001413f85e1) */
 
-void __cdecl CG_MakeReflectionProbeInstanceFeatherPositive(GfxReflectionProbeInstance *param_1)
+void __cdecl
+CG_MakeReflectionProbeInstanceFeatherPositive(GfxReflectionProbeInstance *reflectionProbeInstance)
 
 {
   uint uVar1;
@@ -2149,7 +2152,7 @@ void __cdecl CG_MakeReflectionProbeInstanceFeatherPositive(GfxReflectionProbeIns
   uVar1 = 0;
   do {
     lVar2 = (longlong)(int)uVar1;
-    if (*(float *)((longlong)&param_1->feather + lVar2 * 4) < 0.0) {
+    if (*(float *)((longlong)&reflectionProbeInstance->feather + lVar2 * 4) < 0.0) {
       if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -2164,8 +2167,8 @@ void __cdecl CG_MakeReflectionProbeInstanceFeatherPositive(GfxReflectionProbeIns
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(uint *)((longlong)&param_1->feather + lVar2 * 4) =
-           *(uint *)((longlong)&param_1->feather + lVar2 * 4) & 0x7fffffff;
+      *(uint *)((longlong)&reflectionProbeInstance->feather + lVar2 * 4) =
+           *(uint *)((longlong)&reflectionProbeInstance->feather + lVar2 * 4) & 0x7fffffff;
       if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -2180,9 +2183,9 @@ void __cdecl CG_MakeReflectionProbeInstanceFeatherPositive(GfxReflectionProbeIns
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(float *)((longlong)&(param_1->volumeObb).halfSize + lVar2 * 4) =
-           *(float *)((longlong)&param_1->feather + lVar2 * 4) +
-           *(float *)((longlong)&(param_1->volumeObb).halfSize + lVar2 * 4);
+      *(float *)((longlong)&(reflectionProbeInstance->volumeObb).halfSize + lVar2 * 4) =
+           *(float *)((longlong)&reflectionProbeInstance->feather + lVar2 * 4) +
+           *(float *)((longlong)&(reflectionProbeInstance->volumeObb).halfSize + lVar2 * 4);
     }
     if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2191,7 +2194,7 @@ void __cdecl CG_MakeReflectionProbeInstanceFeatherPositive(GfxReflectionProbeIns
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (*(float *)((longlong)&param_1->feather + lVar2 * 4) < 0.1) {
+    if (*(float *)((longlong)&reflectionProbeInstance->feather + lVar2 * 4) < 0.1) {
       if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -2199,7 +2202,7 @@ void __cdecl CG_MakeReflectionProbeInstanceFeatherPositive(GfxReflectionProbeIns
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      *(undefined4 *)((longlong)&param_1->feather + lVar2 * 4) = 0x3dcccccd;
+      *(undefined4 *)((longlong)&reflectionProbeInstance->feather + lVar2 * 4) = 0x3dcccccd;
     }
     uVar1 = uVar1 + 1;
     if (2 < uVar1) {
@@ -2230,7 +2233,7 @@ void __cdecl CG_MakeReflectionProbeInstanceFeatherPositive(GfxReflectionProbeIns
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_ProcessReflectionVolumeUpdateCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessReflectionVolumeUpdateCommand(SpawnVar *spawnVar)
 
 {
   uchar *puVar1;
@@ -2244,8 +2247,8 @@ void __cdecl CG_ProcessReflectionVolumeUpdateCommand(SpawnVar *param_1)
   char *pcVar9;
   longlong lVar10;
   longlong lVar11;
+  uint val;
   uint uVar12;
-  uint uVar13;
   float local_res10;
   float local_res18;
   float local_res20;
@@ -2258,9 +2261,9 @@ void __cdecl CG_ProcessReflectionVolumeUpdateCommand(SpawnVar *param_1)
   float local_40;
   float local_3c;
   float local_38;
-  ulonglong uVar14;
+  ulonglong uVar13;
   
-  pcVar7 = GetPairValue(param_1,"livePath");
+  pcVar7 = GetPairValue(spawnVar,"livePath");
   if (pcVar7 == (char *)0x0) {
     Com_PrintWarning(0xe,"Radiant Live: Reflection volume update command has no livePath KVP.\n");
     return;
@@ -2273,30 +2276,30 @@ void __cdecl CG_ProcessReflectionVolumeUpdateCommand(SpawnVar *param_1)
     (pRVar8->reflectionProbeInstance).probeRotation.v[1] = 0.0;
     (pRVar8->reflectionProbeInstance).probeRotation.v[2] = 0.0;
     (pRVar8->reflectionProbeInstance).probeRotation.v[3] = 1.0;
-    pcVar7 = GetPairValue(param_1,"obb_origin");
+    pcVar7 = GetPairValue(spawnVar,"obb_origin");
     if (pcVar7 != (char *)0x0) {
       sscanf(pcVar7,"%f %f %f");
     }
-    pcVar7 = GetPairValue(param_1,"obb_xAxis");
+    pcVar7 = GetPairValue(spawnVar,"obb_xAxis");
     if (pcVar7 != (char *)0x0) {
       sscanf(pcVar7,"%f %f %f");
     }
-    pcVar7 = GetPairValue(param_1,"obb_yAxis");
+    pcVar7 = GetPairValue(spawnVar,"obb_yAxis");
     if (pcVar7 != (char *)0x0) {
       sscanf(pcVar7,"%f %f %f");
     }
-    pcVar7 = GetPairValue(param_1,"obb_zAxis");
+    pcVar7 = GetPairValue(spawnVar,"obb_zAxis");
     if (pcVar7 != (char *)0x0) {
       sscanf(pcVar7,"%f %f %f");
     }
-    pcVar7 = GetPairValue(param_1,"obb_halfSize");
+    pcVar7 = GetPairValue(spawnVar,"obb_halfSize");
     if (pcVar7 != (char *)0x0) {
       sscanf(pcVar7,"%f %f %f");
     }
-    uVar14 = 0;
+    uVar13 = 0;
     *(undefined8 *)&(pRVar8->reflectionProbeInstance).expandProjectionNeg = 0;
     (pRVar8->reflectionProbeInstance).expandProjectionNeg.v[2] = 0.0;
-    pcVar7 = GetPairValue(param_1,"expandProjectionNeg");
+    pcVar7 = GetPairValue(spawnVar,"expandProjectionNeg");
     if ((pcVar7 != (char *)0x0) && (iVar6 = sscanf(pcVar7,"%f %f %f"), iVar6 == 3)) {
       (pRVar8->reflectionProbeInstance).expandProjectionNeg.v[0] = local_res10;
       (pRVar8->reflectionProbeInstance).expandProjectionNeg.v[2] = local_res20;
@@ -2304,23 +2307,23 @@ void __cdecl CG_ProcessReflectionVolumeUpdateCommand(SpawnVar *param_1)
     }
     *(undefined8 *)&(pRVar8->reflectionProbeInstance).expandProjectionPos = 0;
     (pRVar8->reflectionProbeInstance).expandProjectionPos.v[2] = 0.0;
-    pcVar7 = GetPairValue(param_1,"expandProjectionPos");
+    pcVar7 = GetPairValue(spawnVar,"expandProjectionPos");
     if ((pcVar7 != (char *)0x0) && (iVar6 = sscanf(pcVar7,"%f %f %f"), iVar6 == 3)) {
       (pRVar8->reflectionProbeInstance).expandProjectionPos.v[0] = local_res10;
       (pRVar8->reflectionProbeInstance).expandProjectionPos.v[2] = local_res20;
       (pRVar8->reflectionProbeInstance).expandProjectionPos.v[1] = local_res18;
     }
-    pcVar7 = GetPairValue(param_1,"priority");
+    pcVar7 = GetPairValue(spawnVar,"priority");
     (pRVar8->reflectionProbeInstance).priority = -1.0;
     if ((pcVar7 != (char *)0x0) && (iVar6 = sscanf(pcVar7,"%f"), iVar6 == 1)) {
       (pRVar8->reflectionProbeInstance).priority = local_58;
     }
-    pcVar7 = GetPairValue(param_1,"noParallax");
+    pcVar7 = GetPairValue(spawnVar,"noParallax");
     if (((pcVar7 != (char *)0x0) && (iVar6 = sscanf(pcVar7,"%d"), iVar6 == 1)) && (local_54 == 1)) {
       puVar1 = &(pRVar8->reflectionProbeInstance).flags;
       *puVar1 = *puVar1 | 1;
     }
-    pcVar7 = GetPairValue(param_1,"overrideLightgrid");
+    pcVar7 = GetPairValue(spawnVar,"overrideLightgrid");
     if (((pcVar7 != (char *)0x0) && (iVar6 = sscanf(pcVar7,"%d"), iVar6 == 1)) && (local_50 == 1)) {
       puVar1 = &(pRVar8->reflectionProbeInstance).flags;
       *puVar1 = *puVar1 | 4;
@@ -2328,7 +2331,7 @@ void __cdecl CG_ProcessReflectionVolumeUpdateCommand(SpawnVar *param_1)
     (pRVar8->reflectionProbeInstance).feather.v[0] = 8.0;
     (pRVar8->reflectionProbeInstance).feather.v[1] = 8.0;
     (pRVar8->reflectionProbeInstance).feather.v[2] = 8.0;
-    pcVar7 = GetPairValue(param_1,"feather");
+    pcVar7 = GetPairValue(spawnVar,"feather");
     if ((pcVar7 != (char *)0x0) && (iVar6 = sscanf(pcVar7,"%f %f %f"), iVar6 == 3)) {
       (pRVar8->reflectionProbeInstance).feather.v[0] = local_44;
       (pRVar8->reflectionProbeInstance).feather.v[1] = local_48;
@@ -2336,20 +2339,20 @@ void __cdecl CG_ProcessReflectionVolumeUpdateCommand(SpawnVar *param_1)
     }
     *(undefined8 *)&(pRVar8->reflectionProbeInstance).probePosition = 0;
     (pRVar8->reflectionProbeInstance).probePosition.v[2] = 0.0;
-    pcVar7 = GetPairValue(param_1,"probePosition");
+    pcVar7 = GetPairValue(spawnVar,"probePosition");
     if ((pcVar7 != (char *)0x0) && (iVar6 = sscanf(pcVar7,"%f %f %f"), iVar6 == 3)) {
       (pRVar8->reflectionProbeInstance).probePosition.v[0] = local_38;
       (pRVar8->reflectionProbeInstance).probePosition.v[1] = local_3c;
       (pRVar8->reflectionProbeInstance).probePosition.v[2] = local_40;
     }
-    pcVar7 = GetPairValue(param_1,"reflectionProbeLivePath");
+    pcVar7 = GetPairValue(spawnVar,"reflectionProbeLivePath");
     if (pcVar7 != (char *)0x0) {
       uVar4 = ((rgp.world)->draw).reflectionProbeData.reflectionProbeCount;
-      uVar12 = 0;
+      val = 0;
       if (uVar4 != 0) {
         do {
-          uVar12 = (uint)uVar14;
-          pcVar9 = ((rgp.world)->draw).reflectionProbeData.reflectionProbes[uVar14].livePath;
+          val = (uint)uVar13;
+          pcVar9 = ((rgp.world)->draw).reflectionProbeData.reflectionProbes[uVar13].livePath;
           if (pcVar9 != (char *)0x0) {
             lVar11 = (longlong)pcVar7 - (longlong)pcVar9;
             lVar10 = 0x7fffffff;
@@ -2363,13 +2366,13 @@ void __cdecl CG_ProcessReflectionVolumeUpdateCommand(SpawnVar *param_1)
               if (*pcVar2 == '\0') goto LAB_1413f991d;
             }
           }
-          uVar13 = uVar12 + 1;
-          uVar14 = (ulonglong)uVar13;
-          uVar12 = 0;
-        } while (uVar13 < uVar4);
+          uVar12 = val + 1;
+          uVar13 = (ulonglong)uVar12;
+          val = 0;
+        } while (uVar12 < uVar4);
       }
 LAB_1413f991d:
-      uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar12);
+      uVar5 = truncate_cast<unsigned_short,unsigned_int>(val);
       (pRVar8->reflectionProbeInstance).probeImageIndex = uVar5;
     }
     CG_MakeReflectionProbeInstanceFeatherPositive(&pRVar8->reflectionProbeInstance);
@@ -2380,25 +2383,25 @@ LAB_1413f991d:
 
 // 1413F9240  CG_ProcessReflectionVolumeRegisterCommand  (qcommon/radiant_remote.cpp:1520)
 
-void __cdecl CG_ProcessReflectionVolumeRegisterCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessReflectionVolumeRegisterCommand(SpawnVar *spawnVar)
 
 {
   uint uVar1;
-  char *pcVar2;
-  RadiantRemoteReflectionVolume *pRVar3;
+  char *livePath;
+  RadiantRemoteReflectionVolume *pRVar2;
   
-  pcVar2 = GetPairValue(param_1,"livePath");
-  if (pcVar2 == (char *)0x0) {
+  livePath = GetPairValue(spawnVar,"livePath");
+  if (livePath == (char *)0x0) {
     Com_PrintWarning(0xe,"Radiant Live: Reflection volume select command has no livePath KVP.\n");
     return;
   }
-  pRVar3 = CG_FindRadiantReflectionVolume(pcVar2);
-  if (pRVar3 == (RadiantRemoteReflectionVolume *)0x0) {
-    pRVar3 = s_radiantReflectionVolumes;
+  pRVar2 = CG_FindRadiantReflectionVolume(livePath);
+  if (pRVar2 == (RadiantRemoteReflectionVolume *)0x0) {
+    pRVar2 = s_radiantReflectionVolumes;
     uVar1 = 0;
-    while (pRVar3->active != false) {
+    while (pRVar2->active != false) {
       uVar1 = uVar1 + 1;
-      pRVar3 = pRVar3 + 1;
+      pRVar2 = pRVar2 + 1;
       if (0x7f < uVar1) {
         Com_PrintWarning(0xe,
                          "Radiant Live: Too many selected reflection volume entities (max is %i), %s will not be tracked.\n"
@@ -2406,11 +2409,11 @@ void __cdecl CG_ProcessReflectionVolumeRegisterCommand(SpawnVar *param_1)
         return;
       }
     }
-    memset(&pRVar3->selected,0,0xd7);
-    pRVar3->active = true;
-    Core_strcpy(pRVar3->livePath,0x40,pcVar2);
-    CG_ShowWorldReflectionVolume(pcVar2,false);
-    CG_ProcessReflectionVolumeUpdateCommand(param_1);
+    memset(&pRVar2->selected,0,0xd7);
+    pRVar2->active = true;
+    Core_strcpy(pRVar2->livePath,0x40,livePath);
+    CG_ShowWorldReflectionVolume(livePath,false);
+    CG_ProcessReflectionVolumeUpdateCommand(spawnVar);
   }
   return;
 }
@@ -2418,28 +2421,28 @@ void __cdecl CG_ProcessReflectionVolumeRegisterCommand(SpawnVar *param_1)
 
 // 1413F9410  CG_ProcessReflectionVolumeUnregisterCommand  (qcommon/radiant_remote.cpp:1551)
 
-void __cdecl CG_ProcessReflectionVolumeUnregisterCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessReflectionVolumeUnregisterCommand(SpawnVar *spawnVar)
 
 {
-  char *pcVar1;
-  RadiantRemoteReflectionVolume *pRVar2;
+  char *livePath;
+  RadiantRemoteReflectionVolume *pRVar1;
   
-  pcVar1 = GetPairValue(param_1,"livePath");
-  if (pcVar1 == (char *)0x0) {
-    pRVar2 = s_radiantReflectionVolumes;
+  livePath = GetPairValue(spawnVar,"livePath");
+  if (livePath == (char *)0x0) {
+    pRVar1 = s_radiantReflectionVolumes;
     do {
-      if (pRVar2->active != false) {
-        CG_FreeRadiantReflectionVolume(pRVar2);
-        CG_ShowWorldReflectionVolume(pRVar2->livePath,true);
+      if (pRVar1->active != false) {
+        CG_FreeRadiantReflectionVolume(pRVar1);
+        CG_ShowWorldReflectionVolume(pRVar1->livePath,true);
       }
-      pRVar2 = pRVar2 + 1;
-    } while (pRVar2 != (RadiantRemoteReflectionVolume *)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4);
+      pRVar1 = pRVar1 + 1;
+    } while (pRVar1 != (RadiantRemoteReflectionVolume *)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4);
   }
   else {
-    pRVar2 = CG_FindRadiantReflectionVolume(pcVar1);
-    if (pRVar2 != (RadiantRemoteReflectionVolume *)0x0) {
-      CG_FreeRadiantReflectionVolume(pRVar2);
-      CG_ShowWorldReflectionVolume(pcVar1,true);
+    pRVar1 = CG_FindRadiantReflectionVolume(livePath);
+    if (pRVar1 != (RadiantRemoteReflectionVolume *)0x0) {
+      CG_FreeRadiantReflectionVolume(pRVar1);
+      CG_ShowWorldReflectionVolume(livePath,true);
       return;
     }
   }
@@ -2449,18 +2452,18 @@ void __cdecl CG_ProcessReflectionVolumeUnregisterCommand(SpawnVar *param_1)
 
 // 1413F91E0  CG_ProcessReflectionVolumeDeleteCommand  (qcommon/radiant_remote.cpp:1580)
 
-void __cdecl CG_ProcessReflectionVolumeDeleteCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessReflectionVolumeDeleteCommand(SpawnVar *spawnVar)
 
 {
-  char *pcVar1;
-  RadiantRemoteReflectionVolume *pRVar2;
+  char *livePath;
+  RadiantRemoteReflectionVolume *radiantReflectionVolume;
   
-  pcVar1 = GetPairValue(param_1,"livePath");
-  if (pcVar1 != (char *)0x0) {
-    pRVar2 = CG_FindRadiantReflectionVolume(pcVar1);
-    if (pRVar2 != (RadiantRemoteReflectionVolume *)0x0) {
-      CG_FreeRadiantReflectionVolume(pRVar2);
-      CG_ShowWorldReflectionVolume(pcVar1,true);
+  livePath = GetPairValue(spawnVar,"livePath");
+  if (livePath != (char *)0x0) {
+    radiantReflectionVolume = CG_FindRadiantReflectionVolume(livePath);
+    if (radiantReflectionVolume != (RadiantRemoteReflectionVolume *)0x0) {
+      CG_FreeRadiantReflectionVolume(radiantReflectionVolume);
+      CG_ShowWorldReflectionVolume(livePath,true);
       return;
     }
   }
@@ -2470,7 +2473,7 @@ void __cdecl CG_ProcessReflectionVolumeDeleteCommand(SpawnVar *param_1)
 
 // 1413F9360  CG_ProcessReflectionVolumeSetSelectionCommand  (qcommon/radiant_remote.cpp:1598)
 
-void __cdecl CG_ProcessReflectionVolumeSetSelectionCommand(SpawnVar *param_1)
+void __cdecl CG_ProcessReflectionVolumeSetSelectionCommand(SpawnVar *spawnVar)
 
 {
   RadiantRemoteReflectionVolume *pRVar1;
@@ -2482,8 +2485,8 @@ void __cdecl CG_ProcessReflectionVolumeSetSelectionCommand(SpawnVar *param_1)
     pRVar1 = pRVar1 + 1;
   } while (pRVar1 < &VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4);
   pcVar2 = va("livePath%d");
-  for (pcVar2 = GetPairValue(param_1,pcVar2); pcVar2 != (char *)0x0;
-      pcVar2 = GetPairValue(param_1,pcVar2)) {
+  for (pcVar2 = GetPairValue(spawnVar,pcVar2); pcVar2 != (char *)0x0;
+      pcVar2 = GetPairValue(spawnVar,pcVar2)) {
     pRVar1 = CG_FindRadiantReflectionVolume(pcVar2);
     if (pRVar1 != (RadiantRemoteReflectionVolume *)0x0) {
       pRVar1->selected = true;
@@ -2522,46 +2525,46 @@ void __cdecl CG_ProcessReflectionVolumeSetSelectionCommand(SpawnVar *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ProcessReflectionVolumeCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessReflectionVolumeCommand(RadiantCommandData *commandData)
 
 {
   RadiantCommandType RVar1;
-  SpawnVar *pSVar2;
-  bool bVar3;
-  LocalClientNum_t LVar4;
-  cg_t *pcVar5;
-  char *pcVar6;
-  RadiantRemoteReflectionVolume *pRVar7;
-  uint uVar8;
+  SpawnVar *spawnVar;
+  bool bVar2;
+  LocalClientNum_t localClientNum;
+  cg_t *pcVar3;
+  char *pcVar4;
+  RadiantRemoteReflectionVolume *pRVar5;
+  uint uVar6;
   
-  LVar4 = ClStatic::GetFirstActiveGameLocalClient(&cls);
-  bVar3 = CL_IsLocalClientConnectedToAnyServer(LVar4);
-  if ((bVar3) && (pcVar5 = CG_GetLocalClientGlobals(LVar4), pcVar5 != (cg_t *)0x0)) {
-    pSVar2 = param_1->spawnVar;
-    RVar1 = param_1->radiantCommand->type;
+  localClientNum = ClStatic::GetFirstActiveGameLocalClient(&cls);
+  bVar2 = CL_IsLocalClientConnectedToAnyServer(localClientNum);
+  if ((bVar2) && (pcVar3 = CG_GetLocalClientGlobals(localClientNum), pcVar3 != (cg_t *)0x0)) {
+    spawnVar = commandData->spawnVar;
+    RVar1 = commandData->radiantCommand->type;
     if (RVar1 == RADIANT_COMMAND_REFLECTION_VOLUME_REGISTER) {
-      pcVar6 = GetPairValue(pSVar2,"livePath");
-      if (pcVar6 == (char *)0x0) {
+      pcVar4 = GetPairValue(spawnVar,"livePath");
+      if (pcVar4 == (char *)0x0) {
         Com_PrintWarning(0xe,"Radiant Live: Reflection volume select command has no livePath KVP.\n"
                         );
       }
       else {
-        pRVar7 = CG_FindRadiantReflectionVolume(pcVar6);
-        if (pRVar7 == (RadiantRemoteReflectionVolume *)0x0) {
-          uVar8 = 0;
-          pRVar7 = s_radiantReflectionVolumes;
+        pRVar5 = CG_FindRadiantReflectionVolume(pcVar4);
+        if (pRVar5 == (RadiantRemoteReflectionVolume *)0x0) {
+          uVar6 = 0;
+          pRVar5 = s_radiantReflectionVolumes;
           do {
-            if (pRVar7->active == false) {
-              memset(&pRVar7->selected,0,0xd7);
-              pRVar7->active = true;
-              Core_strcpy(pRVar7->livePath,0x40,pcVar6);
-              CG_ShowWorldReflectionVolume(pcVar6,false);
-              CG_ProcessReflectionVolumeUpdateCommand(pSVar2);
+            if (pRVar5->active == false) {
+              memset(&pRVar5->selected,0,0xd7);
+              pRVar5->active = true;
+              Core_strcpy(pRVar5->livePath,0x40,pcVar4);
+              CG_ShowWorldReflectionVolume(pcVar4,false);
+              CG_ProcessReflectionVolumeUpdateCommand(spawnVar);
               return;
             }
-            uVar8 = uVar8 + 1;
-            pRVar7 = pRVar7 + 1;
-          } while (uVar8 < 0x80);
+            uVar6 = uVar6 + 1;
+            pRVar5 = pRVar5 + 1;
+          } while (uVar6 < 0x80);
           Com_PrintWarning(0xe,
                            "Radiant Live: Too many selected reflection volume entities (max is %i), %s will not be tracked.\n"
                           );
@@ -2570,58 +2573,58 @@ void __cdecl CG_ProcessReflectionVolumeCommand(RadiantCommandData *param_1)
     }
     else {
       if (RVar1 == RADIANT_COMMAND_REFLECTION_VOLUME_UNREGISTER) {
-        pcVar6 = GetPairValue(pSVar2,"livePath");
-        if (pcVar6 == (char *)0x0) {
-          pRVar7 = s_radiantReflectionVolumes;
+        pcVar4 = GetPairValue(spawnVar,"livePath");
+        if (pcVar4 == (char *)0x0) {
+          pRVar5 = s_radiantReflectionVolumes;
           do {
-            if (pRVar7->active != false) {
-              CG_FreeRadiantReflectionVolume(pRVar7);
-              CG_ShowWorldReflectionVolume(pRVar7->livePath,true);
+            if (pRVar5->active != false) {
+              CG_FreeRadiantReflectionVolume(pRVar5);
+              CG_ShowWorldReflectionVolume(pRVar5->livePath,true);
             }
-            pRVar7 = pRVar7 + 1;
-          } while (pRVar7 != (RadiantRemoteReflectionVolume *)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)
+            pRVar5 = pRVar5 + 1;
+          } while (pRVar5 != (RadiantRemoteReflectionVolume *)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)
           ;
           return;
         }
       }
       else {
         if (RVar1 == RADIANT_COMMAND_REFLECTION_VOLUME_UPDATE) {
-          CG_ProcessReflectionVolumeUpdateCommand(pSVar2);
+          CG_ProcessReflectionVolumeUpdateCommand(spawnVar);
           return;
         }
         if (RVar1 != RADIANT_COMMAND_REFLECTION_VOLUME_DELETE) {
           if (RVar1 != RADIANT_COMMAND_REFLECTION_VOLUME_SET_SELECTION) {
             return;
           }
-          pRVar7 = s_radiantReflectionVolumes;
+          pRVar5 = s_radiantReflectionVolumes;
           do {
-            pRVar7->selected = false;
-            pRVar7 = pRVar7 + 1;
-          } while (pRVar7 < &VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4);
-          pcVar6 = va("livePath%d");
-          pcVar6 = GetPairValue(pSVar2,pcVar6);
-          if (pcVar6 == (char *)0x0) {
+            pRVar5->selected = false;
+            pRVar5 = pRVar5 + 1;
+          } while (pRVar5 < &VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4);
+          pcVar4 = va("livePath%d");
+          pcVar4 = GetPairValue(spawnVar,pcVar4);
+          if (pcVar4 == (char *)0x0) {
             return;
           }
           do {
-            pRVar7 = CG_FindRadiantReflectionVolume(pcVar6);
-            if (pRVar7 != (RadiantRemoteReflectionVolume *)0x0) {
-              pRVar7->selected = true;
+            pRVar5 = CG_FindRadiantReflectionVolume(pcVar4);
+            if (pRVar5 != (RadiantRemoteReflectionVolume *)0x0) {
+              pRVar5->selected = true;
             }
-            pcVar6 = va("livePath%d");
-            pcVar6 = GetPairValue(pSVar2,pcVar6);
-          } while (pcVar6 != (char *)0x0);
+            pcVar4 = va("livePath%d");
+            pcVar4 = GetPairValue(spawnVar,pcVar4);
+          } while (pcVar4 != (char *)0x0);
           return;
         }
-        pcVar6 = GetPairValue(pSVar2,"livePath");
-        if (pcVar6 == (char *)0x0) {
+        pcVar4 = GetPairValue(spawnVar,"livePath");
+        if (pcVar4 == (char *)0x0) {
           return;
         }
       }
-      pRVar7 = CG_FindRadiantReflectionVolume(pcVar6);
-      if (pRVar7 != (RadiantRemoteReflectionVolume *)0x0) {
-        CG_FreeRadiantReflectionVolume(pRVar7);
-        CG_ShowWorldReflectionVolume(pcVar6,true);
+      pRVar5 = CG_FindRadiantReflectionVolume(pcVar4);
+      if (pRVar5 != (RadiantRemoteReflectionVolume *)0x0) {
+        CG_FreeRadiantReflectionVolume(pRVar5);
+        CG_ShowWorldReflectionVolume(pcVar4,true);
         return;
       }
     }
@@ -2640,8 +2643,8 @@ void __cdecl CG_DrawRadiantReflectionVolumes(void)
 {
   float *pfVar1;
   longlong lVar2;
-  vec4_t *pvVar3;
-  float fVar4;
+  vec4_t *color;
+  float fVar3;
   undefined1 auStackY_98 [32];
   vec3_t local_68;
   float local_5c;
@@ -2653,7 +2656,7 @@ void __cdecl CG_DrawRadiantReflectionVolumes(void)
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
   pfVar1 = s_radiantReflectionVolumes[0].reflectionProbeInstance.volumeObb.halfSize.v + 2;
   lVar2 = 0x80;
-  fVar4 = 0.0;
+  fVar3 = 0.0;
   do {
     if (*(char *)(pfVar1 + -0x2a) != '\0') {
       local_58 = pfVar1[-1];
@@ -2664,14 +2667,14 @@ void __cdecl CG_DrawRadiantReflectionVolumes(void)
       local_50._24_8_ = *(undefined8 *)(pfVar1 + -5);
       local_50._32_4_ = pfVar1[-3];
       local_54 = *pfVar1;
-      pvVar3 = &colorRed;
+      color = &colorRed;
       if (*(char *)((longlong)pfVar1 + -0xa7) == '\0') {
-        pvVar3 = &colorWhite;
+        color = &colorWhite;
       }
-      local_68.v[0] = fVar4;
-      local_68.v[1] = fVar4;
-      local_68.v[2] = fVar4;
-      CG_DebugBoxOriented((vec3_t *)(pfVar1 + -0xe),(Bounds *)&local_68._s_1,&local_50,pvVar3,1,0);
+      local_68.v[0] = fVar3;
+      local_68.v[1] = fVar3;
+      local_68.v[2] = fVar3;
+      CG_DebugBoxOriented((vec3_t *)(pfVar1 + -0xe),(Bounds *)&local_68._s_1,&local_50,color,1,0);
       R_AddReflectionProbeInstanceToScene((GfxReflectionProbeInstance *)(pfVar1 + -0x18));
     }
     pfVar1 = pfVar1 + 0x36;
@@ -2709,45 +2712,45 @@ void __cdecl CG_DrawRadiantReflectionVolumes(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ProcessVolumetricCommand(RadiantCommandData *param_1)
+void __cdecl CG_ProcessVolumetricCommand(RadiantCommandData *commandData)
 
 {
   RadiantCommandType RVar1;
-  SpawnVar *pSVar2;
-  bool bVar3;
-  LocalClientNum_t LVar4;
-  cg_t *pcVar5;
-  char *pcVar6;
-  RadiantRemoteVolumetric *pRVar7;
-  uint uVar8;
+  SpawnVar *spawnVar;
+  bool bVar2;
+  LocalClientNum_t localClientNum;
+  cg_t *pcVar3;
+  char *pcVar4;
+  RadiantRemoteVolumetric *pRVar5;
+  uint uVar6;
   
-  LVar4 = ClStatic::GetFirstActiveGameLocalClient(&cls);
-  bVar3 = CL_IsLocalClientConnectedToAnyServer(LVar4);
-  if ((bVar3) && (pcVar5 = CG_GetLocalClientGlobals(LVar4), pcVar5 != (cg_t *)0x0)) {
-    pSVar2 = param_1->spawnVar;
-    RVar1 = param_1->radiantCommand->type;
+  localClientNum = ClStatic::GetFirstActiveGameLocalClient(&cls);
+  bVar2 = CL_IsLocalClientConnectedToAnyServer(localClientNum);
+  if ((bVar2) && (pcVar3 = CG_GetLocalClientGlobals(localClientNum), pcVar3 != (cg_t *)0x0)) {
+    spawnVar = commandData->spawnVar;
+    RVar1 = commandData->radiantCommand->type;
     if (RVar1 == RADIANT_COMMAND_VOLUMETRIC_REGISTER) {
-      pcVar6 = GetPairValue(pSVar2,"livePath");
-      if (pcVar6 == (char *)0x0) {
+      pcVar4 = GetPairValue(spawnVar,"livePath");
+      if (pcVar4 == (char *)0x0) {
         Com_PrintWarning(0xe,"Radiant Live: Volumetric select command has no livePath KVP.\n");
       }
       else {
-        pRVar7 = CG_FindRadiantVolumetric(pcVar6);
-        if (pRVar7 == (RadiantRemoteVolumetric *)0x0) {
-          uVar8 = 0;
-          pRVar7 = s_radiantVolumetrics;
+        pRVar5 = CG_FindRadiantVolumetric(pcVar4);
+        if (pRVar5 == (RadiantRemoteVolumetric *)0x0) {
+          uVar6 = 0;
+          pRVar5 = s_radiantVolumetrics;
           do {
-            if (pRVar7->active == false) {
-              memset(&pRVar7->selected,0,0x14f);
-              pRVar7->active = true;
-              Core_strcpy(pRVar7->livePath,0x40,pcVar6);
-              CG_ShowWorldVolumetric(pcVar6,false);
-              CG_ProcessVolumetricUpdateCommand(pSVar2);
+            if (pRVar5->active == false) {
+              memset(&pRVar5->selected,0,0x14f);
+              pRVar5->active = true;
+              Core_strcpy(pRVar5->livePath,0x40,pcVar4);
+              CG_ShowWorldVolumetric(pcVar4,false);
+              CG_ProcessVolumetricUpdateCommand(spawnVar);
               return;
             }
-            uVar8 = uVar8 + 1;
-            pRVar7 = pRVar7 + 1;
-          } while (uVar8 < 0x80);
+            uVar6 = uVar6 + 1;
+            pRVar5 = pRVar5 + 1;
+          } while (uVar6 < 0x80);
           Com_PrintWarning(0xe,
                            "Radiant Live: Too many selected volumetric entities (max is %i), %s will not be tracked.\n"
                           );
@@ -2755,58 +2758,58 @@ void __cdecl CG_ProcessVolumetricCommand(RadiantCommandData *param_1)
       }
     }
     else if (RVar1 == RADIANT_COMMAND_VOLUMETRIC_UNREGISTER) {
-      pcVar6 = GetPairValue(pSVar2,"livePath");
-      if (pcVar6 == (char *)0x0) {
-        pRVar7 = s_radiantVolumetrics;
+      pcVar4 = GetPairValue(spawnVar,"livePath");
+      if (pcVar4 == (char *)0x0) {
+        pRVar5 = s_radiantVolumetrics;
         do {
-          if (pRVar7->active != false) {
-            CG_FreeRadiantVolumetric(pRVar7);
-            CG_ShowWorldVolumetric(pRVar7->livePath,true);
+          if (pRVar5->active != false) {
+            CG_FreeRadiantVolumetric(pRVar5);
+            CG_ShowWorldVolumetric(pRVar5->livePath,true);
           }
-          pRVar7 = pRVar7 + 1;
-        } while (pRVar7 != (RadiantRemoteVolumetric *)s_radiantReflectionVolumes);
+          pRVar5 = pRVar5 + 1;
+        } while (pRVar5 != (RadiantRemoteVolumetric *)s_radiantReflectionVolumes);
         return;
       }
-      pRVar7 = CG_FindRadiantVolumetric(pcVar6);
-      if (pRVar7 != (RadiantRemoteVolumetric *)0x0) {
-        CG_FreeRadiantVolumetric(pRVar7);
-        CG_ShowWorldVolumetric(pcVar6,true);
+      pRVar5 = CG_FindRadiantVolumetric(pcVar4);
+      if (pRVar5 != (RadiantRemoteVolumetric *)0x0) {
+        CG_FreeRadiantVolumetric(pRVar5);
+        CG_ShowWorldVolumetric(pcVar4,true);
         return;
       }
     }
     else {
       if (RVar1 == RADIANT_COMMAND_VOLUMETRIC_UPDATE) {
-        CG_ProcessVolumetricUpdateCommand(pSVar2);
+        CG_ProcessVolumetricUpdateCommand(spawnVar);
         return;
       }
       if (RVar1 == RADIANT_COMMAND_VOLUMETRIC_DELETE) {
-        pcVar6 = GetPairValue(pSVar2,"livePath");
-        if (pcVar6 != (char *)0x0) {
-          pRVar7 = CG_FindRadiantVolumetric(pcVar6);
-          if (pRVar7 != (RadiantRemoteVolumetric *)0x0) {
-            CG_FreeRadiantVolumetric(pRVar7);
+        pcVar4 = GetPairValue(spawnVar,"livePath");
+        if (pcVar4 != (char *)0x0) {
+          pRVar5 = CG_FindRadiantVolumetric(pcVar4);
+          if (pRVar5 != (RadiantRemoteVolumetric *)0x0) {
+            CG_FreeRadiantVolumetric(pRVar5);
           }
-          CG_ShowWorldVolumetric(pcVar6,false);
+          CG_ShowWorldVolumetric(pcVar4,false);
           return;
         }
       }
       else if (RVar1 == RADIANT_COMMAND_VOLUMETRIC_SET_SELECTION) {
-        pRVar7 = s_radiantVolumetrics;
+        pRVar5 = s_radiantVolumetrics;
         do {
-          pRVar7->selected = false;
-          pRVar7 = pRVar7 + 1;
-        } while (pRVar7 < s_radiantReflectionVolumes);
-        pcVar6 = va("livePath%d");
-        pcVar6 = GetPairValue(pSVar2,pcVar6);
-        if (pcVar6 != (char *)0x0) {
+          pRVar5->selected = false;
+          pRVar5 = pRVar5 + 1;
+        } while (pRVar5 < s_radiantReflectionVolumes);
+        pcVar4 = va("livePath%d");
+        pcVar4 = GetPairValue(spawnVar,pcVar4);
+        if (pcVar4 != (char *)0x0) {
           do {
-            pRVar7 = CG_FindRadiantVolumetric(pcVar6);
-            if (pRVar7 != (RadiantRemoteVolumetric *)0x0) {
-              pRVar7->selected = true;
+            pRVar5 = CG_FindRadiantVolumetric(pcVar4);
+            if (pRVar5 != (RadiantRemoteVolumetric *)0x0) {
+              pRVar5->selected = true;
             }
-            pcVar6 = va("livePath%d");
-            pcVar6 = GetPairValue(pSVar2,pcVar6);
-          } while (pcVar6 != (char *)0x0);
+            pcVar4 = va("livePath%d");
+            pcVar4 = GetPairValue(spawnVar,pcVar4);
+          } while (pcVar4 != (char *)0x0);
           return;
         }
       }
@@ -2821,7 +2824,7 @@ void __cdecl CG_ProcessVolumetricCommand(RadiantCommandData *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ParseRadiantSpawnVars(char *param_1,SpawnVar *param_2)
+void __cdecl ParseRadiantSpawnVars(char *command,SpawnVar *spawnVar)
 
 {
   longlong lVar1;
@@ -2836,10 +2839,10 @@ void __cdecl ParseRadiantSpawnVars(char *param_1,SpawnVar *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_8a8;
-  param_2->numSpawnVars = 0;
-  param_2->numSpawnVarChars = 0;
-  param_2->spawnVarsValid = false;
-  local_858[0] = param_1;
+  spawnVar->numSpawnVars = 0;
+  spawnVar->numSpawnVarChars = 0;
+  spawnVar->spawnVarsValid = false;
+  local_858[0] = command;
   pcVar2 = Com_Parse(local_858);
   Core_strcpy(local_848,0x400,pcVar2);
   if (local_848[0] != '{') {
@@ -2852,7 +2855,7 @@ void __cdecl ParseRadiantSpawnVars(char *param_1,SpawnVar *param_2)
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14401cec0);
     }
     if (local_448[0] == '}') {
-      param_2->spawnVarsValid = true;
+      spawnVar->spawnVarsValid = true;
       return;
     }
     I_strlwr(local_448);
@@ -2864,7 +2867,7 @@ void __cdecl ParseRadiantSpawnVars(char *param_1,SpawnVar *param_2)
     if (local_848[0] == '}') {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14401cf10);
     }
-    if (param_2->numSpawnVars == 0x40) {
+    if (spawnVar->numSpawnVars == 0x40) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14401cf60);
     }
     lVar1 = -1;
@@ -2872,36 +2875,36 @@ void __cdecl ParseRadiantSpawnVars(char *param_1,SpawnVar *param_2)
       lVar5 = lVar1;
       lVar1 = lVar5 + 1;
     } while (local_448[lVar5 + 1] != '\0');
-    iVar3 = param_2->numSpawnVarChars;
+    iVar3 = spawnVar->numSpawnVarChars;
     if (0x2000 < (ulonglong)((longlong)iVar3 + 1 + lVar5 + 1)) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14401ce18);
-      iVar3 = param_2->numSpawnVarChars;
+      iVar3 = spawnVar->numSpawnVarChars;
     }
     uVar4 = lVar5 + 2;
-    memcpy(param_2->spawnVarChars + iVar3,local_448,uVar4);
+    memcpy(spawnVar->spawnVarChars + iVar3,local_448,uVar4);
     if ((0x7fffffffffffffff < uVar4) || (0xffffffff < lVar5 + 0x80000002U)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    param_2->numSpawnVarChars = param_2->numSpawnVarChars + (int)uVar4;
-    param_2->spawnVars[param_2->numSpawnVars][0] = param_2->spawnVarChars + iVar3;
+    spawnVar->numSpawnVarChars = spawnVar->numSpawnVarChars + (int)uVar4;
+    spawnVar->spawnVars[spawnVar->numSpawnVars][0] = spawnVar->spawnVarChars + iVar3;
     lVar1 = -1;
     do {
       lVar5 = lVar1;
       lVar1 = lVar5 + 1;
     } while (local_848[lVar5 + 1] != '\0');
-    iVar3 = param_2->numSpawnVarChars;
+    iVar3 = spawnVar->numSpawnVarChars;
     if (0x2000 < (ulonglong)((longlong)iVar3 + 1 + lVar5 + 1)) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14401ce18);
-      iVar3 = param_2->numSpawnVarChars;
+      iVar3 = spawnVar->numSpawnVarChars;
     }
     uVar4 = lVar5 + 2;
-    memcpy(param_2->spawnVarChars + iVar3,local_848,uVar4);
+    memcpy(spawnVar->spawnVarChars + iVar3,local_848,uVar4);
     if ((0x7fffffffffffffff < uVar4) || (0xffffffff < lVar5 + 0x80000002U)) break;
-    param_2->numSpawnVarChars = param_2->numSpawnVarChars + (int)uVar4;
-    param_2->spawnVars[param_2->numSpawnVars][1] = param_2->spawnVarChars + iVar3;
-    param_2->numSpawnVars = param_2->numSpawnVars + 1;
+    spawnVar->numSpawnVarChars = spawnVar->numSpawnVarChars + (int)uVar4;
+    spawnVar->spawnVars[spawnVar->numSpawnVars][1] = spawnVar->spawnVarChars + iVar3;
+    spawnVar->numSpawnVars = spawnVar->numSpawnVars + 1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -2915,7 +2918,7 @@ void __cdecl ParseRadiantSpawnVars(char *param_1,SpawnVar *param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_ProcessRadiantCmd(RadiantCommand *param_1)
+void __cdecl CG_ProcessRadiantCmd(RadiantCommand *command)
 
 {
   uint uVar1;
@@ -2928,24 +2931,24 @@ void __cdecl CG_ProcessRadiantCmd(RadiantCommand *param_1)
   
   local_10 = 0x1413f8ca5;
   local_18 = __security_cookie ^ (ulonglong)auStackY_2468;
-  if (s_isCommandBinary[(int)param_1->type] == false) {
+  if (s_isCommandBinary[(int)command->type] == false) {
     Com_BeginParseSession("RadiantCmd");
-    ParseRadiantSpawnVars(param_1->command,&local_2428);
+    ParseRadiantSpawnVars(command->command,&local_2428);
     Com_EndParseSession();
   }
-  else if (param_1->command[1] == '{') {
-    uVar1 = *(uint *)(param_1->command + 2);
+  else if (command->command[1] == '{') {
+    uVar1 = *(uint *)(command->command + 2);
     _Dst = operator_new__((ulonglong)uVar1);
-    memcpy(_Dst,param_1->command + 6,(ulonglong)uVar1);
-    if (param_1->command[(ulonglong)uVar1 + 6] != '}') {
+    memcpy(_Dst,command->command + 6,(ulonglong)uVar1);
+    if (command->command[(ulonglong)uVar1 + 6] != '}') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote.cpp",0x7c0,
                          ASSERT_TYPE_ASSERT,"(*curr == \'}\')","%s");
     }
   }
   local_2438.spawnVar = &local_2428;
-  local_2438.radiantCommand = param_1;
-  (*g_radiantCommandTable[(int)param_1->type])(&local_2438);
+  local_2438.radiantCommand = command;
+  (*g_radiantCommandTable[(int)command->type])(&local_2438);
   return;
 }
 
@@ -2964,7 +2967,7 @@ void __cdecl CG_ProcessRadiantCmd(RadiantCommand *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl CG_ProcessRadiantCmds(RadiantLiveGameMode param_1)
+void __cdecl CG_ProcessRadiantCmds(RadiantLiveGameMode inMode)
 
 {
   uint uVar1;
@@ -3067,7 +3070,7 @@ void __cdecl CG_ProcessRadiantCmds(RadiantLiveGameMode param_1)
     if (cgRadiantLiveProcessStatus != 0) {
       Stream_ImageRecord_Disable("radiant_live");
       if ((((cgRadiantLiveProcessStatus & 1) != 0) && ((cgRadiantLiveStatus & 0x400) != 0)) &&
-         (param_1 == RADIANT_GAMEMODE_SP)) {
+         (inMode == RADIANT_GAMEMODE_SP)) {
         Dvar_SetIntByName("LTNQQOMQSO",2);
       }
       if ((cgRadiantLiveProcessStatus & 2) != 0) {
@@ -3090,7 +3093,7 @@ void __cdecl CG_ProcessRadiantCmds(RadiantLiveGameMode param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_ProcessRadiantCmd(RadiantCommand *param_1)
+void __cdecl G_ProcessRadiantCmd(RadiantCommand *command)
 
 {
   undefined1 auStackY_2478 [32];
@@ -3102,23 +3105,23 @@ void __cdecl G_ProcessRadiantCmd(RadiantCommand *param_1)
   uStack_10 = 0x1413fba10;
   local_18 = __security_cookie ^ (ulonglong)auStackY_2478;
   Com_BeginParseSession("G_ProcessRadiantCmd");
-  ParseRadiantSpawnVars(param_1->command,&local_2428);
+  ParseRadiantSpawnVars(command->command,&local_2428);
   Com_EndParseSession();
   local_2438.spawnVar = &local_2428;
-  local_2438.radiantCommand = param_1;
-  if (RADIANT_COMMAND_DECAL_VOLUME_SET_SELECTION < param_1->type) {
+  local_2438.radiantCommand = command;
+  if (RADIANT_COMMAND_DECAL_VOLUME_SET_SELECTION < command->type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote.cpp",0x832,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( command->type ) < (unsigned)( RADIANT_COMMAND_COUNT )",
                        "command->type doesn\'t index RADIANT_COMMAND_COUNT\n\t%i not in [0, %i)");
   }
-  if (g_radiantCommandTable[(int)param_1->type] == (_func___cdecl_void_RadiantCommandData *)0x0) {
+  if (g_radiantCommandTable[(int)command->type] == (_func___cdecl_void_RadiantCommandData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\radiant_remote.cpp",0x833,
                        ASSERT_TYPE_ASSERT,"(g_radiantCommandTable[command->type])","%s");
   }
-  (*g_radiantCommandTable[(int)param_1->type])(&local_2438);
+  (*g_radiantCommandTable[(int)command->type])(&local_2438);
   return;
 }
 
@@ -3146,7 +3149,7 @@ void __cdecl G_ProcessRadiantCmd(RadiantCommand *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_ProcessRadiantCmds(RadiantLiveGameMode param_1)
+void __cdecl G_ProcessRadiantCmds(RadiantLiveGameMode inMode)
 
 {
   int *piVar1;
@@ -3207,7 +3210,7 @@ void __cdecl G_ProcessRadiantCmds(RadiantLiveGameMode param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl CG_AddRadiantCmd(char *param_1)
+bool __cdecl CG_AddRadiantCmd(char *command)
 
 {
   char cVar1;
@@ -3230,8 +3233,8 @@ bool __cdecl CG_AddRadiantCmd(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_268;
-  sscanf(param_1 + 6,"%d");
-  pcVar5 = I_stristr(param_1 + 6," ");
+  sscanf(command + 6,"%d");
+  pcVar5 = I_stristr(command + 6," ");
   pcVar5 = pcVar5 + 1;
   if (local_224 == 4) {
     if ((clientUIActives[0].connectionState == CA_ACTIVE) &&
@@ -3392,13 +3395,13 @@ void __cdecl R_DrawRadiantLiveConnectionStatus(void)
   float fVar3;
   undefined1 auVar4 [64];
   float fVar5;
+  float t0;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
+  float t1;
   undefined1 auStackY_118 [32];
   undefined8 local_d8;
   undefined8 uStack_d0;
@@ -3410,8 +3413,8 @@ void __cdecl R_DrawRadiantLiveConnectionStatus(void)
   if (((byte)cgRadiantLiveStatus & 0x3f) != 0) {
     fVar3 = 100.0;
     auVar4 = ZEXT464(0x42700000);
-    fVar8 = 0.25;
-    fVar12 = 1.0;
+    fVar7 = 0.25;
+    t1 = 1.0;
     auVar2 = ZEXT1664(auVar4._0_16_);
     local_d8 = (vec2_t)0x4270000042200000;
     uStack_d0 = 0x4270000042d00000;
@@ -3419,105 +3422,102 @@ void __cdecl R_DrawRadiantLiveConnectionStatus(void)
     uStack_c0 = 0x42f8000042200000;
     R_AddCmdDrawQuadPicST
               ((vec2_t *)&local_d8,0.0,0.0,0.25,1.0,&color,rgp.radiantLiveDebugConnectionMaterial);
-    fVar6 = 0.5;
-    fVar9 = 0.375;
+    t0 = 0.5;
+    fVar8 = 0.375;
     if (((byte)cgRadiantLiveStatus & 1) != 0) {
       local_d8 = (vec2_t)0x4270000042c80000;
       uStack_d0 = 0x4270000042e80000;
       uStack_c8 = 0x4298000042e80000;
       uStack_c0 = 0x4298000042c80000;
       R_AddCmdDrawQuadPicST
-                ((vec2_t *)&local_d8,fVar8,0.0,0.375,0.5,&color,
+                ((vec2_t *)&local_d8,fVar7,0.0,0.375,0.5,&color,
                  rgp.radiantLiveDebugConnectionMaterial);
       auVar2 = ZEXT464(0x42980000);
     }
     fVar5 = 16.0;
-    fVar11 = 124.0;
+    fVar10 = 124.0;
     if (((byte)cgRadiantLiveStatus & 2) != 0) {
-      fVar7 = 116.0;
+      fVar6 = 116.0;
       local_d8._4_4_ = auVar2._0_4_;
-      fVar10 = (float)local_d8._4_4_ + 16.0;
-      auVar2 = ZEXT464((uint)fVar10);
+      fVar9 = (float)local_d8._4_4_ + 16.0;
+      auVar2 = ZEXT464((uint)fVar9);
       local_d8._0_4_ = fVar3;
       uStack_d0 = CONCAT44(local_d8._4_4_,0x42e80000);
-      uStack_c8 = CONCAT44(fVar10,0x42e80000);
-      uStack_c0 = CONCAT44(fVar10,fVar3);
+      uStack_c8 = CONCAT44(fVar9,0x42e80000);
+      uStack_c0 = CONCAT44(fVar9,fVar3);
       R_AddCmdDrawQuadPicST
-                ((vec2_t *)&local_d8,fVar8,fVar6,fVar9,fVar12,&color,
-                 rgp.radiantLiveDebugConnectionMaterial);
-      if (fVar11 <= auVar2._0_4_) {
+                ((vec2_t *)&local_d8,fVar7,t0,fVar8,t1,&color,rgp.radiantLiveDebugConnectionMaterial
+                );
+      if (fVar10 <= auVar2._0_4_) {
         auVar2 = ZEXT1664(auVar4._0_16_);
-        fVar3 = fVar7;
+        fVar3 = fVar6;
       }
     }
     if (((byte)cgRadiantLiveStatus & 4) != 0) {
       local_d8._4_4_ = auVar2._0_4_;
-      fVar8 = fVar3 + fVar5;
-      fVar10 = (float)local_d8._4_4_ + fVar5;
-      auVar2 = ZEXT464((uint)fVar10);
+      fVar7 = fVar3 + fVar5;
+      fVar9 = (float)local_d8._4_4_ + fVar5;
+      auVar2 = ZEXT464((uint)fVar9);
       local_d8._0_4_ = fVar3;
-      uStack_d0 = CONCAT44(local_d8._4_4_,fVar8);
-      uStack_c8 = CONCAT44(fVar10,fVar8);
-      uStack_c0 = CONCAT44(fVar10,fVar3);
+      uStack_d0 = CONCAT44(local_d8._4_4_,fVar7);
+      uStack_c8 = CONCAT44(fVar9,fVar7);
+      uStack_c0 = CONCAT44(fVar9,fVar3);
       R_AddCmdDrawQuadPicST
-                ((vec2_t *)&local_d8,fVar9,0.0,fVar6,fVar6,&color,
-                 rgp.radiantLiveDebugConnectionMaterial);
-      if (fVar11 <= auVar2._0_4_) {
+                ((vec2_t *)&local_d8,fVar8,0.0,t0,t0,&color,rgp.radiantLiveDebugConnectionMaterial);
+      if (fVar10 <= auVar2._0_4_) {
         auVar2 = ZEXT1664(auVar4._0_16_);
-        fVar3 = fVar8;
+        fVar3 = fVar7;
       }
     }
     if (((byte)cgRadiantLiveStatus & 8) != 0) {
       local_d8._4_4_ = auVar2._0_4_;
+      fVar7 = fVar3 + fVar5;
+      fVar9 = (float)local_d8._4_4_ + fVar5;
+      auVar2 = ZEXT464((uint)fVar9);
+      local_d8._0_4_ = fVar3;
+      uStack_d0 = CONCAT44(local_d8._4_4_,fVar7);
+      uStack_c8 = CONCAT44(fVar9,fVar7);
+      uStack_c0 = CONCAT44(fVar9,fVar3);
+      R_AddCmdDrawQuadPicST
+                ((vec2_t *)&local_d8,fVar8,t0,t0,t1,&color,rgp.radiantLiveDebugConnectionMaterial);
+      if (fVar10 <= auVar2._0_4_) {
+        auVar2 = ZEXT1664(auVar4._0_16_);
+        fVar3 = fVar7;
+      }
+    }
+    fVar7 = 0.625;
+    if (((byte)cgRadiantLiveStatus & 0x10) != 0) {
+      local_d8._4_4_ = auVar2._0_4_;
       fVar8 = fVar3 + fVar5;
-      fVar10 = (float)local_d8._4_4_ + fVar5;
-      auVar2 = ZEXT464((uint)fVar10);
+      fVar9 = (float)local_d8._4_4_ + fVar5;
+      auVar2 = ZEXT464((uint)fVar9);
       local_d8._0_4_ = fVar3;
       uStack_d0 = CONCAT44(local_d8._4_4_,fVar8);
-      uStack_c8 = CONCAT44(fVar10,fVar8);
-      uStack_c0 = CONCAT44(fVar10,fVar3);
+      uStack_c8 = CONCAT44(fVar9,fVar8);
+      uStack_c0 = CONCAT44(fVar9,fVar3);
       R_AddCmdDrawQuadPicST
-                ((vec2_t *)&local_d8,fVar9,fVar6,fVar6,fVar12,&color,
-                 rgp.radiantLiveDebugConnectionMaterial);
-      if (fVar11 <= auVar2._0_4_) {
+                ((vec2_t *)&local_d8,t0,t0,0.625,t1,&color,rgp.radiantLiveDebugConnectionMaterial);
+      if (fVar10 <= auVar2._0_4_) {
         auVar2 = ZEXT1664(auVar4._0_16_);
         fVar3 = fVar8;
       }
     }
-    fVar8 = 0.625;
-    if (((byte)cgRadiantLiveStatus & 0x10) != 0) {
-      local_d8._4_4_ = auVar2._0_4_;
-      fVar9 = fVar3 + fVar5;
-      fVar10 = (float)local_d8._4_4_ + fVar5;
-      auVar2 = ZEXT464((uint)fVar10);
-      local_d8._0_4_ = fVar3;
-      uStack_d0 = CONCAT44(local_d8._4_4_,fVar9);
-      uStack_c8 = CONCAT44(fVar10,fVar9);
-      uStack_c0 = CONCAT44(fVar10,fVar3);
-      R_AddCmdDrawQuadPicST
-                ((vec2_t *)&local_d8,fVar6,fVar6,0.625,fVar12,&color,
-                 rgp.radiantLiveDebugConnectionMaterial);
-      if (fVar11 <= auVar2._0_4_) {
-        auVar2 = ZEXT1664(auVar4._0_16_);
-        fVar3 = fVar9;
-      }
-    }
-    fVar9 = 0.75;
+    fVar8 = 0.75;
     if (((byte)cgRadiantLiveStatus & 0x20) != 0) {
       local_d8._4_4_ = auVar2._0_4_;
-      fVar10 = fVar3 + fVar5;
-      fVar7 = (float)local_d8._4_4_ + fVar5;
-      auVar2 = ZEXT464((uint)fVar7);
+      fVar9 = fVar3 + fVar5;
+      fVar6 = (float)local_d8._4_4_ + fVar5;
+      auVar2 = ZEXT464((uint)fVar6);
       local_d8._0_4_ = fVar3;
-      uStack_d0 = CONCAT44(local_d8._4_4_,fVar10);
-      uStack_c8 = CONCAT44(fVar7,fVar10);
-      uStack_c0 = CONCAT44(fVar7,fVar3);
+      uStack_d0 = CONCAT44(local_d8._4_4_,fVar9);
+      uStack_c8 = CONCAT44(fVar6,fVar9);
+      uStack_c0 = CONCAT44(fVar6,fVar3);
       R_AddCmdDrawQuadPicST
-                ((vec2_t *)&local_d8,0.75,0.0,0.875,fVar6,&color,
-                 rgp.radiantLiveDebugConnectionMaterial);
-      if (fVar11 <= auVar2._0_4_) {
+                ((vec2_t *)&local_d8,0.75,0.0,0.875,t0,&color,rgp.radiantLiveDebugConnectionMaterial
+                );
+      if (fVar10 <= auVar2._0_4_) {
         auVar2 = ZEXT1664(auVar4._0_16_);
-        fVar3 = fVar10;
+        fVar3 = fVar9;
       }
     }
     if ((cgRadiantLiveFlowing == false) && (uVar1 = Sys_GetTimeAsSeconds(), ((byte)uVar1 & 3) < 3))
@@ -3528,8 +3528,8 @@ void __cdecl R_DrawRadiantLiveConnectionStatus(void)
       uStack_c8 = CONCAT44((float)local_d8._4_4_ + fVar5,fVar3 + fVar5);
       uStack_c0 = CONCAT44((float)local_d8._4_4_ + fVar5,fVar3);
       R_AddCmdDrawQuadPicST
-                ((vec2_t *)&local_d8,fVar8,fVar6,fVar9,fVar12,&color,
-                 rgp.radiantLiveDebugConnectionMaterial);
+                ((vec2_t *)&local_d8,fVar7,t0,fVar8,t1,&color,rgp.radiantLiveDebugConnectionMaterial
+                );
     }
   }
   return;

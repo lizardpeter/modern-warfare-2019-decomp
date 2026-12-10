@@ -20,7 +20,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ScriptableCL_InitClientModelData(LocalClientNum_t param_1)
+void __cdecl ScriptableCL_InitClientModelData(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -33,7 +33,7 @@ void __cdecl ScriptableCL_InitClientModelData(LocalClientNum_t param_1)
   uint *puVar8;
   
   auVar6 = ___xmm_000000ff000000ff000000ff000000ff;
-  puVar8 = s_availableIds[(int)param_1].m_ids + 8;
+  puVar8 = s_availableIds[(int)localClientNum].m_ids + 8;
   uVar7 = 8;
   do {
     auVar4 = vpshufd_avx(ZEXT416(uVar7 - 8),0);
@@ -68,7 +68,7 @@ void __cdecl ScriptableCL_InitClientModelData(LocalClientNum_t param_1)
     puVar8 = puVar8 + 0x10;
     uVar7 = uVar7 + 0x10;
   } while (uVar1 < 0x100);
-  s_availableIds[(int)param_1].m_count = 0x100;
+  s_availableIds[(int)localClientNum].m_count = 0x100;
   return;
 }
 
@@ -77,10 +77,10 @@ void __cdecl ScriptableCL_InitClientModelData(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ScriptableCl_ClientModelInstancesAvailable(LocalClientNum_t param_1)
+bool __cdecl ScriptableCl_ClientModelInstancesAvailable(LocalClientNum_t localClientNum)
 
 {
-  return s_availableIds[(int)param_1].m_count != 0;
+  return s_availableIds[(int)localClientNum].m_count != 0;
 }
 
 
@@ -104,20 +104,21 @@ bool __cdecl ScriptableCl_ClientModelInstancesAvailable(LocalClientNum_t param_1
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableCl_SetClientModelInstanceModels(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_SetClientModelInstanceModels(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  uint uVar4;
-  BgWeaponHandle BVar5;
-  uint uVar6;
-  ScriptableInstanceContextSecure *pSVar7;
-  BG_SpawnGroup_Loot_ItemDef *pBVar8;
-  Weapon *pWVar9;
+  uint clientModelIdx;
+  BgWeaponHandle handle;
+  uint colorValue;
+  ScriptableInstanceContextSecure *pSVar4;
+  BG_SpawnGroup_Loot_ItemDef *pBVar5;
+  Weapon *weapon;
   
-  bVar2 = ScriptableCl_IsInitialized(param_1);
+  bVar2 = ScriptableCl_IsInitialized(localClientNum);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
@@ -125,7 +126,7 @@ void __cdecl ScriptableCl_SetClientModelInstanceModels(LocalClientNum_t param_1,
                        "%s");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
@@ -135,14 +136,15 @@ void __cdecl ScriptableCl_SetClientModelInstanceModels(LocalClientNum_t param_1,
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = ScriptableCl_GetInstanceInUse(param_1,param_2);
+  bVar2 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
                        ,0x52,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  iVar3 = ScriptableCl_GetLinkTypeEquals(param_1,param_2,SCRIPTABLE_LINK_CLIENTMODEL);
+  iVar3 = ScriptableCl_GetLinkTypeEquals(localClientNum,scriptableIndex,SCRIPTABLE_LINK_CLIENTMODEL)
+  ;
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
@@ -150,42 +152,44 @@ void __cdecl ScriptableCl_SetClientModelInstanceModels(LocalClientNum_t param_1,
                        "(ScriptableCl_GetLinkTypeEquals( localClientNum, scriptableIndex, SCRIPTABLE_LINK_CLIENTMODEL ))"
                        ,"%s");
   }
-  uVar4 = ScriptableCl_GetLinkObject(param_1,param_2);
-  pSVar7 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-  if (pSVar7->dataType != SCRIPTABLE_DATA_TYPE_XMODEL) {
+  clientModelIdx = ScriptableCl_GetLinkObject(localClientNum,scriptableIndex);
+  pSVar4 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  if (pSVar4->dataType != SCRIPTABLE_DATA_TYPE_XMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
                        ,0x57,ASSERT_TYPE_ASSERT,"(context.dataType == SCRIPTABLE_DATA_TYPE_XMODEL)",
                        "%s\n\tComposite model not supported for SCRIPTABLE_LINK_CLIENTMODEL");
   }
-  if ((pSVar7->data).compositeModel == (XCompositeModelDef *)0x0) {
+  if ((pSVar4->data).compositeModel == (XCompositeModelDef *)0x0) {
 LAB_14144f73a:
-    CG_ClientModel_SetModel(param_1,uVar4,(XModel *)0x0);
+    CG_ClientModel_SetModel(localClientNum,clientModelIdx,(XModel *)0x0);
   }
   else {
-    pBVar8 = ScriptableCl_GetLootItemDef(param_1,param_2);
-    BVar5.m_mapEntryId = ScriptableCl_GetLootItemWeaponHandleValidated(param_1,param_2,true);
-    if (BVar5.m_mapEntryId == 0) {
-      if (pBVar8 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
-        bVar2 = ScriptableCl_IsLootWeapon(param_1,param_2);
+    pBVar5 = ScriptableCl_GetLootItemDef(localClientNum,scriptableIndex);
+    handle.m_mapEntryId =
+         ScriptableCl_GetLootItemWeaponHandleValidated(localClientNum,scriptableIndex,true);
+    if (handle.m_mapEntryId == 0) {
+      if (pBVar5 != (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+        bVar2 = ScriptableCl_IsLootWeapon(localClientNum,scriptableIndex);
         if (bVar2) goto LAB_14144f73a;
       }
-      CG_ClientModel_SetModel(param_1,uVar4,(pSVar7->data).model);
+      CG_ClientModel_SetModel(localClientNum,clientModelIdx,(pSVar4->data).model);
     }
     else {
-      if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+      if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                            ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
       }
-      pWVar9 = BgWeaponMap::GetWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],BVar5);
-      CG_ClientModel_SetWeapon(param_1,uVar4,pWVar9);
+      weapon = BgWeaponMap::GetWeapon
+                         ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],handle);
+      CG_ClientModel_SetWeapon(localClientNum,clientModelIdx,weapon);
     }
     pdVar1 = DVARINT_scriptable_lootOutlineColor;
-    if (pBVar8 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+    if (pBVar5 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
       CG_ClientModel_SetHudOutline
-                (param_1,uVar4,pSVar7->hudOutlineActive,(uint)pSVar7->hudOutlineColor,
-                 pSVar7->hudOutlineFill);
+                (localClientNum,clientModelIdx,pSVar4->hudOutlineActive,
+                 (uint)pSVar4->hudOutlineColor,pSVar4->hudOutlineFill);
     }
     else {
       if (DVARINT_scriptable_lootOutlineColor == (dvar_t *)0x0) {
@@ -196,16 +200,17 @@ LAB_14144f73a:
       }
       Dvar_CheckFrontendServerThread(DVARINT_scriptable_lootOutlineColor);
       if ((pdVar1->current).integer == 0) {
-        uVar6 = 0xffffffff;
+        colorValue = 0xffffffff;
       }
       else if ((pdVar1->current).integer == 1) {
-        uVar6 = 1;
+        colorValue = 1;
       }
       else {
-        uVar6 = ScriptableCl_GetLootItemRarityColor(param_1,(uint)pBVar8->rarity);
+        colorValue = ScriptableCl_GetLootItemRarityColor(localClientNum,(uint)pBVar5->rarity);
       }
       CG_ClientModel_SetHudOutline_CustomColor
-                (param_1,uVar4,pSVar7->hudOutlineActive,uVar6,pSVar7->hudOutlineFill,'\x01','\x01');
+                (localClientNum,clientModelIdx,pSVar4->hudOutlineActive,colorValue,
+                 pSVar4->hudOutlineFill,'\x01','\x01');
     }
   }
   return;
@@ -236,27 +241,28 @@ LAB_14144f73a:
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl ScriptableCl_SpawnClientModelInstance(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_SpawnClientModelInstance(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
-  XAnim_s *pXVar1;
-  bool bVar2;
-  int iVar3;
-  ScriptableInstanceContextSecure *pSVar4;
-  longlong lVar5;
-  uint uVar6;
-  vec3_t *pvVar7;
+  XAnim_s *animations;
+  bool bVar1;
+  int iVar2;
+  ScriptableInstanceContextSecure *pSVar3;
+  longlong lVar4;
+  uint clientModelIdx;
+  vec3_t *pvVar5;
   vec3_t local_30 [2];
   
-  bVar2 = ScriptableCl_IsInitialized(param_1);
-  if (!bVar2) {
+  bVar1 = ScriptableCl_IsInitialized(localClientNum);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
                        ,0x96,ASSERT_TYPE_ASSERT,"(ScriptableCl_IsInitialized( localClientNum ))",
                        "%s");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
@@ -266,48 +272,49 @@ void __cdecl ScriptableCl_SpawnClientModelInstance(LocalClientNum_t param_1,uint
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = ScriptableCl_GetInstanceInUse(param_1,param_2);
-  if (!bVar2) {
+  bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
                        ,0x98,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  pSVar4 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-  if (pSVar4->def == (ScriptableDef *)0x0) {
+  pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  if (pSVar3->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
                        ,0x9c,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  iVar3 = ScriptableCl_IsLinked(param_1,param_2);
-  if (iVar3 != 0) {
+  iVar2 = ScriptableCl_IsLinked(localClientNum,scriptableIndex);
+  if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
                        ,0x9d,ASSERT_TYPE_ASSERT,
                        "(!ScriptableCl_IsLinked( localClientNum, scriptableIndex ))","%s");
   }
-  if (s_availableIds[(int)param_1].m_count == 0) {
+  if (s_availableIds[(int)localClientNum].m_count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
                        ,0x27,ASSERT_TYPE_ASSERT,"(m_count > 0)","%s");
   }
-  s_availableIds[(int)param_1].m_count = s_availableIds[(int)param_1].m_count - 1;
-  uVar6 = s_availableIds[(int)param_1].m_ids[s_availableIds[(int)param_1].m_count] +
-          (cm.mapEnts)->numClientModels;
-  pSVar4 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-  pXVar1 = pSVar4->def->animationTreeDef[0];
-  ScriptableInstanceContextSecure::GetOrigin(pSVar4,param_2,local_30);
+  s_availableIds[(int)localClientNum].m_count = s_availableIds[(int)localClientNum].m_count - 1;
+  clientModelIdx =
+       s_availableIds[(int)localClientNum].m_ids[s_availableIds[(int)localClientNum].m_count] +
+       (cm.mapEnts)->numClientModels;
+  pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  animations = pSVar3->def->animationTreeDef[0];
+  ScriptableInstanceContextSecure::GetOrigin(pSVar3,scriptableIndex,local_30);
   CG_ClientModel_ScriptableLink
-            (param_1,uVar6,local_30,&pSVar4->angles,(pSVar4->data).model,
-             pSVar4->def->animationTreeName,pXVar1,(XAnimParts *)0x0,(scr_anim_t)0x0);
-  ScriptableCl_SetLink(param_1,param_2,SCRIPTABLE_LINK_CLIENTMODEL,uVar6);
-  if (pSVar4->dataType == SCRIPTABLE_DATA_TYPE_XMODEL) {
-    ScriptableCl_SetClientModelInstanceModels(param_1,param_2);
+            (localClientNum,clientModelIdx,local_30,&pSVar3->angles,(pSVar3->data).model,
+             pSVar3->def->animationTreeName,animations,(XAnimParts *)0x0,(scr_anim_t)0x0);
+  ScriptableCl_SetLink(localClientNum,scriptableIndex,SCRIPTABLE_LINK_CLIENTMODEL,clientModelIdx);
+  if (pSVar3->dataType == SCRIPTABLE_DATA_TYPE_XMODEL) {
+    ScriptableCl_SetClientModelInstanceModels(localClientNum,scriptableIndex);
   }
-  pvVar7 = local_30;
-  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-    *(undefined1 *)pvVar7 = 0;
-    pvVar7 = (vec3_t *)((longlong)pvVar7 + 1);
+  pvVar5 = local_30;
+  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+    *(undefined1 *)pvVar5 = 0;
+    pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
   }
   return;
 }
@@ -337,16 +344,17 @@ void __cdecl ScriptableCl_SpawnClientModelInstance(LocalClientNum_t param_1,uint
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl ScriptableCl_DespawnClientModelInstance(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+ScriptableCl_DespawnClientModelInstance(LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   bool bVar1;
   ScriptableLinkType SVar2;
-  uint uVar3;
-  ScriptableInstanceContextSecure *pSVar4;
-  uint uVar5;
+  uint clientModelIdx;
+  ScriptableInstanceContextSecure *pSVar3;
+  uint uVar4;
   
-  bVar1 = ScriptableCl_IsInitialized(param_1);
+  bVar1 = ScriptableCl_IsInitialized(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
@@ -354,7 +362,7 @@ void __cdecl ScriptableCl_DespawnClientModelInstance(LocalClientNum_t param_1,ui
                        "%s");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.totalInstanceCount <= param_2) {
+  if (g_scriptableWorldCounts.totalInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
@@ -364,20 +372,20 @@ void __cdecl ScriptableCl_DespawnClientModelInstance(LocalClientNum_t param_1,ui
                        "scriptableIndex doesn\'t index ScriptableCommon_GetTotalInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = ScriptableCl_GetInstanceInUse(param_1,param_2);
+  bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
                        ,0xb8,ASSERT_TYPE_ASSERT,
                        "(ScriptableCl_GetInstanceInUse( localClientNum, scriptableIndex ))","%s");
   }
-  pSVar4 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
-  if (pSVar4->def == (ScriptableDef *)0x0) {
+  pSVar3 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
+  if (pSVar3->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
                        ,0xbc,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  SVar2 = ScriptableCl_GetLinkType(param_1,param_2);
+  SVar2 = ScriptableCl_GetLinkType(localClientNum,scriptableIndex);
   if (SVar2 != SCRIPTABLE_LINK_CLIENTMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
@@ -385,17 +393,17 @@ void __cdecl ScriptableCl_DespawnClientModelInstance(LocalClientNum_t param_1,ui
                        "(ScriptableCl_GetLinkType( localClientNum, scriptableIndex ) == SCRIPTABLE_LINK_CLIENTMODEL)"
                        ,"%s");
   }
-  uVar3 = ScriptableCl_GetLinkObject(param_1,param_2);
-  uVar5 = uVar3 - (cm.mapEnts)->numClientModels;
-  if (0xff < uVar5) {
+  clientModelIdx = ScriptableCl_GetLinkObject(localClientNum,scriptableIndex);
+  uVar4 = clientModelIdx - (cm.mapEnts)->numClientModels;
+  if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client_model.cpp"
                        ,0x2e,ASSERT_TYPE_ASSERT,"(id < CLIENT_MODEL_SCRIPTABLE_POOL_SIZE)","%s");
   }
-  s_availableIds[(int)param_1].m_ids[s_availableIds[(int)param_1].m_count] = uVar5;
-  s_availableIds[(int)param_1].m_count = s_availableIds[(int)param_1].m_count + 1;
-  CG_ClientModel_ScriptableUnlink(param_1,uVar3);
-  ScriptableCl_ClearLink(param_1,param_2);
+  s_availableIds[(int)localClientNum].m_ids[s_availableIds[(int)localClientNum].m_count] = uVar4;
+  s_availableIds[(int)localClientNum].m_count = s_availableIds[(int)localClientNum].m_count + 1;
+  CG_ClientModel_ScriptableUnlink(localClientNum,clientModelIdx);
+  ScriptableCl_ClearLink(localClientNum,scriptableIndex);
   return;
 }
 

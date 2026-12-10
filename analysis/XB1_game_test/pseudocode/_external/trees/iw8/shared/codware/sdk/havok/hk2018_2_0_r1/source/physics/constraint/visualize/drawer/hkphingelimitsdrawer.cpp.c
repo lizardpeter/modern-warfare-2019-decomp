@@ -10,8 +10,8 @@
 
 void __thiscall
 hkpHingeLimitsDrawer::drawConstraint
-          (hkpHingeLimitsDrawer *this,hkpHingeLimitsData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkpHingeLimitsDrawer *this,hkpHingeLimitsData *constraintData,hkTransformf *localToWorldA
+          ,hkTransformf *localToWorldB,hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   longlong *this_00;
@@ -38,16 +38,17 @@ hkpHingeLimitsDrawer::drawConstraint
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_c8._0_8_ = param_1;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->_padding_,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
+  local_c8._0_8_ = constraintData;
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->_padding_,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
   this_00 = &this->_padding_;
   hkVector4f::setTransformedPos
-            ((hkVector4f *)this_00,param_3,(hkVector4f *)(g_vectorfConstants + 5));
+            ((hkVector4f *)this_00,localToWorldB,(hkVector4f *)(g_vectorfConstants + 5));
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->_padding_,param_2,(hkVector4f *)(g_vectorfConstants + 5));
-  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,param_5,param_6);
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
+            ((hkVector4f *)&this->_padding_,localToWorldA,(hkVector4f *)(g_vectorfConstants + 5));
+  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,id,tag);
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
   uVar2 = local_c8._0_8_;
   hkVector4f::setRotatedDir
             ((hkVector4f *)&local_98,(hkMatrix3Impl<float> *)&this->_padding_,
@@ -55,7 +56,7 @@ hkpHingeLimitsDrawer::drawConstraint
   hkVector4f::setRotatedDir
             ((hkVector4f *)&local_88,(hkMatrix3Impl<float> *)&this->_padding_,
              (hkVector4f *)(uVar2 + 0x80));
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_d8,param_5,&this->_padding_);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_d8,id,&this->_padding_);
   fVar7 = *(float *)&this->_padding_ * *(float *)((longlong)&this->_padding_ + 4);
   fVar8 = 0.75;
   fVar11 = 0.5;
@@ -74,7 +75,7 @@ hkpHingeLimitsDrawer::drawConstraint
   fStack_b0 = auVar5._8_4_ * local_98.m128_f32[2] + *(float *)&this->_padding_;
   fStack_ac = auVar5._12_4_ * local_98.m128_f32[3] + *(float *)((longlong)&this->_padding_ + 4);
   hkColor::rgbFromFloats(0.0,0.5,1.0,1.0);
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_d8,param_5,local_b8);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_d8,id,local_b8);
   uVar2 = local_c8._0_8_;
   hkDisplaySemiCircle::setParameters
             (&this->m_angularLimit,
@@ -90,7 +91,7 @@ hkpHingeLimitsDrawer::drawConstraint
   }
   local_c8._8_4_ = 1;
   *(hkDisplaySemiCircle **)local_c8._0_8_ = &this->m_angularLimit;
-  (**(code **)(*(longlong *)param_4 + 0x100))(param_4,local_d8,param_5,local_c8);
+  (**(code **)(*(longlong *)displayHandler + 0x100))(displayHandler,local_d8,id,local_c8);
   phVar3 = hkMemHeapAllocator();
   local_c8._8_4_ = 0;
   if (-1 < (int)local_c8._12_4_) {
@@ -105,7 +106,7 @@ hkpHingeLimitsDrawer::drawConstraint
   local_c8._8_4_ = auVar5._8_4_ * local_88.m128_f32[2] + (float)unique0x0000d608;
   local_c8._12_4_ =
        auVar5._12_4_ * local_88.m128_f32[3] + (float)((ulonglong)unique0x0000d608 >> 0x20);
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_d8,param_5,local_b8);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_d8,id,local_b8);
   hkVector4f::setRotatedDir
             ((hkVector4f *)&local_a8,(hkMatrix3Impl<float> *)&this->_padding_,
              (hkVector4f *)(uVar2 + 0x50));
@@ -148,7 +149,7 @@ hkpHingeLimitsDrawer::drawConstraint
   local_c8._8_4_ = auVar5._8_4_ * local_a8.m128_f32[2] + (float)unique0x0000d608;
   local_c8._12_4_ =
        auVar5._12_4_ * local_a8.m128_f32[3] + (float)((ulonglong)unique0x0000d608 >> 0x20);
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_d8,param_5,local_b8);
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_d8,id,local_b8);
   return;
 }
 

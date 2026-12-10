@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -130,17 +130,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-VehicleCamera * __cdecl CG_VehicleCam_GetCamera(LocalClientNum_t param_1)
+VehicleCamera * __cdecl CG_VehicleCam_GetCamera(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return vehicleCameras + (int)param_1;
+  return vehicleCameras + (int)localClientNum;
 }
 
 
@@ -158,32 +158,32 @@ void __cdecl CG_VehicleCam_InitGlobals(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_VehicleCam_InitLocalClient(LocalClientNum_t param_1)
+void __cdecl CG_VehicleCam_InitLocalClient(LocalClientNum_t localClientNum)
 
 {
-  memset(vehicleCameras + (int)param_1,0,0x5c);
+  memset(vehicleCameras + (int)localClientNum,0,0x5c);
   return;
 }
 
 
 // 141D84A10  CG_VehicleCam_Archive  (cgame/cg_vehicle_camera.cpp:102)
 
-void __cdecl CG_VehicleCam_Archive(MemoryFile *param_1)
+void __cdecl CG_VehicleCam_Archive(MemoryFile *memFile)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
+  if (memFile->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18e,
                        ASSERT_TYPE_ASSERT,"(memFile->archiveProc)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x000141d84ae7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->archiveProc)(param_1,0xb8,vehicleCameras);
+  (*memFile->archiveProc)(memFile,0xb8,vehicleCameras);
   return;
 }
 
@@ -217,7 +217,7 @@ void __cdecl CG_VehicleCam_Archive(MemoryFile *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-bool __cdecl CG_VehicleCam_IsDriveCam(LocalClientNum_t param_1)
+bool __cdecl CG_VehicleCam_IsDriveCam(LocalClientNum_t localClientNum)
 
 {
   bool *pbVar1;
@@ -234,31 +234,31 @@ bool __cdecl CG_VehicleCam_IsDriveCam(LocalClientNum_t param_1)
   VehicleDef *pVVar11;
   int iVar12;
   
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  this = CgVehicleSystem::GetVehicleSystem(param_1);
-  bVar2 = vehicleCameras[(int)param_1].initialized;
-  pbVar1 = &vehicleCameras[(int)param_1].initialized;
+  this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  bVar2 = vehicleCameras[(int)localClientNum].initialized;
+  pbVar1 = &vehicleCameras[(int)localClientNum].initialized;
   *pbVar1 = false;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
   bVar4 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
           TestFlagInternal(&(pcVar7->predictedPlayerState).otherFlags,ACTIVE,1);
   if (((((bVar4) && ((pcVar7->predictedPlayerState).viewlocked == PLAYERVIEWLOCK_NONE)) &&
        (iVar12 = (pcVar7->predictedPlayerState).vehicleState.entity, iVar12 != 0x7ff)) &&
-      ((pcVar8 = CG_GetEntity(param_1,iVar12), (pcVar8->flags & 1) != 0 &&
+      ((pcVar8 = CG_GetEntity(localClientNum,iVar12), (pcVar8->flags & 1) != 0 &&
        (bVar4 = BG_IsVehicleEntity(&pcVar8->nextState), bVar4)))) &&
      (((pcVar8->pose).eType - 0xc & 0xfd) == 0)) {
     GVar5 = Com_GameMode_GetActiveGameMode();
-    if (((GVar5 == CP) && (-1 < (int)param_1)) &&
-       (((int)param_1 < CgVehicleSystem::ms_allocatedCount &&
-        (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] != (CgVehicleSystem *)0x0)))) {
-      pCVar9 = CgVehicleSystem::GetVehicleSystem(param_1);
+    if (((GVar5 == CP) && (-1 < (int)localClientNum)) &&
+       (((int)localClientNum < CgVehicleSystem::ms_allocatedCount &&
+        (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] != (CgVehicleSystem *)0x0)))) {
+      pCVar9 = CgVehicleSystem::GetVehicleSystem(localClientNum);
       pVVar10 = CgVehicleSystem::GetClient(pCVar9,pcVar8);
       if ((((pVVar10 != (VehicleClient *)0x0) &&
            (pVVar11 = CgVehicleSystem::GetClientDef(pVVar10), pVVar11->type == VEH_AIRCRAFT)) &&
@@ -271,7 +271,7 @@ LAB_141d85cfe:
   }
   else {
 LAB_141d85c37:
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
     bVar4 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
             TestFlagInternal(&(pcVar7->predictedPlayerState).otherFlags,ACTIVE,1);
     if (bVar4) {
@@ -283,14 +283,14 @@ LAB_141d85c37:
       else {
         iVar12 = (int)sVar3;
       }
-      pcVar8 = CG_GetEntity(param_1,iVar12);
+      pcVar8 = CG_GetEntity(localClientNum,iVar12);
       if (pcVar8 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",
                            0x395,ASSERT_TYPE_ASSERT,"(cent)","%s");
       }
       if (((pcVar8->flags & 1) != 0) && (bVar4 = BG_IsVehicleEntity(&pcVar8->nextState), bVar4)) {
-        pCVar9 = CgVehicleSystem::GetVehicleSystem(param_1);
+        pCVar9 = CgVehicleSystem::GetVehicleSystem(localClientNum);
         pVVar10 = CgVehicleSystem::GetClient(pCVar9,pcVar8);
         pVVar11 = CgVehicleSystem::GetClientDef(pVVar10);
         if (pVVar11->camRemoteDrive != 0) goto LAB_141d85cfe;
@@ -341,7 +341,7 @@ LAB_141d85d23:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_VehicleCam_SetClientViewAngles(cg_t *param_1,vec3_t *param_2)
+void __cdecl CG_VehicleCam_SetClientViewAngles(cg_t *cg,vec3_t *viewAngles)
 
 {
   float fVar1;
@@ -353,18 +353,18 @@ void __cdecl CG_VehicleCam_SetClientViewAngles(cg_t *param_1,vec3_t *param_2)
   ClActiveClient *pCVar7;
   uint uVar8;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cg == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"(cg)","%s");
   }
-  fVar1 = param_2->v[0];
-  fVar2 = (param_1->predictedPlayerState).delta_angles.v[0];
-  fVar3 = param_2->v[1];
-  fVar4 = (param_1->predictedPlayerState).delta_angles.v[1];
-  fVar5 = param_2->v[2];
-  fVar6 = (param_1->predictedPlayerState).delta_angles.v[2];
-  pCVar7 = ClActiveClient::GetClient(param_1->localClientNum);
+  fVar1 = viewAngles->v[0];
+  fVar2 = (cg->predictedPlayerState).delta_angles.v[0];
+  fVar3 = viewAngles->v[1];
+  fVar4 = (cg->predictedPlayerState).delta_angles.v[1];
+  fVar5 = viewAngles->v[2];
+  fVar6 = (cg->predictedPlayerState).delta_angles.v[2];
+  pCVar7 = ClActiveClient::GetClient(cg->localClientNum);
   if (pCVar7 == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0xe1,
@@ -423,35 +423,35 @@ void __cdecl CG_VehicleCam_SetClientViewAngles(cg_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl VehicleCam_UpdateModeParams(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl VehicleCam_UpdateModeParams(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   char cVar3;
   CgVehicleSystem *this;
-  VehicleClient *pVVar4;
-  VehicleDef *pVVar5;
+  VehicleClient *veh;
+  VehicleDef *pVVar4;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  this = CgVehicleSystem::GetVehicleSystem(param_1);
-  pVVar4 = CgVehicleSystem::GetClient(this,param_2);
-  pVVar5 = CgVehicleSystem::GetClientDef(pVVar4);
-  if (pVVar4 == (VehicleClient *)0x0) {
+  this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  veh = CgVehicleSystem::GetClient(this,cent);
+  pVVar4 = CgVehicleSystem::GetClientDef(veh);
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (pVVar5 == (VehicleDef *)0x0) {
+  if (pVVar4 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  cVar3 = (**(code **)(this->_padding_ + 0x1f0))(this,param_2);
+  cVar3 = (**(code **)(this->_padding_ + 0x1f0))(this,cent);
   pdVar1 = DVARVEC3_vehCam_angles;
   if (cVar3 == '\0') {
     if (DVARVEC3_vehCam_angles == (dvar_t *)0x0) {
@@ -531,21 +531,21 @@ void __cdecl VehicleCam_UpdateModeParams(LocalClientNum_t param_1,centity_t *par
     vehicleCameraModes[0].zOffsetMode = (pdVar1->current).unsignedInt;
   }
   else {
-    vehicleCameraModes[0].angles._4_4_ = pVVar5->vehCam_anglesYaw;
-    vehicleCameraModes[0].angles._0_4_ = pVVar5->vehCam_anglesPitch;
-    vehicleCameraModes[0].angles._8_4_ = pVVar5->vehCam_anglesRoll;
-    vehicleCameraModes[0].offset._4_4_ = pVVar5->vehCam_offsetY;
-    vehicleCameraModes[0].offset._0_4_ = pVVar5->vehCam_offsetX;
-    vehicleCameraModes[0].offset._8_4_ = pVVar5->vehCam_offsetZ;
-    vehicleCameraModes[0].radius = pVVar5->vehCam_radius;
-    vehicleCameraModes[0].speedInfluence = pVVar5->vehCam_speedInfluence;
-    vehicleCameraModes[0].pitchTurnRate = pVVar5->vehCam_pitchTurnRate;
-    vehicleCameraModes[0].pitchClamp = pVVar5->vehCam_pitchClamp;
-    vehicleCameraModes[0].yawTurnRate = pVVar5->vehCam_yawTurnRate;
-    vehicleCameraModes[0].yawClamp = pVVar5->vehCam_yawClamp;
-    vehicleCameraModes[0].zOffsetMode = pVVar5->vehCam_zOffsetMode;
+    vehicleCameraModes[0].angles._4_4_ = pVVar4->vehCam_anglesYaw;
+    vehicleCameraModes[0].angles._0_4_ = pVVar4->vehCam_anglesPitch;
+    vehicleCameraModes[0].angles._8_4_ = pVVar4->vehCam_anglesRoll;
+    vehicleCameraModes[0].offset._4_4_ = pVVar4->vehCam_offsetY;
+    vehicleCameraModes[0].offset._0_4_ = pVVar4->vehCam_offsetX;
+    vehicleCameraModes[0].offset._8_4_ = pVVar4->vehCam_offsetZ;
+    vehicleCameraModes[0].radius = pVVar4->vehCam_radius;
+    vehicleCameraModes[0].speedInfluence = pVVar4->vehCam_speedInfluence;
+    vehicleCameraModes[0].pitchTurnRate = pVVar4->vehCam_pitchTurnRate;
+    vehicleCameraModes[0].pitchClamp = pVVar4->vehCam_pitchClamp;
+    vehicleCameraModes[0].yawTurnRate = pVVar4->vehCam_yawTurnRate;
+    vehicleCameraModes[0].yawClamp = pVVar4->vehCam_yawClamp;
+    vehicleCameraModes[0].zOffsetMode = pVVar4->vehCam_zOffsetMode;
   }
-  cVar3 = (**(code **)(this->_padding_ + 0x1f0))(this,param_2);
+  cVar3 = (**(code **)(this->_padding_ + 0x1f0))(this,cent);
   pdVar1 = DVARVEC3_vehCam_angles3P;
   if (cVar3 == '\0') {
     if (DVARVEC3_vehCam_angles3P == (dvar_t *)0x0) {
@@ -625,19 +625,19 @@ void __cdecl VehicleCam_UpdateModeParams(LocalClientNum_t param_1,centity_t *par
     vehicleCameraModes[1].zOffsetMode = (pdVar1->current).unsignedInt;
   }
   else {
-    vehicleCameraModes[1].angles._4_4_ = pVVar5->vehCam_anglesYaw3P;
-    vehicleCameraModes[1].angles._0_4_ = pVVar5->vehCam_anglesPitch3P;
-    vehicleCameraModes[1].angles._8_4_ = pVVar5->vehCam_anglesRoll3P;
-    vehicleCameraModes[1].offset._4_4_ = pVVar5->vehCam_offsetY3P;
-    vehicleCameraModes[1].offset._0_4_ = pVVar5->vehCam_offsetX3P;
-    vehicleCameraModes[1].offset._8_4_ = pVVar5->vehCam_offsetZ3P;
-    vehicleCameraModes[1].radius = pVVar5->vehCam_radius3P;
-    vehicleCameraModes[1].speedInfluence = pVVar5->vehCam_speedInfluence3P;
-    vehicleCameraModes[1].pitchTurnRate = pVVar5->vehCam_pitchTurnRate3P;
-    vehicleCameraModes[1].pitchClamp = pVVar5->vehCam_pitchClamp3P;
-    vehicleCameraModes[1].yawTurnRate = pVVar5->vehCam_yawTurnRate3P;
-    vehicleCameraModes[1].yawClamp = pVVar5->vehCam_yawClamp3P;
-    vehicleCameraModes[1].zOffsetMode = pVVar5->vehCam_zOffsetMode3P;
+    vehicleCameraModes[1].angles._4_4_ = pVVar4->vehCam_anglesYaw3P;
+    vehicleCameraModes[1].angles._0_4_ = pVVar4->vehCam_anglesPitch3P;
+    vehicleCameraModes[1].angles._8_4_ = pVVar4->vehCam_anglesRoll3P;
+    vehicleCameraModes[1].offset._4_4_ = pVVar4->vehCam_offsetY3P;
+    vehicleCameraModes[1].offset._0_4_ = pVVar4->vehCam_offsetX3P;
+    vehicleCameraModes[1].offset._8_4_ = pVVar4->vehCam_offsetZ3P;
+    vehicleCameraModes[1].radius = pVVar4->vehCam_radius3P;
+    vehicleCameraModes[1].speedInfluence = pVVar4->vehCam_speedInfluence3P;
+    vehicleCameraModes[1].pitchTurnRate = pVVar4->vehCam_pitchTurnRate3P;
+    vehicleCameraModes[1].pitchClamp = pVVar4->vehCam_pitchClamp3P;
+    vehicleCameraModes[1].yawTurnRate = pVVar4->vehCam_yawTurnRate3P;
+    vehicleCameraModes[1].yawClamp = pVVar4->vehCam_yawClamp3P;
+    vehicleCameraModes[1].zOffsetMode = pVVar4->vehCam_zOffsetMode3P;
   }
   return;
 }
@@ -679,56 +679,54 @@ void __cdecl VehicleCam_UpdateModeParams(LocalClientNum_t param_1,centity_t *par
 
 void __cdecl
 CG_VehicleCam_GetVehiclePosition
-          (LocalClientNum_t param_1,centity_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,centity_t *cent,vec3_t *outOrigin,vec3_t *outAngles)
 
 {
   bool bVar1;
   int iVar2;
-  CgVehicleSystem *this;
-  DObj *pDVar3;
-  VehicleClient *pVVar4;
-  cg_t *pcVar5;
-  SuitDef *pSVar6;
-  float fVar7;
+  CgVehicleSystem *vehicleSystem;
+  DObj *dobj;
+  VehicleClient *pVVar3;
+  cg_t *pcVar4;
+  SuitDef *pSVar5;
+  float fVar6;
   undefined1 auStackY_98 [32];
   tmat33_t<vec3_t> local_68;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x130,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  this = CgVehicleSystem::GetVehicleSystem(param_1);
-  pDVar3 = CG_Vehicle_GetEntityDObj(this,param_2);
-  bVar1 = CgVehicleSystem::IsDobjValidForVehicle(pDVar3);
+  vehicleSystem = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  dobj = CG_Vehicle_GetEntityDObj(vehicleSystem,cent);
+  bVar1 = CgVehicleSystem::IsDobjValidForVehicle(dobj);
   if (bVar1) {
-    pVVar4 = CgVehicleSystem::GetClient(this,param_2);
-    if ((pVVar4->flags & 1) == 0) {
-      iVar2 = CG_DObjGetWorldTagMatrix(&param_2->pose,pDVar3,scr_const.tag_camera,&local_68,param_3)
-      ;
+    pVVar3 = CgVehicleSystem::GetClient(vehicleSystem,cent);
+    if ((pVVar3->flags & 1) == 0) {
+      iVar2 = CG_DObjGetWorldTagMatrix(&cent->pose,dobj,scr_const.tag_camera,&local_68,outOrigin);
       if (iVar2 == 0) {
-        iVar2 = CG_DObjGetWorldTagMatrix
-                          (&param_2->pose,pDVar3,scr_const.tag_player,&local_68,param_3);
+        iVar2 = CG_DObjGetWorldTagMatrix(&cent->pose,dobj,scr_const.tag_player,&local_68,outOrigin);
         if (iVar2 == 0) {
-          CG_GetPoseOrigin(&param_2->pose,param_3);
-          param_4->v[0] = (param_2->pose).angles.v[0];
-          param_4->v[1] = (param_2->pose).angles.v[1];
-          param_4->v[2] = (param_2->pose).angles.v[2];
-          AnglesToAxis(param_4,&local_68);
+          CG_GetPoseOrigin(&cent->pose,outOrigin);
+          outAngles->v[0] = (cent->pose).angles.v[0];
+          outAngles->v[1] = (cent->pose).angles.v[1];
+          outAngles->v[2] = (cent->pose).angles.v[2];
+          AnglesToAxis(outAngles,&local_68);
         }
         else {
-          AxisToAngles(&local_68,param_4);
+          AxisToAngles(&local_68,outAngles);
         }
-        pcVar5 = CG_GetLocalClientGlobals(param_1);
-        if (pcVar5 != (cg_t *)0x0) {
-          pSVar6 = BG_GetSuitDef((pcVar5->predictedPlayerState).suitIndex);
-          if (pSVar6 != (SuitDef *)0x0) {
-            fVar7 = (float)pSVar6->viewheight_stand;
-            param_3->v[0] = fVar7 * (float)local_68._24_4_ + param_3->v[0];
-            param_3->v[1] = fVar7 * (float)local_68._28_4_ + param_3->v[1];
-            param_3->v[2] = fVar7 * (float)local_68._32_4_ + param_3->v[2];
+        pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+        if (pcVar4 != (cg_t *)0x0) {
+          pSVar5 = BG_GetSuitDef((pcVar4->predictedPlayerState).suitIndex);
+          if (pSVar5 != (SuitDef *)0x0) {
+            fVar6 = (float)pSVar5->viewheight_stand;
+            outOrigin->v[0] = fVar6 * (float)local_68._24_4_ + outOrigin->v[0];
+            outOrigin->v[1] = fVar6 * (float)local_68._28_4_ + outOrigin->v[1];
+            outOrigin->v[2] = fVar6 * (float)local_68._32_4_ + outOrigin->v[2];
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -741,26 +739,25 @@ CG_VehicleCam_GetVehiclePosition
       }
     }
     else {
-      iVar2 = CG_DObjGetWorldTagMatrix(&param_2->pose,pDVar3,scr_const.tag_player,&local_68,param_3)
-      ;
+      iVar2 = CG_DObjGetWorldTagMatrix(&cent->pose,dobj,scr_const.tag_player,&local_68,outOrigin);
       if (iVar2 == 0) {
-        CG_GetPoseOrigin(&param_2->pose,param_3);
+        CG_GetPoseOrigin(&cent->pose,outOrigin);
         goto LAB_141d8577b;
       }
     }
-    AxisToAngles(&local_68,param_4);
+    AxisToAngles(&local_68,outAngles);
   }
   else {
-    CG_GetPoseOrigin(&param_2->pose,param_3);
-    if (param_2 == (centity_t *)0x0) {
+    CG_GetPoseOrigin(&cent->pose,outOrigin);
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x228,
                          ASSERT_TYPE_ASSERT,"(pose)","%s");
     }
 LAB_141d8577b:
-    param_4->v[0] = (param_2->pose).angles.v[0];
-    param_4->v[1] = (param_2->pose).angles.v[1];
-    param_4->v[2] = (param_2->pose).angles.v[2];
+    outAngles->v[0] = (cent->pose).angles.v[0];
+    outAngles->v[1] = (cent->pose).angles.v[1];
+    outAngles->v[2] = (cent->pose).angles.v[2];
   }
   return;
 }
@@ -797,7 +794,8 @@ LAB_141d8577b:
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-CG_VehicleCam_GetControllerAxis(LocalClientNum_t param_1,float *param_2,float *param_3,bool param_4)
+CG_VehicleCam_GetControllerAxis
+          (LocalClientNum_t localClientNum,float *pitchAxis,float *yawAxis,bool applyDeadzone)
 
 {
   bool bVar1;
@@ -825,17 +823,17 @@ CG_VehicleCam_GetControllerAxis(LocalClientNum_t param_1,float *param_2,float *p
   undefined8 uStack_60;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_2 == (float *)0x0) {
+  if (pitchAxis == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x196,
                        ASSERT_TYPE_ASSERT,"(pitchAxis)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (yawAxis == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x197,
                        ASSERT_TYPE_ASSERT,"(yawAxis)","%s");
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x19a,
@@ -844,20 +842,20 @@ CG_VehicleCam_GetControllerAxis(LocalClientNum_t param_1,float *param_2,float *p
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&(pcVar3->predictedPlayerState).pm_flags,ACTIVE,0x10);
   if (bVar1) {
-    *param_2 = 0.0;
-    *param_3 = 0.0;
+    *pitchAxis = 0.0;
+    *yawAxis = 0.0;
   }
   else {
-    pCVar4 = CgVehicleSystem::GetVehicleSystem(param_1);
-    cVar2 = (**(code **)(pCVar4->_padding_ + 0x1f8))(pCVar4,param_2);
+    pCVar4 = CgVehicleSystem::GetVehicleSystem(localClientNum);
+    cVar2 = (**(code **)(pCVar4->_padding_ + 0x1f8))(pCVar4,pitchAxis);
     if (cVar2 == '\0') {
-      fVar7 = CL_GamepadAxisValue(param_1,3);
-      *param_2 = fVar7;
-      fVar7 = CL_Input_GetClientLookInversion(param_1);
-      *param_2 = fVar7 * *param_2;
-      fVar7 = CL_GamepadAxisValue(param_1,2);
-      *param_3 = -fVar7;
-      fVar8 = ABS(*param_2);
+      fVar7 = CL_GamepadAxisValue(localClientNum,3);
+      *pitchAxis = fVar7;
+      fVar7 = CL_Input_GetClientLookInversion(localClientNum);
+      *pitchAxis = fVar7 * *pitchAxis;
+      fVar7 = CL_GamepadAxisValue(localClientNum,2);
+      *yawAxis = -fVar7;
+      fVar8 = ABS(*pitchAxis);
       fVar7 = ABS(-fVar7);
       if (1.0 < fVar8) {
                     /* WARNING: Subroutine does not return */
@@ -870,17 +868,17 @@ CG_VehicleCam_GetControllerAxis(LocalClientNum_t param_1,float *param_2,float *p
                            0x1b3,ASSERT_TYPE_ASSERT,"(absYawAxis <= 1.0f)","%s");
       }
       if (fVar8 <= fVar7) {
-        *param_2 = (1.0 - (fVar7 - fVar8)) * *param_2;
+        *pitchAxis = (1.0 - (fVar7 - fVar8)) * *pitchAxis;
       }
       else {
-        *param_3 = (1.0 - (fVar8 - fVar7)) * *param_3;
+        *yawAxis = (1.0 - (fVar8 - fVar7)) * *yawAxis;
       }
-      if (param_4) {
-        local_a8[0] = *param_3;
+      if (applyDeadzone) {
+        local_a8[0] = *yawAxis;
         local_68 = unaff_XMM9_Qa;
         uStack_60 = unaff_XMM9_Qb;
         pfVar6 = local_a8;
-        local_a8[1] = *param_2;
+        local_a8[1] = *pitchAxis;
         local_78 = unaff_XMM10_Qa;
         uStack_70 = unaff_XMM10_Qb;
         uVar5 = 0;
@@ -905,10 +903,10 @@ CG_VehicleCam_GetControllerAxis(LocalClientNum_t param_1,float *param_2,float *p
             fVar8 = 0.0;
           }
           if (uVar5 == 0) {
-            *param_3 = local_a8[0] * fVar8;
+            *yawAxis = local_a8[0] * fVar8;
           }
           else {
-            *param_2 = local_a8[1] * fVar8;
+            *pitchAxis = local_a8[1] * fVar8;
           }
           uVar5 = uVar5 + 1;
           pfVar6 = pfVar6 + 1;
@@ -949,7 +947,8 @@ CG_VehicleCam_GetControllerAxis(LocalClientNum_t param_1,float *param_2,float *p
 
 void __cdecl
 VehicleCam_GetMouseMoveViewAngles
-          (LocalClientNum_t param_1,VehicleDef *param_2,VehicleCamera *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,VehicleDef *vehDef,VehicleCamera *vehicleCam,
+          vec3_t *outViewAngles)
 
 {
   float fVar1;
@@ -958,33 +957,33 @@ VehicleCam_GetMouseMoveViewAngles
   cg_t *pcVar4;
   ClActiveClient *pCVar5;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x1c9,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pCVar5 = ClActiveClient::GetClient(param_1);
+  pCVar5 = ClActiveClient::GetClient(localClientNum);
   if (pCVar5 == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x1cc,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  param_4->v[0] = (param_3->userAngles).v[0];
-  param_4->v[1] = (param_3->userAngles).v[1];
-  param_4->v[2] = 0.0;
+  outViewAngles->v[0] = (vehicleCam->userAngles).v[0];
+  outViewAngles->v[1] = (vehicleCam->userAngles).v[1];
+  outViewAngles->v[2] = 0.0;
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&(pcVar4->predictedPlayerState).pm_flags,ACTIVE,0x10);
   if (!bVar3) {
-    if (param_2->vehCam_pitchTurnRate != 0.0) {
-      fVar1 = ((pCVar5->mouseViewDelta).v[0] + param_4->v[0]) * 0.0027777778;
+    if (vehDef->vehCam_pitchTurnRate != 0.0) {
+      fVar1 = ((pCVar5->mouseViewDelta).v[0] + outViewAngles->v[0]) * 0.0027777778;
       auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar1 + 0.5)),1);
-      param_4->v[0] = (fVar1 - auVar2._0_4_) * 360.0;
+      outViewAngles->v[0] = (fVar1 - auVar2._0_4_) * 360.0;
     }
-    if (param_2->vehCam_yawTurnRate != 0.0) {
-      fVar1 = ((pCVar5->mouseViewDelta).v[1] + param_4->v[1]) * 0.0027777778;
+    if (vehDef->vehCam_yawTurnRate != 0.0) {
+      fVar1 = ((pCVar5->mouseViewDelta).v[1] + outViewAngles->v[1]) * 0.0027777778;
       auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar1 + 0.5)),1);
-      param_4->v[1] = (fVar1 - auVar2._0_4_) * 360.0;
+      outViewAngles->v[1] = (fVar1 - auVar2._0_4_) * 360.0;
     }
   }
   return;
@@ -1004,9 +1003,10 @@ VehicleCam_GetMouseMoveViewAngles
 
 void __cdecl
 VehicleCam_GetCameraViewOrigin
-          (LocalClientNum_t param_1,playerState_s *param_2,int param_3,vec3_t *param_4,
-          tmat33_t<vec3_t> *param_5,tmat33_t<vec3_t> *param_6,vec3_t *param_7,float param_8,
-          float param_9,VehCamZOffsetMode param_10,int param_11,vec3_t *param_12)
+          (LocalClientNum_t localClientNum,playerState_s *ps,int useClientTrace,
+          vec3_t *vehicleOrigin,tmat33_t<vec3_t> *vehicleAxis,tmat33_t<vec3_t> *viewAxis,
+          vec3_t *camOffset,float camFovOffset,float camRadius,VehCamZOffsetMode zOffsetMode,
+          int isThirdPerson,vec3_t *outViewOrigin)
 
 {
   dvar_t *pdVar1;
@@ -1019,59 +1019,59 @@ VehicleCam_GetCameraViewOrigin
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x1ef,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar2 = param_8 + param_7->v[0];
-  fVar4 = fVar2 * *(float *)param_5 + param_4->v[0];
-  param_12->v[0] = fVar4;
-  fVar5 = fVar2 * (param_5->_s_1).row0.v[1] + param_4->v[1];
-  param_12->v[1] = fVar5;
-  fVar3 = fVar2 * (param_5->_s_1).row0.v[2] + param_4->v[2];
-  param_12->v[2] = fVar3;
-  fVar2 = param_7->v[1];
-  fVar4 = fVar2 * param_5->m[1].v[0] + fVar4;
-  param_12->v[0] = fVar4;
-  fVar5 = fVar2 * (param_5->_s_1).row1.v[1] + fVar5;
-  param_12->v[1] = fVar5;
-  fVar3 = fVar2 * (param_5->_s_1).row1.v[2] + fVar3;
-  param_12->v[2] = fVar3;
-  if (param_10 == VEHCAM_ZMODE_WORLD) {
-    fVar3 = fVar3 + param_7->v[2];
+  fVar2 = camFovOffset + camOffset->v[0];
+  fVar4 = fVar2 * *(float *)vehicleAxis + vehicleOrigin->v[0];
+  outViewOrigin->v[0] = fVar4;
+  fVar5 = fVar2 * (vehicleAxis->_s_1).row0.v[1] + vehicleOrigin->v[1];
+  outViewOrigin->v[1] = fVar5;
+  fVar3 = fVar2 * (vehicleAxis->_s_1).row0.v[2] + vehicleOrigin->v[2];
+  outViewOrigin->v[2] = fVar3;
+  fVar2 = camOffset->v[1];
+  fVar4 = fVar2 * vehicleAxis->m[1].v[0] + fVar4;
+  outViewOrigin->v[0] = fVar4;
+  fVar5 = fVar2 * (vehicleAxis->_s_1).row1.v[1] + fVar5;
+  outViewOrigin->v[1] = fVar5;
+  fVar3 = fVar2 * (vehicleAxis->_s_1).row1.v[2] + fVar3;
+  outViewOrigin->v[2] = fVar3;
+  if (zOffsetMode == VEHCAM_ZMODE_WORLD) {
+    fVar3 = fVar3 + camOffset->v[2];
   }
-  else if (param_10 == VEHCAM_ZMODE_VEHICLE) {
-    fVar2 = param_7->v[2];
-    fVar4 = fVar2 * param_5->m[2].v[0] + fVar4;
-    param_12->v[0] = fVar4;
-    fVar5 = fVar2 * (param_5->_s_1).row2.v[1] + fVar5;
-    param_12->v[1] = fVar5;
-    fVar3 = fVar2 * (param_5->_s_1).row2.v[2] + fVar3;
+  else if (zOffsetMode == VEHCAM_ZMODE_VEHICLE) {
+    fVar2 = camOffset->v[2];
+    fVar4 = fVar2 * vehicleAxis->m[2].v[0] + fVar4;
+    outViewOrigin->v[0] = fVar4;
+    fVar5 = fVar2 * (vehicleAxis->_s_1).row2.v[1] + fVar5;
+    outViewOrigin->v[1] = fVar5;
+    fVar3 = fVar2 * (vehicleAxis->_s_1).row2.v[2] + fVar3;
   }
   else {
-    if (param_10 != VEHCAM_ZMODE_VIEW) {
+    if (zOffsetMode != VEHCAM_ZMODE_VIEW) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x200,
                          ASSERT_TYPE_ASSERT,"","VehicleCam_UpdateDriveCam: Unknown z offset mode");
     }
-    fVar2 = param_7->v[2];
-    fVar4 = fVar2 * param_6->m[2].v[0] + fVar4;
-    param_12->v[0] = fVar4;
-    fVar5 = fVar2 * (param_6->_s_1).row2.v[1] + fVar5;
-    param_12->v[1] = fVar5;
-    fVar3 = fVar2 * (param_6->_s_1).row2.v[2] + fVar3;
+    fVar2 = camOffset->v[2];
+    fVar4 = fVar2 * viewAxis->m[2].v[0] + fVar4;
+    outViewOrigin->v[0] = fVar4;
+    fVar5 = fVar2 * (viewAxis->_s_1).row2.v[1] + fVar5;
+    outViewOrigin->v[1] = fVar5;
+    fVar3 = fVar2 * (viewAxis->_s_1).row2.v[2] + fVar3;
   }
-  param_12->v[2] = fVar3;
-  fVar2 = -param_9;
-  param_12->v[0] = fVar2 * *(float *)param_6 + fVar4;
-  param_12->v[1] = fVar2 * (param_6->_s_1).row0.v[1] + fVar5;
-  param_12->v[2] = fVar2 * (param_6->_s_1).row0.v[2] + fVar3;
+  outViewOrigin->v[2] = fVar3;
+  fVar2 = -camRadius;
+  outViewOrigin->v[0] = fVar2 * *(float *)viewAxis + fVar4;
+  outViewOrigin->v[1] = fVar2 * (viewAxis->_s_1).row0.v[1] + fVar5;
+  outViewOrigin->v[2] = fVar2 * (viewAxis->_s_1).row0.v[2] + fVar3;
   pdVar1 = DCONST_DVARFLT_bg_vehicle_sphere_bounds_offset_z;
-  if (param_11 != 0) {
-    local_48.v[0] = param_4->v[0];
-    local_48.v[1] = param_4->v[1];
-    local_48.v[2] = param_4->v[2];
+  if (isThirdPerson != 0) {
+    local_48.v[0] = vehicleOrigin->v[0];
+    local_48.v[1] = vehicleOrigin->v[1];
+    local_48.v[2] = vehicleOrigin->v[2];
     if (DCONST_DVARFLT_bg_vehicle_sphere_bounds_offset_z == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1079,7 +1079,8 @@ VehicleCam_GetCameraViewOrigin
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehicle_sphere_bounds_offset_z);
     local_48.v[2] = local_48.v[2] + (pdVar1->current).value;
-    CG_View_ThirdPersonViewTrace(param_1,param_2,&local_48,param_12,0x2806211,0.0,param_12);
+    CG_View_ThirdPersonViewTrace
+              (localClientNum,ps,&local_48,outViewOrigin,0x2806211,0.0,outViewOrigin);
   }
   return;
 }
@@ -1117,8 +1118,8 @@ VehicleCam_GetCameraViewOrigin
 
 void __cdecl
 VehicleCam_GetViewAnglesInternal
-          (LocalClientNum_t param_1,centity_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (LocalClientNum_t localClientNum,centity_t *vehicleEntity,vec3_t *vehicleAngles,
+          vec3_t *outUserAngles,vec3_t *outViewAngles)
 
 {
   VehCamMode VVar1;
@@ -1127,20 +1128,20 @@ VehicleCam_GetViewAnglesInternal
   bool bVar4;
   cg_t *pcVar5;
   CgVehicleSystem *this;
-  VehicleDef *pVVar6;
-  VehicleCameraParams *pVVar7;
-  VehicleCamera *pVVar8;
+  VehicleDef *vehDef;
+  VehicleCameraParams *pVVar6;
+  VehicleCamera *vehicleCam;
+  float fVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
+  undefined1 auVar10 [16];
   float fVar11;
-  undefined1 auVar12 [16];
+  float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  undefined1 auVar16 [16];
-  undefined1 auVar17 [64];
-  float fVar18;
-  float fVar19;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [64];
+  float fVar16;
+  float fVar17;
   undefined1 auStackY_168 [32];
   float local_128;
   float local_124;
@@ -1151,171 +1152,177 @@ VehicleCam_GetViewAnglesInternal
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_118 = param_3;
-  if (param_2 == (centity_t *)0x0) {
+  local_118 = vehicleAngles;
+  if (vehicleEntity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x243,
                        ASSERT_TYPE_ASSERT,"(vehicleEntity)","%s");
   }
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  fVar10 = 0.001;
-  fVar11 = (float)pcVar5->frametime * 0.001;
-  this = CgVehicleSystem::GetVehicleSystem(param_1);
-  local_120 = CgVehicleSystem::GetClient(this,param_2);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  fVar8 = 0.001;
+  fVar9 = (float)pcVar5->frametime * 0.001;
+  this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  local_120 = CgVehicleSystem::GetClient(this,vehicleEntity);
   if (local_120 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  pVVar6 = CgVehicleSystem::GetClientDef(local_120);
-  if (pVVar6 == (VehicleDef *)0x0) {
+  vehDef = CgVehicleSystem::GetClientDef(local_120);
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pVVar8 = vehicleCameras + (int)param_1;
-  if (pVVar8 == (VehicleCamera *)0x0) {
+  vehicleCam = vehicleCameras + (int)localClientNum;
+  if (vehicleCam == (VehicleCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"(vehicleCam)","%s");
   }
-  VVar1 = pVVar8->mode;
+  VVar1 = vehicleCam->mode;
   if (VEHCAM_MODE_3RD_PERSON < VVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"(unsigned)( mode ) < (unsigned)( VEHCAM_MODE_COUNT )",
                        "mode doesn\'t index VEHCAM_MODE_COUNT\n\t%i not in [0, %i)");
   }
-  fVar14 = 0.0;
+  fVar12 = 0.0;
   local_124 = 0.0;
   local_128 = 0.0;
-  pVVar7 = vehicleCameraModes + (int)VVar1;
+  pVVar6 = vehicleCameraModes + (int)VVar1;
   cVar3 = (**(code **)(this->_padding_ + 0x200))(this);
-  fVar15 = 0.0027777778;
-  fVar13 = 0.5;
-  fVar18 = 360.0;
+  fVar13 = 0.0027777778;
+  fVar11 = 0.5;
+  fVar16 = 360.0;
   if (cVar3 == '\0') {
-    param_4->v[0] = (pcVar5->predictedPlayerState).viewangles.v[0] - (pVVar7->angles).v[0];
-    param_4->v[1] =
+    outUserAngles->v[0] = (pcVar5->predictedPlayerState).viewangles.v[0] - (pVVar6->angles).v[0];
+    outUserAngles->v[1] =
          (pcVar5->predictedPlayerState).viewangles.v[1] - vehicleCameraModes[(int)VVar1].angles.v[1]
     ;
-    param_4->v[2] =
+    outUserAngles->v[2] =
          (pcVar5->predictedPlayerState).viewangles.v[2] - vehicleCameraModes[(int)VVar1].angles.v[2]
     ;
   }
-  else if (pVVar6->camLookEnabled == 0) {
-    *(undefined8 *)param_4 = 0;
-    param_4->v[2] = 0.0;
+  else if (vehDef->camLookEnabled == 0) {
+    *(undefined8 *)outUserAngles = 0;
+    outUserAngles->v[2] = 0.0;
   }
   else {
-    if (vehicleCameras[(int)param_1].initialized == false) {
-      fVar9 = (pcVar5->refdefViewAngles).v[0] * 0.0027777778;
-      auVar12._0_12_ = ZEXT812(0);
-      auVar12._12_4_ = 0;
-      auVar2 = vroundss_avx(auVar12,ZEXT416((uint)(fVar9 + 0.5)),1);
-      param_4->v[0] = (fVar9 - auVar2._0_4_) * 360.0;
-      fVar9 = (pcVar5->refdefViewAngles).v[1] * 0.0027777778;
-      auVar2 = vroundss_avx(auVar12,ZEXT416((uint)(fVar9 + 0.5)),1);
-      param_4->v[1] = (fVar9 - auVar2._0_4_) * 360.0;
-      fVar9 = (pcVar5->refdefViewAngles).v[2] * 0.0027777778;
-      auVar2 = vroundss_avx(auVar12,ZEXT416((uint)(fVar9 + 0.5)),1);
-      param_4->v[2] = (fVar9 - auVar2._0_4_) * 360.0;
+    if (vehicleCameras[(int)localClientNum].initialized == false) {
+      fVar7 = (pcVar5->refdefViewAngles).v[0] * 0.0027777778;
+      auVar10._0_12_ = ZEXT812(0);
+      auVar10._12_4_ = 0;
+      auVar2 = vroundss_avx(auVar10,ZEXT416((uint)(fVar7 + 0.5)),1);
+      outUserAngles->v[0] = (fVar7 - auVar2._0_4_) * 360.0;
+      fVar7 = (pcVar5->refdefViewAngles).v[1] * 0.0027777778;
+      auVar2 = vroundss_avx(auVar10,ZEXT416((uint)(fVar7 + 0.5)),1);
+      outUserAngles->v[1] = (fVar7 - auVar2._0_4_) * 360.0;
+      fVar7 = (pcVar5->refdefViewAngles).v[2] * 0.0027777778;
+      auVar2 = vroundss_avx(auVar10,ZEXT416((uint)(fVar7 + 0.5)),1);
+      outUserAngles->v[2] = (fVar7 - auVar2._0_4_) * 360.0;
     }
-    if (pVVar7 == (VehicleCameraParams *)0x0) {
+    if (pVVar6 == (VehicleCameraParams *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x213,
                          ASSERT_TYPE_ASSERT,"(params)","%s");
     }
-    bVar4 = CL_Input_IsGamepadEnabled(param_1);
+    bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
     if (bVar4) {
-      CG_VehicleCam_GetControllerAxis(param_1,&local_124,&local_128,true);
-      param_4->v[0] =
-           local_124 * vehicleCameraModes[(int)VVar1].pitchTurnRate * fVar11 +
-           vehicleCameras[(int)param_1].userAngles.v[0];
-      param_4->v[1] =
-           local_128 * vehicleCameraModes[(int)VVar1].yawTurnRate * fVar11 +
-           vehicleCameras[(int)param_1].userAngles.v[1];
-      param_4->v[2] = 0.0;
+      CG_VehicleCam_GetControllerAxis(localClientNum,&local_124,&local_128,true);
+      outUserAngles->v[0] =
+           local_124 * vehicleCameraModes[(int)VVar1].pitchTurnRate * fVar9 +
+           vehicleCameras[(int)localClientNum].userAngles.v[0];
+      outUserAngles->v[1] =
+           local_128 * vehicleCameraModes[(int)VVar1].yawTurnRate * fVar9 +
+           vehicleCameras[(int)localClientNum].userAngles.v[1];
+      outUserAngles->v[2] = 0.0;
     }
     else {
-      VehicleCam_GetMouseMoveViewAngles(param_1,pVVar6,pVVar8,param_4);
+      VehicleCam_GetMouseMoveViewAngles(localClientNum,vehDef,vehicleCam,outUserAngles);
     }
     cVar3 = (**(code **)(this->_padding_ + 0x208))(this);
     if (cVar3 == '\0') {
-      fVar9 = BG_Vehicle_ClampCameraAngle(param_4->v[0],vehicleCameraModes[(int)VVar1].pitchClamp);
-      param_4->v[0] = fVar9;
-      fVar9 = BG_Vehicle_ClampCameraAngle(param_4->v[1],vehicleCameraModes[(int)VVar1].yawClamp);
-      param_4->v[1] = fVar9;
-      fVar9 = local_124;
-      fVar19 = local_128;
-      bVar4 = CL_Input_IsGamepadEnabled(param_1);
+      fVar7 = BG_Vehicle_ClampCameraAngle
+                        (outUserAngles->v[0],vehicleCameraModes[(int)VVar1].pitchClamp);
+      outUserAngles->v[0] = fVar7;
+      fVar7 = BG_Vehicle_ClampCameraAngle
+                        (outUserAngles->v[1],vehicleCameraModes[(int)VVar1].yawClamp);
+      outUserAngles->v[1] = fVar7;
+      fVar7 = local_124;
+      fVar17 = local_128;
+      bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
       if (bVar4) {
-        if ((fVar9 != fVar14) || (fVar19 != fVar14)) goto LAB_141d88663;
+        if ((fVar7 != fVar12) || (fVar17 != fVar12)) goto LAB_141d88663;
       }
-      else if ((fVar10 <= ABS((pcVar5->refdefViewAngles).v[0] - param_4->v[0])) ||
-              (fVar10 <= ABS((pcVar5->refdefViewAngles).v[1] - param_4->v[1]))) goto LAB_141d88663;
-      if (fVar14 == pVVar6->camReturnSpeed) {
+      else if ((fVar8 <= ABS((pcVar5->refdefViewAngles).v[0] - outUserAngles->v[0])) ||
+              (fVar8 <= ABS((pcVar5->refdefViewAngles).v[1] - outUserAngles->v[1])))
+      goto LAB_141d88663;
+      if (fVar12 == vehDef->camReturnSpeed) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",
                            0x26d,ASSERT_TYPE_ASSERT,"(vehicleDef->camReturnSpeed != 0.0f)","%s");
       }
-      fVar10 = I_fclamp(ABS((local_120->localSpeed).v[0]) / pVVar6->camReturnSpeed,0.0,1.0);
-      fVar10 = fVar10 * pVVar6->camReturnLerp;
-      fVar9 = DiffTrackAngle(0.0,param_4->v[0],fVar10,fVar11);
-      param_4->v[0] = fVar9;
-      fVar10 = DiffTrackAngle(0.0,param_4->v[1],fVar10,fVar11);
-      param_4->v[1] = fVar10;
+      fVar8 = I_fclamp(ABS((local_120->localSpeed).v[0]) / vehDef->camReturnSpeed,0.0,1.0);
+      fVar8 = fVar8 * vehDef->camReturnLerp;
+      fVar7 = DiffTrackAngle(0.0,outUserAngles->v[0],fVar8,fVar9);
+      outUserAngles->v[0] = fVar7;
+      fVar8 = DiffTrackAngle(0.0,outUserAngles->v[1],fVar8,fVar9);
+      outUserAngles->v[1] = fVar8;
     }
   }
 LAB_141d88663:
-  auVar16._0_12_ = ZEXT812(0);
-  auVar16._12_4_ = 0;
-  auVar17 = ZEXT1664(auVar16);
-  auVar2 = vroundss_avx(auVar16,ZEXT416((uint)(fVar15 * local_118->v[0] + fVar13)),1);
-  local_110.v[0] = (fVar15 * local_118->v[0] - auVar2._0_4_) * fVar18;
-  if (vehicleCameras[(int)param_1].initialized == false) {
-    auVar2 = vroundss_avx(auVar16,ZEXT416((uint)(fVar15 * local_118->v[1] + fVar13)),1);
-    local_110.v[1] = (fVar15 * local_118->v[1] - auVar2._0_4_) * fVar18;
-    auVar2 = vroundss_avx(auVar16,ZEXT416((uint)(fVar15 * local_118->v[2] + fVar13)),1);
-    local_110.v[2] = (fVar15 * local_118->v[2] - auVar2._0_4_) * fVar18;
+  auVar14._0_12_ = ZEXT812(0);
+  auVar14._12_4_ = 0;
+  auVar15 = ZEXT1664(auVar14);
+  auVar2 = vroundss_avx(auVar14,ZEXT416((uint)(fVar13 * local_118->v[0] + fVar11)),1);
+  local_110.v[0] = (fVar13 * local_118->v[0] - auVar2._0_4_) * fVar16;
+  if (vehicleCameras[(int)localClientNum].initialized == false) {
+    auVar2 = vroundss_avx(auVar14,ZEXT416((uint)(fVar13 * local_118->v[1] + fVar11)),1);
+    local_110.v[1] = (fVar13 * local_118->v[1] - auVar2._0_4_) * fVar16;
+    auVar2 = vroundss_avx(auVar14,ZEXT416((uint)(fVar13 * local_118->v[2] + fVar11)),1);
+    local_110.v[2] = (fVar13 * local_118->v[2] - auVar2._0_4_) * fVar16;
   }
   else {
-    local_110.v[0] = local_110.v[0] * pVVar6->camPitchInfluence;
-    auVar2 = vroundss_avx(auVar16,ZEXT416((uint)(fVar15 * local_118->v[1] + fVar13)),1);
-    local_110.v[1] = (fVar15 * local_118->v[1] - auVar2._0_4_) * fVar18 * pVVar6->camYawInfluence;
-    auVar2 = vroundss_avx(auVar16,ZEXT416((uint)(fVar15 * local_118->v[2] + fVar13)),1);
-    local_110.v[2] = (fVar15 * local_118->v[2] - auVar2._0_4_) * fVar18 * pVVar6->camRollInfluence;
+    local_110.v[0] = local_110.v[0] * vehDef->camPitchInfluence;
+    auVar2 = vroundss_avx(auVar14,ZEXT416((uint)(fVar13 * local_118->v[1] + fVar11)),1);
+    local_110.v[1] = (fVar13 * local_118->v[1] - auVar2._0_4_) * fVar16 * vehDef->camYawInfluence;
+    auVar2 = vroundss_avx(auVar14,ZEXT416((uint)(fVar13 * local_118->v[2] + fVar11)),1);
+    local_110.v[2] = (fVar13 * local_118->v[2] - auVar2._0_4_) * fVar16 * vehDef->camRollInfluence;
   }
   AnglesToAxis(&local_110,&local_100);
-  fVar10 = ((pVVar7->angles).v[0] + param_4->v[0]) * fVar15;
-  auVar16 = auVar17._0_16_;
-  auVar2 = vroundss_avx(auVar16,ZEXT416((uint)(fVar10 + fVar13)),1);
-  fVar9 = (param_4->v[1] + vehicleCameraModes[(int)VVar1].angles.v[1]) * fVar15;
-  auVar12 = vroundss_avx(auVar16,ZEXT416((uint)(fVar9 + fVar13)),1);
-  fVar15 = (param_4->v[2] + vehicleCameraModes[(int)VVar1].angles.v[2]) * fVar15;
-  auVar16 = vroundss_avx(auVar16,ZEXT416((uint)(fVar15 + fVar13)),1);
-  fVar10 = (fVar10 - auVar2._0_4_) * fVar18 + local_110.v[0];
-  fVar13 = (fVar9 - auVar12._0_4_) * fVar18 + local_110.v[1];
-  fVar15 = (fVar15 - auVar16._0_4_) * fVar18 + local_110.v[2];
-  if ((pVVar6->camLerp <= fVar14) || (vehicleCameras[(int)param_1].initialized == false)) {
-    param_5->v[0] = fVar10;
-    param_5->v[1] = fVar13;
-    param_5->v[2] = fVar15;
+  fVar8 = ((pVVar6->angles).v[0] + outUserAngles->v[0]) * fVar13;
+  auVar14 = auVar15._0_16_;
+  auVar2 = vroundss_avx(auVar14,ZEXT416((uint)(fVar8 + fVar11)),1);
+  fVar7 = (outUserAngles->v[1] + vehicleCameraModes[(int)VVar1].angles.v[1]) * fVar13;
+  auVar10 = vroundss_avx(auVar14,ZEXT416((uint)(fVar7 + fVar11)),1);
+  fVar13 = (outUserAngles->v[2] + vehicleCameraModes[(int)VVar1].angles.v[2]) * fVar13;
+  auVar14 = vroundss_avx(auVar14,ZEXT416((uint)(fVar13 + fVar11)),1);
+  fVar8 = (fVar8 - auVar2._0_4_) * fVar16 + local_110.v[0];
+  fVar11 = (fVar7 - auVar10._0_4_) * fVar16 + local_110.v[1];
+  fVar13 = (fVar13 - auVar14._0_4_) * fVar16 + local_110.v[2];
+  if ((vehDef->camLerp <= fVar12) || (vehicleCameras[(int)localClientNum].initialized == false)) {
+    outViewAngles->v[0] = fVar8;
+    outViewAngles->v[1] = fVar11;
+    outViewAngles->v[2] = fVar13;
   }
   else {
-    fVar10 = DiffTrackAngle(fVar10,vehicleCameras[(int)param_1].angles.v[0],pVVar6->camLerp,fVar11);
-    param_5->v[0] = fVar10;
-    fVar10 = DiffTrackAngle(fVar13,vehicleCameras[(int)param_1].angles.v[1],pVVar6->camLerp,fVar11);
-    param_5->v[1] = fVar10;
-    fVar11 = DiffTrackAngle(fVar15,vehicleCameras[(int)param_1].angles.v[2],pVVar6->camLerp,fVar11);
-    param_5->v[2] = fVar11;
+    fVar8 = DiffTrackAngle(fVar8,vehicleCameras[(int)localClientNum].angles.v[0],vehDef->camLerp,
+                           fVar9);
+    outViewAngles->v[0] = fVar8;
+    fVar8 = DiffTrackAngle(fVar11,vehicleCameras[(int)localClientNum].angles.v[1],vehDef->camLerp,
+                           fVar9);
+    outViewAngles->v[1] = fVar8;
+    fVar9 = DiffTrackAngle(fVar13,vehicleCameras[(int)localClientNum].angles.v[2],vehDef->camLerp,
+                           fVar9);
+    outViewAngles->v[2] = fVar9;
   }
   return;
 }
@@ -1353,21 +1360,21 @@ LAB_141d88663:
 
 void __cdecl
 VehicleCam_UpdateCamInternal
-          (LocalClientNum_t param_1,cg_t *param_2,centity_t *param_3,vec3_t *param_4,vec3_t *param_5
-          )
+          (LocalClientNum_t localClientNum,cg_t *cg,centity_t *cent,vec3_t *outViewOrigin,
+          vec3_t *outViewAngles)
 
 {
   VehicleCamera *pVVar1;
-  vec3_t *pvVar2;
-  int iVar3;
-  VehCamMode VVar4;
-  CgVehicleSystem *pCVar5;
-  VehicleDef *pVVar6;
-  ClActiveClient *pCVar7;
-  VehicleClient *pVVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
+  vec3_t *outViewAngles_00;
+  int cmdNumber;
+  VehCamMode VVar2;
+  CgVehicleSystem *pCVar3;
+  VehicleDef *vehDef;
+  ClActiveClient *activeClient;
+  VehicleClient *pVVar4;
+  float fVar5;
+  float fVar6;
+  float fVar7;
   undefined1 auStackY_398 [32];
   float local_330;
   float local_32c;
@@ -1383,50 +1390,50 @@ VehicleCam_UpdateCamInternal
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_398;
-  local_318 = param_5;
-  local_320 = param_4;
-  if (param_2 == (cg_t *)0x0) {
+  local_318 = outViewAngles;
+  local_320 = outViewOrigin;
+  if (cg == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x2ad,
                        ASSERT_TYPE_ASSERT,"(cg)","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x2ae,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  pCVar5 = CgVehicleSystem::GetVehicleSystem(param_1);
-  local_328 = CgVehicleSystem::GetClient(pCVar5,param_3);
+  pCVar3 = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  local_328 = CgVehicleSystem::GetClient(pCVar3,cent);
   if (local_328 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x2b8,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  pVVar6 = CgVehicleSystem::GetClientDef(local_328);
-  if (pVVar6 == (VehicleDef *)0x0) {
+  vehDef = CgVehicleSystem::GetClientDef(local_328);
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x2ba,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pVVar1 = vehicleCameras + (int)param_1;
+  pVVar1 = vehicleCameras + (int)localClientNum;
   if (pVVar1 == (VehicleCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",700,
                        ASSERT_TYPE_ASSERT,"(cam)","%s");
   }
-  if (param_2 == (cg_t *)0x0) {
+  if (cg == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(cg)","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
@@ -1436,77 +1443,80 @@ VehicleCam_UpdateCamInternal
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(cam)","%s");
   }
-  pCVar7 = ClActiveClient::GetClient(param_2->localClientNum);
-  iVar3 = ClActiveClient_GetCmdNumber(pCVar7);
-  if (1 < iVar3) {
-    pCVar5 = CgVehicleSystem::GetVehicleSystem(param_1);
-    pVVar8 = CgVehicleSystem::GetClient(pCVar5,param_3);
-    CL_GetUserCmd(param_2->localClientNum,iVar3 + -1,&local_308);
-    CL_GetUserCmd(param_2->localClientNum,iVar3,&local_1f8);
-    VehicleCam_UpdateModeParams(param_1,param_3);
-    VVar4 = VEHCAM_MODE_1ST_PERSON;
+  activeClient = ClActiveClient::GetClient(cg->localClientNum);
+  cmdNumber = ClActiveClient_GetCmdNumber(activeClient);
+  if (1 < cmdNumber) {
+    pCVar3 = CgVehicleSystem::GetVehicleSystem(localClientNum);
+    pVVar4 = CgVehicleSystem::GetClient(pCVar3,cent);
+    CL_GetUserCmd(cg->localClientNum,cmdNumber + -1,&local_308);
+    CL_GetUserCmd(cg->localClientNum,cmdNumber,&local_1f8);
+    VehicleCam_UpdateModeParams(localClientNum,cent);
+    VVar2 = VEHCAM_MODE_1ST_PERSON;
     if (pVVar1->mode == VEHCAM_MODE_1ST_PERSON) {
-      if ((pVVar8->flags & 1) == 0) goto LAB_141d88dfc;
-      VVar4 = VEHCAM_MODE_3RD_PERSON;
+      if ((pVVar4->flags & 1) == 0) goto LAB_141d88dfc;
+      VVar2 = VEHCAM_MODE_3RD_PERSON;
     }
-    else if ((pVVar1->mode != VEHCAM_MODE_3RD_PERSON) || ((pVVar8->flags & 1) != 0))
+    else if ((pVVar1->mode != VEHCAM_MODE_3RD_PERSON) || ((pVVar4->flags & 1) != 0))
     goto LAB_141d88dfc;
-    pVVar1->mode = VVar4;
-    *(undefined8 *)&vehicleCameras[(int)param_1].userAngles = 0;
-    vehicleCameras[(int)param_1].userAngles.v[2] = 0.0;
-    vehicleCameras[(int)param_1].initialized = false;
+    pVVar1->mode = VVar2;
+    *(undefined8 *)&vehicleCameras[(int)localClientNum].userAngles = 0;
+    vehicleCameras[(int)localClientNum].userAngles.v[2] = 0.0;
+    vehicleCameras[(int)localClientNum].initialized = false;
   }
 LAB_141d88dfc:
-  VVar4 = pVVar1->mode;
-  if (VVar4 < VEHCAM_MODE_COUNT) {
-    CG_VehicleCam_GetVehiclePosition(param_1,param_3,&local_d8,&local_e8);
+  VVar2 = pVVar1->mode;
+  if (VVar2 < VEHCAM_MODE_COUNT) {
+    CG_VehicleCam_GetVehiclePosition(localClientNum,cent,&local_d8,&local_e8);
     AnglesToAxis(&local_e8,&local_a0);
-    fVar11 = ABS((local_328->localSpeed).v[0]);
-    fVar10 = fVar11 * vehicleCameraModes[(int)VVar4].speedInfluence +
-             vehicleCameraModes[(int)VVar4].radius;
-    pvVar2 = &vehicleCameras[(int)param_1].angles;
+    fVar7 = ABS((local_328->localSpeed).v[0]);
+    fVar6 = fVar7 * vehicleCameraModes[(int)VVar2].speedInfluence +
+            vehicleCameraModes[(int)VVar2].radius;
+    outViewAngles_00 = &vehicleCameras[(int)localClientNum].angles;
     VehicleCam_GetViewAnglesInternal
-              (param_1,param_3,&local_e8,&vehicleCameras[(int)param_1].userAngles,pvVar2);
-    BG_Vehicle_GetCameraTargetFovAndOffset(pVVar6,fVar11,&local_330,&local_32c);
-    if ((pVVar6->camLerp <= 0.0) || (vehicleCameras[(int)param_1].initialized == false)) {
-      vehicleCameras[(int)param_1].offset.v[0] = vehicleCameraModes[(int)VVar4].offset.v[0];
-      vehicleCameras[(int)param_1].offset.v[1] = vehicleCameraModes[(int)VVar4].offset.v[1];
-      vehicleCameras[(int)param_1].offset.v[2] = vehicleCameraModes[(int)VVar4].offset.v[2];
-      local_328 = (VehicleClient *)&vehicleCameras[(int)param_1].radius;
-      vehicleCameras[(int)param_1].fov = local_330;
-      *(float *)local_328 = fVar10;
-      vehicleCameras[(int)param_1].initialized = true;
-      vehicleCameras[(int)param_1].fovOffset = local_32c;
+              (localClientNum,cent,&local_e8,&vehicleCameras[(int)localClientNum].userAngles,
+               outViewAngles_00);
+    BG_Vehicle_GetCameraTargetFovAndOffset(vehDef,fVar7,&local_330,&local_32c);
+    if ((vehDef->camLerp <= 0.0) || (vehicleCameras[(int)localClientNum].initialized == false)) {
+      vehicleCameras[(int)localClientNum].offset.v[0] = vehicleCameraModes[(int)VVar2].offset.v[0];
+      vehicleCameras[(int)localClientNum].offset.v[1] = vehicleCameraModes[(int)VVar2].offset.v[1];
+      vehicleCameras[(int)localClientNum].offset.v[2] = vehicleCameraModes[(int)VVar2].offset.v[2];
+      local_328 = (VehicleClient *)&vehicleCameras[(int)localClientNum].radius;
+      vehicleCameras[(int)localClientNum].fov = local_330;
+      *(float *)local_328 = fVar6;
+      vehicleCameras[(int)localClientNum].initialized = true;
+      vehicleCameras[(int)localClientNum].fovOffset = local_32c;
     }
     else {
-      fVar11 = (float)param_2->frametime * 0.001;
-      fVar9 = DiffTrack(vehicleCameraModes[(int)VVar4].offset.v[0],
-                        vehicleCameras[(int)param_1].offset.v[0],pVVar6->camLerp,fVar11);
-      vehicleCameras[(int)param_1].offset.v[0] = fVar9;
-      fVar9 = DiffTrack(vehicleCameraModes[(int)VVar4].offset.v[1],
-                        vehicleCameras[(int)param_1].offset.v[1],pVVar6->camLerp,fVar11);
-      vehicleCameras[(int)param_1].offset.v[1] = fVar9;
-      fVar9 = DiffTrack(vehicleCameraModes[(int)VVar4].offset.v[2],
-                        vehicleCameras[(int)param_1].offset.v[2],pVVar6->camLerp,fVar11);
-      vehicleCameras[(int)param_1].offset.v[2] = fVar9;
-      local_328 = (VehicleClient *)&vehicleCameras[(int)param_1].radius;
-      fVar10 = DiffTrack(fVar10,*(float *)local_328,pVVar6->camLerp,fVar11);
-      local_328->wheelSpinAngle[0] = fVar10;
-      fVar10 = DiffTrack(local_330,vehicleCameras[(int)param_1].fov,pVVar6->camLerp,fVar11);
-      vehicleCameras[(int)param_1].fov = fVar10;
-      fVar10 = DiffTrack(local_32c,vehicleCameras[(int)param_1].fovOffset,pVVar6->camLerp,fVar11);
-      vehicleCameras[(int)param_1].fovOffset = fVar10;
+      fVar7 = (float)cg->frametime * 0.001;
+      fVar5 = DiffTrack(vehicleCameraModes[(int)VVar2].offset.v[0],
+                        vehicleCameras[(int)localClientNum].offset.v[0],vehDef->camLerp,fVar7);
+      vehicleCameras[(int)localClientNum].offset.v[0] = fVar5;
+      fVar5 = DiffTrack(vehicleCameraModes[(int)VVar2].offset.v[1],
+                        vehicleCameras[(int)localClientNum].offset.v[1],vehDef->camLerp,fVar7);
+      vehicleCameras[(int)localClientNum].offset.v[1] = fVar5;
+      fVar5 = DiffTrack(vehicleCameraModes[(int)VVar2].offset.v[2],
+                        vehicleCameras[(int)localClientNum].offset.v[2],vehDef->camLerp,fVar7);
+      vehicleCameras[(int)localClientNum].offset.v[2] = fVar5;
+      local_328 = (VehicleClient *)&vehicleCameras[(int)localClientNum].radius;
+      fVar6 = DiffTrack(fVar6,*(float *)local_328,vehDef->camLerp,fVar7);
+      local_328->wheelSpinAngle[0] = fVar6;
+      fVar6 = DiffTrack(local_330,vehicleCameras[(int)localClientNum].fov,vehDef->camLerp,fVar7);
+      vehicleCameras[(int)localClientNum].fov = fVar6;
+      fVar6 = DiffTrack(local_32c,vehicleCameras[(int)localClientNum].fovOffset,vehDef->camLerp,
+                        fVar7);
+      vehicleCameras[(int)localClientNum].fovOffset = fVar6;
     }
-    AnglesToAxis(pvVar2,&local_c8);
+    AnglesToAxis(outViewAngles_00,&local_c8);
     VehicleCam_GetCameraViewOrigin
-              (param_1,&param_2->predictedPlayerState,1,&local_d8,&local_a0,&local_c8,
-               &vehicleCameras[(int)param_1].offset,vehicleCameras[(int)param_1].fovOffset,
-               local_328->wheelSpinAngle[0],vehicleCameraModes[(int)VVar4].zOffsetMode,
+              (localClientNum,&cg->predictedPlayerState,1,&local_d8,&local_a0,&local_c8,
+               &vehicleCameras[(int)localClientNum].offset,
+               vehicleCameras[(int)localClientNum].fovOffset,local_328->wheelSpinAngle[0],
+               vehicleCameraModes[(int)VVar2].zOffsetMode,
                (uint)(pVVar1->mode == VEHCAM_MODE_3RD_PERSON),local_320);
-    local_318->v[0] = pvVar2->v[0];
-    local_318->v[1] = vehicleCameras[(int)param_1].angles.v[1];
-    local_318->v[2] = vehicleCameras[(int)param_1].angles.v[2];
-    CG_VehicleCam_SetClientViewAngles(param_2,local_318);
+    local_318->v[0] = outViewAngles_00->v[0];
+    local_318->v[1] = vehicleCameras[(int)localClientNum].angles.v[1];
+    local_318->v[2] = vehicleCameras[(int)localClientNum].angles.v[2];
+    CG_VehicleCam_SetClientViewAngles(cg,local_318);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1544,33 +1554,33 @@ LAB_141d88dfc:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_VehicleCam_UpdateDriveCam(LocalClientNum_t param_1,cg_t *param_2,vec3_t *param_3,vec3_t *param_4)
+CG_VehicleCam_UpdateDriveCam
+          (LocalClientNum_t localClientNum,cg_t *cg,vec3_t *outViewOrigin,vec3_t *outViewAngles)
 
 {
   bool bVar1;
-  centity_t *pcVar2;
+  centity_t *cent;
   
-  if (param_2 == (cg_t *)0x0) {
+  if (cg == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x2fa,
                        ASSERT_TYPE_ASSERT,"(cg)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_2->predictedPlayerState).eFlags,ACTIVE,0xb);
+          ::TestFlagInternal(&(cg->predictedPlayerState).eFlags,ACTIVE,0xb);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x2fd,
                        ASSERT_TYPE_ASSERT,
                        "(ps->eFlags.TestFlag( EntityStateFlagsCommon::VEHICLE_ACTIVE ))","%s");
   }
-  if ((param_2->predictedPlayerState).viewlocked_entNum == 0x7ff) {
+  if ((cg->predictedPlayerState).viewlocked_entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x2fe,
                        ASSERT_TYPE_ASSERT,"(ps->viewlocked_entNum != ENTITYNUM_NONE)","%s");
   }
-  pcVar2 = CG_GetEntity(param_2->localClientNum,
-                        (int)(param_2->predictedPlayerState).viewlocked_entNum);
-  VehicleCam_UpdateCamInternal(param_1,param_2,pcVar2,param_3,param_4);
+  cent = CG_GetEntity(cg->localClientNum,(int)(cg->predictedPlayerState).viewlocked_entNum);
+  VehicleCam_UpdateCamInternal(localClientNum,cg,cent,outViewOrigin,outViewAngles);
   return;
 }
 
@@ -1602,7 +1612,7 @@ CG_VehicleCam_UpdateDriveCam(LocalClientNum_t param_1,cg_t *param_2,vec3_t *para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_VehicleCam_IsRemoteControlCam(LocalClientNum_t param_1)
+bool __cdecl CG_VehicleCam_IsRemoteControlCam(LocalClientNum_t localClientNum)
 
 {
   short sVar1;
@@ -1612,14 +1622,14 @@ bool __cdecl CG_VehicleCam_IsRemoteControlCam(LocalClientNum_t param_1)
   
   bVar2 = Com_GameMode_SupportsFeature(VEHICLE_REMOTE_CONTROL);
   if (bVar2) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(&(pcVar3->predictedPlayerState).pm_flags,ACTIVE,0x1c);
     if (bVar2) {
       bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
               ::TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,ACTIVE,1);
       if ((bVar2) && (sVar1 = (pcVar3->predictedPlayerState).remoteControlEnt, sVar1 != 0x7ff)) {
-        pcVar4 = CG_GetEntity(param_1,(int)sVar1);
+        pcVar4 = CG_GetEntity(localClientNum,(int)sVar1);
         if ((pcVar4->flags & 1) != 0) {
           bVar2 = BG_IsVehicleEntity(&pcVar4->nextState);
           if (bVar2) {
@@ -1662,13 +1672,13 @@ bool __cdecl CG_VehicleCam_IsRemoteControlCam(LocalClientNum_t param_1)
 
 void __cdecl
 CG_VehicleCam_UpdateRemoteControlCam
-          (LocalClientNum_t param_1,cg_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,cg_t *cg,vec3_t *outViewOrigin,vec3_t *outViewAngles)
 
 {
   bool bVar1;
-  centity_t *pcVar2;
+  centity_t *cent;
   
-  if (param_2 == (cg_t *)0x0) {
+  if (cg == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x328,
                        ASSERT_TYPE_ASSERT,"(cg)","%s");
@@ -1682,7 +1692,7 @@ CG_VehicleCam_UpdateRemoteControlCam
                        ,"%s");
   }
   bVar1 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(param_2->predictedPlayerState).pm_flags,ACTIVE,0x1c);
+          TestFlagInternal(&(cg->predictedPlayerState).pm_flags,ACTIVE,0x1c);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x32c,
@@ -1690,26 +1700,25 @@ CG_VehicleCam_UpdateRemoteControlCam
                        "(ps->pm_flags.TestFlag( PMoveFlagsCommon::REMOTE_CONTROLLING ))","%s");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&(param_2->predictedPlayerState).otherFlags,ACTIVE,1);
+          TestFlagInternal(&(cg->predictedPlayerState).otherFlags,ACTIVE,1);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x32d,
                        ASSERT_TYPE_ASSERT,
                        "(ps->otherFlags.TestFlag( POtherFlagsCommon::REMOTE_EYES ))","%s");
   }
-  if ((param_2->predictedPlayerState).remoteControlEnt == 0x7ff) {
+  if ((cg->predictedPlayerState).remoteControlEnt == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x32e,
                        ASSERT_TYPE_ASSERT,"(ps->remoteControlEnt != ENTITYNUM_NONE)","%s");
   }
-  pcVar2 = CG_GetEntity(param_2->localClientNum,
-                        (int)(param_2->predictedPlayerState).remoteControlEnt);
-  if ((pcVar2->flags & 1) == 0) {
+  cent = CG_GetEntity(cg->localClientNum,(int)(cg->predictedPlayerState).remoteControlEnt);
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x331,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  VehicleCam_UpdateCamInternal(param_1,param_2,pcVar2,param_3,param_4);
+  VehicleCam_UpdateCamInternal(localClientNum,cg,cent,outViewOrigin,outViewAngles);
   return;
 }
 
@@ -1725,7 +1734,8 @@ CG_VehicleCam_UpdateRemoteControlCam
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_VehicleCam_GetViewAngles(LocalClientNum_t param_1,centity_t *param_2,vec3_t *param_3)
+CG_VehicleCam_GetViewAngles
+          (LocalClientNum_t localClientNum,centity_t *vehicleEntity,vec3_t *outViewAngles)
 
 {
   undefined1 auStackY_88 [32];
@@ -1735,13 +1745,13 @@ CG_VehicleCam_GetViewAngles(LocalClientNum_t param_1,centity_t *param_2,vec3_t *
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2 == (centity_t *)0x0) {
+  if (vehicleEntity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x33d,
                        ASSERT_TYPE_ASSERT,"(vehicleEntity)","%s");
   }
-  CG_VehicleCam_GetVehiclePosition(param_1,param_2,&local_48,&local_58);
-  VehicleCam_GetViewAnglesInternal(param_1,param_2,&local_58,&local_38,param_3);
+  CG_VehicleCam_GetVehiclePosition(localClientNum,vehicleEntity,&local_48,&local_58);
+  VehicleCam_GetViewAnglesInternal(localClientNum,vehicleEntity,&local_58,&local_38,outViewAngles);
   return;
 }
 
@@ -1775,36 +1785,36 @@ CG_VehicleCam_GetViewAngles(LocalClientNum_t param_1,centity_t *param_2,vec3_t *
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-bool __cdecl CG_VehicleCam_IsPlayerControlCam(LocalClientNum_t param_1)
+bool __cdecl CG_VehicleCam_IsPlayerControlCam(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
-  bool bVar2;
-  GameModeType GVar3;
-  cg_t *pcVar4;
-  centity_t *pcVar5;
+  int entityIndex;
+  bool bVar1;
+  GameModeType GVar2;
+  cg_t *pcVar3;
+  centity_t *cent;
   CgVehicleSystem *this;
-  VehicleClient *pVVar6;
-  VehicleDef *pVVar7;
+  VehicleClient *veh;
+  VehicleDef *pVVar4;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&(pcVar4->predictedPlayerState).otherFlags,ACTIVE,1);
-  if ((((bVar2) && ((pcVar4->predictedPlayerState).viewlocked == PLAYERVIEWLOCK_NONE)) &&
-      (iVar1 = (pcVar4->predictedPlayerState).vehicleState.entity, iVar1 != 0x7ff)) &&
-     (((pcVar5 = CG_GetEntity(param_1,iVar1), (pcVar5->flags & 1) != 0 &&
-       (bVar2 = BG_IsVehicleEntity(&pcVar5->nextState), bVar2)) &&
-      (((pcVar5->pose).eType - 0xc & 0xfd) == 0)))) {
-    GVar3 = Com_GameMode_GetActiveGameMode();
-    if (((GVar3 == CP) && (-1 < (int)param_1)) &&
-       (((int)param_1 < CgVehicleSystem::ms_allocatedCount &&
-        (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] != (CgVehicleSystem *)0x0)))) {
-      this = CgVehicleSystem::GetVehicleSystem(param_1);
-      pVVar6 = CgVehicleSystem::GetClient(this,pcVar5);
-      if ((((pVVar6 != (VehicleClient *)0x0) &&
-           (pVVar7 = CgVehicleSystem::GetClientDef(pVVar6), pVVar7->type == VEH_AIRCRAFT)) &&
-          ((pVVar7->vehiclePhysicsDef).physicsEnabled != 0)) &&
-         ((pVVar7->vehiclePhysicsDef).physics_gameProfile == VEH_GAMEPROFILE_FIXEDWING_RCPLANE)) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+          TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,ACTIVE,1);
+  if ((((bVar1) && ((pcVar3->predictedPlayerState).viewlocked == PLAYERVIEWLOCK_NONE)) &&
+      (entityIndex = (pcVar3->predictedPlayerState).vehicleState.entity, entityIndex != 0x7ff)) &&
+     (((cent = CG_GetEntity(localClientNum,entityIndex), (cent->flags & 1) != 0 &&
+       (bVar1 = BG_IsVehicleEntity(&cent->nextState), bVar1)) &&
+      (((cent->pose).eType - 0xc & 0xfd) == 0)))) {
+    GVar2 = Com_GameMode_GetActiveGameMode();
+    if (((GVar2 == CP) && (-1 < (int)localClientNum)) &&
+       (((int)localClientNum < CgVehicleSystem::ms_allocatedCount &&
+        (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] != (CgVehicleSystem *)0x0)))) {
+      this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+      veh = CgVehicleSystem::GetClient(this,cent);
+      if ((((veh != (VehicleClient *)0x0) &&
+           (pVVar4 = CgVehicleSystem::GetClientDef(veh), pVVar4->type == VEH_AIRCRAFT)) &&
+          ((pVVar4->vehiclePhysicsDef).physicsEnabled != 0)) &&
+         ((pVVar4->vehiclePhysicsDef).physics_gameProfile == VEH_GAMEPROFILE_FIXEDWING_RCPLANE)) {
         return false;
       }
     }
@@ -1843,33 +1853,32 @@ bool __cdecl CG_VehicleCam_IsPlayerControlCam(LocalClientNum_t param_1)
 
 void __cdecl
 CG_VehicleCam_UpdatePlayerControlCam
-          (LocalClientNum_t param_1,cg_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,cg_t *cg,vec3_t *outViewOrigin,vec3_t *outViewAngles)
 
 {
   bool bVar1;
-  centity_t *pcVar2;
+  centity_t *cent;
   
-  if (param_2 == (cg_t *)0x0) {
+  if (cg == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x37a,
                        ASSERT_TYPE_ASSERT,"(cg)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&(param_2->predictedPlayerState).otherFlags,ACTIVE,1);
+          TestFlagInternal(&(cg->predictedPlayerState).otherFlags,ACTIVE,1);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x37d,
                        ASSERT_TYPE_ASSERT,
                        "(ps->otherFlags.TestFlag( POtherFlagsCommon::REMOTE_EYES ))","%s");
   }
-  if ((param_2->predictedPlayerState).vehicleState.entity == 0x7ff) {
+  if ((cg->predictedPlayerState).vehicleState.entity == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x37e,
                        ASSERT_TYPE_ASSERT,"(ps->vehicleState.entity != ENTITYNUM_NONE)","%s");
   }
-  pcVar2 = CG_GetEntity(param_2->localClientNum,(param_2->predictedPlayerState).vehicleState.entity)
-  ;
-  VehicleCam_UpdateCamInternal(param_1,param_2,pcVar2,param_3,param_4);
+  cent = CG_GetEntity(cg->localClientNum,(cg->predictedPlayerState).vehicleState.entity);
+  VehicleCam_UpdateCamInternal(localClientNum,cg,cent,outViewOrigin,outViewAngles);
   return;
 }
 
@@ -1902,43 +1911,43 @@ CG_VehicleCam_UpdatePlayerControlCam
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-bool __cdecl CG_VehicleCam_IsRemoteDriveCam(LocalClientNum_t param_1)
+bool __cdecl CG_VehicleCam_IsRemoteDriveCam(LocalClientNum_t localClientNum)
 
 {
   short sVar1;
   bool bVar2;
   cg_t *pcVar3;
-  centity_t *pcVar4;
+  centity_t *cent;
   CgVehicleSystem *this;
-  VehicleClient *pVVar5;
-  VehicleDef *pVVar6;
-  int iVar7;
+  VehicleClient *veh;
+  VehicleDef *pVVar4;
+  int entityIndex;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
           TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,ACTIVE,1);
   if (bVar2) {
     sVar1 = (pcVar3->predictedPlayerState).remoteEyesEnt;
     if (sVar1 == 0x7ff) {
-      iVar7 = (pcVar3->predictedPlayerState).vehicleState.entity;
-      if (iVar7 == 0x7ff) {
+      entityIndex = (pcVar3->predictedPlayerState).vehicleState.entity;
+      if (entityIndex == 0x7ff) {
         return false;
       }
     }
     else {
-      iVar7 = (int)sVar1;
+      entityIndex = (int)sVar1;
     }
-    pcVar4 = CG_GetEntity(param_1,iVar7);
-    if (pcVar4 == (centity_t *)0x0) {
+    cent = CG_GetEntity(localClientNum,entityIndex);
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x395,
                          ASSERT_TYPE_ASSERT,"(cent)","%s");
     }
-    if (((pcVar4->flags & 1) != 0) && (bVar2 = BG_IsVehicleEntity(&pcVar4->nextState), bVar2)) {
-      this = CgVehicleSystem::GetVehicleSystem(param_1);
-      pVVar5 = CgVehicleSystem::GetClient(this,pcVar4);
-      pVVar6 = CgVehicleSystem::GetClientDef(pVVar5);
-      return pVVar6->camRemoteDrive != 0;
+    if (((cent->flags & 1) != 0) && (bVar2 = BG_IsVehicleEntity(&cent->nextState), bVar2)) {
+      this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+      veh = CgVehicleSystem::GetClient(this,cent);
+      pVVar4 = CgVehicleSystem::GetClientDef(veh);
+      return pVVar4->camRemoteDrive != 0;
     }
   }
   return false;
@@ -1974,8 +1983,8 @@ bool __cdecl CG_VehicleCam_IsRemoteDriveCam(LocalClientNum_t param_1)
 
 void __cdecl
 VehicleCam_GetRemoteDriveUserAngles
-          (LocalClientNum_t param_1,playerState_s *param_2,VehicleDef *param_3,float param_4,
-          vec3_t *param_5)
+          (LocalClientNum_t localClientNum,playerState_s *playerState,VehicleDef *vehicleDef,
+          float frameTime,vec3_t *userAngles)
 
 {
   float fVar1;
@@ -1986,50 +1995,51 @@ VehicleCam_GetRemoteDriveUserAngles
   float local_res8 [2];
   float local_res10 [2];
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x3aa,
                        ASSERT_TYPE_ASSERT,"(playerState)","%s");
   }
-  if (param_3 == (VehicleDef *)0x0) {
+  if (vehicleDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x3ab,
                        ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (vehicleCameras + (int)param_1 != (VehicleCamera *)0x0) {
-    if (((vehicleCameras[(int)param_1].initialized != false) &&
-        (bVar3 = CG_View_IsKillCamView(param_1), !bVar3)) &&
-       (pcVar4->clientNum == param_2->clientNum)) {
-      bVar3 = CL_Input_IsGamepadEnabled(param_1);
+  if (vehicleCameras + (int)localClientNum != (VehicleCamera *)0x0) {
+    if (((vehicleCameras[(int)localClientNum].initialized != false) &&
+        (bVar3 = CG_View_IsKillCamView(localClientNum), !bVar3)) &&
+       (pcVar4->clientNum == playerState->clientNum)) {
+      bVar3 = CL_Input_IsGamepadEnabled(localClientNum);
       if (bVar3) {
         CG_VehicleCam_GetControllerAxis(pcVar4->localClientNum,local_res8,local_res10,true);
-        fVar1 = (local_res8[0] * param_3->vehCam_pitchTurnRate * param_4 +
-                vehicleCameras[(int)param_1].userAngles.v[0]) * 0.0027777778;
+        fVar1 = (local_res8[0] * vehicleDef->vehCam_pitchTurnRate * frameTime +
+                vehicleCameras[(int)localClientNum].userAngles.v[0]) * 0.0027777778;
         auVar5._0_12_ = ZEXT812(0);
         auVar5._12_4_ = 0;
         auVar2 = vroundss_avx(auVar5,ZEXT416((uint)(fVar1 + 0.5)),1);
-        param_5->v[0] = (fVar1 - auVar2._0_4_) * 360.0;
-        fVar1 = (local_res10[0] * param_3->vehCam_yawTurnRate * param_4 +
-                vehicleCameras[(int)param_1].userAngles.v[1]) * 0.0027777778;
+        userAngles->v[0] = (fVar1 - auVar2._0_4_) * 360.0;
+        fVar1 = (local_res10[0] * vehicleDef->vehCam_yawTurnRate * frameTime +
+                vehicleCameras[(int)localClientNum].userAngles.v[1]) * 0.0027777778;
         auVar2 = vroundss_avx(auVar5,ZEXT416((uint)(fVar1 + 0.5)),1);
-        param_5->v[1] = (fVar1 - auVar2._0_4_) * 360.0;
-        param_5->v[2] = 0.0;
+        userAngles->v[1] = (fVar1 - auVar2._0_4_) * 360.0;
+        userAngles->v[2] = 0.0;
         return;
       }
-      VehicleCam_GetMouseMoveViewAngles(param_1,param_3,vehicleCameras + (int)param_1,param_5);
+      VehicleCam_GetMouseMoveViewAngles
+                (localClientNum,vehicleDef,vehicleCameras + (int)localClientNum,userAngles);
       return;
     }
-    param_5->v[0] = (param_2->viewangles).v[0];
-    param_5->v[1] = (param_2->viewangles).v[1];
-    param_5->v[2] = (param_2->viewangles).v[2];
+    userAngles->v[0] = (playerState->viewangles).v[0];
+    userAngles->v[1] = (playerState->viewangles).v[1];
+    userAngles->v[2] = (playerState->viewangles).v[2];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2060,26 +2070,26 @@ VehicleCam_GetRemoteDriveUserAngles
 
 void __cdecl
 VehicleCam_GetRemoteDriveVehiclePosition
-          (LocalClientNum_t param_1,centity_t *param_2,VehicleDef *param_3,float param_4,
-          vec3_t *param_5,vec3_t *param_6)
+          (LocalClientNum_t localClientNum,centity_t *vehicleEntity,VehicleDef *vehicleDef,
+          float frameTime,vec3_t *outVehiclePosition,vec3_t *outVehicleAngles)
 
 {
   longlong lVar1;
   float fVar2;
   float fVar3;
   
-  lVar1 = (longlong)(int)param_1;
-  if (param_2 == (centity_t *)0x0) {
+  lVar1 = (longlong)(int)localClientNum;
+  if (vehicleEntity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x3d1,
                        ASSERT_TYPE_ASSERT,"(vehicleEntity)","%s");
   }
-  if (param_3 == (VehicleDef *)0x0) {
+  if (vehicleDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x3d2,
                        ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -2091,22 +2101,23 @@ VehicleCam_GetRemoteDriveVehiclePosition
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x3d5,
                        ASSERT_TYPE_ASSERT,"(vehicleCam)","%s");
   }
-  CG_VehicleCam_GetVehiclePosition(param_1,param_2,param_5,param_6);
+  CG_VehicleCam_GetVehiclePosition(localClientNum,vehicleEntity,outVehiclePosition,outVehicleAngles)
+  ;
   fVar3 = 0.0;
-  if (0.0 < param_3->camVehicleAnglePitchRate) {
-    fVar2 = DiffTrackAngle(param_6->v[0],vehicleCameras[lVar1].vehicleAngles.v[0],
-                           param_3->camVehicleAnglePitchRate,param_4);
-    param_6->v[0] = fVar2;
+  if (0.0 < vehicleDef->camVehicleAnglePitchRate) {
+    fVar2 = DiffTrackAngle(outVehicleAngles->v[0],vehicleCameras[lVar1].vehicleAngles.v[0],
+                           vehicleDef->camVehicleAnglePitchRate,frameTime);
+    outVehicleAngles->v[0] = fVar2;
   }
-  if (fVar3 < param_3->camVehicleAngleYawRate) {
-    fVar2 = DiffTrackAngle(param_6->v[1],vehicleCameras[lVar1].vehicleAngles.v[1],
-                           param_3->camVehicleAngleYawRate,param_4);
-    param_6->v[1] = fVar2;
+  if (fVar3 < vehicleDef->camVehicleAngleYawRate) {
+    fVar2 = DiffTrackAngle(outVehicleAngles->v[1],vehicleCameras[lVar1].vehicleAngles.v[1],
+                           vehicleDef->camVehicleAngleYawRate,frameTime);
+    outVehicleAngles->v[1] = fVar2;
   }
-  if (fVar3 < param_3->camVehicleAngleRollRate) {
-    fVar3 = DiffTrackAngle(param_6->v[2],vehicleCameras[lVar1].vehicleAngles.v[2],
-                           param_3->camVehicleAngleRollRate,param_4);
-    param_6->v[2] = fVar3;
+  if (fVar3 < vehicleDef->camVehicleAngleRollRate) {
+    fVar3 = DiffTrackAngle(outVehicleAngles->v[2],vehicleCameras[lVar1].vehicleAngles.v[2],
+                           vehicleDef->camVehicleAngleRollRate,frameTime);
+    outVehicleAngles->v[2] = fVar3;
   }
   return;
 }
@@ -2144,45 +2155,50 @@ VehicleCam_GetRemoteDriveVehiclePosition
 
 void __cdecl
 CG_VehicleCam_GetRemoteDriveViewAngles
-          (LocalClientNum_t param_1,playerState_s *param_2,centity_t *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,playerState_s *playerState,centity_t *vehicleEntity,
+          vec3_t *outViewAngles)
 
 {
   cg_t *pcVar1;
   CgVehicleSystem *this;
-  VehicleClient *pVVar2;
-  VehicleDef *pVVar3;
-  float fVar4;
+  VehicleClient *veh;
+  VehicleDef *vehicleDef;
+  float frameTime;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2 == (playerState_s *)0x0) {
+  if (playerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x3ea,
                        ASSERT_TYPE_ASSERT,"(playerState)","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (vehicleEntity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x3eb,
                        ASSERT_TYPE_ASSERT,"(vehicleEntity)","%s");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  fVar4 = (float)pcVar1->frametime * 0.001;
-  this = CgVehicleSystem::GetVehicleSystem(param_1);
-  pVVar2 = CgVehicleSystem::GetClient(this,param_3);
-  if (pVVar2 == (VehicleClient *)0x0) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  frameTime = (float)pcVar1->frametime * 0.001;
+  this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  veh = CgVehicleSystem::GetClient(this,vehicleEntity);
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x3f3,
                        ASSERT_TYPE_ASSERT,"(vehicleCl)","%s");
   }
-  pVVar3 = CgVehicleSystem::GetClientDef(pVVar2);
-  if ((pVVar3 != (VehicleDef *)0x0) && (pVVar3->camRemoteDrive != 0)) {
-    VehicleCam_GetRemoteDriveVehiclePosition(param_1,param_3,pVVar3,fVar4,&local_68,&local_78);
-    VehicleCam_GetRemoteDriveUserAngles(param_1,param_2,pVVar3,fVar4,param_4);
-    BG_Vehicle_ApplyCameraInfluence(&param_2->vehicleState,pVVar3,param_4,&local_78,param_4);
-    BG_Vehicle_ClampCameraUserAnglesToVehicleSpace(&local_78,param_4,pVVar3,param_4);
+  vehicleDef = CgVehicleSystem::GetClientDef(veh);
+  if ((vehicleDef != (VehicleDef *)0x0) && (vehicleDef->camRemoteDrive != 0)) {
+    VehicleCam_GetRemoteDriveVehiclePosition
+              (localClientNum,vehicleEntity,vehicleDef,frameTime,&local_68,&local_78);
+    VehicleCam_GetRemoteDriveUserAngles
+              (localClientNum,playerState,vehicleDef,frameTime,outViewAngles);
+    BG_Vehicle_ApplyCameraInfluence
+              (&playerState->vehicleState,vehicleDef,outViewAngles,&local_78,outViewAngles);
+    BG_Vehicle_ClampCameraUserAnglesToVehicleSpace(&local_78,outViewAngles,vehicleDef,outViewAngles)
+    ;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2219,21 +2235,21 @@ CG_VehicleCam_GetRemoteDriveViewAngles
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-float __cdecl CG_VehicleCam_GetRemoteDriveFov(LocalClientNum_t param_1)
+float __cdecl CG_VehicleCam_GetRemoteDriveFov(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   LocalClientNum_t LVar2;
   bool bVar3;
   cg_t *pcVar4;
-  centity_t *pcVar5;
+  centity_t *cent;
   CgVehicleSystem *this;
-  VehicleClient *pVVar6;
-  VehicleDef *pVVar7;
-  int iVar8;
-  float fVar9;
+  VehicleClient *veh;
+  VehicleDef *pVVar5;
+  int entityIndex;
+  float fVar6;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
           TestFlagInternal(&(pcVar4->predictedPlayerState).otherFlags,ACTIVE,1);
   if (!bVar3) {
@@ -2260,7 +2276,7 @@ float __cdecl CG_VehicleCam_GetRemoteDriveFov(LocalClientNum_t param_1)
                          "ps->remoteEyesEnt doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)"
                         );
     }
-    iVar8 = (int)(pcVar4->predictedPlayerState).remoteEyesEnt;
+    entityIndex = (int)(pcVar4->predictedPlayerState).remoteEyesEnt;
   }
   else {
     if (0x7fd < uVar1) {
@@ -2272,33 +2288,33 @@ float __cdecl CG_VehicleCam_GetRemoteDriveFov(LocalClientNum_t param_1)
                          "ps->vehicleState.entity doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)"
                         );
     }
-    iVar8 = (pcVar4->predictedPlayerState).vehicleState.entity;
+    entityIndex = (pcVar4->predictedPlayerState).vehicleState.entity;
   }
-  pcVar5 = CG_GetEntity(param_1,iVar8);
-  if (pcVar5 == (centity_t *)0x0) {
+  cent = CG_GetEntity(localClientNum,entityIndex);
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"(vehicleEnt)","%s");
   }
-  if ((pcVar5->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"(CENextValid( vehicleEnt ))","%s");
   }
-  if (pcVar5 == (centity_t *)0xfffffffffffffe70) {
+  if (cent == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x77a,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (((pcVar5->nextState).eType - ET_HELICOPTER & 0xfffd) != 0) {
+  if (((cent->nextState).eType - ET_HELICOPTER & 0xfffd) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x41d,
                        ASSERT_TYPE_ASSERT,"(BG_IsVehicleEntity( &vehicleEnt->nextState ))","%s");
   }
-  this = CgVehicleSystem::GetVehicleSystem(param_1);
-  pVVar6 = CgVehicleSystem::GetClient(this,pcVar5);
-  pVVar7 = CgVehicleSystem::GetClientDef(pVVar6);
-  if (pVVar7 == (VehicleDef *)0x0) {
+  this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  veh = CgVehicleSystem::GetClient(this,cent);
+  pVVar5 = CgVehicleSystem::GetClientDef(veh);
+  if (pVVar5 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x422,
                        ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
@@ -2316,13 +2332,13 @@ float __cdecl CG_VehicleCam_GetRemoteDriveFov(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x425,
                        ASSERT_TYPE_ASSERT,"(vehicleCam)","%s");
   }
-  if (pVVar7->turretWeapon == (WeaponCompleteDef *)0x0) {
-    fVar9 = vehicleCameras[(int)LVar2].fov;
+  if (pVVar5->turretWeapon == (WeaponCompleteDef *)0x0) {
+    fVar6 = vehicleCameras[(int)LVar2].fov;
   }
   else {
-    fVar9 = pcVar4->turretFov;
+    fVar6 = pcVar4->turretFov;
   }
-  return fVar9;
+  return fVar6;
 }
 
 
@@ -2358,7 +2374,7 @@ float __cdecl CG_VehicleCam_GetRemoteDriveFov(LocalClientNum_t param_1)
 
 void __cdecl
 CG_VehicleCam_UpdateRemoteDriveCam
-          (LocalClientNum_t param_1,cg_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,cg_t *cg,vec3_t *outViewOrigin,vec3_t *outViewAngles)
 
 {
   uint uVar1;
@@ -2367,15 +2383,15 @@ CG_VehicleCam_UpdateRemoteDriveCam
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   bool bVar6;
-  centity_t *pcVar7;
+  centity_t *cent;
   CgVehicleSystem *this;
-  VehicleClient *pVVar8;
-  VehicleDef *pVVar9;
-  int iVar10;
-  longlong lVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
+  VehicleClient *veh;
+  VehicleDef *vehicleDef;
+  int entityIndex;
+  longlong lVar7;
+  float fVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
   undefined1 auStackY_148 [32];
   vec3_t local_f8;
   vec3_t local_e8;
@@ -2384,37 +2400,37 @@ CG_VehicleCam_UpdateRemoteDriveCam
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_2 == (cg_t *)0x0) {
+  if (cg == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x445,
                        ASSERT_TYPE_ASSERT,"(cg)","%s");
   }
   bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&(param_2->predictedPlayerState).otherFlags,ACTIVE,1);
+          TestFlagInternal(&(cg->predictedPlayerState).otherFlags,ACTIVE,1);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x448,
                        ASSERT_TYPE_ASSERT,
                        "(ps->otherFlags.TestFlag( POtherFlagsCommon::REMOTE_EYES ))","%s");
   }
-  if (((param_2->predictedPlayerState).vehicleState.entity == 0x7ff) &&
-     ((param_2->predictedPlayerState).remoteEyesEnt == 0x7ff)) {
+  if (((cg->predictedPlayerState).vehicleState.entity == 0x7ff) &&
+     ((cg->predictedPlayerState).remoteEyesEnt == 0x7ff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x449,
                        ASSERT_TYPE_ASSERT,
                        "(ps->vehicleState.entity != ENTITYNUM_NONE || ps->remoteEyesEnt != ENTITYNUM_NONE)"
                        ,"%s");
   }
-  fVar13 = (float)param_2->frametime * 0.001;
-  param_3->v[0] = (param_2->predictedPlayerState).origin.v[0];
-  param_3->v[1] = (param_2->predictedPlayerState).origin.v[1];
-  param_3->v[2] = (param_2->predictedPlayerState).origin.v[2];
-  param_4->v[0] = (param_2->predictedPlayerState).viewangles.v[0];
-  param_4->v[1] = (param_2->predictedPlayerState).viewangles.v[1];
-  param_4->v[2] = (param_2->predictedPlayerState).viewangles.v[2];
-  uVar1 = (param_2->predictedPlayerState).vehicleState.entity;
+  fVar9 = (float)cg->frametime * 0.001;
+  outViewOrigin->v[0] = (cg->predictedPlayerState).origin.v[0];
+  outViewOrigin->v[1] = (cg->predictedPlayerState).origin.v[1];
+  outViewOrigin->v[2] = (cg->predictedPlayerState).origin.v[2];
+  outViewAngles->v[0] = (cg->predictedPlayerState).viewangles.v[0];
+  outViewAngles->v[1] = (cg->predictedPlayerState).viewangles.v[1];
+  outViewAngles->v[2] = (cg->predictedPlayerState).viewangles.v[2];
+  uVar1 = (cg->predictedPlayerState).vehicleState.entity;
   if (uVar1 == 0x7ff) {
-    if (0x7fd < (ushort)(param_2->predictedPlayerState).remoteEyesEnt) {
+    if (0x7fd < (ushort)(cg->predictedPlayerState).remoteEyesEnt) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x457,
                          ASSERT_TYPE_ASSERT,
@@ -2422,7 +2438,7 @@ CG_VehicleCam_UpdateRemoteDriveCam
                          "ps->remoteEyesEnt doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)"
                         );
     }
-    iVar10 = (int)(param_2->predictedPlayerState).remoteEyesEnt;
+    entityIndex = (int)(cg->predictedPlayerState).remoteEyesEnt;
   }
   else {
     if (0x7fd < uVar1) {
@@ -2434,98 +2450,98 @@ CG_VehicleCam_UpdateRemoteDriveCam
                          "ps->vehicleState.entity doesn\'t index ENTITYNUM_ORDINARY_END\n\t%i not in [0, %i)"
                         );
     }
-    iVar10 = (param_2->predictedPlayerState).vehicleState.entity;
+    entityIndex = (cg->predictedPlayerState).vehicleState.entity;
   }
-  pcVar7 = CG_GetEntity(param_1,iVar10);
-  if (pcVar7 == (centity_t *)0x0) {
+  cent = CG_GetEntity(localClientNum,entityIndex);
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x45b,
                        ASSERT_TYPE_ASSERT,"(vehicleEnt)","%s");
   }
-  if ((pcVar7->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x45c,
                        ASSERT_TYPE_ASSERT,"(CENextValid( vehicleEnt ))","%s");
   }
-  if (pcVar7 == (centity_t *)0xfffffffffffffe70) {
+  if (cent == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x77a,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (((pcVar7->nextState).eType - ET_HELICOPTER & 0xfffd) != 0) {
+  if (((cent->nextState).eType - ET_HELICOPTER & 0xfffd) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x45d,
                        ASSERT_TYPE_ASSERT,"(BG_IsVehicleEntity( &vehicleEnt->nextState ))","%s");
   }
-  this = CgVehicleSystem::GetVehicleSystem(param_1);
-  pVVar8 = CgVehicleSystem::GetClient(this,pcVar7);
-  if (pVVar8 == (VehicleClient *)0x0) {
+  this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  veh = CgVehicleSystem::GetClient(this,cent);
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x462,
                        ASSERT_TYPE_ASSERT,"(vehicleCl)","%s");
   }
-  pVVar9 = CgVehicleSystem::GetClientDef(pVVar8);
-  if ((pVVar9 == (VehicleDef *)0x0) || (pVVar9->camRemoteDrive == 0)) {
+  vehicleDef = CgVehicleSystem::GetClientDef(veh);
+  if ((vehicleDef == (VehicleDef *)0x0) || (vehicleDef->camRemoteDrive == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x466,
                        ASSERT_TYPE_ASSERT,"(vehicleDef && vehicleDef->camRemoteDrive)","%s");
   }
-  lVar11 = (longlong)(int)param_2->localClientNum;
-  if (LOCAL_CLIENT_1 < param_2->localClientNum) {
+  lVar7 = (longlong)(int)cg->localClientNum;
+  if (LOCAL_CLIENT_1 < cg->localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (lVar11 * 0x5c == -0x1512e44b0) {
+  if (lVar7 * 0x5c == -0x1512e44b0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x46a,
                        ASSERT_TYPE_ASSERT,"(vehicleCam)","%s");
   }
   VehicleCam_GetRemoteDriveVehiclePosition
-            (param_2->localClientNum,pcVar7,pVVar9,fVar13,(vec3_t *)(local_c8 + 0x24),&local_f8);
-  vehicleCameras[lVar11].vehicleAngles.v[0] = local_f8.v[0];
-  vehicleCameras[lVar11].vehicleAngles.v[2] = local_f8.v[2];
-  vehicleCameras[lVar11].vehicleAngles.v[1] = local_f8.v[1];
+            (cg->localClientNum,cent,vehicleDef,fVar9,(vec3_t *)(local_c8 + 0x24),&local_f8);
+  vehicleCameras[lVar7].vehicleAngles.v[0] = local_f8.v[0];
+  vehicleCameras[lVar7].vehicleAngles.v[2] = local_f8.v[2];
+  vehicleCameras[lVar7].vehicleAngles.v[1] = local_f8.v[1];
   AnglesToAxis(&local_f8,(tmat33_t<vec3_t> *)local_c8);
-  if (vehicleCameras[lVar11].initialized == false) {
-    vehicleCameras[lVar11].initialized = true;
-    vehicleCameras[lVar11].fov = pVVar9->camFovIncrease;
-    fVar12 = (local_f8.v[2] + pVVar9->vehCam_anglesRoll) * 0.0027777778;
-    fVar2 = (local_f8.v[1] + pVVar9->vehCam_anglesYaw) * 0.0027777778;
-    fVar3 = (local_f8.v[0] + pVVar9->vehCam_anglesPitch) * 0.0027777778;
-    auVar14._0_12_ = ZEXT812(0);
-    auVar14._12_4_ = 0;
-    auVar4 = vroundss_avx(auVar14,ZEXT416((uint)(fVar3 + 0.5)),1);
-    auVar5 = vroundss_avx(auVar14,ZEXT416((uint)(fVar2 + 0.5)),1);
-    auVar14 = vroundss_avx(auVar14,ZEXT416((uint)(fVar12 + 0.5)),1);
-    vehicleCameras[lVar11].userAngles.v[0] = (fVar3 - auVar4._0_4_) * 360.0;
-    vehicleCameras[lVar11].userAngles.v[1] = (fVar2 - auVar5._0_4_) * 360.0;
-    vehicleCameras[lVar11].userAngles.v[2] = (fVar12 - auVar14._0_4_) * 360.0;
+  if (vehicleCameras[lVar7].initialized == false) {
+    vehicleCameras[lVar7].initialized = true;
+    vehicleCameras[lVar7].fov = vehicleDef->camFovIncrease;
+    fVar8 = (local_f8.v[2] + vehicleDef->vehCam_anglesRoll) * 0.0027777778;
+    fVar2 = (local_f8.v[1] + vehicleDef->vehCam_anglesYaw) * 0.0027777778;
+    fVar3 = (local_f8.v[0] + vehicleDef->vehCam_anglesPitch) * 0.0027777778;
+    auVar10._0_12_ = ZEXT812(0);
+    auVar10._12_4_ = 0;
+    auVar4 = vroundss_avx(auVar10,ZEXT416((uint)(fVar3 + 0.5)),1);
+    auVar5 = vroundss_avx(auVar10,ZEXT416((uint)(fVar2 + 0.5)),1);
+    auVar10 = vroundss_avx(auVar10,ZEXT416((uint)(fVar8 + 0.5)),1);
+    vehicleCameras[lVar7].userAngles.v[0] = (fVar3 - auVar4._0_4_) * 360.0;
+    vehicleCameras[lVar7].userAngles.v[1] = (fVar2 - auVar5._0_4_) * 360.0;
+    vehicleCameras[lVar7].userAngles.v[2] = (fVar8 - auVar10._0_4_) * 360.0;
   }
   VehicleCam_GetRemoteDriveUserAngles
-            (param_1,&param_2->predictedPlayerState,pVVar9,fVar13,&local_e8);
+            (localClientNum,&cg->predictedPlayerState,vehicleDef,fVar9,&local_e8);
   BG_Vehicle_ApplyCameraInfluence
-            (&(param_2->predictedPlayerState).vehicleState,pVVar9,&local_e8,&local_f8,&local_e8);
-  BG_Vehicle_ClampCameraUserAnglesToVehicleSpace(&local_f8,&local_e8,pVVar9,param_4);
-  vehicleCameras[lVar11].userAngles.v[0] = param_4->v[0];
-  vehicleCameras[lVar11].userAngles.v[1] = param_4->v[1];
-  vehicleCameras[lVar11].userAngles.v[2] = param_4->v[2];
-  CG_VehicleCam_SetClientViewAngles(param_2,param_4);
-  local_d8.v[2] = pVVar9->vehCam_offsetZ;
-  local_d8.v[1] = pVVar9->vehCam_offsetY;
-  local_d8.v[0] = pVVar9->vehCam_offsetX;
-  MatrixTransformVector43(&local_d8,(tmat43_t<vec3_t> *)local_c8,param_3);
-  if (pVVar9->camFovSpeed <= 0.0) {
-    fVar12 = pVVar9->camFovIncrease;
+            (&(cg->predictedPlayerState).vehicleState,vehicleDef,&local_e8,&local_f8,&local_e8);
+  BG_Vehicle_ClampCameraUserAnglesToVehicleSpace(&local_f8,&local_e8,vehicleDef,outViewAngles);
+  vehicleCameras[lVar7].userAngles.v[0] = outViewAngles->v[0];
+  vehicleCameras[lVar7].userAngles.v[1] = outViewAngles->v[1];
+  vehicleCameras[lVar7].userAngles.v[2] = outViewAngles->v[2];
+  CG_VehicleCam_SetClientViewAngles(cg,outViewAngles);
+  local_d8.v[2] = vehicleDef->vehCam_offsetZ;
+  local_d8.v[1] = vehicleDef->vehCam_offsetY;
+  local_d8.v[0] = vehicleDef->vehCam_offsetX;
+  MatrixTransformVector43(&local_d8,(tmat43_t<vec3_t> *)local_c8,outViewOrigin);
+  if (vehicleDef->camFovSpeed <= 0.0) {
+    fVar8 = vehicleDef->camFovIncrease;
   }
   else {
-    fVar12 = I_fclamp(ABS((pVVar8->localSpeed).v[0]) * (0.05681818 / pVVar9->camFovSpeed),0.0,1.0);
-    fVar12 = fVar12 * pVVar9->camFovIncrease;
+    fVar8 = I_fclamp(ABS((veh->localSpeed).v[0]) * (0.05681818 / vehicleDef->camFovSpeed),0.0,1.0);
+    fVar8 = fVar8 * vehicleDef->camFovIncrease;
   }
-  fVar13 = DiffTrack(fVar12,vehicleCameras[lVar11].fov,pVVar9->camLerp,fVar13);
-  vehicleCameras[lVar11].fov = fVar13;
+  fVar9 = DiffTrack(fVar8,vehicleCameras[lVar7].fov,vehicleDef->camLerp,fVar9);
+  vehicleCameras[lVar7].fov = fVar9;
   return;
 }
 
@@ -2557,36 +2573,36 @@ CG_VehicleCam_UpdateRemoteDriveCam
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_VehicleCam_ScaleFov(cg_t *param_1,float param_2)
+float __cdecl CG_VehicleCam_ScaleFov(cg_t *cg,float fov)
 
 {
   bool bVar1;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cg == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4a2,
                        ASSERT_TYPE_ASSERT,"(cg)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_1->predictedPlayerState).eFlags,ACTIVE,0xb);
+          ::TestFlagInternal(&(cg->predictedPlayerState).eFlags,ACTIVE,0xb);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4a6,
                        ASSERT_TYPE_ASSERT,
                        "(ps->eFlags.TestFlag( EntityStateFlagsCommon::VEHICLE_ACTIVE ))","%s");
   }
-  if ((param_1->predictedPlayerState).viewlocked_entNum == 0x7ff) {
+  if ((cg->predictedPlayerState).viewlocked_entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4a7,
                        ASSERT_TYPE_ASSERT,"(ps->viewlocked_entNum != ENTITYNUM_NONE)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1->localClientNum) {
+  if (LOCAL_CLIENT_1 < cg->localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_camera.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return param_2 + vehicleCameras[(int)param_1->localClientNum].fov;
+  return fov + vehicleCameras[(int)cg->localClientNum].fov;
 }
 

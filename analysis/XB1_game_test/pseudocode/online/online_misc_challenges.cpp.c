@@ -72,7 +72,8 @@ void __thiscall OnlineMiscChallenges::OnUnregistered(OnlineMiscChallenges *this)
 
 // 140E1D2F0  OutputCurrentState  (online/online_misc_challenges.cpp:56)
 
-void __thiscall OnlineMiscChallenges::OutputCurrentState(OnlineMiscChallenges *this,int param_1)
+void __thiscall
+OnlineMiscChallenges::OutputCurrentState(OnlineMiscChallenges *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"MISC CHALLENGES DUMP START controllerIndex %d\n");
@@ -92,14 +93,14 @@ bool __thiscall OnlineMiscChallenges::Init(OnlineMiscChallenges *this)
   char *pcVar4;
   longlong lVar5;
   MiscChallengeProgression (*_Dst) [32];
-  int iVar6;
+  int row;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
   StringTable *local_res10;
   
-  lVar8 = 0;
+  lVar7 = 0;
   _Dst = this->m_miscChallengeProgression;
-  lVar7 = 8;
+  lVar6 = 8;
   do {
     StringTable_GetAsset("misc_challenges.csv",&local_res10);
     if (local_res10 == (StringTable *)0x0) {
@@ -109,23 +110,23 @@ bool __thiscall OnlineMiscChallenges::Init(OnlineMiscChallenges *this)
     }
     memset(_Dst,0,0x300);
     iVar2 = StringTable_GetRowCount(local_res10);
-    iVar6 = 0;
+    row = 0;
     lVar5 = 0;
     do {
       if (iVar2 <= lVar5) break;
-      pcVar4 = StringTable_GetColumnValueForRow(local_res10,iVar6,0);
+      pcVar4 = StringTable_GetColumnValueForRow(local_res10,row,0);
       iVar3 = atoi(pcVar4);
-      this->m_miscChallengeProgression[0][lVar5 + lVar8].id = iVar3;
-      pcVar4 = StringTable_GetColumnValueForRow(local_res10,iVar6,1);
-      lVar1 = lVar8 + lVar5;
-      iVar6 = iVar6 + 1;
+      this->m_miscChallengeProgression[0][lVar5 + lVar7].id = iVar3;
+      pcVar4 = StringTable_GetColumnValueForRow(local_res10,row,1);
+      lVar1 = lVar7 + lVar5;
+      row = row + 1;
       lVar5 = lVar5 + 1;
       this->m_miscChallengeProgression[0][lVar1].name = pcVar4;
-    } while (iVar6 < 0x20);
+    } while (row < 0x20);
     _Dst = _Dst + 1;
-    lVar8 = lVar8 + 0x20;
-    lVar7 = lVar7 + -1;
-    if (lVar7 == 0) {
+    lVar7 = lVar7 + 0x20;
+    lVar6 = lVar6 + -1;
+    if (lVar6 == 0) {
       return true;
     }
   } while( true );
@@ -152,7 +153,8 @@ void __thiscall OnlineMiscChallenges::Frame(OnlineMiscChallenges *this)
 
 // 140E1D270  ControllerFrame  (online/online_misc_challenges.cpp:87)
 
-void __thiscall OnlineMiscChallenges::ControllerFrame(OnlineMiscChallenges *this,int param_1)
+void __thiscall
+OnlineMiscChallenges::ControllerFrame(OnlineMiscChallenges *this,int controllerIndex)
 
 {
   return;
@@ -162,7 +164,8 @@ void __thiscall OnlineMiscChallenges::ControllerFrame(OnlineMiscChallenges *this
 // 140E1D280  OnSignedIn  (online/online_misc_challenges.cpp:93)
 
 void __thiscall
-OnlineMiscChallenges::OnSignedIn(OnlineMiscChallenges *this,int param_1,GenericSignInState param_2)
+OnlineMiscChallenges::OnSignedIn
+          (OnlineMiscChallenges *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -173,7 +176,7 @@ OnlineMiscChallenges::OnSignedIn(OnlineMiscChallenges *this,int param_1,GenericS
 
 void __thiscall
 OnlineMiscChallenges::OnSignedOut
-          (OnlineMiscChallenges *this,int param_1,GenericSignOutState param_2)
+          (OnlineMiscChallenges *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -183,7 +186,7 @@ OnlineMiscChallenges::OnSignedOut
 // 140E1D2A0  OnDisconnect  (online/online_misc_challenges.cpp:105)
 
 void __thiscall
-OnlineMiscChallenges::OnDisconnect(OnlineMiscChallenges *this,ONLINE_DISCONNECT param_1)
+OnlineMiscChallenges::OnDisconnect(OnlineMiscChallenges *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -192,15 +195,16 @@ OnlineMiscChallenges::OnDisconnect(OnlineMiscChallenges *this,ONLINE_DISCONNECT 
 
 // 140E1DF20  ResetProgression  (online/online_misc_challenges.cpp:111)
 
-void __thiscall OnlineMiscChallenges::ResetProgression(OnlineMiscChallenges *this,int param_1)
+void __thiscall
+OnlineMiscChallenges::ResetProgression(OnlineMiscChallenges *this,int controllerIndex)
 
 {
   int iVar1;
   int iVar2;
   char *pcVar3;
   ulonglong uVar4;
-  int iVar5;
-  ulonglong uVar6;
+  int row;
+  ulonglong uVar5;
   StringTable *local_res8;
   
   StringTable_GetAsset("misc_challenges.csv",&local_res8);
@@ -209,23 +213,23 @@ void __thiscall OnlineMiscChallenges::ResetProgression(OnlineMiscChallenges *thi
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_misc_challenges.cpp",
                        0x73,ASSERT_TYPE_ASSERT,"(miscChallengesTable)","%s");
   }
-  memset(this->m_miscChallengeProgression + param_1,0,0x300);
+  memset(this->m_miscChallengeProgression + controllerIndex,0,0x300);
   iVar1 = StringTable_GetRowCount(local_res8);
-  uVar6 = 0;
-  uVar4 = uVar6;
+  uVar5 = 0;
+  uVar4 = uVar5;
   do {
     if ((longlong)iVar1 <= (longlong)uVar4) {
       return;
     }
-    iVar5 = (int)uVar6;
-    pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar5,0);
+    row = (int)uVar5;
+    pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,0);
     iVar2 = atoi(pcVar3);
-    this->m_miscChallengeProgression[param_1][uVar4].id = iVar2;
-    pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar5,1);
-    uVar6 = (ulonglong)(iVar5 + 1U);
-    this->m_miscChallengeProgression[param_1][uVar4].name = pcVar3;
+    this->m_miscChallengeProgression[controllerIndex][uVar4].id = iVar2;
+    pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,1);
+    uVar5 = (ulonglong)(row + 1U);
+    this->m_miscChallengeProgression[controllerIndex][uVar4].name = pcVar3;
     uVar4 = uVar4 + 1;
-  } while ((int)(iVar5 + 1U) < 0x20);
+  } while ((int)(row + 1U) < 0x20);
   return;
 }
 
@@ -234,43 +238,43 @@ void __thiscall OnlineMiscChallenges::ResetProgression(OnlineMiscChallenges *thi
 
 void __thiscall
 OnlineMiscChallenges::AddProgression
-          (OnlineMiscChallenges *this,int param_1,bdAchievementState *param_2)
+          (OnlineMiscChallenges *this,int controllerIndex,bdAchievementState *ae_state)
 
 {
   MiscChallengeProgression *pMVar1;
   ushort uVar2;
   int iVar3;
   uint uVar4;
-  ulong64 uVar5;
-  int *piVar6;
+  ulong64 val;
+  int *piVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
   
-  uVar2 = bdAchievementState::getKind(param_2);
+  uVar2 = bdAchievementState::getKind(ae_state);
   if (uVar2 == 0x22) {
-    uVar5 = bdAchievementState::getId(param_2);
-    iVar3 = truncate_cast<int,unsigned___int64>(uVar5);
-    uVar7 = 0;
-    piVar6 = &this->m_miscChallengeProgression[param_1][0].id;
-    uVar8 = uVar7;
+    val = bdAchievementState::getId(ae_state);
+    iVar3 = truncate_cast<int,unsigned___int64>(val);
+    uVar6 = 0;
+    piVar5 = &this->m_miscChallengeProgression[controllerIndex][0].id;
+    uVar7 = uVar6;
     do {
-      if (*piVar6 == iVar3) {
-        pMVar1 = this->m_miscChallengeProgression[param_1] + (int)uVar8;
+      if (*piVar5 == iVar3) {
+        pMVar1 = this->m_miscChallengeProgression[controllerIndex] + (int)uVar7;
         if (pMVar1 != (MiscChallengeProgression *)0x0) {
-          uVar4 = bdAchievementState::getProgress(param_2);
+          uVar4 = bdAchievementState::getProgress(ae_state);
           pMVar1->progress = (ulonglong)uVar4;
-          bdAchievementState::getProgress(param_2);
-          bdAchievementState::getId(param_2);
+          bdAchievementState::getProgress(ae_state);
+          bdAchievementState::getId(ae_state);
           Com_Printf(0x19,"Progression: Updated Misc Challenge %lu with progress %d\n");
           return;
         }
         break;
       }
-      uVar8 = (ulonglong)((int)uVar8 + 1);
-      uVar7 = uVar7 + 1;
-      piVar6 = piVar6 + 6;
-    } while ((longlong)uVar7 < 0x20);
-    bdAchievementState::getId(param_2);
+      uVar7 = (ulonglong)((int)uVar7 + 1);
+      uVar6 = uVar6 + 1;
+      piVar5 = piVar5 + 6;
+    } while ((longlong)uVar6 < 0x20);
+    bdAchievementState::getId(ae_state);
     Com_Printf(0x19,"Progression: Could not find Misc Challenge %lu\n");
   }
   return;
@@ -287,15 +291,15 @@ OnlineMiscChallenges::AddProgression
 
 bool __thiscall
 OnlineMiscChallenges::UpdateChallenges
-          (OnlineMiscChallenges *this,int param_1,int param_2,bdJSONDeserializer *param_3,
-          bool param_4)
+          (OnlineMiscChallenges *this,int controllerIndex,int kind,bdJSONDeserializer *json,
+          bool complete)
 
 {
   bool bVar1;
   bool bVar2;
-  int iVar3;
-  MiscChallengeProgression *pMVar4;
-  ulong64 uVar5;
+  int challenge_id;
+  MiscChallengeProgression *pMVar3;
+  ulong64 userId;
   undefined1 auStack_11d8 [32];
   ulong64 local_11b8;
   ulong64 local_11b0;
@@ -306,25 +310,25 @@ OnlineMiscChallenges::UpdateChallenges
   
   local_38 = __security_cookie ^ (ulonglong)auStack_11d8;
   bVar2 = false;
-  if (param_2 == 0x22) {
-    bVar1 = bdJSONDeserializer::getUInt64(param_3,"id_",&local_11b8);
-    if ((bVar1) && (bVar1 = bdJSONDeserializer::getUInt64(param_3,"progress",&local_11b0), bVar1)) {
-      iVar3 = truncate_cast<int,unsigned___int64>(local_11b8);
-      pMVar4 = GetMiscChallengeProgression(this,param_1,iVar3);
-      if (pMVar4 != (MiscChallengeProgression *)0x0) {
-        pMVar4->progress = local_11b0;
+  if (kind == 0x22) {
+    bVar1 = bdJSONDeserializer::getUInt64(json,"id_",&local_11b8);
+    if ((bVar1) && (bVar1 = bdJSONDeserializer::getUInt64(json,"progress",&local_11b0), bVar1)) {
+      challenge_id = truncate_cast<int,unsigned___int64>(local_11b8);
+      pMVar3 = GetMiscChallengeProgression(this,controllerIndex,challenge_id);
+      if (pMVar3 != (MiscChallengeProgression *)0x0) {
+        pMVar3->progress = local_11b0;
         bVar2 = true;
         Com_Printf(0x19,"Updated Misc Challenge %lu with progress %lu\n");
-        if ((param_4) &&
+        if ((complete) &&
            (bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"completed_misc_challenge",LUI_luaVM), bVar1)) {
           LUI_SetTableBool("immediate",true,LUI_luaVM);
           LUI_SetTableInt("id",local_11b8,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
-          bdJSONDeserializer::getUInt64(param_3,"completionTimestamp",local_11a8);
-          uVar5 = DLog_GetUserId(param_1);
+          bdJSONDeserializer::getUInt64(json,"completionTimestamp",local_11a8);
+          userId = DLog_GetUserId(controllerIndex);
           bVar1 = DLog_IsActive();
           if ((bVar1) &&
-             ((bVar1 = DLog_CreateContext(&local_1198,uVar5,local_1038,0x1000), bVar1 &&
+             ((bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1 &&
               (bVar1 = DLog_IsActive(), bVar1)))) {
             bVar1 = DLog_BeginEvent(&local_1198,"dlog_event_misc_challenge_complete");
             local_1198.autoEndEvent = true;
@@ -349,7 +353,7 @@ OnlineMiscChallenges::UpdateChallenges
 
 MiscChallengeProgression * __thiscall
 OnlineMiscChallenges::GetMiscChallengeProgression
-          (OnlineMiscChallenges *this,int param_1,int param_2)
+          (OnlineMiscChallenges *this,int controllerIndex,int challenge_id)
 
 {
   int *piVar1;
@@ -357,11 +361,11 @@ OnlineMiscChallenges::GetMiscChallengeProgression
   ulonglong uVar3;
   
   uVar2 = 0;
-  piVar1 = &this->m_miscChallengeProgression[param_1][0].id;
+  piVar1 = &this->m_miscChallengeProgression[controllerIndex][0].id;
   uVar3 = uVar2;
   do {
-    if (*piVar1 == param_2) {
-      return this->m_miscChallengeProgression[param_1] + (int)uVar3;
+    if (*piVar1 == challenge_id) {
+      return this->m_miscChallengeProgression[controllerIndex] + (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
     uVar2 = uVar2 + 1;
@@ -375,7 +379,7 @@ OnlineMiscChallenges::GetMiscChallengeProgression
 
 MiscChallengeProgression * __thiscall
 OnlineMiscChallenges::GetMiscChallengeProgressionByRef
-          (OnlineMiscChallenges *this,int param_1,char *param_2)
+          (OnlineMiscChallenges *this,int controllerIndex,char *ref)
 
 {
   byte bVar1;
@@ -390,7 +394,7 @@ OnlineMiscChallenges::GetMiscChallengeProgressionByRef
   MiscChallengeProgression *pMVar10;
   
   uVar7 = 0;
-  pMVar10 = this->m_miscChallengeProgression[param_1];
+  pMVar10 = this->m_miscChallengeProgression[controllerIndex];
   uVar9 = uVar7;
 LAB_140e1dab0:
   pcVar3 = ((MiscChallengeProgression *)&pMVar10->name)->name;
@@ -399,15 +403,15 @@ LAB_140e1dab0:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (ref == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_2;
+  pbVar6 = (byte *)ref;
   lVar8 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_2];
+    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)ref];
     uVar4 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -426,7 +430,7 @@ LAB_140e1dab0:
     lVar8 = lVar8 + -1;
     if (uVar4 == 0) {
 LAB_140e1db6d:
-      return this->m_miscChallengeProgression[param_1] + (int)uVar9;
+      return this->m_miscChallengeProgression[controllerIndex] + (int)uVar9;
     }
   } while( true );
   uVar9 = (ulonglong)((int)uVar9 + 1);
@@ -442,7 +446,7 @@ LAB_140e1db6d:
 // 140E1D380  LUI_CoD_LuaCall_GetMiscChallengeInfo  (online/online_misc_challenges.cpp:230)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfo(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfo(lua_State *luaVM)
 
 {
   MiscChallengeProgression *pMVar1;
@@ -453,30 +457,30 @@ int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfo(lua_State *param_1)
   longlong lVar6;
   int iVar7;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OperatorChallenges.GetMiscChallengeInfo( <controllerIndex>, <challenge_id> )\n"
               );
   }
   iVar5 = 1;
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OperatorChallenges.GetMiscChallengeInfo( <controllerIndex>, <challenge_id> )\n"
               );
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: OperatorChallenges.GetMiscChallengeInfo( <controllerIndex>, <challenge_id> )\n"
               );
   }
-  iVar2 = lui_tointeger32(param_1,1);
-  iVar3 = lui_tointeger32(param_1,2);
+  iVar2 = lui_tointeger32(luaVM,1);
+  iVar3 = lui_tointeger32(luaVM,2);
   iVar7 = 0;
   lVar6 = 0;
   piVar4 = &OnlineMiscChallenges::s_instance.m_miscChallengeProgression[iVar2][0].id;
@@ -484,8 +488,8 @@ int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfo(lua_State *param_1)
     if (*piVar4 == iVar3) {
       pMVar1 = OnlineMiscChallenges::s_instance.m_miscChallengeProgression[iVar2] + iVar7;
       if (pMVar1 != (MiscChallengeProgression *)0x0) {
-        lua_createtable(param_1,0,0);
-        LUI_BeginTable("Challenges",param_1);
+        lua_createtable(luaVM,0,0);
+        LUI_BeginTable("Challenges",luaVM);
         LUI_SetTableInt("ID",(longlong)
                              OnlineMiscChallenges::s_instance.m_miscChallengeProgression[iVar2]
                              [iVar7].id,LUI_luaVM);
@@ -504,11 +508,11 @@ int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfo(lua_State *param_1)
   } while (lVar6 < 0x20);
   iVar5 = 0;
 LAB_140e1d43a:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -518,18 +522,18 @@ LAB_140e1d43a:
 
 // 140E1D560  LUI_CoD_LuaCall_GetMiscChallengeInfoByRef  (online/online_misc_challenges.cpp:259)
 
-int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfoByRef(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfoByRef(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetMiscChallengeInfoByRef_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetMiscChallengeInfoByRef_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -540,7 +544,7 @@ int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfoByRef(lua_State *param_1)
 // 140E1DC30  LUI_CoD_LuaCall_GetMiscChallengeInfoByRef_impl  (online/online_misc_challenges.cpp:260)
 // global LUI_luaVM 1544e0228 HighGlobal lua_State * (8)
 
-int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfoByRef_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfoByRef_impl(lua_State *luaVM)
 
 {
   byte bVar1;
@@ -556,29 +560,29 @@ int __cdecl LUI_CoD_LuaCall_GetMiscChallengeInfoByRef_impl(lua_State *param_1)
   longlong lVar11;
   MiscChallengeProgression *pMVar12;
   
-  iVar5 = lua_gettop(param_1);
+  iVar5 = lua_gettop(luaVM);
   if (iVar5 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: MiscChallenges.GetMiscChallengeInfoByRef( <controllerIndex>, <challenge_ref> )\n"
               );
   }
-  iVar5 = lua_isnumber(param_1,1);
+  iVar5 = lua_isnumber(luaVM,1);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: MiscChallenges.GetMiscChallengeInfoByRef( <controllerIndex>, <challenge_ref> )\n"
               );
   }
-  iVar5 = lua_isstring(param_1,2);
+  iVar5 = lua_isstring(luaVM,2);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: MiscChallenges.GetMiscChallengeInfoByRef( <controllerIndex>, <challenge_ref> )\n"
               );
   }
-  iVar5 = lui_tointeger32(param_1,1);
-  pbVar7 = (byte *)lua_tolstring(param_1,2,(ulong64 *)0x0);
+  iVar5 = lui_tointeger32(luaVM,1);
+  pbVar7 = (byte *)lua_tolstring(luaVM,2,(ulong64 *)0x0);
   iVar10 = 0;
   lVar11 = 0;
   pMVar12 = OnlineMiscChallenges::s_instance.m_miscChallengeProgression[iVar5];
@@ -620,8 +624,8 @@ LAB_140e1ddc3:
       if (pMVar12 == (MiscChallengeProgression *)0x0) {
         return 0;
       }
-      lua_createtable(param_1,0,0);
-      LUI_BeginTable("Challenges",param_1);
+      lua_createtable(luaVM,0,0);
+      LUI_BeginTable("Challenges",luaVM);
       LUI_SetTableInt("ID",(longlong)
                            OnlineMiscChallenges::s_instance.m_miscChallengeProgression[iVar5]
                            [iVar10].id,LUI_luaVM);
@@ -646,11 +650,11 @@ LAB_140e1ddc3:
 // 140E1D2B0  RegisterLuaFunctions  (online/online_misc_challenges.cpp:298)
 
 void __thiscall
-OnlineMiscChallenges::RegisterLuaFunctions(OnlineMiscChallenges *this,lua_State *param_1)
+OnlineMiscChallenges::RegisterLuaFunctions(OnlineMiscChallenges *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"MiscChallenges",misc_challenges_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"MiscChallenges",misc_challenges_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -663,7 +667,7 @@ OnlineMiscChallenges::RegisterLuaFunctions(OnlineMiscChallenges *this,lua_State 
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,ulong64 param_6
+          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,ulong64 <args_3>
           )
 
 {
@@ -677,12 +681,12 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int6
   uStack_30 = 0x140e1d681;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_UInt64(&local_1198,param_5,param_6), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_UInt64(&local_1198,<args_2>,<args_3>), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -699,7 +703,7 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int6
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,ulong64 param_6
+          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,ulong64 <args_3>
           )
 
 {
@@ -713,12 +717,12 @@ DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64>
   uStack_30 = 0x140e1d7a1;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_UInt64(&local_1198,param_5,param_6), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_UInt64(&local_1198,<args_2>,<args_3>), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -731,23 +735,23 @@ DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64>
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,
-          ulong64 param_6)
+          (DLogContext *context,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,
+          ulong64 <args_3>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(param_1,param_3,param_4), bVar1)) &&
-       (bVar1 = DLog_UInt64(param_1,param_5,param_6), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if (((bVar1) && (bVar1 = DLog_UInt64(context,<args_0>,<args_1>), bVar1)) &&
+       (bVar1 = DLog_UInt64(context,<args_2>,<args_3>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

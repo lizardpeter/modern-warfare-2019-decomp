@@ -175,19 +175,19 @@ SuspendInfo * __thiscall GVehicleSuspendManager::FindAvailable(GVehicleSuspendMa
 // 140A70620  GetInfoNumber  (game/g_vehicle_suspend.cpp:69)
 
 short __thiscall
-GVehicleSuspendManager::GetInfoNumber(GVehicleSuspendManager *this,SuspendInfo *param_1)
+GVehicleSuspendManager::GetInfoNumber(GVehicleSuspendManager *this,SuspendInfo *vinfo)
 
 {
   short sVar1;
   longlong lVar2;
   
-  if (param_1 == (SuspendInfo *)0x0) {
+  if (vinfo == (SuspendInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"(vinfo)","%s");
   }
-  lVar2 = ((longlong)param_1 - (longlong)this) +
-          SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816((longlong)param_1 - (longlong)this),8);
+  lVar2 = ((longlong)vinfo - (longlong)this) +
+          SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816((longlong)vinfo - (longlong)this),8);
   lVar2 = (lVar2 >> 6) - (lVar2 >> 0x3f);
   sVar1 = (short)lVar2;
   if (0xffff < lVar2 + 0x8000U) {
@@ -221,7 +221,7 @@ GVehicleSuspendManager::GetInfoNumber(GVehicleSuspendManager *this,SuspendInfo *
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GVehicleSuspendManager::SaveInfo(GVehicleSuspendManager *this,gentity_s *param_1)
+void __thiscall GVehicleSuspendManager::SaveInfo(GVehicleSuspendManager *this,gentity_s *ent)
 
 {
   uint uVar1;
@@ -232,14 +232,14 @@ void __thiscall GVehicleSuspendManager::SaveInfo(GVehicleSuspendManager *this,ge
   VehicleUsableParts VVar6;
   short sVar7;
   uint uVar8;
-  SuspendInfo *pSVar9;
+  SuspendInfo *vinfo;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_1->s).eType != ET_VEHICLE) {
+  if ((ent->s).eType != ET_VEHICLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x53,
                        ASSERT_TYPE_ASSERT,"(ent->s.eType == ET_VEHICLE)","%s");
@@ -247,37 +247,37 @@ void __thiscall GVehicleSuspendManager::SaveInfo(GVehicleSuspendManager *this,ge
   uVar8 = 0;
   do {
     uVar1 = this->m_nextAvailIndex + uVar8;
-    pSVar9 = this->m_infos + (byte)uVar1;
-    if (pSVar9->entityNumber == 0x7ff) {
+    vinfo = this->m_infos + (byte)uVar1;
+    if (vinfo->entityNumber == 0x7ff) {
       this->m_nextAvailIndex = (uVar1 & 0xff) + 1 & 0xff;
-      if (pSVar9 != (SuspendInfo *)0x0) {
-        DebugWipe(pSVar9,0x5c);
-        pSVar9->vehDefIndex = param_1->vehicle->defIndex;
-        uVar2 = (param_1->s).number;
+      if (vinfo != (SuspendInfo *)0x0) {
+        DebugWipe(vinfo,0x5c);
+        vinfo->vehDefIndex = ent->vehicle->defIndex;
+        uVar2 = (ent->s).number;
         if (-1 < (short)uVar2) {
-          pSVar9->entityNumber = uVar2;
-          pSVar9->entityStateUn = (param_1->s).un;
-          pSVar9->usableScriptablePartCount = param_1->vehicle->usableScriptablePartCount;
-          pVVar3 = param_1->vehicle;
+          vinfo->entityNumber = uVar2;
+          vinfo->entityStateUn = (ent->s).un;
+          vinfo->usableScriptablePartCount = ent->vehicle->usableScriptablePartCount;
+          pVVar3 = ent->vehicle;
           VVar4 = pVVar3->usableScriptableParts[1];
           VVar5 = pVVar3->usableScriptableParts[2];
           VVar6 = pVVar3->usableScriptableParts[3];
-          pSVar9->usableScriptableParts[0] = pVVar3->usableScriptableParts[0];
-          pSVar9->usableScriptableParts[1] = VVar4;
-          pSVar9->usableScriptableParts[2] = VVar5;
-          pSVar9->usableScriptableParts[3] = VVar6;
+          vinfo->usableScriptableParts[0] = pVVar3->usableScriptableParts[0];
+          vinfo->usableScriptableParts[1] = VVar4;
+          vinfo->usableScriptableParts[2] = VVar5;
+          vinfo->usableScriptableParts[3] = VVar6;
           VVar4 = pVVar3->usableScriptableParts[5];
           VVar5 = pVVar3->usableScriptableParts[6];
           VVar6 = pVVar3->usableScriptableParts[7];
-          pSVar9->usableScriptableParts[4] = pVVar3->usableScriptableParts[4];
-          pSVar9->usableScriptableParts[5] = VVar4;
-          pSVar9->usableScriptableParts[6] = VVar5;
-          pSVar9->usableScriptableParts[7] = VVar6;
+          vinfo->usableScriptableParts[4] = pVVar3->usableScriptableParts[4];
+          vinfo->usableScriptableParts[5] = VVar4;
+          vinfo->usableScriptableParts[6] = VVar5;
+          vinfo->usableScriptableParts[7] = VVar6;
           VVar4 = pVVar3->usableScriptableParts[9];
-          pSVar9->usableScriptableParts[8] = pVVar3->usableScriptableParts[8];
-          pSVar9->usableScriptableParts[9] = VVar4;
-          sVar7 = GetInfoNumber(this,pSVar9);
-          this->m_entityNumToInfo[(param_1->s).number] = sVar7;
+          vinfo->usableScriptableParts[8] = pVVar3->usableScriptableParts[8];
+          vinfo->usableScriptableParts[9] = VVar4;
+          sVar7 = GetInfoNumber(this,vinfo);
+          this->m_entityNumToInfo[(ent->s).number] = sVar7;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -313,11 +313,11 @@ void __thiscall GVehicleSuspendManager::SaveInfo(GVehicleSuspendManager *this,ge
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GVehicleSuspendManager::IsSuspended(GVehicleSuspendManager *this,gentity_s *param_1)
+bool __thiscall GVehicleSuspendManager::IsSuspended(GVehicleSuspendManager *this,gentity_s *ent)
 
 {
-  if (((param_1->s).eType == ET_SCRIPTMOVER) &&
-     (((param_1->s).staticState.vehiclePlayer.playerIndex & 0x10) != 0)) {
+  if (((ent->s).eType == ET_SCRIPTMOVER) &&
+     (((ent->s).staticState.vehiclePlayer.playerIndex & 0x10) != 0)) {
     return true;
   }
   return false;
@@ -343,42 +343,42 @@ bool __thiscall GVehicleSuspendManager::IsSuspended(GVehicleSuspendManager *this
 
 void __thiscall
 GVehicleSuspendManager::GetUsableInfo
-          (GVehicleSuspendManager *this,gentity_s *param_1,uchar *param_2,
-          VehicleUsableParts **param_3)
+          (GVehicleSuspendManager *this,gentity_s *ent,uchar *outUsableScriptablePartCount,
+          VehicleUsableParts **outUsableScriptableParts)
 
 {
   bool bVar1;
   SuspendInfo *pSVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (outUsableScriptablePartCount == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(outUsableScriptablePartCount)","%s");
   }
-  if (param_3 == (VehicleUsableParts **)0x0) {
+  if (outUsableScriptableParts == (VehicleUsableParts **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(outUsableScriptableParts)","%s");
   }
-  bVar1 = IsSuspended(this,param_1);
+  bVar1 = IsSuspended(this,ent);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(IsSuspended( ent ))","%s");
   }
-  pSVar2 = GetSavedInfoConst(this,param_1);
+  pSVar2 = GetSavedInfoConst(this,ent);
   if (pSVar2 == (SuspendInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(vinfo)","%s");
   }
-  *param_2 = pSVar2->usableScriptablePartCount;
-  *param_3 = pSVar2->usableScriptableParts;
+  *outUsableScriptablePartCount = pSVar2->usableScriptablePartCount;
+  *outUsableScriptableParts = pSVar2->usableScriptableParts;
   return;
 }
 
@@ -402,8 +402,8 @@ GVehicleSuspendManager::GetUsableInfo
 
 void __thiscall
 GVehicleSuspendManager::SetUsableInfo
-          (GVehicleSuspendManager *this,gentity_s *param_1,uchar param_2,VehicleUsableParts *param_3
-          )
+          (GVehicleSuspendManager *this,gentity_s *ent,uchar usableScriptablePartCount,
+          VehicleUsableParts *usableScriptableParts)
 
 {
   VehicleUsableParts VVar1;
@@ -412,45 +412,45 @@ GVehicleSuspendManager::SetUsableInfo
   bool bVar4;
   SuspendInfo *pSVar5;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_3 == (VehicleUsableParts *)0x0) {
+  if (usableScriptableParts == (VehicleUsableParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x80,
                        ASSERT_TYPE_ASSERT,"(usableScriptableParts)","%s");
   }
-  bVar4 = IsSuspended(this,param_1);
+  bVar4 = IsSuspended(this,ent);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(IsSuspended( ent ))","%s");
   }
-  pSVar5 = GetSavedInfoConst(this,param_1);
+  pSVar5 = GetSavedInfoConst(this,ent);
   if (pSVar5 == (SuspendInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(vinfo)","%s");
   }
-  pSVar5->usableScriptablePartCount = param_2;
-  VVar1 = param_3[1];
-  VVar2 = param_3[2];
-  VVar3 = param_3[3];
-  pSVar5->usableScriptableParts[0] = *param_3;
+  pSVar5->usableScriptablePartCount = usableScriptablePartCount;
+  VVar1 = usableScriptableParts[1];
+  VVar2 = usableScriptableParts[2];
+  VVar3 = usableScriptableParts[3];
+  pSVar5->usableScriptableParts[0] = *usableScriptableParts;
   pSVar5->usableScriptableParts[1] = VVar1;
   pSVar5->usableScriptableParts[2] = VVar2;
   pSVar5->usableScriptableParts[3] = VVar3;
-  VVar1 = param_3[5];
-  VVar2 = param_3[6];
-  VVar3 = param_3[7];
-  pSVar5->usableScriptableParts[4] = param_3[4];
+  VVar1 = usableScriptableParts[5];
+  VVar2 = usableScriptableParts[6];
+  VVar3 = usableScriptableParts[7];
+  pSVar5->usableScriptableParts[4] = usableScriptableParts[4];
   pSVar5->usableScriptableParts[5] = VVar1;
   pSVar5->usableScriptableParts[6] = VVar2;
   pSVar5->usableScriptableParts[7] = VVar3;
-  VVar1 = param_3[9];
-  pSVar5->usableScriptableParts[8] = param_3[8];
+  VVar1 = usableScriptableParts[9];
+  pSVar5->usableScriptableParts[8] = usableScriptableParts[8];
   pSVar5->usableScriptableParts[9] = VVar1;
   return;
 }
@@ -459,23 +459,23 @@ GVehicleSuspendManager::SetUsableInfo
 // 140A704C0  ClearSavedInfo  (game/g_vehicle_suspend.cpp:141)
 
 void __thiscall
-GVehicleSuspendManager::ClearSavedInfo(GVehicleSuspendManager *this,SuspendInfo *param_1)
+GVehicleSuspendManager::ClearSavedInfo(GVehicleSuspendManager *this,SuspendInfo *vinfo)
 
 {
   short sVar1;
   
-  if (param_1 == (SuspendInfo *)0x0) {
+  if (vinfo == (SuspendInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"(vinfo)","%s");
   }
-  if (param_1->entityNumber < 0x800) {
-    this->m_entityNumToInfo[param_1->entityNumber] = 0x100;
+  if (vinfo->entityNumber < 0x800) {
+    this->m_entityNumToInfo[vinfo->entityNumber] = 0x100;
   }
-  DebugWipe(param_1,0x5c);
-  param_1->usableScriptablePartCount = '\0';
-  param_1->entityNumber = 0x7ff;
-  sVar1 = GetInfoNumber(this,param_1);
+  DebugWipe(vinfo,0x5c);
+  vinfo->usableScriptablePartCount = '\0';
+  vinfo->entityNumber = 0x7ff;
+  sVar1 = GetInfoNumber(this,vinfo);
   this->m_nextAvailIndex = (int)sVar1;
   return;
 }
@@ -499,24 +499,24 @@ GVehicleSuspendManager::ClearSavedInfo(GVehicleSuspendManager *this,SuspendInfo 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 SuspendInfo * __thiscall
-GVehicleSuspendManager::GetSavedInfo(GVehicleSuspendManager *this,gentity_s *param_1)
+GVehicleSuspendManager::GetSavedInfo(GVehicleSuspendManager *this,gentity_s *ent)
 
 {
   bool bVar1;
   
-  if ((param_1 == (gentity_s *)0x0) || (0x7ff < (param_1->s).number)) {
+  if ((ent == (gentity_s *)0x0) || (0x7ff < (ent->s).number)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"(ent && ent->s.number < ( 2048 ))","%s");
   }
-  bVar1 = IsSuspended(this,param_1);
+  bVar1 = IsSuspended(this,ent);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0xad,
                        ASSERT_TYPE_ASSERT,"(IsSuspended( ent ))","%s");
   }
-  if ((ushort)this->m_entityNumToInfo[(param_1->s).number] < 0x100) {
-    return this->m_infos + this->m_entityNumToInfo[(param_1->s).number];
+  if ((ushort)this->m_entityNumToInfo[(ent->s).number] < 0x100) {
+    return this->m_infos + this->m_entityNumToInfo[(ent->s).number];
   }
   return (SuspendInfo *)0x0;
 }
@@ -540,24 +540,24 @@ GVehicleSuspendManager::GetSavedInfo(GVehicleSuspendManager *this,gentity_s *par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 SuspendInfo * __thiscall
-GVehicleSuspendManager::GetSavedInfoConst(GVehicleSuspendManager *this,gentity_s *param_1)
+GVehicleSuspendManager::GetSavedInfoConst(GVehicleSuspendManager *this,gentity_s *ent)
 
 {
   bool bVar1;
   
-  if ((param_1 == (gentity_s *)0x0) || (0x7ff < (param_1->s).number)) {
+  if ((ent == (gentity_s *)0x0) || (0x7ff < (ent->s).number)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"(ent && ent->s.number < ( 2048 ))","%s");
   }
-  bVar1 = IsSuspended(this,param_1);
+  bVar1 = IsSuspended(this,ent);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0xad,
                        ASSERT_TYPE_ASSERT,"(IsSuspended( ent ))","%s");
   }
-  if ((ushort)this->m_entityNumToInfo[(param_1->s).number] < 0x100) {
-    return this->m_infos + this->m_entityNumToInfo[(param_1->s).number];
+  if ((ushort)this->m_entityNumToInfo[(ent->s).number] < 0x100) {
+    return this->m_infos + this->m_entityNumToInfo[(ent->s).number];
   }
   return (SuspendInfo *)0x0;
 }
@@ -580,19 +580,18 @@ GVehicleSuspendManager::GetSavedInfoConst(GVehicleSuspendManager *this,gentity_s
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall
-GVehicleSuspendManager::RemoveSavedInfo(GVehicleSuspendManager *this,gentity_s *param_1)
+void __thiscall GVehicleSuspendManager::RemoveSavedInfo(GVehicleSuspendManager *this,gentity_s *ent)
 
 {
   bool bVar1;
-  SuspendInfo *pSVar2;
+  SuspendInfo *vinfo;
   
-  if (param_1 != (gentity_s *)0x0) {
-    bVar1 = IsSuspended(this,param_1);
+  if (ent != (gentity_s *)0x0) {
+    bVar1 = IsSuspended(this,ent);
     if (bVar1) {
-      pSVar2 = GetSavedInfoConst(this,param_1);
-      if (pSVar2 != (SuspendInfo *)0x0) {
-        ClearSavedInfo(this,pSVar2);
+      vinfo = GetSavedInfoConst(this,ent);
+      if (vinfo != (SuspendInfo *)0x0) {
+        ClearSavedInfo(this,vinfo);
       }
       return;
     }
@@ -643,73 +642,73 @@ GVehicleSuspendManager::RemoveSavedInfo(GVehicleSuspendManager *this,gentity_s *
 
 void __thiscall
 GVehicleSuspendManager::ReuseEntity
-          (GVehicleSuspendManager *this,gentity_s *param_1,scr_string_t *param_2)
+          (GVehicleSuspendManager *this,gentity_s *ent,scr_string_t *classname)
 
 {
   uchar *puVar1;
   short sVar2;
-  scr_string_t sVar3;
+  scr_string_t from;
+  int iVar3;
   int iVar4;
   int iVar5;
-  int iVar6;
+  gentity_s *pgVar6;
   gentity_s *pgVar7;
-  gentity_s *pgVar8;
   undefined1 auStackY_98 [32];
   vec3_t local_60;
   vec3_t local_50;
   ulonglong local_40;
   
-  pgVar8 = level.lastFreeEnt;
-  pgVar7 = level.firstFreeEnt;
+  pgVar7 = ::level.lastFreeEnt;
+  pgVar6 = ::level.firstFreeEnt;
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_50.v[2] = (param_1->r).currentOrigin.v[2];
-  local_50._0_8_ = *(undefined8 *)&(param_1->r).currentOrigin;
-  puVar1 = &(param_1->r).svFlags;
+  local_50.v[2] = (ent->r).currentOrigin.v[2];
+  local_50._0_8_ = *(undefined8 *)&(ent->r).currentOrigin;
+  puVar1 = &(ent->r).svFlags;
   *puVar1 = *puVar1 | 0x30;
-  sVar3 = param_1->targetname;
-  iVar4 = (param_1->r).eventTime;
-  sVar2 = (param_1->s).number;
-  local_60.v[2] = (param_1->r).currentAngles.v[2];
-  iVar5 = param_1->health;
-  iVar6 = param_1->maxHealth;
-  local_60._0_8_ = *(undefined8 *)&(param_1->r).currentAngles;
+  from = ent->targetname;
+  iVar3 = (ent->r).eventTime;
+  sVar2 = (ent->s).number;
+  local_60.v[2] = (ent->r).currentAngles.v[2];
+  iVar4 = ent->health;
+  iVar5 = ent->maxHealth;
+  local_60._0_8_ = *(undefined8 *)&(ent->r).currentAngles;
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,param_1);
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,ent);
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x20))(GUtils::ms_gUtils,param_1);
-  param_1->spawnflags = 0;
-  Scr_SetString(&param_1->script_classname,*param_2);
-  G_Spawn_CallForEntity(param_1);
-  if ((param_1->s).number != sVar2) {
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x20))(GUtils::ms_gUtils,ent);
+  ent->spawnflags = 0;
+  Scr_SetString(&ent->script_classname,*classname);
+  G_Spawn_CallForEntity(ent);
+  if ((ent->s).number != sVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,"( ent->s.number == prevEntNum )",
                        "We\'re expecting to reuse the same entity number");
   }
-  level.firstFreeEnt = pgVar7;
-  level.lastFreeEnt = pgVar8;
-  (param_1->r).eventTime = iVar4;
-  if ((level.lastFreeEnt != (gentity_s *)0x0) && ((level.lastFreeEnt)->nextFree == param_1)) {
-    (level.lastFreeEnt)->nextFree = (gentity_s *)0x0;
+  ::level.firstFreeEnt = pgVar6;
+  ::level.lastFreeEnt = pgVar7;
+  (ent->r).eventTime = iVar3;
+  if ((::level.lastFreeEnt != (gentity_s *)0x0) && ((::level.lastFreeEnt)->nextFree == ent)) {
+    (::level.lastFreeEnt)->nextFree = (gentity_s *)0x0;
   }
-  if ((level.firstFreeEnt != (gentity_s *)0x0) && ((level.firstFreeEnt)->nextFree == param_1)) {
-    (level.firstFreeEnt)->nextFree = (gentity_s *)0x0;
+  if ((::level.firstFreeEnt != (gentity_s *)0x0) && ((::level.firstFreeEnt)->nextFree == ent)) {
+    (::level.firstFreeEnt)->nextFree = (gentity_s *)0x0;
   }
-  Scr_SetString(&param_1->classname,*param_2);
-  Scr_SetString(&param_1->targetname,sVar3);
-  G_SetOriginAndAngle(param_1,&local_50,&local_60,false,false);
-  param_1->health = iVar5;
-  param_1->maxHealth = iVar6;
+  Scr_SetString(&ent->classname,*classname);
+  Scr_SetString(&ent->targetname,from);
+  G_SetOriginAndAngle(ent,&local_50,&local_60,false,false);
+  ent->health = iVar4;
+  ent->maxHealth = iVar5;
   GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-  ::SetFlagInternal(&(param_1->s).lerp,ACTIVE,0x10);
+  ::SetFlagInternal(&(ent->s).lerp,ACTIVE,0x10);
   return;
 }
 
@@ -731,39 +730,38 @@ GVehicleSuspendManager::ReuseEntity
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall
-GVehicleSuspendManager::SuspendVehicle(GVehicleSuspendManager *this,gentity_s *param_1)
+void __thiscall GVehicleSuspendManager::SuspendVehicle(GVehicleSuspendManager *this,gentity_s *ent)
 
 {
   StaticEntityStateTypeUnion *pSVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0xff,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_1->s).eType != ET_VEHICLE) {
+  if ((ent->s).eType != ET_VEHICLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x100,
                        ASSERT_TYPE_ASSERT,"( ent->s.eType == ET_VEHICLE )",
                        "GVehicleSuspendManager::SuspendVehicle(): A vehicle entity is needed");
   }
-  if (param_1->vehicle == (Vehicle *)0x0) {
+  if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"( ent->vehicle )",
                        "GVehicleSuspendManager::SuspendVehicle(): It needs to have a valid vehicle")
     ;
   }
-  SaveInfo(this,param_1);
-  ReuseEntity(this,param_1,&scr_const.script_model);
-  if ((param_1->s).eType != ET_SCRIPTMOVER) {
+  SaveInfo(this,ent);
+  ReuseEntity(this,ent,&scr_const.script_model);
+  if ((ent->s).eType != ET_SCRIPTMOVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"( ent->s.eType ) == ( ET_SCRIPTMOVER )",
                        "ent->s.eType == ET_SCRIPTMOVER\n\t%i, %i");
   }
-  pSVar1 = &(param_1->s).staticState;
+  pSVar1 = &(ent->s).staticState;
   (pSVar1->turret).xmodel = (pSVar1->turret).xmodel | 0x10;
   return;
 }
@@ -787,63 +785,62 @@ GVehicleSuspendManager::SuspendVehicle(GVehicleSuspendManager *this,gentity_s *p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall
-GVehicleSuspendManager::WakeUpVehicle(GVehicleSuspendManager *this,gentity_s *param_1)
+void __thiscall GVehicleSuspendManager::WakeUpVehicle(GVehicleSuspendManager *this,gentity_s *ent)
 
 {
   StaticEntityStateTypeUnion *pSVar1;
   undefined4 uVar2;
-  undefined4 uVar3;
-  undefined1 uVar5;
-  int iVar4;
-  bool bVar6;
-  SuspendInfo *pSVar7;
+  undefined4 vehDefIndex;
+  undefined1 uVar4;
+  int iVar3;
+  bool bVar5;
+  SuspendInfo *vinfo;
   int local_18;
   uint uStack_14;
   uchar uStack_e;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x112,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (((param_1->s).eType != ET_SCRIPTMOVER) && (param_1->classname == scr_const.script_model)) {
+  if (((ent->s).eType != ET_SCRIPTMOVER) && (ent->classname == scr_const.script_model)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x113,
                        ASSERT_TYPE_ASSERT,
                        "( ent->s.eType == ET_SCRIPTMOVER || ent->classname != scr_const.script_model )"
                        ,"GVehicleSuspendManager::WakeUpVehicle(): A script mover entity is needed");
   }
-  bVar6 = IsSuspended(this,param_1);
-  if (!bVar6) {
+  bVar5 = IsSuspended(this,ent);
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x114,
                        ASSERT_TYPE_ASSERT,"( IsSuspended( ent ) )",
                        "GVehicleSuspendManager::WakeUpVehicle(): There must be a saved vehicle info for this entity"
                       );
   }
-  pSVar7 = GetSavedInfoConst(this,param_1);
-  if (pSVar7 == (SuspendInfo *)0x0) {
+  vinfo = GetSavedInfoConst(this,ent);
+  if (vinfo == (SuspendInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x117,
                        ASSERT_TYPE_ASSERT,"(vinfo)","%s");
   }
-  uVar2 = pSVar7->entityStateUn;
-  uVar3 = pSVar7->vehDefIndex;
-  uVar5 = pSVar7->usableScriptablePartCount;
-  iVar4 = param_1->health;
-  ReuseEntity(this,param_1,&scr_const.script_vehicle);
-  G_Vehicle_Create(param_1,uVar3,(gentity_s *)0x0,0);
-  if (param_1->vehicle == (Vehicle *)0x0) {
+  uVar2 = vinfo->entityStateUn;
+  vehDefIndex = vinfo->vehDefIndex;
+  uVar4 = vinfo->usableScriptablePartCount;
+  iVar3 = ent->health;
+  ReuseEntity(this,ent,&scr_const.script_vehicle);
+  G_Vehicle_Create(ent,vehDefIndex,(gentity_s *)0x0,0);
+  if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x123,
                        ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
   }
-  pSVar1 = &(param_1->s).staticState;
+  pSVar1 = &(ent->s).staticState;
   (pSVar1->turret).xmodel = (pSVar1->turret).xmodel & 0xffffffef;
-  (param_1->s).un.vehicleXModel = uVar2;
-  param_1->health = iVar4;
-  if (param_1->vehicle->usableScriptablePartCount != uVar5) {
+  (ent->s).un.vehicleXModel = uVar2;
+  ent->health = iVar3;
+  if (ent->vehicle->usableScriptablePartCount != uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_suspend.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,
@@ -852,7 +849,7 @@ GVehicleSuspendManager::WakeUpVehicle(GVehicleSuspendManager *this,gentity_s *pa
                        "ent->vehicle->usableScriptablePartCount == vInfoCopy.usableScriptablePartCount\n\t%i, %i"
                       );
   }
-  ClearSavedInfo(this,pSVar7);
+  ClearSavedInfo(this,vinfo);
   return;
 }
 

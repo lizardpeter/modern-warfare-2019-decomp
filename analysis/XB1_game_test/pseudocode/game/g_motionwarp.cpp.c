@@ -154,7 +154,7 @@ void __cdecl G_MotionWarp_Reset(void)
 // global s_MotionWarpTrackerMap 1491b6e58 HighGlobal undefined4 (4)
 // global s_MotionWarpTrackerMap 1491b6e48 HighGlobal undefined8 (8)
 
-void __cdecl G_MotionWarp_Save(MemoryFile *param_1)
+void __cdecl G_MotionWarp_Save(MemoryFile *memFile)
 
 {
   red_black_tree_node_base *this;
@@ -162,7 +162,7 @@ void __cdecl G_MotionWarp_Save(MemoryFile *param_1)
   int local_res10 [2];
   
   local_res10[0] = s_MotionWarpTrackerMap._3112_4_;
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   iVar1 = 0;
   this = (red_black_tree_node_base *)s_MotionWarpTrackerMap._3096_8_;
   if (s_MotionWarpTrackerMap._3096_8_ != 0x1491b6e38) {
@@ -172,7 +172,7 @@ void __cdecl G_MotionWarp_Save(MemoryFile *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      MemFile_WriteData(param_1,0x8c,this[1].mp_parent);
+      MemFile_WriteData(memFile,0x8c,this[1].mp_parent);
       iVar1 = iVar1 + 1;
       this = ntl::red_black_tree_node_base::get_next(this);
     } while (this != (red_black_tree_node_base *)&s_MotionWarpTrackerMap.field_0xc08);
@@ -190,19 +190,19 @@ void __cdecl G_MotionWarp_Save(MemoryFile *param_1)
 // 140A44CE0  G_MotionWarp_Load  (game/g_motionwarp.cpp:114)
 // global s_MotionWarpTrackerMap 1491b6e30 HighGlobal undefined8 (8)
 
-void __cdecl G_MotionWarp_Load(SaveGame *param_1)
+void __cdecl G_MotionWarp_Load(SaveGame *save)
 
 {
   int iVar1;
   motionwarp_tracker_field_t *pmVar2;
+  undefined8 p_node;
   undefined8 uVar3;
-  undefined8 uVar4;
+  motionwarp_tracker_field_t *buffer;
+  motionwarp_tracker_field_t *pmVar4;
   motionwarp_tracker_field_t *pmVar5;
-  motionwarp_tracker_field_t *pmVar6;
+  int iVar6;
   motionwarp_tracker_field_t *pmVar7;
-  int iVar8;
-  motionwarp_tracker_field_t *pmVar9;
-  bool bVar10;
+  bool bVar8;
   int local_res10 [6];
   int local_78;
   undefined4 uStack_74;
@@ -212,7 +212,7 @@ void __cdecl G_MotionWarp_Load(SaveGame *param_1)
   motionwarp_tracker_field_t *pmStack_60;
   undefined1 auStack_58 [16];
   
-  SaveMemory_LoadRead(local_res10,4,param_1);
+  SaveMemory_LoadRead(local_res10,4,save);
   if (local_res10[0] < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x75,
@@ -223,31 +223,31 @@ void __cdecl G_MotionWarp_Load(SaveGame *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(trackedEntsCount <= s_MAX_TRACKED_ENTS)","%s");
   }
-  iVar8 = 0;
+  iVar6 = 0;
   if (0 < local_res10[0]) {
-    pmVar9 = s_MotionWarpTrackerArray;
+    pmVar7 = s_MotionWarpTrackerArray;
     do {
-      pmVar5 = s_MotionWarpTrackerArray + iVar8;
-      SaveMemory_LoadRead(pmVar5,0x8c,param_1);
-      uVar3 = s_MotionWarpTrackerMap._3072_8_;
-      bVar10 = true;
-      local_78 = pmVar9->entnum;
+      buffer = s_MotionWarpTrackerArray + iVar6;
+      SaveMemory_LoadRead(buffer,0x8c,save);
+      p_node = s_MotionWarpTrackerMap._3072_8_;
+      bVar8 = true;
+      local_78 = pmVar7->entnum;
       pmVar2 = (motionwarp_tracker_field_t *)&s_MotionWarpTrackerMap.field_0xc08;
-      pmVar7 = (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3088_8_;
-      while (pmVar7 != (motionwarp_tracker_field_t *)0x0) {
-        iVar1 = *(int *)((longlong)&pmVar7->naiveQuat + 4);
-        bVar10 = local_78 < iVar1;
-        pmVar2 = pmVar7;
+      pmVar5 = (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3088_8_;
+      while (pmVar5 != (motionwarp_tracker_field_t *)0x0) {
+        iVar1 = *(int *)((longlong)&pmVar5->naiveQuat + 4);
+        bVar8 = local_78 < iVar1;
+        pmVar2 = pmVar5;
         if (local_78 < iVar1) {
-          pmVar7 = *(motionwarp_tracker_field_t **)&pmVar7->naivePos;
+          pmVar5 = *(motionwarp_tracker_field_t **)&pmVar5->naivePos;
         }
         else {
-          pmVar7 = *(motionwarp_tracker_field_t **)((longlong)&pmVar7->naivePos + 8);
+          pmVar5 = *(motionwarp_tracker_field_t **)((longlong)&pmVar5->naivePos + 8);
         }
       }
-      pmVar7 = pmVar2;
-      pmStack_70 = pmVar5;
-      if (bVar10) {
+      pmVar5 = pmVar2;
+      pmStack_70 = buffer;
+      if (bVar8) {
         if (pmVar2 != (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3096_8_) {
           if (pmVar2 == (motionwarp_tracker_field_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -257,26 +257,26 @@ void __cdecl G_MotionWarp_Load(SaveGame *param_1)
           if ((pmVar2->entnum == 0) &&
              (*(motionwarp_tracker_field_t **)
                &(*(motionwarp_tracker_field_t **)&pmVar2->endTime)->endTime == pmVar2)) {
-            pmVar7 = *(motionwarp_tracker_field_t **)((longlong)&pmVar2->naivePos + 8);
+            pmVar5 = *(motionwarp_tracker_field_t **)((longlong)&pmVar2->naivePos + 8);
           }
           else {
-            pmVar7 = *(motionwarp_tracker_field_t **)&pmVar2->naivePos;
-            if (pmVar7 == (motionwarp_tracker_field_t *)0x0) {
-              pmVar7 = *(motionwarp_tracker_field_t **)&pmVar2->endTime;
-              pmVar6 = pmVar7;
-              if (pmVar2 == *(motionwarp_tracker_field_t **)&pmVar7->naivePos) {
+            pmVar5 = *(motionwarp_tracker_field_t **)&pmVar2->naivePos;
+            if (pmVar5 == (motionwarp_tracker_field_t *)0x0) {
+              pmVar5 = *(motionwarp_tracker_field_t **)&pmVar2->endTime;
+              pmVar4 = pmVar5;
+              if (pmVar2 == *(motionwarp_tracker_field_t **)&pmVar5->naivePos) {
                 do {
-                  pmVar7 = *(motionwarp_tracker_field_t **)&pmVar6->endTime;
-                  bVar10 = pmVar6 == *(motionwarp_tracker_field_t **)&pmVar7->naivePos;
-                  pmVar6 = pmVar7;
-                } while (bVar10);
+                  pmVar5 = *(motionwarp_tracker_field_t **)&pmVar4->endTime;
+                  bVar8 = pmVar4 == *(motionwarp_tracker_field_t **)&pmVar5->naivePos;
+                  pmVar4 = pmVar5;
+                } while (bVar8);
               }
             }
             else {
-              for (pmVar6 = *(motionwarp_tracker_field_t **)((longlong)&pmVar7->naivePos + 8);
-                  pmVar6 != (motionwarp_tracker_field_t *)0x0;
-                  pmVar6 = *(motionwarp_tracker_field_t **)((longlong)&pmVar6->naivePos + 8)) {
-                pmVar7 = pmVar6;
+              for (pmVar4 = *(motionwarp_tracker_field_t **)((longlong)&pmVar5->naivePos + 8);
+                  pmVar4 != (motionwarp_tracker_field_t *)0x0;
+                  pmVar4 = *(motionwarp_tracker_field_t **)((longlong)&pmVar4->naivePos + 8)) {
+                pmVar5 = pmVar4;
               }
             }
           }
@@ -290,12 +290,12 @@ void __cdecl G_MotionWarp_Load(SaveGame *param_1)
       }
       else {
 LAB_140a44ed9:
-        if (pmVar7 == (motionwarp_tracker_field_t *)0x0) {
+        if (pmVar5 == (motionwarp_tracker_field_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51
                              ,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if ((int)(pmVar7->naiveQuat).v[1] < local_78) {
+        if ((int)(pmVar5->naiveQuat).v[1] < local_78) {
           if (pmVar2 == (motionwarp_tracker_field_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
@@ -315,41 +315,41 @@ LAB_140a44ed9:
           }
           local_68 = 0;
           auStack_58 = (undefined1  [16])0x0;
-          uVar4 = *(undefined8 *)s_MotionWarpTrackerMap._3072_8_;
+          uVar3 = *(undefined8 *)s_MotionWarpTrackerMap._3072_8_;
           *(ulonglong *)s_MotionWarpTrackerMap._3072_8_ = (ulonglong)uStack_64 << 0x20;
-          s_MotionWarpTrackerMap._3072_8_ = uVar4;
-          *(motionwarp_tracker_field_t **)(uVar3 + 8) = pmVar2;
-          *(undefined8 *)(uVar3 + 0x10) = 0;
-          *(undefined8 *)(uVar3 + 0x18) = 0;
-          *(ulonglong *)(uVar3 + 0x20) = CONCAT44(uStack_74,local_78);
-          *(motionwarp_tracker_field_t **)(uVar3 + 0x28) = pmVar5;
+          s_MotionWarpTrackerMap._3072_8_ = uVar3;
+          *(motionwarp_tracker_field_t **)(p_node + 8) = pmVar2;
+          *(undefined8 *)(p_node + 0x10) = 0;
+          *(undefined8 *)(p_node + 0x18) = 0;
+          *(ulonglong *)(p_node + 0x20) = CONCAT44(uStack_74,local_78);
+          *(motionwarp_tracker_field_t **)(p_node + 0x28) = buffer;
           if (pmVar2 == (motionwarp_tracker_field_t *)&s_MotionWarpTrackerMap.field_0xc08) {
-            s_MotionWarpTrackerMap._3096_8_ = uVar3;
-            s_MotionWarpTrackerMap._3088_8_ = uVar3;
-            s_MotionWarpTrackerMap._3104_8_ = uVar3;
+            s_MotionWarpTrackerMap._3096_8_ = p_node;
+            s_MotionWarpTrackerMap._3088_8_ = p_node;
+            s_MotionWarpTrackerMap._3104_8_ = p_node;
           }
           else if (local_78 < (int)(pmVar2->naiveQuat).v[1]) {
-            *(undefined8 *)&pmVar2->naivePos = uVar3;
+            *(undefined8 *)&pmVar2->naivePos = p_node;
             if (pmVar2 == (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3096_8_) {
-              s_MotionWarpTrackerMap._3096_8_ = uVar3;
+              s_MotionWarpTrackerMap._3096_8_ = p_node;
             }
           }
           else {
-            *(undefined8 *)((longlong)&pmVar2->naivePos + 8) = uVar3;
+            *(undefined8 *)((longlong)&pmVar2->naivePos + 8) = p_node;
             if (pmVar2 == (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3104_8_) {
-              s_MotionWarpTrackerMap._3104_8_ = uVar3;
+              s_MotionWarpTrackerMap._3104_8_ = p_node;
             }
           }
           pmStack_60 = pmVar2;
           ntl::red_black_tree_node_base::rebalance
-                    ((red_black_tree_node_base *)uVar3,
+                    ((red_black_tree_node_base *)p_node,
                      (red_black_tree_node_base **)&s_MotionWarpTrackerMap.field_0xc10);
           s_MotionWarpTrackerMap._3112_8_ = s_MotionWarpTrackerMap._3112_8_ + 1;
         }
       }
-      iVar8 = iVar8 + 1;
-      pmVar9 = pmVar9 + 1;
-    } while (iVar8 < local_res10[0]);
+      iVar6 = iVar6 + 1;
+      pmVar7 = pmVar7 + 1;
+    } while (iVar6 < local_res10[0]);
   }
   return;
 }
@@ -378,7 +378,7 @@ bool __cdecl G_MotionWarp_TrackerIsFull(void)
 // 140A46580  MotionWarp_GetEntTrackerPointer  (game/g_motionwarp.cpp:142)
 // global s_MotionWarpTrackerMap 1491b6e30 HighGlobal undefined8 (8)
 
-motionwarp_tracker_field_t * __cdecl MotionWarp_GetEntTrackerPointer(int param_1)
+motionwarp_tracker_field_t * __cdecl MotionWarp_GetEntTrackerPointer(int entnum)
 
 {
   int iVar1;
@@ -391,8 +391,8 @@ motionwarp_tracker_field_t * __cdecl MotionWarp_GetEntTrackerPointer(int param_1
   longlong lVar7;
   motionwarp_tracker_field_t *pmVar8;
   motionwarp_tracker_field_t *pmVar9;
-  longlong lVar10;
-  bool bVar11;
+  longlong p_node;
+  bool bVar10;
   int local_58;
   undefined4 uStack_54;
   undefined8 uStack_50;
@@ -401,12 +401,12 @@ motionwarp_tracker_field_t * __cdecl MotionWarp_GetEntTrackerPointer(int param_1
   motionwarp_tracker_field_t *pmStack_40;
   undefined1 auStack_38 [16];
   
-  lVar10 = s_MotionWarpTrackerMap._3072_8_;
+  p_node = s_MotionWarpTrackerMap._3072_8_;
   lVar7 = 0x1491b6e38;
   lVar4 = s_MotionWarpTrackerMap._3088_8_;
   if (s_MotionWarpTrackerMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar4 + 0x20) < param_1) {
+      if (*(int *)(lVar4 + 0x20) < entnum) {
         lVar5 = *(longlong *)(lVar4 + 0x18);
       }
       else {
@@ -415,19 +415,19 @@ motionwarp_tracker_field_t * __cdecl MotionWarp_GetEntTrackerPointer(int param_1
       }
       lVar4 = lVar5;
     } while (lVar5 != 0);
-    if ((lVar7 != 0x1491b6e38) && (*(int *)(lVar7 + 0x20) <= param_1)) {
+    if ((lVar7 != 0x1491b6e38) && (*(int *)(lVar7 + 0x20) <= entnum)) {
       return *(motionwarp_tracker_field_t **)(lVar7 + 0x28);
     }
   }
-  bVar11 = true;
+  bVar10 = true;
   uStack_50 = 0;
   pmVar2 = (motionwarp_tracker_field_t *)&s_MotionWarpTrackerMap.field_0xc08;
   pmVar9 = (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3088_8_;
   while (pmVar9 != (motionwarp_tracker_field_t *)0x0) {
     iVar1 = *(int *)((longlong)&pmVar9->naiveQuat + 4);
-    bVar11 = param_1 < iVar1;
+    bVar10 = entnum < iVar1;
     pmVar2 = pmVar9;
-    if (param_1 < iVar1) {
+    if (entnum < iVar1) {
       pmVar9 = *(motionwarp_tracker_field_t **)&pmVar9->naivePos;
     }
     else {
@@ -435,8 +435,8 @@ motionwarp_tracker_field_t * __cdecl MotionWarp_GetEntTrackerPointer(int param_1
     }
   }
   pmVar9 = pmVar2;
-  local_58 = param_1;
-  if (bVar11) {
+  local_58 = entnum;
+  if (bVar10) {
     if (pmVar2 == (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3096_8_) {
       rVar6 = ntl::
               red_black_tree<int,ntl::pair<int,motionwarp_tracker_field_t_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_>,64,8>,ntl::return_pair_first<int,motionwarp_tracker_field_t_*>,ntl::less<int,int>_>
@@ -444,7 +444,7 @@ motionwarp_tracker_field_t * __cdecl MotionWarp_GetEntTrackerPointer(int param_1
                              *)&s_MotionWarpTrackerMap,(red_black_tree_node_base *)&stack0x00000010,
                             (pair<int,motionwarp_tracker_field_t_*> *)pmVar2,SUB81(&local_58,0),true
                            );
-      lVar10 = (rVar6.mp_node)->_padding_;
+      p_node = (rVar6.mp_node)->_padding_;
       goto LAB_140a468ff;
     }
     if (pmVar2 == (motionwarp_tracker_field_t *)0x0) {
@@ -466,9 +466,9 @@ motionwarp_tracker_field_t * __cdecl MotionWarp_GetEntTrackerPointer(int param_1
         if (pmVar2 == *(motionwarp_tracker_field_t **)&pmVar9->naivePos) {
           do {
             pmVar9 = *(motionwarp_tracker_field_t **)&pmVar8->endTime;
-            bVar11 = pmVar8 == *(motionwarp_tracker_field_t **)&pmVar9->naivePos;
+            bVar10 = pmVar8 == *(motionwarp_tracker_field_t **)&pmVar9->naivePos;
             pmVar8 = pmVar9;
-          } while (bVar11);
+          } while (bVar10);
         }
       }
       else {
@@ -485,7 +485,7 @@ motionwarp_tracker_field_t * __cdecl MotionWarp_GetEntTrackerPointer(int param_1
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (param_1 <= (int)(pmVar9->naiveQuat).v[1]) {
+  if (entnum <= (int)(pmVar9->naiveQuat).v[1]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\map\\map.h",0x57,
                        ASSERT_TYPE_ASSERT,"( retVal.second )","%s");
@@ -512,36 +512,36 @@ motionwarp_tracker_field_t * __cdecl MotionWarp_GetEntTrackerPointer(int param_1
   uVar3 = *(undefined8 *)s_MotionWarpTrackerMap._3072_8_;
   *(ulonglong *)s_MotionWarpTrackerMap._3072_8_ = (ulonglong)uStack_44 << 0x20;
   s_MotionWarpTrackerMap._3072_8_ = uVar3;
-  *(motionwarp_tracker_field_t **)(lVar10 + 8) = pmVar2;
-  *(undefined8 *)(lVar10 + 0x10) = 0;
-  *(undefined8 *)(lVar10 + 0x18) = 0;
-  *(ulonglong *)(lVar10 + 0x20) = CONCAT44(uStack_54,param_1);
-  *(undefined8 *)(lVar10 + 0x28) = 0;
+  *(motionwarp_tracker_field_t **)(p_node + 8) = pmVar2;
+  *(undefined8 *)(p_node + 0x10) = 0;
+  *(undefined8 *)(p_node + 0x18) = 0;
+  *(ulonglong *)(p_node + 0x20) = CONCAT44(uStack_54,entnum);
+  *(undefined8 *)(p_node + 0x28) = 0;
   if (pmVar2 == (motionwarp_tracker_field_t *)&s_MotionWarpTrackerMap.field_0xc08) {
-    s_MotionWarpTrackerMap._3096_8_ = lVar10;
-    s_MotionWarpTrackerMap._3088_8_ = lVar10;
-    s_MotionWarpTrackerMap._3104_8_ = lVar10;
+    s_MotionWarpTrackerMap._3096_8_ = p_node;
+    s_MotionWarpTrackerMap._3088_8_ = p_node;
+    s_MotionWarpTrackerMap._3104_8_ = p_node;
   }
-  else if (param_1 < (int)(pmVar2->naiveQuat).v[1]) {
-    *(longlong *)&pmVar2->naivePos = lVar10;
+  else if (entnum < (int)(pmVar2->naiveQuat).v[1]) {
+    *(longlong *)&pmVar2->naivePos = p_node;
     if (pmVar2 == (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3096_8_) {
-      s_MotionWarpTrackerMap._3096_8_ = lVar10;
+      s_MotionWarpTrackerMap._3096_8_ = p_node;
     }
   }
   else {
-    *(longlong *)((longlong)&pmVar2->naivePos + 8) = lVar10;
+    *(longlong *)((longlong)&pmVar2->naivePos + 8) = p_node;
     if (pmVar2 == (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3104_8_) {
-      s_MotionWarpTrackerMap._3104_8_ = lVar10;
+      s_MotionWarpTrackerMap._3104_8_ = p_node;
     }
   }
   pmStack_40 = pmVar2;
   ntl::red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)lVar10,
+            ((red_black_tree_node_base *)p_node,
              (red_black_tree_node_base **)&s_MotionWarpTrackerMap.field_0xc10);
   s_MotionWarpTrackerMap._3112_8_ = s_MotionWarpTrackerMap._3112_8_ + 1;
 LAB_140a468ff:
-  if (lVar10 != 0) {
-    return *(motionwarp_tracker_field_t **)(lVar10 + 0x28);
+  if (p_node != 0) {
+    return *(motionwarp_tracker_field_t **)(p_node + 0x28);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
@@ -587,20 +587,20 @@ LAB_140a468ff:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-                int param_6,bool param_7)
+MotionWarp_Start(int entnum,vec3_t *animStartPos,vec3_t *animStartAngles,vec3_t *targetPos,
+                vec3_t *targetAngles,int duration,bool useAnim)
 
 {
+  undefined8 p_node;
   undefined8 uVar1;
-  undefined8 uVar2;
-  red_black_tree_node_base *prVar3;
-  motionwarp_tracker_field_t *pmVar4;
-  int iVar5;
-  red_black_tree_node_base *prVar6;
+  red_black_tree_node_base *prVar2;
+  motionwarp_tracker_field_t *pmVar3;
+  int iVar4;
+  red_black_tree_node_base *prVar5;
   red_black_tree_node_base *this;
-  motionwarp_tracker_field_t *pmVar7;
-  longlong lVar8;
-  bool bVar9;
+  motionwarp_tracker_field_t *pmVar6;
+  longlong lVar7;
+  bool bVar8;
   undefined1 auStackY_168 [32];
   red_black_tree_node_base *local_120;
   vec3_t *local_118;
@@ -638,8 +638,8 @@ MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_118 = param_5;
-  lVar8 = (longlong)param_1;
+  local_118 = targetAngles;
+  lVar7 = (longlong)entnum;
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
@@ -652,13 +652,13 @@ MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec
                        ASSERT_TYPE_ASSERT,"(!G_MotionWarp_TrackerIsFull())",
                        "%s\n\tMax tracked entities exceeded.");
   }
-  if (param_6 < level.frameDuration) {
+  if (duration < level.frameDuration) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x98,
                        ASSERT_TYPE_ASSERT,"(duration >= frameDuration)",
                        "%s\n\tMotion warp duration (%i ms) must be at least one frame (%i ms).");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x99,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
@@ -669,45 +669,45 @@ MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  prVar6 = (red_black_tree_node_base *)(lVar8 * 0x5b0);
-  local_120 = prVar6;
-  if (((undefined1 *)((longlong)&prVar6[7].mp_right + 4))[(longlong)g_entities] !=
-      g_entityIsInUse[lVar8]) {
+  prVar5 = (red_black_tree_node_base *)(lVar7 * 0x5b0);
+  local_120 = prVar5;
+  if (((undefined1 *)((longlong)&prVar5[7].mp_right + 4))[(longlong)g_entities] !=
+      g_entityIsInUse[lVar7]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[lVar8] == '\0') {
+  if (g_entityIsInUse[lVar7] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( entnum ))","%s");
   }
-  if (((((uint)param_2->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_2->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_2->v[2] & 0x7f800000) != 0x7f800000)) {
-    if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)animStartPos->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)animStartPos->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)animStartPos->v[2] & 0x7f800000) != 0x7f800000)) {
+    if (((((uint)animStartAngles->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)animStartAngles->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)animStartAngles->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x9c,
                          ASSERT_TYPE_ASSERT,
                          "(!IS_NAN( animStartAngles[ 0 ] ) && !IS_NAN( animStartAngles[ 1 ] ) && !IS_NAN( animStartAngles[ 2 ] ))"
                          ,"%s");
     }
-    if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+    if (((((uint)targetPos->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)targetPos->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)targetPos->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x9d,
                          ASSERT_TYPE_ASSERT,
                          "(!IS_NAN( targetPos[ 0 ] ) && !IS_NAN( targetPos[ 1 ] ) && !IS_NAN( targetPos[ 2 ] ))"
                          ,"%s");
     }
-    if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)param_5->v[2] & 0x7f800000) == 0x7f800000)) {
+    if (((((uint)targetAngles->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)targetAngles->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)targetAngles->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x9e,
                          ASSERT_TYPE_ASSERT,
@@ -715,57 +715,57 @@ MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec
                          ,"%s");
     }
     iStack_d4 = level.time;
-    iStack_cc = param_6 - param_6 % level.frameDuration;
+    iStack_cc = duration - duration % level.frameDuration;
     iStack_d0 = level.time + iStack_cc;
     iStack_cc = iStack_cc / level.frameDuration;
-    uStack_74 = CONCAT31(uStack_74._1_3_,param_7);
-    local_d8 = param_1;
+    uStack_74 = CONCAT31(uStack_74._1_3_,useAnim);
+    local_d8 = entnum;
     if (iStack_cc < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0xab,
                          ASSERT_TYPE_ASSERT,"(entTracker.numTotalFrames > 0)","%s");
     }
-    uStack_c8 = *(undefined4 *)((longlong)&prVar6[9].mp_left + (longlong)g_entities);
+    uStack_c8 = *(undefined4 *)((longlong)&prVar5[9].mp_left + (longlong)g_entities);
     uStack_c4 = *(undefined4 *)
-                 ((undefined1 *)((longlong)&prVar6[9].mp_left + 4) + (longlong)g_entities);
-    uStack_c0 = *(undefined4 *)((longlong)&prVar6[9].mp_right + (longlong)g_entities);
+                 ((undefined1 *)((longlong)&prVar5[9].mp_left + 4) + (longlong)g_entities);
+    uStack_c0 = *(undefined4 *)((longlong)&prVar5[9].mp_right + (longlong)g_entities);
     AnglesToQuat((vec3_t *)
-                 ((undefined1 *)((longlong)&prVar6[9].mp_right + 4) + (longlong)g_entities),
+                 ((undefined1 *)((longlong)&prVar5[9].mp_right + 4) + (longlong)g_entities),
                  &vStack_bc);
-    fStack_ac = param_2->v[0];
-    fStack_a8 = param_2->v[1];
-    fStack_a4 = param_2->v[2];
-    AnglesToQuat(param_3,&vStack_a0);
-    fStack_90 = param_4->v[0];
-    fStack_8c = param_4->v[1];
-    fStack_88 = param_4->v[2];
-    AnglesToQuat(param_5,&vStack_84);
-    uStack_70 = *(undefined4 *)((longlong)&prVar6[9].mp_left + (longlong)g_entities);
+    fStack_ac = animStartPos->v[0];
+    fStack_a8 = animStartPos->v[1];
+    fStack_a4 = animStartPos->v[2];
+    AnglesToQuat(animStartAngles,&vStack_a0);
+    fStack_90 = targetPos->v[0];
+    fStack_8c = targetPos->v[1];
+    fStack_88 = targetPos->v[2];
+    AnglesToQuat(targetAngles,&vStack_84);
+    uStack_70 = *(undefined4 *)((longlong)&prVar5[9].mp_left + (longlong)g_entities);
     uStack_6c = *(undefined4 *)
-                 ((undefined1 *)((longlong)&prVar6[9].mp_left + 4) + (longlong)g_entities);
-    uStack_68 = *(undefined4 *)((longlong)&prVar6[9].mp_right + (longlong)g_entities);
-    uStack_64 = *(undefined4 *)((longlong)&prVar6[9].mp_left + (longlong)g_entities);
+                 ((undefined1 *)((longlong)&prVar5[9].mp_left + 4) + (longlong)g_entities);
+    uStack_68 = *(undefined4 *)((longlong)&prVar5[9].mp_right + (longlong)g_entities);
+    uStack_64 = *(undefined4 *)((longlong)&prVar5[9].mp_left + (longlong)g_entities);
     uStack_60 = *(undefined4 *)
-                 ((undefined1 *)((longlong)&prVar6[9].mp_left + 4) + (longlong)g_entities);
-    uStack_5c = *(undefined4 *)((longlong)&prVar6[9].mp_right + (longlong)g_entities);
+                 ((undefined1 *)((longlong)&prVar5[9].mp_left + 4) + (longlong)g_entities);
+    uStack_5c = *(undefined4 *)((longlong)&prVar5[9].mp_right + (longlong)g_entities);
     this = (red_black_tree_node_base *)&s_MotionWarpTrackerMap.field_0xc08;
     local_58 = 0;
     uStack_54 = 0;
     local_50 = 0.0;
-    prVar6 = (red_black_tree_node_base *)s_MotionWarpTrackerMap._3088_8_;
+    prVar5 = (red_black_tree_node_base *)s_MotionWarpTrackerMap._3088_8_;
     if (s_MotionWarpTrackerMap._3088_8_ != 0) {
       do {
-        if ((int)prVar6[1].m_color < param_1) {
-          prVar3 = prVar6->mp_right;
+        if ((int)prVar5[1].m_color < entnum) {
+          prVar2 = prVar5->mp_right;
         }
         else {
-          prVar3 = prVar6->mp_left;
-          this = prVar6;
+          prVar2 = prVar5->mp_left;
+          this = prVar5;
         }
-        prVar6 = prVar3;
-      } while (prVar3 != (red_black_tree_node_base *)0x0);
+        prVar5 = prVar2;
+      } while (prVar2 != (red_black_tree_node_base *)0x0);
       if ((this != (red_black_tree_node_base *)&s_MotionWarpTrackerMap.field_0xc08) &&
-         ((int)this[1].m_color <= param_1)) {
+         ((int)this[1].m_color <= entnum)) {
         if (s_MotionWarpTrackerMap._3112_8_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
@@ -802,62 +802,62 @@ MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec
         s_MotionWarpTrackerMap._3072_8_ = this;
       }
     }
-    pmVar7 = (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3088_8_;
-    iVar5 = 0;
-    pmVar4 = s_MotionWarpTrackerArray;
-    while (pmVar4->entnum != 0x7ff) {
-      iVar5 = iVar5 + 1;
-      pmVar4 = pmVar4 + 1;
-      if (0x1491b916f < (longlong)pmVar4) {
+    pmVar6 = (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3088_8_;
+    iVar4 = 0;
+    pmVar3 = s_MotionWarpTrackerArray;
+    while (pmVar3->entnum != 0x7ff) {
+      iVar4 = iVar4 + 1;
+      pmVar3 = pmVar3 + 1;
+      if (0x1491b916f < (longlong)pmVar3) {
         return;
       }
     }
-    pmStack_110 = s_MotionWarpTrackerArray + iVar5;
-    local_118 = (vec3_t *)CONCAT44(local_118._4_4_,param_1);
-    bVar9 = true;
+    pmStack_110 = s_MotionWarpTrackerArray + iVar4;
+    local_118 = (vec3_t *)CONCAT44(local_118._4_4_,entnum);
+    bVar8 = true;
     pmStack_110->entnum = local_d8;
     pmStack_110->startTime = iStack_d4;
-    s_MotionWarpTrackerArray[iVar5].endTime = iStack_d0;
-    s_MotionWarpTrackerArray[iVar5].numTotalFrames = iStack_cc;
-    *(ulonglong *)&s_MotionWarpTrackerArray[iVar5].naivePos = CONCAT44(uStack_c4,uStack_c8);
-    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar5].naivePos + 8) =
+    s_MotionWarpTrackerArray[iVar4].endTime = iStack_d0;
+    s_MotionWarpTrackerArray[iVar4].numTotalFrames = iStack_cc;
+    *(ulonglong *)&s_MotionWarpTrackerArray[iVar4].naivePos = CONCAT44(uStack_c4,uStack_c8);
+    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar4].naivePos + 8) =
          CONCAT44(vStack_bc.v[0],uStack_c0);
-    *(undefined8 *)((longlong)&s_MotionWarpTrackerArray[iVar5].naiveQuat + 4) = vStack_bc._4_8_;
-    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar5].naiveQuat + 0xc) =
+    *(undefined8 *)((longlong)&s_MotionWarpTrackerArray[iVar4].naiveQuat + 4) = vStack_bc._4_8_;
+    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar4].naiveQuat + 0xc) =
          CONCAT44(fStack_ac,vStack_bc.v[3]);
-    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar5].animPos + 4) =
+    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar4].animPos + 4) =
          CONCAT44(fStack_a4,fStack_a8);
-    *(undefined8 *)&s_MotionWarpTrackerArray[iVar5].animQuat = vStack_a0._0_8_;
-    *(undefined8 *)((longlong)&s_MotionWarpTrackerArray[iVar5].animQuat + 8) = vStack_a0._8_8_;
-    *(ulonglong *)&s_MotionWarpTrackerArray[iVar5].targetPos = CONCAT44(fStack_8c,fStack_90);
-    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar5].targetPos + 8) =
+    *(undefined8 *)&s_MotionWarpTrackerArray[iVar4].animQuat = vStack_a0._0_8_;
+    *(undefined8 *)((longlong)&s_MotionWarpTrackerArray[iVar4].animQuat + 8) = vStack_a0._8_8_;
+    *(ulonglong *)&s_MotionWarpTrackerArray[iVar4].targetPos = CONCAT44(fStack_8c,fStack_90);
+    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar4].targetPos + 8) =
          CONCAT44(vStack_84.v[0],fStack_88);
-    *(undefined8 *)((longlong)&s_MotionWarpTrackerArray[iVar5].targetQuat + 4) = vStack_84._4_8_;
-    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar5].targetQuat + 0xc) =
+    *(undefined8 *)((longlong)&s_MotionWarpTrackerArray[iVar4].targetQuat + 4) = vStack_84._4_8_;
+    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar4].targetQuat + 0xc) =
          CONCAT44(uStack_74,vStack_84.v[3]);
-    *(ulonglong *)&s_MotionWarpTrackerArray[iVar5].lastPos = CONCAT44(uStack_6c,uStack_70);
-    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar5].lastPos + 8) =
+    *(ulonglong *)&s_MotionWarpTrackerArray[iVar4].lastPos = CONCAT44(uStack_6c,uStack_70);
+    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar4].lastPos + 8) =
          CONCAT44(uStack_64,uStack_68);
-    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar5].expectedPos + 4) =
+    *(ulonglong *)((longlong)&s_MotionWarpTrackerArray[iVar4].expectedPos + 4) =
          CONCAT44(uStack_5c,uStack_60);
-    *(ulonglong *)&s_MotionWarpTrackerArray[iVar5].accumulatedTransError =
+    *(ulonglong *)&s_MotionWarpTrackerArray[iVar4].accumulatedTransError =
          CONCAT44(uStack_54,local_58);
-    s_MotionWarpTrackerArray[iVar5].accumulatedTransError.v[2] = local_50;
-    uVar1 = s_MotionWarpTrackerMap._3072_8_;
+    s_MotionWarpTrackerArray[iVar4].accumulatedTransError.v[2] = local_50;
+    p_node = s_MotionWarpTrackerMap._3072_8_;
     pmStack_100 = (motionwarp_tracker_field_t *)&s_MotionWarpTrackerMap.field_0xc08;
-    while (pmVar7 != (motionwarp_tracker_field_t *)0x0) {
-      iVar5 = *(int *)((longlong)&pmVar7->naiveQuat + 4);
-      bVar9 = param_1 < iVar5;
-      pmStack_100 = pmVar7;
-      if (param_1 < iVar5) {
-        pmVar7 = *(motionwarp_tracker_field_t **)&pmVar7->naivePos;
+    while (pmVar6 != (motionwarp_tracker_field_t *)0x0) {
+      iVar4 = *(int *)((longlong)&pmVar6->naiveQuat + 4);
+      bVar8 = entnum < iVar4;
+      pmStack_100 = pmVar6;
+      if (entnum < iVar4) {
+        pmVar6 = *(motionwarp_tracker_field_t **)&pmVar6->naivePos;
       }
       else {
-        pmVar7 = *(motionwarp_tracker_field_t **)((longlong)&pmVar7->naivePos + 8);
+        pmVar6 = *(motionwarp_tracker_field_t **)((longlong)&pmVar6->naivePos + 8);
       }
     }
-    pmVar7 = pmStack_100;
-    if (bVar9) {
+    pmVar6 = pmStack_100;
+    if (bVar8) {
       if (pmStack_100 == (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3096_8_) {
         ntl::
         red_black_tree<int,ntl::pair<int,motionwarp_tracker_field_t_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_>,64,8>,ntl::return_pair_first<int,motionwarp_tracker_field_t_*>,ntl::less<int,int>_>
@@ -876,36 +876,36 @@ MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec
          ((motionwarp_tracker_field_t *)
           *(pair<int,motionwarp_tracker_field_t_*> **)
            &(*(motionwarp_tracker_field_t **)&pmStack_100->endTime)->endTime == pmStack_100)) {
-        pmVar7 = *(motionwarp_tracker_field_t **)((longlong)&pmStack_100->naivePos + 8);
+        pmVar6 = *(motionwarp_tracker_field_t **)((longlong)&pmStack_100->naivePos + 8);
       }
       else {
-        pmVar7 = *(motionwarp_tracker_field_t **)&pmStack_100->naivePos;
-        if (pmVar7 == (motionwarp_tracker_field_t *)0x0) {
-          pmVar7 = *(motionwarp_tracker_field_t **)&pmStack_100->endTime;
-          pmVar4 = pmVar7;
-          if (pmStack_100 == *(motionwarp_tracker_field_t **)&pmVar7->naivePos) {
+        pmVar6 = *(motionwarp_tracker_field_t **)&pmStack_100->naivePos;
+        if (pmVar6 == (motionwarp_tracker_field_t *)0x0) {
+          pmVar6 = *(motionwarp_tracker_field_t **)&pmStack_100->endTime;
+          pmVar3 = pmVar6;
+          if (pmStack_100 == *(motionwarp_tracker_field_t **)&pmVar6->naivePos) {
             do {
-              pmVar7 = *(motionwarp_tracker_field_t **)&pmVar4->endTime;
-              bVar9 = pmVar4 == *(motionwarp_tracker_field_t **)&pmVar7->naivePos;
-              pmVar4 = pmVar7;
-            } while (bVar9);
+              pmVar6 = *(motionwarp_tracker_field_t **)&pmVar3->endTime;
+              bVar8 = pmVar3 == *(motionwarp_tracker_field_t **)&pmVar6->naivePos;
+              pmVar3 = pmVar6;
+            } while (bVar8);
           }
         }
         else {
-          for (pmVar4 = *(motionwarp_tracker_field_t **)((longlong)&pmVar7->naivePos + 8);
-              pmVar4 != (motionwarp_tracker_field_t *)0x0;
-              pmVar4 = *(motionwarp_tracker_field_t **)((longlong)&pmVar4->naivePos + 8)) {
-            pmVar7 = pmVar4;
+          for (pmVar3 = *(motionwarp_tracker_field_t **)((longlong)&pmVar6->naivePos + 8);
+              pmVar3 != (motionwarp_tracker_field_t *)0x0;
+              pmVar3 = *(motionwarp_tracker_field_t **)((longlong)&pmVar3->naivePos + 8)) {
+            pmVar6 = pmVar3;
           }
         }
       }
     }
-    if (pmVar7 == (motionwarp_tracker_field_t *)0x0) {
+    if (pmVar6 == (motionwarp_tracker_field_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if ((int)(pmVar7->naiveQuat).v[1] < param_1) {
+    if ((int)(pmVar6->naiveQuat).v[1] < entnum) {
       if (pmStack_100 == (motionwarp_tracker_field_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
@@ -925,33 +925,33 @@ MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec
       }
       local_108 = 0;
       auStack_f8 = (undefined1  [16])0x0;
-      uVar2 = *(undefined8 *)s_MotionWarpTrackerMap._3072_8_;
+      uVar1 = *(undefined8 *)s_MotionWarpTrackerMap._3072_8_;
       *(ulonglong *)s_MotionWarpTrackerMap._3072_8_ = (ulonglong)uStack_104 << 0x20;
-      s_MotionWarpTrackerMap._3072_8_ = uVar2;
-      *(motionwarp_tracker_field_t **)(uVar1 + 8) = pmStack_100;
-      *(undefined8 *)(uVar1 + 0x10) = 0;
-      *(undefined8 *)(uVar1 + 0x18) = 0;
-      *(vec3_t **)(uVar1 + 0x20) = local_118;
-      *(motionwarp_tracker_field_t **)(uVar1 + 0x28) = pmStack_110;
+      s_MotionWarpTrackerMap._3072_8_ = uVar1;
+      *(motionwarp_tracker_field_t **)(p_node + 8) = pmStack_100;
+      *(undefined8 *)(p_node + 0x10) = 0;
+      *(undefined8 *)(p_node + 0x18) = 0;
+      *(vec3_t **)(p_node + 0x20) = local_118;
+      *(motionwarp_tracker_field_t **)(p_node + 0x28) = pmStack_110;
       if (pmStack_100 == (motionwarp_tracker_field_t *)&s_MotionWarpTrackerMap.field_0xc08) {
-        s_MotionWarpTrackerMap._3096_8_ = uVar1;
-        s_MotionWarpTrackerMap._3088_8_ = uVar1;
-        s_MotionWarpTrackerMap._3104_8_ = uVar1;
+        s_MotionWarpTrackerMap._3096_8_ = p_node;
+        s_MotionWarpTrackerMap._3088_8_ = p_node;
+        s_MotionWarpTrackerMap._3104_8_ = p_node;
       }
-      else if (param_1 < (int)(pmStack_100->naiveQuat).v[1]) {
-        *(undefined8 *)&pmStack_100->naivePos = uVar1;
+      else if (entnum < (int)(pmStack_100->naiveQuat).v[1]) {
+        *(undefined8 *)&pmStack_100->naivePos = p_node;
         if (pmStack_100 == (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3096_8_) {
-          s_MotionWarpTrackerMap._3096_8_ = uVar1;
+          s_MotionWarpTrackerMap._3096_8_ = p_node;
         }
       }
       else {
-        *(undefined8 *)((longlong)&pmStack_100->naivePos + 8) = uVar1;
+        *(undefined8 *)((longlong)&pmStack_100->naivePos + 8) = p_node;
         if (pmStack_100 == (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3104_8_) {
-          s_MotionWarpTrackerMap._3104_8_ = uVar1;
+          s_MotionWarpTrackerMap._3104_8_ = p_node;
         }
       }
       ntl::red_black_tree_node_base::rebalance
-                ((red_black_tree_node_base *)uVar1,
+                ((red_black_tree_node_base *)p_node,
                  (red_black_tree_node_base **)&s_MotionWarpTrackerMap.field_0xc10);
       s_MotionWarpTrackerMap._3112_8_ = s_MotionWarpTrackerMap._3112_8_ + 1;
     }
@@ -968,7 +968,7 @@ MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec
 // 140A44BE0  G_MotionWarp_Active  (game/g_motionwarp.cpp:208)
 // global s_MotionWarpTrackerMap 1491b6e40 HighGlobal undefined8 (8)
 
-bool __cdecl G_MotionWarp_Active(int param_1)
+bool __cdecl G_MotionWarp_Active(int entnum)
 
 {
   longlong lVar1;
@@ -981,7 +981,7 @@ bool __cdecl G_MotionWarp_Active(int param_1)
   lVar2 = lVar3;
   if (s_MotionWarpTrackerMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < param_1) {
+      if (*(int *)(lVar1 + 0x20) < entnum) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -993,7 +993,7 @@ bool __cdecl G_MotionWarp_Active(int param_1)
     bVar4 = true;
     if (lVar3 == 0x1491b6e38) goto LAB_140a44c2c;
     lVar2 = 0x1491b6e38;
-    if (*(int *)(lVar3 + 0x20) <= param_1) {
+    if (*(int *)(lVar3 + 0x20) <= entnum) {
       lVar2 = lVar3;
     }
   }
@@ -1005,10 +1005,10 @@ LAB_140a44c2c:
 
 // 140A458C0  G_MotionWarp_Start  (game/g_motionwarp.cpp:213)
 
-void __cdecl G_MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,int param_4)
+void __cdecl G_MotionWarp_Start(int entnum,vec3_t *targetPos,vec3_t *targetAngles,int duration)
 
 {
-  MotionWarp_Start(param_1,param_2,param_3,param_2,param_3,param_4,false);
+  MotionWarp_Start(entnum,targetPos,targetAngles,targetPos,targetAngles,duration,false);
   return;
 }
 
@@ -1017,10 +1017,11 @@ void __cdecl G_MotionWarp_Start(int param_1,vec3_t *param_2,vec3_t *param_3,int 
 
 void __cdecl
 G_MotionWarp_StartWithAnim
-          (int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,int param_6)
+          (int entnum,vec3_t *animStartPos,vec3_t *animStartAngles,vec3_t *targetPos,
+          vec3_t *targetAngles,int duration)
 
 {
-  MotionWarp_Start(param_1,param_2,param_3,param_4,param_5,param_6,true);
+  MotionWarp_Start(entnum,animStartPos,animStartAngles,targetPos,targetAngles,duration,true);
   return;
 }
 
@@ -1028,7 +1029,8 @@ G_MotionWarp_StartWithAnim
 // 140A45940  G_MotionWarp_UpdateHook  (game/g_motionwarp.cpp:225)
 // global s_MotionWarpTrackerMap 1491b6e40 HighGlobal undefined8 (8)
 
-motionwarp_status_t __cdecl G_MotionWarp_UpdateHook(int param_1,vec3_t *param_2,vec4_t *param_3)
+motionwarp_status_t __cdecl
+G_MotionWarp_UpdateHook(int entnum,vec3_t *translationDelta,vec4_t *rotationDeltaQuat)
 
 {
   motionwarp_status_t mVar1;
@@ -1040,7 +1042,7 @@ motionwarp_status_t __cdecl G_MotionWarp_UpdateHook(int param_1,vec3_t *param_2,
   lVar2 = s_MotionWarpTrackerMap._3088_8_;
   if (s_MotionWarpTrackerMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar2 + 0x20) < param_1) {
+      if (*(int *)(lVar2 + 0x20) < entnum) {
         lVar3 = *(longlong *)(lVar2 + 0x18);
       }
       else {
@@ -1049,8 +1051,9 @@ motionwarp_status_t __cdecl G_MotionWarp_UpdateHook(int param_1,vec3_t *param_2,
       }
       lVar2 = lVar3;
     } while (lVar3 != 0);
-    if ((lVar4 != 0x1491b6e38) && (*(int *)(lVar4 + 0x20) <= param_1)) {
-      mVar1 = MotionWarp_Update(*(motionwarp_tracker_field_t **)(lVar4 + 0x28),param_2,param_3);
+    if ((lVar4 != 0x1491b6e38) && (*(int *)(lVar4 + 0x20) <= entnum)) {
+      mVar1 = MotionWarp_Update(*(motionwarp_tracker_field_t **)(lVar4 + 0x28),translationDelta,
+                                rotationDeltaQuat);
       return mVar1;
     }
   }
@@ -1103,21 +1106,22 @@ motionwarp_status_t __cdecl G_MotionWarp_UpdateHook(int param_1,vec3_t *param_2,
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 motionwarp_status_t __cdecl
-MotionWarp_Update(motionwarp_tracker_field_t *param_1,vec3_t *param_2,vec4_t *param_3)
+MotionWarp_Update(motionwarp_tracker_field_t *pEntTracker,vec3_t *translationDeltaLocal,
+                 vec4_t *rotationDeltaQuat)
 
 {
   uint uVar1;
   dvar_t *pdVar2;
-  vec4_t *pvVar3;
+  vec4_t *startQuat;
+  int iVar3;
   int iVar4;
   int iVar5;
-  int iVar6;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   undefined1 auStackY_198 [32];
   vec3_t local_150;
   vec3_t local_140;
@@ -1133,13 +1137,13 @@ MotionWarp_Update(motionwarp_tracker_field_t *param_1,vec3_t *param_2,vec4_t *pa
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_1 == (motionwarp_tracker_field_t *)0x0) {
+  if (pEntTracker == (motionwarp_tracker_field_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(pEntTracker)",
                        "%s\n\tMotion warp update requested for untracked entity.");
   }
-  uVar1 = param_1->entnum;
+  uVar1 = pEntTracker->entnum;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1163,187 +1167,189 @@ MotionWarp_Update(motionwarp_tracker_field_t *param_1,vec3_t *param_2,vec4_t *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( pEntTracker->entnum ))","%s");
   }
-  iVar6 = param_1->entnum;
+  iVar5 = pEntTracker->entnum;
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  iVar4 = param_1->endTime - level.time;
-  iVar5 = iVar4 / level.frameDuration;
-  if (iVar4 % level.frameDuration != 0) {
+  iVar3 = pEntTracker->endTime - level.time;
+  iVar4 = iVar3 / level.frameDuration;
+  if (iVar3 % level.frameDuration != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0xf8,
                        ASSERT_TYPE_ASSERT,"(timeRemaining % frameDuration == 0)",
                        "%s\n\ttimeRemaining (%i ms) is not evenly divisible by frame duration (%i ms)."
                       );
   }
-  if (0 < iVar4) {
-    fVar8 = g_entities[iVar6].r.currentOrigin.v[0];
-    fVar10 = g_entities[iVar6].r.currentOrigin.v[1];
-    fVar9 = g_entities[iVar6].r.currentOrigin.v[2];
-    AnglesToQuat(&g_entities[iVar6].r.currentAngles,&local_d0);
-    if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (0 < iVar3) {
+    fVar7 = g_entities[iVar5].r.currentOrigin.v[0];
+    fVar9 = g_entities[iVar5].r.currentOrigin.v[1];
+    fVar8 = g_entities[iVar5].r.currentOrigin.v[2];
+    AnglesToQuat(&g_entities[iVar5].r.currentAngles,&local_d0);
+    if (((((uint)translationDeltaLocal->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)translationDeltaLocal->v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)translationDeltaLocal->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x108,
                          ASSERT_TYPE_ASSERT,
                          "(!IS_NAN( translationDeltaLocal[ 0 ] ) && !IS_NAN( translationDeltaLocal[ 1 ] ) && !IS_NAN( translationDeltaLocal[ 2 ] ))"
                          ,"%s\n\tNAN translationDeltaLocal in");
     }
-    if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-       ((((uint)param_3->v[2] & 0x7f800000) == 0x7f800000 ||
-        (((uint)param_3->v[3] & 0x7f800000) == 0x7f800000)))) {
+    if (((((uint)rotationDeltaQuat->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)rotationDeltaQuat->v[1] & 0x7f800000) == 0x7f800000)) ||
+       ((((uint)rotationDeltaQuat->v[2] & 0x7f800000) == 0x7f800000 ||
+        (((uint)rotationDeltaQuat->v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x109,
                          ASSERT_TYPE_ASSERT,
                          "(!IS_NAN( rotationDeltaQuat[ 0 ] ) && !IS_NAN( rotationDeltaQuat[ 1 ] ) && !IS_NAN( rotationDeltaQuat[ 2 ] ) && !IS_NAN( rotationDeltaQuat[ 3 ] ))"
                          ,"%s\n\tNAN rotationDeltaQuat in");
     }
-    if (((((uint)(param_1->naivePos).v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)(param_1->naivePos).v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)(param_1->naivePos).v[2] & 0x7f800000) == 0x7f800000)) {
+    if (((((uint)(pEntTracker->naivePos).v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)(pEntTracker->naivePos).v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)(pEntTracker->naivePos).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x10a,
                          ASSERT_TYPE_ASSERT,
                          "(!IS_NAN( pEntTracker->naivePos[ 0 ] ) && !IS_NAN( pEntTracker->naivePos[ 1 ] ) && !IS_NAN( pEntTracker->naivePos[ 2 ] ))"
                          ,"%s");
     }
-    if (((((uint)(param_1->animPos).v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)(param_1->animPos).v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)(param_1->animPos).v[2] & 0x7f800000) == 0x7f800000)) {
+    if (((((uint)(pEntTracker->animPos).v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)(pEntTracker->animPos).v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)(pEntTracker->animPos).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x10b,
                          ASSERT_TYPE_ASSERT,
                          "(!IS_NAN( pEntTracker->animPos[ 0 ] ) && !IS_NAN( pEntTracker->animPos[ 1 ] ) && !IS_NAN( pEntTracker->animPos[ 2 ] ))"
                          ,"%s");
     }
-    if (((((uint)(param_1->naiveQuat).v[0] & 0x7f800000) != 0x7f800000) &&
-        (((uint)(param_1->naiveQuat).v[1] & 0x7f800000) != 0x7f800000)) &&
-       ((((uint)(param_1->naiveQuat).v[2] & 0x7f800000) != 0x7f800000 &&
-        (((uint)(param_1->naiveQuat).v[3] & 0x7f800000) != 0x7f800000)))) {
-      if (((((uint)(param_1->animQuat).v[0] & 0x7f800000) == 0x7f800000) ||
-          (((uint)(param_1->animQuat).v[1] & 0x7f800000) == 0x7f800000)) ||
-         ((((uint)(param_1->animQuat).v[2] & 0x7f800000) == 0x7f800000 ||
-          (((uint)(param_1->animQuat).v[3] & 0x7f800000) == 0x7f800000)))) {
+    if (((((uint)(pEntTracker->naiveQuat).v[0] & 0x7f800000) != 0x7f800000) &&
+        (((uint)(pEntTracker->naiveQuat).v[1] & 0x7f800000) != 0x7f800000)) &&
+       ((((uint)(pEntTracker->naiveQuat).v[2] & 0x7f800000) != 0x7f800000 &&
+        (((uint)(pEntTracker->naiveQuat).v[3] & 0x7f800000) != 0x7f800000)))) {
+      if (((((uint)(pEntTracker->animQuat).v[0] & 0x7f800000) == 0x7f800000) ||
+          (((uint)(pEntTracker->animQuat).v[1] & 0x7f800000) == 0x7f800000)) ||
+         ((((uint)(pEntTracker->animQuat).v[2] & 0x7f800000) == 0x7f800000 ||
+          (((uint)(pEntTracker->animQuat).v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x10d,
                            ASSERT_TYPE_ASSERT,
                            "(!IS_NAN( pEntTracker->animQuat[ 0 ] ) && !IS_NAN( pEntTracker->animQuat[ 1 ] ) && !IS_NAN( pEntTracker->animQuat[ 2 ] ) && !IS_NAN( pEntTracker->animQuat[ 3 ] ))"
                            ,"%s");
       }
-      Vec4Normalize(param_3);
-      if ((((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-           (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-          (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) ||
-         (((uint)param_3->v[3] & 0x7f800000) == 0x7f800000)) {
+      Vec4Normalize(rotationDeltaQuat);
+      if ((((((uint)rotationDeltaQuat->v[0] & 0x7f800000) == 0x7f800000) ||
+           (((uint)rotationDeltaQuat->v[1] & 0x7f800000) == 0x7f800000)) ||
+          (((uint)rotationDeltaQuat->v[2] & 0x7f800000) == 0x7f800000)) ||
+         (((uint)rotationDeltaQuat->v[3] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x117,
                            ASSERT_TYPE_ASSERT,
                            "(!IS_NAN( rotationDeltaQuat[ 0 ] ) && !IS_NAN( rotationDeltaQuat[ 1 ] ) && !IS_NAN( rotationDeltaQuat[ 2 ] ) && !IS_NAN( rotationDeltaQuat[ 3 ] ))"
                            ,"%s\n\tNAN rotationDeltaQuat normalize");
       }
-      fVar7 = (float)((param_1->numTotalFrames - iVar5) + 1) / (float)param_1->numTotalFrames;
-      if (param_1->useAnim == false) {
-        local_150.v[0] = (param_1->naivePos).v[0];
-        local_150.v[1] = (param_1->naivePos).v[1];
-        local_150.v[2] = (param_1->naivePos).v[2];
-        local_140.v[1] = (param_1->animPos).v[1];
-        local_110._0_8_ = *(undefined8 *)&param_1->naiveQuat;
-        local_110._8_8_ = *(undefined8 *)((longlong)&param_1->naiveQuat + 8);
-        local_140.v[0] = (param_1->animPos).v[0];
-        local_120._0_8_ = *(undefined8 *)&param_1->animQuat;
-        local_120._8_8_ = *(undefined8 *)((longlong)&param_1->animQuat + 8);
-        local_140.v[2] = (param_1->animPos).v[2];
-        pvVar3 = &local_d0;
+      fVar6 = (float)((pEntTracker->numTotalFrames - iVar4) + 1) /
+              (float)pEntTracker->numTotalFrames;
+      if (pEntTracker->useAnim == false) {
+        local_150.v[0] = (pEntTracker->naivePos).v[0];
+        local_150.v[1] = (pEntTracker->naivePos).v[1];
+        local_150.v[2] = (pEntTracker->naivePos).v[2];
+        local_140.v[1] = (pEntTracker->animPos).v[1];
+        local_110._0_8_ = *(undefined8 *)&pEntTracker->naiveQuat;
+        local_110._8_8_ = *(undefined8 *)((longlong)&pEntTracker->naiveQuat + 8);
+        local_140.v[0] = (pEntTracker->animPos).v[0];
+        local_120._0_8_ = *(undefined8 *)&pEntTracker->animQuat;
+        local_120._8_8_ = *(undefined8 *)((longlong)&pEntTracker->animQuat + 8);
+        local_140.v[2] = (pEntTracker->animPos).v[2];
+        startQuat = &local_d0;
       }
       else {
-        QuatMultiply(&param_1->naiveQuat,param_3,&local_110);
-        QuatTransform(&local_110,param_2,&local_130);
-        local_150.v[0] = local_130.v[0] + (param_1->naivePos).v[0];
-        local_150.v[1] = local_130.v[1] + (param_1->naivePos).v[1];
-        local_150.v[2] = local_130.v[2] + (param_1->naivePos).v[2];
-        QuatMultiply(&param_1->animQuat,param_3,&local_120);
-        QuatTransform(&local_120,param_2,&local_e0);
-        local_140.v[0] = local_e0.v[0] + (param_1->animPos).v[0];
-        local_140.v[1] = local_e0.v[1] + (param_1->animPos).v[1];
-        local_140.v[2] = local_e0.v[2] + (param_1->animPos).v[2];
-        pvVar3 = &local_110;
+        QuatMultiply(&pEntTracker->naiveQuat,rotationDeltaQuat,&local_110);
+        QuatTransform(&local_110,translationDeltaLocal,&local_130);
+        local_150.v[0] = local_130.v[0] + (pEntTracker->naivePos).v[0];
+        local_150.v[1] = local_130.v[1] + (pEntTracker->naivePos).v[1];
+        local_150.v[2] = local_130.v[2] + (pEntTracker->naivePos).v[2];
+        QuatMultiply(&pEntTracker->animQuat,rotationDeltaQuat,&local_120);
+        QuatTransform(&local_120,translationDeltaLocal,&local_e0);
+        local_140.v[0] = local_e0.v[0] + (pEntTracker->animPos).v[0];
+        local_140.v[1] = local_e0.v[1] + (pEntTracker->animPos).v[1];
+        local_140.v[2] = local_e0.v[2] + (pEntTracker->animPos).v[2];
+        startQuat = &local_110;
       }
-      ComputeFrameRotationDeltaQuat(pvVar3,&local_120,&local_d0,fVar7,&local_f0);
+      ComputeFrameRotationDeltaQuat(startQuat,&local_120,&local_d0,fVar6,&local_f0);
       pdVar2 = DVARBOOL_ai_debugMotionWarp;
-      if (0 < param_1->numTotalFrames) {
-        if (((uint)fVar7 & 0x7f800000) == 0x7f800000) {
+      if (0 < pEntTracker->numTotalFrames) {
+        if (((uint)fVar6 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x13f,
                              ASSERT_TYPE_ASSERT,"(!IS_NAN( scale ))","%s");
         }
-        local_100.v[0] = ((local_140.v[0] - local_150.v[0]) * fVar7 + local_150.v[0]) - fVar8;
-        local_100.v[1] = ((local_140.v[1] - local_150.v[1]) * fVar7 + local_150.v[1]) - fVar10;
-        local_100.v[2] = ((local_140.v[2] - local_150.v[2]) * fVar7 + local_150.v[2]) - fVar9;
+        local_100.v[0] = ((local_140.v[0] - local_150.v[0]) * fVar6 + local_150.v[0]) - fVar7;
+        local_100.v[1] = ((local_140.v[1] - local_150.v[1]) * fVar6 + local_150.v[1]) - fVar9;
+        local_100.v[2] = ((local_140.v[2] - local_150.v[2]) * fVar6 + local_150.v[2]) - fVar8;
         if (DVARBOOL_ai_debugMotionWarp != (dvar_t *)0x0) {
           Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugMotionWarp);
           if ((pdVar2->current).enabled != false) {
-            iVar6 = param_1->entnum;
-            local_130.v[0] = g_entities[iVar6].r.currentOrigin.v[0];
-            fVar8 = local_130.v[0] + local_100.v[0];
-            fVar10 = ((param_1->expectedPos).v[0] - local_130.v[0]) +
-                     (param_1->accumulatedTransError).v[0];
-            local_130.v[1] = g_entities[iVar6].r.currentOrigin.v[1];
-            fVar9 = local_130.v[1] + local_100.v[1];
-            fVar7 = ((param_1->expectedPos).v[1] - local_130.v[1]) +
-                    (param_1->accumulatedTransError).v[1];
-            local_130.v[2] = g_entities[iVar6].r.currentOrigin.v[2];
-            fVar11 = local_130.v[2] + local_100.v[2];
-            fVar12 = ((param_1->expectedPos).v[2] - local_130.v[2]) +
-                     (param_1->accumulatedTransError).v[2];
-            G_DebugLineWithArrow(&param_1->animPos,&local_140,&colorGreen,100);
-            G_DebugLineWithArrow(&param_1->lastPos,&local_130,&colorOrange,100);
-            G_DebugLineWithArrow(&param_1->naivePos,&local_150,&colorRed,100);
-            (param_1->lastPos).v[0] = local_130.v[0];
-            (param_1->lastPos).v[2] = local_130.v[2];
-            (param_1->lastPos).v[1] = local_130.v[1];
-            (param_1->expectedPos).v[0] = fVar8;
-            (param_1->expectedPos).v[1] = fVar9;
-            (param_1->expectedPos).v[2] = fVar11;
-            (param_1->accumulatedTransError).v[0] = fVar10;
-            (param_1->accumulatedTransError).v[1] = fVar7;
-            (param_1->accumulatedTransError).v[2] = fVar12;
+            iVar5 = pEntTracker->entnum;
+            local_130.v[0] = g_entities[iVar5].r.currentOrigin.v[0];
+            fVar7 = local_130.v[0] + local_100.v[0];
+            fVar9 = ((pEntTracker->expectedPos).v[0] - local_130.v[0]) +
+                    (pEntTracker->accumulatedTransError).v[0];
+            local_130.v[1] = g_entities[iVar5].r.currentOrigin.v[1];
+            fVar8 = local_130.v[1] + local_100.v[1];
+            fVar6 = ((pEntTracker->expectedPos).v[1] - local_130.v[1]) +
+                    (pEntTracker->accumulatedTransError).v[1];
+            local_130.v[2] = g_entities[iVar5].r.currentOrigin.v[2];
+            fVar10 = local_130.v[2] + local_100.v[2];
+            fVar11 = ((pEntTracker->expectedPos).v[2] - local_130.v[2]) +
+                     (pEntTracker->accumulatedTransError).v[2];
+            G_DebugLineWithArrow(&pEntTracker->animPos,&local_140,&colorGreen,100);
+            G_DebugLineWithArrow(&pEntTracker->lastPos,&local_130,&colorOrange,100);
+            G_DebugLineWithArrow(&pEntTracker->naivePos,&local_150,&colorRed,100);
+            (pEntTracker->lastPos).v[0] = local_130.v[0];
+            (pEntTracker->lastPos).v[2] = local_130.v[2];
+            (pEntTracker->lastPos).v[1] = local_130.v[1];
+            (pEntTracker->expectedPos).v[0] = fVar7;
+            (pEntTracker->expectedPos).v[1] = fVar8;
+            (pEntTracker->expectedPos).v[2] = fVar10;
+            (pEntTracker->accumulatedTransError).v[0] = fVar9;
+            (pEntTracker->accumulatedTransError).v[1] = fVar6;
+            (pEntTracker->accumulatedTransError).v[2] = fVar11;
           }
           QuatMultiply(&local_d0,&local_f0,&local_b0);
           QuatToAngles(&local_b0,&local_c0);
-          OrientVectorToLocalSpace(&local_100,param_2,&local_c0);
-          *(undefined8 *)param_3 = local_f0._0_8_;
-          *(undefined8 *)(param_3->v + 2) = local_f0._8_8_;
-          (param_1->naivePos).v[0] = local_150.v[0];
-          (param_1->naivePos).v[1] = local_150.v[1];
-          (param_1->naivePos).v[2] = local_150.v[2];
-          *(undefined8 *)&param_1->naiveQuat = local_110._0_8_;
-          *(undefined8 *)((longlong)&param_1->naiveQuat + 8) = local_110._8_8_;
-          (param_1->animPos).v[0] = local_140.v[0];
-          (param_1->animPos).v[1] = local_140.v[1];
-          (param_1->animPos).v[2] = local_140.v[2];
-          *(undefined8 *)&param_1->animQuat = local_120._0_8_;
-          *(undefined8 *)((longlong)&param_1->animQuat + 8) = local_120._8_8_;
-          if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-              (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-             (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+          OrientVectorToLocalSpace(&local_100,translationDeltaLocal,&local_c0);
+          *(undefined8 *)rotationDeltaQuat = local_f0._0_8_;
+          *(undefined8 *)(rotationDeltaQuat->v + 2) = local_f0._8_8_;
+          (pEntTracker->naivePos).v[0] = local_150.v[0];
+          (pEntTracker->naivePos).v[1] = local_150.v[1];
+          (pEntTracker->naivePos).v[2] = local_150.v[2];
+          *(undefined8 *)&pEntTracker->naiveQuat = local_110._0_8_;
+          *(undefined8 *)((longlong)&pEntTracker->naiveQuat + 8) = local_110._8_8_;
+          (pEntTracker->animPos).v[0] = local_140.v[0];
+          (pEntTracker->animPos).v[1] = local_140.v[1];
+          (pEntTracker->animPos).v[2] = local_140.v[2];
+          *(undefined8 *)&pEntTracker->animQuat = local_120._0_8_;
+          *(undefined8 *)((longlong)&pEntTracker->animQuat + 8) = local_120._8_8_;
+          if (((((uint)translationDeltaLocal->v[0] & 0x7f800000) == 0x7f800000) ||
+              (((uint)translationDeltaLocal->v[1] & 0x7f800000) == 0x7f800000)) ||
+             (((uint)translationDeltaLocal->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_motionwarp.cpp",0x159,
                                ASSERT_TYPE_ASSERT,
                                "(!IS_NAN( translationDeltaLocal[0] ) && !IS_NAN( translationDeltaLocal[1] ) && !IS_NAN( translationDeltaLocal[2] ))"
                                ,"%s\n\tNAN translationDelta out!");
           }
-          if ((((uint)param_3->v[0] & 0x7f800000) != 0x7f800000) &&
-             (((uint)param_3->v[1] & 0x7f800000) != 0x7f800000)) {
-            iVar6 = 0;
-            if ((param_3->v[2] != 0.0) && (((uint)param_3->v[3] & 0x7f800000) != 0x7f800000)) {
-              iVar6 = 0x3f800000;
+          if ((((uint)rotationDeltaQuat->v[0] & 0x7f800000) != 0x7f800000) &&
+             (((uint)rotationDeltaQuat->v[1] & 0x7f800000) != 0x7f800000)) {
+            iVar5 = 0;
+            if ((rotationDeltaQuat->v[2] != 0.0) &&
+               (((uint)rotationDeltaQuat->v[3] & 0x7f800000) != 0x7f800000)) {
+              iVar5 = 0x3f800000;
             }
-            if (iVar6 != 0x7f800000) {
+            if (iVar5 != 0x7f800000) {
               return MOTIONWARP_IN_PROGRESS;
             }
           }
@@ -1368,7 +1374,7 @@ MotionWarp_Update(motionwarp_tracker_field_t *param_1,vec3_t *param_2,vec4_t *pa
                        "(!IS_NAN( pEntTracker->naiveQuat[ 0 ] ) && !IS_NAN( pEntTracker->naiveQuat[ 1 ] ) && !IS_NAN( pEntTracker->naiveQuat[ 2 ] ) && !IS_NAN( pEntTracker->naiveQuat[ 3 ] ))"
                        ,"%s");
   }
-  MotionWarp_Cancel(param_1);
+  MotionWarp_Cancel(pEntTracker);
   return MOTIONWARP_DONE;
 }
 
@@ -1395,7 +1401,7 @@ MotionWarp_Update(motionwarp_tracker_field_t *param_1,vec3_t *param_2,vec4_t *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl MotionWarp_Cancel(motionwarp_tracker_field_t *param_1)
+void __cdecl MotionWarp_Cancel(motionwarp_tracker_field_t *pEntTracker)
 
 {
   dvar_t *pdVar1;
@@ -1412,14 +1418,15 @@ void __cdecl MotionWarp_Cancel(motionwarp_tracker_field_t *param_1)
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugMotionWarp);
   if ((pdVar1->current).enabled != false) {
     G_DebugLineWithArrow
-              (&param_1->lastPos,&g_entities[param_1->entnum].r.currentOrigin,&colorOrange,100);
-    MotionWarp_DebugFinalState(param_1->entnum);
+              (&pEntTracker->lastPos,&g_entities[pEntTracker->entnum].r.currentOrigin,&colorOrange,
+               100);
+    MotionWarp_DebugFinalState(pEntTracker->entnum);
   }
   this = (red_black_tree_node_base *)&s_MotionWarpTrackerMap.field_0xc08;
   if (s_MotionWarpTrackerMap._3088_8_ != 0) {
     prVar2 = (red_black_tree_node_base *)s_MotionWarpTrackerMap._3088_8_;
     do {
-      if ((int)prVar2[1].m_color < param_1->entnum) {
+      if ((int)prVar2[1].m_color < pEntTracker->entnum) {
         prVar3 = prVar2->mp_right;
       }
       else {
@@ -1429,7 +1436,7 @@ void __cdecl MotionWarp_Cancel(motionwarp_tracker_field_t *param_1)
       prVar2 = prVar3;
     } while (prVar3 != (red_black_tree_node_base *)0x0);
     if ((this != (red_black_tree_node_base *)&s_MotionWarpTrackerMap.field_0xc08) &&
-       ((int)this[1].m_color <= param_1->entnum)) {
+       ((int)this[1].m_color <= pEntTracker->entnum)) {
       if (s_MotionWarpTrackerMap._3112_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x209,
@@ -1466,7 +1473,7 @@ void __cdecl MotionWarp_Cancel(motionwarp_tracker_field_t *param_1)
       s_MotionWarpTrackerMap._3072_8_ = this;
     }
   }
-  param_1->entnum = 0x7ff;
+  pEntTracker->entnum = 0x7ff;
   return;
 }
 
@@ -1474,7 +1481,7 @@ void __cdecl MotionWarp_Cancel(motionwarp_tracker_field_t *param_1)
 // 140A44C60  G_MotionWarp_Cancel  (game/g_motionwarp.cpp:366)
 // global s_MotionWarpTrackerMap 1491b6e40 HighGlobal undefined8 (8)
 
-void __cdecl G_MotionWarp_Cancel(int param_1)
+void __cdecl G_MotionWarp_Cancel(int entnum)
 
 {
   longlong lVar1;
@@ -1485,7 +1492,7 @@ void __cdecl G_MotionWarp_Cancel(int param_1)
   lVar1 = s_MotionWarpTrackerMap._3088_8_;
   if (s_MotionWarpTrackerMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < param_1) {
+      if (*(int *)(lVar1 + 0x20) < entnum) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -1494,7 +1501,7 @@ void __cdecl G_MotionWarp_Cancel(int param_1)
       }
       lVar1 = lVar2;
     } while (lVar2 != 0);
-    if ((lVar3 != 0x1491b6e38) && (*(int *)(lVar3 + 0x20) <= param_1)) {
+    if ((lVar3 != 0x1491b6e38) && (*(int *)(lVar3 + 0x20) <= entnum)) {
       MotionWarp_Cancel(*(motionwarp_tracker_field_t **)(lVar3 + 0x28));
       return;
     }
@@ -1508,7 +1515,7 @@ void __cdecl G_MotionWarp_Cancel(int param_1)
 
 void __cdecl
 G_MotionWarp_MovingPlatformUpdate
-          (tmat33_t<vec3_t> *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,int param_5)
+          (tmat33_t<vec3_t> *rotMtx,int angleChange,vec3_t *prevOrigin,vec3_t *origin,int entnum)
 
 {
   longlong lVar1;
@@ -1520,7 +1527,7 @@ G_MotionWarp_MovingPlatformUpdate
   lVar1 = s_MotionWarpTrackerMap._3088_8_;
   if (s_MotionWarpTrackerMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < param_5) {
+      if (*(int *)(lVar1 + 0x20) < entnum) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -1529,16 +1536,16 @@ G_MotionWarp_MovingPlatformUpdate
       }
       lVar1 = lVar2;
     } while (lVar2 != 0);
-    if ((lVar4 != 0x1491b6e38) && (*(int *)(lVar4 + 0x20) <= param_5)) {
-      pmVar3 = MotionWarp_GetEntTrackerPointer(param_5);
-      UpdateMovingPlatformPoint(param_1,param_2,param_3,param_4,&pmVar3->naivePos);
-      UpdateMovingPlatformPoint(param_1,param_2,param_3,param_4,&pmVar3->animPos);
-      UpdateMovingPlatformPoint(param_1,param_2,param_3,param_4,&pmVar3->targetPos);
-      UpdateMovingPlatformPoint(param_1,param_2,param_3,param_4,&pmVar3->lastPos);
-      UpdateMovingPlatformPoint(param_1,param_2,param_3,param_4,&pmVar3->expectedPos);
-      UpdateMovingPlatformQuat(param_1,param_2,&pmVar3->naiveQuat);
-      UpdateMovingPlatformQuat(param_1,param_2,&pmVar3->animQuat);
-      UpdateMovingPlatformQuat(param_1,param_2,&pmVar3->targetQuat);
+    if ((lVar4 != 0x1491b6e38) && (*(int *)(lVar4 + 0x20) <= entnum)) {
+      pmVar3 = MotionWarp_GetEntTrackerPointer(entnum);
+      UpdateMovingPlatformPoint(rotMtx,angleChange,prevOrigin,origin,&pmVar3->naivePos);
+      UpdateMovingPlatformPoint(rotMtx,angleChange,prevOrigin,origin,&pmVar3->animPos);
+      UpdateMovingPlatformPoint(rotMtx,angleChange,prevOrigin,origin,&pmVar3->targetPos);
+      UpdateMovingPlatformPoint(rotMtx,angleChange,prevOrigin,origin,&pmVar3->lastPos);
+      UpdateMovingPlatformPoint(rotMtx,angleChange,prevOrigin,origin,&pmVar3->expectedPos);
+      UpdateMovingPlatformQuat(rotMtx,angleChange,&pmVar3->naiveQuat);
+      UpdateMovingPlatformQuat(rotMtx,angleChange,&pmVar3->animQuat);
+      UpdateMovingPlatformQuat(rotMtx,angleChange,&pmVar3->targetQuat);
     }
   }
   return;
@@ -1567,7 +1574,7 @@ G_MotionWarp_MovingPlatformUpdate
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl MotionWarp_DebugFinalState(int param_1)
+void __cdecl MotionWarp_DebugFinalState(int entnum)
 
 {
   int iVar1;
@@ -1582,7 +1589,7 @@ void __cdecl MotionWarp_DebugFinalState(int param_1)
   motionwarp_tracker_field_t *pmVar9;
   longlong lVar10;
   bool bVar11;
-  float fVar12;
+  float f;
   undefined1 auStackY_1b8 [32];
   int local_178;
   undefined4 uStack_174;
@@ -1603,7 +1610,7 @@ void __cdecl MotionWarp_DebugFinalState(int param_1)
   lVar4 = s_MotionWarpTrackerMap._3088_8_;
   if (s_MotionWarpTrackerMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar4 + 0x20) < param_1) {
+      if (*(int *)(lVar4 + 0x20) < entnum) {
         lVar5 = *(longlong *)(lVar4 + 0x18);
       }
       else {
@@ -1612,7 +1619,7 @@ void __cdecl MotionWarp_DebugFinalState(int param_1)
       }
       lVar4 = lVar5;
     } while (lVar5 != 0);
-    if ((lVar7 != 0x1491b6e38) && (*(int *)(lVar7 + 0x20) <= param_1)) goto LAB_140a460bc;
+    if ((lVar7 != 0x1491b6e38) && (*(int *)(lVar7 + 0x20) <= entnum)) goto LAB_140a460bc;
   }
   bVar11 = true;
   uStack_170 = 0;
@@ -1620,9 +1627,9 @@ void __cdecl MotionWarp_DebugFinalState(int param_1)
   pmVar9 = (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3088_8_;
   while (pmVar9 != (motionwarp_tracker_field_t *)0x0) {
     iVar1 = *(int *)((longlong)&pmVar9->naiveQuat + 4);
-    bVar11 = param_1 < iVar1;
+    bVar11 = entnum < iVar1;
     pmVar2 = pmVar9;
-    if (param_1 < iVar1) {
+    if (entnum < iVar1) {
       pmVar9 = *(motionwarp_tracker_field_t **)&pmVar9->naivePos;
     }
     else {
@@ -1630,7 +1637,7 @@ void __cdecl MotionWarp_DebugFinalState(int param_1)
     }
   }
   pmVar9 = pmVar2;
-  local_178 = param_1;
+  local_178 = entnum;
   if (bVar11) {
     if (pmVar2 != (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3096_8_) {
       if (pmVar2 == (motionwarp_tracker_field_t *)0x0) {
@@ -1682,7 +1689,7 @@ LAB_140a45e8d:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (param_1 <= (int)(pmVar9->naiveQuat).v[1]) {
+    if (entnum <= (int)(pmVar9->naiveQuat).v[1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\map\\map.h",0x57,
                          ASSERT_TYPE_ASSERT,"( retVal.second )","%s");
@@ -1712,14 +1719,14 @@ LAB_140a45e8d:
     *(motionwarp_tracker_field_t **)(lVar10 + 8) = pmVar2;
     *(undefined8 *)(lVar10 + 0x10) = 0;
     *(undefined8 *)(lVar10 + 0x18) = 0;
-    *(ulonglong *)(lVar10 + 0x20) = CONCAT44(uStack_174,param_1);
+    *(ulonglong *)(lVar10 + 0x20) = CONCAT44(uStack_174,entnum);
     *(undefined8 *)(lVar10 + 0x28) = 0;
     if (pmVar2 == (motionwarp_tracker_field_t *)&s_MotionWarpTrackerMap.field_0xc08) {
       s_MotionWarpTrackerMap._3096_8_ = lVar10;
       s_MotionWarpTrackerMap._3088_8_ = lVar10;
       s_MotionWarpTrackerMap._3104_8_ = lVar10;
     }
-    else if (param_1 < (int)(pmVar2->naiveQuat).v[1]) {
+    else if (entnum < (int)(pmVar2->naiveQuat).v[1]) {
       *(longlong *)&pmVar2->naivePos = lVar10;
       if (pmVar2 == (motionwarp_tracker_field_t *)s_MotionWarpTrackerMap._3096_8_) {
         s_MotionWarpTrackerMap._3096_8_ = lVar10;
@@ -1749,16 +1756,16 @@ LAB_140a460bc:
   Com_Printf(0x12,"animTranslationError: %f, %f, %f\n");
   Com_Printf(0x12,"naiveTranslationError: %f, %f, %f\n");
   Com_Printf(0x12,"accumulatedTransError: %f, %f, %f\n");
-  AnglesToQuat(&g_entities[param_1].r.currentAngles,&local_100);
-  fVar12 = 1.0;
+  AnglesToQuat(&g_entities[entnum].r.currentAngles,&local_100);
+  f = 1.0;
   ComputeFrameRotationDeltaQuat(&local_100,(vec4_t *)(lVar10 + 0x54),&local_100,1.0,&local_f0);
   QuatToAngles(&local_f0,&local_130);
   ComputeFrameRotationDeltaQuat
-            ((vec4_t *)(lVar10 + 0x38),(vec4_t *)(lVar10 + 0x54),(vec4_t *)(lVar10 + 0x38),fVar12,
+            ((vec4_t *)(lVar10 + 0x38),(vec4_t *)(lVar10 + 0x54),(vec4_t *)(lVar10 + 0x38),f,
              &local_e0);
   QuatToAngles(&local_e0,&local_120);
   ComputeFrameRotationDeltaQuat
-            ((vec4_t *)(lVar10 + 0x1c),(vec4_t *)(lVar10 + 0x54),(vec4_t *)(lVar10 + 0x1c),fVar12,
+            ((vec4_t *)(lVar10 + 0x1c),(vec4_t *)(lVar10 + 0x54),(vec4_t *)(lVar10 + 0x1c),f,
              &local_d0);
   QuatToAngles(&local_d0,&local_110);
   Com_Printf(0x12,"warpRotationError: %f, %f, %f\n");
@@ -1775,21 +1782,22 @@ red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,motionwarp_tr
 ntl::
 red_black_tree<int,ntl::pair<int,motionwarp_tracker_field_t_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_>,64,8>,ntl::return_pair_first<int,motionwarp_tracker_field_t_*>,ntl::less<int,int>_>
 ::insert_node(red_black_tree<int,ntl::pair<int,motionwarp_tracker_field_t_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_>,64,8>,ntl::return_pair_first<int,motionwarp_tracker_field_t_*>,ntl::less<int,int>_>
-              *this,red_black_tree_node_base *param_1,
-             pair<int,motionwarp_tracker_field_t_*> *param_2,bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,
+             pair<int,motionwarp_tracker_field_t_*> *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  motionwarp_tracker_field_t *pmVar2;
+  motionwarp_tracker_field_t *p_node;
+  undefined8 uVar2;
   undefined8 uVar3;
-  undefined8 uVar4;
   undefined7 in_register_00000089;
-  int *piVar5;
+  int *piVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  piVar5 = (int *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<int,motionwarp_tracker_field_t_*> *)0x0) {
+  piVar4 = (int *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<int,motionwarp_tracker_field_t_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1807,40 +1815,41 @@ red_black_tree<int,ntl::pair<int,motionwarp_tracker_field_t_*>,ntl::fixed_pool_a
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pmVar2 = (motionwarp_tracker_field_t *)*plVar1;
-  *plVar1 = *(longlong *)pmVar2;
-  uVar3 = *(undefined8 *)piVar5;
-  uVar4 = *(undefined8 *)(piVar5 + 2);
-  pmVar2->entnum = (int)((ulonglong)uStack_44 << 0x20);
-  pmVar2->startTime = (int)(((ulonglong)uStack_44 << 0x20) >> 0x20);
-  *(pair<int,motionwarp_tracker_field_t_*> **)&pmVar2->endTime = param_2;
-  *(red_black_tree_node_base **)&pmVar2->naivePos = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)((longlong)&pmVar2->naivePos + 8) = (red_black_tree_node_base *)0x0;
-  *(undefined8 *)((longlong)&pmVar2->naiveQuat + 4) = uVar3;
-  *(undefined8 *)((longlong)&pmVar2->naiveQuat + 0xc) = uVar4;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pmVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pmVar2;
+  p_node = (motionwarp_tracker_field_t *)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar2 = *(undefined8 *)piVar4;
+  uVar3 = *(undefined8 *)(piVar4 + 2);
+  p_node->entnum = (int)((ulonglong)uStack_44 << 0x20);
+  p_node->startTime = (int)(((ulonglong)uStack_44 << 0x20) >> 0x20);
+  *(pair<int,motionwarp_tracker_field_t_*> **)&p_node->endTime = r_element;
+  *(red_black_tree_node_base **)&p_node->naivePos = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)((longlong)&p_node->naivePos + 8) = (red_black_tree_node_base *)0x0;
+  *(undefined8 *)((longlong)&p_node->naiveQuat + 4) = uVar2;
+  *(undefined8 *)((longlong)&p_node->naiveQuat + 0xc) = uVar3;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*piVar5 < param_2[2].first)))) {
-      *(motionwarp_tracker_field_t **)(param_2 + 1) = pmVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pmVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*piVar4 < r_element[2].first))))
+    {
+      *(motionwarp_tracker_field_t **)(r_element + 1) = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_140a48a09;
     }
-    param_2[1].second = pmVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_140a48a09;
+    r_element[1].second = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_140a48a09;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pmVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_140a48a09:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pmVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(motionwarp_tracker_field_t **)param_1 = pmVar2;
+  *(motionwarp_tracker_field_t **)p_insert = p_node;
   return (red_black_tree_iterator<int,ntl::red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_>,ntl::pair<int,motionwarp_tracker_field_t_*>_*,ntl::pair<int,motionwarp_tracker_field_t_*>_&>
-          )(red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_> *)p_insert;
 }
 
 
@@ -1850,19 +1859,18 @@ void __thiscall
 ntl::
 red_black_tree<int,ntl::pair<int,motionwarp_tracker_field_t_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_>,64,8>,ntl::return_pair_first<int,motionwarp_tracker_field_t_*>,ntl::less<int,int>_>
 ::erase_tree(red_black_tree<int,ntl::pair<int,motionwarp_tracker_field_t_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_>,64,8>,ntl::return_pair_first<int,motionwarp_tracker_field_t_*>,ntl::less<int,int>_>
-             *this,red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_> *)0x0) {
+  while (p_node != (red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_> *)0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_> *)
-                    param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_> *)param_1->_padding_
-    ;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+                    p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<int,motionwarp_tracker_field_t_*>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }

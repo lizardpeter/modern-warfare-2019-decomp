@@ -28,13 +28,13 @@ hknpCharacterStateJumping::getType(hknpCharacterStateJumping *this)
 
 hknpCharacterStateType __thiscall
 hknpCharacterStateJumping::getNextState
-          (hknpCharacterStateJumping *this,hknpCharacterContext *param_1,hknpCharacterInput *param_2
-          ,hknpCharacterOutput *param_3)
+          (hknpCharacterStateJumping *this,hknpCharacterContext *context,hknpCharacterInput *input,
+          hknpCharacterOutput *output)
 
 {
   int iVar1;
   
-  iVar1 = hknpCharacterContext::getNumUpdatesInCurrentState(param_1);
+  iVar1 = hknpCharacterContext::getNumUpdatesInCurrentState(context);
   return (iVar1 == 2) + HK_CHARACTER_JUMPING;
 }
 
@@ -44,8 +44,8 @@ hknpCharacterStateJumping::getNextState
 
 void __thiscall
 hknpCharacterStateJumping::update
-          (hknpCharacterStateJumping *this,hknpCharacterContext *param_1,hknpCharacterInput *param_2
-          ,hknpCharacterOutput *param_3)
+          (hknpCharacterStateJumping *this,hknpCharacterContext *context,hknpCharacterInput *input,
+          hknpCharacterOutput *output)
 
 {
   __m128 _Var1;
@@ -61,9 +61,9 @@ hknpCharacterStateJumping::update
   float fVar11;
   undefined1 auVar12 [16];
   
-  iVar3 = hknpCharacterContext::getNumUpdatesInCurrentState(param_1);
+  iVar3 = hknpCharacterContext::getNumUpdatesInCurrentState(context);
   if (iVar3 == 1) {
-    _Var1 = (param_2->m_characterGravity).m_quad;
+    _Var1 = (input->m_characterGravity).m_quad;
     auVar5 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x7f);
     auVar4 = vrsqrtps_avx(auVar5);
     fVar8 = auVar4._0_4_;
@@ -99,7 +99,7 @@ hknpCharacterStateJumping::update
     auVar5._8_4_ = auVar7._8_4_ * fVar10 * fVar10;
     auVar5._12_4_ = auVar7._12_4_ * fVar11 * fVar11;
     auVar2 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar5);
-    auVar4 = *(undefined1 (*) [16])(param_2->m_up).m_quad.m128_f32;
+    auVar4 = *(undefined1 (*) [16])(input->m_up).m_quad.m128_f32;
     auVar5 = vcmpps_avx(auVar7,auVar12,2);
     auVar6._0_4_ = (float)(~auVar5._0_4_ &
                           (uint)(auVar2._0_4_ * fVar8 * (float)0x3f000000 * auVar7._0_4_));
@@ -107,15 +107,15 @@ hknpCharacterStateJumping::update
     auVar6._8_4_ = ~auVar5._8_4_ & (uint)(auVar2._8_4_ * fVar10 * (float)0x3f000000 * auVar7._8_4_);
     auVar6._12_4_ =
          ~auVar5._12_4_ & (uint)(auVar2._12_4_ * fVar11 * (float)0x3f000000 * auVar7._12_4_);
-    auVar5 = *(undefined1 (*) [16])(param_2->m_velocity).m_quad.m128_f32;
-    auVar2 = vsubps_avx(auVar5,(undefined1  [16])(param_2->m_surfaceInfo).m_surfaceVelocity.m_quad);
+    auVar5 = *(undefined1 (*) [16])(input->m_velocity).m_quad.m128_f32;
+    auVar2 = vsubps_avx(auVar5,(undefined1  [16])(input->m_surfaceInfo).m_surfaceVelocity.m_quad);
     auVar2 = vdpps_avx(auVar2,auVar4,0x7f);
     if (auVar2._0_4_ < auVar6._0_4_) {
       auVar2 = vsubps_avx(auVar6,auVar2);
-      (param_3->m_velocity).m_quad.m128_f32[0] = auVar2._0_4_ * auVar4._0_4_ + auVar5._0_4_;
-      (param_3->m_velocity).m_quad.m128_f32[1] = auVar2._4_4_ * auVar4._4_4_ + auVar5._4_4_;
-      (param_3->m_velocity).m_quad.m128_f32[2] = auVar2._8_4_ * auVar4._8_4_ + auVar5._8_4_;
-      (param_3->m_velocity).m_quad.m128_f32[3] = auVar2._12_4_ * auVar4._12_4_ + auVar5._12_4_;
+      (output->m_velocity).m_quad.m128_f32[0] = auVar2._0_4_ * auVar4._0_4_ + auVar5._0_4_;
+      (output->m_velocity).m_quad.m128_f32[1] = auVar2._4_4_ * auVar4._4_4_ + auVar5._4_4_;
+      (output->m_velocity).m_quad.m128_f32[2] = auVar2._8_4_ * auVar4._8_4_ + auVar5._8_4_;
+      (output->m_velocity).m_quad.m128_f32[3] = auVar2._12_4_ * auVar4._12_4_ + auVar5._12_4_;
     }
   }
   return;
@@ -134,10 +134,10 @@ float __thiscall hknpCharacterStateJumping::getJumpHeight(hknpCharacterStateJump
 // 1430448F0  setJumpHeight  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/statemachine/states/hknpcharacterstatejumping.cpp:71)
 
 void __thiscall
-hknpCharacterStateJumping::setJumpHeight(hknpCharacterStateJumping *this,float param_1)
+hknpCharacterStateJumping::setJumpHeight(hknpCharacterStateJumping *this,float jumpHeight)
 
 {
-  this->m_jumpHeight = param_1;
+  this->m_jumpHeight = jumpHeight;
   return;
 }
 

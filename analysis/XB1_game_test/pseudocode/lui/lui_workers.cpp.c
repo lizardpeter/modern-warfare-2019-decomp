@@ -97,10 +97,10 @@ int __cdecl LUI_Workers_GetPendingComError(void)
 // 142637470  LUI_Workers_SetPendingComError  (lui/lui_workers.cpp:129)
 // global s_pending_com_error 154c35930 HighGlobal int (4)
 
-void __cdecl LUI_Workers_SetPendingComError(int param_1)
+void __cdecl LUI_Workers_SetPendingComError(int error)
 
 {
-  s_pending_com_error = param_1;
+  s_pending_com_error = error;
   return;
 }
 
@@ -161,7 +161,7 @@ bool __cdecl LUI_Workers_IsRunningCmd(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Workers_PreUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_Workers_PreUpdate(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -173,7 +173,7 @@ void __cdecl LUI_Workers_PreUpdate(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   LUI_Model_SetUseImmediateNotifications(true);
-  LUI_CoD_UpdateStickInput(param_1);
+  LUI_CoD_UpdateStickInput(localClientNum);
   LUI_Model_SetUseImmediateNotifications(false);
   return;
 }
@@ -186,12 +186,12 @@ void __cdecl LUI_Workers_PreUpdate(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Workers_UpdateCmd(void *param_1)
+void __cdecl LUI_Workers_UpdateCmd(void *data)
 
 {
   void *pvVar1;
-  LocalClientNum_t LVar2;
-  int iVar3;
+  LocalClientNum_t localClientNum;
+  int iVar2;
   undefined1 auStackY_58 [32];
   
   if (s_pending_com_error == 0) {
@@ -218,16 +218,16 @@ void __cdecl LUI_Workers_UpdateCmd(void *param_1)
                          "prof_stack->prof_guardpos doesn\'t index ARRAY_COUNT( prof_stack->prof_guardstack )\n\t%i not in [0, %i)"
                         );
     }
-    iVar3 = 0;
+    iVar2 = 0;
     if (0 < *(int *)((longlong)pvVar1 + 0x8b48)) {
       do {
-        if (*(int *)((longlong)pvVar1 + (longlong)iVar3 * 0x10 + 0x8948) == 2) {
+        if (*(int *)((longlong)pvVar1 + (longlong)iVar2 * 0x10 + 0x8948) == 2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0xc3,
                              ASSERT_TYPE_ASSERT,"(prof_stack->prof_guardstack[i].id != id)","%s");
         }
-        iVar3 = iVar3 + 1;
-      } while (iVar3 < *(int *)((longlong)pvVar1 + 0x8b48));
+        iVar2 = iVar2 + 1;
+      } while (iVar2 < *(int *)((longlong)pvVar1 + 0x8b48));
     }
     if (*(ulonglong *)((longlong)pvVar1 + 0x828) < (longlong)pvVar1 + 0x28U) {
                     /* WARNING: Subroutine does not return */
@@ -241,21 +241,21 @@ void __cdecl LUI_Workers_UpdateCmd(void *param_1)
      ((longlong)pvVar1 + ((longlong)*(int *)((longlong)pvVar1 + 0x8b48) + 0x895) * 0x10) =
          *(undefined8 *)((longlong)pvVar1 + 0x828);
     *(int *)((longlong)pvVar1 + 0x8b48) = *(int *)((longlong)pvVar1 + 0x8b48) + 1;
-    iVar3 = _setjmp(s_worker_jmp,auStackY_58);
-    if (iVar3 == 0) {
-      LUI_CoD_UpdateActiveState(*(LocalClientNum_t *)param_1);
-      LUIBinding::FrameUpdate(*(LocalClientNum_t *)param_1);
-      LVar2 = *(LocalClientNum_t *)param_1;
-      if (LVar2 == LOCAL_CLIENT_0) {
+    iVar2 = _setjmp(s_worker_jmp,auStackY_58);
+    if (iVar2 == 0) {
+      LUI_CoD_UpdateActiveState(*(LocalClientNum_t *)data);
+      LUIBinding::FrameUpdate(*(LocalClientNum_t *)data);
+      localClientNum = *(LocalClientNum_t *)data;
+      if (localClientNum == LOCAL_CLIENT_0) {
         LUI_Model_NotifyPendingSubscriptions();
-        LVar2 = *(LocalClientNum_t *)param_1;
+        localClientNum = *(LocalClientNum_t *)data;
       }
-      LUITraceRunner::Frame(LVar2);
+      LUITraceRunner::Frame(localClientNum);
       LUI_Model_SetUseImmediateNotifications(true);
-      LUI_CoD_ProcessEvents(*(LocalClientNum_t *)param_1);
+      LUI_CoD_ProcessEvents(*(LocalClientNum_t *)data);
       LUI_Model_SetUseImmediateNotifications(false);
-      LUI_CoD_Layout(*(LocalClientNum_t *)param_1);
-      LUI_CoD_BuildDrawList(*(LocalClientNum_t *)param_1);
+      LUI_CoD_Layout(*(LocalClientNum_t *)data);
+      LUI_CoD_BuildDrawList(*(LocalClientNum_t *)data);
     }
     else {
       LUI_Model_SetUseImmediateNotifications(false);
@@ -289,7 +289,8 @@ void __cdecl LUI_Workers_UpdateCmd(void *param_1)
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
 void __cdecl
-LUI_Workers_AddRenderWorker(GfxViewInfo *param_1,GfxAsync2DRenderResources *param_2,bool param_3)
+LUI_Workers_AddRenderWorker
+          (GfxViewInfo *viewInfo,GfxAsync2DRenderResources *resources,bool receivePPFX)
 
 {
   bool bVar1;
@@ -326,29 +327,29 @@ LUI_Workers_AddRenderWorker(GfxViewInfo *param_1,GfxAsync2DRenderResources *para
       bVar1 = R_Cinematic_IsStarted();
       if ((!bVar1) && ((frontEndDataOut->async2D).renderSuspended == false)) {
         memset(&local_c8,0,0x80);
-        local_c8 = *(undefined8 *)&param_2->displayColor;
-        uStack_c0 = *(undefined8 *)&(param_2->displayColor).field_0x8;
-        uStack_b8 = *(undefined8 *)&(param_2->displayColor).field_0x10;
-        uStack_b0 = *(undefined8 *)&(param_2->displayColor).field_0x18;
-        local_a8 = *(undefined8 *)&param_2->sceneColor;
-        uStack_a0 = *(undefined8 *)&(param_2->sceneColor).field_0x8;
-        uStack_98 = *(undefined8 *)&(param_2->sceneColor).field_0x10;
-        uStack_90 = *(undefined8 *)&(param_2->sceneColor).field_0x18;
-        local_88 = *(undefined8 *)&param_2->sceneDepth;
-        uStack_80 = *(undefined8 *)&(param_2->sceneDepth).field_0x8;
-        uStack_78 = *(undefined8 *)&(param_2->sceneDepth).field_0x10;
-        uStack_70 = *(undefined8 *)&(param_2->sceneDepth).field_0x18;
-        local_68 = *(undefined8 *)&param_2->packedStencil;
-        uStack_60 = *(undefined8 *)&(param_2->packedStencil).m_tracking;
-        pcStack_58 = (param_2->packedStencil).m_tracking.m_name;
-        pcStack_50 = (param_2->packedStencil).m_tracking.m_location;
-        local_48 = param_2->universalClut;
-        pGStack_40 = param_2->resolvedScene;
-        local_38 = param_2->exposureBuffer;
+        local_c8 = *(undefined8 *)&resources->displayColor;
+        uStack_c0 = *(undefined8 *)&(resources->displayColor).field_0x8;
+        uStack_b8 = *(undefined8 *)&(resources->displayColor).field_0x10;
+        uStack_b0 = *(undefined8 *)&(resources->displayColor).field_0x18;
+        local_a8 = *(undefined8 *)&resources->sceneColor;
+        uStack_a0 = *(undefined8 *)&(resources->sceneColor).field_0x8;
+        uStack_98 = *(undefined8 *)&(resources->sceneColor).field_0x10;
+        uStack_90 = *(undefined8 *)&(resources->sceneColor).field_0x18;
+        local_88 = *(undefined8 *)&resources->sceneDepth;
+        uStack_80 = *(undefined8 *)&(resources->sceneDepth).field_0x8;
+        uStack_78 = *(undefined8 *)&(resources->sceneDepth).field_0x10;
+        uStack_70 = *(undefined8 *)&(resources->sceneDepth).field_0x18;
+        local_68 = *(undefined8 *)&resources->packedStencil;
+        uStack_60 = *(undefined8 *)&(resources->packedStencil).m_tracking;
+        pcStack_58 = (resources->packedStencil).m_tracking.m_name;
+        pcStack_50 = (resources->packedStencil).m_tracking.m_location;
+        local_48 = resources->universalClut;
+        pGStack_40 = resources->resolvedScene;
+        local_38 = resources->exposureBuffer;
         local_d0 = frontEndDataOut;
-        local_d8 = param_1;
-        local_30 = param_3;
-        Sys_AddWorkerCmd((param_3 ^ 1) + WRKCMD_LUI_RENDER_RECEIVE_PPFX,&local_d8);
+        local_d8 = viewInfo;
+        local_30 = receivePPFX;
+        Sys_AddWorkerCmd((receivePPFX ^ 1) + WRKCMD_LUI_RENDER_RECEIVE_PPFX,&local_d8);
         return;
       }
     }
@@ -378,7 +379,7 @@ LUI_Workers_AddRenderWorker(GfxViewInfo *param_1,GfxAsync2DRenderResources *para
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl LUI_Workers_RenderCmd(void *param_1)
+void __cdecl LUI_Workers_RenderCmd(void *data)
 
 {
   undefined1 auStack_5088 [32];
@@ -396,9 +397,9 @@ void __cdecl LUI_Workers_RenderCmd(void *param_1)
   GfxCmdBufSourceStateLocal::GfxCmdBufSourceStateLocal((GfxCmdBufSourceStateLocal *)&local_2dc8);
   local_5058.source = &local_2dc8;
   local_5058.state = &local_5038;
-  R_Async2D_Render(&local_5058,*(GfxViewInfo **)param_1,*(GfxBackEndData **)((longlong)param_1 + 8),
-                   (GfxAsync2DRenderResources *)((longlong)param_1 + 0x10),
-                   *(bool *)((longlong)param_1 + 0xa8));
+  R_Async2D_Render(&local_5058,*(GfxViewInfo **)data,*(GfxBackEndData **)((longlong)data + 8),
+                   (GfxAsync2DRenderResources *)((longlong)data + 0x10),
+                   *(bool *)((longlong)data + 0xa8));
   GfxCmdBufSourceStateLocal::~GfxCmdBufSourceStateLocal((GfxCmdBufSourceStateLocal *)&local_2dc8);
   GfxCmdBufStateLocal::~GfxCmdBufStateLocal((GfxCmdBufStateLocal *)&local_5038);
   return;
@@ -485,7 +486,7 @@ void __cdecl LUI_Workers_QueueStopAllSounds(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Workers_QueuePlaySound(LocalClientNum_t param_1,char *param_2)
+void __cdecl LUI_Workers_QueuePlaySound(LocalClientNum_t localClientNum,char *aliasname)
 
 {
   uint uVar1;
@@ -502,11 +503,11 @@ void __cdecl LUI_Workers_QueuePlaySound(LocalClientNum_t param_1,char *param_2)
                     );
     return;
   }
-  s_lui_queued_playsounds[uVar5].clientNum = param_1;
+  s_lui_queued_playsounds[uVar5].clientNum = localClientNum;
   pLVar4 = s_lui_queued_playsounds + uVar5;
-  cVar2 = *param_2;
+  cVar2 = *aliasname;
   if (cVar2 != '\0') {
-    lVar3 = (longlong)param_2 - (longlong)pLVar4;
+    lVar3 = (longlong)aliasname - (longlong)pLVar4;
     do {
       pLVar4->soundAlias[0] = cVar2;
       pLVar4 = (LUI_QueuedPlaySound *)(pLVar4->soundAlias + 1);
@@ -535,37 +536,37 @@ void __cdecl LUI_Workers_ProcessQueuedDvarEvents(void)
 
 {
   uint uVar1;
+  dvar_t *dvar;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  DvarSetSource DVar7;
-  ulonglong uVar8;
+  bool bVar3;
+  ulonglong uVar4;
+  uint uVar5;
+  DvarSetSource source;
+  ulonglong uVar6;
   
-  bVar4 = Sys_IsMainThread();
-  if (!bVar4) {
+  bVar3 = Sys_IsMainThread();
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_workers.cpp",299,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  uVar6 = 0;
+  uVar5 = 0;
   if (s_lui_num_queued_dvar_events == 0) {
     s_lui_num_queued_dvar_events = 0;
     return;
   }
-  uVar8 = (ulonglong)_tls_index;
+  uVar6 = (ulonglong)_tls_index;
   do {
-    pdVar3 = DCONST_DVARBOOL_lua_enableDvarModifiedFlagCheck;
-    uVar5 = (ulonglong)uVar6;
-    pdVar2 = s_lui_queued_dvar_events[uVar5].dvar;
+    pdVar2 = DCONST_DVARBOOL_lua_enableDvarModifiedFlagCheck;
+    uVar4 = (ulonglong)uVar5;
+    dvar = s_lui_queued_dvar_events[uVar4].dvar;
     if (DCONST_DVARBOOL_lua_enableDvarModifiedFlagCheck == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    if ((((g_checkServerThread != false) && (bVar4 = Sys_IsAnyServerThreadWork(), bVar4)) &&
-        (uVar1 = pdVar3->flags, (uVar1 & 0x81488) != 0)) && ((uVar1 >> 0x12 & 1) == 0)) {
+    if ((((g_checkServerThread != false) && (bVar3 = Sys_IsAnyServerThreadWork(), bVar3)) &&
+        (uVar1 = pdVar2->flags, (uVar1 & 0x81488) != 0)) && ((uVar1 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                          ASSERT_TYPE_ASSERT,
@@ -574,23 +575,23 @@ void __cdecl LUI_Workers_ProcessQueuedDvarEvents(void)
                          "%s\n\tAccessing dvar \'%s\' from server context when we were not expected to, this can cause performance issues all the way to complete deadlocks."
                         );
     }
-    if (((pdVar3->current).enabled != false) &&
-       ((pdVar2->flags &
-        ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x41c)) != 0)) {
-      Dvar_DevGetUnobfuscatedName(pdVar2->name);
+    if (((pdVar2->current).enabled != false) &&
+       ((dvar->flags &
+        ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x41c)) != 0)) {
+      Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_workers.cpp",0x136,
                          ASSERT_TYPE_ASSERT,"(!( dvar->flags & ~dvar_allowedModifiedFlags ))",
                          "%s\n\tLUI Not allowed to set dvar \'%s\' at this time. This will cause performance issues and could deadlock. Assign to Code - UI"
                         );
     }
-    DVar7 = (DvarSetSource)(s_lui_queued_dvar_events[uVar5].setExternal != false);
-    switch(pdVar2->type) {
+    source = (DvarSetSource)(s_lui_queued_dvar_events[uVar4].setExternal != false);
+    switch(dvar->type) {
     case '\0':
-      Dvar_SetBoolFromSource(pdVar2,*(bool *)(uVar5 * 0x810 + 0x154c363ac),DVar7);
+      Dvar_SetBoolFromSource(dvar,*(bool *)(uVar4 * 0x810 + 0x154c363ac),source);
       break;
     case '\x01':
-      Dvar_SetFloatFromSource(pdVar2,s_lui_queued_dvar_events[uVar5].field2_0xc.fValue,DVar7);
+      Dvar_SetFloatFromSource(dvar,s_lui_queued_dvar_events[uVar4].field2_0xc.fValue,source);
       break;
     default:
                     /* WARNING: Subroutine does not return */
@@ -599,21 +600,21 @@ void __cdecl LUI_Workers_ProcessQueuedDvarEvents(void)
                          "LUI: We don\'t handle setting this type of dvar from Lua! dvar type: %u\n"
                         );
     case '\x05':
-      Dvar_SetIntFromSource(pdVar2,s_lui_queued_dvar_events[uVar5].field2_0xc.iValue,DVar7);
+      Dvar_SetIntFromSource(dvar,s_lui_queued_dvar_events[uVar4].field2_0xc.iValue,source);
       break;
     case '\b':
     case '\t':
-      Dvar_SetStringFromSource(pdVar2,s_lui_queued_dvar_events[uVar5].field2_0xc.sValue,DVar7);
+      Dvar_SetStringFromSource(dvar,s_lui_queued_dvar_events[uVar4].field2_0xc.sValue,source);
       break;
     case '\n':
       Dvar_SetColorFromSource
-                (pdVar2,s_lui_queued_dvar_events[uVar5].field2_0xc.fValue,
-                 s_lui_queued_dvar_events[uVar5].field2_0xc.cValue[1],
-                 s_lui_queued_dvar_events[uVar5].field2_0xc.cValue[2],
-                 s_lui_queued_dvar_events[uVar5].field2_0xc.cValue[3],DVar7);
+                (dvar,s_lui_queued_dvar_events[uVar4].field2_0xc.fValue,
+                 s_lui_queued_dvar_events[uVar4].field2_0xc.cValue[1],
+                 s_lui_queued_dvar_events[uVar4].field2_0xc.cValue[2],
+                 s_lui_queued_dvar_events[uVar4].field2_0xc.cValue[3],source);
     }
-    uVar6 = uVar6 + 1;
-  } while (uVar6 < s_lui_num_queued_dvar_events);
+    uVar5 = uVar5 + 1;
+  } while (uVar5 < s_lui_num_queued_dvar_events);
   s_lui_num_queued_dvar_events = 0;
   return;
 }
@@ -622,7 +623,7 @@ void __cdecl LUI_Workers_ProcessQueuedDvarEvents(void)
 // 142636F80  LUI_Workers_QueueDvar_SetFloat  (lui/lui_workers.cpp:343)
 // global s_lui_num_queued_dvar_events 154c3b544 HighGlobal uint (4)
 
-void __cdecl LUI_Workers_QueueDvar_SetFloat(dvar_t *param_1,float param_2,bool param_3)
+void __cdecl LUI_Workers_QueueDvar_SetFloat(dvar_t *dvar,float value,bool setExternal)
 
 {
   ulonglong uVar1;
@@ -635,9 +636,9 @@ void __cdecl LUI_Workers_QueueDvar_SetFloat(dvar_t *param_1,float param_2,bool p
   }
   uVar1 = (ulonglong)s_lui_num_queued_dvar_events;
   s_lui_num_queued_dvar_events = s_lui_num_queued_dvar_events + 1;
-  s_lui_queued_dvar_events[uVar1].dvar = param_1;
-  s_lui_queued_dvar_events[uVar1].field2_0xc.fValue = param_2;
-  *(bool *)(uVar1 * 0x810 + 0x154c363a8) = param_3;
+  s_lui_queued_dvar_events[uVar1].dvar = dvar;
+  s_lui_queued_dvar_events[uVar1].field2_0xc.fValue = value;
+  *(bool *)(uVar1 * 0x810 + 0x154c363a8) = setExternal;
   return;
 }
 
@@ -645,7 +646,7 @@ void __cdecl LUI_Workers_QueueDvar_SetFloat(dvar_t *param_1,float param_2,bool p
 // 142636D90  LUI_Workers_QueueDvar_SetBool  (lui/lui_workers.cpp:358)
 // global s_lui_num_queued_dvar_events 154c3b544 HighGlobal uint (4)
 
-void __cdecl LUI_Workers_QueueDvar_SetBool(dvar_t *param_1,bool param_2,bool param_3)
+void __cdecl LUI_Workers_QueueDvar_SetBool(dvar_t *dvar,bool value,bool setExternal)
 
 {
   ulonglong uVar1;
@@ -660,9 +661,9 @@ void __cdecl LUI_Workers_QueueDvar_SetBool(dvar_t *param_1,bool param_2,bool par
   uVar1 = (ulonglong)s_lui_num_queued_dvar_events;
   lVar2 = uVar1 * 0x810;
   s_lui_num_queued_dvar_events = s_lui_num_queued_dvar_events + 1;
-  s_lui_queued_dvar_events[uVar1].dvar = param_1;
-  *(bool *)(lVar2 + 0x154c363ac) = param_2;
-  *(bool *)(lVar2 + 0x154c363a8) = param_3;
+  s_lui_queued_dvar_events[uVar1].dvar = dvar;
+  *(bool *)(lVar2 + 0x154c363ac) = value;
+  *(bool *)(lVar2 + 0x154c363a8) = setExternal;
   return;
 }
 
@@ -670,7 +671,7 @@ void __cdecl LUI_Workers_QueueDvar_SetBool(dvar_t *param_1,bool param_2,bool par
 // 142637050  LUI_Workers_QueueDvar_SetInt  (lui/lui_workers.cpp:373)
 // global s_lui_num_queued_dvar_events 154c3b544 HighGlobal uint (4)
 
-void __cdecl LUI_Workers_QueueDvar_SetInt(dvar_t *param_1,int param_2,bool param_3)
+void __cdecl LUI_Workers_QueueDvar_SetInt(dvar_t *dvar,int value,bool setExternal)
 
 {
   ulonglong uVar1;
@@ -683,9 +684,9 @@ void __cdecl LUI_Workers_QueueDvar_SetInt(dvar_t *param_1,int param_2,bool param
   }
   uVar1 = (ulonglong)s_lui_num_queued_dvar_events;
   s_lui_num_queued_dvar_events = s_lui_num_queued_dvar_events + 1;
-  s_lui_queued_dvar_events[uVar1].dvar = param_1;
-  s_lui_queued_dvar_events[uVar1].field2_0xc.iValue = param_2;
-  *(bool *)(uVar1 * 0x810 + 0x154c363a8) = param_3;
+  s_lui_queued_dvar_events[uVar1].dvar = dvar;
+  s_lui_queued_dvar_events[uVar1].field2_0xc.iValue = value;
+  *(bool *)(uVar1 * 0x810 + 0x154c363a8) = setExternal;
   return;
 }
 
@@ -693,7 +694,7 @@ void __cdecl LUI_Workers_QueueDvar_SetInt(dvar_t *param_1,int param_2,bool param
 // 142637120  LUI_Workers_QueueDvar_SetString  (lui/lui_workers.cpp:388)
 // global s_lui_num_queued_dvar_events 154c3b544 HighGlobal uint (4)
 
-void __cdecl LUI_Workers_QueueDvar_SetString(dvar_t *param_1,char *param_2,bool param_3)
+void __cdecl LUI_Workers_QueueDvar_SetString(dvar_t *dvar,char *value,bool setExternal)
 
 {
   ulonglong uVar1;
@@ -705,11 +706,11 @@ void __cdecl LUI_Workers_QueueDvar_SetString(dvar_t *param_1,char *param_2,bool 
                        ASSERT_TYPE_ASSERT,
                        "(s_lui_num_queued_dvar_events < LUI_NUM_QUEUED_DVAR_EVENTS)","%s");
   }
-  s_lui_queued_dvar_events[uVar1].dvar = param_1;
-  Core_strcpy(s_lui_queued_dvar_events[uVar1].field2_0xc.sValue,0x800,param_2);
+  s_lui_queued_dvar_events[uVar1].dvar = dvar;
+  Core_strcpy(s_lui_queued_dvar_events[uVar1].field2_0xc.sValue,0x800,value);
   uVar1 = (ulonglong)s_lui_num_queued_dvar_events;
   s_lui_num_queued_dvar_events = s_lui_num_queued_dvar_events + 1;
-  *(bool *)(uVar1 * 0x810 + 0x154c363a8) = param_3;
+  *(bool *)(uVar1 * 0x810 + 0x154c363a8) = setExternal;
   return;
 }
 
@@ -719,7 +720,7 @@ void __cdecl LUI_Workers_QueueDvar_SetString(dvar_t *param_1,char *param_2,bool 
 
 void __cdecl
 LUI_Workers_QueueDvar_SetColor
-          (dvar_t *param_1,float param_2,float param_3,float param_4,float param_5,bool param_6)
+          (dvar_t *dvar,float red,float blue,float green,float alpha,bool setExternal)
 
 {
   ulonglong uVar1;
@@ -732,12 +733,12 @@ LUI_Workers_QueueDvar_SetColor
   }
   uVar1 = (ulonglong)s_lui_num_queued_dvar_events;
   s_lui_num_queued_dvar_events = s_lui_num_queued_dvar_events + 1;
-  s_lui_queued_dvar_events[uVar1].dvar = param_1;
-  s_lui_queued_dvar_events[uVar1].field2_0xc.fValue = param_2;
-  s_lui_queued_dvar_events[uVar1].field2_0xc.cValue[1] = param_3;
-  s_lui_queued_dvar_events[uVar1].field2_0xc.cValue[2] = param_4;
-  s_lui_queued_dvar_events[uVar1].field2_0xc.cValue[3] = param_5;
-  *(bool *)(uVar1 * 0x810 + 0x154c363a8) = param_6;
+  s_lui_queued_dvar_events[uVar1].dvar = dvar;
+  s_lui_queued_dvar_events[uVar1].field2_0xc.fValue = red;
+  s_lui_queued_dvar_events[uVar1].field2_0xc.cValue[1] = blue;
+  s_lui_queued_dvar_events[uVar1].field2_0xc.cValue[2] = green;
+  s_lui_queued_dvar_events[uVar1].field2_0xc.cValue[3] = alpha;
+  *(bool *)(uVar1 * 0x810 + 0x154c363a8) = setExternal;
   return;
 }
 
@@ -745,7 +746,7 @@ LUI_Workers_QueueDvar_SetColor
 // 142636BE0  LUI_Workers_QueueDvar_GetBool  (lui/lui_workers.cpp:423)
 // global s_lui_num_queued_dvar_events 154c3b544 HighGlobal uint (4)
 
-bool __cdecl LUI_Workers_QueueDvar_GetBool(dvar_t *param_1,bool *param_2)
+bool __cdecl LUI_Workers_QueueDvar_GetBool(dvar_t *dvar,bool *outValue)
 
 {
   longlong lVar1;
@@ -757,8 +758,8 @@ bool __cdecl LUI_Workers_QueueDvar_GetBool(dvar_t *param_1,bool *param_2)
   if (-1 < iVar3) {
     pLVar2 = s_lui_queued_dvar_events + lVar1;
     do {
-      if (pLVar2->dvar == param_1) {
-        *param_2 = (bool)s_lui_queued_dvar_events[iVar3].field2_0xc.sValue[0];
+      if (pLVar2->dvar == dvar) {
+        *outValue = (bool)s_lui_queued_dvar_events[iVar3].field2_0xc.sValue[0];
         return true;
       }
       iVar3 = iVar3 + -1;
@@ -773,7 +774,7 @@ bool __cdecl LUI_Workers_QueueDvar_GetBool(dvar_t *param_1,bool *param_2)
 // 142636CC0  LUI_Workers_QueueDvar_GetInt  (lui/lui_workers.cpp:437)
 // global s_lui_num_queued_dvar_events 154c3b544 HighGlobal uint (4)
 
-bool __cdecl LUI_Workers_QueueDvar_GetInt(dvar_t *param_1,int *param_2)
+bool __cdecl LUI_Workers_QueueDvar_GetInt(dvar_t *dvar,int *outValue)
 
 {
   longlong lVar1;
@@ -785,8 +786,8 @@ bool __cdecl LUI_Workers_QueueDvar_GetInt(dvar_t *param_1,int *param_2)
   if (-1 < iVar3) {
     pLVar2 = s_lui_queued_dvar_events + lVar1;
     do {
-      if (pLVar2->dvar == param_1) {
-        *param_2 = (int)s_lui_queued_dvar_events[iVar3].field2_0xc.fValue;
+      if (pLVar2->dvar == dvar) {
+        *outValue = (int)s_lui_queued_dvar_events[iVar3].field2_0xc.fValue;
         return true;
       }
       iVar3 = iVar3 + -1;
@@ -801,7 +802,7 @@ bool __cdecl LUI_Workers_QueueDvar_GetInt(dvar_t *param_1,int *param_2)
 // 142636C60  LUI_Workers_QueueDvar_GetFloat  (lui/lui_workers.cpp:451)
 // global s_lui_num_queued_dvar_events 154c3b544 HighGlobal uint (4)
 
-bool __cdecl LUI_Workers_QueueDvar_GetFloat(dvar_t *param_1,float *param_2)
+bool __cdecl LUI_Workers_QueueDvar_GetFloat(dvar_t *dvar,float *outValue)
 
 {
   longlong lVar1;
@@ -813,8 +814,8 @@ bool __cdecl LUI_Workers_QueueDvar_GetFloat(dvar_t *param_1,float *param_2)
   if (-1 < iVar3) {
     pLVar2 = s_lui_queued_dvar_events + lVar1;
     do {
-      if (pLVar2->dvar == param_1) {
-        *param_2 = s_lui_queued_dvar_events[iVar3].field2_0xc.fValue;
+      if (pLVar2->dvar == dvar) {
+        *outValue = s_lui_queued_dvar_events[iVar3].field2_0xc.fValue;
         return true;
       }
       iVar3 = iVar3 + -1;
@@ -829,7 +830,7 @@ bool __cdecl LUI_Workers_QueueDvar_GetFloat(dvar_t *param_1,float *param_2)
 // 142636D20  LUI_Workers_QueueDvar_GetString  (lui/lui_workers.cpp:465)
 // global s_lui_num_queued_dvar_events 154c3b544 HighGlobal uint (4)
 
-bool __cdecl LUI_Workers_QueueDvar_GetString(dvar_t *param_1,char **param_2)
+bool __cdecl LUI_Workers_QueueDvar_GetString(dvar_t *dvar,char **outValue)
 
 {
   LUI_QueuedDvarSet *pLVar1;
@@ -841,8 +842,8 @@ bool __cdecl LUI_Workers_QueueDvar_GetString(dvar_t *param_1,char **param_2)
   if (-1 < iVar3) {
     pLVar1 = s_lui_queued_dvar_events + lVar2;
     do {
-      if (pLVar1->dvar == param_1) {
-        *param_2 = (char *)&s_lui_queued_dvar_events[iVar3].field2_0xc;
+      if (pLVar1->dvar == dvar) {
+        *outValue = (char *)&s_lui_queued_dvar_events[iVar3].field2_0xc;
         return true;
       }
       iVar3 = iVar3 + -1;
@@ -861,7 +862,7 @@ bool __cdecl LUI_Workers_QueueDvar_GetString(dvar_t *param_1,char **param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_Workers_PostUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_Workers_PostUpdate(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;

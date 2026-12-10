@@ -10,8 +10,8 @@
 
 hkResult __thiscall
 hkcdConvexPenetrationUtil::buildTetrahedron
-          (hkcdConvexPenetrationUtil *this,GetClosestPointOutput *param_1,
-          GetClosestPointStatus *param_2)
+          (hkcdConvexPenetrationUtil *this,GetClosestPointOutput *output,
+          GetClosestPointStatus *gjkStatus)
 
 {
   hkVector4f hVar1;
@@ -187,20 +187,23 @@ LAB_14399db67:
           auVar25._12_4_ = fVar34 * auVar15._12_4_ * fVar34;
           auVar15 = vcmpps_avx(auVar15,auVar54,2);
           auVar44 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar25);
-          *(undefined1 (*) [16])param_2 = auVar54;
-          param_2[4] = (GetClosestPointStatus)
-                       ((float)(~auVar15._0_4_ & (uint)(auVar44._0_4_ * fVar20 * (float)0x3f000000))
-                       * auVar14._0_4_);
-          param_2[5] = (GetClosestPointStatus)
-                       ((float)(~auVar15._4_4_ & (uint)(auVar44._4_4_ * fVar32 * (float)0x3f000000))
-                       * auVar14._4_4_);
-          param_2[6] = (GetClosestPointStatus)
-                       ((float)(~auVar15._8_4_ & (uint)(auVar44._8_4_ * fVar33 * (float)0x3f000000))
-                       * auVar14._8_4_);
-          param_2[7] = (GetClosestPointStatus)
-                       ((float)(~auVar15._12_4_ &
-                               (uint)(auVar44._12_4_ * fVar34 * (float)0x3f000000)) * auVar14._12_4_
-                       );
+          *(undefined1 (*) [16])gjkStatus = auVar54;
+          gjkStatus[4] = (GetClosestPointStatus)
+                         ((float)(~auVar15._0_4_ &
+                                 (uint)(auVar44._0_4_ * fVar20 * (float)0x3f000000)) * auVar14._0_4_
+                         );
+          gjkStatus[5] = (GetClosestPointStatus)
+                         ((float)(~auVar15._4_4_ &
+                                 (uint)(auVar44._4_4_ * fVar32 * (float)0x3f000000)) * auVar14._4_4_
+                         );
+          gjkStatus[6] = (GetClosestPointStatus)
+                         ((float)(~auVar15._8_4_ &
+                                 (uint)(auVar44._8_4_ * fVar33 * (float)0x3f000000)) * auVar14._8_4_
+                         );
+          gjkStatus[7] = (GetClosestPointStatus)
+                         ((float)(~auVar15._12_4_ &
+                                 (uint)(auVar44._12_4_ * fVar34 * (float)0x3f000000)) *
+                         auVar14._12_4_);
           phVar3 = this->m_simplex;
           auVar15._0_8_ = (phVar3->m_quad).m128_u64[0] & 0x7fffffff7fffffff;
           auVar15._8_4_ = (phVar3->m_quad).m128_u32[2] & 0x7fffffff;
@@ -225,14 +228,17 @@ LAB_14399db67:
           fVar45 = *(float *)&phVar4->field_0x4;
           fVar42 = *(float *)&phVar4->field_0x8;
           fVar46 = *(float *)&phVar4->field_0xc;
-          param_2[8] = (GetClosestPointStatus)
-                       (auVar44._0_4_ * auVar15._0_4_ * auVar14._0_4_ * fVar20 + *(float *)phVar4);
-          param_2[9] = (GetClosestPointStatus)
-                       (auVar44._4_4_ * auVar15._4_4_ * auVar14._4_4_ * fVar32 + fVar45);
-          param_2[10] = (GetClosestPointStatus)
-                        (auVar44._8_4_ * auVar15._8_4_ * auVar14._8_4_ * fVar33 + fVar42);
-          param_2[0xb] = (GetClosestPointStatus)
-                         (auVar44._12_4_ * auVar15._12_4_ * auVar14._12_4_ * fVar34 + fVar46);
+          gjkStatus[8] = (GetClosestPointStatus)
+                         (auVar44._0_4_ * auVar15._0_4_ * auVar14._0_4_ * fVar20 + *(float *)phVar4)
+          ;
+          gjkStatus[9] = (GetClosestPointStatus)
+                         (auVar44._4_4_ * auVar15._4_4_ * auVar14._4_4_ * fVar32 + fVar45);
+          gjkStatus[10] =
+               (GetClosestPointStatus)
+               (auVar44._8_4_ * auVar15._8_4_ * auVar14._8_4_ * fVar33 + fVar42);
+          gjkStatus[0xb] =
+               (GetClosestPointStatus)
+               (auVar44._12_4_ * auVar15._12_4_ * auVar14._12_4_ * fVar34 + fVar46);
           goto LAB_14399dfc9;
         }
         while( true ) {
@@ -288,8 +294,8 @@ LAB_14399d85c:
               auVar49 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar30);
               auVar44 = vdpps_avx((undefined1  [16])local_168,(undefined1  [16])local_168,0x7f);
               auVar37 = vrsqrtps_avx(auVar44);
-              *(undefined8 *)(param_2 + 8) = local_148;
-              *(undefined8 *)(param_2 + 10) = uStack_140;
+              *(undefined8 *)(gjkStatus + 8) = local_148;
+              *(undefined8 *)(gjkStatus + 10) = uStack_140;
               auVar53._0_12_ = ZEXT812(0);
               auVar53._12_4_ = 0;
               auVar15 = vcmpps_avx(auVar44,auVar53,2);
@@ -303,30 +309,30 @@ LAB_14399d85c:
               auVar31._12_4_ = fVar48 * auVar44._12_4_ * fVar48;
               auVar37 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar31);
               auVar44 = vcmpps_avx(auVar14,auVar53,2);
-              *param_2 = ~auVar44._0_4_ &
-                         (uint)(auVar49._0_4_ * fVar20 * (float)0x3f000000 * fVar32);
-              param_2[1] = ~auVar44._4_4_ &
-                           (uint)(auVar49._4_4_ * fVar33 * (float)0x3f000000 * auVar14._4_4_);
-              param_2[2] = ~auVar44._8_4_ &
-                           (uint)(auVar49._8_4_ * fVar34 * (float)0x3f000000 * auVar14._8_4_);
-              param_2[3] = ~auVar44._12_4_ &
-                           (uint)(auVar49._12_4_ * fVar45 * (float)0x3f000000 * auVar14._12_4_);
-              param_2[4] = (GetClosestPointStatus)
-                           ((float)(~auVar15._0_4_ &
-                                   (uint)(auVar37._0_4_ * fVar42 * (float)0x3f000000)) *
-                           local_168.m128_f32[0]);
-              param_2[5] = (GetClosestPointStatus)
-                           ((float)(~auVar15._4_4_ &
-                                   (uint)(auVar37._4_4_ * fVar46 * (float)0x3f000000)) *
-                           local_168.m128_f32[1]);
-              param_2[6] = (GetClosestPointStatus)
-                           ((float)(~auVar15._8_4_ &
-                                   (uint)(auVar37._8_4_ * fVar47 * (float)0x3f000000)) *
-                           local_168.m128_f32[2]);
-              param_2[7] = (GetClosestPointStatus)
-                           ((float)(~auVar15._12_4_ &
-                                   (uint)(auVar37._12_4_ * fVar48 * (float)0x3f000000)) *
-                           local_168.m128_f32[3]);
+              *gjkStatus = ~auVar44._0_4_ &
+                           (uint)(auVar49._0_4_ * fVar20 * (float)0x3f000000 * fVar32);
+              gjkStatus[1] = ~auVar44._4_4_ &
+                             (uint)(auVar49._4_4_ * fVar33 * (float)0x3f000000 * auVar14._4_4_);
+              gjkStatus[2] = ~auVar44._8_4_ &
+                             (uint)(auVar49._8_4_ * fVar34 * (float)0x3f000000 * auVar14._8_4_);
+              gjkStatus[3] = ~auVar44._12_4_ &
+                             (uint)(auVar49._12_4_ * fVar45 * (float)0x3f000000 * auVar14._12_4_);
+              gjkStatus[4] = (GetClosestPointStatus)
+                             ((float)(~auVar15._0_4_ &
+                                     (uint)(auVar37._0_4_ * fVar42 * (float)0x3f000000)) *
+                             local_168.m128_f32[0]);
+              gjkStatus[5] = (GetClosestPointStatus)
+                             ((float)(~auVar15._4_4_ &
+                                     (uint)(auVar37._4_4_ * fVar46 * (float)0x3f000000)) *
+                             local_168.m128_f32[1]);
+              gjkStatus[6] = (GetClosestPointStatus)
+                             ((float)(~auVar15._8_4_ &
+                                     (uint)(auVar37._8_4_ * fVar47 * (float)0x3f000000)) *
+                             local_168.m128_f32[2]);
+              gjkStatus[7] = (GetClosestPointStatus)
+                             ((float)(~auVar15._12_4_ &
+                                     (uint)(auVar37._12_4_ * fVar48 * (float)0x3f000000)) *
+                             local_168.m128_f32[3]);
               goto LAB_14399dfc9;
             }
             iVar8 = 0;
@@ -507,9 +513,9 @@ LAB_14399d85c:
       findBestProjection(this,(hkSimdFloat32 *)&local_188,(hkVector4f *)local_178,
                          (hkVector4f *)p_Var5,(Vertex *)&local_118);
       if (local_188.m128_f32[0] < (this->m_epsTol).m_quad.m128_f32[0]) {
-        *(undefined1 (*) [8])(param_2 + 4) = local_178;
-        *(undefined8 *)(param_2 + 6) = _fStack_170;
-        *(undefined1 (*) [16])param_2 = auVar55._0_16_;
+        *(undefined1 (*) [8])(gjkStatus + 4) = local_178;
+        *(undefined8 *)(gjkStatus + 6) = _fStack_170;
+        *(undefined1 (*) [16])gjkStatus = auVar55._0_16_;
         p_Var5 = &this->m_simplex->m_quad;
         hVar1.m_quad = *p_Var5;
         phVar4 = this->m_pointsAinA;
@@ -605,16 +611,17 @@ LAB_14399d85c:
         fVar46 = *(float *)&phVar4[2].field_0x4;
         fVar47 = *(float *)&phVar4[2].field_0x8;
         fVar48 = *(float *)&phVar4[2].field_0xc;
-        param_2[8] = (GetClosestPointStatus)
-                     (auVar14._0_4_ * *(float *)(phVar4 + 1) + auVar15._0_4_ * *(float *)phVar4 +
-                     auVar44._0_4_ * *(float *)(phVar4 + 2));
-        param_2[9] = (GetClosestPointStatus)
-                     (auVar14._4_4_ * fVar20 + auVar15._4_4_ * fVar34 + auVar44._4_4_ * fVar46);
-        param_2[10] = (GetClosestPointStatus)
-                      (auVar14._8_4_ * fVar32 + auVar15._8_4_ * fVar45 + auVar44._8_4_ * fVar47);
-        param_2[0xb] = (GetClosestPointStatus)
-                       (auVar14._12_4_ * fVar33 + auVar15._12_4_ * fVar42 + auVar44._12_4_ * fVar48)
-        ;
+        gjkStatus[8] = (GetClosestPointStatus)
+                       (auVar14._0_4_ * *(float *)(phVar4 + 1) + auVar15._0_4_ * *(float *)phVar4 +
+                       auVar44._0_4_ * *(float *)(phVar4 + 2));
+        gjkStatus[9] = (GetClosestPointStatus)
+                       (auVar14._4_4_ * fVar20 + auVar15._4_4_ * fVar34 + auVar44._4_4_ * fVar46);
+        gjkStatus[10] =
+             (GetClosestPointStatus)
+             (auVar14._8_4_ * fVar32 + auVar15._8_4_ * fVar45 + auVar44._8_4_ * fVar47);
+        gjkStatus[0xb] =
+             (GetClosestPointStatus)
+             (auVar14._12_4_ * fVar33 + auVar15._12_4_ * fVar42 + auVar44._12_4_ * fVar48);
 LAB_14399dfc9:
         *in_R9 = 1;
         goto LAB_14399dfd1;
@@ -631,15 +638,15 @@ LAB_14399dfc9:
       this->m_simplexSize = 4;
     }
     *in_R9 = 1;
-    (param_1->m_distance).m_real.m128_f32[0] = 0.0;
+    (output->m_distance).m_real.m128_f32[0] = 0.0;
   }
   else {
 LAB_14399d84f:
     *in_R9 = 7;
 LAB_14399dfd1:
-    (param_1->m_distance).m_real.m128_f32[0] = -3.68059e-40;
+    (output->m_distance).m_real.m128_f32[0] = -3.68059e-40;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)output;
 }
 
 
@@ -652,8 +659,8 @@ LAB_14399dfd1:
 
 hkResult __thiscall
 hkcdConvexPenetrationUtil::tryToExpandPolytope
-          (hkcdConvexPenetrationUtil *this,hkcdWingedEdge *param_1,Triangle *param_2,
-          hkVector4f *param_3,Vertex *param_4,GetClosestPointStatus *param_5)
+          (hkcdConvexPenetrationUtil *this,hkcdWingedEdge *we,Triangle *nearestTriangle,
+          hkVector4f *direction,Vertex *newVertex,GetClosestPointStatus *failureReason)
 
 {
   int *piVar1;
@@ -723,21 +730,21 @@ hkcdConvexPenetrationUtil::tryToExpandPolytope
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_418;
   iVar18 = 0;
-  local_3c8 = (undefined1 (*) [16])param_5;
+  local_3c8 = (undefined1 (*) [16])failureReason;
   local_3d8 = in_stack_00000038;
-  if (param_3 == (hkVector4f *)0x0) {
+  if (direction == (hkVector4f *)0x0) {
     iVar25 = -1;
-    iVar14 = (param_2->m_normal).m_quad.m128_i32[2];
+    iVar14 = (nearestTriangle->m_normal).m_quad.m128_i32[2];
     auVar28._0_12_ = ZEXT812(0);
     auVar28._12_4_ = 0;
     auVar28 = vsubps_avx(auVar28,(undefined1  [16])g_vectorfConstants[0x24]);
     auVar36 = ZEXT1664(auVar28);
     fVar34 = auVar28._0_4_;
     if (0 < iVar14) {
-      ppEVar23 = &param_2->m_edge[0].m_neighbour;
+      ppEVar23 = &nearestTriangle->m_edge[0].m_neighbour;
       do {
         auVar28 = vdpps_avx(*(undefined1 (*) [16])ppEVar23,
-                            (undefined1  [16])(param_4->m_position).m_quad,0x7f);
+                            (undefined1  [16])(newVertex->m_position).m_quad,0x7f);
         if (auVar36._0_4_ < auVar28._0_4_) {
           auVar36 = ZEXT1664(auVar28);
           iVar25 = iVar18;
@@ -747,8 +754,8 @@ hkcdConvexPenetrationUtil::tryToExpandPolytope
         ppEVar23 = ppEVar23 + 8;
       } while (iVar18 < iVar14);
     }
-    auVar28 = vdpps_avx(*(undefined1 (*) [16])param_5,(undefined1  [16])(param_4->m_position).m_quad
-                        ,0x7f);
+    auVar28 = vdpps_avx(*(undefined1 (*) [16])failureReason,
+                        (undefined1  [16])(newVertex->m_position).m_quad,0x7f);
     iVar18 = (this->m_epsTol).m_quad.m128_i32[0];
     auVar32._4_4_ = iVar18;
     auVar32._0_4_ = iVar18;
@@ -758,15 +765,15 @@ hkcdConvexPenetrationUtil::tryToExpandPolytope
     if (auVar28._0_4_ < fVar34) {
 LAB_14399f977:
       *in_stack_00000038 = 1;
-      param_1->m_toleranceBorder = -3.68059e-40;
+      we->m_toleranceBorder = -3.68059e-40;
 LAB_14399fd44:
-      return (hkResult)(int)param_1;
+      return (hkResult)(int)we;
     }
-    iVar18 = *(int *)&param_2->m_edge[0].m_vertex;
+    iVar18 = *(int *)&nearestTriangle->m_edge[0].m_vertex;
     iVar14 = 0;
-    ppEVar23 = &param_2->m_edge[(longlong)iVar25 * 2].m_neighbour;
+    ppEVar23 = &nearestTriangle->m_edge[(longlong)iVar25 * 2].m_neighbour;
     if (0 < iVar18) {
-      ppEVar11 = &param_2[0x1f].m_edge[0].m_neighbour;
+      ppEVar11 = &nearestTriangle[0x1f].m_edge[0].m_neighbour;
       do {
         if (((ppEVar11[-4] == (Edge *)ppEVar23) || (*ppEVar11 == (Edge *)ppEVar23)) ||
            (ppEVar11[4] == (Edge *)ppEVar23)) break;
@@ -774,63 +781,63 @@ LAB_14399fd44:
         ppEVar11 = ppEVar11 + 0x10;
       } while (iVar14 < iVar18);
     }
-    param_3 = (hkVector4f *)&param_2[(longlong)iVar14 + 0x1e].m_distanceToOrigin;
+    direction = (hkVector4f *)&nearestTriangle[(longlong)iVar14 + 0x1e].m_distanceToOrigin;
   }
   else {
-    auVar28 = *(undefined1 (*) [16])param_5;
-    _Var3 = param_3->m_quad;
-    auVar32 = vsubps_avx(auVar28,**(undefined1 (**) [16])&param_3[3].m_quad);
+    auVar28 = *(undefined1 (*) [16])failureReason;
+    _Var3 = direction->m_quad;
+    auVar32 = vsubps_avx(auVar28,**(undefined1 (**) [16])&direction[3].m_quad);
     auVar32 = vdpps_avx((undefined1  [16])_Var3,auVar32,0x72);
-    auVar29 = vsubps_avx(auVar28,**(undefined1 (**) [16])&param_3[1].m_quad);
+    auVar29 = vsubps_avx(auVar28,**(undefined1 (**) [16])&direction[1].m_quad);
     auVar29 = vdpps_avx((undefined1  [16])_Var3,auVar29,0x71);
-    auVar28 = vsubps_avx(auVar28,**(undefined1 (**) [16])&param_3[5].m_quad);
+    auVar28 = vsubps_avx(auVar28,**(undefined1 (**) [16])&direction[5].m_quad);
     auVar28 = vdpps_avx((undefined1  [16])_Var3,auVar28,0x74);
     auVar28 = vcmpps_avx(auVar32 | auVar29 | auVar28,(undefined1  [16])(this->m_epsTol).m_quad,1);
     uVar20 = vmovmskps_avx(auVar28);
     if ((uVar20 & 7) != 0) goto LAB_14399f977;
   }
-  local_3b8 = (((Triangle *)param_3)->m_normal).m_quad.m128_u64[0];
-  uStack_3b0 = (((Triangle *)param_3)->m_normal).m_quad.m128_u64[1];
-  pVStack_3a8 = ((Triangle *)param_3)->m_edge[0].m_vertex;
-  pEStack_3a0 = ((Triangle *)param_3)->m_edge[0].m_next;
-  local_398 = ((Triangle *)param_3)->m_edge[0].m_neighbour;
-  pTStack_390 = ((Triangle *)param_3)->m_edge[0].m_triangle;
-  pVStack_388 = ((Triangle *)param_3)->m_edge[1].m_vertex;
-  pEStack_380 = ((Triangle *)param_3)->m_edge[1].m_next;
-  iVar18 = (param_2->m_normal).m_quad.m128_i32[3];
+  local_3b8 = (((Triangle *)direction)->m_normal).m_quad.m128_u64[0];
+  uStack_3b0 = (((Triangle *)direction)->m_normal).m_quad.m128_u64[1];
+  pVStack_3a8 = ((Triangle *)direction)->m_edge[0].m_vertex;
+  pEStack_3a0 = ((Triangle *)direction)->m_edge[0].m_next;
+  local_398 = ((Triangle *)direction)->m_edge[0].m_neighbour;
+  pTStack_390 = ((Triangle *)direction)->m_edge[0].m_triangle;
+  pVStack_388 = ((Triangle *)direction)->m_edge[1].m_vertex;
+  pEStack_380 = ((Triangle *)direction)->m_edge[1].m_next;
+  iVar18 = (nearestTriangle->m_normal).m_quad.m128_i32[3];
   uVar21 = (ulonglong)iVar18;
-  iVar14 = *(int *)&param_2->m_edge[0].m_vertex;
+  iVar14 = *(int *)&nearestTriangle->m_edge[0].m_vertex;
   iVar25 = 1;
   auVar36 = ZEXT464(0x7f7fffee);
-  local_378 = ((Triangle *)param_3)->m_edge[1].m_neighbour;
-  pTStack_370 = ((Triangle *)param_3)->m_edge[1].m_triangle;
-  pVStack_368 = ((Triangle *)param_3)->m_edge[2].m_vertex;
-  pEStack_360 = ((Triangle *)param_3)->m_edge[2].m_next;
-  local_358 = ((Triangle *)param_3)->m_edge[2].m_neighbour;
-  pTStack_350 = ((Triangle *)param_3)->m_edge[2].m_triangle;
-  uStack_348._0_4_ = ((Triangle *)param_3)->m_distanceToOrigin;
-  uStack_348._4_4_ = ((Triangle *)param_3)->m_state;
-  uStack_340 = *(undefined8 *)&((Triangle *)param_3)->field_0x78;
+  local_378 = ((Triangle *)direction)->m_edge[1].m_neighbour;
+  pTStack_370 = ((Triangle *)direction)->m_edge[1].m_triangle;
+  pVStack_368 = ((Triangle *)direction)->m_edge[2].m_vertex;
+  pEStack_360 = ((Triangle *)direction)->m_edge[2].m_next;
+  local_358 = ((Triangle *)direction)->m_edge[2].m_neighbour;
+  pTStack_350 = ((Triangle *)direction)->m_edge[2].m_triangle;
+  uStack_348._0_4_ = ((Triangle *)direction)->m_distanceToOrigin;
+  uStack_348._4_4_ = ((Triangle *)direction)->m_state;
+  uStack_340 = *(undefined8 *)&((Triangle *)direction)->field_0x78;
   fVar34 = 1e-07;
-  (param_2->m_normal).m_quad.m128_i32[0] = 0x33d6bf95;
+  (nearestTriangle->m_normal).m_quad.m128_i32[0] = 0x33d6bf95;
   local_3e4 = 1;
-  local_3e0 = param_1;
+  local_3e0 = we;
 LAB_14399f8d3:
-  (param_2->m_normal).m_quad.m128_i32[1] = 0x7f7fffee;
+  (nearestTriangle->m_normal).m_quad.m128_i32[1] = 0x7f7fffee;
   local_3d0 = (Edge *)0x0;
   local_3e8 = 0;
-  auVar28 = vsubps_avx(*(undefined1 (*) [16])param_5,
+  auVar28 = vsubps_avx(*(undefined1 (*) [16])failureReason,
                        (undefined1  [16])
-                       ((((Triangle *)param_3)->m_edge[0].m_vertex)->m_position).m_quad);
-  fVar37 = (param_2->m_normal).m_quad.m128_f32[0];
-  auVar28 = vdpps_avx((undefined1  [16])(((Triangle *)param_3)->m_normal).m_quad,auVar28,0x7f);
+                       ((((Triangle *)direction)->m_edge[0].m_vertex)->m_position).m_quad);
+  fVar37 = (nearestTriangle->m_normal).m_quad.m128_f32[0];
+  auVar28 = vdpps_avx((undefined1  [16])(((Triangle *)direction)->m_normal).m_quad,auVar28,0x7f);
   fVar31 = auVar28._0_4_;
   fVar38 = auVar36._0_4_;
   if (fVar31 <= fVar37) {
     fVar31 = fVar31 + fVar34;
     if (fVar37 < fVar31) {
-      (param_2->m_normal).m_quad.m128_f32[0] = fVar31;
-      fVar38 = (param_2->m_normal).m_quad.m128_f32[1];
+      (nearestTriangle->m_normal).m_quad.m128_f32[0] = fVar31;
+      fVar38 = (nearestTriangle->m_normal).m_quad.m128_f32[1];
       fVar37 = fVar31;
     }
     TVar9 = HKCD_INVISIBLE;
@@ -838,7 +845,7 @@ LAB_14399f8d3:
   else {
     TVar9 = HKCD_VISIBLE;
     if (fVar31 < fVar38) {
-      (param_2->m_normal).m_quad.m128_f32[1] = fVar31;
+      (nearestTriangle->m_normal).m_quad.m128_f32[1] = fVar31;
       TVar9 = HKCD_VISIBLE;
       fVar38 = fVar31;
     }
@@ -846,48 +853,48 @@ LAB_14399f8d3:
   if (fVar38 <= fVar37) {
     TVar9 = HKCD_UNKNOWN;
   }
-  ((Triangle *)param_3)->m_state = TVar9;
+  ((Triangle *)direction)->m_state = TVar9;
   if (TVar9 != HKCD_VISIBLE) goto LAB_14399fd0c;
   WVar10 = hkcdWingedEdge::findVisibleTriangles
-                     ((hkcdWingedEdge *)param_2,(Triangle *)param_3,(hkVector4f *)param_5,
-                      (int *)&local_3e8,&local_3d0);
-  iVar16 = (param_2->m_normal).m_quad.m128_i32[3];
+                     ((hkcdWingedEdge *)nearestTriangle,(Triangle *)direction,
+                      (hkVector4f *)failureReason,(int *)&local_3e8,&local_3d0);
+  iVar16 = (nearestTriangle->m_normal).m_quad.m128_i32[3];
   if (WVar10 == HKCD_WINGED_EDGE_FAIL) {
     if (0x59 < iVar16) goto LAB_14399fd0c;
     iVar16 = 0;
-    (param_2->m_normal).m_quad.m128_i32[3] = iVar18;
-    if (0 < *(int *)&param_2->m_edge[0].m_vertex) {
-      puVar12 = (undefined4 *)((longlong)&param_2[0x1f].m_edge[2].m_neighbour + 4);
+    (nearestTriangle->m_normal).m_quad.m128_i32[3] = iVar18;
+    if (0 < *(int *)&nearestTriangle->m_edge[0].m_vertex) {
+      puVar12 = (undefined4 *)((longlong)&nearestTriangle[0x1f].m_edge[2].m_neighbour + 4);
       iVar15 = iVar16;
       do {
         *puVar12 = 0;
         puVar12 = puVar12 + 0x20;
         iVar15 = iVar15 + 1;
-      } while (iVar15 < *(int *)&param_2->m_edge[0].m_vertex);
+      } while (iVar15 < *(int *)&nearestTriangle->m_edge[0].m_vertex);
     }
-    if (0 < (param_2->m_normal).m_quad.m128_i32[2]) {
-      pEVar22 = param_2->m_edge;
+    if (0 < (nearestTriangle->m_normal).m_quad.m128_i32[2]) {
+      pEVar22 = nearestTriangle->m_edge;
       do {
         pEVar22 = pEVar22 + 2;
         pEVar22->m_vertex = (Vertex *)0x0;
         iVar16 = iVar16 + 1;
-      } while (iVar16 < (param_2->m_normal).m_quad.m128_i32[2]);
+      } while (iVar16 < (nearestTriangle->m_normal).m_quad.m128_i32[2]);
     }
     goto LAB_14399f8d3;
   }
   if (iVar18 < iVar16) {
-    ppTVar19 = (Triangle **)(&param_2[0x19].m_edge[0].m_neighbour + uVar21);
+    ppTVar19 = (Triangle **)(&nearestTriangle[0x19].m_edge[0].m_neighbour + uVar21);
     do {
       pEVar22 = (Edge *)*ppTVar19;
       ppTVar19 = ppTVar19 + 1;
       uVar20 = (int)uVar21 + 1;
       uVar21 = (ulonglong)uVar20;
       *(undefined4 *)&pEVar22[3].m_neighbour = 0x7f7fffee;
-      iVar16 = (param_2->m_normal).m_quad.m128_i32[3];
+      iVar16 = (nearestTriangle->m_normal).m_quad.m128_i32[3];
     } while ((int)uVar20 < iVar16);
   }
   if (WVar10 != HKCD_WINGED_EDGE_OK) goto LAB_14399fd0c;
-  iVar15 = *(int *)&param_2->m_edge[0].m_vertex;
+  iVar15 = *(int *)&nearestTriangle->m_edge[0].m_vertex;
   uVar8 = uStack_348;
   if ((iVar16 - iVar15) + 0x5a < (int)local_3e8) {
     while ((iVar18 - iVar14) + 0x5a < iVar16) {
@@ -895,31 +902,32 @@ LAB_14399f8d3:
       uStack_348 = uVar8;
       hkcdWingedEdge::Triangle::calculateTriangleData
                 ((Triangle *)
-                 (&param_2[0x19].m_edge[0].m_next)[(param_2->m_normal).m_quad.m128_i32[3]]);
-      piVar1 = (param_2->m_normal).m_quad.m128_i32 + 3;
+                 (&nearestTriangle[0x19].m_edge[0].m_next)
+                 [(nearestTriangle->m_normal).m_quad.m128_i32[3]]);
+      piVar1 = (nearestTriangle->m_normal).m_quad.m128_i32 + 3;
       *piVar1 = *piVar1 + -1;
       uVar8 = uStack_348;
-      iVar16 = (param_2->m_normal).m_quad.m128_i32[3];
+      iVar16 = (nearestTriangle->m_normal).m_quad.m128_i32[3];
     }
                     /* WARNING: Read-only address (ram,0x000144575c60) is written */
     uStack_348._4_4_ = (TriangleState)((ulonglong)uVar8 >> 0x20);
-    (((Triangle *)param_3)->m_normal).m_quad.m128_u64[0] = local_3b8;
-    (((Triangle *)param_3)->m_normal).m_quad.m128_u64[1] = uStack_3b0;
-    ((Triangle *)param_3)->m_edge[0].m_vertex = pVStack_3a8;
-    ((Triangle *)param_3)->m_edge[0].m_next = pEStack_3a0;
-    ((Triangle *)param_3)->m_edge[0].m_neighbour = local_398;
-    ((Triangle *)param_3)->m_edge[0].m_triangle = pTStack_390;
-    ((Triangle *)param_3)->m_edge[1].m_vertex = pVStack_388;
-    ((Triangle *)param_3)->m_edge[1].m_next = pEStack_380;
-    ((Triangle *)param_3)->m_edge[1].m_neighbour = local_378;
-    ((Triangle *)param_3)->m_edge[1].m_triangle = pTStack_370;
+    (((Triangle *)direction)->m_normal).m_quad.m128_u64[0] = local_3b8;
+    (((Triangle *)direction)->m_normal).m_quad.m128_u64[1] = uStack_3b0;
+    ((Triangle *)direction)->m_edge[0].m_vertex = pVStack_3a8;
+    ((Triangle *)direction)->m_edge[0].m_next = pEStack_3a0;
+    ((Triangle *)direction)->m_edge[0].m_neighbour = local_398;
+    ((Triangle *)direction)->m_edge[0].m_triangle = pTStack_390;
+    ((Triangle *)direction)->m_edge[1].m_vertex = pVStack_388;
+    ((Triangle *)direction)->m_edge[1].m_next = pEStack_380;
+    ((Triangle *)direction)->m_edge[1].m_neighbour = local_378;
+    ((Triangle *)direction)->m_edge[1].m_triangle = pTStack_370;
     uStack_348._0_4_ = (float)uVar8;
-    ((Triangle *)param_3)->m_edge[2].m_vertex = pVStack_368;
-    ((Triangle *)param_3)->m_edge[2].m_next = pEStack_360;
-    ((Triangle *)param_3)->m_edge[2].m_neighbour = local_358;
-    ((Triangle *)param_3)->m_edge[2].m_triangle = pTStack_350;
-    ((Triangle *)param_3)->m_state = uStack_348._4_4_;
-    ((Triangle *)param_3)->m_distanceToOrigin = (float)uStack_348;
+    ((Triangle *)direction)->m_edge[2].m_vertex = pVStack_368;
+    ((Triangle *)direction)->m_edge[2].m_next = pEStack_360;
+    ((Triangle *)direction)->m_edge[2].m_neighbour = local_358;
+    ((Triangle *)direction)->m_edge[2].m_triangle = pTStack_350;
+    ((Triangle *)direction)->m_state = uStack_348._4_4_;
+    ((Triangle *)direction)->m_distanceToOrigin = (float)uStack_348;
     *local_3d8 = 3;
   }
   else {
@@ -929,7 +937,7 @@ LAB_14399f8d3:
     if (local_3e8 != 0) {
       lVar17 = (longlong)(iVar16 + -1);
       plVar24 = local_338;
-      ppEVar23 = &param_2[0x19].m_edge[0].m_neighbour + lVar17;
+      ppEVar23 = &nearestTriangle[0x19].m_edge[0].m_neighbour + lVar17;
       uVar26 = uVar21;
       do {
         uVar27 = (uint)uVar26;
@@ -937,7 +945,7 @@ LAB_14399f8d3:
         pEVar22 = *ppEVar23;
         uVar27 = uVar27 + 1;
         uVar26 = (ulonglong)uVar27;
-        piVar1 = (param_2->m_normal).m_quad.m128_i32 + 3;
+        piVar1 = (nearestTriangle->m_normal).m_quad.m128_i32 + 3;
         *piVar1 = *piVar1 + -1;
         lVar17 = lVar17 + -1;
         *plVar24 = (longlong)pEVar22;
@@ -952,33 +960,33 @@ LAB_14399f8d3:
       do {
         lVar17 = (longlong)iVar15;
         iVar15 = iVar15 + 1;
-        *plVar24 = (longlong)&param_2[lVar17 + 0x1e].m_distanceToOrigin;
+        *plVar24 = (longlong)&nearestTriangle[lVar17 + 0x1e].m_distanceToOrigin;
         uVar26 = uVar26 - 1;
         plVar24 = plVar24 + 1;
       } while (uVar26 != 0);
-      *(int *)&param_2->m_edge[0].m_vertex = iVar15;
+      *(int *)&nearestTriangle->m_edge[0].m_vertex = iVar15;
     }
     pEVar22 = local_3d0;
-    param_1 = local_3e0;
+    we = local_3e0;
     if ((int)local_3e8 < 1) {
 LAB_14399fcc0:
       iVar18 = 0;
-      if (0 < *(int *)&param_2->m_edge[0].m_vertex) {
-        puVar12 = (undefined4 *)((longlong)&param_2[0x1f].m_edge[2].m_neighbour + 4);
+      if (0 < *(int *)&nearestTriangle->m_edge[0].m_vertex) {
+        puVar12 = (undefined4 *)((longlong)&nearestTriangle[0x1f].m_edge[2].m_neighbour + 4);
         iVar14 = iVar18;
         do {
           *puVar12 = 0;
           puVar12 = puVar12 + 0x20;
           iVar14 = iVar14 + 1;
-        } while (iVar14 < *(int *)&param_2->m_edge[0].m_vertex);
+        } while (iVar14 < *(int *)&nearestTriangle->m_edge[0].m_vertex);
       }
-      if (0 < (param_2->m_normal).m_quad.m128_i32[2]) {
-        pEVar13 = param_2->m_edge;
+      if (0 < (nearestTriangle->m_normal).m_quad.m128_i32[2]) {
+        pEVar13 = nearestTriangle->m_edge;
         do {
           pEVar13 = pEVar13 + 2;
           pEVar13->m_vertex = (Vertex *)0x0;
           iVar18 = iVar18 + 1;
-        } while (iVar18 < (param_2->m_normal).m_quad.m128_i32[2]);
+        } while (iVar18 < (nearestTriangle->m_normal).m_quad.m128_i32[2]);
       }
       if (local_3d0 == pEVar22) {
         local_3e0->m_toleranceBorder = 0.0;
@@ -1065,7 +1073,7 @@ LAB_14399fcc0:
 LAB_14399fd0c:
     *local_3d8 = 7;
   }
-  param_1->m_toleranceBorder = -3.68059e-40;
+  we->m_toleranceBorder = -3.68059e-40;
   goto LAB_14399fd44;
 }
 
@@ -1134,7 +1142,7 @@ hkcdConvexPenetrationUtil::findBestProjection
 
 void __thiscall
 hkcdConvexPenetrationUtil::getPointForSimplex
-          (hkcdConvexPenetrationUtil *this,hkVector4f *param_1,Vertex *param_2)
+          (hkcdConvexPenetrationUtil *this,hkVector4f *direction,Vertex *result)
 
 {
   hkcdVertex hVar1;
@@ -1152,18 +1160,18 @@ hkcdConvexPenetrationUtil::getPointForSimplex
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
   local_50 = &local_48;
   local_58 = this;
-  (**(code **)*this->m_shapeInterface)(this->m_shapeInterface,this->m_shapeA,param_1,this->m_shapeB)
-  ;
+  (**(code **)*this->m_shapeInterface)
+            (this->m_shapeInterface,this->m_shapeA,direction,this->m_shapeB);
   auVar5 = vsubps_avx(local_38,(undefined1  [16])(this->m_bTa).m_translation.m_quad);
   auVar2 = vdpps_avx(*(undefined1 (*) [16])&(this->m_bTa).m_rotation.field_0x10,auVar5,0x72);
   auVar3 = vdpps_avx(*(undefined1 (*) [16])&(this->m_bTa).m_rotation,auVar5,0x71);
   auVar5 = vdpps_avx(*(undefined1 (*) [16])&(this->m_bTa).m_rotation.field_0x20,auVar5,0x74);
-  param_2->m_pointAinA = local_48;
+  result->m_pointAinA = local_48;
   auVar5 = auVar2 | auVar3 | auVar5;
   _Var4 = (__m128)vsubps_avx((undefined1  [16])local_48,auVar5);
   hVar1 = (hkcdVertex)vblendps_avx(auVar5,local_38,8);
-  (param_2->m_position).m_quad = _Var4;
-  param_2->m_pointBinX = hVar1;
+  (result->m_position).m_quad = _Var4;
+  result->m_pointBinX = hVar1;
   return;
 }
 
@@ -1193,7 +1201,7 @@ hkcdConvexPenetrationUtil::getPointForSimplex
 
 GetClosestPointStatus __thiscall
 hkcdConvexPenetrationUtil::calculatePenetrationDepth
-          (hkcdConvexPenetrationUtil *this,GetClosestPointOutput *param_1)
+          (hkcdConvexPenetrationUtil *this,GetClosestPointOutput *output)
 
 {
   float fVar1;
@@ -1283,7 +1291,7 @@ hkcdConvexPenetrationUtil::calculatePenetrationDepth
   local_e8 = __security_cookie ^ (ulonglong)auStackY_178;
   this_00 = (hkcdWingedEdge *)0x0;
   local_138 = STATUS_OK_PENETRATING;
-  buildTetrahedron(this,(GetClosestPointOutput *)local_130,(GetClosestPointStatus *)param_1);
+  buildTetrahedron(this,(GetClosestPointOutput *)local_130,(GetClosestPointStatus *)output);
   if (-1 < (int)local_130._0_4_) {
     phVar21 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar21 == (hkMemoryRouter *)0x0) {
@@ -1721,15 +1729,15 @@ LAB_14399e5fd:
     fVar13 = *(float *)(&(pVVar27->m_pointAinA).field_0x0 + 4);
     fVar14 = *(float *)(&(pVVar27->m_pointAinA).field_0x0 + 8);
     fVar16 = *(float *)(&(pVVar27->m_pointAinA).field_0x0 + 0xc);
-    (param_1->m_pointAinA).m_quad.m128_f32[0] =
+    (output->m_pointAinA).m_quad.m128_f32[0] =
          auVar7._0_4_ * *(float *)&(pVVar24->m_pointAinA).field_0x0 +
          auVar53._0_4_ * *(float *)&(pVVar25->m_pointAinA).field_0x0 +
          auVar39._0_4_ * *(float *)&(pVVar27->m_pointAinA).field_0x0;
-    (param_1->m_pointAinA).m_quad.m128_f32[1] =
+    (output->m_pointAinA).m_quad.m128_f32[1] =
          auVar7._4_4_ * fVar1 + auVar53._4_4_ * fVar10 + auVar39._4_4_ * fVar13;
-    (param_1->m_pointAinA).m_quad.m128_f32[2] =
+    (output->m_pointAinA).m_quad.m128_f32[2] =
          auVar7._8_4_ * fVar8 + auVar53._8_4_ * fVar11 + auVar39._8_4_ * fVar14;
-    (param_1->m_pointAinA).m_quad.m128_f32[3] =
+    (output->m_pointAinA).m_quad.m128_f32[3] =
          auVar7._12_4_ * fVar9 + auVar53._12_4_ * fVar12 + auVar39._12_4_ * fVar16;
     uVar17 = *(undefined8 *)(&(pVVar24->m_pointAinA).field_0x0 + 8);
     phVar3 = this->m_pointsAinA;
@@ -1768,8 +1776,8 @@ LAB_14399e5fd:
     _Var38._8_4_ = auVar7._8_4_ ^ (pTVar22->m_normal).m_quad.m128_u32[2];
     _Var38._12_4_ = auVar7._12_4_ ^ (pTVar22->m_normal).m_quad.m128_u32[3];
     _Var15 = (__m128)vsubps_avx(auVar65,auVar53);
-    (param_1->m_normalInA).m_quad = _Var38;
-    (param_1->m_distance).m_real = _Var15;
+    (output->m_normalInA).m_quad = _Var38;
+    (output->m_distance).m_real = _Var15;
     phVar21 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar21 == (hkMemoryRouter *)0x0) {
       phVar21 = hkMemoryRouter::s_fallbackRouter;
@@ -1793,8 +1801,8 @@ LAB_14399e5fd:
 
 void __thiscall
 hkcdConvexPenetrationUtil::convertResultToFeature
-          (hkcdConvexPenetrationUtil *this,hkcdWingedEdge *param_1,Triangle *param_2,
-          hkVector4f *param_3,GetClosestPointOutput *param_4)
+          (hkcdConvexPenetrationUtil *this,hkcdWingedEdge *polytope,Triangle *nearestTriangle,
+          hkVector4f *position,GetClosestPointOutput *output)
 
 {
   float *pfVar1;
@@ -1857,14 +1865,14 @@ hkcdConvexPenetrationUtil::convertResultToFeature
   undefined1 auVar58 [16];
   undefined1 auVar59 [64];
   
-  pVVar20 = param_2->m_edge[0].m_vertex;
-  pVVar18 = param_2->m_edge[2].m_vertex;
+  pVVar20 = nearestTriangle->m_edge[0].m_vertex;
+  pVVar18 = nearestTriangle->m_edge[2].m_vertex;
   _Var3 = (pVVar20->m_position).m_quad;
   _Var4 = (pVVar18->m_position).m_quad;
   auVar42 = vsubps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var3);
   auVar11 = vshufps_avx(auVar42,auVar42,0xc9);
-  _Var5 = param_3->m_quad;
-  pVVar21 = param_2->m_edge[1].m_vertex;
+  _Var5 = position->m_quad;
+  pVVar21 = nearestTriangle->m_edge[1].m_vertex;
   auVar23 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var5);
   auVar58._0_12_ = ZEXT812(0);
   auVar58._12_4_ = 0;
@@ -1945,9 +1953,9 @@ hkcdConvexPenetrationUtil::convertResultToFeature
   auVar11 = vcmpps_avx(auVar53,auVar58,1);
   uVar16 = vmovmskps_avx(auVar11);
   if ((uVar16 & 7) != 0) {
-    pTVar17 = param_1->m_triangles;
-    iVar19 = param_1->m_numTriangles + -1;
-    pfVar1 = &param_2->m_distanceToOrigin;
+    pTVar17 = polytope->m_triangles;
+    iVar19 = polytope->m_numTriangles + -1;
+    pfVar1 = &nearestTriangle->m_distanceToOrigin;
     auVar59 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x29]);
     if (-1 < iVar19) {
       do {
@@ -2046,7 +2054,7 @@ hkcdConvexPenetrationUtil::convertResultToFeature
             auVar11 = vsubps_avx(auVar11,auVar28);
             if (auVar59._0_4_ < auVar11._0_4_) {
               auVar59 = ZEXT1664(auVar11);
-              param_2 = pTVar17;
+              nearestTriangle = pTVar17;
             }
           }
         }
@@ -2056,9 +2064,9 @@ hkcdConvexPenetrationUtil::convertResultToFeature
       auVar58._0_12_ = ZEXT812(0);
       auVar58._12_4_ = 0;
     }
-    pVVar20 = param_2->m_edge[0].m_vertex;
-    pVVar18 = param_2->m_edge[2].m_vertex;
-    pVVar21 = param_2->m_edge[1].m_vertex;
+    pVVar20 = nearestTriangle->m_edge[0].m_vertex;
+    pVVar18 = nearestTriangle->m_edge[2].m_vertex;
+    pVVar21 = nearestTriangle->m_edge[1].m_vertex;
     _Var3 = (pVVar20->m_position).m_quad;
     _Var4 = (pVVar18->m_position).m_quad;
     _Var6 = (pVVar21->m_position).m_quad;
@@ -2151,15 +2159,15 @@ hkcdConvexPenetrationUtil::convertResultToFeature
   fVar56 = *(float *)(&(pVVar18->m_pointAinA).field_0x0 + 4);
   fVar57 = *(float *)(&(pVVar18->m_pointAinA).field_0x0 + 8);
   fVar12 = *(float *)(&(pVVar18->m_pointAinA).field_0x0 + 0xc);
-  (param_4->m_pointAinA).m_quad.m128_f32[0] =
+  (output->m_pointAinA).m_quad.m128_f32[0] =
        auVar11._0_4_ * *(float *)&(pVVar21->m_pointAinA).field_0x0 +
        auVar42._0_4_ * *(float *)&(pVVar20->m_pointAinA).field_0x0 +
        auVar51._0_4_ * *(float *)&(pVVar18->m_pointAinA).field_0x0;
-  (param_4->m_pointAinA).m_quad.m128_f32[1] =
+  (output->m_pointAinA).m_quad.m128_f32[1] =
        auVar11._4_4_ * fVar2 + auVar42._4_4_ * fVar10 + auVar51._4_4_ * fVar56;
-  (param_4->m_pointAinA).m_quad.m128_f32[2] =
+  (output->m_pointAinA).m_quad.m128_f32[2] =
        auVar11._8_4_ * fVar8 + auVar42._8_4_ * fVar54 + auVar51._8_4_ * fVar57;
-  (param_4->m_pointAinA).m_quad.m128_f32[3] =
+  (output->m_pointAinA).m_quad.m128_f32[3] =
        auVar11._12_4_ * fVar9 + auVar42._12_4_ * fVar55 + auVar51._12_4_ * fVar12;
   phVar7 = this->m_pointsAinA;
   uVar15 = *(undefined8 *)(&(pVVar20->m_pointAinA).field_0x0 + 8);
@@ -2186,23 +2194,23 @@ hkcdConvexPenetrationUtil::convertResultToFeature
   *(undefined8 *)(phVar7 + 2) = *(undefined8 *)&(pVVar18->m_pointBinX).field_0x0;
   *(undefined8 *)&phVar7[2].field_0x8 = uVar15;
   this->m_simplexSize = 3;
-  fVar2 = param_2->m_distanceToOrigin;
+  fVar2 = nearestTriangle->m_distanceToOrigin;
   auVar42._4_4_ = fVar2;
   auVar42._0_4_ = fVar2;
   auVar42._8_4_ = fVar2;
   auVar42._12_4_ = fVar2;
   auVar11 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar11 = vpshufd_avx(auVar11,0);
-  uVar16 = (param_2->m_normal).m_quad.m128_u32[1];
-  uVar13 = (param_2->m_normal).m_quad.m128_u32[2];
-  uVar14 = (param_2->m_normal).m_quad.m128_u32[3];
+  uVar16 = (nearestTriangle->m_normal).m_quad.m128_u32[1];
+  uVar13 = (nearestTriangle->m_normal).m_quad.m128_u32[2];
+  uVar14 = (nearestTriangle->m_normal).m_quad.m128_u32[3];
   _Var3 = (__m128)vsubps_avx(auVar58,auVar42);
-  (param_4->m_normalInA).m_quad.m128_u32[0] = auVar11._0_4_ ^ (param_2->m_normal).m_quad.m128_u32[0]
-  ;
-  (param_4->m_normalInA).m_quad.m128_u32[1] = auVar11._4_4_ ^ uVar16;
-  (param_4->m_normalInA).m_quad.m128_u32[2] = auVar11._8_4_ ^ uVar13;
-  (param_4->m_normalInA).m_quad.m128_u32[3] = auVar11._12_4_ ^ uVar14;
-  (param_4->m_distance).m_real = _Var3;
+  (output->m_normalInA).m_quad.m128_u32[0] =
+       auVar11._0_4_ ^ (nearestTriangle->m_normal).m_quad.m128_u32[0];
+  (output->m_normalInA).m_quad.m128_u32[1] = auVar11._4_4_ ^ uVar16;
+  (output->m_normalInA).m_quad.m128_u32[2] = auVar11._8_4_ ^ uVar13;
+  (output->m_normalInA).m_quad.m128_u32[3] = auVar11._12_4_ ^ uVar14;
+  (output->m_distance).m_real = _Var3;
   return;
 }
 

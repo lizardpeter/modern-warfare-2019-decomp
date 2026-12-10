@@ -18,11 +18,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global s_disableLogonRetry 1500d8c40 HighGlobal bool (1)
 // global s_logonStartTime register:00000000 HighGlobal int (4)
 
-void __cdecl DW_EnableLogon(int param_1)
+void __cdecl DW_EnableLogon(int controllerIndex)
 
 {
   s_disableLogonRetry = false;
-  dwResetLogonAttempts(param_1);
+  dwResetLogonAttempts(controllerIndex);
   s_logonStartTime = Sys_Milliseconds();
   return;
 }
@@ -31,7 +31,7 @@ void __cdecl DW_EnableLogon(int param_1)
 // 14199D480  DW_DisableLogon  (dw/dwframe.cpp:108)
 // global s_disableLogonRetry 1500d8c40 HighGlobal bool (1)
 
-void __cdecl DW_DisableLogon(int param_1)
+void __cdecl DW_DisableLogon(int controllerIndex)
 
 {
   s_disableLogonRetry = true;
@@ -42,10 +42,10 @@ void __cdecl DW_DisableLogon(int param_1)
 // 14199D970  DW_ResetLogon  (dw/dwframe.cpp:114)
 // global s_logonStartTime register:00000000 HighGlobal int (4)
 
-void __cdecl DW_ResetLogon(int param_1)
+void __cdecl DW_ResetLogon(int controllerIndex)
 
 {
-  dwResetLogonAttempts(param_1);
+  dwResetLogonAttempts(controllerIndex);
   s_logonStartTime = Sys_Milliseconds();
   return;
 }
@@ -65,15 +65,15 @@ int __cdecl DW_GetLogonStartTime(void)
 // global s_disableLogonRetry 1500d8c40 HighGlobal bool (1)
 // global s_logonStartTime register:00000000 HighGlobal int (4)
 
-void __cdecl DW_OnlineTransition(int param_1)
+void __cdecl DW_OnlineTransition(int controllerIndex)
 
 {
   DWOnlineStatus DVar1;
   
-  DVar1 = dwGetLogOnStatus(param_1);
+  DVar1 = dwGetLogOnStatus(controllerIndex);
   if (DVar1 != DW_LIVE_CONNECTED) {
     s_disableLogonRetry = false;
-    dwResetLogonAttempts(param_1);
+    dwResetLogonAttempts(controllerIndex);
     s_logonStartTime = Sys_Milliseconds();
     FenceManager_Frame();
     return;
@@ -86,12 +86,12 @@ void __cdecl DW_OnlineTransition(int param_1)
 // global s_disableLogonRetry 1500d8c40 HighGlobal bool (1)
 // global s_logonStartTime register:00000000 HighGlobal int (4)
 
-void __cdecl DW_FenceDependenciesUpdated(int param_1,bool param_2)
+void __cdecl DW_FenceDependenciesUpdated(int controllerIndex,bool value)
 
 {
-  if (param_2) {
+  if (value) {
     s_disableLogonRetry = false;
-    dwResetLogonAttempts(param_1);
+    dwResetLogonAttempts(controllerIndex);
     s_logonStartTime = Sys_Milliseconds();
   }
   return;
@@ -129,7 +129,7 @@ void __cdecl DW_Init(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl DW_Frame(int param_1)
+void __cdecl DW_Frame(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -176,16 +176,17 @@ void __cdecl DW_Frame(int param_1)
         Com_MapLoadErrors_PopIgnore();
       }
       s_timeSinceLastFrame = iVar3;
-      DVar4 = dwGetLogOnStatus(param_1);
+      DVar4 = dwGetLogOnStatus(controllerIndex);
       dwLogonHSM_xb3::LogonHSMUpdate
-                ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)param_1 * 0x130),s_msSinceLastCall);
+                ((dwLogonHSM_xb3 *)(&g_dwLogonHSMs + (longlong)controllerIndex * 0x130),
+                 s_msSinceLastCall);
       pDVar6 = DWServicesAccess::GetInstance();
-      DWServicesAccess::pump(pDVar6,param_1);
+      DWServicesAccess::pump(pDVar6,controllerIndex);
       pdVar1 = DVARBOOL_online_auth_skip_auth;
       if (DVar4 == DW_LIVE_DISCONNECTED) {
         if (((dw_test_disconnect == (dvar_t *)0x0) ||
             (((dw_test_disconnect->current).integer != 3 &&
-             ((dw_test_disconnect->current).integer != param_1 + 1)))) &&
+             ((dw_test_disconnect->current).integer != controllerIndex + 1)))) &&
            (s_disableLogonRetry == false)) {
           if (DVARBOOL_online_auth_skip_auth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -196,22 +197,22 @@ void __cdecl DW_Frame(int param_1)
           Dvar_CheckFrontendServerThread(DVARBOOL_online_auth_skip_auth);
           if ((pdVar1->current).enabled == false) {
             this = Online_PatchStreamer::GetInstance();
-            Online_PatchStreamer::OnDWLogonStart(this,param_1);
-            dwLogOnStart(param_1);
+            Online_PatchStreamer::OnDWLogonStart(this,controllerIndex);
+            dwLogOnStart(controllerIndex);
           }
           else {
-            dwResetLogonAttempts(param_1);
+            dwResetLogonAttempts(controllerIndex);
             s_logonStartTime = Sys_Milliseconds();
           }
         }
       }
       else if (DVar4 == DW_LIVE_CONNECTED) {
         pDVar6 = DWServicesAccess::GetInstance();
-        pDVar7 = DWServicesAccess::GetDWLobbyService(pDVar6,param_1);
+        pDVar7 = DWServicesAccess::GetDWLobbyService(pDVar6,controllerIndex);
         (**(code **)(pDVar7->_padding_ + 8))(pDVar7);
-        Live_HistoryPump(param_1);
+        Live_HistoryPump(controllerIndex);
       }
-      DVar5 = dwGetLogOnStatus(param_1);
+      DVar5 = dwGetLogOnStatus(controllerIndex);
       if (DVar5 != DVar4) {
         if (DVar5 == DW_LIVE_DISCONNECTED) {
           if (DVar4 == DW_LIVE_CONNECTING) {
@@ -224,14 +225,14 @@ void __cdecl DW_Frame(int param_1)
           }
         }
         else if (DVar5 == DW_LIVE_CONNECTED) {
-          OnlineMgr::OnSignedIn(&g_onlineMgr,param_1,SignedInToDemonWare);
-          Live_UserSignedIntoDemonware(param_1);
+          OnlineMgr::OnSignedIn(&g_onlineMgr,controllerIndex,SignedInToDemonWare);
+          Live_UserSignedIntoDemonware(controllerIndex);
           if ((dw_test_retry_disconnect != (dvar_t *)0x0) &&
              ((dw_test_retry_disconnect->current).enabled != false)) {
             pDVar6 = DWServicesAccess::GetInstance();
-            pDVar7 = DWServicesAccess::GetDWLobbyService(pDVar6,param_1);
+            pDVar7 = DWServicesAccess::GetDWLobbyService(pDVar6,controllerIndex);
             DWLobbyService::disconnect(pDVar7);
-            dwLobbyServiceCleanup(param_1);
+            dwLobbyServiceCleanup(controllerIndex);
           }
         }
       }

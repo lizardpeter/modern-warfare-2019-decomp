@@ -16,28 +16,28 @@ void __cdecl _dynamic_initializer_for__s_kbv__(void)
 /* WARNING: Enum "VirtualKey": Some values do not have unique names */
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-uchar __cdecl MapKey(VirtualKey param_1,KeyStatus *param_2)
+uchar __cdecl MapKey(VirtualKey virtualKey,KeyStatus *keyStatus)
 
 {
   uchar uVar1;
   keyNum_t kVar2;
   
-  kVar2 = s_scanCodeToKey[param_2->scanCode][param_2->isExtendedKey];
+  kVar2 = s_scanCodeToKey[keyStatus->scanCode][keyStatus->isExtendedKey];
   if (((byte)clientUIActives[0].keyCatchers & 1) == 0) {
     return kVar2;
   }
-  if (9 < param_1 - NumberPad0) {
-    if (param_1 == Decimal) {
+  if (9 < virtualKey - NumberPad0) {
+    if (virtualKey == Decimal) {
       kVar2 = K_PERIOD;
     }
     return kVar2;
   }
-  if (0xff < param_1 - Number0) {
+  if (0xff < virtualKey - Number0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  uVar1 = (uchar)(param_1 - Number0);
+  uVar1 = (uchar)(virtualKey - Number0);
   if (9 < (byte)(uVar1 - 0x30)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_keyboard.cpp",0xc6,
@@ -50,10 +50,10 @@ uchar __cdecl MapKey(VirtualKey param_1,KeyStatus *param_2)
 
 // 1419E0800  Xb3_Keyboard_IsLayoutDependentKey  (xb3/xb3_keyboard.cpp:230)
 
-bool __cdecl Xb3_Keyboard_IsLayoutDependentKey(int param_1)
+bool __cdecl Xb3_Keyboard_IsLayoutDependentKey(int keynum)
 
 {
-  switch(param_1) {
+  switch(keynum) {
   case 0x27:
   case 0x2c:
   case 0x2d:
@@ -83,23 +83,23 @@ bool __cdecl Xb3_Keyboard_IsLayoutDependentKey(int param_1)
 
 // 1419DF570  Xb3_Keyboard_GetKnownKeyNameFromVirtualKey  (xb3/xb3_keyboard.cpp:260)
 
-char * __cdecl Xb3_Keyboard_GetKnownKeyNameFromVirtualKey(uint param_1)
+char * __cdecl Xb3_Keyboard_GetKnownKeyNameFromVirtualKey(uint virtualKey)
 
 {
   char *pcVar1;
   
-  if (param_1 - 0x41 < 0x1a) {
+  if (virtualKey - 0x41 < 0x1a) {
     pcVar1 = va("%c");
     return pcVar1;
   }
-  if (param_1 == 0xbb) {
+  if (virtualKey == 0xbb) {
     return "+";
   }
-  if (param_1 == 0xbc) {
+  if (virtualKey == 0xbc) {
     return ",";
   }
-  if (param_1 != 0xbd) {
-    if (param_1 != 0xbe) {
+  if (virtualKey != 0xbd) {
+    if (virtualKey != 0xbe) {
       return (char *)0x0;
     }
     return ".";
@@ -112,7 +112,7 @@ char * __cdecl Xb3_Keyboard_GetKnownKeyNameFromVirtualKey(uint param_1)
 // global s_xb3KeyboardForcedNation 150a68c78 HighGlobal long (4)
 // global g_defaultLanguage 14f7bc598 HighGlobal int (4)
 
-char * __cdecl Xb3_Keyboard_GetLayoutDependentKeyName(int param_1)
+char * __cdecl Xb3_Keyboard_GetLayoutDependentKeyName(int keyNum)
 
 {
   long lVar1;
@@ -127,7 +127,7 @@ char * __cdecl Xb3_Keyboard_GetLayoutDependentKeyName(int param_1)
   case 0x2e:
   case 0x33:
   case 0xa6:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
       return "{";
     case 0x2d:
@@ -154,7 +154,7 @@ switchD_1419df8ca_caseD_60:
     break;
   case 0xe:
   case 0x5e:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
 switchD_1419df7d0_caseD_27:
       return s__;
@@ -185,7 +185,7 @@ switchD_1419df9ae_caseD_3d:
     }
     break;
   case 0x15:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
 switchD_1419df827_caseD_5c:
       return s__;
@@ -226,7 +226,7 @@ switchD_1419df736_caseD_60:
     }
     break;
   case 0x20:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
 switchD_1419df920_caseD_5c:
       return "~";
@@ -251,7 +251,7 @@ switchD_1419dfa7d_caseD_2e:
     break;
   case 0x27:
     if (g_defaultLanguage == 2) {
-      switch(param_1) {
+      switch(keyNum) {
       case 0x27:
         goto switchD_1419dfb08_caseD_60;
       case 0x2f:
@@ -270,7 +270,7 @@ switchD_1419dfa7d_caseD_2e:
     }
     break;
   case 0x3d:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
 switchD_1419df8ca_caseD_3b:
       return s__;
@@ -297,13 +297,13 @@ switchD_1419df9ae_caseD_5d:
     break;
   case 0x44:
   case 0xf2:
-    if (param_1 == 0x2f) goto switchD_1419dfb08_caseD_2f;
-    if (param_1 == 0x3c) goto switchD_1419dfb08_caseD_5c;
-    if (param_1 == 0x5c) goto switchD_1419df6d8_caseD_5c;
+    if (keyNum == 0x2f) goto switchD_1419dfb08_caseD_2f;
+    if (keyNum == 0x3c) goto switchD_1419dfb08_caseD_5c;
+    if (keyNum == 0x5c) goto switchD_1419df6d8_caseD_5c;
     break;
   case 0x4d:
   case 0xdd:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
       goto switchD_1419df7d0_caseD_27;
     case 0x2d:
@@ -326,7 +326,7 @@ switchD_1419df9ae_caseD_60:
     }
     break;
   case 0x54:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
       goto switchD_1419df827_caseD_5c;
     case 0x2c:
@@ -363,7 +363,7 @@ switchD_1419dfa7d_caseD_2d:
     }
     break;
   case 0x76:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
 switchD_1419df827_caseD_27:
       return s__;
@@ -387,7 +387,7 @@ switchD_1419df827_caseD_5b:
     }
     break;
   case 0x7a:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
       goto switchD_1419df870_caseD_27;
     case 0x3d:
@@ -408,7 +408,7 @@ switchD_1419df827_caseD_5b:
     }
     break;
   case 0xb1:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
       goto switchD_1419df8ca_caseD_27;
     case 0x2d:
@@ -430,7 +430,7 @@ switchD_1419df827_caseD_5b:
     }
     break;
   case 0xc1:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
 switchD_1419df95c_caseD_60:
       return s__;
@@ -454,7 +454,7 @@ switchD_1419df920_caseD_3d:
     }
     break;
   case 0xd9:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
       goto switchD_1419df7d0_caseD_3d;
     case 0x2d:
@@ -476,25 +476,25 @@ switchD_1419df920_caseD_3d:
     }
     break;
   case 0xdf:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x2d:
       goto switchD_1419dfb08_caseD_27;
     default:
       if (g_defaultLanguage == 2) {
-        if (param_1 == 0x27) goto switchD_1419df827_caseD_27;
-        if (param_1 == 0x3b) {
+        if (keyNum == 0x27) goto switchD_1419df827_caseD_27;
+        if (keyNum == 0x3b) {
           return s__;
         }
-        if (param_1 == 0x5b) goto switchD_1419df827_caseD_5b;
+        if (keyNum == 0x5b) goto switchD_1419df827_caseD_5b;
       }
       else {
-        if (param_1 == 0x27) {
+        if (keyNum == 0x27) {
           return s__;
         }
-        if (param_1 == 0x3b) {
+        if (keyNum == 0x3b) {
           return s__;
         }
-        if (param_1 == 0x5b) {
+        if (keyNum == 0x5b) {
           return s__;
         }
       }
@@ -516,7 +516,7 @@ switchD_1419df920_caseD_3d:
     }
     break;
   case 0xeb:
-    switch(param_1) {
+    switch(keyNum) {
     case 0x27:
       return s__;
     case 0x2c:
@@ -541,7 +541,7 @@ switchD_1419df920_caseD_3d:
       return "\"";
     }
   }
-  switch(param_1) {
+  switch(keyNum) {
   case 0x27:
     goto switchD_1419dfb08_caseD_27;
   default:
@@ -608,7 +608,7 @@ switchD_1419dfb08_caseD_7a:
 /* WARNING: Enum "VirtualKey": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uchar __cdecl IN_KeyDownEvent(int param_1,uint param_2,KeyStatus *param_3)
+uchar __cdecl IN_KeyDownEvent(int sysMsgTime,uint virtualKey,KeyStatus *keyStatus)
 
 {
   char cVar1;
@@ -616,42 +616,42 @@ uchar __cdecl IN_KeyDownEvent(int param_1,uint param_2,KeyStatus *param_3)
   byte bVar3;
   bool bVar4;
   short sVar5;
-  int iVar6;
+  int controllerIndex;
+  char *pcVar6;
   char *pcVar7;
-  char *pcVar8;
-  longlong lVar9;
-  uint uVar10;
+  longlong lVar8;
+  uint keynum;
   
-  bVar3 = MapKey(param_2,param_3);
-  uVar10 = (uint)bVar3;
+  bVar3 = MapKey(virtualKey,keyStatus);
+  keynum = (uint)bVar3;
   if (bVar3 == 0) {
     return bVar3;
   }
-  iVar6 = Xb3_Input_GetKeyboardController();
-  bVar4 = CL_Mgr_IsControllerMappedToClient(iVar6,(LocalClientNum_t *)0x0);
+  controllerIndex = Xb3_Input_GetKeyboardController();
+  bVar4 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
   if (!bVar4) {
     return bVar3;
   }
-  if ((s_xb3KeyboardForcedNation == 0) && (bVar4 = Xb3_Keyboard_IsLayoutDependentKey(uVar10), bVar4)
+  if ((s_xb3KeyboardForcedNation == 0) && (bVar4 = Xb3_Keyboard_IsLayoutDependentKey(keynum), bVar4)
      ) {
-    pcVar7 = Xb3_Keyboard_GetKnownKeyNameFromVirtualKey(param_2);
-    if ((pcVar7 != (char *)0x0) &&
-       (pcVar8 = Xb3_Keyboard_GetLayoutDependentKeyName(uVar10), pcVar8 != (char *)0x0)) {
-      lVar9 = (longlong)pcVar8 - (longlong)pcVar7;
+    pcVar6 = Xb3_Keyboard_GetKnownKeyNameFromVirtualKey(virtualKey);
+    if ((pcVar6 != (char *)0x0) &&
+       (pcVar7 = Xb3_Keyboard_GetLayoutDependentKeyName(keynum), pcVar7 != (char *)0x0)) {
+      lVar8 = (longlong)pcVar7 - (longlong)pcVar6;
       do {
-        cVar1 = *pcVar7;
-        cVar2 = pcVar7[lVar9];
+        cVar1 = *pcVar6;
+        cVar2 = pcVar6[lVar8];
         if (cVar1 != cVar2) break;
-        pcVar7 = pcVar7 + 1;
+        pcVar6 = pcVar6 + 1;
       } while (cVar2 != '\0');
       if (cVar1 != cVar2) {
         s_xb3KeyboardLayoutUnknown = true;
       }
     }
-    s_xb3KeynumToVirtualKey[bVar3] = param_2;
+    s_xb3KeynumToVirtualKey[bVar3] = virtualKey;
   }
-  sVar5 = truncate_cast<short,unsigned_int>(param_2);
-  Sys_QueEvent(param_1,SE_KEY,uVar10,(int)sVar5 << 0x10 | 1,iVar6,0,(void *)0x0);
+  sVar5 = truncate_cast<short,unsigned_int>(virtualKey);
+  Sys_QueEvent(sysMsgTime,SE_KEY,keynum,(int)sVar5 << 0x10 | 1,controllerIndex,0,(void *)0x0);
   return bVar3;
 }
 
@@ -661,21 +661,21 @@ uchar __cdecl IN_KeyDownEvent(int param_1,uint param_2,KeyStatus *param_3)
 /* WARNING: Enum "VirtualKey": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uchar __cdecl IN_KeyUpEvent(int param_1,uint param_2,KeyStatus *param_3)
+uchar __cdecl IN_KeyUpEvent(int sysMsgTime,uint virtualKey,KeyStatus *keyStatus)
 
 {
   byte bVar1;
   bool bVar2;
   short sVar3;
-  int iVar4;
+  int controllerIndex;
   
-  bVar1 = MapKey(param_2,param_3);
+  bVar1 = MapKey(virtualKey,keyStatus);
   if (bVar1 != 0) {
-    iVar4 = Xb3_Input_GetKeyboardController();
-    bVar2 = CL_Mgr_IsControllerMappedToClient(iVar4,(LocalClientNum_t *)0x0);
+    controllerIndex = Xb3_Input_GetKeyboardController();
+    bVar2 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
     if (bVar2) {
-      sVar3 = truncate_cast<short,unsigned_int>(param_2);
-      Sys_QueEvent(param_1,SE_KEY,(uint)bVar1,(int)sVar3 << 0x10,iVar4,0,(void *)0x0);
+      sVar3 = truncate_cast<short,unsigned_int>(virtualKey);
+      Sys_QueEvent(sysMsgTime,SE_KEY,(uint)bVar1,(int)sVar3 << 0x10,controllerIndex,0,(void *)0x0);
     }
     return bVar1;
   }
@@ -688,20 +688,20 @@ uchar __cdecl IN_KeyUpEvent(int param_1,uint param_2,KeyStatus *param_3)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl IN_CharacterReceivedEvent(int param_1,int param_2)
+void __cdecl IN_CharacterReceivedEvent(int sysMsgTime,int characterCode)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
   if (s_devchatpadShortcutCaptured) {
     s_devchatpadShortcutCaptured = false;
     return;
   }
-  iVar2 = Xb3_Input_GetKeyboardController();
-  bVar1 = CL_Mgr_IsControllerMappedToClient(iVar2,(LocalClientNum_t *)0x0);
+  controllerIndex = Xb3_Input_GetKeyboardController();
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0);
   if (bVar1) {
-    Sys_QueEvent(param_1,SE_CHAR,param_2,iVar2,0,0,(void *)0x0);
+    Sys_QueEvent(sysMsgTime,SE_CHAR,characterCode,controllerIndex,0,0,(void *)0x0);
   }
   return;
 }
@@ -717,8 +717,8 @@ void __cdecl IN_StartupKeyboard(void)
 
 {
   KeyboardCapabilities *pKVar1;
-  int iVar2;
-  KeyboardCapabilities *pKVar3;
+  int __hrArg;
+  KeyboardCapabilities *pKVar2;
   KeyboardCapabilities *local_res8 [4];
   
   Dvar_BeginPermanentRegistration();
@@ -726,27 +726,27 @@ void __cdecl IN_StartupKeyboard(void)
        Dvar_RegisterBool("NONPNQOTKL",true,2,
                          "Support legacy chatpad keyboard shortcuts for the console");
   local_res8[0] = (KeyboardCapabilities *)0x0;
-  pKVar3 = Windows::Devices::Input::KeyboardCapabilities::KeyboardCapabilities
+  pKVar2 = Windows::Devices::Input::KeyboardCapabilities::KeyboardCapabilities
                      ((KeyboardCapabilities *)0x0);
   pKVar1 = s_kbv.kbCaps;
-  local_res8[0] = pKVar3;
-  if (pKVar3 != s_kbv.kbCaps) {
-    if (pKVar3 != (KeyboardCapabilities *)0x0) {
-      (**(code **)(*(longlong *)pKVar3 + 8))(pKVar3);
+  local_res8[0] = pKVar2;
+  if (pKVar2 != s_kbv.kbCaps) {
+    if (pKVar2 != (KeyboardCapabilities *)0x0) {
+      (**(code **)(*(longlong *)pKVar2 + 8))(pKVar2);
     }
-    pKVar1 = pKVar3;
+    pKVar1 = pKVar2;
     if (s_kbv.kbCaps != (KeyboardCapabilities *)0x0) {
       (**(code **)(*(longlong *)s_kbv.kbCaps + 0x10))();
     }
   }
   s_kbv.kbCaps = pKVar1;
-  if (pKVar3 != (KeyboardCapabilities *)0x0) {
-    (**(code **)(*(longlong *)pKVar3 + 0x10))(pKVar3);
+  if (pKVar2 != (KeyboardCapabilities *)0x0) {
+    (**(code **)(*(longlong *)pKVar2 + 0x10))(pKVar2);
   }
-  iVar2 = (**(code **)(*(longlong *)s_kbv.kbCaps + 0x30))(s_kbv.kbCaps,local_res8);
-  if (iVar2 < 0) {
+  __hrArg = (**(code **)(*(longlong *)s_kbv.kbCaps + 0x30))(s_kbv.kbCaps,local_res8);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   s_kbv.kbConnected = (int)local_res8[0] != 0;
   s_kbv.kbConnectedLastFrameNumber = 0;
@@ -759,64 +759,64 @@ void __cdecl IN_StartupKeyboard(void)
 // global in_devchatpad_shortcuts 150a688e0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 150a688e0 40 1
 
-bool __cdecl IN_DevchatpadHandleShortcutKeycodes(int param_1,uint param_2,KeyStatus *param_3)
+bool __cdecl IN_DevchatpadHandleShortcutKeycodes(int sysMsgTime,uint keyCode,KeyStatus *keyStatus)
 
 {
   int iVar1;
   
   if ((((in_devchatpad_shortcuts != (dvar_t *)0x0) &&
-       ((in_devchatpad_shortcuts->current).enabled != false)) && (param_3->scanCode == '8')) &&
-     (param_2 < 0xffff)) {
-    switch(param_2) {
+       ((in_devchatpad_shortcuts->current).enabled != false)) && (keyStatus->scanCode == '8')) &&
+     (keyCode < 0xffff)) {
+    switch(keyCode) {
     case 0xa1:
       iVar1 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
-      Sys_QueEvent(param_1,SE_KEY,0x60,1,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x60,0,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_CHAR,0x60,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x60,1,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x60,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_CHAR,0x60,0,iVar1,0,(void *)0x0);
       return true;
     case 0xbf:
       iVar1 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
-      Sys_QueEvent(param_1,SE_KEY,0x8c,1,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x60,1,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x60,0,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_CHAR,0x60,0,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x8c,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x8c,1,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x60,1,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x60,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_CHAR,0x60,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x8c,0,iVar1,0,(void *)0x0);
       Com_Printf_NoFilter(
                          "XBox One Messenger Kit Chatpad Help:\nORANGE+. (upside down questionmark) - This help (and toggle console output window)\nORANGE+Q - Toggle console\nORANGE+A - Toggle console output window\nORANGE+W - Up\nORANGE+S - Down\nORANGE+E - PageUp\nORANGE+D - PageDown\nORANGE+Z - Tab\n\n"
                          );
       return true;
     case 0xdf:
       iVar1 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
-      Sys_QueEvent(param_1,SE_KEY,0x85,1,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x85,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x85,1,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x85,0,iVar1,0,(void *)0x0);
       return true;
     case 0xe1:
       iVar1 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
-      Sys_QueEvent(param_1,SE_KEY,0x8c,1,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x60,1,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x60,0,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_CHAR,0x7e,0,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x8c,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x8c,1,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x60,1,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x60,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_CHAR,0x7e,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x8c,0,iVar1,0,(void *)0x0);
       return true;
     case 0xe5:
       iVar1 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
-      Sys_QueEvent(param_1,SE_KEY,0x84,1,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x84,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x84,1,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x84,0,iVar1,0,(void *)0x0);
       return true;
     case 0xe6:
       iVar1 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
-      Sys_QueEvent(param_1,SE_KEY,9,1,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,9,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,9,1,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,9,0,iVar1,0,(void *)0x0);
       return true;
     case 0xe9:
       iVar1 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
-      Sys_QueEvent(param_1,SE_KEY,0x97,1,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x97,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x97,1,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x97,0,iVar1,0,(void *)0x0);
       return true;
     case 0xf0:
       iVar1 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
-      Sys_QueEvent(param_1,SE_KEY,0x96,1,iVar1,0,(void *)0x0);
-      Sys_QueEvent(param_1,SE_KEY,0x96,0,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x96,1,iVar1,0,(void *)0x0);
+      Sys_QueEvent(sysMsgTime,SE_KEY,0x96,0,iVar1,0,(void *)0x0);
       return true;
     }
   }
@@ -827,10 +827,10 @@ bool __cdecl IN_DevchatpadHandleShortcutKeycodes(int param_1,uint param_2,KeySta
 // 1419DE700  IN_DevchatpadCharacterReceivedEvent  (xb3/xb3_keyboard.cpp:837)
 // global s_devchatpadShortcutCaptured register:00000000 HighGlobal bool (1)
 
-bool __cdecl IN_DevchatpadCharacterReceivedEvent(int param_1,uint param_2,KeyStatus *param_3)
+bool __cdecl IN_DevchatpadCharacterReceivedEvent(int sysMsgTime,uint keyCode,KeyStatus *keyStatus)
 
 {
-  s_devchatpadShortcutCaptured = IN_DevchatpadHandleShortcutKeycodes(param_1,param_2,param_3);
+  s_devchatpadShortcutCaptured = IN_DevchatpadHandleShortcutKeycodes(sysMsgTime,keyCode,keyStatus);
   return s_devchatpadShortcutCaptured;
 }
 
@@ -841,14 +841,14 @@ bool __cdecl IN_DevchatpadCharacterReceivedEvent(int param_1,uint param_2,KeySta
 // global s_kbv 150a688f0 HighGlobal KeyboardCapabilities * (8)
 // global s_kbv 150a688e8 HighGlobal bool (1)
 
-bool __cdecl IN_IsKeyboardConnected(int param_1)
+bool __cdecl IN_IsKeyboardConnected(int controllerIndex)
 
 {
   int iVar1;
   int local_res8 [8];
   
   iVar1 = Xb3_Input_GetKeyboardController();
-  if (param_1 != iVar1) {
+  if (controllerIndex != iVar1) {
     return false;
   }
   if (s_kbv.kbConnectedLastFrameNumber != com_frameNumber) {
@@ -868,7 +868,7 @@ bool __cdecl IN_IsKeyboardConnected(int param_1)
 // 1419DED20  IN_GetLocalizedKeyName  (xb3/xb3_keyboard.cpp:864)
 // global s_xb3KeyboardLayoutUnknown 150a688f9 HighGlobal bool (1)
 
-char * __cdecl IN_GetLocalizedKeyName(int param_1,int param_2,char *param_3)
+char * __cdecl IN_GetLocalizedKeyName(int controllerIndex,int keynum,char *keynameLocRef)
 
 {
   uint uVar1;
@@ -876,11 +876,11 @@ char * __cdecl IN_GetLocalizedKeyName(int param_1,int param_2,char *param_3)
   char *pcVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)param_2;
-  bVar2 = Xb3_Keyboard_IsLayoutDependentKey(param_2);
+  lVar4 = (longlong)keynum;
+  bVar2 = Xb3_Keyboard_IsLayoutDependentKey(keynum);
   if (!bVar2) {
-    if ((param_3 == (char *)0x0) ||
-       (pcVar3 = SEH_StringEd_GetString(param_3), pcVar3 == (char *)0x0)) {
+    if ((keynameLocRef == (char *)0x0) ||
+       (pcVar3 = SEH_StringEd_GetString(keynameLocRef), pcVar3 == (char *)0x0)) {
       pcVar3 = (char *)0x0;
     }
     return pcVar3;
@@ -942,9 +942,9 @@ Windows::Devices::Input::KeyboardCapabilities::KeyboardCapabilities(KeyboardCapa
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  KeyboardCapabilities *pKVar4;
+  long __hrArg;
+  int iVar2;
+  KeyboardCapabilities *pKVar3;
   longlong *local_res10;
   longlong *local_res18;
   KeyboardCapabilities *local_res20;
@@ -962,16 +962,16 @@ Windows::Devices::Input::KeyboardCapabilities::KeyboardCapabilities(KeyboardCapa
   local_30.__j = '\0';
   local_30.__k = 'F';
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Devices.Input.KeyboardCapabilities",&local_30,&local_res18);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Devices.Input.KeyboardCapabilities",&local_30,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  iVar2 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
   plVar1 = local_res10;
-  if (-1 < iVar3) {
+  if (-1 < iVar2) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 8))();
     }
@@ -979,31 +979,31 @@ Windows::Devices::Input::KeyboardCapabilities::KeyboardCapabilities(KeyboardCapa
       (**(code **)(*local_res10 + 0x10))();
     }
     local_res20 = (KeyboardCapabilities *)0x0;
-    pKVar4 = (KeyboardCapabilities *)0x0;
+    pKVar3 = (KeyboardCapabilities *)0x0;
     if ((plVar1 != (longlong *)0x0) &&
-       (iVar3 = (**(code **)*plVar1)
+       (iVar2 = (**(code **)*plVar1)
                           (plVar1,&__uuidof__AVKeyboardCapabilities_Input_Devices_Windows__,
-                           &local_res20), iVar3 == 0)) {
-      pKVar4 = local_res20;
+                           &local_res20), iVar2 == 0)) {
+      pKVar3 = local_res20;
     }
-    if (pKVar4 != (KeyboardCapabilities *)0x0) {
-      (**(code **)(*(longlong *)pKVar4 + 8))(pKVar4);
-      (**(code **)(*(longlong *)pKVar4 + 0x10))(pKVar4);
+    if (pKVar3 != (KeyboardCapabilities *)0x0) {
+      (**(code **)(*(longlong *)pKVar3 + 8))(pKVar3);
+      (**(code **)(*(longlong *)pKVar3 + 0x10))(pKVar3);
     }
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    if (pKVar4 != (KeyboardCapabilities *)0x0) {
-      (**(code **)(*(longlong *)pKVar4 + 8))(pKVar4);
-      (**(code **)(*(longlong *)pKVar4 + 0x10))(pKVar4);
+    if (pKVar3 != (KeyboardCapabilities *)0x0) {
+      (**(code **)(*(longlong *)pKVar3 + 8))(pKVar3);
+      (**(code **)(*(longlong *)pKVar3 + 0x10))(pKVar3);
     }
     if (local_res18 != (longlong *)0x0) {
       (**(code **)(*local_res18 + 0x10))();
     }
-    return pKVar4;
+    return pKVar3;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(iVar2);
 }
 
 
@@ -1012,15 +1012,15 @@ Windows::Devices::Input::KeyboardCapabilities::KeyboardCapabilities(KeyboardCapa
 int __thiscall Windows::Devices::Input::IKeyboardCapabilities::KeyboardPresent::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   int local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

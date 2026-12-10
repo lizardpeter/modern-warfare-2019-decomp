@@ -64,25 +64,25 @@ void __cdecl CL_InputSP_NightVisionUp(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_InputSP_AdjustViewanglesForKeyboard(LocalClientNum_t param_1)
+void __cdecl CL_InputSP_AdjustViewanglesForKeyboard(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  ClActiveClientSP *pCVar3;
-  longlong lVar4;
-  vec3_t *pvVar5;
+  ClActiveClientSP *activeClient;
+  longlong lVar3;
+  vec3_t *pvVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
   vec3_t local_60 [6];
   
-  pCVar3 = ClActiveClientSP::GetClientSP(param_1);
+  activeClient = ClActiveClientSP::GetClientSP(localClientNum);
   iVar2 = cls.frametime;
   pdVar1 = DVARFLT_cl_anglespeedkey;
-  if (g_playersKb[(int)param_1][9].active == false) {
-    fVar9 = (float)cls.frametime * 0.001;
+  if (g_playersKb[(int)localClientNum][9].active == false) {
+    fVar8 = (float)cls.frametime * 0.001;
   }
   else {
     if (DVARFLT_cl_anglespeedkey == (dvar_t *)0x0) {
@@ -91,31 +91,31 @@ void __cdecl CL_InputSP_AdjustViewanglesForKeyboard(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cl_anglespeedkey);
-    fVar9 = (float)iVar2 * 0.001 * (pdVar1->current).value;
+    fVar8 = (float)iVar2 * 0.001 * (pdVar1->current).value;
   }
-  ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar3,local_60);
+  ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,local_60);
   pdVar1 = DVARFLT_cl_yawspeed;
-  if (g_playersKb[(int)param_1][8].active == false) {
+  if (g_playersKb[(int)localClientNum][8].active == false) {
     if (DVARFLT_cl_yawspeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cl_yawspeed);
-    fVar8 = (pdVar1->current).value;
-    fVar6 = CL_Input_KeyState(g_playersKb[(int)param_1] + 1);
+    fVar7 = (pdVar1->current).value;
+    fVar5 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 1);
     pdVar1 = DVARFLT_cl_yawspeed;
-    fVar8 = (float)local_60[0]._4_4_ - fVar6 * fVar9 * fVar8;
-    local_60[0]._4_4_ = fVar8;
+    fVar7 = (float)local_60[0]._4_4_ - fVar5 * fVar8 * fVar7;
+    local_60[0]._4_4_ = fVar7;
     if (DVARFLT_cl_yawspeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cl_yawspeed);
-    fVar6 = (pdVar1->current).value;
-    fVar7 = CL_Input_KeyState(g_playersKb[(int)param_1]);
-    local_60[0]._4_4_ = fVar8 + fVar7 * fVar9 * fVar6;
+    fVar5 = (pdVar1->current).value;
+    fVar6 = CL_Input_KeyState(g_playersKb[(int)localClientNum]);
+    local_60[0]._4_4_ = fVar7 + fVar6 * fVar8 * fVar5;
   }
   pdVar1 = DVARFLT_cl_pitchspeed;
   if (DVARFLT_cl_pitchspeed == (dvar_t *)0x0) {
@@ -124,25 +124,25 @@ void __cdecl CL_InputSP_AdjustViewanglesForKeyboard(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cl_pitchspeed);
-  fVar8 = (pdVar1->current).value;
-  fVar6 = CL_Input_KeyState(g_playersKb[(int)param_1] + 4);
+  fVar7 = (pdVar1->current).value;
+  fVar5 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 4);
   pdVar1 = DVARFLT_cl_pitchspeed;
-  fVar8 = (float)local_60[0]._0_4_ - fVar6 * fVar9 * fVar8;
-  local_60[0]._0_4_ = fVar8;
+  fVar7 = (float)local_60[0]._0_4_ - fVar5 * fVar8 * fVar7;
+  local_60[0]._0_4_ = fVar7;
   if (DVARFLT_cl_pitchspeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cl_pitchspeed);
-  fVar6 = (pdVar1->current).value;
-  fVar7 = CL_Input_KeyState(g_playersKb[(int)param_1] + 5);
-  local_60[0]._0_4_ = fVar8 + fVar7 * fVar9 * fVar6;
-  ClActiveClient_SetCLViewangles((ClActiveClient *)pCVar3,local_60);
-  pvVar5 = local_60;
-  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-    *(undefined1 *)pvVar5 = 0;
-    pvVar5 = (vec3_t *)((longlong)&(pvVar5->_s_1).x + 1);
+  fVar5 = (pdVar1->current).value;
+  fVar6 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 5);
+  local_60[0]._0_4_ = fVar7 + fVar6 * fVar8 * fVar5;
+  ClActiveClient_SetCLViewangles((ClActiveClient *)activeClient,local_60);
+  pvVar4 = local_60;
+  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+    *(undefined1 *)pvVar4 = 0;
+    pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
   }
   return;
 }
@@ -177,28 +177,28 @@ void __cdecl CL_InputSP_AdjustViewanglesForKeyboard(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CL_InputSP_IgnoreStance(LocalClientNum_t param_1)
+int __cdecl CL_InputSP_IgnoreStance(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  short sVar2;
-  bool bVar3;
-  int iVar4;
-  ClActiveClientSP *pCVar5;
-  cg_t *pcVar6;
+  playerState_s *ps;
+  short sVar1;
+  bool bVar2;
+  int iVar3;
+  ClActiveClientSP *pCVar4;
+  cg_t *pcVar5;
   
-  pCVar5 = ClActiveClientSP::GetClientSP(param_1);
-  ppVar1 = &pCVar5->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  pCVar4 = ClActiveClientSP::GetClientSP(localClientNum);
+  ps = &pCVar4->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x9fb,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(pCVar5->ps).pm_flags,GameModeFlagValues::ms_spValue,0x3a);
-  if (bVar3) {
-    bVar3 = Com_GameMode_SupportsFeature(PLAYER_SWIMMING);
-    if (!bVar3) {
+  bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&(pCVar4->ps).pm_flags,GameModeFlagValues::ms_spValue,0x3a);
+  if (bVar2) {
+    bVar2 = Com_GameMode_SupportsFeature(PLAYER_SWIMMING);
+    if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x9ff,
                          ASSERT_TYPE_ASSERT,
@@ -207,44 +207,44 @@ int __cdecl CL_InputSP_IgnoreStance(LocalClientNum_t param_1)
     }
   }
   else {
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa2d,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&(pCVar5->ps).pm_flags,ACTIVE,0x2a);
-    if ((bVar3) && ((sVar2 = (pCVar5->ps).groundRefEnt, sVar2 == 0x7ff || (sVar2 == 0)))) {
-      bVar3 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
-      if (!bVar3) {
+    bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&(pCVar4->ps).pm_flags,ACTIVE,0x2a);
+    if ((bVar2) && ((sVar1 = (pCVar4->ps).groundRefEnt, sVar1 == 0x7ff || (sVar1 == 0)))) {
+      bVar2 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
+      if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa0f,
                            ASSERT_TYPE_ASSERT,
                            "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_ZEROG ))",
                            "%s");
       }
-      bVar3 = BG_IsPlayerZeroGWalking(ppVar1);
-      if (!bVar3) {
+      bVar2 = BG_IsPlayerZeroGWalking(ps);
+      if (!bVar2) {
         return 1;
       }
     }
-    bVar3 = BG_ContextMount_IsActive(ppVar1);
-    if (!bVar3) {
-      pcVar6 = CG_GetLocalClientGlobals(param_1);
-      if (pcVar6 == (cg_t *)0xfffffffffffffff8) {
+    bVar2 = BG_ContextMount_IsActive(ps);
+    if (!bVar2) {
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+      if (pcVar5 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x979,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&(pcVar6->predictedPlayerState).otherFlags,ACTIVE,0x20);
-      if ((!bVar3) &&
-         (((bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                    ::TestFlagInternal(&(pCVar5->ps).eFlags,ACTIVE,0xb), !bVar3 ||
-           ((pCVar5->ps).vehicleType != VEH_HELICOPTER)) ||
-          (iVar4 = Dvar_GetInt_Internal_DebugName
+      bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal(&(pcVar5->predictedPlayerState).otherFlags,ACTIVE,0x20);
+      if ((!bVar2) &&
+         (((bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                    ::TestFlagInternal(&(pCVar4->ps).eFlags,ACTIVE,0xb), !bVar2 ||
+           ((pCVar4->ps).vehicleType != VEH_HELICOPTER)) ||
+          (iVar3 = Dvar_GetInt_Internal_DebugName
                              (DVARINT_vehHelicopterControlsAltitude,"vehHelicopterControlsAltitude")
-          , iVar4 != 3)))) {
+          , iVar3 != 3)))) {
         return 0;
       }
     }
@@ -258,7 +258,7 @@ int __cdecl CL_InputSP_IgnoreStance(LocalClientNum_t param_1)
 
 bool __thiscall
 GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-TestFlagStrict(void *this,POtherFlagsSP param_1)
+TestFlagStrict(void *this,POtherFlagsSP index)
 
 {
   bool bVar1;
@@ -269,7 +269,7 @@ TestFlagStrict(void *this,POtherFlagsSP param_1)
                        ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                        "%s\n\tThis function must be used in a SP-only context");
   }
-  bVar1 = TestFlagInternal(this,ACTIVE,param_1);
+  bVar1 = TestFlagInternal(this,ACTIVE,index);
   return bVar1;
 }
 
@@ -286,30 +286,31 @@ TestFlagStrict(void *this,POtherFlagsSP param_1)
 
 int __cdecl
 CL_InputSP_UpdateSpringCam
-          (LocalClientNum_t param_1,usercmd_s *param_2,float param_3,float *param_4,float *param_5)
+          (LocalClientNum_t localClientNum,usercmd_s *cmd,float frametime_base,float *pitch,
+          float *yaw)
 
 {
-  playerState_s *ppVar1;
-  int iVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  ClActiveClientSP *pCVar6;
-  float *pfVar7;
-  longlong lVar8;
-  vec2_t *pvVar9;
-  uint uVar10;
-  vec3_t *pvVar11;
-  longlong lVar12;
+  playerState_s *ps;
+  int iVar1;
+  float fVar2;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  ClActiveClientSP *activeClient;
+  float *pfVar5;
+  longlong lVar6;
+  vec2_t *pvVar7;
+  uint idx;
+  vec3_t *pvVar8;
+  longlong lVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
+  uint uVar14;
+  float max;
+  undefined1 auVar15 [64];
   float fVar16;
-  uint uVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
-  float fVar20;
-  float fVar21;
+  float fVar17;
   undefined1 auStackY_148 [32];
   vec3_t local_108;
   undefined8 local_f8;
@@ -318,138 +319,140 @@ CL_InputSP_UpdateSpringCam
   
   local_f8 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_148;
-  bVar5 = Com_GameMode_SupportsFeature(VIEW_SPRING_CAM);
-  if (!bVar5) {
+  bVar4 = Com_GameMode_SupportsFeature(VIEW_SPRING_CAM);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_SPRING_CAM ))",
                        "%s");
   }
-  pCVar6 = ClActiveClientSP::GetClientSP(param_1);
-  ppVar1 = &pCVar6->ps;
-  if ((pCVar6->ps).pm_type == 3) {
+  activeClient = ClActiveClientSP::GetClientSP(localClientNum);
+  ps = &activeClient->ps;
+  if ((activeClient->ps).pm_type == 3) {
     return 0;
   }
-  bVar5 = BG_IsSpringCamActive(ppVar1);
-  fVar16 = 0.0;
-  if ((!bVar5) && ((pCVar6->springCamBlend == 0.0 || ((pCVar6->ps).springCamBlendTime == 0.0)))) {
-    pCVar6->springCamBlend = 0.0;
+  bVar4 = BG_IsSpringCamActive(ps);
+  fVar13 = 0.0;
+  if ((!bVar4) &&
+     ((activeClient->springCamBlend == 0.0 || ((activeClient->ps).springCamBlendTime == 0.0)))) {
+    activeClient->springCamBlend = 0.0;
     return 0;
   }
-  if (ppVar1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa6f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar2 = (pCVar6->ps).pm_type;
-  if ((iVar2 != 1) && (iVar2 != 8)) {
+  iVar1 = (activeClient->ps).pm_type;
+  if ((iVar1 != 1) && (iVar1 != 8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(BG_IsPlayerLinked( ps ))","%s");
   }
-  BG_ClearMeleeChargeCmd(param_2);
-  bVar5 = BG_IsSpringCamActive(ppVar1);
-  fVar18 = 1.0;
-  uVar10 = 0;
-  fVar13 = 1.0;
-  if (bVar5) {
-    fVar20 = (pCVar6->ps).springCamBlendTime;
-    if (fVar20 == fVar16) {
-      pCVar6->springCamBlend = 1.0;
+  BG_ClearMeleeChargeCmd(cmd);
+  bVar4 = BG_IsSpringCamActive(ps);
+  max = 1.0;
+  idx = 0;
+  fVar10 = 1.0;
+  if (bVar4) {
+    fVar16 = (activeClient->ps).springCamBlendTime;
+    if (fVar16 == fVar13) {
+      activeClient->springCamBlend = 1.0;
       goto LAB_141af7f7e;
     }
-    fVar13 = param_3 / fVar20 + pCVar6->springCamBlend;
+    fVar10 = frametime_base / fVar16 + activeClient->springCamBlend;
   }
   else {
-    fVar13 = (pCVar6->ps).springCamBlendTime;
-    if (fVar13 == fVar16) {
-      pCVar6->springCamBlend = 0.0;
-      fVar13 = 0.0;
+    fVar10 = (activeClient->ps).springCamBlendTime;
+    if (fVar10 == fVar13) {
+      activeClient->springCamBlend = 0.0;
+      fVar10 = 0.0;
       goto LAB_141af7f7e;
     }
-    fVar13 = pCVar6->springCamBlend - param_3 / fVar13;
+    fVar10 = activeClient->springCamBlend - frametime_base / fVar10;
   }
-  pCVar6->springCamBlend = fVar13;
+  activeClient->springCamBlend = fVar10;
 LAB_141af7f7e:
-  fVar13 = I_fclamp(fVar13,0.0,1.0);
-  pCVar6->springCamBlend = fVar13;
-  fVar13 = param_3 * (pCVar6->ps).springCamLerpSpeed * fVar13;
-  local_f0[0] = I_fclamp((float)(int)param_2->pitchmove * 0.007874016,-1.0,fVar18);
-  local_f0[1] = I_fclamp((float)(int)param_2->yawmove * 0.007874016,-1.0,fVar18);
-  local_f0[2] = fVar16;
-  ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar6,&local_108);
-  pvVar9 = &(pCVar6->ps).viewAngleClampBase;
-  auVar19 = ZEXT1264(ZEXT812(0));
-  lVar8 = (longlong)local_f0 - (longlong)pvVar9;
-  lVar12 = (longlong)&local_108 - (longlong)pvVar9;
-  uVar17 = 0x7fffffff;
-  fVar20 = 0.0027777778;
-  fVar21 = 0.5;
+  fVar10 = I_fclamp(fVar10,0.0,1.0);
+  activeClient->springCamBlend = fVar10;
+  fVar10 = frametime_base * (activeClient->ps).springCamLerpSpeed * fVar10;
+  local_f0[0] = I_fclamp((float)(int)cmd->pitchmove * 0.007874016,-1.0,max);
+  local_f0[1] = I_fclamp((float)(int)cmd->yawmove * 0.007874016,-1.0,max);
+  local_f0[2] = fVar13;
+  ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,&local_108);
+  pvVar7 = &(activeClient->ps).viewAngleClampBase;
+  auVar15 = ZEXT1264(ZEXT812(0));
+  lVar6 = (longlong)local_f0 - (longlong)pvVar7;
+  lVar9 = (longlong)&local_108 - (longlong)pvVar7;
+  uVar14 = 0x7fffffff;
+  fVar16 = 0.0027777778;
+  fVar17 = 0.5;
   while( true ) {
-    if (2 < uVar10) {
+    if (2 < idx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (1 < uVar10) {
+    if (1 < idx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar14 = ((((vec3_t *)((longlong)pvVar9 + -0x144))->v[0] + *(float *)(lVar12 + (longlong)pvVar9)
-              ) - pvVar9->v[0]) * fVar20;
-    auVar4 = vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar14 + fVar21)),1);
-    fVar14 = (fVar14 - auVar4._0_4_) * 360.0;
-    if (1 < uVar10) {
+    fVar11 = ((((vec3_t *)((longlong)pvVar7 + -0x144))->v[0] + *(float *)(lVar9 + (longlong)pvVar7))
+             - pvVar7->v[0]) * fVar16;
+    auVar3 = vroundss_avx(auVar15._0_16_,ZEXT416((uint)(fVar11 + fVar17)),1);
+    fVar11 = (fVar11 - auVar3._0_4_) * 360.0;
+    if (1 < idx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x15,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (2 < uVar10) break;
-    fVar3 = *(float *)((longlong)pvVar9 + lVar8) * pvVar9[1].v[0];
-    fVar15 = (fVar3 - fVar14) * fVar13 + fVar14;
-    if ((fVar16 <= fVar3 * fVar14) &&
-       ((float)((uint)fVar3 & uVar17) < (float)((uint)fVar14 & uVar17))) {
-      pfVar7 = vec2_t::operator[]((vec2_t *)&(pCVar6->ps).viewAngleClampRange._s_1,uVar10);
-      fVar3 = param_3 * (pCVar6->ps).springCamReleaseLerpSpeed * *pfVar7;
-      if (fVar3 < (float)((uint)(fVar14 - fVar15) & uVar17)) {
-        if (fVar14 <= fVar16) {
-          fVar15 = fVar3 + fVar14;
+    if (2 < idx) break;
+    fVar2 = *(float *)((longlong)pvVar7 + lVar6) * pvVar7[1].v[0];
+    fVar12 = (fVar2 - fVar11) * fVar10 + fVar11;
+    if ((fVar13 <= fVar2 * fVar11) &&
+       ((float)((uint)fVar2 & uVar14) < (float)((uint)fVar11 & uVar14))) {
+      pfVar5 = vec2_t::operator[]((vec2_t *)&(activeClient->ps).viewAngleClampRange._s_1,idx);
+      fVar2 = frametime_base * (activeClient->ps).springCamReleaseLerpSpeed * *pfVar5;
+      if (fVar2 < (float)((uint)(fVar11 - fVar12) & uVar14)) {
+        if (fVar11 <= fVar13) {
+          fVar12 = fVar2 + fVar11;
         }
         else {
-          fVar15 = fVar14 - fVar3;
+          fVar12 = fVar11 - fVar2;
         }
       }
     }
-    if (2 < uVar10) {
+    if (2 < idx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar3 = fVar18 - pCVar6->springCamBlend;
-    fVar14 = pCVar6->springCamBlend * ((fVar15 - fVar14) + *(float *)(lVar12 + (longlong)pvVar9));
-    if (uVar10 == 0) {
-      *param_4 = fVar3 * *param_4 + fVar14;
+    fVar2 = max - activeClient->springCamBlend;
+    fVar11 = activeClient->springCamBlend *
+             ((fVar12 - fVar11) + *(float *)(lVar9 + (longlong)pvVar7));
+    if (idx == 0) {
+      *pitch = fVar2 * *pitch + fVar11;
     }
     else {
-      *param_5 = fVar3 * *param_5 + fVar14;
+      *yaw = fVar2 * *yaw + fVar11;
     }
-    uVar10 = uVar10 + 1;
-    pvVar9 = (vec2_t *)((longlong)pvVar9 + 4);
-    if (1 < (int)uVar10) {
-      pvVar11 = &local_108;
-      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *(undefined1 *)pvVar11 = 0;
-        pvVar11 = (vec3_t *)((longlong)pvVar11 + 1);
+    idx = idx + 1;
+    pvVar7 = (vec2_t *)((longlong)pvVar7 + 4);
+    if (1 < (int)idx) {
+      pvVar8 = &local_108;
+      for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+        *(undefined1 *)pvVar8 = 0;
+        pvVar8 = (vec3_t *)((longlong)pvVar8 + 1);
       }
       return 1;
     }
@@ -496,42 +499,43 @@ LAB_141af7f7e:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_InputSP_GamepadMove(LocalClientNum_t param_1,float param_2,usercmd_s *param_3)
+void __cdecl
+CL_InputSP_GamepadMove(LocalClientNum_t localClientNum,float frametime_base,usercmd_s *cmd)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
+  undefined1 auVar1 [16];
   undefined1 auVar2 [16];
-  undefined1 auVar3 [16];
-  ulonglong uVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  schar sVar7;
-  uchar uVar8;
+  ulonglong uVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
+  schar sVar6;
+  uchar uVar7;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  ClActiveClientSP *pCVar11;
-  cg_t *pcVar12;
-  BgWeaponMap *pBVar13;
-  Weapon *pWVar14;
-  int iVar15;
+  ClActiveClientSP *activeClient;
+  cg_t *pcVar10;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  int iVar11;
+  uint uVar12;
+  longlong lVar13;
+  int iVar14;
+  vec3_t *pvVar15;
   uint uVar16;
-  longlong lVar17;
-  int iVar18;
-  vec3_t *pvVar19;
-  uint uVar20;
-  int iVar21;
-  uint uVar22;
+  int iVar17;
+  uint uVar18;
+  float fVar19;
+  float side;
+  float fVar20;
+  float fVar21;
+  float fVar22;
   float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
+  undefined1 auVar24 [64];
+  undefined1 auVar25 [64];
+  undefined1 auVar26 [64];
   undefined1 auStackY_168 [32];
   vec3_t local_120;
   undefined8 local_110;
@@ -541,16 +545,16 @@ void __cdecl CL_InputSP_GamepadMove(LocalClientNum_t param_1,float param_2,userc
   
   local_110 = 0xfffffffffffffffe;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_168;
-  bVar6 = CL_Pause_IsGamePaused();
-  pdVar5 = DVARINT_cl_freemove;
-  if (bVar6) {
+  bVar5 = CL_Pause_IsGamePaused();
+  pdVar4 = DVARINT_cl_freemove;
+  if (bVar5) {
     if (DVARINT_cl_freemove == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_cl_freemove);
-    if ((pdVar5->current).integer == 0) {
+    if ((pdVar4->current).integer == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x152,
                          ASSERT_TYPE_ASSERT,
@@ -558,182 +562,184 @@ void __cdecl CL_InputSP_GamepadMove(LocalClientNum_t param_1,float param_2,userc
                          ,"%s");
     }
   }
-  bVar6 = CL_Input_IsGamepadEnabled(param_1);
-  if (!bVar6) {
+  bVar5 = CL_Input_IsGamepadEnabled(localClientNum);
+  if (!bVar5) {
     return;
   }
-  pCVar11 = ClActiveClientSP::GetClientSP(param_1);
-  pdVar5 = DVARINT_cl_freemove;
+  activeClient = ClActiveClientSP::GetClientSP(localClientNum);
+  pdVar4 = DVARINT_cl_freemove;
   if (DVARINT_cl_freemove != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_cl_freemove);
-    if (((pdVar5->current).integer != 2) &&
-       (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                ::TestFlagInternal(&(pCVar11->ps).pm_flags,ACTIVE,0x10), bVar6)) {
+    if (((pdVar4->current).integer != 2) &&
+       (bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                ::TestFlagInternal(&(activeClient->ps).pm_flags,ACTIVE,0x10), bVar5)) {
       return;
     }
-    bVar6 = DevGui_IsActive();
-    if (bVar6) {
+    bVar5 = DevGui_IsActive();
+    if (bVar5) {
       return;
     }
-    bVar6 = CL_Cameraman_isActive();
-    if (!bVar6) {
-      iVar9 = CL_Mgr_GetControllerFromClient(param_1);
-      auVar31 = ZEXT1264(ZEXT812(0));
-      if ((((pCVar11->ps).linkFlags.m_flags[0] & 1) == 0) ||
-         (iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_cl_freemove,"cl_freemove"), iVar10 == 2))
-      {
-        fVar28 = CL_GamepadAxisValue(param_1,3);
-        fVar23 = CL_Input_GetClientLookInversion(param_1);
-        auVar30 = ZEXT464((uint)(fVar28 * fVar23));
-        fVar28 = CL_GamepadAxisValue(param_1,2);
-        uVar4 = CONCAT44(extraout_var._0_4_,fVar28);
-        auVar29 = ZEXT1664(CONCAT412(extraout_var._8_4_,
-                                     CONCAT48(extraout_var._4_4_,uVar4 ^ 0x80000000)));
-        if ((pCVar11->ps).viewangles.v[0] < -90.0) {
-          auVar29 = ZEXT1664(CONCAT412(extraout_var._8_4_,CONCAT48(extraout_var._4_4_,uVar4)));
+    bVar5 = CL_Cameraman_isActive();
+    if (!bVar5) {
+      iVar8 = CL_Mgr_GetControllerFromClient(localClientNum);
+      auVar26 = ZEXT1264(ZEXT812(0));
+      if ((((activeClient->ps).linkFlags.m_flags[0] & 1) == 0) ||
+         (iVar9 = Dvar_GetInt_Internal_DebugName(DVARINT_cl_freemove,"cl_freemove"), iVar9 == 2)) {
+        fVar23 = CL_GamepadAxisValue(localClientNum,3);
+        fVar19 = CL_Input_GetClientLookInversion(localClientNum);
+        auVar25 = ZEXT464((uint)(fVar23 * fVar19));
+        fVar23 = CL_GamepadAxisValue(localClientNum,2);
+        uVar3 = CONCAT44(extraout_var._0_4_,fVar23);
+        auVar24 = ZEXT1664(CONCAT412(extraout_var._8_4_,
+                                     CONCAT48(extraout_var._4_4_,uVar3 ^ 0x80000000)));
+        if ((activeClient->ps).viewangles.v[0] < -90.0) {
+          auVar24 = ZEXT1664(CONCAT412(extraout_var._8_4_,CONCAT48(extraout_var._4_4_,uVar3)));
         }
       }
       else {
-        auVar30 = ZEXT1264(ZEXT812(0));
-        auVar29 = ZEXT1264(ZEXT812(0));
+        auVar25 = ZEXT1264(ZEXT812(0));
+        auVar24 = ZEXT1264(ZEXT812(0));
       }
-      bVar6 = PM_AllowCameraInputForAxis(&pCVar11->ps,0,auVar30._0_4_);
-      auVar2 = vpcmpeqd_avx(ZEXT116(bVar6),ZEXT416(0));
-      auVar2 = vblendvps_avx(auVar30._0_16_,auVar31._0_16_,auVar2);
-      bVar6 = PM_AllowCameraInputForAxis(&pCVar11->ps,1,auVar29._0_4_);
-      auVar3 = vpcmpeqd_avx(ZEXT116(bVar6),SUB6416(ZEXT464(0),0));
-      auVar3 = vblendvps_avx(auVar29._0_16_,auVar31._0_16_,auVar3);
-      fVar28 = auVar3._0_4_;
-      bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&(pCVar11->ps).pm_flags,ACTIVE,0x11);
-      if (bVar6) {
-        fVar28 = 0.0;
+      bVar5 = PM_AllowCameraInputForAxis(&activeClient->ps,0,auVar25._0_4_);
+      auVar1 = vpcmpeqd_avx(ZEXT116(bVar5),ZEXT416(0));
+      auVar1 = vblendvps_avx(auVar25._0_16_,auVar26._0_16_,auVar1);
+      bVar5 = PM_AllowCameraInputForAxis(&activeClient->ps,1,auVar24._0_4_);
+      auVar2 = vpcmpeqd_avx(ZEXT116(bVar5),SUB6416(ZEXT464(0),0));
+      auVar2 = vblendvps_avx(auVar24._0_16_,auVar26._0_16_,auVar2);
+      fVar23 = auVar2._0_4_;
+      bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&(activeClient->ps).pm_flags,ACTIVE,0x11);
+      if (bVar5) {
+        fVar23 = 0.0;
       }
       else {
-        auVar31 = ZEXT464(auVar2._0_4_);
+        auVar26 = ZEXT464(auVar1._0_4_);
       }
-      auVar29._0_4_ = CL_GamepadAxisValue(param_1,1);
-      auVar29._4_60_ = extraout_var_00;
-      auVar29 = ZEXT1664(auVar29._0_16_);
-      fVar23 = CL_GamepadAxisValue(param_1,4);
-      fVar24 = CL_GamepadAxisValue(param_1,0);
-      fVar25 = Dvar_GetFloat_Internal_DebugName
+      auVar24._0_4_ = CL_GamepadAxisValue(localClientNum,1);
+      auVar24._4_60_ = extraout_var_00;
+      auVar24 = ZEXT1664(auVar24._0_16_);
+      fVar19 = CL_GamepadAxisValue(localClientNum,4);
+      side = CL_GamepadAxisValue(localClientNum,0);
+      fVar20 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_cl_autoForwardCancelMinBackwardDeflection,
                           "cl_autoForwardCancelMinBackwardDeflection");
-      if (fVar25 <= auVar29._0_4_) {
-        auVar2 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)&pCVar11->_padding_ + 4)),ZEXT416(0));
-        auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar29._0_16_,auVar2);
-        auVar29 = ZEXT1664(auVar2);
+      if (fVar20 <= auVar24._0_4_) {
+        auVar1 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)&activeClient->_padding_ + 4)),ZEXT416(0))
+        ;
+        auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar24._0_16_,auVar1);
+        auVar24 = ZEXT1664(auVar1);
       }
       else {
-        *(undefined1 *)((longlong)&pCVar11->_padding_ + 4) = 0;
+        *(undefined1 *)((longlong)&activeClient->_padding_ + 4) = 0;
       }
-      fVar25 = GPad_GetButton(iVar9,GPAD_R_TRIG);
-      fVar26 = GPad_GetButton(iVar9,GPAD_L_TRIG);
-      fVar27 = BG_CmdScale_CalcInputScale(auVar29._0_4_,fVar24);
-      iVar18 = (int)(fVar27 * auVar29._0_4_ * 127.0);
-      iVar15 = (int)(fVar27 * fVar24 * 127.0);
-      uVar22 = (uint)(fVar25 * 127.0);
-      uVar20 = (uint)(fVar26 * 127.0);
-      iVar21 = (int)(auVar31._0_4_ * 127.0);
-      iVar10 = (int)(fVar28 * 127.0);
-      iVar9 = iVar15;
-      if (iVar15 == 0) {
-        iVar9 = (int)param_3->rightmove;
+      fVar20 = GPad_GetButton(iVar8,GPAD_R_TRIG);
+      fVar21 = GPad_GetButton(iVar8,GPAD_L_TRIG);
+      fVar22 = BG_CmdScale_CalcInputScale(auVar24._0_4_,side);
+      iVar14 = (int)(fVar22 * auVar24._0_4_ * 127.0);
+      iVar11 = (int)(fVar22 * side * 127.0);
+      uVar18 = (uint)(fVar20 * 127.0);
+      uVar16 = (uint)(fVar21 * 127.0);
+      iVar17 = (int)(auVar26._0_4_ * 127.0);
+      iVar9 = (int)(fVar23 * 127.0);
+      iVar8 = iVar11;
+      if (iVar11 == 0) {
+        iVar8 = (int)cmd->rightmove;
       }
-      sVar7 = CL_Input_ClampInputChar(iVar9);
-      param_3->rightmove = sVar7;
-      iVar9 = iVar18;
-      if (iVar18 == 0) {
-        iVar9 = (int)param_3->forwardmove;
+      sVar6 = CL_Input_ClampInputChar(iVar8);
+      cmd->rightmove = sVar6;
+      iVar8 = iVar14;
+      if (iVar14 == 0) {
+        iVar8 = (int)cmd->forwardmove;
       }
-      sVar7 = CL_Input_ClampInputChar(iVar9);
-      param_3->forwardmove = sVar7;
-      uVar16 = uVar22;
-      if (uVar22 == 0) {
-        uVar16 = (uint)param_3->upmove;
+      sVar6 = CL_Input_ClampInputChar(iVar8);
+      cmd->forwardmove = sVar6;
+      uVar12 = uVar18;
+      if (uVar18 == 0) {
+        uVar12 = (uint)cmd->upmove;
       }
-      uVar8 = CL_Input_ClampInputChar(uVar16);
-      param_3->upmove = uVar8;
-      uVar16 = uVar20;
-      if (uVar20 == 0) {
-        uVar16 = (uint)param_3->downmove;
+      uVar7 = CL_Input_ClampInputChar(uVar12);
+      cmd->upmove = uVar7;
+      uVar12 = uVar16;
+      if (uVar16 == 0) {
+        uVar12 = (uint)cmd->downmove;
       }
-      uVar8 = CL_Input_ClampInputChar(uVar16);
-      param_3->downmove = uVar8;
-      iVar9 = iVar21;
-      if (iVar21 == 0) {
-        iVar9 = (int)param_3->pitchmove;
+      uVar7 = CL_Input_ClampInputChar(uVar12);
+      cmd->downmove = uVar7;
+      iVar8 = iVar17;
+      if (iVar17 == 0) {
+        iVar8 = (int)cmd->pitchmove;
       }
-      sVar7 = CL_Input_ClampInputChar(iVar9);
-      param_3->pitchmove = sVar7;
-      iVar9 = iVar10;
-      if (iVar10 == 0) {
-        iVar9 = (int)param_3->yawmove;
+      sVar6 = CL_Input_ClampInputChar(iVar8);
+      cmd->pitchmove = sVar6;
+      iVar8 = iVar9;
+      if (iVar9 == 0) {
+        iVar8 = (int)cmd->yawmove;
       }
-      sVar7 = CL_Input_ClampInputChar(iVar9);
-      param_3->yawmove = sVar7;
-      if (((((iVar15 != 0) || (iVar18 != 0)) || (uVar22 != 0)) || ((uVar20 != 0 || (iVar21 != 0))))
-         || (bVar6 = false, iVar10 != 0)) {
-        bVar6 = true;
+      sVar6 = CL_Input_ClampInputChar(iVar8);
+      cmd->yawmove = sVar6;
+      if (((((iVar11 != 0) || (iVar14 != 0)) || (uVar18 != 0)) || ((uVar16 != 0 || (iVar17 != 0))))
+         || (bVar5 = false, iVar9 != 0)) {
+        bVar5 = true;
       }
-      param_3->inputFromGamepad = bVar6;
-      CL_Input_GamepadAccessibility(param_1,param_3);
-      if ((g_playersKb[(int)param_1][0x20].active == false) &&
-         (g_playersKb[(int)param_1][0x20].wasPressed == false)) {
-        param_3->buttons = param_3->buttons & 0xfffffffffffffffd;
+      cmd->inputFromGamepad = bVar5;
+      CL_Input_GamepadAccessibility(localClientNum,cmd);
+      if ((g_playersKb[(int)localClientNum][0x20].active == false) &&
+         (g_playersKb[(int)localClientNum][0x20].wasPressed == false)) {
+        cmd->buttons = cmd->buttons & 0xfffffffffffffffd;
       }
       else {
-        param_3->buttons = param_3->buttons | 2;
-        g_playersKb[(int)param_1][0x20].wasPressed = false;
+        cmd->buttons = cmd->buttons | 2;
+        g_playersKb[(int)localClientNum][0x20].wasPressed = false;
       }
-      fVar25 = Dvar_GetFloat_Internal_DebugName
+      fVar20 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_cl_analog_attack_threshold,"cl_analog_attack_threshold");
-      if (fVar25 <= fVar23) {
-        param_3->buttons = param_3->buttons | 1;
+      if (fVar20 <= fVar19) {
+        cmd->buttons = cmd->buttons | 1;
       }
-      pcVar12 = CG_GetLocalClientGlobals(param_1);
-      ppVar1 = &pcVar12->predictedPlayerState;
-      if ((param_3->buttons & 1) != 0) {
-        pBVar13 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        pWVar14 = BG_GetCurrentWeaponForPlayer(pBVar13,ppVar1);
-        bVar6 = BG_UsingAlternate(ppVar1);
-        bVar6 = BG_IsMeleeOnlyWeapon(pWVar14,bVar6);
-        if ((bVar6) && (bVar6 = BG_IsWeaponMeleeOverride(pBVar13,ppVar1,pWVar14), !bVar6)) {
-          param_3->buttons = param_3->buttons | 4;
+      pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+      ps = &pcVar10->predictedPlayerState;
+      if ((cmd->buttons & 1) != 0) {
+        weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+        bVar5 = BG_UsingAlternate(ps);
+        bVar5 = BG_IsMeleeOnlyWeapon(r_weapon,bVar5);
+        if ((bVar5) && (bVar5 = BG_IsWeaponMeleeOverride(weaponMap,ps,r_weapon), !bVar5)) {
+          cmd->buttons = cmd->buttons | 4;
         }
       }
-      pcVar12 = CG_GetLocalClientGlobals(param_1);
-      fVar28 = Mantle_SlowInputTurnRate(&pcVar12->predictedPlayerState,fVar28);
-      ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar11,&local_120);
+      pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+      fVar23 = Mantle_SlowInputTurnRate(&pcVar10->predictedPlayerState,fVar23);
+      ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,&local_120);
       local_f8.deltaTimeScaled = (float)cls.frametime * 0.001;
       local_f8.pitch = local_120.v[0];
-      local_f8.pitchAxis = auVar31._0_4_;
-      local_f8.deltaTime = param_2;
-      local_f8.pitchMax = CL_GetMaxPitchSpeed(param_1);
+      local_f8.pitchAxis = auVar26._0_4_;
+      local_f8.deltaTime = frametime_base;
+      local_f8.pitchMax = CL_GetMaxPitchSpeed(localClientNum);
       local_f8.yaw = local_120.v[1];
-      local_f8.yawAxis = fVar28;
-      local_f8.yawMax = CL_GetMaxYawSpeed(param_1);
-      local_f8.forwardAxis = auVar29._0_4_;
-      local_f8.buttons = param_3->buttons;
-      local_f8.meleeChargeEnt = param_3->meleeChargeEnt;
-      local_f8.rightAxis = fVar24;
-      local_f8.localClientNum = param_1;
+      local_f8.yawAxis = fVar23;
+      local_f8.yawMax = CL_GetMaxYawSpeed(localClientNum);
+      local_f8.forwardAxis = auVar24._0_4_;
+      local_f8.buttons = cmd->buttons;
+      local_f8.meleeChargeEnt = cmd->meleeChargeEnt;
+      local_f8.rightAxis = side;
+      local_f8.localClientNum = localClientNum;
       AimAssist_UpdateGamePadInput(&local_f8,&local_108);
-      bVar6 = Com_GameMode_SupportsFeature(VIEW_SPRING_CAM);
-      if (bVar6) {
-        CL_InputSP_UpdateSpringCam(param_1,param_3,param_2,&local_108.pitch,&local_108.yaw);
+      bVar5 = Com_GameMode_SupportsFeature(VIEW_SPRING_CAM);
+      if (bVar5) {
+        CL_InputSP_UpdateSpringCam
+                  (localClientNum,cmd,frametime_base,&local_108.pitch,&local_108.yaw);
         local_120.v[0] = local_108.pitch;
         local_120.v[1] = local_108.yaw;
-        ClActiveClient_SetCLViewangles((ClActiveClient *)pCVar11,&local_120);
-        BG_SetMeleeChargeCmd(&local_108,param_3);
-        param_3->scriptedMeleeTarget = local_108.scriptedMeleeTarget;
-        CG_ModelPreviewerHandleGamepadEvents(param_1,auVar29._0_4_,fVar24,auVar31._0_4_,fVar28);
-        CG_CreateFx_HandleGamepadEvents(param_1,auVar29._0_4_,fVar24,auVar31._0_4_,fVar28);
-        pvVar19 = &local_120;
-        for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
-          *(undefined1 *)pvVar19 = 0;
-          pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
+        ClActiveClient_SetCLViewangles((ClActiveClient *)activeClient,&local_120);
+        BG_SetMeleeChargeCmd(&local_108,cmd);
+        cmd->scriptedMeleeTarget = local_108.scriptedMeleeTarget;
+        CG_ModelPreviewerHandleGamepadEvents(localClientNum,auVar24._0_4_,side,auVar26._0_4_,fVar23)
+        ;
+        CG_CreateFx_HandleGamepadEvents(localClientNum,auVar24._0_4_,side,auVar26._0_4_,fVar23);
+        pvVar15 = &local_120;
+        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
+          *(undefined1 *)pvVar15 = 0;
+          pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
         }
         return;
       }
@@ -784,7 +790,8 @@ void __cdecl CL_InputSP_GamepadMove(LocalClientNum_t param_1,float param_2,userc
 
 void __cdecl
 CL_InputSP_MouseMove
-          (LocalClientNum_t param_1,usercmd_s *param_2,float param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,usercmd_s *cmd,float frametime_base,float rawMx,
+          float rawMy)
 
 {
   bool bVar1;
@@ -798,35 +805,35 @@ CL_InputSP_MouseMove
   schar sVar9;
   uint extraout_EAX;
   int iVar10;
-  ClActiveClient *pCVar11;
-  longlong lVar12;
-  shellshock_parms_t *psVar13;
-  byte bVar14;
-  vec3_t *pvVar15;
-  int iVar16;
-  longlong lVar17;
+  ClActiveClient *cl;
+  longlong lVar11;
+  shellshock_parms_t *psVar12;
+  byte bVar13;
+  vec3_t *pvVar14;
+  int iVar15;
+  longlong lVar16;
+  float fVar17;
   float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
+  undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
   undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
+  uint uVar30;
   uint uVar31;
-  uint uVar32;
-  undefined1 auVar33 [64];
-  float fVar34;
-  undefined1 auVar35 [16];
-  undefined1 auVar37 [64];
-  undefined1 auVar38 [64];
-  float fVar39;
-  float fVar40;
+  undefined1 auVar32 [64];
+  float capAxisSpeed;
+  undefined1 auVar33 [16];
+  undefined1 auVar35 [64];
+  undefined1 auVar36 [64];
+  float fVar37;
+  float fVar38;
   undefined1 auStackY_1c8 [32];
   float local_184;
   float local_180;
@@ -842,14 +849,14 @@ CL_InputSP_MouseMove
   AimOutput local_140;
   AimInput local_130;
   ulonglong local_f8;
-  undefined1 auVar36 [64];
+  undefined1 auVar34 [64];
   
   local_148 = 0xfffffffffffffffe;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  lVar17 = (longlong)(int)param_1;
-  local_174 = param_3;
-  local_14c = param_4;
-  if (param_2 == (usercmd_s *)0x0) {
+  lVar16 = (longlong)(int)localClientNum;
+  local_174 = frametime_base;
+  local_14c = rawMx;
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
@@ -857,21 +864,21 @@ CL_InputSP_MouseMove
   if (frame_msec == 0) {
     return;
   }
-  pCVar11 = ClActiveClient::GetClient(param_1);
-  lVar12 = (**(code **)(pCVar11->_padding_ + 0x10))(pCVar11);
-  local_180 = param_5;
-  fVar18 = param_5;
-  local_184 = param_4;
-  local_168 = lVar12;
-  CL_Input_ApplyMouseSensitivity(param_1,&local_184,&local_180);
+  cl = ClActiveClient::GetClient(localClientNum);
+  lVar11 = (**(code **)(cl->_padding_ + 0x10))(cl);
+  local_180 = rawMy;
+  fVar17 = rawMy;
+  local_184 = rawMx;
+  local_168 = lVar11;
+  CL_Input_ApplyMouseSensitivity(localClientNum,&local_184,&local_180);
   bVar6 = Com_GameMode_SupportsFeature(VIEW_SLOW_AIM);
   if (bVar6) {
-    AimAssist_UpdateMouseRaw(param_1,&local_184,&local_180);
+    AimAssist_UpdateMouseRaw(localClientNum,&local_184,&local_180);
   }
-  *(undefined8 *)&pCVar11->mouseViewDelta = 0;
-  (pCVar11->mouseViewDelta).v[2] = 0.0;
+  *(undefined8 *)&cl->mouseViewDelta = 0;
+  (cl->mouseViewDelta).v[2] = 0.0;
   bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal((void *)(lVar12 + 0x14),ACTIVE,0x10);
+          TestFlagInternal((void *)(lVar11 + 0x14),ACTIVE,0x10);
   pdVar4 = DCONST_DVARBOOL_cl_accumulateShellshockedMouseInput;
   if (bVar6) {
     return;
@@ -883,54 +890,54 @@ CL_InputSP_MouseMove
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_accumulateShellshockedMouseInput);
   pdVar5 = DCONST_DVARINT_cl_accumulatedInputExpirationTime;
-  bVar14 = (pdVar4->current).color[0];
+  bVar13 = (pdVar4->current).color[0];
   if (DCONST_DVARINT_cl_accumulatedInputExpirationTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_accumulatedInputExpirationTime);
-  bVar14 = pCVar11->accumulatedInputTimer < (pdVar5->current).integer & bVar14;
-  fVar34 = 0.0;
-  if (((pCVar11->accumulatedMouseDelta).v[1] == 0.0) &&
-     ((pCVar11->accumulatedMouseDelta).v[0] == 0.0)) {
-    bVar14 = 0;
+  bVar13 = cl->accumulatedInputTimer < (pdVar5->current).integer & bVar13;
+  capAxisSpeed = 0.0;
+  if (((cl->accumulatedMouseDelta).v[1] == 0.0) && ((cl->accumulatedMouseDelta).v[0] == 0.0)) {
+    bVar13 = 0;
   }
   bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal((void *)(lVar12 + 0x14),ACTIVE,0x15);
+          TestFlagInternal((void *)(lVar11 + 0x14),ACTIVE,0x15);
   if ((bVar6) &&
-     (psVar13 = BG_GetShellshockParms(*(int *)(lVar12 + 0x113c)),
-     (psVar13->lookControl).affect != false)) {
+     (psVar12 = BG_GetShellshockParms(*(int *)(lVar11 + 0x113c)),
+     (psVar12->lookControl).affect != false)) {
     bVar7 = 1;
   }
   else {
     bVar7 = 0;
   }
-  if ((bVar14 & bVar7) == 0) {
-    *(undefined8 *)((longlong)&pCVar11->accumulatedMouseDelta + 4) = 0;
-    (pCVar11->accumulatedMouseDelta).v[0] = 0.0;
+  if ((bVar13 & bVar7) == 0) {
+    *(undefined8 *)((longlong)&cl->accumulatedMouseDelta + 4) = 0;
+    (cl->accumulatedMouseDelta).v[0] = 0.0;
   }
-  iVar16 = 0;
-  bVar6 = AimAssist_IsMeleeLockOnActive(param_1);
-  if ((bVar6) || (((param_4 == fVar34 && (fVar18 == fVar34)) && ((bVar14 & bVar7) == 0)))) {
-    fVar18 = 0.001;
+  iVar15 = 0;
+  bVar6 = AimAssist_IsMeleeLockOnActive(localClientNum);
+  if ((bVar6) || (((rawMx == capAxisSpeed && (fVar17 == capAxisSpeed)) && ((bVar13 & bVar7) == 0))))
+  {
+    fVar17 = 0.001;
     goto LAB_141af78ff;
   }
   local_17c = Dvar_GetFloat_Internal_DebugName
                         (DCONST_DVARFLT_cl_maxShellshockCatchUpSpeed,"cl_maxShellshockCatchUpSpeed")
   ;
-  fVar18 = Dvar_GetFloat_Internal_DebugName
+  fVar17 = Dvar_GetFloat_Internal_DebugName
                      (DCONST_DVARFLT_cl_shortMovementThreshold,"cl_shortMovementThreshold");
   local_150 = Dvar_GetFloat_Internal_DebugName
                         (DCONST_DVARFLT_cl_longMovementThreshold,"cl_longMovementThreshold");
-  if (local_150 <= fVar18) {
+  if (local_150 <= fVar17) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x25f,
                        ASSERT_TYPE_ASSERT,"(shortMovementThreshold < longMovementThreshold)","%s");
   }
   local_178 = extraout_EAX & 0xffffff00;
   local_170 = 0;
-  local_160._0_8_ = lVar17 * 0x660;
+  local_160._0_8_ = lVar16 * 0x660;
   if (((*(byte *)(local_168 + 0x24) & 1) != 0) ||
      (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
               TestFlagInternal((void *)(local_168 + 0x14),ACTIVE,0x11), bVar6)) {
@@ -939,232 +946,231 @@ CL_InputSP_MouseMove
   else {
     bVar6 = false;
   }
-  iVar10 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar10 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar8 = GamerProfile_GetFreeLook(iVar10);
-  if ((g_playersKb[lVar17][0xe].active != false) || (bVar8)) {
+  if ((g_playersKb[lVar16][0xe].active != false) || (bVar8)) {
     bVar8 = true;
   }
   else {
     bVar8 = false;
   }
-  bVar1 = g_playersKb[lVar17][8].active;
-  fVar40 = 0.5;
+  bVar1 = g_playersKb[lVar16][8].active;
+  fVar38 = 0.5;
   if ((bVar1 == false) && (bVar8)) {
     bVar3 = false;
   }
   else {
     bVar3 = true;
     if (bVar1 != false) {
-      fVar19 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_side,"m_side");
-      auVar27._4_8_ = SUB128(ZEXT812(0),4);
-      auVar27._0_4_ = fVar19 * local_184 + fVar40;
-      auVar27._12_4_ = 0;
-      auVar24._0_12_ = ZEXT412(0);
-      auVar24._12_4_ = 0;
-      auVar24 = vroundss_avx(auVar24,auVar27,1);
-      sVar9 = CL_Input_ClampInputChar((int)auVar24._0_4_ + (int)param_2->rightmove);
-      param_2->rightmove = sVar9;
+      fVar18 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_side,"m_side");
+      auVar26._4_8_ = SUB128(ZEXT812(0),4);
+      auVar26._0_4_ = fVar18 * local_184 + fVar38;
+      auVar26._12_4_ = 0;
+      auVar23._0_12_ = ZEXT412(0);
+      auVar23._12_4_ = 0;
+      auVar23 = vroundss_avx(auVar23,auVar26,1);
+      sVar9 = CL_Input_ClampInputChar((int)auVar23._0_4_ + (int)cmd->rightmove);
+      cmd->rightmove = sVar9;
     }
   }
   if (!bVar8) {
-    fVar19 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_forward,"m_forward");
-    auVar29._4_8_ = SUB128(ZEXT812(0),4);
-    auVar29._0_4_ = fVar19 * local_180 + fVar40;
-    auVar29._12_4_ = 0;
-    auVar25._0_12_ = ZEXT412(0);
-    auVar25._12_4_ = 0;
-    auVar24 = vroundss_avx(auVar25,auVar29,1);
-    sVar9 = CL_Input_ClampInputChar((int)param_2->forwardmove - (int)auVar24._0_4_);
-    param_2->forwardmove = sVar9;
+    fVar18 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_forward,"m_forward");
+    auVar28._4_8_ = SUB128(ZEXT812(0),4);
+    auVar28._0_4_ = fVar18 * local_180 + fVar38;
+    auVar28._12_4_ = 0;
+    auVar24._0_12_ = ZEXT412(0);
+    auVar24._12_4_ = 0;
+    auVar23 = vroundss_avx(auVar24,auVar28,1);
+    sVar9 = CL_Input_ClampInputChar((int)cmd->forwardmove - (int)auVar23._0_4_);
+    cmd->forwardmove = sVar9;
   }
+  uVar30 = 0x7fffffff;
   uVar31 = 0x7fffffff;
-  uVar32 = 0x7fffffff;
-  auVar38 = ZEXT464(0x42fe0000);
+  auVar36 = ZEXT464(0x42fe0000);
   if (bVar6) {
 LAB_141af7692:
-    auVar37 = ZEXT464(0x80000000);
-    lVar17 = local_168;
+    auVar35 = ZEXT464(0x80000000);
+    lVar16 = local_168;
     iVar10 = local_170;
 LAB_141af76af:
-    bVar14 = (byte)local_178;
+    bVar13 = (byte)local_178;
   }
   else {
-    fVar19 = CL_GetMaxYawSpeed(param_1);
-    fVar20 = CL_GetMaxPitchSpeed(param_1);
+    fVar18 = CL_GetMaxYawSpeed(localClientNum);
+    fVar19 = CL_GetMaxPitchSpeed(localClientNum);
     bVar6 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_cl_combinedCameraRotationSpeed,"cl_combinedCameraRotationSpeed");
-    if (((!bVar6) || (fVar19 != fVar20)) || (fVar19 <= fVar34)) {
+    if (((!bVar6) || (fVar18 != fVar19)) || (fVar18 <= capAxisSpeed)) {
       bVar6 = false;
     }
     else {
       bVar6 = true;
     }
-    fVar21 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_yaw,"m_yaw");
-    (pCVar11->accumulatedMouseDelta).v[1] =
-         fVar21 * local_184 + (pCVar11->accumulatedMouseDelta).v[1];
-    uVar32 = uVar31;
-    fVar21 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_pitch,"m_pitch");
-    fVar22 = CL_Input_GetClientLookInversion(param_1);
-    fVar22 = fVar22 * fVar21;
-    fVar39 = -fVar22;
-    fVar21 = fVar39 * local_180 + (pCVar11->accumulatedMouseDelta).v[0];
-    (pCVar11->accumulatedMouseDelta).v[0] = fVar21;
+    fVar20 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_yaw,"m_yaw");
+    (cl->accumulatedMouseDelta).v[1] = fVar20 * local_184 + (cl->accumulatedMouseDelta).v[1];
+    uVar31 = uVar30;
+    fVar20 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_pitch,"m_pitch");
+    fVar21 = CL_Input_GetClientLookInversion(localClientNum);
+    fVar21 = fVar21 * fVar20;
+    fVar37 = -fVar21;
+    fVar20 = fVar37 * local_180 + (cl->accumulatedMouseDelta).v[0];
+    (cl->accumulatedMouseDelta).v[0] = fVar20;
     if ((bVar6 != false) && (!bVar3)) {
-      fVar18 = (pCVar11->accumulatedMouseDelta).v[1];
-      auVar27 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar18 * fVar18));
-      auVar37 = ZEXT464(0x80000000);
-      auVar24 = vcmpss_avx(auVar27,auVar37._0_16_,2);
-      auVar24 = vblendvps_avx(auVar27,SUB6416(ZEXT464(0x3f800000),0),auVar24);
-      fVar22 = 1.0 / auVar24._0_4_;
-      fVar23 = 0.001;
-      fVar19 = (float)frame_msec * fVar19 * 0.001;
-      fVar20 = fVar21 * fVar22 * fVar19;
-      fVar18 = CL_Input_UpdateViewAnglesAxis
-                         (pCVar11,YAW,0.0,bVar6,(float)((uint)(fVar22 * fVar18 * fVar19) & uVar32));
-      lVar17 = local_168;
-      if ((float)((uint)(pCVar11->accumulatedMouseDelta).v[1] & uVar32) < fVar23) {
-        (pCVar11->accumulatedMouseDelta).v[1] = 0.0;
+      fVar17 = (cl->accumulatedMouseDelta).v[1];
+      auVar26 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar17 * fVar17));
+      auVar35 = ZEXT464(0x80000000);
+      auVar23 = vcmpss_avx(auVar26,auVar35._0_16_,2);
+      auVar23 = vblendvps_avx(auVar26,SUB6416(ZEXT464(0x3f800000),0),auVar23);
+      fVar21 = 1.0 / auVar23._0_4_;
+      fVar22 = 0.001;
+      fVar18 = (float)frame_msec * fVar18 * 0.001;
+      fVar19 = fVar20 * fVar21 * fVar18;
+      fVar17 = CL_Input_UpdateViewAnglesAxis
+                         (cl,YAW,0.0,bVar6,(float)((uint)(fVar21 * fVar17 * fVar18) & uVar31));
+      lVar16 = local_168;
+      if ((float)((uint)(cl->accumulatedMouseDelta).v[1] & uVar31) < fVar22) {
+        (cl->accumulatedMouseDelta).v[1] = 0.0;
       }
-      auVar24 = vminss_avx(ZEXT416((uint)local_184),auVar38._0_16_);
-      iVar16 = -(int)auVar24._0_4_;
+      auVar23 = vminss_avx(ZEXT416((uint)local_184),auVar36._0_16_);
+      iVar15 = -(int)auVar23._0_4_;
       CL_Input_LogMouseInputVelocity
-                (local_174,local_184,fVar18,
-                 (pCVar11->mouseViewDelta).v[1] - *(float *)(local_168 + 0xb8));
-      CL_Input_UpdateViewAnglesAxis(pCVar11,PITCH,0.0,bVar6,(float)((uint)fVar20 & uVar32));
-      if ((float)((uint)(pCVar11->accumulatedMouseDelta).v[0] & uVar32) < fVar23) {
-        (pCVar11->accumulatedMouseDelta).v[0] = 0.0;
+                (local_174,local_184,fVar17,(cl->mouseViewDelta).v[1] - *(float *)(local_168 + 0xb8)
+                );
+      CL_Input_UpdateViewAnglesAxis(cl,PITCH,0.0,bVar6,(float)((uint)fVar19 & uVar31));
+      if ((float)((uint)(cl->accumulatedMouseDelta).v[0] & uVar31) < fVar22) {
+        (cl->accumulatedMouseDelta).v[0] = 0.0;
       }
       iVar10 = -1;
-      if (fVar34 < fVar39) {
+      if (capAxisSpeed < fVar37) {
         iVar10 = 1;
       }
-      auVar24 = vminss_avx(ZEXT416((uint)local_180),auVar38._0_16_);
-      iVar10 = (int)((float)iVar10 * auVar24._0_4_);
+      auVar23 = vminss_avx(ZEXT416((uint)local_180),auVar36._0_16_);
+      iVar10 = (int)((float)iVar10 * auVar23._0_4_);
       goto LAB_141af76af;
     }
-    fVar21 = local_17c;
+    fVar20 = local_17c;
     if (*(char *)((longlong)g_playersKb[0][8].down + local_160._0_8_ + 0x10) == '\0') {
-      if (((float)((uint)local_184 & uVar32) <= fVar18) ||
-         (fVar34 <= local_184 * (pCVar11->accumulatedMouseDelta).v[1])) {
+      if (((float)((uint)local_184 & uVar31) <= fVar17) ||
+         (capAxisSpeed <= local_184 * (cl->accumulatedMouseDelta).v[1])) {
         bVar1 = false;
       }
       else {
         bVar1 = true;
       }
       local_178 = (uint)CONCAT71((int7)((ulonglong)local_160._0_8_ >> 8),
-                                 (float)((uint)local_184 & uVar32) < fVar18);
-      fVar23 = CL_Input_UpdateViewAnglesAxis(pCVar11,YAW,fVar19,bVar6,fVar34);
-      if (((((float)((uint)(pCVar11->accumulatedMouseDelta).v[1] & uVar32) < 0.001) || (bVar1)) ||
-          (fVar19 <= fVar34)) || (local_17c < fVar19)) {
-        (pCVar11->accumulatedMouseDelta).v[1] = 0.0;
+                                 (float)((uint)local_184 & uVar31) < fVar17);
+      fVar22 = CL_Input_UpdateViewAnglesAxis(cl,YAW,fVar18,bVar6,capAxisSpeed);
+      if (((((float)((uint)(cl->accumulatedMouseDelta).v[1] & uVar31) < 0.001) || (bVar1)) ||
+          (fVar18 <= capAxisSpeed)) || (local_17c < fVar18)) {
+        (cl->accumulatedMouseDelta).v[1] = 0.0;
       }
-      auVar24 = vminss_avx(ZEXT416((uint)local_184),auVar38._0_16_);
-      iVar16 = -(int)auVar24._0_4_;
-      fVar21 = local_17c;
+      auVar23 = vminss_avx(ZEXT416((uint)local_184),auVar36._0_16_);
+      iVar15 = -(int)auVar23._0_4_;
+      fVar20 = local_17c;
       CL_Input_LogMouseInputVelocity
-                (local_174,local_184,fVar23,
-                 (pCVar11->mouseViewDelta).v[1] - *(float *)(local_168 + 0xb8));
+                (local_174,local_184,fVar22,(cl->mouseViewDelta).v[1] - *(float *)(local_168 + 0xb8)
+                );
     }
     if (!bVar8) goto LAB_141af7692;
-    if (((float)((uint)local_180 & uVar32) <= fVar18) ||
-       (fVar34 <= fVar39 * local_180 * (pCVar11->accumulatedMouseDelta).v[0])) {
+    if (((float)((uint)local_180 & uVar31) <= fVar17) ||
+       (capAxisSpeed <= fVar37 * local_180 * (cl->accumulatedMouseDelta).v[0])) {
       bVar8 = false;
     }
     else {
       bVar8 = true;
     }
-    bVar14 = (byte)local_178;
-    if ((float)((uint)local_184 & uVar32) < fVar18) {
-      bVar14 = 1;
+    bVar13 = (byte)local_178;
+    if ((float)((uint)local_184 & uVar31) < fVar17) {
+      bVar13 = 1;
     }
-    CL_Input_UpdateViewAnglesAxis(pCVar11,PITCH,fVar20,bVar6,fVar34);
-    if ((((float)((uint)(pCVar11->accumulatedMouseDelta).v[0] & uVar32) < 0.001) || (bVar8)) ||
-       ((fVar20 <= fVar34 || (fVar21 < fVar20)))) {
-      (pCVar11->accumulatedMouseDelta).v[0] = 0.0;
+    CL_Input_UpdateViewAnglesAxis(cl,PITCH,fVar19,bVar6,capAxisSpeed);
+    if ((((float)((uint)(cl->accumulatedMouseDelta).v[0] & uVar31) < 0.001) || (bVar8)) ||
+       ((fVar19 <= capAxisSpeed || (fVar20 < fVar19)))) {
+      (cl->accumulatedMouseDelta).v[0] = 0.0;
     }
-    auVar37 = ZEXT464(0x80000000);
+    auVar35 = ZEXT464(0x80000000);
     iVar10 = -1;
-    if (fVar22 < -0.0) {
+    if (fVar21 < -0.0) {
       iVar10 = 1;
     }
-    auVar24 = vminss_avx(ZEXT416((uint)local_180),auVar38._0_16_);
-    iVar10 = (int)((float)iVar10 * auVar24._0_4_);
-    lVar17 = local_168;
+    auVar23 = vminss_avx(ZEXT416((uint)local_180),auVar36._0_16_);
+    iVar10 = (int)((float)iVar10 * auVar23._0_4_);
+    lVar16 = local_168;
   }
-  fVar18 = 0.001;
-  if ((local_150 < (float)((uint)local_184 & uVar32)) ||
-     (local_150 < (float)((uint)local_180 & uVar32))) {
-    pCVar11->accumulatedInputTimer = 0;
+  fVar17 = 0.001;
+  if ((local_150 < (float)((uint)local_184 & uVar31)) ||
+     (local_150 < (float)((uint)local_180 & uVar31))) {
+    cl->accumulatedInputTimer = 0;
   }
   else {
-    if ((local_14c == fVar34) && (param_5 == fVar34)) {
+    if ((local_14c == capAxisSpeed) && (rawMy == capAxisSpeed)) {
       bVar7 = 0;
     }
     else {
       bVar7 = 1;
     }
-    if ((bVar14 & bVar7) != 0) {
-      pCVar11->accumulatedInputTimer = pCVar11->accumulatedInputTimer + frame_msec;
+    if ((bVar13 & bVar7) != 0) {
+      cl->accumulatedInputTimer = cl->accumulatedInputTimer + frame_msec;
     }
   }
   bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal((void *)(lVar17 + 0x14),ACTIVE,0x11);
+          TestFlagInternal((void *)(lVar16 + 0x14),ACTIVE,0x11);
   if (bVar6) {
     iVar10 = 0;
-    iVar16 = 0;
+    iVar15 = 0;
   }
   bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagStrict((void *)(lVar17 + 0x1c),ENABLE_MOUSE_STEER);
+          TestFlagStrict((void *)(lVar16 + 0x1c),ENABLE_MOUSE_STEER);
   if (bVar6) {
-    fVar19 = 2.0;
-    auVar30._0_12_ = ZEXT812(0);
-    auVar30._12_4_ = 0;
-    auVar38 = ZEXT1664(auVar30);
-    auVar24 = vroundss_avx(auVar30,ZEXT416((uint)(local_184 * 2.0 + fVar40)),1);
-    sVar9 = CL_Input_ClampInputChar((int)auVar24._0_4_ + (int)param_2->yawmove);
-    param_2->yawmove = sVar9;
-    auVar24 = vroundss_avx(auVar38._0_16_,ZEXT416((uint)(fVar19 * local_180 + fVar40)),1);
-    sVar9 = CL_Input_ClampInputChar((int)auVar24._0_4_ + (int)param_2->pitchmove);
-    param_2->pitchmove = sVar9;
+    fVar18 = 2.0;
+    auVar29._0_12_ = ZEXT812(0);
+    auVar29._12_4_ = 0;
+    auVar36 = ZEXT1664(auVar29);
+    auVar23 = vroundss_avx(auVar29,ZEXT416((uint)(local_184 * 2.0 + fVar38)),1);
+    sVar9 = CL_Input_ClampInputChar((int)auVar23._0_4_ + (int)cmd->yawmove);
+    cmd->yawmove = sVar9;
+    auVar23 = vroundss_avx(auVar36._0_16_,ZEXT416((uint)(fVar18 * local_180 + fVar38)),1);
+    sVar9 = CL_Input_ClampInputChar((int)auVar23._0_4_ + (int)cmd->pitchmove);
+    cmd->pitchmove = sVar9;
   }
   else {
     bVar6 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagStrict((void *)(lVar17 + 0x1c),MOUSE_VEHICLE_STEER);
+            TestFlagStrict((void *)(lVar16 + 0x1c),MOUSE_VEHICLE_STEER);
     if (bVar6) {
-      fVar19 = Dvar_GetFloat_Internal_DebugName
+      fVar18 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_m_vehMouseSteerSensitivity,"m_vehMouseSteerSensitivity");
-      auVar24 = vminss_avx(ZEXT416((uint)(fVar19 * local_184)),auVar38._0_16_);
-      auVar33 = ZEXT464(0xc2fe0000);
-      auVar24 = vmaxss_avx(auVar24,auVar33._0_16_);
+      auVar23 = vminss_avx(ZEXT416((uint)(fVar18 * local_184)),auVar36._0_16_);
+      auVar32 = ZEXT464(0xc2fe0000);
+      auVar23 = vmaxss_avx(auVar23,auVar32._0_16_);
       auVar2._8_8_ = 0;
       auVar2._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar28._4_12_ = SUB1612(auVar2 << 0x40,4);
-      auVar28._0_4_ = auVar24._0_4_ + fVar40;
-      auVar35._0_12_ = ZEXT812(0);
-      auVar35._12_4_ = 0;
-      auVar36 = ZEXT1664(auVar35);
-      auVar24 = vroundss_avx(auVar35,auVar28,1);
-      sVar9 = CL_Input_ClampInputChar((int)auVar24._0_4_ + (int)param_2->yawmove);
-      param_2->yawmove = -sVar9;
-      fVar20 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_pitch,"m_pitch");
-      fVar21 = CL_Input_GetClientLookInversion(param_1);
-      fVar19 = local_180;
-      if (auVar37._0_4_ < fVar21 * fVar20) {
-        fVar19 = -local_180;
+      auVar27._4_12_ = SUB1612(auVar2 << 0x40,4);
+      auVar27._0_4_ = auVar23._0_4_ + fVar38;
+      auVar33._0_12_ = ZEXT812(0);
+      auVar33._12_4_ = 0;
+      auVar34 = ZEXT1664(auVar33);
+      auVar23 = vroundss_avx(auVar33,auVar27,1);
+      sVar9 = CL_Input_ClampInputChar((int)auVar23._0_4_ + (int)cmd->yawmove);
+      cmd->yawmove = -sVar9;
+      fVar19 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_pitch,"m_pitch");
+      fVar20 = CL_Input_GetClientLookInversion(localClientNum);
+      fVar18 = local_180;
+      if (auVar35._0_4_ < fVar20 * fVar19) {
+        fVar18 = -local_180;
       }
-      fVar20 = Dvar_GetFloat_Internal_DebugName
+      fVar19 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_m_vehMouseSteerSensitivity,"m_vehMouseSteerSensitivity");
-      auVar24 = vminss_avx(ZEXT416((uint)(fVar20 * fVar19)),auVar38._0_16_);
-      auVar24 = vmaxss_avx(auVar24,auVar33._0_16_);
-      auVar26._4_8_ = SUB128(ZEXT812(0),4);
-      auVar26._0_4_ = auVar24._0_4_ + fVar40;
-      auVar26._12_4_ = 0;
-      auVar24 = vroundss_avx(auVar36._0_16_,auVar26,1);
-      sVar9 = CL_Input_ClampInputChar((int)auVar24._0_4_ + (int)param_2->pitchmove);
-      param_2->pitchmove = sVar9;
+      auVar23 = vminss_avx(ZEXT416((uint)(fVar19 * fVar18)),auVar36._0_16_);
+      auVar23 = vmaxss_avx(auVar23,auVar32._0_16_);
+      auVar25._4_8_ = SUB128(ZEXT812(0),4);
+      auVar25._0_4_ = auVar23._0_4_ + fVar38;
+      auVar25._12_4_ = 0;
+      auVar23 = vroundss_avx(auVar34._0_16_,auVar25,1);
+      sVar9 = CL_Input_ClampInputChar((int)auVar23._0_4_ + (int)cmd->pitchmove);
+      cmd->pitchmove = sVar9;
     }
     else {
-      iVar10 = param_2->pitchmove + iVar10;
+      iVar10 = cmd->pitchmove + iVar10;
       if (0x7f < iVar10) {
         iVar10 = 0x7f;
       }
@@ -1172,41 +1178,41 @@ LAB_141af76af:
       if (iVar10 < -0x80) {
         sVar9 = -0x80;
       }
-      param_2->pitchmove = sVar9;
-      iVar16 = param_2->yawmove + iVar16;
-      if (0x7f < iVar16) {
-        iVar16 = 0x7f;
+      cmd->pitchmove = sVar9;
+      iVar15 = cmd->yawmove + iVar15;
+      if (0x7f < iVar15) {
+        iVar15 = 0x7f;
       }
-      sVar9 = (schar)iVar16;
-      if (iVar16 < -0x80) {
+      sVar9 = (schar)iVar15;
+      if (iVar15 < -0x80) {
         sVar9 = -0x80;
       }
-      param_2->yawmove = sVar9;
+      cmd->yawmove = sVar9;
     }
   }
 LAB_141af78ff:
-  ClActiveClient_GetCLViewangles(pCVar11,&local_160);
+  ClActiveClient_GetCLViewangles(cl,&local_160);
   local_130.deltaTime = local_174;
-  local_130.deltaTimeScaled = (float)cls.frametime * fVar18;
+  local_130.deltaTimeScaled = (float)cls.frametime * fVar17;
   local_130.pitch = local_160.v[0];
   local_130.yaw = local_160.v[1];
   local_130.yawAxis = 0.0;
   local_130.yawMax = 0.0;
   local_130.forwardAxis = 0.0;
   local_130.rightAxis = 0.0;
-  local_130.buttons = param_2->buttons;
-  local_130.meleeChargeEnt = param_2->meleeChargeEnt;
-  local_130.pitchAxis = fVar34;
-  local_130.pitchMax = fVar34;
-  local_130.localClientNum = param_1;
+  local_130.buttons = cmd->buttons;
+  local_130.meleeChargeEnt = cmd->meleeChargeEnt;
+  local_130.pitchAxis = capAxisSpeed;
+  local_130.pitchMax = capAxisSpeed;
+  local_130.localClientNum = localClientNum;
   AimAssist_UpdateMouseInput(&local_130,&local_140);
-  ClActiveClient_SetCLViewangles(pCVar11,&local_160);
-  BG_SetMeleeChargeCmd(&local_140,param_2);
-  param_2->scriptedMeleeTarget = local_140.scriptedMeleeTarget;
-  pvVar15 = &local_160;
-  for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
-    *(undefined1 *)pvVar15 = 0;
-    pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+  ClActiveClient_SetCLViewangles(cl,&local_160);
+  BG_SetMeleeChargeCmd(&local_140,cmd);
+  cmd->scriptedMeleeTarget = local_140.scriptedMeleeTarget;
+  pvVar14 = &local_160;
+  for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
+    *(undefined1 *)pvVar14 = 0;
+    pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
   }
   return;
 }
@@ -1221,21 +1227,22 @@ LAB_141af78ff:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl CL_InputSP_CmdButtons(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet *param_3)
+void __cdecl
+CL_InputSP_CmdButtons(LocalClientNum_t localClientNum,usercmd_s *cmd,ButtonSet *outClearButtons)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   ClActiveClientSP *pCVar3;
-  playerState_s *ppVar4;
+  playerState_s *ps;
   
-  CL_Input_CmdButtons(param_1,param_2,param_3);
-  CL_Input_UpdateCmdButton(param_1,&param_2->buttons,0x22,0x10000,param_3);
-  pCVar3 = ClActiveClientSP::GetClientSP(param_1);
+  CL_Input_CmdButtons(localClientNum,cmd,outClearButtons);
+  CL_Input_UpdateCmdButton(localClientNum,&cmd->buttons,0x22,0x10000,outClearButtons);
+  pCVar3 = ClActiveClientSP::GetClientSP(localClientNum);
   bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
           ::TestFlagInternal(&(pCVar3->ps).weapCommon.weapFlags,ACTIVE,0);
   if (bVar2) {
-    param_2->buttons = param_2->buttons | 0x10;
+    cmd->buttons = cmd->buttons | 0x10;
   }
   if (1 < (pCVar3->ps).pm_type - 2U) {
     if (pCVar3 == (ClActiveClientSP *)0xffffffffffff78c0) {
@@ -1247,25 +1254,25 @@ void __cdecl CL_InputSP_CmdButtons(LocalClientNum_t param_1,usercmd_s *param_2,B
             ::TestFlagInternal(&(pCVar3->ps).eFlags,ACTIVE,0xb);
     if (!bVar2) goto LAB_141af42f4;
   }
-  CL_Input_UpdateCmdButton(param_1,&param_2->buttons,0xc,0x100,param_3);
+  CL_Input_UpdateCmdButton(localClientNum,&cmd->buttons,0xc,0x100,outClearButtons);
 LAB_141af42f4:
-  if ((g_playersKb[(int)param_1][0x26].active != false) ||
-     (g_playersKb[(int)param_1][0x26].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x200;
+  if ((g_playersKb[(int)localClientNum][0x26].active != false) ||
+     (g_playersKb[(int)localClientNum][0x26].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x200;
   }
-  if ((g_playersKb[(int)param_1][0x25].active != false) ||
-     (g_playersKb[(int)param_1][0x25].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 1;
+  if ((g_playersKb[(int)localClientNum][0x25].active != false) ||
+     (g_playersKb[(int)localClientNum][0x25].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 1;
   }
-  ppVar4 = &pCVar3->ps;
-  if (ppVar4 == (playerState_s *)0x0) {
+  ps = &pCVar3->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x556,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar2 = BG_Skydive_IsSkydiving(ppVar4);
+  bVar2 = BG_Skydive_IsSkydiving(ps);
   if (!bVar2) {
-    bVar2 = BG_Ladder_IsDualWieldingAllowed(ppVar4);
+    bVar2 = BG_Ladder_IsDualWieldingAllowed(ps);
     pdVar1 = DVARBOOL_cl_accessibilityAkimboEnabled;
     if ((bVar2) && ((pCVar3->ps).weapCommon.lastWeaponHand == WEAPON_HAND_LEFT)) {
       if (DVARBOOL_cl_accessibilityAkimboEnabled == (dvar_t *)0x0) {
@@ -1276,14 +1283,14 @@ LAB_141af42f4:
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_cl_accessibilityAkimboEnabled);
       if (((pdVar1->current).enabled != false) &&
-         ((g_playersKb[(int)param_1][0x25].active != false ||
-          (g_playersKb[(int)param_1][0x25].wasPressed != false)))) {
-        param_2->buttons = param_2->buttons | 0x20000;
+         ((g_playersKb[(int)localClientNum][0x25].active != false ||
+          (g_playersKb[(int)localClientNum][0x25].wasPressed != false)))) {
+        cmd->buttons = cmd->buttons | 0x20000;
       }
     }
   }
-  g_playersKb[(int)param_1][0x25].wasPressed = false;
-  CL_Input_ValidateCmdButtons(param_1,param_2);
+  g_playersKb[(int)localClientNum][0x25].wasPressed = false;
+  CL_Input_ValidateCmdButtons(localClientNum,cmd);
   return;
 }
 
@@ -1297,120 +1304,121 @@ LAB_141af42f4:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl CL_InputSP_FinishMove(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet *param_3)
+void __cdecl
+CL_InputSP_FinishMove(LocalClientNum_t localClientNum,usercmd_s *cmd,ButtonSet *outClearButtons)
 
 {
-  Weapon *pWVar1;
-  undefined4 uVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
-  undefined8 uVar5;
+  Weapon *r_weapon;
+  undefined4 uVar1;
+  float fVar2;
+  undefined1 auVar3 [16];
+  undefined8 uVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
+  undefined8 uVar7;
   undefined8 uVar8;
   undefined8 uVar9;
-  undefined8 uVar10;
+  undefined2 uVar10;
   undefined2 uVar11;
   undefined2 uVar12;
-  undefined2 uVar13;
-  int iVar14;
-  ClActiveClientSP *pCVar15;
-  longlong lVar16;
-  base_vec3_t<int> *pbVar17;
-  uint uVar18;
-  vec3_t *pvVar19;
-  undefined1 auVar20 [64];
+  int iVar13;
+  ClActiveClientSP *activeClient;
+  longlong lVar14;
+  base_vec3_t<int> *pbVar15;
+  uint uVar16;
+  vec3_t *pvVar17;
+  undefined1 auVar18 [64];
+  float fVar19;
+  float fVar20;
   float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
+  float maxAbsValueSize;
   vec3_t local_90 [8];
   
-  pCVar15 = ClActiveClientSP::GetClientSP(param_1);
-  uVar11 = *(undefined2 *)((longlong)&pCVar15->_padding_ + 2);
-  uVar12 = *(undefined2 *)((longlong)&pCVar15->_padding_ + 4);
-  uVar13 = *(undefined2 *)((longlong)&pCVar15->_padding_ + 6);
-  lVar16 = pCVar15->_padding_;
-  lVar6 = pCVar15->_padding_;
-  lVar7 = pCVar15->_padding_;
-  (param_2->weapon).weaponIdx = *(undefined2 *)&pCVar15->_padding_;
-  (param_2->weapon).stickerIndices[0] = uVar11;
-  (param_2->weapon).stickerIndices[1] = uVar12;
-  (param_2->weapon).stickerIndices[2] = uVar13;
-  *(longlong *)((param_2->weapon).stickerIndices + 3) = lVar16;
-  *(longlong *)((param_2->weapon).weaponAttachments + 2) = lVar6;
-  *(longlong *)((param_2->weapon).weaponAttachments + 10) = lVar7;
-  lVar16 = pCVar15->_padding_;
-  *(longlong *)((param_2->weapon).attachmentVariationIndices + 5) = pCVar15->_padding_;
-  *(longlong *)((param_2->weapon).attachmentVariationIndices + 0xd) = lVar16;
-  *(longlong *)((param_2->weapon).attachmentVariationIndices + 0x15) = pCVar15->_padding_;
-  uVar2 = (undefined4)pCVar15->_padding_;
-  (param_2->weapon).weaponCamo = (char)uVar2;
-  (param_2->weapon).weaponLootId = (char)((uint)uVar2 >> 8);
-  (param_2->weapon).scopeVariation = (char)((uint)uVar2 >> 0x10);
-  (param_2->weapon).visualAttachmentHighAddr = (char)((uint)uVar2 >> 0x18);
-  pWVar1 = &param_2->offHand;
-  uVar5 = *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  uVar8 = *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  uVar9 = *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  uVar10 = *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  pWVar1->weaponIdx = (short)uVar5;
-  pWVar1->stickerIndices[0] = (short)((ulonglong)uVar5 >> 0x10);
-  pWVar1->stickerIndices[1] = (short)((ulonglong)uVar5 >> 0x20);
-  pWVar1->stickerIndices[2] = (short)((ulonglong)uVar5 >> 0x30);
-  *(undefined8 *)((param_2->offHand).stickerIndices + 3) = uVar8;
-  *(undefined8 *)((param_2->offHand).weaponAttachments + 2) = uVar9;
-  *(undefined8 *)((param_2->offHand).weaponAttachments + 10) = uVar10;
-  uVar5 = *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  *(undefined8 *)((param_2->offHand).attachmentVariationIndices + 5) =
-       *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  *(undefined8 *)((param_2->offHand).attachmentVariationIndices + 0xd) = uVar5;
-  *(undefined8 *)((param_2->offHand).attachmentVariationIndices + 0x15) =
-       *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  uVar2 = *(undefined4 *)((longlong)&pCVar15->_padding_ + 4);
-  (param_2->offHand).weaponCamo = (char)uVar2;
-  (param_2->offHand).weaponLootId = (char)((uint)uVar2 >> 8);
-  (param_2->offHand).scopeVariation = (char)((uint)uVar2 >> 0x10);
-  (param_2->offHand).visualAttachmentHighAddr = (char)((uint)uVar2 >> 0x18);
-  param_2->isAlternate = (int)pCVar15->_padding_ != 0;
-  BG_AssertOffhandIndexOrNone(pWVar1);
-  param_2->serverTime = com_time;
-  param_2->inputTime = (int)pCVar15->_padding_;
-  ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar15,local_90);
-  uVar18 = 0;
-  auVar20 = ZEXT1264(ZEXT812(0));
-  pbVar17 = &param_2->angles;
-  lVar16 = (longlong)local_90 - (longlong)pbVar17;
-  fVar21 = 0.0027777778;
-  fVar22 = 0.5;
-  fVar23 = 360.0;
-  fVar24 = 180.0;
+  activeClient = ClActiveClientSP::GetClientSP(localClientNum);
+  uVar10 = *(undefined2 *)((longlong)&activeClient->_padding_ + 2);
+  uVar11 = *(undefined2 *)((longlong)&activeClient->_padding_ + 4);
+  uVar12 = *(undefined2 *)((longlong)&activeClient->_padding_ + 6);
+  lVar14 = activeClient->_padding_;
+  lVar5 = activeClient->_padding_;
+  lVar6 = activeClient->_padding_;
+  (cmd->weapon).weaponIdx = *(undefined2 *)&activeClient->_padding_;
+  (cmd->weapon).stickerIndices[0] = uVar10;
+  (cmd->weapon).stickerIndices[1] = uVar11;
+  (cmd->weapon).stickerIndices[2] = uVar12;
+  *(longlong *)((cmd->weapon).stickerIndices + 3) = lVar14;
+  *(longlong *)((cmd->weapon).weaponAttachments + 2) = lVar5;
+  *(longlong *)((cmd->weapon).weaponAttachments + 10) = lVar6;
+  lVar14 = activeClient->_padding_;
+  *(longlong *)((cmd->weapon).attachmentVariationIndices + 5) = activeClient->_padding_;
+  *(longlong *)((cmd->weapon).attachmentVariationIndices + 0xd) = lVar14;
+  *(longlong *)((cmd->weapon).attachmentVariationIndices + 0x15) = activeClient->_padding_;
+  uVar1 = (undefined4)activeClient->_padding_;
+  (cmd->weapon).weaponCamo = (char)uVar1;
+  (cmd->weapon).weaponLootId = (char)((uint)uVar1 >> 8);
+  (cmd->weapon).scopeVariation = (char)((uint)uVar1 >> 0x10);
+  (cmd->weapon).visualAttachmentHighAddr = (char)((uint)uVar1 >> 0x18);
+  r_weapon = &cmd->offHand;
+  uVar4 = *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  uVar7 = *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  uVar8 = *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  uVar9 = *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  r_weapon->weaponIdx = (short)uVar4;
+  r_weapon->stickerIndices[0] = (short)((ulonglong)uVar4 >> 0x10);
+  r_weapon->stickerIndices[1] = (short)((ulonglong)uVar4 >> 0x20);
+  r_weapon->stickerIndices[2] = (short)((ulonglong)uVar4 >> 0x30);
+  *(undefined8 *)((cmd->offHand).stickerIndices + 3) = uVar7;
+  *(undefined8 *)((cmd->offHand).weaponAttachments + 2) = uVar8;
+  *(undefined8 *)((cmd->offHand).weaponAttachments + 10) = uVar9;
+  uVar4 = *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  *(undefined8 *)((cmd->offHand).attachmentVariationIndices + 5) =
+       *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  *(undefined8 *)((cmd->offHand).attachmentVariationIndices + 0xd) = uVar4;
+  *(undefined8 *)((cmd->offHand).attachmentVariationIndices + 0x15) =
+       *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  uVar1 = *(undefined4 *)((longlong)&activeClient->_padding_ + 4);
+  (cmd->offHand).weaponCamo = (char)uVar1;
+  (cmd->offHand).weaponLootId = (char)((uint)uVar1 >> 8);
+  (cmd->offHand).scopeVariation = (char)((uint)uVar1 >> 0x10);
+  (cmd->offHand).visualAttachmentHighAddr = (char)((uint)uVar1 >> 0x18);
+  cmd->isAlternate = (int)activeClient->_padding_ != 0;
+  BG_AssertOffhandIndexOrNone(r_weapon);
+  cmd->serverTime = com_time;
+  cmd->inputTime = (int)activeClient->_padding_;
+  ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,local_90);
+  uVar16 = 0;
+  auVar18 = ZEXT1264(ZEXT812(0));
+  pbVar15 = &cmd->angles;
+  lVar14 = (longlong)local_90 - (longlong)pbVar15;
+  fVar19 = 0.0027777778;
+  fVar20 = 0.5;
+  fVar21 = 360.0;
+  maxAbsValueSize = 180.0;
   while( true ) {
-    if (2 < uVar18) {
+    if (2 < uVar16) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar3 = fVar21 * *(float *)(lVar16 + (longlong)pbVar17);
-    auVar4 = vroundss_avx(auVar20._0_16_,ZEXT416((uint)(fVar3 + fVar22)),1);
-    iVar14 = MSG_PackSignedFloat((fVar3 - auVar4._0_4_) * fVar23,fVar24,0x14);
-    if (2 < uVar18) break;
-    pbVar17->v[0] = iVar14;
-    uVar18 = uVar18 + 1;
-    pbVar17 = (base_vec3_t<int> *)((longlong)pbVar17 + 4);
-    if (2 < (int)uVar18) {
-      param_2->gunPitch = pCVar15->cgameUserCmdGunPitch;
-      param_2->gunYaw = pCVar15->cgameUserCmdGunYaw;
-      param_2->gunXOfs = pCVar15->cgameUserCmdGunXOfs;
-      param_2->gunYOfs = pCVar15->cgameUserCmdGunYOfs;
-      param_2->gunZOfs = pCVar15->cgameUserCmdGunZOfs;
-      CL_Input_FinishCmdButtons(param_1,param_2,param_3);
-      pvVar19 = local_90;
-      for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
-        *(undefined1 *)pvVar19 = 0;
-        pvVar19 = (vec3_t *)((longlong)pvVar19 + 1);
+    fVar2 = fVar19 * *(float *)(lVar14 + (longlong)pbVar15);
+    auVar3 = vroundss_avx(auVar18._0_16_,ZEXT416((uint)(fVar2 + fVar20)),1);
+    iVar13 = MSG_PackSignedFloat((fVar2 - auVar3._0_4_) * fVar21,maxAbsValueSize,0x14);
+    if (2 < uVar16) break;
+    pbVar15->v[0] = iVar13;
+    uVar16 = uVar16 + 1;
+    pbVar15 = (base_vec3_t<int> *)((longlong)pbVar15 + 4);
+    if (2 < (int)uVar16) {
+      cmd->gunPitch = activeClient->cgameUserCmdGunPitch;
+      cmd->gunYaw = activeClient->cgameUserCmdGunYaw;
+      cmd->gunXOfs = activeClient->cgameUserCmdGunXOfs;
+      cmd->gunYOfs = activeClient->cgameUserCmdGunYOfs;
+      cmd->gunZOfs = activeClient->cgameUserCmdGunZOfs;
+      CL_Input_FinishCmdButtons(localClientNum,cmd,outClearButtons);
+      pvVar17 = local_90;
+      for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
+        *(undefined1 *)pvVar17 = 0;
+        pvVar17 = (vec3_t *)((longlong)pvVar17 + 1);
       }
       return;
     }
@@ -1484,19 +1492,19 @@ CL_InputSP_CreateCmd(usercmd_s *__return_storage_ptr__,LocalClientNum_t param_1,
   bool bVar17;
   bool bVar18;
   int iVar19;
-  ClActiveClientSP *pCVar20;
-  cg_t *pcVar21;
-  ClActiveClientSP *pCVar22;
-  ClActiveClientSP *pCVar23;
-  GamerSettingState *pGVar24;
+  ClActiveClientSP *activeClient;
+  cg_t *pcVar20;
+  ClActiveClientSP *pCVar21;
+  ClActiveClientSP *cl;
+  GamerSettingState *pGVar22;
+  usercmd_s *puVar23;
+  longlong lVar24;
   usercmd_s *puVar25;
-  longlong lVar26;
-  usercmd_s *puVar27;
-  usercmd_s *puVar28;
-  int iVar29;
-  vec3_t *pvVar30;
-  float fVar31;
-  float fVar32;
+  usercmd_s *puVar26;
+  int iVar27;
+  vec3_t *pvVar28;
+  float fVar29;
+  float fVar30;
   undefined1 auStackY_1d8 [32];
   float local_198;
   float local_194;
@@ -1510,8 +1518,8 @@ CL_InputSP_CreateCmd(usercmd_s *__return_storage_ptr__,LocalClientNum_t param_1,
   local_58 = __security_cookie ^ (ulonglong)auStackY_1d8;
   memset(&local_168,0,0x108);
   local_168.meleeChargeEnt = 0x7ff;
-  pCVar20 = ClActiveClientSP::GetClientSP(param_1);
-  ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar20,&local_180);
+  activeClient = ClActiveClientSP::GetClientSP(param_1);
+  ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,&local_180);
   local_168.extrapolationMax = 0;
   local_168.interpolationMax = 0;
   if (CgVehicleSystem::ms_allocatedType == NONE) {
@@ -1536,95 +1544,95 @@ CL_InputSP_CreateCmd(usercmd_s *__return_storage_ptr__,LocalClientNum_t param_1,
   }
   CgVehicleSystem::PhysicsUpdateCmdValues
             (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1],&local_168);
-  pcVar21 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar21 == (cg_t *)0x0) {
+  pcVar20 = CG_GetLocalClientGlobals(param_1);
+  if (pcVar20 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x388,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (pcVar21->transitionSettleIsActive == false) {
-    if (pcVar21->snap == pcVar21->nextSnap) {
-      pcVar21->skipNextFrameInput = true;
+  if (pcVar20->transitionSettleIsActive == false) {
+    if (pcVar20->snap == pcVar20->nextSnap) {
+      pcVar20->skipNextFrameInput = true;
     }
     else {
-      if (pcVar21->skipNextFrameInput == false) {
+      if (pcVar20->skipNextFrameInput == false) {
         CL_InputSP_AdjustViewanglesForKeyboard(param_1);
         local_194 = 0.0;
         local_198 = 0.0;
         CL_Input_ValidateMouseMovementCalls();
         CL_Input_GetMouseMovement(param_1,&local_194,&local_198);
         bVar17 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                 ::TestFlagInternal(&(pCVar20->ps).pm_flags,ACTIVE,0x1c);
+                 ::TestFlagInternal(&(activeClient->ps).pm_flags,ACTIVE,0x1c);
         if ((bVar17) &&
            (CL_Input_RemoteControlMove(param_1,&local_168,true,param_2,local_194,local_198),
-           (pCVar20->ps).viewlocked_entNum == 0x7ff)) {
+           (activeClient->ps).viewlocked_entNum == 0x7ff)) {
           CL_InputSP_FinishMove(param_1,&local_168,param_2);
-          pvVar30 = &local_180;
-          for (lVar26 = 0xc; lVar26 != 0; lVar26 = lVar26 + -1) {
-            *(undefined1 *)pvVar30 = 0;
-            pvVar30 = (vec3_t *)((longlong)&(pvVar30->_s_1).x + 1);
+          pvVar28 = &local_180;
+          for (lVar24 = 0xc; lVar24 != 0; lVar24 = lVar24 + -1) {
+            *(undefined1 *)pvVar28 = 0;
+            pvVar28 = (vec3_t *)((longlong)&(pvVar28->_s_1).x + 1);
           }
-          puVar25 = &local_168;
-          lVar26 = 2;
-          puVar28 = __return_storage_ptr__;
+          puVar23 = &local_168;
+          lVar24 = 2;
+          puVar26 = __return_storage_ptr__;
           do {
-            UVar5 = puVar25->stateFlags;
-            iVar29 = puVar25->serverTime;
-            iVar19 = puVar25->commandTime;
-            iVar6 = puVar25->inputTime;
-            bVar2 = (puVar25->angles).xy;
-            puVar28->buttons = puVar25->buttons;
-            puVar28->stateFlags = UVar5;
-            puVar28->serverTime = iVar29;
-            puVar28->commandTime = iVar19;
-            puVar28->inputTime = iVar6;
-            (puVar28->angles).xy = bVar2;
-            uVar1 = *(undefined8 *)((puVar25->weapon).stickerIndices + 1);
-            uVar7 = (puVar25->weapon).weaponOthers;
-            uVar8 = (puVar25->weapon).weaponAttachments[0];
-            uVar9 = (puVar25->weapon).weaponAttachments[1];
-            uVar10 = (puVar25->weapon).weaponAttachments[2];
-            uVar11 = (puVar25->weapon).weaponAttachments[3];
-            uVar12 = (puVar25->weapon).weaponAttachments[4];
-            uVar13 = (puVar25->weapon).weaponAttachments[5];
-            uVar3 = *(undefined8 *)((puVar25->weapon).weaponAttachments + 6);
-            *(undefined8 *)((longlong)&puVar28->angles + 8) =
-                 *(undefined8 *)((longlong)&puVar25->angles + 8);
-            *(undefined8 *)((puVar28->weapon).stickerIndices + 1) = uVar1;
-            (puVar28->weapon).weaponOthers = uVar7;
-            (puVar28->weapon).weaponAttachments[0] = uVar8;
-            (puVar28->weapon).weaponAttachments[1] = uVar9;
-            (puVar28->weapon).weaponAttachments[2] = uVar10;
-            (puVar28->weapon).weaponAttachments[3] = uVar11;
-            (puVar28->weapon).weaponAttachments[4] = uVar12;
-            (puVar28->weapon).weaponAttachments[5] = uVar13;
-            *(undefined8 *)((puVar28->weapon).weaponAttachments + 6) = uVar3;
-            uVar1 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 9);
-            uVar3 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 0x11);
-            uVar4 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 0x19);
-            *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 1) =
-                 *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 1);
-            *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 9) = uVar1;
-            *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 0x11) = uVar3;
-            *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 0x19) = uVar4;
-            uVar7 = (puVar25->offHand).stickerIndices[0];
-            uVar14 = (puVar25->offHand).stickerIndices[1];
-            uVar15 = (puVar25->offHand).stickerIndices[2];
-            uVar1 = *(undefined8 *)((puVar25->offHand).stickerIndices + 3);
-            (puVar28->offHand).weaponIdx = (puVar25->offHand).weaponIdx;
-            (puVar28->offHand).stickerIndices[0] = uVar7;
-            (puVar28->offHand).stickerIndices[1] = uVar14;
-            (puVar28->offHand).stickerIndices[2] = uVar15;
-            *(undefined8 *)((puVar28->offHand).stickerIndices + 3) = uVar1;
-            puVar27 = (usercmd_s *)((puVar28->offHand).attachmentVariationIndices + 5);
-            uVar1 = *(undefined8 *)((puVar25->offHand).weaponAttachments + 10);
-            *(undefined8 *)((puVar28->offHand).weaponAttachments + 2) =
-                 *(undefined8 *)((puVar25->offHand).weaponAttachments + 2);
-            *(undefined8 *)((puVar28->offHand).weaponAttachments + 10) = uVar1;
-            puVar25 = (usercmd_s *)((puVar25->offHand).attachmentVariationIndices + 5);
-            lVar26 = lVar26 + -1;
-            puVar28 = puVar27;
-          } while (lVar26 != 0);
+            UVar5 = puVar23->stateFlags;
+            iVar27 = puVar23->serverTime;
+            iVar19 = puVar23->commandTime;
+            iVar6 = puVar23->inputTime;
+            bVar2 = (puVar23->angles).xy;
+            puVar26->buttons = puVar23->buttons;
+            puVar26->stateFlags = UVar5;
+            puVar26->serverTime = iVar27;
+            puVar26->commandTime = iVar19;
+            puVar26->inputTime = iVar6;
+            (puVar26->angles).xy = bVar2;
+            uVar1 = *(undefined8 *)((puVar23->weapon).stickerIndices + 1);
+            uVar7 = (puVar23->weapon).weaponOthers;
+            uVar8 = (puVar23->weapon).weaponAttachments[0];
+            uVar9 = (puVar23->weapon).weaponAttachments[1];
+            uVar10 = (puVar23->weapon).weaponAttachments[2];
+            uVar11 = (puVar23->weapon).weaponAttachments[3];
+            uVar12 = (puVar23->weapon).weaponAttachments[4];
+            uVar13 = (puVar23->weapon).weaponAttachments[5];
+            uVar3 = *(undefined8 *)((puVar23->weapon).weaponAttachments + 6);
+            *(undefined8 *)((longlong)&puVar26->angles + 8) =
+                 *(undefined8 *)((longlong)&puVar23->angles + 8);
+            *(undefined8 *)((puVar26->weapon).stickerIndices + 1) = uVar1;
+            (puVar26->weapon).weaponOthers = uVar7;
+            (puVar26->weapon).weaponAttachments[0] = uVar8;
+            (puVar26->weapon).weaponAttachments[1] = uVar9;
+            (puVar26->weapon).weaponAttachments[2] = uVar10;
+            (puVar26->weapon).weaponAttachments[3] = uVar11;
+            (puVar26->weapon).weaponAttachments[4] = uVar12;
+            (puVar26->weapon).weaponAttachments[5] = uVar13;
+            *(undefined8 *)((puVar26->weapon).weaponAttachments + 6) = uVar3;
+            uVar1 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 9);
+            uVar3 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x11);
+            uVar4 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x19);
+            *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 1) =
+                 *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 1);
+            *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 9) = uVar1;
+            *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 0x11) = uVar3;
+            *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 0x19) = uVar4;
+            uVar7 = (puVar23->offHand).stickerIndices[0];
+            uVar14 = (puVar23->offHand).stickerIndices[1];
+            uVar15 = (puVar23->offHand).stickerIndices[2];
+            uVar1 = *(undefined8 *)((puVar23->offHand).stickerIndices + 3);
+            (puVar26->offHand).weaponIdx = (puVar23->offHand).weaponIdx;
+            (puVar26->offHand).stickerIndices[0] = uVar7;
+            (puVar26->offHand).stickerIndices[1] = uVar14;
+            (puVar26->offHand).stickerIndices[2] = uVar15;
+            *(undefined8 *)((puVar26->offHand).stickerIndices + 3) = uVar1;
+            puVar25 = (usercmd_s *)((puVar26->offHand).attachmentVariationIndices + 5);
+            uVar1 = *(undefined8 *)((puVar23->offHand).weaponAttachments + 10);
+            *(undefined8 *)((puVar26->offHand).weaponAttachments + 2) =
+                 *(undefined8 *)((puVar23->offHand).weaponAttachments + 2);
+            *(undefined8 *)((puVar26->offHand).weaponAttachments + 10) = uVar1;
+            puVar23 = (usercmd_s *)((puVar23->offHand).attachmentVariationIndices + 5);
+            lVar24 = lVar24 + -1;
+            puVar26 = puVar25;
+          } while (lVar24 != 0);
           goto LAB_141af472a;
         }
         bVar17 = CL_Keys_IsCatcherActive(param_1,8);
@@ -1632,105 +1640,105 @@ CL_InputSP_CreateCmd(usercmd_s *__return_storage_ptr__,LocalClientNum_t param_1,
            (bVar17 = CL_Input_LocationSelection(param_1,&local_168,local_194,local_198,param_2),
            bVar17)) {
           CL_InputSP_FinishMove(param_1,&local_168,param_2);
-          pvVar30 = &local_180;
-          for (lVar26 = 0xc; lVar26 != 0; lVar26 = lVar26 + -1) {
-            *(undefined1 *)pvVar30 = 0;
-            pvVar30 = (vec3_t *)((longlong)&(pvVar30->_s_1).x + 1);
+          pvVar28 = &local_180;
+          for (lVar24 = 0xc; lVar24 != 0; lVar24 = lVar24 + -1) {
+            *(undefined1 *)pvVar28 = 0;
+            pvVar28 = (vec3_t *)((longlong)&(pvVar28->_s_1).x + 1);
           }
-          puVar25 = &local_168;
-          lVar26 = 2;
-          puVar28 = __return_storage_ptr__;
+          puVar23 = &local_168;
+          lVar24 = 2;
+          puVar26 = __return_storage_ptr__;
           do {
-            UVar5 = puVar25->stateFlags;
-            iVar29 = puVar25->serverTime;
-            iVar19 = puVar25->commandTime;
-            iVar6 = puVar25->inputTime;
-            bVar2 = (puVar25->angles).xy;
-            puVar28->buttons = puVar25->buttons;
-            puVar28->stateFlags = UVar5;
-            puVar28->serverTime = iVar29;
-            puVar28->commandTime = iVar19;
-            puVar28->inputTime = iVar6;
-            (puVar28->angles).xy = bVar2;
-            uVar1 = *(undefined8 *)((puVar25->weapon).stickerIndices + 1);
-            uVar7 = (puVar25->weapon).weaponOthers;
-            uVar8 = (puVar25->weapon).weaponAttachments[0];
-            uVar9 = (puVar25->weapon).weaponAttachments[1];
-            uVar10 = (puVar25->weapon).weaponAttachments[2];
-            uVar11 = (puVar25->weapon).weaponAttachments[3];
-            uVar12 = (puVar25->weapon).weaponAttachments[4];
-            uVar13 = (puVar25->weapon).weaponAttachments[5];
-            uVar3 = *(undefined8 *)((puVar25->weapon).weaponAttachments + 6);
-            *(undefined8 *)((longlong)&puVar28->angles + 8) =
-                 *(undefined8 *)((longlong)&puVar25->angles + 8);
-            *(undefined8 *)((puVar28->weapon).stickerIndices + 1) = uVar1;
-            (puVar28->weapon).weaponOthers = uVar7;
-            (puVar28->weapon).weaponAttachments[0] = uVar8;
-            (puVar28->weapon).weaponAttachments[1] = uVar9;
-            (puVar28->weapon).weaponAttachments[2] = uVar10;
-            (puVar28->weapon).weaponAttachments[3] = uVar11;
-            (puVar28->weapon).weaponAttachments[4] = uVar12;
-            (puVar28->weapon).weaponAttachments[5] = uVar13;
-            *(undefined8 *)((puVar28->weapon).weaponAttachments + 6) = uVar3;
-            uVar1 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 9);
-            uVar3 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 0x11);
-            uVar4 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 0x19);
-            *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 1) =
-                 *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 1);
-            *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 9) = uVar1;
-            *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 0x11) = uVar3;
-            *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 0x19) = uVar4;
-            uVar7 = (puVar25->offHand).stickerIndices[0];
-            uVar14 = (puVar25->offHand).stickerIndices[1];
-            uVar15 = (puVar25->offHand).stickerIndices[2];
-            uVar1 = *(undefined8 *)((puVar25->offHand).stickerIndices + 3);
-            (puVar28->offHand).weaponIdx = (puVar25->offHand).weaponIdx;
-            (puVar28->offHand).stickerIndices[0] = uVar7;
-            (puVar28->offHand).stickerIndices[1] = uVar14;
-            (puVar28->offHand).stickerIndices[2] = uVar15;
-            *(undefined8 *)((puVar28->offHand).stickerIndices + 3) = uVar1;
-            puVar27 = (usercmd_s *)((puVar28->offHand).attachmentVariationIndices + 5);
-            uVar1 = *(undefined8 *)((puVar25->offHand).weaponAttachments + 10);
-            *(undefined8 *)((puVar28->offHand).weaponAttachments + 2) =
-                 *(undefined8 *)((puVar25->offHand).weaponAttachments + 2);
-            *(undefined8 *)((puVar28->offHand).weaponAttachments + 10) = uVar1;
-            puVar25 = (usercmd_s *)((puVar25->offHand).attachmentVariationIndices + 5);
-            lVar26 = lVar26 + -1;
-            puVar28 = puVar27;
-          } while (lVar26 != 0);
+            UVar5 = puVar23->stateFlags;
+            iVar27 = puVar23->serverTime;
+            iVar19 = puVar23->commandTime;
+            iVar6 = puVar23->inputTime;
+            bVar2 = (puVar23->angles).xy;
+            puVar26->buttons = puVar23->buttons;
+            puVar26->stateFlags = UVar5;
+            puVar26->serverTime = iVar27;
+            puVar26->commandTime = iVar19;
+            puVar26->inputTime = iVar6;
+            (puVar26->angles).xy = bVar2;
+            uVar1 = *(undefined8 *)((puVar23->weapon).stickerIndices + 1);
+            uVar7 = (puVar23->weapon).weaponOthers;
+            uVar8 = (puVar23->weapon).weaponAttachments[0];
+            uVar9 = (puVar23->weapon).weaponAttachments[1];
+            uVar10 = (puVar23->weapon).weaponAttachments[2];
+            uVar11 = (puVar23->weapon).weaponAttachments[3];
+            uVar12 = (puVar23->weapon).weaponAttachments[4];
+            uVar13 = (puVar23->weapon).weaponAttachments[5];
+            uVar3 = *(undefined8 *)((puVar23->weapon).weaponAttachments + 6);
+            *(undefined8 *)((longlong)&puVar26->angles + 8) =
+                 *(undefined8 *)((longlong)&puVar23->angles + 8);
+            *(undefined8 *)((puVar26->weapon).stickerIndices + 1) = uVar1;
+            (puVar26->weapon).weaponOthers = uVar7;
+            (puVar26->weapon).weaponAttachments[0] = uVar8;
+            (puVar26->weapon).weaponAttachments[1] = uVar9;
+            (puVar26->weapon).weaponAttachments[2] = uVar10;
+            (puVar26->weapon).weaponAttachments[3] = uVar11;
+            (puVar26->weapon).weaponAttachments[4] = uVar12;
+            (puVar26->weapon).weaponAttachments[5] = uVar13;
+            *(undefined8 *)((puVar26->weapon).weaponAttachments + 6) = uVar3;
+            uVar1 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 9);
+            uVar3 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x11);
+            uVar4 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x19);
+            *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 1) =
+                 *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 1);
+            *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 9) = uVar1;
+            *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 0x11) = uVar3;
+            *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 0x19) = uVar4;
+            uVar7 = (puVar23->offHand).stickerIndices[0];
+            uVar14 = (puVar23->offHand).stickerIndices[1];
+            uVar15 = (puVar23->offHand).stickerIndices[2];
+            uVar1 = *(undefined8 *)((puVar23->offHand).stickerIndices + 3);
+            (puVar26->offHand).weaponIdx = (puVar23->offHand).weaponIdx;
+            (puVar26->offHand).stickerIndices[0] = uVar7;
+            (puVar26->offHand).stickerIndices[1] = uVar14;
+            (puVar26->offHand).stickerIndices[2] = uVar15;
+            *(undefined8 *)((puVar26->offHand).stickerIndices + 3) = uVar1;
+            puVar25 = (usercmd_s *)((puVar26->offHand).attachmentVariationIndices + 5);
+            uVar1 = *(undefined8 *)((puVar23->offHand).weaponAttachments + 10);
+            *(undefined8 *)((puVar26->offHand).weaponAttachments + 2) =
+                 *(undefined8 *)((puVar23->offHand).weaponAttachments + 2);
+            *(undefined8 *)((puVar26->offHand).weaponAttachments + 10) = uVar1;
+            puVar23 = (usercmd_s *)((puVar23->offHand).attachmentVariationIndices + 5);
+            lVar24 = lVar24 + -1;
+            puVar26 = puVar25;
+          } while (lVar24 != 0);
           goto LAB_141af472a;
         }
         bVar17 = Com_GameMode_SupportsFeature(PLAYER_SWIMMING);
         if (bVar17) {
-          pcVar21 = CG_GetLocalClientGlobals(param_1);
+          pcVar20 = CG_GetLocalClientGlobals(param_1);
           bVar17 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                   ::TestFlagInternal(&pcVar21->activePs[1].pm_flags,GameModeFlagValues::ms_spValue,
+                   ::TestFlagInternal(&pcVar20->activePs[1].pm_flags,GameModeFlagValues::ms_spValue,
                                       0x3a);
           bVar18 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                   ::TestFlagInternal(&pcVar21->activePs[0].pm_flags,GameModeFlagValues::ms_spValue,
+                   ::TestFlagInternal(&pcVar20->activePs[0].pm_flags,GameModeFlagValues::ms_spValue,
                                       0x3a);
           if (bVar18 != bVar17) {
-            iVar29 = 1;
+            iVar27 = 1;
             do {
-              iVar19 = CL_Keys_GetActiveBinding(param_1,iVar29);
+              iVar19 = CL_Keys_GetActiveBinding(param_1,iVar27);
               if (iVar19 == 0x1f) {
-                CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x1e,iVar29,com_frameTime);
+                CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x1e,iVar27,com_frameTime);
               }
-              iVar29 = iVar29 + 1;
-            } while (iVar29 < 0xde);
+              iVar27 = iVar27 + 1;
+            } while (iVar27 < 0xde);
           }
         }
         CL_InputSP_CmdButtons(param_1,&local_168,param_2);
-        pCVar22 = ClActiveClientSP::GetClientSP(param_1);
-        iVar29 = CL_InputSP_IgnoreStance(param_1);
-        if (iVar29 == 0) {
+        pCVar21 = ClActiveClientSP::GetClientSP(param_1);
+        iVar27 = CL_InputSP_IgnoreStance(param_1);
+        if (iVar27 == 0) {
           bVar17 = CL_HasHeldStance(param_1);
           if (bVar17) {
             CL_Input_AddTempStanceToCmd(param_1,&local_168);
           }
           else {
-            pCVar23 = ClActiveClientSP::GetClientSP(param_1);
-            CL_Input_StanceUpdate(param_1,(ClActiveClient *)pCVar23);
+            cl = ClActiveClientSP::GetClientSP(param_1);
+            CL_Input_StanceUpdate(param_1,(ClActiveClient *)cl);
             CL_Input_AddCurrentStanceToCmd(param_1,&local_168);
           }
         }
@@ -1744,24 +1752,24 @@ CL_InputSP_CreateCmd(usercmd_s *__return_storage_ptr__,LocalClientNum_t param_1,
         Dvar_CheckFrontendServerThread(DVARINT_cl_freemove);
         if (((pdVar16->current).integer == 2) ||
            (bVar17 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                     ::TestFlagInternal(&(pCVar22->ps).pm_flags,ACTIVE,0x10), !bVar17)) {
+                     ::TestFlagInternal(&(pCVar21->ps).pm_flags,ACTIVE,0x10), !bVar17)) {
           CL_Input_AdjustSpeedForAds(param_1,&local_168);
           CL_Input_AddLateralMoveToCmd(param_1,&local_168);
           CL_Input_AddPitchYawMoveToCmd(param_1,&local_168);
-          fVar31 = CL_Input_KeyState(g_playersKb[(int)param_1] + 0x13);
-          fVar32 = CL_Input_KeyState(g_playersKb[(int)param_1] + 0x1f);
-          local_168.upmove = CL_Input_ClampInputChar((int)(fVar31 * 127.0));
-          local_168.downmove = CL_Input_ClampInputChar((int)(fVar32 * 127.0));
+          fVar29 = CL_Input_KeyState(g_playersKb[(int)param_1] + 0x13);
+          fVar30 = CL_Input_KeyState(g_playersKb[(int)param_1] + 0x1f);
+          local_168.upmove = CL_Input_ClampInputChar((int)(fVar29 * 127.0));
+          local_168.downmove = CL_Input_ClampInputChar((int)(fVar30 * 127.0));
         }
-        fVar31 = Com_ViewScaleMsec(cls.frametime_base);
-        CL_InputSP_MouseMove(param_1,&local_168,fVar31,local_194,local_198);
-        CL_Input_UpdateMouseWheelSustainState(param_1,fVar31);
-        iVar29 = CL_Mgr_GetControllerFromClient(param_1);
-        bVar17 = GPad_IsActive(iVar29);
+        fVar29 = Com_ViewScaleMsec(cls.frametime_base);
+        CL_InputSP_MouseMove(param_1,&local_168,fVar29,local_194,local_198);
+        CL_Input_UpdateMouseWheelSustainState(param_1,fVar29);
+        iVar27 = CL_Mgr_GetControllerFromClient(param_1);
+        bVar17 = GPad_IsActive(iVar27);
         pdVar16 = DVARBOOL_ATClient_Enabled;
         if (bVar17) {
 LAB_141af4bad:
-          CL_InputSP_GamepadMove(param_1,fVar31,&local_168);
+          CL_InputSP_GamepadMove(param_1,fVar29,&local_168);
         }
         else {
           if (DVARBOOL_ATClient_Enabled == (dvar_t *)0x0) {
@@ -1774,194 +1782,194 @@ LAB_141af4bad:
           if ((pdVar16->current).enabled != false) goto LAB_141af4bad;
           local_168.inputFromGamepad = false;
         }
-        pcVar21 = CG_GetLocalClientGlobals(param_1);
-        pcVar21->frametimeInputSec = fVar31;
-        *(int *)&pCVar20->_padding_ = (int)pCVar20->_padding_ + (int)(fVar31 * 1000.0);
-        local_168.lightSample = pcVar21->lightSample;
-        pcVar21 = CG_GetLocalClientGlobals(param_1);
-        if (pcVar21 == (cg_t *)0xfffffffffffffff8) {
+        pcVar20 = CG_GetLocalClientGlobals(param_1);
+        pcVar20->frametimeInputSec = fVar29;
+        *(int *)&activeClient->_padding_ = (int)activeClient->_padding_ + (int)(fVar29 * 1000.0);
+        local_168.lightSample = pcVar20->lightSample;
+        pcVar20 = CG_GetLocalClientGlobals(param_1);
+        if (pcVar20 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",
                              0x3bd,ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        if (((((pcVar21->predictedPlayerState).cursorHintFlags & 0x10) != 0) &&
-            ((pcVar21->predictedPlayerState).cursorHintRange == USE_RANGE)) &&
-           (((pcVar21->predictedPlayerState).cursorHint != HINT_NONE &&
+        if (((((pcVar20->predictedPlayerState).cursorHintFlags & 0x10) != 0) &&
+            ((pcVar20->predictedPlayerState).cursorHintRange == USE_RANGE)) &&
+           (((pcVar20->predictedPlayerState).cursorHint != HINT_NONE &&
             ((local_168.buttons & 0x40000028) != 0)))) {
           local_168.buttons = local_168.buttons | 0x8000000000;
         }
         bVar17 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                 ::TestFlagStrict(&(pcVar21->predictedPlayerState).otherFlags,
+                 ::TestFlagStrict(&(pcVar20->predictedPlayerState).otherFlags,
                                   CURSOR_HINT_CONTROL_LOCK);
         if (bVar17) {
-          ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar20,&local_190);
+          ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,&local_190);
           local_190._0_8_ = CONCAT44(local_180.v[1],local_180.v[0]);
           local_190.v[2] = local_180.v[2];
-          ClActiveClient_SetCLViewangles((ClActiveClient *)pCVar20,&local_190);
+          ClActiveClient_SetCLViewangles((ClActiveClient *)activeClient,&local_190);
         }
-        ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar20,&local_190);
+        ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,&local_190);
         if (local_190.v[0] - local_180.v[0] <= 90.0) {
           if (90.0 < local_180.v[0] - local_190.v[0]) {
-            fVar31 = local_180.v[0] - 90.0;
+            fVar29 = local_180.v[0] - 90.0;
             goto LAB_141af4cec;
           }
         }
         else {
-          fVar31 = local_180.v[0] + 90.0;
+          fVar29 = local_180.v[0] + 90.0;
 LAB_141af4cec:
-          local_190.v[0] = fVar31;
-          ClActiveClient_SetCLViewangles((ClActiveClient *)pCVar20,&local_190);
+          local_190.v[0] = fVar29;
+          ClActiveClient_SetCLViewangles((ClActiveClient *)activeClient,&local_190);
         }
         CL_InputSP_FinishMove(param_1,&local_168,param_2);
-        iVar29 = CL_Mgr_GetControllerFromClient(param_1);
-        pGVar24 = GamerProfile_GetProfileSettings(iVar29);
-        local_168.rollSensitivity = (pGVar24->config).viewHorzSensitivity;
-        pvVar30 = &local_190;
-        for (lVar26 = 0xc; lVar26 != 0; lVar26 = lVar26 + -1) {
-          *(undefined1 *)pvVar30 = 0;
-          pvVar30 = (vec3_t *)((longlong)&(pvVar30->_s_1).x + 1);
+        iVar27 = CL_Mgr_GetControllerFromClient(param_1);
+        pGVar22 = GamerProfile_GetProfileSettings(iVar27);
+        local_168.rollSensitivity = (pGVar22->config).viewHorzSensitivity;
+        pvVar28 = &local_190;
+        for (lVar24 = 0xc; lVar24 != 0; lVar24 = lVar24 + -1) {
+          *(undefined1 *)pvVar28 = 0;
+          pvVar28 = (vec3_t *)((longlong)&(pvVar28->_s_1).x + 1);
         }
-        pvVar30 = &local_180;
-        for (lVar26 = 0xc; lVar26 != 0; lVar26 = lVar26 + -1) {
-          *(undefined1 *)pvVar30 = 0;
-          pvVar30 = (vec3_t *)((longlong)&(pvVar30->_s_1).x + 1);
+        pvVar28 = &local_180;
+        for (lVar24 = 0xc; lVar24 != 0; lVar24 = lVar24 + -1) {
+          *(undefined1 *)pvVar28 = 0;
+          pvVar28 = (vec3_t *)((longlong)&(pvVar28->_s_1).x + 1);
         }
-        puVar25 = &local_168;
-        lVar26 = 2;
-        puVar28 = __return_storage_ptr__;
+        puVar23 = &local_168;
+        lVar24 = 2;
+        puVar26 = __return_storage_ptr__;
         do {
-          UVar5 = puVar25->stateFlags;
-          iVar29 = puVar25->serverTime;
-          iVar19 = puVar25->commandTime;
-          iVar6 = puVar25->inputTime;
-          bVar2 = (puVar25->angles).xy;
-          puVar28->buttons = puVar25->buttons;
-          puVar28->stateFlags = UVar5;
-          puVar28->serverTime = iVar29;
-          puVar28->commandTime = iVar19;
-          puVar28->inputTime = iVar6;
-          (puVar28->angles).xy = bVar2;
-          uVar1 = *(undefined8 *)((puVar25->weapon).stickerIndices + 1);
-          uVar7 = (puVar25->weapon).weaponOthers;
-          uVar8 = (puVar25->weapon).weaponAttachments[0];
-          uVar9 = (puVar25->weapon).weaponAttachments[1];
-          uVar10 = (puVar25->weapon).weaponAttachments[2];
-          uVar11 = (puVar25->weapon).weaponAttachments[3];
-          uVar12 = (puVar25->weapon).weaponAttachments[4];
-          uVar13 = (puVar25->weapon).weaponAttachments[5];
-          uVar3 = *(undefined8 *)((puVar25->weapon).weaponAttachments + 6);
-          *(undefined8 *)((longlong)&puVar28->angles + 8) =
-               *(undefined8 *)((longlong)&puVar25->angles + 8);
-          *(undefined8 *)((puVar28->weapon).stickerIndices + 1) = uVar1;
-          (puVar28->weapon).weaponOthers = uVar7;
-          (puVar28->weapon).weaponAttachments[0] = uVar8;
-          (puVar28->weapon).weaponAttachments[1] = uVar9;
-          (puVar28->weapon).weaponAttachments[2] = uVar10;
-          (puVar28->weapon).weaponAttachments[3] = uVar11;
-          (puVar28->weapon).weaponAttachments[4] = uVar12;
-          (puVar28->weapon).weaponAttachments[5] = uVar13;
-          *(undefined8 *)((puVar28->weapon).weaponAttachments + 6) = uVar3;
-          uVar1 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 9);
-          uVar3 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 0x11);
-          uVar4 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 0x19);
-          *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 1) =
-               *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 1);
-          *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 9) = uVar1;
-          *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 0x11) = uVar3;
-          *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 0x19) = uVar4;
-          uVar7 = (puVar25->offHand).stickerIndices[0];
-          uVar14 = (puVar25->offHand).stickerIndices[1];
-          uVar15 = (puVar25->offHand).stickerIndices[2];
-          uVar1 = *(undefined8 *)((puVar25->offHand).stickerIndices + 3);
-          (puVar28->offHand).weaponIdx = (puVar25->offHand).weaponIdx;
-          (puVar28->offHand).stickerIndices[0] = uVar7;
-          (puVar28->offHand).stickerIndices[1] = uVar14;
-          (puVar28->offHand).stickerIndices[2] = uVar15;
-          *(undefined8 *)((puVar28->offHand).stickerIndices + 3) = uVar1;
-          puVar27 = (usercmd_s *)((puVar28->offHand).attachmentVariationIndices + 5);
-          uVar1 = *(undefined8 *)((puVar25->offHand).weaponAttachments + 10);
-          *(undefined8 *)((puVar28->offHand).weaponAttachments + 2) =
-               *(undefined8 *)((puVar25->offHand).weaponAttachments + 2);
-          *(undefined8 *)((puVar28->offHand).weaponAttachments + 10) = uVar1;
-          puVar25 = (usercmd_s *)((puVar25->offHand).attachmentVariationIndices + 5);
-          lVar26 = lVar26 + -1;
-          puVar28 = puVar27;
-        } while (lVar26 != 0);
+          UVar5 = puVar23->stateFlags;
+          iVar27 = puVar23->serverTime;
+          iVar19 = puVar23->commandTime;
+          iVar6 = puVar23->inputTime;
+          bVar2 = (puVar23->angles).xy;
+          puVar26->buttons = puVar23->buttons;
+          puVar26->stateFlags = UVar5;
+          puVar26->serverTime = iVar27;
+          puVar26->commandTime = iVar19;
+          puVar26->inputTime = iVar6;
+          (puVar26->angles).xy = bVar2;
+          uVar1 = *(undefined8 *)((puVar23->weapon).stickerIndices + 1);
+          uVar7 = (puVar23->weapon).weaponOthers;
+          uVar8 = (puVar23->weapon).weaponAttachments[0];
+          uVar9 = (puVar23->weapon).weaponAttachments[1];
+          uVar10 = (puVar23->weapon).weaponAttachments[2];
+          uVar11 = (puVar23->weapon).weaponAttachments[3];
+          uVar12 = (puVar23->weapon).weaponAttachments[4];
+          uVar13 = (puVar23->weapon).weaponAttachments[5];
+          uVar3 = *(undefined8 *)((puVar23->weapon).weaponAttachments + 6);
+          *(undefined8 *)((longlong)&puVar26->angles + 8) =
+               *(undefined8 *)((longlong)&puVar23->angles + 8);
+          *(undefined8 *)((puVar26->weapon).stickerIndices + 1) = uVar1;
+          (puVar26->weapon).weaponOthers = uVar7;
+          (puVar26->weapon).weaponAttachments[0] = uVar8;
+          (puVar26->weapon).weaponAttachments[1] = uVar9;
+          (puVar26->weapon).weaponAttachments[2] = uVar10;
+          (puVar26->weapon).weaponAttachments[3] = uVar11;
+          (puVar26->weapon).weaponAttachments[4] = uVar12;
+          (puVar26->weapon).weaponAttachments[5] = uVar13;
+          *(undefined8 *)((puVar26->weapon).weaponAttachments + 6) = uVar3;
+          uVar1 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 9);
+          uVar3 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x11);
+          uVar4 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x19);
+          *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 1) =
+               *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 1);
+          *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 9) = uVar1;
+          *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 0x11) = uVar3;
+          *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 0x19) = uVar4;
+          uVar7 = (puVar23->offHand).stickerIndices[0];
+          uVar14 = (puVar23->offHand).stickerIndices[1];
+          uVar15 = (puVar23->offHand).stickerIndices[2];
+          uVar1 = *(undefined8 *)((puVar23->offHand).stickerIndices + 3);
+          (puVar26->offHand).weaponIdx = (puVar23->offHand).weaponIdx;
+          (puVar26->offHand).stickerIndices[0] = uVar7;
+          (puVar26->offHand).stickerIndices[1] = uVar14;
+          (puVar26->offHand).stickerIndices[2] = uVar15;
+          *(undefined8 *)((puVar26->offHand).stickerIndices + 3) = uVar1;
+          puVar25 = (usercmd_s *)((puVar26->offHand).attachmentVariationIndices + 5);
+          uVar1 = *(undefined8 *)((puVar23->offHand).weaponAttachments + 10);
+          *(undefined8 *)((puVar26->offHand).weaponAttachments + 2) =
+               *(undefined8 *)((puVar23->offHand).weaponAttachments + 2);
+          *(undefined8 *)((puVar26->offHand).weaponAttachments + 10) = uVar1;
+          puVar23 = (usercmd_s *)((puVar23->offHand).attachmentVariationIndices + 5);
+          lVar24 = lVar24 + -1;
+          puVar26 = puVar25;
+        } while (lVar24 != 0);
         goto LAB_141af472a;
       }
-      pcVar21->skipNextFrameInput = false;
+      pcVar20->skipNextFrameInput = false;
     }
   }
   CL_Input_AddCurrentStanceToCmd(param_1,&local_168);
   CL_InputSP_FinishMove(param_1,&local_168,param_2);
-  pvVar30 = &local_180;
-  for (lVar26 = 0xc; lVar26 != 0; lVar26 = lVar26 + -1) {
-    *(undefined1 *)pvVar30 = 0;
-    pvVar30 = (vec3_t *)((longlong)&(pvVar30->_s_1).x + 1);
+  pvVar28 = &local_180;
+  for (lVar24 = 0xc; lVar24 != 0; lVar24 = lVar24 + -1) {
+    *(undefined1 *)pvVar28 = 0;
+    pvVar28 = (vec3_t *)((longlong)&(pvVar28->_s_1).x + 1);
   }
-  puVar25 = &local_168;
-  lVar26 = 2;
-  puVar28 = __return_storage_ptr__;
+  puVar23 = &local_168;
+  lVar24 = 2;
+  puVar26 = __return_storage_ptr__;
   do {
-    UVar5 = puVar25->stateFlags;
-    iVar29 = puVar25->serverTime;
-    iVar19 = puVar25->commandTime;
-    iVar6 = puVar25->inputTime;
-    bVar2 = (puVar25->angles).xy;
-    puVar28->buttons = puVar25->buttons;
-    puVar28->stateFlags = UVar5;
-    puVar28->serverTime = iVar29;
-    puVar28->commandTime = iVar19;
-    puVar28->inputTime = iVar6;
-    (puVar28->angles).xy = bVar2;
-    uVar1 = *(undefined8 *)((puVar25->weapon).stickerIndices + 1);
-    uVar7 = (puVar25->weapon).weaponOthers;
-    uVar8 = (puVar25->weapon).weaponAttachments[0];
-    uVar9 = (puVar25->weapon).weaponAttachments[1];
-    uVar10 = (puVar25->weapon).weaponAttachments[2];
-    uVar11 = (puVar25->weapon).weaponAttachments[3];
-    uVar12 = (puVar25->weapon).weaponAttachments[4];
-    uVar13 = (puVar25->weapon).weaponAttachments[5];
-    uVar3 = *(undefined8 *)((puVar25->weapon).weaponAttachments + 6);
-    *(undefined8 *)((longlong)&puVar28->angles + 8) =
-         *(undefined8 *)((longlong)&puVar25->angles + 8);
-    *(undefined8 *)((puVar28->weapon).stickerIndices + 1) = uVar1;
-    (puVar28->weapon).weaponOthers = uVar7;
-    (puVar28->weapon).weaponAttachments[0] = uVar8;
-    (puVar28->weapon).weaponAttachments[1] = uVar9;
-    (puVar28->weapon).weaponAttachments[2] = uVar10;
-    (puVar28->weapon).weaponAttachments[3] = uVar11;
-    (puVar28->weapon).weaponAttachments[4] = uVar12;
-    (puVar28->weapon).weaponAttachments[5] = uVar13;
-    *(undefined8 *)((puVar28->weapon).weaponAttachments + 6) = uVar3;
-    uVar1 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 9);
-    uVar3 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 0x11);
-    uVar4 = *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 0x19);
-    *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 1) =
-         *(undefined8 *)((puVar25->weapon).attachmentVariationIndices + 1);
-    *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 9) = uVar1;
-    *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 0x11) = uVar3;
-    *(undefined8 *)((puVar28->weapon).attachmentVariationIndices + 0x19) = uVar4;
-    uVar7 = (puVar25->offHand).stickerIndices[0];
-    uVar14 = (puVar25->offHand).stickerIndices[1];
-    uVar15 = (puVar25->offHand).stickerIndices[2];
-    uVar1 = *(undefined8 *)((puVar25->offHand).stickerIndices + 3);
-    (puVar28->offHand).weaponIdx = (puVar25->offHand).weaponIdx;
-    (puVar28->offHand).stickerIndices[0] = uVar7;
-    (puVar28->offHand).stickerIndices[1] = uVar14;
-    (puVar28->offHand).stickerIndices[2] = uVar15;
-    *(undefined8 *)((puVar28->offHand).stickerIndices + 3) = uVar1;
-    puVar27 = (usercmd_s *)((puVar28->offHand).attachmentVariationIndices + 5);
-    uVar1 = *(undefined8 *)((puVar25->offHand).weaponAttachments + 10);
-    *(undefined8 *)((puVar28->offHand).weaponAttachments + 2) =
-         *(undefined8 *)((puVar25->offHand).weaponAttachments + 2);
-    *(undefined8 *)((puVar28->offHand).weaponAttachments + 10) = uVar1;
-    puVar25 = (usercmd_s *)((puVar25->offHand).attachmentVariationIndices + 5);
-    lVar26 = lVar26 + -1;
-    puVar28 = puVar27;
-  } while (lVar26 != 0);
+    UVar5 = puVar23->stateFlags;
+    iVar27 = puVar23->serverTime;
+    iVar19 = puVar23->commandTime;
+    iVar6 = puVar23->inputTime;
+    bVar2 = (puVar23->angles).xy;
+    puVar26->buttons = puVar23->buttons;
+    puVar26->stateFlags = UVar5;
+    puVar26->serverTime = iVar27;
+    puVar26->commandTime = iVar19;
+    puVar26->inputTime = iVar6;
+    (puVar26->angles).xy = bVar2;
+    uVar1 = *(undefined8 *)((puVar23->weapon).stickerIndices + 1);
+    uVar7 = (puVar23->weapon).weaponOthers;
+    uVar8 = (puVar23->weapon).weaponAttachments[0];
+    uVar9 = (puVar23->weapon).weaponAttachments[1];
+    uVar10 = (puVar23->weapon).weaponAttachments[2];
+    uVar11 = (puVar23->weapon).weaponAttachments[3];
+    uVar12 = (puVar23->weapon).weaponAttachments[4];
+    uVar13 = (puVar23->weapon).weaponAttachments[5];
+    uVar3 = *(undefined8 *)((puVar23->weapon).weaponAttachments + 6);
+    *(undefined8 *)((longlong)&puVar26->angles + 8) =
+         *(undefined8 *)((longlong)&puVar23->angles + 8);
+    *(undefined8 *)((puVar26->weapon).stickerIndices + 1) = uVar1;
+    (puVar26->weapon).weaponOthers = uVar7;
+    (puVar26->weapon).weaponAttachments[0] = uVar8;
+    (puVar26->weapon).weaponAttachments[1] = uVar9;
+    (puVar26->weapon).weaponAttachments[2] = uVar10;
+    (puVar26->weapon).weaponAttachments[3] = uVar11;
+    (puVar26->weapon).weaponAttachments[4] = uVar12;
+    (puVar26->weapon).weaponAttachments[5] = uVar13;
+    *(undefined8 *)((puVar26->weapon).weaponAttachments + 6) = uVar3;
+    uVar1 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 9);
+    uVar3 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x11);
+    uVar4 = *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 0x19);
+    *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 1) =
+         *(undefined8 *)((puVar23->weapon).attachmentVariationIndices + 1);
+    *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 9) = uVar1;
+    *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 0x11) = uVar3;
+    *(undefined8 *)((puVar26->weapon).attachmentVariationIndices + 0x19) = uVar4;
+    uVar7 = (puVar23->offHand).stickerIndices[0];
+    uVar14 = (puVar23->offHand).stickerIndices[1];
+    uVar15 = (puVar23->offHand).stickerIndices[2];
+    uVar1 = *(undefined8 *)((puVar23->offHand).stickerIndices + 3);
+    (puVar26->offHand).weaponIdx = (puVar23->offHand).weaponIdx;
+    (puVar26->offHand).stickerIndices[0] = uVar7;
+    (puVar26->offHand).stickerIndices[1] = uVar14;
+    (puVar26->offHand).stickerIndices[2] = uVar15;
+    *(undefined8 *)((puVar26->offHand).stickerIndices + 3) = uVar1;
+    puVar25 = (usercmd_s *)((puVar26->offHand).attachmentVariationIndices + 5);
+    uVar1 = *(undefined8 *)((puVar23->offHand).weaponAttachments + 10);
+    *(undefined8 *)((puVar26->offHand).weaponAttachments + 2) =
+         *(undefined8 *)((puVar23->offHand).weaponAttachments + 2);
+    *(undefined8 *)((puVar26->offHand).weaponAttachments + 10) = uVar1;
+    puVar23 = (usercmd_s *)((puVar23->offHand).attachmentVariationIndices + 5);
+    lVar24 = lVar24 + -1;
+    puVar26 = puVar25;
+  } while (lVar24 != 0);
 LAB_141af472a:
-  puVar27->buttons = puVar25->buttons;
+  puVar25->buttons = puVar23->buttons;
   return __return_storage_ptr__;
 }
 
@@ -1981,7 +1989,7 @@ LAB_141af472a:
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CL_InputSP_CreateNewCommands(LocalClientNum_t param_1)
+void __cdecl CL_InputSP_CreateNewCommands(LocalClientNum_t localClientNum)
 
 {
   usercmd_s *puVar1;
@@ -2001,16 +2009,16 @@ void __cdecl CL_InputSP_CreateNewCommands(LocalClientNum_t param_1)
   dvar_t *pdVar15;
   bool bVar16;
   int iVar17;
-  ClActiveClientSP *pCVar18;
-  usercmd_s *puVar19;
-  ulonglong uVar20;
-  uint uVar21;
-  usercmd_s *puVar22;
+  ClActiveClientSP *cl;
+  usercmd_s *puVar18;
+  ulonglong uVar19;
+  uint uVar20;
+  usercmd_s *puVar21;
+  longlong lVar22;
   longlong lVar23;
-  longlong lVar24;
-  ulonglong uVar25;
+  ulonglong uVar24;
+  float fVar25;
   float fVar26;
-  float fVar27;
   undefined1 auStackY_288 [32];
   usercmd_s local_248;
   ButtonSet local_140;
@@ -2018,27 +2026,27 @@ void __cdecl CL_InputSP_CreateNewCommands(LocalClientNum_t param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_288;
-  lVar24 = 2;
+  lVar23 = 2;
   local_140.contextMountButton = 0x44;
   local_140.locationSelectButton = false;
   local_140.spectatorButton = false;
   local_140.spectatorThirdPersonButton = false;
   local_140._0_8_ = 0;
   local_140._8_4_ = 0;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState != CA_ACTIVE) {
+  if (clientUIActives[(int)localClientNum].connectionState != CA_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x48d,
                        ASSERT_TYPE_ASSERT,
                        "(CL_IsLocalClientConnectionActiveForAnyServer( localClientNum ))","%s");
   }
-  pCVar18 = ClActiveClientSP::GetClientSP(param_1);
+  cl = ClActiveClientSP::GetClientSP(localClientNum);
   pdVar15 = DCONST_DVARINT_com_userCmdMaxTimeStep;
   frame_msec = com_frameTime - old_com_frameTime;
   if (DCONST_DVARINT_com_userCmdMaxTimeStep == (dvar_t *)0x0) {
@@ -2047,120 +2055,120 @@ void __cdecl CL_InputSP_CreateNewCommands(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_com_userCmdMaxTimeStep);
-  uVar21 = (pdVar15->current).unsignedInt;
+  uVar20 = (pdVar15->current).unsignedInt;
   if ((int)frame_msec < (int)(pdVar15->current).unsignedInt) {
-    uVar21 = frame_msec;
+    uVar20 = frame_msec;
   }
   old_com_frameTime = com_frameTime;
-  frame_msec = uVar21;
-  puVar19 = CL_InputSP_CreateCmd(&local_248,param_1,&local_140);
-  puVar22 = &local_128;
+  frame_msec = uVar20;
+  puVar18 = CL_InputSP_CreateCmd(&local_248,localClientNum,&local_140);
+  puVar21 = &local_128;
   do {
-    puVar1 = (usercmd_s *)((puVar22->offHand).attachmentVariationIndices + 5);
-    UVar5 = puVar19->stateFlags;
-    iVar17 = puVar19->serverTime;
-    puVar2 = (usercmd_s *)((puVar19->offHand).attachmentVariationIndices + 5);
-    puVar22->buttons = puVar19->buttons;
-    puVar22->stateFlags = UVar5;
-    puVar22->serverTime = iVar17;
-    iVar17 = puVar19->inputTime;
-    bVar3 = (puVar19->angles).xy;
-    puVar22->commandTime = puVar19->commandTime;
-    puVar22->inputTime = iVar17;
-    (puVar22->angles).xy = bVar3;
-    uVar4 = *(undefined8 *)((puVar19->weapon).stickerIndices + 1);
-    *(undefined8 *)((longlong)&puVar22->angles + 8) =
-         *(undefined8 *)((longlong)&puVar19->angles + 8);
-    *(undefined8 *)((puVar22->weapon).stickerIndices + 1) = uVar4;
-    uVar6 = (puVar19->weapon).weaponAttachments[0];
-    uVar7 = (puVar19->weapon).weaponAttachments[1];
-    uVar8 = (puVar19->weapon).weaponAttachments[2];
-    uVar9 = (puVar19->weapon).weaponAttachments[3];
-    uVar10 = (puVar19->weapon).weaponAttachments[4];
-    uVar11 = (puVar19->weapon).weaponAttachments[5];
-    uVar4 = *(undefined8 *)((puVar19->weapon).weaponAttachments + 6);
-    (puVar22->weapon).weaponOthers = (puVar19->weapon).weaponOthers;
-    (puVar22->weapon).weaponAttachments[0] = uVar6;
-    (puVar22->weapon).weaponAttachments[1] = uVar7;
-    (puVar22->weapon).weaponAttachments[2] = uVar8;
-    (puVar22->weapon).weaponAttachments[3] = uVar9;
-    (puVar22->weapon).weaponAttachments[4] = uVar10;
-    (puVar22->weapon).weaponAttachments[5] = uVar11;
-    *(undefined8 *)((puVar22->weapon).weaponAttachments + 6) = uVar4;
-    uVar4 = *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 9);
-    *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 1) =
-         *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 1);
-    *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 9) = uVar4;
-    uVar4 = *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x19);
-    *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 0x11) =
-         *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x11);
-    *(undefined8 *)((puVar22->weapon).attachmentVariationIndices + 0x19) = uVar4;
-    uVar12 = (puVar19->offHand).stickerIndices[0];
-    uVar13 = (puVar19->offHand).stickerIndices[1];
-    uVar14 = (puVar19->offHand).stickerIndices[2];
-    uVar4 = *(undefined8 *)((puVar19->offHand).stickerIndices + 3);
-    (puVar22->offHand).weaponIdx = (puVar19->offHand).weaponIdx;
-    (puVar22->offHand).stickerIndices[0] = uVar12;
-    (puVar22->offHand).stickerIndices[1] = uVar13;
-    (puVar22->offHand).stickerIndices[2] = uVar14;
-    *(undefined8 *)((puVar22->offHand).stickerIndices + 3) = uVar4;
-    uVar4 = *(undefined8 *)((puVar19->offHand).weaponAttachments + 10);
-    *(undefined8 *)((puVar22->offHand).weaponAttachments + 2) =
-         *(undefined8 *)((puVar19->offHand).weaponAttachments + 2);
-    *(undefined8 *)((puVar22->offHand).weaponAttachments + 10) = uVar4;
-    lVar24 = lVar24 + -1;
-    puVar19 = puVar2;
-    puVar22 = puVar1;
-  } while (lVar24 != 0);
+    puVar1 = (usercmd_s *)((puVar21->offHand).attachmentVariationIndices + 5);
+    UVar5 = puVar18->stateFlags;
+    iVar17 = puVar18->serverTime;
+    puVar2 = (usercmd_s *)((puVar18->offHand).attachmentVariationIndices + 5);
+    puVar21->buttons = puVar18->buttons;
+    puVar21->stateFlags = UVar5;
+    puVar21->serverTime = iVar17;
+    iVar17 = puVar18->inputTime;
+    bVar3 = (puVar18->angles).xy;
+    puVar21->commandTime = puVar18->commandTime;
+    puVar21->inputTime = iVar17;
+    (puVar21->angles).xy = bVar3;
+    uVar4 = *(undefined8 *)((puVar18->weapon).stickerIndices + 1);
+    *(undefined8 *)((longlong)&puVar21->angles + 8) =
+         *(undefined8 *)((longlong)&puVar18->angles + 8);
+    *(undefined8 *)((puVar21->weapon).stickerIndices + 1) = uVar4;
+    uVar6 = (puVar18->weapon).weaponAttachments[0];
+    uVar7 = (puVar18->weapon).weaponAttachments[1];
+    uVar8 = (puVar18->weapon).weaponAttachments[2];
+    uVar9 = (puVar18->weapon).weaponAttachments[3];
+    uVar10 = (puVar18->weapon).weaponAttachments[4];
+    uVar11 = (puVar18->weapon).weaponAttachments[5];
+    uVar4 = *(undefined8 *)((puVar18->weapon).weaponAttachments + 6);
+    (puVar21->weapon).weaponOthers = (puVar18->weapon).weaponOthers;
+    (puVar21->weapon).weaponAttachments[0] = uVar6;
+    (puVar21->weapon).weaponAttachments[1] = uVar7;
+    (puVar21->weapon).weaponAttachments[2] = uVar8;
+    (puVar21->weapon).weaponAttachments[3] = uVar9;
+    (puVar21->weapon).weaponAttachments[4] = uVar10;
+    (puVar21->weapon).weaponAttachments[5] = uVar11;
+    *(undefined8 *)((puVar21->weapon).weaponAttachments + 6) = uVar4;
+    uVar4 = *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 9);
+    *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 1) =
+         *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 1);
+    *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 9) = uVar4;
+    uVar4 = *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 0x19);
+    *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 0x11) =
+         *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 0x11);
+    *(undefined8 *)((puVar21->weapon).attachmentVariationIndices + 0x19) = uVar4;
+    uVar12 = (puVar18->offHand).stickerIndices[0];
+    uVar13 = (puVar18->offHand).stickerIndices[1];
+    uVar14 = (puVar18->offHand).stickerIndices[2];
+    uVar4 = *(undefined8 *)((puVar18->offHand).stickerIndices + 3);
+    (puVar21->offHand).weaponIdx = (puVar18->offHand).weaponIdx;
+    (puVar21->offHand).stickerIndices[0] = uVar12;
+    (puVar21->offHand).stickerIndices[1] = uVar13;
+    (puVar21->offHand).stickerIndices[2] = uVar14;
+    *(undefined8 *)((puVar21->offHand).stickerIndices + 3) = uVar4;
+    uVar4 = *(undefined8 *)((puVar18->offHand).weaponAttachments + 10);
+    *(undefined8 *)((puVar21->offHand).weaponAttachments + 2) =
+         *(undefined8 *)((puVar18->offHand).weaponAttachments + 2);
+    *(undefined8 *)((puVar21->offHand).weaponAttachments + 10) = uVar4;
+    lVar23 = lVar23 + -1;
+    puVar18 = puVar2;
+    puVar21 = puVar1;
+  } while (lVar23 != 0);
   puVar1->buttons = puVar2->buttons;
   bVar16 = Com_UseConstantUserCommandTime();
   if ((bVar16) && (bVar16 = CL_Pause_IsGamePaused(), !bVar16)) {
     iVar17 = Com_GetUserCommandConstantMsec();
-    uVar25 = (longlong)iVar17 * 1000;
-    fVar26 = Com_GetTimescaleForSv();
-    fVar27 = (float)(longlong)uVar25;
-    if ((longlong)uVar25 < 0) {
-      fVar27 = fVar27 + 1.8446744e+19;
+    uVar24 = (longlong)iVar17 * 1000;
+    fVar25 = Com_GetTimescaleForSv();
+    fVar26 = (float)(longlong)uVar24;
+    if ((longlong)uVar24 < 0) {
+      fVar26 = fVar26 + 1.8446744e+19;
     }
-    fVar26 = fVar26 * fVar27;
-    lVar24 = 0;
-    if ((9.223372e+18 <= fVar26) && (fVar26 = fVar26 - 9.223372e+18, fVar26 < 9.223372e+18)) {
-      lVar24 = -0x8000000000000000;
+    fVar25 = fVar25 * fVar26;
+    lVar23 = 0;
+    if ((9.223372e+18 <= fVar25) && (fVar25 = fVar25 - 9.223372e+18, fVar25 < 9.223372e+18)) {
+      lVar23 = -0x8000000000000000;
     }
-    if (uVar25 <= (ulonglong)pCVar18->_padding_) {
-      CL_Input_CycleWeapon(param_1,&local_128);
-      CL_Input_HoldBreathHybridAndVZoomToggle(param_1,&local_128);
+    if (uVar24 <= (ulonglong)cl->_padding_) {
+      CL_Input_CycleWeapon(localClientNum,&local_128);
+      CL_Input_HoldBreathHybridAndVZoomToggle(localClientNum,&local_128);
       Sys_EnterCriticalSection(CRITSECT_CLIENT_CMD);
-      uVar20 = pCVar18->_padding_;
-      if (uVar25 <= uVar20) {
-        lVar23 = pCVar18->_padding_;
+      uVar19 = cl->_padding_;
+      if (uVar24 <= uVar19) {
+        lVar22 = cl->_padding_;
         do {
-          lVar23 = lVar23 + (longlong)fVar26 + lVar24;
-          uVar20 = uVar20 + (longlong)iVar17 * -1000;
-        } while (uVar25 <= uVar20);
-        pCVar18->_padding_ = uVar20;
-        pCVar18->_padding_ = lVar23;
+          lVar22 = lVar22 + (longlong)fVar25 + lVar23;
+          uVar19 = uVar19 + (longlong)iVar17 * -1000;
+        } while (uVar24 <= uVar19);
+        cl->_padding_ = uVar19;
+        cl->_padding_ = lVar22;
       }
-      bVar16 = CL_Input_AddCommand((ClActiveClient *)pCVar18,&local_128);
+      bVar16 = CL_Input_AddCommand((ClActiveClient *)cl,&local_128);
       if (bVar16) {
-        CL_Input_ClearButtonsPressed(param_1,&local_140);
+        CL_Input_ClearButtonsPressed(localClientNum,&local_140);
       }
       Sys_LeaveCriticalSection(CRITSECT_CLIENT_CMD);
     }
-    fVar26 = Com_GetTimescaleForSv();
-    fVar27 = (float)pCVar18->_padding_;
-    if (pCVar18->_padding_ < 0) {
-      fVar27 = fVar27 + 1.8446744e+19;
+    fVar25 = Com_GetTimescaleForSv();
+    fVar26 = (float)cl->_padding_;
+    if (cl->_padding_ < 0) {
+      fVar26 = fVar26 + 1.8446744e+19;
     }
-    CL_Input_SetExtrapolationCommand
-              ((ClActiveClient *)pCVar18,&local_128,(int)(fVar26 * fVar27 * 0.001));
+    CL_Input_SetExtrapolationCommand((ClActiveClient *)cl,&local_128,(int)(fVar25 * fVar26 * 0.001))
+    ;
     return;
   }
-  CL_Input_CycleWeapon(param_1,&local_128);
-  CL_Input_HoldBreathHybridAndVZoomToggle(param_1,&local_128);
+  CL_Input_CycleWeapon(localClientNum,&local_128);
+  CL_Input_HoldBreathHybridAndVZoomToggle(localClientNum,&local_128);
   Sys_EnterCriticalSection(CRITSECT_CLIENT_CMD);
-  CL_Input_AddCommand((ClActiveClient *)pCVar18,&local_128);
-  CL_Input_ClearButtonsPressed(param_1,&local_140);
+  CL_Input_AddCommand((ClActiveClient *)cl,&local_128);
+  CL_Input_ClearButtonsPressed(localClientNum,&local_140);
   Sys_LeaveCriticalSection(CRITSECT_CLIENT_CMD);
   return;
 }
@@ -2178,82 +2186,83 @@ void __cdecl CL_InputSP_CreateNewCommands(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl CL_InputSP_WritePacket(LocalClientNum_t param_1)
+void __cdecl CL_InputSP_WritePacket(LocalClientNum_t localClientNum)
 
 {
-  usercmd_s *puVar1;
-  dvar_t *pdVar2;
-  uint uVar3;
-  int iVar4;
-  ClConnectionDataSP *pCVar5;
-  ulonglong uVar6;
-  ClActiveClientSP *pCVar7;
-  int iVar8;
-  int iVar9;
+  usercmd_s *cmd;
+  dvar_t *pdVar1;
+  uint uVar2;
+  int iVar3;
+  ClConnectionDataSP *pCVar4;
+  ulonglong uVar5;
+  ClActiveClientSP *activeClient;
+  int iVar6;
+  int iVar7;
   undefined1 auStackY_498 [32];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_498;
   Sys_EnterCriticalSection(CRITSECT_CLIENT_CMD);
-  pCVar5 = ClConnectionSP::GetClientConnectionData(param_1);
-  iVar9 = 0;
+  pCVar4 = ClConnectionSP::GetClientConnectionData(localClientNum);
+  iVar7 = 0;
   while( true ) {
-    if (*(int *)&pCVar5->field_0x8 < *(int *)&pCVar5->field_0x10) {
+    if (*(int *)&pCVar4->field_0x8 < *(int *)&pCVar4->field_0x10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x4ea,
                          ASSERT_TYPE_ASSERT,
                          "(clcData->reliableAcknowledge <= clcData->reliableSequence)","%s");
     }
-    if (*(int *)&pCVar5->field_0x10 == *(int *)&pCVar5->field_0x8) break;
-    uVar3 = *(int *)&pCVar5->field_0x10 + 1;
-    *(uint *)&pCVar5->field_0x10 = uVar3;
-    uVar6 = (ulonglong)(uVar3 & 0x7f);
-    if ((*(int *)&pCVar5->field_0x20418 - *(uint *)(&pCVar5->field_0x18 + uVar6 * 8) < 0x20001) &&
-       (*(ushort *)(&pCVar5->field_0x1c + uVar6 * 8) != 0)) {
-      uVar3 = *(uint *)(&pCVar5->field_0x18 + uVar6 * 8) & 0x1ffff;
-      if (0x20000 < *(ushort *)(&pCVar5->field_0x1c + uVar6 * 8) + uVar3) {
+    if (*(int *)&pCVar4->field_0x10 == *(int *)&pCVar4->field_0x8) break;
+    uVar2 = *(int *)&pCVar4->field_0x10 + 1;
+    *(uint *)&pCVar4->field_0x10 = uVar2;
+    uVar5 = (ulonglong)(uVar2 & 0x7f);
+    if ((*(int *)&pCVar4->field_0x20418 - *(uint *)(&pCVar4->field_0x18 + uVar5 * 8) < 0x20001) &&
+       (*(ushort *)(&pCVar4->field_0x1c + uVar5 * 8) != 0)) {
+      uVar2 = *(uint *)(&pCVar4->field_0x18 + uVar5 * 8) & 0x1ffff;
+      if (0x20000 < *(ushort *)(&pCVar4->field_0x1c + uVar5 * 8) + uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",
                            0xca,ASSERT_TYPE_ASSERT,
                            "( bufferIndex + m_entries[entryIndex].size ) <= ( sizeof( m_buffer ) )",
                            "%s <= %s\n\t%i, %i");
       }
-      Core_strcpy(local_438,0x400,&pCVar5->field_0x418 + uVar3);
+      Core_strcpy(local_438,0x400,&pCVar4->field_0x418 + uVar2);
       Sys_LeaveCriticalSection(CRITSECT_CLIENT_CMD);
-      SV_DemoSP_RecordClientCommand(param_1,local_438);
-      SV_ClientSP_ExecuteCommand(param_1,local_438);
+      SV_DemoSP_RecordClientCommand(localClientNum,local_438);
+      SV_ClientSP_ExecuteCommand(localClientNum,local_438);
       Sys_EnterCriticalSection(CRITSECT_CLIENT_CMD);
     }
-    else if (pCVar5->field_0x2041c == '\0') {
+    else if (pCVar4->field_0x2041c == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x506,
                          ASSERT_TYPE_ASSERT,"(clcData->reliableOverflow)",
                          "%s\n\tShould only fail to get command data when overflow is detected");
     }
   }
-  pCVar7 = ClActiveClientSP::GetClientSP(param_1);
-  iVar4 = ClActiveClient_GetCmdNumber((ClActiveClient *)pCVar7);
-  iVar8 = iVar4 - pCVar7->cmdNumberAcknowledge;
-  if (0x20 < iVar8) {
-    iVar8 = 0x20;
+  activeClient = ClActiveClientSP::GetClientSP(localClientNum);
+  iVar3 = ClActiveClient_GetCmdNumber((ClActiveClient *)activeClient);
+  iVar6 = iVar3 - activeClient->cmdNumberAcknowledge;
+  if (0x20 < iVar6) {
+    iVar6 = 0x20;
     Com_Printf(0xe,"MAX_PACKET_USERCMDS\n");
   }
   Sys_LeaveCriticalSection(CRITSECT_CLIENT_CMD);
-  if (0 < iVar8) {
-    uVar3 = iVar4 - iVar8;
+  if (0 < iVar6) {
+    uVar2 = iVar3 - iVar6;
     do {
-      pdVar2 = DVARINT_cl_freemove;
-      uVar3 = uVar3 + 1;
-      puVar1 = (usercmd_s *)(&pCVar7->_padding_ + (ulonglong)(uVar3 & 0x7f) * 0x21);
-      if (*(char *)((longlong)&pCVar7->_padding_ + (ulonglong)(uVar3 & 0x7f) * 0x108 + 4) < -0x7f) {
+      pdVar1 = DVARINT_cl_freemove;
+      uVar2 = uVar2 + 1;
+      cmd = (usercmd_s *)(&activeClient->_padding_ + (ulonglong)(uVar2 & 0x7f) * 0x21);
+      if (*(char *)((longlong)&activeClient->_padding_ + (ulonglong)(uVar2 & 0x7f) * 0x108 + 4) <
+          -0x7f) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x51d,
                            ASSERT_TYPE_ASSERT,
                            "( -127 ) <= ( cmd->forwardmove ) && ( cmd->forwardmove ) <= ( 127 )",
                            "cmd->forwardmove not in [-127, 127]\n\t%i not in [%i, %i]");
       }
-      if (puVar1->rightmove < -0x7f) {
+      if (cmd->rightmove < -0x7f) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x51e,
                            ASSERT_TYPE_ASSERT,
@@ -2267,15 +2276,15 @@ void __cdecl CL_InputSP_WritePacket(LocalClientNum_t param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_cl_freemove);
-      if ((pdVar2->current).integer == 0) {
-        SV_DemoSP_RecordClientThink(param_1,puVar1);
-        SV_ClientSP_Think(param_1,puVar1,iVar9 < iVar8 + -1);
+      if ((pdVar1->current).integer == 0) {
+        SV_DemoSP_RecordClientThink(localClientNum,cmd);
+        SV_ClientSP_Think(localClientNum,cmd,iVar7 < iVar6 + -1);
       }
-      iVar9 = iVar9 + 1;
-    } while (iVar9 < iVar8);
+      iVar7 = iVar7 + 1;
+    } while (iVar7 < iVar6);
   }
   Sys_EnterCriticalSection(CRITSECT_CLIENT_CMD);
-  pCVar7->cmdNumberAcknowledge = iVar4;
+  activeClient->cmdNumberAcknowledge = iVar3;
   Sys_LeaveCriticalSection(CRITSECT_CLIENT_CMD);
   return;
 }
@@ -2286,13 +2295,13 @@ void __cdecl CL_InputSP_WritePacket(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CL_InputSP_ClearClientCommandPacket(LocalClientNum_t param_1)
+void __cdecl CL_InputSP_ClearClientCommandPacket(LocalClientNum_t localClientNum)
 
 {
   ClConnectionDataSP *pCVar1;
   
   Sys_EnterCriticalSection(CRITSECT_CLIENT_CMD);
-  pCVar1 = ClConnectionSP::GetClientConnectionData(param_1);
+  pCVar1 = ClConnectionSP::GetClientConnectionData(localClientNum);
   *(undefined4 *)&pCVar1->field_0x10 = *(undefined4 *)&pCVar1->field_0x8;
   Sys_LeaveCriticalSection(CRITSECT_CLIENT_CMD);
   return;
@@ -2309,22 +2318,22 @@ void __cdecl CL_InputSP_ClearClientCommandPacket(LocalClientNum_t param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl CL_InputSP_ClearClientThinkPacket(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_InputSP_ClearClientThinkPacket(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  ClActiveClientSP *pCVar3;
+  ClActiveClientSP *activeClient;
   
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x548,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_CLIENT_CMD);
-  pCVar3 = ClActiveClientSP::GetClientSP(param_1);
-  iVar2 = ClActiveClient_GetCmdNumber((ClActiveClient *)pCVar3);
-  pCVar3->cmdNumberAcknowledge = iVar2;
+  activeClient = ClActiveClientSP::GetClientSP(localClientNum);
+  iVar2 = ClActiveClient_GetCmdNumber((ClActiveClient *)activeClient);
+  activeClient->cmdNumberAcknowledge = iVar2;
   pdVar1 = DVARINT_cl_freemove;
   if (DVARINT_cl_freemove == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2333,8 +2342,8 @@ void __cdecl CL_InputSP_ClearClientThinkPacket(LocalClientNum_t param_1,usercmd_
   }
   Dvar_CheckFrontendServerThread(DVARINT_cl_freemove);
   if ((pdVar1->current).integer != 2) {
-    pCVar3->_padding_ = (longlong)param_2->commandTime * 1000;
-    *(int *)&pCVar3->_padding_ = param_2->commandTime;
+    activeClient->_padding_ = (longlong)cmd->commandTime * 1000;
+    *(int *)&activeClient->_padding_ = cmd->commandTime;
   }
   Sys_LeaveCriticalSection(CRITSECT_CLIENT_CMD);
   return;
@@ -2359,7 +2368,7 @@ void __cdecl CL_InputSP_ClearClientThinkPacket(LocalClientNum_t param_1,usercmd_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_InputSP_HandleClientInput(LocalClientNum_t param_1)
+void __cdecl CL_InputSP_HandleClientInput(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -2372,8 +2381,8 @@ void __cdecl CL_InputSP_HandleClientInput(LocalClientNum_t param_1)
   float fVar8;
   
   R_GPU_RecordLatencyEvent(LATENCY_EVENT_CL_INPUT,rg.frontEndFrameCount);
-  CG_Utils_UpdateActiveInputContext(param_1);
-  bVar1 = CL_Input_AllowInput(param_1);
+  CG_Utils_UpdateActiveInputContext(localClientNum);
+  bVar1 = CL_Input_AllowInput(localClientNum);
   if (!bVar1) {
     LVar2 = CL_GetOnlyLocalClientNum();
     ClActiveClientSP::GetClientSP(LVar2);
@@ -2409,11 +2418,11 @@ void __cdecl CL_InputSP_HandleClientInput(LocalClientNum_t param_1)
   }
   cls.inputUpdatedPrevFrame = true;
   IN_Frame();
-  CL_Input_AutomatedInput_Frame(param_1);
-  CL_Input_SequenceUpdate(param_1);
-  bVar1 = CL_Input_AllowInput(param_1);
+  CL_Input_AutomatedInput_Frame(localClientNum);
+  CL_Input_SequenceUpdate(localClientNum);
+  bVar1 = CL_Input_AllowInput(localClientNum);
   if (bVar1) {
-    CL_InputSP_CreateNewCommands(param_1);
+    CL_InputSP_CreateNewCommands(localClientNum);
   }
   return;
 }
@@ -2468,182 +2477,182 @@ void __cdecl CL_InputSP_UnregisterCommands(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_InputSP_ExecBinding(LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+void __cdecl CL_InputSP_ExecBinding(LocalClientNum_t localClientNum,int kb,int key,int forceNotify)
 
 {
-  playerState_s *ppVar1;
-  uint *puVar2;
-  PlayerEquippedWeaponState *pPVar3;
-  short sVar4;
-  bool bVar5;
+  playerState_s *ps;
+  uint *puVar1;
+  PlayerEquippedWeaponState *pPVar2;
+  short sVar3;
+  bool bVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  cg_t *pcVar8;
-  BgWeaponMap *pBVar9;
-  Weapon *pWVar10;
-  ClActiveClientSP *pCVar11;
-  kbutton_t *pkVar12;
-  longlong lVar13;
-  uint uVar14;
-  vec3_t *pvVar15;
+  cg_t *pcVar7;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  ClActiveClientSP *pCVar8;
+  kbutton_t *b;
+  longlong lVar9;
+  uint uVar10;
+  vec3_t *pvVar11;
   vec3_t avStack_40 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) ||
-     (clientUIActives[(int)param_1].cgameInitialized == false)) {
+  if ((clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) ||
+     (clientUIActives[(int)localClientNum].cgameInitialized == false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x5d2,
                        ASSERT_TYPE_ASSERT,"(CL_IsGameClientActive( localClientNum ))","%s");
   }
-  bVar5 = CG_IsFullyInitialized(param_1);
-  if (!bVar5) {
+  bVar4 = CG_IsFullyInitialized(localClientNum);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x5d3,
                        ASSERT_TYPE_ASSERT,"(CG_IsFullyInitialized( localClientNum ))","%s");
   }
-  if (param_2 != 0) {
-    CL_MainSP_CheckNotify(param_1,param_2,param_4);
+  if (kb != 0) {
+    CL_MainSP_CheckNotify(localClientNum,kb,forceNotify);
   }
-  iVar7 = com_frameTime;
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar8->predictedPlayerState;
-  sVar4 = (pcVar8->predictedPlayerState).cursorHintBinding;
-  if (sVar4 != 0) {
-    uVar14 = (uint)sVar4;
-    if (((((uVar14 & 1) == 0) || (uVar14 - 0x75 < 0x84)) || (0xfe < (int)uVar14)) || (sVar4 == 0)) {
+  iVar6 = com_frameTime;
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar7->predictedPlayerState;
+  sVar3 = (pcVar7->predictedPlayerState).cursorHintBinding;
+  if (sVar3 != 0) {
+    uVar10 = (uint)sVar3;
+    if (((((uVar10 & 1) == 0) || (uVar10 - 0x75 < 0x84)) || (0xfe < (int)uVar10)) || (sVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_input_sp.cpp",0x5df,
                          ASSERT_TYPE_ASSERT,"(Com_Keys_IsUseCmd( ps->cursorHintBinding ))","%s");
     }
-    iVar6 = (int)(pcVar8->predictedPlayerState).cursorHintBinding;
-    if ((iVar6 == param_2) && ((pcVar8->predictedPlayerState).cursorHint != HINT_NONE)) {
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x29,param_3,iVar7);
+    iVar5 = (int)(pcVar7->predictedPlayerState).cursorHintBinding;
+    if ((iVar5 == kb) && ((pcVar7->predictedPlayerState).cursorHint != HINT_NONE)) {
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x29,key,iVar6);
     }
-    else if (iVar6 + 1 == param_2) {
-      CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x29,param_3,iVar7);
+    else if (iVar5 + 1 == kb) {
+      CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x29,key,iVar6);
     }
   }
-  switch(param_2) {
+  switch(kb) {
   default:
-    CL_Input_ExecBindingCommon(param_1,param_2,param_3,param_4);
+    CL_Input_ExecBindingCommon(localClientNum,kb,key,forceNotify);
     break;
   case 7:
-    pkVar12 = g_playersKb[(int)param_1] + 0x18;
+    b = g_playersKb[(int)localClientNum] + 0x18;
 LAB_141af56c4:
-    CL_Input_KeyDown(pkVar12,param_3,iVar7);
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x2e,param_3,iVar7);
+    CL_Input_KeyDown(b,key,iVar6);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x2e,key,iVar6);
     break;
   case 0x1f:
-    pCVar11 = ClActiveClientSP::GetClientSP(param_1);
-    iVar7 = CL_InputSP_IgnoreStance(param_1);
-    CL_Input_OnStanceDown(param_1,(ClActiveClient *)pCVar11,param_3,iVar7 != 0,true);
+    pCVar8 = ClActiveClientSP::GetClientSP(localClientNum);
+    iVar6 = CL_InputSP_IgnoreStance(localClientNum);
+    CL_Input_OnStanceDown(localClientNum,(ClActiveClient *)pCVar8,key,iVar6 != 0,true);
     break;
   case 0x20:
-    pCVar11 = ClActiveClientSP::GetClientSP(param_1);
-    iVar7 = CL_InputSP_IgnoreStance(param_1);
-    CL_Input_OnStanceUp(param_1,(ClActiveClient *)pCVar11,param_3,iVar7 != 0,true);
+    pCVar8 = ClActiveClientSP::GetClientSP(localClientNum);
+    iVar6 = CL_InputSP_IgnoreStance(localClientNum);
+    CL_Input_OnStanceUp(localClientNum,(ClActiveClient *)pCVar8,key,iVar6 != 0,true);
     break;
   case 0x21:
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0xc,param_3,iVar7);
-    iVar6 = CL_InputSP_IgnoreStance(param_1);
-    if (iVar6 == 0) {
-      bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&(pcVar8->predictedPlayerState).pm_flags,ACTIVE,5);
-      if (bVar5) {
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0xc,key,iVar6);
+    iVar5 = CL_InputSP_IgnoreStance(localClientNum);
+    if (iVar5 == 0) {
+      bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&(pcVar7->predictedPlayerState).pm_flags,ACTIVE,5);
+      if (bVar4) {
         return;
       }
-      bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&(pcVar8->predictedPlayerState).pm_flags,ACTIVE,0x1d);
-      if (!bVar5) {
-        pCVar11 = ClActiveClientSP::GetClientSP(param_1);
-        iVar6 = *(int *)((longlong)&pCVar11->_padding_ + 4);
-        if (iVar6 - 3U < 2) {
-          CL_SetStance(param_1,CL_STANCE_STAND,5);
+      bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&(pcVar7->predictedPlayerState).pm_flags,ACTIVE,0x1d);
+      if (!bVar4) {
+        pCVar8 = ClActiveClientSP::GetClientSP(localClientNum);
+        iVar5 = *(int *)((longlong)&pCVar8->_padding_ + 4);
+        if (iVar5 - 3U < 2) {
+          CL_SetStance(localClientNum,CL_STANCE_STAND,5);
         }
-        else if (iVar6 != 0) {
-          CL_SetStance(param_1,CL_STANCE_STAND,0);
+        else if (iVar5 != 0) {
+          CL_SetStance(localClientNum,CL_STANCE_STAND,0);
           return;
         }
       }
     }
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 10,param_3,iVar7);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 10,key,iVar6);
     break;
   case 0x27:
-    pCVar11 = ClActiveClientSP::GetClientSP(param_1);
-    pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    pWVar10 = BG_GetCurrentWeaponForPlayer(pBVar9,ppVar1);
-    bVar5 = Dvar_GetBool_Internal_DebugName
+    pCVar8 = ClActiveClientSP::GetClientSP(localClientNum);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+    bVar4 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_cl_accessibilityAkimboEnabled,"cl_accessibilityAkimboEnabled");
-    if (bVar5) {
-      bVar5 = BG_UsingAlternate(ppVar1);
-      bVar5 = BG_IsAimDownSight(pWVar10,bVar5);
-      if (!bVar5) goto LAB_141af5934;
-      if (pBVar9 == (BgWeaponMap *)0x0) {
+    if (bVar4) {
+      bVar4 = BG_UsingAlternate(ps);
+      bVar4 = BG_IsAimDownSight(r_weapon,bVar4);
+      if (!bVar4) goto LAB_141af5934;
+      if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x46f,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      bVar5 = BG_Skydive_IsSkydiving(ppVar1);
-      if ((!bVar5) && (bVar5 = BG_Ladder_IsDualWieldingAllowed(ppVar1), bVar5)) {
-        if (pBVar9 == (BgWeaponMap *)0x0) {
+      bVar4 = BG_Skydive_IsSkydiving(ps);
+      if ((!bVar4) && (bVar4 = BG_Ladder_IsDualWieldingAllowed(ps), bVar4)) {
+        if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x441,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if ((((pWVar10->weaponIdx != 0) &&
-             (iVar6 = BG_GetEquippedWeaponIndex(pBVar9,ppVar1,pWVar10), -1 < iVar6)) &&
-            (pPVar3 = (pcVar8->predictedPlayerState).weapEquippedData + iVar6,
-            pPVar3 != (PlayerEquippedWeaponState *)0x0)) && (pPVar3->dualWielding != false))
+        if ((((r_weapon->weaponIdx != 0) &&
+             (iVar5 = BG_GetEquippedWeaponIndex(weaponMap,ps,r_weapon), -1 < iVar5)) &&
+            (pPVar2 = (pcVar7->predictedPlayerState).weapEquippedData + iVar5,
+            pPVar2 != (PlayerEquippedWeaponState *)0x0)) && (pPVar2->dualWielding != false))
         goto LAB_141af5934;
       }
-      *(bool *)&pCVar11->_padding_ = (char)pCVar11->_padding_ == '\0';
+      *(bool *)&pCVar8->_padding_ = (char)pCVar8->_padding_ == '\0';
     }
     else {
 LAB_141af5934:
-      *(undefined1 *)&pCVar11->_padding_ = 0;
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 9,param_3,iVar7);
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x1f,param_3,iVar7);
+      *(undefined1 *)&pCVar8->_padding_ = 0;
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 9,key,iVar6);
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x1f,key,iVar6);
     }
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x26,param_3,iVar7);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x26,key,iVar6);
     break;
   case 0x4c:
-    g_playersKb[(int)param_1][0xe].active = false;
-    iVar7 = CL_Mgr_GetControllerFromClient(param_1);
-    bVar5 = GamerProfile_GetFreeLook(iVar7);
-    if (!bVar5) {
-      pCVar11 = ClActiveClientSP::GetClientSP(param_1);
-      ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar11,avStack_40);
-      avStack_40[0]._0_4_ = -(pCVar11->ps).delta_angles.v[0];
-      ClActiveClient_SetCLViewangles((ClActiveClient *)pCVar11,avStack_40);
-      pvVar15 = avStack_40;
-      for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-        *(undefined1 *)pvVar15 = 0;
-        pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+    g_playersKb[(int)localClientNum][0xe].active = false;
+    iVar6 = CL_Mgr_GetControllerFromClient(localClientNum);
+    bVar4 = GamerProfile_GetFreeLook(iVar6);
+    if (!bVar4) {
+      pCVar8 = ClActiveClientSP::GetClientSP(localClientNum);
+      ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar8,avStack_40);
+      avStack_40[0]._0_4_ = -(pCVar8->ps).delta_angles.v[0];
+      ClActiveClient_SetCLViewangles((ClActiveClient *)pCVar8,avStack_40);
+      pvVar11 = avStack_40;
+      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+        *(undefined1 *)pvVar11 = 0;
+        pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
       }
     }
     break;
   case 0x76:
-    CL_MainSP_TogglePause(param_1);
+    CL_MainSP_TogglePause(localClientNum);
     break;
   case 0x7b:
-    pCVar11 = ClActiveClientSP::GetClientSP(param_1);
-    puVar2 = (uint *)((longlong)&pCVar11->_padding_ + 4);
-    uVar14 = *(uint *)((longlong)&pCVar11->_padding_ + 4) ^ (uint)puVar2;
-    *puVar2 = (uVar14 + 2) * uVar14 ^ (uint)-(pCVar11->ps).delta_angles.v[0];
+    pCVar8 = ClActiveClientSP::GetClientSP(localClientNum);
+    puVar1 = (uint *)((longlong)&pCVar8->_padding_ + 4);
+    uVar10 = *(uint *)((longlong)&pCVar8->_padding_ + 4) ^ (uint)puVar1;
+    *puVar1 = (uVar10 + 2) * uVar10 ^ (uint)-(pCVar8->ps).delta_angles.v[0];
     break;
   case 0xfb:
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x41,param_3,iVar7);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x41,key,iVar6);
   case 5:
-    pkVar12 = g_playersKb[(int)param_1] + 0x17;
+    b = g_playersKb[(int)localClientNum] + 0x17;
     goto LAB_141af56c4;
   case 0xfd:
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x42,param_3,iVar7);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x42,key,iVar6);
   }
   return;
 }
@@ -2657,18 +2666,18 @@ LAB_141af5934:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_IsSpringCamActive(playerState_s *param_1)
+bool __cdecl BG_IsSpringCamActive(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x983,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,GameModeFlagValues::ms_spValue,0x26);
+          TestFlagInternal(&ps->otherFlags,GameModeFlagValues::ms_spValue,0x26);
   if (bVar1) {
     bVar1 = Com_GameMode_SupportsFeature(VIEW_SPRING_CAM);
     if (!bVar1) {

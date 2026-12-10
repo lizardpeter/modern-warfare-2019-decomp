@@ -2,29 +2,29 @@
 
 // 14261D610  LUI_CoD_LuaCall_OnlineServicesRequest  (lui/lui_fencing_functions.cpp:30)
 
-int __cdecl LUI_CoD_LuaCall_OnlineServicesRequest(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_OnlineServicesRequest(lua_State *luaVM)
 
 {
   int iVar1;
   float fVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          fVar2 = lui_tonumber32(param_1,1);
+          fVar2 = lui_tonumber32(luaVM,1);
           Live_OnlineServicesFence_Request((int)fVar2);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -32,7 +32,7 @@ int __cdecl LUI_CoD_LuaCall_OnlineServicesRequest(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Fences.OCDSRequest( <controller> )");
+  luaL_error(luaVM,"USAGE: Fences.OCDSRequest( <controller> )");
 }
 
 
@@ -52,7 +52,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14261D6D0  LUI_CoD_LuaCall_OnlineServicesGetState  (lui/lui_fencing_functions.cpp:51)
 
-int __cdecl LUI_CoD_LuaCall_OnlineServicesGetState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_OnlineServicesGetState(lua_State *luaVM)
 
 {
   OCDSState OVar1;
@@ -61,31 +61,31 @@ int __cdecl LUI_CoD_LuaCall_OnlineServicesGetState(lua_State *param_1)
   OnlinePlayFailureReason OVar4;
   float fVar5;
   
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 != 1) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.OCDSGetState( <controller> )");
+    luaL_error(luaVM,"USAGE: Fences.OCDSGetState( <controller> )");
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   iVar2 = 0;
-  if ((iVar3 == 1) && (iVar3 = lua_isnumber(param_1,1), iVar2 = 0, iVar3 != 0)) {
-    fVar5 = lui_tonumber32(param_1,1);
+  if ((iVar3 == 1) && (iVar3 = lua_isnumber(luaVM,1), iVar2 = 0, iVar3 != 0)) {
+    fVar5 = lui_tonumber32(luaVM,1);
     OVar1 = Live_OnlineServicesFence_GetState((int)fVar5);
-    lua_pushinteger(param_1,(longlong)(char)OVar1);
+    lua_pushinteger(luaVM,(longlong)(char)OVar1);
     iVar2 = 1;
     if (OVar1 == FAILURE) {
       OVar4 = Live_OnlineServicesFence_GetErrorCode((int)fVar5);
-      lua_pushinteger(param_1,(longlong)(int)OVar4);
+      lua_pushinteger(luaVM,(longlong)(int)OVar4);
       iVar2 = 2;
     }
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar2 <= iVar3) {
     return iVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -93,29 +93,29 @@ int __cdecl LUI_CoD_LuaCall_OnlineServicesGetState(lua_State *param_1)
 
 // 14261D7F0  LUI_CoD_LuaCall_OnlineServicesResetState  (lui/lui_fencing_functions.cpp:81)
 
-int __cdecl LUI_CoD_LuaCall_OnlineServicesResetState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_OnlineServicesResetState(lua_State *luaVM)
 
 {
   int iVar1;
   float fVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          fVar2 = lui_tonumber32(param_1,1);
+          fVar2 = lui_tonumber32(luaVM,1);
           Live_OnlineServicesFence_ResetState((int)fVar2);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -123,48 +123,48 @@ int __cdecl LUI_CoD_LuaCall_OnlineServicesResetState(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Fences.OCDSResetState( <controller> )");
+  luaL_error(luaVM,"USAGE: Fences.OCDSResetState( <controller> )");
 }
 
 
 // 14261D8B0  LUI_CoD_LuaCall_OnlineDataRequest  (lui/lui_fencing_functions.cpp:104)
 
-int __cdecl LUI_CoD_LuaCall_OnlineDataRequest(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_OnlineDataRequest(lua_State *luaVM)
 
 {
   int iVar1;
   float fVar2;
   float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_type(param_1,3);
+        iVar1 = lua_type(luaVM,3);
         if (iVar1 == 1) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isnumber(param_1,1);
+            iVar1 = lua_isnumber(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_type(param_1,3);
+                iVar1 = lua_type(luaVM,3);
                 if (iVar1 == 1) {
-                  fVar2 = lui_tonumber32(param_1,1);
-                  fVar3 = lui_tonumber32(param_1,2);
-                  iVar1 = lua_toboolean(param_1,3);
+                  fVar2 = lui_tonumber32(luaVM,1);
+                  fVar3 = lui_tonumber32(luaVM,2);
+                  iVar1 = lua_toboolean(luaVM,3);
                   Live_SyncOnlineDataFence_Request((int)fVar2,(int)fVar3,iVar1 != 0);
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -174,14 +174,14 @@ int __cdecl LUI_CoD_LuaCall_OnlineDataRequest(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Fences.ODSFRequest( <controller>, <fencetype>, <shouldCacheFenceStatus> )");
 }
 
 
 // 14261DA10  LUI_CoD_LuaCall_OnlineDataGetState  (lui/lui_fencing_functions.cpp:128)
 
-int __cdecl LUI_CoD_LuaCall_OnlineDataGetState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_OnlineDataGetState(lua_State *luaVM)
 
 {
   ODSFState OVar1;
@@ -190,34 +190,34 @@ int __cdecl LUI_CoD_LuaCall_OnlineDataGetState(lua_State *param_1)
   float fVar4;
   float fVar5;
   
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 != 2) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) ||
-     (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 != 2) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) ||
+     (iVar2 = lua_isnumber(luaVM,2), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.ODSFGetState( <controller>, <fencetype> )");
+    luaL_error(luaVM,"USAGE: Fences.ODSFGetState( <controller>, <fencetype> )");
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   iVar2 = 0;
-  if (((iVar3 == 2) && (iVar3 = lua_isnumber(param_1,1), iVar2 = 0, iVar3 != 0)) &&
-     (iVar3 = lua_isnumber(param_1,2), iVar3 != 0)) {
-    fVar4 = lui_tonumber32(param_1,1);
-    fVar5 = lui_tonumber32(param_1,2);
+  if (((iVar3 == 2) && (iVar3 = lua_isnumber(luaVM,1), iVar2 = 0, iVar3 != 0)) &&
+     (iVar3 = lua_isnumber(luaVM,2), iVar3 != 0)) {
+    fVar4 = lui_tonumber32(luaVM,1);
+    fVar5 = lui_tonumber32(luaVM,2);
     OVar1 = Live_SyncOnlineDataFence_GetState((int)fVar4,(int)fVar5);
-    lua_pushinteger(param_1,(longlong)(char)OVar1);
+    lua_pushinteger(luaVM,(longlong)(char)OVar1);
     iVar2 = 1;
     if (OVar1 == FAILURE) {
       iVar2 = Live_SyncOnlineDataFence_GetErrorCode((int)fVar4,(int)fVar5);
-      lua_pushinteger(param_1,(longlong)iVar2);
+      lua_pushinteger(luaVM,(longlong)iVar2);
       iVar2 = 2;
     }
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar2 <= iVar3) {
     return iVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -225,36 +225,36 @@ int __cdecl LUI_CoD_LuaCall_OnlineDataGetState(lua_State *param_1)
 
 // 14261DB90  LUI_CoD_LuaCall_OnlineDataResetState  (lui/lui_fencing_functions.cpp:161)
 
-int __cdecl LUI_CoD_LuaCall_OnlineDataResetState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_OnlineDataResetState(lua_State *luaVM)
 
 {
   int iVar1;
   float fVar2;
   float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isnumber(param_1,1);
+          iVar1 = lua_isnumber(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              fVar2 = lui_tonumber32(param_1,1);
-              fVar3 = lui_tonumber32(param_1,2);
+              fVar2 = lui_tonumber32(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
               Live_SyncOnlineDataFence_ResetState((int)fVar2,(int)fVar3);
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -263,67 +263,67 @@ int __cdecl LUI_CoD_LuaCall_OnlineDataResetState(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Fences.ODSFResetState( <controller>, <fencetype> )");
+  luaL_error(luaVM,"USAGE: Fences.ODSFResetState( <controller>, <fencetype> )");
 }
 
 
 // 14261DCA0  LUI_CoD_LuaCall_PatchGetState  (lui/lui_fencing_functions.cpp:183)
 
-int __cdecl LUI_CoD_LuaCall_PatchGetState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PatchGetState(lua_State *luaVM)
 
 {
   PatchFenceState PVar1;
   int iVar2;
   CCSPatchType CVar3;
   int iVar4;
-  long64 lVar5;
+  long64 n;
   CCSPatchType local_res10 [6];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.PatchGetState()");
+    luaL_error(luaVM,"USAGE: Fences.PatchGetState()");
   }
-  CVar3 = lua_gettop(param_1);
+  CVar3 = lua_gettop(luaVM);
   if (CVar3 == CCS_PATCH) {
     local_res10[0] = CVar3;
     PVar1 = Live_PatchFence_GetState(local_res10);
     if (PVar1 == ACTIVE) {
-      lVar5 = 0;
+      n = 0;
     }
     else {
       if (PVar1 != SUCCESS_RESTART) {
         if (PVar1 == FAILURE) {
-          lua_pushinteger(param_1,3);
+          lua_pushinteger(luaVM,3);
           local_res10[0] = CCS_PATCH;
           iVar2 = Live_PatchFence_GetErrorCode(local_res10);
-          lua_pushinteger(param_1,(longlong)iVar2);
+          lua_pushinteger(luaVM,(longlong)iVar2);
           iVar2 = 2;
         }
         else if (PVar1 == UPDATE_NEEDED) {
-          lua_pushinteger(param_1,4);
+          lua_pushinteger(luaVM,4);
           iVar2 = 1;
         }
         else {
           iVar2 = 1;
-          lua_pushinteger(param_1,1);
+          lua_pushinteger(luaVM,1);
         }
         goto LAB_14261dd66;
       }
-      lVar5 = 2;
+      n = 2;
     }
-    lua_pushinteger(param_1,lVar5);
+    lua_pushinteger(luaVM,n);
     iVar2 = 1;
   }
   else {
     iVar2 = 0;
   }
 LAB_14261dd66:
-  iVar4 = lua_gettop(param_1);
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -333,19 +333,19 @@ LAB_14261dd66:
 
 // 14261DDE0  LUI_CoD_LuaCall_PatchResetState  (lui/lui_fencing_functions.cpp:254)
 
-int __cdecl LUI_CoD_LuaCall_PatchResetState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PatchResetState(lua_State *luaVM)
 
 {
   int iVar1;
   CCSPatchType CVar2;
   CCSPatchType local_res10 [6];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.PatchResetState()");
+    luaL_error(luaVM,"USAGE: Fences.PatchResetState()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     CVar2 = CCS_PATCH;
     do {
@@ -354,13 +354,13 @@ int __cdecl LUI_CoD_LuaCall_PatchResetState(lua_State *param_1)
       CVar2 = CVar2 + CCS_COMMS;
     } while (CVar2 < COUNT);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -368,7 +368,7 @@ int __cdecl LUI_CoD_LuaCall_PatchResetState(lua_State *param_1)
 
 // 14261DE80  LUI_CoD_LuaCall_PatchGetProgress  (lui/lui_fencing_functions.cpp:275)
 
-int __cdecl LUI_CoD_LuaCall_PatchGetProgress(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PatchGetProgress(lua_State *luaVM)
 
 {
   int iVar1;
@@ -379,12 +379,12 @@ int __cdecl LUI_CoD_LuaCall_PatchGetProgress(lua_State *param_1)
   double dVar6;
   CCSPatchType local_res10 [6];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.PatchGetProgress()");
+    luaL_error(luaVM,"USAGE: Fences.PatchGetProgress()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   CVar2 = CCS_PATCH;
   if (iVar1 == 0) {
     fVar4 = 1.0;
@@ -398,16 +398,16 @@ int __cdecl LUI_CoD_LuaCall_PatchGetProgress(lua_State *param_1)
       fVar3 = fVar4;
     } while (CVar2 < COUNT);
     Com_Printf(0x19,"LUI_CoD_LuaCall_PatchGetProgress: patch progress %f %% \n");
-    lua_pushnumber(param_1,(double)fVar3);
+    lua_pushnumber(luaVM,(double)fVar3);
     CVar2 = CCS_COMMS;
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if ((int)CVar2 <= iVar1) {
     return CVar2;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -417,26 +417,26 @@ int __cdecl LUI_CoD_LuaCall_PatchGetProgress(lua_State *param_1)
 // global DVARSTR_lui_system_restart_message 15452b330 HighGlobal dvar_t * (8)
 // global DVARBOOL_lui_system_restart_required 15452b328 HighGlobal dvar_t * (8)
 
-int __cdecl LUI_CoD_LuaCall_PatchRestart(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PatchRestart(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.PatchRestart()");
+    luaL_error(luaVM,"USAGE: Fences.PatchRestart()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     Dvar_SetString_Internal(DVARSTR_lui_system_restart_message,"LUA_MENU/PATCH_UPDATE_SUCCESS");
     Dvar_SetBool_Internal(DVARBOOL_lui_system_restart_required,true);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -448,38 +448,38 @@ int __cdecl LUI_CoD_LuaCall_PatchRestart(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetState(lua_State *luaVM)
 
 {
   int iVar1;
   FenceState FVar2;
-  char *pcVar3;
-  int iVar4;
+  char *str;
+  int iVar3;
   
-  iVar4 = 0;
-  iVar1 = lua_gettop(param_1);
+  iVar3 = 0;
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.LUI_CoD_LuaCall_FenceSpinnerGetState( <channel> )");
+    luaL_error(luaVM,"USAGE: Fences.LUI_CoD_LuaCall_FenceSpinnerGetState( <channel> )");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     FVar2 = OnlineErrorManager::GetFenceState(&g_onlineMgr.m_errorManager,(longlong)iVar1);
-    lua_pushinteger(param_1,(longlong)(int)FVar2);
-    pcVar3 = OnlineErrorManager::GetContextString(&g_onlineMgr.m_errorManager,(longlong)iVar1);
-    lua_pushstring(param_1,pcVar3);
-    iVar4 = 2;
+    lua_pushinteger(luaVM,(longlong)(int)FVar2);
+    str = OnlineErrorManager::GetContextString(&g_onlineMgr.m_errorManager,(longlong)iVar1);
+    lua_pushstring(luaVM,str);
+    iVar3 = 2;
   }
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -487,7 +487,7 @@ int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetState(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetSuccessShowPopup(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetSuccessShowPopup(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -495,24 +495,24 @@ int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetSuccessShowPopup(lua_State *param_1)
   int iVar3;
   uint uVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.FenceSpinnerGetSuccessShowPopup( <channel> )");
+    luaL_error(luaVM,"USAGE: Fences.FenceSpinnerGetSuccessShowPopup( <channel> )");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar3 = lui_tointeger32(param_1,1);
+    iVar3 = lui_tointeger32(luaVM,1);
     bVar1 = OnlineErrorManager::GetShouldShowConfirmationPopup
                       (&g_onlineMgr.m_errorManager,(longlong)iVar3);
-    lua_pushboolean(param_1,(uint)bVar1);
+    lua_pushboolean(luaVM,(uint)bVar1);
   }
   uVar4 = (uint)(iVar2 == 1);
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < (int)uVar4) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -524,7 +524,7 @@ int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetSuccessShowPopup(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetFailureAction(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetFailureAction(lua_State *luaVM)
 
 {
   int iVar1;
@@ -532,23 +532,23 @@ int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetFailureAction(lua_State *param_1)
   FenceFailureAction FVar3;
   uint uVar4;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.LUI_CoD_LuaCall_FenceSpinnerGetFailureAction( <channel> )");
+    luaL_error(luaVM,"USAGE: Fences.LUI_CoD_LuaCall_FenceSpinnerGetFailureAction( <channel> )");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar2 = lui_tointeger32(param_1,1);
+    iVar2 = lui_tointeger32(luaVM,1);
     FVar3 = OnlineErrorManager::GetFailureAction(&g_onlineMgr.m_errorManager,(longlong)iVar2);
-    lua_pushinteger(param_1,(longlong)(int)FVar3);
+    lua_pushinteger(luaVM,(longlong)(int)FVar3);
   }
   uVar4 = (uint)(iVar1 == 1);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < (int)uVar4) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -560,26 +560,26 @@ int __cdecl LUI_CoD_LuaCall_FenceSpinnerGetFailureAction(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_FenceSpinnerReset(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_FenceSpinnerReset(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.LUI_CoD_LuaCall_ResetErrorTask( <channel> )");
+    luaL_error(luaVM,"USAGE: Fences.LUI_CoD_LuaCall_ResetErrorTask( <channel> )");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lui_tointeger32(param_1,1);
+    iVar1 = lui_tointeger32(luaVM,1);
     OnlineErrorManager::ResetFence(&g_onlineMgr.m_errorManager,(longlong)iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -589,7 +589,7 @@ int __cdecl LUI_CoD_LuaCall_FenceSpinnerReset(lua_State *param_1)
 
 // 14261E370  LUI_CoD_LuaCall_OfflineDataFetched  (lui/lui_fencing_functions.cpp:415)
 
-int __cdecl LUI_CoD_LuaCall_OfflineDataFetched(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_OfflineDataFetched(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -597,32 +597,32 @@ int __cdecl LUI_CoD_LuaCall_OfflineDataFetched(lua_State *param_1)
   int iVar3;
   float fVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar2 != 1) {
 LAB_14261e399:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.OfflineDataFetched( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Fences.OfflineDataFetched( <controllerIndex> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_14261e399;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      fVar4 = lui_tonumber32(param_1,1);
+      fVar4 = lui_tonumber32(luaVM,1);
       bVar1 = LiveStorage_AreStatsFetched((int)fVar4,STATS_OFFLINE);
-      lua_pushboolean(param_1,(uint)bVar1);
+      lua_pushboolean(luaVM,(uint)bVar1);
       goto LAB_14261e3e6;
     }
   }
   iVar3 = 0;
 LAB_14261e3e6:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -632,31 +632,31 @@ LAB_14261e3e6:
 
 // 14261E450  LUI_CoD_LuaCall_NetworkingStarted  (lui/lui_fencing_functions.cpp:430)
 
-int __cdecl LUI_CoD_LuaCall_NetworkingStarted(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_NetworkingStarted(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.NetworkingStarted()");
+    luaL_error(luaVM,"USAGE: Fences.NetworkingStarted()");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 0) {
     bVar1 = NET_IsStarted();
-    lua_pushboolean(param_1,(uint)bVar1);
+    lua_pushboolean(luaVM,(uint)bVar1);
   }
   uVar3 = (uint)(iVar2 == 0);
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar2) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -664,30 +664,30 @@ int __cdecl LUI_CoD_LuaCall_NetworkingStarted(lua_State *param_1)
 
 // 14261E4F0  LUI_CoD_LuaCall_PlaylistsGetState  (lui/lui_fencing_functions.cpp:452)
 
-int __cdecl LUI_CoD_LuaCall_PlaylistsGetState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PlaylistsGetState(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  long64 lVar3;
+  long64 n;
   
   bVar1 = LiveStorage_GettingPlaylists();
   if (bVar1) {
-    lVar3 = 1;
+    n = 1;
   }
   else {
     bVar1 = Playlist_HasNewPlaylistChanged();
-    lVar3 = 2;
+    n = 2;
     if (bVar1) {
-      lVar3 = 0;
+      n = 0;
     }
   }
-  lua_pushinteger(param_1,lVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,n);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -697,45 +697,45 @@ int __cdecl LUI_CoD_LuaCall_PlaylistsGetState(lua_State *param_1)
 
 // 14261E580  LUI_CoD_LuaCall_StatsResetGetState  (lui/lui_fencing_functions.cpp:472)
 
-int __cdecl LUI_CoD_LuaCall_StatsResetGetState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_StatsResetGetState(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  StatsSource SVar3;
-  ResetStatsReason RVar4;
+  StatsSource statsSource;
+  ResetStatsReason RVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.StatsResetGetState( controllerIndex, StatsSource )");
+    luaL_error(luaVM,"USAGE: Fences.StatsResetGetState( controllerIndex, StatsSource )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.StatsResetGetState( controllerIndex, StatsSource )");
+    luaL_error(luaVM,"USAGE: Fences.StatsResetGetState( controllerIndex, StatsSource )");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.StatsResetGetState( controllerIndex, StatsSource )");
+    luaL_error(luaVM,"USAGE: Fences.StatsResetGetState( controllerIndex, StatsSource )");
   }
-  iVar2 = lui_tointeger32(param_1,1);
-  SVar3 = lui_tointeger32(param_1,2);
-  bVar1 = LiveStorage_AreStatsFetched(iVar2,SVar3);
+  iVar2 = lui_tointeger32(luaVM,1);
+  statsSource = lui_tointeger32(luaVM,2);
+  bVar1 = LiveStorage_AreStatsFetched(iVar2,statsSource);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_fencing_functions.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,
                        "(LiveStorage_AreStatsFetched( controllerIndex, statsSource ))","%s");
   }
-  RVar4 = LiveStorage_GetStatsResetState(iVar2,SVar3);
-  lua_pushnumber(param_1,(double)(int)RVar4);
-  iVar2 = lua_gettop(param_1);
+  RVar3 = LiveStorage_GetStatsResetState(iVar2,statsSource);
+  lua_pushnumber(luaVM,(double)(int)RVar3);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -745,43 +745,43 @@ int __cdecl LUI_CoD_LuaCall_StatsResetGetState(lua_State *param_1)
 
 // 14261E700  LUI_CoD_LuaCall_StatsResetProceed  (lui/lui_fencing_functions.cpp:486)
 
-int __cdecl LUI_CoD_LuaCall_StatsResetProceed(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_StatsResetProceed(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  StatsSource SVar3;
+  StatsSource statsSource;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.StatsResetProceed( controllerIndex, StatsSource )");
+    luaL_error(luaVM,"USAGE: Fences.StatsResetProceed( controllerIndex, StatsSource )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.StatsResetProceed( controllerIndex, StatsSource )");
+    luaL_error(luaVM,"USAGE: Fences.StatsResetProceed( controllerIndex, StatsSource )");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.StatsResetProceed( controllerIndex, StatsSource )");
+    luaL_error(luaVM,"USAGE: Fences.StatsResetProceed( controllerIndex, StatsSource )");
   }
-  iVar2 = lui_tointeger32(param_1,1);
-  SVar3 = lui_tointeger32(param_1,2);
-  bVar1 = LiveStorage_AreStatsFetched(iVar2,SVar3);
+  iVar2 = lui_tointeger32(luaVM,1);
+  statsSource = lui_tointeger32(luaVM,2);
+  bVar1 = LiveStorage_AreStatsFetched(iVar2,statsSource);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_fencing_functions.cpp",0x1ed,
                        ASSERT_TYPE_ASSERT,
                        "(LiveStorage_AreStatsFetched( controllerIndex, statsSource ))","%s");
   }
-  LiveStorage_ResetStats(iVar2,SVar3);
-  iVar2 = lua_gettop(param_1);
+  LiveStorage_ResetStats(iVar2,statsSource);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -791,19 +791,19 @@ int __cdecl LUI_CoD_LuaCall_StatsResetProceed(lua_State *param_1)
 
 // 14261E860  LUI_CoD_LuaCall_HasMultiLoginError  (lui/lui_fencing_functions.cpp:500)
 
-int __cdecl LUI_CoD_LuaCall_HasMultiLoginError(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasMultiLoginError(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = dwHasMultiLoginError();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -813,19 +813,19 @@ int __cdecl LUI_CoD_LuaCall_HasMultiLoginError(lua_State *param_1)
 
 // 14261E8D0  LUI_CoD_LuaCall_ShouldFenceSignInShowErrorPopup  (lui/lui_fencing_functions.cpp:507)
 
-int __cdecl LUI_CoD_LuaCall_ShouldFenceSignInShowErrorPopup(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ShouldFenceSignInShowErrorPopup(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = Live_ShouldFenceSignInShowMessage();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -835,17 +835,17 @@ int __cdecl LUI_CoD_LuaCall_ShouldFenceSignInShowErrorPopup(lua_State *param_1)
 
 // 14261E940  LUI_CoD_LuaCall_OwnershipStatusFenceStart  (lui/lui_fencing_functions.cpp:514)
 
-int __cdecl LUI_CoD_LuaCall_OwnershipStatusFenceStart(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_OwnershipStatusFenceStart(lua_State *luaVM)
 
 {
   int iVar1;
   
   Live_OwnershipStatusFenceStart();
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -855,19 +855,19 @@ int __cdecl LUI_CoD_LuaCall_OwnershipStatusFenceStart(lua_State *param_1)
 
 // 14261E990  LUI_CoD_LuaCall_HasOwnershipStatusFenceTimedOut  (lui/lui_fencing_functions.cpp:521)
 
-int __cdecl LUI_CoD_LuaCall_HasOwnershipStatusFenceTimedOut(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasOwnershipStatusFenceTimedOut(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = Live_HasOwnershipStatusFenceTimedOut();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -877,28 +877,28 @@ int __cdecl LUI_CoD_LuaCall_HasOwnershipStatusFenceTimedOut(lua_State *param_1)
 
 // 14261EA00  LUI_CoD_LuaCall_HasPlayerBannedFlag  (lui/lui_fencing_functions.cpp:529)
 
-int __cdecl LUI_CoD_LuaCall_HasPlayerBannedFlag(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasPlayerBannedFlag(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          lui_tonumber32(param_1,1);
+          lui_tonumber32(luaVM,1);
         }
       }
-      lua_pushboolean(param_1,0);
-      iVar1 = lua_gettop(param_1);
+      lua_pushboolean(luaVM,0);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -906,23 +906,23 @@ int __cdecl LUI_CoD_LuaCall_HasPlayerBannedFlag(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Fences.HasPlayerBannedFlag( <controller> )");
+  luaL_error(luaVM,"USAGE: Fences.HasPlayerBannedFlag( <controller> )");
 }
 
 
 // 14261EAC0  LUI_CoD_LuaCall_ClearPlayerBanFlags  (lui/lui_fencing_functions.cpp:544)
 
-int __cdecl LUI_CoD_LuaCall_ClearPlayerBanFlags(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ClearPlayerBanFlags(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.ClearPlayerBanFlags()");
+    luaL_error(luaVM,"USAGE: Fences.ClearPlayerBanFlags()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     iVar1 = 0;
     do {
@@ -930,13 +930,13 @@ int __cdecl LUI_CoD_LuaCall_ClearPlayerBanFlags(lua_State *param_1)
       iVar1 = iVar1 + 1;
     } while (iVar1 < 8);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -944,33 +944,33 @@ int __cdecl LUI_CoD_LuaCall_ClearPlayerBanFlags(lua_State *param_1)
 
 // 14261EB60  LUI_CoD_LuaCall_GetPlayerBannedType  (lui/lui_fencing_functions.cpp:557)
 
-int __cdecl LUI_CoD_LuaCall_GetPlayerBannedType(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPlayerBannedType(lua_State *luaVM)
 
 {
   int iVar1;
   BanType BVar2;
   float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       BVar2 = BanType_None;
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         BVar2 = BanType_None;
         if (iVar1 != 0) {
-          fVar3 = lui_tonumber32(param_1,1);
+          fVar3 = lui_tonumber32(luaVM,1);
           BVar2 = dwGetPlayerBannedType((int)fVar3);
         }
       }
-      lua_pushinteger(param_1,(longlong)(int)BVar2);
-      iVar1 = lua_gettop(param_1);
+      lua_pushinteger(luaVM,(longlong)(int)BVar2);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 1) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -978,23 +978,23 @@ int __cdecl LUI_CoD_LuaCall_GetPlayerBannedType(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Fences.GetPlayerBannedType( <controller> )");
+  luaL_error(luaVM,"USAGE: Fences.GetPlayerBannedType( <controller> )");
 }
 
 
 // 14261EC40  LUI_CoD_LuaCall_ClearPlayerBanType  (lui/lui_fencing_functions.cpp:571)
 
-int __cdecl LUI_CoD_LuaCall_ClearPlayerBanType(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ClearPlayerBanType(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.ClearPlayerBanType()");
+    luaL_error(luaVM,"USAGE: Fences.ClearPlayerBanType()");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 0) {
     iVar1 = 0;
     do {
@@ -1002,13 +1002,13 @@ int __cdecl LUI_CoD_LuaCall_ClearPlayerBanType(lua_State *param_1)
       iVar1 = iVar1 + 1;
     } while (iVar1 < 8);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1016,30 +1016,30 @@ int __cdecl LUI_CoD_LuaCall_ClearPlayerBanType(lua_State *param_1)
 
 // 14261ECE0  LUI_CoD_LuaCall_IsContentEnumerationDone  (lui/lui_fencing_functions.cpp:585)
 
-int __cdecl LUI_CoD_LuaCall_IsContentEnumerationDone(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsContentEnumerationDone(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint b;
   
-  uVar3 = 1;
-  iVar2 = lua_gettop(param_1);
+  b = 1;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.IsContentEnumerationDone()");
+    luaL_error(luaVM,"USAGE: Fences.IsContentEnumerationDone()");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 0) {
     bVar1 = Content_IsEnumerationDone();
-    uVar3 = (uint)bVar1;
+    b = (uint)bVar1;
   }
-  lua_pushboolean(param_1,uVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1052,7 +1052,7 @@ int __cdecl LUI_CoD_LuaCall_IsContentEnumerationDone(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetStatusStringForAllFences(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetStatusStringForAllFences(lua_State *luaVM)
 
 {
   int iVar1;
@@ -1063,33 +1063,33 @@ int __cdecl LUI_CoD_LuaCall_GetStatusStringForAllFences(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar2 = 1;
   if (iVar1 != 1) {
 LAB_14261edce:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Fences.GetStatusStringForAllFences( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Fences.GetStatusStringForAllFences( <controllerIndex> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_14261edce;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      fVar3 = lui_tonumber32(param_1,1);
+      fVar3 = lui_tonumber32(luaVM,1);
       memset(local_418,0,0x400);
       FenceManager_GetStatusStringForAllFences((int)fVar3,local_418,0x400);
-      lua_pushstring(param_1,local_418);
+      lua_pushstring(luaVM,local_418);
       goto LAB_14261ee4a;
     }
   }
   iVar2 = 0;
 LAB_14261ee4a:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1099,29 +1099,29 @@ LAB_14261ee4a:
 
 // 14261EEE0  LUI_CoD_LuaCall_PrintStatusStringForAllFences  (lui/lui_fencing_functions.cpp:615)
 
-int __cdecl LUI_CoD_LuaCall_PrintStatusStringForAllFences(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PrintStatusStringForAllFences(lua_State *luaVM)
 
 {
   int iVar1;
   float fVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isnumber(param_1,1);
+        iVar1 = lua_isnumber(luaVM,1);
         if (iVar1 != 0) {
-          fVar2 = lui_tonumber32(param_1,1);
+          fVar2 = lui_tonumber32(luaVM,1);
           FenceManager_PrintStatusStringForAllFences((int)fVar2);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -1129,7 +1129,7 @@ int __cdecl LUI_CoD_LuaCall_PrintStatusStringForAllFences(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Fences.PrintStatusStringForAllFences( <controllerIndex> )");
+  luaL_error(luaVM,"USAGE: Fences.PrintStatusStringForAllFences( <controllerIndex> )");
 }
 
 
@@ -1139,41 +1139,41 @@ int __cdecl LUI_CoD_LuaCall_PrintStatusStringForAllFences(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_GetStatusStringForRootFenceNotPassingForOnlineData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetStatusStringForRootFenceNotPassingForOnlineData(lua_State *luaVM)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  char *pcVar3;
-  int iVar4;
+  char *src;
+  int iVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
   undefined1 auStackY_468 [32];
   char local_428 [1024];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_468;
-  iVar2 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar2 != 2) {
 LAB_14261efeb:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Fences.GetStatusStringForRootFenceNotPassingForOnlineData( <controllerIndex>, <gamemode> )"
               );
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_14261efeb;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_14261efeb;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        fVar5 = lui_tonumber32(param_1,1);
-        fVar6 = lui_tonumber32(param_1,2);
+        fVar4 = lui_tonumber32(luaVM,1);
+        fVar5 = lui_tonumber32(luaVM,2);
         memset(local_428,0,0x400);
         pdVar1 = DVARBOOL_online_fences_should_show_root_fence_not_passing_in_popups;
         if (DVARBOOL_online_fences_should_show_root_fence_not_passing_in_popups == (dvar_t *)0x0) {
@@ -1185,39 +1185,39 @@ LAB_14261efeb:
         Dvar_CheckFrontendServerThread
                   (DVARBOOL_online_fences_should_show_root_fence_not_passing_in_popups);
         if ((pdVar1->current).enabled != false) {
-          iVar2 = Live_SyncOnlineDataFence_GetRootFenceNotPassing((int)fVar5,(int)fVar6);
+          iVar2 = Live_SyncOnlineDataFence_GetRootFenceNotPassing((int)fVar4,(int)fVar5);
           if (-1 < iVar2) {
-            pcVar3 = va("%02d");
-            I_strcat_truncate(local_428,0x400,pcVar3);
-            FenceManager_GetStatusStringForFenceIndex((int)fVar5,iVar2,local_428,0x400);
+            src = va("%02d");
+            I_strcat_truncate(local_428,0x400,src);
+            FenceManager_GetStatusStringForFenceIndex((int)fVar4,iVar2,local_428,0x400);
           }
         }
-        lua_pushstring(param_1,local_428);
+        lua_pushstring(luaVM,local_428);
         goto LAB_14261f146;
       }
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_14261f146:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
 // 14261F210  LUI_CoD_RegisterFencingFunctions  (lui/lui_fencing_functions.cpp:707)
 
-void __cdecl LUI_CoD_RegisterFencingFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterFencingFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Fences",Fencing_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Fences",Fencing_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

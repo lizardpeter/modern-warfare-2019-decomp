@@ -22,19 +22,19 @@
 
 void __thiscall
 GVehicleEventSystem::CarImpact
-          (GVehicleEventSystem *this,BgVehiclePhysicsGround *param_1,vec3_t *param_2,uint param_3,
-          vec3_t *param_4,bool param_5)
+          (GVehicleEventSystem *this,BgVehiclePhysicsGround *vehObj,vec3_t *impactPosWs,
+          uint surfaceData,vec3_t *normal,bool playvfx)
 
 {
   undefined8 uVar1;
   undefined1 auVar2 [16];
   float fVar3;
   uint uVar4;
-  gentity_s *pgVar5;
+  gentity_s *ent;
+  float fVar5;
   float fVar6;
-  float fVar7;
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
   undefined1 auStackY_a8 [32];
   float local_78;
   float fStack_74;
@@ -43,54 +43,54 @@ GVehicleEventSystem::CarImpact
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (1 < (uint)param_1->_padding_) {
+  if (1 < (uint)vehObj->_padding_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_event_system.cpp",0xd,
                        ASSERT_TYPE_ASSERT,"(vehObj.IsServer())","%s");
   }
-  if (*(char *)((longlong)&param_1->_padding_ + 4) != '\0') {
+  if (*(char *)((longlong)&vehObj->_padding_ + 4) != '\0') {
     return;
   }
-  pgVar5 = G_GetGEntity((int)param_1->_padding_);
-  if (pgVar5 == (gentity_s *)0x0) {
+  ent = G_GetGEntity((int)vehObj->_padding_);
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_event_system.cpp",0x12
                        ,ASSERT_TYPE_ASSERT,"(vehEnt)","%s");
   }
-  fVar7 = param_2->v[0] - *(float *)&param_1->_padding_;
-  fVar3 = param_2->v[1] - *(float *)((longlong)&param_1->_padding_ + 4);
-  fVar6 = param_2->v[2] - *(float *)&param_1->_padding_;
-  auVar8 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar7 * fVar7 + fVar6 * fVar6));
-  auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-  auVar9 = SUB6416(ZEXT464(0x3f800000),0);
-  auVar2 = vblendvps_avx(auVar8,auVar9,auVar2);
-  fVar6 = 1.0 / auVar2._0_4_;
-  fVar7 = fVar7 * fVar6;
-  fVar3 = fVar3 * fVar6;
-  auVar8 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar7 * fVar7));
-  auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar8,auVar9,auVar2);
-  fVar6 = 1.0 / auVar2._0_4_;
-  local_68.v[0] = fVar7 * fVar6;
-  uVar1 = *(undefined8 *)((longlong)&param_1->_padding_ + 4);
-  local_68.v[1] = fVar3 * fVar6;
+  fVar6 = impactPosWs->v[0] - *(float *)&vehObj->_padding_;
+  fVar3 = impactPosWs->v[1] - *(float *)((longlong)&vehObj->_padding_ + 4);
+  fVar5 = impactPosWs->v[2] - *(float *)&vehObj->_padding_;
+  auVar7 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar6 * fVar6 + fVar5 * fVar5));
+  auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+  auVar8 = SUB6416(ZEXT464(0x3f800000),0);
+  auVar2 = vblendvps_avx(auVar7,auVar8,auVar2);
+  fVar5 = 1.0 / auVar2._0_4_;
+  fVar6 = fVar6 * fVar5;
+  fVar3 = fVar3 * fVar5;
+  auVar7 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar6 * fVar6));
+  auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar7,auVar8,auVar2);
+  fVar5 = 1.0 / auVar2._0_4_;
+  local_68.v[0] = fVar6 * fVar5;
+  uVar1 = *(undefined8 *)((longlong)&vehObj->_padding_ + 4);
+  local_68.v[1] = fVar3 * fVar5;
   fStack_74 = (float)((ulonglong)uVar1 >> 0x20);
   local_78 = (float)uVar1;
-  auVar8 = ZEXT416((uint)SQRT(local_78 * local_78 + fStack_74 * fStack_74));
-  auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar8,auVar9,auVar2);
-  fVar7 = 1.0 / auVar2._0_4_;
-  local_78 = local_78 * fVar7;
-  fStack_74 = fStack_74 * fVar7;
+  auVar7 = ZEXT416((uint)SQRT(local_78 * local_78 + fStack_74 * fStack_74));
+  auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar7,auVar8,auVar2);
+  fVar6 = 1.0 / auVar2._0_4_;
+  local_78 = local_78 * fVar6;
+  fStack_74 = fStack_74 * fVar6;
   local_68.v[2] = 0.0;
   local_70 = 0.0;
   if (((local_68.v[0] != 0.0) || (local_68.v[1] != 0.0)) &&
      ((local_78 != 0.0 || (fStack_74 != 0.0)))) {
-    fVar7 = SignedAngleBetween((vec3_t *)&local_78,&local_68,identityMatrix33.m + 2);
-    if (degThres < ABS(fVar7)) {
-      if ((fVar7 <= 40.0) || (180.0 - degThres < fVar7)) {
+    fVar6 = SignedAngleBetween((vec3_t *)&local_78,&local_68,identityMatrix33.m + 2);
+    if (degThres < ABS(fVar6)) {
+      if ((fVar6 <= 40.0) || (180.0 - degThres < fVar6)) {
         uVar4 = 0x40;
-        if (180.0 - degThres < ABS(fVar7)) {
+        if (180.0 - degThres < ABS(fVar6)) {
           uVar4 = 0x80;
         }
       }
@@ -102,7 +102,7 @@ GVehicleEventSystem::CarImpact
   }
   uVar4 = 0;
 LAB_140a64a35:
-  G_Utils_AddEvent(pgVar5,0xa6,param_3 & 0x3f | uVar4);
+  G_Utils_AddEvent(ent,0xa6,surfaceData & 0x3f | uVar4);
   return;
 }
 
@@ -155,17 +155,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __thiscall
 GVehicleEventSystem::Horn
-          (GVehicleEventSystem *this,BgVehiclePhysics *param_1,uint param_2,bool param_3)
+          (GVehicleEventSystem *this,BgVehiclePhysics *vehObj,uint sndHash,bool checkForTime)
 
 {
   int iVar1;
   dvar_t *pdVar2;
   char cVar3;
   int iVar4;
-  uint uVar5;
-  gentity_s *pgVar6;
-  int iVar7;
-  int iVar8;
+  uint eventParm;
+  gentity_s *ent;
+  int iVar5;
+  int iVar6;
   
   pdVar2 = DVARBOOL_vehicle_horn_enabled;
   if (DVARBOOL_vehicle_horn_enabled == (dvar_t *)0x0) {
@@ -175,36 +175,36 @@ GVehicleEventSystem::Horn
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_vehicle_horn_enabled);
   if ((pdVar2->current).enabled != false) {
-    if (PHYSICS_WORLD_ID_SERVER_DETAIL < param_1->m_worldId) {
+    if (PHYSICS_WORLD_ID_SERVER_DETAIL < vehObj->m_worldId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_event_system.cpp",
                          0x43,ASSERT_TYPE_ASSERT,"(vehObj.IsServer())","%s");
     }
-    if ((param_1->m_pmoveObject == false) &&
-       (cVar3 = (**(code **)(param_1->_padding_ + 0x48))(param_1,0x13), iVar1 = level.time,
+    if ((vehObj->m_pmoveObject == false) &&
+       (cVar3 = (**(code **)(vehObj->_padding_ + 0x48))(vehObj,0x13), iVar1 = ::level.time,
        cVar3 != '\0')) {
-      iVar7 = param_1->m_vehicleId - 1;
-      if (iVar7 < 0) {
-        iVar7 = 0;
+      iVar5 = vehObj->m_vehicleId - 1;
+      if (iVar5 < 0) {
+        iVar5 = 0;
       }
-      if (0x7f < iVar7) {
+      if (0x7f < iVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_event_system.cpp",
                            0x4b,ASSERT_TYPE_ASSERT,"(vehicleIndex < (1 << 7))","%s");
       }
-      iVar8 = level.time - *(int *)(&this->field_0xc + (longlong)iVar7 * 4);
+      iVar6 = ::level.time - *(int *)(&this->field_0xc + (longlong)iVar5 * 4);
       iVar4 = Dvar_GetInt_Internal_DebugName
                         (DCONST_DVARINT_bg_vehEvHornShortTime,"bg_vehEvHornShortTime");
-      if (iVar4 <= iVar8) {
-        pgVar6 = G_GetGEntity(param_1->m_entityNumber);
-        if (pgVar6 == (gentity_s *)0x0) {
+      if (iVar4 <= iVar6) {
+        ent = G_GetGEntity(vehObj->m_entityNumber);
+        if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_event_system.cpp"
                              ,0x56,ASSERT_TYPE_ASSERT,"(vehEnt)","%s");
         }
-        uVar5 = (**(code **)(param_1->_padding_ + 0xf0))(param_1);
-        G_Utils_AddEvent(pgVar6,0xa9,uVar5);
-        *(int *)(&this->field_0xc + (longlong)iVar7 * 4) = iVar1;
+        eventParm = (**(code **)(vehObj->_padding_ + 0xf0))(vehObj);
+        G_Utils_AddEvent(ent,0xa9,eventParm);
+        *(int *)(&this->field_0xc + (longlong)iVar5 * 4) = iVar1;
       }
     }
   }

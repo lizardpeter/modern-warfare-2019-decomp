@@ -21,10 +21,10 @@
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_ReadOnlyField(scrContext_t *param_1,gentity_s *param_2,int param_3)
+void __cdecl Scr_ReadOnlyField(scrContext_t *scrContext,gentity_s *ent,int offset)
 
 {
-  Scr_Error(COM_ERR_2784,param_1,"Tried to set a read only entity field");
+  Scr_Error(COM_ERR_2784,scrContext,"Tried to set a read only entity field");
   return;
 }
 
@@ -50,16 +50,16 @@ void __cdecl Scr_ReadOnlyField(scrContext_t *param_1,gentity_s *param_2,int para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SetSpawnCount(scrContext_t *param_1,gentity_s *param_2,int param_3)
+void __cdecl Scr_SetSpawnCount(scrContext_t *scrContext,gentity_s *ent,int offset)
 
 {
   int iVar1;
   
-  if (((param_2->s).eType - ET_VEHICLE_SPAWNER & 0xfffb) != 0) {
-    Scr_Error(COM_ERR_2785,param_1,"Cannot set count on a non-spawner entity");
+  if (((ent->s).eType - ET_VEHICLE_SPAWNER & 0xfffb) != 0) {
+    Scr_Error(COM_ERR_2785,scrContext,"Cannot set count on a non-spawner entity");
   }
-  iVar1 = Scr_GetInt(param_1,0);
-  (param_2->c).spawner.count = iVar1;
+  iVar1 = Scr_GetInt(scrContext,0);
+  (ent->c).spawner.count = iVar1;
   return;
 }
 
@@ -99,14 +99,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetSpawnCount(scrContext_t *param_1,gentity_s *param_2,int param_3)
+void __cdecl Scr_GetSpawnCount(scrContext_t *scrContext,gentity_s *ent,int offset)
 
 {
-  if (((param_2->s).eType - ET_VEHICLE_SPAWNER & 0xfffb) != 0) {
-    Scr_AddInt(param_1,0);
+  if (((ent->s).eType - ET_VEHICLE_SPAWNER & 0xfffb) != 0) {
+    Scr_AddInt(scrContext,0);
     return;
   }
-  Scr_AddInt(param_1,(param_2->c).spawner.count);
+  Scr_AddInt(scrContext,(ent->c).spawner.count);
   return;
 }
 

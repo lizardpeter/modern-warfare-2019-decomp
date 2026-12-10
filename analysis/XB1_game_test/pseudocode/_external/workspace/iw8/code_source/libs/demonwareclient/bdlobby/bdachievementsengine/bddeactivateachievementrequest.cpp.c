@@ -4,7 +4,7 @@
 
 bdDeactivateAchievementRequest * __thiscall
 bdDeactivateAchievementRequest::bdDeactivateAchievementRequest
-          (bdDeactivateAchievementRequest *this,char *param_1,char *param_2)
+          (bdDeactivateAchievementRequest *this,char *context,char *name)
 
 {
   ulong64 uVar1;
@@ -20,9 +20,9 @@ bdDeactivateAchievementRequest::bdDeactivateAchievementRequest
   *(undefined ***)
    ((this->m_context).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,param_1);
+  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,context);
   this->m_id = 0;
-  uVar1 = bdStrlcpy((this->m_name).m_buffer,param_2,0x65);
+  uVar1 = bdStrlcpy((this->m_name).m_buffer,name,0x65);
   if (100 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -41,7 +41,7 @@ bdDeactivateAchievementRequest::bdDeactivateAchievementRequest
 
 bdDeactivateAchievementRequest * __thiscall
 bdDeactivateAchievementRequest::bdDeactivateAchievementRequest
-          (bdDeactivateAchievementRequest *this,char *param_1,ulong64 param_2)
+          (bdDeactivateAchievementRequest *this,char *context,ulong64 id)
 
 {
   bdStructFixedSizeString<100> *_Dst;
@@ -61,8 +61,8 @@ bdDeactivateAchievementRequest::bdDeactivateAchievementRequest
   *(undefined ***)
    ((this->m_context).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,param_1);
-  this->m_id = param_2;
+  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,context);
+  this->m_id = id;
   _Dst = &this->m_name;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -89,31 +89,32 @@ bdDeactivateAchievementRequest::bdDeactivateAchievementRequest
 
 bool __thiscall
 bdDeactivateAchievementRequest::serialize
-          (bdDeactivateAchievementRequest *this,bdStructBufferSerializer *param_1)
+          (bdDeactivateAchievementRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<20> *_Buf;
-  bdStructFixedSizeString<100> *_Buf_00;
+  bdStructFixedSizeString<20> *value;
+  bdStructFixedSizeString<100> *value_00;
   bool bVar1;
   void *pvVar2;
   uint uVar3;
   
-  _Buf = &this->m_context;
-  pvVar2 = memchr(_Buf,0,0x14);
+  value = &this->m_context;
+  pvVar2 = memchr(value,0,0x14);
   uVar3 = 0x14;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    uVar3 = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,uVar3);
   if (bVar1) {
-    _Buf_00 = &this->m_name;
-    pvVar2 = memchr(_Buf_00,0,100);
+    value_00 = &this->m_name;
+    pvVar2 = memchr(value_00,0,100);
     uVar3 = 100;
     if (pvVar2 != (void *)0x0) {
-      uVar3 = (int)pvVar2 - (int)_Buf_00;
+      uVar3 = (int)pvVar2 - (int)value_00;
     }
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,_Buf_00->m_buffer,uVar3);
-    if ((bVar1) && (bVar1 = bdStructBufferSerializer::writeUInt64(param_1,3,this->m_id), bVar1)) {
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,value_00->m_buffer,uVar3);
+    if ((bVar1) && (bVar1 = bdStructBufferSerializer::writeUInt64(serializer,3,this->m_id), bVar1))
+    {
       return true;
     }
   }
@@ -125,7 +126,7 @@ bdDeactivateAchievementRequest::serialize
 
 bool __thiscall
 bdDeactivateAchievementRequest::deserialize
-          (bdDeactivateAchievementRequest *this,bdStructBufferDeserializer *param_1)
+          (bdDeactivateAchievementRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

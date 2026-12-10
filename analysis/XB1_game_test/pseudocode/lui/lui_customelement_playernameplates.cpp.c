@@ -28,31 +28,31 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 PlayerNameplatesOptions * __cdecl
 LUI_LUIElement_AllocateCustomElementDataWithMetamethods<PlayerNameplatesOptions>
-          (LUIElement *param_1,lua_State *param_2,luaL_Reg *param_3,int param_4)
+          (LUIElement *element,lua_State *luaVM,luaL_Reg *methods,int numMethods)
 
 {
   bool bVar1;
   PlayerNameplatesOptions *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x41,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x5fb0);
-  lua_createtable(param_2,0,param_4);
-  luaL_register(param_2,(char *)0x0,param_3);
-  lua_setmetatable(param_2,-2);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x5fb0);
+  lua_createtable(luaVM,0,numMethods);
+  luaL_register(luaVM,(char *)0x0,methods);
+  lua_setmetatable(luaVM,-2);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x4c,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x5fb0);
   return _Dst;
 }
@@ -72,15 +72,15 @@ LUI_LUIElement_AllocateCustomElementDataWithMetamethods<PlayerNameplatesOptions>
 
 PlayerNameplatesOptions * __cdecl
 LUI_LUIElement_RetrieveCustomElementData<PlayerNameplatesOptions>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -110,25 +110,25 @@ EntityNameplate * __thiscall EntityNameplate::EntityNameplate(EntityNameplate *t
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 PlayerNameplatesOptions * __cdecl
-LUIElement_PlayerNameplates_GetData(LUIElement *param_1,lua_State *param_2)
+LUIElement_PlayerNameplates_GetData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1 == (LUIElement *)0x0) {
+  if (element == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x124,ASSERT_TYPE_ASSERT,"(element)","%s");
   }
-  if (param_2 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x125,ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -136,27 +136,27 @@ LUIElement_PlayerNameplates_GetData(LUIElement *param_1,lua_State *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_PlayerNameplatesOptions_GC(lua_State *param_1)
+int __cdecl LUI_LuaCall_PlayerNameplatesOptions_GC(lua_State *luaVM)
 
 {
   CgPlayerVisibilityTestRefId CVar1;
   int iVar2;
   void *pvVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pvVar3 = lua_touserdata(param_1,1);
+  pvVar3 = lua_touserdata(luaVM,1);
   if (pvVar3 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
   CVar1 = CG_PlayerVisibilityMP_DeregisterCrosshairsTest
                     (*(LocalClientNum_t *)((longlong)pvVar3 + 0x5fa0),
@@ -213,46 +213,47 @@ int __cdecl LUI_LuaCall_PlayerNameplatesOptions_GC(lua_State *param_1)
 
 bool __cdecl
 LUIElement_PlayerNameplates_EntityHasNameplate
-          (PlayerNameplatesOptions *param_1,cg_t *param_2,centity_t *param_3,bool param_4)
+          (PlayerNameplatesOptions *options,cg_t *cgameGlob,centity_t *cent,
+          bool hideNameplatesForZeroHealth)
 
 {
-  undefined1 uVar1;
-  undefined1 uVar2;
-  bool bVar3;
-  int iVar4;
+  undefined1 playerTeam;
+  undefined1 otherEntityTeam;
+  bool bVar1;
+  int iVar2;
   CgStatic *this;
-  characterInfo_t *pcVar5;
-  characterInfo_t *pcVar6;
-  ClStatic *pCVar7;
-  longlong lVar8;
-  float fVar9;
-  float fVar10;
+  characterInfo_t *pcVar3;
+  characterInfo_t *pcVar4;
+  ClStatic *pCVar5;
+  longlong lVar6;
+  float fVar7;
+  float fVar8;
   
-  if (param_1 == (PlayerNameplatesOptions *)0x0) {
+  if (options == (PlayerNameplatesOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x148,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
-  if (param_2 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x149,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_3 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x14a,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_3->flags & 1) != 0) {
-    iVar4 = (int)(param_3->nextState).number;
-    if (((param_2->predictedPlayerState).clientNum != iVar4) && (param_2->clientNum != iVar4)) {
+  if ((cent->flags & 1) != 0) {
+    iVar2 = (int)(cent->nextState).number;
+    if (((cgameGlob->predictedPlayerState).clientNum != iVar2) && (cgameGlob->clientNum != iVar2)) {
       if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
       if (ComCharacterLimits::ms_gameData.m_characterCount <=
-          (uint)(param_2->predictedPlayerState).clientNum) {
+          (uint)(cgameGlob->predictedPlayerState).clientNum) {
         if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
@@ -271,39 +272,39 @@ LUIElement_PlayerNameplates_EntityHasNameplate
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      if ((uint)(int)(param_3->nextState).number < ComCharacterLimits::ms_gameData.m_characterCount)
-      {
-        this = CgStatic::GetLocalClientStatics(param_2->localClientNum);
-        pcVar5 = CgStatic::GetCharacterInfo(this,(param_2->predictedPlayerState).clientNum);
-        pcVar6 = CgStatic::GetCharacterInfo(this,(int)(param_3->nextState).number);
-        uVar1 = pcVar5->team;
-        uVar2 = pcVar6->team;
-        bVar3 = Com_Teams_OnSameTeam(&param_2->predictedPlayerState,uVar1,&param_3->nextState,uVar2)
-        ;
-        if (!bVar3) {
-          bVar3 = BG_HasPerk(&pcVar6->perks,0x2a);
-          if (bVar3) {
+      if ((uint)(int)(cent->nextState).number < ComCharacterLimits::ms_gameData.m_characterCount) {
+        this = CgStatic::GetLocalClientStatics(cgameGlob->localClientNum);
+        pcVar3 = CgStatic::GetCharacterInfo(this,(cgameGlob->predictedPlayerState).clientNum);
+        pcVar4 = CgStatic::GetCharacterInfo(this,(int)(cent->nextState).number);
+        playerTeam = pcVar3->team;
+        otherEntityTeam = pcVar4->team;
+        bVar1 = Com_Teams_OnSameTeam
+                          (&cgameGlob->predictedPlayerState,playerTeam,&cent->nextState,
+                           otherEntityTeam);
+        if (!bVar1) {
+          bVar1 = BG_HasPerk(&pcVar4->perks,0x2a);
+          if (bVar1) {
             return false;
           }
-          pCVar7 = CL_Main_GetCLStatic();
+          pCVar5 = CL_Main_GetCLStatic();
           if (cl_maxLocalClients == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x149,
                                ASSERT_TYPE_ASSERT,"(cl_maxLocalClients)",
                                "%s\n\tMust be called after client allocation");
           }
-          if (pCVar7->m_activeGameHardcoreSetting != false) {
+          if (pCVar5->m_activeGameHardcoreSetting != false) {
             return false;
           }
         }
-        if ((param_3->nextState).eType == ET_PLAYER) {
+        if ((cent->nextState).eType == ET_PLAYER) {
           if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                ,0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
           }
-          if (ComCharacterLimits::ms_gameData.m_clientCount <=
-              (uint)(int)(param_3->nextState).number) {
+          if (ComCharacterLimits::ms_gameData.m_clientCount <= (uint)(int)(cent->nextState).number)
+          {
             ComCharacterLimits::GetClientMaxCount();
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
@@ -313,14 +314,14 @@ LUIElement_PlayerNameplates_EntityHasNameplate
                                "cent->nextState.number doesn\'t index ComCharacterLimits::GetClientMaxCount()\n\t%i not in [0, %i)"
                               );
           }
-          if ((param_3->nextState).lerp.u.player.playerFlags < 0) {
+          if ((cent->nextState).lerp.u.player.playerFlags < 0) {
             return false;
           }
-          if (param_4) {
-            lVar8 = (**(code **)(this->_padding_ + 0xd0))(this,(int)(param_3->nextState).number);
-            fVar10 = 0.0;
-            fVar9 = I_fclamp((float)*(int *)(lVar8 + 0x8c) * 0.007874016,0.0,1.0);
-            if (fVar9 <= fVar10) {
+          if (hideNameplatesForZeroHealth) {
+            lVar6 = (**(code **)(this->_padding_ + 0xd0))(this,(int)(cent->nextState).number);
+            fVar8 = 0.0;
+            fVar7 = I_fclamp((float)*(int *)(lVar6 + 0x8c) * 0.007874016,0.0,1.0);
+            if (fVar7 <= fVar8) {
               return false;
             }
           }
@@ -377,51 +378,51 @@ LUIElement_PlayerNameplates_EntityHasNameplate
 
 void __cdecl
 LUIElement_PlayerNameplates_GetViewHeightOffset
-          (characterInfo_t *param_1,PlayerEntityData *param_2,CgGlobalsMP *param_3,
-          centity_t *param_4,float param_5,vec3_t *param_6,bool param_7)
+          (characterInfo_t *ci,PlayerEntityData *entityData,CgGlobalsMP *cgameGlob,centity_t *cent,
+          float heightScalar,vec3_t *outViewHeightOffset,bool isRoot)
 
 {
   int iVar1;
   undefined1 auVar2 [16];
   dvar_t *pdVar3;
   bool bVar4;
-  SuitDef *pSVar5;
-  uint uVar6;
-  int iVar7;
+  SuitDef *suitDef;
+  uint uVar5;
+  int iVar6;
   LerpEntityState *this;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x18a,ASSERT_TYPE_ASSERT,"(ci != nullptr)","%s");
   }
-  if (param_4 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x18b,ASSERT_TYPE_ASSERT,"(cent != nullptr)","%s");
   }
-  if ((param_4->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x18c,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  *(undefined8 *)param_6 = 0;
-  param_6->v[2] = 0.0;
-  pSVar5 = BG_GetSuitDef(param_1->suitIndex);
+  *(undefined8 *)outViewHeightOffset = 0;
+  outViewHeightOffset->v[2] = 0.0;
+  suitDef = BG_GetSuitDef(ci->suitIndex);
   bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&param_4->prevState,ACTIVE,4);
+          ::TestFlagInternal(&cent->prevState,ACTIVE,4);
   if (bVar4) {
     bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&(param_4->nextState).lerp,ACTIVE,4);
+            ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,4);
     if (!bVar4) {
-      param_2->startStandTime = *(int *)((longlong)&param_3->_padding_ + 4);
+      entityData->startStandTime = *(int *)((longlong)&cgameGlob->_padding_ + 4);
     }
   }
   pdVar3 = DCONST_DVARINT_cg_playerNameplateStateChangeDuration;
-  iVar7 = *(int *)((longlong)&param_3->_padding_ + 4) - param_2->startStandTime;
+  iVar6 = *(int *)((longlong)&cgameGlob->_padding_ + 4) - entityData->startStandTime;
   if (DCONST_DVARINT_cg_playerNameplateStateChangeDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -429,23 +430,23 @@ LUIElement_PlayerNameplates_GetViewHeightOffset
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_playerNameplateStateChangeDuration);
   iVar1 = (pdVar3->current).integer;
-  this = &(param_4->nextState).lerp;
-  if (iVar1 < iVar7) {
-    param_2->startStandTime = 0;
+  this = &(cent->nextState).lerp;
+  if (iVar1 < iVar6) {
+    entityData->startStandTime = 0;
     bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
             ::TestFlagInternal(this,ACTIVE,4);
     if (bVar4) {
-      iVar7 = BG_Suit_GetProneViewHeight(pSVar5);
-      fVar8 = (float)iVar7 * param_5;
+      iVar6 = BG_Suit_GetProneViewHeight(suitDef);
+      fVar7 = (float)iVar6 * heightScalar;
     }
     else {
       bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
               ::TestFlagInternal(this,ACTIVE,3);
       if (bVar4) {
-        fVar8 = (float)pSVar5->viewheight_crouch * param_5;
+        fVar7 = (float)suitDef->viewheight_crouch * heightScalar;
       }
       else {
-        fVar8 = (float)pSVar5->viewheight_stand * param_5;
+        fVar7 = (float)suitDef->viewheight_stand * heightScalar;
       }
     }
   }
@@ -453,32 +454,32 @@ LUIElement_PlayerNameplates_GetViewHeightOffset
     if (iVar1 < 1) {
       iVar1 = 1;
     }
-    fVar10 = (float)iVar7 / (float)iVar1;
-    iVar7 = BG_Suit_GetProneViewHeight(pSVar5);
-    fVar8 = (float)iVar7 * param_5;
+    fVar9 = (float)iVar6 / (float)iVar1;
+    iVar6 = BG_Suit_GetProneViewHeight(suitDef);
+    fVar7 = (float)iVar6 * heightScalar;
     bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
             ::TestFlagInternal(this,ACTIVE,3);
     if (bVar4) {
-      uVar6 = pSVar5->viewheight_crouch;
+      uVar5 = suitDef->viewheight_crouch;
     }
     else {
-      uVar6 = pSVar5->viewheight_stand;
+      uVar5 = suitDef->viewheight_stand;
     }
-    fVar9 = 1.0;
-    fVar10 = I_fclamp(fVar10,0.0,1.0);
-    auVar2 = vcvtdq2ps_avx(ZEXT416(uVar6));
-    fVar8 = auVar2._0_4_ * param_5 * fVar10 + (fVar9 - fVar10) * fVar8;
+    fVar8 = 1.0;
+    fVar9 = I_fclamp(fVar9,0.0,1.0);
+    auVar2 = vcvtdq2ps_avx(ZEXT416(uVar5));
+    fVar7 = auVar2._0_4_ * heightScalar * fVar9 + (fVar8 - fVar9) * fVar7;
   }
-  param_6->v[2] = fVar8;
+  outViewHeightOffset->v[2] = fVar7;
   pdVar3 = DVARFLT_cg_playerNameplatesFastTraceRootXOffset;
-  if (param_7) {
+  if (isRoot) {
     if (DVARFLT_cg_playerNameplatesFastTraceRootXOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_playerNameplatesFastTraceRootXOffset);
-    param_6->v[0] = (pdVar3->current).value + param_6->v[0];
+    outViewHeightOffset->v[0] = (pdVar3->current).value + outViewHeightOffset->v[0];
   }
   return;
 }
@@ -486,7 +487,7 @@ LUIElement_PlayerNameplates_GetViewHeightOffset
 
 // 1425F6200  secureInt8_Set  (anticheat/security_obfuscation_integer.h:432)
 
-void __thiscall secure_uint8_t::secureInt8_Set(secure_uint8_t *this,uchar param_1)
+void __thiscall secure_uint8_t::secureInt8_Set(secure_uint8_t *this,uchar inData)
 
 {
   int iVar1;
@@ -500,7 +501,7 @@ void __thiscall secure_uint8_t::secureInt8_Set(secure_uint8_t *this,uchar param_
   this->secureInt8_aab = this->secureInt8_aab + this->secureInt8_set_aab;
   uVar2 = this->secureInt8_aab ^ (uint)this;
   iVar1 = (uVar2 + 2) * uVar2;
-  this->data = (byte)((uint)iVar1 >> 8) ^ (byte)iVar1 ^ param_1;
+  this->data = (byte)((uint)iVar1 >> 8) ^ (byte)iVar1 ^ inData;
   return;
 }
 
@@ -561,8 +562,8 @@ uchar __thiscall secure_uint8_t::secureInt8_Get(secure_uint8_t *this)
 
 LUIPlayerObstruction __cdecl
 LUIElement_PlayerNameplates_RunTrace
-          (LocalClientNum_t param_1,int param_2,char *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec3_t *param_6,LUITraceRequest **param_7)
+          (LocalClientNum_t localClientNum,int entityNum,char *tagName,vec3_t *tagOffset,
+          vec3_t *entityOffset,vec3_t *worldOffset,LUITraceRequest **activeTraceRequest)
 
 {
   float fVar1;
@@ -570,12 +571,12 @@ LUIElement_PlayerNameplates_RunTrace
   float fVar3;
   bool bVar4;
   LUITraceRequest *pLVar5;
-  cpose_t *pcVar6;
-  cg_t *pcVar7;
-  CgGlobalsMP *pCVar8;
-  longlong lVar9;
-  vec3_t *pvVar10;
-  float fVar11;
+  cpose_t *pose;
+  cg_t *pcVar6;
+  CgGlobalsMP *pCVar7;
+  longlong lVar8;
+  vec3_t *pvVar9;
+  float fVar10;
   undefined1 auStackY_138 [32];
   bool local_e8 [8];
   vec3_t local_e0;
@@ -587,75 +588,79 @@ LUIElement_PlayerNameplates_RunTrace
   
   local_d0 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_138;
-  if ((*param_7 == (LUITraceRequest *)0x0) ||
-     (bVar4 = LUITraceRunner::HasActiveRequests(param_1), !bVar4)) {
-    if (param_3 == (char *)0x0) {
-      LUI_ComputeWorldOffset(param_1,param_2,&identityMatrix33,param_4,param_5,param_6,&local_a8);
-      pcVar6 = CG_GetPoseExtended(param_1,param_2,0);
-      CG_GetPoseOrigin(pcVar6,&local_b8);
+  if ((*activeTraceRequest == (LUITraceRequest *)0x0) ||
+     (bVar4 = LUITraceRunner::HasActiveRequests(localClientNum), !bVar4)) {
+    if (tagName == (char *)0x0) {
+      LUI_ComputeWorldOffset
+                (localClientNum,entityNum,&identityMatrix33,tagOffset,entityOffset,worldOffset,
+                 &local_a8);
+      pose = CG_GetPoseExtended(localClientNum,entityNum,0);
+      CG_GetPoseOrigin(pose,&local_b8);
       local_c8.v[0] = local_b8.v[0] + local_a8.v[0];
       local_c8.v[1] = local_b8.v[1] + local_a8.v[1];
       local_c8.v[2] = local_b8.v[2] + local_a8.v[2];
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
-      RefdefView_GetOrg(&(pcVar7->refdef).view,&local_e0);
+      pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+      RefdefView_GetOrg(&(pcVar6->refdef).view,&local_e0);
       fVar1 = local_c8.v[0] - local_e0.v[0];
       fVar2 = local_c8.v[1] - local_e0.v[1];
       fVar3 = local_c8.v[2] - local_e0.v[2];
-      fVar11 = fVar2 * *(float *)((longlong)&(pcVar7->refdef).view.axis + 4) +
-               fVar1 * *(float *)&(pcVar7->refdef).view.axis +
-               fVar3 * *(float *)((longlong)&(pcVar7->refdef).view.axis + 8);
-      if (fVar11 <= 0.0) {
+      fVar10 = fVar2 * *(float *)((longlong)&(pcVar6->refdef).view.axis + 4) +
+               fVar1 * *(float *)&(pcVar6->refdef).view.axis +
+               fVar3 * *(float *)((longlong)&(pcVar6->refdef).view.axis + 8);
+      if (fVar10 <= 0.0) {
 LAB_1425f54dc:
-        pvVar10 = &local_e0;
-        for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-          *(undefined1 *)pvVar10 = 0;
-          pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+        pvVar9 = &local_e0;
+        for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+          *(undefined1 *)pvVar9 = 0;
+          pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
         }
         return NOT_VISIBLE;
       }
-      if ((pcVar7->refdef).view.field0_0x0.fov.tanHalfFovX == 0.0) {
+      if ((pcVar6->refdef).view.field0_0x0.fov.tanHalfFovX == 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                            ,0x1dc,ASSERT_TYPE_ASSERT,"(cgameGlob->refdef.view.tanHalfFovX != 0.0f)",
                            "%s");
       }
-      fVar11 = 1.0 / fVar11;
-      if ((pcVar7->refdef).view.field0_0x0.fov.tanHalfFovX <
-          ABS((fVar2 * *(float *)((longlong)&(pcVar7->refdef).view.axis + 0x10) +
-               fVar1 * *(float *)((longlong)&(pcVar7->refdef).view.axis + 0xc) +
-              fVar3 * *(float *)((longlong)&(pcVar7->refdef).view.axis + 0x14)) * fVar11))
+      fVar10 = 1.0 / fVar10;
+      if ((pcVar6->refdef).view.field0_0x0.fov.tanHalfFovX <
+          ABS((fVar2 * *(float *)((longlong)&(pcVar6->refdef).view.axis + 0x10) +
+               fVar1 * *(float *)((longlong)&(pcVar6->refdef).view.axis + 0xc) +
+              fVar3 * *(float *)((longlong)&(pcVar6->refdef).view.axis + 0x14)) * fVar10))
       goto LAB_1425f54dc;
-      if ((pcVar7->refdef).view.field0_0x0.fov.tanHalfFovY == 0.0) {
+      if ((pcVar6->refdef).view.field0_0x0.fov.tanHalfFovY == 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                            ,0x1e4,ASSERT_TYPE_ASSERT,"(cgameGlob->refdef.view.tanHalfFovY != 0.0f)",
                            "%s");
       }
-      if ((pcVar7->refdef).view.field0_0x0.fov.tanHalfFovY <
-          ABS((fVar2 * *(float *)((longlong)&(pcVar7->refdef).view.axis + 0x1c) +
-               fVar1 * *(float *)((longlong)&(pcVar7->refdef).view.axis + 0x18) +
-              fVar3 * *(float *)((longlong)&(pcVar7->refdef).view.axis + 0x20)) * fVar11))
+      if ((pcVar6->refdef).view.field0_0x0.fov.tanHalfFovY <
+          ABS((fVar2 * *(float *)((longlong)&(pcVar6->refdef).view.axis + 0x1c) +
+               fVar1 * *(float *)((longlong)&(pcVar6->refdef).view.axis + 0x18) +
+              fVar3 * *(float *)((longlong)&(pcVar6->refdef).view.axis + 0x20)) * fVar10))
       goto LAB_1425f54dc;
-      pvVar10 = &local_e0;
-      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-        *(undefined1 *)pvVar10 = 0;
-        pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+      pvVar9 = &local_e0;
+      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+        *(undefined1 *)pvVar9 = 0;
+        pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
       }
-      pCVar8 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-      if ((pCVar8->m_characterCullIn[(longlong)param_2 >> 5] & 0x80000000U >> ((byte)param_2 & 0x1f)
-          ) == 0) {
+      pCVar7 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+      if ((pCVar7->m_characterCullIn[(longlong)entityNum >> 5] &
+          0x80000000U >> ((byte)entityNum & 0x1f)) == 0) {
         return OBSTRUCTED;
       }
-      pLVar5 = LUITraceRunner::RequestTraceToPosition(param_1,&local_c8,param_2,false,true);
-      *param_7 = pLVar5;
+      pLVar5 = LUITraceRunner::RequestTraceToPosition(localClientNum,&local_c8,entityNum,false,true)
+      ;
+      *activeTraceRequest = pLVar5;
       if (pLVar5 != (LUITraceRequest *)0x0) {
         return UNKNOWN;
       }
     }
     else {
       pLVar5 = LUITraceRunner::RequestTraceToEntityOffset
-                         (param_1,param_2,param_3,param_4,param_5,param_6,0,false,local_e8,true);
-      *param_7 = pLVar5;
+                         (localClientNum,entityNum,tagName,tagOffset,entityOffset,worldOffset,0,
+                          false,local_e8,true);
+      *activeTraceRequest = pLVar5;
       if (pLVar5 != (LUITraceRequest *)0x0) {
         return UNKNOWN;
       }
@@ -666,9 +671,9 @@ LAB_1425f54dc:
     Com_PrintWarning(0xd,"LUI_Traces queue is full");
   }
   else {
-    bVar4 = LUITraceRunner::GetTraceResult(param_1,*param_7,local_e8);
+    bVar4 = LUITraceRunner::GetTraceResult(localClientNum,*activeTraceRequest,local_e8);
     if (bVar4) {
-      *param_7 = (LUITraceRequest *)0x0;
+      *activeTraceRequest = (LUITraceRequest *)0x0;
       if (local_e8[0] == true) {
         return OBSTRUCTED;
       }
@@ -703,8 +708,8 @@ LAB_1425f54dc:
 
 void __cdecl
 LUIElement_PlayerNameplates_GetWorldPositionFromViewHeight
-          (characterInfo_t *param_1,PlayerEntityData *param_2,CgGlobalsMP *param_3,
-          centity_t *param_4,vec3_t *param_5)
+          (characterInfo_t *ci,PlayerEntityData *entityData,CgGlobalsMP *cgameGlob,centity_t *cent,
+          vec3_t *viewHeightPosition)
 
 {
   dvar_t *pdVar1;
@@ -714,22 +719,21 @@ LUIElement_PlayerNameplates_GetWorldPositionFromViewHeight
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x296,ASSERT_TYPE_ASSERT,"(ci != nullptr)","%s");
   }
-  if (param_4 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x297,ASSERT_TYPE_ASSERT,"(cent != nullptr)","%s");
   }
-  CG_GetPoseOrigin(&param_4->pose,&local_48);
-  LUIElement_PlayerNameplates_GetViewHeightOffset
-            (param_1,param_2,param_3,param_4,1.0,&local_58,false);
-  param_5->v[0] = local_58.v[0] + local_48.v[0];
-  param_5->v[1] = local_58.v[1] + local_48.v[1];
-  param_5->v[2] = local_58.v[2] + local_48.v[2];
+  CG_GetPoseOrigin(&cent->pose,&local_48);
+  LUIElement_PlayerNameplates_GetViewHeightOffset(ci,entityData,cgameGlob,cent,1.0,&local_58,false);
+  viewHeightPosition->v[0] = local_58.v[0] + local_48.v[0];
+  viewHeightPosition->v[1] = local_58.v[1] + local_48.v[1];
+  viewHeightPosition->v[2] = local_58.v[2] + local_48.v[2];
   pdVar1 = DCONST_DVARFLT_cg_playerNameplateViewHeightOffset;
   if (DCONST_DVARFLT_cg_playerNameplateViewHeightOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -737,7 +741,7 @@ LUIElement_PlayerNameplates_GetWorldPositionFromViewHeight
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplateViewHeightOffset);
-  param_5->v[2] = (pdVar1->current).value + param_5->v[2];
+  viewHeightPosition->v[2] = (pdVar1->current).value + viewHeightPosition->v[2];
   return;
 }
 
@@ -770,16 +774,17 @@ LUIElement_PlayerNameplates_GetWorldPositionFromViewHeight
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-LUIElement_PlayerNameplates_CalcPlayerEntityPosition(SecureVec3 *param_1,LocalClientNum_t param_2)
+LUIElement_PlayerNameplates_CalcPlayerEntityPosition
+          (SecureVec3 *out,LocalClientNum_t localClientNum)
 
 {
   short sVar1;
   bool bVar2;
   bool bVar3;
   cg_t *pcVar4;
-  centity_t *pcVar5;
+  centity_t *pose;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_2);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
@@ -791,13 +796,13 @@ LUIElement_PlayerNameplates_CalcPlayerEntityPosition(SecureVec3 *param_1,LocalCl
                        ,0x2a7,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   if (pcVar4->renderingThirdPerson == 0) {
-    if (CgWeaponMap::ms_instance[(int)param_2] == (CgWeaponMap *)0x0) {
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
     bVar2 = BG_IsThirdPersonMode
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_2],
+                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
                        &pcVar4->predictedPlayerState);
     if (!bVar2) {
       bVar2 = false;
@@ -809,19 +814,19 @@ LAB_1425ebb09:
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&(pcVar4->predictedPlayerState).pm_flags,ACTIVE,0x1c);
   if ((bVar3) && (sVar1 = (pcVar4->predictedPlayerState).remoteControlEnt, sVar1 != 0x7ff)) {
-    pcVar5 = CG_GetEntity(param_2,(int)sVar1);
-    if ((pcVar5->flags & 1) == 0) {
-      pcVar5 = pcVar4->predictedPlayerEntity;
+    pose = CG_GetEntity(localClientNum,(int)sVar1);
+    if ((pose->flags & 1) == 0) {
+      pose = pcVar4->predictedPlayerEntity;
     }
-    CG_GetPoseOrigin(&pcVar5->pose,(vec3_t *)param_1);
+    CG_GetPoseOrigin(&pose->pose,(vec3_t *)out);
   }
   else if (bVar2) {
-    CG_GetPoseOrigin(&pcVar4->predictedPlayerEntity->pose,(vec3_t *)param_1);
+    CG_GetPoseOrigin(&pcVar4->predictedPlayerEntity->pose,(vec3_t *)out);
   }
   else {
-    (param_1->field0_0x0)._s_0.x = (pcVar4->predictedPlayerState).origin.v[0];
-    (param_1->field0_0x0)._s_0.y = (pcVar4->predictedPlayerState).origin.v[1];
-    (param_1->field0_0x0)._s_0.z = (pcVar4->predictedPlayerState).origin.v[2];
+    (out->field0_0x0)._s_0.x = (pcVar4->predictedPlayerState).origin.v[0];
+    (out->field0_0x0)._s_0.y = (pcVar4->predictedPlayerState).origin.v[1];
+    (out->field0_0x0)._s_0.z = (pcVar4->predictedPlayerState).origin.v[2];
   }
   return;
 }
@@ -861,7 +866,7 @@ LAB_1425ebb09:
 
 float __cdecl
 LUIElement_PlayerNameplates_GetScalarScreenOffsetY
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,centity_t *param_3)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,centity_t *cent)
 
 {
   short sVar1;
@@ -869,12 +874,12 @@ LUIElement_PlayerNameplates_GetScalarScreenOffsetY
   bool bVar3;
   CgGlobalsMP *pCVar4;
   cg_t *pcVar5;
-  centity_t *pcVar6;
-  longlong lVar7;
-  vec3_t *pvVar8;
+  centity_t *pose;
+  longlong lVar6;
+  vec3_t *pvVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_118 [32];
   vec3_t local_e8;
   vec3_t local_d8;
@@ -887,18 +892,18 @@ LUIElement_PlayerNameplates_GetScalarScreenOffsetY
   
   local_c8 = 0xfffffffffffffffe;
   local_90 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_3 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x2c8,ASSERT_TYPE_ASSERT,"(cent != nullptr)","%s");
   }
-  CG_GetPoseOrigin(&param_3->pose,&local_c0);
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  CG_GetPoseOrigin(&cent->pose,&local_c0);
+  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   RefdefView_GetOrg((RefdefView *)&pCVar4->_padding_,&local_d8);
-  fVar9 = local_c0.v[0] - local_d8.v[0];
-  fVar10 = local_c0.v[1] - local_d8.v[1];
-  fVar11 = local_c0.v[2] - local_d8.v[2];
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  fVar8 = local_c0.v[0] - local_d8.v[0];
+  fVar9 = local_c0.v[1] - local_d8.v[1];
+  fVar10 = local_c0.v[2] - local_d8.v[2];
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar5 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
@@ -910,13 +915,13 @@ LUIElement_PlayerNameplates_GetScalarScreenOffsetY
                        ,0x2a7,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   if (pcVar5->renderingThirdPerson == 0) {
-    if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
     bVar2 = BG_IsThirdPersonMode
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
+                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
                        &pcVar5->predictedPlayerState);
     if (bVar2) goto LAB_1425edd1c;
     bVar2 = false;
@@ -928,9 +933,9 @@ LAB_1425edd1c:
   bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&(pcVar5->predictedPlayerState).pm_flags,ACTIVE,0x1c);
   if ((bVar3) && (sVar1 = (pcVar5->predictedPlayerState).remoteControlEnt, sVar1 != 0x7ff)) {
-    pcVar6 = CG_GetEntity(param_1,(int)sVar1);
-    if ((pcVar6->flags & 1) != 0) {
-      CG_GetPoseOrigin(&pcVar6->pose,&local_e8);
+    pose = CG_GetEntity(localClientNum,(int)sVar1);
+    if ((pose->flags & 1) != 0) {
+      CG_GetPoseOrigin(&pose->pose,&local_e8);
       goto LAB_1425edda4;
     }
   }
@@ -942,43 +947,43 @@ LAB_1425edd1c:
   }
   CG_GetPoseOrigin(&pcVar5->predictedPlayerEntity->pose,&local_e8);
 LAB_1425edda4:
-  local_a0.v[0] = (fVar9 - (local_c0.v[0] - local_e8.v[0])) + local_c0.v[0];
-  local_a0.v[1] = (fVar10 - (local_c0.v[1] - local_e8.v[1])) + local_c0.v[1];
-  local_a0.v[2] = (fVar11 - (local_c0.v[2] - local_e8.v[2])) + local_c0.v[2];
-  CG_WorldPosToScreenPosReal(param_1,param_2,&local_c0,&local_a8);
-  CG_WorldPosToScreenPosReal(param_1,param_2,&local_a0,&local_b0);
-  fVar9 = I_fclamp(SQRT((local_b0.v[1] - local_a8.v[1]) * (local_b0.v[1] - local_a8.v[1]) +
+  local_a0.v[0] = (fVar8 - (local_c0.v[0] - local_e8.v[0])) + local_c0.v[0];
+  local_a0.v[1] = (fVar9 - (local_c0.v[1] - local_e8.v[1])) + local_c0.v[1];
+  local_a0.v[2] = (fVar10 - (local_c0.v[2] - local_e8.v[2])) + local_c0.v[2];
+  CG_WorldPosToScreenPosReal(localClientNum,scrPlace,&local_c0,&local_a8);
+  CG_WorldPosToScreenPosReal(localClientNum,scrPlace,&local_a0,&local_b0);
+  fVar8 = I_fclamp(SQRT((local_b0.v[1] - local_a8.v[1]) * (local_b0.v[1] - local_a8.v[1]) +
                         (local_b0.v[0] - local_a8.v[0]) * (local_b0.v[0] - local_a8.v[0])) /
-                   (param_2->realViewportSize).v[1],0.0,1.0);
-  pvVar8 = &local_e8;
-  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-    *(undefined1 *)pvVar8 = 0;
-    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+                   (scrPlace->realViewportSize).v[1],0.0,1.0);
+  pvVar7 = &local_e8;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar7 = 0;
+    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
   }
-  pvVar8 = &local_d8;
-  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
-    *(undefined1 *)pvVar8 = 0;
-    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+  pvVar7 = &local_d8;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar7 = 0;
+    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
   }
-  return fVar9;
+  return fVar8;
 }
 
 
 // 1425EB2D0  Dvar_GetVec4_Internal_DebugName  (universal/dvar.h:740)
 
-void __cdecl Dvar_GetVec4_Internal_DebugName(dvar_t *param_1,char *param_2,vec4_t *param_3)
+void __cdecl Dvar_GetVec4_Internal_DebugName(dvar_t *dvar,char *dvarName,vec4_t *result)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(param_1);
-  param_3->v[0] = (float)(param_1->current).integer;
-  param_3->v[1] = *(float *)((longlong)&param_1->current + 4);
-  param_3->v[2] = *(float *)((longlong)&param_1->current + 8);
-  param_3->v[3] = *(float *)((longlong)&param_1->current + 0xc);
+  Dvar_CheckFrontendServerThread(dvar);
+  result->v[0] = (float)(dvar->current).integer;
+  result->v[1] = *(float *)((longlong)&dvar->current + 4);
+  result->v[2] = *(float *)((longlong)&dvar->current + 8);
+  result->v[3] = *(float *)((longlong)&dvar->current + 0xc);
   return;
 }
 
@@ -1016,17 +1021,17 @@ void __cdecl Dvar_GetVec4_Internal_DebugName(dvar_t *param_1,char *param_2,vec4_
 
 void __cdecl
 LUIElement_PlayerNameplates_GetScreenPosition
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,PlayerEntityData *param_3,int param_4,
-          vec2_t *param_5,bool *param_6)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,PlayerEntityData *entityData,
+          int entityNum,vec2_t *outScreenPosition,bool *useFastPosition)
 
 {
   float fVar1;
   dvar_t *pdVar2;
   CgStatic *this;
-  centity_t *pcVar3;
-  characterInfo_t *pcVar4;
-  CgGlobalsMP *pCVar5;
-  GfxViewInfo *pGVar6;
+  centity_t *cent;
+  characterInfo_t *ci;
+  CgGlobalsMP *cgameGlob;
+  GfxViewInfo *viewInfo;
   undefined1 auStackY_138 [32];
   vec3_t local_f0;
   vec3_t local_e0;
@@ -1044,31 +1049,31 @@ LUIElement_PlayerNameplates_GetScreenPosition
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_playerNameplatesFastPosition);
-  if (((pdVar2->current).enabled == false) || (*param_6 == false)) {
+  if (((pdVar2->current).enabled == false) || (*useFastPosition == false)) {
     LUI_GetEntityTagPositionAndAxis
-              (param_1,param_4,LUI_PLAYER_NAMEPLATES_TRACE_TAG,&local_98,&local_f0);
+              (localClientNum,entityNum,LUI_PLAYER_NAMEPLATES_TRACE_TAG,&local_98,&local_f0);
   }
   else {
-    this = CgStatic::GetLocalClientStatics(param_1);
-    pcVar3 = CG_GetEntity(param_1,param_4);
-    pcVar4 = CgStatic::GetCharacterInfo(this,(pcVar3->nextState).clientNum);
-    pCVar5 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-    if ((param_3->nameAlpha < 0.0) || (1.0 < param_3->nameAlpha)) {
+    this = CgStatic::GetLocalClientStatics(localClientNum);
+    cent = CG_GetEntity(localClientNum,entityNum);
+    ci = CgStatic::GetCharacterInfo(this,(cent->nextState).clientNum);
+    cgameGlob = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    if ((entityData->nameAlpha < 0.0) || (1.0 < entityData->nameAlpha)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                          ,0x2fc,ASSERT_TYPE_ASSERT,
                          "( 0.0f ) <= ( entityData->nameAlpha ) && ( entityData->nameAlpha ) <= ( 1.0f )"
                          ,"entityData->nameAlpha not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
     }
-    if (param_3->nameAlpha == 0.0) {
+    if (entityData->nameAlpha == 0.0) {
       LUIElement_PlayerNameplates_GetWorldPositionFromViewHeight
-                (pcVar4,param_3,pCVar5,pcVar3,&local_f0);
+                (ci,entityData,cgameGlob,cent,&local_f0);
     }
-    else if (1.0 <= param_3->nameAlpha) {
+    else if (1.0 <= entityData->nameAlpha) {
       LUI_GetEntityTagPositionAndAxis
-                (param_1,param_4,LUI_PLAYER_NAMEPLATES_TRACE_TAG,&local_98,&local_f0);
+                (localClientNum,entityNum,LUI_PLAYER_NAMEPLATES_TRACE_TAG,&local_98,&local_f0);
       LUI_ComputeWorldOffset
-                (param_1,param_4,&local_98,&LUI_PLAYER_NAMEPLATES_TRACES_TAG_OFFSET,
+                (localClientNum,entityNum,&local_98,&LUI_PLAYER_NAMEPLATES_TRACES_TAG_OFFSET,
                  &LUI_PLAYER_NAMEPLATES_TRACES_ENTITY_OFFSET,
                  &LUI_PLAYER_NAMEPLATES_TRACES_WORLD_OFFSET,&local_d0);
       local_f0.v[0] = local_f0.v[0] + local_d0.v[0];
@@ -1077,17 +1082,17 @@ LUIElement_PlayerNameplates_GetScreenPosition
     }
     else {
       LUI_GetEntityTagPositionAndAxis
-                (param_1,param_4,LUI_PLAYER_NAMEPLATES_TRACE_TAG,&local_98,&local_e0);
+                (localClientNum,entityNum,LUI_PLAYER_NAMEPLATES_TRACE_TAG,&local_98,&local_e0);
       LUI_ComputeWorldOffset
-                (param_1,param_4,&local_98,&LUI_PLAYER_NAMEPLATES_TRACES_TAG_OFFSET,
+                (localClientNum,entityNum,&local_98,&LUI_PLAYER_NAMEPLATES_TRACES_TAG_OFFSET,
                  &LUI_PLAYER_NAMEPLATES_TRACES_ENTITY_OFFSET,
                  &LUI_PLAYER_NAMEPLATES_TRACES_WORLD_OFFSET,&local_c0);
       local_e0.v[0] = local_e0.v[0] + local_c0.v[0];
       local_e0.v[1] = local_e0.v[1] + local_c0.v[1];
       local_e0.v[2] = local_e0.v[2] + local_c0.v[2];
       LUIElement_PlayerNameplates_GetWorldPositionFromViewHeight
-                (pcVar4,param_3,pCVar5,pcVar3,&local_d0);
-      fVar1 = param_3->nameAlpha;
+                (ci,entityData,cgameGlob,cent,&local_d0);
+      fVar1 = entityData->nameAlpha;
       local_f0.v[0] = (local_e0.v[0] - local_d0.v[0]) * fVar1 + local_d0.v[0];
       local_f0.v[1] = (local_e0.v[1] - local_d0.v[1]) * fVar1 + local_d0.v[1];
       local_f0.v[2] = (local_e0.v[2] - local_d0.v[2]) * fVar1 + local_d0.v[2];
@@ -1096,10 +1101,10 @@ LUIElement_PlayerNameplates_GetScreenPosition
   local_b0._s_0.x = (double)local_f0.v[0];
   local_b0._s_0.z = (double)local_f0.v[2];
   local_b0._s_0.y = (double)local_f0.v[1];
-  CG_WorldPosToScreenPosRealForScenePrecise(param_1,param_2,&local_b0,0,param_5);
-  pGVar6 = LUI_GetViewInfo();
-  if (pGVar6 != (GfxViewInfo *)0x0) {
-    R_ScopeDistortionTransform(pGVar6,param_5,param_5);
+  CG_WorldPosToScreenPosRealForScenePrecise(localClientNum,scrPlace,&local_b0,0,outScreenPosition);
+  viewInfo = LUI_GetViewInfo();
+  if (viewInfo != (GfxViewInfo *)0x0) {
+    R_ScopeDistortionTransform(viewInfo,outScreenPosition,outScreenPosition);
   }
   return;
 }
@@ -1138,7 +1143,8 @@ LUIElement_PlayerNameplates_GetScreenPosition
 
 bool __cdecl
 LUIElement_PlayerNameplates_GetPlayerNumber
-          (LocalClientNum_t param_1,int param_2,char *param_3,ulong64 param_4)
+          (LocalClientNum_t localClientNum,int clientNum,char *playerNumberBuffer,
+          ulong64 playerNumberBufferSize)
 
 {
   char cVar1;
@@ -1153,8 +1159,8 @@ LUIElement_PlayerNameplates_GetPlayerNumber
   longlong lVar8;
   longlong lVar9;
   
-  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  pCVar5 = CgStatic::GetLocalClientStatics(param_1);
+  pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  pCVar5 = CgStatic::GetLocalClientStatics(localClientNum);
   this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar5->m_localClientNum);
   if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1163,11 +1169,11 @@ LUIElement_PlayerNameplates_GetPlayerNumber
   }
   cVar1 = (**(code **)(*(longlong *)this + 0x50))(this);
   if (cVar1 == '\0') {
-    pcVar6 = CgGlobalsSP::GetCharacterInfo(this,param_2);
+    pcVar6 = CgGlobalsSP::GetCharacterInfo(this,clientNum);
   }
   else {
     if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-        (uint)param_2) {
+        (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                          0xc,ASSERT_TYPE_ASSERT,
@@ -1177,10 +1183,10 @@ LUIElement_PlayerNameplates_GetPlayerNumber
                         );
     }
     pcVar6 = (characterInfo_t *)
-             ((longlong)param_2 * 0x39c8 +
+             ((longlong)clientNum * 0x39c8 +
              *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
   }
-  this_00 = CgMLGSpectator::GetMLGSpectator(param_1);
+  this_00 = CgMLGSpectator::GetMLGSpectator(localClientNum);
   if (pcVar6 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
@@ -1200,12 +1206,12 @@ LUIElement_PlayerNameplates_GetPlayerNumber
     if (0 < lVar9) {
       plVar7 = &pCVar4->_padding_;
       do {
-        if ((*(int *)((longlong)plVar7 + 0x14) == iVar3) && ((int)*plVar7 == param_2)) break;
+        if ((*(int *)((longlong)plVar7 + 0x14) == iVar3) && ((int)*plVar7 == clientNum)) break;
         lVar8 = lVar8 + 1;
         plVar7 = plVar7 + 0xe;
       } while (lVar8 < lVar9);
     }
-    Com_sprintf(param_3,param_4,"%i ");
+    Com_sprintf(playerNumberBuffer,playerNumberBufferSize,"%i ");
     bVar2 = true;
   }
   return bVar2;
@@ -1243,25 +1249,25 @@ LUIElement_PlayerNameplates_GetPlayerNumber
 
 void __cdecl
 LUIElement_PlayerNameplates_DrawPlayerName
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,lua_State *param_4,
-          vec4_t *param_5,GfxFont *param_6,int param_7,vec2_t *param_8,float param_9,
-          FontGlowStyle *param_10,bool param_11,int param_12,int param_13)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,lua_State *luaVM,
+          vec4_t *color,GfxFont *LUI_PLAYER_NAMEPLATES_FONT,int clientNum,vec2_t *screenPosition,
+          float perspectiveScale,FontGlowStyle *glowStyle,bool isReviveName,int alignX,int alignY)
 
 {
   bool bVar1;
   int iVar2;
   centity_t *pcVar3;
-  dvar_t *pdVar4;
-  char *pcVar5;
+  dvar_t *dvar;
+  char *dvarName;
+  float fVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
+  float rotation;
+  float left;
   undefined1 auStackY_1e8 [32];
   char local_178 [8];
   FontGlowStyle *local_170;
@@ -1272,28 +1278,29 @@ LUIElement_PlayerNameplates_DrawPlayerName
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  local_170 = param_10;
-  fVar6 = LUI_Render_GetCurrentUnitScale();
+  local_170 = glowStyle;
+  fVar4 = LUI_Render_GetCurrentUnitScale();
   local_118[0] = '\0';
   local_128[0] = '\0';
   local_178[0] = '\0';
   local_f0[0] = '\0';
   iVar2 = ComCharacterLimits::GetCharacterMaxCount();
-  if ((param_7 < cls.maxClients) || (iVar2 <= param_7)) {
+  if ((clientNum < cls.maxClients) || (iVar2 <= clientNum)) {
     bVar1 = false;
-    iVar2 = CL_GetClientNameAndClanTag(param_1,param_7,local_118,0x24,local_128,0xc);
+    iVar2 = CL_GetClientNameAndClanTag(localClientNum,clientNum,local_118,0x24,local_128,0xc);
     if (iVar2 == 0) {
       Com_sprintf(local_f0,0x34,"?");
     }
     else {
-      LUIElement_PlayerNameplates_GetPlayerNumber(param_1,param_7,local_178,4);
+      LUIElement_PlayerNameplates_GetPlayerNumber(localClientNum,clientNum,local_178,4);
       Com_sprintf(local_f0,0x34,"%s%s%s");
     }
   }
   else {
     bVar1 = true;
-    pcVar3 = CG_GetEntity(param_1,param_7);
-    iVar2 = CL_GetAgentName(param_1,param_7,(int)(pcVar3->nextState).otherEntityNum,local_118,0x24);
+    pcVar3 = CG_GetEntity(localClientNum,clientNum);
+    iVar2 = CL_GetAgentName(localClientNum,clientNum,(int)(pcVar3->nextState).otherEntityNum,
+                            local_118,0x24);
     if (iVar2 == 0) {
       Com_sprintf(local_f0,0x34,"?");
     }
@@ -1301,81 +1308,82 @@ LUIElement_PlayerNameplates_DrawPlayerName
       Com_sprintf(local_f0,0x34,"%s");
     }
   }
-  fVar13 = 0.0;
-  if (param_11) {
+  rotation = 0.0;
+  if (isReviveName) {
     if (bVar1) {
-      fVar7 = 0.0;
+      fVar5 = 0.0;
     }
     else {
-      fVar7 = Dvar_GetFloat_Internal_DebugName
+      fVar5 = Dvar_GetFloat_Internal_DebugName
                         (DCONST_DVARFLT_cg_playerNameplatesReviveNameOffsetX,
                          "cg_playerNameplatesReviveNameOffsetX");
     }
-    fVar8 = Dvar_GetFloat_Internal_DebugName
+    fVar6 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_cg_playerNameplatesReviveNameOffsetY,
                        "cg_playerNameplatesReviveNameOffsetY");
-    fVar9 = Dvar_GetFloat_Internal_DebugName
+    fVar7 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_cg_playerNameplatesReviveNameFontHeight,
                        "cg_playerNameplatesReviveNameFontHeight");
-    pcVar5 = "cg_playerNameplatesReviveNameTextWidth";
-    pdVar4 = DCONST_DVARFLT_cg_playerNameplatesReviveNameTextWidth;
+    dvarName = "cg_playerNameplatesReviveNameTextWidth";
+    dvar = DCONST_DVARFLT_cg_playerNameplatesReviveNameTextWidth;
   }
   else {
     if (bVar1) {
-      fVar7 = 0.0;
+      fVar5 = 0.0;
     }
     else {
-      fVar7 = Dvar_GetFloat_Internal_DebugName
+      fVar5 = Dvar_GetFloat_Internal_DebugName
                         (DCONST_DVARFLT_cg_playerNameplatesNameOffsetX,
                          "cg_playerNameplatesNameOffsetX");
     }
-    fVar8 = Dvar_GetFloat_Internal_DebugName
+    fVar6 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_cg_playerNameplatesNameOffsetY,
                        "cg_playerNameplatesNameOffsetY");
-    fVar9 = Dvar_GetFloat_Internal_DebugName
+    fVar7 = Dvar_GetFloat_Internal_DebugName
                       (DCONST_DVARFLT_cg_playerNameplatesNameFontHeight,
                        "cg_playerNameplatesNameFontHeight");
-    pcVar5 = "cg_playerNameplatesNameTextWidth";
-    pdVar4 = DCONST_DVARFLT_cg_playerNameplatesNameTextWidth;
+    dvarName = "cg_playerNameplatesNameTextWidth";
+    dvar = DCONST_DVARFLT_cg_playerNameplatesNameTextWidth;
   }
-  fVar10 = Dvar_GetFloat_Internal_DebugName(pdVar4,pcVar5);
-  fVar11 = fVar9 * 0.5;
-  iVar2 = R_TextWidth(local_f0,0x34,param_6,(int)fVar9);
-  fVar12 = param_8->v[0];
-  if (param_12 == 1) {
-    fVar12 = fVar12 - (float)iVar2 * 0.5;
-    fVar7 = fVar10 * 0.5 * param_9 * fVar6;
-    fVar14 = fVar12 - fVar7;
-    fVar12 = fVar12 + fVar7;
+  fVar8 = Dvar_GetFloat_Internal_DebugName(dvar,dvarName);
+  fVar9 = fVar7 * 0.5;
+  iVar2 = R_TextWidth(local_f0,0x34,LUI_PLAYER_NAMEPLATES_FONT,(int)fVar7);
+  fVar10 = screenPosition->v[0];
+  if (alignX == 1) {
+    fVar10 = fVar10 - (float)iVar2 * 0.5;
+    fVar5 = fVar8 * 0.5 * perspectiveScale * fVar4;
+    left = fVar10 - fVar5;
+    fVar10 = fVar10 + fVar5;
   }
   else {
-    fVar10 = fVar10 * param_9 * fVar6;
-    if (param_12 == 2) {
-      fVar14 = fVar12 - (float)iVar2 * param_9 * fVar6;
-      fVar12 = fVar10 + fVar14;
+    fVar8 = fVar8 * perspectiveScale * fVar4;
+    if (alignX == 2) {
+      left = fVar10 - (float)iVar2 * perspectiveScale * fVar4;
+      fVar10 = fVar8 + left;
     }
     else {
-      fVar14 = fVar7 * param_9 * fVar6 + fVar12;
-      fVar12 = fVar12 + fVar7 + fVar10;
+      left = fVar5 * perspectiveScale * fVar4 + fVar10;
+      fVar10 = fVar10 + fVar5 + fVar8;
     }
   }
-  fVar7 = param_8->v[1];
-  if (param_13 == 4) {
-    fVar11 = fVar9 * param_9 * fVar6 + fVar7 + fVar8;
-    fVar10 = fVar8 * param_9 * fVar6 + fVar7;
+  fVar5 = screenPosition->v[1];
+  if (alignY == 4) {
+    fVar9 = fVar7 * perspectiveScale * fVar4 + fVar5 + fVar6;
+    fVar8 = fVar6 * perspectiveScale * fVar4 + fVar5;
   }
-  else if (param_13 == 0xc) {
-    fVar11 = fVar7 - fVar8 * param_9 * fVar6;
-    fVar10 = fVar7 - fVar9 * param_9 * fVar6;
+  else if (alignY == 0xc) {
+    fVar9 = fVar5 - fVar6 * perspectiveScale * fVar4;
+    fVar8 = fVar5 - fVar7 * perspectiveScale * fVar4;
   }
   else {
-    fVar11 = fVar11 * param_9 * fVar6;
-    fVar10 = (fVar7 + fVar8) - fVar11;
-    fVar11 = fVar7 + fVar8 + fVar11;
+    fVar9 = fVar9 * perspectiveScale * fVar4;
+    fVar8 = (fVar5 + fVar6) - fVar9;
+    fVar9 = fVar5 + fVar6 + fVar9;
   }
-  LUI_CoD_GenerateQuadVerts(fVar14,fVar10,fVar12,fVar11,&local_168);
-  LUI_Render_DrawText(param_1,param_4,param_2,&local_168,param_5,param_6,local_f0,0,'\0',fVar13,
-                      (int)(fVar9 * fVar6),(FontDecodeStyle *)0x0,local_170);
+  LUI_CoD_GenerateQuadVerts(left,fVar8,fVar10,fVar9,&local_168);
+  LUI_Render_DrawText(localClientNum,luaVM,element,&local_168,color,LUI_PLAYER_NAMEPLATES_FONT,
+                      local_f0,0,'\0',rotation,(int)(fVar7 * fVar4),(FontDecodeStyle *)0x0,local_170
+                     );
   return;
 }
 
@@ -1389,16 +1397,16 @@ LUIElement_PlayerNameplates_DrawPlayerName
 
 bool __cdecl
 LUIElement_PlayerNameplates_IsElementSnapping
-          (LocalClientNum_t param_1,bool *param_2,float *param_3,float *param_4,float *param_5,
-          float *param_6)
+          (LocalClientNum_t localClientNum,bool *isFriendly,float *outLeft,float *outTop,
+          float *outRight,float *outBottom)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
+  float elementwWidth;
+  float elementHeight;
   float fVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
   undefined1 auStackY_e8 [32];
   bool local_98 [8];
   vec2_t local_90;
@@ -1409,26 +1417,27 @@ LUIElement_PlayerNameplates_IsElementSnapping
   local_80 = __security_cookie ^ (ulonglong)auStackY_e8;
   if (DVARBOOL_cg_friendlyNameplateSnapToEdge != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_friendlyNameplateSnapToEdge);
-    if ((*param_2 == false) || ((pdVar1->current).enabled == false)) {
+    if ((*isFriendly == false) || ((pdVar1->current).enabled == false)) {
       bVar2 = false;
     }
     else {
-      fVar3 = *param_5 - *param_3;
-      fVar4 = *param_6 - *param_4;
-      fVar5 = fVar3 * 0.5;
-      local_90.v[0] = fVar5 + *param_3;
-      fVar6 = fVar4 * 0.5;
-      local_90.v[1] = fVar6 + *param_4;
+      elementwWidth = *outRight - *outLeft;
+      elementHeight = *outBottom - *outTop;
+      fVar3 = elementwWidth * 0.5;
+      local_90.v[0] = fVar3 + *outLeft;
+      fVar4 = elementHeight * 0.5;
+      local_90.v[1] = fVar4 + *outTop;
       local_88.v[0] = 0.0;
       local_88.v[1] = 0.0;
       local_98[0] = false;
       bVar2 = LUIElement_Anchored_SnapScreenPositionToEdges
-                        (param_1,0.0,fVar3,fVar4,0.0,&local_90,&local_90,local_98,&local_88);
+                        (localClientNum,0.0,elementwWidth,elementHeight,0.0,&local_90,&local_90,
+                         local_98,&local_88);
       if (bVar2) {
-        *param_3 = local_90.v[0] - fVar5;
-        *param_4 = local_90.v[1] - fVar6;
-        *param_5 = fVar3 + *param_3;
-        *param_6 = fVar4 + *param_4;
+        *outLeft = local_90.v[0] - fVar3;
+        *outTop = local_90.v[1] - fVar4;
+        *outRight = elementwWidth + *outLeft;
+        *outBottom = elementHeight + *outTop;
       }
     }
     return bVar2;
@@ -1447,8 +1456,8 @@ LUIElement_PlayerNameplates_IsElementSnapping
 
 void __cdecl
 GenerateChevronVerts
-          (float *param_1,float *param_2,float *param_3,float *param_4,vec2_t *param_5,
-          float *param_6,float *param_7,float *param_8)
+          (float *outLeft,float *outRight,float *outTop,float *outBottom,vec2_t *screenPosition,
+          float *perspectiveScale,float *unitScale,float *offsetYScalar)
 
 {
   dvar_t *pdVar1;
@@ -1465,7 +1474,7 @@ GenerateChevronVerts
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesChevronWidth);
   pdVar1 = DCONST_DVARFLT_cg_playerNameplatesChevronHeight;
-  fVar4 = (pdVar2->current).value * *param_6 * *param_7 * 0.5;
+  fVar4 = (pdVar2->current).value * *perspectiveScale * *unitScale * 0.5;
   if (DCONST_DVARFLT_cg_playerNameplatesChevronHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1473,7 +1482,7 @@ GenerateChevronVerts
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesChevronHeight);
   pdVar2 = DCONST_DVARFLT_cg_playerNameplatesChevronOffsetY;
-  fVar5 = (pdVar1->current).value * *param_6 * *param_7;
+  fVar5 = (pdVar1->current).value * *perspectiveScale * *unitScale;
   if (DCONST_DVARFLT_cg_playerNameplatesChevronOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1481,15 +1490,15 @@ GenerateChevronVerts
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesChevronOffsetY);
   pdVar1 = DCONST_DVARFLT_cg_playerNameplatesChevronOffsetX;
-  fVar3 = (pdVar2->current).value * *param_8;
+  fVar3 = (pdVar2->current).value * *offsetYScalar;
   if (DCONST_DVARFLT_cg_playerNameplatesChevronOffsetX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesChevronOffsetX);
-  *param_1 = ((pdVar1->current).value + param_5->v[0]) - fVar4;
-  *param_3 = (fVar3 + param_5->v[1]) - fVar5;
+  *outLeft = ((pdVar1->current).value + screenPosition->v[0]) - fVar4;
+  *outTop = (fVar3 + screenPosition->v[1]) - fVar5;
   pdVar2 = DCONST_DVARFLT_cg_playerNameplatesChevronOffsetX;
   if (DCONST_DVARFLT_cg_playerNameplatesChevronOffsetX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1497,8 +1506,8 @@ GenerateChevronVerts
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesChevronOffsetX);
-  *param_2 = (pdVar2->current).value + param_5->v[0] + fVar4;
-  *param_4 = fVar3 + param_5->v[1];
+  *outRight = (pdVar2->current).value + screenPosition->v[0] + fVar4;
+  *outBottom = fVar3 + screenPosition->v[1];
   return;
 }
 
@@ -1507,11 +1516,11 @@ GenerateChevronVerts
 
 _Trivially_copyable_ptr_iterator_tag __cdecl
 std::_Ptr_move_cat<EntityNameplate,EntityNameplate>
-          (EntityNameplate **param_1,EntityNameplate **param_2)
+          (EntityNameplate **__formal,EntityNameplate **__formal_2)
 
 {
-  *(undefined1 *)param_1 = 0;
-  return SUB81(param_1,0);
+  *(undefined1 *)__formal = 0;
+  return SUB81(__formal,0);
 }
 
 
@@ -1522,8 +1531,8 @@ std::_Ptr_move_cat<EntityNameplate,EntityNameplate>
 // global DCONST_DVARFLT_cg_playerNameplatesPerkOffsetY 151507568 HighGlobal dvar_t * (8)
 
 void __cdecl
-GeneratePerkVerts(float *param_1,float *param_2,float *param_3,float *param_4,vec2_t *param_5,
-                 float *param_6,float *param_7)
+GeneratePerkVerts(float *outLeft,float *outRight,float *outTop,float *outBottom,
+                 vec2_t *screenPosition,float *perspectiveScale,float *unitScale)
 
 {
   dvar_t *pdVar1;
@@ -1540,7 +1549,7 @@ GeneratePerkVerts(float *param_1,float *param_2,float *param_3,float *param_4,ve
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesPerkWidth);
   pdVar2 = DCONST_DVARFLT_cg_playerNameplatesPerkHeight;
   fVar3 = 0.5;
-  fVar4 = (pdVar1->current).value * *param_6 * *param_7 * 0.5;
+  fVar4 = (pdVar1->current).value * *perspectiveScale * *unitScale * 0.5;
   if (DCONST_DVARFLT_cg_playerNameplatesPerkHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1548,14 +1557,14 @@ GeneratePerkVerts(float *param_1,float *param_2,float *param_3,float *param_4,ve
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesPerkHeight);
   pdVar1 = DCONST_DVARFLT_cg_playerNameplatesPerkOffsetX;
-  fVar3 = (pdVar2->current).value * *param_6 * *param_7 * fVar3;
+  fVar3 = (pdVar2->current).value * *perspectiveScale * *unitScale * fVar3;
   if (DCONST_DVARFLT_cg_playerNameplatesPerkOffsetX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesPerkOffsetX);
-  *param_1 = ((pdVar1->current).value + param_5->v[0]) - fVar4;
+  *outLeft = ((pdVar1->current).value + screenPosition->v[0]) - fVar4;
   pdVar1 = DCONST_DVARFLT_cg_playerNameplatesPerkOffsetY;
   if (DCONST_DVARFLT_cg_playerNameplatesPerkOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1563,7 +1572,7 @@ GeneratePerkVerts(float *param_1,float *param_2,float *param_3,float *param_4,ve
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesPerkOffsetY);
-  *param_3 = ((pdVar1->current).value + param_5->v[1]) - fVar3;
+  *outTop = ((pdVar1->current).value + screenPosition->v[1]) - fVar3;
   pdVar1 = DCONST_DVARFLT_cg_playerNameplatesPerkOffsetX;
   if (DCONST_DVARFLT_cg_playerNameplatesPerkOffsetX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1571,7 +1580,7 @@ GeneratePerkVerts(float *param_1,float *param_2,float *param_3,float *param_4,ve
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesPerkOffsetX);
-  *param_2 = (pdVar1->current).value + param_5->v[0] + fVar4;
+  *outRight = (pdVar1->current).value + screenPosition->v[0] + fVar4;
   pdVar1 = DCONST_DVARFLT_cg_playerNameplatesPerkOffsetY;
   if (DCONST_DVARFLT_cg_playerNameplatesPerkOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1579,7 +1588,7 @@ GeneratePerkVerts(float *param_1,float *param_2,float *param_3,float *param_4,ve
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesPerkOffsetY);
-  *param_4 = (pdVar1->current).value + param_5->v[1] + fVar3;
+  *outBottom = (pdVar1->current).value + screenPosition->v[1] + fVar3;
   return;
 }
 
@@ -1601,50 +1610,50 @@ GeneratePerkVerts(float *param_1,float *param_2,float *param_3,float *param_4,ve
 
 void __cdecl
 LUIElement_PlayerNameplates_DrawRankIcon
-          (LocalClientNum_t param_1,clientInfo_t *param_2,LUIElement *param_3,lua_State *param_4,
-          vec4_t *param_5,vec2_t *param_6,float param_7)
+          (LocalClientNum_t localClientNum,clientInfo_t *clientInfo,LUIElement *element,
+          lua_State *luaVM,vec4_t *color,vec2_t *screenPosition,float perspectiveScale)
 
 {
-  GfxImage *pGVar1;
+  GfxImage *material;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  float fVar3;
+  float top;
+  float right;
+  float bottom;
   undefined1 auStackY_138 [32];
   vec4_t local_e8 [4];
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_138;
-  fVar4 = LUI_Render_GetCurrentUnitScale();
-  pdVar3 = DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetBottom;
-  pGVar1 = param_2->rankIconHandle;
-  if (pGVar1 != (GfxImage *)0x0) {
+  fVar3 = LUI_Render_GetCurrentUnitScale();
+  pdVar2 = DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetBottom;
+  material = clientInfo->rankIconHandle;
+  if (material != (GfxImage *)0x0) {
     if (DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetBottom == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetBottom);
-    pdVar2 = DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetRight;
-    fVar7 = param_7 * (pdVar3->current).value * fVar4 + param_6->v[1];
+    pdVar1 = DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetRight;
+    bottom = perspectiveScale * (pdVar2->current).value * fVar3 + screenPosition->v[1];
     if (DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetRight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetRight);
-    pdVar3 = DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetTop;
-    fVar6 = param_7 * (pdVar2->current).value * fVar4 + param_6->v[0];
+    pdVar2 = DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetTop;
+    right = perspectiveScale * (pdVar1->current).value * fVar3 + screenPosition->v[0];
     if (DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetTop == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetTop);
-    pdVar2 = DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetLeft;
-    fVar5 = param_7 * (pdVar3->current).value * fVar4 + param_6->v[1];
+    pdVar1 = DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetLeft;
+    top = perspectiveScale * (pdVar2->current).value * fVar3 + screenPosition->v[1];
     if (DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetLeft == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1652,9 +1661,9 @@ LUIElement_PlayerNameplates_DrawRankIcon
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesRankIconOffsetLeft);
     LUI_CoD_GenerateQuadVerts
-              (param_7 * (pdVar2->current).value * fVar4 + param_6->v[0],fVar5,fVar6,fVar7,&local_e8
-              );
-    LUI_Render_DrawImage(param_1,param_3,param_4,&local_e8,0.0,0.0,1.0,1.0,param_5,pGVar1);
+              (perspectiveScale * (pdVar1->current).value * fVar3 + screenPosition->v[0],top,right,
+               bottom,&local_e8);
+    LUI_Render_DrawImage(localClientNum,element,luaVM,&local_e8,0.0,0.0,1.0,1.0,color,material);
   }
   return;
 }
@@ -1677,8 +1686,9 @@ LUIElement_PlayerNameplates_DrawRankIcon
 
 void __cdecl
 LUIElement_PlayerNameplates_DrawBounties
-          (LocalClientNum_t param_1,LUIElement *param_2,lua_State *param_3,vec4_t *param_4,
-          int param_5,vec2_t *param_6,float param_7,float param_8,GfxImage *param_9)
+          (LocalClientNum_t localClientNum,LUIElement *element,lua_State *luaVM,vec4_t *color,
+          int bountyCount,vec2_t *screenPosition,float perspectiveScale,float unitScale,
+          GfxImage *bountyImage)
 
 {
   dvar_t *pdVar1;
@@ -1686,18 +1696,18 @@ LUIElement_PlayerNameplates_DrawBounties
   int iVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  float right;
+  float uMax;
+  float uMin;
   undefined1 auStackY_168 [32];
   vec4_t local_108 [4];
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_168;
   iVar3 = 0;
-  if (0 < param_5) {
-    fVar7 = 1.0;
-    fVar8 = 0.0;
+  if (0 < bountyCount) {
+    uMax = 1.0;
+    uMin = 0.0;
     do {
       pdVar2 = DCONST_DVARFLT_cg_playerNameplatesBountyWidth;
       if (DCONST_DVARFLT_cg_playerNameplatesBountyWidth == (dvar_t *)0x0) {
@@ -1735,7 +1745,8 @@ LUIElement_PlayerNameplates_DrawBounties
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesBountyHeight);
       pdVar2 = DCONST_DVARFLT_cg_playerNameplatesBountyWidth;
-      fVar5 = (fVar5 + (pdVar1->current).value) * param_7 * param_8 + param_6->v[1];
+      fVar5 = (fVar5 + (pdVar1->current).value) * perspectiveScale * unitScale +
+              screenPosition->v[1];
       if (DCONST_DVARFLT_cg_playerNameplatesBountyWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1744,7 +1755,8 @@ LUIElement_PlayerNameplates_DrawBounties
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesBountyWidth);
       pdVar1 = DCONST_DVARFLT_cg_playerNameplatesBountyOffsetY;
-      fVar6 = (fVar4 + (pdVar2->current).value) * param_7 * param_8 + param_6->v[0];
+      right = (fVar4 + (pdVar2->current).value) * perspectiveScale * unitScale +
+              screenPosition->v[0];
       if (DCONST_DVARFLT_cg_playerNameplatesBountyOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1753,13 +1765,13 @@ LUIElement_PlayerNameplates_DrawBounties
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesBountyOffsetY);
       LUI_CoD_GenerateQuadVerts
-                (fVar4 * param_7 * param_8 + param_6->v[0],
-                 param_7 * (pdVar1->current).value * param_8 + param_6->v[1],fVar6,fVar5,&local_108)
-      ;
+                (fVar4 * perspectiveScale * unitScale + screenPosition->v[0],
+                 perspectiveScale * (pdVar1->current).value * unitScale + screenPosition->v[1],right
+                 ,fVar5,&local_108);
       LUI_Render_DrawImage
-                (param_1,param_2,param_3,&local_108,fVar8,fVar8,fVar7,fVar7,param_4,param_9);
+                (localClientNum,element,luaVM,&local_108,uMin,uMin,uMax,uMax,color,bountyImage);
       iVar3 = iVar3 + 1;
-    } while (iVar3 < param_5);
+    } while (iVar3 < bountyCount);
   }
   return;
 }
@@ -1810,54 +1822,54 @@ LUIElement_PlayerNameplates_DrawBounties
 
 void __cdecl
 LUIElement_PlayerNameplates_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   secure_uint8_t *psVar1;
-  centity_t *pcVar2;
-  PlayerEntityData *pPVar3;
-  uint *puVar4;
-  uint uVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  char cVar8;
-  bool bVar9;
-  LUIPlayerObstruction LVar10;
-  uchar uVar11;
-  byte bVar12;
-  byte bVar13;
-  bool bVar14;
-  bool bVar15;
-  PostGameState PVar16;
-  uint uVar17;
-  PlayerNameplatesOptions *pPVar18;
+  centity_t *cent;
+  PlayerEntityData *entityData;
+  uint *puVar2;
+  uint uVar3;
+  dvar_t *pdVar4;
+  bool hideNameplatesForZeroHealth;
+  char cVar5;
+  bool bVar6;
+  LUIPlayerObstruction LVar7;
+  uchar uVar8;
+  byte bVar9;
+  byte bVar10;
+  bool bVar11;
+  bool bVar12;
+  PostGameState PVar13;
+  uint uVar14;
+  PlayerNameplatesOptions *options;
   CgStatic *this;
-  CgGlobalsMP *pCVar19;
-  characterInfo_t *pcVar20;
-  OmnvarDef *pOVar21;
-  OmnvarData *pOVar22;
+  CgGlobalsMP *cgameGlob;
+  characterInfo_t *pcVar15;
+  OmnvarDef *pOVar16;
+  OmnvarData *pOVar17;
   CgGlobalsSP *this_00;
-  characterInfo_t *pcVar23;
-  longlong lVar24;
-  vec3_t *pvVar25;
-  bitarray<224> *pbVar26;
-  int iVar27;
+  characterInfo_t *ci;
+  longlong lVar18;
+  vec3_t *entityOffset;
+  bitarray<224> *pbVar19;
+  int iVar20;
   secure_uint8_t *this_01;
-  bool bVar28;
-  LocalClientNum_t LVar29;
-  ulonglong uVar30;
-  ulonglong uVar31;
-  char *pcVar32;
-  vec3_t *pvVar33;
-  uint uVar34;
-  ulonglong uVar35;
-  longlong lVar36;
-  float fVar37;
-  float fVar38;
-  undefined1 auVar39 [64];
-  float fVar40;
-  float fVar41;
+  bool bVar21;
+  LocalClientNum_t localClientNum_00;
+  ulonglong uVar22;
+  ulonglong uVar23;
+  char *tagName;
+  vec3_t *tagOffset;
+  uint pos;
+  ulonglong uVar24;
+  longlong lVar25;
+  float fVar26;
+  float max;
+  undefined1 auVar27 [64];
+  float fVar28;
+  float heightScalar;
   undefined1 auStackY_168 [32];
   ulonglong local_c8;
   undefined8 uStack_c0;
@@ -1868,77 +1880,77 @@ LUIElement_PlayerNameplates_Layout
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_168;
-  uVar30 = (ulonglong)(int)param_1;
-  pPVar18 = LUIElement_PlayerNameplates_GetData(param_2,param_5);
-  if (pPVar18 == (PlayerNameplatesOptions *)0x0) {
+  uVar22 = (ulonglong)(int)localClientNum;
+  options = LUIElement_PlayerNameplates_GetData(element,luaVM);
+  if (options == (PlayerNameplatesOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x4ca,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
-  pPVar18->deltaTime = param_4;
-  this = CgStatic::GetLocalClientStatics(param_1);
-  pCVar19 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  pcVar20 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar19->_padding_ + 4));
-  pOVar21 = BG_Omnvar_GetDef(pPVar18->hideNameplatesForZeroHealthOmnvarIndex);
-  pOVar22 = CG_Omnvar_GetData(*(LocalClientNum_t *)((longlong)&pCVar19->_padding_ + 4),
-                              pPVar18->hideNameplatesForZeroHealthOmnvarIndex);
-  bVar7 = Omnvar_GetBool(pOVar21,pOVar22);
+  options->deltaTime = deltaTime;
+  this = CgStatic::GetLocalClientStatics(localClientNum);
+  cgameGlob = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  pcVar15 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&cgameGlob->_padding_ + 4));
+  pOVar16 = BG_Omnvar_GetDef(options->hideNameplatesForZeroHealthOmnvarIndex);
+  pOVar17 = CG_Omnvar_GetData(*(LocalClientNum_t *)((longlong)&cgameGlob->_padding_ + 4),
+                              options->hideNameplatesForZeroHealthOmnvarIndex);
+  hideNameplatesForZeroHealth = Omnvar_GetBool(pOVar16,pOVar17);
   Sys_ProfBeginNamedEvent(0xffee82ee,"LUIElement_PlayerNameplates_Layout");
-  uVar35 = 0;
-  lVar36 = 0;
-  fVar40 = 0.007874016;
-  fVar38 = 1.0;
-  auVar39 = ZEXT1264(ZEXT812(0));
-  fVar41 = 0.5;
-  uVar31 = uVar30;
+  uVar24 = 0;
+  lVar25 = 0;
+  fVar28 = 0.007874016;
+  max = 1.0;
+  auVar27 = ZEXT1264(ZEXT812(0));
+  heightScalar = 0.5;
+  uVar23 = uVar22;
   do {
-    uVar34 = (uint)uVar35;
+    pos = (uint)uVar24;
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    LVar29 = (LocalClientNum_t)uVar31;
-    if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar34) {
-      iVar27 = CG_GetFlashbangedRemainingTime(LVar29);
-      if (iVar27 != 0) {
-        puVar4 = &(param_2->currentAnimationState).flags;
-        *puVar4 = *puVar4 & 0xfffffffe;
+    localClientNum_00 = (LocalClientNum_t)uVar23;
+    if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)pos) {
+      iVar20 = CG_GetFlashbangedRemainingTime(localClientNum_00);
+      if (iVar20 != 0) {
+        puVar2 = &(element->currentAnimationState).flags;
+        *puVar2 = *puVar2 & 0xfffffffe;
       }
-      PVar16 = CG_MainMP_GetPostGameState(LVar29);
-      if (((byte)(PVar16 - UI_POST_GAME_ACTIVE) < 2) || (UI_POST_GAME_POTG < PVar16)) {
-        puVar4 = &(param_2->currentAnimationState).flags;
-        *puVar4 = *puVar4 & 0xfffffffe;
+      PVar13 = CG_MainMP_GetPostGameState(localClientNum_00);
+      if (((byte)(PVar13 - UI_POST_GAME_ACTIVE) < 2) || (UI_POST_GAME_POTG < PVar13)) {
+        puVar2 = &(element->currentAnimationState).flags;
+        *puVar2 = *puVar2 & 0xfffffffe;
       }
-      if (pPVar18->infilStatusOmnvarIndex != 0xffffffff) {
-        pOVar21 = BG_Omnvar_GetDef(pPVar18->infilStatusOmnvarIndex);
-        pOVar22 = CG_Omnvar_GetData(LVar29,pPVar18->infilStatusOmnvarIndex);
-        if (pOVar21 == (OmnvarDef *)0x0) {
+      if (options->infilStatusOmnvarIndex != 0xffffffff) {
+        pOVar16 = BG_Omnvar_GetDef(options->infilStatusOmnvarIndex);
+        pOVar17 = CG_Omnvar_GetData(localClientNum_00,options->infilStatusOmnvarIndex);
+        if (pOVar16 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xce,
                              ASSERT_TYPE_ASSERT,"(def)","%s");
         }
-        if (pOVar22 == (OmnvarData *)0x0) {
+        if (pOVar17 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(data)","%s");
         }
-        if (pOVar21->type != OMNVAR_TYPE_INT) {
+        if (pOVar16->type != OMNVAR_TYPE_INT) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xd0,
                              ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_INT)","%s");
         }
-        if (0 < pOVar21->minvalue + (pOVar22->current).integer) {
-          puVar4 = &(param_2->currentAnimationState).flags;
-          *puVar4 = *puVar4 & 0xfffffffe;
+        if (0 < pOVar16->minvalue + (pOVar17->current).integer) {
+          puVar2 = &(element->currentAnimationState).flags;
+          *puVar2 = *puVar2 & 0xfffffffe;
         }
       }
-      pdVar6 = DCONST_DVARBOOL_lui_footage_capture_enabled;
+      pdVar4 = DCONST_DVARBOOL_lui_footage_capture_enabled;
       if (DCONST_DVARBOOL_lui_footage_capture_enabled != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_lui_footage_capture_enabled);
-        if ((pdVar6->current).enabled != false) {
-          puVar4 = &(param_2->currentAnimationState).flags;
-          *puVar4 = *puVar4 & 0xfffffffe;
+        if ((pdVar4->current).enabled != false) {
+          puVar2 = &(element->currentAnimationState).flags;
+          *puVar2 = *puVar2 & 0xfffffffe;
         }
         Sys_ProfEndNamedEvent();
         return;
@@ -1954,105 +1966,105 @@ LUIElement_PlayerNameplates_Layout
                          "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                         );
     }
-    if ((uint)CgEntitySystem::ms_allocatedCount <= LVar29) {
+    if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum_00) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgEntitySystem::ms_entitySystemArray[uVar30] == (CgEntitySystem *)0x0) {
+    if (CgEntitySystem::ms_entitySystemArray[uVar22] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    if (0x7ff < uVar34) {
+    if (0x7ff < pos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
-    pcVar2 = CgEntitySystem::ms_entitySystemArray[uVar30]->m_entities + lVar36;
-    pPVar3 = pPVar18->playerEntities + lVar36;
+    cent = CgEntitySystem::ms_entitySystemArray[uVar22]->m_entities + lVar25;
+    entityData = options->playerEntities + lVar25;
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    bVar14 = (int)uVar34 < (int)ComCharacterLimits::ms_gameData.m_clientCount;
-    if ((pcVar2->flags & 1) == 0) {
-      pPVar3->activeTraceRequest = (LUITraceRequest *)0x0;
-      pPVar3->activeTraceRequest2 = (LUITraceRequest *)0x0;
-      if ((pPVar3->traceState).initialized == false) {
+    bVar11 = (int)pos < (int)ComCharacterLimits::ms_gameData.m_clientCount;
+    if ((cent->flags & 1) == 0) {
+      entityData->activeTraceRequest = (LUITraceRequest *)0x0;
+      entityData->activeTraceRequest2 = (LUITraceRequest *)0x0;
+      if ((entityData->traceState).initialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                            ,0x1b3,ASSERT_TYPE_ASSERT,"(initialized)","%s");
       }
-      puVar4 = &(pPVar3->traceState).secureInt8_aab;
-      *puVar4 = *puVar4 + (pPVar3->traceState).secureInt8_set_aab;
-      (pPVar3->traceState).data = '\x01';
-      uVar17 = (int)pPVar3 + 0x10U ^ (pPVar3->traceState).secureInt8_aab;
-      iVar27 = (uVar17 + 2) * uVar17;
-      (pPVar3->traceState).data =
-           (pPVar3->traceState).data ^ (byte)((uint)iVar27 >> 8) ^ (byte)iVar27;
-      pPVar3->nameAlpha = 0.0;
-      pPVar3->perkAlpha = 0.0;
-      pPVar3->chevronAlpha = 0.0;
-      pPVar3->scale = 0.0;
-      psVar1 = &pPVar3->trace1Result;
-      if ((pPVar3->trace1Result).initialized == false) {
+      puVar2 = &(entityData->traceState).secureInt8_aab;
+      *puVar2 = *puVar2 + (entityData->traceState).secureInt8_set_aab;
+      (entityData->traceState).data = '\x01';
+      uVar14 = (int)entityData + 0x10U ^ (entityData->traceState).secureInt8_aab;
+      iVar20 = (uVar14 + 2) * uVar14;
+      (entityData->traceState).data =
+           (entityData->traceState).data ^ (byte)((uint)iVar20 >> 8) ^ (byte)iVar20;
+      entityData->nameAlpha = 0.0;
+      entityData->perkAlpha = 0.0;
+      entityData->chevronAlpha = 0.0;
+      entityData->scale = 0.0;
+      psVar1 = &entityData->trace1Result;
+      if ((entityData->trace1Result).initialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                            ,0x1b3,ASSERT_TYPE_ASSERT,"(initialized)","%s");
       }
-      puVar4 = &(pPVar3->trace1Result).secureInt8_aab;
-      *puVar4 = *puVar4 + (pPVar3->trace1Result).secureInt8_set_aab;
+      puVar2 = &(entityData->trace1Result).secureInt8_aab;
+      *puVar2 = *puVar2 + (entityData->trace1Result).secureInt8_set_aab;
       psVar1->data = '\x01';
-      uVar17 = (pPVar3->trace1Result).secureInt8_aab ^ (uint)psVar1;
-      iVar27 = (uVar17 + 2) * uVar17;
-      psVar1->data = psVar1->data ^ (byte)((uint)iVar27 >> 8) ^ (byte)iVar27;
-      psVar1 = &pPVar3->trace2Result;
-      if ((pPVar3->trace2Result).initialized == false) {
+      uVar14 = (entityData->trace1Result).secureInt8_aab ^ (uint)psVar1;
+      iVar20 = (uVar14 + 2) * uVar14;
+      psVar1->data = psVar1->data ^ (byte)((uint)iVar20 >> 8) ^ (byte)iVar20;
+      psVar1 = &entityData->trace2Result;
+      if ((entityData->trace2Result).initialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                            ,0x1b3,ASSERT_TYPE_ASSERT,"(initialized)","%s");
       }
-      puVar4 = &(pPVar3->trace2Result).secureInt8_aab;
-      *puVar4 = *puVar4 + (pPVar3->trace2Result).secureInt8_set_aab;
+      puVar2 = &(entityData->trace2Result).secureInt8_aab;
+      *puVar2 = *puVar2 + (entityData->trace2Result).secureInt8_set_aab;
       psVar1->data = '\x01';
-      uVar17 = (pPVar3->trace2Result).secureInt8_aab ^ (uint)psVar1;
-      iVar27 = (uVar17 + 2) * uVar17;
-      psVar1->data = (byte)((uint)iVar27 >> 8) ^ psVar1->data ^ (byte)iVar27;
-      pPVar3->startStandTime = 0;
-      if (bVar14) {
-        if (0xdf < uVar34) {
+      uVar14 = (entityData->trace2Result).secureInt8_aab ^ (uint)psVar1;
+      iVar20 = (uVar14 + 2) * uVar14;
+      psVar1->data = (byte)((uint)iVar20 >> 8) ^ psVar1->data ^ (byte)iVar20;
+      entityData->startStandTime = 0;
+      if (bVar11) {
+        if (0xdf < pos) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar4 = (uint *)((longlong)&pCVar19->_padding_ + (uVar35 >> 5) * 4);
-        *puVar4 = *puVar4 & ~(0x80000000U >> ((byte)uVar35 & 0x1f));
+        puVar2 = (uint *)((longlong)&cgameGlob->_padding_ + (uVar24 >> 5) * 4);
+        *puVar2 = *puVar2 & ~(0x80000000U >> ((byte)uVar24 & 0x1f));
       }
     }
     else {
-      uVar17 = (pcVar2->nextState).clientNum;
+      uVar14 = (cent->nextState).clientNum;
       this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(this->m_localClientNum);
       if (this_00 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                            ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      cVar8 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
-      if (cVar8 == '\0') {
-        pcVar23 = CgGlobalsSP::GetCharacterInfo(this_00,uVar17);
+      cVar5 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
+      if (cVar5 == '\0') {
+        ci = CgGlobalsSP::GetCharacterInfo(this_00,uVar14);
       }
       else {
         if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-            uVar17) {
+            uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0x13,ASSERT_TYPE_ASSERT,
@@ -2061,46 +2073,46 @@ LUIElement_PlayerNameplates_Layout
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar23 = (characterInfo_t *)
-                  ((longlong)(int)uVar17 * 0x39c8 +
-                  *(longlong *)
-                   (this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+        ci = (characterInfo_t *)
+             ((longlong)(int)uVar14 * 0x39c8 +
+             *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      if (pcVar23 == (characterInfo_t *)0x0) {
+      if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                            ,0x4fe,ASSERT_TYPE_ASSERT,"(entityCharacterInfo)","%s");
       }
-      if (bVar14) {
-        lVar24 = (**(code **)(this->_padding_ + 0xd0))(this,uVar35);
-        fVar37 = I_fclamp((float)*(int *)(lVar24 + 0x8c) * fVar40,auVar39._0_4_,fVar38);
-        if (auVar39._0_4_ < fVar37) goto LAB_1425ef8ba;
-        bVar28 = true;
+      if (bVar11) {
+        lVar18 = (**(code **)(this->_padding_ + 0xd0))(this,uVar24);
+        fVar26 = I_fclamp((float)*(int *)(lVar18 + 0x8c) * fVar28,auVar27._0_4_,max);
+        if (auVar27._0_4_ < fVar26) goto LAB_1425ef8ba;
+        bVar21 = true;
       }
       else {
 LAB_1425ef8ba:
-        bVar28 = false;
+        bVar21 = false;
       }
-      iVar27 = (int)(pcVar2->nextState).number;
-      if ((*(int *)((longlong)&pCVar19->_padding_ + 4) == iVar27) ||
-         ((int)pCVar19->_padding_ == iVar27)) {
-        bVar15 = true;
+      iVar20 = (int)(cent->nextState).number;
+      if ((*(int *)((longlong)&cgameGlob->_padding_ + 4) == iVar20) ||
+         ((int)cgameGlob->_padding_ == iVar20)) {
+        bVar12 = true;
       }
       else {
-        bVar15 = false;
+        bVar12 = false;
       }
-      bVar9 = LUIElement_PlayerNameplates_EntityHasNameplate(pPVar18,(cg_t *)pCVar19,pcVar2,bVar7);
-      pdVar6 = DVARBOOL_cg_playerNameplatesFastTrace;
-      if (bVar15) {
+      bVar6 = LUIElement_PlayerNameplates_EntityHasNameplate
+                        (options,(cg_t *)cgameGlob,cent,hideNameplatesForZeroHealth);
+      pdVar4 = DVARBOOL_cg_playerNameplatesFastTrace;
+      if (bVar12) {
 LAB_1425efe95:
-        if (bVar14) {
+        if (bVar11) {
           bitarray_base<bitarray<224>_>::resetBit
-                    ((bitarray_base<bitarray<224>_> *)&pCVar19->_padding_,uVar34);
+                    ((bitarray_base<bitarray<224>_> *)&cgameGlob->_padding_,pos);
         }
       }
       else {
-        if ((!bVar14) && (!bVar9)) goto LAB_1425efbd4;
-        if ((bVar28) && (bVar7)) goto LAB_1425efe95;
+        if ((!bVar11) && (!bVar6)) goto LAB_1425efbd4;
+        if ((bVar21) && (hideNameplatesForZeroHealth)) goto LAB_1425efe95;
         if (DVARBOOL_cg_playerNameplatesFastTrace == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2108,29 +2120,29 @@ LAB_1425efe95:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_cg_playerNameplatesFastTrace);
-        if ((pdVar6->current).enabled == false) {
-          LVar10 = LUIElement_PlayerNameplates_RunTrace
-                             (param_1,uVar34,LUI_PLAYER_NAMEPLATES_TRACE_TAG,
-                              &LUI_PLAYER_NAMEPLATES_TRACES_TAG_OFFSET,
-                              &LUI_PLAYER_NAMEPLATES_TRACES_ENTITY_OFFSET,
-                              &LUI_PLAYER_NAMEPLATES_TRACES_WORLD_OFFSET,&pPVar3->activeTraceRequest
-                             );
-          if (LVar10 != UNKNOWN) {
-            uVar11 = secure_uint8_t::secureInt8_Get(&pPVar3->trace1Result);
-            if (uVar11 == '\x01') {
-              secure_uint8_t::secureInt8_Set(&pPVar3->trace1Result,LVar10);
+        if ((pdVar4->current).enabled == false) {
+          LVar7 = LUIElement_PlayerNameplates_RunTrace
+                            (localClientNum,pos,LUI_PLAYER_NAMEPLATES_TRACE_TAG,
+                             &LUI_PLAYER_NAMEPLATES_TRACES_TAG_OFFSET,
+                             &LUI_PLAYER_NAMEPLATES_TRACES_ENTITY_OFFSET,
+                             &LUI_PLAYER_NAMEPLATES_TRACES_WORLD_OFFSET,
+                             &entityData->activeTraceRequest);
+          if (LVar7 != UNKNOWN) {
+            uVar8 = secure_uint8_t::secureInt8_Get(&entityData->trace1Result);
+            if (uVar8 == '\x01') {
+              secure_uint8_t::secureInt8_Set(&entityData->trace1Result,LVar7);
             }
           }
-          pvVar25 = &LUI_PLAYER_NAMEPLATES_TRACES_ENTITY_OFFSET;
-          pvVar33 = &LUI_PLAYER_NAMEPLATES_TRACES_TAG_OFFSET;
-          pcVar32 = LUI_PLAYER_NAMEPLATES_TRACE_TAG2;
+          entityOffset = &LUI_PLAYER_NAMEPLATES_TRACES_ENTITY_OFFSET;
+          tagOffset = &LUI_PLAYER_NAMEPLATES_TRACES_TAG_OFFSET;
+          tagName = LUI_PLAYER_NAMEPLATES_TRACE_TAG2;
         }
         else {
           LUIElement_PlayerNameplates_GetViewHeightOffset
-                    (pcVar23,pPVar3,pCVar19,pcVar2,fVar38,&local_a8,false);
+                    (ci,entityData,cgameGlob,cent,max,&local_a8,false);
           LUIElement_PlayerNameplates_GetViewHeightOffset
-                    (pcVar23,pPVar3,pCVar19,pcVar2,fVar41,local_98,true);
-          pdVar6 = DCONST_DVARFLT_cg_playerNameplateViewHeightOffset;
+                    (ci,entityData,cgameGlob,cent,heightScalar,local_98,true);
+          pdVar4 = DCONST_DVARFLT_cg_playerNameplateViewHeightOffset;
           if (DCONST_DVARFLT_cg_playerNameplateViewHeightOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2138,146 +2150,146 @@ LAB_1425efe95:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplateViewHeightOffset);
-          local_a8.v[2] = local_a8.v[2] + (pdVar6->current).value;
-          LVar10 = LUIElement_PlayerNameplates_RunTrace
-                             (param_1,uVar34,(char *)0x0,&vec3_origin,&local_a8,
-                              &LUI_PLAYER_NAMEPLATES_TRACES_WORLD_OFFSET,&pPVar3->activeTraceRequest
-                             );
-          if (LVar10 != UNKNOWN) {
-            uVar11 = secure_uint8_t::secureInt8_Get(&pPVar3->trace1Result);
-            if (uVar11 == '\x01') {
-              secure_uint8_t::secureInt8_Set(&pPVar3->trace1Result,LVar10);
+          local_a8.v[2] = local_a8.v[2] + (pdVar4->current).value;
+          LVar7 = LUIElement_PlayerNameplates_RunTrace
+                            (localClientNum,pos,(char *)0x0,&vec3_origin,&local_a8,
+                             &LUI_PLAYER_NAMEPLATES_TRACES_WORLD_OFFSET,
+                             &entityData->activeTraceRequest);
+          if (LVar7 != UNKNOWN) {
+            uVar8 = secure_uint8_t::secureInt8_Get(&entityData->trace1Result);
+            if (uVar8 == '\x01') {
+              secure_uint8_t::secureInt8_Set(&entityData->trace1Result,LVar7);
             }
           }
-          pvVar25 = local_98;
-          pvVar33 = &vec3_origin;
-          pcVar32 = (char *)0x0;
+          entityOffset = local_98;
+          tagOffset = &vec3_origin;
+          tagName = (char *)0x0;
         }
-        LVar10 = LUIElement_PlayerNameplates_RunTrace
-                           (param_1,uVar34,pcVar32,pvVar33,pvVar25,
-                            &LUI_PLAYER_NAMEPLATES_TRACES_WORLD_OFFSET,&pPVar3->activeTraceRequest2)
-        ;
-        if (LVar10 != UNKNOWN) {
-          uVar11 = secure_uint8_t::secureInt8_Get(&pPVar3->trace2Result);
-          if (uVar11 == '\x01') {
-            secure_uint8_t::secureInt8_Set(&pPVar3->trace2Result,LVar10);
+        LVar7 = LUIElement_PlayerNameplates_RunTrace
+                          (localClientNum,pos,tagName,tagOffset,entityOffset,
+                           &LUI_PLAYER_NAMEPLATES_TRACES_WORLD_OFFSET,
+                           &entityData->activeTraceRequest2);
+        if (LVar7 != UNKNOWN) {
+          uVar8 = secure_uint8_t::secureInt8_Get(&entityData->trace2Result);
+          if (uVar8 == '\x01') {
+            secure_uint8_t::secureInt8_Set(&entityData->trace2Result,LVar7);
           }
         }
-        uVar11 = secure_uint8_t::secureInt8_Get(&pPVar3->trace1Result);
-        psVar1 = &pPVar3->trace2Result;
-        if ((uVar11 == '\x03') ||
-           (uVar11 = secure_uint8_t::secureInt8_Get(psVar1), uVar11 == '\x03')) {
-          uVar11 = '\x03';
+        uVar8 = secure_uint8_t::secureInt8_Get(&entityData->trace1Result);
+        psVar1 = &entityData->trace2Result;
+        if ((uVar8 == '\x03') || (uVar8 = secure_uint8_t::secureInt8_Get(psVar1), uVar8 == '\x03'))
+        {
+          uVar8 = '\x03';
 LAB_1425efbf2:
-          secure_uint8_t::secureInt8_Set(&pPVar3->trace1Result,'\x01');
+          secure_uint8_t::secureInt8_Set(&entityData->trace1Result,'\x01');
           secure_uint8_t::secureInt8_Set(psVar1,'\x01');
-          pPVar3->activeTraceRequest = (LUITraceRequest *)0x0;
-          pPVar3->activeTraceRequest2 = (LUITraceRequest *)0x0;
-          psVar1 = &pPVar3->traceState;
-          secure_uint8_t::secureInt8_Set(psVar1,uVar11);
-          uVar11 = secure_uint8_t::secureInt8_Get(psVar1);
-          if ((uVar11 == '\x02') || (!bVar9)) {
-            pPVar3->nameAlpha = 0.0;
+          entityData->activeTraceRequest = (LUITraceRequest *)0x0;
+          entityData->activeTraceRequest2 = (LUITraceRequest *)0x0;
+          psVar1 = &entityData->traceState;
+          secure_uint8_t::secureInt8_Set(psVar1,uVar8);
+          uVar8 = secure_uint8_t::secureInt8_Get(psVar1);
+          if ((uVar8 == '\x02') || (!bVar6)) {
+            entityData->nameAlpha = 0.0;
           }
-          if ((bVar14) &&
+          if ((bVar11) &&
              (bitarray_base<bitarray<224>_>::resetBit
-                        ((bitarray_base<bitarray<224>_> *)&pCVar19->_padding_,uVar34),
-             *(uint *)((longlong)&pCVar19->_padding_ + 4) < 2)) {
-            uVar17._0_1_ = pcVar20->team;
-            uVar17._1_1_ = pcVar20->field_0xd;
-            uVar17._2_2_ = pcVar20->_padding_;
+                        ((bitarray_base<bitarray<224>_> *)&cgameGlob->_padding_,pos),
+             *(uint *)((longlong)&cgameGlob->_padding_ + 4) < 2)) {
+            uVar14._0_1_ = pcVar15->team;
+            uVar14._1_1_ = pcVar15->field_0xd;
+            uVar14._2_2_ = pcVar15->_padding_;
             local_c8 = 0;
             uStack_c0 = 0;
             local_b8 = 0;
             local_b0 = 0;
-            bVar14 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-            if ((bVar14) && (uVar17 == 5)) {
-              bVar15 = true;
+            bVar11 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+            if ((bVar11) && (uVar14 == 5)) {
+              bVar12 = true;
             }
             else {
-              bVar15 = false;
+              bVar12 = false;
             }
-            if (((!bVar14) || (uVar17 != 4)) && (!bVar15)) {
-              bVar15 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-              if (bVar15) {
-                pbVar26 = Com_TeamsSP_GetAllCombatTeamFlags();
+            if (((!bVar11) || (uVar14 != 4)) && (!bVar12)) {
+              bVar12 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+              if (bVar12) {
+                pbVar19 = Com_TeamsSP_GetAllCombatTeamFlags();
               }
               else {
-                pbVar26 = Com_TeamsMP_GetAllTeamFlags();
+                pbVar19 = Com_TeamsMP_GetAllTeamFlags();
               }
-              local_c8 = *(ulonglong *)pbVar26->array;
-              uStack_c0 = *(undefined8 *)(pbVar26->array + 2);
-              local_b8 = *(undefined8 *)(pbVar26->array + 4);
-              local_b0 = pbVar26->array[6] & 0xffefffff;
-              if (uVar17 != 0) {
-                if (0xdf < uVar17) {
+              local_c8 = *(ulonglong *)pbVar19->array;
+              uStack_c0 = *(undefined8 *)(pbVar19->array + 2);
+              local_b8 = *(undefined8 *)(pbVar19->array + 4);
+              local_b0 = pbVar19->array[6] & 0xffefffff;
+              if (uVar14 != 0) {
+                if (0xdf < uVar14) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x122,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                puVar4 = (uint *)((longlong)&local_c8 + (ulonglong)(uVar17 >> 5) * 4);
-                *puVar4 = *puVar4 & ~(0x80000000U >> ((undefined1)uVar17 & 0x1f));
+                puVar2 = (uint *)((longlong)&local_c8 + (ulonglong)(uVar14 >> 5) * 4);
+                *puVar2 = *puVar2 & ~(0x80000000U >> ((undefined1)uVar14 & 0x1f));
               }
-              if (bVar14) {
+              if (bVar11) {
                 local_c8 = local_c8 & 0xfffffffff7ffffff;
               }
               local_b0 = local_b0 & 0xff9fffff;
             }
-            if ((uVar34 == (uint)pCVar19->_padding_) ||
-               (uVar11 = secure_uint8_t::secureInt8_Get(psVar1), uVar11 == '\x03')) {
-              bVar14 = true;
+            if ((pos == (uint)cgameGlob->_padding_) ||
+               (uVar8 = secure_uint8_t::secureInt8_Get(psVar1), uVar8 == '\x03')) {
+              bVar11 = true;
             }
             else {
-              bVar14 = false;
+              bVar11 = false;
             }
-            uVar5._0_1_ = pcVar23->team;
-            uVar5._1_1_ = pcVar23->field_0xd;
-            uVar5._2_2_ = pcVar23->_padding_;
-            if (0xdf < uVar5) {
+            uVar3._0_1_ = ci->team;
+            uVar3._1_1_ = ci->field_0xd;
+            uVar3._2_2_ = ci->_padding_;
+            if (0xdf < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if (((!bVar28) &&
-                ((*(uint *)((longlong)&local_c8 + (ulonglong)(uVar5 >> 5) * 4) &
-                 0x80000000U >> ((undefined1)uVar5 & 0x1f)) != 0)) &&
-               ((bVar14 &&
-                (bVar14 = CG_DrawMP_ShouldMarkForEyesOn(param_1,(cg_t *)pCVar19,pcVar23,uVar34),
-                bVar14)))) {
-              if (0xdf < uVar34) {
+            if (((!bVar21) &&
+                ((*(uint *)((longlong)&local_c8 + (ulonglong)(uVar3 >> 5) * 4) &
+                 0x80000000U >> ((undefined1)uVar3 & 0x1f)) != 0)) &&
+               ((bVar11 &&
+                (bVar11 = CG_DrawMP_ShouldMarkForEyesOn(localClientNum,(cg_t *)cgameGlob,ci,pos),
+                bVar11)))) {
+              if (0xdf < pos) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "%s < %s\n\t%u, %u");
               }
-              puVar4 = (uint *)((longlong)&pCVar19->_padding_ + (ulonglong)(uVar34 >> 5) * 4);
-              *puVar4 = *puVar4 | 0x80000000U >> ((byte)uVar35 & 0x1f);
+              puVar2 = (uint *)((longlong)&cgameGlob->_padding_ + (ulonglong)(pos >> 5) * 4);
+              *puVar2 = *puVar2 | 0x80000000U >> ((byte)uVar24 & 0x1f);
             }
           }
         }
         else {
-          uVar11 = secure_uint8_t::secureInt8_Get(&pPVar3->trace1Result);
-          if ((uVar11 != '\x01') &&
-             (uVar11 = secure_uint8_t::secureInt8_Get(psVar1), uVar11 != '\x01')) {
-            bVar12 = secure_uint8_t::secureInt8_Get(psVar1);
-            bVar13 = secure_uint8_t::secureInt8_Get(&pPVar3->trace1Result);
-            this_01 = &pPVar3->trace1Result;
-            if (bVar13 <= bVar12) {
+          uVar8 = secure_uint8_t::secureInt8_Get(&entityData->trace1Result);
+          if ((uVar8 != '\x01') && (uVar8 = secure_uint8_t::secureInt8_Get(psVar1), uVar8 != '\x01')
+             ) {
+            bVar9 = secure_uint8_t::secureInt8_Get(psVar1);
+            bVar10 = secure_uint8_t::secureInt8_Get(&entityData->trace1Result);
+            this_01 = &entityData->trace1Result;
+            if (bVar10 <= bVar9) {
               this_01 = psVar1;
             }
-            uVar11 = secure_uint8_t::secureInt8_Get(this_01);
-            if (uVar11 != '\x01') goto LAB_1425efbf2;
+            uVar8 = secure_uint8_t::secureInt8_Get(this_01);
+            if (uVar8 != '\x01') goto LAB_1425efbf2;
           }
         }
       }
 LAB_1425efbd4:
-      uVar31 = (ulonglong)param_1;
+      uVar23 = (ulonglong)localClientNum;
     }
-    uVar35 = (ulonglong)(uVar34 + 1);
-    lVar36 = lVar36 + 1;
-    uVar30 = (ulonglong)(int)uVar31;
+    uVar24 = (ulonglong)(pos + 1);
+    lVar25 = lVar25 + 1;
+    uVar22 = (ulonglong)(int)uVar23;
   } while( true );
 }
 
@@ -2289,7 +2301,7 @@ LAB_1425efbd4:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl LUIElement_PlayerNameplates_DistanceToEntitySq(vec3_t *param_1,centity_t *param_2)
+float __cdecl LUIElement_PlayerNameplates_DistanceToEntitySq(vec3_t *originToUse,centity_t *entity)
 
 {
   float fVar1;
@@ -2301,10 +2313,10 @@ float __cdecl LUIElement_PlayerNameplates_DistanceToEntitySq(vec3_t *param_1,cen
   undefined8 local_18;
   
   local_18 = 0xfffffffffffffffe;
-  CG_GetPoseOrigin(&param_2->pose,&local_28);
-  fVar1 = param_1->v[0];
-  fVar2 = param_1->v[1];
-  fVar3 = param_1->v[2];
+  CG_GetPoseOrigin(&entity->pose,&local_28);
+  fVar1 = originToUse->v[0];
+  fVar2 = originToUse->v[1];
+  fVar3 = originToUse->v[2];
   pvVar5 = &local_28;
   for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
     *(undefined1 *)pvVar5 = 0;
@@ -2328,8 +2340,8 @@ float __cdecl LUIElement_PlayerNameplates_DistanceToEntitySq(vec3_t *param_1,cen
 
 float __cdecl
 ComputeAlphaForNameplateElement
-          (PlayerNameplatesOptions *param_1,NameplateSetting param_2,float *param_3,bool *param_4,
-          bool *param_5,float param_6)
+          (PlayerNameplatesOptions *options,NameplateSetting nameplateSetting,
+          float *distanceToEntitySquared,bool *hasMarksmanPerk,bool *isFriendly,float maxAlpha)
 
 {
   float fVar1;
@@ -2342,9 +2354,9 @@ ComputeAlphaForNameplateElement
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar5 = ZEXT1664(auVar4);
-  fVar3 = param_1->nameplateSettings[(int)param_2];
+  fVar3 = options->nameplateSettings[(int)nameplateSetting];
   if (0.0 <= fVar3) {
-    if ((*param_4 != false) && (*param_5 == false)) {
+    if ((*hasMarksmanPerk != false) && (*isFriendly == false)) {
       if (DVARFLT_perk_marksmanNameDistanceScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2355,12 +2367,12 @@ ComputeAlphaForNameplateElement
       auVar4 = auVar5._0_16_;
       fVar3 = fVar3 * (pdVar2->current).value;
     }
-    fVar1 = param_1->nameplateSettings[0x25] * param_1->nameplateSettings[0x25];
+    fVar1 = options->nameplateSettings[0x25] * options->nameplateSettings[0x25];
     auVar5 = ZEXT464(0x3f800000);
     auVar4 = vcmpss_avx(ZEXT416((uint)fVar1),auVar4,2);
     auVar4 = vblendvps_avx(ZEXT416((uint)fVar1),auVar5._0_16_,auVar4);
-    fVar3 = I_fclamp((*param_3 - (fVar3 * fVar3 - fVar1)) / auVar4._0_4_,0.0,1.0);
-    fVar3 = (auVar5._0_4_ - fVar3) * param_6;
+    fVar3 = I_fclamp((*distanceToEntitySquared - (fVar3 * fVar3 - fVar1)) / auVar4._0_4_,0.0,1.0);
+    fVar3 = (auVar5._0_4_ - fVar3) * maxAlpha;
   }
   else {
     fVar3 = 1.0;
@@ -2380,7 +2392,7 @@ ComputeAlphaForNameplateElement
 
 float __cdecl
 ComputeNameplateScaleByDistance
-          (PlayerNameplatesOptions *param_1,NameplateSetting *param_2,float *param_3)
+          (PlayerNameplatesOptions *options,NameplateSetting *scaleSettings,float *distanceSquared)
 
 {
   float fVar1;
@@ -2391,10 +2403,10 @@ ComputeNameplateScaleByDistance
   float fVar6;
   float fVar7;
   
-  fVar3 = param_1->nameplateSettings[(int)param_2[2]];
-  fVar1 = param_1->nameplateSettings[(int)param_2[3]];
-  fVar6 = param_1->nameplateSettings[(int)*param_2];
-  fVar7 = param_1->nameplateSettings[(int)param_2[1]];
+  fVar3 = options->nameplateSettings[(int)scaleSettings[2]];
+  fVar1 = options->nameplateSettings[(int)scaleSettings[3]];
+  fVar6 = options->nameplateSettings[(int)*scaleSettings];
+  fVar7 = options->nameplateSettings[(int)scaleSettings[1]];
   if (fVar3 < fVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
@@ -2406,7 +2418,7 @@ ComputeNameplateScaleByDistance
   auVar4 = ZEXT416((uint)(fVar3 * fVar3 - fVar1 * fVar1));
   auVar2 = vcmpss_avx(auVar4,ZEXT816(0),2);
   auVar2 = vblendvps_avx(auVar4,auVar5._0_16_,auVar2);
-  fVar3 = I_fclamp((*param_3 - fVar1 * fVar1) / auVar2._0_4_,0.0,1.0);
+  fVar3 = I_fclamp((*distanceSquared - fVar1 * fVar1) / auVar2._0_4_,0.0,1.0);
   return (auVar5._0_4_ - fVar3) * fVar7 + fVar3 * fVar6;
 }
 
@@ -2439,9 +2451,9 @@ ComputeNameplateScaleByDistance
 
 bool __cdecl
 LUIElement_PlayerNameplates_IsCharacterUnderCrosshairs
-          (vec3_t *param_1,vec3_t *param_2,float param_3,bool param_4,vec2_t *param_5,
-          centity_t *param_6,characterInfo_t *param_7,bool param_8,float param_9,float param_10,
-          bool *param_11)
+          (vec3_t *viewOrigin,vec3_t *viewDir,float viewDirXYLen,bool viewDirXYIsValid,
+          vec2_t *viewDirXYNormalized,centity_t *entity,characterInfo_t *entityCharacterInfo,
+          bool testSpawnAngle,float cosSpawnAngle,float sinSpawnAngle,bool *spawnAngleTestResult)
 
 {
   float fVar1;
@@ -2464,30 +2476,30 @@ LUIElement_PlayerNameplates_IsCharacterUnderCrosshairs
   undefined8 local_c8;
   
   local_c8 = 0xfffffffffffffffe;
-  if (param_6 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x6a5,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  if (param_7 == (characterInfo_t *)0x0) {
+  if (entityCharacterInfo == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x6a6,ASSERT_TYPE_ASSERT,"(entityCharacterInfo)","%s");
   }
-  pSVar9 = BG_GetSuitDef(param_7->suitIndex);
+  pSVar9 = BG_GetSuitDef(entityCharacterInfo->suitIndex);
   if (pSVar9 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x6aa,ASSERT_TYPE_ASSERT,"(suitDef)","%s");
   }
   bVar7 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_6->nextState).lerp,ACTIVE,4);
+          ::TestFlagInternal(&(entity->nextState).lerp,ACTIVE,4);
   if (bVar7) {
     iVar8 = pSVar9->bounds_height_prone;
   }
   else {
     bVar7 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&(param_6->nextState).lerp,ACTIVE,3);
+            ::TestFlagInternal(&(entity->nextState).lerp,ACTIVE,3);
     if (bVar7) {
       iVar8 = pSVar9->bounds_height_crouch;
     }
@@ -2499,26 +2511,26 @@ LUIElement_PlayerNameplates_IsCharacterUnderCrosshairs
   fVar15 = (float)pSVar9->bounds_radius + 18.0;
   fVar14 = fVar15 * fVar15;
   fVar16 = fVar13 + 18.0;
-  CG_GetPoseOrigin(&param_6->pose,&local_d8);
+  CG_GetPoseOrigin(&entity->pose,&local_d8);
   local_d8.v[2] = fVar13 + local_d8.v[2];
-  fVar5 = local_d8.v[0] - param_1->v[0];
-  fVar6 = local_d8.v[1] - param_1->v[1];
-  fVar13 = param_1->v[2];
-  if (!param_4) {
+  fVar5 = local_d8.v[0] - viewOrigin->v[0];
+  fVar6 = local_d8.v[1] - viewOrigin->v[1];
+  fVar13 = viewOrigin->v[2];
+  if (!viewDirXYIsValid) {
     bVar7 = fVar5 * fVar5 + fVar6 * fVar6 <= fVar14;
-    if (param_8) {
-      *param_11 = true;
+    if (testSpawnAngle) {
+      *spawnAngleTestResult = true;
     }
     goto LAB_1425eeeb5;
   }
-  if (param_3 <= 0.0) {
+  if (viewDirXYLen <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x6c7,ASSERT_TYPE_ASSERT,"(viewDirXYLen > 0.f)","%s");
   }
   fVar3 = fVar5 * fVar5 + fVar6 * fVar6;
-  fVar1 = param_5->v[1];
-  fVar2 = param_5->v[0];
+  fVar1 = viewDirXYNormalized->v[1];
+  fVar2 = viewDirXYNormalized->v[0];
   fVar4 = fVar5 * fVar2 + fVar6 * fVar1;
   if (fVar14 < fVar3) {
     if (0.0 <= fVar4) {
@@ -2528,39 +2540,41 @@ LUIElement_PlayerNameplates_IsCharacterUnderCrosshairs
     else {
       bVar7 = false;
     }
-    if (param_8) goto LAB_1425eed90;
+    if (testSpawnAngle) goto LAB_1425eed90;
   }
   else {
     bVar7 = true;
 LAB_1425eed90:
-    fVar14 = param_2->v[2];
-    if (param_8) {
+    fVar14 = viewDir->v[2];
+    if (testSpawnAngle) {
       if (bVar7) {
-        *param_11 = true;
+        *spawnAngleTestResult = true;
       }
-      else if (param_9 < 0.0) {
-        if (fVar4 * param_10 < -fVar15) {
+      else if (cosSpawnAngle < 0.0) {
+        if (fVar4 * sinSpawnAngle < -fVar15) {
           fVar5 = fVar2 * -fVar4 + fVar5;
           fVar6 = fVar1 * -fVar4 + fVar6;
-          fVar15 = fVar4 * param_10 + fVar15;
-          bVar12 = param_9 * param_9 * (fVar6 * fVar6 + fVar5 * fVar5) < fVar15 * fVar15;
+          fVar15 = fVar4 * sinSpawnAngle + fVar15;
+          bVar12 = cosSpawnAngle * cosSpawnAngle * (fVar6 * fVar6 + fVar5 * fVar5) < fVar15 * fVar15
+          ;
           goto LAB_1425eee7f;
         }
-        *param_11 = true;
+        *spawnAngleTestResult = true;
       }
       else if (-fVar15 <= fVar4) {
         fVar5 = fVar2 * -fVar4 + fVar5;
         fVar6 = fVar1 * -fVar4 + fVar6;
-        fVar15 = fVar4 * param_10 + fVar15;
-        bVar12 = fVar15 * fVar15 < param_9 * param_9 * (fVar6 * fVar6 + fVar5 * fVar5);
+        fVar15 = fVar4 * sinSpawnAngle + fVar15;
+        bVar12 = fVar15 * fVar15 < cosSpawnAngle * cosSpawnAngle * (fVar6 * fVar6 + fVar5 * fVar5);
 LAB_1425eee7f:
-        *param_11 = !bVar12;
+        *spawnAngleTestResult = !bVar12;
       }
       else {
-        *param_11 = false;
+        *spawnAngleTestResult = false;
       }
     }
-    if ((ABS((SQRT(fVar3) * fVar14) / param_3 - (local_d8.v[2] - fVar13)) <= fVar16) && (bVar7)) {
+    if ((ABS((SQRT(fVar3) * fVar14) / viewDirXYLen - (local_d8.v[2] - fVar13)) <= fVar16) && (bVar7)
+       ) {
       bVar7 = true;
       goto LAB_1425eeeb5;
     }
@@ -2583,7 +2597,7 @@ LAB_1425eeeb5:
 
 void __cdecl
 LUIElement_PlayerNameplates_GetDistanceString
-          (char *param_1,int param_2,cpose_t *param_3,SecureVec3 *param_4)
+          (char *distanceString,int distanceStringBufferSize,cpose_t *pose,SecureVec3 *viewOrigin)
 
 {
   float fVar1;
@@ -2594,13 +2608,14 @@ LUIElement_PlayerNameplates_GetDistanceString
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  CG_GetPoseOrigin(param_3,&local_38);
-  fVar1 = (param_4->field0_0x0)._s_0.x - local_38.v[0];
-  fVar2 = (param_4->field0_0x0)._s_0.z - local_38.v[2];
-  fVar3 = (param_4->field0_0x0)._s_0.y - local_38.v[1];
-  *param_1 = '\0';
+  CG_GetPoseOrigin(pose,&local_38);
+  fVar1 = (viewOrigin->field0_0x0)._s_0.x - local_38.v[0];
+  fVar2 = (viewOrigin->field0_0x0)._s_0.z - local_38.v[2];
+  fVar3 = (viewOrigin->field0_0x0)._s_0.y - local_38.v[1];
+  *distanceString = '\0';
   CG_BuildCompassDistanceString
-            (SQRT(fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2) * 0.0254,param_1,param_2);
+            (SQRT(fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2) * 0.0254,distanceString,
+             distanceStringBufferSize);
   return;
 }
 
@@ -2635,9 +2650,9 @@ LUIElement_PlayerNameplates_GetDistanceString
 
 void __cdecl
 LUIElement_PlayerNameplates_DrawPlayerDistance
-          (centity_t *param_1,SecureVec3 *param_2,vec2_t *param_3,float *param_4,int *param_5,
-          GfxFont *param_6,LocalClientNum_t *param_7,lua_State *param_8,LUIElement *param_9,
-          vec4_t *param_10,FontGlowStyle *param_11,bool param_12)
+          (centity_t *cent,SecureVec3 *viewOrigin,vec2_t *screenPosition,float *distanceScalar,
+          int *clientNum,GfxFont *fontToUse,LocalClientNum_t *localClientNum,lua_State *luaVM,
+          LUIElement *element,vec4_t *color,FontGlowStyle *glowStyle,bool isRevive)
 
 {
   float fVar1;
@@ -2645,17 +2660,17 @@ LUIElement_PlayerNameplates_DrawPlayerDistance
   dvar_t *pdVar3;
   int iVar4;
   float fVar5;
+  float rotation;
   float fVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
-  float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
-  undefined1 auVar14 [64];
+  undefined1 auVar7 [64];
+  float fVar8;
+  undefined1 auVar9 [64];
+  float fVar10;
+  undefined1 auVar11 [64];
+  float fVar12;
+  undefined1 auVar13 [64];
+  float fVar14;
   float fVar15;
-  float fVar16;
   undefined1 auStackY_218 [32];
   vec3_t local_1a0 [2];
   vec4_t local_188 [4];
@@ -2664,13 +2679,13 @@ LUIElement_PlayerNameplates_DrawPlayerDistance
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_218;
   local_148[0] = '\0';
-  CG_GetPoseOrigin(&param_1->pose,local_1a0);
-  fVar5 = (param_2->field0_0x0)._s_0.x - (float)local_1a0[0]._0_4_;
-  fVar15 = (param_2->field0_0x0)._s_0.y - (float)local_1a0[0]._4_4_;
-  fVar9 = (param_2->field0_0x0)._s_0.z - (float)local_1a0[0]._8_4_;
+  CG_GetPoseOrigin(&cent->pose,local_1a0);
+  fVar5 = (viewOrigin->field0_0x0)._s_0.x - (float)local_1a0[0]._0_4_;
+  fVar14 = (viewOrigin->field0_0x0)._s_0.y - (float)local_1a0[0]._4_4_;
+  fVar8 = (viewOrigin->field0_0x0)._s_0.z - (float)local_1a0[0]._8_4_;
   local_148[0] = '\0';
   CG_BuildCompassDistanceString
-            (SQRT(fVar15 * fVar15 + fVar5 * fVar5 + fVar9 * fVar9) * 0.0254,local_148,0x80);
+            (SQRT(fVar14 * fVar14 + fVar5 * fVar5 + fVar8 * fVar8) * 0.0254,local_148,0x80);
   fVar5 = LUI_Render_GetCurrentUnitScale();
   pdVar3 = DCONST_DVARFLT_cg_playerNameplatesReviveNameFontHeight;
   if (DCONST_DVARFLT_cg_playerNameplatesReviveNameFontHeight == (dvar_t *)0x0) {
@@ -2680,11 +2695,11 @@ LUIElement_PlayerNameplates_DrawPlayerDistance
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesReviveNameFontHeight);
   pdVar2 = DCONST_DVARFLT_cg_playerNameplatesReviveNameOffsetY;
-  fVar15 = (pdVar3->current).value;
+  fVar14 = (pdVar3->current).value;
+  rotation = 0.0;
   fVar6 = 0.0;
-  fVar7 = 0.0;
-  fVar9 = 0.0;
-  if (param_12) {
+  fVar8 = 0.0;
+  if (isRevive) {
     if (DCONST_DVARFLT_cg_playerNameplatesReviveNameOffsetY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2692,39 +2707,39 @@ LUIElement_PlayerNameplates_DrawPlayerDistance
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesReviveNameOffsetY);
     pdVar3 = DCONST_DVARFLT_cg_playerNameplatesReviveNameTextWidth;
-    auVar8 = ZEXT464((pdVar2->current).unsignedInt);
+    auVar7 = ZEXT464((pdVar2->current).unsignedInt);
     if (DCONST_DVARFLT_cg_playerNameplatesReviveNameTextWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesReviveNameTextWidth);
-    fVar7 = auVar8._0_4_;
-    fVar9 = (pdVar3->current).value;
+    fVar6 = auVar7._0_4_;
+    fVar8 = (pdVar3->current).value;
   }
   pdVar3 = DCONST_DVARFLT_cg_playerNameplatesDistanceOffsetX;
-  fVar11 = 0.5;
-  fVar13 = fVar15 * 0.5;
-  fVar1 = fVar13 * *param_4 * fVar5;
-  fVar16 = (fVar7 + param_3->v[1]) - fVar1;
-  fVar16 = ((fVar1 + fVar7 + param_3->v[1]) - fVar16) * 0.5 + fVar16;
+  fVar10 = 0.5;
+  fVar12 = fVar14 * 0.5;
+  fVar1 = fVar12 * *distanceScalar * fVar5;
+  fVar15 = (fVar6 + screenPosition->v[1]) - fVar1;
+  fVar15 = ((fVar1 + fVar6 + screenPosition->v[1]) - fVar15) * 0.5 + fVar15;
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if ((*param_5 < cls.maxClients) ||
-     ((int)ComCharacterLimits::ms_gameData.m_characterCount <= *param_5)) {
+  if ((*clientNum < cls.maxClients) ||
+     ((int)ComCharacterLimits::ms_gameData.m_characterCount <= *clientNum)) {
     if (DCONST_DVARFLT_cg_playerNameplatesDistanceOffsetX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesDistanceOffsetX);
-    fVar7 = (pdVar3->current).value;
+    fVar6 = (pdVar3->current).value;
   }
   else {
-    fVar7 = 0.0;
+    fVar6 = 0.0;
   }
   pdVar3 = DCONST_DVARFLT_cg_playerNameplatesDistanceOffsetY;
   if (DCONST_DVARFLT_cg_playerNameplatesDistanceOffsetY == (dvar_t *)0x0) {
@@ -2733,28 +2748,28 @@ LUIElement_PlayerNameplates_DrawPlayerDistance
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesDistanceOffsetY);
-  fVar9 = fVar9 * *param_4 * fVar11 * fVar5;
-  auVar8 = ZEXT464((uint)((fVar7 + param_3->v[0]) - fVar9));
-  auVar10 = ZEXT464((uint)(fVar9 + fVar7 + param_3->v[0]));
-  fVar16 = fVar5 * (pdVar3->current).value + fVar16;
-  fVar9 = fVar13 * *param_4 * fVar5;
-  auVar12 = ZEXT464((uint)(fVar16 - fVar9));
-  auVar14 = ZEXT464((uint)(fVar16 + fVar9));
+  fVar8 = fVar8 * *distanceScalar * fVar10 * fVar5;
+  auVar7 = ZEXT464((uint)((fVar6 + screenPosition->v[0]) - fVar8));
+  auVar9 = ZEXT464((uint)(fVar8 + fVar6 + screenPosition->v[0]));
+  fVar15 = fVar5 * (pdVar3->current).value + fVar15;
+  fVar8 = fVar12 * *distanceScalar * fVar5;
+  auVar11 = ZEXT464((uint)(fVar15 - fVar8));
+  auVar13 = ZEXT464((uint)(fVar15 + fVar8));
   iVar4 = SEH_GetCurrentLanguage();
-  fVar9 = auVar8._0_4_;
-  fVar16 = auVar12._0_4_;
-  fVar7 = auVar10._0_4_;
-  fVar13 = auVar14._0_4_;
+  fVar8 = auVar7._0_4_;
+  fVar15 = auVar11._0_4_;
+  fVar6 = auVar9._0_4_;
+  fVar12 = auVar13._0_4_;
   if (iVar4 == 0x11) {
-    param_6 = UI_GetFontHandle((ScreenPlacement *)0x0,9,1.0);
-    fVar9 = auVar8._0_4_;
-    fVar16 = auVar12._0_4_;
-    fVar7 = auVar10._0_4_;
-    fVar13 = auVar14._0_4_;
+    fontToUse = UI_GetFontHandle((ScreenPlacement *)0x0,9,1.0);
+    fVar8 = auVar7._0_4_;
+    fVar15 = auVar11._0_4_;
+    fVar6 = auVar9._0_4_;
+    fVar12 = auVar13._0_4_;
   }
-  LUI_CoD_GenerateQuadVerts(fVar9,fVar16,fVar7,fVar13,&local_188);
-  LUI_Render_DrawText(*param_7,param_8,param_9,&local_188,param_10,param_6,local_148,0,'\0',fVar6,
-                      (int)(fVar15 * fVar5),(FontDecodeStyle *)0x0,param_11);
+  LUI_CoD_GenerateQuadVerts(fVar8,fVar15,fVar6,fVar12,&local_188);
+  LUI_Render_DrawText(*localClientNum,luaVM,element,&local_188,color,fontToUse,local_148,0,'\0',
+                      rotation,(int)(fVar14 * fVar5),(FontDecodeStyle *)0x0,glowStyle);
   return;
 }
 
@@ -2770,8 +2785,8 @@ LUIElement_PlayerNameplates_DrawPlayerDistance
 
 void __cdecl
 LUIElement_PlayerNameplates_CenterFadeAlpha
-          (LocalClientNum_t param_1,PlayerNameplatesOptions *param_2,vec2_t *param_3,bool param_4,
-          float *param_5)
+          (LocalClientNum_t localClientNum,PlayerNameplatesOptions *options,vec2_t *position,
+          bool isFriendly,float *outDesiredAlpha)
 
 {
   undefined1 auVar1 [16];
@@ -2780,19 +2795,20 @@ LUIElement_PlayerNameplates_CenterFadeAlpha
   ScreenPlacement *pSVar4;
   float fVar5;
   
-  if (param_2 == (PlayerNameplatesOptions *)0x0) {
+  if (options == (PlayerNameplatesOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x7a3,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
-  fVar5 = param_2->nameplateSettings[0x2c];
+  fVar5 = options->nameplateSettings[0x2c];
   if (0.0 < fVar5) {
-    pSVar4 = ScrPlace_GetActivePlacement(param_1);
-    fVar2 = (pSVar4->realViewportSize).v[0] * 0.5 - param_3->v[0];
-    fVar3 = (pSVar4->realViewportSize).v[1] * 0.5 - param_3->v[1];
+    pSVar4 = ScrPlace_GetActivePlacement(localClientNum);
+    fVar2 = (pSVar4->realViewportSize).v[0] * 0.5 - position->v[0];
+    fVar3 = (pSVar4->realViewportSize).v[1] * 0.5 - position->v[1];
     auVar1 = vminss_avx(ZEXT416((uint)((fVar3 * fVar3 + fVar2 * fVar2) / (fVar5 * fVar5))),
                         SUB6416(ZEXT464(0x3f800000),0));
-    *param_5 = (1.0 - auVar1._0_4_) * param_2->nameplateSettings[0x2d] + auVar1._0_4_ * *param_5;
+    *outDesiredAlpha =
+         (1.0 - auVar1._0_4_) * options->nameplateSettings[0x2d] + auVar1._0_4_ * *outDesiredAlpha;
   }
   return;
 }
@@ -2870,8 +2886,8 @@ LUIElement_PlayerNameplates_CenterFadeAlpha
 
 void __cdecl
 LUIElement_PlayerNameplates_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   secure_uint8_t *this;
@@ -2906,64 +2922,64 @@ LUIElement_PlayerNameplates_Render
   OmnvarDef *pOVar29;
   OmnvarData *pOVar30;
   cg_t *pcVar31;
-  Weapon *pWVar32;
-  CgGlobalsSP *pCVar33;
-  characterInfo_t *pcVar34;
+  Weapon *r_weapon;
+  CgGlobalsSP *pCVar32;
+  characterInfo_t *pcVar33;
   CgMLGCameraManager *this_00;
-  vec2_t vVar35;
-  clientInfo_t *pcVar36;
-  GfxImage *pGVar37;
-  CgSnapshotMP *pCVar38;
-  centity_t *pcVar39;
-  int iVar40;
-  NameplatesGameMode NVar42;
-  NameplateSetting NVar43;
-  int iVar44;
-  PlayerNameplatesOptions *pPVar41;
-  byte bVar45;
-  byte bVar46;
-  longlong lVar47;
-  ulonglong uVar48;
-  NameplateSetting *pNVar49;
-  uint *puVar50;
-  short sVar51;
-  uint uVar52;
+  vec2_t vVar34;
+  clientInfo_t *clientInfo;
+  GfxImage *pGVar35;
+  CgSnapshotMP *pCVar36;
+  centity_t *entity;
+  int iVar37;
+  NameplatesGameMode NVar39;
+  NameplateSetting NVar40;
+  int iVar41;
+  PlayerNameplatesOptions *pPVar38;
+  byte bVar42;
+  byte bVar43;
+  longlong lVar44;
+  ulonglong uVar45;
+  NameplateSetting *pNVar46;
+  uint *puVar47;
+  short sVar48;
+  uint uVar49;
   EntityNameplate *this_01;
-  short *psVar53;
-  centity_t *pcVar54;
-  uint *puVar55;
-  dvar_t *pdVar56;
-  CgGlobalsMP *pCVar57;
-  undefined1 *puVar58;
-  vec3_t *pvVar59;
-  byte bVar60;
-  LocalClientNum_t LVar61;
-  LocalClientNum_t LVar62;
-  byte bVar63;
-  float fVar64;
-  float fVar65;
-  float fVar66;
-  undefined8 uVar67;
-  undefined1 auVar68 [16];
-  undefined1 auVar69 [64];
+  short *psVar50;
+  centity_t *pcVar51;
+  uint *puVar52;
+  dvar_t *pdVar53;
+  CgGlobalsMP *pCVar54;
+  undefined1 *puVar55;
+  vec3_t *pvVar56;
+  byte bVar57;
+  LocalClientNum_t LVar58;
+  LocalClientNum_t localClientNum_00;
+  byte bVar59;
+  float fVar60;
+  float fVar61;
+  float fVar62;
+  undefined8 uVar63;
+  undefined1 auVar64 [16];
+  undefined1 auVar65 [64];
   undefined1 extraout_var [60];
-  undefined8 uVar70;
+  undefined8 uVar66;
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
   undefined1 extraout_var_02 [60];
   undefined1 extraout_var_03 [60];
   undefined1 extraout_var_04 [60];
-  float fVar71;
+  float fVar67;
+  float fVar68;
+  undefined1 auVar69 [64];
+  undefined1 auVar70 [64];
+  undefined4 uVar71;
   float fVar72;
   undefined1 auVar73 [64];
   undefined1 auVar74 [64];
-  undefined4 uVar75;
-  float fVar76;
+  undefined1 auVar75 [64];
+  undefined1 auVar76 [64];
   undefined1 auVar77 [64];
-  undefined1 auVar78 [64];
-  undefined1 auVar79 [64];
-  undefined1 auVar80 [64];
-  undefined1 auVar81 [64];
   short asStackY_102d8 [29680];
   undefined1 auStackY_1af8 [32];
   bool local_1a87;
@@ -3045,31 +3061,31 @@ LUIElement_PlayerNameplates_Render
   
   local_1978 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1af8;
-  local_1a10 = param_8;
+  local_1a10 = luaVM;
   this_01 = (EntityNameplate *)local_1838;
-  lVar47 = 0xf8;
-  local_1a84 = param_1;
-  local_1a20[0] = param_1;
-  local_19e8 = param_2;
-  local_1998 = param_3;
+  lVar44 = 0xf8;
+  local_1a84 = localClientNum;
+  local_1a20[0] = localClientNum;
+  local_19e8 = element;
+  local_1998 = root;
   do {
     EntityNameplate::EntityNameplate(this_01);
     this_01 = this_01 + 1;
-    lVar47 = lVar47 + -1;
-  } while (lVar47 != 0);
-  pPVar27 = LUIElement_PlayerNameplates_GetData(param_2,param_8);
+    lVar44 = lVar44 + -1;
+  } while (lVar44 != 0);
+  pPVar27 = LUIElement_PlayerNameplates_GetData(element,luaVM);
   local_1a78 = pPVar27;
   if (pPVar27 == (PlayerNameplatesOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x7bf,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
-  pCVar28 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar28 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   local_1a40 = pCVar28;
-  iVar25 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar25 = CL_Mgr_GetControllerFromClient(localClientNum);
   uVar23 = LUI_Model_GetModelForController(iVar25);
   uVar23 = LUI_Model_CreateModelFromPath(uVar23,"cg.player.nameplates.enemyVisible");
-  pdVar56 = DVARINT_cg_nameplateEnemyVisibleTimeout;
+  pdVar53 = DVARINT_cg_nameplateEnemyVisibleTimeout;
   local_19ba = uVar23;
   if (pPVar27->enemyVisibleTime == -1) {
 LAB_1425f05af:
@@ -3082,7 +3098,7 @@ LAB_1425f05af:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_cg_nameplateEnemyVisibleTimeout);
-    if ((pdVar56->current).integer + pPVar27->enemyVisibleTime <
+    if ((pdVar53->current).integer + pPVar27->enemyVisibleTime <
         *(int *)((longlong)&pCVar28->_padding_ + 4)) goto LAB_1425f05af;
   }
   if (pPVar27->nameplatesEnabled == false) {
@@ -3090,26 +3106,26 @@ LAB_1425f05af:
     return;
   }
   Sys_ProfBeginNamedEvent(0xffee82ee,"LUIElement_PlayerNameplates_Render");
-  local_19b8 = CgStatic::GetLocalClientStatics(param_1);
-  local_19a0 = ScrPlace_GetActivePlacement(param_1);
+  local_19b8 = CgStatic::GetLocalClientStatics(localClientNum);
+  local_19a0 = ScrPlace_GetActivePlacement(localClientNum);
   local_1a18[0] = LUI_Render_GetCurrentUnitScale();
   iVar25 = *(int *)((longlong)&pCVar28->_padding_ + 4);
   local_1a6c = *(char *)((longlong)&pCVar28->_padding_ + 7);
   pOVar29 = BG_Omnvar_GetDef(pPVar27->alwaysShowNameplatesOmnvarIndex);
-  pOVar30 = CG_Omnvar_GetData(param_1,pPVar27->alwaysShowNameplatesOmnvarIndex);
+  pOVar30 = CG_Omnvar_GetData(localClientNum,pPVar27->alwaysShowNameplatesOmnvarIndex);
   bVar15 = Omnvar_GetBool(pOVar29,pOVar30);
   if (pPVar27->hideNameplateStringsOmnvarIndex == 0xffffffff) {
     local_1a58 = false;
   }
   else {
     pOVar29 = BG_Omnvar_GetDef(pPVar27->hideNameplateStringsOmnvarIndex);
-    pOVar30 = CG_Omnvar_GetData(param_1,pPVar27->hideNameplateStringsOmnvarIndex);
+    pOVar30 = CG_Omnvar_GetData(localClientNum,pPVar27->hideNameplateStringsOmnvarIndex);
     local_1a58 = Omnvar_GetBool(pOVar29,pOVar30);
   }
   local_1a80 = false;
   if (pPVar27->spawnCameraOmnvarIndex != 0xffffffff) {
     pOVar29 = BG_Omnvar_GetDef(pPVar27->spawnCameraOmnvarIndex);
-    pOVar30 = CG_Omnvar_GetData(param_1,pPVar27->spawnCameraOmnvarIndex);
+    pOVar30 = CG_Omnvar_GetData(localClientNum,pPVar27->spawnCameraOmnvarIndex);
     local_1a80 = Omnvar_GetBool(pOVar29,pOVar30);
   }
   pCVar12 = local_19b8;
@@ -3125,27 +3141,27 @@ LAB_1425f05af:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                        ,0x7f6,ASSERT_TYPE_ASSERT,"(myClientInfo)","%s");
   }
-  pcVar31 = CG_GetLocalClientGlobals(param_1);
+  pcVar31 = CG_GetLocalClientGlobals(localClientNum);
   local_1980 = &pcVar31->predictedPlayerState;
   local_1a87 = BG_HasPerk(&(pcVar31->predictedPlayerState).perks,0x3e);
   local_1a56 = BG_HasPerk(&(pcVar31->predictedPlayerState).perks,0x41);
-  fVar72 = 1.0;
+  fVar68 = 1.0;
   local_19a8 = UI_GetFontHandle((ScreenPlacement *)0x0,0xb,1.0);
-  auVar81 = ZEXT1264(ZEXT812(0));
+  auVar77 = ZEXT1264(ZEXT812(0));
   local_1a28 = 0.0;
   local_1950.v[0] = 0.0;
   local_1a24 = 0.0;
   local_1950.v[1] = 0.0;
-  pWVar32 = CG_GetWeaponForHud((cg_t *)pCVar28);
+  r_weapon = CG_GetWeaponForHud((cg_t *)pCVar28);
   bVar16 = CG_GetUsingAltForHud(&pcVar31->predictedPlayerState);
-  BG_GetEnemyCrossHairRange(pWVar32,bVar16);
+  BG_GetEnemyCrossHairRange(r_weapon,bVar16);
   if ((*(char *)((longlong)&pCVar28->_padding_ + 5) != '\0') && ((char)pCVar28->_padding_ == '\0'))
   {
     bVar16 = CG_FetchScreenSpaceScopeBoundingCircle
-                       (param_1,(vec3_t *)((longlong)&pCVar28->_padding_ + 4));
+                       (localClientNum,(vec3_t *)((longlong)&pCVar28->_padding_ + 4));
     *(bool *)&pCVar28->_padding_ = bVar16;
   }
-  PVar17 = CG_MainMP_GetPostGameState(param_1);
+  PVar17 = CG_MainMP_GetPostGameState(localClientNum);
   pOVar29 = BG_Omnvar_GetDef(pPVar27->hideNameplatesForZeroHealthOmnvarIndex);
   pOVar30 = CG_Omnvar_GetData(*(LocalClientNum_t *)((longlong)&pCVar28->_padding_ + 4),
                               pPVar27->hideNameplatesForZeroHealthOmnvarIndex);
@@ -3153,10 +3169,10 @@ LAB_1425f05af:
   local_1a55 = false;
   if (pPVar27->tacOpsMapOpenOmnvarIndex != 0xffffffff) {
     pOVar29 = BG_Omnvar_GetDef(pPVar27->tacOpsMapOpenOmnvarIndex);
-    pOVar30 = CG_Omnvar_GetData(param_1,pPVar27->tacOpsMapOpenOmnvarIndex);
+    pOVar30 = CG_Omnvar_GetData(localClientNum,pPVar27->tacOpsMapOpenOmnvarIndex);
     local_1a55 = Omnvar_GetBool(pOVar29,pOVar30);
   }
-  pdVar56 = DVARBOOL_cg_friendlyNameplateSnapToEdge;
+  pdVar53 = DVARBOOL_cg_friendlyNameplateSnapToEdge;
   local_1a57 = '\0';
   local_1a68 = '\0';
   if (DVARBOOL_cg_friendlyNameplateSnapToEdge == (dvar_t *)0x0) {
@@ -3165,28 +3181,28 @@ LAB_1425f05af:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_friendlyNameplateSnapToEdge);
-  if ((pdVar56->current).enabled == false) {
+  if ((pdVar53->current).enabled == false) {
     if (DVARFLT_cg_friendlyNameplateDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_friendlyNameplateDistance);
-    pdVar56 = DVARFLT_cg_friendlyNameplateAngle;
+    pdVar53 = DVARFLT_cg_friendlyNameplateAngle;
     if (DVARFLT_cg_friendlyNameplateAngle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_friendlyNameplateAngle);
-    local_19b0 = (float)(pdVar56->current).integer;
+    local_19b0 = (float)(pdVar53->current).integer;
   }
   else {
     local_1a57 = '\x01';
   }
-  fVar65 = local_19b0;
+  fVar61 = local_19b0;
   if (PVar17 == UI_POST_GAME_FINAL_KILLCAM) {
-    auVar73 = ZEXT464(local_19c0);
+    auVar69 = ZEXT464(local_19c0);
 LAB_1425f0995:
     local_1a68 = '\x01';
   }
@@ -3197,34 +3213,34 @@ LAB_1425f0995:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_enemyNameplateDistance);
-    pdVar56 = DVARFLT_cg_enemyNameplateAngle;
+    pdVar53 = DVARFLT_cg_enemyNameplateAngle;
     if (DVARFLT_cg_enemyNameplateAngle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_cg_enemyNameplateAngle);
-    local_19c0 = (pdVar56->current).unsignedInt;
-    auVar73 = ZEXT464(local_19c0);
+    local_19c0 = (pdVar53->current).unsignedInt;
+    auVar69 = ZEXT464(local_19c0);
     if ((local_1a6c != '\0') || (bVar15)) goto LAB_1425f0995;
     if (local_1a87 != false) {
       Dvar_GetFloat_Internal_DebugName
                 (DVARFLT_perk_marksmanNameDistanceScale,"perk_marksmanNameDistanceScale");
-      fVar64 = Dvar_GetFloat_Internal_DebugName
+      fVar60 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_perk_marksmanNameAngleScale,"perk_marksmanNameAngleScale");
-      auVar68 = vminss_avx(ZEXT416((uint)(fVar64 * auVar73._0_4_)),ZEXT416(0x43340000));
-      auVar73 = ZEXT1664(auVar68);
-      local_19c0 = auVar68._0_4_;
+      auVar64 = vminss_avx(ZEXT416((uint)(fVar60 * auVar69._0_4_)),ZEXT416(0x43340000));
+      auVar69 = ZEXT1664(auVar64);
+      local_19c0 = auVar64._0_4_;
     }
   }
-  pdVar56 = DVARBOOL_cg_playerNameplateUsePlayerVisibilityCrosshairsTest;
+  pdVar53 = DVARBOOL_cg_playerNameplateUsePlayerVisibilityCrosshairsTest;
   if (DVARBOOL_cg_playerNameplateUsePlayerVisibilityCrosshairsTest == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_playerNameplateUsePlayerVisibilityCrosshairsTest);
-  local_1a54 = (less<void>)(pdVar56->current).enabled;
+  local_1a54 = (less<void>)(pdVar53->current).enabled;
   if (local_1a54 == (less<void>)0x0) {
     local_19c8 = (ClientBits *)0x0;
     local_1958 = (vec2_t)0x0;
@@ -3232,39 +3248,40 @@ LAB_1425f0995:
   }
   else {
     local_19c8 = CG_PlayerVisibilityMP_GetCrosshairsTestResultWithWait
-                           (param_1,(pPVar27->crosshairsData).underCrosshairsTestId);
+                           (localClientNum,(pPVar27->crosshairsData).underCrosshairsTestId);
     local_1958 = (vec2_t)CG_PlayerVisibilityMP_GetCrosshairsTestResultWithWait
-                                   (param_1,(pPVar27->crosshairsData).friendlySpawnAngleTestId);
+                                   (localClientNum,
+                                    (pPVar27->crosshairsData).friendlySpawnAngleTestId);
     local_1a00 = (vec2_t)CG_PlayerVisibilityMP_GetCrosshairsTestResultWithWait
-                                   (param_1,(pPVar27->crosshairsData).enemySpawnAngleTestId);
+                                   (localClientNum,(pPVar27->crosshairsData).enemySpawnAngleTestId);
   }
-  auVar69 = ZEXT464((uint)(fVar65 * 0.017453292));
+  auVar65 = ZEXT464((uint)(fVar61 * 0.017453292));
   __libm_sse2_sincosf_();
-  auVar68 = auVar69._0_16_;
-  auVar69 = ZEXT1664(auVar68);
-  auVar68 = vshufps_avx(auVar68,auVar68,1);
-  auVar77 = ZEXT1664(auVar68);
-  auVar73 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),auVar73._0_4_ * 0.017453292));
+  auVar64 = auVar65._0_16_;
+  auVar65 = ZEXT1664(auVar64);
+  auVar64 = vshufps_avx(auVar64,auVar64,1);
+  auVar73 = ZEXT1664(auVar64);
+  auVar69 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),auVar69._0_4_ * 0.017453292));
   __libm_sse2_sincosf_();
-  auVar68 = auVar73._0_16_;
-  auVar74 = ZEXT1664(auVar68);
-  auVar68 = vshufps_avx(auVar68,auVar68,1);
-  auVar78 = ZEXT1664(auVar68);
+  auVar64 = auVar69._0_16_;
+  auVar70 = ZEXT1664(auVar64);
+  auVar64 = vshufps_avx(auVar64,auVar64,1);
+  auVar74 = ZEXT1664(auVar64);
   RefdefView_GetOrg((RefdefView *)&pCVar28->_padding_,&local_19f8);
-  pdVar56 = DCONST_DVARFLT_cg_playerNameplatesTextOutlineStrokeWidth;
+  pdVar53 = DCONST_DVARFLT_cg_playerNameplatesTextOutlineStrokeWidth;
   pfVar2 = (float *)((longlong)&pCVar28->_padding_ + 4);
-  fVar65 = *pfVar2;
-  fVar64 = *(float *)&pCVar28->_padding_;
+  fVar61 = *pfVar2;
+  fVar60 = *(float *)&pCVar28->_padding_;
   local_1930._0_8_ = *(undefined8 *)pfVar2;
   local_1930._8_4_ = *(float *)((longlong)&pCVar28->_padding_ + 4);
-  fVar71 = SQRT(fVar64 * fVar64 + fVar65 * fVar65);
-  auVar73 = ZEXT464((uint)fVar71);
-  local_1a7d = 1e-06 <= fVar71;
-  local_1948._8_4_ = auVar81._0_4_;
+  fVar67 = SQRT(fVar60 * fVar60 + fVar61 * fVar61);
+  auVar69 = ZEXT464((uint)fVar67);
+  local_1a7d = 1e-06 <= fVar67;
+  local_1948._8_4_ = auVar77._0_4_;
   if (local_1a7d) {
-    auVar68 = vunpcklps_avx(ZEXT416((uint)((fVar72 / fVar71) * fVar65)),
-                            ZEXT416((uint)((fVar72 / fVar71) * fVar64)));
-    local_1948._0_8_ = auVar68._0_8_;
+    auVar64 = vunpcklps_avx(ZEXT416((uint)((fVar68 / fVar67) * fVar61)),
+                            ZEXT416((uint)((fVar68 / fVar67) * fVar60)));
+    local_1948._0_8_ = auVar64._0_8_;
   }
   else {
     local_1948._4_4_ = local_1948._8_4_;
@@ -3284,7 +3301,7 @@ LAB_1425f0995:
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesTextOutlineStrokeWidth);
   pdVar8 = DCONST_DVARVEC4_cg_playerNameplatesTextOutlineColor;
-  local_18e8.glowMinDistance = -(float)(pdVar56->current).unsignedInt;
+  local_18e8.glowMinDistance = -(float)(pdVar53->current).unsignedInt;
   if (DCONST_DVARVEC4_cg_playerNameplatesTextOutlineColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
@@ -3298,39 +3315,39 @@ LAB_1425f0995:
   memset(local_2d8,0,0x1f0);
   memset(local_4d8,0,0xf8);
   memset(local_3d8,0,0xf8);
-  sVar51 = 0;
+  sVar48 = 0;
   while( true ) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)sVar51) break;
-    local_2d8[sVar51] = sVar51;
-    sVar51 = sVar51 + 1;
+    if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)sVar48) break;
+    local_2d8[sVar48] = sVar48;
+    sVar48 = sVar48 + 1;
   }
   local_1a5c = 0.0;
   local_1a6a = 0;
   local_1a48 = (CgSnapshotMP *)0x0;
-  auVar79 = ZEXT464((uint)local_19f8.v[1]);
-  auVar80 = ZEXT464((uint)local_19f8.v[0]);
-  LVar61 = local_1a84;
-  uVar75 = local_19f8.v[2];
-  fVar65 = 0.0;
+  auVar75 = ZEXT464((uint)local_19f8.v[1]);
+  auVar76 = ZEXT464((uint)local_19f8.v[0]);
+  LVar58 = local_1a84;
+  uVar71 = local_19f8.v[2];
+  fVar61 = 0.0;
   while( true ) {
-    pCVar38 = local_1a48;
+    pCVar36 = local_1a48;
     bVar15 = local_1a80;
-    pdVar56 = DVARBOOL_cg_playerNameplateOverlapCullingEnabled;
+    pdVar53 = DVARBOOL_cg_playerNameplateOverlapCullingEnabled;
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    uVar48 = (ulonglong)local_1a6a;
+    uVar45 = (ulonglong)local_1a6a;
     if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)local_1a6a) break;
-    sVar51 = local_2d8[local_1a6a];
-    lVar47 = (longlong)sVar51;
-    local_1a50[0] = (float)CONCAT22(local_1a50[0]._2_2_,sVar51);
+    sVar48 = local_2d8[local_1a6a];
+    lVar44 = (longlong)sVar48;
+    local_1a50[0] = (float)CONCAT22(local_1a50[0]._2_2_,sVar48);
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -3352,28 +3369,28 @@ LAB_1425f0995:
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    if (0x7ff < (uint)(int)sVar51) {
+    if (0x7ff < (uint)(int)sVar48) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
-    pcVar54 = CgEntitySystem::ms_entitySystemArray[(int)local_1a84]->m_entities + lVar47;
-    local_1a38 = pcVar54;
+    pcVar51 = CgEntitySystem::ms_entitySystemArray[(int)local_1a84]->m_entities + lVar44;
+    local_1a38 = pcVar51;
     bVar16 = LUIElement_PlayerNameplates_EntityHasNameplate
-                       (local_1a78,(cg_t *)local_1a40,pcVar54,local_1a7f);
-    LVar61 = local_1a84;
+                       (local_1a78,(cg_t *)local_1a40,pcVar51,local_1a7f);
+    LVar58 = local_1a84;
     if (!bVar16) goto LAB_1425f1342;
-    if ((int)sVar51 != (pcVar54->nextState).clientNum) {
+    if ((int)sVar48 != (pcVar51->nextState).clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                          ,0x860,ASSERT_TYPE_ASSERT,
                          "( entityNum ) == ( entity->nextState.clientNum )","%s == %s\n\t%i, %i");
     }
-    bVar16 = CG_GameInterface_PlayerNameplates_SkipRender(local_1a84,pcVar54);
+    bVar16 = CG_GameInterface_PlayerNameplates_SkipRender(local_1a84,pcVar51);
     if ((bVar16) ||
-       (bVar16 = CG_Players_ShouldHidePlayerFromLocalPlayer(LVar61,(pcVar54->nextState).clientNum),
+       (bVar16 = CG_Players_ShouldHidePlayerFromLocalPlayer(LVar58,(pcVar51->nextState).clientNum),
        bVar16)) {
       local_1a6a = local_1a6a + 1;
     }
@@ -3383,7 +3400,7 @@ LAB_1425f0995:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      uVar26 = (uint)sVar51;
+      uVar26 = (uint)sVar48;
       if (ComCharacterLimits::ms_gameData.m_characterCount <= uVar26) {
         if (ComCharacterLimits::ms_isGameDataValid != false) {
                     /* WARNING: Subroutine does not return */
@@ -3398,18 +3415,18 @@ LAB_1425f0995:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      pCVar33 = (CgGlobalsSP *)CG_GetLocalClientGlobals(local_19b8->m_localClientNum);
-      if (pCVar33 == (CgGlobalsSP *)0x0) {
+      pCVar32 = (CgGlobalsSP *)CG_GetLocalClientGlobals(local_19b8->m_localClientNum);
+      if (pCVar32 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                            ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      cVar18 = (**(code **)(*(longlong *)pCVar33 + 0x50))(pCVar33);
+      cVar18 = (**(code **)(*(longlong *)pCVar32 + 0x50))(pCVar32);
       if (cVar18 == '\0') {
-        pcVar34 = CgGlobalsSP::GetCharacterInfo(pCVar33,(int)sVar51);
+        pcVar33 = CgGlobalsSP::GetCharacterInfo(pCVar32,(int)sVar48);
       }
       else {
-        if (*(uint *)(pCVar33->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+        if (*(uint *)(pCVar32->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
             uVar26) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
@@ -3419,54 +3436,54 @@ LAB_1425f0995:
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar34 = (characterInfo_t *)
-                  (lVar47 * 0x39c8 +
+        pcVar33 = (characterInfo_t *)
+                  (lVar44 * 0x39c8 +
                   *(longlong *)
-                   (pCVar33->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+                   (pCVar32->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
       pcVar14 = local_1990;
-      if (pcVar34 == (characterInfo_t *)0x0) {
+      if (pcVar33 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                            ,0x86e,ASSERT_TYPE_ASSERT,"(entityCharacterInfo)","%s");
       }
-      if (local_1990 == pcVar34) {
+      if (local_1990 == pcVar33) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                            ,0x86f,ASSERT_TYPE_ASSERT,"(myCharacterInfo != entityCharacterInfo)","%s"
                           );
       }
-      bVar16 = CG_GameInterface_PlayerNameplates_CheckPlayerLast(pcVar34);
-      fVar65 = local_1a5c;
-      if ((bVar16) && (local_4d8[lVar47] == '\0')) {
-        psVar53 = local_2d8 + uVar48;
+      bVar16 = CG_GameInterface_PlayerNameplates_CheckPlayerLast(pcVar33);
+      fVar61 = local_1a5c;
+      if ((bVar16) && (local_4d8[lVar44] == '\0')) {
+        psVar50 = local_2d8 + uVar45;
         while( true ) {
           if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
           }
-          if ((int)(ComCharacterLimits::ms_gameData.m_characterCount - 1) <= (int)uVar48) break;
-          *psVar53 = psVar53[1];
-          uVar48 = (ulonglong)((int)uVar48 + 1);
-          psVar53 = psVar53 + 1;
+          if ((int)(ComCharacterLimits::ms_gameData.m_characterCount - 1) <= (int)uVar45) break;
+          *psVar50 = psVar50[1];
+          uVar45 = (ulonglong)((int)uVar45 + 1);
+          psVar50 = psVar50 + 1;
         }
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        local_2d8[(int)(ComCharacterLimits::ms_gameData.m_characterCount - 1)] = sVar51;
+        local_2d8[(int)(ComCharacterLimits::ms_gameData.m_characterCount - 1)] = sVar48;
         local_1a6a = local_1a6a + -1;
-        local_4d8[sVar51] = '\x01';
+        local_4d8[sVar48] = '\x01';
 LAB_1425f1342:
         local_1a6a = local_1a6a + 1;
-        LVar61 = local_1a84;
+        LVar58 = local_1a84;
       }
       else {
-        iVar40._0_1_ = pcVar34->team;
-        iVar40._1_1_ = pcVar34->field_0xd;
-        iVar40._2_2_ = pcVar34->_padding_;
+        iVar37._0_1_ = pcVar33->team;
+        iVar37._1_1_ = pcVar33->field_0xd;
+        iVar37._2_2_ = pcVar33->_padding_;
         iVar4._0_1_ = pcVar14->team;
         iVar4._1_1_ = pcVar14->field_0xd;
         iVar4._2_2_ = pcVar14->_padding_;
@@ -3475,23 +3492,23 @@ LAB_1425f1342:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa3,
                              ASSERT_TYPE_ASSERT,"(playerState)","%s");
         }
-        if (pcVar54 == (centity_t *)0xfffffffffffffe70) {
+        if (pcVar51 == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa4,
                              ASSERT_TYPE_ASSERT,"(otherEntityState)","%s");
         }
-        if ((iVar4 == 0) || (iVar4 != iVar40)) {
-          bVar45 = 0;
+        if ((iVar4 == 0) || (iVar4 != iVar37)) {
+          bVar42 = 0;
           if (bVar15 != false) goto LAB_1425f1342;
         }
         else {
-          bVar45 = 1;
+          bVar42 = 1;
         }
-        local_1a08 = local_1a78->playerEntities + lVar47;
+        local_1a08 = local_1a78->playerEntities + lVar44;
         this = &local_1a08->traceState;
-        if (local_3d8[lVar47] == '\0') {
+        if (local_3d8[lVar44] == '\0') {
           cVar18 = local_1a68;
-          if (bVar45 != 0) {
+          if (bVar42 != 0) {
             cVar18 = local_1a57;
           }
         }
@@ -3499,26 +3516,26 @@ LAB_1425f1342:
           secure_uint8_t::secureInt8_Set(this,'\x03');
           cVar18 = '\x01';
         }
-        if (((local_1a6c == '\0') && (bVar45 == 0)) &&
-           (uVar19 = secure_uint8_t::secureInt8_Get(this), fVar65 = local_1a5c, uVar19 != '\x03'))
+        if (((local_1a6c == '\0') && (bVar42 == 0)) &&
+           (uVar19 = secure_uint8_t::secureInt8_Get(this), fVar61 = local_1a5c, uVar19 != '\x03'))
         goto LAB_1425f1342;
-        vVar35 = local_1a00;
-        if (bVar45 != 0) {
-          vVar35 = local_1958;
+        vVar34 = local_1a00;
+        if (bVar42 != 0) {
+          vVar34 = local_1958;
         }
-        if ((cVar18 == '\0') && (bVar45 != 0)) {
+        if ((cVar18 == '\0') && (bVar42 != 0)) {
           bVar15 = true;
 LAB_1425f1471:
-          pcVar54 = local_1a38;
-          if ((local_19c8 == (ClientBits *)0x0) || ((bVar15 != false && (vVar35 == (vec2_t)0x0)))) {
-            auVar68 = vpcmpeqd_avx(ZEXT116(bVar45),ZEXT416(0));
-            auVar68 = vblendvps_avx(auVar77._0_16_,auVar78._0_16_,auVar68);
-            auVar6 = vpcmpeqd_avx(ZEXT116(bVar45),SUB6416(ZEXT464(0),0));
-            auVar6 = vblendvps_avx(auVar69._0_16_,auVar74._0_16_,auVar6);
-            local_1a60 = auVar68._0_4_;
+          pcVar51 = local_1a38;
+          if ((local_19c8 == (ClientBits *)0x0) || ((bVar15 != false && (vVar34 == (vec2_t)0x0)))) {
+            auVar64 = vpcmpeqd_avx(ZEXT116(bVar42),ZEXT416(0));
+            auVar64 = vblendvps_avx(auVar73._0_16_,auVar74._0_16_,auVar64);
+            auVar6 = vpcmpeqd_avx(ZEXT116(bVar42),SUB6416(ZEXT464(0),0));
+            auVar6 = vblendvps_avx(auVar65._0_16_,auVar70._0_16_,auVar6);
+            local_1a60 = auVar64._0_4_;
             bVar16 = LUIElement_PlayerNameplates_IsCharacterUnderCrosshairs
-                               (&local_19f8,(vec3_t *)local_1930,auVar73._0_4_,local_1a7d,
-                                (vec2_t *)local_1918,local_1a38,pcVar34,bVar15,local_1a60,
+                               (&local_19f8,(vec3_t *)local_1930,auVar69._0_4_,local_1a7d,
+                                (vec2_t *)local_1918,local_1a38,pcVar33,bVar15,local_1a60,
                                 auVar6._0_4_,&local_1a85);
           }
           else {
@@ -3526,10 +3543,10 @@ LAB_1425f1471:
                                ((bitarray_base<bitarray<224>_> *)local_19c8,uVar26);
             if ((bVar15 == false) ||
                (bVar20 = bitarray_base<bitarray<224>_>::testBit
-                                   ((bitarray_base<bitarray<224>_> *)vVar35,uVar26), !bVar20))
+                                   ((bitarray_base<bitarray<224>_> *)vVar34,uVar26), !bVar20))
             goto LAB_1425f14ca;
             local_1a85 = true;
-            pcVar54 = local_1a38;
+            pcVar51 = local_1a38;
           }
         }
         else {
@@ -3539,11 +3556,11 @@ LAB_1425f1471:
           bVar16 = false;
 LAB_1425f14ca:
           local_1a85 = false;
-          pcVar54 = local_1a38;
+          pcVar51 = local_1a38;
         }
-        LVar61 = local_1a84;
-        fVar65 = local_1a5c;
-        if ((((local_1a6c == '\0') && (cVar18 == '\0')) && (bVar45 == 0)) && (bVar16 == false)) {
+        LVar58 = local_1a84;
+        fVar61 = local_1a5c;
+        if ((((local_1a6c == '\0') && (cVar18 == '\0')) && (bVar42 == 0)) && (bVar16 == false)) {
           local_1a08->nameAlpha = 0.0;
           local_1a6a = local_1a6a + 1;
         }
@@ -3551,22 +3568,22 @@ LAB_1425f14ca:
           if ((bVar15 != false) && (local_1a85 == false)) goto LAB_1425f1342;
           local_1a7e = true;
           LUIElement_PlayerNameplates_GetScreenPosition
-                    (local_1a84,local_19a0,local_1a08,(int)sVar51,&local_1938,&local_1a7e);
-          CG_GetPoseOrigin(&pcVar54->pose,(vec3_t *)local_1948);
-          fVar65 = auVar80._0_4_ - (float)local_1948._0_4_;
-          fVar64 = auVar79._0_4_ - (float)local_1948._4_4_;
-          fVar71 = (float)uVar75 - (float)local_1948._8_4_;
-          puVar58 = local_1948;
-          for (lVar47 = 0xc; lVar47 != 0; lVar47 = lVar47 + -1) {
-            *puVar58 = 0;
-            puVar58 = puVar58 + 1;
+                    (local_1a84,local_19a0,local_1a08,(int)sVar48,&local_1938,&local_1a7e);
+          CG_GetPoseOrigin(&pcVar51->pose,(vec3_t *)local_1948);
+          fVar61 = auVar76._0_4_ - (float)local_1948._0_4_;
+          fVar60 = auVar75._0_4_ - (float)local_1948._4_4_;
+          fVar67 = (float)uVar71 - (float)local_1948._8_4_;
+          puVar55 = local_1948;
+          for (lVar44 = 0xc; lVar44 != 0; lVar44 = lVar44 + -1) {
+            *puVar55 = 0;
+            puVar55 = puVar55 + 1;
           }
           *(undefined2 *)(local_1838 + (longlong)local_1a48 * 0x14 + 8) = local_1a50[0]._0_2_;
           *(float *)(local_1838 + (longlong)local_1a48 * 0x14) =
-               fVar64 * fVar64 + fVar65 * fVar65 + fVar71 * fVar71;
+               fVar60 * fVar60 + fVar61 * fVar61 + fVar67 * fVar67;
           *(float *)((longlong)&uStack_182c + (longlong)local_1a48 * 0x14) = local_1938.v[0];
           *(float *)((longlong)&uStack_182c + (longlong)local_1a48 * 0x14 + 4) = local_1938.v[1];
-          if (bVar45 == 0) {
+          if (bVar42 == 0) {
             uVar26 = *(uint *)(local_1838 + (longlong)local_1a48 * 0x14 + 4) & 0xfffffffd;
           }
           else {
@@ -3583,7 +3600,7 @@ LAB_1425f14ca:
           local_1a5c = (float)((int)local_1a5c + 1);
           local_1a48 = (CgSnapshotMP *)((longlong)&local_1a48->_padding_ + 1);
           local_1a6a = local_1a6a + 1;
-          fVar65 = local_1a5c;
+          fVar61 = local_1a5c;
         }
       }
     }
@@ -3595,34 +3612,34 @@ LAB_1425f14ca:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_playerNameplateOverlapCullingEnabled);
   uVar26 = 0x7fffffff;
-  if ((pdVar56->current).enabled != false) {
+  if ((pdVar53->current).enabled != false) {
     std::_Sort_unchecked<EntityNameplate_*,std::less<void>_>
               ((EntityNameplate *)local_1838,
-               (EntityNameplate *)(local_1838 + (longlong)(int)fVar65 * 0x14),
-               ((longlong)(int)fVar65 * 0x14) / 0x14,local_1a54);
+               (EntityNameplate *)(local_1838 + (longlong)(int)fVar61 * 0x14),
+               ((longlong)(int)fVar61 * 0x14) / 0x14,local_1a54);
     bVar15 = MLG_IsCoDCasterEnabled();
-    if (((!bVar15) || (bVar15 = MLG_IsLocalPlayerMLGSpectator(LVar61), !bVar15)) &&
-       (iVar25 = (int)fVar65 + -1, 0 < iVar25)) {
-      puVar50 = (uint *)(local_1838 + (longlong)iVar25 * 0x14 + 4);
+    if (((!bVar15) || (bVar15 = MLG_IsLocalPlayerMLGSpectator(LVar58), !bVar15)) &&
+       (iVar25 = (int)fVar61 + -1, 0 < iVar25)) {
+      puVar47 = (uint *)(local_1838 + (longlong)iVar25 * 0x14 + 4);
       local_1930._0_8_ = (longlong)iVar25;
       do {
-        lVar47 = local_1930._0_8_ + -1;
+        lVar44 = local_1930._0_8_ + -1;
         bVar15 = 0 < (longlong)local_1930._0_8_;
-        puVar7 = puVar50;
-        local_1930._0_8_ = lVar47;
+        puVar7 = puVar47;
+        local_1930._0_8_ = lVar44;
         if (bVar15) {
           do {
-            puVar55 = puVar7 + -5;
-            uVar52 = *puVar50;
-            if ((uVar52 >> 1 & 1) == 0) {
-              if ((*puVar55 >> 1 & 1) != 0) goto LAB_1425f17fb;
+            puVar52 = puVar7 + -5;
+            uVar49 = *puVar47;
+            if ((uVar49 >> 1 & 1) == 0) {
+              if ((*puVar52 >> 1 & 1) != 0) goto LAB_1425f17fb;
             }
-            else if ((*puVar55 >> 1 & 1) == 0) {
+            else if ((*puVar52 >> 1 & 1) == 0) {
 LAB_1425f17fb:
-              auVar73._0_4_ = LUI_Render_GetCurrentUnitScale();
-              pdVar56 = DCONST_DVARFLT_cg_playerNameplatesChevronHeight;
-              auVar73._4_60_ = extraout_var;
-              auVar73 = ZEXT1664(auVar73._0_16_);
+              auVar69._0_4_ = LUI_Render_GetCurrentUnitScale();
+              pdVar53 = DCONST_DVARFLT_cg_playerNameplatesChevronHeight;
+              auVar69._4_60_ = extraout_var;
+              auVar69 = ZEXT1664(auVar69._0_16_);
               if (DCONST_DVARFLT_cg_playerNameplatesChevronHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3631,7 +3648,7 @@ LAB_1425f17fb:
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesChevronHeight);
               pdVar8 = DCONST_DVARFLT_cg_playerNameplatesNameFontHeight;
-              auVar69 = ZEXT464((pdVar56->current).unsignedInt);
+              auVar65 = ZEXT464((pdVar53->current).unsignedInt);
               if (DCONST_DVARFLT_cg_playerNameplatesNameFontHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3639,9 +3656,9 @@ LAB_1425f17fb:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplatesNameFontHeight);
-              pdVar56 = DCONST_DVARFLT_cg_playerNameplateOverlapCullingWidth;
-              auVar68 = vmaxss_avx(ZEXT416((pdVar8->current).unsignedInt),auVar69._0_16_);
-              auVar69 = ZEXT464((uint)(auVar68._0_4_ * auVar73._0_4_));
+              pdVar53 = DCONST_DVARFLT_cg_playerNameplateOverlapCullingWidth;
+              auVar64 = vmaxss_avx(ZEXT416((pdVar8->current).unsignedInt),auVar65._0_16_);
+              auVar65 = ZEXT464((uint)(auVar64._0_4_ * auVar69._0_4_));
               if (DCONST_DVARFLT_cg_playerNameplateOverlapCullingWidth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3649,31 +3666,31 @@ LAB_1425f17fb:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_playerNameplateOverlapCullingWidth);
-              if (((float)((uint)((float)puVar50[2] - (float)puVar7[-3]) & uVar26) <
-                   auVar73._0_4_ * (pdVar56->current).value) &&
-                 ((float)((uint)((float)puVar50[3] - (float)puVar7[-2]) & uVar26) < auVar69._0_4_))
+              if (((float)((uint)((float)puVar47[2] - (float)puVar7[-3]) & uVar26) <
+                   auVar69._0_4_ * (pdVar53->current).value) &&
+                 ((float)((uint)((float)puVar47[3] - (float)puVar7[-2]) & uVar26) < auVar65._0_4_))
               {
-                if ((uVar52 >> 1 & 1) == 0) {
-                  *puVar55 = *puVar55 | 4;
+                if ((uVar49 >> 1 & 1) == 0) {
+                  *puVar52 = *puVar52 | 4;
                 }
                 else {
-                  *puVar50 = *puVar50 | 4;
+                  *puVar47 = *puVar47 | 4;
                 }
               }
             }
-            lVar47 = lVar47 + -1;
-            puVar7 = puVar55;
-          } while (-1 < lVar47);
+            lVar44 = lVar44 + -1;
+            puVar7 = puVar52;
+          } while (-1 < lVar44);
         }
-        puVar50 = puVar50 + -5;
-        pCVar38 = local_1a48;
-        LVar61 = local_1a84;
+        puVar47 = puVar47 + -5;
+        pCVar36 = local_1a48;
+        LVar58 = local_1a84;
       } while (0 < (longlong)local_1930._0_8_);
     }
   }
   if (local_1a6c != '\0') {
     this_00 = CgMLGSpectator::GetCameraManager((CgMLGSpectator *)local_1a40->_padding_);
-    CVar21 = CgMLGCameraManager::GetMLGCameraType(this_00,LVar61);
+    CVar21 = CgMLGCameraManager::GetMLGCameraType(this_00,LVar58);
     if (CVar21 == AERIAL) {
       local_1a7f = true;
       goto LAB_1425f19b1;
@@ -3682,13 +3699,13 @@ LAB_1425f17fb:
   local_1a7f = false;
 LAB_1425f19b1:
   pPVar27 = local_1a78;
-  if (0 < (longlong)pCVar38) {
+  if (0 < (longlong)pCVar36) {
     local_1930._0_8_ = 0;
-    fVar72 = 1.0000001e-06;
+    fVar68 = 1.0000001e-06;
     do {
       pCVar12 = local_19b8;
-      fVar65 = 0.5;
-      sVar51 = *(short *)(local_1838 + local_1930._0_8_ * 0x14 + 8);
+      fVar61 = 0.5;
+      sVar48 = *(short *)(local_1838 + local_1930._0_8_ * 0x14 + 8);
       uVar26 = *(uint *)(local_1838 + local_1930._0_8_ * 0x14 + 4);
       local_1a64 = CONCAT31((uint3)(uVar26 >> 9),(char)(uVar26 >> 1)) & 0xffffff01;
       local_1a86 = SUB41(local_1a64,0);
@@ -3699,14 +3716,14 @@ LAB_1425f19b1:
       else {
         local_1a80 = false;
       }
-      bVar45 = 0;
+      bVar42 = 0;
       if (local_1a80 == false) {
-        bVar45 = (byte)(uVar26 >> 2) & 1;
+        bVar42 = (byte)(uVar26 >> 2) & 1;
       }
-      local_1a6a = sVar51;
-      if (((bVar45 == 0) && (sVar51 != 0x7ff)) && ((local_1a55 == false || (local_1a86 != false))))
+      local_1a6a = sVar48;
+      if (((bVar42 == 0) && (sVar48 != 0x7ff)) && ((local_1a55 == false || (local_1a86 != false))))
       {
-        local_1a00 = (vec2_t)((longlong)sVar51 * 0x58);
+        local_1a00 = (vec2_t)((longlong)sVar48 * 0x58);
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -3714,7 +3731,7 @@ LAB_1425f19b1:
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= LVar61) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= LVar58) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -3722,31 +3739,31 @@ LAB_1425f19b1:
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)LVar61] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)LVar58] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < (uint)(int)sVar51) {
+        if (0x7ff < (uint)(int)sVar48) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        local_1a38 = CgEntitySystem::ms_entitySystemArray[(int)LVar61]->m_entities + sVar51;
-        bVar45 = local_1838[local_1930._0_8_ * 0x14 + 4];
+        local_1a38 = CgEntitySystem::ms_entitySystemArray[(int)LVar58]->m_entities + sVar48;
+        bVar42 = local_1838[local_1930._0_8_ * 0x14 + 4];
         local_1a70 = *(float *)(local_1838 + local_1930._0_8_ * 0x14);
-        auVar73 = ZEXT464((uint)local_1a70);
+        auVar69 = ZEXT464((uint)local_1a70);
         local_1958 = *(vec2_t *)((longlong)&uStack_182c + local_1930._0_8_ * 0x14);
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(int)sVar51) {
+        if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(int)sVar48) {
           if (ComCharacterLimits::ms_isGameDataValid != false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
@@ -3760,19 +3777,19 @@ LAB_1425f19b1:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        pCVar33 = (CgGlobalsSP *)CG_GetLocalClientGlobals(local_19b8->m_localClientNum);
-        if (pCVar33 == (CgGlobalsSP *)0x0) {
+        pCVar32 = (CgGlobalsSP *)CG_GetLocalClientGlobals(local_19b8->m_localClientNum);
+        if (pCVar32 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                              ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        cVar18 = (**(code **)(*(longlong *)pCVar33 + 0x50))(pCVar33);
+        cVar18 = (**(code **)(*(longlong *)pCVar32 + 0x50))(pCVar32);
         if (cVar18 == '\0') {
-          vVar35 = (vec2_t)CgGlobalsSP::GetCharacterInfo(pCVar33,(int)sVar51);
+          vVar34 = (vec2_t)CgGlobalsSP::GetCharacterInfo(pCVar32,(int)sVar48);
         }
         else {
-          if (*(uint *)(pCVar33->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-              (uint)(int)sVar51) {
+          if (*(uint *)(pCVar32->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+              (uint)(int)sVar48) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                ,0x13,ASSERT_TYPE_ASSERT,
@@ -3781,30 +3798,30 @@ LAB_1425f19b1:
                                "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                               );
           }
-          vVar35 = (vec2_t)((longlong)sVar51 * 0x39c8 +
+          vVar34 = (vec2_t)((longlong)sVar48 * 0x39c8 +
                            *(longlong *)
-                            (pCVar33->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc))
+                            (pCVar32->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc))
           ;
         }
-        local_1918._0_8_ = vVar35;
-        if (vVar35 == (vec2_t)0x0) {
+        local_1918._0_8_ = vVar34;
+        if (vVar34 == (vec2_t)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                              ,0x929,ASSERT_TYPE_ASSERT,"(entityCharacterInfo)","%s");
         }
-        auVar68 = auVar81._0_16_;
-        auVar74 = ZEXT1664(auVar68);
-        local_1a5c = auVar81._0_4_;
-        auVar69 = ZEXT1664(auVar68);
-        auVar77 = ZEXT1664(auVar68);
+        auVar64 = auVar77._0_16_;
+        auVar70 = ZEXT1664(auVar64);
+        local_1a5c = auVar77._0_4_;
+        auVar65 = ZEXT1664(auVar64);
+        auVar73 = ZEXT1664(auVar64);
         uVar26 = 0;
         local_19c8 = (ClientBits *)CONCAT44(local_19c8._4_4_,0xffffffff);
         local_1a50[0] = 1.0;
         local_1a30 = local_1a5c;
         local_1a2c = local_1a5c;
         local_1938.v[0] = local_1a5c;
-        if (((sVar51 < cls.maxClients) && (*(int *)((longlong)vVar35 + 4) != 0)) &&
-           (iVar25 = Party_ClientIsInMyParty((int)sVar51), iVar25 != 0)) {
+        if (((sVar48 < cls.maxClients) && (*(int *)((longlong)vVar34 + 4) != 0)) &&
+           (iVar25 = Party_ClientIsInMyParty((int)sVar48), iVar25 != 0)) {
           bVar15 = true;
         }
         else {
@@ -3831,16 +3848,16 @@ LAB_1425f19b1:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                ,0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
           }
-          lVar47 = (**(code **)(pCVar12->_padding_ + 0xd0))(pCVar12,(int)local_1a6a);
-          if (lVar47 == 0) {
+          lVar44 = (**(code **)(pCVar12->_padding_ + 0xd0))(pCVar12,(int)local_1a6a);
+          if (lVar44 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                                ,0x941,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
           }
           local_19c8 = (ClientBits *)
-                       (CONCAT44(local_19c8._4_4_,*(undefined4 *)(lVar47 + 0x78)) &
+                       (CONCAT44(local_19c8._4_4_,*(undefined4 *)(lVar44 + 0x78)) &
                        0xffffffff00000007);
-          bVar16 = *(int *)(local_1988 + 0xa0) == *(int *)(lVar47 + 0xa0);
+          bVar16 = *(int *)(local_1988 + 0xa0) == *(int *)(lVar44 + 0xa0);
         }
         else {
           bVar16 = false;
@@ -3870,13 +3887,13 @@ LAB_1425f19b1:
         }
         pCVar5 = (CgCompassSystemMP *)CgCompassSystem::ms_compassSystemArray[(int)local_1a84];
         if (local_1a6c != '\0') {
-          if (*(int *)((longlong)vVar35 + 0xc) == 2) {
+          if (*(int *)((longlong)vVar34 + 0xc) == 2) {
             CgCompassSystemMP::GetFriendlyCompassLightColor(pCVar5,(vec4_t *)local_1968,local_1a40);
-            uVar52 = local_1a64;
+            uVar49 = local_1a64;
           }
           else {
             CgCompassSystemMP::GetEnemyCompassLightColor(pCVar5,(vec4_t *)local_1968,local_1a40);
-            uVar52 = local_1a64;
+            uVar49 = local_1a64;
           }
           goto LAB_1425f256d;
         }
@@ -3893,12 +3910,12 @@ LAB_1425f19b1:
           bVar20 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
                    ::TestFlagInternal((void *)((longlong)&local_1a40->_padding_ + 4),ACTIVE,0x21);
           pdVar8 = DVARBOOL_lui_ui_colorblind_swap_enabled;
-          pdVar56 = DCONST_DVARVEC4_cg_playerNameplatesDeuteranopiaEnemyColor;
+          pdVar53 = DCONST_DVARVEC4_cg_playerNameplatesDeuteranopiaEnemyColor;
           if (bVar20) goto LAB_1425f2361;
-          if (*(int *)((longlong)vVar35 + 0xc) == 2) {
+          if (*(int *)((longlong)vVar34 + 0xc) == 2) {
             if ((bVar15) || ((local_1a85 != false && (bVar16)))) {
               CgCompassSystemMP::GetPartyCompassColor(pCVar5,(vec4_t *)local_1968,pCVar28);
-              uVar52 = local_1a64;
+              uVar49 = local_1a64;
             }
             else {
               if (DVARBOOL_lui_ui_colorblind_swap_enabled == (dvar_t *)0x0) {
@@ -3909,23 +3926,23 @@ LAB_1425f19b1:
               }
               Dvar_CheckFrontendServerThread(DVARBOOL_lui_ui_colorblind_swap_enabled);
               if ((pdVar8->current).enabled == false) {
-                pdVar56 = DCONST_DVARVEC4_cg_playerNameplatesFriendlyColor;
+                pdVar53 = DCONST_DVARVEC4_cg_playerNameplatesFriendlyColor;
                 if (uVar19 == '\x02') {
-                  pdVar56 = DCONST_DVARVEC4_cg_playerNameplatesDeuteranopiaFriendlyColor;
+                  pdVar53 = DCONST_DVARVEC4_cg_playerNameplatesDeuteranopiaFriendlyColor;
                 }
-                if (pdVar56 == (dvar_t *)0x0) {
+                if (pdVar53 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5
                                      ,ASSERT_TYPE_ASSERT,"(dvar)",
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
-                Dvar_CheckFrontendServerThread(pdVar56);
-                local_1968 = *(undefined1 (*) [16])&pdVar56->current;
-                uVar52 = local_1a64;
+                Dvar_CheckFrontendServerThread(pdVar53);
+                local_1968 = *(undefined1 (*) [16])&pdVar53->current;
+                uVar49 = local_1a64;
               }
               else {
                 CgCompassSystemMP::GetFriendlyCompassColor(pCVar5,(vec4_t *)local_1968,local_1a40);
-                uVar52 = local_1a64;
+                uVar49 = local_1a64;
               }
             }
             goto LAB_1425f256d;
@@ -3939,7 +3956,7 @@ LAB_1425f19b1:
             }
             Dvar_CheckFrontendServerThread
                       (DCONST_DVARVEC4_cg_playerNameplatesDeuteranopiaEnemyColor);
-            uVar52 = local_1a64;
+            uVar49 = local_1a64;
           }
           else {
             if (DVARBOOL_lui_ui_colorblind_swap_enabled == (dvar_t *)0x0) {
@@ -3949,10 +3966,10 @@ LAB_1425f19b1:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARBOOL_lui_ui_colorblind_swap_enabled);
-            pdVar56 = DCONST_DVARVEC4_cg_playerNameplatesEnemyColor;
+            pdVar53 = DCONST_DVARVEC4_cg_playerNameplatesEnemyColor;
             if ((pdVar8->current).enabled != false) {
               CgCompassSystemMP::GetEnemyCompassColor(pCVar5,(vec4_t *)local_1968,local_1a40);
-              uVar52 = local_1a64;
+              uVar49 = local_1a64;
               goto LAB_1425f256d;
             }
             if (DCONST_DVARVEC4_cg_playerNameplatesEnemyColor == (dvar_t *)0x0) {
@@ -3962,17 +3979,17 @@ LAB_1425f19b1:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARVEC4_cg_playerNameplatesEnemyColor);
-            uVar52 = local_1a64;
+            uVar49 = local_1a64;
           }
 LAB_1425f252f:
-          local_1968 = *(undefined1 (*) [16])&pdVar56->current;
+          local_1968 = *(undefined1 (*) [16])&pdVar53->current;
         }
         else {
 LAB_1425f2361:
-          uVar52 = local_1a64;
+          uVar49 = local_1a64;
           pdVar8 = DVARBOOL_lui_ui_colorblind_swap_enabled;
           if ((char)local_1a64 == '\0') {
-            pdVar56 = DCONST_DVARVEC4_cg_playerNameplatesDeuteranopiaEnemyColor;
+            pdVar53 = DCONST_DVARVEC4_cg_playerNameplatesDeuteranopiaEnemyColor;
             if (uVar19 != '\x02') {
               if (DVARBOOL_lui_ui_colorblind_swap_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3981,19 +3998,19 @@ LAB_1425f2361:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DVARBOOL_lui_ui_colorblind_swap_enabled);
-              pdVar56 = DCONST_DVARVEC4_cg_playerNameplatesEnemyColor;
+              pdVar53 = DCONST_DVARVEC4_cg_playerNameplatesEnemyColor;
               if ((pdVar8->current).enabled != false) {
                 CgCompassSystemMP::GetEnemyCompassColor(pCVar5,(vec4_t *)local_1968,local_1a40);
                 goto LAB_1425f256d;
               }
             }
-            if (pdVar56 == (dvar_t *)0x0) {
+            if (pdVar53 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
                                  ASSERT_TYPE_ASSERT,"(dvar)",
                                  "%s\n\tDvar %s accessed after deregistration");
             }
-            Dvar_CheckFrontendServerThread(pdVar56);
+            Dvar_CheckFrontendServerThread(pdVar53);
             goto LAB_1425f252f;
           }
           if (local_1a78->gameMode == NAMEPLATE_MODE_BR) {
@@ -4028,9 +4045,9 @@ LAB_1425f256d:
         uStack_19d8 = 0;
         uStack_19d4 = 0;
         iStack_19d0 = 0;
-        if ((char)uVar52 == '\0') {
-          uVar67 = 0x1c0000001a;
-          uVar70 = 0x260000001b;
+        if ((char)uVar49 == '\0') {
+          uVar63 = 0x1c0000001a;
+          uVar66 = 0x260000001b;
           NStack_188c = ENEMY_CHEVRON_DRAW_THROUGH_WALL_DIST;
           NStack_1890 = NONE;
           NStack_1888 = ENEMY_IN_FOCUS_MAX_DIST;
@@ -4038,79 +4055,79 @@ LAB_1425f2604:
         }
         else {
           if ((local_1a85 != false) && (bVar16)) {
-            uVar67 = 0x90000000a;
-            uVar70 = 0x40000000b;
+            uVar63 = 0x90000000a;
+            uVar66 = 0x40000000b;
             NStack_188c = SQUAD_CHEVRON_DRAW_THROUGH_WALLS_DIST;
             NStack_1890 = SQUAD_PERK_DRAW_THROUGH_WALLS_DIST;
             NStack_1888 = SQUAD_IN_FOCUS_MAX_DIST;
             goto LAB_1425f2604;
           }
-          uVar67 = 0x600000007;
-          uVar70 = 0x100000008;
+          uVar63 = 0x600000007;
+          uVar66 = 0x100000008;
           NStack_1890 = FRIEND_PERK_DRAW_THROUGH_WALLS_DIST;
           NStack_188c = FRIEND_CHEVRON_DRAW_THROUGH_WALLS_DIST;
           NStack_1888 = FRIEND_IN_FOCUS_MAX_DIST;
         }
-        NVar43 = NStack_188c;
-        local_18a0[0] = (NameplateSetting)uVar67;
-        local_18a0[1] = (NameplateSetting)((ulonglong)uVar67 >> 0x20);
-        local_18a0[2] = (NameplateSetting)uVar70;
-        local_18a0[3] = (NameplateSetting)((ulonglong)uVar70 >> 0x20);
-        uVar52 = 0;
-        pNVar49 = local_18a0;
-        auVar78 = ZEXT1264(ZEXT812(0));
-        pPVar41 = local_1a78;
+        NVar40 = NStack_188c;
+        local_18a0[0] = (NameplateSetting)uVar63;
+        local_18a0[1] = (NameplateSetting)((ulonglong)uVar63 >> 0x20);
+        local_18a0[2] = (NameplateSetting)uVar66;
+        local_18a0[3] = (NameplateSetting)((ulonglong)uVar66 >> 0x20);
+        uVar49 = 0;
+        pNVar46 = local_18a0;
+        auVar74 = ZEXT1264(ZEXT812(0));
+        pPVar38 = local_1a78;
         do {
-          if (*pNVar49 == NONE) {
+          if (*pNVar46 == NONE) {
 LAB_1425f2677:
-            uVar26 = uVar26 & ~(1 << (uVar52 & 0x1f));
+            uVar26 = uVar26 & ~(1 << (uVar49 & 0x1f));
           }
           else {
-            fVar64 = pPVar41->nameplateSettings[(int)*pNVar49];
-            auVar79 = ZEXT464((uint)fVar64);
-            if (auVar78._0_4_ <= fVar64) {
+            fVar60 = pPVar38->nameplateSettings[(int)*pNVar46];
+            auVar75 = ZEXT464((uint)fVar60);
+            if (auVar74._0_4_ <= fVar60) {
               if ((bVar15 != false) && ((char)uVar9 == '\0')) {
-                fVar64 = Dvar_GetFloat_Internal_DebugName
+                fVar60 = Dvar_GetFloat_Internal_DebugName
                                    (DVARFLT_perk_marksmanNameDistanceScale,
                                     "perk_marksmanNameDistanceScale");
-                fVar64 = fVar64 * auVar79._0_4_;
-                pPVar41 = local_1a78;
+                fVar60 = fVar60 * auVar75._0_4_;
+                pPVar38 = local_1a78;
               }
-              if (fVar64 * fVar64 < auVar73._0_4_) goto LAB_1425f2677;
+              if (fVar60 * fVar60 < auVar69._0_4_) goto LAB_1425f2677;
             }
-            uVar26 = uVar26 | 1 << (uVar52 & 0x1f);
+            uVar26 = uVar26 | 1 << (uVar49 & 0x1f);
           }
           pPVar27 = local_1a78;
-          uVar52 = uVar52 + 1;
-          pNVar49 = pNVar49 + 1;
-        } while ((int)uVar52 < 7);
+          uVar49 = uVar49 + 1;
+          pNVar46 = pNVar46 + 1;
+        } while ((int)uVar49 < 7);
         local_1a08 = (PlayerEntityData *)CONCAT44(local_1a08._4_4_,uVar26);
         cVar18 = (char)local_1a64;
         if (cVar18 == '\0') {
-          uVar67 = 0x1d0000001e;
-          uVar70 = 0x1f00000020;
+          uVar63 = 0x1d0000001e;
+          uVar66 = 0x1f00000020;
           iStack_19d0 = -1;
         }
         else if ((local_1a85 == false) || (!bVar16)) {
-          uVar67 = 0x1000000011;
-          uVar70 = 0x1200000013;
+          uVar63 = 0x1000000011;
+          uVar66 = 0x1200000013;
           iStack_19d0 = 0x23;
         }
         else {
-          uVar67 = 0x1400000015;
-          uVar70 = 0x1600000017;
+          uVar63 = 0x1400000015;
+          uVar66 = 0x1600000017;
           iStack_19d0 = 0x24;
         }
-        local_19e0 = (NameplateSetting)uVar67;
-        uStack_19dc = (undefined4)((ulonglong)uVar67 >> 0x20);
-        uStack_19d8 = (undefined4)uVar70;
-        uStack_19d4 = (undefined4)((ulonglong)uVar70 >> 0x20);
-        auVar78._0_4_ = ComputeNameplateScaleByDistance(local_1a78,&local_19e0,&local_1a70);
-        auVar78._4_60_ = extraout_var_00;
-        auVar73 = ZEXT1664(auVar78._0_16_);
+        local_19e0 = (NameplateSetting)uVar63;
+        uStack_19dc = (undefined4)((ulonglong)uVar63 >> 0x20);
+        uStack_19d8 = (undefined4)uVar66;
+        uStack_19d4 = (undefined4)((ulonglong)uVar66 >> 0x20);
+        auVar74._0_4_ = ComputeNameplateScaleByDistance(local_1a78,&local_19e0,&local_1a70);
+        auVar74._4_60_ = extraout_var_00;
+        auVar69 = ZEXT1664(auVar74._0_16_);
         if ((char)local_1a40->_padding_ == '\0') {
 LAB_1425f273d:
-          if (((cVar18 == '\0') || ((bVar45 & 1) == 0)) || (local_1a7e = true, (uVar26 & 6) == 0)) {
+          if (((cVar18 == '\0') || ((bVar42 & 1) == 0)) || (local_1a7e = true, (uVar26 & 6) == 0)) {
             local_1a7e = false;
           }
           pbVar1 = (undefined1 *)((longlong)local_1a00 + 0xa70) + (longlong)pPVar27;
@@ -4121,43 +4138,43 @@ LAB_1425f273d:
           }
           uVar26 = (uint)pbVar1 ^ *(uint *)(pbVar1 + 4);
           local_1a60 = (float)((uVar26 + 2) * uVar26);
-          bVar60 = (byte)((uint)local_1a60 >> 8) ^ SUB41(local_1a60,0) ^ *pbVar1;
+          bVar57 = (byte)((uint)local_1a60 >> 8) ^ SUB41(local_1a60,0) ^ *pbVar1;
           if (pbVar1[0xc] == 0) {
-            local_1a7d = (bool)bVar60;
+            local_1a7d = (bool)bVar57;
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\anticheat\\security_obfuscation_integer.h"
                                ,0x1ce,ASSERT_TYPE_ASSERT,"(initialized)","%s");
           }
           uVar26 = (uint)pbVar1 ^ *(uint *)(pbVar1 + 4);
           iVar25 = (uVar26 + 2) * uVar26;
-          bVar46 = (byte)((uint)iVar25 >> 8) ^ (byte)iVar25;
-          fVar64 = (float)(uint)CONCAT21((short)((uint)iVar25 >> 0x10),bVar46);
-          bVar63 = *pbVar1;
-          local_1a50[0] = (float)CONCAT31(local_1a50[0]._1_3_,bVar46 ^ bVar63);
-          local_1a7d = (bool)bVar63;
-          local_1a60 = fVar64;
-          if ((((bVar45 & 1) != 0) && ((char)local_1a64 == '\0')) &&
-             ((bVar60 == 3 && (bVar46 != bVar63)))) {
+          bVar43 = (byte)((uint)iVar25 >> 8) ^ (byte)iVar25;
+          fVar60 = (float)(uint)CONCAT21((short)((uint)iVar25 >> 0x10),bVar43);
+          bVar59 = *pbVar1;
+          local_1a50[0] = (float)CONCAT31(local_1a50[0]._1_3_,bVar43 ^ bVar59);
+          local_1a7d = (bool)bVar59;
+          local_1a60 = fVar60;
+          if ((((bVar42 & 1) != 0) && ((char)local_1a64 == '\0')) &&
+             ((bVar57 == 3 && (bVar43 != bVar59)))) {
             pPVar27->enemyVisibleTime = *(int *)((longlong)&local_1a40->_padding_ + 4);
             LUI_Model_SetBool(local_19ba,true);
           }
-          auVar68 = vmaxss_avx(ZEXT416((uint)((float)pPVar27->deltaTime * 0.008)),
+          auVar64 = vmaxss_avx(ZEXT416((uint)((float)pPVar27->deltaTime * 0.008)),
                                ZEXT416(0x3dcccccd));
-          auVar78 = ZEXT464(0x3f800000);
-          auVar68 = vminss_avx(auVar68,auVar78._0_16_);
-          auVar79 = ZEXT1664(auVar68);
+          auVar74 = ZEXT464(0x3f800000);
+          auVar64 = vminss_avx(auVar64,auVar74._0_16_);
+          auVar75 = ZEXT1664(auVar64);
           bVar15 = false;
-          sVar51 = CG_GameInterface_PlayerNameplates_RenderOtherPlayerInstead
+          sVar48 = CG_GameInterface_PlayerNameplates_RenderOtherPlayerInstead
                              ((characterInfo_t *)local_1918._0_8_,local_1a38);
-          fVar66 = auVar81._0_4_;
-          fVar71 = auVar77._0_4_;
-          uVar75 = auVar74._0_4_;
+          fVar62 = auVar77._0_4_;
+          fVar67 = auVar73._0_4_;
+          uVar71 = auVar70._0_4_;
           if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
           }
-          bVar20 = (int)sVar51 < (int)ComCharacterLimits::ms_gameData.m_characterCount;
+          bVar20 = (int)sVar48 < (int)ComCharacterLimits::ms_gameData.m_characterCount;
           local_19bc = (local_1a38->nextState).eType;
           if (local_19bc == ET_PLAYER) {
             bVar15 = false;
@@ -4181,28 +4198,28 @@ LAB_1425f273d:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                    ,0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
               }
-              pcVar36 = (clientInfo_t *)
-                        (**(code **)(local_19b8->_padding_ + 0xd0))(local_19b8,(int)local_1a6a);
+              clientInfo = (clientInfo_t *)
+                           (**(code **)(local_19b8->_padding_ + 0xd0))(local_19b8,(int)local_1a6a);
               pPVar27 = local_1a78;
-              bVar45 = local_1a7d;
-              if (pcVar36 == (clientInfo_t *)0x0) {
+              bVar42 = local_1a7d;
+              if (clientInfo == (clientInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                                    ,0x9e1,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
               }
-              auVar81 = ZEXT1664(auVar73._0_16_);
-              fVar65 = auVar73._0_4_;
-              if ((((bool)bVar46 == local_1a7d) && ((char)local_1a64 != '\0')) &&
+              auVar77 = ZEXT1664(auVar69._0_16_);
+              fVar61 = auVar69._0_4_;
+              if ((((bool)bVar43 == local_1a7d) && ((char)local_1a64 != '\0')) &&
                  ((local_1a85 == false || (!bVar16)))) {
-                auVar78 = ZEXT464((uint)local_1a78->nameplateSettings[0x2b]);
+                auVar74 = ZEXT464((uint)local_1a78->nameplateSettings[0x2b]);
               }
-              if ((bVar60 == 3) && (((ulonglong)local_1a08 & 2) != 0)) {
+              if ((bVar57 == 3) && (((ulonglong)local_1a08 & 2) != 0)) {
                 bVar15 = true;
               }
               else {
                 bVar15 = false;
               }
-              if (((bool)bVar46 == local_1a7d) && (((ulonglong)local_1a08 & 0x20) != 0)) {
+              if (((bool)bVar43 == local_1a7d) && (((ulonglong)local_1a08 & 0x20) != 0)) {
                 bVar22 = true;
               }
               else {
@@ -4210,33 +4227,33 @@ LAB_1425f273d:
               }
               if (local_1a7e == false) {
                 if (bVar15) {
-                  fVar71 = ComputeAlphaForNameplateElement
+                  fVar67 = ComputeAlphaForNameplateElement
                                      (local_1a78,local_18a0[1],&local_1a70,&local_1a87,&local_1a86,
-                                      auVar78._0_4_);
-                  fVar65 = auVar81._0_4_;
+                                      auVar74._0_4_);
+                  fVar61 = auVar77._0_4_;
                 }
                 else if (bVar22) {
-                  fVar71 = ComputeAlphaForNameplateElement
-                                     (local_1a78,NVar43,&local_1a70,&local_1a87,&local_1a86,
-                                      auVar78._0_4_);
-                  fVar65 = auVar81._0_4_;
+                  fVar67 = ComputeAlphaForNameplateElement
+                                     (local_1a78,NVar40,&local_1a70,&local_1a87,&local_1a86,
+                                      auVar74._0_4_);
+                  fVar61 = auVar77._0_4_;
                 }
                 else {
-                  fVar71 = 0.0;
+                  fVar67 = 0.0;
                 }
               }
               else {
-                auVar68 = vmaxss_avx(ZEXT416((uint)local_1a78->nameplateSettings[iStack_19d0]),
-                                     auVar73._0_16_);
-                auVar81 = ZEXT1664(auVar68);
-                fVar71 = ComputeAlphaForNameplateElement
+                auVar64 = vmaxss_avx(ZEXT416((uint)local_1a78->nameplateSettings[iStack_19d0]),
+                                     auVar69._0_16_);
+                auVar77 = ZEXT1664(auVar64);
+                fVar67 = ComputeAlphaForNameplateElement
                                    (local_1a78,NStack_1888,&local_1a70,&local_1a87,&local_1a86,1.0);
-                fVar65 = auVar81._0_4_;
+                fVar61 = auVar77._0_4_;
               }
-              LVar61 = local_1a84;
+              LVar58 = local_1a84;
               pfVar2 = (float *)((undefined1 *)((longlong)local_1a00 + 0xa8c) + (longlong)pPVar27);
-              fVar76 = 1.0 - auVar79._0_4_;
-              *pfVar2 = fVar76 * *pfVar2 + auVar79._0_4_ * fVar65;
+              fVar72 = 1.0 - auVar75._0_4_;
+              *pfVar2 = fVar72 * *pfVar2 + auVar75._0_4_ * fVar61;
               local_1a28 = LUIElement_PlayerNameplates_GetScalarScreenOffsetY
                                      (local_1a84,local_19a0,local_1a38);
               GenerateChevronVerts
@@ -4247,85 +4264,86 @@ LAB_1425f273d:
               local_1a24 = (local_1a5c - local_1a30) * 0.5 + local_1a30;
               local_1950.v[1] = local_1a24;
               bVar15 = LUIElement_PlayerNameplates_IsElementSnapping
-                                 (LVar61,&local_1a86,local_1938.v,&local_1a30,&local_1a2c,
+                                 (LVar58,&local_1a86,local_1938.v,&local_1a30,&local_1a2c,
                                   &local_1a5c);
               if (bVar15) {
-                if ((local_1a85 == false) || (NVar43 = SQUAD_CHEVRON_PIN_TO_EDGE_DIST, !bVar16)) {
-                  NVar43 = FRIEND_CHEVRON_PIN_TO_EDGE_DIST;
+                if ((local_1a85 == false) || (NVar40 = SQUAD_CHEVRON_PIN_TO_EDGE_DIST, !bVar16)) {
+                  NVar40 = FRIEND_CHEVRON_PIN_TO_EDGE_DIST;
                 }
-                fVar71 = ComputeAlphaForNameplateElement
-                                   (local_1a78,NVar43,&local_1a70,&local_1a87,&local_1a86,
-                                    auVar78._0_4_);
+                fVar67 = ComputeAlphaForNameplateElement
+                                   (local_1a78,NVar40,&local_1a70,&local_1a87,&local_1a86,
+                                    auVar74._0_4_);
               }
-              auVar81 = ZEXT464(0x3f800000);
+              auVar77 = ZEXT464(0x3f800000);
               if (local_1a80 != false) {
                 local_1a50[0] = 1.0;
                 LUIElement_PlayerNameplates_CenterFadeAlpha
                           (local_1a84,local_1a78,&local_1950,(bool)(char)local_1a64,local_1a50);
-                fVar71 = local_1a50[0];
+                fVar67 = local_1a50[0];
               }
               local_1968._12_4_ =
-                   auVar79._0_4_ * fVar71 +
-                   fVar76 * *(float *)((undefined1 *)((longlong)local_1a00 + 0xa88) +
+                   auVar75._0_4_ * fVar67 +
+                   fVar72 * *(float *)((undefined1 *)((longlong)local_1a00 + 0xa88) +
                                       (longlong)local_1a78);
               *(undefined4 *)((undefined1 *)((longlong)local_1a00 + 0xa88) + (longlong)local_1a78) =
                    local_1968._12_4_;
-              auVar68 = local_1968;
-              auVar77 = ZEXT464((uint)local_1938.v[0]);
-              auVar69 = ZEXT464((uint)local_1a30);
-              auVar78 = ZEXT464((uint)local_1a2c);
-              auVar80 = ZEXT464((uint)local_1a5c);
-              auVar74 = ZEXT1264(ZEXT812(0));
+              auVar64 = local_1968;
+              auVar73 = ZEXT464((uint)local_1938.v[0]);
+              auVar65 = ZEXT464((uint)local_1a30);
+              auVar74 = ZEXT464((uint)local_1a2c);
+              auVar76 = ZEXT464((uint)local_1a5c);
+              auVar70 = ZEXT1264(ZEXT812(0));
               if ((local_1a78->shouldDisplayChevron != false) &&
                  (*(float *)((undefined1 *)((longlong)local_1a00 + 0xa88) + (longlong)local_1a78) !=
                   0.0)) {
-                NVar42 = local_1a78->gameMode;
-                if (((((NVar42 - NAMEPLATE_MODE_BR & 0xfffffffd) == 0) ||
-                     ((NVar42 == NAMEPLATE_MODE_GW && (bVar16)))) && (0 < (int)local_19c8)) &&
+                NVar39 = local_1a78->gameMode;
+                if (((((NVar39 - NAMEPLATE_MODE_BR & 0xfffffffd) == 0) ||
+                     ((NVar39 == NAMEPLATE_MODE_GW && (bVar16)))) && (0 < (int)local_19c8)) &&
                    ((char)local_1a64 != '\0')) {
                   LUI_CoD_GameMP_GetBrColorForIndex((int)local_19c8,&local_18f8);
                   local_18f8.v[3] = (float)local_1968._12_4_;
-                  NVar42 = local_1a78->gameMode;
+                  NVar39 = local_1a78->gameMode;
                 }
                 else {
-                  local_1968._8_8_ = auVar68._8_8_;
+                  local_1968._8_8_ = auVar64._8_8_;
                   local_18f8._0_8_ = local_1968._0_8_;
                   local_18f8._8_8_ = local_1968._8_8_;
-                  local_1968 = auVar68;
+                  local_1968 = auVar64;
                 }
                 pPVar27 = local_1a78;
-                if ((NVar42 == NAMEPLATE_MODE_BR) &&
-                   (uVar26 = UnpackValue(pcVar36->game_extrainfo,6,10), (uVar26 >> 7 & 1) != 0)) {
-                  pGVar37 = pPVar27->imgMostWanted;
+                if ((NVar39 == NAMEPLATE_MODE_BR) &&
+                   (uVar26 = UnpackValue(clientInfo->game_extrainfo,6,10), (uVar26 >> 7 & 1) != 0))
+                {
+                  pGVar35 = pPVar27->imgMostWanted;
                 }
                 else {
-                  pGVar37 = (GfxImage *)0x0;
+                  pGVar35 = (GfxImage *)0x0;
                 }
                 local_1918._0_8_ = local_18f8._0_8_;
                 local_1918._8_8_ = local_18f8._8_8_;
                 pPVar27 = LUIElement_PlayerNameplates_GetData(local_19e8,local_1a10);
                 LUI_CoD_GenerateQuadVerts
-                          (auVar77._0_4_,auVar69._0_4_,auVar78._0_4_,auVar80._0_4_,&local_1878);
-                if (pGVar37 == (GfxImage *)0x0) {
+                          (auVar73._0_4_,auVar65._0_4_,auVar74._0_4_,auVar76._0_4_,&local_1878);
+                if (pGVar35 == (GfxImage *)0x0) {
                   if ((char)local_1a64 == '\0') {
-                    pGVar37 = pPVar27->imgChevronEnemy;
+                    pGVar35 = pPVar27->imgChevronEnemy;
                   }
                   else {
-                    pGVar37 = pPVar27->imgChevronFriendly;
+                    pGVar35 = pPVar27->imgChevronFriendly;
                   }
                 }
                 LUI_Render_DrawImage
-                          (local_1a84,local_19e8,local_1a10,&local_1878,auVar74._0_4_,auVar74._0_4_,
-                           auVar81._0_4_,auVar81._0_4_,(vec4_t *)local_1918,pGVar37);
-                bVar45 = local_1a7d;
-                fVar64 = local_1a60;
+                          (local_1a84,local_19e8,local_1a10,&local_1878,auVar70._0_4_,auVar70._0_4_,
+                           auVar77._0_4_,auVar77._0_4_,(vec4_t *)local_1918,pGVar35);
+                bVar42 = local_1a7d;
+                fVar60 = local_1a60;
               }
-              fVar66 = auVar80._0_4_;
-              fVar71 = auVar78._0_4_;
-              uVar75 = auVar77._0_4_;
+              fVar62 = auVar76._0_4_;
+              fVar67 = auVar74._0_4_;
+              uVar71 = auVar73._0_4_;
               if ((local_1a78->shouldDisplayRank != false) &&
                  (*(float *)((undefined1 *)((longlong)local_1a00 + 0xa88) + (longlong)local_1a78) !=
-                  auVar74._0_4_)) {
+                  auVar70._0_4_)) {
                 local_1908.v[0] = 1.0;
                 local_1908.v[1] = 1.0;
                 local_1908.v[2] = 1.0;
@@ -4333,409 +4351,410 @@ LAB_1425f273d:
                      *(float *)((undefined1 *)((longlong)local_1a00 + 0xa88) + (longlong)local_1a78)
                 ;
                 LUIElement_PlayerNameplates_DrawRankIcon
-                          (local_1a84,pcVar36,local_19e8,local_1a10,&local_1908,&local_1958,*pfVar2)
-                ;
-                fVar66 = auVar80._0_4_;
-                fVar71 = auVar78._0_4_;
-                uVar75 = auVar77._0_4_;
+                          (local_1a84,clientInfo,local_19e8,local_1a10,&local_1908,&local_1958,
+                           *pfVar2);
+                fVar62 = auVar76._0_4_;
+                fVar67 = auVar74._0_4_;
+                uVar71 = auVar73._0_4_;
               }
-              if (pcVar36->perkIconName != 0) {
-                auVar81 = ZEXT1664(auVar73._0_16_);
-                fVar65 = auVar73._0_4_;
-                if ((bVar60 == 3) && (((ulonglong)local_1a08 & 4) != 0)) {
+              if (clientInfo->perkIconName != 0) {
+                auVar77 = ZEXT1664(auVar69._0_16_);
+                fVar61 = auVar69._0_4_;
+                if ((bVar57 == 3) && (((ulonglong)local_1a08 & 4) != 0)) {
                   bVar15 = true;
                 }
                 else {
                   bVar15 = false;
                 }
-                if ((SUB41(fVar64,0) == bVar45) && (((ulonglong)local_1a08 & 0x10) != 0)) {
+                if ((SUB41(fVar60,0) == bVar42) && (((ulonglong)local_1a08 & 0x10) != 0)) {
                   bVar22 = true;
                 }
                 else {
                   bVar22 = false;
                 }
                 if (local_1a7e == false) {
-                  NVar43 = local_18a0[2];
-                  if ((bVar15) || (NVar43 = NStack_1890, bVar22)) goto LAB_1425f2f01;
+                  NVar40 = local_18a0[2];
+                  if ((bVar15) || (NVar40 = NStack_1890, bVar22)) goto LAB_1425f2f01;
                 }
                 else {
-                  auVar68 = vmaxss_avx(ZEXT416((uint)local_1a78->nameplateSettings[iStack_19d0]),
-                                       auVar73._0_16_);
-                  auVar81 = ZEXT1664(auVar68);
-                  NVar43 = NStack_1888;
+                  auVar64 = vmaxss_avx(ZEXT416((uint)local_1a78->nameplateSettings[iStack_19d0]),
+                                       auVar69._0_16_);
+                  auVar77 = ZEXT1664(auVar64);
+                  NVar40 = NStack_1888;
 LAB_1425f2f01:
-                  auVar74._0_4_ =
+                  auVar70._0_4_ =
                        ComputeAlphaForNameplateElement
-                                 (local_1a78,NVar43,&local_1a70,&local_1a87,&local_1a86,1.0);
-                  fVar65 = auVar81._0_4_;
-                  auVar74._4_60_ = extraout_var_01;
-                  auVar74 = ZEXT1664(auVar74._0_16_);
+                                 (local_1a78,NVar40,&local_1a70,&local_1a87,&local_1a86,1.0);
+                  fVar61 = auVar77._0_4_;
+                  auVar70._4_60_ = extraout_var_01;
+                  auVar70 = ZEXT1664(auVar70._0_16_);
                 }
-                *pfVar2 = fVar76 * *pfVar2 + auVar79._0_4_ * fVar65;
+                *pfVar2 = fVar72 * *pfVar2 + auVar75._0_4_ * fVar61;
                 GeneratePerkVerts(local_1938.v,&local_1a2c,&local_1a30,&local_1a5c,&local_1958,
                                   pfVar2,local_1a18);
-                LVar61 = local_1a84;
+                LVar58 = local_1a84;
                 bVar15 = LUIElement_PlayerNameplates_IsElementSnapping
                                    (local_1a84,&local_1a86,local_1938.v,&local_1a30,&local_1a2c,
                                     &local_1a5c);
-                fVar65 = auVar74._0_4_;
+                fVar61 = auVar70._0_4_;
                 if (bVar15) {
                   if ((local_1a85 == false) || (!bVar16)) {
-                    auVar81 = ZEXT464(0x3f800000);
-                    fVar65 = ComputeAlphaForNameplateElement
+                    auVar77 = ZEXT464(0x3f800000);
+                    fVar61 = ComputeAlphaForNameplateElement
                                        (local_1a78,FRIEND_PERK_PIN_TO_EDGE_DIST,&local_1a70,
                                         &local_1a87,&local_1a86,1.0);
                   }
                   else {
-                    auVar81 = ZEXT464(0x3f800000);
-                    fVar65 = ComputeAlphaForNameplateElement
+                    auVar77 = ZEXT464(0x3f800000);
+                    fVar61 = ComputeAlphaForNameplateElement
                                        (local_1a78,SQUAD_PERK_PIN_TO_EDGE_DIST,&local_1a70,
                                         &local_1a87,&local_1a86,1.0);
                   }
                 }
                 else {
-                  auVar81 = ZEXT464(0x3f800000);
+                  auVar77 = ZEXT464(0x3f800000);
                 }
-                fVar65 = auVar79._0_4_ * fVar65 +
-                         fVar76 * *(float *)((undefined1 *)((longlong)local_1a00 + 0xa84) +
+                fVar61 = auVar75._0_4_ * fVar61 +
+                         fVar72 * *(float *)((undefined1 *)((longlong)local_1a00 + 0xa84) +
                                             (longlong)local_1a78);
                 *(float *)((undefined1 *)((longlong)local_1a00 + 0xa84) + (longlong)local_1a78) =
-                     fVar65;
-                auVar74 = ZEXT1264(ZEXT812(0));
-                uVar75 = local_1938.v[0];
-                fVar71 = local_1a2c;
-                auVar69._0_4_ = local_1a30;
-                fVar66 = local_1a5c;
-                if (fVar65 != 0.0) {
-                  local_1968._12_4_ = fVar65;
+                     fVar61;
+                auVar70 = ZEXT1264(ZEXT812(0));
+                uVar71 = local_1938.v[0];
+                fVar67 = local_1a2c;
+                auVar65._0_4_ = local_1a30;
+                fVar62 = local_1a5c;
+                if (fVar61 != 0.0) {
+                  local_1968._12_4_ = fVar61;
                   pPVar27 = LUIElement_PlayerNameplates_GetData(local_19e8,local_1a10);
                   if (pPVar27 == (PlayerNameplatesOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                                        ,0x480,ASSERT_TYPE_ASSERT,"(options)","%s");
                   }
-                  lVar47 = (longlong)local_1a6a;
-                  if ((pcVar36->perkIconName != pPVar27->perkIndexCache[lVar47]) ||
-                     (pPVar27->perkImageCache[lVar47] == (GfxImage *)0x0)) {
-                    pPVar27->perkIndexCache[lVar47] = pcVar36->perkIconName;
+                  lVar44 = (longlong)local_1a6a;
+                  if ((clientInfo->perkIconName != pPVar27->perkIndexCache[lVar44]) ||
+                     (pPVar27->perkImageCache[lVar44] == (GfxImage *)0x0)) {
+                    pPVar27->perkIndexCache[lVar44] = clientInfo->perkIconName;
                     bVar22 = NetConstStrings_GetNameFromIndex
-                                       (NETCONSTSTRINGTYPE_IMAGE,pcVar36->perkIconName,
+                                       (NETCONSTSTRINGTYPE_IMAGE,clientInfo->perkIconName,
                                         (char **)local_1948);
                     if ((bVar22) &&
                        (((vec2_t)local_1948._0_8_ != (vec2_t)0x0 &&
                         (*(char *)local_1948._0_8_ != '\0')))) {
-                      pGVar37 = Image_Register((char *)local_1948._0_8_,IMAGE_TRACK_HUD);
-                      pPVar27->perkImageCache[lVar47] = pGVar37;
+                      pGVar35 = Image_Register((char *)local_1948._0_8_,IMAGE_TRACK_HUD);
+                      pPVar27->perkImageCache[lVar44] = pGVar35;
                     }
                   }
-                  auVar80 = ZEXT464((uint)local_1a5c);
-                  auVar78 = ZEXT464((uint)local_1a2c);
-                  auVar69 = ZEXT464((uint)local_1a30);
-                  auVar77 = ZEXT464((uint)local_1938.v[0]);
+                  auVar76 = ZEXT464((uint)local_1a5c);
+                  auVar74 = ZEXT464((uint)local_1a2c);
+                  auVar65 = ZEXT464((uint)local_1a30);
+                  auVar73 = ZEXT464((uint)local_1938.v[0]);
                   LUI_CoD_GenerateQuadVerts
                             (local_1938.v[0],local_1a30,local_1a2c,local_1a5c,&local_1878);
                   LUI_Render_DrawImage
-                            (LVar61,local_19e8,local_1a10,&local_1878,auVar74._0_4_,auVar74._0_4_,
-                             auVar81._0_4_,auVar81._0_4_,(vec4_t *)local_1968,
-                             pPVar27->perkImageCache[lVar47]);
-                  uVar75 = auVar77._0_4_;
-                  fVar71 = auVar78._0_4_;
-                  auVar69._0_4_ = auVar69._0_4_;
-                  fVar66 = auVar80._0_4_;
+                            (LVar58,local_19e8,local_1a10,&local_1878,auVar70._0_4_,auVar70._0_4_,
+                             auVar77._0_4_,auVar77._0_4_,(vec4_t *)local_1968,
+                             pPVar27->perkImageCache[lVar44]);
+                  uVar71 = auVar73._0_4_;
+                  fVar67 = auVar74._0_4_;
+                  auVar65._0_4_ = auVar65._0_4_;
+                  fVar62 = auVar76._0_4_;
                 }
               }
               if (bVar15 == false) {
-                auVar78 = ZEXT464(0x3f800000);
-                bVar63 = local_1a7d;
-                fVar64 = local_1a60;
+                auVar74 = ZEXT464(0x3f800000);
+                bVar59 = local_1a7d;
+                fVar60 = local_1a60;
                 goto LAB_1425f3254;
               }
-              fVar65 = 0.5;
+              fVar61 = 0.5;
             }
 LAB_1425f31b4:
             pGVar13 = local_19a8;
             pLVar11 = local_19e8;
             plVar10 = local_1a10;
             pPVar27 = local_1a78;
-            LVar61 = local_1a84;
+            LVar58 = local_1a84;
             if (((local_1a78->gameMode != NAMEPLATE_MODE_BR) || (bVar15 == false)) || (bVar20))
             goto LAB_1425f3923;
-            fVar64 = (fVar71 - (float)uVar75) * fVar65 + (float)uVar75;
-            local_1950.v[1] = (fVar66 - auVar69._0_4_) * fVar65 + auVar69._0_4_;
-            iVar44 = 0;
-            iVar40 = 1;
-            fVar65 = (float)uVar75 - (local_19a0->realAdjustableMin).v[0];
-            iVar25 = iVar40;
-            local_1950.v[0] = fVar71;
-            if (fVar72 <= fVar65 * fVar65) {
-              fVar71 = fVar71 - (local_19a0->realAdjustableMax).v[0];
-              if (fVar72 <= fVar71 * fVar71) {
-                iVar44 = 1;
-                fVar65 = auVar69._0_4_ - (local_19a0->realAdjustableMin).v[1];
-                local_1950.v[0] = fVar64;
-                if (fVar72 <= fVar65 * fVar65) {
+            fVar60 = (fVar67 - (float)uVar71) * fVar61 + (float)uVar71;
+            local_1950.v[1] = (fVar62 - auVar65._0_4_) * fVar61 + auVar65._0_4_;
+            iVar41 = 0;
+            iVar37 = 1;
+            fVar61 = (float)uVar71 - (local_19a0->realAdjustableMin).v[0];
+            iVar25 = iVar37;
+            local_1950.v[0] = fVar67;
+            if (fVar68 <= fVar61 * fVar61) {
+              fVar67 = fVar67 - (local_19a0->realAdjustableMax).v[0];
+              if (fVar68 <= fVar67 * fVar67) {
+                iVar41 = 1;
+                fVar61 = auVar65._0_4_ - (local_19a0->realAdjustableMin).v[1];
+                local_1950.v[0] = fVar60;
+                if (fVar68 <= fVar61 * fVar61) {
                   iVar25 = 0xc;
-                  local_1950.v[1] = auVar69._0_4_;
+                  local_1950.v[1] = auVar65._0_4_;
                 }
                 else {
                   iVar25 = 4;
-                  iVar44 = iVar40;
-                  local_1950.v[1] = fVar66;
+                  iVar41 = iVar37;
+                  local_1950.v[1] = fVar62;
                 }
               }
               else {
-                iVar44 = 2;
-                local_1950._0_4_ = uVar75;
+                iVar41 = 2;
+                local_1950._0_4_ = uVar71;
               }
             }
             local_1958.v[1] = local_1950.v[1];
             local_1958.v[0] = local_1950.v[0];
             pfVar2 = (float *)((undefined1 *)((longlong)local_1a00 + 0xa8c) + (longlong)local_1a78);
-            fVar65 = (float)(int)local_1a6a;
+            fVar61 = (float)(int)local_1a6a;
             local_1a28 = local_1950.v[0];
             local_1a24 = local_1950.v[1];
             LUIElement_PlayerNameplates_DrawPlayerName
                       (local_1a84,local_19e8,local_1998,local_1a10,(vec4_t *)local_1968,local_19a8,
-                       (int)fVar65,&local_1958,*pfVar2,&local_18e8,false,iVar44,iVar25);
-            auVar81 = ZEXT1264(ZEXT812(0));
+                       (int)fVar61,&local_1958,*pfVar2,&local_18e8,false,iVar41,iVar25);
+            auVar77 = ZEXT1264(ZEXT812(0));
             if (((0.0 < pPVar27->nameplateSettings[0x19]) && (local_1a85 != false)) && (bVar16)) {
-              local_1a60 = fVar65;
+              local_1a60 = fVar61;
               LUIElement_PlayerNameplates_DrawPlayerDistance
                         (local_1a38,(SecureVec3 *)&local_19f8._s_1,&local_1958,pfVar2,
                          (int *)&local_1a60,pGVar13,local_1a20,plVar10,pLVar11,(vec4_t *)local_1968,
                          &local_18e8,false);
               local_1a84 = local_1a20[0];
-              LVar61 = local_1a20[0];
+              LVar58 = local_1a20[0];
             }
           }
           else {
             if (bVar20) goto LAB_1425f31b4;
 LAB_1425f3254:
             pPVar27 = local_1a78;
-            auVar74 = ZEXT1664(auVar73._0_16_);
-            if ((bVar60 == 3) && (((ulonglong)local_1a08 & 1) != 0)) {
+            auVar70 = ZEXT1664(auVar69._0_16_);
+            if ((bVar57 == 3) && (((ulonglong)local_1a08 & 1) != 0)) {
               bVar15 = true;
             }
             else {
               bVar15 = false;
             }
-            if ((SUB41(fVar64,0) == bVar63) && (((ulonglong)local_1a08 & 8) != 0)) {
+            if ((SUB41(fVar60,0) == bVar59) && (((ulonglong)local_1a08 & 8) != 0)) {
               bVar20 = true;
             }
             else {
               bVar20 = false;
             }
-            fVar65 = auVar78._0_4_;
+            fVar61 = auVar74._0_4_;
             if (local_1a7e == false) {
               if (bVar15) {
-                fVar65 = ComputeAlphaForNameplateElement
+                fVar61 = ComputeAlphaForNameplateElement
                                    (local_1a78,local_18a0[0],&local_1a70,&local_1a87,&local_1a86,
-                                    fVar65);
+                                    fVar61);
               }
               else if (bVar20) {
-                fVar65 = ComputeAlphaForNameplateElement
+                fVar61 = ComputeAlphaForNameplateElement
                                    (local_1a78,local_18a0[3],&local_1a70,&local_1a87,&local_1a86,
-                                    fVar65);
+                                    fVar61);
               }
               else {
-                fVar65 = 0.0;
+                fVar61 = 0.0;
               }
             }
             else {
-              auVar68 = vmaxss_avx(ZEXT416((uint)local_1a78->nameplateSettings[iStack_19d0]),
-                                   auVar73._0_16_);
-              auVar74 = ZEXT1664(auVar68);
-              fVar65 = ComputeAlphaForNameplateElement
-                                 (local_1a78,NStack_1888,&local_1a70,&local_1a87,&local_1a86,fVar65)
+              auVar64 = vmaxss_avx(ZEXT416((uint)local_1a78->nameplateSettings[iStack_19d0]),
+                                   auVar69._0_16_);
+              auVar70 = ZEXT1664(auVar64);
+              fVar61 = ComputeAlphaForNameplateElement
+                                 (local_1a78,NStack_1888,&local_1a70,&local_1a87,&local_1a86,fVar61)
               ;
             }
-            LVar62 = local_1a84;
-            fVar64 = auVar74._0_4_;
-            auVar69._0_4_ = auVar79._0_4_;
-            fVar71 = auVar78._0_4_;
-            auVar81 = ZEXT1264(ZEXT812(0));
+            localClientNum_00 = local_1a84;
+            fVar60 = auVar70._0_4_;
+            auVar65._0_4_ = auVar75._0_4_;
+            fVar67 = auVar74._0_4_;
+            auVar77 = ZEXT1264(ZEXT812(0));
             bVar15 = SUB41(local_1a64,0);
             if (local_1a80 != false) {
-              local_1a50[0] = fVar71;
+              local_1a50[0] = fVar67;
               LUIElement_PlayerNameplates_CenterFadeAlpha
                         (local_1a84,pPVar27,&local_1950,bVar15,local_1a50);
-              fVar64 = auVar74._0_4_;
-              auVar69._0_4_ = auVar79._0_4_;
-              fVar71 = auVar78._0_4_;
-              fVar65 = local_1a50[0];
+              fVar60 = auVar70._0_4_;
+              auVar65._0_4_ = auVar75._0_4_;
+              fVar67 = auVar74._0_4_;
+              fVar61 = local_1a50[0];
             }
             pLVar11 = local_19e8;
-            vVar35 = local_1a00;
+            vVar34 = local_1a00;
             pfVar2 = (float *)((undefined1 *)((longlong)local_1a00 + 0xa8c) + (longlong)pPVar27);
-            *pfVar2 = (fVar71 - auVar69._0_4_) * *pfVar2 + auVar69._0_4_ * fVar64;
-            fVar65 = auVar69._0_4_ * fVar65 +
-                     (fVar71 - auVar69._0_4_) *
+            *pfVar2 = (fVar67 - auVar65._0_4_) * *pfVar2 + auVar65._0_4_ * fVar60;
+            fVar61 = auVar65._0_4_ * fVar61 +
+                     (fVar67 - auVar65._0_4_) *
                      *(float *)((longlong)pPVar27->perkIndexCache +
                                (longlong)((longlong)local_1a00 + 0xa58));
             *(float *)((longlong)pPVar27->perkIndexCache + (longlong)((longlong)local_1a00 + 0xa58))
-                 = fVar65;
-            if ((fVar65 <= 0.001) || (local_1a58 != '\0')) {
-              LVar61 = local_1a84;
+                 = fVar61;
+            if ((fVar61 <= 0.001) || (local_1a58 != '\0')) {
+              LVar58 = local_1a84;
               if ((local_1a80 != false) && (local_1a58 == '\0')) {
                 local_4d8[0] = local_1a58;
                 LUIElement_PlayerNameplates_GetDistanceString
                           (local_4d8,0x80,&local_1a38->pose,(SecureVec3 *)&local_19f8._s_1);
                 iVar25 = ComCharacterLimits::GetCharacterMaxCount();
                 if ((local_1a6a < cls.maxClients) || (iVar25 <= local_1a6a)) {
-                  auVar81._0_4_ =
+                  auVar77._0_4_ =
                        Dvar_GetFloat_Internal_DebugName
                                  (DCONST_DVARFLT_cg_playerNameplatesNameOffsetX,
                                   "cg_playerNameplatesNameOffsetX");
-                  auVar81._4_60_ = extraout_var_02;
-                  auVar68 = auVar81._0_16_;
+                  auVar77._4_60_ = extraout_var_02;
+                  auVar64 = auVar77._0_16_;
                 }
                 else {
-                  auVar68._0_12_ = ZEXT812(0);
-                  auVar68._12_4_ = 0;
+                  auVar64._0_12_ = ZEXT812(0);
+                  auVar64._12_4_ = 0;
                 }
-                auVar81 = ZEXT1664(auVar68);
-                fVar71 = Dvar_GetFloat_Internal_DebugName
+                auVar77 = ZEXT1664(auVar64);
+                fVar67 = Dvar_GetFloat_Internal_DebugName
                                    (DCONST_DVARFLT_cg_playerNameplatesNameOffsetY,
                                     "cg_playerNameplatesNameOffsetY");
-                auVar77._0_4_ =
+                auVar73._0_4_ =
                      Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARFLT_cg_playerNameplatesNameFontHeight,
                                 "cg_playerNameplatesNameFontHeight");
-                auVar77._4_60_ = extraout_var_03;
-                auVar73 = ZEXT1664(auVar77._0_16_);
-                auVar69._0_4_ =
+                auVar73._4_60_ = extraout_var_03;
+                auVar69 = ZEXT1664(auVar73._0_16_);
+                auVar65._0_4_ =
                      Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARFLT_cg_playerNameplatesNameTextWidth,
                                 "cg_playerNameplatesNameTextWidth");
-                fVar65 = *pfVar2;
+                fVar61 = *pfVar2;
                 local_1958.v[1] = local_1950.v[1];
                 local_1958.v[0] = local_1950.v[0];
-                auVar74 = ZEXT464((uint)local_1a18[0]);
-                fVar64 = auVar73._0_4_ * 0.5 * fVar65 * local_1a18[0];
+                auVar70 = ZEXT464((uint)local_1a18[0]);
+                fVar60 = auVar69._0_4_ * 0.5 * fVar61 * local_1a18[0];
                 LUI_CoD_GenerateQuadVerts
-                          (fVar65 * auVar81._0_4_ * local_1a18[0] + local_1a28,
-                           (fVar71 + local_1a24) - fVar64,
-                           fVar65 * auVar69._0_4_ * local_1a18[0] + auVar81._0_4_ + local_1a28,
-                           fVar64 + fVar71 + local_1a24,&local_1878);
-                auVar81 = ZEXT1264(ZEXT812(0));
-                LUI_Render_DrawText(LVar62,local_1a10,local_19e8,&local_1878,(vec4_t *)local_1968,
-                                    local_19a8,local_4d8,0,'\0',0.0,
-                                    (int)(auVar73._0_4_ * auVar74._0_4_),(FontDecodeStyle *)0x0,
+                          (fVar61 * auVar77._0_4_ * local_1a18[0] + local_1a28,
+                           (fVar67 + local_1a24) - fVar60,
+                           fVar61 * auVar65._0_4_ * local_1a18[0] + auVar77._0_4_ + local_1a28,
+                           fVar60 + fVar67 + local_1a24,&local_1878);
+                auVar77 = ZEXT1264(ZEXT812(0));
+                LUI_Render_DrawText(localClientNum_00,local_1a10,local_19e8,&local_1878,
+                                    (vec4_t *)local_1968,local_19a8,local_4d8,0,'\0',0.0,
+                                    (int)(auVar69._0_4_ * auVar70._0_4_),(FontDecodeStyle *)0x0,
                                     &local_18e8);
-                LVar61 = local_1a84;
+                LVar58 = local_1a84;
               }
             }
             else {
-              local_1968._12_4_ = fVar65;
+              local_1968._12_4_ = fVar61;
               local_1958.v[1] = local_1950.v[1];
               local_1958.v[0] = local_1950.v[0];
-              fVar65 = (float)(int)local_1a6a;
+              fVar61 = (float)(int)local_1a6a;
               LUIElement_PlayerNameplates_DrawPlayerName
-                        (LVar62,local_19e8,local_1998,local_1a10,(vec4_t *)local_1968,local_19a8,
-                         (int)fVar65,&local_1958,*pfVar2,&local_18e8,false,0,1);
-              if (((auVar81._0_4_ < pPVar27->nameplateSettings[0x19]) && (local_1a85 != false)) &&
+                        (localClientNum_00,local_19e8,local_1998,local_1a10,(vec4_t *)local_1968,
+                         local_19a8,(int)fVar61,&local_1958,*pfVar2,&local_18e8,false,0,1);
+              if (((auVar77._0_4_ < pPVar27->nameplateSettings[0x19]) && (local_1a85 != false)) &&
                  (bVar16)) {
-                local_1a60 = fVar65;
+                local_1a60 = fVar61;
                 LUIElement_PlayerNameplates_DrawPlayerDistance
                           (local_1a38,(SecureVec3 *)&local_19f8._s_1,&local_1958,pfVar2,
                            (int *)&local_1a60,local_19a8,local_1a20,local_1a10,pLVar11,
                            (vec4_t *)local_1968,&local_18e8,false);
                 local_1a84 = local_1a20[0];
-                LVar62 = local_1a20[0];
+                localClientNum_00 = local_1a20[0];
               }
               if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                    ,0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
               }
-              LVar61 = local_1a84;
-              if ((int)fVar65 < (int)ComCharacterLimits::ms_gameData.m_clientCount) {
-                lVar47 = (**(code **)(local_19b8->_padding_ + 0xd0))(local_19b8,fVar65);
-                if (lVar47 == 0) {
+              LVar58 = local_1a84;
+              if ((int)fVar61 < (int)ComCharacterLimits::ms_gameData.m_clientCount) {
+                lVar44 = (**(code **)(local_19b8->_padding_ + 0xd0))(local_19b8,fVar61);
+                if (lVar44 == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                                      ,0xa7d,ASSERT_TYPE_ASSERT,"(clientInfo)","%s");
                 }
-                LVar61 = local_1a84;
+                LVar58 = local_1a84;
                 if (((bVar15 == false) && (local_19bc == ET_PLAYER)) &&
-                   ((local_1a56 != false && ('\0' < *(char *)(lVar47 + 0x98))))) {
+                   ((local_1a56 != false && ('\0' < *(char *)(lVar44 + 0x98))))) {
                   Dvar_GetVec4_Internal_DebugName
                             (DCONST_DVARVEC4_cg_playerNameplatesBountyIconColor,
                              "cg_playerNameplatesBountyIconColor",&local_18b0);
                   local_18b0.v[3] =
                        *(float *)((longlong)pPVar27->perkIndexCache +
-                                 (longlong)((longlong)vVar35 + 0xa58));
+                                 (longlong)((longlong)vVar34 + 0xa58));
                   LUIElement_PlayerNameplates_DrawBounties
-                            (LVar62,pLVar11,local_1a10,&local_18b0,(int)*(char *)(lVar47 + 0x98),
-                             &local_1958,auVar73._0_4_,local_1a18[0],pPVar27->imgBounty);
-                  LVar61 = local_1a84;
+                            (localClientNum_00,pLVar11,local_1a10,&local_18b0,
+                             (int)*(char *)(lVar44 + 0x98),&local_1958,auVar69._0_4_,local_1a18[0],
+                             pPVar27->imgBounty);
+                  LVar58 = local_1a84;
                 }
               }
             }
           }
         }
         else {
-          fVar64 = *(float *)((longlong)&local_1a40->_padding_ + 4) - local_1958.v[0];
-          fVar71 = *(float *)&local_1a40->_padding_ - local_1958.v[1];
-          if (fVar71 * fVar71 + fVar64 * fVar64 <= *(float *)((longlong)&local_1a40->_padding_ + 4))
+          fVar60 = *(float *)((longlong)&local_1a40->_padding_ + 4) - local_1958.v[0];
+          fVar67 = *(float *)&local_1a40->_padding_ - local_1958.v[1];
+          if (fVar67 * fVar67 + fVar60 * fVar60 <= *(float *)((longlong)&local_1a40->_padding_ + 4))
           goto LAB_1425f273d;
 LAB_1425f3923:
-          auVar81 = ZEXT1264(ZEXT812(0));
-          LVar61 = local_1a84;
+          auVar77 = ZEXT1264(ZEXT812(0));
+          LVar58 = local_1a84;
         }
       }
       local_1930._0_8_ = local_1930._0_8_ + 1;
     } while ((longlong)local_1930._0_8_ < (longlong)local_1a48);
-    auVar79 = ZEXT464((uint)local_19f8.v[1]);
-    auVar80 = ZEXT464((uint)local_19f8.v[0]);
+    auVar75 = ZEXT464((uint)local_19f8.v[1]);
+    auVar76 = ZEXT464((uint)local_19f8.v[0]);
     uVar26 = 0x7fffffff;
-    fVar72 = 1.0;
+    fVar68 = 1.0;
   }
   bVar15 = Dvar_GetBool_Internal_DebugName
                      (DVARBOOL_cg_friendlyReviveNameplateEnabled,"cg_friendlyReviveNameplateEnabled"
                      );
   if ((bVar15) && (bVar15 = CG_GameInterface_PlayingGroundWar(), !bVar15)) {
-    pCVar38 = CG_SnapshotMP_GetNextSnap(LVar61);
+    pCVar36 = CG_SnapshotMP_GetNextSnap(LVar58);
     local_1a70 = 0.0;
-    local_1a48 = pCVar38;
-    if (0 < pCVar38->numEntities) {
-      pcVar54 = (centity_t *)pCVar38->entities;
-      fVar65 = 2.0;
+    local_1a48 = pCVar36;
+    if (0 < pCVar36->numEntities) {
+      pcVar51 = (centity_t *)pCVar36->entities;
+      fVar61 = 2.0;
       do {
-        LVar61 = local_1a84;
-        sVar51._0_1_ = (pcVar54->pose).ragdollFlags;
-        sVar51._1_1_ = (pcVar54->pose).isEntityPose;
-        if (sVar51 != 2) {
-          sVar3._0_1_ = (pcVar54->pose).eType;
-          sVar3._1_1_ = (pcVar54->pose).cullIn;
+        LVar58 = local_1a84;
+        sVar48._0_1_ = (pcVar51->pose).ragdollFlags;
+        sVar48._1_1_ = (pcVar51->pose).isEntityPose;
+        if (sVar48 != 2) {
+          sVar3._0_1_ = (pcVar51->pose).eType;
+          sVar3._1_1_ = (pcVar51->pose).cullIn;
           local_19c8 = (ClientBits *)CONCAT44(local_19c8._4_4_,(int)sVar3);
-          local_1a38 = pcVar54;
-          pcVar39 = CG_GetEntity(local_1a84,(int)sVar3);
-          if ((pcVar39->flags & 1) == 0) {
+          local_1a38 = pcVar51;
+          entity = CG_GetEntity(local_1a84,(int)sVar3);
+          if ((entity->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                                ,0xb03,ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
           }
-          bVar15 = CG_Entity_IsNoDraw(LVar61,&pcVar39->nextState,local_1980);
-          pCVar38 = local_1a48;
+          bVar15 = CG_Entity_IsNoDraw(LVar58,&entity->nextState,local_1980);
+          pCVar36 = local_1a48;
           pPVar27 = local_1a78;
-          if (((!bVar15) && ((pcVar39->nextState).eType == ET_SCRIPTMOVER)) &&
-             ((iVar25 = (pcVar39->nextState).clientNum, iVar25 != 0 &&
-              (fVar64 = (float)(iVar25 - 1), local_1a18[0] = fVar64, (int)fVar64 < cls.maxClients)))
+          if (((!bVar15) && ((entity->nextState).eType == ET_SCRIPTMOVER)) &&
+             ((iVar25 = (entity->nextState).clientNum, iVar25 != 0 &&
+              (fVar60 = (float)(iVar25 - 1), local_1a18[0] = fVar60, (int)fVar60 < cls.maxClients)))
              ) {
-            pCVar33 = (CgGlobalsSP *)CG_GetLocalClientGlobals(local_19b8->m_localClientNum);
-            if (pCVar33 == (CgGlobalsSP *)0x0) {
+            pCVar32 = (CgGlobalsSP *)CG_GetLocalClientGlobals(local_19b8->m_localClientNum);
+            if (pCVar32 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",
                                  0x21,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
             }
-            cVar18 = (**(code **)(*(longlong *)pCVar33 + 0x50))(pCVar33);
+            cVar18 = (**(code **)(*(longlong *)pCVar32 + 0x50))(pCVar32);
             if (cVar18 == '\0') {
-              pcVar34 = CgGlobalsSP::GetCharacterInfo(pCVar33,(int)fVar64);
+              pcVar33 = CgGlobalsSP::GetCharacterInfo(pCVar32,(int)fVar60);
             }
             else {
-              if ((uint)*(float *)(pCVar33->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef +
-                                  0x1c) <= (uint)fVar64) {
+              if ((uint)*(float *)(pCVar32->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef +
+                                  0x1c) <= (uint)fVar60) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                    ,0x13,ASSERT_TYPE_ASSERT,
@@ -4744,46 +4763,46 @@ LAB_1425f3923:
                                    "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                                   );
               }
-              pcVar34 = (characterInfo_t *)
-                        ((longlong)(int)fVar64 * 0x39c8 +
+              pcVar33 = (characterInfo_t *)
+                        ((longlong)(int)fVar60 * 0x39c8 +
                         *(longlong *)
-                         (pCVar33->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+                         (pCVar32->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
             }
             pCVar28 = local_1a40;
-            iVar25._0_1_ = pcVar34->team;
-            iVar25._1_1_ = pcVar34->field_0xd;
-            iVar25._2_2_ = pcVar34->_padding_;
-            iVar44._0_1_ = local_1990->team;
-            iVar44._1_1_ = local_1990->field_0xd;
-            iVar44._2_2_ = local_1990->_padding_;
+            iVar25._0_1_ = pcVar33->team;
+            iVar25._1_1_ = pcVar33->field_0xd;
+            iVar25._2_2_ = pcVar33->_padding_;
+            iVar41._0_1_ = local_1990->team;
+            iVar41._1_1_ = local_1990->field_0xd;
+            iVar41._2_2_ = local_1990->_padding_;
             if (local_1a40 == (CgGlobalsMP *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa3,
                                  ASSERT_TYPE_ASSERT,"(playerState)","%s");
             }
-            if (&pcVar39->nextState == (entityState_t *)0x0) {
+            if (&entity->nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa4,
                                  ASSERT_TYPE_ASSERT,"(otherEntityState)","%s");
             }
-            if ((iVar44 == 0) || (iVar44 != iVar25)) {
+            if ((iVar41 == 0) || (iVar41 != iVar25)) {
               local_1a7f = false;
-              pCVar38 = local_1a48;
+              pCVar36 = local_1a48;
               pPVar27 = local_1a78;
             }
             else {
               local_1a7f = true;
-              lVar47 = (**(code **)(local_19b8->_padding_ + 0xd0))(local_19b8,fVar64);
-              pCVar57 = local_1a40;
-              pdVar56 = DVARBOOL_lui_ui_colorblind_swap_enabled;
-              if (lVar47 == 0) {
+              lVar44 = (**(code **)(local_19b8->_padding_ + 0xd0))(local_19b8,fVar60);
+              pCVar54 = local_1a40;
+              pdVar53 = DVARBOOL_lui_ui_colorblind_swap_enabled;
+              if (lVar44 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                                    ,0xb23,ASSERT_TYPE_ASSERT,"(reviveClientInfo)","%s");
               }
               bVar15 = pCVar28->m_useSquads;
               iVar25 = *(int *)(local_1988 + 0xa0);
-              iVar44 = *(int *)(lVar47 + 0xa0);
+              iVar41 = *(int *)(lVar44 + 0xa0);
               if (CgCompassSystem::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_compass.h",0x24a
@@ -4809,7 +4828,7 @@ LAB_1425f3923:
                                   );
               }
               pCVar5 = (CgCompassSystemMP *)CgCompassSystem::ms_compassSystemArray[(int)local_1a84];
-              if ((bVar15 == false) || (iVar25 != iVar44)) {
+              if ((bVar15 == false) || (iVar25 != iVar41)) {
                 if (DVARBOOL_lui_ui_colorblind_swap_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4
@@ -4817,12 +4836,12 @@ LAB_1425f3923:
                                      "%s\n\tDvar %s accessed after deregistration");
                 }
                 Dvar_CheckFrontendServerThread(DVARBOOL_lui_ui_colorblind_swap_enabled);
-                pCVar57 = local_1a40;
-                if ((pdVar56->current).enabled == false) {
+                pCVar54 = local_1a40;
+                if ((pdVar53->current).enabled == false) {
                   Dvar_GetVec4_Internal_DebugName
                             (DCONST_DVARVEC4_cg_playerNameplatesFriendlyColor,
                              "cg_playerNameplatesFriendlyColor",(vec4_t *)local_1968);
-                  pCVar57 = local_1a40;
+                  pCVar54 = local_1a40;
                 }
                 else {
                   CgCompassSystemMP::GetFriendlyCompassColor(pCVar5,(vec4_t *)local_1968,local_1a40)
@@ -4832,105 +4851,105 @@ LAB_1425f3923:
               else {
                 CgCompassSystemMP::GetPartyCompassColor(pCVar5,(vec4_t *)local_1968,local_1a40);
               }
-              auVar69._0_4_ = LUIElement_PlayerNameplates_DistanceToEntitySq(&local_19f8,pcVar39);
+              auVar65._0_4_ = LUIElement_PlayerNameplates_DistanceToEntitySq(&local_19f8,entity);
               pPVar27 = local_1a78;
-              auVar69._4_60_ = extraout_var_04;
-              auVar73 = ZEXT1664(auVar69._0_16_);
-              fVar71 = local_1a78->nameplateSettings[0x29];
-              local_1a60 = auVar69._0_4_;
-              if (auVar81._0_4_ <= fVar71) {
+              auVar65._4_60_ = extraout_var_04;
+              auVar69 = ZEXT1664(auVar65._0_16_);
+              fVar67 = local_1a78->nameplateSettings[0x29];
+              local_1a60 = auVar65._0_4_;
+              if (auVar77._0_4_ <= fVar67) {
                 if (local_1a87 == false) {
-                  fVar66 = Dvar_GetFloat_Internal_DebugName
+                  fVar62 = Dvar_GetFloat_Internal_DebugName
                                      (DVARFLT_perk_marksmanNameDistanceScale,
                                       "perk_marksmanNameDistanceScale");
-                  auVar69._0_4_ = auVar73._0_4_;
-                  fVar71 = fVar66 * fVar71;
+                  auVar65._0_4_ = auVar69._0_4_;
+                  fVar67 = fVar62 * fVar67;
                 }
-                pCVar38 = local_1a48;
-                pcVar54 = local_1a38;
-                if (fVar71 * fVar71 < auVar69._0_4_) goto LAB_1425f4076;
+                pCVar36 = local_1a48;
+                pcVar51 = local_1a38;
+                if (fVar67 * fVar67 < auVar65._0_4_) goto LAB_1425f4076;
               }
-              CG_GetPoseOrigin(&pcVar39->pose,(vec3_t *)local_1948);
-              local_1930._4_4_ = (float)local_1948._4_4_ - auVar79._0_4_;
-              local_1930._0_4_ = (float)local_1948._0_4_ - auVar80._0_4_;
-              auVar69._0_4_ = vectoyaw((vec2_t *)local_1930);
-              fVar71 = pPVar27->nameplateSettings[0x2a];
-              auVar69._0_4_ =
-                   AngleDelta(*(float *)((longlong)&pCVar57->_padding_ + 4),auVar69._0_4_);
-              puVar58 = local_1948;
-              for (lVar47 = 0xc; lVar47 != 0; lVar47 = lVar47 + -1) {
-                *puVar58 = 0;
-                puVar58 = puVar58 + 1;
+              CG_GetPoseOrigin(&entity->pose,(vec3_t *)local_1948);
+              local_1930._4_4_ = (float)local_1948._4_4_ - auVar75._0_4_;
+              local_1930._0_4_ = (float)local_1948._0_4_ - auVar76._0_4_;
+              auVar65._0_4_ = vectoyaw((vec2_t *)local_1930);
+              fVar67 = pPVar27->nameplateSettings[0x2a];
+              auVar65._0_4_ =
+                   AngleDelta(*(float *)((longlong)&pCVar54->_padding_ + 4),auVar65._0_4_);
+              puVar55 = local_1948;
+              for (lVar44 = 0xc; lVar44 != 0; lVar44 = lVar44 + -1) {
+                *puVar55 = 0;
+                puVar55 = puVar55 + 1;
               }
-              pCVar38 = local_1a48;
-              pcVar54 = local_1a38;
-              if ((float)((uint)(auVar69._0_4_ * fVar65) & uVar26) <= fVar71) {
-                fVar71 = ComputeAlphaForNameplateElement
+              pCVar36 = local_1a48;
+              pcVar51 = local_1a38;
+              if ((float)((uint)(auVar65._0_4_ * fVar61) & uVar26) <= fVar67) {
+                fVar67 = ComputeAlphaForNameplateElement
                                    (pPVar27,REVIVE_NAMEPLATE_DRAW_DIST,&local_1a60,&local_1a87,
-                                    &local_1a7f,fVar72);
-                local_1968._12_4_ = fVar71;
-                if ((bVar15 == false) || (iVar25 != iVar44)) {
-                  uVar67 = 0x1000000011;
-                  uVar70 = 0x1200000013;
+                                    &local_1a7f,fVar68);
+                local_1968._12_4_ = fVar67;
+                if ((bVar15 == false) || (iVar25 != iVar41)) {
+                  uVar63 = 0x1000000011;
+                  uVar66 = 0x1200000013;
                   iStack_19d0 = 0x23;
                 }
                 else {
-                  uVar67 = 0x1400000015;
-                  uVar70 = 0x1600000017;
+                  uVar63 = 0x1400000015;
+                  uVar66 = 0x1600000017;
                   iStack_19d0 = 0x24;
                 }
-                local_19e0 = (NameplateSetting)uVar67;
-                uStack_19dc = (undefined4)((ulonglong)uVar67 >> 0x20);
-                uStack_19d8 = (undefined4)uVar70;
-                uStack_19d4 = (undefined4)((ulonglong)uVar70 >> 0x20);
-                fVar71 = ComputeNameplateScaleByDistance(pPVar27,&local_19e0,&local_1a60);
+                local_19e0 = (NameplateSetting)uVar63;
+                uStack_19dc = (undefined4)((ulonglong)uVar63 >> 0x20);
+                uStack_19d8 = (undefined4)uVar66;
+                uStack_19d4 = (undefined4)((ulonglong)uVar66 >> 0x20);
+                fVar67 = ComputeNameplateScaleByDistance(pPVar27,&local_19e0,&local_1a60);
                 local_1a56 = false;
-                local_1a60 = fVar71;
+                local_1a60 = fVar67;
                 LUIElement_PlayerNameplates_GetScreenPosition
-                          (local_1a84,local_19a0,pPVar27->playerEntities + (int)fVar64,
+                          (local_1a84,local_19a0,pPVar27->playerEntities + (int)fVar60,
                            (int)local_19c8,(vec2_t *)local_1918,&local_1a56);
                 pGVar13 = local_19a8;
                 pLVar11 = local_19e8;
                 plVar10 = local_1a10;
                 LUIElement_PlayerNameplates_DrawPlayerName
                           (local_1a84,local_19e8,local_1998,local_1a10,(vec4_t *)local_1968,
-                           local_19a8,(int)fVar64,(vec2_t *)local_1918,fVar71,&local_18e8,true,0,1);
+                           local_19a8,(int)fVar60,(vec2_t *)local_1918,fVar67,&local_18e8,true,0,1);
                 LUIElement_PlayerNameplates_DrawPlayerDistance
-                          (pcVar39,(SecureVec3 *)&local_19f8._s_1,(vec2_t *)local_1918,&local_1a60,
+                          (entity,(SecureVec3 *)&local_19f8._s_1,(vec2_t *)local_1918,&local_1a60,
                            (int *)local_1a18,pGVar13,local_1a20,plVar10,pLVar11,(vec4_t *)local_1968
                            ,&local_18e8,true);
-                auVar79 = ZEXT464((uint)local_19f8.v[1]);
-                auVar80 = ZEXT464((uint)local_19f8.v[0]);
+                auVar75 = ZEXT464((uint)local_19f8.v[1]);
+                auVar76 = ZEXT464((uint)local_19f8.v[0]);
                 local_1a84 = local_1a20[0];
-                pCVar38 = local_1a48;
-                pcVar54 = local_1a38;
+                pCVar36 = local_1a48;
+                pcVar51 = local_1a38;
               }
             }
           }
         }
 LAB_1425f4076:
         local_1a70 = (float)((int)local_1a70 + 1);
-        pcVar54 = (centity_t *)((longlong)&(pcVar54->pose).field20_0xa0 + 0x58);
-        local_1a38 = pcVar54;
-      } while ((int)local_1a70 < pCVar38->numEntities);
+        pcVar51 = (centity_t *)((longlong)&(pcVar51->pose).field20_0xa0 + 0x58);
+        local_1a38 = pcVar51;
+      } while ((int)local_1a70 < pCVar36->numEntities);
     }
   }
   if ((local_1a54 == (less<void>)0x0) || (local_1a68 != '\0')) {
-    auVar73 = ZEXT1664(auVar81._0_16_);
+    auVar69 = ZEXT1664(auVar77._0_16_);
   }
   else {
-    auVar73 = ZEXT464(local_19c0);
+    auVar69 = ZEXT464(local_19c0);
   }
   if ((local_1a54 == (less<void>)0x0) || (local_1a57 != '\0')) {
-    auVar69 = ZEXT1664(auVar81._0_16_);
+    auVar65 = ZEXT1664(auVar77._0_16_);
   }
   else {
-    auVar69 = ZEXT464((uint)local_19b0);
+    auVar65 = ZEXT464((uint)local_19b0);
   }
   CVar24 = (pPVar27->crosshairsData).underCrosshairsTestId;
-  LVar61 = (pPVar27->crosshairsData).localClientNum;
+  LVar58 = (pPVar27->crosshairsData).localClientNum;
   if (local_1a54 == (less<void>)0x0) {
-    CVar24 = CG_PlayerVisibilityMP_DeregisterCrosshairsTest(LVar61,CVar24);
+    CVar24 = CG_PlayerVisibilityMP_DeregisterCrosshairsTest(LVar58,CVar24);
     (pPVar27->crosshairsData).underCrosshairsTestId = CVar24;
     CVar24 = CG_PlayerVisibilityMP_DeregisterCrosshairsTest
                        ((pPVar27->crosshairsData).localClientNum,
@@ -4941,45 +4960,45 @@ LAB_1425f4076:
                         (pPVar27->crosshairsData).enemySpawnAngleTestId);
   }
   else {
-    fVar72 = 18.0;
+    fVar68 = 18.0;
     CVar24 = CG_PlayerVisibilityMP_UpdateCrosshairsTest
-                       (LVar61,CVar24,true,true,18.0,auVar81._0_4_,auVar81._0_4_);
+                       (LVar58,CVar24,true,true,18.0,auVar77._0_4_,auVar77._0_4_);
     (pPVar27->crosshairsData).underCrosshairsTestId = CVar24;
     CVar24 = (pPVar27->crosshairsData).friendlySpawnAngleTestId;
-    LVar61 = (pPVar27->crosshairsData).localClientNum;
-    if (auVar69._0_4_ == auVar81._0_4_) {
-      CG_PlayerVisibilityMP_DeregisterCrosshairsTest(LVar61,CVar24);
+    LVar58 = (pPVar27->crosshairsData).localClientNum;
+    if (auVar65._0_4_ == auVar77._0_4_) {
+      CG_PlayerVisibilityMP_DeregisterCrosshairsTest(LVar58,CVar24);
       CVar24 = CG_PlayerVisibilityMP_CopyCrosshairsTest
                          ((pPVar27->crosshairsData).localClientNum,
                           (pPVar27->crosshairsData).underCrosshairsTestId);
-      fVar64 = auVar81._0_4_;
-      fVar65 = auVar73._0_4_;
+      fVar60 = auVar77._0_4_;
+      fVar61 = auVar69._0_4_;
     }
     else {
       CVar24 = CG_PlayerVisibilityMP_UpdateCrosshairsTest
-                         (LVar61,CVar24,true,false,fVar72,auVar81._0_4_,auVar69._0_4_);
-      fVar64 = auVar81._0_4_;
-      fVar65 = auVar73._0_4_;
+                         (LVar58,CVar24,true,false,fVar68,auVar77._0_4_,auVar65._0_4_);
+      fVar60 = auVar77._0_4_;
+      fVar61 = auVar69._0_4_;
     }
     (pPVar27->crosshairsData).friendlySpawnAngleTestId = CVar24;
     CVar24 = (pPVar27->crosshairsData).enemySpawnAngleTestId;
-    LVar61 = (pPVar27->crosshairsData).localClientNum;
-    if (fVar65 == fVar64) {
-      CG_PlayerVisibilityMP_DeregisterCrosshairsTest(LVar61,CVar24);
+    LVar58 = (pPVar27->crosshairsData).localClientNum;
+    if (fVar61 == fVar60) {
+      CG_PlayerVisibilityMP_DeregisterCrosshairsTest(LVar58,CVar24);
       CVar24 = CG_PlayerVisibilityMP_CopyCrosshairsTest
                          ((pPVar27->crosshairsData).localClientNum,
                           (pPVar27->crosshairsData).underCrosshairsTestId);
     }
     else {
       CVar24 = CG_PlayerVisibilityMP_UpdateCrosshairsTest
-                         (LVar61,CVar24,false,true,fVar72,fVar64,fVar65);
+                         (LVar58,CVar24,false,true,fVar68,fVar60,fVar61);
     }
   }
   (pPVar27->crosshairsData).enemySpawnAngleTestId = CVar24;
-  pvVar59 = &local_19f8;
-  for (lVar47 = 0xc; lVar47 != 0; lVar47 = lVar47 + -1) {
-    *(undefined1 *)pvVar59 = 0;
-    pvVar59 = (vec3_t *)((longlong)&(pvVar59->_s_1).x + 1);
+  pvVar56 = &local_19f8;
+  for (lVar44 = 0xc; lVar44 != 0; lVar44 = lVar44 + -1) {
+    *(undefined1 *)pvVar56 = 0;
+    pvVar56 = (vec3_t *)((longlong)&(pvVar56->_s_1).x + 1);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -4998,42 +5017,42 @@ LAB_1425f4076:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUIElement_PlayerNameplates_SetEnabled(lua_State *param_1)
+int __cdecl LUIElement_PlayerNameplates_SetEnabled(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  PlayerNameplatesOptions *pPVar3;
+  LUIElement *element;
+  PlayerNameplatesOptions *pPVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              iVar1 = lua_toboolean(param_1,2);
-              pPVar3 = LUIElement_PlayerNameplates_GetData(pLVar2,param_1);
-              if (pPVar3 == (PlayerNameplatesOptions *)0x0) {
+              element = LUI_ToElement(luaVM,1);
+              iVar1 = lua_toboolean(luaVM,2);
+              pPVar2 = LUIElement_PlayerNameplates_GetData(element,luaVM);
+              if (pPVar2 == (PlayerNameplatesOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                                    ,0xb60,ASSERT_TYPE_ASSERT,"(options)","%s");
               }
-              pPVar3->nameplatesEnabled = 0 < iVar1;
+              pPVar2->nameplatesEnabled = 0 < iVar1;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -5042,7 +5061,7 @@ int __cdecl LUIElement_PlayerNameplates_SetEnabled(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetEnabled( false )");
+  luaL_error(luaVM,"USAGE: element:SetEnabled( false )");
 }
 
 
@@ -5058,42 +5077,42 @@ int __cdecl LUIElement_PlayerNameplates_SetEnabled(lua_State *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUIElement_PlayerNameplates_ShouldDisplayRank(lua_State *param_1)
+int __cdecl LUIElement_PlayerNameplates_ShouldDisplayRank(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  PlayerNameplatesOptions *pPVar3;
+  LUIElement *element;
+  PlayerNameplatesOptions *pPVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              iVar1 = lua_toboolean(param_1,2);
-              pPVar3 = LUIElement_PlayerNameplates_GetData(pLVar2,param_1);
-              if (pPVar3 == (PlayerNameplatesOptions *)0x0) {
+              element = LUI_ToElement(luaVM,1);
+              iVar1 = lua_toboolean(luaVM,2);
+              pPVar2 = LUIElement_PlayerNameplates_GetData(element,luaVM);
+              if (pPVar2 == (PlayerNameplatesOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                                    ,0xb73,ASSERT_TYPE_ASSERT,"(options)","%s");
               }
-              pPVar3->shouldDisplayRank = 0 < iVar1;
+              pPVar2->shouldDisplayRank = 0 < iVar1;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -5102,7 +5121,7 @@ int __cdecl LUIElement_PlayerNameplates_ShouldDisplayRank(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:ShouldDisplayRank( false )");
+  luaL_error(luaVM,"USAGE: element:ShouldDisplayRank( false )");
 }
 
 
@@ -5118,42 +5137,42 @@ int __cdecl LUIElement_PlayerNameplates_ShouldDisplayRank(lua_State *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUIElement_PlayerNameplates_ShouldDisplayChevron(lua_State *param_1)
+int __cdecl LUIElement_PlayerNameplates_ShouldDisplayChevron(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  PlayerNameplatesOptions *pPVar3;
+  LUIElement *element;
+  PlayerNameplatesOptions *pPVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              iVar1 = lua_toboolean(param_1,2);
-              pPVar3 = LUIElement_PlayerNameplates_GetData(pLVar2,param_1);
-              if (pPVar3 == (PlayerNameplatesOptions *)0x0) {
+              element = LUI_ToElement(luaVM,1);
+              iVar1 = lua_toboolean(luaVM,2);
+              pPVar2 = LUIElement_PlayerNameplates_GetData(element,luaVM);
+              if (pPVar2 == (PlayerNameplatesOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                                    ,0xb86,ASSERT_TYPE_ASSERT,"(options)","%s");
               }
-              pPVar3->shouldDisplayChevron = 0 < iVar1;
+              pPVar2->shouldDisplayChevron = 0 < iVar1;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -5162,7 +5181,7 @@ int __cdecl LUIElement_PlayerNameplates_ShouldDisplayChevron(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:ShouldDisplayChevron( false )");
+  luaL_error(luaVM,"USAGE: element:ShouldDisplayChevron( false )");
 }
 
 
@@ -5178,43 +5197,43 @@ int __cdecl LUIElement_PlayerNameplates_ShouldDisplayChevron(lua_State *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUIElement_PlayerNameplates_SetGameMode(lua_State *param_1)
+int __cdecl LUIElement_PlayerNameplates_SetGameMode(lua_State *luaVM)
 
 {
   int iVar1;
   NameplatesGameMode NVar2;
-  LUIElement *pLVar3;
-  PlayerNameplatesOptions *pPVar4;
+  LUIElement *element;
+  PlayerNameplatesOptions *pPVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar3 = LUI_ToElement(param_1,1);
-              NVar2 = lui_tointeger32(param_1,2);
-              pPVar4 = LUIElement_PlayerNameplates_GetData(pLVar3,param_1);
-              if (pPVar4 == (PlayerNameplatesOptions *)0x0) {
+              element = LUI_ToElement(luaVM,1);
+              NVar2 = lui_tointeger32(luaVM,2);
+              pPVar3 = LUIElement_PlayerNameplates_GetData(element,luaVM);
+              if (pPVar3 == (PlayerNameplatesOptions *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
                                    ,0xb99,ASSERT_TYPE_ASSERT,"(options)","%s");
               }
-              pPVar4->gameMode = NVar2;
+              pPVar3->gameMode = NVar2;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -5223,7 +5242,7 @@ int __cdecl LUIElement_PlayerNameplates_SetGameMode(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetGameMode( <gamemode> )");
+  luaL_error(luaVM,"USAGE: element:SetGameMode( <gamemode> )");
 }
 
 
@@ -5231,8 +5250,8 @@ int __cdecl LUIElement_PlayerNameplates_SetGameMode(lua_State *param_1)
 
 void __cdecl
 std::_Pop_heap_hole_by_index<EntityNameplate_*,EntityNameplate,std::less<void>_>
-          (EntityNameplate *param_1,long64 param_2,long64 param_3,EntityNameplate *param_4,
-          less<void> param_5)
+          (EntityNameplate *_First,long64 _Hole,long64 _Bottom,EntityNameplate *_Val,
+          less<void> _Pred)
 
 {
   EntityNameplate *pEVar1;
@@ -5244,61 +5263,61 @@ std::_Pop_heap_hole_by_index<EntityNameplate_*,EntityNameplate,std::less<void>_>
   longlong lVar7;
   uint uVar8;
   
-  lVar7 = param_3 + -1 >> 1;
-  lVar6 = param_2;
+  lVar7 = _Bottom + -1 >> 1;
+  lVar6 = _Hole;
   while (lVar6 < lVar7) {
     lVar5 = lVar6 * 2 + 2;
-    uVar8 = param_1[lVar6 * 2 + 2].renderFlags & 2;
-    if (((uVar8 != 0) && ((param_1[lVar6 * 2 + 1].renderFlags & 2) == 0)) ||
-       ((((param_1[lVar6 * 2 + 1].renderFlags & 2) == 0 || (uVar8 != 0)) &&
-        (param_1[lVar6 * 2 + 2].distanceSquared < param_1[lVar6 * 2 + 1].distanceSquared)))) {
+    uVar8 = _First[lVar6 * 2 + 2].renderFlags & 2;
+    if (((uVar8 != 0) && ((_First[lVar6 * 2 + 1].renderFlags & 2) == 0)) ||
+       ((((_First[lVar6 * 2 + 1].renderFlags & 2) == 0 || (uVar8 != 0)) &&
+        (_First[lVar6 * 2 + 2].distanceSquared < _First[lVar6 * 2 + 1].distanceSquared)))) {
       lVar5 = lVar6 * 2 + 1;
     }
-    pEVar1 = param_1 + lVar5;
+    pEVar1 = _First + lVar5;
     iVar4 = pEVar1->renderFlags;
     uVar3 = *(undefined8 *)&pEVar1->entityNum;
-    pEVar2 = param_1 + lVar6;
+    pEVar2 = _First + lVar6;
     pEVar2->distanceSquared = pEVar1->distanceSquared;
     pEVar2->renderFlags = iVar4;
     *(undefined8 *)&pEVar2->entityNum = uVar3;
-    param_1[lVar6].screenPosition.v[1] = param_1[lVar5].screenPosition.v[1];
+    _First[lVar6].screenPosition.v[1] = _First[lVar5].screenPosition.v[1];
     lVar6 = lVar5;
   }
   lVar5 = lVar6;
-  if ((lVar6 == lVar7) && ((param_3 & 1U) == 0)) {
-    pEVar2 = param_1 + param_3 + -1;
+  if ((lVar6 == lVar7) && ((_Bottom & 1U) == 0)) {
+    pEVar2 = _First + _Bottom + -1;
     iVar4 = pEVar2->renderFlags;
     uVar3 = *(undefined8 *)&pEVar2->entityNum;
-    pEVar1 = param_1 + lVar6;
+    pEVar1 = _First + lVar6;
     pEVar1->distanceSquared = pEVar2->distanceSquared;
     pEVar1->renderFlags = iVar4;
     *(undefined8 *)&pEVar1->entityNum = uVar3;
-    lVar5 = param_3 + -1;
-    param_1[lVar6].screenPosition.v[1] = param_1[param_3 + -1].screenPosition.v[1];
+    lVar5 = _Bottom + -1;
+    _First[lVar6].screenPosition.v[1] = _First[_Bottom + -1].screenPosition.v[1];
   }
-  while (param_2 < lVar5) {
+  while (_Hole < lVar5) {
     lVar6 = lVar5 + -1 >> 1;
-    uVar8 = param_1[lVar6].renderFlags & 2;
-    if (((uVar8 == 0) || ((param_4->renderFlags & 2) != 0)) &&
-       ((((param_4->renderFlags & 2) != 0 && (uVar8 == 0)) ||
-        (param_4->distanceSquared <= param_1[lVar6].distanceSquared)))) break;
-    pEVar1 = param_1 + lVar6;
+    uVar8 = _First[lVar6].renderFlags & 2;
+    if (((uVar8 == 0) || ((_Val->renderFlags & 2) != 0)) &&
+       ((((_Val->renderFlags & 2) != 0 && (uVar8 == 0)) ||
+        (_Val->distanceSquared <= _First[lVar6].distanceSquared)))) break;
+    pEVar1 = _First + lVar6;
     iVar4 = pEVar1->renderFlags;
     uVar3 = *(undefined8 *)&pEVar1->entityNum;
-    pEVar2 = param_1 + lVar5;
+    pEVar2 = _First + lVar5;
     pEVar2->distanceSquared = pEVar1->distanceSquared;
     pEVar2->renderFlags = iVar4;
     *(undefined8 *)&pEVar2->entityNum = uVar3;
-    param_1[lVar5].screenPosition.v[1] = param_1[lVar6].screenPosition.v[1];
+    _First[lVar5].screenPosition.v[1] = _First[lVar6].screenPosition.v[1];
     lVar5 = lVar6;
   }
-  iVar4 = param_4->renderFlags;
-  uVar3 = *(undefined8 *)&param_4->entityNum;
-  pEVar1 = param_1 + lVar5;
-  pEVar1->distanceSquared = param_4->distanceSquared;
+  iVar4 = _Val->renderFlags;
+  uVar3 = *(undefined8 *)&_Val->entityNum;
+  pEVar1 = _First + lVar5;
+  pEVar1->distanceSquared = _Val->distanceSquared;
   pEVar1->renderFlags = iVar4;
   *(undefined8 *)&pEVar1->entityNum = uVar3;
-  param_1[lVar5].screenPosition.v[1] = (param_4->screenPosition).v[1];
+  _First[lVar5].screenPosition.v[1] = (_Val->screenPosition).v[1];
   return;
 }
 
@@ -5318,18 +5337,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupPlayerNameplates_
 
 // 1425F5670  LUI_LuaCall_LUIElement_SetupPlayerNameplates  (lui/lui_customelement_playernameplates.cpp:3037)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupPlayerNameplates_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupPlayerNameplates_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5349,7 +5368,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -5363,16 +5382,16 @@ int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates_impl(lua_State *param_1
   int iVar9;
   uint uVar10;
   int iVar11;
-  LUIElement *pLVar12;
+  LUIElement *element;
   undefined1 *_Dst;
-  GfxImage *pGVar13;
-  longlong lVar14;
-  undefined4 *puVar15;
-  char *pcVar16;
-  undefined4 *puVar17;
-  longlong lVar18;
-  int iVar19;
-  undefined4 uVar20;
+  GfxImage *pGVar12;
+  longlong lVar13;
+  undefined4 *puVar14;
+  char *pcVar15;
+  undefined4 *puVar16;
+  longlong lVar17;
+  int column;
+  undefined4 uVar18;
   bdRandom local_res10 [2];
   char local_res18;
   bdRandom local_res20 [2];
@@ -5388,70 +5407,70 @@ int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates_impl(lua_State *param_1
   undefined8 local_40;
   
   local_40 = 0xfffffffffffffffe;
-  iVar8 = lua_gettop(param_1);
+  iVar8 = lua_gettop(luaVM);
   if (iVar8 != 4) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar19 = 1;
-  iVar8 = lua_isuserdata(param_1,1);
+  column = 1;
+  iVar8 = lua_isuserdata(luaVM,1);
   if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar8 = lua_type(param_1,2);
+  iVar8 = lua_type(luaVM,2);
   if (iVar8 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar8 = lua_isnumber(param_1,3);
+  iVar8 = lua_isnumber(luaVM,3);
   if (iVar8 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar8 = lua_type(param_1,4);
+  iVar8 = lua_type(luaVM,4);
   if (iVar8 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar8 = lua_tointeger32(param_1,3);
+  iVar8 = lua_tointeger32(luaVM,3);
   local_64 = CL_Mgr_GetClientFromController(iVar8);
-  pLVar12 = LUI_ToElement(param_1,1);
-  iVar8 = lua_toboolean(param_1,4);
+  element = LUI_ToElement(luaVM,1);
+  iVar8 = lua_toboolean(luaVM,4);
   local_res18 = iVar8 != 0;
-  LUIElement_InitTextLikeElement(pLVar12);
+  LUIElement_InitTextLikeElement(element);
   iVar8 = FontCache_GetMinHeightForDistanceField();
-  (pLVar12->field36_0x110).imageData.uMax = (float)iVar8;
-  pLVar12->usageFlags = pLVar12->usageFlags | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
-  pLVar12->layoutFunction = LUIElement_PlayerNameplates_Layout;
-  pLVar12->renderFunction = LUIElement_PlayerNameplates_Render;
+  (element->field36_0x110).imageData.uMax = (float)iVar8;
+  element->usageFlags = element->usageFlags | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
+  element->layoutFunction = LUIElement_PlayerNameplates_Layout;
+  element->renderFunction = LUIElement_PlayerNameplates_Render;
   iVar8 = -1;
-  lua_getfield(param_1,2,"nameplateSetting");
-  iVar9 = lua_isnumber(param_1,-1);
+  lua_getfield(luaVM,2,"nameplateSetting");
+  iVar9 = lua_isnumber(luaVM,-1);
   if (iVar9 != 0) {
-    iVar8 = lui_tointeger32(param_1,-1);
+    iVar8 = lui_tointeger32(luaVM,-1);
   }
-  lua_settop(param_1,-2);
-  LUI_LUIElement_RegisterMethods(pLVar12,param_1,s_anchoredMethods);
-  bVar5 = LUI_ElementHasWeakTableEntry(pLVar12,param_1);
+  lua_settop(luaVM,-2);
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_anchoredMethods);
+  bVar5 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x41,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar12,param_1);
-  _Dst = lua_newuserdata(param_1,0x5fb0);
-  lua_createtable(param_1,0,2);
-  luaL_register(param_1,(char *)0x0,LUIPlayerNameplatesOptions_metatable);
-  lua_setmetatable(param_1,-2);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar12->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x5fb0);
+  lua_createtable(luaVM,0,2);
+  luaL_register(luaVM,(char *)0x0,LUIPlayerNameplatesOptions_metatable);
+  lua_setmetatable(luaVM,-2);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x4c,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar12->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x5fb0);
   if (_Dst == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5459,48 +5478,48 @@ int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates_impl(lua_State *param_1
                        ,0xc02,ASSERT_TYPE_ASSERT,"(options)","%s");
   }
   memset(_Dst,0,0x5fb0);
-  puVar17 = (undefined4 *)(_Dst + 0xa78);
-  lVar18 = 0xf8;
+  puVar16 = (undefined4 *)(_Dst + 0xa78);
+  lVar17 = 0xf8;
   do {
     bdRandom::bdRandom(local_res10);
     bdRandom::nextUBytes(local_res10,(uchar *)&local_58,8);
-    puVar17[-1] = local_58;
-    *puVar17 = local_54;
-    puVar15 = &local_58;
-    for (lVar14 = 8; lVar14 != 0; lVar14 = lVar14 + -1) {
-      *(undefined1 *)puVar15 = 0;
-      puVar15 = (undefined4 *)((longlong)puVar15 + 1);
+    puVar16[-1] = local_58;
+    *puVar16 = local_54;
+    puVar14 = &local_58;
+    for (lVar13 = 8; lVar13 != 0; lVar13 = lVar13 + -1) {
+      *(undefined1 *)puVar14 = 0;
+      puVar14 = (undefined4 *)((longlong)puVar14 + 1);
     }
-    *(undefined1 *)(puVar17 + 1) = 1;
-    secure_uint8_t::secureInt8_Set((secure_uint8_t *)(puVar17 + -2),'\0');
+    *(undefined1 *)(puVar16 + 1) = 1;
+    secure_uint8_t::secureInt8_Set((secure_uint8_t *)(puVar16 + -2),'\0');
     bdRandom::~bdRandom(local_res10);
     bdRandom::bdRandom(local_res20);
     bdRandom::nextUBytes(local_res20,(uchar *)&local_50,8);
-    puVar17[7] = local_50;
-    puVar17[8] = local_4c;
-    puVar15 = &local_50;
-    for (lVar14 = 8; lVar14 != 0; lVar14 = lVar14 + -1) {
-      *(undefined1 *)puVar15 = 0;
-      puVar15 = (undefined4 *)((longlong)puVar15 + 1);
+    puVar16[7] = local_50;
+    puVar16[8] = local_4c;
+    puVar14 = &local_50;
+    for (lVar13 = 8; lVar13 != 0; lVar13 = lVar13 + -1) {
+      *(undefined1 *)puVar14 = 0;
+      puVar14 = (undefined4 *)((longlong)puVar14 + 1);
     }
-    *(undefined1 *)(puVar17 + 9) = 1;
-    secure_uint8_t::secureInt8_Set((secure_uint8_t *)(puVar17 + 6),'\0');
+    *(undefined1 *)(puVar16 + 9) = 1;
+    secure_uint8_t::secureInt8_Set((secure_uint8_t *)(puVar16 + 6),'\0');
     bdRandom::~bdRandom(local_res20);
     bdRandom::bdRandom(&local_68);
     bdRandom::nextUBytes(&local_68,(uchar *)&local_48,8);
-    puVar17[0xb] = local_48;
-    puVar17[0xc] = local_44;
-    puVar15 = &local_48;
-    for (lVar14 = 8; lVar14 != 0; lVar14 = lVar14 + -1) {
-      *(undefined1 *)puVar15 = 0;
-      puVar15 = (undefined4 *)((longlong)puVar15 + 1);
+    puVar16[0xb] = local_48;
+    puVar16[0xc] = local_44;
+    puVar14 = &local_48;
+    for (lVar13 = 8; lVar13 != 0; lVar13 = lVar13 + -1) {
+      *(undefined1 *)puVar14 = 0;
+      puVar14 = (undefined4 *)((longlong)puVar14 + 1);
     }
-    *(undefined1 *)(puVar17 + 0xd) = 1;
-    secure_uint8_t::secureInt8_Set((secure_uint8_t *)(puVar17 + 10),'\0');
+    *(undefined1 *)(puVar16 + 0xd) = 1;
+    secure_uint8_t::secureInt8_Set((secure_uint8_t *)(puVar16 + 10),'\0');
     bdRandom::~bdRandom(&local_68);
-    puVar17 = puVar17 + 0x16;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
+    puVar16 = puVar16 + 0x16;
+    lVar17 = lVar17 + -1;
+  } while (lVar17 != 0);
   GVar6 = Com_GameMode_GetActiveGameMode();
   local_res10[0].m_val._0_1_ = BG_GameInterface_GameModeIsMP(GVar6);
   pdVar2 = DVARBOOL_onlinegame;
@@ -5526,13 +5545,13 @@ int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates_impl(lua_State *param_1
   *(uint *)(_Dst + 8) = uVar10;
   if (uVar10 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
   uVar10 = BG_Omnvar_GetIndexByName("ui_hide_nameplates_for_zero_health");
   *(uint *)(_Dst + 0xc) = uVar10;
   if (uVar10 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
   uVar10 = BG_Omnvar_GetIndexByName("ui_hide_nameplate_strings");
   cVar4 = (char)local_res10[0].m_val;
@@ -5546,29 +5565,29 @@ int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates_impl(lua_State *param_1
     *(uint *)(_Dst + 0x10) = uVar10;
     if (uVar10 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
     uVar10 = BG_Omnvar_GetIndexByName("ui_in_infil");
     *(uint *)(_Dst + 0x18) = uVar10;
     if (uVar10 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
     uVar10 = BG_Omnvar_GetIndexByName("ui_tac_ops_map_open");
     *(uint *)(_Dst + 0x1c) = uVar10;
     if (uVar10 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
-  pGVar13 = Image_Register("icon_obit_died",IMAGE_TRACK_HUD);
-  *(GfxImage **)(_Dst + 0x988) = pGVar13;
-  pGVar13 = Image_Register("hud_icon_nameplate_chevron",IMAGE_TRACK_HUD);
-  *(GfxImage **)(_Dst + 0x990) = pGVar13;
-  pGVar13 = Image_Register("hud_icon_nameplate_chevron_enemy",IMAGE_TRACK_HUD);
-  *(GfxImage **)(_Dst + 0x998) = pGVar13;
-  pGVar13 = Image_Register("hud_icon_nameplate_chevron_most_wanted",IMAGE_TRACK_HUD);
-  *(GfxImage **)(_Dst + 0x9a0) = pGVar13;
+  pGVar12 = Image_Register("icon_obit_died",IMAGE_TRACK_HUD);
+  *(GfxImage **)(_Dst + 0x988) = pGVar12;
+  pGVar12 = Image_Register("hud_icon_nameplate_chevron",IMAGE_TRACK_HUD);
+  *(GfxImage **)(_Dst + 0x990) = pGVar12;
+  pGVar12 = Image_Register("hud_icon_nameplate_chevron_enemy",IMAGE_TRACK_HUD);
+  *(GfxImage **)(_Dst + 0x998) = pGVar12;
+  pGVar12 = Image_Register("hud_icon_nameplate_chevron_most_wanted",IMAGE_TRACK_HUD);
+  *(GfxImage **)(_Dst + 0x9a0) = pGVar12;
   if ((cVar4 == '\0') || (!bVar5)) {
     uVar7 = 0;
   }
@@ -5588,13 +5607,13 @@ int __cdecl LUI_LuaCall_LUIElement_SetupPlayerNameplates_impl(lua_State *param_1
   }
   iVar9 = StringTable_GetRowCount(local_60);
   bVar5 = false;
-  lua_getfield(param_1,2,"tacOpsMap");
-  iVar11 = lua_type(param_1,-1);
+  lua_getfield(luaVM,2,"tacOpsMap");
+  iVar11 = lua_type(luaVM,-1);
   if (iVar11 == 1) {
-    iVar11 = lua_toboolean(param_1,-1);
+    iVar11 = lua_toboolean(luaVM,-1);
     bVar5 = iVar11 != 0;
   }
-  lua_settop(param_1,-2);
+  lua_settop(luaVM,-2);
   pdVar2 = DVARINT_cg_nameplateSettingOverride;
   if (bVar5) {
 LAB_1425f5e66:
@@ -5621,11 +5640,11 @@ LAB_1425f5e6b:
     if (iVar8 <= iVar9 + -1) goto LAB_1425f5ed3;
   }
   GVar6 = Com_GameMode_GetActiveGameMode();
-  pcVar16 = "cp_default";
+  pcVar15 = "cp_default";
   if (GVar6 != CP) {
-    pcVar16 = "mp_default";
+    pcVar15 = "mp_default";
   }
-  iVar8 = StringTable_LookupRowNumForValue(local_60,0,pcVar16);
+  iVar8 = StringTable_LookupRowNumForValue(local_60,0,pcVar15);
   if (iVar8 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_playernameplates.cpp"
@@ -5635,17 +5654,17 @@ LAB_1425f5e6b:
   }
 LAB_1425f5ed3:
   iVar9 = StringTable_GetColumnCount(local_60);
-  lVar18 = (longlong)(iVar9 + -1);
+  lVar17 = (longlong)(iVar9 + -1);
   if (0 < iVar9 + -1) {
-    puVar17 = (undefined4 *)(_Dst + 0x9a8);
+    puVar16 = (undefined4 *)(_Dst + 0x9a8);
     do {
-      pcVar16 = StringTable_GetColumnValueForRow(local_60,iVar8,iVar19);
-      uVar20 = strtof(pcVar16,0);
-      *puVar17 = uVar20;
-      iVar19 = iVar19 + 1;
-      puVar17 = puVar17 + 1;
-      lVar18 = lVar18 + -1;
-    } while (lVar18 != 0);
+      pcVar15 = StringTable_GetColumnValueForRow(local_60,iVar8,column);
+      uVar18 = strtof(pcVar15,0);
+      *puVar16 = uVar18;
+      column = column + 1;
+      puVar16 = puVar16 + 1;
+      lVar17 = lVar17 + -1;
+    } while (lVar17 != 0);
   }
   *(LocalClientNum_t *)(_Dst + 0x5fa0) = local_64;
   *(undefined2 *)(_Dst + 0x5fa4) = 0xff;
@@ -5661,7 +5680,7 @@ LAB_1425f5ed3:
 
 void __cdecl
 std::_Make_heap_unchecked<EntityNameplate_*,std::less<void>_>
-          (EntityNameplate *param_1,EntityNameplate *param_2,less<void> param_3)
+          (EntityNameplate *_First,EntityNameplate *_Last,less<void> _Pred)
 
 {
   EntityNameplate *pEVar1;
@@ -5680,11 +5699,11 @@ std::_Make_heap_unchecked<EntityNameplate_*,std::less<void>_>
   uint uVar14;
   float local_48;
   
-  uVar4 = ((longlong)param_2 - (longlong)param_1) / 0x14;
+  uVar4 = ((longlong)_Last - (longlong)_First) / 0x14;
   lVar11 = (longlong)uVar4 >> 1;
   if (0 < lVar11) {
     lVar13 = (longlong)(uVar4 - 1) >> 1;
-    pEVar12 = param_1 + lVar11;
+    pEVar12 = _First + lVar11;
     do {
       fVar3 = pEVar12[-1].screenPosition.v[1];
       pEVar1 = pEVar12 + -1;
@@ -5695,57 +5714,57 @@ std::_Make_heap_unchecked<EntityNameplate_*,std::less<void>_>
       lVar10 = lVar11;
       while (lVar10 < lVar13) {
         lVar9 = lVar10 * 2 + 2;
-        uVar14 = param_1[lVar10 * 2 + 2].renderFlags & 2;
-        if (((uVar14 != 0) && ((param_1[lVar10 * 2 + 1].renderFlags & 2) == 0)) ||
-           ((((param_1[lVar10 * 2 + 1].renderFlags & 2) == 0 || (uVar14 != 0)) &&
-            (param_1[lVar10 * 2 + 2].distanceSquared < param_1[lVar10 * 2 + 1].distanceSquared)))) {
+        uVar14 = _First[lVar10 * 2 + 2].renderFlags & 2;
+        if (((uVar14 != 0) && ((_First[lVar10 * 2 + 1].renderFlags & 2) == 0)) ||
+           ((((_First[lVar10 * 2 + 1].renderFlags & 2) == 0 || (uVar14 != 0)) &&
+            (_First[lVar10 * 2 + 2].distanceSquared < _First[lVar10 * 2 + 1].distanceSquared)))) {
           lVar9 = lVar10 * 2 + 1;
         }
-        pEVar12 = param_1 + lVar9;
+        pEVar12 = _First + lVar9;
         iVar8 = pEVar12->renderFlags;
         uVar7 = *(undefined8 *)&pEVar12->entityNum;
-        pEVar2 = param_1 + lVar10;
+        pEVar2 = _First + lVar10;
         pEVar2->distanceSquared = pEVar12->distanceSquared;
         pEVar2->renderFlags = iVar8;
         *(undefined8 *)&pEVar2->entityNum = uVar7;
-        param_1[lVar10].screenPosition.v[1] = param_1[lVar9].screenPosition.v[1];
+        _First[lVar10].screenPosition.v[1] = _First[lVar9].screenPosition.v[1];
         lVar10 = lVar9;
       }
       lVar9 = lVar10;
       if ((lVar10 == lVar13) && ((uVar4 & 1) == 0)) {
-        pEVar2 = param_1 + (uVar4 - 1);
+        pEVar2 = _First + (uVar4 - 1);
         iVar8 = pEVar2->renderFlags;
         uVar7 = *(undefined8 *)&pEVar2->entityNum;
-        pEVar12 = param_1 + lVar10;
+        pEVar12 = _First + lVar10;
         pEVar12->distanceSquared = pEVar2->distanceSquared;
         pEVar12->renderFlags = iVar8;
         *(undefined8 *)&pEVar12->entityNum = uVar7;
         lVar9 = uVar4 - 1;
-        param_1[lVar10].screenPosition.v[1] = param_1[uVar4 - 1].screenPosition.v[1];
+        _First[lVar10].screenPosition.v[1] = _First[uVar4 - 1].screenPosition.v[1];
       }
       if (lVar11 < lVar9) {
         do {
           lVar10 = lVar9 + -1 >> 1;
-          uVar14 = param_1[lVar10].renderFlags & 2;
+          uVar14 = _First[lVar10].renderFlags & 2;
           if (((uVar14 == 0) || ((uVar5 & 0x200000000) != 0)) &&
              ((((uVar5 & 0x200000000) != 0 && (uVar14 == 0)) ||
-              ((float)(undefined4)uVar5 <= param_1[lVar10].distanceSquared)))) break;
-          pEVar12 = param_1 + lVar10;
+              ((float)(undefined4)uVar5 <= _First[lVar10].distanceSquared)))) break;
+          pEVar12 = _First + lVar10;
           iVar8 = pEVar12->renderFlags;
           uVar7 = *(undefined8 *)&pEVar12->entityNum;
-          pEVar2 = param_1 + lVar9;
+          pEVar2 = _First + lVar9;
           pEVar2->distanceSquared = pEVar12->distanceSquared;
           pEVar2->renderFlags = iVar8;
           *(undefined8 *)&pEVar2->entityNum = uVar7;
-          param_1[lVar9].screenPosition.v[1] = param_1[lVar10].screenPosition.v[1];
+          _First[lVar9].screenPosition.v[1] = _First[lVar10].screenPosition.v[1];
           lVar9 = lVar10;
         } while (lVar11 < lVar10);
       }
-      pEVar12 = param_1 + lVar9;
+      pEVar12 = _First + lVar9;
       pEVar12->distanceSquared = (float)(undefined4)uVar5;
       pEVar12->renderFlags = uVar5._4_4_;
       *(undefined8 *)&pEVar12->entityNum = uVar6;
-      param_1[lVar9].screenPosition.v[1] = fVar3;
+      _First[lVar9].screenPosition.v[1] = fVar3;
       pEVar12 = pEVar1;
     } while (0 < lVar11);
   }
@@ -5757,8 +5776,7 @@ std::_Make_heap_unchecked<EntityNameplate_*,std::less<void>_>
 
 void __cdecl
 std::_Med3_unchecked<EntityNameplate_*,std::less<void>_>
-          (EntityNameplate *param_1,EntityNameplate *param_2,EntityNameplate *param_3,
-          less<void> param_4)
+          (EntityNameplate *_First,EntityNameplate *_Mid,EntityNameplate *_Last,less<void> _Pred)
 
 {
   float fVar1;
@@ -5771,57 +5789,57 @@ std::_Med3_unchecked<EntityNameplate_*,std::less<void>_>
   int iVar8;
   uint uVar9;
   
-  uVar9 = param_2->renderFlags & 2;
-  if (((uVar9 != 0) && ((param_1->renderFlags & 2) == 0)) ||
-     ((((param_1->renderFlags & 2) == 0 || (uVar9 != 0)) &&
-      (param_2->distanceSquared < param_1->distanceSquared)))) {
-    iVar6 = param_1->renderFlags;
-    uVar2 = *(undefined8 *)&param_1->entityNum;
-    fVar7 = param_2->distanceSquared;
-    iVar8 = param_2->renderFlags;
-    uVar3 = *(undefined8 *)&param_2->entityNum;
-    fVar1 = (param_2->screenPosition).v[1];
-    param_2->distanceSquared = param_1->distanceSquared;
-    param_2->renderFlags = iVar6;
-    *(undefined8 *)&param_2->entityNum = uVar2;
-    (param_2->screenPosition).v[1] = (param_1->screenPosition).v[1];
-    param_1->distanceSquared = fVar7;
-    param_1->renderFlags = iVar8;
-    *(undefined8 *)&param_1->entityNum = uVar3;
-    (param_1->screenPosition).v[1] = fVar1;
+  uVar9 = _Mid->renderFlags & 2;
+  if (((uVar9 != 0) && ((_First->renderFlags & 2) == 0)) ||
+     ((((_First->renderFlags & 2) == 0 || (uVar9 != 0)) &&
+      (_Mid->distanceSquared < _First->distanceSquared)))) {
+    iVar6 = _First->renderFlags;
+    uVar2 = *(undefined8 *)&_First->entityNum;
+    fVar7 = _Mid->distanceSquared;
+    iVar8 = _Mid->renderFlags;
+    uVar3 = *(undefined8 *)&_Mid->entityNum;
+    fVar1 = (_Mid->screenPosition).v[1];
+    _Mid->distanceSquared = _First->distanceSquared;
+    _Mid->renderFlags = iVar6;
+    *(undefined8 *)&_Mid->entityNum = uVar2;
+    (_Mid->screenPosition).v[1] = (_First->screenPosition).v[1];
+    _First->distanceSquared = fVar7;
+    _First->renderFlags = iVar8;
+    *(undefined8 *)&_First->entityNum = uVar3;
+    (_First->screenPosition).v[1] = fVar1;
   }
-  uVar9 = param_3->renderFlags & 2;
-  if (((uVar9 != 0) && ((param_2->renderFlags & 2) == 0)) ||
-     ((((param_2->renderFlags & 2) == 0 || (uVar9 != 0)) &&
-      (param_3->distanceSquared < param_2->distanceSquared)))) {
-    iVar6 = param_2->renderFlags;
-    uVar2 = *(undefined8 *)&param_2->entityNum;
-    uVar4 = param_3->distanceSquared;
-    uVar5 = param_3->renderFlags;
-    uVar3 = *(undefined8 *)&param_3->entityNum;
-    fVar1 = (param_3->screenPosition).v[1];
-    param_3->distanceSquared = param_2->distanceSquared;
-    param_3->renderFlags = iVar6;
-    *(undefined8 *)&param_3->entityNum = uVar2;
-    (param_3->screenPosition).v[1] = (param_2->screenPosition).v[1];
-    param_2->distanceSquared = (float)uVar4;
-    param_2->renderFlags = uVar5;
-    *(undefined8 *)&param_2->entityNum = uVar3;
-    (param_2->screenPosition).v[1] = fVar1;
-    uVar9 = param_2->renderFlags & 2;
-    if (((uVar9 != 0) && ((param_1->renderFlags & 2) == 0)) ||
-       ((((param_1->renderFlags & 2) == 0 || (uVar9 != 0)) &&
-        (param_2->distanceSquared < param_1->distanceSquared)))) {
-      iVar6 = param_1->renderFlags;
-      uVar2 = *(undefined8 *)&param_1->entityNum;
-      param_2->distanceSquared = param_1->distanceSquared;
-      param_2->renderFlags = iVar6;
-      *(undefined8 *)&param_2->entityNum = uVar2;
-      (param_2->screenPosition).v[1] = (param_1->screenPosition).v[1];
-      param_1->distanceSquared = (float)uVar4;
-      param_1->renderFlags = uVar5;
-      *(undefined8 *)&param_1->entityNum = uVar3;
-      (param_1->screenPosition).v[1] = fVar1;
+  uVar9 = _Last->renderFlags & 2;
+  if (((uVar9 != 0) && ((_Mid->renderFlags & 2) == 0)) ||
+     ((((_Mid->renderFlags & 2) == 0 || (uVar9 != 0)) &&
+      (_Last->distanceSquared < _Mid->distanceSquared)))) {
+    iVar6 = _Mid->renderFlags;
+    uVar2 = *(undefined8 *)&_Mid->entityNum;
+    uVar4 = _Last->distanceSquared;
+    uVar5 = _Last->renderFlags;
+    uVar3 = *(undefined8 *)&_Last->entityNum;
+    fVar1 = (_Last->screenPosition).v[1];
+    _Last->distanceSquared = _Mid->distanceSquared;
+    _Last->renderFlags = iVar6;
+    *(undefined8 *)&_Last->entityNum = uVar2;
+    (_Last->screenPosition).v[1] = (_Mid->screenPosition).v[1];
+    _Mid->distanceSquared = (float)uVar4;
+    _Mid->renderFlags = uVar5;
+    *(undefined8 *)&_Mid->entityNum = uVar3;
+    (_Mid->screenPosition).v[1] = fVar1;
+    uVar9 = _Mid->renderFlags & 2;
+    if (((uVar9 != 0) && ((_First->renderFlags & 2) == 0)) ||
+       ((((_First->renderFlags & 2) == 0 || (uVar9 != 0)) &&
+        (_Mid->distanceSquared < _First->distanceSquared)))) {
+      iVar6 = _First->renderFlags;
+      uVar2 = *(undefined8 *)&_First->entityNum;
+      _Mid->distanceSquared = _First->distanceSquared;
+      _Mid->renderFlags = iVar6;
+      *(undefined8 *)&_Mid->entityNum = uVar2;
+      (_Mid->screenPosition).v[1] = (_First->screenPosition).v[1];
+      _First->distanceSquared = (float)uVar4;
+      _First->renderFlags = uVar5;
+      *(undefined8 *)&_First->entityNum = uVar3;
+      (_First->screenPosition).v[1] = fVar1;
     }
   }
   return;
@@ -6048,7 +6066,7 @@ LAB_1425ea813:
 
 void __cdecl
 std::_Sort_unchecked<EntityNameplate_*,std::less<void>_>
-          (EntityNameplate *param_1,EntityNameplate *param_2,long64 param_3,less<void> param_4)
+          (EntityNameplate *_First,EntityNameplate *_Last,long64 _Ideal,less<void> _Pred)
 
 {
   float fVar1;
@@ -6069,25 +6087,25 @@ std::_Sort_unchecked<EntityNameplate_*,std::less<void>_>
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStack_b8;
-  lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar4 = (longlong)_Last - (longlong)_First;
   do {
     lVar4 = lVar4 / 0x14;
     if (lVar4 < 0x21) {
 LAB_1425ead65:
-      if (((1 < lVar4) && (param_1 != param_2)) && (pEVar8 = param_1 + 1, pEVar8 != param_2)) {
+      if (((1 < lVar4) && (_First != _Last)) && (pEVar8 = _First + 1, pEVar8 != _Last)) {
         _Size = 0x14;
         pEVar7 = pEVar8;
         do {
           local_80 = *(undefined1 (*) [16])pEVar7;
           auVar10 = ZEXT1664(local_80);
           fVar1 = *(float *)((longlong)&pEVar7->screenPosition + 4);
-          if ((((local_80._0_8_ & 0x200000000) != 0) && ((param_1->renderFlags & 2) == 0)) ||
-             ((((param_1->renderFlags & 2) == 0 || ((local_80._4_4_ & 2) != 0)) &&
-              ((float)local_80._0_4_ < param_1->distanceSquared)))) {
+          if ((((local_80._0_8_ & 0x200000000) != 0) && ((_First->renderFlags & 2) == 0)) ||
+             ((((_First->renderFlags & 2) == 0 || ((local_80._4_4_ & 2) != 0)) &&
+              ((float)local_80._0_4_ < _First->distanceSquared)))) {
             _Ptr_move_cat<EntityNameplate,EntityNameplate>(&local_88,(EntityNameplate **)local_68);
-            memmove(pEVar8,param_1,_Size);
-            *(undefined1 (*) [16])param_1 = auVar10._0_16_;
-            (param_1->screenPosition).v[1] = fVar1;
+            memmove(pEVar8,_First,_Size);
+            *(undefined1 (*) [16])_First = auVar10._0_16_;
+            (_First->screenPosition).v[1] = fVar1;
           }
           else {
             uVar9 = local_80._4_4_ & 2;
@@ -6110,53 +6128,53 @@ LAB_1425ead65:
           }
           pEVar7 = pEVar7 + 1;
           _Size = _Size + 0x14;
-        } while (pEVar7 != param_2);
+        } while (pEVar7 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar4) {
-        _Make_heap_unchecked<EntityNameplate_*,std::less<void>_>(param_1,param_2,param_4);
-        if (((longlong)param_2 - (longlong)param_1) / 0x14 < 2) {
+        _Make_heap_unchecked<EntityNameplate_*,std::less<void>_>(_First,_Last,_Pred);
+        if (((longlong)_Last - (longlong)_First) / 0x14 < 2) {
           return;
         }
-        pEVar8 = param_2 + -1;
+        pEVar8 = _Last + -1;
         do {
           local_68._16_4_ = (pEVar8->screenPosition).v[1];
           local_68._0_8_ = *(undefined8 *)pEVar8;
           local_68._8_8_ = *(undefined8 *)&pEVar8->entityNum;
-          iVar3 = param_1->renderFlags;
-          uVar2 = *(undefined8 *)&param_1->entityNum;
-          pEVar8->distanceSquared = param_1->distanceSquared;
+          iVar3 = _First->renderFlags;
+          uVar2 = *(undefined8 *)&_First->entityNum;
+          pEVar8->distanceSquared = _First->distanceSquared;
           pEVar8->renderFlags = iVar3;
           *(undefined8 *)&pEVar8->entityNum = uVar2;
-          (pEVar8->screenPosition).v[1] = (param_1->screenPosition).v[1];
+          (pEVar8->screenPosition).v[1] = (_First->screenPosition).v[1];
           _Pop_heap_hole_by_index<EntityNameplate_*,EntityNameplate,std::less<void>_>
-                    (param_1,0,((longlong)pEVar8 - (longlong)param_1) / 0x14,
-                     (EntityNameplate *)local_68,param_4);
+                    (_First,0,((longlong)pEVar8 - (longlong)_First) / 0x14,
+                     (EntityNameplate *)local_68,_Pred);
           pEVar8 = pEVar8 + -1;
-        } while (1 < ((longlong)pEVar8 + (0x14 - (longlong)param_1)) / 0x14);
+        } while (1 < ((longlong)pEVar8 + (0x14 - (longlong)_First)) / 0x14);
         return;
       }
       goto LAB_1425ead65;
     }
     _Partition_by_median_guess_unchecked<EntityNameplate_*,std::less<void>_>
-              ((pair<EntityNameplate_*,EntityNameplate_*> *)local_68,param_1,param_2,param_4);
+              ((pair<EntityNameplate_*,EntityNameplate_*> *)local_68,_First,_Last,_Pred);
     uVar2 = local_68._8_8_;
     pEVar8 = (EntityNameplate *)local_68._0_8_;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((local_68._0_8_ - (longlong)param_1) / 0x14 < ((longlong)param_2 - local_68._8_8_) / 0x14) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((local_68._0_8_ - (longlong)_First) / 0x14 < ((longlong)_Last - local_68._8_8_) / 0x14) {
       _Sort_unchecked<EntityNameplate_*,std::less<void>_>
-                (param_1,(EntityNameplate *)local_68._0_8_,param_3,param_4);
-      pEVar8 = param_2;
-      param_1 = (EntityNameplate *)uVar2;
+                (_First,(EntityNameplate *)local_68._0_8_,_Ideal,_Pred);
+      pEVar8 = _Last;
+      _First = (EntityNameplate *)uVar2;
     }
     else {
       _Sort_unchecked<EntityNameplate_*,std::less<void>_>
-                ((EntityNameplate *)local_68._8_8_,param_2,param_3,param_4);
+                ((EntityNameplate *)local_68._8_8_,_Last,_Ideal,_Pred);
     }
-    lVar4 = (longlong)pEVar8 - (longlong)param_1;
-    param_2 = pEVar8;
+    lVar4 = (longlong)pEVar8 - (longlong)_First;
+    _Last = pEVar8;
   } while( true );
 }
 

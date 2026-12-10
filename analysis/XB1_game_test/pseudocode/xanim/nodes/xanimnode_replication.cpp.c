@@ -25,8 +25,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 XAnimCalcNotetrackWeights<2,AIAnim_XAnimFingerNotetrackLeafFunctor>
-          (XAnimInfo *param_1,float *param_2,float *param_3,
-          AIAnim_XAnimFingerNotetrackLeafFunctor param_4)
+          (XAnimInfo *info,float *parentNTWeights,float *parentAnimWeights,
+          AIAnim_XAnimFingerNotetrackLeafFunctor calcLeafFunctor)
 
 {
   uint uVar1;
@@ -34,25 +34,25 @@ XAnimCalcNotetrackWeights<2,AIAnim_XAnimFingerNotetrackLeafFunctor>
   byte bVar3;
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  scr_string_t sVar6;
-  scr_string_t sVar7;
-  scr_string_t sVar8;
-  scr_string_t sVar9;
-  byte bVar10;
-  int iVar11;
-  XAnimInfo *pXVar12;
-  byte bVar13;
-  longlong lVar14;
-  char cVar15;
-  longlong lVar16;
-  longlong lVar17;
-  ushort uVar18;
-  float *pfVar19;
-  bool bVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
+  scr_string_t blendInStartNotetrack;
+  scr_string_t blendInEndNotetrack;
+  scr_string_t blendOutStartNotetrack;
+  scr_string_t blendOutEndNotetrack;
+  byte bVar6;
+  int iVar7;
+  XAnimInfo *info_00;
+  byte bVar8;
+  longlong lVar9;
+  char cVar10;
+  longlong lVar11;
+  longlong lVar12;
+  ushort infoIndex;
+  float *pfVar13;
+  bool bVar14;
+  float fVar15;
+  float fVar16;
+  float fVar17;
+  float fVar18;
   undefined1 auStackY_358 [32];
   int local_324;
   undefined8 local_320;
@@ -68,8 +68,8 @@ XAnimCalcNotetrackWeights<2,AIAnim_XAnimFingerNotetrackLeafFunctor>
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_358;
-  local_2f8 = param_2;
-  if (param_1->animToModel == (XAnimToXModel *)0x0) {
+  local_2f8 = parentNTWeights;
+  if (info->animToModel == (XAnimToXModel *)0x0) {
     memset(local_1e8,0,0x100);
     memset(local_2e8,0,0x100);
     local_e8[0] = '\0';
@@ -141,17 +141,17 @@ XAnimCalcNotetrackWeights<2,AIAnim_XAnimFingerNotetrackLeafFunctor>
     _local_310 = 0;
     local_300[0] = 0.0;
     local_300[1] = 0.0;
-    iVar11 = IsInfoAdditive(param_1);
-    uVar18 = param_1->children;
-    bVar20 = iVar11 != 0;
-    iVar11 = 0;
+    iVar7 = IsInfoAdditive(info);
+    infoIndex = info->children;
+    bVar14 = iVar7 != 0;
+    iVar7 = 0;
     local_324 = 0;
-    fVar21 = (float)local_320;
-    fVar22 = (float)local_318;
-    fVar23 = local_320._4_4_;
-    fVar24 = local_318._4_4_;
-    if (uVar18 != 0) {
-      pfVar19 = local_2e8 + 1;
+    fVar15 = (float)local_320;
+    fVar16 = (float)local_318;
+    fVar17 = local_320._4_4_;
+    fVar18 = local_318._4_4_;
+    if (infoIndex != 0) {
+      pfVar13 = local_2e8 + 1;
       local_308 = 0;
       do {
         if (0x1f < local_324) {
@@ -161,15 +161,15 @@ XAnimCalcNotetrackWeights<2,AIAnim_XAnimFingerNotetrackLeafFunctor>
                              "%s\n\tXANIM_WEIGHTS_NUM_CHILDREN exceeded, this value can be increased, but doing so increases stack memory."
                             );
         }
-        pXVar12 = GetAnimInfo(uVar18);
-        if (pXVar12 == (XAnimInfo *)0x0) {
+        info_00 = GetAnimInfo(infoIndex);
+        if (info_00 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_notetrack.h",0x5c,
                              ASSERT_TYPE_ASSERT,"(childInfo)","%s");
         }
-        if ((pXVar12->animToModel == (XAnimToXModel *)0x0) &&
-           (uVar1 = (pXVar12->field12_0x20).animParent.flags, (uVar1 >> 0xe & 1) != 0)) {
-          cVar15 = '\x01';
+        if ((info_00->animToModel == (XAnimToXModel *)0x0) &&
+           (uVar1 = (info_00->field12_0x20).animParent.flags, (uVar1 >> 0xe & 1) != 0)) {
+          cVar10 = '\x01';
           if ((uVar1 & 0x210) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x24e,
@@ -178,163 +178,165 @@ XAnimCalcNotetrackWeights<2,AIAnim_XAnimFingerNotetrackLeafFunctor>
           }
         }
         else {
-          cVar15 = '\0';
+          cVar10 = '\0';
         }
-        pXVar2 = pXVar12->animToModel;
-        local_e8[local_308 + 0x20] = cVar15;
+        pXVar2 = info_00->animToModel;
+        local_e8[local_308 + 0x20] = cVar10;
         if (((pXVar2 != (XAnimToXModel *)0x0) ||
-            (((pXVar12->field12_0x20).animParent.flags & 0x210) == 0)) || (cVar15 != '\0')) {
+            (((info_00->field12_0x20).animParent.flags & 0x210) == 0)) || (cVar10 != '\0')) {
           XAnimCalcNotetrackWeights<2,AIAnim_XAnimFingerNotetrackLeafFunctor>
-                    (pXVar12,local_1e8 + (longlong)local_324 * 2,local_2e8 + (longlong)local_324 * 2
-                     ,param_4);
-          if (((pXVar12->animToModel == (XAnimToXModel *)0x0) &&
-              (((pXVar12->field12_0x20).animParent.flags & 0x100) != 0)) &&
-             (param_1->children != uVar18)) {
+                    (info_00,local_1e8 + (longlong)local_324 * 2,local_2e8 + (longlong)local_324 * 2
+                     ,calcLeafFunctor);
+          if (((info_00->animToModel == (XAnimToXModel *)0x0) &&
+              (((info_00->field12_0x20).animParent.flags & 0x100) != 0)) &&
+             (info->children != infoIndex)) {
             local_e8[local_308] = '\x01';
           }
-          else if ((cVar15 != '\0') || (bVar20)) {
-            fVar22 = fVar22 + pfVar19[-1];
-            fVar24 = fVar24 + *pfVar19;
+          else if ((cVar10 != '\0') || (bVar14)) {
+            fVar16 = fVar16 + pfVar13[-1];
+            fVar18 = fVar18 + *pfVar13;
           }
           else {
-            fVar21 = fVar21 + pfVar19[-1];
-            fVar23 = fVar23 + *pfVar19;
+            fVar15 = fVar15 + pfVar13[-1];
+            fVar17 = fVar17 + *pfVar13;
           }
         }
-        pfVar19 = pfVar19 + 2;
+        pfVar13 = pfVar13 + 2;
         local_308 = local_308 + 1;
-        iVar11 = local_324 + 1;
-        uVar18 = pXVar12->next;
-        local_324 = iVar11;
-      } while (uVar18 != 0);
+        iVar7 = local_324 + 1;
+        infoIndex = info_00->next;
+        local_324 = iVar7;
+      } while (infoIndex != 0);
     }
-    lVar14 = 0;
-    bVar10 = ~(byte)((param_1->field12_0x20).animParent.flags >> 5) & 1;
-    if (fVar21 <= 0.0) {
-      fVar21 = 0.0;
+    lVar9 = 0;
+    bVar6 = ~(byte)((info->field12_0x20).animParent.flags >> 5) & 1;
+    if (fVar15 <= 0.0) {
+      fVar15 = 0.0;
     }
-    else if (bVar10 == 0) {
-      fVar21 = 1.0;
-    }
-    else {
-      fVar21 = 1.0 / fVar21;
-    }
-    if (fVar22 <= 0.0) {
-      fVar22 = 0.0;
-    }
-    else if (bVar10 == 0) {
-      fVar22 = 1.0;
+    else if (bVar6 == 0) {
+      fVar15 = 1.0;
     }
     else {
-      fVar22 = 1.0 / fVar22;
+      fVar15 = 1.0 / fVar15;
     }
-    if (fVar23 <= 0.0) {
-      local_320 = (ulonglong)(uint)fVar21;
+    if (fVar16 <= 0.0) {
+      fVar16 = 0.0;
     }
-    else if (bVar10 == 0) {
-      local_320 = CONCAT44(0x3f800000,fVar21);
-    }
-    else {
-      local_320 = CONCAT44(1.0 / fVar23,fVar21);
-    }
-    if (fVar24 <= 0.0) {
-      local_318 = (ulonglong)(uint)fVar22;
-    }
-    else if (bVar10 == 0) {
-      local_318 = CONCAT44(0x3f800000,fVar22);
+    else if (bVar6 == 0) {
+      fVar16 = 1.0;
     }
     else {
-      local_318 = CONCAT44(1.0 / fVar24,fVar22);
+      fVar16 = 1.0 / fVar16;
+    }
+    if (fVar17 <= 0.0) {
+      local_320 = (ulonglong)(uint)fVar15;
+    }
+    else if (bVar6 == 0) {
+      local_320 = CONCAT44(0x3f800000,fVar15);
+    }
+    else {
+      local_320 = CONCAT44(1.0 / fVar17,fVar15);
+    }
+    if (fVar18 <= 0.0) {
+      local_318 = (ulonglong)(uint)fVar16;
+    }
+    else if (bVar6 == 0) {
+      local_318 = CONCAT44(0x3f800000,fVar16);
+    }
+    else {
+      local_318 = CONCAT44(1.0 / fVar18,fVar16);
     }
     local_308 = 2;
     do {
-      lVar17 = 0;
-      lVar16 = lVar14;
-      if (0 < (longlong)iVar11) {
+      lVar12 = 0;
+      lVar11 = lVar9;
+      if (0 < (longlong)iVar7) {
         do {
-          fVar21 = *(float *)((longlong)local_1e8 + lVar16);
-          fVar23 = *(float *)((longlong)local_2e8 + lVar16);
-          if (local_e8[lVar17] == '\0') {
-            if ((local_e8[lVar17 + 0x20] != '\0') || (bVar20)) {
-              fVar23 = fVar23 * *(float *)((longlong)&local_318 + lVar14);
-              *(float *)((longlong)local_300 + lVar14) =
-                   (1.0 - fVar21) * fVar23 + *(float *)((longlong)local_300 + lVar14);
-              if (!bVar20) goto LAB_1418fa44d;
-              fVar22 = fVar23 * (param_1->state).weight;
+          fVar15 = *(float *)((longlong)local_1e8 + lVar11);
+          fVar17 = *(float *)((longlong)local_2e8 + lVar11);
+          if (local_e8[lVar12] == '\0') {
+            if ((local_e8[lVar12 + 0x20] != '\0') || (bVar14)) {
+              fVar17 = fVar17 * *(float *)((longlong)&local_318 + lVar9);
+              *(float *)((longlong)local_300 + lVar9) =
+                   (1.0 - fVar15) * fVar17 + *(float *)((longlong)local_300 + lVar9);
+              if (!bVar14) goto LAB_1418fa44d;
+              fVar16 = fVar17 * (info->state).weight;
             }
             else {
-              fVar23 = fVar23 * *(float *)((longlong)&local_320 + lVar14);
-              fVar22 = fVar23 * (param_1->state).weight;
-              *(float *)((longlong)&local_310 + lVar14) =
-                   fVar23 * fVar21 + *(float *)((longlong)&local_310 + lVar14);
+              fVar17 = fVar17 * *(float *)((longlong)&local_320 + lVar9);
+              fVar16 = fVar17 * (info->state).weight;
+              *(float *)((longlong)&local_310 + lVar9) =
+                   fVar17 * fVar15 + *(float *)((longlong)&local_310 + lVar9);
             }
-            *(float *)(lVar14 + (longlong)param_3) = fVar22 + *(float *)(lVar14 + (longlong)param_3)
-            ;
+            *(float *)(lVar9 + (longlong)parentAnimWeights) =
+                 fVar16 + *(float *)(lVar9 + (longlong)parentAnimWeights);
           }
           else {
-            *(float *)((longlong)&local_310 + lVar14) =
-                 (1.0 - fVar23) * *(float *)((longlong)&local_310 + lVar14) + fVar23 * fVar21;
+            *(float *)((longlong)&local_310 + lVar9) =
+                 (1.0 - fVar17) * *(float *)((longlong)&local_310 + lVar9) + fVar17 * fVar15;
           }
 LAB_1418fa44d:
-          if ((*(uint *)((longlong)&local_310 + lVar14) & 0x7f800000) == 0x7f800000) {
+          if ((*(uint *)((longlong)&local_310 + lVar9) & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_notetrack.h",0xa4
                                ,ASSERT_TYPE_ASSERT,"(!IS_NAN( accumNTWeights[notetrackType] ))","%s"
                               );
           }
-          if ((*(uint *)((longlong)local_300 + lVar14) & 0x7f800000) == 0x7f800000) {
+          if ((*(uint *)((longlong)local_300 + lVar9) & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_notetrack.h",0xa5
                                ,ASSERT_TYPE_ASSERT,
                                "(!IS_NAN( additiveAccumInvNTWeights[notetrackType] ))","%s");
           }
-          lVar17 = lVar17 + 1;
-          lVar16 = lVar16 + 8;
-        } while (lVar17 < iVar11);
+          lVar12 = lVar12 + 1;
+          lVar11 = lVar11 + 8;
+        } while (lVar12 < iVar7);
       }
-      lVar14 = lVar14 + 4;
+      lVar9 = lVar9 + 4;
       local_308 = local_308 + -1;
     } while (local_308 != 0);
-    auVar4 = vpcmpeqd_avx(ZEXT416((uint)bVar20),ZEXT416(0));
+    auVar4 = vpcmpeqd_avx(ZEXT416((uint)bVar14),ZEXT416(0));
     auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),ZEXT416((uint)local_310),auVar4);
-    auVar5 = vpcmpeqd_avx(ZEXT416((uint)bVar20),ZEXT416(0));
+    auVar5 = vpcmpeqd_avx(ZEXT416((uint)bVar14),ZEXT416(0));
     *local_2f8 = (1.0 - local_300[0]) * auVar4._0_4_ + *local_2f8;
     auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),ZEXT416(uStack_30c),auVar5);
     local_2f8[1] = (1.0 - local_300[1]) * auVar4._0_4_ + local_2f8[1];
   }
   else {
-    if ((param_1->field12_0x20).parts == (XAnimParts *)0x0) {
+    if ((info->field12_0x20).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                          ,0x1db,ASSERT_TYPE_ASSERT,"(info->parts)","%s");
     }
-    bVar10 = ((param_1->field12_0x20).parts)->ikType;
-    if (bVar10 != 0) {
-      bVar13 = 0;
+    bVar6 = ((info->field12_0x20).parts)->ikType;
+    if (bVar6 != 0) {
+      bVar8 = 0;
       do {
-        param_3[bVar13] = (param_1->state).weight;
-        if (bVar13 == 0) {
-          bVar3 = bVar10 & 1;
-          sVar6 = scr_const.xanim_ik_in_start_left_hand;
-          sVar7 = scr_const.xanim_ik_in_end_left_hand;
-          sVar8 = scr_const.xanim_ik_out_start_left_hand;
-          sVar9 = scr_const.xanim_ik_out_end_left_hand;
+        parentAnimWeights[bVar8] = (info->state).weight;
+        if (bVar8 == 0) {
+          bVar3 = bVar6 & 1;
+          blendInStartNotetrack = scr_const.xanim_ik_in_start_left_hand;
+          blendInEndNotetrack = scr_const.xanim_ik_in_end_left_hand;
+          blendOutStartNotetrack = scr_const.xanim_ik_out_start_left_hand;
+          blendOutEndNotetrack = scr_const.xanim_ik_out_end_left_hand;
 joined_r0x0001418f9fc9:
           if (bVar3 != 0) {
-            fVar21 = XAnimCalcNotetrackWeight(param_1,sVar6,sVar7,sVar8,sVar9);
-            param_2[bVar13] = fVar21;
+            fVar15 = XAnimCalcNotetrackWeight
+                               (info,blendInStartNotetrack,blendInEndNotetrack,
+                                blendOutStartNotetrack,blendOutEndNotetrack);
+            parentNTWeights[bVar8] = fVar15;
           }
         }
-        else if (bVar13 == 1) {
-          bVar3 = bVar10 & 2;
-          sVar6 = scr_const.xanim_ik_in_start_right_hand;
-          sVar7 = scr_const.xanim_ik_in_end_right_hand;
-          sVar8 = scr_const.xanim_ik_out_start_right_hand;
-          sVar9 = scr_const.xanim_ik_out_end_right_hand;
+        else if (bVar8 == 1) {
+          bVar3 = bVar6 & 2;
+          blendInStartNotetrack = scr_const.xanim_ik_in_start_right_hand;
+          blendInEndNotetrack = scr_const.xanim_ik_in_end_right_hand;
+          blendOutStartNotetrack = scr_const.xanim_ik_out_start_right_hand;
+          blendOutEndNotetrack = scr_const.xanim_ik_out_end_right_hand;
           goto joined_r0x0001418f9fc9;
         }
-        bVar13 = bVar13 + 1;
-      } while (bVar13 < 2);
+        bVar8 = bVar8 + 1;
+      } while (bVar8 < 2);
     }
   }
   return;
@@ -358,7 +360,7 @@ joined_r0x0001418f9fc9:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall NullField::Update(NullField *this,gentity_s *param_1)
+void __thiscall NullField::Update(NullField *this,gentity_s *pEnt)
 
 {
   return;
@@ -382,7 +384,7 @@ void __thiscall NullField::Update(NullField *this,gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void * __thiscall NullField::GetManagedSource(NullField *this,gentity_s *param_1)
+void * __thiscall NullField::GetManagedSource(NullField *this,gentity_s *pEnt)
 
 {
   return (void *)0x0;
@@ -406,7 +408,7 @@ void * __thiscall NullField::GetManagedSource(NullField *this,gentity_s *param_1
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void * __thiscall NullField::GetManagedDest(NullField *this,gentity_s *param_1)
+void * __thiscall NullField::GetManagedDest(NullField *this,gentity_s *pEnt)
 
 {
   return (void *)0x0;
@@ -432,7 +434,7 @@ void * __thiscall NullField::GetManagedDest(NullField *this,gentity_s *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __thiscall NullField::CopyToBB(NullField *this,DObj *param_1,agentState_s *param_2)
+void __thiscall NullField::CopyToBB(NullField *this,DObj *obj,agentState_s *pAgentState)
 
 {
   return;
@@ -456,7 +458,7 @@ void __thiscall NullField::CopyToBB(NullField *this,DObj *param_1,agentState_s *
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __thiscall NullField::UpdateParameter(NullField *this,DObj *param_1,uchar param_2)
+void __thiscall NullField::UpdateParameter(NullField *this,DObj *obj,uchar quantizedValue)
 
 {
   return;
@@ -480,7 +482,7 @@ void __thiscall NullField::UpdateParameter(NullField *this,DObj *param_1,uchar p
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __thiscall NullField::UpdateParameter(NullField *this,DObj *param_1,float param_2)
+void __thiscall NullField::UpdateParameter(NullField *this,DObj *obj,float floatValue)
 
 {
   return;
@@ -505,7 +507,7 @@ void __thiscall NullField::UpdateParameter(NullField *this,DObj *param_1,float p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void * __thiscall
-AgentUnreplicatedField::GetManagedDest(AgentUnreplicatedField *this,gentity_s *param_1)
+AgentUnreplicatedField::GetManagedDest(AgentUnreplicatedField *this,gentity_s *pEnt)
 
 {
   return (void *)0x0;
@@ -533,7 +535,7 @@ AgentUnreplicatedField::GetManagedDest(AgentUnreplicatedField *this,gentity_s *p
 
 void __thiscall
 AgentUnreplicatedFieldFloat::CopyToBB
-          (AgentUnreplicatedFieldFloat *this,DObj *param_1,agentState_s *param_2)
+          (AgentUnreplicatedFieldFloat *this,DObj *obj,agentState_s *pAgentState)
 
 {
   return;
@@ -559,7 +561,7 @@ AgentUnreplicatedFieldFloat::CopyToBB
 
 void __thiscall
 AgentUnreplicatedFieldFloat::UpdateParameter
-          (AgentUnreplicatedFieldFloat *this,DObj *param_1,uchar param_2)
+          (AgentUnreplicatedFieldFloat *this,DObj *obj,uchar quantizedValue)
 
 {
   return;
@@ -568,17 +570,17 @@ AgentUnreplicatedFieldFloat::UpdateParameter
 
 // 1418FBE90  GetAgentAnimParameterNameByIndex  (xanim/nodes/xanimnode_replication.cpp:147)
 
-scr_string_t * __cdecl GetAgentAnimParameterNameByIndex(int param_1)
+scr_string_t * __cdecl GetAgentAnimParameterNameByIndex(int paramIndex)
 
 {
-  if (0x20 < (uint)param_1) {
+  if (0x20 < (uint)paramIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                        ,0x94,ASSERT_TYPE_ASSERT,
                        "(unsigned)( paramIndex ) < (unsigned)( AGENT_ANIM_PARAM_COUNT )",
                        "paramIndex doesn\'t index AGENT_ANIM_PARAM_COUNT\n\t%i not in [0, %i)");
   }
-  return g_agentAnimParameterNames[param_1];
+  return g_agentAnimParameterNames[paramIndex];
 }
 
 
@@ -600,7 +602,7 @@ scr_string_t * __cdecl GetAgentAnimParameterNameByIndex(int param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __thiscall
-AgentReplicatedField::UpdateParameter(AgentReplicatedField *this,DObj *param_1,float param_2)
+AgentReplicatedField::UpdateParameter(AgentReplicatedField *this,DObj *obj,float floatValue)
 
 {
   return;
@@ -611,14 +613,14 @@ AgentReplicatedField::UpdateParameter(AgentReplicatedField *this,DObj *param_1,f
 
 AgentUnreplicatedField * __thiscall
 AgentUnreplicatedField::AgentUnreplicatedField
-          (AgentUnreplicatedField *this,int param_1,AgentAnimParameter param_2,
-          XAnimParameterType param_3)
+          (AgentUnreplicatedField *this,int sourceFieldOffset,AgentAnimParameter paramIndex,
+          XAnimParameterType type)
 
 {
-  this->m_sourceFieldOffset = param_1;
+  this->m_sourceFieldOffset = sourceFieldOffset;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_paramIndex = param_2;
-  this->m_type = param_3;
+  this->m_paramIndex = paramIndex;
+  this->m_type = type;
   return this;
 }
 
@@ -646,12 +648,12 @@ AgentUnreplicatedField::AgentUnreplicatedField
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void * __thiscall
-AgentUnreplicatedField::GetManagedSource(AgentUnreplicatedField *this,gentity_s *param_1)
+AgentUnreplicatedField::GetManagedSource(AgentUnreplicatedField *this,gentity_s *pEnt)
 
 {
   ai_scripted_t *paVar1;
   
-  paVar1 = AI_GetAIScripted(param_1);
+  paVar1 = AI_GetAIScripted(pEnt);
   return paVar1;
 }
 
@@ -686,7 +688,7 @@ AgentUnreplicatedField::GetManagedSource(AgentUnreplicatedField *this,gentity_s 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AgentUnreplicatedFieldFloat::Update(AgentUnreplicatedFieldFloat *this,gentity_s *param_1)
+AgentUnreplicatedFieldFloat::Update(AgentUnreplicatedFieldFloat *this,gentity_s *pEnt)
 
 {
   dvar_t *pdVar1;
@@ -696,7 +698,7 @@ AgentUnreplicatedFieldFloat::Update(AgentUnreplicatedFieldFloat *this,gentity_s 
   
   lVar2 = (**(code **)(*(longlong *)this + 8))();
   auVar4 = ZEXT464(*(uint *)(*(int *)&this->field_0x8 + lVar2));
-  pDVar3 = Com_GetServerDObjForEnt(param_1);
+  pDVar3 = Com_GetServerDObjForEnt(pEnt);
   if (pDVar3 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
@@ -710,7 +712,7 @@ AgentUnreplicatedFieldFloat::Update(AgentUnreplicatedFieldFloat *this,gentity_s 
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_xanim_debugReplicationOnEnt);
-  if ((pdVar1->current).integer == (int)(param_1->s).number) {
+  if ((pdVar1->current).integer == (int)(pEnt->s).number) {
     SL_ConvertToString(*g_agentAnimParameterNames[*(int *)&this->field_0xc]);
     G_Main_GetTime();
     Com_Printf(0x13,"%i: Replication Update (unreplicated) %s. S: %f, Q: %f\n");
@@ -738,7 +740,7 @@ AgentUnreplicatedFieldFloat::Update(AgentUnreplicatedFieldFloat *this,gentity_s 
 
 void __thiscall
 AgentReplicatedFieldCompressedFloat::UpdateParameter
-          (AgentReplicatedFieldCompressedFloat *this,DObj *param_1,float param_2)
+          (AgentReplicatedFieldCompressedFloat *this,DObj *obj,float floatValue)
 
 {
   return;
@@ -764,10 +766,10 @@ AgentReplicatedFieldCompressedFloat::UpdateParameter
 
 void __thiscall
 AgentUnreplicatedFieldFloat::UpdateParameter
-          (AgentUnreplicatedFieldFloat *this,DObj *param_1,float param_2)
+          (AgentUnreplicatedFieldFloat *this,DObj *obj,float floatValue)
 
 {
-  XAnimSetFloatGameParameterByIndex(param_1,*(ushort *)&this->field_0xc,param_2);
+  XAnimSetFloatGameParameterByIndex(obj,*(ushort *)&this->field_0xc,floatValue);
   return;
 }
 
@@ -790,8 +792,7 @@ AgentUnreplicatedFieldFloat::UpdateParameter
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __thiscall
-AgentReplicatedFieldByte::UpdateParameter
-          (AgentReplicatedFieldByte *this,DObj *param_1,float param_2)
+AgentReplicatedFieldByte::UpdateParameter(AgentReplicatedFieldByte *this,DObj *obj,float floatValue)
 
 {
   return;
@@ -802,15 +803,15 @@ AgentReplicatedFieldByte::UpdateParameter
 
 AgentReplicatedField * __thiscall
 AgentReplicatedField::AgentReplicatedField
-          (AgentReplicatedField *this,int param_1,int param_2,AgentAnimParameter param_3,
-          XAnimParameterType param_4)
+          (AgentReplicatedField *this,int sourceFieldOffset,int destFieldOffset,
+          AgentAnimParameter paramIndex,XAnimParameterType type)
 
 {
-  this->m_sourceFieldOffset = param_1;
+  this->m_sourceFieldOffset = sourceFieldOffset;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_type = param_4;
-  this->m_destFieldOffset = param_2;
-  this->m_paramIndex = param_3;
+  this->m_type = type;
+  this->m_destFieldOffset = destFieldOffset;
+  this->m_paramIndex = paramIndex;
   return this;
 }
 
@@ -837,13 +838,12 @@ AgentReplicatedField::AgentReplicatedField
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void * __thiscall
-AgentReplicatedField::GetManagedSource(AgentReplicatedField *this,gentity_s *param_1)
+void * __thiscall AgentReplicatedField::GetManagedSource(AgentReplicatedField *this,gentity_s *pEnt)
 
 {
   ai_scripted_t *paVar1;
   
-  paVar1 = AI_GetAIScripted(param_1);
+  paVar1 = AI_GetAIScripted(pEnt);
   return paVar1;
 }
 
@@ -866,8 +866,7 @@ AgentReplicatedField::GetManagedSource(AgentReplicatedField *this,gentity_s *par
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __thiscall
-AgentReplicatedFieldBool::UpdateParameter
-          (AgentReplicatedFieldBool *this,DObj *param_1,float param_2)
+AgentReplicatedFieldBool::UpdateParameter(AgentReplicatedFieldBool *this,DObj *obj,float floatValue)
 
 {
   return;
@@ -891,27 +890,26 @@ AgentReplicatedFieldBool::UpdateParameter
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void * __thiscall
-AgentReplicatedField::GetManagedDest(AgentReplicatedField *this,gentity_s *param_1)
+void * __thiscall AgentReplicatedField::GetManagedDest(AgentReplicatedField *this,gentity_s *pEnt)
 
 {
   bool bVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                        ,0xd2,ASSERT_TYPE_ASSERT,"(pEnt)","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(AGENTS);
   if (bVar1) {
-    if (param_1->agent == (gagent_s *)0x0) {
+    if (pEnt->agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                          ,0xd5,ASSERT_TYPE_ASSERT,"(pEnt->agent)","%s");
     }
-    return &param_1->agent->agentState;
+    return &pEnt->agent->agentState;
   }
-  if (param_1->actor == (actor_s *)0x0) {
+  if (pEnt->actor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                        ,0xda,ASSERT_TYPE_ASSERT,"(pEnt->actor)","%s");
@@ -939,19 +937,19 @@ AgentReplicatedField::GetManagedDest(AgentReplicatedField *this,gentity_s *param
 
 void __thiscall
 AgentReplicatedFieldCompressedFloat::UpdateParameter
-          (AgentReplicatedFieldCompressedFloat *this,DObj *param_1,uchar param_2)
+          (AgentReplicatedFieldCompressedFloat *this,DObj *obj,uchar quantizedValue)
 
 {
   float fVar1;
   
-  if (param_2 == 0xff) {
+  if (quantizedValue == 0xff) {
     fVar1 = 1.0;
   }
   else {
-    fVar1 = (float)param_2 * 0.00390625;
+    fVar1 = (float)quantizedValue * 0.00390625;
   }
   XAnimSetFloatGameParameterByIndex
-            (param_1,(ushort)this->_padding_,
+            (obj,(ushort)this->_padding_,
              (this->m_maxValue - this->m_minValue) * fVar1 + this->m_minValue);
   return;
 }
@@ -988,7 +986,7 @@ AgentReplicatedFieldCompressedFloat::UpdateParameter
 
 void __thiscall
 AgentReplicatedFieldCompressedFloat::Update
-          (AgentReplicatedFieldCompressedFloat *this,gentity_s *param_1)
+          (AgentReplicatedFieldCompressedFloat *this,gentity_s *pEnt)
 
 {
   undefined1 auVar1 [16];
@@ -1001,7 +999,7 @@ AgentReplicatedFieldCompressedFloat::Update
   float fVar8;
   
   lVar4 = (**(code **)(this->_padding_ + 8))();
-  lVar5 = (**(code **)(this->_padding_ + 0x10))(this,param_1);
+  lVar5 = (**(code **)(this->_padding_ + 0x10))(this,pEnt);
   if (lVar4 != 0) {
     if (this->m_maxValue <= this->m_minValue) {
                     /* WARNING: Subroutine does not return */
@@ -1025,7 +1023,7 @@ AgentReplicatedFieldCompressedFloat::Update
     if (lVar5 != 0) {
       *(undefined1 *)(*(int *)((longlong)&this->_padding_ + 4) + lVar5) = uVar2;
     }
-    pDVar6 = Com_GetServerDObjForEnt(param_1);
+    pDVar6 = Com_GetServerDObjForEnt(pEnt);
     if (pDVar6 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
@@ -1039,7 +1037,7 @@ AgentReplicatedFieldCompressedFloat::Update
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_xanim_debugReplicationOnEnt);
-    if ((pdVar3->current).integer == (int)(param_1->s).number) {
+    if ((pdVar3->current).integer == (int)(pEnt->s).number) {
       SL_ConvertToString(*g_agentAnimParameterNames[(int)this->_padding_]);
       G_Main_GetTime();
       Com_Printf(0x13,"%i: Replication Update %s. S: %f, Q: %i\n");
@@ -1070,16 +1068,15 @@ AgentReplicatedFieldCompressedFloat::Update
 
 void __thiscall
 AgentReplicatedFieldCompressedFloat::CopyToBB
-          (AgentReplicatedFieldCompressedFloat *this,DObj *param_1,agentState_s *param_2)
+          (AgentReplicatedFieldCompressedFloat *this,DObj *obj,agentState_s *pAgentState)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001418f9a2c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(this->_padding_ + 0x28))
-            (this,param_1,
-             *(undefined1 *)
-              ((longlong)param_2->weaponShotCount +
-              (longlong)*(int *)((longlong)&this->_padding_ + 4) + -0x18));
+            (this,obj,*(undefined1 *)
+                       ((longlong)pAgentState->weaponShotCount +
+                       (longlong)*(int *)((longlong)&this->_padding_ + 4) + -0x18));
   return;
 }
 
@@ -1113,7 +1110,7 @@ AgentReplicatedFieldCompressedFloat::CopyToBB
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AgentReplicatedFieldByte::Update(AgentReplicatedFieldByte *this,gentity_s *param_1)
+void __thiscall AgentReplicatedFieldByte::Update(AgentReplicatedFieldByte *this,gentity_s *pEnt)
 
 {
   dvar_t *pdVar1;
@@ -1122,13 +1119,13 @@ void __thiscall AgentReplicatedFieldByte::Update(AgentReplicatedFieldByte *this,
   DObj *pDVar4;
   
   lVar2 = (**(code **)(*(longlong *)this + 8))();
-  lVar3 = (**(code **)(*(longlong *)this + 0x10))(this,param_1);
+  lVar3 = (**(code **)(*(longlong *)this + 0x10))(this,pEnt);
   if (lVar2 != 0) {
     if (lVar3 != 0) {
       *(undefined1 *)(*(int *)&this->field_0xc + lVar3) =
            *(undefined1 *)(*(int *)&this->field_0x8 + lVar2);
     }
-    pDVar4 = Com_GetServerDObjForEnt(param_1);
+    pDVar4 = Com_GetServerDObjForEnt(pEnt);
     if (pDVar4 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
@@ -1142,7 +1139,7 @@ void __thiscall AgentReplicatedFieldByte::Update(AgentReplicatedFieldByte *this,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_xanim_debugReplicationOnEnt);
-    if ((pdVar1->current).integer == (int)(param_1->s).number) {
+    if ((pdVar1->current).integer == (int)(pEnt->s).number) {
       SL_ConvertToString(*g_agentAnimParameterNames[*(int *)&this->field_0x10]);
       G_Main_GetTime();
       Com_Printf(0x13,"%i: Replication Update %s. S: %i\n");
@@ -1173,15 +1170,15 @@ void __thiscall AgentReplicatedFieldByte::Update(AgentReplicatedFieldByte *this,
 
 void __thiscall
 AgentReplicatedFieldByte::CopyToBB
-          (AgentReplicatedFieldByte *this,DObj *param_1,agentState_s *param_2)
+          (AgentReplicatedFieldByte *this,DObj *obj,agentState_s *pAgentState)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001418f9c7c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(*(longlong *)this + 0x28))
-            (this,param_1,
-             *(undefined1 *)
-              ((longlong)param_2->weaponShotCount + (longlong)*(int *)&this->field_0xc + -0x18));
+            (this,obj,*(undefined1 *)
+                       ((longlong)pAgentState->weaponShotCount +
+                       (longlong)*(int *)&this->field_0xc + -0x18));
   return;
 }
 
@@ -1205,10 +1202,10 @@ AgentReplicatedFieldByte::CopyToBB
 
 void __thiscall
 AgentReplicatedFieldByte::UpdateParameter
-          (AgentReplicatedFieldByte *this,DObj *param_1,uchar param_2)
+          (AgentReplicatedFieldByte *this,DObj *obj,uchar quantizedValue)
 
 {
-  XAnimSetByteGameParameterByIndex(param_1,*(ushort *)&this->field_0x10,param_2);
+  XAnimSetByteGameParameterByIndex(obj,*(ushort *)&this->field_0x10,quantizedValue);
   return;
 }
 
@@ -1242,7 +1239,7 @@ AgentReplicatedFieldByte::UpdateParameter
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AgentReplicatedFieldBool::Update(AgentReplicatedFieldBool *this,gentity_s *param_1)
+void __thiscall AgentReplicatedFieldBool::Update(AgentReplicatedFieldBool *this,gentity_s *pEnt)
 
 {
   dvar_t *pdVar1;
@@ -1251,13 +1248,13 @@ void __thiscall AgentReplicatedFieldBool::Update(AgentReplicatedFieldBool *this,
   DObj *pDVar4;
   
   lVar2 = (**(code **)(*(longlong *)this + 8))();
-  lVar3 = (**(code **)(*(longlong *)this + 0x10))(this,param_1);
+  lVar3 = (**(code **)(*(longlong *)this + 0x10))(this,pEnt);
   if (lVar2 != 0) {
     if (lVar3 != 0) {
       *(undefined1 *)(*(int *)&this->field_0xc + lVar3) =
            *(undefined1 *)(*(int *)&this->field_0x8 + lVar2);
     }
-    pDVar4 = Com_GetServerDObjForEnt(param_1);
+    pDVar4 = Com_GetServerDObjForEnt(pEnt);
     if (pDVar4 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
@@ -1271,7 +1268,7 @@ void __thiscall AgentReplicatedFieldBool::Update(AgentReplicatedFieldBool *this,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_xanim_debugReplicationOnEnt);
-    if ((pdVar1->current).integer == (int)(param_1->s).number) {
+    if ((pdVar1->current).integer == (int)(pEnt->s).number) {
       SL_ConvertToString(*g_agentAnimParameterNames[*(int *)&this->field_0x10]);
       G_Main_GetTime();
       Com_Printf(0x13,"%i: Replication Update %s. S: %i\n");
@@ -1283,10 +1280,10 @@ void __thiscall AgentReplicatedFieldBool::Update(AgentReplicatedFieldBool *this,
 
 // 1418F9ED0  Core_strncpy<128>  (<external>/workspace/iw8/shared/codware/core/core_string.h:357)
 
-void __cdecl Core_strncpy<128>(char (*param_1) [128],char *param_2,ulong64 param_3)
+void __cdecl Core_strncpy<128>(char (*dest) [128],char *src,ulong64 count)
 
 {
-  Core_strncpy(*param_1,0x80,param_2,param_3);
+  Core_strncpy(*dest,0x80,src,count);
   return;
 }
 
@@ -1312,15 +1309,15 @@ void __cdecl Core_strncpy<128>(char (*param_1) [128],char *param_2,ulong64 param
 
 void __thiscall
 AgentReplicatedFieldBool::CopyToBB
-          (AgentReplicatedFieldBool *this,DObj *param_1,agentState_s *param_2)
+          (AgentReplicatedFieldBool *this,DObj *obj,agentState_s *pAgentState)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001418f9e8c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(*(longlong *)this + 0x28))
-            (this,param_1,
-             *(undefined1 *)
-              ((longlong)param_2->weaponShotCount + (longlong)*(int *)&this->field_0xc + -0x18));
+            (this,obj,*(undefined1 *)
+                       ((longlong)pAgentState->weaponShotCount +
+                       (longlong)*(int *)&this->field_0xc + -0x18));
   return;
 }
 
@@ -1344,10 +1341,10 @@ AgentReplicatedFieldBool::CopyToBB
 
 void __thiscall
 AgentReplicatedFieldBool::UpdateParameter
-          (AgentReplicatedFieldBool *this,DObj *param_1,uchar param_2)
+          (AgentReplicatedFieldBool *this,DObj *obj,uchar quantizedValue)
 
 {
-  XAnimSetBoolGameParameterByIndex(param_1,*(ushort *)&this->field_0x10,param_2 != '\0');
+  XAnimSetBoolGameParameterByIndex(obj,*(ushort *)&this->field_0x10,quantizedValue != '\0');
   return;
 }
 
@@ -1380,7 +1377,7 @@ AgentReplicatedFieldBool::UpdateParameter
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_AIAnim_UpdateFieldByName(gentity_s *param_1,scr_string_t param_2)
+void __cdecl G_AIAnim_UpdateFieldByName(gentity_s *pEnt,scr_string_t fieldName)
 
 {
   IManagedField *pIVar1;
@@ -1388,21 +1385,21 @@ void __cdecl G_AIAnim_UpdateFieldByName(gentity_s *param_1,scr_string_t param_2)
   XAnimNode_ManagedLookupTable *pXVar3;
   int iVar4;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                        ,0x187,ASSERT_TYPE_ASSERT,"(pEnt)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"AIAnim_UpdateFieldByName");
-  pDVar2 = Com_GetServerDObjForEnt(param_1);
+  pDVar2 = Com_GetServerDObjForEnt(pEnt);
   if ((pDVar2 != (DObj *)0x0) && (pDVar2->tree != (XAnimTree *)0x0)) {
     iVar4 = 0;
     pXVar3 = g_replicationLookupTable;
     do {
-      if (*pXVar3->name == param_2) {
+      if (*pXVar3->name == fieldName) {
         pIVar1 = g_replicationLookupTable[iVar4].pManagedField;
         if (pIVar1 != (IManagedField *)0x0) {
-          (**(code **)*pIVar1)(pIVar1,param_1);
+          (**(code **)*pIVar1)(pIVar1,pEnt);
         }
         break;
       }
@@ -1443,21 +1440,21 @@ void __cdecl G_AIAnim_UpdateFieldByName(gentity_s *param_1,scr_string_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_AIAnim_UpdateFieldByParam(gentity_s *param_1,AgentAnimParameter param_2)
+void __cdecl G_AIAnim_UpdateFieldByParam(gentity_s *pEnt,AgentAnimParameter param)
 
 {
   IManagedField *pIVar1;
   DObj *pDVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                        ,0x197,ASSERT_TYPE_ASSERT,"(pEnt)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"AIAnim_UpdateFieldByParam");
-  pDVar2 = Com_GetServerDObjForEnt(param_1);
+  pDVar2 = Com_GetServerDObjForEnt(pEnt);
   if ((pDVar2 != (DObj *)0x0) && (pDVar2->tree != (XAnimTree *)0x0)) {
-    if (AGENT_ANIM_PARAM_COUNT < param_2) {
+    if (AGENT_ANIM_PARAM_COUNT < param) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                          ,0x1a0,ASSERT_TYPE_ASSERT,
@@ -1466,9 +1463,9 @@ void __cdecl G_AIAnim_UpdateFieldByParam(gentity_s *param_1,AgentAnimParameter p
                          "param doesn\'t index ARRAY_COUNT( g_replicationLookupTable )\n\t%i not in [0, %i)"
                         );
     }
-    pIVar1 = g_replicationLookupTable[(int)param_2].pManagedField;
+    pIVar1 = g_replicationLookupTable[(int)param].pManagedField;
     if (pIVar1 != (IManagedField *)0x0) {
-      (**(code **)*pIVar1)(pIVar1,param_1);
+      (**(code **)*pIVar1)(pIVar1,pEnt);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -1504,25 +1501,25 @@ void __cdecl G_AIAnim_UpdateFieldByParam(gentity_s *param_1,AgentAnimParameter p
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_AIAnim_UpdateActiveFields(gentity_s *param_1)
+void __cdecl G_AIAnim_UpdateActiveFields(gentity_s *pEnt)
 
 {
   IManagedField *pIVar1;
   bool bVar2;
-  DObj *pDVar3;
-  ushort uVar4;
+  DObj *obj;
+  ushort parameterIndex;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                        ,0x1a8,ASSERT_TYPE_ASSERT,"(pEnt)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"AIAnim_UpdateActiveFields");
-  pDVar3 = Com_GetServerDObjForEnt(param_1);
-  if ((pDVar3 != (DObj *)0x0) && (pDVar3->tree != (XAnimTree *)0x0)) {
-    uVar4 = 0;
+  obj = Com_GetServerDObjForEnt(pEnt);
+  if ((obj != (DObj *)0x0) && (obj->tree != (XAnimTree *)0x0)) {
+    parameterIndex = 0;
     do {
-      if (pDVar3->tree->maxParameters <= uVar4) {
+      if (obj->tree->maxParameters <= parameterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                            ,0x1b3,ASSERT_TYPE_ASSERT,
@@ -1530,13 +1527,14 @@ void __cdecl G_AIAnim_UpdateActiveFields(gentity_s *param_1)
                            "paramIndex doesn\'t index obj->tree->maxParameters\n\t%i not in [0, %i)"
                           );
       }
-      bVar2 = XAnimTreeIsParameterUsed(pDVar3,uVar4);
+      bVar2 = XAnimTreeIsParameterUsed(obj,parameterIndex);
       if ((bVar2) &&
-         (pIVar1 = g_replicationLookupTable[uVar4].pManagedField, pIVar1 != (IManagedField *)0x0)) {
-        (**(code **)*pIVar1)(pIVar1,param_1);
+         (pIVar1 = g_replicationLookupTable[parameterIndex].pManagedField,
+         pIVar1 != (IManagedField *)0x0)) {
+        (**(code **)*pIVar1)(pIVar1,pEnt);
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < 0x21);
+      parameterIndex = parameterIndex + 1;
+    } while (parameterIndex < 0x21);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -1549,14 +1547,14 @@ void __cdecl G_AIAnim_UpdateActiveFields(gentity_s *param_1)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-void __cdecl AIAnim_CalcFingerPoseWeights(XAnimInfo *param_1,float *param_2,float *param_3)
+void __cdecl AIAnim_CalcFingerPoseWeights(XAnimInfo *info,float *outWeights,float *outAnimWeights)
 
 {
   AIAnim_XAnimFingerNotetrackLeafFunctor local_res20;
   
   Sys_ProfBeginNamedEvent(0xff808080,"AICalcFingerPose");
   XAnimCalcNotetrackWeights<2,AIAnim_XAnimFingerNotetrackLeafFunctor>
-            (param_1,param_2,param_3,local_res20);
+            (info,outWeights,outAnimWeights,local_res20);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1583,7 +1581,7 @@ void __cdecl AIAnim_CalcFingerPoseWeights(XAnimInfo *param_1,float *param_2,floa
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl BG_AIAnim_ClearFingerPose(DObj *param_1,Animset *param_2,scr_string_t param_3)
+void __cdecl BG_AIAnim_ClearFingerPose(DObj *obj,Animset *pAnimset,scr_string_t fingerKnobName)
 
 {
   bool bVar1;
@@ -1592,9 +1590,9 @@ void __cdecl BG_AIAnim_ClearFingerPose(DObj *param_1,Animset *param_2,scr_string
   AnimsetAlias *local_10;
   
   local_18 = (AnimsetState *)0x0;
-  bVar1 = BG_Animset_GetStateInfoByName(param_2,scr_const.knobs,&local_18,local_res20);
+  bVar1 = BG_Animset_GetStateInfoByName(pAnimset,scr_const.knobs,&local_18,local_res20);
   if (bVar1) {
-    bVar1 = BG_Animset_GetCompleteAliasInfo(param_2,local_18,param_3,&local_10);
+    bVar1 = BG_Animset_GetCompleteAliasInfo(pAnimset,local_18,fingerKnobName,&local_10);
     if (bVar1) {
       if (local_10->numAnims == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1602,7 +1600,7 @@ void __cdecl BG_AIAnim_ClearFingerPose(DObj *param_1,Animset *param_2,scr_string
                            ,0x204,ASSERT_TYPE_ASSERT,"(pAlias->numAnims > 0)","%s");
       }
       XAnimClearGoalWeight
-                (param_1->tree,0,XANIM_SUBTREE_DEFAULT,
+                (obj->tree,0,XANIM_SUBTREE_DEFAULT,
                  (uint)(local_10->anims->anim).field0_0x0._s_0.index,0.2,DEFAULT);
     }
   }
@@ -1632,27 +1630,27 @@ void __cdecl BG_AIAnim_ClearFingerPose(DObj *param_1,Animset *param_2,scr_string
 
 void __cdecl
 BG_AIAnim_UpdateFingerPose
-          (DObj *param_1,float param_2,char *param_3,Animset *param_4,scr_string_t param_5,
-          scr_string_t param_6)
+          (DObj *obj,float ikWeight,char *szWeaponName,Animset *pAnimset,scr_string_t stateName,
+          scr_string_t knobName)
 
 {
   ushort uVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  uint uVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  scr_string_t aliasName;
+  uint animIndex;
+  float goalWeight;
+  float fVar3;
+  float goalTime;
+  float rate;
   int local_58 [2];
   AnimsetState *local_50;
   AnimsetAlias *local_48 [8];
   
   local_50 = (AnimsetState *)0x0;
-  bVar2 = BG_Animset_GetStateInfoByName(param_4,param_5,&local_50,local_58);
+  bVar2 = BG_Animset_GetStateInfoByName(pAnimset,stateName,&local_50,local_58);
   if (bVar2) {
-    sVar3 = SL_GetString(param_3,0);
-    bVar2 = BG_Animset_GetCompleteAliasInfo(param_4,local_50,sVar3,local_48);
+    aliasName = SL_GetString(szWeaponName,0);
+    bVar2 = BG_Animset_GetCompleteAliasInfo(pAnimset,local_50,aliasName,local_48);
     if (bVar2) {
       if (local_48[0]->numAnims == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1660,31 +1658,31 @@ BG_AIAnim_UpdateFingerPose
                            ,0x218,ASSERT_TYPE_ASSERT,"(pAlias->numAnims > 0)","%s");
       }
       uVar1 = (local_48[0]->anims->anim).field0_0x0._s_0.index;
-      uVar4 = XAnimGetTreeParent(param_1->tree->anims,(uint)uVar1);
-      fVar8 = 1.0;
-      fVar7 = 0.0;
-      fVar5 = I_fclamp(param_2,0.0,1.0);
-      XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,uVar4,fVar5,fVar7,fVar8,0,0,0,DEFAULT,
-                         (XModelNameMap *)0x0);
-      fVar6 = XAnimGetGoalWeight(param_1->tree,0,XANIM_SUBTREE_DEFAULT,(uint)uVar1);
-      if ((fVar6 != fVar7) || (fVar5 <= fVar7)) {
-        if (fVar6 != fVar5) {
-          XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,(uint)uVar1,fVar5,fVar7,fVar8,0,0,0,
+      animIndex = XAnimGetTreeParent(obj->tree->anims,(uint)uVar1);
+      rate = 1.0;
+      goalTime = 0.0;
+      goalWeight = I_fclamp(ikWeight,0.0,1.0);
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,goalWeight,goalTime,rate,0,0,0,
+                         DEFAULT,(XModelNameMap *)0x0);
+      fVar3 = XAnimGetGoalWeight(obj->tree,0,XANIM_SUBTREE_DEFAULT,(uint)uVar1);
+      if ((fVar3 != goalTime) || (goalWeight <= goalTime)) {
+        if (fVar3 != goalWeight) {
+          XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,(uint)uVar1,goalWeight,goalTime,rate,0,0,0,
                              DEFAULT,(XModelNameMap *)0x0);
         }
       }
       else {
         XAnimSetGoalWeightKnob
-                  (param_1,0,XANIM_SUBTREE_DEFAULT,(uint)uVar1,fVar5,fVar7,fVar8,0,0,DEFAULT);
+                  (obj,0,XANIM_SUBTREE_DEFAULT,(uint)uVar1,goalWeight,goalTime,rate,0,0,DEFAULT);
       }
     }
     else {
-      if (param_1->tree->owner == SERVER) {
+      if (obj->tree->owner == SERVER) {
         Com_PrintWarning(0x12,"ASM Warning: archetype %s does not have fingerpose state %s.\n");
       }
-      BG_AIAnim_ClearFingerPose(param_1,param_4,param_6);
+      BG_AIAnim_ClearFingerPose(obj,pAnimset,knobName);
     }
-    SL_RemoveRefToString(sVar3);
+    SL_RemoveRefToString(aliasName);
   }
   return;
 }
@@ -1710,7 +1708,7 @@ BG_AIAnim_UpdateFingerPose
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 char * __cdecl
-AIAnim_FingerPose_GetAliasCheckAttachments(char *param_1,Weapon *param_2,bool param_3)
+AIAnim_FingerPose_GetAliasCheckAttachments(char *weaponName,Weapon *weapon,bool bLeft)
 
 {
   byte bVar1;
@@ -1729,14 +1727,14 @@ AIAnim_FingerPose_GetAliasCheckAttachments(char *param_1,Weapon *param_2,bool pa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  uVar4 = BG_GetWeaponAttachments(param_2,false,local_138);
+  uVar4 = BG_GetWeaponAttachments(weapon,false,local_138);
   if (0 < (int)uVar4) {
-    pcVar5 = I_stristr(param_1,"romeo870");
+    pcVar5 = I_stristr(weaponName,"romeo870");
     if (0 < (int)uVar4) {
       lVar10 = 0;
       do {
         pcVar3 = local_138[lVar10]->szInternalName;
-        if (param_3) {
+        if (bLeft) {
           pbVar8 = &s_ub_mike;
           if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1805,7 +1803,7 @@ LAB_1418fac0d:
       } while (lVar10 < (int)uVar4);
     }
   }
-  return param_1;
+  return weaponName;
 LAB_1418fa98e:
   pbVar8 = &s_ub_golf;
   if (pcVar3 == (char *)0x0) {
@@ -1925,19 +1923,20 @@ LAB_1418fab63:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl BG_AIAnim_UpdateFingerPoses(BgWeaponMap *param_1,DObj *param_2,entityState_t *param_3)
+void __cdecl
+BG_AIAnim_UpdateFingerPoses(BgWeaponMap *pWeaponMap,DObj *obj,entityState_t *pEntityState)
 
 {
   longlong lVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  Animset *pAVar4;
-  Weapon *pWVar5;
-  char *pcVar6;
-  longlong lVar7;
-  XAnimInfo *pXVar8;
-  char *pcVar9;
-  longlong lVar10;
+  scr_string_t name;
+  int iVar2;
+  Animset *pAnimset;
+  Weapon *r_weapon;
+  char *pcVar3;
+  longlong lVar4;
+  XAnimInfo *info;
+  char *szWeaponName;
+  longlong lVar5;
   undefined1 auStackY_108 [32];
   AIAnim_XAnimFingerNotetrackLeafFunctor local_d8;
   float local_c8 [7];
@@ -1946,46 +1945,46 @@ void __cdecl BG_AIAnim_UpdateFingerPoses(BgWeaponMap *param_1,DObj *param_2,enti
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_108;
   Sys_ProfBeginNamedEvent(0xff808080,"AIAnim_UpdateFingerPoses");
-  if (((param_2 == (DObj *)0x0) || (param_2->tree == (XAnimTree *)0x0)) ||
-     (param_2->tree->children == 0)) {
+  if (((obj == (DObj *)0x0) || (obj->tree == (XAnimTree *)0x0)) || (obj->tree->children == 0)) {
     Sys_ProfEndNamedEvent();
     return;
   }
-  sVar2 = BG_AnimationState_GetAnimsetName(param_3);
-  pAVar4 = Animset_Find(sVar2);
-  pWVar5 = BgWeaponMap::GetWeapon(param_1,(BgWeaponHandle)(param_3->weaponHandle).m_mapEntryId);
-  if (pWVar5->weaponIdx == 0) {
-    BG_AIAnim_ClearFingerPose(param_2,pAVar4,scr_const.ik_fingers_l);
-    BG_AIAnim_ClearFingerPose(param_2,pAVar4,scr_const.ik_fingers_r);
+  name = BG_AnimationState_GetAnimsetName(pEntityState);
+  pAnimset = Animset_Find(name);
+  r_weapon = BgWeaponMap::GetWeapon
+                       (pWeaponMap,(BgWeaponHandle)(pEntityState->weaponHandle).m_mapEntryId);
+  if (r_weapon->weaponIdx == 0) {
+    BG_AIAnim_ClearFingerPose(obj,pAnimset,scr_const.ik_fingers_l);
+    BG_AIAnim_ClearFingerPose(obj,pAnimset,scr_const.ik_fingers_r);
     goto LAB_1418fb477;
   }
-  pcVar6 = BG_GetWeaponBaseName(pWVar5,false);
-  if ((pcVar6 == (char *)0x0) || (*pcVar6 == '\0')) goto LAB_1418fb477;
-  Core_strncpy(acStack_ab + 3,0x80,pcVar6,0x80);
-  lVar10 = -1;
+  pcVar3 = BG_GetWeaponBaseName(r_weapon,false);
+  if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) goto LAB_1418fb477;
+  Core_strncpy(acStack_ab + 3,0x80,pcVar3,0x80);
+  lVar5 = -1;
   do {
-    lVar7 = lVar10 + 1;
-    lVar1 = lVar10 + 4;
-    lVar10 = lVar7;
+    lVar4 = lVar5 + 1;
+    lVar1 = lVar5 + 4;
+    lVar5 = lVar4;
   } while (acStack_ab[lVar1] != '\0');
-  iVar3 = (int)lVar7;
-  if (3 < iVar3) {
-    lVar10 = (longlong)iVar3;
-    if (acStack_ab[lVar10] == '_') {
-      if ((acStack_ab[lVar10 + 1] == 'm') && (acStack_ab[lVar10 + 2] == 'p')) {
-        if (0x7f < lVar10 - 3U) {
+  iVar2 = (int)lVar4;
+  if (3 < iVar2) {
+    lVar5 = (longlong)iVar2;
+    if (acStack_ab[lVar5] == '_') {
+      if ((acStack_ab[lVar5 + 1] == 'm') && (acStack_ab[lVar5 + 2] == 'p')) {
+        if (0x7f < lVar5 - 3U) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
       }
       else {
-        if ((acStack_ab[lVar10 + 1] != 'a') || (acStack_ab[lVar10 + 2] != 'i')) goto LAB_1418fb368;
-        if (0x7f < lVar10 - 3U) {
+        if ((acStack_ab[lVar5 + 1] != 'a') || (acStack_ab[lVar5 + 2] != 'i')) goto LAB_1418fb368;
+        if (0x7f < lVar5 - 3U) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
       }
-      acStack_ab[lVar10] = '\0';
+      acStack_ab[lVar5] = '\0';
     }
   }
 LAB_1418fb368:
@@ -1996,22 +1995,23 @@ LAB_1418fb368:
   local_c8[4] = 0.0;
   local_c8[5] = 0.0;
   stack0xffffffffffffff50 = 0;
-  if (param_2->tree->children == 0) {
+  if (obj->tree->children == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                        ,0x276,ASSERT_TYPE_ASSERT,"(obj->tree->children)","%s");
   }
-  pXVar8 = GetAnimInfo(param_2->tree->children);
+  info = GetAnimInfo(obj->tree->children);
   Sys_ProfBeginNamedEvent(0xff808080,"AICalcFingerPose");
   XAnimCalcNotetrackWeights<2,AIAnim_XAnimFingerNotetrackLeafFunctor>
-            (pXVar8,local_c8,local_c8 + 4,local_d8);
+            (info,local_c8,local_c8 + 4,local_d8);
   Sys_ProfEndNamedEvent();
-  pcVar6 = AIAnim_FingerPose_GetAliasCheckAttachments(acStack_ab + 3,pWVar5,true);
-  pcVar9 = AIAnim_FingerPose_GetAliasCheckAttachments(acStack_ab + 3,pWVar5,false);
+  pcVar3 = AIAnim_FingerPose_GetAliasCheckAttachments(acStack_ab + 3,r_weapon,true);
+  szWeaponName = AIAnim_FingerPose_GetAliasCheckAttachments(acStack_ab + 3,r_weapon,false);
   BG_AIAnim_UpdateFingerPose
-            (param_2,local_c8[0],pcVar6,pAVar4,scr_const.ik_finger_pose_l,scr_const.ik_fingers_l);
+            (obj,local_c8[0],pcVar3,pAnimset,scr_const.ik_finger_pose_l,scr_const.ik_fingers_l);
   BG_AIAnim_UpdateFingerPose
-            (param_2,local_c8[1],pcVar9,pAVar4,scr_const.ik_finger_pose_r,scr_const.ik_fingers_r);
+            (obj,local_c8[1],szWeaponName,pAnimset,scr_const.ik_finger_pose_r,scr_const.ik_fingers_r
+            );
 LAB_1418fb477:
   Sys_ProfEndNamedEvent();
   return;
@@ -2054,45 +2054,46 @@ LAB_1418fb477:
 
 void __cdecl
 CG_AIAnim_UpdateParametersFromFields
-          (LocalClientNum_t param_1,DObj *param_2,agentState_s *param_3,entityState_t *param_4)
+          (LocalClientNum_t localClientNum,DObj *obj,agentState_s *pAgentState,
+          entityState_t *pEntityState)
 
 {
   short sVar1;
-  uint uVar2;
-  longlong *plVar3;
-  char cVar4;
+  uint characterIndex;
+  longlong *plVar2;
+  char cVar3;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar5;
-  BgStatic *pBVar6;
+  characterInfo_t *pcVar4;
+  BgStatic *pBVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  int iVar9;
+  int iVar8;
   
-  if (param_3 == (agentState_s *)0x0) {
+  if (pAgentState == (agentState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_replication.cpp"
                        ,0x286,ASSERT_TYPE_ASSERT,"(pAgentState)","%s");
   }
-  lVar7 = 0;
-  iVar9 = 0;
-  lVar8 = lVar7;
+  lVar6 = 0;
+  iVar8 = 0;
+  lVar7 = lVar6;
   if (*g_replicationLookupTable[0].name != scr_const.none) {
     do {
-      plVar3 = *(longlong **)((longlong)&g_replicationLookupTable[0].pManagedField + lVar7);
-      (**(code **)(*plVar3 + 0x18))(plVar3,param_2);
-      lVar8 = lVar8 + 1;
-      lVar7 = lVar8 * 0x10;
-    } while (*g_replicationLookupTable[lVar8].name != scr_const.none);
+      plVar2 = *(longlong **)((longlong)&g_replicationLookupTable[0].pManagedField + lVar6);
+      (**(code **)(*plVar2 + 0x18))(plVar2,obj);
+      lVar7 = lVar7 + 1;
+      lVar6 = lVar7 * 0x10;
+    } while (*g_replicationLookupTable[lVar7].name != scr_const.none);
   }
-  if (param_4 != (entityState_t *)0x0) {
-    iVar9 = (int)(param_4->lerp).u.player.moveSpeedForAnimBlend;
-    if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (pEntityState != (entityState_t *)0x0) {
+    iVar8 = (int)(pEntityState->lerp).u.player.moveSpeedForAnimBlend;
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
     BG_AIAnim_UpdateFingerPoses
-              ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],param_2,param_4);
+              ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],obj,pEntityState);
     if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6e,
@@ -2100,34 +2101,36 @@ CG_AIAnim_UpdateParametersFromFields
                          "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                         );
     }
-    if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+    if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+    if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                          ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                          "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                         );
     }
-    uVar2 = param_4->clientNum;
+    characterIndex = pEntityState->clientNum;
     this = (CgGlobalsSP *)
-           CG_GetLocalClientGlobals(CgStatic::ms_cgameStaticsArray[(int)param_1]->m_localClientNum);
+           CG_GetLocalClientGlobals
+                     (CgStatic::ms_cgameStaticsArray[(int)localClientNum]->m_localClientNum);
     if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
-    if (cVar4 == '\0') {
-      pcVar5 = CgGlobalsSP::GetCharacterInfo(this,uVar2);
+    cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
+    if (cVar3 == '\0') {
+      pcVar4 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     }
     else {
-      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar2) {
+      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0xc,ASSERT_TYPE_ASSERT,
@@ -2136,18 +2139,18 @@ CG_AIAnim_UpdateParametersFromFields
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar5 = (characterInfo_t *)
-               ((longlong)(int)uVar2 * 0x39c8 +
+      pcVar4 = (characterInfo_t *)
+               ((longlong)(int)characterIndex * 0x39c8 +
                *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
-    pcVar5->agentGroundTurret = param_3->groundTurretEntNum;
+    pcVar4->agentGroundTurret = pAgentState->groundTurretEntNum;
   }
-  XAnimSetFloatGameParameterByIndex(param_2,0x1e,(float)iVar9);
-  XAnimSetByteGameParameterByIndex(param_2,0x12,param_3->facialIndex);
-  sVar1 = param_3->entityNum;
-  pBVar6 = BgStatic::GetActiveStatics();
-  lVar8 = (**(code **)((longlong)*pBVar6 + 0x28))(pBVar6,(int)sVar1);
-  XAnimSetIntGameParameterByIndex(param_2,0x15,*(int *)(lVar8 + 8));
+  XAnimSetFloatGameParameterByIndex(obj,0x1e,(float)iVar8);
+  XAnimSetByteGameParameterByIndex(obj,0x12,pAgentState->facialIndex);
+  sVar1 = pAgentState->entityNum;
+  pBVar5 = BgStatic::GetActiveStatics();
+  lVar7 = (**(code **)((longlong)*pBVar5 + 0x28))(pBVar5,(int)sVar1);
+  XAnimSetIntGameParameterByIndex(obj,0x15,*(int *)(lVar7 + 8));
   return;
 }
 
@@ -2169,15 +2172,15 @@ CG_AIAnim_UpdateParametersFromFields
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl BG_AIAnim_UpdateAnimTimeParameter(DObj *param_1,int param_2)
+void __cdecl BG_AIAnim_UpdateAnimTimeParameter(DObj *obj,int entnum)
 
 {
   BgStatic *pBVar1;
   longlong lVar2;
   
   pBVar1 = BgStatic::GetActiveStatics();
-  lVar2 = (**(code **)((longlong)*pBVar1 + 0x28))(pBVar1,param_2);
-  XAnimSetIntGameParameterByIndex(param_1,0x15,*(int *)(lVar2 + 8));
+  lVar2 = (**(code **)((longlong)*pBVar1 + 0x28))(pBVar1,entnum);
+  XAnimSetIntGameParameterByIndex(obj,0x15,*(int *)(lVar2 + 8));
   return;
 }
 
@@ -2203,7 +2206,7 @@ void __cdecl BG_AIAnim_UpdateAnimTimeParameter(DObj *param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl BG_AIAnim_UpdateExecutionParameter(DObj *param_1,characterInfo_t *param_2)
+void __cdecl BG_AIAnim_UpdateExecutionParameter(DObj *obj,characterInfo_t *ci)
 
 {
   BgStatic *pBVar1;
@@ -2211,7 +2214,7 @@ void __cdecl BG_AIAnim_UpdateExecutionParameter(DObj *param_1,characterInfo_t *p
   
   pBVar1 = BgStatic::GetActiveStatics();
   lVar2 = (**(code **)((longlong)*pBVar1 + 0x10))(pBVar1);
-  BG_Execution_UpdateScrubTime(param_2,param_1,*(int *)(lVar2 + 0x4c48),*(int *)(lVar2 + 0x4c4c));
+  BG_Execution_UpdateScrubTime(ci,obj,*(int *)(lVar2 + 0x4c48),*(int *)(lVar2 + 0x4c4c));
   return;
 }
 
@@ -2238,24 +2241,23 @@ void __cdecl BG_AIAnim_UpdateExecutionParameter(DObj *param_1,characterInfo_t *p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl G_AIAnim_UpdateExecutionParameter(DObj *param_1,int param_2)
+void __cdecl G_AIAnim_UpdateExecutionParameter(DObj *obj,int entnum)
 
 {
-  characterInfo_t *pcVar1;
-  BgStatic *pBVar2;
-  longlong lVar3;
+  characterInfo_t *ci;
+  BgStatic *pBVar1;
+  longlong lVar2;
   
   if (GStatic::ms_gameStatics == (GStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x40,
                        ASSERT_TYPE_ASSERT,"( ms_gameStatics )","%s");
   }
-  pcVar1 = (characterInfo_t *)
-           (**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))(GStatic::ms_gameStatics,param_2)
-  ;
-  pBVar2 = BgStatic::GetActiveStatics();
-  lVar3 = (**(code **)((longlong)*pBVar2 + 0x10))(pBVar2);
-  BG_Execution_UpdateScrubTime(pcVar1,param_1,*(int *)(lVar3 + 0x4c48),*(int *)(lVar3 + 0x4c4c));
+  ci = (characterInfo_t *)
+       (**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))(GStatic::ms_gameStatics,entnum);
+  pBVar1 = BgStatic::GetActiveStatics();
+  lVar2 = (**(code **)((longlong)*pBVar1 + 0x10))(pBVar1);
+  BG_Execution_UpdateScrubTime(ci,obj,*(int *)(lVar2 + 0x4c48),*(int *)(lVar2 + 0x4c4c));
   return;
 }
 
@@ -2293,7 +2295,7 @@ void __cdecl G_AIAnim_UpdateExecutionParameter(DObj *param_1,int param_2)
 
 void __cdecl
 CG_AIAnim_UpdateGroundTurretParameter
-          (LocalClientNum_t param_1,DObj *param_2,characterInfo_t *param_3)
+          (LocalClientNum_t localClientNum,DObj *obj,characterInfo_t *characterInfo)
 
 {
   float fVar1;
@@ -2304,18 +2306,18 @@ CG_AIAnim_UpdateGroundTurretParameter
   centity_t *pcVar5;
   cg_t *pcVar6;
   
-  sVar2 = param_3->agentGroundTurret;
+  sVar2 = characterInfo->agentGroundTurret;
   if (sVar2 != 0x7ff) {
-    this = CgEntitySystem::GetEntitySystem(param_1);
+    this = CgEntitySystem::GetEntitySystem(localClientNum);
     pcVar5 = CgEntitySystem::GetEntity(this,(int)sVar2);
     if ((pcVar5->nextState).eType == ET_TURRET) {
-      pcVar6 = CG_GetLocalClientGlobals(param_1);
+      pcVar6 = CG_GetLocalClientGlobals(localClientNum);
       fVar1 = (pcVar5->prevState).u.physicsVolume.scaleValue;
       fVar3 = ((pcVar5->nextState).lerp.u.physicsVolume.scaleValue - fVar1) * 0.0027777778;
       auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar3 + 0.5)),1);
       if (g_replicationLookupTable[0x20].pManagedField != (IManagedField *)0x0) {
         (**(code **)((longlong)*g_replicationLookupTable[0x20].pManagedField + 0x20))
-                  (g_replicationLookupTable[0x20].pManagedField,param_2,
+                  (g_replicationLookupTable[0x20].pManagedField,obj,
                    (fVar3 - auVar4._0_4_) * 360.0 * pcVar6->frameInterpolation + fVar1);
       }
     }

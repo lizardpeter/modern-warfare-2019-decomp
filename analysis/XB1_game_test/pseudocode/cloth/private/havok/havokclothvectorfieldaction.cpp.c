@@ -18,14 +18,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 HavokCloth_VectorFieldAction * __thiscall
 HavokCloth_VectorFieldAction::HavokCloth_VectorFieldAction
-          (HavokCloth_VectorFieldAction *this,uint param_1,uint param_2,float param_3)
+          (HavokCloth_VectorFieldAction *this,uint globalWorldId,uint instanceId,float drag)
 
 {
   hclAction::hclAction((hclAction *)this);
-  this->m_globalWorldId = param_1;
+  this->m_globalWorldId = globalWorldId;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_drag = param_3;
-  this->m_instanceId = param_2;
+  this->m_drag = drag;
+  this->m_instanceId = instanceId;
   return this;
 }
 
@@ -41,8 +41,8 @@ HavokCloth_VectorFieldAction::HavokCloth_VectorFieldAction
 
 void __thiscall
 HavokCloth_VectorFieldAction::apply
-          (HavokCloth_VectorFieldAction *this,hclSimClothInstance *param_1,float param_2,
-          hkVector4f *param_3)
+          (HavokCloth_VectorFieldAction *this,hclSimClothInstance *simClothInstance,float timeStep,
+          hkVector4f *forceAccumulatorInOut)
 
 {
   hkVector4f *phVar1;
@@ -62,19 +62,19 @@ HavokCloth_VectorFieldAction::apply
   Cloth_OwnerType CVar15;
   undefined1 (*pauVar16) [16];
   ulonglong uVar17;
-  float fVar18;
-  hkVector4f *phVar19;
+  float numParticles;
+  hkVector4f *phVar18;
+  undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
-  undefined1 auVar23 [16];
+  float fVar23;
   float fVar24;
   float fVar25;
   float fVar26;
   float fVar27;
-  float fVar28;
-  undefined1 auVar29 [64];
-  float fVar30;
+  undefined1 auVar28 [64];
+  float fVar29;
   undefined1 auStackY_148 [32];
   float local_108 [2];
   float local_100;
@@ -88,43 +88,43 @@ HavokCloth_VectorFieldAction::apply
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1 == (hclSimClothInstance *)0x0) {
+  if (simClothInstance == (hclSimClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothvectorfieldaction.cpp"
                        ,0x3a,ASSERT_TYPE_ASSERT,"(simClothInstance)","%s");
   }
-  auVar29 = ZEXT1264(ZEXT812(0));
-  if (param_2 <= 0.0) {
+  auVar28 = ZEXT1264(ZEXT812(0));
+  if (timeStep <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothvectorfieldaction.cpp"
                        ,0x3b,ASSERT_TYPE_ASSERT,"(timeStep > 0.f)","%s");
   }
-  if (param_3 == (hkVector4f *)0x0) {
+  if (forceAccumulatorInOut == (hkVector4f *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothvectorfieldaction.cpp"
                        ,0x3c,ASSERT_TYPE_ASSERT,"(forceAccumulatorInOut)","%s");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_VectorFieldAction");
-  phVar2 = param_1->m_simClothData;
-  if (phVar2->m_totalMass != auVar29._0_4_) {
-    fVar30 = 1.0 / phVar2->m_totalMass;
+  phVar2 = simClothInstance->m_simClothData;
+  if (phVar2->m_totalMass != auVar28._0_4_) {
+    fVar29 = 1.0 / phVar2->m_totalMass;
     if (phVar2 == (hclSimClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothvectorfieldaction.cpp"
                          ,0x4e,ASSERT_TYPE_ASSERT,"(simClothData)","%s");
     }
-    fVar18 = *(float *)&(param_1->m_particlePositions).field_0x8;
+    numParticles = *(float *)&(simClothInstance->m_particlePositions).field_0x8;
     lVar3 = *(longlong *)&phVar2->m_particleDatas;
-    pauVar4 = *(undefined1 (**) [16])&param_1->m_particlePositions;
-    lVar5 = *(longlong *)&param_1->m_particlePositionsPrevious;
-    local_108[0] = fVar18;
-    if ((int)fVar18 < 1) {
+    pauVar4 = *(undefined1 (**) [16])&simClothInstance->m_particlePositions;
+    lVar5 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
+    local_108[0] = numParticles;
+    if ((int)numParticles < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothvectorfieldaction.cpp"
                          ,0x57,ASSERT_TYPE_ASSERT,"(numParticles > 0)","%s");
     }
     local_b8.v[0] = *(float *)*pauVar4 * 32.0;
-    local_100 = *(float *)&(param_1->m_particleNormals).field_0x8;
+    local_100 = *(float *)&(simClothInstance->m_particleNormals).field_0x8;
     local_b8.v[1] = *(float *)(*pauVar4 + 4) * 32.0;
     local_c8[0] = DCONST_DVARBOOL_cloth_VectorFieldOverride;
     local_b8.v[2] = *(float *)(*pauVar4 + 8) * 32.0;
@@ -141,7 +141,7 @@ HavokCloth_VectorFieldAction::apply
       Sys_ProfEndNamedEvent();
       CVar15 = Cloth_GetOwnerType(this->m_globalWorldId,this->m_instanceId);
       Cloth_Debug_Perf_AddClothVectorFieldSearchCount(this->m_globalWorldId,CVar15,1);
-      fVar18 = local_108[0];
+      numParticles = local_108[0];
       if (!bVar13 && !bVar14) {
         HavokCloth_Debug_SetVectorFieldBasis
                   (this->m_globalWorldId,this->m_instanceId,&local_b8,&vec3_origin,&vec3_origin);
@@ -157,7 +157,7 @@ HavokCloth_VectorFieldAction::apply
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cloth_VectorFieldOverrideDirection);
-      fVar28 = (local_f8->current).value;
+      fVar27 = (local_f8->current).value;
       local_f8 = DCONST_DVARFLT_cloth_VectorFieldOverrideStrength;
       if (DCONST_DVARFLT_cloth_VectorFieldOverrideStrength == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -166,11 +166,11 @@ HavokCloth_VectorFieldAction::apply
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cloth_VectorFieldOverrideStrength);
-      fVar24 = (local_f8->current).value;
-      FastSinCos(fVar28,(float *)local_c8,local_108);
-      local_e8.v[0] = fVar24 * local_c8[0]._0_4_;
-      local_e8.v[1] = fVar24 * local_108[0];
-      local_e8.v[2] = (float)auVar29._0_4_;
+      fVar23 = (local_f8->current).value;
+      FastSinCos(fVar27,(float *)local_c8,local_108);
+      local_e8.v[0] = fVar23 * local_c8[0]._0_4_;
+      local_e8.v[1] = fVar23 * local_108[0];
+      local_e8.v[2] = (float)auVar28._0_4_;
       local_d8.v[0] = local_e8.v[2];
       local_d8.v[1] = local_e8.v[2];
       local_d8.v[2] = local_e8.v[2];
@@ -183,112 +183,114 @@ HavokCloth_VectorFieldAction::apply
     auVar6 = vinsertps_avx(ZEXT416((uint)(local_e8.v[0] * 0.03125)),
                            ZEXT416((uint)(local_e8.v[1] * 0.03125)),0x10);
     auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(local_e8.v[2] * 0.03125)),0x20);
-    auVar7 = vinsertps_avx(auVar6,auVar29._0_16_,0x30);
-    auVar22 = vdpps_avx(auVar7,auVar7,0x7f);
-    auVar21 = vrsqrtps_avx(auVar22);
+    auVar7 = vinsertps_avx(auVar6,auVar28._0_16_,0x30);
+    auVar21 = vdpps_avx(auVar7,auVar7,0x7f);
+    auVar20 = vrsqrtps_avx(auVar21);
     local_f8 = (dvar_t *)CONCAT44(fVar9,fVar8);
-    auVar20 = ZEXT816(0);
-    auVar6 = vcmpps_avx(auVar22,auVar20,2);
-    auVar23 = vsubps_avx(auVar20,auVar22);
-    auVar23 = vcmpps_avx(auVar23,auVar20,1);
-    fVar24 = auVar21._0_4_;
-    fVar25 = auVar21._4_4_;
-    fVar26 = auVar21._8_4_;
-    fVar27 = auVar21._12_4_;
-    auVar21._0_4_ = fVar24 * auVar22._0_4_ * fVar24;
-    auVar21._4_4_ = fVar25 * auVar22._4_4_ * fVar25;
-    auVar21._8_4_ = fVar26 * auVar22._8_4_ * fVar26;
-    auVar21._12_4_ = fVar27 * auVar22._12_4_ * fVar27;
-    auVar22 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar21);
-    fVar28 = auVar7._0_4_;
-    auVar20._0_4_ =
-         (float)(~auVar6._0_4_ & (uint)(auVar22._0_4_ * fVar24 * (float)0x3f000000)) * fVar28;
-    fVar24 = auVar7._4_4_;
-    auVar20._4_4_ =
-         (float)(~auVar6._4_4_ & (uint)(auVar22._4_4_ * fVar25 * (float)0x3f000000)) * fVar24;
-    fVar25 = auVar7._8_4_;
-    auVar20._8_4_ =
-         (float)(~auVar6._8_4_ & (uint)(auVar22._8_4_ * fVar26 * (float)0x3f000000)) * fVar25;
-    fVar26 = auVar7._12_4_;
-    auVar20._12_4_ =
-         (float)(~auVar6._12_4_ & (uint)(auVar22._12_4_ * fVar27 * (float)0x3f000000)) * fVar26;
-    auVar6 = vblendvps_avx(auVar7,auVar20,auVar23);
-    fStack_ec = auVar29._0_4_;
-    if (fVar18 == local_100) {
-      pauVar16 = *(undefined1 (**) [16])&param_1->m_particleNormals;
-      if (0 < (int)fVar18) {
-        uVar17 = (ulonglong)(uint)fVar18;
-        auVar23 = vshufps_avx(ZEXT416((uint)(-1.0 / param_2)),ZEXT416((uint)(-1.0 / param_2)),0);
-        phVar19 = param_3;
+    auVar19 = ZEXT816(0);
+    auVar6 = vcmpps_avx(auVar21,auVar19,2);
+    auVar22 = vsubps_avx(auVar19,auVar21);
+    auVar22 = vcmpps_avx(auVar22,auVar19,1);
+    fVar23 = auVar20._0_4_;
+    fVar24 = auVar20._4_4_;
+    fVar25 = auVar20._8_4_;
+    fVar26 = auVar20._12_4_;
+    auVar20._0_4_ = fVar23 * auVar21._0_4_ * fVar23;
+    auVar20._4_4_ = fVar24 * auVar21._4_4_ * fVar24;
+    auVar20._8_4_ = fVar25 * auVar21._8_4_ * fVar25;
+    auVar20._12_4_ = fVar26 * auVar21._12_4_ * fVar26;
+    auVar21 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar20);
+    fVar27 = auVar7._0_4_;
+    auVar19._0_4_ =
+         (float)(~auVar6._0_4_ & (uint)(auVar21._0_4_ * fVar23 * (float)0x3f000000)) * fVar27;
+    fVar23 = auVar7._4_4_;
+    auVar19._4_4_ =
+         (float)(~auVar6._4_4_ & (uint)(auVar21._4_4_ * fVar24 * (float)0x3f000000)) * fVar23;
+    fVar24 = auVar7._8_4_;
+    auVar19._8_4_ =
+         (float)(~auVar6._8_4_ & (uint)(auVar21._8_4_ * fVar25 * (float)0x3f000000)) * fVar24;
+    fVar25 = auVar7._12_4_;
+    auVar19._12_4_ =
+         (float)(~auVar6._12_4_ & (uint)(auVar21._12_4_ * fVar26 * (float)0x3f000000)) * fVar25;
+    auVar6 = vblendvps_avx(auVar7,auVar19,auVar22);
+    fStack_ec = auVar28._0_4_;
+    if (numParticles == local_100) {
+      pauVar16 = *(undefined1 (**) [16])&simClothInstance->m_particleNormals;
+      if (0 < (int)numParticles) {
+        uVar17 = (ulonglong)(uint)numParticles;
+        auVar22 = vshufps_avx(ZEXT416((uint)(-1.0 / timeStep)),ZEXT416((uint)(-1.0 / timeStep)),0);
+        phVar18 = forceAccumulatorInOut;
         do {
-          phVar1 = phVar19 + 1;
-          auVar22 = *pauVar16;
+          phVar1 = phVar18 + 1;
+          auVar21 = *pauVar16;
           pauVar16 = pauVar16 + 1;
-          auVar22 = vdpps_avx(auVar22,auVar6,0x7f);
+          auVar21 = vdpps_avx(auVar21,auVar6,0x7f);
           auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                               ((longlong)pauVar4 + (-0x10 - (longlong)param_3) + (longlong)phVar1),
+                               ((longlong)pauVar4 + (-0x10 - (longlong)forceAccumulatorInOut) +
+                               (longlong)phVar1),
                               *(undefined1 (*) [16])
-                               ((lVar5 - (longlong)param_3) + -0x10 + (longlong)phVar1));
-          auVar22 = ZEXT416((uint)(ABS(auVar22._0_4_) * this->m_drag *
-                                  fVar30 * *(float *)((lVar3 - (longlong)param_3) + -0x10 +
-                                                     (longlong)phVar1)));
-          auVar22 = vshufps_avx(auVar22,auVar22,0);
-          fVar27 = (phVar19->m_quad).m128_f32[1];
-          fVar10 = (phVar19->m_quad).m128_f32[2];
-          fVar11 = (phVar19->m_quad).m128_f32[3];
-          (phVar19->m_quad).m128_f32[0] =
-               (auVar7._0_4_ * auVar23._0_4_ + fVar28) * auVar22._0_4_ +
-               (phVar19->m_quad).m128_f32[0] + fVar8 * auVar22._0_4_;
-          (phVar19->m_quad).m128_f32[1] =
-               (auVar7._4_4_ * auVar23._4_4_ + fVar24) * auVar22._4_4_ + fVar27 +
-               fVar9 * auVar22._4_4_;
-          (phVar19->m_quad).m128_f32[2] =
-               (auVar7._8_4_ * auVar23._8_4_ + fVar25) * auVar22._8_4_ + fVar10 +
-               fStack_f0 * auVar22._8_4_;
-          (phVar19->m_quad).m128_f32[3] =
-               (auVar7._12_4_ * auVar23._12_4_ + fVar26) * auVar22._12_4_ + fVar11 +
-               fStack_ec * auVar22._12_4_;
+                               ((lVar5 - (longlong)forceAccumulatorInOut) + -0x10 + (longlong)phVar1
+                               ));
+          auVar21 = ZEXT416((uint)(ABS(auVar21._0_4_) * this->m_drag *
+                                  fVar29 * *(float *)((lVar3 - (longlong)forceAccumulatorInOut) +
+                                                      -0x10 + (longlong)phVar1)));
+          auVar21 = vshufps_avx(auVar21,auVar21,0);
+          fVar26 = (phVar18->m_quad).m128_f32[1];
+          fVar10 = (phVar18->m_quad).m128_f32[2];
+          fVar11 = (phVar18->m_quad).m128_f32[3];
+          (phVar18->m_quad).m128_f32[0] =
+               (auVar7._0_4_ * auVar22._0_4_ + fVar27) * auVar21._0_4_ +
+               (phVar18->m_quad).m128_f32[0] + fVar8 * auVar21._0_4_;
+          (phVar18->m_quad).m128_f32[1] =
+               (auVar7._4_4_ * auVar22._4_4_ + fVar23) * auVar21._4_4_ + fVar26 +
+               fVar9 * auVar21._4_4_;
+          (phVar18->m_quad).m128_f32[2] =
+               (auVar7._8_4_ * auVar22._8_4_ + fVar24) * auVar21._8_4_ + fVar10 +
+               fStack_f0 * auVar21._8_4_;
+          (phVar18->m_quad).m128_f32[3] =
+               (auVar7._12_4_ * auVar22._12_4_ + fVar25) * auVar21._12_4_ + fVar11 +
+               fStack_ec * auVar21._12_4_;
           uVar17 = uVar17 - 1;
-          phVar19 = phVar1;
+          phVar18 = phVar1;
         } while (uVar17 != 0);
       }
     }
     else {
-      fVar27 = this->m_drag;
-      if (0 < (int)fVar18) {
-        uVar17 = (ulonglong)(uint)fVar18;
-        auVar6 = vshufps_avx(ZEXT416((uint)(-1.0 / param_2)),ZEXT416((uint)(-1.0 / param_2)),0);
+      fVar26 = this->m_drag;
+      if (0 < (int)numParticles) {
+        uVar17 = (ulonglong)(uint)numParticles;
+        auVar6 = vshufps_avx(ZEXT416((uint)(-1.0 / timeStep)),ZEXT416((uint)(-1.0 / timeStep)),0);
         pauVar16 = pauVar4;
         do {
-          auVar22 = vsubps_avx(*pauVar16,
+          auVar21 = vsubps_avx(*pauVar16,
                                *(undefined1 (*) [16])
                                 ((lVar5 - (longlong)pauVar4) + -0x10 + (longlong)(pauVar16 + 1)));
-          auVar23 = ZEXT416((uint)(fVar30 * *(float *)((lVar3 - (longlong)pauVar4) +
-                                                      (longlong)pauVar16) * fVar27 * 0.7));
-          auVar23 = vshufps_avx(auVar23,auVar23,0);
-          fVar10 = (param_3->m_quad).m128_f32[1];
-          fVar11 = (param_3->m_quad).m128_f32[2];
-          fVar12 = (param_3->m_quad).m128_f32[3];
-          (param_3->m_quad).m128_f32[0] =
-               (auVar22._0_4_ * auVar6._0_4_ + fVar28) * auVar23._0_4_ +
-               (param_3->m_quad).m128_f32[0] + auVar23._0_4_ * fVar8;
-          (param_3->m_quad).m128_f32[1] =
-               (auVar22._4_4_ * auVar6._4_4_ + fVar24) * auVar23._4_4_ + fVar10 +
-               auVar23._4_4_ * fVar9;
-          (param_3->m_quad).m128_f32[2] =
-               (auVar22._8_4_ * auVar6._8_4_ + fVar25) * auVar23._8_4_ + fVar11 +
-               auVar23._8_4_ * fStack_f0;
-          (param_3->m_quad).m128_f32[3] =
-               (auVar22._12_4_ * auVar6._12_4_ + fVar26) * auVar23._12_4_ + fVar12 +
-               auVar23._12_4_ * fStack_ec;
+          auVar22 = ZEXT416((uint)(fVar29 * *(float *)((lVar3 - (longlong)pauVar4) +
+                                                      (longlong)pauVar16) * fVar26 * 0.7));
+          auVar22 = vshufps_avx(auVar22,auVar22,0);
+          fVar10 = (forceAccumulatorInOut->m_quad).m128_f32[1];
+          fVar11 = (forceAccumulatorInOut->m_quad).m128_f32[2];
+          fVar12 = (forceAccumulatorInOut->m_quad).m128_f32[3];
+          (forceAccumulatorInOut->m_quad).m128_f32[0] =
+               (auVar21._0_4_ * auVar6._0_4_ + fVar27) * auVar22._0_4_ +
+               (forceAccumulatorInOut->m_quad).m128_f32[0] + auVar22._0_4_ * fVar8;
+          (forceAccumulatorInOut->m_quad).m128_f32[1] =
+               (auVar21._4_4_ * auVar6._4_4_ + fVar23) * auVar22._4_4_ + fVar10 +
+               auVar22._4_4_ * fVar9;
+          (forceAccumulatorInOut->m_quad).m128_f32[2] =
+               (auVar21._8_4_ * auVar6._8_4_ + fVar24) * auVar22._8_4_ + fVar11 +
+               auVar22._8_4_ * fStack_f0;
+          (forceAccumulatorInOut->m_quad).m128_f32[3] =
+               (auVar21._12_4_ * auVar6._12_4_ + fVar25) * auVar22._12_4_ + fVar12 +
+               auVar22._12_4_ * fStack_ec;
           uVar17 = uVar17 - 1;
           pauVar16 = pauVar16 + 1;
-          param_3 = param_3 + 1;
+          forceAccumulatorInOut = forceAccumulatorInOut + 1;
         } while (uVar17 != 0);
       }
     }
     CVar15 = Cloth_GetOwnerType(this->m_globalWorldId,this->m_instanceId);
-    Cloth_Debug_Perf_AddParticleVectorFieldCount(this->m_globalWorldId,CVar15,(int)fVar18);
+    Cloth_Debug_Perf_AddParticleVectorFieldCount(this->m_globalWorldId,CVar15,(int)numParticles);
   }
 LAB_141f9deb6:
   Sys_ProfEndNamedEvent();

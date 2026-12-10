@@ -4,7 +4,7 @@
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 
 BinaryImageIn * __thiscall
-bfx::BinaryImageIn::BinaryImageIn(BinaryImageIn *this,char *param_1,bool param_2)
+bfx::BinaryImageIn::BinaryImageIn(BinaryImageIn *this,char *pBinaryImage,bool bEndianFixed)
 
 {
   undefined1 uVar1;
@@ -15,8 +15,8 @@ bfx::BinaryImageIn::BinaryImageIn(BinaryImageIn *this,char *param_1,bool param_2
   int *piVar6;
   int *piVar7;
   
-  this->m_pRead = param_1;
-  this->m_pImage = param_1;
+  this->m_pRead = pBinaryImage;
+  this->m_pImage = pBinaryImage;
   EVar3 = BFX_LITTLE_ENDIAN;
   (this->m_sectionStack).m_flags = MEM_BFXSYSTEM & __MEM_TAG_MAX;
   iVar5 = 0;
@@ -24,7 +24,7 @@ bfx::BinaryImageIn::BinaryImageIn(BinaryImageIn *this,char *param_1,bool param_2
   (this->m_sectionStack).m_size = 0;
   (this->m_sectionStack).m_cap = 0;
   piVar2 = (int *)this->m_pRead;
-  if (!param_2) {
+  if (!bEndianFixed) {
     EVar3 = (Endian)(*piVar2 != 0);
   }
   this->m_endian = EVar3;
@@ -242,13 +242,13 @@ void __thiscall bfx::BinaryImageIn::PopSection(BinaryImageIn *this)
 
 // 1429FF670  GetImageSize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimagein.cpp:98)
 
-int __cdecl bfx::BinaryImageIn::GetImageSize(char *param_1)
+int __cdecl bfx::BinaryImageIn::GetImageSize(char *pBinaryImage)
 
 {
   uint local_res8 [8];
   
-  local_res8[0] = *(uint *)(param_1 + 8);
-  if (*(int *)param_1 != 0) {
+  local_res8[0] = *(uint *)(pBinaryImage + 8);
+  if (*(int *)pBinaryImage != 0) {
     EndianSwapLong(local_res8);
   }
   return local_res8[0] + 0x18;
@@ -257,25 +257,25 @@ int __cdecl bfx::BinaryImageIn::GetImageSize(char *param_1)
 
 // 1429FF6A0  GetResourceHeader  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxbinaryimagein.cpp:110)
 
-void __cdecl bfx::BinaryImageIn::GetResourceHeader(char *param_1,ResourceHeader *param_2)
+void __cdecl bfx::BinaryImageIn::GetResourceHeader(char *pBinaryImage,ResourceHeader *header)
 
 {
   undefined8 uVar1;
   int iVar2;
   undefined8 uVar3;
   
-  iVar2 = *(int *)param_1;
-  uVar1 = *(undefined8 *)param_1;
-  uVar3 = *(undefined8 *)(param_1 + 8);
-  param_2->m_endianFlag = (int)uVar1;
-  param_2->m_version = (int)((ulonglong)uVar1 >> 0x20);
-  param_2->m_imageSize = (int)uVar3;
-  param_2->m_checksum = (int)((ulonglong)uVar3 >> 0x20);
-  uVar1 = *(undefined8 *)(param_1 + 0x10);
-  param_2->m_runtimeFlags = (int)uVar1;
-  param_2->m_constantFlags = (int)((ulonglong)uVar1 >> 0x20);
+  iVar2 = *(int *)pBinaryImage;
+  uVar1 = *(undefined8 *)pBinaryImage;
+  uVar3 = *(undefined8 *)(pBinaryImage + 8);
+  header->m_endianFlag = (int)uVar1;
+  header->m_version = (int)((ulonglong)uVar1 >> 0x20);
+  header->m_imageSize = (int)uVar3;
+  header->m_checksum = (int)((ulonglong)uVar3 >> 0x20);
+  uVar1 = *(undefined8 *)(pBinaryImage + 0x10);
+  header->m_runtimeFlags = (int)uVar1;
+  header->m_constantFlags = (int)((ulonglong)uVar1 >> 0x20);
   if (iVar2 != 0) {
-    ResourceHeader::EndianSwap(param_2);
+    ResourceHeader::EndianSwap(header);
     return;
   }
   return;
@@ -289,7 +289,7 @@ void __cdecl bfx::BinaryImageIn::GetResourceHeader(char *param_1,ResourceHeader 
 
 void __thiscall
 bfx::Array<bfx::ResourceSectionHeader_const_*>::expand_cap
-          (Array<bfx::ResourceSectionHeader_const_*> *this,int param_1)
+          (Array<bfx::ResourceSectionHeader_const_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -298,7 +298,7 @@ bfx::Array<bfx::ResourceSectionHeader_const_*>::expand_cap
   int iVar3;
   
   ppRVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppRVar2 = ppRVar1;
@@ -326,7 +326,7 @@ bfx::Array<bfx::ResourceSectionHeader_const_*>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppRVar1;
   return;
 }
@@ -336,21 +336,21 @@ bfx::Array<bfx::ResourceSectionHeader_const_*>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::ResourceSectionHeader_const_*>::push_back
-          (Array<bfx::ResourceSectionHeader_const_*> *this,ResourceSectionHeader **param_1)
+          (Array<bfx::ResourceSectionHeader_const_*> *this,ResourceSectionHeader **val)
 
 {
   int iVar1;
   ResourceSectionHeader *pRVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pRVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pRVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (ResourceSectionHeader **)0x0) {
       this->m_data[this->m_size] = pRVar2;
     }
@@ -358,7 +358,7 @@ bfx::Array<bfx::ResourceSectionHeader_const_*>::push_back
     return;
   }
   if (this->m_data + this->m_size != (ResourceSectionHeader **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;

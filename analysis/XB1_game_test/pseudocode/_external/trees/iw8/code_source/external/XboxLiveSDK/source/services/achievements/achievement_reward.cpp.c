@@ -28,12 +28,12 @@ xbox::services::achievements::achievement_reward::achievement_reward(achievement
 achievement_reward * __thiscall
 xbox::services::achievements::achievement_reward::achievement_reward
           (achievement_reward *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3,
-          achievement_reward_type param_4,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_5,
-          achievement_media_asset *param_6)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *name,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *description,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value,
+          achievement_reward_type rewardType,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *valuePropertyType,achievement_media_asset *mediaAsset)
 
 {
   void *pvVar1;
@@ -46,70 +46,70 @@ xbox::services::achievements::achievement_reward::achievement_reward
   
   *(undefined8 *)&(this->m_name).field_0x10 = 0;
   *(undefined8 *)&(this->m_name).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_name = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&name->field_0x8;
+  uVar4 = *(undefined8 *)&name->field_0x10;
+  uVar5 = *(undefined8 *)&name->field_0x18;
+  *(undefined8 *)&this->m_name = *(undefined8 *)name;
   *(undefined8 *)&(this->m_name).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_name).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_name).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&name->field_0x10 = 0;
+  *(undefined8 *)&name->field_0x18 = 7;
+  *(undefined2 *)name = 0;
   *(undefined8 *)&(this->m_description).field_0x10 = 0;
   *(undefined8 *)&(this->m_description).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_description = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&description->field_0x8;
+  uVar4 = *(undefined8 *)&description->field_0x10;
+  uVar5 = *(undefined8 *)&description->field_0x18;
+  *(undefined8 *)&this->m_description = *(undefined8 *)description;
   *(undefined8 *)&(this->m_description).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_description).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_description).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&description->field_0x10 = 0;
+  *(undefined8 *)&description->field_0x18 = 7;
+  *(undefined2 *)description = 0;
   *(undefined8 *)&(this->m_value).field_0x10 = 0;
   *(undefined8 *)&(this->m_value).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_3->field_0x8;
-  uVar4 = *(undefined8 *)&param_3->field_0x10;
-  uVar5 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_value = *(undefined8 *)param_3;
+  uVar3 = *(undefined8 *)&value->field_0x8;
+  uVar4 = *(undefined8 *)&value->field_0x10;
+  uVar5 = *(undefined8 *)&value->field_0x18;
+  *(undefined8 *)&this->m_value = *(undefined8 *)value;
   *(undefined8 *)&(this->m_value).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_value).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_value).field_0x18 = uVar5;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
-  this->m_rewardType = param_4;
+  *(undefined8 *)&value->field_0x10 = 0;
+  *(undefined8 *)&value->field_0x18 = 7;
+  *(undefined2 *)value = 0;
+  this->m_rewardType = rewardType;
   *(undefined8 *)&(this->m_valuePropertyType).field_0x10 = 0;
   *(undefined8 *)&(this->m_valuePropertyType).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_5->field_0x8;
-  uVar4 = *(undefined8 *)&param_5->field_0x10;
-  uVar5 = *(undefined8 *)&param_5->field_0x18;
-  *(undefined8 *)&this->m_valuePropertyType = *(undefined8 *)param_5;
+  uVar3 = *(undefined8 *)&valuePropertyType->field_0x8;
+  uVar4 = *(undefined8 *)&valuePropertyType->field_0x10;
+  uVar5 = *(undefined8 *)&valuePropertyType->field_0x18;
+  *(undefined8 *)&this->m_valuePropertyType = *(undefined8 *)valuePropertyType;
   *(undefined8 *)&(this->m_valuePropertyType).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_valuePropertyType).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_valuePropertyType).field_0x18 = uVar5;
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
+  *(undefined8 *)&valuePropertyType->field_0x10 = 0;
+  *(undefined8 *)&valuePropertyType->field_0x18 = 7;
+  *(undefined2 *)valuePropertyType = 0;
   *(undefined8 *)&(this->m_mediaAsset).m_name.field_0x10 = 0;
   *(undefined8 *)&(this->m_mediaAsset).m_name.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_6->m_name).field_0x8;
-  uVar4 = *(undefined8 *)&(param_6->m_name).field_0x10;
-  uVar5 = *(undefined8 *)&(param_6->m_name).field_0x18;
-  *(undefined8 *)&(this->m_mediaAsset).m_name = *(undefined8 *)&param_6->m_name;
+  uVar3 = *(undefined8 *)&(mediaAsset->m_name).field_0x8;
+  uVar4 = *(undefined8 *)&(mediaAsset->m_name).field_0x10;
+  uVar5 = *(undefined8 *)&(mediaAsset->m_name).field_0x18;
+  *(undefined8 *)&(this->m_mediaAsset).m_name = *(undefined8 *)&mediaAsset->m_name;
   *(undefined8 *)&(this->m_mediaAsset).m_name.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_mediaAsset).m_name.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_mediaAsset).m_name.field_0x18 = uVar5;
-  *(undefined8 *)&(param_6->m_name).field_0x10 = 0;
-  *(undefined8 *)&(param_6->m_name).field_0x18 = 7;
-  *(undefined2 *)&param_6->m_name = 0;
-  (this->m_mediaAsset).m_type = param_6->m_type;
-  web::uri::uri(&(this->m_mediaAsset).m_url,&param_6->m_url);
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  *(undefined8 *)&(mediaAsset->m_name).field_0x10 = 0;
+  *(undefined8 *)&(mediaAsset->m_name).field_0x18 = 7;
+  *(undefined2 *)&mediaAsset->m_name = 0;
+  (this->m_mediaAsset).m_type = mediaAsset->m_type;
+  web::uri::uri(&(this->m_mediaAsset).m_url,&mediaAsset->m_url);
+  if (7 < *(ulonglong *)&name->field_0x18) {
+    pvVar1 = *(void **)name;
+    lVar2 = *(ulonglong *)&name->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -119,12 +119,12 @@ xbox::services::achievements::achievement_reward::achievement_reward
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&name->field_0x10 = 0;
+  *(undefined8 *)&name->field_0x18 = 7;
+  *(undefined2 *)name = 0;
+  if (7 < *(ulonglong *)&description->field_0x18) {
+    pvVar1 = *(void **)description;
+    lVar2 = *(ulonglong *)&description->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -134,12 +134,12 @@ xbox::services::achievements::achievement_reward::achievement_reward
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    pvVar1 = *(void **)param_3;
-    lVar2 = *(ulonglong *)&param_3->field_0x18 * 2;
+  *(undefined8 *)&description->field_0x10 = 0;
+  *(undefined8 *)&description->field_0x18 = 7;
+  *(undefined2 *)description = 0;
+  if (7 < *(ulonglong *)&value->field_0x18) {
+    pvVar1 = *(void **)value;
+    lVar2 = *(ulonglong *)&value->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -149,12 +149,12 @@ xbox::services::achievements::achievement_reward::achievement_reward
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
-  if (7 < *(ulonglong *)&param_5->field_0x18) {
-    pvVar1 = *(void **)param_5;
-    lVar2 = *(ulonglong *)&param_5->field_0x18 * 2;
+  *(undefined8 *)&value->field_0x10 = 0;
+  *(undefined8 *)&value->field_0x18 = 7;
+  *(undefined2 *)value = 0;
+  if (7 < *(ulonglong *)&valuePropertyType->field_0x18) {
+    pvVar1 = *(void **)valuePropertyType;
+    lVar2 = *(ulonglong *)&valuePropertyType->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -168,10 +168,10 @@ LAB_14348c5d5:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_5->field_0x10 = 0;
-  *(undefined8 *)&param_5->field_0x18 = 7;
-  *(undefined2 *)param_5 = 0;
-  achievement_media_asset::~achievement_media_asset(param_6);
+  *(undefined8 *)&valuePropertyType->field_0x10 = 0;
+  *(undefined8 *)&valuePropertyType->field_0x18 = 7;
+  *(undefined2 *)valuePropertyType = 0;
+  achievement_media_asset::~achievement_media_asset(mediaAsset);
   return this;
 }
 
@@ -249,16 +249,16 @@ xbox::services::achievements::achievement_reward::_Deserialize
 {
   void *pvVar1;
   value_type vVar2;
-  achievement_reward_type aVar3;
-  error_category *peVar4;
-  achievement_media_asset *paVar5;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar8;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar9;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar10;
-  void *pvVar11;
-  ulonglong uVar12;
+  achievement_reward_type rewardType;
+  error_category *peVar3;
+  achievement_media_asset *mediaAsset;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *valuePropertyType;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value_00;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *description;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *name;
+  void *pvVar4;
+  ulonglong uVar5;
   undefined1 auStackY_628 [32];
   error_code local_5e8;
   xbox_live_result<xbox::services::achievements::achievement_reward> *local_5d8;
@@ -314,11 +314,11 @@ xbox::services::achievements::achievement_reward::_Deserialize
               (&(__return_storage_ptr__->m_payload).m_mediaAsset);
     (__return_storage_ptr__->m_errorCode)._Myval = 0;
     (__return_storage_ptr__->m_errorCode)._Mycat = (error_category *)0x0;
-    peVar4 = (error_category *)xbox_services_error_code_category();
+    peVar3 = (error_category *)xbox_services_error_code_category();
     local_5e8._0_8_ = (ulonglong)(uint)local_5e8._4_4_ << 0x20;
     (__return_storage_ptr__->m_errorCode)._Myval = local_5e8._Myval;
     *(undefined4 *)&(__return_storage_ptr__->m_errorCode).field_0x4 = local_5e8._4_4_;
-    (__return_storage_ptr__->m_errorCode)._Mycat = peVar4;
+    (__return_storage_ptr__->m_errorCode)._Mycat = peVar3;
     *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x10 = 0;
     *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x18 = 0xf;
     *(undefined1 *)&__return_storage_ptr__->m_errorMessage = 0;
@@ -388,219 +388,222 @@ xbox::services::achievements::achievement_reward::_Deserialize
     local_350._0_2_ = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&local_350,L"name",4);
-    paVar5 = utils::
-             extract_json_object<xbox::services::achievements::achievement_media_asset,xbox::services::xbox_live_result<xbox::services::achievements::achievement_media_asset>_(__cdecl*)(web::json::value_const_&)>
-                       ((achievement_media_asset *)&local_508,achievement_media_asset::_Deserialize,
-                        param_1,&local_210,&local_5e8,true);
-    pbVar6 = utils::extract_json_string(&local_588,param_1,&local_250,&local_5e8,true,&local_230);
-    pbVar7 = utils::extract_json_string(&local_370,param_1,&local_290,&local_5e8,true,&local_270);
-    pbVar8 = utils::extract_json_string(&local_568,param_1,&local_2d0,&local_5e8,true,&local_2b0);
-    pbVar9 = utils::extract_json_string(&local_548,param_1,&local_310,&local_5e8,true,&local_2f0);
-    pbVar10 = utils::extract_json_string(&local_528,local_5d0,&local_350,&local_5e8,true,&local_330)
+    mediaAsset = utils::
+                 extract_json_object<xbox::services::achievements::achievement_media_asset,xbox::services::xbox_live_result<xbox::services::achievements::achievement_media_asset>_(__cdecl*)(web::json::value_const_&)>
+                           ((achievement_media_asset *)&local_508,
+                            achievement_media_asset::_Deserialize,param_1,&local_210,&local_5e8,true
+                           );
+    valuePropertyType =
+         utils::extract_json_string(&local_588,param_1,&local_250,&local_5e8,true,&local_230);
+    value = utils::extract_json_string(&local_370,param_1,&local_290,&local_5e8,true,&local_270);
+    value_00 = utils::extract_json_string(&local_568,param_1,&local_2d0,&local_5e8,true,&local_2b0);
+    description = utils::extract_json_string
+                            (&local_548,param_1,&local_310,&local_5e8,true,&local_2f0);
+    name = utils::extract_json_string(&local_528,local_5d0,&local_350,&local_5e8,true,&local_330);
+    rewardType = convert_string_to_reward_type(value);
+    achievement_reward(&local_1e8,name,description,value_00,rewardType,valuePropertyType,mediaAsset)
     ;
-    aVar3 = convert_string_to_reward_type(pbVar7);
-    achievement_reward(&local_1e8,pbVar10,pbVar9,pbVar8,aVar3,pbVar6,paVar5);
     if (7 < (ulonglong)local_370._24_8_) {
-      uVar12 = local_370._24_8_ * 2 + 2;
+      uVar5 = local_370._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_370._2_6_,CONCAT11(local_370._1_1_,local_370._0_1_));
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_370._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_370._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_370._16_8_ = 0;
     local_370._24_8_ = 7;
     local_370._0_1_ = 0;
     local_370._1_1_ = 0;
     if (7 < (ulonglong)local_350._24_8_) {
-      uVar12 = local_350._24_8_ * 2 + 2;
+      uVar5 = local_350._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_350._2_6_,local_350._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_350._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_350._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_350._16_8_ = 0;
     local_350._24_8_ = 7;
     local_350._0_2_ = 0;
     if (7 < (ulonglong)local_330._24_8_) {
-      uVar12 = local_330._24_8_ * 2 + 2;
+      uVar5 = local_330._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_330._2_6_,local_330._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_330._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_330._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_330._16_8_ = 0;
     local_330._24_8_ = 7;
     local_330._0_2_ = 0;
     if (7 < (ulonglong)local_310._24_8_) {
-      uVar12 = local_310._24_8_ * 2 + 2;
+      uVar5 = local_310._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_310._2_6_,local_310._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_310._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_310._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_310._16_8_ = 0;
     local_310._24_8_ = 7;
     local_310._0_2_ = 0;
     if (7 < (ulonglong)local_2f0._24_8_) {
-      uVar12 = local_2f0._24_8_ * 2 + 2;
+      uVar5 = local_2f0._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_2f0._2_6_,local_2f0._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_2f0._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_2f0._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_2f0._16_8_ = 0;
     local_2f0._24_8_ = 7;
     local_2f0._0_2_ = 0;
     if (7 < (ulonglong)local_2d0._24_8_) {
-      uVar12 = local_2d0._24_8_ * 2 + 2;
+      uVar5 = local_2d0._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_2d0._2_6_,local_2d0._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_2d0._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_2d0._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_2d0._16_8_ = 0;
     local_2d0._24_8_ = 7;
     local_2d0._0_2_ = 0;
     if (7 < (ulonglong)local_2b0._24_8_) {
-      uVar12 = local_2b0._24_8_ * 2 + 2;
+      uVar5 = local_2b0._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_2b0._2_6_,local_2b0._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_2b0._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_2b0._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_2b0._16_8_ = 0;
     local_2b0._24_8_ = 7;
     local_2b0._0_2_ = 0;
     if (7 < (ulonglong)local_290._24_8_) {
-      uVar12 = local_290._24_8_ * 2 + 2;
+      uVar5 = local_290._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_290._2_6_,local_290._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_290._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_290._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_290._16_8_ = 0;
     local_290._24_8_ = 7;
     local_290._0_2_ = 0;
     if (7 < (ulonglong)local_270._24_8_) {
-      uVar12 = local_270._24_8_ * 2 + 2;
+      uVar5 = local_270._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_270._2_6_,local_270._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_270._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_270._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_270._16_8_ = 0;
     local_270._24_8_ = 7;
     local_270._0_2_ = 0;
     if (7 < (ulonglong)local_250._24_8_) {
-      uVar12 = local_250._24_8_ * 2 + 2;
+      uVar5 = local_250._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_250._2_6_,local_250._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_250._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_250._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_250._16_8_ = 0;
     local_250._24_8_ = 7;
     local_250._0_2_ = 0;
     if (7 < (ulonglong)local_230._24_8_) {
-      uVar12 = local_230._24_8_ * 2 + 2;
+      uVar5 = local_230._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_230._2_6_,local_230._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_230._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_230._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_230._16_8_ = 0;
     local_230._24_8_ = 7;
     local_230._0_2_ = 0;
     if (7 < (ulonglong)local_210._24_8_) {
-      uVar12 = local_210._24_8_ * 2 + 2;
+      uVar5 = local_210._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_210._2_6_,local_210._0_2_);
-      pvVar11 = pvVar1;
-      if (0xfff < uVar12) {
-        uVar12 = local_210._24_8_ * 2 + 0x29;
-        pvVar11 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar11))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_210._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar11,uVar12);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_5b8 = &local_370;
     local_5c0 = &local_508;
@@ -643,7 +646,7 @@ xbox::services::achievements::achievement_reward::_Deserialize
 
 achievement_reward_type __cdecl
 xbox::services::achievements::achievement_reward::convert_string_to_reward_type
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value)
 
 {
   void *pvVar1;
@@ -657,7 +660,7 @@ xbox::services::achievements::achievement_reward::convert_string_to_reward_type
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  if (*(longlong *)&param_1->field_0x10 != 0) {
+  if (*(longlong *)&value->field_0x10 != 0) {
     local_38._0_2_ = 0;
     local_38._16_8_ = 0;
     local_38._24_8_ = 7;
@@ -668,10 +671,9 @@ xbox::services::achievements::achievement_reward::convert_string_to_reward_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = value;
+    if (7 < *(ulonglong *)&value->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -701,10 +703,9 @@ xbox::services::achievements::achievement_reward::convert_string_to_reward_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = value;
+    if (7 < *(ulonglong *)&value->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -734,11 +735,10 @@ xbox::services::achievements::achievement_reward::convert_string_to_reward_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                 param_1;
+    if (7 < *(ulonglong *)&value->field_0x18) {
+      value = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
     }
-    iVar2 = _wcsicmp((wchar_t *)param_1,(wchar_t *)pbVar6);
+    iVar2 = _wcsicmp((wchar_t *)value,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
       pvVar1 = (void *)CONCAT62(local_38._2_6_,local_38._0_2_);
       uVar5 = local_38._24_8_ * 2 + 2;
@@ -778,10 +778,10 @@ extract_json_object<xbox::services::achievements::achievement_media_asset,xbox::
 {
   void *pvVar1;
   int iVar2;
-  xbox_live_result<xbox::services::achievements::achievement_media_asset> *pxVar3;
-  void *pvVar4;
-  ulong64 uVar5;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
+  xbox_live_result<xbox::services::achievements::achievement_media_asset> *__that;
+  void *pvVar3;
+  ulong64 uVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar5;
   undefined1 auStack_2f8 [32];
   bool local_2d8;
   value local_2c8;
@@ -800,7 +800,7 @@ extract_json_object<xbox::services::achievements::achievement_media_asset,xbox::
   extract_json_field(&local_2c8,
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      param_2,(error_code *)param_3,SUB81(param_4,0));
-  pxVar3 = (*param_1)(&local_178,&local_2c8);
+  __that = (*param_1)(&local_178,&local_2c8);
   achievements::achievement_media_asset::achievement_media_asset
             ((achievement_media_asset *)local_2b8);
   local_2b8._272_8_ = (ulonglong)(uint)local_2b8._276_4_ << 0x20;
@@ -819,38 +819,38 @@ extract_json_object<xbox::services::achievements::achievement_media_asset,xbox::
   local_198._16_8_ = 0;
   local_198._24_8_ = 0xf;
   local_198._0_8_ = local_198._0_8_ & 0xffffffffffffff00;
-  if ((xbox_live_result<xbox::services::achievements::achievement_media_asset> *)local_2b8 != pxVar3
+  if ((xbox_live_result<xbox::services::achievements::achievement_media_asset> *)local_2b8 != __that
      ) {
     achievements::achievement_media_asset::operator=
-              ((achievement_media_asset *)local_2b8,&pxVar3->m_payload);
-    local_2b8._272_8_ = *(undefined8 *)&pxVar3->m_errorCode;
-    local_2b8._280_8_ = (pxVar3->m_errorCode)._Mycat;
-    pbVar6 = &pxVar3->m_errorMessage;
-    if (&local_198 != pbVar6) {
+              ((achievement_media_asset *)local_2b8,&__that->m_payload);
+    local_2b8._272_8_ = *(undefined8 *)&__that->m_errorCode;
+    local_2b8._280_8_ = (__that->m_errorCode)._Mycat;
+    pbVar5 = &__that->m_errorMessage;
+    if (&local_198 != pbVar5) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (&local_198);
-      local_198._0_8_ = *(undefined8 *)pbVar6;
-      local_198._8_8_ = *(undefined8 *)&(pxVar3->m_errorMessage).field_0x8;
-      local_198._16_8_ = *(undefined8 *)&(pxVar3->m_errorMessage).field_0x10;
-      local_198._24_8_ = *(undefined8 *)&(pxVar3->m_errorMessage).field_0x18;
-      *(undefined8 *)&(pxVar3->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(pxVar3->m_errorMessage).field_0x18 = 0xf;
-      *(undefined1 *)pbVar6 = 0;
+      local_198._0_8_ = *(undefined8 *)pbVar5;
+      local_198._8_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x8;
+      local_198._16_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x10;
+      local_198._24_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x18;
+      *(undefined8 *)&(__that->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(__that->m_errorMessage).field_0x18 = 0xf;
+      *(undefined1 *)pbVar5 = 0;
     }
   }
   if (0xf < (ulonglong)local_178.m_errorMessage._24_8_) {
-    uVar5 = local_178.m_errorMessage._24_8_ + 1;
+    uVar4 = local_178.m_errorMessage._24_8_ + 1;
     pvVar1 = (void *)CONCAT71(local_178.m_errorMessage._1_7_,local_178.m_errorMessage._0_1_);
-    pvVar4 = pvVar1;
-    if (0xfff < uVar5) {
-      uVar5 = local_178.m_errorMessage._24_8_ + 0x28;
-      pvVar4 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
+    pvVar3 = pvVar1;
+    if (0xfff < uVar4) {
+      uVar4 = local_178.m_errorMessage._24_8_ + 0x28;
+      pvVar3 = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar5);
+    ::operator_delete(pvVar3,uVar4);
   }
   local_178.m_errorMessage._16_8_ = 0;
   local_178.m_errorMessage._24_8_ = 0xf;
@@ -863,17 +863,17 @@ extract_json_object<xbox::services::achievements::achievement_media_asset,xbox::
   achievements::achievement_media_asset::achievement_media_asset
             (__return_storage_ptr__,(achievement_media_asset *)local_2b8);
   if (0xf < (ulonglong)local_198._24_8_) {
-    uVar5 = local_198._24_8_ + 1;
-    pvVar4 = (void *)local_198._0_8_;
-    if (0xfff < uVar5) {
-      uVar5 = local_198._24_8_ + 0x28;
-      pvVar4 = *(void **)(local_198._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_198._0_8_ + (-8 - (longlong)pvVar4))) {
+    uVar4 = local_198._24_8_ + 1;
+    pvVar3 = (void *)local_198._0_8_;
+    if (0xfff < uVar4) {
+      uVar4 = local_198._24_8_ + 0x28;
+      pvVar3 = *(void **)(local_198._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_198._0_8_ + (-8 - (longlong)pvVar3))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar5);
+    ::operator_delete(pvVar3,uVar4);
   }
   local_198._16_8_ = 0;
   local_198._24_8_ = 0xf;
@@ -931,8 +931,8 @@ xbox_live_result<xbox::services::achievements::achievement_reward> * __thiscall
 xbox::services::xbox_live_result<xbox::services::achievements::achievement_reward>::
 xbox_live_result<xbox::services::achievements::achievement_reward>
           (xbox_live_result<xbox::services::achievements::achievement_reward> *this,
-          achievement_reward *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          achievement_reward *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -942,110 +942,110 @@ xbox_live_result<xbox::services::achievements::achievement_reward>
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_name.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_name.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_name).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_name).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_name).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_name = *(undefined8 *)&param_1->m_name;
+  uVar4 = *(undefined8 *)&(payload->m_name).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_name).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_name).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_name = *(undefined8 *)&payload->m_name;
   *(undefined8 *)&(this->m_payload).m_name.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_name.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_name.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_name).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_name).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_name = 0;
+  *(undefined8 *)&(payload->m_name).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_name).field_0x18 = 7;
+  *(undefined2 *)&payload->m_name = 0;
   *(undefined8 *)&(this->m_payload).m_description.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_description.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_description).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_description).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_description).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_description = *(undefined8 *)&param_1->m_description;
+  uVar4 = *(undefined8 *)&(payload->m_description).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_description).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_description).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_description = *(undefined8 *)&payload->m_description;
   *(undefined8 *)&(this->m_payload).m_description.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_description.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_description.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_description).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_description).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_description = 0;
+  *(undefined8 *)&(payload->m_description).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_description).field_0x18 = 7;
+  *(undefined2 *)&payload->m_description = 0;
   *(undefined8 *)&(this->m_payload).m_value.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_value.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_value).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_value).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_value).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_value = *(undefined8 *)&param_1->m_value;
+  uVar4 = *(undefined8 *)&(payload->m_value).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_value).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_value).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_value = *(undefined8 *)&payload->m_value;
   *(undefined8 *)&(this->m_payload).m_value.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_value.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_value.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_value).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_value).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_value = 0;
-  (this->m_payload).m_rewardType = param_1->m_rewardType;
+  *(undefined8 *)&(payload->m_value).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_value).field_0x18 = 7;
+  *(undefined2 *)&payload->m_value = 0;
+  (this->m_payload).m_rewardType = payload->m_rewardType;
   *(undefined8 *)&(this->m_payload).m_valuePropertyType.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_valuePropertyType.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_valuePropertyType).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_valuePropertyType).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_valuePropertyType).field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_valuePropertyType).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_valuePropertyType).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_valuePropertyType).field_0x18;
   *(undefined8 *)&(this->m_payload).m_valuePropertyType =
-       *(undefined8 *)&param_1->m_valuePropertyType;
+       *(undefined8 *)&payload->m_valuePropertyType;
   *(undefined8 *)&(this->m_payload).m_valuePropertyType.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_valuePropertyType.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_valuePropertyType.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_valuePropertyType).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_valuePropertyType).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_valuePropertyType = 0;
+  *(undefined8 *)&(payload->m_valuePropertyType).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_valuePropertyType).field_0x18 = 7;
+  *(undefined2 *)&payload->m_valuePropertyType = 0;
   *(undefined8 *)&(this->m_payload).m_mediaAsset.m_name.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_mediaAsset.m_name.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_mediaAsset).m_name.field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_mediaAsset).m_name.field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_mediaAsset).m_name.field_0x18;
+  uVar4 = *(undefined8 *)&(payload->m_mediaAsset).m_name.field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_mediaAsset).m_name.field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_mediaAsset).m_name.field_0x18;
   *(undefined8 *)&(this->m_payload).m_mediaAsset.m_name =
-       *(undefined8 *)&(param_1->m_mediaAsset).m_name;
+       *(undefined8 *)&(payload->m_mediaAsset).m_name;
   *(undefined8 *)&(this->m_payload).m_mediaAsset.m_name.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_mediaAsset.m_name.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_mediaAsset.m_name.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_mediaAsset).m_name.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_mediaAsset).m_name.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_mediaAsset).m_name = 0;
-  (this->m_payload).m_mediaAsset.m_type = (param_1->m_mediaAsset).m_type;
-  web::uri::uri(&(this->m_payload).m_mediaAsset.m_url,&(param_1->m_mediaAsset).m_url);
-  uVar7 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  (this->m_errorCode)._Myval = param_2->_Myval;
+  *(undefined8 *)&(payload->m_mediaAsset).m_name.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_mediaAsset).m_name.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_mediaAsset).m_name = 0;
+  (this->m_payload).m_mediaAsset.m_type = (payload->m_mediaAsset).m_type;
+  web::uri::uri(&(this->m_payload).m_mediaAsset.m_url,&(payload->m_mediaAsset).m_url);
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  achievements::achievement_reward::~achievement_reward(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  achievements::achievement_reward::~achievement_reward(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar9 = uVar1 + 1;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      uVar9 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

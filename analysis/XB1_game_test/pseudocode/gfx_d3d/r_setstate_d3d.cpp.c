@@ -8,16 +8,16 @@
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_InitializeDefaultDeviceStates(GfxCmdBufState *param_1)
+void __cdecl R_InitializeDefaultDeviceStates(GfxCmdBufState *state)
 
 {
-  (param_1->deviceState).blendFactor[0] = 1.0;
-  (param_1->deviceState).blendFactor[1] = 1.0;
-  (param_1->deviceState).blendFactor[2] = 1.0;
-  (param_1->deviceState).blendFactor[3] = 1.0;
-  (param_1->deviceState).sampleMask = 0xffffffff;
-  (param_1->deviceState).numRenderTargets = 0;
-  (param_1->deviceState).pipelineState = (ID3D12PipelineState *)0x0;
+  (state->deviceState).blendFactor[0] = 1.0;
+  (state->deviceState).blendFactor[1] = 1.0;
+  (state->deviceState).blendFactor[2] = 1.0;
+  (state->deviceState).blendFactor[3] = 1.0;
+  (state->deviceState).sampleMask = 0xffffffff;
+  (state->deviceState).numRenderTargets = 0;
+  (state->deviceState).pipelineState = (ID3D12PipelineState *)0x0;
   return;
 }
 

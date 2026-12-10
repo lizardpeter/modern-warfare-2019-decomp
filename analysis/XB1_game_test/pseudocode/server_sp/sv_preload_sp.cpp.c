@@ -88,7 +88,7 @@ void __cdecl SV_PreloadSP_ClearZones(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl SV_PreloadSP_HadStartedPreloadingZone(char *param_1)
+bool __cdecl SV_PreloadSP_HadStartedPreloadingZone(char *zoneName)
 
 {
   byte bVar1;
@@ -99,7 +99,7 @@ bool __cdecl SV_PreloadSP_HadStartedPreloadingZone(char *param_1)
   int iVar6;
   longlong lVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_preload_sp.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
@@ -111,15 +111,15 @@ LAB_1426deff1:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar5 = (byte *)param_1;
+  pbVar5 = (byte *)zoneName;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar5[((longlong)iVar6 * 0x40 - (longlong)param_1) + 0x14a63cf14];
+    bVar1 = pbVar5[((longlong)iVar6 * 0x40 - (longlong)zoneName) + 0x14a63cf14];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -203,20 +203,20 @@ void __cdecl SV_PreloadSP_DumpDBPreloadZoneNames(void)
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
+  uint zoneIndex;
   
-  uVar3 = 0;
+  zoneIndex = 0;
   do {
-    bVar1 = DB_Zones_IsValidZoneIndex(uVar3);
+    bVar1 = DB_Zones_IsValidZoneIndex(zoneIndex);
     if (bVar1) {
-      uVar2 = DB_Zones_GetZoneFlagsFromIndex(uVar3);
+      uVar2 = DB_Zones_GetZoneFlagsFromIndex(zoneIndex);
       if ((uVar2 & 0x600000) != 0) {
-        DB_Zones_GetZoneNameFromIndex(uVar3);
+        DB_Zones_GetZoneNameFromIndex(zoneIndex);
         Com_Printf(0x18,"Preload zone : %s (either loading or loaded)\n");
       }
     }
-    uVar3 = uVar3 + 1;
-  } while (uVar3 < 0x7a4);
+    zoneIndex = zoneIndex + 1;
+  } while (zoneIndex < 0x7a4);
   return;
 }
 
@@ -310,101 +310,102 @@ bool __cdecl SV_PreloadSP_HaveFastfilesFinishedLoading(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_PreloadZones(scrContext_t *param_1)
+void __cdecl Scr_PreloadZones(scrContext_t *scrContext)
 
 {
   bool bVar1;
   VariableType VVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  VariableUnion *pVVar6;
-  char *pcVar7;
-  uint uVar8;
-  char (*pacVar9) [64];
-  int iVar10;
+  uint id;
+  VariableUnion *pVVar5;
+  char *pcVar6;
+  uint unsignedValue;
+  char (*pacVar7) [64];
+  int iVar8;
   undefined1 auStackY_178 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
-  pacVar9 = level.preloadedFiles;
+  pacVar7 = level.preloadedFiles;
   do {
-    if ((*pacVar9)[0] != '\0') {
-      Scr_Error(COM_ERR_2320,param_1,
+    if ((*pacVar7)[0] != '\0') {
+      Scr_Error(COM_ERR_2320,scrContext,
                 "You have already preloaded a set of fastfiles. You can only issue one PreloadZones() at a time.\n"
                );
     }
-    pacVar9 = pacVar9 + 1;
-  } while ((longlong)pacVar9 < 0x14a63d114);
-  uVar3 = Scr_GetNumParam(param_1);
+    pacVar7 = pacVar7 + 1;
+  } while ((longlong)pacVar7 < 0x14a63d114);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 1) {
-    Scr_Error(COM_ERR_2321,param_1,
+    Scr_Error(COM_ERR_2321,scrContext,
               "PreloadZones should be called with one parameter. A string, or an array.\n");
   }
   bVar1 = Sys_IsMainThread();
   if (((bVar1) && (level.initializing != 0)) && (bVar1 = SV_IsDemoPlaying(), !bVar1)) {
-    Scr_Error(COM_ERR_2322,param_1,
+    Scr_Error(COM_ERR_2322,scrContext,
               "Cannot use preloadzones() in the first frame of a level script. Wait at least a frame after your start point."
              );
   }
-  VVar2 = Scr_GetType(param_1,0);
-  if ((VVar2 == VAR_BEGIN_REF) && (VVar2 = Scr_GetPointerType(param_1,0), VVar2 == VAR_ARRAY)) {
-    uVar3 = BGScr_Main_GetArrayObject(param_1,0);
-    uVar4 = GetArraySize(param_1,uVar3);
-    uVar8 = 0;
+  VVar2 = Scr_GetType(scrContext,0);
+  if ((VVar2 == VAR_BEGIN_REF) && (VVar2 = Scr_GetPointerType(scrContext,0), VVar2 == VAR_ARRAY)) {
+    uVar3 = BGScr_Main_GetArrayObject(scrContext,0);
+    uVar4 = GetArraySize(scrContext,uVar3);
+    unsignedValue = 0;
     if (uVar4 != 0) {
       do {
-        uVar5 = GetArrayVariable(param_1,uVar3,uVar8);
-        VVar2 = GetValueType(param_1,uVar5);
+        id = GetArrayVariable(scrContext,uVar3,unsignedValue);
+        VVar2 = GetValueType(scrContext,id);
         if (VVar2 != VAR_STRING) {
-          Scr_ParamError(COM_ERR_2323,param_1,uVar8,"All array elements need to be strings.");
+          Scr_ParamError(COM_ERR_2323,scrContext,unsignedValue,
+                         "All array elements need to be strings.");
         }
-        pVVar6 = GetVariableValueAddress(param_1,uVar5);
-        pcVar7 = SL_ConvertToString(pVVar6->uintValue);
-        if (pcVar7 == (char *)0x0) {
+        pVVar5 = GetVariableValueAddress(scrContext,id);
+        pcVar6 = SL_ConvertToString(pVVar5->uintValue);
+        if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_preload_sp.cpp",
                              0xd3,ASSERT_TYPE_ASSERT,"(filename)","%s");
         }
-        if (level.preloadedFiles[(int)uVar8][0] != '\0') {
+        if (level.preloadedFiles[(int)unsignedValue][0] != '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_preload_sp.cpp",
                              0x21,ASSERT_TYPE_ASSERT,"(level.preloadedFiles[index][0] == \'\\0\')",
                              "%s");
         }
-        Core_strcpy(level.preloadedFiles[(int)uVar8],0x40,pcVar7);
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < uVar4);
+        Core_strcpy(level.preloadedFiles[(int)unsignedValue],0x40,pcVar6);
+        unsignedValue = unsignedValue + 1;
+      } while (unsignedValue < uVar4);
     }
   }
   else {
-    pcVar7 = Scr_GetString(param_1,0);
+    pcVar6 = Scr_GetString(scrContext,0);
     if (level.preloadedFiles[0][0] != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_preload_sp.cpp",0x21,
                          ASSERT_TYPE_ASSERT,"(level.preloadedFiles[index][0] == \'\\0\')","%s");
     }
-    Core_strcpy(level.preloadedFiles[0],0x40,pcVar7);
+    Core_strcpy(level.preloadedFiles[0],0x40,pcVar6);
   }
-  iVar10 = 0;
+  iVar8 = 0;
   local_138[0] = '\0';
   ntl::internal::string_assign(local_138,0x100,"preloadzones");
-  pacVar9 = level.preloadedFiles;
+  pacVar7 = level.preloadedFiles;
   do {
-    if ((*pacVar9)[0] == '\0') break;
+    if ((*pacVar7)[0] == '\0') break;
     ntl::internal::string_append(local_138,0x100," ");
-    if (level.preloadedFiles + iVar10 == (char (*) [64])0x0) {
+    if (level.preloadedFiles + iVar8 == (char (*) [64])0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\string_storage.h"
-                         ,iVar10 * 0x40 + 0x4a63cf3d,ASSERT_TYPE_ASSERT,"( p_constString != 0 )",
-                         "%s");
+                         ,iVar8 * 0x40 + 0x4a63cf3d,ASSERT_TYPE_ASSERT,"( p_constString != 0 )","%s"
+                        );
     }
-    ntl::internal::string_append(local_138,0x100,level.preloadedFiles[iVar10]);
-    iVar10 = iVar10 + 1;
-    pacVar9 = pacVar9 + 1;
-  } while (iVar10 < 8);
-  if (0 < iVar10) {
+    ntl::internal::string_append(local_138,0x100,level.preloadedFiles[iVar8]);
+    iVar8 = iVar8 + 1;
+    pacVar7 = pacVar7 + 1;
+  } while (iVar8 < 8);
+  if (0 < iVar8) {
     SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,local_138);
     return;
   }
@@ -448,16 +449,16 @@ void __cdecl Scr_PreloadZones(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_WasPreloadZonesStarted(scrContext_t *param_1)
+void __cdecl Scr_WasPreloadZonesStarted(scrContext_t *scrContext)
 
 {
   uint uVar1;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    Scr_Error(COM_ERR_2324,param_1,"Incorrect WasPreloadZonesStarted() call.");
+    Scr_Error(COM_ERR_2324,scrContext,"Incorrect WasPreloadZonesStarted() call.");
   }
-  Scr_AddBool(param_1,(uint)(level.preloadedFiles[0][0] != '\0'));
+  Scr_AddBool(scrContext,(uint)(level.preloadedFiles[0][0] != '\0'));
   return;
 }
 
@@ -496,7 +497,7 @@ void __cdecl Scr_WasPreloadZonesStarted(scrContext_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_IsPreloadZonesComplete(scrContext_t *param_1)
+void __cdecl Scr_IsPreloadZonesComplete(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -505,9 +506,9 @@ void __cdecl Scr_IsPreloadZonesComplete(scrContext_t *param_1)
   char (*pacVar4) [64];
   bool bVar5;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 0) {
-    Scr_Error(COM_ERR_2325,param_1,"Incorrect IsPreloadZonesComplete() call.");
+    Scr_Error(COM_ERR_2325,scrContext,"Incorrect IsPreloadZonesComplete() call.");
   }
   bVar5 = level.preloadedFiles[0][0] != '\0';
   bVar1 = SV_IsDemoPlaying();
@@ -549,14 +550,15 @@ LAB_1426df39c:
   if (!bVar1) {
     SV_DemoSP_RecordPreloadZonesState(s_preloadComplete);
   }
-  Scr_AddBool(param_1,(uint)(s_preloadComplete != false));
+  Scr_AddBool(scrContext,(uint)(s_preloadComplete != false));
   return;
 }
 
 
 // 1426DF940  string_append  (<external>/workspace/iw8/code_source/libs/ntl/ntl/string/char_string_utils.inl:446)
 
-void __cdecl ntl::internal::string_append(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl
+ntl::internal::string_append(char *p_destString,ulong64 destBufferLength,char *p_rhsString)
 
 {
   ulonglong _Count;
@@ -566,22 +568,22 @@ void __cdecl ntl::internal::string_append(char *param_1,ulong64 param_2,char *pa
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_1[lVar1] != '\0');
+  } while (p_destString[lVar1] != '\0');
   do {
     _Count = _Count + 1;
-  } while (param_3[_Count] != '\0');
-  if ((param_2 - lVar1) - 1 < _Count) {
+  } while (p_rhsString[_Count] != '\0');
+  if ((destBufferLength - lVar1) - 1 < _Count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\char_string_utils.inl"
                        ,0x1c6,ASSERT_TYPE_ASSERT,"( 0 )","rhs string is too long");
   }
-  if (param_2 <= _Count + lVar1) {
+  if (destBufferLength <= _Count + lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\char_string_utils.inl"
                        ,0x1ca,ASSERT_TYPE_ASSERT,"( length + rhsLength < destBufferLength )","%s");
   }
-  strncat(param_1 + lVar1,param_3,_Count);
-  param_1[_Count + lVar1] = '\0';
+  strncat(p_destString + lVar1,p_rhsString,_Count);
+  p_destString[_Count + lVar1] = '\0';
   return;
 }
 

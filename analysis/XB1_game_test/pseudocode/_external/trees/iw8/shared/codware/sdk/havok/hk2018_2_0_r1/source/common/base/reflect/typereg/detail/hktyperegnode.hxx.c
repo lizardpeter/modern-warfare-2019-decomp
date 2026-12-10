@@ -3,11 +3,10 @@
 // 142B09ED0  TypeRegNode  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typereg/detail/hktyperegnode.hxx:23)
 // global s_listHead 1564aca30 HighGlobal TypeRegNode * (8)
 
-TypeRegNode * __thiscall
-hkReflect::Detail::TypeRegNode::TypeRegNode(TypeRegNode *this,Type *param_1)
+TypeRegNode * __thiscall hkReflect::Detail::TypeRegNode::TypeRegNode(TypeRegNode *this,Type *type)
 
 {
-  this->m_type = param_1;
+  this->m_type = type;
   this->m_next = (TypeRegNode *)((ulonglong)s_listHead & 0xfffffffffffffffc);
   this->m_right = (TypeRegNode *)0x0;
   this->m_left = (TypeRegNode *)0x0;
@@ -19,10 +18,10 @@ hkReflect::Detail::TypeRegNode::TypeRegNode(TypeRegNode *this,Type *param_1)
 // 142B09F20  addToBuiltinRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typereg/detail/hktyperegnode.cpp:26)
 // global singleton 1564ae408 HighGlobal RefPtrNoDtor<hkReflect::Detail::BuiltinTypeReg> (8)
 
-void __cdecl hkReflect::Detail::TypeRegNode::addToBuiltinRegistry(TypeRegNode *param_1)
+void __cdecl hkReflect::Detail::TypeRegNode::addToBuiltinRegistry(TypeRegNode *head)
 
 {
-  BuiltinTypeReg::addBatch((BuiltinTypeReg *)BuiltinTypeReg::singleton,param_1);
+  BuiltinTypeReg::addBatch((BuiltinTypeReg *)BuiltinTypeReg::singleton,head);
   return;
 }
 
@@ -30,13 +29,13 @@ void __cdecl hkReflect::Detail::TypeRegNode::addToBuiltinRegistry(TypeRegNode *p
 // 142B09F00  TypeRegNode  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typereg/detail/hktyperegnode.hxx:30)
 
 TypeRegNode * __thiscall
-hkReflect::Detail::TypeRegNode::TypeRegNode(TypeRegNode *this,Type *param_1,TypeRegNode *param_2)
+hkReflect::Detail::TypeRegNode::TypeRegNode(TypeRegNode *this,Type *type,TypeRegNode *next)
 
 {
-  this->m_next = param_2;
+  this->m_next = next;
   this->m_right = (TypeRegNode *)0x0;
   this->m_left = (TypeRegNode *)0x0;
-  this->m_type = param_1;
+  this->m_type = type;
   return this;
 }
 
@@ -44,10 +43,10 @@ hkReflect::Detail::TypeRegNode::TypeRegNode(TypeRegNode *this,Type *param_1,Type
 // 142B0A040  removeFromBuiltinRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typereg/detail/hktyperegnode.cpp:31)
 // global singleton 1564ae408 HighGlobal RefPtrNoDtor<hkReflect::Detail::BuiltinTypeReg> (8)
 
-void __cdecl hkReflect::Detail::TypeRegNode::removeFromBuiltinRegistry(TypeRegNode *param_1)
+void __cdecl hkReflect::Detail::TypeRegNode::removeFromBuiltinRegistry(TypeRegNode *head)
 
 {
-  BuiltinTypeReg::removeBatch((BuiltinTypeReg *)BuiltinTypeReg::singleton,param_1);
+  BuiltinTypeReg::removeBatch((BuiltinTypeReg *)BuiltinTypeReg::singleton,head);
   return;
 }
 
@@ -100,13 +99,13 @@ bool __thiscall hkReflect::Detail::TypeRegNode::typeIsDuplicate(TypeRegNode *thi
 
 // 142B0A010  markTypeDuplicate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typereg/detail/hktyperegnode.hxx:60)
 
-void __thiscall hkReflect::Detail::TypeRegNode::markTypeDuplicate(TypeRegNode *this,bool param_1)
+void __thiscall hkReflect::Detail::TypeRegNode::markTypeDuplicate(TypeRegNode *this,bool dup)
 
 {
   TypeRegNode *pTVar1;
   
   pTVar1 = (TypeRegNode *)((ulonglong)this->m_next | 2);
-  if (!param_1) {
+  if (!dup) {
     pTVar1 = (TypeRegNode *)((ulonglong)this->m_next & 0xfffffffffffffffd);
   }
   this->m_next = pTVar1;
@@ -117,12 +116,11 @@ void __thiscall hkReflect::Detail::TypeRegNode::markTypeDuplicate(TypeRegNode *t
 // 142B0A090  setChildren  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typereg/detail/hktyperegnode.hxx:72)
 
 void __thiscall
-hkReflect::Detail::TypeRegNode::setChildren
-          (TypeRegNode *this,TypeRegNode *param_1,TypeRegNode *param_2)
+hkReflect::Detail::TypeRegNode::setChildren(TypeRegNode *this,TypeRegNode *left,TypeRegNode *right)
 
 {
-  this->m_left = param_1;
-  this->m_right = param_2;
+  this->m_left = left;
+  this->m_right = right;
   return;
 }
 
@@ -163,17 +161,17 @@ bool __cdecl hkReflect::Detail::TypeRegNode::isLocalEntryRegistered(void)
 
 // 142B09F40  addToBuiltinRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typereg/detail/hktyperegnode.hxx:105)
 
-hkResult __cdecl hkReflect::Detail::TypeRegNode::addToBuiltinRegistry(void *param_1)
+hkResult __cdecl hkReflect::Detail::TypeRegNode::addToBuiltinRegistry(void *__formal)
 
 {
   MutableTypeReg *pMVar1;
-  TypeRegNode *pTVar2;
+  TypeRegNode *head;
   
   pMVar1 = getTypeReg();
   if (pMVar1 != (MutableTypeReg *)0x0) {
-    pTVar2 = getFirstLocalEntry();
-    if (pTVar2 != (TypeRegNode *)0x0) {
-      addToBuiltinRegistry(pTVar2);
+    head = getFirstLocalEntry();
+    if (head != (TypeRegNode *)0x0) {
+      addToBuiltinRegistry(head);
     }
     return (hkResult)0;
   }
@@ -183,17 +181,17 @@ hkResult __cdecl hkReflect::Detail::TypeRegNode::addToBuiltinRegistry(void *para
 
 // 142B0A060  removeFromBuiltinRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typereg/detail/hktyperegnode.hxx:117)
 
-hkResult __cdecl hkReflect::Detail::TypeRegNode::removeFromBuiltinRegistry(void *param_1)
+hkResult __cdecl hkReflect::Detail::TypeRegNode::removeFromBuiltinRegistry(void *__formal)
 
 {
   MutableTypeReg *pMVar1;
-  TypeRegNode *pTVar2;
+  TypeRegNode *head;
   
   pMVar1 = getTypeReg();
   if (pMVar1 != (MutableTypeReg *)0x0) {
-    pTVar2 = getFirstLocalEntry();
-    if (pTVar2 != (TypeRegNode *)0x0) {
-      removeFromBuiltinRegistry(pTVar2);
+    head = getFirstLocalEntry();
+    if (head != (TypeRegNode *)0x0) {
+      removeFromBuiltinRegistry(head);
     }
   }
   return (hkResult)0;

@@ -7,9 +7,9 @@
 
 void __thiscall
 hknpConstraint::init
-          (hknpConstraint *this,hknpBodyId param_1,hknpBodyId param_2,hkpConstraintData *param_3,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_4,
-          hkFlags<hknpConstraint::FlagsEnum,unsigned_short> param_5)
+          (hknpConstraint *this,hknpBodyId bodyIdA,hknpBodyId bodyIdB,hkpConstraintData *data,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> id,
+          hkFlags<hknpConstraint::FlagsEnum,unsigned_short> flags)
 
 {
   hkpConstraintData *this_00;
@@ -27,28 +27,28 @@ hknpConstraint::init
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_68;
-  if (param_3 != (hkpConstraintData *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_3);
+  if (data != (hkpConstraintData *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)data);
   }
   this_00 = (this->m_data).m_ptr;
   if (this_00 != (hkpConstraintData *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  (this->m_data).m_ptr = param_3;
+  (this->m_data).m_ptr = data;
   (this->m_groupId).m_value = 0x7fffffff;
-  (this->m_bodyIdB).m_serialAndIndex = param_2.m_serialAndIndex;
-  (this->m_bodyIdA).m_serialAndIndex = param_1.m_serialAndIndex;
+  (this->m_bodyIdB).m_serialAndIndex = bodyIdB.m_serialAndIndex;
+  (this->m_bodyIdA).m_serialAndIndex = bodyIdA.m_serialAndIndex;
   local_24 = 0;
-  (**(code **)(param_3->_padding_ + 0x20))(param_3,local_40);
+  (**(code **)(data->_padding_ + 0x20))(data,local_40);
   this->m_atoms = local_30;
   this->m_sizeOfAtoms = local_28;
   this->m_sizeOfSchemas = local_3c + 0x10 + (short)local_24;
   this->m_numSolverElemTemps = local_34;
-  (this->m_nextInGroup).m_value = param_4.m_value;
-  (this->m_prevInGroup).m_value = param_4.m_value;
+  (this->m_nextInGroup).m_value = id.m_value;
+  (this->m_prevInGroup).m_value = id.m_value;
   (this->m_immediateId).m_value = 0xffff;
-  (this->m_flags).m_storage = param_5.m_storage & 0xfff9;
-  iVar1 = (**(code **)(param_3->_padding_ + 0x18))(param_3);
+  (this->m_flags).m_storage = flags.m_storage & 0xfff9;
+  iVar1 = (**(code **)(data->_padding_ + 0x18))(data);
   if (iVar1 == 0xc) {
     (this->m_flags).m_storage = (this->m_flags).m_storage | 0x81;
     bVar2 = (byte)(this->m_flags).m_storage;
@@ -56,7 +56,7 @@ hknpConstraint::init
   else {
     bVar2 = (byte)(this->m_flags).m_storage;
   }
-  (**(code **)(param_3->_padding_ + 0x98))(param_3,bVar2 & 1,&local_48);
+  (**(code **)(data->_padding_ + 0x98))(data,bVar2 & 1,&local_48);
   this->m_numSolverResults = local_44;
   this->m_runtime = (hkpConstraintRuntime *)0x0;
   this->m_runtimeSize = 0;
@@ -69,7 +69,7 @@ hknpConstraint::init
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hknpConstraint::allocateRuntime(hknpConstraint *this,uint param_1)
+void __thiscall hknpConstraint::allocateRuntime(hknpConstraint *this,uint runtimeSizeUInt)
 
 {
   ushort uVar1;
@@ -80,7 +80,7 @@ void __thiscall hknpConstraint::allocateRuntime(hknpConstraint *this,uint param_
   uint uVar6;
   
   uVar1 = this->m_runtimeSize;
-  uVar5 = (ushort)param_1;
+  uVar5 = (ushort)runtimeSizeUInt;
   if (uVar5 != uVar1) {
     phVar3 = this->m_runtime;
     if ((hkpConstraintRuntime *)0x1 < phVar3) {
@@ -98,8 +98,9 @@ void __thiscall hknpConstraint::allocateRuntime(hknpConstraint *this,uint param_
         phVar2 = hkMemoryRouter::s_fallbackRouter;
       }
       phVar3 = (hkpConstraintRuntime *)
-               (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,param_1 & 0xffff);
-      uVar6 = (param_1 & 0xffff) >> 2;
+               (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,runtimeSizeUInt & 0xffff)
+      ;
+      uVar6 = (runtimeSizeUInt & 0xffff) >> 2;
       this->m_runtime = phVar3;
       if (uVar6 != 0) {
         for (uVar4 = (ulonglong)uVar6; uVar4 != 0; uVar4 = uVar4 - 1) {
@@ -190,7 +191,7 @@ void __thiscall hknpConstraint::updateAtoms(hknpConstraint *this)
 
 void __thiscall
 hknpConstraint::initImmediate
-          (hknpConstraint *this,hknpBodyId param_1,hknpBodyId param_2,hkpConstraintData *param_3)
+          (hknpConstraint *this,hknpBodyId bodyIdA,hknpBodyId bodyIdB,hkpConstraintData *data)
 
 {
   hkpConstraintData *this_00;
@@ -204,19 +205,19 @@ hknpConstraint::initImmediate
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  if (param_3 != (hkpConstraintData *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_3);
+  if (data != (hkpConstraintData *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)data);
   }
   this_00 = (this->m_data).m_ptr;
   if (this_00 != (hkpConstraintData *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  (this->m_data).m_ptr = param_3;
+  (this->m_data).m_ptr = data;
   (this->m_groupId).m_value = 0x7fffffff;
-  (this->m_bodyIdB).m_serialAndIndex = param_2.m_serialAndIndex;
-  (this->m_bodyIdA).m_serialAndIndex = param_1.m_serialAndIndex;
+  (this->m_bodyIdB).m_serialAndIndex = bodyIdB.m_serialAndIndex;
+  (this->m_bodyIdA).m_serialAndIndex = bodyIdA.m_serialAndIndex;
   local_2c = 0;
-  (**(code **)(param_3->_padding_ + 0x20))(param_3,local_48);
+  (**(code **)(data->_padding_ + 0x20))(data,local_48);
   this->m_atoms = local_38;
   this->m_sizeOfAtoms = local_30;
   this->m_sizeOfSchemas = (short)local_2c + 0x10 + local_44;
@@ -238,8 +239,8 @@ hknpConstraint::initImmediate
 
 void __thiscall
 hknpConstraint::initImmediateExportable
-          (hknpConstraint *this,hknpBodyId param_1,hknpBodyId param_2,hkpConstraintData *param_3,
-          hkHandle<unsigned_short,65535,hknpImmediateConstraintIdDiscriminant> param_4)
+          (hknpConstraint *this,hknpBodyId bodyIdA,hknpBodyId bodyIdB,hkpConstraintData *data,
+          hkHandle<unsigned_short,65535,hknpImmediateConstraintIdDiscriminant> immId)
 
 {
   hkpConstraintData *this_00;
@@ -253,25 +254,25 @@ hknpConstraint::initImmediateExportable
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  if (param_3 != (hkpConstraintData *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_3);
+  if (data != (hkpConstraintData *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)data);
   }
   this_00 = (this->m_data).m_ptr;
   if (this_00 != (hkpConstraintData *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  (this->m_data).m_ptr = param_3;
+  (this->m_data).m_ptr = data;
   (this->m_groupId).m_value = 0x7fffffff;
-  (this->m_bodyIdB).m_serialAndIndex = param_2.m_serialAndIndex;
-  (this->m_bodyIdA).m_serialAndIndex = param_1.m_serialAndIndex;
+  (this->m_bodyIdB).m_serialAndIndex = bodyIdB.m_serialAndIndex;
+  (this->m_bodyIdA).m_serialAndIndex = bodyIdA.m_serialAndIndex;
   local_2c = 0;
-  (**(code **)(param_3->_padding_ + 0x20))(param_3,local_48);
+  (**(code **)(data->_padding_ + 0x20))(data,local_48);
   this->m_atoms = local_38;
   this->m_sizeOfAtoms = local_30;
   this->m_sizeOfSchemas = local_44 + 0x10 + (short)local_2c;
   this->m_numSolverElemTemps = local_3c;
   (this->m_id).m_value = 0x7fffffff;
-  (this->m_immediateId).m_value = param_4.m_value;
+  (this->m_immediateId).m_value = immId.m_value;
   (this->m_flags).m_storage = 7;
   this->m_numSolverResults = '\0';
   this->m_runtimeSize = 0;
@@ -282,10 +283,10 @@ hknpConstraint::initImmediateExportable
 
 // 142FC1A60  transform  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/constraint/hknpconstraint.cpp:150)
 
-void __thiscall hknpConstraint::transform(hknpConstraint *this,hkTransformf *param_1)
+void __thiscall hknpConstraint::transform(hknpConstraint *this,hkTransformf *transformation)
 
 {
-  transform((this->m_data).m_ptr,param_1,(hknpBodyId)(this->m_bodyIdA).m_serialAndIndex,
+  transform((this->m_data).m_ptr,transformation,(hknpBodyId)(this->m_bodyIdA).m_serialAndIndex,
             (hknpBodyId)(this->m_bodyIdB).m_serialAndIndex);
   return;
 }
@@ -295,15 +296,15 @@ void __thiscall hknpConstraint::transform(hknpConstraint *this,hkTransformf *par
 
 void __cdecl
 hknpConstraint::transform
-          (hkpConstraintData *param_1,hkTransformf *param_2,hknpBodyId param_3,hknpBodyId param_4)
+          (hkpConstraintData *data,hkTransformf *transformation,hknpBodyId bodyA,hknpBodyId bodyB)
 
 {
-  if ((param_3.m_serialAndIndex & 0xffffff) == 0xffffff) {
-    hkpConstraintDataUtils::transformPivot(param_1,param_2,PIVOT_A);
+  if ((bodyA.m_serialAndIndex & 0xffffff) == 0xffffff) {
+    hkpConstraintDataUtils::transformPivot(data,transformation,PIVOT_A);
     return;
   }
-  if ((param_4.m_serialAndIndex & 0xffffff) == 0xffffff) {
-    hkpConstraintDataUtils::transformPivot(param_1,param_2,PIVOT_B);
+  if ((bodyB.m_serialAndIndex & 0xffffff) == 0xffffff) {
+    hkpConstraintDataUtils::transformPivot(data,transformation,PIVOT_B);
     return;
   }
   return;
@@ -312,7 +313,7 @@ hknpConstraint::transform
 
 // 142FC1440  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/constraint/hknpconstraint.cpp:172)
 
-hknpConstraint * __thiscall hknpConstraint::operator=(hknpConstraint *this,hknpConstraint *param_1)
+hknpConstraint * __thiscall hknpConstraint::operator=(hknpConstraint *this,hknpConstraint *other)
 
 {
   undefined4 uVar1;
@@ -326,7 +327,7 @@ hknpConstraint * __thiscall hknpConstraint::operator=(hknpConstraint *this,hknpC
   ulonglong uVar7;
   hkpConstraintRuntime *phVar8;
   
-  this_00 = (param_1->m_data).m_ptr;
+  this_00 = (other->m_data).m_ptr;
   this_01 = (this->m_data).m_ptr;
   if (this_01 != this_00) {
     if (this_00 != (hkpConstraintData *)0x0) {
@@ -336,47 +337,47 @@ hknpConstraint * __thiscall hknpConstraint::operator=(hknpConstraint *this,hknpC
     if (this_01 != (hkpConstraintData *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)this_01);
     }
-    (this->m_data).m_ptr = (param_1->m_data).m_ptr;
+    (this->m_data).m_ptr = (other->m_data).m_ptr;
   }
-  if (this->m_runtimeSize != param_1->m_runtimeSize) {
-    allocateRuntime(this,(uint)param_1->m_runtimeSize);
+  if (this->m_runtimeSize != other->m_runtimeSize) {
+    allocateRuntime(this,(uint)other->m_runtimeSize);
   }
   phVar8 = this->m_runtime;
-  (this->m_bodyIdA).m_serialAndIndex = (param_1->m_bodyIdA).m_serialAndIndex;
-  (this->m_bodyIdB).m_serialAndIndex = (param_1->m_bodyIdB).m_serialAndIndex;
-  *(undefined4 *)&(this->m_data).m_ptr = *(undefined4 *)&(param_1->m_data).m_ptr;
+  (this->m_bodyIdA).m_serialAndIndex = (other->m_bodyIdA).m_serialAndIndex;
+  (this->m_bodyIdB).m_serialAndIndex = (other->m_bodyIdB).m_serialAndIndex;
+  *(undefined4 *)&(this->m_data).m_ptr = *(undefined4 *)&(other->m_data).m_ptr;
   *(undefined4 *)((longlong)&(this->m_data).m_ptr + 4) =
-       *(undefined4 *)((longlong)&(param_1->m_data).m_ptr + 4);
-  (this->m_id).m_value = (param_1->m_id).m_value;
-  (this->m_groupId).m_value = (param_1->m_groupId).m_value;
-  (this->m_nextInGroup).m_value = (param_1->m_nextInGroup).m_value;
-  (this->m_prevInGroup).m_value = (param_1->m_prevInGroup).m_value;
-  hVar2.m_storage = (param_1->m_flags).m_storage;
+       *(undefined4 *)((longlong)&(other->m_data).m_ptr + 4);
+  (this->m_id).m_value = (other->m_id).m_value;
+  (this->m_groupId).m_value = (other->m_groupId).m_value;
+  (this->m_nextInGroup).m_value = (other->m_nextInGroup).m_value;
+  (this->m_prevInGroup).m_value = (other->m_prevInGroup).m_value;
+  hVar2.m_storage = (other->m_flags).m_storage;
   this->m_immediateId =
        (hkHandle<unsigned_short,65535,hknpImmediateConstraintIdDiscriminant>)
-       (param_1->m_immediateId).m_value;
+       (other->m_immediateId).m_value;
   this->m_flags = (hkFlags<hknpConstraint::FlagsEnum,unsigned_short>)hVar2.m_storage;
-  (this->m_desiredGroupId).m_value = (param_1->m_desiredGroupId).m_value;
-  *(undefined4 *)&this->m_atoms = *(undefined4 *)&param_1->m_atoms;
-  *(undefined4 *)((longlong)&this->m_atoms + 4) = *(undefined4 *)((longlong)&param_1->m_atoms + 4);
-  uVar3 = param_1->m_sizeOfSchemas;
-  this->m_sizeOfAtoms = param_1->m_sizeOfAtoms;
+  (this->m_desiredGroupId).m_value = (other->m_desiredGroupId).m_value;
+  *(undefined4 *)&this->m_atoms = *(undefined4 *)&other->m_atoms;
+  *(undefined4 *)((longlong)&this->m_atoms + 4) = *(undefined4 *)((longlong)&other->m_atoms + 4);
+  uVar3 = other->m_sizeOfSchemas;
+  this->m_sizeOfAtoms = other->m_sizeOfAtoms;
   this->m_sizeOfSchemas = uVar3;
-  uVar4 = param_1->m_numSolverElemTemps;
-  uVar3 = param_1->m_runtimeSize;
-  this->m_numSolverResults = param_1->m_numSolverResults;
+  uVar4 = other->m_numSolverElemTemps;
+  uVar3 = other->m_runtimeSize;
+  this->m_numSolverResults = other->m_numSolverResults;
   this->m_numSolverElemTemps = uVar4;
   this->m_runtimeSize = uVar3;
-  *(undefined4 *)&this->m_runtime = *(undefined4 *)&param_1->m_runtime;
-  *(undefined4 *)((longlong)&this->m_runtime + 4) =
-       *(undefined4 *)((longlong)&param_1->m_runtime + 4);
-  *(int *)&this->m_userData = (int)param_1->m_userData;
+  *(undefined4 *)&this->m_runtime = *(undefined4 *)&other->m_runtime;
+  *(undefined4 *)((longlong)&this->m_runtime + 4) = *(undefined4 *)((longlong)&other->m_runtime + 4)
+  ;
+  *(int *)&this->m_userData = (int)other->m_userData;
   *(undefined4 *)((longlong)&this->m_userData + 4) =
-       *(undefined4 *)((longlong)&param_1->m_userData + 4);
+       *(undefined4 *)((longlong)&other->m_userData + 4);
   this->m_runtime = phVar8;
   if (phVar8 != (hkpConstraintRuntime *)0x0) {
     uVar5 = (uint)(this->m_runtimeSize >> 2);
-    phVar6 = param_1->m_runtime;
+    phVar6 = other->m_runtime;
     if (uVar5 != 0) {
       uVar7 = (ulonglong)uVar5;
       do {

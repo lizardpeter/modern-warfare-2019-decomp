@@ -63,35 +63,35 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __cdecl Com_CSpline_DebugRender(LocalClientNum_t param_1)
 
 {
-  ushort uVar1;
+  ushort splinePointIndex;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
+  undefined1 auVar3 [16];
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
+  ushort uVar7;
   ushort uVar8;
+  scr_string_t stringValue;
   ushort uVar9;
-  scr_string_t sVar10;
-  ushort uVar11;
-  uint uVar12;
-  int iVar13;
-  ScreenPlacement *pSVar14;
-  ushort uVar15;
-  int iVar16;
-  float fVar17;
+  uint uVar10;
+  int iVar11;
+  ScreenPlacement *scrPlace;
+  ushort splinePointIndex_00;
+  int iVar12;
+  float fVar13;
+  float fVar14;
+  undefined1 auVar15 [16];
+  float fVar16;
+  undefined1 in_ZMM6 [64];
+  undefined1 auVar17 [64];
   float fVar18;
   undefined1 auVar19 [16];
-  float fVar20;
-  undefined1 in_ZMM6 [64];
-  undefined1 auVar21 [64];
-  float fVar22;
-  undefined1 auVar23 [16];
-  undefined1 auVar24 [64];
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
+  undefined1 auVar20 [64];
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [64];
   undefined1 auStackY_2e8 [32];
-  char *pcVar27;
+  char *pcVar23;
   float local_288;
   float local_284;
   undefined1 local_280 [40];
@@ -119,82 +119,82 @@ void __cdecl Com_CSpline_DebugRender(LocalClientNum_t param_1)
   local_d8 = __security_cookie ^ (ulonglong)auStackY_2e8;
   if ((cSplineDebugRender->current).enabled != false) {
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar14 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
-          iVar16 = 0x7f;
-          pcVar27 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          iVar12 = 0x7f;
+          pcVar23 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
-          iVar16 = 0x82;
-          pcVar27 = "Unsupported activeScreenPlacementMode";
+          iVar12 = 0x82;
+          pcVar23 = "Unsupported activeScreenPlacementMode";
         }
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar16
-                           ,ASSERT_TYPE_ASSERT,"",pcVar27);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar12
+                           ,ASSERT_TYPE_ASSERT,"",pcVar23);
       }
-      pSVar14 = scrPlaceViewDisplay + (int)param_1;
+      scrPlace = scrPlaceViewDisplay + (int)param_1;
     }
     local_38 = in_ZMM6._0_16_;
-    uVar8 = Com_GetCSplineCount();
-    auVar24 = ZEXT1264(ZEXT812(0));
+    uVar7 = Com_GetCSplineCount();
+    auVar20 = ZEXT1264(ZEXT812(0));
     if ((cSplineDebugRenderData->current).enabled != false) {
-      fVar17 = 12.0;
-      fVar20 = 48.0;
-      CG_DrawStringExt(pSVar14,0.0,48.0,"Spline Data:",&colorGreen,0,1,12.0,0);
-      fVar18 = 2.0;
-      pcVar27 = va(" Num Splines: %d");
-      CG_DrawStringExt(pSVar14,0.0,60.0,pcVar27,&colorGreen,0,1,fVar17,0);
-      uVar12 = 1;
-      if (uVar8 != 0) {
-        fVar22 = 1.0;
+      fVar13 = 12.0;
+      fVar16 = 48.0;
+      CG_DrawStringExt(scrPlace,0.0,48.0,"Spline Data:",&colorGreen,0,1,12.0,0);
+      fVar14 = 2.0;
+      pcVar23 = va(" Num Splines: %d");
+      CG_DrawStringExt(scrPlace,0.0,60.0,pcVar23,&colorGreen,0,1,fVar13,0);
+      uVar10 = 1;
+      if (uVar7 != 0) {
+        fVar18 = 1.0;
         do {
-          uVar11 = (ushort)uVar12;
+          uVar9 = (ushort)uVar10;
           if (((cSplineDebugRenderSplineId->current).integer == 0) ||
-             ((cSplineDebugRenderSplineId->current).integer == uVar12)) {
-            Com_GetCSplineLength(uVar11);
-            Com_GetCSplinePointCount(uVar11);
-            auVar21 = ZEXT464((uint)(fVar18 * fVar17 + fVar20));
-            fVar18 = fVar18 + fVar22;
-            pcVar27 = va(" Spline %d: points:%d length:%.2f");
-            CG_DrawStringExt(pSVar14,auVar24._0_4_,auVar21._0_4_,pcVar27,&colorGreen,0,1,fVar17,0);
+             ((cSplineDebugRenderSplineId->current).integer == uVar10)) {
+            Com_GetCSplineLength(uVar9);
+            Com_GetCSplinePointCount(uVar9);
+            auVar17 = ZEXT464((uint)(fVar14 * fVar13 + fVar16));
+            fVar14 = fVar14 + fVar18;
+            pcVar23 = va(" Spline %d: points:%d length:%.2f");
+            CG_DrawStringExt(scrPlace,auVar20._0_4_,auVar17._0_4_,pcVar23,&colorGreen,0,1,fVar13,0);
           }
-          uVar12 = (uint)(ushort)(uVar11 + 1);
-        } while ((ushort)(uVar11 + 1) <= uVar8);
+          uVar10 = (uint)(ushort)(uVar9 + 1);
+        } while ((ushort)(uVar9 + 1) <= uVar7);
       }
     }
-    uVar12 = 1;
-    if (uVar8 != 0) {
-      auVar21 = ZEXT464(0x80000000);
-      fVar18 = 0.5;
+    uVar10 = 1;
+    if (uVar7 != 0) {
+      auVar17 = ZEXT464(0x80000000);
+      fVar14 = 0.5;
       do {
-        uVar11 = (ushort)uVar12;
+        uVar9 = (ushort)uVar10;
         if (((cSplineDebugRenderSplineId->current).integer == 0) ||
-           ((cSplineDebugRenderSplineId->current).integer == uVar12)) {
-          uVar9 = Com_GetCSplinePointCount(uVar11);
-          uVar15 = 0;
-          iVar16 = (cSplineDebugRenderResolution->current).integer / (int)(uint)uVar9;
-          if (uVar9 != 0) {
+           ((cSplineDebugRenderSplineId->current).integer == uVar10)) {
+          uVar8 = Com_GetCSplinePointCount(uVar9);
+          splinePointIndex_00 = 0;
+          iVar12 = (cSplineDebugRenderResolution->current).integer / (int)(uint)uVar8;
+          if (uVar8 != 0) {
             do {
-              auVar26 = ZEXT464(0x3f800000);
+              auVar22 = ZEXT464(0x3f800000);
               local_280._32_4_ = 1.0;
-              local_280._24_4_ = auVar24._0_4_;
+              local_280._24_4_ = auVar20._0_4_;
               local_280._28_4_ = local_280._24_4_;
-              Com_GetCSplinePointTangent(uVar11,uVar15,(vec3_t *)(local_280 + 0xc));
-              auVar19 = ZEXT416((uint)SQRT((float)local_280._16_4_ * (float)local_280._16_4_ +
+              Com_GetCSplinePointTangent(uVar9,splinePointIndex_00,(vec3_t *)(local_280 + 0xc));
+              auVar15 = ZEXT416((uint)SQRT((float)local_280._16_4_ * (float)local_280._16_4_ +
                                            (float)local_280._12_4_ * (float)local_280._12_4_ +
                                            (float)local_280._20_4_ * (float)local_280._20_4_));
-              auVar25 = auVar21._0_16_;
-              auVar4 = vcmpss_avx(auVar19,auVar25,2);
-              auVar23 = auVar26._0_16_;
-              auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
-              fVar20 = auVar26._0_4_;
-              fVar17 = fVar20 / auVar4._0_4_;
-              local_280._12_4_ = (float)local_280._12_4_ * fVar17;
-              local_280._16_4_ = (float)local_280._16_4_ * fVar17;
-              local_280._20_4_ = (float)local_280._20_4_ * fVar17;
+              auVar21 = auVar17._0_16_;
+              auVar3 = vcmpss_avx(auVar15,auVar21,2);
+              auVar19 = auVar22._0_16_;
+              auVar3 = vblendvps_avx(auVar15,auVar19,auVar3);
+              fVar16 = auVar22._0_4_;
+              fVar13 = fVar16 / auVar3._0_4_;
+              local_280._12_4_ = (float)local_280._12_4_ * fVar13;
+              local_280._16_4_ = (float)local_280._16_4_ * fVar13;
+              local_280._20_4_ = (float)local_280._20_4_ * fVar13;
               local_280._0_4_ =
                    (float)local_280._20_4_ * (float)local_280._28_4_ -
                    (float)local_280._16_4_ * (float)local_280._32_4_;
@@ -204,15 +204,15 @@ void __cdecl Com_CSpline_DebugRender(LocalClientNum_t param_1)
               local_280._8_4_ =
                    (float)local_280._16_4_ * (float)local_280._24_4_ -
                    (float)local_280._12_4_ * (float)local_280._28_4_;
-              auVar19 = ZEXT416((uint)SQRT((float)local_280._4_4_ * (float)local_280._4_4_ +
+              auVar15 = ZEXT416((uint)SQRT((float)local_280._4_4_ * (float)local_280._4_4_ +
                                            (float)local_280._0_4_ * (float)local_280._0_4_ +
                                            (float)local_280._8_4_ * (float)local_280._8_4_));
-              auVar4 = vcmpss_avx(auVar19,auVar25,2);
-              auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
-              fVar17 = fVar20 / auVar4._0_4_;
-              local_280._8_4_ = (float)local_280._8_4_ * fVar17;
-              local_280._4_4_ = (float)local_280._4_4_ * fVar17;
-              local_280._0_4_ = (float)local_280._0_4_ * fVar17;
+              auVar3 = vcmpss_avx(auVar15,auVar21,2);
+              auVar3 = vblendvps_avx(auVar15,auVar19,auVar3);
+              fVar13 = fVar16 / auVar3._0_4_;
+              local_280._8_4_ = (float)local_280._8_4_ * fVar13;
+              local_280._4_4_ = (float)local_280._4_4_ * fVar13;
+              local_280._0_4_ = (float)local_280._0_4_ * fVar13;
               local_280._24_4_ =
                    (float)local_280._8_4_ * (float)local_280._16_4_ -
                    (float)local_280._4_4_ * (float)local_280._20_4_;
@@ -222,63 +222,63 @@ void __cdecl Com_CSpline_DebugRender(LocalClientNum_t param_1)
               local_280._32_4_ =
                    (float)local_280._4_4_ * (float)local_280._12_4_ -
                    (float)local_280._0_4_ * (float)local_280._16_4_;
-              auVar19 = ZEXT416((uint)SQRT((float)local_280._28_4_ * (float)local_280._28_4_ +
+              auVar15 = ZEXT416((uint)SQRT((float)local_280._28_4_ * (float)local_280._28_4_ +
                                            (float)local_280._24_4_ * (float)local_280._24_4_ +
                                            (float)local_280._32_4_ * (float)local_280._32_4_));
-              auVar4 = vcmpss_avx(auVar19,auVar25,2);
-              auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
-              fVar20 = fVar20 / auVar4._0_4_;
-              local_280._24_4_ = (float)local_280._24_4_ * fVar20;
-              local_280._32_4_ = (float)local_280._32_4_ * fVar20;
-              local_280._28_4_ = (float)local_280._28_4_ * fVar20;
-              sVar10 = Com_GetCSplinePointLabel(uVar11,uVar15);
-              if (sVar10 == 0) {
-                Com_GetCSplinePointId(uVar11,uVar15);
+              auVar3 = vcmpss_avx(auVar15,auVar21,2);
+              auVar3 = vblendvps_avx(auVar15,auVar19,auVar3);
+              fVar16 = fVar16 / auVar3._0_4_;
+              local_280._24_4_ = (float)local_280._24_4_ * fVar16;
+              local_280._32_4_ = (float)local_280._32_4_ * fVar16;
+              local_280._28_4_ = (float)local_280._28_4_ * fVar16;
+              stringValue = Com_GetCSplinePointLabel(uVar9,splinePointIndex_00);
+              if (stringValue == 0) {
+                Com_GetCSplinePointId(uVar9,splinePointIndex_00);
                 Com_sprintf(local_158,0x80,"%d:%d:%d");
               }
               else {
-                SL_ConvertToString(sVar10);
-                Com_GetCSplinePointId(uVar11,uVar15);
+                SL_ConvertToString(stringValue);
+                Com_GetCSplinePointId(uVar9,splinePointIndex_00);
                 Com_sprintf(local_158,0x80,"%d:%d:%d:%s");
               }
-              Com_GetCSplinePointPosition(uVar11,uVar15,&local_200);
+              Com_GetCSplinePointPosition(uVar9,splinePointIndex_00,&local_200);
               CG_DebugAxis((tmat33_t<vec3_t> *)local_280,&local_200,4.0,1,0);
-              CG_DebugString(&local_200,&colorGreen,fVar18,local_158,0,0);
+              CG_DebugString(&local_200,&colorGreen,fVar14,local_158,0,0);
               if ((cSplineDebugRenderCorridor->current).enabled != false) {
-                Com_GetCSplinePointCorridorDims(uVar11,uVar15,&local_1f0);
-                fVar22 = local_1f0.v[0] * -0.5;
-                fVar17 = fVar22 * (float)local_280._0_4_ + local_200.v[0];
-                fVar20 = fVar22 * (float)local_280._8_4_ + local_200.v[2];
-                fVar22 = fVar22 * (float)local_280._4_4_ + local_200.v[1];
-                fVar5 = local_1f0.v[0] * fVar18;
-                fVar2 = fVar5 * (float)local_280._4_4_ + local_200.v[1];
-                fVar3 = fVar5 * (float)local_280._0_4_ + local_200.v[0];
-                fVar6 = local_1f0.v[1] * -0.5;
-                fVar5 = fVar5 * (float)local_280._8_4_ + local_200.v[2];
-                local_1e8.v[0] = fVar17 + fVar6 * (float)local_280._24_4_;
-                local_1e8.v[1] = fVar22 + fVar6 * (float)local_280._28_4_;
-                local_1e8.v[2] = fVar20 + fVar6 * (float)local_280._32_4_;
-                local_1d8.v[0] = fVar3 + fVar6 * (float)local_280._24_4_;
-                local_1d8.v[1] = fVar2 + fVar6 * (float)local_280._28_4_;
-                fVar18 = local_1f0.v[1] * fVar18;
-                local_1d8.v[2] = fVar5 + fVar6 * (float)local_280._32_4_;
-                local_1c8.v[0] = fVar17 + fVar18 * (float)local_280._24_4_;
-                local_1c8.v[1] = fVar22 + fVar18 * (float)local_280._28_4_;
-                local_1c8.v[2] = fVar20 + fVar18 * (float)local_280._32_4_;
-                local_1b8.v[0] = fVar3 + fVar18 * (float)local_280._24_4_;
-                local_1b8.v[1] = fVar2 + fVar18 * (float)local_280._28_4_;
-                local_1b8.v[2] = fVar5 + fVar18 * (float)local_280._32_4_;
+                Com_GetCSplinePointCorridorDims(uVar9,splinePointIndex_00,&local_1f0);
+                fVar18 = local_1f0.v[0] * -0.5;
+                fVar13 = fVar18 * (float)local_280._0_4_ + local_200.v[0];
+                fVar16 = fVar18 * (float)local_280._8_4_ + local_200.v[2];
+                fVar18 = fVar18 * (float)local_280._4_4_ + local_200.v[1];
+                fVar4 = local_1f0.v[0] * fVar14;
+                fVar1 = fVar4 * (float)local_280._4_4_ + local_200.v[1];
+                fVar2 = fVar4 * (float)local_280._0_4_ + local_200.v[0];
+                fVar5 = local_1f0.v[1] * -0.5;
+                fVar4 = fVar4 * (float)local_280._8_4_ + local_200.v[2];
+                local_1e8.v[0] = fVar13 + fVar5 * (float)local_280._24_4_;
+                local_1e8.v[1] = fVar18 + fVar5 * (float)local_280._28_4_;
+                local_1e8.v[2] = fVar16 + fVar5 * (float)local_280._32_4_;
+                local_1d8.v[0] = fVar2 + fVar5 * (float)local_280._24_4_;
+                local_1d8.v[1] = fVar1 + fVar5 * (float)local_280._28_4_;
+                fVar14 = local_1f0.v[1] * fVar14;
+                local_1d8.v[2] = fVar4 + fVar5 * (float)local_280._32_4_;
+                local_1c8.v[0] = fVar13 + fVar14 * (float)local_280._24_4_;
+                local_1c8.v[1] = fVar18 + fVar14 * (float)local_280._28_4_;
+                local_1c8.v[2] = fVar16 + fVar14 * (float)local_280._32_4_;
+                local_1b8.v[0] = fVar2 + fVar14 * (float)local_280._24_4_;
+                local_1b8.v[1] = fVar1 + fVar14 * (float)local_280._28_4_;
+                local_1b8.v[2] = fVar4 + fVar14 * (float)local_280._32_4_;
                 CG_DebugLine(&local_1e8,&local_1d8,&colorGreen,1,0);
                 CG_DebugLine(&local_1d8,&local_1b8,&colorGreen,1,0);
                 CG_DebugLine(&local_1b8,&local_1c8,&colorGreen,1,0);
                 CG_DebugLine(&local_1c8,&local_1e8,&colorGreen,1,0);
-                auVar26 = ZEXT464(0x3f800000);
-                auVar21 = ZEXT464(0x80000000);
-                auVar24 = ZEXT1264(ZEXT812(0));
+                auVar22 = ZEXT464(0x3f800000);
+                auVar17 = ZEXT464(0x80000000);
+                auVar20 = ZEXT1264(ZEXT812(0));
               }
-              if ((int)(uint)uVar15 < (int)(uVar9 - 1)) {
+              if ((int)(uint)splinePointIndex_00 < (int)(uVar8 - 1)) {
                 local_1a8.v[2] = local_200.v[2];
-                iVar13 = 0;
+                iVar11 = 0;
                 local_198.v[2] = local_1e8.v[2];
                 local_188.v[2] = local_1d8.v[2];
                 local_178.v[2] = local_1c8.v[2];
@@ -289,33 +289,34 @@ void __cdecl Com_CSpline_DebugRender(LocalClientNum_t param_1)
                 local_188._0_8_ = CONCAT44(local_1d8.v[1],local_1d8.v[0]);
                 local_178._0_8_ = CONCAT44(local_1c8.v[1],local_1c8.v[0]);
                 local_168._0_8_ = CONCAT44(local_1b8.v[1],local_1b8.v[0]);
-                if (0 < iVar16) {
-                  fVar18 = auVar26._0_4_;
+                if (0 < iVar12) {
+                  fVar14 = auVar22._0_4_;
                   do {
-                    fVar17 = (float)iVar13 * (fVar18 / (float)(iVar16 + -1));
-                    Com_CalcCSplinePosition(uVar11,uVar15,fVar17,&local_250);
+                    fVar13 = (float)iVar11 * (fVar14 / (float)(iVar12 + -1));
+                    Com_CalcCSplinePosition(uVar9,splinePointIndex_00,fVar13,&local_250);
                     CG_DebugLine(&local_1a8,&local_250,&colorYellow,1,0);
                     local_1a8.v[2] = local_250.v[2];
                     if ((cSplineDebugRenderCorridor->current).enabled != false) {
-                      Com_CalcCSplineCorridor(uVar11,uVar15,fVar17,&local_258);
-                      local_280._24_4_ = auVar24._0_4_;
-                      local_280._32_4_ = auVar26._0_4_;
+                      Com_CalcCSplineCorridor(uVar9,splinePointIndex_00,fVar13,&local_258);
+                      local_280._24_4_ = auVar20._0_4_;
+                      local_280._32_4_ = auVar22._0_4_;
                       local_280._28_4_ = local_280._24_4_;
-                      Com_CalcCSplineTangent(uVar11,uVar15,fVar17,(vec3_t *)(local_280 + 0xc));
-                      auVar19 = ZEXT416((uint)SQRT((float)local_280._16_4_ * (float)local_280._16_4_
+                      Com_CalcCSplineTangent
+                                (uVar9,splinePointIndex_00,fVar13,(vec3_t *)(local_280 + 0xc));
+                      auVar15 = ZEXT416((uint)SQRT((float)local_280._16_4_ * (float)local_280._16_4_
                                                    + (float)local_280._12_4_ *
                                                      (float)local_280._12_4_ +
                                                    (float)local_280._20_4_ * (float)local_280._20_4_
                                                   ));
-                      auVar25 = auVar21._0_16_;
-                      auVar4 = vcmpss_avx(auVar19,auVar25,2);
-                      auVar23 = auVar26._0_16_;
-                      auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
-                      fVar20 = auVar26._0_4_;
-                      fVar17 = fVar20 / auVar4._0_4_;
-                      local_280._12_4_ = (float)local_280._12_4_ * fVar17;
-                      local_280._16_4_ = (float)local_280._16_4_ * fVar17;
-                      local_280._20_4_ = (float)local_280._20_4_ * fVar17;
+                      auVar21 = auVar17._0_16_;
+                      auVar3 = vcmpss_avx(auVar15,auVar21,2);
+                      auVar19 = auVar22._0_16_;
+                      auVar3 = vblendvps_avx(auVar15,auVar19,auVar3);
+                      fVar16 = auVar22._0_4_;
+                      fVar13 = fVar16 / auVar3._0_4_;
+                      local_280._12_4_ = (float)local_280._12_4_ * fVar13;
+                      local_280._16_4_ = (float)local_280._16_4_ * fVar13;
+                      local_280._20_4_ = (float)local_280._20_4_ * fVar13;
                       local_280._0_4_ =
                            (float)local_280._20_4_ * (float)local_280._28_4_ -
                            (float)local_280._16_4_ * (float)local_280._32_4_;
@@ -325,16 +326,16 @@ void __cdecl Com_CSpline_DebugRender(LocalClientNum_t param_1)
                       local_280._4_4_ =
                            (float)local_280._12_4_ * (float)local_280._32_4_ -
                            (float)local_280._20_4_ * (float)local_280._24_4_;
-                      auVar19 = ZEXT416((uint)SQRT((float)local_280._4_4_ * (float)local_280._4_4_ +
+                      auVar15 = ZEXT416((uint)SQRT((float)local_280._4_4_ * (float)local_280._4_4_ +
                                                    (float)local_280._0_4_ * (float)local_280._0_4_ +
                                                    (float)local_280._8_4_ * (float)local_280._8_4_))
                       ;
-                      auVar4 = vcmpss_avx(auVar19,auVar25,2);
-                      auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
-                      fVar17 = fVar20 / auVar4._0_4_;
-                      local_280._8_4_ = (float)local_280._8_4_ * fVar17;
-                      local_280._0_4_ = (float)local_280._0_4_ * fVar17;
-                      local_280._4_4_ = (float)local_280._4_4_ * fVar17;
+                      auVar3 = vcmpss_avx(auVar15,auVar21,2);
+                      auVar3 = vblendvps_avx(auVar15,auVar19,auVar3);
+                      fVar13 = fVar16 / auVar3._0_4_;
+                      local_280._8_4_ = (float)local_280._8_4_ * fVar13;
+                      local_280._0_4_ = (float)local_280._0_4_ * fVar13;
+                      local_280._4_4_ = (float)local_280._4_4_ * fVar13;
                       local_280._24_4_ =
                            (float)local_280._8_4_ * (float)local_280._16_4_ -
                            (float)local_280._4_4_ * (float)local_280._20_4_;
@@ -344,55 +345,55 @@ void __cdecl Com_CSpline_DebugRender(LocalClientNum_t param_1)
                       local_280._32_4_ =
                            (float)local_280._12_4_ * (float)local_280._4_4_ -
                            (float)local_280._0_4_ * (float)local_280._16_4_;
-                      auVar19 = ZEXT416((uint)SQRT((float)local_280._28_4_ * (float)local_280._28_4_
+                      auVar15 = ZEXT416((uint)SQRT((float)local_280._28_4_ * (float)local_280._28_4_
                                                    + (float)local_280._24_4_ *
                                                      (float)local_280._24_4_ +
                                                    (float)local_280._32_4_ * (float)local_280._32_4_
                                                   ));
-                      auVar4 = vcmpss_avx(auVar19,auVar25,2);
-                      auVar4 = vblendvps_avx(auVar19,auVar23,auVar4);
-                      fVar20 = fVar20 / auVar4._0_4_;
-                      local_280._24_4_ = (float)local_280._24_4_ * fVar20;
-                      fVar22 = local_258.v[0] * -0.5;
-                      local_280._28_4_ = (float)local_280._28_4_ * fVar20;
-                      local_280._32_4_ = (float)local_280._32_4_ * fVar20;
-                      fVar17 = (float)local_280._0_4_ * fVar22 + local_250.v[0];
-                      fVar20 = (float)local_280._8_4_ * fVar22 + local_250.v[2];
-                      fVar22 = (float)local_280._4_4_ * fVar22 + local_250.v[1];
-                      fVar5 = local_258.v[0] * 0.5;
-                      fVar2 = fVar5 * (float)local_280._0_4_ + local_250.v[0];
-                      fVar3 = (float)local_280._8_4_ * fVar5 + local_250.v[2];
-                      fVar5 = fVar5 * (float)local_280._4_4_ + local_250.v[1];
-                      fVar6 = local_258.v[1] * -0.5;
-                      fVar7 = local_258.v[1] * 0.5;
-                      local_240.v[0] = fVar17 + fVar6 * (float)local_280._24_4_;
-                      local_240.v[2] = fVar20 + fVar6 * (float)local_280._32_4_;
-                      local_240.v[1] = fVar22 + fVar6 * (float)local_280._28_4_;
-                      local_230.v[1] = fVar5 + fVar6 * (float)local_280._28_4_;
-                      local_230.v[0] = fVar2 + fVar6 * (float)local_280._24_4_;
-                      local_230.v[2] = fVar3 + fVar6 * (float)local_280._32_4_;
-                      local_220.v[0] = fVar7 * (float)local_280._24_4_ + fVar17;
-                      local_220.v[2] = fVar7 * (float)local_280._32_4_ + fVar20;
-                      local_220.v[1] = fVar7 * (float)local_280._28_4_ + fVar22;
-                      local_210.v[1] = fVar7 * (float)local_280._28_4_ + fVar5;
-                      local_210.v[0] = fVar7 * (float)local_280._24_4_ + fVar2;
-                      auVar24 = ZEXT864(0);
-                      local_210.v[2] = fVar7 * (float)local_280._32_4_ + fVar3;
+                      auVar3 = vcmpss_avx(auVar15,auVar21,2);
+                      auVar3 = vblendvps_avx(auVar15,auVar19,auVar3);
+                      fVar16 = fVar16 / auVar3._0_4_;
+                      local_280._24_4_ = (float)local_280._24_4_ * fVar16;
+                      fVar18 = local_258.v[0] * -0.5;
+                      local_280._28_4_ = (float)local_280._28_4_ * fVar16;
+                      local_280._32_4_ = (float)local_280._32_4_ * fVar16;
+                      fVar13 = (float)local_280._0_4_ * fVar18 + local_250.v[0];
+                      fVar16 = (float)local_280._8_4_ * fVar18 + local_250.v[2];
+                      fVar18 = (float)local_280._4_4_ * fVar18 + local_250.v[1];
+                      fVar4 = local_258.v[0] * 0.5;
+                      fVar1 = fVar4 * (float)local_280._0_4_ + local_250.v[0];
+                      fVar2 = (float)local_280._8_4_ * fVar4 + local_250.v[2];
+                      fVar4 = fVar4 * (float)local_280._4_4_ + local_250.v[1];
+                      fVar5 = local_258.v[1] * -0.5;
+                      fVar6 = local_258.v[1] * 0.5;
+                      local_240.v[0] = fVar13 + fVar5 * (float)local_280._24_4_;
+                      local_240.v[2] = fVar16 + fVar5 * (float)local_280._32_4_;
+                      local_240.v[1] = fVar18 + fVar5 * (float)local_280._28_4_;
+                      local_230.v[1] = fVar4 + fVar5 * (float)local_280._28_4_;
+                      local_230.v[0] = fVar1 + fVar5 * (float)local_280._24_4_;
+                      local_230.v[2] = fVar2 + fVar5 * (float)local_280._32_4_;
+                      local_220.v[0] = fVar6 * (float)local_280._24_4_ + fVar13;
+                      local_220.v[2] = fVar6 * (float)local_280._32_4_ + fVar16;
+                      local_220.v[1] = fVar6 * (float)local_280._28_4_ + fVar18;
+                      local_210.v[1] = fVar6 * (float)local_280._28_4_ + fVar4;
+                      local_210.v[0] = fVar6 * (float)local_280._24_4_ + fVar1;
+                      auVar20 = ZEXT864(0);
+                      local_210.v[2] = fVar6 * (float)local_280._32_4_ + fVar2;
                       if ((0.0 < local_258.v[0]) || (0.0 < local_258.v[1])) {
                         CG_DebugLine(&local_240,&local_230,&colorYellow,1,0);
                         CG_DebugLine(&local_230,&local_210,&colorYellow,1,0);
                         CG_DebugLine(&local_210,&local_220,&colorYellow,1,0);
                         CG_DebugLine(&local_220,&local_240,&colorYellow,1,0);
                       }
-                      fVar17 = auVar24._0_4_;
-                      if ((((fVar17 < local_288) || (fVar17 < local_284)) ||
-                          (fVar17 < local_258.v[0])) || (fVar17 < local_258.v[1])) {
+                      fVar13 = auVar20._0_4_;
+                      if ((((fVar13 < local_288) || (fVar13 < local_284)) ||
+                          (fVar13 < local_258.v[0])) || (fVar13 < local_258.v[1])) {
                         CG_DebugLine(&local_198,&local_240,&colorLtYellow,1,0);
                         CG_DebugLine(&local_188,&local_230,&colorLtYellow,1,0);
                         CG_DebugLine(&local_178,&local_220,&colorLtYellow,1,0);
                         CG_DebugLine(&local_168,&local_210,&colorLtYellow,1,0);
                       }
-                      auVar26 = ZEXT464(0x3f800000);
+                      auVar22 = ZEXT464(0x3f800000);
                       local_198._0_8_ = CONCAT44(local_240.v[1],local_240.v[0]);
                       local_188._0_8_ = CONCAT44(local_230.v[1],local_230.v[0]);
                       local_198.v[2] = local_240.v[2];
@@ -404,48 +405,48 @@ void __cdecl Com_CSpline_DebugRender(LocalClientNum_t param_1)
                       local_288 = local_258.v[0];
                       local_284 = local_258.v[1];
                     }
-                    auVar21 = ZEXT464(0x80000000);
-                    iVar13 = iVar13 + 1;
-                  } while (iVar13 < iVar16);
+                    auVar17 = ZEXT464(0x80000000);
+                    iVar11 = iVar11 + 1;
+                  } while (iVar11 < iVar12);
                 }
-                uVar1 = uVar15 + 1;
-                Com_GetCSplinePointPosition(uVar11,uVar1,&local_250);
+                splinePointIndex = splinePointIndex_00 + 1;
+                Com_GetCSplinePointPosition(uVar9,splinePointIndex,&local_250);
                 CG_DebugLine(&local_1a8,&local_250,&colorYellow,1,0);
                 if ((cSplineDebugRenderCorridor->current).enabled != false) {
-                  Com_GetCSplinePointCorridorDims(uVar11,uVar1,&local_258);
-                  local_280._24_4_ = auVar24._0_4_;
-                  local_280._32_4_ = auVar26._0_4_;
+                  Com_GetCSplinePointCorridorDims(uVar9,splinePointIndex,&local_258);
+                  local_280._24_4_ = auVar20._0_4_;
+                  local_280._32_4_ = auVar22._0_4_;
                   local_280._28_4_ = local_280._24_4_;
-                  Com_GetCSplinePointTangent(uVar11,uVar1,(vec3_t *)(local_280 + 0xc));
-                  auVar19 = ZEXT416((uint)SQRT((float)local_280._16_4_ * (float)local_280._16_4_ +
+                  Com_GetCSplinePointTangent(uVar9,splinePointIndex,(vec3_t *)(local_280 + 0xc));
+                  auVar15 = ZEXT416((uint)SQRT((float)local_280._16_4_ * (float)local_280._16_4_ +
                                                (float)local_280._12_4_ * (float)local_280._12_4_ +
                                                (float)local_280._20_4_ * (float)local_280._20_4_));
-                  auVar23 = SUB6416(ZEXT464(0x80000000),0);
-                  auVar4 = vcmpss_avx(auVar19,auVar23,2);
-                  auVar25 = auVar26._0_16_;
-                  auVar4 = vblendvps_avx(auVar19,auVar25,auVar4);
-                  fVar17 = auVar26._0_4_;
-                  fVar18 = fVar17 / auVar4._0_4_;
-                  local_280._12_4_ = (float)local_280._12_4_ * fVar18;
-                  local_280._16_4_ = (float)local_280._16_4_ * fVar18;
-                  local_280._20_4_ = (float)local_280._20_4_ * fVar18;
+                  auVar19 = SUB6416(ZEXT464(0x80000000),0);
+                  auVar3 = vcmpss_avx(auVar15,auVar19,2);
+                  auVar21 = auVar22._0_16_;
+                  auVar3 = vblendvps_avx(auVar15,auVar21,auVar3);
+                  fVar13 = auVar22._0_4_;
+                  fVar14 = fVar13 / auVar3._0_4_;
+                  local_280._12_4_ = (float)local_280._12_4_ * fVar14;
+                  local_280._16_4_ = (float)local_280._16_4_ * fVar14;
+                  local_280._20_4_ = (float)local_280._20_4_ * fVar14;
                   local_280._0_4_ =
                        (float)local_280._20_4_ * (float)local_280._28_4_ -
                        (float)local_280._16_4_ * (float)local_280._32_4_;
-                  fVar18 = (float)local_280._12_4_ * (float)local_280._32_4_ -
+                  fVar14 = (float)local_280._12_4_ * (float)local_280._32_4_ -
                            (float)local_280._20_4_ * (float)local_280._24_4_;
                   local_280._8_4_ =
                        (float)local_280._16_4_ * (float)local_280._24_4_ -
                        (float)local_280._12_4_ * (float)local_280._28_4_;
-                  auVar19 = ZEXT416((uint)SQRT(fVar18 * fVar18 +
+                  auVar15 = ZEXT416((uint)SQRT(fVar14 * fVar14 +
                                                (float)local_280._0_4_ * (float)local_280._0_4_ +
                                                (float)local_280._8_4_ * (float)local_280._8_4_));
-                  auVar4 = vcmpss_avx(auVar19,auVar23,2);
-                  auVar4 = vblendvps_avx(auVar19,auVar25,auVar4);
-                  local_280._4_4_ = fVar17 / auVar4._0_4_;
+                  auVar3 = vcmpss_avx(auVar15,auVar19,2);
+                  auVar3 = vblendvps_avx(auVar15,auVar21,auVar3);
+                  local_280._4_4_ = fVar13 / auVar3._0_4_;
                   local_280._8_4_ = (float)local_280._4_4_ * (float)local_280._8_4_;
                   local_280._0_4_ = (float)local_280._4_4_ * (float)local_280._0_4_;
-                  local_280._4_4_ = (float)local_280._4_4_ * fVar18;
+                  local_280._4_4_ = (float)local_280._4_4_ * fVar14;
                   local_280._24_4_ =
                        (float)local_280._16_4_ * (float)local_280._8_4_ -
                        (float)local_280._4_4_ * (float)local_280._20_4_;
@@ -455,38 +456,38 @@ void __cdecl Com_CSpline_DebugRender(LocalClientNum_t param_1)
                   local_280._32_4_ =
                        (float)local_280._4_4_ * (float)local_280._12_4_ -
                        (float)local_280._0_4_ * (float)local_280._16_4_;
-                  auVar19 = ZEXT416((uint)SQRT((float)local_280._28_4_ * (float)local_280._28_4_ +
+                  auVar15 = ZEXT416((uint)SQRT((float)local_280._28_4_ * (float)local_280._28_4_ +
                                                (float)local_280._24_4_ * (float)local_280._24_4_ +
                                                (float)local_280._32_4_ * (float)local_280._32_4_));
-                  auVar4 = vcmpss_avx(auVar19,auVar23,2);
-                  auVar4 = vblendvps_avx(auVar19,auVar25,auVar4);
-                  fVar17 = fVar17 / auVar4._0_4_;
-                  local_280._24_4_ = fVar17 * (float)local_280._24_4_;
-                  fVar20 = local_258.v[0] * -0.5;
-                  local_280._28_4_ = fVar17 * (float)local_280._28_4_;
-                  local_280._32_4_ = fVar17 * (float)local_280._32_4_;
-                  fVar18 = (float)local_280._0_4_ * fVar20 + local_250.v[0];
-                  fVar17 = fVar20 * (float)local_280._8_4_ + local_250.v[2];
-                  fVar20 = fVar20 * (float)local_280._4_4_ + local_250.v[1];
-                  fVar3 = local_258.v[0] * 0.5;
-                  fVar22 = fVar3 * (float)local_280._0_4_ + local_250.v[0];
-                  fVar2 = fVar3 * (float)local_280._8_4_ + local_250.v[2];
-                  fVar3 = fVar3 * (float)local_280._4_4_ + local_250.v[1];
-                  fVar5 = local_258.v[1] * -0.5;
-                  fVar6 = local_258.v[1] * 0.5;
-                  local_240.v[0] = fVar5 * (float)local_280._24_4_ + fVar18;
-                  local_240.v[1] = fVar5 * (float)local_280._28_4_ + fVar20;
-                  local_240.v[2] = fVar5 * (float)local_280._32_4_ + fVar17;
-                  local_230.v[0] = fVar5 * (float)local_280._24_4_ + fVar22;
-                  local_230.v[1] = fVar5 * (float)local_280._28_4_ + fVar3;
-                  local_230.v[2] = fVar5 * (float)local_280._32_4_ + fVar2;
-                  local_220.v[1] = fVar6 * (float)local_280._28_4_ + fVar20;
-                  local_210.v[0] = fVar6 * (float)local_280._24_4_ + fVar22;
-                  local_220.v[0] = fVar6 * (float)local_280._24_4_ + fVar18;
-                  local_210.v[2] = fVar6 * (float)local_280._32_4_ + fVar2;
-                  local_220.v[2] = fVar6 * (float)local_280._32_4_ + fVar17;
-                  auVar24 = ZEXT864(0);
-                  local_210.v[1] = fVar6 * (float)local_280._28_4_ + fVar3;
+                  auVar3 = vcmpss_avx(auVar15,auVar19,2);
+                  auVar3 = vblendvps_avx(auVar15,auVar21,auVar3);
+                  fVar13 = fVar13 / auVar3._0_4_;
+                  local_280._24_4_ = fVar13 * (float)local_280._24_4_;
+                  fVar16 = local_258.v[0] * -0.5;
+                  local_280._28_4_ = fVar13 * (float)local_280._28_4_;
+                  local_280._32_4_ = fVar13 * (float)local_280._32_4_;
+                  fVar14 = (float)local_280._0_4_ * fVar16 + local_250.v[0];
+                  fVar13 = fVar16 * (float)local_280._8_4_ + local_250.v[2];
+                  fVar16 = fVar16 * (float)local_280._4_4_ + local_250.v[1];
+                  fVar2 = local_258.v[0] * 0.5;
+                  fVar18 = fVar2 * (float)local_280._0_4_ + local_250.v[0];
+                  fVar1 = fVar2 * (float)local_280._8_4_ + local_250.v[2];
+                  fVar2 = fVar2 * (float)local_280._4_4_ + local_250.v[1];
+                  fVar4 = local_258.v[1] * -0.5;
+                  fVar5 = local_258.v[1] * 0.5;
+                  local_240.v[0] = fVar4 * (float)local_280._24_4_ + fVar14;
+                  local_240.v[1] = fVar4 * (float)local_280._28_4_ + fVar16;
+                  local_240.v[2] = fVar4 * (float)local_280._32_4_ + fVar13;
+                  local_230.v[0] = fVar4 * (float)local_280._24_4_ + fVar18;
+                  local_230.v[1] = fVar4 * (float)local_280._28_4_ + fVar2;
+                  local_230.v[2] = fVar4 * (float)local_280._32_4_ + fVar1;
+                  local_220.v[1] = fVar5 * (float)local_280._28_4_ + fVar16;
+                  local_210.v[0] = fVar5 * (float)local_280._24_4_ + fVar18;
+                  local_220.v[0] = fVar5 * (float)local_280._24_4_ + fVar14;
+                  local_210.v[2] = fVar5 * (float)local_280._32_4_ + fVar1;
+                  local_220.v[2] = fVar5 * (float)local_280._32_4_ + fVar13;
+                  auVar20 = ZEXT864(0);
+                  local_210.v[1] = fVar5 * (float)local_280._28_4_ + fVar2;
                   if (((0.0 < local_288) || (0.0 < local_284)) ||
                      ((0.0 < local_258.v[0] || (0.0 < local_258.v[1])))) {
                     CG_DebugLine(&local_198,&local_240,&colorLtYellow,1,0);
@@ -496,14 +497,14 @@ void __cdecl Com_CSpline_DebugRender(LocalClientNum_t param_1)
                   }
                 }
               }
-              fVar18 = 0.5;
-              auVar21 = ZEXT464(0x80000000);
-              uVar15 = uVar15 + 1;
-            } while (uVar15 < uVar9);
+              fVar14 = 0.5;
+              auVar17 = ZEXT464(0x80000000);
+              splinePointIndex_00 = splinePointIndex_00 + 1;
+            } while (splinePointIndex_00 < uVar8);
           }
         }
-        uVar12 = (uint)(ushort)(uVar11 + 1);
-      } while ((ushort)(uVar11 + 1) <= uVar8);
+        uVar10 = (uint)(ushort)(uVar9 + 1);
+      } while ((ushort)(uVar9 + 1) <= uVar7);
     }
   }
   return;

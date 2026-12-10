@@ -39,7 +39,7 @@ void __thiscall bdUPnP::~bdUPnP(bdUPnP *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdUPnP::init(bdUPnP *this,ushort param_1,bdArray<bdSockAddr> *param_2,bdUPnPConfig *param_3)
+bdUPnP::init(bdUPnP *this,ushort port,bdArray<bdSockAddr> *localAddrs,bdUPnPConfig *config)
 
 {
   ushort uVar1;
@@ -64,7 +64,7 @@ bdUPnP::init(bdUPnP *this,ushort param_1,bdArray<bdSockAddr> *param_2,bdUPnPConf
   local_18 = __security_cookie ^ (ulonglong)auStackY_6e8;
   _Src = bdUPnPTelemetry::bdUPnPTelemetry(&local_6a8);
   memcpy(&this->m_telemetry,_Src,0x690);
-  if (param_3->m_disabled == false) {
+  if (config->m_disabled == false) {
     if (this->m_state != BD_UPNP_UNINITIALISED) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdnet/upnp",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp"
@@ -72,66 +72,66 @@ bdUPnP::init(bdUPnP *this,ushort param_1,bdArray<bdSockAddr> *param_2,bdUPnPConf
                    "Cannot initialize class unless it is in the uninitialized state (%d).");
       return false;
     }
-    if (param_2->m_size == 0) {
+    if (localAddrs->m_size == 0) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdnet/upnp",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp"
                    ,"bdUPnP::init",0x4b,
                    "Cannot start class unless at least one local common addr is supplied..");
       return false;
     }
-    this->m_localAddrs = param_2;
-    this->m_gamePort = param_1;
-    fVar6 = param_3->m_responseTimeout;
-    fVar7 = param_3->m_connectTimeout;
-    bVar8 = param_3->m_runMode;
-    (this->m_config).m_discoveryTimeout = param_3->m_discoveryTimeout;
+    this->m_localAddrs = localAddrs;
+    this->m_gamePort = port;
+    fVar6 = config->m_responseTimeout;
+    fVar7 = config->m_connectTimeout;
+    bVar8 = config->m_runMode;
+    (this->m_config).m_discoveryTimeout = config->m_discoveryTimeout;
     (this->m_config).m_responseTimeout = fVar6;
     (this->m_config).m_connectTimeout = fVar7;
     (this->m_config).m_runMode = bVar8;
-    uVar9 = param_3->m_mappingRetries;
-    bVar10 = param_3->m_portSelectionMode;
-    uVar11 = param_3->m_portPoolSize;
-    (this->m_config).m_discoveryRetries = param_3->m_discoveryRetries;
+    uVar9 = config->m_mappingRetries;
+    bVar10 = config->m_portSelectionMode;
+    uVar11 = config->m_portPoolSize;
+    (this->m_config).m_discoveryRetries = config->m_discoveryRetries;
     (this->m_config).m_mappingRetries = uVar9;
     (this->m_config).m_portSelectionMode = bVar10;
     (this->m_config).m_portPoolSize = uVar11;
-    uVar12 = *(undefined7 *)&param_3->field_0x21;
-    uVar2 = *(undefined8 *)&(param_3->m_gatewayAddr).inUn;
-    (this->m_config).m_disabled = param_3->m_disabled;
+    uVar12 = *(undefined7 *)&config->field_0x21;
+    uVar2 = *(undefined8 *)&(config->m_gatewayAddr).inUn;
+    (this->m_config).m_disabled = config->m_disabled;
     *(undefined7 *)&(this->m_config).field_0x21 = uVar12;
     *(undefined8 *)&(this->m_config).m_gatewayAddr.inUn = uVar2;
-    uVar2 = *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x10);
+    uVar2 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x10);
     (this->m_config).m_gatewayAddr.inUn.m_sockaddrStorage.__ss_align =
-         (param_3->m_gatewayAddr).inUn.m_sockaddrStorage.__ss_align;
+         (config->m_gatewayAddr).inUn.m_sockaddrStorage.__ss_align;
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x10) = uVar2;
-    uVar2 = *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x20);
+    uVar2 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x20);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x18) =
-         *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x18);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x18);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x20) = uVar2;
-    uVar2 = *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x30);
+    uVar2 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x30);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x28) =
-         *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x28);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x28);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x30) = uVar2;
-    uVar2 = *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x40);
+    uVar2 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x40);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x38) =
-         *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x38);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x38);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x40) = uVar2;
-    uVar2 = *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x50);
+    uVar2 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x50);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x48) =
-         *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x48);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x48);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x50) = uVar2;
-    uVar2 = *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x60);
+    uVar2 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x60);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x58) =
-         *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x58);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x58);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x60) = uVar2;
-    uVar2 = *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x70);
+    uVar2 = *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x70);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x68) =
-         *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x68);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x68);
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x70) = uVar2;
-    bVar14 = param_3->m_onlyUseGateway;
-    uVar12 = *(undefined7 *)&param_3->field_0xa9;
+    bVar14 = config->m_onlyUseGateway;
+    uVar12 = *(undefined7 *)&config->field_0xa9;
     *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x78) =
-         *(undefined8 *)((longlong)&(param_3->m_gatewayAddr).inUn + 0x78);
+         *(undefined8 *)((longlong)&(config->m_gatewayAddr).inUn + 0x78);
     (this->m_config).m_onlyUseGateway = bVar14;
     *(undefined7 *)&(this->m_config).field_0xa9 = uVar12;
     bdUPnPConfig::sanityCheckConfig(&this->m_config);
@@ -227,11 +227,11 @@ void __thiscall bdUPnP::pump(bdUPnP *this)
   int iVar5;
   bdUPnPDeviceState bVar6;
   bdAddr *this_00;
-  bdUPnPTelemetryResultType bVar7;
-  float fVar8;
+  bdUPnPTelemetryResultType result;
+  float fVar7;
   undefined1 auStackY_24c8 [32];
-  uint uVar9;
-  char *pcVar10;
+  uint uVar8;
+  char *pcVar9;
   bdAddr bStack_2478;
   bdUPnPDevice bStack_23d8;
   ulonglong local_38;
@@ -269,11 +269,11 @@ void __thiscall bdUPnP::pump(bdUPnP *this)
       bdLogMessage(BD_LOG_WARNING,"warn/","bdnet/upnp",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp"
                    ,"bdUPnP::pump",0x7c,"UPnP failed to setup discovery socket");
-      bVar7 = BD_FAILED_TO_SETUP_DISCOVERY_SOCKET;
+      result = BD_FAILED_TO_SETUP_DISCOVERY_SOCKET;
     }
     else {
       bVar1 = true;
-      uVar9 = 0;
+      uVar8 = 0;
       do {
         iVar4 = bdSnprintf((char *)&bStack_23d8,0x88,
                            "M-SEARCH * HTTP/1.1\r\nMX: 1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nST: urn:schemas-upnp-org:service:%s\r\n\r\n"
@@ -287,8 +287,8 @@ void __thiscall bdUPnP::pump(bdUPnP *this)
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp"
                        ,"bdUPnP::startDiscovery",0x185,"Failed to send discovery packet");
         }
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < 2);
+        uVar8 = uVar8 + 1;
+      } while (uVar8 < 2);
       if (bVar1) {
         this->m_bytesReceived = 0;
         memset(this->m_readBuffer,0,0x401);
@@ -302,24 +302,24 @@ void __thiscall bdUPnP::pump(bdUPnP *this)
       bdLogMessage(BD_LOG_WARNING,"warn/","bdnet/upnp",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp"
                    ,"bdUPnP::pump",0x75,"UPnP failed to start discovery");
-      bVar7 = BD_FAILED_TO_START_DISCOVERY;
+      result = BD_FAILED_TO_START_DISCOVERY;
     }
     goto LAB_143725973;
   case BD_UPNP_DISCOVERING_DEVICES:
-    fVar8 = bdStopwatch::getElapsedTimeInSeconds(&this->m_discoveryTimer);
-    if (fVar8 < (this->m_config).m_discoveryTimeout) {
+    fVar7 = bdStopwatch::getElapsedTimeInSeconds(&this->m_discoveryTimer);
+    if (fVar7 < (this->m_config).m_discoveryTimeout) {
       bdUPnPDevice::bdUPnPDevice(&bStack_23d8);
       bdAddr::bdAddr(&bStack_2478);
-      uVar9 = (**(code **)((this->m_discoverySocket)._padding_ + 0x50))
+      uVar8 = (**(code **)((this->m_discoverySocket)._padding_ + 0x50))
                         (&this->m_discoverySocket,&bStack_2478,this->m_readBuffer,0x400);
-      if (uVar9 - 1 < 0x400) {
-        this->m_bytesReceived = uVar9;
-        this->m_readBuffer[uVar9] = '\0';
+      if (uVar8 - 1 < 0x400) {
+        this->m_bytesReceived = uVar8;
+        this->m_readBuffer[uVar8] = '\0';
         bVar1 = handleDiscoveryResponse(this,&bStack_23d8);
       }
       else {
         bVar1 = false;
-        if (uVar9 == 0xfffffffe) {
+        if (uVar8 == 0xfffffffe) {
           bVar1 = true;
         }
       }
@@ -334,9 +334,9 @@ void __thiscall bdUPnP::pump(bdUPnP *this)
               bVar1 = bdSockAddr::compare(&this_00->m_address,&(this->m_config).m_gatewayAddr,false)
               ;
               if (bVar1) {
-                pcVar10 = 
-                "UPnP capable device discovered which matches gateway. Finished Discovery.";
-                uVar9 = 0xb5;
+                pcVar9 = "UPnP capable device discovered which matches gateway. Finished Discovery."
+                ;
+                uVar8 = 0xb5;
                 goto LAB_143725d3f;
               }
             }
@@ -361,13 +361,13 @@ void __thiscall bdUPnP::pump(bdUPnP *this)
             }
           }
           else {
-            pcVar10 = 
+            pcVar9 = 
             "UPnP capable device discovered and no gateway set - using it. Finished Discovery.";
-            uVar9 = 0xae;
+            uVar8 = 0xae;
 LAB_143725d3f:
             bdLogMessage(BD_LOG_INFO,"info/","bdnet/upnp",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp"
-                         ,"bdUPnP::pump",uVar9,pcVar10);
+                         ,"bdUPnP::pump",uVar8,pcVar9);
             bdUPnPDevice::operator=(&this->m_device,&bStack_23d8);
             this->m_state = BD_UPNP_CONFIGURING_DEVICE;
           }
@@ -409,11 +409,11 @@ LAB_143725eb2:
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp"
                    ,"bdUPnP::pump",0x98,"Discovery timed out. Max retries reached. Stopping");
       this->m_state = BD_UPNP_FINISHED;
-      bVar7 = BD_FINISHED_DISCOVERY_ATTEMPTS_EXCEEDED;
+      result = BD_FINISHED_DISCOVERY_ATTEMPTS_EXCEEDED;
       goto LAB_143725979;
     }
-    pcVar10 = "UPnP failed to close discovery socket";
-    uVar9 = 0x9f;
+    pcVar9 = "UPnP failed to close discovery socket";
+    uVar8 = 0x9f;
     goto LAB_143725ef4;
   case BD_UPNP_DISCOVERED_DEVICE:
     cVar2 = (**(code **)((this->m_discoverySocket)._padding_ + 0x58))();
@@ -421,17 +421,17 @@ LAB_143725eb2:
       this->m_state = BD_UPNP_CONFIGURING_DEVICE;
       return;
     }
-    pcVar10 = "UPnP unable to close discovery socket";
-    uVar9 = 0xd9;
+    pcVar9 = "UPnP unable to close discovery socket";
+    uVar8 = 0xd9;
 LAB_143725ef4:
     bdLogMessage(BD_LOG_WARNING,"warn/","bdnet/upnp",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp"
-                 ,"bdUPnP::pump",uVar9,pcVar10);
-    bVar7 = BD_FAILED_TO_CLOSE_DISCOVERY_SOCKET;
+                 ,"bdUPnP::pump",uVar8,pcVar9);
+    result = BD_FAILED_TO_CLOSE_DISCOVERY_SOCKET;
 LAB_143725973:
     this->m_state = BD_UPNP_FAILED;
 LAB_143725979:
-    bdUPnPTelemetry::setResult(&this->m_telemetry,bVar7);
+    bdUPnPTelemetry::setResult(&this->m_telemetry,result);
     bdTelemetry::addUPnP(&this->m_telemetry);
     break;
   case BD_UPNP_CONFIGURING_DEVICE:
@@ -447,12 +447,12 @@ LAB_143725979:
       bdLogMessage(BD_LOG_WARNING,"warn/","bdnet/upnp",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp"
                    ,"bdUPnP::pump",0xeb,"UPnP failed to configure device");
-      bVar7 = BD_FAILED_TO_CONFIGURE_DEVICE;
+      result = BD_FAILED_TO_CONFIGURE_DEVICE;
       goto LAB_143725973;
     }
     this->m_state = BD_UPNP_FINISHED;
     bdUPnPTelemetry::setDevice(&this->m_telemetry,&this->m_device);
-    bVar7 = BD_FINISHED_WITH_DEVICE;
+    result = BD_FINISHED_WITH_DEVICE;
     goto LAB_143725979;
   default:
     bdUPnPDevice::pump(&this->m_device);
@@ -492,16 +492,17 @@ bool __thiscall bdUPnP::isRunning(bdUPnP *this)
 
 // 143726520  startShutdown  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdupnp/bdupnp.cpp:286)
 
-void __thiscall bdUPnP::startShutdown(bdUPnP *this,bdUPnPDeviceShutdownType param_1)
+void __thiscall bdUPnP::startShutdown(bdUPnP *this,bdUPnPDeviceShutdownType shutdownType)
 
 {
   if (this->m_state != BD_UPNP_UNINITIALISED) {
-    if (param_1 == BD_UPNP_DEVICE_SHUTDOWN_IMMEDIATE) {
+    if (shutdownType == BD_UPNP_DEVICE_SHUTDOWN_IMMEDIATE) {
       bdUPnPDevice::startShutdown(&this->m_device,BD_UPNP_DEVICE_SHUTDOWN_IMMEDIATE);
       cleanup(this);
       return;
     }
-    if ((param_1 == BD_UPNP_DEVICE_SHUTDOWN_ELEGANT) && (this->m_state != BD_UPNP_SHUTTING_DOWN)) {
+    if ((shutdownType == BD_UPNP_DEVICE_SHUTDOWN_ELEGANT) &&
+       (this->m_state != BD_UPNP_SHUTTING_DOWN)) {
       bdUPnPDevice::startShutdown(&this->m_device,BD_UPNP_DEVICE_SHUTDOWN_ELEGANT);
       this->m_shutdownRequested = true;
     }
@@ -559,7 +560,7 @@ bdUPnPState __thiscall bdUPnP::getState(bdUPnP *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdUPnP::getExternalAddr(bdUPnP *this,bdAddr *param_1)
+bool __thiscall bdUPnP::getExternalAddr(bdUPnP *this,bdAddr *externalAddr)
 
 {
   long64 lVar1;
@@ -579,43 +580,43 @@ bool __thiscall bdUPnP::getExternalAddr(bdUPnP *this,bdAddr *param_1)
   lVar1 = (pbVar8->m_address).inUn.m_sockaddrStorage.__ss_align;
   uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x10);
   uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x18);
-  *(undefined8 *)&(param_1->m_address).inUn = *(undefined8 *)&(pbVar8->m_address).inUn;
-  (param_1->m_address).inUn.m_sockaddrStorage.__ss_align = lVar1;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x18) = uVar3;
+  *(undefined8 *)&(externalAddr->m_address).inUn = *(undefined8 *)&(pbVar8->m_address).inUn;
+  (externalAddr->m_address).inUn.m_sockaddrStorage.__ss_align = lVar1;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x18) = uVar3;
   uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x28);
   uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x30);
   uVar4 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x38);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x20) =
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x20) =
        *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x20);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x28) = uVar2;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x30) = uVar3;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x38) = uVar4;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x28) = uVar2;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x30) = uVar3;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x38) = uVar4;
   uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x48);
   uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x50);
   uVar4 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x58);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x40) =
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x40) =
        *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x40);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x48) = uVar2;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x50) = uVar3;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x58) = uVar4;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x48) = uVar2;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x50) = uVar3;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x58) = uVar4;
   uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x68);
   uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x70);
   uVar4 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x78);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x60) =
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x60) =
        *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x60);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x68) = uVar2;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x70) = uVar3;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x78) = uVar4;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x68) = uVar2;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x70) = uVar3;
+  *(undefined8 *)((longlong)&(externalAddr->m_address).inUn + 0x78) = uVar4;
   uVar5 = (pbVar8->m_relayRoute).m_relayRoutingID;
   uVar6 = *(undefined4 *)&(pbVar8->m_relayRoute).field_0xc;
-  (param_1->m_relayRoute).m_relayID = (pbVar8->m_relayRoute).m_relayID;
-  (param_1->m_relayRoute).m_relayRoutingID = uVar5;
-  *(undefined4 *)&(param_1->m_relayRoute).field_0xc = uVar6;
+  (externalAddr->m_relayRoute).m_relayID = (pbVar8->m_relayRoute).m_relayID;
+  (externalAddr->m_relayRoute).m_relayRoutingID = uVar5;
+  *(undefined4 *)&(externalAddr->m_relayRoute).field_0xc = uVar6;
   uVar6 = *(undefined4 *)&pbVar8->field_0x94;
-  param_1->m_type = pbVar8->m_type;
-  *(undefined4 *)&param_1->field_0x94 = uVar6;
-  bVar7 = bdSockAddr::isValid(&param_1->m_address);
+  externalAddr->m_type = pbVar8->m_type;
+  *(undefined4 *)&externalAddr->field_0x94 = uVar6;
+  bVar7 = bdSockAddr::isValid(&externalAddr->m_address);
   return bVar7;
 }
 
@@ -711,7 +712,7 @@ bool __thiscall bdUPnP::startDiscovery(bdUPnP *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdUPnP::checkForDiscoveredDevices(bdUPnP *this,bdUPnPDevice *param_1)
+bool __thiscall bdUPnP::checkForDiscoveredDevices(bdUPnP *this,bdUPnPDevice *discoveredDevice)
 
 {
   bool bVar1;
@@ -727,7 +728,7 @@ bool __thiscall bdUPnP::checkForDiscoveredDevices(bdUPnP *this,bdUPnPDevice *par
   if (uVar2 - 1 < 0x400) {
     this->m_bytesReceived = uVar2;
     this->m_readBuffer[uVar2] = '\0';
-    bVar1 = handleDiscoveryResponse(this,param_1);
+    bVar1 = handleDiscoveryResponse(this,discoveredDevice);
   }
   else {
     bVar1 = false;
@@ -744,23 +745,23 @@ bool __thiscall bdUPnP::checkForDiscoveredDevices(bdUPnP *this,bdUPnPDevice *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdUPnP::handleDiscoveryResponse(bdUPnP *this,bdUPnPDevice *param_1)
+bool __thiscall bdUPnP::handleDiscoveryResponse(bdUPnP *this,bdUPnPDevice *discoveredDevice)
 
 {
   char cVar1;
   byte bVar2;
-  ushort uVar3;
-  bdArray<bdSockAddr> *pbVar4;
-  bool bVar5;
-  bool bVar6;
+  ushort port;
+  bdArray<bdSockAddr> *localAddrs;
+  bool bVar3;
+  bool bVar4;
+  char *pcVar5;
+  char *fetchLocation;
+  bdAddr *pbVar6;
   char *pcVar7;
-  char *pcVar8;
-  bdAddr *pbVar9;
-  char *pcVar10;
-  int iVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  ulonglong uVar14;
+  int iVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  ulonglong uVar11;
   undefined1 auStackY_2a8 [32];
   bdUPnPConfig local_260;
   <unnamed_type_inUn> local_1a8;
@@ -773,60 +774,60 @@ bool __thiscall bdUPnP::handleDiscoveryResponse(bdUPnP *this,bdUPnPDevice *param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  local_68 = param_1;
+  local_68 = discoveredDevice;
   bdAddr::bdAddr((bdAddr *)&local_1a8.m_sockaddrStorage);
-  pcVar10 = this->m_readBuffer;
-  pcVar7 = strstr(pcVar10,"http://");
-  if (pcVar7 == (char *)0x0) {
-    pcVar10 = "no http:// token found in discovery response";
-    uVar13 = 0x219;
+  pcVar7 = this->m_readBuffer;
+  pcVar5 = strstr(pcVar7,"http://");
+  if (pcVar5 == (char *)0x0) {
+    pcVar7 = "no http:// token found in discovery response";
+    uVar10 = 0x219;
   }
   else {
-    pcVar7 = pcVar7 + 7;
-    pcVar8 = strstr(pcVar7,"/");
-    if (pcVar8 == (char *)0x0) {
-      pcVar10 = "No fetch path found after URL";
-      uVar13 = 0x214;
+    pcVar5 = pcVar5 + 7;
+    fetchLocation = strstr(pcVar5,"/");
+    if (fetchLocation == (char *)0x0) {
+      pcVar7 = "No fetch path found after URL";
+      uVar10 = 0x214;
     }
     else {
-      iVar11 = (int)pcVar8 - (int)pcVar7;
-      if (0x14 < iVar11 - 1U) {
+      iVar8 = (int)fetchLocation - (int)pcVar5;
+      if (0x14 < iVar8 - 1U) {
         return false;
       }
-      bdStrlcpy(local_60,pcVar7,(ulonglong)(iVar11 + 1));
-      pbVar9 = bdAddr::bdAddr(&local_108,local_60);
-      local_1a8._0_8_ = *(undefined8 *)&(pbVar9->m_address).inUn;
-      local_1a8.m_sockaddrStorage.__ss_align = (pbVar9->m_address).inUn.m_sockaddrStorage.__ss_align
+      bdStrlcpy(local_60,pcVar5,(ulonglong)(iVar8 + 1));
+      pbVar6 = bdAddr::bdAddr(&local_108,local_60);
+      local_1a8._0_8_ = *(undefined8 *)&(pbVar6->m_address).inUn;
+      local_1a8.m_sockaddrStorage.__ss_align = (pbVar6->m_address).inUn.m_sockaddrStorage.__ss_align
       ;
-      local_1a8._16_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x10);
-      local_1a8._24_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x18);
-      local_1a8._32_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x20);
-      local_1a8._40_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x28);
-      local_1a8._48_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x30);
-      local_1a8._56_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x38);
-      local_1a8._64_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x40);
-      local_1a8._72_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x48);
-      local_1a8._80_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x50);
-      local_1a8._88_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x58);
-      local_1a8._96_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x60);
-      local_1a8._104_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x68);
-      local_1a8._112_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x70);
-      local_1a8._120_8_ = *(undefined8 *)((longlong)&(pbVar9->m_address).inUn + 0x78);
-      local_128 = (pbVar9->m_relayRoute).m_relayID;
-      uStack_120 = *(undefined8 *)&(pbVar9->m_relayRoute).m_relayRoutingID;
-      local_118 = *(undefined8 *)&pbVar9->m_type;
-      pcVar7 = strchr(pcVar7,0xd);
-      if (pcVar7 != (char *)0x0) {
+      local_1a8._16_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x10);
+      local_1a8._24_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x18);
+      local_1a8._32_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x20);
+      local_1a8._40_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x28);
+      local_1a8._48_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x30);
+      local_1a8._56_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x38);
+      local_1a8._64_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x40);
+      local_1a8._72_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x48);
+      local_1a8._80_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x50);
+      local_1a8._88_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x58);
+      local_1a8._96_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x60);
+      local_1a8._104_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x68);
+      local_1a8._112_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x70);
+      local_1a8._120_8_ = *(undefined8 *)((longlong)&(pbVar6->m_address).inUn + 0x78);
+      local_128 = (pbVar6->m_relayRoute).m_relayID;
+      uStack_120 = *(undefined8 *)&(pbVar6->m_relayRoute).m_relayRoutingID;
+      local_118 = *(undefined8 *)&pbVar6->m_type;
+      pcVar5 = strchr(pcVar5,0xd);
+      if (pcVar5 != (char *)0x0) {
         bdAddr::toString((bdAddr *)&local_1a8.m_sockaddrStorage,local_60,0x16);
         bdLogMessage(BD_LOG_INFO,"info/","bdnet/upnp",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp"
                      ,"bdUPnP::handleDiscoveryResponse",0x1af,"Discovered Device at address %s");
-        uVar3 = this->m_gamePort;
-        pbVar9 = bdAddr::bdAddr(&local_108,(bdAddr *)&local_1a8.m_sockaddrStorage);
+        port = this->m_gamePort;
+        pbVar6 = bdAddr::bdAddr(&local_108,(bdAddr *)&local_1a8.m_sockaddrStorage);
         local_260.m_runMode = (this->m_config).m_runMode;
         local_260.m_discoveryTimeout = (this->m_config).m_discoveryTimeout;
         local_260.m_responseTimeout = (this->m_config).m_responseTimeout;
-        pbVar4 = this->m_localAddrs;
+        localAddrs = this->m_localAddrs;
         local_260.m_portSelectionMode = (this->m_config).m_portSelectionMode;
         local_260.m_discoveryRetries = (this->m_config).m_discoveryRetries;
         local_260.m_portPoolSize = (this->m_config).m_portPoolSize;
@@ -835,59 +836,58 @@ bool __thiscall bdUPnP::handleDiscoveryResponse(bdUPnP *this,bdUPnPDevice *param
         local_260.m_connectTimeout = (this->m_config).m_connectTimeout;
         bdSockAddr::bdSockAddr(&local_260.m_gatewayAddr,&(this->m_config).m_gatewayAddr);
         local_260.m_onlyUseGateway = (this->m_config).m_onlyUseGateway;
-        bVar6 = bdUPnPDevice::init(local_68,&local_260,pbVar4,pbVar9,pcVar8,
-                                   (int)pcVar7 - (int)pcVar8,uVar3);
-        bVar5 = false;
-        uVar14 = 0;
+        bVar4 = bdUPnPDevice::init(local_68,&local_260,localAddrs,pbVar6,fetchLocation,
+                                   (int)pcVar5 - (int)fetchLocation,port);
+        bVar3 = false;
+        uVar11 = 0;
         local_68 = (bdUPnPDevice *)0x5245565245530a;
         do {
-          pcVar7 = (char *)0x0;
-          if (pcVar10 == (char *)0x0) break;
-          pcVar10 = strstr(pcVar10,"\n");
-          if (pcVar10 != (char *)0x0) {
-            bVar5 = true;
-            uVar12 = uVar14;
+          pcVar5 = (char *)0x0;
+          if (pcVar7 == (char *)0x0) break;
+          pcVar7 = strstr(pcVar7,"\n");
+          if (pcVar7 != (char *)0x0) {
+            bVar3 = true;
+            uVar9 = uVar11;
             do {
-              cVar1 = (local_60 + (uVar12 - 8))[(longlong)pcVar10 - (longlong)&local_68];
-              if ((cVar1 == '\0') || (iVar11 = toupper((int)cVar1), iVar11 != local_60[uVar12 - 8]))
-              {
-                bVar5 = false;
+              cVar1 = (local_60 + (uVar9 - 8))[(longlong)pcVar7 - (longlong)&local_68];
+              if ((cVar1 == '\0') || (iVar8 = toupper((int)cVar1), iVar8 != local_60[uVar9 - 8])) {
+                bVar3 = false;
                 break;
               }
-              uVar12 = uVar12 + 1;
-            } while (uVar12 < 7);
-            pcVar10 = pcVar10 + 1;
+              uVar9 = uVar9 + 1;
+            } while (uVar9 < 7);
+            pcVar7 = pcVar7 + 1;
           }
-          pcVar7 = pcVar10;
-        } while (!bVar5);
+          pcVar5 = pcVar7;
+        } while (!bVar3);
         memset(&local_108,0,0x80);
-        if (bVar5) {
-          pbVar9 = &local_108;
+        if (bVar3) {
+          pbVar6 = &local_108;
           do {
-            bVar2 = *(byte *)((longlong)pbVar9 + ((longlong)pcVar7 - (longlong)&local_108));
+            bVar2 = *(byte *)((longlong)pbVar6 + ((longlong)pcVar5 - (longlong)&local_108));
             if ((bVar2 < 0xe) && ((0x2401U >> (bVar2 & 0x1f) & 1) != 0)) break;
-            *(byte *)&(pbVar9->m_address).inUn = bVar2;
-            uVar13 = (int)uVar14 + 1;
-            uVar14 = (ulonglong)uVar13;
-            pbVar9 = (bdAddr *)((longlong)&(pbVar9->m_address).inUn + 1);
-          } while (uVar13 < 0x7f);
-          if (0x7f < uVar14) {
+            *(byte *)&(pbVar6->m_address).inUn = bVar2;
+            uVar10 = (int)uVar11 + 1;
+            uVar11 = (ulonglong)uVar10;
+            pbVar6 = (bdAddr *)((longlong)&(pbVar6->m_address).inUn + 1);
+          } while (uVar10 < 0x7f);
+          if (0x7f < uVar11) {
                     /* WARNING: Subroutine does not return */
             __report_rangecheckfailure();
           }
-          *(undefined1 *)((longlong)&local_108.m_address.inUn + uVar14) = 0;
+          *(undefined1 *)((longlong)&local_108.m_address.inUn + uVar11) = 0;
         }
         bdUPnPTelemetry::addDiscoveredDevice
                   (&this->m_telemetry,(bdAddr *)&local_1a8.m_sockaddrStorage,(char *)&local_108);
-        return bVar6;
+        return bVar4;
       }
-      pcVar10 = "No carriage return after fetch location";
-      uVar13 = 0x20e;
+      pcVar7 = "No carriage return after fetch location";
+      uVar10 = 0x20e;
     }
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdnet/upnp",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdupnp\\bdupnp.cpp",
-               "bdUPnP::extractDeviceInfo",uVar13,pcVar10);
+               "bdUPnP::extractDeviceInfo",uVar10,pcVar7);
   return false;
 }
 
@@ -897,7 +897,8 @@ bool __thiscall bdUPnP::handleDiscoveryResponse(bdUPnP *this,bdUPnPDevice *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdUPnP::extractDeviceInfo(bdUPnP *this,bdAddr *param_1,char **param_2,uint *param_3)
+bool __thiscall
+bdUPnP::extractDeviceInfo(bdUPnP *this,bdAddr *deviceAddr,char **fetchLoc,uint *fetchLen)
 
 {
   long64 lVar1;
@@ -939,46 +940,46 @@ bool __thiscall bdUPnP::extractDeviceInfo(bdUPnP *this,bdAddr *param_1,char **pa
     lVar1 = (pbVar8->m_address).inUn.m_sockaddrStorage.__ss_align;
     uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x10);
     uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x18);
-    *(undefined8 *)&(param_1->m_address).inUn = *(undefined8 *)&(pbVar8->m_address).inUn;
-    (param_1->m_address).inUn.m_sockaddrStorage.__ss_align = lVar1;
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x10) = uVar2;
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x18) = uVar3;
+    *(undefined8 *)&(deviceAddr->m_address).inUn = *(undefined8 *)&(pbVar8->m_address).inUn;
+    (deviceAddr->m_address).inUn.m_sockaddrStorage.__ss_align = lVar1;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x10) = uVar2;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x18) = uVar3;
     uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x28);
     uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x30);
     uVar4 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x38);
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x20) =
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x20) =
          *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x20);
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x28) = uVar2;
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x30) = uVar3;
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x38) = uVar4;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x28) = uVar2;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x30) = uVar3;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x38) = uVar4;
     uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x48);
     uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x50);
     uVar4 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x58);
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x40) =
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x40) =
          *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x40);
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x48) = uVar2;
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x50) = uVar3;
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x58) = uVar4;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x48) = uVar2;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x50) = uVar3;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x58) = uVar4;
     uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x68);
     uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x70);
     uVar4 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x78);
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x60) =
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x60) =
          *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x60);
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x68) = uVar2;
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x70) = uVar3;
-    *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x78) = uVar4;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x68) = uVar2;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x70) = uVar3;
+    *(undefined8 *)((longlong)&(deviceAddr->m_address).inUn + 0x78) = uVar4;
     uVar10 = (pbVar8->m_relayRoute).m_relayRoutingID;
     uVar5 = *(undefined4 *)&(pbVar8->m_relayRoute).field_0xc;
-    (param_1->m_relayRoute).m_relayID = (pbVar8->m_relayRoute).m_relayID;
-    (param_1->m_relayRoute).m_relayRoutingID = uVar10;
-    *(undefined4 *)&(param_1->m_relayRoute).field_0xc = uVar5;
+    (deviceAddr->m_relayRoute).m_relayID = (pbVar8->m_relayRoute).m_relayID;
+    (deviceAddr->m_relayRoute).m_relayRoutingID = uVar10;
+    *(undefined4 *)&(deviceAddr->m_relayRoute).field_0xc = uVar5;
     uVar5 = *(undefined4 *)&pbVar8->field_0x94;
-    param_1->m_type = pbVar8->m_type;
-    *(undefined4 *)&param_1->field_0x94 = uVar5;
+    deviceAddr->m_type = pbVar8->m_type;
+    *(undefined4 *)&deviceAddr->field_0x94 = uVar5;
     pcVar6 = strchr(pcVar6,0xd);
     if (pcVar6 != (char *)0x0) {
-      *param_2 = pcVar7;
-      *param_3 = (int)pcVar6 - (int)pcVar7;
+      *fetchLoc = pcVar7;
+      *fetchLen = (int)pcVar6 - (int)pcVar7;
       return true;
     }
     pcVar6 = "No carriage return after fetch location";
@@ -993,10 +994,10 @@ bool __thiscall bdUPnP::extractDeviceInfo(bdUPnP *this,bdAddr *param_1,char **pa
 
 // 143726300  sendTelemetry  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdupnp/bdupnp.cpp:544)
 
-void __thiscall bdUPnP::sendTelemetry(bdUPnP *this,bdUPnPTelemetryResultType param_1)
+void __thiscall bdUPnP::sendTelemetry(bdUPnP *this,bdUPnPTelemetryResultType result)
 
 {
-  bdUPnPTelemetry::setResult(&this->m_telemetry,param_1);
+  bdUPnPTelemetry::setResult(&this->m_telemetry,result);
   bdTelemetry::addUPnP(&this->m_telemetry);
   return;
 }
@@ -1004,7 +1005,7 @@ void __thiscall bdUPnP::sendTelemetry(bdUPnP *this,bdUPnPTelemetryResultType par
 
 // 143723540  operator=  (line unknown)
 
-bdUPnPDevice * __thiscall bdUPnPDevice::operator=(bdUPnPDevice *this,bdUPnPDevice *param_1)
+bdUPnPDevice * __thiscall bdUPnPDevice::operator=(bdUPnPDevice *this,bdUPnPDevice *__that)
 
 {
   undefined8 uVar1;
@@ -1024,175 +1025,175 @@ bdUPnPDevice * __thiscall bdUPnPDevice::operator=(bdUPnPDevice *this,bdUPnPDevic
   longlong lVar15;
   longlong lVar16;
   
-  this->m_state = param_1->m_state;
+  this->m_state = __that->m_state;
   lVar16 = 0x400;
-  this->m_shutdownRequested = param_1->m_shutdownRequested;
-  this->m_shutdownType = param_1->m_shutdownType;
-  this->m_portStatus = param_1->m_portStatus;
-  lVar2 = (param_1->m_deviceAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x18);
+  this->m_shutdownRequested = __that->m_shutdownRequested;
+  this->m_shutdownType = __that->m_shutdownType;
+  this->m_portStatus = __that->m_portStatus;
+  lVar2 = (__that->m_deviceAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x18);
   *(undefined8 *)&(this->m_deviceAddr).m_address.inUn =
-       *(undefined8 *)&(param_1->m_deviceAddr).m_address.inUn;
+       *(undefined8 *)&(__that->m_deviceAddr).m_address.inUn;
   (this->m_deviceAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar2;
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x10) = uVar1;
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x38);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x20);
+       *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x28) = uVar1;
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x38) = uVar4;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x58);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x40);
+       *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x48) = uVar1;
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x58) = uVar4;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x78);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_deviceAddr).m_address.inUn + 0x60);
+       *(undefined8 *)((longlong)&(__that->m_deviceAddr).m_address.inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x68) = uVar1;
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_deviceAddr).m_address.inUn + 0x78) = uVar4;
-  uVar5 = (param_1->m_deviceAddr).m_relayRoute.m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_1->m_deviceAddr).m_relayRoute.field_0xc;
-  (this->m_deviceAddr).m_relayRoute.m_relayID = (param_1->m_deviceAddr).m_relayRoute.m_relayID;
+  uVar5 = (__that->m_deviceAddr).m_relayRoute.m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(__that->m_deviceAddr).m_relayRoute.field_0xc;
+  (this->m_deviceAddr).m_relayRoute.m_relayID = (__that->m_deviceAddr).m_relayRoute.m_relayID;
   (this->m_deviceAddr).m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this->m_deviceAddr).m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&(param_1->m_deviceAddr).field_0x94;
-  (this->m_deviceAddr).m_type = (param_1->m_deviceAddr).m_type;
+  uVar6 = *(undefined4 *)&(__that->m_deviceAddr).field_0x94;
+  (this->m_deviceAddr).m_type = (__that->m_deviceAddr).m_type;
   *(undefined4 *)&(this->m_deviceAddr).field_0x94 = uVar6;
-  this->m_localAddrs = param_1->m_localAddrs;
-  lVar2 = (param_1->m_localConnectedAddr).inUn.m_sockaddrStorage.__ss_align;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x18);
+  this->m_localAddrs = __that->m_localAddrs;
+  lVar2 = (__that->m_localConnectedAddr).inUn.m_sockaddrStorage.__ss_align;
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x18);
   *(undefined8 *)&(this->m_localConnectedAddr).inUn =
-       *(undefined8 *)&(param_1->m_localConnectedAddr).inUn;
+       *(undefined8 *)&(__that->m_localConnectedAddr).inUn;
   (this->m_localConnectedAddr).inUn.m_sockaddrStorage.__ss_align = lVar2;
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x10) = uVar1;
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x38);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x20);
+       *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x28) = uVar1;
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x38) = uVar4;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x58);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x40);
+       *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x48) = uVar1;
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x58) = uVar4;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x78);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_localConnectedAddr).inUn + 0x60);
+       *(undefined8 *)((longlong)&(__that->m_localConnectedAddr).inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x68) = uVar1;
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_localConnectedAddr).inUn + 0x78) = uVar4;
-  (this->m_streamSocket).m_handle = (param_1->m_streamSocket).m_handle;
-  this->m_isIp = param_1->m_isIp;
-  fVar7 = (param_1->m_config).m_responseTimeout;
-  fVar8 = (param_1->m_config).m_connectTimeout;
-  bVar9 = (param_1->m_config).m_runMode;
-  (this->m_config).m_discoveryTimeout = (param_1->m_config).m_discoveryTimeout;
+  (this->m_streamSocket).m_handle = (__that->m_streamSocket).m_handle;
+  this->m_isIp = __that->m_isIp;
+  fVar7 = (__that->m_config).m_responseTimeout;
+  fVar8 = (__that->m_config).m_connectTimeout;
+  bVar9 = (__that->m_config).m_runMode;
+  (this->m_config).m_discoveryTimeout = (__that->m_config).m_discoveryTimeout;
   (this->m_config).m_responseTimeout = fVar7;
   (this->m_config).m_connectTimeout = fVar8;
   (this->m_config).m_runMode = bVar9;
-  uVar5 = (param_1->m_config).m_mappingRetries;
-  bVar10 = (param_1->m_config).m_portSelectionMode;
-  uVar11 = (param_1->m_config).m_portPoolSize;
-  (this->m_config).m_discoveryRetries = (param_1->m_config).m_discoveryRetries;
+  uVar5 = (__that->m_config).m_mappingRetries;
+  bVar10 = (__that->m_config).m_portSelectionMode;
+  uVar11 = (__that->m_config).m_portPoolSize;
+  (this->m_config).m_discoveryRetries = (__that->m_config).m_discoveryRetries;
   (this->m_config).m_mappingRetries = uVar5;
   (this->m_config).m_portSelectionMode = bVar10;
   (this->m_config).m_portPoolSize = uVar11;
-  uVar12 = *(undefined7 *)&(param_1->m_config).field_0x21;
-  uVar1 = *(undefined8 *)&(param_1->m_config).m_gatewayAddr.inUn;
-  (this->m_config).m_disabled = (param_1->m_config).m_disabled;
+  uVar12 = *(undefined7 *)&(__that->m_config).field_0x21;
+  uVar1 = *(undefined8 *)&(__that->m_config).m_gatewayAddr.inUn;
+  (this->m_config).m_disabled = (__that->m_config).m_disabled;
   *(undefined7 *)&(this->m_config).field_0x21 = uVar12;
   *(undefined8 *)&(this->m_config).m_gatewayAddr.inUn = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x10);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x10);
   (this->m_config).m_gatewayAddr.inUn.m_sockaddrStorage.__ss_align =
-       (param_1->m_config).m_gatewayAddr.inUn.m_sockaddrStorage.__ss_align;
+       (__that->m_config).m_gatewayAddr.inUn.m_sockaddrStorage.__ss_align;
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x10) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x20);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x18) =
-       *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x18);
+       *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x18);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x20) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x30);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x30);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x28) =
-       *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x28);
+       *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x28);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x30) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x40);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x38) =
-       *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x38);
+       *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x40) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x50);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x50);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x48) =
-       *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x48);
+       *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x48);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x50) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x60);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x58) =
-       *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x58);
+       *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x60) = uVar1;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x70);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x70);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x68) =
-       *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x68);
+       *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x68);
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x70) = uVar1;
-  bVar13 = (param_1->m_config).m_onlyUseGateway;
-  uVar12 = *(undefined7 *)&(param_1->m_config).field_0xa9;
+  bVar13 = (__that->m_config).m_onlyUseGateway;
+  uVar12 = *(undefined7 *)&(__that->m_config).field_0xa9;
   *(undefined8 *)((longlong)&(this->m_config).m_gatewayAddr.inUn + 0x78) =
-       *(undefined8 *)((longlong)&(param_1->m_config).m_gatewayAddr.inUn + 0x78);
+       *(undefined8 *)((longlong)&(__that->m_config).m_gatewayAddr.inUn + 0x78);
   (this->m_config).m_onlyUseGateway = bVar13;
   *(undefined7 *)&(this->m_config).field_0xa9 = uVar12;
-  this->m_gamePort = param_1->m_gamePort;
-  this->m_externalPort = param_1->m_externalPort;
-  lVar2 = (param_1->m_externalDeviceAddr).inUn.m_sockaddrStorage.__ss_align;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x18);
+  this->m_gamePort = __that->m_gamePort;
+  this->m_externalPort = __that->m_externalPort;
+  lVar2 = (__that->m_externalDeviceAddr).inUn.m_sockaddrStorage.__ss_align;
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x18);
   *(undefined8 *)&(this->m_externalDeviceAddr).inUn =
-       *(undefined8 *)&(param_1->m_externalDeviceAddr).inUn;
+       *(undefined8 *)&(__that->m_externalDeviceAddr).inUn;
   (this->m_externalDeviceAddr).inUn.m_sockaddrStorage.__ss_align = lVar2;
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x10) = uVar1;
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x38);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x20);
+       *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x28) = uVar1;
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x38) = uVar4;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x58);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x40);
+       *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x48) = uVar1;
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x58) = uVar4;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x78);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_externalDeviceAddr).inUn + 0x60);
+       *(undefined8 *)((longlong)&(__that->m_externalDeviceAddr).inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x68) = uVar1;
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_externalDeviceAddr).inUn + 0x78) = uVar4;
   pcVar14 = this->m_requestBuffer;
-  lVar15 = (longlong)param_1 - (longlong)this;
+  lVar15 = (longlong)__that - (longlong)this;
   do {
     *pcVar14 = pcVar14[lVar15];
     pcVar14[1] = pcVar14[lVar15 + 1];
@@ -1200,7 +1201,7 @@ bdUPnPDevice * __thiscall bdUPnPDevice::operator=(bdUPnPDevice *this,bdUPnPDevic
     lVar16 = lVar16 + -1;
   } while (lVar16 != 0);
   lVar16 = 0x800;
-  this->m_requestSize = param_1->m_requestSize;
+  this->m_requestSize = __that->m_requestSize;
   pcVar14 = this->m_readBuffer;
   do {
     *pcVar14 = pcVar14[lVar15];
@@ -1209,266 +1210,266 @@ bdUPnPDevice * __thiscall bdUPnPDevice::operator=(bdUPnPDevice *this,bdUPnPDevic
     pcVar14 = pcVar14 + 3;
     lVar16 = lVar16 + -1;
   } while (lVar16 != 0);
-  this->m_bytesReceived = param_1->m_bytesReceived;
-  this->m_fetchLocation[0] = param_1->m_fetchLocation[0];
-  this->m_fetchLocation[1] = param_1->m_fetchLocation[1];
-  this->m_fetchLocation[2] = param_1->m_fetchLocation[2];
-  this->m_fetchLocation[3] = param_1->m_fetchLocation[3];
-  this->m_fetchLocation[4] = param_1->m_fetchLocation[4];
-  this->m_fetchLocation[5] = param_1->m_fetchLocation[5];
-  this->m_fetchLocation[6] = param_1->m_fetchLocation[6];
-  this->m_fetchLocation[7] = param_1->m_fetchLocation[7];
-  this->m_fetchLocation[8] = param_1->m_fetchLocation[8];
-  this->m_fetchLocation[9] = param_1->m_fetchLocation[9];
-  this->m_fetchLocation[10] = param_1->m_fetchLocation[10];
-  this->m_fetchLocation[0xb] = param_1->m_fetchLocation[0xb];
-  this->m_fetchLocation[0xc] = param_1->m_fetchLocation[0xc];
-  this->m_fetchLocation[0xd] = param_1->m_fetchLocation[0xd];
-  this->m_fetchLocation[0xe] = param_1->m_fetchLocation[0xe];
-  this->m_fetchLocation[0xf] = param_1->m_fetchLocation[0xf];
-  this->m_fetchLocation[0x10] = param_1->m_fetchLocation[0x10];
-  this->m_fetchLocation[0x11] = param_1->m_fetchLocation[0x11];
-  this->m_fetchLocation[0x12] = param_1->m_fetchLocation[0x12];
-  this->m_fetchLocation[0x13] = param_1->m_fetchLocation[0x13];
-  this->m_fetchLocation[0x14] = param_1->m_fetchLocation[0x14];
-  this->m_fetchLocation[0x15] = param_1->m_fetchLocation[0x15];
-  this->m_fetchLocation[0x16] = param_1->m_fetchLocation[0x16];
-  this->m_fetchLocation[0x17] = param_1->m_fetchLocation[0x17];
-  this->m_fetchLocation[0x18] = param_1->m_fetchLocation[0x18];
-  this->m_fetchLocation[0x19] = param_1->m_fetchLocation[0x19];
-  this->m_fetchLocation[0x1a] = param_1->m_fetchLocation[0x1a];
-  this->m_fetchLocation[0x1b] = param_1->m_fetchLocation[0x1b];
-  this->m_fetchLocation[0x1c] = param_1->m_fetchLocation[0x1c];
-  this->m_fetchLocation[0x1d] = param_1->m_fetchLocation[0x1d];
-  this->m_fetchLocation[0x1e] = param_1->m_fetchLocation[0x1e];
-  this->m_fetchLocation[0x1f] = param_1->m_fetchLocation[0x1f];
-  this->m_fetchLocation[0x20] = param_1->m_fetchLocation[0x20];
-  this->m_fetchLocation[0x21] = param_1->m_fetchLocation[0x21];
-  this->m_fetchLocation[0x22] = param_1->m_fetchLocation[0x22];
-  this->m_fetchLocation[0x23] = param_1->m_fetchLocation[0x23];
-  this->m_fetchLocation[0x24] = param_1->m_fetchLocation[0x24];
-  this->m_fetchLocation[0x25] = param_1->m_fetchLocation[0x25];
-  this->m_fetchLocation[0x26] = param_1->m_fetchLocation[0x26];
-  this->m_fetchLocation[0x27] = param_1->m_fetchLocation[0x27];
-  this->m_fetchLocation[0x28] = param_1->m_fetchLocation[0x28];
-  this->m_fetchLocation[0x29] = param_1->m_fetchLocation[0x29];
-  this->m_fetchLocation[0x2a] = param_1->m_fetchLocation[0x2a];
-  this->m_fetchLocation[0x2b] = param_1->m_fetchLocation[0x2b];
-  this->m_fetchLocation[0x2c] = param_1->m_fetchLocation[0x2c];
-  this->m_fetchLocation[0x2d] = param_1->m_fetchLocation[0x2d];
-  this->m_fetchLocation[0x2e] = param_1->m_fetchLocation[0x2e];
-  this->m_fetchLocation[0x2f] = param_1->m_fetchLocation[0x2f];
-  this->m_fetchLocation[0x30] = param_1->m_fetchLocation[0x30];
-  this->m_fetchLocation[0x31] = param_1->m_fetchLocation[0x31];
-  this->m_fetchLocation[0x32] = param_1->m_fetchLocation[0x32];
-  this->m_fetchLocation[0x33] = param_1->m_fetchLocation[0x33];
-  this->m_fetchLocation[0x34] = param_1->m_fetchLocation[0x34];
-  this->m_fetchLocation[0x35] = param_1->m_fetchLocation[0x35];
-  this->m_fetchLocation[0x36] = param_1->m_fetchLocation[0x36];
-  this->m_fetchLocation[0x37] = param_1->m_fetchLocation[0x37];
-  this->m_fetchLocation[0x38] = param_1->m_fetchLocation[0x38];
-  this->m_fetchLocation[0x39] = param_1->m_fetchLocation[0x39];
-  this->m_fetchLocation[0x3a] = param_1->m_fetchLocation[0x3a];
-  this->m_fetchLocation[0x3b] = param_1->m_fetchLocation[0x3b];
-  this->m_fetchLocation[0x3c] = param_1->m_fetchLocation[0x3c];
-  this->m_fetchLocation[0x3d] = param_1->m_fetchLocation[0x3d];
-  this->m_fetchLocation[0x3e] = param_1->m_fetchLocation[0x3e];
-  this->m_fetchLocation[0x3f] = param_1->m_fetchLocation[0x3f];
-  this->m_controlURL[0] = param_1->m_controlURL[0];
-  this->m_controlURL[1] = param_1->m_controlURL[1];
-  this->m_controlURL[2] = param_1->m_controlURL[2];
-  this->m_controlURL[3] = param_1->m_controlURL[3];
-  this->m_controlURL[4] = param_1->m_controlURL[4];
-  this->m_controlURL[5] = param_1->m_controlURL[5];
-  this->m_controlURL[6] = param_1->m_controlURL[6];
-  this->m_controlURL[7] = param_1->m_controlURL[7];
-  this->m_controlURL[8] = param_1->m_controlURL[8];
-  this->m_controlURL[9] = param_1->m_controlURL[9];
-  this->m_controlURL[10] = param_1->m_controlURL[10];
-  this->m_controlURL[0xb] = param_1->m_controlURL[0xb];
-  this->m_controlURL[0xc] = param_1->m_controlURL[0xc];
-  this->m_controlURL[0xd] = param_1->m_controlURL[0xd];
-  this->m_controlURL[0xe] = param_1->m_controlURL[0xe];
-  this->m_controlURL[0xf] = param_1->m_controlURL[0xf];
-  this->m_controlURL[0x10] = param_1->m_controlURL[0x10];
-  this->m_controlURL[0x11] = param_1->m_controlURL[0x11];
-  this->m_controlURL[0x12] = param_1->m_controlURL[0x12];
-  this->m_controlURL[0x13] = param_1->m_controlURL[0x13];
-  this->m_controlURL[0x14] = param_1->m_controlURL[0x14];
-  this->m_controlURL[0x15] = param_1->m_controlURL[0x15];
-  this->m_controlURL[0x16] = param_1->m_controlURL[0x16];
-  this->m_controlURL[0x17] = param_1->m_controlURL[0x17];
-  this->m_controlURL[0x18] = param_1->m_controlURL[0x18];
-  this->m_controlURL[0x19] = param_1->m_controlURL[0x19];
-  this->m_controlURL[0x1a] = param_1->m_controlURL[0x1a];
-  this->m_controlURL[0x1b] = param_1->m_controlURL[0x1b];
-  this->m_controlURL[0x1c] = param_1->m_controlURL[0x1c];
-  this->m_controlURL[0x1d] = param_1->m_controlURL[0x1d];
-  this->m_controlURL[0x1e] = param_1->m_controlURL[0x1e];
-  this->m_controlURL[0x1f] = param_1->m_controlURL[0x1f];
-  this->m_controlURL[0x20] = param_1->m_controlURL[0x20];
-  this->m_controlURL[0x21] = param_1->m_controlURL[0x21];
-  this->m_controlURL[0x22] = param_1->m_controlURL[0x22];
-  this->m_controlURL[0x23] = param_1->m_controlURL[0x23];
-  this->m_controlURL[0x24] = param_1->m_controlURL[0x24];
-  this->m_controlURL[0x25] = param_1->m_controlURL[0x25];
-  this->m_controlURL[0x26] = param_1->m_controlURL[0x26];
-  this->m_controlURL[0x27] = param_1->m_controlURL[0x27];
-  this->m_controlURL[0x28] = param_1->m_controlURL[0x28];
-  this->m_controlURL[0x29] = param_1->m_controlURL[0x29];
-  this->m_controlURL[0x2a] = param_1->m_controlURL[0x2a];
-  this->m_controlURL[0x2b] = param_1->m_controlURL[0x2b];
-  this->m_controlURL[0x2c] = param_1->m_controlURL[0x2c];
-  this->m_controlURL[0x2d] = param_1->m_controlURL[0x2d];
-  this->m_controlURL[0x2e] = param_1->m_controlURL[0x2e];
-  this->m_controlURL[0x2f] = param_1->m_controlURL[0x2f];
-  this->m_controlURL[0x30] = param_1->m_controlURL[0x30];
-  this->m_controlURL[0x31] = param_1->m_controlURL[0x31];
-  this->m_controlURL[0x32] = param_1->m_controlURL[0x32];
-  this->m_controlURL[0x33] = param_1->m_controlURL[0x33];
-  this->m_controlURL[0x34] = param_1->m_controlURL[0x34];
-  this->m_controlURL[0x35] = param_1->m_controlURL[0x35];
-  this->m_controlURL[0x36] = param_1->m_controlURL[0x36];
-  this->m_controlURL[0x37] = param_1->m_controlURL[0x37];
-  this->m_controlURL[0x38] = param_1->m_controlURL[0x38];
-  this->m_controlURL[0x39] = param_1->m_controlURL[0x39];
-  this->m_controlURL[0x3a] = param_1->m_controlURL[0x3a];
-  this->m_controlURL[0x3b] = param_1->m_controlURL[0x3b];
-  this->m_controlURL[0x3c] = param_1->m_controlURL[0x3c];
-  this->m_controlURL[0x3d] = param_1->m_controlURL[0x3d];
-  this->m_controlURL[0x3e] = param_1->m_controlURL[0x3e];
-  this->m_controlURL[0x3f] = param_1->m_controlURL[0x3f];
-  this->m_controlURL[0x40] = param_1->m_controlURL[0x40];
-  this->m_controlURL[0x41] = param_1->m_controlURL[0x41];
-  this->m_controlURL[0x42] = param_1->m_controlURL[0x42];
-  this->m_controlURL[0x43] = param_1->m_controlURL[0x43];
-  this->m_controlURL[0x44] = param_1->m_controlURL[0x44];
-  this->m_controlURL[0x45] = param_1->m_controlURL[0x45];
-  this->m_controlURL[0x46] = param_1->m_controlURL[0x46];
-  this->m_controlURL[0x47] = param_1->m_controlURL[0x47];
-  this->m_controlURL[0x48] = param_1->m_controlURL[0x48];
-  this->m_controlURL[0x49] = param_1->m_controlURL[0x49];
-  this->m_controlURL[0x4a] = param_1->m_controlURL[0x4a];
-  this->m_controlURL[0x4b] = param_1->m_controlURL[0x4b];
-  this->m_controlURL[0x4c] = param_1->m_controlURL[0x4c];
-  this->m_controlURL[0x4d] = param_1->m_controlURL[0x4d];
-  this->m_controlURL[0x4e] = param_1->m_controlURL[0x4e];
-  this->m_controlURL[0x4f] = param_1->m_controlURL[0x4f];
-  this->m_controlURL[0x50] = param_1->m_controlURL[0x50];
-  this->m_controlURL[0x51] = param_1->m_controlURL[0x51];
-  this->m_controlURL[0x52] = param_1->m_controlURL[0x52];
-  this->m_controlURL[0x53] = param_1->m_controlURL[0x53];
-  this->m_controlURL[0x54] = param_1->m_controlURL[0x54];
-  this->m_controlURL[0x55] = param_1->m_controlURL[0x55];
-  this->m_controlURL[0x56] = param_1->m_controlURL[0x56];
-  this->m_controlURL[0x57] = param_1->m_controlURL[0x57];
-  this->m_controlURL[0x58] = param_1->m_controlURL[0x58];
-  this->m_controlURL[0x59] = param_1->m_controlURL[0x59];
-  this->m_controlURL[0x5a] = param_1->m_controlURL[0x5a];
-  this->m_controlURL[0x5b] = param_1->m_controlURL[0x5b];
-  this->m_controlURL[0x5c] = param_1->m_controlURL[0x5c];
-  this->m_controlURL[0x5d] = param_1->m_controlURL[0x5d];
-  this->m_controlURL[0x5e] = param_1->m_controlURL[0x5e];
-  this->m_controlURL[0x5f] = param_1->m_controlURL[0x5f];
-  this->m_controlURL[0x60] = param_1->m_controlURL[0x60];
-  this->m_controlURL[0x61] = param_1->m_controlURL[0x61];
-  this->m_controlURL[0x62] = param_1->m_controlURL[0x62];
-  this->m_controlURL[99] = param_1->m_controlURL[99];
-  this->m_controlURL[100] = param_1->m_controlURL[100];
-  this->m_controlURL[0x65] = param_1->m_controlURL[0x65];
-  this->m_controlURL[0x66] = param_1->m_controlURL[0x66];
-  this->m_controlURL[0x67] = param_1->m_controlURL[0x67];
-  this->m_controlURL[0x68] = param_1->m_controlURL[0x68];
-  this->m_controlURL[0x69] = param_1->m_controlURL[0x69];
-  this->m_controlURL[0x6a] = param_1->m_controlURL[0x6a];
-  this->m_controlURL[0x6b] = param_1->m_controlURL[0x6b];
-  this->m_controlURL[0x6c] = param_1->m_controlURL[0x6c];
-  this->m_controlURL[0x6d] = param_1->m_controlURL[0x6d];
-  this->m_controlURL[0x6e] = param_1->m_controlURL[0x6e];
-  this->m_controlURL[0x6f] = param_1->m_controlURL[0x6f];
-  this->m_controlURL[0x70] = param_1->m_controlURL[0x70];
-  this->m_controlURL[0x71] = param_1->m_controlURL[0x71];
-  this->m_controlURL[0x72] = param_1->m_controlURL[0x72];
-  this->m_controlURL[0x73] = param_1->m_controlURL[0x73];
-  this->m_controlURL[0x74] = param_1->m_controlURL[0x74];
-  this->m_controlURL[0x75] = param_1->m_controlURL[0x75];
-  this->m_controlURL[0x76] = param_1->m_controlURL[0x76];
-  this->m_controlURL[0x77] = param_1->m_controlURL[0x77];
-  this->m_controlURL[0x78] = param_1->m_controlURL[0x78];
-  this->m_controlURL[0x79] = param_1->m_controlURL[0x79];
-  this->m_controlURL[0x7a] = param_1->m_controlURL[0x7a];
-  this->m_controlURL[0x7b] = param_1->m_controlURL[0x7b];
-  this->m_controlURL[0x7c] = param_1->m_controlURL[0x7c];
-  this->m_controlURL[0x7d] = param_1->m_controlURL[0x7d];
-  this->m_controlURL[0x7e] = param_1->m_controlURL[0x7e];
-  this->m_controlURL[0x7f] = param_1->m_controlURL[0x7f];
-  (this->m_connectTimer).m_start = (param_1->m_connectTimer).m_start;
-  (this->m_responseTimer).m_start = (param_1->m_responseTimer).m_start;
-  this->m_mappingAttempts = param_1->m_mappingAttempts;
-  this->m_deviceDescriptor[0] = param_1->m_deviceDescriptor[0];
-  this->m_deviceDescriptor[1] = param_1->m_deviceDescriptor[1];
-  this->m_deviceDescriptor[2] = param_1->m_deviceDescriptor[2];
-  this->m_deviceDescriptor[3] = param_1->m_deviceDescriptor[3];
-  this->m_deviceDescriptor[4] = param_1->m_deviceDescriptor[4];
-  this->m_deviceDescriptor[5] = param_1->m_deviceDescriptor[5];
-  this->m_deviceDescriptor[6] = param_1->m_deviceDescriptor[6];
-  this->m_deviceDescriptor[7] = param_1->m_deviceDescriptor[7];
-  this->m_deviceDescriptor[8] = param_1->m_deviceDescriptor[8];
-  this->m_deviceDescriptor[9] = param_1->m_deviceDescriptor[9];
-  this->m_deviceDescriptor[10] = param_1->m_deviceDescriptor[10];
-  this->m_deviceDescriptor[0xb] = param_1->m_deviceDescriptor[0xb];
-  this->m_deviceDescriptor[0xc] = param_1->m_deviceDescriptor[0xc];
-  this->m_deviceDescriptor[0xd] = param_1->m_deviceDescriptor[0xd];
-  this->m_deviceDescriptor[0xe] = param_1->m_deviceDescriptor[0xe];
-  this->m_deviceDescriptor[0xf] = param_1->m_deviceDescriptor[0xf];
-  this->m_deviceDescriptor[0x10] = param_1->m_deviceDescriptor[0x10];
-  this->m_deviceDescriptor[0x11] = param_1->m_deviceDescriptor[0x11];
-  this->m_deviceDescriptor[0x12] = param_1->m_deviceDescriptor[0x12];
-  this->m_deviceDescriptor[0x13] = param_1->m_deviceDescriptor[0x13];
-  this->m_deviceDescriptor[0x14] = param_1->m_deviceDescriptor[0x14];
-  this->m_deviceDescriptor[0x15] = param_1->m_deviceDescriptor[0x15];
-  this->m_deviceDescriptor[0x16] = param_1->m_deviceDescriptor[0x16];
-  this->m_deviceDescriptor[0x17] = param_1->m_deviceDescriptor[0x17];
-  this->m_deviceDescriptor[0x18] = param_1->m_deviceDescriptor[0x18];
-  this->m_deviceDescriptor[0x19] = param_1->m_deviceDescriptor[0x19];
-  this->m_deviceDescriptor[0x1a] = param_1->m_deviceDescriptor[0x1a];
-  this->m_deviceDescriptor[0x1b] = param_1->m_deviceDescriptor[0x1b];
-  this->m_deviceDescriptor[0x1c] = param_1->m_deviceDescriptor[0x1c];
-  this->m_deviceDescriptor[0x1d] = param_1->m_deviceDescriptor[0x1d];
-  this->m_deviceDescriptor[0x1e] = param_1->m_deviceDescriptor[0x1e];
-  this->m_deviceDescriptor[0x1f] = param_1->m_deviceDescriptor[0x1f];
-  this->m_deviceDescriptor[0x20] = param_1->m_deviceDescriptor[0x20];
-  this->m_deviceDescriptor[0x21] = param_1->m_deviceDescriptor[0x21];
-  this->m_deviceDescriptor[0x22] = param_1->m_deviceDescriptor[0x22];
-  this->m_deviceDescriptor[0x23] = param_1->m_deviceDescriptor[0x23];
-  this->m_deviceDescriptor[0x24] = param_1->m_deviceDescriptor[0x24];
-  this->m_deviceDescriptor[0x25] = param_1->m_deviceDescriptor[0x25];
-  this->m_deviceDescriptor[0x26] = param_1->m_deviceDescriptor[0x26];
-  this->m_deviceDescriptor[0x27] = param_1->m_deviceDescriptor[0x27];
-  this->m_deviceDescriptor[0x28] = param_1->m_deviceDescriptor[0x28];
-  this->m_deviceDescriptor[0x29] = param_1->m_deviceDescriptor[0x29];
-  this->m_deviceDescriptor[0x2a] = param_1->m_deviceDescriptor[0x2a];
-  this->m_deviceDescriptor[0x2b] = param_1->m_deviceDescriptor[0x2b];
-  this->m_deviceDescriptor[0x2c] = param_1->m_deviceDescriptor[0x2c];
-  this->m_deviceDescriptor[0x2d] = param_1->m_deviceDescriptor[0x2d];
-  this->m_deviceDescriptor[0x2e] = param_1->m_deviceDescriptor[0x2e];
-  this->m_deviceDescriptor[0x2f] = param_1->m_deviceDescriptor[0x2f];
-  this->m_deviceDescriptor[0x30] = param_1->m_deviceDescriptor[0x30];
-  this->m_deviceDescriptor[0x31] = param_1->m_deviceDescriptor[0x31];
-  this->m_deviceDescriptor[0x32] = param_1->m_deviceDescriptor[0x32];
-  this->m_deviceDescriptor[0x33] = param_1->m_deviceDescriptor[0x33];
-  this->m_deviceDescriptor[0x34] = param_1->m_deviceDescriptor[0x34];
-  this->m_deviceDescriptor[0x35] = param_1->m_deviceDescriptor[0x35];
-  this->m_deviceDescriptor[0x36] = param_1->m_deviceDescriptor[0x36];
-  this->m_deviceDescriptor[0x37] = param_1->m_deviceDescriptor[0x37];
-  this->m_deviceDescriptor[0x38] = param_1->m_deviceDescriptor[0x38];
-  this->m_deviceDescriptor[0x39] = param_1->m_deviceDescriptor[0x39];
-  this->m_deviceDescriptor[0x3a] = param_1->m_deviceDescriptor[0x3a];
-  this->m_deviceDescriptor[0x3b] = param_1->m_deviceDescriptor[0x3b];
-  this->m_deviceDescriptor[0x3c] = param_1->m_deviceDescriptor[0x3c];
-  this->m_deviceDescriptor[0x3d] = param_1->m_deviceDescriptor[0x3d];
-  this->m_deviceDescriptor[0x3e] = param_1->m_deviceDescriptor[0x3e];
-  this->m_deviceDescriptor[0x3f] = param_1->m_deviceDescriptor[0x3f];
+  this->m_bytesReceived = __that->m_bytesReceived;
+  this->m_fetchLocation[0] = __that->m_fetchLocation[0];
+  this->m_fetchLocation[1] = __that->m_fetchLocation[1];
+  this->m_fetchLocation[2] = __that->m_fetchLocation[2];
+  this->m_fetchLocation[3] = __that->m_fetchLocation[3];
+  this->m_fetchLocation[4] = __that->m_fetchLocation[4];
+  this->m_fetchLocation[5] = __that->m_fetchLocation[5];
+  this->m_fetchLocation[6] = __that->m_fetchLocation[6];
+  this->m_fetchLocation[7] = __that->m_fetchLocation[7];
+  this->m_fetchLocation[8] = __that->m_fetchLocation[8];
+  this->m_fetchLocation[9] = __that->m_fetchLocation[9];
+  this->m_fetchLocation[10] = __that->m_fetchLocation[10];
+  this->m_fetchLocation[0xb] = __that->m_fetchLocation[0xb];
+  this->m_fetchLocation[0xc] = __that->m_fetchLocation[0xc];
+  this->m_fetchLocation[0xd] = __that->m_fetchLocation[0xd];
+  this->m_fetchLocation[0xe] = __that->m_fetchLocation[0xe];
+  this->m_fetchLocation[0xf] = __that->m_fetchLocation[0xf];
+  this->m_fetchLocation[0x10] = __that->m_fetchLocation[0x10];
+  this->m_fetchLocation[0x11] = __that->m_fetchLocation[0x11];
+  this->m_fetchLocation[0x12] = __that->m_fetchLocation[0x12];
+  this->m_fetchLocation[0x13] = __that->m_fetchLocation[0x13];
+  this->m_fetchLocation[0x14] = __that->m_fetchLocation[0x14];
+  this->m_fetchLocation[0x15] = __that->m_fetchLocation[0x15];
+  this->m_fetchLocation[0x16] = __that->m_fetchLocation[0x16];
+  this->m_fetchLocation[0x17] = __that->m_fetchLocation[0x17];
+  this->m_fetchLocation[0x18] = __that->m_fetchLocation[0x18];
+  this->m_fetchLocation[0x19] = __that->m_fetchLocation[0x19];
+  this->m_fetchLocation[0x1a] = __that->m_fetchLocation[0x1a];
+  this->m_fetchLocation[0x1b] = __that->m_fetchLocation[0x1b];
+  this->m_fetchLocation[0x1c] = __that->m_fetchLocation[0x1c];
+  this->m_fetchLocation[0x1d] = __that->m_fetchLocation[0x1d];
+  this->m_fetchLocation[0x1e] = __that->m_fetchLocation[0x1e];
+  this->m_fetchLocation[0x1f] = __that->m_fetchLocation[0x1f];
+  this->m_fetchLocation[0x20] = __that->m_fetchLocation[0x20];
+  this->m_fetchLocation[0x21] = __that->m_fetchLocation[0x21];
+  this->m_fetchLocation[0x22] = __that->m_fetchLocation[0x22];
+  this->m_fetchLocation[0x23] = __that->m_fetchLocation[0x23];
+  this->m_fetchLocation[0x24] = __that->m_fetchLocation[0x24];
+  this->m_fetchLocation[0x25] = __that->m_fetchLocation[0x25];
+  this->m_fetchLocation[0x26] = __that->m_fetchLocation[0x26];
+  this->m_fetchLocation[0x27] = __that->m_fetchLocation[0x27];
+  this->m_fetchLocation[0x28] = __that->m_fetchLocation[0x28];
+  this->m_fetchLocation[0x29] = __that->m_fetchLocation[0x29];
+  this->m_fetchLocation[0x2a] = __that->m_fetchLocation[0x2a];
+  this->m_fetchLocation[0x2b] = __that->m_fetchLocation[0x2b];
+  this->m_fetchLocation[0x2c] = __that->m_fetchLocation[0x2c];
+  this->m_fetchLocation[0x2d] = __that->m_fetchLocation[0x2d];
+  this->m_fetchLocation[0x2e] = __that->m_fetchLocation[0x2e];
+  this->m_fetchLocation[0x2f] = __that->m_fetchLocation[0x2f];
+  this->m_fetchLocation[0x30] = __that->m_fetchLocation[0x30];
+  this->m_fetchLocation[0x31] = __that->m_fetchLocation[0x31];
+  this->m_fetchLocation[0x32] = __that->m_fetchLocation[0x32];
+  this->m_fetchLocation[0x33] = __that->m_fetchLocation[0x33];
+  this->m_fetchLocation[0x34] = __that->m_fetchLocation[0x34];
+  this->m_fetchLocation[0x35] = __that->m_fetchLocation[0x35];
+  this->m_fetchLocation[0x36] = __that->m_fetchLocation[0x36];
+  this->m_fetchLocation[0x37] = __that->m_fetchLocation[0x37];
+  this->m_fetchLocation[0x38] = __that->m_fetchLocation[0x38];
+  this->m_fetchLocation[0x39] = __that->m_fetchLocation[0x39];
+  this->m_fetchLocation[0x3a] = __that->m_fetchLocation[0x3a];
+  this->m_fetchLocation[0x3b] = __that->m_fetchLocation[0x3b];
+  this->m_fetchLocation[0x3c] = __that->m_fetchLocation[0x3c];
+  this->m_fetchLocation[0x3d] = __that->m_fetchLocation[0x3d];
+  this->m_fetchLocation[0x3e] = __that->m_fetchLocation[0x3e];
+  this->m_fetchLocation[0x3f] = __that->m_fetchLocation[0x3f];
+  this->m_controlURL[0] = __that->m_controlURL[0];
+  this->m_controlURL[1] = __that->m_controlURL[1];
+  this->m_controlURL[2] = __that->m_controlURL[2];
+  this->m_controlURL[3] = __that->m_controlURL[3];
+  this->m_controlURL[4] = __that->m_controlURL[4];
+  this->m_controlURL[5] = __that->m_controlURL[5];
+  this->m_controlURL[6] = __that->m_controlURL[6];
+  this->m_controlURL[7] = __that->m_controlURL[7];
+  this->m_controlURL[8] = __that->m_controlURL[8];
+  this->m_controlURL[9] = __that->m_controlURL[9];
+  this->m_controlURL[10] = __that->m_controlURL[10];
+  this->m_controlURL[0xb] = __that->m_controlURL[0xb];
+  this->m_controlURL[0xc] = __that->m_controlURL[0xc];
+  this->m_controlURL[0xd] = __that->m_controlURL[0xd];
+  this->m_controlURL[0xe] = __that->m_controlURL[0xe];
+  this->m_controlURL[0xf] = __that->m_controlURL[0xf];
+  this->m_controlURL[0x10] = __that->m_controlURL[0x10];
+  this->m_controlURL[0x11] = __that->m_controlURL[0x11];
+  this->m_controlURL[0x12] = __that->m_controlURL[0x12];
+  this->m_controlURL[0x13] = __that->m_controlURL[0x13];
+  this->m_controlURL[0x14] = __that->m_controlURL[0x14];
+  this->m_controlURL[0x15] = __that->m_controlURL[0x15];
+  this->m_controlURL[0x16] = __that->m_controlURL[0x16];
+  this->m_controlURL[0x17] = __that->m_controlURL[0x17];
+  this->m_controlURL[0x18] = __that->m_controlURL[0x18];
+  this->m_controlURL[0x19] = __that->m_controlURL[0x19];
+  this->m_controlURL[0x1a] = __that->m_controlURL[0x1a];
+  this->m_controlURL[0x1b] = __that->m_controlURL[0x1b];
+  this->m_controlURL[0x1c] = __that->m_controlURL[0x1c];
+  this->m_controlURL[0x1d] = __that->m_controlURL[0x1d];
+  this->m_controlURL[0x1e] = __that->m_controlURL[0x1e];
+  this->m_controlURL[0x1f] = __that->m_controlURL[0x1f];
+  this->m_controlURL[0x20] = __that->m_controlURL[0x20];
+  this->m_controlURL[0x21] = __that->m_controlURL[0x21];
+  this->m_controlURL[0x22] = __that->m_controlURL[0x22];
+  this->m_controlURL[0x23] = __that->m_controlURL[0x23];
+  this->m_controlURL[0x24] = __that->m_controlURL[0x24];
+  this->m_controlURL[0x25] = __that->m_controlURL[0x25];
+  this->m_controlURL[0x26] = __that->m_controlURL[0x26];
+  this->m_controlURL[0x27] = __that->m_controlURL[0x27];
+  this->m_controlURL[0x28] = __that->m_controlURL[0x28];
+  this->m_controlURL[0x29] = __that->m_controlURL[0x29];
+  this->m_controlURL[0x2a] = __that->m_controlURL[0x2a];
+  this->m_controlURL[0x2b] = __that->m_controlURL[0x2b];
+  this->m_controlURL[0x2c] = __that->m_controlURL[0x2c];
+  this->m_controlURL[0x2d] = __that->m_controlURL[0x2d];
+  this->m_controlURL[0x2e] = __that->m_controlURL[0x2e];
+  this->m_controlURL[0x2f] = __that->m_controlURL[0x2f];
+  this->m_controlURL[0x30] = __that->m_controlURL[0x30];
+  this->m_controlURL[0x31] = __that->m_controlURL[0x31];
+  this->m_controlURL[0x32] = __that->m_controlURL[0x32];
+  this->m_controlURL[0x33] = __that->m_controlURL[0x33];
+  this->m_controlURL[0x34] = __that->m_controlURL[0x34];
+  this->m_controlURL[0x35] = __that->m_controlURL[0x35];
+  this->m_controlURL[0x36] = __that->m_controlURL[0x36];
+  this->m_controlURL[0x37] = __that->m_controlURL[0x37];
+  this->m_controlURL[0x38] = __that->m_controlURL[0x38];
+  this->m_controlURL[0x39] = __that->m_controlURL[0x39];
+  this->m_controlURL[0x3a] = __that->m_controlURL[0x3a];
+  this->m_controlURL[0x3b] = __that->m_controlURL[0x3b];
+  this->m_controlURL[0x3c] = __that->m_controlURL[0x3c];
+  this->m_controlURL[0x3d] = __that->m_controlURL[0x3d];
+  this->m_controlURL[0x3e] = __that->m_controlURL[0x3e];
+  this->m_controlURL[0x3f] = __that->m_controlURL[0x3f];
+  this->m_controlURL[0x40] = __that->m_controlURL[0x40];
+  this->m_controlURL[0x41] = __that->m_controlURL[0x41];
+  this->m_controlURL[0x42] = __that->m_controlURL[0x42];
+  this->m_controlURL[0x43] = __that->m_controlURL[0x43];
+  this->m_controlURL[0x44] = __that->m_controlURL[0x44];
+  this->m_controlURL[0x45] = __that->m_controlURL[0x45];
+  this->m_controlURL[0x46] = __that->m_controlURL[0x46];
+  this->m_controlURL[0x47] = __that->m_controlURL[0x47];
+  this->m_controlURL[0x48] = __that->m_controlURL[0x48];
+  this->m_controlURL[0x49] = __that->m_controlURL[0x49];
+  this->m_controlURL[0x4a] = __that->m_controlURL[0x4a];
+  this->m_controlURL[0x4b] = __that->m_controlURL[0x4b];
+  this->m_controlURL[0x4c] = __that->m_controlURL[0x4c];
+  this->m_controlURL[0x4d] = __that->m_controlURL[0x4d];
+  this->m_controlURL[0x4e] = __that->m_controlURL[0x4e];
+  this->m_controlURL[0x4f] = __that->m_controlURL[0x4f];
+  this->m_controlURL[0x50] = __that->m_controlURL[0x50];
+  this->m_controlURL[0x51] = __that->m_controlURL[0x51];
+  this->m_controlURL[0x52] = __that->m_controlURL[0x52];
+  this->m_controlURL[0x53] = __that->m_controlURL[0x53];
+  this->m_controlURL[0x54] = __that->m_controlURL[0x54];
+  this->m_controlURL[0x55] = __that->m_controlURL[0x55];
+  this->m_controlURL[0x56] = __that->m_controlURL[0x56];
+  this->m_controlURL[0x57] = __that->m_controlURL[0x57];
+  this->m_controlURL[0x58] = __that->m_controlURL[0x58];
+  this->m_controlURL[0x59] = __that->m_controlURL[0x59];
+  this->m_controlURL[0x5a] = __that->m_controlURL[0x5a];
+  this->m_controlURL[0x5b] = __that->m_controlURL[0x5b];
+  this->m_controlURL[0x5c] = __that->m_controlURL[0x5c];
+  this->m_controlURL[0x5d] = __that->m_controlURL[0x5d];
+  this->m_controlURL[0x5e] = __that->m_controlURL[0x5e];
+  this->m_controlURL[0x5f] = __that->m_controlURL[0x5f];
+  this->m_controlURL[0x60] = __that->m_controlURL[0x60];
+  this->m_controlURL[0x61] = __that->m_controlURL[0x61];
+  this->m_controlURL[0x62] = __that->m_controlURL[0x62];
+  this->m_controlURL[99] = __that->m_controlURL[99];
+  this->m_controlURL[100] = __that->m_controlURL[100];
+  this->m_controlURL[0x65] = __that->m_controlURL[0x65];
+  this->m_controlURL[0x66] = __that->m_controlURL[0x66];
+  this->m_controlURL[0x67] = __that->m_controlURL[0x67];
+  this->m_controlURL[0x68] = __that->m_controlURL[0x68];
+  this->m_controlURL[0x69] = __that->m_controlURL[0x69];
+  this->m_controlURL[0x6a] = __that->m_controlURL[0x6a];
+  this->m_controlURL[0x6b] = __that->m_controlURL[0x6b];
+  this->m_controlURL[0x6c] = __that->m_controlURL[0x6c];
+  this->m_controlURL[0x6d] = __that->m_controlURL[0x6d];
+  this->m_controlURL[0x6e] = __that->m_controlURL[0x6e];
+  this->m_controlURL[0x6f] = __that->m_controlURL[0x6f];
+  this->m_controlURL[0x70] = __that->m_controlURL[0x70];
+  this->m_controlURL[0x71] = __that->m_controlURL[0x71];
+  this->m_controlURL[0x72] = __that->m_controlURL[0x72];
+  this->m_controlURL[0x73] = __that->m_controlURL[0x73];
+  this->m_controlURL[0x74] = __that->m_controlURL[0x74];
+  this->m_controlURL[0x75] = __that->m_controlURL[0x75];
+  this->m_controlURL[0x76] = __that->m_controlURL[0x76];
+  this->m_controlURL[0x77] = __that->m_controlURL[0x77];
+  this->m_controlURL[0x78] = __that->m_controlURL[0x78];
+  this->m_controlURL[0x79] = __that->m_controlURL[0x79];
+  this->m_controlURL[0x7a] = __that->m_controlURL[0x7a];
+  this->m_controlURL[0x7b] = __that->m_controlURL[0x7b];
+  this->m_controlURL[0x7c] = __that->m_controlURL[0x7c];
+  this->m_controlURL[0x7d] = __that->m_controlURL[0x7d];
+  this->m_controlURL[0x7e] = __that->m_controlURL[0x7e];
+  this->m_controlURL[0x7f] = __that->m_controlURL[0x7f];
+  (this->m_connectTimer).m_start = (__that->m_connectTimer).m_start;
+  (this->m_responseTimer).m_start = (__that->m_responseTimer).m_start;
+  this->m_mappingAttempts = __that->m_mappingAttempts;
+  this->m_deviceDescriptor[0] = __that->m_deviceDescriptor[0];
+  this->m_deviceDescriptor[1] = __that->m_deviceDescriptor[1];
+  this->m_deviceDescriptor[2] = __that->m_deviceDescriptor[2];
+  this->m_deviceDescriptor[3] = __that->m_deviceDescriptor[3];
+  this->m_deviceDescriptor[4] = __that->m_deviceDescriptor[4];
+  this->m_deviceDescriptor[5] = __that->m_deviceDescriptor[5];
+  this->m_deviceDescriptor[6] = __that->m_deviceDescriptor[6];
+  this->m_deviceDescriptor[7] = __that->m_deviceDescriptor[7];
+  this->m_deviceDescriptor[8] = __that->m_deviceDescriptor[8];
+  this->m_deviceDescriptor[9] = __that->m_deviceDescriptor[9];
+  this->m_deviceDescriptor[10] = __that->m_deviceDescriptor[10];
+  this->m_deviceDescriptor[0xb] = __that->m_deviceDescriptor[0xb];
+  this->m_deviceDescriptor[0xc] = __that->m_deviceDescriptor[0xc];
+  this->m_deviceDescriptor[0xd] = __that->m_deviceDescriptor[0xd];
+  this->m_deviceDescriptor[0xe] = __that->m_deviceDescriptor[0xe];
+  this->m_deviceDescriptor[0xf] = __that->m_deviceDescriptor[0xf];
+  this->m_deviceDescriptor[0x10] = __that->m_deviceDescriptor[0x10];
+  this->m_deviceDescriptor[0x11] = __that->m_deviceDescriptor[0x11];
+  this->m_deviceDescriptor[0x12] = __that->m_deviceDescriptor[0x12];
+  this->m_deviceDescriptor[0x13] = __that->m_deviceDescriptor[0x13];
+  this->m_deviceDescriptor[0x14] = __that->m_deviceDescriptor[0x14];
+  this->m_deviceDescriptor[0x15] = __that->m_deviceDescriptor[0x15];
+  this->m_deviceDescriptor[0x16] = __that->m_deviceDescriptor[0x16];
+  this->m_deviceDescriptor[0x17] = __that->m_deviceDescriptor[0x17];
+  this->m_deviceDescriptor[0x18] = __that->m_deviceDescriptor[0x18];
+  this->m_deviceDescriptor[0x19] = __that->m_deviceDescriptor[0x19];
+  this->m_deviceDescriptor[0x1a] = __that->m_deviceDescriptor[0x1a];
+  this->m_deviceDescriptor[0x1b] = __that->m_deviceDescriptor[0x1b];
+  this->m_deviceDescriptor[0x1c] = __that->m_deviceDescriptor[0x1c];
+  this->m_deviceDescriptor[0x1d] = __that->m_deviceDescriptor[0x1d];
+  this->m_deviceDescriptor[0x1e] = __that->m_deviceDescriptor[0x1e];
+  this->m_deviceDescriptor[0x1f] = __that->m_deviceDescriptor[0x1f];
+  this->m_deviceDescriptor[0x20] = __that->m_deviceDescriptor[0x20];
+  this->m_deviceDescriptor[0x21] = __that->m_deviceDescriptor[0x21];
+  this->m_deviceDescriptor[0x22] = __that->m_deviceDescriptor[0x22];
+  this->m_deviceDescriptor[0x23] = __that->m_deviceDescriptor[0x23];
+  this->m_deviceDescriptor[0x24] = __that->m_deviceDescriptor[0x24];
+  this->m_deviceDescriptor[0x25] = __that->m_deviceDescriptor[0x25];
+  this->m_deviceDescriptor[0x26] = __that->m_deviceDescriptor[0x26];
+  this->m_deviceDescriptor[0x27] = __that->m_deviceDescriptor[0x27];
+  this->m_deviceDescriptor[0x28] = __that->m_deviceDescriptor[0x28];
+  this->m_deviceDescriptor[0x29] = __that->m_deviceDescriptor[0x29];
+  this->m_deviceDescriptor[0x2a] = __that->m_deviceDescriptor[0x2a];
+  this->m_deviceDescriptor[0x2b] = __that->m_deviceDescriptor[0x2b];
+  this->m_deviceDescriptor[0x2c] = __that->m_deviceDescriptor[0x2c];
+  this->m_deviceDescriptor[0x2d] = __that->m_deviceDescriptor[0x2d];
+  this->m_deviceDescriptor[0x2e] = __that->m_deviceDescriptor[0x2e];
+  this->m_deviceDescriptor[0x2f] = __that->m_deviceDescriptor[0x2f];
+  this->m_deviceDescriptor[0x30] = __that->m_deviceDescriptor[0x30];
+  this->m_deviceDescriptor[0x31] = __that->m_deviceDescriptor[0x31];
+  this->m_deviceDescriptor[0x32] = __that->m_deviceDescriptor[0x32];
+  this->m_deviceDescriptor[0x33] = __that->m_deviceDescriptor[0x33];
+  this->m_deviceDescriptor[0x34] = __that->m_deviceDescriptor[0x34];
+  this->m_deviceDescriptor[0x35] = __that->m_deviceDescriptor[0x35];
+  this->m_deviceDescriptor[0x36] = __that->m_deviceDescriptor[0x36];
+  this->m_deviceDescriptor[0x37] = __that->m_deviceDescriptor[0x37];
+  this->m_deviceDescriptor[0x38] = __that->m_deviceDescriptor[0x38];
+  this->m_deviceDescriptor[0x39] = __that->m_deviceDescriptor[0x39];
+  this->m_deviceDescriptor[0x3a] = __that->m_deviceDescriptor[0x3a];
+  this->m_deviceDescriptor[0x3b] = __that->m_deviceDescriptor[0x3b];
+  this->m_deviceDescriptor[0x3c] = __that->m_deviceDescriptor[0x3c];
+  this->m_deviceDescriptor[0x3d] = __that->m_deviceDescriptor[0x3d];
+  this->m_deviceDescriptor[0x3e] = __that->m_deviceDescriptor[0x3e];
+  this->m_deviceDescriptor[0x3f] = __that->m_deviceDescriptor[0x3f];
   return this;
 }
 

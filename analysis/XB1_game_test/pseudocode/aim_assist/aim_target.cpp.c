@@ -2,10 +2,10 @@
 
 // 141BC2AD0  AimTarget_Init  (aim_assist/aim_target.cpp:17)
 
-void __cdecl AimTarget_Init(int param_1)
+void __cdecl AimTarget_Init(int aimTargetIndex)
 
 {
-  if (1 < (uint)param_1) {
+  if (1 < (uint)aimTargetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target.cpp",0x12,
                        ASSERT_TYPE_ASSERT,
@@ -14,17 +14,17 @@ void __cdecl AimTarget_Init(int param_1)
                        "aimTargetIndex doesn\'t index ARRAY_COUNT( s_atGlobArray )\n\t%i not in [0, %i)"
                       );
   }
-  memset(s_atGlobArray + param_1,0,0x1210);
+  memset(s_atGlobArray + aimTargetIndex,0,0x1210);
   return;
 }
 
 
 // 141BC2A50  AimTarget_GetGlob  (aim_assist/aim_target.cpp:24)
 
-AimTargetGlob * __cdecl AimTarget_GetGlob(int param_1)
+AimTargetGlob * __cdecl AimTarget_GetGlob(int aimTargetIndex)
 
 {
-  if (1 < (uint)param_1) {
+  if (1 < (uint)aimTargetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target.cpp",0x19,
                        ASSERT_TYPE_ASSERT,
@@ -33,7 +33,7 @@ AimTargetGlob * __cdecl AimTarget_GetGlob(int param_1)
                        "aimTargetIndex doesn\'t index ARRAY_COUNT( s_atGlobArray )\n\t%i not in [0, %i)"
                       );
   }
-  return s_atGlobArray + param_1;
+  return s_atGlobArray + aimTargetIndex;
 }
 
 
@@ -42,20 +42,21 @@ AimTargetGlob * __cdecl AimTarget_GetGlob(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-AimTarget_GetClientTargetList(LocalClientNum_t param_1,AimTarget **param_2,int *param_3)
+AimTarget_GetClientTargetList
+          (LocalClientNum_t localClientNum,AimTarget **targetList,int *targetCount)
 
 {
-  if (param_2 == (AimTarget **)0x0) {
+  if (targetList == (AimTarget **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(targetList)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (targetCount == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target.cpp",0x21,
                        ASSERT_TYPE_ASSERT,"(targetCount)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\aim_assist\\aim_target.cpp",0x19,
                        ASSERT_TYPE_ASSERT,
@@ -64,8 +65,8 @@ AimTarget_GetClientTargetList(LocalClientNum_t param_1,AimTarget **param_2,int *
                        "aimTargetIndex doesn\'t index ARRAY_COUNT( s_atGlobArray )\n\t%i not in [0, %i)"
                       );
   }
-  *param_2 = s_atGlobArray[(int)param_1].clientTargets;
-  *param_3 = s_atGlobArray[(int)param_1].clientTargetCount;
+  *targetList = s_atGlobArray[(int)localClientNum].clientTargets;
+  *targetCount = s_atGlobArray[(int)localClientNum].clientTargetCount;
   return;
 }
 
@@ -87,7 +88,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 141BC2C80  AimTarget_Save  (aim_assist/aim_target.cpp:44)
 // global cl_maxLocalClients 150ad91b8 HighGlobal int (4)
 
-void __cdecl AimTarget_Save(MemoryFile *param_1)
+void __cdecl AimTarget_Save(MemoryFile *memFile)
 
 {
   int *piVar1;
@@ -105,9 +106,9 @@ void __cdecl AimTarget_Save(MemoryFile *param_1)
                            "%s");
       }
       local_res10[0] = *piVar1;
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       if (0 < *piVar1) {
-        MemFile_WriteData(param_1,(longlong)*piVar1 * 0x30,s_atGlobArray + iVar2);
+        MemFile_WriteData(memFile,(longlong)*piVar1 * 0x30,s_atGlobArray + iVar2);
       }
       iVar2 = iVar2 + 1;
       piVar1 = piVar1 + 0x484;
@@ -120,7 +121,7 @@ void __cdecl AimTarget_Save(MemoryFile *param_1)
 // 141BC2B60  AimTarget_Load  (aim_assist/aim_target.cpp:59)
 // global cl_maxLocalClients 150ad91b8 HighGlobal int (4)
 
-void __cdecl AimTarget_Load(MemoryFile *param_1)
+void __cdecl AimTarget_Load(MemoryFile *memFile)
 
 {
   int *piVar1;
@@ -131,7 +132,7 @@ void __cdecl AimTarget_Load(MemoryFile *param_1)
   if (0 < cl_maxLocalClients) {
     piVar1 = &s_atGlobArray[0].targetCount;
     do {
-      MemFile_ReadData(param_1,4,local_res10);
+      MemFile_ReadData(memFile,4,local_res10);
       *piVar1 = local_res10[0];
       if (0x20 < local_res10[0]) {
                     /* WARNING: Subroutine does not return */
@@ -140,7 +141,7 @@ void __cdecl AimTarget_Load(MemoryFile *param_1)
                            "%s");
       }
       if (0 < *piVar1) {
-        MemFile_ReadData(param_1,(longlong)*piVar1 * 0x30,s_atGlobArray + iVar2);
+        MemFile_ReadData(memFile,(longlong)*piVar1 * 0x30,s_atGlobArray + iVar2);
       }
       iVar2 = iVar2 + 1;
       piVar1 = piVar1 + 0x484;

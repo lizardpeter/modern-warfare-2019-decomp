@@ -9,12 +9,12 @@
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-LUIOnEntityElementSpawnerSP::UpdateFiltersForActor(LocalClientNum_t param_1,int param_2)
+LUIOnEntityElementSpawnerSP::UpdateFiltersForActor(LocalClientNum_t localClientNum,int entityNum)
 
 {
   centity_t *pcVar1;
   
-  pcVar1 = CG_GetEntity(param_1,param_2);
+  pcVar1 = CG_GetEntity(localClientNum,entityNum);
   if ((pcVar1->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_sp\\lui_customelement_onentityspawner_sp.cpp"
@@ -27,7 +27,7 @@ LUIOnEntityElementSpawnerSP::UpdateFiltersForActor(LocalClientNum_t param_1,int 
                        "(entity->nextState.eType == ET_ACTOR || entity->nextState.eType == ET_ACTOR_CORPSE)"
                        ,"%s");
   }
-  LUIOnEntityElementSpawner::InsertFilteredEntity(CHARACTER,param_2);
+  LUIOnEntityElementSpawner::InsertFilteredEntity(CHARACTER,entityNum);
   return;
 }
 
@@ -44,13 +44,13 @@ LUIOnEntityElementSpawnerSP::UpdateFiltersForActor(LocalClientNum_t param_1,int 
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-LUIOnEntityElementSpawnerSP::UpdateFiltersForVehicle(LocalClientNum_t param_1,int param_2)
+LUIOnEntityElementSpawnerSP::UpdateFiltersForVehicle(LocalClientNum_t localClientNum,int entityNum)
 
 {
   int iVar1;
   centity_t *pcVar2;
   
-  pcVar2 = CG_GetEntity(param_1,param_2);
+  pcVar2 = CG_GetEntity(localClientNum,entityNum);
   if ((pcVar2->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_sp\\lui_customelement_onentityspawner_sp.cpp"
@@ -68,22 +68,23 @@ LUIOnEntityElementSpawnerSP::UpdateFiltersForVehicle(LocalClientNum_t param_1,in
                        "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)CgVehicleSystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgVehicleSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x1a2,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1] == (CgVehicleSystem *)0x0) {
+  if (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x1a3,
                        ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated vehicle system for localClientNum %d\n");
   }
-  iVar1 = (**(code **)(CgVehicleSystem::ms_vehicleSystemArray[(int)param_1]->_padding_ + 0x58))
-                    (CgVehicleSystem::ms_vehicleSystemArray[(int)param_1],&pcVar2->nextState);
-  LUIOnEntityElementSpawner::InsertFilteredEntity((iVar1 != 2) + FRIENDLY,param_2);
+  iVar1 = (**(code **)(CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum]->_padding_ + 0x58
+                      ))(CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum],
+                         &pcVar2->nextState);
+  LUIOnEntityElementSpawner::InsertFilteredEntity((iVar1 != 2) + FRIENDLY,entityNum);
   return;
 }
 

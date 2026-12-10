@@ -4,7 +4,7 @@
 
 void __thiscall
 bdQueue<bdUnicastConnection::bdControlChunkStore>::enqueue
-          (bdQueue<bdUnicastConnection::bdControlChunkStore> *this,bdControlChunkStore *param_1)
+          (bdQueue<bdUnicastConnection::bdControlChunkStore> *this,bdControlChunkStore *item)
 
 {
   uint *puVar1;
@@ -18,14 +18,14 @@ bdQueue<bdUnicastConnection::bdControlChunkStore>::enqueue
     pNVar4 = (Node *)0x0;
   }
   else {
-    pbVar3 = (param_1->m_chunk).m_ptr;
+    pbVar3 = (item->m_chunk).m_ptr;
     (pNVar4->m_data).m_chunk.m_ptr = pbVar3;
     if (pbVar3 != (bdChunk *)0x0) {
       LOCK();
       *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
       UNLOCK();
     }
-    (pNVar4->m_data).m_lone = param_1->m_lone;
+    (pNVar4->m_data).m_lone = item->m_lone;
   }
   if (pNVar2 == (Node *)0x0) {
     pNVar4->m_next = (Node *)0x0;
@@ -71,39 +71,39 @@ bdQueue<bdUnicastConnection::bdControlChunkStore>::dequeue
 {
   longlong *plVar1;
   uint *puVar2;
-  Node *pNVar3;
-  bdChunk *pbVar4;
-  longlong lVar5;
+  Node *p;
+  bdChunk *pbVar3;
+  longlong lVar4;
   
   bdHandleAssert((this->m_list).m_size != 0,"getSize() > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                  ,"bdQueue<class bdUnicastConnection::bdControlChunkStore>::dequeue",0x12,
                  "bdQueue::dequeue, queue empty, can\'t dequeue.");
-  pNVar3 = (this->m_list).m_head;
-  if (pNVar3 != (Node *)0x0) {
-    (this->m_list).m_head = pNVar3->m_next;
-    if (pNVar3 == (this->m_list).m_tail) {
-      (this->m_list).m_tail = pNVar3->m_prev;
+  p = (this->m_list).m_head;
+  if (p != (Node *)0x0) {
+    (this->m_list).m_head = p->m_next;
+    if (p == (this->m_list).m_tail) {
+      (this->m_list).m_tail = p->m_prev;
     }
     else {
-      pNVar3->m_next->m_prev = pNVar3->m_prev;
+      p->m_next->m_prev = p->m_prev;
     }
-    pbVar4 = (pNVar3->m_data).m_chunk.m_ptr;
-    if (pbVar4 != (bdChunk *)0x0) {
+    pbVar3 = (p->m_data).m_chunk.m_ptr;
+    if (pbVar3 != (bdChunk *)0x0) {
       LOCK();
-      plVar1 = &pbVar4->_padding_;
-      lVar5 = *plVar1;
+      plVar1 = &pbVar3->_padding_;
+      lVar4 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar5 == 1) {
-        pbVar4 = (pNVar3->m_data).m_chunk.m_ptr;
-        if (pbVar4 != (bdChunk *)0x0) {
-          (**(code **)pbVar4->_padding_)(pbVar4,1);
+      if ((int)lVar4 == 1) {
+        pbVar3 = (p->m_data).m_chunk.m_ptr;
+        if (pbVar3 != (bdChunk *)0x0) {
+          (**(code **)pbVar3->_padding_)(pbVar3,1);
         }
-        (pNVar3->m_data).m_chunk.m_ptr = (bdChunk *)0x0;
+        (p->m_data).m_chunk.m_ptr = (bdChunk *)0x0;
       }
     }
-    bdMemory::deallocate(pNVar3);
+    bdMemory::deallocate(p);
     puVar2 = &(this->m_list).m_size;
     *puVar2 = *puVar2 - 1;
   }
@@ -113,80 +113,80 @@ bdQueue<bdUnicastConnection::bdControlChunkStore>::dequeue
 
 // 143A7F800  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdwindow/bdreliablereceivewindow.h:26)
 
-void __cdecl bdReliableReceiveWindow::operator_delete(void *param_1)
+void __cdecl bdReliableReceiveWindow::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A7F820  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdwindow/bdreliablesendwindow.h:26)
 
-void __cdecl bdReliableSendWindow::operator_delete(void *param_1)
+void __cdecl bdReliableSendWindow::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A7F780  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdheartbeatackchunk.h:29)
 
-void __cdecl bdHeartbeatAckChunk::operator_delete(void *param_1)
+void __cdecl bdHeartbeatAckChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A7F7A0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdheartbeatchunk.h:29)
 
-void __cdecl bdHeartbeatChunk::operator_delete(void *param_1)
+void __cdecl bdHeartbeatChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A7F840  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdshutdownackchunk.h:29)
 
-void __cdecl bdShutdownAckChunk::operator_delete(void *param_1)
+void __cdecl bdShutdownAckChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A7F860  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdshutdownchunk.h:29)
 
-void __cdecl bdShutdownChunk::operator_delete(void *param_1)
+void __cdecl bdShutdownChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A7F880  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdshutdowncompletechunk.h:29)
 
-void __cdecl bdShutdownCompleteChunk::operator_delete(void *param_1)
+void __cdecl bdShutdownCompleteChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A7F720  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdcookieackchunk.h:30)
 
-void __cdecl bdCookieAckChunk::operator_delete(void *param_1)
+void __cdecl bdCookieAckChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -203,21 +203,21 @@ bdLinkedList<bdUnicastConnection::bdControlChunkStore>::
   Node *pNVar2;
   bdChunk *pbVar3;
   longlong lVar4;
-  Node *pNVar5;
+  Node *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pNVar5 = this->m_head;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_head;
   if (this->m_head == (Node *)0x0) {
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
   }
   else {
     do {
-      pNVar2 = pNVar5->m_next;
-      pbVar3 = (pNVar5->m_data).m_chunk.m_ptr;
+      pNVar2 = p->m_next;
+      pbVar3 = (p->m_data).m_chunk.m_ptr;
       if (pbVar3 != (bdChunk *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
@@ -225,16 +225,16 @@ bdLinkedList<bdUnicastConnection::bdControlChunkStore>::
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = (pNVar5->m_data).m_chunk.m_ptr;
+          pbVar3 = (p->m_data).m_chunk.m_ptr;
           if (pbVar3 != (bdChunk *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar5);
           }
-          (pNVar5->m_data).m_chunk.m_ptr = (bdChunk *)0x0;
+          (p->m_data).m_chunk.m_ptr = (bdChunk *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar5);
+      bdMemory::deallocate(p);
       this->m_head = pNVar2;
-      pNVar5 = pNVar2;
+      p = pNVar2;
     } while (pNVar2 != (Node *)0x0);
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
@@ -245,20 +245,20 @@ bdLinkedList<bdUnicastConnection::bdControlChunkStore>::
 
 // 143A7F740  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdcookieechochunk.h:36)
 
-void __cdecl bdCookieEchoChunk::operator_delete(void *param_1)
+void __cdecl bdCookieEchoChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A7F760  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bddatachunk.h:39)
 
-void __cdecl bdDataChunk::operator_delete(void *param_1)
+void __cdecl bdDataChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -557,30 +557,30 @@ void __thiscall bdReference<bdSAckChunk>::~bdReference<bdSAckChunk>(bdReference<
 
 // 143A7F700  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdcookie.h:51)
 
-void __cdecl bdCookie::operator_delete(void *param_1)
+void __cdecl bdCookie::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A7F7E0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdinitchunk.h:52)
 
-void __cdecl bdInitChunk::operator_delete(void *param_1)
+void __cdecl bdInitChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143A7F7C0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdinitackchunk.h:60)
 
-void __cdecl bdInitAckChunk::operator_delete(void *param_1)
+void __cdecl bdInitAckChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -588,14 +588,14 @@ void __cdecl bdInitAckChunk::operator_delete(void *param_1)
 // 143A7F8A0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.inl:81)
 
 bdReference<bdMessage> * __thiscall
-bdReference<bdMessage>::operator=(bdReference<bdMessage> *this,bdReference<bdMessage> *param_1)
+bdReference<bdMessage>::operator=(bdReference<bdMessage> *this,bdReference<bdMessage> *other)
 
 {
   longlong *plVar1;
   bdMessage *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdMessage *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -606,7 +606,7 @@ bdReference<bdMessage>::operator=(bdReference<bdMessage> *this,bdReference<bdMes
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdMessage *)0x0) {
       LOCK();
@@ -645,14 +645,15 @@ bool __thiscall bdUnicastConnection::connect(bdUnicastConnection *this)
 
 // 143A7EC00  reference_cast<bdCookieEchoChunk,bdChunk>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.h:176)
 
-bdCookieEchoChunk * __cdecl reference_cast<bdCookieEchoChunk,bdChunk>(bdReference<bdChunk> param_1)
+bdCookieEchoChunk * __cdecl
+reference_cast<bdCookieEchoChunk,bdChunk>(bdReference<bdChunk> referenceClass)
 
 {
   longlong *plVar1;
   bdCookieEchoChunk *pbVar2;
   longlong lVar3;
   
-  pbVar2 = (bdCookieEchoChunk *)(param_1.m_ptr)->_padding_;
+  pbVar2 = (bdCookieEchoChunk *)(referenceClass.m_ptr)->_padding_;
   if (pbVar2 != (bdCookieEchoChunk *)0x0) {
     LOCK();
     plVar1 = &pbVar2->_padding_;
@@ -660,10 +661,10 @@ bdCookieEchoChunk * __cdecl reference_cast<bdCookieEchoChunk,bdChunk>(bdReferenc
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar3 == 1) {
-      if ((undefined8 *)(param_1.m_ptr)->_padding_ != (undefined8 *)0x0) {
-        (*(code *)**(undefined8 **)(param_1.m_ptr)->_padding_)();
+      if ((undefined8 *)(referenceClass.m_ptr)->_padding_ != (undefined8 *)0x0) {
+        (*(code *)**(undefined8 **)(referenceClass.m_ptr)->_padding_)();
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (referenceClass.m_ptr)->_padding_ = 0;
     }
   }
   return pbVar2;
@@ -672,14 +673,14 @@ bdCookieEchoChunk * __cdecl reference_cast<bdCookieEchoChunk,bdChunk>(bdReferenc
 
 // 143A7EC60  reference_cast<bdDataChunk,bdChunk>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.h:176)
 
-bdDataChunk * __cdecl reference_cast<bdDataChunk,bdChunk>(bdReference<bdChunk> param_1)
+bdDataChunk * __cdecl reference_cast<bdDataChunk,bdChunk>(bdReference<bdChunk> referenceClass)
 
 {
   longlong *plVar1;
   bdDataChunk *pbVar2;
   longlong lVar3;
   
-  pbVar2 = (bdDataChunk *)(param_1.m_ptr)->_padding_;
+  pbVar2 = (bdDataChunk *)(referenceClass.m_ptr)->_padding_;
   if (pbVar2 != (bdDataChunk *)0x0) {
     LOCK();
     plVar1 = &pbVar2->_padding_;
@@ -687,10 +688,10 @@ bdDataChunk * __cdecl reference_cast<bdDataChunk,bdChunk>(bdReference<bdChunk> p
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar3 == 1) {
-      if ((undefined8 *)(param_1.m_ptr)->_padding_ != (undefined8 *)0x0) {
-        (*(code *)**(undefined8 **)(param_1.m_ptr)->_padding_)();
+      if ((undefined8 *)(referenceClass.m_ptr)->_padding_ != (undefined8 *)0x0) {
+        (*(code *)**(undefined8 **)(referenceClass.m_ptr)->_padding_)();
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (referenceClass.m_ptr)->_padding_ = 0;
     }
   }
   return pbVar2;
@@ -699,14 +700,14 @@ bdDataChunk * __cdecl reference_cast<bdDataChunk,bdChunk>(bdReference<bdChunk> p
 
 // 143A7ECC0  reference_cast<bdInitAckChunk,bdChunk>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.h:176)
 
-bdInitAckChunk * __cdecl reference_cast<bdInitAckChunk,bdChunk>(bdReference<bdChunk> param_1)
+bdInitAckChunk * __cdecl reference_cast<bdInitAckChunk,bdChunk>(bdReference<bdChunk> referenceClass)
 
 {
   longlong *plVar1;
   bdInitAckChunk *pbVar2;
   longlong lVar3;
   
-  pbVar2 = (bdInitAckChunk *)(param_1.m_ptr)->_padding_;
+  pbVar2 = (bdInitAckChunk *)(referenceClass.m_ptr)->_padding_;
   if (pbVar2 != (bdInitAckChunk *)0x0) {
     LOCK();
     plVar1 = &pbVar2->_padding_;
@@ -714,10 +715,10 @@ bdInitAckChunk * __cdecl reference_cast<bdInitAckChunk,bdChunk>(bdReference<bdCh
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar3 == 1) {
-      if ((undefined8 *)(param_1.m_ptr)->_padding_ != (undefined8 *)0x0) {
-        (*(code *)**(undefined8 **)(param_1.m_ptr)->_padding_)();
+      if ((undefined8 *)(referenceClass.m_ptr)->_padding_ != (undefined8 *)0x0) {
+        (*(code *)**(undefined8 **)(referenceClass.m_ptr)->_padding_)();
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (referenceClass.m_ptr)->_padding_ = 0;
     }
   }
   return pbVar2;
@@ -726,14 +727,14 @@ bdInitAckChunk * __cdecl reference_cast<bdInitAckChunk,bdChunk>(bdReference<bdCh
 
 // 143A7ED20  reference_cast<bdInitChunk,bdChunk>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.h:176)
 
-bdInitChunk * __cdecl reference_cast<bdInitChunk,bdChunk>(bdReference<bdChunk> param_1)
+bdInitChunk * __cdecl reference_cast<bdInitChunk,bdChunk>(bdReference<bdChunk> referenceClass)
 
 {
   longlong *plVar1;
   bdInitChunk *pbVar2;
   longlong lVar3;
   
-  pbVar2 = (bdInitChunk *)(param_1.m_ptr)->_padding_;
+  pbVar2 = (bdInitChunk *)(referenceClass.m_ptr)->_padding_;
   if (pbVar2 != (bdInitChunk *)0x0) {
     LOCK();
     plVar1 = &pbVar2->_padding_;
@@ -741,10 +742,10 @@ bdInitChunk * __cdecl reference_cast<bdInitChunk,bdChunk>(bdReference<bdChunk> p
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar3 == 1) {
-      if ((undefined8 *)(param_1.m_ptr)->_padding_ != (undefined8 *)0x0) {
-        (*(code *)**(undefined8 **)(param_1.m_ptr)->_padding_)();
+      if ((undefined8 *)(referenceClass.m_ptr)->_padding_ != (undefined8 *)0x0) {
+        (*(code *)**(undefined8 **)(referenceClass.m_ptr)->_padding_)();
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (referenceClass.m_ptr)->_padding_ = 0;
     }
   }
   return pbVar2;
@@ -753,14 +754,14 @@ bdInitChunk * __cdecl reference_cast<bdInitChunk,bdChunk>(bdReference<bdChunk> p
 
 // 143A7ED80  reference_cast<bdSAckChunk,bdChunk>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.h:176)
 
-bdSAckChunk * __cdecl reference_cast<bdSAckChunk,bdChunk>(bdReference<bdChunk> param_1)
+bdSAckChunk * __cdecl reference_cast<bdSAckChunk,bdChunk>(bdReference<bdChunk> referenceClass)
 
 {
   longlong *plVar1;
   bdSAckChunk *pbVar2;
   longlong lVar3;
   
-  pbVar2 = (bdSAckChunk *)(param_1.m_ptr)->_padding_;
+  pbVar2 = (bdSAckChunk *)(referenceClass.m_ptr)->_padding_;
   if (pbVar2 != (bdSAckChunk *)0x0) {
     LOCK();
     plVar1 = &pbVar2->_padding_;
@@ -768,10 +769,10 @@ bdSAckChunk * __cdecl reference_cast<bdSAckChunk,bdChunk>(bdReference<bdChunk> p
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar3 == 1) {
-      if ((undefined8 *)(param_1.m_ptr)->_padding_ != (undefined8 *)0x0) {
-        (*(code *)**(undefined8 **)(param_1.m_ptr)->_padding_)();
+      if ((undefined8 *)(referenceClass.m_ptr)->_padding_ != (undefined8 *)0x0) {
+        (*(code *)**(undefined8 **)(referenceClass.m_ptr)->_padding_)();
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (referenceClass.m_ptr)->_padding_ = 0;
     }
   }
   return pbVar2;
@@ -806,7 +807,7 @@ void __thiscall bdUnicastConnection::disconnect(bdUnicastConnection *this)
 // 143A83310  send  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:206)
 
 bool __thiscall
-bdUnicastConnection::send(bdUnicastConnection *this,bdReference<bdMessage> param_1,bool param_2)
+bdUnicastConnection::send(bdUnicastConnection *this,bdReference<bdMessage> message,bool reliable)
 
 {
   longlong *plVar1;
@@ -835,9 +836,9 @@ bdUnicastConnection::send(bdUnicastConnection *this,bdReference<bdMessage> param
   bVar7 = false;
   if (this->m_state == BD_UC_ESTABLISHED) {
     uVar12 = 0;
-    bVar6 = bdMessage::hasPayload((bdMessage *)(param_1.m_ptr)->_padding_);
+    bVar6 = bdMessage::hasPayload((bdMessage *)(message.m_ptr)->_padding_);
     if (bVar6) {
-      bVar9 = bdMessage::getPayload((bdMessage *)(param_1.m_ptr)->_padding_);
+      bVar9 = bdMessage::getPayload((bdMessage *)(message.m_ptr)->_padding_);
       uVar12 = *(uint *)((bVar9.m_ptr)->_padding_ + 0x1c);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
@@ -850,9 +851,9 @@ bdUnicastConnection::send(bdUnicastConnection *this,bdReference<bdMessage> param
         }
       }
     }
-    bVar6 = bdMessage::hasUnencryptedPayload((bdMessage *)(param_1.m_ptr)->_padding_);
+    bVar6 = bdMessage::hasUnencryptedPayload((bdMessage *)(message.m_ptr)->_padding_);
     if (bVar6) {
-      bVar10 = bdMessage::getUnencryptedPayload((bdMessage *)(param_1.m_ptr)->_padding_);
+      bVar10 = bdMessage::getUnencryptedPayload((bdMessage *)(message.m_ptr)->_padding_);
       uVar8 = bdByteBuffer::getDataSize((bdByteBuffer *)(bVar10.m_ptr)->_padding_);
       uVar12 = uVar12 + uVar8;
       if (local_res20 != (undefined8 *)0x0) {
@@ -872,7 +873,7 @@ bdUnicastConnection::send(bdUnicastConnection *this,bdReference<bdMessage> param
         pbVar11 = (bdDataChunk *)0x0;
       }
       else {
-        local_58 = (param_1.m_ptr)->_padding_;
+        local_58 = (message.m_ptr)->_padding_;
         if (local_58 != 0) {
           LOCK();
           *(int *)(local_58 + 8) = *(int *)(local_58 + 8) + 1;
@@ -880,7 +881,7 @@ bdUnicastConnection::send(bdUnicastConnection *this,bdReference<bdMessage> param
         }
         pbVar11 = bdDataChunk::bdDataChunk
                             ((bdDataChunk *)local_38,(bdMessage *)&local_58,
-                             param_2 ^ BD_DC_UNRELIABLE);
+                             reliable ^ BD_DC_UNRELIABLE);
       }
       if (pbVar11 != (bdDataChunk *)0x0) {
         LOCK();
@@ -888,7 +889,7 @@ bdUnicastConnection::send(bdUnicastConnection *this,bdReference<bdMessage> param
         UNLOCK();
       }
       local_30 = pbVar11;
-      if (param_2) {
+      if (reliable) {
         this_00 = this->m_reliableSendWindow;
         if (this_00 == (bdReliableSendWindow *)0x0) {
           local_38 = bdMemory::allocate(0xc40);
@@ -947,18 +948,18 @@ bdUnicastConnection::send(bdUnicastConnection *this,bdReference<bdMessage> param
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
                  ,"bdUnicastConnection::send",0x104,"connection not established.");
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((message.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((message.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(message.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (message.m_ptr)->_padding_ = 0;
     }
   }
   return bVar7;
@@ -1001,7 +1002,7 @@ void __thiscall bdUnicastConnection::close(bdUnicastConnection *this)
   code *pcVar2;
   uint uVar3;
   ulonglong uVar4;
-  bool bVar5;
+  bool expr;
   bdUnicastConnection *local_res8;
   
   if (this->m_state == BD_UC_CLOSED) {
@@ -1011,9 +1012,9 @@ void __thiscall bdUnicastConnection::close(bdUnicastConnection *this)
   if ((int)this->m_state < 3) {
     uVar4 = 0;
     if (*(int *)((longlong)&this->_padding_ + 4) != 0) {
-      bVar5 = *(int *)((longlong)&this->_padding_ + 4) != 0;
+      expr = *(int *)((longlong)&this->_padding_ + 4) != 0;
       do {
-        bdHandleAssert(bVar5,"rangeCheck(i)",
+        bdHandleAssert(expr,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                        ,"bdFastArray<class bdConnectionListener *>::operator []",0x50,
                        "bdFastArray<T>::operator[], rangecheck failed");
@@ -1026,7 +1027,7 @@ void __thiscall bdUnicastConnection::close(bdUnicastConnection *this)
         (*pcVar2)(plVar1,&local_res8);
         uVar3 = (int)uVar4 + 1;
         uVar4 = (ulonglong)uVar3;
-        bVar5 = true;
+        expr = true;
       } while (uVar3 < *(uint *)((longlong)&this->_padding_ + 4));
       this->m_state = BD_UC_CLOSED;
       return;
@@ -1053,8 +1054,8 @@ bdConnectionStatistics * __thiscall bdUnicastConnection::getStats(bdUnicastConne
 
 bdUnicastConnection * __thiscall
 bdUnicastConnection::bdUnicastConnection
-          (bdUnicastConnection *this,bdReference<bdCommonAddr> param_1,bdAddressMap *param_2,
-          bool param_3)
+          (bdUnicastConnection *this,bdReference<bdCommonAddr> dest,bdAddressMap *addrMap,
+          bool acceptOutOfOrder)
 
 {
   int *piVar1;
@@ -1062,7 +1063,7 @@ bdUnicastConnection::bdUnicastConnection
   undefined8 *puVar3;
   longlong local_res18 [2];
   
-  local_res18[0] = (param_1.m_ptr)->_padding_;
+  local_res18[0] = (dest.m_ptr)->_padding_;
   if (local_res18[0] != 0) {
     LOCK();
     *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
@@ -1086,27 +1087,27 @@ bdUnicastConnection::bdUnicastConnection
   bdStopwatch::bdStopwatch(&this->m_shutdownTimer);
   bdStopwatch::bdStopwatch(&this->m_shutdownGuard);
   (this->m_initAckChunk).m_ptr = (bdInitAckChunk *)0x0;
-  this->m_addrMap = param_2;
-  this->m_acceptOutOfOrder = param_3;
-  if (param_2 == (bdAddressMap *)0x0) {
+  this->m_addrMap = addrMap;
+  this->m_acceptOutOfOrder = acceptOutOfOrder;
+  if (addrMap == (bdAddressMap *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdConnection/connections",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
                  ,"bdUnicastConnection::bdUnicastConnection",0x154,
                  "Addr map pointer not initialised.");
   }
   reset(this);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((dest.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((dest.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(dest.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (dest.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -1117,7 +1118,7 @@ bdUnicastConnection::bdUnicastConnection
 
 bdUnicastConnection * __thiscall
 bdUnicastConnection::bdUnicastConnection
-          (bdUnicastConnection *this,bdAddressMap *param_1,bool param_2)
+          (bdUnicastConnection *this,bdAddressMap *addrMap,bool acceptOutOfOrder)
 
 {
   bdConnection::bdConnection((bdConnection *)this);
@@ -1138,9 +1139,9 @@ bdUnicastConnection::bdUnicastConnection
   bdStopwatch::bdStopwatch(&this->m_shutdownTimer);
   bdStopwatch::bdStopwatch(&this->m_shutdownGuard);
   (this->m_initAckChunk).m_ptr = (bdInitAckChunk *)0x0;
-  this->m_addrMap = param_1;
-  this->m_acceptOutOfOrder = param_2;
-  if (param_1 == (bdAddressMap *)0x0) {
+  this->m_addrMap = addrMap;
+  this->m_acceptOutOfOrder = acceptOutOfOrder;
+  if (addrMap == (bdAddressMap *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdConnection/connections",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
                  ,"bdUnicastConnection::bdUnicastConnection",0x163,
@@ -1203,7 +1204,8 @@ void __thiscall bdUnicastConnection::~bdUnicastConnection(bdUnicastConnection *t
 
 // 143A827F0  receive  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:370)
 
-bool __thiscall bdUnicastConnection::receive(bdUnicastConnection *this,uchar *param_1,uint param_2)
+bool __thiscall
+bdUnicastConnection::receive(bdUnicastConnection *this,uchar *buffer,uint bufferSize)
 
 {
   longlong *plVar1;
@@ -1231,7 +1233,7 @@ bool __thiscall bdUnicastConnection::receive(bdUnicastConnection *this,uchar *pa
     (**(code **)(this->_padding_ + 0x40))(this);
     return false;
   }
-  if (param_2 == 0) {
+  if (bufferSize == 0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connections",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
                  ,"bdUnicastConnection::receive",0x17d,"Received zero size packet passed.");
@@ -1241,8 +1243,8 @@ bool __thiscall bdUnicastConnection::receive(bdUnicastConnection *this,uchar *pa
   bVar5 = false;
   bVar11 = false;
   bdPacket::bdPacket(&local_78);
-  bVar4 = bdPacket::deserialize(&local_78,param_1,param_2);
-  bdConnectionStatistics::addBytesRecv(&this->m_stats,param_2 + 0x1c);
+  bVar4 = bdPacket::deserialize(&local_78,buffer,bufferSize);
+  bdConnectionStatistics::addBytesRecv(&this->m_stats,bufferSize + 0x1c);
   if (!bVar4) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connections",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
@@ -1251,7 +1253,7 @@ bool __thiscall bdUnicastConnection::receive(bdUnicastConnection *this,uchar *pa
     goto LAB_143a82ead;
   }
   bdConnectionStatistics::addPacketsRecv(&this->m_stats,1);
-  bdConnectionStatistics::addPacketSizeRecv(&this->m_stats,param_2);
+  bdConnectionStatistics::addPacketSizeRecv(&this->m_stats,bufferSize);
   uVar9 = 0;
   local_res8.m_ptr = (bdChunk *)0x0;
   bdPacket::getNextChunk(&local_78,&local_res8);
@@ -1456,7 +1458,7 @@ LAB_143a82ead:
 // 143A80240  getDataToSend  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:520)
 
 uint __thiscall
-bdUnicastConnection::getDataToSend(bdUnicastConnection *this,uchar *param_1,uint param_2)
+bdUnicastConnection::getDataToSend(bdUnicastConnection *this,uchar *buffer,uint bufferSize)
 
 {
   uint *puVar1;
@@ -1489,7 +1491,7 @@ bdUnicastConnection::getDataToSend(bdUnicastConnection *this,uchar *param_1,uint
   bdPacket local_80;
   
   local_a0 = 0xfffffffffffffffe;
-  bdPacket::bdPacket(&local_e8,this->m_peerTag,param_2);
+  bdPacket::bdPacket(&local_e8,this->m_peerTag,bufferSize);
   fVar12 = bdStopwatch::getElapsedTimeInSeconds(&this->m_shutdownGuard);
   if (5.0 < fVar12) {
     (**(code **)(this->_padding_ + 0x40))(this);
@@ -1656,7 +1658,7 @@ LAB_143a80365:
             }
           }
         }
-        bdPacket::bdPacket(&local_80,uVar8,param_2);
+        bdPacket::bdPacket(&local_80,uVar8,bufferSize);
         local_100 = (pNVar11->m_data).m_chunk.m_ptr;
         if (local_100 != (bdChunk *)0x0) {
           LOCK();
@@ -1665,7 +1667,7 @@ LAB_143a80365:
         }
         bdPacket::addChunk(&local_80,(bdChunk *)&local_100);
         bdQueue<bdUnicastConnection::bdControlChunkStore>::dequeue(this_00);
-        uVar8 = bdPacket::serialize(&local_80,param_1,param_2);
+        uVar8 = bdPacket::serialize(&local_80,buffer,bufferSize);
         bdPacket::~bdPacket(&local_80);
         if (local_118.m_ptr != (bdChunk *)0x0) {
           LOCK();
@@ -1793,8 +1795,8 @@ LAB_143a8087c:
   }
   bVar6 = bdPacket::isEmpty(&local_e8);
   if (!bVar6) {
-    uVar8 = bdPacket::serialize(&local_e8,param_1,param_2);
-    if (param_2 < uVar8) {
+    uVar8 = bdPacket::serialize(&local_e8,buffer,bufferSize);
+    if (bufferSize < uVar8) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdConnection/connections",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
                    ,"bdUnicastConnection::getDataToSend",0x2e3,"buffer overflow!");
@@ -1815,7 +1817,7 @@ LAB_143a80a12:
 // 143A80C30  getMessageToDispatch  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:762)
 
 bool __thiscall
-bdUnicastConnection::getMessageToDispatch(bdUnicastConnection *this,bdReference<bdMessage> *param_1)
+bdUnicastConnection::getMessageToDispatch(bdUnicastConnection *this,bdReference<bdMessage> *message)
 
 {
   int *piVar1;
@@ -1916,18 +1918,18 @@ LAB_143a80d07:
     }
     if (bVar7 == false) goto LAB_143a80d07;
   }
-  if (local_res8 != param_1) {
-    if (param_1->m_ptr != (bdMessage *)0x0) {
+  if (local_res8 != message) {
+    if (message->m_ptr != (bdMessage *)0x0) {
       LOCK();
-      plVar2 = &param_1->m_ptr->_padding_;
+      plVar2 = &message->m_ptr->_padding_;
       lVar5 = *plVar2;
       *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
-      if (((int)lVar5 == 1) && (pbVar4 = param_1->m_ptr, pbVar4 != (bdMessage *)0x0)) {
+      if (((int)lVar5 == 1) && (pbVar4 = message->m_ptr, pbVar4 != (bdMessage *)0x0)) {
         (**(code **)pbVar4->_padding_)(pbVar4,1);
       }
     }
-    param_1->m_ptr = (bdMessage *)local_res8[0];
+    message->m_ptr = (bdMessage *)local_res8[0];
     if (local_res8[0].m_ptr != (bdMessage *)0x0) {
       LOCK();
       *(int *)&(local_res8[0].m_ptr)->_padding_ = (int)(local_res8[0].m_ptr)->_padding_ + 1;
@@ -1953,26 +1955,26 @@ LAB_143a80e17:
 
 bool __thiscall
 bdUnicastConnection::getOutOfOrderMessageToDispatch
-          (bdUnicastConnection *this,bdReference<bdMessage> *param_1)
+          (bdUnicastConnection *this,bdReference<bdMessage> *message)
 
 {
   int *piVar1;
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  bdReference<bdMessage> bVar5;
-  bool bVar6;
+  bdReference<bdMessage> other;
+  bool bVar5;
   undefined8 in_R9;
   bdDataChunk *local_res8;
   undefined8 *local_res18;
-  undefined8 uVar7;
+  undefined8 uVar6;
   
-  uVar7 = 0xfffffffffffffffe;
-  bVar6 = false;
+  uVar6 = 0xfffffffffffffffe;
+  bVar5 = false;
   bdUnreliableReceiveWindow::getNextOutOfOrderToRead(&this->m_unreliableReceiveWindow);
   if (local_res8 != (bdDataChunk *)0x0) {
-    bVar5 = bdDataChunk::getMessage(local_res8);
-    bdReference<bdMessage>::operator=(param_1,(bdReference<bdMessage> *)bVar5.m_ptr);
+    other = bdDataChunk::getMessage(local_res8);
+    bdReference<bdMessage>::operator=(message,(bdReference<bdMessage> *)other.m_ptr);
     if (local_res18 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res18 + 1);
@@ -1983,7 +1985,7 @@ bdUnicastConnection::getOutOfOrderMessageToDispatch
         (**(code **)*local_res18)(local_res18,1);
       }
     }
-    bVar6 = true;
+    bVar5 = true;
   }
   if (local_res8 != (bdDataChunk *)0x0) {
     LOCK();
@@ -1993,19 +1995,20 @@ bdUnicastConnection::getOutOfOrderMessageToDispatch
     UNLOCK();
     if (((int)lVar4 == 1) && (local_res8 != (bdDataChunk *)0x0)) {
       (**(code **)local_res8->_padding_)
-                (local_res8,1,(undefined8 *)local_res8->_padding_,in_R9,uVar7);
+                (local_res8,1,(undefined8 *)local_res8->_padding_,in_R9,uVar6);
     }
   }
-  return bVar6;
+  return bVar5;
 }
 
 
 // 143A84A80  setAcceptOutOfOrder  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:810)
 
-void __thiscall bdUnicastConnection::setAcceptOutOfOrder(bdUnicastConnection *this,bool param_1)
+void __thiscall
+bdUnicastConnection::setAcceptOutOfOrder(bdUnicastConnection *this,bool acceptOutOfOrder)
 
 {
-  this->m_acceptOutOfOrder = param_1;
+  this->m_acceptOutOfOrder = acceptOutOfOrder;
   return;
 }
 
@@ -2013,7 +2016,7 @@ void __thiscall bdUnicastConnection::setAcceptOutOfOrder(bdUnicastConnection *th
 // 143A819A0  handleData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:815)
 
 bool __thiscall
-bdUnicastConnection::handleData(bdUnicastConnection *this,bdReference<bdChunk> *param_1)
+bdUnicastConnection::handleData(bdUnicastConnection *this,bdReference<bdChunk> *chunk)
 
 {
   longlong *plVar1;
@@ -2025,7 +2028,7 @@ bdUnicastConnection::handleData(bdUnicastConnection *this,bdReference<bdChunk> *
   bdDataChunk *local_res18;
   bdReliableReceiveWindow *local_res20;
   
-  this_00 = (bdDataChunk *)param_1->m_ptr;
+  this_00 = (bdDataChunk *)chunk->m_ptr;
   if (this_00 != (bdDataChunk *)0x0) {
     LOCK();
     *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
@@ -2098,7 +2101,7 @@ bdUnicastConnection::handleData(bdUnicastConnection *this,bdReference<bdChunk> *
 // 143A82170  handleSAck  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:842)
 
 bool __thiscall
-bdUnicastConnection::handleSAck(bdUnicastConnection *this,bdReference<bdChunk> *param_1)
+bdUnicastConnection::handleSAck(bdUnicastConnection *this,bdReference<bdChunk> *chunk)
 
 {
   longlong *plVar1;
@@ -2119,7 +2122,7 @@ bdUnicastConnection::handleSAck(bdUnicastConnection *this,bdReference<bdChunk> *
   bdChunk *local_res20;
   
   bVar6 = false;
-  pbVar3 = param_1->m_ptr;
+  pbVar3 = chunk->m_ptr;
   local_res10 = pbVar3;
   if (pbVar3 != (bdChunk *)0x0) {
     LOCK();
@@ -2221,7 +2224,7 @@ bdUnicastConnection::handleSAck(bdUnicastConnection *this,bdReference<bdChunk> *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdUnicastConnection::handleInit(bdUnicastConnection *this,bdReference<bdChunk> *param_1)
+bdUnicastConnection::handleInit(bdUnicastConnection *this,bdReference<bdChunk> *chunk)
 
 {
   longlong *plVar1;
@@ -2239,7 +2242,7 @@ bdUnicastConnection::handleInit(bdUnicastConnection *this,bdReference<bdChunk> *
   local_38 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
   bVar3 = false;
-  this_00 = (bdInitChunk *)param_1->m_ptr;
+  this_00 = (bdInitChunk *)chunk->m_ptr;
   if (this_00 != (bdInitChunk *)0x0) {
     LOCK();
     *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
@@ -2281,7 +2284,7 @@ bdUnicastConnection::handleInit(bdUnicastConnection *this,bdReference<bdChunk> *
       bdLogMessage(BD_LOG_INFO,"info/","bdConnection/connections",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
                    ,"bdUnicastConnection::handleInit",0x3bc,"uc::handling init: m_localTag: %X");
-      local_40 = param_1->m_ptr;
+      local_40 = chunk->m_ptr;
       if (local_40 != (bdChunk *)0x0) {
         LOCK();
         *(int *)&local_40->_padding_ = (int)local_40->_padding_ + 1;
@@ -2308,8 +2311,7 @@ bdUnicastConnection::handleInit(bdUnicastConnection *this,bdReference<bdChunk> *
 // 143A81EE0  handleInitAck  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:970)
 
 bool __thiscall
-bdUnicastConnection::handleInitAck
-          (bdUnicastConnection *this,bdReference<bdChunk> *param_1,uint param_2)
+bdUnicastConnection::handleInitAck(bdUnicastConnection *this,bdReference<bdChunk> *chunk,uint vtag)
 
 {
   longlong *plVar1;
@@ -2322,8 +2324,8 @@ bdUnicastConnection::handleInitAck
   
   bVar5 = false;
   if (this->m_state == BD_UC_COOKIE_WAIT) {
-    if (param_2 == this->m_localTag) {
-      this_00 = (bdInitAckChunk *)param_1->m_ptr;
+    if (vtag == this->m_localTag) {
+      this_00 = (bdInitAckChunk *)chunk->m_ptr;
       if (this_00 != (bdInitAckChunk *)0x0) {
         LOCK();
         *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
@@ -2398,7 +2400,7 @@ bdUnicastConnection::handleInitAck
 
 bool __thiscall
 bdUnicastConnection::handleCookieEcho
-          (bdUnicastConnection *this,bdReference<bdChunk> *param_1,uint param_2)
+          (bdUnicastConnection *this,bdReference<bdChunk> *chunk,uint __formal)
 
 {
   bdUnicastConnectionStatus bVar1;
@@ -2430,7 +2432,7 @@ bdUnicastConnection::handleCookieEcho
   local_58 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
   bVar12 = false;
-  local_80 = (bdCookieEchoChunk *)param_1->m_ptr;
+  local_80 = (bdCookieEchoChunk *)chunk->m_ptr;
   if (local_80 != (bdCookieEchoChunk *)0x0) {
     LOCK();
     *(int *)&local_80->_padding_ = (int)local_80->_padding_ + 1;
@@ -2656,18 +2658,18 @@ LAB_143a817aa:
 
 bool __thiscall
 bdUnicastConnection::handleCookieAck
-          (bdUnicastConnection *this,bdReference<bdChunk> *param_1,uint param_2)
+          (bdUnicastConnection *this,bdReference<bdChunk> *__formal,uint vtag)
 
 {
   longlong *plVar1;
   code *pcVar2;
   uint uVar3;
   ulonglong uVar4;
-  bool bVar5;
+  bool expr;
   bdUnicastConnection *local_res8;
-  char *pcVar6;
+  char *format;
   
-  if (param_2 == this->m_localTag) {
+  if (vtag == this->m_localTag) {
     if (this->m_state == BD_UC_COOKIE_ECHOED) {
       bdLogMessage(BD_LOG_INFO,"info/","bdConnection/connections",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
@@ -2676,9 +2678,9 @@ bdUnicastConnection::handleCookieAck
       uVar4 = 0;
       this->m_state = BD_UC_ESTABLISHED;
       if (*(int *)((longlong)&this->_padding_ + 4) != 0) {
-        bVar5 = *(int *)((longlong)&this->_padding_ + 4) != 0;
+        expr = *(int *)((longlong)&this->_padding_ + 4) != 0;
         do {
-          bdHandleAssert(bVar5,"rangeCheck(i)",
+          bdHandleAssert(expr,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                          ,"bdFastArray<class bdConnectionListener *>::operator []",0x50,
                          "bdFastArray<T>::operator[], rangecheck failed");
@@ -2691,22 +2693,22 @@ bdUnicastConnection::handleCookieAck
           (*pcVar2)(plVar1,&local_res8);
           uVar3 = (int)uVar4 + 1;
           uVar4 = (ulonglong)uVar3;
-          bVar5 = true;
+          expr = true;
         } while (uVar3 < *(uint *)((longlong)&this->_padding_ + 4));
       }
       bdStopwatch::reset(&this->m_cookieTimer);
       return true;
     }
-    pcVar6 = "Cookie ack received in invalid state: %u";
+    format = "Cookie ack received in invalid state: %u";
     uVar3 = 0x4c2;
   }
   else {
-    pcVar6 = "Invalid verification tag on cookie ack. (%X)";
+    format = "Invalid verification tag on cookie ack. (%X)";
     uVar3 = 0x4c7;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connections",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
-               ,"bdUnicastConnection::handleCookieAck",uVar3,pcVar6);
+               ,"bdUnicastConnection::handleCookieAck",uVar3,format);
   return false;
 }
 
@@ -2714,14 +2716,14 @@ bdUnicastConnection::handleCookieAck
 // 143A81BA0  handleHeartbeat  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:1230)
 
 bool __thiscall
-bdUnicastConnection::handleHeartbeat(bdUnicastConnection *this,bdReference<bdChunk> *param_1)
+bdUnicastConnection::handleHeartbeat(bdUnicastConnection *this,bdReference<bdChunk> *chunk)
 
 {
   bool bVar1;
   bdChunk *local_res8;
   
   bdStopwatch::start(&this->m_receiveTimer);
-  local_res8 = param_1->m_ptr;
+  local_res8 = chunk->m_ptr;
   if (local_res8 != (bdChunk *)0x0) {
     LOCK();
     *(int *)&local_res8->_padding_ = (int)local_res8->_padding_ + 1;
@@ -2735,7 +2737,7 @@ bdUnicastConnection::handleHeartbeat(bdUnicastConnection *this,bdReference<bdChu
 // 143A81C00  handleHeartbeatAck  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:1237)
 
 bool __thiscall
-bdUnicastConnection::handleHeartbeatAck(bdUnicastConnection *this,bdReference<bdChunk> *param_1)
+bdUnicastConnection::handleHeartbeatAck(bdUnicastConnection *this,bdReference<bdChunk> *__formal)
 
 {
   bdStopwatch::start(&this->m_receiveTimer);
@@ -2746,7 +2748,7 @@ bdUnicastConnection::handleHeartbeatAck(bdUnicastConnection *this,bdReference<bd
 // 143A82490  handleShutdown  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:1244)
 
 bool __thiscall
-bdUnicastConnection::handleShutdown(bdUnicastConnection *this,bdReference<bdChunk> *param_1)
+bdUnicastConnection::handleShutdown(bdUnicastConnection *this,bdReference<bdChunk> *__formal)
 
 {
   bool bVar1;
@@ -2785,15 +2787,15 @@ bdUnicastConnection::handleShutdown(bdUnicastConnection *this,bdReference<bdChun
 // 143A82620  handleShutdownAck  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:1274)
 
 bool __thiscall
-bdUnicastConnection::handleShutdownAck(bdUnicastConnection *this,bdReference<bdChunk> *param_1)
+bdUnicastConnection::handleShutdownAck(bdUnicastConnection *this,bdReference<bdChunk> *__formal)
 
 {
-  uint uVar1;
-  char *pcVar2;
+  uint line;
+  char *format;
   
   if (this->m_state == BD_UC_SHUTDOWN_SENT) {
-    pcVar2 = "uc::handling shutdown ack (a)";
-    uVar1 = 0x500;
+    format = "uc::handling shutdown ack (a)";
+    line = 0x500;
   }
   else {
     if (this->m_state != BD_UC_SHUTDOWN_ACK_SENT) {
@@ -2803,12 +2805,12 @@ bdUnicastConnection::handleShutdownAck(bdUnicastConnection *this,bdReference<bdC
                    "uc::handling shutdown ack (c) - unexpected (%u).");
       return false;
     }
-    pcVar2 = "uc::handling shutdown ack (b)";
-    uVar1 = 0x507;
+    format = "uc::handling shutdown ack (b)";
+    line = 0x507;
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdConnection/connections",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
-               ,"bdUnicastConnection::handleShutdownAck",uVar1,pcVar2);
+               ,"bdUnicastConnection::handleShutdownAck",line,format);
   sendShutdownComplete(this);
   (**(code **)(this->_padding_ + 0x40))(this);
   bdStopwatch::reset(&this->m_shutdownTimer);
@@ -2819,7 +2821,8 @@ bdUnicastConnection::handleShutdownAck(bdUnicastConnection *this,bdReference<bdC
 // 143A82720  handleShutdownComplete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:1302)
 
 bool __thiscall
-bdUnicastConnection::handleShutdownComplete(bdUnicastConnection *this,bdReference<bdChunk> *param_1)
+bdUnicastConnection::handleShutdownComplete
+          (bdUnicastConnection *this,bdReference<bdChunk> *__formal)
 
 {
   if (this->m_state != BD_UC_SHUTDOWN_ACK_SENT) {
@@ -2847,84 +2850,84 @@ bool __thiscall bdUnicastConnection::sendInit(bdUnicastConnection *this)
   longlong *plVar1;
   byte bVar2;
   longlong lVar3;
-  bool bVar4;
-  bdInitChunk *pbVar5;
+  bool expr;
+  bdInitChunk *pbVar4;
   bdControlChunkStore local_40;
   
-  bVar4 = this->m_state < BD_UC_COOKIE_ECHOED;
-  bdHandleAssert(bVar4,"result",
+  expr = this->m_state < BD_UC_COOKIE_ECHOED;
+  bdHandleAssert(expr,"result",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
                  ,"bdUnicastConnection::sendInit",0x52e,"invalid state to send init from.");
   bVar2 = this->m_initResends;
   this->m_initResends = bVar2 + 1;
   if (bVar2 < 200) {
     bdStopwatch::start(&this->m_initTimer);
-    pbVar5 = bdMemory::allocate(0x38);
-    if (pbVar5 == (bdInitChunk *)0x0) {
-      pbVar5 = (bdInitChunk *)0x0;
+    pbVar4 = bdMemory::allocate(0x38);
+    if (pbVar4 == (bdInitChunk *)0x0) {
+      pbVar4 = (bdInitChunk *)0x0;
     }
     else {
-      pbVar5 = bdInitChunk::bdInitChunk(pbVar5,this->m_localTag,15000);
+      pbVar4 = bdInitChunk::bdInitChunk(pbVar4,this->m_localTag,15000);
     }
-    if (pbVar5 != (bdInitChunk *)0x0) {
+    if (pbVar4 != (bdInitChunk *)0x0) {
       LOCK();
-      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+      *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
       UNLOCK();
       LOCK();
-      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+      *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
       UNLOCK();
       LOCK();
-      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+      *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
       UNLOCK();
     }
     local_40.m_lone = false;
-    local_40.m_chunk.m_ptr = (bdChunk *)pbVar5;
-    if (pbVar5 != (bdInitChunk *)0x0) {
+    local_40.m_chunk.m_ptr = (bdChunk *)pbVar4;
+    if (pbVar4 != (bdInitChunk *)0x0) {
       LOCK();
-      plVar1 = &pbVar5->_padding_;
+      plVar1 = &pbVar4->_padding_;
       lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
       if ((int)lVar3 == 1) {
-        (**(code **)pbVar5->_padding_)(pbVar5,1);
+        (**(code **)pbVar4->_padding_)(pbVar4,1);
       }
     }
     bdQueue<bdUnicastConnection::bdControlChunkStore>::enqueue(&this->m_outQueue,&local_40);
-    if (pbVar5 != (bdInitChunk *)0x0) {
+    if (pbVar4 != (bdInitChunk *)0x0) {
       LOCK();
-      plVar1 = &pbVar5->_padding_;
+      plVar1 = &pbVar4->_padding_;
       lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
       if ((int)lVar3 == 1) {
-        (**(code **)pbVar5->_padding_)(pbVar5,1);
+        (**(code **)pbVar4->_padding_)(pbVar4,1);
       }
     }
     bdLogMessage(BD_LOG_INFO,"info/","bdConnection/connections",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
                  ,"bdUnicastConnection::sendInit",0x538,"uc::sending init: m_localTag: %X");
-    if (pbVar5 != (bdInitChunk *)0x0) {
+    if (pbVar4 != (bdInitChunk *)0x0) {
       LOCK();
-      plVar1 = &pbVar5->_padding_;
+      plVar1 = &pbVar4->_padding_;
       lVar3 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
       if ((int)lVar3 == 1) {
-        (**(code **)pbVar5->_padding_)(pbVar5,1);
+        (**(code **)pbVar4->_padding_)(pbVar4,1);
       }
     }
   }
   else {
-    bVar4 = false;
+    expr = false;
   }
-  return bVar4;
+  return expr;
 }
 
 
 // 143A84140  sendInitAck  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:1348)
 
 bool __thiscall
-bdUnicastConnection::sendInitAck(bdUnicastConnection *this,bdReference<bdInitChunk> param_1)
+bdUnicastConnection::sendInitAck(bdUnicastConnection *this,bdReference<bdInitChunk> chunk)
 
 {
   longlong *plVar1;
@@ -2932,48 +2935,48 @@ bdUnicastConnection::sendInitAck(bdUnicastConnection *this,bdReference<bdInitChu
   int iVar3;
   undefined8 *puVar4;
   longlong lVar5;
-  uint uVar6;
-  uint uVar7;
+  uint peerTag;
+  uint localTag;
   bdTrulyRandomImpl *this_00;
-  bdCookie *pbVar8;
-  bdInitAckChunk *pbVar9;
-  uint uVar10;
-  uint uVar11;
-  bool bVar12;
+  bdCookie *pbVar6;
+  bdInitAckChunk *pbVar7;
+  uint peerTieTag;
+  uint localTieTag;
+  bool bVar8;
   bdCookie *pbStackX_8;
   bdInitChunk *local_res10;
   bdCookie *pbStackX_18;
   bdInitAckChunk *pbStackX_20;
   bdControlChunkStore abStack_60 [2];
   
-  bVar12 = true;
-  local_res10 = param_1.m_ptr;
-  uVar6 = bdInitChunk::getInitTag((bdInitChunk *)(param_1.m_ptr)->_padding_);
-  uVar10 = 0;
-  uVar11 = 0;
+  bVar8 = true;
+  local_res10 = chunk.m_ptr;
+  peerTag = bdInitChunk::getInitTag((bdInitChunk *)(chunk.m_ptr)->_padding_);
+  peerTieTag = 0;
+  localTieTag = 0;
   switch(this->m_state) {
   case BD_UC_CLOSED:
   case BD_UC_SHUTDOWN_ACK_SENT:
-    this->m_peerTag = uVar6;
-    uVar7 = this->m_localTag;
+    this->m_peerTag = peerTag;
+    localTag = this->m_localTag;
     break;
   case BD_UC_COOKIE_ECHOED:
-    uVar10 = this->m_peerTag;
-    uVar11 = this->m_localTag;
+    peerTieTag = this->m_peerTag;
+    localTieTag = this->m_localTag;
   case BD_UC_COOKIE_WAIT:
-    uVar7 = this->m_localTag;
+    localTag = this->m_localTag;
     break;
   case BD_UC_ESTABLISHED:
   case BD_UC_SHUTDOWN_PENDING:
   case BD_UC_SHUTDOWN_SENT:
   case BD_UC_SHUTDOWN_RECEIVED:
     this_00 = bdSingleton<bdTrulyRandomImpl>::getInstance();
-    uVar7 = bdTrulyRandomImpl::getRandomUInt(this_00);
-    uVar10 = this->m_peerTag;
-    uVar11 = this->m_localTag;
+    localTag = bdTrulyRandomImpl::getRandomUInt(this_00);
+    peerTieTag = this->m_peerTag;
+    localTieTag = this->m_localTag;
     break;
   default:
-    bVar12 = false;
+    bVar8 = false;
     bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/connections",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
                  ,"bdUnicastConnection::sendInitAck",0x58c,
@@ -2982,111 +2985,112 @@ bdUnicastConnection::sendInitAck(bdUnicastConnection *this,bdReference<bdInitChu
   }
   pbStackX_8 = bdMemory::allocate(0x20);
   if (pbStackX_8 == (bdCookie *)0x0) {
-    pbVar8 = (bdCookie *)0x0;
+    pbVar6 = (bdCookie *)0x0;
   }
   else {
-    pbVar8 = bdCookie::bdCookie(pbStackX_8,uVar7,uVar6,uVar11,uVar10);
+    pbVar6 = bdCookie::bdCookie(pbStackX_8,localTag,peerTag,localTieTag,peerTieTag);
   }
-  if (pbVar8 != (bdCookie *)0x0) {
+  if (pbVar6 != (bdCookie *)0x0) {
     LOCK();
-    *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+    *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
     UNLOCK();
   }
-  pbStackX_18 = pbVar8;
+  pbStackX_18 = pbVar6;
   pbStackX_20 = bdMemory::allocate(0x40);
   if (pbStackX_20 == (bdInitAckChunk *)0x0) {
-    pbVar9 = (bdInitAckChunk *)0x0;
+    pbVar7 = (bdInitAckChunk *)0x0;
   }
   else {
-    if (pbVar8 != (bdCookie *)0x0) {
+    if (pbVar6 != (bdCookie *)0x0) {
       LOCK();
-      *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+      *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
       UNLOCK();
     }
-    pbStackX_8 = pbVar8;
-    pbVar9 = bdInitAckChunk::bdInitAckChunk(pbStackX_20,uVar7,(bdCookie *)&pbStackX_8,15000,uVar6);
+    pbStackX_8 = pbVar6;
+    pbVar7 = bdInitAckChunk::bdInitAckChunk
+                       (pbStackX_20,localTag,(bdCookie *)&pbStackX_8,15000,peerTag);
   }
-  if (pbVar9 != (bdInitAckChunk *)0x0) {
+  if (pbVar7 != (bdInitAckChunk *)0x0) {
     LOCK();
-    *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
     LOCK();
-    *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
     LOCK();
-    *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
   }
   abStack_60[0].m_lone = true;
-  abStack_60[0].m_chunk.m_ptr = (bdChunk *)pbVar9;
-  if (pbVar9 != (bdInitAckChunk *)0x0) {
+  abStack_60[0].m_chunk.m_ptr = (bdChunk *)pbVar7;
+  if (pbVar7 != (bdInitAckChunk *)0x0) {
     LOCK();
-    plVar1 = &pbVar9->_padding_;
+    plVar1 = &pbVar7->_padding_;
     lVar5 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
-      (**(code **)pbVar9->_padding_)(pbVar9,1);
+      (**(code **)pbVar7->_padding_)(pbVar7,1);
     }
   }
   bdQueue<bdUnicastConnection::bdControlChunkStore>::enqueue(&this->m_outQueue,abStack_60);
-  if (pbVar9 != (bdInitAckChunk *)0x0) {
+  if (pbVar7 != (bdInitAckChunk *)0x0) {
     LOCK();
-    plVar1 = &pbVar9->_padding_;
+    plVar1 = &pbVar7->_padding_;
     lVar5 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
-      (**(code **)pbVar9->_padding_)(pbVar9,1);
+      (**(code **)pbVar7->_padding_)(pbVar7,1);
     }
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdConnection/connections",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdunicastconnection.cpp"
                ,"bdUnicastConnection::sendInitAck",0x588,
                "uc::sending init ack: m_localTag/localTag/m_peerTag: %X/%X/%X");
-  if (pbVar9 != (bdInitAckChunk *)0x0) {
+  if (pbVar7 != (bdInitAckChunk *)0x0) {
     LOCK();
-    plVar1 = &pbVar9->_padding_;
+    plVar1 = &pbVar7->_padding_;
     lVar5 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
-      (**(code **)pbVar9->_padding_)(pbVar9,1);
+      (**(code **)pbVar7->_padding_)(pbVar7,1);
     }
   }
-  if (pbVar8 != (bdCookie *)0x0) {
+  if (pbVar6 != (bdCookie *)0x0) {
     LOCK();
-    plVar1 = &pbVar8->_padding_;
+    plVar1 = &pbVar6->_padding_;
     lVar5 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
-      (**(code **)pbVar8->_padding_)(pbVar8,1);
+      (**(code **)pbVar6->_padding_)(pbVar6,1);
     }
   }
 LAB_143a843e0:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((chunk.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((chunk.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(chunk.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (chunk.m_ptr)->_padding_ = 0;
     }
   }
-  return bVar12;
+  return bVar8;
 }
 
 
 // 143A838C0  sendCookieEcho  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:1427)
 
 bool __thiscall
-bdUnicastConnection::sendCookieEcho(bdUnicastConnection *this,bdReference<bdInitAckChunk> param_1)
+bdUnicastConnection::sendCookieEcho(bdUnicastConnection *this,bdReference<bdInitAckChunk> chunk)
 
 {
   longlong *plVar1;
@@ -3108,8 +3112,8 @@ bdUnicastConnection::sendCookieEcho(bdUnicastConnection *this,bdReference<bdInit
   
   bVar11 = true;
   pbVar3 = &this->m_initAckChunk;
-  local_res10 = param_1.m_ptr;
-  if (param_1.m_ptr != (bdInitAckChunk *)pbVar3) {
+  local_res10 = chunk.m_ptr;
+  if (chunk.m_ptr != (bdInitAckChunk *)pbVar3) {
     if (pbVar3->m_ptr != (bdInitAckChunk *)0x0) {
       LOCK();
       plVar1 = &pbVar3->m_ptr->_padding_;
@@ -3120,7 +3124,7 @@ bdUnicastConnection::sendCookieEcho(bdUnicastConnection *this,bdReference<bdInit
         (**(code **)pbVar6->_padding_)(pbVar6,1);
       }
     }
-    pbVar6 = (bdInitAckChunk *)(param_1.m_ptr)->_padding_;
+    pbVar6 = (bdInitAckChunk *)(chunk.m_ptr)->_padding_;
     pbVar3->m_ptr = pbVar6;
     if (pbVar6 != (bdInitAckChunk *)0x0) {
       LOCK();
@@ -3132,7 +3136,7 @@ bdUnicastConnection::sendCookieEcho(bdUnicastConnection *this,bdReference<bdInit
   this->m_cookieResends = bVar5 + 1;
   if (bVar5 < 200) {
     local_res8.m_ptr = (bdByteBuffer *)0x0;
-    bVar9 = bdInitAckChunk::getCookie((bdInitAckChunk *)(param_1.m_ptr)->_padding_,&local_res8);
+    bVar9 = bdInitAckChunk::getCookie((bdInitAckChunk *)(chunk.m_ptr)->_padding_,&local_res8);
     if (bVar9) {
       bdStopwatch::start(&this->m_cookieTimer);
       local_res20 = bdMemory::allocate(0x30);
@@ -3211,18 +3215,18 @@ bdUnicastConnection::sendCookieEcho(bdUnicastConnection *this,bdReference<bdInit
   else {
     bVar11 = false;
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((chunk.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((chunk.m_ptr)->_padding_ + 8);
     iVar4 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar4 == 1) {
-      puVar7 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar7 = (undefined8 *)(chunk.m_ptr)->_padding_;
       if (puVar7 != (undefined8 *)0x0) {
         (**(code **)*puVar7)(puVar7,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (chunk.m_ptr)->_padding_ = 0;
     }
   }
   return bVar11;
@@ -3301,7 +3305,7 @@ bool __thiscall bdUnicastConnection::sendCookieAck(bdUnicastConnection *this)
 // 143A83BE0  sendHeartbeat  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:1468)
 
 bool __thiscall
-bdUnicastConnection::sendHeartbeat(bdUnicastConnection *this,bdReference<bdInitChunk> param_1)
+bdUnicastConnection::sendHeartbeat(bdUnicastConnection *this,bdReference<bdInitChunk> __formal)
 
 {
   longlong *plVar1;
@@ -3367,18 +3371,18 @@ bdUnicastConnection::sendHeartbeat(bdUnicastConnection *this,bdReference<bdInitC
       (**(code **)pbVar6->_padding_)(pbVar6,1);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((__formal.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((__formal.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(__formal.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (__formal.m_ptr)->_padding_ = 0;
     }
   }
   return true;
@@ -3388,7 +3392,7 @@ bdUnicastConnection::sendHeartbeat(bdUnicastConnection *this,bdReference<bdInitC
 // 143A83D60  sendHeartbeatAck  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:1477)
 
 bool __thiscall
-bdUnicastConnection::sendHeartbeatAck(bdUnicastConnection *this,bdReference<bdInitChunk> param_1)
+bdUnicastConnection::sendHeartbeatAck(bdUnicastConnection *this,bdReference<bdInitChunk> __formal)
 
 {
   longlong *plVar1;
@@ -3459,18 +3463,18 @@ bdUnicastConnection::sendHeartbeatAck(bdUnicastConnection *this,bdReference<bdIn
       }
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((__formal.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((__formal.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(__formal.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1,in_R8,in_R9,uVar8);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (__formal.m_ptr)->_padding_ = 0;
     }
   }
   return true;
@@ -3704,12 +3708,12 @@ void __thiscall bdUnicastConnection::reset(bdUnicastConnection *this)
   uint *puVar2;
   bdReliableReceiveWindow *this_00;
   bdReliableSendWindow *this_01;
-  Node *pNVar3;
-  bdChunk *pbVar4;
-  longlong lVar5;
-  uint uVar6;
+  Node *p;
+  bdChunk *pbVar3;
+  longlong lVar4;
+  uint uVar5;
   bdTrulyRandomImpl *this_02;
-  bool bVar7;
+  bool bVar6;
   
   this_00 = this->m_reliableRecvWindow;
   if (this_00 != (bdReliableReceiveWindow *)0x0) {
@@ -3724,42 +3728,42 @@ void __thiscall bdUnicastConnection::reset(bdUnicastConnection *this)
   this->m_reliableRecvWindow = (bdReliableReceiveWindow *)0x0;
   this->m_reliableSendWindow = (bdReliableSendWindow *)0x0;
   if ((this->m_outQueue).m_list.m_size != 0) {
-    bVar7 = (this->m_outQueue).m_list.m_size == 0;
+    bVar6 = (this->m_outQueue).m_list.m_size == 0;
     do {
-      bdHandleAssert(!bVar7,"getSize() > 0",
+      bdHandleAssert(!bVar6,"getSize() > 0",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                      ,"bdQueue<class bdUnicastConnection::bdControlChunkStore>::dequeue",0x12,
                      "bdQueue::dequeue, queue empty, can\'t dequeue.");
-      pNVar3 = (this->m_outQueue).m_list.m_head;
-      if (pNVar3 != (Node *)0x0) {
-        (this->m_outQueue).m_list.m_head = pNVar3->m_next;
-        if (pNVar3 == (this->m_outQueue).m_list.m_tail) {
-          (this->m_outQueue).m_list.m_tail = pNVar3->m_prev;
+      p = (this->m_outQueue).m_list.m_head;
+      if (p != (Node *)0x0) {
+        (this->m_outQueue).m_list.m_head = p->m_next;
+        if (p == (this->m_outQueue).m_list.m_tail) {
+          (this->m_outQueue).m_list.m_tail = p->m_prev;
         }
         else {
-          pNVar3->m_next->m_prev = pNVar3->m_prev;
+          p->m_next->m_prev = p->m_prev;
         }
-        pbVar4 = (pNVar3->m_data).m_chunk.m_ptr;
-        if (pbVar4 != (bdChunk *)0x0) {
+        pbVar3 = (p->m_data).m_chunk.m_ptr;
+        if (pbVar3 != (bdChunk *)0x0) {
           LOCK();
-          plVar1 = &pbVar4->_padding_;
-          lVar5 = *plVar1;
+          plVar1 = &pbVar3->_padding_;
+          lVar4 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if ((int)lVar5 == 1) {
-            pbVar4 = (pNVar3->m_data).m_chunk.m_ptr;
-            if (pbVar4 != (bdChunk *)0x0) {
-              (**(code **)pbVar4->_padding_)(pbVar4,1);
+          if ((int)lVar4 == 1) {
+            pbVar3 = (p->m_data).m_chunk.m_ptr;
+            if (pbVar3 != (bdChunk *)0x0) {
+              (**(code **)pbVar3->_padding_)(pbVar3,1);
             }
-            (pNVar3->m_data).m_chunk.m_ptr = (bdChunk *)0x0;
+            (p->m_data).m_chunk.m_ptr = (bdChunk *)0x0;
           }
         }
-        bdMemory::deallocate(pNVar3);
+        bdMemory::deallocate(p);
         puVar2 = &(this->m_outQueue).m_list.m_size;
         *puVar2 = *puVar2 - 1;
       }
-      bVar7 = (this->m_outQueue).m_list.m_size == 0;
-    } while (!bVar7);
+      bVar6 = (this->m_outQueue).m_list.m_size == 0;
+    } while (!bVar6);
   }
   bdUnreliableReceiveWindow::reset(&this->m_unreliableReceiveWindow);
   bdUnreliableSendWindow::reset(&this->m_unreliableSendWindow);
@@ -3769,8 +3773,8 @@ void __thiscall bdUnicastConnection::reset(bdUnicastConnection *this)
   this->m_cookieResends = '\0';
   this->m_shutdownResends = '\0';
   this_02 = bdSingleton<bdTrulyRandomImpl>::getInstance();
-  uVar6 = bdTrulyRandomImpl::getRandomUInt(this_02);
-  this->m_localTag = uVar6;
+  uVar5 = bdTrulyRandomImpl::getRandomUInt(this_02);
+  this->m_localTag = uVar5;
   this->m_peerTag = 0;
   this->m_smoothedRTT = 0.0;
   this->m_RTTVariation = 0.0;
@@ -3780,7 +3784,7 @@ void __thiscall bdUnicastConnection::reset(bdUnicastConnection *this)
 
 // 143A7FAA0  callListenersConnect  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdunicastconnection.cpp:1575)
 
-void __thiscall bdUnicastConnection::callListenersConnect(bdUnicastConnection *this,bool param_1)
+void __thiscall bdUnicastConnection::callListenersConnect(bdUnicastConnection *this,bool success)
 
 {
   uint uVar1;
@@ -3797,7 +3801,7 @@ void __thiscall bdUnicastConnection::callListenersConnect(bdUnicastConnection *t
     do {
       uVar1 = *(uint *)((longlong)&this->_padding_ + 4);
       uVar4 = (uint)uVar5;
-      if (param_1) {
+      if (success) {
         bdHandleAssert(uVar4 < uVar1,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                        ,"bdFastArray<class bdConnectionListener *>::operator []",0x50,
@@ -3842,7 +3846,7 @@ void __thiscall bdUnicastConnection::callListenersDisconnect(bdUnicastConnection
   ulonglong uVar6;
   longlong *plVar7;
   uint uVar8;
-  bool bVar9;
+  bool expr;
   bdUnicastConnection *local_res8;
   
   uVar8 = (uint)this->_padding_;
@@ -3857,10 +3861,10 @@ void __thiscall bdUnicastConnection::callListenersDisconnect(bdUnicastConnection
   }
   uVar8 = 0;
   if (uVar1 != 0) {
-    bVar9 = uVar1 != 0;
+    expr = uVar1 != 0;
     plVar7 = _Dst;
     do {
-      bdHandleAssert(bVar9,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<class bdConnectionListener *>::operator []",0x50,
                      "bdFastArray<T>::operator[], rangecheck failed");
@@ -3869,7 +3873,7 @@ void __thiscall bdUnicastConnection::callListenersDisconnect(bdUnicastConnection
       if (uVar2 != 0) {
         do {
           if (*plVar7 == *(longlong *)(this->_padding_ + uVar6 * 8)) {
-            bdHandleAssert(bVar9,"rangeCheck(i)",
+            bdHandleAssert(expr,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                            ,"bdFastArray<class bdConnectionListener *>::operator []",0x50,
                            "bdFastArray<T>::operator[], rangecheck failed");
@@ -3890,7 +3894,7 @@ void __thiscall bdUnicastConnection::callListenersDisconnect(bdUnicastConnection
       }
       uVar8 = uVar8 + 1;
       plVar7 = plVar7 + 1;
-      bVar9 = true;
+      expr = true;
     } while (uVar8 < uVar1);
   }
   bdMemory::deallocate(_Dst);
@@ -3907,14 +3911,14 @@ void __thiscall bdUnicastConnection::callListenersReconnect(bdUnicastConnection 
   code *pcVar2;
   uint uVar3;
   ulonglong uVar4;
-  bool bVar5;
+  bool expr;
   bdUnicastConnection *local_res8;
   
   uVar4 = 0;
   if (*(int *)((longlong)&this->_padding_ + 4) != 0) {
-    bVar5 = *(int *)((longlong)&this->_padding_ + 4) != 0;
+    expr = *(int *)((longlong)&this->_padding_ + 4) != 0;
     do {
-      bdHandleAssert(bVar5,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<class bdConnectionListener *>::operator []",0x50,
                      "bdFastArray<T>::operator[], rangecheck failed");
@@ -3927,7 +3931,7 @@ void __thiscall bdUnicastConnection::callListenersReconnect(bdUnicastConnection 
       (*pcVar2)(plVar1,&local_res8);
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-      bVar5 = true;
+      expr = true;
     } while (uVar3 < *(uint *)((longlong)&this->_padding_ + 4));
   }
   return;
@@ -3961,21 +3965,21 @@ bdQueue<bdUnicastConnection::bdControlChunkStore>::
   Node *pNVar2;
   bdChunk *pbVar3;
   longlong lVar4;
-  Node *pNVar5;
+  Node *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pNVar5 = (this->m_list).m_head;
-  if (pNVar5 == (Node *)0x0) {
+  uVar5 = 0xfffffffffffffffe;
+  p = (this->m_list).m_head;
+  if (p == (Node *)0x0) {
     (this->m_list).m_tail = (Node *)0x0;
     (this->m_list).m_size = 0;
   }
   else {
     do {
-      pNVar2 = pNVar5->m_next;
-      pbVar3 = (pNVar5->m_data).m_chunk.m_ptr;
+      pNVar2 = p->m_next;
+      pbVar3 = (p->m_data).m_chunk.m_ptr;
       if (pbVar3 != (bdChunk *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
@@ -3983,16 +3987,16 @@ bdQueue<bdUnicastConnection::bdControlChunkStore>::
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = (pNVar5->m_data).m_chunk.m_ptr;
+          pbVar3 = (p->m_data).m_chunk.m_ptr;
           if (pbVar3 != (bdChunk *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar5);
           }
-          (pNVar5->m_data).m_chunk.m_ptr = (bdChunk *)0x0;
+          (p->m_data).m_chunk.m_ptr = (bdChunk *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar5);
+      bdMemory::deallocate(p);
       (this->m_list).m_head = pNVar2;
-      pNVar5 = pNVar2;
+      p = pNVar2;
     } while (pNVar2 != (Node *)0x0);
     (this->m_list).m_tail = (Node *)0x0;
     (this->m_list).m_size = 0;

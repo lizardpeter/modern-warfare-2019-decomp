@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl fast_s_mp_mul_high_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,int param_4)
+int __cdecl fast_s_mp_mul_high_digs(mp_int *a,mp_int *b,mp_int *c,int digs)
 
 {
   int iVar1;
@@ -30,20 +30,20 @@ int __cdecl fast_s_mp_mul_high_digs(mp_int *param_1,mp_int *param_2,mp_int *para
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_888;
-  lVar9 = (longlong)param_4;
-  iVar6 = param_2->used + param_1->used;
-  local_868 = param_3;
-  if ((iVar6 <= param_3->alloc) || (iVar6 = mp_grow(param_3,iVar6), iVar6 == 0)) {
+  lVar9 = (longlong)digs;
+  iVar6 = b->used + a->used;
+  local_868 = c;
+  if ((iVar6 <= c->alloc) || (iVar6 = mp_grow(c,iVar6), iVar6 == 0)) {
     uVar12 = 0;
-    iVar2 = param_1->used;
-    iVar6 = iVar2 + param_2->used;
+    iVar2 = a->used;
+    iVar6 = iVar2 + b->used;
     lVar8 = (longlong)iVar6;
     if (lVar9 < lVar8) {
-      puVar11 = param_2->dp;
-      iVar1 = param_2->used + -1;
-      puVar4 = param_1->dp;
+      puVar11 = b->dp;
+      iVar1 = b->used + -1;
+      puVar4 = a->dp;
       lVar15 = lVar9;
-      iVar16 = param_4;
+      iVar16 = digs;
       do {
         iVar7 = iVar1;
         if (iVar16 <= iVar1) {
@@ -71,25 +71,25 @@ int __cdecl fast_s_mp_mul_high_digs(mp_int *param_1,mp_int *param_2,mp_int *para
         uVar12 = uVar12 >> 0x1c;
         auStack_858[lVar15] = uVar13 & 0xfffffff;
         lVar15 = lVar15 + 1;
-        param_3 = local_868;
+        c = local_868;
       } while (lVar15 < lVar8);
     }
-    iVar2 = param_3->used;
-    param_3->used = iVar6;
-    puVar11 = param_3->dp + lVar9;
+    iVar2 = c->used;
+    c->used = iVar6;
+    puVar11 = c->dp + lVar9;
     if (lVar9 < lVar8) {
       lVar8 = lVar8 - lVar9;
       memcpy(puVar11,auStack_858 + lVar9,lVar8 * 4);
-      param_4 = param_4 + (int)lVar8;
+      digs = digs + (int)lVar8;
       puVar11 = puVar11 + lVar8;
     }
-    if (param_4 < iVar2) {
-      for (lVar9 = (longlong)(iVar2 - param_4); lVar9 != 0; lVar9 = lVar9 + -1) {
+    if (digs < iVar2) {
+      for (lVar9 = (longlong)(iVar2 - digs); lVar9 != 0; lVar9 = lVar9 + -1) {
         *puVar11 = 0;
         puVar11 = puVar11 + 1;
       }
     }
-    mp_clamp(param_3);
+    mp_clamp(c);
     iVar6 = 0;
   }
   return iVar6;

@@ -3,8 +3,8 @@
 // 14391C2D0  optimize  (<external>/clients/infinityward/2018_2/source/common/internal/geometryprocessing/collisiongeometryoptimizer/hkgpcgo.cpp:15)
 
 void __cdecl
-hkgpCgo::optimize(Config *param_1,hkGeometry *param_2,IProgress *param_3,
-                 hkArray<hkgpCgo::ClusterData,hkContainerHeapAllocator> *param_4)
+hkgpCgo::optimize(Config *config,hkGeometry *geometry,IProgress *progress,
+                 hkArray<hkgpCgo::ClusterData,hkContainerHeapAllocator> *clusters)
 
 {
   int iVar1;
@@ -42,11 +42,11 @@ hkgpCgo::optimize(Config *param_1,hkGeometry *param_2,IProgress *param_3,
   fVar12 = 0.0;
   do {
     bVar6 = 0;
-    if (param_1->m_tracker != (Tracker *)0x0) {
-      bVar6 = (**(code **)((longlong)*param_1->m_tracker + 8))();
+    if (config->m_tracker != (Tracker *)0x0) {
+      bVar6 = (**(code **)((longlong)*config->m_tracker + 8))();
     }
-    iVar1 = *(int *)&(param_2->m_triangles).field_0x8;
-    iVar2 = *(int *)&(param_2->m_vertices).field_0x8;
+    iVar1 = *(int *)&(geometry->m_triangles).field_0x8;
+    iVar2 = *(int *)&(geometry->m_vertices).field_0x8;
     local_228._32_4_ = 3.40282e+38;
     local_228._36_4_ = 0.0;
     local_228._40_4_ = 3.40282e+38;
@@ -103,52 +103,53 @@ hkgpCgo::optimize(Config *param_1,hkGeometry *param_2,IProgress *param_3,
     local_a0._8_4_ = 0;
     local_a0._12_4_ = 0x80000000;
     hkCriticalSection::hkCriticalSection(local_90,0);
-    hkPropertyBag::operator=((hkPropertyBag *)(local_228 + 8),(hkPropertyBag *)&param_1->_padding_);
-    local_228._32_4_ = param_1->m_maxDistance;
-    local_228._36_4_ = param_1->m_maxShrink;
-    local_228._40_4_ = param_1->m_maxAngle;
-    local_228._44_4_ = param_1->m_minEdgeRatio;
-    local_228._48_4_ = param_1->m_maxAngleDrift;
-    local_228._52_4_ = param_1->m_weldDistance;
-    local_228._56_4_ = param_1->m_updateThreshold;
-    local_228._60_4_ = param_1->m_degenerateTolerance;
-    local_228._24_4_ = param_1->m_semantic;
-    local_228._28_4_ = param_1->m_combinator;
-    local_228._68_4_ = param_1->m_maxVertices;
-    local_228[0x48] = (param_1->m_inverseOrientation).m_bool;
-    local_228[0x49] = (param_1->m_proportionalShrinking).m_bool;
-    local_228[0x4a] = (param_1->m_multiPass).m_bool;
-    local_228[0x4b] = (param_1->m_protectNakedBoundaries).m_bool;
-    local_228[0x4c] = (param_1->m_protectMaterialBoundaries).m_bool;
-    local_228[0x4d] = (param_1->m_decimateComponents).m_bool;
-    local_228._64_4_ = param_1->m_flatAngle;
-    local_1d8._0_8_ = param_1->m_taskQueue;
-    local_1d8._8_8_ = param_1->m_tracker;
-    local_1c4 = param_1->m_minDistance;
-    local_1c0 = param_1->m_minConvergence;
-    local_1c8 = param_1->m_solverAccuracy;
-    local_1bc._0_1_ = (param_1->m_project).m_bool;
-    local_1bc._1_1_ = (param_1->m_buildClusters).m_bool;
-    local_1bc._2_1_ = (param_1->m_useAccumulatedError).m_bool;
-    local_1bc._3_1_ = (param_1->m_useLegacySolver).m_bool;
-    hkgpCgoInternal::load((hkgpCgoInternal *)local_228,param_2);
+    hkPropertyBag::operator=((hkPropertyBag *)(local_228 + 8),(hkPropertyBag *)&config->_padding_);
+    local_228._32_4_ = config->m_maxDistance;
+    local_228._36_4_ = config->m_maxShrink;
+    local_228._40_4_ = config->m_maxAngle;
+    local_228._44_4_ = config->m_minEdgeRatio;
+    local_228._48_4_ = config->m_maxAngleDrift;
+    local_228._52_4_ = config->m_weldDistance;
+    local_228._56_4_ = config->m_updateThreshold;
+    local_228._60_4_ = config->m_degenerateTolerance;
+    local_228._24_4_ = config->m_semantic;
+    local_228._28_4_ = config->m_combinator;
+    local_228._68_4_ = config->m_maxVertices;
+    local_228[0x48] = (config->m_inverseOrientation).m_bool;
+    local_228[0x49] = (config->m_proportionalShrinking).m_bool;
+    local_228[0x4a] = (config->m_multiPass).m_bool;
+    local_228[0x4b] = (config->m_protectNakedBoundaries).m_bool;
+    local_228[0x4c] = (config->m_protectMaterialBoundaries).m_bool;
+    local_228[0x4d] = (config->m_decimateComponents).m_bool;
+    local_228._64_4_ = config->m_flatAngle;
+    local_1d8._0_8_ = config->m_taskQueue;
+    local_1d8._8_8_ = config->m_tracker;
+    local_1c4 = config->m_minDistance;
+    local_1c0 = config->m_minConvergence;
+    local_1c8 = config->m_solverAccuracy;
+    local_1bc._0_1_ = (config->m_project).m_bool;
+    local_1bc._1_1_ = (config->m_buildClusters).m_bool;
+    local_1bc._2_1_ = (config->m_useAccumulatedError).m_bool;
+    local_1bc._3_1_ = (config->m_useLegacySolver).m_bool;
+    hkgpCgoInternal::load((hkgpCgoInternal *)local_228,geometry);
     pEVar9 = hkgpCgoInternal::getBestEdge((hkgpCgoInternal *)local_228);
     while (((pEVar9 != (EdgeInfo *)0x0 &&
             (pEVar9 = hkgpCgoInternal::getBestEdge((hkgpCgoInternal *)local_228),
-            pEVar9->m_error < param_1->m_maxDistance)) &&
-           (param_1->m_maxVertices < (int)local_1a8._padding_))) {
+            pEVar9->m_error < config->m_maxDistance)) &&
+           (config->m_maxVertices < (int)local_1a8._padding_))) {
       pEVar9 = hkgpCgoInternal::getBestEdge((hkgpCgoInternal *)local_228);
       fVar10 = pEVar9->m_error;
       pEVar9 = hkgpCgoInternal::getBestEdge((hkgpCgoInternal *)local_228);
       while (((pEVar9 != (EdgeInfo *)0x0 &&
               (pEVar9 = hkgpCgoInternal::getBestEdge((hkgpCgoInternal *)local_228),
               uVar5 = local_100._8_4_, iVar4 = (int)local_1a8._padding_,
-              pEVar9->m_error < param_1->m_maxDistance)) &&
-             (param_1->m_maxVertices < (int)local_1a8._padding_))) {
-        if (param_3 != (IProgress *)0x0) {
-          IVar3 = *param_3;
+              pEVar9->m_error < config->m_maxDistance)) &&
+             (config->m_maxVertices < (int)local_1a8._padding_))) {
+        if (progress != (IProgress *)0x0) {
+          IVar3 = *progress;
           pEVar9 = hkgpCgoInternal::getBestEdge((hkgpCgoInternal *)local_228);
-          cVar7 = (**(code **)((longlong)IVar3 + 8))(param_3,local_228,pEVar9->m_error,iVar4,uVar5);
+          cVar7 = (**(code **)((longlong)IVar3 + 8))(progress,local_228,pEVar9->m_error,iVar4,uVar5)
+          ;
           if (cVar7 == '\0') break;
         }
         pEVar9 = hkgpCgoInternal::getBestEdge((hkgpCgoInternal *)local_228);
@@ -158,8 +159,8 @@ hkgpCgo::optimize(Config *param_1,hkGeometry *param_2,IProgress *param_3,
         if (pEVar9 != (EdgeInfo *)0x0) {
           pEVar9 = hkgpCgoInternal::getBestEdge((hkgpCgoInternal *)local_228);
           fVar11 = pEVar9->m_error;
-          if ((fVar12 < param_1->m_updateThreshold) &&
-             (param_1->m_updateThreshold < fVar11 - fVar10)) break;
+          if ((fVar12 < config->m_updateThreshold) && (config->m_updateThreshold < fVar11 - fVar10))
+          break;
         }
         pEVar9 = hkgpCgoInternal::getBestEdge((hkgpCgoInternal *)local_228);
         fVar10 = fVar11;
@@ -168,13 +169,13 @@ hkgpCgo::optimize(Config *param_1,hkGeometry *param_2,IProgress *param_3,
       pEVar9 = hkgpCgoInternal::getBestEdge((hkgpCgoInternal *)local_228);
     }
     hkgpCgoInternal::bake((hkgpCgoInternal *)local_228);
-    if (((param_1->m_multiPass).m_bool != '\0') &&
-       ((*(int *)&(param_2->m_triangles).field_0x8 < iVar1 ||
-        (*(int *)&(param_2->m_vertices).field_0x8 < iVar2)))) {
+    if (((config->m_multiPass).m_bool != '\0') &&
+       ((*(int *)&(geometry->m_triangles).field_0x8 < iVar1 ||
+        (*(int *)&(geometry->m_vertices).field_0x8 < iVar2)))) {
       bVar6 = 1;
     }
-    if (param_1->m_tracker != (Tracker *)0x0) {
-      bVar8 = (**(code **)((longlong)*param_1->m_tracker + 0x10))();
+    if (config->m_tracker != (Tracker *)0x0) {
+      bVar8 = (**(code **)((longlong)*config->m_tracker + 0x10))();
       bVar6 = bVar6 | bVar8;
     }
     hkgpCgoInternal::~hkgpCgoInternal((hkgpCgoInternal *)local_228);
@@ -190,7 +191,7 @@ hkgpCgo::optimize(Config *param_1,hkGeometry *param_2,IProgress *param_3,
 void __thiscall
 hkSortedTree<hkgpCgoInternal::EdgeInfo_*,hkgpCgoInternal::EdgeInfo,int,16>::clear
           (hkSortedTree<hkgpCgoInternal::EdgeInfo_*,hkgpCgoInternal::EdgeInfo,int,16> *this,
-          int param_1)
+          int numNodes)
 
 {
   int iVar1;
@@ -227,11 +228,11 @@ hkSortedTree<hkgpCgoInternal::EdgeInfo_*,hkgpCgoInternal::EdgeInfo,int,16>::clea
   }
   iVar1 = uVar7 + 1;
   *(int *)&(this->m_nodes).field_0x8 = iVar1;
-  if (param_1 != 0) {
+  if (numNodes != 0) {
     phVar3 = hkMemHeapAllocator();
     iVar6 = *(int *)&(this->m_nodes).field_0x8;
     uVar4 = *(uint *)&(this->m_nodes).field_0xc & 0x3fffffff;
-    iVar2 = iVar6 + param_1;
+    iVar2 = iVar6 + numNodes;
     if ((int)uVar4 < iVar2) {
       iVar6 = uVar4 * 2;
       if (iVar2 < iVar6) {
@@ -240,9 +241,9 @@ hkSortedTree<hkgpCgoInternal::EdgeInfo_*,hkgpCgoInternal::EdgeInfo,int,16>::clea
       hkArrayUtil::_reserve(phVar3,this,iVar2,0x18);
       iVar6 = *(int *)&(this->m_nodes).field_0x8;
     }
-    lVar9 = (longlong)(iVar1 + param_1) + -1;
+    lVar9 = (longlong)(iVar1 + numNodes) + -1;
     lVar5 = (longlong)(int)uVar7 + 1;
-    *(int *)&(this->m_nodes).field_0x8 = iVar6 + param_1;
+    *(int *)&(this->m_nodes).field_0x8 = iVar6 + numNodes;
     if (lVar5 < lVar9) {
       lVar8 = lVar9 - lVar5;
       lVar5 = lVar5 * 0x18;
@@ -256,7 +257,7 @@ hkSortedTree<hkgpCgoInternal::EdgeInfo_*,hkgpCgoInternal::EdgeInfo,int,16>::clea
       } while (lVar8 != 0);
     }
     *(int *)(lVar9 * 0x18 + 0x10 + *(longlong *)&this->m_nodes) = this->m_free;
-    *(int *)(lVar9 * 0x18 + 8 + *(longlong *)&this->m_nodes) = iVar1 + param_1 + -1;
+    *(int *)(lVar9 * 0x18 + 8 + *(longlong *)&this->m_nodes) = iVar1 + numNodes + -1;
     this->m_free = iVar1;
   }
   return;
@@ -265,7 +266,7 @@ hkSortedTree<hkgpCgoInternal::EdgeInfo_*,hkgpCgoInternal::EdgeInfo,int,16>::clea
 
 // 14391C810  optimize  (<external>/clients/infinityward/2018_2/source/common/internal/geometryprocessing/collisiongeometryoptimizer/hkgpcgo.cpp:81)
 
-void __cdecl hkgpCgo::optimize(Config *param_1,hkgpConvexHull *param_2,IProgress *param_3)
+void __cdecl hkgpCgo::optimize(Config *config,hkgpConvexHull *hull,IProgress *progress)
 
 {
   char cVar1;
@@ -273,8 +274,8 @@ void __cdecl hkgpCgo::optimize(Config *param_1,hkgpConvexHull *param_2,IProgress
   hkBool hVar3;
   undefined7 extraout_var;
   undefined7 extraout_var_00;
-  BuildConfig *pBVar4;
-  hkMemoryAllocator *phVar5;
+  BuildConfig *config_00;
+  hkMemoryAllocator *phVar4;
   hkStridedVertices local_78;
   BuildConfig local_68;
   undefined1 local_58 [24];
@@ -295,36 +296,36 @@ void __cdecl hkgpCgo::optimize(Config *param_1,hkgpConvexHull *param_2,IProgress
   local_30 = (void *)0x0;
   local_28 = 0;
   local_24 = 0x80000000;
-  hkgpConvexHull::generateGeometry(param_2,SOURCE_VERTICES,(hkGeometry *)local_58,-1,false);
-  optimize(param_1,(hkGeometry *)local_58,param_3,
+  hkgpConvexHull::generateGeometry(hull,SOURCE_VERTICES,(hkGeometry *)local_58,-1,false);
+  optimize(config,(hkGeometry *)local_58,progress,
            (hkArray<hkgpCgo::ClusterData,hkContainerHeapAllocator> *)0x0);
-  hVar3 = hkgpConvexHull::hasMassProperties(param_2);
+  hVar3 = hkgpConvexHull::hasMassProperties(hull);
   cVar1 = *(char *)CONCAT71(extraout_var,hVar3.m_bool);
-  hVar3 = hkgpConvexHull::hasIndices(param_2);
+  hVar3 = hkgpConvexHull::hasIndices(hull);
   local_78.m_striding = 0x10;
   cVar2 = *(char *)CONCAT71(extraout_var_00,hVar3.m_bool);
   local_78.m_vertices = local_40;
   local_78.m_numVertices = local_38;
-  pBVar4 = hkgpConvexHull::BuildConfig::BuildConfig(&local_68);
-  hkgpConvexHull::build(param_2,&local_78,pBVar4);
+  config_00 = hkgpConvexHull::BuildConfig::BuildConfig(&local_68);
+  hkgpConvexHull::build(hull,&local_78,config_00);
   if (cVar2 != '\0') {
-    hkgpConvexHull::buildIndices(param_2,0.99999,(hkBool)0x0);
+    hkgpConvexHull::buildIndices(hull,0.99999,(hkBool)0x0);
   }
   if (cVar1 != '\0') {
-    hkgpConvexHull::buildMassProperties(param_2);
+    hkgpConvexHull::buildMassProperties(hull);
   }
   local_58._0_8_ = hkGeometry::vftable;
-  phVar5 = hkMemHeapAllocator();
+  phVar4 = hkMemHeapAllocator();
   local_28 = 0;
   if (-1 < (int)local_24) {
-    hkMemoryAllocator::bufFree2(phVar5,local_30,0x10,local_24 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_30,0x10,local_24 & 0x3fffffff);
   }
   local_30 = (void *)0x0;
   local_24 = 0x80000000;
-  phVar5 = hkMemHeapAllocator();
+  phVar4 = hkMemHeapAllocator();
   local_38 = 0;
   if (-1 < (int)local_34) {
-    hkMemoryAllocator::bufFree2(phVar5,local_40,0x10,local_34 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_40,0x10,local_34 & 0x3fffffff);
   }
   local_40 = (float *)0x0;
   local_34 = 0x80000000;

@@ -88,11 +88,10 @@ bdProfileItem * __thiscall bdProfileItem::bdProfileItem(bdProfileItem *this)
 
 // 1436FC8B0  bdProfileItem  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:22)
 
-bdProfileItem * __thiscall
-bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,bool param_2)
+bdProfileItem * __thiscall bdProfileItem::bdProfileItem(bdProfileItem *this,char *key,bool value)
 
 {
-  char *pcVar1;
+  char *dst;
   int in_R9D;
   
   if (in_R9D != 0) {
@@ -104,15 +103,15 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,bool param_2)
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_name + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  pcVar1 = this->m_name;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_name;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_name[8] = '\0';
   this->m_name[9] = '\0';
   this->m_name[10] = '\0';
@@ -171,8 +170,8 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,bool param_2)
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(pcVar1,param_1,0x40);
-  (this->m_value).m_bool = param_2;
+  bdStrlcpy(dst,key,0x40);
+  (this->m_value).m_bool = value;
   this->m_valueType = BD_BB_BOOL_TYPE;
   return this;
 }
@@ -180,11 +179,10 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,bool param_2)
 
 // 1436FC270  bdProfileItem  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:29)
 
-bdProfileItem * __thiscall
-bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,int param_2)
+bdProfileItem * __thiscall bdProfileItem::bdProfileItem(bdProfileItem *this,char *key,int value)
 
 {
-  char *pcVar1;
+  char *dst;
   int in_R9D;
   
   if (in_R9D != 0) {
@@ -196,15 +194,15 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,int param_2)
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_name + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  pcVar1 = this->m_name;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_name;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_name[8] = '\0';
   this->m_name[9] = '\0';
   this->m_name[10] = '\0';
@@ -263,8 +261,8 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,int param_2)
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(pcVar1,param_1,0x40);
-  (this->m_value).m_int32 = param_2;
+  bdStrlcpy(dst,key,0x40);
+  (this->m_value).m_int32 = value;
   this->m_valueType = BD_BB_SIGNED_INTEGER32_TYPE;
   return this;
 }
@@ -272,11 +270,10 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,int param_2)
 
 // 1436FC370  bdProfileItem  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:36)
 
-bdProfileItem * __thiscall
-bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,uint param_2)
+bdProfileItem * __thiscall bdProfileItem::bdProfileItem(bdProfileItem *this,char *key,uint value)
 
 {
-  char *pcVar1;
+  char *dst;
   int in_R9D;
   
   if (in_R9D != 0) {
@@ -288,15 +285,15 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,uint param_2)
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_name + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  pcVar1 = this->m_name;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_name;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_name[8] = '\0';
   this->m_name[9] = '\0';
   this->m_name[10] = '\0';
@@ -355,8 +352,8 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,uint param_2)
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(pcVar1,param_1,0x40);
-  (this->m_value).m_uint32 = param_2;
+  bdStrlcpy(dst,key,0x40);
+  (this->m_value).m_uint32 = value;
   this->m_valueType = BD_BB_UNSIGNED_INTEGER32_TYPE;
   return this;
 }
@@ -364,11 +361,10 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,uint param_2)
 
 // 1436FC6B0  bdProfileItem  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:43)
 
-bdProfileItem * __thiscall
-bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,long64 param_2)
+bdProfileItem * __thiscall bdProfileItem::bdProfileItem(bdProfileItem *this,char *key,long64 value)
 
 {
-  char *pcVar1;
+  char *dst;
   int in_R9D;
   
   if (in_R9D != 0) {
@@ -380,15 +376,15 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,long64 param_2)
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_name + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  pcVar1 = this->m_name;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_name;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_name[8] = '\0';
   this->m_name[9] = '\0';
   this->m_name[10] = '\0';
@@ -447,8 +443,8 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,long64 param_2)
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(pcVar1,param_1,0x40);
-  (this->m_value).m_int64 = param_2;
+  bdStrlcpy(dst,key,0x40);
+  (this->m_value).m_int64 = value;
   this->m_valueType = BD_BB_SIGNED_INTEGER64_TYPE;
   return this;
 }
@@ -456,11 +452,10 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,long64 param_2)
 
 // 1436FC7B0  bdProfileItem  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:50)
 
-bdProfileItem * __thiscall
-bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,ulong64 param_2)
+bdProfileItem * __thiscall bdProfileItem::bdProfileItem(bdProfileItem *this,char *key,ulong64 value)
 
 {
-  char *pcVar1;
+  char *dst;
   int in_R9D;
   
   if (in_R9D != 0) {
@@ -472,15 +467,15 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,ulong64 param_2)
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_name + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  pcVar1 = this->m_name;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_name;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_name[8] = '\0';
   this->m_name[9] = '\0';
   this->m_name[10] = '\0';
@@ -539,8 +534,8 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,ulong64 param_2)
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(pcVar1,param_1,0x40);
-  (this->m_value).m_uint64 = param_2;
+  bdStrlcpy(dst,key,0x40);
+  (this->m_value).m_uint64 = value;
   this->m_valueType = BD_BB_UNSIGNED_INTEGER64_TYPE;
   return this;
 }
@@ -549,10 +544,10 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,ulong64 param_2)
 // 1436FC590  bdProfileItem  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:58)
 
 bdProfileItem * __thiscall
-bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,void *param_2,ulong64 param_3)
+bdProfileItem::bdProfileItem(bdProfileItem *this,char *key,void *value,ulong64 length)
 
 {
-  char *pcVar1;
+  char *dst;
   int in_stack_00000028;
   
   if (in_stack_00000028 != 0) {
@@ -564,15 +559,15 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,void *param_2,ulo
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_name + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  pcVar1 = this->m_name;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_name;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_name[8] = '\0';
   this->m_name[9] = '\0';
   this->m_name[10] = '\0';
@@ -631,9 +626,9 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,void *param_2,ulo
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(pcVar1,param_1,0x40);
-  this->m_valueLength = param_3;
-  (this->m_value).m_blob = param_2;
+  bdStrlcpy(dst,key,0x40);
+  this->m_valueLength = length;
+  (this->m_value).m_blob = value;
   this->m_valueType = BD_BB_BLOB_TYPE;
   return this;
 }
@@ -642,10 +637,10 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,void *param_2,ulo
 // 1436FC470  bdProfileItem  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:66)
 
 bdProfileItem * __thiscall
-bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,char *param_2,ulong64 param_3)
+bdProfileItem::bdProfileItem(bdProfileItem *this,char *key,char *value,ulong64 length)
 
 {
-  char *pcVar1;
+  char *dst;
   int in_stack_00000028;
   
   if (in_stack_00000028 != 0) {
@@ -657,15 +652,15 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,char *param_2,ulo
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_name + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  pcVar1 = this->m_name;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_name;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_name[8] = '\0';
   this->m_name[9] = '\0';
   this->m_name[10] = '\0';
@@ -724,9 +719,9 @@ bdProfileItem::bdProfileItem(bdProfileItem *this,char *param_1,char *param_2,ulo
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(pcVar1,param_1,0x40);
-  this->m_valueLength = param_3;
-  (this->m_value).m_string = param_2;
+  bdStrlcpy(dst,key,0x40);
+  this->m_valueLength = length;
+  (this->m_value).m_string = value;
   this->m_valueType = BD_BB_SIGNED_CHAR8_TYPE;
   return this;
 }
@@ -809,31 +804,31 @@ void __thiscall bdProfileItem::clear(bdProfileItem *this)
 
 // 1436FCDD0  setKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:79)
 
-void __thiscall bdProfileItem::setKey(bdProfileItem *this,char *param_1)
+void __thiscall bdProfileItem::setKey(bdProfileItem *this,char *key)
 
 {
-  bdStrlcpy(this->m_name,param_1,0x40);
+  bdStrlcpy(this->m_name,key,0x40);
   return;
 }
 
 
 // 1436FCB50  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:84)
 
-bool __thiscall bdProfileItem::serialize(bdProfileItem *this,bdByteBuffer *param_1)
+bool __thiscall bdProfileItem::serialize(bdProfileItem *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeString(param_1,this->m_name,0x40);
+  bVar1 = bdByteBuffer::writeString(buffer,this->m_name,0x40);
   switch(this->m_valueType) {
   case BD_BB_NO_TYPE:
-    bdByteBuffer::writeNoType(param_1);
+    bdByteBuffer::writeNoType(buffer);
     return bVar1;
   case BD_BB_BOOL_TYPE:
-    bdByteBuffer::writeBool(param_1,(this->m_value).m_bool);
+    bdByteBuffer::writeBool(buffer,(this->m_value).m_bool);
     return bVar1;
   case BD_BB_SIGNED_CHAR8_TYPE:
-    bdByteBuffer::writeString(param_1,(this->m_value).m_string,this->m_valueLength);
+    bdByteBuffer::writeString(buffer,(this->m_value).m_string,this->m_valueLength);
     return bVar1;
   default:
     bdLogMessage(BD_LOG_WARNING,"warn/","profileItem",
@@ -841,19 +836,19 @@ bool __thiscall bdProfileItem::serialize(bdProfileItem *this,bdByteBuffer *param
                  ,"bdProfileItem::serialize",0x72,"Unable to write to buffer, value not set");
     return false;
   case BD_BB_SIGNED_INTEGER32_TYPE:
-    bdByteBuffer::writeInt32(param_1,(this->m_value).m_int32);
+    bdByteBuffer::writeInt32(buffer,(this->m_value).m_int32);
     return bVar1;
   case BD_BB_UNSIGNED_INTEGER32_TYPE:
-    bdByteBuffer::writeUInt32(param_1,(this->m_value).m_uint32);
+    bdByteBuffer::writeUInt32(buffer,(this->m_value).m_uint32);
     return bVar1;
   case BD_BB_SIGNED_INTEGER64_TYPE:
-    bdByteBuffer::writeInt64(param_1,(this->m_value).m_int64);
+    bdByteBuffer::writeInt64(buffer,(this->m_value).m_int64);
     return bVar1;
   case BD_BB_UNSIGNED_INTEGER64_TYPE:
-    bdByteBuffer::writeUInt64(param_1,(this->m_value).m_uint64);
+    bdByteBuffer::writeUInt64(buffer,(this->m_value).m_uint64);
     return bVar1;
   case BD_BB_BLOB_TYPE:
-    bdByteBuffer::writeBlob(param_1,(this->m_value).m_blob,(uint)this->m_valueLength);
+    bdByteBuffer::writeBlob(buffer,(this->m_value).m_blob,(uint)this->m_valueLength);
     return bVar1;
   }
 }
@@ -861,7 +856,7 @@ bool __thiscall bdProfileItem::serialize(bdProfileItem *this,bdByteBuffer *param
 
 // 1436FD110  setKeyAndValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:122)
 
-void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,bool param_2)
+void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *key,bool value)
 
 {
   this->m_name[0] = '\0';
@@ -930,8 +925,8 @@ void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(this->m_name,param_1,0x40);
-  (this->m_value).m_bool = param_2;
+  bdStrlcpy(this->m_name,key,0x40);
+  (this->m_value).m_bool = value;
   this->m_valueType = BD_BB_BOOL_TYPE;
   return;
 }
@@ -939,7 +934,7 @@ void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,
 
 // 1436FCDF0  setKeyAndValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:131)
 
-void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,int param_2)
+void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *key,int value)
 
 {
   this->m_name[0] = '\0';
@@ -1008,8 +1003,8 @@ void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(this->m_name,param_1,0x40);
-  (this->m_value).m_int32 = param_2;
+  bdStrlcpy(this->m_name,key,0x40);
+  (this->m_value).m_int32 = value;
   this->m_valueType = BD_BB_SIGNED_INTEGER32_TYPE;
   return;
 }
@@ -1017,7 +1012,7 @@ void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,
 
 // 1436FCE70  setKeyAndValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:140)
 
-void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,uint param_2)
+void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *key,uint value)
 
 {
   this->m_name[0] = '\0';
@@ -1086,8 +1081,8 @@ void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(this->m_name,param_1,0x40);
-  (this->m_value).m_uint32 = param_2;
+  bdStrlcpy(this->m_name,key,0x40);
+  (this->m_value).m_uint32 = value;
   this->m_valueType = BD_BB_UNSIGNED_INTEGER32_TYPE;
   return;
 }
@@ -1095,7 +1090,7 @@ void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,
 
 // 1436FD010  setKeyAndValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:149)
 
-void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,long64 param_2)
+void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *key,long64 value)
 
 {
   this->m_name[0] = '\0';
@@ -1164,8 +1159,8 @@ void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(this->m_name,param_1,0x40);
-  (this->m_value).m_int64 = param_2;
+  bdStrlcpy(this->m_name,key,0x40);
+  (this->m_value).m_int64 = value;
   this->m_valueType = BD_BB_SIGNED_INTEGER64_TYPE;
   return;
 }
@@ -1173,7 +1168,7 @@ void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,
 
 // 1436FD090  setKeyAndValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:158)
 
-void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,ulong64 param_2)
+void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *key,ulong64 value)
 
 {
   this->m_name[0] = '\0';
@@ -1242,8 +1237,8 @@ void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(this->m_name,param_1,0x40);
-  (this->m_value).m_uint64 = param_2;
+  bdStrlcpy(this->m_name,key,0x40);
+  (this->m_value).m_uint64 = value;
   this->m_valueType = BD_BB_UNSIGNED_INTEGER64_TYPE;
   return;
 }
@@ -1252,7 +1247,7 @@ void __thiscall bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,
 // 1436FCF80  setKeyAndValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:168)
 
 void __thiscall
-bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,void *param_2,ulong64 param_3)
+bdProfileItem::setKeyAndValue(bdProfileItem *this,char *key,void *value,ulong64 length)
 
 {
   this->m_name[0] = '\0';
@@ -1321,9 +1316,9 @@ bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,void *param_2,ul
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(this->m_name,param_1,0x40);
-  (this->m_value).m_blob = param_2;
-  this->m_valueLength = param_3;
+  bdStrlcpy(this->m_name,key,0x40);
+  (this->m_value).m_blob = value;
+  this->m_valueLength = length;
   this->m_valueType = BD_BB_BLOB_TYPE;
   return;
 }
@@ -1332,7 +1327,7 @@ bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,void *param_2,ul
 // 1436FCEF0  setKeyAndValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdprofiles/bdprofileitem.cpp:179)
 
 void __thiscall
-bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,char *param_2,ulong64 param_3)
+bdProfileItem::setKeyAndValue(bdProfileItem *this,char *key,char *value,ulong64 length)
 
 {
   this->m_name[0] = '\0';
@@ -1401,9 +1396,9 @@ bdProfileItem::setKeyAndValue(bdProfileItem *this,char *param_1,char *param_2,ul
   this->m_name[0x3f] = '\0';
   this->m_valueLength = 0;
   this->m_valueType = BD_BB_NO_TYPE;
-  bdStrlcpy(this->m_name,param_1,0x40);
-  (this->m_value).m_string = param_2;
-  this->m_valueLength = param_3;
+  bdStrlcpy(this->m_name,key,0x40);
+  (this->m_value).m_string = value;
+  this->m_valueLength = length;
   this->m_valueType = BD_BB_SIGNED_CHAR8_TYPE;
   return;
 }

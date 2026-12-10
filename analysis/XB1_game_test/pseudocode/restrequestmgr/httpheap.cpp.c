@@ -109,7 +109,7 @@ void __cdecl HttpHeapInit(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl HttpHeapMalloc(ulong64 param_1)
+void * __cdecl HttpHeapMalloc(ulong64 size)
 
 {
   void *pvVar1;
@@ -120,7 +120,7 @@ void * __cdecl HttpHeapMalloc(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\httpheap.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(s_httpHeapIsInited)","%s");
   }
-  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_httpHeap,param_1,0x10,false);
+  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_httpHeap,size,0x10,false);
   Sys_LeaveCriticalSection(CRITSECT_HTTP_HEAP);
   if (pvVar1 == (void *)0x0) {
     Com_Printf(0,"HTTP Malloc: failed to allocate %zu bytes\n");
@@ -143,7 +143,7 @@ void * __cdecl HttpHeapMalloc(ulong64 param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl HttpHeapFree(void *param_1)
+void __cdecl HttpHeapFree(void *p_addr)
 
 {
   Sys_EnterCriticalSection(CRITSECT_HTTP_HEAP);
@@ -152,7 +152,7 @@ void __cdecl HttpHeapFree(void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\restrequestmgr\\httpheap.cpp",0x89,
                        ASSERT_TYPE_ASSERT,"(s_httpHeapIsInited)","%s");
   }
-  ntl::nxheap::free((nxheap *)&s_httpHeap,param_1);
+  ntl::nxheap::free((nxheap *)&s_httpHeap,p_addr);
   Sys_LeaveCriticalSection(CRITSECT_HTTP_HEAP);
   return;
 }

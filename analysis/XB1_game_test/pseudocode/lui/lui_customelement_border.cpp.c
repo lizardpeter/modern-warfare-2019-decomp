@@ -14,53 +14,53 @@
 
 void __cdecl
 LUIElement_Border_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
+  float uMax;
   float fVar4;
-  float fVar5;
   undefined1 auStackY_118 [32];
   vec4_t local_c8;
   vec4_t local_b8 [4];
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_c8.v[0] = param_5;
-  local_c8.v[2] = param_7;
-  local_c8.v[1] = param_6;
-  local_c8.v[3] = param_4;
+  local_c8.v[0] = red;
+  local_c8.v[2] = blue;
+  local_c8.v[1] = green;
+  local_c8.v[3] = alpha;
   fVar1 = LUI_Render_GetCurrentUnitScale();
-  fVar2 = (float)(param_2->currentAnimationState).field7_0x48.userDataBytes[1] * 0.09803922 * fVar1;
-  fVar3 = (float)(param_2->currentAnimationState).field7_0x48.userDataBytes[2] * 0.09803922 * fVar1;
-  fVar5 = (float)(param_2->currentAnimationState).field7_0x48.userDataBytes[3] * 0.09803922 * fVar1;
+  fVar2 = (float)(element->currentAnimationState).field7_0x48.userDataBytes[1] * 0.09803922 * fVar1;
+  fVar3 = (float)(element->currentAnimationState).field7_0x48.userDataBytes[2] * 0.09803922 * fVar1;
+  fVar4 = (float)(element->currentAnimationState).field7_0x48.userDataBytes[3] * 0.09803922 * fVar1;
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,fVar3 + param_2->top,
-             (float)(param_2->currentAnimationState).field7_0x48.userDataBytes[0] * 0.09803922 *
-             fVar1 + param_2->left,param_2->bottom - fVar5,&local_b8);
-  fVar4 = 1.0;
+            (element->left,fVar3 + element->top,
+             (float)(element->currentAnimationState).field7_0x48.userDataBytes[0] * 0.09803922 *
+             fVar1 + element->left,element->bottom - fVar4,&local_b8);
+  uMax = 1.0;
   fVar1 = 0.0;
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_b8,0.0,0.0,1.0,1.0,&local_c8,LUI_DefaultMaterial);
+            (localClientNum,element,luaVM,&local_b8,0.0,0.0,1.0,1.0,&local_c8,LUI_DefaultMaterial);
   LUI_CoD_GenerateQuadVerts
-            (param_2->right - fVar2,fVar3 + param_2->top,param_2->right,param_2->bottom - fVar5,
+            (element->right - fVar2,fVar3 + element->top,element->right,element->bottom - fVar4,
              &local_b8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_b8,fVar1,fVar1,fVar4,fVar4,&local_c8,LUI_DefaultMaterial
-            );
+            (localClientNum,element,luaVM,&local_b8,fVar1,fVar1,uMax,uMax,&local_c8,
+             LUI_DefaultMaterial);
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,param_2->top,param_2->right,param_2->top + fVar3,&local_b8);
+            (element->left,element->top,element->right,element->top + fVar3,&local_b8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_b8,fVar1,fVar1,fVar4,fVar4,&local_c8,LUI_DefaultMaterial
-            );
+            (localClientNum,element,luaVM,&local_b8,fVar1,fVar1,uMax,uMax,&local_c8,
+             LUI_DefaultMaterial);
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,param_2->bottom - fVar5,param_2->right,param_2->bottom,&local_b8);
+            (element->left,element->bottom - fVar4,element->right,element->bottom,&local_b8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_b8,fVar1,fVar1,fVar4,fVar4,&local_c8,LUI_DefaultMaterial
-            );
+            (localClientNum,element,luaVM,&local_b8,fVar1,fVar1,uMax,uMax,&local_c8,
+             LUI_DefaultMaterial);
   return;
 }
 
@@ -94,18 +94,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetBorderThicknessLeft
 
 // 1425CA790  LUI_LuaCall_LUIElement_SetBorderThicknessLeft  (lui/lui_customelement_border.cpp:52)
 
-int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessLeft(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessLeft(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetBorderThicknessLeft_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetBorderThicknessLeft_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -122,62 +122,60 @@ int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessLeft(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessLeft_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessLeft_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  LUITween *pLVar5;
-  uchar uVar6;
-  float fVar7;
+  LUIElement *element;
+  LUITween *tweenToAdd;
+  uchar uVar4;
+  float fVar5;
   
-  iVar2 = lua_gettop(param_1);
-  if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-       (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-      (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) &&
-     (((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0)) &&
-      ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))))))
-  {
-    iVar2 = lua_gettop(param_1);
-    if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-         ((iVar2 = lua_isuserdata(param_1,1), iVar2 != 0 &&
-          (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)))) &&
-        ((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0))))
-       && ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))
-          )) {
-      pLVar4 = LUI_ToElement(param_1,1);
-      bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+       (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) && (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)
+      ) && (((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0))
+            && ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)
+                ))))) {
+    iVar2 = lua_gettop(luaVM);
+    if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+         ((iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0 &&
+          (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)))) &&
+        ((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0)))) &&
+       ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)))) {
+      element = LUI_ToElement(luaVM,1);
+      bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
       if (bVar1) {
-        fVar7 = lui_tonumber32(param_1,2);
-        iVar2 = lua_gettop(param_1);
-        uVar6 = (uchar)(int)(fVar7 * 10.2);
-        if ((2 < iVar2) && (iVar2 = lui_tointeger32(param_1,3), 0 < iVar2)) {
-          pLVar5 = LUI_Tween_Create(param_1,pLVar4);
-          iVar3 = lua_gettop(param_1);
+        fVar5 = lui_tonumber32(luaVM,2);
+        iVar2 = lua_gettop(luaVM);
+        uVar4 = (uchar)(int)(fVar5 * 10.2);
+        if ((2 < iVar2) && (iVar2 = lui_tointeger32(luaVM,3), 0 < iVar2)) {
+          tweenToAdd = LUI_Tween_Create(luaVM,element);
+          iVar3 = lua_gettop(luaVM);
           if (3 < iVar3) {
-            iVar3 = lui_tointeger32(param_1,4);
-            pLVar5->easing = (Easing)iVar3;
+            iVar3 = lui_tointeger32(luaVM,4);
+            tweenToAdd->easing = (Easing)iVar3;
           }
-          pLVar5->targetProperty = BORDER_THICKNESS_LEFT;
-          pLVar5->duration = iVar2;
-          (pLVar5->startValue).byteValue =
-               (pLVar4->currentAnimationState).field7_0x48.userDataBytes[0];
-          (pLVar5->endValue).byteValue = uVar6;
-          LUI_Tween_AddElementTween(pLVar4,pLVar5,param_1,false);
-          LUI_Tween_PushOnLuaStack(pLVar5,param_1);
+          tweenToAdd->targetProperty = BORDER_THICKNESS_LEFT;
+          tweenToAdd->duration = iVar2;
+          (tweenToAdd->startValue).byteValue =
+               (element->currentAnimationState).field7_0x48.userDataBytes[0];
+          (tweenToAdd->endValue).byteValue = uVar4;
+          LUI_Tween_AddElementTween(element,tweenToAdd,luaVM,false);
+          LUI_Tween_PushOnLuaStack(tweenToAdd,luaVM);
           return 1;
         }
-        LUI_Tween_InterruptElementTween(pLVar4,BORDER_THICKNESS_LEFT,param_1);
-        (pLVar4->currentAnimationState).field7_0x48.userDataBytes[0] = uVar6;
-        LUI_QuadCache_Element_Invalidate(pLVar4);
+        LUI_Tween_InterruptElementTween(element,BORDER_THICKNESS_LEFT,luaVM);
+        (element->currentAnimationState).field7_0x48.userDataBytes[0] = uVar4;
+        LUI_QuadCache_Element_Invalidate(element);
       }
     }
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetBorderThicknessLeft( value, ?duration, ?easing )");
+  luaL_error(luaVM,"USAGE: element:SetBorderThicknessLeft( value, ?duration, ?easing )");
 }
 
 
@@ -196,18 +194,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetBorderThicknessRigh
 
 // 1425CAAA0  LUI_LuaCall_LUIElement_SetBorderThicknessRight  (lui/lui_customelement_border.cpp:110)
 
-int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessRight(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessRight(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetBorderThicknessRight_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetBorderThicknessRight_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -224,62 +222,60 @@ int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessRight(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessRight_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessRight_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  LUITween *pLVar5;
-  uchar uVar6;
-  float fVar7;
+  LUIElement *element;
+  LUITween *tweenToAdd;
+  uchar uVar4;
+  float fVar5;
   
-  iVar2 = lua_gettop(param_1);
-  if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-       (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-      (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) &&
-     (((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0)) &&
-      ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))))))
-  {
-    iVar2 = lua_gettop(param_1);
-    if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-         ((iVar2 = lua_isuserdata(param_1,1), iVar2 != 0 &&
-          (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)))) &&
-        ((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0))))
-       && ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))
-          )) {
-      pLVar4 = LUI_ToElement(param_1,1);
-      bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+       (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) && (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)
+      ) && (((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0))
+            && ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)
+                ))))) {
+    iVar2 = lua_gettop(luaVM);
+    if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+         ((iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0 &&
+          (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)))) &&
+        ((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0)))) &&
+       ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)))) {
+      element = LUI_ToElement(luaVM,1);
+      bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
       if (bVar1) {
-        fVar7 = lui_tonumber32(param_1,2);
-        iVar2 = lua_gettop(param_1);
-        uVar6 = (uchar)(int)(fVar7 * 10.2);
-        if ((2 < iVar2) && (iVar2 = lui_tointeger32(param_1,3), 0 < iVar2)) {
-          pLVar5 = LUI_Tween_Create(param_1,pLVar4);
-          iVar3 = lua_gettop(param_1);
+        fVar5 = lui_tonumber32(luaVM,2);
+        iVar2 = lua_gettop(luaVM);
+        uVar4 = (uchar)(int)(fVar5 * 10.2);
+        if ((2 < iVar2) && (iVar2 = lui_tointeger32(luaVM,3), 0 < iVar2)) {
+          tweenToAdd = LUI_Tween_Create(luaVM,element);
+          iVar3 = lua_gettop(luaVM);
           if (3 < iVar3) {
-            iVar3 = lui_tointeger32(param_1,4);
-            pLVar5->easing = (Easing)iVar3;
+            iVar3 = lui_tointeger32(luaVM,4);
+            tweenToAdd->easing = (Easing)iVar3;
           }
-          pLVar5->targetProperty = BORDER_THICKNESS_RIGHT;
-          pLVar5->duration = iVar2;
-          (pLVar5->startValue).byteValue =
-               (pLVar4->currentAnimationState).field7_0x48.userDataBytes[1];
-          (pLVar5->endValue).byteValue = uVar6;
-          LUI_Tween_AddElementTween(pLVar4,pLVar5,param_1,false);
-          LUI_Tween_PushOnLuaStack(pLVar5,param_1);
+          tweenToAdd->targetProperty = BORDER_THICKNESS_RIGHT;
+          tweenToAdd->duration = iVar2;
+          (tweenToAdd->startValue).byteValue =
+               (element->currentAnimationState).field7_0x48.userDataBytes[1];
+          (tweenToAdd->endValue).byteValue = uVar4;
+          LUI_Tween_AddElementTween(element,tweenToAdd,luaVM,false);
+          LUI_Tween_PushOnLuaStack(tweenToAdd,luaVM);
           return 1;
         }
-        LUI_Tween_InterruptElementTween(pLVar4,BORDER_THICKNESS_RIGHT,param_1);
-        (pLVar4->currentAnimationState).field7_0x48.userDataBytes[1] = uVar6;
-        LUI_QuadCache_Element_Invalidate(pLVar4);
+        LUI_Tween_InterruptElementTween(element,BORDER_THICKNESS_RIGHT,luaVM);
+        (element->currentAnimationState).field7_0x48.userDataBytes[1] = uVar4;
+        LUI_QuadCache_Element_Invalidate(element);
       }
     }
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetBorderThicknessRight( value, ?duration, ?easing )");
+  luaL_error(luaVM,"USAGE: element:SetBorderThicknessRight( value, ?duration, ?easing )");
 }
 
 
@@ -298,18 +294,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetBorderThicknessTop_
 
 // 1425CADB0  LUI_LuaCall_LUIElement_SetBorderThicknessTop  (lui/lui_customelement_border.cpp:168)
 
-int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessTop(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessTop(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetBorderThicknessTop_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetBorderThicknessTop_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -326,62 +322,60 @@ int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessTop(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessTop_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessTop_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  LUITween *pLVar5;
-  uchar uVar6;
-  float fVar7;
+  LUIElement *element;
+  LUITween *tweenToAdd;
+  uchar uVar4;
+  float fVar5;
   
-  iVar2 = lua_gettop(param_1);
-  if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-       (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-      (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) &&
-     (((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0)) &&
-      ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))))))
-  {
-    iVar2 = lua_gettop(param_1);
-    if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-         ((iVar2 = lua_isuserdata(param_1,1), iVar2 != 0 &&
-          (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)))) &&
-        ((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0))))
-       && ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))
-          )) {
-      pLVar4 = LUI_ToElement(param_1,1);
-      bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+       (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) && (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)
+      ) && (((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0))
+            && ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)
+                ))))) {
+    iVar2 = lua_gettop(luaVM);
+    if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+         ((iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0 &&
+          (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)))) &&
+        ((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0)))) &&
+       ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)))) {
+      element = LUI_ToElement(luaVM,1);
+      bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
       if (bVar1) {
-        fVar7 = lui_tonumber32(param_1,2);
-        iVar2 = lua_gettop(param_1);
-        uVar6 = (uchar)(int)(fVar7 * 10.2);
-        if ((2 < iVar2) && (iVar2 = lui_tointeger32(param_1,3), 0 < iVar2)) {
-          pLVar5 = LUI_Tween_Create(param_1,pLVar4);
-          iVar3 = lua_gettop(param_1);
+        fVar5 = lui_tonumber32(luaVM,2);
+        iVar2 = lua_gettop(luaVM);
+        uVar4 = (uchar)(int)(fVar5 * 10.2);
+        if ((2 < iVar2) && (iVar2 = lui_tointeger32(luaVM,3), 0 < iVar2)) {
+          tweenToAdd = LUI_Tween_Create(luaVM,element);
+          iVar3 = lua_gettop(luaVM);
           if (3 < iVar3) {
-            iVar3 = lui_tointeger32(param_1,4);
-            pLVar5->easing = (Easing)iVar3;
+            iVar3 = lui_tointeger32(luaVM,4);
+            tweenToAdd->easing = (Easing)iVar3;
           }
-          pLVar5->targetProperty = BORDER_THICKNESS_TOP;
-          pLVar5->duration = iVar2;
-          (pLVar5->startValue).byteValue =
-               (pLVar4->currentAnimationState).field7_0x48.userDataBytes[2];
-          (pLVar5->endValue).byteValue = uVar6;
-          LUI_Tween_AddElementTween(pLVar4,pLVar5,param_1,false);
-          LUI_Tween_PushOnLuaStack(pLVar5,param_1);
+          tweenToAdd->targetProperty = BORDER_THICKNESS_TOP;
+          tweenToAdd->duration = iVar2;
+          (tweenToAdd->startValue).byteValue =
+               (element->currentAnimationState).field7_0x48.userDataBytes[2];
+          (tweenToAdd->endValue).byteValue = uVar4;
+          LUI_Tween_AddElementTween(element,tweenToAdd,luaVM,false);
+          LUI_Tween_PushOnLuaStack(tweenToAdd,luaVM);
           return 1;
         }
-        LUI_Tween_InterruptElementTween(pLVar4,BORDER_THICKNESS_TOP,param_1);
-        (pLVar4->currentAnimationState).field7_0x48.userDataBytes[2] = uVar6;
-        LUI_QuadCache_Element_Invalidate(pLVar4);
+        LUI_Tween_InterruptElementTween(element,BORDER_THICKNESS_TOP,luaVM);
+        (element->currentAnimationState).field7_0x48.userDataBytes[2] = uVar4;
+        LUI_QuadCache_Element_Invalidate(element);
       }
     }
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetBorderThicknessTop( value, ?duration, ?easing )");
+  luaL_error(luaVM,"USAGE: element:SetBorderThicknessTop( value, ?duration, ?easing )");
 }
 
 
@@ -400,18 +394,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetBorderThicknessBott
 
 // 1425CA480  LUI_LuaCall_LUIElement_SetBorderThicknessBottom  (lui/lui_customelement_border.cpp:226)
 
-int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessBottom(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessBottom(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetBorderThicknessBottom_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetBorderThicknessBottom_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -428,62 +422,60 @@ int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessBottom(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessBottom_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetBorderThicknessBottom_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  LUITween *pLVar5;
-  uchar uVar6;
-  float fVar7;
+  LUIElement *element;
+  LUITween *tweenToAdd;
+  uchar uVar4;
+  float fVar5;
   
-  iVar2 = lua_gettop(param_1);
-  if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-       (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-      (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) &&
-     (((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0)) &&
-      ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))))))
-  {
-    iVar2 = lua_gettop(param_1);
-    if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-         ((iVar2 = lua_isuserdata(param_1,1), iVar2 != 0 &&
-          (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)))) &&
-        ((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0))))
-       && ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))
-          )) {
-      pLVar4 = LUI_ToElement(param_1,1);
-      bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+       (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) && (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)
+      ) && (((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0))
+            && ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)
+                ))))) {
+    iVar2 = lua_gettop(luaVM);
+    if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+         ((iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0 &&
+          (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)))) &&
+        ((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0)))) &&
+       ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)))) {
+      element = LUI_ToElement(luaVM,1);
+      bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
       if (bVar1) {
-        fVar7 = lui_tonumber32(param_1,2);
-        iVar2 = lua_gettop(param_1);
-        uVar6 = (uchar)(int)(fVar7 * 10.2);
-        if ((2 < iVar2) && (iVar2 = lui_tointeger32(param_1,3), 0 < iVar2)) {
-          pLVar5 = LUI_Tween_Create(param_1,pLVar4);
-          iVar3 = lua_gettop(param_1);
+        fVar5 = lui_tonumber32(luaVM,2);
+        iVar2 = lua_gettop(luaVM);
+        uVar4 = (uchar)(int)(fVar5 * 10.2);
+        if ((2 < iVar2) && (iVar2 = lui_tointeger32(luaVM,3), 0 < iVar2)) {
+          tweenToAdd = LUI_Tween_Create(luaVM,element);
+          iVar3 = lua_gettop(luaVM);
           if (3 < iVar3) {
-            iVar3 = lui_tointeger32(param_1,4);
-            pLVar5->easing = (Easing)iVar3;
+            iVar3 = lui_tointeger32(luaVM,4);
+            tweenToAdd->easing = (Easing)iVar3;
           }
-          pLVar5->targetProperty = BORDER_THICKNESS_BOTTOM;
-          pLVar5->duration = iVar2;
-          (pLVar5->startValue).byteValue =
-               (pLVar4->currentAnimationState).field7_0x48.userDataBytes[3];
-          (pLVar5->endValue).byteValue = uVar6;
-          LUI_Tween_AddElementTween(pLVar4,pLVar5,param_1,false);
-          LUI_Tween_PushOnLuaStack(pLVar5,param_1);
+          tweenToAdd->targetProperty = BORDER_THICKNESS_BOTTOM;
+          tweenToAdd->duration = iVar2;
+          (tweenToAdd->startValue).byteValue =
+               (element->currentAnimationState).field7_0x48.userDataBytes[3];
+          (tweenToAdd->endValue).byteValue = uVar4;
+          LUI_Tween_AddElementTween(element,tweenToAdd,luaVM,false);
+          LUI_Tween_PushOnLuaStack(tweenToAdd,luaVM);
           return 1;
         }
-        LUI_Tween_InterruptElementTween(pLVar4,BORDER_THICKNESS_BOTTOM,param_1);
-        (pLVar4->currentAnimationState).field7_0x48.userDataBytes[3] = uVar6;
-        LUI_QuadCache_Element_Invalidate(pLVar4);
+        LUI_Tween_InterruptElementTween(element,BORDER_THICKNESS_BOTTOM,luaVM);
+        (element->currentAnimationState).field7_0x48.userDataBytes[3] = uVar4;
+        LUI_QuadCache_Element_Invalidate(element);
       }
     }
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetBorderThicknessBottom( value, ?duration, ?easing )");
+  luaL_error(luaVM,"USAGE: element:SetBorderThicknessBottom( value, ?duration, ?easing )");
 }
 
 
@@ -502,18 +494,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupBorder__(void)
 
 // 1425CB0C0  LUI_LuaCall_LUIElement_SetupBorder  (lui/lui_customelement_border.cpp:276)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupBorder(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupBorder(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupBorder_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupBorder_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -530,7 +522,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupBorder(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupBorder_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupBorder_impl(lua_State *luaVM)
 
 {
   uchar uVar1;
@@ -540,68 +532,68 @@ int __cdecl LUI_LuaCall_LUIElement_SetupBorder_impl(lua_State *param_1)
   float fVar5;
   float fVar6;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  lua_getfield(param_1,2,"borderThicknessLeft");
-  iVar2 = lua_isnumber(param_1,-1);
+  pLVar3 = LUI_ToElement(luaVM,1);
+  lua_getfield(luaVM,2,"borderThicknessLeft");
+  iVar2 = lua_isnumber(luaVM,-1);
   fVar5 = 0.04;
   fVar6 = 255.0;
   if (iVar2 == 0) {
     uVar1 = '\x01';
   }
   else {
-    fVar4 = lui_tonumber32(param_1,-1);
+    fVar4 = lui_tonumber32(luaVM,-1);
     uVar1 = (uchar)(int)(fVar4 * fVar5 * fVar6);
   }
   (pLVar3->currentAnimationState).field7_0x48.userDataBytes[0] = uVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"borderThicknessRight");
-  iVar2 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"borderThicknessRight");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     uVar1 = '\x01';
   }
   else {
-    fVar4 = lui_tonumber32(param_1,-1);
+    fVar4 = lui_tonumber32(luaVM,-1);
     uVar1 = (uchar)(int)(fVar4 * fVar5 * fVar6);
   }
   (pLVar3->currentAnimationState).field7_0x48.userDataBytes[1] = uVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"borderThicknessTop");
-  iVar2 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"borderThicknessTop");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     uVar1 = '\x01';
   }
   else {
-    fVar4 = lui_tonumber32(param_1,-1);
+    fVar4 = lui_tonumber32(luaVM,-1);
     uVar1 = (uchar)(int)(fVar4 * fVar5 * fVar6);
   }
   (pLVar3->currentAnimationState).field7_0x48.userDataBytes[2] = uVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"borderThicknessBottom");
-  iVar2 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"borderThicknessBottom");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     uVar1 = '\x01';
   }
   else {
-    fVar4 = lui_tonumber32(param_1,-1);
+    fVar4 = lui_tonumber32(luaVM,-1);
     uVar1 = (uchar)(int)(fVar4 * fVar5 * fVar6);
   }
   (pLVar3->currentAnimationState).field7_0x48.userDataBytes[3] = uVar1;
-  lua_settop(param_1,-2);
+  lua_settop(luaVM,-2);
   pLVar3->renderFunction = LUIElement_Border_Render;
   return 0;
 }

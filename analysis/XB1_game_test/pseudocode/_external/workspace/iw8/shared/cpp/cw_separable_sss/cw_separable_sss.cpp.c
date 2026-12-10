@@ -3,26 +3,27 @@
 // 140B27ED0  SSSSCalculateScaleParams  (<external>/workspace/iw8/shared/cpp/cw_separable_sss/cw_separable_sss.cpp:22)
 
 void __cdecl
-SSSSCalculateScaleParams(SSSSProfile *param_1,float param_2,float param_3,float *param_4)
+SSSSCalculateScaleParams
+          (SSSSProfile *profile,float tanHalfFovY,float aspectRatio,float *scaleParams)
 
 {
-  *param_4 = param_1->maxRadius / param_2;
-  param_4[1] = 1.0 / param_1->maxRadius;
-  param_4[3] = 1.0 / param_3;
-  param_4[2] = param_3;
+  *scaleParams = profile->maxRadius / tanHalfFovY;
+  scaleParams[1] = 1.0 / profile->maxRadius;
+  scaleParams[3] = 1.0 / aspectRatio;
+  scaleParams[2] = aspectRatio;
   return;
 }
 
 
 // 140B27E90  SSSSCalculateProfileParams  (<external>/workspace/iw8/shared/cpp/cw_separable_sss/cw_separable_sss.cpp:31)
 
-void __cdecl SSSSCalculateProfileParams(SSSSProfile *param_1,float *param_2)
+void __cdecl SSSSCalculateProfileParams(SSSSProfile *profile,float *profileParams)
 
 {
-  *param_2 = 1.0 / param_1->radius[0];
-  param_2[1] = 1.0 / param_1->radius[1];
-  param_2[2] = 1.0 / param_1->radius[2];
-  param_2[3] = param_1->falloff;
+  *profileParams = 1.0 / profile->radius[0];
+  profileParams[1] = 1.0 / profile->radius[1];
+  profileParams[2] = 1.0 / profile->radius[2];
+  profileParams[3] = profile->falloff;
   return;
 }
 

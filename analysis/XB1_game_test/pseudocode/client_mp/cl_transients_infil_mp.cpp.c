@@ -16,15 +16,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1404534E0  CL_TransientsInfilMP_LoadInfilFastfile  (client_mp/cl_transients_infil_mp.cpp:73)
 
-void __cdecl CL_TransientsInfilMP_LoadInfilFastfile(uint param_1)
+void __cdecl CL_TransientsInfilMP_LoadInfilFastfile(uint infilIndex)
 
 {
   InfilTransientType IVar1;
   ushort uVar2;
-  char *pcVar3;
-  uint uVar4;
+  char *filename;
+  uint priority;
   
-  if (0xb < param_1) {
+  if (0xb < infilIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                        ,0x4a,ASSERT_TYPE_ASSERT,
@@ -33,22 +33,22 @@ void __cdecl CL_TransientsInfilMP_LoadInfilFastfile(uint param_1)
                        "infilIndex doesn\'t index ARRAY_COUNT( s_infilGlob.infilState )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_infilGlob.infilState[param_1].requested == false) {
-    pcVar3 = BG_TransientsInfilMP_GetInfilName(param_1);
-    if (pcVar3 == (char *)0x0) {
+  if (s_infilGlob.infilState[infilIndex].requested == false) {
+    filename = BG_TransientsInfilMP_GetInfilName(infilIndex);
+    if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                          ,0x51,ASSERT_TYPE_ASSERT,"(fileName)","%s");
     }
-    if (s_infilGlob.infilState[param_1].loaded != false) {
+    if (s_infilGlob.infilState[infilIndex].loaded != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                          ,0x53,ASSERT_TYPE_ASSERT,"(!infilState.loaded)","%s");
     }
-    s_infilGlob.infilState[param_1].requested = true;
-    uVar2 = CL_TransientsMP_GetFileIndexForFileName(pcVar3);
-    s_infilGlob.infilState[param_1].mpFileIndex = uVar2;
-    IVar1 = BG_TransientsInfilMP_GetInfilType(param_1);
+    s_infilGlob.infilState[infilIndex].requested = true;
+    uVar2 = CL_TransientsMP_GetFileIndexForFileName(filename);
+    s_infilGlob.infilState[infilIndex].mpFileIndex = uVar2;
+    IVar1 = BG_TransientsInfilMP_GetInfilType(infilIndex);
     if (INFIL_TRTYPE_GAMEPLAY < IVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
@@ -60,7 +60,7 @@ void __cdecl CL_TransientsInfilMP_LoadInfilFastfile(uint param_1)
     }
     s_infilGlob.requestCount[IVar1] = s_infilGlob.requestCount[IVar1] + 1;
     if (IVar1 == INFIL_TRTYPE_INTRO) {
-      uVar4 = 9000;
+      priority = 9000;
     }
     else {
       if (IVar1 != INFIL_TRTYPE_GAMEPLAY) {
@@ -68,9 +68,9 @@ void __cdecl CL_TransientsInfilMP_LoadInfilFastfile(uint param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                            ,0x42,ASSERT_TYPE_ASSERT,"","Invalid type %d");
       }
-      uVar4 = 0x1064;
+      priority = 0x1064;
     }
-    CL_TransientsMP_LoadByFileIndex(s_infilGlob.infilState[param_1].mpFileIndex,uVar4);
+    CL_TransientsMP_LoadByFileIndex(s_infilGlob.infilState[infilIndex].mpFileIndex,priority);
   }
   return;
 }
@@ -78,7 +78,7 @@ void __cdecl CL_TransientsInfilMP_LoadInfilFastfile(uint param_1)
 
 // 140453710  CL_TransientsInfilMP_LoadIntroInfils  (client_mp/cl_transients_infil_mp.cpp:163)
 
-void __cdecl CL_TransientsInfilMP_LoadIntroInfils(char *param_1)
+void __cdecl CL_TransientsInfilMP_LoadIntroInfils(char *map)
 
 {
   bool bVar1;
@@ -87,13 +87,13 @@ void __cdecl CL_TransientsInfilMP_LoadIntroInfils(char *param_1)
   uint uVar4;
   ulonglong uVar5;
   
-  bVar1 = BG_TransientsInfilMP_IsTableInited(param_1);
+  bVar1 = BG_TransientsInfilMP_IsTableInited(map);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                        ,0xa4,ASSERT_TYPE_ASSERT,"(BG_TransientsInfilMP_IsTableInited( map ))","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (map == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                        ,0xa5,ASSERT_TYPE_ASSERT,"(map)","%s");
@@ -137,44 +137,45 @@ void __cdecl CL_TransientsInfilMP_LoadIntroInfils(char *param_1)
 void __cdecl CL_TransientsInfilMP_OnLevelPreloadComplete(void)
 
 {
-  char *pcVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
+  char *name;
+  dvar_t *pdVar1;
+  bool bVar2;
+  int zoneIndex;
+  uint uVar3;
   
-  bVar3 = Sys_IsMainThread();
-  if (!bVar3) {
+  bVar2 = Sys_IsMainThread();
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                        ,0xb6,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  bVar3 = Com_GameMode_SupportsFeature(TRANSIENT_INFILS);
-  pdVar2 = DVARSTR_ui_mapname;
-  if ((bVar3) && (s_infilGlob.mapName[0] == '\0')) {
+  bVar2 = Com_GameMode_SupportsFeature(TRANSIENT_INFILS);
+  pdVar1 = DVARSTR_ui_mapname;
+  if ((bVar2) && (s_infilGlob.mapName[0] == '\0')) {
     if (DVARSTR_ui_mapname == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARSTR_ui_mapname);
-    pcVar1 = (pdVar2->current).string;
-    if (pcVar1 == (char *)0x0) {
+    name = (pdVar1->current).string;
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                          ,0xc0,ASSERT_TYPE_ASSERT,"(zoneName)","%s");
     }
-    if ((*pcVar1 != '\0') && (iVar4 = DB_Zones_GetZoneIndexFromName(pcVar1), iVar4 != 0xffff)) {
-      if (iVar4 == 0) {
+    if ((*name != '\0') && (zoneIndex = DB_Zones_GetZoneIndexFromName(name), zoneIndex != 0xffff)) {
+      if (zoneIndex == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                            ,0x97,ASSERT_TYPE_ASSERT,"(zoneIndex != DEFAULT_ZONE_INDEX)","%s");
       }
-      uVar5 = DB_Zones_GetZoneFlagsFromIndex(iVar4);
-      if (((uVar5 >> 0x14 & 1) != 0) && (bVar3 = DB_Zones_IsFinishedLoadingByIndex(iVar4), bVar3)) {
-        BG_TransientsInfilMP_InitTableForMap(pcVar1);
-        CL_TransientsInfilMP_LoadIntroInfils(pcVar1);
-        Core_strcpy(s_infilGlob.mapName,0x40,pcVar1);
+      uVar3 = DB_Zones_GetZoneFlagsFromIndex(zoneIndex);
+      if (((uVar3 >> 0x14 & 1) != 0) &&
+         (bVar2 = DB_Zones_IsFinishedLoadingByIndex(zoneIndex), bVar2)) {
+        BG_TransientsInfilMP_InitTableForMap(name);
+        CL_TransientsInfilMP_LoadIntroInfils(name);
+        Core_strcpy(s_infilGlob.mapName,0x40,name);
       }
     }
   }
@@ -280,7 +281,7 @@ void __cdecl CL_TransientsInfilMP_OnLevelUnload(void)
 // 1404538C0  CL_TransientsInfilMP_OnDevMap  (client_mp/cl_transients_infil_mp.cpp:241)
 // global s_infilGlob 148d20c08 HighGlobal char (1)
 
-void __cdecl CL_TransientsInfilMP_OnDevMap(char *param_1)
+void __cdecl CL_TransientsInfilMP_OnDevMap(char *map)
 
 {
   byte bVar1;
@@ -298,7 +299,7 @@ void __cdecl CL_TransientsInfilMP_OnDevMap(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                        ,0xf3,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (map == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                        ,0xf4,ASSERT_TYPE_ASSERT,"(map)","%s");
@@ -308,7 +309,7 @@ void __cdecl CL_TransientsInfilMP_OnDevMap(char *param_1)
   if (!bVar3) {
     return;
   }
-  iVar4 = DB_Zones_GetZoneIndexFromName(param_1);
+  iVar4 = DB_Zones_GetZoneIndexFromName(map);
   if (iVar4 == 0xffff) {
     iVar4 = 0xff;
     pcVar8 = "(zoneIndex != INVALID_ZONE_INDEX)";
@@ -330,18 +331,18 @@ void __cdecl CL_TransientsInfilMP_OnDevMap(char *param_1)
                            "(DB_Zones_IsFinishedLoadingByIndex( zoneIndex ))","%s");
       }
       if (s_infilGlob.mapName[0] == '\0') {
-        CL_TransientsInfilMP_LoadIntroInfils(param_1);
+        CL_TransientsInfilMP_LoadIntroInfils(map);
       }
       else {
         pcVar8 = s_infilGlob.mapName;
-        if (param_1 == (char *)0x0) {
+        if (map == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
         lVar7 = 0x7fffffff;
         do {
-          bVar1 = (param_1 + -0x148d20c08)[(longlong)pcVar8];
+          bVar1 = (map + -0x148d20c08)[(longlong)pcVar8];
           uVar5 = (uint)bVar1;
           bVar2 = *pcVar8;
           pcVar8 = pcVar8 + 1;
@@ -367,7 +368,7 @@ void __cdecl CL_TransientsInfilMP_OnDevMap(char *param_1)
         CL_TransientsInfilMP_ProcessFastfiles();
       }
       CL_TransientsMP_StallUntilCompletion();
-      Core_strcpy(s_infilGlob.mapName,0x40,param_1);
+      Core_strcpy(s_infilGlob.mapName,0x40,map);
       return;
     }
     iVar4 = 0x100;
@@ -411,7 +412,7 @@ void __cdecl CL_TransientsInfilMP_ErrorCleanup(void)
 
 // 140452F80  CL_TransientsInfilMP_AreAllInfilsOfGivenTypeLoaded  (client_mp/cl_transients_infil_mp.cpp:291)
 
-bool __cdecl CL_TransientsInfilMP_AreAllInfilsOfGivenTypeLoaded(InfilTransientType param_1)
+bool __cdecl CL_TransientsInfilMP_AreAllInfilsOfGivenTypeLoaded(InfilTransientType trType)
 
 {
   InfilTransientType IVar1;
@@ -419,7 +420,7 @@ bool __cdecl CL_TransientsInfilMP_AreAllInfilsOfGivenTypeLoaded(InfilTransientTy
   uint uVar3;
   ulonglong uVar4;
   
-  if (INFIL_TRTYPE_GAMEPLAY < param_1) {
+  if (INFIL_TRTYPE_GAMEPLAY < trType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                        ,0x124,ASSERT_TYPE_ASSERT,
@@ -428,14 +429,14 @@ bool __cdecl CL_TransientsInfilMP_AreAllInfilsOfGivenTypeLoaded(InfilTransientTy
                        "trType doesn\'t index ARRAY_COUNT( s_infilGlob.requestCount )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_infilGlob.requestCount[param_1] != 0) {
+  if (s_infilGlob.requestCount[trType] != 0) {
     uVar4 = 0;
     uVar2 = BG_TransientsInfilMP_GetInfilCount();
     if (uVar2 != 0) {
       do {
         uVar2 = (uint)uVar4;
         IVar1 = BG_TransientsInfilMP_GetInfilType(uVar2);
-        if (IVar1 == param_1) {
+        if (IVar1 == trType) {
           if (0xb < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
@@ -495,7 +496,7 @@ bool __cdecl CL_TransientsInfilMP_AreGameplayInfilsLoaded(void)
 
 // 1404531A0  CL_TransientsInfilMP_FindInfilStateByName  (client_mp/cl_transients_infil_mp.cpp:336)
 
-CLTransientInfilState * __cdecl CL_TransientsInfilMP_FindInfilStateByName(char *param_1)
+CLTransientInfilState * __cdecl CL_TransientsInfilMP_FindInfilStateByName(char *transientFile)
 
 {
   byte bVar1;
@@ -530,7 +531,7 @@ LAB_1404531e3:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                        ,0x157,ASSERT_TYPE_ASSERT,"(thisInfilName)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (transientFile == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -540,7 +541,7 @@ LAB_1404531e3:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar9 = (longlong)param_1 - (longlong)pbVar5;
+  lVar9 = (longlong)transientFile - (longlong)pbVar5;
   lVar8 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar9];
@@ -577,17 +578,17 @@ LAB_1404531e3:
 
 // 140453460  CL_TransientsInfilMP_IsRequestedByName  (client_mp/cl_transients_infil_mp.cpp:355)
 
-bool __cdecl CL_TransientsInfilMP_IsRequestedByName(char *param_1)
+bool __cdecl CL_TransientsInfilMP_IsRequestedByName(char *transientFile)
 
 {
   CLTransientInfilState *pCVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (transientFile == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                        ,0x164,ASSERT_TYPE_ASSERT,"(transientFile)","%s");
   }
-  pCVar1 = CL_TransientsInfilMP_FindInfilStateByName(param_1);
+  pCVar1 = CL_TransientsInfilMP_FindInfilStateByName(transientFile);
   if (pCVar1 != (CLTransientInfilState *)0x0) {
     return pCVar1->requested;
   }
@@ -597,17 +598,17 @@ bool __cdecl CL_TransientsInfilMP_IsRequestedByName(char *param_1)
 
 // 1404533D0  CL_TransientsInfilMP_IsLoadedByName  (client_mp/cl_transients_infil_mp.cpp:370)
 
-bool __cdecl CL_TransientsInfilMP_IsLoadedByName(char *param_1)
+bool __cdecl CL_TransientsInfilMP_IsLoadedByName(char *transientFile)
 
 {
   CLTransientInfilState *pCVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (transientFile == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                        ,0x173,ASSERT_TYPE_ASSERT,"(transientFile)","%s");
   }
-  pCVar1 = CL_TransientsInfilMP_FindInfilStateByName(param_1);
+  pCVar1 = CL_TransientsInfilMP_FindInfilStateByName(transientFile);
   if (((pCVar1 != (CLTransientInfilState *)0x0) && (pCVar1->requested != false)) &&
      (pCVar1->loaded != false)) {
     return true;
@@ -632,8 +633,8 @@ void __cdecl CL_TransientsInfilMP_ProcessFastfiles(void)
   OmnvarDef *pOVar5;
   OmnvarData *pOVar6;
   ulonglong uVar7;
-  LocalClientNum_t LVar8;
-  uint uVar9;
+  LocalClientNum_t localClientNum;
+  uint uVar8;
   
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
@@ -649,13 +650,13 @@ void __cdecl CL_TransientsInfilMP_ProcessFastfiles(void)
        ((bVar2 = BG_TransientsInfilMP_IsOmnvarsInited(), bVar2 &&
         (uVar4 = BG_TransientsInfilMP_GetInfilCount(), uVar4 != 0)))) {
       do {
-        LVar8 = LOCAL_CLIENT_0;
-        uVar9 = (uint)uVar7;
-        uVar4 = BG_TransientsInfilMP_GetInfilOmnvarIndexByIndex(uVar9);
+        localClientNum = LOCAL_CLIENT_0;
+        uVar8 = (uint)uVar7;
+        uVar4 = BG_TransientsInfilMP_GetInfilOmnvarIndexByIndex(uVar8);
         pOVar5 = BG_Omnvar_GetDef(uVar4);
         if (0 < cl_maxLocalClients) {
           do {
-            if (LOCAL_CLIENT_1 < LVar8) {
+            if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                                  ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )"
@@ -663,8 +664,8 @@ void __cdecl CL_TransientsInfilMP_ProcessFastfiles(void)
                                  "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                 );
             }
-            if ((int)LVar8 < cg_t::ms_allocatedCount) {
-              pOVar6 = CG_Omnvar_GetData(LVar8,uVar4);
+            if ((int)localClientNum < cg_t::ms_allocatedCount) {
+              pOVar6 = CG_Omnvar_GetData(localClientNum,uVar4);
               if (pOVar5 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe0,
@@ -680,7 +681,7 @@ void __cdecl CL_TransientsInfilMP_ProcessFastfiles(void)
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xe2,
                                    ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_BOOL)","%s");
               }
-              if (0xb < uVar9) {
+              if (0xb < uVar8) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
                                    ,0x1a2,ASSERT_TYPE_ASSERT,
@@ -691,13 +692,13 @@ void __cdecl CL_TransientsInfilMP_ProcessFastfiles(void)
               }
               if (s_infilGlob.infilState[uVar7].requested == false) {
                 if ((pOVar6->current).enabled != false) {
-                  CL_TransientsInfilMP_LoadInfilFastfile(uVar9);
+                  CL_TransientsInfilMP_LoadInfilFastfile(uVar8);
                 }
               }
               else if ((pOVar6->current).enabled == false) {
                 pCVar1 = s_infilGlob.infilState + uVar7;
                 CL_TransientsMP_UnloadByFileIndex(s_infilGlob.infilState[uVar7].mpFileIndex);
-                IVar3 = BG_TransientsInfilMP_GetInfilType(uVar9);
+                IVar3 = BG_TransientsInfilMP_GetInfilType(uVar8);
                 if (INFIL_TRTYPE_GAMEPLAY < IVar3) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_transients_infil_mp.cpp"
@@ -719,12 +720,12 @@ void __cdecl CL_TransientsInfilMP_ProcessFastfiles(void)
                 pCVar1->loaded = false;
               }
             }
-            LVar8 = LVar8 + LOCAL_CLIENT_1;
-          } while ((int)LVar8 < cl_maxLocalClients);
+            localClientNum = localClientNum + LOCAL_CLIENT_1;
+          } while ((int)localClientNum < cl_maxLocalClients);
         }
-        uVar7 = (ulonglong)(uVar9 + 1);
+        uVar7 = (ulonglong)(uVar8 + 1);
         uVar4 = BG_TransientsInfilMP_GetInfilCount();
-      } while (uVar9 + 1 < uVar4);
+      } while (uVar8 + 1 < uVar4);
     }
     uVar7 = 0;
     uVar4 = BG_TransientsInfilMP_GetInfilCount();
@@ -751,10 +752,10 @@ void __cdecl CL_TransientsInfilMP_ProcessFastfiles(void)
             s_infilGlob.infilState[uVar7].loaded = true;
           }
         }
-        uVar9 = (uint)uVar7 + 1;
-        uVar7 = (ulonglong)uVar9;
+        uVar8 = (uint)uVar7 + 1;
+        uVar7 = (ulonglong)uVar8;
         uVar4 = BG_TransientsInfilMP_GetInfilCount();
-      } while (uVar9 < uVar4);
+      } while (uVar8 < uVar4);
     }
   }
   return;

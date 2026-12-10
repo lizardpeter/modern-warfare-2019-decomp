@@ -32,7 +32,7 @@ void __cdecl _dynamic_initializer_for__s_automatedInputData__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 AutomatedInput_Event * __cdecl
-CL_Input_AddNewEvent(LocalClientNum_t param_1,int param_2,int param_3)
+CL_Input_AddNewEvent(LocalClientNum_t localClientNum,int startTime,int endTime)
 
 {
   undefined1 *puVar1;
@@ -46,7 +46,7 @@ CL_Input_AddNewEvent(LocalClientNum_t param_1,int param_2,int param_3)
   int local_38 [2];
   AutomatedInput_Event *local_30;
   
-  puVar1 = &s_automatedInputData[(int)param_1].inputEventPool.field_0x6000;
+  puVar1 = &s_automatedInputData[(int)localClientNum].inputEventPool.field_0x6000;
   if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -83,18 +83,18 @@ CL_Input_AddNewEvent(LocalClientNum_t param_1,int param_2,int param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_automated.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(event)","%s");
   }
-  vVar5 = (vec2_t)&s_automatedInputData[(int)param_1].inputEventMap.field_0xc008;
+  vVar5 = (vec2_t)&s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc008;
   pAVar2->stick = (vec2_t)0x0;
   pAVar2->next = (AutomatedInput_Event *)0x0;
   pAVar2->endTime = 0;
   pAVar2->key = '\0';
   *(undefined3 *)&pAVar2->field_0x15 = 0;
                     /* WARNING: Load size is inaccurate */
-  vVar7 = *(vec2_t *)&s_automatedInputData[(int)param_1].inputEventMap.field_0xc010;
+  vVar7 = *(vec2_t *)&s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc010;
   vVar4 = vVar5;
   vVar6 = vVar7;
   while (vVar6 != (vec2_t)0x0) {
-    if (*(uint *)((longlong)vVar6 + 0x20) < (uint)param_2) {
+    if (*(uint *)((longlong)vVar6 + 0x20) < (uint)startTime) {
                     /* WARNING: Load size is inaccurate */
       vVar6 = *(vec2_t *)((vec2_t *)((longlong)vVar6 + 0x18))->v;
     }
@@ -103,7 +103,7 @@ CL_Input_AddNewEvent(LocalClientNum_t param_1,int param_2,int param_3)
       vVar6 = *(vec2_t *)((longlong)vVar6 + 0x10);
     }
   }
-  if ((vVar4 != vVar5) && (*(uint *)((longlong)vVar4 + 0x20) <= (uint)param_2)) {
+  if ((vVar4 != vVar5) && (*(uint *)((longlong)vVar4 + 0x20) <= (uint)startTime)) {
     lVar3 = *(longlong *)((longlong)vVar4 + 0x28);
     pAVar2->next = *(AutomatedInput_Event **)(lVar3 + 8);
     *(AutomatedInput_Event **)(lVar3 + 8) = pAVar2;
@@ -111,7 +111,7 @@ CL_Input_AddNewEvent(LocalClientNum_t param_1,int param_2,int param_3)
   }
   bVar8 = true;
   while (vVar7 != (vec2_t)0x0) {
-    bVar8 = (uint)param_2 < *(uint *)((longlong)vVar7 + 0x20);
+    bVar8 = (uint)startTime < *(uint *)((longlong)vVar7 + 0x20);
     vVar5 = vVar7;
     if (bVar8) {
       vVar7 = *(vec2_t *)((longlong)vVar7 + 0x10);
@@ -122,11 +122,11 @@ CL_Input_AddNewEvent(LocalClientNum_t param_1,int param_2,int param_3)
     }
   }
   vVar7 = vVar5;
-  local_38[0] = param_2;
+  local_38[0] = startTime;
   local_30 = pAVar2;
   if (bVar8) {
     if (vVar5 != (vec2_t)*(pair<unsigned_int,AutomatedInput_Event_*> **)
-                          &s_automatedInputData[(int)param_1].inputEventMap.field_0xc018) {
+                          &s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc018) {
       if (vVar5 == (vec2_t)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x6c,
@@ -169,17 +169,17 @@ LAB_14043888d:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if ((uint)param_2 <= *(uint *)((longlong)vVar7 + 0x20)) goto LAB_1404388e9;
+    if ((uint)startTime <= *(uint *)((longlong)vVar7 + 0x20)) goto LAB_1404388e9;
     bVar8 = false;
   }
   ntl::
   red_black_tree<unsigned_int,ntl::pair<unsigned_int,AutomatedInput_Event_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_>,1024,8>,ntl::return_pair_first<unsigned_int,AutomatedInput_Event_*>,ntl::less<unsigned_int,unsigned_int>_>
   ::insert_node((red_black_tree<unsigned_int,ntl::pair<unsigned_int,AutomatedInput_Event_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_>,1024,8>,ntl::return_pair_first<unsigned_int,AutomatedInput_Event_*>,ntl::less<unsigned_int,unsigned_int>_>
-                 *)(s_automatedInputData + (int)param_1),
+                 *)(s_automatedInputData + (int)localClientNum),
                 (red_black_tree_node_base *)&stack0x00000020,
                 (pair<unsigned_int,AutomatedInput_Event_*> *)vVar5,SUB81(local_38,0),bVar8);
 LAB_1404388e9:
-  pAVar2->endTime = param_3;
+  pAVar2->endTime = endTime;
   return pAVar2;
 }
 
@@ -188,7 +188,8 @@ LAB_1404388e9:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_ProcessActiveEvents(LocalClientNum_t param_1,int param_2,int param_3)
+void __cdecl
+CL_Input_ProcessActiveEvents(LocalClientNum_t localClientNum,int controllerIndex,int time)
 
 {
   uchar *puVar1;
@@ -211,13 +212,13 @@ void __cdecl CL_Input_ProcessActiveEvents(LocalClientNum_t param_1,int param_2,i
   bVar3 = false;
   pAVar11 = (AutomatedInput_Event *)0x0;
   local_res20 = (AutomatedInput_Event *)0x0;
-  pAVar8 = s_automatedInputData[(int)param_1].activeEvents;
+  pAVar8 = s_automatedInputData[(int)localClientNum].activeEvents;
   if (pAVar8 == (AutomatedInput_Event *)0x0) {
     return;
   }
   do {
     bVar2 = pAVar8->key;
-    if (param_3 < pAVar8->endTime) {
+    if (time < pAVar8->endTime) {
       pAVar9 = pAVar8->next;
       pAVar6 = pAVar8;
       if (bVar2 != 0) {
@@ -257,31 +258,31 @@ void __cdecl CL_Input_ProcessActiveEvents(LocalClientNum_t param_1,int param_2,i
                              "event->key doesn\'t index ARRAY_COUNT( inputData->buttonDownRefCount )\n\t%i not in [0, %i)"
                             );
         }
-        if (s_automatedInputData[(int)param_1].buttonDownRefCount[pAVar8->key] == '\0') {
+        if (s_automatedInputData[(int)localClientNum].buttonDownRefCount[pAVar8->key] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_automated.cpp",
                              0x79,ASSERT_TYPE_ASSERT,"(inputData->buttonDownRefCount[event->key])",
                              "%s");
         }
-        puVar1 = s_automatedInputData[(int)param_1].buttonDownRefCount + pAVar8->key;
+        puVar1 = s_automatedInputData[(int)localClientNum].buttonDownRefCount + pAVar8->key;
         *puVar1 = *puVar1 + 0xff;
-        if (s_automatedInputData[(int)param_1].buttonDownRefCount[pAVar8->key] == '\0') {
-          CL_GamepadButtonEventForPort(param_2,(uint)pAVar8->key,0,param_3,false);
+        if (s_automatedInputData[(int)localClientNum].buttonDownRefCount[pAVar8->key] == '\0') {
+          CL_GamepadButtonEventForPort(controllerIndex,(uint)pAVar8->key,0,time,false);
         }
       }
       if (pAVar11 == (AutomatedInput_Event *)0x0) {
-        s_automatedInputData[(int)param_1].activeEvents = pAVar8->next;
+        s_automatedInputData[(int)localClientNum].activeEvents = pAVar8->next;
       }
       else {
         pAVar11->next = pAVar8->next;
       }
-      if (s_automatedInputData[(int)param_1].lastActiveEvent == pAVar8) {
+      if (s_automatedInputData[(int)localClientNum].lastActiveEvent == pAVar8) {
         if (pAVar8->next != (AutomatedInput_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_automated.cpp",
                              0x8c,ASSERT_TYPE_ASSERT,"(!event->next)","%s");
         }
-        s_automatedInputData[(int)param_1].lastActiveEvent = pAVar11;
+        s_automatedInputData[(int)localClientNum].lastActiveEvent = pAVar11;
       }
       pAVar9 = pAVar8->next;
       if (pAVar8 == (AutomatedInput_Event *)0x0) {
@@ -289,9 +290,10 @@ void __cdecl CL_Input_ProcessActiveEvents(LocalClientNum_t param_1,int param_2,i
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
       }
-      pAVar8->stick = *(vec2_t *)&s_automatedInputData[(int)param_1].inputEventPool.field_0x6000;
-      *(AutomatedInput_Event **)&s_automatedInputData[(int)param_1].inputEventPool.field_0x6000 =
-           pAVar8;
+      pAVar8->stick =
+           *(vec2_t *)&s_automatedInputData[(int)localClientNum].inputEventPool.field_0x6000;
+      *(AutomatedInput_Event **)
+       &s_automatedInputData[(int)localClientNum].inputEventPool.field_0x6000 = pAVar8;
       bVar5 = bVar4;
     }
     pAVar8 = pAVar9;
@@ -299,35 +301,35 @@ void __cdecl CL_Input_ProcessActiveEvents(LocalClientNum_t param_1,int param_2,i
   } while (pAVar9 != (AutomatedInput_Event *)0x0);
   fVar12 = 65535.0;
   if (bVar3) {
-    CL_GamepadEvent(param_2,2,0,param_3);
+    CL_GamepadEvent(controllerIndex,2,0,time);
     iVar10 = 0;
   }
   else {
     if (local_res20 == (AutomatedInput_Event *)0x0) goto LAB_1404392b6;
-    CL_GamepadEvent(param_2,2,(int)((local_res20->stick).v[1] * 65535.0),param_3);
+    CL_GamepadEvent(controllerIndex,2,(int)((local_res20->stick).v[1] * 65535.0),time);
     iVar10 = (int)(fVar12 * (local_res20->stick).v[0]);
   }
-  CL_GamepadEvent(param_2,3,iVar10,param_3);
+  CL_GamepadEvent(controllerIndex,3,iVar10,time);
 LAB_1404392b6:
   if (bVar5) {
-    CL_GamepadEvent(param_2,0,0,param_3);
+    CL_GamepadEvent(controllerIndex,0,0,time);
     iVar10 = 0;
   }
   else {
     if (local_58 == (AutomatedInput_Event *)0x0) {
       return;
     }
-    CL_GamepadEvent(param_2,0,(int)(fVar12 * (local_58->stick).v[1]),param_3);
+    CL_GamepadEvent(controllerIndex,0,(int)(fVar12 * (local_58->stick).v[1]),time);
     iVar10 = (int)(fVar12 * (local_58->stick).v[0]);
   }
-  CL_GamepadEvent(param_2,1,iVar10,param_3);
+  CL_GamepadEvent(controllerIndex,1,iVar10,time);
   return;
 }
 
 
 // 140437F00  NOWARN_UNUSED_VARIABLE<AutomatedInput_Record_const_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<AutomatedInput_Record_const_*>(AutomatedInput_Record **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<AutomatedInput_Record_const_*>(AutomatedInput_Record **__formal)
 
 {
   return;
@@ -347,18 +349,18 @@ void __cdecl CL_Input_AutomatedInput_Init(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_Input_AutomatedSequenceRunning(LocalClientNum_t param_1)
+bool __cdecl CL_Input_AutomatedSequenceRunning(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_automated.cpp",199,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ( sizeof( *array_counter( s_automatedInputData ) ) + 0 ) )"
                        ,"localClientNum doesn\'t index s_automatedInputData\n\t%i not in [0, %i)");
   }
-  if ((*(longlong *)&s_automatedInputData[(int)param_1].inputEventMap.field_0xc028 == 0) &&
-     (s_automatedInputData[(int)param_1].activeEvents == (AutomatedInput_Event *)0x0)) {
+  if ((*(longlong *)&s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc028 == 0) &&
+     (s_automatedInputData[(int)localClientNum].activeEvents == (AutomatedInput_Event *)0x0)) {
     return false;
   }
   return true;
@@ -370,7 +372,8 @@ bool __cdecl CL_Input_AutomatedSequenceRunning(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_Input_AddAutomatedSequence(LocalClientNum_t param_1,AutomatedInput_Record *param_2,int param_3)
+CL_Input_AddAutomatedSequence
+          (LocalClientNum_t localClientNum,AutomatedInput_Record *records,int numRecords)
 
 {
   bool bVar1;
@@ -379,21 +382,21 @@ CL_Input_AddAutomatedSequence(LocalClientNum_t param_1,AutomatedInput_Record *pa
   ulonglong uVar4;
   uint uVar5;
   float fVar6;
-  int iVar7;
-  float *pfVar8;
+  int startTime;
+  float *pfVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
   int local_res8;
   longlong local_res20;
   
-  local_res20 = (longlong)param_3;
+  local_res20 = (longlong)numRecords;
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_automated.cpp",0xd8,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_automated.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,
@@ -401,13 +404,13 @@ CL_Input_AddAutomatedSequence(LocalClientNum_t param_1,AutomatedInput_Record *pa
                        ,"localClientNum doesn\'t index s_automatedInputData\n\t%i not in [0, %i)");
   }
   local_res8 = Sys_Milliseconds();
-  if (0 < param_3) {
-    pfVar8 = (param_2->moveStick).v + 1;
-    fVar9 = -1000.0;
-    fVar10 = 0.0;
+  if (0 < numRecords) {
+    pfVar7 = (records->moveStick).v + 1;
+    fVar8 = -1000.0;
+    fVar9 = 0.0;
     do {
-      fVar6 = pfVar8[-8];
-      iVar7 = local_res8 - (int)(fVar9 * pfVar8[-10]);
+      fVar6 = pfVar7[-8];
+      startTime = local_res8 - (int)(fVar8 * pfVar7[-10]);
       pAVar2 = (AutomatedInput_Event *)0x0;
       uVar4 = 0;
       while( true ) {
@@ -427,7 +430,8 @@ CL_Input_AddAutomatedSequence(LocalClientNum_t param_1,AutomatedInput_Record *pa
                                0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
           }
           fVar6 = (float)((uint)fVar6 & ~uVar3);
-          pAVar2 = CL_Input_AddNewEvent(param_1,iVar7,iVar7 - (int)(fVar9 * pfVar8[-9]));
+          pAVar2 = CL_Input_AddNewEvent
+                             (localClientNum,startTime,startTime - (int)(fVar8 * pfVar7[-9]));
           if (pAVar2 != (AutomatedInput_Event *)0x0) {
             if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -441,31 +445,33 @@ CL_Input_AddAutomatedSequence(LocalClientNum_t param_1,AutomatedInput_Record *pa
         uVar3 = (int)uVar4 + 1;
         uVar4 = (ulonglong)uVar3;
         if (6 < uVar3) break;
-        fVar6 = pfVar8[uVar4 - 8];
+        fVar6 = pfVar7[uVar4 - 8];
       }
-      if (((fVar10 != pfVar8[1]) || (fVar10 != pfVar8[2])) &&
-         (pAVar2 = CL_Input_AddNewEvent(param_1,iVar7,iVar7 - (int)(fVar9 * pfVar8[-9])),
+      if (((fVar9 != pfVar7[1]) || (fVar9 != pfVar7[2])) &&
+         (pAVar2 = CL_Input_AddNewEvent
+                             (localClientNum,startTime,startTime - (int)(fVar8 * pfVar7[-9])),
          pAVar2 != (AutomatedInput_Event *)0x0)) {
-        (pAVar2->stick).v[0] = pfVar8[1];
-        (pAVar2->stick).v[1] = pfVar8[2];
+        (pAVar2->stick).v[0] = pfVar7[1];
+        (pAVar2->stick).v[1] = pfVar7[2];
         pAVar2->key = '\0';
       }
-      if ((fVar10 == pfVar8[-1]) && (fVar10 == *pfVar8)) {
+      if ((fVar9 == pfVar7[-1]) && (fVar9 == *pfVar7)) {
 LAB_14043843a:
         if (pAVar2 != (AutomatedInput_Event *)0x0) {
           local_res8 = pAVar2->endTime;
         }
       }
       else {
-        pAVar2 = CL_Input_AddNewEvent(param_1,iVar7,iVar7 - (int)(fVar9 * pfVar8[-9]));
+        pAVar2 = CL_Input_AddNewEvent
+                           (localClientNum,startTime,startTime - (int)(fVar8 * pfVar7[-9]));
         if (pAVar2 != (AutomatedInput_Event *)0x0) {
-          (pAVar2->stick).v[0] = pfVar8[-1];
-          (pAVar2->stick).v[1] = *pfVar8;
+          (pAVar2->stick).v[0] = pfVar7[-1];
+          (pAVar2->stick).v[1] = *pfVar7;
           pAVar2->key = 0xde;
           goto LAB_14043843a;
         }
       }
-      pfVar8 = pfVar8 + 0xd;
+      pfVar7 = pfVar7 + 0xd;
       local_res20 = local_res20 + -1;
     } while (local_res20 != 0);
   }
@@ -477,7 +483,7 @@ LAB_14043843a:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Input_AutomatedInput_Frame(LocalClientNum_t param_1)
+void __cdecl CL_Input_AutomatedInput_Frame(LocalClientNum_t localClientNum)
 
 {
   undefined1 *puVar1;
@@ -487,11 +493,11 @@ void __cdecl CL_Input_AutomatedInput_Frame(LocalClientNum_t param_1)
   red_black_tree_node_base *this;
   undefined4 uVar5;
   bool bVar6;
-  ENodeColor EVar7;
-  LocalClientNum_t LVar8;
-  ulonglong uVar9;
-  red_black_tree_node_base *prVar10;
-  red_black_tree_node_base *prVar11;
+  ENodeColor time;
+  LocalClientNum_t portIndex;
+  ulonglong uVar7;
+  red_black_tree_node_base *prVar8;
+  red_black_tree_node_base *prVar9;
   
   bVar6 = Sys_IsMainThread();
   if (!bVar6) {
@@ -499,50 +505,52 @@ void __cdecl CL_Input_AutomatedInput_Frame(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_automated.cpp",0x113,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_automated.cpp",0x114,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ( sizeof( *array_counter( s_automatedInputData ) ) + 0 ) )"
                        ,"localClientNum doesn\'t index s_automatedInputData\n\t%i not in [0, %i)");
   }
-  EVar7 = Sys_Milliseconds();
+  time = Sys_Milliseconds();
   this = *(red_black_tree_node_base **)
-          &s_automatedInputData[(int)param_1].inputEventMap.field_0xc018;
-  bVar6 = CL_Mgr_IsClientActive(param_1);
-  LVar8 = param_1;
+          &s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc018;
+  bVar6 = CL_Mgr_IsClientActive(localClientNum);
+  portIndex = localClientNum;
   if (bVar6) {
-    LVar8 = CL_Mgr_GetControllerFromClient(param_1);
+    portIndex = CL_Mgr_GetControllerFromClient(localClientNum);
   }
-  puVar1 = &s_automatedInputData[(int)param_1].inputEventMap.field_0xc008;
+  puVar1 = &s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc008;
   while (this != (red_black_tree_node_base *)puVar1) {
     if (this == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (EVar7 <= this[1].m_color) break;
-    prVar10 = this[1].mp_parent;
-    if (s_automatedInputData[(int)param_1].activeEvents == (AutomatedInput_Event *)0x0) {
-      s_automatedInputData[(int)param_1].activeEvents = (AutomatedInput_Event *)prVar10;
+    if (time <= this[1].m_color) break;
+    prVar8 = this[1].mp_parent;
+    if (s_automatedInputData[(int)localClientNum].activeEvents == (AutomatedInput_Event *)0x0) {
+      s_automatedInputData[(int)localClientNum].activeEvents = (AutomatedInput_Event *)prVar8;
     }
     else {
-      if (s_automatedInputData[(int)param_1].lastActiveEvent == (AutomatedInput_Event *)0x0) {
+      if (s_automatedInputData[(int)localClientNum].lastActiveEvent == (AutomatedInput_Event *)0x0)
+      {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_automated.cpp",
                            0x125,ASSERT_TYPE_ASSERT,"(inputData->lastActiveEvent)","%s");
       }
-      if ((s_automatedInputData[(int)param_1].lastActiveEvent)->next != (AutomatedInput_Event *)0x0)
-      {
+      if ((s_automatedInputData[(int)localClientNum].lastActiveEvent)->next !=
+          (AutomatedInput_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_input_automated.cpp",
                            0x126,ASSERT_TYPE_ASSERT,"(!inputData->lastActiveEvent->next)","%s");
       }
-      (s_automatedInputData[(int)param_1].lastActiveEvent)->next = (AutomatedInput_Event *)prVar10;
+      (s_automatedInputData[(int)localClientNum].lastActiveEvent)->next =
+           (AutomatedInput_Event *)prVar8;
     }
     do {
-      prVar11 = prVar10;
-      bVar4 = *(uchar *)((longlong)&prVar11->mp_left + 4);
+      prVar9 = prVar8;
+      bVar4 = *(uchar *)((longlong)&prVar9->mp_left + 4);
       if ((bVar4 != 0xde) && (bVar4 != 0)) {
         if (0xdd < bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -553,19 +561,19 @@ void __cdecl CL_Input_AutomatedInput_Frame(LocalClientNum_t param_1)
                              "event->key doesn\'t index ARRAY_COUNT( inputData->buttonDownRefCount )\n\t%i not in [0, %i)"
                             );
         }
-        bVar4 = *(uchar *)((longlong)&prVar11->mp_left + 4);
-        uVar9 = (ulonglong)bVar4;
-        if (s_automatedInputData[(int)param_1].buttonDownRefCount[uVar9] == '\0') {
-          CL_GamepadButtonEventForPort(LVar8,(uint)bVar4,1,EVar7,false);
-          uVar9 = (ulonglong)*(uchar *)((longlong)&prVar11->mp_left + 4);
+        bVar4 = *(uchar *)((longlong)&prVar9->mp_left + 4);
+        uVar7 = (ulonglong)bVar4;
+        if (s_automatedInputData[(int)localClientNum].buttonDownRefCount[uVar7] == '\0') {
+          CL_GamepadButtonEventForPort(portIndex,(uint)bVar4,1,time,false);
+          uVar7 = (ulonglong)*(uchar *)((longlong)&prVar9->mp_left + 4);
         }
-        puVar3 = s_automatedInputData[(int)param_1].buttonDownRefCount + uVar9;
+        puVar3 = s_automatedInputData[(int)localClientNum].buttonDownRefCount + uVar7;
         *puVar3 = *puVar3 + '\x01';
       }
-      prVar10 = prVar11->mp_parent;
-    } while (prVar11->mp_parent != (red_black_tree_node_base *)0x0);
-    s_automatedInputData[(int)param_1].lastActiveEvent = (AutomatedInput_Event *)prVar11;
-    if (*(longlong *)&s_automatedInputData[(int)param_1].inputEventMap.field_0xc028 == 0) {
+      prVar8 = prVar9->mp_parent;
+    } while (prVar9->mp_parent != (red_black_tree_node_base *)0x0);
+    s_automatedInputData[(int)localClientNum].lastActiveEvent = (AutomatedInput_Event *)prVar9;
+    if (*(longlong *)&s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc028 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x209,
                          ASSERT_TYPE_ASSERT,"( !empty() )","%s");
@@ -575,7 +583,7 @@ void __cdecl CL_Input_AutomatedInput_Frame(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",100,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    prVar10 = ntl::red_black_tree_node_base::get_next(this);
+    prVar8 = ntl::red_black_tree_node_base::get_next(this);
     if (this == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x20c,
@@ -588,26 +596,27 @@ void __cdecl CL_Input_AutomatedInput_Frame(LocalClientNum_t param_1)
     }
     ntl::red_black_tree_node_base::rebalance_for_erase
               (this,(red_black_tree_node_base **)
-                    &s_automatedInputData[(int)param_1].inputEventMap.field_0xc010,
+                    &s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc010,
                (red_black_tree_node_base **)
-               &s_automatedInputData[(int)param_1].inputEventMap.field_0xc018,
+               &s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc018,
                (red_black_tree_node_base **)
-               &s_automatedInputData[(int)param_1].inputEventMap.field_0xc020);
+               &s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc020);
     if (this == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x139,ASSERT_TYPE_ASSERT,"( p_ptr )","%s");
     }
-    uVar5 = *(undefined4 *)&s_automatedInputData[(int)param_1].inputEventMap.field_0xc004;
-    this->m_color = *(undefined4 *)&s_automatedInputData[(int)param_1].inputEventMap.field_0xc000;
+    uVar5 = *(undefined4 *)&s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc004;
+    this->m_color =
+         *(undefined4 *)&s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc000;
     *(undefined4 *)&this->field_0x4 = uVar5;
-    *(red_black_tree_node_base **)&s_automatedInputData[(int)param_1].inputEventMap.field_0xc000 =
-         this;
-    puVar2 = &s_automatedInputData[(int)param_1].inputEventMap.field_0xc028;
+    *(red_black_tree_node_base **)
+     &s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc000 = this;
+    puVar2 = &s_automatedInputData[(int)localClientNum].inputEventMap.field_0xc028;
     *(longlong *)puVar2 = *(longlong *)puVar2 + -1;
-    this = prVar10;
+    this = prVar8;
   }
-  CL_Input_ProcessActiveEvents(param_1,LVar8,EVar7);
+  CL_Input_ProcessActiveEvents(localClientNum,portIndex,time);
   return;
 }
 
@@ -619,22 +628,23 @@ red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,AutomatedInput_Event_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_>,1024,8>,ntl::return_pair_first<unsigned_int,AutomatedInput_Event_*>,ntl::less<unsigned_int,unsigned_int>_>
 ::insert_node(red_black_tree<unsigned_int,ntl::pair<unsigned_int,AutomatedInput_Event_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_>,1024,8>,ntl::return_pair_first<unsigned_int,AutomatedInput_Event_*>,ntl::less<unsigned_int,unsigned_int>_>
-              *this,red_black_tree_node_base *param_1,
-             pair<unsigned_int,AutomatedInput_Event_*> *param_2,bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,
+             pair<unsigned_int,AutomatedInput_Event_*> *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   longlong *plVar1;
+  red_black_tree_node_base *p_node;
   red_black_tree_node_base *prVar2;
-  red_black_tree_node_base *prVar3;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
   undefined7 in_register_00000089;
-  uint *puVar6;
+  uint *puVar5;
   char in_stack_00000030;
   uint uStack_44;
   
-  puVar6 = (uint *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<unsigned_int,AutomatedInput_Event_*> *)0x0) {
+  puVar5 = (uint *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<unsigned_int,AutomatedInput_Event_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -652,40 +662,41 @@ red_black_tree<unsigned_int,ntl::pair<unsigned_int,AutomatedInput_Event_*>,ntl::
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  prVar2 = (red_black_tree_node_base *)*plVar1;
-  *plVar1 = *(longlong *)prVar2;
-  uVar4 = puVar6[0];
-  uVar5 = puVar6[1];
-  prVar3 = *(red_black_tree_node_base **)(puVar6 + 2);
-  *(ulonglong *)prVar2 = (ulonglong)uStack_44 << 0x20;
-  prVar2->mp_parent = (red_black_tree_node_base *)param_2;
-  prVar2->mp_left = (red_black_tree_node_base *)0x0;
-  prVar2->mp_right = (red_black_tree_node_base *)0x0;
-  prVar2[1].m_color = uVar4;
-  *(uint *)&prVar2[1].field_0x4 = uVar5;
-  prVar2[1].mp_parent = prVar3;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = prVar2;
-    (this->m_endNodeBase).mp_parent = prVar2;
+  p_node = (red_black_tree_node_base *)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar3 = puVar5[0];
+  uVar4 = puVar5[1];
+  prVar2 = *(red_black_tree_node_base **)(puVar5 + 2);
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  p_node->mp_parent = (red_black_tree_node_base *)r_element;
+  p_node->mp_left = (red_black_tree_node_base *)0x0;
+  p_node->mp_right = (red_black_tree_node_base *)0x0;
+  p_node[1].m_color = uVar3;
+  *(uint *)&p_node[1].field_0x4 = uVar4;
+  p_node[1].mp_parent = prVar2;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = p_node;
+    (this->m_endNodeBase).mp_parent = p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*puVar6 < param_2[2].first)))) {
-      *(red_black_tree_node_base **)(param_2 + 1) = prVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = prVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*puVar5 < r_element[2].first))))
+    {
+      *(red_black_tree_node_base **)(r_element + 1) = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = p_node;
       }
       goto LAB_1404395f9;
     }
-    param_2[1].second = (AutomatedInput_Event *)prVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_1404395f9;
+    r_element[1].second = (AutomatedInput_Event *)p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_1404395f9;
   }
-  (this->m_endNodeBase).mp_right = prVar2;
+  (this->m_endNodeBase).mp_right = p_node;
 LAB_1404395f9:
-  red_black_tree_node_base::rebalance(prVar2,&(this->m_endNodeBase).mp_parent);
+  red_black_tree_node_base::rebalance(p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(red_black_tree_node_base **)param_1 = prVar2;
+  *(red_black_tree_node_base **)p_insert = p_node;
   return (red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_>,ntl::pair<unsigned_int,AutomatedInput_Event_*>_*,ntl::pair<unsigned_int,AutomatedInput_Event_*>_&>
-          )(red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_> *)p_insert;
 }
 
 
@@ -695,19 +706,19 @@ void __thiscall
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,AutomatedInput_Event_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_>,1024,8>,ntl::return_pair_first<unsigned_int,AutomatedInput_Event_*>,ntl::less<unsigned_int,unsigned_int>_>
 ::erase_tree(red_black_tree<unsigned_int,ntl::pair<unsigned_int,AutomatedInput_Event_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_>,1024,8>,ntl::return_pair_first<unsigned_int,AutomatedInput_Event_*>,ntl::less<unsigned_int,unsigned_int>_>
-             *this,red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_> *)0x0) {
+  while (p_node != (red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_> *)0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_> *)
-                    param_1->_padding_);
+                    p_node->_padding_);
     prVar1 = (red_black_tree_node<ntl::pair<unsigned_int,AutomatedInput_Event_*>_> *)
-             param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+             p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }

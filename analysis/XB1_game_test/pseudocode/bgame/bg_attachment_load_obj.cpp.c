@@ -70,7 +70,7 @@ WeaponAttachment * __cdecl BG_LoadDefaultWeaponAttachment(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-WeaponAttachment * __cdecl BG_RegisterAttachment(char *param_1)
+WeaponAttachment * __cdecl BG_RegisterAttachment(char *name)
 
 {
   return (WeaponAttachment *)0x0;

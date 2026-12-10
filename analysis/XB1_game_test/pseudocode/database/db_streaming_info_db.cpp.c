@@ -2,10 +2,10 @@
 
 // 140494BB0  DB_StreamingInfo_CalcUIntsForImageFlags  (database/db_streaming_info_db.cpp:50)
 
-uint __cdecl DB_StreamingInfo_CalcUIntsForImageFlags(uint param_1)
+uint __cdecl DB_StreamingInfo_CalcUIntsForImageFlags(uint count)
 
 {
-  return param_1 * 4 + 0x1f >> 5;
+  return count * 4 + 0x1f >> 5;
 }
 
 
@@ -13,45 +13,45 @@ uint __cdecl DB_StreamingInfo_CalcUIntsForImageFlags(uint param_1)
 
 uint __cdecl
 DB_StreamingInfo_GetCostItemIndex
-          (TransientCosts *param_1,StreamingContentSet *param_2,StreamingItemContents *param_3)
+          (TransientCosts *costs,StreamingContentSet *contentSet,StreamingItemContents *contents)
 
 {
   longlong lVar1;
   
-  if (param_3 == (StreamingItemContents *)0x0) {
+  if (contents == (StreamingItemContents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x3d,ASSERT_TYPE_ASSERT,"(contents)","%s");
   }
-  if (param_2 == (StreamingContentSet *)0x0) {
+  if (contentSet == (StreamingContentSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x3e,ASSERT_TYPE_ASSERT,"(contentSet)","%s");
   }
-  if (param_1 == (TransientCosts *)0x0) {
+  if (costs == (TransientCosts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x3f,ASSERT_TYPE_ASSERT,"(costs)","%s");
   }
-  if (param_2->contents == (StreamingItemContents *)0x0) {
+  if (contentSet->contents == (StreamingItemContents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x40,ASSERT_TYPE_ASSERT,"(contentSet->contents)","%s");
   }
-  if (param_2->contentCounts == (ushort *)0x0) {
+  if (contentSet->contentCounts == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x41,ASSERT_TYPE_ASSERT,"(contentSet->contentCounts)","%s");
   }
-  lVar1 = (longlong)param_3 - (longlong)param_2->contents >> 3;
-  if (param_1->transientCostCount <= (uint)lVar1) {
+  lVar1 = (longlong)contents - (longlong)contentSet->contents >> 3;
+  if (costs->transientCostCount <= (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x44,ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( costs->transientCostCount )",
                        "index doesn\'t index costs->transientCostCount\n\t%i not in [0, %i)");
   }
-  return (uint)param_2->contentCounts[lVar1];
+  return (uint)contentSet->contentCounts[lVar1];
 }
 
 
@@ -72,7 +72,8 @@ DB_StreamingInfo_GetCostItemIndex
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_StreamingInfo_Register(StreamingInfo *param_1,DBTransientsRegisterStage param_2)
+void __cdecl
+DB_StreamingInfo_Register(StreamingInfo *streamingInfo,DBTransientsRegisterStage registerStage)
 
 {
   bool bVar1;
@@ -83,8 +84,8 @@ void __cdecl DB_StreamingInfo_Register(StreamingInfo *param_1,DBTransientsRegist
   ulonglong uVar6;
   TransientInfo *pTVar7;
   
-  uVar4 = DB_GetStreamingInfoIndex(param_1);
-  pTVar7 = param_1->transientInfo;
+  uVar4 = DB_GetStreamingInfoIndex(streamingInfo);
+  pTVar7 = streamingInfo->transientInfo;
   if ((pTVar7 == (TransientInfo *)0x0) || (pTVar7->transientFileCount == 0)) {
     bVar1 = false;
   }
@@ -101,22 +102,22 @@ LAB_14049658e:
       do {
         bVar3 = DB_TransientFileType_IsSP(pTVar7->transientFiles[uVar6].type);
         if (bVar3) goto LAB_14049658e;
-        pTVar7 = param_1->transientInfo;
+        pTVar7 = streamingInfo->transientInfo;
         uVar5 = (int)uVar6 + 1;
         uVar6 = (ulonglong)uVar5;
       } while (uVar5 < pTVar7->transientFileCount);
     }
     bVar3 = true;
   }
-  if (param_2 == Normal) {
+  if (registerStage == Normal) {
     bVar2 = true;
   }
   else {
-    if (param_2 == Preload) {
+    if (registerStage == Preload) {
       bVar2 = false;
     }
     else {
-      if (param_2 != Postload) {
+      if (registerStage != Postload) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp"
                            ,0x7c,ASSERT_TYPE_ASSERT,"","Unexpected register stage");
@@ -148,7 +149,7 @@ LAB_14049658e:
     }
     s_streamingInfoTransientLoaded.array[uVar4 >> 5] =
          s_streamingInfoTransientLoaded.array[uVar4 >> 5] | uVar5;
-    DB_LoadStreamingInfoTransientList(param_1);
+    DB_LoadStreamingInfoTransientList(streamingInfo);
   }
 LAB_140496719:
   if (bVar2) {
@@ -174,7 +175,7 @@ LAB_140496719:
       }
       s_streamingInfoTransientRegistered.array[uVar4 >> 5] =
            s_streamingInfoTransientRegistered.array[uVar4 >> 5] | uVar5;
-      DB_Transients_RegisterZones(param_1->name,param_1->transientInfo);
+      DB_Transients_RegisterZones(streamingInfo->name,streamingInfo->transientInfo);
     }
   }
   return;
@@ -198,7 +199,7 @@ LAB_140496719:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_StreamingInfo_Release(StreamingInfo *param_1)
+void __cdecl DB_StreamingInfo_Release(StreamingInfo *outStreamingInfo)
 
 {
   uint uVar1;
@@ -206,7 +207,7 @@ void __cdecl DB_StreamingInfo_Release(StreamingInfo *param_1)
   uint uVar3;
   uint uVar4;
   
-  uVar2 = DB_GetStreamingInfoIndex(param_1);
+  uVar2 = DB_GetStreamingInfoIndex(outStreamingInfo);
   if (0x93f < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
@@ -232,19 +233,19 @@ void __cdecl DB_StreamingInfo_Release(StreamingInfo *param_1)
     }
     s_streamingInfoTransientLoaded.array[uVar1] =
          s_streamingInfoTransientLoaded.array[uVar1] & uVar4;
-    if (param_1->transientInfo == (TransientInfo *)0x0) {
+    if (outStreamingInfo->transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                          0xa4,ASSERT_TYPE_ASSERT,"(outStreamingInfo.transientInfo != nullptr)","%s")
       ;
     }
-    if (param_1->transientInfo->transientFileCount == 0) {
+    if (outStreamingInfo->transientInfo->transientFileCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                          0xa5,ASSERT_TYPE_ASSERT,
                          "(outStreamingInfo.transientInfo->transientFileCount)","%s");
     }
-    DB_UnloadStreamingInfoTransientList(param_1);
+    DB_UnloadStreamingInfoTransientList(outStreamingInfo);
   }
   if (0x93f < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -261,19 +262,19 @@ void __cdecl DB_StreamingInfo_Release(StreamingInfo *param_1)
     }
     s_streamingInfoTransientRegistered.array[uVar1] =
          s_streamingInfoTransientRegistered.array[uVar1] & uVar4;
-    if (param_1->transientInfo == (TransientInfo *)0x0) {
+    if (outStreamingInfo->transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                          0xae,ASSERT_TYPE_ASSERT,"(outStreamingInfo.transientInfo != nullptr)","%s")
       ;
     }
-    if (param_1->transientInfo->transientFileCount == 0) {
+    if (outStreamingInfo->transientInfo->transientFileCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                          0xaf,ASSERT_TYPE_ASSERT,
                          "(outStreamingInfo.transientInfo->transientFileCount)","%s");
     }
-    DB_Transients_UnregisterZones(param_1->transientInfo);
+    DB_Transients_UnregisterZones(outStreamingInfo->transientInfo);
   }
   if ((ulonglong)uVar2 * 2 < 0x1280) {
     s_streamingInfoZoneIndices[uVar2] = 0;
@@ -286,7 +287,7 @@ void __cdecl DB_StreamingInfo_Release(StreamingInfo *param_1)
 
 // 1404928D0  NOWARN_UNUSED_VARIABLE<TransientCosts_const_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<TransientCosts_const_*>(TransientCosts **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<TransientCosts_const_*>(TransientCosts **__formal)
 
 {
   return;
@@ -295,7 +296,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<TransientCosts_const_*>(TransientCosts **par
 
 // 140496D50  Sys_UnlockWrite  (qcommon/threads_interlock.h:183)
 
-void __cdecl Sys_UnlockWrite(FastCriticalSection *param_1)
+void __cdecl Sys_UnlockWrite(FastCriticalSection *critSect)
 
 {
   long *plVar1;
@@ -303,23 +304,23 @@ void __cdecl Sys_UnlockWrite(FastCriticalSection *param_1)
   threadId_t tVar3;
   TempThreadPriority local_18;
   
-  plVar1 = &param_1->writeCount;
-  if (param_1->writeCount != 1) {
+  plVar1 = &critSect->writeCount;
+  if (critSect->writeCount != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xb8,
                        ASSERT_TYPE_ASSERT,"( critSect->writeCount ) == ( 1 )","%s == %s\n\t%i, %i");
   }
   tVar3 = Sys_GetCurrentThreadId();
-  if (param_1->writeThreadId != tVar3) {
+  if (critSect->writeThreadId != tVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xba,
                        ASSERT_TYPE_ASSERT,"(critSect->writeThreadId == Sys_GetCurrentThreadId())",
                        "%s");
   }
-  local_18.threadHandle = (param_1->tempPriority).threadHandle;
-  local_18.oldPriority = (param_1->tempPriority).oldPriority;
-  local_18._12_4_ = *(undefined4 *)&(param_1->tempPriority).field_0xc;
-  param_1->writeThreadId = 0;
+  local_18.threadHandle = (critSect->tempPriority).threadHandle;
+  local_18.oldPriority = (critSect->tempPriority).oldPriority;
+  local_18._12_4_ = *(undefined4 *)&(critSect->tempPriority).field_0xc;
+  critSect->writeThreadId = 0;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
@@ -361,7 +362,7 @@ void __cdecl Sys_UnlockWrite(FastCriticalSection *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_StreamingInfo_Create(StreamingInfo *param_1)
+void __cdecl DB_StreamingInfo_Create(StreamingInfo *outStreamingInfo)
 
 {
   uint uVar1;
@@ -369,7 +370,7 @@ void __cdecl DB_StreamingInfo_Create(StreamingInfo *param_1)
   uint uVar3;
   uint uVar4;
   
-  uVar2 = DB_GetStreamingInfoIndex(param_1);
+  uVar2 = DB_GetStreamingInfoIndex(outStreamingInfo);
   if (0x93f < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -408,7 +409,7 @@ void __cdecl DB_StreamingInfo_Create(StreamingInfo *param_1)
                        0xbf,ASSERT_TYPE_ASSERT,
                        "(!s_streamingInfoTransientRegistered.testBit( entryIndex ))","%s");
   }
-  uVar3 = DB_Zones_GetZoneIndexFromName(param_1->name);
+  uVar3 = DB_Zones_GetZoneIndexFromName(outStreamingInfo->name);
   if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
@@ -450,7 +451,7 @@ void __cdecl DB_StreamingInfo_Create(StreamingInfo *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_StreamingInfo_Move(StreamingInfo *param_1,StreamingInfo *param_2)
+void __cdecl DB_StreamingInfo_Move(StreamingInfo *from,StreamingInfo *to)
 
 {
   uint uVar1;
@@ -468,9 +469,9 @@ void __cdecl DB_StreamingInfo_Move(StreamingInfo *param_1,StreamingInfo *param_2
   uint uVar13;
   uint uVar14;
   
-  uVar9 = DB_GetStreamingInfoIndex(param_1);
+  uVar9 = DB_GetStreamingInfoIndex(from);
   uVar12 = (ulonglong)uVar9;
-  uVar10 = DB_GetStreamingInfoIndex(param_2);
+  uVar10 = DB_GetStreamingInfoIndex(to);
   if (0x93f < uVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -554,62 +555,61 @@ void __cdecl DB_StreamingInfo_Move(StreamingInfo *param_1,StreamingInfo *param_2
     uVar11 = s_streamingInfoZoneIndices[uVar12];
   }
   s_streamingInfoZoneIndices[uVar10] = uVar11;
-  ppGVar3 = param_1->alwaysloadedFlagSets[0].globalFlags.images;
-  param_2->name = param_1->name;
-  param_2->alwaysloadedFlagSets[0].globalFlags.images = ppGVar3;
-  uVar9 = param_1->alwaysloadedFlagSets[0].globalFlags.imageCount;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[0].globalFlags.field_0x14;
-  param_2->alwaysloadedFlagSets[0].globalFlags.imageFlags =
-       param_1->alwaysloadedFlagSets[0].globalFlags.imageFlags;
-  param_2->alwaysloadedFlagSets[0].globalFlags.imageCount = uVar9;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[0].globalFlags.field_0x14 = uVar7;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[0].field_0x1c;
-  pAVar4 = param_1->alwaysloadedFlagSets[0].perModelFlags;
-  param_2->alwaysloadedFlagSets[0].modelCount = param_1->alwaysloadedFlagSets[0].modelCount;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[0].field_0x1c = uVar7;
-  param_2->alwaysloadedFlagSets[0].perModelFlags = pAVar4;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[0].field_0x2c;
-  ppXVar5 = param_1->alwaysloadedFlagSets[0].modelSurfs;
-  param_2->alwaysloadedFlagSets[0].modelSurfCount = param_1->alwaysloadedFlagSets[0].modelSurfCount;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[0].field_0x2c = uVar7;
-  param_2->alwaysloadedFlagSets[0].modelSurfs = ppXVar5;
-  puVar6 = param_1->alwaysloadedFlagSets[1].globalFlags.imageFlags;
-  param_2->alwaysloadedFlagSets[1].globalFlags.images =
-       param_1->alwaysloadedFlagSets[1].globalFlags.images;
-  param_2->alwaysloadedFlagSets[1].globalFlags.imageFlags = puVar6;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[1].globalFlags.field_0x14;
-  uVar9 = param_1->alwaysloadedFlagSets[1].modelCount;
-  uVar8 = *(undefined4 *)&param_1->alwaysloadedFlagSets[1].field_0x1c;
-  param_2->alwaysloadedFlagSets[1].globalFlags.imageCount =
-       param_1->alwaysloadedFlagSets[1].globalFlags.imageCount;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[1].globalFlags.field_0x14 = uVar7;
-  param_2->alwaysloadedFlagSets[1].modelCount = uVar9;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[1].field_0x1c = uVar8;
-  uVar9 = param_1->alwaysloadedFlagSets[1].modelSurfCount;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[1].field_0x2c;
-  param_2->alwaysloadedFlagSets[1].perModelFlags = param_1->alwaysloadedFlagSets[1].perModelFlags;
-  param_2->alwaysloadedFlagSets[1].modelSurfCount = uVar9;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[1].field_0x2c = uVar7;
-  ppGVar3 = param_1->alwaysloadedFlagSets[2].globalFlags.images;
-  param_2->alwaysloadedFlagSets[1].modelSurfs = param_1->alwaysloadedFlagSets[1].modelSurfs;
-  param_2->alwaysloadedFlagSets[2].globalFlags.images = ppGVar3;
-  uVar9 = param_1->alwaysloadedFlagSets[2].globalFlags.imageCount;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[2].globalFlags.field_0x14;
-  param_2->alwaysloadedFlagSets[2].globalFlags.imageFlags =
-       param_1->alwaysloadedFlagSets[2].globalFlags.imageFlags;
-  param_2->alwaysloadedFlagSets[2].globalFlags.imageCount = uVar9;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[2].globalFlags.field_0x14 = uVar7;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[2].field_0x1c;
-  pAVar4 = param_1->alwaysloadedFlagSets[2].perModelFlags;
-  param_2->alwaysloadedFlagSets[2].modelCount = param_1->alwaysloadedFlagSets[2].modelCount;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[2].field_0x1c = uVar7;
-  param_2->alwaysloadedFlagSets[2].perModelFlags = pAVar4;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[2].field_0x2c;
-  ppXVar5 = param_1->alwaysloadedFlagSets[2].modelSurfs;
-  param_2->alwaysloadedFlagSets[2].modelSurfCount = param_1->alwaysloadedFlagSets[2].modelSurfCount;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[2].field_0x2c = uVar7;
-  param_2->alwaysloadedFlagSets[2].modelSurfs = ppXVar5;
-  param_2->transientInfo = param_1->transientInfo;
+  ppGVar3 = from->alwaysloadedFlagSets[0].globalFlags.images;
+  to->name = from->name;
+  to->alwaysloadedFlagSets[0].globalFlags.images = ppGVar3;
+  uVar9 = from->alwaysloadedFlagSets[0].globalFlags.imageCount;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[0].globalFlags.field_0x14;
+  to->alwaysloadedFlagSets[0].globalFlags.imageFlags =
+       from->alwaysloadedFlagSets[0].globalFlags.imageFlags;
+  to->alwaysloadedFlagSets[0].globalFlags.imageCount = uVar9;
+  *(undefined4 *)&to->alwaysloadedFlagSets[0].globalFlags.field_0x14 = uVar7;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[0].field_0x1c;
+  pAVar4 = from->alwaysloadedFlagSets[0].perModelFlags;
+  to->alwaysloadedFlagSets[0].modelCount = from->alwaysloadedFlagSets[0].modelCount;
+  *(undefined4 *)&to->alwaysloadedFlagSets[0].field_0x1c = uVar7;
+  to->alwaysloadedFlagSets[0].perModelFlags = pAVar4;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[0].field_0x2c;
+  ppXVar5 = from->alwaysloadedFlagSets[0].modelSurfs;
+  to->alwaysloadedFlagSets[0].modelSurfCount = from->alwaysloadedFlagSets[0].modelSurfCount;
+  *(undefined4 *)&to->alwaysloadedFlagSets[0].field_0x2c = uVar7;
+  to->alwaysloadedFlagSets[0].modelSurfs = ppXVar5;
+  puVar6 = from->alwaysloadedFlagSets[1].globalFlags.imageFlags;
+  to->alwaysloadedFlagSets[1].globalFlags.images = from->alwaysloadedFlagSets[1].globalFlags.images;
+  to->alwaysloadedFlagSets[1].globalFlags.imageFlags = puVar6;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[1].globalFlags.field_0x14;
+  uVar9 = from->alwaysloadedFlagSets[1].modelCount;
+  uVar8 = *(undefined4 *)&from->alwaysloadedFlagSets[1].field_0x1c;
+  to->alwaysloadedFlagSets[1].globalFlags.imageCount =
+       from->alwaysloadedFlagSets[1].globalFlags.imageCount;
+  *(undefined4 *)&to->alwaysloadedFlagSets[1].globalFlags.field_0x14 = uVar7;
+  to->alwaysloadedFlagSets[1].modelCount = uVar9;
+  *(undefined4 *)&to->alwaysloadedFlagSets[1].field_0x1c = uVar8;
+  uVar9 = from->alwaysloadedFlagSets[1].modelSurfCount;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[1].field_0x2c;
+  to->alwaysloadedFlagSets[1].perModelFlags = from->alwaysloadedFlagSets[1].perModelFlags;
+  to->alwaysloadedFlagSets[1].modelSurfCount = uVar9;
+  *(undefined4 *)&to->alwaysloadedFlagSets[1].field_0x2c = uVar7;
+  ppGVar3 = from->alwaysloadedFlagSets[2].globalFlags.images;
+  to->alwaysloadedFlagSets[1].modelSurfs = from->alwaysloadedFlagSets[1].modelSurfs;
+  to->alwaysloadedFlagSets[2].globalFlags.images = ppGVar3;
+  uVar9 = from->alwaysloadedFlagSets[2].globalFlags.imageCount;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[2].globalFlags.field_0x14;
+  to->alwaysloadedFlagSets[2].globalFlags.imageFlags =
+       from->alwaysloadedFlagSets[2].globalFlags.imageFlags;
+  to->alwaysloadedFlagSets[2].globalFlags.imageCount = uVar9;
+  *(undefined4 *)&to->alwaysloadedFlagSets[2].globalFlags.field_0x14 = uVar7;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[2].field_0x1c;
+  pAVar4 = from->alwaysloadedFlagSets[2].perModelFlags;
+  to->alwaysloadedFlagSets[2].modelCount = from->alwaysloadedFlagSets[2].modelCount;
+  *(undefined4 *)&to->alwaysloadedFlagSets[2].field_0x1c = uVar7;
+  to->alwaysloadedFlagSets[2].perModelFlags = pAVar4;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[2].field_0x2c;
+  ppXVar5 = from->alwaysloadedFlagSets[2].modelSurfs;
+  to->alwaysloadedFlagSets[2].modelSurfCount = from->alwaysloadedFlagSets[2].modelSurfCount;
+  *(undefined4 *)&to->alwaysloadedFlagSets[2].field_0x2c = uVar7;
+  to->alwaysloadedFlagSets[2].modelSurfs = ppXVar5;
+  to->transientInfo = from->transientInfo;
   if (uVar12 * 2 < 0x1280) {
     s_streamingInfoZoneIndices[uVar12] = 0;
     return;
@@ -636,7 +636,7 @@ void __cdecl DB_StreamingInfo_Move(StreamingInfo *param_1,StreamingInfo *param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl DB_StreamingInfo_Copy(StreamingInfo *param_1,StreamingInfo *param_2,char *param_3)
+void __cdecl DB_StreamingInfo_Copy(StreamingInfo *from,StreamingInfo *to,char *toNewAssetName)
 
 {
   uint uVar1;
@@ -652,12 +652,12 @@ void __cdecl DB_StreamingInfo_Copy(StreamingInfo *param_1,StreamingInfo *param_2
   uint uVar11;
   uint uVar12;
   
-  if (param_3 == (char *)0x0) {
+  if (toNewAssetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0xe6,ASSERT_TYPE_ASSERT,"(toNewAssetName)","%s");
   }
-  uVar9 = DB_GetStreamingInfoIndex(param_1);
+  uVar9 = DB_GetStreamingInfoIndex(from);
   if (0x93f < uVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -672,7 +672,7 @@ void __cdecl DB_StreamingInfo_Copy(StreamingInfo *param_1,StreamingInfo *param_2
                        0xea,ASSERT_TYPE_ASSERT,"(!s_streamingInfoValidEntries.testBit( fromIndex ))"
                        ,"%s");
   }
-  uVar10 = DB_GetStreamingInfoIndex(param_2);
+  uVar10 = DB_GetStreamingInfoIndex(to);
   if (0x93f < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -735,63 +735,62 @@ void __cdecl DB_StreamingInfo_Copy(StreamingInfo *param_1,StreamingInfo *param_2
                        0xf3,ASSERT_TYPE_ASSERT,
                        "(!s_streamingInfoTransientRegistered.testBit( toIndex ))","%s");
   }
-  ppGVar3 = param_1->alwaysloadedFlagSets[0].globalFlags.images;
-  param_2->name = param_1->name;
-  param_2->alwaysloadedFlagSets[0].globalFlags.images = ppGVar3;
-  uVar1 = param_1->alwaysloadedFlagSets[0].globalFlags.imageCount;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[0].globalFlags.field_0x14;
-  param_2->alwaysloadedFlagSets[0].globalFlags.imageFlags =
-       param_1->alwaysloadedFlagSets[0].globalFlags.imageFlags;
-  param_2->alwaysloadedFlagSets[0].globalFlags.imageCount = uVar1;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[0].globalFlags.field_0x14 = uVar7;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[0].field_0x1c;
-  pAVar4 = param_1->alwaysloadedFlagSets[0].perModelFlags;
-  param_2->alwaysloadedFlagSets[0].modelCount = param_1->alwaysloadedFlagSets[0].modelCount;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[0].field_0x1c = uVar7;
-  param_2->alwaysloadedFlagSets[0].perModelFlags = pAVar4;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[0].field_0x2c;
-  ppXVar5 = param_1->alwaysloadedFlagSets[0].modelSurfs;
-  param_2->alwaysloadedFlagSets[0].modelSurfCount = param_1->alwaysloadedFlagSets[0].modelSurfCount;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[0].field_0x2c = uVar7;
-  param_2->alwaysloadedFlagSets[0].modelSurfs = ppXVar5;
-  puVar6 = param_1->alwaysloadedFlagSets[1].globalFlags.imageFlags;
-  param_2->alwaysloadedFlagSets[1].globalFlags.images =
-       param_1->alwaysloadedFlagSets[1].globalFlags.images;
-  param_2->alwaysloadedFlagSets[1].globalFlags.imageFlags = puVar6;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[1].globalFlags.field_0x14;
-  uVar1 = param_1->alwaysloadedFlagSets[1].modelCount;
-  uVar8 = *(undefined4 *)&param_1->alwaysloadedFlagSets[1].field_0x1c;
-  param_2->alwaysloadedFlagSets[1].globalFlags.imageCount =
-       param_1->alwaysloadedFlagSets[1].globalFlags.imageCount;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[1].globalFlags.field_0x14 = uVar7;
-  param_2->alwaysloadedFlagSets[1].modelCount = uVar1;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[1].field_0x1c = uVar8;
-  uVar1 = param_1->alwaysloadedFlagSets[1].modelSurfCount;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[1].field_0x2c;
-  param_2->alwaysloadedFlagSets[1].perModelFlags = param_1->alwaysloadedFlagSets[1].perModelFlags;
-  param_2->alwaysloadedFlagSets[1].modelSurfCount = uVar1;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[1].field_0x2c = uVar7;
-  ppGVar3 = param_1->alwaysloadedFlagSets[2].globalFlags.images;
-  param_2->alwaysloadedFlagSets[1].modelSurfs = param_1->alwaysloadedFlagSets[1].modelSurfs;
-  param_2->alwaysloadedFlagSets[2].globalFlags.images = ppGVar3;
-  uVar1 = param_1->alwaysloadedFlagSets[2].globalFlags.imageCount;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[2].globalFlags.field_0x14;
-  param_2->alwaysloadedFlagSets[2].globalFlags.imageFlags =
-       param_1->alwaysloadedFlagSets[2].globalFlags.imageFlags;
-  param_2->alwaysloadedFlagSets[2].globalFlags.imageCount = uVar1;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[2].globalFlags.field_0x14 = uVar7;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[2].field_0x1c;
-  pAVar4 = param_1->alwaysloadedFlagSets[2].perModelFlags;
-  param_2->alwaysloadedFlagSets[2].modelCount = param_1->alwaysloadedFlagSets[2].modelCount;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[2].field_0x1c = uVar7;
-  param_2->alwaysloadedFlagSets[2].perModelFlags = pAVar4;
-  uVar7 = *(undefined4 *)&param_1->alwaysloadedFlagSets[2].field_0x2c;
-  ppXVar5 = param_1->alwaysloadedFlagSets[2].modelSurfs;
-  param_2->alwaysloadedFlagSets[2].modelSurfCount = param_1->alwaysloadedFlagSets[2].modelSurfCount;
-  *(undefined4 *)&param_2->alwaysloadedFlagSets[2].field_0x2c = uVar7;
-  param_2->alwaysloadedFlagSets[2].modelSurfs = ppXVar5;
-  param_2->transientInfo = param_1->transientInfo;
-  param_2->name = param_3;
+  ppGVar3 = from->alwaysloadedFlagSets[0].globalFlags.images;
+  to->name = from->name;
+  to->alwaysloadedFlagSets[0].globalFlags.images = ppGVar3;
+  uVar1 = from->alwaysloadedFlagSets[0].globalFlags.imageCount;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[0].globalFlags.field_0x14;
+  to->alwaysloadedFlagSets[0].globalFlags.imageFlags =
+       from->alwaysloadedFlagSets[0].globalFlags.imageFlags;
+  to->alwaysloadedFlagSets[0].globalFlags.imageCount = uVar1;
+  *(undefined4 *)&to->alwaysloadedFlagSets[0].globalFlags.field_0x14 = uVar7;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[0].field_0x1c;
+  pAVar4 = from->alwaysloadedFlagSets[0].perModelFlags;
+  to->alwaysloadedFlagSets[0].modelCount = from->alwaysloadedFlagSets[0].modelCount;
+  *(undefined4 *)&to->alwaysloadedFlagSets[0].field_0x1c = uVar7;
+  to->alwaysloadedFlagSets[0].perModelFlags = pAVar4;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[0].field_0x2c;
+  ppXVar5 = from->alwaysloadedFlagSets[0].modelSurfs;
+  to->alwaysloadedFlagSets[0].modelSurfCount = from->alwaysloadedFlagSets[0].modelSurfCount;
+  *(undefined4 *)&to->alwaysloadedFlagSets[0].field_0x2c = uVar7;
+  to->alwaysloadedFlagSets[0].modelSurfs = ppXVar5;
+  puVar6 = from->alwaysloadedFlagSets[1].globalFlags.imageFlags;
+  to->alwaysloadedFlagSets[1].globalFlags.images = from->alwaysloadedFlagSets[1].globalFlags.images;
+  to->alwaysloadedFlagSets[1].globalFlags.imageFlags = puVar6;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[1].globalFlags.field_0x14;
+  uVar1 = from->alwaysloadedFlagSets[1].modelCount;
+  uVar8 = *(undefined4 *)&from->alwaysloadedFlagSets[1].field_0x1c;
+  to->alwaysloadedFlagSets[1].globalFlags.imageCount =
+       from->alwaysloadedFlagSets[1].globalFlags.imageCount;
+  *(undefined4 *)&to->alwaysloadedFlagSets[1].globalFlags.field_0x14 = uVar7;
+  to->alwaysloadedFlagSets[1].modelCount = uVar1;
+  *(undefined4 *)&to->alwaysloadedFlagSets[1].field_0x1c = uVar8;
+  uVar1 = from->alwaysloadedFlagSets[1].modelSurfCount;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[1].field_0x2c;
+  to->alwaysloadedFlagSets[1].perModelFlags = from->alwaysloadedFlagSets[1].perModelFlags;
+  to->alwaysloadedFlagSets[1].modelSurfCount = uVar1;
+  *(undefined4 *)&to->alwaysloadedFlagSets[1].field_0x2c = uVar7;
+  ppGVar3 = from->alwaysloadedFlagSets[2].globalFlags.images;
+  to->alwaysloadedFlagSets[1].modelSurfs = from->alwaysloadedFlagSets[1].modelSurfs;
+  to->alwaysloadedFlagSets[2].globalFlags.images = ppGVar3;
+  uVar1 = from->alwaysloadedFlagSets[2].globalFlags.imageCount;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[2].globalFlags.field_0x14;
+  to->alwaysloadedFlagSets[2].globalFlags.imageFlags =
+       from->alwaysloadedFlagSets[2].globalFlags.imageFlags;
+  to->alwaysloadedFlagSets[2].globalFlags.imageCount = uVar1;
+  *(undefined4 *)&to->alwaysloadedFlagSets[2].globalFlags.field_0x14 = uVar7;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[2].field_0x1c;
+  pAVar4 = from->alwaysloadedFlagSets[2].perModelFlags;
+  to->alwaysloadedFlagSets[2].modelCount = from->alwaysloadedFlagSets[2].modelCount;
+  *(undefined4 *)&to->alwaysloadedFlagSets[2].field_0x1c = uVar7;
+  to->alwaysloadedFlagSets[2].perModelFlags = pAVar4;
+  uVar7 = *(undefined4 *)&from->alwaysloadedFlagSets[2].field_0x2c;
+  ppXVar5 = from->alwaysloadedFlagSets[2].modelSurfs;
+  to->alwaysloadedFlagSets[2].modelSurfCount = from->alwaysloadedFlagSets[2].modelSurfCount;
+  *(undefined4 *)&to->alwaysloadedFlagSets[2].field_0x2c = uVar7;
+  to->alwaysloadedFlagSets[2].modelSurfs = ppXVar5;
+  to->transientInfo = from->transientInfo;
+  to->name = toNewAssetName;
   if (s_streamingInfoZoneIndices[uVar9] != 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
@@ -806,7 +805,7 @@ void __cdecl DB_StreamingInfo_Copy(StreamingInfo *param_1,StreamingInfo *param_2
 
 // 1404945E0  operator()  (database/db_streaming_info_db.cpp:256)
 
-bool __thiscall SortStreamingInfo::operator()(SortStreamingInfo *this,ushort param_1,ushort param_2)
+bool __thiscall SortStreamingInfo::operator()(SortStreamingInfo *this,ushort index1,ushort index2)
 
 {
   char cVar1;
@@ -820,8 +819,8 @@ bool __thiscall SortStreamingInfo::operator()(SortStreamingInfo *this,ushort par
   longlong lVar9;
   longlong lVar10;
   
-  uVar3 = s_streamingInfoZoneIndices[param_2];
-  uVar4 = s_streamingInfoZoneIndices[param_1];
+  uVar3 = s_streamingInfoZoneIndices[index2];
+  uVar4 = s_streamingInfoZoneIndices[index1];
   bVar5 = DB_Zones_GetZoneLoadOrder((uint)uVar4);
   bVar6 = DB_Zones_GetZoneLoadOrder((uint)uVar3);
   if (bVar5 < bVar6) {
@@ -884,37 +883,37 @@ LAB_140494721:
 
 bool __cdecl
 DB_ProcessStreamingInfoAtIndex
-          (uint param_1,StreamingInfo *param_2,AlwaysloadedTotals *param_3,
-          _func___cdecl_bool_StreamingInfo_ptr_AlwaysloadedTotalsGather_ptr *param_4)
+          (uint index,StreamingInfo *pool,AlwaysloadedTotals *totals,
+          _func___cdecl_bool_StreamingInfo_ptr_AlwaysloadedTotalsGather_ptr *callback)
 
 {
   ushort uVar1;
   bool bVar2;
   uint uVar3;
-  int iVar4;
-  char *pcVar5;
-  StreamingInfo *pSVar6;
+  int line;
+  char *expr;
+  StreamingInfo *pSVar4;
   AlwaysloadedTotalsGather local_28;
   
-  if (param_2 == (StreamingInfo *)0x0) {
+  if (pool == (StreamingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x11b,ASSERT_TYPE_ASSERT,"(pool)","%s");
   }
-  if (param_4 == (_func___cdecl_bool_StreamingInfo_ptr_AlwaysloadedTotalsGather_ptr *)0x0) {
+  if (callback == (_func___cdecl_bool_StreamingInfo_ptr_AlwaysloadedTotalsGather_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x11c,ASSERT_TYPE_ASSERT,"(callback)","%s");
   }
-  if (0x93f < param_1) {
+  if (0x93f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x11e,ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( STREAMING_INFO_POOL_SIZE )",
                        "index doesn\'t index STREAMING_INFO_POOL_SIZE\n\t%i not in [0, %i)");
   }
-  pSVar6 = param_2 + param_1;
-  if (0x93f < param_1) {
+  pSVar4 = pool + index;
+  if (0x93f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x121,ASSERT_TYPE_ASSERT,
@@ -923,16 +922,16 @@ DB_ProcessStreamingInfoAtIndex
                        "index doesn\'t index ARRAY_COUNT( s_streamingInfoZoneIndices )\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = s_streamingInfoZoneIndices[param_1];
+  uVar1 = s_streamingInfoZoneIndices[index];
   if (uVar1 == 0xffff) {
-    iVar4 = 0x123;
-    pcVar5 = "(zoneIndex != INVALID_ZONE_INDEX)";
+    line = 0x123;
+    expr = "(zoneIndex != INVALID_ZONE_INDEX)";
   }
   else {
     if (uVar1 != 0) {
-      uVar3 = DB_Zones_GetZoneIndexFromName(pSVar6->name);
+      uVar3 = DB_Zones_GetZoneIndexFromName(pSVar4->name);
       if (uVar3 != uVar1) {
-        DB_Zones_GetZoneIndexFromName(pSVar6->name);
+        DB_Zones_GetZoneIndexFromName(pSVar4->name);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp"
                            ,0x125,ASSERT_TYPE_ASSERT,
@@ -961,7 +960,7 @@ DB_ProcessStreamingInfoAtIndex
                              "zoneFlagIndex doesn\'t index ARRAY_COUNT( totals.flagTotals )\n\t%i not in [0, %i)"
                             );
         }
-        local_28.perFlagTotal = param_3->flagTotals + (0x1fU - LZCOUNT(uVar3));
+        local_28.perFlagTotal = totals->flagTotals + (0x1fU - LZCOUNT(uVar3));
         if (0x7a3 < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp"
@@ -971,20 +970,20 @@ DB_ProcessStreamingInfoAtIndex
                              "zoneIndex doesn\'t index ARRAY_COUNT( totals.zoneTotals )\n\t%i not in [0, %i)"
                             );
         }
-        local_28.perZoneTotal = param_3->zoneTotals + uVar1;
-        bVar2 = (*param_4)(pSVar6,&local_28);
+        local_28.perZoneTotal = totals->zoneTotals + uVar1;
+        bVar2 = (*callback)(pSVar4,&local_28);
         if (!bVar2) {
           return false;
         }
       }
       return true;
     }
-    iVar4 = 0x124;
-    pcVar5 = "(zoneIndex != DEFAULT_ZONE_INDEX)";
+    line = 0x124;
+    expr = "(zoneIndex != DEFAULT_ZONE_INDEX)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
-                     iVar4,ASSERT_TYPE_ASSERT,pcVar5,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",line
+                     ,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -1012,20 +1011,20 @@ DB_ProcessStreamingInfoAtIndex
 
 bool __cdecl
 DB_StreamingInfo_ForEachAlwaysloaded
-          (_func___cdecl_bool_StreamingInfo_ptr_AlwaysloadedTotalsGather_ptr *param_1)
+          (_func___cdecl_bool_StreamingInfo_ptr_AlwaysloadedTotalsGather_ptr *callback)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   uint uVar3;
-  StreamingInfo *pSVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  ushort *puVar8;
+  StreamingInfo *pool;
+  ulonglong uVar4;
+  longlong lVar5;
+  ulonglong uVar6;
+  ushort *puVar7;
+  uint uVar8;
   uint uVar9;
   uint uVar10;
-  uint uVar11;
   undefined1 auStackY_50c8 [32];
   SortStreamingInfo local_5078;
   AlwaysloadedTotals local_5058;
@@ -1035,10 +1034,10 @@ DB_StreamingInfo_ForEachAlwaysloaded
   
   uStack_30 = 0x1404955b7;
   local_38 = __security_cookie ^ (ulonglong)auStackY_50c8;
-  uVar9 = 0;
+  uVar8 = 0;
   memset(&local_5058,0,0x3da0);
-  pSVar4 = DB_GetStreamingPoolBase();
-  if (pSVar4 == (StreamingInfo *)0x0) {
+  pool = DB_GetStreamingPoolBase();
+  if (pool == (StreamingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                        0x149,ASSERT_TYPE_ASSERT,"(pool)","%s");
@@ -1052,101 +1051,101 @@ DB_StreamingInfo_ForEachAlwaysloaded
                        "( s_streamingInfoValidEntries.size() ) <= ( DB_GetPoolSize( ASSET_TYPE_STREAMING_INFO ) )"
                        ,"%s <= %s\n\t%llu, %llu");
   }
-  uVar7 = 0;
+  uVar6 = 0;
   uVar3 = s_streamingInfoValidEntries.array[0];
   while( true ) {
     while (uVar3 == 0) {
-      uVar3 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar3;
+      uVar3 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar3;
       if (0x49 < uVar3) {
         std::_Sort_unchecked<unsigned_short_*,SortStreamingInfo>
-                  (local_12b8,local_12b8 + uVar9,(ulonglong)uVar9,local_5078);
-        uVar7 = 0;
-        if (uVar9 != 0) {
-          puVar8 = local_12b8;
-          uVar5 = uVar7;
+                  (local_12b8,local_12b8 + uVar8,(ulonglong)uVar8,local_5078);
+        uVar6 = 0;
+        if (uVar8 != 0) {
+          puVar7 = local_12b8;
+          uVar4 = uVar6;
           do {
-            bVar2 = DB_ProcessStreamingInfoAtIndex((uint)*puVar8,pSVar4,&local_5058,param_1);
+            bVar2 = DB_ProcessStreamingInfoAtIndex((uint)*puVar7,pool,&local_5058,callback);
             if (!bVar2) {
               return false;
             }
-            uVar3 = (int)uVar5 + 1;
-            uVar5 = (ulonglong)uVar3;
-            puVar8 = puVar8 + 1;
-          } while (uVar3 < uVar9);
+            uVar3 = (int)uVar4 + 1;
+            uVar4 = (ulonglong)uVar3;
+            puVar7 = puVar7 + 1;
+          } while (uVar3 < uVar8);
         }
         Sys_LockWrite(&s_lastAlwaysloadedTotalsLock);
         memcpy(&s_lastAlwaysloadedTotalLoadReq,&local_5058,0x3da0);
-        lVar6 = 2;
-        uVar5 = uVar7;
+        lVar5 = 2;
+        uVar4 = uVar6;
         do {
-          auVar1 = vpminud_avx(*(undefined1 (*) [16])((longlong)local_5058.flagTotals + uVar5),
+          auVar1 = vpminud_avx(*(undefined1 (*) [16])((longlong)local_5058.flagTotals + uVar4),
                                *(undefined1 (*) [16])
-                                ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar5));
-          *(undefined1 (*) [16])((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar5) =
+                                ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar4));
+          *(undefined1 (*) [16])((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar4) =
                auVar1;
           auVar1 = vpminud_avx(*(undefined1 (*) [16])
-                                ((longlong)local_5058.flagTotals + uVar5 + 0x10),
+                                ((longlong)local_5058.flagTotals + uVar4 + 0x10),
                                *(undefined1 (*) [16])
-                                ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar5 + 0x10
+                                ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar4 + 0x10
                                 ));
           *(undefined1 (*) [16])
-           ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar5 + 0x10) = auVar1;
+           ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar4 + 0x10) = auVar1;
           auVar1 = vpminud_avx(*(undefined1 (*) [16])
-                                ((longlong)local_5058.flagTotals + uVar5 + 0x20),
+                                ((longlong)local_5058.flagTotals + uVar4 + 0x20),
                                *(undefined1 (*) [16])
-                                ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar5 + 0x20
+                                ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar4 + 0x20
                                 ));
           *(undefined1 (*) [16])
-           ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar5 + 0x20) = auVar1;
+           ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar4 + 0x20) = auVar1;
           auVar1 = vpminud_avx(*(undefined1 (*) [16])
-                                ((longlong)local_5058.flagTotals + uVar5 + 0x30),
+                                ((longlong)local_5058.flagTotals + uVar4 + 0x30),
                                *(undefined1 (*) [16])
-                                ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar5 + 0x30
+                                ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar4 + 0x30
                                 ));
           *(undefined1 (*) [16])
-           ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar5 + 0x30) = auVar1;
-          uVar5 = uVar5 + 0x40;
-          lVar6 = lVar6 + -1;
-        } while (lVar6 != 0);
-        lVar6 = 0x7a4;
+           ((longlong)s_lastAlwaysloadedTotalLastGood.flagTotals + uVar4 + 0x30) = auVar1;
+          uVar4 = uVar4 + 0x40;
+          lVar5 = lVar5 + -1;
+        } while (lVar5 != 0);
+        lVar5 = 0x7a4;
         do {
-          uVar9 = *(uint *)((longlong)&s_lastAlwaysloadedTotalLastGood.zoneTotals[0].images + uVar7)
+          uVar8 = *(uint *)((longlong)&s_lastAlwaysloadedTotalLastGood.zoneTotals[0].images + uVar6)
           ;
-          uVar3 = *(uint *)((longlong)&local_5058.zoneTotals[0].images + uVar7);
-          uVar10 = *(uint *)((longlong)&local_5058.zoneTotals[0].modelSurfs + uVar7);
-          if (uVar9 < uVar3) {
-            uVar3 = uVar9;
+          uVar3 = *(uint *)((longlong)&local_5058.zoneTotals[0].images + uVar6);
+          uVar9 = *(uint *)((longlong)&local_5058.zoneTotals[0].modelSurfs + uVar6);
+          if (uVar8 < uVar3) {
+            uVar3 = uVar8;
           }
-          uVar9 = *(uint *)((longlong)&s_lastAlwaysloadedTotalLastGood.zoneTotals[0].modelSurfs +
-                           uVar7);
-          *(uint *)((longlong)&s_lastAlwaysloadedTotalLastGood.zoneTotals[0].images + uVar7) = uVar3
+          uVar8 = *(uint *)((longlong)&s_lastAlwaysloadedTotalLastGood.zoneTotals[0].modelSurfs +
+                           uVar6);
+          *(uint *)((longlong)&s_lastAlwaysloadedTotalLastGood.zoneTotals[0].images + uVar6) = uVar3
           ;
-          if (uVar9 < uVar10) {
-            uVar10 = uVar9;
+          if (uVar8 < uVar9) {
+            uVar9 = uVar8;
           }
-          *(uint *)((longlong)&s_lastAlwaysloadedTotalLastGood.zoneTotals[0].modelSurfs + uVar7) =
-               uVar10;
-          lVar6 = lVar6 + -1;
-          uVar7 = uVar7 + 8;
-        } while (lVar6 != 0);
+          *(uint *)((longlong)&s_lastAlwaysloadedTotalLastGood.zoneTotals[0].modelSurfs + uVar6) =
+               uVar9;
+          lVar5 = lVar5 + -1;
+          uVar6 = uVar6 + 8;
+        } while (lVar5 != 0);
         Sys_UnlockWrite(&s_lastAlwaysloadedTotalsLock);
         return true;
       }
-      uVar3 = s_streamingInfoValidEntries.array[uVar7];
+      uVar3 = s_streamingInfoValidEntries.array[uVar6];
     }
-    uVar11 = LZCOUNT(uVar3);
-    uVar10 = (int)uVar7 * 0x20 + uVar11;
-    if (0x1f < uVar11) {
+    uVar10 = LZCOUNT(uVar3);
+    uVar9 = (int)uVar6 * 0x20 + uVar10;
+    if (0x1f < uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar11 = 0x80000000 >> ((byte)uVar11 & 0x1f);
-    if ((uVar11 & uVar3) == 0) break;
-    uVar3 = uVar3 & ~uVar11;
-    if (0x93f < uVar9) {
+    uVar10 = 0x80000000 >> ((byte)uVar10 & 0x1f);
+    if ((uVar10 & uVar3) == 0) break;
+    uVar3 = uVar3 & ~uVar10;
+    if (0x93f < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_streaming_info_db.cpp",
                          0x153,ASSERT_TYPE_ASSERT,
@@ -1155,14 +1154,14 @@ DB_StreamingInfo_ForEachAlwaysloaded
                          "sortedInfoSize doesn\'t index ARRAY_COUNT( sortedInfo )\n\t%i not in [0, %i)"
                         );
     }
-    if (0xffff < uVar10) {
+    if (0xffff < uVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    uVar5 = (ulonglong)uVar9;
-    uVar9 = uVar9 + 1;
-    local_12b8[uVar5] = (ushort)uVar10;
+    uVar4 = (ulonglong)uVar8;
+    uVar8 = uVar8 + 1;
+    local_12b8[uVar4] = (ushort)uVar9;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
@@ -1189,7 +1188,7 @@ void __cdecl DB_StreamingInfo_OnSuccessfulAlwaysloadedCompletion(void)
 /* WARNING: Removing unreachable block (ram,0x000140495dfa) */
 /* WARNING: Removing unreachable block (ram,0x000140495d35) */
 
-void __cdecl DB_StreamingInfo_GetLastGoodAlwaysloadedTotals(AlwaysloadedTotals *param_1)
+void __cdecl DB_StreamingInfo_GetLastGoodAlwaysloadedTotals(AlwaysloadedTotals *outTotals)
 
 {
   threadId_t tVar1;
@@ -1208,7 +1207,7 @@ void __cdecl DB_StreamingInfo_GetLastGoodAlwaysloadedTotals(AlwaysloadedTotals *
   while (s_lastAlwaysloadedTotalsLock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  memcpy(param_1,&s_lastAlwaysloadedTotalLastGood,0x3da0);
+  memcpy(outTotals,&s_lastAlwaysloadedTotalLastGood,0x3da0);
   if (s_lastAlwaysloadedTotalsLock.readCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
@@ -1224,11 +1223,11 @@ void __cdecl DB_StreamingInfo_GetLastGoodAlwaysloadedTotals(AlwaysloadedTotals *
 // 140494400  _Ptr_move_cat<unsigned_short,unsigned_short>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xutility:1086)
 
 _Really_trivial_ptr_iterator_tag __cdecl
-std::_Ptr_move_cat<unsigned_short,unsigned_short>(ushort **param_1,ushort **param_2)
+std::_Ptr_move_cat<unsigned_short,unsigned_short>(ushort **__formal,ushort **__formal_2)
 
 {
-  *(undefined1 *)param_1 = 0;
-  return SUB81(param_1,0);
+  *(undefined1 *)__formal = 0;
+  return SUB81(__formal,0);
 }
 
 
@@ -1236,7 +1235,7 @@ std::_Ptr_move_cat<unsigned_short,unsigned_short>(ushort **param_1,ushort **para
 
 void __cdecl
 std::_Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,SortStreamingInfo>
-          (ushort *param_1,long64 param_2,long64 param_3,ushort *param_4,SortStreamingInfo param_5)
+          (ushort *_First,long64 _Hole,long64 _Bottom,ushort *_Val,SortStreamingInfo _Pred)
 
 {
   char cVar1;
@@ -1254,12 +1253,12 @@ std::_Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,SortStreamingInfo>
   longlong lVar13;
   longlong lVar14;
   
-  lVar13 = param_3 + -1 >> 1;
-  lVar14 = param_2;
+  lVar13 = _Bottom + -1 >> 1;
+  lVar14 = _Hole;
   while (lVar14 < lVar13) {
     lVar12 = lVar14 * 2 + 2;
-    uVar6 = s_streamingInfoZoneIndices[param_1[lVar14 * 2 + 1]];
-    uVar3 = s_streamingInfoZoneIndices[param_1[lVar12]];
+    uVar6 = s_streamingInfoZoneIndices[_First[lVar14 * 2 + 1]];
+    uVar3 = s_streamingInfoZoneIndices[_First[lVar12]];
     bVar4 = DB_Zones_GetZoneLoadOrder((uint)uVar3);
     bVar5 = DB_Zones_GetZoneLoadOrder((uint)uVar6);
     if (bVar4 < bVar5) {
@@ -1300,18 +1299,18 @@ LAB_140494130:
 LAB_140494129:
       if (iVar7 < 0) goto LAB_140494130;
     }
-    param_1[lVar14] = param_1[lVar12];
+    _First[lVar14] = _First[lVar12];
     lVar14 = lVar12;
   }
-  if ((lVar14 == lVar13) && ((param_3 & 1U) == 0)) {
-    param_1[lVar14] = param_1[param_3 + -1];
-    lVar14 = param_3 + -1;
+  if ((lVar14 == lVar13) && ((_Bottom & 1U) == 0)) {
+    _First[lVar14] = _First[_Bottom + -1];
+    lVar14 = _Bottom + -1;
   }
-  if (param_2 < lVar14) {
+  if (_Hole < lVar14) {
     do {
       lVar13 = lVar14 + -1 >> 1;
-      uVar6 = s_streamingInfoZoneIndices[*param_4];
-      uVar3 = s_streamingInfoZoneIndices[param_1[lVar13]];
+      uVar6 = s_streamingInfoZoneIndices[*_Val];
+      uVar3 = s_streamingInfoZoneIndices[_First[lVar13]];
       bVar4 = DB_Zones_GetZoneLoadOrder((uint)uVar3);
       bVar5 = DB_Zones_GetZoneLoadOrder((uint)uVar6);
       if (bVar5 <= bVar4) {
@@ -1349,19 +1348,19 @@ LAB_140494129:
 LAB_1404942a0:
           if (iVar7 < 0) goto LAB_1404942a7;
         }
-        uVar6 = *param_4;
+        uVar6 = *_Val;
         goto LAB_140494311;
       }
 LAB_1404942a7:
-      param_1[lVar14] = param_1[lVar13];
+      _First[lVar14] = _First[lVar13];
       lVar14 = lVar13;
-    } while (param_2 < lVar13);
-    param_1[lVar13] = *param_4;
+    } while (_Hole < lVar13);
+    _First[lVar13] = *_Val;
   }
   else {
-    uVar6 = *param_4;
+    uVar6 = *_Val;
 LAB_140494311:
-    param_1[lVar14] = uVar6;
+    _First[lVar14] = uVar6;
   }
   return;
 }
@@ -1371,7 +1370,7 @@ LAB_140494311:
 
 void __cdecl
 std::_Make_heap_unchecked<unsigned_short_*,SortStreamingInfo>
-          (ushort *param_1,ushort *param_2,SortStreamingInfo param_3)
+          (ushort *_First,ushort *_Last,SortStreamingInfo _Pred)
 
 {
   char cVar1;
@@ -1392,18 +1391,18 @@ std::_Make_heap_unchecked<unsigned_short_*,SortStreamingInfo>
   longlong lVar16;
   longlong lVar17;
   
-  uVar13 = (longlong)param_2 - (longlong)param_1 >> 1;
-  lVar17 = (longlong)param_2 - (longlong)param_1 >> 2;
+  uVar13 = (longlong)_Last - (longlong)_First >> 1;
+  lVar17 = (longlong)_Last - (longlong)_First >> 2;
   if (0 < lVar17) {
     lVar10 = (longlong)(uVar13 - 1) >> 1;
     do {
-      uVar3 = param_1[lVar17 + -1];
+      uVar3 = _First[lVar17 + -1];
       lVar17 = lVar17 + -1;
       lVar6 = lVar17;
       while (lVar6 < lVar10) {
         lVar14 = lVar6 * 2 + 2;
-        uVar4 = s_streamingInfoZoneIndices[param_1[lVar6 * 2 + 1]];
-        uVar5 = s_streamingInfoZoneIndices[param_1[lVar14]];
+        uVar4 = s_streamingInfoZoneIndices[_First[lVar6 * 2 + 1]];
+        uVar5 = s_streamingInfoZoneIndices[_First[lVar14]];
         bVar7 = DB_Zones_GetZoneLoadOrder((uint)uVar5);
         bVar8 = DB_Zones_GetZoneLoadOrder((uint)uVar4);
         if (bVar7 < bVar8) {
@@ -1444,17 +1443,17 @@ LAB_140492e8e:
 LAB_140492e87:
           if (iVar9 < 0) goto LAB_140492e8e;
         }
-        param_1[lVar6] = param_1[lVar14];
+        _First[lVar6] = _First[lVar14];
         lVar6 = lVar14;
       }
       if ((lVar6 == lVar10) && ((uVar13 & 1) == 0)) {
-        param_1[lVar6] = param_1[uVar13 - 1];
+        _First[lVar6] = _First[uVar13 - 1];
         lVar6 = uVar13 - 1;
       }
       while (lVar17 < lVar6) {
         lVar14 = lVar6 + -1 >> 1;
         uVar4 = s_streamingInfoZoneIndices[uVar3];
-        uVar5 = s_streamingInfoZoneIndices[param_1[lVar14]];
+        uVar5 = s_streamingInfoZoneIndices[_First[lVar14]];
         bVar7 = DB_Zones_GetZoneLoadOrder((uint)uVar5);
         bVar8 = DB_Zones_GetZoneLoadOrder((uint)uVar4);
         if (bVar8 <= bVar7) {
@@ -1492,10 +1491,10 @@ LAB_140492e87:
 LAB_140492fe7:
           if (-1 < iVar9) break;
         }
-        param_1[lVar6] = param_1[lVar14];
+        _First[lVar6] = _First[lVar14];
         lVar6 = lVar14;
       }
-      param_1[lVar6] = uVar3;
+      _First[lVar6] = uVar3;
     } while (0 < lVar17);
   }
   return;
@@ -1506,7 +1505,7 @@ LAB_140492fe7:
 
 ushort * __cdecl
 std::_Insertion_sort_unchecked<unsigned_short_*,SortStreamingInfo>
-          (ushort *param_1,ushort *param_2,SortStreamingInfo param_3)
+          (ushort *_First,ushort *_Last,SortStreamingInfo _Pred)
 
 {
   char cVar1;
@@ -1526,14 +1525,14 @@ std::_Insertion_sort_unchecked<unsigned_short_*,SortStreamingInfo>
   ushort *local_res20;
   ushort *local_48 [2];
   
-  if ((param_1 == param_2) || (puVar11 = param_1 + 1, puVar11 == param_2)) {
-    return param_2;
+  if ((_First == _Last) || (puVar11 = _First + 1, puVar11 == _Last)) {
+    return _Last;
   }
-  _Size = (ushort *)((longlong)puVar11 - (longlong)param_1);
+  _Size = (ushort *)((longlong)puVar11 - (longlong)_First);
 LAB_140492943:
   uVar3 = *puVar11;
   uVar4 = s_streamingInfoZoneIndices[uVar3];
-  uVar5 = s_streamingInfoZoneIndices[*param_1];
+  uVar5 = s_streamingInfoZoneIndices[*_First];
   local_res20 = puVar11;
   local_48[0] = _Size;
   bVar6 = DB_Zones_GetZoneLoadOrder((uint)uVar4);
@@ -1618,10 +1617,10 @@ LAB_140492b40:
 LAB_140492a34:
     if (-1 < iVar8) goto LAB_140492a4e;
   }
-  local_48[0] = param_1;
+  local_48[0] = _First;
   _Ptr_move_cat<unsigned_short,unsigned_short>(&local_res20,local_48);
-  memmove(param_1 + 1,param_1,(size_t)_Size);
-  *param_1 = uVar3;
+  memmove(_First + 1,_First,(size_t)_Size);
+  *_First = uVar3;
   goto LAB_140492bc7;
 LAB_140492b73:
   *puVar11 = uVar3;
@@ -1630,8 +1629,8 @@ LAB_140492b73:
 LAB_140492bc7:
   puVar11 = puVar11 + 1;
   _Size = _Size + 1;
-  if (puVar11 == param_2) {
-    return param_2;
+  if (puVar11 == _Last) {
+    return _Last;
   }
   goto LAB_140492943;
 }
@@ -1641,29 +1640,29 @@ LAB_140492bc7:
 
 void __cdecl
 std::_Med3_unchecked<unsigned_short_*,SortStreamingInfo>
-          (ushort *param_1,ushort *param_2,ushort *param_3,SortStreamingInfo param_4)
+          (ushort *_First,ushort *_Mid,ushort *_Last,SortStreamingInfo _Pred)
 
 {
   ushort uVar1;
   bool bVar2;
   SortStreamingInfo local_res20 [8];
   
-  bVar2 = SortStreamingInfo::operator()(local_res20,*param_2,*param_1);
+  bVar2 = SortStreamingInfo::operator()(local_res20,*_Mid,*_First);
   if (bVar2) {
-    uVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = uVar1;
+    uVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = uVar1;
   }
-  bVar2 = SortStreamingInfo::operator()(local_res20,*param_3,*param_2);
+  bVar2 = SortStreamingInfo::operator()(local_res20,*_Last,*_Mid);
   if (bVar2) {
-    uVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = uVar1;
-    bVar2 = SortStreamingInfo::operator()(local_res20,uVar1,*param_1);
+    uVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = uVar1;
+    bVar2 = SortStreamingInfo::operator()(local_res20,uVar1,*_First);
     if (bVar2) {
-      uVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = uVar1;
+      uVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = uVar1;
     }
   }
   return;
@@ -2132,7 +2131,7 @@ LAB_140493936:
 
 void __cdecl
 std::_Sort_unchecked<unsigned_short_*,SortStreamingInfo>
-          (ushort *param_1,ushort *param_2,long64 param_3,SortStreamingInfo param_4)
+          (ushort *_First,ushort *_Last,long64 _Ideal,SortStreamingInfo _Pred)
 
 {
   ushort *puVar1;
@@ -2141,53 +2140,53 @@ std::_Sort_unchecked<unsigned_short_*,SortStreamingInfo>
   ushort local_res8 [4];
   pair<unsigned_short_*,unsigned_short_*> local_28;
   
-  lVar2 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)_Last - (longlong)_First;
   do {
     lVar2 = lVar2 >> 1;
     if (lVar2 < 0x21) {
 LAB_1404944cd:
       if (1 < lVar2) {
-        _Insertion_sort_unchecked<unsigned_short_*,SortStreamingInfo>(param_1,param_2,param_4);
+        _Insertion_sort_unchecked<unsigned_short_*,SortStreamingInfo>(_First,_Last,_Pred);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar2) {
-        _Make_heap_unchecked<unsigned_short_*,SortStreamingInfo>(param_1,param_2,param_4);
-        lVar2 = (longlong)param_2 - (longlong)param_1 >> 1;
+        _Make_heap_unchecked<unsigned_short_*,SortStreamingInfo>(_First,_Last,_Pred);
+        lVar2 = (longlong)_Last - (longlong)_First >> 1;
         if (lVar2 < 2) {
           return;
         }
-        puVar3 = param_2 + -1;
+        puVar3 = _Last + -1;
         if (lVar2 < 2) goto LAB_14049455c;
         do {
           local_res8[0] = *puVar3;
-          *puVar3 = *param_1;
+          *puVar3 = *_First;
           _Pop_heap_hole_by_index<unsigned_short_*,unsigned_short,SortStreamingInfo>
-                    (param_1,0,(longlong)puVar3 - (longlong)param_1 >> 1,local_res8,param_4);
+                    (_First,0,(longlong)puVar3 - (longlong)_First >> 1,local_res8,_Pred);
 LAB_14049455c:
           puVar3 = puVar3 + -1;
-        } while (1 < (2 - (longlong)param_1) + (longlong)puVar3 >> 1);
+        } while (1 < (2 - (longlong)_First) + (longlong)puVar3 >> 1);
         return;
       }
       goto LAB_1404944cd;
     }
     _Partition_by_median_guess_unchecked<unsigned_short_*,SortStreamingInfo>
-              (&local_28,param_1,param_2,param_4);
+              (&local_28,_First,_Last,_Pred);
     puVar1 = local_28.second;
     puVar3 = local_28.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_28.first - (longlong)param_1 & 0xfffffffffffffffeU) <
-        (longlong)((longlong)param_2 - (longlong)local_28.second & 0xfffffffffffffffeU)) {
-      _Sort_unchecked<unsigned_short_*,SortStreamingInfo>(param_1,local_28.first,param_3,param_4);
-      puVar3 = param_2;
-      param_1 = puVar1;
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_28.first - (longlong)_First & 0xfffffffffffffffeU) <
+        (longlong)((longlong)_Last - (longlong)local_28.second & 0xfffffffffffffffeU)) {
+      _Sort_unchecked<unsigned_short_*,SortStreamingInfo>(_First,local_28.first,_Ideal,_Pred);
+      puVar3 = _Last;
+      _First = puVar1;
     }
     else {
-      _Sort_unchecked<unsigned_short_*,SortStreamingInfo>(local_28.second,param_2,param_3,param_4);
+      _Sort_unchecked<unsigned_short_*,SortStreamingInfo>(local_28.second,_Last,_Ideal,_Pred);
     }
-    lVar2 = (longlong)puVar3 - (longlong)param_1;
-    param_2 = puVar3;
+    lVar2 = (longlong)puVar3 - (longlong)_First;
+    _Last = puVar3;
   } while( true );
 }
 

@@ -52,7 +52,7 @@ bdSingleton<bdDataChannelManagerStandardImpl>::getInstance(void)
 
 // 140C323E0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupidentifier.h:16)
 
-void __cdecl bdClansGroupIdentifier::operator_delete(void *param_1,void *param_2)
+void __cdecl bdClansGroupIdentifier::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -61,7 +61,7 @@ void __cdecl bdClansGroupIdentifier::operator_delete(void *param_1,void *param_2
 
 // 140C32400  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansusermembershipproposal.h:18)
 
-void __cdecl bdClansUserMembershipProposal::operator_delete(void *param_1,void *param_2)
+void __cdecl bdClansUserMembershipProposal::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -70,7 +70,7 @@ void __cdecl bdClansUserMembershipProposal::operator_delete(void *param_1,void *
 
 // 140C323F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansremovedmembershipproposal.h:20)
 
-void __cdecl bdClansRemovedMembershipProposal::operator_delete(void *param_1,void *param_2)
+void __cdecl bdClansRemovedMembershipProposal::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -79,7 +79,7 @@ void __cdecl bdClansRemovedMembershipProposal::operator_delete(void *param_1,voi
 
 // 140C324B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduseraccountid.h:21)
 
-void __cdecl bdUserAccountID::operator_delete(void *param_1,void *param_2)
+void __cdecl bdUserAccountID::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -88,20 +88,20 @@ void __cdecl bdUserAccountID::operator_delete(void *param_1,void *param_2)
 
 // 140C32450  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdlogin.h:25)
 
-void __cdecl bdLogin::operator_delete(void *param_1)
+void __cdecl bdLogin::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 140C32490  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdumbrella.h:30)
 
-void __cdecl bdUmbrella::operator_delete(void *param_1)
+void __cdecl bdUmbrella::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -125,20 +125,20 @@ bdStructOptionalObject<bdStructUserDetails>::~bdStructOptionalObject<bdStructUse
 
 // 140C323C0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdasyncmatchmaking.h:31)
 
-void __cdecl bdAsyncMatchMaking::operator_delete(void *param_1)
+void __cdecl bdAsyncMatchMaking::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 140C32470  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdperformance.h:32)
 
-void __cdecl bdPerformance::operator_delete(void *param_1)
+void __cdecl bdPerformance::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -159,10 +159,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140C32410  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelmanagerstandard.h:34)
 
-void __cdecl bdDataChannelManagerStandardImpl::operator_delete(void *param_1)
+void __cdecl bdDataChannelManagerStandardImpl::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -207,31 +207,31 @@ bdArray<bdStructUserAccountID>::~bdArray<bdStructUserAccountID>
 
 {
   longlong lVar1;
-  bdStructUserAccountID *pbVar2;
+  bdStructUserAccountID *p;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
   undefined8 in_R9;
-  ulonglong uVar5;
-  undefined8 uVar6;
+  ulonglong uVar4;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pbVar2 = this->m_data;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
-    lVar4 = 0;
     lVar3 = 0;
-    uVar5 = (ulonglong)this->m_size;
+    lVar2 = 0;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(&pbVar2->field_0x8 + lVar4) + 4);
-      (*(code *)**(undefined8 **)(&pbVar2->field_0x8 + lVar1 + lVar4))
-                (&pbVar2->field_0x8 + lVar1 + lVar3,0,
-                 *(undefined8 **)(&pbVar2->field_0x8 + lVar1 + lVar4),in_R9,uVar6);
+      lVar1 = (longlong)*(int *)(*(longlong *)(&p->field_0x8 + lVar3) + 4);
+      (*(code *)**(undefined8 **)(&p->field_0x8 + lVar1 + lVar3))
+                (&p->field_0x8 + lVar1 + lVar2,0,*(undefined8 **)(&p->field_0x8 + lVar1 + lVar3),
+                 in_R9,uVar5);
+      lVar2 = lVar2 + 0x58;
       lVar3 = lVar3 + 0x58;
-      lVar4 = lVar4 + 0x58;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pbVar2 = this->m_data;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar2);
+  bdMemory::deallocate(p);
   this->m_data = (bdStructUserAccountID *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -299,8 +299,7 @@ void __thiscall bdReference<bdWinRTPtr>::~bdReference<bdWinRTPtr>(bdReference<bd
 
 bool __thiscall
 bdHashMap<bdString,bdService_*,bdHashingClass>::get
-          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,bdString *param_1,
-          bdService **param_2)
+          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,bdString *key,bdService **value)
 
 {
   Node *pNVar1;
@@ -308,10 +307,10 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::get
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -320,7 +319,7 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::get
         if (pNVar1 == (Node *)0x0) {
           return false;
         }
-        *param_2 = pNVar1->m_data;
+        *value = pNVar1->m_data;
         bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                        "m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -343,17 +342,17 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::get
 
 // 140C32430  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bdgamemetrics/bdgamemetrics.h:85)
 
-void __cdecl bdGameMetrics::operator_delete(void *param_1)
+void __cdecl bdGameMetrics::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 140C309E0  getHash<bdString>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:87)
 
-uint __thiscall bdHashingClass::getHash<bdString>(bdHashingClass *this,bdString *param_1)
+uint __thiscall bdHashingClass::getHash<bdString>(bdHashingClass *this,bdString *key)
 
 {
   ulong64 uVar1;
@@ -362,10 +361,10 @@ uint __thiscall bdHashingClass::getHash<bdString>(bdHashingClass *this,bdString 
   uint uVar4;
   uint uVar5;
   
-  uVar1 = bdString::getLength(param_1);
+  uVar1 = bdString::getLength(key);
   uVar5 = 0;
   uVar4 = 0;
-  pcVar2 = bdString::getBuffer(param_1);
+  pcVar2 = bdString::getBuffer(key);
   for (; uVar1 != 0; uVar1 = uVar1 - 1) {
     uVar3 = (ulonglong)uVar4;
     uVar4 = uVar4 + 1;
@@ -379,8 +378,7 @@ uint __thiscall bdHashingClass::getHash<bdString>(bdHashingClass *this,bdString 
 
 bool __thiscall
 bdHashMap<bdString,bdService_*,bdHashingClass>::put
-          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,bdString *param_1,
-          bdService **param_2)
+          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,bdString *key,bdService **value)
 
 {
   Node *pNVar1;
@@ -392,26 +390,26 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::put
   uint uVar7;
   uint uVar8;
   ulonglong uVar9;
-  Node **ppNVar10;
+  Node **p;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<class bdString,class bdService *,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+  uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
   uVar9 = (ulonglong)(this->m_capacity - 1 & uVar3);
-  ppNVar10 = this->m_map;
-  pNVar6 = ppNVar10[uVar9];
+  p = this->m_map;
+  pNVar6 = p[uVar9];
   if (pNVar6 != (Node *)0x0) {
     do {
-      bVar2 = bdString::operator==(param_1,&pNVar6->m_key);
+      bVar2 = bdString::operator==(key,&pNVar6->m_key);
       if (bVar2) {
         return false;
       }
       pNVar6 = pNVar6->m_next;
     } while (pNVar6 != (Node *)0x0);
-    ppNVar10 = this->m_map;
+    p = this->m_map;
   }
   uVar7 = this->m_size;
   if (this->m_threshold < uVar7 + 1) {
@@ -427,7 +425,7 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::put
       memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
       if (uVar7 != 0) {
         uVar9 = (ulonglong)uVar7;
-        ppNVar5 = ppNVar10;
+        ppNVar5 = p;
         do {
           pNVar6 = *ppNVar5;
           while (pNVar6 != (Node *)0x0) {
@@ -441,7 +439,7 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::put
           uVar9 = uVar9 - 1;
         } while (uVar9 != 0);
       }
-      bdMemory::deallocate(ppNVar10);
+      bdMemory::deallocate(p);
       uVar8 = this->m_capacity;
     }
     uVar9 = (ulonglong)(uVar8 - 1 & uVar3);
@@ -454,8 +452,8 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::put
   }
   else {
     pNVar1 = this->m_map[uVar9];
-    pNVar6->m_data = *param_2;
-    bdString::bdString(&pNVar6->m_key,param_1);
+    pNVar6->m_data = *value;
+    bdString::bdString(&pNVar6->m_key,key);
     pNVar6->m_next = pNVar1;
   }
   this->m_map[uVar9] = pNVar6;
@@ -467,12 +465,12 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::put
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWWrappers::registerWrapperForPump(DWWrappers *this,BaseDWWrapper *param_1)
+bool __thiscall DWWrappers::registerWrapperForPump(DWWrappers *this,BaseDWWrapper *wrapper)
 
 {
   undefined1 *puVar1;
-  undefined1 *this_00;
-  list_node<BaseDWWrapper_*> *plVar2;
+  undefined1 *p_posNode;
+  list_node<BaseDWWrapper_*> *p_newNode;
   
   puVar1 = &(this->m_wrapperPumpList).field_0xa8;
   if (*(longlong *)puVar1 == 0) {
@@ -487,15 +485,15 @@ bool __thiscall DWWrappers::registerWrapperForPump(DWWrappers *this,BaseDWWrappe
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  plVar2 = *(list_node<BaseDWWrapper_*> **)puVar1;
-  this_00 = &(this->m_wrapperPumpList).field_0xb0;
-  *(longlong *)puVar1 = plVar2->_padding_;
-  plVar2->_padding_ = 0;
-  plVar2->_padding_ = 0;
-  plVar2->m_data = param_1;
+  p_newNode = *(list_node<BaseDWWrapper_*> **)puVar1;
+  p_posNode = &(this->m_wrapperPumpList).field_0xb0;
+  *(longlong *)puVar1 = p_newNode->_padding_;
+  p_newNode->_padding_ = 0;
+  p_newNode->_padding_ = 0;
+  p_newNode->m_data = wrapper;
   ntl::internal::list_head_base<ntl::internal::list_node<BaseDWWrapper_*>_>::insert_before
-            ((list_head_base<ntl::internal::list_node<BaseDWWrapper_*>_> *)this_00,
-             (list_node<BaseDWWrapper_*> *)this_00,plVar2);
+            ((list_head_base<ntl::internal::list_node<BaseDWWrapper_*>_> *)p_posNode,
+             (list_node<BaseDWWrapper_*> *)p_posNode,p_newNode);
   return true;
 }
 
@@ -519,10 +517,10 @@ bool __thiscall BaseDWWrapper::isReady(BaseDWWrapper *this)
 
 // 140C323A0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl bdHashMap<bdString,bdService_*,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<bdString,bdService_*,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -532,15 +530,15 @@ void __cdecl bdHashMap<bdString,bdService_*,bdHashingClass>::Node::operator_dele
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-DWLobbyService::init(DWLobbyService *this,bdLobbyEventHandler *param_1,DWWrappers *param_2)
+DWLobbyService::init(DWLobbyService *this,bdLobbyEventHandler *eventHandler,DWWrappers *wrapper)
 
 {
   bool bVar1;
   
-  this->_padding_ = (longlong)param_2;
-  bVar1 = Live_UserIsGuest(param_2->m_controllerIndex);
+  this->_padding_ = (longlong)wrapper;
+  bVar1 = Live_UserIsGuest(wrapper->m_controllerIndex);
   if (!bVar1) {
-    DWWrappers::registerWrapperForPump(param_2,(BaseDWWrapper *)this);
+    DWWrappers::registerWrapperForPump(wrapper,(BaseDWWrapper *)this);
   }
   return false;
 }
@@ -552,21 +550,21 @@ DWLobbyService::init(DWLobbyService *this,bdLobbyEventHandler *param_1,DWWrapper
 
 void __thiscall
 DWLobbyService::assignLoginService
-          (DWLobbyService *this,DWLogin *param_1,bdLobbyEventHandler *param_2)
+          (DWLobbyService *this,DWLogin *loginService,bdLobbyEventHandler *eventHandler)
 
 {
   bdLoginResult *this_00;
   bdLobbyService *this_01;
   
-  this->m_loginService = param_1;
-  if (param_1->m_login == (bdLogin *)0x0) {
+  this->m_loginService = loginService;
+  if (loginService->m_login == (bdLogin *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x1977,
                        ASSERT_TYPE_SANITY,"( m_login )","%s");
   }
-  this_00 = bdLogin::getResult(param_1->m_login);
+  this_00 = bdLogin::getResult(loginService->m_login);
   this_01 = bdLoginResult::getLobbyService(this_00);
-  bdLobbyService::registerEventHandler(this_01,param_2);
+  bdLobbyService::registerEventHandler(this_01,eventHandler);
   return;
 }
 
@@ -629,38 +627,38 @@ void __thiscall DWLobbyService::acquireAccess(DWLobbyService *this)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<BaseDWWrapper_*>_>::insert_before
           (list_head_base<ntl::internal::list_node<BaseDWWrapper_*>_> *this,
-          list_node<BaseDWWrapper_*> *param_1,list_node<BaseDWWrapper_*> *param_2)
+          list_node<BaseDWWrapper_*> *p_posNode,list_node<BaseDWWrapper_*> *p_newNode)
 
 {
-  if (param_2 == (list_node<BaseDWWrapper_*> *)0x0) {
+  if (p_newNode == (list_node<BaseDWWrapper_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<BaseDWWrapper_*> *)0x0) {
+  if (p_posNode == (list_node<BaseDWWrapper_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<BaseDWWrapper_*> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<BaseDWWrapper_*> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -707,7 +705,8 @@ void __thiscall DWLobbyService::releaseAccess(DWLobbyService *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-DWLobbyService::initBandwidthTestClient(DWLobbyService *this,bdBandwidthTestClient *param_1)
+DWLobbyService::initBandwidthTestClient
+          (DWLobbyService *this,bdBandwidthTestClient *testClientToInit)
 
 {
   bool bVar1;
@@ -721,7 +720,7 @@ DWLobbyService::initBandwidthTestClient(DWLobbyService *this,bdBandwidthTestClie
     pbVar2 = DWLogin::getResult((local_res18[0].m_lobbyService)->m_loginService);
     pbVar3 = bdLoginResult::getLobbyService(pbVar2);
     bVar1 = false;
-    if ((pbVar3 != (bdLobbyService *)0x0) && (param_1 != (bdBandwidthTestClient *)0x0)) {
+    if ((pbVar3 != (bdLobbyService *)0x0) && (testClientToInit != (bdBandwidthTestClient *)0x0)) {
       if ((local_res18[0].m_lobbyService)->m_loginService == (DWLogin *)0x0) {
         pbVar3 = (bdLobbyService *)0x0;
       }
@@ -729,7 +728,7 @@ DWLobbyService::initBandwidthTestClient(DWLobbyService *this,bdBandwidthTestClie
         pbVar2 = DWLogin::getResult((local_res18[0].m_lobbyService)->m_loginService);
         pbVar3 = bdLoginResult::getLobbyService(pbVar2);
       }
-      bVar1 = bdBandwidthTestClient::init(param_1,pbVar3);
+      bVar1 = bdBandwidthTestClient::init(testClientToInit,pbVar3);
     }
   }
   DWLobbyServiceHandle::~DWLobbyServiceHandle(local_res18);
@@ -742,7 +741,7 @@ DWLobbyService::initBandwidthTestClient(DWLobbyService *this,bdBandwidthTestClie
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-DWLobbyService::registerPushMessageHandler(DWLobbyService *this,bdPushMessageHandler *param_1)
+DWLobbyService::registerPushMessageHandler(DWLobbyService *this,bdPushMessageHandler *handler)
 
 {
   bool bVar1;
@@ -764,7 +763,7 @@ DWLobbyService::registerPushMessageHandler(DWLobbyService *this,bdPushMessageHan
         pbVar2 = DWLogin::getResult((local_res18[0].m_lobbyService)->m_loginService);
         pbVar3 = bdLoginResult::getLobbyService(pbVar2);
       }
-      bVar1 = bdLobbyService::registerPushMessageHandler(pbVar3,param_1);
+      bVar1 = bdLobbyService::registerPushMessageHandler(pbVar3,handler);
     }
   }
   DWLobbyServiceHandle::~DWLobbyServiceHandle(local_res18);
@@ -777,7 +776,7 @@ DWLobbyService::registerPushMessageHandler(DWLobbyService *this,bdPushMessageHan
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-DWLobbyService::unregisterPushMessageHandler(DWLobbyService *this,bdPushMessageHandler *param_1)
+DWLobbyService::unregisterPushMessageHandler(DWLobbyService *this,bdPushMessageHandler *handler)
 
 {
   bool bVar1;
@@ -799,7 +798,7 @@ DWLobbyService::unregisterPushMessageHandler(DWLobbyService *this,bdPushMessageH
         pbVar2 = DWLogin::getResult((local_res18[0].m_lobbyService)->m_loginService);
         pbVar3 = bdLoginResult::getLobbyService(pbVar2);
       }
-      bVar1 = bdLobbyService::unregisterPushMessageHandler(pbVar3,param_1);
+      bVar1 = bdLobbyService::unregisterPushMessageHandler(pbVar3,handler);
     }
   }
   DWLobbyServiceHandle::~DWLobbyServiceHandle(local_res18);
@@ -855,7 +854,7 @@ void __thiscall DWLobbyService::pump(DWLobbyService *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-DWLobbyService::callReportConsoleDetailsIfNeeded(DWLobbyService *this,bdLobbyService *param_1)
+DWLobbyService::callReportConsoleDetailsIfNeeded(DWLobbyService *this,bdLobbyService *lobbyService)
 
 {
   return;
@@ -970,22 +969,21 @@ LobbyStatus __thiscall DWLobbyService::getStatus(DWLobbyService *this)
 
 void __thiscall
 bdArray<bdClansRemovedMembershipProposal>::pushBack
-          (bdArray<bdClansRemovedMembershipProposal> *this,bdClansRemovedMembershipProposal *param_1
-          )
+          (bdArray<bdClansRemovedMembershipProposal> *this,bdClansRemovedMembershipProposal *value)
 
 {
   bdStructBufferSerializable *this_00;
   uint uVar1;
   uint uVar2;
   bdClansRemovedMembershipProposal *pbVar3;
-  uint uVar4;
-  bdStructUserDetails *pbVar5;
-  ulonglong uVar6;
-  longlong lVar7;
+  uint n;
+  bdStructUserDetails *other;
+  ulonglong uVar4;
+  longlong lVar5;
   
-  uVar4 = this->m_size;
+  n = this->m_size;
   uVar1 = this->m_capacity;
-  if (uVar4 == uVar1) {
+  if (n == uVar1) {
     uVar2 = uVar1;
     if (uVar1 == 0) {
       uVar2 = 1;
@@ -994,56 +992,56 @@ bdArray<bdClansRemovedMembershipProposal>::pushBack
     pbVar3 = (bdClansRemovedMembershipProposal *)0x0;
     if (uVar2 != 0) {
       pbVar3 = bdMemory::allocate((ulonglong)uVar2 * 0x110);
-      uVar4 = 0;
+      n = 0;
       if (this->m_size != 0) {
-        pbVar5 = &(this->m_data->m_targetUser).m_value;
-        lVar7 = (longlong)pbVar3 - (longlong)this->m_data;
-        uVar6 = (ulonglong)this->m_size;
+        other = &(this->m_data->m_targetUser).m_value;
+        lVar5 = (longlong)pbVar3 - (longlong)this->m_data;
+        uVar4 = (ulonglong)this->m_size;
         do {
-          this_00 = (bdStructBufferSerializable *)(lVar7 + -0x18 + (longlong)pbVar5);
+          this_00 = (bdStructBufferSerializable *)(lVar5 + -0x18 + (longlong)other);
           if (this_00 != (bdStructBufferSerializable *)0x0) {
-            *(undefined1 **)(lVar7 + -0x10 + (longlong)pbVar5) =
+            *(undefined1 **)(lVar5 + -0x10 + (longlong)other) =
                  &bdClansRemovedMembershipProposal::_vbtable_;
             bdReferencable::bdReferencable
-                      ((bdReferencable *)(lVar7 + 0xe8 + (longlong)pbVar5),
+                      ((bdReferencable *)(lVar5 + 0xe8 + (longlong)other),
                        (bdReferencable *)
-                       ((longlong)*(int *)(*(longlong *)&pbVar5[-1].field_0x90 + 4) + -0x10 +
-                       (longlong)pbVar5));
+                       ((longlong)*(int *)(*(longlong *)&other[-1].field_0x90 + 4) + -0x10 +
+                       (longlong)other));
             bdStructBufferSerializable::bdStructBufferSerializable
-                      (this_00,(bdStructBufferSerializable *)&pbVar5[-1].field_0x88);
+                      (this_00,(bdStructBufferSerializable *)&other[-1].field_0x88);
             *(undefined ***)this_00 =
                  &bdClansRemovedMembershipProposal::_vftable__for__bdStructBufferSerializable__;
             *(undefined ***)
-             (&this_00->field_0x8 + *(int *)(*(longlong *)(lVar7 + -0x10 + (longlong)pbVar5) + 4)) =
+             (&this_00->field_0x8 + *(int *)(*(longlong *)(lVar5 + -0x10 + (longlong)other) + 4)) =
                  &bdClansRemovedMembershipProposal::_vftable__for__bdReferencable__;
-            *(undefined1 *)(lVar7 + -8 + (longlong)pbVar5) = pbVar5[-1].field_0x98;
+            *(undefined1 *)(lVar5 + -8 + (longlong)other) = other[-1].field_0x98;
             bdStructUserDetails::bdStructUserDetails
-                      ((bdStructUserDetails *)(lVar7 + (longlong)pbVar5),pbVar5);
+                      ((bdStructUserDetails *)(lVar5 + (longlong)other),other);
             bdClansGroupIdentifier::bdClansGroupIdentifier
-                      ((bdClansGroupIdentifier *)(lVar7 + 0xa0 + (longlong)pbVar5),
-                       (bdClansGroupIdentifier *)(pbVar5 + 1));
-            *(undefined4 *)(lVar7 + 0xe0 + (longlong)pbVar5) = *(undefined4 *)&pbVar5[1].field_0x40;
+                      ((bdClansGroupIdentifier *)(lVar5 + 0xa0 + (longlong)other),
+                       (bdClansGroupIdentifier *)(other + 1));
+            *(undefined4 *)(lVar5 + 0xe0 + (longlong)other) = *(undefined4 *)&other[1].field_0x40;
           }
-          pbVar5 = (bdStructUserDetails *)&pbVar5[1].field_0x70;
-          uVar6 = uVar6 - 1;
-        } while (uVar6 != 0);
-        uVar4 = this->m_size;
+          other = (bdStructUserDetails *)&other[1].field_0x70;
+          uVar4 = uVar4 - 1;
+        } while (uVar4 != 0);
+        n = this->m_size;
       }
     }
-    destruct(this,this->m_data,uVar4);
+    destruct(this,this->m_data,n);
     bdMemory::deallocate(this->m_data);
     this->m_data = pbVar3;
     this->m_capacity = uVar2;
-    uVar4 = this->m_size;
+    n = this->m_size;
   }
   else {
     pbVar3 = this->m_data;
   }
-  if (pbVar3 + uVar4 != (bdClansRemovedMembershipProposal *)0x0) {
-    bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal(pbVar3 + uVar4,param_1);
-    uVar4 = this->m_size;
+  if (pbVar3 + n != (bdClansRemovedMembershipProposal *)0x0) {
+    bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal(pbVar3 + n,value);
+    n = this->m_size;
   }
-  this->m_size = uVar4 + 1;
+  this->m_size = n + 1;
   return;
 }
 
@@ -1052,116 +1050,116 @@ bdArray<bdClansRemovedMembershipProposal>::pushBack
 
 void __thiscall
 bdArray<bdClansUserMembershipProposal>::pushBack
-          (bdArray<bdClansUserMembershipProposal> *this,bdClansUserMembershipProposal *param_1)
+          (bdArray<bdClansUserMembershipProposal> *this,bdClansUserMembershipProposal *value)
 
 {
   bdStructBufferSerializable *this_00;
-  bdStructBufferSerializable *pbVar1;
-  uint uVar2;
-  bdClansUserMembershipProposal *pbVar3;
-  longlong lVar4;
-  uint uVar5;
-  bdClansUserMembershipProposal *pbVar6;
+  bdStructBufferSerializable *__formal;
+  uint uVar1;
+  bdClansUserMembershipProposal *pbVar2;
+  longlong lVar3;
+  uint uVar4;
+  bdClansUserMembershipProposal *pbVar5;
+  longlong *plVar6;
   longlong *plVar7;
-  longlong *plVar8;
-  longlong lVar9;
-  longlong *plVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  longlong lVar13;
+  longlong lVar8;
+  longlong *plVar9;
+  uint n;
+  ulonglong uVar10;
+  longlong lVar11;
   
-  uVar11 = this->m_size;
-  uVar2 = this->m_capacity;
-  if (uVar11 == uVar2) {
-    uVar5 = uVar2;
-    if (uVar2 == 0) {
-      uVar5 = 1;
+  n = this->m_size;
+  uVar1 = this->m_capacity;
+  if (n == uVar1) {
+    uVar4 = uVar1;
+    if (uVar1 == 0) {
+      uVar4 = 1;
     }
-    uVar5 = uVar5 + uVar2;
-    pbVar6 = (bdClansUserMembershipProposal *)0x0;
-    if (uVar5 != 0) {
-      pbVar6 = bdMemory::allocate((ulonglong)uVar5 * 0x4c8);
-      pbVar3 = this->m_data;
-      uVar11 = 0;
+    uVar4 = uVar4 + uVar1;
+    pbVar5 = (bdClansUserMembershipProposal *)0x0;
+    if (uVar4 != 0) {
+      pbVar5 = bdMemory::allocate((ulonglong)uVar4 * 0x4c8);
+      pbVar2 = this->m_data;
+      n = 0;
       if (this->m_size != 0) {
-        plVar10 = (longlong *)&pbVar6->field_0x8;
-        lVar13 = (longlong)pbVar3 - (longlong)pbVar6;
-        uVar12 = (ulonglong)this->m_size;
+        plVar9 = (longlong *)&pbVar5->field_0x8;
+        lVar11 = (longlong)pbVar2 - (longlong)pbVar5;
+        uVar10 = (ulonglong)this->m_size;
         do {
-          this_00 = (bdStructBufferSerializable *)(plVar10 + -1);
+          this_00 = (bdStructBufferSerializable *)(plVar9 + -1);
           if (this_00 != (bdStructBufferSerializable *)0x0) {
-            *plVar10 = (longlong)&bdClansUserMembershipProposal::_vbtable_;
-            pbVar1 = (bdStructBufferSerializable *)(lVar13 + -8 + (longlong)plVar10);
+            *plVar9 = (longlong)&bdClansUserMembershipProposal::_vbtable_;
+            __formal = (bdStructBufferSerializable *)(lVar11 + -8 + (longlong)plVar9);
             bdReferencable::bdReferencable
                       ((bdReferencable *)
-                       (lVar13 + (longlong)plVar10 + (longlong)pbVar6 + (0x4b0 - (longlong)pbVar3)),
+                       (lVar11 + (longlong)plVar9 + (longlong)pbVar5 + (0x4b0 - (longlong)pbVar2)),
                        (bdReferencable *)
-                       (&pbVar1->field_0x8 + *(int *)(*(longlong *)(lVar13 + (longlong)plVar10) + 4)
-                       ));
-            bdStructBufferSerializable::bdStructBufferSerializable(this_00,pbVar1);
+                       (&__formal->field_0x8 +
+                       *(int *)(*(longlong *)(lVar11 + (longlong)plVar9) + 4)));
+            bdStructBufferSerializable::bdStructBufferSerializable(this_00,__formal);
             *(undefined ***)this_00 =
                  &bdClansUserMembershipProposal::_vftable__for__bdStructBufferSerializable__;
-            *(undefined ***)(&this_00->field_0x8 + *(int *)(*plVar10 + 4)) =
+            *(undefined ***)(&this_00->field_0x8 + *(int *)(*plVar9 + 4)) =
                  &bdClansUserMembershipProposal::_vftable__for__bdReferencable__;
             bdStructUserDetails::bdStructUserDetails
-                      ((bdStructUserDetails *)(plVar10 + 1),
-                       (bdStructUserDetails *)(lVar13 + 8 + (longlong)plVar10));
-            *(undefined2 *)(plVar10 + 0x15) = *(undefined2 *)(lVar13 + 0xa8 + (longlong)plVar10);
-            *(undefined4 *)((longlong)plVar10 + 0xac) =
-                 *(undefined4 *)(lVar13 + 0xac + (longlong)plVar10);
-            plVar7 = (longlong *)(lVar13 + 0xb0 + (longlong)plVar10);
-            lVar9 = 8;
-            plVar8 = plVar10 + 0x16;
+                      ((bdStructUserDetails *)(plVar9 + 1),
+                       (bdStructUserDetails *)(lVar11 + 8 + (longlong)plVar9));
+            *(undefined2 *)(plVar9 + 0x15) = *(undefined2 *)(lVar11 + 0xa8 + (longlong)plVar9);
+            *(undefined4 *)((longlong)plVar9 + 0xac) =
+                 *(undefined4 *)(lVar11 + 0xac + (longlong)plVar9);
+            plVar6 = (longlong *)(lVar11 + 0xb0 + (longlong)plVar9);
+            lVar8 = 8;
+            plVar7 = plVar9 + 0x16;
             do {
-              lVar4 = plVar7[1];
-              *plVar8 = *plVar7;
-              plVar8[1] = lVar4;
-              lVar4 = plVar7[3];
-              plVar8[2] = plVar7[2];
-              plVar8[3] = lVar4;
-              lVar4 = plVar7[5];
-              plVar8[4] = plVar7[4];
-              plVar8[5] = lVar4;
-              lVar4 = plVar7[7];
-              plVar8[6] = plVar7[6];
-              plVar8[7] = lVar4;
-              lVar4 = plVar7[9];
-              plVar8[8] = plVar7[8];
-              plVar8[9] = lVar4;
-              lVar4 = plVar7[0xb];
-              plVar8[10] = plVar7[10];
-              plVar8[0xb] = lVar4;
-              lVar4 = plVar7[0xd];
-              plVar8[0xc] = plVar7[0xc];
-              plVar8[0xd] = lVar4;
-              lVar4 = plVar7[0xf];
-              plVar8[0xe] = plVar7[0xe];
-              plVar8[0xf] = lVar4;
+              lVar3 = plVar6[1];
+              *plVar7 = *plVar6;
+              plVar7[1] = lVar3;
+              lVar3 = plVar6[3];
+              plVar7[2] = plVar6[2];
+              plVar7[3] = lVar3;
+              lVar3 = plVar6[5];
+              plVar7[4] = plVar6[4];
+              plVar7[5] = lVar3;
+              lVar3 = plVar6[7];
+              plVar7[6] = plVar6[6];
+              plVar7[7] = lVar3;
+              lVar3 = plVar6[9];
+              plVar7[8] = plVar6[8];
+              plVar7[9] = lVar3;
+              lVar3 = plVar6[0xb];
+              plVar7[10] = plVar6[10];
+              plVar7[0xb] = lVar3;
+              lVar3 = plVar6[0xd];
+              plVar7[0xc] = plVar6[0xc];
+              plVar7[0xd] = lVar3;
+              lVar3 = plVar6[0xf];
+              plVar7[0xe] = plVar6[0xe];
+              plVar7[0xf] = lVar3;
+              plVar6 = plVar6 + 0x10;
+              lVar8 = lVar8 + -1;
               plVar7 = plVar7 + 0x10;
-              lVar9 = lVar9 + -1;
-              plVar8 = plVar8 + 0x10;
-            } while (lVar9 != 0);
+            } while (lVar8 != 0);
           }
-          plVar10 = plVar10 + 0x99;
-          uVar12 = uVar12 - 1;
-        } while (uVar12 != 0);
-        uVar11 = this->m_size;
+          plVar9 = plVar9 + 0x99;
+          uVar10 = uVar10 - 1;
+        } while (uVar10 != 0);
+        n = this->m_size;
       }
     }
-    destruct(this,this->m_data,uVar11);
+    destruct(this,this->m_data,n);
     bdMemory::deallocate(this->m_data);
-    this->m_data = pbVar6;
-    this->m_capacity = uVar5;
-    uVar11 = this->m_size;
+    this->m_data = pbVar5;
+    this->m_capacity = uVar4;
+    n = this->m_size;
   }
   else {
-    pbVar6 = this->m_data;
+    pbVar5 = this->m_data;
   }
-  if (pbVar6 + uVar11 != (bdClansUserMembershipProposal *)0x0) {
-    bdClansUserMembershipProposal::bdClansUserMembershipProposal(pbVar6 + uVar11,param_1);
-    uVar11 = this->m_size;
+  if (pbVar5 + n != (bdClansUserMembershipProposal *)0x0) {
+    bdClansUserMembershipProposal::bdClansUserMembershipProposal(pbVar5 + n,value);
+    n = this->m_size;
   }
-  this->m_size = uVar11 + 1;
+  this->m_size = n + 1;
   return;
 }
 
@@ -1406,7 +1404,7 @@ bool __thiscall DWLobbyService::isDisconnected(DWLobbyService *this)
 
 // 140C36060  bdSnprintf  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformstring/bdplatformstring.inl:343)
 
-int __cdecl bdSnprintf(char *param_1,ulong64 param_2,char *param_3)
+int __cdecl bdSnprintf(char *buf,ulong64 maxlen,char *format)
 
 {
   int iVar1;
@@ -1414,8 +1412,8 @@ int __cdecl bdSnprintf(char *param_1,ulong64 param_2,char *param_3)
   undefined1 local_res20 [8];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,0,0,param_3,0,local_res20);
-  __stdio_common_vsnprintf_s(*puVar2,param_1,param_2,0xffffffffffffffff,param_3,0,local_res20);
+  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,0,0,format,0,local_res20);
+  __stdio_common_vsnprintf_s(*puVar2,buf,maxlen,0xffffffffffffffff,format,0,local_res20);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -1427,7 +1425,7 @@ int __cdecl bdSnprintf(char *param_1,ulong64 param_2,char *param_3)
 
 void * __thiscall
 bdHashMap<bdString,bdService_*,bdHashingClass>::getIterator
-          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,bdString *param_1)
+          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,bdString *key)
 
 {
   Node *pNVar1;
@@ -1435,10 +1433,10 @@ bdHashMap<bdString,bdService_*,bdHashingClass>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,param_1);
+    uVar3 = bdHashingClass::getHash<bdString>(&this->m_hashClass,key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdString::operator==(param_1,&pNVar1->m_key);
+      bVar2 = bdString::operator==(key,&pNVar1->m_key);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -1492,13 +1490,14 @@ void __thiscall DWLobbyService::disconnect(DWLobbyService *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-DWLobbyService::connect(DWLobbyService *this,bdAddr *param_1,bdAuthInfo *param_2,bool param_3)
+DWLobbyService::connect
+          (DWLobbyService *this,bdAddr *lobbyServiceAddr,bdAuthInfo *authInfo,bool useEncryption)
 
 {
   bool bVar1;
   bdLoginResult *pbVar2;
   bdLobbyService *pbVar3;
-  bdAddr *pbVar4;
+  bdAddr *lobbyServiceAddr_00;
   DWLobbyServiceHandle local_e8;
   undefined8 local_e0;
   bdAddr local_d8;
@@ -1518,8 +1517,9 @@ DWLobbyService::connect(DWLobbyService *this,bdAddr *param_1,bdAuthInfo *param_2
         pbVar2 = DWLogin::getResult((local_e8.m_lobbyService)->m_loginService);
         pbVar3 = bdLoginResult::getLobbyService(pbVar2);
       }
-      pbVar4 = bdAddr::bdAddr(&local_d8,param_1);
-      bVar1 = bdLobbyService::connect(pbVar3,pbVar4,param_2,0x20000,0x20000,param_3);
+      lobbyServiceAddr_00 = bdAddr::bdAddr(&local_d8,lobbyServiceAddr);
+      bVar1 = bdLobbyService::connect
+                        (pbVar3,lobbyServiceAddr_00,authInfo,0x20000,0x20000,useEncryption);
     }
   }
   DWLobbyServiceHandle::~DWLobbyServiceHandle(&local_e8);
@@ -1529,30 +1529,30 @@ DWLobbyService::connect(DWLobbyService *this,bdAddr *param_1,bdAuthInfo *param_2
 
 // 140C309A0  DLog_strcpy<256>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:380)
 
-void __cdecl DLog_strcpy<256>(char (*param_1) [256],char *param_2)
+void __cdecl DLog_strcpy<256>(char (*dest) [256],char *src)
 
 {
-  DLog_strcpy(*param_1,0x100,param_2);
+  DLog_strcpy(*dest,0x100,src);
   return;
 }
 
 
 // 140C309B0  DLog_strcpy<4192>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:380)
 
-void __cdecl DLog_strcpy<4192>(char (*param_1) [4192],char *param_2)
+void __cdecl DLog_strcpy<4192>(char (*dest) [4192],char *src)
 
 {
-  DLog_strcpy(*param_1,0x1060,param_2);
+  DLog_strcpy(*dest,0x1060,src);
   return;
 }
 
 
 // 140C309C0  DLog_strcpy<64>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog.h:380)
 
-void __cdecl DLog_strcpy<64>(char (*param_1) [64],char *param_2)
+void __cdecl DLog_strcpy<64>(char (*dest) [64],char *src)
 
 {
-  DLog_strcpy(*param_1,0x40,param_2);
+  DLog_strcpy(*dest,0x40,src);
   return;
 }
 
@@ -1605,10 +1605,10 @@ ulong64 __thiscall DWLobbyService::getConnectionID(DWLobbyService *this)
 
 void __thiscall
 bdHashMap<bdString,bdService_*,bdHashingClass>::releaseIterator
-          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,void *param_1)
+          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1663,7 +1663,7 @@ bdMessaging * __thiscall DWLobbyService::getMessaging(DWLobbyService *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMatchMaking * __thiscall DWLobbyService::getMatchMaking(DWLobbyService *this,char *param_1)
+bdMatchMaking * __thiscall DWLobbyService::getMatchMaking(DWLobbyService *this,char *context)
 
 {
   char cVar1;
@@ -1765,43 +1765,43 @@ bdPerformance * __thiscall DWLobbyService::getPerformance(DWLobbyService *this)
 
 void __thiscall
 bdArray<bdClansGroupIdentifier>::copyConstructArrayArray
-          (bdArray<bdClansGroupIdentifier> *this,bdClansGroupIdentifier *param_1,
-          bdClansGroupIdentifier *param_2,uint param_3)
+          (bdArray<bdClansGroupIdentifier> *this,bdClansGroupIdentifier *dest,
+          bdClansGroupIdentifier *src,uint n)
 
 {
   bdStructBufferSerializable *this_00;
-  bdStructBufferSerializable *pbVar1;
-  longlong *plVar2;
-  ulonglong uVar3;
-  longlong lVar4;
+  bdStructBufferSerializable *__formal;
+  longlong *plVar1;
+  ulonglong uVar2;
+  longlong lVar3;
   
-  if (param_3 != 0) {
-    plVar2 = (longlong *)&param_1->field_0x8;
-    lVar4 = (longlong)param_2 - (longlong)param_1;
-    uVar3 = (ulonglong)param_3;
+  if (n != 0) {
+    plVar1 = (longlong *)&dest->field_0x8;
+    lVar3 = (longlong)src - (longlong)dest;
+    uVar2 = (ulonglong)n;
     do {
-      this_00 = (bdStructBufferSerializable *)(plVar2 + -1);
+      this_00 = (bdStructBufferSerializable *)(plVar1 + -1);
       if (this_00 != (bdStructBufferSerializable *)0x0) {
-        *plVar2 = (longlong)&bdClansGroupIdentifier::_vbtable_;
-        pbVar1 = (bdStructBufferSerializable *)(lVar4 + -8 + (longlong)plVar2);
+        *plVar1 = (longlong)&bdClansGroupIdentifier::_vbtable_;
+        __formal = (bdStructBufferSerializable *)(lVar3 + -8 + (longlong)plVar1);
         bdReferencable::bdReferencable
                   ((bdReferencable *)
-                   (lVar4 + (longlong)plVar2 + (longlong)param_1 + (0x28 - (longlong)param_2)),
+                   (lVar3 + (longlong)plVar1 + (longlong)dest + (0x28 - (longlong)src)),
                    (bdReferencable *)
-                   (&pbVar1->field_0x8 + *(int *)(*(longlong *)(lVar4 + (longlong)plVar2) + 4)));
-        bdStructBufferSerializable::bdStructBufferSerializable(this_00,pbVar1);
+                   (&__formal->field_0x8 + *(int *)(*(longlong *)(lVar3 + (longlong)plVar1) + 4)));
+        bdStructBufferSerializable::bdStructBufferSerializable(this_00,__formal);
         *(undefined ***)this_00 =
              &bdClansGroupIdentifier::_vftable__for__bdStructBufferSerializable__;
-        *(undefined ***)(&this_00->field_0x8 + *(int *)(*plVar2 + 4)) =
+        *(undefined ***)(&this_00->field_0x8 + *(int *)(*plVar1 + 4)) =
              &bdClansGroupIdentifier::_vftable__for__bdReferencable__;
-        *(undefined2 *)(plVar2 + 1) = *(undefined2 *)(lVar4 + 8 + (longlong)plVar2);
-        plVar2[2] = *(longlong *)(lVar4 + 0x10 + (longlong)plVar2);
-        *(undefined2 *)(plVar2 + 3) = *(undefined2 *)(lVar4 + 0x18 + (longlong)plVar2);
-        plVar2[4] = *(longlong *)(lVar4 + 0x20 + (longlong)plVar2);
+        *(undefined2 *)(plVar1 + 1) = *(undefined2 *)(lVar3 + 8 + (longlong)plVar1);
+        plVar1[2] = *(longlong *)(lVar3 + 0x10 + (longlong)plVar1);
+        *(undefined2 *)(plVar1 + 3) = *(undefined2 *)(lVar3 + 0x18 + (longlong)plVar1);
+        plVar1[4] = *(longlong *)(lVar3 + 0x20 + (longlong)plVar1);
       }
-      plVar2 = plVar2 + 8;
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      plVar1 = plVar1 + 8;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -1811,21 +1811,20 @@ bdArray<bdClansGroupIdentifier>::copyConstructArrayArray
 
 void __thiscall
 bdArray<bdUserAccountID>::copyConstructArrayArray
-          (bdArray<bdUserAccountID> *this,bdUserAccountID *param_1,bdUserAccountID *param_2,
-          uint param_3)
+          (bdArray<bdUserAccountID> *this,bdUserAccountID *dest,bdUserAccountID *src,uint n)
 
 {
   longlong lVar1;
   ulonglong uVar2;
   
-  if (param_3 != 0) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
-    uVar2 = (ulonglong)param_3;
+  if (n != 0) {
+    lVar1 = (longlong)src - (longlong)dest;
+    uVar2 = (ulonglong)n;
     do {
-      if (param_1 != (bdUserAccountID *)0x0) {
-        bdUserAccountID::bdUserAccountID(param_1,(bdUserAccountID *)(lVar1 + (longlong)param_1));
+      if (dest != (bdUserAccountID *)0x0) {
+        bdUserAccountID::bdUserAccountID(dest,(bdUserAccountID *)(lVar1 + (longlong)dest));
       }
-      param_1 = param_1 + 1;
+      dest = dest + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -1939,7 +1938,7 @@ bdStats * __thiscall DWLobbyService::getStats(DWLobbyService *this)
 
 void __thiscall
 bdArray<bdClansGroupIdentifier>::destruct
-          (bdArray<bdClansGroupIdentifier> *this,bdClansGroupIdentifier *param_1,uint param_2)
+          (bdArray<bdClansGroupIdentifier> *this,bdClansGroupIdentifier *src,uint n)
 
 {
   longlong lVar1;
@@ -1947,14 +1946,14 @@ bdArray<bdClansGroupIdentifier>::destruct
   ulonglong uVar3;
   longlong lVar4;
   
-  if (param_2 != 0) {
+  if (n != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)n;
     lVar4 = lVar2;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(&param_1->field_0x8 + lVar2) + 4);
-      (*(code *)**(undefined8 **)(&param_1->field_0x8 + lVar1 + lVar2))
-                (&param_1->field_0x8 + lVar1 + lVar4,0);
+      lVar1 = (longlong)*(int *)(*(longlong *)(&src->field_0x8 + lVar2) + 4);
+      (*(code *)**(undefined8 **)(&src->field_0x8 + lVar1 + lVar2))
+                (&src->field_0x8 + lVar1 + lVar4,0);
       lVar4 = lVar4 + 0x40;
       lVar2 = lVar2 + 0x40;
       uVar3 = uVar3 - 1;
@@ -1968,8 +1967,8 @@ bdArray<bdClansGroupIdentifier>::destruct
 
 void __thiscall
 bdArray<bdClansRemovedMembershipProposal>::destruct
-          (bdArray<bdClansRemovedMembershipProposal> *this,bdClansRemovedMembershipProposal *param_1
-          ,uint param_2)
+          (bdArray<bdClansRemovedMembershipProposal> *this,bdClansRemovedMembershipProposal *src,
+          uint n)
 
 {
   longlong lVar1;
@@ -1977,14 +1976,14 @@ bdArray<bdClansRemovedMembershipProposal>::destruct
   ulonglong uVar3;
   longlong lVar4;
   
-  if (param_2 != 0) {
+  if (n != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)n;
     lVar4 = lVar2;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(&param_1->field_0x8 + lVar2) + 4);
-      (*(code *)**(undefined8 **)(&param_1->field_0x8 + lVar1 + lVar2))
-                (&param_1->field_0x8 + lVar1 + lVar4,0);
+      lVar1 = (longlong)*(int *)(*(longlong *)(&src->field_0x8 + lVar2) + 4);
+      (*(code *)**(undefined8 **)(&src->field_0x8 + lVar1 + lVar2))
+                (&src->field_0x8 + lVar1 + lVar4,0);
       lVar4 = lVar4 + 0x110;
       lVar2 = lVar2 + 0x110;
       uVar3 = uVar3 - 1;
@@ -1998,8 +1997,7 @@ bdArray<bdClansRemovedMembershipProposal>::destruct
 
 void __thiscall
 bdArray<bdClansUserMembershipProposal>::destruct
-          (bdArray<bdClansUserMembershipProposal> *this,bdClansUserMembershipProposal *param_1,
-          uint param_2)
+          (bdArray<bdClansUserMembershipProposal> *this,bdClansUserMembershipProposal *src,uint n)
 
 {
   longlong lVar1;
@@ -2007,14 +2005,14 @@ bdArray<bdClansUserMembershipProposal>::destruct
   ulonglong uVar3;
   longlong lVar4;
   
-  if (param_2 != 0) {
+  if (n != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)n;
     lVar4 = lVar2;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(&param_1->field_0x8 + lVar2) + 4);
-      (*(code *)**(undefined8 **)(&param_1->field_0x8 + lVar1 + lVar2))
-                (&param_1->field_0x8 + lVar1 + lVar4,0);
+      lVar1 = (longlong)*(int *)(*(longlong *)(&src->field_0x8 + lVar2) + 4);
+      (*(code *)**(undefined8 **)(&src->field_0x8 + lVar1 + lVar2))
+                (&src->field_0x8 + lVar1 + lVar4,0);
       lVar4 = lVar4 + 0x4c8;
       lVar2 = lVar2 + 0x4c8;
       uVar3 = uVar3 - 1;
@@ -2027,8 +2025,7 @@ bdArray<bdClansUserMembershipProposal>::destruct
 // 140C38870  destruct  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:498)
 
 void __thiscall
-bdArray<bdUserAccountID>::destruct
-          (bdArray<bdUserAccountID> *this,bdUserAccountID *param_1,uint param_2)
+bdArray<bdUserAccountID>::destruct(bdArray<bdUserAccountID> *this,bdUserAccountID *src,uint n)
 
 {
   longlong lVar1;
@@ -2036,14 +2033,14 @@ bdArray<bdUserAccountID>::destruct
   ulonglong uVar3;
   longlong lVar4;
   
-  if (param_2 != 0) {
+  if (n != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)n;
     lVar4 = lVar2;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(param_1->m_accountType + lVar2 + -0x18) + 4);
-      (*(code *)**(undefined8 **)(param_1->m_accountType + lVar1 + lVar2 + -0x18))
-                (param_1->m_accountType + lVar1 + lVar4 + -0x18,0);
+      lVar1 = (longlong)*(int *)(*(longlong *)(src->m_accountType + lVar2 + -0x18) + 4);
+      (*(code *)**(undefined8 **)(src->m_accountType + lVar1 + lVar2 + -0x18))
+                (src->m_accountType + lVar1 + lVar4 + -0x18,0);
       lVar4 = lVar4 + 0x48;
       lVar2 = lVar2 + 0x48;
       uVar3 = uVar3 - 1;
@@ -2055,20 +2052,20 @@ bdArray<bdUserAccountID>::destruct
 
 // 140C3ECF0  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<bdString,bdService_*,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl bdHashMap<bdString,bdService_*,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -2079,7 +2076,7 @@ uint __cdecl bdHashMap<bdString,bdService_*,bdHashingClass>::getNextCapacity(uin
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdTeams * __thiscall DWLobbyService::getTeams(DWLobbyService *this,char *param_1)
+bdTeams * __thiscall DWLobbyService::getTeams(DWLobbyService *this,char *context)
 
 {
   char cVar1;
@@ -2100,7 +2097,7 @@ bdTeams * __thiscall DWLobbyService::getTeams(DWLobbyService *this,char *param_1
           pbVar2 = DWLogin::getResult((local_res18.m_lobbyService)->m_loginService);
           this_00 = bdLoginResult::getLobbyService(pbVar2);
         }
-        this_00 = (bdLobbyService *)bdLobbyService::getTeams(this_00,param_1);
+        this_00 = (bdLobbyService *)bdLobbyService::getTeams(this_00,context);
       }
     }
   }
@@ -2147,44 +2144,44 @@ bdCrossPlatformFriends * __thiscall DWLobbyService::getFriends(DWLobbyService *t
 
 void __thiscall
 bdHashMap<bdString,bdService_*,bdHashingClass>::resize
-          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,uint param_1)
+          (bdHashMap<bdString,bdService_*,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdString::~bdString(&pNVar4->m_key);
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_key);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -2226,7 +2223,7 @@ bdCrossPlatformUserLists * __thiscall DWLobbyService::getUserLists(DWLobbyServic
 
 // 140C34600  __abi_winrt_ptrto_string_dtor  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:552)
 
-void __cdecl __abi_winrt_ptrto_string_dtor(String *param_1)
+void __cdecl __abi_winrt_ptrto_string_dtor(String *__objArg)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001438b409a. Too many branches */
@@ -2240,7 +2237,7 @@ void __cdecl __abi_winrt_ptrto_string_dtor(String *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdStorage * __thiscall DWLobbyService::getStorage(DWLobbyService *this,char *param_1)
+bdStorage * __thiscall DWLobbyService::getStorage(DWLobbyService *this,char *context)
 
 {
   char cVar1;
@@ -2261,7 +2258,7 @@ bdStorage * __thiscall DWLobbyService::getStorage(DWLobbyService *this,char *par
           pbVar2 = DWLogin::getResult((local_res18.m_lobbyService)->m_loginService);
           this_00 = bdLoginResult::getLobbyService(pbVar2);
         }
-        this_00 = (bdLobbyService *)bdLobbyService::getStorage(this_00,param_1);
+        this_00 = (bdLobbyService *)bdLobbyService::getStorage(this_00,context);
       }
     }
   }
@@ -2365,7 +2362,7 @@ bdRedeemableCodeService * __thiscall DWLobbyService::getRedeemableCodeService(DW
   bdLoginResult *pbVar2;
   bdLobbyService *pbVar3;
   bdLobbyService *this_00;
-  char *pcVar4;
+  char *context;
   DWLogin *this_01;
   DWLobbyServiceHandle local_res10;
   
@@ -2391,8 +2388,8 @@ bdRedeemableCodeService * __thiscall DWLobbyService::getRedeemableCodeService(DW
           this_00 = bdLoginResult::getLobbyService(pbVar2);
         }
         bdLobbyService::getAuthInfo(this_00);
-        pcVar4 = va("%u");
-        this_00 = (bdLobbyService *)bdLobbyService::getRedeemableCodeService(pbVar3,pcVar4);
+        context = ::va("%u");
+        this_00 = (bdLobbyService *)bdLobbyService::getRedeemableCodeService(pbVar3,context);
       }
     }
   }
@@ -2405,7 +2402,7 @@ bdRedeemableCodeService * __thiscall DWLobbyService::getRedeemableCodeService(DW
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMail * __thiscall DWLobbyService::getMail(DWLobbyService *this,char *param_1)
+bdMail * __thiscall DWLobbyService::getMail(DWLobbyService *this,char *context)
 
 {
   char cVar1;
@@ -2426,7 +2423,7 @@ bdMail * __thiscall DWLobbyService::getMail(DWLobbyService *this,char *param_1)
           pbVar2 = DWLogin::getResult((local_res18.m_lobbyService)->m_loginService);
           this_00 = bdLoginResult::getLobbyService(pbVar2);
         }
-        this_00 = (bdLobbyService *)bdLobbyService::getMail(this_00,param_1);
+        this_00 = (bdLobbyService *)bdLobbyService::getMail(this_00,context);
       }
     }
   }
@@ -2996,7 +2993,7 @@ bdMarketplace * __thiscall DWLobbyService::getMarketplace(DWLobbyService *this)
   bdLoginResult *pbVar2;
   bdLobbyService *pbVar3;
   bdLobbyService *this_00;
-  char *pcVar4;
+  char *context;
   DWLogin *this_01;
   DWLobbyServiceHandle local_res10;
   
@@ -3022,8 +3019,8 @@ bdMarketplace * __thiscall DWLobbyService::getMarketplace(DWLobbyService *this)
           this_00 = bdLoginResult::getLobbyService(pbVar2);
         }
         bdLobbyService::getAuthInfo(this_00);
-        pcVar4 = va("%u");
-        this_00 = (bdLobbyService *)bdLobbyService::getMarketplace(pbVar3,pcVar4);
+        context = ::va("%u");
+        this_00 = (bdLobbyService *)bdLobbyService::getMarketplace(pbVar3,context);
       }
     }
   }
@@ -3077,7 +3074,7 @@ bdReward * __thiscall DWLobbyService::getRewards(DWLobbyService *this)
   bdLoginResult *pbVar2;
   bdLobbyService *pbVar3;
   bdLobbyService *this_00;
-  char *pcVar4;
+  char *context;
   DWLogin *this_01;
   DWLobbyServiceHandle local_res10;
   
@@ -3103,8 +3100,8 @@ bdReward * __thiscall DWLobbyService::getRewards(DWLobbyService *this)
           this_00 = bdLoginResult::getLobbyService(pbVar2);
         }
         bdLobbyService::getAuthInfo(this_00);
-        pcVar4 = va("%u");
-        this_00 = (bdLobbyService *)bdLobbyService::getRewards(pbVar3,pcVar4);
+        context = ::va("%u");
+        this_00 = (bdLobbyService *)bdLobbyService::getRewards(pbVar3,context);
       }
     }
   }
@@ -3229,7 +3226,7 @@ DWLobbyService::getAchievementsEngineClientService(DWLobbyService *this)
   bdLobbyService *pbVar3;
   bdAchievementClient *this_00;
   bdAchievementClient *this_01;
-  char *pcVar4;
+  char *context;
   DWLogin *this_02;
   DWLobbyServiceHandle local_res10;
   
@@ -3255,9 +3252,9 @@ DWLobbyService::getAchievementsEngineClientService(DWLobbyService *this)
           this_01 = (bdAchievementClient *)bdLoginResult::getLobbyService(pbVar2);
         }
         bdLobbyService::getAuthInfo((bdLobbyService *)this_01);
-        pcVar4 = va("%u");
+        context = ::va("%u");
         this_01 = bdLobbyService::getAchievementsEngineClientService
-                            ((bdLobbyService *)this_00,pcVar4);
+                            ((bdLobbyService *)this_00,context);
       }
     }
   }
@@ -3338,10 +3335,10 @@ bdCrossPlatformIdentity * __thiscall DWLobbyService::getCrossPlatformIdentity(DW
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWMatchMaking::init(DWMatchMaking *this,DWWrappers *param_1)
+bool __thiscall DWMatchMaking::init(DWMatchMaking *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -3351,19 +3348,20 @@ bool __thiscall DWMatchMaking::init(DWMatchMaking *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMatchMaking::createSession(DWMatchMaking *this,bdMatchMakingInfo *param_1,bdSessionID *param_2)
+DWMatchMaking::createSession
+          (DWMatchMaking *this,bdMatchMakingInfo *sessionParams,bdSessionID *sessionID)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdMatchMakingInfo *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)sessionParams = 0;
+  local_res10 = sessionParams;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getMatchMaking
@@ -3371,9 +3369,10 @@ DWMatchMaking::createSession(DWMatchMaking *this,bdMatchMakingInfo *param_1,bdSe
     if (pbVar4 != (bdMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getMatchMaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-      bVar5 = bdMatchMaking::createSession(pbVar4,(bdMatchMakingInfo *)&local_res8,param_2);
+      other = bdMatchMaking::createSession(pbVar4,(bdMatchMakingInfo *)&local_res8,sessionID);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)sessionParams,(bdReference<bdRemoteTask> *)other.m_ptr
+                );
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3386,7 +3385,7 @@ DWMatchMaking::createSession(DWMatchMaking *this,bdMatchMakingInfo *param_1,bdSe
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)sessionParams;
 }
 
 
@@ -3395,19 +3394,20 @@ DWMatchMaking::createSession(DWMatchMaking *this,bdMatchMakingInfo *param_1,bdSe
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMatchMaking::updateSession(DWMatchMaking *this,bdSessionID *param_1,bdMatchMakingInfo *param_2)
+DWMatchMaking::updateSession
+          (DWMatchMaking *this,bdSessionID *sessionID,bdMatchMakingInfo *sessionInfo)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdSessionID *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)sessionID = 0;
+  local_res10 = sessionID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getMatchMaking
@@ -3415,9 +3415,9 @@ DWMatchMaking::updateSession(DWMatchMaking *this,bdSessionID *param_1,bdMatchMak
     if (pbVar4 != (bdMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getMatchMaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-      bVar5 = bdMatchMaking::updateSession(pbVar4,(bdSessionID *)&local_res8,param_2);
+      other = bdMatchMaking::updateSession(pbVar4,(bdSessionID *)&local_res8,sessionInfo);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)sessionID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3430,7 +3430,7 @@ DWMatchMaking::updateSession(DWMatchMaking *this,bdSessionID *param_1,bdMatchMak
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)sessionID;
 }
 
 
@@ -3439,19 +3439,19 @@ DWMatchMaking::updateSession(DWMatchMaking *this,bdSessionID *param_1,bdMatchMak
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMatchMaking::deleteSession(DWMatchMaking *this,bdSessionID *param_1)
+DWMatchMaking::deleteSession(DWMatchMaking *this,bdSessionID *sessionID)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdSessionID *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)sessionID = 0;
+  local_res10 = sessionID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getMatchMaking
@@ -3459,9 +3459,9 @@ DWMatchMaking::deleteSession(DWMatchMaking *this,bdSessionID *param_1)
     if (pbVar4 != (bdMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getMatchMaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-      bVar5 = bdMatchMaking::deleteSession(pbVar4,(bdSessionID *)&local_res8);
+      other = bdMatchMaking::deleteSession(pbVar4,(bdSessionID *)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)sessionID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3474,7 +3474,7 @@ DWMatchMaking::deleteSession(DWMatchMaking *this,bdSessionID *param_1)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)sessionID;
 }
 
 
@@ -3484,19 +3484,19 @@ DWMatchMaking::deleteSession(DWMatchMaking *this,bdSessionID *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWMatchMaking::findSessionFromID
-          (DWMatchMaking *this,bdSessionID *param_1,bdMatchMakingInfo *param_2)
+          (DWMatchMaking *this,bdSessionID *sessionID,bdMatchMakingInfo *sessionInfo)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdSessionID *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)sessionID = 0;
+  local_res10 = sessionID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getMatchMaking
@@ -3504,9 +3504,9 @@ DWMatchMaking::findSessionFromID
     if (pbVar4 != (bdMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getMatchMaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-      bVar5 = bdMatchMaking::findSessionFromID(pbVar4,(bdSessionID *)&local_res8,param_2);
+      other = bdMatchMaking::findSessionFromID(pbVar4,(bdSessionID *)&local_res8,sessionInfo);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)sessionID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3519,7 +3519,7 @@ DWMatchMaking::findSessionFromID
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)sessionID;
 }
 
 
@@ -3529,22 +3529,22 @@ DWMatchMaking::findSessionFromID
 
 bdReference<bdRemoteTask> __thiscall
 DWMatchMaking::findSessions
-          (DWMatchMaking *this,uint param_1,uint param_2,uint param_3,bdSessionParams *param_4,
-          bdMatchMakingInfo *param_5)
+          (DWMatchMaking *this,uint queryID,uint startIndex,uint maxNumResults,
+          bdSessionParams *sessionParams,bdMatchMakingInfo *results)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   undefined4 in_stack_ffffffffffffffbc;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,queryID);
   this_00->_padding_ = 0;
   local_res10 = this_00;
   cVar3 = (*(code *)**(undefined8 **)this)();
@@ -3554,12 +3554,12 @@ DWMatchMaking::findSessions
     if (pbVar4 != (bdMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getMatchMaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-      bVar5 = bdMatchMaking::findSessions
-                        (pbVar4,(uint)&local_res8,param_2,param_3,
-                         (bdSessionParams *)CONCAT44(in_stack_ffffffffffffffbc,param_4._0_4_),
-                         param_5);
+      other = bdMatchMaking::findSessions
+                        (pbVar4,(uint)&local_res8,startIndex,maxNumResults,
+                         (bdSessionParams *)CONCAT44(in_stack_ffffffffffffffbc,sessionParams._0_4_),
+                         results);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3582,22 +3582,22 @@ DWMatchMaking::findSessions
 
 bdReference<bdRemoteTask> __thiscall
 DWMatchMaking::findSessionsTwoPass
-          (DWMatchMaking *this,uint param_1,uint param_2,uint param_3,bdSessionParams *param_4,
-          bdMatchMakingInfo *param_5)
+          (DWMatchMaking *this,uint primaryQueryID,uint secondaryQueryID,uint maxNumResults,
+          bdSessionParams *sessionParams,bdMatchMakingInfo *results)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   undefined4 in_stack_ffffffffffffffbc;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,primaryQueryID);
   this_00->_padding_ = 0;
   local_res10 = this_00;
   cVar3 = (*(code *)**(undefined8 **)this)();
@@ -3607,12 +3607,12 @@ DWMatchMaking::findSessionsTwoPass
     if (pbVar4 != (bdMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getMatchMaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-      bVar5 = bdMatchMaking::findSessionsTwoPass
-                        (pbVar4,(uint)&local_res8,param_2,param_3,
-                         (bdSessionParams *)CONCAT44(in_stack_ffffffffffffffbc,param_4._0_4_),
-                         param_5);
+      other = bdMatchMaking::findSessionsTwoPass
+                        (pbVar4,(uint)&local_res8,secondaryQueryID,maxNumResults,
+                         (bdSessionParams *)CONCAT44(in_stack_ffffffffffffffbc,sessionParams._0_4_),
+                         results);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3635,21 +3635,21 @@ DWMatchMaking::findSessionsTwoPass
 
 bdReference<bdRemoteTask> __thiscall
 DWMatchMaking::getPerformanceValues
-          (DWMatchMaking *this,ulong64 *param_1,uint param_2,uint param_3,
-          bdStoredPerformanceValue *param_4)
+          (DWMatchMaking *this,ulong64 *entityIDs,uint numEntityIDs,uint gameType,
+          bdStoredPerformanceValue *results)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdPerformance *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 *local_res10;
   undefined4 in_stack_ffffffffffffffcc;
   
-  *param_1 = 0;
-  local_res10 = param_1;
+  *entityIDs = 0;
+  local_res10 = entityIDs;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getPerformance
@@ -3657,12 +3657,12 @@ DWMatchMaking::getPerformanceValues
     if (pbVar4 != (bdPerformance *)0x0) {
       pbVar4 = DWLobbyService::getPerformance
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdPerformance::getPerformanceValues
-                        (pbVar4,(ulong64 *)&local_res8,param_2,param_3,
+      other = bdPerformance::getPerformanceValues
+                        (pbVar4,(ulong64 *)&local_res8,numEntityIDs,gameType,
                          (bdStoredPerformanceValue *)
-                         CONCAT44(in_stack_ffffffffffffffcc,param_4._0_4_));
+                         CONCAT44(in_stack_ffffffffffffffcc,results._0_4_));
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)entityIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3675,7 +3675,7 @@ DWMatchMaking::getPerformanceValues
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityIDs;
 }
 
 
@@ -3685,20 +3685,20 @@ DWMatchMaking::getPerformanceValues
 
 bdReference<bdRemoteTask> __thiscall
 DWMatchMaking::submitPerformance
-          (DWMatchMaking *this,uint param_1,bdPerformanceValue *param_2,uint param_3)
+          (DWMatchMaking *this,uint gameType,bdPerformanceValue *performanceValues,uint numValues)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdPerformance *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,gameType);
   this_00->_padding_ = 0;
   local_res10 = this_00;
   cVar3 = (*(code *)**(undefined8 **)this)();
@@ -3708,11 +3708,12 @@ DWMatchMaking::submitPerformance
     if (pbVar4 != (bdPerformance *)0x0) {
       pbVar4 = DWLobbyService::getPerformance
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdPerformance::submitPerformance
+      other = bdPerformance::submitPerformance
                         (pbVar4,(uint)&local_res8,
-                         (bdPerformanceValue *)((ulonglong)param_2 & 0xffffffff),param_3);
+                         (bdPerformanceValue *)((ulonglong)performanceValues & 0xffffffff),numValues
+                        );
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3733,10 +3734,10 @@ DWMatchMaking::submitPerformance
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWMarketingComms::init(DWMarketingComms *this,DWWrappers *param_1)
+bool __thiscall DWMarketingComms::init(DWMarketingComms *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -3747,26 +3748,27 @@ bool __thiscall DWMarketingComms::init(DWMarketingComms *this,DWWrappers *param_
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketingComms::getCommMessages
-          (DWMarketingComms *this,char *param_1,bdCommsLocationMessages *param_2,uint param_3)
+          (DWMarketingComms *this,char *locale,bdCommsLocationMessages *locationMessages,
+          uint locationMessagesCount)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMarketingComms *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  locale[0] = '\0';
+  locale[1] = '\0';
+  locale[2] = '\0';
+  locale[3] = '\0';
+  locale[4] = '\0';
+  locale[5] = '\0';
+  locale[6] = '\0';
+  locale[7] = '\0';
+  local_res10 = locale;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getMarketingComms
@@ -3774,9 +3776,10 @@ DWMarketingComms::getCommMessages
     if (pbVar4 != (bdMarketingComms *)0x0) {
       pbVar4 = DWLobbyService::getMarketingComms
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMarketingComms::getMessages(pbVar4,(char *)&local_res8,param_2,param_3);
+      other = bdMarketingComms::getMessages
+                        (pbVar4,(char *)&local_res8,locationMessages,locationMessagesCount);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)locale,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3789,7 +3792,7 @@ DWMarketingComms::getCommMessages
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)locale;
 }
 
 
@@ -3799,20 +3802,20 @@ DWMarketingComms::getCommMessages
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketingComms::getCommMessages
-          (DWMarketingComms *this,bdCommsGetMessagesRequest *param_1,
-          bdCommsGetMessagesResponse *param_2)
+          (DWMarketingComms *this,bdCommsGetMessagesRequest *request,
+          bdCommsGetMessagesResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMarketingComms *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdCommsGetMessagesRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)request = 0;
+  local_res10 = request;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getMarketingComms
@@ -3820,10 +3823,10 @@ DWMarketingComms::getCommMessages
     if (pbVar4 != (bdMarketingComms *)0x0) {
       pbVar4 = DWLobbyService::getMarketingComms
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMarketingComms::getMessages(pbVar4,(bdCommsGetMessagesRequest *)&local_res8,param_2)
-      ;
+      other = bdMarketingComms::getMessages
+                        (pbVar4,(bdCommsGetMessagesRequest *)&local_res8,response);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3836,7 +3839,7 @@ DWMarketingComms::getCommMessages
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -3846,20 +3849,20 @@ DWMarketingComms::getCommMessages
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketingComms::markMessagesRead
-          (DWMarketingComms *this,bdCommsReportMessagesViewedRequest *param_1,
-          bdCommsReportMessagesViewedResponse *param_2)
+          (DWMarketingComms *this,bdCommsReportMessagesViewedRequest *request,
+          bdCommsReportMessagesViewedResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMarketingComms *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdCommsReportMessagesViewedRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)request = 0;
+  local_res10 = request;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getMarketingComms
@@ -3867,10 +3870,10 @@ DWMarketingComms::markMessagesRead
     if (pbVar4 != (bdMarketingComms *)0x0) {
       pbVar4 = DWLobbyService::getMarketingComms
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMarketingComms::reportMessagesViewed
-                        (pbVar4,(bdCommsReportMessagesViewedRequest *)&local_res8,param_2);
+      other = bdMarketingComms::reportMessagesViewed
+                        (pbVar4,(bdCommsReportMessagesViewedRequest *)&local_res8,response);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3883,7 +3886,7 @@ DWMarketingComms::markMessagesRead
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -3892,19 +3895,20 @@ DWMarketingComms::markMessagesRead
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMarketingComms::markMessagesRead(DWMarketingComms *this,bdMarketingMessage *param_1,uint param_2)
+DWMarketingComms::markMessagesRead
+          (DWMarketingComms *this,bdMarketingMessage *messages,uint locationMessagesCount)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMarketingComms *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdMarketingMessage *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)messages = 0;
+  local_res10 = messages;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getMarketingComms
@@ -3912,10 +3916,10 @@ DWMarketingComms::markMessagesRead(DWMarketingComms *this,bdMarketingMessage *pa
     if (pbVar4 != (bdMarketingComms *)0x0) {
       pbVar4 = DWLobbyService::getMarketingComms
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMarketingComms::reportFullMessagesViewed
-                        (pbVar4,(bdMarketingMessage *)&local_res8,param_2);
+      other = bdMarketingComms::reportFullMessagesViewed
+                        (pbVar4,(bdMarketingMessage *)&local_res8,locationMessagesCount);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)messages,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3928,7 +3932,7 @@ DWMarketingComms::markMessagesRead(DWMarketingComms *this,bdMarketingMessage *pa
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)messages;
 }
 
 
@@ -3936,10 +3940,10 @@ DWMarketingComms::markMessagesRead(DWMarketingComms *this,bdMarketingMessage *pa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWMatchScheduler::init(DWMatchScheduler *this,DWWrappers *param_1)
+bool __thiscall DWMatchScheduler::init(DWMatchScheduler *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -3950,19 +3954,19 @@ bool __thiscall DWMatchScheduler::init(DWMatchScheduler *this,DWWrappers *param_
 
 bdReference<bdRemoteTask> __thiscall
 DWMatchScheduler::listScheduledMatches
-          (DWMatchScheduler *this,bdScheduledMatchInfo *param_1,uint param_2)
+          (DWMatchScheduler *this,bdScheduledMatchInfo *scheduledMatches,uint numMatches)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMatchScheduler *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdScheduledMatchInfo *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)scheduledMatches = 0;
+  local_res10 = scheduledMatches;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMatchScheduler
@@ -3970,10 +3974,11 @@ DWMatchScheduler::listScheduledMatches
     if (pbVar4 != (bdMatchScheduler *)0x0) {
       pbVar4 = DWLobbyService::getMatchScheduler
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMatchScheduler::listScheduledMatches
-                        (pbVar4,(bdScheduledMatchInfo *)&local_res8,param_2);
+      other = bdMatchScheduler::listScheduledMatches
+                        (pbVar4,(bdScheduledMatchInfo *)&local_res8,numMatches);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)scheduledMatches,
+                 (bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3986,7 +3991,7 @@ DWMatchScheduler::listScheduledMatches
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)scheduledMatches;
 }
 
 
@@ -3996,20 +4001,20 @@ DWMatchScheduler::listScheduledMatches
 
 bdReference<bdRemoteTask> __thiscall
 DWMatchScheduler::getScheduledMatch
-          (DWMatchScheduler *this,uint param_1,bdScheduledMatchInfo *param_2)
+          (DWMatchScheduler *this,uint matchID,bdScheduledMatchInfo *scheduledMatch)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMatchScheduler *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,matchID);
   this_00->_padding_ = 0;
   local_res10 = this_00;
   cVar3 = (*(code *)**(undefined8 **)this)();
@@ -4019,11 +4024,11 @@ DWMatchScheduler::getScheduledMatch
     if (pbVar4 != (bdMatchScheduler *)0x0) {
       pbVar4 = DWLobbyService::getMatchScheduler
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMatchScheduler::getScheduledMatch
+      other = bdMatchScheduler::getScheduledMatch
                         (pbVar4,(ulong64)&local_res8,
-                         (bdScheduledMatchInfo *)((ulonglong)param_2 & 0xffffffff));
+                         (bdScheduledMatchInfo *)((ulonglong)scheduledMatch & 0xffffffff));
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4046,20 +4051,20 @@ DWMatchScheduler::getScheduledMatch
 
 bdReference<bdRemoteTask> __thiscall
 DWMatchScheduler::recordScheduledMatchEvent
-          (DWMatchScheduler *this,uint param_1,uchar *param_2,uint param_3)
+          (DWMatchScheduler *this,uint matchID,uchar *eventData,uint eventDataSize)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMatchScheduler *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,matchID);
   this_00->_padding_ = 0;
   local_res10 = this_00;
   cVar3 = (*(code *)**(undefined8 **)this)();
@@ -4069,11 +4074,11 @@ DWMatchScheduler::recordScheduledMatchEvent
     if (pbVar4 != (bdMatchScheduler *)0x0) {
       pbVar4 = DWLobbyService::getMatchScheduler
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMatchScheduler::recordScheduledMatchEvent
-                        (pbVar4,(ulong64)&local_res8,(uchar *)((ulonglong)param_2 & 0xffffffff),
-                         param_3);
+      other = bdMatchScheduler::recordScheduledMatchEvent
+                        (pbVar4,(ulong64)&local_res8,(uchar *)((ulonglong)eventData & 0xffffffff),
+                         eventDataSize);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4096,19 +4101,20 @@ DWMatchScheduler::recordScheduledMatchEvent
 
 bdReference<bdRemoteTask> __thiscall
 DWMatchScheduler::listMatchEvents
-          (DWMatchScheduler *this,ulong64 param_1,bdMatchEventInfo *param_2,uint param_3)
+          (DWMatchScheduler *this,ulong64 matchID,bdMatchEventInfo *matchEventInfos,
+          uint matchEventInfosNumber)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMatchScheduler *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)matchID = 0;
+  local_res10 = matchID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMatchScheduler
@@ -4116,9 +4122,10 @@ DWMatchScheduler::listMatchEvents
     if (pbVar4 != (bdMatchScheduler *)0x0) {
       pbVar4 = DWLobbyService::getMatchScheduler
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMatchScheduler::listMatchEvents(pbVar4,(ulong64)&local_res8,param_2,param_3);
+      other = bdMatchScheduler::listMatchEvents
+                        (pbVar4,(ulong64)&local_res8,matchEventInfos,matchEventInfosNumber);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)matchID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4131,7 +4138,7 @@ DWMatchScheduler::listMatchEvents
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)matchID;
 }
 
 
@@ -4139,10 +4146,10 @@ DWMatchScheduler::listMatchEvents
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWMLG::init(DWMLG *this,DWWrappers *param_1)
+bool __thiscall DWMLG::init(DWMLG *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -4151,27 +4158,28 @@ bool __thiscall DWMLG::init(DWMLG *this,DWWrappers *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall DWMLG::isUserRegistered(DWMLG *this,bdBoolResult *param_1)
+bdReference<bdRemoteTask> __thiscall DWMLG::isUserRegistered(DWMLG *this,bdBoolResult *isRegistered)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMLG *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdBoolResult *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)isRegistered = 0;
+  local_res10 = isRegistered;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMLG((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
     if (pbVar4 != (bdMLG *)0x0) {
       pbVar4 = DWLobbyService::getMLG((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMLG::isUserRegistered(pbVar4,(bdBoolResult *)&local_res8);
+      other = bdMLG::isUserRegistered(pbVar4,(bdBoolResult *)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)isRegistered,(bdReference<bdRemoteTask> *)other.m_ptr)
+      ;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4184,7 +4192,7 @@ bdReference<bdRemoteTask> __thiscall DWMLG::isUserRegistered(DWMLG *this,bdBoolR
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)isRegistered;
 }
 
 
@@ -4192,10 +4200,10 @@ bdReference<bdRemoteTask> __thiscall DWMLG::isUserRegistered(DWMLG *this,bdBoolR
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWMessaging::init(DWMessaging *this,DWWrappers *param_1)
+bool __thiscall DWMessaging::init(DWMessaging *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -4206,26 +4214,27 @@ bool __thiscall DWMessaging::init(DWMessaging *this,DWWrappers *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWMessaging::sendToChannel
-          (DWMessaging *this,char *param_1,ulong64 param_2,void *param_3,uint param_4,uint param_5)
+          (DWMessaging *this,char *category,ulong64 channelID,void *message,uint messageSize,
+          uint messageType)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  category[0] = '\0';
+  category[1] = '\0';
+  category[2] = '\0';
+  category[3] = '\0';
+  category[4] = '\0';
+  category[5] = '\0';
+  category[6] = '\0';
+  category[7] = '\0';
+  local_res10 = category;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4233,10 +4242,10 @@ DWMessaging::sendToChannel
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::sendToChannel(pbVar4,(char *)&local_res8,param_2,param_3,param_4,param_5)
-      ;
+      other = bdMessaging::sendToChannel
+                        (pbVar4,(char *)&local_res8,channelID,message,messageSize,messageType);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)category,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4249,7 +4258,7 @@ DWMessaging::sendToChannel
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -4259,27 +4268,27 @@ DWMessaging::sendToChannel
 
 bdReference<bdRemoteTask> __thiscall
 DWMessaging::whisperToChannelMember
-          (DWMessaging *this,char *param_1,ulong64 param_2,ulong64 param_3,void *param_4,
-          uint param_5,uint param_6)
+          (DWMessaging *this,char *category,ulong64 channelID,ulong64 userID,void *message,
+          uint messageSize,uint messageType)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  category[0] = '\0';
+  category[1] = '\0';
+  category[2] = '\0';
+  category[3] = '\0';
+  category[4] = '\0';
+  category[5] = '\0';
+  category[6] = '\0';
+  category[7] = '\0';
+  local_res10 = category;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4287,10 +4296,11 @@ DWMessaging::whisperToChannelMember
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::whisperToChannelMember
-                        (pbVar4,(char *)&local_res8,param_2,param_3,param_4,param_5,param_6);
+      other = bdMessaging::whisperToChannelMember
+                        (pbVar4,(char *)&local_res8,channelID,userID,message,messageSize,messageType
+                        );
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)category,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4303,7 +4313,7 @@ DWMessaging::whisperToChannelMember
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -4313,27 +4323,27 @@ DWMessaging::whisperToChannelMember
 
 bdReference<bdRemoteTask> __thiscall
 DWMessaging::createChatChannel
-          (DWMessaging *this,char *param_1,bdChannelCreateChannelResponse *param_2)
+          (DWMessaging *this,char *category,bdChannelCreateChannelResponse *createChannelResponse)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   char *in_R9;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  category[0] = '\0';
+  category[1] = '\0';
+  category[2] = '\0';
+  category[3] = '\0';
+  category[4] = '\0';
+  category[5] = '\0';
+  category[6] = '\0';
+  category[7] = '\0';
+  local_res10 = category;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4341,11 +4351,11 @@ DWMessaging::createChatChannel
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::createOrSubscribeToChannel
-                        (pbVar4,(bdChannelCreateChannelResponse *)&local_res8,in_R9,(ulong64)param_2
-                         ,0);
+      other = bdMessaging::createOrSubscribeToChannel
+                        (pbVar4,(bdChannelCreateChannelResponse *)&local_res8,in_R9,
+                         (ulong64)createChannelResponse,0);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)category,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4358,7 +4368,7 @@ DWMessaging::createChatChannel
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -4368,27 +4378,28 @@ DWMessaging::createChatChannel
 
 bdReference<bdRemoteTask> __thiscall
 DWMessaging::createChatChannelWithID
-          (DWMessaging *this,char *param_1,ulong64 param_2,bdChannelCreateChannelResponse *param_3)
+          (DWMessaging *this,char *category,ulong64 channelID,
+          bdChannelCreateChannelResponse *createChannelResponse)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   char *in_stack_00000028;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  category[0] = '\0';
+  category[1] = '\0';
+  category[2] = '\0';
+  category[3] = '\0';
+  category[4] = '\0';
+  category[5] = '\0';
+  category[6] = '\0';
+  category[7] = '\0';
+  local_res10 = category;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4396,11 +4407,11 @@ DWMessaging::createChatChannelWithID
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::createOrSubscribeToChannel
+      other = bdMessaging::createOrSubscribeToChannel
                         (pbVar4,(bdChannelCreateChannelResponse *)&local_res8,in_stack_00000028,
-                         param_2,(ulong64)param_3);
+                         channelID,(ulong64)createChannelResponse);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)category,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4413,7 +4424,7 @@ DWMessaging::createChatChannelWithID
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -4422,27 +4433,27 @@ DWMessaging::createChatChannelWithID
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMessaging::subscribeToChannel(DWMessaging *this,char *param_1,ulong64 param_2)
+DWMessaging::subscribeToChannel(DWMessaging *this,char *category,ulong64 channelID)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   ulong64 in_R9;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  category[0] = '\0';
+  category[1] = '\0';
+  category[2] = '\0';
+  category[3] = '\0';
+  category[4] = '\0';
+  category[5] = '\0';
+  category[6] = '\0';
+  category[7] = '\0';
+  local_res10 = category;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4450,9 +4461,9 @@ DWMessaging::subscribeToChannel(DWMessaging *this,char *param_1,ulong64 param_2)
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::subscribeToChannel(pbVar4,(char *)&local_res8,param_2,in_R9);
+      other = bdMessaging::subscribeToChannel(pbVar4,(char *)&local_res8,channelID,in_R9);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)category,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4465,7 +4476,7 @@ DWMessaging::subscribeToChannel(DWMessaging *this,char *param_1,ulong64 param_2)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -4474,26 +4485,26 @@ DWMessaging::subscribeToChannel(DWMessaging *this,char *param_1,ulong64 param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMessaging::unsubscribeFromChannel(DWMessaging *this,char *param_1,ulong64 param_2)
+DWMessaging::unsubscribeFromChannel(DWMessaging *this,char *category,ulong64 channelID)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  category[0] = '\0';
+  category[1] = '\0';
+  category[2] = '\0';
+  category[3] = '\0';
+  category[4] = '\0';
+  category[5] = '\0';
+  category[6] = '\0';
+  category[7] = '\0';
+  local_res10 = category;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4501,9 +4512,9 @@ DWMessaging::unsubscribeFromChannel(DWMessaging *this,char *param_1,ulong64 para
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::unsubscribeFromChannel(pbVar4,(char *)&local_res8,param_2);
+      other = bdMessaging::unsubscribeFromChannel(pbVar4,(char *)&local_res8,channelID);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)category,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4516,7 +4527,7 @@ DWMessaging::unsubscribeFromChannel(DWMessaging *this,char *param_1,ulong64 para
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -4526,27 +4537,27 @@ DWMessaging::unsubscribeFromChannel(DWMessaging *this,char *param_1,ulong64 para
 
 bdReference<bdRemoteTask> __thiscall
 DWMessaging::kickFromChannel
-          (DWMessaging *this,char *param_1,ulong64 param_2,ulong64 param_3,uint param_4,bool param_5
-          )
+          (DWMessaging *this,char *category,ulong64 channelID,ulong64 userId,uint kickReason,
+          bool alsoBan)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  category[0] = '\0';
+  category[1] = '\0';
+  category[2] = '\0';
+  category[3] = '\0';
+  category[4] = '\0';
+  category[5] = '\0';
+  category[6] = '\0';
+  category[7] = '\0';
+  local_res10 = category;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4554,10 +4565,10 @@ DWMessaging::kickFromChannel
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::kickFromChannel
-                        (pbVar4,(char *)&local_res8,param_2,param_3,param_4,param_5);
+      other = bdMessaging::kickFromChannel
+                        (pbVar4,(char *)&local_res8,channelID,userId,kickReason,alsoBan);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)category,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4570,7 +4581,7 @@ DWMessaging::kickFromChannel
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -4580,15 +4591,15 @@ DWMessaging::kickFromChannel
 
 bdReference<bdRemoteTask> __thiscall
 DWMessaging::getChannelInfo
-          (DWMessaging *this,char *param_1,ulong64 param_2,bdChannelGetChannelInfosResponse *param_3
-          )
+          (DWMessaging *this,char *category,ulong64 channelID,
+          bdChannelGetChannelInfosResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   bdChannelGetChannelInfosResponse *local_res20;
@@ -4596,29 +4607,29 @@ DWMessaging::getChannelInfo
   ulong64 local_30 [3];
   
   local_30[1] = 0xfffffffffffffffe;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
-  local_res20 = param_3;
+  category[0] = '\0';
+  category[1] = '\0';
+  category[2] = '\0';
+  category[3] = '\0';
+  category[4] = '\0';
+  category[5] = '\0';
+  category[6] = '\0';
+  category[7] = '\0';
+  local_res10 = category;
+  local_res20 = response;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
                        ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
     if (pbVar4 != (bdMessaging *)0x0) {
-      local_30[0] = param_2;
+      local_30[0] = channelID;
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::getChannelsInfo
+      other = bdMessaging::getChannelsInfo
                         (pbVar4,(bdChannelGetChannelInfosResponse *)&local_res8,in_stack_00000028,
                          (char **)0x1,local_30);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)category,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4631,7 +4642,7 @@ DWMessaging::getChannelInfo
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -4641,28 +4652,28 @@ DWMessaging::getChannelInfo
 
 bdReference<bdRemoteTask> __thiscall
 DWMessaging::getChannelMembers
-          (DWMessaging *this,char *param_1,ulong64 param_2,uint param_3,
-          bdChannelGetMembersResponse *param_4)
+          (DWMessaging *this,char *category,ulong64 channelID,uint maxNumMembers,
+          bdChannelGetMembersResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   char *in_stack_00000030;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  category[0] = '\0';
+  category[1] = '\0';
+  category[2] = '\0';
+  category[3] = '\0';
+  category[4] = '\0';
+  category[5] = '\0';
+  category[6] = '\0';
+  category[7] = '\0';
+  local_res10 = category;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4670,11 +4681,11 @@ DWMessaging::getChannelMembers
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::getChannelMembers
-                        (pbVar4,(bdChannelGetMembersResponse *)&local_res8,in_stack_00000030,param_2
-                         ,param_3);
+      other = bdMessaging::getChannelMembers
+                        (pbVar4,(bdChannelGetMembersResponse *)&local_res8,in_stack_00000030,
+                         channelID,maxNumMembers);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)category,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4687,7 +4698,7 @@ DWMessaging::getChannelMembers
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -4696,26 +4707,26 @@ DWMessaging::getChannelMembers
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMessaging::unsubscribeFromCategory(DWMessaging *this,char *param_1)
+DWMessaging::unsubscribeFromCategory(DWMessaging *this,char *category)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  category[0] = '\0';
+  category[1] = '\0';
+  category[2] = '\0';
+  category[3] = '\0';
+  category[4] = '\0';
+  category[5] = '\0';
+  category[6] = '\0';
+  category[7] = '\0';
+  local_res10 = category;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4723,9 +4734,9 @@ DWMessaging::unsubscribeFromCategory(DWMessaging *this,char *param_1)
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::unsubscribeFromCategory(pbVar4,(char *)&local_res8);
+      other = bdMessaging::unsubscribeFromCategory(pbVar4,(char *)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)category,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4738,7 +4749,7 @@ DWMessaging::unsubscribeFromCategory(DWMessaging *this,char *param_1)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -4747,19 +4758,20 @@ DWMessaging::unsubscribeFromCategory(DWMessaging *this,char *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMessaging::sendGlobalInstantMessage(DWMessaging *this,ulong64 param_1,void *param_2,uint param_3)
+DWMessaging::sendGlobalInstantMessage
+          (DWMessaging *this,ulong64 recipientUID,void *message,uint msgSize)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)recipientUID = 0;
+  local_res10 = recipientUID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4767,9 +4779,10 @@ DWMessaging::sendGlobalInstantMessage(DWMessaging *this,ulong64 param_1,void *pa
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::sendGlobalInstantMessage(pbVar4,(ulong64)&local_res8,param_2,param_3);
+      other = bdMessaging::sendGlobalInstantMessage(pbVar4,(ulong64)&local_res8,message,msgSize);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)recipientUID,(bdReference<bdRemoteTask> *)other.m_ptr)
+      ;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4782,7 +4795,7 @@ DWMessaging::sendGlobalInstantMessage(DWMessaging *this,ulong64 param_1,void *pa
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)recipientUID;
 }
 
 
@@ -4791,20 +4804,21 @@ DWMessaging::sendGlobalInstantMessage(DWMessaging *this,ulong64 param_1,void *pa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMessaging::getNotifications(DWMessaging *this,bdNotification *param_1,uint param_2,uint param_3)
+DWMessaging::getNotifications
+          (DWMessaging *this,bdNotification *notifications,uint startIndex,uint numNotifications)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdMessaging *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdNotification *local_res10;
   bool in_stack_00000028;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)notifications = 0;
+  local_res10 = notifications;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if (cVar3 != '\0') {
     pbVar4 = DWLobbyService::getMessaging
@@ -4812,10 +4826,12 @@ DWMessaging::getNotifications(DWMessaging *this,bdNotification *param_1,uint par
     if (pbVar4 != (bdMessaging *)0x0) {
       pbVar4 = DWLobbyService::getMessaging
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdMessaging::getNotifications
-                        (pbVar4,(bdNotification *)&local_res8,param_2,param_3,in_stack_00000028);
+      other = bdMessaging::getNotifications
+                        (pbVar4,(bdNotification *)&local_res8,startIndex,numNotifications,
+                         in_stack_00000028);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)notifications,(bdReference<bdRemoteTask> *)other.m_ptr
+                );
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4828,7 +4844,7 @@ DWMessaging::getNotifications(DWMessaging *this,bdNotification *param_1,uint par
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)notifications;
 }
 
 
@@ -4836,10 +4852,10 @@ DWMessaging::getNotifications(DWMessaging *this,bdNotification *param_1,uint par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWAsyncMatchMaking::init(DWAsyncMatchMaking *this,DWWrappers *param_1)
+bool __thiscall DWAsyncMatchMaking::init(DWAsyncMatchMaking *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -4849,26 +4865,26 @@ bool __thiscall DWAsyncMatchMaking::init(DWAsyncMatchMaking *this,DWWrappers *pa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::setPlayerInfo(DWAsyncMatchMaking *this,char *param_1,uint param_2)
+DWAsyncMatchMaking::setPlayerInfo(DWAsyncMatchMaking *this,char *playerInfo,uint bufferSize)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  playerInfo[0] = '\0';
+  playerInfo[1] = '\0';
+  playerInfo[2] = '\0';
+  playerInfo[3] = '\0';
+  playerInfo[4] = '\0';
+  playerInfo[5] = '\0';
+  playerInfo[6] = '\0';
+  playerInfo[7] = '\0';
+  local_res10 = playerInfo;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -4876,9 +4892,9 @@ DWAsyncMatchMaking::setPlayerInfo(DWAsyncMatchMaking *this,char *param_1,uint pa
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::setPlayerInfo(pbVar4,(char *)&local_res8,param_2);
+      other = bdAsyncMatchMaking::setPlayerInfo(pbVar4,(char *)&local_res8,bufferSize);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)playerInfo,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4891,7 +4907,7 @@ DWAsyncMatchMaking::setPlayerInfo(DWAsyncMatchMaking *this,char *param_1,uint pa
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerInfo;
 }
 
 
@@ -4900,19 +4916,19 @@ DWAsyncMatchMaking::setPlayerInfo(DWAsyncMatchMaking *this,char *param_1,uint pa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::getMatchMakingPlayerToken(DWAsyncMatchMaking *this,bdUInt64Result *param_1)
+DWAsyncMatchMaking::getMatchMakingPlayerToken(DWAsyncMatchMaking *this,bdUInt64Result *playerToken)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdUInt64Result *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)playerToken = 0;
+  local_res10 = playerToken;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -4920,9 +4936,9 @@ DWAsyncMatchMaking::getMatchMakingPlayerToken(DWAsyncMatchMaking *this,bdUInt64R
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::getMatchMakingPlayerToken(pbVar4,(bdUInt64Result *)&local_res8);
+      other = bdAsyncMatchMaking::getMatchMakingPlayerToken(pbVar4,(bdUInt64Result *)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)playerToken,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4935,7 +4951,7 @@ DWAsyncMatchMaking::getMatchMakingPlayerToken(DWAsyncMatchMaking *this,bdUInt64R
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerToken;
 }
 
 
@@ -4945,19 +4961,19 @@ DWAsyncMatchMaking::getMatchMakingPlayerToken(DWAsyncMatchMaking *this,bdUInt64R
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::qosHostsReply
-          (DWAsyncMatchMaking *this,ulong64 param_1,bdArray<bdQoSProbeInfo> *param_2)
+          (DWAsyncMatchMaking *this,ulong64 transactionID,bdArray<bdQoSProbeInfo> *qosResponse)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)transactionID = 0;
+  local_res10 = transactionID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -4965,9 +4981,10 @@ DWAsyncMatchMaking::qosHostsReply
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::qosHostsReply(pbVar4,(ulong64)&local_res8,param_2);
+      other = bdAsyncMatchMaking::qosHostsReply(pbVar4,(ulong64)&local_res8,qosResponse);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)transactionID,(bdReference<bdRemoteTask> *)other.m_ptr
+                );
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -4980,7 +4997,7 @@ DWAsyncMatchMaking::qosHostsReply
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionID;
 }
 
 
@@ -4990,19 +5007,20 @@ DWAsyncMatchMaking::qosHostsReply
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::getDataCenterPreferences
-          (DWAsyncMatchMaking *this,ulong64 *param_1,uint param_2,bdDataCenterPreferences *param_3)
+          (DWAsyncMatchMaking *this,ulong64 *userIDs,uint numUserIDs,
+          bdDataCenterPreferences *results)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 *local_res10;
   
-  *param_1 = 0;
-  local_res10 = param_1;
+  *userIDs = 0;
+  local_res10 = userIDs;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5010,11 +5028,11 @@ DWAsyncMatchMaking::getDataCenterPreferences
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::getDataCenterPreferences
-                        (pbVar4,(ulong64 *)&local_res8,param_2,
-                         (bdDataCenterPreferences *)((ulonglong)param_3 & 0xffffffff));
+      other = bdAsyncMatchMaking::getDataCenterPreferences
+                        (pbVar4,(ulong64 *)&local_res8,numUserIDs,
+                         (bdDataCenterPreferences *)((ulonglong)results & 0xffffffff));
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)userIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5027,7 +5045,7 @@ DWAsyncMatchMaking::getDataCenterPreferences
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -5037,26 +5055,26 @@ DWAsyncMatchMaking::getDataCenterPreferences
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::getPreferredServerDetails
-          (DWAsyncMatchMaking *this,char *param_1,char *param_2,bdStringResult *param_3)
+          (DWAsyncMatchMaking *this,char *buildName,char *context,bdStringResult *serverDetails)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  buildName[0] = '\0';
+  buildName[1] = '\0';
+  buildName[2] = '\0';
+  buildName[3] = '\0';
+  buildName[4] = '\0';
+  buildName[5] = '\0';
+  buildName[6] = '\0';
+  buildName[7] = '\0';
+  local_res10 = buildName;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5064,10 +5082,10 @@ DWAsyncMatchMaking::getPreferredServerDetails
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::getPreferredServerDetails
-                        (pbVar4,(char *)&local_res8,param_2,param_3);
+      other = bdAsyncMatchMaking::getPreferredServerDetails
+                        (pbVar4,(char *)&local_res8,context,serverDetails);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)buildName,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5080,7 +5098,7 @@ DWAsyncMatchMaking::getPreferredServerDetails
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)buildName;
 }
 
 
@@ -5090,19 +5108,19 @@ DWAsyncMatchMaking::getPreferredServerDetails
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::getRelayClientAuthToken
-          (DWAsyncMatchMaking *this,bdClientAuthTokenResult *param_1)
+          (DWAsyncMatchMaking *this,bdClientAuthTokenResult *clientAuthTokenResult)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdClientAuthTokenResult *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)clientAuthTokenResult = 0;
+  local_res10 = clientAuthTokenResult;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5110,10 +5128,11 @@ DWAsyncMatchMaking::getRelayClientAuthToken
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::getRelayClientAuthToken
+      other = bdAsyncMatchMaking::getRelayClientAuthToken
                         (pbVar4,(bdClientAuthTokenResult *)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)clientAuthTokenResult,
+                 (bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5126,7 +5145,7 @@ DWAsyncMatchMaking::getRelayClientAuthToken
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientAuthTokenResult;
 }
 
 
@@ -5136,26 +5155,27 @@ DWAsyncMatchMaking::getRelayClientAuthToken
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::getMatchMakingStatus
-          (DWAsyncMatchMaking *this,char *param_1,uint param_2,bdStringResult *param_3)
+          (DWAsyncMatchMaking *this,char *searchParamsList,uint paramsLength,
+          bdStringResult *matchmakingStatus)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  searchParamsList[0] = '\0';
+  searchParamsList[1] = '\0';
+  searchParamsList[2] = '\0';
+  searchParamsList[3] = '\0';
+  searchParamsList[4] = '\0';
+  searchParamsList[5] = '\0';
+  searchParamsList[6] = '\0';
+  searchParamsList[7] = '\0';
+  local_res10 = searchParamsList;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5163,11 +5183,12 @@ DWAsyncMatchMaking::getMatchMakingStatus
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::getMatchMakingStatus
-                        (pbVar4,(char *)&local_res8,param_2,
-                         (bdStringResult *)((ulonglong)param_3 & 0xffffffff));
+      other = bdAsyncMatchMaking::getMatchMakingStatus
+                        (pbVar4,(char *)&local_res8,paramsLength,
+                         (bdStringResult *)((ulonglong)matchmakingStatus & 0xffffffff));
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)searchParamsList,
+                 (bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5180,7 +5201,7 @@ DWAsyncMatchMaking::getMatchMakingStatus
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)searchParamsList;
 }
 
 
@@ -5190,20 +5211,20 @@ DWAsyncMatchMaking::getMatchMakingStatus
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::initMatchMaking
-          (DWAsyncMatchMaking *this,ulong64 *param_1,ulong64 *param_2,ulong64 param_3,
-          bdStringResult *param_4)
+          (DWAsyncMatchMaking *this,ulong64 *userIDs,ulong64 *tokens,ulong64 count,
+          bdStringResult *initMatchMakingResponse)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 *local_res10;
   
-  *param_1 = 0;
-  local_res10 = param_1;
+  *userIDs = 0;
+  local_res10 = userIDs;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5211,10 +5232,10 @@ DWAsyncMatchMaking::initMatchMaking
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::initMatchMaking
-                        (pbVar4,(ulong64 *)&local_res8,param_2,param_3,param_4);
+      other = bdAsyncMatchMaking::initMatchMaking
+                        (pbVar4,(ulong64 *)&local_res8,tokens,count,initMatchMakingResponse);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)userIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5227,7 +5248,7 @@ DWAsyncMatchMaking::initMatchMaking
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -5237,21 +5258,21 @@ DWAsyncMatchMaking::initMatchMaking
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::startMatchMaking
-          (DWAsyncMatchMaking *this,ulong64 param_1,char *param_2,uint param_3,
-          bdStringResult *param_4)
+          (DWAsyncMatchMaking *this,ulong64 mmID,char *startMatchMakingParams,uint paramsLength,
+          bdStringResult *matchMakingSearchStatus)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   undefined4 in_stack_ffffffffffffffcc;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)mmID = 0;
+  local_res10 = mmID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5259,11 +5280,12 @@ DWAsyncMatchMaking::startMatchMaking
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::startMatchMaking
-                        (pbVar4,(ulong64)&local_res8,param_2,param_3,
-                         (bdStringResult *)CONCAT44(in_stack_ffffffffffffffcc,param_4._0_4_));
+      other = bdAsyncMatchMaking::startMatchMaking
+                        (pbVar4,(ulong64)&local_res8,startMatchMakingParams,paramsLength,
+                         (bdStringResult *)
+                         CONCAT44(in_stack_ffffffffffffffcc,matchMakingSearchStatus._0_4_));
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)mmID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5276,7 +5298,7 @@ DWAsyncMatchMaking::startMatchMaking
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mmID;
 }
 
 
@@ -5286,26 +5308,27 @@ DWAsyncMatchMaking::startMatchMaking
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::startSearch
-          (DWAsyncMatchMaking *this,char *param_1,uint param_2,bdStringResult *param_3)
+          (DWAsyncMatchMaking *this,char *params,uint paramsLength,
+          bdStringResult *matchMakingSearchStatus)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  params[0] = '\0';
+  params[1] = '\0';
+  params[2] = '\0';
+  params[3] = '\0';
+  params[4] = '\0';
+  params[5] = '\0';
+  params[6] = '\0';
+  params[7] = '\0';
+  local_res10 = params;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5313,11 +5336,11 @@ DWAsyncMatchMaking::startSearch
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::startSearch
-                        (pbVar4,(char *)&local_res8,param_2,
-                         (bdStringResult *)((ulonglong)param_3 & 0xffffffff));
+      other = bdAsyncMatchMaking::startSearch
+                        (pbVar4,(char *)&local_res8,paramsLength,
+                         (bdStringResult *)((ulonglong)matchMakingSearchStatus & 0xffffffff));
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)params,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5330,7 +5353,7 @@ DWAsyncMatchMaking::startSearch
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)params;
 }
 
 
@@ -5339,19 +5362,19 @@ DWAsyncMatchMaking::startSearch
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::ackExpectGame(DWAsyncMatchMaking *this,ulong64 param_1)
+DWAsyncMatchMaking::ackExpectGame(DWAsyncMatchMaking *this,ulong64 lobbyID)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)lobbyID = 0;
+  local_res10 = lobbyID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5359,9 +5382,9 @@ DWAsyncMatchMaking::ackExpectGame(DWAsyncMatchMaking *this,ulong64 param_1)
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::ackExpectGame(pbVar4,(ulong64)&local_res8);
+      other = bdAsyncMatchMaking::ackExpectGame(pbVar4,(ulong64)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)lobbyID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5374,7 +5397,7 @@ DWAsyncMatchMaking::ackExpectGame(DWAsyncMatchMaking *this,ulong64 param_1)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)lobbyID;
 }
 
 
@@ -5383,20 +5406,19 @@ DWAsyncMatchMaking::ackExpectGame(DWAsyncMatchMaking *this,ulong64 param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::cancelMatchMaking
-          (DWAsyncMatchMaking *this,ulong64 param_1,bdBoolResult *param_2)
+DWAsyncMatchMaking::cancelMatchMaking(DWAsyncMatchMaking *this,ulong64 mmID,bdBoolResult *success)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)mmID = 0;
+  local_res10 = mmID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5404,9 +5426,9 @@ DWAsyncMatchMaking::cancelMatchMaking
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::cancelMatchMaking(pbVar4,(ulong64)&local_res8,param_2);
+      other = bdAsyncMatchMaking::cancelMatchMaking(pbVar4,(ulong64)&local_res8,success);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)mmID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5419,7 +5441,7 @@ DWAsyncMatchMaking::cancelMatchMaking
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mmID;
 }
 
 
@@ -5428,20 +5450,19 @@ DWAsyncMatchMaking::cancelMatchMaking
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::shutdownMatchMaking
-          (DWAsyncMatchMaking *this,ulong64 param_1,bdBoolResult *param_2)
+DWAsyncMatchMaking::shutdownMatchMaking(DWAsyncMatchMaking *this,ulong64 mmID,bdBoolResult *success)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)mmID = 0;
+  local_res10 = mmID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5449,9 +5470,9 @@ DWAsyncMatchMaking::shutdownMatchMaking
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::shutdownMatchMaking(pbVar4,(ulong64)&local_res8,param_2);
+      other = bdAsyncMatchMaking::shutdownMatchMaking(pbVar4,(ulong64)&local_res8,success);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)mmID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5464,7 +5485,7 @@ DWAsyncMatchMaking::shutdownMatchMaking
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mmID;
 }
 
 
@@ -5473,19 +5494,19 @@ DWAsyncMatchMaking::shutdownMatchMaking
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::lobbyDisbanded(DWAsyncMatchMaking *this,ulong64 param_1)
+DWAsyncMatchMaking::lobbyDisbanded(DWAsyncMatchMaking *this,ulong64 lobbyID)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)lobbyID = 0;
+  local_res10 = lobbyID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5493,9 +5514,9 @@ DWAsyncMatchMaking::lobbyDisbanded(DWAsyncMatchMaking *this,ulong64 param_1)
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::lobbyDisbanded(pbVar4,(ulong64)&local_res8);
+      other = bdAsyncMatchMaking::lobbyDisbanded(pbVar4,(ulong64)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)lobbyID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5508,7 +5529,7 @@ DWAsyncMatchMaking::lobbyDisbanded(DWAsyncMatchMaking *this,ulong64 param_1)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)lobbyID;
 }
 
 
@@ -5518,19 +5539,19 @@ DWAsyncMatchMaking::lobbyDisbanded(DWAsyncMatchMaking *this,ulong64 param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::getLobbyDocuments
-          (DWAsyncMatchMaking *this,ulong64 param_1,bdLobbyDocuments *param_2)
+          (DWAsyncMatchMaking *this,ulong64 lobbyID,bdLobbyDocuments *lobbyDocs)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)lobbyID = 0;
+  local_res10 = lobbyID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5538,9 +5559,9 @@ DWAsyncMatchMaking::getLobbyDocuments
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::getLobbyDocuments(pbVar4,(ulong64)&local_res8,param_2);
+      other = bdAsyncMatchMaking::getLobbyDocuments(pbVar4,(ulong64)&local_res8,lobbyDocs);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)lobbyID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5553,7 +5574,7 @@ DWAsyncMatchMaking::getLobbyDocuments
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)lobbyID;
 }
 
 
@@ -5563,21 +5584,21 @@ DWAsyncMatchMaking::getLobbyDocuments
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::syncLobbyDocuments
-          (DWAsyncMatchMaking *this,ulong64 param_1,bdBoolResult *param_2,char *param_3,uint param_4
-          ,ulong64 param_5)
+          (DWAsyncMatchMaking *this,ulong64 lobbyID,bdBoolResult *boolResult,char *lobbyHostDoc,
+          uint lobbyHostDocLength,ulong64 updateID)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   char *in_stack_00000038;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)lobbyID = 0;
+  local_res10 = lobbyID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5585,11 +5606,11 @@ DWAsyncMatchMaking::syncLobbyDocuments
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::syncLobbyDocuments
-                        (pbVar4,(ulong64)&local_res8,param_2,(ulong64)param_3,in_stack_00000038,
-                         param_4);
+      other = bdAsyncMatchMaking::syncLobbyDocuments
+                        (pbVar4,(ulong64)&local_res8,boolResult,(ulong64)lobbyHostDoc,
+                         in_stack_00000038,lobbyHostDocLength);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)lobbyID,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5602,7 +5623,7 @@ DWAsyncMatchMaking::syncLobbyDocuments
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)lobbyID;
 }
 
 
@@ -5611,19 +5632,19 @@ DWAsyncMatchMaking::syncLobbyDocuments
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::initiateDCQoS(DWAsyncMatchMaking *this,bdStringResult *param_1)
+DWAsyncMatchMaking::initiateDCQoS(DWAsyncMatchMaking *this,bdStringResult *dcQoSInfo)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdStringResult *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)dcQoSInfo = 0;
+  local_res10 = dcQoSInfo;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5631,9 +5652,9 @@ DWAsyncMatchMaking::initiateDCQoS(DWAsyncMatchMaking *this,bdStringResult *param
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::initiateDCQoS(pbVar4,(bdStringResult *)&local_res8);
+      other = bdAsyncMatchMaking::initiateDCQoS(pbVar4,(bdStringResult *)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)dcQoSInfo,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5646,7 +5667,7 @@ DWAsyncMatchMaking::initiateDCQoS(DWAsyncMatchMaking *this,bdStringResult *param
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)dcQoSInfo;
 }
 
 
@@ -5655,7 +5676,8 @@ DWAsyncMatchMaking::initiateDCQoS(DWAsyncMatchMaking *this,bdStringResult *param
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::initiateDCQoS(DWAsyncMatchMaking *this,char *param_1,bdStringResult *param_2)
+DWAsyncMatchMaking::initiateDCQoS
+          (DWAsyncMatchMaking *this,char *initiateParams,bdStringResult *dcQoSInfo)
 
 {
   longlong lVar1;
@@ -5664,20 +5686,20 @@ DWAsyncMatchMaking::initiateDCQoS(DWAsyncMatchMaking *this,char *param_1,bdStrin
   int iVar4;
   char cVar5;
   bdAsyncMatchMaking *pbVar6;
-  bdReference<bdRemoteTask> bVar7;
-  longlong lVar8;
+  bdReference<bdRemoteTask> other;
+  longlong lVar7;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  initiateParams[0] = '\0';
+  initiateParams[1] = '\0';
+  initiateParams[2] = '\0';
+  initiateParams[3] = '\0';
+  initiateParams[4] = '\0';
+  initiateParams[5] = '\0';
+  initiateParams[6] = '\0';
+  initiateParams[7] = '\0';
+  local_res10 = initiateParams;
   cVar5 = (*(code *)**(undefined8 **)this)();
   if ((cVar5 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar6 = DWLobbyService::getAsyncMatchmaking
@@ -5685,17 +5707,18 @@ DWAsyncMatchMaking::initiateDCQoS(DWAsyncMatchMaking *this,char *param_1,bdStrin
     if (pbVar6 != (bdAsyncMatchMaking *)0x0) {
       pbVar6 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      lVar8 = -1;
+      lVar7 = -1;
       do {
-        lVar1 = lVar8 + 1;
-        pcVar3 = &param_2->field_0x1 + lVar8;
-        lVar8 = lVar1;
+        lVar1 = lVar7 + 1;
+        pcVar3 = &dcQoSInfo->field_0x1 + lVar7;
+        lVar7 = lVar1;
       } while (*pcVar3 != '\0');
-      bVar7 = bdAsyncMatchMaking::initiateDCQoS
-                        (pbVar6,(char *)&local_res8,(uint)param_2,
+      other = bdAsyncMatchMaking::initiateDCQoS
+                        (pbVar6,(char *)&local_res8,(uint)dcQoSInfo,
                          (bdStringResult *)(ulonglong)((int)lVar1 + 1));
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+                ((bdReference<bdRemoteTask> *)initiateParams,
+                 (bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar2 = (int *)(local_res8 + 1);
@@ -5708,7 +5731,7 @@ DWAsyncMatchMaking::initiateDCQoS(DWAsyncMatchMaking *this,char *param_1,bdStrin
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)initiateParams;
 }
 
 
@@ -5717,19 +5740,19 @@ DWAsyncMatchMaking::initiateDCQoS(DWAsyncMatchMaking *this,char *param_1,bdStrin
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::ackJoinTournament(DWAsyncMatchMaking *this,ulong64 param_1,bool param_2)
+DWAsyncMatchMaking::ackJoinTournament(DWAsyncMatchMaking *this,ulong64 tournamentID,bool acceptJoin)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)tournamentID = 0;
+  local_res10 = tournamentID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5737,9 +5760,10 @@ DWAsyncMatchMaking::ackJoinTournament(DWAsyncMatchMaking *this,ulong64 param_1,b
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::ackJoinTournament(pbVar4,(ulong64)&local_res8,param_2);
+      other = bdAsyncMatchMaking::ackJoinTournament(pbVar4,(ulong64)&local_res8,acceptJoin);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)tournamentID,(bdReference<bdRemoteTask> *)other.m_ptr)
+      ;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5752,7 +5776,7 @@ DWAsyncMatchMaking::ackJoinTournament(DWAsyncMatchMaking *this,ulong64 param_1,b
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentID;
 }
 
 
@@ -5761,19 +5785,19 @@ DWAsyncMatchMaking::ackJoinTournament(DWAsyncMatchMaking *this,ulong64 param_1,b
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::readyUpTournament(DWAsyncMatchMaking *this,ulong64 param_1)
+DWAsyncMatchMaking::readyUpTournament(DWAsyncMatchMaking *this,ulong64 tournamentID)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)tournamentID = 0;
+  local_res10 = tournamentID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5781,9 +5805,10 @@ DWAsyncMatchMaking::readyUpTournament(DWAsyncMatchMaking *this,ulong64 param_1)
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::readyUpTournament(pbVar4,(ulong64)&local_res8);
+      other = bdAsyncMatchMaking::readyUpTournament(pbVar4,(ulong64)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)tournamentID,(bdReference<bdRemoteTask> *)other.m_ptr)
+      ;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5796,7 +5821,7 @@ DWAsyncMatchMaking::readyUpTournament(DWAsyncMatchMaking *this,ulong64 param_1)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentID;
 }
 
 
@@ -5805,19 +5830,19 @@ DWAsyncMatchMaking::readyUpTournament(DWAsyncMatchMaking *this,ulong64 param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::getTournamentState(DWAsyncMatchMaking *this,bdStringResult *param_1)
+DWAsyncMatchMaking::getTournamentState(DWAsyncMatchMaking *this,bdStringResult *tournamentState)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdStringResult *local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)tournamentState = 0;
+  local_res10 = tournamentState;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5825,9 +5850,10 @@ DWAsyncMatchMaking::getTournamentState(DWAsyncMatchMaking *this,bdStringResult *
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::getTournamentState(pbVar4,(bdStringResult *)&local_res8);
+      other = bdAsyncMatchMaking::getTournamentState(pbVar4,(bdStringResult *)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)tournamentState,
+                 (bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5840,7 +5866,7 @@ DWAsyncMatchMaking::getTournamentState(DWAsyncMatchMaking *this,bdStringResult *
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentState;
 }
 
 
@@ -5850,26 +5876,26 @@ DWAsyncMatchMaking::getTournamentState(DWAsyncMatchMaking *this,bdStringResult *
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::submitTournamentMatchResults
-          (DWAsyncMatchMaking *this,char *param_1,uint param_2)
+          (DWAsyncMatchMaking *this,char *tournamentMatchResults,uint matchResultsLength)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  tournamentMatchResults[0] = '\0';
+  tournamentMatchResults[1] = '\0';
+  tournamentMatchResults[2] = '\0';
+  tournamentMatchResults[3] = '\0';
+  tournamentMatchResults[4] = '\0';
+  tournamentMatchResults[5] = '\0';
+  tournamentMatchResults[6] = '\0';
+  tournamentMatchResults[7] = '\0';
+  local_res10 = tournamentMatchResults;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5877,9 +5903,11 @@ DWAsyncMatchMaking::submitTournamentMatchResults
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::submitTournamentMatchResults(pbVar4,(char *)&local_res8,param_2);
+      other = bdAsyncMatchMaking::submitTournamentMatchResults
+                        (pbVar4,(char *)&local_res8,matchResultsLength);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)tournamentMatchResults,
+                 (bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5892,7 +5920,7 @@ DWAsyncMatchMaking::submitTournamentMatchResults
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentMatchResults;
 }
 
 
@@ -5908,7 +5936,7 @@ DWAsyncMatchMaking::leaveAllTournaments(DWAsyncMatchMaking *this)
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdRemoteTask *in_RDX;
   undefined8 *local_res8;
   
@@ -5920,9 +5948,9 @@ DWAsyncMatchMaking::leaveAllTournaments(DWAsyncMatchMaking *this)
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::leaveAllTournaments(pbVar4);
+      other = bdAsyncMatchMaking::leaveAllTournaments(pbVar4);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)in_RDX,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)in_RDX,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5944,19 +5972,19 @@ DWAsyncMatchMaking::leaveAllTournaments(DWAsyncMatchMaking *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAsyncMatchMaking::rejoinTournament(DWAsyncMatchMaking *this,ulong64 param_1)
+DWAsyncMatchMaking::rejoinTournament(DWAsyncMatchMaking *this,ulong64 tournamentID)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)tournamentID = 0;
+  local_res10 = tournamentID;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -5964,9 +5992,10 @@ DWAsyncMatchMaking::rejoinTournament(DWAsyncMatchMaking *this,ulong64 param_1)
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::rejoinTournament(pbVar4,(ulong64)&local_res8);
+      other = bdAsyncMatchMaking::rejoinTournament(pbVar4,(ulong64)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)tournamentID,(bdReference<bdRemoteTask> *)other.m_ptr)
+      ;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -5979,7 +6008,7 @@ DWAsyncMatchMaking::rejoinTournament(DWAsyncMatchMaking *this,ulong64 param_1)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentID;
 }
 
 
@@ -5989,26 +6018,27 @@ DWAsyncMatchMaking::rejoinTournament(DWAsyncMatchMaking *this,ulong64 param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWAsyncMatchMaking::registerForTournament
-          (DWAsyncMatchMaking *this,char *param_1,uint param_2,bdStringResult *param_3)
+          (DWAsyncMatchMaking *this,char *tournamentRegistration,uint bufferSize,
+          bdStringResult *registrationResult)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdAsyncMatchMaking *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  tournamentRegistration[0] = '\0';
+  tournamentRegistration[1] = '\0';
+  tournamentRegistration[2] = '\0';
+  tournamentRegistration[3] = '\0';
+  tournamentRegistration[4] = '\0';
+  tournamentRegistration[5] = '\0';
+  tournamentRegistration[6] = '\0';
+  tournamentRegistration[7] = '\0';
+  local_res10 = tournamentRegistration;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getAsyncMatchmaking
@@ -6016,11 +6046,12 @@ DWAsyncMatchMaking::registerForTournament
     if (pbVar4 != (bdAsyncMatchMaking *)0x0) {
       pbVar4 = DWLobbyService::getAsyncMatchmaking
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdAsyncMatchMaking::registerForTournament
-                        (pbVar4,(char *)&local_res8,param_2,
-                         (bdStringResult *)((ulonglong)param_3 & 0xffffffff));
+      other = bdAsyncMatchMaking::registerForTournament
+                        (pbVar4,(char *)&local_res8,bufferSize,
+                         (bdStringResult *)((ulonglong)registrationResult & 0xffffffff));
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)tournamentRegistration,
+                 (bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -6033,7 +6064,7 @@ DWAsyncMatchMaking::registerForTournament
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tournamentRegistration;
 }
 
 
@@ -6041,10 +6072,10 @@ DWAsyncMatchMaking::registerForTournament
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWServerInventory::init(DWServerInventory *this,DWWrappers *param_1)
+bool __thiscall DWServerInventory::init(DWServerInventory *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -6055,27 +6086,27 @@ bool __thiscall DWServerInventory::init(DWServerInventory *this,DWWrappers *para
 
 bdReference<bdRemoteTask> __thiscall
 DWServerInventory::allocateDedicatedServer
-          (DWServerInventory *this,char *param_1,bdDataCenterPreferences *param_2,
-          bdAllocateDedicatedServerResponse *param_3,char *param_4)
+          (DWServerInventory *this,char *buildName,bdDataCenterPreferences *dataCenterPreferences,
+          bdAllocateDedicatedServerResponse *result,char *context)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdServerInventory *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  buildName[0] = '\0';
+  buildName[1] = '\0';
+  buildName[2] = '\0';
+  buildName[3] = '\0';
+  buildName[4] = '\0';
+  buildName[5] = '\0';
+  buildName[6] = '\0';
+  buildName[7] = '\0';
+  local_res10 = buildName;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getServerInventory
@@ -6083,10 +6114,10 @@ DWServerInventory::allocateDedicatedServer
     if (pbVar4 != (bdServerInventory *)0x0) {
       pbVar4 = DWLobbyService::getServerInventory
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdServerInventory::allocateDedicatedServer
-                        (pbVar4,(char *)&local_res8,param_2,param_3,param_4);
+      other = bdServerInventory::allocateDedicatedServer
+                        (pbVar4,(char *)&local_res8,dataCenterPreferences,result,context);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)buildName,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -6099,7 +6130,7 @@ DWServerInventory::allocateDedicatedServer
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)buildName;
 }
 
 
@@ -6107,10 +6138,10 @@ DWServerInventory::allocateDedicatedServer
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWRedeemableCodes::init(DWRedeemableCodes *this,DWWrappers *param_1)
+bool __thiscall DWRedeemableCodes::init(DWRedeemableCodes *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -6121,26 +6152,26 @@ bool __thiscall DWRedeemableCodes::init(DWRedeemableCodes *this,DWWrappers *para
 
 bdReference<bdRemoteTask> __thiscall
 DWRedeemableCodes::redeemCode
-          (DWRedeemableCodes *this,char *param_1,char *param_2,bdRedeemCodeResult *param_3)
+          (DWRedeemableCodes *this,char *clientTransactionId,char *code,bdRedeemCodeResult *result)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdRedeemableCodeService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
+  local_res10 = clientTransactionId;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getRedeemableCodeService
@@ -6148,9 +6179,10 @@ DWRedeemableCodes::redeemCode
     if (pbVar4 != (bdRedeemableCodeService *)0x0) {
       pbVar4 = DWLobbyService::getRedeemableCodeService
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdRedeemableCodeService::redeemCode(pbVar4,(char *)&local_res8,param_2,param_3);
+      other = bdRedeemableCodeService::redeemCode(pbVar4,(char *)&local_res8,code,result);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)clientTransactionId,
+                 (bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -6163,7 +6195,7 @@ DWRedeemableCodes::redeemCode
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -6173,27 +6205,27 @@ DWRedeemableCodes::redeemCode
 
 bdReference<bdRemoteTask> __thiscall
 DWRedeemableCodes::redeemPayload
-          (DWRedeemableCodes *this,char *param_1,char *param_2,char *param_3,
-          bdRedeemCodeResult *param_4)
+          (DWRedeemableCodes *this,char *clientTransactionId,char *payload,char *payloadSignature,
+          bdRedeemCodeResult *result)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdRedeemableCodeService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_res10 = param_1;
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
+  local_res10 = clientTransactionId;
   cVar3 = (*(code *)**(undefined8 **)this)();
   if ((cVar3 != '\0') && (*(longlong *)&this->field_0x8 != 0)) {
     pbVar4 = DWLobbyService::getRedeemableCodeService
@@ -6201,10 +6233,11 @@ DWRedeemableCodes::redeemPayload
     if (pbVar4 != (bdRedeemableCodeService *)0x0) {
       pbVar4 = DWLobbyService::getRedeemableCodeService
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar5 = bdRedeemableCodeService::redeemPayload
-                        (pbVar4,(char *)&local_res8,param_2,param_3,param_4);
+      other = bdRedeemableCodeService::redeemPayload
+                        (pbVar4,(char *)&local_res8,payload,payloadSignature,result);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)clientTransactionId,
+                 (bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -6217,7 +6250,7 @@ DWRedeemableCodes::redeemPayload
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -6232,12 +6265,12 @@ bool __thiscall DWPlatformInfo::init(DWPlatformInfo *this)
 
 // 140C3B1C0  getConsoleId  (dw/dwserviceswrappers.cpp:1860)
 
-uint __thiscall DWPlatformInfo::getConsoleId(DWPlatformInfo *this,uchar *param_1,uint param_2)
+uint __thiscall DWPlatformInfo::getConsoleId(DWPlatformInfo *this,uchar *id,uint size)
 
 {
   uint uVar1;
   
-  uVar1 = bdPlatformInfo::getConsoleId(param_1,param_2);
+  uVar1 = bdPlatformInfo::getConsoleId(id,size);
   return uVar1;
 }
 
@@ -6246,10 +6279,10 @@ uint __thiscall DWPlatformInfo::getConsoleId(DWPlatformInfo *this,uchar *param_1
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWStorageContext::init(DWStorageContext *this,DWWrappers *param_1)
+bool __thiscall DWStorageContext::init(DWStorageContext *this,DWWrappers *wrapper)
 
 {
-  this->m_owningWrapper = param_1;
+  this->m_owningWrapper = wrapper;
   return true;
 }
 
@@ -6259,35 +6292,35 @@ bool __thiscall DWStorageContext::init(DWStorageContext *this,DWWrappers *param_
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWStorageContext::getPublisherFile(DWStorageContext *this,char *param_1,bdFileData *param_2)
+DWStorageContext::getPublisherFile(DWStorageContext *this,char *fileName,bdFileData *fileData)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStorage *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
   if (this->m_owningWrapper != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileName;
     bVar3 = DWWrappers::isReady(this->m_owningWrapper);
     if (bVar3) {
       pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
       if (pbVar4 != (bdStorage *)0x0) {
         pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
-        bVar5 = bdStorage::getPublisherFile(pbVar4,(char *)&local_res8,param_2);
+        other = bdStorage::getPublisherFile(pbVar4,(char *)&local_res8,fileData);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileName,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -6301,7 +6334,7 @@ DWStorageContext::getPublisherFile(DWStorageContext *this,char *param_1,bdFileDa
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -6311,35 +6344,35 @@ DWStorageContext::getPublisherFile(DWStorageContext *this,char *param_1,bdFileDa
 
 bdReference<bdRemoteTask> __thiscall
 DWStorageContext::getFile
-          (DWStorageContext *this,char *param_1,bdFileData *param_2,bdUserAccountID *param_3)
+          (DWStorageContext *this,char *fileName,bdFileData *fileData,bdUserAccountID *ownerUID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStorage *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
   if (this->m_owningWrapper != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileName;
     bVar3 = DWWrappers::isReady(this->m_owningWrapper);
     if (bVar3) {
       pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
       if (pbVar4 != (bdStorage *)0x0) {
         pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
-        bVar5 = bdStorage::getFile(pbVar4,(char *)&local_res8,param_2,param_3);
+        other = bdStorage::getFile(pbVar4,(char *)&local_res8,fileData,ownerUID);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileName,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -6353,7 +6386,7 @@ DWStorageContext::getFile
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -6363,29 +6396,29 @@ DWStorageContext::getFile
 
 bdReference<bdRemoteTask> __thiscall
 DWStorageContext::getFiles
-          (DWStorageContext *this,bdUserAccountID **param_1,char **param_2,
-          bdFileQueryResult *param_3,uint param_4)
+          (DWStorageContext *this,bdUserAccountID **ownerIDs,char **fileNames,
+          bdFileQueryResult *files,uint count)
 
 {
   undefined1 *puVar1;
   int iVar2;
   bool bVar3;
   bdStorage *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *local_res8;
   bdUserAccountID **local_res10;
   
-  *param_1 = (bdUserAccountID *)0x0;
+  *ownerIDs = (bdUserAccountID *)0x0;
   if (this->m_owningWrapper != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = ownerIDs;
     bVar3 = DWWrappers::isReady(this->m_owningWrapper);
     if (bVar3) {
       pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
       if (pbVar4 != (bdStorage *)0x0) {
         pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
-        bVar5 = bdStorage::getFiles(pbVar4,&local_res8,param_2,param_3,param_4);
+        other = bdStorage::getFiles(pbVar4,&local_res8,fileNames,files,count);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)ownerIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (bdUserAccountID *)0x0) {
           LOCK();
           puVar1 = &local_res8->field_0x8;
@@ -6399,7 +6432,7 @@ DWStorageContext::getFiles
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)ownerIDs;
 }
 
 
@@ -6409,40 +6442,41 @@ DWStorageContext::getFiles
 
 bdReference<bdRemoteTask> __thiscall
 DWStorageContext::uploadFile
-          (DWStorageContext *this,char *param_1,void *param_2,uint param_3,bdVisibility param_4,
-          bdUserAccountID *param_5,bdContextUserStorageFileInfo *param_6)
+          (DWStorageContext *this,char *fileName,void *fileData,uint fileSize,
+          bdVisibility fileVisibility,bdUserAccountID *ownerID,
+          bdContextUserStorageFileInfo *fileInfo)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStorage *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   undefined4 in_stack_ffffffffffffffc4;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
   if (this->m_owningWrapper != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileName;
     bVar3 = DWWrappers::isReady(this->m_owningWrapper);
     if (bVar3) {
       pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
       if (pbVar4 != (bdStorage *)0x0) {
         pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
-        bVar5 = bdStorage::uploadFile
-                          (pbVar4,(char *)&local_res8,param_2,param_3,param_4,
-                           (bdUserAccountID *)CONCAT44(in_stack_ffffffffffffffc4,param_5._0_4_),
-                           param_6);
+        other = bdStorage::uploadFile
+                          (pbVar4,(char *)&local_res8,fileData,fileSize,fileVisibility,
+                           (bdUserAccountID *)CONCAT44(in_stack_ffffffffffffffc4,ownerID._0_4_),
+                           fileInfo);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileName,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -6456,7 +6490,7 @@ DWStorageContext::uploadFile
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -6469,20 +6503,21 @@ DWStorageContext::uploadFile
 
 bdReference<bdRemoteTask> __thiscall
 DWStorageContext::uploadFiles
-          (DWStorageContext *this,dwMultiFileTask *param_1,bdContextUserStorageFileInfo *param_2)
+          (DWStorageContext *this,dwMultiFileTask *multiFileTask,
+          bdContextUserStorageFileInfo *fileInfo)
 
 {
   char **ppcVar1;
   int iVar2;
   bool bVar3;
-  bdUploadFilesInfo *pbVar4;
-  bdStorage *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
-  ulonglong uVar7;
-  uint uVar8;
+  bdUploadFilesInfo *__that;
+  bdStorage *pbVar4;
+  bdReference<bdRemoteTask> other;
+  ulonglong uVar5;
+  uint uVar6;
   undefined1 auStackY_1388 [32];
-  code *pcVar9;
-  undefined4 uVar10;
+  code *pcVar7;
+  undefined4 uVar8;
   undefined1 local_1348 [48];
   bdUploadFilesInfo local_1318;
   bdUploadFilesInfo local_1258 [24];
@@ -6499,28 +6534,28 @@ DWStorageContext::uploadFiles
   local_1348[0x1e] = -1;
   local_1348[0x1f] = -1;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1388;
-  uVar7 = 0;
+  uVar5 = 0;
   local_1348[8] = '\0';
   local_1348[9] = '\0';
   local_1348[10] = '\0';
   local_1348[0xb] = '\0';
-  pcVar9 = bdUploadFilesInfo::~bdUploadFilesInfo;
-  local_1348._0_8_ = param_1;
-  local_1348._32_8_ = param_1;
+  pcVar7 = bdUploadFilesInfo::~bdUploadFilesInfo;
+  local_1348._0_8_ = multiFileTask;
+  local_1348._32_8_ = multiFileTask;
   _eh_vector_constructor_iterator_
             (local_1258,0xc0,0x18,bdUploadFilesInfo::bdUploadFilesInfo,
              bdUploadFilesInfo::~bdUploadFilesInfo);
-  uVar10 = (undefined4)((ulonglong)pcVar9 >> 0x20);
-  *(undefined8 *)param_1 = 0;
+  uVar8 = (undefined4)((ulonglong)pcVar7 >> 0x20);
+  *(undefined8 *)multiFileTask = 0;
   local_1348[8] = '\x01';
   local_1348[9] = '\0';
   local_1348[10] = '\0';
   local_1348[0xb] = '\0';
-  if (*(int *)param_2 != 0) {
+  if (*(int *)fileInfo != 0) {
     do {
       bVar3 = bdUserAccountID::operator==
-                        ((bdUserAccountID *)(param_2[0x425].m_fileName + uVar7 * 0x48 + 0x50),
-                         (bdUserAccountID *)(param_2[0x425].m_fileName + 0x50));
+                        ((bdUserAccountID *)(fileInfo[0x425].m_fileName + uVar5 * 0x48 + 0x50),
+                         (bdUserAccountID *)(fileInfo[0x425].m_fileName + 0x50));
       if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x78f,
@@ -6530,34 +6565,34 @@ DWStorageContext::uploadFiles
                            "%s\n\tUploading files to multiple accounts is not currently supported by uploadFiles."
                           );
       }
-      pbVar4 = bdUploadFilesInfo::bdUploadFilesInfo(&local_1318);
-      bdUploadFilesInfo::operator=(local_1258 + uVar7,pbVar4);
+      __that = bdUploadFilesInfo::bdUploadFilesInfo(&local_1318);
+      bdUploadFilesInfo::operator=(local_1258 + uVar5,__that);
       bdUploadFilesInfo::~bdUploadFilesInfo(&local_1318);
-      strncpy(local_1258[uVar7].m_fileName,
-              *(char **)((param_2->m_ownerID).m_accountType + uVar7 * 8 + -0x38),0x80);
-      uVar10 = (undefined4)((ulonglong)pcVar9 >> 0x20);
-      local_1258[uVar7].m_fileData.m_fileData =
-           *(void **)(param_2[0x424].m_fileName + uVar7 * 8 + 0x80);
-      local_1258[uVar7].m_fileData.m_fileSize =
-           *(uint *)(param_2[0x424].m_fileName + uVar7 * 4 + 0x20);
-      local_1258[uVar7].m_version = 0;
-      local_1258[uVar7].m_visibility = BD_VISIBLE_PUBLIC;
-      uVar8 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar8;
-      param_1 = (dwMultiFileTask *)local_1348._0_8_;
-    } while (uVar8 < *(uint *)param_2);
+      strncpy(local_1258[uVar5].m_fileName,
+              *(char **)((fileInfo->m_ownerID).m_accountType + uVar5 * 8 + -0x38),0x80);
+      uVar8 = (undefined4)((ulonglong)pcVar7 >> 0x20);
+      local_1258[uVar5].m_fileData.m_fileData =
+           *(void **)(fileInfo[0x424].m_fileName + uVar5 * 8 + 0x80);
+      local_1258[uVar5].m_fileData.m_fileSize =
+           *(uint *)(fileInfo[0x424].m_fileName + uVar5 * 4 + 0x20);
+      local_1258[uVar5].m_version = 0;
+      local_1258[uVar5].m_visibility = BD_VISIBLE_PUBLIC;
+      uVar6 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar6;
+      multiFileTask = (dwMultiFileTask *)local_1348._0_8_;
+    } while (uVar6 < *(uint *)fileInfo);
   }
   if (((this->m_owningWrapper != (DWWrappers *)0x0) &&
       (bVar3 = DWWrappers::isReady(this->m_owningWrapper), bVar3)) &&
-     (pbVar5 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this),
-     pbVar5 != (bdStorage *)0x0)) {
-    pbVar5 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
-    bVar6 = bdStorage::uploadFiles
-                      (pbVar5,(bdUploadFilesInfo *)local_1348,(uint)local_1258,*(uint *)param_2,
-                       (bdUserAccountID *)CONCAT44(uVar10,1),
-                       (bdContextUserStorageFileInfo *)(param_2[0x425].m_fileName + 0x50));
+     (pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this),
+     pbVar4 != (bdStorage *)0x0)) {
+    pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
+    other = bdStorage::uploadFiles
+                      (pbVar4,(bdUploadFilesInfo *)local_1348,(uint)local_1258,*(uint *)fileInfo,
+                       (bdUserAccountID *)CONCAT44(uVar8,1),
+                       (bdContextUserStorageFileInfo *)(fileInfo[0x425].m_fileName + 0x50));
     bdReference<bdRemoteTask>::operator=
-              ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+              ((bdReference<bdRemoteTask> *)multiFileTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if ((dwMultiFileTask *)local_1348._0_8_ != (dwMultiFileTask *)0x0) {
       LOCK();
       ppcVar1 = (char **)(local_1348._0_8_ + 8);
@@ -6570,7 +6605,7 @@ DWStorageContext::uploadFiles
     }
   }
   _eh_vector_destructor_iterator_(local_1258,0xc0,0x18,bdUploadFilesInfo::~bdUploadFilesInfo);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)multiFileTask;
 }
 
 
@@ -6583,21 +6618,21 @@ DWStorageContext::uploadFiles
 
 bdReference<bdRemoteTask> __thiscall
 DWStorageContext::uploadAndValidateFiles
-          (DWStorageContext *this,dwMultiFileTask *param_1,
-          bdValidatedContextUserStorageFileInfo *param_2)
+          (DWStorageContext *this,dwMultiFileTask *multiFileTask,
+          bdValidatedContextUserStorageFileInfo *validatedFileInfo)
 
 {
   char **ppcVar1;
   int iVar2;
   bool bVar3;
-  bdUploadFilesInfo *pbVar4;
-  bdStorage *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
-  ulonglong uVar7;
-  uint uVar8;
+  bdUploadFilesInfo *__that;
+  bdStorage *pbVar4;
+  bdReference<bdRemoteTask> other;
+  ulonglong uVar5;
+  uint uVar6;
   undefined1 auStackY_1388 [32];
-  code *pcVar9;
-  undefined4 uVar10;
+  code *pcVar7;
+  undefined4 uVar8;
   undefined1 local_1348 [48];
   bdUploadFilesInfo local_1318;
   bdUploadFilesInfo local_1258 [24];
@@ -6614,29 +6649,29 @@ DWStorageContext::uploadAndValidateFiles
   local_1348[0x1e] = -1;
   local_1348[0x1f] = -1;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1388;
-  uVar7 = 0;
+  uVar5 = 0;
   local_1348[8] = '\0';
   local_1348[9] = '\0';
   local_1348[10] = '\0';
   local_1348[0xb] = '\0';
-  pcVar9 = bdUploadFilesInfo::~bdUploadFilesInfo;
-  local_1348._0_8_ = param_1;
-  local_1348._32_8_ = param_1;
+  pcVar7 = bdUploadFilesInfo::~bdUploadFilesInfo;
+  local_1348._0_8_ = multiFileTask;
+  local_1348._32_8_ = multiFileTask;
   _eh_vector_constructor_iterator_
             (local_1258,0xc0,0x18,bdUploadFilesInfo::bdUploadFilesInfo,
              bdUploadFilesInfo::~bdUploadFilesInfo);
-  uVar10 = (undefined4)((ulonglong)pcVar9 >> 0x20);
-  *(undefined8 *)param_1 = 0;
+  uVar8 = (undefined4)((ulonglong)pcVar7 >> 0x20);
+  *(undefined8 *)multiFileTask = 0;
   local_1348[8] = '\x01';
   local_1348[9] = '\0';
   local_1348[10] = '\0';
   local_1348[0xb] = '\0';
-  if (*(int *)param_2 != 0) {
+  if (*(int *)validatedFileInfo != 0) {
     do {
       bVar3 = bdUserAccountID::operator==
                         ((bdUserAccountID *)
-                         (param_2[0x19].m_validationToken + uVar7 * 0x48 + 0x23cc),
-                         (bdUserAccountID *)(param_2[0x19].m_validationToken + 0x23cc));
+                         (validatedFileInfo[0x19].m_validationToken + uVar5 * 0x48 + 0x23cc),
+                         (bdUserAccountID *)(validatedFileInfo[0x19].m_validationToken + 0x23cc));
       if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x7ab,
@@ -6646,35 +6681,35 @@ DWStorageContext::uploadAndValidateFiles
                            "%s\n\tUploading files to multiple accounts is not currently supported by uploadFiles."
                           );
       }
-      pbVar4 = bdUploadFilesInfo::bdUploadFilesInfo(&local_1318);
-      bdUploadFilesInfo::operator=(local_1258 + uVar7,pbVar4);
+      __that = bdUploadFilesInfo::bdUploadFilesInfo(&local_1318);
+      bdUploadFilesInfo::operator=(local_1258 + uVar5,__that);
       bdUploadFilesInfo::~bdUploadFilesInfo(&local_1318);
-      strncpy(local_1258[uVar7].m_fileName,
-              *(char **)((param_2->m_ownerID).m_accountType + uVar7 * 8 + -0x38),0x80);
-      uVar10 = (undefined4)((ulonglong)pcVar9 >> 0x20);
-      local_1258[uVar7].m_fileData.m_fileData =
-           *(void **)(param_2[0x19].m_validationToken + uVar7 * 8 + 0x22fc);
-      local_1258[uVar7].m_fileData.m_fileSize =
-           *(uint *)(param_2[0x19].m_validationToken + uVar7 * 4 + 0x229c);
-      local_1258[uVar7].m_version = 0;
-      local_1258[uVar7].m_visibility = BD_VISIBLE_PUBLIC;
-      uVar8 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar8;
-      param_1 = (dwMultiFileTask *)local_1348._0_8_;
-    } while (uVar8 < *(uint *)param_2);
+      strncpy(local_1258[uVar5].m_fileName,
+              *(char **)((validatedFileInfo->m_ownerID).m_accountType + uVar5 * 8 + -0x38),0x80);
+      uVar8 = (undefined4)((ulonglong)pcVar7 >> 0x20);
+      local_1258[uVar5].m_fileData.m_fileData =
+           *(void **)(validatedFileInfo[0x19].m_validationToken + uVar5 * 8 + 0x22fc);
+      local_1258[uVar5].m_fileData.m_fileSize =
+           *(uint *)(validatedFileInfo[0x19].m_validationToken + uVar5 * 4 + 0x229c);
+      local_1258[uVar5].m_version = 0;
+      local_1258[uVar5].m_visibility = BD_VISIBLE_PUBLIC;
+      uVar6 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar6;
+      multiFileTask = (dwMultiFileTask *)local_1348._0_8_;
+    } while (uVar6 < *(uint *)validatedFileInfo);
   }
   if (((this->m_owningWrapper != (DWWrappers *)0x0) &&
       (bVar3 = DWWrappers::isReady(this->m_owningWrapper), bVar3)) &&
-     (pbVar5 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this),
-     pbVar5 != (bdStorage *)0x0)) {
-    pbVar5 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
-    bVar6 = bdStorage::uploadAndValidateFiles
-                      (pbVar5,(bdUploadFilesInfo *)local_1348,(uint)local_1258,*(uint *)param_2,
-                       (bdUserAccountID *)CONCAT44(uVar10,1),
+     (pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this),
+     pbVar4 != (bdStorage *)0x0)) {
+    pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
+    other = bdStorage::uploadAndValidateFiles
+                      (pbVar4,(bdUploadFilesInfo *)local_1348,(uint)local_1258,
+                       *(uint *)validatedFileInfo,(bdUserAccountID *)CONCAT44(uVar8,1),
                        (bdValidatedContextUserStorageFileInfo *)
-                       (param_2[0x19].m_validationToken + 0x23cc));
+                       (validatedFileInfo[0x19].m_validationToken + 0x23cc));
     bdReference<bdRemoteTask>::operator=
-              ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+              ((bdReference<bdRemoteTask> *)multiFileTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if ((dwMultiFileTask *)local_1348._0_8_ != (dwMultiFileTask *)0x0) {
       LOCK();
       ppcVar1 = (char **)(local_1348._0_8_ + 8);
@@ -6687,7 +6722,7 @@ DWStorageContext::uploadAndValidateFiles
     }
   }
   _eh_vector_destructor_iterator_(local_1258,0xc0,0x18,bdUploadFilesInfo::~bdUploadFilesInfo);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)multiFileTask;
 }
 
 
@@ -6697,33 +6732,34 @@ DWStorageContext::uploadAndValidateFiles
 
 bdReference<bdRemoteTask> __thiscall
 DWStorageContext::listFilesByOwner
-          (DWStorageContext *this,bdUserAccountID *param_1,uint param_2,
-          bdContextUserStorageFileInfo *param_3,ushort param_4,ushort param_5,char *param_6)
+          (DWStorageContext *this,bdUserAccountID *ownerID,uint startDate,
+          bdContextUserStorageFileInfo *fileList,ushort maxNumResults,ushort offset,char *fileName)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStorage *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdUserAccountID *local_res10;
   undefined6 in_stack_ffffffffffffffca;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)ownerID = 0;
   if (this->m_owningWrapper != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = ownerID;
     bVar3 = DWWrappers::isReady(this->m_owningWrapper);
     if (bVar3) {
       pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
       if (pbVar4 != (bdStorage *)0x0) {
         pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
-        bVar5 = bdStorage::listFilesByOwner
-                          (pbVar4,(bdUserAccountID *)&local_res8,param_2,
-                           (bdContextUserStorageFileInfo *)((ulonglong)param_3 & 0xffffffff),param_4
-                           ,param_5,(char *)CONCAT62(in_stack_ffffffffffffffca,param_6._0_2_));
+        other = bdStorage::listFilesByOwner
+                          (pbVar4,(bdUserAccountID *)&local_res8,startDate,
+                           (bdContextUserStorageFileInfo *)((ulonglong)fileList & 0xffffffff),
+                           maxNumResults,offset,
+                           (char *)CONCAT62(in_stack_ffffffffffffffca,fileName._0_2_));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)ownerID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -6737,7 +6773,7 @@ DWStorageContext::listFilesByOwner
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)ownerID;
 }
 
 
@@ -6747,22 +6783,22 @@ DWStorageContext::listFilesByOwner
 
 bdReference<bdRemoteTask> __thiscall
 DWStorageContext::listAllPublisherFiles
-          (DWStorageContext *this,uint param_1,bdFileInfo *param_2,ushort param_3,ushort param_4,
-          char *param_5)
+          (DWStorageContext *this,uint startDate,bdFileInfo *fileList,ushort maxNumResults,
+          ushort offset,char *fileName)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStorage *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   undefined6 in_stack_ffffffffffffffc2;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,startDate);
   this_00->_padding_ = 0;
   if (this->m_owningWrapper != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -6771,12 +6807,12 @@ DWStorageContext::listAllPublisherFiles
       pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
       if (pbVar4 != (bdStorage *)0x0) {
         pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
-        bVar5 = bdStorage::listAllPublisherFiles
-                          (pbVar4,(uint)&local_res8,(bdFileInfo *)((ulonglong)param_2 & 0xffffffff),
-                           param_3,param_4,(char *)CONCAT62(in_stack_ffffffffffffffc2,param_5._0_2_)
-                          );
+        other = bdStorage::listAllPublisherFiles
+                          (pbVar4,(uint)&local_res8,(bdFileInfo *)((ulonglong)fileList & 0xffffffff)
+                           ,maxNumResults,offset,
+                           (char *)CONCAT62(in_stack_ffffffffffffffc2,fileName._0_2_));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -6799,35 +6835,35 @@ DWStorageContext::listAllPublisherFiles
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWStorageContext::removeFile(DWStorageContext *this,char *param_1,bdUserAccountID *param_2)
+DWStorageContext::removeFile(DWStorageContext *this,char *fileName,bdUserAccountID *ownerID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStorage *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
   if (this->m_owningWrapper != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileName;
     bVar3 = DWWrappers::isReady(this->m_owningWrapper);
     if (bVar3) {
       pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
       if (pbVar4 != (bdStorage *)0x0) {
         pbVar4 = DWLobbyService::getStorage(&this->m_owningWrapper->m_lobbyService,(char *)this);
-        bVar5 = bdStorage::removeFile(pbVar4,(char *)&local_res8,param_2);
+        other = bdStorage::removeFile(pbVar4,(char *)&local_res8,ownerID);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileName,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -6841,7 +6877,7 @@ DWStorageContext::removeFile(DWStorageContext *this,char *param_1,bdUserAccountI
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -6849,7 +6885,7 @@ DWStorageContext::removeFile(DWStorageContext *this,char *param_1,bdUserAccountI
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWStorage::init(DWStorage *this,DWWrappers *param_1)
+bool __thiscall DWStorage::init(DWStorage *this,DWWrappers *wrapper)
 
 {
   undefined1 *puVar1;
@@ -6868,7 +6904,7 @@ bool __thiscall DWStorage::init(DWStorage *this,DWWrappers *param_1)
     (&(this->m_contexts).field_0x20)[lVar2 * 0x28] = 0;
     puVar1 = &(this->m_contexts).field_0xc8;
     *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
-    *(DWWrappers **)(&(this->m_contexts).field_0x18 + lVar2 * 0x28) = param_1;
+    *(DWWrappers **)(&(this->m_contexts).field_0x18 + lVar2 * 0x28) = wrapper;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
   return true;
@@ -6879,7 +6915,7 @@ bool __thiscall DWStorage::init(DWStorage *this,DWWrappers *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWStorageContext * __thiscall DWStorage::getContext(DWStorage *this,char *param_1)
+DWStorageContext * __thiscall DWStorage::getContext(DWStorage *this,char *context)
 
 {
   fixed_vector<DWStorageContext,5,0> *pfVar1;
@@ -6891,76 +6927,78 @@ DWStorageContext * __thiscall DWStorage::getContext(DWStorage *this,char *param_
   undefined1 uVar7;
   undefined7 uVar8;
   fixed_vector<DWStorageContext,5,0> *pfVar9;
-  fixed_vector<DWStorageContext,5,0> *pfVar10;
-  longlong lVar11;
+  fixed_vector<DWStorageContext,5,0> *p_destString;
+  longlong lVar10;
   
   pfVar1 = &this->m_contexts;
-  lVar11 = *(longlong *)&(this->m_contexts).field_0xc8;
+  lVar10 = *(longlong *)&(this->m_contexts).field_0xc8;
   pDVar2 = &this->m_unknownContext;
-  pfVar10 = pfVar1;
-  if (pfVar1 != (fixed_vector<DWStorageContext,5,0> *)(&pfVar1->field_0x0 + lVar11 * 0x28)) {
+  p_destString = pfVar1;
+  if (pfVar1 != (fixed_vector<DWStorageContext,5,0> *)(&pfVar1->field_0x0 + lVar10 * 0x28)) {
     do {
-      if (param_1 == (char *)0x0) {
+      if (context == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\string_storage.h"
                            ,0x29,ASSERT_TYPE_ASSERT,"( p_constString != 0 )","%s");
       }
-      pfVar9 = pfVar10;
+      pfVar9 = p_destString;
       do {
         cVar3 = *(char *)pfVar9;
-        cVar4 = *(char *)((longlong)pfVar9 + ((longlong)param_1 - (longlong)pfVar10));
+        cVar4 = *(char *)((longlong)pfVar9 + ((longlong)context - (longlong)p_destString));
         if (cVar3 != cVar4) break;
         pfVar9 = (fixed_vector<DWStorageContext,5,0> *)&pfVar9->field_0x1;
       } while (cVar4 != '\0');
       if (cVar3 == cVar4) {
-        uVar5 = *(undefined8 *)&pfVar10->field_0x8;
-        uVar7 = pfVar10->field_0x10;
-        uVar8 = *(undefined7 *)&pfVar10->field_0x11;
-        pDVar6 = *(DWWrappers **)&pfVar10->field_0x18;
-        *(undefined8 *)&pDVar2->m_context = *(undefined8 *)pfVar10;
+        uVar5 = *(undefined8 *)&p_destString->field_0x8;
+        uVar7 = p_destString->field_0x10;
+        uVar8 = *(undefined7 *)&p_destString->field_0x11;
+        pDVar6 = *(DWWrappers **)&p_destString->field_0x18;
+        *(undefined8 *)&pDVar2->m_context = *(undefined8 *)p_destString;
         *(undefined8 *)&(this->m_unknownContext).m_context.field_0x8 = uVar5;
         (this->m_unknownContext).m_isUnknown = (bool)uVar7;
         *(undefined7 *)&(this->m_unknownContext).field_0x11 = uVar8;
         (this->m_unknownContext).m_owningWrapper = pDVar6;
-        uVar8 = *(undefined7 *)&pfVar10->field_0x21;
-        (this->m_unknownContext).m_inUse = (bool)pfVar10->field_0x20;
+        uVar8 = *(undefined7 *)&p_destString->field_0x21;
+        (this->m_unknownContext).m_inUse = (bool)p_destString->field_0x20;
         *(undefined7 *)&(this->m_unknownContext).field_0x21 = uVar8;
-        lVar11 = *(longlong *)&(this->m_contexts).field_0xc8;
+        lVar10 = *(longlong *)&(this->m_contexts).field_0xc8;
         break;
       }
-      lVar11 = *(longlong *)&(this->m_contexts).field_0xc8;
-      pfVar10 = (fixed_vector<DWStorageContext,5,0> *)&pfVar10->field_0x28;
-    } while (pfVar10 != (fixed_vector<DWStorageContext,5,0> *)(&pfVar1->field_0x0 + lVar11 * 0x28));
+      lVar10 = *(longlong *)&(this->m_contexts).field_0xc8;
+      p_destString = (fixed_vector<DWStorageContext,5,0> *)&p_destString->field_0x28;
+    } while (p_destString !=
+             (fixed_vector<DWStorageContext,5,0> *)(&pfVar1->field_0x0 + lVar10 * 0x28));
   }
   pfVar9 = pfVar1;
-  if (pfVar10 == (fixed_vector<DWStorageContext,5,0> *)(&pfVar1->field_0x0 + lVar11 * 0x28)) {
-    while (pfVar10 = pfVar9,
-          pfVar10 != (fixed_vector<DWStorageContext,5,0> *)(&pfVar1->field_0x0 + lVar11 * 0x28)) {
-      if (pfVar10->field_0x20 == '\0') {
-        if (param_1 == (char *)0x0) {
+  if (p_destString == (fixed_vector<DWStorageContext,5,0> *)(&pfVar1->field_0x0 + lVar10 * 0x28)) {
+    while (p_destString = pfVar9,
+          p_destString != (fixed_vector<DWStorageContext,5,0> *)(&pfVar1->field_0x0 + lVar10 * 0x28)
+          ) {
+      if (p_destString->field_0x20 == '\0') {
+        if (context == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\string_storage.h"
                              ,0x29,ASSERT_TYPE_ASSERT,"( p_constString != 0 )","%s");
         }
-        ntl::internal::string_assign((char *)pfVar10,0x10,param_1);
-        uVar5 = *(undefined8 *)&pfVar10->field_0x8;
-        uVar7 = pfVar10->field_0x10;
-        uVar8 = *(undefined7 *)&pfVar10->field_0x11;
-        pDVar6 = *(DWWrappers **)&pfVar10->field_0x18;
-        *(undefined8 *)&pDVar2->m_context = *(undefined8 *)pfVar10;
+        ntl::internal::string_assign((char *)p_destString,0x10,context);
+        uVar5 = *(undefined8 *)&p_destString->field_0x8;
+        uVar7 = p_destString->field_0x10;
+        uVar8 = *(undefined7 *)&p_destString->field_0x11;
+        pDVar6 = *(DWWrappers **)&p_destString->field_0x18;
+        *(undefined8 *)&pDVar2->m_context = *(undefined8 *)p_destString;
         *(undefined8 *)&(this->m_unknownContext).m_context.field_0x8 = uVar5;
         (this->m_unknownContext).m_isUnknown = (bool)uVar7;
         *(undefined7 *)&(this->m_unknownContext).field_0x11 = uVar8;
         (this->m_unknownContext).m_owningWrapper = pDVar6;
-        uVar8 = *(undefined7 *)&pfVar10->field_0x21;
-        (this->m_unknownContext).m_inUse = (bool)pfVar10->field_0x20;
+        uVar8 = *(undefined7 *)&p_destString->field_0x21;
+        (this->m_unknownContext).m_inUse = (bool)p_destString->field_0x20;
         *(undefined7 *)&(this->m_unknownContext).field_0x21 = uVar8;
         break;
       }
-      pfVar9 = (fixed_vector<DWStorageContext,5,0> *)&pfVar10->field_0x28;
+      pfVar9 = (fixed_vector<DWStorageContext,5,0> *)&p_destString->field_0x28;
     }
   }
-  if (pfVar10 !=
+  if (p_destString !=
       (fixed_vector<DWStorageContext,5,0> *)
       (&pfVar1->field_0x0 + *(longlong *)&(this->m_contexts).field_0xc8 * 0x28)) {
     return pDVar2;
@@ -6975,11 +7013,11 @@ DWStorageContext * __thiscall DWStorage::getContext(DWStorage *this,char *param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWObjectStore::init(DWObjectStore *this,DWWrappers *param_1)
+bool __thiscall DWObjectStore::init(DWObjectStore *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
-  DWWrappers::registerWrapperForPump(param_1,(BaseDWWrapper *)this);
+  *(DWWrappers **)&this->field_0x8 = wrapper;
+  DWWrappers::registerWrapperForPump(wrapper,(BaseDWWrapper *)this);
   return true;
 }
 
@@ -7015,21 +7053,21 @@ void __thiscall DWObjectStore::pump(DWObjectStore *this)
 
 bdReference<bdRemoteTask> __thiscall
 DWObjectStore::getUserObjectsVectorized
-          (DWObjectStore *this,bdObjectStoreGetUserObjectsVectorizedRequest *param_1,
-          bdObjectStoreGetUserObjectsVectorizedResponse *param_2)
+          (DWObjectStore *this,bdObjectStoreGetUserObjectsVectorizedRequest *request,
+          bdObjectStoreGetUserObjectsVectorizedResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdObjectStore *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdObjectStoreGetUserObjectsVectorizedRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getObjectStore
@@ -7037,11 +7075,11 @@ DWObjectStore::getUserObjectsVectorized
       if (pbVar4 != (bdObjectStore *)0x0) {
         pbVar4 = DWLobbyService::getObjectStore
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdObjectStore::getUserObjectsVectorized
+        other = bdObjectStore::getUserObjectsVectorized
                           (pbVar4,(bdObjectStoreGetUserObjectsVectorizedRequest *)&local_res8,
-                           param_2);
+                           response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7055,7 +7093,7 @@ DWObjectStore::getUserObjectsVectorized
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -7065,21 +7103,21 @@ DWObjectStore::getUserObjectsVectorized
 
 bdReference<bdRemoteTask> __thiscall
 DWObjectStore::uploadUserObjectsVectorized
-          (DWObjectStore *this,bdObjectStoreUploadUserObjectsVectorizedRequest *param_1,
-          bdObjectStoreUploadUserObjectsVectorizedResponse *param_2)
+          (DWObjectStore *this,bdObjectStoreUploadUserObjectsVectorizedRequest *request,
+          bdObjectStoreUploadUserObjectsVectorizedResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdObjectStore *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdObjectStoreUploadUserObjectsVectorizedRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getObjectStore
@@ -7087,11 +7125,11 @@ DWObjectStore::uploadUserObjectsVectorized
       if (pbVar4 != (bdObjectStore *)0x0) {
         pbVar4 = DWLobbyService::getObjectStore
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdObjectStore::uploadUserObjectsVectorized
+        other = bdObjectStore::uploadUserObjectsVectorized
                           (pbVar4,(bdObjectStoreUploadUserObjectsVectorizedRequest *)&local_res8,
-                           param_2);
+                           response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7105,7 +7143,7 @@ DWObjectStore::uploadUserObjectsVectorized
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -7115,21 +7153,21 @@ DWObjectStore::uploadUserObjectsVectorized
 
 bdReference<bdRemoteTask> __thiscall
 DWObjectStore::getPublisherObject
-          (DWObjectStore *this,bdObjectStoreGetPublisherObjectRequest *param_1,
-          bdObjectStoreGetPublisherObjectResponse *param_2)
+          (DWObjectStore *this,bdObjectStoreGetPublisherObjectRequest *request,
+          bdObjectStoreGetPublisherObjectResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdObjectStore *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdObjectStoreGetPublisherObjectRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getObjectStore
@@ -7137,10 +7175,10 @@ DWObjectStore::getPublisherObject
       if (pbVar4 != (bdObjectStore *)0x0) {
         pbVar4 = DWLobbyService::getObjectStore
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdObjectStore::getPublisherObject
-                          (pbVar4,(bdObjectStoreGetPublisherObjectRequest *)&local_res8,param_2);
+        other = bdObjectStore::getPublisherObject
+                          (pbVar4,(bdObjectStoreGetPublisherObjectRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7154,7 +7192,7 @@ DWObjectStore::getPublisherObject
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -7164,21 +7202,21 @@ DWObjectStore::getPublisherObject
 
 bdReference<bdRemoteTask> __thiscall
 DWObjectStore::getPublisherObjects
-          (DWObjectStore *this,bdObjectStoreGetPublisherObjectsRequest *param_1,
-          bdObjectStoreGetPublisherObjectsResponse *param_2)
+          (DWObjectStore *this,bdObjectStoreGetPublisherObjectsRequest *request,
+          bdObjectStoreGetPublisherObjectsResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdObjectStore *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdObjectStoreGetPublisherObjectsRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getObjectStore
@@ -7186,10 +7224,10 @@ DWObjectStore::getPublisherObjects
       if (pbVar4 != (bdObjectStore *)0x0) {
         pbVar4 = DWLobbyService::getObjectStore
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdObjectStore::getPublisherObjects
-                          (pbVar4,(bdObjectStoreGetPublisherObjectsRequest *)&local_res8,param_2);
+        other = bdObjectStore::getPublisherObjects
+                          (pbVar4,(bdObjectStoreGetPublisherObjectsRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7203,7 +7241,7 @@ DWObjectStore::getPublisherObjects
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -7213,21 +7251,21 @@ DWObjectStore::getPublisherObjects
 
 bdReference<bdRemoteTask> __thiscall
 DWObjectStore::getPublisherObjectMetadatas
-          (DWObjectStore *this,bdObjectStoreGetPublisherObjectsRequest *param_1,
-          bdObjectStoreGetPublisherObjectMetadatasResponse *param_2)
+          (DWObjectStore *this,bdObjectStoreGetPublisherObjectsRequest *request,
+          bdObjectStoreGetPublisherObjectMetadatasResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdObjectStore *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdObjectStoreGetPublisherObjectsRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getObjectStore
@@ -7235,10 +7273,10 @@ DWObjectStore::getPublisherObjectMetadatas
       if (pbVar4 != (bdObjectStore *)0x0) {
         pbVar4 = DWLobbyService::getObjectStore
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdObjectStore::getPublisherObjectMetadatas
-                          (pbVar4,(bdObjectStoreGetPublisherObjectsRequest *)&local_res8,param_2);
+        other = bdObjectStore::getPublisherObjectMetadatas
+                          (pbVar4,(bdObjectStoreGetPublisherObjectsRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7252,7 +7290,7 @@ DWObjectStore::getPublisherObjectMetadatas
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -7262,21 +7300,21 @@ DWObjectStore::getPublisherObjectMetadatas
 
 bdReference<bdRemoteTask> __thiscall
 DWObjectStore::listPublisherObjectsByCategory
-          (DWObjectStore *this,bdObjectStoreListPublisherObjectsByCategoryRequest *param_1,
-          bdObjectStoreListPublisherObjectsByCategoryResponse *param_2)
+          (DWObjectStore *this,bdObjectStoreListPublisherObjectsByCategoryRequest *request,
+          bdObjectStoreListPublisherObjectsByCategoryResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdObjectStore *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdObjectStoreListPublisherObjectsByCategoryRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getObjectStore
@@ -7284,11 +7322,11 @@ DWObjectStore::listPublisherObjectsByCategory
       if (pbVar4 != (bdObjectStore *)0x0) {
         pbVar4 = DWLobbyService::getObjectStore
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdObjectStore::listPublisherObjectsByCategory
+        other = bdObjectStore::listPublisherObjectsByCategory
                           (pbVar4,(bdObjectStoreListPublisherObjectsByCategoryRequest *)&local_res8,
-                           param_2);
+                           response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7302,7 +7340,7 @@ DWObjectStore::listPublisherObjectsByCategory
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -7312,21 +7350,21 @@ DWObjectStore::listPublisherObjectsByCategory
 
 bdReference<bdRemoteTask> __thiscall
 DWObjectStore::listUserObjectsByCategory
-          (DWObjectStore *this,bdObjectStoreListUserObjectsByCategoryRequest *param_1,
-          bdObjectStoreListUserObjectsByCategoryResponse *param_2)
+          (DWObjectStore *this,bdObjectStoreListUserObjectsByCategoryRequest *request,
+          bdObjectStoreListUserObjectsByCategoryResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdObjectStore *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdObjectStoreListUserObjectsByCategoryRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getObjectStore
@@ -7334,11 +7372,11 @@ DWObjectStore::listUserObjectsByCategory
       if (pbVar4 != (bdObjectStore *)0x0) {
         pbVar4 = DWLobbyService::getObjectStore
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdObjectStore::listUserObjectsByCategory
+        other = bdObjectStore::listUserObjectsByCategory
                           (pbVar4,(bdObjectStoreListUserObjectsByCategoryRequest *)&local_res8,
-                           param_2);
+                           response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7352,7 +7390,7 @@ DWObjectStore::listUserObjectsByCategory
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -7360,10 +7398,10 @@ DWObjectStore::listUserObjectsByCategory
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWPublisherVariables::init(DWPublisherVariables *this,DWWrappers *param_1)
+bool __thiscall DWPublisherVariables::init(DWPublisherVariables *this,DWWrappers *wrapper)
 
 {
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)wrapper;
   return true;
 }
 
@@ -7373,36 +7411,36 @@ bool __thiscall DWPublisherVariables::init(DWPublisherVariables *this,DWWrappers
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWPublisherVariables::retrievePublisherVariables(DWPublisherVariables *this,char *param_1)
+DWPublisherVariables::retrievePublisherVariables(DWPublisherVariables *this,char *nameSpace)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdPublisherVariables *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  nameSpace[0] = '\0';
+  nameSpace[1] = '\0';
+  nameSpace[2] = '\0';
+  nameSpace[3] = '\0';
+  nameSpace[4] = '\0';
+  nameSpace[5] = '\0';
+  nameSpace[6] = '\0';
+  nameSpace[7] = '\0';
   if ((DWWrappers *)this->_padding_ != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = nameSpace;
     bVar3 = DWWrappers::isReady((DWWrappers *)this->_padding_);
     if (bVar3) {
       pbVar4 = DWLobbyService::getPublisherVariables((DWLobbyService *)(this->_padding_ + 0x4410));
       if (pbVar4 != (bdPublisherVariables *)0x0) {
         pbVar4 = DWLobbyService::getPublisherVariables((DWLobbyService *)(this->_padding_ + 0x4410))
         ;
-        bVar5 = bdPublisherVariables::retrievePublisherVariables(pbVar4,(char *)&local_res8);
+        other = bdPublisherVariables::retrievePublisherVariables(pbVar4,(char *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)nameSpace,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7416,7 +7454,7 @@ DWPublisherVariables::retrievePublisherVariables(DWPublisherVariables *this,char
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)nameSpace;
 }
 
 
@@ -7426,22 +7464,22 @@ DWPublisherVariables::retrievePublisherVariables(DWPublisherVariables *this,char
 
 bdReference<bdRemoteTask> __thiscall
 DWPublisherVariables::retrievePublisherVariables
-          (DWPublisherVariables *this,char **param_1,ushort param_2)
+          (DWPublisherVariables *this,char **nameSpaces,ushort numNameSpaces)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdPublisherVariables *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined6 in_register_00000082;
   ushort in_R9W;
   undefined8 *local_res8;
   char **local_res10;
   
-  *param_1 = (char *)0x0;
+  *nameSpaces = (char *)0x0;
   if ((DWWrappers *)this->_padding_ != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = nameSpaces;
     bVar3 = DWWrappers::isReady((DWWrappers *)this->_padding_);
     if (bVar3) {
       pbVar4 = DWLobbyService::getPublisherVariables((DWLobbyService *)(this->_padding_ + 0x4410));
@@ -7452,12 +7490,13 @@ DWPublisherVariables::retrievePublisherVariables
         bdRetrievePublisherVariablesResponse::init(&this->m_response,in_R9W,&this->m_info);
         pbVar4 = DWLobbyService::getPublisherVariables((DWLobbyService *)(this->_padding_ + 0x4410))
         ;
-        bVar5 = bdPublisherVariables::retrievePublisherVariables
+        other = bdPublisherVariables::retrievePublisherVariables
                           (pbVar4,(ushort)&local_res8,(char **)(ulonglong)in_R9W,
                            (bdRetrievePublisherVariablesResponse *)
-                           CONCAT62(in_register_00000082,param_2));
+                           CONCAT62(in_register_00000082,numNameSpaces));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)nameSpaces,(bdReference<bdRemoteTask> *)other.m_ptr)
+        ;
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7471,7 +7510,7 @@ DWPublisherVariables::retrievePublisherVariables
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)nameSpaces;
 }
 
 
@@ -7481,7 +7520,7 @@ DWPublisherVariables::retrievePublisherVariables
 
 bool __thiscall
 DWPublisherVariables::getPublisherVariable
-          (DWPublisherVariables *this,char *param_1,char *param_2,char *param_3,int param_4)
+          (DWPublisherVariables *this,char *nameSpace,char *name,char *value,int size)
 
 {
   bool bVar1;
@@ -7493,7 +7532,7 @@ DWPublisherVariables::getPublisherVariable
      (pbVar3 = DWLobbyService::getPublisherVariables((DWLobbyService *)(this->_padding_ + 0x4410)),
      pbVar3 != (bdPublisherVariables *)0x0)) {
     pbVar3 = DWLobbyService::getPublisherVariables((DWLobbyService *)(this->_padding_ + 0x4410));
-    bVar2 = bdPublisherVariables::getVariable(pbVar3,param_1,param_2,param_3,param_4);
+    bVar2 = bdPublisherVariables::getVariable(pbVar3,nameSpace,name,value,size);
     return bVar2 == BD_AVAILABLE;
   }
   return false;
@@ -7506,7 +7545,7 @@ DWPublisherVariables::getPublisherVariable
 
 bool __thiscall
 DWPublisherVariables::getIterator
-          (DWPublisherVariables *this,char *param_1,bdPublisherVariablesIterator *param_2)
+          (DWPublisherVariables *this,char *nameSpace,bdPublisherVariablesIterator *iterator)
 
 {
   bool bVar1;
@@ -7520,7 +7559,7 @@ DWPublisherVariables::getIterator
       if (pbVar3 != (bdPublisherVariables *)0x0) {
         pbVar3 = DWLobbyService::getPublisherVariables((DWLobbyService *)(this->_padding_ + 0x4410))
         ;
-        bVar2 = bdPublisherVariables::getIterator(pbVar3,param_1,param_2);
+        bVar2 = bdPublisherVariables::getIterator(pbVar3,nameSpace,iterator);
         return bVar2 == BD_AVAILABLE;
       }
     }
@@ -7535,8 +7574,8 @@ DWPublisherVariables::getIterator
 
 bool __thiscall
 DWPublisherVariables::getKeyValueByIterator
-          (DWPublisherVariables *this,bdPublisherVariablesIterator *param_1,char *param_2,
-          uint param_3,char *param_4,uint param_5)
+          (DWPublisherVariables *this,bdPublisherVariablesIterator *iterator,char *key,uint keySize,
+          char *value,uint valueSize)
 
 {
   bool bVar1;
@@ -7549,10 +7588,10 @@ DWPublisherVariables::getKeyValueByIterator
      (pbVar3 = DWLobbyService::getPublisherVariables((DWLobbyService *)(this->_padding_ + 0x4410)),
      pbVar3 != (bdPublisherVariables *)0x0)) {
     pbVar3 = DWLobbyService::getPublisherVariables((DWLobbyService *)(this->_padding_ + 0x4410));
-    local_18.m_it = param_1->m_it;
-    local_18.m_map = param_1->m_map;
+    local_18.m_it = iterator->m_it;
+    local_18.m_map = iterator->m_map;
     bVar2 = bdPublisherVariables::getKeyValueByIterator
-                      (pbVar3,&local_18,param_2,param_3,param_4,param_5);
+                      (pbVar3,&local_18,key,keySize,value,valueSize);
     return bVar2 == BD_AVAILABLE;
   }
   return false;
@@ -7564,21 +7603,21 @@ DWPublisherVariables::getKeyValueByIterator
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWPublisherVariables::subscribeToGroup(DWPublisherVariables *this,uint param_1)
+DWPublisherVariables::subscribeToGroup(DWPublisherVariables *this,uint group)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdPublisherVariables *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   uint in_R8D;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,group);
   this_00->_padding_ = 0;
   if ((DWWrappers *)this->_padding_ != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -7589,9 +7628,9 @@ DWPublisherVariables::subscribeToGroup(DWPublisherVariables *this,uint param_1)
         pbVar4 = DWLobbyService::getPublisherVariables((DWLobbyService *)(this->_padding_ + 0x4410))
         ;
         truncate_cast<unsigned_short,unsigned_int>(in_R8D);
-        bVar5 = bdPublisherVariables::subscribeToGroup(pbVar4,(ushort)&local_res8);
+        other = bdPublisherVariables::subscribeToGroup(pbVar4,(ushort)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7613,11 +7652,11 @@ DWPublisherVariables::subscribeToGroup(DWPublisherVariables *this,uint param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWContentStreaming::init(DWContentStreaming *this,DWWrappers *param_1)
+bool __thiscall DWContentStreaming::init(DWContentStreaming *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
-  DWWrappers::registerWrapperForPump(param_1,(BaseDWWrapper *)this);
+  *(DWWrappers **)&this->field_0x8 = wrapper;
+  DWWrappers::registerWrapperForPump(wrapper,(BaseDWWrapper *)this);
   return true;
 }
 
@@ -7653,7 +7692,7 @@ void __thiscall DWContentStreaming::pump(DWContentStreaming *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall DWContentStreaming::enablePersistentThread(DWContentStreaming *this,bool param_1)
+void __thiscall DWContentStreaming::enablePersistentThread(DWContentStreaming *this,bool enable)
 
 {
   bool bVar1;
@@ -7667,7 +7706,7 @@ void __thiscall DWContentStreaming::enablePersistentThread(DWContentStreaming *t
       if (pbVar2 != (bdContentStreaming *)0x0) {
         pbVar2 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bdContentStreamingBase::enablePersistentThread((bdContentStreamingBase *)pbVar2,param_1);
+        bdContentStreamingBase::enablePersistentThread((bdContentStreamingBase *)pbVar2,enable);
       }
     }
   }
@@ -7680,14 +7719,14 @@ void __thiscall DWContentStreaming::enablePersistentThread(DWContentStreaming *t
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-DWContentStreaming::checkProgress(DWContentStreaming *this,uint *param_1,float *param_2)
+DWContentStreaming::checkProgress(DWContentStreaming *this,uint *bytesTransfered,float *dataRate)
 
 {
   bool bVar1;
   bdContentStreaming *pbVar2;
   
-  *param_1 = 0;
-  *param_2 = 0.0;
+  *bytesTransfered = 0;
+  *dataRate = 0.0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar1 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar1) {
@@ -7696,7 +7735,8 @@ DWContentStreaming::checkProgress(DWContentStreaming *this,uint *param_1,float *
       if (pbVar2 != (bdContentStreaming *)0x0) {
         pbVar2 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bdContentStreamingBase::checkProgress((bdContentStreamingBase *)pbVar2,param_1,param_2);
+        bdContentStreamingBase::checkProgress
+                  ((bdContentStreamingBase *)pbVar2,bytesTransfered,dataRate);
       }
     }
   }
@@ -7736,7 +7776,7 @@ int __thiscall DWContentStreaming::getLastHTTPError(DWContentStreaming *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall DWContentStreaming::abortHTTPOperation(DWContentStreaming *this,bool param_1)
+void __thiscall DWContentStreaming::abortHTTPOperation(DWContentStreaming *this,bool joinThread)
 
 {
   bool bVar1;
@@ -7750,7 +7790,7 @@ void __thiscall DWContentStreaming::abortHTTPOperation(DWContentStreaming *this,
       if (pbVar2 != (bdContentStreaming *)0x0) {
         pbVar2 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bdContentStreamingBase::abortHTTPOperation((bdContentStreamingBase *)pbVar2,param_1);
+        bdContentStreamingBase::abortHTTPOperation((bdContentStreamingBase *)pbVar2,joinThread);
       }
     }
   }
@@ -7764,23 +7804,23 @@ void __thiscall DWContentStreaming::abortHTTPOperation(DWContentStreaming *this,
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::listFilesByOwner
-          (DWContentStreaming *this,ulong64 param_1,uint param_2,ushort param_3,
-          bdFileMetaData *param_4,ushort param_5,ushort param_6,char *param_7)
+          (DWContentStreaming *this,ulong64 ownerID,uint startDate,ushort category,
+          bdFileMetaData *fileMetaData,ushort maxNumResults,ushort offset,char *fileName)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   undefined6 in_stack_ffffffffffffffaa;
   undefined6 in_stack_ffffffffffffffc2;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)ownerID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = ownerID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getContentStreaming
@@ -7788,13 +7828,13 @@ DWContentStreaming::listFilesByOwner
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::listFilesByOwner
-                          (pbVar4,(ulong64)&local_res8,param_2,param_3,
-                           (bdFileMetaData *)CONCAT62(in_stack_ffffffffffffffaa,param_4._0_2_),
-                           param_5,param_6,(char *)CONCAT62(in_stack_ffffffffffffffc2,param_7._0_2_)
-                          );
+        other = bdContentStreaming::listFilesByOwner
+                          (pbVar4,(ulong64)&local_res8,startDate,category,
+                           (bdFileMetaData *)CONCAT62(in_stack_ffffffffffffffaa,fileMetaData._0_2_),
+                           maxNumResults,offset,
+                           (char *)CONCAT62(in_stack_ffffffffffffffc2,fileName._0_2_));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)ownerID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7808,7 +7848,7 @@ DWContentStreaming::listFilesByOwner
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)ownerID;
 }
 
 
@@ -7818,20 +7858,20 @@ DWContentStreaming::listFilesByOwner
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::getFileMetaDataByID
-          (DWContentStreaming *this,uint param_1,ulong64 *param_2,bdFileMetaData *param_3)
+          (DWContentStreaming *this,uint numFileIDs,ulong64 *fileIDs,bdFileMetaData *fileDescriptor)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,numFileIDs);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -7842,11 +7882,11 @@ DWContentStreaming::getFileMetaDataByID
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::getFileMetaDataByID
-                          (pbVar4,(uint)&local_res8,(ulong64 *)((ulonglong)param_2 & 0xffffffff),
-                           param_3);
+        other = bdContentStreaming::getFileMetaDataByID
+                          (pbVar4,(uint)&local_res8,(ulong64 *)((ulonglong)fileIDs & 0xffffffff),
+                           fileDescriptor);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7870,22 +7910,22 @@ DWContentStreaming::getFileMetaDataByID
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::download
-          (DWContentStreaming *this,ulong64 param_1,void *param_2,uint param_3,
-          bdFileMetaData *param_4,uint param_5,uint param_6)
+          (DWContentStreaming *this,ulong64 fileID,void *fileData,uint fileDataSize,
+          bdFileMetaData *fileMetaData,uint startByte,uint endByte)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   undefined4 in_stack_ffffffffffffffbc;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)fileID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getContentStreaming
@@ -7893,12 +7933,12 @@ DWContentStreaming::download
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::download
-                          (pbVar4,(ulong64)&local_res8,param_2,param_3,
-                           (bdFileMetaData *)CONCAT44(in_stack_ffffffffffffffbc,param_4._0_4_),
-                           param_5,param_6);
+        other = bdContentStreaming::download
+                          (pbVar4,(ulong64)&local_res8,fileData,fileDataSize,
+                           (bdFileMetaData *)CONCAT44(in_stack_ffffffffffffffbc,fileMetaData._0_4_),
+                           startByte,endByte);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7912,7 +7952,7 @@ DWContentStreaming::download
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -7922,21 +7962,21 @@ DWContentStreaming::download
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::download
-          (DWContentStreaming *this,ulong64 param_1,bdDownloadInterceptor *param_2,
-          bdFileMetaData *param_3,uint param_4,uint param_5)
+          (DWContentStreaming *this,ulong64 fileID,bdDownloadInterceptor *downloadHandler,
+          bdFileMetaData *fileMetaData,uint startByte,uint endByte)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)fileID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getContentStreaming
@@ -7944,10 +7984,11 @@ DWContentStreaming::download
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::download
-                          (pbVar4,(ulong64)&local_res8,param_2,param_3,param_4,param_5);
+        other = bdContentStreaming::download
+                          (pbVar4,(ulong64)&local_res8,downloadHandler,fileMetaData,startByte,
+                           endByte);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -7961,7 +8002,7 @@ DWContentStreaming::download
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -7970,20 +8011,20 @@ DWContentStreaming::download
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWContentStreaming::removeFile(DWContentStreaming *this,ushort param_1)
+DWContentStreaming::removeFile(DWContentStreaming *this,ushort fileSlot)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined6 in_register_00000012;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   
-  this_00 = (bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
+  this_00 = (bdRemoteTask *)CONCAT62(in_register_00000012,fileSlot);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -7994,9 +8035,9 @@ DWContentStreaming::removeFile(DWContentStreaming *this,ushort param_1)
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::removeFile(pbVar4,(ushort)&local_res8);
+        other = bdContentStreaming::removeFile(pbVar4,(ushort)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8020,16 +8061,16 @@ DWContentStreaming::removeFile(DWContentStreaming *this,ushort param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::upload
-          (DWContentStreaming *this,ushort param_1,void *param_2,uint param_3,char *param_4,
-          ushort param_5,void *param_6,uint param_7,uint param_8,bdTag *param_9,bdFileID *param_10,
-          char *param_11)
+          (DWContentStreaming *this,ushort fileSlot,void *fileData,uint fileSize,char *fileName,
+          ushort category,void *thumbData,uint thumbDataSize,uint numTags,bdTag *tags,
+          bdFileID *fileID,char *DEPRECATED_clientLocale)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined6 in_register_00000012;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
@@ -8038,7 +8079,7 @@ DWContentStreaming::upload
   undefined6 in_stack_ffffffffffffff9a;
   undefined4 in_stack_ffffffffffffffb4;
   
-  this_00 = (bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
+  this_00 = (bdRemoteTask *)CONCAT62(in_register_00000012,fileSlot);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -8049,14 +8090,15 @@ DWContentStreaming::upload
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::upload
-                          (pbVar4,(ushort)&local_res8,(void *)((ulonglong)param_2 & 0xffff),param_3,
-                           (char *)CONCAT44(in_stack_ffffffffffffff8c,param_4._0_4_),param_5,
-                           (void *)CONCAT62(in_stack_ffffffffffffff9a,param_6._0_2_),param_7,param_8
-                           ,(bdTag *)CONCAT44(in_stack_ffffffffffffffb4,param_9._0_4_),param_10,
-                           param_11);
+        other = bdContentStreaming::upload
+                          (pbVar4,(ushort)&local_res8,(void *)((ulonglong)fileData & 0xffff),
+                           fileSize,(char *)CONCAT44(in_stack_ffffffffffffff8c,fileName._0_4_),
+                           category,(void *)CONCAT62(in_stack_ffffffffffffff9a,thumbData._0_2_),
+                           thumbDataSize,numTags,
+                           (bdTag *)CONCAT44(in_stack_ffffffffffffffb4,tags._0_4_),fileID,
+                           DEPRECATED_clientLocale);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8080,16 +8122,16 @@ DWContentStreaming::upload
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::upload
-          (DWContentStreaming *this,ushort param_1,bdUploadInterceptor *param_2,uint param_3,
-          char *param_4,ushort param_5,void *param_6,uint param_7,uint param_8,bdTag *param_9,
-          bdFileID *param_10,char *param_11)
+          (DWContentStreaming *this,ushort fileSlot,bdUploadInterceptor *uploadHandler,uint fileSize
+          ,char *fileName,ushort category,void *thumbData,uint thumbDataSize,uint numTags,
+          bdTag *tags,bdFileID *fileID,char *DEPRECATED_clientLocale)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined6 in_register_00000012;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
@@ -8098,7 +8140,7 @@ DWContentStreaming::upload
   undefined6 in_stack_ffffffffffffff9a;
   undefined4 in_stack_ffffffffffffffb4;
   
-  this_00 = (bdRemoteTask *)CONCAT62(in_register_00000012,param_1);
+  this_00 = (bdRemoteTask *)CONCAT62(in_register_00000012,fileSlot);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -8109,15 +8151,15 @@ DWContentStreaming::upload
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::upload
+        other = bdContentStreaming::upload
                           (pbVar4,(ushort)&local_res8,
-                           (bdUploadInterceptor *)((ulonglong)param_2 & 0xffff),param_3,
-                           (char *)CONCAT44(in_stack_ffffffffffffff8c,param_4._0_4_),param_5,
-                           (void *)CONCAT62(in_stack_ffffffffffffff9a,param_6._0_2_),param_7,param_8
-                           ,(bdTag *)CONCAT44(in_stack_ffffffffffffffb4,param_9._0_4_),param_10,
-                           param_11);
+                           (bdUploadInterceptor *)((ulonglong)uploadHandler & 0xffff),fileSize,
+                           (char *)CONCAT44(in_stack_ffffffffffffff8c,fileName._0_4_),category,
+                           (void *)CONCAT62(in_stack_ffffffffffffff9a,thumbData._0_2_),thumbDataSize
+                           ,numTags,(bdTag *)CONCAT44(in_stack_ffffffffffffffb4,tags._0_4_),fileID,
+                           DEPRECATED_clientLocale);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8141,23 +8183,24 @@ DWContentStreaming::upload
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::copyFromUserStorage
-          (DWContentStreaming *this,ulong64 param_1,ushort param_2,char *param_3,ushort param_4,
-          void *param_5,uint param_6,uint param_7,bdTag *param_8,bdFileID *param_9)
+          (DWContentStreaming *this,ulong64 userFileID,ushort fileSlot,char *fileName,
+          ushort category,void *metaData,uint metaDataSize,uint numTags,bdTag *tags,bdFileID *fileID
+          )
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   undefined6 in_stack_ffffffffffffffa2;
   undefined4 in_stack_ffffffffffffffbc;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userFileID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = userFileID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getContentStreaming
@@ -8165,13 +8208,14 @@ DWContentStreaming::copyFromUserStorage
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::copyFromUserStorage
-                          (pbVar4,(ulong64)&local_res8,param_2,(char *)((ulonglong)param_3 & 0xffff)
-                           ,param_4,(void *)CONCAT62(in_stack_ffffffffffffffa2,param_5._0_2_),
-                           param_6,param_7,
-                           (bdTag *)CONCAT44(in_stack_ffffffffffffffbc,param_8._0_4_),param_9);
+        other = bdContentStreaming::copyFromUserStorage
+                          (pbVar4,(ulong64)&local_res8,fileSlot,
+                           (char *)((ulonglong)fileName & 0xffff),category,
+                           (void *)CONCAT62(in_stack_ffffffffffffffa2,metaData._0_2_),metaDataSize,
+                           numTags,(bdTag *)CONCAT44(in_stack_ffffffffffffffbc,tags._0_4_),fileID);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userFileID,(bdReference<bdRemoteTask> *)other.m_ptr)
+        ;
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8185,7 +8229,7 @@ DWContentStreaming::copyFromUserStorage
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userFileID;
 }
 
 
@@ -8195,23 +8239,23 @@ DWContentStreaming::copyFromUserStorage
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::uploadUserSummaryMetaData
-          (DWContentStreaming *this,ulong64 param_1,void *param_2,uint param_3,void *param_4,
-          uint param_5,uint param_6,bdTag *param_7)
+          (DWContentStreaming *this,ulong64 fileID,void *summaryData,uint summaryDataSize,
+          void *metaData,uint metaDataSize,uint numTags,bdTag *tags)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   undefined4 in_stack_ffffffffffffffac;
   undefined4 in_stack_ffffffffffffffc4;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)fileID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getContentStreaming
@@ -8219,12 +8263,12 @@ DWContentStreaming::uploadUserSummaryMetaData
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::uploadUserSummaryMetaData
-                          (pbVar4,(ulong64)&local_res8,param_2,param_3,
-                           (void *)CONCAT44(in_stack_ffffffffffffffac,param_4._0_4_),param_5,param_6
-                           ,(bdTag *)CONCAT44(in_stack_ffffffffffffffc4,param_7._0_4_));
+        other = bdContentStreaming::uploadUserSummaryMetaData
+                          (pbVar4,(ulong64)&local_res8,summaryData,summaryDataSize,
+                           (void *)CONCAT44(in_stack_ffffffffffffffac,metaData._0_4_),metaDataSize,
+                           numTags,(bdTag *)CONCAT44(in_stack_ffffffffffffffc4,tags._0_4_));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8238,7 +8282,7 @@ DWContentStreaming::uploadUserSummaryMetaData
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -8248,21 +8292,21 @@ DWContentStreaming::uploadUserSummaryMetaData
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::downloadUserSummary
-          (DWContentStreaming *this,ulong64 param_1,void *param_2,uint param_3,uint param_4,
-          uint param_5)
+          (DWContentStreaming *this,ulong64 fileID,void *summaryData,uint summaryDataSize,
+          uint startByte,uint endByte)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)fileID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getContentStreaming
@@ -8270,10 +8314,11 @@ DWContentStreaming::downloadUserSummary
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::downloadUserSummary
-                          (pbVar4,(ulong64)&local_res8,param_2,param_3,param_4,param_5);
+        other = bdContentStreaming::downloadUserSummary
+                          (pbVar4,(ulong64)&local_res8,summaryData,summaryDataSize,startByte,endByte
+                          );
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8287,7 +8332,7 @@ DWContentStreaming::downloadUserSummary
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -8297,22 +8342,22 @@ DWContentStreaming::downloadUserSummary
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::listAllPublisherFiles
-          (DWContentStreaming *this,uint param_1,ushort param_2,bdFileMetaData *param_3,
-          ushort param_4,ushort param_5,char *param_6)
+          (DWContentStreaming *this,uint startDate,ushort category,bdFileMetaData *fileMetaData,
+          ushort maxNumResults,ushort offset,char *fileName)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   undefined6 in_stack_ffffffffffffffca;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,startDate);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -8323,12 +8368,12 @@ DWContentStreaming::listAllPublisherFiles
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::listAllPublisherFiles
-                          (pbVar4,(uint)&local_res8,param_2,
-                           (bdFileMetaData *)((ulonglong)param_3 & 0xffff),param_4,param_5,
-                           (char *)CONCAT62(in_stack_ffffffffffffffca,param_6._0_2_));
+        other = bdContentStreaming::listAllPublisherFiles
+                          (pbVar4,(uint)&local_res8,category,
+                           (bdFileMetaData *)((ulonglong)fileMetaData & 0xffff),maxNumResults,offset
+                           ,(char *)CONCAT62(in_stack_ffffffffffffffca,fileName._0_2_));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8352,22 +8397,22 @@ DWContentStreaming::listAllPublisherFiles
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::downloadPublisherFile
-          (DWContentStreaming *this,ulong64 param_1,void *param_2,uint param_3,
-          bdFileMetaData *param_4,uint param_5,uint param_6)
+          (DWContentStreaming *this,ulong64 fileID,void *fileData,uint fileDataSize,
+          bdFileMetaData *fileMetaData,uint startByte,uint endByte)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   undefined4 in_stack_ffffffffffffffbc;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)fileID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getContentStreaming
@@ -8375,12 +8420,12 @@ DWContentStreaming::downloadPublisherFile
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::downloadPublisherFile
-                          (pbVar4,(ulong64)&local_res8,param_2,param_3,
-                           (bdFileMetaData *)CONCAT44(in_stack_ffffffffffffffbc,param_4._0_4_),
-                           param_5,param_6);
+        other = bdContentStreaming::downloadPublisherFile
+                          (pbVar4,(ulong64)&local_res8,fileData,fileDataSize,
+                           (bdFileMetaData *)CONCAT44(in_stack_ffffffffffffffbc,fileMetaData._0_4_),
+                           startByte,endByte);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8394,7 +8439,7 @@ DWContentStreaming::downloadPublisherFile
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -8404,21 +8449,21 @@ DWContentStreaming::downloadPublisherFile
 
 bdReference<bdRemoteTask> __thiscall
 DWContentStreaming::downloadPublisherFile
-          (DWContentStreaming *this,ulong64 param_1,bdDownloadInterceptor *param_2,
-          bdFileMetaData *param_3,uint param_4,uint param_5)
+          (DWContentStreaming *this,ulong64 fileID,bdDownloadInterceptor *downloadHandler,
+          bdFileMetaData *fileMetaData,uint startByte,uint endByte)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdContentStreaming *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)fileID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getContentStreaming
@@ -8426,10 +8471,11 @@ DWContentStreaming::downloadPublisherFile
       if (pbVar4 != (bdContentStreaming *)0x0) {
         pbVar4 = DWLobbyService::getContentStreaming
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdContentStreaming::downloadPublisherFile
-                          (pbVar4,(ulong64)&local_res8,param_2,param_3,param_4,param_5);
+        other = bdContentStreaming::downloadPublisherFile
+                          (pbVar4,(ulong64)&local_res8,downloadHandler,fileMetaData,startByte,
+                           endByte);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8443,7 +8489,7 @@ DWContentStreaming::downloadPublisherFile
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -8451,11 +8497,11 @@ DWContentStreaming::downloadPublisherFile
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWPooledStorage::init(DWPooledStorage *this,DWWrappers *param_1)
+bool __thiscall DWPooledStorage::init(DWPooledStorage *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
-  DWWrappers::registerWrapperForPump(param_1,(BaseDWWrapper *)this);
+  *(DWWrappers **)&this->field_0x8 = wrapper;
+  DWWrappers::registerWrapperForPump(wrapper,(BaseDWWrapper *)this);
   return true;
 }
 
@@ -8491,7 +8537,7 @@ void __thiscall DWPooledStorage::pump(DWPooledStorage *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall DWPooledStorage::enablePersistentThread(DWPooledStorage *this,bool param_1)
+void __thiscall DWPooledStorage::enablePersistentThread(DWPooledStorage *this,bool enable)
 
 {
   bool bVar1;
@@ -8505,7 +8551,7 @@ void __thiscall DWPooledStorage::enablePersistentThread(DWPooledStorage *this,bo
       if (pbVar2 != (bdPooledStorage *)0x0) {
         pbVar2 = DWLobbyService::getPooledStorage
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bdContentStreamingBase::enablePersistentThread((bdContentStreamingBase *)pbVar2,param_1);
+        bdContentStreamingBase::enablePersistentThread((bdContentStreamingBase *)pbVar2,enable);
       }
     }
   }
@@ -8517,14 +8563,15 @@ void __thiscall DWPooledStorage::enablePersistentThread(DWPooledStorage *this,bo
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall DWPooledStorage::checkProgress(DWPooledStorage *this,uint *param_1,float *param_2)
+void __thiscall
+DWPooledStorage::checkProgress(DWPooledStorage *this,uint *bytesTransfered,float *dataRate)
 
 {
   bool bVar1;
   bdPooledStorage *pbVar2;
   
-  *param_1 = 0;
-  *param_2 = 0.0;
+  *bytesTransfered = 0;
+  *dataRate = 0.0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar1 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar1) {
@@ -8533,7 +8580,8 @@ void __thiscall DWPooledStorage::checkProgress(DWPooledStorage *this,uint *param
       if (pbVar2 != (bdPooledStorage *)0x0) {
         pbVar2 = DWLobbyService::getPooledStorage
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bdContentStreamingBase::checkProgress((bdContentStreamingBase *)pbVar2,param_1,param_2);
+        bdContentStreamingBase::checkProgress
+                  ((bdContentStreamingBase *)pbVar2,bytesTransfered,dataRate);
       }
     }
   }
@@ -8573,7 +8621,7 @@ int __thiscall DWPooledStorage::getLastHTTPError(DWPooledStorage *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall DWPooledStorage::abortHTTPOperation(DWPooledStorage *this,bool param_1)
+void __thiscall DWPooledStorage::abortHTTPOperation(DWPooledStorage *this,bool joinThread)
 
 {
   bool bVar1;
@@ -8587,7 +8635,7 @@ void __thiscall DWPooledStorage::abortHTTPOperation(DWPooledStorage *this,bool p
       if (pbVar2 != (bdPooledStorage *)0x0) {
         pbVar2 = DWLobbyService::getPooledStorage
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bdContentStreamingBase::abortHTTPOperation((bdContentStreamingBase *)pbVar2,param_1);
+        bdContentStreamingBase::abortHTTPOperation((bdContentStreamingBase *)pbVar2,joinThread);
       }
     }
   }
@@ -8601,23 +8649,23 @@ void __thiscall DWPooledStorage::abortHTTPOperation(DWPooledStorage *this,bool p
 
 bdReference<bdRemoteTask> __thiscall
 DWPooledStorage::upload
-          (DWPooledStorage *this,void *param_1,uint param_2,ushort param_3,char *param_4,
-          uint param_5,bdTag *param_6,bdFileID *param_7)
+          (DWPooledStorage *this,void *fileData,uint fileSize,ushort category,char *fileName,
+          uint numTags,bdTag *tags,bdFileID *fileID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdPooledStorage *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   void *local_res10;
   undefined6 in_stack_ffffffffffffffaa;
   undefined4 in_stack_ffffffffffffffbc;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)fileData = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileData;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getPooledStorage
@@ -8625,11 +8673,11 @@ DWPooledStorage::upload
       if (pbVar4 != (bdPooledStorage *)0x0) {
         pbVar4 = DWLobbyService::getPooledStorage
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdPooledStorage::upload
-                          (pbVar4,&local_res8,param_2,param_3,
-                           (char *)CONCAT62(in_stack_ffffffffffffffaa,param_4._0_2_),param_5,
-                           (bdTag *)CONCAT44(in_stack_ffffffffffffffbc,param_6._0_4_),param_7);
-        bdReference<bdRemoteTask>::operator=(param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+        other = bdPooledStorage::upload
+                          (pbVar4,&local_res8,fileSize,category,
+                           (char *)CONCAT62(in_stack_ffffffffffffffaa,fileName._0_2_),numTags,
+                           (bdTag *)CONCAT44(in_stack_ffffffffffffffbc,tags._0_4_),fileID);
+        bdReference<bdRemoteTask>::operator=(fileData,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8643,7 +8691,7 @@ DWPooledStorage::upload
       }
     }
   }
-  return (bdReference<bdRemoteTask>)param_1;
+  return (bdReference<bdRemoteTask>)fileData;
 }
 
 
@@ -8653,22 +8701,22 @@ DWPooledStorage::upload
 
 bdReference<bdRemoteTask> __thiscall
 DWPooledStorage::upload
-          (DWPooledStorage *this,bdUploadInterceptor *param_1,ushort param_2,char *param_3,
-          uint param_4,bdTag *param_5,bdFileID *param_6,char *param_7)
+          (DWPooledStorage *this,bdUploadInterceptor *uploadHandler,ushort category,char *fileName,
+          uint numTags,bdTag *tags,bdFileID *fileID,char *DEPRECATED_clientLocale)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdPooledStorage *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUploadInterceptor local_res8;
   bdUploadInterceptor *local_res10;
   undefined4 in_stack_ffffffffffffffb4;
   
-  *param_1 = (bdUploadInterceptor)0x0;
+  *uploadHandler = (bdUploadInterceptor)0x0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = uploadHandler;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getPooledStorage
@@ -8676,12 +8724,13 @@ DWPooledStorage::upload
       if (pbVar4 != (bdPooledStorage *)0x0) {
         pbVar4 = DWLobbyService::getPooledStorage
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdPooledStorage::upload
-                          (pbVar4,&local_res8,param_2,(char *)((ulonglong)param_3 & 0xffff),param_4,
-                           (bdTag *)CONCAT44(in_stack_ffffffffffffffb4,param_5._0_4_),param_6,
-                           param_7);
+        other = bdPooledStorage::upload
+                          (pbVar4,&local_res8,category,(char *)((ulonglong)fileName & 0xffff),
+                           numTags,(bdTag *)CONCAT44(in_stack_ffffffffffffffb4,tags._0_4_),fileID,
+                           DEPRECATED_clientLocale);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)uploadHandler,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (bdUploadInterceptor)0x0) {
           LOCK();
           piVar1 = (int *)((longlong)local_res8 + 8);
@@ -8695,7 +8744,7 @@ DWPooledStorage::upload
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)uploadHandler;
 }
 
 
@@ -8703,10 +8752,10 @@ DWPooledStorage::upload
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWTags::init(DWTags *this,DWWrappers *param_1)
+bool __thiscall DWTags::init(DWTags *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -8716,21 +8765,21 @@ bool __thiscall DWTags::init(DWTags *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTags::setTagsForEntityID(DWTags *this,uint param_1,ulong64 param_2,uint param_3,bdTag *param_4)
+DWTags::setTagsForEntityID(DWTags *this,uint collectionID,ulong64 entityID,uint numTags,bdTag *tags)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTags *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   undefined4 in_stack_ffffffffffffffcc;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,collectionID);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -8740,11 +8789,11 @@ DWTags::setTagsForEntityID(DWTags *this,uint param_1,ulong64 param_2,uint param_
       if (pbVar4 != (bdTags *)0x0) {
         pbVar4 = DWLobbyService::getTags((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410))
         ;
-        bVar5 = bdTags::setTagsForEntityID
-                          (pbVar4,(uint)&local_res8,param_2 & 0xffffffff,param_3,
-                           (bdTag *)CONCAT44(in_stack_ffffffffffffffcc,param_4._0_4_));
+        other = bdTags::setTagsForEntityID
+                          (pbVar4,(uint)&local_res8,entityID & 0xffffffff,numTags,
+                           (bdTag *)CONCAT44(in_stack_ffffffffffffffcc,tags._0_4_));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8768,15 +8817,15 @@ DWTags::setTagsForEntityID(DWTags *this,uint param_1,ulong64 param_2,uint param_
 
 bdReference<bdRemoteTask> __thiscall
 DWTags::searchByTags
-          (DWTags *this,uint param_1,uint param_2,uint param_3,bool param_4,uint param_5,
-          bdTag *param_6,bdFileID *param_7)
+          (DWTags *this,uint collectionID,uint startIndex,uint maxNumResults,bool orderNewestFirst,
+          uint numTags,bdTag *tags,bdFileID *results)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTags *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
@@ -8784,7 +8833,7 @@ DWTags::searchByTags
   undefined4 in_stack_ffffffffffffffb0;
   undefined4 in_stack_ffffffffffffffbc;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,collectionID);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -8794,13 +8843,13 @@ DWTags::searchByTags
       if (pbVar4 != (bdTags *)0x0) {
         pbVar4 = DWLobbyService::getTags((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410))
         ;
-        bVar5 = bdTags::searchByTags
-                          (pbVar4,(uint)&local_res8,param_2,param_3,param_4,
-                           CONCAT31((int3)((uint)in_stack_ffffffffffffffb0 >> 8),(undefined1)param_5
-                                   ),(bdTag *)CONCAT44(in_stack_ffffffffffffffbc,param_6._0_4_),
-                           param_7);
+        other = bdTags::searchByTags
+                          (pbVar4,(uint)&local_res8,startIndex,maxNumResults,orderNewestFirst,
+                           CONCAT31((int3)((uint)in_stack_ffffffffffffffb0 >> 8),(undefined1)numTags
+                                   ),(bdTag *)CONCAT44(in_stack_ffffffffffffffbc,tags._0_4_),results
+                          );
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8822,10 +8871,10 @@ DWTags::searchByTags
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWAntiCheat::init(DWAntiCheat *this,DWWrappers *param_1)
+bool __thiscall DWAntiCheat::init(DWAntiCheat *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -8835,20 +8884,20 @@ bool __thiscall DWAntiCheat::init(DWAntiCheat *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAntiCheat::answerChallenges(DWAntiCheat *this,bdAntiCheatResponses *param_1)
+DWAntiCheat::answerChallenges(DWAntiCheat *this,bdAntiCheatResponses *responses)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAntiCheat *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdAntiCheatResponses *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)responses = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = responses;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAntiCheat
@@ -8856,9 +8905,9 @@ DWAntiCheat::answerChallenges(DWAntiCheat *this,bdAntiCheatResponses *param_1)
       if (pbVar4 != (bdAntiCheat *)0x0) {
         pbVar4 = DWLobbyService::getAntiCheat
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAntiCheat::answerChallenges(pbVar4,(bdAntiCheatResponses *)&local_res8);
+        other = bdAntiCheat::answerChallenges(pbVar4,(bdAntiCheatResponses *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)responses,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8872,7 +8921,7 @@ DWAntiCheat::answerChallenges(DWAntiCheat *this,bdAntiCheatResponses *param_1)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)responses;
 }
 
 
@@ -8882,8 +8931,8 @@ DWAntiCheat::answerChallenges(DWAntiCheat *this,bdAntiCheatResponses *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWAntiCheat::reportConsoleDetails
-          (DWAntiCheat *this,uint param_1,uint param_2,ulong64 param_3,bdMACAddr *param_4,
-          ulong64 param_5,ulong64 param_6,bdConsoleID *param_7)
+          (DWAntiCheat *this,uint gameMode,uint gameVersion,ulong64 checksum,bdMACAddr *macAddress,
+          ulong64 internalAddr,ulong64 externalAddr,bdConsoleID *consoleID)
 
 {
   int *piVar1;
@@ -8891,14 +8940,14 @@ DWAntiCheat::reportConsoleDetails
   longlong lVar3;
   bool bVar4;
   bdAntiCheat *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   bdAuth *this_01;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,gameMode);
   this_01 = (bdAuth *)0x0;
   this_00->_padding_ = 0;
   local_res10 = this_00;
@@ -8914,11 +8963,11 @@ DWAntiCheat::reportConsoleDetails
         this_01 = *(bdAuth **)(*(longlong *)&this->field_0x8 + 0x43b8);
       }
       bdAuth::getExtendedAuthInfo(this_01);
-      bVar6 = bdAntiCheat::reportExtendedAuthInfo
-                        (pbVar5,(uint)&local_res8,param_2,param_3 & 0xffffffff,param_4,param_5,
-                         param_6,(bdExtendedAuthInfo *)param_7);
+      other = bdAntiCheat::reportExtendedAuthInfo
+                        (pbVar5,(uint)&local_res8,gameVersion,checksum & 0xffffffff,macAddress,
+                         internalAddr,externalAddr,(bdExtendedAuthInfo *)consoleID);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -8939,10 +8988,10 @@ DWAntiCheat::reportConsoleDetails
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWMail::init(DWMail *this,DWWrappers *param_1)
+bool __thiscall DWMail::init(DWMail *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -8952,22 +9001,22 @@ bool __thiscall DWMail::init(DWMail *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMail::getMailInfo(DWMail *this,bdMailInfo *param_1,uint param_2,uint param_3,bool param_4,
-                   bdUserAccountID *param_5)
+DWMail::getMailInfo(DWMail *this,bdMailInfo *mailInfos,uint startIndex,uint numMails,
+                   bool newestFirst,bdUserAccountID *userID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMail *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdMailInfo *local_res10;
   undefined7 in_stack_ffffffffffffffc1;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)mailInfos = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = mailInfos;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMail
@@ -8975,11 +9024,11 @@ DWMail::getMailInfo(DWMail *this,bdMailInfo *param_1,uint param_2,uint param_3,b
       if (pbVar4 != (bdMail *)0x0) {
         pbVar4 = DWLobbyService::getMail
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdMail::getMailInfo(pbVar4,(bdMailInfo *)&local_res8,param_2,param_3,param_4,
-                                    (bdUserAccountID *)
-                                    CONCAT71(in_stack_ffffffffffffffc1,param_5._0_1_));
+        other = bdMail::getMailInfo(pbVar4,(bdMailInfo *)&local_res8,startIndex,numMails,newestFirst
+                                    ,(bdUserAccountID *)
+                                     CONCAT71(in_stack_ffffffffffffffc1,userID._0_1_));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)mailInfos,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -8993,7 +9042,7 @@ DWMail::getMailInfo(DWMail *this,bdMailInfo *param_1,uint param_2,uint param_3,b
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mailInfos;
 }
 
 
@@ -9002,22 +9051,22 @@ DWMail::getMailInfo(DWMail *this,bdMailInfo *param_1,uint param_2,uint param_3,b
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMail::getMail(DWMail *this,ulong64 *param_1,uint param_2,bdMailBody *param_3,bool param_4,
-               bdUserAccountID *param_5)
+DWMail::getMail(DWMail *this,ulong64 *mailIDs,uint numMailIDs,bdMailBody *mails,bool deleteOnRead,
+               bdUserAccountID *userID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMail *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 *local_res10;
   undefined7 in_stack_ffffffffffffffc1;
   
-  *param_1 = 0;
+  *mailIDs = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = mailIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMail
@@ -9025,12 +9074,12 @@ DWMail::getMail(DWMail *this,ulong64 *param_1,uint param_2,bdMailBody *param_3,b
       if (pbVar4 != (bdMail *)0x0) {
         pbVar4 = DWLobbyService::getMail
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdMail::getMail(pbVar4,(ulong64 *)&local_res8,param_2,
-                                (bdMailBody *)((ulonglong)param_3 & 0xffffffff),param_4,
-                                (bdUserAccountID *)CONCAT71(in_stack_ffffffffffffffc1,param_5._0_1_)
-                               );
+        other = bdMail::getMail(pbVar4,(ulong64 *)&local_res8,numMailIDs,
+                                (bdMailBody *)((ulonglong)mails & 0xffffffff),deleteOnRead,
+                                (bdUserAccountID *)CONCAT71(in_stack_ffffffffffffffc1,userID._0_1_))
+        ;
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)mailIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -9044,7 +9093,7 @@ DWMail::getMail(DWMail *this,ulong64 *param_1,uint param_2,bdMailBody *param_3,b
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mailIDs;
 }
 
 
@@ -9053,23 +9102,23 @@ DWMail::getMail(DWMail *this,ulong64 *param_1,uint param_2,bdMailBody *param_3,b
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMail::sendMail(DWMail *this,void *param_1,uint param_2,ushort param_3,bdUserAccountID *param_4,
-                uint param_5,bdUserAccountID *param_6)
+DWMail::sendMail(DWMail *this,void *message,uint messageSize,ushort mailCategory,
+                bdUserAccountID *userIDs,uint numUserIDs,bdUserAccountID *senderID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMail *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   void *local_res10;
   undefined6 in_stack_ffffffffffffffba;
   undefined4 in_stack_ffffffffffffffcc;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)message = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = message;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMail
@@ -9077,12 +9126,12 @@ DWMail::sendMail(DWMail *this,void *param_1,uint param_2,ushort param_3,bdUserAc
       if (pbVar4 != (bdMail *)0x0) {
         pbVar4 = DWLobbyService::getMail
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdMail::sendMail(pbVar4,&local_res8,param_2,param_3,
+        other = bdMail::sendMail(pbVar4,&local_res8,messageSize,mailCategory,
                                  (bdUserAccountID *)
-                                 CONCAT62(in_stack_ffffffffffffffba,param_4._0_2_),param_5,
+                                 CONCAT62(in_stack_ffffffffffffffba,userIDs._0_2_),numUserIDs,
                                  (bdUserAccountID *)
-                                 CONCAT44(in_stack_ffffffffffffffcc,param_6._0_4_));
-        bdReference<bdRemoteTask>::operator=(param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                                 CONCAT44(in_stack_ffffffffffffffcc,senderID._0_4_));
+        bdReference<bdRemoteTask>::operator=(message,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -9096,7 +9145,7 @@ DWMail::sendMail(DWMail *this,void *param_1,uint param_2,ushort param_3,bdUserAc
       }
     }
   }
-  return (bdReference<bdRemoteTask>)param_1;
+  return (bdReference<bdRemoteTask>)message;
 }
 
 
@@ -9106,26 +9155,27 @@ DWMail::sendMail(DWMail *this,void *param_1,uint param_2,ushort param_3,bdUserAc
 
 bdReference<bdRemoteTask> __thiscall
 DWMail::sendMailWithDuration
-          (DWMail *this,void *param_1,uint param_2,ushort param_3,uint param_4,bool param_5,
-          bdUserAccountID *param_6,uint param_7,bdUserAccountID *param_8)
+          (DWMail *this,void *message,uint messageSize,ushort mailCategory,uint messageDuration,
+          bool returnOnExpiration,bdUserAccountID *userIDs,uint numUserIDs,bdUserAccountID *senderID
+          )
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMail *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   void *local_res10;
   undefined4 in_stack_ffffffffffffffa8;
-  undefined2 uVar6;
+  undefined2 uVar5;
   undefined7 in_stack_ffffffffffffffb9;
   undefined4 in_stack_ffffffffffffffcc;
   
-  uVar6 = (undefined2)((uint)in_stack_ffffffffffffffa8 >> 0x10);
-  *(undefined8 *)param_1 = 0;
+  uVar5 = (undefined2)((uint)in_stack_ffffffffffffffa8 >> 0x10);
+  *(undefined8 *)message = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = message;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMail
@@ -9133,12 +9183,13 @@ DWMail::sendMailWithDuration
       if (pbVar4 != (bdMail *)0x0) {
         pbVar4 = DWLobbyService::getMail
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdMail::sendMailWithDuration
-                          (pbVar4,&local_res8,param_2,param_3,CONCAT22(uVar6,(undefined2)param_4),
-                           param_5,(bdUserAccountID *)
-                                   CONCAT71(in_stack_ffffffffffffffb9,param_6._0_1_),param_7,
-                           (bdUserAccountID *)CONCAT44(in_stack_ffffffffffffffcc,param_8._0_4_));
-        bdReference<bdRemoteTask>::operator=(param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+        other = bdMail::sendMailWithDuration
+                          (pbVar4,&local_res8,messageSize,mailCategory,
+                           CONCAT22(uVar5,(undefined2)messageDuration),returnOnExpiration,
+                           (bdUserAccountID *)CONCAT71(in_stack_ffffffffffffffb9,userIDs._0_1_),
+                           numUserIDs,
+                           (bdUserAccountID *)CONCAT44(in_stack_ffffffffffffffcc,senderID._0_4_));
+        bdReference<bdRemoteTask>::operator=(message,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -9152,7 +9203,7 @@ DWMail::sendMailWithDuration
       }
     }
   }
-  return (bdReference<bdRemoteTask>)param_1;
+  return (bdReference<bdRemoteTask>)message;
 }
 
 
@@ -9161,20 +9212,20 @@ DWMail::sendMailWithDuration
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMail::deleteMail(DWMail *this,ulong64 *param_1,uint param_2,bdUserAccountID *param_3)
+DWMail::deleteMail(DWMail *this,ulong64 *mailIDs,uint numMailIDs,bdUserAccountID *userID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMail *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 *local_res10;
   
-  *param_1 = 0;
+  *mailIDs = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = mailIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMail
@@ -9182,10 +9233,10 @@ DWMail::deleteMail(DWMail *this,ulong64 *param_1,uint param_2,bdUserAccountID *p
       if (pbVar4 != (bdMail *)0x0) {
         pbVar4 = DWLobbyService::getMail
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdMail::deleteMail(pbVar4,(ulong64 *)&local_res8,param_2,
-                                   (bdUserAccountID *)((ulonglong)param_3 & 0xffffffff));
+        other = bdMail::deleteMail(pbVar4,(ulong64 *)&local_res8,numMailIDs,
+                                   (bdUserAccountID *)((ulonglong)userID & 0xffffffff));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)mailIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -9199,7 +9250,7 @@ DWMail::deleteMail(DWMail *this,ulong64 *param_1,uint param_2,bdUserAccountID *p
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mailIDs;
 }
 
 
@@ -9207,11 +9258,11 @@ DWMail::deleteMail(DWMail *this,ulong64 *param_1,uint param_2,bdUserAccountID *p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWEventLog::init(DWEventLog *this,DWWrappers *param_1)
+bool __thiscall DWEventLog::init(DWEventLog *this,DWWrappers *wrapper)
 
 {
-  this->_padding_ = (longlong)param_1;
-  DWWrappers::registerWrapperForPump(param_1,(BaseDWWrapper *)this);
+  this->_padding_ = (longlong)wrapper;
+  DWWrappers::registerWrapperForPump(wrapper,(BaseDWWrapper *)this);
   return true;
 }
 
@@ -9231,7 +9282,7 @@ void __thiscall DWEventLog::pump(DWEventLog *this)
   char cVar6;
   bool bVar7;
   bdEventLog *pbVar8;
-  bdReference<bdRemoteTask> bVar9;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   
   cVar6 = (**(code **)this->_padding_)();
@@ -9259,9 +9310,9 @@ void __thiscall DWEventLog::pump(DWEventLog *this)
       Com_Printf(0x19,"[DW] Filtering initialized\n");
     }
     else if ((this->m_filteringTask).m_ptr == (bdRemoteTask *)0x0) {
-      bVar9 = bdEventLog::initializeFiltering(pbVar8);
+      other = bdEventLog::initializeFiltering(pbVar8);
       bdReference<bdRemoteTask>::operator=
-                (&this->m_filteringTask,(bdReference<bdRemoteTask> *)bVar9.m_ptr);
+                (&this->m_filteringTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -9314,31 +9365,31 @@ bool __thiscall DWEventLog::isReadyToSend(DWEventLog *this)
 
 bdReference<bdRemoteTask> __thiscall
 DWEventLog::recordEventsMixed
-          (DWEventLog *this,bdEventInfo *param_1,uint param_2,bdEventLogID *param_3)
+          (DWEventLog *this,bdEventInfo *eventInfos,uint count,bdEventLogID *eventLogIDs)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdEventLog *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdEventInfo *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)eventInfos = 0;
   if ((((DWWrappers *)this->_padding_ != (DWWrappers *)0x0) &&
-      (local_res10 = param_1, bVar3 = DWWrappers::isReady((DWWrappers *)this->_padding_), bVar3)) &&
-     (pbVar4 = DWLobbyService::getEventLog((DWLobbyService *)(this->_padding_ + 0x4410)),
-     pbVar4 != (bdEventLog *)0x0)) {
+      (local_res10 = eventInfos, bVar3 = DWWrappers::isReady((DWWrappers *)this->_padding_), bVar3))
+     && (pbVar4 = DWLobbyService::getEventLog((DWLobbyService *)(this->_padding_ + 0x4410)),
+        pbVar4 != (bdEventLog *)0x0)) {
     pbVar4 = DWLobbyService::getEventLog((DWLobbyService *)(this->_padding_ + 0x4410));
     if ((pbVar4 != (bdEventLog *)0x0) && (bVar3 = bdEventLog::readyToSend(pbVar4), bVar3)) {
-      bVar5 = bdEventLog::recordEventsMixed
-                        (pbVar4,(bdEventInfo *)&local_res8,param_2,
-                         (bdEventLogID *)((ulonglong)param_3 & 0xffffffff));
+      other = bdEventLog::recordEventsMixed
+                        (pbVar4,(bdEventInfo *)&local_res8,count,
+                         (bdEventLogID *)((ulonglong)eventLogIDs & 0xffffffff));
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                ((bdReference<bdRemoteTask> *)eventInfos,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 == (undefined8 *)0x0) {
-        return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+        return (bdReference<bdRemoteTask>)(bdRemoteTask *)eventInfos;
       }
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -9346,18 +9397,18 @@ DWEventLog::recordEventsMixed
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar2 != 1) {
-        return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+        return (bdReference<bdRemoteTask>)(bdRemoteTask *)eventInfos;
       }
       if (local_res8 == (undefined8 *)0x0) {
-        return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+        return (bdReference<bdRemoteTask>)(bdRemoteTask *)eventInfos;
       }
       (**(code **)*local_res8)(local_res8,1);
-      return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+      return (bdReference<bdRemoteTask>)(bdRemoteTask *)eventInfos;
     }
     Com_Printf(0x19,"[DW] Trying to record event without having completed InitializeFiltering\n");
     this->m_filteringInitialized = false;
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)eventInfos;
 }
 
 
@@ -9365,10 +9416,10 @@ DWEventLog::recordEventsMixed
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWCounter::init(DWCounter *this,DWWrappers *param_1)
+bool __thiscall DWCounter::init(DWCounter *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -9378,20 +9429,20 @@ bool __thiscall DWCounter::init(DWCounter *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWCounter::incrementCounters(DWCounter *this,bdCounterValue *param_1,uint param_2)
+DWCounter::incrementCounters(DWCounter *this,bdCounterValue *counterIncrements,uint numEntries)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCounter *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdCounterValue *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)counterIncrements = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = counterIncrements;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getCounter
@@ -9399,9 +9450,10 @@ DWCounter::incrementCounters(DWCounter *this,bdCounterValue *param_1,uint param_
       if (pbVar4 != (bdCounter *)0x0) {
         pbVar4 = DWLobbyService::getCounter
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCounter::incrementCounters(pbVar4,(bdCounterValue *)&local_res8,param_2);
+        other = bdCounter::incrementCounters(pbVar4,(bdCounterValue *)&local_res8,numEntries);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)counterIncrements,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -9415,7 +9467,7 @@ DWCounter::incrementCounters(DWCounter *this,bdCounterValue *param_1,uint param_
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)counterIncrements;
 }
 
 
@@ -9424,20 +9476,20 @@ DWCounter::incrementCounters(DWCounter *this,bdCounterValue *param_1,uint param_
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWCounter::getCounterTotals(DWCounter *this,bdCounterValue *param_1,uint param_2)
+DWCounter::getCounterTotals(DWCounter *this,bdCounterValue *results,uint numCounterIDs)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCounter *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdCounterValue *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)results = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = results;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getCounter
@@ -9445,9 +9497,9 @@ DWCounter::getCounterTotals(DWCounter *this,bdCounterValue *param_1,uint param_2
       if (pbVar4 != (bdCounter *)0x0) {
         pbVar4 = DWLobbyService::getCounter
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCounter::getCounterTotals(pbVar4,(bdCounterValue *)&local_res8,param_2);
+        other = bdCounter::getCounterTotals(pbVar4,(bdCounterValue *)&local_res8,numCounterIDs);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)results,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -9461,7 +9513,7 @@ DWCounter::getCounterTotals(DWCounter *this,bdCounterValue *param_1,uint param_2
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -9469,10 +9521,10 @@ DWCounter::getCounterTotals(DWCounter *this,bdCounterValue *param_1,uint param_2
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWRichPresenceService::init(DWRichPresenceService *this,DWWrappers *param_1)
+bool __thiscall DWRichPresenceService::init(DWRichPresenceService *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -9486,15 +9538,15 @@ bool __thiscall DWRichPresenceService::init(DWRichPresenceService *this,DWWrappe
 
 bdReference<bdRemoteTask> __thiscall
 DWRichPresenceService::setInfo
-          (DWRichPresenceService *this,bdUserPresenceInfoV3 *param_1,bdUserAccountID *param_2,
-          bdSetUserPresenceResponse *param_3)
+          (DWRichPresenceService *this,bdUserPresenceInfoV3 *userPresenceInfo,
+          bdUserAccountID *userAccountId,bdSetUserPresenceResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformPresence *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined1 auStack_11b8 [32];
   undefined4 local_1198;
   undefined1 local_1190 [24];
@@ -9514,17 +9566,17 @@ DWRichPresenceService::setInfo
   local_1190[0xe] = -1;
   local_1190[0xf] = -1;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
-  param_1->m_online = false;
-  (param_1->m_platform).m_hasValue = false;
-  (param_1->m_platform).m_value.m_buffer[0] = '\0';
-  (param_1->m_platform).m_value.m_buffer[1] = '\0';
-  (param_1->m_platform).m_value.m_buffer[2] = '\0';
-  (param_1->m_platform).m_value.m_buffer[3] = '\0';
-  (param_1->m_platform).m_value.m_buffer[4] = '\0';
-  (param_1->m_platform).m_value.m_buffer[5] = '\0';
+  userPresenceInfo->m_online = false;
+  (userPresenceInfo->m_platform).m_hasValue = false;
+  (userPresenceInfo->m_platform).m_value.m_buffer[0] = '\0';
+  (userPresenceInfo->m_platform).m_value.m_buffer[1] = '\0';
+  (userPresenceInfo->m_platform).m_value.m_buffer[2] = '\0';
+  (userPresenceInfo->m_platform).m_value.m_buffer[3] = '\0';
+  (userPresenceInfo->m_platform).m_value.m_buffer[4] = '\0';
+  (userPresenceInfo->m_platform).m_value.m_buffer[5] = '\0';
   local_1198 = 1;
-  local_1190._16_8_ = param_1;
-  local_1178 = param_3;
+  local_1190._16_8_ = userPresenceInfo;
+  local_1178 = response;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -9532,18 +9584,19 @@ DWRichPresenceService::setInfo
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdCrossPlatformPresence *)0x0) {
         bdUserPresenceV3::bdUserPresenceV3(&local_1168);
-        bdUserPresenceV3::setPresence(&local_1168,(bdUserPresenceInfoV3 *)param_2);
+        bdUserPresenceV3::setPresence(&local_1168,(bdUserPresenceInfoV3 *)userAccountId);
         bdUserPresenceV3::setContext(&local_1168,"cod-shared");
-        bdUserPresenceV3::setUser(&local_1168,(bdUserAccountID *)param_3);
+        bdUserPresenceV3::setUser(&local_1168,(bdUserAccountID *)response);
         bdSetUserPresenceRequestV3::bdSetUserPresenceRequestV3(&local_8d8);
         bdSetUserPresenceRequestV3::setUserPresence(&local_8d8,&local_1168);
         pbVar4 = DWLobbyService::getRichPresence
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformPresence::setUserPresenceV3
+        other = bdCrossPlatformPresence::setUserPresenceV3
                           (pbVar4,(bdSetUserPresenceRequestV3 *)local_1190,
                            (bdSetUserPresenceResponse *)&local_8d8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userPresenceInfo,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_1190._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_1190._0_8_ + 8);
@@ -9560,9 +9613,9 @@ DWRichPresenceService::setInfo
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3[1].field_0x10);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_3[1].field_0x10);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&response[1].field_0x10);
+  bdReferencable::~bdReferencable((bdReferencable *)&response[1].field_0x10);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userPresenceInfo;
 }
 
 
@@ -9574,15 +9627,15 @@ DWRichPresenceService::setInfo
 
 bdReference<bdRemoteTask> __thiscall
 DWRichPresenceService::getInfo
-          (DWRichPresenceService *this,bdUserAccountID *param_1,int param_2,
-          bdGetUsersPresenceResponseV3 *param_3)
+          (DWRichPresenceService *this,bdUserAccountID *userIDs,int numUsers,
+          bdGetUsersPresenceResponseV3 *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformPresence *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000084;
   undefined1 auStack_7a8 [32];
   undefined4 local_788;
@@ -9600,10 +9653,10 @@ DWRichPresenceService::getInfo
   local_780[0xe] = -1;
   local_780[0xf] = -1;
   local_38 = __security_cookie ^ (ulonglong)auStack_7a8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userIDs = 0;
   local_788 = 1;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_780._16_8_ = param_1;
+    local_780._16_8_ = userIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getRichPresence
@@ -9614,15 +9667,15 @@ DWRichPresenceService::getInfo
         bdGetUsersPresenceRequestV3::setContext
                   ((bdGetUsersPresenceRequestV3 *)local_768,"cod-shared");
         bdGetUsersPresenceRequestV3::setUsers
-                  ((bdGetUsersPresenceRequestV3 *)local_768,(uint)param_3,
-                   (bdUserAccountID *)CONCAT44(in_register_00000084,param_2));
+                  ((bdGetUsersPresenceRequestV3 *)local_768,(uint)response,
+                   (bdUserAccountID *)CONCAT44(in_register_00000084,numUsers));
         pbVar4 = DWLobbyService::getRichPresence
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformPresence::getUsersPresenceV3
+        other = bdCrossPlatformPresence::getUsersPresenceV3
                           (pbVar4,(bdGetUsersPresenceRequestV3 *)local_780,
                            (bdGetUsersPresenceResponseV3 *)local_768);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_780._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_780._0_8_ + 8);
@@ -9640,7 +9693,7 @@ DWRichPresenceService::getInfo
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -9652,15 +9705,15 @@ DWRichPresenceService::getInfo
 
 bdReference<bdRemoteTask> __thiscall
 DWRichPresenceService::subscribeToPlayers
-          (DWRichPresenceService *this,bdUserAccountID *param_1,int param_2,
-          bdSubscribeToUsersPresenceResponseV3 *param_3)
+          (DWRichPresenceService *this,bdUserAccountID *userIDs,int numUsers,
+          bdSubscribeToUsersPresenceResponseV3 *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformPresence *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000084;
   undefined1 auStack_7a8 [32];
   undefined4 local_788;
@@ -9678,10 +9731,10 @@ DWRichPresenceService::subscribeToPlayers
   local_780[0xe] = -1;
   local_780[0xf] = -1;
   local_38 = __security_cookie ^ (ulonglong)auStack_7a8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userIDs = 0;
   local_788 = 1;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_780._16_8_ = param_1;
+    local_780._16_8_ = userIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getRichPresence
@@ -9692,15 +9745,15 @@ DWRichPresenceService::subscribeToPlayers
         bdSubscribeToUsersPresenceRequestV3::setContext
                   ((bdSubscribeToUsersPresenceRequestV3 *)local_768,"cod-shared");
         bdSubscribeToUsersPresenceRequestV3::setUsers
-                  ((bdSubscribeToUsersPresenceRequestV3 *)local_768,(uint)param_3,
-                   (bdUserAccountID *)CONCAT44(in_register_00000084,param_2));
+                  ((bdSubscribeToUsersPresenceRequestV3 *)local_768,(uint)response,
+                   (bdUserAccountID *)CONCAT44(in_register_00000084,numUsers));
         pbVar4 = DWLobbyService::getRichPresence
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformPresence::subscribeToUsersPresenceV3
+        other = bdCrossPlatformPresence::subscribeToUsersPresenceV3
                           (pbVar4,(bdSubscribeToUsersPresenceRequestV3 *)local_780,
                            (bdSubscribeToUsersPresenceResponseV3 *)local_768);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_780._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_780._0_8_ + 8);
@@ -9718,7 +9771,7 @@ DWRichPresenceService::subscribeToPlayers
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -9731,15 +9784,15 @@ DWRichPresenceService::subscribeToPlayers
 
 bdReference<bdRemoteTask> __thiscall
 DWRichPresenceService::unsubscribeToPlayers
-          (DWRichPresenceService *this,bdUserAccountID *param_1,int param_2,
-          bdUnsubscribeFromUsersPresenceResponse *param_3)
+          (DWRichPresenceService *this,bdUserAccountID *userIDs,int numUsers,
+          bdUnsubscribeFromUsersPresenceResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformPresence *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000084;
   undefined1 auStack_1cc8 [32];
   undefined4 local_1ca8;
@@ -9757,10 +9810,10 @@ DWRichPresenceService::unsubscribeToPlayers
   local_1ca0[0xe] = -1;
   local_1ca0[0xf] = -1;
   local_38 = __security_cookie ^ (ulonglong)auStack_1cc8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userIDs = 0;
   local_1ca8 = 1;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_1ca0._16_8_ = param_1;
+    local_1ca0._16_8_ = userIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getRichPresence
@@ -9771,15 +9824,15 @@ DWRichPresenceService::unsubscribeToPlayers
         bdUnsubscribeFromUsersPresenceRequest::setContext
                   ((bdUnsubscribeFromUsersPresenceRequest *)&stack0xffffffffffffe378,"cod-shared");
         bdUnsubscribeFromUsersPresenceRequest::setUsers
-                  ((bdUnsubscribeFromUsersPresenceRequest *)&stack0xffffffffffffe378,(uint)param_3,
-                   (bdUserAccountID *)CONCAT44(in_register_00000084,param_2));
+                  ((bdUnsubscribeFromUsersPresenceRequest *)&stack0xffffffffffffe378,(uint)response,
+                   (bdUserAccountID *)CONCAT44(in_register_00000084,numUsers));
         pbVar4 = DWLobbyService::getRichPresence
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformPresence::unsubscribeFromUsers
+        other = bdCrossPlatformPresence::unsubscribeFromUsers
                           (pbVar4,(bdUnsubscribeFromUsersPresenceRequest *)local_1ca0,
                            (bdUnsubscribeFromUsersPresenceResponse *)&stack0xffffffffffffe378);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_1ca0._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_1ca0._0_8_ + 8);
@@ -9795,7 +9848,7 @@ DWRichPresenceService::unsubscribeToPlayers
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -9805,7 +9858,8 @@ DWRichPresenceService::unsubscribeToPlayers
 
 bool __thiscall
 DWRichPresenceService::registerPushMessageHandler
-          (DWRichPresenceService *this,bdCrossPlatformPresencePushMessageHandler *param_1)
+          (DWRichPresenceService *this,bdCrossPlatformPresencePushMessageHandler *pushMessageHandler
+          )
 
 {
   bool bVar1;
@@ -9819,7 +9873,7 @@ DWRichPresenceService::registerPushMessageHandler
       if (pbVar2 != (bdCrossPlatformPresence *)0x0) {
         pbVar2 = DWLobbyService::getRichPresence
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar1 = bdCrossPlatformPresence::registerPushMessageHandler(pbVar2,param_1);
+        bVar1 = bdCrossPlatformPresence::registerPushMessageHandler(pbVar2,pushMessageHandler);
         return bVar1;
       }
     }
@@ -9834,7 +9888,8 @@ DWRichPresenceService::registerPushMessageHandler
 
 bool __thiscall
 DWRichPresenceService::unregisterPushMessageHandler
-          (DWRichPresenceService *this,bdCrossPlatformPresencePushMessageHandler *param_1)
+          (DWRichPresenceService *this,bdCrossPlatformPresencePushMessageHandler *pushMessageHandler
+          )
 
 {
   bool bVar1;
@@ -9848,7 +9903,7 @@ DWRichPresenceService::unregisterPushMessageHandler
       if (pbVar2 != (bdCrossPlatformPresence *)0x0) {
         pbVar2 = DWLobbyService::getRichPresence
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar1 = bdCrossPlatformPresence::unregisterPushMessageHandler(pbVar2,param_1);
+        bVar1 = bdCrossPlatformPresence::unregisterPushMessageHandler(pbVar2,pushMessageHandler);
         return bVar1;
       }
     }
@@ -9861,10 +9916,10 @@ DWRichPresenceService::unregisterPushMessageHandler
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWTeams::init(DWTeams *this,DWWrappers *param_1)
+bool __thiscall DWTeams::init(DWTeams *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -9874,7 +9929,7 @@ bool __thiscall DWTeams::init(DWTeams *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::createTeam(DWTeams *this,char *param_1,bdTeamInfoV2 *param_2)
+DWTeams::createTeam(DWTeams *this,char *teamName,bdTeamInfoV2 *teamInfo)
 
 {
   int *piVar1;
@@ -9882,22 +9937,22 @@ DWTeams::createTeam(DWTeams *this,char *param_1,bdTeamInfoV2 *param_2)
   bool bVar3;
   bdTeams *pbVar4;
   bdUserAccountID *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R9;
   undefined8 *local_res8;
   char *local_res10;
   bdUserAccountID local_60;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamName;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -9906,9 +9961,9 @@ DWTeams::createTeam(DWTeams *this,char *param_1,bdTeamInfoV2 *param_2)
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         pbVar5 = bdUserAccountID::bdUserAccountID(&local_60);
-        bVar6 = bdTeams::createTeamV2(pbVar4,(char *)&local_res8,param_2,in_R9,SUB81(pbVar5,0));
+        other = bdTeams::createTeamV2(pbVar4,(char *)&local_res8,teamInfo,in_R9,SUB81(pbVar5,0));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamName,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -9922,7 +9977,7 @@ DWTeams::createTeam(DWTeams *this,char *param_1,bdTeamInfoV2 *param_2)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -9933,14 +9988,14 @@ DWTeams::createTeam(DWTeams *this,char *param_1,bdTeamInfoV2 *param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::promoteMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+DWTeams::promoteMember(DWTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R9;
   undefined1 auStack_c8 [32];
   undefined4 local_a8;
@@ -9952,9 +10007,9 @@ DWTeams::promoteMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_98 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_c8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   local_a8 = 1;
-  local_90 = param_1;
+  local_90 = teamID;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -9964,9 +10019,9 @@ DWTeams::promoteMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_80,in_R9);
-        bVar5 = bdTeams::promoteMember(pbVar4,(ulong64)&local_a0,param_2);
+        other = bdTeams::promoteMember(pbVar4,(ulong64)&local_a0,userID);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_a0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_a0 + 1);
@@ -9982,7 +10037,7 @@ DWTeams::promoteMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -9993,14 +10048,14 @@ DWTeams::promoteMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::promoteMemberToOwner(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+DWTeams::promoteMemberToOwner(DWTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R9;
   undefined1 auStack_c8 [32];
   undefined4 local_a8;
@@ -10012,9 +10067,9 @@ DWTeams::promoteMemberToOwner(DWTeams *this,ulong64 param_1,bdUserAccountID *par
   
   local_98 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_c8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   local_a8 = 1;
-  local_90 = param_1;
+  local_90 = teamID;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -10024,9 +10079,9 @@ DWTeams::promoteMemberToOwner(DWTeams *this,ulong64 param_1,bdUserAccountID *par
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_80,in_R9);
-        bVar5 = bdTeams::promoteMemberToOwner(pbVar4,(ulong64)&local_a0,param_2);
+        other = bdTeams::promoteMemberToOwner(pbVar4,(ulong64)&local_a0,userID);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_a0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_a0 + 1);
@@ -10042,7 +10097,7 @@ DWTeams::promoteMemberToOwner(DWTeams *this,ulong64 param_1,bdUserAccountID *par
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10053,14 +10108,14 @@ DWTeams::promoteMemberToOwner(DWTeams *this,ulong64 param_1,bdUserAccountID *par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::demoteMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+DWTeams::demoteMember(DWTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R9;
   undefined1 auStack_c8 [32];
   undefined4 local_a8;
@@ -10072,9 +10127,9 @@ DWTeams::demoteMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_98 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_c8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   local_a8 = 1;
-  local_90 = param_1;
+  local_90 = teamID;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -10084,9 +10139,9 @@ DWTeams::demoteMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_80,in_R9);
-        bVar5 = bdTeams::demoteMember(pbVar4,(ulong64)&local_a0,param_2);
+        other = bdTeams::demoteMember(pbVar4,(ulong64)&local_a0,userID);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_a0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_a0 + 1);
@@ -10102,7 +10157,7 @@ DWTeams::demoteMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10113,14 +10168,14 @@ DWTeams::demoteMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::kickMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+DWTeams::kickMember(DWTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R9;
   undefined1 auStack_c8 [32];
   undefined4 local_a8;
@@ -10132,9 +10187,9 @@ DWTeams::kickMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_98 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_c8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   local_a8 = 1;
-  local_90 = param_1;
+  local_90 = teamID;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -10144,9 +10199,9 @@ DWTeams::kickMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_80,in_R9);
-        bVar5 = bdTeams::kickMember(pbVar4,(ulong64)&local_a0,param_2);
+        other = bdTeams::kickMember(pbVar4,(ulong64)&local_a0,userID);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_a0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_a0 + 1);
@@ -10162,7 +10217,7 @@ DWTeams::kickMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10173,14 +10228,14 @@ DWTeams::kickMember(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::leaveTeam(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+DWTeams::leaveTeam(DWTeams *this,ulong64 teamID,bdUserAccountID *newOwnerID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R9;
   undefined1 auStack_c8 [32];
   undefined4 local_a8;
@@ -10192,9 +10247,9 @@ DWTeams::leaveTeam(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_98 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_c8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   local_a8 = 1;
-  local_90 = param_1;
+  local_90 = teamID;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -10204,9 +10259,9 @@ DWTeams::leaveTeam(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_80,in_R9);
-        bVar5 = bdTeams::leaveTeam(pbVar4,(ulong64)&local_a0,param_2);
+        other = bdTeams::leaveTeam(pbVar4,(ulong64)&local_a0,newOwnerID);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_a0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_a0 + 1);
@@ -10222,7 +10277,7 @@ DWTeams::leaveTeam(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10234,15 +10289,16 @@ DWTeams::leaveTeam(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
 
 bdReference<bdRemoteTask> __thiscall
 DWTeams::proposeMembership
-          (DWTeams *this,ulong64 param_1,bdUserAccountID *param_2,void *param_3,uint param_4)
+          (DWTeams *this,ulong64 teamID,bdUserAccountID *newUserID,void *attachment,
+          uint attachmentSize)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdUserAccountID *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdUserAccountID *attachment_00;
+  bdReference<bdRemoteTask> other;
   undefined1 auStackY_e8 [32];
   undefined8 *local_b0;
   undefined8 local_a8;
@@ -10253,9 +10309,9 @@ DWTeams::proposeMembership
   
   local_a8 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_a0 = param_1;
-  local_48 = param_3;
+  *(undefined8 *)teamID = 0;
+  local_a0 = teamID;
+  local_48 = attachment;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -10264,10 +10320,11 @@ DWTeams::proposeMembership
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        pbVar5 = bdUserAccountID::bdUserAccountID(&local_90,param_3);
-        bVar6 = bdTeams::proposeMembership(pbVar4,(ulong64)&local_b0,param_2,pbVar5,param_4);
+        attachment_00 = bdUserAccountID::bdUserAccountID(&local_90,attachment);
+        other = bdTeams::proposeMembership
+                          (pbVar4,(ulong64)&local_b0,newUserID,attachment_00,attachmentSize);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_b0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_b0 + 1);
@@ -10281,9 +10338,9 @@ DWTeams::proposeMembership
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)param_3 + 0x38));
-  bdReferencable::~bdReferencable((bdReferencable *)((longlong)param_3 + 0x38));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)attachment + 0x38));
+  bdReferencable::~bdReferencable((bdReferencable *)((longlong)attachment + 0x38));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10291,22 +10348,22 @@ DWTeams::proposeMembership
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall DWTeams::rejectMembership(DWTeams *this,ulong64 param_1)
+bdReference<bdRemoteTask> __thiscall DWTeams::rejectMembership(DWTeams *this,ulong64 teamID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R8;
   undefined8 *local_res8;
   ulong64 local_res10;
   bdUserAccountID local_68;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10315,9 +10372,9 @@ bdReference<bdRemoteTask> __thiscall DWTeams::rejectMembership(DWTeams *this,ulo
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_68);
-        bVar5 = bdTeams::rejectMembership(pbVar4,(ulong64)&local_res8,in_R8);
+        other = bdTeams::rejectMembership(pbVar4,(ulong64)&local_res8,in_R8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10331,7 +10388,7 @@ bdReference<bdRemoteTask> __thiscall DWTeams::rejectMembership(DWTeams *this,ulo
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10339,22 +10396,22 @@ bdReference<bdRemoteTask> __thiscall DWTeams::rejectMembership(DWTeams *this,ulo
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall DWTeams::acceptMembership(DWTeams *this,ulong64 param_1)
+bdReference<bdRemoteTask> __thiscall DWTeams::acceptMembership(DWTeams *this,ulong64 teamID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R8;
   undefined8 *local_res8;
   ulong64 local_res10;
   bdUserAccountID local_68;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10363,9 +10420,9 @@ bdReference<bdRemoteTask> __thiscall DWTeams::acceptMembership(DWTeams *this,ulo
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_68);
-        bVar5 = bdTeams::acceptMembership(pbVar4,(ulong64)&local_res8,in_R8);
+        other = bdTeams::acceptMembership(pbVar4,(ulong64)&local_res8,in_R8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10379,7 +10436,7 @@ bdReference<bdRemoteTask> __thiscall DWTeams::acceptMembership(DWTeams *this,ulo
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10388,22 +10445,22 @@ bdReference<bdRemoteTask> __thiscall DWTeams::acceptMembership(DWTeams *this,ulo
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::getIncomingProposals(DWTeams *this,bdTeamProposal *param_1,uint param_2)
+DWTeams::getIncomingProposals(DWTeams *this,bdTeamProposal *incomingProposals,uint maxNumProposals)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   uint in_R9D;
   undefined8 *local_res8;
   bdTeamProposal *local_res10;
   bdUserAccountID local_60;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)incomingProposals = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = incomingProposals;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10412,11 +10469,12 @@ DWTeams::getIncomingProposals(DWTeams *this,bdTeamProposal *param_1,uint param_2
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_60);
-        bVar5 = bdTeams::getIncomingProposals
-                          (pbVar4,(bdTeamProposal *)&local_res8,param_2,
+        other = bdTeams::getIncomingProposals
+                          (pbVar4,(bdTeamProposal *)&local_res8,maxNumProposals,
                            (bdUserAccountID *)(ulonglong)in_R9D);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)incomingProposals,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10430,7 +10488,7 @@ DWTeams::getIncomingProposals(DWTeams *this,bdTeamProposal *param_1,uint param_2
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)incomingProposals;
 }
 
 
@@ -10439,20 +10497,21 @@ DWTeams::getIncomingProposals(DWTeams *this,bdTeamProposal *param_1,uint param_2
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::getPublicProfiles(DWTeams *this,ulong64 *param_1,bdTeamProfile *param_2,uint param_3)
+DWTeams::getPublicProfiles
+          (DWTeams *this,ulong64 *teamIDs,bdTeamProfile *publicProfiles,uint numTeams)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 *local_res10;
   
-  *param_1 = 0;
+  *teamIDs = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10460,9 +10519,9 @@ DWTeams::getPublicProfiles(DWTeams *this,ulong64 *param_1,bdTeamProfile *param_2
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdTeams::getPublicProfiles(pbVar4,(ulong64 *)&local_res8,param_2,param_3);
+        other = bdTeams::getPublicProfiles(pbVar4,(ulong64 *)&local_res8,publicProfiles,numTeams);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10476,7 +10535,7 @@ DWTeams::getPublicProfiles(DWTeams *this,ulong64 *param_1,bdTeamProfile *param_2
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamIDs;
 }
 
 
@@ -10485,20 +10544,20 @@ DWTeams::getPublicProfiles(DWTeams *this,ulong64 *param_1,bdTeamProfile *param_2
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::getPrivateProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
+DWTeams::getPrivateProfile(DWTeams *this,ulong64 teamID,bdTeamProfile *privateProfile)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10506,9 +10565,9 @@ DWTeams::getPrivateProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdTeams::getPrivateProfile(pbVar4,(ulong64)&local_res8,param_2);
+        other = bdTeams::getPrivateProfile(pbVar4,(ulong64)&local_res8,privateProfile);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10522,7 +10581,7 @@ DWTeams::getPrivateProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10531,20 +10590,20 @@ DWTeams::getPrivateProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::setPublicProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
+DWTeams::setPublicProfile(DWTeams *this,ulong64 teamID,bdTeamProfile *publicProfile)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10552,9 +10611,9 @@ DWTeams::setPublicProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdTeams::setPublicProfile(pbVar4,(ulong64)&local_res8,param_2);
+        other = bdTeams::setPublicProfile(pbVar4,(ulong64)&local_res8,publicProfile);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10568,7 +10627,7 @@ DWTeams::setPublicProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10577,20 +10636,20 @@ DWTeams::setPublicProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::setPrivateProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
+DWTeams::setPrivateProfile(DWTeams *this,ulong64 teamID,bdTeamProfile *privateProfile)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10598,9 +10657,9 @@ DWTeams::setPrivateProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdTeams::setPrivateProfile(pbVar4,(ulong64)&local_res8,param_2);
+        other = bdTeams::setPrivateProfile(pbVar4,(ulong64)&local_res8,privateProfile);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10614,7 +10673,7 @@ DWTeams::setPrivateProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10624,20 +10683,21 @@ DWTeams::setPrivateProfile(DWTeams *this,ulong64 param_1,bdTeamProfile *param_2)
 
 bdReference<bdRemoteTask> __thiscall
 DWTeams::getPrivateMemberProfiles
-          (DWTeams *this,ulong64 param_1,bdTeamMemberProfile *param_2,uint param_3)
+          (DWTeams *this,ulong64 teamID,bdTeamMemberProfile *privateMemberProfiles,
+          uint numTeamMembers)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10645,9 +10705,10 @@ DWTeams::getPrivateMemberProfiles
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdTeams::getPrivateMemberProfiles(pbVar4,(ulong64)&local_res8,param_2,param_3);
+        other = bdTeams::getPrivateMemberProfiles
+                          (pbVar4,(ulong64)&local_res8,privateMemberProfiles,numTeamMembers);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10661,7 +10722,7 @@ DWTeams::getPrivateMemberProfiles
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10670,20 +10731,21 @@ DWTeams::getPrivateMemberProfiles
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::setPrivateMemberProfile(DWTeams *this,ulong64 param_1,bdTeamMemberProfile *param_2)
+DWTeams::setPrivateMemberProfile
+          (DWTeams *this,ulong64 teamID,bdTeamMemberProfile *teamMemberProfile)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10691,9 +10753,9 @@ DWTeams::setPrivateMemberProfile(DWTeams *this,ulong64 param_1,bdTeamMemberProfi
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdTeams::setPrivateMemberProfile(pbVar4,(ulong64)&local_res8,param_2);
+        other = bdTeams::setPrivateMemberProfile(pbVar4,(ulong64)&local_res8,teamMemberProfile);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10707,7 +10769,7 @@ DWTeams::setPrivateMemberProfile(DWTeams *this,ulong64 param_1,bdTeamMemberProfi
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10716,23 +10778,23 @@ DWTeams::setPrivateMemberProfile(DWTeams *this,ulong64 param_1,bdTeamMemberProfi
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::getMemberships(DWTeams *this,bdTeamInfo *param_1,uint param_2)
+DWTeams::getMemberships(DWTeams *this,bdTeamInfo *teamInfos,uint maxNumTeams)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   uint in_R9D;
   undefined8 *local_res8;
   bdTeamInfo *local_res10;
   uint in_stack_ffffffffffffff7c;
   bdUserAccountID local_60;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamInfos = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamInfos;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10741,11 +10803,11 @@ DWTeams::getMemberships(DWTeams *this,bdTeamInfo *param_1,uint param_2)
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_60);
-        bVar5 = bdTeams::getMemberships
-                          (pbVar4,(bdTeamInfo *)&local_res8,param_2,in_R9D,
+        other = bdTeams::getMemberships
+                          (pbVar4,(bdTeamInfo *)&local_res8,maxNumTeams,in_R9D,
                            (bdUserAccountID *)((ulonglong)in_stack_ffffffffffffff7c << 0x20));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamInfos,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10759,7 +10821,7 @@ DWTeams::getMemberships(DWTeams *this,bdTeamInfo *param_1,uint param_2)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamInfos;
 }
 
 
@@ -10770,15 +10832,16 @@ DWTeams::getMemberships(DWTeams *this,bdTeamInfo *param_1,uint param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::getMembershipsUser(DWTeams *this,bdUserAccountID *param_1,bdTeamInfo *param_2,uint param_3)
+DWTeams::getMembershipsUser
+          (DWTeams *this,bdUserAccountID *userID,bdTeamInfo *teamInfos,uint maxNumTeams)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdTeamInfo *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdTeamInfo *teamInfos_00;
+  bdReference<bdRemoteTask> other;
   uint in_stack_00000028;
   undefined1 auStackY_d8 [32];
   undefined8 *local_a0;
@@ -10790,9 +10853,9 @@ DWTeams::getMembershipsUser(DWTeams *this,bdUserAccountID *param_1,bdTeamInfo *p
   
   local_98 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_d8;
-  *(undefined8 *)param_1 = 0;
-  local_90 = param_1;
-  local_38 = param_2;
+  *(undefined8 *)userID = 0;
+  local_90 = userID;
+  local_38 = teamInfos;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -10801,12 +10864,13 @@ DWTeams::getMembershipsUser(DWTeams *this,bdUserAccountID *param_1,bdTeamInfo *p
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        pbVar5 = (bdTeamInfo *)
-                 bdUserAccountID::bdUserAccountID(&local_80,(bdUserAccountID *)param_2);
-        bVar6 = bdTeams::getMembershipsUser
-                          (pbVar4,(bdUserAccountID *)&local_a0,pbVar5,param_3,in_stack_00000028);
+        teamInfos_00 = (bdTeamInfo *)
+                       bdUserAccountID::bdUserAccountID(&local_80,(bdUserAccountID *)teamInfos);
+        other = bdTeams::getMembershipsUser
+                          (pbVar4,(bdUserAccountID *)&local_a0,teamInfos_00,maxNumTeams,
+                           in_stack_00000028);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_a0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_a0 + 1);
@@ -10820,9 +10884,9 @@ DWTeams::getMembershipsUser(DWTeams *this,bdUserAccountID *param_1,bdTeamInfo *p
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(param_2->m_ownerUserID).m_accountType);
-  bdReferencable::~bdReferencable((bdReferencable *)(param_2->m_ownerUserID).m_accountType);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(teamInfos->m_ownerUserID).m_accountType);
+  bdReferencable::~bdReferencable((bdReferencable *)(teamInfos->m_ownerUserID).m_accountType);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userID;
 }
 
 
@@ -10831,20 +10895,21 @@ DWTeams::getMembershipsUser(DWTeams *this,bdUserAccountID *param_1,bdTeamInfo *p
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::getMembers(DWTeams *this,ulong64 param_1,bdTeamMember *param_2,uint param_3,uint param_4)
+DWTeams::getMembers(DWTeams *this,ulong64 teamID,bdTeamMember *teamMembers,uint maxNumTeamMembers,
+                   uint offset)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10852,9 +10917,10 @@ DWTeams::getMembers(DWTeams *this,ulong64 param_1,bdTeamMember *param_2,uint par
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdTeams::getMembers(pbVar4,(ulong64)&local_res8,param_2,param_3,param_4);
+        other = bdTeams::getMembers(pbVar4,(ulong64)&local_res8,teamMembers,maxNumTeamMembers,offset
+                                   );
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10868,7 +10934,7 @@ DWTeams::getMembers(DWTeams *this,ulong64 param_1,bdTeamMember *param_2,uint par
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10877,20 +10943,20 @@ DWTeams::getMembers(DWTeams *this,ulong64 param_1,bdTeamMember *param_2,uint par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::setTeamAutoJoin(DWTeams *this,ulong64 param_1,bool param_2)
+DWTeams::setTeamAutoJoin(DWTeams *this,ulong64 teamID,bool autoJoin)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10898,9 +10964,9 @@ DWTeams::setTeamAutoJoin(DWTeams *this,ulong64 param_1,bool param_2)
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdTeams::setTeamAutoJoin(pbVar4,(ulong64)&local_res8,param_2);
+        other = bdTeams::setTeamAutoJoin(pbVar4,(ulong64)&local_res8,autoJoin);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10914,7 +10980,7 @@ DWTeams::setTeamAutoJoin(DWTeams *this,ulong64 param_1,bool param_2)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -10924,22 +10990,22 @@ DWTeams::setTeamAutoJoin(DWTeams *this,ulong64 param_1,bool param_2)
 
 bdReference<bdRemoteTask> __thiscall
 DWTeams::getApplicationsByTeam
-          (DWTeams *this,ulong64 *param_1,bdTeamApplicationWithTeamID *param_2,uint param_3,
-          uint param_4,uint param_5)
+          (DWTeams *this,ulong64 *teamIDs,bdTeamApplicationWithTeamID *applications,uint numTeams,
+          uint maxApplications,uint offset)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 *local_res10;
   bool in_stack_00000038;
   
-  *param_1 = 0;
+  *teamIDs = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -10947,12 +11013,12 @@ DWTeams::getApplicationsByTeam
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdTeams::getApplicationsByTeamPaginated
-                          (pbVar4,(ulong64 *)&local_res8,(uint)param_2,
-                           (bdTeamApplicationWithTeamID *)(ulonglong)param_4,param_3,param_5,
-                           in_stack_00000038,true,true);
+        other = bdTeams::getApplicationsByTeamPaginated
+                          (pbVar4,(ulong64 *)&local_res8,(uint)applications,
+                           (bdTeamApplicationWithTeamID *)(ulonglong)maxApplications,numTeams,offset
+                           ,in_stack_00000038,true,true);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -10966,7 +11032,7 @@ DWTeams::getApplicationsByTeam
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamIDs;
 }
 
 
@@ -10977,14 +11043,14 @@ DWTeams::getApplicationsByTeam
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::acceptApplication(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+DWTeams::acceptApplication(DWTeams *this,ulong64 teamID,bdUserAccountID *applicantID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R9;
   undefined1 auStack_c8 [32];
   undefined4 local_a8;
@@ -10996,9 +11062,9 @@ DWTeams::acceptApplication(DWTeams *this,ulong64 param_1,bdUserAccountID *param_
   
   local_98 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_c8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   local_a8 = 1;
-  local_90 = param_1;
+  local_90 = teamID;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -11008,9 +11074,9 @@ DWTeams::acceptApplication(DWTeams *this,ulong64 param_1,bdUserAccountID *param_
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_80,in_R9);
-        bVar5 = bdTeams::acceptApplication(pbVar4,(ulong64)&local_a0,param_2);
+        other = bdTeams::acceptApplication(pbVar4,(ulong64)&local_a0,applicantID);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_a0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_a0 + 1);
@@ -11026,7 +11092,7 @@ DWTeams::acceptApplication(DWTeams *this,ulong64 param_1,bdUserAccountID *param_
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -11037,14 +11103,14 @@ DWTeams::acceptApplication(DWTeams *this,ulong64 param_1,bdUserAccountID *param_
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::rejectApplication(DWTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+DWTeams::rejectApplication(DWTeams *this,ulong64 teamID,bdUserAccountID *applicantID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R9;
   undefined1 auStack_c8 [32];
   undefined4 local_a8;
@@ -11056,9 +11122,9 @@ DWTeams::rejectApplication(DWTeams *this,ulong64 param_1,bdUserAccountID *param_
   
   local_98 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_c8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   local_a8 = 1;
-  local_90 = param_1;
+  local_90 = teamID;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -11068,9 +11134,9 @@ DWTeams::rejectApplication(DWTeams *this,ulong64 param_1,bdUserAccountID *param_
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_80,in_R9);
-        bVar5 = bdTeams::rejectApplication(pbVar4,(ulong64)&local_a0,param_2);
+        other = bdTeams::rejectApplication(pbVar4,(ulong64)&local_a0,applicantID);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_a0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_a0 + 1);
@@ -11086,7 +11152,7 @@ DWTeams::rejectApplication(DWTeams *this,ulong64 param_1,bdUserAccountID *param_
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -11094,22 +11160,22 @@ DWTeams::rejectApplication(DWTeams *this,ulong64 param_1,bdUserAccountID *param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall DWTeams::autoJoinTeam(DWTeams *this,ulong64 param_1)
+bdReference<bdRemoteTask> __thiscall DWTeams::autoJoinTeam(DWTeams *this,ulong64 teamID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdUserAccountID *in_R8;
   undefined8 *local_res8;
   ulong64 local_res10;
   bdUserAccountID local_68;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -11118,9 +11184,9 @@ bdReference<bdRemoteTask> __thiscall DWTeams::autoJoinTeam(DWTeams *this,ulong64
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
         bdUserAccountID::bdUserAccountID(&local_68);
-        bVar5 = bdTeams::autoJoinTeam(pbVar4,(ulong64)&local_res8,in_R8);
+        other = bdTeams::autoJoinTeam(pbVar4,(ulong64)&local_res8,in_R8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11134,7 +11200,7 @@ bdReference<bdRemoteTask> __thiscall DWTeams::autoJoinTeam(DWTeams *this,ulong64
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -11142,23 +11208,23 @@ bdReference<bdRemoteTask> __thiscall DWTeams::autoJoinTeam(DWTeams *this,ulong64
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall DWTeams::addApplication(DWTeams *this,ulong64 param_1)
+bdReference<bdRemoteTask> __thiscall DWTeams::addApplication(DWTeams *this,ulong64 teamID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdUserAccountID *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdUserAccountID *attachment;
+  bdReference<bdRemoteTask> other;
   ulong64 in_R8;
   undefined8 *local_res8;
   ulong64 local_res10;
   bdUserAccountID local_68;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -11166,11 +11232,11 @@ bdReference<bdRemoteTask> __thiscall DWTeams::addApplication(DWTeams *this,ulong
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        pbVar5 = bdUserAccountID::bdUserAccountID(&local_68);
-        bVar6 = bdTeams::addApplication
-                          (pbVar4,(ulong64)&local_res8,in_R8,(bdUserAccountID *)0x0,pbVar5,0);
+        attachment = bdUserAccountID::bdUserAccountID(&local_68);
+        other = bdTeams::addApplication
+                          (pbVar4,(ulong64)&local_res8,in_R8,(bdUserAccountID *)0x0,attachment,0);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11184,7 +11250,7 @@ bdReference<bdRemoteTask> __thiscall DWTeams::addApplication(DWTeams *this,ulong
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -11193,21 +11259,21 @@ bdReference<bdRemoteTask> __thiscall DWTeams::addApplication(DWTeams *this,ulong
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTeams::getMembers(DWTeams *this,ulong64 param_1,bdTeamMember *param_2,uint param_3,uint param_4,
-                   bool param_5)
+DWTeams::getMembers(DWTeams *this,ulong64 teamID,bdTeamMember *teamMembers,uint maxNumTeamMembers,
+                   uint offset,bool getOnlineFirst)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTeams *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = teamID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTeams
@@ -11215,9 +11281,11 @@ DWTeams::getMembers(DWTeams *this,ulong64 param_1,bdTeamMember *param_2,uint par
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        bVar5 = bdTeams::getMembersV2(pbVar4,(ulong64)&local_res8,param_2,param_3,param_4,param_5);
+        other = bdTeams::getMembersV2
+                          (pbVar4,(ulong64)&local_res8,teamMembers,maxNumTeamMembers,offset,
+                           getOnlineFirst);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11231,7 +11299,7 @@ DWTeams::getMembers(DWTeams *this,ulong64 param_1,bdTeamMember *param_2,uint par
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -11243,9 +11311,10 @@ DWTeams::getMembers(DWTeams *this,ulong64 param_1,bdTeamMember *param_2,uint par
 
 bdReference<bdRemoteTask> __thiscall
 DWTeams::searchTeams
-          (DWTeams *this,bdTeamInfoV2 *param_1,bdUserAccountID *param_2,uint param_3,uint param_4,
-          uint param_5,ulong64 *param_6,bdTeamSearchFilter *param_7,bdTeamSearchFilter *param_8,
-          uint param_9,uint param_10,char *param_11,char *param_12,bool param_13)
+          (DWTeams *this,bdTeamInfoV2 *teamInfos,bdUserAccountID *searchingUserID,uint numOtherUsers
+          ,uint numTeamsFilter,uint numProfileFilters,ulong64 *otherUsers,
+          bdTeamSearchFilter *publicProfileFilter,bdTeamSearchFilter *teamsFilter,uint offset,
+          uint maxResults,char *orderByColumn,char *sortOrder,bool getCurrentTeams)
 
 {
   int *piVar1;
@@ -11253,9 +11322,9 @@ DWTeams::searchTeams
   bool bVar3;
   bdTeams *pbVar4;
   bdUserAccountID *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_0000008c;
-  bdUserAccountID *pbVar7;
+  bdUserAccountID *other_00;
   undefined4 in_stack_00000054;
   undefined7 in_stack_00000071;
   undefined1 auStackY_178 [32];
@@ -11271,18 +11340,18 @@ DWTeams::searchTeams
   bdUserAccountID *local_60;
   ulonglong local_58;
   
-  pbVar7 = (bdUserAccountID *)CONCAT44(in_register_0000008c,param_3);
+  other_00 = (bdUserAccountID *)CONCAT44(in_register_0000008c,numOtherUsers);
   local_c0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_d0._8_8_ = param_8;
+  local_d0._8_8_ = teamsFilter;
   local_d0._4_4_ = in_stack_00000054;
-  local_d0._0_4_ = param_9;
-  local_d8 = param_12;
+  local_d0._0_4_ = offset;
+  local_d8 = sortOrder;
   local_e0._1_7_ = in_stack_00000071;
-  local_e0._0_1_ = param_13;
-  *(undefined8 *)param_1 = 0;
-  local_b8 = param_1;
-  local_60 = pbVar7;
+  local_e0._0_1_ = getCurrentTeams;
+  *(undefined8 *)teamInfos = 0;
+  local_b8 = teamInfos;
+  local_60 = other_00;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -11291,15 +11360,17 @@ DWTeams::searchTeams
       if (pbVar4 != (bdTeams *)0x0) {
         pbVar4 = DWLobbyService::getTeams
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410),"");
-        pbVar5 = bdUserAccountID::bdUserAccountID(&local_a8,pbVar7);
-        bVar6 = bdTeams::searchTeamsV2
-                          (pbVar4,(bdTeamInfoV2 *)&local_e8,param_2,(uint)pbVar5,param_4,param_5,
-                           (ulong64 *)CONCAT44(in_stack_fffffffffffffebc,param_6._0_4_),param_7,
-                           (bdTeamSearchFilter *)local_d0._8_8_,(uint)local_d0._0_8_,param_10,
-                           (char *)CONCAT44(in_stack_fffffffffffffee4,param_11._0_4_),local_d8,
+        pbVar5 = bdUserAccountID::bdUserAccountID(&local_a8,other_00);
+        other = bdTeams::searchTeamsV2
+                          (pbVar4,(bdTeamInfoV2 *)&local_e8,searchingUserID,(uint)pbVar5,
+                           numTeamsFilter,numProfileFilters,
+                           (ulong64 *)CONCAT44(in_stack_fffffffffffffebc,otherUsers._0_4_),
+                           publicProfileFilter,(bdTeamSearchFilter *)local_d0._8_8_,
+                           (uint)local_d0._0_8_,maxResults,
+                           (char *)CONCAT44(in_stack_fffffffffffffee4,orderByColumn._0_4_),local_d8,
                            SUB81(local_e0,0));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                  ((bdReference<bdRemoteTask> *)teamInfos,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_e8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_e8 + 1);
@@ -11313,9 +11384,9 @@ DWTeams::searchTeams
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar7->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar7->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&other_00->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&other_00->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamInfos;
 }
 
 
@@ -11323,10 +11394,10 @@ DWTeams::searchTeams
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWGroup::init(DWGroup *this,DWWrappers *param_1)
+bool __thiscall DWGroup::init(DWGroup *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -11335,30 +11406,31 @@ bool __thiscall DWGroup::init(DWGroup *this,DWWrappers *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall DWGroup::setGroups(DWGroup *this,uint *param_1,uint param_2)
+bdReference<bdRemoteTask> __thiscall
+DWGroup::setGroups(DWGroup *this,uint *groupIDs,uint numEntries)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdGroup *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   uint *local_res10;
   
-  param_1[0] = 0;
-  param_1[1] = 0;
+  groupIDs[0] = 0;
+  groupIDs[1] = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = groupIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getGroup((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdGroup *)0x0) {
         pbVar4 = DWLobbyService::getGroup
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdGroup::setGroups(pbVar4,(uint *)&local_res8,param_2);
+        other = bdGroup::setGroups(pbVar4,(uint *)&local_res8,numEntries);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)groupIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11372,7 +11444,7 @@ bdReference<bdRemoteTask> __thiscall DWGroup::setGroups(DWGroup *this,uint *para
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)groupIDs;
 }
 
 
@@ -11381,32 +11453,33 @@ bdReference<bdRemoteTask> __thiscall DWGroup::setGroups(DWGroup *this,uint *para
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWGroup::getGroupCounts(DWGroup *this,uint *param_1,uint param_2,bdGroupCount *param_3,uint param_4)
+DWGroup::getGroupCounts
+          (DWGroup *this,uint *groupIDs,uint numGroupIDs,bdGroupCount *results,uint numEntries)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdGroup *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   uint *local_res10;
   
-  param_1[0] = 0;
-  param_1[1] = 0;
+  groupIDs[0] = 0;
+  groupIDs[1] = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = groupIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getGroup((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdGroup *)0x0) {
         pbVar4 = DWLobbyService::getGroup
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdGroup::getGroupCounts
-                          (pbVar4,(uint *)&local_res8,param_2,
-                           (bdGroupCount *)((ulonglong)param_3 & 0xffffffff),param_4);
+        other = bdGroup::getGroupCounts
+                          (pbVar4,(uint *)&local_res8,numGroupIDs,
+                           (bdGroupCount *)((ulonglong)results & 0xffffffff),numEntries);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)groupIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11420,7 +11493,7 @@ DWGroup::getGroupCounts(DWGroup *this,uint *param_1,uint param_2,bdGroupCount *p
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)groupIDs;
 }
 
 
@@ -11428,10 +11501,10 @@ DWGroup::getGroupCounts(DWGroup *this,uint *param_1,uint param_2,bdGroupCount *p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWProfiles::init(DWProfiles *this,DWWrappers *param_1)
+bool __thiscall DWProfiles::init(DWProfiles *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -11441,20 +11514,20 @@ bool __thiscall DWProfiles::init(DWProfiles *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWProfiles::setPublicInfo(DWProfiles *this,bdProfileInfo *param_1)
+DWProfiles::setPublicInfo(DWProfiles *this,bdProfileInfo *profileInfo)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdProfiles *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdProfileInfo *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)profileInfo = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = profileInfo;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getProfiles
@@ -11462,9 +11535,10 @@ DWProfiles::setPublicInfo(DWProfiles *this,bdProfileInfo *param_1)
       if (pbVar4 != (bdProfiles *)0x0) {
         pbVar4 = DWLobbyService::getProfiles
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdProfiles::setPublicInfo(pbVar4,(bdProfileInfo *)&local_res8);
+        other = bdProfiles::setPublicInfo(pbVar4,(bdProfileInfo *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)profileInfo,(bdReference<bdRemoteTask> *)other.m_ptr
+                  );
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11478,7 +11552,7 @@ DWProfiles::setPublicInfo(DWProfiles *this,bdProfileInfo *param_1)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)profileInfo;
 }
 
 
@@ -11487,20 +11561,21 @@ DWProfiles::setPublicInfo(DWProfiles *this,bdProfileInfo *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWProfiles::getPublicInfos(DWProfiles *this,ulong64 *param_1,bdProfileInfo *param_2,uint param_3)
+DWProfiles::getPublicInfos
+          (DWProfiles *this,ulong64 *userIDs,bdProfileInfo *publicProfiles,uint numProfiles)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdProfiles *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 *local_res10;
   
-  *param_1 = 0;
+  *userIDs = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = userIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getProfiles
@@ -11508,9 +11583,10 @@ DWProfiles::getPublicInfos(DWProfiles *this,ulong64 *param_1,bdProfileInfo *para
       if (pbVar4 != (bdProfiles *)0x0) {
         pbVar4 = DWLobbyService::getProfiles
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdProfiles::getPublicInfos(pbVar4,(ulong64 *)&local_res8,param_2,param_3);
+        other = bdProfiles::getPublicInfos(pbVar4,(ulong64 *)&local_res8,publicProfiles,numProfiles)
+        ;
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11524,7 +11600,7 @@ DWProfiles::getPublicInfos(DWProfiles *this,ulong64 *param_1,bdProfileInfo *para
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -11532,10 +11608,10 @@ DWProfiles::getPublicInfos(DWProfiles *this,ulong64 *param_1,bdProfileInfo *para
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWDML::init(DWDML *this,DWWrappers *param_1)
+bool __thiscall DWDML::init(DWDML *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -11544,28 +11620,28 @@ bool __thiscall DWDML::init(DWDML *this,DWWrappers *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall DWDML::getUserData(DWDML *this,bdDMLInfo *param_1)
+bdReference<bdRemoteTask> __thiscall DWDML::getUserData(DWDML *this,bdDMLInfo *info)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdDML *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdDMLInfo *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)info = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = info;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getDML((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdDML *)0x0) {
         pbVar4 = DWLobbyService::getDML((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdDML::getUserData(pbVar4,(bdDMLInfo *)&local_res8);
+        other = bdDML::getUserData(pbVar4,(bdDMLInfo *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)info,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11579,7 +11655,7 @@ bdReference<bdRemoteTask> __thiscall DWDML::getUserData(DWDML *this,bdDMLInfo *p
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)info;
 }
 
 
@@ -11587,10 +11663,10 @@ bdReference<bdRemoteTask> __thiscall DWDML::getUserData(DWDML *this,bdDMLInfo *p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWUCD::init(DWUCD *this,DWWrappers *param_1)
+bool __thiscall DWUCD::init(DWUCD *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -11614,11 +11690,11 @@ bdReference<bdRemoteTask> __thiscall DWUCD::initDefaultPublicKey(DWUCD *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWUCD::createAccount(DWUCD *this,bdUCDAccountInfo *param_1,char *param_2,bdUCDAccountID *param_3)
+DWUCD::createAccount(DWUCD *this,bdUCDAccountInfo *accountInfo,char *password,bdUCDAccountID *ucdID)
 
 {
-  *(undefined8 *)param_1 = 0;
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  *(undefined8 *)accountInfo = 0;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)accountInfo;
 }
 
 
@@ -11627,18 +11703,19 @@ DWUCD::createAccount(DWUCD *this,bdUCDAccountInfo *param_1,char *param_2,bdUCDAc
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWUCD::getUserDetailsByEmail(DWUCD *this,char *param_1,char *param_2,bdUCDAccountInfo *param_3)
+DWUCD::getUserDetailsByEmail
+          (DWUCD *this,char *emailAddress,char *password,bdUCDAccountInfo *accountInfo)
 
 {
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  emailAddress[0] = '\0';
+  emailAddress[1] = '\0';
+  emailAddress[2] = '\0';
+  emailAddress[3] = '\0';
+  emailAddress[4] = '\0';
+  emailAddress[5] = '\0';
+  emailAddress[6] = '\0';
+  emailAddress[7] = '\0';
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)emailAddress;
 }
 
 
@@ -11646,11 +11723,11 @@ DWUCD::getUserDetailsByEmail(DWUCD *this,char *param_1,char *param_2,bdUCDAccoun
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWUmbrella::init(DWUmbrella *this,DWWrappers *param_1)
+bool __thiscall DWUmbrella::init(DWUmbrella *this,DWWrappers *wrapper)
 
 {
-  this->_padding_ = (longlong)param_1;
-  DWWrappers::registerWrapperForPump(param_1,(BaseDWWrapper *)this);
+  this->_padding_ = (longlong)wrapper;
+  DWWrappers::registerWrapperForPump(wrapper,(BaseDWWrapper *)this);
   memset(this->m_umbrellaHTTPRequestBuffer,0,0x2000);
   return true;
 }
@@ -11755,7 +11832,7 @@ void __thiscall DWUmbrella::initUmbrella(DWUmbrella *this)
   bool bVar2;
   bdSingleIdentityBase *this_00;
   DWServicesAccess *pDVar3;
-  char *pcVar4;
+  char *client;
   bdEnvironment local_res8 [8];
   
   if (((this->_padding_ != 0) && (cVar1 = (**(code **)this->_padding_)(), cVar1 != '\0')) &&
@@ -11766,10 +11843,10 @@ void __thiscall DWUmbrella::initUmbrella(DWUmbrella *this)
     bVar2 = DWServicesAccess::GetEnvironment(pDVar3,local_res8);
     if (bVar2) {
       pDVar3 = DWServicesAccess::GetInstance();
-      pcVar4 = DWServicesAccess::GetClientID(pDVar3);
+      client = DWServicesAccess::GetClientID(pDVar3);
       bdSingleIdentityBase::init
                 (this_00,this->m_umbrellaHTTPRequestBuffer,0x1000,this->m_umbrellaHTTPResponseBuffer
-                 ,0x1000,local_res8[0],pcVar4,"global");
+                 ,0x1000,local_res8[0],client,"global");
     }
   }
   return;
@@ -11846,28 +11923,28 @@ bdSingleIdentityError * __thiscall DWUmbrella::getErrors(DWUmbrella *this)
 
 bdReference<bdRemoteTask> __thiscall
 DWUmbrella::authenticateUmbrella
-          (DWUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAccount *param_2)
+          (DWUmbrella *this,bdAuthInfo *authInfo,bdUmbrellaUserAccount *outUmbrellaUser)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdUmbrella *this_00;
-  bdReference<bdRemoteTask> bVar4;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdAuthInfo *local_res10;
   
-  param_1->m_titleID = 0;
-  param_1->m_IVSeed = 0;
+  authInfo->m_titleID = 0;
+  authInfo->m_IVSeed = 0;
   if (this->_padding_ != 0) {
-    local_res10 = param_1;
+    local_res10 = authInfo;
     cVar3 = (**(code **)this->_padding_)();
     if (cVar3 != '\0') {
       this_00 = DWLobbyService::getUmbrella((DWLobbyService *)(this->_padding_ + 0x4410));
       if (this_00 != (bdUmbrella *)0x0) {
-        bVar4 = bdUmbrella::authenticate(this_00,(bdAuthInfo *)&local_res8,param_2);
+        other = bdUmbrella::authenticate(this_00,(bdAuthInfo *)&local_res8,outUmbrellaUser);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar4.m_ptr);
+                  ((bdReference<bdRemoteTask> *)authInfo,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11881,7 +11958,7 @@ DWUmbrella::authenticateUmbrella
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)authInfo;
 }
 
 
@@ -11891,29 +11968,32 @@ DWUmbrella::authenticateUmbrella
 
 bdReference<bdRemoteTask> __thiscall
 DWUmbrella::linkUnoWithUmbrella
-          (DWUmbrella *this,ulong64 param_1,bdUmbrellaProviderAccount *param_2,
-          bdUmbrellaProviderToken *param_3,bdUmbrellaUserAccount *param_4,char *param_5)
+          (DWUmbrella *this,ulong64 umbrellaID,bdUmbrellaProviderAccount *providerAccount,
+          bdUmbrellaProviderToken *providerToken,bdUmbrellaUserAccount *umbrellaUser,
+          char *accessToken)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdUmbrella *this_00;
-  bdReference<bdRemoteTask> bVar4;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)umbrellaID = 0;
   if (this->_padding_ != 0) {
-    local_res10 = param_1;
+    local_res10 = umbrellaID;
     cVar3 = (**(code **)this->_padding_)();
     if (cVar3 != '\0') {
       this_00 = DWLobbyService::getUmbrella((DWLobbyService *)(this->_padding_ + 0x4410));
       if (this_00 != (bdUmbrella *)0x0) {
-        bVar4 = bdUmbrella::authenticateProviderTokenForUser
-                          (this_00,(ulong64)&local_res8,param_2,param_3,param_4,param_5);
+        other = bdUmbrella::authenticateProviderTokenForUser
+                          (this_00,(ulong64)&local_res8,providerAccount,providerToken,umbrellaUser,
+                           accessToken);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar4.m_ptr);
+                  ((bdReference<bdRemoteTask> *)umbrellaID,(bdReference<bdRemoteTask> *)other.m_ptr)
+        ;
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11927,7 +12007,7 @@ DWUmbrella::linkUnoWithUmbrella
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)umbrellaID;
 }
 
 
@@ -11937,29 +12017,30 @@ DWUmbrella::linkUnoWithUmbrella
 
 bdReference<bdRemoteTask> __thiscall
 DWUmbrella::unlinkUnoFromUmbrella
-          (DWUmbrella *this,ulong64 param_1,bdUmbrellaProviderAccount *param_2,char *param_3,
-          bool param_4)
+          (DWUmbrella *this,ulong64 umbrellaID,bdUmbrellaProviderAccount *providerAccount,
+          char *accessToken,bool psnIDMode)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdUmbrella *this_00;
-  bdReference<bdRemoteTask> bVar4;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)umbrellaID = 0;
   if (this->_padding_ != 0) {
-    local_res10 = param_1;
+    local_res10 = umbrellaID;
     cVar3 = (**(code **)this->_padding_)();
     if (cVar3 != '\0') {
       this_00 = DWLobbyService::getUmbrella((DWLobbyService *)(this->_padding_ + 0x4410));
       if (this_00 != (bdUmbrella *)0x0) {
-        bVar4 = bdUmbrella::deauthorizeUserProviderAccount
-                          (this_00,(ulong64)&local_res8,param_2,param_3,param_4);
+        other = bdUmbrella::deauthorizeUserProviderAccount
+                          (this_00,(ulong64)&local_res8,providerAccount,accessToken,psnIDMode);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar4.m_ptr);
+                  ((bdReference<bdRemoteTask> *)umbrellaID,(bdReference<bdRemoteTask> *)other.m_ptr)
+        ;
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -11973,7 +12054,7 @@ DWUmbrella::unlinkUnoFromUmbrella
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)umbrellaID;
 }
 
 
@@ -11981,11 +12062,11 @@ DWUmbrella::unlinkUnoFromUmbrella
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWUno::init(DWUno *this,DWWrappers *param_1)
+bool __thiscall DWUno::init(DWUno *this,DWWrappers *wrapper)
 
 {
-  this->_padding_ = (longlong)param_1;
-  DWWrappers::registerWrapperForPump(param_1,(BaseDWWrapper *)this);
+  this->_padding_ = (longlong)wrapper;
+  DWWrappers::registerWrapperForPump(wrapper,(BaseDWWrapper *)this);
   memset(this->m_unoHTTPRequestBuffer,0,0x2000);
   return true;
 }
@@ -12088,7 +12169,7 @@ void __thiscall DWUno::initUno(DWUno *this)
   bool bVar2;
   bdUno *this_00;
   DWServicesAccess *pDVar3;
-  char *pcVar4;
+  char *client;
   bdEnvironment local_res8 [8];
   
   if (((this->_padding_ != 0) && (cVar1 = (**(code **)this->_padding_)(), cVar1 != '\0')) &&
@@ -12098,10 +12179,10 @@ void __thiscall DWUno::initUno(DWUno *this)
     bVar2 = DWServicesAccess::GetEnvironment(pDVar3,local_res8);
     if (bVar2) {
       pDVar3 = DWServicesAccess::GetInstance();
-      pcVar4 = DWServicesAccess::GetClientID(pDVar3);
+      client = DWServicesAccess::GetClientID(pDVar3);
       bdSingleIdentityBase::init
                 ((bdSingleIdentityBase *)this_00,this->m_unoHTTPRequestBuffer,0x1000,
-                 this->m_unoHTTPResponseBuffer,0x1000,local_res8[0],pcVar4,"global");
+                 this->m_unoHTTPResponseBuffer,0x1000,local_res8[0],client,"global");
     }
   }
   return;
@@ -12178,28 +12259,29 @@ bdSingleIdentityError * __thiscall DWUno::getErrors(DWUno *this)
 
 bdReference<bdRemoteTask> __thiscall
 DWUno::authenticateUmbrellaTokenWithUno
-          (DWUno *this,bdUmbrellaAccessInfo *param_1,bdUnoTokens *param_2)
+          (DWUno *this,bdUmbrellaAccessInfo *umbrellaToken,bdUnoTokens *outUnoTokens)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdUno *this_00;
-  bdReference<bdRemoteTask> bVar4;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdUmbrellaAccessInfo *local_res10;
   
-  param_1->_padding_ = 0;
+  umbrellaToken->_padding_ = 0;
   if (this->_padding_ != 0) {
-    local_res10 = param_1;
+    local_res10 = umbrellaToken;
     cVar3 = (**(code **)this->_padding_)();
     if (cVar3 != '\0') {
       this_00 = DWLobbyService::getUno((DWLobbyService *)(this->_padding_ + 0x4410));
       if (this_00 != (bdUno *)0x0) {
-        bVar4 = bdUno::authenticateUmbrellaToken
-                          (this_00,(bdUmbrellaAccessInfo *)&local_res8,param_2);
+        other = bdUno::authenticateUmbrellaToken
+                          (this_00,(bdUmbrellaAccessInfo *)&local_res8,outUnoTokens);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar4.m_ptr);
+                  ((bdReference<bdRemoteTask> *)umbrellaToken,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12213,7 +12295,7 @@ DWUno::authenticateUmbrellaTokenWithUno
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)umbrellaToken;
 }
 
 
@@ -12222,28 +12304,29 @@ DWUno::authenticateUmbrellaTokenWithUno
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWUno::authenticateUnoUser(DWUno *this,bdUnoAccountInfo *param_1)
+DWUno::authenticateUnoUser(DWUno *this,bdUnoAccountInfo *accountInfo)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdUno *this_00;
-  bdReference<bdRemoteTask> bVar4;
+  bdReference<bdRemoteTask> other;
   char *in_R8;
   undefined8 *local_res8;
   bdUnoAccountInfo *local_res10;
   
-  param_1->_padding_ = 0;
+  accountInfo->_padding_ = 0;
   if (this->_padding_ != 0) {
-    local_res10 = param_1;
+    local_res10 = accountInfo;
     cVar3 = (**(code **)this->_padding_)();
     if (cVar3 != '\0') {
       this_00 = DWLobbyService::getUno((DWLobbyService *)(this->_padding_ + 0x4410));
       if (this_00 != (bdUno *)0x0) {
-        bVar4 = bdUno::authenticateUser(this_00,(bdUnoAccountInfo *)&local_res8,in_R8);
+        other = bdUno::authenticateUser(this_00,(bdUnoAccountInfo *)&local_res8,in_R8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar4.m_ptr);
+                  ((bdReference<bdRemoteTask> *)accountInfo,(bdReference<bdRemoteTask> *)other.m_ptr
+                  );
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12257,7 +12340,7 @@ DWUno::authenticateUnoUser(DWUno *this,bdUnoAccountInfo *param_1)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)accountInfo;
 }
 
 
@@ -12267,30 +12350,32 @@ DWUno::authenticateUnoUser(DWUno *this,bdUnoAccountInfo *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWUno::createPreRegistration
-          (DWUno *this,bdUmbrellaAccessInfo *param_1,bdUmbrellaProviderAccount *param_2,
-          char *param_3,char *param_4,char *param_5,char *param_6)
+          (DWUno *this,bdUmbrellaAccessInfo *umbrellaToken,
+          bdUmbrellaProviderAccount *umbrellaProviderAccount,char *email,char *country,
+          char *dateOfBirth,char *locale)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdUno *this_00;
-  bdReference<bdRemoteTask> bVar4;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdUmbrellaAccessInfo *local_res10;
   
-  param_1->_padding_ = 0;
+  umbrellaToken->_padding_ = 0;
   if (this->_padding_ != 0) {
-    local_res10 = param_1;
+    local_res10 = umbrellaToken;
     cVar3 = (**(code **)this->_padding_)();
     if (cVar3 != '\0') {
       this_00 = DWLobbyService::getUno((DWLobbyService *)(this->_padding_ + 0x4410));
       if (this_00 != (bdUno *)0x0) {
-        bVar4 = bdUno::createPreRegistration
-                          (this_00,(bdUmbrellaAccessInfo *)&local_res8,param_2,param_3,param_4,
-                           param_5,param_6);
+        other = bdUno::createPreRegistration
+                          (this_00,(bdUmbrellaAccessInfo *)&local_res8,umbrellaProviderAccount,email
+                           ,country,dateOfBirth,locale);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar4.m_ptr);
+                  ((bdReference<bdRemoteTask> *)umbrellaToken,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12304,7 +12389,7 @@ DWUno::createPreRegistration
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)umbrellaToken;
 }
 
 
@@ -12314,32 +12399,35 @@ DWUno::createPreRegistration
 
 bdReference<bdRemoteTask> __thiscall
 DWUno::createAccount
-          (DWUno *this,bdUnoAccountInfo *param_1,bdUnoSubscription *param_2,ushort param_3,
-          bdUnoTermsOfService *param_4,char *param_5,char *param_6,char *param_7)
+          (DWUno *this,bdUnoAccountInfo *accountInfo,bdUnoSubscription *subscriptions,
+          ushort numSubscriptions,bdUnoTermsOfService *termsOfService,char *locale,char *fields,
+          char *source)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdUno *this_00;
-  bdReference<bdRemoteTask> bVar4;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdUnoAccountInfo *local_res10;
   undefined6 in_stack_ffffffffffffffaa;
   
-  param_1->_padding_ = 0;
+  accountInfo->_padding_ = 0;
   if (this->_padding_ != 0) {
-    local_res10 = param_1;
+    local_res10 = accountInfo;
     cVar3 = (**(code **)this->_padding_)();
     if (cVar3 != '\0') {
       this_00 = DWLobbyService::getUno((DWLobbyService *)(this->_padding_ + 0x4410));
       if (this_00 != (bdUno *)0x0) {
-        bVar4 = bdUno::createAccount
-                          (this_00,(bdUnoAccountInfo *)&local_res8,param_2,param_3,
-                           (bdUnoTermsOfService *)CONCAT62(in_stack_ffffffffffffffaa,param_4._0_2_),
-                           param_5,param_6,param_7);
+        other = bdUno::createAccount
+                          (this_00,(bdUnoAccountInfo *)&local_res8,subscriptions,numSubscriptions,
+                           (bdUnoTermsOfService *)
+                           CONCAT62(in_stack_ffffffffffffffaa,termsOfService._0_2_),locale,fields,
+                           source);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar4.m_ptr);
+                  ((bdReference<bdRemoteTask> *)accountInfo,(bdReference<bdRemoteTask> *)other.m_ptr
+                  );
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12353,7 +12441,7 @@ DWUno::createAccount
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)accountInfo;
 }
 
 
@@ -12361,27 +12449,28 @@ DWUno::createAccount
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall DWUno::deleteAccount(DWUno *this,ulong64 param_1,char *param_2)
+bdReference<bdRemoteTask> __thiscall
+DWUno::deleteAccount(DWUno *this,ulong64 accountId,char *accessToken)
 
 {
   int *piVar1;
   int iVar2;
   char cVar3;
   bdUno *this_00;
-  bdReference<bdRemoteTask> bVar4;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)accountId = 0;
   if (this->_padding_ != 0) {
-    local_res10 = param_1;
+    local_res10 = accountId;
     cVar3 = (**(code **)this->_padding_)();
     if (cVar3 != '\0') {
       this_00 = DWLobbyService::getUno((DWLobbyService *)(this->_padding_ + 0x4410));
       if (this_00 != (bdUno *)0x0) {
-        bVar4 = bdUno::deleteUser(this_00,(ulong64)&local_res8,param_2);
+        other = bdUno::deleteUser(this_00,(ulong64)&local_res8,accessToken);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar4.m_ptr);
+                  ((bdReference<bdRemoteTask> *)accountId,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12395,7 +12484,7 @@ bdReference<bdRemoteTask> __thiscall DWUno::deleteAccount(DWUno *this,ulong64 pa
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)accountId;
 }
 
 
@@ -12403,10 +12492,10 @@ bdReference<bdRemoteTask> __thiscall DWUno::deleteAccount(DWUno *this,ulong64 pa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWMarketplace::init(DWMarketplace *this,DWWrappers *param_1)
+bool __thiscall DWMarketplace::init(DWMarketplace *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -12417,21 +12506,21 @@ bool __thiscall DWMarketplace::init(DWMarketplace *this,DWWrappers *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::getInventoryItemInfo
-          (DWMarketplace *this,bdGetInventoryItemInfoRequest *param_1,
-          bdGetInventoryItemInfoResponse *param_2)
+          (DWMarketplace *this,bdGetInventoryItemInfoRequest *request,
+          bdGetInventoryItemInfoResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetInventoryItemInfoRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -12439,10 +12528,10 @@ DWMarketplace::getInventoryItemInfo
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::getInventoryItemInfo
-                          (pbVar4,(bdGetInventoryItemInfoRequest *)&local_res8,param_2);
+        other = bdMarketplace::getInventoryItemInfo
+                          (pbVar4,(bdGetInventoryItemInfoRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12456,7 +12545,7 @@ DWMarketplace::getInventoryItemInfo
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -12471,7 +12560,7 @@ bdReference<bdRemoteTask> __thiscall DWMarketplace::deleteInventory(DWMarketplac
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdRemoteTask *in_RDX;
   undefined8 *local_res8;
   
@@ -12484,9 +12573,9 @@ bdReference<bdRemoteTask> __thiscall DWMarketplace::deleteInventory(DWMarketplac
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::deleteInventory(pbVar4);
+        other = bdMarketplace::deleteInventory(pbVar4);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)in_RDX,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)in_RDX,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12510,21 +12599,21 @@ bdReference<bdRemoteTask> __thiscall DWMarketplace::deleteInventory(DWMarketplac
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::getBalance
-          (DWMarketplace *this,bdGetPlayerBalancesRequest *param_1,
-          bdGetPlayerBalancesResponse *param_2)
+          (DWMarketplace *this,bdGetPlayerBalancesRequest *request,
+          bdGetPlayerBalancesResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetPlayerBalancesRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -12532,10 +12621,10 @@ DWMarketplace::getBalance
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::getBalancesV3
-                          (pbVar4,(bdGetPlayerBalancesRequest *)&local_res8,param_2);
+        other = bdMarketplace::getBalancesV3
+                          (pbVar4,(bdGetPlayerBalancesRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12549,7 +12638,7 @@ DWMarketplace::getBalance
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -12558,20 +12647,22 @@ DWMarketplace::getBalance
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMarketplace::setBalance(DWMarketplace *this,bdMarketplacePlayerCurrency *param_1,uchar param_2)
+DWMarketplace::setBalance
+          (DWMarketplace *this,bdMarketplacePlayerCurrency *playerCurrencies,
+          uchar numPlayerCurrencies)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdMarketplacePlayerCurrency *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)playerCurrencies = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = playerCurrencies;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -12579,10 +12670,11 @@ DWMarketplace::setBalance(DWMarketplace *this,bdMarketplacePlayerCurrency *param
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::setPlayersBalances
-                          (pbVar4,(bdMarketplacePlayerCurrency *)&local_res8,param_2);
+        other = bdMarketplace::setPlayersBalances
+                          (pbVar4,(bdMarketplacePlayerCurrency *)&local_res8,numPlayerCurrencies);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)playerCurrencies,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12596,7 +12688,7 @@ DWMarketplace::setBalance(DWMarketplace *this,bdMarketplacePlayerCurrency *param
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerCurrencies;
 }
 
 
@@ -12605,20 +12697,20 @@ DWMarketplace::setBalance(DWMarketplace *this,bdMarketplacePlayerCurrency *param
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMarketplace::startExchangeTransaction(DWMarketplace *this,bdStringResult *param_1)
+DWMarketplace::startExchangeTransaction(DWMarketplace *this,bdStringResult *transactionId)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdStringResult *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)transactionId = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = transactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -12626,9 +12718,10 @@ DWMarketplace::startExchangeTransaction(DWMarketplace *this,bdStringResult *para
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::startExchangeTransaction(pbVar4,(bdStringResult *)&local_res8);
+        other = bdMarketplace::startExchangeTransaction(pbVar4,(bdStringResult *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)transactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12642,7 +12735,7 @@ DWMarketplace::startExchangeTransaction(DWMarketplace *this,bdStringResult *para
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -12652,28 +12745,28 @@ DWMarketplace::startExchangeTransaction(DWMarketplace *this,bdStringResult *para
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::psnProcessProduct
-          (DWMarketplace *this,char *param_1,char *param_2,char *param_3,char *param_4,
-          bdExchangeTransactionResultV2 *param_5)
+          (DWMarketplace *this,char *transactionId,char *npTitleID,char *npAuthCode,
+          char *npEntitlementId,bdExchangeTransactionResultV2 *transactionResult)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = transactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -12681,10 +12774,12 @@ DWMarketplace::psnProcessProduct
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::psnProcessProduct
-                          (pbVar4,(char *)&local_res8,param_2,param_3,param_4,param_5);
+        other = bdMarketplace::psnProcessProduct
+                          (pbVar4,(char *)&local_res8,npTitleID,npAuthCode,npEntitlementId,
+                           transactionResult);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)transactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12698,7 +12793,7 @@ DWMarketplace::psnProcessProduct
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -12708,28 +12803,28 @@ DWMarketplace::psnProcessProduct
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::xboxOneTransferConsumable
-          (DWMarketplace *this,char *param_1,char *param_2,char *param_3,char *param_4,
-          bdExchangeTransactionResultV2 *param_5)
+          (DWMarketplace *this,char *transactionId,char *delegationToken,char *consumablePath,
+          char *productID,bdExchangeTransactionResultV2 *transactionResult)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = transactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -12737,10 +12832,12 @@ DWMarketplace::xboxOneTransferConsumable
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::xboxOneTransferConsumable
-                          (pbVar4,(char *)&local_res8,param_2,param_3,param_4,param_5);
+        other = bdMarketplace::xboxOneTransferConsumable
+                          (pbVar4,(char *)&local_res8,delegationToken,consumablePath,productID,
+                           transactionResult);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)transactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12754,7 +12851,7 @@ DWMarketplace::xboxOneTransferConsumable
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -12764,28 +12861,28 @@ DWMarketplace::xboxOneTransferConsumable
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::xboxOneProcessProduct
-          (DWMarketplace *this,char *param_1,char *param_2,char *param_3,
-          bdExchangeTransactionResultV2 *param_4)
+          (DWMarketplace *this,char *transactionId,char *delegationToken,char *productID,
+          bdExchangeTransactionResultV2 *transactionResult)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = transactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -12793,10 +12890,11 @@ DWMarketplace::xboxOneProcessProduct
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::xboxOneProcessProduct
-                          (pbVar4,(char *)&local_res8,param_2,param_3,param_4);
+        other = bdMarketplace::xboxOneProcessProduct
+                          (pbVar4,(char *)&local_res8,delegationToken,productID,transactionResult);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)transactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12810,7 +12908,7 @@ DWMarketplace::xboxOneProcessProduct
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -12820,27 +12918,27 @@ DWMarketplace::xboxOneProcessProduct
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::purchaseOnSteamInitialize
-          (DWMarketplace *this,char *param_1,uint param_2,bdSteamOrderIdResult *param_3)
+          (DWMarketplace *this,char *transactionId,uint fpSkuId,bdSteamOrderIdResult *result)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = transactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -12848,11 +12946,12 @@ DWMarketplace::purchaseOnSteamInitialize
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::purchaseOnSteamInitialize
-                          (pbVar4,(char *)&local_res8,param_2,
-                           (bdSteamOrderIdResult *)((ulonglong)param_3 & 0xffffffff));
+        other = bdMarketplace::purchaseOnSteamInitialize
+                          (pbVar4,(char *)&local_res8,fpSkuId,
+                           (bdSteamOrderIdResult *)((ulonglong)result & 0xffffffff));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)transactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12866,7 +12965,7 @@ DWMarketplace::purchaseOnSteamInitialize
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -12876,29 +12975,29 @@ DWMarketplace::purchaseOnSteamInitialize
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::purchaseOnSteamFinalize
-          (DWMarketplace *this,char *param_1,ulong64 param_2,uint param_3,bool param_4,
-          bdExchangeTransactionResultV2 *param_5)
+          (DWMarketplace *this,char *transactionId,ulong64 orderId,uint appId,bool isAuthorized,
+          bdExchangeTransactionResultV2 *result)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   undefined7 in_stack_ffffffffffffffc1;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = transactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -12906,12 +13005,13 @@ DWMarketplace::purchaseOnSteamFinalize
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::purchaseOnSteamFinalize
-                          (pbVar4,(char *)&local_res8,param_2,param_3,param_4,
+        other = bdMarketplace::purchaseOnSteamFinalize
+                          (pbVar4,(char *)&local_res8,orderId,appId,isAuthorized,
                            (bdExchangeTransactionResultV2 *)
-                           CONCAT71(in_stack_ffffffffffffffc1,param_5._0_1_));
+                           CONCAT71(in_stack_ffffffffffffffc1,result._0_1_));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)transactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12925,7 +13025,7 @@ DWMarketplace::purchaseOnSteamFinalize
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -12935,27 +13035,28 @@ DWMarketplace::purchaseOnSteamFinalize
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::steamProcessDurable
-          (DWMarketplace *this,char *param_1,uint param_2,bdExchangeTransactionResultV2 *param_3)
+          (DWMarketplace *this,char *transactionId,uint durableAppId,
+          bdExchangeTransactionResultV2 *result)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  transactionId[0] = '\0';
+  transactionId[1] = '\0';
+  transactionId[2] = '\0';
+  transactionId[3] = '\0';
+  transactionId[4] = '\0';
+  transactionId[5] = '\0';
+  transactionId[6] = '\0';
+  transactionId[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = transactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -12963,11 +13064,12 @@ DWMarketplace::steamProcessDurable
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::steamProcessDurable
-                          (pbVar4,(char *)&local_res8,param_2,
-                           (bdExchangeTransactionResultV2 *)((ulonglong)param_3 & 0xffffffff));
+        other = bdMarketplace::steamProcessDurable
+                          (pbVar4,(char *)&local_res8,durableAppId,
+                           (bdExchangeTransactionResultV2 *)((ulonglong)result & 0xffffffff));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)transactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -12981,7 +13083,7 @@ DWMarketplace::steamProcessDurable
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)transactionId;
 }
 
 
@@ -12991,30 +13093,31 @@ DWMarketplace::steamProcessDurable
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::purchaseSkus
-          (DWMarketplace *this,char *param_1,uchar param_2,uint *param_3,uint *param_4,uint param_5,
-          bdMarketplacePurchaseSkusResult *param_6,uint *param_7,bdUserAccountID *param_8,
-          uchar **param_9,uint *param_10,uchar param_11,bool param_12)
+          (DWMarketplace *this,char *clientTransactionId,uchar numSkuIds,uint *skuIds,
+          uint *purchasedQuantities,uint maxNumResults,bdMarketplacePurchaseSkusResult *result,
+          uint *discountIds,bdUserAccountID *couponRecipients,uchar **couponMetadata,
+          uint *metadataSize,uchar customSourceType,bool ignoreEntitlements)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   undefined4 in_stack_ffffffffffffff9c;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = clientTransactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -13022,14 +13125,16 @@ DWMarketplace::purchaseSkus
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::purchaseSkus
-                          (pbVar4,(char *)&local_res8,param_2,(uint *)((ulonglong)param_3 & 0xff),
-                           param_4,param_5,
+        other = bdMarketplace::purchaseSkus
+                          (pbVar4,(char *)&local_res8,numSkuIds,(uint *)((ulonglong)skuIds & 0xff),
+                           purchasedQuantities,maxNumResults,
                            (bdMarketplacePurchaseSkusResult *)
-                           CONCAT44(in_stack_ffffffffffffff9c,param_6._0_4_),param_7,param_8,param_9
-                           ,param_10,param_11,param_12);
+                           CONCAT44(in_stack_ffffffffffffff9c,result._0_4_),discountIds,
+                           couponRecipients,couponMetadata,metadataSize,customSourceType,
+                           ignoreEntitlements);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)clientTransactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13043,7 +13148,7 @@ DWMarketplace::purchaseSkus
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -13055,10 +13160,11 @@ DWMarketplace::purchaseSkus
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::purchaseSkusInfluencer
-          (DWMarketplace *this,char *param_1,bdUserAccountID *param_2,uchar param_3,
-          bdMarketplacePurchaseSkusSkuOrderV2 *param_4,bdMarketplacePurchaseSkusResultV4 *param_5,
-          uchar param_6,bdMarketplacePurchaseSkusCouponOrderV2 *param_7,uchar param_8,
-          bdMarketplaceMetadata *param_9,uint param_10,bool param_11)
+          (DWMarketplace *this,char *clientTransactionId,bdUserAccountID *buyer,uchar numSkuOrders,
+          bdMarketplacePurchaseSkusSkuOrderV2 *skuOrders,bdMarketplacePurchaseSkusResultV4 *result,
+          uchar numCouponOrders,bdMarketplacePurchaseSkusCouponOrderV2 *couponOrders,
+          uchar numMetadataEntries,bdMarketplaceMetadata *metadata,uint customSourceType,
+          bool ignoreEntitlements)
 
 {
   int *piVar1;
@@ -13066,9 +13172,9 @@ DWMarketplace::purchaseSkusInfluencer
   bool bVar3;
   bdMarketplace *pbVar4;
   bdUserAccountID *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   undefined7 in_register_00000089;
-  bdUserAccountID *pbVar7;
+  bdUserAccountID *other_00;
   undefined7 in_stack_00000049;
   undefined4 in_stack_0000005c;
   undefined1 auStackY_158 [32];
@@ -13084,21 +13190,21 @@ DWMarketplace::purchaseSkusInfluencer
   bdUserAccountID *local_60;
   ulonglong local_58;
   
-  pbVar7 = (bdUserAccountID *)CONCAT71(in_register_00000089,param_3);
+  other_00 = (bdUserAccountID *)CONCAT71(in_register_00000089,numSkuOrders);
   local_c0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_c8 = CONCAT71(in_stack_00000049,param_8);
-  local_d0 = CONCAT44(in_stack_0000005c,param_10);
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_b8 = param_1;
-  local_60 = pbVar7;
+  local_c8 = CONCAT71(in_stack_00000049,numMetadataEntries);
+  local_d0 = CONCAT44(in_stack_0000005c,customSourceType);
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
+  local_b8 = clientTransactionId;
+  local_60 = other_00;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -13107,18 +13213,20 @@ DWMarketplace::purchaseSkusInfluencer
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        pbVar5 = bdUserAccountID::bdUserAccountID(&local_a8,pbVar7);
-        bVar6 = bdMarketplace::purchaseSkus
-                          (pbVar4,(char *)&local_d8,param_2,(uchar)pbVar5,
+        pbVar5 = bdUserAccountID::bdUserAccountID(&local_a8,other_00);
+        other = bdMarketplace::purchaseSkus
+                          (pbVar4,(char *)&local_d8,buyer,(uchar)pbVar5,
                            (bdMarketplacePurchaseSkusSkuOrderV2 *)
-                           CONCAT71(in_stack_fffffffffffffec9,param_4._0_1_),param_5,param_6,
+                           CONCAT71(in_stack_fffffffffffffec9,skuOrders._0_1_),result,
+                           numCouponOrders,
                            (bdMarketplacePurchaseSkusCouponOrderV2 *)
-                           CONCAT71(in_stack_fffffffffffffee1,param_7._0_1_),(uchar)local_c8,
+                           CONCAT71(in_stack_fffffffffffffee1,couponOrders._0_1_),(uchar)local_c8,
                            (bdMarketplaceMetadata *)
-                           CONCAT71(in_stack_fffffffffffffef1,param_9._0_1_),(uint)local_d0,param_11
-                          );
+                           CONCAT71(in_stack_fffffffffffffef1,metadata._0_1_),(uint)local_d0,
+                           ignoreEntitlements);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                  ((bdReference<bdRemoteTask> *)clientTransactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_d8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_d8 + 1);
@@ -13132,9 +13240,9 @@ DWMarketplace::purchaseSkusInfluencer
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar7->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar7->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&other_00->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&other_00->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -13144,29 +13252,29 @@ DWMarketplace::purchaseSkusInfluencer
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::pawnItems
-          (DWMarketplace *this,char *param_1,bdMarketplaceItemToPawn *param_2,uint param_3,
-          bdMarketplaceAuditLogResult *param_4)
+          (DWMarketplace *this,char *clientTransactionId,bdMarketplaceItemToPawn *itemsToPawn,
+          uint numItemsToPawn,bdMarketplaceAuditLogResult *result)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   undefined4 in_stack_ffffffffffffffcc;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = clientTransactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -13174,12 +13282,13 @@ DWMarketplace::pawnItems
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::pawnItems
-                          (pbVar4,(char *)&local_res8,param_2,param_3,
+        other = bdMarketplace::pawnItems
+                          (pbVar4,(char *)&local_res8,itemsToPawn,numItemsToPawn,
                            (bdMarketplaceAuditLogResult *)
-                           CONCAT44(in_stack_ffffffffffffffcc,param_4._0_4_));
+                           CONCAT44(in_stack_ffffffffffffffcc,result._0_4_));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)clientTransactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13193,7 +13302,7 @@ DWMarketplace::pawnItems
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -13203,28 +13312,28 @@ DWMarketplace::pawnItems
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::pawnItem
-          (DWMarketplace *this,char *param_1,uint param_2,bdMarketplacePawnChoice *param_3,
-          uchar param_4)
+          (DWMarketplace *this,char *clientTransactionId,uint itemID,
+          bdMarketplacePawnChoice *pawnChoices,uchar numPawnChoices)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = clientTransactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -13232,11 +13341,13 @@ DWMarketplace::pawnItem
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::pawnItem
-                          (pbVar4,(char *)&local_res8,param_2,
-                           (bdMarketplacePawnChoice *)((ulonglong)param_3 & 0xffffffff),param_4);
+        other = bdMarketplace::pawnItem
+                          (pbVar4,(char *)&local_res8,itemID,
+                           (bdMarketplacePawnChoice *)((ulonglong)pawnChoices & 0xffffffff),
+                           numPawnChoices);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)clientTransactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13250,7 +13361,7 @@ DWMarketplace::pawnItem
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -13259,20 +13370,22 @@ DWMarketplace::pawnItem
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWMarketplace::deposit(DWMarketplace *this,bdMarketplacePlayerCurrency *param_1,uchar param_2)
+DWMarketplace::deposit
+          (DWMarketplace *this,bdMarketplacePlayerCurrency *playerCurrencies,
+          uchar numPlayerCurrencies)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdMarketplacePlayerCurrency *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)playerCurrencies = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = playerCurrencies;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -13280,9 +13393,11 @@ DWMarketplace::deposit(DWMarketplace *this,bdMarketplacePlayerCurrency *param_1,
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::deposit(pbVar4,(bdMarketplacePlayerCurrency *)&local_res8,param_2);
+        other = bdMarketplace::deposit
+                          (pbVar4,(bdMarketplacePlayerCurrency *)&local_res8,numPlayerCurrencies);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)playerCurrencies,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13296,7 +13411,7 @@ DWMarketplace::deposit(DWMarketplace *this,bdMarketplacePlayerCurrency *param_1,
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)playerCurrencies;
 }
 
 
@@ -13306,29 +13421,29 @@ DWMarketplace::deposit(DWMarketplace *this,bdMarketplacePlayerCurrency *param_1,
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::consumeInventoryItems
-          (DWMarketplace *this,char *param_1,uint *param_2,uint *param_3,ushort param_4,
-          bdMarketplaceAuditLogResult *param_5)
+          (DWMarketplace *this,char *clientTransactionId,uint *itemIds,uint *consumedQuantities,
+          ushort numItems,bdMarketplaceAuditLogResult *result)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   undefined6 in_stack_ffffffffffffffc2;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  clientTransactionId[0] = '\0';
+  clientTransactionId[1] = '\0';
+  clientTransactionId[2] = '\0';
+  clientTransactionId[3] = '\0';
+  clientTransactionId[4] = '\0';
+  clientTransactionId[5] = '\0';
+  clientTransactionId[6] = '\0';
+  clientTransactionId[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = clientTransactionId;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -13336,12 +13451,13 @@ DWMarketplace::consumeInventoryItems
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::consumeInventoryItems
-                          (pbVar4,(char *)&local_res8,param_2,param_3,param_4,
+        other = bdMarketplace::consumeInventoryItems
+                          (pbVar4,(char *)&local_res8,itemIds,consumedQuantities,numItems,
                            (bdMarketplaceAuditLogResult *)
-                           CONCAT62(in_stack_ffffffffffffffc2,param_5._0_2_));
+                           CONCAT62(in_stack_ffffffffffffffc2,result._0_2_));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)clientTransactionId,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13355,7 +13471,7 @@ DWMarketplace::consumeInventoryItems
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)clientTransactionId;
 }
 
 
@@ -13365,28 +13481,28 @@ DWMarketplace::consumeInventoryItems
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::validateInventoryItemsToken
-          (DWMarketplace *this,char *param_1,bdValidationTokenResult *param_2,
-          bdValidationTokenResult *param_3)
+          (DWMarketplace *this,char *fileName,bdValidationTokenResult *token,
+          bdValidationTokenResult *validationTokenResult)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  fileName[0] = '\0';
+  fileName[1] = '\0';
+  fileName[2] = '\0';
+  fileName[3] = '\0';
+  fileName[4] = '\0';
+  fileName[5] = '\0';
+  fileName[6] = '\0';
+  fileName[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = fileName;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -13394,10 +13510,10 @@ DWMarketplace::validateInventoryItemsToken
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::validateInventoryItemsToken
-                          (pbVar4,(char *)&local_res8,param_2,param_3);
+        other = bdMarketplace::validateInventoryItemsToken
+                          (pbVar4,(char *)&local_res8,token,validationTokenResult);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)fileName,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13411,7 +13527,7 @@ DWMarketplace::validateInventoryItemsToken
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileName;
 }
 
 
@@ -13421,21 +13537,21 @@ DWMarketplace::validateInventoryItemsToken
 
 bdReference<bdRemoteTask> __thiscall
 DWMarketplace::validateInventoriesItems
-          (DWMarketplace *this,bdValidateInventoriesItemsRequest *param_1,
-          bdValidateInventoriesItemsResponse *param_2)
+          (DWMarketplace *this,bdValidateInventoriesItemsRequest *request,
+          bdValidateInventoriesItemsResponse *result)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMarketplace *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdValidateInventoriesItemsRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getMarketplace
@@ -13443,10 +13559,10 @@ DWMarketplace::validateInventoriesItems
       if (pbVar4 != (bdMarketplace *)0x0) {
         pbVar4 = DWLobbyService::getMarketplace
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMarketplace::validateInventoriesItems
-                          (pbVar4,(bdValidateInventoriesItemsRequest *)&local_res8,param_2);
+        other = bdMarketplace::validateInventoriesItems
+                          (pbVar4,(bdValidateInventoriesItemsRequest *)&local_res8,result);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13460,7 +13576,7 @@ DWMarketplace::validateInventoriesItems
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13468,10 +13584,10 @@ DWMarketplace::validateInventoriesItems
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWAchievementEngine::init(DWAchievementEngine *this,DWWrappers *param_1)
+bool __thiscall DWAchievementEngine::init(DWAchievementEngine *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -13481,20 +13597,20 @@ bool __thiscall DWAchievementEngine::init(DWAchievementEngine *this,DWWrappers *
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAchievementEngine::reportEvents(DWAchievementEngine *this,bdReportEventsRequest *param_1)
+DWAchievementEngine::reportEvents(DWAchievementEngine *this,bdReportEventsRequest *request)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAchievementsEngineService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdReportEventsRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAchievementsEngineService
@@ -13502,10 +13618,10 @@ DWAchievementEngine::reportEvents(DWAchievementEngine *this,bdReportEventsReques
       if (pbVar4 != (bdAchievementsEngineService *)0x0) {
         pbVar4 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAchievementsEngineService::reportEvents
+        other = bdAchievementsEngineService::reportEvents
                           (pbVar4,(bdReportEventsRequest *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13519,7 +13635,7 @@ DWAchievementEngine::reportEvents(DWAchievementEngine *this,bdReportEventsReques
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13528,21 +13644,21 @@ DWAchievementEngine::reportEvents(DWAchievementEngine *this,bdReportEventsReques
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAchievementEngine::reportUserEvents(DWAchievementEngine *this,bdReportUserEventsRequest *param_1)
+DWAchievementEngine::reportUserEvents(DWAchievementEngine *this,bdReportUserEventsRequest *request)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAchievementsEngineService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdReportUserEventsResponse *in_R8;
   undefined8 *local_res8;
   bdReportUserEventsRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAchievementsEngineService
@@ -13550,10 +13666,10 @@ DWAchievementEngine::reportUserEvents(DWAchievementEngine *this,bdReportUserEven
       if (pbVar4 != (bdAchievementsEngineService *)0x0) {
         pbVar4 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAchievementsEngineService::reportUserEvents
+        other = bdAchievementsEngineService::reportUserEvents
                           (pbVar4,(bdReportUserEventsRequest *)&local_res8,in_R8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13567,7 +13683,7 @@ DWAchievementEngine::reportUserEvents(DWAchievementEngine *this,bdReportUserEven
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13577,20 +13693,20 @@ DWAchievementEngine::reportUserEvents(DWAchievementEngine *this,bdReportUserEven
 
 bdReference<bdRemoteTask> __thiscall
 DWAchievementEngine::activateAchievement
-          (DWAchievementEngine *this,bdActivateAchievementRequest *param_1)
+          (DWAchievementEngine *this,bdActivateAchievementRequest *request)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAchievementsEngineService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdActivateAchievementRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAchievementsEngineService
@@ -13598,10 +13714,10 @@ DWAchievementEngine::activateAchievement
       if (pbVar4 != (bdAchievementsEngineService *)0x0) {
         pbVar4 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAchievementsEngineService::activateAchievement
+        other = bdAchievementsEngineService::activateAchievement
                           (pbVar4,(bdActivateAchievementRequest *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13615,7 +13731,7 @@ DWAchievementEngine::activateAchievement
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13625,20 +13741,20 @@ DWAchievementEngine::activateAchievement
 
 bdReference<bdRemoteTask> __thiscall
 DWAchievementEngine::deactivateAchievement
-          (DWAchievementEngine *this,bdDeactivateAchievementRequest *param_1)
+          (DWAchievementEngine *this,bdDeactivateAchievementRequest *request)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAchievementsEngineService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdDeactivateAchievementRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAchievementsEngineService
@@ -13646,10 +13762,10 @@ DWAchievementEngine::deactivateAchievement
       if (pbVar4 != (bdAchievementsEngineService *)0x0) {
         pbVar4 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAchievementsEngineService::deactivateAchievement
+        other = bdAchievementsEngineService::deactivateAchievement
                           (pbVar4,(bdDeactivateAchievementRequest *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13663,7 +13779,7 @@ DWAchievementEngine::deactivateAchievement
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13673,21 +13789,21 @@ DWAchievementEngine::deactivateAchievement
 
 bdReference<bdRemoteTask> __thiscall
 DWAchievementEngine::getAchievementStates
-          (DWAchievementEngine *this,bdGetAchievementStatesRequest *param_1,
-          bdGetAchievementStatesResponse *param_2)
+          (DWAchievementEngine *this,bdGetAchievementStatesRequest *request,
+          bdGetAchievementStatesResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAchievementsEngineService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetAchievementStatesRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAchievementsEngineService
@@ -13695,10 +13811,10 @@ DWAchievementEngine::getAchievementStates
       if (pbVar4 != (bdAchievementsEngineService *)0x0) {
         pbVar4 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAchievementsEngineService::getAchievementStates
-                          (pbVar4,(bdGetAchievementStatesRequest *)&local_res8,param_2);
+        other = bdAchievementsEngineService::getAchievementStates
+                          (pbVar4,(bdGetAchievementStatesRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13712,7 +13828,7 @@ DWAchievementEngine::getAchievementStates
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13722,21 +13838,21 @@ DWAchievementEngine::getAchievementStates
 
 bdReference<bdRemoteTask> __thiscall
 DWAchievementEngine::getAchievementStatesBatch
-          (DWAchievementEngine *this,bdGetAchievementStatesBatchRequest *param_1,
-          bdGetAchievementStatesBatchResponse *param_2)
+          (DWAchievementEngine *this,bdGetAchievementStatesBatchRequest *request,
+          bdGetAchievementStatesBatchResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAchievementsEngineService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetAchievementStatesBatchRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAchievementsEngineService
@@ -13744,10 +13860,10 @@ DWAchievementEngine::getAchievementStatesBatch
       if (pbVar4 != (bdAchievementsEngineService *)0x0) {
         pbVar4 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAchievementsEngineService::getAchievementStatesBatch
-                          (pbVar4,(bdGetAchievementStatesBatchRequest *)&local_res8,param_2);
+        other = bdAchievementsEngineService::getAchievementStatesBatch
+                          (pbVar4,(bdGetAchievementStatesBatchRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13761,7 +13877,7 @@ DWAchievementEngine::getAchievementStatesBatch
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13771,21 +13887,21 @@ DWAchievementEngine::getAchievementStatesBatch
 
 bdReference<bdRemoteTask> __thiscall
 DWAchievementEngine::getAchievementDefinitions
-          (DWAchievementEngine *this,bdGetAchievementDefinitionsRequest *param_1,
-          bdGetAchievementDefinitionsResponse *param_2)
+          (DWAchievementEngine *this,bdGetAchievementDefinitionsRequest *request,
+          bdGetAchievementDefinitionsResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAchievementsEngineService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetAchievementDefinitionsRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAchievementsEngineService
@@ -13793,10 +13909,10 @@ DWAchievementEngine::getAchievementDefinitions
       if (pbVar4 != (bdAchievementsEngineService *)0x0) {
         pbVar4 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAchievementsEngineService::getAchievementDefinitions
-                          (pbVar4,(bdGetAchievementDefinitionsRequest *)&local_res8,param_2);
+        other = bdAchievementsEngineService::getAchievementDefinitions
+                          (pbVar4,(bdGetAchievementDefinitionsRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13810,7 +13926,7 @@ DWAchievementEngine::getAchievementDefinitions
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13819,20 +13935,20 @@ DWAchievementEngine::getAchievementDefinitions
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAchievementEngine::claimAchievement(DWAchievementEngine *this,bdClaimAchievementRequest *param_1)
+DWAchievementEngine::claimAchievement(DWAchievementEngine *this,bdClaimAchievementRequest *request)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAchievementsEngineService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdClaimAchievementRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAchievementsEngineService
@@ -13840,10 +13956,10 @@ DWAchievementEngine::claimAchievement(DWAchievementEngine *this,bdClaimAchieveme
       if (pbVar4 != (bdAchievementsEngineService *)0x0) {
         pbVar4 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAchievementsEngineService::claimAchievement
+        other = bdAchievementsEngineService::claimAchievement
                           (pbVar4,(bdClaimAchievementRequest *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13857,7 +13973,7 @@ DWAchievementEngine::claimAchievement(DWAchievementEngine *this,bdClaimAchieveme
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13866,20 +13982,20 @@ DWAchievementEngine::claimAchievement(DWAchievementEngine *this,bdClaimAchieveme
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWAchievementEngine::deleteUser(DWAchievementEngine *this,bdDeleteUserRequest *param_1)
+DWAchievementEngine::deleteUser(DWAchievementEngine *this,bdDeleteUserRequest *request)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAchievementsEngineService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdDeleteUserRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAchievementsEngineService
@@ -13887,9 +14003,9 @@ DWAchievementEngine::deleteUser(DWAchievementEngine *this,bdDeleteUserRequest *p
       if (pbVar4 != (bdAchievementsEngineService *)0x0) {
         pbVar4 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAchievementsEngineService::deleteUser(pbVar4,(bdDeleteUserRequest *)&local_res8);
+        other = bdAchievementsEngineService::deleteUser(pbVar4,(bdDeleteUserRequest *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13903,7 +14019,7 @@ DWAchievementEngine::deleteUser(DWAchievementEngine *this,bdDeleteUserRequest *p
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13913,20 +14029,21 @@ DWAchievementEngine::deleteUser(DWAchievementEngine *this,bdDeleteUserRequest *p
 
 bdReference<bdRemoteTask> __thiscall
 DWAchievementEngine::getUserState
-          (DWAchievementEngine *this,bdGetUserStateRequest *param_1,bdGetUserStateResponse *param_2)
+          (DWAchievementEngine *this,bdGetUserStateRequest *request,bdGetUserStateResponse *response
+          )
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdAchievementsEngineService *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetUserStateRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getAchievementsEngineService
@@ -13934,10 +14051,10 @@ DWAchievementEngine::getUserState
       if (pbVar4 != (bdAchievementsEngineService *)0x0) {
         pbVar4 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdAchievementsEngineService::getUserState
-                          (pbVar4,(bdGetUserStateRequest *)&local_res8,param_2);
+        other = bdAchievementsEngineService::getUserState
+                          (pbVar4,(bdGetUserStateRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -13951,7 +14068,7 @@ DWAchievementEngine::getUserState
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -13986,7 +14103,8 @@ bool __thiscall DWAchievementEngine::getRestRequestsEnabled(DWAchievementEngine 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall DWAchievementEngine::setRestRequestsEnabled(DWAchievementEngine *this,bool param_1)
+void __thiscall
+DWAchievementEngine::setRestRequestsEnabled(DWAchievementEngine *this,bool restRequestEnabled)
 
 {
   bool bVar1;
@@ -14000,7 +14118,7 @@ void __thiscall DWAchievementEngine::setRestRequestsEnabled(DWAchievementEngine 
       if (pbVar2 != (bdAchievementsEngineService *)0x0) {
         pbVar2 = DWLobbyService::getAchievementsEngineService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bdAchievementsEngineService::setRestRequestsEnabled(pbVar2,param_1);
+        bdAchievementsEngineService::setRestRequestsEnabled(pbVar2,restRequestEnabled);
       }
     }
   }
@@ -14012,10 +14130,10 @@ void __thiscall DWAchievementEngine::setRestRequestsEnabled(DWAchievementEngine 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWAchievementEngineClient::init(DWAchievementEngineClient *this,DWWrappers *param_1)
+bool __thiscall DWAchievementEngineClient::init(DWAchievementEngineClient *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -14026,8 +14144,8 @@ bool __thiscall DWAchievementEngineClient::init(DWAchievementEngineClient *this,
 
 bool __thiscall
 DWAchievementEngineClient::reportUserEvent
-          (DWAchievementEngineClient *this,bdUserAccountID *param_1,bdUserAccountID *param_2,
-          bdPlatformID param_3,bdAchievementEvent *param_4)
+          (DWAchievementEngineClient *this,bdUserAccountID *user,bdUserAccountID *firstPartyUser,
+          bdPlatformID platform,bdAchievementEvent *event)
 
 {
   bool bVar1;
@@ -14040,7 +14158,7 @@ DWAchievementEngineClient::reportUserEvent
      pbVar2 != (bdAchievementClient *)0x0)) {
     pbVar2 = DWLobbyService::getAchievementsEngineClientService
                        ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-    bVar1 = bdAchievementClient::reportUserEvent(pbVar2,param_1,param_2,param_3,param_4,0);
+    bVar1 = bdAchievementClient::reportUserEvent(pbVar2,user,firstPartyUser,platform,event,0);
     return bVar1;
   }
   return false;
@@ -14079,7 +14197,8 @@ void __thiscall DWAchievementEngineClient::pump(DWAchievementEngineClient *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-DWAchievementEngineClient::setFlushIntervalSeconds(DWAchievementEngineClient *this,float param_1)
+DWAchievementEngineClient::setFlushIntervalSeconds
+          (DWAchievementEngineClient *this,float flushIntervalSeconds)
 
 {
   bool bVar1;
@@ -14093,7 +14212,7 @@ DWAchievementEngineClient::setFlushIntervalSeconds(DWAchievementEngineClient *th
       if (pbVar2 != (bdAchievementClient *)0x0) {
         pbVar2 = DWLobbyService::getAchievementsEngineClientService
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bdAchievementClient::setFlushIntervalSeconds(pbVar2,param_1);
+        bdAchievementClient::setFlushIntervalSeconds(pbVar2,flushIntervalSeconds);
       }
     }
   }
@@ -14105,10 +14224,10 @@ DWAchievementEngineClient::setFlushIntervalSeconds(DWAchievementEngineClient *th
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWReward::init(DWReward *this,DWWrappers *param_1)
+bool __thiscall DWReward::init(DWReward *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -14121,14 +14240,15 @@ bool __thiscall DWReward::init(DWReward *this,DWWrappers *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWReward::claimClientAchievements
-          (DWReward *this,bdUserAchievement *param_1,ushort param_2,bdSessionID *param_3)
+          (DWReward *this,bdUserAchievement *userAchievements,ushort numAchievements,
+          bdSessionID *sessionID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdReward *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdSessionID *in_stack_00000028;
   undefined1 auStack_c8 [32];
   bdSessionID *local_a8;
@@ -14141,9 +14261,9 @@ DWReward::claimClientAchievements
   
   local_88 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_c8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userAchievements = 0;
   local_98 = 1;
-  local_80 = param_1;
+  local_80 = userAchievements;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -14153,11 +14273,12 @@ DWReward::claimClientAchievements
         pbVar4 = DWLobbyService::getRewards
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
         local_a8 = bdSessionID::bdSessionID(&local_70,in_stack_00000028);
-        bVar5 = bdReward::claimClientAchievements
-                          (pbVar4,(bdUserAchievement *)&local_90,param_2,
-                           (bdSessionID *)((ulonglong)param_3 & 0xffff));
+        other = bdReward::claimClientAchievements
+                          (pbVar4,(bdUserAchievement *)&local_90,numAchievements,
+                           (bdSessionID *)((ulonglong)sessionID & 0xffff));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userAchievements,
+                   (bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_90 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_90 + 1);
@@ -14175,7 +14296,7 @@ DWReward::claimClientAchievements
   bdSerializable::~bdSerializable((bdSerializable *)&in_stack_00000028->m_sessionID);
   bdTaskResult::~bdTaskResult((bdTaskResult *)&in_stack_00000028->field_0x10);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000028->field_0x28);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAchievements;
 }
 
 
@@ -14183,10 +14304,10 @@ DWReward::claimClientAchievements
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWTitleUtilities::init(DWTitleUtilities *this,DWWrappers *param_1)
+bool __thiscall DWTitleUtilities::init(DWTitleUtilities *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -14197,27 +14318,27 @@ bool __thiscall DWTitleUtilities::init(DWTitleUtilities *this,DWWrappers *param_
 
 bdReference<bdRemoteTask> __thiscall
 DWTitleUtilities::verifyString
-          (DWTitleUtilities *this,char *param_1,uint param_2,bdVerifyString *param_3)
+          (DWTitleUtilities *this,char *str,uint length,bdVerifyString *verified)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTitleUtilities *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   char *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  str[0] = '\0';
+  str[1] = '\0';
+  str[2] = '\0';
+  str[3] = '\0';
+  str[4] = '\0';
+  str[5] = '\0';
+  str[6] = '\0';
+  str[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = str;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTitleUtilities
@@ -14225,11 +14346,11 @@ DWTitleUtilities::verifyString
       if (pbVar4 != (bdTitleUtilities *)0x0) {
         pbVar4 = DWLobbyService::getTitleUtilities
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdTitleUtilities::verifyString
-                          (pbVar4,(char *)&local_res8,param_2,
-                           (bdVerifyString *)((ulonglong)param_3 & 0xffffffff));
+        other = bdTitleUtilities::verifyString
+                          (pbVar4,(char *)&local_res8,length,
+                           (bdVerifyString *)((ulonglong)verified & 0xffffffff));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)str,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -14243,7 +14364,7 @@ DWTitleUtilities::verifyString
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)str;
 }
 
 
@@ -14255,14 +14376,14 @@ DWTitleUtilities::verifyString
 
 bdReference<bdRemoteTask> __thiscall
 DWTitleUtilities::sanitizeString
-          (DWTitleUtilities *this,char *param_1,bdSanitizeStringResponse *param_2)
+          (DWTitleUtilities *this,char *str,bdSanitizeStringResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTitleUtilities *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined1 auStack_498 [32];
   undefined4 local_478;
   undefined8 *local_470;
@@ -14274,31 +14395,31 @@ DWTitleUtilities::sanitizeString
   
   local_468 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_498;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  str[0] = '\0';
+  str[1] = '\0';
+  str[2] = '\0';
+  str[3] = '\0';
+  str[4] = '\0';
+  str[5] = '\0';
+  str[6] = '\0';
+  str[7] = '\0';
   local_478 = 1;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_460 = param_1;
+    local_460 = str;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTitleUtilities
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdTitleUtilities *)0x0) {
         bdSanitizeStringRequest::bdSanitizeStringRequest((bdSanitizeStringRequest *)local_458);
-        bdSanitizeStringBase::setString((bdSanitizeStringBase *)local_458,(char *)param_2);
+        bdSanitizeStringBase::setString((bdSanitizeStringBase *)local_458,(char *)response);
         pbVar4 = DWLobbyService::getTitleUtilities
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdTitleUtilities::sanitizeString
+        other = bdTitleUtilities::sanitizeString
                           (pbVar4,(bdSanitizeStringRequest *)&local_470,
                            (bdSanitizeStringResponse *)local_458);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)str,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_470 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_470 + 1);
@@ -14315,7 +14436,7 @@ DWTitleUtilities::sanitizeString
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)str;
 }
 
 
@@ -14324,20 +14445,20 @@ DWTitleUtilities::sanitizeString
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTitleUtilities::getServerTime(DWTitleUtilities *this,bdTimeStamp *param_1)
+DWTitleUtilities::getServerTime(DWTitleUtilities *this,bdTimeStamp *timeStamp)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTitleUtilities *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdTimeStamp *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)timeStamp = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = timeStamp;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTitleUtilities
@@ -14345,9 +14466,9 @@ DWTitleUtilities::getServerTime(DWTitleUtilities *this,bdTimeStamp *param_1)
       if (pbVar4 != (bdTitleUtilities *)0x0) {
         pbVar4 = DWLobbyService::getTitleUtilities
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdTitleUtilities::getServerTime(pbVar4,(bdTimeStamp *)&local_res8);
+        other = bdTitleUtilities::getServerTime(pbVar4,(bdTimeStamp *)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)timeStamp,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -14361,7 +14482,7 @@ DWTitleUtilities::getServerTime(DWTitleUtilities *this,bdTimeStamp *param_1)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)timeStamp;
 }
 
 
@@ -14370,20 +14491,21 @@ DWTitleUtilities::getServerTime(DWTitleUtilities *this,bdTimeStamp *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWTitleUtilities::getUserIDs(DWTitleUtilities *this,char **param_1,uint param_2,bdUserInfo *param_3)
+DWTitleUtilities::getUserIDs
+          (DWTitleUtilities *this,char **usernames,uint numUsers,bdUserInfo *userInfos)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTitleUtilities *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   char *local_res8;
   char **local_res10;
   
-  *param_1 = (char *)0x0;
+  *usernames = (char *)0x0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = usernames;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTitleUtilities
@@ -14391,11 +14513,11 @@ DWTitleUtilities::getUserIDs(DWTitleUtilities *this,char **param_1,uint param_2,
       if (pbVar4 != (bdTitleUtilities *)0x0) {
         pbVar4 = DWLobbyService::getTitleUtilities
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdTitleUtilities::getUserIDs
-                          (pbVar4,&local_res8,param_2,
-                           (bdUserInfo *)((ulonglong)param_3 & 0xffffffff));
+        other = bdTitleUtilities::getUserIDs
+                          (pbVar4,&local_res8,numUsers,
+                           (bdUserInfo *)((ulonglong)userInfos & 0xffffffff));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)usernames,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (char *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 8);
@@ -14409,7 +14531,7 @@ DWTitleUtilities::getUserIDs(DWTitleUtilities *this,char **param_1,uint param_2,
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)usernames;
 }
 
 
@@ -14419,20 +14541,20 @@ DWTitleUtilities::getUserIDs(DWTitleUtilities *this,char **param_1,uint param_2,
 
 bdReference<bdRemoteTask> __thiscall
 DWTitleUtilities::getUserNames
-          (DWTitleUtilities *this,ulong64 *param_1,uint param_2,bdUserInfo *param_3)
+          (DWTitleUtilities *this,ulong64 *userIDs,uint numUsers,bdUserInfo *userInfos)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdTitleUtilities *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 *local_res10;
   
-  *param_1 = 0;
+  *userIDs = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = userIDs;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getTitleUtilities
@@ -14440,11 +14562,11 @@ DWTitleUtilities::getUserNames
       if (pbVar4 != (bdTitleUtilities *)0x0) {
         pbVar4 = DWLobbyService::getTitleUtilities
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdTitleUtilities::getUserNames
-                          (pbVar4,(ulong64 *)&local_res8,param_2,
-                           (bdUserInfo *)((ulonglong)param_3 & 0xffffffff));
+        other = bdTitleUtilities::getUserNames
+                          (pbVar4,(ulong64 *)&local_res8,numUsers,
+                           (bdUserInfo *)((ulonglong)userInfos & 0xffffffff));
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userIDs,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -14458,7 +14580,7 @@ DWTitleUtilities::getUserNames
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -14466,10 +14588,10 @@ DWTitleUtilities::getUserNames
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWStats::init(DWStats *this,DWWrappers *param_1)
+bool __thiscall DWStats::init(DWStats *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -14479,29 +14601,29 @@ bool __thiscall DWStats::init(DWStats *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWStats::writeStats(DWStats *this,bdStatsInfo **param_1,uint param_2)
+DWStats::writeStats(DWStats *this,bdStatsInfo **stats,uint numStats)
 
 {
   undefined1 *puVar1;
   int iVar2;
   bool bVar3;
   bdStats *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   bdStatsInfo *local_res8;
   bdStatsInfo **local_res10;
   
-  *param_1 = (bdStatsInfo *)0x0;
+  *stats = (bdStatsInfo *)0x0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = stats;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getStats((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdStats *)0x0) {
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdStats::writeStats(pbVar4,&local_res8,param_2);
+        other = bdStats::writeStats(pbVar4,&local_res8,numStats);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)stats,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (bdStatsInfo *)0x0) {
           LOCK();
           puVar1 = &local_res8->field_0x8;
@@ -14515,7 +14637,7 @@ DWStats::writeStats(DWStats *this,bdStatsInfo **param_1,uint param_2)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)stats;
 }
 
 
@@ -14524,36 +14646,36 @@ DWStats::writeStats(DWStats *this,bdStatsInfo **param_1,uint param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWStats::writeServerValidatedStats(DWStats *this,uchar *param_1,uint param_2)
+DWStats::writeServerValidatedStats(DWStats *this,uchar *tokenData,uint tokenSize)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStats *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   uchar *local_res10;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  tokenData[0] = '\0';
+  tokenData[1] = '\0';
+  tokenData[2] = '\0';
+  tokenData[3] = '\0';
+  tokenData[4] = '\0';
+  tokenData[5] = '\0';
+  tokenData[6] = '\0';
+  tokenData[7] = '\0';
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = tokenData;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getStats((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdStats *)0x0) {
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdStats::writeServerValidatedStats(pbVar4,(uchar *)&local_res8,param_2);
+        other = bdStats::writeServerValidatedStats(pbVar4,(uchar *)&local_res8,tokenSize);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)tokenData,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -14567,7 +14689,7 @@ DWStats::writeServerValidatedStats(DWStats *this,uchar *param_1,uint param_2)
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tokenData;
 }
 
 
@@ -14575,20 +14697,20 @@ DWStats::writeServerValidatedStats(DWStats *this,uchar *param_1,uint param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall DWStats::deleteStats(DWStats *this,uint param_1)
+bdReference<bdRemoteTask> __thiscall DWStats::deleteStats(DWStats *this,uint leaderboardID)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStats *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderboardID);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -14598,9 +14720,9 @@ bdReference<bdRemoteTask> __thiscall DWStats::deleteStats(DWStats *this,uint par
       if (pbVar4 != (bdStats *)0x0) {
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdStats::deleteStats(pbVar4,(uint)&local_res8);
+        other = bdStats::deleteStats(pbVar4,(uint)&local_res8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -14624,8 +14746,8 @@ bdReference<bdRemoteTask> __thiscall DWStats::deleteStats(DWStats *this,uint par
 
 bdReference<bdRemoteTask> __thiscall
 DWStats::readStatsByRank
-          (DWStats *this,uint param_1,ulong64 param_2,bdStatsInfo *param_3,uint param_4,
-          char **param_5,uint param_6)
+          (DWStats *this,uint leaderboardID,ulong64 firstRank,bdStatsInfo *stats,uint maxResults,
+          char **includedColumns,uint numIncludedColumns)
 
 {
   int *piVar1;
@@ -14643,7 +14765,7 @@ DWStats::readStatsByRank
   undefined8 *local_40;
   undefined8 local_38;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderboardID);
   local_38 = 0xfffffffffffffffe;
   this_00->_padding_ = 0;
   if ((*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) &&
@@ -14651,12 +14773,12 @@ DWStats::readStatsByRank
   {
     pbVar4 = DWLobbyService::getStats((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
     if (pbVar4 != (bdStats *)0x0) {
-      if ((in_stack_00000040 == 0) || (CONCAT44(in_stack_0000003c,param_6) == 0)) {
+      if ((in_stack_00000040 == 0) || (CONCAT44(in_stack_0000003c,numIncludedColumns) == 0)) {
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
         bVar5 = bdStats::readStatsByRank
-                          (pbVar4,(uint)&local_40,param_2 & 0xffffffff,param_3,param_4,
-                           (char **)CONCAT44(in_stack_ffffffffffffffa4,param_5._0_4_),0);
+                          (pbVar4,(uint)&local_40,firstRank & 0xffffffff,stats,maxResults,
+                           (char **)CONCAT44(in_stack_ffffffffffffffa4,includedColumns._0_4_),0);
         bdReference<bdRemoteTask>::operator=
                   ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
         if (local_40 == (undefined8 *)0x0) {
@@ -14672,8 +14794,9 @@ DWStats::readStatsByRank
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
         bVar5 = bdStats::readStatsByRankIncludedColumns
-                          (pbVar4,(uint)&local_res8,param_2 & 0xffffffff,param_3,param_4,
-                           (char **)CONCAT44(in_stack_ffffffffffffffa4,param_5._0_4_),param_6);
+                          (pbVar4,(uint)&local_res8,firstRank & 0xffffffff,stats,maxResults,
+                           (char **)CONCAT44(in_stack_ffffffffffffffa4,includedColumns._0_4_),
+                           numIncludedColumns);
         bdReference<bdRemoteTask>::operator=
                   ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
         if (local_res8 == (undefined8 *)0x0) {
@@ -14701,22 +14824,22 @@ DWStats::readStatsByRank
 
 bdReference<bdRemoteTask> __thiscall
 DWStats::readStatsByRankExcluded
-          (DWStats *this,uint param_1,ulong64 param_2,bdStatsInfo *param_3,uint param_4,
-          char **param_5,uint param_6)
+          (DWStats *this,uint leaderboardID,ulong64 firstRank,bdStatsInfo *stats,uint maxResults,
+          char **excludedColumns,uint numExcludedColumns)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStats *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   undefined4 in_stack_ffffffffffffffc4;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderboardID);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -14726,11 +14849,12 @@ DWStats::readStatsByRankExcluded
       if (pbVar4 != (bdStats *)0x0) {
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdStats::readStatsByRank
-                          (pbVar4,(uint)&local_res8,param_2 & 0xffffffff,param_3,param_4,
-                           (char **)CONCAT44(in_stack_ffffffffffffffc4,param_5._0_4_),param_6);
+        other = bdStats::readStatsByRank
+                          (pbVar4,(uint)&local_res8,firstRank & 0xffffffff,stats,maxResults,
+                           (char **)CONCAT44(in_stack_ffffffffffffffc4,excludedColumns._0_4_),
+                           numExcludedColumns);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -14754,14 +14878,14 @@ DWStats::readStatsByRankExcluded
 
 bdReference<bdRemoteTask> __thiscall
 DWStats::readStatsByPivot
-          (DWStats *this,uint param_1,ulong64 param_2,bdStatsInfo *param_3,uint param_4)
+          (DWStats *this,uint leaderboardID,ulong64 entityID,bdStatsInfo *stats,uint maxResults)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStats *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
@@ -14769,7 +14893,7 @@ DWStats::readStatsByPivot
   undefined4 in_stack_00000030;
   undefined4 in_stack_ffffffffffffffc4;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderboardID);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -14779,11 +14903,11 @@ DWStats::readStatsByPivot
       if (pbVar4 != (bdStats *)0x0) {
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdStats::readStatsByPivot
-                          (pbVar4,(uint)&local_res8,param_2 & 0xffffffff,param_3,param_4,
+        other = bdStats::readStatsByPivot
+                          (pbVar4,(uint)&local_res8,entityID & 0xffffffff,stats,maxResults,
                            (char **)CONCAT44(in_stack_ffffffffffffffc4,in_stack_00000030),0);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -14807,8 +14931,8 @@ DWStats::readStatsByPivot
 
 bdReference<bdRemoteTask> __thiscall
 DWStats::readStatsByEntityID
-          (DWStats *this,uint param_1,ulong64 *param_2,uint param_3,bdStatsInfo *param_4,
-          char **param_5,uint param_6)
+          (DWStats *this,uint leaderboardID,ulong64 *entityIDs,uint numEntityIDs,bdStatsInfo *stats,
+          char **includedColumns,uint numIncludedColumns)
 
 {
   int *piVar1;
@@ -14826,7 +14950,7 @@ DWStats::readStatsByEntityID
   undefined8 *local_40;
   undefined8 local_38;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderboardID);
   local_38 = 0xfffffffffffffffe;
   this_00->_padding_ = 0;
   if ((*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) &&
@@ -14834,13 +14958,14 @@ DWStats::readStatsByEntityID
   {
     pbVar4 = DWLobbyService::getStats((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
     if (pbVar4 != (bdStats *)0x0) {
-      if ((in_stack_00000040 == 0) || (CONCAT44(in_stack_0000003c,param_6) == 0)) {
+      if ((in_stack_00000040 == 0) || (CONCAT44(in_stack_0000003c,numIncludedColumns) == 0)) {
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
         bVar5 = bdStats::readStatsByEntityID
-                          (pbVar4,(uint)&local_40,(ulong64 *)((ulonglong)param_2 & 0xffffffff),
-                           param_3,(bdStatsInfo *)CONCAT44(in_stack_ffffffffffffff9c,param_4._0_4_),
-                           param_5,0);
+                          (pbVar4,(uint)&local_40,(ulong64 *)((ulonglong)entityIDs & 0xffffffff),
+                           numEntityIDs,
+                           (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffff9c,stats._0_4_),
+                           includedColumns,0);
         bdReference<bdRemoteTask>::operator=
                   ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
         if (local_40 == (undefined8 *)0x0) {
@@ -14856,9 +14981,10 @@ DWStats::readStatsByEntityID
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
         bVar5 = bdStats::readStatsByEntityIDIncludedColumns
-                          (pbVar4,(uint)&local_res8,(ulong64 *)((ulonglong)param_2 & 0xffffffff),
-                           param_3,(bdStatsInfo *)CONCAT44(in_stack_ffffffffffffff9c,param_4._0_4_),
-                           param_5,param_6);
+                          (pbVar4,(uint)&local_res8,(ulong64 *)((ulonglong)entityIDs & 0xffffffff),
+                           numEntityIDs,
+                           (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffff9c,stats._0_4_),
+                           includedColumns,numIncludedColumns);
         bdReference<bdRemoteTask>::operator=
                   ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
         if (local_res8 == (undefined8 *)0x0) {
@@ -14886,22 +15012,22 @@ DWStats::readStatsByEntityID
 
 bdReference<bdRemoteTask> __thiscall
 DWStats::readStatsByEntityIDExcluded
-          (DWStats *this,uint param_1,ulong64 *param_2,uint param_3,bdStatsInfo *param_4,
-          char **param_5,uint param_6)
+          (DWStats *this,uint leaderboardID,ulong64 *entityIDs,uint numEntityIDs,bdStatsInfo *stats,
+          char **excludedColumns,uint numExcludedColumns)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStats *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000014;
   bdRemoteTask *this_00;
   undefined8 *local_res8;
   bdRemoteTask *local_res10;
   undefined4 in_stack_ffffffffffffffbc;
   
-  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  this_00 = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderboardID);
   this_00->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     local_res10 = this_00;
@@ -14911,12 +15037,13 @@ DWStats::readStatsByEntityIDExcluded
       if (pbVar4 != (bdStats *)0x0) {
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdStats::readStatsByEntityID
-                          (pbVar4,(uint)&local_res8,(ulong64 *)((ulonglong)param_2 & 0xffffffff),
-                           param_3,(bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffbc,param_4._0_4_),
-                           param_5,param_6);
+        other = bdStats::readStatsByEntityID
+                          (pbVar4,(uint)&local_res8,(ulong64 *)((ulonglong)entityIDs & 0xffffffff),
+                           numEntityIDs,
+                           (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffbc,stats._0_4_),
+                           excludedColumns,numExcludedColumns);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -14940,30 +15067,31 @@ DWStats::readStatsByEntityIDExcluded
 
 bdReference<bdRemoteTask> __thiscall
 DWStats::readStatsByLeaderboardIDs
-          (DWStats *this,ulong64 param_1,uint *param_2,bdStatsInfoEx **param_3,uint param_4)
+          (DWStats *this,ulong64 entityID,uint *leaderboardIDs,bdStatsInfoEx **statsResults,
+          uint numLeaderboards)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdStats *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   ulong64 local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)entityID = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = entityID;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getStats((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdStats *)0x0) {
         pbVar4 = DWLobbyService::getStats
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdStats::readStatsByLeaderboardIDs
-                          (pbVar4,(ulong64)&local_res8,param_2,param_3,param_4);
+        other = bdStats::readStatsByLeaderboardIDs
+                          (pbVar4,(ulong64)&local_res8,leaderboardIDs,statsResults,numLeaderboards);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)entityID,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -14977,7 +15105,7 @@ DWStats::readStatsByLeaderboardIDs
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityID;
 }
 
 
@@ -14998,15 +15126,15 @@ bool __thiscall DWGameMetrics::init(DWGameMetrics *this)
 // global glutton_ingestion_point_v2_live 147924378 HighGlobal char * (8)
 // global glutton_ingestion_point_v2_dev 147924368 HighGlobal char * (8)
 
-char * __cdecl GetGluttonEndpoint(bdEnvironment param_1,int param_2)
+char * __cdecl GetGluttonEndpoint(bdEnvironment environment,int version)
 
 {
   int iVar1;
   undefined7 in_register_00000009;
   char *pcVar2;
   
-  iVar1 = (int)CONCAT71(in_register_00000009,param_1);
-  if (param_2 == 1) {
+  iVar1 = (int)CONCAT71(in_register_00000009,environment);
+  if (version == 1) {
     pcVar2 = glutton_ingestion_point_v1_dev;
     if (iVar1 != 0) {
       if (iVar1 == 1) {
@@ -15019,7 +15147,7 @@ char * __cdecl GetGluttonEndpoint(bdEnvironment param_1,int param_2)
   }
   else {
     pcVar2 = "";
-    if (param_2 == 2) {
+    if (version == 2) {
       if (iVar1 != 0) {
         if (iVar1 == 1) {
           return glutton_ingestion_point_v2_cert;
@@ -15050,15 +15178,15 @@ bool __thiscall DWGameMetrics::setupGameMetrics(DWGameMetrics *this)
 
 {
   bool bVar1;
-  uint uVar2;
-  DWServicesAccess *pDVar3;
-  DWStandaloneUmbrella *pDVar4;
-  char *pcVar5;
+  uint interval;
+  DWServicesAccess *pDVar2;
+  DWStandaloneUmbrella *pDVar3;
+  char *client;
   bdGameMetrics *this_00;
-  ulong64 uVar6;
+  ulong64 userid;
   bdGameMetrics *this_01;
-  char *pcVar7;
-  bdGameMetrics *pbVar8;
+  char *ingestionEndpoint;
+  bdGameMetrics *pbVar4;
   undefined1 auStackY_98 [32];
   int local_58 [2];
   XUID local_50;
@@ -15075,60 +15203,62 @@ bool __thiscall DWGameMetrics::setupGameMetrics(DWGameMetrics *this)
                        ASSERT_TYPE_ASSERT,"(-1 != m_currentControllerIndex)","%s");
   }
   if (this->m_gameMetrics == (bdGameMetrics *)0x0) {
-    pDVar3 = DWServicesAccess::GetInstance();
-    pDVar4 = DWServicesAccess::GetStandaloneUmbrella(pDVar3);
+    pDVar2 = DWServicesAccess::GetInstance();
+    pDVar3 = DWServicesAccess::GetStandaloneUmbrella(pDVar2);
     this_01 = (bdGameMetrics *)0x0;
-    pbVar8 = (bdGameMetrics *)pDVar4->m_authToken;
-    if (pDVar4->m_hasUmbrellaToken == false) {
-      pbVar8 = this_01;
+    pbVar4 = (bdGameMetrics *)pDVar3->m_authToken;
+    if (pDVar3->m_hasUmbrellaToken == false) {
+      pbVar4 = this_01;
     }
-    if ((pbVar8 == (bdGameMetrics *)0x0) ||
+    if ((pbVar4 == (bdGameMetrics *)0x0) ||
        (bVar1 = Live_IsUserSignedInToDemonware(this->m_currentControllerIndex), !bVar1)) {
       this->m_currentControllerIndex = -1;
-      pbVar8 = this->m_gameMetrics;
-      if (pbVar8 != (bdGameMetrics *)0x0) {
-        (**(code **)pbVar8->_padding_)(pbVar8,1);
+      pbVar4 = this->m_gameMetrics;
+      if (pbVar4 != (bdGameMetrics *)0x0) {
+        (**(code **)pbVar4->_padding_)(pbVar4,1);
         this->m_gameMetrics = (bdGameMetrics *)0x0;
       }
     }
     else {
-      pDVar3 = DWServicesAccess::GetInstance();
-      DWServicesAccess::GetTitleID(pDVar3);
+      pDVar2 = DWServicesAccess::GetInstance();
+      DWServicesAccess::GetTitleID(pDVar2);
       Com_sprintf(local_38,10,"%d");
       Live_GetXuid((int)&local_50);
-      pDVar3 = DWServicesAccess::GetInstance();
-      bVar1 = DWServicesAccess::GetEnvironment(pDVar3,(bdEnvironment *)local_58);
+      pDVar2 = DWServicesAccess::GetInstance();
+      bVar1 = DWServicesAccess::GetEnvironment(pDVar2,(bdEnvironment *)local_58);
       if (bVar1) {
-        pDVar3 = DWServicesAccess::GetInstance();
-        pDVar4 = DWServicesAccess::GetStandaloneUmbrella(pDVar3);
-        pcVar5 = DWStandaloneUmbrella::getClientId(pDVar4,this->m_currentControllerIndex);
-        pcVar7 = glutton_ingestion_point_v1_dev;
-        if (((local_58[0] != 0) && (pcVar7 = glutton_ingestion_point_v1_cert, local_58[0] != 1)) &&
-           (pcVar7 = glutton_ingestion_point_v1_dev, local_58[0] == 2)) {
-          pcVar7 = glutton_ingestion_point_v1_live;
+        pDVar2 = DWServicesAccess::GetInstance();
+        pDVar3 = DWServicesAccess::GetStandaloneUmbrella(pDVar2);
+        client = DWStandaloneUmbrella::getClientId(pDVar3,this->m_currentControllerIndex);
+        ingestionEndpoint = glutton_ingestion_point_v1_dev;
+        if (((local_58[0] != 0) &&
+            (ingestionEndpoint = glutton_ingestion_point_v1_cert, local_58[0] != 1)) &&
+           (ingestionEndpoint = glutton_ingestion_point_v1_dev, local_58[0] == 2)) {
+          ingestionEndpoint = glutton_ingestion_point_v1_live;
         }
         this_00 = bdMemory::allocate(0x1c78);
         local_40 = this_00;
         if (this_00 != (bdGameMetrics *)0x0) {
-          uVar6 = XUID::GetUniversalId(&local_50);
+          userid = XUID::GetUniversalId(&local_50);
           this_01 = bdGameMetrics::bdGameMetrics
-                              (this_00,pcVar7,(char *)pbVar8,local_38,"metrics",pcVar5,uVar6);
+                              (this_00,ingestionEndpoint,(char *)pbVar4,local_38,"metrics",client,
+                               userid);
         }
         this->m_gameMetrics = this_01;
         if (this_01 != (bdGameMetrics *)0x0) {
-          uVar2 = Dvar_GetInt_Internal_DebugName
-                            (DVARINT_online_game_metrics_min_time_between_sends_s,
-                             "online_game_metrics_min_time_between_sends_s");
-          bdGameMetrics::setUpdateInterval(this_01,uVar2);
-          pbVar8 = this->m_gameMetrics;
+          interval = Dvar_GetInt_Internal_DebugName
+                               (DVARINT_online_game_metrics_min_time_between_sends_s,
+                                "online_game_metrics_min_time_between_sends_s");
+          bdGameMetrics::setUpdateInterval(this_01,interval);
+          pbVar4 = this->m_gameMetrics;
           bVar1 = Dvar_GetBool_Internal_DebugName
                             (DVARBOOL_online_game_metrics_keep_alive,
                              "online_game_metrics_keep_alive");
-          bdDataChannelDispatch::setKeepAlive((bdDataChannelDispatch *)pbVar8,bVar1);
+          bdDataChannelDispatch::setKeepAlive((bdDataChannelDispatch *)pbVar4,bVar1);
           bVar1 = bdGameMetrics::init(this->m_gameMetrics,this->m_maxSizeGameMetricsChannel);
-          pDVar3 = DWServicesAccess::GetInstance();
-          pDVar4 = DWServicesAccess::GetStandaloneUmbrella(pDVar3);
-          this->m_tokenCRC = pDVar4->m_umbrellaTokenCRC32;
+          pDVar2 = DWServicesAccess::GetInstance();
+          pDVar3 = DWServicesAccess::GetStandaloneUmbrella(pDVar2);
+          this->m_tokenCRC = pDVar3->m_umbrellaTokenCRC32;
           return bVar1;
         }
       }
@@ -15189,7 +15319,7 @@ void __thiscall DWGameMetrics::pump(DWGameMetrics *this)
   DWServicesAccess *pDVar7;
   DWStandaloneUmbrella *pDVar8;
   ulong64 uVar9;
-  char *pcVar10;
+  char *authToken;
   
   pDVar7 = DWServicesAccess::GetInstance();
   pDVar8 = DWServicesAccess::GetStandaloneUmbrella(pDVar7);
@@ -15230,11 +15360,11 @@ void __thiscall DWGameMetrics::pump(DWGameMetrics *this)
       if (pDVar8->m_umbrellaTokenCRC32 != this->m_tokenCRC) {
         pDVar7 = DWServicesAccess::GetInstance();
         pDVar8 = DWServicesAccess::GetStandaloneUmbrella(pDVar7);
-        pcVar10 = pDVar8->m_authToken;
+        authToken = pDVar8->m_authToken;
         if (pDVar8->m_hasUmbrellaToken == false) {
-          pcVar10 = (char *)0x0;
+          authToken = (char *)0x0;
         }
-        bdDataChannelDispatch::setAuthToken((bdDataChannelDispatch *)this->m_gameMetrics,pcVar10);
+        bdDataChannelDispatch::setAuthToken((bdDataChannelDispatch *)this->m_gameMetrics,authToken);
         pDVar7 = DWServicesAccess::GetInstance();
         pDVar8 = DWServicesAccess::GetStandaloneUmbrella(pDVar7);
         this->m_tokenCRC = pDVar8->m_umbrellaTokenCRC32;
@@ -15318,7 +15448,7 @@ void __thiscall DWGameMetrics::pump(DWGameMetrics *this)
 // global DVARBOOL_online_matchmaking_using_metrics 150a51228 HighGlobal dvar_t * (8)
 
 bool __thiscall
-DWGameMetrics::enqueue(DWGameMetrics *this,ulong64 param_1,char *param_2,double param_3)
+DWGameMetrics::enqueue(DWGameMetrics *this,ulong64 timestamp,char *name,double value)
 
 {
   dvar_t *pdVar1;
@@ -15333,7 +15463,7 @@ DWGameMetrics::enqueue(DWGameMetrics *this,ulong64 param_1,char *param_2,double 
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_using_metrics);
     if (((pdVar1->current).enabled != false) &&
-       (bVar2 = bdGameMetrics::enqueue(this->m_gameMetrics,param_1,param_2,param_3), bVar2)) {
+       (bVar2 = bdGameMetrics::enqueue(this->m_gameMetrics,timestamp,name,value), bVar2)) {
       this->m_messagesEnqueued = this->m_messagesEnqueued + 1;
       return true;
     }
@@ -15346,7 +15476,7 @@ DWGameMetrics::enqueue(DWGameMetrics *this,ulong64 param_1,char *param_2,double 
 // global DVARBOOL_online_matchmaking_using_metrics 150a51228 HighGlobal dvar_t * (8)
 
 bool __thiscall
-DWGameMetrics::counter(DWGameMetrics *this,ulong64 param_1,char *param_2,double param_3)
+DWGameMetrics::counter(DWGameMetrics *this,ulong64 timestamp,char *name,double value)
 
 {
   dvar_t *pdVar1;
@@ -15361,7 +15491,7 @@ DWGameMetrics::counter(DWGameMetrics *this,ulong64 param_1,char *param_2,double 
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_using_metrics);
     if (((pdVar1->current).enabled != false) &&
-       (bVar2 = bdGameMetrics::counter(this->m_gameMetrics,param_1,param_2,param_3), bVar2)) {
+       (bVar2 = bdGameMetrics::counter(this->m_gameMetrics,timestamp,name,value), bVar2)) {
       this->m_messagesEnqueued = this->m_messagesEnqueued + 1;
       return true;
     }
@@ -15373,8 +15503,7 @@ DWGameMetrics::counter(DWGameMetrics *this,ulong64 param_1,char *param_2,double 
 // 140C39710  gauge  (dw/dwserviceswrappers.cpp:5107)
 // global DVARBOOL_online_matchmaking_using_metrics 150a51228 HighGlobal dvar_t * (8)
 
-bool __thiscall
-DWGameMetrics::gauge(DWGameMetrics *this,ulong64 param_1,char *param_2,double param_3)
+bool __thiscall DWGameMetrics::gauge(DWGameMetrics *this,ulong64 timestamp,char *name,double value)
 
 {
   dvar_t *pdVar1;
@@ -15389,7 +15518,7 @@ DWGameMetrics::gauge(DWGameMetrics *this,ulong64 param_1,char *param_2,double pa
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_using_metrics);
     if (((pdVar1->current).enabled != false) &&
-       (bVar2 = bdGameMetrics::gauge(this->m_gameMetrics,param_1,param_2,param_3), bVar2)) {
+       (bVar2 = bdGameMetrics::gauge(this->m_gameMetrics,timestamp,name,value), bVar2)) {
       this->m_messagesEnqueued = this->m_messagesEnqueued + 1;
       return true;
     }
@@ -15401,7 +15530,7 @@ DWGameMetrics::gauge(DWGameMetrics *this,ulong64 param_1,char *param_2,double pa
 // 140C4B8E0  set  (dw/dwserviceswrappers.cpp:5127)
 // global DVARBOOL_online_matchmaking_using_metrics 150a51228 HighGlobal dvar_t * (8)
 
-bool __thiscall DWGameMetrics::set(DWGameMetrics *this,ulong64 param_1,char *param_2,double param_3)
+bool __thiscall DWGameMetrics::set(DWGameMetrics *this,ulong64 timestamp,char *name,double value)
 
 {
   dvar_t *pdVar1;
@@ -15416,7 +15545,7 @@ bool __thiscall DWGameMetrics::set(DWGameMetrics *this,ulong64 param_1,char *par
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_using_metrics);
     if (((pdVar1->current).enabled != false) &&
-       (bVar2 = bdGameMetrics::set(this->m_gameMetrics,param_1,param_2,param_3), bVar2)) {
+       (bVar2 = bdGameMetrics::set(this->m_gameMetrics,timestamp,name,value), bVar2)) {
       this->m_messagesEnqueued = this->m_messagesEnqueued + 1;
       return true;
     }
@@ -15428,8 +15557,7 @@ bool __thiscall DWGameMetrics::set(DWGameMetrics *this,ulong64 param_1,char *par
 // 140C4DC10  timing  (dw/dwserviceswrappers.cpp:5147)
 // global DVARBOOL_online_matchmaking_using_metrics 150a51228 HighGlobal dvar_t * (8)
 
-bool __thiscall
-DWGameMetrics::timing(DWGameMetrics *this,ulong64 param_1,char *param_2,double param_3)
+bool __thiscall DWGameMetrics::timing(DWGameMetrics *this,ulong64 timestamp,char *name,double value)
 
 {
   dvar_t *pdVar1;
@@ -15444,7 +15572,7 @@ DWGameMetrics::timing(DWGameMetrics *this,ulong64 param_1,char *param_2,double p
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_using_metrics);
     if (((pdVar1->current).enabled != false) &&
-       (bVar2 = bdGameMetrics::timing(this->m_gameMetrics,param_1,param_2,param_3), bVar2)) {
+       (bVar2 = bdGameMetrics::timing(this->m_gameMetrics,timestamp,name,value), bVar2)) {
       this->m_messagesEnqueued = this->m_messagesEnqueued + 1;
       return true;
     }
@@ -15479,7 +15607,7 @@ bool __thiscall DWStandaloneUmbrella::isReady(DWStandaloneUmbrella *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __thiscall DWStandaloneUmbrella::getClientId(DWStandaloneUmbrella *this,int param_1)
+char * __thiscall DWStandaloneUmbrella::getClientId(DWStandaloneUmbrella *this,int controllerIndex)
 
 {
   DWServicesAccess *this_00;
@@ -15492,7 +15620,7 @@ char * __thiscall DWStandaloneUmbrella::getClientId(DWStandaloneUmbrella *this,i
                        ASSERT_TYPE_ASSERT,"(hasToken())","%s");
   }
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::getLoginResult(this_00,param_1);
+  this_01 = DWServicesAccess::getLoginResult(this_00,controllerIndex);
   pcVar1 = bdLoginResult::getClientID(this_01);
   return pcVar1;
 }
@@ -15575,26 +15703,26 @@ void __thiscall DWStandaloneUmbrella::startTokenRequest(DWStandaloneUmbrella *th
   ulong64 uVar5;
   ulonglong uVar6;
   uint uVar7;
-  int iVar8;
-  longlong lVar9;
+  int controllerIndex;
+  longlong lVar8;
   
-  iVar8 = 0;
+  controllerIndex = 0;
   do {
     pDVar2 = DWServicesAccess::GetInstance();
-    pDVar3 = DWServicesAccess::GetLogin(pDVar2,iVar8);
+    pDVar3 = DWServicesAccess::GetLogin(pDVar2,controllerIndex);
     if (pDVar3->m_login != (bdLogin *)0x0) {
       bVar1 = bdLogin::isPending(pDVar3->m_login);
       if ((!bVar1) && (pDVar3->m_login != (bdLogin *)0x0)) {
         bVar1 = bdLogin::succeeded(pDVar3->m_login);
         if (bVar1) {
           pDVar2 = DWServicesAccess::GetInstance();
-          this_00 = DWServicesAccess::getLoginResult(pDVar2,iVar8);
+          this_00 = DWServicesAccess::getLoginResult(pDVar2,controllerIndex);
           pcVar4 = bdLoginResult::getDWToken(this_00);
           memcpy(this->m_authToken,pcVar4,0x1000);
           uVar5 = bdLoginResult::getDWTokenExpiry(this_00);
           this->m_tokenExpiry = uVar5;
           uVar6 = 0xffffffff;
-          lVar9 = 0x400;
+          lVar8 = 0x400;
           pcVar4 = this->m_authToken;
           do {
             uVar7 = g_crc32Table[uVar6 & 0xff ^ (ulonglong)(byte)*pcVar4] ^ (uint)(uVar6 >> 8);
@@ -15605,18 +15733,18 @@ void __thiscall DWStandaloneUmbrella::startTokenRequest(DWStandaloneUmbrella *th
             uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pcVar4[3]] ^
                     uVar7 >> 8;
             uVar6 = (ulonglong)uVar7;
-            lVar9 = lVar9 + -1;
+            lVar8 = lVar8 + -1;
             pcVar4 = pcVar4 + 4;
-          } while (lVar9 != 0);
+          } while (lVar8 != 0);
           this->m_umbrellaTokenCRC32 = ~uVar7;
           Com_Printf(0x19,"[DW] ** OnUmbrellaTokenAcquired - %zu [%s]\n");
-          this->m_controllerIndexOfUmbrellaUser = iVar8;
+          this->m_controllerIndexOfUmbrellaUser = controllerIndex;
           this->m_hasUmbrellaToken = true;
         }
       }
     }
-    iVar8 = iVar8 + 1;
-  } while (iVar8 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return;
 }
 
@@ -15627,7 +15755,7 @@ void __thiscall DWStandaloneUmbrella::startTokenRequest(DWStandaloneUmbrella *th
 
 bool __thiscall
 DWStandaloneUmbrella::setControllerIndexAndEnv
-          (DWStandaloneUmbrella *this,int param_1,bdEnvironment param_2)
+          (DWStandaloneUmbrella *this,int controllerIndex,bdEnvironment env)
 
 {
   return false;
@@ -15639,7 +15767,7 @@ DWStandaloneUmbrella::setControllerIndexAndEnv
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-DWStandaloneUmbrella::OnUmbrellaTokenAcquired(GenericTask *param_1,eTaskManagerTaskState param_2)
+DWStandaloneUmbrella::OnUmbrellaTokenAcquired(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   return;
@@ -15691,29 +15819,29 @@ ulong64 __thiscall DWStandaloneUmbrella::getTokenExpiry(DWStandaloneUmbrella *th
 
 bdReference<bdRemoteTask> __thiscall
 DWStandaloneUmbrella::authenticate
-          (DWStandaloneUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAccount *param_2)
+          (DWStandaloneUmbrella *this,bdAuthInfo *authInfo,bdUmbrellaUserAccount *userInfo)
 
 {
   bdHTTP **ppbVar1;
-  undefined1 uVar2;
-  bdUmbrella *pbVar3;
-  bool bVar4;
-  int iVar5;
-  bdSingleIdentityBase *pbVar6;
+  undefined1 environment;
+  bdUmbrella *pbVar2;
+  bool bVar3;
+  int iVar4;
+  bdSingleIdentityBase *pbVar5;
   DWServicesAccess *this_00;
-  char *pcVar7;
-  bdReference<bdRemoteTask> bVar8;
-  uint uVar9;
-  char *pcVar10;
-  ulonglong uVar11;
+  char *pcVar6;
+  bdReference<bdRemoteTask> other;
+  uint uVar7;
+  char *region;
+  ulonglong uVar8;
   longlong in_R9;
-  longlong lVar12;
-  bdUmbrellaAccessInfo *pbVar13;
+  longlong lVar9;
+  bdUmbrellaAccessInfo *pbVar10;
   bdSingleIdentityBase *local_res8;
   bdAuthInfo *local_res10;
   
-  local_res10 = param_1;
-  if (param_2 == (bdUmbrellaUserAccount *)0x0) {
+  local_res10 = authInfo;
+  if (userInfo == (bdUmbrellaUserAccount *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x154c,
                        ASSERT_TYPE_ASSERT,"(authInfo)","%s");
@@ -15723,145 +15851,144 @@ DWStandaloneUmbrella::authenticate
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x154d,
                        ASSERT_TYPE_ASSERT,"(userInfo)","%s");
   }
-  param_1->m_titleID = 0;
-  param_1->m_IVSeed = 0;
+  authInfo->m_titleID = 0;
+  authInfo->m_IVSeed = 0;
   if (this->m_umbrella == (bdUmbrella *)0x0) {
-    pbVar6 = bdMemory::allocate(0x1a0);
-    local_res8 = pbVar6;
-    if (pbVar6 == (bdSingleIdentityBase *)0x0) {
-      pbVar6 = (bdSingleIdentityBase *)0x0;
+    pbVar5 = bdMemory::allocate(0x1a0);
+    local_res8 = pbVar5;
+    if (pbVar5 == (bdSingleIdentityBase *)0x0) {
+      pbVar5 = (bdSingleIdentityBase *)0x0;
     }
     else {
-      bdSingleIdentityBase::bdSingleIdentityBase(pbVar6);
-      pbVar6->_padding_ = (longlong)&bdUmbrella::_vftable_;
+      bdSingleIdentityBase::bdSingleIdentityBase(pbVar5);
+      pbVar5->_padding_ = (longlong)&bdUmbrella::_vftable_;
     }
-    this->m_umbrella = (bdUmbrella *)pbVar6;
+    this->m_umbrella = (bdUmbrella *)pbVar5;
     memset(this->m_umbrellaHTTPBuffer,0,0x800);
     memset(this->m_umbrellaHTTPResponseBuffer,0,0x800);
-    pbVar6 = (bdSingleIdentityBase *)this->m_umbrella;
+    pbVar5 = (bdSingleIdentityBase *)this->m_umbrella;
     this_00 = DWServicesAccess::GetInstance();
-    pcVar7 = DWServicesAccess::getLoginRegion(this_00);
-    pcVar10 = "cn";
-    iVar5 = I_strcmp(pcVar7,"cn");
-    if (iVar5 != 0) {
-      pcVar10 = "global";
+    pcVar6 = DWServicesAccess::getLoginRegion(this_00);
+    region = "cn";
+    iVar4 = I_strcmp(pcVar6,"cn");
+    if (iVar4 != 0) {
+      region = "global";
     }
-    pcVar7 = getClientId(this,this->m_controllerIndexOfUmbrellaUser);
-    uVar2 = this->m_environment;
-    bVar4 = bdSingleIdentityBase::init
-                      (pbVar6,this->m_umbrellaHTTPBuffer,0x800,this->m_umbrellaHTTPResponseBuffer,
-                       0x800,uVar2,pcVar7,pcVar10);
-    if (!bVar4) {
-      pbVar3 = this->m_umbrella;
-      if (pbVar3 != (bdUmbrella *)0x0) {
-        (*(code *)**(undefined8 **)pbVar3)(pbVar3,1);
+    pcVar6 = getClientId(this,this->m_controllerIndexOfUmbrellaUser);
+    environment = this->m_environment;
+    bVar3 = bdSingleIdentityBase::init
+                      (pbVar5,this->m_umbrellaHTTPBuffer,0x800,this->m_umbrellaHTTPResponseBuffer,
+                       0x800,environment,pcVar6,region);
+    if (!bVar3) {
+      pbVar2 = this->m_umbrella;
+      if (pbVar2 != (bdUmbrella *)0x0) {
+        (*(code *)**(undefined8 **)pbVar2)(pbVar2,1);
       }
       this->m_umbrella = (bdUmbrella *)0x0;
     }
   }
   if (this->m_umbrella != (bdUmbrella *)0x0) {
-    bVar8 = bdUmbrella::authenticate(this->m_umbrella,(bdAuthInfo *)&local_res8,param_2);
+    other = bdUmbrella::authenticate(this->m_umbrella,(bdAuthInfo *)&local_res8,userInfo);
     bdReference<bdRemoteTask>::operator=
-              ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
+              ((bdReference<bdRemoteTask> *)authInfo,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (bdSingleIdentityBase *)0x0) {
       LOCK();
       ppbVar1 = &local_res8->m_httpInterface;
-      iVar5 = *(int *)ppbVar1;
+      iVar4 = *(int *)ppbVar1;
       *(int *)ppbVar1 = *(int *)ppbVar1 + -1;
       UNLOCK();
-      if ((iVar5 == 1) && (local_res8 != (bdSingleIdentityBase *)0x0)) {
+      if ((iVar4 == 1) && (local_res8 != (bdSingleIdentityBase *)0x0)) {
         (**(code **)local_res8->_padding_)(local_res8,1);
       }
     }
-    pbVar13 = &param_2->m_accessInfo;
-    uVar11 = 0xffffffff;
-    lVar12 = 4;
+    pbVar10 = &userInfo->m_accessInfo;
+    uVar8 = 0xffffffff;
+    lVar9 = 4;
     do {
-      uVar9 = g_crc32Table[uVar11 & 0xff ^ (ulonglong)(byte)pbVar13->_padding_] ^
-              (uint)(uVar11 >> 8);
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar13->_padding_ + 1)]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar13->_padding_ + 2)]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar13->_padding_ + 3)]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar13->_padding_ + 4)]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar13->_padding_ + 5)]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar13->_padding_ + 6)]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar13->_padding_ + 7)]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_umbrellaID] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^
-               (ulonglong)*(byte *)((longlong)&pbVar13->m_umbrellaID + 1)] ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^
-               (ulonglong)*(byte *)((longlong)&pbVar13->m_umbrellaID + 2)] ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^
-               (ulonglong)*(byte *)((longlong)&pbVar13->m_umbrellaID + 3)] ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^
-               (ulonglong)*(byte *)((longlong)&pbVar13->m_umbrellaID + 4)] ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^
-               (ulonglong)*(byte *)((longlong)&pbVar13->m_umbrellaID + 5)] ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^
-               (ulonglong)*(byte *)((longlong)&pbVar13->m_umbrellaID + 6)] ^ uVar9 >> 8;
-      uVar9 = g_crc32Table
-              [(ulonglong)(uVar9 & 0xff) ^
-               (ulonglong)*(byte *)((longlong)&pbVar13->m_umbrellaID + 7)] ^ uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[0]] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[1]] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[2]] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[3]] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[4]] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[5]] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[6]] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[7]] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[8]] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[9]] ^
-              uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[10]]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[0xb]]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[0xc]]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[0xd]]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[0xe]]
-              ^ uVar9 >> 8;
-      uVar9 = g_crc32Table[(ulonglong)(uVar9 & 0xff) ^ (ulonglong)(byte)pbVar13->m_accessToken[0xf]]
-              ^ uVar9 >> 8;
-      uVar11 = (ulonglong)uVar9;
-      pbVar13 = (bdUmbrellaAccessInfo *)(pbVar13->m_accessToken + 0x10);
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
-    this->m_authInfoTokenCRC = ~uVar9;
+      uVar7 = g_crc32Table[uVar8 & 0xff ^ (ulonglong)(byte)pbVar10->_padding_] ^ (uint)(uVar8 >> 8);
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar10->_padding_ + 1)]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar10->_padding_ + 2)]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar10->_padding_ + 3)]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar10->_padding_ + 4)]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar10->_padding_ + 5)]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar10->_padding_ + 6)]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^ (ulonglong)*(byte *)((longlong)&pbVar10->_padding_ + 7)]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_umbrellaID] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^
+               (ulonglong)*(byte *)((longlong)&pbVar10->m_umbrellaID + 1)] ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^
+               (ulonglong)*(byte *)((longlong)&pbVar10->m_umbrellaID + 2)] ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^
+               (ulonglong)*(byte *)((longlong)&pbVar10->m_umbrellaID + 3)] ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^
+               (ulonglong)*(byte *)((longlong)&pbVar10->m_umbrellaID + 4)] ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^
+               (ulonglong)*(byte *)((longlong)&pbVar10->m_umbrellaID + 5)] ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^
+               (ulonglong)*(byte *)((longlong)&pbVar10->m_umbrellaID + 6)] ^ uVar7 >> 8;
+      uVar7 = g_crc32Table
+              [(ulonglong)(uVar7 & 0xff) ^
+               (ulonglong)*(byte *)((longlong)&pbVar10->m_umbrellaID + 7)] ^ uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[0]] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[1]] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[2]] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[3]] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[4]] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[5]] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[6]] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[7]] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[8]] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[9]] ^
+              uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[10]]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[0xb]]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[0xc]]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[0xd]]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[0xe]]
+              ^ uVar7 >> 8;
+      uVar7 = g_crc32Table[(ulonglong)(uVar7 & 0xff) ^ (ulonglong)(byte)pbVar10->m_accessToken[0xf]]
+              ^ uVar7 >> 8;
+      uVar8 = (ulonglong)uVar7;
+      pbVar10 = (bdUmbrellaAccessInfo *)(pbVar10->m_accessToken + 0x10);
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
+    this->m_authInfoTokenCRC = ~uVar7;
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)authInfo;
 }
 
 
@@ -15894,7 +16021,7 @@ void __thiscall DWDataChannelDispatch::checkForAuthToken(DWDataChannelDispatch *
 
 // 140C425A0  initCategory  (dw/dwserviceswrappers.cpp:5565)
 
-bool __thiscall DWDataChannelDispatch::initCategory(DWDataChannelDispatch *this,char *param_1)
+bool __thiscall DWDataChannelDispatch::initCategory(DWDataChannelDispatch *this,char *category)
 
 {
   char cVar1;
@@ -15907,7 +16034,7 @@ bool __thiscall DWDataChannelDispatch::initCategory(DWDataChannelDispatch *this,
   longlong lVar8;
   bool *pbVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (category == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x15be,
                        ASSERT_TYPE_ASSERT,"(category)","%s");
@@ -15917,7 +16044,7 @@ bool __thiscall DWDataChannelDispatch::initCategory(DWDataChannelDispatch *this,
   uVar5 = 0;
   do {
     pDVar4 = this->m_dispatchInstances + (int)uVar5;
-    if (param_1 == (char *)0x0) {
+    if (category == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -15927,7 +16054,7 @@ bool __thiscall DWDataChannelDispatch::initCategory(DWDataChannelDispatch *this,
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar8 = (longlong)param_1 - (longlong)pDVar4;
+    lVar8 = (longlong)category - (longlong)pDVar4;
     lVar7 = 0x7fffffff;
     while( true ) {
       cVar1 = *(char *)((longlong)pDVar4 + lVar8);
@@ -15955,7 +16082,7 @@ bool __thiscall DWDataChannelDispatch::initCategory(DWDataChannelDispatch *this,
     bVar3 = false;
   }
   else {
-    Core_strcpy(this->m_dispatchInstances[(int)uVar6].m_category,0x20,param_1);
+    Core_strcpy(this->m_dispatchInstances[(int)uVar6].m_category,0x20,category);
     this->m_dispatchInstances[(int)uVar6].m_inUse = true;
 LAB_140c426bf:
     bVar3 = true;
@@ -15985,13 +16112,13 @@ void __thiscall DWDataChannelDispatch::pump(DWDataChannelDispatch *this)
 // 140C40EB0  getStatus  (dw/dwserviceswrappers.cpp:5726)
 
 bdDispatchStatus __thiscall
-DWDataChannelDispatch::getStatus(DWDataChannelDispatch *this,char *param_1)
+DWDataChannelDispatch::getStatus(DWDataChannelDispatch *this,char *category)
 
 {
   bdDispatchStatus bVar1;
   bdDataChannelDispatch *this_00;
   
-  this_00 = getDispatchInstance(this,param_1);
+  this_00 = getDispatchInstance(this,category);
   if (this_00 != (bdDataChannelDispatch *)0x0) {
     bVar1 = bdDataChannelDispatch::getStatus(this_00);
     return bVar1;
@@ -16002,12 +16129,12 @@ DWDataChannelDispatch::getStatus(DWDataChannelDispatch *this,char *param_1)
 
 // 140C3BCE0  getError  (dw/dwserviceswrappers.cpp:5741)
 
-int __thiscall DWDataChannelDispatch::getError(DWDataChannelDispatch *this,char *param_1)
+int __thiscall DWDataChannelDispatch::getError(DWDataChannelDispatch *this,char *category)
 
 {
   bdDataChannelDispatch *this_00;
   
-  this_00 = getDispatchInstance(this,param_1);
+  this_00 = getDispatchInstance(this,category);
   if (this_00 != (bdDataChannelDispatch *)0x0) {
     bdDataChannelDispatch::getError(this_00);
   }
@@ -16017,13 +16144,13 @@ int __thiscall DWDataChannelDispatch::getError(DWDataChannelDispatch *this,char 
 
 // 140C3BD10  getErrorString  (dw/dwserviceswrappers.cpp:5756)
 
-char * __thiscall DWDataChannelDispatch::getErrorString(DWDataChannelDispatch *this,char *param_1)
+char * __thiscall DWDataChannelDispatch::getErrorString(DWDataChannelDispatch *this,char *category)
 
 {
   bdDataChannelDispatch *this_00;
   char *pcVar1;
   
-  this_00 = getDispatchInstance(this,param_1);
+  this_00 = getDispatchInstance(this,category);
   if (this_00 != (bdDataChannelDispatch *)0x0) {
     pcVar1 = bdDataChannelDispatch::getErrorString(this_00);
     return pcVar1;
@@ -16034,7 +16161,7 @@ char * __thiscall DWDataChannelDispatch::getErrorString(DWDataChannelDispatch *t
 
 // 140C4BBC0  setAuthToken  (dw/dwserviceswrappers.cpp:5771)
 
-bool __thiscall DWDataChannelDispatch::setAuthToken(DWDataChannelDispatch *this,char *param_1)
+bool __thiscall DWDataChannelDispatch::setAuthToken(DWDataChannelDispatch *this,char *authToken)
 
 {
   bool bVar1;
@@ -16047,7 +16174,7 @@ bool __thiscall DWDataChannelDispatch::setAuthToken(DWDataChannelDispatch *this,
     pDVar3 = (DWDataChannelDispatch *)&pDVar3->m_dispatchInstances[0].m_dispatch;
     if (*(bdDataChannelDispatch **)pDVar3 != (bdDataChannelDispatch *)0x0) {
       bVar1 = bdDataChannelDispatch::setAuthToken
-                        (this->m_dispatchInstances[(int)uVar2].m_dispatch,param_1);
+                        (this->m_dispatchInstances[(int)uVar2].m_dispatch,authToken);
       return bVar1;
     }
     uVar2 = uVar2 + 1;
@@ -16059,18 +16186,17 @@ bool __thiscall DWDataChannelDispatch::setAuthToken(DWDataChannelDispatch *this,
 // 140C50510  write  (dw/dwserviceswrappers.cpp:5786)
 
 bool __thiscall
-DWDataChannelDispatch::write(DWDataChannelDispatch *this,char *param_1,char *param_2,uint param_3)
+DWDataChannelDispatch::write(DWDataChannelDispatch *this,char *category,char *data,uint size)
 
 {
   bool bVar1;
   bdDataChannelDispatch *this_00;
   
-  this_00 = getDispatchInstance(this,param_1);
+  this_00 = getDispatchInstance(this,category);
   bVar1 = Com_FrontEnd_IsInFrontEnd();
   if ((bVar1) && (this_00 != (bdDataChannelDispatch *)0x0)) {
     bVar1 = bdDataChannelDispatch::write
-                      (this_00,(uchar *)param_2,param_3,SERIALIZATION_FORMAT_DDL4,
-                       COMPRESSION_TYPE_NONE);
+                      (this_00,(uchar *)data,size,SERIALIZATION_FORMAT_DDL4,COMPRESSION_TYPE_NONE);
     return bVar1;
   }
   return false;
@@ -16080,7 +16206,7 @@ DWDataChannelDispatch::write(DWDataChannelDispatch *this,char *param_1,char *par
 // 140C3BB00  getDispatchInstance  (dw/dwserviceswrappers.cpp:5805)
 
 bdDataChannelDispatch * __thiscall
-DWDataChannelDispatch::getDispatchInstance(DWDataChannelDispatch *this,char *param_1)
+DWDataChannelDispatch::getDispatchInstance(DWDataChannelDispatch *this,char *category)
 
 {
   DataChannelDispatchInstances *pDVar1;
@@ -16093,7 +16219,7 @@ DWDataChannelDispatch::getDispatchInstance(DWDataChannelDispatch *this,char *par
   uVar5 = 0;
   do {
     pDVar1 = this->m_dispatchInstances + (int)uVar5;
-    if (param_1 == (char *)0x0) {
+    if (category == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -16110,9 +16236,9 @@ DWDataChannelDispatch::getDispatchInstance(DWDataChannelDispatch *this,char *par
       pcVar3 = pDVar4->m_category;
       pDVar4 = (DataChannelDispatchInstances *)(pDVar4->m_category + 1);
       if (lVar6 == 0) goto LAB_140c3bbdf;
-      if (param_1[lVar2] != *pcVar3) break;
+      if (category[lVar2] != *pcVar3) break;
       lVar6 = lVar6 + -1;
-      if (param_1[lVar2] == '\0') {
+      if (category[lVar2] == '\0') {
 LAB_140c3bbdf:
         return this->m_dispatchInstances[(int)uVar5].m_dispatch;
       }
@@ -16129,10 +16255,10 @@ LAB_140c3bbdf:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWFriends::init(DWFriends *this,DWWrappers *param_1)
+bool __thiscall DWFriends::init(DWFriends *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -16146,15 +16272,15 @@ bool __thiscall DWFriends::init(DWFriends *this,DWWrappers *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWFriends::addFriends
-          (DWFriends *this,bdUserAccountID *param_1,int param_2,
-          bdSendFriendInvitationsResponse *param_3)
+          (DWFriends *this,bdUserAccountID *userIds,int numUsers,
+          bdSendFriendInvitationsResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformFriends *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_00000084;
   undefined1 auStack_2308 [32];
   undefined4 local_22e8;
@@ -16172,10 +16298,10 @@ DWFriends::addFriends
   local_22e0[0xe] = -1;
   local_22e0[0xf] = -1;
   local_38 = __security_cookie ^ (ulonglong)auStack_2308;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userIds = 0;
   local_22e8 = 1;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_22e0._16_8_ = param_1;
+    local_22e0._16_8_ = userIds;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getFriends
@@ -16184,17 +16310,17 @@ DWFriends::addFriends
         bdSendFriendInvitationsRequest::bdSendFriendInvitationsRequest
                   ((bdSendFriendInvitationsRequest *)&stack0xffffffffffffdd38);
         bdSendFriendInvitationsRequest::setUsers
-                  ((bdSendFriendInvitationsRequest *)&stack0xffffffffffffdd38,(uint)param_3,
-                   (bdUserAccountID *)CONCAT44(in_register_00000084,param_2));
+                  ((bdSendFriendInvitationsRequest *)&stack0xffffffffffffdd38,(uint)response,
+                   (bdUserAccountID *)CONCAT44(in_register_00000084,numUsers));
         bdSendFriendInvitationsRequest::setContext
                   ((bdSendFriendInvitationsRequest *)&stack0xffffffffffffdd38,"cod-shared");
         pbVar4 = DWLobbyService::getFriends
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformFriends::invite
+        other = bdCrossPlatformFriends::invite
                           (pbVar4,(bdSendFriendInvitationsRequest *)local_22e0,
                            (bdSendFriendInvitationsResponse *)&stack0xffffffffffffdd38);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userIds,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_22e0._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_22e0._0_8_ + 8);
@@ -16210,7 +16336,7 @@ DWFriends::addFriends
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIds;
 }
 
 
@@ -16221,14 +16347,14 @@ DWFriends::addFriends
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWFriends::rejectFriend(DWFriends *this,bdUserAccountID *param_1,bdRejectFriendResponse *param_2)
+DWFriends::rejectFriend(DWFriends *this,bdUserAccountID *userId,bdRejectFriendResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformFriends *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined1 auStack_108 [32];
   undefined4 local_e8;
   undefined1 local_e0 [24];
@@ -16245,10 +16371,10 @@ DWFriends::rejectFriend(DWFriends *this,bdUserAccountID *param_1,bdRejectFriendR
   local_e0[0xe] = -1;
   local_e0[0xf] = -1;
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userId = 0;
   local_e8 = 1;
-  local_e0._16_8_ = param_1;
-  local_c8 = param_2;
+  local_e0._16_8_ = userId;
+  local_c8 = response;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -16256,15 +16382,15 @@ DWFriends::rejectFriend(DWFriends *this,bdUserAccountID *param_1,bdRejectFriendR
                          ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdCrossPlatformFriends *)0x0) {
         bdRejectFriendRequest::bdRejectFriendRequest(&local_b8);
-        bdRejectFriendRequest::setUser(&local_b8,(bdUserAccountID *)param_2);
+        bdRejectFriendRequest::setUser(&local_b8,(bdUserAccountID *)response);
         bdRejectFriendRequest::setContext(&local_b8,"cod-shared");
         pbVar4 = DWLobbyService::getFriends
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformFriends::reject
+        other = bdCrossPlatformFriends::reject
                           (pbVar4,(bdRejectFriendRequest *)local_e0,
                            (bdRejectFriendResponse *)&local_b8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userId,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_e0._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_e0._0_8_ + 8);
@@ -16279,9 +16405,9 @@ DWFriends::rejectFriend(DWFriends *this,bdUserAccountID *param_1,bdRejectFriendR
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2[1].field_0x10);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2[1].field_0x10);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&response[1].field_0x10);
+  bdReferencable::~bdReferencable((bdReferencable *)&response[1].field_0x10);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userId;
 }
 
 
@@ -16292,14 +16418,14 @@ DWFriends::rejectFriend(DWFriends *this,bdUserAccountID *param_1,bdRejectFriendR
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWFriends::getFriends(DWFriends *this,bdGetFriendsResponse *param_1,char *param_2)
+DWFriends::getFriends(DWFriends *this,bdGetFriendsResponse *response,char *pageToken)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformFriends *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   char *in_R9;
   undefined1 auStack_498 [32];
   undefined4 local_478;
@@ -16315,10 +16441,10 @@ DWFriends::getFriends(DWFriends *this,bdGetFriendsResponse *param_1,char *param_
   local_470[0xe] = -1;
   local_470[0xf] = -1;
   local_38 = __security_cookie ^ (ulonglong)auStack_498;
-  param_1->_padding_ = 0;
+  response->_padding_ = 0;
   local_478 = 1;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_470._16_8_ = param_1;
+    local_470._16_8_ = response;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getFriends
@@ -16330,11 +16456,11 @@ DWFriends::getFriends(DWFriends *this,bdGetFriendsResponse *param_1,char *param_
         bdGetFriendsRequest::setPageToken((bdGetFriendsRequest *)&stack0xfffffffffffffba8,in_R9);
         pbVar4 = DWLobbyService::getFriends
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformFriends::getFriends
+        other = bdCrossPlatformFriends::getFriends
                           (pbVar4,(bdGetFriendsRequest *)local_470,
                            (bdGetFriendsResponse *)&stack0xfffffffffffffba8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)response,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_470._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_470._0_8_ + 8);
@@ -16349,7 +16475,7 @@ DWFriends::getFriends(DWFriends *this,bdGetFriendsResponse *param_1,char *param_
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)response;
 }
 
 
@@ -16360,14 +16486,14 @@ DWFriends::getFriends(DWFriends *this,bdGetFriendsResponse *param_1,char *param_
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWFriends::getPending(DWFriends *this,bdGetPendingFriendsResponse *param_1,int param_2)
+DWFriends::getPending(DWFriends *this,bdGetPendingFriendsResponse *response,int direction)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformFriends *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   Direction in_R9D;
   undefined1 auStack_4a8 [32];
   undefined4 local_488;
@@ -16383,10 +16509,10 @@ DWFriends::getPending(DWFriends *this,bdGetPendingFriendsResponse *param_1,int p
   local_480[0xe] = -1;
   local_480[0xf] = -1;
   local_38 = __security_cookie ^ (ulonglong)auStack_4a8;
-  param_1->_padding_ = 0;
+  response->_padding_ = 0;
   local_488 = 1;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_480._16_8_ = param_1;
+    local_480._16_8_ = response;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getFriends
@@ -16400,11 +16526,11 @@ DWFriends::getPending(DWFriends *this,bdGetPendingFriendsResponse *param_1,int p
                   ((bdGetPendingFriendsRequest *)&stack0xfffffffffffffb98,"cod-shared");
         pbVar4 = DWLobbyService::getFriends
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformFriends::getPending
+        other = bdCrossPlatformFriends::getPending
                           (pbVar4,(bdGetPendingFriendsRequest *)local_480,
                            (bdGetPendingFriendsResponse *)&stack0xfffffffffffffb98);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)response,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_480._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_480._0_8_ + 8);
@@ -16420,7 +16546,7 @@ DWFriends::getPending(DWFriends *this,bdGetPendingFriendsResponse *param_1,int p
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)response;
 }
 
 
@@ -16430,7 +16556,7 @@ DWFriends::getPending(DWFriends *this,bdGetPendingFriendsResponse *param_1,int p
 
 bool __thiscall
 DWFriends::registerPushMessageHandler
-          (DWFriends *this,bdCrossPlatformFriendsPushMessageHandler *param_1)
+          (DWFriends *this,bdCrossPlatformFriendsPushMessageHandler *handler)
 
 {
   bool bVar1;
@@ -16444,7 +16570,7 @@ DWFriends::registerPushMessageHandler
       if (pbVar2 != (bdCrossPlatformFriends *)0x0) {
         pbVar2 = DWLobbyService::getFriends
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar1 = bdCrossPlatformFriends::registerPushMessageHandler(pbVar2,param_1);
+        bVar1 = bdCrossPlatformFriends::registerPushMessageHandler(pbVar2,handler);
         return bVar1;
       }
     }
@@ -16459,7 +16585,7 @@ DWFriends::registerPushMessageHandler
 
 bool __thiscall
 DWFriends::unregisterPushMessageHandler
-          (DWFriends *this,bdCrossPlatformFriendsPushMessageHandler *param_1)
+          (DWFriends *this,bdCrossPlatformFriendsPushMessageHandler *handler)
 
 {
   bool bVar1;
@@ -16473,7 +16599,7 @@ DWFriends::unregisterPushMessageHandler
       if (pbVar2 != (bdCrossPlatformFriends *)0x0) {
         pbVar2 = DWLobbyService::getFriends
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar1 = bdCrossPlatformFriends::unregisterPushMessageHandler(pbVar2,param_1);
+        bVar1 = bdCrossPlatformFriends::unregisterPushMessageHandler(pbVar2,handler);
         return bVar1;
       }
     }
@@ -16486,10 +16612,10 @@ DWFriends::unregisterPushMessageHandler
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWUserLists::init(DWUserLists *this,DWWrappers *param_1)
+bool __thiscall DWUserLists::init(DWUserLists *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -16501,14 +16627,14 @@ bool __thiscall DWUserLists::init(DWUserLists *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWUserLists::CreateUserList(DWUserLists *this,char *param_1,bdCreateUserListResponse *param_2)
+DWUserLists::CreateUserList(DWUserLists *this,char *listName,bdCreateUserListResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformUserLists *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   longlong in_R9;
   undefined1 auStackY_108 [32];
   undefined1 local_d0 [24];
@@ -16524,16 +16650,16 @@ DWUserLists::CreateUserList(DWUserLists *this,char *param_1,bdCreateUserListResp
   local_d0[0xe] = -1;
   local_d0[0xf] = -1;
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_d0._16_8_ = param_1;
-  if (param_2 == (bdCreateUserListResponse *)0x0) {
+  listName[0] = '\0';
+  listName[1] = '\0';
+  listName[2] = '\0';
+  listName[3] = '\0';
+  listName[4] = '\0';
+  listName[5] = '\0';
+  listName[6] = '\0';
+  listName[7] = '\0';
+  local_d0._16_8_ = listName;
+  if (response == (bdCreateUserListResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x1737,
                        ASSERT_TYPE_ASSERT,"(listName)","%s");
@@ -16551,14 +16677,14 @@ DWUserLists::CreateUserList(DWUserLists *this,char *param_1,bdCreateUserListResp
       if (pbVar4 != (bdCrossPlatformUserLists *)0x0) {
         bdCreateUserListRequest::bdCreateUserListRequest(&local_b8);
         bdCreateUserListRequest::setContext(&local_b8,"cod-shared");
-        bdCreateUserListRequest::setListName(&local_b8,(char *)param_2);
+        bdCreateUserListRequest::setListName(&local_b8,(char *)response);
         pbVar4 = DWLobbyService::getUserLists
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformUserLists::createUserList
+        other = bdCrossPlatformUserLists::createUserList
                           (pbVar4,(bdCreateUserListRequest *)local_d0,
                            (bdCreateUserListResponse *)&local_b8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)listName,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_d0._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_d0._0_8_ + 8);
@@ -16575,7 +16701,7 @@ DWUserLists::CreateUserList(DWUserLists *this,char *param_1,bdCreateUserListResp
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)listName;
 }
 
 
@@ -16587,16 +16713,16 @@ DWUserLists::CreateUserList(DWUserLists *this,char *param_1,bdCreateUserListResp
 
 bdReference<bdRemoteTask> __thiscall
 DWUserLists::GetUserList
-          (DWUserLists *this,char *param_1,char *param_2,bdGetUserListResponse *param_3)
+          (DWUserLists *this,char *listName,char *pageToken,bdGetUserListResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformUserLists *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  bdReference<bdRemoteTask> other;
+  void *pvVar5;
+  ulonglong uVar6;
   longlong in_stack_00000028;
   undefined1 auStackY_528 [32];
   undefined1 local_4f0 [24];
@@ -16611,21 +16737,21 @@ DWUserLists::GetUserList
   local_4f0[0xe] = -1;
   local_4f0[0xf] = -1;
   local_48 = __security_cookie ^ (ulonglong)auStackY_528;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_4f0._16_8_ = param_1;
-  if (param_2 == (char *)0x0) {
+  listName[0] = '\0';
+  listName[1] = '\0';
+  listName[2] = '\0';
+  listName[3] = '\0';
+  listName[4] = '\0';
+  listName[5] = '\0';
+  listName[6] = '\0';
+  listName[7] = '\0';
+  local_4f0._16_8_ = listName;
+  if (pageToken == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x174b,
                        ASSERT_TYPE_ASSERT,"(listName)","%s");
   }
-  if (param_3 == (bdGetUserListResponse *)0x0) {
+  if (response == (bdGetUserListResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x174c,
                        ASSERT_TYPE_ASSERT,"(pageToken)","%s");
@@ -16645,16 +16771,17 @@ DWUserLists::GetUserList
         ;
         bdGetUserListRequest::setContext
                   ((bdGetUserListRequest *)&stack0xfffffffffffffb28,"cod-shared");
-        bdGetUserListRequest::setListName((bdGetUserListRequest *)&stack0xfffffffffffffb28,param_2);
+        bdGetUserListRequest::setListName
+                  ((bdGetUserListRequest *)&stack0xfffffffffffffb28,pageToken);
         bdGetUserListRequest::setPageToken
-                  ((bdGetUserListRequest *)&stack0xfffffffffffffb28,(char *)param_3);
+                  ((bdGetUserListRequest *)&stack0xfffffffffffffb28,(char *)response);
         pbVar4 = DWLobbyService::getUserLists
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformUserLists::getUserList
+        other = bdCrossPlatformUserLists::getUserList
                           (pbVar4,(bdGetUserListRequest *)local_4f0,
                            (bdGetUserListResponse *)&stack0xfffffffffffffb28);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)listName,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_4f0._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_4f0._0_8_ + 8);
@@ -16665,36 +16792,36 @@ DWUserLists::GetUserList
             (*(code *)**(undefined8 **)local_4f0._0_8_)();
           }
         }
-        pvVar6 = memchr(&stack0xfffffffffffffbac,0,0x401);
-        if (pvVar6 == (void *)0x0) {
-          uVar7 = 0x401;
+        pvVar5 = memchr(&stack0xfffffffffffffbac,0,0x401);
+        if (pvVar5 == (void *)0x0) {
+          uVar6 = 0x401;
         }
         else {
-          uVar7 = (longlong)pvVar6 - (longlong)&stack0xfffffffffffffbac;
+          uVar6 = (longlong)pvVar5 - (longlong)&stack0xfffffffffffffbac;
         }
-        bdHandleAssert(uVar7 < 0x401,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+        bdHandleAssert(uVar6 < 0x401,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                        ,"bdStructFixedSizeString<1024>::~bdStructFixedSizeString",0x1f,
                        "Buffer overrun detected");
-        pvVar6 = memchr(&stack0xfffffffffffffb41,0,0x65);
-        if (pvVar6 == (void *)0x0) {
-          uVar7 = 0x65;
+        pvVar5 = memchr(&stack0xfffffffffffffb41,0,0x65);
+        if (pvVar5 == (void *)0x0) {
+          uVar6 = 0x65;
         }
         else {
-          uVar7 = (longlong)pvVar6 - (longlong)&stack0xfffffffffffffb41;
+          uVar6 = (longlong)pvVar5 - (longlong)&stack0xfffffffffffffb41;
         }
-        bdHandleAssert(uVar7 < 0x65,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+        bdHandleAssert(uVar6 < 0x65,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                        ,"bdStructFixedSizeString<100>::~bdStructFixedSizeString",0x1f,
                        "Buffer overrun detected");
-        pvVar6 = memchr(&stack0xfffffffffffffb30,0,0x11);
-        if (pvVar6 == (void *)0x0) {
-          uVar7 = 0x11;
+        pvVar5 = memchr(&stack0xfffffffffffffb30,0,0x11);
+        if (pvVar5 == (void *)0x0) {
+          uVar6 = 0x11;
         }
         else {
-          uVar7 = (longlong)pvVar6 - (longlong)&stack0xfffffffffffffb30;
+          uVar6 = (longlong)pvVar5 - (longlong)&stack0xfffffffffffffb30;
         }
-        bdHandleAssert(uVar7 < 0x11,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+        bdHandleAssert(uVar6 < 0x11,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                        ,"bdStructFixedSizeString<16>::~bdStructFixedSizeString",0x1f,
                        "Buffer overrun detected");
@@ -16702,7 +16829,7 @@ DWUserLists::GetUserList
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)listName;
 }
 
 
@@ -16715,15 +16842,15 @@ DWUserLists::GetUserList
 
 bdReference<bdRemoteTask> __thiscall
 DWUserLists::AddUsersToList
-          (DWUserLists *this,char *param_1,bdUserListEntity *param_2,int param_3,bool param_4,
-          int param_5,bdUpdateUsersInUserListResponse *param_6)
+          (DWUserLists *this,char *listName,bdUserListEntity *userList,int numUsers,bool trim,
+          int listMaxSize,bdUpdateUsersInUserListResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformUserLists *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_0000008c;
   undefined3 in_stack_00000029;
   undefined1 auStackY_c2e8 [32];
@@ -16742,26 +16869,26 @@ DWUserLists::AddUsersToList
   local_c2b0[0xe] = -1;
   local_c2b0[0xf] = -1;
   local_48 = __security_cookie ^ (ulonglong)auStackY_c2e8;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_c2b0._16_8_ = param_1;
-  if (param_2 == (bdUserListEntity *)0x0) {
+  listName[0] = '\0';
+  listName[1] = '\0';
+  listName[2] = '\0';
+  listName[3] = '\0';
+  listName[4] = '\0';
+  listName[5] = '\0';
+  listName[6] = '\0';
+  listName[7] = '\0';
+  local_c2b0._16_8_ = listName;
+  if (userList == (bdUserListEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x1761,
                        ASSERT_TYPE_ASSERT,"(listName)","%s");
   }
-  if ((bdUserListEntity *)CONCAT44(in_register_0000008c,param_3) == (bdUserListEntity *)0x0) {
+  if ((bdUserListEntity *)CONCAT44(in_register_0000008c,numUsers) == (bdUserListEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x1762,
                        ASSERT_TYPE_ASSERT,"(userList)","%s");
   }
-  if ((int)_param_4 < 1) {
+  if ((int)_trim < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x1763,
                        ASSERT_TYPE_ASSERT,"(numUsers > 0)","%s");
@@ -16774,23 +16901,23 @@ DWUserLists::AddUsersToList
       if (pbVar4 != (bdCrossPlatformUserLists *)0x0) {
         bdUpdateUsersInUserListRequest::bdUpdateUsersInUserListRequest(&local_c298);
         bdUpdateUsersInUserListRequest::setContext(&local_c298,"cod-shared");
-        bdUpdateUsersInUserListRequest::setListName(&local_c298,(char *)param_2);
-        if ((char)param_5 == '\0') {
+        bdUpdateUsersInUserListRequest::setListName(&local_c298,(char *)userList);
+        if ((char)listMaxSize == '\0') {
           bdUpdateUsersInUserListRequest::setTrimLength(&local_c298,0);
         }
         else {
-          bdUpdateUsersInUserListRequest::setTrimLength(&local_c298,(uint)param_6);
+          bdUpdateUsersInUserListRequest::setTrimLength(&local_c298,(uint)response);
           bdUpdateUsersInUserListRequest::setTrimOrder(&local_c298,DESCENDING);
         }
         bdUpdateUsersInUserListRequest::setUsers
-                  (&local_c298,_param_4,(bdUserListEntity *)CONCAT44(in_register_0000008c,param_3));
+                  (&local_c298,_trim,(bdUserListEntity *)CONCAT44(in_register_0000008c,numUsers));
         pbVar4 = DWLobbyService::getUserLists
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformUserLists::updateUsersInUserList
+        other = bdCrossPlatformUserLists::updateUsersInUserList
                           (pbVar4,(bdUpdateUsersInUserListRequest *)local_c2b0,
                            (bdUpdateUsersInUserListResponse *)&local_c298);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)listName,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_c2b0._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_c2b0._0_8_ + 8);
@@ -16809,7 +16936,7 @@ DWUserLists::AddUsersToList
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)listName;
 }
 
 
@@ -16822,15 +16949,15 @@ DWUserLists::AddUsersToList
 
 bdReference<bdRemoteTask> __thiscall
 DWUserLists::RemoveUsersFromList
-          (DWUserLists *this,char *param_1,bdUserListEntity *param_2,int param_3,
-          bdRemoveUsersFromUserListResponse *param_4)
+          (DWUserLists *this,char *listName,bdUserListEntity *userList,int numUsers,
+          bdRemoveUsersFromUserListResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformUserLists *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_register_0000008c;
   undefined1 auStackY_c2e8 [32];
   undefined1 local_c2b0 [24];
@@ -16848,26 +16975,26 @@ DWUserLists::RemoveUsersFromList
   local_c2b0[0xe] = -1;
   local_c2b0[0xf] = -1;
   local_48 = __security_cookie ^ (ulonglong)auStackY_c2e8;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_c2b0._16_8_ = param_1;
-  if (param_2 == (bdUserListEntity *)0x0) {
+  listName[0] = '\0';
+  listName[1] = '\0';
+  listName[2] = '\0';
+  listName[3] = '\0';
+  listName[4] = '\0';
+  listName[5] = '\0';
+  listName[6] = '\0';
+  listName[7] = '\0';
+  local_c2b0._16_8_ = listName;
+  if (userList == (bdUserListEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x1780,
                        ASSERT_TYPE_ASSERT,"(listName)","%s");
   }
-  if ((bdUserListEntity *)CONCAT44(in_register_0000008c,param_3) == (bdUserListEntity *)0x0) {
+  if ((bdUserListEntity *)CONCAT44(in_register_0000008c,numUsers) == (bdUserListEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x1781,
                        ASSERT_TYPE_ASSERT,"(userList)","%s");
   }
-  if ((int)(uint)param_4 < 1) {
+  if ((int)(uint)response < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwserviceswrappers.cpp",0x1782,
                        ASSERT_TYPE_ASSERT,"(numUsers > 0)","%s");
@@ -16880,17 +17007,17 @@ DWUserLists::RemoveUsersFromList
       if (pbVar4 != (bdCrossPlatformUserLists *)0x0) {
         bdRemoveUsersFromUserListRequest::bdRemoveUsersFromUserListRequest(&local_c298);
         bdRemoveUsersFromUserListRequest::setContext(&local_c298,"cod-shared");
-        bdRemoveUsersFromUserListRequest::setListName(&local_c298,(char *)param_2);
+        bdRemoveUsersFromUserListRequest::setListName(&local_c298,(char *)userList);
         bdRemoveUsersFromUserListRequest::setUsers
-                  (&local_c298,(uint)param_4,
-                   (bdUserListEntity *)CONCAT44(in_register_0000008c,param_3));
+                  (&local_c298,(uint)response,
+                   (bdUserListEntity *)CONCAT44(in_register_0000008c,numUsers));
         pbVar4 = DWLobbyService::getUserLists
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformUserLists::removeUsersFromUserList
+        other = bdCrossPlatformUserLists::removeUsersFromUserList
                           (pbVar4,(bdRemoveUsersFromUserListRequest *)local_c2b0,
                            (bdRemoveUsersFromUserListResponse *)&local_c298);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)listName,(bdReference<bdRemoteTask> *)other.m_ptr);
         if ((undefined8 *)local_c2b0._0_8_ != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_c2b0._0_8_ + 8);
@@ -16909,7 +17036,7 @@ DWUserLists::RemoveUsersFromList
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)listName;
 }
 
 
@@ -17100,19 +17227,19 @@ bool __thiscall
 DWDataChannelManagerStandard::initDataChannelManager(DWDataChannelManagerStandard *this)
 
 {
-  int iVar1;
-  bool bVar2;
-  int iVar3;
-  DWServicesAccess *pDVar4;
+  int controllerIndex;
+  bool bVar1;
+  int iVar2;
+  DWServicesAccess *pDVar3;
   DWStandaloneUmbrella *this_00;
   DLogGluttonInfo *_Src;
-  char *pcVar5;
+  char *pcVar4;
   DWLogin *this_01;
   bdLoginResult *this_02;
-  ulong64 uVar6;
-  char *pcVar7;
-  char *pcVar8;
-  uint uVar9;
+  ulong64 userId;
+  char *pcVar5;
+  char *pcVar6;
+  uint uVar7;
   undefined1 auStackY_12d8 [32];
   int local_1288 [2];
   bdDataChannelManagerStandardImpl *local_1280;
@@ -17124,70 +17251,70 @@ DWDataChannelManagerStandard::initDataChannelManager(DWDataChannelManagerStandar
   
   uStack_30 = 0x140c42816;
   local_38 = __security_cookie ^ (ulonglong)auStackY_12d8;
-  pDVar4 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetStandaloneUmbrella(pDVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  this_00 = DWServicesAccess::GetStandaloneUmbrella(pDVar3);
   _Src = DLog_GetGluttonInfo();
-  if ((_Src != (DLogGluttonInfo *)0x0) && (pcVar7 = (char *)0x0, _Src->firstPartyUserId == 0)) {
+  if ((_Src != (DLogGluttonInfo *)0x0) && (pcVar5 = (char *)0x0, _Src->firstPartyUserId == 0)) {
     do {
-      pcVar5 = Live_GetLocalClientXuidString((int)pcVar7);
-      if (*pcVar5 != '\0') {
+      pcVar4 = Live_GetLocalClientXuidString((int)pcVar5);
+      if (*pcVar4 != '\0') {
         memcpy(&local_1268,_Src,0x11e8);
-        local_1268.userId = I_atoui64(pcVar5);
+        local_1268.userId = I_atoui64(pcVar4);
         local_1268.firstPartyUserId = local_1268.userId;
         DLog_SetGluttonInfo(&local_1268);
         break;
       }
-      uVar9 = (int)pcVar7 + 1;
-      pcVar7 = (char *)(ulonglong)uVar9;
-    } while ((int)uVar9 < 8);
+      uVar7 = (int)pcVar5 + 1;
+      pcVar5 = (char *)(ulonglong)uVar7;
+    } while ((int)uVar7 < 8);
   }
   if ((this->m_activeControllerIndex < 0) && (this_00->m_hasUmbrellaToken != false)) {
-    iVar1 = this_00->m_controllerIndexOfUmbrellaUser;
-    pDVar4 = DWServicesAccess::GetInstance();
-    bVar2 = DWServicesAccess::GetEnvironment(pDVar4,(bdEnvironment *)local_1288);
-    if (bVar2) {
-      pDVar4 = DWServicesAccess::GetInstance();
-      this_01 = DWServicesAccess::GetLogin(pDVar4,iVar1);
+    controllerIndex = this_00->m_controllerIndexOfUmbrellaUser;
+    pDVar3 = DWServicesAccess::GetInstance();
+    bVar1 = DWServicesAccess::GetEnvironment(pDVar3,(bdEnvironment *)local_1288);
+    if (bVar1) {
+      pDVar3 = DWServicesAccess::GetInstance();
+      this_01 = DWServicesAccess::GetLogin(pDVar3,controllerIndex);
       this_02 = DWLogin::getResult(this_01);
-      uVar6 = bdLoginResult::getFirstPartyUserID(this_02);
+      userId = bdLoginResult::getFirstPartyUserID(this_02);
       local_1280 = (bdDataChannelManagerStandardImpl *)bdLoginResult::getUnoID(this_02);
-      pcVar7 = bdLoginResult::getFirstPartyAccountType(this_02);
-      if (uVar6 != 0) {
-        pcVar5 = glutton_ingestion_point_v2_dev;
-        if (((local_1288[0] != 0) && (pcVar5 = glutton_ingestion_point_v2_cert, local_1288[0] != 1))
-           && (pcVar5 = glutton_ingestion_point_v2_dev, local_1288[0] == 2)) {
-          pcVar5 = glutton_ingestion_point_v2_live;
+      pcVar5 = bdLoginResult::getFirstPartyAccountType(this_02);
+      if (userId != 0) {
+        pcVar4 = glutton_ingestion_point_v2_dev;
+        if (((local_1288[0] != 0) && (pcVar4 = glutton_ingestion_point_v2_cert, local_1288[0] != 1))
+           && (pcVar4 = glutton_ingestion_point_v2_dev, local_1288[0] == 2)) {
+          pcVar4 = glutton_ingestion_point_v2_live;
         }
-        pcVar8 = DWStandaloneUmbrella::getClientId(this_00,iVar1);
-        Core_strcpy(local_78,0x40,pcVar8);
+        pcVar6 = DWStandaloneUmbrella::getClientId(this_00,controllerIndex);
+        Core_strcpy(local_78,0x40,pcVar6);
         local_1278 = this_00->m_tokenExpiry;
-        pcVar8 = this_00->m_authToken;
+        pcVar6 = this_00->m_authToken;
         if (this_00->m_hasUmbrellaToken == false) {
-          pcVar8 = (char *)0x0;
+          pcVar6 = (char *)0x0;
         }
-        pDVar4 = DWServicesAccess::GetInstance();
-        iVar3 = DWServicesAccess::GetTitleID(pDVar4);
+        pDVar3 = DWServicesAccess::GetInstance();
+        iVar2 = DWServicesAccess::GetTitleID(pDVar3);
         memset(&local_1268,0,0x11e8);
-        local_1268.titleId = iVar3;
-        local_1268.userId = uVar6;
+        local_1268.titleId = iVar2;
+        local_1268.userId = userId;
         DLog_strcpy(local_1268.client,0x40,local_78);
-        DLog_strcpy(local_1268.accountType,0x20,pcVar7);
-        DLog_strcpy(local_1268.accessToken,0x1060,pcVar8);
-        DLog_strcpy(local_1268.endpoint,0x100,pcVar5);
+        DLog_strcpy(local_1268.accountType,0x20,pcVar5);
+        DLog_strcpy(local_1268.accessToken,0x1060,pcVar6);
+        DLog_strcpy(local_1268.endpoint,0x100,pcVar4);
         local_1268.platform = DLOG_GLUTTON_PLATFORM_XBOX_ONE;
-        local_1268.firstPartyAccountType = DLog_GetFirstPartyAccountTypeFromString(pcVar7);
+        local_1268.firstPartyAccountType = DLog_GetFirstPartyAccountTypeFromString(pcVar5);
         local_1268.unoId = (ulong64)local_1280;
-        local_1268.firstPartyUserId = uVar6;
+        local_1268.firstPartyUserId = userId;
         DLog_SetGluttonInfo(&local_1268);
         local_1280 = bdSingleton<bdDataChannelManagerStandardImpl>::getInstance();
         if (local_1280 != (bdDataChannelManagerStandardImpl *)0x0) {
-          bVar2 = bdDataChannelManagerStandardImpl::init
-                            (local_1280,pcVar5,local_78,uVar6,pcVar8,local_1278,(longlong)iVar3,
-                             pcVar7,(bdHTTP *)0x0);
-          if (!bVar2) {
+          bVar1 = bdDataChannelManagerStandardImpl::init
+                            (local_1280,pcVar4,local_78,userId,pcVar6,local_1278,(longlong)iVar2,
+                             pcVar5,(bdHTTP *)0x0);
+          if (!bVar1) {
             return false;
           }
-          this->m_activeControllerIndex = iVar1;
+          this->m_activeControllerIndex = controllerIndex;
           this->m_currentUmbrellaChecksum = this_00->m_umbrellaTokenCRC32;
           return true;
         }
@@ -17205,8 +17332,8 @@ DWDataChannelManagerStandard::initDataChannelManager(DWDataChannelManagerStandar
 
 bdReference<bdDataChannelStandard> __thiscall
 DWDataChannelManagerStandard::getChannel
-          (DWDataChannelManagerStandard *this,char *param_1,schar *param_2,uint param_3,
-          bool *param_4)
+          (DWDataChannelManagerStandard *this,char *msgName,schar *msgSchemaGuid,
+          uint msgSchemaGuidSize,bool *created)
 
 {
   bdDataChannelManagerStandardImpl *this_00;
@@ -17217,15 +17344,15 @@ DWDataChannelManagerStandard::getChannel
   
   uVar2 = (undefined4)((ulonglong)in_stack_ffffffffffffffe8 >> 0x20);
   if (this->m_activeControllerIndex < 0) {
-    param_1[0] = '\0';
-    param_1[1] = '\0';
-    param_1[2] = '\0';
-    param_1[3] = '\0';
-    param_1[4] = '\0';
-    param_1[5] = '\0';
-    param_1[6] = '\0';
-    param_1[7] = '\0';
-    return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)param_1;
+    msgName[0] = '\0';
+    msgName[1] = '\0';
+    msgName[2] = '\0';
+    msgName[3] = '\0';
+    msgName[4] = '\0';
+    msgName[5] = '\0';
+    msgName[6] = '\0';
+    msgName[7] = '\0';
+    return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)msgName;
   }
   this_00 = bdSingleton<bdDataChannelManagerStandardImpl>::getInstance();
   if (this_00 == (bdDataChannelManagerStandardImpl *)0x0) {
@@ -17236,10 +17363,10 @@ DWDataChannelManagerStandard::getChannel
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (*(char *)(CONCAT44(in_register_0000008c,param_3) + lVar1) != '\0');
+  } while (*(char *)(CONCAT44(in_register_0000008c,msgSchemaGuidSize) + lVar1) != '\0');
   bdDataChannelManagerStandardImpl::getChannel
-            (this_00,param_1,param_2,param_3,(bool *)CONCAT44(uVar2,(int)lVar1));
-  return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)param_1;
+            (this_00,msgName,msgSchemaGuid,msgSchemaGuidSize,(bool *)CONCAT44(uVar2,(int)lVar1));
+  return (bdReference<bdDataChannelStandard>)(bdDataChannelStandard *)msgName;
 }
 
 
@@ -17258,11 +17385,11 @@ void __thiscall DWLogin::pump(DWLogin *this)
   bool bVar2;
   bdLoginStatusCode bVar3;
   bdLoginStatus *pbVar4;
-  bdLoginResult *pbVar5;
-  char *pcVar6;
-  bdLoginFailure *pbVar7;
-  undefined8 *puVar8;
-  longlong lVar9;
+  bdLoginResult *__that;
+  char *pcVar5;
+  bdLoginFailure *pbVar6;
+  undefined8 *puVar7;
+  longlong lVar8;
   undefined1 auStack_abb8 [32];
   char *local_ab98;
   undefined8 local_ab88;
@@ -17293,58 +17420,58 @@ void __thiscall DWLogin::pump(DWLogin *this)
       else {
         bVar2 = bdLogin::succeeded(this->m_login);
         if (bVar2) {
-          pbVar5 = bdLogin::getResult(this->m_login);
-          bdLoginResult::bdLoginResult(&local_ab78,pbVar5);
+          __that = bdLogin::getResult(this->m_login);
+          bdLoginResult::bdLoginResult(&local_ab78,__that);
           Com_Printf(0x19,"[DW] Login Succeeded\n");
-          pcVar6 = bdLoginResult::getUsername(&local_ab78);
+          pcVar5 = bdLoginResult::getUsername(&local_ab78);
           bdLoginResult::getUserID(&local_ab78);
           bdLoginResult::getAccountType(&local_ab78);
-          local_ab98 = pcVar6;
+          local_ab98 = pcVar5;
           Com_Printf(0x19,"[DW] DW Account: %s-%zu [%s]\n");
-          pcVar6 = bdLoginResult::getFirstPartyUsername(&local_ab78);
+          pcVar5 = bdLoginResult::getFirstPartyUsername(&local_ab78);
           bdLoginResult::getFirstPartyUserID(&local_ab78);
           bdLoginResult::getFirstPartyAccountType(&local_ab78);
-          local_ab98 = pcVar6;
+          local_ab98 = pcVar5;
           Com_Printf(0x19,"[DW] FP Account: %s-%zu [%s]\n");
           this->m_pending = false;
           bdLoginResult::~bdLoginResult(&local_ab78);
         }
         else {
-          pbVar7 = bdLogin::getFailure(this->m_login);
+          pbVar6 = bdLogin::getFailure(this->m_login);
           local_ab78._0_8_ = &bdLoginFailure::_vftable_;
-          local_ab78.m_platformToken._4_4_ = pbVar7->m_loginFailureCode;
-          pcVar6 = pbVar7->m_loginFailureMessage;
-          lVar9 = 4;
-          puVar8 = (undefined8 *)((longlong)&local_ab78 + 0xc);
+          local_ab78.m_platformToken._4_4_ = pbVar6->m_loginFailureCode;
+          pcVar5 = pbVar6->m_loginFailureMessage;
+          lVar8 = 4;
+          puVar7 = (undefined8 *)((longlong)&local_ab78 + 0xc);
           do {
-            uVar1 = *(undefined8 *)(pcVar6 + 8);
-            *puVar8 = *(undefined8 *)pcVar6;
-            puVar8[1] = uVar1;
-            uVar1 = *(undefined8 *)(pcVar6 + 0x18);
-            puVar8[2] = *(undefined8 *)(pcVar6 + 0x10);
-            puVar8[3] = uVar1;
-            uVar1 = *(undefined8 *)(pcVar6 + 0x28);
-            puVar8[4] = *(undefined8 *)(pcVar6 + 0x20);
-            puVar8[5] = uVar1;
-            uVar1 = *(undefined8 *)(pcVar6 + 0x38);
-            puVar8[6] = *(undefined8 *)(pcVar6 + 0x30);
-            puVar8[7] = uVar1;
-            uVar1 = *(undefined8 *)(pcVar6 + 0x48);
-            puVar8[8] = *(undefined8 *)(pcVar6 + 0x40);
-            puVar8[9] = uVar1;
-            uVar1 = *(undefined8 *)(pcVar6 + 0x58);
-            puVar8[10] = *(undefined8 *)(pcVar6 + 0x50);
-            puVar8[0xb] = uVar1;
-            uVar1 = *(undefined8 *)(pcVar6 + 0x68);
-            puVar8[0xc] = *(undefined8 *)(pcVar6 + 0x60);
-            puVar8[0xd] = uVar1;
-            uVar1 = *(undefined8 *)(pcVar6 + 0x78);
-            puVar8[0xe] = *(undefined8 *)(pcVar6 + 0x70);
-            puVar8[0xf] = uVar1;
-            pcVar6 = pcVar6 + 0x80;
-            lVar9 = lVar9 + -1;
-            puVar8 = puVar8 + 0x10;
-          } while (lVar9 != 0);
+            uVar1 = *(undefined8 *)(pcVar5 + 8);
+            *puVar7 = *(undefined8 *)pcVar5;
+            puVar7[1] = uVar1;
+            uVar1 = *(undefined8 *)(pcVar5 + 0x18);
+            puVar7[2] = *(undefined8 *)(pcVar5 + 0x10);
+            puVar7[3] = uVar1;
+            uVar1 = *(undefined8 *)(pcVar5 + 0x28);
+            puVar7[4] = *(undefined8 *)(pcVar5 + 0x20);
+            puVar7[5] = uVar1;
+            uVar1 = *(undefined8 *)(pcVar5 + 0x38);
+            puVar7[6] = *(undefined8 *)(pcVar5 + 0x30);
+            puVar7[7] = uVar1;
+            uVar1 = *(undefined8 *)(pcVar5 + 0x48);
+            puVar7[8] = *(undefined8 *)(pcVar5 + 0x40);
+            puVar7[9] = uVar1;
+            uVar1 = *(undefined8 *)(pcVar5 + 0x58);
+            puVar7[10] = *(undefined8 *)(pcVar5 + 0x50);
+            puVar7[0xb] = uVar1;
+            uVar1 = *(undefined8 *)(pcVar5 + 0x68);
+            puVar7[0xc] = *(undefined8 *)(pcVar5 + 0x60);
+            puVar7[0xd] = uVar1;
+            uVar1 = *(undefined8 *)(pcVar5 + 0x78);
+            puVar7[0xe] = *(undefined8 *)(pcVar5 + 0x70);
+            puVar7[0xf] = uVar1;
+            pcVar5 = pcVar5 + 0x80;
+            lVar8 = lVar8 + -1;
+            puVar7 = puVar7 + 0x10;
+          } while (lVar8 != 0);
           Com_Printf(0x19,"[DW] Login Failed\n");
           bdLoginFailure::getLoginFailureCode((bdLoginFailure *)&local_ab78);
           Com_Printf(0x19,"[DW] Failure Code: %u\n");
@@ -17373,7 +17500,7 @@ void __thiscall DWLogin::pump(DWLogin *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWLogin::initLogin(DWLogin *this,int param_1,bdPlatformUser param_2)
+bool __thiscall DWLogin::initLogin(DWLogin *this,int controllerIndex,bdPlatformUser platformUser)
 
 {
   longlong *plVar1;
@@ -17390,18 +17517,18 @@ bool __thiscall DWLogin::initLogin(DWLogin *this,int param_1,bdPlatformUser para
   ENTITLEMENT_STATE EVar12;
   int iVar13;
   bdLogin *pbVar14;
-  uint *puVar15;
-  char *pcVar16;
-  Online_Commerce *pOVar17;
+  uint *titleIDs;
+  char *pcVar15;
+  Online_Commerce *pOVar16;
   DWServicesAccess *this_00;
   bdEnvironmentString *this_01;
-  ulonglong uVar18;
-  IUnknown *pIVar20;
-  char *pcVar21;
+  ulonglong uVar17;
+  IUnknown *pIVar19;
+  char *pcVar20;
   bdPushMessageHandler **_Dst;
-  longlong lVar22;
+  longlong lVar21;
   size_t _Size;
-  longlong lVar23;
+  longlong lVar22;
   undefined1 auStackY_26af8 [32];
   bdWinRTPtr *pbStack_26ab8;
   longlong lStack_26ab0;
@@ -17419,12 +17546,12 @@ bool __thiscall DWLogin::initLogin(DWLogin *this,int param_1,bdPlatformUser para
   bdLogin bStack_240d8;
   char local_68 [40];
   ulonglong local_40;
-  ulonglong uVar19;
+  ulonglong uVar18;
   
   uStack_26a80 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_26af8;
   pDStack_26a90 = this;
-  bStack_26a78 = param_2.m_user.m_ptr;
+  bStack_26a78 = platformUser.m_user.m_ptr;
   if (this->m_login == (bdLogin *)0x0) {
     pbStack_26aa0 = bdMemory::allocate(0x24068);
     pbVar14 = (bdLogin *)0x0;
@@ -17439,12 +17566,12 @@ bool __thiscall DWLogin::initLogin(DWLogin *this,int param_1,bdPlatformUser para
     }
   }
   bdLoginConfig::bdLoginConfig(&bStack_26a58);
-  puVar15 = dwGetTitleIds();
-  bdLoginConfig::setTitleIDs(&bStack_26a58,puVar15);
-  bStack_26a58.m_maxInitialLoginDelayMS = Live_GetLoginDelayMs(param_1);
+  titleIDs = dwGetTitleIds();
+  bdLoginConfig::setTitleIDs(&bStack_26a58,titleIDs);
+  bStack_26a58.m_maxInitialLoginDelayMS = Live_GetLoginDelayMs(controllerIndex);
   bStack_26a58.m_gameMode = 2;
-  pcVar16 = dwGetGameId();
-  bdStrlcpy(bStack_26a58.m_gameID,pcVar16,4);
+  pcVar15 = dwGetGameId();
+  bdStrlcpy(bStack_26a58.m_gameID,pcVar15,4);
   pdVar7 = DVARBOOL_com_force_free_to_play;
   if (DVARBOOL_com_force_free_to_play == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -17469,21 +17596,21 @@ bool __thiscall DWLogin::initLogin(DWLogin *this,int param_1,bdPlatformUser para
       bVar11 = true;
       goto LAB_140c42e4e;
     }
-    pOVar17 = Online_Commerce::GetInstance();
-    EVar12 = Online_Commerce::GetPaidEntitlementTaskState(pOVar17,param_1);
+    pOVar16 = Online_Commerce::GetInstance();
+    EVar12 = Online_Commerce::GetPaidEntitlementTaskState(pOVar16,controllerIndex);
     if (EVar12 == ENTITLEMENT_STATE_COMPLETE) {
 LAB_140c42e10:
       bVar11 = true;
     }
     else {
-      pOVar17 = Online_Commerce::GetInstance();
-      EVar12 = Online_Commerce::GetPaidEntitlementTaskState(pOVar17,param_1);
+      pOVar16 = Online_Commerce::GetInstance();
+      EVar12 = Online_Commerce::GetPaidEntitlementTaskState(pOVar16,controllerIndex);
       if (EVar12 == ENTITLEMENT_STATE_ERROR) goto LAB_140c42e10;
       bVar11 = false;
     }
-    pOVar17 = Online_Commerce::GetInstance();
-    bVar9 = Online_Commerce::HavePaidEntitlement(pOVar17,param_1);
-    bVar10 = Live_IsUserSignedInToLive(param_1);
+    pOVar16 = Online_Commerce::GetInstance();
+    bVar9 = Online_Commerce::HavePaidEntitlement(pOVar16,controllerIndex);
+    bVar10 = Live_IsUserSignedInToLive(controllerIndex);
     if (((bVar10) && (bVar11)) && (bVar9)) {
       bVar11 = true;
       goto LAB_140c42e4e;
@@ -17491,14 +17618,14 @@ LAB_140c42e10:
   }
   bVar11 = false;
 LAB_140c42e4e:
-  pcVar16 = "free";
+  pcVar15 = "free";
   if (bVar11) {
-    pcVar16 = "paid";
+    pcVar15 = "paid";
   }
-  bdLoginConfig::setServiceLevel(&bStack_26a58,pcVar16);
+  bdLoginConfig::setServiceLevel(&bStack_26a58,pcVar15);
   this_00 = DWServicesAccess::GetInstance();
-  pcVar16 = DWServicesAccess::getLoginRegion(this_00);
-  bdStrlcpy(bStack_26a58.m_region,pcVar16,7);
+  pcVar15 = DWServicesAccess::getLoginRegion(this_00);
+  bdStrlcpy(bStack_26a58.m_region,pcVar15,7);
   pdVar7 = DVARBOOL_dwlogin_create_anonymous_account;
   if (DVARBOOL_dwlogin_create_anonymous_account == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -17507,7 +17634,7 @@ LAB_140c42e4e:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_dwlogin_create_anonymous_account);
   bVar11 = (pdVar7->current).enabled;
-  if (param_2.m_user.m_ptr != (bdReference<bdWinRTPtr>)&bStack_26a58.m_user) {
+  if (platformUser.m_user.m_ptr != (bdReference<bdWinRTPtr>)&bStack_26a58.m_user) {
     if (bStack_26a58.m_user.m_user.m_ptr != (bdWinRTPtr *)0x0) {
       LOCK();
       plVar1 = (longlong *)((longlong)bStack_26a58.m_user.m_user.m_ptr + 8);
@@ -17518,7 +17645,7 @@ LAB_140c42e4e:
         (*(code *)**(undefined8 **)bStack_26a58.m_user.m_user.m_ptr)();
       }
     }
-    bStack_26a58.m_user.m_user.m_ptr = *(bdReference<bdWinRTPtr> *)param_2.m_user.m_ptr;
+    bStack_26a58.m_user.m_user.m_ptr = *(bdReference<bdWinRTPtr> *)platformUser.m_user.m_ptr;
     if (bStack_26a58.m_user.m_user.m_ptr != (bdWinRTPtr *)0x0) {
       LOCK();
       *(int *)&((bdWinRTPtr *)bStack_26a58.m_user.m_user.m_ptr)->_padding_ =
@@ -17529,8 +17656,8 @@ LAB_140c42e4e:
   bStack_26a58.m_environment = BD_ENVIRONMENT_DEV;
   bStack_26a58._9_3_ = 0;
   this_01 = dwGetAuthURLs();
-  pcVar16 = bdEnvironmentString::get(this_01,BD_ENVIRONMENT_DEV);
-  bdStrlcpy(bStack_26a58.m_authAddress,pcVar16,0x400);
+  pcVar15 = bdEnvironmentString::get(this_01,BD_ENVIRONMENT_DEV);
+  bdStrlcpy(bStack_26a58.m_authAddress,pcVar15,0x400);
   if ((bVar11 == false) && ((com_unattendedMode->current).enabled == false)) {
     bStack_26a58.m_shouldCreateAnonymousAccount = false;
   }
@@ -17574,32 +17701,33 @@ LAB_140c42e4e:
   local_68[0x22] = '\0';
   local_68[0x23] = '\0';
   if (bStack_26a58.m_shouldCreateAnonymousAccount != false) {
-    pcVar16 = Live_GetLocalClientName(param_1);
-    Core_strcpy(local_68,0x24,pcVar16);
+    pcVar15 = Live_GetLocalClientName(controllerIndex);
+    Core_strcpy(local_68,0x24,pcVar15);
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    uVar19 = 0xffffffffffffffff;
+    uVar18 = 0xffffffffffffffff;
     do {
-      uVar18 = uVar19 + 1;
-      lVar22 = uVar19 + 1;
-      uVar19 = uVar18;
-    } while (local_68[lVar22] != '\0');
+      uVar17 = uVar18 + 1;
+      lVar21 = uVar18 + 1;
+      uVar18 = uVar17;
+    } while (local_68[lVar21] != '\0');
     _Size = 0x40;
-    if (uVar18 < 0x40) {
-      _Size = uVar18;
+    if (uVar17 < 0x40) {
+      _Size = uVar17;
     }
     memcpy(bStack_26a58.m_desiredUserName,local_68,_Size);
     bStack_26a58.m_desiredUserName[_Size] = '\0';
   }
-  bdPlatformUser::operator_bdReference<bdWinRTPtr>_const_((bdPlatformUser *)param_2.m_user.m_ptr);
-  pIVar20 = bdWinRTPtr::get(pbStack_26ab8);
-  if (pIVar20 != (IUnknown *)0x0) {
-    (**(code **)((longlong)*pIVar20 + 8))(pIVar20);
+  bdPlatformUser::operator_bdReference<bdWinRTPtr>_const_
+            ((bdPlatformUser *)platformUser.m_user.m_ptr);
+  pIVar19 = bdWinRTPtr::get(pbStack_26ab8);
+  if (pIVar19 != (IUnknown *)0x0) {
+    (**(code **)((longlong)*pIVar19 + 8))(pIVar19);
   }
   lStack_26ab0 = 0;
-  pIStack_26a70 = pIVar20;
-  iVar13 = (**(code **)((longlong)*pIVar20 + 0x78))(pIVar20,&lStack_26ab0);
+  pIStack_26a70 = pIVar19;
+  iVar13 = (**(code **)((longlong)*pIVar19 + 0x78))(pIVar19,&lStack_26ab0);
   if (-1 < iVar13) {
     pbVar14 = (bdLogin *)0x0;
     if ((lStack_26ab0 != 0) &&
@@ -17630,113 +17758,113 @@ LAB_140c42e4e:
     bStack_25598.m_titleIDs[0] = bStack_26a58.m_titleIDs[0];
     bStack_25598.m_titleIDs[1] = bStack_26a58.m_titleIDs[1];
     bStack_25598.m_titleIDs[2] = bStack_26a58.m_titleIDs[2];
-    pcVar16 = bStack_26a58.m_authAddress;
+    pcVar15 = bStack_26a58.m_authAddress;
+    lVar21 = 8;
     lVar22 = 8;
-    lVar23 = 8;
-    pcVar21 = bStack_25598.m_authAddress;
+    pcVar20 = bStack_25598.m_authAddress;
     do {
-      uVar4 = *(undefined8 *)(pcVar16 + 8);
-      uVar5 = *(undefined8 *)(pcVar16 + 0x10);
-      uVar6 = *(undefined8 *)(pcVar16 + 0x18);
-      *(undefined8 *)pcVar21 = *(undefined8 *)pcVar16;
-      *(undefined8 *)(pcVar21 + 8) = uVar4;
-      *(undefined8 *)(pcVar21 + 0x10) = uVar5;
-      *(undefined8 *)(pcVar21 + 0x18) = uVar6;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x28);
-      uVar5 = *(undefined8 *)(pcVar16 + 0x30);
-      uVar6 = *(undefined8 *)(pcVar16 + 0x38);
-      *(undefined8 *)(pcVar21 + 0x20) = *(undefined8 *)(pcVar16 + 0x20);
-      *(undefined8 *)(pcVar21 + 0x28) = uVar4;
-      *(undefined8 *)(pcVar21 + 0x30) = uVar5;
-      *(undefined8 *)(pcVar21 + 0x38) = uVar6;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x48);
-      uVar5 = *(undefined8 *)(pcVar16 + 0x50);
-      uVar6 = *(undefined8 *)(pcVar16 + 0x58);
-      *(undefined8 *)(pcVar21 + 0x40) = *(undefined8 *)(pcVar16 + 0x40);
-      *(undefined8 *)(pcVar21 + 0x48) = uVar4;
-      *(undefined8 *)(pcVar21 + 0x50) = uVar5;
-      *(undefined8 *)(pcVar21 + 0x58) = uVar6;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x68);
-      *(undefined8 *)(pcVar21 + 0x60) = *(undefined8 *)(pcVar16 + 0x60);
-      *(undefined8 *)(pcVar21 + 0x68) = uVar4;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x78);
-      *(undefined8 *)(pcVar21 + 0x70) = *(undefined8 *)(pcVar16 + 0x70);
-      *(undefined8 *)(pcVar21 + 0x78) = uVar4;
-      pcVar16 = pcVar16 + 0x80;
-      lVar23 = lVar23 + -1;
-      pcVar21 = pcVar21 + 0x80;
-    } while (lVar23 != 0);
-    bStack_25598.m_authPort = bStack_26a58.m_authPort;
-    pcVar16 = bStack_26a58.m_lsgAddress;
-    lVar23 = 8;
-    pcVar21 = bStack_25598.m_lsgAddress;
-    do {
-      uVar4 = *(undefined8 *)(pcVar16 + 8);
-      uVar5 = *(undefined8 *)(pcVar16 + 0x10);
-      uVar6 = *(undefined8 *)(pcVar16 + 0x18);
-      *(undefined8 *)pcVar21 = *(undefined8 *)pcVar16;
-      *(undefined8 *)(pcVar21 + 8) = uVar4;
-      *(undefined8 *)(pcVar21 + 0x10) = uVar5;
-      *(undefined8 *)(pcVar21 + 0x18) = uVar6;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x28);
-      uVar5 = *(undefined8 *)(pcVar16 + 0x30);
-      uVar6 = *(undefined8 *)(pcVar16 + 0x38);
-      *(undefined8 *)(pcVar21 + 0x20) = *(undefined8 *)(pcVar16 + 0x20);
-      *(undefined8 *)(pcVar21 + 0x28) = uVar4;
-      *(undefined8 *)(pcVar21 + 0x30) = uVar5;
-      *(undefined8 *)(pcVar21 + 0x38) = uVar6;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x48);
-      uVar5 = *(undefined8 *)(pcVar16 + 0x50);
-      uVar6 = *(undefined8 *)(pcVar16 + 0x58);
-      *(undefined8 *)(pcVar21 + 0x40) = *(undefined8 *)(pcVar16 + 0x40);
-      *(undefined8 *)(pcVar21 + 0x48) = uVar4;
-      *(undefined8 *)(pcVar21 + 0x50) = uVar5;
-      *(undefined8 *)(pcVar21 + 0x58) = uVar6;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x68);
-      *(undefined8 *)(pcVar21 + 0x60) = *(undefined8 *)(pcVar16 + 0x60);
-      *(undefined8 *)(pcVar21 + 0x68) = uVar4;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x78);
-      *(undefined8 *)(pcVar21 + 0x70) = *(undefined8 *)(pcVar16 + 0x70);
-      *(undefined8 *)(pcVar21 + 0x78) = uVar4;
-      pcVar16 = pcVar16 + 0x80;
-      lVar23 = lVar23 + -1;
-      pcVar21 = pcVar21 + 0x80;
-    } while (lVar23 != 0);
-    bStack_25598.m_lsgPort = bStack_26a58.m_lsgPort;
-    pcVar16 = bStack_26a58.m_loginQueueAddress;
-    pcVar21 = bStack_25598.m_loginQueueAddress;
-    do {
-      uVar4 = *(undefined8 *)(pcVar16 + 8);
-      uVar5 = *(undefined8 *)(pcVar16 + 0x10);
-      uVar6 = *(undefined8 *)(pcVar16 + 0x18);
-      *(undefined8 *)pcVar21 = *(undefined8 *)pcVar16;
-      *(undefined8 *)(pcVar21 + 8) = uVar4;
-      *(undefined8 *)(pcVar21 + 0x10) = uVar5;
-      *(undefined8 *)(pcVar21 + 0x18) = uVar6;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x28);
-      uVar5 = *(undefined8 *)(pcVar16 + 0x30);
-      uVar6 = *(undefined8 *)(pcVar16 + 0x38);
-      *(undefined8 *)(pcVar21 + 0x20) = *(undefined8 *)(pcVar16 + 0x20);
-      *(undefined8 *)(pcVar21 + 0x28) = uVar4;
-      *(undefined8 *)(pcVar21 + 0x30) = uVar5;
-      *(undefined8 *)(pcVar21 + 0x38) = uVar6;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x48);
-      uVar5 = *(undefined8 *)(pcVar16 + 0x50);
-      uVar6 = *(undefined8 *)(pcVar16 + 0x58);
-      *(undefined8 *)(pcVar21 + 0x40) = *(undefined8 *)(pcVar16 + 0x40);
-      *(undefined8 *)(pcVar21 + 0x48) = uVar4;
-      *(undefined8 *)(pcVar21 + 0x50) = uVar5;
-      *(undefined8 *)(pcVar21 + 0x58) = uVar6;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x68);
-      *(undefined8 *)(pcVar21 + 0x60) = *(undefined8 *)(pcVar16 + 0x60);
-      *(undefined8 *)(pcVar21 + 0x68) = uVar4;
-      uVar4 = *(undefined8 *)(pcVar16 + 0x78);
-      *(undefined8 *)(pcVar21 + 0x70) = *(undefined8 *)(pcVar16 + 0x70);
-      *(undefined8 *)(pcVar21 + 0x78) = uVar4;
-      pcVar16 = pcVar16 + 0x80;
+      uVar4 = *(undefined8 *)(pcVar15 + 8);
+      uVar5 = *(undefined8 *)(pcVar15 + 0x10);
+      uVar6 = *(undefined8 *)(pcVar15 + 0x18);
+      *(undefined8 *)pcVar20 = *(undefined8 *)pcVar15;
+      *(undefined8 *)(pcVar20 + 8) = uVar4;
+      *(undefined8 *)(pcVar20 + 0x10) = uVar5;
+      *(undefined8 *)(pcVar20 + 0x18) = uVar6;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x28);
+      uVar5 = *(undefined8 *)(pcVar15 + 0x30);
+      uVar6 = *(undefined8 *)(pcVar15 + 0x38);
+      *(undefined8 *)(pcVar20 + 0x20) = *(undefined8 *)(pcVar15 + 0x20);
+      *(undefined8 *)(pcVar20 + 0x28) = uVar4;
+      *(undefined8 *)(pcVar20 + 0x30) = uVar5;
+      *(undefined8 *)(pcVar20 + 0x38) = uVar6;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x48);
+      uVar5 = *(undefined8 *)(pcVar15 + 0x50);
+      uVar6 = *(undefined8 *)(pcVar15 + 0x58);
+      *(undefined8 *)(pcVar20 + 0x40) = *(undefined8 *)(pcVar15 + 0x40);
+      *(undefined8 *)(pcVar20 + 0x48) = uVar4;
+      *(undefined8 *)(pcVar20 + 0x50) = uVar5;
+      *(undefined8 *)(pcVar20 + 0x58) = uVar6;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x68);
+      *(undefined8 *)(pcVar20 + 0x60) = *(undefined8 *)(pcVar15 + 0x60);
+      *(undefined8 *)(pcVar20 + 0x68) = uVar4;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x78);
+      *(undefined8 *)(pcVar20 + 0x70) = *(undefined8 *)(pcVar15 + 0x70);
+      *(undefined8 *)(pcVar20 + 0x78) = uVar4;
+      pcVar15 = pcVar15 + 0x80;
       lVar22 = lVar22 + -1;
-      pcVar21 = pcVar21 + 0x80;
+      pcVar20 = pcVar20 + 0x80;
     } while (lVar22 != 0);
+    bStack_25598.m_authPort = bStack_26a58.m_authPort;
+    pcVar15 = bStack_26a58.m_lsgAddress;
+    lVar22 = 8;
+    pcVar20 = bStack_25598.m_lsgAddress;
+    do {
+      uVar4 = *(undefined8 *)(pcVar15 + 8);
+      uVar5 = *(undefined8 *)(pcVar15 + 0x10);
+      uVar6 = *(undefined8 *)(pcVar15 + 0x18);
+      *(undefined8 *)pcVar20 = *(undefined8 *)pcVar15;
+      *(undefined8 *)(pcVar20 + 8) = uVar4;
+      *(undefined8 *)(pcVar20 + 0x10) = uVar5;
+      *(undefined8 *)(pcVar20 + 0x18) = uVar6;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x28);
+      uVar5 = *(undefined8 *)(pcVar15 + 0x30);
+      uVar6 = *(undefined8 *)(pcVar15 + 0x38);
+      *(undefined8 *)(pcVar20 + 0x20) = *(undefined8 *)(pcVar15 + 0x20);
+      *(undefined8 *)(pcVar20 + 0x28) = uVar4;
+      *(undefined8 *)(pcVar20 + 0x30) = uVar5;
+      *(undefined8 *)(pcVar20 + 0x38) = uVar6;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x48);
+      uVar5 = *(undefined8 *)(pcVar15 + 0x50);
+      uVar6 = *(undefined8 *)(pcVar15 + 0x58);
+      *(undefined8 *)(pcVar20 + 0x40) = *(undefined8 *)(pcVar15 + 0x40);
+      *(undefined8 *)(pcVar20 + 0x48) = uVar4;
+      *(undefined8 *)(pcVar20 + 0x50) = uVar5;
+      *(undefined8 *)(pcVar20 + 0x58) = uVar6;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x68);
+      *(undefined8 *)(pcVar20 + 0x60) = *(undefined8 *)(pcVar15 + 0x60);
+      *(undefined8 *)(pcVar20 + 0x68) = uVar4;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x78);
+      *(undefined8 *)(pcVar20 + 0x70) = *(undefined8 *)(pcVar15 + 0x70);
+      *(undefined8 *)(pcVar20 + 0x78) = uVar4;
+      pcVar15 = pcVar15 + 0x80;
+      lVar22 = lVar22 + -1;
+      pcVar20 = pcVar20 + 0x80;
+    } while (lVar22 != 0);
+    bStack_25598.m_lsgPort = bStack_26a58.m_lsgPort;
+    pcVar15 = bStack_26a58.m_loginQueueAddress;
+    pcVar20 = bStack_25598.m_loginQueueAddress;
+    do {
+      uVar4 = *(undefined8 *)(pcVar15 + 8);
+      uVar5 = *(undefined8 *)(pcVar15 + 0x10);
+      uVar6 = *(undefined8 *)(pcVar15 + 0x18);
+      *(undefined8 *)pcVar20 = *(undefined8 *)pcVar15;
+      *(undefined8 *)(pcVar20 + 8) = uVar4;
+      *(undefined8 *)(pcVar20 + 0x10) = uVar5;
+      *(undefined8 *)(pcVar20 + 0x18) = uVar6;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x28);
+      uVar5 = *(undefined8 *)(pcVar15 + 0x30);
+      uVar6 = *(undefined8 *)(pcVar15 + 0x38);
+      *(undefined8 *)(pcVar20 + 0x20) = *(undefined8 *)(pcVar15 + 0x20);
+      *(undefined8 *)(pcVar20 + 0x28) = uVar4;
+      *(undefined8 *)(pcVar20 + 0x30) = uVar5;
+      *(undefined8 *)(pcVar20 + 0x38) = uVar6;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x48);
+      uVar5 = *(undefined8 *)(pcVar15 + 0x50);
+      uVar6 = *(undefined8 *)(pcVar15 + 0x58);
+      *(undefined8 *)(pcVar20 + 0x40) = *(undefined8 *)(pcVar15 + 0x40);
+      *(undefined8 *)(pcVar20 + 0x48) = uVar4;
+      *(undefined8 *)(pcVar20 + 0x50) = uVar5;
+      *(undefined8 *)(pcVar20 + 0x58) = uVar6;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x68);
+      *(undefined8 *)(pcVar20 + 0x60) = *(undefined8 *)(pcVar15 + 0x60);
+      *(undefined8 *)(pcVar20 + 0x68) = uVar4;
+      uVar4 = *(undefined8 *)(pcVar15 + 0x78);
+      *(undefined8 *)(pcVar20 + 0x70) = *(undefined8 *)(pcVar15 + 0x70);
+      *(undefined8 *)(pcVar20 + 0x78) = uVar4;
+      pcVar15 = pcVar15 + 0x80;
+      lVar21 = lVar21 + -1;
+      pcVar20 = pcVar20 + 0x80;
+    } while (lVar21 != 0);
     bStack_25598.m_loginQueuePort = bStack_26a58.m_loginQueuePort;
     bStack_25598.m_titleVersion = 0x429;
     bStack_25598.m_loginType = bStack_26a58.m_loginType;
@@ -17864,34 +17992,34 @@ LAB_140c42e4e:
       bStack_26a58.m_macAddr.m_data[4] = uStack_26aa8._4_1_;
       bStack_26a58.m_macAddr.m_data[5] = uStack_26aa8._5_1_;
     }
-    bStack_26a58.m_lobbyEventHandler = dwGetLobbyEventHandlerForControllerIndex(param_1);
+    bStack_26a58.m_lobbyEventHandler = dwGetLobbyEventHandlerForControllerIndex(controllerIndex);
     bdLogin::bdLogin(&bStack_240d8,&bStack_26a58);
     bdLogin::operator=(pDStack_26a90->m_login,&bStack_240d8);
     bdLogin::~bdLogin(&bStack_240d8);
-    (**(code **)((longlong)*pIVar20 + 0x10))(pIVar20);
+    (**(code **)((longlong)*pIVar19 + 0x10))(pIVar19);
     if (pbStack_26ab8 != (bdWinRTPtr *)0x0) {
       LOCK();
       plVar1 = &pbStack_26ab8->_padding_;
-      lVar22 = *plVar1;
+      lVar21 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if (((int)lVar22 == 1) && (pbStack_26ab8 != (bdWinRTPtr *)0x0)) {
+      if (((int)lVar21 == 1) && (pbStack_26ab8 != (bdWinRTPtr *)0x0)) {
         (**(code **)pbStack_26ab8->_padding_)(pbStack_26ab8,1);
       }
     }
     bdLoginConfig::~bdLoginConfig(&bStack_26a58);
-    if (*(longlong *)param_2.m_user.m_ptr != 0) {
+    if (*(longlong *)platformUser.m_user.m_ptr != 0) {
       LOCK();
-      piVar2 = (int *)(*(longlong *)param_2.m_user.m_ptr + 8);
+      piVar2 = (int *)(*(longlong *)platformUser.m_user.m_ptr + 8);
       iVar13 = *piVar2;
       *piVar2 = *piVar2 + -1;
       UNLOCK();
       if (iVar13 == 1) {
-        puVar3 = *(undefined8 **)param_2.m_user.m_ptr;
+        puVar3 = *(undefined8 **)platformUser.m_user.m_ptr;
         if (puVar3 != (undefined8 *)0x0) {
           (**(code **)*puVar3)(puVar3,1);
         }
-        *(undefined8 *)param_2.m_user.m_ptr = 0;
+        *(undefined8 *)platformUser.m_user.m_ptr = 0;
       }
     }
     return true;
@@ -17973,7 +18101,7 @@ void __thiscall DWLogin::abort(DWLogin *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-DWLogin::resume(DWLogin *this,bdLoginResumeFlow param_1,bdLoginResumeConfig *param_2)
+DWLogin::resume(DWLogin *this,bdLoginResumeFlow resumeFlow,bdLoginResumeConfig *resumeConfig)
 
 {
   undefined1 auStack_48 [32];
@@ -17983,12 +18111,12 @@ DWLogin::resume(DWLogin *this,bdLoginResumeFlow param_1,bdLoginResumeConfig *par
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_2;
+  local_20 = resumeConfig;
   if (this->m_login != (bdLogin *)0x0) {
-    bdLogin::resume(this->m_login,param_1,param_2);
+    bdLogin::resume(this->m_login,resumeFlow,resumeConfig);
     this->m_pending = true;
   }
-  bdLoginResumeConfig::~bdLoginResumeConfig(param_2);
+  bdLoginResumeConfig::~bdLoginResumeConfig(resumeConfig);
   return;
 }
 
@@ -18052,25 +18180,25 @@ bool __thiscall DWLogin::isPending(DWLogin *this)
 bool __thiscall DWLogin::succeeded(DWLogin *this)
 
 {
-  bdLoginFailureCode bVar1;
-  bdLogin *pbVar2;
-  bool bVar3;
-  bdLoginStatusCode bVar4;
-  char *pcVar5;
+  bdLoginFailureCode code;
+  bdLogin *pbVar1;
+  bool bVar2;
+  bdLoginStatusCode bVar3;
+  char *messageInfo;
   
-  pbVar2 = this->m_login;
-  if (pbVar2 == (bdLogin *)0x0) {
+  pbVar1 = this->m_login;
+  if (pbVar1 == (bdLogin *)0x0) {
     return false;
   }
-  bVar3 = bdLoginStatus::finishedFlow(&pbVar2->m_loginStatus);
-  if (bVar3) {
+  bVar2 = bdLoginStatus::finishedFlow(&pbVar1->m_loginStatus);
+  if (bVar2) {
     return true;
   }
-  bVar4 = bdLoginStatus::getLoginStatusCode(&pbVar2->m_loginStatus);
-  if (bVar4 == FAILED) {
-    bVar1 = pbVar2->m_failureCode;
-    pcVar5 = bdLoginStatus::getLoginStatusMessage(&pbVar2->m_loginStatus);
-    bdLoginFailure::updateLoginFailure(&pbVar2->m_loginFailure,pcVar5,bVar1);
+  bVar3 = bdLoginStatus::getLoginStatusCode(&pbVar1->m_loginStatus);
+  if (bVar3 == FAILED) {
+    code = pbVar1->m_failureCode;
+    messageInfo = bdLoginStatus::getLoginStatusMessage(&pbVar1->m_loginStatus);
+    bdLoginFailure::updateLoginFailure(&pbVar1->m_loginFailure,messageInfo,code);
   }
   return false;
 }
@@ -18158,7 +18286,7 @@ bdLoginFailure * __thiscall DWLogin::getFailure(DWLogin *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWLogin::getEnvironment(DWLogin *this,bdEnvironment *param_1)
+bool __thiscall DWLogin::getEnvironment(DWLogin *this,bdEnvironment *environment)
 
 {
   bool bVar1;
@@ -18171,7 +18299,7 @@ bool __thiscall DWLogin::getEnvironment(DWLogin *this,bdEnvironment *param_1)
     if (bVar1) {
       this_00 = bdLogin::getResult(this->m_login);
       bVar2 = bdLoginResult::getEnvironment(this_00);
-      *(int *)param_1 = (int)CONCAT71(extraout_var,bVar2);
+      *(int *)environment = (int)CONCAT71(extraout_var,bVar2);
       return true;
     }
   }
@@ -18209,19 +18337,19 @@ uint __thiscall DWLogin::getTitleId(DWLogin *this)
 char * __thiscall DWLogin::getClientId(DWLogin *this)
 
 {
-  char *pcVar1;
-  bool bVar2;
+  char *dest;
+  bool bVar1;
   bdLoginResult *this_00;
-  char *pcVar3;
+  char *src;
   
   if (this->m_login != (bdLogin *)0x0) {
-    bVar2 = bdLogin::succeeded(this->m_login);
-    if (bVar2) {
-      pcVar1 = this->m_cachedClientId;
-      if ((pcVar1 == (char *)0x0) || (*pcVar1 == '\0')) {
+    bVar1 = bdLogin::succeeded(this->m_login);
+    if (bVar1) {
+      dest = this->m_cachedClientId;
+      if ((dest == (char *)0x0) || (*dest == '\0')) {
         this_00 = bdLogin::getResult(this->m_login);
-        pcVar3 = bdLoginResult::getClientID(this_00);
-        Core_strcpy(pcVar1,0x40,pcVar3);
+        src = bdLoginResult::getClientID(this_00);
+        Core_strcpy(dest,0x40,src);
       }
       return this->m_cachedClientId;
     }
@@ -18255,10 +18383,10 @@ bdLoginStatusCode __thiscall DWLogin::getLoginStatusCode(DWLogin *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWCrossPlatformIdentity::init(DWCrossPlatformIdentity *this,DWWrappers *param_1)
+bool __thiscall DWCrossPlatformIdentity::init(DWCrossPlatformIdentity *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -18269,21 +18397,21 @@ bool __thiscall DWCrossPlatformIdentity::init(DWCrossPlatformIdentity *this,DWWr
 
 bdReference<bdRemoteTask> __thiscall
 DWCrossPlatformIdentity::getCrossPlatformUserIDs
-          (DWCrossPlatformIdentity *this,bdGetCrossPlatformUserIDsRequest *param_1,
-          bdGetCrossPlatformUserIDsResponse *param_2)
+          (DWCrossPlatformIdentity *this,bdGetCrossPlatformUserIDsRequest *request,
+          bdGetCrossPlatformUserIDsResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformIdentity *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetCrossPlatformUserIDsRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getCrossPlatformIdentity
@@ -18291,10 +18419,10 @@ DWCrossPlatformIdentity::getCrossPlatformUserIDs
       if (pbVar4 != (bdCrossPlatformIdentity *)0x0) {
         pbVar4 = DWLobbyService::getCrossPlatformIdentity
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformIdentity::getCrossPlatformUserIDs
-                          (pbVar4,(bdGetCrossPlatformUserIDsRequest *)&local_res8,param_2);
+        other = bdCrossPlatformIdentity::getCrossPlatformUserIDs
+                          (pbVar4,(bdGetCrossPlatformUserIDsRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -18308,7 +18436,7 @@ DWCrossPlatformIdentity::getCrossPlatformUserIDs
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -18318,21 +18446,21 @@ DWCrossPlatformIdentity::getCrossPlatformUserIDs
 
 bdReference<bdRemoteTask> __thiscall
 DWCrossPlatformIdentity::getPlatformUserIDs
-          (DWCrossPlatformIdentity *this,bdGetPlatformUserIDsRequest *param_1,
-          bdGetPlatformUserIDsResponse *param_2)
+          (DWCrossPlatformIdentity *this,bdGetPlatformUserIDsRequest *request,
+          bdGetPlatformUserIDsResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformIdentity *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetPlatformUserIDsRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getCrossPlatformIdentity
@@ -18340,10 +18468,10 @@ DWCrossPlatformIdentity::getPlatformUserIDs
       if (pbVar4 != (bdCrossPlatformIdentity *)0x0) {
         pbVar4 = DWLobbyService::getCrossPlatformIdentity
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformIdentity::getPlatformUserIDs
-                          (pbVar4,(bdGetPlatformUserIDsRequest *)&local_res8,param_2);
+        other = bdCrossPlatformIdentity::getPlatformUserIDs
+                          (pbVar4,(bdGetPlatformUserIDsRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -18357,7 +18485,7 @@ DWCrossPlatformIdentity::getPlatformUserIDs
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -18367,21 +18495,21 @@ DWCrossPlatformIdentity::getPlatformUserIDs
 
 bdReference<bdRemoteTask> __thiscall
 DWCrossPlatformIdentity::usernameSearch
-          (DWCrossPlatformIdentity *this,bdGetCrossPlatformUserSearchRequest *param_1,
-          bdGetCrossPlatformUserSearchResponse *param_2)
+          (DWCrossPlatformIdentity *this,bdGetCrossPlatformUserSearchRequest *request,
+          bdGetCrossPlatformUserSearchResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformIdentity *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetCrossPlatformUserSearchRequest *local_res10;
   
-  param_1->_padding_ = 0;
+  request->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getCrossPlatformIdentity
@@ -18389,10 +18517,10 @@ DWCrossPlatformIdentity::usernameSearch
       if (pbVar4 != (bdCrossPlatformIdentity *)0x0) {
         pbVar4 = DWLobbyService::getCrossPlatformIdentity
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformIdentity::usernameSearch
-                          (pbVar4,(bdGetCrossPlatformUserSearchRequest *)&local_res8,param_2);
+        other = bdCrossPlatformIdentity::usernameSearch
+                          (pbVar4,(bdGetCrossPlatformUserSearchRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -18406,7 +18534,7 @@ DWCrossPlatformIdentity::usernameSearch
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -18416,21 +18544,21 @@ DWCrossPlatformIdentity::usernameSearch
 
 bdReference<bdRemoteTask> __thiscall
 DWCrossPlatformIdentity::renameUser
-          (DWCrossPlatformIdentity *this,bdRenameCrossPlatformUserRequest *param_1,
-          bdRenameCrossPlatformUserResponse *param_2)
+          (DWCrossPlatformIdentity *this,bdRenameCrossPlatformUserRequest *request,
+          bdRenameCrossPlatformUserResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformIdentity *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdRenameCrossPlatformUserRequest *local_res10;
   
-  param_1->_padding_ = 0;
+  request->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getCrossPlatformIdentity
@@ -18438,10 +18566,10 @@ DWCrossPlatformIdentity::renameUser
       if (pbVar4 != (bdCrossPlatformIdentity *)0x0) {
         pbVar4 = DWLobbyService::getCrossPlatformIdentity
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformIdentity::renameUser
-                          (pbVar4,(bdRenameCrossPlatformUserRequest *)&local_res8,param_2);
+        other = bdCrossPlatformIdentity::renameUser
+                          (pbVar4,(bdRenameCrossPlatformUserRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -18455,7 +18583,7 @@ DWCrossPlatformIdentity::renameUser
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -18465,21 +18593,21 @@ DWCrossPlatformIdentity::renameUser
 
 bdReference<bdRemoteTask> __thiscall
 DWCrossPlatformIdentity::upgradeAnonAccToFull
-          (DWCrossPlatformIdentity *this,bdUpgradeAnonUnoAccRequest *param_1,
-          bdUpgradeAnonUnoAccResponse *param_2)
+          (DWCrossPlatformIdentity *this,bdUpgradeAnonUnoAccRequest *request,
+          bdUpgradeAnonUnoAccResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformIdentity *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdUpgradeAnonUnoAccRequest *local_res10;
   
-  param_1->_padding_ = 0;
+  request->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getCrossPlatformIdentity
@@ -18487,10 +18615,10 @@ DWCrossPlatformIdentity::upgradeAnonAccToFull
       if (pbVar4 != (bdCrossPlatformIdentity *)0x0) {
         pbVar4 = DWLobbyService::getCrossPlatformIdentity
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformIdentity::upgradeAnonAccToFull
-                          (pbVar4,(bdUpgradeAnonUnoAccRequest *)&local_res8,param_2);
+        other = bdCrossPlatformIdentity::upgradeAnonAccToFull
+                          (pbVar4,(bdUpgradeAnonUnoAccRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -18504,7 +18632,7 @@ DWCrossPlatformIdentity::upgradeAnonAccToFull
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -18514,21 +18642,21 @@ DWCrossPlatformIdentity::upgradeAnonAccToFull
 
 bdReference<bdRemoteTask> __thiscall
 DWCrossPlatformIdentity::getCrossPlatformUsernames
-          (DWCrossPlatformIdentity *this,bdGetCrossPlatformUsernamesRequest *param_1,
-          bdGetCrossPlatformUsernamesResponse *param_2)
+          (DWCrossPlatformIdentity *this,bdGetCrossPlatformUsernamesRequest *request,
+          bdGetCrossPlatformUsernamesResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdCrossPlatformIdentity *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetCrossPlatformUsernamesRequest *local_res10;
   
-  param_1->_padding_ = 0;
+  request->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getCrossPlatformIdentity
@@ -18536,10 +18664,10 @@ DWCrossPlatformIdentity::getCrossPlatformUsernames
       if (pbVar4 != (bdCrossPlatformIdentity *)0x0) {
         pbVar4 = DWLobbyService::getCrossPlatformIdentity
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdCrossPlatformIdentity::getCrossPlatformUsernames
-                          (pbVar4,(bdGetCrossPlatformUsernamesRequest *)&local_res8,param_2);
+        other = bdCrossPlatformIdentity::getCrossPlatformUsernames
+                          (pbVar4,(bdGetCrossPlatformUsernamesRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -18553,7 +18681,7 @@ DWCrossPlatformIdentity::getCrossPlatformUsernames
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -18563,7 +18691,7 @@ DWCrossPlatformIdentity::getCrossPlatformUsernames
 
 bool __thiscall
 DWCrossPlatformIdentity::registerPushMessageHandler
-          (DWCrossPlatformIdentity *this,bdCrossPlatformIdentityPushMessageHandler *param_1)
+          (DWCrossPlatformIdentity *this,bdCrossPlatformIdentityPushMessageHandler *handler)
 
 {
   bool bVar1;
@@ -18577,7 +18705,7 @@ DWCrossPlatformIdentity::registerPushMessageHandler
       if (pbVar2 != (bdCrossPlatformIdentity *)0x0) {
         pbVar2 = DWLobbyService::getCrossPlatformIdentity
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar1 = bdCrossPlatformIdentity::registerPushMessageHandler(pbVar2,param_1);
+        bVar1 = bdCrossPlatformIdentity::registerPushMessageHandler(pbVar2,handler);
         return bVar1;
       }
     }
@@ -18592,7 +18720,7 @@ DWCrossPlatformIdentity::registerPushMessageHandler
 
 bool __thiscall
 DWCrossPlatformIdentity::unregisterPushMessageHandler
-          (DWCrossPlatformIdentity *this,bdCrossPlatformIdentityPushMessageHandler *param_1)
+          (DWCrossPlatformIdentity *this,bdCrossPlatformIdentityPushMessageHandler *handler)
 
 {
   bool bVar1;
@@ -18606,7 +18734,7 @@ DWCrossPlatformIdentity::unregisterPushMessageHandler
       if (pbVar2 != (bdCrossPlatformIdentity *)0x0) {
         pbVar2 = DWLobbyService::getCrossPlatformIdentity
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar1 = bdCrossPlatformIdentity::unregisterPushMessageHandler(pbVar2,param_1);
+        bVar1 = bdCrossPlatformIdentity::unregisterPushMessageHandler(pbVar2,handler);
         return bVar1;
       }
     }
@@ -18653,10 +18781,10 @@ bdABTesting * __thiscall DWLobbyService::getABTesting(DWLobbyService *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWABTesting::init(DWABTesting *this,DWWrappers *param_1)
+bool __thiscall DWABTesting::init(DWABTesting *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -18666,21 +18794,21 @@ bool __thiscall DWABTesting::init(DWABTesting *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWABTesting::enroll(DWABTesting *this,bdABTestingEnrollRequest *param_1,
-                   bdABTestingEnrollResponse *param_2)
+DWABTesting::enroll(DWABTesting *this,bdABTestingEnrollRequest *request,
+                   bdABTestingEnrollResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdABTesting *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdABTestingEnrollRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getABTesting
@@ -18688,9 +18816,9 @@ DWABTesting::enroll(DWABTesting *this,bdABTestingEnrollRequest *param_1,
       if (pbVar4 != (bdABTesting *)0x0) {
         pbVar4 = DWLobbyService::getABTesting
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdABTesting::enroll(pbVar4,(bdABTestingEnrollRequest *)&local_res8,param_2);
+        other = bdABTesting::enroll(pbVar4,(bdABTestingEnrollRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -18704,7 +18832,7 @@ DWABTesting::enroll(DWABTesting *this,bdABTestingEnrollRequest *param_1,
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -18746,10 +18874,10 @@ bdLootGeneration * __thiscall DWLobbyService::getLootGen(DWLobbyService *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWLootGen::init(DWLootGen *this,DWWrappers *param_1)
+bool __thiscall DWLootGen::init(DWLootGen *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -18760,21 +18888,21 @@ bool __thiscall DWLootGen::init(DWLootGen *this,DWWrappers *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWLootGen::openLootDrop
-          (DWLootGen *this,bdLootGenerationOpenLootDropRequest *param_1,
-          bdLootGenerationOpenLootDropResponse *param_2)
+          (DWLootGen *this,bdLootGenerationOpenLootDropRequest *request,
+          bdLootGenerationOpenLootDropResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdLootGeneration *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdLootGenerationOpenLootDropRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getLootGen
@@ -18782,10 +18910,10 @@ DWLootGen::openLootDrop
       if (pbVar4 != (bdLootGeneration *)0x0) {
         pbVar4 = DWLobbyService::getLootGen
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdLootGeneration::openLootDrop
-                          (pbVar4,(bdLootGenerationOpenLootDropRequest *)&local_res8,param_2);
+        other = bdLootGeneration::openLootDrop
+                          (pbVar4,(bdLootGenerationOpenLootDropRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -18799,7 +18927,7 @@ DWLootGen::openLootDrop
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -18809,21 +18937,21 @@ DWLootGen::openLootDrop
 
 bdReference<bdRemoteTask> __thiscall
 DWLootGen::getPlayerState
-          (DWLootGen *this,bdLootGenerationGetPlayerStateRequest *param_1,
-          bdLootGenerationGetPlayerStateResponse *param_2)
+          (DWLootGen *this,bdLootGenerationGetPlayerStateRequest *request,
+          bdLootGenerationGetPlayerStateResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdLootGeneration *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdLootGenerationGetPlayerStateRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getLootGen
@@ -18831,10 +18959,10 @@ DWLootGen::getPlayerState
       if (pbVar4 != (bdLootGeneration *)0x0) {
         pbVar4 = DWLobbyService::getLootGen
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdLootGeneration::getPlayerState
-                          (pbVar4,(bdLootGenerationGetPlayerStateRequest *)&local_res8,param_2);
+        other = bdLootGeneration::getPlayerState
+                          (pbVar4,(bdLootGenerationGetPlayerStateRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -18848,7 +18976,7 @@ DWLootGen::getPlayerState
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -18890,10 +19018,10 @@ bdMW4Service * __thiscall DWLobbyService::getClans(DWLobbyService *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWClans::init(DWClans *this,DWWrappers *param_1)
+bool __thiscall DWClans::init(DWClans *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -18905,15 +19033,15 @@ bool __thiscall DWClans::init(DWClans *this,DWWrappers *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWClans::createClan(DWClans *this,char *param_1,char *param_2,bdUserAccountID *param_3,
-                   bdClansGroupInfo *param_4)
+DWClans::createClan(DWClans *this,char *name,char *clanTag,bdUserAccountID *owner,
+                   bdClansGroupInfo *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined1 auStackY_378 [32];
   undefined8 *local_330;
   undefined8 local_328;
@@ -18929,30 +19057,30 @@ DWClans::createClan(DWClans *this,char *param_1,char *param_2,bdUserAccountID *p
   
   local_328 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_378;
-  local_318 = param_4;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_320 = param_1;
+  local_318 = response;
+  name[0] = '\0';
+  name[1] = '\0';
+  name[2] = '\0';
+  name[3] = '\0';
+  name[4] = '\0';
+  name[5] = '\0';
+  name[6] = '\0';
+  name[7] = '\0';
+  local_320 = name;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdMW4Service *)0x0) {
         bdClansCreateGroupRequest::bdClansCreateGroupRequest
-                  ((bdClansCreateGroupRequest *)local_308,1,param_2,(char *)param_3,0,0,3);
+                  ((bdClansCreateGroupRequest *)local_308,1,clanTag,(char *)owner,0,0,3);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMW4Service::createGroup
+        other = bdMW4Service::createGroup
                           (pbVar4,(bdClansCreateGroupRequest *)&local_330,
                            (bdClansGroupInfo *)local_308);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)name,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_330 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_330 + 1);
@@ -18975,9 +19103,9 @@ DWClans::createClan(DWClans *this,char *param_1,char *param_2,bdUserAccountID *p
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((param_4->m_name).m_buffer + 8));
-  bdReferencable::~bdReferencable((bdReferencable *)((param_4->m_name).m_buffer + 8));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((response->m_name).m_buffer + 8));
+  bdReferencable::~bdReferencable((bdReferencable *)((response->m_name).m_buffer + 8));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)name;
 }
 
 
@@ -18988,16 +19116,16 @@ DWClans::createClan(DWClans *this,char *param_1,char *param_2,bdUserAccountID *p
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWClans::updateClan(DWClans *this,ulong64 param_1,char *param_2,char *param_3,
-                   bdUserAccountID *param_4,bdClansGroupInfo *param_5)
+DWClans::updateClan(DWClans *this,ulong64 id,char *name,char *clanTag,bdUserAccountID *owner,
+                   bdClansGroupInfo *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdUserAccountID *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdUserAccountID *owner_00;
+  bdReference<bdRemoteTask> other;
   undefined1 auStackY_3b8 [32];
   undefined8 *local_380;
   undefined8 local_378;
@@ -19014,28 +19142,28 @@ DWClans::updateClan(DWClans *this,ulong64 param_1,char *param_2,char *param_3,
   
   local_378 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_3b8;
-  local_320 = param_5;
-  *(undefined8 *)param_1 = 0;
-  local_370 = param_1;
+  local_320 = response;
+  *(undefined8 *)id = 0;
+  local_370 = id;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdMW4Service *)0x0) {
         bdClansUpdateGroupRequest::bdClansUpdateGroupRequest
-                  ((bdClansUpdateGroupRequest *)local_318,1,(ulong64)param_2,0,0);
-        bdClansGroupInfo::setName((bdClansGroupInfo *)local_318,param_3);
-        bdClansGroupInfo::setUniqueTag((bdClansGroupInfo *)local_318,(char *)param_4);
-        pbVar5 = bdUserAccountID::bdUserAccountID(&local_368,(bdUserAccountID *)param_5);
-        bdClansGroupInfo::setOwner((bdClansGroupInfo *)local_318,pbVar5);
+                  ((bdClansUpdateGroupRequest *)local_318,1,(ulong64)name,0,0);
+        bdClansGroupInfo::setName((bdClansGroupInfo *)local_318,clanTag);
+        bdClansGroupInfo::setUniqueTag((bdClansGroupInfo *)local_318,(char *)owner);
+        owner_00 = bdUserAccountID::bdUserAccountID(&local_368,(bdUserAccountID *)response);
+        bdClansGroupInfo::setOwner((bdClansGroupInfo *)local_318,owner_00);
         bdClansGroupInfo::setPrivacyLevel((bdClansGroupInfo *)local_318,3);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar6 = bdMW4Service::updateGroup
+        other = bdMW4Service::updateGroup
                           (pbVar4,(bdClansUpdateGroupRequest *)&local_380,
                            (bdClansGroupInfo *)local_318);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                  ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_380 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_380 + 1);
@@ -19058,9 +19186,9 @@ DWClans::updateClan(DWClans *this,ulong64 param_1,char *param_2,char *param_3,
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((param_5->m_name).m_buffer + 8));
-  bdReferencable::~bdReferencable((bdReferencable *)((param_5->m_name).m_buffer + 8));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((response->m_name).m_buffer + 8));
+  bdReferencable::~bdReferencable((bdReferencable *)((response->m_name).m_buffer + 8));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -19072,19 +19200,19 @@ DWClans::updateClan(DWClans *this,ulong64 param_1,char *param_2,char *param_3,
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::updateMemberRole
-          (DWClans *this,ulong64 param_1,bdUserAccountID *param_2,ushort param_3,
-          bdClansAddOrUpdateGroupMemberResponse *param_4)
+          (DWClans *this,ulong64 id,bdUserAccountID *member,ushort role,
+          bdClansAddOrUpdateGroupMemberResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdClansGroupIdentifier *pbVar5;
-  bdUserAccountID *pbVar6;
-  bdReference<bdRemoteTask> bVar7;
+  bdClansGroupIdentifier *group;
+  bdUserAccountID *user;
+  bdReference<bdRemoteTask> other;
   undefined6 in_register_0000008a;
-  bdUserAccountID *pbVar8;
+  bdUserAccountID *other_00;
   undefined1 auStackY_5f8 [32];
   undefined8 *local_5c8;
   undefined4 local_5c0;
@@ -19099,34 +19227,34 @@ DWClans::updateMemberRole
   bdReferencable local_50;
   ulonglong local_38;
   
-  pbVar8 = (bdUserAccountID *)CONCAT62(in_register_0000008a,param_3);
+  other_00 = (bdUserAccountID *)CONCAT62(in_register_0000008a,role);
   local_5b8._0_8_ = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_5f8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)id = 0;
   local_5c0 = 1;
-  local_5b8._8_8_ = param_1;
-  local_520 = pbVar8;
+  local_5b8._8_8_ = id;
+  local_520 = other_00;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdMW4Service *)0x0) {
-        pbVar5 = bdClansGroupIdentifier::bdClansGroupIdentifier
-                           ((bdClansGroupIdentifier *)(local_5b8 + 0x10),1,(ulong64)param_2,0,0);
+        group = bdClansGroupIdentifier::bdClansGroupIdentifier
+                          ((bdClansGroupIdentifier *)(local_5b8 + 0x10),1,(ulong64)member,0,0);
         bdClansAddOrUpdateGroupMemberRequest::bdClansAddOrUpdateGroupMemberRequest
-                  ((bdClansAddOrUpdateGroupMemberRequest *)local_518,pbVar5);
-        pbVar6 = bdUserAccountID::bdUserAccountID(&local_568,pbVar8);
+                  ((bdClansAddOrUpdateGroupMemberRequest *)local_518,group);
+        user = bdUserAccountID::bdUserAccountID(&local_568,other_00);
         bdClansAddOrUpdateGroupMemberRequest::setUser
-                  ((bdClansAddOrUpdateGroupMemberRequest *)local_518,pbVar6);
+                  ((bdClansAddOrUpdateGroupMemberRequest *)local_518,user);
         bdClansAddOrUpdateGroupMemberRequest::setRole
-                  ((bdClansAddOrUpdateGroupMemberRequest *)local_518,(ushort)param_4);
+                  ((bdClansAddOrUpdateGroupMemberRequest *)local_518,(ushort)response);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar7 = bdMW4Service::addOrUpdateGroupMember
+        other = bdMW4Service::addOrUpdateGroupMember
                           (pbVar4,(bdClansAddOrUpdateGroupMemberRequest *)&local_5c8,
                            (bdClansAddOrUpdateGroupMemberResponse *)local_518);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+                  ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_5c8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_5c8 + 1);
@@ -19149,9 +19277,9 @@ DWClans::updateMemberRole
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar8->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar8->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&other_00->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&other_00->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -19163,17 +19291,17 @@ DWClans::updateMemberRole
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::acceptInvite
-          (DWClans *this,ulong64 param_1,bdUserAccountID *param_2,
-          bdClansAddOrUpdateGroupMemberResponse *param_3)
+          (DWClans *this,ulong64 id,bdUserAccountID *member,
+          bdClansAddOrUpdateGroupMemberResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdClansGroupIdentifier *pbVar5;
-  bdUserAccountID *pbVar6;
-  bdReference<bdRemoteTask> bVar7;
+  bdClansGroupIdentifier *group;
+  bdUserAccountID *user;
+  bdReference<bdRemoteTask> other;
   undefined1 auStackY_5f8 [32];
   undefined8 *local_5c8;
   undefined4 local_5c0;
@@ -19190,29 +19318,29 @@ DWClans::acceptInvite
   
   local_5b8._0_8_ = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_5f8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)id = 0;
   local_5c0 = 1;
-  local_5b8._8_8_ = param_1;
-  local_520 = param_3;
+  local_5b8._8_8_ = id;
+  local_520 = response;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdMW4Service *)0x0) {
-        pbVar5 = bdClansGroupIdentifier::bdClansGroupIdentifier
-                           ((bdClansGroupIdentifier *)(local_5b8 + 0x10),1,(ulong64)param_2,0,0);
+        group = bdClansGroupIdentifier::bdClansGroupIdentifier
+                          ((bdClansGroupIdentifier *)(local_5b8 + 0x10),1,(ulong64)member,0,0);
         bdClansAddOrUpdateGroupMemberRequest::bdClansAddOrUpdateGroupMemberRequest
-                  ((bdClansAddOrUpdateGroupMemberRequest *)local_518,pbVar5);
-        pbVar6 = bdUserAccountID::bdUserAccountID(&local_568,(bdUserAccountID *)param_3);
+                  ((bdClansAddOrUpdateGroupMemberRequest *)local_518,group);
+        user = bdUserAccountID::bdUserAccountID(&local_568,(bdUserAccountID *)response);
         bdClansAddOrUpdateGroupMemberRequest::setUser
-                  ((bdClansAddOrUpdateGroupMemberRequest *)local_518,pbVar6);
+                  ((bdClansAddOrUpdateGroupMemberRequest *)local_518,user);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar7 = bdMW4Service::addOrUpdateGroupMember
+        other = bdMW4Service::addOrUpdateGroupMember
                           (pbVar4,(bdClansAddOrUpdateGroupMemberRequest *)&local_5c8,
                            (bdClansAddOrUpdateGroupMemberResponse *)local_518);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+                  ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_5c8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_5c8 + 1);
@@ -19235,9 +19363,9 @@ DWClans::acceptInvite
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&(param_3->m_user).field_0x28);
-  bdReferencable::~bdReferencable((bdReferencable *)&(param_3->m_user).field_0x28);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&(response->m_user).field_0x28);
+  bdReferencable::~bdReferencable((bdReferencable *)&(response->m_user).field_0x28);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -19249,8 +19377,8 @@ DWClans::acceptInvite
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::inviteUsers
-          (DWClans *this,ulong64 param_1,bdUserAccountID *param_2,uint param_3,
-          bdClansProposeMembershipsResponse *param_4)
+          (DWClans *this,ulong64 id,bdUserAccountID *users,uint numUsers,
+          bdClansProposeMembershipsResponse *response)
 
 {
   int *piVar1;
@@ -19258,15 +19386,15 @@ DWClans::inviteUsers
   bdClansUserMembershipProposal *pbVar3;
   bool bVar4;
   bdMW4Service *pbVar5;
-  bdUserAccountID *pbVar6;
-  bdClansGroupIdentifier *pbVar7;
-  bdReference<bdRemoteTask> bVar8;
-  longlong lVar9;
-  longlong lVar10;
-  ulonglong uVar11;
+  bdUserAccountID *user;
+  bdClansGroupIdentifier *group;
+  bdReference<bdRemoteTask> other;
+  longlong lVar6;
+  longlong lVar7;
+  ulonglong uVar8;
   undefined4 in_register_0000008c;
-  bdUserAccountID *pbVar12;
-  longlong *plVar13;
+  bdUserAccountID *other_00;
+  longlong *plVar9;
   undefined1 auStackY_698 [32];
   undefined8 *local_668;
   bdArray<bdClansUserMembershipProposal> local_660;
@@ -19286,27 +19414,27 @@ DWClans::inviteUsers
   bdReferencable local_70;
   ulonglong local_58;
   
-  pbVar12 = (bdUserAccountID *)CONCAT44(in_register_0000008c,param_3);
+  other_00 = (bdUserAccountID *)CONCAT44(in_register_0000008c,numUsers);
   local_640 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_698;
-  lVar9 = 0;
-  *(undefined8 *)param_1 = 0;
+  lVar6 = 0;
+  *(undefined8 *)id = 0;
   local_650 = 1;
   if ((*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) &&
-     (local_638 = param_1, bVar4 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8), bVar4)) {
+     (local_638 = id, bVar4 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8), bVar4)) {
     pbVar5 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
     if (pbVar5 != (bdMW4Service *)0x0) {
       local_660.m_data = (bdClansUserMembershipProposal *)0x0;
-      local_660.m_capacity = (uint)param_4;
+      local_660.m_capacity = (uint)response;
       local_660.m_size = 0;
-      uVar11 = (ulonglong)param_4 & 0xffffffff;
-      if ((uint)param_4 != 0) {
-        local_660.m_data = bdMemory::allocate(((ulonglong)param_4 & 0xffffffff) * 0x4c8);
+      uVar8 = (ulonglong)response & 0xffffffff;
+      if ((uint)response != 0) {
+        local_660.m_data = bdMemory::allocate(((ulonglong)response & 0xffffffff) * 0x4c8);
         do {
           bdClansUserMembershipProposal::bdClansUserMembershipProposal
                     ((bdClansUserMembershipProposal *)local_528);
-          pbVar6 = bdUserAccountID::bdUserAccountID(&local_578,pbVar12);
-          bdClansUserMembershipProposal::setUser((bdClansUserMembershipProposal *)local_528,pbVar6);
+          user = bdUserAccountID::bdUserAccountID(&local_578,other_00);
+          bdClansUserMembershipProposal::setUser((bdClansUserMembershipProposal *)local_528,user);
           bdArray<bdClansUserMembershipProposal>::pushBack
                     (&local_660,(bdClansUserMembershipProposal *)local_528);
           bdStructBufferSerializable::~bdStructBufferSerializable
@@ -19316,19 +19444,19 @@ DWClans::inviteUsers
           bdStructBufferSerializable::~bdStructBufferSerializable
                     ((bdStructBufferSerializable *)(local_528 + 0x10));
           bdReferencable::~bdReferencable(&local_70);
-          pbVar12 = pbVar12 + 1;
-          uVar11 = uVar11 - 1;
-        } while (uVar11 != 0);
+          other_00 = other_00 + 1;
+          uVar8 = uVar8 - 1;
+        } while (uVar8 != 0);
       }
-      pbVar7 = bdClansGroupIdentifier::bdClansGroupIdentifier(&local_5b8,1,(ulong64)param_2,0,0);
+      group = bdClansGroupIdentifier::bdClansGroupIdentifier(&local_5b8,1,(ulong64)users,0,0);
       bdClansProposeMembershipsRequest::bdClansProposeMembershipsRequest
-                ((bdClansProposeMembershipsRequest *)local_628,pbVar7,&local_660);
+                ((bdClansProposeMembershipsRequest *)local_628,group,&local_660);
       pbVar5 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-      bVar8 = bdMW4Service::proposeMemberships
+      other = bdMW4Service::proposeMemberships
                         (pbVar5,(bdClansProposeMembershipsRequest *)&local_668,
                          (bdClansProposeMembershipsResponse *)local_628);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
+                ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_668 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_668 + 1);
@@ -19352,22 +19480,22 @@ DWClans::inviteUsers
       bdReferencable::~bdReferencable(&local_5c8);
       pbVar3 = local_660.m_data;
       if (local_660.m_size != 0) {
-        plVar13 = (longlong *)&(local_660.m_data)->field_0x8;
-        uVar11 = (ulonglong)local_660.m_size;
-        lVar10 = lVar9;
+        plVar9 = (longlong *)&(local_660.m_data)->field_0x8;
+        uVar8 = (ulonglong)local_660.m_size;
+        lVar7 = lVar6;
         do {
-          (*(code *)**(undefined8 **)(&pbVar3->field_0x8 + *(int *)(*plVar13 + 4) + lVar9))
-                    (&pbVar3->field_0x8 + *(int *)(*plVar13 + 4) + lVar10,0);
-          lVar10 = lVar10 + 0x4c8;
-          lVar9 = lVar9 + 0x4c8;
-          plVar13 = plVar13 + 0x99;
-          uVar11 = uVar11 - 1;
-        } while (uVar11 != 0);
+          (*(code *)**(undefined8 **)(&pbVar3->field_0x8 + *(int *)(*plVar9 + 4) + lVar6))
+                    (&pbVar3->field_0x8 + *(int *)(*plVar9 + 4) + lVar7,0);
+          lVar7 = lVar7 + 0x4c8;
+          lVar6 = lVar6 + 0x4c8;
+          plVar9 = plVar9 + 0x99;
+          uVar8 = uVar8 - 1;
+        } while (uVar8 != 0);
       }
       bdMemory::deallocate(local_660.m_data);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -19379,8 +19507,7 @@ DWClans::inviteUsers
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::cancelInvite
-          (DWClans *this,ulong64 param_1,bdUserAccountID *param_2,
-          bdClansRemoveProposalsResponse *param_3)
+          (DWClans *this,ulong64 id,bdUserAccountID *user,bdClansRemoveProposalsResponse *response)
 
 {
   int *piVar1;
@@ -19388,13 +19515,13 @@ DWClans::cancelInvite
   undefined8 uVar3;
   bool bVar4;
   bdMW4Service *pbVar5;
-  bdUserAccountID *pbVar6;
-  bdClansGroupIdentifier *pbVar7;
-  bdReference<bdRemoteTask> bVar8;
-  longlong lVar9;
-  longlong *plVar10;
-  longlong lVar11;
-  ulonglong uVar12;
+  bdUserAccountID *targetUser;
+  bdClansGroupIdentifier *group;
+  bdReference<bdRemoteTask> other;
+  longlong lVar6;
+  longlong *plVar7;
+  longlong lVar8;
+  ulonglong uVar9;
   undefined1 auStackY_288 [32];
   undefined8 *local_258;
   undefined1 local_250 [12];
@@ -19418,11 +19545,11 @@ DWClans::cancelInvite
   
   local_208 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_288;
-  lVar9 = 0;
-  *(undefined8 *)param_1 = 0;
+  lVar6 = 0;
+  *(undefined8 *)id = 0;
   local_240 = 1;
-  local_200 = param_1;
-  local_170 = param_3;
+  local_200 = id;
+  local_170 = response;
   if (((*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) &&
       (bVar4 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8), bVar4)) &&
      (pbVar5 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410)),
@@ -19432,12 +19559,11 @@ DWClans::cancelInvite
     local_250._0_8_ = bdMemory::allocate(0x110);
     bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal
               ((bdClansRemovedMembershipProposal *)local_168);
-    pbVar6 = bdUserAccountID::bdUserAccountID(&local_1b8,(bdUserAccountID *)param_3);
+    targetUser = bdUserAccountID::bdUserAccountID(&local_1b8,(bdUserAccountID *)response);
     bdClansRemovedMembershipProposal::setTargetUser
-              ((bdClansRemovedMembershipProposal *)local_168,pbVar6);
-    pbVar7 = bdClansGroupIdentifier::bdClansGroupIdentifier(&local_1f8,1,(ulong64)param_2,0,0);
-    bdClansRemovedMembershipProposal::setGroup((bdClansRemovedMembershipProposal *)local_168,pbVar7)
-    ;
+              ((bdClansRemovedMembershipProposal *)local_168,targetUser);
+    group = bdClansGroupIdentifier::bdClansGroupIdentifier(&local_1f8,1,(ulong64)user,0,0);
+    bdClansRemovedMembershipProposal::setGroup((bdClansRemovedMembershipProposal *)local_168,group);
     bdArray<bdClansRemovedMembershipProposal>::pushBack
               ((bdArray<bdClansRemovedMembershipProposal> *)local_250,
                (bdClansRemovedMembershipProposal *)local_168);
@@ -19445,11 +19571,11 @@ DWClans::cancelInvite
               ((bdClansRemoveProposalsRequest *)local_238,
                (bdArray<bdClansRemovedMembershipProposal> *)local_250);
     pbVar5 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-    bVar8 = bdMW4Service::removeProposals
+    other = bdMW4Service::removeProposals
                       (pbVar5,(bdClansRemoveProposalsRequest *)&local_258,
                        (bdClansRemoveProposalsResponse *)local_238);
     bdReference<bdRemoteTask>::operator=
-              ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
+              ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_258 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_258 + 1);
@@ -19481,23 +19607,23 @@ DWClans::cancelInvite
     bdReferencable::~bdReferencable(&local_68);
     uVar3 = local_250._0_8_;
     if (uStack_244 != 0) {
-      plVar10 = (longlong *)(local_250._0_8_ + 8);
-      uVar12 = (ulonglong)uStack_244;
-      lVar11 = lVar9;
+      plVar7 = (longlong *)(local_250._0_8_ + 8);
+      uVar9 = (ulonglong)uStack_244;
+      lVar8 = lVar6;
       do {
-        (*(code *)**(undefined8 **)((undefined1 *)(uVar3 + 8) + *(int *)(*plVar10 + 4) + lVar9))
-                  ((undefined1 *)(uVar3 + 8) + *(int *)(*plVar10 + 4) + lVar11,0);
-        lVar11 = lVar11 + 0x110;
-        lVar9 = lVar9 + 0x110;
-        plVar10 = plVar10 + 0x22;
-        uVar12 = uVar12 - 1;
-      } while (uVar12 != 0);
+        (*(code *)**(undefined8 **)((undefined1 *)(uVar3 + 8) + *(int *)(*plVar7 + 4) + lVar6))
+                  ((undefined1 *)(uVar3 + 8) + *(int *)(*plVar7 + 4) + lVar8,0);
+        lVar8 = lVar8 + 0x110;
+        lVar6 = lVar6 + 0x110;
+        plVar7 = plVar7 + 0x22;
+        uVar9 = uVar9 - 1;
+      } while (uVar9 != 0);
     }
     bdMemory::deallocate((void *)local_250._0_8_);
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_3->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&response->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&response->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -19509,17 +19635,17 @@ DWClans::cancelInvite
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::removeClanMember
-          (DWClans *this,ulong64 param_1,bdUserAccountID *param_2,
-          bdClansRemoveGroupMemberResponse *param_3)
+          (DWClans *this,ulong64 id,bdUserAccountID *member,
+          bdClansRemoveGroupMemberResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdClansGroupIdentifier *pbVar5;
-  bdUserAccountID *pbVar6;
-  bdReference<bdRemoteTask> bVar7;
+  bdClansGroupIdentifier *group;
+  bdUserAccountID *user;
+  bdReference<bdRemoteTask> other;
   undefined1 auStackY_248 [32];
   undefined8 *local_218;
   undefined4 local_210;
@@ -19537,29 +19663,28 @@ DWClans::removeClanMember
   
   local_208._0_8_ = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)id = 0;
   local_210 = 1;
-  local_208._8_8_ = param_1;
-  local_170 = param_3;
+  local_208._8_8_ = id;
+  local_170 = response;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdMW4Service *)0x0) {
-        pbVar5 = bdClansGroupIdentifier::bdClansGroupIdentifier
-                           ((bdClansGroupIdentifier *)(local_208 + 0x10),1,(ulong64)param_2,0,0);
+        group = bdClansGroupIdentifier::bdClansGroupIdentifier
+                          ((bdClansGroupIdentifier *)(local_208 + 0x10),1,(ulong64)member,0,0);
         bdClansRemoveGroupMemberRequest::bdClansRemoveGroupMemberRequest
-                  ((bdClansRemoveGroupMemberRequest *)local_168,pbVar5);
-        pbVar6 = bdUserAccountID::bdUserAccountID(&local_1b8,(bdUserAccountID *)param_3);
-        bdClansRemoveGroupMemberRequest::setUser
-                  ((bdClansRemoveGroupMemberRequest *)local_168,pbVar6);
+                  ((bdClansRemoveGroupMemberRequest *)local_168,group);
+        user = bdUserAccountID::bdUserAccountID(&local_1b8,(bdUserAccountID *)response);
+        bdClansRemoveGroupMemberRequest::setUser((bdClansRemoveGroupMemberRequest *)local_168,user);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar7 = bdMW4Service::removeGroupMember
+        other = bdMW4Service::removeGroupMember
                           (pbVar4,(bdClansRemoveGroupMemberRequest *)&local_218,
                            (bdClansRemoveGroupMemberResponse *)local_168);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+                  ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_218 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_218 + 1);
@@ -19586,9 +19711,9 @@ DWClans::removeClanMember
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_3[1].field_0x18);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_3[1].field_0x18);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&response[1].field_0x18);
+  bdReferencable::~bdReferencable((bdReferencable *)&response[1].field_0x18);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -19600,16 +19725,16 @@ DWClans::removeClanMember
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::getOutgoingClanInvites
-          (DWClans *this,ulong64 param_1,ushort param_2,char *param_3,
-          bdClansGetMembershipProposalsByGroupResponse *param_4)
+          (DWClans *this,ulong64 id,ushort limit,char *pageToken,
+          bdClansGetMembershipProposalsByGroupResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdClansGroupIdentifier *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdClansGroupIdentifier *group;
+  bdReference<bdRemoteTask> other;
   undefined6 in_register_00000082;
   undefined1 auStackY_1c8 [32];
   undefined8 *local_190;
@@ -19625,25 +19750,25 @@ DWClans::getOutgoingClanInvites
   
   local_188 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)id = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_180 = param_1;
+    local_180 = id;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdMW4Service *)0x0) {
-        pbVar5 = bdClansGroupIdentifier::bdClansGroupIdentifier
-                           (&local_178,1,CONCAT62(in_register_00000082,param_2),0,0);
+        group = bdClansGroupIdentifier::bdClansGroupIdentifier
+                          (&local_178,1,CONCAT62(in_register_00000082,limit),0,0);
         bdClansGetMembershipProposalsByGroupRequest::bdClansGetMembershipProposalsByGroupRequest
-                  ((bdClansGetMembershipProposalsByGroupRequest *)local_138,pbVar5,(ushort)param_3,
-                   (char *)param_4);
+                  ((bdClansGetMembershipProposalsByGroupRequest *)local_138,group,(ushort)pageToken,
+                   (char *)response);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar6 = bdMW4Service::getMembershipProposalsByGroup
+        other = bdMW4Service::getMembershipProposalsByGroup
                           (pbVar4,(bdClansGetMembershipProposalsByGroupRequest *)&local_190,
                            (bdClansGetMembershipProposalsByGroupResponse *)local_138);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                  ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_190 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_190 + 1);
@@ -19663,7 +19788,7 @@ DWClans::getOutgoingClanInvites
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -19675,16 +19800,16 @@ DWClans::getOutgoingClanInvites
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::getIncomingClanInvites
-          (DWClans *this,bdUserAccountID *param_1,
-          bdClansGetMembershipProposalsByUserResponse *param_2)
+          (DWClans *this,bdUserAccountID *userId,
+          bdClansGetMembershipProposalsByUserResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdUserAccountID *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdUserAccountID *targetUser;
+  bdReference<bdRemoteTask> other;
   undefined1 auStack_238 [32];
   undefined4 local_218;
   undefined8 *local_210;
@@ -19702,10 +19827,10 @@ DWClans::getIncomingClanInvites
   
   local_208 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_238;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userId = 0;
   local_218 = 1;
-  local_200 = param_1;
-  local_1b0 = param_2;
+  local_200 = userId;
+  local_1b0 = response;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
@@ -19713,16 +19838,16 @@ DWClans::getIncomingClanInvites
       if (pbVar4 != (bdMW4Service *)0x0) {
         bdClansGetMembershipProposalsByUserRequest::bdClansGetMembershipProposalsByUserRequest
                   ((bdClansGetMembershipProposalsByUserRequest *)local_1a8);
-        pbVar5 = bdUserAccountID::bdUserAccountID(&local_1f8,(bdUserAccountID *)param_2);
+        targetUser = bdUserAccountID::bdUserAccountID(&local_1f8,(bdUserAccountID *)response);
         bdClansGetMembershipProposalsByUserRequest::setTargetUser
-                  ((bdClansGetMembershipProposalsByUserRequest *)local_1a8,pbVar5);
+                  ((bdClansGetMembershipProposalsByUserRequest *)local_1a8,targetUser);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar6 = bdMW4Service::getMembershipProposalsByUser
+        other = bdMW4Service::getMembershipProposalsByUser
                           (pbVar4,(bdClansGetMembershipProposalsByUserRequest *)&local_210,
                            (bdClansGetMembershipProposalsByUserResponse *)local_1a8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                  ((bdReference<bdRemoteTask> *)userId,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_210 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_210 + 1);
@@ -19749,10 +19874,10 @@ DWClans::getIncomingClanInvites
       }
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((param_2->m_nextPageToken).m_buffer + 0x18))
-  ;
-  bdReferencable::~bdReferencable((bdReferencable *)((param_2->m_nextPageToken).m_buffer + 0x18));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID
+            ((bdUserAccountID *)((response->m_nextPageToken).m_buffer + 0x18));
+  bdReferencable::~bdReferencable((bdReferencable *)((response->m_nextPageToken).m_buffer + 0x18));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userId;
 }
 
 
@@ -19762,7 +19887,7 @@ DWClans::getIncomingClanInvites
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::getClanInfos
-          (DWClans *this,ulong64 *param_1,uint param_2,bdClansGetGroupInfosResponse *param_3)
+          (DWClans *this,ulong64 *ids,uint numIdentifiers,bdClansGetGroupInfosResponse *response)
 
 {
   undefined1 *puVar1;
@@ -19771,18 +19896,18 @@ DWClans::getClanInfos
   bool bVar4;
   uint uVar5;
   bdMW4Service *pbVar6;
+  bdClansGroupIdentifier *src;
   bdClansGroupIdentifier *pbVar7;
+  bdReference<bdRemoteTask> other;
   bdClansGroupIdentifier *pbVar8;
-  bdReference<bdRemoteTask> bVar9;
+  uint uVar9;
   bdClansGroupIdentifier *pbVar10;
-  uint uVar11;
-  bdClansGroupIdentifier *pbVar12;
   undefined4 in_register_00000084;
+  bdClansGroupIdentifier *pbVar11;
+  bdClansGroupIdentifier *pbVar12;
   bdClansGroupIdentifier *pbVar13;
-  bdClansGroupIdentifier *pbVar14;
-  bdClansGroupIdentifier *pbVar15;
-  uint uVar16;
-  ulonglong uVar17;
+  uint uVar14;
+  ulonglong uVar15;
   DWClans *local_res8;
   bdRemoteTask *local_res10;
   bdClansGroupIdentifier *local_res18;
@@ -19798,114 +19923,114 @@ DWClans::getClanInfos
   bdReferencable local_58;
   undefined8 local_48;
   
-  pbVar8 = (bdClansGroupIdentifier *)CONCAT44(in_register_00000084,param_2);
+  pbVar7 = (bdClansGroupIdentifier *)CONCAT44(in_register_00000084,numIdentifiers);
   local_48 = 0xfffffffffffffffe;
-  uVar17 = (ulonglong)param_3 & 0xffffffff;
-  pbVar10 = (bdClansGroupIdentifier *)0x0;
-  *param_1 = 0;
+  uVar15 = (ulonglong)response & 0xffffffff;
+  pbVar8 = (bdClansGroupIdentifier *)0x0;
+  *ids = 0;
   if ((*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) &&
-     (local_res8 = this, local_res10 = (bdRemoteTask *)param_1, local_res18 = pbVar8,
+     (local_res8 = this, local_res10 = (bdRemoteTask *)ids, local_res18 = pbVar7,
      bVar4 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8), bVar4)) {
     pbVar6 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
     if (pbVar6 != (bdMW4Service *)0x0) {
       local_f0.m_data = (bdClansGroupIdentifier *)0x0;
-      local_f0.m_capacity = (uint)param_3;
+      local_f0.m_capacity = (uint)response;
       local_f0.m_size = 0;
-      pbVar7 = pbVar10;
-      pbVar15 = pbVar10;
-      local_e0 = uVar17;
+      src = pbVar8;
+      pbVar13 = pbVar8;
+      local_e0 = uVar15;
       if (local_f0.m_capacity != 0) {
-        local_e0 = (ulonglong)param_3 & 0xffffffff;
-        pbVar7 = bdMemory::allocate(local_e0 << 6);
-        local_f0.m_data = pbVar7;
+        local_e0 = (ulonglong)response & 0xffffffff;
+        src = bdMemory::allocate(local_e0 << 6);
+        local_f0.m_data = src;
         do {
           bdClansGroupIdentifier::bdClansGroupIdentifier
-                    ((bdClansGroupIdentifier *)local_88,1,*(ulong64 *)pbVar8,0,0);
-          uVar16 = (uint)uVar17;
-          uVar11 = (uint)pbVar15;
-          if (uVar11 == uVar16) {
-            uVar5 = uVar16;
-            if (uVar16 == 0) {
+                    ((bdClansGroupIdentifier *)local_88,1,*(ulong64 *)pbVar7,0,0);
+          uVar14 = (uint)uVar15;
+          uVar9 = (uint)pbVar13;
+          if (uVar9 == uVar14) {
+            uVar5 = uVar14;
+            if (uVar14 == 0) {
               uVar5 = 1;
             }
-            uVar16 = uVar16 + uVar5;
-            uVar17 = (ulonglong)uVar16;
+            uVar14 = uVar14 + uVar5;
+            uVar15 = (ulonglong)uVar14;
             local_d8 = (bdClansGroupIdentifier *)0x0;
-            if (uVar16 != 0) {
-              local_d8 = bdMemory::allocate((ulonglong)uVar16 << 6);
-              bdArray<bdClansGroupIdentifier>::copyConstructArrayArray
-                        (&local_f0,local_d8,pbVar7,uVar11);
+            if (uVar14 != 0) {
+              local_d8 = bdMemory::allocate((ulonglong)uVar14 << 6);
+              bdArray<bdClansGroupIdentifier>::copyConstructArrayArray(&local_f0,local_d8,src,uVar9)
+              ;
             }
-            pbVar12 = pbVar10;
-            pbVar13 = pbVar10;
-            pbVar14 = pbVar15;
-            if (uVar11 != 0) {
+            pbVar10 = pbVar8;
+            pbVar11 = pbVar8;
+            pbVar12 = pbVar13;
+            if (uVar9 != 0) {
               do {
-                iVar2 = *(int *)(*(longlong *)(&pbVar7->field_0x8 + (longlong)pbVar12) + 4);
+                iVar2 = *(int *)(*(longlong *)(&src->field_0x8 + (longlong)pbVar10) + 4);
                 (*(code *)**(undefined8 **)
-                            (&pbVar7->field_0x0 + (longlong)(&pbVar12->field_0x8 + iVar2)))
-                          (&pbVar7->field_0x0 + (longlong)(&pbVar13->field_0x8 + iVar2),0);
-                pbVar3 = pbVar14 + -1;
-                pbVar12 = pbVar12 + 1;
-                pbVar8 = local_res18;
-                pbVar13 = pbVar13 + 1;
-                pbVar14 = (bdClansGroupIdentifier *)&pbVar3->field_0x3f;
+                            (&src->field_0x0 + (longlong)(&pbVar10->field_0x8 + iVar2)))
+                          (&src->field_0x0 + (longlong)(&pbVar11->field_0x8 + iVar2),0);
+                pbVar3 = pbVar12 + -1;
+                pbVar10 = pbVar10 + 1;
+                pbVar7 = local_res18;
+                pbVar11 = pbVar11 + 1;
+                pbVar12 = (bdClansGroupIdentifier *)&pbVar3->field_0x3f;
               } while (&pbVar3->field_0x3f != (undefined1 *)0x0);
             }
-            bdMemory::deallocate(pbVar7);
+            bdMemory::deallocate(src);
             local_f0.m_data = local_d8;
-            pbVar7 = local_d8;
-            local_f0.m_capacity = uVar16;
+            src = local_d8;
+            local_f0.m_capacity = uVar14;
           }
-          pbVar15 = pbVar7 + (longlong)pbVar15;
-          local_d8 = pbVar15;
-          local_d0.m_data = pbVar15;
-          if (pbVar15 != (bdClansGroupIdentifier *)0x0) {
-            *(undefined1 **)&pbVar15->field_0x8 = &bdClansGroupIdentifier::_vbtable_;
+          pbVar13 = src + (longlong)pbVar13;
+          local_d8 = pbVar13;
+          local_d0.m_data = pbVar13;
+          if (pbVar13 != (bdClansGroupIdentifier *)0x0) {
+            *(undefined1 **)&pbVar13->field_0x8 = &bdClansGroupIdentifier::_vbtable_;
             bdReferencable::bdReferencable
-                      ((bdReferencable *)&pbVar15->field_0x30,
+                      ((bdReferencable *)&pbVar13->field_0x30,
                        (bdReferencable *)(local_88 + (longlong)*(int *)(local_88._8_8_ + 4) + 8));
             bdStructBufferSerializable::bdStructBufferSerializable
-                      ((bdStructBufferSerializable *)pbVar15,(bdStructBufferSerializable *)local_88)
+                      ((bdStructBufferSerializable *)pbVar13,(bdStructBufferSerializable *)local_88)
             ;
-            *(undefined ***)pbVar15 =
+            *(undefined ***)pbVar13 =
                  &bdClansGroupIdentifier::_vftable__for__bdStructBufferSerializable__;
-            *(undefined ***)(&pbVar15->field_0x8 + *(int *)(*(longlong *)&pbVar15->field_0x8 + 4)) =
+            *(undefined ***)(&pbVar13->field_0x8 + *(int *)(*(longlong *)&pbVar13->field_0x8 + 4)) =
                  &bdClansGroupIdentifier::_vftable__for__bdReferencable__;
-            pbVar15->m_kind = local_78._0_2_;
-            pbVar15->m_id = local_78._8_8_;
-            pbVar15->m_rootKind = local_78._16_2_;
-            pbVar15->m_rootID = local_78._24_8_;
+            pbVar13->m_kind = local_78._0_2_;
+            pbVar13->m_id = local_78._8_8_;
+            pbVar13->m_rootKind = local_78._16_2_;
+            pbVar13->m_rootID = local_78._24_8_;
           }
-          local_f0.m_size = uVar11 + 1;
-          pbVar15 = (bdClansGroupIdentifier *)(ulonglong)local_f0.m_size;
+          local_f0.m_size = uVar9 + 1;
+          pbVar13 = (bdClansGroupIdentifier *)(ulonglong)local_f0.m_size;
           bdStructBufferSerializable::~bdStructBufferSerializable(&local_78);
           bdReferencable::~bdReferencable(&local_58);
-          pbVar8 = (bdClansGroupIdentifier *)&pbVar8->field_0x8;
+          pbVar7 = (bdClansGroupIdentifier *)&pbVar7->field_0x8;
           local_e0 = local_e0 - 1;
-          local_res18 = pbVar8;
+          local_res18 = pbVar7;
         } while (local_e0 != 0);
-        param_1 = (ulong64 *)local_res10;
+        ids = (ulong64 *)local_res10;
         local_e0 = 0;
       }
-      local_d0.m_capacity = (uint)uVar17;
-      uVar11 = (uint)pbVar15;
-      pbVar8 = pbVar10;
-      local_d0.m_size = uVar11;
+      local_d0.m_capacity = (uint)uVar15;
+      uVar9 = (uint)pbVar13;
+      pbVar7 = pbVar8;
+      local_d0.m_size = uVar9;
       if (local_d0.m_capacity != 0) {
-        pbVar8 = bdMemory::allocate(uVar17 << 6);
-        bdArray<bdClansGroupIdentifier>::copyConstructArrayArray(&local_d0,pbVar8,pbVar7,uVar11);
+        pbVar7 = bdMemory::allocate(uVar15 << 6);
+        bdArray<bdClansGroupIdentifier>::copyConstructArrayArray(&local_d0,pbVar7,src,uVar9);
       }
-      local_d0.m_data = pbVar8;
+      local_d0.m_data = pbVar7;
       bdClansGetGroupInfosRequest::bdClansGetGroupInfosRequest
                 ((bdClansGetGroupInfosRequest *)local_c0,&local_d0);
       pbVar6 = DWLobbyService::getClans
                          ((DWLobbyService *)(*(longlong *)&local_res8->field_0x8 + 0x4410));
-      bVar9 = bdMW4Service::getGroupInfos
+      other = bdMW4Service::getGroupInfos
                         (pbVar6,(bdClansGetGroupInfosRequest *)&local_res8,
                          (bdClansGetGroupInfosResponse *)local_c0);
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar9.m_ptr);
+                ((bdReference<bdRemoteTask> *)ids,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (DWClans *)0x0) {
         LOCK();
         puVar1 = &local_res8->field_0x8;
@@ -19915,8 +20040,8 @@ DWClans::getClanInfos
         if ((iVar2 == 1) && (local_res8 != (DWClans *)0x0)) {
           (*(code *)**(undefined8 **)local_res8)(local_res8,1);
         }
-        pbVar15 = (bdClansGroupIdentifier *)(ulonglong)local_f0.m_size;
-        pbVar7 = local_f0.m_data;
+        pbVar13 = (bdClansGroupIdentifier *)(ulonglong)local_f0.m_size;
+        src = local_f0.m_data;
       }
       bdArray<bdClansGroupIdentifier>::destruct
                 ((bdArray<bdClansGroupIdentifier> *)(local_c0 + 0x10),
@@ -19928,21 +20053,21 @@ DWClans::getClanInfos
       bdStructBufferSerializable::~bdStructBufferSerializable
                 ((bdStructBufferSerializable *)(local_c0 + 0x10));
       bdReferencable::~bdReferencable(&local_a0);
-      pbVar8 = pbVar10;
-      if ((int)pbVar15 != 0) {
+      pbVar7 = pbVar8;
+      if ((int)pbVar13 != 0) {
         do {
-          iVar2 = *(int *)(*(longlong *)(&pbVar10->field_0x8 + (longlong)pbVar7) + 4);
-          (*(code *)**(undefined8 **)(&pbVar7->field_0x0 + (longlong)(&pbVar10->field_0x8 + iVar2)))
-                    (&pbVar7->field_0x0 + (longlong)(&pbVar8->field_0x8 + iVar2),0);
-          pbVar10 = pbVar10 + 1;
-          pbVar15 = (bdClansGroupIdentifier *)&pbVar15[-1].field_0x3f;
+          iVar2 = *(int *)(*(longlong *)(&pbVar8->field_0x8 + (longlong)src) + 4);
+          (*(code *)**(undefined8 **)(&src->field_0x0 + (longlong)(&pbVar8->field_0x8 + iVar2)))
+                    (&src->field_0x0 + (longlong)(&pbVar7->field_0x8 + iVar2),0);
           pbVar8 = pbVar8 + 1;
-        } while (pbVar15 != (bdClansGroupIdentifier *)0x0);
+          pbVar13 = (bdClansGroupIdentifier *)&pbVar13[-1].field_0x3f;
+          pbVar7 = pbVar7 + 1;
+        } while (pbVar13 != (bdClansGroupIdentifier *)0x0);
       }
-      bdMemory::deallocate(pbVar7);
+      bdMemory::deallocate(src);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)ids;
 }
 
 
@@ -19953,15 +20078,15 @@ DWClans::getClanInfos
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-DWClans::getClanMembers(DWClans *this,ulong64 param_1,bdClansGetGroupMembersResponse *param_2)
+DWClans::getClanMembers(DWClans *this,ulong64 id,bdClansGetGroupMembersResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdClansGroupIdentifier *pbVar5;
-  bdReference<bdRemoteTask> bVar6;
+  bdClansGroupIdentifier *group;
+  bdReference<bdRemoteTask> other;
   undefined1 auStackY_158 [32];
   undefined8 *local_120;
   undefined8 local_118;
@@ -19976,23 +20101,23 @@ DWClans::getClanMembers(DWClans *this,ulong64 param_1,bdClansGetGroupMembersResp
   
   local_118 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_158;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)id = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_110 = param_1;
+    local_110 = id;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdMW4Service *)0x0) {
-        pbVar5 = bdClansGroupIdentifier::bdClansGroupIdentifier(&local_108,1,(ulong64)param_2,0,0);
+        group = bdClansGroupIdentifier::bdClansGroupIdentifier(&local_108,1,(ulong64)response,0,0);
         bdClansGetGroupMembersRequest::bdClansGetGroupMembersRequest
-                  ((bdClansGetGroupMembersRequest *)local_c8,pbVar5);
+                  ((bdClansGetGroupMembersRequest *)local_c8,group);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar6 = bdMW4Service::getGroupMembers
+        other = bdMW4Service::getGroupMembers
                           (pbVar4,(bdClansGetGroupMembersRequest *)&local_120,
                            (bdClansGetGroupMembersResponse *)local_c8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                  ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_120 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_120 + 1);
@@ -20012,7 +20137,7 @@ DWClans::getClanMembers(DWClans *this,ulong64 param_1,bdClansGetGroupMembersResp
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -20024,8 +20149,8 @@ DWClans::getClanMembers(DWClans *this,ulong64 param_1,bdClansGetGroupMembersResp
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::getMembershipsByUsers
-          (DWClans *this,bdUserAccountID *param_1,uint param_2,
-          bdClansGetMembershipsByUsersResponse *param_3)
+          (DWClans *this,bdUserAccountID *userIds,uint numIds,
+          bdClansGetMembershipsByUsersResponse *response)
 
 {
   undefined1 *puVar1;
@@ -20035,19 +20160,19 @@ DWClans::getMembershipsByUsers
   bdMW4Service *pbVar5;
   bdUserAccountID *pbVar6;
   bdUserAccountID *pbVar7;
-  bdReference<bdRemoteTask> bVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  bdUserAccountID *pbVar11;
+  bdReference<bdRemoteTask> other;
+  longlong lVar8;
+  ulonglong uVar9;
+  bdUserAccountID *src;
   undefined4 in_register_00000084;
-  int iVar12;
-  uint uVar13;
-  uint uVar14;
+  int iVar10;
+  uint uVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  longlong lVar14;
   ulonglong uVar15;
-  longlong lVar16;
-  ulonglong uVar17;
-  ulonglong uVar18;
-  longlong lVar19;
+  ulonglong uVar16;
+  longlong lVar17;
   undefined1 auStack_138 [32];
   uint local_118;
   bdUserAccountID *local_110;
@@ -20068,118 +20193,117 @@ DWClans::getMembershipsByUsers
   bdReferencable local_60;
   ulonglong local_48;
   
-  local_e0 = CONCAT44(in_register_00000084,param_2);
+  local_e0 = CONCAT44(in_register_00000084,numIds);
   local_b8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_138;
-  uVar17 = (ulonglong)param_3 & 0xffffffff;
-  uVar13 = (uint)param_3;
-  uVar18 = 0;
-  *(undefined8 *)param_1 = 0;
+  uVar15 = (ulonglong)response & 0xffffffff;
+  uVar11 = (uint)response;
+  uVar16 = 0;
+  *(undefined8 *)userIds = 0;
   local_f8 = 1;
   if (((*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) &&
-      (local_f4 = uVar13, local_d8 = (bdRemoteTask *)param_1, local_d0 = this, local_b0 = param_1,
+      (local_f4 = uVar11, local_d8 = (bdRemoteTask *)userIds, local_d0 = this, local_b0 = userIds,
       bVar2 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8), bVar2)) &&
      (pbVar5 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410)),
      pbVar5 != (bdMW4Service *)0x0)) {
     local_108 = (bdUserAccountID *)0x0;
-    uVar15 = (ulonglong)param_3 & 0xffffffff;
+    uVar13 = (ulonglong)response & 0xffffffff;
     local_fc = 0;
-    local_100 = uVar13;
-    if (uVar13 != 0) {
-      local_108 = bdMemory::allocate(uVar17 * 0x48);
+    local_100 = uVar11;
+    if (uVar11 != 0) {
+      local_108 = bdMemory::allocate(uVar15 * 0x48);
     }
     local_118 = 0;
-    uVar14 = 0;
-    uVar10 = uVar18;
-    pbVar11 = local_108;
-    if (uVar13 != 0) {
+    uVar12 = 0;
+    uVar9 = uVar16;
+    src = local_108;
+    if (uVar11 != 0) {
       do {
-        iVar12 = (int)uVar15;
-        iVar3 = (int)uVar10;
-        if (iVar3 == iVar12) {
-          iVar4 = iVar12;
-          if (iVar12 == 0) {
+        iVar10 = (int)uVar13;
+        iVar3 = (int)uVar9;
+        if (iVar3 == iVar10) {
+          iVar4 = iVar10;
+          if (iVar10 == 0) {
             iVar4 = 1;
           }
-          uVar13 = iVar12 + iVar4;
-          uVar15 = (ulonglong)uVar13;
+          uVar11 = iVar10 + iVar4;
+          uVar13 = (ulonglong)uVar11;
           local_110 = (bdUserAccountID *)0x0;
-          if (uVar13 == 0) {
+          if (uVar11 == 0) {
 LAB_140c3e7bd:
-            lVar16 = 0;
-            uVar18 = uVar10;
-            lVar19 = lVar16;
+            lVar14 = 0;
+            uVar16 = uVar9;
+            lVar17 = lVar14;
             if (iVar3 != 0) {
               do {
-                lVar9 = (longlong)
-                        *(int *)(*(longlong *)(pbVar11->m_accountType + lVar16 + -0x18) + 4);
-                (*(code *)**(undefined8 **)(pbVar11->m_accountType + lVar9 + lVar16 + -0x18))
-                          (pbVar11->m_accountType + lVar9 + lVar19 + -0x18,0);
-                lVar16 = lVar16 + 0x48;
-                uVar18 = uVar18 - 1;
-                lVar19 = lVar19 + 0x48;
-              } while (uVar18 != 0);
+                lVar8 = (longlong)*(int *)(*(longlong *)(src->m_accountType + lVar14 + -0x18) + 4);
+                (*(code *)**(undefined8 **)(src->m_accountType + lVar8 + lVar14 + -0x18))
+                          (src->m_accountType + lVar8 + lVar17 + -0x18,0);
+                lVar14 = lVar14 + 0x48;
+                uVar16 = uVar16 - 1;
+                lVar17 = lVar17 + 0x48;
+              } while (uVar16 != 0);
             }
           }
           else {
-            pbVar6 = bdMemory::allocate(uVar15 * 0x48);
+            pbVar6 = bdMemory::allocate(uVar13 * 0x48);
             local_110 = pbVar6;
             if (iVar3 != 0) {
-              lVar16 = (longlong)pbVar11 - (longlong)pbVar6;
-              uVar18 = uVar10;
+              lVar14 = (longlong)src - (longlong)pbVar6;
+              uVar16 = uVar9;
               do {
                 local_c0 = pbVar6;
                 local_a8 = pbVar6;
                 if (pbVar6 != (bdUserAccountID *)0x0) {
                   bdUserAccountID::bdUserAccountID
-                            (pbVar6,(bdUserAccountID *)((longlong)pbVar6 + lVar16));
+                            (pbVar6,(bdUserAccountID *)((longlong)pbVar6 + lVar14));
                 }
                 pbVar6 = pbVar6 + 1;
-                uVar18 = uVar18 - 1;
-              } while (uVar18 != 0);
+                uVar16 = uVar16 - 1;
+              } while (uVar16 != 0);
               goto LAB_140c3e7bd;
             }
           }
-          bdMemory::deallocate(pbVar11);
+          bdMemory::deallocate(src);
           local_108 = local_110;
-          uVar18 = (ulonglong)local_118;
-          uVar17 = (ulonglong)local_f4;
-          pbVar11 = local_110;
-          local_100 = uVar13;
+          uVar16 = (ulonglong)local_118;
+          uVar15 = (ulonglong)local_f4;
+          src = local_110;
+          local_100 = uVar11;
         }
-        uVar14 = (uint)uVar15;
-        local_f0.m_data = pbVar11 + uVar10;
+        uVar12 = (uint)uVar13;
+        local_f0.m_data = src + uVar9;
         local_c0 = local_f0.m_data;
         if (local_f0.m_data != (bdUserAccountID *)0x0) {
           bdUserAccountID::bdUserAccountID
-                    (local_f0.m_data,(bdUserAccountID *)(local_e0 + uVar18 * 0x48));
+                    (local_f0.m_data,(bdUserAccountID *)(local_e0 + uVar16 * 0x48));
         }
         local_fc = iVar3 + 1;
-        uVar10 = (ulonglong)local_fc;
-        local_118 = (int)uVar18 + 1;
-        uVar18 = (ulonglong)local_118;
-        param_1 = (bdUserAccountID *)local_d8;
-      } while (local_118 < (uint)uVar17);
+        uVar9 = (ulonglong)local_fc;
+        local_118 = (int)uVar16 + 1;
+        uVar16 = (ulonglong)local_118;
+        userIds = (bdUserAccountID *)local_d8;
+      } while (local_118 < (uint)uVar15);
     }
     pbVar6 = (bdUserAccountID *)0x0;
-    uVar13 = (uint)uVar10;
+    uVar11 = (uint)uVar9;
     pbVar7 = pbVar6;
-    local_f0.m_capacity = uVar14;
-    local_f0.m_size = uVar13;
-    if (uVar14 != 0) {
-      pbVar7 = bdMemory::allocate((ulonglong)uVar14 * 0x48);
-      bdArray<bdUserAccountID>::copyConstructArrayArray(&local_f0,pbVar7,pbVar11,uVar13);
+    local_f0.m_capacity = uVar12;
+    local_f0.m_size = uVar11;
+    if (uVar12 != 0) {
+      pbVar7 = bdMemory::allocate((ulonglong)uVar12 * 0x48);
+      bdArray<bdUserAccountID>::copyConstructArrayArray(&local_f0,pbVar7,src,uVar11);
     }
     local_f0.m_data = pbVar7;
     bdClansGetMembershipsByUsersRequest::bdClansGetMembershipsByUsersRequest
               ((bdClansGetMembershipsByUsersRequest *)local_98,&local_f0);
     pbVar5 = DWLobbyService::getClans
                        ((DWLobbyService *)(*(longlong *)&local_d0->field_0x8 + 0x4410));
-    bVar8 = bdMW4Service::getMembershipsByUsers
+    other = bdMW4Service::getMembershipsByUsers
                       (pbVar5,(bdClansGetMembershipsByUsersRequest *)&local_110,
                        (bdClansGetMembershipsByUsersResponse *)local_98);
     bdReference<bdRemoteTask>::operator=
-              ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
+              ((bdReference<bdRemoteTask> *)userIds,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_110 != (bdUserAccountID *)0x0) {
       LOCK();
       puVar1 = &local_110->field_0x8;
@@ -20189,8 +20313,8 @@ LAB_140c3e7bd:
       if ((iVar3 == 1) && (local_110 != (bdUserAccountID *)0x0)) {
         (*(code *)**(undefined8 **)local_110)(local_110,1);
       }
-      uVar10 = (ulonglong)local_fc;
-      pbVar11 = local_108;
+      uVar9 = (ulonglong)local_fc;
+      src = local_108;
     }
     bdArray<bdStructUserAccountID>::~bdArray<bdStructUserAccountID>
               ((bdArray<bdStructUserAccountID> *)(local_98 + 0x10));
@@ -20198,20 +20322,20 @@ LAB_140c3e7bd:
               ((bdStructBufferSerializable *)(local_98 + 0x10));
     bdReferencable::~bdReferencable(&local_60);
     pbVar7 = pbVar6;
-    if ((int)uVar10 != 0) {
+    if ((int)uVar9 != 0) {
       do {
-        lVar16 = (longlong)*(int *)(*(longlong *)(&pbVar7->field_0x8 + (longlong)pbVar11) + 4);
+        lVar14 = (longlong)*(int *)(*(longlong *)(&pbVar7->field_0x8 + (longlong)src) + 4);
         (*(code *)**(undefined8 **)
-                    (pbVar7->m_accountType + (longlong)(pbVar11->m_accountType + lVar16 + -0x38)))
-                  (pbVar6->m_accountType + (longlong)(pbVar11->m_accountType + lVar16 + -0x38),0);
+                    (pbVar7->m_accountType + (longlong)(src->m_accountType + lVar14 + -0x38)))
+                  (pbVar6->m_accountType + (longlong)(src->m_accountType + lVar14 + -0x38),0);
         pbVar6 = pbVar6 + 1;
-        uVar10 = uVar10 - 1;
+        uVar9 = uVar9 - 1;
         pbVar7 = pbVar7 + 1;
-      } while (uVar10 != 0);
+      } while (uVar9 != 0);
     }
-    bdMemory::deallocate(pbVar11);
+    bdMemory::deallocate(src);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIds;
 }
 
 
@@ -20223,15 +20347,15 @@ LAB_140c3e7bd:
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::getGroupFile
-          (DWClans *this,ulong64 param_1,char *param_2,uchar *param_3,uint param_4,
-          bdClansGetGroupFileResponse *param_5)
+          (DWClans *this,ulong64 id,char *filename,uchar *fileBuffer,uint bufferSize,
+          bdClansGetGroupFileResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_stack_0000002c;
   bdClansGetGroupFileResponse *in_stack_00000038;
   undefined1 auStackY_3f8 [32];
@@ -20255,20 +20379,20 @@ DWClans::getGroupFile
   
   local_3b8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_3f8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)id = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_3b0 = param_1;
+    local_3b0 = id;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdMW4Service *)0x0) {
         bdClansGroupIdentifier::bdClansGroupIdentifier
-                  ((bdClansGroupIdentifier *)local_3a8,1,(ulong64)param_2,0,0);
+                  ((bdClansGroupIdentifier *)local_3a8,1,(ulong64)filename,0,0);
         bdClansGroupFile::bdClansGroupFile((bdClansGroupFile *)local_368);
         bdClansGroupFile::setFileData
-                  ((bdClansGroupFile *)local_368,(uchar *)CONCAT44(in_stack_0000002c,param_4),
-                   (uint)param_5);
-        bdClansGroupFile::setFileName((bdClansGroupFile *)local_368,(char *)param_3);
+                  ((bdClansGroupFile *)local_368,(uchar *)CONCAT44(in_stack_0000002c,bufferSize),
+                   (uint)response);
+        bdClansGroupFile::setFileName((bdClansGroupFile *)local_368,(char *)fileBuffer);
         bdClansGroupFile::setGroup
                   ((bdClansGroupFile *)local_368,(bdClansGroupIdentifier *)local_3a8);
         bdClansGetGroupFileRequest::bdClansGetGroupFileRequest
@@ -20276,11 +20400,11 @@ DWClans::getGroupFile
         bdClansGetGroupFileResponse::setFile(in_stack_00000038,(bdClansGroupFile *)local_368);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMW4Service::getGroupFile
+        other = bdMW4Service::getGroupFile
                           (pbVar4,(bdClansGetGroupFileRequest *)&local_3c0,
                            (bdClansGetGroupFileResponse *)local_1e8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_3c0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_3c0 + 1);
@@ -20313,7 +20437,7 @@ DWClans::getGroupFile
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -20325,15 +20449,15 @@ DWClans::getGroupFile
 
 bdReference<bdRemoteTask> __thiscall
 DWClans::uploadGroupFile
-          (DWClans *this,ulong64 param_1,char *param_2,uchar *param_3,uint param_4,
-          bdClansUploadGroupFileResponse *param_5)
+          (DWClans *this,ulong64 id,char *filename,uchar *fileBuffer,uint bufferSize,
+          bdClansUploadGroupFileResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined4 in_stack_0000002c;
   undefined1 auStackY_3f8 [32];
   undefined8 *local_3c0;
@@ -20356,31 +20480,31 @@ DWClans::uploadGroupFile
   
   local_3b8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_3f8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)id = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_3b0 = param_1;
+    local_3b0 = id;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
       if (pbVar4 != (bdMW4Service *)0x0) {
         bdClansGroupIdentifier::bdClansGroupIdentifier
-                  ((bdClansGroupIdentifier *)local_3a8,1,(ulong64)param_2,0,0);
+                  ((bdClansGroupIdentifier *)local_3a8,1,(ulong64)filename,0,0);
         bdClansGroupFile::bdClansGroupFile((bdClansGroupFile *)local_368);
         bdClansGroupFile::setFileData
-                  ((bdClansGroupFile *)local_368,(uchar *)CONCAT44(in_stack_0000002c,param_4),
-                   (uint)param_5);
-        bdClansGroupFile::setFileName((bdClansGroupFile *)local_368,(char *)param_3);
+                  ((bdClansGroupFile *)local_368,(uchar *)CONCAT44(in_stack_0000002c,bufferSize),
+                   (uint)response);
+        bdClansGroupFile::setFileName((bdClansGroupFile *)local_368,(char *)fileBuffer);
         bdClansGroupFile::setGroup
                   ((bdClansGroupFile *)local_368,(bdClansGroupIdentifier *)local_3a8);
         bdClansUploadGroupFileRequest::bdClansUploadGroupFileRequest
                   ((bdClansUploadGroupFileRequest *)local_1e8,(bdClansGroupFile *)local_368);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMW4Service::uploadGroupFile
+        other = bdMW4Service::uploadGroupFile
                           (pbVar4,(bdClansUploadGroupFileRequest *)&local_3c0,
                            (bdClansUploadGroupFileResponse *)local_1e8);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_3c0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_3c0 + 1);
@@ -20413,7 +20537,7 @@ DWClans::uploadGroupFile
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -20421,14 +20545,14 @@ DWClans::uploadGroupFile
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall DWClans::setActiveClan(DWClans *this,ulong64 param_1)
+bdReference<bdRemoteTask> __thiscall DWClans::setActiveClan(DWClans *this,ulong64 id)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdMW4Service *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   ulong64 in_R8;
   undefined8 *local_res8;
   ulong64 local_res10;
@@ -20437,9 +20561,9 @@ bdReference<bdRemoteTask> __thiscall DWClans::setActiveClan(DWClans *this,ulong6
   undefined1 local_68 [80];
   undefined1 local_18 [16];
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)id = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = id;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getClans((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
@@ -20451,10 +20575,10 @@ bdReference<bdRemoteTask> __thiscall DWClans::setActiveClan(DWClans *this,ulong6
                   ((bdClansSetActiveGroupRequest *)local_68,(bdClansGroupIdentifier *)local_a8);
         pbVar4 = DWLobbyService::getClans
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdMW4Service::setActiveGroup
+        other = bdMW4Service::setActiveGroup
                           (pbVar4,(bdClansSetActiveGroupRequest *)&stack0x00000008);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)id,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -20474,7 +20598,7 @@ bdReference<bdRemoteTask> __thiscall DWClans::setActiveClan(DWClans *this,ulong6
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)id;
 }
 
 
@@ -20482,7 +20606,7 @@ bdReference<bdRemoteTask> __thiscall DWClans::setActiveClan(DWClans *this,ulong6
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWClans::registerEventHandler(DWClans *this,bdClansEventHandler *param_1)
+bool __thiscall DWClans::registerEventHandler(DWClans *this,bdClansEventHandler *handler)
 
 {
   bool bVar1;
@@ -20511,7 +20635,7 @@ bool __thiscall DWClans::registerEventHandler(DWClans *this,bdClansEventHandler 
               pbVar4 = bdLoginResult::getLobbyService(pbVar3);
             }
             bVar1 = bdLobbyService::registerPushMessageHandler
-                              (pbVar4,(bdPushMessageHandler *)param_1);
+                              (pbVar4,(bdPushMessageHandler *)handler);
           }
         }
         DWLobbyServiceHandle::~DWLobbyServiceHandle(&local_res8);
@@ -20527,7 +20651,7 @@ bool __thiscall DWClans::registerEventHandler(DWClans *this,bdClansEventHandler 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWClans::unregisterEventHandler(DWClans *this,bdClansEventHandler *param_1)
+bool __thiscall DWClans::unregisterEventHandler(DWClans *this,bdClansEventHandler *handler)
 
 {
   bool bVar1;
@@ -20556,7 +20680,7 @@ bool __thiscall DWClans::unregisterEventHandler(DWClans *this,bdClansEventHandle
               pbVar4 = bdLoginResult::getLobbyService(pbVar3);
             }
             bVar1 = bdLobbyService::unregisterPushMessageHandler
-                              (pbVar4,(bdPushMessageHandler *)param_1);
+                              (pbVar4,(bdPushMessageHandler *)handler);
           }
         }
         DWLobbyServiceHandle::~DWLobbyServiceHandle(&local_res8);
@@ -20606,10 +20730,10 @@ bdRegulations * __thiscall DWLobbyService::getRegulations(DWLobbyService *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWRegulations::init(DWRegulations *this,DWWrappers *param_1)
+bool __thiscall DWRegulations::init(DWRegulations *this,DWWrappers *wrapper)
 
 {
-  *(DWWrappers **)&this->field_0x8 = param_1;
+  *(DWWrappers **)&this->field_0x8 = wrapper;
   return true;
 }
 
@@ -20620,21 +20744,21 @@ bool __thiscall DWRegulations::init(DWRegulations *this,DWWrappers *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 DWRegulations::getRegulations
-          (DWRegulations *this,bdFetchRegulationsRequest *param_1,
-          bdFetchRegulationsResponse *param_2)
+          (DWRegulations *this,bdFetchRegulationsRequest *request,
+          bdFetchRegulationsResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdRegulations *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdFetchRegulationsRequest *local_res10;
   
-  param_1->_padding_ = 0;
+  request->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getRegulations
@@ -20642,10 +20766,10 @@ DWRegulations::getRegulations
       if (pbVar4 != (bdRegulations *)0x0) {
         pbVar4 = DWLobbyService::getRegulations
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdRegulations::getRegulations
-                          (pbVar4,(bdFetchRegulationsRequest *)&local_res8,param_2);
+        other = bdRegulations::getRegulations
+                          (pbVar4,(bdFetchRegulationsRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -20659,7 +20783,7 @@ DWRegulations::getRegulations
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -20669,21 +20793,21 @@ DWRegulations::getRegulations
 
 bdReference<bdRemoteTask> __thiscall
 DWRegulations::setUserRegulationPreference
-          (DWRegulations *this,bdSetUserRegulationPreferenceRequest *param_1,
-          bdSetUserRegulationPreferenceResponse *param_2)
+          (DWRegulations *this,bdSetUserRegulationPreferenceRequest *request,
+          bdSetUserRegulationPreferenceResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdRegulations *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdSetUserRegulationPreferenceRequest *local_res10;
   
-  param_1->_padding_ = 0;
+  request->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getRegulations
@@ -20691,10 +20815,10 @@ DWRegulations::setUserRegulationPreference
       if (pbVar4 != (bdRegulations *)0x0) {
         pbVar4 = DWLobbyService::getRegulations
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdRegulations::setUserRegulationPreference
-                          (pbVar4,(bdSetUserRegulationPreferenceRequest *)&local_res8,param_2);
+        other = bdRegulations::setUserRegulationPreference
+                          (pbVar4,(bdSetUserRegulationPreferenceRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -20708,7 +20832,7 @@ DWRegulations::setUserRegulationPreference
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -20718,21 +20842,21 @@ DWRegulations::setUserRegulationPreference
 
 bdReference<bdRemoteTask> __thiscall
 DWRegulations::getUserRegulationPreference
-          (DWRegulations *this,bdGetUserRegulationPreferenceRequest *param_1,
-          bdGetUserRegulationPreferenceResponse *param_2)
+          (DWRegulations *this,bdGetUserRegulationPreferenceRequest *request,
+          bdGetUserRegulationPreferenceResponse *response)
 
 {
   int *piVar1;
   int iVar2;
   bool bVar3;
   bdRegulations *pbVar4;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   undefined8 *local_res8;
   bdGetUserRegulationPreferenceRequest *local_res10;
   
-  param_1->_padding_ = 0;
+  request->_padding_ = 0;
   if (*(DWWrappers **)&this->field_0x8 != (DWWrappers *)0x0) {
-    local_res10 = param_1;
+    local_res10 = request;
     bVar3 = DWWrappers::isReady(*(DWWrappers **)&this->field_0x8);
     if (bVar3) {
       pbVar4 = DWLobbyService::getRegulations
@@ -20740,10 +20864,10 @@ DWRegulations::getUserRegulationPreference
       if (pbVar4 != (bdRegulations *)0x0) {
         pbVar4 = DWLobbyService::getRegulations
                            ((DWLobbyService *)(*(longlong *)&this->field_0x8 + 0x4410));
-        bVar5 = bdRegulations::getUserRegulationPreference
-                          (pbVar4,(bdGetUserRegulationPreferenceRequest *)&local_res8,param_2);
+        other = bdRegulations::getUserRegulationPreference
+                          (pbVar4,(bdGetUserRegulationPreferenceRequest *)&local_res8,response);
         bdReference<bdRemoteTask>::operator=
-                  ((bdReference<bdRemoteTask> *)param_1,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                  ((bdReference<bdRemoteTask> *)request,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -20757,7 +20881,7 @@ DWRegulations::getUserRegulationPreference
       }
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -20765,7 +20889,7 @@ DWRegulations::getUserRegulationPreference
 
 bdClansRemovedMembershipProposal * __thiscall
 bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal
-          (bdClansRemovedMembershipProposal *this,bdClansRemovedMembershipProposal *param_1)
+          (bdClansRemovedMembershipProposal *this,bdClansRemovedMembershipProposal *__that)
 
 {
   int in_R8D;
@@ -20775,18 +20899,18 @@ bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x100,
                (bdReferencable *)
-               (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
+               (&__that->field_0x8 + *(int *)(*(longlong *)&__that->field_0x8 + 4)));
   }
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)__that);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  (this->m_targetUser).m_hasValue = (param_1->m_targetUser).m_hasValue;
+  (this->m_targetUser).m_hasValue = (__that->m_targetUser).m_hasValue;
   bdStructUserDetails::bdStructUserDetails
-            (&(this->m_targetUser).m_value,&(param_1->m_targetUser).m_value);
-  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,&param_1->m_group);
-  this->m_cooldown = param_1->m_cooldown;
+            (&(this->m_targetUser).m_value,&(__that->m_targetUser).m_value);
+  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,&__that->m_group);
+  this->m_cooldown = __that->m_cooldown;
   return this;
 }
 
@@ -20795,7 +20919,7 @@ bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal
 
 bdClansUserMembershipProposal * __thiscall
 bdClansUserMembershipProposal::bdClansUserMembershipProposal
-          (bdClansUserMembershipProposal *this,bdClansUserMembershipProposal *param_1)
+          (bdClansUserMembershipProposal *this,bdClansUserMembershipProposal *__that)
 
 {
   undefined8 uVar1;
@@ -20809,17 +20933,17 @@ bdClansUserMembershipProposal::bdClansUserMembershipProposal
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x4b8,
                (bdReferencable *)
-               (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
+               (&__that->field_0x8 + *(int *)(*(longlong *)&__that->field_0x8 + 4)));
   }
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)__that);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  bdStructUserDetails::bdStructUserDetails(&this->m_user,&param_1->m_user);
-  this->m_role = param_1->m_role;
-  this->m_attachmentSize = param_1->m_attachmentSize;
-  puVar2 = param_1->m_attachment;
+  bdStructUserDetails::bdStructUserDetails(&this->m_user,&__that->m_user);
+  this->m_role = __that->m_role;
+  this->m_attachmentSize = __that->m_attachmentSize;
+  puVar2 = __that->m_attachment;
   lVar4 = 8;
   puVar3 = this->m_attachment;
   do {
@@ -20859,7 +20983,7 @@ bdClansUserMembershipProposal::bdClansUserMembershipProposal
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLoginResult * __thiscall bdLoginResult::bdLoginResult(bdLoginResult *this,bdLoginResult *param_1)
+bdLoginResult * __thiscall bdLoginResult::bdLoginResult(bdLoginResult *this,bdLoginResult *__that)
 
 {
   bdConsoleID *this_00;
@@ -20885,222 +21009,220 @@ bdLoginResult * __thiscall bdLoginResult::bdLoginResult(bdLoginResult *this,bdLo
   char *pcVar19;
   longlong lVar20;
   
-  this->m_titleID = param_1->m_titleID;
-  memcpy(this->m_platformToken,param_1->m_platformToken,0x1a80);
-  this->m_IVSeed = param_1->m_IVSeed;
-  uVar1 = *(undefined8 *)(param_1->m_data + 8);
-  uVar2 = *(undefined8 *)(param_1->m_data + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_data + 0x18);
-  *(undefined8 *)this->m_data = *(undefined8 *)param_1->m_data;
+  this->m_titleID = __that->m_titleID;
+  memcpy(this->m_platformToken,__that->m_platformToken,0x1a80);
+  this->m_IVSeed = __that->m_IVSeed;
+  uVar1 = *(undefined8 *)(__that->m_data + 8);
+  uVar2 = *(undefined8 *)(__that->m_data + 0x10);
+  uVar3 = *(undefined8 *)(__that->m_data + 0x18);
+  *(undefined8 *)this->m_data = *(undefined8 *)__that->m_data;
   *(undefined8 *)(this->m_data + 8) = uVar1;
   *(undefined8 *)(this->m_data + 0x10) = uVar2;
   *(undefined8 *)(this->m_data + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x28);
-  uVar2 = *(undefined8 *)(param_1->m_data + 0x30);
-  uVar3 = *(undefined8 *)(param_1->m_data + 0x38);
-  *(undefined8 *)(this->m_data + 0x20) = *(undefined8 *)(param_1->m_data + 0x20);
+  uVar1 = *(undefined8 *)(__that->m_data + 0x28);
+  uVar2 = *(undefined8 *)(__that->m_data + 0x30);
+  uVar3 = *(undefined8 *)(__that->m_data + 0x38);
+  *(undefined8 *)(this->m_data + 0x20) = *(undefined8 *)(__that->m_data + 0x20);
   *(undefined8 *)(this->m_data + 0x28) = uVar1;
   *(undefined8 *)(this->m_data + 0x30) = uVar2;
   *(undefined8 *)(this->m_data + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x48);
-  uVar2 = *(undefined8 *)(param_1->m_data + 0x50);
-  uVar3 = *(undefined8 *)(param_1->m_data + 0x58);
-  *(undefined8 *)(this->m_data + 0x40) = *(undefined8 *)(param_1->m_data + 0x40);
+  uVar1 = *(undefined8 *)(__that->m_data + 0x48);
+  uVar2 = *(undefined8 *)(__that->m_data + 0x50);
+  uVar3 = *(undefined8 *)(__that->m_data + 0x58);
+  *(undefined8 *)(this->m_data + 0x40) = *(undefined8 *)(__that->m_data + 0x40);
   *(undefined8 *)(this->m_data + 0x48) = uVar1;
   *(undefined8 *)(this->m_data + 0x50) = uVar2;
   *(undefined8 *)(this->m_data + 0x58) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_data + 0x68);
-  uVar2 = *(undefined8 *)(param_1->m_data + 0x70);
-  uVar3 = *(undefined8 *)(param_1->m_data + 0x78);
-  *(undefined8 *)(this->m_data + 0x60) = *(undefined8 *)(param_1->m_data + 0x60);
+  uVar1 = *(undefined8 *)(__that->m_data + 0x68);
+  uVar2 = *(undefined8 *)(__that->m_data + 0x70);
+  uVar3 = *(undefined8 *)(__that->m_data + 0x78);
+  *(undefined8 *)(this->m_data + 0x60) = *(undefined8 *)(__that->m_data + 0x60);
   *(undefined8 *)(this->m_data + 0x68) = uVar1;
   *(undefined8 *)(this->m_data + 0x70) = uVar2;
   *(undefined8 *)(this->m_data + 0x78) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_sessionKey + 8);
-  *(undefined8 *)this->m_sessionKey = *(undefined8 *)param_1->m_sessionKey;
+  uVar1 = *(undefined8 *)(__that->m_sessionKey + 8);
+  *(undefined8 *)this->m_sessionKey = *(undefined8 *)__that->m_sessionKey;
   *(undefined8 *)(this->m_sessionKey + 8) = uVar1;
-  *(undefined8 *)(this->m_sessionKey + 0x10) = *(undefined8 *)(param_1->m_sessionKey + 0x10);
-  uVar1 = *(undefined8 *)(param_1->m_clientID + 8);
-  uVar2 = *(undefined8 *)(param_1->m_clientID + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_clientID + 0x18);
-  *(undefined8 *)this->m_clientID = *(undefined8 *)param_1->m_clientID;
+  *(undefined8 *)(this->m_sessionKey + 0x10) = *(undefined8 *)(__that->m_sessionKey + 0x10);
+  uVar1 = *(undefined8 *)(__that->m_clientID + 8);
+  uVar2 = *(undefined8 *)(__that->m_clientID + 0x10);
+  uVar3 = *(undefined8 *)(__that->m_clientID + 0x18);
+  *(undefined8 *)this->m_clientID = *(undefined8 *)__that->m_clientID;
   *(undefined8 *)(this->m_clientID + 8) = uVar1;
   *(undefined8 *)(this->m_clientID + 0x10) = uVar2;
   *(undefined8 *)(this->m_clientID + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_clientID + 0x28);
-  uVar2 = *(undefined8 *)(param_1->m_clientID + 0x30);
-  uVar3 = *(undefined8 *)(param_1->m_clientID + 0x38);
-  *(undefined8 *)(this->m_clientID + 0x20) = *(undefined8 *)(param_1->m_clientID + 0x20);
+  uVar1 = *(undefined8 *)(__that->m_clientID + 0x28);
+  uVar2 = *(undefined8 *)(__that->m_clientID + 0x30);
+  uVar3 = *(undefined8 *)(__that->m_clientID + 0x38);
+  *(undefined8 *)(this->m_clientID + 0x20) = *(undefined8 *)(__that->m_clientID + 0x20);
   *(undefined8 *)(this->m_clientID + 0x28) = uVar1;
   *(undefined8 *)(this->m_clientID + 0x30) = uVar2;
   *(undefined8 *)(this->m_clientID + 0x38) = uVar3;
-  bdUserAccountID::bdUserAccountID(&this->m_userAccount,&param_1->m_userAccount);
-  uVar1 = *(undefined8 *)(param_1->m_firstPartyUsername + 8);
-  uVar2 = *(undefined8 *)(param_1->m_firstPartyUsername + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_firstPartyUsername + 0x18);
-  *(undefined8 *)this->m_firstPartyUsername = *(undefined8 *)param_1->m_firstPartyUsername;
+  bdUserAccountID::bdUserAccountID(&this->m_userAccount,&__that->m_userAccount);
+  uVar1 = *(undefined8 *)(__that->m_firstPartyUsername + 8);
+  uVar2 = *(undefined8 *)(__that->m_firstPartyUsername + 0x10);
+  uVar3 = *(undefined8 *)(__that->m_firstPartyUsername + 0x18);
+  *(undefined8 *)this->m_firstPartyUsername = *(undefined8 *)__that->m_firstPartyUsername;
   *(undefined8 *)(this->m_firstPartyUsername + 8) = uVar1;
   *(undefined8 *)(this->m_firstPartyUsername + 0x10) = uVar2;
   *(undefined8 *)(this->m_firstPartyUsername + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_firstPartyUsername + 0x28);
-  uVar2 = *(undefined8 *)(param_1->m_firstPartyUsername + 0x30);
-  uVar3 = *(undefined8 *)(param_1->m_firstPartyUsername + 0x38);
+  uVar1 = *(undefined8 *)(__that->m_firstPartyUsername + 0x28);
+  uVar2 = *(undefined8 *)(__that->m_firstPartyUsername + 0x30);
+  uVar3 = *(undefined8 *)(__that->m_firstPartyUsername + 0x38);
   *(undefined8 *)(this->m_firstPartyUsername + 0x20) =
-       *(undefined8 *)(param_1->m_firstPartyUsername + 0x20);
+       *(undefined8 *)(__that->m_firstPartyUsername + 0x20);
   *(undefined8 *)(this->m_firstPartyUsername + 0x28) = uVar1;
   *(undefined8 *)(this->m_firstPartyUsername + 0x30) = uVar2;
   *(undefined8 *)(this->m_firstPartyUsername + 0x38) = uVar3;
-  this->m_firstPartyUserID = param_1->m_firstPartyUserID;
+  this->m_firstPartyUserID = __that->m_firstPartyUserID;
   (this->m_umbrellaAccount)._padding_ = (longlong)&bdUmbrellaUserAccount::_vftable_;
   (this->m_umbrellaAccount).m_accessInfo._padding_ = (longlong)&bdUmbrellaAccessInfo::_vftable_;
   (this->m_umbrellaAccount).m_accessInfo.m_umbrellaID =
-       (param_1->m_umbrellaAccount).m_accessInfo.m_umbrellaID;
+       (__that->m_umbrellaAccount).m_accessInfo.m_umbrellaID;
   memcpy((this->m_umbrellaAccount).m_accessInfo.m_accessToken,
-         (param_1->m_umbrellaAccount).m_accessInfo.m_accessToken,0x1000);
+         (__that->m_umbrellaAccount).m_accessInfo.m_accessToken,0x1000);
   (this->m_umbrellaAccount).m_accessInfo.m_tokenExpiry =
-       (param_1->m_umbrellaAccount).m_accessInfo.m_tokenExpiry;
-  (this->m_umbrellaAccount).m_numLinkedAccounts = (param_1->m_umbrellaAccount).m_numLinkedAccounts;
+       (__that->m_umbrellaAccount).m_accessInfo.m_tokenExpiry;
+  (this->m_umbrellaAccount).m_numLinkedAccounts = (__that->m_umbrellaAccount).m_numLinkedAccounts;
   _eh_vector_copy_constructor_iterator_
-            ((this->m_umbrellaAccount).m_linkedAccounts,
-             (param_1->m_umbrellaAccount).m_linkedAccounts,0x120,0x10,
-             bdUmbrellaProviderAccount::bdUmbrellaProviderAccount,
+            ((this->m_umbrellaAccount).m_linkedAccounts,(__that->m_umbrellaAccount).m_linkedAccounts
+             ,0x120,0x10,bdUmbrellaProviderAccount::bdUmbrellaProviderAccount,
              bdUmbrellaProviderAccount::~bdUmbrellaProviderAccount);
   (this->m_crossplayAccount)._padding_ = (longlong)&bdUmbrellaCrossplayAccount::_vftable_;
   (this->m_crossplayAccount).m_crossplayInfo._padding_ =
        (longlong)&bdUmbrellaCrossplayInfo::_vftable_;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 8);
-  uVar2 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x18);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 8);
+  uVar2 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x10);
+  uVar3 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x18);
   *(undefined8 *)(this->m_crossplayAccount).m_crossplayInfo.m_username =
-       *(undefined8 *)(param_1->m_crossplayAccount).m_crossplayInfo.m_username;
+       *(undefined8 *)(__that->m_crossplayAccount).m_crossplayInfo.m_username;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 8) = uVar1;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x10) = uVar2;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x28);
-  uVar2 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x30);
-  uVar3 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x38);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x28);
+  uVar2 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x30);
+  uVar3 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x38);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x20) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x20);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x20);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x28) = uVar1;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x30) = uVar2;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x48);
-  uVar2 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x50);
-  uVar3 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x58);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x48);
+  uVar2 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x50);
+  uVar3 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x58);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x40) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x40);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x40);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x48) = uVar1;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x50) = uVar2;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x58) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x68);
-  uVar2 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x70);
-  uVar3 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x78);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x68);
+  uVar2 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x70);
+  uVar3 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x78);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x60) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x60);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x60);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x68) = uVar1;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x70) = uVar2;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x78) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x88);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x88);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x80) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x80);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x80);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x88) = uVar1;
   *(undefined4 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x90) =
-       *(undefined4 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x90);
+       *(undefined4 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x90);
   *(undefined2 *)((this->m_crossplayAccount).m_crossplayInfo.m_username + 0x94) =
-       *(undefined2 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_username + 0x94);
+       *(undefined2 *)((__that->m_crossplayAccount).m_crossplayInfo.m_username + 0x94);
   (this->m_crossplayAccount).m_crossplayInfo.m_username[0x96] =
-       (param_1->m_crossplayAccount).m_crossplayInfo.m_username[0x96];
+       (__that->m_crossplayAccount).m_crossplayInfo.m_username[0x96];
   bdUserAccountID::bdUserAccountID
             (&(this->m_crossplayAccount).m_crossplayInfo.m_userInfo,
-             &(param_1->m_crossplayAccount).m_crossplayInfo.m_userInfo);
+             &(__that->m_crossplayAccount).m_crossplayInfo.m_userInfo);
   (this->m_crossplayAccount).m_crossplayInfo.m_accessInfo._padding_ =
        (longlong)&bdUmbrellaCrossplayAccessInfo::_vftable_;
   memcpy((this->m_crossplayAccount).m_crossplayInfo.m_accessInfo.m_accessToken,
-         (param_1->m_crossplayAccount).m_crossplayInfo.m_accessInfo.m_accessToken,0x1000);
+         (__that->m_crossplayAccount).m_crossplayInfo.m_accessInfo.m_accessToken,0x1000);
   (this->m_crossplayAccount).m_crossplayInfo.m_accessInfo.m_tokenExpiry =
-       (param_1->m_crossplayAccount).m_crossplayInfo.m_accessInfo.m_tokenExpiry;
+       (__that->m_crossplayAccount).m_crossplayInfo.m_accessInfo.m_tokenExpiry;
   (this->m_crossplayAccount).m_crossplayInfo.m_accessInfo.m_tokenIssuedAt =
-       (param_1->m_crossplayAccount).m_crossplayInfo.m_accessInfo.m_tokenIssuedAt;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 8);
+       (__that->m_crossplayAccount).m_crossplayInfo.m_accessInfo.m_tokenIssuedAt;
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 8);
   *(undefined8 *)(this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 =
-       *(undefined8 *)(param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64;
+       *(undefined8 *)(__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 8) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x18);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x18);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x10) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x10);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x10);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x18) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x28);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x28);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x20) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x20);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x20);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x28) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x38);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x38);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x30) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x30);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x30);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x38) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x48);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x48);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x40) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x40);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x40);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x48) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x58);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x58);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x50) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x50);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x50);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x58) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x68);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x68);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x60) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x60);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x60);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x68) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x78);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x78);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x70) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x70);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x70);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x78) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x88);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x88);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x80) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x80);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x80);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x88) = uVar1;
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x98);
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x98);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x90) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x90);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x90);
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0x98) = uVar1;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0xa0) =
-       *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0xa0);
+       *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0xa0);
   *(undefined4 *)((this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0xa8) =
-       *(undefined4 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0xa8);
+       *(undefined4 *)((__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64 + 0xa8);
   (this->m_crossplayAccount).m_crossplayInfo.m_authTicketB64[0xac] =
-       (param_1->m_crossplayAccount).m_crossplayInfo.m_authTicketB64[0xac];
-  uVar1 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str + 8);
-  uVar2 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str + 0x18);
+       (__that->m_crossplayAccount).m_crossplayInfo.m_authTicketB64[0xac];
+  uVar1 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str + 8);
+  uVar2 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str + 0x10);
+  uVar3 = *(undefined8 *)((__that->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str + 0x18);
   *(undefined8 *)(this->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str =
-       *(undefined8 *)(param_1->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str;
+       *(undefined8 *)(__that->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str + 8) = uVar1;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str + 0x10) = uVar2;
   *(undefined8 *)((this->m_crossplayAccount).m_crossplayInfo.m_IVSeedB64Str + 0x18) = uVar3;
   memcpy((this->m_crossplayAccount).m_crossplayInfo.m_refreshToken,
-         (param_1->m_crossplayAccount).m_crossplayInfo.m_refreshToken,0x1000);
+         (__that->m_crossplayAccount).m_crossplayInfo.m_refreshToken,0x1000);
   (this->m_crossplayAccount).m_crossplayInfo.m_refreshTokenExpiry =
-       (param_1->m_crossplayAccount).m_crossplayInfo.m_refreshTokenExpiry;
+       (__that->m_crossplayAccount).m_crossplayInfo.m_refreshTokenExpiry;
   (this->m_crossplayAccount).m_crossplayInfo.m_tokenAgeTimer.m_start =
-       (param_1->m_crossplayAccount).m_crossplayInfo.m_tokenAgeTimer.m_start;
+       (__that->m_crossplayAccount).m_crossplayInfo.m_tokenAgeTimer.m_start;
   (this->m_crossplayAccount).m_crossplayInfo.m_accessTokenValidilitySeconds =
-       (param_1->m_crossplayAccount).m_crossplayInfo.m_accessTokenValidilitySeconds;
+       (__that->m_crossplayAccount).m_crossplayInfo.m_accessTokenValidilitySeconds;
   (this->m_crossplayAccount).m_crossplayInfo.m_umbrellaID =
-       (param_1->m_crossplayAccount).m_crossplayInfo.m_umbrellaID;
-  (this->m_crossplayAccount).m_numLinkedAccounts = (param_1->m_crossplayAccount).m_numLinkedAccounts
-  ;
+       (__that->m_crossplayAccount).m_crossplayInfo.m_umbrellaID;
+  (this->m_crossplayAccount).m_numLinkedAccounts = (__that->m_crossplayAccount).m_numLinkedAccounts;
   _eh_vector_copy_constructor_iterator_
             ((this->m_crossplayAccount).m_linkedAccounts,
-             (param_1->m_crossplayAccount).m_linkedAccounts,0x120,0x10,
+             (__that->m_crossplayAccount).m_linkedAccounts,0x120,0x10,
              bdUmbrellaProviderAccount::bdUmbrellaProviderAccount,
              bdUmbrellaProviderAccount::~bdUmbrellaProviderAccount);
-  this->m_authTransactionId = param_1->m_authTransactionId;
-  uVar5 = (param_1->m_authTicket).m_type;
-  uVar6 = *(undefined3 *)&(param_1->m_authTicket).field_0x5;
-  uVar7 = (param_1->m_authTicket).m_titleID;
-  uVar8 = (param_1->m_authTicket).m_timeIssued;
-  uVar9 = (param_1->m_authTicket).m_timeExpires;
-  uVar10 = *(undefined4 *)&(param_1->m_authTicket).field_0x14;
-  uVar4 = (param_1->m_authTicket).m_licenseID;
-  (this->m_authTicket).m_magicNumber = (param_1->m_authTicket).m_magicNumber;
+  this->m_authTransactionId = __that->m_authTransactionId;
+  uVar5 = (__that->m_authTicket).m_type;
+  uVar6 = *(undefined3 *)&(__that->m_authTicket).field_0x5;
+  uVar7 = (__that->m_authTicket).m_titleID;
+  uVar8 = (__that->m_authTicket).m_timeIssued;
+  uVar9 = (__that->m_authTicket).m_timeExpires;
+  uVar10 = *(undefined4 *)&(__that->m_authTicket).field_0x14;
+  uVar4 = (__that->m_authTicket).m_licenseID;
+  (this->m_authTicket).m_magicNumber = (__that->m_authTicket).m_magicNumber;
   (this->m_authTicket).m_type = uVar5;
   *(undefined3 *)&(this->m_authTicket).field_0x5 = uVar6;
   (this->m_authTicket).m_titleID = uVar7;
@@ -21108,38 +21230,37 @@ bdLoginResult * __thiscall bdLoginResult::bdLoginResult(bdLoginResult *this,bdLo
   (this->m_authTicket).m_timeExpires = uVar9;
   *(undefined4 *)&(this->m_authTicket).field_0x14 = uVar10;
   (this->m_authTicket).m_licenseID = uVar4;
-  uVar1 = *(undefined8 *)(param_1->m_authTicket).m_username;
-  uVar2 = *(undefined8 *)((param_1->m_authTicket).m_username + 8);
-  uVar3 = *(undefined8 *)((param_1->m_authTicket).m_username + 0x10);
-  (this->m_authTicket).m_userID = (param_1->m_authTicket).m_userID;
+  uVar1 = *(undefined8 *)(__that->m_authTicket).m_username;
+  uVar2 = *(undefined8 *)((__that->m_authTicket).m_username + 8);
+  uVar3 = *(undefined8 *)((__that->m_authTicket).m_username + 0x10);
+  (this->m_authTicket).m_userID = (__that->m_authTicket).m_userID;
   *(undefined8 *)(this->m_authTicket).m_username = uVar1;
   *(undefined8 *)((this->m_authTicket).m_username + 8) = uVar2;
   *(undefined8 *)((this->m_authTicket).m_username + 0x10) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_authTicket).m_username + 0x20);
-  uVar2 = *(undefined8 *)((param_1->m_authTicket).m_username + 0x28);
-  uVar3 = *(undefined8 *)((param_1->m_authTicket).m_username + 0x30);
+  uVar1 = *(undefined8 *)((__that->m_authTicket).m_username + 0x20);
+  uVar2 = *(undefined8 *)((__that->m_authTicket).m_username + 0x28);
+  uVar3 = *(undefined8 *)((__that->m_authTicket).m_username + 0x30);
   *(undefined8 *)((this->m_authTicket).m_username + 0x18) =
-       *(undefined8 *)((param_1->m_authTicket).m_username + 0x18);
+       *(undefined8 *)((__that->m_authTicket).m_username + 0x18);
   *(undefined8 *)((this->m_authTicket).m_username + 0x20) = uVar1;
   *(undefined8 *)((this->m_authTicket).m_username + 0x28) = uVar2;
   *(undefined8 *)((this->m_authTicket).m_username + 0x30) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_authTicket).m_sessionKey;
-  uVar2 = *(undefined8 *)((param_1->m_authTicket).m_sessionKey + 8);
-  uVar3 = *(undefined8 *)((param_1->m_authTicket).m_sessionKey + 0x10);
+  uVar1 = *(undefined8 *)(__that->m_authTicket).m_sessionKey;
+  uVar2 = *(undefined8 *)((__that->m_authTicket).m_sessionKey + 8);
+  uVar3 = *(undefined8 *)((__that->m_authTicket).m_sessionKey + 0x10);
   *(undefined8 *)((this->m_authTicket).m_username + 0x38) =
-       *(undefined8 *)((param_1->m_authTicket).m_username + 0x38);
+       *(undefined8 *)((__that->m_authTicket).m_username + 0x38);
   *(undefined8 *)(this->m_authTicket).m_sessionKey = uVar1;
   *(undefined8 *)((this->m_authTicket).m_sessionKey + 8) = uVar2;
   *(undefined8 *)((this->m_authTicket).m_sessionKey + 0x10) = uVar3;
-  uVar5 = (param_1->m_authTicket).m_usingHashMagicNumber[1];
-  uVar11 = (param_1->m_authTicket).m_usingHashMagicNumber[2];
-  uVar12 = (param_1->m_authTicket).m_hash[0];
-  uVar13 = (param_1->m_authTicket).m_hash[1];
-  uVar14 = (param_1->m_authTicket).m_hash[2];
-  uVar15 = (param_1->m_authTicket).m_hash[3];
-  uVar16 = (param_1->m_authTicket).field_0x87;
-  (this->m_authTicket).m_usingHashMagicNumber[0] = (param_1->m_authTicket).m_usingHashMagicNumber[0]
-  ;
+  uVar5 = (__that->m_authTicket).m_usingHashMagicNumber[1];
+  uVar11 = (__that->m_authTicket).m_usingHashMagicNumber[2];
+  uVar12 = (__that->m_authTicket).m_hash[0];
+  uVar13 = (__that->m_authTicket).m_hash[1];
+  uVar14 = (__that->m_authTicket).m_hash[2];
+  uVar15 = (__that->m_authTicket).m_hash[3];
+  uVar16 = (__that->m_authTicket).field_0x87;
+  (this->m_authTicket).m_usingHashMagicNumber[0] = (__that->m_authTicket).m_usingHashMagicNumber[0];
   (this->m_authTicket).m_usingHashMagicNumber[1] = uVar5;
   (this->m_authTicket).m_usingHashMagicNumber[2] = uVar11;
   (this->m_authTicket).m_hash[0] = uVar12;
@@ -21147,71 +21268,69 @@ bdLoginResult * __thiscall bdLoginResult::bdLoginResult(bdLoginResult *this,bdLo
   (this->m_authTicket).m_hash[2] = uVar14;
   (this->m_authTicket).m_hash[3] = uVar15;
   (this->m_authTicket).field_0x87 = uVar16;
-  this->m_authSessionKeyKDF = param_1->m_authSessionKeyKDF;
-  this->m_lobbyService = param_1->m_lobbyService;
+  this->m_authSessionKeyKDF = __that->m_authSessionKeyKDF;
+  this->m_lobbyService = __that->m_lobbyService;
   this_00 = &this->m_consoleID;
   *(undefined1 **)&(this->m_consoleID).field_0x8 = &bdConsoleID::_vbtable__for__bdTaskResult__;
   *(undefined1 **)&(this->m_consoleID).field_0x18 = &bdConsoleID::_vbtable__for__bdSerializable__;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_consoleID).field_0x38,
              (bdReferencable *)
-             ((param_1->m_consoleID).m_id +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_consoleID).field_0x8 + 4) + -0x18));
-  bdTaskResult::bdTaskResult((bdTaskResult *)this_00,(bdTaskResult *)&param_1->m_consoleID);
+             ((__that->m_consoleID).m_id +
+             (longlong)*(int *)(*(longlong *)&(__that->m_consoleID).field_0x8 + 4) + -0x18));
+  bdTaskResult::bdTaskResult((bdTaskResult *)this_00,(bdTaskResult *)&__that->m_consoleID);
   bdSerializable::bdSerializable
             ((bdSerializable *)&(this->m_consoleID).field_0x10,
-             (bdSerializable *)&(param_1->m_consoleID).field_0x10);
+             (bdSerializable *)&(__that->m_consoleID).field_0x10);
   *(undefined ***)this_00 = &bdConsoleID::_vftable__for__bdTaskResult__;
   *(undefined ***)&(this->m_consoleID).field_0x10 = &bdConsoleID::_vftable__for__bdSerializable__;
   *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_consoleID).field_0x8 + 4))
        = &bdConsoleID::_vftable__for__bdReferencable__;
-  uVar1 = *(undefined8 *)((param_1->m_consoleID).m_id + 8);
-  *(undefined8 *)(this->m_consoleID).m_id = *(undefined8 *)(param_1->m_consoleID).m_id;
+  uVar1 = *(undefined8 *)((__that->m_consoleID).m_id + 8);
+  *(undefined8 *)(this->m_consoleID).m_id = *(undefined8 *)(__that->m_consoleID).m_id;
   *(undefined8 *)((this->m_consoleID).m_id + 8) = uVar1;
   *(undefined4 *)((this->m_consoleID).m_id + 0x10) =
-       *(undefined4 *)((param_1->m_consoleID).m_id + 0x10);
+       *(undefined4 *)((__that->m_consoleID).m_id + 0x10);
   this_01 = &this->m_extendedAuthInfo;
   *(undefined1 **)&(this->m_extendedAuthInfo).field_0x8 = &bdLoginExtendedAuthInfo::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_extendedAuthInfo).field_0x1018,
              (bdReferencable *)
-             (&((bdLoginExtendedAuthInfo *)(&param_1->m_consoleID + 1))->field_0x20 +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_extendedAuthInfo).field_0x8 + 4) + -0x18))
-  ;
+             (&((bdLoginExtendedAuthInfo *)(&__that->m_consoleID + 1))->field_0x20 +
+             (longlong)*(int *)(*(longlong *)&(__that->m_extendedAuthInfo).field_0x8 + 4) + -0x18));
   bdSerializable::bdSerializable
-            ((bdSerializable *)this_01,(bdSerializable *)&param_1->m_extendedAuthInfo);
+            ((bdSerializable *)this_01,(bdSerializable *)&__that->m_extendedAuthInfo);
   *(undefined ***)this_01 = &bdExtendedAuthInfo::_vftable__for__bdSerializable__;
   *(undefined ***)
    (&this_01->field_0x8 + *(int *)(*(longlong *)&(this->m_extendedAuthInfo).field_0x8 + 4)) =
        &bdExtendedAuthInfo::_vftable__for__bdReferencable__;
-  memcpy(&(this->m_extendedAuthInfo).field_0x10,&(param_1->m_extendedAuthInfo).field_0x10,0x1001);
-  (this->m_extendedAuthInfo).field_0x1011 = (param_1->m_extendedAuthInfo).field_0x1011;
+  memcpy(&(this->m_extendedAuthInfo).field_0x10,&(__that->m_extendedAuthInfo).field_0x10,0x1001);
+  (this->m_extendedAuthInfo).field_0x1011 = (__that->m_extendedAuthInfo).field_0x1011;
   *(undefined ***)this_01 = &bdLoginExtendedAuthInfo::_vftable__for__bdSerializable__;
   *(undefined ***)
    (&this_01->field_0x8 + *(int *)(*(longlong *)&(this->m_extendedAuthInfo).field_0x8 + 4)) =
        &bdLoginExtendedAuthInfo::_vftable__for__bdReferencable__;
-  this->m_responseTask = param_1->m_responseTask;
-  this->m_crossplayEnabled = param_1->m_crossplayEnabled;
-  this->m_crossPlatformProgressionEnabled = param_1->m_crossPlatformProgressionEnabled;
-  this->m_loginQueueEnabled = param_1->m_loginQueueEnabled;
-  this->m_queueID = param_1->m_queueID;
-  this->m_loginResumeFlow = param_1->m_loginResumeFlow;
+  this->m_responseTask = __that->m_responseTask;
+  this->m_crossplayEnabled = __that->m_crossplayEnabled;
+  this->m_crossPlatformProgressionEnabled = __that->m_crossPlatformProgressionEnabled;
+  this->m_loginQueueEnabled = __that->m_loginQueueEnabled;
+  this->m_queueID = __that->m_queueID;
+  this->m_loginResumeFlow = __that->m_loginResumeFlow;
   bdUnoAccountInfo::bdUnoAccountInfo
-            (&(this->m_loginResumeConfig).m_accountInfo,
-             &(param_1->m_loginResumeConfig).m_accountInfo);
-  (this->m_loginResumeConfig).m_subscriptions = (param_1->m_loginResumeConfig).m_subscriptions;
-  (this->m_loginResumeConfig).m_numSubscriptions = (param_1->m_loginResumeConfig).m_numSubscriptions
-  ;
-  (this->m_loginResumeConfig).m_termsOfService = (param_1->m_loginResumeConfig).m_termsOfService;
+            (&(this->m_loginResumeConfig).m_accountInfo,&(__that->m_loginResumeConfig).m_accountInfo
+            );
+  (this->m_loginResumeConfig).m_subscriptions = (__that->m_loginResumeConfig).m_subscriptions;
+  (this->m_loginResumeConfig).m_numSubscriptions = (__that->m_loginResumeConfig).m_numSubscriptions;
+  (this->m_loginResumeConfig).m_termsOfService = (__that->m_loginResumeConfig).m_termsOfService;
   *(undefined4 *)(this->m_loginResumeConfig).m_locale =
-       *(undefined4 *)(param_1->m_loginResumeConfig).m_locale;
+       *(undefined4 *)(__that->m_loginResumeConfig).m_locale;
   *(undefined2 *)((this->m_loginResumeConfig).m_locale + 4) =
-       *(undefined2 *)((param_1->m_loginResumeConfig).m_locale + 4);
-  (this->m_loginResumeConfig).m_fields = (param_1->m_loginResumeConfig).m_fields;
-  (this->m_loginResumeConfig).m_source = (param_1->m_loginResumeConfig).m_source;
-  (this->m_loginResumeConfig).m_initialized = (param_1->m_loginResumeConfig).m_initialized;
-  memcpy(&this->m_crossPlatformAccountInfo,&param_1->m_crossPlatformAccountInfo,0xd90);
-  pcVar18 = param_1->m_lsgAddress;
+       *(undefined2 *)((__that->m_loginResumeConfig).m_locale + 4);
+  (this->m_loginResumeConfig).m_fields = (__that->m_loginResumeConfig).m_fields;
+  (this->m_loginResumeConfig).m_source = (__that->m_loginResumeConfig).m_source;
+  (this->m_loginResumeConfig).m_initialized = (__that->m_loginResumeConfig).m_initialized;
+  memcpy(&this->m_crossPlatformAccountInfo,&__that->m_crossPlatformAccountInfo,0xd90);
+  pcVar18 = __that->m_lsgAddress;
   lVar20 = 8;
   pcVar19 = this->m_lsgAddress;
   do {
@@ -21243,28 +21362,28 @@ bdLoginResult * __thiscall bdLoginResult::bdLoginResult(bdLoginResult *this,bdLo
     lVar20 = lVar20 + -1;
     pcVar19 = pcVar19 + 0x80;
   } while (lVar20 != 0);
-  *(undefined4 *)this->m_serviceLevel = *(undefined4 *)param_1->m_serviceLevel;
-  this->m_serviceLevel[4] = param_1->m_serviceLevel[4];
-  uVar16 = param_1->field_0xab19;
-  sVar17 = param_1->_padding_;
-  this->m_environment = param_1->m_environment;
+  *(undefined4 *)this->m_serviceLevel = *(undefined4 *)__that->m_serviceLevel;
+  this->m_serviceLevel[4] = __that->m_serviceLevel[4];
+  uVar16 = __that->field_0xab19;
+  sVar17 = __that->_padding_;
+  this->m_environment = __that->m_environment;
   this->field_0xab19 = uVar16;
   this->_padding_ = sVar17;
-  uVar1 = *(undefined8 *)(param_1->m_machineId + 8);
-  uVar2 = *(undefined8 *)(param_1->m_machineId + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_machineId + 0x18);
-  *(undefined8 *)this->m_machineId = *(undefined8 *)param_1->m_machineId;
+  uVar1 = *(undefined8 *)(__that->m_machineId + 8);
+  uVar2 = *(undefined8 *)(__that->m_machineId + 0x10);
+  uVar3 = *(undefined8 *)(__that->m_machineId + 0x18);
+  *(undefined8 *)this->m_machineId = *(undefined8 *)__that->m_machineId;
   *(undefined8 *)(this->m_machineId + 8) = uVar1;
   *(undefined8 *)(this->m_machineId + 0x10) = uVar2;
   *(undefined8 *)(this->m_machineId + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_machineId + 0x28);
-  uVar2 = *(undefined8 *)(param_1->m_machineId + 0x30);
-  uVar3 = *(undefined8 *)(param_1->m_machineId + 0x38);
-  *(undefined8 *)(this->m_machineId + 0x20) = *(undefined8 *)(param_1->m_machineId + 0x20);
+  uVar1 = *(undefined8 *)(__that->m_machineId + 0x28);
+  uVar2 = *(undefined8 *)(__that->m_machineId + 0x30);
+  uVar3 = *(undefined8 *)(__that->m_machineId + 0x38);
+  *(undefined8 *)(this->m_machineId + 0x20) = *(undefined8 *)(__that->m_machineId + 0x20);
   *(undefined8 *)(this->m_machineId + 0x28) = uVar1;
   *(undefined8 *)(this->m_machineId + 0x30) = uVar2;
   *(undefined8 *)(this->m_machineId + 0x38) = uVar3;
-  this->m_taskErrorCode = param_1->m_taskErrorCode;
+  this->m_taskErrorCode = __that->m_taskErrorCode;
   return this;
 }
 
@@ -21273,7 +21392,7 @@ bdLoginResult * __thiscall bdLoginResult::bdLoginResult(bdLoginResult *this,bdLo
 
 bdUmbrellaProviderAccount * __thiscall
 bdUmbrellaProviderAccount::bdUmbrellaProviderAccount
-          (bdUmbrellaProviderAccount *this,bdUmbrellaProviderAccount *param_1)
+          (bdUmbrellaProviderAccount *this,bdUmbrellaProviderAccount *__that)
 
 {
   undefined8 uVar1;
@@ -21283,11 +21402,11 @@ bdUmbrellaProviderAccount::bdUmbrellaProviderAccount
   
   this->_padding_ = (longlong)&_vftable_;
   lVar4 = 2;
-  this->m_linkedAccountID = param_1->m_linkedAccountID;
-  *(undefined8 *)this->m_provider = *(undefined8 *)param_1->m_provider;
-  *(undefined2 *)(this->m_provider + 8) = *(undefined2 *)(param_1->m_provider + 8);
-  this->m_provider[10] = param_1->m_provider[10];
-  pcVar2 = param_1->m_username;
+  this->m_linkedAccountID = __that->m_linkedAccountID;
+  *(undefined8 *)this->m_provider = *(undefined8 *)__that->m_provider;
+  *(undefined2 *)(this->m_provider + 8) = *(undefined2 *)(__that->m_provider + 8);
+  this->m_provider[10] = __that->m_provider[10];
+  pcVar2 = __that->m_username;
   pcVar3 = this->m_username;
   do {
     uVar1 = *(undefined8 *)(pcVar2 + 8);
@@ -21318,7 +21437,7 @@ bdUmbrellaProviderAccount::bdUmbrellaProviderAccount
     pcVar2 = pcVar2 + 0x80;
     pcVar3 = pcVar3 + 0x80;
   } while (lVar4 != 0);
-  this->m_authorized = param_1->m_authorized;
+  this->m_authorized = __that->m_authorized;
   return this;
 }
 
@@ -21512,148 +21631,148 @@ bdUpdateUsersInUserListRequest::~bdUpdateUsersInUserListRequest
 // 140C324C0  operator=  (line unknown)
 
 bdUploadFilesInfo * __thiscall
-bdUploadFilesInfo::operator=(bdUploadFilesInfo *this,bdUploadFilesInfo *param_1)
+bdUploadFilesInfo::operator=(bdUploadFilesInfo *this,bdUploadFilesInfo *__that)
 
 {
-  this->m_fileName[0] = param_1->m_fileName[0];
-  this->m_fileName[1] = param_1->m_fileName[1];
-  this->m_fileName[2] = param_1->m_fileName[2];
-  this->m_fileName[3] = param_1->m_fileName[3];
-  this->m_fileName[4] = param_1->m_fileName[4];
-  this->m_fileName[5] = param_1->m_fileName[5];
-  this->m_fileName[6] = param_1->m_fileName[6];
-  this->m_fileName[7] = param_1->m_fileName[7];
-  this->m_fileName[8] = param_1->m_fileName[8];
-  this->m_fileName[9] = param_1->m_fileName[9];
-  this->m_fileName[10] = param_1->m_fileName[10];
-  this->m_fileName[0xb] = param_1->m_fileName[0xb];
-  this->m_fileName[0xc] = param_1->m_fileName[0xc];
-  this->m_fileName[0xd] = param_1->m_fileName[0xd];
-  this->m_fileName[0xe] = param_1->m_fileName[0xe];
-  this->m_fileName[0xf] = param_1->m_fileName[0xf];
-  this->m_fileName[0x10] = param_1->m_fileName[0x10];
-  this->m_fileName[0x11] = param_1->m_fileName[0x11];
-  this->m_fileName[0x12] = param_1->m_fileName[0x12];
-  this->m_fileName[0x13] = param_1->m_fileName[0x13];
-  this->m_fileName[0x14] = param_1->m_fileName[0x14];
-  this->m_fileName[0x15] = param_1->m_fileName[0x15];
-  this->m_fileName[0x16] = param_1->m_fileName[0x16];
-  this->m_fileName[0x17] = param_1->m_fileName[0x17];
-  this->m_fileName[0x18] = param_1->m_fileName[0x18];
-  this->m_fileName[0x19] = param_1->m_fileName[0x19];
-  this->m_fileName[0x1a] = param_1->m_fileName[0x1a];
-  this->m_fileName[0x1b] = param_1->m_fileName[0x1b];
-  this->m_fileName[0x1c] = param_1->m_fileName[0x1c];
-  this->m_fileName[0x1d] = param_1->m_fileName[0x1d];
-  this->m_fileName[0x1e] = param_1->m_fileName[0x1e];
-  this->m_fileName[0x1f] = param_1->m_fileName[0x1f];
-  this->m_fileName[0x20] = param_1->m_fileName[0x20];
-  this->m_fileName[0x21] = param_1->m_fileName[0x21];
-  this->m_fileName[0x22] = param_1->m_fileName[0x22];
-  this->m_fileName[0x23] = param_1->m_fileName[0x23];
-  this->m_fileName[0x24] = param_1->m_fileName[0x24];
-  this->m_fileName[0x25] = param_1->m_fileName[0x25];
-  this->m_fileName[0x26] = param_1->m_fileName[0x26];
-  this->m_fileName[0x27] = param_1->m_fileName[0x27];
-  this->m_fileName[0x28] = param_1->m_fileName[0x28];
-  this->m_fileName[0x29] = param_1->m_fileName[0x29];
-  this->m_fileName[0x2a] = param_1->m_fileName[0x2a];
-  this->m_fileName[0x2b] = param_1->m_fileName[0x2b];
-  this->m_fileName[0x2c] = param_1->m_fileName[0x2c];
-  this->m_fileName[0x2d] = param_1->m_fileName[0x2d];
-  this->m_fileName[0x2e] = param_1->m_fileName[0x2e];
-  this->m_fileName[0x2f] = param_1->m_fileName[0x2f];
-  this->m_fileName[0x30] = param_1->m_fileName[0x30];
-  this->m_fileName[0x31] = param_1->m_fileName[0x31];
-  this->m_fileName[0x32] = param_1->m_fileName[0x32];
-  this->m_fileName[0x33] = param_1->m_fileName[0x33];
-  this->m_fileName[0x34] = param_1->m_fileName[0x34];
-  this->m_fileName[0x35] = param_1->m_fileName[0x35];
-  this->m_fileName[0x36] = param_1->m_fileName[0x36];
-  this->m_fileName[0x37] = param_1->m_fileName[0x37];
-  this->m_fileName[0x38] = param_1->m_fileName[0x38];
-  this->m_fileName[0x39] = param_1->m_fileName[0x39];
-  this->m_fileName[0x3a] = param_1->m_fileName[0x3a];
-  this->m_fileName[0x3b] = param_1->m_fileName[0x3b];
-  this->m_fileName[0x3c] = param_1->m_fileName[0x3c];
-  this->m_fileName[0x3d] = param_1->m_fileName[0x3d];
-  this->m_fileName[0x3e] = param_1->m_fileName[0x3e];
-  this->m_fileName[0x3f] = param_1->m_fileName[0x3f];
-  this->m_fileName[0x40] = param_1->m_fileName[0x40];
-  this->m_fileName[0x41] = param_1->m_fileName[0x41];
-  this->m_fileName[0x42] = param_1->m_fileName[0x42];
-  this->m_fileName[0x43] = param_1->m_fileName[0x43];
-  this->m_fileName[0x44] = param_1->m_fileName[0x44];
-  this->m_fileName[0x45] = param_1->m_fileName[0x45];
-  this->m_fileName[0x46] = param_1->m_fileName[0x46];
-  this->m_fileName[0x47] = param_1->m_fileName[0x47];
-  this->m_fileName[0x48] = param_1->m_fileName[0x48];
-  this->m_fileName[0x49] = param_1->m_fileName[0x49];
-  this->m_fileName[0x4a] = param_1->m_fileName[0x4a];
-  this->m_fileName[0x4b] = param_1->m_fileName[0x4b];
-  this->m_fileName[0x4c] = param_1->m_fileName[0x4c];
-  this->m_fileName[0x4d] = param_1->m_fileName[0x4d];
-  this->m_fileName[0x4e] = param_1->m_fileName[0x4e];
-  this->m_fileName[0x4f] = param_1->m_fileName[0x4f];
-  this->m_fileName[0x50] = param_1->m_fileName[0x50];
-  this->m_fileName[0x51] = param_1->m_fileName[0x51];
-  this->m_fileName[0x52] = param_1->m_fileName[0x52];
-  this->m_fileName[0x53] = param_1->m_fileName[0x53];
-  this->m_fileName[0x54] = param_1->m_fileName[0x54];
-  this->m_fileName[0x55] = param_1->m_fileName[0x55];
-  this->m_fileName[0x56] = param_1->m_fileName[0x56];
-  this->m_fileName[0x57] = param_1->m_fileName[0x57];
-  this->m_fileName[0x58] = param_1->m_fileName[0x58];
-  this->m_fileName[0x59] = param_1->m_fileName[0x59];
-  this->m_fileName[0x5a] = param_1->m_fileName[0x5a];
-  this->m_fileName[0x5b] = param_1->m_fileName[0x5b];
-  this->m_fileName[0x5c] = param_1->m_fileName[0x5c];
-  this->m_fileName[0x5d] = param_1->m_fileName[0x5d];
-  this->m_fileName[0x5e] = param_1->m_fileName[0x5e];
-  this->m_fileName[0x5f] = param_1->m_fileName[0x5f];
-  this->m_fileName[0x60] = param_1->m_fileName[0x60];
-  this->m_fileName[0x61] = param_1->m_fileName[0x61];
-  this->m_fileName[0x62] = param_1->m_fileName[0x62];
-  this->m_fileName[99] = param_1->m_fileName[99];
-  this->m_fileName[100] = param_1->m_fileName[100];
-  this->m_fileName[0x65] = param_1->m_fileName[0x65];
-  this->m_fileName[0x66] = param_1->m_fileName[0x66];
-  this->m_fileName[0x67] = param_1->m_fileName[0x67];
-  this->m_fileName[0x68] = param_1->m_fileName[0x68];
-  this->m_fileName[0x69] = param_1->m_fileName[0x69];
-  this->m_fileName[0x6a] = param_1->m_fileName[0x6a];
-  this->m_fileName[0x6b] = param_1->m_fileName[0x6b];
-  this->m_fileName[0x6c] = param_1->m_fileName[0x6c];
-  this->m_fileName[0x6d] = param_1->m_fileName[0x6d];
-  this->m_fileName[0x6e] = param_1->m_fileName[0x6e];
-  this->m_fileName[0x6f] = param_1->m_fileName[0x6f];
-  this->m_fileName[0x70] = param_1->m_fileName[0x70];
-  this->m_fileName[0x71] = param_1->m_fileName[0x71];
-  this->m_fileName[0x72] = param_1->m_fileName[0x72];
-  this->m_fileName[0x73] = param_1->m_fileName[0x73];
-  this->m_fileName[0x74] = param_1->m_fileName[0x74];
-  this->m_fileName[0x75] = param_1->m_fileName[0x75];
-  this->m_fileName[0x76] = param_1->m_fileName[0x76];
-  this->m_fileName[0x77] = param_1->m_fileName[0x77];
-  this->m_fileName[0x78] = param_1->m_fileName[0x78];
-  this->m_fileName[0x79] = param_1->m_fileName[0x79];
-  this->m_fileName[0x7a] = param_1->m_fileName[0x7a];
-  this->m_fileName[0x7b] = param_1->m_fileName[0x7b];
-  this->m_fileName[0x7c] = param_1->m_fileName[0x7c];
-  this->m_fileName[0x7d] = param_1->m_fileName[0x7d];
-  this->m_fileName[0x7e] = param_1->m_fileName[0x7e];
-  this->m_fileName[0x7f] = param_1->m_fileName[0x7f];
+  this->m_fileName[0] = __that->m_fileName[0];
+  this->m_fileName[1] = __that->m_fileName[1];
+  this->m_fileName[2] = __that->m_fileName[2];
+  this->m_fileName[3] = __that->m_fileName[3];
+  this->m_fileName[4] = __that->m_fileName[4];
+  this->m_fileName[5] = __that->m_fileName[5];
+  this->m_fileName[6] = __that->m_fileName[6];
+  this->m_fileName[7] = __that->m_fileName[7];
+  this->m_fileName[8] = __that->m_fileName[8];
+  this->m_fileName[9] = __that->m_fileName[9];
+  this->m_fileName[10] = __that->m_fileName[10];
+  this->m_fileName[0xb] = __that->m_fileName[0xb];
+  this->m_fileName[0xc] = __that->m_fileName[0xc];
+  this->m_fileName[0xd] = __that->m_fileName[0xd];
+  this->m_fileName[0xe] = __that->m_fileName[0xe];
+  this->m_fileName[0xf] = __that->m_fileName[0xf];
+  this->m_fileName[0x10] = __that->m_fileName[0x10];
+  this->m_fileName[0x11] = __that->m_fileName[0x11];
+  this->m_fileName[0x12] = __that->m_fileName[0x12];
+  this->m_fileName[0x13] = __that->m_fileName[0x13];
+  this->m_fileName[0x14] = __that->m_fileName[0x14];
+  this->m_fileName[0x15] = __that->m_fileName[0x15];
+  this->m_fileName[0x16] = __that->m_fileName[0x16];
+  this->m_fileName[0x17] = __that->m_fileName[0x17];
+  this->m_fileName[0x18] = __that->m_fileName[0x18];
+  this->m_fileName[0x19] = __that->m_fileName[0x19];
+  this->m_fileName[0x1a] = __that->m_fileName[0x1a];
+  this->m_fileName[0x1b] = __that->m_fileName[0x1b];
+  this->m_fileName[0x1c] = __that->m_fileName[0x1c];
+  this->m_fileName[0x1d] = __that->m_fileName[0x1d];
+  this->m_fileName[0x1e] = __that->m_fileName[0x1e];
+  this->m_fileName[0x1f] = __that->m_fileName[0x1f];
+  this->m_fileName[0x20] = __that->m_fileName[0x20];
+  this->m_fileName[0x21] = __that->m_fileName[0x21];
+  this->m_fileName[0x22] = __that->m_fileName[0x22];
+  this->m_fileName[0x23] = __that->m_fileName[0x23];
+  this->m_fileName[0x24] = __that->m_fileName[0x24];
+  this->m_fileName[0x25] = __that->m_fileName[0x25];
+  this->m_fileName[0x26] = __that->m_fileName[0x26];
+  this->m_fileName[0x27] = __that->m_fileName[0x27];
+  this->m_fileName[0x28] = __that->m_fileName[0x28];
+  this->m_fileName[0x29] = __that->m_fileName[0x29];
+  this->m_fileName[0x2a] = __that->m_fileName[0x2a];
+  this->m_fileName[0x2b] = __that->m_fileName[0x2b];
+  this->m_fileName[0x2c] = __that->m_fileName[0x2c];
+  this->m_fileName[0x2d] = __that->m_fileName[0x2d];
+  this->m_fileName[0x2e] = __that->m_fileName[0x2e];
+  this->m_fileName[0x2f] = __that->m_fileName[0x2f];
+  this->m_fileName[0x30] = __that->m_fileName[0x30];
+  this->m_fileName[0x31] = __that->m_fileName[0x31];
+  this->m_fileName[0x32] = __that->m_fileName[0x32];
+  this->m_fileName[0x33] = __that->m_fileName[0x33];
+  this->m_fileName[0x34] = __that->m_fileName[0x34];
+  this->m_fileName[0x35] = __that->m_fileName[0x35];
+  this->m_fileName[0x36] = __that->m_fileName[0x36];
+  this->m_fileName[0x37] = __that->m_fileName[0x37];
+  this->m_fileName[0x38] = __that->m_fileName[0x38];
+  this->m_fileName[0x39] = __that->m_fileName[0x39];
+  this->m_fileName[0x3a] = __that->m_fileName[0x3a];
+  this->m_fileName[0x3b] = __that->m_fileName[0x3b];
+  this->m_fileName[0x3c] = __that->m_fileName[0x3c];
+  this->m_fileName[0x3d] = __that->m_fileName[0x3d];
+  this->m_fileName[0x3e] = __that->m_fileName[0x3e];
+  this->m_fileName[0x3f] = __that->m_fileName[0x3f];
+  this->m_fileName[0x40] = __that->m_fileName[0x40];
+  this->m_fileName[0x41] = __that->m_fileName[0x41];
+  this->m_fileName[0x42] = __that->m_fileName[0x42];
+  this->m_fileName[0x43] = __that->m_fileName[0x43];
+  this->m_fileName[0x44] = __that->m_fileName[0x44];
+  this->m_fileName[0x45] = __that->m_fileName[0x45];
+  this->m_fileName[0x46] = __that->m_fileName[0x46];
+  this->m_fileName[0x47] = __that->m_fileName[0x47];
+  this->m_fileName[0x48] = __that->m_fileName[0x48];
+  this->m_fileName[0x49] = __that->m_fileName[0x49];
+  this->m_fileName[0x4a] = __that->m_fileName[0x4a];
+  this->m_fileName[0x4b] = __that->m_fileName[0x4b];
+  this->m_fileName[0x4c] = __that->m_fileName[0x4c];
+  this->m_fileName[0x4d] = __that->m_fileName[0x4d];
+  this->m_fileName[0x4e] = __that->m_fileName[0x4e];
+  this->m_fileName[0x4f] = __that->m_fileName[0x4f];
+  this->m_fileName[0x50] = __that->m_fileName[0x50];
+  this->m_fileName[0x51] = __that->m_fileName[0x51];
+  this->m_fileName[0x52] = __that->m_fileName[0x52];
+  this->m_fileName[0x53] = __that->m_fileName[0x53];
+  this->m_fileName[0x54] = __that->m_fileName[0x54];
+  this->m_fileName[0x55] = __that->m_fileName[0x55];
+  this->m_fileName[0x56] = __that->m_fileName[0x56];
+  this->m_fileName[0x57] = __that->m_fileName[0x57];
+  this->m_fileName[0x58] = __that->m_fileName[0x58];
+  this->m_fileName[0x59] = __that->m_fileName[0x59];
+  this->m_fileName[0x5a] = __that->m_fileName[0x5a];
+  this->m_fileName[0x5b] = __that->m_fileName[0x5b];
+  this->m_fileName[0x5c] = __that->m_fileName[0x5c];
+  this->m_fileName[0x5d] = __that->m_fileName[0x5d];
+  this->m_fileName[0x5e] = __that->m_fileName[0x5e];
+  this->m_fileName[0x5f] = __that->m_fileName[0x5f];
+  this->m_fileName[0x60] = __that->m_fileName[0x60];
+  this->m_fileName[0x61] = __that->m_fileName[0x61];
+  this->m_fileName[0x62] = __that->m_fileName[0x62];
+  this->m_fileName[99] = __that->m_fileName[99];
+  this->m_fileName[100] = __that->m_fileName[100];
+  this->m_fileName[0x65] = __that->m_fileName[0x65];
+  this->m_fileName[0x66] = __that->m_fileName[0x66];
+  this->m_fileName[0x67] = __that->m_fileName[0x67];
+  this->m_fileName[0x68] = __that->m_fileName[0x68];
+  this->m_fileName[0x69] = __that->m_fileName[0x69];
+  this->m_fileName[0x6a] = __that->m_fileName[0x6a];
+  this->m_fileName[0x6b] = __that->m_fileName[0x6b];
+  this->m_fileName[0x6c] = __that->m_fileName[0x6c];
+  this->m_fileName[0x6d] = __that->m_fileName[0x6d];
+  this->m_fileName[0x6e] = __that->m_fileName[0x6e];
+  this->m_fileName[0x6f] = __that->m_fileName[0x6f];
+  this->m_fileName[0x70] = __that->m_fileName[0x70];
+  this->m_fileName[0x71] = __that->m_fileName[0x71];
+  this->m_fileName[0x72] = __that->m_fileName[0x72];
+  this->m_fileName[0x73] = __that->m_fileName[0x73];
+  this->m_fileName[0x74] = __that->m_fileName[0x74];
+  this->m_fileName[0x75] = __that->m_fileName[0x75];
+  this->m_fileName[0x76] = __that->m_fileName[0x76];
+  this->m_fileName[0x77] = __that->m_fileName[0x77];
+  this->m_fileName[0x78] = __that->m_fileName[0x78];
+  this->m_fileName[0x79] = __that->m_fileName[0x79];
+  this->m_fileName[0x7a] = __that->m_fileName[0x7a];
+  this->m_fileName[0x7b] = __that->m_fileName[0x7b];
+  this->m_fileName[0x7c] = __that->m_fileName[0x7c];
+  this->m_fileName[0x7d] = __that->m_fileName[0x7d];
+  this->m_fileName[0x7e] = __that->m_fileName[0x7e];
+  this->m_fileName[0x7f] = __that->m_fileName[0x7f];
   bdReferencable::operator=
             ((bdReferencable *)
              (this->m_fileName +
              (longlong)*(int *)(*(longlong *)&(this->m_fileData).field_0x8 + 4) + 0x88),
              (bdReferencable *)
-             (param_1->m_fileName +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_fileData).field_0x8 + 4) + 0x88));
-  (this->m_fileData).m_fileData = (param_1->m_fileData).m_fileData;
-  (this->m_fileData).m_fileSize = (param_1->m_fileData).m_fileSize;
-  this->m_version = param_1->m_version;
-  this->m_visibility = param_1->m_visibility;
+             (__that->m_fileName +
+             (longlong)*(int *)(*(longlong *)&(__that->m_fileData).field_0x8 + 4) + 0x88));
+  (this->m_fileData).m_fileData = (__that->m_fileData).m_fileData;
+  (this->m_fileData).m_fileSize = (__that->m_fileData).m_fileSize;
+  this->m_version = __that->m_version;
+  this->m_visibility = __that->m_visibility;
   return this;
 }
 

@@ -25,10 +25,10 @@ xbox::services::presence::presence_title_record::presence_title_record(presence_
 
 presence_title_record * __thiscall
 xbox::services::presence::presence_title_record::presence_title_record
-          (presence_title_record *this,uint param_1,title_presence_state param_2)
+          (presence_title_record *this,uint titleId,title_presence_state titlePresenceState)
 
 {
-  this->m_titleId = param_1;
+  this->m_titleId = titleId;
   *(undefined8 *)&(this->m_titleName).field_0x10 = 0;
   *(undefined8 *)&(this->m_titleName).field_0x18 = 7;
   *(undefined2 *)&this->m_titleName = 0;
@@ -38,7 +38,7 @@ xbox::services::presence::presence_title_record::presence_title_record
   *(undefined2 *)&this->m_presence = 0;
   this->m_titleViewState = unknown;
   presence_broadcast_record::presence_broadcast_record(&this->m_broadcastRecord);
-  this->m_isTitleActive = param_2 == started;
+  this->m_isTitleActive = titlePresenceState == started;
   return this;
 }
 
@@ -120,10 +120,10 @@ xbox::services::presence::presence_title_record::broadcast_record(presence_title
 
 void __thiscall
 xbox::services::presence::presence_title_record::_Set_title_state
-          (presence_title_record *this,title_presence_state param_1)
+          (presence_title_record *this,title_presence_state state)
 
 {
-  this->m_isTitleActive = param_1 == started;
+  this->m_isTitleActive = state == started;
   return;
 }
 
@@ -132,21 +132,20 @@ xbox::services::presence::presence_title_record::_Set_title_state
 
 bool __thiscall
 xbox::services::presence::presence_title_record::operator!=
-          (presence_title_record *this,presence_title_record *param_1)
+          (presence_title_record *this,presence_title_record *rhs)
 
 {
   bool bVar1;
   
-  bVar1 = presence_broadcast_record::operator!=
-                    (&this->m_broadcastRecord,&param_1->m_broadcastRecord);
-  if (((!bVar1) && (this->m_isTitleActive == param_1->m_isTitleActive)) &&
-     ((this->m_lastModifiedDate).m_interval == (param_1->m_lastModifiedDate).m_interval)) {
+  bVar1 = presence_broadcast_record::operator!=(&this->m_broadcastRecord,&rhs->m_broadcastRecord);
+  if (((!bVar1) && (this->m_isTitleActive == rhs->m_isTitleActive)) &&
+     ((this->m_lastModifiedDate).m_interval == (rhs->m_lastModifiedDate).m_interval)) {
     bVar1 = std::operator!=<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                      (&this->m_presence,&param_1->m_presence);
-    if ((!bVar1) && (this->m_titleId == param_1->m_titleId)) {
+                      (&this->m_presence,&rhs->m_presence);
+    if ((!bVar1) && (this->m_titleId == rhs->m_titleId)) {
       bVar1 = std::operator!=<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                        (&this->m_titleName,&param_1->m_titleName);
-      if ((!bVar1) && (this->m_titleViewState == param_1->m_titleViewState)) {
+                        (&this->m_titleName,&rhs->m_titleName);
+      if ((!bVar1) && (this->m_titleViewState == rhs->m_titleViewState)) {
         return false;
       }
     }
@@ -181,8 +180,8 @@ xbox::services::presence::presence_title_record::_Deserialize
   void *pvVar10;
   ulonglong uVar11;
   wchar_t *pwVar12;
-  wchar_t *******pppppppwVar13;
-  error_category *peVar14;
+  wchar_t *******_Ptr;
+  error_category *peVar13;
   undefined1 auStackY_3b8 [32];
   value local_388 [2];
   error_code local_378;
@@ -738,12 +737,12 @@ LAB_1434b15a4:
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             (&local_1b8.m_broadcastRecord.m_session,pwVar12,local_b8);
-  pppppppwVar13 = local_a8;
+  _Ptr = local_a8;
   if (7 < local_90) {
-    pppppppwVar13 = (wchar_t *******)local_a8[0];
+    _Ptr = (wchar_t *******)local_a8[0];
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_1b8.m_broadcastRecord.m_provider,(wchar_t *)pppppppwVar13,local_98);
+            (&local_1b8.m_broadcastRecord.m_provider,(wchar_t *)_Ptr,local_98);
   local_1b8.m_broadcastRecord.m_viewerCount = local_88;
   local_1b8.m_broadcastRecord.m_startTime.m_interval = local_80.m_interval;
   local_388[0].m_value =
@@ -753,11 +752,11 @@ LAB_1434b15a4:
   uStack_268 = 0xf;
   local_280[0] = 0;
   uVar11 = local_378._0_8_;
-  peVar14 = local_378._Mycat;
+  peVar13 = local_378._Mycat;
   ppVar6 = presence_title_record((presence_title_record *)(local_368 + 0x18),&local_1b8);
   presence_title_record(&__return_storage_ptr__->m_payload,ppVar6);
   *(ulonglong *)&__return_storage_ptr__->m_errorCode = uVar11;
-  (__return_storage_ptr__->m_errorCode)._Mycat = peVar14;
+  (__return_storage_ptr__->m_errorCode)._Mycat = peVar13;
   *(ulonglong *)&__return_storage_ptr__->m_errorMessage =
        CONCAT44(local_280._4_4_,CONCAT22(local_280._2_2_,CONCAT11(local_280[1],local_280[0])));
   *(undefined8 *)&(__return_storage_ptr__->m_errorMessage).field_0x8 = local_280._8_8_;
@@ -809,7 +808,7 @@ LAB_1434b1b9f:
 
 presence_title_view_state __cdecl
 xbox::services::presence::presence_title_record::_Convert_string_to_presence_title_view_state
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value)
 
 {
   void *pvVar1;
@@ -834,9 +833,9 @@ xbox::services::presence::presence_title_record::_Convert_string_to_presence_tit
     pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
              CONCAT62(local_38._2_6_,local_38._0_2_);
   }
-  pbVar4 = param_1;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+  pbVar4 = value;
+  if (7 < *(ulonglong *)&value->field_0x18) {
+    pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
   }
   iVar2 = _wcsicmp((wchar_t *)pbVar4,(wchar_t *)pbVar7);
   if (7 < (ulonglong)local_38._24_8_) {
@@ -867,10 +866,9 @@ xbox::services::presence::presence_title_record::_Convert_string_to_presence_tit
       pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar4 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar4 = value;
+    if (7 < *(ulonglong *)&value->field_0x18) {
+      pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar4,(wchar_t *)pbVar7);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -901,10 +899,10 @@ xbox::services::presence::presence_title_record::_Convert_string_to_presence_tit
         pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  CONCAT62(local_38._2_6_,local_38._0_2_);
       }
-      pbVar4 = param_1;
-      if (7 < *(ulonglong *)&param_1->field_0x18) {
-        pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                  param_1;
+      pbVar4 = value;
+      if (7 < *(ulonglong *)&value->field_0x18) {
+        pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value
+        ;
       }
       iVar2 = _wcsicmp((wchar_t *)pbVar4,(wchar_t *)pbVar7);
       if (7 < (ulonglong)local_38._24_8_) {
@@ -935,11 +933,11 @@ xbox::services::presence::presence_title_record::_Convert_string_to_presence_tit
           pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                    CONCAT62(local_38._2_6_,local_38._0_2_);
         }
-        if (7 < *(ulonglong *)&param_1->field_0x18) {
-          param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                     param_1;
+        if (7 < *(ulonglong *)&value->field_0x18) {
+          value = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                   value;
         }
-        iVar2 = _wcsicmp((wchar_t *)param_1,(wchar_t *)pbVar7);
+        iVar2 = _wcsicmp((wchar_t *)value,(wchar_t *)pbVar7);
         if (7 < (ulonglong)local_38._24_8_) {
           pvVar1 = (void *)CONCAT62(local_38._2_6_,local_38._0_2_);
           uVar6 = local_38._24_8_ * 2 + 2;
@@ -968,23 +966,23 @@ xbox_live_result<xbox::services::presence::presence_title_record> * __thiscall
 xbox::services::xbox_live_result<xbox::services::presence::presence_title_record>::
 xbox_live_result<xbox::services::presence::presence_title_record>
           (xbox_live_result<xbox::services::presence::presence_title_record> *this,
-          presence_title_record *param_1)
+          presence_title_record *payload)
 
 {
   error_category *peVar1;
   ulonglong local_20;
   
-  presence::presence_title_record::presence_title_record(&this->m_payload,param_1);
+  services::presence::presence_title_record::presence_title_record(&this->m_payload,payload);
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar1 = (error_category *)xbox_services_error_code_category();
-  local_20 = (ulonglong)param_1 & 0xffffffff00000000;
+  local_20 = (ulonglong)payload & 0xffffffff00000000;
   *(ulonglong *)&this->m_errorCode = local_20;
   (this->m_errorCode)._Mycat = peVar1;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  presence::presence_title_record::~presence_title_record(param_1);
+  services::presence::presence_title_record::~presence_title_record(payload);
   return this;
 }
 
@@ -995,8 +993,8 @@ xbox_live_result<xbox::services::presence::presence_title_record> * __thiscall
 xbox::services::xbox_live_result<xbox::services::presence::presence_title_record>::
 xbox_live_result<xbox::services::presence::presence_title_record>
           (xbox_live_result<xbox::services::presence::presence_title_record> *this,
-          presence_title_record *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          presence_title_record *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -1006,46 +1004,46 @@ xbox_live_result<xbox::services::presence::presence_title_record>
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   
-  presence::presence_title_record::presence_title_record(&this->m_payload,param_1);
-  uVar7 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  (this->m_errorCode)._Myval = param_2->_Myval;
+  services::presence::presence_title_record::presence_title_record(&this->m_payload,payload);
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  presence::presence_title_record::~presence_title_record(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  services::presence::presence_title_record::~presence_title_record(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar9 = uVar1 + 1;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      uVar9 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -1076,83 +1074,83 @@ xbox::services::xbox_live_result<xbox::services::presence::presence_broadcast_re
 
 presence_title_record * __thiscall
 xbox::services::presence::presence_title_record::presence_title_record
-          (presence_title_record *this,presence_title_record *param_1)
+          (presence_title_record *this,presence_title_record *__that)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  this->m_titleId = param_1->m_titleId;
+  this->m_titleId = __that->m_titleId;
   *(undefined8 *)&(this->m_titleName).field_0x10 = 0;
   *(undefined8 *)&(this->m_titleName).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_titleName).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_titleName).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_titleName).field_0x18;
-  *(undefined8 *)&this->m_titleName = *(undefined8 *)&param_1->m_titleName;
+  uVar1 = *(undefined8 *)&(__that->m_titleName).field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_titleName).field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_titleName).field_0x18;
+  *(undefined8 *)&this->m_titleName = *(undefined8 *)&__that->m_titleName;
   *(undefined8 *)&(this->m_titleName).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_titleName).field_0x10 = uVar2;
   *(undefined8 *)&(this->m_titleName).field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_titleName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_titleName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_titleName = 0;
-  (this->m_lastModifiedDate).m_interval = (param_1->m_lastModifiedDate).m_interval;
-  this->m_isTitleActive = param_1->m_isTitleActive;
+  *(undefined8 *)&(__that->m_titleName).field_0x10 = 0;
+  *(undefined8 *)&(__that->m_titleName).field_0x18 = 7;
+  *(undefined2 *)&__that->m_titleName = 0;
+  (this->m_lastModifiedDate).m_interval = (__that->m_lastModifiedDate).m_interval;
+  this->m_isTitleActive = __that->m_isTitleActive;
   *(undefined8 *)&(this->m_presence).field_0x10 = 0;
   *(undefined8 *)&(this->m_presence).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_presence).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_presence).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_presence).field_0x18;
-  *(undefined8 *)&this->m_presence = *(undefined8 *)&param_1->m_presence;
+  uVar1 = *(undefined8 *)&(__that->m_presence).field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_presence).field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_presence).field_0x18;
+  *(undefined8 *)&this->m_presence = *(undefined8 *)&__that->m_presence;
   *(undefined8 *)&(this->m_presence).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_presence).field_0x10 = uVar2;
   *(undefined8 *)&(this->m_presence).field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_presence).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_presence).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_presence = 0;
-  this->m_titleViewState = param_1->m_titleViewState;
+  *(undefined8 *)&(__that->m_presence).field_0x10 = 0;
+  *(undefined8 *)&(__that->m_presence).field_0x18 = 7;
+  *(undefined2 *)&__that->m_presence = 0;
+  this->m_titleViewState = __that->m_titleViewState;
   *(undefined8 *)&(this->m_broadcastRecord).m_broadcastId.field_0x10 = 0;
   *(undefined8 *)&(this->m_broadcastRecord).m_broadcastId.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_broadcastRecord).m_broadcastId.field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_broadcastRecord).m_broadcastId.field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_broadcastRecord).m_broadcastId.field_0x18;
+  uVar1 = *(undefined8 *)&(__that->m_broadcastRecord).m_broadcastId.field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_broadcastRecord).m_broadcastId.field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_broadcastRecord).m_broadcastId.field_0x18;
   *(undefined8 *)&(this->m_broadcastRecord).m_broadcastId =
-       *(undefined8 *)&(param_1->m_broadcastRecord).m_broadcastId;
+       *(undefined8 *)&(__that->m_broadcastRecord).m_broadcastId;
   *(undefined8 *)&(this->m_broadcastRecord).m_broadcastId.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_broadcastRecord).m_broadcastId.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_broadcastRecord).m_broadcastId.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_broadcastRecord).m_broadcastId.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_broadcastRecord).m_broadcastId.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_broadcastRecord).m_broadcastId = 0;
+  *(undefined8 *)&(__that->m_broadcastRecord).m_broadcastId.field_0x10 = 0;
+  *(undefined8 *)&(__that->m_broadcastRecord).m_broadcastId.field_0x18 = 7;
+  *(undefined2 *)&(__that->m_broadcastRecord).m_broadcastId = 0;
   *(undefined8 *)&(this->m_broadcastRecord).m_session.field_0x10 = 0;
   *(undefined8 *)&(this->m_broadcastRecord).m_session.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_broadcastRecord).m_session.field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_broadcastRecord).m_session.field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_broadcastRecord).m_session.field_0x18;
+  uVar1 = *(undefined8 *)&(__that->m_broadcastRecord).m_session.field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_broadcastRecord).m_session.field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_broadcastRecord).m_session.field_0x18;
   *(undefined8 *)&(this->m_broadcastRecord).m_session =
-       *(undefined8 *)&(param_1->m_broadcastRecord).m_session;
+       *(undefined8 *)&(__that->m_broadcastRecord).m_session;
   *(undefined8 *)&(this->m_broadcastRecord).m_session.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_broadcastRecord).m_session.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_broadcastRecord).m_session.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_broadcastRecord).m_session.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_broadcastRecord).m_session.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_broadcastRecord).m_session = 0;
+  *(undefined8 *)&(__that->m_broadcastRecord).m_session.field_0x10 = 0;
+  *(undefined8 *)&(__that->m_broadcastRecord).m_session.field_0x18 = 7;
+  *(undefined2 *)&(__that->m_broadcastRecord).m_session = 0;
   *(undefined8 *)&(this->m_broadcastRecord).m_provider.field_0x10 = 0;
   *(undefined8 *)&(this->m_broadcastRecord).m_provider.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_broadcastRecord).m_provider.field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_broadcastRecord).m_provider.field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_broadcastRecord).m_provider.field_0x18;
+  uVar1 = *(undefined8 *)&(__that->m_broadcastRecord).m_provider.field_0x8;
+  uVar2 = *(undefined8 *)&(__that->m_broadcastRecord).m_provider.field_0x10;
+  uVar3 = *(undefined8 *)&(__that->m_broadcastRecord).m_provider.field_0x18;
   *(undefined8 *)&(this->m_broadcastRecord).m_provider =
-       *(undefined8 *)&(param_1->m_broadcastRecord).m_provider;
+       *(undefined8 *)&(__that->m_broadcastRecord).m_provider;
   *(undefined8 *)&(this->m_broadcastRecord).m_provider.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_broadcastRecord).m_provider.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_broadcastRecord).m_provider.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_broadcastRecord).m_provider.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_broadcastRecord).m_provider.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_broadcastRecord).m_provider = 0;
-  (this->m_broadcastRecord).m_viewerCount = (param_1->m_broadcastRecord).m_viewerCount;
+  *(undefined8 *)&(__that->m_broadcastRecord).m_provider.field_0x10 = 0;
+  *(undefined8 *)&(__that->m_broadcastRecord).m_provider.field_0x18 = 7;
+  *(undefined2 *)&(__that->m_broadcastRecord).m_provider = 0;
+  (this->m_broadcastRecord).m_viewerCount = (__that->m_broadcastRecord).m_viewerCount;
   (this->m_broadcastRecord).m_startTime.m_interval =
-       (param_1->m_broadcastRecord).m_startTime.m_interval;
+       (__that->m_broadcastRecord).m_startTime.m_interval;
   return this;
 }
 
@@ -1161,31 +1159,31 @@ xbox::services::presence::presence_title_record::presence_title_record
 
 presence_title_record * __thiscall
 xbox::services::presence::presence_title_record::presence_title_record
-          (presence_title_record *this,presence_title_record *param_1)
+          (presence_title_record *this,presence_title_record *__that)
 
 {
-  this->m_titleId = param_1->m_titleId;
+  this->m_titleId = __that->m_titleId;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_titleName,&param_1->m_titleName);
-  (this->m_lastModifiedDate).m_interval = (param_1->m_lastModifiedDate).m_interval;
-  this->m_isTitleActive = param_1->m_isTitleActive;
+            (&this->m_titleName,&__that->m_titleName);
+  (this->m_lastModifiedDate).m_interval = (__that->m_lastModifiedDate).m_interval;
+  this->m_isTitleActive = __that->m_isTitleActive;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_presence,&param_1->m_presence);
-  this->m_titleViewState = param_1->m_titleViewState;
+            (&this->m_presence,&__that->m_presence);
+  this->m_titleViewState = __that->m_titleViewState;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_broadcastRecord).m_broadcastId,&(param_1->m_broadcastRecord).m_broadcastId);
+            (&(this->m_broadcastRecord).m_broadcastId,&(__that->m_broadcastRecord).m_broadcastId);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_broadcastRecord).m_session,&(param_1->m_broadcastRecord).m_session);
+            (&(this->m_broadcastRecord).m_session,&(__that->m_broadcastRecord).m_session);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_broadcastRecord).m_provider,&(param_1->m_broadcastRecord).m_provider);
-  (this->m_broadcastRecord).m_viewerCount = (param_1->m_broadcastRecord).m_viewerCount;
+            (&(this->m_broadcastRecord).m_provider,&(__that->m_broadcastRecord).m_provider);
+  (this->m_broadcastRecord).m_viewerCount = (__that->m_broadcastRecord).m_viewerCount;
   (this->m_broadcastRecord).m_startTime.m_interval =
-       (param_1->m_broadcastRecord).m_startTime.m_interval;
+       (__that->m_broadcastRecord).m_startTime.m_interval;
   return this;
 }
 
@@ -1200,28 +1198,28 @@ xbox::services::xbox_live_result<xbox::services::presence::presence_broadcast_re
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  presence::presence_broadcast_record::~presence_broadcast_record(&this->m_payload);
+  services::presence::presence_broadcast_record::~presence_broadcast_record(&this->m_payload);
   return;
 }
 

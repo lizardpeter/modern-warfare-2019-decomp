@@ -30,46 +30,46 @@ char * __cdecl LiveStorage_GetLocalPlaylistFilename(void)
 // global s_playlistOutOfDate 14cce1b30 HighGlobal bool (1)
 // ptradd PTRSUB 14cdc9d78 40 1
 
-bool __cdecl LiveStorage_LoadPlaylistsFromFastfile(int param_1)
+bool __cdecl LiveStorage_LoadPlaylistsFromFastfile(int controllerIndex)
 
 {
-  char *pcVar1;
+  char *buffer;
   Mem_LargeLocal local_20;
   
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x18000,"max_raw_buf buf");
-  pcVar1 = DB_ReadRawFile((playlistFilename->current).string,local_20.m_ptr,0x18000);
-  if (pcVar1 != (char *)0x0) {
+  buffer = DB_ReadRawFile((playlistFilename->current).string,local_20.m_ptr,0x18000);
+  if (buffer != (char *)0x0) {
     g_playlistsFetched = true;
-    Playlist_ParsePlaylists(pcVar1);
+    Playlist_ParsePlaylists(buffer);
     UI_ValidatePlaylistNum();
     UI_UpdatePulsePlaylistActive();
     s_playlistOutOfDate = false;
   }
   Mem_LargeLocal::~Mem_LargeLocal(&local_20);
-  return pcVar1 != (char *)0x0;
+  return buffer != (char *)0x0;
 }
 
 
 // 1428C7F40  GetStatsFilename  (xb3/xb3_storage.cpp:78)
 
-void __cdecl GetStatsFilename(int param_1,char *param_2,int param_3)
+void __cdecl GetStatsFilename(int controllerIndex,char *filename,int buflen)
 
 {
   ulong64 uVar1;
   
-  if ((ulonglong)(longlong)param_3 < 0x1e) {
+  if ((ulonglong)(longlong)buflen < 0x1e) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_storage.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"( buflen ) >= ( sizeof( \"mpdata\" ) + 1 + 21 + 1 )",
                        "%s >= %s\n\t%i, %i");
   }
-  uVar1 = Live_GetPlatformUserId(param_1);
+  uVar1 = Live_GetPlatformUserId(controllerIndex);
   if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_storage.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(platformId != (0))","%s");
   }
-  Com_sprintf(param_2,(longlong)param_3,"%s_%zu");
+  Com_sprintf(filename,(longlong)buflen,"%s_%zu");
   return;
 }
 
@@ -80,20 +80,20 @@ void __cdecl GetStatsFilename(int param_1,char *param_2,int param_3)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl LiveStorage_WriteStats_Thread(uint param_1)
+void __cdecl LiveStorage_WriteStats_Thread(uint threadContext)
 
 {
-  int iVar1;
-  bool bVar2;
-  MemCardFileHandle MVar3;
-  MemcardError *pMVar4;
-  longlong lVar5;
+  int controllerIndex;
+  bool bVar1;
+  MemCardFileHandle file;
+  MemcardError *pMVar2;
+  longlong lVar3;
   undefined1 auStackY_a8 [32];
   char local_58 [40];
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 != 0x10) {
+  if (threadContext != 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_storage.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"( threadContext ) == ( THREAD_CONTEXT_STATS_WRITE )",
@@ -101,8 +101,8 @@ void __cdecl LiveStorage_WriteStats_Thread(uint param_1)
   }
   while( true ) {
     Sys_WaitStatsWriteEvent();
-    bVar2 = Com_GameMode_SupportsFeature(PLAYER_STATS);
-    if (!bVar2) {
+    bVar1 = Com_GameMode_SupportsFeature(PLAYER_STATS);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_storage.cpp",99,
                          ASSERT_TYPE_ASSERT,
@@ -111,22 +111,22 @@ void __cdecl LiveStorage_WriteStats_Thread(uint param_1)
     }
     Sys_EnterCriticalSection(CRITSECT_STATS_WRITE);
     Sys_Milliseconds();
-    iVar1 = g_saveStatsControllerIndex;
-    lVar5 = (longlong)g_saveStatsControllerIndex;
+    controllerIndex = g_saveStatsControllerIndex;
+    lVar3 = (longlong)g_saveStatsControllerIndex;
     GetStatsFilename(g_saveStatsControllerIndex,local_58,0x25);
-    if (0x10000 < controllerStatData[lVar5].writeStatsSize) break;
-    MVar3 = MemCard_OpenFile(local_58,MEMCARD_WRITE,MEMCARD_SIZEHINT_SMALL,iVar1);
-    if (MVar3.handle == 0) {
+    if (0x10000 < controllerStatData[lVar3].writeStatsSize) break;
+    file = MemCard_OpenFile(local_58,MEMCARD_WRITE,MEMCARD_SIZEHINT_SMALL,controllerIndex);
+    if (file.handle == 0) {
       MemCard_GetOpenError();
       Com_Printf(0x10,"Unable to open stats file \"%s\" for write for controller %i (error: %s)\n");
     }
     else {
       Sys_Milliseconds();
-      MemCard_WriteFile(MVar3,controllerStatData[lVar5].writeStatsBuffer,
-                        controllerStatData[lVar5].writeStatsSize);
-      MemCard_CloseFile(MVar3,true);
-      pMVar4 = MemCard_GetWriteError();
-      if (pMVar4->isError == false) {
+      MemCard_WriteFile(file,controllerStatData[lVar3].writeStatsBuffer,
+                        controllerStatData[lVar3].writeStatsSize);
+      MemCard_CloseFile(file,true);
+      pMVar2 = MemCard_GetWriteError();
+      if (pMVar2->isError == false) {
         Sys_Milliseconds();
         Com_Printf(0x10,
                    "Saved stats into file \"%s\" for controller %i. (%i msec to open, %i msec total)\n"
@@ -137,13 +137,13 @@ void __cdecl LiveStorage_WriteStats_Thread(uint param_1)
         Com_Printf(0x10,"Failed to write stats into file \"%s\" for controller %i.  Error: %s");
       }
     }
-    if (controllerStatData[lVar5].writeStatsBufferInUse == false) {
+    if (controllerStatData[lVar3].writeStatsBufferInUse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_storage.cpp",0x89,
                          ASSERT_TYPE_ASSERT,
                          "(controllerStatData[controllerIndex].writeStatsBufferInUse)","%s");
     }
-    controllerStatData[lVar5].writeStatsBufferInUse = false;
+    controllerStatData[lVar3].writeStatsBufferInUse = false;
     Sys_ResetStatsWriteEvent();
     Sys_LeaveCriticalSection(CRITSECT_STATS_WRITE);
   }
@@ -171,7 +171,7 @@ void __cdecl LiveStorage_InitWriteStatsThread(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_WriteStats(int param_1)
+void __cdecl LiveStorage_WriteStats(int controllerIndex)
 
 {
   PlayerStatNetworkData *pPVar1;
@@ -179,13 +179,13 @@ void __cdecl LiveStorage_WriteStats(int param_1)
   int iVar3;
   uint uVar4;
   uint uVar5;
-  StatsGroup SVar6;
-  longlong lVar7;
+  StatsGroup statsGroup;
+  longlong lVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  PlayerStats_u_0 *pPVar10;
-  byte *pbVar11;
-  longlong lVar12;
+  PlayerStats_u_0 *pPVar9;
+  byte *pbVar10;
+  longlong lVar11;
   undefined1 auStackY_58 [32];
   bool local_28 [8];
   ulonglong local_20;
@@ -196,151 +196,160 @@ void __cdecl LiveStorage_WriteStats(int param_1)
     Com_Printf(6,"Not writing stats: game mode disabled (cont %i)\n");
     return;
   }
-  if (controllerStatData[param_1].playerStats[1].statsFetched == false) {
+  if (controllerStatData[controllerIndex].playerStats[1].statsFetched == false) {
     Com_Printf(6,"Not writing stats: stats not fetched (cont %i)\n");
   }
   else {
-    bVar2 = LiveStorage_HasDirtyStatsBlob(param_1,STATS_OFFLINE);
+    bVar2 = LiveStorage_HasDirtyStatsBlob(controllerIndex,STATS_OFFLINE);
     if (bVar2) {
-      if (controllerStatData[param_1].playerStats[1].allowSavingProgress == false) {
+      if (controllerStatData[controllerIndex].playerStats[1].allowSavingProgress == false) {
         Com_Printf(6,"Not writing stats: allowSavingProgress(no save device selected) (cont %i)\n");
       }
       else {
-        bVar2 = Live_IsSignedIn(param_1);
+        bVar2 = Live_IsSignedIn(controllerIndex);
         if (bVar2) {
-          if (controllerStatData[param_1].writeStatsBufferInUse == false) {
-            LiveStorage_LocallyUnObfuscateStats(param_1,local_28);
-            uVar9 = 0xffffffff;
-            pPVar10 = &controllerStatData[param_1].playerStats[1].field0_0x0;
-            lVar7 = 0x4c7;
-            uVar5 = 0xffffffff;
+          if (controllerStatData[controllerIndex].writeStatsBufferInUse == false) {
+            LiveStorage_LocallyUnObfuscateStats(controllerIndex,local_28);
             uVar8 = 0xffffffff;
-            lVar12 = 0x4c7;
+            pPVar9 = &controllerStatData[controllerIndex].playerStats[1].field0_0x0;
+            lVar6 = 0x4c7;
+            uVar5 = 0xffffffff;
+            uVar7 = 0xffffffff;
+            lVar11 = 0x4c7;
             do {
-              pPVar10 = (PlayerStats_u_0 *)(pPVar10->data + 4);
-              uVar4 = g_crc32Table[uVar8 & 0xff ^ (ulonglong)pPVar10->data[0]] ^ (uint)(uVar8 >> 8);
-              uVar4 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)pPVar10->data[1]] ^
+              pPVar9 = (PlayerStats_u_0 *)(pPVar9->data + 4);
+              uVar4 = g_crc32Table[uVar7 & 0xff ^ (ulonglong)pPVar9->data[0]] ^ (uint)(uVar7 >> 8);
+              uVar4 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)pPVar9->data[1]] ^
                       uVar4 >> 8;
-              uVar4 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)pPVar10->data[2]] ^
+              uVar4 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)pPVar9->data[2]] ^
                       uVar4 >> 8;
-              uVar4 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)pPVar10->data[3]] ^
+              uVar4 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)pPVar9->data[3]] ^
                       uVar4 >> 8;
-              uVar8 = (ulonglong)uVar4;
-              lVar12 = lVar12 + -1;
-            } while (lVar12 != 0);
+              uVar7 = (ulonglong)uVar4;
+              lVar11 = lVar11 + -1;
+            } while (lVar11 != 0);
             uVar4 = ~uVar4;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0] = (uchar)uVar4;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[1] = (uchar)(uVar4 >> 8);
-            lVar12 = 0xf89;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[3] = (uchar)(uVar4 >> 0x18);
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[2] = (uchar)(uVar4 >> 0x10);
-            pbVar11 = controllerStatData[param_1].playerStats[1].field0_0x0.data + 0x1324;
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0] = (uchar)uVar4;
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[1] =
+                 (uchar)(uVar4 >> 8);
+            lVar11 = 0xf89;
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[3] =
+                 (uchar)(uVar4 >> 0x18);
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[2] =
+                 (uchar)(uVar4 >> 0x10);
+            pbVar10 = controllerStatData[controllerIndex].playerStats[1].field0_0x0.data + 0x1324;
             do {
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)*pbVar11] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[1]] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[2]] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[3]] ^ uVar5 >> 8;
-              lVar12 = lVar12 + -1;
-              pbVar11 = pbVar11 + 4;
-            } while (lVar12 != 0);
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)*pbVar10] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[1]] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[2]] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[3]] ^ uVar5 >> 8;
+              lVar11 = lVar11 + -1;
+              pbVar10 = pbVar10 + 4;
+            } while (lVar11 != 0);
             uVar5 = ~uVar5;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x1320] = (uchar)uVar5;
-            lVar12 = 0xe57;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x1321] = (uchar)(uVar5 >> 8)
-            ;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x1323] =
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x1320] =
+                 (uchar)uVar5;
+            lVar11 = 0xe57;
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x1321] =
+                 (uchar)(uVar5 >> 8);
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x1323] =
                  (uchar)(uVar5 >> 0x18);
             uVar4 = 0xffffffff;
-            uVar8 = 0xffffffff;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x1322] =
+            uVar7 = 0xffffffff;
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x1322] =
                  (uchar)(uVar5 >> 0x10);
-            pbVar11 = controllerStatData[param_1].playerStats[1].field0_0x0.data + 0x778c;
+            pbVar10 = controllerStatData[controllerIndex].playerStats[1].field0_0x0.data + 0x778c;
             do {
-              uVar5 = g_crc32Table[uVar8 & 0xff ^ (ulonglong)*pbVar11] ^ (uint)(uVar8 >> 8);
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[1]] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[2]] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[3]] ^ uVar5 >> 8;
-              uVar8 = (ulonglong)uVar5;
-              lVar12 = lVar12 + -1;
-              pbVar11 = pbVar11 + 4;
-            } while (lVar12 != 0);
+              uVar5 = g_crc32Table[uVar7 & 0xff ^ (ulonglong)*pbVar10] ^ (uint)(uVar7 >> 8);
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[1]] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[2]] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[3]] ^ uVar5 >> 8;
+              uVar7 = (ulonglong)uVar5;
+              lVar11 = lVar11 + -1;
+              pbVar10 = pbVar10 + 4;
+            } while (lVar11 != 0);
             uVar5 = ~uVar5;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x7788] = (uchar)uVar5;
-            lVar12 = 0x4c7;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x7789] = (uchar)(uVar5 >> 8)
-            ;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x778b] =
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x7788] =
+                 (uchar)uVar5;
+            lVar11 = 0x4c7;
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x7789] =
+                 (uchar)(uVar5 >> 8);
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x778b] =
                  (uchar)(uVar5 >> 0x18);
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x778a] =
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x778a] =
                  (uchar)(uVar5 >> 0x10);
-            pbVar11 = controllerStatData[param_1].playerStats[1].field0_0x0.data + 0x514c;
+            pbVar10 = controllerStatData[controllerIndex].playerStats[1].field0_0x0.data + 0x514c;
             uVar5 = uVar4;
             do {
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)*pbVar11] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[1]] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[2]] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[3]] ^ uVar5 >> 8;
-              lVar12 = lVar12 + -1;
-              pbVar11 = pbVar11 + 4;
-            } while (lVar12 != 0);
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)*pbVar10] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[1]] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[2]] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[3]] ^ uVar5 >> 8;
+              lVar11 = lVar11 + -1;
+              pbVar10 = pbVar10 + 4;
+            } while (lVar11 != 0);
             uVar5 = ~uVar5;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x5148] = (uchar)uVar5;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x5149] = (uchar)(uVar5 >> 8)
-            ;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x514b] =
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x5148] =
+                 (uchar)uVar5;
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x5149] =
+                 (uchar)(uVar5 >> 8);
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x514b] =
                  (uchar)(uVar5 >> 0x18);
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x514a] =
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x514a] =
                  (uchar)(uVar5 >> 0x10);
-            pbVar11 = controllerStatData[param_1].playerStats[1].field0_0x0.data + 0x646c;
+            pbVar10 = controllerStatData[controllerIndex].playerStats[1].field0_0x0.data + 0x646c;
             do {
-              uVar5 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)*pbVar11] ^ uVar4 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[1]] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[2]] ^ uVar5 >> 8;
-              uVar4 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[3]] ^ uVar5 >> 8;
-              lVar7 = lVar7 + -1;
-              pbVar11 = pbVar11 + 4;
-            } while (lVar7 != 0);
+              uVar5 = g_crc32Table[(ulonglong)(uVar4 & 0xff) ^ (ulonglong)*pbVar10] ^ uVar4 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[1]] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[2]] ^ uVar5 >> 8;
+              uVar4 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[3]] ^ uVar5 >> 8;
+              lVar6 = lVar6 + -1;
+              pbVar10 = pbVar10 + 4;
+            } while (lVar6 != 0);
             uVar4 = ~uVar4;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x6468] = (uchar)uVar4;
-            lVar7 = 0x1451;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x6469] = (uchar)(uVar4 >> 8)
-            ;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x646b] =
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x6468] =
+                 (uchar)uVar4;
+            lVar6 = 0x1451;
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x6469] =
+                 (uchar)(uVar4 >> 8);
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x646b] =
                  (uchar)(uVar4 >> 0x18);
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0x646a] =
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0x646a] =
                  (uchar)(uVar4 >> 0x10);
-            pbVar11 = controllerStatData[param_1].playerStats[1].field0_0x0.data + 0xb0ec;
+            pbVar10 = controllerStatData[controllerIndex].playerStats[1].field0_0x0.data + 0xb0ec;
             do {
-              uVar5 = g_crc32Table[uVar9 & 0xff ^ (ulonglong)*pbVar11] ^ (uint)(uVar9 >> 8);
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[1]] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[2]] ^ uVar5 >> 8;
-              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar11[3]] ^ uVar5 >> 8;
-              uVar9 = (ulonglong)uVar5;
-              lVar7 = lVar7 + -1;
-              pbVar11 = pbVar11 + 4;
-            } while (lVar7 != 0);
+              uVar5 = g_crc32Table[uVar8 & 0xff ^ (ulonglong)*pbVar10] ^ (uint)(uVar8 >> 8);
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[1]] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[2]] ^ uVar5 >> 8;
+              uVar5 = g_crc32Table[(ulonglong)(uVar5 & 0xff) ^ (ulonglong)pbVar10[3]] ^ uVar5 >> 8;
+              uVar8 = (ulonglong)uVar5;
+              lVar6 = lVar6 + -1;
+              pbVar10 = pbVar10 + 4;
+            } while (lVar6 != 0);
             uVar5 = ~uVar5;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0xb0e8] = (uchar)uVar5;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0xb0e9] = (uchar)(uVar5 >> 8)
-            ;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0xb0ea] =
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0xb0e8] =
+                 (uchar)uVar5;
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0xb0e9] =
+                 (uchar)(uVar5 >> 8);
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0xb0ea] =
                  (uchar)(uVar5 >> 0x10);
-            SVar6 = STATSGROUP_FIRST;
-            controllerStatData[param_1].playerStats[1].field0_0x0.data[0xb0eb] =
+            statsGroup = STATSGROUP_FIRST;
+            controllerStatData[controllerIndex].playerStats[1].field0_0x0.data[0xb0eb] =
                  (uchar)(uVar5 >> 0x18);
             do {
-              CL_PlayerData_UpdateDDLChecksum(param_1,STATS_OFFLINE,SVar6);
-              SVar6 = SVar6 + STATSGROUP_COOP;
-            } while ((int)SVar6 < 6);
+              CL_PlayerData_UpdateDDLChecksum(controllerIndex,STATS_OFFLINE,statsGroup);
+              statsGroup = statsGroup + STATSGROUP_COOP;
+            } while ((int)statsGroup < 6);
             Com_Printf(0x10,"Beginning stats write into file for controller %i\n");
-            pPVar1 = controllerStatData + param_1;
+            pPVar1 = controllerStatData + controllerIndex;
             pPVar1->writeStatsBuffer[0] = '\x03';
             pPVar1->writeStatsBuffer[1] = '\0';
             pPVar1->writeStatsBuffer[2] = '\0';
             pPVar1->writeStatsBuffer[3] = '\0';
             iVar3 = MemFile_CompressWithZLib
-                              ((uchar *)(controllerStatData[param_1].playerStats + 1),0x10470,
-                               controllerStatData[param_1].writeStatsBuffer + 4,0x10470);
+                              ((uchar *)(controllerStatData[controllerIndex].playerStats + 1),
+                               0x10470,controllerStatData[controllerIndex].writeStatsBuffer + 4,
+                               0x10470);
             if (0x10000 < (longlong)iVar3 + 4U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_storage.cpp",0x115,
@@ -351,17 +360,17 @@ void __cdecl LiveStorage_WriteStats(int param_1)
               Com_PrintWarning(6,"Not writing stats: unable to compress stats (cont %i)\n");
             }
             else {
-              controllerStatData[param_1].writeStatsSize = iVar3 + 4;
-              LiveStorage_LocallyObfuscateStats(param_1,local_28);
-              LiveStorage_SetAllStatsBlobsDirty(param_1,STATS_OFFLINE,false);
-              LiveStorage_WaitForWriteStatsBuffer(param_1);
+              controllerStatData[controllerIndex].writeStatsSize = iVar3 + 4;
+              LiveStorage_LocallyObfuscateStats(controllerIndex,local_28);
+              LiveStorage_SetAllStatsBlobsDirty(controllerIndex,STATS_OFFLINE,false);
+              LiveStorage_WaitForWriteStatsBuffer(controllerIndex);
               iVar3 = Sys_IsWritingStats();
               while (iVar3 != 0) {
                 Sys_Sleep(1);
                 iVar3 = Sys_IsWritingStats();
               }
-              controllerStatData[param_1].writeStatsBufferInUse = true;
-              g_saveStatsControllerIndex = param_1;
+              controllerStatData[controllerIndex].writeStatsBufferInUse = true;
+              g_saveStatsControllerIndex = controllerIndex;
               Sys_SetStatsWriteEvent();
             }
           }
@@ -388,13 +397,13 @@ void __cdecl LiveStorage_WriteStats(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_ReadStats_Platform(int param_1)
+void __cdecl LiveStorage_ReadStats_Platform(int controllerIndex)
 
 {
   bool bVar1;
-  MemCardFileHandle MVar2;
-  MemcardError *pMVar3;
-  long64 lVar4;
+  MemCardFileHandle file;
+  MemcardError *pMVar2;
+  long64 lVar3;
   undefined1 auStackY_c8 [32];
   MemcardError local_78;
   undefined8 local_68;
@@ -405,36 +414,36 @@ void __cdecl LiveStorage_ReadStats_Platform(int param_1)
   local_68 = 0xfffffffffffffffe;
   local_20 = __security_cookie ^ (ulonglong)auStackY_c8;
   Mem_LargeLocal::Mem_LargeLocal(&local_60,0x10474,"maxfileContentsSize fileContents");
-  CL_Mgr_GetClientFromController(param_1);
-  controllerStatData[param_1].playerStats[1].statsFetched = true;
-  controllerStatData[param_1].playerStats[1].allowSavingProgress = true;
-  bVar1 = Live_IsSignedIn(param_1);
+  CL_Mgr_GetClientFromController(controllerIndex);
+  controllerStatData[controllerIndex].playerStats[1].statsFetched = true;
+  controllerStatData[controllerIndex].playerStats[1].allowSavingProgress = true;
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
-    bVar1 = Live_UserIsGuest(param_1);
+    bVar1 = Live_UserIsGuest(controllerIndex);
     if (bVar1) {
       Com_Printf(0x10,"No save allowed for guest controller %i; clearing stats\n");
-      controllerStatData[param_1].playerStats[1].allowSavingProgress = false;
-      controllerStatData[param_1].playerStats[1].resetStatus = RESET_STATS_REASON_GUEST;
+      controllerStatData[controllerIndex].playerStats[1].allowSavingProgress = false;
+      controllerStatData[controllerIndex].playerStats[1].resetStatus = RESET_STATS_REASON_GUEST;
       goto LAB_1428c8484;
     }
-    GetStatsFilename(param_1,local_48,0x25);
-    MVar2 = MemCard_OpenFile(local_48,MEMCARD_READ,MEMCARD_SIZEHINT_SMALL,param_1);
-    pMVar3 = MemCard_GetOpenError();
-    if (pMVar3->isError == false) {
-      lVar4 = MemCard_ReadFile(MVar2,local_60.m_ptr,0x10474,&local_78);
-      MemCard_CloseFile(MVar2,true);
+    GetStatsFilename(controllerIndex,local_48,0x25);
+    file = MemCard_OpenFile(local_48,MEMCARD_READ,MEMCARD_SIZEHINT_SMALL,controllerIndex);
+    pMVar2 = MemCard_GetOpenError();
+    if (pMVar2->isError == false) {
+      lVar3 = MemCard_ReadFile(file,local_60.m_ptr,0x10474,&local_78);
+      MemCard_CloseFile(file,true);
       if (local_78.isError == false) {
-        if (0xffffffff < lVar4 + 0x80000000U) {
+        if (0xffffffff < lVar3 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        LiveStorage_ReadStats_Common(param_1,local_60.m_ptr,(int)lVar4,STATS_OFFLINE);
+        LiveStorage_ReadStats_Common(controllerIndex,local_60.m_ptr,(int)lVar3,STATS_OFFLINE);
       }
       else {
         Com_Printf(0x10,"Error \"%s\" when reading file \"%s\" for controller %i; clearing stats\n")
         ;
-        controllerStatData[param_1].playerStats[1].resetStatus = RESET_STATS_REASON_CORRUPT;
+        controllerStatData[controllerIndex].playerStats[1].resetStatus = RESET_STATS_REASON_CORRUPT;
       }
       goto LAB_1428c8484;
     }
@@ -442,22 +451,22 @@ void __cdecl LiveStorage_ReadStats_Platform(int param_1)
     Com_Printf(0x10,
                "Unable to open stats file \"%s\" for read for controller %i (error: %s); clearing stats\n"
               );
-    if (MVar2.handle != 0) {
+    if (file.handle != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_storage.cpp",0x161,
                          ASSERT_TYPE_ASSERT,"(!fileHandle)","%s");
     }
-    pMVar3 = MemCard_GetOpenError();
-    if (pMVar3->errorCode != 0) {
-      controllerStatData[param_1].playerStats[1].resetStatus = RESET_STATS_REASON_CORRUPT;
+    pMVar2 = MemCard_GetOpenError();
+    if (pMVar2->errorCode != 0) {
+      controllerStatData[controllerIndex].playerStats[1].resetStatus = RESET_STATS_REASON_CORRUPT;
       goto LAB_1428c8484;
     }
   }
   else {
     Com_Printf(0x10,"User not signed in on controller %i; clearing stats\n");
-    controllerStatData[param_1].playerStats[1].allowSavingProgress = false;
+    controllerStatData[controllerIndex].playerStats[1].allowSavingProgress = false;
   }
-  controllerStatData[param_1].playerStats[1].resetStatus = RESET_STATS_REASON_NOT_FOUND;
+  controllerStatData[controllerIndex].playerStats[1].resetStatus = RESET_STATS_REASON_NOT_FOUND;
 LAB_1428c8484:
   Mem_LargeLocal::~Mem_LargeLocal(&local_60);
   return;
@@ -466,20 +475,20 @@ LAB_1428c8484:
 
 // 1428C8160  LiveStorage_LocalClientOfflineProfileCanSave  (xb3/xb3_storage.cpp:383)
 
-bool __cdecl LiveStorage_LocalClientOfflineProfileCanSave(int param_1)
+bool __cdecl LiveStorage_LocalClientOfflineProfileCanSave(int controllerIndex)
 
 {
   bool bVar1;
   StatsSource SVar2;
   
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
+  SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
   if (SVar2 == STATS_OFFLINE) {
-    bVar1 = Live_IsSignedIn(param_1);
+    bVar1 = Live_IsSignedIn(controllerIndex);
     if (!bVar1) {
       Com_Printf(6,"Not writing stats: not signed in (cont %i)\n");
       return false;
     }
-    if (controllerStatData[param_1].playerStats[1].allowSavingProgress == false) {
+    if (controllerStatData[controllerIndex].playerStats[1].allowSavingProgress == false) {
       Com_Printf(6,"Not writing stats: allowSavingProgress(no save device selected) (cont %i)\n");
       return false;
     }

@@ -51,23 +51,23 @@ bdGetPlayerBalancesRequest::bdGetPlayerBalancesRequest(bdGetPlayerBalancesReques
 
 bool __thiscall
 bdGetPlayerBalancesRequest::serialize
-          (bdGetPlayerBalancesRequest *this,bdStructBufferSerializer *param_1)
+          (bdGetPlayerBalancesRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<16> *_Buf;
+  bdStructFixedSizeString<16> *value;
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  _Buf = &this->m_context;
-  pvVar2 = memchr(_Buf,0,0x10);
-  uVar3 = 0x10;
+  value = &this->m_context;
+  pvVar2 = memchr(value,0,0x10);
+  size = 0x10;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    size = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,size);
   if ((bVar1) &&
-     (bVar1 = bdStructBufferSerializer::writeUInt32(param_1,2,this->m_maxNumResults), bVar1)) {
+     (bVar1 = bdStructBufferSerializer::writeUInt32(serializer,2,this->m_maxNumResults), bVar1)) {
     return true;
   }
   return false;
@@ -88,10 +88,10 @@ void __thiscall bdGetPlayerBalancesRequest::reset(bdGetPlayerBalancesRequest *th
 // 1436A3AF0  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdgetplayerbalances.cpp:32)
 
 void __thiscall
-bdGetPlayerBalancesRequest::setContext(bdGetPlayerBalancesRequest *this,char *param_1)
+bdGetPlayerBalancesRequest::setContext(bdGetPlayerBalancesRequest *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::operator=(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::operator=(&this->m_context,context);
   return;
 }
 
@@ -108,10 +108,10 @@ uint __thiscall bdGetPlayerBalancesRequest::getMaxNumResults(bdGetPlayerBalances
 // 1436A3B00  setMaxNumResults  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdgetplayerbalances.cpp:42)
 
 void __thiscall
-bdGetPlayerBalancesRequest::setMaxNumResults(bdGetPlayerBalancesRequest *this,uint param_1)
+bdGetPlayerBalancesRequest::setMaxNumResults(bdGetPlayerBalancesRequest *this,uint maxNumResults)
 
 {
-  this->m_maxNumResults = param_1;
+  this->m_maxNumResults = maxNumResults;
   return;
 }
 
@@ -147,7 +147,7 @@ bdGetPlayerBalancesResponse::bdGetPlayerBalancesResponse(bdGetPlayerBalancesResp
 
 bool __thiscall
 bdGetPlayerBalancesResponse::deserialize
-          (bdGetPlayerBalancesResponse *this,bdStructBufferDeserializer *param_1)
+          (bdGetPlayerBalancesResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   uint uVar1;
@@ -168,9 +168,9 @@ bdGetPlayerBalancesResponse::deserialize
               ((bdMarketplaceCurrencyAmount *)local_60);
     if ((bVar3) &&
        (bVar3 = bdStructBufferDeserializer::readObject
-                          (param_1,1,(bdStructBufferSerializable *)local_60), bVar3)) {
+                          (deserializer,1,(bdStructBufferSerializable *)local_60), bVar3)) {
       bVar3 = true;
-      bVar4 = bdStructBufferDeserializer::getLastReadResult(param_1);
+      bVar4 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
@@ -240,7 +240,7 @@ bdGetPlayerBalancesResponse::getBalance
           uint param_1)
 
 {
-  bdStructBufferSerializable *pbVar1;
+  bdStructBufferSerializable *__formal;
   
   bdHandleAssert(param_1 < (this->m_balances).m_size,"index < m_balances.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\marketplacestructclasses\\bdgetplayerbalances.cpp"
@@ -249,23 +249,23 @@ bdGetPlayerBalancesResponse::getBalance
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdMarketplaceCurrencyAmount,16>::operator []",0x54,
                  "i is out of range");
-  pbVar1 = (bdStructBufferSerializable *)((this->m_balances).m_elements + param_1);
+  __formal = (bdStructBufferSerializable *)((this->m_balances).m_elements + param_1);
   *(undefined1 **)&__return_storage_ptr__->field_0x8 = &bdMarketplaceCurrencyAmount::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&__return_storage_ptr__->field_0x28,
-             (bdReferencable *)(&pbVar1->field_0x8 + *(int *)(*(longlong *)&pbVar1->field_0x8 + 4)))
-  ;
+             (bdReferencable *)
+             (&__formal->field_0x8 + *(int *)(*(longlong *)&__formal->field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)__return_storage_ptr__,pbVar1);
+            ((bdStructBufferSerializable *)__return_storage_ptr__,__formal);
   *(undefined ***)__return_storage_ptr__ =
        &bdMarketplaceCurrencyAmount::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    (&__return_storage_ptr__->field_0x8 +
    *(int *)(*(longlong *)&__return_storage_ptr__->field_0x8 + 4)) =
        &bdMarketplaceCurrencyAmount::_vftable__for__bdReferencable__;
-  __return_storage_ptr__->m_currencyId = pbVar1->field_0x10;
-  __return_storage_ptr__->m_amount = *(long64 *)&pbVar1->field_0x18;
-  __return_storage_ptr__->m_collisionField = *(ushort *)(pbVar1 + 1);
+  __return_storage_ptr__->m_currencyId = __formal->field_0x10;
+  __return_storage_ptr__->m_amount = *(long64 *)&__formal->field_0x18;
+  __return_storage_ptr__->m_collisionField = *(ushort *)(__formal + 1);
   return __return_storage_ptr__;
 }
 
@@ -274,8 +274,8 @@ bdGetPlayerBalancesResponse::getBalance
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdMarketplaceCurrencyAmount,16>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<bdMarketplaceCurrencyAmount,16> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructFixedSizeArray<bdMarketplaceCurrencyAmount,16> *objects)
 
 {
   uint uVar1;
@@ -286,7 +286,7 @@ bdStructBufferDeserializer::readObjectArray<bdMarketplaceCurrencyAmount,16>
   undefined1 local_50 [40];
   
   bVar3 = true;
-  param_2->m_size = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
@@ -294,15 +294,14 @@ bdStructBufferDeserializer::readObjectArray<bdMarketplaceCurrencyAmount,16>
     }
     bdMarketplaceCurrencyAmount::bdMarketplaceCurrencyAmount
               ((bdMarketplaceCurrencyAmount *)local_60);
-    if ((bVar3) && (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)local_60), bVar3))
-    {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)local_60), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        if (0xf < param_2->m_size) {
+        if (0xf < objects->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -313,17 +312,17 @@ bdStructBufferDeserializer::readObjectArray<bdMarketplaceCurrencyAmount,16>
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdMarketplaceCurrencyAmount,16>::pushBack",
                        0x40,"No more capacity for pushBack");
-        uVar1 = param_2->m_size;
+        uVar1 = objects->m_size;
         if (uVar1 < 0x10) {
-          param_2->m_size = uVar1 + 1;
+          objects->m_size = uVar1 + 1;
           bdReferencable::operator=
                     ((bdReferencable *)
-                     (&param_2->m_elements[uVar1].field_0x8 +
-                     *(int *)(*(longlong *)&param_2->m_elements[uVar1].field_0x8 + 4)),
+                     (&objects->m_elements[uVar1].field_0x8 +
+                     *(int *)(*(longlong *)&objects->m_elements[uVar1].field_0x8 + 4)),
                      (bdReferencable *)(local_50 + (longlong)*(int *)(local_60._8_8_ + 4) + -8));
-          param_2->m_elements[uVar1].m_currencyId = local_50[0];
-          param_2->m_elements[uVar1].m_amount = local_50._8_8_;
-          param_2->m_elements[uVar1].m_collisionField = local_50._16_2_;
+          objects->m_elements[uVar1].m_currencyId = local_50[0];
+          objects->m_elements[uVar1].m_amount = local_50._8_8_;
+          objects->m_elements[uVar1].m_collisionField = local_50._16_2_;
         }
       }
     }

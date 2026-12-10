@@ -6,7 +6,7 @@
 
 void __thiscall
 StringHashValidator<65536,256,0>::CheckStringHash
-          (StringHashValidator<65536,256,0> *this,uint param_1,char *param_2)
+          (StringHashValidator<65536,256,0> *this,uint hash,char *str)
 
 {
   ulonglong *puVar1;
@@ -30,7 +30,7 @@ StringHashValidator<65536,256,0>::CheckStringHash
   if (0 < lVar11) {
     do {
       lVar6 = lVar11 >> 1;
-      if (*(uint *)((longlong)&pfVar7->field_0x0 + lVar6 * 2 * 4) < param_1) {
+      if (*(uint *)((longlong)&pfVar7->field_0x0 + lVar6 * 2 * 4) < hash) {
         pfVar7 = (fixed_vector_map<unsigned_int,unsigned_int,256,ntl::less<unsigned_int,unsigned_int>_>
                   *)(&pfVar7->field_0x8 + lVar6 * 8);
         lVar6 = lVar11 + (-1 - lVar6);
@@ -40,7 +40,7 @@ StringHashValidator<65536,256,0>::CheckStringHash
     lVar11 = *(longlong *)&(this->m_lookup).field_0x800;
   }
   if ((pfVar7 != (fixed_vector_map<unsigned_int,unsigned_int,256,ntl::less<unsigned_int,unsigned_int>_>
-                  *)(&pfVar2->field_0x0 + lVar11 * 8)) && (param_1 < *(uint *)pfVar7)) {
+                  *)(&pfVar2->field_0x0 + lVar11 * 8)) && (hash < *(uint *)pfVar7)) {
     pfVar7 = (fixed_vector_map<unsigned_int,unsigned_int,256,ntl::less<unsigned_int,unsigned_int>_>
               *)(&pfVar2->field_0x0 + lVar8);
   }
@@ -53,7 +53,7 @@ StringHashValidator<65536,256,0>::CheckStringHash
                          "(unsigned)( it->second ) < (unsigned)( MAX_BUF_BYTES )",
                          "it->second doesn\'t index MAX_BUF_BYTES\n\t%i not in [0, %i)");
     }
-    iVar5 = I_stricmp(param_2,(this->m_stringStore).m_buffer + *(uint *)&pfVar7->field_0x4);
+    iVar5 = I_stricmp(str,(this->m_stringStore).m_buffer + *(uint *)&pfVar7->field_0x4);
     if (iVar5 == 0) {
       return;
     }
@@ -67,14 +67,14 @@ StringHashValidator<65536,256,0>::CheckStringHash
   do {
     lVar11 = lVar8;
     lVar8 = lVar11 + 1;
-  } while (param_2[lVar8] != '\0');
+  } while (str[lVar8] != '\0');
   uVar12 = (this->m_stringStore).m_bufferInsertOffset;
   if ((int)(0xffff - uVar12) <= (int)lVar8) {
     Sys_Error((ObfuscateErrorText)0x143dc7df8);
     uVar12 = (this->m_stringStore).m_bufferInsertOffset;
   }
   iVar5 = (int)lVar11;
-  Core_strcpy((this->m_stringStore).m_buffer + uVar12,(longlong)(iVar5 + 2),param_2);
+  Core_strcpy((this->m_stringStore).m_buffer + uVar12,(longlong)(iVar5 + 2),str);
   puVar3 = &(this->m_stringStore).m_bufferInsertOffset;
   *puVar3 = *puVar3 + iVar5 + 2;
   if (0xffff < uVar12) {
@@ -88,7 +88,7 @@ StringHashValidator<65536,256,0>::CheckStringHash
   lVar11 = lVar8;
   while (lVar6 = lVar11, 0 < lVar6) {
     lVar11 = lVar6 >> 1;
-    if ((uint)*(ulonglong *)((longlong)&pfVar7->field_0x0 + lVar11 * 8) < param_1) {
+    if ((uint)*(ulonglong *)((longlong)&pfVar7->field_0x0 + lVar11 * 8) < hash) {
       pfVar7 = (fixed_vector_map<unsigned_int,unsigned_int,256,ntl::less<unsigned_int,unsigned_int>_>
                 *)(&pfVar7->field_0x8 + lVar11 * 8);
       lVar11 = lVar6 + (-1 - lVar11);
@@ -99,7 +99,7 @@ StringHashValidator<65536,256,0>::CheckStringHash
                  *)puVar9) {
     pfVar10 = (fixed_vector_map<unsigned_int,unsigned_int,256,ntl::less<unsigned_int,unsigned_int>_>
                *)(&pfVar2->field_0x0 + lVar8 * 8);
-    if (*(uint *)pfVar7 <= param_1) {
+    if (*(uint *)pfVar7 <= hash) {
       pfVar10 = pfVar7;
     }
     if (pfVar10 !=
@@ -111,7 +111,7 @@ StringHashValidator<65536,256,0>::CheckStringHash
   if (0 < lVar8) {
     do {
       lVar11 = lVar8 >> 1;
-      if ((uint)*(ulonglong *)((longlong)&pfVar10->field_0x0 + lVar11 * 8) < param_1) {
+      if ((uint)*(ulonglong *)((longlong)&pfVar10->field_0x0 + lVar11 * 8) < hash) {
         pfVar10 = (fixed_vector_map<unsigned_int,unsigned_int,256,ntl::less<unsigned_int,unsigned_int>_>
                    *)(&pfVar10->field_0x8 + lVar11 * 8);
         lVar11 = lVar8 + (-1 - lVar11);
@@ -120,10 +120,10 @@ StringHashValidator<65536,256,0>::CheckStringHash
     } while (0 < lVar11);
     lVar8 = *(longlong *)&(this->m_lookup).field_0x800;
   }
-  local_res8[0] = param_1;
+  local_res8[0] = hash;
   if ((pfVar10 !=
        (fixed_vector_map<unsigned_int,unsigned_int,256,ntl::less<unsigned_int,unsigned_int>_> *)
-       puVar9) && (*(uint *)pfVar10 <= param_1)) {
+       puVar9) && (*(uint *)pfVar10 <= hash)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector_map\\fixed_vector_map.h"
                        ,0x54,ASSERT_TYPE_ASSERT,"( retVal.second )","%s");
@@ -186,7 +186,7 @@ StringHashValidator<65536,256,0>::CheckStringHash
   }
   puVar4 = &(this->m_lookup).field_0x800;
   *(longlong *)puVar4 = *(longlong *)puVar4 + 1;
-  *(ulonglong *)pfVar10 = (ulonglong)param_1;
+  *(ulonglong *)pfVar10 = (ulonglong)hash;
 LAB_140b58803:
   *(uint *)&pfVar10->field_0x4 = uVar12;
   return;
@@ -219,18 +219,18 @@ void __cdecl _dynamic_initializer_for__s_hashValidator__(void)
 
 // 140B582F0  AddString  (membudget/membudget_budgetfile.cpp:76)
 
-void __thiscall MemBudgetMatch::AddString(MemBudgetMatch *this,char *param_1)
+void __thiscall MemBudgetMatch::AddString(MemBudgetMatch *this,char *str)
 
 {
   undefined1 *puVar1;
   uint uVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_budgetfile.cpp",
                        0x4d,ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  uVar2 = MemBudget_HashString(param_1);
+  uVar2 = MemBudget_HashString(str);
   if (8 < *(ulonglong *)&(this->matchHashes).field_0x28) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xab,
@@ -256,42 +256,42 @@ void __cdecl _dynamic_initializer_for__s_lastHUDMatch__(void)
 
 // 140B59C90  MemBudget_HashString  (membudget/membudget_budgetfile.cpp:138)
 
-uint __cdecl MemBudget_HashString(char *param_1)
+uint __cdecl MemBudget_HashString(char *str)
 
 {
   byte *pbVar1;
   byte bVar2;
   byte bVar3;
-  uint uVar4;
+  uint hash;
   
-  if (param_1 == (char *)0x0) {
-    uVar4 = 0;
+  if (str == (char *)0x0) {
+    hash = 0;
   }
   else {
-    uVar4 = 0x1505;
-    bVar2 = *param_1;
-    pbVar1 = (byte *)param_1;
+    hash = 0x1505;
+    bVar2 = *str;
+    pbVar1 = (byte *)str;
     while (bVar2 != 0) {
       pbVar1 = pbVar1 + 1;
       bVar3 = bVar2 | 0x20;
       if (0x19 < (int)(char)bVar2 - 0x41U) {
         bVar3 = bVar2;
       }
-      uVar4 = uVar4 * 0x21 + (int)(char)bVar3;
+      hash = hash * 0x21 + (int)(char)bVar3;
       bVar2 = *pbVar1;
     }
   }
-  StringHashValidator<65536,256,0>::CheckStringHash(&s_hashValidator,uVar4,param_1);
-  return uVar4;
+  StringHashValidator<65536,256,0>::CheckStringHash(&s_hashValidator,hash,str);
+  return hash;
 }
 
 
 // 140B59D20  MemBudget_PollArray_Get  (membudget/membudget_types.h:142)
 
-ulong64 __cdecl MemBudget_PollArray_Get(MemBudget_PollArray *param_1,MemBudget_PollType param_2)
+ulong64 __cdecl MemBudget_PollArray_Get(MemBudget_PollArray *pollArray,MemBudget_PollType pollType)
 
 {
-  if (AuxMemFree < param_2) {
+  if (AuxMemFree < pollType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x8f,
                        ASSERT_TYPE_ASSERT,
@@ -300,7 +300,7 @@ ulong64 __cdecl MemBudget_PollArray_Get(MemBudget_PollArray *param_1,MemBudget_P
                        "pollType doesn\'t index ARRAY_COUNT( pollArray.pollValues )\n\t%i not in [0, %i)"
                       );
   }
-  return param_1->pollValues[param_2];
+  return pollArray->pollValues[pollType];
 }
 
 
@@ -309,7 +309,7 @@ ulong64 __cdecl MemBudget_PollArray_Get(MemBudget_PollArray *param_1,MemBudget_P
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl MemBudget_BudgetFile_ProcessTable(StringTable *param_1,MemBudgetTable *param_2)
+void __cdecl MemBudget_BudgetFile_ProcessTable(StringTable *csvTable,MemBudgetTable *outTable)
 
 {
   undefined1 *puVar1;
@@ -322,29 +322,29 @@ void __cdecl MemBudget_BudgetFile_ProcessTable(StringTable *param_1,MemBudgetTab
   char *_String;
   uint uVar8;
   longlong lVar9;
-  int iVar10;
-  int iVar11;
-  byte *pbVar12;
-  char *pcVar13;
-  double dVar14;
+  int row;
+  int column;
+  byte *pbVar10;
+  char *pcVar11;
+  double dVar12;
+  float fVar13;
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  float fVar18;
   undefined1 auStackY_e8 [32];
   TableRow local_a0;
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_e8;
-  iVar5 = StringTable_GetColumnCount(param_1);
-  iVar6 = StringTable_GetRowCount(param_1);
-  iVar10 = 0;
+  iVar5 = StringTable_GetColumnCount(csvTable);
+  iVar6 = StringTable_GetRowCount(csvTable);
+  row = 0;
   if (0 < iVar6) {
-    fVar17 = 1048576.0;
-    fVar18 = 0.5;
-    fVar16 = 9.223372e+18;
+    fVar15 = 1048576.0;
+    fVar16 = 0.5;
+    fVar14 = 9.223372e+18;
     do {
-      iVar11 = 0;
+      column = 0;
       local_a0.keys._24_8_ = 0;
       local_a0.pollType = Count;
       local_a0.addTo = false;
@@ -352,18 +352,18 @@ void __cdecl MemBudget_BudgetFile_ProcessTable(StringTable *param_1,MemBudgetTab
       local_a0.size = 0;
       if (0 < iVar5) {
 LAB_140b5947e:
-        _String = StringTable_GetColumnValueForRow(param_1,iVar10,iVar11);
+        _String = StringTable_GetColumnValueForRow(csvTable,row,column);
         if ((_String != (char *)0x0) && (*_String != '\0')) {
           if (9 < (byte)(*_String - 0x30U)) {
             MVar4 = MemBudget_GetPollTypeFromName(_String);
             if (MVar4 == Count) {
-              pbVar12 = &s_add_to;
+              pbVar10 = &s_add_to;
               lVar9 = 0x7fffffff;
               do {
-                bVar2 = (_String + -0x143dc7780)[(longlong)pbVar12];
+                bVar2 = (_String + -0x143dc7780)[(longlong)pbVar10];
                 uVar7 = (uint)bVar2;
-                bVar3 = *pbVar12;
-                pbVar12 = pbVar12 + 1;
+                bVar3 = *pbVar10;
+                pbVar10 = pbVar10 + 1;
                 if (lVar9 == 0) break;
                 if ((uint)bVar2 != (uint)bVar3) {
                   uVar7 = bVar2 + 0x20;
@@ -375,7 +375,7 @@ LAB_140b5947e:
                     uVar8 = (uint)bVar3;
                   }
                   if (uVar7 != uVar8) {
-                    pcVar13 = "since_boot";
+                    pcVar11 = "since_boot";
                     lVar9 = 0x7fffffff;
                     goto LAB_140b5958b;
                   }
@@ -398,31 +398,31 @@ LAB_140b5947e:
             goto LAB_140b59565;
           }
           if (local_a0.pollType != Count) {
-            dVar14 = atof(_String);
-            fVar15 = (float)dVar14 * fVar17 + fVar18;
+            dVar12 = atof(_String);
+            fVar13 = (float)dVar12 * fVar15 + fVar16;
             lVar9 = 0;
-            if ((fVar16 <= fVar15) && (fVar15 = fVar15 - fVar16, fVar15 < fVar16)) {
+            if ((fVar14 <= fVar13) && (fVar13 = fVar13 - fVar14, fVar13 < fVar14)) {
               lVar9 = -0x8000000000000000;
             }
-            local_a0.size = (longlong)fVar15 + lVar9;
-            if (0xff < *(ulonglong *)&(param_2->rows).field_0x3000) {
+            local_a0.size = (longlong)fVar13 + lVar9;
+            if (0xff < *(ulonglong *)&(outTable->rows).field_0x3000) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0xbe,ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
             }
             MemBudgetTable::TableRow::TableRow
                       ((TableRow *)
-                       (&(param_2->rows).field_0x0 +
-                       *(longlong *)&(param_2->rows).field_0x3000 * 0x30),&local_a0);
-            puVar1 = &(param_2->rows).field_0x3000;
+                       (&(outTable->rows).field_0x0 +
+                       *(longlong *)&(outTable->rows).field_0x3000 * 0x30),&local_a0);
+            puVar1 = &(outTable->rows).field_0x3000;
             *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
           }
         }
       }
 LAB_140b596e6:
       ntl::fixed_vector<unsigned_int,6,0>::~fixed_vector<unsigned_int,6,0>(&local_a0.keys);
-      iVar10 = iVar10 + 1;
-    } while (iVar10 < iVar6);
+      row = row + 1;
+    } while (row < iVar6);
   }
   return;
   while( true ) {
@@ -450,16 +450,16 @@ LAB_140b596e6:
     lVar9 = lVar9 + -1;
     if (uVar7 == 0) break;
 LAB_140b5958b:
-    bVar2 = (_String + -0x143dc7788)[(longlong)pcVar13];
+    bVar2 = (_String + -0x143dc7788)[(longlong)pcVar11];
     uVar7 = (uint)bVar2;
-    bVar3 = *pcVar13;
-    pcVar13 = pcVar13 + 1;
+    bVar3 = *pcVar11;
+    pcVar11 = pcVar11 + 1;
     if (lVar9 == 0) break;
   }
   local_a0.sinceBoot = true;
 LAB_140b59565:
-  iVar11 = iVar11 + 1;
-  if (iVar5 <= iVar11) goto LAB_140b596e6;
+  column = column + 1;
+  if (iVar5 <= column) goto LAB_140b596e6;
   goto LAB_140b5947e;
 }
 
@@ -483,104 +483,104 @@ LAB_140b59565:
 
 void __cdecl
 MemBudget_BudgetFile_CreateMatch
-          (MemBudget_HardwareType param_1,MemBudget_BuildType param_2,MemBudgetMatch *param_3,
-          bool param_4)
+          (MemBudget_HardwareType hardware,MemBudget_BuildType build,MemBudgetMatch *outMatch,
+          bool projection)
 
 {
   undefined1 *puVar1;
-  MemBudget_GameModeType MVar2;
+  MemBudget_GameModeType type;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  uint uVar5;
-  char *pcVar6;
+  uint uVar4;
+  char *pcVar5;
   
-  pcVar6 = MemBudget_GetHardwareTypeName(param_1);
-  MemBudgetMatch::AddString(param_3,pcVar6);
-  if (param_1 < Durango) {
-    pcVar6 = "ps4";
+  pcVar5 = MemBudget_GetHardwareTypeName(hardware);
+  MemBudgetMatch::AddString(outMatch,pcVar5);
+  if (hardware < Durango) {
+    pcVar5 = "ps4";
   }
   else {
-    if (Scorpio < param_1) {
+    if (Scorpio < hardware) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_budgetfile.cpp"
                          ,0xa0,ASSERT_TYPE_ASSERT,"","Unknown hw : %u");
     }
-    pcVar6 = "xb3";
+    pcVar5 = "xb3";
   }
-  MemBudgetMatch::AddString(param_3,pcVar6);
-  pcVar6 = MemBudget_GetBuildTypeName(param_2);
-  MemBudgetMatch::AddString(param_3,pcVar6);
-  if (param_2 < Ship) {
-    uVar5 = MemBudget_HashString("dev");
-    if (8 < *(ulonglong *)&(param_3->matchHashes).field_0x28) {
+  MemBudgetMatch::AddString(outMatch,pcVar5);
+  pcVar5 = MemBudget_GetBuildTypeName(build);
+  MemBudgetMatch::AddString(outMatch,pcVar5);
+  if (build < Ship) {
+    uVar4 = MemBudget_HashString("dev");
+    if (8 < *(ulonglong *)&(outMatch->matchHashes).field_0x28) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xab,
                          ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
     }
-    *(uint *)(&(param_3->matchHashes).field_0x0 +
-             *(longlong *)&(param_3->matchHashes).field_0x28 * 4) = uVar5;
-    puVar1 = &(param_3->matchHashes).field_0x28;
+    *(uint *)(&(outMatch->matchHashes).field_0x0 +
+             *(longlong *)&(outMatch->matchHashes).field_0x28 * 4) = uVar4;
+    puVar1 = &(outMatch->matchHashes).field_0x28;
     *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
   }
-  MVar2 = MemBudget_GetCurrentGameModeType();
-  pcVar6 = MemBudget_GetGameModeTypeName(MVar2);
-  MemBudgetMatch::AddString(param_3,pcVar6);
+  type = MemBudget_GetCurrentGameModeType();
+  pcVar5 = MemBudget_GetGameModeTypeName(type);
+  MemBudgetMatch::AddString(outMatch,pcVar5);
   if (cls.m_activeGameMapName[0] != '\0') {
-    MemBudgetMatch::AddString(param_3,cls.m_activeGameMapName);
+    MemBudgetMatch::AddString(outMatch,cls.m_activeGameMapName);
   }
-  if (MVar2 == SP) {
+  if (type == SP) {
     return;
   }
-  bVar3 = Com_FrontEndScene_IsActive();
-  if ((bVar3) || (bVar3 = Com_FrontEnd_IsInFrontEnd(), bVar3)) {
-    bVar3 = true;
+  bVar2 = Com_FrontEndScene_IsActive();
+  if ((bVar2) || (bVar2 = Com_FrontEnd_IsInFrontEnd(), bVar2)) {
+    bVar2 = true;
   }
   else {
-    bVar3 = false;
+    bVar2 = false;
   }
-  bVar4 = Com_IsAnyLocalServerRunning();
-  if (((bVar4) && (!bVar3)) || (bVar3 = false, param_4)) {
-    bVar3 = true;
+  bVar3 = Com_IsAnyLocalServerRunning();
+  if (((bVar3) && (!bVar2)) || (bVar2 = false, projection)) {
+    bVar2 = true;
   }
-  bVar4 = CL_TransientsWorldMP_IsActive();
-  if (bVar4) {
-    uVar5 = MemBudget_HashString("trmap");
-    if (8 < *(ulonglong *)&(param_3->matchHashes).field_0x28) {
+  bVar3 = CL_TransientsWorldMP_IsActive();
+  if (bVar3) {
+    uVar4 = MemBudget_HashString("trmap");
+    if (8 < *(ulonglong *)&(outMatch->matchHashes).field_0x28) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xab,
                          ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
     }
-    *(uint *)(&(param_3->matchHashes).field_0x0 +
-             *(longlong *)&(param_3->matchHashes).field_0x28 * 4) = uVar5;
-    puVar1 = &(param_3->matchHashes).field_0x28;
+    *(uint *)(&(outMatch->matchHashes).field_0x0 +
+             *(longlong *)&(outMatch->matchHashes).field_0x28 * 4) = uVar4;
+    puVar1 = &(outMatch->matchHashes).field_0x28;
     *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
-    bVar4 = CL_TransientsWorldMP_IsBRMode();
-    if (bVar4) {
-      uVar5 = MemBudget_HashString("brmap");
-      if (8 < *(ulonglong *)&(param_3->matchHashes).field_0x28) {
+    bVar3 = CL_TransientsWorldMP_IsBRMode();
+    if (bVar3) {
+      uVar4 = MemBudget_HashString("brmap");
+      if (8 < *(ulonglong *)&(outMatch->matchHashes).field_0x28) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xab,
                            ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
       }
-      *(uint *)(&(param_3->matchHashes).field_0x0 +
-               *(longlong *)&(param_3->matchHashes).field_0x28 * 4) = uVar5;
-      puVar1 = &(param_3->matchHashes).field_0x28;
+      *(uint *)(&(outMatch->matchHashes).field_0x0 +
+               *(longlong *)&(outMatch->matchHashes).field_0x28 * 4) = uVar4;
+      puVar1 = &(outMatch->matchHashes).field_0x28;
       *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
     }
-    if (param_4) {
+    if (projection) {
       return;
     }
   }
-  if (bVar3) {
-    uVar5 = MemBudget_HashString("server");
-    if (8 < *(ulonglong *)&(param_3->matchHashes).field_0x28) {
+  if (bVar2) {
+    uVar4 = MemBudget_HashString("server");
+    if (8 < *(ulonglong *)&(outMatch->matchHashes).field_0x28) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xab,
                          ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
     }
-    *(uint *)(&(param_3->matchHashes).field_0x0 +
-             *(longlong *)&(param_3->matchHashes).field_0x28 * 4) = uVar5;
-    puVar1 = &(param_3->matchHashes).field_0x28;
+    *(uint *)(&(outMatch->matchHashes).field_0x0 +
+             *(longlong *)&(outMatch->matchHashes).field_0x28 * 4) = uVar4;
+    puVar1 = &(outMatch->matchHashes).field_0x28;
     *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
   }
   return;
@@ -594,8 +594,8 @@ MemBudget_BudgetFile_CreateMatch
 
 void __cdecl
 MemBudget_BudgetFile_ProcessForTarget
-          (MemBudgetTable *param_1,MemBudget_HardwareType param_2,MemBudget_BuildType param_3,
-          bool param_4,MemBudget_PollArray *param_5,MemBudget_PollArray *param_6)
+          (MemBudgetTable *table,MemBudget_HardwareType hardware,MemBudget_BuildType build,
+          bool projection,MemBudget_PollArray *bootPoll,MemBudget_PollArray *outBudgets)
 
 {
   bool bVar1;
@@ -615,13 +615,13 @@ MemBudget_BudgetFile_ProcessForTarget
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
   local_70.matchHashes._40_8_ = 0;
-  MemBudget_BudgetFile_CreateMatch(param_2,param_3,&local_70,param_4);
-  memset(param_6,0,0x130);
+  MemBudget_BudgetFile_CreateMatch(hardware,build,&local_70,projection);
+  memset(outBudgets,0,0x130);
   uVar2 = local_70.matchHashes._40_8_;
   uVar10 = 0;
-  lVar9 = *(longlong *)&(param_1->rows).field_0x3000;
+  lVar9 = *(longlong *)&(table->rows).field_0x3000;
   if (lVar9 != 0) {
-    pcVar11 = &(param_1->rows).field_0x2a;
+    pcVar11 = &(table->rows).field_0x2a;
     if (lVar9 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xec,
@@ -670,7 +670,7 @@ MemBudget_BudgetFile_ProcessForTarget
       lVar9 = *(longlong *)(pcVar11 + -10);
       if (pcVar11[-1] == '\0') {
         if (*pcVar11 != '\0') {
-          uVar6 = MemBudget_PollArray_Get(param_5,pcVar11[-2]);
+          uVar6 = MemBudget_PollArray_Get(bootPoll,pcVar11[-2]);
           lVar9 = lVar9 + uVar6;
         }
       }
@@ -691,7 +691,7 @@ MemBudget_BudgetFile_ProcessForTarget
                              "pollType doesn\'t index ARRAY_COUNT( pollArray.pollValues )\n\t%i not in [0, %i)"
                             );
         }
-        lVar9 = lVar9 + param_6->pollValues[(byte)pcVar11[-2]];
+        lVar9 = lVar9 + outBudgets->pollValues[(byte)pcVar11[-2]];
       }
       if (0x25 < (byte)pcVar11[-2]) {
                     /* WARNING: Subroutine does not return */
@@ -702,15 +702,15 @@ MemBudget_BudgetFile_ProcessForTarget
                            "pollType doesn\'t index ARRAY_COUNT( outArray.pollValues )\n\t%i not in [0, %i)"
                           );
       }
-      param_6->pollValues[(byte)pcVar11[-2]] = lVar9;
+      outBudgets->pollValues[(byte)pcVar11[-2]] = lVar9;
 LAB_140b5915d:
       uVar10 = uVar10 + 1;
       pcVar11 = pcVar11 + 0x30;
-    } while (uVar10 < *(ulonglong *)&(param_1->rows).field_0x3000);
+    } while (uVar10 < *(ulonglong *)&(table->rows).field_0x3000);
   }
   MVar3 = MemBudget_GetCurrentGameModeType();
   if (MVar3 != SP) {
-    if ((param_4) && (param_2 == Durango)) {
+    if ((projection) && (hardware == Durango)) {
       bVar1 = true;
     }
     else {
@@ -738,11 +738,11 @@ LAB_140b5915d:
       bVar5 = false;
     }
     uVar6 = CL_TransientsCommonMP_GetMemoryBudget();
-    param_6->pollValues[0x1a] = uVar6;
+    outBudgets->pollValues[0x1a] = uVar6;
     uVar6 = 0;
     if ((bVar5) && (!bVar4)) {
       if (bVar1) {
-        if (param_3 == Ship) {
+        if (build == Ship) {
           uVar6 = CL_TransientsCollisionMP_GetXB3ShipBudgetBytes();
         }
         else {
@@ -753,7 +753,7 @@ LAB_140b5915d:
         uVar6 = CL_TransientsCollisionMP_GetBudgetBytes();
       }
     }
-    param_6->pollValues[0x1c] = uVar6;
+    outBudgets->pollValues[0x1c] = uVar6;
     uVar6 = 0;
     if (bVar5) {
       if (bVar1) {
@@ -763,12 +763,12 @@ LAB_140b5915d:
         uVar6 = CL_TransientsWorldMP_GetBudgetBytes();
       }
     }
-    param_6->pollValues[0x1b] = uVar6;
+    outBudgets->pollValues[0x1b] = uVar6;
     if ((bVar4) && (bVar5)) {
-      param_6->pollValues[0x17] = 0;
+      outBudgets->pollValues[0x17] = 0;
     }
     uVar6 = Com_EmergencyMemory_GetSize();
-    param_6->pollValues[0x24] = uVar6;
+    outBudgets->pollValues[0x24] = uVar6;
   }
   ntl::fixed_vector<unsigned_int,9,0>::~fixed_vector<unsigned_int,9,0>(&local_70.matchHashes);
   return;
@@ -784,13 +784,13 @@ LAB_140b5915d:
 void __cdecl MemBudget_BudgetFile_Update(void)
 
 {
-  MemBudget_HardwareType MVar1;
-  MemBudget_BuildType MVar2;
-  int iVar3;
-  MemBudget_PollArray *pMVar4;
-  uint uVar5;
-  MemBudget_PollArray (*paMVar6) [3];
-  uint uVar7;
+  MemBudget_HardwareType hardware;
+  MemBudget_BuildType build;
+  int iVar1;
+  MemBudget_PollArray *pMVar2;
+  uint uVar3;
+  MemBudget_PollArray (*outBudgets) [3];
+  uint uVar4;
   undefined1 auStackY_3078 [32];
   StringTable *local_3038;
   undefined8 local_3030;
@@ -803,22 +803,23 @@ void __cdecl MemBudget_BudgetFile_Update(void)
   local_18 = __security_cookie ^ (ulonglong)auStackY_3078;
   local_3028.rows._12288_8_ = 0;
   StringTable_GetAsset("budgets/membudgets.csv",&local_3038);
-  iVar3 = StringTable_GetRowCount(local_3038);
-  if (iVar3 == 0) {
+  iVar1 = StringTable_GetRowCount(local_3038);
+  if (iVar1 == 0) {
     Com_PrintError(0x10,"No budget entries in \'%s\'\n");
   }
   else {
     MemBudget_BudgetFile_ProcessTable(local_3038,&local_3028);
-    MVar1 = MemBudget_GetCurrentHardwareType();
-    MVar2 = MemBudget_GetCurrentBuildType();
-    pMVar4 = MemBudget_Poll_GetBootPoll();
-    MemBudget_BudgetFile_ProcessForTarget(&local_3028,MVar1,MVar2,false,pMVar4,&s_currentBudgets);
-    uVar7 = 0;
-    paMVar6 = s_allPlatConfigBudgets;
+    hardware = MemBudget_GetCurrentHardwareType();
+    build = MemBudget_GetCurrentBuildType();
+    pMVar2 = MemBudget_Poll_GetBootPoll();
+    MemBudget_BudgetFile_ProcessForTarget(&local_3028,hardware,build,false,pMVar2,&s_currentBudgets)
+    ;
+    uVar4 = 0;
+    outBudgets = s_allPlatConfigBudgets;
     do {
-      uVar5 = 0;
+      uVar3 = 0;
       do {
-        if (3 < uVar7) {
+        if (3 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_budgetfile.cpp"
                              ,0x1a3,ASSERT_TYPE_ASSERT,
@@ -827,7 +828,7 @@ void __cdecl MemBudget_BudgetFile_Update(void)
                              "hw doesn\'t index ARRAY_COUNT( s_allPlatConfigBudgets )\n\t%i not in [0, %i)"
                             );
         }
-        if (2 < uVar5) {
+        if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_budgetfile.cpp"
                              ,0x1a4,ASSERT_TYPE_ASSERT,
@@ -836,16 +837,16 @@ void __cdecl MemBudget_BudgetFile_Update(void)
                              "build doesn\'t index ARRAY_COUNT( s_allPlatConfigBudgets[0] )\n\t%i not in [0, %i)"
                             );
         }
-        pMVar4 = MemBudget_ContentMemRead_GetContentMem
-                           ((MemBudget_HardwareType)uVar7,(MemBudget_BuildType)uVar5);
+        pMVar2 = MemBudget_ContentMemRead_GetContentMem
+                           ((MemBudget_HardwareType)uVar4,(MemBudget_BuildType)uVar3);
         MemBudget_BudgetFile_ProcessForTarget
-                  (&local_3028,(MemBudget_HardwareType)uVar7,(MemBudget_BuildType)uVar5,true,pMVar4,
-                   *paMVar6);
-        uVar5 = uVar5 + 1;
-        paMVar6 = (MemBudget_PollArray (*) [3])((longlong)paMVar6 + 0x130);
-      } while (uVar5 < 3);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 4);
+                  (&local_3028,(MemBudget_HardwareType)uVar4,(MemBudget_BuildType)uVar3,true,pMVar2,
+                   *outBudgets);
+        uVar3 = uVar3 + 1;
+        outBudgets = (MemBudget_PollArray (*) [3])((longlong)outBudgets + 0x130);
+      } while (uVar3 < 3);
+      uVar4 = uVar4 + 1;
+    } while (uVar4 < 4);
   }
   ntl::fixed_vector<MemBudgetTable::TableRow,256,0>::~fixed_vector<MemBudgetTable::TableRow,256,0>
             (&local_3028.rows);
@@ -862,13 +863,13 @@ void __cdecl MemBudget_BudgetFile_Update(void)
 void __cdecl MemBudget_BudgetFile_Init(void)
 
 {
-  MemBudget_HardwareType MVar1;
-  MemBudget_BuildType MVar2;
-  int iVar3;
-  MemBudget_PollArray *pMVar4;
-  uint uVar5;
-  MemBudget_PollArray (*paMVar6) [3];
-  uint uVar7;
+  MemBudget_HardwareType hardware;
+  MemBudget_BuildType build;
+  int iVar1;
+  MemBudget_PollArray *pMVar2;
+  uint uVar3;
+  MemBudget_PollArray (*outBudgets) [3];
+  uint uVar4;
   undefined1 auStackY_3078 [32];
   StringTable *pSStack_3038;
   undefined8 uStack_3030;
@@ -881,22 +882,23 @@ void __cdecl MemBudget_BudgetFile_Init(void)
   uStack_18 = __security_cookie ^ (ulonglong)auStackY_3078;
   MStack_3028.rows._12288_8_ = 0;
   StringTable_GetAsset("budgets/membudgets.csv",&pSStack_3038);
-  iVar3 = StringTable_GetRowCount(pSStack_3038);
-  if (iVar3 == 0) {
+  iVar1 = StringTable_GetRowCount(pSStack_3038);
+  if (iVar1 == 0) {
     Com_PrintError(0x10,"No budget entries in \'%s\'\n");
   }
   else {
     MemBudget_BudgetFile_ProcessTable(pSStack_3038,&MStack_3028);
-    MVar1 = MemBudget_GetCurrentHardwareType();
-    MVar2 = MemBudget_GetCurrentBuildType();
-    pMVar4 = MemBudget_Poll_GetBootPoll();
-    MemBudget_BudgetFile_ProcessForTarget(&MStack_3028,MVar1,MVar2,false,pMVar4,&s_currentBudgets);
-    uVar7 = 0;
-    paMVar6 = s_allPlatConfigBudgets;
+    hardware = MemBudget_GetCurrentHardwareType();
+    build = MemBudget_GetCurrentBuildType();
+    pMVar2 = MemBudget_Poll_GetBootPoll();
+    MemBudget_BudgetFile_ProcessForTarget
+              (&MStack_3028,hardware,build,false,pMVar2,&s_currentBudgets);
+    uVar4 = 0;
+    outBudgets = s_allPlatConfigBudgets;
     do {
-      uVar5 = 0;
+      uVar3 = 0;
       do {
-        if (3 < uVar7) {
+        if (3 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_budgetfile.cpp"
                              ,0x1a3,ASSERT_TYPE_ASSERT,
@@ -905,7 +907,7 @@ void __cdecl MemBudget_BudgetFile_Init(void)
                              "hw doesn\'t index ARRAY_COUNT( s_allPlatConfigBudgets )\n\t%i not in [0, %i)"
                             );
         }
-        if (2 < uVar5) {
+        if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_budgetfile.cpp"
                              ,0x1a4,ASSERT_TYPE_ASSERT,
@@ -914,16 +916,16 @@ void __cdecl MemBudget_BudgetFile_Init(void)
                              "build doesn\'t index ARRAY_COUNT( s_allPlatConfigBudgets[0] )\n\t%i not in [0, %i)"
                             );
         }
-        pMVar4 = MemBudget_ContentMemRead_GetContentMem
-                           ((MemBudget_HardwareType)uVar7,(MemBudget_BuildType)uVar5);
+        pMVar2 = MemBudget_ContentMemRead_GetContentMem
+                           ((MemBudget_HardwareType)uVar4,(MemBudget_BuildType)uVar3);
         MemBudget_BudgetFile_ProcessForTarget
-                  (&MStack_3028,(MemBudget_HardwareType)uVar7,(MemBudget_BuildType)uVar5,true,pMVar4
-                   ,*paMVar6);
-        uVar5 = uVar5 + 1;
-        paMVar6 = (MemBudget_PollArray (*) [3])((longlong)paMVar6 + 0x130);
-      } while (uVar5 < 3);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 4);
+                  (&MStack_3028,(MemBudget_HardwareType)uVar4,(MemBudget_BuildType)uVar3,true,pMVar2
+                   ,*outBudgets);
+        uVar3 = uVar3 + 1;
+        outBudgets = (MemBudget_PollArray (*) [3])((longlong)outBudgets + 0x130);
+      } while (uVar3 < 3);
+      uVar4 = uVar4 + 1;
+    } while (uVar4 < 4);
   }
   ntl::fixed_vector<MemBudgetTable::TableRow,256,0>::~fixed_vector<MemBudgetTable::TableRow,256,0>
             (&MStack_3028.rows);
@@ -940,46 +942,46 @@ void __cdecl MemBudget_BudgetFile_Init(void)
 void __cdecl MemBudget_BudgetFile_UpdateForHUD(void)
 
 {
-  MemBudget_HardwareType MVar1;
-  MemBudget_BuildType MVar2;
-  ulonglong uVar3;
+  MemBudget_HardwareType hardware;
+  MemBudget_BuildType build;
+  ulonglong uVar1;
   undefined1 auStackY_78 [32];
   MemBudgetMatch local_40;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  MVar1 = MemBudget_GetCurrentHardwareType();
-  MVar2 = MemBudget_GetCurrentBuildType();
-  uVar3 = 0;
+  hardware = MemBudget_GetCurrentHardwareType();
+  build = MemBudget_GetCurrentBuildType();
+  uVar1 = 0;
   local_40.matchHashes._40_8_ = 0;
-  MemBudget_BudgetFile_CreateMatch(MVar1,MVar2,&local_40,false);
+  MemBudget_BudgetFile_CreateMatch(hardware,build,&local_40,false);
   if (local_40.matchHashes._40_8_ == s_lastHUDMatch.matchHashes._40_8_) {
     if (local_40.matchHashes._40_8_ != 0) {
       do {
-        if ((ulonglong)s_lastHUDMatch.matchHashes._40_8_ <= uVar3) {
+        if ((ulonglong)s_lastHUDMatch.matchHashes._40_8_ <= uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0xec,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        if (8 < uVar3) {
+        if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                              ,99,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
         }
-        if ((ulonglong)local_40.matchHashes._40_8_ <= uVar3) {
+        if ((ulonglong)local_40.matchHashes._40_8_ <= uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0xec,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        if (8 < uVar3) {
+        if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                              ,99,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
         }
-        if (*(int *)(&local_40.matchHashes.field_0x0 + uVar3 * 4) !=
-            *(int *)(&s_lastHUDMatch.matchHashes.field_0x0 + uVar3 * 4)) goto LAB_140b59bda;
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < (ulonglong)local_40.matchHashes._40_8_);
+        if (*(int *)(&local_40.matchHashes.field_0x0 + uVar1 * 4) !=
+            *(int *)(&s_lastHUDMatch.matchHashes.field_0x0 + uVar1 * 4)) goto LAB_140b59bda;
+        uVar1 = uVar1 + 1;
+      } while (uVar1 < (ulonglong)local_40.matchHashes._40_8_);
     }
   }
   else {
@@ -1004,10 +1006,11 @@ MemBudget_PollArray * __cdecl MemBudget_BudgetFile_GetCurrentBudgets(void)
 // 140B58D10  MemBudget_BudgetFile_GetProjectedBudgets  (membudget/membudget_budgetfile.cpp:471)
 
 MemBudget_PollArray * __cdecl
-MemBudget_BudgetFile_GetProjectedBudgets(MemBudget_HardwareType param_1,MemBudget_BuildType param_2)
+MemBudget_BudgetFile_GetProjectedBudgets
+          (MemBudget_HardwareType hwType,MemBudget_BuildType buildType)
 
 {
-  if (Scorpio < param_1) {
+  if (Scorpio < hwType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_budgetfile.cpp",
                        0x1d8,ASSERT_TYPE_ASSERT,
@@ -1016,7 +1019,7 @@ MemBudget_BudgetFile_GetProjectedBudgets(MemBudget_HardwareType param_1,MemBudge
                        "hwType doesn\'t index ARRAY_COUNT( s_allPlatConfigBudgets )\n\t%i not in [0, %i)"
                       );
   }
-  if (Ship < param_2) {
+  if (Ship < buildType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_budgetfile.cpp",
                        0x1d9,ASSERT_TYPE_ASSERT,
@@ -1025,13 +1028,13 @@ MemBudget_BudgetFile_GetProjectedBudgets(MemBudget_HardwareType param_1,MemBudge
                        "buildType doesn\'t index ARRAY_COUNT( s_allPlatConfigBudgets[0] )\n\t%i not in [0, %i)"
                       );
   }
-  return s_allPlatConfigBudgets[param_1] + param_2;
+  return s_allPlatConfigBudgets[hwType] + buildType;
 }
 
 
 // 140B57A20  TableRow  (line unknown)
 
-TableRow * __thiscall MemBudgetTable::TableRow::TableRow(TableRow *this,TableRow *param_1)
+TableRow * __thiscall MemBudgetTable::TableRow::TableRow(TableRow *this,TableRow *__that)
 
 {
   undefined1 *puVar1;
@@ -1044,9 +1047,9 @@ TableRow * __thiscall MemBudgetTable::TableRow::TableRow(TableRow *this,TableRow
   
   uVar5 = 0;
   *(undefined8 *)&(this->keys).field_0x18 = 0;
-  uVar6 = *(ulonglong *)&(param_1->keys).field_0x18;
-  pTVar3 = (TableRow *)(&(param_1->keys).field_0x0 + uVar6 * 4);
-  if (param_1 != pTVar3) {
+  uVar6 = *(ulonglong *)&(__that->keys).field_0x18;
+  pTVar3 = (TableRow *)(&(__that->keys).field_0x0 + uVar6 * 4);
+  if (__that != pTVar3) {
     if (6 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x13e,
@@ -1088,7 +1091,7 @@ TableRow * __thiscall MemBudgetTable::TableRow::TableRow(TableRow *this,TableRow
     puVar1 = &(this->keys).field_0x18;
     *(ulonglong *)puVar1 = *(longlong *)puVar1 + uVar6;
     uVar6 = uVar6 & 0x3fffffffffffffff;
-    if (pTVar3 < param_1) {
+    if (pTVar3 < __that) {
       uVar6 = uVar5;
     }
     if (uVar6 != 0) {
@@ -1096,15 +1099,15 @@ TableRow * __thiscall MemBudgetTable::TableRow::TableRow(TableRow *this,TableRow
       do {
         uVar5 = uVar5 + 1;
         *(undefined4 *)&pTVar3->keys =
-             *(undefined4 *)(((longlong)param_1 - (longlong)this) + (longlong)pTVar3);
+             *(undefined4 *)(((longlong)__that - (longlong)this) + (longlong)pTVar3);
         pTVar3 = (TableRow *)&(pTVar3->keys).field_0x4;
       } while (uVar5 != uVar6);
     }
   }
-  this->size = param_1->size;
-  this->pollType = param_1->pollType;
-  this->addTo = param_1->addTo;
-  this->sinceBoot = param_1->sinceBoot;
+  this->size = __that->size;
+  this->pollType = __that->pollType;
+  this->addTo = __that->addTo;
+  this->sinceBoot = __that->sinceBoot;
   return this;
 }
 
@@ -1311,7 +1314,7 @@ void __thiscall MemBudgetTable::TableRow::~TableRow(TableRow *this)
 
 // 140B58020  operator=  (line unknown)
 
-MemBudgetMatch * __thiscall MemBudgetMatch::operator=(MemBudgetMatch *this,MemBudgetMatch *param_1)
+MemBudgetMatch * __thiscall MemBudgetMatch::operator=(MemBudgetMatch *this,MemBudgetMatch *__that)
 
 {
   undefined1 *puVar1;
@@ -1335,9 +1338,9 @@ MemBudgetMatch * __thiscall MemBudgetMatch::operator=(MemBudgetMatch *this,MemBu
     } while (uVar5 < *(ulonglong *)&(this->matchHashes).field_0x28);
   }
   *(undefined8 *)&(this->matchHashes).field_0x28 = 0;
-  uVar5 = *(ulonglong *)&(param_1->matchHashes).field_0x28;
-  pMVar3 = (MemBudgetMatch *)(&(param_1->matchHashes).field_0x0 + uVar5 * 4);
-  if (param_1 != pMVar3) {
+  uVar5 = *(ulonglong *)&(__that->matchHashes).field_0x28;
+  pMVar3 = (MemBudgetMatch *)(&(__that->matchHashes).field_0x0 + uVar5 * 4);
+  if (__that != pMVar3) {
     if (9 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x13e,
@@ -1382,7 +1385,7 @@ MemBudgetMatch * __thiscall MemBudgetMatch::operator=(MemBudgetMatch *this,MemBu
     puVar1 = &(this->matchHashes).field_0x28;
     *(ulonglong *)puVar1 = *(longlong *)puVar1 + uVar5;
     uVar5 = uVar5 & 0x3fffffffffffffff;
-    if (pMVar3 < param_1) {
+    if (pMVar3 < __that) {
       uVar5 = uVar4;
     }
     if (uVar5 != 0) {
@@ -1390,7 +1393,7 @@ MemBudgetMatch * __thiscall MemBudgetMatch::operator=(MemBudgetMatch *this,MemBu
       do {
         uVar4 = uVar4 + 1;
         *(undefined4 *)&pMVar3->matchHashes =
-             *(undefined4 *)(((longlong)param_1 - (longlong)this) + (longlong)pMVar3);
+             *(undefined4 *)(((longlong)__that - (longlong)this) + (longlong)pMVar3);
         pMVar3 = (MemBudgetMatch *)&(pMVar3->matchHashes).field_0x4;
       } while (uVar4 != uVar5);
     }

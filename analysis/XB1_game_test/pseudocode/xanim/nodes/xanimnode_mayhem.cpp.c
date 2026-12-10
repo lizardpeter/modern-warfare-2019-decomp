@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -158,7 +158,7 @@ void __cdecl XAnimNode_MayhemLink_Init(void)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl XAnimNode_MayhemLink_Destroy(void *param_1)
+void __cdecl XAnimNode_MayhemLink_Destroy(void *nodeData)
 
 {
   bool bVar1;
@@ -176,16 +176,16 @@ void __cdecl XAnimNode_MayhemLink_Destroy(void *param_1)
     }
   }
   Sys_LockWrite(&s_xanimMayhemFastCS);
-  if (*(int *)((longlong)param_1 + 0xc) != 0) {
+  if (*(int *)((longlong)nodeData + 0xc) != 0) {
     iVar2 = Mayhem_IsInitialized();
     if (iVar2 != 0) {
-      iVar2 = Mayhem_DoesInstanceExist(*(scr_string_t *)((longlong)param_1 + 0xc));
+      iVar2 = Mayhem_DoesInstanceExist(*(scr_string_t *)((longlong)nodeData + 0xc));
       if (iVar2 != 0) {
-        Mayhem_KillInstance(*(scr_string_t *)((longlong)param_1 + 0xc));
+        Mayhem_KillInstance(*(scr_string_t *)((longlong)nodeData + 0xc));
       }
     }
-    SL_RemoveRefToString(*(scr_string_t *)((longlong)param_1 + 0xc));
-    *(undefined4 *)((longlong)param_1 + 0xc) = 0;
+    SL_RemoveRefToString(*(scr_string_t *)((longlong)nodeData + 0xc));
+    *(undefined4 *)((longlong)nodeData + 0xc) = 0;
   }
   Sys_UnlockWrite(&s_xanimMayhemFastCS);
   return;
@@ -214,15 +214,15 @@ void __cdecl XAnimNode_MayhemLink_Destroy(void *param_1)
 
 void __cdecl
 XAnimNode_MayhemLink_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+          bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
   DObjAnimMat *pDVar1;
   bool bVar2;
   int iVar3;
-  scr_string_t sVar4;
-  float fVar5;
+  scr_string_t mayhemName;
+  float fVar4;
   undefined1 auStackY_198 [32];
   vec3_t local_168;
   vec4_t local_158;
@@ -230,34 +230,34 @@ XAnimNode_MayhemLink_Update
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
-  bVar2 = XAnimIsClientOnlyNode(param_3);
+  bVar2 = XAnimIsClientOnlyNode(animInfo);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_mayhem.cpp",
                        0x62,ASSERT_TYPE_ASSERT,"(XAnimIsClientOnlyNode( animInfo ))","%s");
   }
   Sys_LockWrite(&s_xanimMayhemFastCS);
-  fVar5 = 0.0;
-  if ((param_3->state).weight <= 0.0) {
+  fVar4 = 0.0;
+  if ((animInfo->state).weight <= 0.0) {
 LAB_1418f74bc:
-    Mayhem_FlagForTransfer(*(scr_string_t *)((longlong)param_1 + 0xc),false);
+    Mayhem_FlagForTransfer(*(scr_string_t *)((longlong)nodeData + 0xc),false);
   }
   else {
-    if (*(scr_string_t *)((longlong)param_1 + 0xc) != 0) {
-      iVar3 = Mayhem_DoesInstanceExist(*(scr_string_t *)((longlong)param_1 + 0xc));
+    if (*(scr_string_t *)((longlong)nodeData + 0xc) != 0) {
+      iVar3 = Mayhem_DoesInstanceExist(*(scr_string_t *)((longlong)nodeData + 0xc));
       if (iVar3 != 0) goto LAB_1418f74bc;
     }
-    SL_ConvertToString(*(scr_string_t *)param_1);
+    SL_ConvertToString(*(scr_string_t *)nodeData);
     Com_sprintf(local_148,0x104,"%s%d");
-    sVar4 = SL_GetString(local_148,0);
-    *(scr_string_t *)((longlong)param_1 + 0xc) = sVar4;
-    pDVar1 = (param_2->skel).mat;
+    mayhemName = SL_GetString(local_148,0);
+    *(scr_string_t *)((longlong)nodeData + 0xc) = mayhemName;
+    pDVar1 = (obj->skel).mat;
     if (pDVar1 == (DObjAnimMat *)0x0) {
       local_158._0_8_ = 0;
       local_158._8_8_ = 0x3f80000000000000;
-      local_168.v[0] = fVar5;
-      local_168.v[1] = fVar5;
-      local_168.v[2] = fVar5;
+      local_168.v[0] = fVar4;
+      local_168.v[1] = fVar4;
+      local_168.v[2] = fVar4;
     }
     else {
       local_158._0_8_ = *(undefined8 *)&pDVar1->quat;
@@ -266,17 +266,17 @@ LAB_1418f74bc:
       local_168.v[1] = (pDVar1->trans).v[1];
       local_168.v[2] = (pDVar1->trans).v[2];
     }
-    iVar3 = Mayhem_DoesInstanceExist(sVar4);
+    iVar3 = Mayhem_DoesInstanceExist(mayhemName);
     if (iVar3 == 0) {
       Mayhem_SpawnInstance
-                (*(scr_string_t *)((longlong)param_1 + 0xc),*(scr_string_t *)param_1,&local_168,
+                (*(scr_string_t *)((longlong)nodeData + 0xc),*(scr_string_t *)nodeData,&local_168,
                  &local_158);
     }
     else {
-      Mayhem_FlagForTransfer(*(scr_string_t *)((longlong)param_1 + 0xc),true);
+      Mayhem_FlagForTransfer(*(scr_string_t *)((longlong)nodeData + 0xc),true);
     }
-    Mayhem_HideInstance(*(scr_string_t *)((longlong)param_1 + 0xc));
-    Mayhem_SetDelayedUpdate(*(scr_string_t *)((longlong)param_1 + 0xc));
+    Mayhem_HideInstance(*(scr_string_t *)((longlong)nodeData + 0xc));
+    Mayhem_SetDelayedUpdate(*(scr_string_t *)((longlong)nodeData + 0xc));
   }
   Sys_UnlockWrite(&s_xanimMayhemFastCS);
   return;
@@ -342,24 +342,24 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<XAnimNode_MayhemLink>(void)
 
 void __cdecl
 XAnimNode_MayhemLink_Calc
-          (void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,float param_5,
-          bool param_6,XAnimCalcBuffer *param_7)
+          (void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,
+          float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
-  XAnimCalcBuffer *pXVar3;
+  XAnimCalcBuffer *buffer;
+  undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  bool bVar6;
-  int iVar7;
-  uint uVar8;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar9;
-  longlong lVar10;
-  DObjPartBits *pDVar11;
+  bool bVar5;
+  int iVar6;
+  uint uVar7;
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar8;
+  longlong lVar9;
+  DObjPartBits *pDVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
   undefined1 auStackY_138 [32];
   int local_f8 [2];
   XAnimCalcBuffer *local_f0;
@@ -374,143 +374,143 @@ XAnimNode_MayhemLink_Calc
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_f0 = param_7;
-  bVar6 = XAnimIsClientOnlyNode(param_4);
-  if (!bVar6) {
+  local_f0 = destBuffer;
+  bVar5 = XAnimIsClientOnlyNode(animInfo);
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_mayhem.cpp",
                        0xab,ASSERT_TYPE_ASSERT,"(XAnimIsClientOnlyNode( animInfo ))","%s");
   }
-  bVar6 = XAnimShouldIgnoreClientOnlyNode(param_3->tree,param_4);
-  if (bVar6) {
+  bVar5 = XAnimShouldIgnoreClientOnlyNode(obj->tree,animInfo);
+  if (bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_mayhem.cpp",
                        0xae,ASSERT_TYPE_ASSERT,
                        "(!XAnimShouldIgnoreClientOnlyNode( obj->tree, animInfo ))","%s");
   }
-  if (*(int *)((longlong)param_1 + 0xc) != 0) {
-    if ((*(DObj **)((longlong)param_1 + 0x10) != param_3) ||
-       (*(char *)((longlong)param_1 + 8) == '\0')) {
-      pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-               ((longlong)param_1 + 0x18);
+  if (*(int *)((longlong)nodeData + 0xc) != 0) {
+    if ((*(DObj **)((longlong)nodeData + 0x10) != obj) ||
+       (*(char *)((longlong)nodeData + 8) == '\0')) {
+      pbVar8 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+               ((longlong)nodeData + 0x18);
       bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::resetAllBits
-                (pbVar9);
-      *(DObj **)((longlong)param_1 + 0x10) = param_3;
-      *(undefined2 *)((longlong)param_1 + 9) = 0xfe00;
+                (pbVar8);
+      *(DObj **)((longlong)nodeData + 0x10) = obj;
+      *(undefined2 *)((longlong)nodeData + 9) = 0xfe00;
       DObjGetBoneIndexInternal
-                (param_3,*(scr_string_t *)((longlong)param_1 + 4),(uchar *)((longlong)param_1 + 10),
+                (obj,*(scr_string_t *)((longlong)nodeData + 4),(uchar *)((longlong)nodeData + 10),
                  local_f8);
-      if (*(byte *)((longlong)param_1 + 10) == 0xff) {
-        SL_ConvertToString(*(scr_string_t *)param_1);
-        SL_ConvertToString(*(scr_string_t *)((longlong)param_1 + 4));
+      if (*(byte *)((longlong)nodeData + 10) == 0xff) {
+        SL_ConvertToString(*(scr_string_t *)nodeData);
+        SL_ConvertToString(*(scr_string_t *)((longlong)nodeData + 4));
         Com_PrintError(0x13,"Failed to find bone %s to link Mayhem %s to.");
-        *(undefined1 *)((longlong)param_1 + 8) = 0;
+        *(undefined1 *)((longlong)nodeData + 8) = 0;
         return;
       }
-      *(undefined1 *)((longlong)param_1 + 9) = 1;
+      *(undefined1 *)((longlong)nodeData + 9) = 1;
       bitarray_base<bitarray<256>_>::setBit
-                ((bitarray_base<bitarray<256>_> *)pbVar9,(uint)*(byte *)((longlong)param_1 + 10));
-      DObjCompleteHierarchyBits(param_3,(DObjPartBits *)pbVar9);
-      *(undefined1 *)((longlong)param_1 + 8) = 1;
+                ((bitarray_base<bitarray<256>_> *)pbVar8,(uint)*(byte *)((longlong)nodeData + 10));
+      DObjCompleteHierarchyBits(obj,(DObjPartBits *)pbVar8);
+      *(undefined1 *)((longlong)nodeData + 8) = 1;
     }
-    pbVar9 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-             ((longlong)param_1 + 0x18);
+    pbVar8 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+             ((longlong)nodeData + 0x18);
     bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::resetAllBits
-              (pbVar9);
-    if (*(byte *)((longlong)param_1 + 10) != 0xff) {
+              (pbVar8);
+    if (*(byte *)((longlong)nodeData + 10) != 0xff) {
       bitarray_base<bitarray<256>_>::setBit
-                ((bitarray_base<bitarray<256>_> *)pbVar9,(uint)*(byte *)((longlong)param_1 + 10));
-      DObjCompleteHierarchyBits(param_3,(DObjPartBits *)pbVar9);
+                ((bitarray_base<bitarray<256>_> *)pbVar8,(uint)*(byte *)((longlong)nodeData + 10));
+      DObjCompleteHierarchyBits(obj,(DObjPartBits *)pbVar8);
     }
     bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
     copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
               (&local_a8,
                (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-               param_2->partBits);
-    pXVar3 = local_f0;
-    pDVar11 = param_2->partBits;
-    lVar10 = (longlong)pbVar9 - (longlong)pDVar11;
-    uVar8 = 0;
+               animCalcInfo->partBits);
+    buffer = local_f0;
+    pDVar10 = animCalcInfo->partBits;
+    lVar9 = (longlong)pbVar8 - (longlong)pDVar10;
+    uVar7 = 0;
     do {
-      auVar1 = vlddqu_avx(*(undefined1 (*) [16])((longlong)pDVar11 + lVar10));
-      if (1 < uVar8) {
+      auVar1 = vlddqu_avx(*(undefined1 (*) [16])((longlong)pDVar10 + lVar9));
+      if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      auVar2 = vlddqu_avx(*(undefined1 (*) [16])pDVar11);
+      auVar2 = vlddqu_avx(*(undefined1 (*) [16])pDVar10);
       auVar1 = vpor_avx(auVar2,auVar1);
-      if (1 < uVar8) {
+      if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x342,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                            "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
       }
-      *(undefined1 (*) [16])pDVar11 = auVar1;
-      pDVar11 = (DObjPartBits *)&pDVar11->field_0x10;
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < 2);
-    XAnimCalcDefaultBlendNode(param_2,param_3,param_4,param_5,param_6,local_f0,DEFAULT);
-    iVar7 = Mayhem_DoesInstanceExist(*(scr_string_t *)((longlong)param_1 + 0xc));
-    if (iVar7 == 0) {
+      *(undefined1 (*) [16])pDVar10 = auVar1;
+      pDVar10 = (DObjPartBits *)&pDVar10->field_0x10;
+      uVar7 = uVar7 + 1;
+    } while (uVar7 < 2);
+    XAnimCalcDefaultBlendNode(animCalcInfo,obj,animInfo,weightScale,bNormQuat,local_f0,DEFAULT);
+    iVar6 = Mayhem_DoesInstanceExist(*(scr_string_t *)((longlong)nodeData + 0xc));
+    if (iVar6 == 0) {
       bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
       copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                 ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                 param_2->partBits,&local_a8);
+                 animCalcInfo->partBits,&local_a8);
     }
     else {
       XAnimGetLocalBoneTransform
-                (param_2,param_3,pXVar3,(uint)*(byte *)((longlong)param_1 + 10),(float4 *)&local_b8,
-                 (float4 *)&local_c8);
+                (animCalcInfo,obj,buffer,(uint)*(byte *)((longlong)nodeData + 10),
+                 (float4 *)&local_b8,(float4 *)&local_c8);
       auVar1 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0x55);
       auVar2 = vshufps_avx((undefined1  [16])local_c8,(undefined1  [16])local_c8,0xaa);
       _local_e8 = local_b8.m128_u64[0];
-      uVar4 = _local_e8;
+      uVar3 = _local_e8;
       _fStack_e0 = local_b8.m128_u64[1];
-      uVar5 = _fStack_e0;
+      uVar4 = _fStack_e0;
       if (g_activeRefDef == (refdef_t *)0x0) {
-        fVar14 = 0.0;
-        fVar12 = 0.0;
         fVar13 = 0.0;
+        fVar11 = 0.0;
+        fVar12 = 0.0;
       }
       else {
-        fVar14 = (g_activeRefDef->viewOffset).v[0];
-        fVar12 = (g_activeRefDef->viewOffset).v[1];
-        fVar13 = (g_activeRefDef->viewOffset).v[2];
+        fVar13 = (g_activeRefDef->viewOffset).v[0];
+        fVar11 = (g_activeRefDef->viewOffset).v[1];
+        fVar12 = (g_activeRefDef->viewOffset).v[2];
       }
       fStack_e0 = (float)local_b8._8_8_;
       fStack_dc = (float)((ulonglong)local_b8._8_8_ >> 0x20);
-      local_d8.v[0] = fVar14 + local_c8.m128_f32[0];
-      local_d8.v[1] = fVar12 + auVar1._0_4_;
+      local_d8.v[0] = fVar13 + local_c8.m128_f32[0];
+      local_d8.v[1] = fVar11 + auVar1._0_4_;
       local_e8 = (float)local_b8._0_8_;
-      local_d8.v[2] = fVar13 + auVar2._0_4_;
+      local_d8.v[2] = fVar12 + auVar2._0_4_;
       fStack_e4 = (float)((ulonglong)local_b8._0_8_ >> 0x20);
-      fVar14 = SQRT(local_e8 * local_e8 + fStack_e4 * fStack_e4 + fStack_e0 * fStack_e0 +
+      fVar13 = SQRT(local_e8 * local_e8 + fStack_e4 * fStack_e4 + fStack_e0 * fStack_e0 +
                     fStack_dc * fStack_dc);
-      if (fVar14 != 0.0) {
-        fVar14 = 1.0 / fVar14;
-        fStack_e4 = fStack_e4 * fVar14;
-        local_e8 = local_e8 * fVar14;
-        fStack_dc = fStack_dc * fVar14;
-        fStack_e0 = fStack_e0 * fVar14;
-        uVar4 = _local_e8;
-        uVar5 = _fStack_e0;
+      if (fVar13 != 0.0) {
+        fVar13 = 1.0 / fVar13;
+        fStack_e4 = fStack_e4 * fVar13;
+        local_e8 = local_e8 * fVar13;
+        fStack_dc = fStack_dc * fVar13;
+        fStack_e0 = fStack_e0 * fVar13;
+        uVar3 = _local_e8;
+        uVar4 = _fStack_e0;
       }
-      _fStack_e0 = uVar5;
-      _local_e8 = uVar4;
+      _fStack_e0 = uVar4;
+      _local_e8 = uVar3;
       Sys_LockWrite(&s_xanimMayhemFastCS);
-      Mayhem_ShowInstance(*(scr_string_t *)((longlong)param_1 + 0xc));
+      Mayhem_ShowInstance(*(scr_string_t *)((longlong)nodeData + 0xc));
       Mayhem_UpdatePlacement
-                (*(scr_string_t *)((longlong)param_1 + 0xc),&local_d8,(vec4_t *)&local_e8);
-      Mayhem_FlagForTransfer(*(scr_string_t *)((longlong)param_1 + 0xc),false);
+                (*(scr_string_t *)((longlong)nodeData + 0xc),&local_d8,(vec4_t *)&local_e8);
+      Mayhem_FlagForTransfer(*(scr_string_t *)((longlong)nodeData + 0xc),false);
       Sys_UnlockWrite(&s_xanimMayhemFastCS);
       bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
       copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                 ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                 param_2->partBits,&local_a8);
+                 animCalcInfo->partBits,&local_a8);
     }
   }
   return;
@@ -519,28 +519,28 @@ XAnimNode_MayhemLink_Calc
 
 // 1418F7B40  XAnimNode_MayhemLink_Read  (xanim/nodes/xanimnode_mayhem.cpp:264)
 
-void __cdecl XAnimNode_MayhemLink_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimNode_MayhemLink_Read(void *nodeData,MemoryFile *memFile)
 
 {
   scr_string_t sVar1;
   
-  sVar1 = XAnimReadConstString(param_2);
-  *(scr_string_t *)param_1 = sVar1;
-  sVar1 = XAnimReadConstString(param_2);
-  *(scr_string_t *)((longlong)param_1 + 4) = sVar1;
-  *(undefined1 *)((longlong)param_1 + 8) = 0;
-  *(undefined4 *)((longlong)param_1 + 0xc) = 0;
+  sVar1 = XAnimReadConstString(memFile);
+  *(scr_string_t *)nodeData = sVar1;
+  sVar1 = XAnimReadConstString(memFile);
+  *(scr_string_t *)((longlong)nodeData + 4) = sVar1;
+  *(undefined1 *)((longlong)nodeData + 8) = 0;
+  *(undefined4 *)((longlong)nodeData + 0xc) = 0;
   return;
 }
 
 
 // 1418F7B90  XAnimNode_MayhemLink_Write  (xanim/nodes/xanimnode_mayhem.cpp:277)
 
-void __cdecl XAnimNode_MayhemLink_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimNode_MayhemLink_Write(void *nodeData,MemoryFile *memFile)
 
 {
-  XAnimWriteConstString(param_2,*(scr_string_t *)param_1);
-  XAnimWriteConstString(param_2,*(scr_string_t *)((longlong)param_1 + 4));
+  XAnimWriteConstString(memFile,*(scr_string_t *)nodeData);
+  XAnimWriteConstString(memFile,*(scr_string_t *)((longlong)nodeData + 4));
   return;
 }
 

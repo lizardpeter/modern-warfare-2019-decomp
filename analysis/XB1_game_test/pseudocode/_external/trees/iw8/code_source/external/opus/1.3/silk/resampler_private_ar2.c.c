@@ -2,24 +2,23 @@
 
 // 14352AA40  silk_resampler_private_AR2  (<external>/trees/iw8/code_source/external/opus/1.3/silk/resampler_private_ar2.c:43)
 
-void __cdecl
-silk_resampler_private_AR2(int *param_1,int *param_2,short *param_3,short *param_4,int param_5)
+void __cdecl silk_resampler_private_AR2(int *S,int *out_Q8,short *in,short *A_Q14,int len)
 
 {
   int iVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if (0 < (longlong)param_5) {
+  if (0 < (longlong)len) {
     lVar3 = 0;
     do {
-      iVar1 = param_3[lVar3] * 0x100 + *param_1;
-      param_2[lVar3] = iVar1;
+      iVar1 = in[lVar3] * 0x100 + *S;
+      out_Q8[lVar3] = iVar1;
       lVar3 = lVar3 + 1;
       lVar2 = (longlong)(iVar1 * 4);
-      *param_1 = (int)((ulonglong)(*param_4 * lVar2) >> 0x10) + param_1[1];
-      param_1[1] = (int)((ulonglong)(param_4[1] * lVar2) >> 0x10);
-    } while (lVar3 < param_5);
+      *S = (int)((ulonglong)(*A_Q14 * lVar2) >> 0x10) + S[1];
+      S[1] = (int)((ulonglong)(A_Q14[1] * lVar2) >> 0x10);
+    } while (lVar3 < len);
   }
   return;
 }

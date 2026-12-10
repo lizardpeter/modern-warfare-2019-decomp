@@ -2,14 +2,15 @@
 
 // 1438ACA60  __getActivationFactoryByPCWSTR  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/activation.cpp:13)
 
-long __cdecl __winRT::__getActivationFactoryByPCWSTR(void *param_1,Guid *param_2,void **param_3)
+long __cdecl
+__winRT::__getActivationFactoryByPCWSTR(void *str,Guid *pGuid,void **ppActivationFactory)
 
 {
   long lVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001438acbec. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  lVar1 = GetActivationFactoryByPCWSTR(param_1,param_2,param_3);
+  lVar1 = GetActivationFactoryByPCWSTR(str,pGuid,ppActivationFactory);
   return lVar1;
 }
 

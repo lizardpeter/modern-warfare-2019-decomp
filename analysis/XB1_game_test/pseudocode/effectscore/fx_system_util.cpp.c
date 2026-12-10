@@ -2,49 +2,49 @@
 
 // 142019450  FX_WaitEnterReadSystemLock  (effectscore/fx_system_util.cpp:8)
 
-void __cdecl FX_WaitEnterReadSystemLock(FxAccessLock *param_1)
+void __cdecl FX_WaitEnterReadSystemLock(FxAccessLock *lock)
 
 {
   <unnamed_type_m> <Var1;
   
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)lock & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )",
                        "( addend ) = %p");
   }
   LOCK();
-  <Var1 = param_1->m;
-  param_1->data = param_1->data + 0x10000;
+  <Var1 = lock->m;
+  lock->data = lock->data + 0x10000;
   UNLOCK();
-  while (<Var1.request != (param_1->m).read) {
+  while (<Var1.request != (lock->m).read) {
     Sys_Sleep(0);
   }
-  (param_1->m).read = (param_1->m).read + '\x01';
+  (lock->m).read = (lock->m).read + '\x01';
   return;
 }
 
 
 // 142019370  FX_ExitReadSystemLock  (effectscore/fx_system_util.cpp:19)
 
-void __cdecl FX_ExitReadSystemLock(FxAccessLock *param_1)
+void __cdecl FX_ExitReadSystemLock(FxAccessLock *lock)
 
 {
   uint uVar1;
   uint uVar2;
   
   do {
-    uVar1 = param_1->data;
-    if (((ulonglong)param_1 & 3) != 0) {
+    uVar1 = lock->data;
+    if (((ulonglong)lock & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x79,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    uVar2 = param_1->data;
+    uVar2 = lock->data;
     if (uVar1 == uVar2) {
-      param_1->data = (uVar1 + 1 ^ uVar1) & 0xff ^ uVar1;
+      lock->data = (uVar1 + 1 ^ uVar1) & 0xff ^ uVar1;
       uVar2 = uVar1;
     }
     UNLOCK();
@@ -55,22 +55,22 @@ void __cdecl FX_ExitReadSystemLock(FxAccessLock *param_1)
 
 // 1420194E0  FX_WaitEnterWriteSystemLock  (effectscore/fx_system_util.cpp:25)
 
-void __cdecl FX_WaitEnterWriteSystemLock(FxAccessLock *param_1)
+void __cdecl FX_WaitEnterWriteSystemLock(FxAccessLock *lock)
 
 {
   <unnamed_type_m> <Var1;
   
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)lock & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )",
                        "( addend ) = %p");
   }
   LOCK();
-  <Var1 = param_1->m;
-  param_1->data = param_1->data + 0x10000;
+  <Var1 = lock->m;
+  lock->data = lock->data + 0x10000;
   UNLOCK();
-  while (<Var1.request != (param_1->m).write) {
+  while (<Var1.request != (lock->m).write) {
     Sys_Sleep(0);
   }
   return;
@@ -79,13 +79,13 @@ void __cdecl FX_WaitEnterWriteSystemLock(FxAccessLock *param_1)
 
 // 142019420  FX_ExitWriteSystemLock  (effectscore/fx_system_util.cpp:36)
 
-void __cdecl FX_ExitWriteSystemLock(FxAccessLock *param_1)
+void __cdecl FX_ExitWriteSystemLock(FxAccessLock *lock)
 
 {
   ushort uVar1;
   
-  uVar1 = (param_1->u).writeRead;
-  (param_1->u).writeRead = (uVar1 + 1 ^ uVar1) & 0xff ^ uVar1 + 0x100;
+  uVar1 = (lock->u).writeRead;
+  (lock->u).writeRead = (uVar1 + 1 ^ uVar1) & 0xff ^ uVar1 + 0x100;
   return;
 }
 

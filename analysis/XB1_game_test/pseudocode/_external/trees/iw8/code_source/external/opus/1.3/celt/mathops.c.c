@@ -2,7 +2,7 @@
 
 // 143520AE0  isqrt32  (<external>/trees/iw8/code_source/external/opus/1.3/celt/mathops.c:43)
 
-uint __cdecl isqrt32(uint param_1)
+uint __cdecl isqrt32(uint _val)
 
 {
   uint uVar1;
@@ -13,8 +13,8 @@ uint __cdecl isqrt32(uint param_1)
   
   uVar5 = 0;
   iVar2 = 0x1f;
-  if (param_1 != 0) {
-    for (; param_1 >> iVar2 == 0; iVar2 = iVar2 + -1) {
+  if (_val != 0) {
+    for (; _val >> iVar2 == 0; iVar2 = iVar2 + -1) {
     }
   }
   iVar2 = iVar2 >> 1;
@@ -22,16 +22,16 @@ uint __cdecl isqrt32(uint param_1)
   do {
     uVar3 = uVar4 + uVar5 * 2 << ((byte)iVar2 & 0x1f);
     uVar1 = uVar4 + uVar5;
-    if (param_1 < uVar3) {
+    if (_val < uVar3) {
       uVar1 = uVar5;
     }
     uVar5 = uVar1;
     uVar4 = uVar4 >> 1;
-    uVar1 = param_1 - uVar3;
-    if (param_1 < uVar3) {
-      uVar1 = param_1;
+    uVar1 = _val - uVar3;
+    if (_val < uVar3) {
+      uVar1 = _val;
     }
-    param_1 = uVar1;
+    _val = uVar1;
     iVar2 = iVar2 + -1;
   } while (-1 < iVar2);
   return uVar5;

@@ -7,7 +7,7 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdUmbrella::authenticate(bdUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAccount *param_2)
+bdUmbrella::authenticate(bdUmbrella *this,bdAuthInfo *authInfo,bdUmbrellaUserAccount *userInfo)
 
 {
   int *piVar1;
@@ -19,10 +19,10 @@ bdUmbrella::authenticate(bdUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAcco
   code *pcVar5;
   longlong lVar6;
   bool bVar7;
-  uint uVar8;
-  bdReference<bdRemoteTask> bVar9;
-  ulong64 uVar10;
-  longlong lVar11;
+  uint size;
+  bdReference<bdRemoteTask> bVar8;
+  ulong64 uVar9;
+  longlong lVar10;
   undefined8 in_R9;
   undefined1 auStackY_6c8 [32];
   undefined8 *local_680;
@@ -35,7 +35,7 @@ bdUmbrella::authenticate(bdUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAcco
   char local_4f8 [176];
   char local_448 [1024];
   ulonglong local_48;
-  longlong lVar12;
+  longlong lVar11;
   
   local_660 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_6c8;
@@ -43,30 +43,30 @@ bdUmbrella::authenticate(bdUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAcco
   if (bVar7) {
     bdSingleIdentityBase::clearBuffers((bdSingleIdentityBase *)this);
     memset(local_4f8,0,0xad);
-    bdBase64::encode((schar *)&param_2->m_accessInfo,0x80,local_4f8,0xad);
+    bdBase64::encode((schar *)&userInfo->m_accessInfo,0x80,local_4f8,0xad);
     bdSnprintf(local_538,0x20,"%u");
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    lVar12 = -1;
+    lVar11 = -1;
     do {
-      lVar11 = lVar12 + 1;
-      lVar6 = lVar12 + 1;
-      lVar12 = lVar11;
+      lVar10 = lVar11 + 1;
+      lVar6 = lVar11 + 1;
+      lVar11 = lVar10;
     } while (local_538[lVar6] != '\0');
-    bdBase64::encode(local_538,(uint)lVar11,local_518,0x20);
+    bdBase64::encode(local_538,(uint)lVar10,local_518,0x20);
     bdJSONSerializer::bdJSONSerializer(&local_658);
     bdJSONSerializer::setBuffer(&local_658,*(char **)&this->field_0x10,*(uint *)&this->field_0x20);
     bVar7 = bdJSONSerializer::writeBeginObject(&local_658);
     if ((((bVar7) && (bVar7 = bdJSONSerializer::writeString(&local_658,"ticket",local_4f8), bVar7))
         && (bVar7 = bdJSONSerializer::writeString(&local_658,"initialVectorSeed",local_518), bVar7))
        && ((bVar7 = bdJSONSerializer::writeUInt32
-                              (&local_658,"titleID",(uint)param_2->_padding_,false), bVar7 &&
+                              (&local_658,"titleID",(uint)userInfo->_padding_,false), bVar7 &&
            (bVar7 = bdJSONSerializer::writeEndObject(&local_658), bVar7)))) {
-      bVar9 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
+      bVar8 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
       this_00 = &this->field_0x30;
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar9.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
       if (local_678 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_678 + 1);
@@ -85,8 +85,8 @@ bdUmbrella::authenticate(bdUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAcco
       (**(code **)(**(longlong **)&this->field_0x8 + 8))(*(longlong **)&this->field_0x8,3,local_448)
       ;
       this_01 = *(bdHTTP **)&this->field_0x8;
-      uVar8 = bdJSONSerializer::length(&local_658);
-      bdHTTP::setUploadData(this_01,*(char **)&this->field_0x10,uVar8);
+      size = bdJSONSerializer::length(&local_658);
+      bdHTTP::setUploadData(this_01,*(char **)&this->field_0x10,size);
       bdHTTP::setDownloadBuffer
                 (*(bdHTTP **)&this->field_0x8,*(char **)&this->field_0x18,*(uint *)&this->field_0x24
                 );
@@ -94,8 +94,8 @@ bdUmbrella::authenticate(bdUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAcco
                 (*(longlong **)&this->field_0x8,"Content-Type","application/json");
       plVar4 = *(longlong **)&this->field_0x8;
       pcVar5 = *(code **)(*plVar4 + 0x10);
-      uVar10 = bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
-      (*pcVar5)(plVar4,"X-TransactionID",uVar10);
+      uVar9 = bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
+      (*pcVar5)(plVar4,"X-TransactionID",uVar9);
       (**(code **)(**(longlong **)&this->field_0x8 + 0x18))
                 (*(longlong **)&this->field_0x8,local_670.key,local_670.value);
       (**(code **)(**(longlong **)&this->field_0x8 + 0x50))();
@@ -110,35 +110,35 @@ bdUmbrella::authenticate(bdUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAcco
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdsingleidentity\\bdumbrella.cpp"
                    ,"bdUmbrella::authenticate",0x55,
                    "Error serializing JSON, request cannot be sent.");
-      bVar9 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
+      bVar8 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
       bdReference<bdRemoteTask>::operator=
                 ((bdReference<bdRemoteTask> *)&this->field_0x30,
-                 (bdReference<bdRemoteTask> *)bVar9.m_ptr);
-      if (param_1 != (bdAuthInfo *)0x0) {
+                 (bdReference<bdRemoteTask> *)bVar8.m_ptr);
+      if (authInfo != (bdAuthInfo *)0x0) {
         LOCK();
-        psVar2 = param_1->m_data;
+        psVar2 = authInfo->m_data;
         iVar3 = *(int *)psVar2;
         *(int *)psVar2 = *(int *)psVar2 + -1;
         UNLOCK();
-        if ((iVar3 == 1) && (param_1 != (bdAuthInfo *)0x0)) {
-          (*(code *)**(undefined8 **)param_1)(param_1,1);
+        if ((iVar3 == 1) && (authInfo != (bdAuthInfo *)0x0)) {
+          (*(code *)**(undefined8 **)authInfo)(authInfo,1);
         }
       }
     }
-    lVar12 = *(longlong *)&this->field_0x30;
-    param_1->m_titleID = (int)lVar12;
-    param_1->m_IVSeed = (int)((ulonglong)lVar12 >> 0x20);
-    if (lVar12 != 0) {
+    lVar11 = *(longlong *)&this->field_0x30;
+    authInfo->m_titleID = (int)lVar11;
+    authInfo->m_IVSeed = (int)((ulonglong)lVar11 >> 0x20);
+    if (lVar11 != 0) {
       LOCK();
-      *(int *)(lVar12 + 8) = *(int *)(lVar12 + 8) + 1;
+      *(int *)(lVar11 + 8) = *(int *)(lVar11 + 8) + 1;
       UNLOCK();
     }
     bdJSONSerializer::~bdJSONSerializer(&local_658);
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)authInfo;
   }
-  bVar9 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
+  bVar8 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
   bdReference<bdRemoteTask>::operator=
-            ((bdReference<bdRemoteTask> *)&this->field_0x30,(bdReference<bdRemoteTask> *)bVar9.m_ptr
+            ((bdReference<bdRemoteTask> *)&this->field_0x30,(bdReference<bdRemoteTask> *)bVar8.m_ptr
             );
   if (local_680 != (undefined8 *)0x0) {
     LOCK();
@@ -150,16 +150,16 @@ bdUmbrella::authenticate(bdUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAcco
       (**(code **)*local_680)(local_680,1);
     }
   }
-  lVar12 = *(longlong *)&this->field_0x30;
-  param_1->m_titleID = (int)lVar12;
-  param_1->m_IVSeed = (int)((ulonglong)lVar12 >> 0x20);
-  if (lVar12 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  lVar11 = *(longlong *)&this->field_0x30;
+  authInfo->m_titleID = (int)lVar11;
+  authInfo->m_IVSeed = (int)((ulonglong)lVar11 >> 0x20);
+  if (lVar11 == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)authInfo;
   }
   LOCK();
-  *(int *)(lVar12 + 8) = *(int *)(lVar12 + 8) + 1;
+  *(int *)(lVar11 + 8) = *(int *)(lVar11 + 8) + 1;
   UNLOCK();
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)authInfo;
 }
 
 
@@ -172,7 +172,7 @@ bdUmbrella::authenticate(bdUmbrella *this,bdAuthInfo *param_1,bdUmbrellaUserAcco
 
 bdReference<bdRemoteTask> __thiscall
 bdUmbrella::getUserByUmbrellaID
-          (bdUmbrella *this,ulong64 param_1,bdUmbrellaUserAccount *param_2,char *param_3)
+          (bdUmbrella *this,ulong64 umbrellaID,bdUmbrellaUserAccount *userInfo,char *accessToken)
 
 {
   int *piVar1;
@@ -196,20 +196,20 @@ bdUmbrella::getUserByUmbrellaID
   local_48 = __security_cookie ^ (ulonglong)auStackY_14e8;
   bVar5 = bdSingleIdentityBase::readyForRequest((bdSingleIdentityBase *)this);
   if (bVar5) {
-    *(char **)&this->field_0x28 = param_3;
+    *(char **)&this->field_0x28 = accessToken;
     bdSingleIdentityBase::clearBuffers((bdSingleIdentityBase *)this);
     bVar6 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
     bdReference<bdRemoteTask>::operator=
               ((bdReference<bdRemoteTask> *)&this->field_0x30,
                (bdReference<bdRemoteTask> *)bVar6.m_ptr);
-    if (param_1 != 0) {
+    if (umbrellaID != 0) {
       LOCK();
-      piVar1 = (int *)(param_1 + 8);
+      piVar1 = (int *)(umbrellaID + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar2 == 1) && (param_1 != 0)) {
-        (*(code *)**(undefined8 **)param_1)(param_1,1);
+      if ((iVar2 == 1) && (umbrellaID != 0)) {
+        (*(code *)**(undefined8 **)umbrellaID)(umbrellaID,1);
       }
     }
     (**(code **)(*(longlong *)this + 0x10))(this);
@@ -257,13 +257,13 @@ bdUmbrella::getUserByUmbrellaID
     }
   }
   lVar9 = *(longlong *)&this->field_0x30;
-  *(longlong *)param_1 = lVar9;
+  *(longlong *)umbrellaID = lVar9;
   if (lVar9 != 0) {
     LOCK();
     *(int *)(lVar9 + 8) = *(int *)(lVar9 + 8) + 1;
     UNLOCK();
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)umbrellaID;
 }
 
 
@@ -276,8 +276,8 @@ bdUmbrella::getUserByUmbrellaID
 
 bdReference<bdRemoteTask> __thiscall
 bdUmbrella::deauthorizeUserProviderAccount
-          (bdUmbrella *this,ulong64 param_1,bdUmbrellaProviderAccount *param_2,char *param_3,
-          bool param_4)
+          (bdUmbrella *this,ulong64 umbrellaID,bdUmbrellaProviderAccount *account,char *accessToken,
+          bool psnIDMode)
 
 {
   int *piVar1;
@@ -307,14 +307,14 @@ bdUmbrella::deauthorizeUserProviderAccount
     bdReference<bdRemoteTask>::operator=
               ((bdReference<bdRemoteTask> *)&this->field_0x30,
                (bdReference<bdRemoteTask> *)bVar6.m_ptr);
-    if (param_1 != 0) {
+    if (umbrellaID != 0) {
       LOCK();
-      piVar1 = (int *)(param_1 + 8);
+      piVar1 = (int *)(umbrellaID + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar2 == 1) && (param_1 != 0)) {
-        (*(code *)**(undefined8 **)param_1)(param_1,1);
+      if ((iVar2 == 1) && (umbrellaID != 0)) {
+        (*(code *)**(undefined8 **)umbrellaID)(umbrellaID,1);
       }
     }
     (**(code **)(*(longlong *)this + 0x10))(this);
@@ -367,13 +367,13 @@ bdUmbrella::deauthorizeUserProviderAccount
     }
   }
   lVar8 = *(longlong *)&this->field_0x30;
-  *(longlong *)param_1 = lVar8;
+  *(longlong *)umbrellaID = lVar8;
   if (lVar8 != 0) {
     LOCK();
     *(int *)(lVar8 + 8) = *(int *)(lVar8 + 8) + 1;
     UNLOCK();
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)umbrellaID;
 }
 
 
@@ -386,8 +386,9 @@ bdUmbrella::deauthorizeUserProviderAccount
 
 bdReference<bdRemoteTask> __thiscall
 bdUmbrella::getProviderTokens
-          (bdUmbrella *this,ulong64 param_1,bdUmbrellaProviderAccount *param_2,
-          bdUmbrellaProviderToken *param_3,char *param_4,uint param_5,bool param_6,uint param_7)
+          (bdUmbrella *this,ulong64 umbrellaID,bdUmbrellaProviderAccount *account,
+          bdUmbrellaProviderToken *tokens,char *accessToken,uint refreshIfExpiresIn,bool psnIDMode,
+          uint xCacheAge)
 
 {
   int *piVar1;
@@ -416,29 +417,29 @@ bdUmbrella::getProviderTokens
   bVar6 = bdSingleIdentityBase::readyForRequest((bdSingleIdentityBase *)this);
   if (bVar6) {
     bdSingleIdentityBase::clearBuffers((bdSingleIdentityBase *)this);
-    *(char **)&this->field_0x28 = param_4;
+    *(char **)&this->field_0x28 = accessToken;
     (**(code **)(*(longlong *)this + 0x10))(this);
     bdSnprintf(local_1488,0x400,"%s/v1.0/users/%I64u/%s/%I64u/tokens/?client=%s");
-    if ((char)param_7 != '\0') {
+    if ((char)xCacheAge != '\0') {
       bdSingleIdentityBase::appendQueryString
                 ((bdSingleIdentityBase *)this,local_1488,"%s","&psnIDMode=legacy");
     }
-    if (_param_6 != 0) {
+    if (_psnIDMode != 0) {
       bdSingleIdentityBase::appendQueryString
-                ((bdSingleIdentityBase *)this,local_1488,"&refreshIfExpiresIn=%u",_param_6);
+                ((bdSingleIdentityBase *)this,local_1488,"&refreshIfExpiresIn=%u",_psnIDMode);
     }
     bVar7 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
     bdReference<bdRemoteTask>::operator=
               ((bdReference<bdRemoteTask> *)&this->field_0x30,
                (bdReference<bdRemoteTask> *)bVar7.m_ptr);
-    if (param_1 != 0) {
+    if (umbrellaID != 0) {
       LOCK();
-      piVar1 = (int *)(param_1 + 8);
+      piVar1 = (int *)(umbrellaID + 8);
       iVar2 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar2 == 1) && (param_1 != 0)) {
-        (*(code *)**(undefined8 **)param_1)(param_1,1);
+      if ((iVar2 == 1) && (umbrellaID != 0)) {
+        (*(code *)**(undefined8 **)umbrellaID)(umbrellaID,1);
       }
     }
     uVar10 = 2;
@@ -489,13 +490,13 @@ bdUmbrella::getProviderTokens
     }
   }
   lVar5 = *(longlong *)&this->field_0x30;
-  *(longlong *)param_1 = lVar5;
+  *(longlong *)umbrellaID = lVar5;
   if (lVar5 != 0) {
     LOCK();
     *(int *)(lVar5 + 8) = *(int *)(lVar5 + 8) + 1;
     UNLOCK();
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)umbrellaID;
 }
 
 
@@ -508,8 +509,8 @@ bdUmbrella::getProviderTokens
 
 bdReference<bdRemoteTask> __thiscall
 bdUmbrella::authenticateProviderTokenForUser
-          (bdUmbrella *this,ulong64 param_1,bdUmbrellaProviderAccount *param_2,
-          bdUmbrellaProviderToken *param_3,bdUmbrellaUserAccount *param_4,char *param_5)
+          (bdUmbrella *this,ulong64 umbrellaID,bdUmbrellaProviderAccount *account,
+          bdUmbrellaProviderToken *token,bdUmbrellaUserAccount *userInfo,char *accessToken)
 
 {
   int *piVar1;
@@ -519,11 +520,11 @@ bdUmbrella::authenticateProviderTokenForUser
   longlong *plVar3;
   code *pcVar4;
   bool bVar5;
-  uint uVar6;
-  bdReference<bdRemoteTask> bVar7;
-  ulong64 uVar8;
-  bdHTTPHeader *pbVar9;
-  longlong lVar10;
+  uint size;
+  bdReference<bdRemoteTask> bVar6;
+  ulong64 uVar7;
+  bdHTTPHeader *pbVar8;
+  longlong lVar9;
   undefined1 auStackY_1648 [32];
   undefined8 *local_1608;
   undefined8 *local_1600;
@@ -546,16 +547,16 @@ bdUmbrella::authenticateProviderTokenForUser
     if ((((bVar5) &&
          (bVar5 = bdJSONSerializer::writeString
                             (&local_15d8,"accessToken",
-                             (char *)((longlong)&(param_4->m_accessInfo)._padding_ + 1)), bVar5)) &&
-        (bVar5 = bdJSONSerializer::writeString
-                           (&local_15d8,"refreshToken",(param_4->m_accessInfo).m_accessToken + 0xff1
-                           ), bVar5)) &&
+                             (char *)((longlong)&(userInfo->m_accessInfo)._padding_ + 1)), bVar5))
+        && (bVar5 = bdJSONSerializer::writeString
+                              (&local_15d8,"refreshToken",
+                               (userInfo->m_accessInfo).m_accessToken + 0xff1), bVar5)) &&
        (bVar5 = bdJSONSerializer::writeEndObject(&local_15d8), bVar5)) {
-      *(char **)&this->field_0x28 = param_5;
-      bVar7 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
+      *(char **)&this->field_0x28 = accessToken;
+      bVar6 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
       this_00 = &this->field_0x30;
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
       if (local_1600 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_1600 + 1);
@@ -569,28 +570,28 @@ bdUmbrella::authenticateProviderTokenForUser
       (**(code **)(*(longlong *)this + 0x10))(this);
       bdSnprintf(local_1488,0x400,"%s/v1.0/users/%I64u/%s/%I64u/tokens/?client=%s");
       bdSnprintf(local_1088,0x1030,"Bearer %s");
-      lVar10 = 3;
+      lVar9 = 3;
       bdSingleIdentityBase::setBasicHeaders
                 ((bdSingleIdentityBase *)this,local_14b8,3,local_1088,true);
       (**(code **)(**(longlong **)&this->field_0x8 + 8))
                 (*(longlong **)&this->field_0x8,4,local_1488,0);
       this_01 = *(bdHTTP **)&this->field_0x8;
-      uVar6 = bdJSONSerializer::length(&local_15d8);
-      bdHTTP::setUploadData(this_01,*(char **)&this->field_0x10,uVar6);
+      size = bdJSONSerializer::length(&local_15d8);
+      bdHTTP::setUploadData(this_01,*(char **)&this->field_0x10,size);
       bdHTTP::setDownloadBuffer
                 (*(bdHTTP **)&this->field_0x8,*(char **)&this->field_0x18,*(uint *)&this->field_0x24
                 );
       plVar3 = *(longlong **)&this->field_0x8;
       pcVar4 = *(code **)(*plVar3 + 0x10);
-      uVar8 = bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
-      (*pcVar4)(plVar3,"X-TransactionID",uVar8);
-      pbVar9 = local_14b8;
+      uVar7 = bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
+      (*pcVar4)(plVar3,"X-TransactionID",uVar7);
+      pbVar8 = local_14b8;
       do {
         (**(code **)(**(longlong **)&this->field_0x8 + 0x18))
-                  (*(longlong **)&this->field_0x8,pbVar9->key,pbVar9->value);
-        pbVar9 = pbVar9 + 1;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+                  (*(longlong **)&this->field_0x8,pbVar8->key,pbVar8->value);
+        pbVar8 = pbVar8 + 1;
+        lVar9 = lVar9 + -1;
+      } while (lVar9 != 0);
       (**(code **)(**(longlong **)&this->field_0x8 + 0x50))();
       bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
       bdLogMessage(BD_LOG_INFO,"info/","bdSingleIdentity/bdUmbrella",
@@ -604,10 +605,10 @@ bdUmbrella::authenticateProviderTokenForUser
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdsingleidentity\\bdumbrella.cpp"
                    ,"bdUmbrella::authenticateProviderTokenForUser",0x139,
                    "Error serializing JSON, request cannot be sent.");
-      bVar7 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
+      bVar6 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
       bdReference<bdRemoteTask>::operator=
                 ((bdReference<bdRemoteTask> *)&this->field_0x30,
-                 (bdReference<bdRemoteTask> *)bVar7.m_ptr);
+                 (bdReference<bdRemoteTask> *)bVar6.m_ptr);
       if (local_15f8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_15f8 + 1);
@@ -619,19 +620,19 @@ bdUmbrella::authenticateProviderTokenForUser
         }
       }
     }
-    lVar10 = *(longlong *)&this->field_0x30;
-    *(longlong *)param_1 = lVar10;
-    if (lVar10 != 0) {
+    lVar9 = *(longlong *)&this->field_0x30;
+    *(longlong *)umbrellaID = lVar9;
+    if (lVar9 != 0) {
       LOCK();
-      *(int *)(lVar10 + 8) = *(int *)(lVar10 + 8) + 1;
+      *(int *)(lVar9 + 8) = *(int *)(lVar9 + 8) + 1;
       UNLOCK();
     }
     bdJSONSerializer::~bdJSONSerializer(&local_15d8);
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)umbrellaID;
   }
-  bVar7 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
+  bVar6 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
   bdReference<bdRemoteTask>::operator=
-            ((bdReference<bdRemoteTask> *)&this->field_0x30,(bdReference<bdRemoteTask> *)bVar7.m_ptr
+            ((bdReference<bdRemoteTask> *)&this->field_0x30,(bdReference<bdRemoteTask> *)bVar6.m_ptr
             );
   if (local_1608 != (undefined8 *)0x0) {
     LOCK();
@@ -643,15 +644,15 @@ bdUmbrella::authenticateProviderTokenForUser
       (**(code **)*local_1608)(local_1608,1);
     }
   }
-  lVar10 = *(longlong *)&this->field_0x30;
-  *(longlong *)param_1 = lVar10;
-  if (lVar10 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  lVar9 = *(longlong *)&this->field_0x30;
+  *(longlong *)umbrellaID = lVar9;
+  if (lVar9 == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)umbrellaID;
   }
   LOCK();
-  *(int *)(lVar10 + 8) = *(int *)(lVar10 + 8) + 1;
+  *(int *)(lVar9 + 8) = *(int *)(lVar9 + 8) + 1;
   UNLOCK();
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)umbrellaID;
 }
 
 
@@ -663,8 +664,8 @@ bdUmbrella::authenticateProviderTokenForUser
 
 bdReference<bdRemoteTask> __thiscall
 bdUmbrella::authenticateProviderTokenForProviderAccount
-          (bdUmbrella *this,bdUmbrellaProviderAccount *param_1,bdUmbrellaProviderToken *param_2,
-          bdUmbrellaAccessInfo *param_3)
+          (bdUmbrella *this,bdUmbrellaProviderAccount *account,bdUmbrellaProviderToken *token,
+          bdUmbrellaAccessInfo *accessInfo)
 
 {
   int *piVar1;
@@ -675,11 +676,11 @@ bdUmbrella::authenticateProviderTokenForProviderAccount
   longlong *plVar4;
   code *pcVar5;
   bool bVar6;
-  uint uVar7;
-  bdReference<bdRemoteTask> bVar8;
-  ulong64 uVar9;
-  longlong lVar10;
-  bdHTTPHeader *pbVar11;
+  uint size;
+  bdReference<bdRemoteTask> bVar7;
+  ulong64 uVar8;
+  longlong lVar9;
+  bdHTTPHeader *pbVar10;
   undefined8 in_stack_00000028;
   undefined1 auStackY_5f8 [32];
   undefined8 *local_5b0;
@@ -703,16 +704,16 @@ bdUmbrella::authenticateProviderTokenForProviderAccount
     bVar6 = bdJSONSerializer::writeBeginObject(&local_578);
     if ((((bVar6) &&
          (bVar6 = bdJSONSerializer::writeString
-                            (&local_578,"accessToken",(char *)((longlong)&param_3->m_umbrellaID + 1)
-                            ), bVar6)) &&
+                            (&local_578,"accessToken",
+                             (char *)((longlong)&accessInfo->m_umbrellaID + 1)), bVar6)) &&
         (bVar6 = bdJSONSerializer::writeString
-                           (&local_578,"refreshToken",param_3->m_accessToken + 0xff9), bVar6)) &&
+                           (&local_578,"refreshToken",accessInfo->m_accessToken + 0xff9), bVar6)) &&
        (bVar6 = bdJSONSerializer::writeEndObject(&local_578), bVar6)) {
       *(undefined8 *)&this->field_0x28 = in_stack_00000028;
-      bVar8 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
+      bVar7 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
       this_00 = &this->field_0x30;
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
       if (local_5a8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_5a8 + 1);
@@ -725,28 +726,28 @@ bdUmbrella::authenticateProviderTokenForProviderAccount
       }
       (**(code **)(*(longlong *)this + 0x10))(this);
       bdSnprintf(local_458,0x400,"%s/v1.0/accounts/%s/%I64u/tokens/?client=%s");
-      lVar10 = 2;
+      lVar9 = 2;
       bdSingleIdentityBase::setBasicHeaders
                 ((bdSingleIdentityBase *)this,local_598,2,(char *)0x0,true);
       (**(code **)(**(longlong **)&this->field_0x8 + 8))
                 (*(longlong **)&this->field_0x8,4,local_458,0);
       this_01 = *(bdHTTP **)&this->field_0x8;
-      uVar7 = bdJSONSerializer::length(&local_578);
-      bdHTTP::setUploadData(this_01,*(char **)&this->field_0x10,uVar7);
+      size = bdJSONSerializer::length(&local_578);
+      bdHTTP::setUploadData(this_01,*(char **)&this->field_0x10,size);
       bdHTTP::setDownloadBuffer
                 (*(bdHTTP **)&this->field_0x8,*(char **)&this->field_0x18,*(uint *)&this->field_0x24
                 );
       plVar4 = *(longlong **)&this->field_0x8;
       pcVar5 = *(code **)(*plVar4 + 0x10);
-      uVar9 = bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
-      (*pcVar5)(plVar4,"X-TransactionID",uVar9);
-      pbVar11 = local_598;
+      uVar8 = bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
+      (*pcVar5)(plVar4,"X-TransactionID",uVar8);
+      pbVar10 = local_598;
       do {
         (**(code **)(**(longlong **)&this->field_0x8 + 0x18))
-                  (*(longlong **)&this->field_0x8,pbVar11->key,pbVar11->value);
-        pbVar11 = pbVar11 + 1;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+                  (*(longlong **)&this->field_0x8,pbVar10->key,pbVar10->value);
+        pbVar10 = pbVar10 + 1;
+        lVar9 = lVar9 + -1;
+      } while (lVar9 != 0);
       (**(code **)(**(longlong **)&this->field_0x8 + 0x50))();
       bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
       bdLogMessage(BD_LOG_INFO,"info/","bdSingleIdentity/bdUmbrella",
@@ -760,34 +761,34 @@ bdUmbrella::authenticateProviderTokenForProviderAccount
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdsingleidentity\\bdumbrella.cpp"
                    ,"bdUmbrella::authenticateProviderTokenForProviderAccount",0x17a,
                    "Error serializing JSON, request cannot be sent.");
-      bVar8 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
+      bVar7 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
       bdReference<bdRemoteTask>::operator=
                 ((bdReference<bdRemoteTask> *)&this->field_0x30,
-                 (bdReference<bdRemoteTask> *)bVar8.m_ptr);
-      if (param_1 != (bdUmbrellaProviderAccount *)0x0) {
+                 (bdReference<bdRemoteTask> *)bVar7.m_ptr);
+      if (account != (bdUmbrellaProviderAccount *)0x0) {
         LOCK();
-        puVar2 = &param_1->m_linkedAccountID;
-        uVar9 = *puVar2;
+        puVar2 = &account->m_linkedAccountID;
+        uVar8 = *puVar2;
         *(int *)puVar2 = (int)*puVar2 + -1;
         UNLOCK();
-        if (((int)uVar9 == 1) && (param_1 != (bdUmbrellaProviderAccount *)0x0)) {
-          (**(code **)param_1->_padding_)(param_1,1);
+        if (((int)uVar8 == 1) && (account != (bdUmbrellaProviderAccount *)0x0)) {
+          (**(code **)account->_padding_)(account,1);
         }
       }
     }
-    lVar10 = *(longlong *)&this->field_0x30;
-    param_1->_padding_ = lVar10;
-    if (lVar10 != 0) {
+    lVar9 = *(longlong *)&this->field_0x30;
+    account->_padding_ = lVar9;
+    if (lVar9 != 0) {
       LOCK();
-      *(int *)(lVar10 + 8) = *(int *)(lVar10 + 8) + 1;
+      *(int *)(lVar9 + 8) = *(int *)(lVar9 + 8) + 1;
       UNLOCK();
     }
     bdJSONSerializer::~bdJSONSerializer(&local_578);
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)account;
   }
-  bVar8 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
+  bVar7 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
   bdReference<bdRemoteTask>::operator=
-            ((bdReference<bdRemoteTask> *)&this->field_0x30,(bdReference<bdRemoteTask> *)bVar8.m_ptr
+            ((bdReference<bdRemoteTask> *)&this->field_0x30,(bdReference<bdRemoteTask> *)bVar7.m_ptr
             );
   if (local_5b0 != (undefined8 *)0x0) {
     LOCK();
@@ -799,15 +800,15 @@ bdUmbrella::authenticateProviderTokenForProviderAccount
       (**(code **)*local_5b0)(local_5b0,1);
     }
   }
-  lVar10 = *(longlong *)&this->field_0x30;
-  param_1->_padding_ = lVar10;
-  if (lVar10 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  lVar9 = *(longlong *)&this->field_0x30;
+  account->_padding_ = lVar9;
+  if (lVar9 == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)account;
   }
   LOCK();
-  *(int *)(lVar10 + 8) = *(int *)(lVar10 + 8) + 1;
+  *(int *)(lVar9 + 8) = *(int *)(lVar9 + 8) + 1;
   UNLOCK();
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)account;
 }
 
 
@@ -819,8 +820,8 @@ bdUmbrella::authenticateProviderTokenForProviderAccount
 
 bdReference<bdRemoteTask> __thiscall
 bdUmbrella::authenticateProviderToken
-          (bdUmbrella *this,bdUmbrellaProviderAccount *param_1,bdUmbrellaProviderToken *param_2,
-          bdUmbrellaAccessInfo *param_3)
+          (bdUmbrella *this,bdUmbrellaProviderAccount *account,bdUmbrellaProviderToken *token,
+          bdUmbrellaAccessInfo *accessInfo)
 
 {
   int *piVar1;
@@ -832,9 +833,9 @@ bdUmbrella::authenticateProviderToken
   longlong *plVar5;
   code *pcVar6;
   bool bVar7;
-  uint uVar8;
-  bdReference<bdRemoteTask> bVar9;
-  ulong64 uVar10;
+  uint size;
+  bdReference<bdRemoteTask> bVar8;
+  ulong64 uVar9;
   undefined8 in_stack_00000028;
   undefined1 auStackY_5d8 [32];
   undefined8 *local_590;
@@ -854,24 +855,24 @@ bdUmbrella::authenticateProviderToken
     bdJSONSerializer::setBuffer(&local_568,*(char **)&this->field_0x10,*(uint *)&this->field_0x20);
     bVar7 = bdJSONSerializer::writeBeginObject(&local_568);
     if (((((bVar7) &&
-          (uVar10._0_1_ = param_2->m_oauthVersion, uVar10._1_1_ = param_2->m_accessToken[0],
-          uVar10._2_1_ = param_2->m_accessToken[1], uVar10._3_1_ = param_2->m_accessToken[2],
-          uVar10._4_1_ = param_2->m_accessToken[3], uVar10._5_1_ = param_2->m_accessToken[4],
-          uVar10._6_1_ = param_2->m_accessToken[5], uVar10._7_1_ = param_2->m_accessToken[6],
-          bVar7 = bdJSONSerializer::writeUInt64(&local_568,"accountID",uVar10,false), bVar7)) &&
+          (uVar9._0_1_ = token->m_oauthVersion, uVar9._1_1_ = token->m_accessToken[0],
+          uVar9._2_1_ = token->m_accessToken[1], uVar9._3_1_ = token->m_accessToken[2],
+          uVar9._4_1_ = token->m_accessToken[3], uVar9._5_1_ = token->m_accessToken[4],
+          uVar9._6_1_ = token->m_accessToken[5], uVar9._7_1_ = token->m_accessToken[6],
+          bVar7 = bdJSONSerializer::writeUInt64(&local_568,"accountID",uVar9,false), bVar7)) &&
          (bVar7 = bdJSONSerializer::writeBeginObject(&local_568,"tokens"), bVar7)) &&
         ((bVar7 = bdJSONSerializer::writeString
-                            (&local_568,"accessToken",(char *)((longlong)&param_3->m_umbrellaID + 1)
-                            ), bVar7 &&
+                            (&local_568,"accessToken",
+                             (char *)((longlong)&accessInfo->m_umbrellaID + 1)), bVar7 &&
          (bVar7 = bdJSONSerializer::writeString
-                            (&local_568,"refreshToken",param_3->m_accessToken + 0xff9), bVar7)))) &&
-       ((bVar7 = bdJSONSerializer::writeEndObject(&local_568), bVar7 &&
-        (bVar7 = bdJSONSerializer::writeEndObject(&local_568), bVar7)))) {
+                            (&local_568,"refreshToken",accessInfo->m_accessToken + 0xff9), bVar7))))
+       && ((bVar7 = bdJSONSerializer::writeEndObject(&local_568), bVar7 &&
+           (bVar7 = bdJSONSerializer::writeEndObject(&local_568), bVar7)))) {
       *(undefined8 *)&this->field_0x28 = in_stack_00000028;
-      bVar9 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
+      bVar8 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
       this_00 = &this->field_0x30;
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar9.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
       if (local_588 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_588 + 1);
@@ -890,8 +891,8 @@ bdUmbrella::authenticateProviderToken
       (**(code **)(**(longlong **)&this->field_0x8 + 8))(*(longlong **)&this->field_0x8,3,local_448)
       ;
       this_01 = *(bdHTTP **)&this->field_0x8;
-      uVar8 = bdJSONSerializer::length(&local_568);
-      bdHTTP::setUploadData(this_01,*(char **)&this->field_0x10,uVar8);
+      size = bdJSONSerializer::length(&local_568);
+      bdHTTP::setUploadData(this_01,*(char **)&this->field_0x10,size);
       bdHTTP::setDownloadBuffer
                 (*(bdHTTP **)&this->field_0x8,*(char **)&this->field_0x18,*(uint *)&this->field_0x24
                 );
@@ -899,8 +900,8 @@ bdUmbrella::authenticateProviderToken
                 (*(longlong **)&this->field_0x8,"Content-Type","application/json");
       plVar5 = *(longlong **)&this->field_0x8;
       pcVar6 = *(code **)(*plVar5 + 0x10);
-      uVar10 = bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
-      (*pcVar6)(plVar5,"X-TransactionID",uVar10);
+      uVar9 = bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
+      (*pcVar6)(plVar5,"X-TransactionID",uVar9);
       (**(code **)(**(longlong **)&this->field_0x8 + 0x18))
                 (*(longlong **)&this->field_0x8,local_580.key,local_580.value);
       (**(code **)(**(longlong **)&this->field_0x8 + 0x50))();
@@ -916,34 +917,34 @@ bdUmbrella::authenticateProviderToken
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdsingleidentity\\bdumbrella.cpp"
                    ,"bdUmbrella::authenticateProviderToken",0x1bc,
                    "Error serializing JSON, request cannot be sent.");
-      bVar9 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
+      bVar8 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
       bdReference<bdRemoteTask>::operator=
                 ((bdReference<bdRemoteTask> *)&this->field_0x30,
-                 (bdReference<bdRemoteTask> *)bVar9.m_ptr);
-      if (param_1 != (bdUmbrellaProviderAccount *)0x0) {
+                 (bdReference<bdRemoteTask> *)bVar8.m_ptr);
+      if (account != (bdUmbrellaProviderAccount *)0x0) {
         LOCK();
-        puVar2 = &param_1->m_linkedAccountID;
-        uVar10 = *puVar2;
+        puVar2 = &account->m_linkedAccountID;
+        uVar9 = *puVar2;
         *(int *)puVar2 = (int)*puVar2 + -1;
         UNLOCK();
-        if (((int)uVar10 == 1) && (param_1 != (bdUmbrellaProviderAccount *)0x0)) {
-          (**(code **)param_1->_padding_)(param_1,1);
+        if (((int)uVar9 == 1) && (account != (bdUmbrellaProviderAccount *)0x0)) {
+          (**(code **)account->_padding_)(account,1);
         }
       }
     }
     lVar4 = *(longlong *)&this->field_0x30;
-    param_1->_padding_ = lVar4;
+    account->_padding_ = lVar4;
     if (lVar4 != 0) {
       LOCK();
       *(int *)(lVar4 + 8) = *(int *)(lVar4 + 8) + 1;
       UNLOCK();
     }
     bdJSONSerializer::~bdJSONSerializer(&local_568);
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)account;
   }
-  bVar9 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
+  bVar8 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
   bdReference<bdRemoteTask>::operator=
-            ((bdReference<bdRemoteTask> *)&this->field_0x30,(bdReference<bdRemoteTask> *)bVar9.m_ptr
+            ((bdReference<bdRemoteTask> *)&this->field_0x30,(bdReference<bdRemoteTask> *)bVar8.m_ptr
             );
   if (local_590 != (undefined8 *)0x0) {
     LOCK();
@@ -956,14 +957,14 @@ bdUmbrella::authenticateProviderToken
     }
   }
   lVar4 = *(longlong *)&this->field_0x30;
-  param_1->_padding_ = lVar4;
+  account->_padding_ = lVar4;
   if (lVar4 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)account;
   }
   LOCK();
   *(int *)(lVar4 + 8) = *(int *)(lVar4 + 8) + 1;
   UNLOCK();
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)account;
 }
 
 
@@ -974,7 +975,7 @@ bdUmbrella::authenticateProviderToken
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdUmbrella::getSIAuthToken(bdUmbrella *this,char *param_1,char *param_2)
+bdUmbrella::getSIAuthToken(bdUmbrella *this,char *provider,char *accessToken)
 
 {
   undefined1 *this_00;
@@ -985,9 +986,9 @@ bdUmbrella::getSIAuthToken(bdUmbrella *this,char *param_1,char *param_2)
   longlong *plVar4;
   code *pcVar5;
   bool bVar6;
-  uint uVar7;
-  bdReference<bdRemoteTask> bVar8;
-  ulong64 uVar9;
+  uint size;
+  bdReference<bdRemoteTask> bVar7;
+  ulong64 uVar8;
   char *in_R9;
   undefined1 auStackY_5d8 [32];
   undefined8 *local_590;
@@ -1011,10 +1012,10 @@ bdUmbrella::getSIAuthToken(bdUmbrella *this,char *param_1,char *param_2)
         ((bVar6 = bdJSONSerializer::writeString(&local_568,"accessToken",in_R9), bVar6 &&
          (bVar6 = bdJSONSerializer::writeEndObject(&local_568), bVar6)))) &&
        (bVar6 = bdJSONSerializer::writeEndObject(&local_568), bVar6)) {
-      bVar8 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
+      bVar7 = bdSingleIdentityBase::getNewTask((bdSingleIdentityBase *)this);
       this_00 = &this->field_0x30;
       bdReference<bdRemoteTask>::operator=
-                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
+                ((bdReference<bdRemoteTask> *)this_00,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
       if (local_588 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_588 + 1);
@@ -1032,8 +1033,8 @@ bdUmbrella::getSIAuthToken(bdUmbrella *this,char *param_1,char *param_2)
       (**(code **)(**(longlong **)&this->field_0x8 + 8))(*(longlong **)&this->field_0x8,3,local_448)
       ;
       this_01 = *(bdHTTP **)&this->field_0x8;
-      uVar7 = bdJSONSerializer::length(&local_568);
-      bdHTTP::setUploadData(this_01,*(char **)&this->field_0x10,uVar7);
+      size = bdJSONSerializer::length(&local_568);
+      bdHTTP::setUploadData(this_01,*(char **)&this->field_0x10,size);
       bdHTTP::setDownloadBuffer
                 (*(bdHTTP **)&this->field_0x8,*(char **)&this->field_0x18,*(uint *)&this->field_0x24
                 );
@@ -1041,8 +1042,8 @@ bdUmbrella::getSIAuthToken(bdUmbrella *this,char *param_1,char *param_2)
                 (*(longlong **)&this->field_0x8,"Content-Type","application/json");
       plVar4 = *(longlong **)&this->field_0x8;
       pcVar5 = *(code **)(*plVar4 + 0x10);
-      uVar9 = bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
-      (*pcVar5)(plVar4,"X-TransactionID",uVar9);
+      uVar8 = bdRemoteTask::getTransactionID(*(bdRemoteTask **)this_00);
+      (*pcVar5)(plVar4,"X-TransactionID",uVar8);
       (**(code **)(**(longlong **)&this->field_0x8 + 0x18))
                 (*(longlong **)&this->field_0x8,local_580.key,local_580.value);
       (**(code **)(**(longlong **)&this->field_0x8 + 0x50))();
@@ -1057,34 +1058,34 @@ bdUmbrella::getSIAuthToken(bdUmbrella *this,char *param_1,char *param_2)
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdsingleidentity\\bdumbrella.cpp"
                    ,"bdUmbrella::getSIAuthToken",0x248,
                    "Error serializing JSON, request cannot be sent.");
-      bVar8 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
+      bVar7 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
       bdReference<bdRemoteTask>::operator=
                 ((bdReference<bdRemoteTask> *)&this->field_0x30,
-                 (bdReference<bdRemoteTask> *)bVar8.m_ptr);
-      if (param_1 != (char *)0x0) {
+                 (bdReference<bdRemoteTask> *)bVar7.m_ptr);
+      if (provider != (char *)0x0) {
         LOCK();
-        piVar1 = (int *)(param_1 + 8);
+        piVar1 = (int *)(provider + 8);
         iVar2 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
-        if ((iVar2 == 1) && (param_1 != (char *)0x0)) {
-          (*(code *)**(undefined8 **)param_1)(param_1,1);
+        if ((iVar2 == 1) && (provider != (char *)0x0)) {
+          (*(code *)**(undefined8 **)provider)(provider,1);
         }
       }
     }
     lVar3 = *(longlong *)&this->field_0x30;
-    *(longlong *)param_1 = lVar3;
+    *(longlong *)provider = lVar3;
     if (lVar3 != 0) {
       LOCK();
       *(int *)(lVar3 + 8) = *(int *)(lVar3 + 8) + 1;
       UNLOCK();
     }
     bdJSONSerializer::~bdJSONSerializer(&local_568);
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)provider;
   }
-  bVar8 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
+  bVar7 = bdSingleIdentityBase::getFailedTask((bdSingleIdentityBase *)this);
   bdReference<bdRemoteTask>::operator=
-            ((bdReference<bdRemoteTask> *)&this->field_0x30,(bdReference<bdRemoteTask> *)bVar8.m_ptr
+            ((bdReference<bdRemoteTask> *)&this->field_0x30,(bdReference<bdRemoteTask> *)bVar7.m_ptr
             );
   if (local_590 != (undefined8 *)0x0) {
     LOCK();
@@ -1097,14 +1098,14 @@ bdUmbrella::getSIAuthToken(bdUmbrella *this,char *param_1,char *param_2)
     }
   }
   lVar3 = *(longlong *)&this->field_0x30;
-  *(longlong *)param_1 = lVar3;
+  *(longlong *)provider = lVar3;
   if (lVar3 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)provider;
   }
   LOCK();
   *(int *)(lVar3 + 8) = *(int *)(lVar3 + 8) + 1;
   UNLOCK();
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)provider;
 }
 
 
@@ -1112,70 +1113,70 @@ bdUmbrella::getSIAuthToken(bdUmbrella *this,char *param_1,char *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLobbyErrorCode __thiscall bdUmbrella::convertSIErrorCode(bdUmbrella *this,uint param_1)
+bdLobbyErrorCode __thiscall bdUmbrella::convertSIErrorCode(bdUmbrella *this,uint errorCode)
 
 {
-  if (param_1 < 0x35b61) {
-    if (param_1 == 220000) {
+  if (errorCode < 0x35b61) {
+    if (errorCode == 220000) {
       return BD_UMBRELLA_INVALID_TOKEN;
     }
-    if (param_1 < 0x33839) {
-      if (param_1 == 0x33838) {
+    if (errorCode < 0x33839) {
+      if (errorCode == 0x33838) {
         return BD_UMBRELLA_INVALID_QUERY_STRING;
       }
-      if (param_1 == 0x1ffb8) {
+      if (errorCode == 0x1ffb8) {
         return BD_UMBRELLA_PROVIDER_SERVER_ERROR;
       }
-      if (param_1 == 180000) {
+      if (errorCode == 180000) {
         return BD_UMBRELLA_PROVIDER_UNSUPPORTED_OPERATION;
       }
-      if ((param_1 != 200000) && (param_1 == 210000)) {
+      if ((errorCode != 200000) && (errorCode == 210000)) {
         return BD_UMBRELLA_INVALID_TITLE_ID;
       }
     }
     else {
-      if (param_1 == 0x34008) {
+      if (errorCode == 0x34008) {
         return BD_UMBRELLA_INVALID_DATA;
       }
-      if (param_1 == 0x34454) {
+      if (errorCode == 0x34454) {
         return BD_UMBRELLA_MISSING_FIELD;
       }
-      if (param_1 == 0x34fa8) {
+      if (errorCode == 0x34fa8) {
         return BD_UMBRELLA_INVALID_CLIENT;
       }
-      if (param_1 == 0x35390) {
+      if (errorCode == 0x35390) {
         return BD_UMBRELLA_PROVIDER_NOT_SUPPORTED;
       }
     }
   }
-  else if (param_1 < 0x38271) {
-    if (param_1 == 230000) {
+  else if (errorCode < 0x38271) {
+    if (errorCode == 230000) {
       return BD_UMBRELLA_TOKEN_NOT_FOUND;
     }
-    if (param_1 == 0x36330) {
+    if (errorCode == 0x36330) {
       return BD_UMBRELLA_INVALID_TOKEN;
     }
-    if (param_1 == 0x36f4c) {
+    if (errorCode == 0x36f4c) {
       return BD_UMBRELLA_EXPIRED_PROVIDER_REFRESH_TOKEN;
     }
-    if (param_1 == 0x372d0) {
+    if (errorCode == 0x372d0) {
       return BD_UMBRELLA_NO_VALID_PROVIDER_TOKENS;
     }
-    if (param_1 == 0x376b8) {
+    if (errorCode == 0x376b8) {
       return BD_UMBRELLA_INVALID_LSG_TICKET;
     }
   }
   else {
-    if (param_1 == 0x38a40) {
+    if (errorCode == 0x38a40) {
       return BD_UMBRELLA_USER_NOT_FOUND;
     }
-    if (param_1 == 0x38e28) {
+    if (errorCode == 0x38e28) {
       return BD_UMBRELLA_ACCOUNT_NOT_FOUND;
     }
-    if (param_1 == 0x3ad68) {
+    if (errorCode == 0x3ad68) {
       return BD_UMBRELLA_MERGE_CONFLICT;
     }
-    if (param_1 == 0x3e030) {
+    if (errorCode == 0x3e030) {
       return BD_UMBRELLA_PROVIDER_INACCESSIBLE;
     }
   }

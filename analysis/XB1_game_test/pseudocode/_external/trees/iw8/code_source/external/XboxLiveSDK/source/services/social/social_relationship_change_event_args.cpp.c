@@ -22,10 +22,10 @@ xbox::services::social::social_relationship_change_event_args::social_relationsh
 social_relationship_change_event_args * __thiscall
 xbox::services::social::social_relationship_change_event_args::social_relationship_change_event_args
           (social_relationship_change_event_args *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          social_notification_type param_2,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *callerXboxUserId
+          ,social_notification_type notificationType,
           vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-          *param_3)
+          *xboxUserIds)
 
 {
   void *pvVar1;
@@ -33,54 +33,54 @@ xbox::services::social::social_relationship_change_event_args::social_relationsh
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   
   *(undefined8 *)&(this->m_callerXboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_callerXboxUserId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_callerXboxUserId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&callerXboxUserId->field_0x8;
+  uVar4 = *(undefined8 *)&callerXboxUserId->field_0x10;
+  uVar5 = *(undefined8 *)&callerXboxUserId->field_0x18;
+  *(undefined8 *)&this->m_callerXboxUserId = *(undefined8 *)callerXboxUserId;
   *(undefined8 *)&(this->m_callerXboxUserId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_callerXboxUserId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_callerXboxUserId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  this->m_notificationType = param_2;
+  *(undefined8 *)&callerXboxUserId->field_0x10 = 0;
+  *(undefined8 *)&callerXboxUserId->field_0x18 = 7;
+  *(undefined2 *)callerXboxUserId = 0;
+  this->m_notificationType = notificationType;
   *(undefined8 *)&this->m_xboxUserIds = 0;
   *(undefined8 *)&(this->m_xboxUserIds).field_0x8 = 0;
   *(undefined8 *)&(this->m_xboxUserIds).field_0x10 = 0;
-  *(undefined8 *)&this->m_xboxUserIds = *(undefined8 *)param_3;
-  *(undefined8 *)&(this->m_xboxUserIds).field_0x8 = *(undefined8 *)&param_3->field_0x8;
-  *(undefined8 *)&(this->m_xboxUserIds).field_0x10 = *(undefined8 *)&param_3->field_0x10;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
-    uVar7 = lVar2 + 2;
-    pvVar6 = pvVar1;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar1 + -8);
-      uVar7 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+  *(undefined8 *)&this->m_xboxUserIds = *(undefined8 *)xboxUserIds;
+  *(undefined8 *)&(this->m_xboxUserIds).field_0x8 = *(undefined8 *)&xboxUserIds->field_0x8;
+  *(undefined8 *)&(this->m_xboxUserIds).field_0x10 = *(undefined8 *)&xboxUserIds->field_0x10;
+  *(undefined8 *)xboxUserIds = 0;
+  *(undefined8 *)&xboxUserIds->field_0x8 = 0;
+  *(undefined8 *)&xboxUserIds->field_0x10 = 0;
+  if (7 < *(ulonglong *)&callerXboxUserId->field_0x18) {
+    pvVar1 = *(void **)callerXboxUserId;
+    lVar2 = *(ulonglong *)&callerXboxUserId->field_0x18 * 2;
+    size = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&callerXboxUserId->field_0x10 = 0;
+  *(undefined8 *)&callerXboxUserId->field_0x18 = 7;
+  *(undefined2 *)callerXboxUserId = 0;
   std::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   ::
   ~vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-            (param_3);
+            (xboxUserIds);
   return this;
 }
 

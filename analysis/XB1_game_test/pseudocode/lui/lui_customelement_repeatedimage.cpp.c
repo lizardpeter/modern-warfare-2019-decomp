@@ -9,47 +9,47 @@
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RepeatedImage_SetOffsetXY(lua_State *param_1)
+int __cdecl LUIElement_RepeatedImage_SetOffsetXY(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RepeatedImageData *pRVar3;
-  float fVar4;
+  LUIElement *element;
+  RepeatedImageData *pRVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isuserdata(param_1,1);
+            iVar1 = lua_isuserdata(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,3);
+                iVar1 = lua_isnumber(luaVM,3);
                 if (iVar1 != 0) {
-                  pLVar2 = LUI_ToElement(param_1,1);
-                  pRVar3 = LUI_LUIElement_RetrieveCustomElementData<RepeatedImageData>
-                                     (pLVar2,param_1);
-                  fVar4 = lui_tonumber32(param_1,2);
-                  pRVar3->offset[0] = fVar4;
-                  fVar4 = lui_tonumber32(param_1,3);
-                  pRVar3->offset[1] = fVar4;
-                  LUI_QuadCache_Element_Invalidate(pLVar2);
+                  element = LUI_ToElement(luaVM,1);
+                  pRVar2 = LUI_LUIElement_RetrieveCustomElementData<RepeatedImageData>
+                                     (element,luaVM);
+                  fVar3 = lui_tonumber32(luaVM,2);
+                  pRVar2->offset[0] = fVar3;
+                  fVar3 = lui_tonumber32(luaVM,3);
+                  pRVar2->offset[1] = fVar3;
+                  LUI_QuadCache_Element_Invalidate(element);
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -59,7 +59,7 @@ int __cdecl LUIElement_RepeatedImage_SetOffsetXY(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: SetOffsetXY( <float>, <float> )");
+  luaL_error(luaVM,"USAGE: SetOffsetXY( <float>, <float> )");
 }
 
 
@@ -86,37 +86,37 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_RepeatedImage_SetCount(lua_State *param_1)
+int __cdecl LUIElement_RepeatedImage_SetCount(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  RepeatedImageData *pRVar3;
+  LUIElement *element;
+  RepeatedImageData *pRVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pRVar3 = LUI_LUIElement_RetrieveCustomElementData<RepeatedImageData>(pLVar2,param_1);
-              iVar1 = lui_tointeger32(param_1,2);
-              pRVar3->count = iVar1;
+              element = LUI_ToElement(luaVM,1);
+              pRVar2 = LUI_LUIElement_RetrieveCustomElementData<RepeatedImageData>(element,luaVM);
+              iVar1 = lui_tointeger32(luaVM,2);
+              pRVar2->count = iVar1;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -125,7 +125,7 @@ int __cdecl LUIElement_RepeatedImage_SetCount(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: SetCount( <int> )");
+  luaL_error(luaVM,"USAGE: SetCount( <int> )");
 }
 
 
@@ -139,28 +139,28 @@ int __cdecl LUIElement_RepeatedImage_SetCount(lua_State *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 RepeatedImageData * __cdecl
-LUI_LUIElement_AllocateCustomElementData<RepeatedImageData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<RepeatedImageData>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   RepeatedImageData *pRVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pRVar2 = lua_newuserdata(param_2,0xc);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pRVar2 = lua_newuserdata(luaVM,0xc);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pRVar2;
+  element->customElementData = pRVar2;
   pRVar2->offset[0] = 0.0;
   pRVar2->offset[1] = 0.0;
   pRVar2->count = 0;
@@ -181,8 +181,8 @@ LUI_LUIElement_AllocateCustomElementData<RepeatedImageData>(LUIElement *param_1,
 
 void __cdecl
 LUIElement_RepeatedImageRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   float *pfVar1;
@@ -198,17 +198,17 @@ LUIElement_RepeatedImageRender
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_a8.v[0] = param_5;
-  local_a8.v[2] = param_7;
-  local_a8.v[1] = param_6;
-  local_a8.v[3] = param_4;
+  local_a8.v[0] = red;
+  local_a8.v[2] = blue;
+  local_a8.v[1] = green;
+  local_a8.v[3] = alpha;
   fVar7 = LUI_Render_GetCurrentUnitScale();
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pfVar1 = param_2->customElementData;
+  pfVar1 = element->customElementData;
   uVar6 = 0;
   if (0 < (int)pfVar1[2]) {
     do {
@@ -216,19 +216,19 @@ LUIElement_RepeatedImageRender
       fVar3 = auVar2._0_4_ * *pfVar1 * fVar7;
       fVar4 = auVar2._0_4_ * pfVar1[1] * fVar7;
       LUI_CoD_GenerateQuadVerts
-                (fVar3 + param_2->left,fVar4 + param_2->top,fVar3 + param_2->right,
-                 fVar4 + param_2->bottom,&local_98);
-      bVar5 = LUIElement_IsImageLike(param_2);
+                (fVar3 + element->left,fVar4 + element->top,fVar3 + element->right,
+                 fVar4 + element->bottom,&local_98);
+      bVar5 = LUIElement_IsImageLike(element);
       if (!bVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_repeatedimage.cpp"
                            ,0x4f,ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
       }
       LUI_Render_DrawImage
-                (param_1,param_2,param_8,&local_98,(param_2->field36_0x110).imageData.uMin,
-                 (param_2->field36_0x110).imageData.vMin,(param_2->field36_0x110).imageData.uMax,
-                 (param_2->field36_0x110).imageData.vMax,&local_a8,
-                 (param_2->field36_0x110).imageData.image);
+                (localClientNum,element,luaVM,&local_98,(element->field36_0x110).imageData.uMin,
+                 (element->field36_0x110).imageData.vMin,(element->field36_0x110).imageData.uMax,
+                 (element->field36_0x110).imageData.vMax,&local_a8,
+                 (element->field36_0x110).imageData.image);
       uVar6 = uVar6 + 1;
     } while ((int)uVar6 < (int)pfVar1[2]);
   }
@@ -246,15 +246,15 @@ LUIElement_RepeatedImageRender
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 RepeatedImageData * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<RepeatedImageData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<RepeatedImageData>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -280,54 +280,54 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupRepeatedImage__(v
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupRepeatedImage(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupRepeatedImage(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  undefined8 *puVar4;
+  LUIElement *element;
+  undefined8 *puVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  LUI_LUIElement_RegisterMethods(pLVar3,param_1,s_repeatedImageMethods);
-  pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
-  (pLVar3->field36_0x110).imageData.uMin = 0.0;
-  *(undefined8 *)((longlong)&pLVar3->field36_0x110 + 0xc) = 0x3f800000;
-  (pLVar3->field36_0x110).imageData.vMax = 1.0;
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_repeatedImageMethods);
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  (element->field36_0x110).imageData.uMin = 0.0;
+  *(undefined8 *)((longlong)&element->field36_0x110 + 0xc) = 0x3f800000;
+  (element->field36_0x110).imageData.vMax = 1.0;
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  puVar4 = lua_newuserdata(param_1,0xc);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  puVar3 = lua_newuserdata(luaVM,0xc);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar3->customElementData = puVar4;
-  *puVar4 = 0;
-  *(undefined4 *)(puVar4 + 1) = 0;
-  pLVar3->renderFunction = LUIElement_RepeatedImageRender;
-  iVar2 = lua_gettop(param_1);
+  element->customElementData = puVar3;
+  *puVar3 = 0;
+  *(undefined4 *)(puVar3 + 1) = 0;
+  element->renderFunction = LUIElement_RepeatedImageRender;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

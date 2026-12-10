@@ -44,7 +44,7 @@ void __thiscall bdHTTPClient::performOperation(bdHTTPClient *this)
   uint uVar3;
   bdStatus bVar4;
   int iVar5;
-  bdAddr *pbVar6;
+  bdAddr *addr;
   undefined1 auStackY_4b8 [32];
   bdGetHostByNameConfig local_468 [2];
   bdStreamSocket local_460;
@@ -109,8 +109,8 @@ void __thiscall bdHTTPClient::performOperation(bdHTTPClient *this)
                  ,"bdHTTPClient::resolveHostIP",0x17a,"Resolved HTTP server to IP %s");
     bdAddr::set(&local_318,&local_438,this->m_port);
     if ((this->m_abort == false) && (bVar2 = bdStreamSocket::create(&local_460,false), bVar2)) {
-      pbVar6 = bdAddr::bdAddr(&local_3b8,&local_318);
-      local_468[0].m_timeout = (float)bdStreamSocket::connect(&local_460,pbVar6);
+      addr = bdAddr::bdAddr(&local_3b8,&local_318);
+      local_468[0].m_timeout = (float)bdStreamSocket::connect(&local_460,addr);
       if ((local_468[0].m_timeout == 1.4013e-45) || (local_468[0].m_timeout == -NAN)) {
         bVar2 = bdStreamSocket::isWritable(&local_460,(bdSocketStatusCode *)local_468);
         cVar1 = this->m_abort;
@@ -175,22 +175,22 @@ LAB_1435709bb:
 
 // 1435703B0  performOperation  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpclient-xboxone.cpp:131)
 
-bool __thiscall bdHTTPClient::performOperation(bdHTTPClient *this,bdStreamSocket *param_1)
+bool __thiscall bdHTTPClient::performOperation(bdHTTPClient *this,bdStreamSocket *sock)
 
 {
-  uint uVar1;
-  bool bVar2;
-  int iVar3;
+  uint length;
+  bool bVar1;
+  int iVar2;
   uint local_res8 [2];
   bdStopwatch local_res18 [2];
   
   bdStopwatch::bdStopwatch(local_res18);
   bdStopwatch::start(local_res18);
-  uVar1 = (this->m_buffer).m_httpCommonBufferSize;
+  length = (this->m_buffer).m_httpCommonBufferSize;
   this->m_dataRate = 0.0;
   this->m_bytesTransfered = 0;
-  iVar3 = bdStreamSocket::send(param_1,(this->m_buffer).m_httpCommonBuffer,uVar1);
-  if (iVar3 < 0) {
+  iVar2 = bdStreamSocket::send(sock,(this->m_buffer).m_httpCommonBuffer,length);
+  if (iVar2 < 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","http",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
                  ,"bdHTTPClient::performOperation",0x8f,
@@ -199,11 +199,11 @@ bool __thiscall bdHTTPClient::performOperation(bdHTTPClient *this,bdStreamSocket
   else {
     if ((((this->m_buffer).m_contentSendBufferSize != 0) ||
         (this->m_uploadHandler != (bdUploadInterceptor *)0x0)) &&
-       (bVar2 = sendPayload(this,param_1,local_res18), !bVar2)) {
+       (bVar1 = sendPayload(this,sock,local_res18), !bVar1)) {
       return false;
     }
-    bVar2 = recvResponseHeader(this,param_1,local_res8);
-    if (bVar2) {
+    bVar1 = recvResponseHeader(this,sock,local_res8);
+    if (bVar1) {
       return true;
     }
   }
@@ -215,16 +215,16 @@ bool __thiscall bdHTTPClient::performOperation(bdHTTPClient *this,bdStreamSocket
 
 bool __thiscall
 bdHTTPClient::httpPut
-          (bdHTTPClient *this,char *param_1,char *param_2,void *param_3,int param_4,
-          bdUploadInterceptor *param_5,uint param_6,ulong64 param_7,char *param_8)
+          (bdHTTPClient *this,char *serverName,char *requestPath,void *content,int contentLength,
+          bdUploadInterceptor *uploadHandler,uint port,ulong64 transactionID,char *checksum)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
   ulong64 uVar4;
-  char *pcVar5;
-  char *pcVar6;
+  char *function;
+  char *format;
   
   if (this->m_status == BD_HTTP_STATUS_BUSY) {
     bdLogMessage(BD_LOG_ERROR,"err/","http",
@@ -233,8 +233,9 @@ bdHTTPClient::httpPut
                  "Only one http operation may be processed at a time.");
     goto LAB_143570045;
   }
-  if (((param_1 == (char *)0x0) || (param_2 == (char *)0x0)) ||
-     ((0 < param_4 && ((param_3 == (void *)0x0 && (param_5 == (bdUploadInterceptor *)0x0)))))) {
+  if (((serverName == (char *)0x0) || (requestPath == (char *)0x0)) ||
+     ((0 < contentLength &&
+      ((content == (void *)0x0 && (uploadHandler == (bdUploadInterceptor *)0x0)))))) {
     bdLogMessage(BD_LOG_ERROR,"err/","http",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
                  ,"bdHTTPClient::validateRequestInput",0x13f,"HTTP input parameters invalid");
@@ -253,47 +254,47 @@ LAB_14356fee3:
     this->m_dataRate = 0.0;
     this->m_bytesTransfered = 0;
     this->m_abort = false;
-    (this->m_buffer).m_contentSendBuffer = param_3;
-    (this->m_buffer).m_contentSendBufferSize = param_4;
+    (this->m_buffer).m_contentSendBuffer = content;
+    (this->m_buffer).m_contentSendBufferSize = contentLength;
     (this->m_buffer).m_contentReceiveBuffer = this->m_internalBuffer;
     (this->m_buffer).m_contentReceiveBufferSize = 0x400;
-    if (param_4 == 0) {
+    if (contentLength == 0) {
       uVar2 = bdSnprintf((this->m_buffer).m_httpCommonBuffer,0x400,
                          "PUT %s HTTP/1.1\r\nHost: %s:%d\r\nAccept: */*\r\nTransfer-Encoding: chunked\r\nX-TransactionID: %I64u\r\n\r\n"
                         );
     }
     (this->m_buffer).m_httpCommonBufferSize = uVar2;
     if (uVar2 - 1 < 0x3fe) {
-      this->m_uploadHandler = param_5;
+      this->m_uploadHandler = uploadHandler;
       this->m_status = BD_HTTP_STATUS_BUSY;
-      iVar3 = bdSnprintf(this->m_serverName,0x80,param_1);
+      iVar3 = bdSnprintf(this->m_serverName,0x80,serverName);
       if (0 < iVar3) {
-        this->m_port = (ushort)param_6;
+        this->m_port = (ushort)port;
         return true;
       }
-      pcVar6 = "Error writing http server name \'%s\'";
-      pcVar5 = "bdHTTPClient::initHttpOperation";
+      format = "Error writing http server name \'%s\'";
+      function = "bdHTTPClient::initHttpOperation";
       uVar2 = 0x127;
     }
     else {
-      pcVar6 = "Error writing http PUT request string. Bytes written: %d.";
-      pcVar5 = "bdHTTPClient::httpPut";
+      format = "Error writing http PUT request string. Bytes written: %d.";
+      function = "bdHTTPClient::httpPut";
       uVar2 = 0xd1;
     }
   }
   else {
-    uVar4 = bdStrlen(param_1);
+    uVar4 = bdStrlen(serverName);
     if (uVar4 - 1 < 0x7f) {
       bVar1 = true;
       goto LAB_14356fee3;
     }
-    pcVar6 = "HTTP server \'%s\' is invalid (perhaps too long?)";
-    pcVar5 = "bdHTTPClient::validateRequestInput";
+    format = "HTTP server \'%s\' is invalid (perhaps too long?)";
+    function = "bdHTTPClient::validateRequestInput";
     uVar2 = 0x148;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","http",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
-               ,pcVar5,uVar2,pcVar6);
+               ,function,uVar2,format);
 LAB_143570045:
   this->m_status = BD_HTTP_STATUS_ERROR;
   return false;
@@ -325,28 +326,28 @@ void __thiscall bdHTTPClient::clearHttpOperation(bdHTTPClient *this)
 // 1435701F0  parseIncomingHttpResponse  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpclient-xboxone.cpp:238)
 
 bool __thiscall
-bdHTTPClient::parseIncomingHttpResponse(bdHTTPClient *this,char *param_1,uint param_2)
+bdHTTPClient::parseIncomingHttpResponse(bdHTTPClient *this,char *header,uint headerSize)
 
 {
   int iVar1;
   uint uVar2;
   char *pcVar3;
   
-  if (param_2 < 0xc) {
+  if (headerSize < 0xc) {
     pcVar3 = "Error parsing HTTP response: server response too short to be valid";
     uVar2 = 0xf8;
   }
-  else if (*(int *)param_1 == 0x50545448) {
-    iVar1 = isspace((int)*param_1);
+  else if (*(int *)header == 0x50545448) {
+    iVar1 = isspace((int)*header);
     while (iVar1 == 0) {
-      if (param_2 == 0) goto LAB_1435702b7;
-      pcVar3 = param_1 + 1;
-      param_1 = param_1 + 1;
-      param_2 = param_2 - 1;
+      if (headerSize == 0) goto LAB_1435702b7;
+      pcVar3 = header + 1;
+      header = header + 1;
+      headerSize = headerSize - 1;
       iVar1 = isspace((int)*pcVar3);
     }
-    if (param_2 != 0) {
-      uVar2 = atoi(param_1);
+    if (headerSize != 0) {
+      uVar2 = atoi(header);
       this->m_httpResponseCode = uVar2;
       if (99 < uVar2 - 200) {
         bdLogMessage(BD_LOG_ERROR,"err/","http",
@@ -375,28 +376,28 @@ LAB_1435702b7:
 
 // 143570200  parseStatusLine  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpclient-xboxone.cpp:244)
 
-bool __thiscall bdHTTPClient::parseStatusLine(bdHTTPClient *this,char *param_1,uint param_2)
+bool __thiscall bdHTTPClient::parseStatusLine(bdHTTPClient *this,char *header,uint headerSize)
 
 {
   int iVar1;
   uint uVar2;
   char *pcVar3;
   
-  if (param_2 < 0xc) {
+  if (headerSize < 0xc) {
     pcVar3 = "Error parsing HTTP response: server response too short to be valid";
     uVar2 = 0xf8;
   }
-  else if (*(int *)param_1 == 0x50545448) {
-    iVar1 = isspace((int)*param_1);
+  else if (*(int *)header == 0x50545448) {
+    iVar1 = isspace((int)*header);
     while (iVar1 == 0) {
-      if (param_2 == 0) goto LAB_1435702b7;
-      pcVar3 = param_1 + 1;
-      param_1 = param_1 + 1;
-      param_2 = param_2 - 1;
+      if (headerSize == 0) goto LAB_1435702b7;
+      pcVar3 = header + 1;
+      header = header + 1;
+      headerSize = headerSize - 1;
       iVar1 = isspace((int)*pcVar3);
     }
-    if (param_2 != 0) {
-      uVar2 = atoi(param_1);
+    if (headerSize != 0) {
+      uVar2 = atoi(header);
       this->m_httpResponseCode = uVar2;
       if (99 < uVar2 - 200) {
         bdLogMessage(BD_LOG_ERROR,"err/","http",
@@ -425,31 +426,31 @@ LAB_1435702b7:
 
 // 14356FCF0  bdStrlen  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformstring/bdplatformstring.inl:271)
 
-ulong64 __cdecl bdStrlen(char *param_1)
+ulong64 __cdecl bdStrlen(char *s)
 
 {
   ulong64 uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(s != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (s[uVar1] != '\0');
   return uVar1;
 }
 
 
 // 143570110  initHttpOperation  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpclient-xboxone.cpp:287)
 
-bool __thiscall bdHTTPClient::initHttpOperation(bdHTTPClient *this,char *param_1,uint param_2)
+bool __thiscall bdHTTPClient::initHttpOperation(bdHTTPClient *this,char *serverName,uint port)
 
 {
   int iVar1;
   
   this->m_status = BD_HTTP_STATUS_BUSY;
-  iVar1 = bdSnprintf(this->m_serverName,0x80,param_1);
+  iVar1 = bdSnprintf(this->m_serverName,0x80,serverName);
   if (iVar1 < 1) {
     bdLogMessage(BD_LOG_ERROR,"err/","http",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
@@ -457,7 +458,7 @@ bool __thiscall bdHTTPClient::initHttpOperation(bdHTTPClient *this,char *param_1
     this->m_status = BD_HTTP_STATUS_ERROR;
     return false;
   }
-  this->m_port = (ushort)param_2;
+  this->m_port = (ushort)port;
   return true;
 }
 
@@ -466,21 +467,22 @@ bool __thiscall bdHTTPClient::initHttpOperation(bdHTTPClient *this,char *param_1
 
 bool __thiscall
 bdHTTPClient::validateRequestInput
-          (bdHTTPClient *this,char *param_1,char *param_2,void *param_3,long64 param_4,bool param_5)
+          (bdHTTPClient *this,char *serverName,char *requestPath,void *content,long64 contentLength,
+          bool hasHandler)
 
 {
   ulong64 uVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   
   if (this->m_status == BD_HTTP_STATUS_BUSY) {
-    pcVar3 = "Only one http operation may be processed at a time.";
-    uVar2 = 0x139;
+    format = "Only one http operation may be processed at a time.";
+    line = 0x139;
   }
   else {
-    if (((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) &&
-       ((param_4 < 1 || ((param_3 != (void *)0x0 || (param_5)))))) {
-      uVar1 = bdStrlen(param_1);
+    if (((serverName != (char *)0x0) && (requestPath != (char *)0x0)) &&
+       ((contentLength < 1 || ((content != (void *)0x0 || (hasHandler)))))) {
+      uVar1 = bdStrlen(serverName);
       if (uVar1 - 1 < 0x7f) {
         return true;
       }
@@ -490,12 +492,12 @@ bdHTTPClient::validateRequestInput
                    "HTTP server \'%s\' is invalid (perhaps too long?)");
       return false;
     }
-    pcVar3 = "HTTP input parameters invalid";
-    uVar2 = 0x13f;
+    format = "HTTP input parameters invalid";
+    line = 0x13f;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","http",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
-               ,"bdHTTPClient::validateRequestInput",uVar2,pcVar3);
+               ,"bdHTTPClient::validateRequestInput",line,format);
   return false;
 }
 
@@ -505,7 +507,7 @@ bdHTTPClient::validateRequestInput
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdHTTPClient::resolveHostIP(bdHTTPClient *this,bdAddr *param_1)
+bool __thiscall bdHTTPClient::resolveHostIP(bdHTTPClient *this,bdAddr *addr)
 
 {
   bool bVar1;
@@ -556,7 +558,7 @@ bool __thiscall bdHTTPClient::resolveHostIP(bdHTTPClient *this,bdAddr *param_1)
     bdLogMessage(BD_LOG_INFO,"info/","http",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
                  ,"bdHTTPClient::resolveHostIP",0x17a,"Resolved HTTP server to IP %s");
-    bdAddr::set(param_1,&local_378,this->m_port);
+    bdAddr::set(addr,&local_378,this->m_port);
     bVar1 = true;
   }
   else {
@@ -569,7 +571,7 @@ bool __thiscall bdHTTPClient::resolveHostIP(bdHTTPClient *this,bdAddr *param_1)
 // 143571380  sendPayload  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpclient-xboxone.cpp:388)
 
 bool __thiscall
-bdHTTPClient::sendPayload(bdHTTPClient *this,bdStreamSocket *param_1,bdStopwatch *param_2)
+bdHTTPClient::sendPayload(bdHTTPClient *this,bdStreamSocket *sock,bdStopwatch *httpTime)
 
 {
   uint *puVar1;
@@ -600,11 +602,11 @@ LAB_1435715bc:
       bVar6 = false;
       break;
     }
-    iVar4 = writePayloadData(this,param_1,local_res8);
+    iVar4 = writePayloadData(this,sock,local_res8);
     if (0 < iVar4) {
       uVar7 = (ulonglong)local_res8[0];
       this->m_bytesTransfered = uVar7;
-      fVar8 = bdStopwatch::getElapsedTimeInSeconds(param_2);
+      fVar8 = bdStopwatch::getElapsedTimeInSeconds(httpTime);
       if ((fVar9 < fVar8) &&
          (this->m_dataRate = (float)uVar7 / fVar8, this->m_progressMeter != false)) {
         bdLogMessage(BD_LOG_INFO,"info/","http",
@@ -615,7 +617,7 @@ LAB_1435715bc:
     if (this->m_httpResponseCode == 0) {
       uVar2 = (this->m_buffer).m_responseStatusBufferSize;
       iVar5 = bdStreamSocket::recv
-                        (param_1,(this->m_buffer).m_responseStatusBuffer + uVar2,0x80 - uVar2);
+                        (sock,(this->m_buffer).m_responseStatusBuffer + uVar2,0x80 - uVar2);
       if (iVar5 < 1) {
         if (iVar5 != -2) {
           bdLogMessage(BD_LOG_WARNING,"warn/","http",
@@ -650,7 +652,7 @@ LAB_1435715bc:
 // 1435717F0  writePayloadData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpclient-xboxone.cpp:463)
 
 int __thiscall
-bdHTTPClient::writePayloadData(bdHTTPClient *this,bdStreamSocket *param_1,uint *param_2)
+bdHTTPClient::writePayloadData(bdHTTPClient *this,bdStreamSocket *sock,uint *totalSent)
 
 {
   bdUploadInterceptor *pbVar1;
@@ -658,25 +660,25 @@ bdHTTPClient::writePayloadData(bdHTTPClient *this,bdStreamSocket *param_1,uint *
   uint uVar3;
   ulonglong uVar4;
   uint uVar5;
-  char *pcVar6;
-  uint uVar7;
-  char *pcVar8;
-  uint uVar9;
+  char *buf;
+  uint uVar6;
+  char *pcVar7;
+  uint uVar8;
   
-  uVar9 = 0;
+  uVar8 = 0;
   pbVar1 = this->m_uploadHandler;
   if (pbVar1 == (bdUploadInterceptor *)0x0) {
-    pcVar6 = (char *)((ulonglong)*param_2 + (longlong)(this->m_buffer).m_contentSendBuffer);
-    uVar7 = (this->m_buffer).m_contentSendBufferSize - *param_2;
+    buf = (char *)((ulonglong)*totalSent + (longlong)(this->m_buffer).m_contentSendBuffer);
+    uVar6 = (this->m_buffer).m_contentSendBufferSize - *totalSent;
     uVar5 = 0x400;
-    if (uVar7 < 0x400) {
-      uVar5 = uVar7;
+    if (uVar6 < 0x400) {
+      uVar5 = uVar6;
     }
   }
   else {
-    uVar9 = 0xc;
+    uVar8 = 0xc;
     uVar5 = (**(code **)((longlong)*pbVar1 + 8))
-                      (pbVar1,(this->m_buffer).m_httpCommonBuffer + 10,0x3f4,*param_2);
+                      (pbVar1,(this->m_buffer).m_httpCommonBuffer + 10,0x3f4,*totalSent);
     bdHandleAssert(uVar5 < 0x3f5,"writeAmount <= writeAvail",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
                    ,"bdHTTPClient::writePayloadData",0x1e8,
@@ -684,48 +686,48 @@ bdHTTPClient::writePayloadData(bdHTTPClient *this,bdStreamSocket *param_1,uint *
     if (0x3f4 < uVar5) {
       return -1;
     }
-    pcVar6 = (this->m_buffer).m_httpCommonBuffer;
-    uVar7 = bdSnprintf(pcVar6,10,"%x");
+    buf = (this->m_buffer).m_httpCommonBuffer;
+    uVar6 = bdSnprintf(buf,10,"%x");
     (this->m_buffer).m_httpCommonBuffer[8] = '\r';
     (this->m_buffer).m_httpCommonBuffer[9] = '\n';
-    if (uVar7 < 8) {
-      pcVar8 = (this->m_buffer).m_httpCommonBuffer + uVar7;
-      for (uVar4 = (ulonglong)(8 - uVar7); uVar4 != 0; uVar4 = uVar4 - 1) {
-        *pcVar8 = ' ';
-        pcVar8 = pcVar8 + 1;
+    if (uVar6 < 8) {
+      pcVar7 = (this->m_buffer).m_httpCommonBuffer + uVar6;
+      for (uVar4 = (ulonglong)(8 - uVar6); uVar4 != 0; uVar4 = uVar4 - 1) {
+        *pcVar7 = ' ';
+        pcVar7 = pcVar7 + 1;
       }
     }
     (this->m_buffer).m_httpCommonBuffer[uVar5 + 10] = '\r';
     (this->m_buffer).m_httpCommonBuffer[uVar5 + 0xb] = '\n';
     uVar5 = uVar5 + 0xc;
   }
-  uVar7 = 0;
+  uVar6 = 0;
   do {
-    uVar3 = bdStreamSocket::send(param_1,pcVar6,uVar5);
+    uVar3 = bdStreamSocket::send(sock,buf,uVar5);
     while ((uVar3 == 0xfffffffe && (this->m_abort == false))) {
       bdPlatformTiming::sleep(0x32);
-      uVar3 = bdStreamSocket::send(param_1,pcVar6,uVar5);
+      uVar3 = bdStreamSocket::send(sock,buf,uVar5);
     }
     uVar2 = uVar3;
     if (0 < (int)uVar3) {
       uVar5 = uVar5 - uVar3;
-      pcVar6 = pcVar6 + (int)uVar3;
-      uVar2 = uVar7 + uVar3;
+      buf = buf + (int)uVar3;
+      uVar2 = uVar6 + uVar3;
     }
-    uVar7 = uVar2;
+    uVar6 = uVar2;
   } while ((uVar5 != 0) && (0 < (int)uVar3));
-  if (0 < (int)uVar7) {
-    if (uVar9 != 0) {
-      if (uVar9 < uVar7) {
-        uVar7 = uVar7 - uVar9;
+  if (0 < (int)uVar6) {
+    if (uVar8 != 0) {
+      if (uVar8 < uVar6) {
+        uVar6 = uVar6 - uVar8;
       }
       else {
-        uVar7 = 0;
+        uVar6 = 0;
       }
     }
-    *param_2 = *param_2 + uVar7;
+    *totalSent = *totalSent + uVar6;
   }
-  return uVar7;
+  return uVar6;
 }
 
 
@@ -734,54 +736,54 @@ bdHTTPClient::writePayloadData(bdHTTPClient *this,bdStreamSocket *param_1,uint *
 // ptradd PTRADD 148739288 -1 1
 
 bool __thiscall
-bdHTTPClient::recvResponseHeader(bdHTTPClient *this,bdStreamSocket *param_1,uint *param_2)
+bdHTTPClient::recvResponseHeader(bdHTTPClient *this,bdStreamSocket *sock,uint *bytesDownloaded)
 
 {
   int iVar1;
   bool bVar2;
   bdSocketStatusCode bVar3;
-  char *_Dst;
+  char *dest;
   longlong lVar4;
   uint uVar5;
-  char *_Dst_00;
+  char *dest_00;
   uint local_res8 [2];
   int local_res18 [2];
   
   lVar4 = -1;
   local_res8[0] = 0;
   local_res18[0] = -1;
-  _Dst_00 = (this->m_buffer).m_httpCommonBuffer;
+  dest_00 = (this->m_buffer).m_httpCommonBuffer;
   uVar5 = (this->m_buffer).m_responseStatusBufferSize;
-  _Dst = (char *)0x0;
+  dest = (char *)0x0;
   if (uVar5 != 0) {
     bdHandleAssert(uVar5 < 0x81,
                    "(m_buffer.m_responseStatusBufferSize <= BD_HTTP_RESPONSE_STATUS_LENGTH && m_buffer.m_responseStatusBufferSize <= bufferSize)"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
                    ,"bdHTTPClient::recvResponseHeader",0x239,"Buffer sync error parsing response");
-    memcpy(_Dst_00,(this->m_buffer).m_responseStatusBuffer,
+    memcpy(dest_00,(this->m_buffer).m_responseStatusBuffer,
            (ulonglong)(this->m_buffer).m_responseStatusBufferSize);
     local_res8[0] = (this->m_buffer).m_responseStatusBufferSize;
     (this->m_buffer).m_responseStatusBufferSize = 0;
   }
-  bVar3 = readUntilStr(this,param_1,headerEndStr,_Dst_00,0x400,local_res8,local_res18);
+  bVar3 = readUntilStr(this,sock,headerEndStr,dest_00,0x400,local_res8,local_res18);
   if ((local_res18[0] < 0) && (bVar3 == BD_NET_SUCCESS)) {
     bdHandleAssert(false,"false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
                    ,"bdHTTPClient::recvResponseHeader",0x244,
                    "Unable to read entire HTTP response header: allocated buffer too small");
-    _Dst = bdMemory::allocate(0x1000);
-    memcpy(_Dst,_Dst_00,(ulonglong)local_res8[0]);
-    bVar3 = readUntilStr(this,param_1,headerEndStr,_Dst,0x1000,local_res8,local_res18);
-    _Dst_00 = _Dst;
+    dest = bdMemory::allocate(0x1000);
+    memcpy(dest,dest_00,(ulonglong)local_res8[0]);
+    bVar3 = readUntilStr(this,sock,headerEndStr,dest,0x1000,local_res8,local_res18);
+    dest_00 = dest;
   }
   iVar1 = local_res18[0];
   uVar5 = local_res8[0];
-  *param_2 = 0;
+  *bytesDownloaded = 0;
   if ((((local_res8[0] == 0) || (bVar3 != BD_NET_SUCCESS)) || (local_res18[0] < 0)) ||
-     (bVar2 = parseStatusLine(this,_Dst_00,local_res8[0]), !bVar2)) {
-    if (_Dst != (char *)0x0) {
-      bdMemory::deallocate(_Dst);
+     (bVar2 = parseStatusLine(this,dest_00,local_res8[0]), !bVar2)) {
+    if (dest != (char *)0x0) {
+      bdMemory::deallocate(dest);
     }
     bdLogMessage(BD_LOG_ERROR,"err/","http",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
@@ -794,7 +796,7 @@ bdHTTPClient::recvResponseHeader(bdHTTPClient *this,bdStreamSocket *param_1,uint
       lVar4 = lVar4 + 1;
     } while (headerEndStr[lVar4] != '\0');
     bVar2 = true;
-    uVar5 = ((int)_Dst_00 - (int)(_Dst_00 + ((int)lVar4 + iVar1))) + uVar5;
+    uVar5 = ((int)dest_00 - (int)(dest_00 + ((int)lVar4 + iVar1))) + uVar5;
     if ((this->m_buffer).m_contentReceiveBufferSize < uVar5) {
       bdLogMessage(BD_LOG_ERROR,"err/","http",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
@@ -804,12 +806,12 @@ bdHTTPClient::recvResponseHeader(bdHTTPClient *this,bdStreamSocket *param_1,uint
       bVar2 = false;
     }
     else if (uVar5 != 0) {
-      memmove((this->m_buffer).m_contentReceiveBuffer,_Dst_00 + ((int)lVar4 + iVar1),
+      memmove((this->m_buffer).m_contentReceiveBuffer,dest_00 + ((int)lVar4 + iVar1),
               (ulonglong)uVar5);
-      *param_2 = uVar5;
+      *bytesDownloaded = uVar5;
     }
-    if (_Dst != (char *)0x0) {
-      bdMemory::deallocate(_Dst);
+    if (dest != (char *)0x0) {
+      bdMemory::deallocate(dest);
     }
   }
   return bVar2;
@@ -820,44 +822,44 @@ bdHTTPClient::recvResponseHeader(bdHTTPClient *this,bdStreamSocket *param_1,uint
 
 bdSocketStatusCode __thiscall
 bdHTTPClient::readUntilStr
-          (bdHTTPClient *this,bdStreamSocket *param_1,char *param_2,char *param_3,uint param_4,
-          uint *param_5,int *param_6)
+          (bdHTTPClient *this,bdStreamSocket *sock,char *searchStr,char *dest,uint destSize,
+          uint *totalBytesRead,int *matchOffset)
 
 {
   uint uVar1;
   int iVar2;
   char *pcVar3;
-  uint uVar4;
-  bdSocketStatusCode bVar5;
-  char *pcVar6;
+  uint size;
+  bdSocketStatusCode bVar4;
+  char *data;
   
-  bVar5 = BD_NET_SUCCESS;
-  uVar1 = *param_5;
-  uVar4 = (param_4 - uVar1) - 1;
-  *param_6 = -1;
-  pcVar6 = param_3 + uVar1;
-  if (param_4 <= uVar1) {
-    uVar4 = 0;
+  bVar4 = BD_NET_SUCCESS;
+  uVar1 = *totalBytesRead;
+  size = (destSize - uVar1) - 1;
+  *matchOffset = -1;
+  data = dest + uVar1;
+  if (destSize <= uVar1) {
+    size = 0;
   }
-  if (*param_5 != 0) {
-    if (uVar4 == 0) goto LAB_143570c3e;
-    *pcVar6 = '\0';
-    pcVar3 = strstr(param_3,param_2);
+  if (*totalBytesRead != 0) {
+    if (size == 0) goto LAB_143570c3e;
+    *data = '\0';
+    pcVar3 = strstr(dest,searchStr);
     if (pcVar3 != (char *)0x0) {
-      *param_6 = (int)pcVar3 - (int)param_3;
+      *matchOffset = (int)pcVar3 - (int)dest;
       return BD_NET_SUCCESS;
     }
   }
 joined_r0x000143570bdd:
   do {
-    if (uVar4 == 0) goto LAB_143570c3e;
-    iVar2 = bdStreamSocket::recv(param_1,pcVar6,uVar4);
+    if (size == 0) goto LAB_143570c3e;
+    iVar2 = bdStreamSocket::recv(sock,data,size);
     if (this->m_abort != false) {
 LAB_143570ca0:
       bdLogMessage(BD_LOG_ERROR,"err/","http",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
                    ,"bdHTTPClient::readUntilStr",0x2a6,"Failed to receive data from host %d");
-      bVar5 = BD_NET_ERROR;
+      bVar4 = BD_NET_ERROR;
       goto LAB_143570c3e;
     }
     if (iVar2 == -2) {
@@ -865,18 +867,18 @@ LAB_143570ca0:
       goto joined_r0x000143570bdd;
     }
     if (iVar2 < 1) goto LAB_143570ca0;
-    *param_5 = *param_5 + iVar2;
-    uVar4 = uVar4 - iVar2;
-    pcVar6 = pcVar6 + iVar2;
-    *pcVar6 = '\0';
-    pcVar3 = strstr(param_3,param_2);
+    *totalBytesRead = *totalBytesRead + iVar2;
+    size = size - iVar2;
+    data = data + iVar2;
+    *data = '\0';
+    pcVar3 = strstr(dest,searchStr);
   } while (pcVar3 == (char *)0x0);
-  *param_6 = (int)pcVar3 - (int)param_3;
+  *matchOffset = (int)pcVar3 - (int)dest;
 LAB_143570c3e:
-  bdHandleAssert(*param_5 <= param_4,"destSize >= totalBytesRead",
+  bdHandleAssert(*totalBytesRead <= destSize,"destSize >= totalBytesRead",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdhttp\\bdhttpplatform\\bdhttpclient-xboxone.cpp"
                  ,"bdHTTPClient::readUntilStr",699,"Potential overflow of socket read");
-  return bVar5;
+  return bVar4;
 }
 
 

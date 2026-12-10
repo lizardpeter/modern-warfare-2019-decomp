@@ -53,20 +53,20 @@ void __thiscall BgAntiLag::ClearHistory(BgAntiLag *this)
 
 // 14025F3F0  Sys_InterlockedDecrement  (qcommon/threads_interlock_pc.h:43)
 
-int __cdecl Sys_InterlockedDecrement(long *param_1)
+int __cdecl Sys_InterlockedDecrement(long *addend)
 
 {
   int iVar1;
   
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)addend & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x2c,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )",
                        "( addend ) = %p");
   }
   LOCK();
-  iVar1 = *param_1;
-  *param_1 = *param_1 + -1;
+  iVar1 = *addend;
+  *addend = *addend + -1;
   UNLOCK();
   return iVar1 + -1;
 }
@@ -74,24 +74,24 @@ int __cdecl Sys_InterlockedDecrement(long *param_1)
 
 // 140258EB0  AllowInRewindScene  (bgame/bg_antilag.cpp:46)
 
-bool __thiscall BgAntiLag::AllowInRewindScene(BgAntiLag *this,int param_1)
+bool __thiscall BgAntiLag::AllowInRewindScene(BgAntiLag *this,int entType)
 
 {
-  return 1 < param_1 - 3U;
+  return 1 < entType - 3U;
 }
 
 
 // 140259590  Antilag_DebugAssert  (bgame/bg_antilag.cpp:62)
 // global DCONST_DVARINT_antilagWarningLevel 14bb30090 HighGlobal dvar_t * (8)
 
-void __cdecl Antilag_DebugAssert(char *param_1,bool param_2,bool param_3)
+void __cdecl Antilag_DebugAssert(char *message,bool character,bool onlyUseWarnings)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   
   pdVar1 = DCONST_DVARINT_antilagWarningLevel;
-  if (param_3) {
+  if (onlyUseWarnings) {
     if (DCONST_DVARINT_antilagWarningLevel == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -123,7 +123,7 @@ void __cdecl Antilag_DebugAssert(char *param_1,bool param_2,bool param_3)
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_antilagWarningLevel);
     pdVar1 = DCONST_DVARINT_antilagWarningLevel;
     if ((pdVar2->current).integer == 1) {
-      if (param_2) {
+      if (character) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x54,
                            ASSERT_TYPE_ASSERT,"","%s");
@@ -149,10 +149,10 @@ void __cdecl Antilag_DebugAssert(char *param_1,bool param_2,bool param_3)
 
 // 14025E4F0  MarkPreArchive_AddGeneral  (bgame/bg_antilag.cpp:101)
 
-void __thiscall BgAntiLag::MarkPreArchive_AddGeneral(BgAntiLag *this,int param_1,int param_2)
+void __thiscall BgAntiLag::MarkPreArchive_AddGeneral(BgAntiLag *this,int entIndex,int flags)
 
 {
-  this->m_preArchiveData[param_1].flags = this->m_preArchiveData[param_1].flags | param_2;
+  this->m_preArchiveData[entIndex].flags = this->m_preArchiveData[entIndex].flags | flags;
   this->m_currFrameEntityCount = this->m_currFrameEntityCount + 1;
   return;
 }
@@ -160,7 +160,7 @@ void __thiscall BgAntiLag::MarkPreArchive_AddGeneral(BgAntiLag *this,int param_1
 
 // 14025E510  MarkPreArchive_AddNonCritical  (bgame/bg_antilag.cpp:109)
 
-void __thiscall BgAntiLag::MarkPreArchive_AddNonCritical(BgAntiLag *this,int param_1,int param_2)
+void __thiscall BgAntiLag::MarkPreArchive_AddNonCritical(BgAntiLag *this,int entIndex,int flags)
 
 {
   if (0x7ff < this->m_currFrameNonCriticalEntCount) {
@@ -171,9 +171,9 @@ void __thiscall BgAntiLag::MarkPreArchive_AddNonCritical(BgAntiLag *this,int par
                        "m_currFrameNonCriticalEntCount doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                       );
   }
-  this->m_preArchiveNonCriticalList[this->m_currFrameNonCriticalEntCount] = param_1;
+  this->m_preArchiveNonCriticalList[this->m_currFrameNonCriticalEntCount] = entIndex;
   this->m_currFrameNonCriticalEntCount = this->m_currFrameNonCriticalEntCount + 1;
-  this->m_preArchiveData[param_1].flags = this->m_preArchiveData[param_1].flags | param_2;
+  this->m_preArchiveData[entIndex].flags = this->m_preArchiveData[entIndex].flags | flags;
   this->m_currFrameEntityCount = this->m_currFrameEntityCount + 1;
   return;
 }
@@ -207,7 +207,7 @@ void __thiscall BgAntiLag::MarkPreArchive_RemoveNonCritical(BgAntiLag *this)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall BgAntiLag::MarkPreArchiveFlag(BgAntiLag *this,int param_1,int param_2)
+void __thiscall BgAntiLag::MarkPreArchiveFlag(BgAntiLag *this,int entIndex,int flags)
 
 {
   BgAntilagPreArchiveData *pBVar1;
@@ -216,35 +216,35 @@ void __thiscall BgAntiLag::MarkPreArchiveFlag(BgAntiLag *this,int param_1,int pa
   dvar_t *pdVar4;
   char cVar5;
   bool bVar6;
-  bool bVar7;
-  BgAntiLagFrameHistory *pBVar8;
-  uint uVar9;
+  bool character;
+  BgAntiLagFrameHistory *pBVar7;
+  uint uVar8;
   entityState_t *local_res8;
   undefined1 local_res20 [8];
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if ((param_2 & 5U) == 0) {
+  if ((flags & 5U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x87,
                        ASSERT_TYPE_ASSERT,
                        "(flags & (ANTILAG_MARK_FORCE_INCLUDE | ANTILAG_MARK_POTENTIAL_INCLUDE))",
                        "%s");
   }
-  uVar2 = this->m_preArchiveData[param_1].flags;
-  pBVar1 = this->m_preArchiveData + param_1;
-  if (((uVar2 & 5) != 0) && (((param_2 & 1U) == 0 || ((uVar2 & 1) != 0)))) {
-    pBVar1->flags = uVar2 | param_2;
+  uVar2 = this->m_preArchiveData[entIndex].flags;
+  pBVar1 = this->m_preArchiveData + entIndex;
+  if (((uVar2 & 5) != 0) && (((flags & 1U) == 0 || ((uVar2 & 1) != 0)))) {
+    pBVar1->flags = uVar2 | flags;
     return;
   }
-  pBVar8 = GetCurrentHistoryFrame(this);
+  pBVar7 = GetCurrentHistoryFrame(this);
   pdVar4 = DCONST_DVARMPINT_antilagArchiveCap;
-  if ((param_2 & 1U) == 0) {
-    if ((param_2 & 4U) == 0) {
+  if ((flags & 1U) == 0) {
+    if ((flags & 4U) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0xb3,
                          ASSERT_TYPE_ASSERT,"","Unknown antilag pre archive flag.");
@@ -264,19 +264,19 @@ void __thiscall BgAntiLag::MarkPreArchiveFlag(BgAntiLag *this,int param_1,int pa
                            "m_currFrameNonCriticalEntCount doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                           );
       }
-      this->m_preArchiveNonCriticalList[this->m_currFrameNonCriticalEntCount] = param_1;
+      this->m_preArchiveNonCriticalList[this->m_currFrameNonCriticalEntCount] = entIndex;
       this->m_currFrameNonCriticalEntCount = this->m_currFrameNonCriticalEntCount + 1;
-      pBVar1->flags = pBVar1->flags | param_2;
+      pBVar1->flags = pBVar1->flags | flags;
       this->m_currFrameEntityCount = this->m_currFrameEntityCount + 1;
     }
   }
   else {
-    uVar2 = (pBVar8->entityDataStandard).m_maxSize;
-    uVar9 = 600;
+    uVar2 = (pBVar7->entityDataStandard).m_maxSize;
+    uVar8 = 600;
     if (uVar2 != 0) {
-      uVar9 = uVar2;
+      uVar8 = uVar2;
     }
-    if ((this->m_currFrameEntityCount == uVar9) && (this->m_currFrameNonCriticalEntCount != 0)) {
+    if ((this->m_currFrameEntityCount == uVar8) && (this->m_currFrameNonCriticalEntCount != 0)) {
       this->m_currFrameEntityCount = this->m_currFrameEntityCount - 1;
       uVar2 = this->m_currFrameNonCriticalEntCount - 1;
       this->m_currFrameNonCriticalEntCount = uVar2;
@@ -292,21 +292,21 @@ void __thiscall BgAntiLag::MarkPreArchiveFlag(BgAntiLag *this,int param_1,int pa
       this->m_preArchiveData
       [this->m_preArchiveNonCriticalList[this->m_currFrameNonCriticalEntCount]].flags = 0;
     }
-    pBVar1->flags = pBVar1->flags | param_2;
+    pBVar1->flags = pBVar1->flags | flags;
     this->m_currFrameEntityCount = this->m_currFrameEntityCount + 1;
   }
-  uVar2 = (pBVar8->entityDataStandard).m_maxSize;
-  uVar9 = 600;
+  uVar2 = (pBVar7->entityDataStandard).m_maxSize;
+  uVar8 = 600;
   if (uVar2 != 0) {
-    uVar9 = uVar2;
+    uVar8 = uVar2;
   }
-  if (uVar9 < this->m_currFrameEntityCount) {
-    cVar5 = (**(code **)(this->_padding_ + 0x70))(this,param_1,&local_res8,local_res20);
+  if (uVar8 < this->m_currFrameEntityCount) {
+    cVar5 = (**(code **)(this->_padding_ + 0x70))(this,entIndex,&local_res8,local_res20);
     pcVar3 = *(code **)(this->_padding_ + 0x28);
     if (cVar5 != '\0') {
       bVar6 = (bool)(*pcVar3)();
-      bVar7 = BG_IsCharacterEntity(local_res8);
-      Antilag_DebugAssert("Ran out of critical antilag entity slots for marking.",bVar7,bVar6);
+      character = BG_IsCharacterEntity(local_res8);
+      Antilag_DebugAssert("Ran out of critical antilag entity slots for marking.",character,bVar6);
       return;
     }
     bVar6 = (bool)(*pcVar3)(this);
@@ -332,23 +332,22 @@ void __thiscall __Sys_ProfScopedEvent::~__Sys_ProfScopedEvent(__Sys_ProfScopedEv
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __thiscall BgAntiLag::ShouldArchiveEnt(BgAntiLag *this,entityState_t *param_1)
+bool __thiscall BgAntiLag::ShouldArchiveEnt(BgAntiLag *this,entityState_t *es)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if (0x7ff < (ushort)param_1->number) {
+  if (0x7ff < (ushort)es->number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( es->number ) < (unsigned)( ( 2048 ) )",
                        "es->number doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
   bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&param_1->lerp,ACTIVE,0x11);
+          ::TestFlagInternal(&es->lerp,ACTIVE,0x11);
   if ((!bVar2) &&
-     ((uVar1 = this->m_preArchiveData[param_1->number].flags, (uVar1 & 1) != 0 || ((uVar1 & 4) != 0)
-      ))) {
+     ((uVar1 = this->m_preArchiveData[es->number].flags, (uVar1 & 1) != 0 || ((uVar1 & 4) != 0)))) {
     return true;
   }
   return false;
@@ -399,13 +398,14 @@ BgAntiLagFrameHistory * __thiscall BgAntiLag::GetCurrentHistoryFrame(BgAntiLag *
 
 // 14025D8B0  IsTimeAheadofOrCurrentWithMostRecentDatabase  (bgame/bg_antilag.cpp:247)
 
-bool __thiscall BgAntiLag::IsTimeAheadofOrCurrentWithMostRecentDatabase(BgAntiLag *this,int param_1)
+bool __thiscall
+BgAntiLag::IsTimeAheadofOrCurrentWithMostRecentDatabase(BgAntiLag *this,int gameTime)
 
 {
   BgAntiLagFrameHistory *pBVar1;
   
   pBVar1 = GetCurrentHistoryFrame(this);
-  if ((pBVar1 != (BgAntiLagFrameHistory *)0x0) && (param_1 < pBVar1->time)) {
+  if ((pBVar1 != (BgAntiLagFrameHistory *)0x0) && (gameTime < pBVar1->time)) {
     return false;
   }
   return true;
@@ -416,16 +416,16 @@ bool __thiscall BgAntiLag::IsTimeAheadofOrCurrentWithMostRecentDatabase(BgAntiLa
 
 bool __thiscall
 GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-::TestFlagInternal(void *this,FlagMode param_1,uint param_2)
+::TestFlagInternal(void *this,FlagMode modeValue,uint index)
 
 {
-  if (0x1f < param_2) {
+  if (0x1f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x100,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  return (*(uint *)((longlong)this + (ulonglong)(param_2 >> 5) * 4) &
-         param_1 << ((byte)param_2 & 0x1f)) != 0;
+  return (*(uint *)((longlong)this + (ulonglong)(index >> 5) * 4) &
+         modeValue << ((byte)index & 0x1f)) != 0;
 }
 
 
@@ -436,8 +436,8 @@ GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_E
 
 bool __thiscall
 BgAntiLag::GetFrameInfoAtTime
-          (BgAntiLag *this,int param_1,int param_2,BgAntiLagFrameHistory **param_3,
-          BgAntiLagFrameHistory **param_4,float *param_5)
+          (BgAntiLag *this,int clientIndex,int gameTime,BgAntiLagFrameHistory **outStartFrame,
+          BgAntiLagFrameHistory **outEndFrame,float *outProgress)
 
 {
   BgAntiLagFrameHistory *pBVar1;
@@ -450,26 +450,26 @@ BgAntiLag::GetFrameInfoAtTime
   uint uVar8;
   BgAntiLagFrameHistory *pBVar9;
   
-  if (param_3 == (BgAntiLagFrameHistory **)0x0) {
+  if (outStartFrame == (BgAntiLagFrameHistory **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"(outStartFrame)","%s");
   }
-  if (param_4 == (BgAntiLagFrameHistory **)0x0) {
+  if (outEndFrame == (BgAntiLagFrameHistory **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,"(outEndFrame)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (outProgress == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x10d,
                        ASSERT_TYPE_ASSERT,"(outProgress)","%s");
   }
-  *param_3 = (BgAntiLagFrameHistory *)0x0;
-  *param_4 = (BgAntiLagFrameHistory *)0x0;
-  *param_5 = 0.0;
+  *outStartFrame = (BgAntiLagFrameHistory *)0x0;
+  *outEndFrame = (BgAntiLagFrameHistory *)0x0;
+  *outProgress = 0.0;
   pdVar2 = DVARBOOL_sv_rewindFilterUnsentPositions;
-  if (param_1 < 0) {
+  if (clientIndex < 0) {
 LAB_14025cf28:
     bVar3 = false;
   }
@@ -479,7 +479,7 @@ LAB_14025cf28:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if ((int)ComCharacterLimits::ms_gameData.m_clientCount <= param_1) goto LAB_14025cf28;
+    if ((int)ComCharacterLimits::ms_gameData.m_clientCount <= clientIndex) goto LAB_14025cf28;
     if (DVARBOOL_sv_rewindFilterUnsentPositions == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -498,16 +498,16 @@ LAB_14025cf28:
     pBVar9 = this->m_antiLagHistory[0];
     uVar8 = uVar4;
   }
-  if (pBVar1->time < param_2) {
+  if (pBVar1->time < gameTime) {
     pBVar7 = pBVar1;
-    if ((!bVar3) || (pBVar1->clientDataValid[param_1] != false)) {
+    if ((!bVar3) || (pBVar1->clientDataValid[clientIndex] != false)) {
 LAB_14025cf9f:
-      *param_4 = pBVar7;
+      *outEndFrame = pBVar7;
     }
   }
-  else if (param_2 < pBVar9->time) {
-    if ((!bVar3) || (pBVar9->clientDataValid[param_1] != false)) {
-      *param_4 = pBVar9;
+  else if (gameTime < pBVar9->time) {
+    if ((!bVar3) || (pBVar9->clientDataValid[clientIndex] != false)) {
+      *outEndFrame = pBVar9;
     }
   }
   else {
@@ -516,9 +516,10 @@ LAB_14025cf9f:
       do {
         uVar6 = ((uVar8 - uVar5) + uVar4) % uVar8;
         pBVar7 = this->m_antiLagHistory[(int)uVar6];
-        if ((pBVar7->time < param_2) && ((!bVar3 || (pBVar7->clientDataValid[param_1] != false)))) {
+        if ((pBVar7->time < gameTime) &&
+           ((!bVar3 || (pBVar7->clientDataValid[clientIndex] != false)))) {
           uVar4 = 1;
-          *param_3 = pBVar7;
+          *outStartFrame = pBVar7;
           if (1 < uVar8) goto LAB_14025d0f2;
           break;
         }
@@ -527,37 +528,39 @@ LAB_14025cf9f:
     }
   }
 LAB_14025cfa2:
-  pBVar7 = *param_3;
-  if (*param_4 == (BgAntiLagFrameHistory *)0x0) {
+  pBVar7 = *outStartFrame;
+  if (*outEndFrame == (BgAntiLagFrameHistory *)0x0) {
     if (pBVar7 != (BgAntiLagFrameHistory *)0x0) {
-      *param_4 = pBVar7;
-      *param_5 = 0.0;
+      *outEndFrame = pBVar7;
+      *outProgress = 0.0;
     }
   }
   else if (pBVar7 == (BgAntiLagFrameHistory *)0x0) {
-    *param_3 = *param_4;
-    *param_5 = 1.0;
+    *outStartFrame = *outEndFrame;
+    *outProgress = 1.0;
   }
   else {
-    if (param_2 <= pBVar7->time) {
+    if (gameTime <= pBVar7->time) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x15b,
                          ASSERT_TYPE_ASSERT,"( gameTime > (*outStartFrame)->time )","%s");
     }
-    if ((*param_4)->time <= (*param_3)->time) {
+    if ((*outEndFrame)->time <= (*outStartFrame)->time) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x15c,
                          ASSERT_TYPE_ASSERT,"( (*outEndFrame)->time > (*outStartFrame)->time )","%s"
                         );
     }
-    *param_5 = (float)(param_2 - (*param_3)->time) / (float)((*param_4)->time - (*param_3)->time);
+    *outProgress = (float)(gameTime - (*outStartFrame)->time) /
+                   (float)((*outEndFrame)->time - (*outStartFrame)->time);
   }
   if ((pBVar9 != (BgAntiLagFrameHistory *)0x0) && ((pBVar1->time == 0 || (pBVar9->time == 0)))) {
-    *param_3 = (BgAntiLagFrameHistory *)0x0;
-    *param_4 = (BgAntiLagFrameHistory *)0x0;
+    *outStartFrame = (BgAntiLagFrameHistory *)0x0;
+    *outEndFrame = (BgAntiLagFrameHistory *)0x0;
   }
   Sys_ProfEndNamedEvent();
-  if ((*param_3 == (BgAntiLagFrameHistory *)0x0) || (*param_4 == (BgAntiLagFrameHistory *)0x0)) {
+  if ((*outStartFrame == (BgAntiLagFrameHistory *)0x0) ||
+     (*outEndFrame == (BgAntiLagFrameHistory *)0x0)) {
     bVar3 = false;
   }
   else {
@@ -567,7 +570,7 @@ LAB_14025cfa2:
   while (uVar4 = uVar4 + 1, uVar4 < uVar8) {
 LAB_14025d0f2:
     pBVar7 = this->m_antiLagHistory[(int)((uVar4 + uVar6) % uVar8)];
-    if ((param_2 <= pBVar7->time) && ((!bVar3 || (pBVar7->clientDataValid[param_1] != false))))
+    if ((gameTime <= pBVar7->time) && ((!bVar3 || (pBVar7->clientDataValid[clientIndex] != false))))
     goto LAB_14025cf9f;
   }
   goto LAB_14025cfa2;
@@ -576,10 +579,10 @@ LAB_14025d0f2:
 
 // 140257DC0  Core_strcpy<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<256>(char (*param_1) [256],char *param_2)
+void __cdecl Core_strcpy<256>(char (*dest) [256],char *src)
 
 {
-  Core_strcpy(*param_1,0x100,param_2);
+  Core_strcpy(*dest,0x100,src);
   return;
 }
 
@@ -590,82 +593,82 @@ void __cdecl Core_strcpy<256>(char (*param_1) [256],char *param_2)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 BgAntiLagEntityHistory * __thiscall
-BgAntiLag::AllocateEntityData(BgAntiLag *this,BgAntiLagFrameHistory *param_1,entityState_t *param_2)
+BgAntiLag::AllocateEntityData(BgAntiLag *this,BgAntiLagFrameHistory *frame,entityState_t *es)
 
 {
-  long *plVar1;
+  long *addend;
+  int index;
+  ushort uVar1;
   int iVar2;
-  ushort uVar3;
-  int iVar4;
-  bool bVar5;
-  bool bVar6;
-  BgAntiLagEntityHistory **ppBVar7;
-  BgAntiLagEntityHistory *pBVar8;
-  int iVar9;
-  uint uVar10;
+  bool onlyUseWarnings;
+  bool character;
+  BgAntiLagEntityHistory **ppBVar3;
+  BgAntiLagEntityHistory *pBVar4;
+  int iVar5;
+  uint index_00;
   
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_1 == (BgAntiLagFrameHistory *)0x0) {
+  if (frame == (BgAntiLagFrameHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x180,
                        ASSERT_TYPE_ASSERT,"(frame)","%s");
   }
-  uVar3 = param_2->number;
-  if (0x7ff < uVar3) {
+  uVar1 = es->number;
+  if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x183,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
                        "entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  uVar10 = (uint)param_1->entityData[(short)uVar3];
-  if (uVar10 == 0xffffffff) {
-    plVar1 = &(param_1->entityDataStandard).m_usedSize;
-    if (((ulonglong)plVar1 & 3) != 0) {
+  index_00 = (uint)frame->entityData[(short)uVar1];
+  if (index_00 == 0xffffffff) {
+    addend = &(frame->entityDataStandard).m_usedSize;
+    if (((ulonglong)addend & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x25,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )","( addend ) = %p");
     }
     LOCK();
-    iVar2 = *plVar1;
-    *plVar1 = *plVar1 + 1;
+    index = *addend;
+    *addend = *addend + 1;
     UNLOCK();
-    iVar4 = (param_1->entityDataStandard).m_maxSize;
-    iVar9 = 600;
-    if (iVar4 != 0) {
-      iVar9 = iVar4;
+    iVar2 = (frame->entityDataStandard).m_maxSize;
+    iVar5 = 600;
+    if (iVar2 != 0) {
+      iVar5 = iVar2;
     }
-    if (iVar2 < iVar9) {
-      ppBVar7 = AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
-                          (&param_1->entityDataStandard,iVar2);
-      pBVar8 = *ppBVar7;
-      if (0xffff < iVar2 + 0x8000U) {
+    if (index < iVar5) {
+      ppBVar3 = AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
+                          (&frame->entityDataStandard,index);
+      pBVar4 = *ppBVar3;
+      if (0xffff < index + 0x8000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      param_1->entityData[(short)uVar3] = (short)iVar2;
-      if (pBVar8 != (BgAntiLagEntityHistory *)0x0) {
-        pBVar8->entType = (int)(short)param_2->eType;
-        pBVar8->timeSinceChange = 0;
-        pBVar8->extDataHandle = -1;
-        return pBVar8;
+      frame->entityData[(short)uVar1] = (short)index;
+      if (pBVar4 != (BgAntiLagEntityHistory *)0x0) {
+        pBVar4->entType = (int)(short)es->eType;
+        pBVar4->timeSinceChange = 0;
+        pBVar4->extDataHandle = -1;
+        return pBVar4;
       }
     }
     else {
-      Sys_InterlockedDecrement(plVar1);
+      Sys_InterlockedDecrement(addend);
     }
-    pBVar8 = (BgAntiLagEntityHistory *)0x0;
-    bVar5 = (bool)(**(code **)(this->_padding_ + 0x28))(this);
-    bVar6 = BG_IsCharacterEntity(param_2);
-    Antilag_DebugAssert("Could not allocate antilag entity data.",bVar6,bVar5);
+    pBVar4 = (BgAntiLagEntityHistory *)0x0;
+    onlyUseWarnings = (bool)(**(code **)(this->_padding_ + 0x28))(this);
+    character = BG_IsCharacterEntity(es);
+    Antilag_DebugAssert("Could not allocate antilag entity data.",character,onlyUseWarnings);
   }
   else {
-    if ((uint)(param_1->entityDataStandard).m_usedSize <= uVar10) {
+    if ((uint)(frame->entityDataStandard).m_usedSize <= index_00) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x189,
                          ASSERT_TYPE_ASSERT,
@@ -673,21 +676,21 @@ BgAntiLag::AllocateEntityData(BgAntiLag *this,BgAntiLagFrameHistory *param_1,ent
                          "dataIndex doesn\'t index frame->entityDataStandard.size()\n\t%i not in [0, %i)"
                         );
     }
-    ppBVar7 = AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
-                        (&param_1->entityDataStandard,uVar10);
-    pBVar8 = *ppBVar7;
+    ppBVar3 = AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
+                        (&frame->entityDataStandard,index_00);
+    pBVar4 = *ppBVar3;
   }
-  return pBVar8;
+  return pBVar4;
 }
 
 
 // 140257DD0  truncate_cast<unsigned_short,int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-ushort __cdecl truncate_cast<unsigned_short,int>(int param_1)
+ushort __cdecl truncate_cast<unsigned_short,int>(int val)
 
 {
-  if ((-1 < param_1) && ((uint)param_1 < 0x10000)) {
-    return (ushort)param_1;
+  if ((-1 < val) && ((uint)val < 0x10000)) {
+    return (ushort)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -709,7 +712,7 @@ void __thiscall BgAntiLag::~BgAntiLag(BgAntiLag *this)
 
 BgAntiLagEntityHistoryExtended * __thiscall
 BgAntiLag::AllocateExtendedData
-          (BgAntiLag *this,BgAntiLagFrameHistory *param_1,BgAntiLagEntityHistory *param_2)
+          (BgAntiLag *this,BgAntiLagFrameHistory *antiLagFrame,BgAntiLagEntityHistory *entFrame)
 
 {
   uint uVar1;
@@ -717,29 +720,30 @@ BgAntiLag::AllocateExtendedData
   BgAntiLagEntityHistoryExtended *pBVar3;
   uint uVar4;
   
-  if (param_2 == (BgAntiLagEntityHistory *)0x0) {
+  if (entFrame == (BgAntiLagEntityHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(entFrame)","%s");
   }
-  if (param_2->extDataHandle != -1) {
+  if (entFrame->extDataHandle != -1) {
     pBVar3 = AntiLagVector<BgAntiLagEntityHistoryExtended,200>::operator[]
-                       (&param_1->entityDataExtended,param_2->extDataHandle);
+                       (&antiLagFrame->entityDataExtended,entFrame->extDataHandle);
     return pBVar3;
   }
-  uVar1 = (param_1->entityDataExtended).m_maxSize;
+  uVar1 = (antiLagFrame->entityDataExtended).m_maxSize;
   uVar4 = 200;
   if (uVar1 != 0) {
     uVar4 = uVar1;
   }
-  if (uVar4 <= (uint)(param_1->entityDataExtended).m_usedSize) {
+  if (uVar4 <= (uint)(antiLagFrame->entityDataExtended).m_usedSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2b3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( m_usedSize ) < (unsigned)( max_size() )",
                        "m_usedSize doesn\'t index max_size()\n\t%i not in [0, %i)");
   }
-  (param_1->entityDataExtended).m_usedSize = (param_1->entityDataExtended).m_usedSize + 1;
-  pBVar3 = (param_1->entityDataExtended).m_data + ((param_1->entityDataExtended).m_usedSize + -1);
+  (antiLagFrame->entityDataExtended).m_usedSize = (antiLagFrame->entityDataExtended).m_usedSize + 1;
+  pBVar3 = (antiLagFrame->entityDataExtended).m_data +
+           ((antiLagFrame->entityDataExtended).m_usedSize + -1);
   *(undefined8 *)&(pBVar3->boneInfo).boneList.m_data[0].origin = 0;
   *(undefined8 *)((longlong)&(pBVar3->boneInfo).boneList.m_data[0].origin + 8) = 0;
   *(undefined8 *)&(pBVar3->boneInfo).boneList.m_data[0].dataValid = 0;
@@ -752,7 +756,7 @@ BgAntiLag::AllocateExtendedData
   *(undefined8 *)((longlong)&(pBVar3->boneInfo).boneList.m_data[2].origin + 8) = 0;
   *(undefined8 *)&(pBVar3->boneInfo).boneList.m_data[2].dataValid = 0;
   (pBVar3->boneInfo).boneList.m_maxSize = 0;
-  param_2->extDataHandle = (param_1->entityDataExtended).m_usedSize + -1;
+  entFrame->extDataHandle = (antiLagFrame->entityDataExtended).m_usedSize + -1;
   return pBVar3;
 }
 
@@ -764,9 +768,9 @@ BgAntiLag::AllocateExtendedData
 
 bool __thiscall
 BgAntiLag::BlendEntity
-          (BgAntiLag *this,BgAntiLagFrameHistory *param_1,BgAntiLagFrameHistory *param_2,
-          BgAntiLagFrameHistory *param_3,float param_4,int param_5,uint param_6,
-          BgAntiLagEntityInfo *param_7)
+          (BgAntiLag *this,BgAntiLagFrameHistory *startFrame,BgAntiLagFrameHistory *endFrame,
+          BgAntiLagFrameHistory *velocityHintFrame,float progress,int entIndex,uint contextFlags,
+          BgAntiLagEntityInfo *outData)
 
 {
   float fVar1;
@@ -777,29 +781,29 @@ BgAntiLag::BlendEntity
   bool bVar5;
   byte bVar6;
   BgAntiLagEntityHistory *pBVar7;
-  BgAntiLagEntityHistory *pBVar8;
+  BgAntiLagEntityHistory *antiLagentity;
   AntiLagVector<BgAntiLagBone,3> *this_01;
+  BgAntiLagBone *pBVar8;
   BgAntiLagBone *pBVar9;
   BgAntiLagBone *pBVar10;
-  BgAntiLagBone *pBVar11;
-  BgAntiLagEntityHistory *pBVar12;
-  longlong lVar13;
-  float *pfVar14;
-  undefined4 *puVar15;
-  uint uVar16;
-  uint uVar17;
-  undefined1 *puVar18;
-  AntiLagVector<BgAntiLagBone,3> *pAVar19;
-  vec3_t *pvVar20;
-  uint uVar21;
+  BgAntiLagEntityHistory *pBVar11;
+  longlong lVar12;
+  float *pfVar13;
+  undefined4 *puVar14;
+  uint index;
+  uint uVar15;
+  undefined1 *puVar16;
+  AntiLagVector<BgAntiLagBone,3> *pAVar17;
+  vec3_t *pvVar18;
+  uint uVar19;
+  float fVar20;
+  float fVar21;
   float fVar22;
-  float fVar23;
-  float fVar24;
-  undefined1 auVar25 [16];
+  undefined1 auVar23 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar26 [64];
-  float fVar27;
-  float fVar28;
+  undefined1 auVar24 [64];
+  float fVar25;
+  float fVar26;
   undefined1 auStackY_218 [32];
   undefined1 local_1d8 [16];
   uint local_1c8;
@@ -832,337 +836,340 @@ BgAntiLag::BlendEntity
   local_100 = 0xfffffffffffffffe;
   local_58 = in_ZMM6._0_16_;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_218;
-  local_1c4 = param_5;
-  local_130 = param_7;
-  local_148 = param_2;
-  local_128 = param_1;
-  local_120 = param_3;
+  local_1c4 = entIndex;
+  local_130 = outData;
+  local_148 = endFrame;
+  local_128 = startFrame;
+  local_120 = velocityHintFrame;
   local_118 = this;
-  if (param_1 == (BgAntiLagFrameHistory *)0x0) {
+  if (startFrame == (BgAntiLagFrameHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x1bf,
                        ASSERT_TYPE_ASSERT,"(startFrame)","%s");
   }
-  if (param_2 == (BgAntiLagFrameHistory *)0x0) {
+  if (endFrame == (BgAntiLagFrameHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x1c0,
                        ASSERT_TYPE_ASSERT,"(endFrame)","%s");
   }
-  if (param_7 == (BgAntiLagEntityInfo *)0x0) {
+  if (outData == (BgAntiLagEntityInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x1c1,
                        ASSERT_TYPE_ASSERT,"(outData)","%s");
   }
-  memset(param_7,0,0x8c);
-  if (0x7ff < (uint)param_5) {
+  memset(outData,0,0x8c);
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x1c6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pBVar7 = GetEntityDataFromIndex(this,param_1,param_5);
+  pBVar7 = GetEntityDataFromIndex(this,startFrame,entIndex);
   local_150 = pBVar7;
-  pBVar8 = GetEntityDataFromIndex(this,param_2,param_5);
-  if ((pBVar7 == (BgAntiLagEntityHistory *)0x0) || (pBVar8 == (BgAntiLagEntityHistory *)0x0)) {
+  antiLagentity = GetEntityDataFromIndex(this,endFrame,entIndex);
+  if ((pBVar7 == (BgAntiLagEntityHistory *)0x0) || (antiLagentity == (BgAntiLagEntityHistory *)0x0))
+  {
     bVar5 = false;
   }
   else {
     this_01 = (AntiLagVector<BgAntiLagBone,3> *)0x0;
     local_160 = (AntiLagVector<BgAntiLagBone,3> *)0x0;
-    local_158 = pBVar8;
-    if ((pBVar7->extDataHandle != -1) && (pBVar8->extDataHandle != -1)) {
+    local_158 = antiLagentity;
+    if ((pBVar7->extDataHandle != -1) && (antiLagentity->extDataHandle != -1)) {
       this_01 = (AntiLagVector<BgAntiLagBone,3> *)
                 AntiLagVector<BgAntiLagEntityHistoryExtended,200>::operator[]
-                          (&param_1->entityDataExtended,pBVar7->extDataHandle);
+                          (&startFrame->entityDataExtended,pBVar7->extDataHandle);
       local_160 = (AntiLagVector<BgAntiLagBone,3> *)
                   AntiLagVector<BgAntiLagEntityHistoryExtended,200>::operator[]
-                            (&local_148->entityDataExtended,pBVar8->extDataHandle);
+                            (&local_148->entityDataExtended,antiLagentity->extDataHandle);
     }
-    pAVar19 = local_160;
-    fVar28 = 0.0;
-    fVar22 = 1.0;
-    pBVar12 = pBVar7;
-    if ((param_4 == 0.0) || (pBVar12 = pBVar8, param_4 == 1.0)) {
-      if ((param_6 & 0xd) != 0) {
-        BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar12,&local_110);
-        BgAntiLagEntity_SetOrigin((BgAntiLagEntity *)param_7,&local_110);
-        pvVar20 = &local_110;
-        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-          *(undefined1 *)pvVar20 = 0;
-          pvVar20 = (vec3_t *)((longlong)pvVar20 + 1);
+    pAVar17 = local_160;
+    fVar26 = 0.0;
+    fVar20 = 1.0;
+    pBVar11 = pBVar7;
+    if ((progress == 0.0) || (pBVar11 = antiLagentity, progress == 1.0)) {
+      if ((contextFlags & 0xd) != 0) {
+        BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar11,&local_110);
+        BgAntiLagEntity_SetOrigin((BgAntiLagEntity *)outData,&local_110);
+        pvVar18 = &local_110;
+        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+          *(undefined1 *)pvVar18 = 0;
+          pvVar18 = (vec3_t *)((longlong)pvVar18 + 1);
         }
       }
-      if ((param_6 & 10) != 0) {
-        *(undefined4 *)&param_7->field_0xc = *(undefined4 *)&pBVar12->field_0xc;
-        *(undefined4 *)&param_7->field_0x10 = *(undefined4 *)&pBVar12->field_0x10;
-        *(undefined4 *)&param_7->field_0x14 = *(undefined4 *)&pBVar12->field_0x14;
+      if ((contextFlags & 10) != 0) {
+        *(undefined4 *)&outData->field_0xc = *(undefined4 *)&pBVar11->field_0xc;
+        *(undefined4 *)&outData->field_0x10 = *(undefined4 *)&pBVar11->field_0x10;
+        *(undefined4 *)&outData->field_0x14 = *(undefined4 *)&pBVar11->field_0x14;
       }
-      *(undefined2 *)&param_7->field_0x1a = *(undefined2 *)&pBVar8->field_0x1a;
-      param_7->field_0x18 = pBVar12->field_0x18;
+      *(undefined2 *)&outData->field_0x1a = *(undefined2 *)&antiLagentity->field_0x1a;
+      outData->field_0x18 = pBVar11->field_0x18;
       if (((this_01 != (AntiLagVector<BgAntiLagBone,3> *)0x0) &&
-          (pAVar19 != (AntiLagVector<BgAntiLagBone,3> *)0x0)) && ((param_6 & 4) != 0)) {
-        if (param_4 != fVar28) {
-          this_01 = pAVar19;
+          (pAVar17 != (AntiLagVector<BgAntiLagBone,3> *)0x0)) && ((contextFlags & 4) != 0)) {
+        if (progress != fVar26) {
+          this_01 = pAVar17;
         }
-        uVar17 = this_01->m_usedSize;
-        uVar21 = 0;
-        if (uVar17 != 0) {
+        uVar15 = this_01->m_usedSize;
+        uVar19 = 0;
+        if (uVar15 != 0) {
           do {
-            pBVar9 = AntiLagVector<BgAntiLagBone,3>::operator[](this_01,uVar21);
-            AntiLagVector<BgAntiLagBone,3>::push_back(&(param_7->boneInfo).boneList,pBVar9);
-            uVar21 = uVar21 + 1;
-          } while (uVar21 < uVar17);
+            pBVar8 = AntiLagVector<BgAntiLagBone,3>::operator[](this_01,uVar19);
+            AntiLagVector<BgAntiLagBone,3>::push_back(&(outData->boneInfo).boneList,pBVar8);
+            uVar19 = uVar19 + 1;
+          } while (uVar19 < uVar15);
         }
       }
-      uVar17 = 0;
-      puVar15 = (undefined4 *)&param_7->field_0x1c;
+      uVar15 = 0;
+      puVar14 = (undefined4 *)&outData->field_0x1c;
       do {
-        *puVar15 = *(undefined4 *)(((longlong)pBVar12 - (longlong)param_7) + (longlong)puVar15);
-        puVar15[2] = *(undefined4 *)
-                      (((longlong)pBVar12 - (longlong)param_7) + 8 + (longlong)puVar15);
-        if (1 < (int)uVar17) {
+        *puVar14 = *(undefined4 *)(((longlong)pBVar11 - (longlong)outData) + (longlong)puVar14);
+        puVar14[2] = *(undefined4 *)
+                      (((longlong)pBVar11 - (longlong)outData) + 8 + (longlong)puVar14);
+        if (1 < (int)uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2c6,
                              ASSERT_TYPE_ASSERT,"(stateIndex < 2)","%s");
         }
-        bVar6 = pBVar12->field_0x18;
-        if (uVar17 == 0) {
+        bVar6 = pBVar11->field_0x18;
+        if (uVar15 == 0) {
           bVar6 = bVar6 >> 5;
         }
         else {
           bVar6 = bVar6 >> 6;
         }
         if ((bVar6 & 1) != 0) {
-          BgAntiLagEntity_SetDoorOwner((BgAntiLagEntity *)param_7,uVar17);
+          BgAntiLagEntity_SetDoorOwner((BgAntiLagEntity *)outData,uVar15);
         }
-        uVar17 = uVar17 + 1;
-        puVar15 = puVar15 + 1;
+        uVar15 = uVar15 + 1;
+        puVar14 = puVar14 + 1;
         pBVar7 = local_150;
-        pBVar8 = local_158;
-      } while (uVar17 < 2);
+        antiLagentity = local_158;
+      } while (uVar15 < 2);
     }
     else {
-      if ((param_6 & 0xd) != 0) {
+      if ((contextFlags & 0xd) != 0) {
         BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar7,&local_1b0);
-        BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar8,&local_1c0);
-        local_1d8._4_4_ = (local_1c0.v[1] - local_1b0.v[1]) * param_4 + local_1b0.v[1];
-        local_1d8._0_4_ = (local_1c0.v[0] - local_1b0.v[0]) * param_4 + local_1b0.v[0];
-        local_1d8._8_4_ = (local_1c0.v[2] - local_1b0.v[2]) * param_4 + local_1b0.v[2];
-        BgAntiLagEntity_SetOrigin((BgAntiLagEntity *)param_7,(vec3_t *)local_1d8);
-        puVar18 = local_1d8;
-        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-          *puVar18 = 0;
-          puVar18 = puVar18 + 1;
+        BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)antiLagentity,&local_1c0);
+        local_1d8._4_4_ = (local_1c0.v[1] - local_1b0.v[1]) * progress + local_1b0.v[1];
+        local_1d8._0_4_ = (local_1c0.v[0] - local_1b0.v[0]) * progress + local_1b0.v[0];
+        local_1d8._8_4_ = (local_1c0.v[2] - local_1b0.v[2]) * progress + local_1b0.v[2];
+        BgAntiLagEntity_SetOrigin((BgAntiLagEntity *)outData,(vec3_t *)local_1d8);
+        puVar16 = local_1d8;
+        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+          *puVar16 = 0;
+          puVar16 = puVar16 + 1;
         }
-        pvVar20 = &local_1c0;
-        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-          *(undefined1 *)pvVar20 = 0;
-          pvVar20 = (vec3_t *)((longlong)&(pvVar20->_s_1).x + 1);
+        pvVar18 = &local_1c0;
+        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+          *(undefined1 *)pvVar18 = 0;
+          pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
         }
-        pvVar20 = &local_1b0;
-        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-          *(undefined1 *)pvVar20 = 0;
-          pvVar20 = (vec3_t *)((longlong)&(pvVar20->_s_1).x + 1);
+        pvVar18 = &local_1b0;
+        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+          *(undefined1 *)pvVar18 = 0;
+          pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
         }
       }
-      fVar23 = 0.0027777778;
-      fVar24 = 0.5;
-      fVar27 = 360.0;
-      if ((param_6 & 10) != 0) {
-        puVar18 = &pBVar7->field_0xc;
-        if ((fVar28 == *(float *)&pBVar7->field_0x14) && (fVar28 == *(float *)&pBVar8->field_0x14))
-        {
-          fVar1 = (*(float *)&pBVar8->field_0xc - *(float *)puVar18) * 0.0027777778;
-          auVar25._0_12_ = ZEXT812(0);
-          auVar25._12_4_ = 0;
-          auVar2 = vroundss_avx(auVar25,ZEXT416((uint)(fVar1 + 0.5)),1);
-          *(float *)&param_7->field_0xc =
-               (fVar1 - auVar2._0_4_) * 360.0 * param_4 + *(float *)puVar18;
-          fVar1 = (*(float *)&pBVar8->field_0x10 - *(float *)&pBVar7->field_0x10) * 0.0027777778;
-          auVar2 = vroundss_avx(auVar25,ZEXT416((uint)(fVar1 + 0.5)),1);
-          *(float *)&param_7->field_0x10 =
-               (fVar1 - auVar2._0_4_) * 360.0 * param_4 + *(float *)&pBVar7->field_0x10;
-          fVar1 = (*(float *)&pBVar8->field_0x14 - *(float *)&pBVar7->field_0x14) * 0.0027777778;
-          auVar2 = vroundss_avx(auVar25,ZEXT416((uint)(fVar1 + 0.5)),1);
-          *(float *)&param_7->field_0x14 =
-               (fVar1 - auVar2._0_4_) * 360.0 * param_4 + *(float *)&pBVar7->field_0x14;
+      fVar21 = 0.0027777778;
+      fVar22 = 0.5;
+      fVar25 = 360.0;
+      if ((contextFlags & 10) != 0) {
+        puVar16 = &pBVar7->field_0xc;
+        if ((fVar26 == *(float *)&pBVar7->field_0x14) &&
+           (fVar26 == *(float *)&antiLagentity->field_0x14)) {
+          fVar1 = (*(float *)&antiLagentity->field_0xc - *(float *)puVar16) * 0.0027777778;
+          auVar23._0_12_ = ZEXT812(0);
+          auVar23._12_4_ = 0;
+          auVar2 = vroundss_avx(auVar23,ZEXT416((uint)(fVar1 + 0.5)),1);
+          *(float *)&outData->field_0xc =
+               (fVar1 - auVar2._0_4_) * 360.0 * progress + *(float *)puVar16;
+          fVar1 = (*(float *)&antiLagentity->field_0x10 - *(float *)&pBVar7->field_0x10) *
+                  0.0027777778;
+          auVar2 = vroundss_avx(auVar23,ZEXT416((uint)(fVar1 + 0.5)),1);
+          *(float *)&outData->field_0x10 =
+               (fVar1 - auVar2._0_4_) * 360.0 * progress + *(float *)&pBVar7->field_0x10;
+          fVar1 = (*(float *)&antiLagentity->field_0x14 - *(float *)&pBVar7->field_0x14) *
+                  0.0027777778;
+          auVar2 = vroundss_avx(auVar23,ZEXT416((uint)(fVar1 + 0.5)),1);
+          *(float *)&outData->field_0x14 =
+               (fVar1 - auVar2._0_4_) * 360.0 * progress + *(float *)&pBVar7->field_0x14;
         }
         else {
-          AnglesToQuat((vec3_t *)puVar18,&local_e8);
-          AnglesToQuat((vec3_t *)&pBVar8->field_0xc,&local_f8);
-          QuatSlerp(&local_e8,&local_f8,param_4,&local_d8);
-          UnitQuatToAngles(&local_d8,(vec3_t *)&param_7->field_0xc);
+          AnglesToQuat((vec3_t *)puVar16,&local_e8);
+          AnglesToQuat((vec3_t *)&antiLagentity->field_0xc,&local_f8);
+          QuatSlerp(&local_e8,&local_f8,progress,&local_d8);
+          UnitQuatToAngles(&local_d8,(vec3_t *)&outData->field_0xc);
         }
       }
       this_00 = local_160;
-      *(undefined2 *)&param_7->field_0x1a = *(undefined2 *)&pBVar8->field_0x1a;
-      param_7->field_0x18 = pBVar8->field_0x18;
+      *(undefined2 *)&outData->field_0x1a = *(undefined2 *)&antiLagentity->field_0x1a;
+      outData->field_0x18 = antiLagentity->field_0x18;
       if (((this_01 != (AntiLagVector<BgAntiLagBone,3> *)0x0) &&
-          (pAVar19 != (AntiLagVector<BgAntiLagBone,3> *)0x0)) && ((param_6 & 4) != 0)) {
-        local_1c8 = pAVar19->m_usedSize;
-        uVar17 = this_01->m_usedSize;
-        uVar21 = 0;
+          (pAVar17 != (AntiLagVector<BgAntiLagBone,3> *)0x0)) && ((contextFlags & 4) != 0)) {
+        local_1c8 = pAVar17->m_usedSize;
+        uVar15 = this_01->m_usedSize;
+        uVar19 = 0;
         if (local_1c8 != 0) {
-          pAVar19 = &(param_7->boneInfo).boneList;
-          local_1d8._0_8_ = pAVar19;
+          pAVar17 = &(outData->boneInfo).boneList;
+          local_1d8._0_8_ = pAVar17;
           do {
-            pBVar9 = AntiLagVector<BgAntiLagBone,3>::operator[](this_00,uVar21);
-            pBVar9 = AntiLagVector<BgAntiLagBone,3>::push_back(pAVar19,pBVar9);
+            pBVar8 = AntiLagVector<BgAntiLagBone,3>::operator[](this_00,uVar19);
+            pBVar8 = AntiLagVector<BgAntiLagBone,3>::push_back(pAVar17,pBVar8);
             if (this_00 != this_01) {
-              pBVar10 = AntiLagVector<BgAntiLagBone,3>::operator[](this_00,uVar21);
-              if ((uVar21 < uVar17) &&
-                 (pBVar11 = AntiLagVector<BgAntiLagBone,3>::operator[](this_01,uVar21),
-                 pBVar11->boneId == pBVar10->boneId)) {
-                pBVar11 = AntiLagVector<BgAntiLagBone,3>::operator[](this_01,uVar21);
-                if ((pBVar11->dataValid != false) && (pBVar10->dataValid != false)) {
-                  (pBVar9->origin).v[0] =
-                       ((pBVar10->origin).v[0] - (pBVar11->origin).v[0]) * param_4 +
-                       (pBVar11->origin).v[0];
-                  (pBVar9->origin).v[1] =
-                       ((pBVar10->origin).v[1] - (pBVar11->origin).v[1]) * param_4 +
-                       (pBVar11->origin).v[1];
-                  (pBVar9->origin).v[2] =
-                       ((pBVar10->origin).v[2] - (pBVar11->origin).v[2]) * param_4 +
-                       (pBVar11->origin).v[2];
+              pBVar9 = AntiLagVector<BgAntiLagBone,3>::operator[](this_00,uVar19);
+              if ((uVar19 < uVar15) &&
+                 (pBVar10 = AntiLagVector<BgAntiLagBone,3>::operator[](this_01,uVar19),
+                 pBVar10->boneId == pBVar9->boneId)) {
+                pBVar10 = AntiLagVector<BgAntiLagBone,3>::operator[](this_01,uVar19);
+                if ((pBVar10->dataValid != false) && (pBVar9->dataValid != false)) {
+                  (pBVar8->origin).v[0] =
+                       ((pBVar9->origin).v[0] - (pBVar10->origin).v[0]) * progress +
+                       (pBVar10->origin).v[0];
+                  (pBVar8->origin).v[1] =
+                       ((pBVar9->origin).v[1] - (pBVar10->origin).v[1]) * progress +
+                       (pBVar10->origin).v[1];
+                  (pBVar8->origin).v[2] =
+                       ((pBVar9->origin).v[2] - (pBVar10->origin).v[2]) * progress +
+                       (pBVar10->origin).v[2];
                 }
               }
               else {
-                uVar16 = 0;
-                pAVar19 = (AntiLagVector<BgAntiLagBone,3> *)local_1d8._0_8_;
-                if (uVar17 != 0) {
+                index = 0;
+                pAVar17 = (AntiLagVector<BgAntiLagBone,3> *)local_1d8._0_8_;
+                if (uVar15 != 0) {
                   do {
-                    pBVar11 = AntiLagVector<BgAntiLagBone,3>::operator[](this_01,uVar16);
-                    pAVar19 = (AntiLagVector<BgAntiLagBone,3> *)local_1d8._0_8_;
-                    if (pBVar11->boneId == pBVar10->boneId) {
-                      if ((pBVar11->dataValid != false) && (pBVar10->dataValid != false)) {
-                        (pBVar9->origin).v[0] =
-                             ((pBVar10->origin).v[0] - (pBVar11->origin).v[0]) * param_4 +
-                             (pBVar11->origin).v[0];
-                        (pBVar9->origin).v[1] =
-                             ((pBVar10->origin).v[1] - (pBVar11->origin).v[1]) * param_4 +
-                             (pBVar11->origin).v[1];
-                        (pBVar9->origin).v[2] =
-                             ((pBVar10->origin).v[2] - (pBVar11->origin).v[2]) * param_4 +
-                             (pBVar11->origin).v[2];
+                    pBVar10 = AntiLagVector<BgAntiLagBone,3>::operator[](this_01,index);
+                    pAVar17 = (AntiLagVector<BgAntiLagBone,3> *)local_1d8._0_8_;
+                    if (pBVar10->boneId == pBVar9->boneId) {
+                      if ((pBVar10->dataValid != false) && (pBVar9->dataValid != false)) {
+                        (pBVar8->origin).v[0] =
+                             ((pBVar9->origin).v[0] - (pBVar10->origin).v[0]) * progress +
+                             (pBVar10->origin).v[0];
+                        (pBVar8->origin).v[1] =
+                             ((pBVar9->origin).v[1] - (pBVar10->origin).v[1]) * progress +
+                             (pBVar10->origin).v[1];
+                        (pBVar8->origin).v[2] =
+                             ((pBVar9->origin).v[2] - (pBVar10->origin).v[2]) * progress +
+                             (pBVar10->origin).v[2];
                       }
                       break;
                     }
-                    uVar16 = uVar16 + 1;
-                  } while (uVar16 < uVar17);
+                    index = index + 1;
+                  } while (index < uVar15);
                 }
               }
             }
-            uVar21 = uVar21 + 1;
-            param_7 = local_130;
-            pBVar8 = local_158;
-          } while (uVar21 < local_1c8);
+            uVar19 = uVar19 + 1;
+            outData = local_130;
+            antiLagentity = local_158;
+          } while (uVar19 < local_1c8);
         }
       }
       pBVar7 = local_150;
-      uVar17 = 0;
-      auVar26 = ZEXT1264(ZEXT812(0));
-      pfVar14 = (float *)&pBVar8->field_0x1c;
-      lVar13 = (longlong)local_150 - (longlong)pBVar8;
+      uVar15 = 0;
+      auVar24 = ZEXT1264(ZEXT812(0));
+      pfVar13 = (float *)&antiLagentity->field_0x1c;
+      lVar12 = (longlong)local_150 - (longlong)antiLagentity;
       do {
-        fVar1 = (*pfVar14 - *(float *)(lVar13 + (longlong)pfVar14)) * fVar23;
-        auVar2 = vroundss_avx(auVar26._0_16_,ZEXT416((uint)(fVar1 + fVar24)),1);
-        fVar1 = (fVar1 - auVar2._0_4_) * fVar22 * param_4 +
-                fVar23 * *(float *)(lVar13 + (longlong)pfVar14);
-        auVar2 = vroundss_avx(auVar26._0_16_,ZEXT416((uint)(fVar1 + fVar24)),1);
-        *(float *)(((longlong)param_7 - (longlong)pBVar8) + (longlong)pfVar14) =
-             (fVar1 - auVar2._0_4_) * fVar27;
-        *(undefined4 *)(((longlong)param_7 - (longlong)pBVar8) + 8 + (longlong)pfVar14) =
-             *(undefined4 *)(lVar13 + 8 + (longlong)pfVar14);
-        bVar5 = BgAntiLagEntity_GetDoorOwner((BgAntiLagEntity *)pBVar7,uVar17);
+        fVar1 = (*pfVar13 - *(float *)(lVar12 + (longlong)pfVar13)) * fVar21;
+        auVar2 = vroundss_avx(auVar24._0_16_,ZEXT416((uint)(fVar1 + fVar22)),1);
+        fVar1 = (fVar1 - auVar2._0_4_) * fVar20 * progress +
+                fVar21 * *(float *)(lVar12 + (longlong)pfVar13);
+        auVar2 = vroundss_avx(auVar24._0_16_,ZEXT416((uint)(fVar1 + fVar22)),1);
+        *(float *)(((longlong)outData - (longlong)antiLagentity) + (longlong)pfVar13) =
+             (fVar1 - auVar2._0_4_) * fVar25;
+        *(undefined4 *)(((longlong)outData - (longlong)antiLagentity) + 8 + (longlong)pfVar13) =
+             *(undefined4 *)(lVar12 + 8 + (longlong)pfVar13);
+        bVar5 = BgAntiLagEntity_GetDoorOwner((BgAntiLagEntity *)pBVar7,uVar15);
         if (bVar5) {
-          BgAntiLagEntity_SetDoorOwner((BgAntiLagEntity *)param_7,uVar17);
+          BgAntiLagEntity_SetDoorOwner((BgAntiLagEntity *)outData,uVar15);
         }
-        uVar17 = uVar17 + 1;
-        pfVar14 = pfVar14 + 1;
-      } while (uVar17 < 2);
+        uVar15 = uVar15 + 1;
+        pfVar13 = pfVar13 + 1;
+      } while (uVar15 < 2);
     }
     pBVar3 = local_128;
-    if ((param_6 & 8) != 0) {
-      fVar24 = 0.001;
-      fVar23 = (float)(local_148->time - local_128->time) * 0.001;
-      if (fVar23 <= fVar28) {
-        *(undefined8 *)&param_7->velocity = 0;
-        *(undefined8 *)((longlong)&param_7->velocity + 8) = 0;
-        *(undefined8 *)((longlong)&param_7->angVelocity + 4) = 0;
+    if ((contextFlags & 8) != 0) {
+      fVar22 = 0.001;
+      fVar21 = (float)(local_148->time - local_128->time) * 0.001;
+      if (fVar21 <= fVar26) {
+        *(undefined8 *)&outData->velocity = 0;
+        *(undefined8 *)((longlong)&outData->velocity + 8) = 0;
+        *(undefined8 *)((longlong)&outData->angVelocity + 4) = 0;
       }
       else {
         BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar7,&local_190);
-        BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar8,&local_1a0);
-        fVar23 = fVar22 / fVar23;
-        (param_7->velocity).v[0] = (local_1a0.v[0] - local_190.v[0]) * fVar23;
-        (param_7->velocity).v[1] = (local_1a0.v[1] - local_190.v[1]) * fVar23;
-        (param_7->velocity).v[2] = (local_1a0.v[2] - local_190.v[2]) * fVar23;
-        local_140 = *(float *)&pBVar8->field_0xc - *(float *)&pBVar7->field_0xc;
-        local_13c = *(float *)&pBVar8->field_0x10 - *(float *)&pBVar7->field_0x10;
-        local_138 = *(float *)&pBVar8->field_0x14 - *(float *)&pBVar7->field_0x14;
-        (param_7->angVelocity).v[0] = local_140 * fVar23;
-        (param_7->angVelocity).v[1] = local_13c * fVar23;
-        (param_7->angVelocity).v[2] = local_138 * fVar23;
-        pvVar20 = &local_1a0;
-        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-          *(undefined1 *)pvVar20 = 0;
-          pvVar20 = (vec3_t *)((longlong)&(pvVar20->_s_1).x + 1);
+        BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)antiLagentity,&local_1a0);
+        fVar21 = fVar20 / fVar21;
+        (outData->velocity).v[0] = (local_1a0.v[0] - local_190.v[0]) * fVar21;
+        (outData->velocity).v[1] = (local_1a0.v[1] - local_190.v[1]) * fVar21;
+        (outData->velocity).v[2] = (local_1a0.v[2] - local_190.v[2]) * fVar21;
+        local_140 = *(float *)&antiLagentity->field_0xc - *(float *)&pBVar7->field_0xc;
+        local_13c = *(float *)&antiLagentity->field_0x10 - *(float *)&pBVar7->field_0x10;
+        local_138 = *(float *)&antiLagentity->field_0x14 - *(float *)&pBVar7->field_0x14;
+        (outData->angVelocity).v[0] = local_140 * fVar21;
+        (outData->angVelocity).v[1] = local_13c * fVar21;
+        (outData->angVelocity).v[2] = local_138 * fVar21;
+        pvVar18 = &local_1a0;
+        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+          *(undefined1 *)pvVar18 = 0;
+          pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
         }
-        pvVar20 = &local_190;
-        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-          *(undefined1 *)pvVar20 = 0;
-          pvVar20 = (vec3_t *)((longlong)&(pvVar20->_s_1).x + 1);
+        pvVar18 = &local_190;
+        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+          *(undefined1 *)pvVar18 = 0;
+          pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
         }
       }
       pBVar4 = local_120;
       if (((local_120 != (BgAntiLagFrameHistory *)0x0) &&
-          (pBVar12 = GetEntityDataFromIndex(local_118,local_120,local_1c4),
-          pBVar12 != (BgAntiLagEntityHistory *)0x0)) &&
-         (fVar24 = (float)(pBVar3->time - pBVar4->time) * fVar24, fVar28 < fVar24)) {
+          (pBVar11 = GetEntityDataFromIndex(local_118,local_120,local_1c4),
+          pBVar11 != (BgAntiLagEntityHistory *)0x0)) &&
+         (fVar22 = (float)(pBVar3->time - pBVar4->time) * fVar22, fVar26 < fVar22)) {
         BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar7,&local_170);
-        BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar12,&local_180);
-        fVar22 = fVar22 / fVar24;
-        fVar28 = (local_170.v[0] - local_180.v[0]) * fVar22;
-        fVar23 = (local_170.v[1] - local_180.v[1]) * fVar22;
-        fVar24 = (local_170.v[2] - local_180.v[2]) * fVar22;
-        if (pBVar7 == pBVar8) {
-          (param_7->velocity).v[0] = fVar28;
-          (param_7->velocity).v[1] = fVar23;
-          (param_7->velocity).v[2] = fVar24;
+        BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar11,&local_180);
+        fVar20 = fVar20 / fVar22;
+        fVar26 = (local_170.v[0] - local_180.v[0]) * fVar20;
+        fVar21 = (local_170.v[1] - local_180.v[1]) * fVar20;
+        fVar22 = (local_170.v[2] - local_180.v[2]) * fVar20;
+        if (pBVar7 == antiLagentity) {
+          (outData->velocity).v[0] = fVar26;
+          (outData->velocity).v[1] = fVar21;
+          (outData->velocity).v[2] = fVar22;
         }
         else {
-          (param_7->velocity).v[0] = ((param_7->velocity).v[0] - fVar28) * param_4 + fVar28;
-          (param_7->velocity).v[1] = ((param_7->velocity).v[1] - fVar23) * param_4 + fVar23;
-          (param_7->velocity).v[2] = ((param_7->velocity).v[2] - fVar24) * param_4 + fVar24;
+          (outData->velocity).v[0] = ((outData->velocity).v[0] - fVar26) * progress + fVar26;
+          (outData->velocity).v[1] = ((outData->velocity).v[1] - fVar21) * progress + fVar21;
+          (outData->velocity).v[2] = ((outData->velocity).v[2] - fVar22) * progress + fVar22;
         }
-        fVar28 = (*(float *)&pBVar7->field_0xc - *(float *)&pBVar12->field_0xc) * fVar22;
-        fVar23 = (*(float *)&pBVar7->field_0x10 - *(float *)&pBVar12->field_0x10) * fVar22;
-        fVar22 = (*(float *)&pBVar7->field_0x14 - *(float *)&pBVar12->field_0x14) * fVar22;
-        if (pBVar7 == pBVar8) {
-          (param_7->angVelocity).v[0] = fVar28;
-          (param_7->angVelocity).v[1] = fVar23;
-          (param_7->angVelocity).v[2] = fVar22;
+        fVar26 = (*(float *)&pBVar7->field_0xc - *(float *)&pBVar11->field_0xc) * fVar20;
+        fVar21 = (*(float *)&pBVar7->field_0x10 - *(float *)&pBVar11->field_0x10) * fVar20;
+        fVar20 = (*(float *)&pBVar7->field_0x14 - *(float *)&pBVar11->field_0x14) * fVar20;
+        if (pBVar7 == antiLagentity) {
+          (outData->angVelocity).v[0] = fVar26;
+          (outData->angVelocity).v[1] = fVar21;
+          (outData->angVelocity).v[2] = fVar20;
         }
         else {
-          (param_7->angVelocity).v[0] = ((param_7->angVelocity).v[0] - fVar28) * param_4 + fVar28;
-          (param_7->angVelocity).v[1] = ((param_7->angVelocity).v[1] - fVar23) * param_4 + fVar23;
-          (param_7->angVelocity).v[2] = ((param_7->angVelocity).v[2] - fVar22) * param_4 + fVar22;
+          (outData->angVelocity).v[0] = ((outData->angVelocity).v[0] - fVar26) * progress + fVar26;
+          (outData->angVelocity).v[1] = ((outData->angVelocity).v[1] - fVar21) * progress + fVar21;
+          (outData->angVelocity).v[2] = ((outData->angVelocity).v[2] - fVar20) * progress + fVar20;
         }
-        pvVar20 = &local_180;
-        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-          *(undefined1 *)pvVar20 = 0;
-          pvVar20 = (vec3_t *)((longlong)&(pvVar20->_s_1).x + 1);
+        pvVar18 = &local_180;
+        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+          *(undefined1 *)pvVar18 = 0;
+          pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
         }
-        pvVar20 = &local_170;
-        for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-          *(undefined1 *)pvVar20 = 0;
-          pvVar20 = (vec3_t *)((longlong)&(pvVar20->_s_1).x + 1);
+        pvVar18 = &local_170;
+        for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+          *(undefined1 *)pvVar18 = 0;
+          pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
         }
       }
-      pfVar14 = &local_140;
-      for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-        *(undefined1 *)pfVar14 = 0;
-        pfVar14 = (float *)((longlong)pfVar14 + 1);
+      pfVar13 = &local_140;
+      for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+        *(undefined1 *)pfVar13 = 0;
+        pfVar13 = (float *)((longlong)pfVar13 + 1);
       }
     }
     bVar5 = true;
@@ -1175,8 +1182,8 @@ BgAntiLag::BlendEntity
 
 void __thiscall
 BgAntiLag::AntiLagSceneHandlePoseRewind
-          (BgAntiLag *this,BgAntiLagFrameHistory *param_1,BgAntiLagFrameHistory *param_2,
-          float param_3,bool param_4)
+          (BgAntiLag *this,BgAntiLagFrameHistory *startFrame,BgAntiLagFrameHistory *endFrame,
+          float progress,bool doRewind)
 
 {
   return;
@@ -1200,7 +1207,7 @@ void __thiscall BgAntiLag::AntiLagRestoreSceneHandlePoseRewind(BgAntiLag *this)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __thiscall
-BgAntiLag::OnBroadphaseCollection(BgAntiLag *this,int param_1,playerState_s *param_2)
+BgAntiLag::OnBroadphaseCollection(BgAntiLag *this,int entIndex,playerState_s *playerPs)
 
 {
   return;
@@ -1210,30 +1217,30 @@ BgAntiLag::OnBroadphaseCollection(BgAntiLag *this,int param_1,playerState_s *par
 // 14025C320  GetEntityDataFromIndex  (bgame/bg_antilag.h:643)
 
 BgAntiLagEntityHistory * __thiscall
-BgAntiLag::GetEntityDataFromIndex(BgAntiLag *this,BgAntiLagFrameHistory *param_1,int param_2)
+BgAntiLag::GetEntityDataFromIndex(BgAntiLag *this,BgAntiLagFrameHistory *frame,int entIndex)
 
 {
   BgAntiLagEntityHistory **ppBVar1;
-  int iVar2;
+  int index;
   
-  if (param_1 == (BgAntiLagFrameHistory *)0x0) {
+  if (frame == (BgAntiLagFrameHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x26d,
                        ASSERT_TYPE_ASSERT,"(frame)","%s");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x26e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  iVar2 = (int)param_1->entityData[param_2];
-  if (iVar2 != -1) {
+  index = (int)frame->entityData[entIndex];
+  if (index != -1) {
     ppBVar1 = AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
-                        (&param_1->entityDataStandard,iVar2);
+                        (&frame->entityDataStandard,index);
     if ((*ppBVar1)->entType != -1) {
       ppBVar1 = AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
-                          (&param_1->entityDataStandard,iVar2);
+                          (&frame->entityDataStandard,index);
       return *ppBVar1;
     }
   }
@@ -1244,32 +1251,32 @@ BgAntiLag::GetEntityDataFromIndex(BgAntiLag *this,BgAntiLagFrameHistory *param_1
 // 140257EE0  operator[]  (bgame/bg_antilag.h:674)
 
 uint * __thiscall
-AntiLagVector<unsigned_int,2048>::operator[](AntiLagVector<unsigned_int,2048> *this,int param_1)
+AntiLagVector<unsigned_int,2048>::operator[](AntiLagVector<unsigned_int,2048> *this,int index)
 
 {
-  if ((uint)this->m_usedSize <= (uint)param_1) {
+  if ((uint)this->m_usedSize <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2a3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                        "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
   }
-  return this->m_data + param_1;
+  return this->m_data + index;
 }
 
 
 // 140257F60  operator[]  (bgame/bg_antilag.h:674)
 
 uint * __thiscall
-AntiLagVector<unsigned_int,248>::operator[](AntiLagVector<unsigned_int,248> *this,int param_1)
+AntiLagVector<unsigned_int,248>::operator[](AntiLagVector<unsigned_int,248> *this,int index)
 
 {
-  if ((uint)this->m_usedSize <= (uint)param_1) {
+  if ((uint)this->m_usedSize <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2a3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                        "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
   }
-  return this->m_data + param_1;
+  return this->m_data + index;
 }
 
 
@@ -1277,16 +1284,16 @@ AntiLagVector<unsigned_int,248>::operator[](AntiLagVector<unsigned_int,248> *thi
 
 BgAntiLagEntityHistory ** __thiscall
 AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
-          (AntiLagVector<BgAntiLagEntityHistory_*,600> *this,int param_1)
+          (AntiLagVector<BgAntiLagEntityHistory_*,600> *this,int index)
 
 {
-  if ((uint)this->m_usedSize <= (uint)param_1) {
+  if ((uint)this->m_usedSize <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2a3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                        "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
   }
-  return this->m_data + param_1;
+  return this->m_data + index;
 }
 
 
@@ -1294,16 +1301,16 @@ AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
 
 BgAntiLagEntityHistoryExtended * __thiscall
 AntiLagVector<BgAntiLagEntityHistoryExtended,200>::operator[]
-          (AntiLagVector<BgAntiLagEntityHistoryExtended,200> *this,int param_1)
+          (AntiLagVector<BgAntiLagEntityHistoryExtended,200> *this,int index)
 
 {
-  if ((uint)this->m_usedSize <= (uint)param_1) {
+  if ((uint)this->m_usedSize <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2a3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                        "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
   }
-  return this->m_data + param_1;
+  return this->m_data + index;
 }
 
 
@@ -1311,32 +1318,32 @@ AntiLagVector<BgAntiLagEntityHistoryExtended,200>::operator[]
 
 BgAntiLagEntityHistory ** __thiscall
 AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
-          (AntiLagVector<BgAntiLagEntityHistory_*,600> *this,int param_1)
+          (AntiLagVector<BgAntiLagEntityHistory_*,600> *this,int index)
 
 {
-  if ((uint)this->m_usedSize <= (uint)param_1) {
+  if ((uint)this->m_usedSize <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2ab,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                        "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
   }
-  return this->m_data + param_1;
+  return this->m_data + index;
 }
 
 
 // 1402580E0  operator[]  (bgame/bg_antilag.h:682)
 
 BgAntiLagBone * __thiscall
-AntiLagVector<BgAntiLagBone,3>::operator[](AntiLagVector<BgAntiLagBone,3> *this,int param_1)
+AntiLagVector<BgAntiLagBone,3>::operator[](AntiLagVector<BgAntiLagBone,3> *this,int index)
 
 {
-  if ((uint)this->m_usedSize <= (uint)param_1) {
+  if ((uint)this->m_usedSize <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2ab,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                        "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
   }
-  return this->m_data + param_1;
+  return this->m_data + index;
 }
 
 
@@ -1344,16 +1351,16 @@ AntiLagVector<BgAntiLagBone,3>::operator[](AntiLagVector<BgAntiLagBone,3> *this,
 
 BgAntiLagEntityHistoryExtended * __thiscall
 AntiLagVector<BgAntiLagEntityHistoryExtended,200>::operator[]
-          (AntiLagVector<BgAntiLagEntityHistoryExtended,200> *this,int param_1)
+          (AntiLagVector<BgAntiLagEntityHistoryExtended,200> *this,int index)
 
 {
-  if ((uint)this->m_usedSize <= (uint)param_1) {
+  if ((uint)this->m_usedSize <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2ab,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                        "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
   }
-  return this->m_data + param_1;
+  return this->m_data + index;
 }
 
 
@@ -1430,7 +1437,7 @@ AntiLagVector<BgAntiLagRewindEntity,2048>::push_back
 
 // 1402588D0  AllocNewRewindEnt  (bgame/bg_antilag.cpp:699)
 
-BgAntiLagRewindEntity * __thiscall BgAntiLag::AllocNewRewindEnt(BgAntiLag *this,int param_1)
+BgAntiLagRewindEntity * __thiscall BgAntiLag::AllocNewRewindEnt(BgAntiLag *this,int entIndex)
 
 {
   uint uVar1;
@@ -1452,13 +1459,13 @@ BgAntiLagRewindEntity * __thiscall BgAntiLag::AllocNewRewindEnt(BgAntiLag *this,
   }
   (pBVar2->entityBackup).m_usedSize = (pBVar2->entityBackup).m_usedSize + 1;
   pBVar4 = (pBVar2->entityBackup).m_data + ((pBVar2->entityBackup).m_usedSize + -1);
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x2be,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pBVar4->entIndex = param_1;
+  pBVar4->entIndex = entIndex;
   return pBVar4;
 }
 
@@ -1466,8 +1473,7 @@ BgAntiLagRewindEntity * __thiscall BgAntiLag::AllocNewRewindEnt(BgAntiLag *this,
 // 14025F790  push_back  (bgame/bg_antilag.h:699)
 
 BgAntiLagBone * __thiscall
-AntiLagVector<BgAntiLagBone,3>::push_back
-          (AntiLagVector<BgAntiLagBone,3> *this,BgAntiLagBone *param_1)
+AntiLagVector<BgAntiLagBone,3>::push_back(AntiLagVector<BgAntiLagBone,3> *this,BgAntiLagBone *item)
 
 {
   BgAntiLagBone *pBVar1;
@@ -1496,12 +1502,12 @@ AntiLagVector<BgAntiLagBone,3>::push_back
                        "m_usedSize doesn\'t index max_size()\n\t%i not in [0, %i)");
   }
   this->m_usedSize = this->m_usedSize + 1;
-  uVar3 = *(undefined8 *)((longlong)&param_1->origin + 8);
+  uVar3 = *(undefined8 *)((longlong)&item->origin + 8);
   pBVar1 = this->m_data + (this->m_usedSize + -1);
-  *(undefined8 *)&pBVar1->origin = *(undefined8 *)&param_1->origin;
+  *(undefined8 *)&pBVar1->origin = *(undefined8 *)&item->origin;
   *(undefined8 *)((longlong)&pBVar1->origin + 8) = uVar3;
-  uVar4 = *(undefined3 *)&param_1->field_0x11;
-  pBVar1->dataValid = param_1->dataValid;
+  uVar4 = *(undefined3 *)&item->field_0x11;
+  pBVar1->dataValid = item->dataValid;
   *(undefined3 *)&pBVar1->field_0x11 = uVar4;
   return pBVar1;
 }
@@ -1509,23 +1515,23 @@ AntiLagVector<BgAntiLagBone,3>::push_back
 
 // 1402599E0  BgAntiLagEntity_GetDoorOwner  (bgame/bg_antilag.h:708)
 
-bool __cdecl BgAntiLagEntity_GetDoorOwner(BgAntiLagEntity *param_1,int param_2)
+bool __cdecl BgAntiLagEntity_GetDoorOwner(BgAntiLagEntity *antilagEntity,int stateIndex)
 
 {
-  if (param_1 == (BgAntiLagEntity *)0x0) {
+  if (antilagEntity == (BgAntiLagEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2c5,
                        ASSERT_TYPE_ASSERT,"(antilagEntity)","%s");
   }
-  if (1 < param_2) {
+  if (1 < stateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2c6,
                        ASSERT_TYPE_ASSERT,"(stateIndex < 2)","%s");
   }
-  if (param_2 == 0) {
-    return (bool)(param_1->flags >> 5 & 1);
+  if (stateIndex == 0) {
+    return (bool)(antilagEntity->flags >> 5 & 1);
   }
-  return (bool)(param_1->flags >> 6 & 1);
+  return (bool)(antilagEntity->flags >> 6 & 1);
 }
 
 
@@ -1533,104 +1539,104 @@ bool __cdecl BgAntiLagEntity_GetDoorOwner(BgAntiLagEntity *param_1,int param_2)
 
 bool __thiscall
 BgAntiLag::CollectFrameInfoForEntityQuery
-          (BgAntiLag *this,int param_1,uint param_2,int param_3,BgAntiLagFrameHistory **param_4,
-          BgAntiLagFrameHistory **param_5,BgAntiLagFrameHistory **param_6,bool *param_7,
-          float *param_8)
+          (BgAntiLag *this,int clientNum,uint contextFlags,int time,
+          BgAntiLagFrameHistory **outStartFrame,BgAntiLagFrameHistory **outEndFrame,
+          BgAntiLagFrameHistory **outVelHintFrame,bool *outtimePastEndFrame,float *outProgress)
 
 {
   BgAntiLagFrameHistory **ppBVar1;
   BgAntiLagFrameHistory **ppBVar2;
-  BgAntiLagFrameHistory **ppBVar3;
-  bool *pbVar4;
-  bool bVar5;
+  BgAntiLagFrameHistory **outStartFrame_00;
+  bool *pbVar3;
+  bool bVar4;
   float local_res18 [4];
   
-  pbVar4 = param_7;
-  ppBVar3 = param_6;
-  ppBVar2 = param_5;
-  ppBVar1 = param_4;
-  if (param_4 == (BgAntiLagFrameHistory **)0x0) {
+  pbVar3 = outtimePastEndFrame;
+  outStartFrame_00 = outVelHintFrame;
+  ppBVar2 = outEndFrame;
+  ppBVar1 = outStartFrame;
+  if (outStartFrame == (BgAntiLagFrameHistory **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x2c7,
                        ASSERT_TYPE_ASSERT,"(outStartFrame)","%s");
   }
-  if (param_5 == (BgAntiLagFrameHistory **)0x0) {
+  if (outEndFrame == (BgAntiLagFrameHistory **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x2c8,
                        ASSERT_TYPE_ASSERT,"(outEndFrame)","%s");
   }
-  if (param_6 == (BgAntiLagFrameHistory **)0x0) {
+  if (outVelHintFrame == (BgAntiLagFrameHistory **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x2c9,
                        ASSERT_TYPE_ASSERT,"(outVelHintFrame)","%s");
   }
-  if (param_7 == (bool *)0x0) {
+  if (outtimePastEndFrame == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x2ca,
                        ASSERT_TYPE_ASSERT,"(outtimePastEndFrame)","%s");
   }
-  if (param_8 == (float *)0x0) {
+  if (outProgress == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x2cb,
                        ASSERT_TYPE_ASSERT,"(outProgress)","%s");
   }
-  *param_4 = (BgAntiLagFrameHistory *)0x0;
-  *param_5 = (BgAntiLagFrameHistory *)0x0;
-  *param_6 = (BgAntiLagFrameHistory *)0x0;
-  *param_7 = false;
-  *param_8 = 0.0;
-  if ((char)param_2 < '\0') {
+  *outStartFrame = (BgAntiLagFrameHistory *)0x0;
+  *outEndFrame = (BgAntiLagFrameHistory *)0x0;
+  *outVelHintFrame = (BgAntiLagFrameHistory *)0x0;
+  *outtimePastEndFrame = false;
+  *outProgress = 0.0;
+  if ((char)contextFlags < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x46e,
                        ASSERT_TYPE_ASSERT,"(!(contextFlags & ANTILAG_CONTEXT_POSE_REWIND))",
                        "%s\n\tGetEntityInfoAtTime does not support ANTILAG_CONTEXT_POSE_REWIND.");
   }
-  bVar5 = GetFrameInfoAtTime(this,param_1,param_3,param_4,param_5,param_8);
-  if (bVar5) {
+  bVar4 = GetFrameInfoAtTime(this,clientNum,time,outStartFrame,outEndFrame,outProgress);
+  if (bVar4) {
     if ((*ppBVar1 == (BgAntiLagFrameHistory *)0x0) || (*ppBVar2 == (BgAntiLagFrameHistory *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x2da,
                          ASSERT_TYPE_ASSERT,"(*outStartFrame && *outEndFrame)","%s");
     }
-    if ((param_2 & 8) != 0) {
-      param_4 = (BgAntiLagFrameHistory **)0x0;
-      GetFrameInfoAtTime(this,param_1,(*ppBVar1)->time + -1,ppBVar3,
-                         (BgAntiLagFrameHistory **)&param_4,local_res18);
+    if ((contextFlags & 8) != 0) {
+      outStartFrame = (BgAntiLagFrameHistory **)0x0;
+      GetFrameInfoAtTime(this,clientNum,(*ppBVar1)->time + -1,outStartFrame_00,
+                         (BgAntiLagFrameHistory **)&outStartFrame,local_res18);
     }
-    if ((*ppBVar2)->time < param_3) {
-      *pbVar4 = true;
+    if ((*ppBVar2)->time < time) {
+      *pbVar3 = true;
     }
-    bVar5 = true;
+    bVar4 = true;
   }
   else {
-    bVar5 = false;
+    bVar4 = false;
   }
-  return bVar5;
+  return bVar4;
 }
 
 
 // 140259C70  BgAntiLagEntity_SetDoorOwner  (bgame/bg_antilag.h:722)
 
-void __cdecl BgAntiLagEntity_SetDoorOwner(BgAntiLagEntity *param_1,int param_2)
+void __cdecl BgAntiLagEntity_SetDoorOwner(BgAntiLagEntity *antilagEntity,int stateIndex)
 
 {
   byte bVar1;
   
-  if (param_1 == (BgAntiLagEntity *)0x0) {
+  if (antilagEntity == (BgAntiLagEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2d3,
                        ASSERT_TYPE_ASSERT,"(antilagEntity)","%s");
   }
-  if (1 < param_2) {
+  if (1 < stateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2d4,
                        ASSERT_TYPE_ASSERT,"(stateIndex < 2)","%s");
   }
   bVar1 = 0x20;
-  if (param_2 != 0) {
+  if (stateIndex != 0) {
     bVar1 = 0x40;
   }
-  param_1->flags = param_1->flags | bVar1;
+  antilagEntity->flags = antilagEntity->flags | bVar1;
   return;
 }
 
@@ -1639,63 +1645,63 @@ void __cdecl BgAntiLagEntity_SetDoorOwner(BgAntiLagEntity *param_1,int param_2)
 
 bool __thiscall
 BgAntiLag::GetEntityInfoAtTime
-          (BgAntiLag *this,int param_1,int param_2,uint param_3,int param_4,
-          BgAntiLagEntityInfo *param_5)
+          (BgAntiLag *this,int clientNum,int entityNum,uint contextFlags,int time,
+          BgAntiLagEntityInfo *outInfo)
 
 {
   int *piVar1;
-  BgAntiLagEntityInfo *pBVar2;
-  BgAntiLagEntityInfo *pBVar3;
-  BgAntiLagFrameHistory *pBVar4;
-  bool bVar5;
-  bool bVar6;
-  BgAntiLagFrameHistory *pBVar7;
+  BgAntiLagEntityInfo *outData;
+  BgAntiLagEntityInfo *endFrame;
+  BgAntiLagFrameHistory *startFrame;
+  bool bVar2;
+  bool bVar3;
+  BgAntiLagFrameHistory *velocityHintFrame;
   float local_res20 [2];
   BgAntiLagFrameHistory *local_48;
   BgAntiLagFrameHistory *local_40;
   
-  pBVar2 = param_5;
-  if (param_5 == (BgAntiLagEntityInfo *)0x0) {
+  outData = outInfo;
+  if (outInfo == (BgAntiLagEntityInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x300,
                        ASSERT_TYPE_ASSERT,"(outInfo)","%s");
   }
-  memset(param_5,0,0x8c);
+  memset(outInfo,0,0x8c);
   local_48 = (BgAntiLagFrameHistory *)0x0;
-  param_5 = (BgAntiLagEntityInfo *)0x0;
+  outInfo = (BgAntiLagEntityInfo *)0x0;
   local_40 = (BgAntiLagFrameHistory *)0x0;
   local_res20[0] = 0.0;
-  if ((char)param_3 < '\0') {
+  if ((char)contextFlags < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x46e,
                        ASSERT_TYPE_ASSERT,"(!(contextFlags & ANTILAG_CONTEXT_POSE_REWIND))",
                        "%s\n\tGetEntityInfoAtTime does not support ANTILAG_CONTEXT_POSE_REWIND.");
   }
-  bVar5 = GetFrameInfoAtTime(this,param_1,param_4,&local_48,(BgAntiLagFrameHistory **)&param_5,
+  bVar2 = GetFrameInfoAtTime(this,clientNum,time,&local_48,(BgAntiLagFrameHistory **)&outInfo,
                              local_res20);
-  pBVar4 = local_48;
-  pBVar3 = param_5;
-  if (bVar5) {
-    if ((local_48 == (BgAntiLagFrameHistory *)0x0) || (param_5 == (BgAntiLagEntityInfo *)0x0)) {
+  startFrame = local_48;
+  endFrame = outInfo;
+  if (bVar2) {
+    if ((local_48 == (BgAntiLagFrameHistory *)0x0) || (outInfo == (BgAntiLagEntityInfo *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x2da,
                          ASSERT_TYPE_ASSERT,"(*outStartFrame && *outEndFrame)","%s");
     }
-    pBVar7 = (BgAntiLagFrameHistory *)0x0;
-    if ((param_3 & 8) != 0) {
+    velocityHintFrame = (BgAntiLagFrameHistory *)0x0;
+    if ((contextFlags & 8) != 0) {
       piVar1 = &local_48->time;
       local_48 = (BgAntiLagFrameHistory *)0x0;
-      GetFrameInfoAtTime(this,param_1,*piVar1 + -1,&local_40,&local_48,(float *)&param_5);
-      pBVar7 = local_40;
+      GetFrameInfoAtTime(this,clientNum,*piVar1 + -1,&local_40,&local_48,(float *)&outInfo);
+      velocityHintFrame = local_40;
     }
-    bVar5 = param_4 <= (int)pBVar3[0xe3].angVelocity.v[1];
-    if (((((param_3 & 8) != 0) || (bVar5)) &&
-        (bVar6 = BlendEntity(this,pBVar4,(BgAntiLagFrameHistory *)pBVar3,pBVar7,local_res20[0],
-                             param_2,param_3,pBVar2), bVar5)) && (bVar6)) {
+    bVar2 = time <= (int)endFrame[0xe3].angVelocity.v[1];
+    if (((((contextFlags & 8) != 0) || (bVar2)) &&
+        (bVar3 = BlendEntity(this,startFrame,(BgAntiLagFrameHistory *)endFrame,velocityHintFrame,
+                             local_res20[0],entityNum,contextFlags,outData), bVar2)) && (bVar3)) {
       return true;
     }
   }
-  (**(code **)(this->_padding_ + 0x80))(this,param_2,pBVar2,0);
+  (**(code **)(this->_padding_ + 0x80))(this,entityNum,outData,0);
   return false;
 }
 
@@ -1704,31 +1710,32 @@ BgAntiLag::GetEntityInfoAtTime
 
 void __thiscall
 BgAntiLag::AddListAtTimeInfo
-          (BgAntiLag *this,int param_1,int param_2,uint param_3,uint param_4,uint *param_5,
-          BgAntiLagEntityInfo *param_6,BgAntiLagFrameHistory *param_7,BgAntiLagFrameHistory *param_8
-          ,BgAntiLagFrameHistory *param_9,bool param_10,float param_11)
+          (BgAntiLag *this,int clientNum,int entIndex,uint contextFlags,uint maxOutInfos,
+          uint *outNumInfoItems,BgAntiLagEntityInfo *outInfoList,BgAntiLagFrameHistory *startFrame,
+          BgAntiLagFrameHistory *endFrame,BgAntiLagFrameHistory *velHintFrame,bool timePastEndFrame,
+          float progress)
 
 {
   bool bVar1;
   char cVar2;
-  BgAntiLagEntityInfo *_Dst;
+  BgAntiLagEntityInfo *outData;
   
-  if (param_4 <= *param_5) {
+  if (maxOutInfos <= *outNumInfoItems) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x324,
                        ASSERT_TYPE_ASSERT,"(*outNumInfoItems < maxOutInfos)","%s");
   }
-  _Dst = param_6 + *param_5;
-  *param_5 = *param_5 + 1;
-  memset(_Dst,0,0x8c);
-  if (((((param_3 & 8) != 0) || (!param_10)) &&
-      (bVar1 = BlendEntity(this,param_7,param_8,param_9,param_11,param_2,param_3,_Dst), !param_10))
-     && (bVar1)) {
+  outData = outInfoList + *outNumInfoItems;
+  *outNumInfoItems = *outNumInfoItems + 1;
+  memset(outData,0,0x8c);
+  if (((((contextFlags & 8) != 0) || (!timePastEndFrame)) &&
+      (bVar1 = BlendEntity(this,startFrame,endFrame,velHintFrame,progress,entIndex,contextFlags,
+                           outData), !timePastEndFrame)) && (bVar1)) {
     return;
   }
-  cVar2 = (**(code **)(this->_padding_ + 0x80))(this,param_2,_Dst,0);
+  cVar2 = (**(code **)(this->_padding_ + 0x80))(this,entIndex,outData,0);
   if (cVar2 == '\0') {
-    *param_5 = *param_5 - 1;
+    *outNumInfoItems = *outNumInfoItems - 1;
   }
   return;
 }
@@ -1739,7 +1746,7 @@ BgAntiLag::AddListAtTimeInfo
 // global s_antilag_aab_Z 147f9eea0 HighGlobal uint (4)
 // global s_antilag_aab_X 147f9ee98 HighGlobal uint (4)
 
-void __cdecl BgAntiLagEntity_GetOrigin(BgAntiLagEntity *param_1,vec3_t *param_2)
+void __cdecl BgAntiLagEntity_GetOrigin(BgAntiLagEntity *antiLagentity,vec3_t *outOrigin)
 
 {
   float fVar1;
@@ -1750,27 +1757,27 @@ void __cdecl BgAntiLagEntity_GetOrigin(BgAntiLagEntity *param_1,vec3_t *param_2)
   undefined4 local_res10;
   undefined1 local_res18 [8];
   
-  if (param_1 == (BgAntiLagEntity *)0x0) {
+  if (antiLagentity == (BgAntiLagEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x32a,
                        ASSERT_TYPE_ASSERT,"(antiLagentity)","%s");
   }
-  uVar2 = *(uint *)((longlong)&(param_1->origin).origin + 4);
-  uVar3 = *(uint *)((longlong)&(param_1->origin).origin + 8);
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[1] =
-       (float)((uint)(param_1->origin).origin.v[0] ^ s_antilag_aab_Y ^ local_res10 ^ uVar3);
-  param_2->v[2] = (float)(s_antilag_aab_Z ^ local_res10 ^ uVar3 ^ uVar2);
-  param_2->v[0] = (float)(~s_antilag_aab_X ^ local_res10 ^ uVar2);
-  fVar1 = param_2->v[0];
+  uVar2 = *(uint *)((longlong)&(antiLagentity->origin).origin + 4);
+  uVar3 = *(uint *)((longlong)&(antiLagentity->origin).origin + 8);
+  local_res10 = CONCAT13((char)antiLagentity,(int3)((ulonglong)antiLagentity >> 8));
+  outOrigin->v[1] =
+       (float)((uint)(antiLagentity->origin).origin.v[0] ^ s_antilag_aab_Y ^ local_res10 ^ uVar3);
+  outOrigin->v[2] = (float)(s_antilag_aab_Z ^ local_res10 ^ uVar3 ^ uVar2);
+  outOrigin->v[0] = (float)(~s_antilag_aab_X ^ local_res10 ^ uVar2);
+  fVar1 = outOrigin->v[0];
   puVar5 = local_res18;
   for (lVar4 = 8; lVar4 != 0; lVar4 = lVar4 + -1) {
     *puVar5 = 0;
     puVar5 = puVar5 + 1;
   }
   if (((((uint)fVar1 & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_2->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_2->v[2] & 0x7f800000) != 0x7f800000)) {
+      (((uint)outOrigin->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)outOrigin->v[2] & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1786,7 +1793,7 @@ void __cdecl BgAntiLagEntity_GetOrigin(BgAntiLagEntity *param_1,vec3_t *param_2)
 // global s_antilag_aab_Y 147f9ee9c HighGlobal uint (4)
 // global s_antilag_aab_X 147f9ee98 HighGlobal uint (4)
 
-void __cdecl BgAntiLagEntity_SetOrigin(BgAntiLagEntity *param_1,vec3_t *param_2)
+void __cdecl BgAntiLagEntity_SetOrigin(BgAntiLagEntity *antiLagentity,vec3_t *origin)
 
 {
   uint uVar1;
@@ -1797,24 +1804,24 @@ void __cdecl BgAntiLagEntity_SetOrigin(BgAntiLagEntity *param_1,vec3_t *param_2)
   BgAntiLagEntity *local_res8;
   undefined4 local_res10;
   
-  local_res8 = param_1;
-  if (param_1 == (BgAntiLagEntity *)0x0) {
+  local_res8 = antiLagentity;
+  if (antiLagentity == (BgAntiLagEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x33e,
                        ASSERT_TYPE_ASSERT,"(antiLagentity)","%s");
   }
-  local_res10 = param_2->v[0];
+  local_res10 = origin->v[0];
   if (((((uint)local_res10 & 0x7f800000) != 0x7f800000) &&
-      (local_res10 = param_2->v[1], ((uint)local_res10 & 0x7f800000) != 0x7f800000)) &&
-     (local_res10 = param_2->v[2], ((uint)local_res10 & 0x7f800000) != 0x7f800000)) {
-    uVar3 = (uint)param_2->v[2] ^ s_antilag_aab_Z;
-    uVar1 = (uint)param_2->v[1] ^ s_antilag_aab_Y;
-    local_res10 = (float)CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-    uVar4 = ~s_antilag_aab_X ^ (uint)param_2->v[0] ^ (uint)local_res10;
-    *(uint *)((longlong)&(param_1->origin).origin + 4) = uVar4;
+      (local_res10 = origin->v[1], ((uint)local_res10 & 0x7f800000) != 0x7f800000)) &&
+     (local_res10 = origin->v[2], ((uint)local_res10 & 0x7f800000) != 0x7f800000)) {
+    uVar3 = (uint)origin->v[2] ^ s_antilag_aab_Z;
+    uVar1 = (uint)origin->v[1] ^ s_antilag_aab_Y;
+    local_res10 = (float)CONCAT13((char)antiLagentity,(int3)((ulonglong)antiLagentity >> 8));
+    uVar4 = ~s_antilag_aab_X ^ (uint)origin->v[0] ^ (uint)local_res10;
+    *(uint *)((longlong)&(antiLagentity->origin).origin + 4) = uVar4;
     uVar3 = uVar3 ^ uVar4 ^ (uint)local_res10;
-    *(uint *)((longlong)&(param_1->origin).origin + 8) = uVar3;
-    (param_1->origin).origin.v[0] = (float)(uVar1 ^ uVar3 ^ (uint)local_res10);
+    *(uint *)((longlong)&(antiLagentity->origin).origin + 8) = uVar3;
+    (antiLagentity->origin).origin.v[0] = (float)(uVar1 ^ uVar3 ^ (uint)local_res10);
     ppBVar5 = &local_res8;
     for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
       *(undefined1 *)ppBVar5 = 0;
@@ -1834,20 +1841,20 @@ void __cdecl BgAntiLagEntity_SetOrigin(BgAntiLagEntity *param_1,vec3_t *param_2)
 
 void __thiscall
 BgAntiLag::GetEntityInfoListAtTime
-          (BgAntiLag *this,int param_1,uint param_2,int param_3,uint param_4,uint *param_5,
-          BgAntiLagEntityInfo *param_6)
+          (BgAntiLag *this,int clientNum,uint contextFlags,int time,uint maxOutInfos,
+          uint *outNumInfoItems,BgAntiLagEntityInfo *outInfoList)
 
 {
   short sVar1;
-  uint uVar2;
+  uint entIndex;
+  bool bVar2;
   bool bVar3;
   bool bVar4;
-  bool bVar5;
-  BgAntiLagEntityHistory *pBVar6;
+  BgAntiLagEntityHistory *pBVar5;
+  BgAntiLagFrameHistory *pBVar6;
   BgAntiLagFrameHistory *pBVar7;
-  BgAntiLagFrameHistory *pBVar8;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
   float local_74;
   float local_70;
   uint local_6c;
@@ -1856,104 +1863,104 @@ BgAntiLag::GetEntityInfoListAtTime
   BgAntiLagFrameHistory *local_58;
   BgAntiLagFrameHistory *local_50 [3];
   
-  if (param_5 == (uint *)0x0) {
+  if (outNumInfoItems == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x344,
                        ASSERT_TYPE_ASSERT,"(outNumInfoItems)","%s");
   }
-  if (param_6 == (BgAntiLagEntityInfo *)0x0) {
+  if (outInfoList == (BgAntiLagEntityInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x345,
                        ASSERT_TYPE_ASSERT,"(outInfoList)","%s");
   }
-  *param_5 = 0;
+  *outNumInfoItems = 0;
   local_60 = (BgAntiLagFrameHistory *)0x0;
   local_68 = (BgAntiLagFrameHistory *)0x0;
   local_58 = (BgAntiLagFrameHistory *)0x0;
   local_74 = 0.0;
-  if ((char)param_2 < '\0') {
+  if ((char)contextFlags < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x46e,
                        ASSERT_TYPE_ASSERT,"(!(contextFlags & ANTILAG_CONTEXT_POSE_REWIND))",
                        "%s\n\tGetEntityInfoAtTime does not support ANTILAG_CONTEXT_POSE_REWIND.");
   }
-  bVar5 = GetFrameInfoAtTime(this,param_1,param_3,&local_60,&local_68,&local_74);
-  pBVar8 = local_68;
-  if (bVar5) {
+  bVar4 = GetFrameInfoAtTime(this,clientNum,time,&local_60,&local_68,&local_74);
+  pBVar7 = local_68;
+  if (bVar4) {
     if ((local_60 == (BgAntiLagFrameHistory *)0x0) || (local_68 == (BgAntiLagFrameHistory *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x2da,
                          ASSERT_TYPE_ASSERT,"(*outStartFrame && *outEndFrame)","%s");
     }
-    if ((param_2 & 8) != 0) {
+    if ((contextFlags & 8) != 0) {
       local_50[0] = (BgAntiLagFrameHistory *)0x0;
-      GetFrameInfoAtTime(this,param_1,local_60->time + -1,&local_58,local_50,&local_70);
+      GetFrameInfoAtTime(this,clientNum,local_60->time + -1,&local_58,local_50,&local_70);
     }
-    bVar5 = pBVar8->time < param_3;
-    if ((param_2 & 0x10) != 0) {
-      uVar10 = (pBVar8->characterList).m_usedSize;
-      uVar9 = 0;
-      pBVar8 = local_68;
+    bVar4 = pBVar7->time < time;
+    if ((contextFlags & 0x10) != 0) {
+      uVar9 = (pBVar7->characterList).m_usedSize;
+      uVar8 = 0;
       pBVar7 = local_68;
-      if (uVar10 != 0) {
+      pBVar6 = local_68;
+      if (uVar9 != 0) {
         do {
-          pBVar8 = local_68;
-          if ((uint)(pBVar7->characterList).m_usedSize <= uVar9) {
+          pBVar7 = local_68;
+          if ((uint)(pBVar6->characterList).m_usedSize <= uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2a3,
                                ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                                "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
           }
-          uVar2 = (pBVar7->characterList).m_data[(int)uVar9];
-          if (param_1 != uVar2) {
-            AddListAtTimeInfo(this,param_1,uVar2,param_2,param_4,param_5,param_6,local_60,local_68,
-                              local_58,bVar5,local_74);
+          entIndex = (pBVar6->characterList).m_data[(int)uVar8];
+          if (clientNum != entIndex) {
+            AddListAtTimeInfo(this,clientNum,entIndex,contextFlags,maxOutInfos,outNumInfoItems,
+                              outInfoList,local_60,local_68,local_58,bVar4,local_74);
           }
-          uVar9 = uVar9 + 1;
-          pBVar7 = pBVar8;
-        } while (uVar9 < uVar10);
+          uVar8 = uVar8 + 1;
+          pBVar6 = pBVar7;
+        } while (uVar8 < uVar9);
       }
     }
-    if ((param_2 & 0x60) != 0) {
-      if ((param_2 & 0x60) == 0x40) {
+    if ((contextFlags & 0x60) != 0) {
+      if ((contextFlags & 0x60) == 0x40) {
+        bVar2 = true;
         bVar3 = true;
-        bVar4 = true;
-        if (pBVar8->hasFakeActors == false) {
+        if (pBVar7->hasFakeActors == false) {
           return;
         }
       }
       else {
+        bVar2 = false;
         bVar3 = false;
-        bVar4 = false;
       }
-      local_6c = (pBVar8->otherEntList).m_usedSize;
-      uVar10 = 0;
+      local_6c = (pBVar7->otherEntList).m_usedSize;
+      uVar9 = 0;
       if (local_6c != 0) {
         do {
-          if ((uint)(local_68->otherEntList).m_usedSize <= uVar10) {
+          if ((uint)(local_68->otherEntList).m_usedSize <= uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2a3,
                                ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                                "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
           }
-          uVar9 = (local_68->otherEntList).m_data[(int)uVar10];
-          if (bVar3) {
+          uVar8 = (local_68->otherEntList).m_data[(int)uVar9];
+          if (bVar2) {
             if (local_68 == (BgAntiLagFrameHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x26d,
                                  ASSERT_TYPE_ASSERT,"(frame)","%s");
             }
-            if (0x7ff < uVar9) {
+            if (0x7ff < uVar8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x26e,
                                  ASSERT_TYPE_ASSERT,
                                  "(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                                  "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
             }
-            sVar1 = local_68->entityData[(int)uVar9];
+            sVar1 = local_68->entityData[(int)uVar8];
             if ((int)sVar1 == 0xffffffff) {
 LAB_14025cb84:
-              pBVar6 = (BgAntiLagEntityHistory *)0x0;
+              pBVar5 = (BgAntiLagEntityHistory *)0x0;
             }
             else {
               if ((uint)(local_68->entityDataStandard).m_usedSize <= (uint)(int)sVar1) {
@@ -1971,18 +1978,18 @@ LAB_14025cb84:
                                    "(unsigned)( index ) < (unsigned)( m_usedSize )",
                                    "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
               }
-              pBVar6 = (local_68->entityDataStandard).m_data[sVar1];
+              pBVar5 = (local_68->entityDataStandard).m_data[sVar1];
             }
-            if ((pBVar6->field_0x18 & 8) != 0) goto LAB_14025cb8c;
+            if ((pBVar5->field_0x18 & 8) != 0) goto LAB_14025cb8c;
           }
           else {
 LAB_14025cb8c:
-            AddListAtTimeInfo(this,param_1,uVar9,param_2,param_4,param_5,param_6,local_60,local_68,
-                              local_58,bVar5,local_74);
+            AddListAtTimeInfo(this,clientNum,uVar8,contextFlags,maxOutInfos,outNumInfoItems,
+                              outInfoList,local_60,local_68,local_58,bVar4,local_74);
           }
-          uVar10 = uVar10 + 1;
-          bVar3 = bVar4;
-        } while (uVar10 < local_6c);
+          uVar9 = uVar9 + 1;
+          bVar2 = bVar3;
+        } while (uVar9 < local_6c);
       }
     }
   }
@@ -1997,10 +2004,10 @@ LAB_14025cb8c:
 
 void __thiscall
 BgAntiLag::EntityStateToAntiLagEntityInternal
-          (BgAntiLag *this,entityState_t *param_1,BgAntiLagEntity *param_2)
+          (BgAntiLag *this,entityState_t *es,BgAntiLagEntity *entData)
 
 {
-  param_2->flags = '\0';
+  entData->flags = '\0';
   return;
 }
 
@@ -2010,7 +2017,7 @@ BgAntiLag::EntityStateToAntiLagEntityInternal
 // global ms_gameData 14b88f98c HighGlobal uint (4)
 
 BgAntiLagFrameHistory * __thiscall
-BgAntiLag::StartSceneArchive(BgAntiLag *this,bool *param_1,int param_2)
+BgAntiLag::StartSceneArchive(BgAntiLag *this,bool *clientHasSnapshot,int time)
 
 {
   BgAntiLagFrameHistory *pBVar1;
@@ -2047,7 +2054,7 @@ BgAntiLag::StartSceneArchive(BgAntiLag *this,bool *param_1,int param_2)
   }
   this->m_nextAntiLagHistory = uVar3;
   psVar4 = pBVar1->entityData;
-  pBVar1->time = param_2;
+  pBVar1->time = time;
   pBVar1->hasFakeActors = false;
   (pBVar1->entityDataStandard).m_usedSize = 0;
   (pBVar1->entityDataExtended).m_usedSize = 0;
@@ -2078,12 +2085,12 @@ BgAntiLag::StartSceneArchive(BgAntiLag *this,bool *param_1,int param_2)
       }
       uVar3 = (uint)uVar6;
       if (ComCharacterLimits::ms_gameData.m_clientCount <= uVar3) break;
-      if (param_1 == (bool *)0x0) {
+      if (clientHasSnapshot == (bool *)0x0) {
         pBVar1->clientDataValid[uVar6] = true;
         uVar6 = (ulonglong)(uVar3 + 1);
       }
       else {
-        pBVar1->clientDataValid[uVar6] = param_1[uVar6];
+        pBVar1->clientDataValid[uVar6] = clientHasSnapshot[uVar6];
         uVar6 = (ulonglong)(uVar3 + 1);
       }
     }
@@ -2110,29 +2117,29 @@ BgAntiLag::StartSceneArchive(BgAntiLag *this,bool *param_1,int param_2)
 
 void __thiscall
 BgAntiLag::ProcessBonesForEnt
-          (BgAntiLag *this,BgAntiLagEntityHistoryExtended *param_1,entityState_t *param_2)
+          (BgAntiLag *this,BgAntiLagEntityHistoryExtended *extData,entityState_t *es)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1 == (BgAntiLagEntityHistoryExtended *)0x0) {
+  if (extData == (BgAntiLagEntityHistoryExtended *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x3cf,
                        ASSERT_TYPE_ASSERT,"(extData)","%s");
   }
-  if (param_2 != (entityState_t *)0x0) {
-    uVar1 = (param_1->boneInfo).boneList.m_usedSize;
+  if (es != (entityState_t *)0x0) {
+    uVar1 = (extData->boneInfo).boneList.m_usedSize;
     uVar2 = 0;
     if (uVar1 != 0) {
       do {
-        if ((uint)(param_1->boneInfo).boneList.m_usedSize <= uVar2) {
+        if ((uint)(extData->boneInfo).boneList.m_usedSize <= uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2a3,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                              "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
         }
-        (**(code **)(this->_padding_ + 0x58))(this,(param_1->boneInfo).boneList.m_data + (int)uVar2)
+        (**(code **)(this->_padding_ + 0x58))(this,(extData->boneInfo).boneList.m_data + (int)uVar2)
         ;
         uVar2 = uVar2 + 1;
       } while (uVar2 < uVar1);
@@ -2149,8 +2156,8 @@ BgAntiLag::ProcessBonesForEnt
 
 bool __thiscall
 BgAntiLag::CompareFrames
-          (BgAntiLag *this,BgAntiLagFrameHistory *param_1,BgAntiLagFrameHistory *param_2,
-          BgAntiLagEntityHistory *param_3,BgAntiLagEntityHistory *param_4)
+          (BgAntiLag *this,BgAntiLagFrameHistory *prevFrame,BgAntiLagFrameHistory *nextFrame,
+          BgAntiLagEntityHistory *prevHistory,BgAntiLagEntityHistory *nextHistory)
 
 {
   longlong lVar1;
@@ -2159,15 +2166,15 @@ BgAntiLag::CompareFrames
   vec3_t local_30;
   vec3_t local_20 [2];
   
-  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)param_3,local_20);
-  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)param_4,&local_30);
+  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)prevHistory,local_20);
+  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)nextHistory,&local_30);
   if ((((((float)local_20[0]._0_4_ == local_30.v[0]) && ((float)local_20[0]._4_4_ == local_30.v[1]))
        && ((float)local_20[0]._8_4_ == local_30.v[2])) &&
-      ((*(float *)&param_4->field_0xc == *(float *)&param_3->field_0xc &&
-       (*(float *)&param_4->field_0x10 == *(float *)&param_3->field_0x10)))) &&
-     ((*(float *)&param_4->field_0x14 == *(float *)&param_3->field_0x14 &&
-      ((param_3->field_0x18 == param_4->field_0x18 &&
-       (param_3->extDataHandle == param_4->extDataHandle)))))) {
+      ((*(float *)&nextHistory->field_0xc == *(float *)&prevHistory->field_0xc &&
+       (*(float *)&nextHistory->field_0x10 == *(float *)&prevHistory->field_0x10)))) &&
+     ((*(float *)&nextHistory->field_0x14 == *(float *)&prevHistory->field_0x14 &&
+      ((prevHistory->field_0x18 == nextHistory->field_0x18 &&
+       (prevHistory->extDataHandle == nextHistory->extDataHandle)))))) {
     bVar2 = true;
   }
   else {
@@ -2194,106 +2201,106 @@ BgAntiLag::CompareFrames
 
 void __thiscall
 BgAntiLag::FinalizeEntityArchive
-          (BgAntiLag *this,BgAntiLagFrameHistory *param_1,BgAntiLagEntityHistory *param_2,
-          entityState_t *param_3)
+          (BgAntiLag *this,BgAntiLagFrameHistory *antiLagFrame,BgAntiLagEntityHistory *entHistory,
+          entityState_t *es)
 
 {
   uint uVar1;
   BgAntiLagFrameHistory *this_00;
-  BgAntiLagEntityHistory *pBVar2;
-  bool bVar3;
-  ushort uVar4;
-  BgAntiLagEntityHistoryExtended *pBVar5;
-  BgAntiLagEntityHistory **ppBVar6;
-  int iVar7;
-  longlong lVar8;
-  uint uVar9;
-  vec3_t *pvVar10;
+  BgAntiLagEntityHistory *antiLagentity;
+  bool bVar2;
+  ushort uVar3;
+  BgAntiLagEntityHistoryExtended *pBVar4;
+  BgAntiLagEntityHistory **ppBVar5;
+  int val;
+  longlong lVar6;
+  uint uVar7;
+  vec3_t *pvVar8;
   vec3_t local_50;
   vec3_t local_40 [2];
   
-  if (param_2->extDataHandle != -1) {
-    pBVar5 = AntiLagVector<BgAntiLagEntityHistoryExtended,200>::operator[]
-                       (&param_1->entityDataExtended,param_2->extDataHandle);
-    if (pBVar5 == (BgAntiLagEntityHistoryExtended *)0x0) {
+  if (entHistory->extDataHandle != -1) {
+    pBVar4 = AntiLagVector<BgAntiLagEntityHistoryExtended,200>::operator[]
+                       (&antiLagFrame->entityDataExtended,entHistory->extDataHandle);
+    if (pBVar4 == (BgAntiLagEntityHistoryExtended *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x3cf,
                          ASSERT_TYPE_ASSERT,"(extData)","%s");
     }
-    if (param_3 == (entityState_t *)0x0) {
+    if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x3d0,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    uVar1 = (pBVar5->boneInfo).boneList.m_usedSize;
-    uVar9 = 0;
+    uVar1 = (pBVar4->boneInfo).boneList.m_usedSize;
+    uVar7 = 0;
     if (uVar1 != 0) {
       do {
-        if ((uint)(pBVar5->boneInfo).boneList.m_usedSize <= uVar9) {
+        if ((uint)(pBVar4->boneInfo).boneList.m_usedSize <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2a3,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                              "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
         }
-        (**(code **)(this->_padding_ + 0x58))(this,(pBVar5->boneInfo).boneList.m_data + (int)uVar9);
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < uVar1);
+        (**(code **)(this->_padding_ + 0x58))(this,(pBVar4->boneInfo).boneList.m_data + (int)uVar7);
+        uVar7 = uVar7 + 1;
+      } while (uVar7 < uVar1);
     }
   }
-  uVar1 = this->m_preArchiveData[param_3->number].flags;
+  uVar1 = this->m_preArchiveData[es->number].flags;
   if ((uVar1 & 2) != 0) {
-    param_2->field_0x18 = param_2->field_0x18 | 1;
+    entHistory->field_0x18 = entHistory->field_0x18 | 1;
   }
   if ((uVar1 & 8) != 0) {
-    param_2->field_0x18 = param_2->field_0x18 | 8;
-    param_1->hasFakeActors = true;
+    entHistory->field_0x18 = entHistory->field_0x18 | 8;
+    antiLagFrame->hasFakeActors = true;
   }
-  bVar3 = BG_IsCharacterEntity(param_3);
-  if (((!bVar3) && (this_00 = this->m_prevFrame, this_00 != (BgAntiLagFrameHistory *)0x0)) &&
-     (this_00->entityData[param_3->number] != -1)) {
-    ppBVar6 = AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
-                        (&this_00->entityDataStandard,(int)this_00->entityData[param_3->number]);
-    pBVar2 = *ppBVar6;
-    BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)pBVar2,local_40);
-    BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)param_2,&local_50);
+  bVar2 = BG_IsCharacterEntity(es);
+  if (((!bVar2) && (this_00 = this->m_prevFrame, this_00 != (BgAntiLagFrameHistory *)0x0)) &&
+     (this_00->entityData[es->number] != -1)) {
+    ppBVar5 = AntiLagVector<BgAntiLagEntityHistory_*,600>::operator[]
+                        (&this_00->entityDataStandard,(int)this_00->entityData[es->number]);
+    antiLagentity = *ppBVar5;
+    BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)antiLagentity,local_40);
+    BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)entHistory,&local_50);
     if ((((((float)local_40[0]._0_4_ == local_50.v[0]) &&
           ((float)local_40[0]._4_4_ == local_50.v[1])) &&
          (((float)local_40[0]._8_4_ == local_50.v[2] &&
-          ((*(float *)&param_2->field_0xc == ((vec3_t *)&pBVar2->field_0xc)->v[0] &&
-           (*(float *)&param_2->field_0x10 == *(float *)&pBVar2->field_0x10)))))) &&
-        (*(float *)&param_2->field_0x14 == *(float *)&pBVar2->field_0x14)) &&
-       (pBVar2->field_0x18 == param_2->field_0x18)) {
-      pvVar10 = &local_50;
-      lVar8 = 0xc;
-      if (pBVar2->extDataHandle == param_2->extDataHandle) {
-        for (; lVar8 != 0; lVar8 = lVar8 + -1) {
-          *(undefined1 *)pvVar10 = 0;
-          pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+          ((*(float *)&entHistory->field_0xc == ((vec3_t *)&antiLagentity->field_0xc)->v[0] &&
+           (*(float *)&entHistory->field_0x10 == *(float *)&antiLagentity->field_0x10)))))) &&
+        (*(float *)&entHistory->field_0x14 == *(float *)&antiLagentity->field_0x14)) &&
+       (antiLagentity->field_0x18 == entHistory->field_0x18)) {
+      pvVar8 = &local_50;
+      lVar6 = 0xc;
+      if (antiLagentity->extDataHandle == entHistory->extDataHandle) {
+        for (; lVar6 != 0; lVar6 = lVar6 + -1) {
+          *(undefined1 *)pvVar8 = 0;
+          pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
         }
-        pvVar10 = local_40;
-        for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-          *(undefined1 *)pvVar10 = 0;
-          pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+        pvVar8 = local_40;
+        for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+          *(undefined1 *)pvVar8 = 0;
+          pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
         }
-        iVar7 = ((uint)pBVar2->timeSinceChange - this->m_prevFrame->time) + param_1->time;
-        if (iVar7 - 1U < 0xfffe) {
-          uVar4 = truncate_cast<unsigned_short,int>(iVar7);
-          param_2->timeSinceChange = uVar4;
+        val = ((uint)antiLagentity->timeSinceChange - this->m_prevFrame->time) + antiLagFrame->time;
+        if (val - 1U < 0xfffe) {
+          uVar3 = truncate_cast<unsigned_short,int>(val);
+          entHistory->timeSinceChange = uVar3;
           return;
         }
-        param_2->timeSinceChange = 0xffff;
+        entHistory->timeSinceChange = 0xffff;
         return;
       }
     }
-    pvVar10 = &local_50;
-    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-      *(undefined1 *)pvVar10 = 0;
-      pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+    pvVar8 = &local_50;
+    for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+      *(undefined1 *)pvVar8 = 0;
+      pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
     }
-    pvVar10 = local_40;
-    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-      *(undefined1 *)pvVar10 = 0;
-      pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+    pvVar8 = local_40;
+    for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+      *(undefined1 *)pvVar8 = 0;
+      pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
     }
   }
   return;
@@ -2306,33 +2313,33 @@ BgAntiLag::FinalizeEntityArchive
 
 bool __thiscall
 BgAntiLag::GetBoneOriginFromBoneName
-          (BgAntiLag *this,BgAntiLagEntityInfo *param_1,scr_string_t param_2,vec3_t *param_3)
+          (BgAntiLag *this,BgAntiLagEntityInfo *info,scr_string_t boneName,vec3_t *outOrigin)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1 == (BgAntiLagEntityInfo *)0x0) {
+  if (info == (BgAntiLagEntityInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x432,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  uVar1 = (param_1->boneInfo).boneList.m_usedSize;
+  uVar1 = (info->boneInfo).boneList.m_usedSize;
   uVar2 = 0;
   if (uVar1 != 0) {
     do {
-      if ((uint)(param_1->boneInfo).boneList.m_usedSize <= uVar2) {
+      if ((uint)(info->boneInfo).boneList.m_usedSize <= uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2ab,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_usedSize )",
                            "index doesn\'t index m_usedSize\n\t%i not in [0, %i)");
       }
-      if (param_2 == (param_1->boneInfo).boneList.m_data[(int)uVar2].boneId) {
-        if ((param_1->boneInfo).boneList.m_data[(int)uVar2].dataValid != false) {
-          if (uVar2 < (uint)(param_1->boneInfo).boneList.m_usedSize) {
-            param_3->v[0] = (param_1->boneInfo).boneList.m_data[(int)uVar2].origin.v[0];
-            param_3->v[1] = (param_1->boneInfo).boneList.m_data[(int)uVar2].origin.v[1];
-            param_3->v[2] = (param_1->boneInfo).boneList.m_data[(int)uVar2].origin.v[2];
+      if (boneName == (info->boneInfo).boneList.m_data[(int)uVar2].boneId) {
+        if ((info->boneInfo).boneList.m_data[(int)uVar2].dataValid != false) {
+          if (uVar2 < (uint)(info->boneInfo).boneList.m_usedSize) {
+            outOrigin->v[0] = (info->boneInfo).boneList.m_data[(int)uVar2].origin.v[0];
+            outOrigin->v[1] = (info->boneInfo).boneList.m_data[(int)uVar2].origin.v[1];
+            outOrigin->v[2] = (info->boneInfo).boneList.m_data[(int)uVar2].origin.v[2];
             return true;
           }
                     /* WARNING: Subroutine does not return */
@@ -2345,7 +2352,7 @@ BgAntiLag::GetBoneOriginFromBoneName
       uVar2 = uVar2 + 1;
     } while (uVar2 < uVar1);
   }
-  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)param_1,param_3);
+  BgAntiLagEntity_GetOrigin((BgAntiLagEntity *)info,outOrigin);
   return false;
 }
 
@@ -2354,7 +2361,7 @@ BgAntiLag::GetBoneOriginFromBoneName
 // global ms_isGameDataValid 14b88f984 HighGlobal bool (1)
 // global ms_gameData 14b88f98c HighGlobal uint (4)
 
-void __thiscall BgAntiLag::InvalidateClientData(BgAntiLag *this,int param_1)
+void __thiscall BgAntiLag::InvalidateClientData(BgAntiLag *this,int clientIndex)
 
 {
   BgAntiLagFrameHistory **ppBVar1;
@@ -2366,13 +2373,13 @@ void __thiscall BgAntiLag::InvalidateClientData(BgAntiLag *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x6d,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if ((param_1 < (int)ComCharacterLimits::ms_gameData.m_clientCount) &&
+  if ((clientIndex < (int)ComCharacterLimits::ms_gameData.m_clientCount) &&
      (uVar3 = 0, this->m_antiLagHistorySize != 0)) {
     do {
       ppBVar1 = this->m_antiLagHistory + uVar3;
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-      (*ppBVar1)->clientDataValid[param_1] = false;
+      (*ppBVar1)->clientDataValid[clientIndex] = false;
     } while (uVar2 < this->m_antiLagHistorySize);
   }
   return;
@@ -2381,21 +2388,21 @@ void __thiscall BgAntiLag::InvalidateClientData(BgAntiLag *this,int param_1)
 
 // 14025EBE0  RemoveEntityFromHistory  (bgame/bg_antilag.cpp:1115)
 
-void __thiscall BgAntiLag::RemoveEntityFromHistory(BgAntiLag *this,int param_1)
+void __thiscall BgAntiLag::RemoveEntityFromHistory(BgAntiLag *this,int entIndex)
 
 {
   BgAntiLagFrameHistory **ppBVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if ((uint)param_1 < 0x800) {
+  if ((uint)entIndex < 0x800) {
     uVar3 = 0;
     if (this->m_antiLagHistorySize != 0) {
       do {
         ppBVar1 = this->m_antiLagHistory + uVar3;
         uVar2 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
-        (*ppBVar1)->entityData[param_1] = -1;
+        (*ppBVar1)->entityData[entIndex] = -1;
       } while (uVar2 < this->m_antiLagHistorySize);
     }
     return;
@@ -2409,16 +2416,16 @@ void __thiscall BgAntiLag::RemoveEntityFromHistory(BgAntiLag *this,int param_1)
 
 // 14025F660  ValidateAntiLagScene  (bgame/bg_antilag.cpp:1126)
 
-void __thiscall BgAntiLag::ValidateAntiLagScene(BgAntiLag *this,uint param_1)
+void __thiscall BgAntiLag::ValidateAntiLagScene(BgAntiLag *this,uint contextFlags)
 
 {
-  if ((param_1 & 4) != 0) {
+  if ((contextFlags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x467,
                        ASSERT_TYPE_ASSERT,"(!(contextFlags & ANTILAG_CONTEXT_BONE_POS))",
                        "%s\n\tAntilag Scene does not support ANTILAG_CONTEXT_BONE_POS.");
   }
-  if ((param_1 & 8) != 0) {
+  if ((contextFlags & 8) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x468,
                        ASSERT_TYPE_ASSERT,"(!(contextFlags & ANTILAG_CONTEXT_VELOCITY))",
@@ -2430,10 +2437,10 @@ void __thiscall BgAntiLag::ValidateAntiLagScene(BgAntiLag *this,uint param_1)
 
 // 14025F600  ValidateAntiLagEntityQuery  (bgame/bg_antilag.cpp:1133)
 
-void __thiscall BgAntiLag::ValidateAntiLagEntityQuery(BgAntiLag *this,uint param_1)
+void __thiscall BgAntiLag::ValidateAntiLagEntityQuery(BgAntiLag *this,uint contextFlags)
 
 {
-  if ((char)param_1 < '\0') {
+  if ((char)contextFlags < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x46e,
                        ASSERT_TYPE_ASSERT,"(!(contextFlags & ANTILAG_CONTEXT_POSE_REWIND))",
@@ -2450,8 +2457,7 @@ void __thiscall BgAntiLag::ValidateAntiLagEntityQuery(BgAntiLag *this,uint param
 
 void __thiscall
 BgAntiLag::MarkBoneForUpdate
-          (BgAntiLag *this,BgAntiLagFrameHistory *param_1,entityState_t *param_2,
-          scr_string_t param_3)
+          (BgAntiLag *this,BgAntiLagFrameHistory *frame,entityState_t *es,scr_string_t boneId)
 
 {
   uint uVar1;
@@ -2461,34 +2467,34 @@ BgAntiLag::MarkBoneForUpdate
   BgAntiLagBone *pBVar4;
   uint uVar5;
   
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x474,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_1 == (BgAntiLagFrameHistory *)0x0) {
+  if (frame == (BgAntiLagFrameHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x475,
                        ASSERT_TYPE_ASSERT,"(frame)","%s");
   }
-  pBVar3 = AllocateEntityData(this,param_1,param_2);
+  pBVar3 = AllocateEntityData(this,frame,es);
   if (pBVar3 != (BgAntiLagEntityHistory *)0x0) {
     if (pBVar3->extDataHandle == -1) {
-      uVar1 = (param_1->entityDataExtended).m_maxSize;
+      uVar1 = (frame->entityDataExtended).m_maxSize;
       uVar5 = 200;
       if (uVar1 != 0) {
         uVar5 = uVar1;
       }
-      if (uVar5 <= (uint)(param_1->entityDataExtended).m_usedSize) {
+      if (uVar5 <= (uint)(frame->entityDataExtended).m_usedSize) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.h",0x2b3,
                            ASSERT_TYPE_ASSERT,"(unsigned)( m_usedSize ) < (unsigned)( max_size() )",
                            "m_usedSize doesn\'t index max_size()\n\t%i not in [0, %i)");
       }
-      (param_1->entityDataExtended).m_usedSize = (param_1->entityDataExtended).m_usedSize + 1;
+      (frame->entityDataExtended).m_usedSize = (frame->entityDataExtended).m_usedSize + 1;
       this_00 = (AntiLagVector<BgAntiLagBone,3> *)
-                ((param_1->entityDataExtended).m_data +
-                ((param_1->entityDataExtended).m_usedSize + -1));
+                ((frame->entityDataExtended).m_data + ((frame->entityDataExtended).m_usedSize + -1))
+      ;
       *(undefined8 *)&(((BgAntiLagBoneInfo *)this_00->m_data)->boneList).m_data[0].origin = 0;
       *(undefined8 *)
        ((longlong)&(((BgAntiLagBoneInfo *)this_00->m_data)->boneList).m_data[0].origin + 8) = 0;
@@ -2504,12 +2510,12 @@ BgAntiLag::MarkBoneForUpdate
        ((longlong)&(((BgAntiLagBoneInfo *)this_00->m_data)->boneList).m_data[2].origin + 8) = 0;
       *(undefined8 *)&(((BgAntiLagBoneInfo *)this_00->m_data)->boneList).m_data[2].dataValid = 0;
       this_00->m_maxSize = 0;
-      pBVar3->extDataHandle = (param_1->entityDataExtended).m_usedSize + -1;
+      pBVar3->extDataHandle = (frame->entityDataExtended).m_usedSize + -1;
     }
     else {
       this_00 = (AntiLagVector<BgAntiLagBone,3> *)
                 AntiLagVector<BgAntiLagEntityHistoryExtended,200>::operator[]
-                          (&param_1->entityDataExtended,pBVar3->extDataHandle);
+                          (&frame->entityDataExtended,pBVar3->extDataHandle);
     }
     if (this_00 == (AntiLagVector<BgAntiLagBone,3> *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2518,7 +2524,7 @@ BgAntiLag::MarkBoneForUpdate
     }
     pBVar4 = AntiLagVector<BgAntiLagBone,3>::push_back(this_00);
     pBVar4->dataValid = false;
-    pBVar4->boneId = param_3;
+    pBVar4->boneId = boneId;
   }
   return;
 }
@@ -2528,111 +2534,111 @@ BgAntiLag::MarkBoneForUpdate
 
 bool __thiscall
 BgAntiLag::AntiLagSceneInternal
-          (BgAntiLag *this,int param_1,int param_2,uint param_3,int param_4,bool param_5)
+          (BgAntiLag *this,int clientIndex,int ignoreEntIndex,uint contextFlags,int gameTime,
+          bool rewindPoses)
 
 {
   int iVar1;
   uint uVar2;
-  uint uVar3;
-  int iVar4;
-  bool bVar5;
-  undefined1 uVar6;
-  int iVar7;
-  BgAntiLagFrameHistory *pBVar8;
-  uint *puVar9;
-  BgAntiLagEntityHistory *pBVar10;
+  uint entIndex;
+  int gameTime_00;
+  bool bVar3;
+  undefined1 uVar4;
+  int iVar5;
+  BgAntiLagFrameHistory *pBVar6;
+  uint *puVar7;
+  BgAntiLagEntityHistory *pBVar8;
+  BgAntiLagFrameHistory *pBVar9;
+  uint uVar10;
+  int index;
   BgAntiLagFrameHistory *pBVar11;
-  uint uVar12;
-  int iVar13;
-  BgAntiLagFrameHistory *pBVar14;
-  undefined1 auVar15 [64];
+  undefined1 auVar12 [64];
   BgAntiLagFrameHistory *local_50;
   BgAntiLagFrameHistory *local_48;
   BgAntiLagFrameHistory *local_40;
   
-  iVar4 = param_4;
-  if (((0 < param_4) &&
-      (pBVar8 = GetCurrentHistoryFrame(this), pBVar8 != (BgAntiLagFrameHistory *)0x0)) &&
-     (iVar4 < pBVar8->time)) {
-    iVar13 = 0;
+  gameTime_00 = gameTime;
+  if (((0 < gameTime) &&
+      (pBVar6 = GetCurrentHistoryFrame(this), pBVar6 != (BgAntiLagFrameHistory *)0x0)) &&
+     (gameTime_00 < pBVar6->time)) {
+    index = 0;
     local_50 = (BgAntiLagFrameHistory *)0x0;
     (this->m_rewindScene->entityBackup).m_usedSize = 0;
-    param_4 = 0;
+    gameTime = 0;
     local_48 = (BgAntiLagFrameHistory *)0x0;
-    this->m_rewindScene->contextFlags = param_3;
+    this->m_rewindScene->contextFlags = contextFlags;
     this->m_rewindScene->inUse = true;
-    bVar5 = GetFrameInfoAtTime(this,param_1,iVar4,&local_50,&local_48,(float *)&param_4);
-    pBVar14 = local_48;
-    pBVar8 = local_50;
-    if (bVar5) {
+    bVar3 = GetFrameInfoAtTime(this,clientIndex,gameTime_00,&local_50,&local_48,(float *)&gameTime);
+    pBVar11 = local_48;
+    pBVar6 = local_50;
+    if (bVar3) {
       if ((local_50 == (BgAntiLagFrameHistory *)0x0) || (local_48 == (BgAntiLagFrameHistory *)0x0))
       {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x4a6,
                            ASSERT_TYPE_ASSERT,"(startFrame && endFrame)","%s");
       }
-      if (iVar4 <= local_48->time) {
+      if (gameTime_00 <= local_48->time) {
         local_40 = GetCurrentHistoryFrame(this);
-        iVar7 = local_40->time - pBVar8->time;
-        if ((param_3 & 0x10) == 0) {
-          auVar15 = ZEXT464((uint)param_4);
+        iVar5 = local_40->time - pBVar6->time;
+        if ((contextFlags & 0x10) == 0) {
+          auVar12 = ZEXT464((uint)gameTime);
         }
         else {
           Sys_ProfBeginNamedEvent(0xffff0000,"Antilag Characters");
-          pBVar14 = local_48;
-          pBVar11 = local_50;
-          iVar1 = (pBVar8->characterList).m_usedSize;
-          auVar15 = ZEXT464((uint)param_4);
+          pBVar11 = local_48;
+          pBVar9 = local_50;
+          iVar1 = (pBVar6->characterList).m_usedSize;
+          auVar12 = ZEXT464((uint)gameTime);
           if (0 < iVar1) {
             do {
-              puVar9 = AntiLagVector<unsigned_int,248>::operator[](&pBVar11->characterList,iVar13);
-              uVar12 = *puVar9;
-              if ((param_2 != uVar12) &&
-                 ((pBVar10 = GetEntityDataFromIndex(this,local_40,uVar12),
-                  pBVar10 == (BgAntiLagEntityHistory *)0x0 ||
-                  ((int)(uint)pBVar10->timeSinceChange <= iVar7)))) {
+              puVar7 = AntiLagVector<unsigned_int,248>::operator[](&pBVar9->characterList,index);
+              uVar10 = *puVar7;
+              if ((ignoreEntIndex != uVar10) &&
+                 ((pBVar8 = GetEntityDataFromIndex(this,local_40,uVar10),
+                  pBVar8 == (BgAntiLagEntityHistory *)0x0 ||
+                  ((int)(uint)pBVar8->timeSinceChange <= iVar5)))) {
                 (**(code **)(this->_padding_ + 0x30))
-                          (this,uVar12,iVar4,param_3,pBVar11,pBVar14,auVar15._0_4_);
+                          (this,uVar10,gameTime_00,contextFlags,pBVar9,pBVar11,auVar12._0_4_);
               }
-              iVar13 = iVar13 + 1;
-            } while (iVar13 < iVar1);
+              index = index + 1;
+            } while (index < iVar1);
           }
           Sys_ProfEndNamedEvent();
-          pBVar8 = pBVar11;
+          pBVar6 = pBVar9;
         }
-        uVar12 = 0;
-        pBVar11 = pBVar8;
-        if ((param_3 & 0x20) != 0) {
+        uVar10 = 0;
+        pBVar9 = pBVar6;
+        if ((contextFlags & 0x20) != 0) {
           Sys_ProfBeginNamedEvent(0xffff0000,"Antilag Movers");
-          pBVar14 = local_48;
-          pBVar11 = local_50;
-          uVar2 = (pBVar8->otherEntList).m_usedSize;
-          auVar15 = ZEXT464((uint)param_4);
+          pBVar11 = local_48;
+          pBVar9 = local_50;
+          uVar2 = (pBVar6->otherEntList).m_usedSize;
+          auVar12 = ZEXT464((uint)gameTime);
           if (uVar2 != 0) {
             do {
-              puVar9 = AntiLagVector<unsigned_int,2048>::operator[](&pBVar11->otherEntList,uVar12);
-              uVar3 = *puVar9;
-              pBVar10 = GetEntityDataFromIndex(this,local_40,uVar3);
-              if ((pBVar10 == (BgAntiLagEntityHistory *)0x0) ||
-                 (((((param_3 >> 8 & 1) == 0 || ((pBVar10->field_0x18 & 1) != 0)) &&
-                   (1 < pBVar10->entType - 3U)) && ((int)(uint)pBVar10->timeSinceChange <= iVar7))))
-              {
+              puVar7 = AntiLagVector<unsigned_int,2048>::operator[](&pBVar9->otherEntList,uVar10);
+              entIndex = *puVar7;
+              pBVar8 = GetEntityDataFromIndex(this,local_40,entIndex);
+              if ((pBVar8 == (BgAntiLagEntityHistory *)0x0) ||
+                 (((((contextFlags >> 8 & 1) == 0 || ((pBVar8->field_0x18 & 1) != 0)) &&
+                   (1 < pBVar8->entType - 3U)) && ((int)(uint)pBVar8->timeSinceChange <= iVar5)))) {
                 (**(code **)(this->_padding_ + 0x30))
-                          (this,uVar3,iVar4,param_3,pBVar11,pBVar14,auVar15._0_4_);
+                          (this,entIndex,gameTime_00,contextFlags,pBVar9,pBVar11,auVar12._0_4_);
               }
-              uVar12 = uVar12 + 1;
-            } while (uVar12 < uVar2);
+              uVar10 = uVar10 + 1;
+            } while (uVar10 < uVar2);
           }
           Sys_ProfEndNamedEvent();
         }
         Sys_ProfBeginNamedEvent(0xffff0000,"Antilag Pose");
-        if (((char)param_3 < '\0') && (param_5 != false)) {
-          uVar6 = 1;
+        if (((char)contextFlags < '\0') && (rewindPoses != false)) {
+          uVar4 = 1;
         }
         else {
-          uVar6 = 0;
+          uVar4 = 0;
         }
-        (**(code **)(this->_padding_ + 0x38))(this,pBVar11,pBVar14,auVar15._0_8_,uVar6);
+        (**(code **)(this->_padding_ + 0x38))(this,pBVar9,pBVar11,auVar12._0_8_,uVar4);
         Sys_ProfEndNamedEvent();
         return true;
       }
@@ -2649,7 +2655,7 @@ BgAntiLag::AntiLagSceneInternal
 
 // 14025EC90  RestoreAntiLagSceneInternal  (bgame/bg_antilag.cpp:1293)
 
-void __thiscall BgAntiLag::RestoreAntiLagSceneInternal(BgAntiLag *this,uint param_1)
+void __thiscall BgAntiLag::RestoreAntiLagSceneInternal(BgAntiLag *this,uint contextFlags)
 
 {
   uint uVar1;
@@ -2681,28 +2687,28 @@ void __thiscall BgAntiLag::RestoreAntiLagSceneInternal(BgAntiLag *this,uint para
 
 void __thiscall
 BgAntiLag::CopyPosition
-          (BgAntiLag *this,int param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (BgAntiLag *this,int entIndex,vec3_t *srcPosition,vec3_t *srcAngles,vec3_t *destPosition,
+          vec3_t *destAngles)
 
 {
-  if (((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)srcPosition->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)srcPosition->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)srcPosition->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x51e,
                        ASSERT_TYPE_ASSERT,
                        "(!IS_NAN(srcPosition[0]) && !IS_NAN(srcPosition[1]) && !IS_NAN(srcPosition[2]))"
                        ,"%s\n\tent %i\'s origin is invalid - (%f, %f, %f)");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_3->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_3->v[2] & 0x7f800000) != 0x7f800000)) {
-    param_4->v[0] = param_2->v[0];
-    param_4->v[1] = param_2->v[1];
-    param_4->v[2] = param_2->v[2];
-    param_5->v[0] = param_3->v[0];
-    param_5->v[1] = param_3->v[1];
-    param_5->v[2] = param_3->v[2];
+  if (((((uint)srcAngles->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)srcAngles->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)srcAngles->v[2] & 0x7f800000) != 0x7f800000)) {
+    destPosition->v[0] = srcPosition->v[0];
+    destPosition->v[1] = srcPosition->v[1];
+    destPosition->v[2] = srcPosition->v[2];
+    destAngles->v[0] = srcAngles->v[0];
+    destAngles->v[1] = srcAngles->v[1];
+    destAngles->v[2] = srcAngles->v[2];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2725,8 +2731,8 @@ BgAntiLag::CopyPosition
 
 void __thiscall
 BgAntiLag::MarkBroadPhaseEntsForUpdate
-          (BgAntiLag *this,BgAntiLagFrameHistory *param_1,playerState_s *param_2,vec3_t *param_3,
-          bitarray<2048> *param_4)
+          (BgAntiLag *this,BgAntiLagFrameHistory *frame,playerState_s *ps,vec3_t *origin,
+          bitarray<2048> *nearestEntities)
 
 {
   dvar_t *pdVar1;
@@ -2752,13 +2758,13 @@ BgAntiLag::MarkBroadPhaseEntsForUpdate
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_98 = param_3;
-  if (param_1 == (BgAntiLagFrameHistory *)0x0) {
+  local_98 = origin;
+  if (frame == (BgAntiLagFrameHistory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x52a,
                        ASSERT_TYPE_ASSERT,"(frame)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x52b,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2767,7 +2773,7 @@ BgAntiLag::MarkBroadPhaseEntsForUpdate
   local_a4 = -1;
   local_a8 = -1;
   uVar6 = 0;
-  uVar5 = param_4->array[0];
+  uVar5 = nearestEntities->array[0];
   fVar10 = fVar11;
   do {
     do {
@@ -2775,7 +2781,7 @@ BgAntiLag::MarkBroadPhaseEntsForUpdate
         uVar5 = (int)uVar6 + 1;
         uVar6 = (ulonglong)uVar5;
         if (0x3f < uVar5) {
-          if (param_2 == (playerState_s *)0x0) {
+          if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x5d4,
                                ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2788,14 +2794,14 @@ BgAntiLag::MarkBroadPhaseEntsForUpdate
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARFLT_antilagClosestCharactersRadius);
           fVar9 = (pdVar1->current).value * (pdVar1->current).value;
-          if (0x7ff < (uint)param_2->clientNum) {
+          if (0x7ff < (uint)ps->clientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x5dc,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( ps->clientNum ) < (unsigned)( ( 2048 ) )",
                                "ps->clientNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
           }
-          iVar8 = param_2->clientNum;
+          iVar8 = ps->clientNum;
           if ((local_a4 != -1) && (fVar11 < fVar9)) {
             uVar4 = truncate_cast<unsigned_short,int>(local_a4 + 1);
             this->m_preArchiveData[iVar8].closestCharacters[0] = uVar4;
@@ -2806,7 +2812,7 @@ BgAntiLag::MarkBroadPhaseEntsForUpdate
           }
           return;
         }
-        uVar5 = param_4->array[uVar6];
+        uVar5 = nearestEntities->array[uVar6];
       }
       uVar7 = LZCOUNT(uVar5);
       iVar8 = (int)uVar6 * 0x20 + uVar7;
@@ -2870,21 +2876,21 @@ LAB_14025ddbc:
 
 // 1402587E0  AddRefCountDebugItem  (bgame/bg_antilag.cpp:1377)
 
-void __thiscall BgAntiLag::AddRefCountDebugItem(BgAntiLag *this,int param_1,char *param_2)
+void __thiscall BgAntiLag::AddRefCountDebugItem(BgAntiLag *this,int index,char *debugString)
 
 {
-  if (0x1f < (uint)param_1) {
+  if (0x1f < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x562,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 32 )",
                        "index doesn\'t index MAX_REFCOUNT_DEPTH\n\t%i not in [0, %i)");
   }
-  if (param_1 != this->m_sceneAntiLagRefCount) {
+  if (index != this->m_sceneAntiLagRefCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x563,
                        ASSERT_TYPE_ASSERT,"(index == m_sceneAntiLagRefCount)","%s");
   }
-  Core_strcpy(this->m_refCountDebugStack[param_1].type,0x100,param_2);
+  Core_strcpy(this->m_refCountDebugStack[index].type,0x100,debugString);
   return;
 }
 
@@ -2910,7 +2916,7 @@ void __thiscall BgAntiLag::PrintRefCountAssertInfo(BgAntiLag *this)
 
 // 14025F710  ValidateRefCountZero  (bgame/bg_antilag.cpp:1400)
 
-void __thiscall BgAntiLag::ValidateRefCountZero(BgAntiLag *this,char *param_1)
+void __thiscall BgAntiLag::ValidateRefCountZero(BgAntiLag *this,char *debugId)
 
 {
   if (this->m_sceneAntiLagRefCount != 0) {
@@ -2927,7 +2933,7 @@ void __thiscall BgAntiLag::ValidateRefCountZero(BgAntiLag *this,char *param_1)
 // 140259320  AntiLagSceneRefcount  (bgame/bg_antilag.cpp:1408)
 
 bool __thiscall
-BgAntiLag::AntiLagSceneRefcount(BgAntiLag *this,uint param_1,int param_2,char *param_3)
+BgAntiLag::AntiLagSceneRefcount(BgAntiLag *this,uint contextFlags,int time,char *debugId)
 
 {
   uint uVar1;
@@ -2940,18 +2946,18 @@ BgAntiLag::AntiLagSceneRefcount(BgAntiLag *this,uint param_1,int param_2,char *p
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x588,
                          ASSERT_TYPE_ASSERT,"","m_sceneAntiLagRefCount == 0");
     }
-    this->m_sceneAntiLagContext = param_1;
-    this->m_sceneAntiLagTime = param_2;
+    this->m_sceneAntiLagContext = contextFlags;
+    this->m_sceneAntiLagTime = time;
   }
   else {
-    if ((this->m_sceneAntiLagContext & param_1) != param_1) {
+    if ((this->m_sceneAntiLagContext & contextFlags) != contextFlags) {
       Com_Printf(0,"Antilag refcount error: On %s request.\n");
       PrintRefCountAssertInfo(this);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x583,
                          ASSERT_TYPE_ASSERT,"","Context %d");
     }
-    if (param_2 != this->m_sceneAntiLagTime) {
+    if (time != this->m_sceneAntiLagTime) {
       Com_Printf(0,"Antilag refcount error: On %s request.\n");
       PrintRefCountAssertInfo(this);
                     /* WARNING: Subroutine does not return */
@@ -2971,7 +2977,7 @@ BgAntiLag::AntiLagSceneRefcount(BgAntiLag *this,uint param_1,int param_2,char *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x563,
                        ASSERT_TYPE_ASSERT,"(index == m_sceneAntiLagRefCount)","%s");
   }
-  Core_strcpy(this->m_refCountDebugStack[(int)uVar1].type,0x100,param_3);
+  Core_strcpy(this->m_refCountDebugStack[(int)uVar1].type,0x100,debugId);
   this->m_sceneAntiLagRefCount = this->m_sceneAntiLagRefCount + 1;
   return this->m_sceneAntiLagRefCount == 1;
 }
@@ -2979,7 +2985,7 @@ BgAntiLag::AntiLagSceneRefcount(BgAntiLag *this,uint param_1,int param_2,char *p
 
 // 14025EDA0  RestoreAntiLagSceneRefcount  (bgame/bg_antilag.cpp:1433)
 
-bool __thiscall BgAntiLag::RestoreAntiLagSceneRefcount(BgAntiLag *this,char *param_1)
+bool __thiscall BgAntiLag::RestoreAntiLagSceneRefcount(BgAntiLag *this,char *debugId)
 
 {
   int *piVar1;
@@ -2998,7 +3004,7 @@ bool __thiscall BgAntiLag::RestoreAntiLagSceneRefcount(BgAntiLag *this,char *par
   }
   pcVar4 = (char *)((longlong)this->m_antiLagHistory +
                    (longlong)this->m_sceneAntiLagRefCount * 0x100 + 0x554);
-  if (param_1 == (char *)0x0) {
+  if (debugId == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -3008,7 +3014,7 @@ bool __thiscall BgAntiLag::RestoreAntiLagSceneRefcount(BgAntiLag *this,char *par
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar6 = (longlong)param_1 - (longlong)pcVar4;
+  lVar6 = (longlong)debugId - (longlong)pcVar4;
   lVar5 = 0x7fffffff;
   do {
     pcVar2 = pcVar4 + lVar6;
@@ -3052,7 +3058,8 @@ int __thiscall BgAntiLag::GetAntiLagRefcount(BgAntiLag *this)
 
 void __thiscall
 BgAntiLag::AddClosestCharacter
-          (BgAntiLag *this,entityState_t *param_1,vec3_t *param_2,int *param_3,float *param_4)
+          (BgAntiLag *this,entityState_t *es,vec3_t *origin,int *closestCharacters,
+          float *closestCharactersDistSq)
 
 {
   float fVar1;
@@ -3063,36 +3070,36 @@ BgAntiLag::AddClosestCharacter
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x5b7,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (closestCharacters == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x5b8,
                        ASSERT_TYPE_ASSERT,"(closestCharacters)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (closestCharactersDistSq == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x5b9,
                        ASSERT_TYPE_ASSERT,"(closestCharactersDistSq)","%s");
   }
-  (**(code **)(this->_padding_ + 0x20))(this,(int)param_1->number,&local_48);
-  fVar1 = (param_2->v[1] - local_44) * (param_2->v[1] - local_44) +
-          (param_2->v[0] - local_48) * (param_2->v[0] - local_48) +
-          (param_2->v[2] - local_40) * (param_2->v[2] - local_40);
-  if (*param_4 <= fVar1) {
-    if (fVar1 < param_4[1]) {
-      param_3[1] = (int)param_1->number;
-      param_4[1] = fVar1;
+  (**(code **)(this->_padding_ + 0x20))(this,(int)es->number,&local_48);
+  fVar1 = (origin->v[1] - local_44) * (origin->v[1] - local_44) +
+          (origin->v[0] - local_48) * (origin->v[0] - local_48) +
+          (origin->v[2] - local_40) * (origin->v[2] - local_40);
+  if (*closestCharactersDistSq <= fVar1) {
+    if (fVar1 < closestCharactersDistSq[1]) {
+      closestCharacters[1] = (int)es->number;
+      closestCharactersDistSq[1] = fVar1;
     }
   }
   else {
-    param_3[1] = *param_3;
-    param_4[1] = *param_4;
-    *param_3 = (int)param_1->number;
-    *param_4 = fVar1;
+    closestCharacters[1] = *closestCharacters;
+    closestCharactersDistSq[1] = *closestCharactersDistSq;
+    *closestCharacters = (int)es->number;
+    *closestCharactersDistSq = fVar1;
   }
   return;
 }
@@ -3107,7 +3114,8 @@ BgAntiLag::AddClosestCharacter
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __thiscall
-BgAntiLag::PackClosestCharacters(BgAntiLag *this,playerState_s *param_1,int *param_2,float *param_3)
+BgAntiLag::PackClosestCharacters
+          (BgAntiLag *this,playerState_s *ps,int *closestCharacters,float *closestCharactersDistSq)
 
 {
   int iVar1;
@@ -3116,17 +3124,17 @@ BgAntiLag::PackClosestCharacters(BgAntiLag *this,playerState_s *param_1,int *par
   float fVar4;
   
   pdVar2 = DCONST_DVARFLT_antilagClosestCharactersRadius;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x5d4,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (closestCharacters == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x5d5,
                        ASSERT_TYPE_ASSERT,"(closestCharacters)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (closestCharactersDistSq == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x5d6,
                        ASSERT_TYPE_ASSERT,"(closestCharactersDistSq)","%s");
@@ -3138,19 +3146,19 @@ BgAntiLag::PackClosestCharacters(BgAntiLag *this,playerState_s *param_1,int *par
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_antilagClosestCharactersRadius);
   fVar4 = (pdVar2->current).value * (pdVar2->current).value;
-  if (0x7ff < (uint)param_1->clientNum) {
+  if (0x7ff < (uint)ps->clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x5dc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ps->clientNum ) < (unsigned)( ( 2048 ) )",
                        "ps->clientNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  iVar1 = param_1->clientNum;
-  if ((*param_2 != -1) && (*param_3 < fVar4)) {
-    uVar3 = truncate_cast<unsigned_short,int>(*param_2 + 1);
+  iVar1 = ps->clientNum;
+  if ((*closestCharacters != -1) && (*closestCharactersDistSq < fVar4)) {
+    uVar3 = truncate_cast<unsigned_short,int>(*closestCharacters + 1);
     this->m_preArchiveData[iVar1].closestCharacters[0] = uVar3;
   }
-  if ((param_2[1] != -1) && (param_3[1] < fVar4)) {
-    uVar3 = truncate_cast<unsigned_short,int>(param_2[1] + 1);
+  if ((closestCharacters[1] != -1) && (closestCharactersDistSq[1] < fVar4)) {
+    uVar3 = truncate_cast<unsigned_short,int>(closestCharacters[1] + 1);
     this->m_preArchiveData[iVar1].closestCharacters[1] = uVar3;
   }
   return;
@@ -3160,7 +3168,8 @@ BgAntiLag::PackClosestCharacters(BgAntiLag *this,playerState_s *param_1,int *par
 // 14025F550  UnpackClosestCharacters  (bgame/bg_antilag.cpp:1515)
 
 int __thiscall
-BgAntiLag::UnpackClosestCharacters(BgAntiLag *this,BgAntiLagEntity *param_1,int *param_2)
+BgAntiLag::UnpackClosestCharacters
+          (BgAntiLag *this,BgAntiLagEntity *entAntilag,int *outClosestCharacters)
 
 {
   ushort uVar1;
@@ -3168,21 +3177,21 @@ BgAntiLag::UnpackClosestCharacters(BgAntiLag *this,BgAntiLagEntity *param_1,int 
   uint uVar3;
   ulonglong uVar4;
   
-  if (param_2 == (int *)0x0) {
+  if (outClosestCharacters == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x5ef,
                        ASSERT_TYPE_ASSERT,"(outClosestCharacters)","%s");
   }
-  uVar1 = param_1->closestCharacters[0];
-  uVar2 = param_1->closestCharacters[1];
+  uVar1 = entAntilag->closestCharacters[0];
+  uVar2 = entAntilag->closestCharacters[1];
   if (uVar1 != 0) {
-    *param_2 = uVar1 - 1;
+    *outClosestCharacters = uVar1 - 1;
   }
   uVar3 = (uint)(uVar1 != 0);
   if (uVar2 != 0) {
     uVar4 = (ulonglong)uVar3;
     uVar3 = uVar3 + 1;
-    param_2[uVar4] = uVar2 - 1;
+    outClosestCharacters[uVar4] = uVar2 - 1;
   }
   return uVar3;
 }
@@ -3192,101 +3201,102 @@ BgAntiLag::UnpackClosestCharacters(BgAntiLag *this,BgAntiLagEntity *param_1,int 
 
 bool __thiscall
 BgAntiLag::GetClosestCharacters
-          (BgAntiLag *this,int param_1,uint param_2,int param_3,uint param_4,uint *param_5,
-          BgAntiLagEntityInfo *param_6)
+          (BgAntiLag *this,int clientNum,uint contextFlags,int gameTime,uint maxOutInfos,
+          uint *outNumInfoItems,BgAntiLagEntityInfo *outInfoList)
 
 {
-  uint *puVar1;
-  uint *puVar2;
-  BgAntiLagFrameHistory *pBVar3;
-  bool bVar4;
-  BgAntiLagEntityHistory *pBVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  bool bVar8;
-  undefined4 uVar9;
-  float fVar10;
+  uint *outNumInfoItems_00;
+  uint *endFrame;
+  BgAntiLagFrameHistory *frame;
+  bool bVar1;
+  BgAntiLagEntityHistory *pBVar2;
+  longlong lVar3;
+  ulonglong uVar4;
+  bool bVar5;
+  undefined4 uVar6;
+  float progress;
   float local_res18 [2];
   int local_res20;
   BgAntiLagFrameHistory *local_78;
   BgAntiLagFrameHistory *local_70;
   undefined8 local_68;
   
-  puVar1 = param_5;
+  outNumInfoItems_00 = outNumInfoItems;
   local_68 = 0xfffffffffffffffe;
-  local_res20 = param_3;
-  if (param_5 == (uint *)0x0) {
+  local_res20 = gameTime;
+  if (outNumInfoItems == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x607,
                        ASSERT_TYPE_ASSERT,"(outNumInfoItems)","%s");
   }
-  if (param_6 == (BgAntiLagEntityInfo *)0x0) {
+  if (outInfoList == (BgAntiLagEntityInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x608,
                        ASSERT_TYPE_ASSERT,"(outInfoList)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"BgAntiLag::GetClosestCharacters");
-  lVar6 = 0;
-  *puVar1 = 0;
+  lVar3 = 0;
+  *outNumInfoItems_00 = 0;
   local_78 = (BgAntiLagFrameHistory *)0x0;
-  param_5 = (uint *)0x0;
+  outNumInfoItems = (uint *)0x0;
   local_70 = (BgAntiLagFrameHistory *)0x0;
-  uVar9 = 0;
+  uVar6 = 0;
   local_res18[0] = 0.0;
-  if ((char)param_2 < '\0') {
+  if ((char)contextFlags < '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x46e,
                        ASSERT_TYPE_ASSERT,"(!(contextFlags & ANTILAG_CONTEXT_POSE_REWIND))",
                        "%s\n\tGetEntityInfoAtTime does not support ANTILAG_CONTEXT_POSE_REWIND.");
   }
-  bVar4 = GetFrameInfoAtTime(this,param_1,param_3,&local_78,(BgAntiLagFrameHistory **)&param_5,
-                             local_res18);
-  pBVar3 = local_78;
-  puVar2 = param_5;
-  if (bVar4) {
-    if ((local_78 == (BgAntiLagFrameHistory *)0x0) || (param_5 == (uint *)0x0)) {
+  bVar1 = GetFrameInfoAtTime(this,clientNum,gameTime,&local_78,
+                             (BgAntiLagFrameHistory **)&outNumInfoItems,local_res18);
+  frame = local_78;
+  endFrame = outNumInfoItems;
+  if (bVar1) {
+    if ((local_78 == (BgAntiLagFrameHistory *)0x0) || (outNumInfoItems == (uint *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x2da,
                          ASSERT_TYPE_ASSERT,"(*outStartFrame && *outEndFrame)","%s");
     }
-    if ((param_2 & 8) != 0) {
+    if ((contextFlags & 8) != 0) {
       local_78 = (BgAntiLagFrameHistory *)0x0;
-      param_5 = (uint *)CONCAT44(param_5._4_4_,uVar9);
-      GetFrameInfoAtTime(this,param_1,pBVar3->time + -1,&local_70,&local_78,(float *)&param_5);
+      outNumInfoItems = (uint *)CONCAT44(outNumInfoItems._4_4_,uVar6);
+      GetFrameInfoAtTime(this,clientNum,frame->time + -1,&local_70,&local_78,
+                         (float *)&outNumInfoItems);
     }
-    bVar4 = (int)puVar2[0x1f2a] < local_res20;
-    pBVar5 = GetEntityDataFromIndex(this,pBVar3,param_1);
-    if (pBVar5 == (BgAntiLagEntityHistory *)0x0) goto LAB_14025bbb5;
-    bVar8 = *(ushort *)&pBVar5->field_0x2c != 0;
-    if (bVar8) {
-      param_5 = (uint *)CONCAT44(param_5._4_4_,*(ushort *)&pBVar5->field_0x2c - 1);
+    bVar1 = (int)endFrame[0x1f2a] < local_res20;
+    pBVar2 = GetEntityDataFromIndex(this,frame,clientNum);
+    if (pBVar2 == (BgAntiLagEntityHistory *)0x0) goto LAB_14025bbb5;
+    bVar5 = *(ushort *)&pBVar2->field_0x2c != 0;
+    if (bVar5) {
+      outNumInfoItems = (uint *)CONCAT44(outNumInfoItems._4_4_,*(ushort *)&pBVar2->field_0x2c - 1);
     }
-    uVar7 = (ulonglong)bVar8;
-    if (*(ushort *)&pBVar5->field_0x2e != 0) {
-      *(uint *)((longlong)&param_5 + uVar7 * 4) = *(ushort *)&pBVar5->field_0x2e - 1;
-      uVar7 = (ulonglong)(bVar8 + 1);
+    uVar4 = (ulonglong)bVar5;
+    if (*(ushort *)&pBVar2->field_0x2e != 0) {
+      *(uint *)((longlong)&outNumInfoItems + uVar4 * 4) = *(ushort *)&pBVar2->field_0x2e - 1;
+      uVar4 = (ulonglong)(bVar5 + 1);
     }
-    if (2 < (uint)uVar7) {
+    if (2 < (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x626,
                          ASSERT_TYPE_ASSERT,"( numClosestCharacters ) <= ( 2 )",
                          "numClosestCharacters not in [0, NUM_ANTILAG_CLOSEST_CHARACTERS]\n\t%u not in [0, %u]"
                         );
     }
-    fVar10 = local_res18[0];
-    if (uVar7 != 0) {
+    progress = local_res18[0];
+    if (uVar4 != 0) {
       do {
-        AddListAtTimeInfo(this,param_1,*(int *)((longlong)&param_5 + lVar6 * 4),param_2,param_4,
-                          puVar1,param_6,pBVar3,(BgAntiLagFrameHistory *)puVar2,local_70,bVar4,
-                          fVar10);
-        lVar6 = lVar6 + 1;
-      } while (lVar6 < (longlong)uVar7);
+        AddListAtTimeInfo(this,clientNum,*(int *)((longlong)&outNumInfoItems + lVar3 * 4),
+                          contextFlags,maxOutInfos,outNumInfoItems_00,outInfoList,frame,
+                          (BgAntiLagFrameHistory *)endFrame,local_70,bVar1,progress);
+        lVar3 = lVar3 + 1;
+      } while (lVar3 < (longlong)uVar4);
     }
   }
-  lVar6 = 1;
+  lVar3 = 1;
 LAB_14025bbb5:
   Sys_ProfEndNamedEvent();
-  return SUB81(lVar6,0);
+  return SUB81(lVar3,0);
 }
 
 
@@ -3294,7 +3304,7 @@ LAB_14025bbb5:
 // global DCONST_DVARBOOL_antilagUseClosestCharacters 14bb30070 HighGlobal dvar_t * (8)
 
 void __thiscall
-BgAntiLag::ArchiveClosestCharacters(BgAntiLag *this,BgAntiLagEntity *param_1,BgHandler *param_2)
+BgAntiLag::ArchiveClosestCharacters(BgAntiLag *this,BgAntiLagEntity *entAntilag,BgHandler *handler)
 
 {
   dvar_t *pdVar1;
@@ -3307,7 +3317,7 @@ BgAntiLag::ArchiveClosestCharacters(BgAntiLag *this,BgAntiLagEntity *param_1,BgH
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_antilagUseClosestCharacters);
   if ((pdVar1->current).enabled != false) {
-    if (0x7ff < param_1->entityIndex) {
+    if (0x7ff < entAntilag->entityIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x63d,
                          ASSERT_TYPE_ASSERT,
@@ -3315,10 +3325,10 @@ BgAntiLag::ArchiveClosestCharacters(BgAntiLag *this,BgAntiLagEntity *param_1,BgH
                          "entAntilag->entityIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                         );
     }
-    param_1->closestCharacters[0] =
-         this->m_preArchiveData[param_1->entityIndex].closestCharacters[0];
-    param_1->closestCharacters[1] =
-         this->m_preArchiveData[param_1->entityIndex].closestCharacters[1];
+    entAntilag->closestCharacters[0] =
+         this->m_preArchiveData[entAntilag->entityIndex].closestCharacters[0];
+    entAntilag->closestCharacters[1] =
+         this->m_preArchiveData[entAntilag->entityIndex].closestCharacters[1];
   }
   return;
 }
@@ -3328,19 +3338,19 @@ BgAntiLag::ArchiveClosestCharacters(BgAntiLag *this,BgAntiLagEntity *param_1,BgH
 
 bool __thiscall
 BgAntiLag::GetLerpMoverOverlap
-          (BgAntiLag *this,vec3_t *param_1,float param_2,float param_3,
-          BgAntiLagLerpMoverCmd *param_4)
+          (BgAntiLag *this,vec3_t *playerOrigin,float playerRadius,float playerHeight,
+          BgAntiLagLerpMoverCmd *command)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (((param_4->origin).v[2] <= param_1->v[2] + param_3) &&
-     (param_1->v[2] <= (param_4->origin).v[2] + param_4->height)) {
-    fVar1 = param_2 + param_4->radius;
-    fVar2 = (param_4->origin).v[0] - param_1->v[0];
-    fVar3 = (param_4->origin).v[1] - param_1->v[1];
+  if (((command->origin).v[2] <= playerOrigin->v[2] + playerHeight) &&
+     (playerOrigin->v[2] <= (command->origin).v[2] + command->height)) {
+    fVar1 = playerRadius + command->radius;
+    fVar2 = (command->origin).v[0] - playerOrigin->v[0];
+    fVar3 = (command->origin).v[1] - playerOrigin->v[1];
     return fVar3 * fVar3 + fVar2 * fVar2 < fVar1 * fVar1;
   }
   return false;
@@ -3349,7 +3359,7 @@ BgAntiLag::GetLerpMoverOverlap
 
 // 14025D2C0  GetLerpMoverCommandIndex  (bgame/bg_antilag.cpp:1624)
 
-uint __thiscall BgAntiLag::GetLerpMoverCommandIndex(BgAntiLag *this,uint param_1)
+uint __thiscall BgAntiLag::GetLerpMoverCommandIndex(BgAntiLag *this,uint commandNum)
 
 {
   uint uVar1;
@@ -3368,12 +3378,12 @@ uint __thiscall BgAntiLag::GetLerpMoverCommandIndex(BgAntiLag *this,uint param_1
                        "m_lerpMoverCommandBegin doesn\'t index MAX_ANTILAG_LERP_MOVER_COMMANDS\n\t%i not in [0, %i)"
                       );
   }
-  if (this->m_lerpMoverCommandCount < param_1) {
+  if (this->m_lerpMoverCommandCount < commandNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x65b,
                        ASSERT_TYPE_ASSERT,"(commandNum <= m_lerpMoverCommandCount)","%s");
   }
-  uVar1 = this->m_lerpMoverCommandBegin + param_1;
+  uVar1 = this->m_lerpMoverCommandBegin + commandNum;
   uVar2 = uVar1 - 100;
   if (uVar1 < 100) {
     uVar2 = uVar1;
@@ -3396,8 +3406,8 @@ uint __thiscall BgAntiLag::GetLerpMoverCommandIndex(BgAntiLag *this,uint param_1
 
 void __thiscall
 BgAntiLag::GetClosestLerpMovers
-          (BgAntiLag *this,uint param_1,vec3_t *param_2,float param_3,float param_4,
-          BgAntiLagLerpMoversClosest *param_5)
+          (BgAntiLag *this,uint time,vec3_t *origin,float radius,float height,
+          BgAntiLagLerpMoversClosest *out_movers)
 
 {
   float fVar1;
@@ -3411,10 +3421,10 @@ BgAntiLag::GetClosestLerpMovers
   ulonglong uVar9;
   uint uVar10;
   uint uVar11;
-  vec3_t *pvVar12;
+  vec3_t *out_result;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  uint *puVar15;
+  uint *puVar14;
   undefined1 auStackY_b8 [32];
   uint local_70 [4];
   ulonglong local_60;
@@ -3433,10 +3443,10 @@ BgAntiLag::GetClosestLerpMovers
                        "m_lerpMoverCommandBegin doesn\'t index MAX_ANTILAG_LERP_MOVER_COMMANDS\n\t%i not in [0, %i)"
                       );
   }
-  uVar14 = 0;
+  uVar13 = 0;
   bVar6 = false;
   uVar11 = 0;
-  uVar13 = 0;
+  uVar12 = 0;
   bVar7 = false;
   if (this->m_lerpMoverCommandCount != 0) {
     do {
@@ -3454,16 +3464,16 @@ BgAntiLag::GetClosestLerpMovers
       if (500000 < uVar2) {
         bVar6 = true;
       }
-      if ((uVar3 < param_1) && (param_1 <= this->m_lerpMoverCommands[uVar8].endTime)) {
+      if ((uVar3 < time) && (time <= this->m_lerpMoverCommands[uVar8].endTime)) {
         fVar1 = this->m_lerpMoverCommands[uVar8].origin.v[2];
-        if ((fVar1 <= param_2->v[2] + param_4) &&
-           ((param_2->v[2] <= fVar1 + this->m_lerpMoverCommands[uVar8].height &&
-            (fVar4 = this->m_lerpMoverCommands[uVar8].origin.v[0] - param_2->v[0],
-            fVar5 = this->m_lerpMoverCommands[uVar8].origin.v[1] - param_2->v[1],
-            fVar1 = param_3 + this->m_lerpMoverCommands[uVar8].radius,
+        if ((fVar1 <= origin->v[2] + height) &&
+           ((origin->v[2] <= fVar1 + this->m_lerpMoverCommands[uVar8].height &&
+            (fVar4 = this->m_lerpMoverCommands[uVar8].origin.v[0] - origin->v[0],
+            fVar5 = this->m_lerpMoverCommands[uVar8].origin.v[1] - origin->v[1],
+            fVar1 = radius + this->m_lerpMoverCommands[uVar8].radius,
             fVar5 * fVar5 + fVar4 * fVar4 < fVar1 * fVar1)))) {
           uVar10 = 0;
-          if (uVar13 != 0) {
+          if (uVar12 != 0) {
             do {
               if (this->m_lerpMoverCommands[local_70[uVar10]].userId == uVar2) {
                 if (this->m_lerpMoverCommands[local_70[uVar10]].startTime < uVar3) {
@@ -3472,11 +3482,11 @@ BgAntiLag::GetClosestLerpMovers
                 goto LAB_14025becd;
               }
               uVar10 = uVar10 + 1;
-            } while (uVar10 < uVar13);
+            } while (uVar10 < uVar12);
           }
-          if (uVar13 < 3) {
-            uVar9 = (ulonglong)uVar13;
-            uVar13 = uVar13 + 1;
+          if (uVar12 < 3) {
+            uVar9 = (ulonglong)uVar12;
+            uVar12 = uVar12 + 1;
             local_70[uVar9] = uVar8;
           }
         }
@@ -3486,23 +3496,23 @@ LAB_14025becd:
       bVar7 = bVar6;
     } while (uVar11 < this->m_lerpMoverCommandCount);
   }
-  param_5->profileCount = 0;
+  out_movers->profileCount = 0;
   if (bVar6) {
-    param_5->profileCount = this->m_lerpMoverCommandCount;
+    out_movers->profileCount = this->m_lerpMoverCommandCount;
   }
-  param_5->stateCount = uVar13;
-  if (uVar13 != 0) {
-    puVar15 = local_70;
-    pvVar12 = &param_5->states[0].angles;
+  out_movers->stateCount = uVar12;
+  if (uVar12 != 0) {
+    puVar14 = local_70;
+    out_result = &out_movers->states[0].angles;
     do {
-      if (2 < uVar14) {
+      if (2 < uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x6b3,
                            ASSERT_TYPE_ASSERT,"(unsigned)( pendingCommandNum ) < (unsigned)( 3 )",
                            "pendingCommandNum doesn\'t index MAX_ANTILAG_LERP_MOVER_STATES\n\t%i not in [0, %i)"
                           );
       }
-      uVar11 = *puVar15;
+      uVar11 = *puVar14;
       if (99 < uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x6b5,
@@ -3513,22 +3523,22 @@ LAB_14025becd:
       ScriptableBg_LerpVector
                 (&this->m_lerpMoverCommands[uVar11].startOrigin,
                  &this->m_lerpMoverCommands[uVar11].endOrigin,
-                 this->m_lerpMoverCommands[uVar11].startTime,param_1,
+                 this->m_lerpMoverCommands[uVar11].startTime,time,
                  this->m_lerpMoverCommands[uVar11].seconds,
                  this->m_lerpMoverCommands[uVar11].secondsAccel,
-                 this->m_lerpMoverCommands[uVar11].secondsDecel,pvVar12 + -1);
+                 this->m_lerpMoverCommands[uVar11].secondsDecel,out_result + -1);
       ScriptableBg_LerpVector
                 (&this->m_lerpMoverCommands[uVar11].startAngles,
                  &this->m_lerpMoverCommands[uVar11].endAngles,
-                 this->m_lerpMoverCommands[uVar11].startTime,param_1,
+                 this->m_lerpMoverCommands[uVar11].startTime,time,
                  this->m_lerpMoverCommands[uVar11].seconds,
                  this->m_lerpMoverCommands[uVar11].secondsAccel,
-                 this->m_lerpMoverCommands[uVar11].secondsDecel,pvVar12);
-      uVar14 = uVar14 + 1;
-      *(Bounds **)((longlong)pvVar12 + 0x10) = &this->m_lerpMoverCommands[uVar11].bounds;
-      puVar15 = puVar15 + 1;
-      pvVar12 = (vec3_t *)((longlong)pvVar12 + 0x28);
-    } while (uVar14 < uVar13);
+                 this->m_lerpMoverCommands[uVar11].secondsDecel,out_result);
+      uVar13 = uVar13 + 1;
+      *(Bounds **)((longlong)out_result + 0x10) = &this->m_lerpMoverCommands[uVar11].bounds;
+      puVar14 = puVar14 + 1;
+      out_result = (vec3_t *)((longlong)out_result + 0x28);
+    } while (uVar13 < uVar12);
   }
   return;
 }
@@ -3536,13 +3546,13 @@ LAB_14025becd:
 
 // 14025EAB0  PurgeLerpMoverCommands  (bgame/bg_antilag.cpp:1730)
 
-void __thiscall BgAntiLag::PurgeLerpMoverCommands(BgAntiLag *this,uint param_1)
+void __thiscall BgAntiLag::PurgeLerpMoverCommands(BgAntiLag *this,uint time)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (1999 < param_1) {
+  if (1999 < time) {
     if (100 < this->m_lerpMoverCommandCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_antilag.cpp",0x6c8,
@@ -3559,7 +3569,7 @@ void __thiscall BgAntiLag::PurgeLerpMoverCommands(BgAntiLag *this,uint param_1)
     uVar2 = this->m_lerpMoverCommandCount;
     if (uVar2 != 0) {
       do {
-        if (param_1 - 2000 <= this->m_lerpMoverCommands[this->m_lerpMoverCommandBegin].endTime) {
+        if (time - 2000 <= this->m_lerpMoverCommands[this->m_lerpMoverCommandBegin].endTime) {
           return;
         }
         uVar2 = uVar2 - 1;
@@ -3578,7 +3588,7 @@ void __thiscall BgAntiLag::PurgeLerpMoverCommands(BgAntiLag *this,uint param_1)
 
 // 140258470  AddLerpMoverCommand  (bgame/bg_antilag.cpp:1752)
 
-void __thiscall BgAntiLag::AddLerpMoverCommand(BgAntiLag *this,BgAntiLagLerpMoverCmd *param_1)
+void __thiscall BgAntiLag::AddLerpMoverCommand(BgAntiLag *this,BgAntiLagLerpMoverCmd *cmd)
 
 {
   BgAntiLagLerpMoverCmd *pBVar1;
@@ -3612,37 +3622,37 @@ void __thiscall BgAntiLag::AddLerpMoverCommand(BgAntiLag *this,BgAntiLagLerpMove
                          "commandIndex doesn\'t index MAX_ANTILAG_LERP_MOVER_COMMANDS\n\t%i not in [0, %i)"
                         );
     }
-    uVar4 = *(undefined8 *)((longlong)&(param_1->bounds).midPoint + 4);
-    uVar5 = *(undefined8 *)&(param_1->bounds).halfSize;
-    uVar6 = *(undefined8 *)((longlong)&(param_1->bounds).halfSize + 8);
+    uVar4 = *(undefined8 *)((longlong)&(cmd->bounds).midPoint + 4);
+    uVar5 = *(undefined8 *)&(cmd->bounds).halfSize;
+    uVar6 = *(undefined8 *)((longlong)&(cmd->bounds).halfSize + 8);
     pBVar1 = this->m_lerpMoverCommands + uVar8;
-    *(undefined8 *)pBVar1 = *(undefined8 *)param_1;
+    *(undefined8 *)pBVar1 = *(undefined8 *)cmd;
     *(undefined8 *)((longlong)&(pBVar1->bounds).midPoint + 4) = uVar4;
     *(undefined8 *)&(pBVar1->bounds).halfSize = uVar5;
     *(undefined8 *)((longlong)&(pBVar1->bounds).halfSize + 8) = uVar6;
-    uVar4 = *(undefined8 *)((longlong)&param_1->startOrigin + 8);
-    uVar5 = *(undefined8 *)((longlong)&param_1->startAngles + 4);
-    uVar6 = *(undefined8 *)&param_1->endTime;
+    uVar4 = *(undefined8 *)((longlong)&cmd->startOrigin + 8);
+    uVar5 = *(undefined8 *)((longlong)&cmd->startAngles + 4);
+    uVar6 = *(undefined8 *)&cmd->endTime;
     pvVar2 = &this->m_lerpMoverCommands[uVar8].startOrigin;
-    *(undefined8 *)pvVar2 = *(undefined8 *)&param_1->startOrigin;
+    *(undefined8 *)pvVar2 = *(undefined8 *)&cmd->startOrigin;
     *(undefined8 *)((longlong)pvVar2 + 8) = uVar4;
     *(undefined8 *)((longlong)pvVar2 + 0x10) = uVar5;
     *(undefined8 *)(pvVar2 + 2) = uVar6;
-    uVar4 = *(undefined8 *)&param_1->endAngles;
-    uVar5 = *(undefined8 *)((longlong)&param_1->endAngles + 8);
-    uVar6 = *(undefined8 *)((longlong)&param_1->origin + 4);
+    uVar4 = *(undefined8 *)&cmd->endAngles;
+    uVar5 = *(undefined8 *)((longlong)&cmd->endAngles + 8);
+    uVar6 = *(undefined8 *)((longlong)&cmd->origin + 4);
     puVar3 = (undefined8 *)((longlong)&this->m_lerpMoverCommands[uVar8].endOrigin + 4);
-    *puVar3 = *(undefined8 *)((longlong)&param_1->endOrigin + 4);
+    *puVar3 = *(undefined8 *)((longlong)&cmd->endOrigin + 4);
     puVar3[1] = uVar4;
     puVar3[2] = uVar5;
     puVar3[3] = uVar6;
-    fVar7 = param_1->height;
-    uVar4 = *(undefined8 *)&param_1->seconds;
+    fVar7 = cmd->height;
+    uVar4 = *(undefined8 *)&cmd->seconds;
     pBVar1 = this->m_lerpMoverCommands + uVar8;
-    pBVar1->radius = param_1->radius;
+    pBVar1->radius = cmd->radius;
     pBVar1->height = fVar7;
     *(undefined8 *)(&pBVar1->radius + 2) = uVar4;
-    this->m_lerpMoverCommands[uVar8].secondsDecel = param_1->secondsDecel;
+    this->m_lerpMoverCommands[uVar8].secondsDecel = cmd->secondsDecel;
     this->m_lerpMoverCommandCount = this->m_lerpMoverCommandCount + 1;
     if (100 < this->m_lerpMoverCommandCount) {
                     /* WARNING: Subroutine does not return */
@@ -3661,26 +3671,27 @@ void __thiscall BgAntiLag::AddLerpMoverCommand(BgAntiLag *this,BgAntiLagLerpMove
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BgAntiLag::GetAntilagPlayerOrigin(playerState_s *param_1,int *param_2,vec3_t *param_3)
+void __cdecl
+BgAntiLag::GetAntilagPlayerOrigin(playerState_s *ps,int *outIgnoreEntIndex,vec3_t *outOrigin)
 
 {
   int iVar1;
   float fVar2;
   
-  iVar1 = BGVehicles::IsRemoteDrivingVehicle(param_1);
+  iVar1 = BGVehicles::IsRemoteDrivingVehicle(ps);
   if (iVar1 == 0) {
-    *param_2 = param_1->clientNum;
-    param_3->v[0] = (param_1->origin).v[0];
-    param_3->v[1] = (param_1->origin).v[1];
-    fVar2 = (param_1->origin).v[2];
+    *outIgnoreEntIndex = ps->clientNum;
+    outOrigin->v[0] = (ps->origin).v[0];
+    outOrigin->v[1] = (ps->origin).v[1];
+    fVar2 = (ps->origin).v[2];
   }
   else {
-    *param_2 = (param_1->vehicleState).entity;
-    param_3->v[0] = (param_1->vehicleState).origin.v[0];
-    param_3->v[1] = (param_1->vehicleState).origin.v[1];
-    fVar2 = (param_1->vehicleState).origin.v[2];
+    *outIgnoreEntIndex = (ps->vehicleState).entity;
+    outOrigin->v[0] = (ps->vehicleState).origin.v[0];
+    outOrigin->v[1] = (ps->vehicleState).origin.v[1];
+    fVar2 = (ps->vehicleState).origin.v[2];
   }
-  param_3->v[2] = fVar2;
+  outOrigin->v[2] = fVar2;
   return;
 }
 
@@ -3698,8 +3709,8 @@ void __cdecl BgAntiLag::GetAntilagPlayerOrigin(playerState_s *param_1,int *param
 
 void __cdecl
 BgAntiLag::GetNearestEntities
-          (Physics_WorldId param_1,playerState_s *param_2,int param_3,vec3_t *param_4,
-          bitarray<2048> *param_5)
+          (Physics_WorldId worldId,playerState_s *ps,int entIndex,vec3_t *origin,
+          bitarray<2048> *outNearestEntities)
 
 {
   float fVar1;
@@ -3729,7 +3740,7 @@ BgAntiLag::GetNearestEntities
   local_520.v[0] = 1.0;
   local_520.v[1] = 1.0;
   local_520.v[2] = 1.0;
-  local_538[0] = param_3;
+  local_538[0] = entIndex;
   if (DCONST_DVARFLT_antilagBroadPhaseSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -3737,17 +3748,17 @@ BgAntiLag::GetNearestEntities
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_antilagBroadPhaseSize);
   fVar1 = (pdVar3->current).value;
-  local_510[0]._0_4_ = fVar1 * (float)local_510[0]._0_4_ + param_4->v[0];
-  local_510[0]._4_4_ = fVar1 * (float)local_510[0]._4_4_ + param_4->v[1];
-  local_510[0]._8_4_ = fVar1 * (float)local_510[0]._8_4_ + param_4->v[2];
-  local_520.v[0] = fVar1 * local_520.v[0] + param_4->v[0];
-  local_520.v[1] = fVar1 * local_520.v[1] + param_4->v[1];
-  local_520.v[2] = fVar1 * local_520.v[2] + param_4->v[2];
+  local_510[0]._0_4_ = fVar1 * (float)local_510[0]._0_4_ + origin->v[0];
+  local_510[0]._4_4_ = fVar1 * (float)local_510[0]._4_4_ + origin->v[1];
+  local_510[0]._8_4_ = fVar1 * (float)local_510[0]._8_4_ + origin->v[2];
+  local_520.v[0] = fVar1 * local_520.v[0] + origin->v[0];
+  local_520.v[1] = fVar1 * local_520.v[1] + origin->v[1];
+  local_520.v[2] = fVar1 * local_520.v[2] + origin->v[2];
   PhysicsQuery_ImmediateAABBBroadphaseQuery
-            (param_1,local_510,&local_520,0x2816931,1,local_538,&local_530,
+            (worldId,local_510,&local_520,0x2816931,1,local_538,&local_530,
              (PhysicsQuery_Collected<unsigned_int> *)0x0,true);
   lVar5 = 4;
-  puVar4 = param_5->array;
+  puVar4 = outNearestEntities->array;
   do {
     puVar4[0] = 0;
     puVar4[1] = 0;
@@ -3779,7 +3790,8 @@ BgAntiLag::GetNearestEntities
       }
       uVar6 = (int)uVar7 + 1;
       uVar7 = (ulonglong)uVar6;
-      param_5->array[uVar2 >> 5] = param_5->array[uVar2 >> 5] | 0x80000000U >> ((byte)uVar2 & 0x1f);
+      outNearestEntities->array[uVar2 >> 5] =
+           outNearestEntities->array[uVar2 >> 5] | 0x80000000U >> ((byte)uVar2 & 0x1f);
     } while (uVar6 < local_530.count);
   }
   return;
@@ -3791,15 +3803,15 @@ BgAntiLag::GetNearestEntities
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl BG_IsCharacterEntity(entityState_t *param_1)
+bool __cdecl BG_IsCharacterEntity(entityState_t *es)
 
 {
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (((param_1->eType - ET_PLAYER & 0xffed) == 0) && (param_1->eType != ET_ITEM)) {
+  if (((es->eType - ET_PLAYER & 0xffed) == 0) && (es->eType != ET_ITEM)) {
     return true;
   }
   return false;

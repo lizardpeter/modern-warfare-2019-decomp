@@ -6,7 +6,7 @@
 // global DVARFLT_g_dropUpSpeedRand 14c96e8c8 HighGlobal dvar_t * (8)
 // global DVARFLT_g_dropHorzSpeedRand 14c96e8d0 HighGlobal dvar_t * (8)
 
-void __thiscall GItemsMP::UpdateDefaultVelocity(GItemsMP *this,vec3_t *param_1)
+void __thiscall GItemsMP::UpdateDefaultVelocity(GItemsMP *this,vec3_t *velocity)
 
 {
   dvar_t *pdVar1;
@@ -23,9 +23,9 @@ void __thiscall GItemsMP::UpdateDefaultVelocity(GItemsMP *this,vec3_t *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_g_dropForwardSpeed);
   fVar5 = (pdVar1->current).value;
-  param_1->v[0] = fVar5 * param_1->v[0];
-  param_1->v[2] = fVar5 * param_1->v[2];
-  param_1->v[1] = fVar5 * param_1->v[1];
+  velocity->v[0] = fVar5 * velocity->v[0];
+  velocity->v[2] = fVar5 * velocity->v[2];
+  velocity->v[1] = fVar5 * velocity->v[1];
   pdVar1 = DVARFLT_g_dropUpSpeedBase;
   if (DVARFLT_g_dropUpSpeedBase == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -43,7 +43,7 @@ void __thiscall GItemsMP::UpdateDefaultVelocity(GItemsMP *this,vec3_t *param_1)
   Dvar_CheckFrontendServerThread(DVARFLT_g_dropUpSpeedRand);
   fVar4 = (pdVar2->current).value;
   fVar3 = G_crandom();
-  param_1->v[2] = fVar3 * fVar4 + fVar5 + param_1->v[2];
+  velocity->v[2] = fVar3 * fVar4 + fVar5 + velocity->v[2];
   pdVar1 = DVARFLT_g_dropHorzSpeedRand;
   if (DVARFLT_g_dropHorzSpeedRand == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -53,7 +53,7 @@ void __thiscall GItemsMP::UpdateDefaultVelocity(GItemsMP *this,vec3_t *param_1)
   Dvar_CheckFrontendServerThread(DVARFLT_g_dropHorzSpeedRand);
   fVar5 = (pdVar1->current).value;
   fVar4 = G_crandom();
-  param_1->v[0] = fVar4 * fVar5 + param_1->v[0];
+  velocity->v[0] = fVar4 * fVar5 + velocity->v[0];
   pdVar1 = DVARFLT_g_dropHorzSpeedRand;
   if (DVARFLT_g_dropHorzSpeedRand == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -63,7 +63,7 @@ void __thiscall GItemsMP::UpdateDefaultVelocity(GItemsMP *this,vec3_t *param_1)
   Dvar_CheckFrontendServerThread(DVARFLT_g_dropHorzSpeedRand);
   fVar5 = (pdVar1->current).value;
   fVar4 = G_crandom();
-  param_1->v[1] = fVar4 * fVar5 + param_1->v[1];
+  velocity->v[1] = fVar4 * fVar5 + velocity->v[1];
   return;
 }
 
@@ -98,21 +98,21 @@ void __thiscall GItemsMP::UpdateDefaultVelocity(GItemsMP *this,vec3_t *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-GItemsMP::RestrictPickupForOwner(GItemsMP *this,gentity_s *param_1,gentity_s *param_2)
+GItemsMP::RestrictPickupForOwner(GItemsMP *this,gentity_s *ownerEnt,gentity_s *dropped)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ownerEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"( ownerEnt )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (dropped == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"( dropped )","%s");
   }
-  (param_2->s).clientNum = (int)(param_1->s).number;
-  param_2->nextthink = level.time + 1000;
+  (dropped->s).clientNum = (int)(ownerEnt->s).number;
+  dropped->nextthink = ::level.time + 1000;
   return;
 }
 
@@ -159,7 +159,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall GItemsMP::SetEntModel(GItemsMP *this,gentity_s *param_1,XModel *param_2)
+void __thiscall GItemsMP::SetEntModel(GItemsMP *this,gentity_s *item,XModel *xmodel)
 
 {
   return;
@@ -185,7 +185,7 @@ void __thiscall GItemsMP::SetEntModel(GItemsMP *this,gentity_s *param_1,XModel *
 
 void __thiscall
 GItemsMP::SetRiotShieldHealthOnTransfer
-          (GItemsMP *this,gentity_s *param_1,gentity_s *param_2,Weapon *param_3,bool param_4)
+          (GItemsMP *this,gentity_s *owner,gentity_s *weaponEnt,Weapon *weapon,bool isAlternate)
 
 {
   return;
@@ -211,7 +211,7 @@ GItemsMP::SetRiotShieldHealthOnTransfer
 
 void __thiscall
 GItemsMP::SaveRiotShieldHealthFromOwner
-          (GItemsMP *this,gentity_s *param_1,gentity_s *param_2,Weapon *param_3)
+          (GItemsMP *this,gentity_s *owner,gentity_s *launched,Weapon *item)
 
 {
   return;
@@ -237,7 +237,7 @@ GItemsMP::SaveRiotShieldHealthFromOwner
 
 void __thiscall
 GItemsMP::RestoreRiotShieldHealthOnPickup
-          (GItemsMP *this,gentity_s *param_1,gentity_s *param_2,Weapon *param_3)
+          (GItemsMP *this,gentity_s *owner,gentity_s *itemEnt,Weapon *item)
 
 {
   return;
@@ -275,62 +275,61 @@ GItemsMP::RestoreRiotShieldHealthOnPickup
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 bool __thiscall
-GItemsMP::ShouldAbortDropWeapon
-          (GItemsMP *this,gentity_s *param_1,playerState_s *param_2,Weapon *param_3)
+GItemsMP::ShouldAbortDropWeapon(GItemsMP *this,gentity_s *owner,playerState_s *ps,Weapon *weapon)
 
 {
   ushort uVar1;
   dvar_t *pdVar2;
   bool bVar3;
   int iVar4;
-  GWeaponMap *pGVar5;
-  PlayerEquippedWeaponState *pPVar6;
-  playerState_s *ppVar7;
+  GWeaponMap *weaponMap;
+  PlayerEquippedWeaponState *pPVar5;
+  playerState_s *ps_00;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"( owner )","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  pGVar5 = GWeaponMap::GetInstance();
+  weaponMap = GWeaponMap::GetInstance();
   pdVar2 = DVARBOOL_bg_giveAll;
-  if (pGVar5 == (GWeaponMap *)0x0) {
+  if (weaponMap == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x451,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x452,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   if (DVARBOOL_bg_giveAll == (dvar_t *)0x0) {
 LAB_140d88c50:
-    if (pGVar5 == (GWeaponMap *)0x0) {
+    if (weaponMap == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x441,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_2 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x442,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if (param_3->weaponIdx == 0) {
+    if (weapon->weaponIdx == 0) {
 LAB_140d88cd5:
-      pPVar6 = (PlayerEquippedWeaponState *)0x0;
+      pPVar5 = (PlayerEquippedWeaponState *)0x0;
     }
     else {
-      iVar4 = BG_GetEquippedWeaponIndex((BgWeaponMap *)pGVar5,param_2,param_3);
+      iVar4 = BG_GetEquippedWeaponIndex((BgWeaponMap *)weaponMap,ps,weapon);
       if (iVar4 < 0) goto LAB_140d88cd5;
-      pPVar6 = param_2->weapEquippedData + iVar4;
+      pPVar5 = ps->weapEquippedData + iVar4;
     }
-    if (pPVar6 != (PlayerEquippedWeaponState *)0x0) goto LAB_140d88ce0;
+    if (pPVar5 != (PlayerEquippedWeaponState *)0x0) goto LAB_140d88ce0;
 LAB_140d88deb:
     bVar3 = true;
   }
@@ -338,18 +337,18 @@ LAB_140d88deb:
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_giveAll);
     if ((pdVar2->current).enabled == false) goto LAB_140d88c50;
 LAB_140d88ce0:
-    ppVar7 = G_GetEntityPlayerStateConst(param_1);
-    if (ppVar7 == (playerState_s *)0x0) {
+    ps_00 = G_GetEntityPlayerStateConst(owner);
+    if (ps_00 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0x3d,
                          ASSERT_TYPE_ASSERT,"( ps )","%s");
     }
-    iVar4 = BG_GetAmmoInClipBothHands(ppVar7,param_3,false);
+    iVar4 = BG_GetAmmoInClipBothHands(ps_00,weapon,false);
     if (iVar4 < 1) {
-      iVar4 = G_Items_GetNonClipAmmoToTransferToWeaponEntity(param_1,param_3,false);
+      iVar4 = G_Items_GetNonClipAmmoToTransferToWeaponEntity(owner,weapon,false);
       if (iVar4 < 1) goto LAB_140d88deb;
     }
-    uVar1 = param_3->weaponIdx;
+    uVar1 = weapon->weaponIdx;
     if (bg_lastParsedWeaponIndex <= uVar1 && uVar1 != bg_lastParsedWeaponIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -362,7 +361,7 @@ LAB_140d88ce0:
                          ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
     }
     if (bg_weaponDefs[uVar1]->bClipOnly != false) {
-      iVar4 = BG_GetAmmoInClipBothHands(param_2,param_3,false);
+      iVar4 = BG_GetAmmoInClipBothHands(ps,weapon,false);
       if (iVar4 == 0) goto LAB_140d88deb;
     }
     bVar3 = false;
@@ -410,8 +409,8 @@ bool __thiscall GItemsMP::ShouldDropAkimboWeapon(GItemsMP *this)
 
 void __thiscall
 GItemsMP::WeaponPickupExtraNotifies
-          (GItemsMP *this,gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,
-          WeaponDef *param_4,bool param_5)
+          (GItemsMP *this,gentity_s *thisItem,gentity_s *newDroppedItem,gentity_s *player,
+          WeaponDef *weapDef,bool pickedUp)
 
 {
   return;
@@ -442,30 +441,30 @@ GItemsMP::WeaponPickupExtraNotifies
 
 void __thiscall
 GItemsMP::WeaponDropExtraNotifies
-          (GItemsMP *this,gentity_s *param_1,gentity_s *param_2,Weapon *param_3)
+          (GItemsMP *this,gentity_s *droppedItem,gentity_s *player,Weapon *r_weapon)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (droppedItem == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"( droppedItem )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0x6d,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  psVar1 = ScriptContext_Server();
-  if (param_3->weaponIdx == 0) {
-    Scr_AddUndefined(psVar1);
+  scrContext = ScriptContext_Server();
+  if (r_weapon->weaponIdx == 0) {
+    Scr_AddUndefined(scrContext);
   }
   else {
-    GScr_Weapon_AddParam(psVar1,param_3,false);
+    GScr_Weapon_AddParam(scrContext,r_weapon,false);
   }
-  GScr_AddEntity(param_1);
-  GScr_Notify(param_2,scr_const.weapon_dropped,2);
+  GScr_AddEntity(droppedItem);
+  GScr_Notify(player,scr_const.weapon_dropped,2);
   return;
 }
 
@@ -487,7 +486,7 @@ GItemsMP::WeaponDropExtraNotifies
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GItemsMP::UpdateSpecialGroundOrientation(GItemsMP *this,gentity_s *param_1)
+bool __thiscall GItemsMP::UpdateSpecialGroundOrientation(GItemsMP *this,gentity_s *itemEnt)
 
 {
   return false;
@@ -513,7 +512,7 @@ bool __thiscall GItemsMP::UpdateSpecialGroundOrientation(GItemsMP *this,gentity_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GItemsMP::TouchLogPickup(GItemsMP *this,gentity_s *param_1,Weapon *param_2)
+void __thiscall GItemsMP::TouchLogPickup(GItemsMP *this,gentity_s *other,Weapon *weapon)
 
 {
   undefined1 auStackY_488 [32];
@@ -522,15 +521,15 @@ void __thiscall GItemsMP::TouchLogPickup(GItemsMP *this,gentity_s *param_1,Weapo
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_488;
-  if (param_1 == (gentity_s *)0x0) {
+  if (other == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0x8b,
                        ASSERT_TYPE_ASSERT,"( other )","%s");
   }
-  Core_strcpy(local_458,0x40,(param_1->client->sess).cs.name);
+  Core_strcpy(local_458,0x40,(other->client->sess).cs.name);
   I_CleanStr(local_458);
-  BG_GetWeaponName(param_2,local_418,0x400);
-  SV_GameMP_GetGuid((int)(param_1->s).number);
+  BG_GetWeaponName(weapon,local_418,0x400);
+  SV_GameMP_GetGuid((int)(other->s).number);
   G_MainMP_LogPrintf("Weapon;%s;%d;%s;%s\n");
   return;
 }
@@ -567,33 +566,33 @@ void __thiscall GItemsMP::TouchLogPickup(GItemsMP *this,gentity_s *param_1,Weapo
 
 void __thiscall
 GItemsMP::TouchSendEvent
-          (GItemsMP *this,gentity_s *param_1,BgWeaponHandle param_2,entity_event_t param_3,
-          bool param_4)
+          (GItemsMP *this,gentity_s *clientEnt,BgWeaponHandle weaponHandle,
+          entity_event_t pickupEvent,bool predictable)
 
 {
-  gclient_s *pgVar1;
-  GWeaponMap *pGVar2;
+  gclient_s *ps;
+  GWeaponMap *weaponMap;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (clientEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"( clientEnt )","%s");
   }
-  pgVar1 = param_1->client;
-  if (pgVar1 == (gclient_s *)0x0) {
+  ps = clientEnt->client;
+  if (ps == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0x99,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  pGVar2 = GWeaponMap::GetInstance();
-  if (param_4) {
+  weaponMap = GWeaponMap::GetInstance();
+  if (predictable) {
     BG_AddPredictableEventToPlayerstate
-              (param_3,param_2.m_mapEntryId,pgVar1->lastServerTime,(BgWeaponMap *)pGVar2,&pgVar1->ps
-              );
+              (pickupEvent,weaponHandle.m_mapEntryId,ps->lastServerTime,(BgWeaponMap *)weaponMap,
+               &ps->ps);
   }
   else {
     BG_AddUnPredictableEventToPlayerstate
-              (param_3,param_2.m_mapEntryId,level.time,(BgWeaponMap *)pGVar2,&pgVar1->ps);
+              (pickupEvent,weaponHandle.m_mapEntryId,::level.time,(BgWeaponMap *)weaponMap,&ps->ps);
   }
   return;
 }
@@ -653,7 +652,8 @@ bool __thiscall GItemsMP::CanDeferItemDrop(GItemsMP *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GItemsMP::DeferItemDrop(GItemsMP *this,int param_1,int param_2,scr_string_t param_3)
+void __thiscall
+GItemsMP::DeferItemDrop(GItemsMP *this,int characterIndex,int dropIndex,scr_string_t dropTag)
 
 {
   uint uVar1;
@@ -664,19 +664,19 @@ void __thiscall GItemsMP::DeferItemDrop(GItemsMP *this,int param_1,int param_2,s
                        ASSERT_TYPE_ASSERT,"( m_deferDropItemCount ) <= ( m_deferDropItemMax )",
                        "m_deferDropItemCount not in [0, m_deferDropItemMax]\n\t%u not in [0, %u]");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( characterIndex ) < (unsigned)( ( 2048 ) )",
                        "characterIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)dropIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( dropIndex ) < (unsigned)( ( 2048 ) )",
                        "dropIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -687,19 +687,19 @@ void __thiscall GItemsMP::DeferItemDrop(GItemsMP *this,int param_1,int param_2,s
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[characterIndex].r.isInUse != g_entityIsInUse[characterIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_1] == '\0') {
+  if (g_entityIsInUse[characterIndex] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( characterIndex ) )","%s");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)dropIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -710,22 +710,22 @@ void __thiscall GItemsMP::DeferItemDrop(GItemsMP *this,int param_1,int param_2,s
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_2].r.isInUse != g_entityIsInUse[param_2]) {
+  if (g_entities[dropIndex].r.isInUse != g_entityIsInUse[dropIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_2] == '\0') {
+  if (g_entityIsInUse[dropIndex] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_items_mp.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( dropIndex ) )","%s");
   }
   uVar1 = this->m_deferDropItemCount;
-  this->m_deferDropItems[uVar1].characterIndex = param_1;
-  this->m_deferDropItems[uVar1].entityIndex = param_2;
-  this->m_deferDropItems[uVar1].dropTag = param_3;
+  this->m_deferDropItems[uVar1].characterIndex = characterIndex;
+  this->m_deferDropItems[uVar1].entityIndex = dropIndex;
+  this->m_deferDropItems[uVar1].dropTag = dropTag;
   this->m_deferDropItemCount = this->m_deferDropItemCount + 1;
   return;
 }
@@ -768,12 +768,12 @@ void __thiscall GItemsMP::FinishDeferItemDrops(GItemsMP *this)
   scr_string_t sVar2;
   bool bVar3;
   GWeaponMap *this_00;
-  Weapon *pWVar4;
-  gentity_s *pgVar5;
-  scr_string_t sVar6;
-  gentity_s *pgVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  Weapon *r_weapon;
+  gentity_s *droppedEnt;
+  scr_string_t tag;
+  gentity_s *droppingEnt;
+  ulonglong uVar4;
+  uint uVar5;
   undefined1 auStackY_a8 [32];
   tmat43_t<vec3_t> local_68;
   ulonglong local_38;
@@ -785,12 +785,12 @@ void __thiscall GItemsMP::FinishDeferItemDrops(GItemsMP *this)
                        ASSERT_TYPE_ASSERT,"( m_deferDropItemCount ) <= ( m_deferDropItemMax )",
                        "m_deferDropItemCount not in [0, m_deferDropItemMax]\n\t%u not in [0, %u]");
   }
-  uVar8 = 0;
+  uVar4 = 0;
   if (this->m_deferDropItemCount != 0) {
     do {
-      uVar9 = this->m_deferDropItems[uVar8].characterIndex;
-      pGVar1 = this->m_deferDropItems + uVar8;
-      if (0x7ff < uVar9) {
+      uVar5 = this->m_deferDropItems[uVar4].characterIndex;
+      pGVar1 = this->m_deferDropItems + uVar4;
+      if (0x7ff < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -801,16 +801,16 @@ void __thiscall GItemsMP::FinishDeferItemDrops(GItemsMP *this)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if (g_entities[(int)uVar9].r.isInUse != g_entityIsInUse[(int)uVar9]) {
+      if (g_entities[(int)uVar5].r.isInUse != g_entityIsInUse[(int)uVar5]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[(int)uVar9] != '\0') {
-        uVar9 = pGVar1->entityIndex;
-        if (0x7ff < uVar9) {
+      if (g_entityIsInUse[(int)uVar5] != '\0') {
+        uVar5 = pGVar1->entityIndex;
+        if (0x7ff < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -821,50 +821,50 @@ void __thiscall GItemsMP::FinishDeferItemDrops(GItemsMP *this)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if (g_entities[(int)uVar9].r.isInUse != g_entityIsInUse[(int)uVar9]) {
+        if (g_entities[(int)uVar5].r.isInUse != g_entityIsInUse[(int)uVar5]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[(int)uVar9] != '\0') {
-          pgVar7 = g_entities + pGVar1->characterIndex;
-          sVar6 = pGVar1->dropTag;
-          pgVar5 = g_entities + pGVar1->entityIndex;
+        if (g_entityIsInUse[(int)uVar5] != '\0') {
+          droppingEnt = g_entities + pGVar1->characterIndex;
+          tag = pGVar1->dropTag;
+          droppedEnt = g_entities + pGVar1->entityIndex;
           this_00 = GWeaponMap::GetInstance();
           if (this_00 == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                                ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
           }
-          if (pgVar5 == (gentity_s *)0x0) {
+          if (droppedEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b7,
                                ASSERT_TYPE_ASSERT,"(es)","%s");
           }
-          pWVar4 = BgWeaponMap::GetWeapon
-                             ((BgWeaponMap *)this_00,
-                              (BgWeaponHandle)(pgVar5->s).weaponHandle.m_mapEntryId);
-          G_Items_GetStateFromTag(pgVar7,sVar6,(gentity_s *)0x0,&local_68,true);
-          bVar3 = G_Items_CheckPenetration(pWVar4,&local_68);
+          r_weapon = BgWeaponMap::GetWeapon
+                               ((BgWeaponMap *)this_00,
+                                (BgWeaponHandle)(droppedEnt->s).weaponHandle.m_mapEntryId);
+          G_Items_GetStateFromTag(droppingEnt,tag,(gentity_s *)0x0,&local_68,true);
+          bVar3 = G_Items_CheckPenetration(r_weapon,&local_68);
           sVar2 = scr_const.tag_weapon_chest;
           if (bVar3) {
             G_Items_GetStateFromTag
-                      (pgVar7,scr_const.tag_weapon_chest,(gentity_s *)0x0,&local_68,true);
-            bVar3 = G_Items_CheckPenetration(pWVar4,&local_68);
-            sVar6 = sVar2;
+                      (droppingEnt,scr_const.tag_weapon_chest,(gentity_s *)0x0,&local_68,true);
+            bVar3 = G_Items_CheckPenetration(r_weapon,&local_68);
+            tag = sVar2;
             if (bVar3) goto LAB_140d888a8;
           }
-          G_Items_SetStateFromTag(pgVar7,sVar6,pgVar5,true);
-          G_Items_SetDefaultVelocity(pgVar7,pgVar5);
-          G_Items_SetItemPhysics(pgVar7,pgVar5);
+          G_Items_SetStateFromTag(droppingEnt,tag,droppedEnt,true);
+          G_Items_SetDefaultVelocity(droppingEnt,droppedEnt);
+          G_Items_SetItemPhysics(droppingEnt,droppedEnt);
         }
       }
 LAB_140d888a8:
-      uVar9 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar9;
-    } while (uVar9 < this->m_deferDropItemCount);
+      uVar5 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar5;
+    } while (uVar5 < this->m_deferDropItemCount);
   }
   this->m_deferDropItemMax = 0;
   this->m_deferDropItemCount = 0;
@@ -881,7 +881,7 @@ LAB_140d888a8:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_GetAmmoInClipBothHands(playerState_s *param_1,Weapon *param_2,bool param_3)
+int __cdecl BG_GetAmmoInClipBothHands(playerState_s *ps,Weapon *r_weapon,bool isAlternate)
 
 {
   int iVar1;
@@ -893,12 +893,12 @@ int __cdecl BG_GetAmmoInClipBothHands(playerState_s *param_1,Weapon *param_2,boo
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4e9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pAVar2 = BG_AmmoStoreForWeapon(&local_a8,param_2,param_3);
+  pAVar2 = BG_AmmoStoreForWeapon(&local_a8,r_weapon,isAlternate);
   uVar3 = 0;
   local_68.weapon.weaponIdx = (pAVar2->weapon).weaponIdx;
   local_68.weapon.stickerIndices[0] = (pAVar2->weapon).stickerIndices[0];
@@ -915,7 +915,7 @@ int __cdecl BG_GetAmmoInClipBothHands(playerState_s *param_1,Weapon *param_2,boo
        *(undefined8 *)((pAVar2->weapon).attachmentVariationIndices + 0x15);
   local_68._56_8_ = *(undefined8 *)&(pAVar2->weapon).weaponCamo;
   do {
-    pAVar2 = &(param_1->weapCommon).ammoInClip[(int)uVar3].clipIndex;
+    pAVar2 = &(ps->weapCommon).ammoInClip[(int)uVar3].clipIndex;
     iVar1 = BG_IsClipCompatible(pAVar2,&local_68);
     if (iVar1 != 0) {
       return *(int *)(pAVar2[1].weapon.weaponAttachments + 6) +

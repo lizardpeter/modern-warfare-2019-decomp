@@ -2,7 +2,7 @@
 
 // 1437B2C60  der_decode_bit_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/bit/der_decode_bit_string.c:29)
 
-int __cdecl der_decode_bit_string(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_decode_bit_string(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   uint uVar1;
@@ -12,48 +12,48 @@ int __cdecl der_decode_bit_string(uchar *param_1,ulong param_2,uchar *param_3,ul
   uint uVar5;
   uint uVar6;
   
-  if (param_2 < 4) {
+  if (inlen < 4) {
     return 0x10;
   }
-  if ((*param_1 & 0x1f) == 3) {
+  if ((*in & 0x1f) == 3) {
     uVar4 = 0;
     uVar2 = 0;
-    uVar6 = param_1[1] & 0x7f;
+    uVar6 = in[1] & 0x7f;
     uVar1 = 2;
     uVar5 = uVar6;
-    if ((char)param_1[1] < '\0') {
+    if ((char)in[1] < '\0') {
       if (1 < uVar6 - 1) {
         return 7;
       }
       do {
         uVar3 = (ulonglong)uVar1;
         uVar1 = uVar1 + 1;
-        uVar5 = uVar2 << 8 | (uint)param_1[uVar3];
+        uVar5 = uVar2 << 8 | (uint)in[uVar3];
         uVar6 = uVar6 - 1;
         uVar2 = uVar5;
       } while (uVar6 != 0);
     }
-    if ((uVar5 != 0) && (uVar5 + uVar1 <= param_2)) {
+    if ((uVar5 != 0) && (uVar5 + uVar1 <= inlen)) {
       uVar2 = uVar1 + 1;
-      uVar5 = (uVar5 * 8 - (param_1[uVar1] & 7)) - 8;
-      if (*param_4 < uVar5) {
-        *param_4 = uVar5;
+      uVar5 = (uVar5 * 8 - (in[uVar1] & 7)) - 8;
+      if (*outlen < uVar5) {
+        *outlen = uVar5;
         return 6;
       }
       if (uVar5 != 0) {
         do {
           uVar6 = uVar4 & 7;
           uVar4 = uVar4 + 1;
-          *param_3 = (param_1[uVar2] & (byte)(1 << (7U - (char)uVar6 & 0x1f))) != 0;
+          *out = (in[uVar2] & (byte)(1 << (7U - (char)uVar6 & 0x1f))) != 0;
           uVar1 = uVar2 + 1;
           if (uVar6 != 7) {
             uVar1 = uVar2;
           }
           uVar2 = uVar1;
-          param_3 = param_3 + 1;
+          out = out + 1;
         } while (uVar4 < uVar5);
       }
-      *param_4 = uVar5;
+      *outlen = uVar5;
       return 0;
     }
   }

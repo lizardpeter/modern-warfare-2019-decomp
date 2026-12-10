@@ -9,52 +9,52 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Ai_Asm::GetFunction(ASM *param_1,int param_2)
+int __cdecl Ai_Asm::GetFunction(ASM *pASM,int funcID)
 
 {
-  uint uVar1;
-  int iVar2;
-  GameScriptData *pGVar3;
-  scrContext_t *psVar4;
+  uint handle;
+  int iVar1;
+  GameScriptData *pGVar2;
+  scrContext_t *scrContext;
   int local_res10 [2];
   
-  if (param_1 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"( pASM )","%s");
   }
-  if ((uint)param_1->m_NumFuncIDs <= (uint)param_2) {
+  if ((uint)pASM->m_NumFuncIDs <= (uint)funcID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(unsigned)( funcID ) < (unsigned)( pASM->m_NumFuncIDs )",
                        "funcID doesn\'t index pASM->m_NumFuncIDs\n\t%i not in [0, %i)");
   }
-  iVar2 = param_1->m_FuncIDs[param_2];
-  if (param_1->m_FuncIDs[param_2] == -1) {
+  iVar1 = pASM->m_FuncIDs[funcID];
+  if (pASM->m_FuncIDs[funcID] == -1) {
     Sys_ProfBeginNamedEvent(0xffffffff,"ASM_GetFunc");
-    pGVar3 = GameScriptData::GetGameScriptDataCommon();
-    if (pGVar3 == (GameScriptData *)0x0) {
+    pGVar2 = GameScriptData::GetGameScriptDataCommon();
+    if (pGVar2 == (GameScriptData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x21,
                          ASSERT_TYPE_ASSERT,"(gScrData)","%s");
     }
-    psVar4 = ScriptContext_Server();
-    Scr_AddInt(psVar4,param_2);
-    Scr_AddConstString(psVar4,param_1->m_Name);
-    uVar1 = Scr_ExecThreadWithReturnValue
-                      (psVar4,pGVar3->ai_asm_getfunction,2,Scr_ExecThreadCallback_Func,(void *)0x0,
-                       local_res10);
-    Scr_FreeThread(psVar4,uVar1);
+    scrContext = ScriptContext_Server();
+    Scr_AddInt(scrContext,funcID);
+    Scr_AddConstString(scrContext,pASM->m_Name);
+    handle = Scr_ExecThreadWithReturnValue
+                       (scrContext,pGVar2->ai_asm_getfunction,2,Scr_ExecThreadCallback_Func,
+                        (void *)0x0,local_res10);
+    Scr_FreeThread(scrContext,handle);
     if (local_res10[0] == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x2b,
                          ASSERT_TYPE_ASSERT,"( func )","%s");
     }
-    param_1->m_FuncIDs[param_2] = local_res10[0];
+    pASM->m_FuncIDs[funcID] = local_res10[0];
     Sys_ProfEndNamedEvent();
-    iVar2 = local_res10[0];
+    iVar1 = local_res10[0];
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -81,39 +81,39 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Ai_Asm::GetGenericHandler(ASM *param_1)
+int __cdecl Ai_Asm::GetGenericHandler(ASM *pASM)
 
 {
-  uint uVar1;
-  int iVar2;
-  GameScriptData *pGVar3;
-  scrContext_t *psVar4;
+  uint handle;
+  int iVar1;
+  GameScriptData *pGVar2;
+  scrContext_t *scrContext;
   int local_res8 [2];
   
-  if (param_1 == (ASM *)0x0) {
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"( pASM )","%s");
   }
   local_res8[0] = -1;
-  iVar2 = -1;
-  if ((param_1->m_Mode == ASM_MODE_AI) &&
-     (iVar2 = ((param_1->u).m_AIASM)->m_ScriptHandler, iVar2 == -1)) {
-    pGVar3 = GameScriptData::GetGameScriptDataCommon();
-    if (pGVar3 == (GameScriptData *)0x0) {
+  iVar1 = -1;
+  if ((pASM->m_Mode == ASM_MODE_AI) && (iVar1 = ((pASM->u).m_AIASM)->m_ScriptHandler, iVar1 == -1))
+  {
+    pGVar2 = GameScriptData::GetGameScriptDataCommon();
+    if (pGVar2 == (GameScriptData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x3f,
                          ASSERT_TYPE_ASSERT,"(gScrData)","%s");
     }
-    psVar4 = ScriptContext_Server();
-    uVar1 = Scr_ExecThreadWithReturnValue
-                      (psVar4,pGVar3->ai_asm_getgenerichandler,0,Scr_ExecThreadCallback_Func,
-                       (void *)0x0,local_res8);
-    Scr_FreeThread(psVar4,uVar1);
-    ((param_1->u).m_AIASM)->m_ScriptHandler = local_res8[0];
-    iVar2 = local_res8[0];
+    scrContext = ScriptContext_Server();
+    handle = Scr_ExecThreadWithReturnValue
+                       (scrContext,pGVar2->ai_asm_getgenerichandler,0,Scr_ExecThreadCallback_Func,
+                        (void *)0x0,local_res8);
+    Scr_FreeThread(scrContext,handle);
+    ((pASM->u).m_AIASM)->m_ScriptHandler = local_res8[0];
+    iVar1 = local_res8[0];
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -142,19 +142,19 @@ int __cdecl Ai_Asm::GetGenericHandler(ASM *param_1)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-Ai_Asm::RunSetAnimMode(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t param_3)
+Ai_Asm::RunSetAnimMode(Ai_Asm *this,scr_string_t asmName,int entNum,scr_string_t animMode)
 
 {
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_2);
-  (**(code **)((local_58.m_pAI)->_padding_ + 0x378))(local_58.m_pAI,param_3);
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
+  (**(code **)((local_58.m_pAI)->_padding_ + 0x378))(local_58.m_pAI,animMode);
   return;
 }
 
@@ -206,41 +206,41 @@ GameScriptData * __cdecl GameScriptData::GetGameScriptDataCommon(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Ai_Asm::RunSetOrientMode(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t param_3)
+Ai_Asm::RunSetOrientMode(Ai_Asm *this,scr_string_t asmName,int entNum,scr_string_t orientMode)
 
 {
-  int iVar1;
-  uint uVar2;
-  ASM *pAVar3;
-  scrContext_t *psVar4;
-  gentity_s *pgVar5;
+  int handle;
+  uint handle_00;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar5 = g_entities + param_2;
-  pAVar3 = Common_Asm::GetASM((Common_Asm *)this,param_1);
-  if (pAVar3 == (ASM *)0x0) {
+  ent = g_entities + entNum;
+  pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"( pASM )","%s");
   }
-  iVar1 = GetGenericHandler(pAVar3);
-  if (iVar1 == -1) {
+  handle = GetGenericHandler(pASM);
+  if (handle == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"( fnHandler != cINVALID_ASM_FUNC_ID )","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_GenericHandler");
-  psVar4 = ScriptContext_Server();
-  Scr_AddConstString(psVar4,param_3);
-  Scr_AddConstString(psVar4,param_1);
-  Scr_AddString(psVar4,"orientmode");
-  uVar2 = GScr_ExecEntThread(pgVar5,iVar1,3);
-  Scr_FreeThread(psVar4,uVar2);
+  scrContext = ScriptContext_Server();
+  Scr_AddConstString(scrContext,orientMode);
+  Scr_AddConstString(scrContext,asmName);
+  Scr_AddString(scrContext,"orientmode");
+  handle_00 = GScr_ExecEntThread(ent,handle,3);
+  Scr_FreeThread(scrContext,handle_00);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -271,28 +271,27 @@ Ai_Asm::RunSetOrientMode(Ai_Asm *this,scr_string_t param_1,int param_2,scr_strin
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall
-Ai_Asm::RunSetPose(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t param_3)
+void __thiscall Ai_Asm::RunSetPose(Ai_Asm *this,scr_string_t asmName,int entNum,scr_string_t pose)
 
 {
   AIWrapper local_58;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  AIWrapper::AIWrapper(&local_58,g_entities + param_2);
-  if (param_3 == scr_const.stand) {
+  AIWrapper::AIWrapper(&local_58,g_entities + entNum);
+  if (pose == scr_const.stand) {
     AIScriptedInterface::SetCurrentStance(local_58.m_pAI,STANCE_STAND);
     return;
   }
-  if (param_3 == scr_const.crouch) {
+  if (pose == scr_const.crouch) {
     AIScriptedInterface::SetCurrentStance(local_58.m_pAI,STANCE_CROUCH);
     return;
   }
-  if (param_3 == scr_const.prone) {
+  if (pose == scr_const.prone) {
     AIScriptedInterface::SetCurrentStance(local_58.m_pAI,STANCE_PRONE);
     return;
   }
@@ -326,52 +325,52 @@ Ai_Asm::RunSetPose(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Ai_Asm::RunStartAim(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t param_3,
-                   scr_string_t param_4)
+Ai_Asm::RunStartAim(Ai_Asm *this,scr_string_t asmName,int entNum,scr_string_t stateName,
+                   scr_string_t prevStateName)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  uint uVar4;
-  ASM *pAVar5;
-  scrContext_t *psVar6;
-  gentity_s *pgVar7;
+  scr_string_t animsetName;
+  int handle;
+  uint uVar2;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   int local_res18 [2];
   scr_string_t local_28 [4];
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar7 = g_entities + param_2;
-  sVar2 = BG_AnimationState_GetAnimsetName(&pgVar7->s);
-  uVar4 = (pgVar7->s).animInfo.field1_0x4.animData;
+  ent = g_entities + entNum;
+  animsetName = BG_AnimationState_GetAnimsetName(&ent->s);
+  uVar2 = (ent->s).animInfo.field1_0x4.animData;
   bVar1 = BG_Animset_GetAddonAnimsFromState
-                    (sVar2,uVar4 >> 1 & 0x3ff,uVar4 >> 0xb & 0x7f,ANIMSTATE_AIMSET,local_28,0,
+                    (animsetName,uVar2 >> 1 & 0x3ff,uVar2 >> 0xb & 0x7f,ANIMSTATE_AIMSET,local_28,0,
                      local_res18);
   if (!bVar1) {
-    pAVar5 = Common_Asm::GetASM((Common_Asm *)this,param_1);
-    if (pAVar5 == (ASM *)0x0) {
+    pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+    if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x91,
                          ASSERT_TYPE_ASSERT,"( pASM )","%s");
     }
-    iVar3 = GetGenericHandler(pAVar5);
-    if (iVar3 == -1) {
+    handle = GetGenericHandler(pASM);
+    if (handle == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x94,
                          ASSERT_TYPE_ASSERT,"( fnHandler != cINVALID_ASM_FUNC_ID )","%s");
     }
     Sys_ProfBeginNamedEvent(0xffffffff,"ASM_GenericHandler");
-    psVar6 = ScriptContext_Server();
-    Scr_AddConstString(psVar6,param_3);
-    Scr_AddConstString(psVar6,param_1);
-    Scr_AddString(psVar6,"setupaim");
-    uVar4 = GScr_ExecEntThread(pgVar7,iVar3,3);
-    Scr_FreeThread(psVar6,uVar4);
+    scrContext = ScriptContext_Server();
+    Scr_AddConstString(scrContext,stateName);
+    Scr_AddConstString(scrContext,asmName);
+    Scr_AddString(scrContext,"setupaim");
+    uVar2 = GScr_ExecEntThread(ent,handle,3);
+    Scr_FreeThread(scrContext,uVar2);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -402,41 +401,41 @@ Ai_Asm::RunStartAim(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Ai_Asm::RunStartGesture(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t param_3)
+Ai_Asm::RunStartGesture(Ai_Asm *this,scr_string_t asmName,int entNum,scr_string_t stateName)
 
 {
-  int iVar1;
-  uint uVar2;
-  ASM *pAVar3;
-  scrContext_t *psVar4;
-  gentity_s *pgVar5;
+  int handle;
+  uint handle_00;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar5 = g_entities + param_2;
-  pAVar3 = Common_Asm::GetASM((Common_Asm *)this,param_1);
-  if (pAVar3 == (ASM *)0x0) {
+  ent = g_entities + entNum;
+  pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xa9,
                        ASSERT_TYPE_ASSERT,"( pASM )","%s");
   }
-  iVar1 = GetGenericHandler(pAVar3);
-  if (iVar1 == -1) {
+  handle = GetGenericHandler(pASM);
+  if (handle == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"( fnHandler != cINVALID_ASM_FUNC_ID )","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_GenericHandler");
-  psVar4 = ScriptContext_Server();
-  Scr_AddConstString(psVar4,param_3);
-  Scr_AddConstString(psVar4,param_1);
-  Scr_AddString(psVar4,"setupgesture");
-  uVar2 = GScr_ExecEntThread(pgVar5,iVar1,3);
-  Scr_FreeThread(psVar4,uVar2);
+  scrContext = ScriptContext_Server();
+  Scr_AddConstString(scrContext,stateName);
+  Scr_AddConstString(scrContext,asmName);
+  Scr_AddString(scrContext,"setupgesture");
+  handle_00 = GScr_ExecEntThread(ent,handle,3);
+  Scr_FreeThread(scrContext,handle_00);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -466,41 +465,41 @@ Ai_Asm::RunStartGesture(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Ai_Asm::RunSetArchetype(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t param_3)
+Ai_Asm::RunSetArchetype(Ai_Asm *this,scr_string_t asmName,int entNum,scr_string_t archetype)
 
 {
-  int iVar1;
-  uint uVar2;
-  ASM *pAVar3;
-  scrContext_t *psVar4;
-  gentity_s *pgVar5;
+  int handle;
+  uint handle_00;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar5 = g_entities + param_2;
-  pAVar3 = Common_Asm::GetASM((Common_Asm *)this,param_1);
-  if (pAVar3 == (ASM *)0x0) {
+  ent = g_entities + entNum;
+  pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"( pASM )","%s");
   }
-  iVar1 = GetGenericHandler(pAVar3);
-  if (iVar1 == -1) {
+  handle = GetGenericHandler(pASM);
+  if (handle == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xc4,
                        ASSERT_TYPE_ASSERT,"( fnHandler != cINVALID_ASM_FUNC_ID )","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_GenericHandler");
-  psVar4 = ScriptContext_Server();
-  Scr_AddConstString(psVar4,param_3);
-  Scr_AddConstString(psVar4,param_1);
-  Scr_AddString(psVar4,"archetype");
-  uVar2 = GScr_ExecEntThread(pgVar5,iVar1,3);
-  Scr_FreeThread(psVar4,uVar2);
+  scrContext = ScriptContext_Server();
+  Scr_AddConstString(scrContext,archetype);
+  Scr_AddConstString(scrContext,asmName);
+  Scr_AddString(scrContext,"archetype");
+  handle_00 = GScr_ExecEntThread(ent,handle,3);
+  Scr_FreeThread(scrContext,handle_00);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -531,42 +530,43 @@ Ai_Asm::RunSetArchetype(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string
 
 void __thiscall
 Ai_Asm::RunNoteHandler
-          (Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t param_3,scr_string_t param_4)
+          (Ai_Asm *this,scr_string_t asmName,int entNum,scr_string_t notifyName,
+          scr_string_t notetrackName)
 
 {
-  int iVar1;
-  uint uVar2;
-  ASM *pAVar3;
-  scrContext_t *psVar4;
-  gentity_s *pgVar5;
+  int handle;
+  uint handle_00;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar5 = g_entities + param_2;
-  pAVar3 = Common_Asm::GetASM((Common_Asm *)this,param_1);
-  if (pAVar3 == (ASM *)0x0) {
+  ent = g_entities + entNum;
+  pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,"( pASM )","%s");
   }
-  iVar1 = GetGenericHandler(pAVar3);
-  if (iVar1 == -1) {
+  handle = GetGenericHandler(pASM);
+  if (handle == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"( fnHandler != cINVALID_ASM_FUNC_ID )","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_GenericHandler");
-  psVar4 = ScriptContext_Server();
-  Scr_AddConstString(psVar4,param_4);
-  Scr_AddConstString(psVar4,param_3);
-  Scr_AddConstString(psVar4,param_1);
-  Scr_AddString(psVar4,"note");
-  uVar2 = GScr_ExecEntThread(pgVar5,iVar1,4);
-  Scr_FreeThread(psVar4,uVar2);
+  scrContext = ScriptContext_Server();
+  Scr_AddConstString(scrContext,notetrackName);
+  Scr_AddConstString(scrContext,notifyName);
+  Scr_AddConstString(scrContext,asmName);
+  Scr_AddString(scrContext,"note");
+  handle_00 = GScr_ExecEntThread(ent,handle,4);
+  Scr_FreeThread(scrContext,handle_00);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -597,42 +597,42 @@ Ai_Asm::RunNoteHandler
 
 void __thiscall
 Ai_Asm::RunDoorThread
-          (Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t param_3,bool param_4)
+          (Ai_Asm *this,scr_string_t asmName,int entNum,scr_string_t stateName,bool bSkipDoorAnim)
 
 {
-  int iVar1;
-  uint uVar2;
-  ASM *pAVar3;
-  scrContext_t *psVar4;
-  gentity_s *pgVar5;
+  int handle;
+  uint handle_00;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar5 = g_entities + param_2;
-  pAVar3 = Common_Asm::GetASM((Common_Asm *)this,param_1);
-  if (pAVar3 == (ASM *)0x0) {
+  ent = g_entities + entNum;
+  pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"( pASM )","%s");
   }
-  iVar1 = GetGenericHandler(pAVar3);
-  if (iVar1 == -1) {
+  handle = GetGenericHandler(pASM);
+  if (handle == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"( fnHandler != cINVALID_ASM_FUNC_ID )","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_GenericHandler");
-  psVar4 = ScriptContext_Server();
-  Scr_AddBool(psVar4,(uint)param_4);
-  Scr_AddConstString(psVar4,param_3);
-  Scr_AddConstString(psVar4,param_1);
-  Scr_AddString(psVar4,"waitfordooropen");
-  uVar2 = GScr_ExecEntThread(pgVar5,iVar1,4);
-  Scr_FreeThread(psVar4,uVar2);
+  scrContext = ScriptContext_Server();
+  Scr_AddBool(scrContext,(uint)bSkipDoorAnim);
+  Scr_AddConstString(scrContext,stateName);
+  Scr_AddConstString(scrContext,asmName);
+  Scr_AddString(scrContext,"waitfordooropen");
+  handle_00 = GScr_ExecEntThread(ent,handle,4);
+  Scr_FreeThread(scrContext,handle_00);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -662,41 +662,41 @@ Ai_Asm::RunDoorThread
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Ai_Asm::RunMoveThreads(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_t param_3)
+Ai_Asm::RunMoveThreads(Ai_Asm *this,scr_string_t asmName,int entNum,scr_string_t stateName)
 
 {
-  int iVar1;
-  uint uVar2;
-  ASM *pAVar3;
-  scrContext_t *psVar4;
-  gentity_s *pgVar5;
+  int handle;
+  uint handle_00;
+  ASM *pASM;
+  scrContext_t *scrContext;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar5 = g_entities + param_2;
-  pAVar3 = Common_Asm::GetASM((Common_Asm *)this,param_1);
-  if (pAVar3 == (ASM *)0x0) {
+  ent = g_entities + entNum;
+  pASM = Common_Asm::GetASM((Common_Asm *)this,asmName);
+  if (pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"( pASM )","%s");
   }
-  iVar1 = GetGenericHandler(pAVar3);
-  if (iVar1 == -1) {
+  handle = GetGenericHandler(pASM);
+  if (handle == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x10e,
                        ASSERT_TYPE_ASSERT,"( fnHandler != cINVALID_ASM_FUNC_ID )","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_GenericHandler");
-  psVar4 = ScriptContext_Server();
-  Scr_AddConstString(psVar4,param_3);
-  Scr_AddConstString(psVar4,param_1);
-  Scr_AddString(psVar4,"move_threads");
-  uVar2 = GScr_ExecEntThread(pgVar5,iVar1,3);
-  Scr_FreeThread(psVar4,uVar2);
+  scrContext = ScriptContext_Server();
+  Scr_AddConstString(scrContext,stateName);
+  Scr_AddConstString(scrContext,asmName);
+  Scr_AddString(scrContext,"move_threads");
+  handle_00 = GScr_ExecEntThread(ent,handle,3);
+  Scr_FreeThread(scrContext,handle_00);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -721,23 +721,23 @@ Ai_Asm::RunMoveThreads(Ai_Asm *this,scr_string_t param_1,int param_2,scr_string_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall Ai_Asm::Notify(Ai_Asm *this,int param_1,char *param_2)
+void __thiscall Ai_Asm::Notify(Ai_Asm *this,int entNum,char *szNotify)
 
 {
-  scr_string_t sVar1;
-  gentity_s *pgVar2;
+  scr_string_t stringValue;
+  gentity_s *ent;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_util.cpp",0x11e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar2 = g_entities + param_1;
+  ent = g_entities + entNum;
   Sys_ProfBeginNamedEvent(0xffffffff,"ASM_Notify");
-  sVar1 = SL_GetString(param_2,0);
-  GScr_Notify(pgVar2,sVar1,0);
-  SL_RemoveRefToString(sVar1);
+  stringValue = SL_GetString(szNotify,0);
+  GScr_Notify(ent,stringValue,0);
+  SL_RemoveRefToString(stringValue);
   Sys_ProfEndNamedEvent();
   return;
 }

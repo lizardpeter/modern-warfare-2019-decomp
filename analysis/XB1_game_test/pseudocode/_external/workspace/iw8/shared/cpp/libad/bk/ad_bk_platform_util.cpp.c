@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 
-void __cdecl AD_Unused<AD_BK_Options_const_*>(AD_BK_Options **param_1)
+void __cdecl AD_Unused<AD_BK_Options_const_*>(AD_BK_Options **__formal)
 
 {
   return;
@@ -13,7 +13,7 @@ void __cdecl AD_Unused<AD_BK_Options_const_*>(AD_BK_Options **param_1)
 
 // 1437E44E0  AD_Unused<enum_AD_EndpointFlow>  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_types.h:26)
 
-void __cdecl AD_Unused<enum_AD_EndpointFlow>(AD_EndpointFlow *param_1)
+void __cdecl AD_Unused<enum_AD_EndpointFlow>(AD_EndpointFlow *__formal)
 
 {
   return;
@@ -22,7 +22,7 @@ void __cdecl AD_Unused<enum_AD_EndpointFlow>(AD_EndpointFlow *param_1)
 
 // 1437E44F0  AD_Unused<enum_AD_EndpointRole>  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_types.h:26)
 
-void __cdecl AD_Unused<enum_AD_EndpointRole>(AD_EndpointRole *param_1)
+void __cdecl AD_Unused<enum_AD_EndpointRole>(AD_EndpointRole *__formal)
 
 {
   return;
@@ -63,23 +63,23 @@ ulong __thiscall AD_SpatialAudioObjectNotifier::Release(AD_SpatialAudioObjectNot
 
 undefined4 __thiscall
 AD_SpatialAudioObjectNotifier::QueryInterface
-          (AD_SpatialAudioObjectNotifier *this,_GUID *param_1,void **param_2)
+          (AD_SpatialAudioObjectNotifier *this,_GUID *riid,void **pp_interface)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if (((lVar1 != 0) || (*&param_1->Data4 != (uchar  [8])0x46000000000000c0)) &&
-     ((lVar2._0_4_ = param_1->Data1, lVar2._4_2_ = param_1->Data2, lVar2._6_2_ = param_1->Data3,
-      lVar2 != 0x4c7068d7dddf83e6 || (*(longlong *)param_1->Data4 != 0x504afb6a83a13f88)))) {
-    *param_2 = (void *)0x0;
+  lVar1._0_4_ = riid->Data1;
+  lVar1._4_2_ = riid->Data2;
+  lVar1._6_2_ = riid->Data3;
+  if (((lVar1 != 0) || (*&riid->Data4 != (uchar  [8])0x46000000000000c0)) &&
+     ((lVar2._0_4_ = riid->Data1, lVar2._4_2_ = riid->Data2, lVar2._6_2_ = riid->Data3,
+      lVar2 != 0x4c7068d7dddf83e6 || (*(longlong *)riid->Data4 != 0x504afb6a83a13f88)))) {
+    *pp_interface = (void *)0x0;
     return 0x80004002;
   }
   (**(code **)(this->_padding_ + 8))();
-  *param_2 = this;
+  *pp_interface = this;
   return 0;
 }
 
@@ -90,8 +90,8 @@ AD_SpatialAudioObjectNotifier::QueryInterface
 
 undefined4 __thiscall
 AD_SpatialAudioObjectNotifier::OnAvailableDynamicObjectCountChange
-          (AD_SpatialAudioObjectNotifier *this,ISpatialAudioObjectRenderStreamBase *param_1,
-          long64 param_2,uint param_3)
+          (AD_SpatialAudioObjectNotifier *this,ISpatialAudioObjectRenderStreamBase *sender,
+          long64 hnsComplianceDeadlineTime,uint availableDynamicObjectCountChange)
 
 {
   if (this->endpoint == (AD_Endpoint *)0x0) {
@@ -106,7 +106,8 @@ AD_SpatialAudioObjectNotifier::OnAvailableDynamicObjectCountChange
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"callback != nullptr","callback != nullptr");
   }
-  (*this->callback)(this->endpoint,param_1,param_2,param_3);
+  (*this->callback)(this->endpoint,sender,hnsComplianceDeadlineTime,
+                    availableDynamicObjectCountChange);
   return 0;
 }
 
@@ -116,8 +117,8 @@ AD_SpatialAudioObjectNotifier::OnAvailableDynamicObjectCountChange
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
 bool __cdecl
-AD_GetDeviceInfo(AD_COMContainer<IMMDevice> *param_1,AD_WASAPIDeviceInfo *param_2,
-                AD_EndpointFlow param_3,AD_EndpointRole param_4)
+AD_GetDeviceInfo(AD_COMContainer<IMMDevice> *device,AD_WASAPIDeviceInfo *deviceInfo,
+                AD_EndpointFlow flow,AD_EndpointRole role)
 
 {
   code *pcVar1;
@@ -144,28 +145,28 @@ AD_GetDeviceInfo(AD_COMContainer<IMMDevice> *param_1,AD_WASAPIDeviceInfo *param_
   undefined8 local_20;
   
   local_res8 = (wchar_t *)0x0;
-  iVar6 = (**(code **)((longlong)*param_1->instance + 0x28))
-                    (param_1->instance,&local_res8,CONCAT44(in_register_00000084,param_3),
-                     CONCAT44(in_register_0000008c,param_4));
+  iVar6 = (**(code **)((longlong)*device->instance + 0x28))
+                    (device->instance,&local_res8,CONCAT44(in_register_00000084,flow),
+                     CONCAT44(in_register_0000008c,role));
   if (iVar6 < 0) {
     return false;
   }
-  AD_WCharToUTF8(local_res8,(char *)param_2,0x38);
-  AD_WCharToUTF8(local_res8,param_2->deviceName,0x100);
+  AD_WCharToUTF8(local_res8,(char *)deviceInfo,0x38);
+  AD_WCharToUTF8(local_res8,deviceInfo->deviceName,0x100);
   CoTaskMemFree(local_res8);
-  iVar6 = (**(code **)((longlong)*param_1->instance + 0x30))(param_1->instance,&param_2->state);
+  iVar6 = (**(code **)((longlong)*device->instance + 0x30))(device->instance,&deviceInfo->state);
   if (iVar6 < 0) {
     return false;
   }
   local_50 = (longlong *)0x0;
-  iVar6 = (**(code **)*param_1->instance)(param_1->instance,&IID_IMMEndpoint,&local_50);
+  iVar6 = (**(code **)*device->instance)(device->instance,&IID_IMMEndpoint,&local_50);
   if (iVar6 < 0) {
     return false;
   }
-  (**(code **)(*local_50 + 0x18))(local_50,&param_2->flow);
+  (**(code **)(*local_50 + 0x18))(local_50,&deviceInfo->flow);
   (**(code **)(*local_50 + 0x10))();
-  if (param_2->flow == eRender) {
-    if (param_3 != Output) {
+  if (deviceInfo->flow == eRender) {
+    if (flow != Output) {
 LAB_1437e4984:
       AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp","172",Warn,
                   "Device flow %d does not match requested flow direction %d");
@@ -178,10 +179,10 @@ LAB_1437e4984:
       return (bool)uVar5;
     }
   }
-  else if ((param_2->flow == eCapture) && (param_3 != Input)) goto LAB_1437e4984;
+  else if ((deviceInfo->flow == eCapture) && (flow != Input)) goto LAB_1437e4984;
   local_58 = (longlong *)0x0;
-  iVar6 = (**(code **)((longlong)*param_1->instance + 0x18))
-                    (param_1->instance,&IID_IAudioClient,1,0,&local_58);
+  iVar6 = (**(code **)((longlong)*device->instance + 0x18))
+                    (device->instance,&IID_IAudioClient,1,0,&local_58);
   if (iVar6 < 0) {
     AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp","230",Info,
                 "IAudioClient Activate failed for %s");
@@ -195,8 +196,8 @@ LAB_1437e4984:
   local_40 = 3;
   uStack_32 = 0x20;
   uStack_30 = 0;
-  if (param_2->flow == eRender) {
-    if (param_3 != Output) {
+  if (deviceInfo->flow == eRender) {
+    if (flow != Output) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp",0xbc,
                          ASSERT_TYPE_ASSERT,"flow == AD_EndpointFlow::Output",
@@ -207,7 +208,7 @@ LAB_1437e4984:
     uStack_38 = 0x2ee000;
   }
   else {
-    if (param_3 != Input) {
+    if (flow != Input) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp",0xc5,
                          ASSERT_TYPE_ASSERT,"flow == AD_EndpointFlow::Input",
@@ -220,16 +221,16 @@ LAB_1437e4984:
   local_48 = (undefined8 *)0x0;
   iVar6 = (**(code **)(*local_58 + 0x40))(local_58,&local_48);
   if (iVar6 < 0) {
-    (param_2->defaultFormat).Format.wFormatTag = (undefined2)local_40;
-    (param_2->defaultFormat).Format.nChannels = local_40._2_2_;
-    (param_2->defaultFormat).Format.nSamplesPerSec = local_40._4_4_;
-    (param_2->defaultFormat).Format.nAvgBytesPerSec = uStack_38;
-    (param_2->defaultFormat).Format.nBlockAlign = uStack_34;
-    (param_2->defaultFormat).Format.wBitsPerSample = uStack_32;
-    *(ulonglong *)&(param_2->defaultFormat).Format.cbSize = CONCAT62(uStack_2e,uStack_30);
-    (param_2->defaultFormat).SubFormat.Data1 = (undefined4)uStack_28;
-    (param_2->defaultFormat).SubFormat.Data2 = uStack_28._4_2_;
-    (param_2->defaultFormat).SubFormat.Data3 = uStack_28._6_2_;
+    (deviceInfo->defaultFormat).Format.wFormatTag = (undefined2)local_40;
+    (deviceInfo->defaultFormat).Format.nChannels = local_40._2_2_;
+    (deviceInfo->defaultFormat).Format.nSamplesPerSec = local_40._4_4_;
+    (deviceInfo->defaultFormat).Format.nAvgBytesPerSec = uStack_38;
+    (deviceInfo->defaultFormat).Format.nBlockAlign = uStack_34;
+    (deviceInfo->defaultFormat).Format.wBitsPerSample = uStack_32;
+    *(ulonglong *)&(deviceInfo->defaultFormat).Format.cbSize = CONCAT62(uStack_2e,uStack_30);
+    (deviceInfo->defaultFormat).SubFormat.Data1 = (undefined4)uStack_28;
+    (deviceInfo->defaultFormat).SubFormat.Data2 = uStack_28._4_2_;
+    (deviceInfo->defaultFormat).SubFormat.Data3 = uStack_28._6_2_;
     uVar8 = local_20;
   }
   else {
@@ -237,24 +238,24 @@ LAB_1437e4984:
     uVar2 = local_48[1];
     uVar3 = local_48[2];
     uVar4 = local_48[3];
-    (param_2->defaultFormat).Format.wFormatTag = (short)uVar8;
-    (param_2->defaultFormat).Format.nChannels = (short)((ulonglong)uVar8 >> 0x10);
-    (param_2->defaultFormat).Format.nSamplesPerSec = (int)((ulonglong)uVar8 >> 0x20);
-    (param_2->defaultFormat).Format.nAvgBytesPerSec = (int)uVar2;
-    (param_2->defaultFormat).Format.nBlockAlign = (short)((ulonglong)uVar2 >> 0x20);
-    (param_2->defaultFormat).Format.wBitsPerSample = (short)((ulonglong)uVar2 >> 0x30);
-    *(undefined8 *)&(param_2->defaultFormat).Format.cbSize = uVar3;
-    (param_2->defaultFormat).SubFormat.Data1 = (int)uVar4;
-    (param_2->defaultFormat).SubFormat.Data2 = (short)((ulonglong)uVar4 >> 0x20);
-    (param_2->defaultFormat).SubFormat.Data3 = (short)((ulonglong)uVar4 >> 0x30);
+    (deviceInfo->defaultFormat).Format.wFormatTag = (short)uVar8;
+    (deviceInfo->defaultFormat).Format.nChannels = (short)((ulonglong)uVar8 >> 0x10);
+    (deviceInfo->defaultFormat).Format.nSamplesPerSec = (int)((ulonglong)uVar8 >> 0x20);
+    (deviceInfo->defaultFormat).Format.nAvgBytesPerSec = (int)uVar2;
+    (deviceInfo->defaultFormat).Format.nBlockAlign = (short)((ulonglong)uVar2 >> 0x20);
+    (deviceInfo->defaultFormat).Format.wBitsPerSample = (short)((ulonglong)uVar2 >> 0x30);
+    *(undefined8 *)&(deviceInfo->defaultFormat).Format.cbSize = uVar3;
+    (deviceInfo->defaultFormat).SubFormat.Data1 = (int)uVar4;
+    (deviceInfo->defaultFormat).SubFormat.Data2 = (short)((ulonglong)uVar4 >> 0x20);
+    (deviceInfo->defaultFormat).SubFormat.Data3 = (short)((ulonglong)uVar4 >> 0x30);
     uVar8 = local_48[4];
   }
-  *(undefined8 *)(param_2->defaultFormat).SubFormat.Data4 = uVar8;
+  *(undefined8 *)(deviceInfo->defaultFormat).SubFormat.Data4 = uVar8;
   if (local_48 != (undefined8 *)0x0) {
     CoTaskMemFree(local_48);
   }
   (**(code **)(*local_58 + 0x48))
-            (local_58,&param_2->defaultDevicePeriod,&param_2->minimumDevicePeriod);
+            (local_58,&deviceInfo->defaultDevicePeriod,&deviceInfo->minimumDevicePeriod);
   (**(code **)(*local_58 + 0x10))();
   return true;
 }
@@ -265,7 +266,7 @@ LAB_1437e4984:
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-AD_EndpointFormat __cdecl AD_DetermineMixFormat(WAVEFORMATEXTENSIBLE *param_1)
+AD_EndpointFormat __cdecl AD_DetermineMixFormat(WAVEFORMATEXTENSIBLE *wfx)
 
 {
   ushort uVar1;
@@ -275,17 +276,17 @@ AD_EndpointFormat __cdecl AD_DetermineMixFormat(WAVEFORMATEXTENSIBLE *param_1)
   code *pcVar5;
   AD_LogCategory AVar6;
   AD_EndpointFormat AVar7;
-  char *pcVar8;
-  char *pcVar9;
+  char *line;
+  char *string;
   
-  if (param_1 == (WAVEFORMATEXTENSIBLE *)0x0) {
+  if (wfx == (WAVEFORMATEXTENSIBLE *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp",0x15c,
                        ASSERT_TYPE_ASSERT,"wfx != nullptr","wfx != nullptr");
   }
-  uVar1 = (param_1->Format).wFormatTag;
+  uVar1 = (wfx->Format).wFormatTag;
   if (uVar1 == 1) {
-    uVar1 = (param_1->Format).wBitsPerSample;
+    uVar1 = (wfx->Format).wBitsPerSample;
     if (uVar1 == 8) {
       return I8;
     }
@@ -297,7 +298,7 @@ AD_EndpointFormat __cdecl AD_DetermineMixFormat(WAVEFORMATEXTENSIBLE *param_1)
   }
   else {
     if (uVar1 == 3) {
-      if ((param_1->Format).wBitsPerSample == 0x20) {
+      if ((wfx->Format).wBitsPerSample == 0x20) {
         return F32;
       }
                     /* WARNING: Subroutine does not return */
@@ -308,20 +309,20 @@ AD_EndpointFormat __cdecl AD_DetermineMixFormat(WAVEFORMATEXTENSIBLE *param_1)
     if (uVar1 != 0xfffe) {
       return Invalid;
     }
-    if ((param_1->Format).wBitsPerSample < (param_1->Samples).wValidBitsPerSample) {
+    if ((wfx->Format).wBitsPerSample < (wfx->Samples).wValidBitsPerSample) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp",0x172
                          ,ASSERT_TYPE_ASSERT,
                          "wfx->Samples.wValidBitsPerSample <= wfx->Format.wBitsPerSample",
                          "wfx->Samples.wValidBitsPerSample <= wfx->Format.wBitsPerSample");
     }
-    uVar1 = (param_1->Format).wBitsPerSample;
-    lVar2._0_4_ = (param_1->SubFormat).Data1;
-    lVar2._4_2_ = (param_1->SubFormat).Data2;
-    lVar2._6_2_ = (param_1->SubFormat).Data3;
-    if (uVar1 == (param_1->Samples).wValidBitsPerSample) {
-      if ((lVar2 == 0x10000000000001) &&
-         (*(longlong *)(param_1->SubFormat).Data4 == 0x719b3800aa000080)) {
+    uVar1 = (wfx->Format).wBitsPerSample;
+    lVar2._0_4_ = (wfx->SubFormat).Data1;
+    lVar2._4_2_ = (wfx->SubFormat).Data2;
+    lVar2._6_2_ = (wfx->SubFormat).Data3;
+    if (uVar1 == (wfx->Samples).wValidBitsPerSample) {
+      if ((lVar2 == 0x10000000000001) && (*(longlong *)(wfx->SubFormat).Data4 == 0x719b3800aa000080)
+         ) {
         if (uVar1 == 0x20) {
           return I32;
         }
@@ -334,57 +335,57 @@ AD_EndpointFormat __cdecl AD_DetermineMixFormat(WAVEFORMATEXTENSIBLE *param_1)
         if (uVar1 == 8) {
           return I8;
         }
-        pcVar9 = 
+        string = 
         "No valid format found: SubFormat is KSDATAFORMAT_SUBTYPE_PCM and wBitsPerSample(%d) == wValidBitsPerSample(%d)\n"
         ;
-        pcVar8 = "411";
+        line = "411";
       }
       else {
-        lVar4._0_4_ = (param_1->SubFormat).Data1;
-        lVar4._4_2_ = (param_1->SubFormat).Data2;
-        lVar4._6_2_ = (param_1->SubFormat).Data3;
+        lVar4._0_4_ = (wfx->SubFormat).Data1;
+        lVar4._4_2_ = (wfx->SubFormat).Data2;
+        lVar4._6_2_ = (wfx->SubFormat).Data3;
         if (lVar4 != 0x10000000000003) {
           return Invalid;
         }
-        if (*(longlong *)(param_1->SubFormat).Data4 != 0x719b3800aa000080) {
+        if (*(longlong *)(wfx->SubFormat).Data4 != 0x719b3800aa000080) {
           return Invalid;
         }
         if (uVar1 == 0x20) {
           return F32;
         }
-        pcVar9 = 
+        string = 
         "No valid format found: SubFormat is KSDATAFORMAT_SUBTYPE_IEEE_FLOAT and wBitsPerSample(%d) == wValidBitsPerSample(%d)\n"
         ;
-        pcVar8 = "422";
+        line = "422";
       }
     }
     else if ((lVar2 == 0x10000000000001) &&
-            (*(longlong *)(param_1->SubFormat).Data4 == 0x719b3800aa000080)) {
-      if (((param_1->Samples).wValidBitsPerSample == 0x18) && (uVar1 == 0x20)) {
+            (*(longlong *)(wfx->SubFormat).Data4 == 0x719b3800aa000080)) {
+      if (((wfx->Samples).wValidBitsPerSample == 0x18) && (uVar1 == 0x20)) {
         return I24_Padded;
       }
-      pcVar9 = 
+      string = 
       "No valid format found: SubFormat is KSDATAFORMAT_SUBTYPE_PCM and wBitsPerSample(%d) != wValidBitsPerSample(%d)\n"
       ;
-      pcVar8 = "381";
+      line = "381";
     }
     else {
-      lVar3._0_4_ = (param_1->SubFormat).Data1;
-      lVar3._4_2_ = (param_1->SubFormat).Data2;
-      lVar3._6_2_ = (param_1->SubFormat).Data3;
+      lVar3._0_4_ = (wfx->SubFormat).Data1;
+      lVar3._4_2_ = (wfx->SubFormat).Data2;
+      lVar3._6_2_ = (wfx->SubFormat).Data3;
       if (lVar3 != 0x10000000000003) {
         return Invalid;
       }
-      if (*(longlong *)(param_1->SubFormat).Data4 != 0x719b3800aa000080) {
+      if (*(longlong *)(wfx->SubFormat).Data4 != 0x719b3800aa000080) {
         return Invalid;
       }
-      pcVar9 = 
+      string = 
       "No valid format found: SubFormat is KSDATAFORMAT_SUBTYPE_IEEE_FLOAT and wBitsPerSample(%d) != wValidBitsPerSample(%d)\n"
       ;
-      pcVar8 = "386";
+      line = "386";
     }
-    AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp",pcVar8,Error,
-                pcVar9);
+    AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp",line,Error,
+                string);
   }
   AVar6 = AD_GetLogBreakLevel();
   if (Error < AVar6) {
@@ -400,7 +401,7 @@ AD_EndpointFormat __cdecl AD_DetermineMixFormat(WAVEFORMATEXTENSIBLE *param_1)
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_WCharToUTF8(wchar_t *param_1,char *param_2,ulong64 param_3)
+void __cdecl AD_WCharToUTF8(wchar_t *str,char *dest,ulong64 destLen)
 
 {
   code *pcVar1;
@@ -408,16 +409,15 @@ void __cdecl AD_WCharToUTF8(wchar_t *param_1,char *param_2,ulong64 param_3)
   int cchWideChar;
   longlong lVar3;
   
-  if (param_1 != (wchar_t *)0x0) {
+  if (str != (wchar_t *)0x0) {
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != L'\0');
+    } while (str[lVar3] != L'\0');
     cchWideChar = (int)lVar3;
-    if ((ulonglong)(longlong)cchWideChar <= param_3 - 1) {
-      WideCharToMultiByte(0xfde9,0,param_1,cchWideChar,param_2,(int)param_3 + -1,(LPCSTR)0x0,
-                          (LPBOOL)0x0);
-      param_2[cchWideChar] = '\0';
+    if ((ulonglong)(longlong)cchWideChar <= destLen - 1) {
+      WideCharToMultiByte(0xfde9,0,str,cchWideChar,dest,(int)destLen + -1,(LPCSTR)0x0,(LPBOOL)0x0);
+      dest[cchWideChar] = '\0';
       return;
     }
     AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp","444",Error,
@@ -429,7 +429,7 @@ void __cdecl AD_WCharToUTF8(wchar_t *param_1,char *param_2,ulong64 param_3)
       return;
     }
   }
-  *param_2 = '\0';
+  *dest = '\0';
   return;
 }
 
@@ -438,20 +438,20 @@ void __cdecl AD_WCharToUTF8(wchar_t *param_1,char *param_2,ulong64 param_3)
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_UTF8ToWChar(char *param_1,wchar_t *param_2,int param_3)
+void __cdecl AD_UTF8ToWChar(char *str,wchar_t *dest,int destLen)
 
 {
   code *pcVar1;
   AD_LogCategory AVar2;
   longlong lVar3;
   
-  if (param_1 != (char *)0x0) {
+  if (str != (char *)0x0) {
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != '\0');
-    if ((int)lVar3 <= param_3 + -1) {
-      MultiByteToWideChar(0xfde9,0,param_1,-1,param_2,param_3);
+    } while (str[lVar3] != '\0');
+    if ((int)lVar3 <= destLen + -1) {
+      MultiByteToWideChar(0xfde9,0,str,-1,dest,destLen);
       return;
     }
     AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.cpp","462",Error,
@@ -463,7 +463,7 @@ void __cdecl AD_UTF8ToWChar(char *param_1,wchar_t *param_2,int param_3)
       return;
     }
   }
-  *param_2 = L'\0';
+  *dest = L'\0';
   return;
 }
 
@@ -472,13 +472,13 @@ void __cdecl AD_UTF8ToWChar(char *param_1,wchar_t *param_2,int param_3)
 
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 
-bool __cdecl AD_PlatformInit(AD_BK_Options *param_1)
+bool __cdecl AD_PlatformInit(AD_BK_Options *options)
 
 {
   int iVar1;
   
   AD_ThreadInitCOM(InitCOMMultithreaded);
-  if (param_1->supportSpatialAudio != false) {
+  if (options->supportSpatialAudio != false) {
     iVar1 = EnableSpatialAudio();
     if (iVar1 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -495,7 +495,7 @@ bool __cdecl AD_PlatformInit(AD_BK_Options *param_1)
 
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 
-void __cdecl AD_PlatformDestroy(AD_BK_Options *param_1)
+void __cdecl AD_PlatformDestroy(AD_BK_Options *options)
 
 {
   AD_ThreadDestroyCOM(InitCOMMultithreaded);

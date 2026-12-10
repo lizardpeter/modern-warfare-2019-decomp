@@ -50,8 +50,8 @@ xbox::services::xbox_services_error_code_category_impl::message
 
 {
   basic_ostream<char,std::char_traits<char>_> *pbVar1;
-  char *pcVar2;
-  ulong64 uVar3;
+  char *_Ptr;
+  ulong64 _Count;
   undefined1 local_108 [256];
   
   if (param_1 < -0x7822fffc) {
@@ -59,24 +59,24 @@ xbox::services::xbox_services_error_code_category_impl::message
       *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
       *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
       *(undefined1 *)__return_storage_ptr__ = 0;
-      uVar3 = 0x14;
-      pcVar2 = "AM_E_XASD_UNEXPECTED";
+      _Count = 0x14;
+      _Ptr = "AM_E_XASD_UNEXPECTED";
     }
     else if (param_1 < -0x7fea23ff) {
       if (param_1 == -0x7fea2400) {
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1b;
-        pcVar2 = "XO_E_DEVMODE_NOT_AUTHORIZED";
+        _Count = 0x1b;
+        _Ptr = "XO_E_DEVMODE_NOT_AUTHORIZED";
       }
       else if (param_1 < -0x7ff3fffd) {
         if (param_1 == -0x7ff3fffe) {
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x12;
-          pcVar2 = "INET_E_INVALID_URL";
+          _Count = 0x12;
+          _Ptr = "INET_E_INVALID_URL";
         }
         else {
           if (param_1 == -0x7ff8fb31) {
@@ -89,8 +89,8 @@ xbox::services::xbox_services_error_code_category_impl::message
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x16;
-          pcVar2 = "ERROR_INTERNET_TIMEOUT";
+          _Count = 0x16;
+          _Ptr = "ERROR_INTERNET_TIMEOUT";
         }
       }
       else {
@@ -99,85 +99,85 @@ xbox::services::xbox_services_error_code_category_impl::message
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x11;
-          pcVar2 = "INET_E_NO_SESSION";
+          _Count = 0x11;
+          _Ptr = "INET_E_NO_SESSION";
           break;
         case -0x7ff3fffc:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x15;
-          pcVar2 = "INET_E_CANNOT_CONNECT";
+          _Count = 0x15;
+          _Ptr = "INET_E_CANNOT_CONNECT";
           break;
         case -0x7ff3fffb:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x19;
-          pcVar2 = "INET_E_RESOURCE_NOT_FOUND";
+          _Count = 0x19;
+          _Ptr = "INET_E_RESOURCE_NOT_FOUND";
           break;
         case -0x7ff3fffa:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x17;
-          pcVar2 = "INET_E_OBJECT_NOT_FOUND";
+          _Count = 0x17;
+          _Ptr = "INET_E_OBJECT_NOT_FOUND";
           break;
         case -0x7ff3fff9:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x19;
-          pcVar2 = "INET_E_DATA_NOT_AVAILABLE";
+          _Count = 0x19;
+          _Ptr = "INET_E_DATA_NOT_AVAILABLE";
           break;
         case -0x7ff3fff8:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x17;
-          pcVar2 = "INET_E_DOWNLOAD_FAILURE";
+          _Count = 0x17;
+          _Ptr = "INET_E_DOWNLOAD_FAILURE";
           break;
         case -0x7ff3fff7:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x1e;
-          pcVar2 = "INET_E_AUTHENTICATION_REQUIRED";
+          _Count = 0x1e;
+          _Ptr = "INET_E_AUTHENTICATION_REQUIRED";
           break;
         case -0x7ff3fff6:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x15;
-          pcVar2 = "INET_E_NO_VALID_MEDIA";
+          _Count = 0x15;
+          _Ptr = "INET_E_NO_VALID_MEDIA";
           break;
         case -0x7ff3fff5:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x19;
-          pcVar2 = "INET_E_CONNECTION_TIMEOUT";
+          _Count = 0x19;
+          _Ptr = "INET_E_CONNECTION_TIMEOUT";
           break;
         case -0x7ff3fff4:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x16;
-          pcVar2 = "INET_E_INVALID_REQUEST";
+          _Count = 0x16;
+          _Ptr = "INET_E_INVALID_REQUEST";
           break;
         case -0x7ff3fff3:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x17;
-          pcVar2 = "INET_E_UNKNOWN_PROTOCOL";
+          _Count = 0x17;
+          _Ptr = "INET_E_UNKNOWN_PROTOCOL";
           break;
         case -0x7ff3fff2:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x17;
-          pcVar2 = "INET_E_SECURITY_PROBLEM";
+          _Count = 0x17;
+          _Ptr = "INET_E_SECURITY_PROBLEM";
           break;
         case -0x7ff3fff1:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
@@ -234,36 +234,36 @@ switchD_14311ae29_caseD_800c0011:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1b;
-        pcVar2 = "XO_E_SYSTEM_UPDATE_REQUIRED";
+        _Count = 0x1b;
+        _Ptr = "XO_E_SYSTEM_UPDATE_REQUIRED";
         break;
       case -0x7fea23fe:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1c;
-        pcVar2 = "XO_E_CONTENT_UPDATE_REQUIRED";
+        _Count = 0x1c;
+        _Ptr = "XO_E_CONTENT_UPDATE_REQUIRED";
         break;
       case -0x7fea23fd:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x14;
-        pcVar2 = "XO_E_ENFORCEMENT_BAN";
+        _Count = 0x14;
+        _Ptr = "XO_E_ENFORCEMENT_BAN";
         break;
       case -0x7fea23fc:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x14;
-        pcVar2 = "XO_E_THIRD_PARTY_BAN";
+        _Count = 0x14;
+        _Ptr = "XO_E_THIRD_PARTY_BAN";
         break;
       case -0x7fea23fb:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x22;
-        pcVar2 = "XO_E_ACCOUNT_PARENTALLY_RESTRICTED";
+        _Count = 0x22;
+        _Ptr = "XO_E_ACCOUNT_PARENTALLY_RESTRICTED";
         break;
       default:
         goto switchD_14311ae29_caseD_800c0011;
@@ -271,134 +271,134 @@ switchD_14311ae29_caseD_800c0011:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x29;
-        pcVar2 = "XO_E_ACCOUNT_BILLING_MAINTENANCE_REQUIRED";
+        _Count = 0x29;
+        _Ptr = "XO_E_ACCOUNT_BILLING_MAINTENANCE_REQUIRED";
         break;
       case -0x7fea23f6:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x26;
-        pcVar2 = "XO_E_ACCOUNT_TERMS_OF_USE_NOT_ACCEPTED";
+        _Count = 0x26;
+        _Ptr = "XO_E_ACCOUNT_TERMS_OF_USE_NOT_ACCEPTED";
         break;
       case -0x7fea23f5:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x23;
-        pcVar2 = "XO_E_ACCOUNT_COUNTRY_NOT_AUTHORIZED";
+        _Count = 0x23;
+        _Ptr = "XO_E_ACCOUNT_COUNTRY_NOT_AUTHORIZED";
         break;
       case -0x7fea23f4:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x26;
-        pcVar2 = "XO_E_ACCOUNT_AGE_VERIFICATION_REQUIRED";
+        _Count = 0x26;
+        _Ptr = "XO_E_ACCOUNT_AGE_VERIFICATION_REQUIRED";
         break;
       case -0x7fea23f3:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x13;
-        pcVar2 = "XO_E_ACCOUNT_CURFEW";
+        _Count = 0x13;
+        _Ptr = "XO_E_ACCOUNT_CURFEW";
         break;
       case -0x7fea23f2:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x20;
-        pcVar2 = "XO_E_ACCOUNT_CHILD_NOT_IN_FAMILY";
+        _Count = 0x20;
+        _Ptr = "XO_E_ACCOUNT_CHILD_NOT_IN_FAMILY";
         break;
       case -0x7fea23f1:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x24;
-        pcVar2 = "XO_E_ACCOUNT_CSV_TRANSITION_REQUIRED";
+        _Count = 0x24;
+        _Ptr = "XO_E_ACCOUNT_CSV_TRANSITION_REQUIRED";
         break;
       case -0x7fea23f0:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x21;
-        pcVar2 = "XO_E_ACCOUNT_MAINTENANCE_REQUIRED";
+        _Count = 0x21;
+        _Ptr = "XO_E_ACCOUNT_MAINTENANCE_REQUIRED";
         break;
       case -0x7fea23ef:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1d;
-        pcVar2 = "XO_E_ACCOUNT_TYPE_NOT_ALLOWED";
+        _Count = 0x1d;
+        _Ptr = "XO_E_ACCOUNT_TYPE_NOT_ALLOWED";
         break;
       case -0x7fea23ee:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x16;
-        pcVar2 = "XO_E_CONTENT_ISOLATION";
+        _Count = 0x16;
+        _Ptr = "XO_E_CONTENT_ISOLATION";
         break;
       case -0x7fea23ed:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x21;
-        pcVar2 = "XO_E_ACCOUNT_NAME_CHANGE_REQUIRED";
+        _Count = 0x21;
+        _Ptr = "XO_E_ACCOUNT_NAME_CHANGE_REQUIRED";
         break;
       case -0x7fea23ec:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1e;
-        pcVar2 = "XO_E_DEVICE_CHALLENGE_REQUIRED";
+        _Count = 0x1e;
+        _Ptr = "XO_E_DEVICE_CHALLENGE_REQUIRED";
         break;
       case -0x7fea23ea:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x29;
-        pcVar2 = "XO_E_SIGNIN_COUNT_BY_DEVICE_TYPE_EXCEEDED";
+        _Count = 0x29;
+        _Ptr = "XO_E_SIGNIN_COUNT_BY_DEVICE_TYPE_EXCEEDED";
         break;
       case -0x7fea23e9:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1b;
-        pcVar2 = "XO_E_PIN_CHALLENGE_REQUIRED";
+        _Count = 0x1b;
+        _Ptr = "XO_E_PIN_CHALLENGE_REQUIRED";
         break;
       case -0x7fea23e8:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1f;
-        pcVar2 = "XO_E_RETAIL_ACCOUNT_NOT_ALLOWED";
+        _Count = 0x1f;
+        _Ptr = "XO_E_RETAIL_ACCOUNT_NOT_ALLOWED";
         break;
       case -0x7fea23e7:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x18;
-        pcVar2 = "XO_E_SANDBOX_NOT_ALLOWED";
+        _Count = 0x18;
+        _Ptr = "XO_E_SANDBOX_NOT_ALLOWED";
         break;
       case -0x7fea23e6:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x2d;
-        pcVar2 = "XO_E_ACCOUNT_SERVICE_UNAVAILABLE_UNKNOWN_USER";
+        _Count = 0x2d;
+        _Ptr = "XO_E_ACCOUNT_SERVICE_UNAVAILABLE_UNKNOWN_USER";
         break;
       case -0x7fea23e5:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x28;
-        pcVar2 = "XO_E_GREEN_SIGNED_CONTENT_NOT_AUTHORIZED";
+        _Count = 0x28;
+        _Ptr = "XO_E_GREEN_SIGNED_CONTENT_NOT_AUTHORIZED";
         break;
       case -0x7fea23e4:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1b;
-        pcVar2 = "XO_E_CONTENT_NOT_AUTHORIZED";
+        _Count = 0x1b;
+        _Ptr = "XO_E_CONTENT_NOT_AUTHORIZED";
       }
     }
     goto LAB_14311c245;
@@ -408,8 +408,8 @@ switchD_14311ae29_caseD_800c0011:
       *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
       *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
       *(undefined1 *)__return_storage_ptr__ = 0;
-      uVar3 = 8;
-      pcVar2 = "No error";
+      _Count = 8;
+      _Ptr = "No error";
     }
     else {
       switch(param_1) {
@@ -417,78 +417,78 @@ switchD_14311ae29_caseD_800c0011:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x14;
-        pcVar2 = "AM_E_XASU_UNEXPECTED";
+        _Count = 0x14;
+        _Ptr = "AM_E_XASU_UNEXPECTED";
         break;
       case -0x7822fffb:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x14;
-        pcVar2 = "AM_E_XAST_UNEXPECTED";
+        _Count = 0x14;
+        _Ptr = "AM_E_XAST_UNEXPECTED";
         break;
       case -0x7822fffa:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x14;
-        pcVar2 = "AM_E_XSTS_UNEXPECTED";
+        _Count = 0x14;
+        _Ptr = "AM_E_XSTS_UNEXPECTED";
         break;
       case -0x7822fff9:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x17;
-        pcVar2 = "AM_E_XDEVICE_UNEXPECTED";
+        _Count = 0x17;
+        _Ptr = "AM_E_XDEVICE_UNEXPECTED";
         break;
       case -0x7822fff8:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1b;
-        pcVar2 = "AM_E_DEVMODE_NOT_AUTHORIZED";
+        _Count = 0x1b;
+        _Ptr = "AM_E_DEVMODE_NOT_AUTHORIZED";
         break;
       case -0x7822fff7:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x13;
-        pcVar2 = "AM_E_NOT_AUTHORIZED";
+        _Count = 0x13;
+        _Ptr = "AM_E_NOT_AUTHORIZED";
         break;
       case -0x7822fff6:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0xe;
-        pcVar2 = "AM_E_FORBIDDEN";
+        _Count = 0xe;
+        _Ptr = "AM_E_FORBIDDEN";
         break;
       case -0x7822fff5:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x13;
-        pcVar2 = "AM_E_UNKNOWN_TARGET";
+        _Count = 0x13;
+        _Ptr = "AM_E_UNKNOWN_TARGET";
         break;
       case -0x7822fff4:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x16;
-        pcVar2 = "AM_E_INVALID_NSAL_DATA";
+        _Count = 0x16;
+        _Ptr = "AM_E_INVALID_NSAL_DATA";
         break;
       case -0x7822fff3:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1c;
-        pcVar2 = "AM_E_TITLE_NOT_AUTHENTICATED";
+        _Count = 0x1c;
+        _Ptr = "AM_E_TITLE_NOT_AUTHENTICATED";
         break;
       case -0x7822fff2:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x19;
-        pcVar2 = "AM_E_TITLE_NOT_AUTHORIZED";
+        _Count = 0x19;
+        _Ptr = "AM_E_TITLE_NOT_AUTHORIZED";
         break;
       default:
         goto switchD_14311ae29_caseD_800c0011;
@@ -496,85 +496,85 @@ switchD_14311ae29_caseD_800c0011:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x16;
-        pcVar2 = "AM_E_USER_HASH_MISSING";
+        _Count = 0x16;
+        _Ptr = "AM_E_USER_HASH_MISSING";
         break;
       case -0x7822ffed:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x13;
-        pcVar2 = "AM_E_USER_NOT_FOUND";
+        _Count = 0x13;
+        _Ptr = "AM_E_USER_NOT_FOUND";
         break;
       case -0x7822ffeb:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x18;
-        pcVar2 = "AM_E_INVALID_ENVIRONMENT";
+        _Count = 0x18;
+        _Ptr = "AM_E_INVALID_ENVIRONMENT";
         break;
       case -0x7822ffea:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x11;
-        pcVar2 = "AM_E_XASD_TIMEOUT";
+        _Count = 0x11;
+        _Ptr = "AM_E_XASD_TIMEOUT";
         break;
       case -0x7822ffe9:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x11;
-        pcVar2 = "AM_E_XASU_TIMEOUT";
+        _Count = 0x11;
+        _Ptr = "AM_E_XASU_TIMEOUT";
         break;
       case -0x7822ffe8:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x11;
-        pcVar2 = "AM_E_XAST_TIMEOUT";
+        _Count = 0x11;
+        _Ptr = "AM_E_XAST_TIMEOUT";
         break;
       case -0x7822ffe7:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x11;
-        pcVar2 = "AM_E_XSTS_TIMEOUT";
+        _Count = 0x11;
+        _Ptr = "AM_E_XSTS_TIMEOUT";
         break;
       case -0x7822ffe6:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1d;
-        pcVar2 = "AM_E_LIVE_CONNECTION_REQUIRED";
+        _Count = 0x1d;
+        _Ptr = "AM_E_LIVE_CONNECTION_REQUIRED";
         break;
       case -0x7822ffe2:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0xf;
-        pcVar2 = "AM_E_NO_NETWORK";
+        _Count = 0xf;
+        _Ptr = "AM_E_NO_NETWORK";
         break;
       case -0x7822ffe0:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x16;
-        pcVar2 = "AM_E_XTITLE_UNEXPECTED";
+        _Count = 0x16;
+        _Ptr = "AM_E_XTITLE_UNEXPECTED";
         break;
       case -0x7822ffdf:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x16;
-        pcVar2 = "AM_E_NO_TOKEN_REQUIRED";
+        _Count = 0x16;
+        _Ptr = "AM_E_NO_TOKEN_REQUIRED";
         break;
       case -0x7822ffde:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x13;
-        pcVar2 = "AM_E_XTITLE_TIMEOUT";
+        _Count = 0x13;
+        _Ptr = "AM_E_XTITLE_TIMEOUT";
       }
     }
     goto LAB_14311c245;
@@ -584,8 +584,8 @@ switchD_14311ae29_caseD_800c0011:
       *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
       *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
       *(undefined1 *)__return_storage_ptr__ = 0;
-      uVar3 = 0x19;
-      pcVar2 = "500 - InternalServerError";
+      _Count = 0x19;
+      _Ptr = "500 - InternalServerError";
     }
     else {
       switch(param_1) {
@@ -593,8 +593,8 @@ switchD_14311ae29_caseD_800c0011:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1a;
-        pcVar2 = "204 - ResourceDataNotFound";
+        _Count = 0x1a;
+        _Ptr = "204 - ResourceDataNotFound";
         break;
       default:
         goto switchD_14311ae29_caseD_800c0011;
@@ -602,183 +602,183 @@ switchD_14311ae29_caseD_800c0011:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x10;
-        pcVar2 = "400 - BadRequest";
+        _Count = 0x10;
+        _Ptr = "400 - BadRequest";
         break;
       case 0x191:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x12;
-        pcVar2 = "401 - Unauthorized";
+        _Count = 0x12;
+        _Ptr = "401 - Unauthorized";
         break;
       case 0x193:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0xf;
-        pcVar2 = "403 - Forbidden";
+        _Count = 0xf;
+        _Ptr = "403 - Forbidden";
         break;
       case 0x194:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0xe;
-        pcVar2 = "404 - NotFound";
+        _Count = 0xe;
+        _Ptr = "404 - NotFound";
         break;
       case 0x195:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x16;
-        pcVar2 = "405 - MethodNotAllowed";
+        _Count = 0x16;
+        _Ptr = "405 - MethodNotAllowed";
         break;
       case 0x196:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x13;
-        pcVar2 = "406 - NotAcceptable";
+        _Count = 0x13;
+        _Ptr = "406 - NotAcceptable";
         break;
       case 0x197:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x21;
-        pcVar2 = "407 - ProxyAuthenticationRequired";
+        _Count = 0x21;
+        _Ptr = "407 - ProxyAuthenticationRequired";
         break;
       case 0x198:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x14;
-        pcVar2 = "408 - RequestTimeout";
+        _Count = 0x14;
+        _Ptr = "408 - RequestTimeout";
         break;
       case 0x199:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0xe;
-        pcVar2 = "409 - Conflict";
+        _Count = 0xe;
+        _Ptr = "409 - Conflict";
         break;
       case 0x19a:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 10;
-        pcVar2 = "410 - Gone";
+        _Count = 10;
+        _Ptr = "410 - Gone";
         break;
       case 0x19b:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x14;
-        pcVar2 = "411 - LengthRequired";
+        _Count = 0x14;
+        _Ptr = "411 - LengthRequired";
         break;
       case 0x19c:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x18;
-        pcVar2 = "412 - PreconditionFailed";
+        _Count = 0x18;
+        _Ptr = "412 - PreconditionFailed";
         break;
       case 0x19d:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1b;
-        pcVar2 = "413 - RequestEntityTooLarge";
+        _Count = 0x1b;
+        _Ptr = "413 - RequestEntityTooLarge";
         break;
       case 0x19e:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x17;
-        pcVar2 = "414 - RequestUriTooLong";
+        _Count = 0x17;
+        _Ptr = "414 - RequestUriTooLong";
         break;
       case 0x19f:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1a;
-        pcVar2 = "415 - UnsupportedMediaType";
+        _Count = 0x1a;
+        _Ptr = "415 - UnsupportedMediaType";
         break;
       case 0x1a0:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x22;
-        pcVar2 = "416 - RequestedRangeNotSatisfiable";
+        _Count = 0x22;
+        _Ptr = "416 - RequestedRangeNotSatisfiable";
         break;
       case 0x1a1:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x18;
-        pcVar2 = "417 - Expectation Failed";
+        _Count = 0x18;
+        _Ptr = "417 - Expectation Failed";
         break;
       case 0x1a5:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x19;
-        pcVar2 = "421 - Misdirected Request";
+        _Count = 0x19;
+        _Ptr = "421 - Misdirected Request";
         break;
       case 0x1a6:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1a;
-        pcVar2 = "422 - Unprocessable Entity";
+        _Count = 0x1a;
+        _Ptr = "422 - Unprocessable Entity";
         break;
       case 0x1a7:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0xc;
-        pcVar2 = "423 - Locked";
+        _Count = 0xc;
+        _Ptr = "423 - Locked";
         break;
       case 0x1a8:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x17;
-        pcVar2 = "424 - Failed Dependency";
+        _Count = 0x17;
+        _Ptr = "424 - Failed Dependency";
         break;
       case 0x1aa:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x16;
-        pcVar2 = "426 - Upgrade Required";
+        _Count = 0x16;
+        _Ptr = "426 - Upgrade Required";
         break;
       case 0x1ac:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1b;
-        pcVar2 = "428 - Precondition Required";
+        _Count = 0x1b;
+        _Ptr = "428 - Precondition Required";
         break;
       case 0x1ad:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x15;
-        pcVar2 = "429 - TooManyRequests";
+        _Count = 0x15;
+        _Ptr = "429 - TooManyRequests";
         break;
       case 0x1af:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x25;
-        pcVar2 = "431 - Request Header Fields Too Large";
+        _Count = 0x25;
+        _Ptr = "431 - Request Header Fields Too Large";
         break;
       case 0x1c3:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x23;
-        pcVar2 = "451 - Unavailable For Legal Reasons";
+        _Count = 0x23;
+        _Ptr = "451 - Unavailable For Legal Reasons";
       }
     }
     goto LAB_14311c245;
@@ -788,8 +788,8 @@ switchD_14311ae29_caseD_800c0011:
       *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
       *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
       *(undefined1 *)__return_storage_ptr__ = 0;
-      uVar3 = 9;
-      pcVar2 = "bad_alloc";
+      _Count = 9;
+      _Ptr = "bad_alloc";
     }
     else {
       switch(param_1) {
@@ -797,57 +797,57 @@ switchD_14311ae29_caseD_800c0011:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x15;
-        pcVar2 = "501 - Not Implemented";
+        _Count = 0x15;
+        _Ptr = "501 - Not Implemented";
         break;
       case 0x1f6:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x11;
-        pcVar2 = "502 - Bad Gateway";
+        _Count = 0x11;
+        _Ptr = "502 - Bad Gateway";
         break;
       case 0x1f7:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x18;
-        pcVar2 = "503 - ServiceUnavailable";
+        _Count = 0x18;
+        _Ptr = "503 - ServiceUnavailable";
         break;
       case 0x1f8:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x14;
-        pcVar2 = "504 - GatewayTimeout";
+        _Count = 0x14;
+        _Ptr = "504 - GatewayTimeout";
         break;
       case 0x1f9:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1d;
-        pcVar2 = "505 - HttpVersionNotSupported";
+        _Count = 0x1d;
+        _Ptr = "505 - HttpVersionNotSupported";
         break;
       case 0x1fa:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1d;
-        pcVar2 = "506 - Variant Also Negotiates";
+        _Count = 0x1d;
+        _Ptr = "506 - Variant Also Negotiates";
         break;
       case 0x1fb:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1a;
-        pcVar2 = "507 - Insufficient Storage";
+        _Count = 0x1a;
+        _Ptr = "507 - Insufficient Storage";
         break;
       case 0x1fc:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x13;
-        pcVar2 = "508 - Loop Detected";
+        _Count = 0x13;
+        _Ptr = "508 - Loop Detected";
         break;
       default:
         goto switchD_14311ae29_caseD_800c0011;
@@ -855,15 +855,15 @@ switchD_14311ae29_caseD_800c0011:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x12;
-        pcVar2 = "510 - Not Extended";
+        _Count = 0x12;
+        _Ptr = "510 - Not Extended";
         break;
       case 0x1ff:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x25;
-        pcVar2 = "511 - Network Authentication Required";
+        _Count = 0x25;
+        _Ptr = "511 - Network Authentication Required";
       }
     }
     goto LAB_14311c245;
@@ -874,23 +874,23 @@ switchD_14311ae29_caseD_800c0011:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x12;
-        pcVar2 = "auth_unknown_error";
+        _Count = 0x12;
+        _Ptr = "auth_unknown_error";
       }
       else if (param_1 == 0x5dd) {
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x1e;
-        pcVar2 = "rta_subscription_limit_reached";
+        _Count = 0x1e;
+        _Ptr = "rta_subscription_limit_reached";
       }
       else {
         if (param_1 != 0x5de) goto switchD_14311ae29_caseD_800c0011;
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0x11;
-        pcVar2 = "rta_access_denied";
+        _Count = 0x11;
+        _Ptr = "rta_access_denied";
       }
       goto LAB_14311c245;
     }
@@ -899,8 +899,8 @@ switchD_14311ae29_caseD_800c0011:
         *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
         *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
         *(undefined1 *)__return_storage_ptr__ = 0;
-        uVar3 = 0xe;
-        pcVar2 = "invalid_config";
+        _Count = 0xe;
+        _Ptr = "invalid_config";
       }
       else {
         switch(param_1) {
@@ -908,43 +908,43 @@ switchD_14311ae29_caseD_800c0011:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x1e;
-          pcVar2 = "auth_user_interaction_required";
+          _Count = 0x1e;
+          _Ptr = "auth_user_interaction_required";
           break;
         case 0x7d2:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x12;
-          pcVar2 = "auth_user_switched";
+          _Count = 0x12;
+          _Ptr = "auth_user_switched";
           break;
         case 0x7d3:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x10;
-          pcVar2 = "auth_user_cancel";
+          _Count = 0x10;
+          _Ptr = "auth_user_cancel";
           break;
         case 0x7d4:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x17;
-          pcVar2 = "auth_user_not_signed_in";
+          _Count = 0x17;
+          _Ptr = "auth_user_not_signed_in";
           break;
         case 0x7d5:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x12;
-          pcVar2 = "auth_runtime_error";
+          _Count = 0x12;
+          _Ptr = "auth_runtime_error";
           break;
         case 0x7d6:
           *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
           *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
           *(undefined1 *)__return_storage_ptr__ = 0;
-          uVar3 = 0x13;
-          pcVar2 = "auth_no_token_error";
+          _Count = 0x13;
+          _Ptr = "auth_no_token_error";
           break;
         default:
           goto switchD_14311ae29_caseD_800c0011;
@@ -956,15 +956,15 @@ switchD_14311ae29_caseD_800c0011:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    pcVar2 = "unsupported";
+    _Ptr = "unsupported";
     goto LAB_14311c23f;
   }
   if (param_1 == 0x5dc) {
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    uVar3 = 0x11;
-    pcVar2 = "rta_generic_error";
+    _Count = 0x11;
+    _Ptr = "rta_generic_error";
     goto LAB_14311c245;
   }
   switch(param_1) {
@@ -972,85 +972,85 @@ switchD_14311ae29_caseD_800c0011:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    uVar3 = 8;
-    pcVar2 = "bad_cast";
+    _Count = 8;
+    _Ptr = "bad_cast";
     break;
   case 0x3ea:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    uVar3 = 0x10;
-    pcVar2 = "invalid_argument";
+    _Count = 0x10;
+    _Ptr = "invalid_argument";
     break;
   case 0x3eb:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    uVar3 = 0xc;
-    pcVar2 = "out_of_range";
+    _Count = 0xc;
+    _Ptr = "out_of_range";
     break;
   case 0x3ec:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    uVar3 = 0xc;
-    pcVar2 = "length_error";
+    _Count = 0xc;
+    _Ptr = "length_error";
     break;
   case 0x3ed:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    pcVar2 = "range_error";
+    _Ptr = "range_error";
     goto LAB_14311c23f;
   case 0x3ee:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    pcVar2 = "logic_error";
+    _Ptr = "logic_error";
 LAB_14311c23f:
-    uVar3 = 0xb;
+    _Count = 0xb;
     break;
   case 0x3ef:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    uVar3 = 0xd;
-    pcVar2 = "runtime_error";
+    _Count = 0xd;
+    _Ptr = "runtime_error";
     break;
   case 0x3f0:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    uVar3 = 10;
-    pcVar2 = "json_error";
+    _Count = 10;
+    _Ptr = "json_error";
     break;
   case 0x3f1:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    uVar3 = 0xf;
-    pcVar2 = "websocket_error";
+    _Count = 0xf;
+    _Ptr = "websocket_error";
     break;
   case 0x3f2:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    uVar3 = 9;
-    pcVar2 = "uri_error";
+    _Count = 9;
+    _Ptr = "uri_error";
     break;
   case 0x3f3:
     *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
     *(undefined8 *)&__return_storage_ptr__->field_0x18 = 0xf;
     *(undefined1 *)__return_storage_ptr__ = 0;
-    uVar3 = 0xd;
-    pcVar2 = "generic_error";
+    _Count = 0xd;
+    _Ptr = "generic_error";
     break;
   default:
     goto switchD_14311ae29_caseD_800c0011;
   }
 LAB_14311c245:
   std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-            (__return_storage_ptr__,pcVar2,uVar3);
+            (__return_storage_ptr__,_Ptr,_Count);
   return __return_storage_ptr__;
 }
 
@@ -1204,20 +1204,21 @@ xbox::services::xbox_services_error_condition_category_impl::message
 
 bool __thiscall
 xbox::services::xbox_services_error_condition_category_impl::equivalent
-          (xbox_services_error_condition_category_impl *this,error_code *param_1,int param_2)
+          (xbox_services_error_condition_category_impl *this,error_code *arbitraryErrorCode,
+          int xboxLiveErrorCondition)
 
 {
   uint uVar1;
   
-  if (param_1->_Mycat->_Addr != s_error_code_category_instance._8_8_) {
+  if (arbitraryErrorCode->_Mycat->_Addr != s_error_code_category_instance._8_8_) {
     return false;
   }
-  uVar1 = param_1->_Myval;
+  uVar1 = arbitraryErrorCode->_Myval;
   if ((uVar1 & 0x80860000) == 0x80860000) goto LAB_14311d084;
   if (0xcc < (int)uVar1) {
     if ((int)uVar1 < 0x3ec) {
       if (uVar1 == 0x3eb) {
-        return param_2 - 1U < 2;
+        return xboxLiveErrorCondition - 1U < 2;
       }
       switch(uVar1) {
       case 400:
@@ -1255,15 +1256,15 @@ xbox::services::xbox_services_error_condition_category_impl::equivalent
       case 0x1ff:
         goto switchD_14311d155_caseD_190;
       case 0x194:
-        return param_2 - 5U < 2;
+        return xboxLiveErrorCondition - 5U < 2;
       case 0x198:
       case 0x1f7:
       case 0x1f8:
-        return (param_2 - 5U & 0xfffffffb) == 0;
+        return (xboxLiveErrorCondition - 5U & 0xfffffffb) == 0;
       case 0x19c:
-        return (param_2 - 5U & 0xfffffffd) == 0;
+        return (xboxLiveErrorCondition - 5U & 0xfffffffd) == 0;
       case 0x1ad:
-        if ((param_2 != 8) && (param_2 != 5)) {
+        if ((xboxLiveErrorCondition != 8) && (xboxLiveErrorCondition != 5)) {
           return false;
         }
         return true;
@@ -1274,14 +1275,14 @@ xbox::services::xbox_services_error_condition_category_impl::equivalent
   }
   if (uVar1 == 0xcc) {
 switchD_14311d155_caseD_190:
-    return param_2 == 5;
+    return xboxLiveErrorCondition == 5;
   }
   if ((int)uVar1 < -0x7fea23e3) {
     if ((int)uVar1 < -0x7fea23ea) {
       if ((int)uVar1 < -0x7ff3ffe6) {
         if (uVar1 == 0x800c0019) {
 LAB_14311d09b:
-          return param_2 == 4;
+          return xboxLiveErrorCondition == 4;
         }
         if ((int)uVar1 < -0x7ff3ffef) {
           if ((-0x7ff3ffff < (int)uVar1) || (uVar1 == 0x800704cf)) goto LAB_14311d09b;
@@ -1292,7 +1293,7 @@ LAB_14311d09b:
       }
       if (0x14 < uVar1 + 0x7fea2400) goto switchD_14311d155_caseD_1a2;
       if ((0x1ffd3fU >> (uVar1 + 0x7fea2400 & 0x1f) & 1) == 0) {
-        return param_2 == 1;
+        return xboxLiveErrorCondition == 1;
       }
     }
   }
@@ -1300,7 +1301,7 @@ LAB_14311d09b:
     if ((int)uVar1 < -0x7822ffeb) {
       if (0x10 < uVar1 + 0x7822fffd) goto switchD_14311d155_caseD_1a2;
       if ((0x14fffU >> (uVar1 + 0x7822fffd & 0x1f) & 1) == 0) {
-        return param_2 == 1;
+        return xboxLiveErrorCondition == 1;
       }
     }
   }
@@ -1308,24 +1309,24 @@ LAB_14311d09b:
     if (-0x7822ffe1 < (int)uVar1) {
       if ((int)uVar1 < -0x7822ffdd) goto LAB_14311d084;
       if (uVar1 == 0) {
-        return param_2 == 0;
+        return xboxLiveErrorCondition == 0;
       }
     }
 switchD_14311d155_caseD_1a2:
-    return param_2 == 1;
+    return xboxLiveErrorCondition == 1;
   }
 LAB_14311d084:
-  return param_2 == 3;
+  return xboxLiveErrorCondition == 3;
 }
 
 
 // 14311D640  hex  (<external>/program files (x86)/microsoft durango xdk/180711/xdk/vs2017/vc/include/ios:231)
 
-ios_base * __cdecl std::hex(ios_base *param_1)
+ios_base * __cdecl std::hex(ios_base *_Iosbase)
 
 {
-  std::ios_base::setf(param_1,0x800,0xe00);
-  return param_1;
+  std::ios_base::setf(_Iosbase,0x800,0xe00);
+  return _Iosbase;
 }
 
 
@@ -1334,7 +1335,7 @@ ios_base * __cdecl std::hex(ios_base *param_1)
 basic_stringstream<char,std::char_traits<char>,std::allocator<char>_> * __thiscall
 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::
 basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>
-          (basic_stringstream<char,std::char_traits<char>,std::allocator<char>_> *this,int param_1)
+          (basic_stringstream<char,std::char_traits<char>,std::allocator<char>_> *this,int _Mode)
 
 {
   basic_stringbuf<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -1361,17 +1362,17 @@ basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>
   this_00->_padding_ =
        (longlong)basic_stringbuf<char,std::char_traits<char>,std::allocator<char>_>::vftable;
   (this->_Stringbuffer)._Seekhigh = (char *)0x0;
-  uVar2 = (~param_1 & 1U) << 2;
+  uVar2 = (~_Mode & 1U) << 2;
   uVar1 = uVar2 | 2;
-  if ((param_1 & 2U) != 0) {
+  if ((_Mode & 2U) != 0) {
     uVar1 = uVar2;
   }
   uVar2 = uVar1 | 8;
-  if ((param_1 & 8U) == 0) {
+  if ((_Mode & 8U) == 0) {
     uVar2 = uVar1;
   }
   uVar1 = uVar2 | 0x10;
-  if ((param_1 & 4U) == 0) {
+  if ((_Mode & 4U) == 0) {
     uVar1 = uVar2;
   }
   (this->_Stringbuffer)._Mystate = uVar1;
@@ -1418,7 +1419,7 @@ std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::str
   char *pcVar2;
   char *pcVar3;
   char **ppcVar4;
-  ulong64 uVar5;
+  ulong64 _Count;
   char *local_20;
   undefined8 local_18;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *local_10;
@@ -1442,7 +1443,7 @@ std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::str
     if (local_20 < *ppcVar1) {
       ppcVar4 = ppcVar1;
     }
-    uVar5 = (longlong)*ppcVar4 - (longlong)pcVar2;
+    _Count = (longlong)*ppcVar4 - (longlong)pcVar2;
   }
   else {
     if (((this->_Stringbuffer)._Mystate & 4) != 0) {
@@ -1457,10 +1458,10 @@ std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>_>::str
                        ((basic_streambuf<char,std::char_traits<char>_> *)this_00);
     pcVar3 = std::basic_streambuf<char,std::char_traits<char>_>::egptr
                        ((basic_streambuf<char,std::char_traits<char>_> *)this_00);
-    uVar5 = (longlong)pcVar3 - (longlong)pcVar2;
+    _Count = (longlong)pcVar3 - (longlong)pcVar2;
   }
   basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-            (__return_storage_ptr__,pcVar2,uVar5);
+            (__return_storage_ptr__,pcVar2,_Count);
   return __return_storage_ptr__;
 }
 
@@ -1492,19 +1493,19 @@ xbox::services::xbox_services_error_condition_category_impl::name
 basic_string<char,std::char_traits<char>,std::allocator<char>_> * __thiscall
 std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
 basic_string<char,std::char_traits<char>,std::allocator<char>_>
-          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *this,char *param_1)
+          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *this,char *_Ptr)
 
 {
-  ulong64 uVar1;
+  ulong64 _Count;
   
   *(undefined8 *)&this->field_0x10 = 0;
   *(undefined8 *)&this->field_0x18 = 0xf;
-  uVar1 = 0xffffffffffffffff;
+  _Count = 0xffffffffffffffff;
   *(undefined1 *)this = 0;
   do {
-    uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
-  assign(this,param_1,uVar1);
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != '\0');
+  assign(this,_Ptr,_Count);
   return this;
 }
 

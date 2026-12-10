@@ -23,13 +23,13 @@ bdHashSHA1 * __thiscall bdHashSHA1::bdHashSHA1(bdHashSHA1 *this)
 void __thiscall bdHashSHA1::~bdHashSHA1(bdHashSHA1 *this)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHashSHA1","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHashSHA1","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }
@@ -43,12 +43,12 @@ void __thiscall bdHashSHA1::~bdHashSHA1(bdHashSHA1 *this)
 void __thiscall bdHashSHA1::cleanHashHandle(bdHashSHA1 *this)
 
 {
-  uint uVar1;
+  uint result;
   
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHashSHA1","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHashSHA1","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }
@@ -107,7 +107,7 @@ bool __thiscall bdHashSHA1::ensureHashHandle(bdHashSHA1 *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdHashSHA1::hash(bdHashSHA1 *this,uchar *param_1,uint param_2,uchar *param_3,uint *param_4)
+bdHashSHA1::hash(bdHashSHA1 *this,uchar *data,uint dataSize,uchar *result,uint *resultSize)
 
 {
   void **phHash;
@@ -122,22 +122,22 @@ bdHashSHA1::hash(bdHashSHA1 *this,uchar *param_1,uint param_2,uchar *param_3,uin
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
   bVar2 = false;
-  bdHandleAssert(param_1 != (uchar *)0x0,"(data != BD_NULL)",
+  bdHandleAssert(data != (uchar *)0x0,"(data != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashsha1.cpp"
                  ,"bdHashSHA1::hash",0xa6,"SHA1 input cannot be NULL");
-  bdHandleAssert(param_3 != (uchar *)0x0,"(result != BD_NULL)",
+  bdHandleAssert(result != (uchar *)0x0,"(result != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashsha1.cpp"
                  ,"bdHashSHA1::hash",0xa7,"SHA1 digest buffer cannot be NULL");
-  bdHandleAssert(0x13 < *param_4,"(resultSize >= BD_SHA1_HASH_SIZE)",
+  bdHandleAssert(0x13 < *resultSize,"(resultSize >= BD_SHA1_HASH_SIZE)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhashsha1.cpp"
                  ,"bdHashSHA1::hash",0xa8,"SHA1 requires digest buffer >= 20 bytes");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
     return false;
   }
-  if (param_3 == (uchar *)0x0) {
+  if (result == (uchar *)0x0) {
     return false;
   }
-  if (*param_4 < 0x14) {
+  if (*resultSize < 0x14) {
     return false;
   }
   if ((s_provider != (void *)0x0) && (hHash = this->m_hashHandle, hHash != (void *)0x0)) {
@@ -170,7 +170,7 @@ bdHashSHA1::hash(bdHashSHA1 *this,uchar *param_1,uint param_2,uchar *param_3,uin
     return false;
   }
 LAB_14359138b:
-  uVar1 = BCryptHashData(hHash,param_1,param_2,0);
+  uVar1 = BCryptHashData(hHash,data,dataSize,0);
   if ((int)uVar1 < 0) {
     logBCryptResult("bdHashSHA1","BCryptHashData",uVar1);
     cleanHashHandle(this);
@@ -183,10 +183,10 @@ LAB_14359138b:
     }
     else {
       bVar2 = true;
-      *param_4 = 0x14;
-      *(undefined8 *)param_3 = local_58;
-      *(undefined8 *)(param_3 + 8) = uStack_50;
-      *(undefined4 *)(param_3 + 0x10) = local_48;
+      *resultSize = 0x14;
+      *(undefined8 *)result = local_58;
+      *(undefined8 *)(result + 8) = uStack_50;
+      *(undefined4 *)(result + 0x10) = local_48;
     }
   }
   return bVar2;
@@ -198,13 +198,13 @@ LAB_14359138b:
 void * __thiscall bdHashSHA1::_scalar_deleting_destructor_(bdHashSHA1 *this,uint param_1)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHashSHA1","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHashSHA1","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }

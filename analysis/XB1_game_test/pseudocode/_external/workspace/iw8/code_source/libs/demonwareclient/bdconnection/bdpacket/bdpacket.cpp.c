@@ -11,21 +11,21 @@ bdLinkedList<bdReference<bdChunk>_>::~bdLinkedList<bdReference<bdChunk>_>
   Node *pNVar2;
   bdChunk *pbVar3;
   longlong lVar4;
-  Node *pNVar5;
+  Node *p;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pNVar5 = this->m_head;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_head;
   if (this->m_head == (Node *)0x0) {
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
   }
   else {
     do {
-      pNVar2 = pNVar5->m_next;
-      pbVar3 = (pNVar5->m_data).m_ptr;
+      pNVar2 = p->m_next;
+      pbVar3 = (p->m_data).m_ptr;
       if (pbVar3 != (bdChunk *)0x0) {
         LOCK();
         plVar1 = &pbVar3->_padding_;
@@ -33,16 +33,16 @@ bdLinkedList<bdReference<bdChunk>_>::~bdLinkedList<bdReference<bdChunk>_>
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar4 == 1) {
-          pbVar3 = (pNVar5->m_data).m_ptr;
+          pbVar3 = (p->m_data).m_ptr;
           if (pbVar3 != (bdChunk *)0x0) {
-            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar3->_padding_)(pbVar3,1,in_R8,in_R9,uVar5);
           }
-          (pNVar5->m_data).m_ptr = (bdChunk *)0x0;
+          (p->m_data).m_ptr = (bdChunk *)0x0;
         }
       }
-      bdMemory::deallocate(pNVar5);
+      bdMemory::deallocate(p);
       this->m_head = pNVar2;
-      pNVar5 = pNVar2;
+      p = pNVar2;
     } while (pNVar2 != (Node *)0x0);
     this->m_tail = (Node *)0x0;
     this->m_size = 0;
@@ -70,7 +70,7 @@ bdPacket * __thiscall bdPacket::bdPacket(bdPacket *this)
 
 // 143A85480  bdPacket  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdpacket.cpp:41)
 
-bdPacket * __thiscall bdPacket::bdPacket(bdPacket *this,uint param_1,uint param_2)
+bdPacket * __thiscall bdPacket::bdPacket(bdPacket *this,uint tag,uint bufferSize)
 
 {
   this->_padding_ = (longlong)&_vftable_;
@@ -78,8 +78,8 @@ bdPacket * __thiscall bdPacket::bdPacket(bdPacket *this,uint param_1,uint param_
   (this->m_chunks).m_tail = (Node *)0x0;
   (this->m_chunks).m_size = 0;
   (this->m_me).m_ptr = (bdCommonAddr *)0x0;
-  this->m_bufferSize = param_2 - 6;
-  this->m_tag = param_1;
+  this->m_bufferSize = bufferSize - 6;
+  this->m_tag = tag;
   this->m_currentSize = 6;
   return this;
 }
@@ -119,7 +119,7 @@ void __thiscall bdPacket::~bdPacket(bdPacket *this)
 
 /* WARNING: Removing unreachable block (ram,0x000143a86539) */
 
-uint __thiscall bdPacket::serialize(bdPacket *this,uchar *param_1,uint param_2)
+uint __thiscall bdPacket::serialize(bdPacket *this,uchar *outBuffer,uint outSize)
 
 {
   longlong *plVar1;
@@ -135,7 +135,7 @@ uint __thiscall bdPacket::serialize(bdPacket *this,uchar *param_1,uint param_2)
   uint uVar10;
   
   uVar9 = 6;
-  if ((param_2 < 6) && (param_1 != (uchar *)0x0)) {
+  if ((outSize < 6) && (outBuffer != (uchar *)0x0)) {
     bVar6 = false;
   }
   else {
@@ -145,23 +145,23 @@ uint __thiscall bdPacket::serialize(bdPacket *this,uchar *param_1,uint param_2)
   bdHandleAssert(bVar6,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (uchar *)0x0) {
+  if (outBuffer == (uchar *)0x0) {
 LAB_143a862c7:
-    if (param_2 < 6) goto LAB_143a862cc;
+    if (outSize < 6) goto LAB_143a862cc;
 LAB_143a862d6:
     bVar6 = true;
   }
   else {
-    if (5 < param_2) {
-      *(uint *)(param_1 + 2) = this->m_tag;
+    if (5 < outSize) {
+      *(uint *)(outBuffer + 2) = this->m_tag;
       goto LAB_143a862c7;
     }
 LAB_143a862cc:
-    if (param_1 == (uchar *)0x0) goto LAB_143a862d6;
+    if (outBuffer == (uchar *)0x0) goto LAB_143a862d6;
     bVar6 = false;
   }
   pNVar3 = (this->m_chunks).m_head;
-  uVar10 = param_2 - 6;
+  uVar10 = outSize - 6;
   while ((pNVar3 != (Node *)0x0 && (bVar6))) {
     pbVar4 = (pNVar3->m_data).m_ptr;
     pNVar3 = pNVar3->m_next;
@@ -180,7 +180,7 @@ LAB_143a862cc:
     }
     else {
       uVar10 = uVar10 - uVar7;
-      iVar8 = (**(code **)(pbVar4->_padding_ + 0x10))(pbVar4,param_1 + uVar9,param_2 - uVar9);
+      iVar8 = (**(code **)(pbVar4->_padding_ + 0x10))(pbVar4,outBuffer + uVar9,outSize - uVar9);
       uVar2 = uVar2 + iVar8;
       uVar9 = uVar9 + iVar8;
     }
@@ -221,7 +221,7 @@ LAB_143a862cc:
         *(int *)plVar1 = (int)*plVar1 + 1;
         UNLOCK();
       }
-      uVar10 = bdDataChunk::serializeUnencrypted(this_00,param_1 + uVar9,param_2 - uVar9);
+      uVar10 = bdDataChunk::serializeUnencrypted(this_00,outBuffer + uVar9,outSize - uVar9);
       uVar9 = uVar9 + uVar10;
       if (this_00 != (bdDataChunk *)0x0) {
         LOCK();
@@ -250,7 +250,7 @@ LAB_143a862cc:
                  "Encrypted data section size too big to fit in bdUInt16.");
     goto LAB_143a8657f;
   }
-  if ((param_2 < 2) && (param_1 != (uchar *)0x0)) {
+  if ((outSize < 2) && (outBuffer != (uchar *)0x0)) {
     bVar6 = false;
   }
   else {
@@ -260,15 +260,15 @@ LAB_143a862cc:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
   uVar10 = uVar9;
-  if (param_1 == (uchar *)0x0) {
+  if (outBuffer == (uchar *)0x0) {
 LAB_143a8651f:
-    if (1 < param_2) goto LAB_143a8657f;
+    if (1 < outSize) goto LAB_143a8657f;
   }
-  else if (1 < param_2) {
-    *(short *)param_1 = (short)uVar2;
+  else if (1 < outSize) {
+    *(short *)outBuffer = (short)uVar2;
     goto LAB_143a8651f;
   }
-  if (param_1 != (uchar *)0x0) {
+  if (outBuffer != (uchar *)0x0) {
     uVar10 = 0;
   }
 LAB_143a8657f:
@@ -283,7 +283,7 @@ LAB_143a8657f:
 
 void __thiscall
 bdLinkedList<bdReference<bdChunk>_>::addTail
-          (bdLinkedList<bdReference<bdChunk>_> *this,bdReference<bdChunk> *param_1)
+          (bdLinkedList<bdReference<bdChunk>_> *this,bdReference<bdChunk> *value)
 
 {
   Node *pNVar1;
@@ -296,7 +296,7 @@ bdLinkedList<bdReference<bdChunk>_>::addTail
     pNVar3 = (Node *)0x0;
   }
   else {
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = value->m_ptr;
     (pNVar3->m_data).m_ptr = pbVar2;
     if (pbVar2 != (bdChunk *)0x0) {
       LOCK();
@@ -338,7 +338,7 @@ bdLinkedList<bdReference<bdChunk>_>::addTail
 
 // 143A85960  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdpacket.cpp:129)
 
-bool __thiscall bdPacket::deserialize(bdPacket *this,uchar *param_1,uint param_2)
+bool __thiscall bdPacket::deserialize(bdPacket *this,uchar *inData,uint inSize)
 
 {
   longlong *plVar1;
@@ -350,13 +350,13 @@ bool __thiscall bdPacket::deserialize(bdPacket *this,uchar *param_1,uint param_2
   bdReference<bdChunk> bVar7;
   bdReference<bdChunk> bVar8;
   uint uVar9;
-  uint uVar10;
-  uint uVar11;
+  uint unencSize;
+  uint size;
   uint local_res10 [2];
   ushort local_res18;
   uint local_res20 [2];
-  uint uVar12;
-  char *pcVar13;
+  uint line;
+  char *format;
   bdReference<bdChunk> local_e8;
   uint *local_e0;
   uint local_d8;
@@ -376,7 +376,7 @@ bool __thiscall bdPacket::deserialize(bdPacket *this,uchar *param_1,uint param_2
   bdInitAckChunk *pbStack_58;
   
   local_c8 = 0xfffffffffffffffe;
-  if ((param_1 == (uchar *)0x0) || (param_2 < 7)) {
+  if ((inData == (uchar *)0x0) || (inSize < 7)) {
     local_res10[0] = 0;
 LAB_143a85a12:
     uVar6 = 0;
@@ -384,17 +384,17 @@ LAB_143a85a12:
   }
   else {
     local_res10[0] = 2;
-    if (param_2 < 2) {
+    if (inSize < 2) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
       goto LAB_143a85a12;
     }
-    uVar6 = *(ushort *)param_1;
+    uVar6 = *(ushort *)inData;
     bVar3 = true;
     local_res18 = uVar6;
   }
-  if (param_2 - local_res10[0] < (uint)uVar6) {
+  if (inSize - local_res10[0] < (uint)uVar6) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdConnection/packet",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdpacket\\bdpacket.cpp"
                  ,"bdPacket::deserialize",0x8d,
@@ -402,16 +402,16 @@ LAB_143a85a12:
                 );
     return false;
   }
-  local_e0 = (uint *)(param_1 + local_res10[0]);
+  local_e0 = (uint *)(inData + local_res10[0]);
   local_d0 = (uchar *)((ulonglong)uVar6 + (longlong)local_e0);
-  uVar11 = (uint)uVar6;
-  uVar10 = (param_2 - uVar11) - local_res10[0];
+  size = (uint)uVar6;
+  unencSize = (inSize - size) - local_res10[0];
   local_res20[0] = 0;
   local_res10[0] = 0;
   if (bVar3) {
     local_res10[0] = 4;
     if (local_e0 != (uint *)0x0) {
-      if (uVar11 < 4) {
+      if (size < 4) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
@@ -439,7 +439,7 @@ LAB_143a85b07:
         return bVar3;
       }
       bVar5 = bdChunk::getType((uchar *)((longlong)local_e0 + (ulonglong)local_res10[0]),
-                               uVar11 - local_res10[0]);
+                               size - local_res10[0]);
       bVar7.m_ptr = (bdChunk *)0x0;
       local_e8.m_ptr = (bdChunk *)0x0;
       switch(bVar5) {
@@ -502,8 +502,8 @@ LAB_143a85b07:
         }
         break;
       case BD_CT_ABORT:
-        pcVar13 = "Not implemented! (BD_CT_ABORT)";
-        uVar12 = 0xce;
+        format = "Not implemented! (BD_CT_ABORT)";
+        line = 0xce;
         goto LAB_143a85e64;
       case BD_CT_SHUTDOWN:
         pbStack_80 = bdMemory::allocate(0x20);
@@ -533,8 +533,8 @@ LAB_143a85b07:
         }
         break;
       case BD_CT_ERROR:
-        pcVar13 = "Not implemented! (BD_CT_ERROR)";
-        uVar12 = 0xc4;
+        format = "Not implemented! (BD_CT_ERROR)";
+        line = 0xc4;
         goto LAB_143a85e64;
       case BD_CT_COOKIE_ECHO:
         pbStack_90 = bdMemory::allocate(0x30);
@@ -556,8 +556,8 @@ LAB_143a85b07:
         break;
       default:
         bVar3 = false;
-        pcVar13 = "unknown chunk type.";
-        uVar12 = 0xdc;
+        format = "unknown chunk type.";
+        line = 0xdc;
         bVar7.m_ptr = (bdChunk *)(bdInitAckChunk *)0x0;
         goto LAB_143a85e64;
       }
@@ -586,8 +586,8 @@ LAB_143a85b07:
           UNLOCK();
           pbStack_58 = (bdInitAckChunk *)bVar7.m_ptr;
           bVar3 = bdDataChunk::deserialize
-                            ((bdDataChunk *)local_e8.m_ptr,(uchar *)local_e0,uVar11,local_res10,
-                             local_d0,uVar10,local_res20);
+                            ((bdDataChunk *)local_e8.m_ptr,(uchar *)local_e0,size,local_res10,
+                             local_d0,unencSize,local_res20);
           bVar8.m_ptr = local_e8.m_ptr;
           LOCK();
           plVar1 = &((bdInitAckChunk *)bVar7.m_ptr)->_padding_;
@@ -600,18 +600,18 @@ LAB_143a85b07:
           bVar7.m_ptr = bVar8.m_ptr;
           if (!bVar3) {
 LAB_143a85e37:
-            pcVar13 = "Chunk deserialization failed.";
-            uVar12 = 0xf2;
+            format = "Chunk deserialization failed.";
+            line = 0xf2;
 LAB_143a85e64:
             bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/packet",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdpacket\\bdpacket.cpp"
-                         ,"bdPacket::deserialize",uVar12,pcVar13);
+                         ,"bdPacket::deserialize",line,format);
             goto LAB_143a85e8f;
           }
         }
         else {
           cVar4 = (**(code **)(((bdInitAckChunk *)bVar7.m_ptr)->_padding_ + 0x18))
-                            (bVar7.m_ptr,local_e0,uVar11,local_res10);
+                            (bVar7.m_ptr,local_e0,size,local_res10);
           if (cVar4 == '\0') {
             bVar3 = false;
             goto LAB_143a85e37;
@@ -634,7 +634,7 @@ LAB_143a85e8f:
           (**(code **)(local_e8.m_ptr)->_padding_)(local_e8.m_ptr,1);
         }
       }
-    } while (local_res10[0] < uVar11);
+    } while (local_res10[0] < size);
   }
   return bVar3;
 }
@@ -642,10 +642,10 @@ LAB_143a85e8f:
 
 // 143A85620  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdsackchunk.h:149)
 
-void __cdecl bdSAckChunk::operator_delete(void *param_1)
+void __cdecl bdSAckChunk::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -661,7 +661,7 @@ uint __thiscall bdPacket::getVerificationTag(bdPacket *this)
 
 // 143A85710  addChunk  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdpacket.cpp:258)
 
-bool __thiscall bdPacket::addChunk(bdPacket *this,bdReference<bdChunk> param_1)
+bool __thiscall bdPacket::addChunk(bdPacket *this,bdReference<bdChunk> chunk)
 
 {
   int *piVar1;
@@ -670,29 +670,29 @@ bool __thiscall bdPacket::addChunk(bdPacket *this,bdReference<bdChunk> param_1)
   int iVar4;
   uint uVar5;
   
-  bdHandleAssert((param_1.m_ptr)->_padding_ != 0,"chunk.notNull()",
+  bdHandleAssert((chunk.m_ptr)->_padding_ != 0,"chunk.notNull()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdpacket\\bdpacket.cpp"
                  ,"bdPacket::addChunk",0x103,"Chunk should never be null.");
-  iVar4 = (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 0x20))();
+  iVar4 = (**(code **)(*(longlong *)(chunk.m_ptr)->_padding_ + 0x20))();
   uVar5 = iVar4 + this->m_currentSize;
   uVar2 = this->m_bufferSize;
   if (uVar5 <= uVar2) {
     bdLinkedList<bdReference<bdChunk>_>::addTail
-              (&this->m_chunks,(bdReference<bdChunk> *)param_1.m_ptr);
+              (&this->m_chunks,(bdReference<bdChunk> *)chunk.m_ptr);
     this->m_currentSize = uVar5;
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((chunk.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((chunk.m_ptr)->_padding_ + 8);
     iVar4 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar4 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(chunk.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (chunk.m_ptr)->_padding_ = 0;
     }
   }
   return uVar5 <= uVar2;
@@ -701,7 +701,7 @@ bool __thiscall bdPacket::addChunk(bdPacket *this,bdReference<bdChunk> param_1)
 
 // 143A86090  getNextChunk  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdpacket.cpp:279)
 
-bool __thiscall bdPacket::getNextChunk(bdPacket *this,bdReference<bdChunk> *param_1)
+bool __thiscall bdPacket::getNextChunk(bdPacket *this,bdReference<bdChunk> *chunk)
 
 {
   longlong *plVar1;
@@ -720,19 +720,19 @@ bool __thiscall bdPacket::getNextChunk(bdPacket *this,bdReference<bdChunk> *para
                    ,"bdLinkedList<class bdReference<class bdChunk> >::getHead",0x42,
                    "bdLinkedList::GetHead, list is empty so has no head.");
     pNVar3 = (this->m_chunks).m_head;
-    if (pNVar3 != (Node *)param_1) {
-      if (param_1->m_ptr != (bdChunk *)0x0) {
+    if (pNVar3 != (Node *)chunk) {
+      if (chunk->m_ptr != (bdChunk *)0x0) {
         LOCK();
-        plVar1 = &param_1->m_ptr->_padding_;
+        plVar1 = &chunk->m_ptr->_padding_;
         lVar5 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar5 == 1) && (pbVar4 = param_1->m_ptr, pbVar4 != (bdChunk *)0x0)) {
+        if (((int)lVar5 == 1) && (pbVar4 = chunk->m_ptr, pbVar4 != (bdChunk *)0x0)) {
           (**(code **)pbVar4->_padding_)(pbVar4,1);
         }
       }
       pbVar4 = (pNVar3->m_data).m_ptr;
-      param_1->m_ptr = pbVar4;
+      chunk->m_ptr = pbVar4;
       if (pbVar4 != (bdChunk *)0x0) {
         LOCK();
         *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;

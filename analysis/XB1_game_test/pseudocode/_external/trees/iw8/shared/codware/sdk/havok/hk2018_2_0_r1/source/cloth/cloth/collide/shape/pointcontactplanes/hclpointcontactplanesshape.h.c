@@ -18,7 +18,7 @@ hclPointContactPlanesShape::hclPointContactPlanesShape(hclPointContactPlanesShap
 
 hclShape * __thiscall
 hclPointContactPlanesShape::createTransformedShapeVirtual
-          (hclPointContactPlanesShape *this,hkTransformf *param_1,hclShapeBufferStorage *param_2)
+          (hclPointContactPlanesShape *this,hkTransformf *transform,hclShapeBufferStorage *buffer)
 
 {
   return (hclShape *)this;
@@ -29,8 +29,9 @@ hclPointContactPlanesShape::createTransformedShapeVirtual
 
 void __thiscall
 hclPointContactPlanesShape::getClosestPoint4Virtual
-          (hclPointContactPlanesShape *this,hkVector4f *param_1,hkVector4f *param_2,ushort *param_3,
-          hkVector4f *param_4,hkVector4f *param_5,hkVector4f *param_6)
+          (hclPointContactPlanesShape *this,hkVector4f *localPos,hkVector4f *particleRadii,
+          ushort *particleIndices,hkVector4f *pointOnSurface,hkVector4f *normal,
+          hkVector4f *signedDistance)
 
 {
   int iVar1;
@@ -52,37 +53,37 @@ hclPointContactPlanesShape::getClosestPoint4Virtual
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   
-  _Var7 = this->m_contactPlanes[*param_3].m_quad;
-  param_5->m_quad = _Var7;
-  _Var2 = this->m_contactPlanes[param_3[1]].m_quad;
-  param_5[1].m_quad = _Var2;
-  _Var3 = this->m_contactPlanes[param_3[2]].m_quad;
-  param_5[2].m_quad = _Var3;
-  _Var4 = this->m_contactPlanes[param_3[3]].m_quad;
-  param_5[3].m_quad = _Var4;
-  auVar6 = vdpps_avx((undefined1  [16])_Var4,(undefined1  [16])param_1[3].m_quad,0x78);
-  auVar9 = vdpps_avx((undefined1  [16])_Var3,(undefined1  [16])param_1[2].m_quad,0x74);
-  auVar10 = vdpps_avx((undefined1  [16])_Var2,(undefined1  [16])param_1[1].m_quad,0x72);
-  auVar14 = vdpps_avx((undefined1  [16])_Var7,(undefined1  [16])param_1->m_quad,0x71);
+  _Var7 = this->m_contactPlanes[*particleIndices].m_quad;
+  normal->m_quad = _Var7;
+  _Var2 = this->m_contactPlanes[particleIndices[1]].m_quad;
+  normal[1].m_quad = _Var2;
+  _Var3 = this->m_contactPlanes[particleIndices[2]].m_quad;
+  normal[2].m_quad = _Var3;
+  _Var4 = this->m_contactPlanes[particleIndices[3]].m_quad;
+  normal[3].m_quad = _Var4;
+  auVar6 = vdpps_avx((undefined1  [16])_Var4,(undefined1  [16])localPos[3].m_quad,0x78);
+  auVar9 = vdpps_avx((undefined1  [16])_Var3,(undefined1  [16])localPos[2].m_quad,0x74);
+  auVar10 = vdpps_avx((undefined1  [16])_Var2,(undefined1  [16])localPos[1].m_quad,0x72);
+  auVar14 = vdpps_avx((undefined1  [16])_Var7,(undefined1  [16])localPos->m_quad,0x71);
   auVar18 = auVar6 | auVar9 | auVar10 | auVar14;
-  *(undefined1 (*) [16])(param_6->m_quad).m128_f32 = auVar18;
-  iVar1 = (param_5->m_quad).m128_i32[3];
+  *(undefined1 (*) [16])(signedDistance->m_quad).m128_f32 = auVar18;
+  iVar1 = (normal->m_quad).m128_i32[3];
   auVar9._4_4_ = iVar1;
   auVar9._0_4_ = iVar1;
   auVar9._8_4_ = iVar1;
   auVar9._12_4_ = iVar1;
-  iVar1 = param_5[1].m_quad.m128_i32[3];
+  iVar1 = normal[1].m_quad.m128_i32[3];
   auVar6._4_4_ = iVar1;
   auVar6._0_4_ = iVar1;
   auVar6._8_4_ = iVar1;
   auVar6._12_4_ = iVar1;
-  iVar1 = param_5[2].m_quad.m128_i32[3];
+  iVar1 = normal[2].m_quad.m128_i32[3];
   auVar14._4_4_ = iVar1;
   auVar14._0_4_ = iVar1;
   auVar14._8_4_ = iVar1;
   auVar14._12_4_ = iVar1;
   auVar6 = vunpcklps_avx(auVar9,auVar6);
-  iVar1 = param_5[3].m_quad.m128_i32[3];
+  iVar1 = normal[3].m_quad.m128_i32[3];
   auVar10._4_4_ = iVar1;
   auVar10._0_4_ = iVar1;
   auVar10._8_4_ = iVar1;
@@ -93,43 +94,43 @@ hclPointContactPlanesShape::getClosestPoint4Virtual
   fVar11 = auVar6._4_4_ + auVar18._4_4_;
   fVar12 = auVar6._8_4_ + auVar18._8_4_;
   fVar13 = auVar6._12_4_ + auVar18._12_4_;
-  (param_6->m_quad).m128_f32[0] = fVar8;
-  (param_6->m_quad).m128_f32[1] = fVar11;
-  (param_6->m_quad).m128_f32[2] = fVar12;
-  (param_6->m_quad).m128_f32[3] = fVar13;
-  _Var7._0_4_ = fVar8 + (param_2->m_quad).m128_f32[0];
-  _Var7._4_4_ = fVar11 + (param_2->m_quad).m128_f32[1];
-  _Var7._8_4_ = fVar12 + (param_2->m_quad).m128_f32[2];
-  _Var7._12_4_ = fVar13 + (param_2->m_quad).m128_f32[3];
-  param_6->m_quad = _Var7;
+  (signedDistance->m_quad).m128_f32[0] = fVar8;
+  (signedDistance->m_quad).m128_f32[1] = fVar11;
+  (signedDistance->m_quad).m128_f32[2] = fVar12;
+  (signedDistance->m_quad).m128_f32[3] = fVar13;
+  _Var7._0_4_ = fVar8 + (particleRadii->m_quad).m128_f32[0];
+  _Var7._4_4_ = fVar11 + (particleRadii->m_quad).m128_f32[1];
+  _Var7._8_4_ = fVar12 + (particleRadii->m_quad).m128_f32[2];
+  _Var7._12_4_ = fVar13 + (particleRadii->m_quad).m128_f32[3];
+  signedDistance->m_quad = _Var7;
   auVar6 = vshufps_avx((undefined1  [16])_Var7,(undefined1  [16])_Var7,0);
-  auVar18._0_4_ = auVar6._0_4_ * (param_5->m_quad).m128_f32[0];
-  auVar18._4_4_ = auVar6._4_4_ * (param_5->m_quad).m128_f32[1];
-  auVar18._8_4_ = auVar6._8_4_ * (param_5->m_quad).m128_f32[2];
-  auVar18._12_4_ = auVar6._12_4_ * (param_5->m_quad).m128_f32[3];
-  _Var7.m128_f32 = (float  [4])vsubps_avx(param_1->m_quad,auVar18);
-  param_4->m_quad = _Var7;
-  fVar8 = (param_6->m_quad).m128_f32[1];
-  auVar15._0_4_ = fVar8 * param_5[1].m_quad.m128_f32[0];
-  auVar15._4_4_ = fVar8 * param_5[1].m_quad.m128_f32[1];
-  auVar15._8_4_ = fVar8 * param_5[1].m_quad.m128_f32[2];
-  auVar15._12_4_ = fVar8 * param_5[1].m_quad.m128_f32[3];
-  hVar5.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1[1].m_quad,auVar15);
-  param_4[1].m_quad = hVar5.m_quad;
-  fVar8 = (param_6->m_quad).m128_f32[2];
-  auVar16._0_4_ = fVar8 * param_5[2].m_quad.m128_f32[0];
-  auVar16._4_4_ = fVar8 * param_5[2].m_quad.m128_f32[1];
-  auVar16._8_4_ = fVar8 * param_5[2].m_quad.m128_f32[2];
-  auVar16._12_4_ = fVar8 * param_5[2].m_quad.m128_f32[3];
-  hVar5.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1[2].m_quad,auVar16);
-  param_4[2].m_quad = hVar5.m_quad;
-  fVar8 = (param_6->m_quad).m128_f32[3];
-  auVar17._0_4_ = fVar8 * param_5[3].m_quad.m128_f32[0];
-  auVar17._4_4_ = fVar8 * param_5[3].m_quad.m128_f32[1];
-  auVar17._8_4_ = fVar8 * param_5[3].m_quad.m128_f32[2];
-  auVar17._12_4_ = fVar8 * param_5[3].m_quad.m128_f32[3];
-  hVar5.m_quad = (__m128)vsubps_avx((undefined1  [16])param_1[3].m_quad,auVar17);
-  param_4[3].m_quad = hVar5.m_quad;
+  auVar18._0_4_ = auVar6._0_4_ * (normal->m_quad).m128_f32[0];
+  auVar18._4_4_ = auVar6._4_4_ * (normal->m_quad).m128_f32[1];
+  auVar18._8_4_ = auVar6._8_4_ * (normal->m_quad).m128_f32[2];
+  auVar18._12_4_ = auVar6._12_4_ * (normal->m_quad).m128_f32[3];
+  _Var7.m128_f32 = (float  [4])vsubps_avx(localPos->m_quad,auVar18);
+  pointOnSurface->m_quad = _Var7;
+  fVar8 = (signedDistance->m_quad).m128_f32[1];
+  auVar15._0_4_ = fVar8 * normal[1].m_quad.m128_f32[0];
+  auVar15._4_4_ = fVar8 * normal[1].m_quad.m128_f32[1];
+  auVar15._8_4_ = fVar8 * normal[1].m_quad.m128_f32[2];
+  auVar15._12_4_ = fVar8 * normal[1].m_quad.m128_f32[3];
+  hVar5.m_quad = (__m128)vsubps_avx((undefined1  [16])localPos[1].m_quad,auVar15);
+  pointOnSurface[1].m_quad = hVar5.m_quad;
+  fVar8 = (signedDistance->m_quad).m128_f32[2];
+  auVar16._0_4_ = fVar8 * normal[2].m_quad.m128_f32[0];
+  auVar16._4_4_ = fVar8 * normal[2].m_quad.m128_f32[1];
+  auVar16._8_4_ = fVar8 * normal[2].m_quad.m128_f32[2];
+  auVar16._12_4_ = fVar8 * normal[2].m_quad.m128_f32[3];
+  hVar5.m_quad = (__m128)vsubps_avx((undefined1  [16])localPos[2].m_quad,auVar16);
+  pointOnSurface[2].m_quad = hVar5.m_quad;
+  fVar8 = (signedDistance->m_quad).m128_f32[3];
+  auVar17._0_4_ = fVar8 * normal[3].m_quad.m128_f32[0];
+  auVar17._4_4_ = fVar8 * normal[3].m_quad.m128_f32[1];
+  auVar17._8_4_ = fVar8 * normal[3].m_quad.m128_f32[2];
+  auVar17._12_4_ = fVar8 * normal[3].m_quad.m128_f32[3];
+  hVar5.m_quad = (__m128)vsubps_avx((undefined1  [16])localPos[3].m_quad,auVar17);
+  pointOnSurface[3].m_quad = hVar5.m_quad;
   return;
 }
 
@@ -138,8 +139,9 @@ hclPointContactPlanesShape::getClosestPoint4Virtual
 
 void __thiscall
 hclPointContactPlanesShape::getClosestPointVirtual
-          (hclPointContactPlanesShape *this,hkVector4f *param_1,hkSimdFloat32 *param_2,
-          ushort param_3,hkVector4f *param_4,hkVector4f *param_5,hkSimdFloat32 *param_6)
+          (hclPointContactPlanesShape *this,hkVector4f *localPos,hkSimdFloat32 *particleRadius,
+          ushort particleIndex,hkVector4f *pointOnSurface,hkVector4f *normal,
+          hkSimdFloat32 *signedDistance)
 
 {
   __m128 _Var1;
@@ -150,24 +152,24 @@ hclPointContactPlanesShape::getClosestPointVirtual
   float fVar6;
   float fVar7;
   
-  _Var1 = this->m_contactPlanes[param_3].m_quad;
-  param_5->m_quad = _Var1;
-  auVar3 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])param_1->m_quad,0x7f);
+  _Var1 = this->m_contactPlanes[particleIndex].m_quad;
+  normal->m_quad = _Var1;
+  auVar3 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])localPos->m_quad,0x7f);
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
-  fVar4 = auVar3._0_4_ + auVar2._0_4_ + (param_2->m_real).m128_f32[0];
-  fVar5 = auVar3._4_4_ + auVar2._4_4_ + (param_2->m_real).m128_f32[1];
-  fVar6 = auVar3._8_4_ + auVar2._8_4_ + (param_2->m_real).m128_f32[2];
-  fVar7 = auVar3._12_4_ + auVar2._12_4_ + (param_2->m_real).m128_f32[3];
-  (param_6->m_real).m128_f32[0] = fVar4;
-  (param_6->m_real).m128_f32[1] = fVar5;
-  (param_6->m_real).m128_f32[2] = fVar6;
-  (param_6->m_real).m128_f32[3] = fVar7;
-  auVar3._0_4_ = fVar4 * (param_5->m_quad).m128_f32[0];
-  auVar3._4_4_ = fVar5 * (param_5->m_quad).m128_f32[1];
-  auVar3._8_4_ = fVar6 * (param_5->m_quad).m128_f32[2];
-  auVar3._12_4_ = fVar7 * (param_5->m_quad).m128_f32[3];
-  _Var1.m128_f32 = (float  [4])vsubps_avx(param_1->m_quad,auVar3);
-  param_4->m_quad = _Var1;
+  fVar4 = auVar3._0_4_ + auVar2._0_4_ + (particleRadius->m_real).m128_f32[0];
+  fVar5 = auVar3._4_4_ + auVar2._4_4_ + (particleRadius->m_real).m128_f32[1];
+  fVar6 = auVar3._8_4_ + auVar2._8_4_ + (particleRadius->m_real).m128_f32[2];
+  fVar7 = auVar3._12_4_ + auVar2._12_4_ + (particleRadius->m_real).m128_f32[3];
+  (signedDistance->m_real).m128_f32[0] = fVar4;
+  (signedDistance->m_real).m128_f32[1] = fVar5;
+  (signedDistance->m_real).m128_f32[2] = fVar6;
+  (signedDistance->m_real).m128_f32[3] = fVar7;
+  auVar3._0_4_ = fVar4 * (normal->m_quad).m128_f32[0];
+  auVar3._4_4_ = fVar5 * (normal->m_quad).m128_f32[1];
+  auVar3._8_4_ = fVar6 * (normal->m_quad).m128_f32[2];
+  auVar3._12_4_ = fVar7 * (normal->m_quad).m128_f32[3];
+  _Var1.m128_f32 = (float  [4])vsubps_avx(localPos->m_quad,auVar3);
+  pointOnSurface->m_quad = _Var1;
   return;
 }
 

@@ -23,8 +23,8 @@ hknpManifoldBuffer * __thiscall hknpManifoldBuffer::hknpManifoldBuffer(hknpManif
 
 void __thiscall
 hknpManifoldBuffer::flushImpl
-          (hknpManifoldBuffer *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2)
+          (hknpManifoldBuffer *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData)
 
 {
   Range *pRVar1;
@@ -70,7 +70,7 @@ hknpManifoldBuffer::flushImpl
   
   phVar6 = this->m_firstManifold->m_collisionCache;
   if (phVar6 == (hknpManifoldCollisionCache *)0x0) {
-    lVar14 = *(longlong *)&param_1->m_world->field_0xaf0;
+    lVar14 = *(longlong *)&tl->m_world->field_0xaf0;
     uVar18 = (ulonglong)*(byte *)(this->m_currentBodies[0]->_padding_ + 0x69);
     uVar19 = (ulonglong)*(byte *)(this->m_currentBodies[1]->_padding_ + 0x69);
     if (*(int *)(lVar14 + 0x38 + uVar18 * 0x30) < *(int *)(lVar14 + 0x38 + uVar19 * 0x30)) {
@@ -116,8 +116,8 @@ LAB_143023a28:
   }
   phVar7 = this->m_currentBodies[0];
   phVar8 = this->m_currentBodies[1];
-  uVar24 = (uint)param_1->m_materials[*(ushort *)(phVar7->_padding_ + 0x6a)].m_flags |
-           (uint)param_1->m_materials[*(ushort *)(phVar8->_padding_ + 0x6a)].m_flags |
+  uVar24 = (uint)tl->m_materials[*(ushort *)(phVar7->_padding_ + 0x6a)].m_flags |
+           (uint)tl->m_materials[*(ushort *)(phVar8->_padding_ + 0x6a)].m_flags |
            *(uint *)(phVar7->_padding_ + 0x44) | *(uint *)(phVar8->_padding_ + 0x44);
   if ((uVar17 & 0x300) != 0) {
     uVar4 = this->m_collideTimers->m_enabled;
@@ -130,15 +130,15 @@ LAB_143023a28:
     if ((uVar17 & 0x100) == 0) {
       phVar21 = phVar22;
       if ((uVar17 & 0x200) != 0) {
-        phVar21 = param_1->m_modifierManager->m_triangleWeldingModifier;
+        phVar21 = tl->m_modifierManager->m_triangleWeldingModifier;
       }
     }
     else {
-      phVar21 = param_1->m_modifierManager->m_motionWeldingModifier;
+      phVar21 = tl->m_modifierManager->m_motionWeldingModifier;
     }
     local_res20[0] = CONCAT22(local_res20[0]._2_2_,(short)uVar17);
     (**(code **)((longlong)*phVar21 + 8))
-              (phVar21,param_1,param_2,local_res20,phVar7,phVar8,&this->m_pendingManifoldRange);
+              (phVar21,tl,sharedData,local_res20,phVar7,phVar8,&this->m_pendingManifoldRange);
     if (local_70 != 0) {
       hkMonitorStream::TimerCommand::setTime(&local_98);
       local_98.m_time0 = local_98.m_time0 - CONCAT44(uStack_74,local_78);
@@ -149,7 +149,7 @@ LAB_143023a28:
                      member + 1;
     }
   }
-  if ((param_1->m_modifierManager->m_modifiersPerFunction[2].m_allEnablingFlags & uVar24) != 0) {
+  if ((tl->m_modifierManager->m_modifiersPerFunction[2].m_allEnablingFlags & uVar24) != 0) {
     uVar4 = this->m_collideTimers->m_enabled;
     local_68 = &(this->m_collideTimers->m_cvxCompositeTimers).m_cvxCompositeKeysTimers.
                 m_processModifiers;
@@ -178,7 +178,7 @@ LAB_143023a28:
       phVar22 = (hknpWeldingModifier *)local_88._8_8_;
     }
     while (local_88._8_8_ = phVar22, phVar22 != (hknpWeldingModifier *)0x0) {
-      phVar9 = param_1->m_modifierManager;
+      phVar9 = tl->m_modifierManager;
       *(undefined4 *)&phVar7->_padding_ = *(undefined4 *)(phVar22 + 0x14);
       *(undefined4 *)&phVar8->_padding_ = *(undefined4 *)&phVar22[0x14].field_0x4;
       lVar14 = (phVar9->m_manifoldProcessListeners)._padding_;
@@ -189,7 +189,7 @@ LAB_143023a28:
         do {
           if (((uint)((ModifierEntry *)(pphVar27 + -1))->m_enablingFlags & uVar24) != 0) {
             (**(code **)((longlong)**pphVar27 + 0x18))
-                      (*pphVar27,param_1,param_2,phVar7,phVar8,phVar22);
+                      (*pphVar27,tl,sharedData,phVar7,phVar8,phVar22);
           }
           iVar25 = iVar25 + 1;
           pphVar27 = pphVar27 + 2;
@@ -206,7 +206,7 @@ LAB_143023a28:
         if (uVar18 != 0) {
           do {
             (**(code **)(*(longlong *)*puVar28 + 0xa8))
-                      ((longlong *)*puVar28,param_1,param_2,phVar7,phVar8,phVar22);
+                      ((longlong *)*puVar28,tl,sharedData,phVar7,phVar8,phVar22);
             puVar28 = puVar28 + 1;
             uVar26 = uVar26 + 1;
           } while (uVar26 != uVar18);
@@ -216,7 +216,7 @@ LAB_143023a28:
         do {
           if (((uint)((ModifierEntry *)(pphVar27 + -1))->m_enablingFlags & uVar24) != 0) {
             (**(code **)((longlong)**pphVar27 + 0x18))
-                      (*pphVar27,param_1,param_2,phVar7,phVar8,phVar22);
+                      (*pphVar27,tl,sharedData,phVar7,phVar8,phVar22);
           }
           iVar25 = iVar25 + 1;
           pphVar27 = pphVar27 + 2;
@@ -231,7 +231,7 @@ LAB_143023a28:
         if (uVar18 != 0) {
           do {
             (**(code **)(*(longlong *)*puVar28 + 0xb0))
-                      ((longlong *)*puVar28,param_1,param_2,phVar7,phVar8,phVar22);
+                      ((longlong *)*puVar28,tl,sharedData,phVar7,phVar8,phVar22);
             uVar26 = uVar26 + 1;
             puVar28 = puVar28 + 1;
           } while (uVar26 != uVar18);
@@ -259,8 +259,8 @@ LAB_143023a28:
   if (uVar24 != 0) {
     hkMonitorStream::TimerCommand::setTime(&local_60);
   }
-  local_98._padding_ = (longlong)param_2->m_solverInfo;
-  phVar10 = param_1->m_modifierManager->m_constraintSolvers[0];
+  local_98._padding_ = (longlong)sharedData->m_solverInfo;
+  phVar10 = tl->m_modifierManager->m_constraintSolvers[0];
   if (this->m_injector != (hknpCsContactJacInjector *)0x0) {
     (**(code **)(*(longlong *)phVar10 + 0x48))
               (phVar10,this->m_injector,phVar7->_padding_,phVar8->_padding_);
@@ -309,7 +309,7 @@ LAB_143023a28:
       phVar8->_padding_ = lVar12;
       *(undefined4 *)&phVar8->_padding_ = uVar5;
       (**(code **)(*(longlong *)phVar10 + 0x50))
-                (phVar10,phVar23,param_1,local_98._padding_,lVar14,pcVar16,phVar7,phVar8);
+                (phVar10,phVar23,tl,local_98._padding_,lVar14,pcVar16,phVar7,phVar8);
     }
   } while ((uchar *)local_b0.m_currentByteLocation != (uchar *)0x0);
   if (local_50 != 0) {

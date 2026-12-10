@@ -105,16 +105,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140B3C2E0  Com_FastCRC32  (qcommon/checksum.h:44)
 
-uint __cdecl Com_FastCRC32(uchar *param_1,ulong64 param_2,uint param_3)
+uint __cdecl Com_FastCRC32(uchar *buffer,ulong64 length,uint initialVal)
 
 {
   byte bVar1;
   uint uVar2;
   
-  uVar2 = ~param_3;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    bVar1 = *param_1;
-    param_1 = param_1 + 1;
+  uVar2 = ~initialVal;
+  for (; length != 0; length = length - 1) {
+    bVar1 = *buffer;
+    buffer = buffer + 1;
     uVar2 = g_crc32Table[(ulonglong)(uVar2 & 0xff) ^ (ulonglong)bVar1] ^ uVar2 >> 8;
   }
   return ~uVar2;
@@ -143,11 +143,11 @@ void __cdecl _dynamic_initializer_for__clientModelAnimations__(void)
 
 // 140B3DAA0  LUI_CoD_RegisterClientModelFunctions  (lui/lui_cod_clientmodel.cpp:80)
 
-void __cdecl LUI_CoD_RegisterClientModelFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterClientModelFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"ClientModel",ClientModel_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"ClientModel",ClientModel_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -165,8 +165,8 @@ void __cdecl LUI_CoD_ClientModelsInitialized(void)
 
 {
   int iVar1;
-  uint uVar2;
-  uint *puVar3;
+  uint numClientModelIndices;
+  uint *puVar2;
   undefined1 auStackY_268 [32];
   uint local_228 [128];
   ulonglong local_28;
@@ -181,11 +181,11 @@ void __cdecl LUI_CoD_ClientModelsInitialized(void)
     LUI_ReportError("Error updating modifiables\n",LUI_luaVM);
   }
   LUI_LeaveCriticalSection();
-  uVar2 = 0;
+  numClientModelIndices = 0;
   if (s_requiredModifiables._512_8_ != 0) {
-    puVar3 = local_228;
+    puVar2 = local_228;
     do {
-      if (0x7f < uVar2) {
+      if (0x7f < numClientModelIndices) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_clientmodel.cpp",0x66
                            ,ASSERT_TYPE_ASSERT,
@@ -199,19 +199,19 @@ void __cdecl LUI_CoD_ClientModelsInitialized(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x85,
                            ASSERT_TYPE_ASSERT,"( !empty() )","%s");
       }
-      *puVar3 = s_requiredModifiables._0_4_;
+      *puVar2 = s_requiredModifiables._0_4_;
       if (s_requiredModifiables._512_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xcc,
                            ASSERT_TYPE_ASSERT,"( !empty() )","Vector is empty, nothing to pop!");
       }
-      uVar2 = uVar2 + 1;
+      numClientModelIndices = numClientModelIndices + 1;
       s_requiredModifiables._512_8_ = s_requiredModifiables._512_8_ + -1;
-      puVar3 = puVar3 + 1;
+      puVar2 = puVar2 + 1;
     } while (s_requiredModifiables._512_8_ != 0);
     s_requiredModifiables._512_8_ = 0;
   }
-  CG_ClientModel_SetRequiredModifiables(LOCAL_CLIENT_0,local_228,uVar2);
+  CG_ClientModel_SetRequiredModifiables(LOCAL_CLIENT_0,local_228,numClientModelIndices);
   return;
 }
 
@@ -220,42 +220,42 @@ void __cdecl LUI_CoD_ClientModelsInitialized(void)
 // global animIndexMap register:00000008 HighGlobal undefined8 (8)
 // global animIndexMap 149eaf348 HighGlobal undefined4 (4)
 
-void __cdecl LUI_CoD_ClientModels_FindAnims(int param_1)
+void __cdecl LUI_CoD_ClientModels_FindAnims(int animUser)
 
 {
   byte bVar1;
-  undefined8 uVar2;
-  fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *pfVar3;
-  undefined8 uVar4;
-  bool bVar5;
-  ulonglong uVar6;
-  fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *pfVar7;
-  byte *pbVar8;
+  undefined8 p_node;
+  fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *pfVar2;
+  undefined8 uVar3;
+  bool bVar4;
+  ulonglong uVar5;
+  fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *pfVar6;
+  byte *pbVar7;
+  pair<unsigned_int,int> pVar8;
   pair<unsigned_int,int> pVar9;
-  pair<unsigned_int,int> pVar10;
-  int iVar11;
-  ulonglong uVar12;
-  pair<unsigned_int,int> pVar13;
-  ulonglong uVar14;
-  char *(*papcVar15) [2];
-  scr_anim_t *psVar16;
+  int iVar10;
+  ulonglong uVar11;
+  pair<unsigned_int,int> pVar12;
+  ulonglong uVar13;
+  char *(*papcVar14) [2];
+  scr_anim_t *anim;
   uint local_res10;
   int iStackX_14;
   uint uStack_64;
   
-  bVar5 = Com_FrontEnd_IsInFrontEnd();
-  if (bVar5) {
-    pfVar3 = (fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *)
+  bVar4 = Com_FrontEnd_IsInFrontEnd();
+  if (bVar4) {
+    pfVar2 = (fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *)
              &animIndexMap.field_0x140;
-    pfVar7 = (fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *)0x149eaf340;
+    pfVar6 = (fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *)0x149eaf340;
     do {
-      animIndexMap._360_8_ = pfVar3;
+      animIndexMap._360_8_ = pfVar2;
       *(fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> **)animIndexMap._360_8_
-           = pfVar7;
-      pfVar3 = (fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *)
+           = pfVar6;
+      pfVar2 = (fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *)
                &((fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *)
                 (animIndexMap._360_8_ + -0x1a0))->field_0x178;
-      pfVar7 = (fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *)
+      pfVar6 = (fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *)
                animIndexMap._360_8_;
     } while (&animIndexMap < (ulonglong)animIndexMap._360_8_);
     if ((fixed_map<unsigned_int,int,9,ntl::less<unsigned_int,unsigned_int>_> *)animIndexMap._360_8_
@@ -265,82 +265,82 @@ void __cdecl LUI_CoD_ClientModels_FindAnims(int param_1)
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    iVar11 = 0;
+    iVar10 = 0;
     animIndexMap._400_8_ = 0;
-    papcVar15 = clientModelAnimations;
+    papcVar14 = clientModelAnimations;
     animIndexMap._368_4_ = 0;
-    psVar16 = animIndices;
+    anim = animIndices;
     animIndexMap._376_8_ = 0;
     animIndexMap._384_8_ = 0x149eaf348;
     animIndexMap._392_8_ = 0x149eaf348;
     do {
-      Scr_FindAnim((*papcVar15)[1],(*papcVar15)[0],psVar16,0);
-      uVar2 = animIndexMap._360_8_;
-      pbVar8 = (byte *)(*papcVar15)[0];
-      uVar6 = 0xffffffffffffffff;
+      Scr_FindAnim((*papcVar14)[1],(*papcVar14)[0],anim,0);
+      p_node = animIndexMap._360_8_;
+      pbVar7 = (byte *)(*papcVar14)[0];
+      uVar5 = 0xffffffffffffffff;
       do {
-        uVar6 = uVar6 + 1;
-      } while (pbVar8[uVar6] != 0);
-      uVar14 = uVar6 & 0xffffffff;
-      uVar12 = 0xfffbb27c;
+        uVar5 = uVar5 + 1;
+      } while (pbVar7[uVar5] != 0);
+      uVar13 = uVar5 & 0xffffffff;
+      uVar11 = 0xfffbb27c;
       local_res10 = 0xfffbb27c;
-      if ((int)uVar6 != 0) {
+      if ((int)uVar5 != 0) {
         do {
-          bVar1 = *pbVar8;
-          pbVar8 = pbVar8 + 1;
-          local_res10 = g_crc32Table[uVar12 & 0xff ^ (ulonglong)bVar1] ^ (uint)(uVar12 >> 8);
-          uVar12 = (ulonglong)local_res10;
-          uVar14 = uVar14 - 1;
-        } while (uVar14 != 0);
+          bVar1 = *pbVar7;
+          pbVar7 = pbVar7 + 1;
+          local_res10 = g_crc32Table[uVar11 & 0xff ^ (ulonglong)bVar1] ^ (uint)(uVar11 >> 8);
+          uVar11 = (ulonglong)local_res10;
+          uVar13 = uVar13 - 1;
+        } while (uVar13 != 0);
       }
       local_res10 = ~local_res10;
-      pVar13.first = 0x49eaf348;
-      pVar13.second = 1;
-      bVar5 = true;
-      pVar10 = (pair<unsigned_int,int>)animIndexMap._376_8_;
-      while (pVar10 != (pair<unsigned_int,int>)0x0) {
-        bVar5 = local_res10 < *(uint *)((longlong)pVar10 + 0x20);
-        pVar13 = pVar10;
-        if (bVar5) {
-          pVar10 = *(pair<unsigned_int,int> *)((longlong)pVar10 + 0x10);
+      pVar12.first = 0x49eaf348;
+      pVar12.second = 1;
+      bVar4 = true;
+      pVar9 = (pair<unsigned_int,int>)animIndexMap._376_8_;
+      while (pVar9 != (pair<unsigned_int,int>)0x0) {
+        bVar4 = local_res10 < *(uint *)((longlong)pVar9 + 0x20);
+        pVar12 = pVar9;
+        if (bVar4) {
+          pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x10);
         }
         else {
-          pVar10 = *(pair<unsigned_int,int> *)((longlong)pVar10 + 0x18);
+          pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x18);
         }
       }
-      pVar10 = pVar13;
-      iStackX_14 = iVar11;
-      if (bVar5) {
-        if (pVar13 != (pair<unsigned_int,int>)animIndexMap._384_8_) {
-          if (pVar13 == (pair<unsigned_int,int>)0x0) {
+      pVar9 = pVar12;
+      iStackX_14 = iVar10;
+      if (bVar4) {
+        if (pVar12 != (pair<unsigned_int,int>)animIndexMap._384_8_) {
+          if (pVar12 == (pair<unsigned_int,int>)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x6c,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if ((*(int *)pVar13 == 0) &&
+          if ((*(int *)pVar12 == 0) &&
              ((pair<unsigned_int,int>)
               *(pair<unsigned_int,int> **)
-               ((longlong)*(pair<unsigned_int,int> *)((longlong)pVar13 + 8) + 8) == pVar13)) {
-            pVar10 = *(pair<unsigned_int,int> *)((longlong)pVar13 + 0x18);
+               ((longlong)*(pair<unsigned_int,int> *)((longlong)pVar12 + 8) + 8) == pVar12)) {
+            pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar12 + 0x18);
           }
           else {
-            pVar10 = *(pair<unsigned_int,int> *)((longlong)pVar13 + 0x10);
-            if (pVar10 == (pair<unsigned_int,int>)0x0) {
-              pVar10 = *(pair<unsigned_int,int> *)((longlong)pVar13 + 8);
-              pVar9 = pVar10;
-              if (pVar13 == *(pair<unsigned_int,int> *)((longlong)pVar10 + 0x10)) {
+            pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar12 + 0x10);
+            if (pVar9 == (pair<unsigned_int,int>)0x0) {
+              pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar12 + 8);
+              pVar8 = pVar9;
+              if (pVar12 == *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x10)) {
                 do {
-                  pVar10 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 8);
-                  bVar5 = pVar9 == *(pair<unsigned_int,int> *)((longlong)pVar10 + 0x10);
-                  pVar9 = pVar10;
-                } while (bVar5);
+                  pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar8 + 8);
+                  bVar4 = pVar8 == *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x10);
+                  pVar8 = pVar9;
+                } while (bVar4);
               }
             }
             else {
-              for (pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar10 + 0x18);
-                  pVar9 != (pair<unsigned_int,int>)0x0;
-                  pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x18)) {
-                pVar10 = pVar9;
+              for (pVar8 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x18);
+                  pVar8 != (pair<unsigned_int,int>)0x0;
+                  pVar8 = *(pair<unsigned_int,int> *)((longlong)pVar8 + 0x18)) {
+                pVar9 = pVar8;
               }
             }
           }
@@ -350,17 +350,17 @@ void __cdecl LUI_CoD_ClientModels_FindAnims(int param_1)
         red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,9,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
         ::insert_node((red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,9,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
                        *)&animIndexMap,(red_black_tree_node_base *)&stack0x00000018,
-                      (pair<unsigned_int,int> *)pVar13,SUB81(&local_res10,0),true);
+                      (pair<unsigned_int,int> *)pVar12,SUB81(&local_res10,0),true);
       }
       else {
 LAB_140b3cded:
-        if (pVar10 == (pair<unsigned_int,int>)0x0) {
+        if (pVar9 == (pair<unsigned_int,int>)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51
                              ,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(uint *)((longlong)pVar10 + 0x20) < local_res10) {
-          if (pVar13 == (pair<unsigned_int,int>)0x0) {
+        if (*(uint *)((longlong)pVar9 + 0x20) < local_res10) {
+          if (pVar12 == (pair<unsigned_int,int>)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x2b6,ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -377,40 +377,40 @@ LAB_140b3cded:
                                ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
           }
-          uVar4 = *(undefined8 *)animIndexMap._360_8_;
+          uVar3 = *(undefined8 *)animIndexMap._360_8_;
           *(ulonglong *)animIndexMap._360_8_ = (ulonglong)uStack_64 << 0x20;
-          animIndexMap._360_8_ = uVar4;
-          *(pair<unsigned_int,int> *)(uVar2 + 8) = pVar13;
-          *(undefined8 *)(uVar2 + 0x10) = 0;
-          *(undefined8 *)(uVar2 + 0x18) = 0;
-          *(ulonglong *)(uVar2 + 0x20) = CONCAT44(iVar11,local_res10);
-          if (pVar13 == (pair<unsigned_int,int>)0x149eaf348) {
-            animIndexMap._384_8_ = uVar2;
-            animIndexMap._376_8_ = uVar2;
-            animIndexMap._392_8_ = uVar2;
+          animIndexMap._360_8_ = uVar3;
+          *(pair<unsigned_int,int> *)(p_node + 8) = pVar12;
+          *(undefined8 *)(p_node + 0x10) = 0;
+          *(undefined8 *)(p_node + 0x18) = 0;
+          *(ulonglong *)(p_node + 0x20) = CONCAT44(iVar10,local_res10);
+          if (pVar12 == (pair<unsigned_int,int>)0x149eaf348) {
+            animIndexMap._384_8_ = p_node;
+            animIndexMap._376_8_ = p_node;
+            animIndexMap._392_8_ = p_node;
           }
-          else if (local_res10 < *(uint *)((longlong)pVar13 + 0x20)) {
-            *(undefined8 *)((longlong)pVar13 + 0x10) = uVar2;
-            if (pVar13 == (pair<unsigned_int,int>)animIndexMap._384_8_) {
-              animIndexMap._384_8_ = uVar2;
+          else if (local_res10 < *(uint *)((longlong)pVar12 + 0x20)) {
+            *(undefined8 *)((longlong)pVar12 + 0x10) = p_node;
+            if (pVar12 == (pair<unsigned_int,int>)animIndexMap._384_8_) {
+              animIndexMap._384_8_ = p_node;
             }
           }
           else {
-            *(undefined8 *)((longlong)pVar13 + 0x18) = uVar2;
-            if (pVar13 == (pair<unsigned_int,int>)animIndexMap._392_8_) {
-              animIndexMap._392_8_ = uVar2;
+            *(undefined8 *)((longlong)pVar12 + 0x18) = p_node;
+            if (pVar12 == (pair<unsigned_int,int>)animIndexMap._392_8_) {
+              animIndexMap._392_8_ = p_node;
             }
           }
           ntl::red_black_tree_node_base::rebalance
-                    ((red_black_tree_node_base *)uVar2,
+                    ((red_black_tree_node_base *)p_node,
                      (red_black_tree_node_base **)&animIndexMap.field_0x178);
           animIndexMap._400_8_ = animIndexMap._400_8_ + 1;
         }
       }
-      iVar11 = iVar11 + 1;
-      psVar16 = psVar16 + 1;
-      papcVar15 = papcVar15 + 1;
-    } while (iVar11 < 9);
+      iVar10 = iVar10 + 1;
+      anim = anim + 1;
+      papcVar14 = papcVar14 + 1;
+    } while (iVar10 < 9);
   }
   return;
 }
@@ -430,37 +430,37 @@ LAB_140b3cded:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl LUI_CoD_ClientModels_FindAnimTrees(int param_1)
+void __cdecl LUI_CoD_ClientModels_FindAnimTrees(int animUser)
 
 {
-  undefined8 uVar1;
-  fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *pfVar2;
-  undefined8 uVar3;
-  bool bVar4;
-  scrContext_t *psVar5;
-  ulonglong uVar6;
-  char *apcVar7 [1];
-  pair<unsigned_int,int> pVar8;
+  undefined8 p_node;
+  fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *pfVar1;
+  undefined8 uVar2;
+  bool bVar3;
+  scrContext_t *scrContext;
+  ulonglong uVar4;
+  char *apcVar5 [1];
+  pair<unsigned_int,int> pVar6;
+  pair<unsigned_int,int> pVar7;
+  ulonglong uVar8;
   pair<unsigned_int,int> pVar9;
-  ulonglong uVar10;
-  pair<unsigned_int,int> pVar11;
-  fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *pfVar12;
-  ulonglong uVar13;
+  fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *pfVar10;
+  ulonglong uVar11;
   uint local_res10 [6];
   uint uStack_64;
   
-  bVar4 = Com_FrontEnd_IsInFrontEnd();
-  if (bVar4) {
-    pfVar2 = &animTreeIndexMap;
-    pfVar12 = (fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *)0x149eaf3a0;
+  bVar3 = Com_FrontEnd_IsInFrontEnd();
+  if (bVar3) {
+    pfVar1 = &animTreeIndexMap;
+    pfVar10 = (fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *)0x149eaf3a0;
     do {
-      animTreeIndexMap._40_8_ = pfVar2;
+      animTreeIndexMap._40_8_ = pfVar1;
       *(fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> **)
-       animTreeIndexMap._40_8_ = pfVar12;
-      pfVar2 = (fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *)
+       animTreeIndexMap._40_8_ = pfVar10;
+      pfVar1 = (fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *)
                &((fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *)
                 (animTreeIndexMap._40_8_ + -0x60))->field_0x38;
-      pfVar12 = (fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *)
+      pfVar10 = (fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *)
                 animTreeIndexMap._40_8_;
     } while (&animTreeIndexMap < (ulonglong)animTreeIndexMap._40_8_);
     if ((fixed_map<unsigned_int,int,1,ntl::less<unsigned_int,unsigned_int>_> *)
@@ -476,92 +476,92 @@ void __cdecl LUI_CoD_ClientModels_FindAnimTrees(int param_1)
     animTreeIndexMap._56_8_ = 0;
     animTreeIndexMap._64_8_ = 0x149eaf3a8;
     animTreeIndexMap._72_8_ = 0x149eaf3a8;
-    psVar5 = ScriptContext_GetFromAnimUser(param_1);
-    animTreeIndices[0] = Scr_FindAnimTree(psVar5,clientModelAnimationTrees[0]);
-    uVar1 = animTreeIndexMap._40_8_;
-    uVar6 = 0xffffffffffffffff;
+    scrContext = ScriptContext_GetFromAnimUser(animUser);
+    animTreeIndices[0] = Scr_FindAnimTree(scrContext,clientModelAnimationTrees[0]);
+    p_node = animTreeIndexMap._40_8_;
+    uVar4 = 0xffffffffffffffff;
     do {
-      uVar6 = uVar6 + 1;
-    } while (clientModelAnimationTrees[0][uVar6] != '\0');
-    uVar13 = uVar6 & 0xffffffff;
-    uVar10 = 0xfffbb27c;
+      uVar4 = uVar4 + 1;
+    } while (clientModelAnimationTrees[0][uVar4] != '\0');
+    uVar11 = uVar4 & 0xffffffff;
+    uVar8 = 0xfffbb27c;
     local_res10[0] = 0xfffbb27c;
-    apcVar7[0] = clientModelAnimationTrees[0];
-    if ((int)uVar6 != 0) {
+    apcVar5[0] = clientModelAnimationTrees[0];
+    if ((int)uVar4 != 0) {
       do {
         local_res10[0] =
-             g_crc32Table[uVar10 & 0xff ^ (ulonglong)(byte)*apcVar7[0]] ^ (uint)(uVar10 >> 8);
-        uVar10 = (ulonglong)local_res10[0];
-        uVar13 = uVar13 - 1;
-        apcVar7[0] = apcVar7[0] + 1;
-      } while (uVar13 != 0);
+             g_crc32Table[uVar8 & 0xff ^ (ulonglong)(byte)*apcVar5[0]] ^ (uint)(uVar8 >> 8);
+        uVar8 = (ulonglong)local_res10[0];
+        uVar11 = uVar11 - 1;
+        apcVar5[0] = apcVar5[0] + 1;
+      } while (uVar11 != 0);
     }
     local_res10[1] = 0;
     local_res10[0] = ~local_res10[0];
-    pVar11.first = 0x49eaf3a8;
-    pVar11.second = 1;
-    bVar4 = true;
-    pVar9 = (pair<unsigned_int,int>)animTreeIndexMap._56_8_;
-    while (pVar9 != (pair<unsigned_int,int>)0x0) {
-      bVar4 = local_res10[0] < *(uint *)((longlong)pVar9 + 0x20);
-      pVar11 = pVar9;
-      if (bVar4) {
-        pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x10);
+    pVar9.first = 0x49eaf3a8;
+    pVar9.second = 1;
+    bVar3 = true;
+    pVar7 = (pair<unsigned_int,int>)animTreeIndexMap._56_8_;
+    while (pVar7 != (pair<unsigned_int,int>)0x0) {
+      bVar3 = local_res10[0] < *(uint *)((longlong)pVar7 + 0x20);
+      pVar9 = pVar7;
+      if (bVar3) {
+        pVar7 = *(pair<unsigned_int,int> *)((longlong)pVar7 + 0x10);
       }
       else {
-        pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x18);
+        pVar7 = *(pair<unsigned_int,int> *)((longlong)pVar7 + 0x18);
       }
     }
-    pVar9 = pVar11;
-    if (bVar4) {
-      if (pVar11 == (pair<unsigned_int,int>)animTreeIndexMap._64_8_) {
+    pVar7 = pVar9;
+    if (bVar3) {
+      if (pVar9 == (pair<unsigned_int,int>)animTreeIndexMap._64_8_) {
         ntl::
         red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,1,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
         ::insert_node((red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,1,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
                        *)&animTreeIndexMap,(red_black_tree_node_base *)(local_res10 + 2),
-                      (pair<unsigned_int,int> *)pVar11,SUB81(local_res10,0),true);
+                      (pair<unsigned_int,int> *)pVar9,SUB81(local_res10,0),true);
         return;
       }
-      if (pVar11 == (pair<unsigned_int,int>)0x0) {
+      if (pVar9 == (pair<unsigned_int,int>)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x6c,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if ((*(int *)pVar11 == 0) &&
+      if ((*(int *)pVar9 == 0) &&
          ((pair<unsigned_int,int>)
           *(pair<unsigned_int,int> **)
-           ((longlong)*(pair<unsigned_int,int> *)((longlong)pVar11 + 8) + 8) == pVar11)) {
-        pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar11 + 0x18);
+           ((longlong)*(pair<unsigned_int,int> *)((longlong)pVar9 + 8) + 8) == pVar9)) {
+        pVar7 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x18);
       }
       else {
-        pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar11 + 0x10);
-        if (pVar9 == (pair<unsigned_int,int>)0x0) {
-          pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar11 + 8);
-          pVar8 = pVar9;
-          if (pVar11 == *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x10)) {
+        pVar7 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x10);
+        if (pVar7 == (pair<unsigned_int,int>)0x0) {
+          pVar7 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 8);
+          pVar6 = pVar7;
+          if (pVar9 == *(pair<unsigned_int,int> *)((longlong)pVar7 + 0x10)) {
             do {
-              pVar9 = *(pair<unsigned_int,int> *)((longlong)pVar8 + 8);
-              bVar4 = pVar8 == *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x10);
-              pVar8 = pVar9;
-            } while (bVar4);
+              pVar7 = *(pair<unsigned_int,int> *)((longlong)pVar6 + 8);
+              bVar3 = pVar6 == *(pair<unsigned_int,int> *)((longlong)pVar7 + 0x10);
+              pVar6 = pVar7;
+            } while (bVar3);
           }
         }
         else {
-          for (pVar8 = *(pair<unsigned_int,int> *)((longlong)pVar9 + 0x18);
-              pVar8 != (pair<unsigned_int,int>)0x0;
-              pVar8 = *(pair<unsigned_int,int> *)((longlong)pVar8 + 0x18)) {
-            pVar9 = pVar8;
+          for (pVar6 = *(pair<unsigned_int,int> *)((longlong)pVar7 + 0x18);
+              pVar6 != (pair<unsigned_int,int>)0x0;
+              pVar6 = *(pair<unsigned_int,int> *)((longlong)pVar6 + 0x18)) {
+            pVar7 = pVar6;
           }
         }
       }
     }
-    if (pVar9 == (pair<unsigned_int,int>)0x0) {
+    if (pVar7 == (pair<unsigned_int,int>)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(uint *)((longlong)pVar9 + 0x20) < local_res10[0]) {
-      if (pVar11 == (pair<unsigned_int,int>)0x0) {
+    if (*(uint *)((longlong)pVar7 + 0x20) < local_res10[0]) {
+      if (pVar9 == (pair<unsigned_int,int>)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                            ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -578,32 +578,32 @@ void __cdecl LUI_CoD_ClientModels_FindAnimTrees(int param_1)
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      uVar3 = *(undefined8 *)animTreeIndexMap._40_8_;
+      uVar2 = *(undefined8 *)animTreeIndexMap._40_8_;
       *(ulonglong *)animTreeIndexMap._40_8_ = (ulonglong)uStack_64 << 0x20;
-      animTreeIndexMap._40_8_ = uVar3;
-      *(pair<unsigned_int,int> *)(uVar1 + 8) = pVar11;
-      *(undefined8 *)(uVar1 + 0x10) = 0;
-      *(undefined8 *)(uVar1 + 0x18) = 0;
-      *(ulonglong *)(uVar1 + 0x20) = (ulonglong)local_res10[0];
-      if (pVar11 == (pair<unsigned_int,int>)0x149eaf3a8) {
-        animTreeIndexMap._64_8_ = uVar1;
-        animTreeIndexMap._56_8_ = uVar1;
-        animTreeIndexMap._72_8_ = uVar1;
+      animTreeIndexMap._40_8_ = uVar2;
+      *(pair<unsigned_int,int> *)(p_node + 8) = pVar9;
+      *(undefined8 *)(p_node + 0x10) = 0;
+      *(undefined8 *)(p_node + 0x18) = 0;
+      *(ulonglong *)(p_node + 0x20) = (ulonglong)local_res10[0];
+      if (pVar9 == (pair<unsigned_int,int>)0x149eaf3a8) {
+        animTreeIndexMap._64_8_ = p_node;
+        animTreeIndexMap._56_8_ = p_node;
+        animTreeIndexMap._72_8_ = p_node;
       }
-      else if (local_res10[0] < *(uint *)((longlong)pVar11 + 0x20)) {
-        *(undefined8 *)((longlong)pVar11 + 0x10) = uVar1;
-        if (pVar11 == (pair<unsigned_int,int>)animTreeIndexMap._64_8_) {
-          animTreeIndexMap._64_8_ = uVar1;
+      else if (local_res10[0] < *(uint *)((longlong)pVar9 + 0x20)) {
+        *(undefined8 *)((longlong)pVar9 + 0x10) = p_node;
+        if (pVar9 == (pair<unsigned_int,int>)animTreeIndexMap._64_8_) {
+          animTreeIndexMap._64_8_ = p_node;
         }
       }
       else {
-        *(undefined8 *)((longlong)pVar11 + 0x18) = uVar1;
-        if (pVar11 == (pair<unsigned_int,int>)animTreeIndexMap._72_8_) {
-          animTreeIndexMap._72_8_ = uVar1;
+        *(undefined8 *)((longlong)pVar9 + 0x18) = p_node;
+        if (pVar9 == (pair<unsigned_int,int>)animTreeIndexMap._72_8_) {
+          animTreeIndexMap._72_8_ = p_node;
         }
       }
       ntl::red_black_tree_node_base::rebalance
-                ((red_black_tree_node_base *)uVar1,
+                ((red_black_tree_node_base *)p_node,
                  (red_black_tree_node_base **)&animTreeIndexMap.field_0x38);
       animTreeIndexMap._80_8_ = animTreeIndexMap._80_8_ + 1;
     }
@@ -616,31 +616,31 @@ void __cdecl LUI_CoD_ClientModels_FindAnimTrees(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCallIsClientModelInitialized(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCallIsClientModelInitialized(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ClientModel.IsInitialized()");
+    luaL_error(luaVM,"USAGE: ClientModel.IsInitialized()");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 0) {
     bVar1 = CG_ClientModel_IsClientInitialized(LOCAL_CLIENT_0);
-    lua_pushboolean(param_1,(uint)bVar1);
+    lua_pushboolean(luaVM,(uint)bVar1);
   }
   uVar3 = (uint)(iVar2 == 0);
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if ((int)uVar3 <= iVar2) {
     return uVar3;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -650,42 +650,42 @@ int __cdecl LUI_CoD_LuaCallIsClientModelInitialized(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCallSetClientModelModifiable(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCallSetClientModelModifiable(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   float fVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_type(param_1,2);
+      iVar2 = lua_type(luaVM,2);
       if (iVar2 == 1) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isnumber(param_1,1);
+          iVar2 = lua_isnumber(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_type(param_1,2);
+            iVar2 = lua_type(luaVM,2);
             if (iVar2 == 1) {
               bVar1 = CG_ClientModel_IsClientInitialized(LOCAL_CLIENT_0);
               if (bVar1) {
                 bVar1 = Com_FrontEnd_IsInFrontEnd();
                 if (bVar1) {
-                  fVar3 = lui_tonumber32(param_1,1);
-                  iVar2 = lua_toboolean(param_1,2);
+                  fVar3 = lui_tonumber32(luaVM,1);
+                  iVar2 = lua_toboolean(luaVM,2);
                   CG_ClientModel_SetModifiable(LOCAL_CLIENT_0,(uint)(longlong)fVar3,iVar2 != 0);
                 }
               }
             }
           }
         }
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -694,7 +694,7 @@ int __cdecl LUI_CoD_LuaCallSetClientModelModifiable(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: ClientModel.SetModifiable( clientModelIndex, modifiable )");
+  luaL_error(luaVM,"USAGE: ClientModel.SetModifiable( clientModelIndex, modifiable )");
 }
 
 
@@ -702,39 +702,39 @@ int __cdecl LUI_CoD_LuaCallSetClientModelModifiable(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetClientModelIndex(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetClientModelIndex(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  scr_string_t sVar3;
-  char *pcVar4;
-  int iVar5;
+  scr_string_t name;
+  char *str;
+  int iVar3;
   uint local_res10 [6];
   
-  iVar2 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar2 != 1) {
 LAB_140b3be09:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ClientModel.GetIndex( clientModelName )");
+    luaL_error(luaVM,"USAGE: ClientModel.GetIndex( clientModelName )");
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) goto LAB_140b3be09;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isstring(param_1,1);
+    iVar2 = lua_isstring(luaVM,1);
     if (iVar2 != 0) {
       bVar1 = CG_ClientModel_IsClientInitialized(LOCAL_CLIENT_0);
       if (bVar1) {
         bVar1 = Com_FrontEnd_IsInFrontEnd();
         if (bVar1) {
-          pcVar4 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-          sVar3 = SL_FindString(pcVar4);
-          if (sVar3 != 0) {
-            bVar1 = CG_ClientModel_GetIndex(LOCAL_CLIENT_0,sVar3,local_res10);
+          str = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+          name = SL_FindString(str);
+          if (name != 0) {
+            bVar1 = CG_ClientModel_GetIndex(LOCAL_CLIENT_0,name,local_res10);
             if (bVar1) {
-              lua_pushinteger(param_1,(ulonglong)local_res10[0]);
+              lua_pushinteger(luaVM,(ulonglong)local_res10[0]);
               goto LAB_140b3be81;
             }
           }
@@ -742,17 +742,17 @@ LAB_140b3be09:
       }
     }
   }
-  iVar5 = 0;
+  iVar3 = 0;
 LAB_140b3be81:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar3;
 }
 
 
@@ -760,43 +760,43 @@ LAB_140b3be81:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetClientModel(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetClientModel(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  float fVar4;
+  char *modelName;
+  float fVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isnumber(param_1,1);
+          iVar2 = lua_isnumber(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isstring(param_1,2);
+            iVar2 = lua_isstring(luaVM,2);
             if (iVar2 != 0) {
               bVar1 = CG_ClientModel_IsClientInitialized(LOCAL_CLIENT_0);
               if (bVar1) {
                 bVar1 = Com_FrontEnd_IsInFrontEnd();
                 if (bVar1) {
-                  fVar4 = lui_tonumber32(param_1,1);
-                  pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-                  CL_UI_ClientModel_SetClientModel((uint)(longlong)fVar4,pcVar3);
+                  fVar3 = lui_tonumber32(luaVM,1);
+                  modelName = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+                  CL_UI_ClientModel_SetClientModel((uint)(longlong)fVar3,modelName);
                 }
               }
             }
           }
         }
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -805,7 +805,7 @@ int __cdecl LUI_CoD_LuaCall_SetClientModel(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: ClientModel.SetModel( clientModelIndex, modelName )");
+  luaL_error(luaVM,"USAGE: ClientModel.SetModel( clientModelIndex, modelName )");
 }
 
 
@@ -813,7 +813,7 @@ int __cdecl LUI_CoD_LuaCall_SetClientModel(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetClientModelPatchOrigin(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetClientModelPatchOrigin(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -822,29 +822,29 @@ int __cdecl LUI_CoD_LuaCall_SetClientModelPatchOrigin(lua_State *param_1)
   float fVar4;
   float fVar5;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_isnumber(param_1,3);
+        iVar2 = lua_isnumber(luaVM,3);
         if (iVar2 != 0) {
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 == 3) {
-            iVar2 = lua_isnumber(param_1,1);
+            iVar2 = lua_isnumber(luaVM,1);
             if (iVar2 != 0) {
-              iVar2 = lua_isnumber(param_1,2);
+              iVar2 = lua_isnumber(luaVM,2);
               if (iVar2 != 0) {
-                iVar2 = lua_isnumber(param_1,3);
+                iVar2 = lua_isnumber(luaVM,3);
                 if (iVar2 != 0) {
                   bVar1 = CG_ClientModel_IsClientInitialized(LOCAL_CLIENT_0);
                   if (bVar1) {
                     bVar1 = Com_FrontEnd_IsInFrontEnd();
                     if (bVar1) {
-                      fVar3 = lui_tonumber32(param_1,1);
-                      fVar4 = lui_tonumber32(param_1,2);
-                      fVar5 = lui_tonumber32(param_1,3);
+                      fVar3 = lui_tonumber32(luaVM,1);
+                      fVar4 = lui_tonumber32(luaVM,2);
+                      fVar5 = lui_tonumber32(luaVM,3);
                       if (1 < (uint)(longlong)fVar5) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_clientmodel.cpp"
@@ -859,11 +859,11 @@ int __cdecl LUI_CoD_LuaCall_SetClientModelPatchOrigin(lua_State *param_1)
               }
             }
           }
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -873,7 +873,7 @@ int __cdecl LUI_CoD_LuaCall_SetClientModelPatchOrigin(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: ClientModel.SetModelPatchOrigin( attachToClientModelIndex, clientModelIndex, 0 )"
             );
 }
@@ -881,18 +881,18 @@ int __cdecl LUI_CoD_LuaCall_SetClientModelPatchOrigin(lua_State *param_1)
 
 // 140B3C220  LUI_CoD_LuaCall_SetClientModelAnimation  (lui/lui_cod_clientmodel.cpp:344)
 
-int __cdecl LUI_CoD_LuaCall_SetClientModelAnimation(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetClientModelAnimation(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_SetClientModelAnimation_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_SetClientModelAnimation_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -908,7 +908,7 @@ int __cdecl LUI_CoD_LuaCall_SetClientModelAnimation(lua_State *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetClientModelAnimation_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetClientModelAnimation_impl(lua_State *luaVM)
 
 {
   int iVar1;
@@ -916,111 +916,110 @@ int __cdecl LUI_CoD_LuaCall_SetClientModelAnimation_impl(lua_State *param_1)
   int iVar3;
   uint uVar4;
   uint uVar5;
-  scr_string_t sVar6;
-  uchar *puVar7;
-  uchar *puVar8;
-  longlong lVar9;
-  XAnimParts *pXVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  ulonglong uVar13;
-  longlong lVar14;
-  longlong lVar15;
-  float fVar16;
+  scr_string_t animationTreeSCR;
+  uchar *buffer;
+  uchar *buffer_00;
+  longlong lVar6;
+  XAnimParts *animParts;
+  ulonglong uVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  longlong lVar10;
+  longlong lVar11;
+  float fVar12;
   
-  iVar3 = lua_gettop(param_1);
-  if ((((iVar3 != 3) || (iVar3 = lua_isnumber(param_1,1), iVar3 == 0)) ||
-      (iVar3 = lua_isstring(param_1,2), iVar3 == 0)) ||
-     (iVar3 = lua_isstring(param_1,3), iVar3 == 0)) {
+  iVar3 = lua_gettop(luaVM);
+  if ((((iVar3 != 3) || (iVar3 = lua_isnumber(luaVM,1), iVar3 == 0)) ||
+      (iVar3 = lua_isstring(luaVM,2), iVar3 == 0)) || (iVar3 = lua_isstring(luaVM,3), iVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ClientModel.SetAnimation( clientModelIndex, animTree, animation )");
+    luaL_error(luaVM,"USAGE: ClientModel.SetAnimation( clientModelIndex, animTree, animation )");
   }
-  iVar3 = lua_gettop(param_1);
-  if ((((iVar3 == 3) && (iVar3 = lua_isnumber(param_1,1), iVar3 != 0)) &&
-      ((iVar3 = lua_isstring(param_1,2), iVar3 != 0 &&
-       ((iVar3 = lua_isstring(param_1,3), iVar3 != 0 &&
+  iVar3 = lua_gettop(luaVM);
+  if ((((iVar3 == 3) && (iVar3 = lua_isnumber(luaVM,1), iVar3 != 0)) &&
+      ((iVar3 = lua_isstring(luaVM,2), iVar3 != 0 &&
+       ((iVar3 = lua_isstring(luaVM,3), iVar3 != 0 &&
         (bVar2 = CG_ClientModel_IsClientInitialized(LOCAL_CLIENT_0), bVar2)))))) &&
      (bVar2 = Com_FrontEnd_IsInFrontEnd(), bVar2)) {
-    fVar16 = lui_tonumber32(param_1,1);
-    puVar7 = (uchar *)lua_tolstring(param_1,2,(ulong64 *)0x0);
-    puVar8 = (uchar *)lua_tolstring(param_1,3,(ulong64 *)0x0);
-    uVar13 = 0xffffffffffffffff;
-    uVar11 = 0xffffffffffffffff;
+    fVar12 = lui_tonumber32(luaVM,1);
+    buffer = (uchar *)lua_tolstring(luaVM,2,(ulong64 *)0x0);
+    buffer_00 = (uchar *)lua_tolstring(luaVM,3,(ulong64 *)0x0);
+    uVar9 = 0xffffffffffffffff;
+    uVar7 = 0xffffffffffffffff;
     do {
-      uVar11 = uVar11 + 1;
-    } while (puVar7[uVar11] != '\0');
-    uVar4 = Com_FastCRC32(puVar7,uVar11 & 0xffffffff,0x44d83);
+      uVar7 = uVar7 + 1;
+    } while (buffer[uVar7] != '\0');
+    uVar4 = Com_FastCRC32(buffer,uVar7 & 0xffffffff,0x44d83);
     do {
-      uVar13 = uVar13 + 1;
-    } while (puVar8[uVar13] != '\0');
-    uVar5 = Com_FastCRC32(puVar8,uVar13 & 0xffffffff,0x44d83);
-    lVar15 = 0x149eaf3a8;
-    lVar9 = animTreeIndexMap._56_8_;
-    lVar12 = lVar15;
+      uVar9 = uVar9 + 1;
+    } while (buffer_00[uVar9] != '\0');
+    uVar5 = Com_FastCRC32(buffer_00,uVar9 & 0xffffffff,0x44d83);
+    lVar11 = 0x149eaf3a8;
+    lVar6 = animTreeIndexMap._56_8_;
+    lVar8 = lVar11;
     if (animTreeIndexMap._56_8_ != 0) {
       do {
-        if (*(uint *)(lVar9 + 0x20) < uVar4) {
-          lVar12 = *(longlong *)(lVar9 + 0x18);
+        if (*(uint *)(lVar6 + 0x20) < uVar4) {
+          lVar8 = *(longlong *)(lVar6 + 0x18);
         }
         else {
-          lVar12 = *(longlong *)(lVar9 + 0x10);
-          lVar15 = lVar9;
+          lVar8 = *(longlong *)(lVar6 + 0x10);
+          lVar11 = lVar6;
         }
-        lVar9 = lVar12;
-      } while (lVar12 != 0);
-      lVar12 = lVar15;
-      if ((lVar15 != 0x149eaf3a8) && (lVar12 = 0x149eaf3a8, *(uint *)(lVar15 + 0x20) <= uVar4)) {
-        lVar12 = lVar15;
+        lVar6 = lVar8;
+      } while (lVar8 != 0);
+      lVar8 = lVar11;
+      if ((lVar11 != 0x149eaf3a8) && (lVar8 = 0x149eaf3a8, *(uint *)(lVar11 + 0x20) <= uVar4)) {
+        lVar8 = lVar11;
       }
     }
-    lVar14 = 0x149eaf348;
-    lVar9 = animIndexMap._376_8_;
-    lVar15 = lVar14;
+    lVar10 = 0x149eaf348;
+    lVar6 = animIndexMap._376_8_;
+    lVar11 = lVar10;
     if (animIndexMap._376_8_ != 0) {
       do {
-        if (*(uint *)(lVar9 + 0x20) < uVar5) {
-          lVar15 = *(longlong *)(lVar9 + 0x18);
+        if (*(uint *)(lVar6 + 0x20) < uVar5) {
+          lVar11 = *(longlong *)(lVar6 + 0x18);
         }
         else {
-          lVar15 = *(longlong *)(lVar9 + 0x10);
-          lVar14 = lVar9;
+          lVar11 = *(longlong *)(lVar6 + 0x10);
+          lVar10 = lVar6;
         }
-        lVar9 = lVar15;
-      } while (lVar15 != 0);
-      lVar15 = lVar14;
-      if ((lVar14 != 0x149eaf348) && (lVar15 = 0x149eaf348, *(uint *)(lVar14 + 0x20) <= uVar5)) {
-        lVar15 = lVar14;
+        lVar6 = lVar11;
+      } while (lVar11 != 0);
+      lVar11 = lVar10;
+      if ((lVar10 != 0x149eaf348) && (lVar11 = 0x149eaf348, *(uint *)(lVar10 + 0x20) <= uVar5)) {
+        lVar11 = lVar10;
       }
     }
-    if (lVar12 == 0) {
+    if (lVar8 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    iVar3 = *(int *)(lVar12 + 0x24);
-    if (lVar15 == 0) {
+    iVar3 = *(int *)(lVar8 + 0x24);
+    if (lVar11 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    iVar1 = *(int *)(lVar15 + 0x24);
-    sVar6 = SL_FindString((char *)puVar7);
-    if (sVar6 != 0) {
+    iVar1 = *(int *)(lVar11 + 0x24);
+    animationTreeSCR = SL_FindString((char *)buffer);
+    if (animationTreeSCR != 0) {
       if (animTreeIndices[iVar3].anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_clientmodel.cpp",
                            0x17c,ASSERT_TYPE_ASSERT,"(scrAnimTree->anims)","%s");
       }
-      pXVar10 = XAnimGetParts(animTreeIndices[iVar3].anims,
-                              (uint)animIndices[iVar1].field0_0x0._s_0.index);
-      if (pXVar10 == (XAnimParts *)0x0) {
+      animParts = XAnimGetParts(animTreeIndices[iVar3].anims,
+                                (uint)animIndices[iVar1].field0_0x0._s_0.index);
+      if (animParts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_clientmodel.cpp",
                            0x17f,ASSERT_TYPE_ASSERT,"(animParts)","%s");
       }
       CL_UI_ClientModel_SetClientModelAnimation
-                ((uint)(longlong)fVar16,sVar6,pXVar10,(scr_anim_t)animIndices[iVar1].field0_0x0,
-                 animTreeIndices[iVar3].anims);
+                ((uint)(longlong)fVar12,animationTreeSCR,animParts,
+                 (scr_anim_t)animIndices[iVar1].field0_0x0,animTreeIndices[iVar3].anims);
     }
     return 0;
   }
@@ -1030,18 +1029,18 @@ int __cdecl LUI_CoD_LuaCall_SetClientModelAnimation_impl(lua_State *param_1)
 
 // 140B3C280  LUI_CoD_LuaCall_SetRequiredModifiables  (lui/lui_cod_clientmodel.cpp:402)
 
-int __cdecl LUI_CoD_LuaCall_SetRequiredModifiables(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetRequiredModifiables(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_SetRequiredModifiables_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_SetRequiredModifiables_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1057,7 +1056,7 @@ int __cdecl LUI_CoD_LuaCall_SetRequiredModifiables(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetRequiredModifiables_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetRequiredModifiables_impl(lua_State *luaVM)
 
 {
   fixed_vector<unsigned_int,128,0> *pfVar1;
@@ -1065,22 +1064,22 @@ int __cdecl LUI_CoD_LuaCall_SetRequiredModifiables_impl(lua_State *param_1)
   int iVar3;
   fixed_vector<unsigned_int,128,0> *pfVar4;
   longlong lVar5;
-  uint uVar6;
-  uint *puVar7;
-  float fVar8;
+  uint numClientModelIndices;
+  uint *puVar6;
+  float fVar7;
   undefined1 auStackY_288 [32];
   undefined1 local_248 [16];
   uint local_238 [128];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
-  iVar3 = lua_gettop(param_1);
-  if ((iVar3 != 1) || (iVar3 = lua_type(param_1,1), iVar3 != 5)) {
+  iVar3 = lua_gettop(luaVM);
+  if ((iVar3 != 1) || (iVar3 = lua_type(luaVM,1), iVar3 != 5)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: ClientModel.SetRequiredModifiables( clientModelIndexTable )");
+    luaL_error(luaVM,"USAGE: ClientModel.SetRequiredModifiables( clientModelIndexTable )");
   }
-  iVar3 = lua_gettop(param_1);
-  if ((iVar3 == 1) && (iVar3 = lua_type(param_1,1), iVar3 == 5)) {
+  iVar3 = lua_gettop(luaVM);
+  if ((iVar3 == 1) && (iVar3 = lua_type(luaVM,1), iVar3 == 5)) {
     bVar2 = CG_ClientModel_IsClientInitialized(LOCAL_CLIENT_0);
     if (!bVar2) {
       for (; s_requiredModifiables._512_8_ != 0;
@@ -1093,19 +1092,19 @@ int __cdecl LUI_CoD_LuaCall_SetRequiredModifiables_impl(lua_State *param_1)
         }
       }
     }
-    uVar6 = 0;
-    lua_pushnil(param_1);
-    iVar3 = lua_next(param_1,1);
+    numClientModelIndices = 0;
+    lua_pushnil(luaVM);
+    iVar3 = lua_next(luaVM,1);
     if (iVar3 != 0) {
-      puVar7 = local_238;
+      puVar6 = local_238;
       do {
-        iVar3 = lua_isnumber(param_1,-1);
+        iVar3 = lua_isnumber(luaVM,-1);
         if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_clientmodel.cpp",
                              0x1a7,ASSERT_TYPE_ASSERT,"(lua_isnumber( luaVM, -1 ))","%s");
         }
-        if (0x7f < uVar6) {
+        if (0x7f < numClientModelIndices) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_clientmodel.cpp",
                              0x1a8,ASSERT_TYPE_ASSERT,
@@ -1114,9 +1113,9 @@ int __cdecl LUI_CoD_LuaCall_SetRequiredModifiables_impl(lua_State *param_1)
                              "clientModelCount doesn\'t index ARRAY_COUNT( clientModelIndices )\n\t%i not in [0, %i)"
                             );
         }
-        fVar8 = lui_tonumber32(param_1,-1);
+        fVar7 = lui_tonumber32(luaVM,-1);
         if (bVar2) {
-          *puVar7 = (uint)(longlong)fVar8;
+          *puVar6 = (uint)(longlong)fVar7;
         }
         else {
           if (s_requiredModifiables._512_8_ == 0x80) {
@@ -1170,16 +1169,16 @@ int __cdecl LUI_CoD_LuaCall_SetRequiredModifiables_impl(lua_State *param_1)
             }
           }
           s_requiredModifiables._512_8_ = s_requiredModifiables._512_8_ + 1;
-          s_requiredModifiables._0_4_ = (uint)(longlong)fVar8;
+          s_requiredModifiables._0_4_ = (uint)(longlong)fVar7;
         }
-        uVar6 = uVar6 + 1;
-        puVar7 = puVar7 + 1;
-        lua_settop(param_1,-2);
-        iVar3 = lua_next(param_1,1);
+        numClientModelIndices = numClientModelIndices + 1;
+        puVar6 = puVar6 + 1;
+        lua_settop(luaVM,-2);
+        iVar3 = lua_next(luaVM,1);
       } while (iVar3 != 0);
     }
     if (bVar2) {
-      CG_ClientModel_SetRequiredModifiables(LOCAL_CLIENT_0,local_238,uVar6);
+      CG_ClientModel_SetRequiredModifiables(LOCAL_CLIENT_0,local_238,numClientModelIndices);
     }
   }
   return 0;
@@ -1193,21 +1192,21 @@ red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,1,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
 ::insert_node(red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,1,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
-              *this,red_black_tree_node_base *param_1,pair<unsigned_int,int> *param_2,bool param_3,
-             bool param_4)
+              *this,red_black_tree_node_base *p_insert,pair<unsigned_int,int> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  pair<unsigned_int,int> pVar2;
+  pair<unsigned_int,int> p_node;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
   undefined7 in_register_00000089;
-  uint *puVar5;
+  uint *puVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  puVar5 = (uint *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<unsigned_int,int> *)0x0) {
+  puVar4 = (uint *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<unsigned_int,int> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1225,40 +1224,41 @@ red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocato
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pVar2 = (pair<unsigned_int,int>)*plVar1;
-  *plVar1 = *(longlong *)pVar2;
-  uVar3 = puVar5[0];
-  uVar4 = puVar5[1];
-  *(ulonglong *)pVar2 = (ulonglong)uStack_44 << 0x20;
-  *(pair<unsigned_int,int> **)((longlong)pVar2 + 8) = param_2;
-  *(red_black_tree_node_base **)((longlong)pVar2 + 0x10) = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)((longlong)pVar2 + 0x18) = (red_black_tree_node_base *)0x0;
-  ((red_black_tree_node_base *)((longlong)pVar2 + 0x20))->m_color = uVar3;
-  *(uint *)&((red_black_tree_node_base *)((longlong)pVar2 + 0x20))->field_0x4 = uVar4;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pVar2;
+  p_node = (pair<unsigned_int,int>)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar2 = puVar4[0];
+  uVar3 = puVar4[1];
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  *(pair<unsigned_int,int> **)((longlong)p_node + 8) = r_element;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x10) = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x18) = (red_black_tree_node_base *)0x0;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->m_color = uVar2;
+  *(uint *)&((red_black_tree_node_base *)((longlong)p_node + 0x20))->field_0x4 = uVar3;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*puVar5 < param_2[4].first)))) {
-      param_2[2] = pVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*puVar4 < r_element[4].first))))
+    {
+      r_element[2] = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_140b3dd2c;
     }
-    param_2[3] = pVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_140b3dd2c;
+    r_element[3] = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_140b3dd2c;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_140b3dd2c:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  param_1->m_color = pVar2.first;
-  *(int *)&param_1->field_0x4 = pVar2.second;
+  p_insert->m_color = p_node.first;
+  *(int *)&p_insert->field_0x4 = p_node.second;
   return (red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,ntl::pair<unsigned_int,int>_*,ntl::pair<unsigned_int,int>_&>
-          )(red_black_tree_node<ntl::pair<unsigned_int,int>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<unsigned_int,int>_> *)p_insert;
 }
 
 
@@ -1269,21 +1269,21 @@ red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,9,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
 ::insert_node(red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,9,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
-              *this,red_black_tree_node_base *param_1,pair<unsigned_int,int> *param_2,bool param_3,
-             bool param_4)
+              *this,red_black_tree_node_base *p_insert,pair<unsigned_int,int> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  pair<unsigned_int,int> pVar2;
+  pair<unsigned_int,int> p_node;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
   undefined7 in_register_00000089;
-  uint *puVar5;
+  uint *puVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  puVar5 = (uint *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<unsigned_int,int> *)0x0) {
+  puVar4 = (uint *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<unsigned_int,int> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1301,40 +1301,41 @@ red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocato
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pVar2 = (pair<unsigned_int,int>)*plVar1;
-  *plVar1 = *(longlong *)pVar2;
-  uVar3 = puVar5[0];
-  uVar4 = puVar5[1];
-  *(ulonglong *)pVar2 = (ulonglong)uStack_44 << 0x20;
-  *(pair<unsigned_int,int> **)((longlong)pVar2 + 8) = param_2;
-  *(red_black_tree_node_base **)((longlong)pVar2 + 0x10) = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)((longlong)pVar2 + 0x18) = (red_black_tree_node_base *)0x0;
-  ((red_black_tree_node_base *)((longlong)pVar2 + 0x20))->m_color = uVar3;
-  *(uint *)&((red_black_tree_node_base *)((longlong)pVar2 + 0x20))->field_0x4 = uVar4;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pVar2;
+  p_node = (pair<unsigned_int,int>)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar2 = puVar4[0];
+  uVar3 = puVar4[1];
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  *(pair<unsigned_int,int> **)((longlong)p_node + 8) = r_element;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x10) = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)((longlong)p_node + 0x18) = (red_black_tree_node_base *)0x0;
+  ((red_black_tree_node_base *)((longlong)p_node + 0x20))->m_color = uVar2;
+  *(uint *)&((red_black_tree_node_base *)((longlong)p_node + 0x20))->field_0x4 = uVar3;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*puVar5 < param_2[4].first)))) {
-      param_2[2] = pVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*puVar4 < r_element[4].first))))
+    {
+      r_element[2] = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_140b3df73;
     }
-    param_2[3] = pVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_140b3df73;
+    r_element[3] = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_140b3df73;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_140b3df73:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  param_1->m_color = pVar2.first;
-  *(int *)&param_1->field_0x4 = pVar2.second;
+  p_insert->m_color = p_node.first;
+  *(int *)&p_insert->field_0x4 = p_node.second;
   return (red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,ntl::pair<unsigned_int,int>_*,ntl::pair<unsigned_int,int>_&>
-          )(red_black_tree_node<ntl::pair<unsigned_int,int>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<unsigned_int,int>_> *)p_insert;
 }
 
 
@@ -1344,17 +1345,17 @@ void __thiscall
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,1,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
 ::erase_tree(red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,1,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
-             *this,red_black_tree_node<ntl::pair<unsigned_int,int>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<unsigned_int,int>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<unsigned_int,int>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<unsigned_int,int>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<unsigned_int,int>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<unsigned_int,int>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<unsigned_int,int>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<unsigned_int,int>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<unsigned_int,int>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -1366,17 +1367,17 @@ void __thiscall
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,9,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
 ::erase_tree(red_black_tree<unsigned_int,ntl::pair<unsigned_int,int>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,int>_>,9,8>,ntl::return_pair_first<unsigned_int,int>,ntl::less<unsigned_int,unsigned_int>_>
-             *this,red_black_tree_node<ntl::pair<unsigned_int,int>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<unsigned_int,int>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<unsigned_int,int>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<unsigned_int,int>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<unsigned_int,int>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<unsigned_int,int>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<unsigned_int,int>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<unsigned_int,int>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<unsigned_int,int>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }

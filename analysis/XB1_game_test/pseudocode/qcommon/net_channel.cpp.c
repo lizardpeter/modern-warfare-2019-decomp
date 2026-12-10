@@ -43,7 +43,7 @@ void __thiscall NetChannel::Reset(NetChannel *this)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-NetChannel::Open(NetChannel *this,NetEndpoint *param_1,netsrc_t param_2,netsrc_t param_3)
+NetChannel::Open(NetChannel *this,NetEndpoint *endpoint,netsrc_t localId,netsrc_t remoteId)
 
 {
   undefined4 uVar1;
@@ -61,16 +61,16 @@ NetChannel::Open(NetChannel *this,NetEndpoint *param_1,netsrc_t param_2,netsrc_t
                        ASSERT_TYPE_ASSERT,"(m_referenceCount == 0)",
                        "%s\n\tExpected reference count to be zero (was %d) when opening");
   }
-  NetEndpoint::GetString(param_1);
+  NetEndpoint::GetString(endpoint);
   Com_Printf(0x19,"[NET] Opening channel for endpoint %s:%d:%d\n");
   this->m_state = STATE_OPEN;
-  uVar1 = (undefined4)CONCAT71(in_register_00000081,param_2);
+  uVar1 = (undefined4)CONCAT71(in_register_00000081,localId);
   this->m_localId = (char)uVar1;
   this->field_0x11 = (char)((uint)uVar1 >> 8);
   this->_padding_ = (short)((uint)uVar1 >> 0x10);
-  *(int *)&this->m_remoteId = (int)CONCAT71(in_register_00000089,param_3);
-  this->m_endpoint = param_1;
-  NetEndpoint::AddReference(param_1);
+  *(int *)&this->m_remoteId = (int)CONCAT71(in_register_00000089,remoteId);
+  this->m_endpoint = endpoint;
+  NetEndpoint::AddReference(endpoint);
   return;
 }
 

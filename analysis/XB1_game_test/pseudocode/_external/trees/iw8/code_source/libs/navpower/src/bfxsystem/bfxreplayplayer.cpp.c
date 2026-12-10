@@ -64,8 +64,9 @@ void __cdecl bfx::_dynamic_initializer_for__g_enableExtractNavgraphFromReplayRes
 
 bool __cdecl
 bfx::ReadReplayHeader
-          (_iobuf *param_1,SystemParams *param_2,bool *param_3,uint *param_4,PointerSize *param_5,
-          bool *param_6,uint *param_7,uint *param_8)
+          (_iobuf *file,SystemParams *systemParams,bool *isBinary,uint *buildNumber,
+          PointerSize *replayPointerSize,bool *omitMoverLogging,uint *batchChunkSize,
+          uint *usingConcurrentMultithreading)
 
 {
   int iVar1;
@@ -78,26 +79,26 @@ bfx::ReadReplayHeader
   int local_c34;
   char local_c08 [3072];
   
-  iVar1 = fscanf(param_1,
+  iVar1 = fscanf(file,
                  "<bfx_replay version=\"%u\" NavPower_version=\"%u.%u.%u\" build_number=\"%u\" binary=\"%u\" beta=\"%u\">\n"
                 );
   if (iVar1 == 7) {
-    *param_3 = local_c44 != 0;
-    iVar1 = fscanf(param_1,"<system_params scaleDist=%f upAxis=%d>\n");
+    *isBinary = local_c44 != 0;
+    iVar1 = fscanf(file,"<system_params scaleDist=%f upAxis=%d>\n");
     if (iVar1 == 2) {
-      param_2->m_upAxis = local_c3c;
-      param_2->m_scaleDist = local_c40;
-      iVar1 = fscanf(param_1,"<allocator_type=%s >\n");
+      systemParams->m_upAxis = local_c3c;
+      systemParams->m_scaleDist = local_c40;
+      iVar1 = fscanf(file,"<allocator_type=%s >\n");
       if (((iVar1 == 1) &&
-          (iVar1 = fscanf(param_1,"<memory_performance system=%u dlmalloc=%u>\n"), iVar1 == 2)) &&
-         (iVar1 = fscanf(param_1,"<platform name=%s type=%d pointer_size=%d>\n"), iVar1 == 3)) {
-        *param_5 = BFX_32_BIT_POINTERS;
-        iVar1 = fscanf(param_1,"<x87_floating_point_precision precision=%x>\n");
-        if ((iVar1 == 1) && (iVar1 = fscanf(param_1,"<omitMoverLogging=%d>\n"), iVar1 == 1)) {
-          *param_6 = local_c34 != 0;
-          iVar1 = fscanf(param_1,"<batchChunkSize=%u>\n");
+          (iVar1 = fscanf(file,"<memory_performance system=%u dlmalloc=%u>\n"), iVar1 == 2)) &&
+         (iVar1 = fscanf(file,"<platform name=%s type=%d pointer_size=%d>\n"), iVar1 == 3)) {
+        *replayPointerSize = BFX_32_BIT_POINTERS;
+        iVar1 = fscanf(file,"<x87_floating_point_precision precision=%x>\n");
+        if ((iVar1 == 1) && (iVar1 = fscanf(file,"<omitMoverLogging=%d>\n"), iVar1 == 1)) {
+          *omitMoverLogging = local_c34 != 0;
+          iVar1 = fscanf(file,"<batchChunkSize=%u>\n");
           if (iVar1 == 1) {
-            fgets(local_c08,0x400,(FILE *)param_1);
+            fgets(local_c08,0x400,(FILE *)file);
             pcVar2 = strchr(local_c08,0x22);
             if (pcVar2 != (char *)0x0) {
               pcVar3 = strchr(pcVar2 + 1,0x22);
@@ -112,7 +113,7 @@ bfx::ReadReplayHeader
                 Print("Custom Build Description = %s\n");
               }
             }
-            iVar1 = fscanf(param_1,"<usingConcurrentMultithreading=%u>\n");
+            iVar1 = fscanf(file,"<usingConcurrentMultithreading=%u>\n");
             if (iVar1 == 1) {
               return true;
             }
@@ -164,7 +165,7 @@ SystemInstance * __thiscall bfx::TextReplayLogIn::GetSystemInstance(TextReplayLo
 
 // 142A06740  ReadLabel  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:225)
 
-bool __thiscall bfx::TextReplayLogIn::ReadLabel(TextReplayLogIn *this,char *param_1)
+bool __thiscall bfx::TextReplayLogIn::ReadLabel(TextReplayLogIn *this,char *label)
 
 {
   int iVar1;
@@ -200,16 +201,16 @@ bool __thiscall bfx::TextReplayLogIn::ReadLabel(TextReplayLogIn *this,char *para
 
 // 142A05F40  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:268)
 
-bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,char *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,char *val)
 
 {
   int iVar1;
   char local_res8;
   
-  ReadLabel(this,param_1);
+  ReadLabel(this,name);
   iVar1 = fscanf(this->m_pFile,"%d");
   if (iVar1 == 1) {
-    *param_2 = local_res8;
+    *val = local_res8;
     return true;
   }
   return false;
@@ -218,16 +219,16 @@ bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *par
 
 // 142A05ED0  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:281)
 
-bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,schar *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,schar *val)
 
 {
   int iVar1;
   schar local_res8;
   
-  ReadLabel(this,param_1);
+  ReadLabel(this,name);
   iVar1 = fscanf(this->m_pFile,"%d");
   if (iVar1 == 1) {
-    *param_2 = local_res8;
+    *val = local_res8;
     return true;
   }
   return false;
@@ -236,16 +237,16 @@ bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *par
 
 // 142A06040  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:294)
 
-bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,short *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,short *val)
 
 {
   int iVar1;
   short local_res8;
   
-  ReadLabel(this,param_1);
+  ReadLabel(this,name);
   iVar1 = fscanf(this->m_pFile,"%d");
   if (iVar1 == 1) {
-    *param_2 = local_res8;
+    *val = local_res8;
     return true;
   }
   return false;
@@ -254,12 +255,12 @@ bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *par
 
 // 142A06140  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:307)
 
-bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,int *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,int *val)
 
 {
   int iVar1;
   
-  ReadLabel(this,param_1);
+  ReadLabel(this,name);
   iVar1 = fscanf(this->m_pFile,"%d");
   return iVar1 == 1;
 }
@@ -268,22 +269,21 @@ bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *par
 // 142A05FB0  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:313)
 
 bool __thiscall
-bfx::TextReplayLogIn::ReadAttrib
-          (TextReplayLogIn *this,char *param_1,uchar *param_2,TextFormat param_3)
+bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,uchar *val,TextFormat fmt)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *_Format;
   uchar local_res20;
   
-  ReadLabel(this,param_1);
-  pcVar2 = "%u";
-  if (param_3 == FMT_HEX) {
-    pcVar2 = "0x%x";
+  ReadLabel(this,name);
+  _Format = "%u";
+  if (fmt == FMT_HEX) {
+    _Format = "0x%x";
   }
-  iVar1 = fscanf(this->m_pFile,pcVar2);
+  iVar1 = fscanf(this->m_pFile,_Format);
   if (iVar1 == 1) {
-    *param_2 = local_res20;
+    *val = local_res20;
     return true;
   }
   return false;
@@ -293,22 +293,21 @@ bfx::TextReplayLogIn::ReadAttrib
 // 142A060B0  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:326)
 
 bool __thiscall
-bfx::TextReplayLogIn::ReadAttrib
-          (TextReplayLogIn *this,char *param_1,ushort *param_2,TextFormat param_3)
+bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,ushort *val,TextFormat fmt)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *_Format;
   ushort local_res20;
   
-  ReadLabel(this,param_1);
-  pcVar2 = "%u";
-  if (param_3 == FMT_HEX) {
-    pcVar2 = "0x%x";
+  ReadLabel(this,name);
+  _Format = "%u";
+  if (fmt == FMT_HEX) {
+    _Format = "0x%x";
   }
-  iVar1 = fscanf(this->m_pFile,pcVar2);
+  iVar1 = fscanf(this->m_pFile,_Format);
   if (iVar1 == 1) {
-    *param_2 = local_res20;
+    *val = local_res20;
     return true;
   }
   return false;
@@ -317,16 +316,16 @@ bfx::TextReplayLogIn::ReadAttrib
 
 // 142A06460  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:339)
 
-bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,bool *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,bool *val)
 
 {
   int iVar1;
   int local_res8;
   
-  ReadLabel(this,param_1);
+  ReadLabel(this,name);
   iVar1 = fscanf(this->m_pFile,"%d");
   if (iVar1 != 0) {
-    *param_2 = local_res8 == 1;
+    *val = local_res8 == 1;
     return true;
   }
   return false;
@@ -336,31 +335,30 @@ bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *par
 // 142A06190  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:351)
 
 bool __thiscall
-bfx::TextReplayLogIn::ReadAttrib
-          (TextReplayLogIn *this,char *param_1,uint *param_2,TextFormat param_3)
+bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,uint *val,TextFormat fmt)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *_Format;
   
-  ReadLabel(this,param_1);
-  pcVar2 = "%u";
-  if (param_3 == FMT_HEX) {
-    pcVar2 = "0x%x";
+  ReadLabel(this,name);
+  _Format = "%u";
+  if (fmt == FMT_HEX) {
+    _Format = "0x%x";
   }
-  iVar1 = fscanf(this->m_pFile,pcVar2);
+  iVar1 = fscanf(this->m_pFile,_Format);
   return iVar1 == 1;
 }
 
 
 // 142A06200  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:352)
 
-bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,float *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,float *val)
 
 {
   int iVar1;
   
-  ReadLabel(this,param_1);
+  ReadLabel(this,name);
   iVar1 = fscanf(this->m_pFile,"%f");
   return iVar1 == 1;
 }
@@ -368,13 +366,12 @@ bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *par
 
 // 142A06390  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:353)
 
-bool __thiscall
-bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,Vector3 *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,Vector3 *val)
 
 {
   int iVar1;
   
-  ReadLabel(this,param_1);
+  ReadLabel(this,name);
   iVar1 = fscanf(this->m_pFile,"[ %f, %f, %f ]");
   return iVar1 == 3;
 }
@@ -382,13 +379,12 @@ bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,Vector3 *pa
 
 // 142A06320  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:354)
 
-bool __thiscall
-bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,Quaternion *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,Quaternion *val)
 
 {
   int iVar1;
   
-  ReadLabel(this,param_1);
+  ReadLabel(this,name);
   iVar1 = fscanf(this->m_pFile,"[ %f, %f, %f, %f ]");
   return iVar1 == 4;
 }
@@ -396,13 +392,12 @@ bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,Quaternion 
 
 // 142A06250  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:355)
 
-bool __thiscall
-bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,BoxExtents *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,BoxExtents *val)
 
 {
   int iVar1;
   
-  ReadLabel(this,param_1);
+  ReadLabel(this,name);
   iVar1 = fscanf(this->m_pFile,"[ %f, %f, %f ]");
   return iVar1 == 3;
 }
@@ -410,12 +405,12 @@ bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,BoxExtents 
 
 // 142A062B0  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:356)
 
-bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,Color *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,Color *val)
 
 {
   int iVar1;
   
-  ReadLabel(this,param_1);
+  ReadLabel(this,name);
   iVar1 = fscanf(this->m_pFile,"[ %f, %f, %f, %f ]");
   return iVar1 == 4;
 }
@@ -428,7 +423,7 @@ bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *par
 
 void __thiscall
 bfx::Array<bfx::ReplayPlayer::Registration>::expand_cap
-          (Array<bfx::ReplayPlayer::Registration> *this,int param_1)
+          (Array<bfx::ReplayPlayer::Registration> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -442,7 +437,7 @@ bfx::Array<bfx::ReplayPlayer::Registration>::expand_cap
   int iVar8;
   
   pRVar5 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x28,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x28,
                       (uint)(byte)this->m_flags);
   iVar8 = 0;
   pRVar7 = pRVar5;
@@ -478,7 +473,7 @@ bfx::Array<bfx::ReplayPlayer::Registration>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pRVar5;
   return;
 }
@@ -487,29 +482,28 @@ bfx::Array<bfx::ReplayPlayer::Registration>::expand_cap
 // 142A063F0  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:360)
 
 bool __thiscall
-bfx::TextReplayLogIn::ReadAttrib
-          (TextReplayLogIn *this,char *param_1,ulong64 *param_2,TextFormat param_3)
+bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,ulong64 *val,TextFormat fmt)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *_Format;
   
-  ReadLabel(this,param_1);
-  pcVar2 = "%llu";
-  if (param_3 == FMT_HEX) {
-    pcVar2 = "0x%llx";
+  ReadLabel(this,name);
+  _Format = "%llu";
+  if (fmt == FMT_HEX) {
+    _Format = "0x%llx";
   }
-  iVar1 = fscanf(this->m_pFile,pcVar2);
+  iVar1 = fscanf(this->m_pFile,_Format);
   return iVar1 == 1;
 }
 
 
 // 142A07480  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::FilterEntry>::shrink(Array<bfx::FilterEntry> *this,int param_1)
+void __thiscall bfx::Array<bfx::FilterEntry>::shrink(Array<bfx::FilterEntry> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -518,10 +512,10 @@ void __thiscall bfx::Array<bfx::FilterEntry>::shrink(Array<bfx::FilterEntry> *th
 
 void __thiscall
 bfx::Array<bfx::ReplayPlayer::Registration>::shrink
-          (Array<bfx::ReplayPlayer::Registration> *this,int param_1)
+          (Array<bfx::ReplayPlayer::Registration> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -536,77 +530,76 @@ bfx::Array<bfx::ReplayPlayer::Registration>::shrink
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __thiscall
-bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,String *param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *name,String *val)
 
 {
   char cVar1;
   MemoryManager *pMVar2;
-  String SVar3;
-  int iVar4;
+  String ptr;
+  int iVar3;
   char *_DstBuf;
-  size_t sVar5;
-  char *pcVar6;
-  longlong lVar7;
-  bool bVar9;
+  size_t sVar4;
+  char *pcVar5;
+  longlong lVar6;
+  bool bVar8;
   int local_res8;
   String local_res18 [2];
-  longlong lVar8;
+  longlong lVar7;
   
-  bVar9 = false;
-  if (param_2->m_data != (char *)0x0) {
+  bVar8 = false;
+  if (val->m_data != (char *)0x0) {
     pMVar2 = g_pCurInstance->m_pMemoryManager;
     if (pMVar2->m_debugFlags == 0) {
       (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar2,param_2->m_data);
+      MemoryManager::Free(pMVar2,val->m_data);
     }
   }
-  param_2->m_data = (char *)0x0;
-  ReadLabel(this,param_1);
-  iVar4 = fscanf(this->m_pFile,"[ %d, ");
-  if (iVar4 == 1) {
+  val->m_data = (char *)0x0;
+  ReadLabel(this,name);
+  iVar3 = fscanf(this->m_pFile,"[ %d, ");
+  if (iVar3 == 1) {
     _DstBuf = MemoryManager::MallocWrapper
                         (g_pCurInstance->m_pMemoryManager,(longlong)(local_res8 + 2),MEM_REPLAY);
     fgetc((FILE *)this->m_pFile);
-    sVar5 = fread(_DstBuf,1,(longlong)local_res8,(FILE *)this->m_pFile);
+    sVar4 = fread(_DstBuf,1,(longlong)local_res8,(FILE *)this->m_pFile);
     fgetc((FILE *)this->m_pFile);
     fgetc((FILE *)this->m_pFile);
     fgetc((FILE *)this->m_pFile);
-    bVar9 = false;
-    if (sVar5 == (longlong)local_res8) {
+    bVar8 = false;
+    if (sVar4 == (longlong)local_res8) {
       _DstBuf[local_res8] = '\0';
       if (_DstBuf == (char *)0x0) {
         local_res18[0].m_data = (char *)0x0;
       }
       else {
-        lVar7 = -1;
+        lVar6 = -1;
         do {
-          lVar8 = lVar7;
-          lVar7 = lVar8 + 1;
-        } while (_DstBuf[lVar7] != '\0');
+          lVar7 = lVar6;
+          lVar6 = lVar7 + 1;
+        } while (_DstBuf[lVar6] != '\0');
         local_res18[0].m_data =
-             MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar8 + 2,MEM_STRING);
-        pcVar6 = _DstBuf;
+             MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar7 + 2,MEM_STRING);
+        pcVar5 = _DstBuf;
         do {
-          cVar1 = *pcVar6;
-          pcVar6[(longlong)local_res18[0].m_data - (longlong)_DstBuf] = cVar1;
-          pcVar6 = pcVar6 + 1;
+          cVar1 = *pcVar5;
+          pcVar5[(longlong)local_res18[0].m_data - (longlong)_DstBuf] = cVar1;
+          pcVar5 = pcVar5 + 1;
         } while (cVar1 != '\0');
       }
-      SVar3.m_data = local_res18[0].m_data;
-      String::operator=(param_2,local_res18);
-      if (SVar3.m_data != (char *)0x0) {
+      ptr.m_data = local_res18[0].m_data;
+      String::operator=(val,local_res18);
+      if (ptr.m_data != (char *)0x0) {
         pMVar2 = g_pCurInstance->m_pMemoryManager;
         if (pMVar2->m_debugFlags == 0) {
           (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(pMVar2,SVar3.m_data);
+          MemoryManager::Free(pMVar2,ptr.m_data);
         }
       }
-      bVar9 = true;
+      bVar8 = true;
     }
     pMVar2 = g_pCurInstance->m_pMemoryManager;
     if (pMVar2->m_debugFlags == 0) {
@@ -616,14 +609,13 @@ bfx::TextReplayLogIn::ReadAttrib(TextReplayLogIn *this,char *param_1,String *par
       MemoryManager::Free(pMVar2,_DstBuf);
     }
   }
-  return bVar9;
+  return bVar8;
 }
 
 
 // 142A06590  ReadBinary  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:409)
 
-bool __thiscall
-bfx::TextReplayLogIn::ReadBinary(TextReplayLogIn *this,void *param_1,ulong64 param_2)
+bool __thiscall bfx::TextReplayLogIn::ReadBinary(TextReplayLogIn *this,void *dst,ulong64 size)
 
 {
   char cVar1;
@@ -664,9 +656,9 @@ bfx::TextReplayLogIn::ReadBinary(TextReplayLogIn *this,void *param_1,ulong64 par
       else {
         cVar1 = '\0';
       }
-      *(char *)(uVar5 + (longlong)param_1) = cVar4 * '\x10' + cVar1;
+      *(char *)(uVar5 + (longlong)dst) = cVar4 * '\x10' + cVar1;
       uVar5 = uVar5 + 1;
-      if (param_2 <= uVar5) {
+      if (size <= uVar5) {
         return true;
       }
     } while (iVar2 != -1);
@@ -677,12 +669,12 @@ bfx::TextReplayLogIn::ReadBinary(TextReplayLogIn *this,void *param_1,ulong64 par
 
 // 142A05530  PushElement  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:433)
 
-bool __thiscall bfx::TextReplayLogIn::PushElement(TextReplayLogIn *this,char *param_1)
+bool __thiscall bfx::TextReplayLogIn::PushElement(TextReplayLogIn *this,char *name)
 
 {
   bool bVar1;
   
-  bVar1 = ReadLabel(this,param_1);
+  bVar1 = ReadLabel(this,name);
   if (bVar1) {
     this->m_tabs = this->m_tabs + '\x01';
     return true;
@@ -705,23 +697,23 @@ void __thiscall bfx::TextReplayLogIn::PopElement(TextReplayLogIn *this)
 
 TextReplayLogIn * __thiscall
 bfx::TextReplayLogIn::TextReplayLogIn
-          (TextReplayLogIn *this,SystemInstance *param_1,_iobuf *param_2,SystemParams *param_3,
-          bool param_4)
+          (TextReplayLogIn *this,SystemInstance *pInstance,_iobuf *file,SystemParams *systemParams,
+          bool bDebugSaveNavgraph)
 
 {
   UpAxis UVar1;
   undefined3 uVar2;
   
-  this->m_pInstance = param_1;
+  this->m_pInstance = pInstance;
   this->_padding_ = (longlong)vftable;
-  UVar1 = param_3->m_upAxis;
-  (this->m_systemParams).m_scaleDist = param_3->m_scaleDist;
+  UVar1 = systemParams->m_upAxis;
+  (this->m_systemParams).m_scaleDist = systemParams->m_scaleDist;
   (this->m_systemParams).m_upAxis = UVar1;
-  uVar2 = *(undefined3 *)&param_3->field_0x9;
-  (this->m_systemParams).m_memoryTags = param_3->m_memoryTags;
+  uVar2 = *(undefined3 *)&systemParams->field_0x9;
+  (this->m_systemParams).m_memoryTags = systemParams->m_memoryTags;
   *(undefined3 *)&(this->m_systemParams).field_0x9 = uVar2;
-  this->m_bDebugSaveNavgraph = param_4;
-  this->m_pFile = param_2;
+  this->m_bDebugSaveNavgraph = bDebugSaveNavgraph;
+  this->m_pFile = file;
   this->m_tabs = '\x01';
   this->m_markPos = 0;
   this->m_markTabs = '\0';
@@ -817,7 +809,7 @@ void __thiscall bfx::TextReplayLogIn::~TextReplayLogIn(TextReplayLogIn *this)
 
 EventParseResults __thiscall
 bfx::TextReplayLogIn::OpenLogEvent
-          (TextReplayLogIn *this,ComponentID *param_1,ushort *param_2,uint *param_3,float *param_4)
+          (TextReplayLogIn *this,ComponentID *componentID,ushort *eventID,uint *version,float *time)
 
 {
   int iVar1;
@@ -836,8 +828,8 @@ bfx::TextReplayLogIn::OpenLogEvent
     if (iVar1 == 4) break;
     pcVar2 = fgets(local_118,0x100,(FILE *)this->m_pFile);
   }
-  *param_2 = local_res8;
-  *param_1 = local_128;
+  *eventID = local_res8;
+  *componentID = local_128;
   return EVENT_PARSE_SUCCESS;
 }
 
@@ -892,14 +884,13 @@ void __thiscall bfx::TextReplayLogIn::Rewind(TextReplayLogIn *this)
 
 // 142A05770  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:535)
 
-bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,char *param_2)
+bool __thiscall bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,char *val)
 
 {
   int iVar1;
   
   iVar1 = fgetc((FILE *)this->m_pFile);
-  *param_2 = (char)iVar1;
+  *val = (char)iVar1;
   return true;
 }
 
@@ -907,13 +898,13 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,char *p
 // 142A05740  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:536)
 
 bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,schar *param_2)
+bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,schar *val)
 
 {
   int iVar1;
   
   iVar1 = fgetc((FILE *)this->m_pFile);
-  *param_2 = (schar)iVar1;
+  *val = (schar)iVar1;
   return true;
 }
 
@@ -921,27 +912,26 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,schar *
 // 142A057D0  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:537)
 
 bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,short *param_2)
+bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,short *val)
 
 {
   short local_res8 [16];
   
   fread(local_res8,1,2,(FILE *)this->m_pFile);
-  *param_2 = local_res8[0];
+  *val = local_res8[0];
   return true;
 }
 
 
 // 142A05850  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:538)
 
-bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,int *param_2)
+bool __thiscall bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,int *val)
 
 {
   int local_res8 [8];
   
   fread(local_res8,1,4,(FILE *)this->m_pFile);
-  *param_2 = local_res8[0];
+  *val = local_res8[0];
   return true;
 }
 
@@ -950,13 +940,13 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,int *pa
 
 bool __thiscall
 bfx::BinaryReplayLogIn::ReadAttrib
-          (BinaryReplayLogIn *this,char *param_1,uchar *param_2,TextFormat param_3)
+          (BinaryReplayLogIn *this,char *__formal,uchar *val,TextFormat __formal_2)
 
 {
   int iVar1;
   
   iVar1 = fgetc((FILE *)this->m_pFile);
-  *param_2 = (uchar)iVar1;
+  *val = (uchar)iVar1;
   return true;
 }
 
@@ -965,13 +955,13 @@ bfx::BinaryReplayLogIn::ReadAttrib
 
 bool __thiscall
 bfx::BinaryReplayLogIn::ReadAttrib
-          (BinaryReplayLogIn *this,char *param_1,ushort *param_2,TextFormat param_3)
+          (BinaryReplayLogIn *this,char *__formal,ushort *val,TextFormat __formal_2)
 
 {
   ushort local_res8 [16];
   
   fread(local_res8,1,2,(FILE *)this->m_pFile);
-  *param_2 = local_res8[0];
+  *val = local_res8[0];
   return true;
 }
 
@@ -980,13 +970,13 @@ bfx::BinaryReplayLogIn::ReadAttrib
 
 bool __thiscall
 bfx::BinaryReplayLogIn::ReadAttrib
-          (BinaryReplayLogIn *this,char *param_1,uint *param_2,TextFormat param_3)
+          (BinaryReplayLogIn *this,char *__formal,uint *val,TextFormat __formal_2)
 
 {
   uint local_res8 [8];
   
   fread(local_res8,1,4,(FILE *)this->m_pFile);
-  *param_2 = local_res8[0];
+  *val = local_res8[0];
   return true;
 }
 
@@ -995,27 +985,26 @@ bfx::BinaryReplayLogIn::ReadAttrib
 
 bool __thiscall
 bfx::BinaryReplayLogIn::ReadAttrib
-          (BinaryReplayLogIn *this,char *param_1,ulong64 *param_2,TextFormat param_3)
+          (BinaryReplayLogIn *this,char *__formal,ulong64 *val,TextFormat __formal_2)
 
 {
   ulong64 local_res8 [4];
   
   fread(local_res8,1,8,(FILE *)this->m_pFile);
-  *param_2 = local_res8[0];
+  *val = local_res8[0];
   return true;
 }
 
 
 // 142A05C70  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:543)
 
-bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,bool *param_2)
+bool __thiscall bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,bool *val)
 
 {
   int iVar1;
   
   iVar1 = fgetc((FILE *)this->m_pFile);
-  *param_2 = (char)iVar1 != '\0';
+  *val = (char)iVar1 != '\0';
   return true;
 }
 
@@ -1023,13 +1012,13 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,bool *p
 // 142A058D0  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:544)
 
 bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,float *param_2)
+bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,float *val)
 
 {
   float local_res8 [8];
   
   fread(local_res8,1,4,(FILE *)this->m_pFile);
-  *param_2 = local_res8[0];
+  *val = local_res8[0];
   return true;
 }
 
@@ -1037,7 +1026,7 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,float *
 // 142A05B80  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:545)
 
 bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,Vector3 *param_2)
+bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,Vector3 *val)
 
 {
   FILE *pFVar1;
@@ -1045,12 +1034,12 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,Vector3
   
   fread(local_res8,1,4,(FILE *)this->m_pFile);
   pFVar1 = (FILE *)this->m_pFile;
-  param_2->m_x = local_res8[0];
+  val->m_x = local_res8[0];
   fread(local_res8,1,4,pFVar1);
   pFVar1 = (FILE *)this->m_pFile;
-  param_2->m_y = local_res8[0];
+  val->m_y = local_res8[0];
   fread(local_res8,1,4,pFVar1);
-  param_2->m_z = local_res8[0];
+  val->m_z = local_res8[0];
   return true;
 }
 
@@ -1058,7 +1047,7 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,Vector3
 // 142A05AA0  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:546)
 
 bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,Quaternion *param_2)
+bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,Quaternion *val)
 
 {
   FILE *pFVar1;
@@ -1066,15 +1055,15 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,Quatern
   
   fread(local_res8,1,4,(FILE *)this->m_pFile);
   pFVar1 = (FILE *)this->m_pFile;
-  param_2->m_w = local_res8[0];
+  val->m_w = local_res8[0];
   fread(local_res8,1,4,pFVar1);
   pFVar1 = (FILE *)this->m_pFile;
-  param_2->m_x = local_res8[0];
+  val->m_x = local_res8[0];
   fread(local_res8,1,4,pFVar1);
   pFVar1 = (FILE *)this->m_pFile;
-  param_2->m_y = local_res8[0];
+  val->m_y = local_res8[0];
   fread(local_res8,1,4,pFVar1);
-  param_2->m_z = local_res8[0];
+  val->m_z = local_res8[0];
   return true;
 }
 
@@ -1082,7 +1071,7 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,Quatern
 // 142A05910  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:547)
 
 bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,BoxExtents *param_2)
+bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,BoxExtents *val)
 
 {
   FILE *pFVar1;
@@ -1090,12 +1079,12 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,BoxExte
   
   fread(local_res8,1,4,(FILE *)this->m_pFile);
   pFVar1 = (FILE *)this->m_pFile;
-  param_2->m_length = local_res8[0];
+  val->m_length = local_res8[0];
   fread(local_res8,1,4,pFVar1);
   pFVar1 = (FILE *)this->m_pFile;
-  param_2->m_width = local_res8[0];
+  val->m_width = local_res8[0];
   fread(local_res8,1,4,pFVar1);
-  param_2->m_height = local_res8[0];
+  val->m_height = local_res8[0];
   return true;
 }
 
@@ -1103,7 +1092,7 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,BoxExte
 // 142A059C0  ReadAttrib  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:548)
 
 bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,Color *param_2)
+bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,Color *val)
 
 {
   FILE *pFVar1;
@@ -1111,22 +1100,22 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,Color *
   
   fread(local_res8,1,4,(FILE *)this->m_pFile);
   pFVar1 = (FILE *)this->m_pFile;
-  param_2->m_r = local_res8[0];
+  val->m_r = local_res8[0];
   fread(local_res8,1,4,pFVar1);
   pFVar1 = (FILE *)this->m_pFile;
-  param_2->m_g = local_res8[0];
+  val->m_g = local_res8[0];
   fread(local_res8,1,4,pFVar1);
   pFVar1 = (FILE *)this->m_pFile;
-  param_2->m_b = local_res8[0];
+  val->m_b = local_res8[0];
   fread(local_res8,1,4,pFVar1);
-  param_2->m_a = local_res8[0];
+  val->m_a = local_res8[0];
   return true;
 }
 
 
 // 142A05520  PushElement  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:553)
 
-bool __thiscall bfx::BinaryReplayLogIn::PushElement(BinaryReplayLogIn *this,char *param_1)
+bool __thiscall bfx::BinaryReplayLogIn::PushElement(BinaryReplayLogIn *this,char *__formal)
 
 {
   return true;
@@ -1173,7 +1162,7 @@ SystemInstance * __thiscall bfx::BinaryReplayLogIn::GetSystemInstance(BinaryRepl
 
 void __thiscall
 bfx::Array<bfx::ReplayPlayer::Registration>::push_back
-          (Array<bfx::ReplayPlayer::Registration> *this,Registration *param_1)
+          (Array<bfx::ReplayPlayer::Registration> *this,Registration *val)
 
 {
   Registration *pRVar1;
@@ -1185,22 +1174,22 @@ bfx::Array<bfx::ReplayPlayer::Registration>::push_back
   undefined4 uVar7;
   float fVar8;
   undefined4 uVar9;
-  int iVar10;
+  int size;
   
   iVar2 = this->m_cap;
   if (iVar2 == this->m_size) {
-    CVar6 = param_1->m_id;
-    uVar7 = *(undefined4 *)&param_1->field_0x4;
-    p_Var3 = param_1->m_replayCB;
-    p_Var4 = param_1->m_clearCB;
-    p_Var5 = param_1->m_getNameCB;
-    fVar8 = param_1->m_priority;
-    uVar9 = *(undefined4 *)&param_1->field_0x24;
-    iVar10 = iVar2 * 2;
+    CVar6 = val->m_id;
+    uVar7 = *(undefined4 *)&val->field_0x4;
+    p_Var3 = val->m_replayCB;
+    p_Var4 = val->m_clearCB;
+    p_Var5 = val->m_getNameCB;
+    fVar8 = val->m_priority;
+    uVar9 = *(undefined4 *)&val->field_0x24;
+    size = iVar2 * 2;
     if (iVar2 == 0) {
-      iVar10 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar10);
+    expand_cap(this,size);
     pRVar1 = this->m_data + this->m_size;
     if (pRVar1 != (Registration *)0x0) {
       pRVar1->m_id = CVar6;
@@ -1217,17 +1206,17 @@ bfx::Array<bfx::ReplayPlayer::Registration>::push_back
   else {
     pRVar1 = this->m_data + this->m_size;
     if (pRVar1 != (Registration *)0x0) {
-      uVar7 = *(undefined4 *)&param_1->field_0x4;
-      p_Var3 = param_1->m_replayCB;
-      p_Var4 = param_1->m_clearCB;
-      p_Var5 = param_1->m_getNameCB;
-      pRVar1->m_id = param_1->m_id;
+      uVar7 = *(undefined4 *)&val->field_0x4;
+      p_Var3 = val->m_replayCB;
+      p_Var4 = val->m_clearCB;
+      p_Var5 = val->m_getNameCB;
+      pRVar1->m_id = val->m_id;
       *(undefined4 *)&pRVar1->field_0x4 = uVar7;
       pRVar1->m_replayCB = p_Var3;
       pRVar1->m_clearCB = p_Var4;
       pRVar1->m_getNameCB = p_Var5;
-      uVar7 = *(undefined4 *)&param_1->field_0x24;
-      pRVar1->m_priority = param_1->m_priority;
+      uVar7 = *(undefined4 *)&val->field_0x24;
+      pRVar1->m_priority = val->m_priority;
       *(undefined4 *)&pRVar1->field_0x24 = uVar7;
     }
   }
@@ -1238,14 +1227,14 @@ bfx::Array<bfx::ReplayPlayer::Registration>::push_back
 
 // 142A066A0  ReadBinaryHeader  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:594)
 
-bool __cdecl bfx::ReadBinaryHeader(_iobuf *param_1)
+bool __cdecl bfx::ReadBinaryHeader(_iobuf *file)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   byte local_108 [264];
   
-  fread(local_108,1,0x100,(FILE *)param_1);
+  fread(local_108,1,0x100,(FILE *)file);
   uVar1 = 0;
   uVar2 = uVar1;
   do {
@@ -1263,23 +1252,23 @@ bool __cdecl bfx::ReadBinaryHeader(_iobuf *param_1)
 
 BinaryReplayLogIn * __thiscall
 bfx::BinaryReplayLogIn::BinaryReplayLogIn
-          (BinaryReplayLogIn *this,SystemInstance *param_1,_iobuf *param_2,SystemParams *param_3,
-          bool param_4)
+          (BinaryReplayLogIn *this,SystemInstance *pInstance,_iobuf *file,SystemParams *systemParams
+          ,bool bDebugSaveNavgraph)
 
 {
   UpAxis UVar1;
   undefined3 uVar2;
   
-  this->m_pInstance = param_1;
+  this->m_pInstance = pInstance;
   this->_padding_ = (longlong)vftable;
-  UVar1 = param_3->m_upAxis;
-  (this->m_systemParams).m_scaleDist = param_3->m_scaleDist;
+  UVar1 = systemParams->m_upAxis;
+  (this->m_systemParams).m_scaleDist = systemParams->m_scaleDist;
   (this->m_systemParams).m_upAxis = UVar1;
-  uVar2 = *(undefined3 *)&param_3->field_0x9;
-  (this->m_systemParams).m_memoryTags = param_3->m_memoryTags;
+  uVar2 = *(undefined3 *)&systemParams->field_0x9;
+  (this->m_systemParams).m_memoryTags = systemParams->m_memoryTags;
   *(undefined3 *)&(this->m_systemParams).field_0x9 = uVar2;
-  this->m_bDebugSaveNavgraph = param_4;
-  this->m_pFile = param_2;
+  this->m_bDebugSaveNavgraph = bDebugSaveNavgraph;
+  this->m_pFile = file;
   this->m_markPos = 0;
   return this;
 }
@@ -1308,72 +1297,72 @@ void __thiscall bfx::BinaryReplayLogIn::~BinaryReplayLogIn(BinaryReplayLogIn *th
 // ptradd PTRSUB 1564a4080 8 1
 
 bool __thiscall
-bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,String *param_2)
+bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *__formal,String *val)
 
 {
   char cVar1;
   MemoryManager *pMVar2;
-  String SVar3;
-  int iVar4;
-  char *pcVar5;
-  char *pcVar6;
-  longlong lVar7;
-  ulonglong uVar9;
-  uint uVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  String ptr;
+  int iVar3;
+  char *ptr_00;
+  char *pcVar4;
+  longlong lVar5;
+  ulonglong uVar7;
+  uint uVar8;
+  uint uVar9;
+  ulonglong uVar10;
   String local_res8;
-  longlong lVar8;
+  longlong lVar6;
   
   fread(&local_res8,1,4,(FILE *)this->m_pFile);
-  uVar11 = (int)local_res8.m_data + 1;
-  pcVar5 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(ulonglong)uVar11,MEM_REPLAY);
-  uVar9 = 0;
-  pcVar6 = pcVar5;
-  uVar12 = uVar9;
-  if (0 < (int)uVar11) {
+  uVar9 = (int)local_res8.m_data + 1;
+  ptr_00 = MemoryManager::MallocWrapper
+                     (g_pCurInstance->m_pMemoryManager,(ulonglong)uVar9,MEM_REPLAY);
+  uVar7 = 0;
+  pcVar4 = ptr_00;
+  uVar10 = uVar7;
+  if (0 < (int)uVar9) {
     do {
-      iVar4 = getc((FILE *)this->m_pFile);
-      *pcVar6 = (char)iVar4;
-      uVar12 = uVar12 + 1;
-      iVar4 = feof((FILE *)this->m_pFile);
-      if (iVar4 != 0) break;
-      uVar10 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar10;
-      pcVar6 = pcVar6 + 1;
-    } while ((int)uVar10 < (int)uVar11);
+      iVar3 = getc((FILE *)this->m_pFile);
+      *pcVar4 = (char)iVar3;
+      uVar10 = uVar10 + 1;
+      iVar3 = feof((FILE *)this->m_pFile);
+      if (iVar3 != 0) break;
+      uVar8 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar8;
+      pcVar4 = pcVar4 + 1;
+    } while ((int)uVar8 < (int)uVar9);
   }
-  if (uVar12 < uVar11) {
+  if (uVar10 < uVar9) {
     InternalWarning("String in replay file truncated at %d bytes out of %d bytes\n");
   }
-  if (pcVar5 == (char *)0x0) {
+  if (ptr_00 == (char *)0x0) {
     local_res8.m_data = (char *)0x0;
   }
   else {
-    lVar7 = -1;
+    lVar5 = -1;
     do {
-      lVar8 = lVar7;
-      lVar7 = lVar8 + 1;
-    } while (pcVar5[lVar7] != '\0');
+      lVar6 = lVar5;
+      lVar5 = lVar6 + 1;
+    } while (ptr_00[lVar5] != '\0');
     local_res8.m_data =
-         MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar8 + 2,MEM_STRING);
-    pcVar6 = pcVar5;
+         MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar6 + 2,MEM_STRING);
+    pcVar4 = ptr_00;
     do {
-      cVar1 = *pcVar6;
-      pcVar6[(longlong)local_res8.m_data - (longlong)pcVar5] = cVar1;
-      pcVar6 = pcVar6 + 1;
+      cVar1 = *pcVar4;
+      pcVar4[(longlong)local_res8.m_data - (longlong)ptr_00] = cVar1;
+      pcVar4 = pcVar4 + 1;
     } while (cVar1 != '\0');
   }
-  SVar3.m_data = local_res8.m_data;
-  String::operator=(param_2,&local_res8);
-  if (SVar3.m_data != (char *)0x0) {
+  ptr.m_data = local_res8.m_data;
+  String::operator=(val,&local_res8);
+  if (ptr.m_data != (char *)0x0) {
     pMVar2 = g_pCurInstance->m_pMemoryManager;
     if (pMVar2->m_debugFlags == 0) {
       (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar2,SVar3.m_data);
+      MemoryManager::Free(pMVar2,ptr.m_data);
     }
   }
   pMVar2 = g_pCurInstance->m_pMemoryManager;
@@ -1381,7 +1370,7 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,String 
     (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
   }
   else {
-    MemoryManager::Free(pMVar2,pcVar5);
+    MemoryManager::Free(pMVar2,ptr_00);
   }
   return true;
 }
@@ -1389,8 +1378,7 @@ bfx::BinaryReplayLogIn::ReadAttrib(BinaryReplayLogIn *this,char *param_1,String 
 
 // 142A064D0  ReadBinary  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:652)
 
-bool __thiscall
-bfx::BinaryReplayLogIn::ReadBinary(BinaryReplayLogIn *this,void *param_1,ulong64 param_2)
+bool __thiscall bfx::BinaryReplayLogIn::ReadBinary(BinaryReplayLogIn *this,void *dst,ulong64 size)
 
 {
   int iVar1;
@@ -1402,17 +1390,17 @@ bfx::BinaryReplayLogIn::ReadBinary(BinaryReplayLogIn *this,void *param_1,ulong64
   fread(local_res8,1,4,(FILE *)this->m_pFile);
   uVar3 = 0;
   uVar4 = uVar3;
-  if (0 < (int)param_2) {
+  if (0 < (int)size) {
     do {
       iVar1 = getc((FILE *)this->m_pFile);
-      *(char *)param_1 = (char)iVar1;
+      *(char *)dst = (char)iVar1;
       uVar4 = uVar4 + 1;
       iVar1 = feof((FILE *)this->m_pFile);
       if (iVar1 != 0) break;
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-      param_1 = (void *)((longlong)param_1 + 1);
-    } while ((int)uVar2 < (int)param_2);
+      dst = (void *)((longlong)dst + 1);
+    } while ((int)uVar2 < (int)size);
   }
   if (uVar4 < local_res8[0]) {
     InternalWarning("Resource in replay file truncated at %d bytes out of %d bytes\n");
@@ -1423,8 +1411,7 @@ bfx::BinaryReplayLogIn::ReadBinary(BinaryReplayLogIn *this,void *param_1,ulong64
 
 // 142A07360  find  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:655)
 
-bool __thiscall
-bfx::Array<bfx::FilterEntry>::find(Array<bfx::FilterEntry> *this,FilterEntry *param_1)
+bool __thiscall bfx::Array<bfx::FilterEntry>::find(Array<bfx::FilterEntry> *this,FilterEntry *val)
 
 {
   FilterEntry *pFVar1;
@@ -1434,8 +1421,7 @@ bfx::Array<bfx::FilterEntry>::find(Array<bfx::FilterEntry> *this,FilterEntry *pa
   pFVar1 = pFVar2 + this->m_size;
   if (pFVar2 != pFVar1) {
     do {
-      if ((pFVar2->m_componentID == param_1->m_componentID) &&
-         (pFVar2->m_eventID == param_1->m_eventID)) {
+      if ((pFVar2->m_componentID == val->m_componentID) && (pFVar2->m_eventID == val->m_eventID)) {
         return true;
       }
       pFVar2 = pFVar2 + 1;
@@ -1497,8 +1483,8 @@ float __thiscall bfx::BinaryReplayLogIn::ReadFloat(BinaryReplayLogIn *this)
 
 EventParseResults __thiscall
 bfx::BinaryReplayLogIn::OpenLogEvent
-          (BinaryReplayLogIn *this,ComponentID *param_1,ushort *param_2,uint *param_3,float *param_4
-          )
+          (BinaryReplayLogIn *this,ComponentID *componentID,ushort *eventID,uint *version,
+          float *time)
 
 {
   int iVar1;
@@ -1508,12 +1494,12 @@ bfx::BinaryReplayLogIn::OpenLogEvent
   fread(local_res8,1,2,(FILE *)this->m_pFile);
   if (local_res8[0]._0_2_ == 0x123) {
     fread(local_res8,1,2,(FILE *)this->m_pFile);
-    *param_1 = (uint)local_res8[0] & 0xffff;
+    *componentID = (uint)local_res8[0] & 0xffff;
     fread(local_res8,1,2,(FILE *)this->m_pFile);
-    *param_2 = local_res8[0]._0_2_;
-    *param_3 = 0;
+    *eventID = local_res8[0]._0_2_;
+    *version = 0;
     fread(local_res8,1,4,(FILE *)this->m_pFile);
-    *param_4 = local_res8[0];
+    *time = local_res8[0];
     EVar2 = EVENT_PARSE_SUCCESS;
   }
   else {
@@ -1657,8 +1643,8 @@ void __thiscall bfx::BinaryReplayLogIn::Rewind(BinaryReplayLogIn *this)
 
 ReplayParser * __cdecl
 bfx::ReplayParser::Open
-          (SystemInstance *param_1,char *param_2,char *param_3,ReplayPlayerErrors *param_4,
-          bool param_5)
+          (SystemInstance *pInstance,char *replayFilename,char *pErrorDescriptionOut,
+          ReplayPlayerErrors *pErrCodeOut,bool bDebugSaveNavgraph)
 
 {
   int iVar1;
@@ -1670,19 +1656,19 @@ bfx::ReplayParser::Open
   int local_c68;
   char local_c38 [3072];
   
-  if (param_3 != (char *)0x0) {
-    *param_3 = '\0';
+  if (pErrorDescriptionOut != (char *)0x0) {
+    *pErrorDescriptionOut = '\0';
   }
-  if (param_4 != (ReplayPlayerErrors *)0x0) {
-    *param_4 = REPLAY_PLAYER_ERR_NONE;
+  if (pErrCodeOut != (ReplayPlayerErrors *)0x0) {
+    *pErrCodeOut = REPLAY_PLAYER_ERR_NONE;
   }
-  _File = fopen(param_2,"rb");
+  _File = fopen(replayFilename,"rb");
   if (_File == (FILE *)0x0) {
-    if (param_3 != (char *)0x0) {
-      sprintf(param_3,"Could not open the replay file %s for reading\n");
+    if (pErrorDescriptionOut != (char *)0x0) {
+      sprintf(pErrorDescriptionOut,"Could not open the replay file %s for reading\n");
     }
-    if (param_4 != (ReplayPlayerErrors *)0x0) {
-      *param_4 = REPLAY_PLAYER_ERR_CANT_OPEN_REPLAY_FILE;
+    if (pErrCodeOut != (ReplayPlayerErrors *)0x0) {
+      *pErrCodeOut = REPLAY_PLAYER_ERR_CANT_OPEN_REPLAY_FILE;
     }
   }
   else {
@@ -1717,37 +1703,37 @@ bfx::ReplayParser::Open
       iVar1 = fscanf((_iobuf *)_File,"<usingConcurrentMultithreading=%u>\n");
       if (iVar1 == 1) {
         if (local_c6c != 0x551d) {
-          if (param_3 != (char *)0x0) {
-            sprintf(param_3,
+          if (pErrorDescriptionOut != (char *)0x0) {
+            sprintf(pErrorDescriptionOut,
                     "This replay file is recorded in an old format.\nContinuing the playback may provide different\nresults or may result in a crash.\n"
                    );
           }
-          if (param_4 != (ReplayPlayerErrors *)0x0) {
-            *param_4 = REPLAY_PLAYER_ERR_OLD_FORMAT;
+          if (pErrCodeOut != (ReplayPlayerErrors *)0x0) {
+            *pErrCodeOut = REPLAY_PLAYER_ERR_OLD_FORMAT;
           }
         }
-        if (((local_c68 != 0) && (param_3 != (char *)0x0)) &&
-           (sprintf(param_3,
+        if (((local_c68 != 0) && (pErrorDescriptionOut != (char *)0x0)) &&
+           (sprintf(pErrorDescriptionOut,
                     "This replay file was recorded with concurrent multithreading on but \nis being played back with concurrent multithreading disabled.\nContinuing the playback may provide different results.\n"
-                   ), param_4 != (ReplayPlayerErrors *)0x0)) {
-          *param_4 = REPLAY_PLAYER_ERR_CONCURRENT_MT_ON_IN_RECORDING_BUT_OFF_IN_PLAYBACK;
+                   ), pErrCodeOut != (ReplayPlayerErrors *)0x0)) {
+          *pErrCodeOut = REPLAY_PLAYER_ERR_CONCURRENT_MT_ON_IN_RECORDING_BUT_OFF_IN_PLAYBACK;
         }
-        if (param_3 != (char *)0x0) {
-          sprintf(param_3,
+        if (pErrorDescriptionOut != (char *)0x0) {
+          sprintf(pErrorDescriptionOut,
                   "Replay recorded on %u bit platform.  Can not play back on %u bit platform.\n");
         }
-        if (param_4 == (ReplayPlayerErrors *)0x0) {
+        if (pErrCodeOut == (ReplayPlayerErrors *)0x0) {
           return (ReplayParser *)0x0;
         }
-        *param_4 = REPLAY_PLAYER_ERR_POINTER_SIZE_MISMATCH;
+        *pErrCodeOut = REPLAY_PLAYER_ERR_POINTER_SIZE_MISMATCH;
         return (ReplayParser *)0x0;
       }
     }
-    if (param_3 != (char *)0x0) {
-      sprintf(param_3,"Can not start replay from file %s\n");
+    if (pErrorDescriptionOut != (char *)0x0) {
+      sprintf(pErrorDescriptionOut,"Can not start replay from file %s\n");
     }
-    if (param_4 != (ReplayPlayerErrors *)0x0) {
-      *param_4 = REPLAY_PLAYER_ERR_COULD_NOT_START_DUE_TO_HEADER_ERRORS;
+    if (pErrCodeOut != (ReplayPlayerErrors *)0x0) {
+      *pErrCodeOut = REPLAY_PLAYER_ERR_COULD_NOT_START_DUE_TO_HEADER_ERRORS;
     }
   }
   return (ReplayParser *)0x0;
@@ -1756,16 +1742,16 @@ bfx::ReplayParser::Open
 
 // 142A03B60  ReplayParser  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:900)
 
-ReplayParser * __thiscall bfx::ReplayParser::ReplayParser(ReplayParser *this,ReplayLogIn *param_1)
+ReplayParser * __thiscall bfx::ReplayParser::ReplayParser(ReplayParser *this,ReplayLogIn *pLog)
 
 {
   int iVar1;
   
-  this->m_pLog = param_1;
+  this->m_pLog = pLog;
   this->m_pCurrentInfo = (ReplayEventInfo *)0x0;
   this->m_errorParsingReplayFile = false;
-  iVar1 = (**(code **)((longlong)*param_1 + 0xb0))
-                    (param_1,&this->m_currentInfo,&(this->m_currentInfo).m_eventID,
+  iVar1 = (**(code **)((longlong)*pLog + 0xb0))
+                    (pLog,&this->m_currentInfo,&(this->m_currentInfo).m_eventID,
                      &(this->m_currentInfo).m_version,&(this->m_currentInfo).m_time);
   if (iVar1 == 0) {
     this->m_pCurrentInfo = &this->m_currentInfo;
@@ -1888,12 +1874,12 @@ void __thiscall bfx::ReplayParser::Rewind(ReplayParser *this)
 // global MEM_REPLAY 1564a4090 HighGlobal bfxMemTag (4)
 
 ReplayPlayer * __thiscall
-bfx::ReplayPlayer::ReplayPlayer(ReplayPlayer *this,SystemInstance *param_1)
+bfx::ReplayPlayer::ReplayPlayer(ReplayPlayer *this,SystemInstance *pInstance)
 
 {
   bfxMemTag bVar1;
   
-  this->m_pInstance = param_1;
+  this->m_pInstance = pInstance;
   bVar1 = MEM_REPLAY;
   (this->m_registry).m_data = (Registration *)0x0;
   (this->m_registry).m_size = 0;
@@ -1916,54 +1902,54 @@ void __thiscall bfx::ReplayPlayer::~ReplayPlayer(ReplayPlayer *this)
 
 {
   uint uVar1;
-  PlaybackFilter *pPVar2;
-  FilterEntry *pFVar3;
-  MemoryManager *pMVar4;
-  ReplayParser *pRVar5;
-  ReplayLogIn *pRVar6;
+  PlaybackFilter *ptr;
+  FilterEntry *ptr_00;
+  MemoryManager *pMVar2;
+  ReplayParser *ptr_01;
+  ReplayLogIn *pRVar3;
   
-  pPVar2 = this->m_pPlaybackFilter;
-  if (pPVar2 != (PlaybackFilter *)0x0) {
-    pFVar3 = (pPVar2->m_filters).m_data;
-    (pPVar2->m_filters).m_size = 0;
-    if (pFVar3 != (FilterEntry *)0x0) {
-      uVar1 = (pPVar2->m_filters).m_flags;
+  ptr = this->m_pPlaybackFilter;
+  if (ptr != (PlaybackFilter *)0x0) {
+    ptr_00 = (ptr->m_filters).m_data;
+    (ptr->m_filters).m_size = 0;
+    if (ptr_00 != (FilterEntry *)0x0) {
+      uVar1 = (ptr->m_filters).m_flags;
       if ((uVar1 >> 8 & 1) == 0) {
-        pMVar4 = g_pCurInstance->m_pMemoryManager;
-        if (pMVar4->m_debugFlags == 0) {
-          (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
+        pMVar2 = g_pCurInstance->m_pMemoryManager;
+        if (pMVar2->m_debugFlags == 0) {
+          (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(pMVar4,pFVar3);
+          MemoryManager::Free(pMVar2,ptr_00);
         }
       }
       else {
-        (pPVar2->m_filters).m_flags = uVar1 & 0xfffffeff;
+        (ptr->m_filters).m_flags = uVar1 & 0xfffffeff;
       }
-      (pPVar2->m_filters).m_data = (FilterEntry *)0x0;
+      (ptr->m_filters).m_data = (FilterEntry *)0x0;
     }
-    (pPVar2->m_filters).m_cap = 0;
-    pMVar4 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar4->m_debugFlags == 0) {
-      (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
+    (ptr->m_filters).m_cap = 0;
+    pMVar2 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar2->m_debugFlags == 0) {
+      (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar4,pPVar2);
+      MemoryManager::Free(pMVar2,ptr);
     }
   }
-  pRVar5 = this->m_pParser;
+  ptr_01 = this->m_pParser;
   this->m_pPlaybackFilter = (PlaybackFilter *)0x0;
-  if (pRVar5 != (ReplayParser *)0x0) {
-    pRVar6 = pRVar5->m_pLog;
-    if (pRVar6 != (ReplayLogIn *)0x0) {
-      (**(code **)*pRVar6)(pRVar6,1);
+  if (ptr_01 != (ReplayParser *)0x0) {
+    pRVar3 = ptr_01->m_pLog;
+    if (pRVar3 != (ReplayLogIn *)0x0) {
+      (**(code **)*pRVar3)(pRVar3,1);
     }
-    pMVar4 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar4->m_debugFlags == 0) {
-      (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
+    pMVar2 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar2->m_debugFlags == 0) {
+      (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar4,pRVar5);
+      MemoryManager::Free(pMVar2,ptr_01);
     }
   }
   this->m_pParser = (ReplayParser *)0x0;
@@ -1975,7 +1961,8 @@ void __thiscall bfx::ReplayPlayer::~ReplayPlayer(ReplayPlayer *this)
 
 // 142A04620  FindComponent  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:995)
 
-Registration * __thiscall bfx::ReplayPlayer::FindComponent(ReplayPlayer *this,ComponentID param_1)
+Registration * __thiscall
+bfx::ReplayPlayer::FindComponent(ReplayPlayer *this,ComponentID componentID)
 
 {
   int iVar1;
@@ -1987,7 +1974,7 @@ Registration * __thiscall bfx::ReplayPlayer::FindComponent(ReplayPlayer *this,Co
   if (0 < iVar1) {
     pRVar2 = (this->m_registry).m_data;
     do {
-      if (pRVar2[iVar3].m_id == param_1) {
+      if (pRVar2[iVar3].m_id == componentID) {
         return pRVar2 + iVar3;
       }
       iVar3 = iVar3 + 1;
@@ -2001,10 +1988,10 @@ Registration * __thiscall bfx::ReplayPlayer::FindComponent(ReplayPlayer *this,Co
 
 bool __thiscall
 bfx::ReplayPlayer::RegisterReplayComponent
-          (ReplayPlayer *this,ComponentID param_1,
-          _func___cdecl_bool_ushort_uint_ReplayLogIn_ptr_void_ptr *param_2,
-          _func___cdecl_void_SystemInstance_ptr *param_3,_func___cdecl_char_ptr_ushort *param_4,
-          float param_5)
+          (ReplayPlayer *this,ComponentID id,
+          _func___cdecl_bool_ushort_uint_ReplayLogIn_ptr_void_ptr *replayCB,
+          _func___cdecl_void_SystemInstance_ptr *clearCB,_func___cdecl_char_ptr_ushort *getNameCB,
+          float priority)
 
 {
   Array<bfx::ReplayPlayer::Registration> *this_00;
@@ -2020,7 +2007,7 @@ bfx::ReplayPlayer::RegisterReplayComponent
   iVar4 = 0;
   if (0 < iVar3) {
     do {
-      if (this_00->m_data[iVar4].m_id == param_1) {
+      if (this_00->m_data[iVar4].m_id == id) {
         if (this_00->m_data + iVar4 != (Registration *)0x0) {
           return false;
         }
@@ -2040,11 +2027,11 @@ bfx::ReplayPlayer::RegisterReplayComponent
   }
   pRVar2 = this_00->m_data + iVar3;
   if (pRVar2 != (Registration *)0x0) {
-    *(ulonglong *)pRVar2 = CONCAT44(uStack_34,param_1);
-    pRVar2->m_replayCB = param_2;
-    pRVar2->m_clearCB = param_3;
-    pRVar2->m_getNameCB = param_4;
-    *(ulonglong *)&pRVar2->m_priority = CONCAT44(uStack_14,param_5);
+    *(ulonglong *)pRVar2 = CONCAT44(uStack_34,id);
+    pRVar2->m_replayCB = replayCB;
+    pRVar2->m_clearCB = clearCB;
+    pRVar2->m_getNameCB = getNameCB;
+    *(ulonglong *)&pRVar2->m_priority = CONCAT44(uStack_14,priority);
   }
   piVar1 = &(this->m_registry).m_size;
   *piVar1 = *piVar1 + 1;
@@ -2056,14 +2043,16 @@ bfx::ReplayPlayer::RegisterReplayComponent
 
 bool __thiscall
 bfx::ReplayPlayer::Start
-          (ReplayPlayer *this,char *param_1,char *param_2,ReplayPlayerErrors *param_3,bool param_4)
+          (ReplayPlayer *this,char *replayFilename,char *pErrorDescriptionOut,
+          ReplayPlayerErrors *pErrCodeOut,bool bDebugSaveNavgraph)
 
 {
   ReplayParser *pRVar1;
   
   Stop(this);
   this->m_playbackTime = 0.0;
-  pRVar1 = ReplayParser::Open(this->m_pInstance,param_1,param_2,param_3,param_4);
+  pRVar1 = ReplayParser::Open(this->m_pInstance,replayFilename,pErrorDescriptionOut,pErrCodeOut,
+                              bDebugSaveNavgraph);
   this->m_pParser = pRVar1;
   return pRVar1 != (ReplayParser *)0x0;
 }
@@ -2071,13 +2060,13 @@ bfx::ReplayPlayer::Start
 
 // 142A043A0  CompareRegistration  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:1036)
 
-int __cdecl bfx::ReplayPlayer::CompareRegistration(void *param_1,void *param_2)
+int __cdecl bfx::ReplayPlayer::CompareRegistration(void *a,void *b)
 
 {
-  if (*(float *)((longlong)param_1 + 0x20) < *(float *)((longlong)param_2 + 0x20)) {
+  if (*(float *)((longlong)a + 0x20) < *(float *)((longlong)b + 0x20)) {
     return -1;
   }
-  return (int)(*(float *)((longlong)param_2 + 0x20) < *(float *)((longlong)param_1 + 0x20));
+  return (int)(*(float *)((longlong)b + 0x20) < *(float *)((longlong)a + 0x20));
 }
 
 
@@ -2088,37 +2077,37 @@ int __cdecl bfx::ReplayPlayer::CompareRegistration(void *param_1,void *param_2)
 void __thiscall bfx::ReplayPlayer::Stop(ReplayPlayer *this)
 
 {
-  ReplayParser *pRVar1;
-  ReplayLogIn *pRVar2;
+  ReplayParser *ptr;
+  ReplayLogIn *pRVar1;
   MemoryManager *this_00;
+  int iVar2;
   int iVar3;
-  int iVar4;
   
-  pRVar1 = this->m_pParser;
-  if (pRVar1 != (ReplayParser *)0x0) {
-    pRVar2 = pRVar1->m_pLog;
-    if (pRVar2 != (ReplayLogIn *)0x0) {
-      (**(code **)*pRVar2)(pRVar2,1);
+  ptr = this->m_pParser;
+  if (ptr != (ReplayParser *)0x0) {
+    pRVar1 = ptr->m_pLog;
+    if (pRVar1 != (ReplayLogIn *)0x0) {
+      (**(code **)*pRVar1)(pRVar1,1);
     }
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(this_00,pRVar1);
+      MemoryManager::Free(this_00,ptr);
     }
-    iVar3 = (this->m_registry).m_size;
-    iVar4 = 0;
+    iVar2 = (this->m_registry).m_size;
+    iVar3 = 0;
     this->m_pParser = (ReplayParser *)0x0;
-    if (1 < iVar3) {
-      qsort((this->m_registry).m_data,(longlong)iVar3,0x28,CompareRegistration);
-      iVar3 = (this->m_registry).m_size;
+    if (1 < iVar2) {
+      qsort((this->m_registry).m_data,(longlong)iVar2,0x28,CompareRegistration);
+      iVar2 = (this->m_registry).m_size;
     }
-    if (0 < iVar3) {
+    if (0 < iVar2) {
       do {
-        (*(this->m_registry).m_data[iVar4].m_clearCB)(this->m_pInstance);
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < (this->m_registry).m_size);
+        (*(this->m_registry).m_data[iVar3].m_clearCB)(this->m_pInstance);
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < (this->m_registry).m_size);
     }
   }
   return;
@@ -2127,7 +2116,7 @@ void __thiscall bfx::ReplayPlayer::Stop(ReplayPlayer *this)
 
 // 142A05340  PrintEventInfo  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:1069)
 
-void __thiscall bfx::ReplayPlayer::PrintEventInfo(ReplayPlayer *this,ReplayEventInfo *param_1)
+void __thiscall bfx::ReplayPlayer::PrintEventInfo(ReplayPlayer *this,ReplayEventInfo *pInfo)
 
 {
   int iVar1;
@@ -2141,7 +2130,7 @@ void __thiscall bfx::ReplayPlayer::PrintEventInfo(ReplayPlayer *this,ReplayEvent
   if (0 < iVar1) {
     pRVar2 = (this->m_registry).m_data;
     while( true ) {
-      if (pRVar2[iVar5].m_id == param_1->m_componentID) break;
+      if (pRVar2[iVar5].m_id == pInfo->m_componentID) break;
       iVar5 = iVar5 + 1;
       if (iVar1 <= iVar5) {
         return;
@@ -2150,7 +2139,7 @@ void __thiscall bfx::ReplayPlayer::PrintEventInfo(ReplayPlayer *this,ReplayEvent
     pRVar2 = pRVar2 + iVar5;
     if ((pRVar2 != (Registration *)0x0) &&
        (p_Var3 = pRVar2->m_getNameCB, p_Var3 != (_func___cdecl_char_ptr_ushort *)0x0)) {
-      pcVar4 = (*p_Var3)(param_1->m_eventID);
+      pcVar4 = (*p_Var3)(pInfo->m_eventID);
       if (pcVar4 != (char *)0x0) {
         bfx::Print("%3.2f: %s\n");
         return;
@@ -2167,7 +2156,8 @@ void __thiscall bfx::ReplayPlayer::PrintEventInfo(ReplayPlayer *this,ReplayEvent
 // global g_replayPlayerPauseHere 1486d4bb4 HighGlobal int (4)
 // global g_enableDrawingEvenWithNoSimulate 1564a4119 HighGlobal bool (1)
 
-float __thiscall bfx::ReplayPlayer::Simulate(ReplayPlayer *this,float param_1,bool param_2)
+float __thiscall
+bfx::ReplayPlayer::Simulate(ReplayPlayer *this,float simTimeIn,bool useTimeFromReplayFile)
 
 {
   FilterEntry *pFVar1;
@@ -2182,19 +2172,19 @@ float __thiscall bfx::ReplayPlayer::Simulate(ReplayPlayer *this,float param_1,bo
   int iVar10;
   
   if ((g_replayPlayerStopHere == -1) || (g_replayPlayerEventIndex < g_replayPlayerStopHere)) {
-    if (param_2) {
+    if (useTimeFromReplayFile) {
       pRVar8 = this->m_pParser->m_pCurrentInfo;
       if (pRVar8 == (ReplayEventInfo *)0x0) {
-        param_1 = 0.0;
+        simTimeIn = 0.0;
       }
       else {
-        param_1 = pRVar8->m_time - this->m_playbackTime;
+        simTimeIn = pRVar8->m_time - this->m_playbackTime;
       }
     }
     pRVar5 = this->m_pParser;
     pRVar8 = (ReplayEventInfo *)0x0;
     if (pRVar5->m_pCurrentInfo != (ReplayEventInfo *)0x0) {
-      this->m_playbackTime = param_1 + this->m_playbackTime;
+      this->m_playbackTime = simTimeIn + this->m_playbackTime;
       pRVar8 = pRVar5->m_pCurrentInfo;
     }
     iVar10 = 500;
@@ -2202,7 +2192,7 @@ float __thiscall bfx::ReplayPlayer::Simulate(ReplayPlayer *this,float param_1,bo
 LAB_142a06efc:
       if (pRVar5->m_pCurrentInfo != (ReplayEventInfo *)0x0) {
         DrawString("Replay time = %6.2f, eventId = %d\n");
-        return param_1;
+        return simTimeIn;
       }
     }
     else {
@@ -2258,9 +2248,9 @@ LAB_142a06e5b:
   }
   else {
 LAB_142a06ef6:
-    param_1 = 0.0;
+    simTimeIn = 0.0;
   }
-  return param_1;
+  return simTimeIn;
 }
 
 
@@ -2271,74 +2261,74 @@ LAB_142a06ef6:
 
 bool __thiscall
 bfx::ReplayPlayer::ProcessCallbackEvent
-          (ReplayPlayer *this,ComponentID param_1,ushort param_2,void *param_3)
+          (ReplayPlayer *this,ComponentID componentID,ushort eventID,void *pDataOut)
 
 {
   FilterEntry *pFVar1;
   ushort uVar2;
-  ComponentID CVar3;
-  ReplayParser *pRVar4;
-  ReplayEventInfo *pRVar5;
-  PlaybackFilter *pPVar6;
-  ReplayLogIn *pRVar7;
-  undefined2 uVar8;
-  uint uVar9;
-  float fVar10;
-  bool bVar11;
-  FilterEntry *pFVar12;
-  Registration *pRVar13;
+  ComponentID componentID_00;
+  ReplayParser *pRVar3;
+  ReplayEventInfo *pRVar4;
+  PlaybackFilter *pPVar5;
+  ReplayLogIn *pRVar6;
+  undefined2 uVar7;
+  uint uVar8;
+  float fVar9;
+  bool bVar10;
+  FilterEntry *pFVar11;
+  Registration *pRVar12;
   
-  pRVar4 = this->m_pParser;
-  uVar2 = (pRVar4->m_currentInfo).m_eventID;
-  uVar8 = *(undefined2 *)&(pRVar4->m_currentInfo).field_0x6;
-  uVar9 = (pRVar4->m_currentInfo).m_version;
-  fVar10 = (pRVar4->m_currentInfo).m_time;
-  (pRVar4->m_infoAtMark).m_componentID = (pRVar4->m_currentInfo).m_componentID;
-  (pRVar4->m_infoAtMark).m_eventID = uVar2;
-  *(undefined2 *)&(pRVar4->m_infoAtMark).field_0x6 = uVar8;
-  (pRVar4->m_infoAtMark).m_version = uVar9;
-  (pRVar4->m_infoAtMark).m_time = fVar10;
-  (**(code **)((longlong)*pRVar4->m_pLog + 0x98))();
+  pRVar3 = this->m_pParser;
+  uVar2 = (pRVar3->m_currentInfo).m_eventID;
+  uVar7 = *(undefined2 *)&(pRVar3->m_currentInfo).field_0x6;
+  uVar8 = (pRVar3->m_currentInfo).m_version;
+  fVar9 = (pRVar3->m_currentInfo).m_time;
+  (pRVar3->m_infoAtMark).m_componentID = (pRVar3->m_currentInfo).m_componentID;
+  (pRVar3->m_infoAtMark).m_eventID = uVar2;
+  *(undefined2 *)&(pRVar3->m_infoAtMark).field_0x6 = uVar7;
+  (pRVar3->m_infoAtMark).m_version = uVar8;
+  (pRVar3->m_infoAtMark).m_time = fVar9;
+  (**(code **)((longlong)*pRVar3->m_pLog + 0x98))();
   ReplayParser::ParseNextEvent(this->m_pParser);
-  pRVar4 = this->m_pParser;
-  pRVar5 = pRVar4->m_pCurrentInfo;
-  if (pRVar5 != (ReplayEventInfo *)0x0) {
-    CVar3 = pRVar5->m_componentID;
-    if ((CVar3 == param_1) && (uVar2 = pRVar5->m_eventID, param_2 == uVar2)) {
-      pPVar6 = this->m_pPlaybackFilter;
-      if (pPVar6 == (PlaybackFilter *)0x0) {
+  pRVar3 = this->m_pParser;
+  pRVar4 = pRVar3->m_pCurrentInfo;
+  if (pRVar4 != (ReplayEventInfo *)0x0) {
+    componentID_00 = pRVar4->m_componentID;
+    if ((componentID_00 == componentID) && (uVar2 = pRVar4->m_eventID, eventID == uVar2)) {
+      pPVar5 = this->m_pPlaybackFilter;
+      if (pPVar5 == (PlaybackFilter *)0x0) {
 LAB_142a05476:
-        pRVar13 = FindComponent(this,CVar3);
-        if (pRVar13 != (Registration *)0x0) {
-          if (pRVar5 != (ReplayEventInfo *)0x0) {
-            bVar11 = (*pRVar13->m_replayCB)(uVar2,pRVar5->m_version,pRVar4->m_pLog,param_3);
-            return bVar11;
+        pRVar12 = FindComponent(this,componentID_00);
+        if (pRVar12 != (Registration *)0x0) {
+          if (pRVar4 != (ReplayEventInfo *)0x0) {
+            bVar10 = (*pRVar12->m_replayCB)(uVar2,pRVar4->m_version,pRVar3->m_pLog,pDataOut);
+            return bVar10;
           }
-          bVar11 = (*pRVar13->m_replayCB)(uVar2,_DAT_00000008,(ReplayLogIn *)0x0,param_3);
-          return bVar11;
+          bVar10 = (*pRVar12->m_replayCB)(uVar2,_DAT_00000008,(ReplayLogIn *)0x0,pDataOut);
+          return bVar10;
         }
       }
       else {
-        pFVar12 = (pPVar6->m_filters).m_data;
-        pFVar1 = pFVar12 + (pPVar6->m_filters).m_size;
-        for (; pFVar12 != pFVar1; pFVar12 = pFVar12 + 1) {
-          if ((pFVar12->m_componentID == CVar3) && (pFVar12->m_eventID == uVar2))
+        pFVar11 = (pPVar5->m_filters).m_data;
+        pFVar1 = pFVar11 + (pPVar5->m_filters).m_size;
+        for (; pFVar11 != pFVar1; pFVar11 = pFVar11 + 1) {
+          if ((pFVar11->m_componentID == componentID_00) && (pFVar11->m_eventID == uVar2))
           goto LAB_142a05476;
         }
       }
     }
     else {
-      pRVar7 = pRVar4->m_pLog;
-      uVar2 = (pRVar4->m_infoAtMark).m_eventID;
-      uVar8 = *(undefined2 *)&(pRVar4->m_infoAtMark).field_0x6;
-      uVar9 = (pRVar4->m_infoAtMark).m_version;
-      fVar10 = (pRVar4->m_infoAtMark).m_time;
-      (pRVar4->m_currentInfo).m_componentID = (pRVar4->m_infoAtMark).m_componentID;
-      (pRVar4->m_currentInfo).m_eventID = uVar2;
-      *(undefined2 *)&(pRVar4->m_currentInfo).field_0x6 = uVar8;
-      (pRVar4->m_currentInfo).m_version = uVar9;
-      (pRVar4->m_currentInfo).m_time = fVar10;
-      (**(code **)((longlong)*pRVar7 + 0xa0))();
+      pRVar6 = pRVar3->m_pLog;
+      uVar2 = (pRVar3->m_infoAtMark).m_eventID;
+      uVar7 = *(undefined2 *)&(pRVar3->m_infoAtMark).field_0x6;
+      uVar8 = (pRVar3->m_infoAtMark).m_version;
+      fVar9 = (pRVar3->m_infoAtMark).m_time;
+      (pRVar3->m_currentInfo).m_componentID = (pRVar3->m_infoAtMark).m_componentID;
+      (pRVar3->m_currentInfo).m_eventID = uVar2;
+      *(undefined2 *)&(pRVar3->m_currentInfo).field_0x6 = uVar7;
+      (pRVar3->m_currentInfo).m_version = uVar8;
+      (pRVar3->m_currentInfo).m_time = fVar9;
+      (**(code **)((longlong)*pRVar6 + 0xa0))();
     }
   }
   return false;
@@ -2348,7 +2338,7 @@ LAB_142a05476:
 // 142A04720  GetEventName  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxreplayplayer.cpp:1195)
 
 char * __thiscall
-bfx::ReplayPlayer::GetEventName(ReplayPlayer *this,ComponentID param_1,ushort param_2)
+bfx::ReplayPlayer::GetEventName(ReplayPlayer *this,ComponentID componentID,ushort eventID)
 
 {
   int iVar1;
@@ -2362,7 +2352,7 @@ bfx::ReplayPlayer::GetEventName(ReplayPlayer *this,ComponentID param_1,ushort pa
   if (0 < iVar1) {
     pRVar2 = (this->m_registry).m_data;
     do {
-      if (pRVar2[iVar3].m_id == param_1) {
+      if (pRVar2[iVar3].m_id == componentID) {
         pRVar2 = pRVar2 + iVar3;
         if (pRVar2 == (Registration *)0x0) {
           return (char *)0x0;
@@ -2373,7 +2363,7 @@ bfx::ReplayPlayer::GetEventName(ReplayPlayer *this,ComponentID param_1,ushort pa
         }
                     /* WARNING: Could not recover jumptable at 0x000142a0476d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-        pcVar4 = (*UNRECOVERED_JUMPTABLE)(param_2);
+        pcVar4 = (*UNRECOVERED_JUMPTABLE)(eventID);
         return pcVar4;
       }
       iVar3 = iVar3 + 1;
@@ -2387,7 +2377,9 @@ bfx::ReplayPlayer::GetEventName(ReplayPlayer *this,ComponentID param_1,ushort pa
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 128 1
 
-bool __cdecl bfx::StartReplayPlayback(char *param_1,char *param_2,int *param_3,bool param_4)
+bool __cdecl
+bfx::StartReplayPlayback
+          (char *replayFilename,char *pErrorDescriptionOut,int *pErrCodeOut,bool bDebugSaveNavgraph)
 
 {
   ReplayPlayer *this;
@@ -2396,8 +2388,8 @@ bool __cdecl bfx::StartReplayPlayback(char *param_1,char *param_2,int *param_3,b
   this = g_pCurInstance->m_pReplayPlayer;
   ReplayPlayer::Stop(this);
   this->m_playbackTime = 0.0;
-  pRVar1 = ReplayParser::Open(this->m_pInstance,param_1,param_2,(ReplayPlayerErrors *)param_3,
-                              param_4);
+  pRVar1 = ReplayParser::Open(this->m_pInstance,replayFilename,pErrorDescriptionOut,
+                              (ReplayPlayerErrors *)pErrCodeOut,bDebugSaveNavgraph);
   this->m_pParser = pRVar1;
   return pRVar1 != (ReplayParser *)0x0;
 }
@@ -2435,16 +2427,16 @@ bool __cdecl bfx::IsReplayPlaybackDone(void)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 128 1
 
-float __cdecl bfx::UpdateReplayPlayback(float param_1,bool param_2)
+float __cdecl bfx::UpdateReplayPlayback(float simTime,bool useTimeFromReplayFile)
 
 {
   float fVar1;
   
   if (g_pCurInstance->m_pReplayPlayer->m_pParser != (ReplayParser *)0x0) {
-    fVar1 = ReplayPlayer::Simulate(g_pCurInstance->m_pReplayPlayer,param_1,param_2);
+    fVar1 = ReplayPlayer::Simulate(g_pCurInstance->m_pReplayPlayer,simTime,useTimeFromReplayFile);
     return fVar1;
   }
-  return param_1;
+  return simTime;
 }
 
 
@@ -2470,42 +2462,42 @@ float __cdecl bfx::GetReplayPlaybackTimeSinceStarted(void)
 void __cdecl bfx::StopReplayPlayback(void)
 
 {
-  ReplayParser *pRVar1;
-  ReplayLogIn *pRVar2;
+  ReplayParser *ptr;
+  ReplayLogIn *pRVar1;
   MemoryManager *this;
-  ReplayPlayer *pRVar3;
+  ReplayPlayer *pRVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
   
-  pRVar3 = g_pCurInstance->m_pReplayPlayer;
-  if (pRVar3 == (ReplayPlayer *)0x0) {
+  pRVar2 = g_pCurInstance->m_pReplayPlayer;
+  if (pRVar2 == (ReplayPlayer *)0x0) {
     return;
   }
-  pRVar1 = pRVar3->m_pParser;
-  if (pRVar1 != (ReplayParser *)0x0) {
-    pRVar2 = pRVar1->m_pLog;
-    if (pRVar2 != (ReplayLogIn *)0x0) {
-      (**(code **)*pRVar2)(pRVar2,1);
+  ptr = pRVar2->m_pParser;
+  if (ptr != (ReplayParser *)0x0) {
+    pRVar1 = ptr->m_pLog;
+    if (pRVar1 != (ReplayLogIn *)0x0) {
+      (**(code **)*pRVar1)(pRVar1,1);
     }
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
       (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(this,pRVar1);
+      MemoryManager::Free(this,ptr);
     }
-    iVar4 = (pRVar3->m_registry).m_size;
-    iVar5 = 0;
-    pRVar3->m_pParser = (ReplayParser *)0x0;
-    if (1 < iVar4) {
-      qsort((pRVar3->m_registry).m_data,(longlong)iVar4,0x28,ReplayPlayer::CompareRegistration);
-      iVar4 = (pRVar3->m_registry).m_size;
+    iVar3 = (pRVar2->m_registry).m_size;
+    iVar4 = 0;
+    pRVar2->m_pParser = (ReplayParser *)0x0;
+    if (1 < iVar3) {
+      qsort((pRVar2->m_registry).m_data,(longlong)iVar3,0x28,ReplayPlayer::CompareRegistration);
+      iVar3 = (pRVar2->m_registry).m_size;
     }
-    if (0 < iVar4) {
+    if (0 < iVar3) {
       do {
-        (*(pRVar3->m_registry).m_data[iVar5].m_clearCB)(pRVar3->m_pInstance);
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < (pRVar3->m_registry).m_size);
+        (*(pRVar2->m_registry).m_data[iVar4].m_clearCB)(pRVar2->m_pInstance);
+        iVar4 = iVar4 + 1;
+      } while (iVar4 < (pRVar2->m_registry).m_size);
     }
   }
   return;
@@ -2517,7 +2509,7 @@ void __cdecl bfx::StopReplayPlayback(void)
 // global MEM_REPLAY 1564a4090 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-ReplayPlayer * __cdecl bfx::CreateReplayPlayer(SystemInstance *param_1)
+ReplayPlayer * __cdecl bfx::CreateReplayPlayer(SystemInstance *pInstance)
 
 {
   MemoryManager *this;
@@ -2539,7 +2531,7 @@ ReplayPlayer * __cdecl bfx::CreateReplayPlayer(SystemInstance *param_1)
     OutOfMemoryCrash();
     return (ReplayPlayer *)0x0;
   }
-  pRVar2->m_pInstance = param_1;
+  pRVar2->m_pInstance = pInstance;
   bVar1 = MEM_REPLAY;
   (pRVar2->m_registry).m_data = (Registration *)0x0;
   (pRVar2->m_registry).m_size = 0;
@@ -2559,72 +2551,72 @@ ReplayPlayer * __cdecl bfx::CreateReplayPlayer(SystemInstance *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::DestroyReplayPlayer(ReplayPlayer *param_1)
+void __cdecl bfx::DestroyReplayPlayer(ReplayPlayer *pReplayPlayer)
 
 {
   uint uVar1;
-  PlaybackFilter *pPVar2;
-  FilterEntry *pFVar3;
-  MemoryManager *pMVar4;
-  ReplayParser *pRVar5;
-  ReplayLogIn *pRVar6;
+  PlaybackFilter *ptr;
+  FilterEntry *ptr_00;
+  MemoryManager *pMVar2;
+  ReplayParser *ptr_01;
+  ReplayLogIn *pRVar3;
   
-  if (param_1 != (ReplayPlayer *)0x0) {
-    pPVar2 = param_1->m_pPlaybackFilter;
-    if (pPVar2 != (PlaybackFilter *)0x0) {
-      pFVar3 = (pPVar2->m_filters).m_data;
-      (pPVar2->m_filters).m_size = 0;
-      if (pFVar3 != (FilterEntry *)0x0) {
-        uVar1 = (pPVar2->m_filters).m_flags;
+  if (pReplayPlayer != (ReplayPlayer *)0x0) {
+    ptr = pReplayPlayer->m_pPlaybackFilter;
+    if (ptr != (PlaybackFilter *)0x0) {
+      ptr_00 = (ptr->m_filters).m_data;
+      (ptr->m_filters).m_size = 0;
+      if (ptr_00 != (FilterEntry *)0x0) {
+        uVar1 = (ptr->m_filters).m_flags;
         if ((uVar1 >> 8 & 1) == 0) {
-          pMVar4 = g_pCurInstance->m_pMemoryManager;
-          if (pMVar4->m_debugFlags == 0) {
-            (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
+          pMVar2 = g_pCurInstance->m_pMemoryManager;
+          if (pMVar2->m_debugFlags == 0) {
+            (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
           }
           else {
-            MemoryManager::Free(pMVar4,pFVar3);
+            MemoryManager::Free(pMVar2,ptr_00);
           }
         }
         else {
-          (pPVar2->m_filters).m_flags = uVar1 & 0xfffffeff;
+          (ptr->m_filters).m_flags = uVar1 & 0xfffffeff;
         }
-        (pPVar2->m_filters).m_data = (FilterEntry *)0x0;
+        (ptr->m_filters).m_data = (FilterEntry *)0x0;
       }
-      (pPVar2->m_filters).m_cap = 0;
-      pMVar4 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar4->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
-      }
-      else {
-        MemoryManager::Free(pMVar4,pPVar2);
-      }
-    }
-    pRVar5 = param_1->m_pParser;
-    param_1->m_pPlaybackFilter = (PlaybackFilter *)0x0;
-    if (pRVar5 != (ReplayParser *)0x0) {
-      pRVar6 = pRVar5->m_pLog;
-      if (pRVar6 != (ReplayLogIn *)0x0) {
-        (**(code **)*pRVar6)(pRVar6,1);
-      }
-      pMVar4 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar4->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
+      (ptr->m_filters).m_cap = 0;
+      pMVar2 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar2->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar4,pRVar5);
+        MemoryManager::Free(pMVar2,ptr);
       }
     }
-    param_1->m_pParser = (ReplayParser *)0x0;
+    ptr_01 = pReplayPlayer->m_pParser;
+    pReplayPlayer->m_pPlaybackFilter = (PlaybackFilter *)0x0;
+    if (ptr_01 != (ReplayParser *)0x0) {
+      pRVar3 = ptr_01->m_pLog;
+      if (pRVar3 != (ReplayLogIn *)0x0) {
+        (**(code **)*pRVar3)(pRVar3,1);
+      }
+      pMVar2 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar2->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+      }
+      else {
+        MemoryManager::Free(pMVar2,ptr_01);
+      }
+    }
+    pReplayPlayer->m_pParser = (ReplayParser *)0x0;
     Array<bfx::ReplayPlayer::Registration>::~Array<bfx::ReplayPlayer::Registration>
-              (&param_1->m_registry);
-    pMVar4 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar4->m_debugFlags == 0) {
+              (&pReplayPlayer->m_registry);
+    pMVar2 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar2->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x000142a045bb. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
+      (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
       return;
     }
-    MemoryManager::Free(pMVar4,param_1);
+    MemoryManager::Free(pMVar2,pReplayPlayer);
   }
   return;
 }
@@ -2646,7 +2638,7 @@ void __cdecl bfx::ResetReplayEventId(void)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::String::operator=(String *this,String *param_1)
+void __thiscall bfx::String::operator=(String *this,String *rhs)
 
 {
   char cVar1;
@@ -2656,7 +2648,7 @@ void __thiscall bfx::String::operator=(String *this,String *param_1)
   char *pcVar5;
   longlong lVar4;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     this_00 = g_pCurInstance->m_pMemoryManager;
     if (this_00->m_debugFlags == 0) {
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
@@ -2664,15 +2656,15 @@ void __thiscall bfx::String::operator=(String *this,String *param_1)
     else {
       MemoryManager::Free(this_00,this->m_data);
     }
-    if (param_1->m_data != (char *)0x0) {
+    if (rhs->m_data != (char *)0x0) {
       lVar3 = -1;
       do {
         lVar4 = lVar3;
         lVar3 = lVar4 + 1;
-      } while (param_1->m_data[lVar3] != '\0');
+      } while (rhs->m_data[lVar3] != '\0');
       pcVar2 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,lVar4 + 2,MEM_DEFAULT);
       this->m_data = pcVar2;
-      pcVar5 = param_1->m_data;
+      pcVar5 = rhs->m_data;
       do {
         cVar1 = *pcVar5;
         pcVar5 = pcVar5 + 1;

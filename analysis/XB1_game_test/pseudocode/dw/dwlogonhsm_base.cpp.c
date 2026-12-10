@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-char * __thiscall dwLogOnHSM_base::ConvertEventToString(dwLogOnHSM_base *this,eHSMEvents param_1)
+char * __thiscall dwLogOnHSM_base::ConvertEventToString(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
   char *pcVar1;
@@ -54,7 +54,7 @@ char * __thiscall dwLogOnHSM_base::ConvertEventToString(dwLogOnHSM_base *this,eH
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)local_178;
-  if (param_1 == HSM_NO_EVENT) {
+  if (event == HSM_NO_EVENT) {
     pcVar1 = "HSM_NO_EVENT";
   }
   else {
@@ -102,7 +102,7 @@ char * __thiscall dwLogOnHSM_base::ConvertEventToString(dwLogOnHSM_base *this,eH
     local_30 = "HSM_EVENT_ON_TIMER_TRANSITION";
     local_28 = "HSM_EVENT_ON_EVENT_TRANSITION";
     local_20 = "HSM_EVENT_ON_RETURN_PARENT";
-    pcVar1 = local_178[(int)param_1];
+    pcVar1 = local_178[(int)event];
   }
   return pcVar1;
 }
@@ -114,7 +114,7 @@ char * __thiscall dwLogOnHSM_base::ConvertEventToString(dwLogOnHSM_base *this,eH
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-char * __thiscall dwLogOnHSM_base::ConvertStateToString(dwLogOnHSM_base *this,eHSMStates param_1)
+char * __thiscall dwLogOnHSM_base::ConvertStateToString(dwLogOnHSM_base *this,eHSMStates state)
 
 {
   char *pcVar1;
@@ -153,10 +153,10 @@ char * __thiscall dwLogOnHSM_base::ConvertStateToString(dwLogOnHSM_base *this,eH
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)local_138;
-  if (param_1 == __HSM_EVENT_NOT_HANDLED__) {
+  if (state == __HSM_EVENT_NOT_HANDLED__) {
     pcVar1 = "__HSM_EVENT_NOT_HANDLED__";
   }
-  else if (param_1 == __HSM_NO_STATE__) {
+  else if (state == __HSM_NO_STATE__) {
     pcVar1 = "__HSM_NO_STATE__";
   }
   else {
@@ -195,7 +195,7 @@ char * __thiscall dwLogOnHSM_base::ConvertStateToString(dwLogOnHSM_base *this,eH
     local_38 = "st_dw_lobby_connecting";
     local_30 = "st_user_authenticated";
     local_28 = "st_refresh_auth_ticket";
-    pcVar1 = local_138[(int)param_1];
+    pcVar1 = local_138[(int)state];
   }
   return pcVar1;
 }
@@ -257,12 +257,12 @@ eHSMStates __thiscall dwLogOnHSM_base::HSM_GetCurrentState(dwLogOnHSM_base *this
 
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-eHSMStates __thiscall dwLogOnHSM_base::HSM_GetParentState(dwLogOnHSM_base *this,eHSMStates param_1)
+eHSMStates __thiscall dwLogOnHSM_base::HSM_GetParentState(dwLogOnHSM_base *this,eHSMStates state)
 
 {
   eHSMStates eVar1;
   
-  eVar1 = HSM_CallStateFunction(this,param_1,HSM_EVENT_ON_RETURN_PARENT);
+  eVar1 = HSM_CallStateFunction(this,state,HSM_EVENT_ON_RETURN_PARENT);
   return eVar1;
 }
 
@@ -271,7 +271,7 @@ eHSMStates __thiscall dwLogOnHSM_base::HSM_GetParentState(dwLogOnHSM_base *this,
 
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-bool __thiscall dwLogOnHSM_base::HSM_IsInState(dwLogOnHSM_base *this,eHSMStates param_1)
+bool __thiscall dwLogOnHSM_base::HSM_IsInState(dwLogOnHSM_base *this,eHSMStates state)
 
 {
   eHSMStates *peVar1;
@@ -281,7 +281,7 @@ bool __thiscall dwLogOnHSM_base::HSM_IsInState(dwLogOnHSM_base *this,eHSMStates 
     lVar2 = 0;
     peVar1 = this->m_HSMStateStack;
     do {
-      if (*peVar1 == param_1) {
+      if (*peVar1 == state) {
         return true;
       }
       lVar2 = lVar2 + 1;
@@ -413,8 +413,8 @@ void __thiscall dwLogOnHSM_base::HSM_Shutdown(dwLogOnHSM_base *this)
 
 {
   int iVar1;
-  eHSMStates eVar2;
-  char *pcVar3;
+  eHSMStates state;
+  char *pcVar2;
   undefined1 auStack_148 [32];
   char *local_128;
   char local_118 [256];
@@ -424,16 +424,16 @@ void __thiscall dwLogOnHSM_base::HSM_Shutdown(dwLogOnHSM_base *this)
   if (this->m_HSMCurrentState != __HSM_NO_STATE__) {
     iVar1 = this->m_HSMStateStackSize;
     while (0 < iVar1) {
-      eVar2 = this->m_HSMStateStack[(longlong)iVar1 + -1];
-      if (eVar2 < __HSM_NUM_TOTAL_STATES__) {
+      state = this->m_HSMStateStack[(longlong)iVar1 + -1];
+      if (state < __HSM_NUM_TOTAL_STATES__) {
         if (this->m_HSMVerboseDebug == true) {
-          pcVar3 = ConvertEventToString(this,HSM_EVENT_ON_EXIT);
-          ConvertStateToString(this,eVar2);
-          local_128 = pcVar3;
+          pcVar2 = ConvertEventToString(this,HSM_EVENT_ON_EXIT);
+          ConvertStateToString(this,state);
+          local_128 = pcVar2;
           sprintf(local_118,"%s called for state %s with event %s\n");
           (**(code **)(this->_padding_ + 0x108))(this,local_118);
         }
-        (*(code *)m_HSMStateFunctionList[(int)eVar2])(this,0x25);
+        (*(code *)m_HSMStateFunctionList[(int)state])(this,0x25);
       }
       iVar1 = this->m_HSMStateStackSize;
     }
@@ -487,7 +487,7 @@ void __thiscall dwLogOnHSM_base::HSM_OnExitState(dwLogOnHSM_base *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall dwLogOnHSM_base::HSM_OnEnterState(dwLogOnHSM_base *this,eHSMStates param_1)
+void __thiscall dwLogOnHSM_base::HSM_OnEnterState(dwLogOnHSM_base *this,eHSMStates newState)
 
 {
   eHSMStates eVar1;
@@ -501,12 +501,12 @@ void __thiscall dwLogOnHSM_base::HSM_OnEnterState(dwLogOnHSM_base *this,eHSMStat
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwlogonhsm_base.cpp",0x11f,
                        ASSERT_TYPE_ASSERT,"(m_HSMStateStackSize <= __HSM_MAX_STATE_DEPTH__)","%s");
   }
-  this->m_HSMStateStack[this->m_HSMStateStackSize] = param_1;
+  this->m_HSMStateStack[this->m_HSMStateStackSize] = newState;
   eVar1 = this->m_HSMStateStack[this->m_HSMStateStackSize];
   this->m_HSMStateStackSize = this->m_HSMStateStackSize + 1;
   this->m_HSMCurrentState = eVar1;
   if (this->m_HSMVerboseDebug == true) {
-    ConvertStateToString(this,param_1);
+    ConvertStateToString(this,newState);
     sprintf(local_118,"%s called for state %s new stack size %d\n");
     (**(code **)(this->_padding_ + 0x108))(this,local_118);
   }
@@ -521,7 +521,7 @@ void __thiscall dwLogOnHSM_base::HSM_OnEnterState(dwLogOnHSM_base *this,eHSMStat
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_CallStateFunction(dwLogOnHSM_base *this,eHSMStates param_1,eHSMEvents param_2)
+dwLogOnHSM_base::HSM_CallStateFunction(dwLogOnHSM_base *this,eHSMStates state,eHSMEvents event)
 
 {
   eHSMStates eVar1;
@@ -532,16 +532,16 @@ dwLogOnHSM_base::HSM_CallStateFunction(dwLogOnHSM_base *this,eHSMStates param_1,
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
-  if (param_1 < __HSM_NUM_TOTAL_STATES__) {
-    if (((this->m_HSMVerboseDebug == true) && (param_2 != HSM_EVENT_ON_UPDATE)) &&
-       (param_2 != HSM_EVENT_ON_RETURN_PARENT)) {
-      pcVar2 = ConvertEventToString(this,param_2);
-      ConvertStateToString(this,param_1);
+  if (state < __HSM_NUM_TOTAL_STATES__) {
+    if (((this->m_HSMVerboseDebug == true) && (event != HSM_EVENT_ON_UPDATE)) &&
+       (event != HSM_EVENT_ON_RETURN_PARENT)) {
+      pcVar2 = ConvertEventToString(this,event);
+      ConvertStateToString(this,state);
       local_138 = pcVar2;
       sprintf(local_128,"%s called for state %s with event %s\n");
       (**(code **)(this->_padding_ + 0x108))(this,local_128);
     }
-    eVar1 = (*(code *)m_HSMStateFunctionList[(int)param_1])(this,param_2);
+    eVar1 = (*(code *)m_HSMStateFunctionList[(int)state])(this,event);
   }
   else {
     eVar1 = __HSM_NO_STATE__;
@@ -556,7 +556,7 @@ dwLogOnHSM_base::HSM_CallStateFunction(dwLogOnHSM_base *this,eHSMStates param_1,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall dwLogOnHSM_base::HSM_TriggerEvent(dwLogOnHSM_base *this,eHSMEvents param_1)
+void __thiscall dwLogOnHSM_base::HSM_TriggerEvent(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
   uint uVar1;
@@ -564,11 +564,11 @@ void __thiscall dwLogOnHSM_base::HSM_TriggerEvent(dwLogOnHSM_base *this,eHSMEven
   char local_128 [256];
   ulonglong local_28;
   
-  if (param_1 < __HSM_NUM_TOTAL_EVENTS__) {
+  if (event < __HSM_NUM_TOTAL_EVENTS__) {
     local_28 = __security_cookie ^ (ulonglong)auStackY_158;
     if (this->m_HSMVerboseDebug == true) {
       ConvertStateToString(this,this->m_HSMCurrentState);
-      ConvertEventToString(this,param_1);
+      ConvertEventToString(this,event);
       sprintf(local_128,"%s with event %s called while in state %s\n");
       (**(code **)(this->_padding_ + 0x108))(this,local_128);
     }
@@ -588,7 +588,7 @@ void __thiscall dwLogOnHSM_base::HSM_TriggerEvent(dwLogOnHSM_base *this,eHSMEven
                          ASSERT_TYPE_ASSERT,"(m_HSMEvents[ nextUnusedEventIndex ] == HSM_NO_EVENT)",
                          "%s");
     }
-    this->m_HSMEvents[uVar1] = param_1;
+    this->m_HSMEvents[uVar1] = event;
     this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + 1;
   }
   return;
@@ -601,43 +601,43 @@ void __thiscall dwLogOnHSM_base::HSM_TriggerEvent(dwLogOnHSM_base *this,eHSMEven
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall dwLogOnHSM_base::HSM_OnEvent(dwLogOnHSM_base *this,eHSMEvents param_1)
+void __thiscall dwLogOnHSM_base::HSM_OnEvent(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  eHSMStates eVar1;
-  int iVar2;
-  char *pcVar3;
-  longlong lVar4;
-  eHSMStates *peVar5;
+  eHSMStates state;
+  int iVar1;
+  char *pcVar2;
+  longlong lVar3;
+  eHSMStates *peVar4;
   undefined1 auStack_168 [32];
   char *local_148;
   char local_138 [256];
   ulonglong local_38;
   
-  if (param_1 < __HSM_NUM_TOTAL_EVENTS__) {
+  if (event < __HSM_NUM_TOTAL_EVENTS__) {
     local_38 = __security_cookie ^ (ulonglong)auStack_168;
-    lVar4 = (longlong)(this->m_HSMStateStackSize + -1);
-    peVar5 = this->m_HSMStateStack + lVar4;
+    lVar3 = (longlong)(this->m_HSMStateStackSize + -1);
+    peVar4 = this->m_HSMStateStack + lVar3;
     do {
-      if (lVar4 < 0) {
+      if (lVar3 < 0) {
         return;
       }
-      eVar1 = *peVar5;
-      lVar4 = lVar4 + -1;
-      peVar5 = peVar5 + -1;
-      if (st_refresh_auth_ticket < eVar1) {
+      state = *peVar4;
+      lVar3 = lVar3 + -1;
+      peVar4 = peVar4 + -1;
+      if (st_refresh_auth_ticket < state) {
         return;
       }
-      if (((this->m_HSMVerboseDebug == true) && (param_1 != HSM_EVENT_ON_UPDATE)) &&
-         (param_1 != HSM_EVENT_ON_RETURN_PARENT)) {
-        pcVar3 = ConvertEventToString(this,param_1);
-        ConvertStateToString(this,eVar1);
-        local_148 = pcVar3;
+      if (((this->m_HSMVerboseDebug == true) && (event != HSM_EVENT_ON_UPDATE)) &&
+         (event != HSM_EVENT_ON_RETURN_PARENT)) {
+        pcVar2 = ConvertEventToString(this,event);
+        ConvertStateToString(this,state);
+        local_148 = pcVar2;
         sprintf(local_138,"%s called for state %s with event %s\n");
         (**(code **)(this->_padding_ + 0x108))(this,local_138);
       }
-      iVar2 = (*(code *)m_HSMStateFunctionList[(int)eVar1])(this,param_1);
-    } while (iVar2 == -2);
+      iVar1 = (*(code *)m_HSMStateFunctionList[(int)state])(this,event);
+    } while (iVar1 == -2);
   }
   return;
 }
@@ -647,26 +647,26 @@ void __thiscall dwLogOnHSM_base::HSM_OnEvent(dwLogOnHSM_base *this,eHSMEvents pa
 
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall dwLogOnHSM_base::HSM_Update(dwLogOnHSM_base *this,int param_1)
+void __thiscall dwLogOnHSM_base::HSM_Update(dwLogOnHSM_base *this,int dt)
 
 {
-  eHSMEvents eVar1;
-  int iVar2;
+  eHSMEvents event;
+  int iVar1;
   
   if (this->m_HSMCurrentState != __HSM_NO_STATE__) {
-    iVar2 = this->m_HSMPendingEventCount;
-    while (0 < iVar2) {
-      eVar1 = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
+    iVar1 = this->m_HSMPendingEventCount;
+    while (0 < iVar1) {
+      event = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
       this->m_HSMEvents[this->m_HSMPendingEventHeadIndex] = HSM_NO_EVENT;
       this->m_HSMPendingEventHeadIndex = this->m_HSMPendingEventHeadIndex + 1;
-      iVar2 = this->m_HSMPendingEventHeadIndex;
+      iVar1 = this->m_HSMPendingEventHeadIndex;
       this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + -1;
-      if (0xf < iVar2) {
-        iVar2 = 0;
+      if (0xf < iVar1) {
+        iVar1 = 0;
       }
-      this->m_HSMPendingEventHeadIndex = iVar2;
-      HSM_OnEvent(this,eVar1);
-      iVar2 = this->m_HSMPendingEventCount;
+      this->m_HSMPendingEventHeadIndex = iVar1;
+      HSM_OnEvent(this,event);
+      iVar1 = this->m_HSMPendingEventCount;
     }
   }
   HSM_OnEvent(this,HSM_EVENT_ON_UPDATE);
@@ -681,38 +681,38 @@ void __thiscall dwLogOnHSM_base::HSM_Update(dwLogOnHSM_base *this,int param_1)
 void __thiscall dwLogOnHSM_base::HSM_ProcessEvents(dwLogOnHSM_base *this)
 
 {
-  eHSMEvents eVar1;
-  int iVar2;
-  eHSMStates eVar3;
-  eHSMStates *peVar4;
-  longlong lVar5;
+  eHSMEvents event;
+  int iVar1;
+  eHSMStates eVar2;
+  eHSMStates *peVar3;
+  longlong lVar4;
   
-  iVar2 = this->m_HSMPendingEventCount;
+  iVar1 = this->m_HSMPendingEventCount;
   do {
-    if (iVar2 < 1) {
+    if (iVar1 < 1) {
       return;
     }
-    eVar1 = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
+    event = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
     this->m_HSMEvents[this->m_HSMPendingEventHeadIndex] = HSM_NO_EVENT;
     this->m_HSMPendingEventHeadIndex = this->m_HSMPendingEventHeadIndex + 1;
-    iVar2 = this->m_HSMPendingEventHeadIndex;
+    iVar1 = this->m_HSMPendingEventHeadIndex;
     this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + -1;
-    if (0xf < iVar2) {
-      iVar2 = 0;
+    if (0xf < iVar1) {
+      iVar1 = 0;
     }
-    this->m_HSMPendingEventHeadIndex = iVar2;
-    if (eVar1 < __HSM_NUM_TOTAL_EVENTS__) {
-      lVar5 = (longlong)(this->m_HSMStateStackSize + -1);
-      peVar4 = this->m_HSMStateStack + lVar5;
+    this->m_HSMPendingEventHeadIndex = iVar1;
+    if (event < __HSM_NUM_TOTAL_EVENTS__) {
+      lVar4 = (longlong)(this->m_HSMStateStackSize + -1);
+      peVar3 = this->m_HSMStateStack + lVar4;
       do {
-        if (lVar5 < 0) break;
-        eVar3 = *peVar4;
-        peVar4 = peVar4 + -1;
-        lVar5 = lVar5 + -1;
-        eVar3 = HSM_CallStateFunction(this,eVar3,eVar1);
-      } while (eVar3 == __HSM_EVENT_NOT_HANDLED__);
+        if (lVar4 < 0) break;
+        eVar2 = *peVar3;
+        peVar3 = peVar3 + -1;
+        lVar4 = lVar4 + -1;
+        eVar2 = HSM_CallStateFunction(this,eVar2,event);
+      } while (eVar2 == __HSM_EVENT_NOT_HANDLED__);
     }
-    iVar2 = this->m_HSMPendingEventCount;
+    iVar1 = this->m_HSMPendingEventCount;
   } while( true );
 }
 
@@ -721,7 +721,7 @@ void __thiscall dwLogOnHSM_base::HSM_ProcessEvents(dwLogOnHSM_base *this)
 
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall dwLogOnHSM_base::HSM_UpdateTimers(dwLogOnHSM_base *this,int param_1)
+void __thiscall dwLogOnHSM_base::HSM_UpdateTimers(dwLogOnHSM_base *this,int dt)
 
 {
   return;
@@ -733,7 +733,7 @@ void __thiscall dwLogOnHSM_base::HSM_UpdateTimers(dwLogOnHSM_base *this,int para
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 void __thiscall
-dwLogOnHSM_base::HSM_StartTimer(dwLogOnHSM_base *this,eHSMEvents param_1,int param_2)
+dwLogOnHSM_base::HSM_StartTimer(dwLogOnHSM_base *this,eHSMEvents timerId,int expirationTime)
 
 {
   return;
@@ -744,7 +744,7 @@ dwLogOnHSM_base::HSM_StartTimer(dwLogOnHSM_base *this,eHSMEvents param_1,int par
 
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall dwLogOnHSM_base::HSM_StopTimer(dwLogOnHSM_base *this,eHSMEvents param_1)
+void __thiscall dwLogOnHSM_base::HSM_StopTimer(dwLogOnHSM_base *this,eHSMEvents timerId)
 
 {
   return;
@@ -758,7 +758,8 @@ void __thiscall dwLogOnHSM_base::HSM_StopTimer(dwLogOnHSM_base *this,eHSMEvents 
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 int __thiscall
-dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHSMStates *param_2)
+dwLogOnHSM_base::HSM_GetPathToState
+          (dwLogOnHSM_base *this,eHSMStates newHSMState,eHSMStates *statePathOut)
 
 {
   eHSMStates eVar1;
@@ -779,15 +780,15 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwlogonhsm_base.cpp",0x1c9,
                          ASSERT_TYPE_ASSERT,"(currentPathDepth < __HSM_MAX_STATE_DEPTH__)","%s");
     }
-    aeStack_78[lVar4] = param_1;
+    aeStack_78[lVar4] = newHSMState;
     iVar2 = iVar3 + 1;
     lVar4 = lVar4 + 1;
     eVar1 = __HSM_NO_STATE__;
-    if (param_1 < __HSM_NUM_TOTAL_STATES__) {
-      eVar1 = (*(code *)m_HSMStateFunctionList[(int)param_1])(this,0x2b);
+    if (newHSMState < __HSM_NUM_TOTAL_STATES__) {
+      eVar1 = (*(code *)m_HSMStateFunctionList[(int)newHSMState])(this,0x2b);
     }
-    param_1 = eVar1;
-  } while (param_1 != __HSM_NO_STATE__);
+    newHSMState = eVar1;
+  } while (newHSMState != __HSM_NO_STATE__);
   if (iVar2 < 1) {
     eVar1 = __HSM_NO_STATE__;
     iVar3 = iVar2;
@@ -795,7 +796,7 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
   else {
     eVar1 = aeStack_78[iVar3];
   }
-  *param_2 = eVar1;
+  *statePathOut = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -803,7 +804,7 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[1] = eVar1;
+  statePathOut[1] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -811,7 +812,7 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[2] = eVar1;
+  statePathOut[2] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -819,7 +820,7 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[3] = eVar1;
+  statePathOut[3] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -827,7 +828,7 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[4] = eVar1;
+  statePathOut[4] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -835,7 +836,7 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[5] = eVar1;
+  statePathOut[5] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -843,7 +844,7 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[6] = eVar1;
+  statePathOut[6] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -851,7 +852,7 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[7] = eVar1;
+  statePathOut[7] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -859,7 +860,7 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[8] = eVar1;
+  statePathOut[8] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -867,12 +868,12 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_78[iVar3];
   }
-  param_2[9] = eVar1;
+  statePathOut[9] = eVar1;
   if (iVar3 < 1) {
-    param_2[10] = __HSM_NO_STATE__;
+    statePathOut[10] = __HSM_NO_STATE__;
   }
   else {
-    param_2[10] = aeStack_78[(longlong)iVar3 + -1];
+    statePathOut[10] = aeStack_78[(longlong)iVar3 + -1];
   }
   return iVar2;
 }
@@ -884,7 +885,7 @@ dwLogOnHSM_base::HSM_GetPathToState(dwLogOnHSM_base *this,eHSMStates param_1,eHS
 
 int __thiscall
 dwLogOnHSM_base::HSM_FindDivergentNodeIndexInPaths
-          (dwLogOnHSM_base *this,eHSMStates *param_1,eHSMStates *param_2)
+          (dwLogOnHSM_base *this,eHSMStates *pathA,eHSMStates *pathB)
 
 {
   ulonglong uVar1;
@@ -892,15 +893,15 @@ dwLogOnHSM_base::HSM_FindDivergentNodeIndexInPaths
   ulonglong uVar3;
   
   uVar1 = 0;
-  lVar2 = (longlong)param_1 - (longlong)param_2;
+  lVar2 = (longlong)pathA - (longlong)pathB;
   uVar3 = uVar1;
   do {
-    if (*(eHSMStates *)(lVar2 + (longlong)param_2) != *param_2) {
+    if (*(eHSMStates *)(lVar2 + (longlong)pathB) != *pathB) {
       return (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
     uVar1 = uVar1 + 1;
-    param_2 = param_2 + 1;
+    pathB = pathB + 1;
   } while ((longlong)uVar1 < 0xb);
   return 0xb;
 }
@@ -912,7 +913,7 @@ dwLogOnHSM_base::HSM_FindDivergentNodeIndexInPaths
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
-void __thiscall dwLogOnHSM_base::HSM_OnTransition(dwLogOnHSM_base *this,eHSMStates param_1)
+void __thiscall dwLogOnHSM_base::HSM_OnTransition(dwLogOnHSM_base *this,eHSMStates state)
 
 {
   eHSMStates eVar1;
@@ -932,13 +933,13 @@ void __thiscall dwLogOnHSM_base::HSM_OnTransition(dwLogOnHSM_base *this,eHSMStat
   
   local_28 = __security_cookie ^ (ulonglong)auStack_188;
   if (this->m_HSMVerboseDebug == true) {
-    pcVar3 = ConvertStateToString(this,param_1);
+    pcVar3 = ConvertStateToString(this,state);
     ConvertStateToString(this,this->m_HSMCurrentState);
     local_168 = pcVar3;
     sprintf(local_128,"%s called, going from %s to %s\n");
     (**(code **)(this->_padding_ + 0x108))(this,local_128);
   }
-  uVar2 = HSM_GetPathToState(this,param_1,local_158);
+  uVar2 = HSM_GetPathToState(this,state,local_158);
   uVar8 = 0;
   uVar7 = uVar8;
   do {
@@ -981,10 +982,10 @@ LAB_141b05541:
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_dwLogOnHSM(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_dwLogOnHSM(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case AUTH_ERROR:
     HSM_OnTransition(this,st_offline_auth_error);
     return __HSM_NO_STATE__;
@@ -1012,23 +1013,23 @@ switchD_141b029b7_caseD_26:
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_offline(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_offline(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == START_AUTHENTICATION) {
+  if (event == START_AUTHENTICATION) {
     HSM_OnTransition(this,st_determine_cross_auth_start);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_ENTER) {
+    if (event == HSM_EVENT_ON_ENTER) {
       HSM_OnEnterState(this,st_offline);
       return __HSM_NO_STATE__;
     }
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return __HSM_ROOT_STATE__;
@@ -1043,19 +1044,19 @@ dwLogOnHSM_base::HSM_StateFunction_st_offline(dwLogOnHSM_base *this,eHSMEvents p
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_handle_error(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_handle_error(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_handle_error);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_offline;
@@ -1070,20 +1071,20 @@ dwLogOnHSM_base::HSM_StateFunction_st_handle_error(dwLogOnHSM_base *this,eHSMEve
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_offline_auth_error(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_offline_auth_error(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_offline_auth_error);
     (**(code **)(this->_padding_ + 8))(this);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_handle_error;
@@ -1099,23 +1100,23 @@ dwLogOnHSM_base::HSM_StateFunction_st_offline_auth_error(dwLogOnHSM_base *this,e
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_determine_cross_auth_start
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == CROSS_AUTH_BEGIN) {
+  if (event == CROSS_AUTH_BEGIN) {
     HSM_OnTransition(this,st_cross_authenticating);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_determine_cross_auth_start);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return __HSM_ROOT_STATE__;
@@ -1131,19 +1132,19 @@ dwLogOnHSM_base::HSM_StateFunction_st_determine_cross_auth_start
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_authentication_in_progress
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_authentication_in_progress);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return __HSM_ROOT_STATE__;
@@ -1158,10 +1159,10 @@ dwLogOnHSM_base::HSM_StateFunction_st_authentication_in_progress
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_cross_authenticating(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_cross_authenticating(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case START_LOBBY_CONNECT:
     HSM_OnTransition(this,st_dw_lobby_connect_start);
     return __HSM_NO_STATE__;
@@ -1209,10 +1210,10 @@ switchD_141b02d21_caseD_26:
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_console_cross_auth(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_console_cross_auth(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case CONSOLE_CROSS_AUTH_STARTED:
     HSM_OnTransition(this,st_console_wait_for_auth_reply);
     return __HSM_NO_STATE__;
@@ -1242,22 +1243,22 @@ dwLogOnHSM_base::HSM_StateFunction_st_console_cross_auth(dwLogOnHSM_base *this,e
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_console_wait_for_auth_reply
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_console_wait_for_auth_reply);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0x28))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return st_console_cross_auth;
@@ -1270,22 +1271,22 @@ dwLogOnHSM_base::HSM_StateFunction_st_console_wait_for_auth_reply
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_console_dw_account_registration
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_console_dw_account_registration);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0x30))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return st_console_cross_auth;
@@ -1297,10 +1298,10 @@ dwLogOnHSM_base::HSM_StateFunction_st_console_dw_account_registration
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_battlenet_cross_auth(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_battlenet_cross_auth(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case DEMONWARE_ACCOUNT_REGISTRATION:
     HSM_OnTransition(this,st_battlenet_dw_account_registration);
     return __HSM_NO_STATE__;
@@ -1330,22 +1331,22 @@ dwLogOnHSM_base::HSM_StateFunction_st_battlenet_cross_auth(dwLogOnHSM_base *this
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_battlenet_wait_for_auth_reply
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_battlenet_wait_for_auth_reply);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0x28))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return st_battlenet_cross_auth;
@@ -1358,22 +1359,22 @@ dwLogOnHSM_base::HSM_StateFunction_st_battlenet_wait_for_auth_reply
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_battlenet_dw_account_registration
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_battlenet_dw_account_registration);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0x30))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return st_battlenet_cross_auth;
@@ -1385,10 +1386,10 @@ dwLogOnHSM_base::HSM_StateFunction_st_battlenet_dw_account_registration
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_wegame_cross_auth(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_wegame_cross_auth(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case DEMONWARE_ACCOUNT_REGISTRATION:
     HSM_OnTransition(this,st_wegame_dw_account_registration);
     return __HSM_NO_STATE__;
@@ -1424,25 +1425,24 @@ switchD_141b03371_caseD_26:
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_wegame_wait_app_ticket
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_wegame_wait_app_ticket(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == WIN_WEGAME_APP_TICKET_RETRIEVED) {
+  if (event == WIN_WEGAME_APP_TICKET_RETRIEVED) {
     HSM_OnTransition(this,st_wegame_start_dw_auth);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_wegame_wait_app_ticket);
     (**(code **)(this->_padding_ + 0x40))(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return st_wegame_cross_auth;
@@ -1457,20 +1457,20 @@ dwLogOnHSM_base::HSM_StateFunction_st_wegame_wait_app_ticket
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_wegame_start_dw_auth(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_wegame_start_dw_auth(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_wegame_start_dw_auth);
     (**(code **)(this->_padding_ + 0x50))(this);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_wegame_cross_auth;
@@ -1485,22 +1485,22 @@ dwLogOnHSM_base::HSM_StateFunction_st_wegame_start_dw_auth(dwLogOnHSM_base *this
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_wegame_wait_dw_reply(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_wegame_wait_dw_reply(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_wegame_wait_dw_reply);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0x58))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return st_wegame_cross_auth;
@@ -1513,22 +1513,22 @@ dwLogOnHSM_base::HSM_StateFunction_st_wegame_wait_dw_reply(dwLogOnHSM_base *this
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_wegame_dw_account_registration
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_wegame_dw_account_registration);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0x30))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return st_wegame_cross_auth;
@@ -1540,23 +1540,23 @@ dwLogOnHSM_base::HSM_StateFunction_st_wegame_dw_account_registration
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_steam_cross_auth(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_steam_cross_auth(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == WIN_CROSS_AUTH_RESOLVED) {
+  if (event == WIN_CROSS_AUTH_RESOLVED) {
     HSM_OnTransition(this,st_win_get_app_ticket);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_steam_cross_auth);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return st_cross_authenticating;
@@ -1571,23 +1571,23 @@ dwLogOnHSM_base::HSM_StateFunction_st_steam_cross_auth(dwLogOnHSM_base *this,eHS
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_win_get_app_ticket(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_win_get_app_ticket(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == WIN_STEAM_TICKET_REQUESTED) {
+  if (event == WIN_STEAM_TICKET_REQUESTED) {
     HSM_OnTransition(this,st_steam_ticket_requested);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_win_get_app_ticket);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return st_steam_cross_auth;
@@ -1602,24 +1602,23 @@ dwLogOnHSM_base::HSM_StateFunction_st_win_get_app_ticket(dwLogOnHSM_base *this,e
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_steam_ticket_requested
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_steam_ticket_requested(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == WIN_STEAM_TICKET_BACKOFF) {
+  if (event == WIN_STEAM_TICKET_BACKOFF) {
     HSM_OnTransition(this,st_offline);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_steam_ticket_requested);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return st_win_get_app_ticket;
@@ -1634,10 +1633,10 @@ dwLogOnHSM_base::HSM_StateFunction_st_steam_ticket_requested
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_win_cross_auth(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_win_cross_auth(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case WIN_CROSS_AUTH_IN_PROGRESS:
     HSM_OnTransition(this,st_win_cross_authenticating);
     return __HSM_NO_STATE__;
@@ -1666,22 +1665,22 @@ dwLogOnHSM_base::HSM_StateFunction_st_win_cross_auth(dwLogOnHSM_base *this,eHSME
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_win_create_account(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_win_create_account(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_win_create_account);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0x80))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return st_win_cross_auth;
@@ -1694,22 +1693,22 @@ dwLogOnHSM_base::HSM_StateFunction_st_win_create_account(dwLogOnHSM_base *this,e
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_win_cross_authenticating
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_win_cross_authenticating);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0x88))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return st_win_cross_auth;
@@ -1721,10 +1720,10 @@ dwLogOnHSM_base::HSM_StateFunction_st_win_cross_authenticating
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_ds_cross_auth(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_ds_cross_auth(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case DS_USE_STATIC_SERVER_LICENSE:
     HSM_OnTransition(this,st_ds_use_static_server_license);
     return __HSM_NO_STATE__;
@@ -1754,23 +1753,23 @@ dwLogOnHSM_base::HSM_StateFunction_ds_cross_auth(dwLogOnHSM_base *this,eHSMEvent
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_ds_use_static_server_license
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == DS_AUTHORIZING_STATIC_SERVER_LICENSE) {
+  if (event == DS_AUTHORIZING_STATIC_SERVER_LICENSE) {
     HSM_OnTransition(this,st_ds_authorizing_static_server_license);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_ds_use_static_server_license);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return ds_cross_auth;
@@ -1786,22 +1785,22 @@ dwLogOnHSM_base::HSM_StateFunction_st_ds_use_static_server_license
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_ds_authorizing_static_server_license
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_ds_authorizing_static_server_license);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0x98))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return st_ds_use_static_server_license;
@@ -1813,11 +1812,10 @@ dwLogOnHSM_base::HSM_StateFunction_st_ds_authorizing_static_server_license
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_ds_get_server_license
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_ds_get_server_license(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case DS_SERVER_LICENSE_TRYING_CACHED_LICENSE:
   case DS_AUTHORIZING_SERVER_LICENSE:
     HSM_OnTransition(this,st_ds_authorizing_server_license);
@@ -1848,23 +1846,23 @@ dwLogOnHSM_base::HSM_StateFunction_st_ds_get_server_license
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_ds_server_license_requested
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == DS_AUTHORIZING_SERVER_LICENSE) {
+  if (event == DS_AUTHORIZING_SERVER_LICENSE) {
     HSM_OnTransition(this,st_ds_authorizing_server_license);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_ds_server_license_requested);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return st_ds_get_server_license;
@@ -1880,22 +1878,22 @@ dwLogOnHSM_base::HSM_StateFunction_st_ds_server_license_requested
 
 eHSMStates __thiscall
 dwLogOnHSM_base::HSM_StateFunction_st_ds_authorizing_server_license
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+          (dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_ds_authorizing_server_license);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_UPDATE) {
+  if (event == HSM_EVENT_ON_UPDATE) {
     (**(code **)(this->_padding_ + 0xb0))();
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_RETURN_PARENT) {
     return __HSM_EVENT_NOT_HANDLED__;
   }
   return ds_cross_auth;
@@ -1907,11 +1905,10 @@ dwLogOnHSM_base::HSM_StateFunction_st_ds_authorizing_server_license
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_dw_lobby_connect_start
-          (dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_dw_lobby_connect_start(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case LOBBY_CONNECTING:
     HSM_OnTransition(this,st_dw_lobby_connecting);
     return __HSM_NO_STATE__;
@@ -1940,23 +1937,23 @@ dwLogOnHSM_base::HSM_StateFunction_st_dw_lobby_connect_start
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_dw_queued(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_dw_queued(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == POPPED_FROM_QUEUE) {
+  if (event == POPPED_FROM_QUEUE) {
     HSM_OnTransition(this,st_dw_lobby_connecting);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_dw_queued);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return st_authentication_in_progress;
@@ -1971,23 +1968,23 @@ dwLogOnHSM_base::HSM_StateFunction_st_dw_queued(dwLogOnHSM_base *this,eHSMEvents
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_dw_lobby_connecting(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_dw_lobby_connecting(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == DEMONWARE_CONNECTED) {
+  if (event == DEMONWARE_CONNECTED) {
     HSM_OnTransition(this,st_user_authenticated);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_dw_lobby_connecting);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return st_authentication_in_progress;
@@ -2005,25 +2002,25 @@ dwLogOnHSM_base::HSM_StateFunction_st_dw_lobby_connecting(dwLogOnHSM_base *this,
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_user_authenticated(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_user_authenticated(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == REFRESH_AUTH_TICKET) {
+  if (event == REFRESH_AUTH_TICKET) {
     HSM_OnTransition(this,st_refresh_auth_ticket);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_user_authenticated);
     (**(code **)(this->_padding_ + 0xe8))(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     (**(code **)(this->_padding_ + 0xf0))();
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return __HSM_ROOT_STATE__;
@@ -2040,24 +2037,24 @@ dwLogOnHSM_base::HSM_StateFunction_st_user_authenticated(dwLogOnHSM_base *this,e
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 eHSMStates __thiscall
-dwLogOnHSM_base::HSM_StateFunction_st_refresh_auth_ticket(dwLogOnHSM_base *this,eHSMEvents param_1)
+dwLogOnHSM_base::HSM_StateFunction_st_refresh_auth_ticket(dwLogOnHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == TICKET_REFRESH_SUCCESS) {
+  if (event == TICKET_REFRESH_SUCCESS) {
     HSM_OnTransition(this,st_user_authenticated);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_refresh_auth_ticket);
     (**(code **)(this->_padding_ + 0xf8))(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 == HSM_EVENT_ON_EXIT) {
+  if (event == HSM_EVENT_ON_EXIT) {
     HSM_OnExitState(this);
     return __HSM_NO_STATE__;
   }
-  if (param_1 != HSM_EVENT_ON_UPDATE) {
-    if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+  if (event != HSM_EVENT_ON_UPDATE) {
+    if (event != HSM_EVENT_ON_RETURN_PARENT) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
     return st_user_authenticated;

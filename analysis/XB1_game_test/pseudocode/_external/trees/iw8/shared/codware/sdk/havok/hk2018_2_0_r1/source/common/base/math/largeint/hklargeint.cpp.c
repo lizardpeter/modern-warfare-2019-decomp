@@ -2,7 +2,7 @@
 
 // 143A99F80  shiftLeft  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:13)
 
-void __cdecl hkLargeIntImpl::shiftLeft(ulong64 *param_1,ulong64 *param_2,uint param_3,uint param_4)
+void __cdecl hkLargeIntImpl::shiftLeft(ulong64 *a,ulong64 *out,uint N,uint shift)
 
 {
   ulonglong uVar1;
@@ -12,13 +12,13 @@ void __cdecl hkLargeIntImpl::shiftLeft(ulong64 *param_1,ulong64 *param_2,uint pa
   ulong64 uVar5;
   longlong lVar6;
   
-  uVar1 = (ulonglong)(param_4 >> 6);
-  bVar2 = (byte)param_4 & 0x3f;
-  iVar4 = param_3 - 1;
+  uVar1 = (ulonglong)(shift >> 6);
+  bVar2 = (byte)shift & 0x3f;
+  iVar4 = N - 1;
   if ((longlong)uVar1 <= (longlong)iVar4) {
     lVar6 = (longlong)iVar4 - uVar1;
-    iVar4 = iVar4 - (param_4 >> 6);
-    puVar3 = param_1 + lVar6;
+    iVar4 = iVar4 - (shift >> 6);
+    puVar3 = a + lVar6;
     lVar6 = lVar6 + 1;
     do {
       uVar5 = 0;
@@ -26,14 +26,14 @@ void __cdecl hkLargeIntImpl::shiftLeft(ulong64 *param_1,ulong64 *param_2,uint pa
         uVar5 = puVar3[-1];
       }
       iVar4 = iVar4 + -1;
-      *(ulong64 *)((uVar1 * 8 - (longlong)param_1) + (longlong)param_2 + (longlong)puVar3) =
+      *(ulong64 *)((uVar1 * 8 - (longlong)a) + (longlong)out + (longlong)puVar3) =
            *puVar3 << bVar2 | uVar5 >> 0x40 - bVar2;
       puVar3 = puVar3 + -1;
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
   }
   while (uVar1 = uVar1 - 1, -1 < (longlong)uVar1) {
-    param_2[uVar1] = 0;
+    out[uVar1] = 0;
   }
   return;
 }
@@ -41,8 +41,7 @@ void __cdecl hkLargeIntImpl::shiftLeft(ulong64 *param_1,ulong64 *param_2,uint pa
 
 // 143A9A110  shiftRightLogical  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:31)
 
-void __cdecl
-hkLargeIntImpl::shiftRightLogical(ulong64 *param_1,ulong64 *param_2,uint param_3,uint param_4)
+void __cdecl hkLargeIntImpl::shiftRightLogical(ulong64 *a,ulong64 *out,uint N,uint shift)
 
 {
   uint uVar1;
@@ -54,29 +53,29 @@ hkLargeIntImpl::shiftRightLogical(ulong64 *param_1,ulong64 *param_2,uint param_3
   ulong64 *puVar7;
   ulonglong uVar8;
   
-  uVar1 = param_4 >> 6;
+  uVar1 = shift >> 6;
   uVar2 = (ulonglong)uVar1;
-  bVar5 = (byte)param_4 & 0x3f;
-  uVar4 = param_3 - uVar1;
+  bVar5 = (byte)shift & 0x3f;
+  uVar4 = N - uVar1;
   if (uVar4 != 0) {
     uVar8 = (ulonglong)uVar4;
-    puVar7 = param_2;
+    puVar7 = out;
     do {
       uVar3 = uVar1 + 1;
-      if (uVar3 < param_3) {
-        uVar6 = param_1[uVar3];
+      if (uVar3 < N) {
+        uVar6 = a[uVar3];
       }
       else {
         uVar6 = 0;
       }
-      *puVar7 = param_1[uVar1] >> bVar5 | uVar6 << 0x40 - bVar5;
+      *puVar7 = a[uVar1] >> bVar5 | uVar6 << 0x40 - bVar5;
       puVar7 = puVar7 + 1;
       uVar8 = uVar8 - 1;
       uVar1 = uVar3;
     } while (uVar8 != 0);
   }
-  if (uVar4 < param_3) {
-    puVar7 = param_2 + uVar4;
+  if (uVar4 < N) {
+    puVar7 = out + uVar4;
     for (; uVar2 != 0; uVar2 = uVar2 - 1) {
       *puVar7 = 0;
       puVar7 = puVar7 + 1;
@@ -88,8 +87,7 @@ hkLargeIntImpl::shiftRightLogical(ulong64 *param_1,ulong64 *param_2,uint param_3
 
 // 143A9A040  shiftRightArithmetic  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:49)
 
-void __cdecl
-hkLargeIntImpl::shiftRightArithmetic(ulong64 *param_1,ulong64 *param_2,uint param_3,uint param_4)
+void __cdecl hkLargeIntImpl::shiftRightArithmetic(ulong64 *a,ulong64 *out,uint N,uint shift)
 
 {
   ulong64 uVar1;
@@ -102,28 +100,28 @@ hkLargeIntImpl::shiftRightArithmetic(ulong64 *param_1,ulong64 *param_2,uint para
   ulonglong uVar8;
   uint uVar9;
   
-  uVar1 = param_1[param_3 - 1];
-  uVar9 = param_4 >> 6;
-  bVar4 = (byte)param_4 & 0x3f;
-  uVar5 = param_3 - uVar9;
+  uVar1 = a[N - 1];
+  uVar9 = shift >> 6;
+  bVar4 = (byte)shift & 0x3f;
+  uVar5 = N - uVar9;
   if (uVar5 != 0) {
     uVar8 = (ulonglong)uVar5;
-    puVar7 = param_2;
+    puVar7 = out;
     uVar3 = uVar9;
     do {
       uVar2 = uVar3 + 1;
       uVar6 = (longlong)uVar1 >> 0x3f;
-      if (uVar2 < param_3) {
-        uVar6 = param_1[uVar2];
+      if (uVar2 < N) {
+        uVar6 = a[uVar2];
       }
-      *puVar7 = param_1[uVar3] >> bVar4 | uVar6 << 0x40 - bVar4;
+      *puVar7 = a[uVar3] >> bVar4 | uVar6 << 0x40 - bVar4;
       puVar7 = puVar7 + 1;
       uVar8 = uVar8 - 1;
       uVar3 = uVar2;
     } while (uVar8 != 0);
   }
-  if (uVar5 < param_3) {
-    puVar7 = param_2 + uVar5;
+  if (uVar5 < N) {
+    puVar7 = out + uVar5;
     for (uVar8 = (ulonglong)uVar9; uVar8 != 0; uVar8 = uVar8 - 1) {
       *puVar7 = (longlong)uVar1 >> 0x3f;
       puVar7 = puVar7 + 1;
@@ -140,9 +138,7 @@ hkLargeIntImpl::shiftRightArithmetic(ulong64 *param_1,ulong64 *param_2,uint para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hkLargeIntImpl::multiplyUnsigned
-          (ulong64 *param_1,ulong64 *param_2,ulong64 *param_3,uint param_4,uint param_5,uint param_6
-          )
+hkLargeIntImpl::multiplyUnsigned(ulong64 *a,ulong64 *b,ulong64 *prod,uint Na,uint Nb,uint Nprod)
 
 {
   ulonglong *puVar1;
@@ -172,17 +168,17 @@ hkLargeIntImpl::multiplyUnsigned
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)local_e8;
-  if (0 < (int)(param_6 << 1)) {
-    puVar11 = param_3;
-    for (uVar9 = (ulonglong)(param_6 << 1); uVar9 != 0; uVar9 = uVar9 - 1) {
+  if (0 < (int)(Nprod << 1)) {
+    puVar11 = prod;
+    for (uVar9 = (ulonglong)(Nprod << 1); uVar9 != 0; uVar9 = uVar9 - 1) {
       *(undefined4 *)puVar11 = 0;
       puVar11 = (ulong64 *)((longlong)puVar11 + 4);
     }
   }
   uVar9 = 0;
-  if (param_4 != 0) {
+  if (Na != 0) {
     do {
-      uVar2 = *param_1;
+      uVar2 = *a;
       local_d8._16_16_ = (undefined1  [16])g_vectorfConstants[5];
       local_d8._0_16_ = (undefined1  [16])g_vectorfConstants[5];
       uVar14 = (uint)uVar9;
@@ -191,11 +187,11 @@ hkLargeIntImpl::multiplyUnsigned
       local_98 = local_d8;
       local_78 = local_d8;
       local_58 = g_vectorfConstants[5];
-      auVar6 = vpminud_avx(ZEXT416(param_5),ZEXT416(param_6 - uVar14));
+      auVar6 = vpminud_avx(ZEXT416(Nb),ZEXT416(Nprod - uVar14));
       uVar18 = auVar6._0_4_;
       uVar10 = 0;
       uVar12 = 0;
-      puVar8 = param_2;
+      puVar8 = b;
       uVar15 = uVar10;
       if (uVar18 != 0) {
         do {
@@ -218,12 +214,12 @@ hkLargeIntImpl::multiplyUnsigned
       bVar17 = false;
       *(ulonglong *)(local_d8 + (ulonglong)(uVar18 + uVar14 + 1) * 8) =
            (ulonglong)CARRY8(uVar10,(ulonglong)bVar16);
-      if (uVar14 < param_6) {
-        lVar13 = (longlong)(int)(param_6 - uVar14);
+      if (uVar14 < Nprod) {
+        lVar13 = (longlong)(int)(Nprod - uVar14);
         puVar8 = (ulonglong *)(local_d8 + uVar9 * 8);
-        puVar11 = param_3 + uVar9;
+        puVar11 = prod + uVar9;
         do {
-          puVar1 = (ulonglong *)(((longlong)param_3 - (longlong)local_d8) + (longlong)puVar8);
+          puVar1 = (ulonglong *)(((longlong)prod - (longlong)local_d8) + (longlong)puVar8);
           uVar9 = (ulonglong)bVar17;
           uVar2 = *puVar8 + *puVar1;
           bVar17 = CARRY8(*puVar8,*puVar1) || CARRY8(uVar2,uVar9);
@@ -234,8 +230,8 @@ hkLargeIntImpl::multiplyUnsigned
         } while (lVar13 != 0);
       }
       uVar9 = (ulonglong)(uVar14 + 1);
-      param_1 = param_1 + 1;
-    } while (uVar14 + 1 < param_4);
+      a = a + 1;
+    } while (uVar14 + 1 < Na);
   }
   return;
 }
@@ -246,8 +242,7 @@ hkLargeIntImpl::multiplyUnsigned
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4,int param_5)
+void __cdecl hkLargeIntDivideUnsigned(uint *a,uint *b,uint *quotient,uint *remainder,int N)
 
 {
   int iVar1;
@@ -294,11 +289,11 @@ hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_158;
-  uVar14 = (ulonglong)(uint)param_5;
-  lVar6 = (longlong)param_5;
-  local_134 = param_5;
-  if (param_1[lVar6 + -1] == 0) {
-    puVar15 = param_1 + lVar6 + -1;
+  uVar14 = (ulonglong)(uint)N;
+  lVar6 = (longlong)N;
+  local_134 = N;
+  if (a[lVar6 + -1] == 0) {
+    puVar15 = a + lVar6 + -1;
     lVar13 = lVar6;
     do {
       if (lVar13 < 1) break;
@@ -307,9 +302,9 @@ hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4
       lVar13 = lVar13 + -1;
     } while (*puVar15 == 0);
   }
-  uVar25 = param_5;
-  if (param_2[lVar6 + -1] == 0) {
-    puVar15 = param_2 + lVar6 + -1;
+  uVar25 = N;
+  if (b[lVar6 + -1] == 0) {
+    puVar15 = b + lVar6 + -1;
     do {
       if (lVar6 < 1) break;
       puVar15 = puVar15 + -1;
@@ -320,17 +315,17 @@ hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4
   if (uVar25 != 0) {
     if (local_134 < (int)uVar25) {
       uVar7 = uVar14;
-      if (0 < param_5) {
+      if (0 < N) {
         for (; uVar7 != 0; uVar7 = uVar7 - 1) {
-          *param_3 = 0;
-          param_3 = param_3 + 1;
+          *quotient = 0;
+          quotient = quotient + 1;
         }
       }
-      if ((param_4 != (uint *)0x0) && (0 < param_5)) {
-        lVar6 = (longlong)param_4 - (longlong)param_1;
+      if ((remainder != (uint *)0x0) && (0 < N)) {
+        lVar6 = (longlong)remainder - (longlong)a;
         do {
-          *(uint *)(lVar6 + (longlong)param_1) = *param_1;
-          param_1 = param_1 + 1;
+          *(uint *)(lVar6 + (longlong)a) = *a;
+          a = a + 1;
           uVar14 = uVar14 - 1;
         } while (uVar14 != 0);
       }
@@ -340,11 +335,10 @@ hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4
       if (uVar25 == 1) {
         lVar6 = (longlong)(local_134 + -1);
         if (-1 < local_134 + -1) {
-          uVar25 = *param_2;
-          puVar15 = param_3 + lVar6;
+          uVar25 = *b;
+          puVar15 = quotient + lVar6;
           do {
-            uVar7 = (ulonglong)
-                    *(uint *)(((longlong)param_1 - (longlong)param_3) + (longlong)puVar15) +
+            uVar7 = (ulonglong)*(uint *)(((longlong)a - (longlong)quotient) + (longlong)puVar15) +
                     (uVar14 << 0x20);
             uVar14 = uVar7 % (ulonglong)uVar25;
             lVar6 = lVar6 + -1;
@@ -352,30 +346,29 @@ hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4
             puVar15 = puVar15 + -1;
           } while (-1 < lVar6);
         }
-        if (0 < param_5 - local_134) {
-          puVar15 = param_3 + local_134;
-          for (uVar7 = (ulonglong)(uint)(param_5 - local_134); uVar7 != 0; uVar7 = uVar7 - 1) {
+        if (0 < N - local_134) {
+          puVar15 = quotient + local_134;
+          for (uVar7 = (ulonglong)(uint)(N - local_134); uVar7 != 0; uVar7 = uVar7 - 1) {
             *puVar15 = 0;
             puVar15 = puVar15 + 1;
           }
         }
-        if (param_4 != (uint *)0x0) {
-          if (-1 < param_5 + -2) {
-            puVar15 = param_4;
-            for (uVar7 = (ulonglong)(param_5 - 1); puVar15 = puVar15 + 1, uVar7 != 0;
-                uVar7 = uVar7 - 1) {
+        if (remainder != (uint *)0x0) {
+          if (-1 < N + -2) {
+            puVar15 = remainder;
+            for (uVar7 = (ulonglong)(N - 1); puVar15 = puVar15 + 1, uVar7 != 0; uVar7 = uVar7 - 1) {
               *puVar15 = 0;
             }
           }
-          *param_4 = (uint)uVar14;
+          *remainder = (uint)uVar14;
         }
       }
       else {
         lVar6 = (longlong)(int)uVar25 + -1;
         local_130 = (longlong)local_134;
-        puVar15 = param_2 + lVar6;
+        puVar15 = b + lVar6;
         local_118 = lVar6 * 4;
-        uVar11 = param_2[lVar6] | param_2[lVar6] >> 1;
+        uVar11 = b[lVar6] | b[lVar6] >> 1;
         uVar11 = uVar11 | uVar11 >> 2;
         uVar11 = uVar11 | uVar11 >> 4;
         uVar11 = uVar11 | uVar11 >> 8;
@@ -384,44 +377,44 @@ hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4
         auVar26 = ZEXT416(uVar11);
         uVar17 = 0;
         local_138 = uVar11;
-        local_128 = param_4;
-        local_120 = param_3;
+        local_128 = remainder;
+        local_120 = quotient;
         if (uVar11 == 0) {
-          hkString::memCpy(&local_f8,param_1,local_134 * 4);
+          hkString::memCpy(&local_f8,a,local_134 * 4);
           local_f4[local_130 + -1] = 0;
-          hkString::memCpy(auStack_b0 + 2,param_2,uVar25 * 4);
+          hkString::memCpy(auStack_b0 + 2,b,uVar25 * 4);
           auVar26 = auVar27._0_16_;
         }
         else {
           bVar5 = (byte)uVar11;
           bVar10 = 0x20 - bVar5;
           lVar13 = (longlong)local_134 + -1;
-          uVar23 = param_1[lVar13];
+          uVar23 = a[lVar13];
           local_f4[local_130 + -1] = uVar23 >> (bVar10 & 0x1f);
           if (0 < lVar13) {
-            puVar21 = param_1 + lVar13;
+            puVar21 = a + lVar13;
             do {
               uVar12 = puVar21[-1];
               lVar13 = lVar13 + -1;
-              *(uint *)((longlong)puVar21 + (longlong)local_f4 + (-4 - (longlong)param_1)) =
+              *(uint *)((longlong)puVar21 + (longlong)local_f4 + (-4 - (longlong)a)) =
                    uVar23 << (bVar5 & 0x1f) | uVar12 >> (bVar10 & 0x1f);
               puVar21 = puVar21 + -1;
               uVar23 = uVar12;
             } while (0 < lVar13);
           }
-          local_f8 = *param_1 << (bVar5 & 0x1f);
+          local_f8 = *a << (bVar5 & 0x1f);
           if (0 < lVar6) {
             uVar23 = *puVar15;
             do {
               uVar12 = puVar15[-1];
               puVar15 = puVar15 + -1;
               lVar6 = lVar6 + -1;
-              *(uint *)((longlong)auStack_b0 + (0xc - (longlong)param_2) + (longlong)puVar15) =
+              *(uint *)((longlong)auStack_b0 + (0xc - (longlong)b) + (longlong)puVar15) =
                    uVar23 << (bVar5 & 0x1f) | uVar12 >> (bVar10 & 0x1f);
               uVar23 = uVar12;
             } while (0 < lVar6);
           }
-          auStack_b0[2] = *param_2 << (bVar5 & 0x1f);
+          auStack_b0[2] = *b << (bVar5 & 0x1f);
         }
         lVar6 = (longlong)(int)uVar25;
         if (-1 < (int)(local_134 - uVar25)) {
@@ -484,11 +477,11 @@ hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4
             puVar15 = puVar15 + -1;
             uVar23 = (int)uVar24 - 1;
             uVar24 = (ulonglong)uVar23;
-            param_4 = local_128;
+            remainder = local_128;
             uVar11 = local_138;
           } while (-1 < (int)uVar23);
         }
-        iVar1 = (uVar25 - local_134) + -2 + param_5;
+        iVar1 = (uVar25 - local_134) + -2 + N;
         if (-1 < iVar1) {
           puVar15 = local_120 + (local_134 - lVar6) + 1;
           for (uVar7 = (ulonglong)(iVar1 + 1); uVar7 != 0; uVar7 = uVar7 - 1) {
@@ -496,51 +489,51 @@ hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4
             puVar15 = puVar15 + 1;
           }
         }
-        if (param_4 != (uint *)0x0) {
+        if (remainder != (uint *)0x0) {
           if (uVar11 == 0) {
             if (0 < (int)uVar25) {
-              memcpy(param_4,&local_f8,(ulonglong)uVar25 << 2);
+              memcpy(remainder,&local_f8,(ulonglong)uVar25 << 2);
             }
           }
           else {
             if ((0 < (int)uVar25) && (0xf < uVar25)) {
               uVar23 = 0x20 - uVar11;
-              if ((local_f4 + lVar6 + -1 < param_4) ||
-                 ((uint *)(local_118 + (longlong)param_4) < &local_f8)) {
+              if ((local_f4 + lVar6 + -1 < remainder) ||
+                 ((uint *)(local_118 + (longlong)remainder) < &local_f8)) {
                 uVar12 = uVar25 & 0x8000000f;
                 if ((int)uVar12 < 0) {
                   uVar12 = (uVar12 - 1 | 0xfffffff0) + 1;
                 }
-                pauVar9 = (undefined1 (*) [16])(param_4 + 8);
+                pauVar9 = (undefined1 (*) [16])(remainder + 8);
                 uVar7 = uVar14;
                 do {
                   auVar4 = vpsrld_avx(*(undefined1 (*) [16])
-                                       ((longlong)&local_118 + -(longlong)param_4 +
+                                       ((longlong)&local_118 + -(longlong)remainder +
                                        (longlong)pauVar9),auVar26);
                   auVar3 = vpslld_avx(*(undefined1 (*) [16])
-                                       ((longlong)&local_118 + -(longlong)param_4 + 4 +
+                                       ((longlong)&local_118 + -(longlong)remainder + 4 +
                                        (longlong)pauVar9),ZEXT416(uVar23));
                   auVar2 = *(undefined1 (*) [16])
-                            ((longlong)&local_108 + -(longlong)param_4 + (longlong)pauVar9);
+                            ((longlong)&local_108 + -(longlong)remainder + (longlong)pauVar9);
                   auVar4 = vpor_avx(auVar4,auVar3);
                   auVar3 = *(undefined1 (*) [16])
-                            ((longlong)&local_108 + -(longlong)param_4 + 4 + (longlong)pauVar9);
+                            ((longlong)&local_108 + -(longlong)remainder + 4 + (longlong)pauVar9);
                   pauVar9[-2] = auVar4;
                   auVar3 = vpslld_avx(auVar3,ZEXT416(uVar23));
                   auVar4 = vpsrld_avx(auVar2,auVar26);
                   auVar2 = *(undefined1 (*) [16])
-                            ((longlong)local_f4 + -(longlong)param_4 + (longlong)pauVar9);
+                            ((longlong)local_f4 + -(longlong)remainder + (longlong)pauVar9);
                   auVar4 = vpor_avx(auVar3,auVar4);
                   auVar3 = *(undefined1 (*) [16])
-                            ((longlong)local_f4 + -(longlong)param_4 + -4 + (longlong)pauVar9);
+                            ((longlong)local_f4 + -(longlong)remainder + -4 + (longlong)pauVar9);
                   pauVar9[-1] = auVar4;
                   auVar4 = vpsrld_avx(auVar3,auVar26);
                   auVar3 = vpslld_avx(auVar2,ZEXT416(uVar23));
-                  auVar2 = *(undefined1 (*) [16])(local_e4 + -(longlong)param_4 + (longlong)pauVar9)
-                  ;
+                  auVar2 = *(undefined1 (*) [16])
+                            (local_e4 + -(longlong)remainder + (longlong)pauVar9);
                   auVar4 = vpor_avx(auVar4,auVar3);
-                  auVar3 = *(undefined1 (*) [16])(local_e8 + -(longlong)param_4 + (longlong)pauVar9)
-                  ;
+                  auVar3 = *(undefined1 (*) [16])
+                            (local_e8 + -(longlong)remainder + (longlong)pauVar9);
                   *pauVar9 = auVar4;
                   auVar3 = vpsrld_avx(auVar3,auVar26);
                   auVar2 = vpslld_avx(auVar2,ZEXT416(uVar23));
@@ -556,16 +549,16 @@ hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4
             lVar13 = (longlong)(int)uVar17;
             if (lVar13 < lVar6) {
               do {
-                param_4[lVar13] =
+                remainder[lVar13] =
                      local_f4[lVar13 + -1] >> ((byte)uVar11 & 0x1f) |
                      local_f4[lVar13] << (0x20 - (byte)uVar11 & 0x1f);
                 lVar13 = lVar13 + 1;
               } while (lVar13 < lVar6);
             }
           }
-          if (0 < (int)(param_5 - uVar25)) {
-            puVar15 = param_4 + lVar6;
-            for (uVar14 = (ulonglong)(param_5 - uVar25); uVar14 != 0; uVar14 = uVar14 - 1) {
+          if (0 < (int)(N - uVar25)) {
+            puVar15 = remainder + lVar6;
+            for (uVar14 = (ulonglong)(N - uVar25); uVar14 != 0; uVar14 = uVar14 - 1) {
               *puVar15 = 0;
               puVar15 = puVar15 + 1;
             }
@@ -580,7 +573,7 @@ hkLargeIntDivideUnsigned(uint *param_1,uint *param_2,uint *param_3,uint *param_4
 
 // 143A982E0  countLeadingZeros  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:285)
 
-int __cdecl hkLargeIntImpl::countLeadingZeros(ulong64 *param_1,uint param_2)
+int __cdecl hkLargeIntImpl::countLeadingZeros(ulong64 *a,uint N)
 
 {
   ulonglong uVar1;
@@ -591,10 +584,10 @@ int __cdecl hkLargeIntImpl::countLeadingZeros(ulong64 *param_1,uint param_2)
   longlong lVar6;
   
   iVar5 = 0;
-  lVar6 = (longlong)(int)(param_2 - 1);
-  if (-1 < (int)(param_2 - 1)) {
+  lVar6 = (longlong)(int)(N - 1);
+  if (-1 < (int)(N - 1)) {
     do {
-      uVar1 = param_1[lVar6];
+      uVar1 = a[lVar6];
       uVar4 = (uint)uVar1 | (uint)(uVar1 >> 1) & 0x7fffffff;
       uVar4 = uVar4 | uVar4 >> 2;
       uVar4 = uVar4 | uVar4 >> 4;
@@ -617,7 +610,7 @@ int __cdecl hkLargeIntImpl::countLeadingZeros(ulong64 *param_1,uint param_2)
 
 // 143A983B0  countTrailingZeros  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:302)
 
-int __cdecl hkLargeIntImpl::countTrailingZeros(ulong64 *param_1,uint param_2)
+int __cdecl hkLargeIntImpl::countTrailingZeros(ulong64 *a,uint N)
 
 {
   uint uVar1;
@@ -626,12 +619,12 @@ int __cdecl hkLargeIntImpl::countTrailingZeros(ulong64 *param_1,uint param_2)
   
   iVar3 = 0;
   uVar2 = 0;
-  if (param_2 != 0) {
+  if (N != 0) {
     do {
-      uVar1 = (uint)*param_1;
+      uVar1 = (uint)*a;
       uVar1 = POPCOUNT((-uVar1 & uVar1) - 1);
       if (0x1f < uVar1) {
-        uVar1 = (uint)(*param_1 >> 0x20);
+        uVar1 = (uint)(*a >> 0x20);
         uVar1 = POPCOUNT((-uVar1 & uVar1) - 1) + 0x20;
       }
       iVar3 = iVar3 + uVar1;
@@ -639,8 +632,8 @@ int __cdecl hkLargeIntImpl::countTrailingZeros(ulong64 *param_1,uint param_2)
         return iVar3;
       }
       uVar2 = uVar2 + 1;
-      param_1 = param_1 + 1;
-    } while (uVar2 < param_2);
+      a = a + 1;
+    } while (uVar2 < N);
   }
   return iVar3;
 }
@@ -648,20 +641,20 @@ int __cdecl hkLargeIntImpl::countTrailingZeros(ulong64 *param_1,uint param_2)
 
 // 143A98520  equalZero  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:318)
 
-bool __cdecl hkLargeIntImpl::equalZero(ulong64 *param_1,uint param_2)
+bool __cdecl hkLargeIntImpl::equalZero(ulong64 *a,uint N)
 
 {
   uint uVar1;
   
   uVar1 = 0;
-  if (param_2 != 0) {
+  if (N != 0) {
     do {
-      if (*param_1 != 0) {
+      if (*a != 0) {
         return false;
       }
       uVar1 = uVar1 + 1;
-      param_1 = param_1 + 1;
-    } while (uVar1 < param_2);
+      a = a + 1;
+    } while (uVar1 < N);
   }
   return true;
 }
@@ -669,22 +662,22 @@ bool __cdecl hkLargeIntImpl::equalZero(ulong64 *param_1,uint param_2)
 
 // 143A984E0  equal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:331)
 
-bool __cdecl hkLargeIntImpl::equal(ulong64 *param_1,ulong64 *param_2,uint param_3)
+bool __cdecl hkLargeIntImpl::equal(ulong64 *a,ulong64 *b,uint N)
 
 {
   longlong lVar1;
   uint uVar2;
   
   uVar2 = 0;
-  if (param_3 != 0) {
-    lVar1 = (longlong)param_1 - (longlong)param_2;
+  if (N != 0) {
+    lVar1 = (longlong)a - (longlong)b;
     do {
-      if (*(ulong64 *)(lVar1 + (longlong)param_2) != *param_2) {
+      if (*(ulong64 *)(lVar1 + (longlong)b) != *b) {
         return false;
       }
       uVar2 = uVar2 + 1;
-      param_2 = param_2 + 1;
-    } while (uVar2 < param_3);
+      b = b + 1;
+    } while (uVar2 < N);
   }
   return true;
 }
@@ -697,7 +690,7 @@ bool __cdecl hkLargeIntImpl::equal(ulong64 *param_1,ulong64 *param_2,uint param_
 
 int __cdecl
 hkLargeIntCompareFractions<hkInt128>
-          (hkInt128 *param_1,hkInt128 *param_2,hkInt128 *param_3,hkInt128 *param_4)
+          (hkInt128 *origA,hkInt128 *origB,hkInt128 *origC,hkInt128 *origD)
 
 {
   ulonglong uVar1;
@@ -736,33 +729,33 @@ hkLargeIntCompareFractions<hkInt128>
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_118;
-  uVar11 = param_1->m_limbs[1];
+  uVar11 = origA->m_limbs[1];
   if ((longlong)uVar11 < 0) {
     uVar8 = 0xffffffff;
   }
   else {
-    uVar8 = (uint)(uVar11 != 0 || param_1->m_limbs[0] != 0);
+    uVar8 = (uint)(uVar11 != 0 || origA->m_limbs[0] != 0);
   }
-  uVar17 = param_2->m_limbs[1];
+  uVar17 = origB->m_limbs[1];
   if ((longlong)uVar17 < 0) {
     uVar13 = 0xffffffff;
   }
   else {
-    uVar13 = (uint)(uVar17 != 0 || param_2->m_limbs[0] != 0);
+    uVar13 = (uint)(uVar17 != 0 || origB->m_limbs[0] != 0);
   }
-  uVar1 = param_3->m_limbs[1];
+  uVar1 = origC->m_limbs[1];
   if ((longlong)uVar1 < 0) {
     uVar19 = 0xffffffff;
   }
   else {
-    uVar19 = (uint)(uVar1 != 0 || param_3->m_limbs[0] != 0);
+    uVar19 = (uint)(uVar1 != 0 || origC->m_limbs[0] != 0);
   }
-  uVar2 = param_4->m_limbs[1];
+  uVar2 = origD->m_limbs[1];
   if ((longlong)uVar2 < 0) {
     uVar7 = 0xffffffff;
   }
   else {
-    uVar7 = (uint)(param_4->m_limbs[0] != 0 || uVar2 != 0);
+    uVar7 = (uint)(origD->m_limbs[0] != 0 || uVar2 != 0);
   }
   iVar14 = uVar13 * uVar8;
   if (iVar14 < (int)(uVar7 * uVar19)) {
@@ -774,19 +767,19 @@ hkLargeIntCompareFractions<hkInt128>
   else {
     bVar20 = iVar14 == -1;
     uVar16 = (longlong)uVar11 >> 0x3f;
-    uVar10 = param_1->m_limbs[0] ^ uVar16;
+    uVar10 = origA->m_limbs[0] ^ uVar16;
     local_a8.m_limbs[0] = uVar10 - uVar16;
     local_a8.m_limbs[1] = ((uVar11 ^ uVar16) - uVar16) - (ulonglong)(uVar10 < uVar16);
     uVar10 = (longlong)uVar17 >> 0x3f;
-    uVar11 = param_2->m_limbs[0] ^ uVar10;
+    uVar11 = origB->m_limbs[0] ^ uVar10;
     local_f8.m_limbs[0] = uVar11 - uVar10;
     local_f8.m_limbs[1] = ((uVar17 ^ uVar10) - uVar10) - (ulonglong)(uVar11 < uVar10);
     uVar17 = (longlong)uVar1 >> 0x3f;
-    uVar11 = uVar17 ^ param_3->m_limbs[0];
+    uVar11 = uVar17 ^ origC->m_limbs[0];
     local_88.m_limbs[0] = uVar11 - uVar17;
     local_88.m_limbs[1] = ((uVar17 ^ uVar1) - uVar17) - (ulonglong)(uVar11 < uVar17);
     uVar17 = (longlong)uVar2 >> 0x3f;
-    uVar11 = param_4->m_limbs[0] ^ uVar17;
+    uVar11 = origD->m_limbs[0] ^ uVar17;
     local_e8.m_limbs[0] = uVar11 - uVar17;
     local_e8.m_limbs[1] = ((uVar2 ^ uVar17) - uVar17) - (ulonglong)(uVar11 < uVar17);
     hkInt128::computeUnsignedDivMod(&local_a8,&local_f8,&local_d8,&local_b8);
@@ -857,7 +850,7 @@ hkLargeIntCompareFractions<hkInt128>
 
 int __cdecl
 hkLargeIntCompareFractions<hkInt256>
-          (hkInt256 *param_1,hkInt256 *param_2,hkInt256 *param_3,hkInt256 *param_4)
+          (hkInt256 *origA,hkInt256 *origB,hkInt256 *origC,hkInt256 *origD)
 
 {
   bool bVar1;
@@ -882,32 +875,32 @@ hkLargeIntCompareFractions<hkInt256>
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_198;
-  if ((longlong)param_1->m_limbs[3] < 0) {
+  if ((longlong)origA->m_limbs[3] < 0) {
     uVar4 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_1->m_limbs,4);
+    bVar9 = hkLargeIntImpl::equalZero(origA->m_limbs,4);
     uVar4 = bVar9 ^ 1;
   }
-  if ((longlong)param_2->m_limbs[3] < 0) {
+  if ((longlong)origB->m_limbs[3] < 0) {
     uVar6 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_2->m_limbs,4);
+    bVar9 = hkLargeIntImpl::equalZero(origB->m_limbs,4);
     uVar6 = bVar9 ^ 1;
   }
-  if ((longlong)param_3->m_limbs[3] < 0) {
+  if ((longlong)origC->m_limbs[3] < 0) {
     uVar8 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_3->m_limbs,4);
+    bVar9 = hkLargeIntImpl::equalZero(origC->m_limbs,4);
     uVar8 = bVar9 ^ 1;
   }
-  if ((longlong)param_4->m_limbs[3] < 0) {
+  if ((longlong)origD->m_limbs[3] < 0) {
     uVar3 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_4->m_limbs,4);
+    bVar9 = hkLargeIntImpl::equalZero(origD->m_limbs,4);
     uVar3 = bVar9 ^ 1;
   }
   iVar5 = -1;
@@ -918,41 +911,41 @@ hkLargeIntCompareFractions<hkInt256>
     }
     else {
       bVar9 = iVar7 == -1;
-      if ((longlong)param_1->m_limbs[3] < 0) {
-        hkInt256::setNeg(&local_138,param_1);
+      if ((longlong)origA->m_limbs[3] < 0) {
+        hkInt256::setNeg(&local_138,origA);
       }
       else {
-        local_138.m_limbs[0] = param_1->m_limbs[0];
-        local_138.m_limbs[1] = param_1->m_limbs[1];
-        local_138.m_limbs[2] = param_1->m_limbs[2];
-        local_138.m_limbs[3] = param_1->m_limbs[3];
+        local_138.m_limbs[0] = origA->m_limbs[0];
+        local_138.m_limbs[1] = origA->m_limbs[1];
+        local_138.m_limbs[2] = origA->m_limbs[2];
+        local_138.m_limbs[3] = origA->m_limbs[3];
       }
-      if ((longlong)param_2->m_limbs[3] < 0) {
-        hkInt256::setNeg(&local_178,param_2);
-      }
-      else {
-        local_178.m_limbs[0] = param_2->m_limbs[0];
-        local_178.m_limbs[1] = param_2->m_limbs[1];
-        local_178.m_limbs[2] = param_2->m_limbs[2];
-        local_178.m_limbs[3] = param_2->m_limbs[3];
-      }
-      if ((longlong)param_3->m_limbs[3] < 0) {
-        hkInt256::setNeg(&local_118,param_3);
+      if ((longlong)origB->m_limbs[3] < 0) {
+        hkInt256::setNeg(&local_178,origB);
       }
       else {
-        local_118.m_limbs[0] = param_3->m_limbs[0];
-        local_118.m_limbs[1] = param_3->m_limbs[1];
-        local_118.m_limbs[2] = param_3->m_limbs[2];
-        local_118.m_limbs[3] = param_3->m_limbs[3];
+        local_178.m_limbs[0] = origB->m_limbs[0];
+        local_178.m_limbs[1] = origB->m_limbs[1];
+        local_178.m_limbs[2] = origB->m_limbs[2];
+        local_178.m_limbs[3] = origB->m_limbs[3];
       }
-      if ((longlong)param_4->m_limbs[3] < 0) {
-        hkInt256::setNeg(&local_158,param_4);
+      if ((longlong)origC->m_limbs[3] < 0) {
+        hkInt256::setNeg(&local_118,origC);
       }
       else {
-        local_158.m_limbs[0] = param_4->m_limbs[0];
-        local_158.m_limbs[1] = param_4->m_limbs[1];
-        local_158.m_limbs[2] = param_4->m_limbs[2];
-        local_158.m_limbs[3] = param_4->m_limbs[3];
+        local_118.m_limbs[0] = origC->m_limbs[0];
+        local_118.m_limbs[1] = origC->m_limbs[1];
+        local_118.m_limbs[2] = origC->m_limbs[2];
+        local_118.m_limbs[3] = origC->m_limbs[3];
+      }
+      if ((longlong)origD->m_limbs[3] < 0) {
+        hkInt256::setNeg(&local_158,origD);
+      }
+      else {
+        local_158.m_limbs[0] = origD->m_limbs[0];
+        local_158.m_limbs[1] = origD->m_limbs[1];
+        local_158.m_limbs[2] = origD->m_limbs[2];
+        local_158.m_limbs[3] = origD->m_limbs[3];
       }
       hkInt256::computeUnsignedDivMod(&local_138,&local_178,&local_78,&local_d8);
       hkInt256::computeUnsignedDivMod(&local_118,&local_158,&local_98,&local_b8);
@@ -1013,7 +1006,7 @@ hkLargeIntCompareFractions<hkInt256>
 
 int __cdecl
 hkLargeIntCompareFractions<hkInt512>
-          (hkInt512 *param_1,hkInt512 *param_2,hkInt512 *param_3,hkInt512 *param_4)
+          (hkInt512 *origA,hkInt512 *origB,hkInt512 *origC,hkInt512 *origD)
 
 {
   bool bVar1;
@@ -1038,32 +1031,32 @@ hkLargeIntCompareFractions<hkInt512>
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_2b8;
-  if ((longlong)param_1->m_limbs[7] < 0) {
+  if ((longlong)origA->m_limbs[7] < 0) {
     uVar4 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_1->m_limbs,8);
+    bVar9 = hkLargeIntImpl::equalZero(origA->m_limbs,8);
     uVar4 = bVar9 ^ 1;
   }
-  if ((longlong)param_2->m_limbs[7] < 0) {
+  if ((longlong)origB->m_limbs[7] < 0) {
     uVar6 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_2->m_limbs,8);
+    bVar9 = hkLargeIntImpl::equalZero(origB->m_limbs,8);
     uVar6 = bVar9 ^ 1;
   }
-  if ((longlong)param_3->m_limbs[7] < 0) {
+  if ((longlong)origC->m_limbs[7] < 0) {
     uVar8 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_3->m_limbs,8);
+    bVar9 = hkLargeIntImpl::equalZero(origC->m_limbs,8);
     uVar8 = bVar9 ^ 1;
   }
-  if ((longlong)param_4->m_limbs[7] < 0) {
+  if ((longlong)origD->m_limbs[7] < 0) {
     uVar3 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_4->m_limbs,8);
+    bVar9 = hkLargeIntImpl::equalZero(origD->m_limbs,8);
     uVar3 = bVar9 ^ 1;
   }
   iVar5 = -1;
@@ -1074,57 +1067,57 @@ hkLargeIntCompareFractions<hkInt512>
     }
     else {
       bVar9 = iVar7 == -1;
-      if ((longlong)param_1->m_limbs[7] < 0) {
-        hkInt512::setNeg(&local_218,param_1);
+      if ((longlong)origA->m_limbs[7] < 0) {
+        hkInt512::setNeg(&local_218,origA);
       }
       else {
-        local_218.m_limbs[0] = param_1->m_limbs[0];
-        local_218.m_limbs[1] = param_1->m_limbs[1];
-        local_218.m_limbs[2] = param_1->m_limbs[2];
-        local_218.m_limbs[3] = param_1->m_limbs[3];
-        local_218.m_limbs[4] = param_1->m_limbs[4];
-        local_218.m_limbs[5] = param_1->m_limbs[5];
-        local_218.m_limbs[6] = param_1->m_limbs[6];
-        local_218.m_limbs[7] = param_1->m_limbs[7];
+        local_218.m_limbs[0] = origA->m_limbs[0];
+        local_218.m_limbs[1] = origA->m_limbs[1];
+        local_218.m_limbs[2] = origA->m_limbs[2];
+        local_218.m_limbs[3] = origA->m_limbs[3];
+        local_218.m_limbs[4] = origA->m_limbs[4];
+        local_218.m_limbs[5] = origA->m_limbs[5];
+        local_218.m_limbs[6] = origA->m_limbs[6];
+        local_218.m_limbs[7] = origA->m_limbs[7];
       }
-      if ((longlong)param_2->m_limbs[7] < 0) {
-        hkInt512::setNeg(&local_298,param_2);
-      }
-      else {
-        local_298.m_limbs[0] = param_2->m_limbs[0];
-        local_298.m_limbs[1] = param_2->m_limbs[1];
-        local_298.m_limbs[2] = param_2->m_limbs[2];
-        local_298.m_limbs[3] = param_2->m_limbs[3];
-        local_298.m_limbs[4] = param_2->m_limbs[4];
-        local_298.m_limbs[5] = param_2->m_limbs[5];
-        local_298.m_limbs[6] = param_2->m_limbs[6];
-        local_298.m_limbs[7] = param_2->m_limbs[7];
-      }
-      if ((longlong)param_3->m_limbs[7] < 0) {
-        hkInt512::setNeg(&local_1d8,param_3);
+      if ((longlong)origB->m_limbs[7] < 0) {
+        hkInt512::setNeg(&local_298,origB);
       }
       else {
-        local_1d8.m_limbs[0] = param_3->m_limbs[0];
-        local_1d8.m_limbs[1] = param_3->m_limbs[1];
-        local_1d8.m_limbs[2] = param_3->m_limbs[2];
-        local_1d8.m_limbs[3] = param_3->m_limbs[3];
-        local_1d8.m_limbs[4] = param_3->m_limbs[4];
-        local_1d8.m_limbs[5] = param_3->m_limbs[5];
-        local_1d8.m_limbs[6] = param_3->m_limbs[6];
-        local_1d8.m_limbs[7] = param_3->m_limbs[7];
+        local_298.m_limbs[0] = origB->m_limbs[0];
+        local_298.m_limbs[1] = origB->m_limbs[1];
+        local_298.m_limbs[2] = origB->m_limbs[2];
+        local_298.m_limbs[3] = origB->m_limbs[3];
+        local_298.m_limbs[4] = origB->m_limbs[4];
+        local_298.m_limbs[5] = origB->m_limbs[5];
+        local_298.m_limbs[6] = origB->m_limbs[6];
+        local_298.m_limbs[7] = origB->m_limbs[7];
       }
-      if ((longlong)param_4->m_limbs[7] < 0) {
-        hkInt512::setNeg(&local_258,param_4);
+      if ((longlong)origC->m_limbs[7] < 0) {
+        hkInt512::setNeg(&local_1d8,origC);
       }
       else {
-        local_258.m_limbs[0] = param_4->m_limbs[0];
-        local_258.m_limbs[1] = param_4->m_limbs[1];
-        local_258.m_limbs[2] = param_4->m_limbs[2];
-        local_258.m_limbs[3] = param_4->m_limbs[3];
-        local_258.m_limbs[4] = param_4->m_limbs[4];
-        local_258.m_limbs[5] = param_4->m_limbs[5];
-        local_258.m_limbs[6] = param_4->m_limbs[6];
-        local_258.m_limbs[7] = param_4->m_limbs[7];
+        local_1d8.m_limbs[0] = origC->m_limbs[0];
+        local_1d8.m_limbs[1] = origC->m_limbs[1];
+        local_1d8.m_limbs[2] = origC->m_limbs[2];
+        local_1d8.m_limbs[3] = origC->m_limbs[3];
+        local_1d8.m_limbs[4] = origC->m_limbs[4];
+        local_1d8.m_limbs[5] = origC->m_limbs[5];
+        local_1d8.m_limbs[6] = origC->m_limbs[6];
+        local_1d8.m_limbs[7] = origC->m_limbs[7];
+      }
+      if ((longlong)origD->m_limbs[7] < 0) {
+        hkInt512::setNeg(&local_258,origD);
+      }
+      else {
+        local_258.m_limbs[0] = origD->m_limbs[0];
+        local_258.m_limbs[1] = origD->m_limbs[1];
+        local_258.m_limbs[2] = origD->m_limbs[2];
+        local_258.m_limbs[3] = origD->m_limbs[3];
+        local_258.m_limbs[4] = origD->m_limbs[4];
+        local_258.m_limbs[5] = origD->m_limbs[5];
+        local_258.m_limbs[6] = origD->m_limbs[6];
+        local_258.m_limbs[7] = origD->m_limbs[7];
       }
       hkInt512::computeUnsignedDivMod(&local_218,&local_298,&local_98,&local_198);
       hkInt512::computeUnsignedDivMod(&local_1d8,&local_258,&local_d8,&local_158);
@@ -1199,7 +1192,7 @@ hkLargeIntCompareFractions<hkInt512>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl hkLargeIntComputeDiv32<256,hkInt256>(hkInt256 *param_1,hkInt256 *param_2)
+int __cdecl hkLargeIntComputeDiv32<256,hkInt256>(hkInt256 *origA,hkInt256 *origB)
 
 {
   bool bVar1;
@@ -1216,23 +1209,23 @@ int __cdecl hkLargeIntComputeDiv32<256,hkInt256>(hkInt256 *param_1,hkInt256 *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if ((longlong)param_1->m_limbs[3] < 0) {
-    hkInt256::setNeg(&local_98,param_1);
+  if ((longlong)origA->m_limbs[3] < 0) {
+    hkInt256::setNeg(&local_98,origA);
   }
   else {
-    local_98.m_limbs[0] = param_1->m_limbs[0];
-    local_98.m_limbs[1] = param_1->m_limbs[1];
-    local_98.m_limbs[2] = param_1->m_limbs[2];
-    local_98.m_limbs[3] = param_1->m_limbs[3];
+    local_98.m_limbs[0] = origA->m_limbs[0];
+    local_98.m_limbs[1] = origA->m_limbs[1];
+    local_98.m_limbs[2] = origA->m_limbs[2];
+    local_98.m_limbs[3] = origA->m_limbs[3];
   }
-  if ((longlong)param_2->m_limbs[3] < 0) {
-    hkInt256::setNeg(&local_78,param_2);
+  if ((longlong)origB->m_limbs[3] < 0) {
+    hkInt256::setNeg(&local_78,origB);
   }
   else {
-    local_78.m_limbs[0] = param_2->m_limbs[0];
-    local_78.m_limbs[1] = param_2->m_limbs[1];
-    local_78.m_limbs[2] = param_2->m_limbs[2];
-    local_78.m_limbs[3] = param_2->m_limbs[3];
+    local_78.m_limbs[0] = origB->m_limbs[0];
+    local_78.m_limbs[1] = origB->m_limbs[1];
+    local_78.m_limbs[2] = origB->m_limbs[2];
+    local_78.m_limbs[3] = origB->m_limbs[3];
   }
   uVar6 = 0;
   uVar3 = uVar6;
@@ -1248,15 +1241,15 @@ int __cdecl hkLargeIntComputeDiv32<256,hkInt256>(hkInt256 *param_1,hkInt256 *par
   } while ((int)uVar5 < 8);
   hkLargeIntDivideUnsigned(local_38,local_58,(uint *)&local_78,(uint *)0x0,8);
   uVar5 = 0xffffffff;
-  if ((longlong)param_1->m_limbs[3] < 0) {
+  if ((longlong)origA->m_limbs[3] < 0) {
     uVar4 = 0xffffffff;
   }
   else {
-    bVar1 = hkLargeIntImpl::equalZero(param_1->m_limbs,4);
+    bVar1 = hkLargeIntImpl::equalZero(origA->m_limbs,4);
     uVar4 = bVar1 ^ 1;
   }
-  if (-1 < (longlong)param_2->m_limbs[3]) {
-    bVar1 = hkLargeIntImpl::equalZero(param_2->m_limbs,4);
+  if (-1 < (longlong)origB->m_limbs[3]) {
+    bVar1 = hkLargeIntImpl::equalZero(origB->m_limbs,4);
     uVar5 = bVar1 ^ 1;
   }
   return uVar5 * uVar4 * (int)local_78.m_limbs[0];
@@ -1268,7 +1261,7 @@ int __cdecl hkLargeIntComputeDiv32<256,hkInt256>(hkInt256 *param_1,hkInt256 *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl hkLargeIntComputeDiv32<512,hkInt512>(hkInt512 *param_1,hkInt512 *param_2)
+int __cdecl hkLargeIntComputeDiv32<512,hkInt512>(hkInt512 *origA,hkInt512 *origB)
 
 {
   bool bVar1;
@@ -1285,31 +1278,31 @@ int __cdecl hkLargeIntComputeDiv32<512,hkInt512>(hkInt512 *param_1,hkInt512 *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  if ((longlong)param_1->m_limbs[7] < 0) {
-    hkInt512::setNeg(&local_118,param_1);
+  if ((longlong)origA->m_limbs[7] < 0) {
+    hkInt512::setNeg(&local_118,origA);
   }
   else {
-    local_118.m_limbs[0] = param_1->m_limbs[0];
-    local_118.m_limbs[1] = param_1->m_limbs[1];
-    local_118.m_limbs[2] = param_1->m_limbs[2];
-    local_118.m_limbs[3] = param_1->m_limbs[3];
-    local_118.m_limbs[4] = param_1->m_limbs[4];
-    local_118.m_limbs[5] = param_1->m_limbs[5];
-    local_118.m_limbs[6] = param_1->m_limbs[6];
-    local_118.m_limbs[7] = param_1->m_limbs[7];
+    local_118.m_limbs[0] = origA->m_limbs[0];
+    local_118.m_limbs[1] = origA->m_limbs[1];
+    local_118.m_limbs[2] = origA->m_limbs[2];
+    local_118.m_limbs[3] = origA->m_limbs[3];
+    local_118.m_limbs[4] = origA->m_limbs[4];
+    local_118.m_limbs[5] = origA->m_limbs[5];
+    local_118.m_limbs[6] = origA->m_limbs[6];
+    local_118.m_limbs[7] = origA->m_limbs[7];
   }
-  if ((longlong)param_2->m_limbs[7] < 0) {
-    hkInt512::setNeg(&local_d8,param_2);
+  if ((longlong)origB->m_limbs[7] < 0) {
+    hkInt512::setNeg(&local_d8,origB);
   }
   else {
-    local_d8.m_limbs[0] = param_2->m_limbs[0];
-    local_d8.m_limbs[1] = param_2->m_limbs[1];
-    local_d8.m_limbs[2] = param_2->m_limbs[2];
-    local_d8.m_limbs[3] = param_2->m_limbs[3];
-    local_d8.m_limbs[4] = param_2->m_limbs[4];
-    local_d8.m_limbs[5] = param_2->m_limbs[5];
-    local_d8.m_limbs[6] = param_2->m_limbs[6];
-    local_d8.m_limbs[7] = param_2->m_limbs[7];
+    local_d8.m_limbs[0] = origB->m_limbs[0];
+    local_d8.m_limbs[1] = origB->m_limbs[1];
+    local_d8.m_limbs[2] = origB->m_limbs[2];
+    local_d8.m_limbs[3] = origB->m_limbs[3];
+    local_d8.m_limbs[4] = origB->m_limbs[4];
+    local_d8.m_limbs[5] = origB->m_limbs[5];
+    local_d8.m_limbs[6] = origB->m_limbs[6];
+    local_d8.m_limbs[7] = origB->m_limbs[7];
   }
   uVar6 = 0;
   uVar3 = uVar6;
@@ -1325,15 +1318,15 @@ int __cdecl hkLargeIntComputeDiv32<512,hkInt512>(hkInt512 *param_1,hkInt512 *par
   } while ((int)uVar5 < 0x10);
   hkLargeIntDivideUnsigned(local_58,local_98,(uint *)&local_d8,(uint *)0x0,0x10);
   uVar5 = 0xffffffff;
-  if ((longlong)param_1->m_limbs[7] < 0) {
+  if ((longlong)origA->m_limbs[7] < 0) {
     uVar4 = 0xffffffff;
   }
   else {
-    bVar1 = hkLargeIntImpl::equalZero(param_1->m_limbs,8);
+    bVar1 = hkLargeIntImpl::equalZero(origA->m_limbs,8);
     uVar4 = bVar1 ^ 1;
   }
-  if (-1 < (longlong)param_2->m_limbs[7]) {
-    bVar1 = hkLargeIntImpl::equalZero(param_2->m_limbs,8);
+  if (-1 < (longlong)origB->m_limbs[7]) {
+    bVar1 = hkLargeIntImpl::equalZero(origB->m_limbs,8);
     uVar5 = bVar1 ^ 1;
   }
   return uVar5 * uVar4 * (int)local_d8.m_limbs[0];
@@ -1345,7 +1338,7 @@ int __cdecl hkLargeIntComputeDiv32<512,hkInt512>(hkInt512 *param_1,hkInt512 *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl hkLargeIntComputeDiv32<128,hkInt128>(hkInt128 *param_1,hkInt128 *param_2)
+int __cdecl hkLargeIntComputeDiv32<128,hkInt128>(hkInt128 *origA,hkInt128 *origB)
 
 {
   ulonglong uVar1;
@@ -1360,14 +1353,14 @@ int __cdecl hkLargeIntComputeDiv32<128,hkInt128>(hkInt128 *param_1,hkInt128 *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar5 = (longlong)param_1->m_limbs[1] >> 0x3f;
-  uVar1 = param_1->m_limbs[0] ^ uVar5;
+  uVar5 = (longlong)origA->m_limbs[1] >> 0x3f;
+  uVar1 = origA->m_limbs[0] ^ uVar5;
   local_58[0] = uVar1 - uVar5;
-  local_58[1] = ((param_1->m_limbs[1] ^ uVar5) - uVar5) - (ulonglong)(uVar1 < uVar5);
-  uVar5 = (longlong)param_2->m_limbs[1] >> 0x3f;
-  uVar1 = param_2->m_limbs[0] ^ uVar5;
+  local_58[1] = ((origA->m_limbs[1] ^ uVar5) - uVar5) - (ulonglong)(uVar1 < uVar5);
+  uVar5 = (longlong)origB->m_limbs[1] >> 0x3f;
+  uVar1 = origB->m_limbs[0] ^ uVar5;
   local_48[0] = uVar1 - uVar5;
-  local_48[1] = ((param_2->m_limbs[1] ^ uVar5) - uVar5) - (ulonglong)(uVar1 < uVar5);
+  local_48[1] = ((origB->m_limbs[1] ^ uVar5) - uVar5) - (ulonglong)(uVar1 < uVar5);
   uVar1 = 0;
   lVar2 = 0;
   do {
@@ -1382,14 +1375,14 @@ int __cdecl hkLargeIntComputeDiv32<128,hkInt128>(hkInt128 *param_1,hkInt128 *par
   } while ((int)uVar4 < 4);
   hkLargeIntDivideUnsigned(local_38 + 4,local_38,(uint *)local_48,(uint *)0x0,4);
   uVar4 = 0xffffffff;
-  if ((longlong)param_1->m_limbs[1] < 0) {
+  if ((longlong)origA->m_limbs[1] < 0) {
     uVar3 = 0xffffffff;
   }
   else {
-    uVar3 = (uint)(param_1->m_limbs[1] != 0 || param_1->m_limbs[0] != 0);
+    uVar3 = (uint)(origA->m_limbs[1] != 0 || origA->m_limbs[0] != 0);
   }
-  if (-1 < (longlong)param_2->m_limbs[1]) {
-    uVar4 = (uint)(param_2->m_limbs[0] != 0 || param_2->m_limbs[1] != 0);
+  if (-1 < (longlong)origB->m_limbs[1]) {
+    uVar4 = (uint)(origB->m_limbs[0] != 0 || origB->m_limbs[1] != 0);
   }
   return uVar4 * uVar3 * (uint)local_48[0];
 }
@@ -1402,7 +1395,7 @@ int __cdecl hkLargeIntComputeDiv32<128,hkInt128>(hkInt128 *param_1,hkInt128 *par
 
 void __cdecl
 hkLargeIntComputeUnsignedDivMod<256,hkInt256>
-          (hkInt256 *param_1,hkInt256 *param_2,hkInt256 *param_3,hkInt256 *param_4)
+          (hkInt256 *origA,hkInt256 *origB,hkInt256 *divOut,hkInt256 *modOut)
 
 {
   undefined4 uVar1;
@@ -1426,10 +1419,10 @@ hkLargeIntComputeUnsignedDivMod<256,hkInt256>
     uVar2 = uVar6 >> 1;
     uVar5 = (int)uVar6 + 2;
     uVar6 = (ulonglong)uVar5;
-    *(int *)((longlong)local_78 + uVar4) = (int)param_1->m_limbs[uVar2];
-    *(int *)((longlong)local_78 + uVar4 + 4) = (int)(param_1->m_limbs[uVar2] >> 0x20);
-    *(int *)((longlong)local_98 + uVar4) = (int)param_2->m_limbs[uVar2];
-    *(int *)((longlong)local_98 + uVar4 + 4) = (int)(param_2->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)local_78 + uVar4) = (int)origA->m_limbs[uVar2];
+    *(int *)((longlong)local_78 + uVar4 + 4) = (int)(origA->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)local_98 + uVar4) = (int)origB->m_limbs[uVar2];
+    *(int *)((longlong)local_98 + uVar4 + 4) = (int)(origB->m_limbs[uVar2] >> 0x20);
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 8);
   hkLargeIntDivideUnsigned(local_78,local_98,local_58,local_38,8);
@@ -1437,10 +1430,10 @@ hkLargeIntComputeUnsignedDivMod<256,hkInt256>
   do {
     uVar5 = (int)uVar3 + 2;
     uVar1 = *(undefined4 *)((longlong)local_38 + uVar4);
-    param_3->m_limbs[uVar3 >> 1] =
+    divOut->m_limbs[uVar3 >> 1] =
          CONCAT44(*(undefined4 *)((longlong)local_58 + uVar4 + 4),
                   *(undefined4 *)((longlong)local_58 + uVar4));
-    param_4->m_limbs[uVar3 >> 1] = CONCAT44(*(undefined4 *)((longlong)local_38 + uVar4 + 4),uVar1);
+    modOut->m_limbs[uVar3 >> 1] = CONCAT44(*(undefined4 *)((longlong)local_38 + uVar4 + 4),uVar1);
     uVar3 = (ulonglong)uVar5;
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 8);
@@ -1455,7 +1448,7 @@ hkLargeIntComputeUnsignedDivMod<256,hkInt256>
 
 void __cdecl
 hkLargeIntComputeUnsignedDivMod<512,hkInt512>
-          (hkInt512 *param_1,hkInt512 *param_2,hkInt512 *param_3,hkInt512 *param_4)
+          (hkInt512 *origA,hkInt512 *origB,hkInt512 *divOut,hkInt512 *modOut)
 
 {
   undefined4 uVar1;
@@ -1479,10 +1472,10 @@ hkLargeIntComputeUnsignedDivMod<512,hkInt512>
     uVar2 = uVar6 >> 1;
     uVar5 = (int)uVar6 + 2;
     uVar6 = (ulonglong)uVar5;
-    *(int *)((longlong)local_d8 + uVar4) = (int)param_1->m_limbs[uVar2];
-    *(int *)((longlong)local_d8 + uVar4 + 4) = (int)(param_1->m_limbs[uVar2] >> 0x20);
-    *(int *)((longlong)local_118 + uVar4) = (int)param_2->m_limbs[uVar2];
-    *(int *)((longlong)local_118 + uVar4 + 4) = (int)(param_2->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)local_d8 + uVar4) = (int)origA->m_limbs[uVar2];
+    *(int *)((longlong)local_d8 + uVar4 + 4) = (int)(origA->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)local_118 + uVar4) = (int)origB->m_limbs[uVar2];
+    *(int *)((longlong)local_118 + uVar4 + 4) = (int)(origB->m_limbs[uVar2] >> 0x20);
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 0x10);
   hkLargeIntDivideUnsigned(local_d8,local_118,local_98,local_58,0x10);
@@ -1490,10 +1483,10 @@ hkLargeIntComputeUnsignedDivMod<512,hkInt512>
   do {
     uVar5 = (int)uVar3 + 2;
     uVar1 = *(undefined4 *)((longlong)local_58 + uVar4);
-    param_3->m_limbs[uVar3 >> 1] =
+    divOut->m_limbs[uVar3 >> 1] =
          CONCAT44(*(undefined4 *)((longlong)local_98 + uVar4 + 4),
                   *(undefined4 *)((longlong)local_98 + uVar4));
-    param_4->m_limbs[uVar3 >> 1] = CONCAT44(*(undefined4 *)((longlong)local_58 + uVar4 + 4),uVar1);
+    modOut->m_limbs[uVar3 >> 1] = CONCAT44(*(undefined4 *)((longlong)local_58 + uVar4 + 4),uVar1);
     uVar3 = (ulonglong)uVar5;
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 0x10);
@@ -1508,7 +1501,7 @@ hkLargeIntComputeUnsignedDivMod<512,hkInt512>
 
 void __cdecl
 hkLargeIntComputeUnsignedDivMod<128,hkInt128>
-          (hkInt128 *param_1,hkInt128 *param_2,hkInt128 *param_3,hkInt128 *param_4)
+          (hkInt128 *origA,hkInt128 *origB,hkInt128 *divOut,hkInt128 *modOut)
 
 {
   undefined4 uVar1;
@@ -1529,10 +1522,10 @@ hkLargeIntComputeUnsignedDivMod<128,hkInt128>
     uVar2 = uVar6 >> 1;
     uVar5 = (int)uVar6 + 2;
     uVar6 = (ulonglong)uVar5;
-    *(int *)((longlong)local_58 + uVar4 + 0x10) = (int)param_1->m_limbs[uVar2];
-    *(int *)((longlong)local_58 + uVar4 + 0x14) = (int)(param_1->m_limbs[uVar2] >> 0x20);
-    *(int *)((longlong)local_58 + uVar4) = (int)param_2->m_limbs[uVar2];
-    *(int *)((longlong)local_58 + uVar4 + 4) = (int)(param_2->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)local_58 + uVar4 + 0x10) = (int)origA->m_limbs[uVar2];
+    *(int *)((longlong)local_58 + uVar4 + 0x14) = (int)(origA->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)local_58 + uVar4) = (int)origB->m_limbs[uVar2];
+    *(int *)((longlong)local_58 + uVar4 + 4) = (int)(origB->m_limbs[uVar2] >> 0x20);
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 4);
   hkLargeIntDivideUnsigned(local_58 + 4,local_58,local_58 + 8,local_58 + 0xc,4);
@@ -1540,11 +1533,11 @@ hkLargeIntComputeUnsignedDivMod<128,hkInt128>
   do {
     uVar5 = (int)uVar3 + 2;
     uVar1 = *(undefined4 *)((longlong)local_58 + uVar4 + 0x30);
-    param_3->m_limbs[uVar3 >> 1] =
+    divOut->m_limbs[uVar3 >> 1] =
          CONCAT44(*(undefined4 *)((longlong)local_58 + uVar4 + 0x24),
                   *(undefined4 *)((longlong)local_58 + uVar4 + 0x20));
-    param_4->m_limbs[uVar3 >> 1] =
-         CONCAT44(*(undefined4 *)((longlong)local_58 + uVar4 + 0x34),uVar1);
+    modOut->m_limbs[uVar3 >> 1] = CONCAT44(*(undefined4 *)((longlong)local_58 + uVar4 + 0x34),uVar1)
+    ;
     uVar3 = (ulonglong)uVar5;
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 4);
@@ -1557,7 +1550,7 @@ hkLargeIntComputeUnsignedDivMod<128,hkInt128>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkInt128::setUnsignedDiv(hkInt128 *this,hkInt128 *param_1,hkInt128 *param_2)
+void __thiscall hkInt128::setUnsignedDiv(hkInt128 *this,hkInt128 *origA,hkInt128 *origB)
 
 {
   uint uVar1;
@@ -1577,10 +1570,10 @@ void __thiscall hkInt128::setUnsignedDiv(hkInt128 *this,hkInt128 *param_1,hkInt1
   do {
     uVar1 = uVar6 >> 1;
     uVar6 = uVar6 + 2;
-    *(int *)((longlong)local_48 + lVar5 + 0x10) = (int)param_1->m_limbs[uVar1];
-    *(int *)((longlong)local_48 + lVar5 + 0x14) = (int)(param_1->m_limbs[uVar1] >> 0x20);
-    *(int *)((longlong)local_48 + lVar5) = (int)param_2->m_limbs[uVar1];
-    *(int *)((longlong)local_48 + lVar5 + 4) = (int)(param_2->m_limbs[uVar1] >> 0x20);
+    *(int *)((longlong)local_48 + lVar5 + 0x10) = (int)origA->m_limbs[uVar1];
+    *(int *)((longlong)local_48 + lVar5 + 0x14) = (int)(origA->m_limbs[uVar1] >> 0x20);
+    *(int *)((longlong)local_48 + lVar5) = (int)origB->m_limbs[uVar1];
+    *(int *)((longlong)local_48 + lVar5 + 4) = (int)(origB->m_limbs[uVar1] >> 0x20);
     lVar5 = lVar5 + 8;
   } while ((int)uVar6 < 4);
   hkLargeIntDivideUnsigned(local_48 + 4,local_48,(uint *)local_28,(uint *)0x0,4);
@@ -1601,8 +1594,7 @@ void __thiscall hkInt128::setUnsignedDiv(hkInt128 *this,hkInt128 *param_1,hkInt1
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall
-hkInt128::setGreatestCommonDivisor(hkInt128 *this,hkInt128 *param_1,hkInt128 *param_2)
+void __thiscall hkInt128::setGreatestCommonDivisor(hkInt128 *this,hkInt128 *a,hkInt128 *b)
 
 {
   byte bVar1;
@@ -1626,24 +1618,24 @@ hkInt128::setGreatestCommonDivisor(hkInt128 *this,hkInt128 *param_1,hkInt128 *pa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  uVar9 = param_1->m_limbs[0];
-  uVar11 = param_1->m_limbs[1];
+  uVar9 = a->m_limbs[0];
+  uVar11 = a->m_limbs[1];
   if (uVar9 == 0 && uVar11 == 0) {
-    uVar3 = param_2->m_limbs[1];
-    this->m_limbs[0] = param_2->m_limbs[0];
+    uVar3 = b->m_limbs[1];
+    this->m_limbs[0] = b->m_limbs[0];
     this->m_limbs[1] = uVar3;
   }
   else {
-    uVar8 = param_2->m_limbs[0];
-    uVar10 = param_2->m_limbs[1];
+    uVar8 = b->m_limbs[0];
+    uVar10 = b->m_limbs[1];
     if (uVar8 == 0 && uVar10 == 0) {
-      uVar3 = param_1->m_limbs[1];
-      this->m_limbs[0] = param_1->m_limbs[0];
+      uVar3 = a->m_limbs[1];
+      this->m_limbs[0] = a->m_limbs[0];
       this->m_limbs[1] = uVar3;
     }
     else {
-      uVar4 = hkLargeIntImpl::countTrailingZeros(param_1->m_limbs,2);
-      uVar5 = hkLargeIntImpl::countTrailingZeros(param_2->m_limbs,2);
+      uVar4 = hkLargeIntImpl::countTrailingZeros(a->m_limbs,2);
+      uVar5 = hkLargeIntImpl::countTrailingZeros(b->m_limbs,2);
       bVar7 = (byte)uVar4 & 0x3f;
       uVar9 = uVar9 >> bVar7 | uVar11 << 0x40 - bVar7;
       uVar11 = uVar11 >> ((byte)uVar4 & 0x3f);
@@ -1692,7 +1684,7 @@ hkInt128::setGreatestCommonDivisor(hkInt128 *this,hkInt128 *param_1,hkInt128 *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl hkInt128::computeDiv32(hkInt128 *param_1,hkInt128 *param_2)
+int __cdecl hkInt128::computeDiv32(hkInt128 *origA,hkInt128 *origB)
 
 {
   ulonglong uVar1;
@@ -1707,14 +1699,14 @@ int __cdecl hkInt128::computeDiv32(hkInt128 *param_1,hkInt128 *param_2)
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar5 = (longlong)param_1->m_limbs[1] >> 0x3f;
-  uVar1 = param_1->m_limbs[0] ^ uVar5;
+  uVar5 = (longlong)origA->m_limbs[1] >> 0x3f;
+  uVar1 = origA->m_limbs[0] ^ uVar5;
   alStack_58[0] = uVar1 - uVar5;
-  alStack_58[1] = ((param_1->m_limbs[1] ^ uVar5) - uVar5) - (ulonglong)(uVar1 < uVar5);
-  uVar5 = (longlong)param_2->m_limbs[1] >> 0x3f;
-  uVar1 = param_2->m_limbs[0] ^ uVar5;
+  alStack_58[1] = ((origA->m_limbs[1] ^ uVar5) - uVar5) - (ulonglong)(uVar1 < uVar5);
+  uVar5 = (longlong)origB->m_limbs[1] >> 0x3f;
+  uVar1 = origB->m_limbs[0] ^ uVar5;
   alStack_48[0] = uVar1 - uVar5;
-  alStack_48[1] = ((param_2->m_limbs[1] ^ uVar5) - uVar5) - (ulonglong)(uVar1 < uVar5);
+  alStack_48[1] = ((origB->m_limbs[1] ^ uVar5) - uVar5) - (ulonglong)(uVar1 < uVar5);
   uVar1 = 0;
   lVar2 = 0;
   do {
@@ -1729,14 +1721,14 @@ int __cdecl hkInt128::computeDiv32(hkInt128 *param_1,hkInt128 *param_2)
   } while ((int)uVar4 < 4);
   hkLargeIntDivideUnsigned(auStack_38 + 4,auStack_38,(uint *)alStack_48,(uint *)0x0,4);
   uVar4 = 0xffffffff;
-  if ((longlong)param_1->m_limbs[1] < 0) {
+  if ((longlong)origA->m_limbs[1] < 0) {
     uVar3 = 0xffffffff;
   }
   else {
-    uVar3 = (uint)(param_1->m_limbs[1] != 0 || param_1->m_limbs[0] != 0);
+    uVar3 = (uint)(origA->m_limbs[1] != 0 || origA->m_limbs[0] != 0);
   }
-  if (-1 < (longlong)param_2->m_limbs[1]) {
-    uVar4 = (uint)(param_2->m_limbs[0] != 0 || param_2->m_limbs[1] != 0);
+  if (-1 < (longlong)origB->m_limbs[1]) {
+    uVar4 = (uint)(origB->m_limbs[0] != 0 || origB->m_limbs[1] != 0);
   }
   return uVar4 * uVar3 * (uint)alStack_48[0];
 }
@@ -1748,8 +1740,7 @@ int __cdecl hkInt128::computeDiv32(hkInt128 *param_1,hkInt128 *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hkInt128::computeUnsignedDivMod
-          (hkInt128 *param_1,hkInt128 *param_2,hkInt128 *param_3,hkInt128 *param_4)
+hkInt128::computeUnsignedDivMod(hkInt128 *a,hkInt128 *b,hkInt128 *divOut,hkInt128 *modOut)
 
 {
   undefined4 uVar1;
@@ -1770,10 +1761,10 @@ hkInt128::computeUnsignedDivMod
     uVar2 = uVar6 >> 1;
     uVar5 = (int)uVar6 + 2;
     uVar6 = (ulonglong)uVar5;
-    *(int *)((longlong)auStack_58 + uVar4 + 0x10) = (int)param_1->m_limbs[uVar2];
-    *(int *)((longlong)auStack_58 + uVar4 + 0x14) = (int)(param_1->m_limbs[uVar2] >> 0x20);
-    *(int *)((longlong)auStack_58 + uVar4) = (int)param_2->m_limbs[uVar2];
-    *(int *)((longlong)auStack_58 + uVar4 + 4) = (int)(param_2->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)auStack_58 + uVar4 + 0x10) = (int)a->m_limbs[uVar2];
+    *(int *)((longlong)auStack_58 + uVar4 + 0x14) = (int)(a->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)auStack_58 + uVar4) = (int)b->m_limbs[uVar2];
+    *(int *)((longlong)auStack_58 + uVar4 + 4) = (int)(b->m_limbs[uVar2] >> 0x20);
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 4);
   hkLargeIntDivideUnsigned(auStack_58 + 4,auStack_58,auStack_58 + 8,auStack_58 + 0xc,4);
@@ -1781,10 +1772,10 @@ hkInt128::computeUnsignedDivMod
   do {
     uVar5 = (int)uVar3 + 2;
     uVar1 = *(undefined4 *)((longlong)auStack_58 + uVar4 + 0x30);
-    param_3->m_limbs[uVar3 >> 1] =
+    divOut->m_limbs[uVar3 >> 1] =
          CONCAT44(*(undefined4 *)((longlong)auStack_58 + uVar4 + 0x24),
                   *(undefined4 *)((longlong)auStack_58 + uVar4 + 0x20));
-    param_4->m_limbs[uVar3 >> 1] =
+    modOut->m_limbs[uVar3 >> 1] =
          CONCAT44(*(undefined4 *)((longlong)auStack_58 + uVar4 + 0x34),uVar1);
     uVar3 = (ulonglong)uVar5;
     uVar4 = uVar4 + 8;
@@ -1798,8 +1789,7 @@ hkInt128::computeUnsignedDivMod
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-hkInt128::compareFractions(hkInt128 *param_1,hkInt128 *param_2,hkInt128 *param_3,hkInt128 *param_4)
+int __cdecl hkInt128::compareFractions(hkInt128 *a,hkInt128 *b,hkInt128 *c,hkInt128 *d)
 
 {
   ulonglong uVar1;
@@ -1838,33 +1828,33 @@ hkInt128::compareFractions(hkInt128 *param_1,hkInt128 *param_2,hkInt128 *param_3
   ulonglong uStack_78;
   
   uStack_78 = __security_cookie ^ (ulonglong)auStack_118;
-  uVar11 = param_1->m_limbs[1];
+  uVar11 = a->m_limbs[1];
   if ((longlong)uVar11 < 0) {
     uVar8 = 0xffffffff;
   }
   else {
-    uVar8 = (uint)(uVar11 != 0 || param_1->m_limbs[0] != 0);
+    uVar8 = (uint)(uVar11 != 0 || a->m_limbs[0] != 0);
   }
-  uVar17 = param_2->m_limbs[1];
+  uVar17 = b->m_limbs[1];
   if ((longlong)uVar17 < 0) {
     uVar13 = 0xffffffff;
   }
   else {
-    uVar13 = (uint)(uVar17 != 0 || param_2->m_limbs[0] != 0);
+    uVar13 = (uint)(uVar17 != 0 || b->m_limbs[0] != 0);
   }
-  uVar1 = param_3->m_limbs[1];
+  uVar1 = c->m_limbs[1];
   if ((longlong)uVar1 < 0) {
     uVar19 = 0xffffffff;
   }
   else {
-    uVar19 = (uint)(uVar1 != 0 || param_3->m_limbs[0] != 0);
+    uVar19 = (uint)(uVar1 != 0 || c->m_limbs[0] != 0);
   }
-  uVar2 = param_4->m_limbs[1];
+  uVar2 = d->m_limbs[1];
   if ((longlong)uVar2 < 0) {
     uVar7 = 0xffffffff;
   }
   else {
-    uVar7 = (uint)(param_4->m_limbs[0] != 0 || uVar2 != 0);
+    uVar7 = (uint)(d->m_limbs[0] != 0 || uVar2 != 0);
   }
   iVar14 = uVar13 * uVar8;
   if (iVar14 < (int)(uVar7 * uVar19)) {
@@ -1876,19 +1866,19 @@ hkInt128::compareFractions(hkInt128 *param_1,hkInt128 *param_2,hkInt128 *param_3
   else {
     bVar20 = iVar14 == -1;
     uVar16 = (longlong)uVar11 >> 0x3f;
-    uVar10 = param_1->m_limbs[0] ^ uVar16;
+    uVar10 = a->m_limbs[0] ^ uVar16;
     hStack_a8.m_limbs[0] = uVar10 - uVar16;
     hStack_a8.m_limbs[1] = ((uVar11 ^ uVar16) - uVar16) - (ulonglong)(uVar10 < uVar16);
     uVar10 = (longlong)uVar17 >> 0x3f;
-    uVar11 = param_2->m_limbs[0] ^ uVar10;
+    uVar11 = b->m_limbs[0] ^ uVar10;
     hStack_f8.m_limbs[0] = uVar11 - uVar10;
     hStack_f8.m_limbs[1] = ((uVar17 ^ uVar10) - uVar10) - (ulonglong)(uVar11 < uVar10);
     uVar17 = (longlong)uVar1 >> 0x3f;
-    uVar11 = uVar17 ^ param_3->m_limbs[0];
+    uVar11 = uVar17 ^ c->m_limbs[0];
     hStack_88.m_limbs[0] = uVar11 - uVar17;
     hStack_88.m_limbs[1] = ((uVar17 ^ uVar1) - uVar17) - (ulonglong)(uVar11 < uVar17);
     uVar17 = (longlong)uVar2 >> 0x3f;
-    uVar11 = param_4->m_limbs[0] ^ uVar17;
+    uVar11 = d->m_limbs[0] ^ uVar17;
     hStack_e8.m_limbs[0] = uVar11 - uVar17;
     hStack_e8.m_limbs[1] = ((uVar2 ^ uVar17) - uVar17) - (ulonglong)(uVar11 < uVar17);
     computeUnsignedDivMod(&hStack_a8,&hStack_f8,&hStack_d8,&hStack_b8);
@@ -1967,20 +1957,20 @@ void __thiscall hkInt256::setZero(hkInt256 *this)
 
 // 143A992F0  setFromUint32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:576)
 
-void __thiscall hkInt256::setFromUint32(hkInt256 *this,uint param_1)
+void __thiscall hkInt256::setFromUint32(hkInt256 *this,uint i)
 
 {
-  setFromUint64(this,(ulonglong)param_1);
+  setFromUint64(this,(ulonglong)i);
   return;
 }
 
 
 // 143A99310  setFromUint64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:581)
 
-void __thiscall hkInt256::setFromUint64(hkInt256 *this,ulong64 param_1)
+void __thiscall hkInt256::setFromUint64(hkInt256 *this,ulong64 i)
 
 {
-  this->m_limbs[0] = param_1;
+  this->m_limbs[0] = i;
   this->m_limbs[1] = 0;
   this->m_limbs[2] = 0;
   this->m_limbs[3] = 0;
@@ -1990,23 +1980,23 @@ void __thiscall hkInt256::setFromUint64(hkInt256 *this,ulong64 param_1)
 
 // 143A99280  setFromInt32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:590)
 
-void __thiscall hkInt256::setFromInt32(hkInt256 *this,int param_1)
+void __thiscall hkInt256::setFromInt32(hkInt256 *this,int i)
 
 {
-  setFromInt64(this,(longlong)param_1);
+  setFromInt64(this,(longlong)i);
   return;
 }
 
 
 // 143A992A0  setFromInt64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:595)
 
-void __thiscall hkInt256::setFromInt64(hkInt256 *this,long64 param_1)
+void __thiscall hkInt256::setFromInt64(hkInt256 *this,long64 i)
 
 {
   ulong64 uVar1;
   
-  this->m_limbs[0] = param_1;
-  uVar1 = param_1 >> 0x3f;
+  this->m_limbs[0] = i;
+  uVar1 = i >> 0x3f;
   this->m_limbs[1] = uVar1;
   this->m_limbs[2] = uVar1;
   this->m_limbs[3] = uVar1;
@@ -2016,14 +2006,14 @@ void __thiscall hkInt256::setFromInt64(hkInt256 *this,long64 param_1)
 
 // 143A991C0  setFromInt128  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:605)
 
-void __thiscall hkInt256::setFromInt128(hkInt256 *this,hkInt128 *param_1)
+void __thiscall hkInt256::setFromInt128(hkInt256 *this,hkInt128 *i)
 
 {
   ulong64 uVar1;
   
-  this->m_limbs[0] = param_1->m_limbs[0];
-  this->m_limbs[1] = param_1->m_limbs[1];
-  uVar1 = (longlong)param_1->m_limbs[1] >> 0x3f;
+  this->m_limbs[0] = i->m_limbs[0];
+  this->m_limbs[1] = i->m_limbs[1];
+  uVar1 = (longlong)i->m_limbs[1] >> 0x3f;
   this->m_limbs[2] = uVar1;
   this->m_limbs[3] = uVar1;
   return;
@@ -2032,59 +2022,59 @@ void __thiscall hkInt256::setFromInt128(hkInt256 *this,hkInt128 *param_1)
 
 // 143A99100  setAnd  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:615)
 
-void __thiscall hkInt256::setAnd(hkInt256 *this,hkInt256 *param_1,hkInt256 *param_2)
+void __thiscall hkInt256::setAnd(hkInt256 *this,hkInt256 *a,hkInt256 *b)
 
 {
-  this->m_limbs[0] = param_1->m_limbs[0] & param_2->m_limbs[0];
-  this->m_limbs[1] = param_1->m_limbs[1] & param_2->m_limbs[1];
-  this->m_limbs[2] = param_1->m_limbs[2] & param_2->m_limbs[2];
-  this->m_limbs[3] = param_1->m_limbs[3] & param_2->m_limbs[3];
+  this->m_limbs[0] = a->m_limbs[0] & b->m_limbs[0];
+  this->m_limbs[1] = a->m_limbs[1] & b->m_limbs[1];
+  this->m_limbs[2] = a->m_limbs[2] & b->m_limbs[2];
+  this->m_limbs[3] = a->m_limbs[3] & b->m_limbs[3];
   return;
 }
 
 
 // 143A99BE0  setOr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:623)
 
-void __thiscall hkInt256::setOr(hkInt256 *this,hkInt256 *param_1,hkInt256 *param_2)
+void __thiscall hkInt256::setOr(hkInt256 *this,hkInt256 *a,hkInt256 *b)
 
 {
-  this->m_limbs[0] = param_1->m_limbs[0] | param_2->m_limbs[0];
-  this->m_limbs[1] = param_1->m_limbs[1] | param_2->m_limbs[1];
-  this->m_limbs[2] = param_1->m_limbs[2] | param_2->m_limbs[2];
-  this->m_limbs[3] = param_1->m_limbs[3] | param_2->m_limbs[3];
+  this->m_limbs[0] = a->m_limbs[0] | b->m_limbs[0];
+  this->m_limbs[1] = a->m_limbs[1] | b->m_limbs[1];
+  this->m_limbs[2] = a->m_limbs[2] | b->m_limbs[2];
+  this->m_limbs[3] = a->m_limbs[3] | b->m_limbs[3];
   return;
 }
 
 
 // 143A99E60  setXor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:631)
 
-void __thiscall hkInt256::setXor(hkInt256 *this,hkInt256 *param_1,hkInt256 *param_2)
+void __thiscall hkInt256::setXor(hkInt256 *this,hkInt256 *a,hkInt256 *b)
 
 {
-  this->m_limbs[0] = param_1->m_limbs[0] ^ param_2->m_limbs[0];
-  this->m_limbs[1] = param_1->m_limbs[1] ^ param_2->m_limbs[1];
-  this->m_limbs[2] = param_1->m_limbs[2] ^ param_2->m_limbs[2];
-  this->m_limbs[3] = param_1->m_limbs[3] ^ param_2->m_limbs[3];
+  this->m_limbs[0] = a->m_limbs[0] ^ b->m_limbs[0];
+  this->m_limbs[1] = a->m_limbs[1] ^ b->m_limbs[1];
+  this->m_limbs[2] = a->m_limbs[2] ^ b->m_limbs[2];
+  this->m_limbs[3] = a->m_limbs[3] ^ b->m_limbs[3];
   return;
 }
 
 
 // 143A99B30  setNot  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:639)
 
-void __thiscall hkInt256::setNot(hkInt256 *this,hkInt256 *param_1)
+void __thiscall hkInt256::setNot(hkInt256 *this,hkInt256 *a)
 
 {
-  this->m_limbs[0] = ~param_1->m_limbs[0];
-  this->m_limbs[1] = ~param_1->m_limbs[1];
-  this->m_limbs[2] = ~param_1->m_limbs[2];
-  this->m_limbs[3] = ~param_1->m_limbs[3];
+  this->m_limbs[0] = ~a->m_limbs[0];
+  this->m_limbs[1] = ~a->m_limbs[1];
+  this->m_limbs[2] = ~a->m_limbs[2];
+  this->m_limbs[3] = ~a->m_limbs[3];
   return;
 }
 
 
 // 143A98D80  increment  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:647)
 
-void __thiscall hkInt256::increment(hkInt256 *this,ulong64 param_1)
+void __thiscall hkInt256::increment(hkInt256 *this,ulong64 a)
 
 {
   ulonglong uVar1;
@@ -2092,9 +2082,9 @@ void __thiscall hkInt256::increment(hkInt256 *this,ulong64 param_1)
   ulonglong uVar3;
   
   uVar1 = this->m_limbs[0];
-  this->m_limbs[0] = this->m_limbs[0] + param_1;
+  this->m_limbs[0] = this->m_limbs[0] + a;
   uVar2 = this->m_limbs[1];
-  uVar3 = (ulonglong)CARRY8(uVar1,param_1);
+  uVar3 = (ulonglong)CARRY8(uVar1,a);
   this->m_limbs[1] = uVar2 + uVar3;
   uVar1 = this->m_limbs[2];
   uVar2 = (ulonglong)CARRY8(uVar2,uVar3);
@@ -2106,7 +2096,7 @@ void __thiscall hkInt256::increment(hkInt256 *this,ulong64 param_1)
 
 // 143A98420  decrement  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:656)
 
-void __thiscall hkInt256::decrement(hkInt256 *this,ulong64 param_1)
+void __thiscall hkInt256::decrement(hkInt256 *this,ulong64 a)
 
 {
   ulonglong uVar1;
@@ -2114,9 +2104,9 @@ void __thiscall hkInt256::decrement(hkInt256 *this,ulong64 param_1)
   ulonglong uVar3;
   
   uVar1 = this->m_limbs[0];
-  this->m_limbs[0] = this->m_limbs[0] - param_1;
+  this->m_limbs[0] = this->m_limbs[0] - a;
   uVar2 = this->m_limbs[1];
-  uVar3 = (ulonglong)(uVar1 < param_1);
+  uVar3 = (ulonglong)(uVar1 < a);
   this->m_limbs[1] = uVar2 - uVar3;
   uVar1 = this->m_limbs[2];
   uVar2 = (ulonglong)(uVar2 < uVar3);
@@ -2128,29 +2118,29 @@ void __thiscall hkInt256::decrement(hkInt256 *this,ulong64 param_1)
 
 // 143A99A40  setNeg  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:665)
 
-void __thiscall hkInt256::setNeg(hkInt256 *this,hkInt256 *param_1)
+void __thiscall hkInt256::setNeg(hkInt256 *this,hkInt256 *a)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   ulonglong uVar3;
   
-  uVar1 = param_1->m_limbs[0];
+  uVar1 = a->m_limbs[0];
   this->m_limbs[0] = ~uVar1 + 1;
-  uVar2 = param_1->m_limbs[1];
+  uVar2 = a->m_limbs[1];
   uVar3 = (ulonglong)(0xfffffffffffffffe < ~uVar1);
   this->m_limbs[1] = ~uVar2 + uVar3;
-  uVar1 = param_1->m_limbs[2];
+  uVar1 = a->m_limbs[2];
   uVar2 = (ulonglong)CARRY8(~uVar2,uVar3);
   this->m_limbs[2] = ~uVar1 + uVar2;
-  this->m_limbs[3] = ~param_1->m_limbs[3] + (ulonglong)CARRY8(~uVar1,uVar2);
+  this->m_limbs[3] = ~a->m_limbs[3] + (ulonglong)CARRY8(~uVar1,uVar2);
   return;
 }
 
 
 // 143A99040  setAdd  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:674)
 
-void __thiscall hkInt256::setAdd(hkInt256 *this,hkInt256 *param_1,hkInt256 *param_2)
+void __thiscall hkInt256::setAdd(hkInt256 *this,hkInt256 *a,hkInt256 *b)
 
 {
   ulonglong uVar1;
@@ -2159,29 +2149,28 @@ void __thiscall hkInt256::setAdd(hkInt256 *this,hkInt256 *param_1,hkInt256 *para
   ulonglong uVar4;
   ulonglong uVar5;
   
-  uVar1 = param_1->m_limbs[0];
-  uVar2 = param_2->m_limbs[0];
-  this->m_limbs[0] = uVar1 + param_2->m_limbs[0];
-  uVar3 = param_1->m_limbs[1];
+  uVar1 = a->m_limbs[0];
+  uVar2 = b->m_limbs[0];
+  this->m_limbs[0] = uVar1 + b->m_limbs[0];
+  uVar3 = a->m_limbs[1];
   uVar4 = (ulonglong)CARRY8(uVar1,uVar2);
-  uVar1 = param_2->m_limbs[1];
-  uVar5 = uVar3 + param_2->m_limbs[1];
+  uVar1 = b->m_limbs[1];
+  uVar5 = uVar3 + b->m_limbs[1];
   this->m_limbs[1] = uVar5 + uVar4;
-  uVar2 = param_1->m_limbs[2];
+  uVar2 = a->m_limbs[2];
   uVar3 = (ulonglong)(CARRY8(uVar3,uVar1) || CARRY8(uVar5,uVar4));
-  uVar1 = param_2->m_limbs[2];
-  uVar4 = uVar2 + param_2->m_limbs[2];
+  uVar1 = b->m_limbs[2];
+  uVar4 = uVar2 + b->m_limbs[2];
   this->m_limbs[2] = uVar4 + uVar3;
   this->m_limbs[3] =
-       param_1->m_limbs[3] + param_2->m_limbs[3] +
-       (ulonglong)(CARRY8(uVar2,uVar1) || CARRY8(uVar4,uVar3));
+       a->m_limbs[3] + b->m_limbs[3] + (ulonglong)(CARRY8(uVar2,uVar1) || CARRY8(uVar4,uVar3));
   return;
 }
 
 
 // 143A99CA0  setSub  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:683)
 
-void __thiscall hkInt256::setSub(hkInt256 *this,hkInt256 *param_1,hkInt256 *param_2)
+void __thiscall hkInt256::setSub(hkInt256 *this,hkInt256 *a,hkInt256 *b)
 
 {
   ulonglong uVar1;
@@ -2190,21 +2179,20 @@ void __thiscall hkInt256::setSub(hkInt256 *this,hkInt256 *param_1,hkInt256 *para
   ulonglong uVar4;
   ulonglong uVar5;
   
-  uVar1 = param_1->m_limbs[0];
-  uVar2 = param_2->m_limbs[0];
-  this->m_limbs[0] = uVar1 - param_2->m_limbs[0];
-  uVar3 = param_1->m_limbs[1];
+  uVar1 = a->m_limbs[0];
+  uVar2 = b->m_limbs[0];
+  this->m_limbs[0] = uVar1 - b->m_limbs[0];
+  uVar3 = a->m_limbs[1];
   uVar4 = (ulonglong)(uVar1 < uVar2);
-  uVar1 = param_2->m_limbs[1];
-  uVar5 = uVar3 - param_2->m_limbs[1];
+  uVar1 = b->m_limbs[1];
+  uVar5 = uVar3 - b->m_limbs[1];
   this->m_limbs[1] = uVar5 - uVar4;
-  uVar2 = param_1->m_limbs[2];
+  uVar2 = a->m_limbs[2];
   uVar3 = (ulonglong)(uVar3 < uVar1 || uVar5 < uVar4);
-  uVar1 = param_2->m_limbs[2];
-  uVar4 = uVar2 - param_2->m_limbs[2];
+  uVar1 = b->m_limbs[2];
+  uVar4 = uVar2 - b->m_limbs[2];
   this->m_limbs[2] = uVar4 - uVar3;
-  this->m_limbs[3] =
-       (param_1->m_limbs[3] - param_2->m_limbs[3]) - (ulonglong)(uVar2 < uVar1 || uVar4 < uVar3);
+  this->m_limbs[3] = (a->m_limbs[3] - b->m_limbs[3]) - (ulonglong)(uVar2 < uVar1 || uVar4 < uVar3);
   return;
 }
 
@@ -2214,7 +2202,7 @@ void __thiscall hkInt256::setSub(hkInt256 *this,hkInt256 *param_1,hkInt256 *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkInt256::setMul(hkInt256 *this,hkInt128 *param_1,hkInt128 *param_2)
+void __thiscall hkInt256::setMul(hkInt256 *this,hkInt128 *a,hkInt128 *b)
 
 {
   ulonglong uVar1;
@@ -2241,14 +2229,14 @@ void __thiscall hkInt256::setMul(hkInt256 *this,hkInt128 *param_1,hkInt128 *para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  uVar1 = param_1->m_limbs[1];
-  uVar2 = param_2->m_limbs[1];
+  uVar1 = a->m_limbs[1];
+  uVar2 = b->m_limbs[1];
   uVar11 = (longlong)uVar1 >> 0x3f;
-  uVar15 = param_1->m_limbs[0] ^ uVar11;
+  uVar15 = a->m_limbs[0] ^ uVar11;
   uVar16 = uVar15 - uVar11;
   uVar13 = ((uVar1 ^ uVar11) - uVar11) - (ulonglong)(uVar15 < uVar11);
   uVar11 = (longlong)uVar2 >> 0x3f;
-  uVar15 = param_2->m_limbs[0] ^ uVar11;
+  uVar15 = b->m_limbs[0] ^ uVar11;
   uVar19 = uVar15 - uVar11;
   uVar14 = ((uVar2 ^ uVar11) - uVar11) - (ulonglong)(uVar15 < uVar11);
   auVar3._8_8_ = 0;
@@ -2303,7 +2291,7 @@ void __thiscall hkInt256::setMul(hkInt256 *this,hkInt128 *param_1,hkInt128 *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkInt256::setMul(hkInt256 *this,hkInt128 *param_1,long64 param_2)
+void __thiscall hkInt256::setMul(hkInt256 *this,hkInt128 *a,long64 b)
 
 {
   ulonglong uVar1;
@@ -2316,13 +2304,13 @@ void __thiscall hkInt256::setMul(hkInt256 *this,hkInt128 *param_1,long64 param_2
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar2 = (longlong)param_1->m_limbs[1] >> 0x3f;
-  uVar1 = param_1->m_limbs[0] ^ uVar2;
+  uVar2 = (longlong)a->m_limbs[1] >> 0x3f;
+  uVar1 = a->m_limbs[0] ^ uVar2;
   local_50 = uVar1 - uVar2;
-  local_48 = ((param_1->m_limbs[1] ^ uVar2) - uVar2) - (ulonglong)(uVar1 < uVar2);
-  local_58 = (param_2 ^ param_2 >> 0x3f) - (param_2 >> 0x3f);
+  local_48 = ((a->m_limbs[1] ^ uVar2) - uVar2) - (ulonglong)(uVar1 < uVar2);
+  local_58 = (b ^ b >> 0x3f) - (b >> 0x3f);
   hkLargeIntImpl::multiplyUnsigned(&local_50,&local_58,local_40.m_limbs,2,1,4);
-  if ((char)((byte)((ulonglong)param_2 >> 0x38) ^ (byte)(param_1->m_limbs[1] >> 0x38)) < '\0') {
+  if ((char)((byte)((ulonglong)b >> 0x38) ^ (byte)(a->m_limbs[1] >> 0x38)) < '\0') {
     setNeg(this,&local_40);
   }
   else {
@@ -2340,7 +2328,7 @@ void __thiscall hkInt256::setMul(hkInt256 *this,hkInt128 *param_1,long64 param_2
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkInt256::addMul(hkInt256 *this,hkInt128 *param_1,hkInt128 *param_2)
+void __thiscall hkInt256::addMul(hkInt256 *this,hkInt128 *a,hkInt128 *b)
 
 {
   undefined1 auStack_58 [32];
@@ -2348,7 +2336,7 @@ void __thiscall hkInt256::addMul(hkInt256 *this,hkInt128 *param_1,hkInt128 *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  setMul(&local_38,param_1,param_2);
+  setMul(&local_38,a,b);
   setAdd(this,this,&local_38);
   return;
 }
@@ -2359,7 +2347,7 @@ void __thiscall hkInt256::addMul(hkInt256 *this,hkInt128 *param_1,hkInt128 *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkInt256::subMul(hkInt256 *this,hkInt128 *param_1,hkInt128 *param_2)
+void __thiscall hkInt256::subMul(hkInt256 *this,hkInt128 *a,hkInt128 *b)
 
 {
   undefined1 auStack_58 [32];
@@ -2367,7 +2355,7 @@ void __thiscall hkInt256::subMul(hkInt256 *this,hkInt128 *param_1,hkInt128 *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  setMul(&local_38,param_1,param_2);
+  setMul(&local_38,a,b);
   setSub(this,this,&local_38);
   return;
 }
@@ -2378,7 +2366,7 @@ void __thiscall hkInt256::subMul(hkInt256 *this,hkInt128 *param_1,hkInt128 *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl hkInt256::computeDiv32(hkInt256 *param_1,hkInt256 *param_2)
+int __cdecl hkInt256::computeDiv32(hkInt256 *origA,hkInt256 *origB)
 
 {
   bool bVar1;
@@ -2395,23 +2383,23 @@ int __cdecl hkInt256::computeDiv32(hkInt256 *param_1,hkInt256 *param_2)
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if ((longlong)param_1->m_limbs[3] < 0) {
-    setNeg(&hStack_98,param_1);
+  if ((longlong)origA->m_limbs[3] < 0) {
+    setNeg(&hStack_98,origA);
   }
   else {
-    hStack_98.m_limbs[0] = param_1->m_limbs[0];
-    hStack_98.m_limbs[1] = param_1->m_limbs[1];
-    hStack_98.m_limbs[2] = param_1->m_limbs[2];
-    hStack_98.m_limbs[3] = param_1->m_limbs[3];
+    hStack_98.m_limbs[0] = origA->m_limbs[0];
+    hStack_98.m_limbs[1] = origA->m_limbs[1];
+    hStack_98.m_limbs[2] = origA->m_limbs[2];
+    hStack_98.m_limbs[3] = origA->m_limbs[3];
   }
-  if ((longlong)param_2->m_limbs[3] < 0) {
-    setNeg(&hStack_78,param_2);
+  if ((longlong)origB->m_limbs[3] < 0) {
+    setNeg(&hStack_78,origB);
   }
   else {
-    hStack_78.m_limbs[0] = param_2->m_limbs[0];
-    hStack_78.m_limbs[1] = param_2->m_limbs[1];
-    hStack_78.m_limbs[2] = param_2->m_limbs[2];
-    hStack_78.m_limbs[3] = param_2->m_limbs[3];
+    hStack_78.m_limbs[0] = origB->m_limbs[0];
+    hStack_78.m_limbs[1] = origB->m_limbs[1];
+    hStack_78.m_limbs[2] = origB->m_limbs[2];
+    hStack_78.m_limbs[3] = origB->m_limbs[3];
   }
   uVar6 = 0;
   uVar3 = uVar6;
@@ -2427,15 +2415,15 @@ int __cdecl hkInt256::computeDiv32(hkInt256 *param_1,hkInt256 *param_2)
   } while ((int)uVar5 < 8);
   hkLargeIntDivideUnsigned(auStack_38,auStack_58,(uint *)&hStack_78,(uint *)0x0,8);
   uVar5 = 0xffffffff;
-  if ((longlong)param_1->m_limbs[3] < 0) {
+  if ((longlong)origA->m_limbs[3] < 0) {
     uVar4 = 0xffffffff;
   }
   else {
-    bVar1 = hkLargeIntImpl::equalZero(param_1->m_limbs,4);
+    bVar1 = hkLargeIntImpl::equalZero(origA->m_limbs,4);
     uVar4 = bVar1 ^ 1;
   }
-  if (-1 < (longlong)param_2->m_limbs[3]) {
-    bVar1 = hkLargeIntImpl::equalZero(param_2->m_limbs,4);
+  if (-1 < (longlong)origB->m_limbs[3]) {
+    bVar1 = hkLargeIntImpl::equalZero(origB->m_limbs,4);
     uVar5 = bVar1 ^ 1;
   }
   return uVar5 * uVar4 * (int)hStack_78.m_limbs[0];
@@ -2447,8 +2435,7 @@ int __cdecl hkInt256::computeDiv32(hkInt256 *param_1,hkInt256 *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-hkInt256::compareFractions(hkInt256 *param_1,hkInt256 *param_2,hkInt256 *param_3,hkInt256 *param_4)
+int __cdecl hkInt256::compareFractions(hkInt256 *a,hkInt256 *b,hkInt256 *c,hkInt256 *d)
 
 {
   bool bVar1;
@@ -2473,32 +2460,32 @@ hkInt256::compareFractions(hkInt256 *param_1,hkInt256 *param_2,hkInt256 *param_3
   ulonglong uStack_58;
   
   uStack_58 = __security_cookie ^ (ulonglong)auStack_198;
-  if ((longlong)param_1->m_limbs[3] < 0) {
+  if ((longlong)a->m_limbs[3] < 0) {
     uVar4 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_1->m_limbs,4);
+    bVar9 = hkLargeIntImpl::equalZero(a->m_limbs,4);
     uVar4 = bVar9 ^ 1;
   }
-  if ((longlong)param_2->m_limbs[3] < 0) {
+  if ((longlong)b->m_limbs[3] < 0) {
     uVar6 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_2->m_limbs,4);
+    bVar9 = hkLargeIntImpl::equalZero(b->m_limbs,4);
     uVar6 = bVar9 ^ 1;
   }
-  if ((longlong)param_3->m_limbs[3] < 0) {
+  if ((longlong)c->m_limbs[3] < 0) {
     uVar8 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_3->m_limbs,4);
+    bVar9 = hkLargeIntImpl::equalZero(c->m_limbs,4);
     uVar8 = bVar9 ^ 1;
   }
-  if ((longlong)param_4->m_limbs[3] < 0) {
+  if ((longlong)d->m_limbs[3] < 0) {
     uVar3 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_4->m_limbs,4);
+    bVar9 = hkLargeIntImpl::equalZero(d->m_limbs,4);
     uVar3 = bVar9 ^ 1;
   }
   iVar5 = -1;
@@ -2509,41 +2496,41 @@ hkInt256::compareFractions(hkInt256 *param_1,hkInt256 *param_2,hkInt256 *param_3
     }
     else {
       bVar9 = iVar7 == -1;
-      if ((longlong)param_1->m_limbs[3] < 0) {
-        setNeg(&hStack_138,param_1);
+      if ((longlong)a->m_limbs[3] < 0) {
+        setNeg(&hStack_138,a);
       }
       else {
-        hStack_138.m_limbs[0] = param_1->m_limbs[0];
-        hStack_138.m_limbs[1] = param_1->m_limbs[1];
-        hStack_138.m_limbs[2] = param_1->m_limbs[2];
-        hStack_138.m_limbs[3] = param_1->m_limbs[3];
+        hStack_138.m_limbs[0] = a->m_limbs[0];
+        hStack_138.m_limbs[1] = a->m_limbs[1];
+        hStack_138.m_limbs[2] = a->m_limbs[2];
+        hStack_138.m_limbs[3] = a->m_limbs[3];
       }
-      if ((longlong)param_2->m_limbs[3] < 0) {
-        setNeg(&hStack_178,param_2);
-      }
-      else {
-        hStack_178.m_limbs[0] = param_2->m_limbs[0];
-        hStack_178.m_limbs[1] = param_2->m_limbs[1];
-        hStack_178.m_limbs[2] = param_2->m_limbs[2];
-        hStack_178.m_limbs[3] = param_2->m_limbs[3];
-      }
-      if ((longlong)param_3->m_limbs[3] < 0) {
-        setNeg(&hStack_118,param_3);
+      if ((longlong)b->m_limbs[3] < 0) {
+        setNeg(&hStack_178,b);
       }
       else {
-        hStack_118.m_limbs[0] = param_3->m_limbs[0];
-        hStack_118.m_limbs[1] = param_3->m_limbs[1];
-        hStack_118.m_limbs[2] = param_3->m_limbs[2];
-        hStack_118.m_limbs[3] = param_3->m_limbs[3];
+        hStack_178.m_limbs[0] = b->m_limbs[0];
+        hStack_178.m_limbs[1] = b->m_limbs[1];
+        hStack_178.m_limbs[2] = b->m_limbs[2];
+        hStack_178.m_limbs[3] = b->m_limbs[3];
       }
-      if ((longlong)param_4->m_limbs[3] < 0) {
-        setNeg(&hStack_158,param_4);
+      if ((longlong)c->m_limbs[3] < 0) {
+        setNeg(&hStack_118,c);
       }
       else {
-        hStack_158.m_limbs[0] = param_4->m_limbs[0];
-        hStack_158.m_limbs[1] = param_4->m_limbs[1];
-        hStack_158.m_limbs[2] = param_4->m_limbs[2];
-        hStack_158.m_limbs[3] = param_4->m_limbs[3];
+        hStack_118.m_limbs[0] = c->m_limbs[0];
+        hStack_118.m_limbs[1] = c->m_limbs[1];
+        hStack_118.m_limbs[2] = c->m_limbs[2];
+        hStack_118.m_limbs[3] = c->m_limbs[3];
+      }
+      if ((longlong)d->m_limbs[3] < 0) {
+        setNeg(&hStack_158,d);
+      }
+      else {
+        hStack_158.m_limbs[0] = d->m_limbs[0];
+        hStack_158.m_limbs[1] = d->m_limbs[1];
+        hStack_158.m_limbs[2] = d->m_limbs[2];
+        hStack_158.m_limbs[3] = d->m_limbs[3];
       }
       computeUnsignedDivMod(&hStack_138,&hStack_178,&hStack_78,&hStack_d8);
       computeUnsignedDivMod(&hStack_118,&hStack_158,&hStack_98,&hStack_b8);
@@ -2603,8 +2590,7 @@ hkInt256::compareFractions(hkInt256 *param_1,hkInt256 *param_2,hkInt256 *param_3
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hkInt256::computeUnsignedDivMod
-          (hkInt256 *param_1,hkInt256 *param_2,hkInt256 *param_3,hkInt256 *param_4)
+hkInt256::computeUnsignedDivMod(hkInt256 *a,hkInt256 *b,hkInt256 *divOut,hkInt256 *modOut)
 
 {
   undefined4 uVar1;
@@ -2628,10 +2614,10 @@ hkInt256::computeUnsignedDivMod
     uVar2 = uVar6 >> 1;
     uVar5 = (int)uVar6 + 2;
     uVar6 = (ulonglong)uVar5;
-    *(int *)((longlong)auStack_78 + uVar4) = (int)param_1->m_limbs[uVar2];
-    *(int *)((longlong)auStack_78 + uVar4 + 4) = (int)(param_1->m_limbs[uVar2] >> 0x20);
-    *(int *)((longlong)auStack_98 + uVar4) = (int)param_2->m_limbs[uVar2];
-    *(int *)((longlong)auStack_98 + uVar4 + 4) = (int)(param_2->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)auStack_78 + uVar4) = (int)a->m_limbs[uVar2];
+    *(int *)((longlong)auStack_78 + uVar4 + 4) = (int)(a->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)auStack_98 + uVar4) = (int)b->m_limbs[uVar2];
+    *(int *)((longlong)auStack_98 + uVar4 + 4) = (int)(b->m_limbs[uVar2] >> 0x20);
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 8);
   hkLargeIntDivideUnsigned(auStack_78,auStack_98,auStack_58,auStack_38,8);
@@ -2639,11 +2625,10 @@ hkInt256::computeUnsignedDivMod
   do {
     uVar5 = (int)uVar3 + 2;
     uVar1 = *(undefined4 *)((longlong)auStack_38 + uVar4);
-    param_3->m_limbs[uVar3 >> 1] =
+    divOut->m_limbs[uVar3 >> 1] =
          CONCAT44(*(undefined4 *)((longlong)auStack_58 + uVar4 + 4),
                   *(undefined4 *)((longlong)auStack_58 + uVar4));
-    param_4->m_limbs[uVar3 >> 1] = CONCAT44(*(undefined4 *)((longlong)auStack_38 + uVar4 + 4),uVar1)
-    ;
+    modOut->m_limbs[uVar3 >> 1] = CONCAT44(*(undefined4 *)((longlong)auStack_38 + uVar4 + 4),uVar1);
     uVar3 = (ulonglong)uVar5;
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 8);
@@ -2670,20 +2655,20 @@ void __thiscall hkInt512::setZero(hkInt512 *this)
 
 // 143A99300  setFromUint32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:776)
 
-void __thiscall hkInt512::setFromUint32(hkInt512 *this,uint param_1)
+void __thiscall hkInt512::setFromUint32(hkInt512 *this,uint i)
 
 {
-  setFromUint64(this,(ulonglong)param_1);
+  setFromUint64(this,(ulonglong)i);
   return;
 }
 
 
 // 143A99330  setFromUint64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:781)
 
-void __thiscall hkInt512::setFromUint64(hkInt512 *this,ulong64 param_1)
+void __thiscall hkInt512::setFromUint64(hkInt512 *this,ulong64 i)
 
 {
-  this->m_limbs[0] = param_1;
+  this->m_limbs[0] = i;
   this->m_limbs[1] = 0;
   this->m_limbs[2] = 0;
   this->m_limbs[3] = 0;
@@ -2697,23 +2682,23 @@ void __thiscall hkInt512::setFromUint64(hkInt512 *this,ulong64 param_1)
 
 // 143A99290  setFromInt32  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:794)
 
-void __thiscall hkInt512::setFromInt32(hkInt512 *this,int param_1)
+void __thiscall hkInt512::setFromInt32(hkInt512 *this,int i)
 
 {
-  setFromInt64(this,(longlong)param_1);
+  setFromInt64(this,(longlong)i);
   return;
 }
 
 
 // 143A992C0  setFromInt64  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:799)
 
-void __thiscall hkInt512::setFromInt64(hkInt512 *this,long64 param_1)
+void __thiscall hkInt512::setFromInt64(hkInt512 *this,long64 i)
 
 {
   ulong64 uVar1;
   
-  this->m_limbs[0] = param_1;
-  uVar1 = param_1 >> 0x3f;
+  this->m_limbs[0] = i;
+  uVar1 = i >> 0x3f;
   this->m_limbs[1] = uVar1;
   this->m_limbs[2] = uVar1;
   this->m_limbs[3] = uVar1;
@@ -2727,14 +2712,14 @@ void __thiscall hkInt512::setFromInt64(hkInt512 *this,long64 param_1)
 
 // 143A991F0  setFromInt128  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:813)
 
-void __thiscall hkInt512::setFromInt128(hkInt512 *this,hkInt128 *param_1)
+void __thiscall hkInt512::setFromInt128(hkInt512 *this,hkInt128 *i)
 
 {
   ulong64 uVar1;
   
-  this->m_limbs[0] = param_1->m_limbs[0];
-  this->m_limbs[1] = param_1->m_limbs[1];
-  uVar1 = (longlong)param_1->m_limbs[1] >> 0x3f;
+  this->m_limbs[0] = i->m_limbs[0];
+  this->m_limbs[1] = i->m_limbs[1];
+  uVar1 = (longlong)i->m_limbs[1] >> 0x3f;
   this->m_limbs[2] = uVar1;
   this->m_limbs[3] = uVar1;
   this->m_limbs[4] = uVar1;
@@ -2747,16 +2732,16 @@ void __thiscall hkInt512::setFromInt128(hkInt512 *this,hkInt128 *param_1)
 
 // 143A99230  setFromInt256  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:827)
 
-void __thiscall hkInt512::setFromInt256(hkInt512 *this,hkInt256 *param_1)
+void __thiscall hkInt512::setFromInt256(hkInt512 *this,hkInt256 *i)
 
 {
   ulong64 uVar1;
   
-  this->m_limbs[0] = param_1->m_limbs[0];
-  this->m_limbs[1] = param_1->m_limbs[1];
-  this->m_limbs[2] = param_1->m_limbs[2];
-  this->m_limbs[3] = param_1->m_limbs[3];
-  uVar1 = (longlong)param_1->m_limbs[3] >> 0x3f;
+  this->m_limbs[0] = i->m_limbs[0];
+  this->m_limbs[1] = i->m_limbs[1];
+  this->m_limbs[2] = i->m_limbs[2];
+  this->m_limbs[3] = i->m_limbs[3];
+  uVar1 = (longlong)i->m_limbs[3] >> 0x3f;
   this->m_limbs[4] = uVar1;
   this->m_limbs[5] = uVar1;
   this->m_limbs[6] = uVar1;
@@ -2767,75 +2752,75 @@ void __thiscall hkInt512::setFromInt256(hkInt512 *this,hkInt256 *param_1)
 
 // 143A99140  setAnd  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:841)
 
-void __thiscall hkInt512::setAnd(hkInt512 *this,hkInt512 *param_1,hkInt512 *param_2)
+void __thiscall hkInt512::setAnd(hkInt512 *this,hkInt512 *a,hkInt512 *b)
 
 {
-  this->m_limbs[0] = param_1->m_limbs[0] & param_2->m_limbs[0];
-  this->m_limbs[1] = param_1->m_limbs[1] & param_2->m_limbs[1];
-  this->m_limbs[2] = param_1->m_limbs[2] & param_2->m_limbs[2];
-  this->m_limbs[3] = param_1->m_limbs[3] & param_2->m_limbs[3];
-  this->m_limbs[4] = param_1->m_limbs[4] & param_2->m_limbs[4];
-  this->m_limbs[5] = param_1->m_limbs[5] & param_2->m_limbs[5];
-  this->m_limbs[6] = param_1->m_limbs[6] & param_2->m_limbs[6];
-  this->m_limbs[7] = param_1->m_limbs[7] & param_2->m_limbs[7];
+  this->m_limbs[0] = a->m_limbs[0] & b->m_limbs[0];
+  this->m_limbs[1] = a->m_limbs[1] & b->m_limbs[1];
+  this->m_limbs[2] = a->m_limbs[2] & b->m_limbs[2];
+  this->m_limbs[3] = a->m_limbs[3] & b->m_limbs[3];
+  this->m_limbs[4] = a->m_limbs[4] & b->m_limbs[4];
+  this->m_limbs[5] = a->m_limbs[5] & b->m_limbs[5];
+  this->m_limbs[6] = a->m_limbs[6] & b->m_limbs[6];
+  this->m_limbs[7] = a->m_limbs[7] & b->m_limbs[7];
   return;
 }
 
 
 // 143A99C20  setOr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:853)
 
-void __thiscall hkInt512::setOr(hkInt512 *this,hkInt512 *param_1,hkInt512 *param_2)
+void __thiscall hkInt512::setOr(hkInt512 *this,hkInt512 *a,hkInt512 *b)
 
 {
-  this->m_limbs[0] = param_1->m_limbs[0] | param_2->m_limbs[0];
-  this->m_limbs[1] = param_1->m_limbs[1] | param_2->m_limbs[1];
-  this->m_limbs[2] = param_1->m_limbs[2] | param_2->m_limbs[2];
-  this->m_limbs[3] = param_1->m_limbs[3] | param_2->m_limbs[3];
-  this->m_limbs[4] = param_1->m_limbs[4] | param_2->m_limbs[4];
-  this->m_limbs[5] = param_1->m_limbs[5] | param_2->m_limbs[5];
-  this->m_limbs[6] = param_1->m_limbs[6] | param_2->m_limbs[6];
-  this->m_limbs[7] = param_1->m_limbs[7] | param_2->m_limbs[7];
+  this->m_limbs[0] = a->m_limbs[0] | b->m_limbs[0];
+  this->m_limbs[1] = a->m_limbs[1] | b->m_limbs[1];
+  this->m_limbs[2] = a->m_limbs[2] | b->m_limbs[2];
+  this->m_limbs[3] = a->m_limbs[3] | b->m_limbs[3];
+  this->m_limbs[4] = a->m_limbs[4] | b->m_limbs[4];
+  this->m_limbs[5] = a->m_limbs[5] | b->m_limbs[5];
+  this->m_limbs[6] = a->m_limbs[6] | b->m_limbs[6];
+  this->m_limbs[7] = a->m_limbs[7] | b->m_limbs[7];
   return;
 }
 
 
 // 143A99EA0  setXor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:865)
 
-void __thiscall hkInt512::setXor(hkInt512 *this,hkInt512 *param_1,hkInt512 *param_2)
+void __thiscall hkInt512::setXor(hkInt512 *this,hkInt512 *a,hkInt512 *b)
 
 {
-  this->m_limbs[0] = param_1->m_limbs[0] ^ param_2->m_limbs[0];
-  this->m_limbs[1] = param_1->m_limbs[1] ^ param_2->m_limbs[1];
-  this->m_limbs[2] = param_1->m_limbs[2] ^ param_2->m_limbs[2];
-  this->m_limbs[3] = param_1->m_limbs[3] ^ param_2->m_limbs[3];
-  this->m_limbs[4] = param_1->m_limbs[4] ^ param_2->m_limbs[4];
-  this->m_limbs[5] = param_1->m_limbs[5] ^ param_2->m_limbs[5];
-  this->m_limbs[6] = param_1->m_limbs[6] ^ param_2->m_limbs[6];
-  this->m_limbs[7] = param_1->m_limbs[7] ^ param_2->m_limbs[7];
+  this->m_limbs[0] = a->m_limbs[0] ^ b->m_limbs[0];
+  this->m_limbs[1] = a->m_limbs[1] ^ b->m_limbs[1];
+  this->m_limbs[2] = a->m_limbs[2] ^ b->m_limbs[2];
+  this->m_limbs[3] = a->m_limbs[3] ^ b->m_limbs[3];
+  this->m_limbs[4] = a->m_limbs[4] ^ b->m_limbs[4];
+  this->m_limbs[5] = a->m_limbs[5] ^ b->m_limbs[5];
+  this->m_limbs[6] = a->m_limbs[6] ^ b->m_limbs[6];
+  this->m_limbs[7] = a->m_limbs[7] ^ b->m_limbs[7];
   return;
 }
 
 
 // 143A99B70  setNot  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:877)
 
-void __thiscall hkInt512::setNot(hkInt512 *this,hkInt512 *param_1)
+void __thiscall hkInt512::setNot(hkInt512 *this,hkInt512 *a)
 
 {
-  this->m_limbs[0] = ~param_1->m_limbs[0];
-  this->m_limbs[1] = ~param_1->m_limbs[1];
-  this->m_limbs[2] = ~param_1->m_limbs[2];
-  this->m_limbs[3] = ~param_1->m_limbs[3];
-  this->m_limbs[4] = ~param_1->m_limbs[4];
-  this->m_limbs[5] = ~param_1->m_limbs[5];
-  this->m_limbs[6] = ~param_1->m_limbs[6];
-  this->m_limbs[7] = ~param_1->m_limbs[7];
+  this->m_limbs[0] = ~a->m_limbs[0];
+  this->m_limbs[1] = ~a->m_limbs[1];
+  this->m_limbs[2] = ~a->m_limbs[2];
+  this->m_limbs[3] = ~a->m_limbs[3];
+  this->m_limbs[4] = ~a->m_limbs[4];
+  this->m_limbs[5] = ~a->m_limbs[5];
+  this->m_limbs[6] = ~a->m_limbs[6];
+  this->m_limbs[7] = ~a->m_limbs[7];
   return;
 }
 
 
 // 143A98DC0  increment  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:889)
 
-void __thiscall hkInt512::increment(hkInt512 *this,ulong64 param_1)
+void __thiscall hkInt512::increment(hkInt512 *this,ulong64 a)
 
 {
   ulonglong uVar1;
@@ -2843,9 +2828,9 @@ void __thiscall hkInt512::increment(hkInt512 *this,ulong64 param_1)
   ulonglong uVar3;
   
   uVar1 = this->m_limbs[0];
-  this->m_limbs[0] = this->m_limbs[0] + param_1;
+  this->m_limbs[0] = this->m_limbs[0] + a;
   uVar2 = this->m_limbs[1];
-  uVar3 = (ulonglong)CARRY8(uVar1,param_1);
+  uVar3 = (ulonglong)CARRY8(uVar1,a);
   this->m_limbs[1] = uVar2 + uVar3;
   uVar1 = this->m_limbs[2];
   uVar3 = (ulonglong)CARRY8(uVar2,uVar3);
@@ -2869,7 +2854,7 @@ void __thiscall hkInt512::increment(hkInt512 *this,ulong64 param_1)
 
 // 143A98460  decrement  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:902)
 
-void __thiscall hkInt512::decrement(hkInt512 *this,ulong64 param_1)
+void __thiscall hkInt512::decrement(hkInt512 *this,ulong64 a)
 
 {
   ulonglong uVar1;
@@ -2877,9 +2862,9 @@ void __thiscall hkInt512::decrement(hkInt512 *this,ulong64 param_1)
   ulonglong uVar3;
   
   uVar1 = this->m_limbs[0];
-  this->m_limbs[0] = this->m_limbs[0] - param_1;
+  this->m_limbs[0] = this->m_limbs[0] - a;
   uVar2 = this->m_limbs[1];
-  uVar3 = (ulonglong)(uVar1 < param_1);
+  uVar3 = (ulonglong)(uVar1 < a);
   this->m_limbs[1] = uVar2 - uVar3;
   uVar1 = this->m_limbs[2];
   uVar3 = (ulonglong)(uVar2 < uVar3);
@@ -2903,41 +2888,41 @@ void __thiscall hkInt512::decrement(hkInt512 *this,ulong64 param_1)
 
 // 143A99A90  setNeg  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:915)
 
-void __thiscall hkInt512::setNeg(hkInt512 *this,hkInt512 *param_1)
+void __thiscall hkInt512::setNeg(hkInt512 *this,hkInt512 *a)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   ulonglong uVar3;
   
-  uVar1 = param_1->m_limbs[0];
+  uVar1 = a->m_limbs[0];
   this->m_limbs[0] = ~uVar1 + 1;
-  uVar2 = param_1->m_limbs[1];
+  uVar2 = a->m_limbs[1];
   uVar3 = (ulonglong)(0xfffffffffffffffe < ~uVar1);
   this->m_limbs[1] = ~uVar2 + uVar3;
-  uVar1 = param_1->m_limbs[2];
+  uVar1 = a->m_limbs[2];
   uVar3 = (ulonglong)CARRY8(~uVar2,uVar3);
   this->m_limbs[2] = ~uVar1 + uVar3;
-  uVar2 = param_1->m_limbs[3];
+  uVar2 = a->m_limbs[3];
   uVar3 = (ulonglong)CARRY8(~uVar1,uVar3);
   this->m_limbs[3] = ~uVar2 + uVar3;
-  uVar1 = param_1->m_limbs[4];
+  uVar1 = a->m_limbs[4];
   uVar3 = (ulonglong)CARRY8(~uVar2,uVar3);
   this->m_limbs[4] = ~uVar1 + uVar3;
-  uVar2 = param_1->m_limbs[5];
+  uVar2 = a->m_limbs[5];
   uVar3 = (ulonglong)CARRY8(~uVar1,uVar3);
   this->m_limbs[5] = ~uVar2 + uVar3;
-  uVar1 = param_1->m_limbs[6];
+  uVar1 = a->m_limbs[6];
   uVar2 = (ulonglong)CARRY8(~uVar2,uVar3);
   this->m_limbs[6] = ~uVar1 + uVar2;
-  this->m_limbs[7] = ~param_1->m_limbs[7] + (ulonglong)CARRY8(~uVar1,uVar2);
+  this->m_limbs[7] = ~a->m_limbs[7] + (ulonglong)CARRY8(~uVar1,uVar2);
   return;
 }
 
 
 // 143A99080  setAdd  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:928)
 
-void __thiscall hkInt512::setAdd(hkInt512 *this,hkInt512 *param_1,hkInt512 *param_2)
+void __thiscall hkInt512::setAdd(hkInt512 *this,hkInt512 *a,hkInt512 *b)
 
 {
   ulonglong uVar1;
@@ -2946,49 +2931,48 @@ void __thiscall hkInt512::setAdd(hkInt512 *this,hkInt512 *param_1,hkInt512 *para
   ulonglong uVar4;
   ulonglong uVar5;
   
-  uVar1 = param_1->m_limbs[0];
-  uVar2 = param_2->m_limbs[0];
-  this->m_limbs[0] = uVar1 + param_2->m_limbs[0];
-  uVar3 = param_1->m_limbs[1];
+  uVar1 = a->m_limbs[0];
+  uVar2 = b->m_limbs[0];
+  this->m_limbs[0] = uVar1 + b->m_limbs[0];
+  uVar3 = a->m_limbs[1];
   uVar4 = (ulonglong)CARRY8(uVar1,uVar2);
-  uVar1 = param_2->m_limbs[1];
-  uVar5 = uVar3 + param_2->m_limbs[1];
+  uVar1 = b->m_limbs[1];
+  uVar5 = uVar3 + b->m_limbs[1];
   this->m_limbs[1] = uVar5 + uVar4;
-  uVar2 = param_1->m_limbs[2];
+  uVar2 = a->m_limbs[2];
   uVar4 = (ulonglong)(CARRY8(uVar3,uVar1) || CARRY8(uVar5,uVar4));
-  uVar1 = param_2->m_limbs[2];
-  uVar5 = uVar2 + param_2->m_limbs[2];
+  uVar1 = b->m_limbs[2];
+  uVar5 = uVar2 + b->m_limbs[2];
   this->m_limbs[2] = uVar5 + uVar4;
-  uVar3 = param_1->m_limbs[3];
+  uVar3 = a->m_limbs[3];
   uVar4 = (ulonglong)(CARRY8(uVar2,uVar1) || CARRY8(uVar5,uVar4));
-  uVar1 = param_2->m_limbs[3];
-  uVar5 = uVar3 + param_2->m_limbs[3];
+  uVar1 = b->m_limbs[3];
+  uVar5 = uVar3 + b->m_limbs[3];
   this->m_limbs[3] = uVar5 + uVar4;
-  uVar2 = param_1->m_limbs[4];
+  uVar2 = a->m_limbs[4];
   uVar4 = (ulonglong)(CARRY8(uVar3,uVar1) || CARRY8(uVar5,uVar4));
-  uVar1 = param_2->m_limbs[4];
-  uVar5 = uVar2 + param_2->m_limbs[4];
+  uVar1 = b->m_limbs[4];
+  uVar5 = uVar2 + b->m_limbs[4];
   this->m_limbs[4] = uVar5 + uVar4;
-  uVar3 = param_1->m_limbs[5];
+  uVar3 = a->m_limbs[5];
   uVar4 = (ulonglong)(CARRY8(uVar2,uVar1) || CARRY8(uVar5,uVar4));
-  uVar1 = param_2->m_limbs[5];
-  uVar5 = uVar3 + param_2->m_limbs[5];
+  uVar1 = b->m_limbs[5];
+  uVar5 = uVar3 + b->m_limbs[5];
   this->m_limbs[5] = uVar5 + uVar4;
-  uVar2 = param_1->m_limbs[6];
+  uVar2 = a->m_limbs[6];
   uVar3 = (ulonglong)(CARRY8(uVar3,uVar1) || CARRY8(uVar5,uVar4));
-  uVar1 = param_2->m_limbs[6];
-  uVar4 = uVar2 + param_2->m_limbs[6];
+  uVar1 = b->m_limbs[6];
+  uVar4 = uVar2 + b->m_limbs[6];
   this->m_limbs[6] = uVar4 + uVar3;
   this->m_limbs[7] =
-       param_1->m_limbs[7] + param_2->m_limbs[7] +
-       (ulonglong)(CARRY8(uVar2,uVar1) || CARRY8(uVar4,uVar3));
+       a->m_limbs[7] + b->m_limbs[7] + (ulonglong)(CARRY8(uVar2,uVar1) || CARRY8(uVar4,uVar3));
   return;
 }
 
 
 // 143A99CE0  setSub  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/largeint/hklargeint.cpp:941)
 
-void __thiscall hkInt512::setSub(hkInt512 *this,hkInt512 *param_1,hkInt512 *param_2)
+void __thiscall hkInt512::setSub(hkInt512 *this,hkInt512 *a,hkInt512 *b)
 
 {
   ulonglong uVar1;
@@ -2997,41 +2981,40 @@ void __thiscall hkInt512::setSub(hkInt512 *this,hkInt512 *param_1,hkInt512 *para
   ulonglong uVar4;
   ulonglong uVar5;
   
-  uVar1 = param_1->m_limbs[0];
-  uVar2 = param_2->m_limbs[0];
-  this->m_limbs[0] = uVar1 - param_2->m_limbs[0];
-  uVar3 = param_1->m_limbs[1];
+  uVar1 = a->m_limbs[0];
+  uVar2 = b->m_limbs[0];
+  this->m_limbs[0] = uVar1 - b->m_limbs[0];
+  uVar3 = a->m_limbs[1];
   uVar4 = (ulonglong)(uVar1 < uVar2);
-  uVar1 = param_2->m_limbs[1];
-  uVar5 = uVar3 - param_2->m_limbs[1];
+  uVar1 = b->m_limbs[1];
+  uVar5 = uVar3 - b->m_limbs[1];
   this->m_limbs[1] = uVar5 - uVar4;
-  uVar2 = param_1->m_limbs[2];
+  uVar2 = a->m_limbs[2];
   uVar4 = (ulonglong)(uVar3 < uVar1 || uVar5 < uVar4);
-  uVar1 = param_2->m_limbs[2];
-  uVar5 = uVar2 - param_2->m_limbs[2];
+  uVar1 = b->m_limbs[2];
+  uVar5 = uVar2 - b->m_limbs[2];
   this->m_limbs[2] = uVar5 - uVar4;
-  uVar3 = param_1->m_limbs[3];
+  uVar3 = a->m_limbs[3];
   uVar4 = (ulonglong)(uVar2 < uVar1 || uVar5 < uVar4);
-  uVar1 = param_2->m_limbs[3];
-  uVar5 = uVar3 - param_2->m_limbs[3];
+  uVar1 = b->m_limbs[3];
+  uVar5 = uVar3 - b->m_limbs[3];
   this->m_limbs[3] = uVar5 - uVar4;
-  uVar2 = param_1->m_limbs[4];
+  uVar2 = a->m_limbs[4];
   uVar4 = (ulonglong)(uVar3 < uVar1 || uVar5 < uVar4);
-  uVar1 = param_2->m_limbs[4];
-  uVar5 = uVar2 - param_2->m_limbs[4];
+  uVar1 = b->m_limbs[4];
+  uVar5 = uVar2 - b->m_limbs[4];
   this->m_limbs[4] = uVar5 - uVar4;
-  uVar3 = param_1->m_limbs[5];
+  uVar3 = a->m_limbs[5];
   uVar4 = (ulonglong)(uVar2 < uVar1 || uVar5 < uVar4);
-  uVar1 = param_2->m_limbs[5];
-  uVar5 = uVar3 - param_2->m_limbs[5];
+  uVar1 = b->m_limbs[5];
+  uVar5 = uVar3 - b->m_limbs[5];
   this->m_limbs[5] = uVar5 - uVar4;
-  uVar2 = param_1->m_limbs[6];
+  uVar2 = a->m_limbs[6];
   uVar3 = (ulonglong)(uVar3 < uVar1 || uVar5 < uVar4);
-  uVar1 = param_2->m_limbs[6];
-  uVar4 = uVar2 - param_2->m_limbs[6];
+  uVar1 = b->m_limbs[6];
+  uVar4 = uVar2 - b->m_limbs[6];
   this->m_limbs[6] = uVar4 - uVar3;
-  this->m_limbs[7] =
-       (param_1->m_limbs[7] - param_2->m_limbs[7]) - (ulonglong)(uVar2 < uVar1 || uVar4 < uVar3);
+  this->m_limbs[7] = (a->m_limbs[7] - b->m_limbs[7]) - (ulonglong)(uVar2 < uVar1 || uVar4 < uVar3);
   return;
 }
 
@@ -3041,7 +3024,7 @@ void __thiscall hkInt512::setSub(hkInt512 *this,hkInt512 *param_1,hkInt512 *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkInt512::setMul(hkInt512 *this,hkInt256 *param_1,hkInt256 *param_2)
+void __thiscall hkInt512::setMul(hkInt512 *this,hkInt256 *a,hkInt256 *b)
 
 {
   undefined1 auStackY_d8 [32];
@@ -3051,26 +3034,26 @@ void __thiscall hkInt512::setMul(hkInt512 *this,hkInt256 *param_1,hkInt256 *para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if ((longlong)param_1->m_limbs[3] < 0) {
-    hkInt256::setNeg(&local_88,param_1);
+  if ((longlong)a->m_limbs[3] < 0) {
+    hkInt256::setNeg(&local_88,a);
   }
   else {
-    local_88.m_limbs[0] = param_1->m_limbs[0];
-    local_88.m_limbs[1] = param_1->m_limbs[1];
-    local_88.m_limbs[2] = param_1->m_limbs[2];
-    local_88.m_limbs[3] = param_1->m_limbs[3];
+    local_88.m_limbs[0] = a->m_limbs[0];
+    local_88.m_limbs[1] = a->m_limbs[1];
+    local_88.m_limbs[2] = a->m_limbs[2];
+    local_88.m_limbs[3] = a->m_limbs[3];
   }
-  if ((longlong)param_2->m_limbs[3] < 0) {
-    hkInt256::setNeg(&local_a8,param_2);
+  if ((longlong)b->m_limbs[3] < 0) {
+    hkInt256::setNeg(&local_a8,b);
   }
   else {
-    local_a8.m_limbs[0] = param_2->m_limbs[0];
-    local_a8.m_limbs[1] = param_2->m_limbs[1];
-    local_a8.m_limbs[2] = param_2->m_limbs[2];
-    local_a8.m_limbs[3] = param_2->m_limbs[3];
+    local_a8.m_limbs[0] = b->m_limbs[0];
+    local_a8.m_limbs[1] = b->m_limbs[1];
+    local_a8.m_limbs[2] = b->m_limbs[2];
+    local_a8.m_limbs[3] = b->m_limbs[3];
   }
   hkLargeIntImpl::multiplyUnsigned(local_88.m_limbs,local_a8.m_limbs,local_68.m_limbs,4,4,8);
-  if ((char)((byte)(param_2->m_limbs[3] >> 0x38) ^ (byte)(param_1->m_limbs[3] >> 0x38)) < '\0') {
+  if ((char)((byte)(b->m_limbs[3] >> 0x38) ^ (byte)(a->m_limbs[3] >> 0x38)) < '\0') {
     setNeg(this,&local_68);
   }
   else {
@@ -3092,7 +3075,7 @@ void __thiscall hkInt512::setMul(hkInt512 *this,hkInt256 *param_1,hkInt256 *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkInt512::setMul(hkInt512 *this,hkInt512 *param_1,hkInt512 *param_2)
+void __thiscall hkInt512::setMul(hkInt512 *this,hkInt512 *origA,hkInt512 *origB)
 
 {
   undefined1 auStackY_c8 [32];
@@ -3115,22 +3098,22 @@ void __thiscall hkInt512::setMul(hkInt512 *this,hkInt512 *param_1,hkInt512 *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_58 = param_1->m_limbs[0];
-  uStack_50 = param_1->m_limbs[1];
-  uStack_48 = param_1->m_limbs[2];
-  uStack_40 = param_1->m_limbs[3];
-  local_38 = param_1->m_limbs[4];
-  uStack_30 = param_1->m_limbs[5];
-  uStack_28 = param_1->m_limbs[6];
-  uStack_20 = param_1->m_limbs[7];
-  local_98 = param_2->m_limbs[0];
-  uStack_90 = param_2->m_limbs[1];
-  uStack_88 = param_2->m_limbs[2];
-  uStack_80 = param_2->m_limbs[3];
-  local_78 = param_2->m_limbs[4];
-  uStack_70 = param_2->m_limbs[5];
-  uStack_68 = param_2->m_limbs[6];
-  uStack_60 = param_2->m_limbs[7];
+  local_58 = origA->m_limbs[0];
+  uStack_50 = origA->m_limbs[1];
+  uStack_48 = origA->m_limbs[2];
+  uStack_40 = origA->m_limbs[3];
+  local_38 = origA->m_limbs[4];
+  uStack_30 = origA->m_limbs[5];
+  uStack_28 = origA->m_limbs[6];
+  uStack_20 = origA->m_limbs[7];
+  local_98 = origB->m_limbs[0];
+  uStack_90 = origB->m_limbs[1];
+  uStack_88 = origB->m_limbs[2];
+  uStack_80 = origB->m_limbs[3];
+  local_78 = origB->m_limbs[4];
+  uStack_70 = origB->m_limbs[5];
+  uStack_68 = origB->m_limbs[6];
+  uStack_60 = origB->m_limbs[7];
   hkLargeIntImpl::multiplyUnsigned(&local_58,&local_98,this->m_limbs,8,8,8);
   return;
 }
@@ -3141,7 +3124,7 @@ void __thiscall hkInt512::setMul(hkInt512 *this,hkInt512 *param_1,hkInt512 *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkInt512::setMul(hkInt512 *this,hkInt512 *param_1,ulong64 param_2)
+void __thiscall hkInt512::setMul(hkInt512 *this,hkInt512 *origA,ulong64 b)
 
 {
   undefined1 auStackY_98 [32];
@@ -3157,15 +3140,15 @@ void __thiscall hkInt512::setMul(hkInt512 *this,hkInt512 *param_1,ulong64 param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_58 = param_1->m_limbs[0];
-  uStack_50 = param_1->m_limbs[1];
-  uStack_48 = param_1->m_limbs[2];
-  uStack_40 = param_1->m_limbs[3];
-  local_38 = param_1->m_limbs[4];
-  uStack_30 = param_1->m_limbs[5];
-  uStack_28 = param_1->m_limbs[6];
-  uStack_20 = param_1->m_limbs[7];
-  local_68[0] = param_2;
+  local_58 = origA->m_limbs[0];
+  uStack_50 = origA->m_limbs[1];
+  uStack_48 = origA->m_limbs[2];
+  uStack_40 = origA->m_limbs[3];
+  local_38 = origA->m_limbs[4];
+  uStack_30 = origA->m_limbs[5];
+  uStack_28 = origA->m_limbs[6];
+  uStack_20 = origA->m_limbs[7];
+  local_68[0] = b;
   hkLargeIntImpl::multiplyUnsigned(&local_58,local_68,this->m_limbs,8,1,8);
   return;
 }
@@ -3176,7 +3159,7 @@ void __thiscall hkInt512::setMul(hkInt512 *this,hkInt512 *param_1,ulong64 param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkInt512::addMul(hkInt512 *this,hkInt256 *param_1,hkInt256 *param_2)
+void __thiscall hkInt512::addMul(hkInt512 *this,hkInt256 *a,hkInt256 *b)
 
 {
   undefined1 auStack_78 [32];
@@ -3184,7 +3167,7 @@ void __thiscall hkInt512::addMul(hkInt512 *this,hkInt256 *param_1,hkInt256 *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  setMul(&local_58,param_1,param_2);
+  setMul(&local_58,a,b);
   setAdd(this,this,&local_58);
   return;
 }
@@ -3195,7 +3178,7 @@ void __thiscall hkInt512::addMul(hkInt512 *this,hkInt256 *param_1,hkInt256 *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkInt512::subMul(hkInt512 *this,hkInt256 *param_1,hkInt256 *param_2)
+void __thiscall hkInt512::subMul(hkInt512 *this,hkInt256 *a,hkInt256 *b)
 
 {
   undefined1 auStack_78 [32];
@@ -3203,7 +3186,7 @@ void __thiscall hkInt512::subMul(hkInt512 *this,hkInt256 *param_1,hkInt256 *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  setMul(&local_58,param_1,param_2);
+  setMul(&local_58,a,b);
   setSub(this,this,&local_58);
   return;
 }
@@ -3214,7 +3197,7 @@ void __thiscall hkInt512::subMul(hkInt512 *this,hkInt256 *param_1,hkInt256 *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl hkInt512::computeDiv32(hkInt512 *param_1,hkInt512 *param_2)
+int __cdecl hkInt512::computeDiv32(hkInt512 *origA,hkInt512 *origB)
 
 {
   bool bVar1;
@@ -3231,31 +3214,31 @@ int __cdecl hkInt512::computeDiv32(hkInt512 *param_1,hkInt512 *param_2)
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  if ((longlong)param_1->m_limbs[7] < 0) {
-    setNeg(&hStack_118,param_1);
+  if ((longlong)origA->m_limbs[7] < 0) {
+    setNeg(&hStack_118,origA);
   }
   else {
-    hStack_118.m_limbs[0] = param_1->m_limbs[0];
-    hStack_118.m_limbs[1] = param_1->m_limbs[1];
-    hStack_118.m_limbs[2] = param_1->m_limbs[2];
-    hStack_118.m_limbs[3] = param_1->m_limbs[3];
-    hStack_118.m_limbs[4] = param_1->m_limbs[4];
-    hStack_118.m_limbs[5] = param_1->m_limbs[5];
-    hStack_118.m_limbs[6] = param_1->m_limbs[6];
-    hStack_118.m_limbs[7] = param_1->m_limbs[7];
+    hStack_118.m_limbs[0] = origA->m_limbs[0];
+    hStack_118.m_limbs[1] = origA->m_limbs[1];
+    hStack_118.m_limbs[2] = origA->m_limbs[2];
+    hStack_118.m_limbs[3] = origA->m_limbs[3];
+    hStack_118.m_limbs[4] = origA->m_limbs[4];
+    hStack_118.m_limbs[5] = origA->m_limbs[5];
+    hStack_118.m_limbs[6] = origA->m_limbs[6];
+    hStack_118.m_limbs[7] = origA->m_limbs[7];
   }
-  if ((longlong)param_2->m_limbs[7] < 0) {
-    setNeg(&hStack_d8,param_2);
+  if ((longlong)origB->m_limbs[7] < 0) {
+    setNeg(&hStack_d8,origB);
   }
   else {
-    hStack_d8.m_limbs[0] = param_2->m_limbs[0];
-    hStack_d8.m_limbs[1] = param_2->m_limbs[1];
-    hStack_d8.m_limbs[2] = param_2->m_limbs[2];
-    hStack_d8.m_limbs[3] = param_2->m_limbs[3];
-    hStack_d8.m_limbs[4] = param_2->m_limbs[4];
-    hStack_d8.m_limbs[5] = param_2->m_limbs[5];
-    hStack_d8.m_limbs[6] = param_2->m_limbs[6];
-    hStack_d8.m_limbs[7] = param_2->m_limbs[7];
+    hStack_d8.m_limbs[0] = origB->m_limbs[0];
+    hStack_d8.m_limbs[1] = origB->m_limbs[1];
+    hStack_d8.m_limbs[2] = origB->m_limbs[2];
+    hStack_d8.m_limbs[3] = origB->m_limbs[3];
+    hStack_d8.m_limbs[4] = origB->m_limbs[4];
+    hStack_d8.m_limbs[5] = origB->m_limbs[5];
+    hStack_d8.m_limbs[6] = origB->m_limbs[6];
+    hStack_d8.m_limbs[7] = origB->m_limbs[7];
   }
   uVar6 = 0;
   uVar3 = uVar6;
@@ -3271,15 +3254,15 @@ int __cdecl hkInt512::computeDiv32(hkInt512 *param_1,hkInt512 *param_2)
   } while ((int)uVar5 < 0x10);
   hkLargeIntDivideUnsigned(auStack_58,auStack_98,(uint *)&hStack_d8,(uint *)0x0,0x10);
   uVar5 = 0xffffffff;
-  if ((longlong)param_1->m_limbs[7] < 0) {
+  if ((longlong)origA->m_limbs[7] < 0) {
     uVar4 = 0xffffffff;
   }
   else {
-    bVar1 = hkLargeIntImpl::equalZero(param_1->m_limbs,8);
+    bVar1 = hkLargeIntImpl::equalZero(origA->m_limbs,8);
     uVar4 = bVar1 ^ 1;
   }
-  if (-1 < (longlong)param_2->m_limbs[7]) {
-    bVar1 = hkLargeIntImpl::equalZero(param_2->m_limbs,8);
+  if (-1 < (longlong)origB->m_limbs[7]) {
+    bVar1 = hkLargeIntImpl::equalZero(origB->m_limbs,8);
     uVar5 = bVar1 ^ 1;
   }
   return uVar5 * uVar4 * (int)hStack_d8.m_limbs[0];
@@ -3291,8 +3274,7 @@ int __cdecl hkInt512::computeDiv32(hkInt512 *param_1,hkInt512 *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-hkInt512::compareFractions(hkInt512 *param_1,hkInt512 *param_2,hkInt512 *param_3,hkInt512 *param_4)
+int __cdecl hkInt512::compareFractions(hkInt512 *a,hkInt512 *b,hkInt512 *c,hkInt512 *d)
 
 {
   bool bVar1;
@@ -3317,32 +3299,32 @@ hkInt512::compareFractions(hkInt512 *param_1,hkInt512 *param_2,hkInt512 *param_3
   ulonglong uStack_58;
   
   uStack_58 = __security_cookie ^ (ulonglong)auStack_2b8;
-  if ((longlong)param_1->m_limbs[7] < 0) {
+  if ((longlong)a->m_limbs[7] < 0) {
     uVar4 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_1->m_limbs,8);
+    bVar9 = hkLargeIntImpl::equalZero(a->m_limbs,8);
     uVar4 = bVar9 ^ 1;
   }
-  if ((longlong)param_2->m_limbs[7] < 0) {
+  if ((longlong)b->m_limbs[7] < 0) {
     uVar6 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_2->m_limbs,8);
+    bVar9 = hkLargeIntImpl::equalZero(b->m_limbs,8);
     uVar6 = bVar9 ^ 1;
   }
-  if ((longlong)param_3->m_limbs[7] < 0) {
+  if ((longlong)c->m_limbs[7] < 0) {
     uVar8 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_3->m_limbs,8);
+    bVar9 = hkLargeIntImpl::equalZero(c->m_limbs,8);
     uVar8 = bVar9 ^ 1;
   }
-  if ((longlong)param_4->m_limbs[7] < 0) {
+  if ((longlong)d->m_limbs[7] < 0) {
     uVar3 = 0xffffffff;
   }
   else {
-    bVar9 = hkLargeIntImpl::equalZero(param_4->m_limbs,8);
+    bVar9 = hkLargeIntImpl::equalZero(d->m_limbs,8);
     uVar3 = bVar9 ^ 1;
   }
   iVar5 = -1;
@@ -3353,57 +3335,57 @@ hkInt512::compareFractions(hkInt512 *param_1,hkInt512 *param_2,hkInt512 *param_3
     }
     else {
       bVar9 = iVar7 == -1;
-      if ((longlong)param_1->m_limbs[7] < 0) {
-        setNeg(&hStack_218,param_1);
+      if ((longlong)a->m_limbs[7] < 0) {
+        setNeg(&hStack_218,a);
       }
       else {
-        hStack_218.m_limbs[0] = param_1->m_limbs[0];
-        hStack_218.m_limbs[1] = param_1->m_limbs[1];
-        hStack_218.m_limbs[2] = param_1->m_limbs[2];
-        hStack_218.m_limbs[3] = param_1->m_limbs[3];
-        hStack_218.m_limbs[4] = param_1->m_limbs[4];
-        hStack_218.m_limbs[5] = param_1->m_limbs[5];
-        hStack_218.m_limbs[6] = param_1->m_limbs[6];
-        hStack_218.m_limbs[7] = param_1->m_limbs[7];
+        hStack_218.m_limbs[0] = a->m_limbs[0];
+        hStack_218.m_limbs[1] = a->m_limbs[1];
+        hStack_218.m_limbs[2] = a->m_limbs[2];
+        hStack_218.m_limbs[3] = a->m_limbs[3];
+        hStack_218.m_limbs[4] = a->m_limbs[4];
+        hStack_218.m_limbs[5] = a->m_limbs[5];
+        hStack_218.m_limbs[6] = a->m_limbs[6];
+        hStack_218.m_limbs[7] = a->m_limbs[7];
       }
-      if ((longlong)param_2->m_limbs[7] < 0) {
-        setNeg(&hStack_298,param_2);
-      }
-      else {
-        hStack_298.m_limbs[0] = param_2->m_limbs[0];
-        hStack_298.m_limbs[1] = param_2->m_limbs[1];
-        hStack_298.m_limbs[2] = param_2->m_limbs[2];
-        hStack_298.m_limbs[3] = param_2->m_limbs[3];
-        hStack_298.m_limbs[4] = param_2->m_limbs[4];
-        hStack_298.m_limbs[5] = param_2->m_limbs[5];
-        hStack_298.m_limbs[6] = param_2->m_limbs[6];
-        hStack_298.m_limbs[7] = param_2->m_limbs[7];
-      }
-      if ((longlong)param_3->m_limbs[7] < 0) {
-        setNeg(&hStack_1d8,param_3);
+      if ((longlong)b->m_limbs[7] < 0) {
+        setNeg(&hStack_298,b);
       }
       else {
-        hStack_1d8.m_limbs[0] = param_3->m_limbs[0];
-        hStack_1d8.m_limbs[1] = param_3->m_limbs[1];
-        hStack_1d8.m_limbs[2] = param_3->m_limbs[2];
-        hStack_1d8.m_limbs[3] = param_3->m_limbs[3];
-        hStack_1d8.m_limbs[4] = param_3->m_limbs[4];
-        hStack_1d8.m_limbs[5] = param_3->m_limbs[5];
-        hStack_1d8.m_limbs[6] = param_3->m_limbs[6];
-        hStack_1d8.m_limbs[7] = param_3->m_limbs[7];
+        hStack_298.m_limbs[0] = b->m_limbs[0];
+        hStack_298.m_limbs[1] = b->m_limbs[1];
+        hStack_298.m_limbs[2] = b->m_limbs[2];
+        hStack_298.m_limbs[3] = b->m_limbs[3];
+        hStack_298.m_limbs[4] = b->m_limbs[4];
+        hStack_298.m_limbs[5] = b->m_limbs[5];
+        hStack_298.m_limbs[6] = b->m_limbs[6];
+        hStack_298.m_limbs[7] = b->m_limbs[7];
       }
-      if ((longlong)param_4->m_limbs[7] < 0) {
-        setNeg(&hStack_258,param_4);
+      if ((longlong)c->m_limbs[7] < 0) {
+        setNeg(&hStack_1d8,c);
       }
       else {
-        hStack_258.m_limbs[0] = param_4->m_limbs[0];
-        hStack_258.m_limbs[1] = param_4->m_limbs[1];
-        hStack_258.m_limbs[2] = param_4->m_limbs[2];
-        hStack_258.m_limbs[3] = param_4->m_limbs[3];
-        hStack_258.m_limbs[4] = param_4->m_limbs[4];
-        hStack_258.m_limbs[5] = param_4->m_limbs[5];
-        hStack_258.m_limbs[6] = param_4->m_limbs[6];
-        hStack_258.m_limbs[7] = param_4->m_limbs[7];
+        hStack_1d8.m_limbs[0] = c->m_limbs[0];
+        hStack_1d8.m_limbs[1] = c->m_limbs[1];
+        hStack_1d8.m_limbs[2] = c->m_limbs[2];
+        hStack_1d8.m_limbs[3] = c->m_limbs[3];
+        hStack_1d8.m_limbs[4] = c->m_limbs[4];
+        hStack_1d8.m_limbs[5] = c->m_limbs[5];
+        hStack_1d8.m_limbs[6] = c->m_limbs[6];
+        hStack_1d8.m_limbs[7] = c->m_limbs[7];
+      }
+      if ((longlong)d->m_limbs[7] < 0) {
+        setNeg(&hStack_258,d);
+      }
+      else {
+        hStack_258.m_limbs[0] = d->m_limbs[0];
+        hStack_258.m_limbs[1] = d->m_limbs[1];
+        hStack_258.m_limbs[2] = d->m_limbs[2];
+        hStack_258.m_limbs[3] = d->m_limbs[3];
+        hStack_258.m_limbs[4] = d->m_limbs[4];
+        hStack_258.m_limbs[5] = d->m_limbs[5];
+        hStack_258.m_limbs[6] = d->m_limbs[6];
+        hStack_258.m_limbs[7] = d->m_limbs[7];
       }
       computeUnsignedDivMod(&hStack_218,&hStack_298,&hStack_98,&hStack_198);
       computeUnsignedDivMod(&hStack_1d8,&hStack_258,&hStack_d8,&hStack_158);
@@ -3479,8 +3461,7 @@ hkInt512::compareFractions(hkInt512 *param_1,hkInt512 *param_2,hkInt512 *param_3
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hkInt512::computeUnsignedDivMod
-          (hkInt512 *param_1,hkInt512 *param_2,hkInt512 *param_3,hkInt512 *param_4)
+hkInt512::computeUnsignedDivMod(hkInt512 *a,hkInt512 *b,hkInt512 *divOut,hkInt512 *modOut)
 
 {
   undefined4 uVar1;
@@ -3504,10 +3485,10 @@ hkInt512::computeUnsignedDivMod
     uVar2 = uVar6 >> 1;
     uVar5 = (int)uVar6 + 2;
     uVar6 = (ulonglong)uVar5;
-    *(int *)((longlong)auStack_d8 + uVar4) = (int)param_1->m_limbs[uVar2];
-    *(int *)((longlong)auStack_d8 + uVar4 + 4) = (int)(param_1->m_limbs[uVar2] >> 0x20);
-    *(int *)((longlong)auStack_118 + uVar4) = (int)param_2->m_limbs[uVar2];
-    *(int *)((longlong)auStack_118 + uVar4 + 4) = (int)(param_2->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)auStack_d8 + uVar4) = (int)a->m_limbs[uVar2];
+    *(int *)((longlong)auStack_d8 + uVar4 + 4) = (int)(a->m_limbs[uVar2] >> 0x20);
+    *(int *)((longlong)auStack_118 + uVar4) = (int)b->m_limbs[uVar2];
+    *(int *)((longlong)auStack_118 + uVar4 + 4) = (int)(b->m_limbs[uVar2] >> 0x20);
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 0x10);
   hkLargeIntDivideUnsigned(auStack_d8,auStack_118,auStack_98,auStack_58,0x10);
@@ -3515,11 +3496,10 @@ hkInt512::computeUnsignedDivMod
   do {
     uVar5 = (int)uVar3 + 2;
     uVar1 = *(undefined4 *)((longlong)auStack_58 + uVar4);
-    param_3->m_limbs[uVar3 >> 1] =
+    divOut->m_limbs[uVar3 >> 1] =
          CONCAT44(*(undefined4 *)((longlong)auStack_98 + uVar4 + 4),
                   *(undefined4 *)((longlong)auStack_98 + uVar4));
-    param_4->m_limbs[uVar3 >> 1] = CONCAT44(*(undefined4 *)((longlong)auStack_58 + uVar4 + 4),uVar1)
-    ;
+    modOut->m_limbs[uVar3 >> 1] = CONCAT44(*(undefined4 *)((longlong)auStack_58 + uVar4 + 4),uVar1);
     uVar3 = (ulonglong)uVar5;
     uVar4 = uVar4 + 8;
   } while ((int)uVar5 < 0x10);

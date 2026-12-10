@@ -4,15 +4,15 @@
 // global s_dumpedStrings 14ba63876 HighGlobal bool (1)
 // global ms_data 148a88700 HighGlobal uint (4)
 
-void __cdecl G_CString_DumpConfigStrings(uint param_1,uint param_2)
+void __cdecl G_CString_DumpConfigStrings(uint start,uint max)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  uint uVar3;
+  scr_string_t stringValue;
+  uint index;
   
-  if ((!s_dumpedStrings) && (s_dumpedStrings = true, 1 < param_2)) {
-    uVar3 = param_1 + 1;
+  if ((!s_dumpedStrings) && (s_dumpedStrings = true, 1 < max)) {
+    index = start + 1;
     do {
       bVar1 = BgDynamicLimits::IsValidGameMode();
       if (!bVar1) {
@@ -21,7 +21,7 @@ void __cdecl G_CString_DumpConfigStrings(uint param_1,uint param_2)
                            ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                            "%s\n\tAccessing BgDynamicLimits during invalid game mode");
       }
-      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1) {
+      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= start) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x44,
                            ASSERT_TYPE_ASSERT,
@@ -35,18 +35,18 @@ void __cdecl G_CString_DumpConfigStrings(uint param_1,uint param_2)
                            ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                            "%s\n\tAccessing BgDynamicLimits during invalid game mode");
       }
-      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar3) {
+      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                            ASSERT_TYPE_ASSERT,
                            "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                            ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
       }
-      sVar2 = SV_GetConfigstringConst(uVar3);
-      SL_ConvertToString(sVar2);
+      stringValue = SV_GetConfigstringConst(index);
+      SL_ConvertToString(stringValue);
       Com_Printf(0x18,"G_FindConfigstringIndex: overflow (%d) [%d] %s\n");
-      uVar3 = uVar3 + 1;
-    } while (uVar3 - param_1 < param_2);
+      index = index + 1;
+    } while (index - start < max);
   }
   return;
 }
@@ -66,25 +66,25 @@ void __cdecl G_CString_DumpConfigStrings(uint param_1,uint param_2)
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
 uint __cdecl
-G_CString_FindConfigstringIndex(char *param_1,uint param_2,uint param_3,int param_4,char *param_5)
+G_CString_FindConfigstringIndex(char *name,uint start,uint max,int create,char *errormsg)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   undefined8 uVar3;
   bool bVar4;
-  ThreadContext TVar5;
+  ThreadContext threadContext;
+  scr_string_t sVar5;
   scr_string_t sVar6;
-  scr_string_t sVar7;
-  ConfigString CVar8;
-  void *pvVar9;
-  scrContext_t *psVar10;
-  char *pcVar11;
-  uint uVar12;
+  ConfigString index;
+  void *pvVar7;
+  scrContext_t *scrContext;
+  char *error;
+  uint uVar8;
   uint local_38;
   
-  pvVar9 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar9 + 0x37b0);
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0x37b0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -94,9 +94,9 @@ G_CString_FindConfigstringIndex(char *param_1,uint param_2,uint param_3,int para
                        "p->write.nesting + 1 doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  uVar12 = *puVar1;
-  *puVar1 = uVar12 + 1;
-  if (2 < uVar12 + 1) {
+  uVar8 = *puVar1;
+  *puVar1 = uVar8 + 1;
+  if (2 < uVar8 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x61,
                        ASSERT_TYPE_ASSERT,
@@ -105,8 +105,8 @@ G_CString_FindConfigstringIndex(char *param_1,uint param_2,uint param_3,int para
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar9 + 0x828);
-  if (*puVar2 < (longlong)pvVar9 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -120,23 +120,23 @@ G_CString_FindConfigstringIndex(char *param_1,uint param_2,uint param_3,int para
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar9 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar3 = rdtsc();
-  *(int *)((longlong)pvVar9 + (longlong)(int)*puVar1 * 4 + 0x37b8) = (int)uVar3;
+  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x37b8) = (int)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar5 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar5 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,0x130,(char *)0x0,0);
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x130,(char *)0x0,0);
+  if ((name == (char *)0x0) || (*name == '\0')) {
     Profile_EndInternal((double *)0x0);
   }
   else {
@@ -147,17 +147,17 @@ G_CString_FindConfigstringIndex(char *param_1,uint param_2,uint param_3,int para
                          ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                          "%s\n\tAccessing BgDynamicLimits during invalid game mode");
     }
-    if (param_2 < BgDynamicLimits::ms_data.m_caseSensitiveConfigStrings) {
-      sVar6 = SL_FindLowercaseString(param_1);
+    if (start < BgDynamicLimits::ms_data.m_caseSensitiveConfigStrings) {
+      sVar5 = SL_FindLowercaseString(name);
     }
     else {
-      sVar6 = SL_FindString(param_1);
+      sVar5 = SL_FindString(name);
     }
     local_38 = 1;
-    uVar12 = param_2;
-    if (1 < param_3) {
+    uVar8 = start;
+    if (1 < max) {
       do {
-        uVar12 = uVar12 + 1;
+        uVar8 = uVar8 + 1;
         bVar4 = BgDynamicLimits::IsValidGameMode();
         if (!bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -165,7 +165,7 @@ G_CString_FindConfigstringIndex(char *param_1,uint param_2,uint param_3,int para
                              ,ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                              "%s\n\tAccessing BgDynamicLimits during invalid game mode");
         }
-        if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_2) {
+        if (BgDynamicLimits::ms_data.m_maxConfigStrings <= start) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x44,
                              ASSERT_TYPE_ASSERT,
@@ -179,23 +179,23 @@ G_CString_FindConfigstringIndex(char *param_1,uint param_2,uint param_3,int para
                              ,ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                              "%s\n\tAccessing BgDynamicLimits during invalid game mode");
         }
-        if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar12) {
+        if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                              ASSERT_TYPE_ASSERT,
                              "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                              ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
         }
-        sVar7 = SV_GetConfigstringConst(uVar12);
-        if (sVar7 == scr_const._) break;
-        if (sVar7 == sVar6) goto LAB_140fb7195;
+        sVar6 = SV_GetConfigstringConst(uVar8);
+        if (sVar6 == scr_const._) break;
+        if (sVar6 == sVar5) goto LAB_140fb7195;
         local_38 = local_38 + 1;
-      } while (local_38 < param_3);
+      } while (local_38 < max);
     }
-    if (param_4 != 0) {
-      if (local_38 == param_3) {
-        if ((s_dumpedStrings == false) && (s_dumpedStrings = true, 1 < param_3)) {
-          uVar12 = param_2 + 1;
+    if (create != 0) {
+      if (local_38 == max) {
+        if ((s_dumpedStrings == false) && (s_dumpedStrings = true, 1 < max)) {
+          uVar8 = start + 1;
           do {
             bVar4 = BgDynamicLimits::IsValidGameMode();
             if (!bVar4) {
@@ -204,7 +204,7 @@ G_CString_FindConfigstringIndex(char *param_1,uint param_2,uint param_3,int para
                                  0x7e,ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                                  "%s\n\tAccessing BgDynamicLimits during invalid game mode");
             }
-            if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_2) {
+            if (BgDynamicLimits::ms_data.m_maxConfigStrings <= start) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",
                                  0x44,ASSERT_TYPE_ASSERT,
@@ -218,34 +218,34 @@ G_CString_FindConfigstringIndex(char *param_1,uint param_2,uint param_3,int para
                                  0x7e,ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                                  "%s\n\tAccessing BgDynamicLimits during invalid game mode");
             }
-            if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar12) {
+            if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar8) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",
                                  0x48,ASSERT_TYPE_ASSERT,
                                  "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                                  ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
             }
-            sVar6 = SV_GetConfigstringConst(uVar12);
-            SL_ConvertToString(sVar6);
+            sVar5 = SV_GetConfigstringConst(uVar8);
+            SL_ConvertToString(sVar5);
             Com_Printf(0x18,"G_FindConfigstringIndex: overflow (%d) [%d] %s\n");
-            uVar12 = uVar12 + 1;
-          } while (uVar12 - param_2 < param_3);
+            uVar8 = uVar8 + 1;
+          } while (uVar8 - start < max);
         }
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143efb670);
       }
-      CVar8 = BG_ConfigStrings_ConfigStringOffset(param_2,local_38);
-      SV_SetConfigstring(CVar8,param_1);
+      index = BG_ConfigStrings_ConfigStringOffset(start,local_38);
+      SV_SetConfigstring(index,name);
 LAB_140fb7195:
       Profile_EndInternal((double *)0x0);
       return local_38;
     }
     Profile_EndInternal((double *)0x0);
-    if (param_5 != (char *)0x0) {
+    if (errormsg != (char *)0x0) {
       bVar4 = NetConstStrings_IsPrecacheAllowed();
       if (bVar4) {
-        psVar10 = ScriptContext_Server();
-        pcVar11 = va("%s \"%s\" not precached");
-        Scr_Error(COM_ERR_1771,psVar10,pcVar11);
+        scrContext = ScriptContext_Server();
+        error = va("%s \"%s\" not precached");
+        Scr_Error(COM_ERR_1771,scrContext,error);
       }
       else {
         Com_PrintError(0xf,
@@ -300,28 +300,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-uint __thiscall GConfigStrings::GetModelIndex(GConfigStrings *this,char *param_1)
+uint __thiscall GConfigStrings::GetModelIndex(GConfigStrings *this,char *name)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint modelIndex;
+  int iVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  uVar1 = (**(code **)((longlong)*this + 0x98))(this,param_1);
-  if ((uVar1 != 0) && (iVar2 = G_Utils_HasCachedModel(uVar1), iVar2 == 0)) {
-    if (level.initializing == 0) {
+  modelIndex = (**(code **)((longlong)*this + 0x98))(this,name);
+  if ((modelIndex != 0) && (iVar1 = G_Utils_HasCachedModel(modelIndex), iVar1 == 0)) {
+    if (::level.initializing == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.cpp",0x66,
                          ASSERT_TYPE_ASSERT,"(level.initializing)",
                          "%s\n\tModel \'%s\' is missing. It hasn\'t been cached.");
     }
-    G_Utils_SetCachedModel(param_1,uVar1);
+    G_Utils_SetCachedModel(name,modelIndex);
   }
-  return uVar1;
+  return modelIndex;
 }
 
 
@@ -354,27 +354,28 @@ uint __thiscall GConfigStrings::GetModelIndex(GConfigStrings *this,char *param_1
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-uint __thiscall GConfigStrings::GetCompositeModelIndex(GConfigStrings *this,char *param_1)
+uint __thiscall GConfigStrings::GetCompositeModelIndex(GConfigStrings *this,char *name)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint compositeModelIndex;
+  int iVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  uVar1 = (**(code **)((longlong)*this + 0x98))(this,param_1);
-  if ((uVar1 != 0) && (iVar2 = G_Utils_HasCachedCompositeModel(uVar1), iVar2 == 0)) {
-    if (level.initializing == 0) {
+  compositeModelIndex = (**(code **)((longlong)*this + 0x98))(this,name);
+  if ((compositeModelIndex != 0) &&
+     (iVar1 = G_Utils_HasCachedCompositeModel(compositeModelIndex), iVar1 == 0)) {
+    if (::level.initializing == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.cpp",0x76,
                          ASSERT_TYPE_ASSERT,"(level.initializing)",
                          "%s\n\tModel \'%s\' is missing. It hasn\'t been cached.");
     }
-    G_Utils_SetCachedCompositeModel(param_1,uVar1);
+    G_Utils_SetCachedCompositeModel(name,compositeModelIndex);
   }
-  return uVar1;
+  return compositeModelIndex;
 }
 

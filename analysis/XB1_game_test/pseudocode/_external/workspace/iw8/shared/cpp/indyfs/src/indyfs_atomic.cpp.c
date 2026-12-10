@@ -2,16 +2,16 @@
 
 // 143885A30  indyfs_atomic_compare_and_exchange  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_atomic.cpp:16)
 
-uint __cdecl indyfs_atomic_compare_and_exchange(uint *param_1,uint param_2,uint param_3)
+uint __cdecl indyfs_atomic_compare_and_exchange(uint *var,uint compare,uint newValue)
 
 {
   uint uVar1;
   
   LOCK();
-  uVar1 = *param_1;
-  if (param_2 == uVar1) {
-    *param_1 = param_3;
-    uVar1 = param_2;
+  uVar1 = *var;
+  if (compare == uVar1) {
+    *var = newValue;
+    uVar1 = compare;
   }
   UNLOCK();
   return uVar1;
@@ -20,14 +20,14 @@ uint __cdecl indyfs_atomic_compare_and_exchange(uint *param_1,uint param_2,uint 
 
 // 143885A40  indyfs_atomic_exchange  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_atomic.cpp:21)
 
-uint __cdecl indyfs_atomic_exchange(uint *param_1,uint param_2)
+uint __cdecl indyfs_atomic_exchange(uint *var,uint newValue)
 
 {
   uint uVar1;
   
   LOCK();
-  uVar1 = *param_1;
-  *param_1 = param_2;
+  uVar1 = *var;
+  *var = newValue;
   UNLOCK();
   return uVar1;
 }
@@ -35,14 +35,14 @@ uint __cdecl indyfs_atomic_exchange(uint *param_1,uint param_2)
 
 // 143885A20  indyfs_atomic_add  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_atomic.cpp:26)
 
-uint __cdecl indyfs_atomic_add(uint *param_1,uint param_2)
+uint __cdecl indyfs_atomic_add(uint *var,uint value)
 
 {
   uint uVar1;
   
   LOCK();
-  uVar1 = *param_1;
-  *param_1 = *param_1 + param_2;
+  uVar1 = *var;
+  *var = *var + value;
   UNLOCK();
   return uVar1;
 }
@@ -50,14 +50,14 @@ uint __cdecl indyfs_atomic_add(uint *param_1,uint param_2)
 
 // 143885A50  indyfs_atomic_sub  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_atomic.cpp:31)
 
-uint __cdecl indyfs_atomic_sub(uint *param_1,uint param_2)
+uint __cdecl indyfs_atomic_sub(uint *var,uint value)
 
 {
   uint uVar1;
   
   LOCK();
-  uVar1 = *param_1;
-  *param_1 = *param_1 - param_2;
+  uVar1 = *var;
+  *var = *var - value;
   UNLOCK();
   return uVar1;
 }

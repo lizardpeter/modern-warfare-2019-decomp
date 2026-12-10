@@ -15,8 +15,8 @@ hknpCharacterStateClimbing::getType(hknpCharacterStateClimbing *this)
 
 hknpCharacterStateType __thiscall
 hknpCharacterStateClimbing::getNextState
-          (hknpCharacterStateClimbing *this,hknpCharacterContext *param_1,
-          hknpCharacterInput *param_2,hknpCharacterOutput *param_3)
+          (hknpCharacterStateClimbing *this,hknpCharacterContext *context,hknpCharacterInput *input,
+          hknpCharacterOutput *output)
 
 {
   __m128 _Var1;
@@ -34,11 +34,11 @@ hknpCharacterStateClimbing::getNextState
   float fVar13;
   undefined1 auVar14 [16];
   
-  if ((param_2->m_atLadder).m_bool == '\0') {
+  if ((input->m_atLadder).m_bool == '\0') {
     return HK_CHARACTER_IN_AIR;
   }
-  if ((param_2->m_wantJump).m_bool != '\0') {
-    _Var1 = (param_2->m_characterGravity).m_quad;
+  if ((input->m_wantJump).m_bool != '\0') {
+    _Var1 = (input->m_characterGravity).m_quad;
     auVar3 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x7f);
     auVar14 = vrsqrtps_avx(auVar3);
     auVar2 = vcmpps_avx(auVar3,ZEXT816(0) << 0x20,2);
@@ -51,23 +51,23 @@ hknpCharacterStateClimbing::getNextState
     auVar14._8_4_ = auVar3._8_4_ * fVar6 * fVar6;
     auVar14._12_4_ = auVar3._12_4_ * fVar7 * fVar7;
     auVar14 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar14);
-    fVar8 = (param_2->m_surfaceInfo).m_surfaceNormal.m_quad.m128_f32[1];
-    fVar9 = (param_2->m_surfaceInfo).m_surfaceNormal.m_quad.m128_f32[2];
-    fVar10 = (param_2->m_surfaceInfo).m_surfaceNormal.m_quad.m128_f32[3];
-    fVar11 = (param_3->m_velocity).m_quad.m128_f32[1];
-    fVar12 = (param_3->m_velocity).m_quad.m128_f32[2];
-    fVar13 = (param_3->m_velocity).m_quad.m128_f32[3];
-    (param_3->m_velocity).m_quad.m128_f32[0] =
+    fVar8 = (input->m_surfaceInfo).m_surfaceNormal.m_quad.m128_f32[1];
+    fVar9 = (input->m_surfaceInfo).m_surfaceNormal.m_quad.m128_f32[2];
+    fVar10 = (input->m_surfaceInfo).m_surfaceNormal.m_quad.m128_f32[3];
+    fVar11 = (output->m_velocity).m_quad.m128_f32[1];
+    fVar12 = (output->m_velocity).m_quad.m128_f32[2];
+    fVar13 = (output->m_velocity).m_quad.m128_f32[3];
+    (output->m_velocity).m_quad.m128_f32[0] =
          (float)(~auVar2._0_4_ & (uint)(auVar14._0_4_ * fVar4 * (float)0x3f000000 * auVar3._0_4_)) *
-         (param_2->m_surfaceInfo).m_surfaceNormal.m_quad.m128_f32[0] +
-         (param_3->m_velocity).m_quad.m128_f32[0];
-    (param_3->m_velocity).m_quad.m128_f32[1] =
+         (input->m_surfaceInfo).m_surfaceNormal.m_quad.m128_f32[0] +
+         (output->m_velocity).m_quad.m128_f32[0];
+    (output->m_velocity).m_quad.m128_f32[1] =
          (float)(~auVar2._4_4_ & (uint)(auVar14._4_4_ * fVar5 * (float)0x3f000000 * auVar3._4_4_)) *
          fVar8 + fVar11;
-    (param_3->m_velocity).m_quad.m128_f32[2] =
+    (output->m_velocity).m_quad.m128_f32[2] =
          (float)(~auVar2._8_4_ & (uint)(auVar14._8_4_ * fVar6 * (float)0x3f000000 * auVar3._8_4_)) *
          fVar9 + fVar12;
-    (param_3->m_velocity).m_quad.m128_f32[3] =
+    (output->m_velocity).m_quad.m128_f32[3] =
          (float)(~auVar2._12_4_ & (uint)(auVar14._12_4_ * fVar7 * (float)0x3f000000 * auVar3._12_4_)
                 ) * fVar10 + fVar13;
     return HK_CHARACTER_IN_AIR;
@@ -85,8 +85,8 @@ hknpCharacterStateClimbing::getNextState
 
 void __thiscall
 hknpCharacterStateClimbing::update
-          (hknpCharacterStateClimbing *this,hknpCharacterContext *param_1,
-          hknpCharacterInput *param_2,hknpCharacterOutput *param_3)
+          (hknpCharacterStateClimbing *this,hknpCharacterContext *context,hknpCharacterInput *input,
+          hknpCharacterOutput *output)
 
 {
   undefined1 auVar1 [16];
@@ -107,24 +107,24 @@ hknpCharacterStateClimbing::update
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_88.m128_u64[0] = (param_2->m_forward).m_quad.m128_u64[0];
-  local_88.m128_u64[1] = (param_2->m_forward).m_quad.m128_u64[1];
+  local_88.m128_u64[0] = (input->m_forward).m_quad.m128_u64[0];
+  local_88.m128_u64[1] = (input->m_forward).m_quad.m128_u64[1];
   local_28 = 0x3f800000;
-  local_78 = (param_2->m_surfaceInfo).m_surfaceNormal.m_quad.m128_u64[0];
-  uStack_70 = (param_2->m_surfaceInfo).m_surfaceNormal.m_quad.m128_u64[1];
+  local_78 = (input->m_surfaceInfo).m_surfaceNormal.m_quad.m128_u64[0];
+  uStack_70 = (input->m_surfaceInfo).m_surfaceNormal.m_quad.m128_u64[1];
   local_20 = 0;
-  local_58 = (param_2->m_velocity).m_quad.m128_u64[0];
-  uStack_50 = (param_2->m_velocity).m_quad.m128_u64[1];
+  local_58 = (input->m_velocity).m_quad.m128_u64[0];
+  uStack_50 = (input->m_velocity).m_quad.m128_u64[1];
   auVar1 = vinsertps_avx(___xmm_00000000bdcccccd0000000000000000,
-                         ZEXT416((uint)(param_2->m_inputUD * 10.0)),0);
-  local_48 = vinsertps_avx(auVar1,ZEXT416((uint)(param_2->m_inputLR * 10.0)),0x10);
-  local_38 = (param_2->m_surfaceInfo).m_surfaceVelocity.m_quad.m128_u64[0];
-  uStack_30 = (param_2->m_surfaceInfo).m_surfaceVelocity.m_quad.m128_u64[1];
+                         ZEXT416((uint)(input->m_inputUD * 10.0)),0);
+  local_48 = vinsertps_avx(auVar1,ZEXT416((uint)(input->m_inputLR * 10.0)),0x10);
+  local_38 = (input->m_surfaceInfo).m_surfaceVelocity.m_quad.m128_u64[0];
+  uStack_30 = (input->m_surfaceInfo).m_surfaceVelocity.m_quad.m128_u64[1];
   local_24 = 0x42c80000;
   uStack_68 = local_78;
   uStack_60 = uStack_70;
   hknpCharacterMovementUtil::calculateMovement
-            ((hknpMovementUtilInput *)&local_88,&param_3->m_velocity);
+            ((hknpMovementUtilInput *)&local_88,&output->m_velocity);
   return;
 }
 

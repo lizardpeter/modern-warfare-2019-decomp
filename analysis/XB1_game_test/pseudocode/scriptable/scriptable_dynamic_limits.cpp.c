@@ -40,7 +40,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-uint __cdecl Scriptable_Limits_GetRuntimeInstanceCount(uint param_1,uint param_2)
+uint __cdecl Scriptable_Limits_GetRuntimeInstanceCount(uint clientCount,uint agentCount)
 
 {
   bool bVar1;
@@ -75,7 +75,7 @@ uint __cdecl Scriptable_Limits_GetRuntimeInstanceCount(uint param_1,uint param_2
   iVar4 = Dvar_GetInt_Internal_DebugName
                     (DVARINT_scriptable_runtime_instance_per_agent,
                      "scriptable_runtime_instance_per_agent");
-  uVar5 = iVar3 * param_1 + iVar2 + iVar4 * param_2 + 0x1f & 0xffffffe0;
+  uVar5 = iVar3 * clientCount + iVar2 + iVar4 * agentCount + 0x1f & 0xffffffe0;
   if (0x800 < uVar5) {
     Com_Printf(0x1d,
                "Scriptable_Limits_GetRuntimeInstanceCount: Exceeded scriptable count (%d > %d).\n");
@@ -119,7 +119,7 @@ uint __cdecl Scriptable_Limits_GetRuntimeInstanceCount(uint param_1,uint param_2
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-uint __cdecl Scriptable_Limits_GetRuntimePartCount(uint param_1,uint param_2)
+uint __cdecl Scriptable_Limits_GetRuntimePartCount(uint clientCount,uint agentCount)
 
 {
   bool bVar1;
@@ -148,7 +148,7 @@ uint __cdecl Scriptable_Limits_GetRuntimePartCount(uint param_1,uint param_2)
   iVar4 = Dvar_GetInt_Internal_DebugName
                     (DVARINT_scriptable_runtime_parts_per_agent,"scriptable_runtime_parts_per_agent"
                     );
-  uVar5 = iVar3 * param_1 + iVar2 + iVar4 * param_2 + 0xf & 0xfffffff0;
+  uVar5 = iVar3 * clientCount + iVar2 + iVar4 * agentCount + 0xf & 0xfffffff0;
   if (uVar5 < 0xa00) {
     Com_Printf(0x1d,
                "Scriptable_Limits_GetRuntimePartCount: Too few runtime parts, using minimum value (%d < %d)\n"
@@ -199,7 +199,7 @@ uint __cdecl Scriptable_Limits_GetRuntimePartCount(uint param_1,uint param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-uint __cdecl Scriptable_Limits_GetTotalInstanceCount(uint param_1)
+uint __cdecl Scriptable_Limits_GetTotalInstanceCount(uint runtimeInstanceCount)
 
 {
   if (cm.mapEnts == (MapEnts *)0x0) {
@@ -216,7 +216,7 @@ uint __cdecl Scriptable_Limits_GetTotalInstanceCount(uint param_1)
                        "(cm.mapEnts->scriptableMapEnts.totalInstanceCount == 0)",
                        "%s\n\tThis field has been deprecated");
   }
-  return ((cm.mapEnts)->scriptableMapEnts).mapInstanceCount + param_1 +
+  return ((cm.mapEnts)->scriptableMapEnts).mapInstanceCount + runtimeInstanceCount +
          ((cm.mapEnts)->scriptableMapEnts).lootInstanceCount;
 }
 
@@ -244,15 +244,16 @@ uint __cdecl Scriptable_Limits_GetTotalInstanceCount(uint param_1)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-Scriptable_Limits_SetupWorldCounts(uint param_1,uint param_2,ScriptableWorldCounts *param_3)
+Scriptable_Limits_SetupWorldCounts
+          (uint clientCount,uint agentCount,ScriptableWorldCounts *outWorldCounts)
 
 {
   uint uVar1;
   
-  uVar1 = Scriptable_Limits_GetRuntimeInstanceCount(param_1,param_2);
-  param_3->runtimeInstanceCount = uVar1;
-  uVar1 = Scriptable_Limits_GetRuntimePartCount(param_1,param_2);
-  param_3->runtimePartCount = uVar1;
+  uVar1 = Scriptable_Limits_GetRuntimeInstanceCount(clientCount,agentCount);
+  outWorldCounts->runtimeInstanceCount = uVar1;
+  uVar1 = Scriptable_Limits_GetRuntimePartCount(clientCount,agentCount);
+  outWorldCounts->runtimePartCount = uVar1;
   if (cm.mapEnts == (MapEnts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_dynamic_limits.cpp"
@@ -260,10 +261,10 @@ Scriptable_Limits_SetupWorldCounts(uint param_1,uint param_2,ScriptableWorldCoun
                        "%s\n\tScriptable initialization must happen after the clipmap has been initialized"
                       );
   }
-  param_3->serverInstanceCount =
-       param_3->runtimeInstanceCount + ((cm.mapEnts)->scriptableMapEnts).serverInstanceCount;
-  uVar1 = Scriptable_Limits_GetTotalInstanceCount(param_3->runtimeInstanceCount);
-  param_3->totalInstanceCount = uVar1;
+  outWorldCounts->serverInstanceCount =
+       outWorldCounts->runtimeInstanceCount + ((cm.mapEnts)->scriptableMapEnts).serverInstanceCount;
+  uVar1 = Scriptable_Limits_GetTotalInstanceCount(outWorldCounts->runtimeInstanceCount);
+  outWorldCounts->totalInstanceCount = uVar1;
   return;
 }
 
@@ -291,23 +292,24 @@ Scriptable_Limits_SetupWorldCounts(uint param_1,uint param_2,ScriptableWorldCoun
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-Scriptable_Limits_VerifyWorldCounts(uint param_1,uint param_2,ScriptableWorldCounts *param_3)
+Scriptable_Limits_VerifyWorldCounts
+          (uint clientCount,uint agentCount,ScriptableWorldCounts *worldCounts)
 
 {
   uint uVar1;
   
-  uVar1 = Scriptable_Limits_GetRuntimeInstanceCount(param_1,param_2);
-  if (param_3->runtimeInstanceCount != uVar1) {
-    Scriptable_Limits_GetRuntimeInstanceCount(param_1,param_2);
+  uVar1 = Scriptable_Limits_GetRuntimeInstanceCount(clientCount,agentCount);
+  if (worldCounts->runtimeInstanceCount != uVar1) {
+    Scriptable_Limits_GetRuntimeInstanceCount(clientCount,agentCount);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_dynamic_limits.cpp"
                        ,0xe0,ASSERT_TYPE_ASSERT,
                        "( worldCounts.runtimeInstanceCount ) == ( Scriptable_Limits_GetRuntimeInstanceCount( clientCount, agentCount ) )"
                        ,"%s == %s\n\t%i, %i");
   }
-  uVar1 = Scriptable_Limits_GetRuntimePartCount(param_1,param_2);
-  if (param_3->runtimePartCount != uVar1) {
-    Scriptable_Limits_GetRuntimePartCount(param_1,param_2);
+  uVar1 = Scriptable_Limits_GetRuntimePartCount(clientCount,agentCount);
+  if (worldCounts->runtimePartCount != uVar1) {
+    Scriptable_Limits_GetRuntimePartCount(clientCount,agentCount);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_dynamic_limits.cpp"
                        ,0xe1,ASSERT_TYPE_ASSERT,
@@ -321,17 +323,17 @@ Scriptable_Limits_VerifyWorldCounts(uint param_1,uint param_2,ScriptableWorldCou
                        "%s\n\tScriptable initialization must happen after the clipmap has been initialized"
                       );
   }
-  if (param_3->serverInstanceCount !=
-      param_3->runtimeInstanceCount + ((cm.mapEnts)->scriptableMapEnts).serverInstanceCount) {
+  if (worldCounts->serverInstanceCount !=
+      worldCounts->runtimeInstanceCount + ((cm.mapEnts)->scriptableMapEnts).serverInstanceCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_dynamic_limits.cpp"
                        ,0xe3,ASSERT_TYPE_ASSERT,
                        "( worldCounts.serverInstanceCount ) == ( Scriptable_Limits_GetServerInstanceCount( worldCounts.runtimeInstanceCount ) )"
                        ,"%s == %s\n\t%i, %i");
   }
-  uVar1 = Scriptable_Limits_GetTotalInstanceCount(param_3->runtimeInstanceCount);
-  if (param_3->totalInstanceCount != uVar1) {
-    Scriptable_Limits_GetTotalInstanceCount(param_3->runtimeInstanceCount);
+  uVar1 = Scriptable_Limits_GetTotalInstanceCount(worldCounts->runtimeInstanceCount);
+  if (worldCounts->totalInstanceCount != uVar1) {
+    Scriptable_Limits_GetTotalInstanceCount(worldCounts->runtimeInstanceCount);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_dynamic_limits.cpp"
                        ,0xe4,ASSERT_TYPE_ASSERT,
@@ -366,16 +368,16 @@ Scriptable_Limits_VerifyWorldCounts(uint param_1,uint param_2,ScriptableWorldCou
 
 void __cdecl
 Scriptable_Limits_SetupReplicatedLimits
-          (ScriptableWorldCounts *param_1,ScriptableReplicatedLimits *param_2)
+          (ScriptableWorldCounts *worldCounts,ScriptableReplicatedLimits *outReplicatedLimits)
 
 {
   uint *puVar1;
   uint uVar2;
   uint uVar3;
   
-  puVar1 = &param_2->partTotalLimit;
+  puVar1 = &outReplicatedLimits->partTotalLimit;
   uVar3 = 0;
-  param_2->instanceLimit = param_1->runtimeInstanceCount;
+  outReplicatedLimits->instanceLimit = worldCounts->runtimeInstanceCount;
   *puVar1 = 0;
   do {
     if ((char)uVar3 == '\0') {
@@ -397,12 +399,12 @@ Scriptable_Limits_SetupReplicatedLimits
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_dynamic_limits.cpp"
                            ,0x111,ASSERT_TYPE_ASSERT,"","Unhandled scriptable world type");
       }
-      uVar2 = param_1->runtimePartCount;
+      uVar2 = worldCounts->runtimePartCount;
     }
     uVar3 = uVar3 + 1;
     uVar2 = uVar2 + 0xf & 0xfffffff0;
-    param_2->partWorldLimits[0] = uVar2;
-    param_2 = (ScriptableReplicatedLimits *)(param_2->partWorldLimits + 1);
+    outReplicatedLimits->partWorldLimits[0] = uVar2;
+    outReplicatedLimits = (ScriptableReplicatedLimits *)(outReplicatedLimits->partWorldLimits + 1);
     *puVar1 = *puVar1 + uVar2;
   } while (uVar3 < 2);
   return;

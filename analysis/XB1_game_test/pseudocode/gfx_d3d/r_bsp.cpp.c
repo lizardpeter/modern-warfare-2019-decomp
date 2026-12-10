@@ -18,13 +18,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global rg 152ad4e74 HighGlobal bool (1)
 // global rg 152ad4e7c HighGlobal partialunion (4)
 
-void __cdecl R_SetSunColorOverride(vec3_t *param_1)
+void __cdecl R_SetSunColorOverride(vec3_t *sunColorLinearSrgb)
 
 {
   rg.useSunColorLinearSrgbOverride = true;
-  rg.sunColorLinearSrgbOverride.v[0] = param_1->v[0];
-  rg.sunColorLinearSrgbOverride.v[1] = param_1->v[1];
-  rg.sunColorLinearSrgbOverride.v[2] = param_1->v[2];
+  rg.sunColorLinearSrgbOverride.v[0] = sunColorLinearSrgb->v[0];
+  rg.sunColorLinearSrgbOverride.v[1] = sunColorLinearSrgb->v[1];
+  rg.sunColorLinearSrgbOverride.v[2] = sunColorLinearSrgb->v[2];
   return;
 }
 
@@ -33,15 +33,15 @@ void __cdecl R_SetSunColorOverride(vec3_t *param_1)
 // global rg 152ad4e74 HighGlobal bool (1)
 // global rg 152ad4e7c HighGlobal partialunion (4)
 
-int __cdecl R_GetSunColorOverride(vec3_t *param_1)
+int __cdecl R_GetSunColorOverride(vec3_t *sunColorLinearSrgbOut)
 
 {
   if (!rg.useSunColorLinearSrgbOverride) {
     return 0;
   }
-  param_1->v[0] = rg.sunColorLinearSrgbOverride.v[0];
-  param_1->v[1] = rg.sunColorLinearSrgbOverride.v[1];
-  param_1->v[2] = rg.sunColorLinearSrgbOverride.v[2];
+  sunColorLinearSrgbOut->v[0] = rg.sunColorLinearSrgbOverride.v[0];
+  sunColorLinearSrgbOut->v[1] = rg.sunColorLinearSrgbOverride.v[1];
+  sunColorLinearSrgbOut->v[2] = rg.sunColorLinearSrgbOverride.v[2];
   return 1;
 }
 
@@ -61,10 +61,10 @@ void __cdecl R_ResetSunColorOverride(void)
 // global rg 152ad4e88 HighGlobal float (4)
 // global rg 152ad4e75 HighGlobal bool (1)
 
-void __cdecl R_SetSunIntensityOverride(float param_1)
+void __cdecl R_SetSunIntensityOverride(float sunIntensity)
 
 {
-  rg.sunIntensityOverride = param_1;
+  rg.sunIntensityOverride = sunIntensity;
   rg.useSunIntensityOverride = true;
   return;
 }
@@ -74,10 +74,10 @@ void __cdecl R_SetSunIntensityOverride(float param_1)
 // global rg 152ad4e75 HighGlobal bool (1)
 // global rg 152ad4e88 HighGlobal float (4)
 
-int __cdecl R_GetSunIntensityOverride(float *param_1)
+int __cdecl R_GetSunIntensityOverride(float *sunIntensityOut)
 
 {
-  if (param_1 == (float *)0x0) {
+  if (sunIntensityOut == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(sunIntensityOut)","%s");
@@ -85,7 +85,7 @@ int __cdecl R_GetSunIntensityOverride(float *param_1)
   if (!rg.useSunIntensityOverride) {
     return 0;
   }
-  *param_1 = rg.sunIntensityOverride;
+  *sunIntensityOut = rg.sunIntensityOverride;
   return 1;
 }
 
@@ -105,15 +105,15 @@ void __cdecl R_ResetSunIntensityOverride(void)
 // global rg 152ad4e76 HighGlobal bool (1)
 // global rg 152ad4e8c HighGlobal partialunion (4)
 
-void __cdecl R_SetSunDirectionOverride(vec3_t *param_1,int param_2)
+void __cdecl R_SetSunDirectionOverride(vec3_t *sunDir,int bAllowSlowRecomputeShadows)
 
 {
   rg.useSunDirOverride = true;
   rg.useSunDirLerp = false;
-  rg.useSunDirOverrideAllowSlowRecomputeShadows = param_2 != 0;
-  rg.sunDirOverride.v[0] = param_1->v[0];
-  rg.sunDirOverride.v[1] = param_1->v[1];
-  rg.sunDirOverride.v[2] = param_1->v[2];
+  rg.useSunDirOverrideAllowSlowRecomputeShadows = bAllowSlowRecomputeShadows != 0;
+  rg.sunDirOverride.v[0] = sunDir->v[0];
+  rg.sunDirOverride.v[1] = sunDir->v[1];
+  rg.sunDirOverride.v[2] = sunDir->v[2];
   return;
 }
 
@@ -125,23 +125,23 @@ void __cdecl R_SetSunDirectionOverride(vec3_t *param_1,int param_2)
 
 void __cdecl
 R_LerpSunDirectionOverride
-          (vec3_t *param_1,vec3_t *param_2,int param_3,int param_4,int param_5,int param_6,
-          int param_7)
+          (vec3_t *sunDirBegin,vec3_t *sunDirEnd,int lerpBeginTime,int lerpEndTime,int lerpAccelTime
+          ,int lerpDecelTime,int bAllowSlowRecomputeShadows)
 
 {
   rg.useSunDirOverride = true;
   rg.useSunDirLerp = true;
-  rg.useSunDirOverrideAllowSlowRecomputeShadows = param_7 != 0;
-  rg.sunDirOverride.v[0] = param_1->v[0];
-  rg.sunDirOverride.v[1] = param_1->v[1];
-  rg.sunDirOverride.v[2] = param_1->v[2];
-  rg.sunDirOverrideTarget.v[0] = param_2->v[0];
-  rg.sunDirOverrideTarget.v[1] = param_2->v[1];
-  rg.sunDirLerpAccelTime = param_5;
-  rg.sunDirLerpDecelTime = param_6;
-  rg.sunDirOverrideTarget.v[2] = param_2->v[2];
-  rg.sunDirLerpBeginTime = param_3;
-  rg.sunDirLerpEndTime = param_4;
+  rg.useSunDirOverrideAllowSlowRecomputeShadows = bAllowSlowRecomputeShadows != 0;
+  rg.sunDirOverride.v[0] = sunDirBegin->v[0];
+  rg.sunDirOverride.v[1] = sunDirBegin->v[1];
+  rg.sunDirOverride.v[2] = sunDirBegin->v[2];
+  rg.sunDirOverrideTarget.v[0] = sunDirEnd->v[0];
+  rg.sunDirOverrideTarget.v[1] = sunDirEnd->v[1];
+  rg.sunDirLerpAccelTime = lerpAccelTime;
+  rg.sunDirLerpDecelTime = lerpDecelTime;
+  rg.sunDirOverrideTarget.v[2] = sunDirEnd->v[2];
+  rg.sunDirLerpBeginTime = lerpBeginTime;
+  rg.sunDirLerpEndTime = lerpEndTime;
   return;
 }
 
@@ -151,7 +151,7 @@ R_LerpSunDirectionOverride
 // global rg 152ad4ea4 HighGlobal int (4)
 // global rg 152ad4e8c HighGlobal partialunion (4)
 
-int __cdecl R_GetSunDirectionOverride(int param_1,vec3_t *param_2)
+int __cdecl R_GetSunDirectionOverride(int time,vec3_t *sunDirOut)
 
 {
   if (!rg.useSunDirOverride) {
@@ -159,13 +159,12 @@ int __cdecl R_GetSunDirectionOverride(int param_1,vec3_t *param_2)
   }
   if (rg.useSunDirLerp) {
     R_LerpSunDir(&rg.sunDirOverride,&rg.sunDirOverrideTarget,rg.sunDirLerpBeginTime,
-                 rg.sunDirLerpEndTime,rg.sunDirLerpAccelTime,rg.sunDirLerpDecelTime,param_1,param_2)
-    ;
+                 rg.sunDirLerpEndTime,rg.sunDirLerpAccelTime,rg.sunDirLerpDecelTime,time,sunDirOut);
     return 1;
   }
-  param_2->v[0] = rg.sunDirOverride.v[0];
-  param_2->v[1] = rg.sunDirOverride.v[1];
-  param_2->v[2] = rg.sunDirOverride.v[2];
+  sunDirOut->v[0] = rg.sunDirOverride.v[0];
+  sunDirOut->v[1] = rg.sunDirOverride.v[1];
+  sunDirOut->v[2] = rg.sunDirOverride.v[2];
   return 1;
 }
 
@@ -188,8 +187,8 @@ void __cdecl R_ResetSunDirectionOverride(void)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-R_LerpSunDir(vec3_t *param_1,vec3_t *param_2,int param_3,int param_4,int param_5,int param_6,
-            int param_7,vec3_t *param_8)
+R_LerpSunDir(vec3_t *dirBegin,vec3_t *dirEnd,int beginLerpTime,int endLerpTime,int accelLerpTime,
+            int decelLerpTime,int currTime,vec3_t *result)
 
 {
   undefined1 auVar1 [16];
@@ -197,96 +196,97 @@ R_LerpSunDir(vec3_t *param_1,vec3_t *param_2,int param_3,int param_4,int param_5
   undefined4 uVar3;
   undefined4 uVar4;
   undefined4 uVar5;
-  int iVar6;
-  uint uVar7;
+  int atTime;
+  uint uVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  undefined1 auVar9 [16];
+  float fVar10;
   float fVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [64];
+  float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
   undefined1 auStackY_148 [32];
   trajectory_t_secure local_108;
   vec3_t local_e0;
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_4 <= param_3) {
+  if (endLerpTime <= beginLerpTime) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0xe4,
                        ASSERT_TYPE_ASSERT,"(endLerpTime > beginLerpTime)","%s");
   }
-  if ((param_5 < 1) && (param_6 < 1)) {
-    auVar14 = ZEXT464(0x3f800000);
-    fVar8 = I_fclamp((float)(param_7 - param_3) / (float)(param_4 - param_3),0.0,1.0);
-    auVar13 = auVar14._0_16_;
-    param_8->v[0] = (param_2->v[0] - param_1->v[0]) * fVar8 + param_1->v[0];
-    param_8->v[1] = (param_2->v[1] - param_1->v[1]) * fVar8 + param_1->v[1];
-    param_8->v[2] = (param_2->v[2] - param_1->v[2]) * fVar8 + param_1->v[2];
+  if ((accelLerpTime < 1) && (decelLerpTime < 1)) {
+    auVar13 = ZEXT464(0x3f800000);
+    fVar7 = I_fclamp((float)(currTime - beginLerpTime) / (float)(endLerpTime - beginLerpTime),0.0,
+                     1.0);
+    auVar12 = auVar13._0_16_;
+    result->v[0] = (dirEnd->v[0] - dirBegin->v[0]) * fVar7 + dirBegin->v[0];
+    result->v[1] = (dirEnd->v[1] - dirBegin->v[1]) * fVar7 + dirBegin->v[1];
+    result->v[2] = (dirEnd->v[2] - dirBegin->v[2]) * fVar7 + dirBegin->v[2];
     goto LAB_14220a4a8;
   }
-  if (param_5 < 0) {
+  if (accelLerpTime < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"( ( accelLerpTime >= 0 ) )","( accelLerpTime ) = %i");
   }
-  if (param_6 < 0) {
+  if (decelLerpTime < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"( ( decelLerpTime >= 0 ) )","( decelLerpTime ) = %i");
   }
-  uVar7 = param_4 - param_3;
-  if ((int)uVar7 < param_5 + param_6) {
+  uVar6 = endLerpTime - beginLerpTime;
+  if ((int)uVar6 < accelLerpTime + decelLerpTime) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0xec,
                        ASSERT_TYPE_ASSERT,
                        "((accelLerpTime + decelLerpTime) <= (endLerpTime - beginLerpTime))","%s");
   }
-  iVar6 = I_clamp(param_7,param_3,param_4);
-  auVar13 = vcvtdq2ps_avx(ZEXT416(uVar7));
-  fVar8 = auVar13._0_4_ * 0.001;
-  auVar13 = vcvtdq2ps_avx(ZEXT416((uint)param_5));
-  fVar16 = auVar13._0_4_ * 0.001;
-  auVar13 = vcvtdq2ps_avx(ZEXT416((uint)param_6));
-  fVar17 = auVar13._0_4_ * 0.001;
-  fVar12 = param_2->v[0] - param_1->v[0];
-  fVar15 = param_2->v[1] - param_1->v[1];
-  fVar2 = param_2->v[2] - param_1->v[2];
-  fVar11 = SQRT(fVar15 * fVar15 + fVar12 * fVar12 + fVar2 * fVar2);
-  fVar9 = (fVar8 * 2.0 - fVar16) - fVar17;
-  if (fVar9 == 0.0) {
+  atTime = I_clamp(currTime,beginLerpTime,endLerpTime);
+  auVar12 = vcvtdq2ps_avx(ZEXT416(uVar6));
+  fVar7 = auVar12._0_4_ * 0.001;
+  auVar12 = vcvtdq2ps_avx(ZEXT416((uint)accelLerpTime));
+  fVar15 = auVar12._0_4_ * 0.001;
+  auVar12 = vcvtdq2ps_avx(ZEXT416((uint)decelLerpTime));
+  fVar16 = auVar12._0_4_ * 0.001;
+  fVar11 = dirEnd->v[0] - dirBegin->v[0];
+  fVar14 = dirEnd->v[1] - dirBegin->v[1];
+  fVar2 = dirEnd->v[2] - dirBegin->v[2];
+  fVar10 = SQRT(fVar14 * fVar14 + fVar11 * fVar11 + fVar2 * fVar2);
+  fVar8 = (fVar7 * 2.0 - fVar15) - fVar16;
+  if (fVar8 == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(fSpeedQuotient)","%s");
   }
-  local_108.trBase.v[1] = param_1->v[1];
-  local_108.trBase.v[2] = param_1->v[2];
-  auVar14 = ZEXT464(0x3f800000);
-  fVar9 = (fVar11 * 2.0) / fVar9;
-  auVar13 = vcmpss_avx(ZEXT416((uint)fVar11),ZEXT416(0x80000000),2);
-  auVar13 = vblendvps_avx(ZEXT416((uint)fVar11),auVar14._0_16_,auVar13);
-  fVar11 = 1.0 / auVar13._0_4_;
-  fVar12 = fVar12 * fVar11 * fVar9;
-  local_108.trBase.v[0] = param_1->v[0];
+  local_108.trBase.v[1] = dirBegin->v[1];
+  local_108.trBase.v[2] = dirBegin->v[2];
+  auVar13 = ZEXT464(0x3f800000);
+  fVar8 = (fVar10 * 2.0) / fVar8;
+  auVar12 = vcmpss_avx(ZEXT416((uint)fVar10),ZEXT416(0x80000000),2);
+  auVar12 = vblendvps_avx(ZEXT416((uint)fVar10),auVar13._0_16_,auVar12);
+  fVar10 = 1.0 / auVar12._0_4_;
+  fVar11 = fVar11 * fVar10 * fVar8;
+  local_108.trBase.v[0] = dirBegin->v[0];
   local_108.trType = TR_ACCELERATE;
   local_108._1_3_ = 0;
-  local_108.trDuration = param_5;
-  fVar15 = fVar15 * fVar11 * fVar9;
-  fVar9 = fVar2 * fVar11 * fVar9;
-  local_108.trTime = param_3;
-  local_108.trDelta.v[0] = fVar12;
-  local_108.trDelta.v[1] = fVar15;
-  local_108.trDelta.v[2] = fVar9;
-  if (param_5 <= iVar6 - param_3) {
+  local_108.trDuration = accelLerpTime;
+  fVar14 = fVar14 * fVar10 * fVar8;
+  fVar8 = fVar2 * fVar10 * fVar8;
+  local_108.trTime = beginLerpTime;
+  local_108.trDelta.v[0] = fVar11;
+  local_108.trDelta.v[1] = fVar14;
+  local_108.trDelta.v[2] = fVar8;
+  if (accelLerpTime <= atTime - beginLerpTime) {
     uVar3 = local_108.trBase.v[0];
     uVar4 = local_108.trBase.v[1];
     uVar5 = local_108.trBase.v[2];
-    if (0 < param_5) {
-      BgTrajectory::LegacyEvaluateTrajectory(&local_108,param_3 + param_5,&local_e0);
+    if (0 < accelLerpTime) {
+      BgTrajectory::LegacyEvaluateTrajectory(&local_108,beginLerpTime + accelLerpTime,&local_e0);
       uVar3 = local_e0.v[0];
       uVar4 = local_e0.v[1];
       uVar5 = local_e0.v[2];
@@ -294,47 +294,47 @@ R_LerpSunDir(vec3_t *param_1,vec3_t *param_2,int param_3,int param_4,int param_5
     local_e0.v[2] = (float)uVar5;
     local_e0.v[1] = (float)uVar4;
     local_e0.v[0] = (float)uVar3;
-    auVar13 = auVar14._0_16_;
-    if (param_6 < param_4 - iVar6) {
+    auVar12 = auVar13._0_16_;
+    if (decelLerpTime < endLerpTime - atTime) {
       local_108.trType = TR_LINEAR;
       local_108._1_3_ = 0;
-      local_108.trDuration = (uVar7 - param_5) - param_6;
-      local_108.trTime = param_3 + param_5;
+      local_108.trDuration = (uVar6 - accelLerpTime) - decelLerpTime;
+      local_108.trTime = beginLerpTime + accelLerpTime;
       local_108.trBase.v[0] = local_e0.v[0];
       local_108.trBase.v[1] = local_e0.v[1];
       local_108.trBase.v[2] = local_e0.v[2];
-      BgTrajectory::LegacyEvaluateTrajectory(&local_108,iVar6,param_8);
-      auVar13 = auVar14._0_16_;
+      BgTrajectory::LegacyEvaluateTrajectory(&local_108,atTime,result);
+      auVar12 = auVar13._0_16_;
       goto LAB_14220a4a8;
     }
-    if (param_6 < 1) {
-      param_8->v[0] = param_2->v[0];
-      param_8->v[1] = param_2->v[1];
-      param_8->v[2] = param_2->v[2];
+    if (decelLerpTime < 1) {
+      result->v[0] = dirEnd->v[0];
+      result->v[1] = dirEnd->v[1];
+      result->v[2] = dirEnd->v[2];
       goto LAB_14220a4a8;
     }
-    fVar17 = (fVar8 - fVar16) - fVar17;
-    local_108.trBase.v[0] = fVar12 * fVar17 + local_e0.v[0];
-    local_108.trBase.v[1] = fVar15 * fVar17 + local_e0.v[1];
-    local_108.trBase.v[2] = fVar9 * fVar17 + local_e0.v[2];
-    local_108.trTime = param_4 - param_6;
+    fVar16 = (fVar7 - fVar15) - fVar16;
+    local_108.trBase.v[0] = fVar11 * fVar16 + local_e0.v[0];
+    local_108.trBase.v[1] = fVar14 * fVar16 + local_e0.v[1];
+    local_108.trBase.v[2] = fVar8 * fVar16 + local_e0.v[2];
+    local_108.trTime = endLerpTime - decelLerpTime;
     local_108.trType = TR_DECELERATE;
     local_108._1_3_ = 0;
-    local_108.trDuration = param_6;
+    local_108.trDuration = decelLerpTime;
   }
-  BgTrajectory::LegacyEvaluateTrajectory(&local_108,iVar6,param_8);
-  auVar13 = auVar14._0_16_;
+  BgTrajectory::LegacyEvaluateTrajectory(&local_108,atTime,result);
+  auVar12 = auVar13._0_16_;
 LAB_14220a4a8:
-  fVar8 = param_8->v[1];
-  fVar16 = param_8->v[0];
-  fVar17 = param_8->v[2];
-  auVar10 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar8 * fVar8 + fVar17 * fVar17));
-  auVar1 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-  auVar1 = vblendvps_avx(auVar10,auVar13,auVar1);
-  fVar9 = auVar13._0_4_ / auVar1._0_4_;
-  param_8->v[0] = fVar9 * fVar16;
-  param_8->v[2] = fVar9 * fVar17;
-  param_8->v[1] = fVar9 * fVar8;
+  fVar7 = result->v[1];
+  fVar15 = result->v[0];
+  fVar16 = result->v[2];
+  auVar9 = ZEXT416((uint)SQRT(fVar15 * fVar15 + fVar7 * fVar7 + fVar16 * fVar16));
+  auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar9,auVar12,auVar1);
+  fVar8 = auVar12._0_4_ / auVar1._0_4_;
+  result->v[0] = fVar8 * fVar15;
+  result->v[2] = fVar8 * fVar16;
+  result->v[1] = fVar8 * fVar7;
   return;
 }
 
@@ -345,17 +345,17 @@ LAB_14220a4a8:
 // global comWorld 14ca2f798 HighGlobal ComPrimaryLight * (8)
 // ptradd PTRADD 14ca2f798 -1 160
 
-uint __cdecl R_GetActivePrimarySunLight(GfxStageInfo *param_1)
+uint __cdecl R_GetActivePrimarySunLight(GfxStageInfo *stageInfo)
 
 {
   byte bVar1;
   
-  if (param_1 == (GfxStageInfo *)0x0) {
+  if (stageInfo == (GfxStageInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(stageInfo)","%s");
   }
-  bVar1 = (param_1->activeStage).sunPrimaryLightIndex;
+  bVar1 = (stageInfo->activeStage).sunPrimaryLightIndex;
   if (bVar1 != 0) {
     if (comWorld.isInUse == 0) {
                     /* WARNING: Subroutine does not return */
@@ -379,7 +379,7 @@ uint __cdecl R_GetActivePrimarySunLight(GfxStageInfo *param_1)
                          ,"%s");
     }
   }
-  return (uint)(param_1->activeStage).sunPrimaryLightIndex;
+  return (uint)(stageInfo->activeStage).sunPrimaryLightIndex;
 }
 
 
@@ -402,7 +402,7 @@ uint __cdecl R_GetActivePrimarySunLight(GfxStageInfo *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_CreateSparseVoxelTree(GfxWorld *param_1)
+void __cdecl R_CreateSparseVoxelTree(GfxWorld *world)
 
 {
   uint uVar1;
@@ -415,17 +415,17 @@ void __cdecl R_CreateSparseVoxelTree(GfxWorld *param_1)
   int local_res10;
   longlong local_res18;
   
-  if (param_1 == (GfxWorld *)0x0) {
+  if (world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0x194,
                        ASSERT_TYPE_ASSERT,"(world)","%s");
   }
-  if (param_1->voxelTreeCount < 0x20) {
+  if (world->voxelTreeCount < 0x20) {
     local_res10 = 0;
-    if (0 < param_1->voxelTreeCount) {
+    if (0 < world->voxelTreeCount) {
       local_res18 = 0;
       do {
-        pGVar2 = param_1->voxelTree;
+        pGVar2 = world->voxelTree;
         if (*(int *)((longlong)&pGVar2->voxelTopDownViewNodeCount + local_res18) != 0) {
           lVar7 = (longlong)local_res10;
           R_CreateGfxWrappedBuffer
@@ -484,7 +484,7 @@ void __cdecl R_CreateSparseVoxelTree(GfxWorld *param_1)
         }
         local_res10 = local_res10 + 1;
         local_res18 = local_res18 + 0x78;
-      } while (local_res10 < param_1->voxelTreeCount);
+      } while (local_res10 < world->voxelTreeCount);
     }
     return;
   }
@@ -512,41 +512,41 @@ void __cdecl R_CreateSparseVoxelTree(GfxWorld *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReleaseSparseVoxelTree(GfxWorld *param_1)
+void __cdecl R_ReleaseSparseVoxelTree(GfxWorld *world)
 
 {
+  GfxWrappedBuffer *buffer;
   GfxWrappedBuffer *pGVar1;
-  GfxWrappedBuffer *pGVar2;
-  int iVar3;
+  int iVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   
-  if (param_1 != (GfxWorld *)0x0) {
-    iVar3 = 0;
-    if (0 < param_1->voxelTreeCount) {
-      pGVar2 = deviceGlobals.voxelTreeHeaderConstantBuffer;
-      lVar5 = 0;
+  if (world != (GfxWorld *)0x0) {
+    iVar2 = 0;
+    if (0 < world->voxelTreeCount) {
+      pGVar1 = deviceGlobals.voxelTreeHeaderConstantBuffer;
+      lVar4 = 0;
       do {
-        if ((*(int *)((longlong)&param_1->voxelTree->voxelTopDownViewNodeCount + lVar5) != 0) &&
-           (pGVar2->_padding_ != 0)) {
-          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelTreeHeaderConstantBuffer + iVar3);
-          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelTreeHeaderStructuredBuffer + iVar3);
-          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelTopDownViewNodeStructuredBuffer + iVar3);
-          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelInternalNodeStructuredBuffer + iVar3);
-          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelLeafNodeDataBuffer + iVar3);
-          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelLightListDataBuffer + iVar3);
-          lVar4 = 2;
-          pGVar1 = deviceGlobals.voxelInternalNodeDynamicLightList[iVar3];
+        if ((*(int *)((longlong)&world->voxelTree->voxelTopDownViewNodeCount + lVar4) != 0) &&
+           (pGVar1->_padding_ != 0)) {
+          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelTreeHeaderConstantBuffer + iVar2);
+          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelTreeHeaderStructuredBuffer + iVar2);
+          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelTopDownViewNodeStructuredBuffer + iVar2);
+          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelInternalNodeStructuredBuffer + iVar2);
+          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelLeafNodeDataBuffer + iVar2);
+          R_ShutdownGfxWrappedBuffer(deviceGlobals.voxelLightListDataBuffer + iVar2);
+          lVar3 = 2;
+          buffer = deviceGlobals.voxelInternalNodeDynamicLightList[iVar2];
           do {
-            R_ShutdownGfxWrappedBuffer(pGVar1);
-            pGVar1 = pGVar1 + 1;
-            lVar4 = lVar4 + -1;
-          } while (lVar4 != 0);
+            R_ShutdownGfxWrappedBuffer(buffer);
+            buffer = buffer + 1;
+            lVar3 = lVar3 + -1;
+          } while (lVar3 != 0);
         }
-        iVar3 = iVar3 + 1;
-        lVar5 = lVar5 + 0x78;
-        pGVar2 = pGVar2 + 1;
-      } while (iVar3 < param_1->voxelTreeCount);
+        iVar2 = iVar2 + 1;
+        lVar4 = lVar4 + 0x78;
+        pGVar1 = pGVar1 + 1;
+      } while (iVar2 < world->voxelTreeCount);
     }
     return;
   }
@@ -566,8 +566,8 @@ void __cdecl R_ReleaseSparseVoxelTree(GfxWorld *param_1)
 
 void __cdecl
 R_GenerateWorldTransientCache
-          (GfxWorldDraw *param_1,GfxWorldTransientDrawContext *param_2,
-          GfxWorldTransientDrawCache *param_3)
+          (GfxWorldDraw *worldDraw,GfxWorldTransientDrawContext *outDrawContext,
+          GfxWorldTransientDrawCache *outDrawCache)
 
 {
   GfxWorldDrawCells *pGVar1;
@@ -586,31 +586,31 @@ R_GenerateWorldTransientCache
   uint uVar14;
   GfxWorldDrawVerts *pGVar15;
   
-  if (param_1 == (GfxWorldDraw *)0x0) {
+  if (worldDraw == (GfxWorldDraw *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0x215,
                        ASSERT_TYPE_ASSERT,"(worldDraw)","%s");
   }
-  DebugWipe(param_3,0x39000);
-  memset(param_2,0,0x12008);
-  param_2->zoneCount = param_1->transientZoneCount;
+  DebugWipe(outDrawCache,0x39000);
+  memset(outDrawContext,0,0x12008);
+  outDrawContext->zoneCount = worldDraw->transientZoneCount;
   uVar14 = 0;
-  if (param_1->transientZoneCount != 0) {
+  if (worldDraw->transientZoneCount != 0) {
     do {
-      pGVar2 = param_1->transientZones[uVar14];
+      pGVar2 = worldDraw->transientZones[uVar14];
       if (pGVar2 != (GfxWorldTransientZone *)0x0) {
         uVar12 = *(undefined4 *)&(pGVar2->drawCells).field_0x4;
         pGVar3 = (pGVar2->drawCells).aabbTreeCounts;
-        pGVar1 = param_3->drawCells + uVar14;
+        pGVar1 = outDrawCache->drawCells + uVar14;
         pGVar1->cellCount = (pGVar2->drawCells).cellCount;
         *(undefined4 *)&pGVar1->field_0x4 = uVar12;
         pGVar1->aabbTreeCounts = pGVar3;
-        param_3->drawCells[uVar14].aabbTrees = (pGVar2->drawCells).aabbTrees;
+        outDrawCache->drawCells[uVar14].aabbTrees = (pGVar2->drawCells).aabbTrees;
         uVar13 = (pGVar2->drawVerts).auxDataSize;
         puVar4 = (pGVar2->drawVerts).posData;
         puVar5 = (pGVar2->drawVerts).auxData;
         lVar6 = (pGVar2->drawVerts).posBuffer._padding_;
-        pGVar15 = param_3->drawVerts + uVar14;
+        pGVar15 = outDrawCache->drawVerts + uVar14;
         pGVar15->posDataSize = (pGVar2->drawVerts).posDataSize;
         pGVar15->auxDataSize = uVar13;
         pGVar15->posData = puVar4;
@@ -639,15 +639,15 @@ R_GenerateWorldTransientCache
         pGVar15->indexBuffer = pIVar9;
         *(undefined8 *)&pGVar15->indexBufferView = uVar10;
         *(undefined8 *)&(pGVar15->indexBufferView).field_0x8 = uVar11;
-        param_2->drawCellsPtrs[uVar14] = param_3->drawCells + uVar14;
-        param_2->drawVertsPtr[uVar14] = pGVar15;
-        param_2->gpuLightGrid[uVar14] = (pGVar2->gpuLightGrid).gpuLightGrid;
-        param_2->dynLightSets[uVar14] = (pGVar2->gpuLightGrid).SMLGppZone;
-        param_2->reflectionProbes[uVar14] = pGVar2->reflectionProbes;
-        param_2->decalVolumes[uVar14] = pGVar2->decalVolumes;
+        outDrawContext->drawCellsPtrs[uVar14] = outDrawCache->drawCells + uVar14;
+        outDrawContext->drawVertsPtr[uVar14] = pGVar15;
+        outDrawContext->gpuLightGrid[uVar14] = (pGVar2->gpuLightGrid).gpuLightGrid;
+        outDrawContext->dynLightSets[uVar14] = (pGVar2->gpuLightGrid).SMLGppZone;
+        outDrawContext->reflectionProbes[uVar14] = pGVar2->reflectionProbes;
+        outDrawContext->decalVolumes[uVar14] = pGVar2->decalVolumes;
       }
       uVar14 = uVar14 + 1;
-    } while (uVar14 < param_1->transientZoneCount);
+    } while (uVar14 < worldDraw->transientZoneCount);
   }
   return;
 }
@@ -714,14 +714,14 @@ R_GenerateWorldTransientCache
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl R_LoadWorld(uint param_1,char *param_2,int *param_3,bool param_4)
+void __cdecl R_LoadWorld(uint clientCount,char *name,int *checksum,bool isFrontendScene)
 
 {
+  int remoteScreenUpdateNesting;
   int iVar1;
-  int iVar2;
-  XAssetHeader XVar3;
-  XAssetHeader XVar4;
-  uint *puVar5;
+  XAssetHeader XVar2;
+  XAssetHeader treeOverride;
+  uint *buf;
   
   if (rgp.world != (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -729,25 +729,26 @@ void __cdecl R_LoadWorld(uint param_1,char *param_2,int *param_3,bool param_4)
                        ASSERT_TYPE_ASSERT,"(rgp.world == nullptr)","%s");
   }
   rgp.gameSortedStaticModels = 0;
-  iVar1 = R_PopRemoteScreenUpdate();
+  remoteScreenUpdateNesting = R_PopRemoteScreenUpdate();
   R_SyncRenderThread();
   Sys_WaitWorkerCmds();
-  XVar3 = DB_FindXAssetHeader(ASSET_TYPE_GFXWORLD,param_2,0);
-  if (XVar3.physicsLibrary != (PhysicsLibrary *)0x0) {
+  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_GFXWORLD,name,0);
+  if (XVar2.physicsLibrary != (PhysicsLibrary *)0x0) {
     if (rgp.world != (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0x141,
                          ASSERT_TYPE_ASSERT,"(rgp.world == 0)","%s");
     }
     rgp.gameWorldSorted = 0;
-    rgp.world = XVar3.gfxWorld;
-    if ((XVar3.physicsAsset)->havokData != (char *)0x0) {
-      iVar2 = DB_XAssetExists(ASSET_TYPE_STREAM_TREE_OVERRIDE,(XVar3.physicsAsset)->havokData);
-      if (iVar2 != 0) {
-        XVar4 = DB_FindXAssetHeader(ASSET_TYPE_STREAM_TREE_OVERRIDE,(XVar3.physicsAsset)->havokData,
-                                    0);
-        if (XVar4.physicsLibrary != (PhysicsLibrary *)0x0) {
-          Stream_TraverseFixOverrideImages(&(XVar3.gfxWorld)->streamTree,XVar4.streamTreeOverride);
+    rgp.world = XVar2.gfxWorld;
+    if ((XVar2.physicsAsset)->havokData != (char *)0x0) {
+      iVar1 = DB_XAssetExists(ASSET_TYPE_STREAM_TREE_OVERRIDE,(XVar2.physicsAsset)->havokData);
+      if (iVar1 != 0) {
+        treeOverride = DB_FindXAssetHeader(ASSET_TYPE_STREAM_TREE_OVERRIDE,
+                                           (XVar2.physicsAsset)->havokData,0);
+        if (treeOverride.physicsLibrary != (PhysicsLibrary *)0x0) {
+          Stream_TraverseFixOverrideImages
+                    (&(XVar2.gfxWorld)->streamTree,treeOverride.streamTreeOverride);
         }
       }
     }
@@ -769,20 +770,20 @@ void __cdecl R_LoadWorld(uint param_1,char *param_2,int *param_3,bool param_4)
     }
   }
   if (rgp.world == (GfxWorld *)0x0) {
-    R_PushRemoteScreenUpdate(iVar1);
+    R_PushRemoteScreenUpdate(remoteScreenUpdateNesting);
     Com_PrintError(0x10,"R_LoadWorld: Failed to load world \'%s\'\n");
   }
   else {
-    XVar3 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"worldsmodelsinstances",0);
-    if (XVar3.physicsLibrary != (PhysicsLibrary *)0x0) {
-      iVar2 = DB_GetRawFileLen(XVar3.rawfile);
-      s_world.smodels.instances = Mem_Virtual_Alloc((longlong)iVar2,"smodels.instances",TRACK_MISC);
-      DB_GetRawBuffer(XVar3.rawfile,(char *)s_world.smodels.instances,iVar2);
+    XVar2 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"worldsmodelsinstances",0);
+    if (XVar2.physicsLibrary != (PhysicsLibrary *)0x0) {
+      iVar1 = DB_GetRawFileLen(XVar2.rawfile);
+      s_world.smodels.instances = Mem_Virtual_Alloc((longlong)iVar1,"smodels.instances",TRACK_MISC);
+      DB_GetRawBuffer(XVar2.rawfile,(char *)s_world.smodels.instances,iVar1);
     }
-    XVar3 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"himipradiusinvsqbsp",0);
-    if (XVar3.physicsLibrary != (PhysicsLibrary *)0x0) {
-      iVar2 = DB_GetRawFileLen(XVar3.rawfile);
-      if ((longlong)(iVar2 + -1) !=
+    XVar2 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"himipradiusinvsqbsp",0);
+    if (XVar2.physicsLibrary != (PhysicsLibrary *)0x0) {
+      iVar1 = DB_GetRawFileLen(XVar2.rawfile);
+      if ((longlong)(iVar1 + -1) !=
           ((ulonglong)s_world.surfaces.count +
           (ulonglong)s_world.surfaces.himipRadiusInvSqCompactedCount) * 4) {
                     /* WARNING: Subroutine does not return */
@@ -791,10 +792,10 @@ void __cdecl R_LoadWorld(uint param_1,char *param_2,int *param_3,bool param_4)
                            "( len - 1 ) == ( s_world.surfaces.count * sizeof( uint ) + s_world.surfaces.himipRadiusInvSqCompactedCount * sizeof( float ) )"
                            ,"%s == %s\n\t%i, %i");
       }
-      puVar5 = Mem_Virtual_Alloc((longlong)iVar2,"himipradiusinvsqbsp",TRACK_MISC);
-      DB_GetRawBuffer(XVar3.rawfile,(char *)puVar5,iVar2);
-      s_world.surfaces.himipRadiusInvSqCompacted = (float *)(puVar5 + s_world.surfaces.count);
-      s_world.surfaces.himipRadiusInvSqIndirection = puVar5;
+      buf = Mem_Virtual_Alloc((longlong)iVar1,"himipradiusinvsqbsp",TRACK_MISC);
+      DB_GetRawBuffer(XVar2.rawfile,(char *)buf,iVar1);
+      s_world.surfaces.himipRadiusInvSqCompacted = (float *)(buf + s_world.surfaces.count);
+      s_world.surfaces.himipRadiusInvSqIndirection = buf;
     }
     g_worldDpvs = &(rgp.world)->dpvs;
     g_worldDraw = &(rgp.world)->draw;
@@ -813,8 +814,8 @@ void __cdecl R_LoadWorld(uint param_1,char *param_2,int *param_3,bool param_4)
          *(undefined8 *)((longlong)&(rgp.world)->outdoorLookupMatrix + 0x30);
     g_drawConsts.outdoorLookupMatrix._56_8_ =
          *(undefined8 *)((longlong)&(rgp.world)->outdoorLookupMatrix + 0x38);
-    if (param_3 != (int *)0x0) {
-      *param_3 = (rgp.world)->checksum;
+    if (checksum != (int *)0x0) {
+      *checksum = (rgp.world)->checksum;
     }
     R_LightTweak_Init();
     R_FlushSun();
@@ -827,7 +828,7 @@ void __cdecl R_LoadWorld(uint param_1,char *param_2,int *param_3,bool param_4)
     R_GenerateShadowMapCasterCells();
     R_UGB_DirtySurfData();
     DB_FixupWorldTransientZonesExternal();
-    R_PushRemoteScreenUpdate(iVar1);
+    R_PushRemoteScreenUpdate(remoteScreenUpdateNesting);
     R_CreateSparseVoxelTree(rgp.world);
     R_ReflectionProbeRelighting_WorldStartup();
     R_InitWorldSHLighting(rgp.world);
@@ -840,14 +841,14 @@ void __cdecl R_LoadWorld(uint param_1,char *param_2,int *param_3,bool param_4)
     R_SpotShadow_FlushActiveCache();
     R_DecalVolumes_InitWorldBuffers(rgp.world);
     R_ST_Clutter_InitWorld();
-    R_ST_LoadTerrain(param_2);
+    R_ST_LoadTerrain(name);
     R_MultiLightGridFXLighting_InitWorld();
     R_Glass_InitWorld();
     R_ReactiveMotion_InitWorld();
     R_CompressedSunShadow_InitWorld(rgp.world);
     R_ThermalResetSSRFade();
-    Particle_LoadMagmaHeightfield(rgp.world,param_4);
-    R_VOL_InitWorld(param_4);
+    Particle_LoadMagmaHeightfield(rgp.world,isFrontendScene);
+    R_VOL_InitWorld(isFrontendScene);
     R_ResetCollectionVisibilityCache();
   }
   return;
@@ -882,20 +883,20 @@ void __cdecl R_LoadWorld(uint param_1,char *param_2,int *param_3,bool param_4)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ShutdownWorld(int param_1,int param_2)
+void __cdecl R_ShutdownWorld(int isRestart,int syncData)
 
 {
-  GfxStaticModelInstance *pGVar1;
-  uint *puVar2;
-  bool bVar3;
+  GfxStaticModelInstance *ptr;
+  uint *ptr_00;
+  bool bVar1;
   
   if (rgp.world == (GfxWorld *)0x0) {
     Com_Printf(0x10,"R_ShutdownWorld() failed since no GfxWorld is active...\n");
     return;
   }
-  if (param_2 != 0) {
-    bVar3 = Sys_IsDatabaseReady();
-    if (!bVar3) {
+  if (syncData != 0) {
+    bVar1 = Sys_IsDatabaseReady();
+    if (!bVar1) {
       Com_Printf(0x10,"Syncing in R_ShutdownWorld() for asset loads to complete...\n");
     }
     Stream_PushSyncDisable();
@@ -918,14 +919,14 @@ void __cdecl R_ShutdownWorld(int param_1,int param_2)
   R_StaticModelData_ShutdownWorld(rgp.world);
   R_ShutdownWorldSHLighting(rgp.world);
   R_DecalVolumes_ShutdownFrameData();
-  pGVar1 = ((rgp.world)->smodels).instances;
-  if (pGVar1 != (GfxStaticModelInstance *)0x0) {
-    Mem_Virtual_Free(pGVar1);
+  ptr = ((rgp.world)->smodels).instances;
+  if (ptr != (GfxStaticModelInstance *)0x0) {
+    Mem_Virtual_Free(ptr);
     ((rgp.world)->smodels).instances = (GfxStaticModelInstance *)0x0;
   }
-  puVar2 = ((rgp.world)->surfaces).himipRadiusInvSqIndirection;
-  if (puVar2 != (uint *)0x0) {
-    Mem_Virtual_Free(puVar2);
+  ptr_00 = ((rgp.world)->surfaces).himipRadiusInvSqIndirection;
+  if (ptr_00 != (uint *)0x0) {
+    Mem_Virtual_Free(ptr_00);
     ((rgp.world)->surfaces).himipRadiusInvSqIndirection = (uint *)0x0;
     ((rgp.world)->surfaces).himipRadiusInvSqCompacted = (float *)0x0;
   }
@@ -950,34 +951,34 @@ void __cdecl R_ShutdownWorld(int param_1,int param_2)
 
 // 142209820  R_FreeWorldVertexBuffers  (gfx_d3d/r_bsp.cpp:973)
 
-void __cdecl R_FreeWorldVertexBuffers(GfxWorldDrawVerts *param_1)
+void __cdecl R_FreeWorldVertexBuffers(GfxWorldDrawVerts *drawVerts)
 
 {
-  if (param_1 == (GfxWorldDrawVerts *)0x0) {
+  if (drawVerts == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0x3ce,
                        ASSERT_TYPE_ASSERT,"(drawVerts)","%s");
   }
-  if (param_1->posDataSize != 0) {
-    R_ShutdownGfxWrappedBuffer(&param_1->posBuffer);
-    R_AssignNullBuffer((ID3D12Resource **)&param_1->posBuffer);
+  if (drawVerts->posDataSize != 0) {
+    R_ShutdownGfxWrappedBuffer(&drawVerts->posBuffer);
+    R_AssignNullBuffer((ID3D12Resource **)&drawVerts->posBuffer);
   }
-  if (param_1->auxDataSize != 0) {
-    R_ShutdownGfxWrappedBuffer(&param_1->auxBuffer);
-    R_AssignNullBuffer((ID3D12Resource **)&param_1->auxBuffer);
+  if (drawVerts->auxDataSize != 0) {
+    R_ShutdownGfxWrappedBuffer(&drawVerts->auxBuffer);
+    R_AssignNullBuffer((ID3D12Resource **)&drawVerts->auxBuffer);
   }
-  if (param_1->indexCount != 0) {
-    if (1 < *(uint *)&(param_1->indexBufferView).field_0x8) {
-      R_ReleaseShaderBufferView(&param_1->indexBufferView);
+  if (drawVerts->indexCount != 0) {
+    if (1 < *(uint *)&(drawVerts->indexBufferView).field_0x8) {
+      R_ReleaseShaderBufferView(&drawVerts->indexBufferView);
     }
-    if (param_1->indexBuffer != (ID3D12Resource *)0x0) {
-      R_FreeStaticIndexBuffer(param_1->indexBuffer);
+    if (drawVerts->indexBuffer != (ID3D12Resource *)0x0) {
+      R_FreeStaticIndexBuffer(drawVerts->indexBuffer);
     }
-    R_AssignNullBuffer(&param_1->indexBuffer);
+    R_AssignNullBuffer(&drawVerts->indexBuffer);
   }
-  param_1->posDataSize = 0;
-  param_1->auxDataSize = 0;
-  param_1->indexCount = 0;
+  drawVerts->posDataSize = 0;
+  drawVerts->auxDataSize = 0;
+  drawVerts->indexCount = 0;
   return;
 }
 
@@ -1000,32 +1001,32 @@ void __cdecl R_FreeWorldVertexBuffers(GfxWorldDrawVerts *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReleaseWorld(GfxWorld *param_1)
+void __cdecl R_ReleaseWorld(GfxWorld *world)
 
 {
   int iVar1;
   
-  R_ReleaseSparseVoxelTree(param_1);
-  R_ReleaseDisplacementParms(param_1);
-  if ((param_1->frustumLights).totalIndicesCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->frustumLights).indexBuffer);
-    R_ShutdownGfxWrappedBuffer(&(param_1->frustumLights).vertexBuffer);
+  R_ReleaseSparseVoxelTree(world);
+  R_ReleaseDisplacementParms(world);
+  if ((world->frustumLights).totalIndicesCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->frustumLights).indexBuffer);
+    R_ShutdownGfxWrappedBuffer(&(world->frustumLights).vertexBuffer);
   }
-  R_DynamicLightsets_ShutdownWorldBuffers(param_1);
-  R_ReflectionProbe_ShutdownWorldBuffers(param_1);
-  R_StaticModelData_ShutdownWorldBuffers(param_1);
-  R_DecalVolumes_ShutdownWorldBuffers(param_1);
-  iVar1 = *(int *)&(param_1->draw).compressedSunShadowBuffer.rwView.field_0x10;
-  if ((((iVar1 != 3) && (iVar1 != 0)) && ((param_1->draw).compressedSunShadowBuffer._padding_ != 0))
-     && (1 < (uint)(param_1->draw).compressedSunShadowBuffer._padding_)) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->draw).compressedSunShadowBuffer);
+  R_DynamicLightsets_ShutdownWorldBuffers(world);
+  R_ReflectionProbe_ShutdownWorldBuffers(world);
+  R_StaticModelData_ShutdownWorldBuffers(world);
+  R_DecalVolumes_ShutdownWorldBuffers(world);
+  iVar1 = *(int *)&(world->draw).compressedSunShadowBuffer.rwView.field_0x10;
+  if ((((iVar1 != 3) && (iVar1 != 0)) && ((world->draw).compressedSunShadowBuffer._padding_ != 0))
+     && (1 < (uint)(world->draw).compressedSunShadowBuffer._padding_)) {
+    R_ShutdownGfxWrappedBuffer(&(world->draw).compressedSunShadowBuffer);
   }
-  R_CompressedSunShadow_ShutdownStreaming(param_1);
-  if (((param_1->surfaces).surfDataBuffer.data != (void *)0x0) &&
-     (1 < (uint)(param_1->surfaces).surfDataBuffer._padding_)) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->surfaces).surfDataBuffer);
+  R_CompressedSunShadow_ShutdownStreaming(world);
+  if (((world->surfaces).surfDataBuffer.data != (void *)0x0) &&
+     (1 < (uint)(world->surfaces).surfDataBuffer._padding_)) {
+    R_ShutdownGfxWrappedBuffer(&(world->surfaces).surfDataBuffer);
   }
-  R_MayhemSelfVis_ShutdownWorld(param_1);
+  R_MayhemSelfVis_ShutdownWorld(world);
   return;
 }
 
@@ -1041,7 +1042,7 @@ void __cdecl R_ReleaseWorld(GfxWorld *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-uint __cdecl R_GetDebugReflectionProbeLocs(vec3_t *param_1,uint param_2)
+uint __cdecl R_GetDebugReflectionProbeLocs(vec3_t *locArray,uint maxCount)
 
 {
   GfxReflectionProbe *pGVar1;
@@ -1057,16 +1058,16 @@ uint __cdecl R_GetDebugReflectionProbeLocs(vec3_t *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.cpp",0x46a,
                        ASSERT_TYPE_ASSERT,"(g_worldDraw)","%s");
   }
-  if ((g_worldDraw->reflectionProbeData).reflectionProbeCount < param_2) {
-    param_2 = (g_worldDraw->reflectionProbeData).reflectionProbeCount;
+  if ((g_worldDraw->reflectionProbeData).reflectionProbeCount < maxCount) {
+    maxCount = (g_worldDraw->reflectionProbeData).reflectionProbeCount;
   }
   uVar3 = 0;
-  if (3 < param_2) {
-    uVar3 = (param_2 - 4 >> 2) + 1;
+  if (3 < maxCount) {
+    uVar3 = (maxCount - 4 >> 2) + 1;
     uVar6 = (ulonglong)uVar3;
     uVar3 = uVar3 * 4;
     lVar4 = 0;
-    puVar5 = (undefined4 *)((longlong)param_1 + 0x14);
+    puVar5 = (undefined4 *)((longlong)locArray + 0x14);
     do {
       pGVar1 = (pGVar2->reflectionProbeData).reflectionProbes;
       puVar5[-5] = *(undefined4 *)((longlong)&pGVar1->origin + lVar4);
@@ -1089,10 +1090,10 @@ uint __cdecl R_GetDebugReflectionProbeLocs(vec3_t *param_1,uint param_2)
       puVar5 = puVar5 + 0xc;
     } while (uVar6 != 0);
   }
-  if (uVar3 < param_2) {
-    uVar6 = (ulonglong)(param_2 - uVar3);
+  if (uVar3 < maxCount) {
+    uVar6 = (ulonglong)(maxCount - uVar3);
     lVar4 = (ulonglong)uVar3 * 0x30;
-    puVar5 = (undefined4 *)((longlong)param_1 + (ulonglong)uVar3 * 0xc + 8);
+    puVar5 = (undefined4 *)((longlong)locArray + (ulonglong)uVar3 * 0xc + 8);
     do {
       pGVar1 = (pGVar2->reflectionProbeData).reflectionProbes;
       puVar5[-2] = *(undefined4 *)((longlong)&pGVar1->origin + lVar4);
@@ -1103,6 +1104,6 @@ uint __cdecl R_GetDebugReflectionProbeLocs(vec3_t *param_1,uint param_2)
       puVar5 = puVar5 + 3;
     } while (uVar6 != 0);
   }
-  return param_2;
+  return maxCount;
 }
 

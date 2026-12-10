@@ -2,10 +2,10 @@
 
 // 1437A3D80  rsa_free  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/rsa/rsa_free.c:23)
 
-void __cdecl rsa_free(Rsa_key *param_1)
+void __cdecl rsa_free(Rsa_key *key)
 
 {
-  ltc_cleanup_multi(&param_1->q);
+  ltc_cleanup_multi(&key->q);
   return;
 }
 

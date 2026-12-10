@@ -71,42 +71,42 @@ bool __thiscall hkSocket::canRead(hkSocket *this)
 
 // 142BD0A70  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hksocket.cpp:88)
 
-int __thiscall hkSocket::ReaderAdapter::read(ReaderAdapter *this,void *param_1,int param_2)
+int __thiscall hkSocket::ReaderAdapter::read(ReaderAdapter *this,void *buf,int nbytes)
 
 {
   int iVar1;
   int iVar2;
   
   iVar2 = 0;
-  if (0 < param_2) {
+  if (0 < nbytes) {
     do {
       iVar1 = (**(code **)(this->m_socket->_padding_ + 0x28))
-                        (this->m_socket,(longlong)iVar2 + (longlong)param_1,param_2 - iVar2);
+                        (this->m_socket,(longlong)iVar2 + (longlong)buf,nbytes - iVar2);
       iVar2 = iVar2 + iVar1;
       if (iVar1 == 0) {
         return iVar2;
       }
-    } while (iVar2 < param_2);
+    } while (iVar2 < nbytes);
   }
-  return param_2;
+  return nbytes;
 }
 
 
 // 142BD09D0  createDatagramSocket  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hksocket.h:92)
 
-hkResult __thiscall hkSocket::createDatagramSocket(hkSocket *this,int param_1,int param_2)
+hkResult __thiscall hkSocket::createDatagramSocket(hkSocket *this,int port,int listenAddress)
 
 {
   undefined4 in_register_00000014;
   
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,port) = 0x80040200;
+  return (hkResult)port;
 }
 
 
 // 142BD0B00  sendTo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hksocket.h:95)
 
-int __thiscall hkSocket::sendTo(hkSocket *this,void *param_1,int param_2,hkInetAddr *param_3)
+int __thiscall hkSocket::sendTo(hkSocket *this,void *buf,int nbytes,hkInetAddr *toAddress)
 
 {
   return 0;
@@ -115,7 +115,7 @@ int __thiscall hkSocket::sendTo(hkSocket *this,void *param_1,int param_2,hkInetA
 
 // 142BD0AF0  receiveFrom  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hksocket.h:99)
 
-int __thiscall hkSocket::receiveFrom(hkSocket *this,void *param_1,int param_2,hkInetAddr *param_3)
+int __thiscall hkSocket::receiveFrom(hkSocket *this,void *buf,int nbytes,hkInetAddr *fromAddress)
 
 {
   return 0;
@@ -136,24 +136,24 @@ hkBool __thiscall hkSocket::ReaderAdapter::isOk(ReaderAdapter *this)
 
 // 142BD0B10  write  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hksocket.cpp:109)
 
-int __thiscall hkSocket::WriterAdapter::write(WriterAdapter *this,void *param_1,int param_2)
+int __thiscall hkSocket::WriterAdapter::write(WriterAdapter *this,void *buf,int nbytes)
 
 {
   int iVar1;
   int iVar2;
   
   iVar2 = 0;
-  if (0 < param_2) {
+  if (0 < nbytes) {
     do {
       iVar1 = (**(code **)(this->m_socket->_padding_ + 0x30))
-                        (this->m_socket,(longlong)iVar2 + (longlong)param_1,param_2 - iVar2);
+                        (this->m_socket,(longlong)iVar2 + (longlong)buf,nbytes - iVar2);
       iVar2 = iVar2 + iVar1;
       if (iVar1 == 0) {
         return iVar2;
       }
-    } while (iVar2 < param_2);
+    } while (iVar2 < nbytes);
   }
-  return param_2;
+  return nbytes;
 }
 
 
@@ -172,11 +172,11 @@ hkBool __thiscall hkSocket::WriterAdapter::isOk(WriterAdapter *this)
 // 142BD09E0  getAddress  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hksocket.cpp:131)
 // global s_platformGetAddressString 1486f0a78 HighGlobal _func___cdecl_void_hkStringBuf_ptr * (8)
 
-void __thiscall hkSocket::getAddress(hkSocket *this,hkStringBuf *param_1,int *param_2)
+void __thiscall hkSocket::getAddress(hkSocket *this,hkStringBuf *hostOut,int *portOut)
 
 {
-  (*s_platformGetAddressString)(param_1);
-  *param_2 = -1;
+  (*s_platformGetAddressString)(hostOut);
+  *portOut = -1;
   return;
 }
 

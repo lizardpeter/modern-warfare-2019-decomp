@@ -4,7 +4,7 @@
 // global r_glob 152ad51a8 HighGlobal int (4)
 // global r_glob 152ad51a3 HighGlobal bool (1)
 
-void __cdecl R_DisableRemoteScreenUpdate(bool param_1)
+void __cdecl R_DisableRemoteScreenUpdate(bool isDisabled)
 
 {
   bool bVar1;
@@ -20,13 +20,13 @@ void __cdecl R_DisableRemoteScreenUpdate(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_remote_screen_update.cpp",
                        0x17,ASSERT_TYPE_ASSERT,"(r_glob.remoteScreenUpdateNesting == 0)","%s");
   }
-  if ((param_1) && (r_glob.isRemoteUpdateDisabled != false)) {
+  if ((isDisabled) && (r_glob.isRemoteUpdateDisabled != false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_remote_screen_update.cpp",
                        0x18,ASSERT_TYPE_ASSERT,"( !isDisabled || !r_glob.isRemoteUpdateDisabled )",
                        "Nesting calls to disable RemoteScreenUpdates are not allowed");
   }
-  r_glob.isRemoteUpdateDisabled = param_1;
+  r_glob.isRemoteUpdateDisabled = isDisabled;
   return;
 }
 
@@ -179,7 +179,7 @@ void __cdecl R_EndRemoteScreenUpdate(void)
 // global r_glob 152ad51a8 HighGlobal int (4)
 // global com_isQuitting 14cdc1844 HighGlobal bool (1)
 
-void __cdecl R_PushRemoteScreenUpdate(int param_1)
+void __cdecl R_PushRemoteScreenUpdate(int remoteScreenUpdateNesting)
 
 {
   bool bVar1;
@@ -190,14 +190,14 @@ void __cdecl R_PushRemoteScreenUpdate(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_remote_screen_update.cpp",
                        0xb0,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 < 0) {
+  if (remoteScreenUpdateNesting < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_remote_screen_update.cpp",
                        0xb1,ASSERT_TYPE_ASSERT,"( ( remoteScreenUpdateNesting >= 0 ) )",
                        "( remoteScreenUpdateNesting ) = %i");
   }
   do {
-    if (param_1 == 0) {
+    if (remoteScreenUpdateNesting == 0) {
       return;
     }
     bVar1 = Sys_IsMainThread();
@@ -241,7 +241,7 @@ void __cdecl R_PushRemoteScreenUpdate(int param_1)
         }
       }
     }
-    param_1 = param_1 + -1;
+    remoteScreenUpdateNesting = remoteScreenUpdateNesting + -1;
   } while( true );
 }
 

@@ -26,7 +26,7 @@ bdCommsReportMessagesViewedResponse::bdCommsReportMessagesViewedResponse
 
 bool __thiscall
 bdCommsReportMessagesViewedResponse::serialize
-          (bdCommsReportMessagesViewedResponse *this,bdStructBufferSerializer *param_1)
+          (bdCommsReportMessagesViewedResponse *this,bdStructBufferSerializer *serializer)
 
 {
   return false;
@@ -37,7 +37,7 @@ bdCommsReportMessagesViewedResponse::serialize
 
 bool __thiscall
 bdCommsReportMessagesViewedResponse::deserialize
-          (bdCommsReportMessagesViewedResponse *this,bdStructBufferDeserializer *param_1)
+          (bdCommsReportMessagesViewedResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   return true;

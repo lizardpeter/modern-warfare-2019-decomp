@@ -6,10 +6,11 @@
 
 IWHavokError * __thiscall
 IWHavokError::IWHavokError
-          (IWHavokError *this,_func___cdecl_void_char_ptr_void_ptr *param_1,void *param_2)
+          (IWHavokError *this,_func___cdecl_void_char_ptr_void_ptr *errorReportFunction,
+          void *errorReportObject)
 
 {
-  hkDefaultError::hkDefaultError((hkDefaultError *)this,param_1,param_2);
+  hkDefaultError::hkDefaultError((hkDefaultError *)this,errorReportFunction,errorReportObject);
   *(undefined ***)this = &_vftable_;
   return this;
 }
@@ -20,8 +21,7 @@ IWHavokError::IWHavokError
 /* WARNING: Enum "Message": Some values do not have unique names */
 
 int __thiscall
-IWHavokError::message
-          (IWHavokError *this,Message param_1,int param_2,char *param_3,char *param_4,int param_5)
+IWHavokError::message(IWHavokError *this,Message msg,int id,char *description,char *file,int line)
 
 {
   bool bVar1;
@@ -30,13 +30,13 @@ IWHavokError::message
   
   pcVar2 = (char *)(**(code **)(*(longlong *)this + 0x28))(this,local_res18);
   if (*pcVar2 != '\0') {
-    if (param_1 == MESSAGE_ALL) {
+    if (msg == MESSAGE_ALL) {
       Physics_GetErrorString();
       pcVar2 = "Havok Internal Report %x: %s (%s)\n";
     }
     else {
-      if (param_1 != MESSAGE_WARNING) {
-        if (param_1 == MESSAGE_ASSERT) {
+      if (msg != MESSAGE_WARNING) {
+        if (msg == MESSAGE_ASSERT) {
           bVar1 = Physics_IsDebugCodeReadingServer();
           Physics_GetErrorString();
           if (bVar1) {
@@ -48,7 +48,7 @@ IWHavokError::message
                              ,0x45,ASSERT_TYPE_ASSERT,"","Havok Internal Assert %x: %s (%s): %s: %i"
                             );
         }
-        if (param_1 != MESSAGE_ERROR) {
+        if (msg != MESSAGE_ERROR) {
           return 0;
         }
         Physics_GetErrorString();

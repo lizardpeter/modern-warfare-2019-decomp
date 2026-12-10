@@ -6,14 +6,14 @@
 
 bdLoginTaskCreateUnoAccount * __thiscall
 bdLoginTaskCreateUnoAccount::bdLoginTaskCreateUnoAccount
-          (bdLoginTaskCreateUnoAccount *this,bdLoginConfig *param_1,bdLoginResult *param_2)
+          (bdLoginTaskCreateUnoAccount *this,bdLoginConfig *loginConfig,bdLoginResult *loginResult)
 
 {
   this->_padding_ = (longlong)&bdLoginTask::_vftable_;
   bdStopwatch::bdStopwatch((bdStopwatch *)&this->_padding_);
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)loginConfig;
   this->_padding_ = (longlong)&_vftable_;
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)loginResult;
   this->m_httpInterface = (bdHTTP *)0x0;
   this->m_httpStatus = BD_UNINITIALIZED;
   this->m_httpUnoRequest = (char *)0x0;
@@ -138,7 +138,7 @@ void __thiscall bdLoginTaskCreateUnoAccount::processUnoReply(bdLoginTaskCreateUn
 
 void __thiscall
 bdLoginTaskCreateUnoAccount::createAccount
-          (bdLoginTaskCreateUnoAccount *this,bdLoginResumeConfig *param_1)
+          (bdLoginTaskCreateUnoAccount *this,bdLoginResumeConfig *resumeConfig)
 
 {
   longlong lVar1;
@@ -172,7 +172,7 @@ bdLoginTaskCreateUnoAccount::createAccount
   uStack_40 = 0x1437150be;
   local_21f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_2248;
-  pcVar8 = param_1->m_fields;
+  pcVar8 = resumeConfig->m_fields;
   if ((pcVar8 != (char *)0x0) &&
      (((pcVar7 = strstr(pcVar8,"accountType"), pcVar7 == (char *)0x0 ||
        (pcVar7 = strstr(pcVar8,"unoID"), pcVar7 == (char *)0x0)) ||
@@ -192,22 +192,22 @@ bdLoginTaskCreateUnoAccount::createAccount
     updateUnoStatus(this,pcVar8,local_21f8);
     return;
   }
-  this->m_outputObject = (bdSingleIdentityJSONDeserializable *)param_1;
+  this->m_outputObject = (bdSingleIdentityJSONDeserializable *)resumeConfig;
   memset(local_1ac8,0,0x1a80);
   bdJSONSerializer::bdJSONSerializer(&local_21e8,local_1ac8,0x1a80);
   bVar4 = bdJSONSerializer::writeBeginObject(&local_21e8);
   if (((bVar4) &&
       (bVar4 = bdUnoAccountInfo::serializeSecuredFieldsToJSON
-                         (&param_1->m_accountInfo,&local_21e8,true), bVar4)) &&
+                         (&resumeConfig->m_accountInfo,&local_21e8,true), bVar4)) &&
      (bVar4 = bdUnoAccountInfo::serializeUnsecuredFieldsToJSON
-                        (&param_1->m_accountInfo,&local_21e8,true), bVar4)) {
+                        (&resumeConfig->m_accountInfo,&local_21e8,true), bVar4)) {
     bVar4 = true;
   }
   else {
     bVar4 = false;
   }
   uVar14 = 0;
-  if (param_1->m_numSubscriptions != 0) {
+  if (resumeConfig->m_numSubscriptions != 0) {
     if ((bVar4 == false) ||
        (bVar4 = bdJSONSerializer::writeBeginObject(&local_21e8,"subscriptions"), !bVar4)) {
       bVar4 = false;
@@ -215,18 +215,18 @@ bdLoginTaskCreateUnoAccount::createAccount
     else {
       bVar4 = true;
     }
-    if (param_1->m_numSubscriptions != 0) {
+    if (resumeConfig->m_numSubscriptions != 0) {
       do {
         if ((bVar4) &&
            (bVar4 = bdUnoSubscription::serializeToJSON
-                              (param_1->m_subscriptions + uVar14,&local_21e8,true), bVar4)) {
+                              (resumeConfig->m_subscriptions + uVar14,&local_21e8,true), bVar4)) {
           bVar4 = true;
         }
         else {
           bVar4 = false;
         }
         uVar14 = uVar14 + 1;
-      } while (uVar14 < param_1->m_numSubscriptions);
+      } while (uVar14 < resumeConfig->m_numSubscriptions);
     }
     if ((bVar4) && (bVar4 = bdJSONSerializer::writeEndObject(&local_21e8), bVar4)) {
       bVar4 = true;
@@ -235,22 +235,22 @@ bdLoginTaskCreateUnoAccount::createAccount
       bVar4 = false;
     }
   }
-  if (param_1->m_termsOfService != (bdUnoTermsOfService *)0x0) {
+  if (resumeConfig->m_termsOfService != (bdUnoTermsOfService *)0x0) {
     if ((((bVar4 == false) ||
          (bVar4 = bdJSONSerializer::writeBeginObject(&local_21e8,"termsOfService"), !bVar4)) ||
-        (bVar4 = bdUnoTermsOfService::serializeToJSON(param_1->m_termsOfService,&local_21e8), !bVar4
-        )) || (bVar4 = bdJSONSerializer::writeEndObject(&local_21e8), !bVar4)) {
+        (bVar4 = bdUnoTermsOfService::serializeToJSON(resumeConfig->m_termsOfService,&local_21e8),
+        !bVar4)) || (bVar4 = bdJSONSerializer::writeEndObject(&local_21e8), !bVar4)) {
       bVar4 = false;
     }
     else {
       bVar4 = true;
     }
   }
-  if ((param_1->m_accountInfo).m_accountType == BD_UNO_ACCOUNT_FULL) {
+  if ((resumeConfig->m_accountInfo).m_accountType == BD_UNO_ACCOUNT_FULL) {
     if (bVar4 != false) {
       bVar4 = bdJSONSerializer::writeBoolean
                         (&local_21e8,"subscriptionOptIn",
-                         (param_1->m_accountInfo).m_subscriptionOptIn);
+                         (resumeConfig->m_accountInfo).m_subscriptionOptIn);
       goto LAB_143715374;
     }
   }
@@ -298,15 +298,15 @@ LAB_143715374:
       }
       bdSnprintf(local_1cc8,0x200,local_1ec8);
       bdSnprintf(local_20c8,0x200,"%s/users/?client=%s");
-      if (param_1 != (bdLoginResumeConfig *)0xffffffffffffe9d8) {
+      if (resumeConfig != (bdLoginResumeConfig *)0xffffffffffffe9d8) {
         uVar11 = bdStrlen(local_20c8);
         bdSnprintf(local_20c8 + uVar11,0x200 - uVar11,"&locale=%s");
       }
-      if (param_1->m_fields != (char *)0x0) {
+      if (resumeConfig->m_fields != (char *)0x0) {
         uVar11 = bdStrlen(local_20c8);
         bdSnprintf(local_20c8 + uVar11,0x200 - uVar11,"&fields=%s");
       }
-      if (param_1->m_source != (char *)0x0) {
+      if (resumeConfig->m_source != (char *)0x0) {
         uVar11 = bdStrlen(local_20c8);
         bdSnprintf(local_20c8 + uVar11,0x200 - uVar11,"&source=%s");
       }
@@ -420,7 +420,7 @@ LAB_1437159ca:
 
 void __thiscall
 bdLoginTaskCreateUnoAccount::processUnoJSON
-          (bdLoginTaskCreateUnoAccount *this,bdJSONDeserializer *param_1)
+          (bdLoginTaskCreateUnoAccount *this,bdJSONDeserializer *responseJSON)
 
 {
   bool bVar1;
@@ -435,10 +435,10 @@ bdLoginTaskCreateUnoAccount::processUnoJSON
   local_10 = 0x14371658c;
   local_1678 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_16d8;
-  bVar1 = bdJSONDeserializer::hasKey(param_1,"tokens");
+  bVar1 = bdJSONDeserializer::hasKey(responseJSON,"tokens");
   if (bVar1) {
     bdJSONDeserializer::bdJSONDeserializer(&local_1698);
-    bVar1 = bdJSONDeserializer::getObject(param_1,"tokens",&local_1698);
+    bVar1 = bdJSONDeserializer::getObject(responseJSON,"tokens",&local_1698);
     bVar2 = bdJSONDeserializer::hasKey(&local_1698,"IDToken");
     if (bVar2) {
       if (bVar1) {
@@ -516,10 +516,10 @@ bdLoginTaskCreateUnoAccount::processUnoJSON
 
 void __thiscall
 bdLoginTaskCreateUnoAccount::processUnoErrorJSON
-          (bdLoginTaskCreateUnoAccount *this,bdJSONDeserializer *param_1)
+          (bdLoginTaskCreateUnoAccount *this,bdJSONDeserializer *responseJSON)
 
 {
-  char *_Dst;
+  char *format;
   longlong lVar1;
   bool bVar2;
   bool bVar3;
@@ -527,7 +527,7 @@ bdLoginTaskCreateUnoAccount::processUnoErrorJSON
   bdLobbyErrorCode bVar5;
   ulonglong uVar6;
   size_t _Size;
-  uint uVar8;
+  uint index;
   undefined1 auStackY_598 [32];
   CreateUnoAccountStatusCode local_558 [2];
   bdJSONDeserializer local_550;
@@ -543,9 +543,9 @@ bdLoginTaskCreateUnoAccount::processUnoErrorJSON
   local_4f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_598;
   bdJSONDeserializer::bdJSONDeserializer(&local_510);
-  bVar2 = bdJSONDeserializer::hasKey(param_1,"error");
+  bVar2 = bdJSONDeserializer::hasKey(responseJSON,"error");
   if (bVar2) {
-    bVar2 = bdJSONDeserializer::getObject(param_1,"error",&local_510);
+    bVar2 = bdJSONDeserializer::getObject(responseJSON,"error",&local_510);
     if (bVar2) {
       bdJSONDeserializer::bdJSONDeserializer(&local_530);
       bVar2 = bdJSONDeserializer::hasKey(&local_510,"context");
@@ -554,13 +554,13 @@ bdLoginTaskCreateUnoAccount::processUnoErrorJSON
         if (bVar2) {
           bdJSONDeserializer::bdJSONDeserializer(&local_550);
           bVar2 = false;
-          _Dst = this->m_unoStatusMessage;
-          memset(_Dst,0,0x400);
-          uVar8 = 0;
+          format = this->m_unoStatusMessage;
+          memset(format,0,0x400);
+          index = 0;
           do {
-            if (local_530.m_count <= uVar8) goto LAB_143716126;
+            if (local_530.m_count <= index) goto LAB_143716126;
             memset(local_448,0,0x400);
-            bVar3 = bdJSONDeserializer::getObject(&local_530,uVar8,&local_550);
+            bVar3 = bdJSONDeserializer::getObject(&local_530,index,&local_550);
             local_558[0] = UNINITIALIZED;
             bVar4 = bdJSONDeserializer::hasKey(&local_550,"code");
             if (bVar4) {
@@ -624,18 +624,19 @@ LAB_143716092:
                 uVar7 = uVar6;
               } while ("Could not retrieve context message, field, or code from Uno response."
                        [lVar1] != '\0');
-              if (_Dst != (char *)0x0) {
+              if (format != (char *)0x0) {
                 _Size = 0x3ff;
                 if (uVar6 < 0x3ff) {
                   _Size = uVar6;
                 }
-                memcpy(_Dst,"Could not retrieve context message, field, or code from Uno response.",
-                       _Size);
-                _Dst[_Size] = '\0';
+                memcpy(format,
+                       "Could not retrieve context message, field, or code from Uno response.",_Size
+                      );
+                format[_Size] = '\0';
               }
               bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoaccount.cpp"
-                           ,"bdLoginTaskCreateUnoAccount::processUnoErrorJSON",0x120,_Dst);
+                           ,"bdLoginTaskCreateUnoAccount::processUnoErrorJSON",0x120,format);
 LAB_143716126:
               bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoaccount.cpp"
@@ -653,7 +654,7 @@ LAB_143716126:
               else {
                 local_558[0] = FAILED;
               }
-              updateUnoStatus(this,_Dst,local_558);
+              updateUnoStatus(this,format,local_558);
               bdJSONDeserializer::~bdJSONDeserializer(&local_550);
               goto LAB_1437162ab;
             }
@@ -667,8 +668,8 @@ LAB_143716004:
             bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoaccount.cpp"
                          ,"bdLoginTaskCreateUnoAccount::processUnoErrorJSON",0x115,local_448);
-            bdSnprintf(_Dst,0x400,"%sInvalid Field: %s - Message: %s;");
-            uVar8 = uVar8 + 1;
+            bdSnprintf(format,0x400,"%sInvalid Field: %s - Message: %s;");
+            index = index + 1;
           } while( true );
         }
       }
@@ -785,16 +786,16 @@ void __thiscall bdLoginTaskCreateUnoAccount::reset(bdLoginTaskCreateUnoAccount *
 
 void __thiscall
 bdLoginTaskCreateUnoAccount::updateUnoStatus
-          (bdLoginTaskCreateUnoAccount *this,char *param_1,CreateUnoAccountStatusCode *param_2)
+          (bdLoginTaskCreateUnoAccount *this,char *messageInfo,CreateUnoAccountStatusCode *code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoaccount.cpp"
                  ,"bdLoginTaskCreateUnoAccount::updateUnoStatus",0x153,
                  "Must provide valid message to update uno task status!");
-  this->m_unoStatusCode = *param_2;
-  bdStrlcpy(this->m_unoStatusMessage,param_1,0x400);
-  if (*param_2 - FAILED < 3) {
+  this->m_unoStatusCode = *code;
+  bdStrlcpy(this->m_unoStatusMessage,messageInfo,0x400);
+  if (*code - FAILED < 3) {
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoaccount.cpp"
@@ -809,70 +810,70 @@ bdLoginTaskCreateUnoAccount::updateUnoStatus
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLobbyErrorCode __cdecl bdLoginUtils::convertUnoErrorCode(uint param_1)
+bdLobbyErrorCode __cdecl bdLoginUtils::convertUnoErrorCode(uint errorCode)
 
 {
-  if (param_1 < 0x346ad) {
-    if (param_1 == 0x346ac) {
+  if (errorCode < 0x346ad) {
+    if (errorCode == 0x346ac) {
       return BD_UNO_INVALID_DATE_OF_BIRTH;
     }
-    if (param_1 < 0x34009) {
-      if (param_1 == 0x34008) {
+    if (errorCode < 0x34009) {
+      if (errorCode == 0x34008) {
         return BD_UNO_INVALID_DATA;
       }
-      if (param_1 == 0) {
+      if (errorCode == 0) {
         return BD_NO_ERROR;
       }
-      if (param_1 == 1) {
+      if (errorCode == 1) {
         return BD_LOGIN_UNKOWN_ERROR;
       }
-      if (param_1 == 0x21340) {
+      if (errorCode == 0x21340) {
         return BD_UNO_MARKETPLACE_ERROR;
       }
-      if (param_1 == 200000) {
+      if (errorCode == 200000) {
         return BD_UNO_ERROR;
       }
     }
     else {
-      if (param_1 == 0x343f0) {
+      if (errorCode == 0x343f0) {
         return BD_UNO_FIELD_INVALID;
       }
-      if (param_1 == 0x34454) {
+      if (errorCode == 0x34454) {
         return BD_UNO_MISSING_FIELD;
       }
-      if (param_1 == 0x345e4) {
+      if (errorCode == 0x345e4) {
         return BD_UNO_INVALID_USERNAME;
       }
-      if (param_1 == 0x34648) {
+      if (errorCode == 0x34648) {
         return BD_UNO_INVALID_PASSWORD;
       }
     }
   }
-  else if (param_1 < 0x38e8d) {
-    if (param_1 == 0x38e8c) {
+  else if (errorCode < 0x38e8d) {
+    if (errorCode == 0x38e8c) {
       return BD_UNO_TOS_CONTENT_NOT_FOUND;
     }
-    if (param_1 == 220000) {
+    if (errorCode == 220000) {
       return BD_UNO_UNAUTHORIZED_ACCESS;
     }
-    if (param_1 == 0x36330) {
+    if (errorCode == 0x36330) {
       return BD_UNO_INVALID_TOKEN;
     }
-    if (param_1 == 0x36394) {
+    if (errorCode == 0x36394) {
       return BD_UMBRELLA_EXPIRED_TOKEN;
     }
-    if (param_1 == 0x38e28) {
+    if (errorCode == 0x38e28) {
       return BD_UNO_TOS_VERSION_NOT_FOUND;
     }
   }
   else {
-    if (param_1 == 0x3ad68) {
+    if (errorCode == 0x3ad68) {
       return BD_UNO_TOS_ALREADY_ACCEPTED;
     }
-    if (param_1 == 0x3b920) {
+    if (errorCode == 0x3b920) {
       return BD_UNO_EMAIL_ALREADY_EXISTS;
     }
-    if (param_1 == 0x3d860) {
+    if (errorCode == 0x3d860) {
       return BD_UNO_NO_RENAME_TOKENS;
     }
   }
@@ -921,7 +922,7 @@ void __thiscall bdLoginTaskCreateUnoAccount::releaseTaskBuff(bdLoginTaskCreateUn
 // 143715C60  createTaskBuff  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdlogintask/bdlogintaskcreateunoaccount.cpp:372)
 
 bool __thiscall
-bdLoginTaskCreateUnoAccount::createTaskBuff(bdLoginTaskCreateUnoAccount *this,uint param_1)
+bdLoginTaskCreateUnoAccount::createTaskBuff(bdLoginTaskCreateUnoAccount *this,uint size)
 
 {
   char *pcVar1;
@@ -930,8 +931,8 @@ bdLoginTaskCreateUnoAccount::createTaskBuff(bdLoginTaskCreateUnoAccount *this,ui
     bdMemory::deallocate(this->m_httpUnoRequest);
     this->m_httpUnoRequest = (char *)0x0;
   }
-  this->m_httpUnoRequestLength = param_1 + 1;
-  pcVar1 = bdMemory::allocate((ulonglong)(param_1 + 1));
+  this->m_httpUnoRequestLength = size + 1;
+  pcVar1 = bdMemory::allocate((ulonglong)(size + 1));
   this->m_httpUnoRequest = pcVar1;
   return pcVar1 != (char *)0x0;
 }
@@ -1039,17 +1040,17 @@ char * __thiscall bdLoginTaskCreateUnoAccount::getUnoIDToken(bdLoginTaskCreateUn
 // 143717480  validateFields  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdlogintask/bdlogintaskcreateunoaccount.cpp:451)
 
 bool __thiscall
-bdLoginTaskCreateUnoAccount::validateFields(bdLoginTaskCreateUnoAccount *this,char *param_1)
+bdLoginTaskCreateUnoAccount::validateFields(bdLoginTaskCreateUnoAccount *this,char *fields)
 
 {
   char *pcVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (fields == (char *)0x0) {
     return true;
   }
-  pcVar1 = strstr(param_1,"accountType");
-  if (((pcVar1 != (char *)0x0) && (pcVar1 = strstr(param_1,"unoID"), pcVar1 != (char *)0x0)) &&
-     (pcVar1 = strstr(param_1,"userName"), pcVar1 != (char *)0x0)) {
+  pcVar1 = strstr(fields,"accountType");
+  if (((pcVar1 != (char *)0x0) && (pcVar1 = strstr(fields,"unoID"), pcVar1 != (char *)0x0)) &&
+     (pcVar1 = strstr(fields,"userName"), pcVar1 != (char *)0x0)) {
     return true;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",

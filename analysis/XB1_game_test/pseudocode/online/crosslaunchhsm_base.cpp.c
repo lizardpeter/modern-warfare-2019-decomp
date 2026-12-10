@@ -8,7 +8,7 @@
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 char * __thiscall
-CrosslaunchHSM_base::ConvertEventToString(CrosslaunchHSM_base *this,eHSMEvents param_1)
+CrosslaunchHSM_base::ConvertEventToString(CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
   char *local_c8 [4];
@@ -32,7 +32,7 @@ CrosslaunchHSM_base::ConvertEventToString(CrosslaunchHSM_base *this,eHSMEvents p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)local_c8;
-  if (param_1 == HSM_NO_EVENT) {
+  if (event == HSM_NO_EVENT) {
     return "HSM_NO_EVENT";
   }
   local_c8[0] = "CROSSLAUNCH_GENERIC_COM_ERROR";
@@ -56,7 +56,7 @@ CrosslaunchHSM_base::ConvertEventToString(CrosslaunchHSM_base *this,eHSMEvents p
   local_38 = "HSM_EVENT_TIMER0";
   local_30 = "HSM_EVENT_TIMER1";
   local_28 = "HSM_EVENT_TIMER2";
-  return local_c8[(int)param_1];
+  return local_c8[(int)event];
 }
 
 
@@ -68,7 +68,7 @@ CrosslaunchHSM_base::ConvertEventToString(CrosslaunchHSM_base *this,eHSMEvents p
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 char * __thiscall
-CrosslaunchHSM_base::ConvertStateToString(CrosslaunchHSM_base *this,eHSMStates param_1)
+CrosslaunchHSM_base::ConvertStateToString(CrosslaunchHSM_base *this,eHSMStates state)
 
 {
   char *local_88 [4];
@@ -84,10 +84,10 @@ CrosslaunchHSM_base::ConvertStateToString(CrosslaunchHSM_base *this,eHSMStates p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)local_88;
-  if (param_1 == __HSM_EVENT_NOT_HANDLED__) {
+  if (state == __HSM_EVENT_NOT_HANDLED__) {
     return "__HSM_EVENT_NOT_HANDLED__";
   }
-  if (param_1 == __HSM_NO_STATE__) {
+  if (state == __HSM_NO_STATE__) {
     return "__HSM_NO_STATE__";
   }
   local_88[0] = "CrosslaunchHSM";
@@ -103,7 +103,7 @@ CrosslaunchHSM_base::ConvertStateToString(CrosslaunchHSM_base *this,eHSMStates p
   local_38 = "st_processing_crosslaunch";
   local_30 = "st_activate_controller";
   local_28 = "st_moving_to_target_menu";
-  return local_88[(int)param_1];
+  return local_88[(int)state];
 }
 
 
@@ -168,12 +168,12 @@ eHSMStates __thiscall CrosslaunchHSM_base::HSM_GetCurrentState(CrosslaunchHSM_ba
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 eHSMStates __thiscall
-CrosslaunchHSM_base::HSM_GetParentState(CrosslaunchHSM_base *this,eHSMStates param_1)
+CrosslaunchHSM_base::HSM_GetParentState(CrosslaunchHSM_base *this,eHSMStates state)
 
 {
   eHSMStates eVar1;
   
-  eVar1 = HSM_CallStateFunction(this,param_1,HSM_EVENT_ON_RETURN_PARENT);
+  eVar1 = HSM_CallStateFunction(this,state,HSM_EVENT_ON_RETURN_PARENT);
   return eVar1;
 }
 
@@ -183,7 +183,7 @@ CrosslaunchHSM_base::HSM_GetParentState(CrosslaunchHSM_base *this,eHSMStates par
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-bool __thiscall CrosslaunchHSM_base::HSM_IsInState(CrosslaunchHSM_base *this,eHSMStates param_1)
+bool __thiscall CrosslaunchHSM_base::HSM_IsInState(CrosslaunchHSM_base *this,eHSMStates state)
 
 {
   eHSMStates *peVar1;
@@ -193,7 +193,7 @@ bool __thiscall CrosslaunchHSM_base::HSM_IsInState(CrosslaunchHSM_base *this,eHS
     lVar2 = 0;
     peVar1 = this->m_HSMStateStack;
     do {
-      if (*peVar1 == param_1) {
+      if (*peVar1 == state) {
         return true;
       }
       lVar2 = lVar2 + 1;
@@ -327,8 +327,8 @@ void __thiscall CrosslaunchHSM_base::HSM_Shutdown(CrosslaunchHSM_base *this)
 
 {
   int iVar1;
-  eHSMStates eVar2;
-  char *pcVar3;
+  eHSMStates state;
+  char *pcVar2;
   undefined1 auStack_148 [32];
   char *local_128;
   char local_118 [256];
@@ -338,16 +338,16 @@ void __thiscall CrosslaunchHSM_base::HSM_Shutdown(CrosslaunchHSM_base *this)
   if (this->m_HSMCurrentState != __HSM_NO_STATE__) {
     iVar1 = this->m_HSMStateStackSize;
     while (0 < iVar1) {
-      eVar2 = this->m_HSMStateStack[(longlong)iVar1 + -1];
-      if (eVar2 < __HSM_NUM_TOTAL_STATES__) {
+      state = this->m_HSMStateStack[(longlong)iVar1 + -1];
+      if (state < __HSM_NUM_TOTAL_STATES__) {
         if (this->m_HSMVerboseDebug == true) {
-          pcVar3 = ConvertEventToString(this,HSM_EVENT_ON_EXIT);
-          ConvertStateToString(this,eVar2);
-          local_128 = pcVar3;
+          pcVar2 = ConvertEventToString(this,HSM_EVENT_ON_EXIT);
+          ConvertStateToString(this,state);
+          local_128 = pcVar2;
           sprintf(local_118,"%s called for state %s with event %s\n");
           (**(code **)(this->_padding_ + 0x68))(this,local_118);
         }
-        (*(code *)m_HSMStateFunctionList[(int)eVar2])(this,0xb);
+        (*(code *)m_HSMStateFunctionList[(int)state])(this,0xb);
       }
       iVar1 = this->m_HSMStateStackSize;
     }
@@ -403,7 +403,7 @@ void __thiscall CrosslaunchHSM_base::HSM_OnExitState(CrosslaunchHSM_base *this)
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall CrosslaunchHSM_base::HSM_OnEnterState(CrosslaunchHSM_base *this,eHSMStates param_1)
+void __thiscall CrosslaunchHSM_base::HSM_OnEnterState(CrosslaunchHSM_base *this,eHSMStates newState)
 
 {
   eHSMStates eVar1;
@@ -417,12 +417,12 @@ void __thiscall CrosslaunchHSM_base::HSM_OnEnterState(CrosslaunchHSM_base *this,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\crosslaunchhsm_base.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(m_HSMStateStackSize <= __HSM_MAX_STATE_DEPTH__)","%s");
   }
-  this->m_HSMStateStack[this->m_HSMStateStackSize] = param_1;
+  this->m_HSMStateStack[this->m_HSMStateStackSize] = newState;
   eVar1 = this->m_HSMStateStack[this->m_HSMStateStackSize];
   this->m_HSMStateStackSize = this->m_HSMStateStackSize + 1;
   this->m_HSMCurrentState = eVar1;
   if (this->m_HSMVerboseDebug == true) {
-    ConvertStateToString(this,param_1);
+    ConvertStateToString(this,newState);
     sprintf(local_118,"%s called for state %s new stack size %d\n");
     (**(code **)(this->_padding_ + 0x68))(this,local_118);
   }
@@ -439,7 +439,7 @@ void __thiscall CrosslaunchHSM_base::HSM_OnEnterState(CrosslaunchHSM_base *this,
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_CallStateFunction
-          (CrosslaunchHSM_base *this,eHSMStates param_1,eHSMEvents param_2)
+          (CrosslaunchHSM_base *this,eHSMStates state,eHSMEvents event)
 
 {
   eHSMStates eVar1;
@@ -450,16 +450,16 @@ CrosslaunchHSM_base::HSM_CallStateFunction
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
-  if (param_1 < __HSM_NUM_TOTAL_STATES__) {
-    if (((this->m_HSMVerboseDebug == true) && (param_2 != HSM_EVENT_ON_UPDATE)) &&
-       (param_2 != HSM_EVENT_ON_RETURN_PARENT)) {
-      pcVar2 = ConvertEventToString(this,param_2);
-      ConvertStateToString(this,param_1);
+  if (state < __HSM_NUM_TOTAL_STATES__) {
+    if (((this->m_HSMVerboseDebug == true) && (event != HSM_EVENT_ON_UPDATE)) &&
+       (event != HSM_EVENT_ON_RETURN_PARENT)) {
+      pcVar2 = ConvertEventToString(this,event);
+      ConvertStateToString(this,state);
       local_138 = pcVar2;
       sprintf(local_128,"%s called for state %s with event %s\n");
       (**(code **)(this->_padding_ + 0x68))(this,local_128);
     }
-    eVar1 = (*(code *)m_HSMStateFunctionList[(int)param_1])(this,param_2);
+    eVar1 = (*(code *)m_HSMStateFunctionList[(int)state])(this,event);
   }
   else {
     eVar1 = __HSM_NO_STATE__;
@@ -475,7 +475,7 @@ CrosslaunchHSM_base::HSM_CallStateFunction
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall CrosslaunchHSM_base::HSM_TriggerEvent(CrosslaunchHSM_base *this,eHSMEvents param_1)
+void __thiscall CrosslaunchHSM_base::HSM_TriggerEvent(CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
   uint uVar1;
@@ -483,11 +483,11 @@ void __thiscall CrosslaunchHSM_base::HSM_TriggerEvent(CrosslaunchHSM_base *this,
   char local_128 [256];
   ulonglong local_28;
   
-  if (param_1 < __HSM_NUM_TOTAL_EVENTS__) {
+  if (event < __HSM_NUM_TOTAL_EVENTS__) {
     local_28 = __security_cookie ^ (ulonglong)auStackY_158;
     if (this->m_HSMVerboseDebug == true) {
       ConvertStateToString(this,this->m_HSMCurrentState);
-      ConvertEventToString(this,param_1);
+      ConvertEventToString(this,event);
       sprintf(local_128,"%s with event %s called while in state %s\n");
       (**(code **)(this->_padding_ + 0x68))(this,local_128);
     }
@@ -507,7 +507,7 @@ void __thiscall CrosslaunchHSM_base::HSM_TriggerEvent(CrosslaunchHSM_base *this,
                          0x113,ASSERT_TYPE_ASSERT,
                          "(m_HSMEvents[ nextUnusedEventIndex ] == HSM_NO_EVENT)","%s");
     }
-    this->m_HSMEvents[uVar1] = param_1;
+    this->m_HSMEvents[uVar1] = event;
     this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + 1;
   }
   return;
@@ -521,43 +521,43 @@ void __thiscall CrosslaunchHSM_base::HSM_TriggerEvent(CrosslaunchHSM_base *this,
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall CrosslaunchHSM_base::HSM_OnEvent(CrosslaunchHSM_base *this,eHSMEvents param_1)
+void __thiscall CrosslaunchHSM_base::HSM_OnEvent(CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  eHSMStates eVar1;
-  int iVar2;
-  char *pcVar3;
-  longlong lVar4;
-  eHSMStates *peVar5;
+  eHSMStates state;
+  int iVar1;
+  char *pcVar2;
+  longlong lVar3;
+  eHSMStates *peVar4;
   undefined1 auStack_168 [32];
   char *local_148;
   char local_138 [256];
   ulonglong local_38;
   
-  if (param_1 < __HSM_NUM_TOTAL_EVENTS__) {
+  if (event < __HSM_NUM_TOTAL_EVENTS__) {
     local_38 = __security_cookie ^ (ulonglong)auStack_168;
-    lVar4 = (longlong)(this->m_HSMStateStackSize + -1);
-    peVar5 = this->m_HSMStateStack + lVar4;
+    lVar3 = (longlong)(this->m_HSMStateStackSize + -1);
+    peVar4 = this->m_HSMStateStack + lVar3;
     do {
-      if (lVar4 < 0) {
+      if (lVar3 < 0) {
         return;
       }
-      eVar1 = *peVar5;
-      lVar4 = lVar4 + -1;
-      peVar5 = peVar5 + -1;
-      if (st_moving_to_target_menu < eVar1) {
+      state = *peVar4;
+      lVar3 = lVar3 + -1;
+      peVar4 = peVar4 + -1;
+      if (st_moving_to_target_menu < state) {
         return;
       }
-      if (((this->m_HSMVerboseDebug == true) && (param_1 != HSM_EVENT_ON_UPDATE)) &&
-         (param_1 != HSM_EVENT_ON_RETURN_PARENT)) {
-        pcVar3 = ConvertEventToString(this,param_1);
-        ConvertStateToString(this,eVar1);
-        local_148 = pcVar3;
+      if (((this->m_HSMVerboseDebug == true) && (event != HSM_EVENT_ON_UPDATE)) &&
+         (event != HSM_EVENT_ON_RETURN_PARENT)) {
+        pcVar2 = ConvertEventToString(this,event);
+        ConvertStateToString(this,state);
+        local_148 = pcVar2;
         sprintf(local_138,"%s called for state %s with event %s\n");
         (**(code **)(this->_padding_ + 0x68))(this,local_138);
       }
-      iVar2 = (*(code *)m_HSMStateFunctionList[(int)eVar1])(this,param_1);
-    } while (iVar2 == -2);
+      iVar1 = (*(code *)m_HSMStateFunctionList[(int)state])(this,event);
+    } while (iVar1 == -2);
   }
   return;
 }
@@ -568,46 +568,46 @@ void __thiscall CrosslaunchHSM_base::HSM_OnEvent(CrosslaunchHSM_base *this,eHSME
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall CrosslaunchHSM_base::HSM_Update(CrosslaunchHSM_base *this,int param_1)
+void __thiscall CrosslaunchHSM_base::HSM_Update(CrosslaunchHSM_base *this,int dt)
 
 {
   int iVar1;
-  eHSMEvents eVar2;
-  int iVar3;
-  int *piVar4;
+  eHSMEvents event;
+  int iVar2;
+  int *piVar3;
   
   if (this->m_HSMCurrentState != __HSM_NO_STATE__) {
-    piVar4 = this->m_HSMTimers;
-    iVar3 = 0;
+    piVar3 = this->m_HSMTimers;
+    iVar2 = 0;
     do {
-      iVar1 = *piVar4;
+      iVar1 = *piVar3;
       if (0 < iVar1) {
-        if (iVar1 < param_1) {
-          *piVar4 = 0;
+        if (iVar1 < dt) {
+          *piVar3 = 0;
         }
         else {
-          *piVar4 = iVar1 - param_1;
-          if (iVar1 - param_1 != 0) goto LAB_140b75912;
+          *piVar3 = iVar1 - dt;
+          if (iVar1 - dt != 0) goto LAB_140b75912;
         }
-        HSM_TriggerEvent(this,iVar3 + HSM_EVENT_TIMER0);
+        HSM_TriggerEvent(this,iVar2 + HSM_EVENT_TIMER0);
       }
 LAB_140b75912:
-      iVar3 = iVar3 + 1;
-      piVar4 = piVar4 + 1;
-    } while (iVar3 < 3);
-    iVar3 = this->m_HSMPendingEventCount;
-    while (0 < iVar3) {
-      eVar2 = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
+      iVar2 = iVar2 + 1;
+      piVar3 = piVar3 + 1;
+    } while (iVar2 < 3);
+    iVar2 = this->m_HSMPendingEventCount;
+    while (0 < iVar2) {
+      event = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
       this->m_HSMEvents[this->m_HSMPendingEventHeadIndex] = HSM_NO_EVENT;
       this->m_HSMPendingEventHeadIndex = this->m_HSMPendingEventHeadIndex + 1;
-      iVar3 = this->m_HSMPendingEventHeadIndex;
+      iVar2 = this->m_HSMPendingEventHeadIndex;
       this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + -1;
-      if (0xf < iVar3) {
-        iVar3 = 0;
+      if (0xf < iVar2) {
+        iVar2 = 0;
       }
-      this->m_HSMPendingEventHeadIndex = iVar3;
-      HSM_OnEvent(this,eVar2);
-      iVar3 = this->m_HSMPendingEventCount;
+      this->m_HSMPendingEventHeadIndex = iVar2;
+      HSM_OnEvent(this,event);
+      iVar2 = this->m_HSMPendingEventCount;
     }
   }
   HSM_OnEvent(this,HSM_EVENT_ON_UPDATE);
@@ -623,38 +623,38 @@ LAB_140b75912:
 void __thiscall CrosslaunchHSM_base::HSM_ProcessEvents(CrosslaunchHSM_base *this)
 
 {
-  eHSMEvents eVar1;
-  int iVar2;
-  eHSMStates eVar3;
-  eHSMStates *peVar4;
-  longlong lVar5;
+  eHSMEvents event;
+  int iVar1;
+  eHSMStates eVar2;
+  eHSMStates *peVar3;
+  longlong lVar4;
   
-  iVar2 = this->m_HSMPendingEventCount;
+  iVar1 = this->m_HSMPendingEventCount;
   do {
-    if (iVar2 < 1) {
+    if (iVar1 < 1) {
       return;
     }
-    eVar1 = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
+    event = this->m_HSMEvents[this->m_HSMPendingEventHeadIndex];
     this->m_HSMEvents[this->m_HSMPendingEventHeadIndex] = HSM_NO_EVENT;
     this->m_HSMPendingEventHeadIndex = this->m_HSMPendingEventHeadIndex + 1;
-    iVar2 = this->m_HSMPendingEventHeadIndex;
+    iVar1 = this->m_HSMPendingEventHeadIndex;
     this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + -1;
-    if (0xf < iVar2) {
-      iVar2 = 0;
+    if (0xf < iVar1) {
+      iVar1 = 0;
     }
-    this->m_HSMPendingEventHeadIndex = iVar2;
-    if (eVar1 < __HSM_NUM_TOTAL_EVENTS__) {
-      lVar5 = (longlong)(this->m_HSMStateStackSize + -1);
-      peVar4 = this->m_HSMStateStack + lVar5;
+    this->m_HSMPendingEventHeadIndex = iVar1;
+    if (event < __HSM_NUM_TOTAL_EVENTS__) {
+      lVar4 = (longlong)(this->m_HSMStateStackSize + -1);
+      peVar3 = this->m_HSMStateStack + lVar4;
       do {
-        if (lVar5 < 0) break;
-        eVar3 = *peVar4;
-        peVar4 = peVar4 + -1;
-        lVar5 = lVar5 + -1;
-        eVar3 = HSM_CallStateFunction(this,eVar3,eVar1);
-      } while (eVar3 == __HSM_EVENT_NOT_HANDLED__);
+        if (lVar4 < 0) break;
+        eVar2 = *peVar3;
+        peVar3 = peVar3 + -1;
+        lVar4 = lVar4 + -1;
+        eVar2 = HSM_CallStateFunction(this,eVar2,event);
+      } while (eVar2 == __HSM_EVENT_NOT_HANDLED__);
     }
-    iVar2 = this->m_HSMPendingEventCount;
+    iVar1 = this->m_HSMPendingEventCount;
   } while( true );
 }
 
@@ -666,35 +666,35 @@ void __thiscall CrosslaunchHSM_base::HSM_ProcessEvents(CrosslaunchHSM_base *this
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall CrosslaunchHSM_base::HSM_UpdateTimers(CrosslaunchHSM_base *this,int param_1)
+void __thiscall CrosslaunchHSM_base::HSM_UpdateTimers(CrosslaunchHSM_base *this,int dt)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   longlong lVar4;
-  eHSMEvents eVar5;
-  longlong lVar6;
+  eHSMEvents event;
+  longlong lVar5;
   undefined1 auStackY_168 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  eVar5 = HSM_EVENT_TIMER0;
-  lVar6 = 0x7c;
+  event = HSM_EVENT_TIMER0;
+  lVar5 = 0x7c;
   lVar4 = 3;
   do {
-    iVar1 = *(int *)((longlong)this->m_HSMStateStack + lVar6 + -0x10);
+    iVar1 = *(int *)((longlong)this->m_HSMStateStack + lVar5 + -0x10);
     if (0 < iVar1) {
       iVar2 = 0;
-      if (param_1 <= iVar1) {
-        iVar2 = iVar1 - param_1;
+      if (dt <= iVar1) {
+        iVar2 = iVar1 - dt;
       }
-      *(int *)((longlong)this->m_HSMStateStack + lVar6 + -0x10) = iVar2;
-      if ((iVar2 == 0) && (eVar5 < __HSM_NUM_TOTAL_EVENTS__)) {
+      *(int *)((longlong)this->m_HSMStateStack + lVar5 + -0x10) = iVar2;
+      if ((iVar2 == 0) && (event < __HSM_NUM_TOTAL_EVENTS__)) {
         if (this->m_HSMVerboseDebug == true) {
           ConvertStateToString(this,this->m_HSMCurrentState);
-          ConvertEventToString(this,eVar5);
+          ConvertEventToString(this,event);
           sprintf(local_138,"%s with event %s called while in state %s\n");
           (**(code **)(this->_padding_ + 0x68))(this,local_138);
         }
@@ -714,12 +714,12 @@ void __thiscall CrosslaunchHSM_base::HSM_UpdateTimers(CrosslaunchHSM_base *this,
                              ,0x113,ASSERT_TYPE_ASSERT,
                              "(m_HSMEvents[ nextUnusedEventIndex ] == HSM_NO_EVENT)","%s");
         }
-        this->m_HSMEvents[uVar3] = eVar5;
+        this->m_HSMEvents[uVar3] = event;
         this->m_HSMPendingEventCount = this->m_HSMPendingEventCount + 1;
       }
     }
-    eVar5 = eVar5 + CROSSLAUNCH_REQUEST_RECEIVED;
-    lVar6 = lVar6 + 4;
+    event = event + CROSSLAUNCH_REQUEST_RECEIVED;
+    lVar5 = lVar5 + 4;
     lVar4 = lVar4 + -1;
     if (lVar4 == 0) {
       return;
@@ -736,7 +736,7 @@ void __thiscall CrosslaunchHSM_base::HSM_UpdateTimers(CrosslaunchHSM_base *this,
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 void __thiscall
-CrosslaunchHSM_base::HSM_StartTimer(CrosslaunchHSM_base *this,eHSMEvents param_1,int param_2)
+CrosslaunchHSM_base::HSM_StartTimer(CrosslaunchHSM_base *this,eHSMEvents timerId,int expirationTime)
 
 {
   undefined1 auStack_158 [32];
@@ -746,14 +746,14 @@ CrosslaunchHSM_base::HSM_StartTimer(CrosslaunchHSM_base *this,eHSMEvents param_1
   
   local_28 = __security_cookie ^ (ulonglong)auStack_158;
   if (this->m_HSMVerboseDebug == true) {
-    ConvertEventToString(this,param_1);
-    local_138 = param_2;
+    ConvertEventToString(this,timerId);
+    local_138 = expirationTime;
     sprintf(local_128,"%s called for timer %s expirationTime %d\n");
     (**(code **)(this->_padding_ + 0x68))(this,local_128);
-    this->m_HSMEvents[(longlong)(int)param_1 + 1] = param_2;
+    this->m_HSMEvents[(longlong)(int)timerId + 1] = expirationTime;
   }
   else {
-    this->m_HSMEvents[(longlong)(int)param_1 + 1] = param_2;
+    this->m_HSMEvents[(longlong)(int)timerId + 1] = expirationTime;
   }
   return;
 }
@@ -766,7 +766,7 @@ CrosslaunchHSM_base::HSM_StartTimer(CrosslaunchHSM_base *this,eHSMEvents param_1
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall CrosslaunchHSM_base::HSM_StopTimer(CrosslaunchHSM_base *this,eHSMEvents param_1)
+void __thiscall CrosslaunchHSM_base::HSM_StopTimer(CrosslaunchHSM_base *this,eHSMEvents timerId)
 
 {
   undefined1 auStack_148 [32];
@@ -776,14 +776,14 @@ void __thiscall CrosslaunchHSM_base::HSM_StopTimer(CrosslaunchHSM_base *this,eHS
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   if (this->m_HSMVerboseDebug == true) {
-    ConvertEventToString(this,param_1);
-    local_128 = this->m_HSMEvents[(longlong)(int)param_1 + 1];
+    ConvertEventToString(this,timerId);
+    local_128 = this->m_HSMEvents[(longlong)(int)timerId + 1];
     sprintf(local_118,"%s called for timer %s time left on timer %d\n");
     (**(code **)(this->_padding_ + 0x68))(this,local_118);
-    this->m_HSMEvents[(longlong)(int)param_1 + 1] = CROSSLAUNCH_GENERIC_COM_ERROR;
+    this->m_HSMEvents[(longlong)(int)timerId + 1] = CROSSLAUNCH_GENERIC_COM_ERROR;
   }
   else {
-    this->m_HSMEvents[(longlong)(int)param_1 + 1] = CROSSLAUNCH_GENERIC_COM_ERROR;
+    this->m_HSMEvents[(longlong)(int)timerId + 1] = CROSSLAUNCH_GENERIC_COM_ERROR;
   }
   return;
 }
@@ -798,7 +798,7 @@ void __thiscall CrosslaunchHSM_base::HSM_StopTimer(CrosslaunchHSM_base *this,eHS
 
 int __thiscall
 CrosslaunchHSM_base::HSM_GetPathToState
-          (CrosslaunchHSM_base *this,eHSMStates param_1,eHSMStates *param_2)
+          (CrosslaunchHSM_base *this,eHSMStates newHSMState,eHSMStates *statePathOut)
 
 {
   eHSMStates eVar1;
@@ -820,15 +820,15 @@ CrosslaunchHSM_base::HSM_GetPathToState
                          0x186,ASSERT_TYPE_ASSERT,"(currentPathDepth < __HSM_MAX_STATE_DEPTH__)",
                          "%s");
     }
-    aeStack_68[lVar4] = param_1;
+    aeStack_68[lVar4] = newHSMState;
     iVar2 = iVar3 + 1;
     lVar4 = lVar4 + 1;
     eVar1 = __HSM_NO_STATE__;
-    if (param_1 < __HSM_NUM_TOTAL_STATES__) {
-      eVar1 = (*(code *)m_HSMStateFunctionList[(int)param_1])(this,0x11);
+    if (newHSMState < __HSM_NUM_TOTAL_STATES__) {
+      eVar1 = (*(code *)m_HSMStateFunctionList[(int)newHSMState])(this,0x11);
     }
-    param_1 = eVar1;
-  } while (param_1 != __HSM_NO_STATE__);
+    newHSMState = eVar1;
+  } while (newHSMState != __HSM_NO_STATE__);
   if (iVar2 < 1) {
     eVar1 = __HSM_NO_STATE__;
     iVar3 = iVar2;
@@ -836,7 +836,7 @@ CrosslaunchHSM_base::HSM_GetPathToState
   else {
     eVar1 = aeStack_68[iVar3];
   }
-  *param_2 = eVar1;
+  *statePathOut = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -844,7 +844,7 @@ CrosslaunchHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_68[iVar3];
   }
-  param_2[1] = eVar1;
+  statePathOut[1] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -852,7 +852,7 @@ CrosslaunchHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_68[iVar3];
   }
-  param_2[2] = eVar1;
+  statePathOut[2] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -860,7 +860,7 @@ CrosslaunchHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_68[iVar3];
   }
-  param_2[3] = eVar1;
+  statePathOut[3] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -868,7 +868,7 @@ CrosslaunchHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_68[iVar3];
   }
-  param_2[4] = eVar1;
+  statePathOut[4] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -876,7 +876,7 @@ CrosslaunchHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_68[iVar3];
   }
-  param_2[5] = eVar1;
+  statePathOut[5] = eVar1;
   if (iVar3 < 1) {
     eVar1 = __HSM_NO_STATE__;
   }
@@ -884,12 +884,12 @@ CrosslaunchHSM_base::HSM_GetPathToState
     iVar3 = iVar3 + -1;
     eVar1 = aeStack_68[iVar3];
   }
-  param_2[6] = eVar1;
+  statePathOut[6] = eVar1;
   if (iVar3 < 1) {
-    param_2[7] = __HSM_NO_STATE__;
+    statePathOut[7] = __HSM_NO_STATE__;
   }
   else {
-    param_2[7] = aeStack_68[(longlong)iVar3 + -1];
+    statePathOut[7] = aeStack_68[(longlong)iVar3 + -1];
   }
   return iVar2;
 }
@@ -902,7 +902,7 @@ CrosslaunchHSM_base::HSM_GetPathToState
 
 int __thiscall
 CrosslaunchHSM_base::HSM_FindDivergentNodeIndexInPaths
-          (CrosslaunchHSM_base *this,eHSMStates *param_1,eHSMStates *param_2)
+          (CrosslaunchHSM_base *this,eHSMStates *pathA,eHSMStates *pathB)
 
 {
   ulonglong uVar1;
@@ -910,15 +910,15 @@ CrosslaunchHSM_base::HSM_FindDivergentNodeIndexInPaths
   ulonglong uVar3;
   
   uVar1 = 0;
-  lVar2 = (longlong)param_1 - (longlong)param_2;
+  lVar2 = (longlong)pathA - (longlong)pathB;
   uVar3 = uVar1;
   do {
-    if (*(eHSMStates *)(lVar2 + (longlong)param_2) != *param_2) {
+    if (*(eHSMStates *)(lVar2 + (longlong)pathB) != *pathB) {
       return (int)uVar3;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
     uVar1 = uVar1 + 1;
-    param_2 = param_2 + 1;
+    pathB = pathB + 1;
   } while ((longlong)uVar1 < 8);
   return 8;
 }
@@ -931,7 +931,7 @@ CrosslaunchHSM_base::HSM_FindDivergentNodeIndexInPaths
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
-void __thiscall CrosslaunchHSM_base::HSM_OnTransition(CrosslaunchHSM_base *this,eHSMStates param_1)
+void __thiscall CrosslaunchHSM_base::HSM_OnTransition(CrosslaunchHSM_base *this,eHSMStates state)
 
 {
   eHSMStates eVar1;
@@ -951,13 +951,13 @@ void __thiscall CrosslaunchHSM_base::HSM_OnTransition(CrosslaunchHSM_base *this,
   
   local_28 = __security_cookie ^ (ulonglong)auStack_178;
   if (this->m_HSMVerboseDebug == true) {
-    pcVar3 = ConvertStateToString(this,param_1);
+    pcVar3 = ConvertStateToString(this,state);
     ConvertStateToString(this,this->m_HSMCurrentState);
     local_158 = pcVar3;
     sprintf(local_128,"%s called, going from %s to %s\n");
     (**(code **)(this->_padding_ + 0x68))(this,local_128);
   }
-  uVar2 = HSM_GetPathToState(this,param_1,local_148);
+  uVar2 = HSM_GetPathToState(this,state,local_148);
   uVar8 = 0;
   uVar7 = uVar8;
   do {
@@ -1001,22 +1001,22 @@ LAB_140b752e1:
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 eHSMStates __thiscall
-CrosslaunchHSM_base::HSM_StateFunction_CrosslaunchHSM(CrosslaunchHSM_base *this,eHSMEvents param_1)
+CrosslaunchHSM_base::HSM_StateFunction_CrosslaunchHSM(CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == CROSSLAUNCH_GENERIC_COM_ERROR) {
+  if (event == CROSSLAUNCH_GENERIC_COM_ERROR) {
     HSM_OnTransition(this,st_generic_com_error_next_frame_with_msg);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_ENTER) {
+    if (event == HSM_EVENT_ON_ENTER) {
       HSM_OnEnterState(this,CrosslaunchHSM);
       return __HSM_NO_STATE__;
     }
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if ((param_1 != HSM_EVENT_ON_UPDATE) && (param_1 != HSM_EVENT_ON_RETURN_PARENT)) {
+    if ((event != HSM_EVENT_ON_UPDATE) && (event != HSM_EVENT_ON_RETURN_PARENT)) {
       return __HSM_EVENT_NOT_HANDLED__;
     }
   }
@@ -1031,23 +1031,23 @@ CrosslaunchHSM_base::HSM_StateFunction_CrosslaunchHSM(CrosslaunchHSM_base *this,
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_crosslaunch_none
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == CROSSLAUNCH_REQUEST_RECEIVED) {
+  if (event == CROSSLAUNCH_REQUEST_RECEIVED) {
     HSM_OnTransition(this,st_preparing_users_for_processing_crosslaunch);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_ENTER) {
+    if (event == HSM_EVENT_ON_ENTER) {
       HSM_OnEnterState(this,st_crosslaunch_none);
       return __HSM_NO_STATE__;
     }
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return CrosslaunchHSM;
@@ -1063,20 +1063,20 @@ CrosslaunchHSM_base::HSM_StateFunction_st_crosslaunch_none
 /* WARNING: Enum "eHSMEvents": Some values do not have unique names */
 
 eHSMStates __thiscall
-CrosslaunchHSM_base::HSM_StateFunction_st_handle_error(CrosslaunchHSM_base *this,eHSMEvents param_1)
+CrosslaunchHSM_base::HSM_StateFunction_st_handle_error(CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_handle_error);
     (**(code **)(this->_padding_ + 8))(this);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_crosslaunch_none;
@@ -1093,19 +1093,19 @@ CrosslaunchHSM_base::HSM_StateFunction_st_handle_error(CrosslaunchHSM_base *this
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_crosslaunch_error_no_msg
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_crosslaunch_error_no_msg);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_handle_error;
@@ -1122,23 +1122,23 @@ CrosslaunchHSM_base::HSM_StateFunction_st_crosslaunch_error_no_msg
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_generic_com_error_next_frame_with_msg
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == COM_ERROR_TRIGGERED) {
+  if (event == COM_ERROR_TRIGGERED) {
     HSM_OnTransition(this,st_crosslaunch_none);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_ENTER) {
+    if (event == HSM_EVENT_ON_ENTER) {
       HSM_OnEnterState(this,st_generic_com_error_next_frame_with_msg);
       return __HSM_NO_STATE__;
     }
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_handle_error;
@@ -1155,20 +1155,20 @@ CrosslaunchHSM_base::HSM_StateFunction_st_generic_com_error_next_frame_with_msg
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_crosslaunch_cancelled_by_user
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_crosslaunch_cancelled_by_user);
     (**(code **)(this->_padding_ + 0x10))(this);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_handle_error;
@@ -1185,20 +1185,20 @@ CrosslaunchHSM_base::HSM_StateFunction_st_crosslaunch_cancelled_by_user
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_determining_controller_timeout
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_determining_controller_timeout);
     (**(code **)(this->_padding_ + 0x18))(this);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_handle_error;
@@ -1215,20 +1215,20 @@ CrosslaunchHSM_base::HSM_StateFunction_st_determining_controller_timeout
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_activate_controller_timeout
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_activate_controller_timeout);
     (**(code **)(this->_padding_ + 0x20))(this);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_handle_error;
@@ -1245,20 +1245,20 @@ CrosslaunchHSM_base::HSM_StateFunction_st_activate_controller_timeout
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_moving_to_target_menu_timeout
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == HSM_EVENT_ON_ENTER) {
+  if (event == HSM_EVENT_ON_ENTER) {
     HSM_OnEnterState(this,st_moving_to_target_menu_timeout);
     (**(code **)(this->_padding_ + 0x28))(this);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return st_handle_error;
@@ -1275,10 +1275,10 @@ CrosslaunchHSM_base::HSM_StateFunction_st_moving_to_target_menu_timeout
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_preparing_users_for_processing_crosslaunch
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case DETERMINE_CONTROLLER_TIMEOUT:
     HSM_OnTransition(this,st_determining_controller_timeout);
     return __HSM_NO_STATE__;
@@ -1318,23 +1318,23 @@ CrosslaunchHSM_base::HSM_StateFunction_st_preparing_users_for_processing_crossla
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_processing_crosslaunch
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  if (param_1 == USER_CANCEL_CROSSLAUNCH) {
+  if (event == USER_CANCEL_CROSSLAUNCH) {
     HSM_OnTransition(this,st_crosslaunch_cancelled_by_user);
   }
   else {
-    if (param_1 == HSM_EVENT_ON_ENTER) {
+    if (event == HSM_EVENT_ON_ENTER) {
       HSM_OnEnterState(this,st_processing_crosslaunch);
       return __HSM_NO_STATE__;
     }
-    if (param_1 == HSM_EVENT_ON_EXIT) {
+    if (event == HSM_EVENT_ON_EXIT) {
       HSM_OnExitState(this);
       return __HSM_NO_STATE__;
     }
-    if (param_1 != HSM_EVENT_ON_UPDATE) {
-      if (param_1 != HSM_EVENT_ON_RETURN_PARENT) {
+    if (event != HSM_EVENT_ON_UPDATE) {
+      if (event != HSM_EVENT_ON_RETURN_PARENT) {
         return __HSM_EVENT_NOT_HANDLED__;
       }
       return CrosslaunchHSM;
@@ -1351,10 +1351,10 @@ CrosslaunchHSM_base::HSM_StateFunction_st_processing_crosslaunch
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_activate_controller
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case ACTIVATE_CONTROLLER_TIMEOUT:
     HSM_OnTransition(this,st_activate_controller_timeout);
     return __HSM_NO_STATE__;
@@ -1391,10 +1391,10 @@ CrosslaunchHSM_base::HSM_StateFunction_st_activate_controller
 
 eHSMStates __thiscall
 CrosslaunchHSM_base::HSM_StateFunction_st_moving_to_target_menu
-          (CrosslaunchHSM_base *this,eHSMEvents param_1)
+          (CrosslaunchHSM_base *this,eHSMEvents event)
 
 {
-  switch(param_1) {
+  switch(event) {
   case MOVING_TO_TARGET_MENU_TIMEOUT:
     HSM_OnTransition(this,st_moving_to_target_menu_timeout);
     return __HSM_NO_STATE__;

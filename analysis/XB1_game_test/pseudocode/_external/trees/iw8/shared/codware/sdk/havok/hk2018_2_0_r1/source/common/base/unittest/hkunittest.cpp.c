@@ -4,43 +4,43 @@
 
 hkTestEntry * __thiscall
 hkTestEntry::hkTestEntry
-          (hkTestEntry *this,_func___cdecl_int *param_1,char *param_2,char *param_3,char *param_4)
+          (hkTestEntry *this,_func___cdecl_int *func,char *category,char *path,char *name)
 
 {
-  char *pcVar1;
+  char *src;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  hkStringView *phVar4;
+  hkStringView *phVar3;
   hkStringView local_38;
   hkStringView local_28;
   hkStringView local_18;
   
-  iVar3 = 0;
-  this->m_func = param_1;
-  this->m_category = param_2;
+  iVar2 = 0;
+  this->m_func = func;
+  this->m_category = category;
   this->m_next = (hkTestEntry *)0x0;
-  this->m_path = param_3;
-  local_28.m_begin = param_4;
+  this->m_path = path;
+  local_28.m_begin = name;
   local_28.m_end = (char *)0x0;
-  if (param_4 != (char *)0x0) {
-    iVar2 = hkString::strLen(param_4);
-    local_28.m_end = param_4 + iVar2;
+  if (name != (char *)0x0) {
+    iVar1 = hkString::strLen(name);
+    local_28.m_end = name + iVar1;
   }
   local_38.m_end = (char *)0x0;
   local_38.m_begin = "UnitTest";
-  iVar2 = hkString::strLen("UnitTest");
-  local_38.m_end = "UnitTest" + iVar2;
-  phVar4 = hkStringView::strStr(&local_28,&local_18,&local_38);
-  pcVar1 = phVar4->m_begin;
-  if (pcVar1 != (char *)0x0) {
-    iVar3 = hkString::strLen(pcVar1);
-    iVar3 = (int)pcVar1 + iVar3;
+  iVar1 = hkString::strLen("UnitTest");
+  local_38.m_end = "UnitTest" + iVar1;
+  phVar3 = hkStringView::strStr(&local_28,&local_18,&local_38);
+  src = phVar3->m_begin;
+  if (src != (char *)0x0) {
+    iVar2 = hkString::strLen(src);
+    iVar2 = (int)src + iVar2;
   }
-  if (iVar3 - (int)pcVar1 < 10) {
-    this->m_name = param_4;
+  if (iVar2 - (int)src < 10) {
+    this->m_name = name;
   }
   else {
-    this->m_name = pcVar1 + 9;
+    this->m_name = src + 9;
   }
   return this;
 }
@@ -89,10 +89,10 @@ uint __cdecl hkUnitTest::rand(void)
 
 // 142BAE510  Prng  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:87)
 
-Prng * __thiscall hkUnitTest::Prng::Prng(Prng *this,uint param_1)
+Prng * __thiscall hkUnitTest::Prng::Prng(Prng *this,uint seed)
 
 {
-  this->m_x = param_1;
+  this->m_x = seed;
   this->m_y = 0xdfb38d3;
   this->m_z = 0x149aa440;
   this->m_w = 0x1b3a0c83;
@@ -177,7 +177,7 @@ float __thiscall hkUnitTest::Prng::nextReal(Prng *this)
 
 // 142BAF0B0  nextSimdScalar  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:138)
 
-void __thiscall hkUnitTest::Prng::nextSimdScalar(Prng *this,hkSimdFloat32 *param_1)
+void __thiscall hkUnitTest::Prng::nextSimdScalar(Prng *this,hkSimdFloat32 *r)
 
 {
   int iVar1;
@@ -189,17 +189,17 @@ void __thiscall hkUnitTest::Prng::nextSimdScalar(Prng *this,hkSimdFloat32 *param
   auVar2._0_4_ = (float)iVar1;
   auVar2._4_12_ = auVar3._4_12_;
   auVar2 = vshufps_avx(auVar2,auVar2,0);
-  (param_1->m_real).m128_f32[0] = auVar2._0_4_ * 4.656613e-10;
-  (param_1->m_real).m128_f32[1] = auVar2._4_4_ * 4.656613e-10;
-  (param_1->m_real).m128_f32[2] = auVar2._8_4_ * 4.656613e-10;
-  (param_1->m_real).m128_f32[3] = auVar2._12_4_ * 4.656613e-10;
+  (r->m_real).m128_f32[0] = auVar2._0_4_ * 4.656613e-10;
+  (r->m_real).m128_f32[1] = auVar2._4_4_ * 4.656613e-10;
+  (r->m_real).m128_f32[2] = auVar2._8_4_ * 4.656613e-10;
+  (r->m_real).m128_f32[3] = auVar2._12_4_ * 4.656613e-10;
   return;
 }
 
 
 // 142BAF010  nextSimdScalar  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:146)
 
-void __thiscall hkUnitTest::Prng::nextSimdScalar(Prng *this,hkSimdDouble64 *param_1)
+void __thiscall hkUnitTest::Prng::nextSimdScalar(Prng *this,hkSimdDouble64 *r)
 
 {
   uint uVar1;
@@ -208,10 +208,8 @@ void __thiscall hkUnitTest::Prng::nextSimdScalar(Prng *this,hkSimdDouble64 *para
   uVar1 = nextUint32(this);
   dVar2 = (double)(uVar1 >> 6);
   uVar1 = nextUint32(this);
-  (param_1->m_real).m128d_f64[0] =
-       (dVar2 * 134217728.0 + (double)(uVar1 >> 5)) * 1.1102230246251565e-16;
-  (param_1->m_real).m128d_f64[1] =
-       (dVar2 * 134217728.0 + (double)(uVar1 >> 5)) * 1.1102230246251565e-16;
+  (r->m_real).m128d_f64[0] = (dVar2 * 134217728.0 + (double)(uVar1 >> 5)) * 1.1102230246251565e-16;
+  (r->m_real).m128d_f64[1] = (dVar2 * 134217728.0 + (double)(uVar1 >> 5)) * 1.1102230246251565e-16;
   return;
 }
 
@@ -219,19 +217,19 @@ void __thiscall hkUnitTest::Prng::nextSimdScalar(Prng *this,hkSimdDouble64 *para
 // 142BAEFD0  nextSimdScalar11  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:157)
 // global g_vectorfConstants 1486ecee0 HighGlobal __m128 (16)
 
-void __thiscall hkUnitTest::Prng::nextSimdScalar11(Prng *this,hkSimdFloat32 *param_1)
+void __thiscall hkUnitTest::Prng::nextSimdScalar11(Prng *this,hkSimdFloat32 *r)
 
 {
   __m128 _Var1;
   
-  nextSimdScalar(this,param_1);
-  _Var1._0_4_ = (param_1->m_real).m128_f32[0] + (param_1->m_real).m128_f32[0];
-  _Var1._4_4_ = (param_1->m_real).m128_f32[1] + (param_1->m_real).m128_f32[1];
-  _Var1._8_4_ = (param_1->m_real).m128_f32[2] + (param_1->m_real).m128_f32[2];
-  _Var1._12_4_ = (param_1->m_real).m128_f32[3] + (param_1->m_real).m128_f32[3];
-  param_1->m_real = _Var1;
+  nextSimdScalar(this,r);
+  _Var1._0_4_ = (r->m_real).m128_f32[0] + (r->m_real).m128_f32[0];
+  _Var1._4_4_ = (r->m_real).m128_f32[1] + (r->m_real).m128_f32[1];
+  _Var1._8_4_ = (r->m_real).m128_f32[2] + (r->m_real).m128_f32[2];
+  _Var1._12_4_ = (r->m_real).m128_f32[3] + (r->m_real).m128_f32[3];
+  r->m_real = _Var1;
   _Var1.m128_f32 = (float  [4])vsubps_avx(_Var1.m128_f32,g_vectorfConstants[6].m128_f32);
-  param_1->m_real = _Var1;
+  r->m_real = _Var1;
   return;
 }
 
@@ -239,21 +237,21 @@ void __thiscall hkUnitTest::Prng::nextSimdScalar11(Prng *this,hkSimdFloat32 *par
 // 142BAEF90  nextSimdScalar11  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:165)
 // global g_vectordConstants 1486ed320 HighGlobal __m128d (16)
 
-void __thiscall hkUnitTest::Prng::nextSimdScalar11(Prng *this,hkSimdDouble64 *param_1)
+void __thiscall hkUnitTest::Prng::nextSimdScalar11(Prng *this,hkSimdDouble64 *r)
 
 {
   double dVar1;
   double dVar2;
   undefined1 auVar3 [16];
   
-  nextSimdScalar(this,param_1);
-  dVar1 = (param_1->m_real).m128d_f64[0];
-  dVar2 = (param_1->m_real).m128d_f64[1];
+  nextSimdScalar(this,r);
+  dVar1 = (r->m_real).m128d_f64[0];
+  dVar2 = (r->m_real).m128d_f64[1];
   auVar3._0_8_ = dVar1 + dVar1;
   auVar3._8_8_ = dVar2 + dVar2;
-  *(undefined1 (*) [16])(param_1->m_real).m128d_f64 = auVar3;
+  *(undefined1 (*) [16])(r->m_real).m128d_f64 = auVar3;
   auVar3 = vsubpd_avx(auVar3,(undefined1  [16])g_vectordConstants[6].xy.m128d_f64);
-  *(undefined1 (*) [16])(param_1->m_real).m128d_f64 = auVar3;
+  *(undefined1 (*) [16])(r->m_real).m128d_f64 = auVar3;
   return;
 }
 
@@ -263,7 +261,7 @@ void __thiscall hkUnitTest::Prng::nextSimdScalar11(Prng *this,hkSimdDouble64 *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkUnitTest::Prng::nextVector(Prng *this,hkVector4f *param_1)
+void __thiscall hkUnitTest::Prng::nextVector(Prng *this,hkVector4f *v)
 
 {
   uint uVar1;
@@ -287,10 +285,10 @@ void __thiscall hkUnitTest::Prng::nextVector(Prng *this,hkVector4f *param_1)
   auVar3._0_8_ = local_28;
   auVar3 = vpsrld_avx(auVar3,1);
   auVar3 = vcvtdq2ps_avx(auVar3);
-  (param_1->m_quad).m128_f32[0] = auVar3._0_4_ * 4.656613e-10;
-  (param_1->m_quad).m128_f32[1] = auVar3._4_4_ * 4.656613e-10;
-  (param_1->m_quad).m128_f32[2] = auVar3._8_4_ * 4.656613e-10;
-  (param_1->m_quad).m128_f32[3] = auVar3._12_4_ * 4.656613e-10;
+  (v->m_quad).m128_f32[0] = auVar3._0_4_ * 4.656613e-10;
+  (v->m_quad).m128_f32[1] = auVar3._4_4_ * 4.656613e-10;
+  (v->m_quad).m128_f32[2] = auVar3._8_4_ * 4.656613e-10;
+  (v->m_quad).m128_f32[3] = auVar3._12_4_ * 4.656613e-10;
   return;
 }
 
@@ -300,7 +298,7 @@ void __thiscall hkUnitTest::Prng::nextVector(Prng *this,hkVector4f *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkUnitTest::Prng::nextVector(Prng *this,hkVector4d *param_1)
+void __thiscall hkUnitTest::Prng::nextVector(Prng *this,hkVector4d *v)
 
 {
   undefined1 auVar1 [16];
@@ -341,14 +339,14 @@ void __thiscall hkUnitTest::Prng::nextVector(Prng *this,hkVector4d *param_1)
   auVar2 = vpshufd_avx(auVar6,0x4e);
   auVar6 = vcvtdq2pd_avx(auVar6);
   auVar2 = vcvtdq2pd_avx(auVar2);
-  (param_1->m_quad).xy.m128d_f64[0] =
-       (auVar5._0_8_ * 134217728.0 + auVar6._0_8_) * 1.1102230246251565e-16;
-  (param_1->m_quad).xy.m128d_f64[1] =
-       (auVar5._8_8_ * 134217728.0 + auVar6._8_8_) * 1.1102230246251565e-16;
-  (param_1->m_quad).zw.m128d_f64[0] =
-       (auVar1._0_8_ * 134217728.0 + auVar2._0_8_) * 1.1102230246251565e-16;
-  (param_1->m_quad).zw.m128d_f64[1] =
-       (auVar1._8_8_ * 134217728.0 + auVar2._8_8_) * 1.1102230246251565e-16;
+  (v->m_quad).xy.m128d_f64[0] = (auVar5._0_8_ * 134217728.0 + auVar6._0_8_) * 1.1102230246251565e-16
+  ;
+  (v->m_quad).xy.m128d_f64[1] = (auVar5._8_8_ * 134217728.0 + auVar6._8_8_) * 1.1102230246251565e-16
+  ;
+  (v->m_quad).zw.m128d_f64[0] = (auVar1._0_8_ * 134217728.0 + auVar2._0_8_) * 1.1102230246251565e-16
+  ;
+  (v->m_quad).zw.m128d_f64[1] = (auVar1._8_8_ * 134217728.0 + auVar2._8_8_) * 1.1102230246251565e-16
+  ;
   return;
 }
 
@@ -356,19 +354,19 @@ void __thiscall hkUnitTest::Prng::nextVector(Prng *this,hkVector4d *param_1)
 // 142BAF570  nextVector11  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:208)
 // global g_vectorfConstants 1486ecee0 HighGlobal __m128 (16)
 
-void __thiscall hkUnitTest::Prng::nextVector11(Prng *this,hkVector4f *param_1)
+void __thiscall hkUnitTest::Prng::nextVector11(Prng *this,hkVector4f *v)
 
 {
   __m128 _Var1;
   
-  nextVector(this,param_1);
-  _Var1._0_4_ = (param_1->m_quad).m128_f32[0] + (param_1->m_quad).m128_f32[0];
-  _Var1._4_4_ = (param_1->m_quad).m128_f32[1] + (param_1->m_quad).m128_f32[1];
-  _Var1._8_4_ = (param_1->m_quad).m128_f32[2] + (param_1->m_quad).m128_f32[2];
-  _Var1._12_4_ = (param_1->m_quad).m128_f32[3] + (param_1->m_quad).m128_f32[3];
-  param_1->m_quad = _Var1;
+  nextVector(this,v);
+  _Var1._0_4_ = (v->m_quad).m128_f32[0] + (v->m_quad).m128_f32[0];
+  _Var1._4_4_ = (v->m_quad).m128_f32[1] + (v->m_quad).m128_f32[1];
+  _Var1._8_4_ = (v->m_quad).m128_f32[2] + (v->m_quad).m128_f32[2];
+  _Var1._12_4_ = (v->m_quad).m128_f32[3] + (v->m_quad).m128_f32[3];
+  v->m_quad = _Var1;
   _Var1.m128_f32 = (float  [4])vsubps_avx(_Var1.m128_f32,g_vectorfConstants[6].m128_f32);
-  param_1->m_quad = _Var1;
+  v->m_quad = _Var1;
   return;
 }
 
@@ -376,7 +374,7 @@ void __thiscall hkUnitTest::Prng::nextVector11(Prng *this,hkVector4f *param_1)
 // 142BAF510  nextVector11  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:216)
 // global g_vectordConstants 1486ed320 HighGlobal __m128d (16)
 
-void __thiscall hkUnitTest::Prng::nextVector11(Prng *this,hkVector4d *param_1)
+void __thiscall hkUnitTest::Prng::nextVector11(Prng *this,hkVector4d *v)
 
 {
   double dVar1;
@@ -384,21 +382,21 @@ void __thiscall hkUnitTest::Prng::nextVector11(Prng *this,hkVector4d *param_1)
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  nextVector(this,param_1);
-  dVar1 = (param_1->m_quad).xy.m128d_f64[0];
-  dVar2 = (param_1->m_quad).xy.m128d_f64[1];
+  nextVector(this,v);
+  dVar1 = (v->m_quad).xy.m128d_f64[0];
+  dVar2 = (v->m_quad).xy.m128d_f64[1];
   auVar4._0_8_ = dVar1 + dVar1;
   auVar4._8_8_ = dVar2 + dVar2;
-  dVar1 = (param_1->m_quad).zw.m128d_f64[0];
-  dVar2 = (param_1->m_quad).zw.m128d_f64[1];
+  dVar1 = (v->m_quad).zw.m128d_f64[0];
+  dVar2 = (v->m_quad).zw.m128d_f64[1];
   auVar3._0_8_ = dVar1 + dVar1;
   auVar3._8_8_ = dVar2 + dVar2;
-  *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64 = auVar3;
-  *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64 = auVar4;
+  *(undefined1 (*) [16])(v->m_quad).zw.m128d_f64 = auVar3;
+  *(undefined1 (*) [16])(v->m_quad).xy.m128d_f64 = auVar4;
   auVar4 = vsubpd_avx(auVar4,(undefined1  [16])g_vectordConstants[6].xy.m128d_f64);
-  *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64 = auVar4;
+  *(undefined1 (*) [16])(v->m_quad).xy.m128d_f64 = auVar4;
   auVar4 = vsubpd_avx(auVar3,(undefined1  [16])g_vectordConstants[6].zw.m128d_f64);
-  *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64 = auVar4;
+  *(undefined1 (*) [16])(v->m_quad).zw.m128d_f64 = auVar4;
   return;
 }
 
@@ -410,18 +408,18 @@ void __thiscall hkUnitTest::Prng::nextVector11(Prng *this,hkVector4d *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4f *param_1)
+void __thiscall hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4f *v)
 
 {
   __m128 _Var1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
-  __m128 *p_Var4;
-  undefined1 auVar5 [64];
+  __m128 *r;
+  undefined1 auVar4 [64];
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [64];
+  undefined1 auVar8 [64];
   undefined1 auStack_78 [32];
   __m128 local_58;
   __m128 local_48;
@@ -430,43 +428,43 @@ void __thiscall hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4f *param_1
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
   nextSimdScalar(this,(hkSimdFloat32 *)&local_58);
-  auVar9 = ZEXT1664(CONCAT412(local_58.m128_f32[3] * g_vectorfConstants[0x3a].m128_f32[3],
+  auVar8 = ZEXT1664(CONCAT412(local_58.m128_f32[3] * g_vectorfConstants[0x3a].m128_f32[3],
                               CONCAT48(local_58.m128_f32[2] * g_vectorfConstants[0x3a].m128_f32[2],
                                        CONCAT44(local_58.m128_f32[1] *
                                                 g_vectorfConstants[0x3a].m128_f32[1],
                                                 local_58.m128_f32[0] *
                                                 g_vectorfConstants[0x3a].m128_f32[0]))));
-  p_Var4 = &local_58;
-  nextSimdScalar(this,(hkSimdFloat32 *)p_Var4);
-  auVar5 = ZEXT1664((undefined1  [16])local_58);
-  auVar6._0_4_ = local_58.m128_f32[0] + local_58.m128_f32[0];
-  auVar6._4_4_ = local_58.m128_f32[1] + local_58.m128_f32[1];
-  auVar6._8_4_ = local_58.m128_f32[2] + local_58.m128_f32[2];
-  auVar6._12_4_ = local_58.m128_f32[3] + local_58.m128_f32[3];
-  local_58.m128_f32 = (float  [4])vsubps_avx(g_vectorfConstants[6].m128_f32,auVar6);
-  hkMath::quadAsin(&local_58,p_Var4);
-  auVar6 = vsubps_avx((undefined1  [16])hkMath::hkSse_piOver2,auVar5._0_16_);
-  auVar6 = vunpcklps_avx(auVar6,auVar6);
-  auVar3 = vunpcklps_avx(auVar9._0_16_,auVar9._0_16_);
-  local_48 = (__m128)vmovlhps_avx(auVar3,auVar6);
+  r = &local_58;
+  nextSimdScalar(this,(hkSimdFloat32 *)r);
+  auVar4 = ZEXT1664((undefined1  [16])local_58);
+  auVar5._0_4_ = local_58.m128_f32[0] + local_58.m128_f32[0];
+  auVar5._4_4_ = local_58.m128_f32[1] + local_58.m128_f32[1];
+  auVar5._8_4_ = local_58.m128_f32[2] + local_58.m128_f32[2];
+  auVar5._12_4_ = local_58.m128_f32[3] + local_58.m128_f32[3];
+  local_58.m128_f32 = (float  [4])vsubps_avx(g_vectorfConstants[6].m128_f32,auVar5);
+  hkMath::quadAsin(&local_58,r);
+  auVar5 = vsubps_avx((undefined1  [16])hkMath::hkSse_piOver2,auVar4._0_16_);
+  auVar5 = vunpcklps_avx(auVar5,auVar5);
+  auVar3 = vunpcklps_avx(auVar8._0_16_,auVar8._0_16_);
+  local_48 = (__m128)vmovlhps_avx(auVar3,auVar5);
   hkMath::quadSinCos(&local_48,&local_38,&local_58);
-  auVar6 = vblendps_avx((undefined1  [16])local_58,(undefined1  [16])local_38,5);
-  auVar3 = vshufps_avx(auVar6,auVar6,0xaa);
-  auVar2 = vshufps_avx(auVar6,auVar6,0x55);
-  auVar8._0_4_ = auVar2._0_4_ * auVar3._0_4_;
-  auVar8._4_4_ = auVar2._4_4_ * auVar3._4_4_;
-  auVar8._8_4_ = auVar2._8_4_ * auVar3._8_4_;
-  auVar8._12_4_ = auVar2._12_4_ * auVar3._12_4_;
-  auVar2 = vshufps_avx(auVar6,auVar6,0);
+  auVar5 = vblendps_avx((undefined1  [16])local_58,(undefined1  [16])local_38,5);
+  auVar3 = vshufps_avx(auVar5,auVar5,0xaa);
+  auVar2 = vshufps_avx(auVar5,auVar5,0x55);
   auVar7._0_4_ = auVar2._0_4_ * auVar3._0_4_;
   auVar7._4_4_ = auVar2._4_4_ * auVar3._4_4_;
   auVar7._8_4_ = auVar2._8_4_ * auVar3._8_4_;
   auVar7._12_4_ = auVar2._12_4_ * auVar3._12_4_;
-  auVar6 = vshufps_avx(auVar6,auVar6,0xff);
-  auVar6 = vunpcklps_avx(auVar6,(undefined1  [16])g_vectorfConstants[5]);
-  auVar3 = vunpcklps_avx(auVar8,auVar7);
-  _Var1 = (__m128)vmovlhps_avx(auVar3,auVar6);
-  param_1->m_quad = _Var1;
+  auVar2 = vshufps_avx(auVar5,auVar5,0);
+  auVar6._0_4_ = auVar2._0_4_ * auVar3._0_4_;
+  auVar6._4_4_ = auVar2._4_4_ * auVar3._4_4_;
+  auVar6._8_4_ = auVar2._8_4_ * auVar3._8_4_;
+  auVar6._12_4_ = auVar2._12_4_ * auVar3._12_4_;
+  auVar5 = vshufps_avx(auVar5,auVar5,0xff);
+  auVar5 = vunpcklps_avx(auVar5,(undefined1  [16])g_vectorfConstants[5]);
+  auVar3 = vunpcklps_avx(auVar7,auVar6);
+  _Var1 = (__m128)vmovlhps_avx(auVar3,auVar5);
+  v->m_quad = _Var1;
   return;
 }
 
@@ -474,7 +472,7 @@ void __thiscall hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4f *param_1
 // 142BAF160  nextUnitVector3  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:234)
 // global g_vectordConstants 1486ed320 HighGlobal __m128d (16)
 
-void __thiscall hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4d *param_1)
+void __thiscall hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4d *v)
 
 {
   undefined1 auVar1 [16];
@@ -487,34 +485,34 @@ void __thiscall hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4d *param_1
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
-  double dVar9;
+  double r;
+  undefined1 auVar9 [64];
   undefined1 auVar10 [64];
   undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
   hkSimdDouble64 local_58 [5];
   undefined1 extraout_var_01 [56];
   undefined1 extraout_var_02 [56];
   
   nextSimdScalar(this,local_58);
-  dVar9 = local_58[0].m_real.m128d_f64[0] * g_vectordConstants[0x3a].xy.m128d_f64[0];
+  r = local_58[0].m_real.m128d_f64[0] * g_vectordConstants[0x3a].xy.m128d_f64[0];
   nextSimdScalar(this,local_58);
   auVar6._0_8_ = local_58[0].m_real.m128d_f64[0] + local_58[0].m_real.m128d_f64[0];
   auVar6._8_8_ = local_58[0].m_real.m128d_f64[1] + local_58[0].m_real.m128d_f64[1];
   auVar6 = vsubpd_avx((undefined1  [16])g_vectordConstants[6].xy.m128d_f64,auVar6);
   dVar3 = hkMath::acos(auVar6._0_8_);
-  auVar10._0_8_ = hkMath::cos(dVar3);
-  auVar10._8_56_ = extraout_var;
-  auVar12 = ZEXT1664(auVar10._0_16_);
-  auVar11._0_8_ = hkMath::sin(dVar3);
-  auVar11._8_56_ = extraout_var_00;
-  auVar11 = ZEXT1664(auVar11._0_16_);
-  auVar4._0_8_ = hkMath::cos(dVar9);
+  auVar9._0_8_ = hkMath::cos(dVar3);
+  auVar9._8_56_ = extraout_var;
+  auVar11 = ZEXT1664(auVar9._0_16_);
+  auVar10._0_8_ = hkMath::sin(dVar3);
+  auVar10._8_56_ = extraout_var_00;
+  auVar10 = ZEXT1664(auVar10._0_16_);
+  auVar4._0_8_ = hkMath::cos(r);
   auVar4._8_56_ = extraout_var_01;
-  auVar10 = ZEXT1664(auVar4._0_16_);
-  auVar5._0_8_ = hkMath::sin(dVar9);
+  auVar9 = ZEXT1664(auVar4._0_16_);
+  auVar5._0_8_ = hkMath::sin(r);
   auVar5._8_56_ = extraout_var_02;
-  auVar1 = vunpcklpd_avx(auVar5._0_16_,auVar10._0_16_);
-  auVar2 = vunpcklpd_avx(auVar11._0_16_,auVar12._0_16_);
+  auVar1 = vunpcklpd_avx(auVar5._0_16_,auVar9._0_16_);
+  auVar2 = vunpcklpd_avx(auVar10._0_16_,auVar11._0_16_);
   dVar3 = auVar2._0_8_;
   auVar6 = vunpckhpd_avx(auVar1,auVar1);
   auVar8._0_8_ = auVar6._0_8_ * dVar3;
@@ -524,42 +522,40 @@ void __thiscall hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4d *param_1
   auVar6 = vunpckhpd_avx(auVar2,auVar2);
   auVar1 = vunpcklpd_avx(auVar8,auVar7);
   auVar6 = vunpcklpd_avx(auVar6,(undefined1  [16])g_vectordConstants[5].xy.m128d_f64);
-  *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64 = auVar6;
-  *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64 = auVar1;
+  *(undefined1 (*) [16])(v->m_quad).zw.m128d_f64 = auVar6;
+  *(undefined1 (*) [16])(v->m_quad).xy.m128d_f64 = auVar1;
   return;
 }
 
 
 // 142BAF4B0  nextUnitVector3  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:244)
 
-void __thiscall
-hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4f *param_1,hkVector4f *param_2)
+void __thiscall hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4f *v,hkVector4f *normal)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  nextUnitVector3(this,param_1);
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-  auVar3 = vdpps_avx(auVar1,(undefined1  [16])param_2->m_quad,0x7f);
+  nextUnitVector3(this,v);
+  auVar1 = *(undefined1 (*) [16])(v->m_quad).m128_f32;
+  auVar3 = vdpps_avx(auVar1,(undefined1  [16])normal->m_quad,0x7f);
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
   auVar3 = vcmpps_avx(auVar3,auVar2,1);
   auVar3 = vpsrld_avx(auVar3,0x1f);
   auVar3 = vpslld_avx(auVar3,0x1f);
-  (param_1->m_quad).m128_u32[0] = auVar1._0_4_ ^ auVar3._0_4_;
-  (param_1->m_quad).m128_u32[1] = auVar1._4_4_ ^ auVar3._4_4_;
-  (param_1->m_quad).m128_u32[2] = auVar1._8_4_ ^ auVar3._8_4_;
-  (param_1->m_quad).m128_u32[3] = auVar1._12_4_ ^ auVar3._12_4_;
+  (v->m_quad).m128_u32[0] = auVar1._0_4_ ^ auVar3._0_4_;
+  (v->m_quad).m128_u32[1] = auVar1._4_4_ ^ auVar3._4_4_;
+  (v->m_quad).m128_u32[2] = auVar1._8_4_ ^ auVar3._8_4_;
+  (v->m_quad).m128_u32[3] = auVar1._12_4_ ^ auVar3._12_4_;
   return;
 }
 
 
 // 142BAF2C0  nextUnitVector3  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:251)
 
-void __thiscall
-hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4d *param_1,hkVector4d *param_2)
+void __thiscall hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4d *v,hkVector4d *normal)
 
 {
   undefined1 auVar1 [16];
@@ -568,11 +564,11 @@ hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4d *param_1,hkVector4d *par
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  nextUnitVector3(this,param_1);
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64;
-  auVar4 = vdppd_avx(auVar1,*(undefined1 (*) [16])(param_2->m_quad).zw.m128d_f64,0x13);
-  auVar2 = *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64;
-  auVar3 = vdppd_avx(auVar2,*(undefined1 (*) [16])(param_2->m_quad).xy.m128d_f64,0x33);
+  nextUnitVector3(this,v);
+  auVar1 = *(undefined1 (*) [16])(v->m_quad).zw.m128d_f64;
+  auVar4 = vdppd_avx(auVar1,*(undefined1 (*) [16])(normal->m_quad).zw.m128d_f64,0x13);
+  auVar2 = *(undefined1 (*) [16])(v->m_quad).xy.m128d_f64;
+  auVar3 = vdppd_avx(auVar2,*(undefined1 (*) [16])(normal->m_quad).xy.m128d_f64,0x33);
   auVar5._0_8_ = auVar4._0_8_ + auVar3._0_8_;
   auVar5._8_8_ = auVar4._8_8_ + auVar3._8_8_;
   auVar4 = vcmppd_avx(auVar5,ZEXT816(0) << 0x40,1);
@@ -580,10 +576,10 @@ hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4d *param_1,hkVector4d *par
   auVar4 = vpsrlq_avx(auVar4,0x3f);
   auVar3 = vpsllq_avx(auVar3,0x3f);
   auVar4 = vpsllq_avx(auVar4,0x3f);
-  (param_1->m_quad).xy.m128d_f64[0] = (double)(auVar2._0_8_ ^ auVar3._0_8_);
-  (param_1->m_quad).xy.m128d_f64[1] = (double)(auVar2._8_8_ ^ auVar3._8_8_);
-  (param_1->m_quad).zw.m128d_f64[0] = (double)(auVar1._0_8_ ^ auVar4._0_8_);
-  (param_1->m_quad).zw.m128d_f64[1] = (double)(auVar1._8_8_ ^ auVar4._8_8_);
+  (v->m_quad).xy.m128d_f64[0] = (double)(auVar2._0_8_ ^ auVar3._0_8_);
+  (v->m_quad).xy.m128d_f64[1] = (double)(auVar2._8_8_ ^ auVar3._8_8_);
+  (v->m_quad).zw.m128d_f64[0] = (double)(auVar1._0_8_ ^ auVar4._0_8_);
+  (v->m_quad).zw.m128d_f64[1] = (double)(auVar1._8_8_ ^ auVar4._8_8_);
   return;
 }
 
@@ -593,7 +589,7 @@ hkUnitTest::Prng::nextUnitVector3(Prng *this,hkVector4d *param_1,hkVector4d *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkUnitTest::Prng::nextQuaternion(Prng *this,hkQuaternionf *param_1)
+void __thiscall hkUnitTest::Prng::nextQuaternion(Prng *this,hkQuaternionf *v)
 
 {
   undefined1 auStack_58 [32];
@@ -608,7 +604,7 @@ void __thiscall hkUnitTest::Prng::nextQuaternion(Prng *this,hkQuaternionf *param
   local_38.m128_f32[1] = g_vectorfConstants[0x3a].m128_f32[1] * local_38.m128_f32[1];
   local_38.m128_f32[2] = g_vectorfConstants[0x3a].m128_f32[2] * local_38.m128_f32[2];
   local_38.m128_f32[3] = g_vectorfConstants[0x3a].m128_f32[3] * local_38.m128_f32[3];
-  hkQuaternionf::setAxisAngle(param_1,&local_28,(hkSimdFloat32 *)&local_38);
+  hkQuaternionf::setAxisAngle(v,&local_28,(hkSimdFloat32 *)&local_38);
   return;
 }
 
@@ -618,7 +614,7 @@ void __thiscall hkUnitTest::Prng::nextQuaternion(Prng *this,hkQuaternionf *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkUnitTest::Prng::nextQuaternion(Prng *this,hkQuaterniond *param_1)
+void __thiscall hkUnitTest::Prng::nextQuaternion(Prng *this,hkQuaterniond *v)
 
 {
   undefined1 auStack_98 [56];
@@ -633,7 +629,7 @@ void __thiscall hkUnitTest::Prng::nextQuaternion(Prng *this,hkQuaterniond *param
        g_vectordConstants[0x3a].xy.m128d_f64[0] * local_60[0].m_real.m128d_f64[0];
   local_60[0].m_real.m128d_f64[1] =
        g_vectordConstants[0x3a].xy.m128d_f64[1] * local_60[0].m_real.m128d_f64[1];
-  hkQuaterniond::setAxisAngle(param_1,&local_40,local_60);
+  hkQuaterniond::setAxisAngle(v,&local_40,local_60);
   return;
 }
 
@@ -643,7 +639,7 @@ void __thiscall hkUnitTest::Prng::nextQuaternion(Prng *this,hkQuaterniond *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkUnitTest::Prng::nextRotation(Prng *this,hkRotationImpl<float> *param_1)
+void __thiscall hkUnitTest::Prng::nextRotation(Prng *this,hkRotationImpl<float> *r)
 
 {
   undefined1 auStack_48 [32];
@@ -652,7 +648,7 @@ void __thiscall hkUnitTest::Prng::nextRotation(Prng *this,hkRotationImpl<float> 
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   nextQuaternion(this,&local_28);
-  hkRotationImpl<float>::set(param_1,&local_28);
+  hkRotationImpl<float>::set(r,&local_28);
   return;
 }
 
@@ -662,7 +658,7 @@ void __thiscall hkUnitTest::Prng::nextRotation(Prng *this,hkRotationImpl<float> 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkUnitTest::Prng::nextRotation(Prng *this,hkRotationImpl<double> *param_1)
+void __thiscall hkUnitTest::Prng::nextRotation(Prng *this,hkRotationImpl<double> *r)
 
 {
   undefined1 auStack_78 [56];
@@ -671,7 +667,7 @@ void __thiscall hkUnitTest::Prng::nextRotation(Prng *this,hkRotationImpl<double>
   
   local_20 = __security_cookie ^ (ulonglong)auStack_78;
   nextQuaternion(this,&local_40);
-  hkRotationImpl<double>::set(param_1,&local_40);
+  hkRotationImpl<double>::set(r,&local_40);
   return;
 }
 
@@ -679,7 +675,7 @@ void __thiscall hkUnitTest::Prng::nextRotation(Prng *this,hkRotationImpl<double>
 // 142BAE8F0  nextBaryCenter3D  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:291)
 // global g_vectorfConstants 1486ecee0 HighGlobal __m128 (16)
 
-void __thiscall hkUnitTest::Prng::nextBaryCenter3D(Prng *this,hkVector4f *param_1)
+void __thiscall hkUnitTest::Prng::nextBaryCenter3D(Prng *this,hkVector4f *bc)
 
 {
   __m128 _Var1;
@@ -722,7 +718,7 @@ void __thiscall hkUnitTest::Prng::nextBaryCenter3D(Prng *this,hkVector4f *param_
   auVar6._12_4_ = auVar7._12_4_ * (float)local_28[0]._12_4_;
   auVar2 = vunpcklps_avx(auVar6,(undefined1  [16])g_vectorfConstants[5]);
   _Var1 = (__m128)vmovlhps_avx(auVar4,auVar2);
-  param_1->m_quad = _Var1;
+  bc->m_quad = _Var1;
   return;
 }
 
@@ -730,7 +726,7 @@ void __thiscall hkUnitTest::Prng::nextBaryCenter3D(Prng *this,hkVector4f *param_
 // 142BAE840  nextBaryCenter3D  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:300)
 // global g_vectordConstants 1486ed320 HighGlobal __m128d (16)
 
-void __thiscall hkUnitTest::Prng::nextBaryCenter3D(Prng *this,hkVector4d *param_1)
+void __thiscall hkUnitTest::Prng::nextBaryCenter3D(Prng *this,hkVector4d *bc)
 
 {
   undefined1 auVar1 [16];
@@ -758,8 +754,8 @@ void __thiscall hkUnitTest::Prng::nextBaryCenter3D(Prng *this,hkVector4d *param_
   auVar4._8_8_ = auVar6._8_8_ * local_28[0].m_real.m128d_f64[1];
   auVar1 = vunpcklpd_avx(auVar1,auVar5);
   auVar2 = vunpcklpd_avx(auVar4,(undefined1  [16])g_vectordConstants[5].xy.m128d_f64);
-  *(undefined1 (*) [16])(param_1->m_quad).zw.m128d_f64 = auVar2;
-  *(undefined1 (*) [16])(param_1->m_quad).xy.m128d_f64 = auVar1;
+  *(undefined1 (*) [16])(bc->m_quad).zw.m128d_f64 = auVar2;
+  *(undefined1 (*) [16])(bc->m_quad).xy.m128d_f64 = auVar1;
   return;
 }
 
@@ -886,7 +882,7 @@ Prng * __thiscall hkUnitTest::Prng::nextPrng(Prng *this,Prng *__return_storage_p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkBool __cdecl hkTestSuccess(hkResult param_1,char *param_2,char *param_3,int param_4)
+hkBool __cdecl hkTestSuccess(hkResult res,char *func,char *file,int line)
 
 {
   undefined1 auStack_128 [48];
@@ -900,8 +896,8 @@ hkBool __cdecl hkTestSuccess(hkResult param_1,char *param_2,char *param_3,int pa
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_128;
-  local_f8[0] = (int)param_2;
-  local_f0 = param_3;
+  local_f8[0] = (int)func;
+  local_f0 = file;
   if (local_f8[0] < 0) {
     local_b8.m_string._padding_ = (longlong)&local_b8.m_string.m_storage;
     local_b8.m_string._padding_._4_4_ = 0x80000080;
@@ -914,7 +910,7 @@ hkBool __cdecl hkTestSuccess(hkResult param_1,char *param_2,char *param_3,int pa
     local_e8.m_begin = &local_d8;
     local_e8.m_end = (AddrAndType *)&local_b8;
     hkStringBuf::formatV(&local_b8,"{} returned {}",&local_e8);
-    hkTestReportFunction(param_1.m_code,(char *)0x0,(char *)local_b8.m_string._padding_,param_4);
+    hkTestReportFunction(res.m_code,(char *)0x0,(char *)local_b8.m_string._padding_,line);
     local_b8.m_string._padding_._0_4_ = 0;
     if (-1 < (int)local_b8.m_string._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
@@ -924,35 +920,35 @@ hkBool __cdecl hkTestSuccess(hkResult param_1,char *param_2,char *param_3,int pa
     }
   }
   else {
-    hkTestReportFunction(param_1.m_code,(char *)0x1,param_3,param_4);
+    hkTestReportFunction(res.m_code,(char *)0x1,file,line);
   }
-  return (hkBool)(char)param_1.m_code;
+  return (hkBool)(char)res.m_code;
 }
 
 
 // 142BAE4F0  hkDefaultTestReportFunction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:378)
 
-hkBool __cdecl hkDefaultTestReportFunction(uint param_1,char *param_2,char *param_3,int param_4)
+hkBool __cdecl hkDefaultTestReportFunction(uint cond,char *desc,char *file,int line)
 
 {
   code *pcVar1;
   char cVar2;
   undefined4 in_register_0000000c;
   
-  if ((int)param_2 == 0) {
+  if ((int)desc == 0) {
     pcVar1 = (code *)swi(3);
     cVar2 = (*pcVar1)();
     return (hkBool)cVar2;
   }
-  *(undefined1 *)CONCAT44(in_register_0000000c,param_1) = 1;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)CONCAT44(in_register_0000000c,cond) = 1;
+  return (hkBool)(char)cond;
 }
 
 
 // 142BAE650  hkTestReportFunction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/unittest/hkunittest.cpp:387)
 // global g_hkTestReportFunction 1486efe58 HighGlobal _func___cdecl_hkBool_uint_char_ptr_char_ptr_int * (8)
 
-hkBool __cdecl hkTestReportFunction(uint param_1,char *param_2,char *param_3,int param_4)
+hkBool __cdecl hkTestReportFunction(uint cond,char *desc,char *file,int line)
 
 {
   hkBool hVar1;
@@ -960,9 +956,9 @@ hkBool __cdecl hkTestReportFunction(uint param_1,char *param_2,char *param_3,int
   undefined4 in_register_0000000c;
   undefined1 local_res10 [24];
   
-  hVar1 = (*g_hkTestReportFunction)((uint)local_res10,param_2,param_3,param_4);
-  *(undefined1 *)CONCAT44(in_register_0000000c,param_1) =
+  hVar1 = (*g_hkTestReportFunction)((uint)local_res10,desc,file,line);
+  *(undefined1 *)CONCAT44(in_register_0000000c,cond) =
        *(undefined1 *)CONCAT71(extraout_var,hVar1.m_bool);
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)cond;
 }
 

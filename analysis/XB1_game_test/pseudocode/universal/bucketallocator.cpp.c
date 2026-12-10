@@ -16,7 +16,7 @@ BucketAllocatorThreadParams::BucketAllocatorThreadParams(BucketAllocatorThreadPa
 
 // 141804510  RedBlackTree_ValidateTree<void_*,void_*>  (universal/redblacktree.h:38)
 
-void __cdecl RedBlackTree_ValidateTree<void_*,void_*>(RedBlackTree<void_*,void_*> *param_1)
+void __cdecl RedBlackTree_ValidateTree<void_*,void_*>(RedBlackTree<void_*,void_*> *tree)
 
 {
   return;
@@ -27,17 +27,16 @@ void __cdecl RedBlackTree_ValidateTree<void_*,void_*>(RedBlackTree<void_*,void_*
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Lock(BucketAllocator *param_1)
+void __cdecl Lock(BucketAllocator *ba)
 
 {
-  if (param_1 == (BucketAllocator *)0x0) {
+  if (ba == (BucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x3d,
                        ASSERT_TYPE_ASSERT,"(ba)","%s");
   }
-  if ((param_1->threadParams).threadSafe != false) {
-    Sys_EnterCriticalSection
-              ((CriticalSection)*(undefined4 *)&(param_1->threadParams).criticalSection);
+  if ((ba->threadParams).threadSafe != false) {
+    Sys_EnterCriticalSection((CriticalSection)*(undefined4 *)&(ba->threadParams).criticalSection);
     return;
   }
   return;
@@ -48,34 +47,34 @@ void __cdecl Lock(BucketAllocator *param_1)
 
 void __cdecl
 RedBlackTree_LeftRotate<void_*,void_*>
-          (RedBlackTree<void_*,void_*> *param_1,RedBlackTreeNode<void_*,void_*> *param_2)
+          (RedBlackTree<void_*,void_*> *tree,RedBlackTreeNode<void_*,void_*> *node)
 
 {
   RedBlackTreeNode<void_*,void_*> *pRVar1;
   RedBlackTreeNode<void_*,void_*> *pRVar2;
   
-  pRVar1 = param_2->right;
-  param_2->right = pRVar1->left;
+  pRVar1 = node->right;
+  node->right = pRVar1->left;
   if (pRVar1->left != (RedBlackTreeNode<void_*,void_*> *)0x0) {
-    pRVar1->left->parent = param_2;
+    pRVar1->left->parent = node;
   }
-  pRVar1->parent = param_2->parent;
-  pRVar2 = param_2->parent;
+  pRVar1->parent = node->parent;
+  pRVar2 = node->parent;
   if (pRVar2 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-    param_1->root = pRVar1;
-    pRVar1->left = param_2;
-    param_2->parent = pRVar1;
+    tree->root = pRVar1;
+    pRVar1->left = node;
+    node->parent = pRVar1;
     return;
   }
-  if (param_2 == pRVar2->left) {
+  if (node == pRVar2->left) {
     pRVar2->left = pRVar1;
-    pRVar1->left = param_2;
-    param_2->parent = pRVar1;
+    pRVar1->left = node;
+    node->parent = pRVar1;
     return;
   }
   pRVar2->right = pRVar1;
-  pRVar1->left = param_2;
-  param_2->parent = pRVar1;
+  pRVar1->left = node;
+  node->parent = pRVar1;
   return;
 }
 
@@ -84,17 +83,16 @@ RedBlackTree_LeftRotate<void_*,void_*>
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl UnLock(BucketAllocator *param_1)
+void __cdecl UnLock(BucketAllocator *ba)
 
 {
-  if (param_1 == (BucketAllocator *)0x0) {
+  if (ba == (BucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,"(ba)","%s");
   }
-  if ((param_1->threadParams).threadSafe != false) {
-    Sys_LeaveCriticalSection
-              ((CriticalSection)*(undefined4 *)&(param_1->threadParams).criticalSection);
+  if ((ba->threadParams).threadSafe != false) {
+    Sys_LeaveCriticalSection((CriticalSection)*(undefined4 *)&(ba->threadParams).criticalSection);
     return;
   }
   return;
@@ -107,9 +105,10 @@ void __cdecl UnLock(BucketAllocator *param_1)
 
 void __cdecl
 BucketAllocator_InitWithCustomPoolSizes
-          (BucketAllocator *param_1,void *param_2,_func___cdecl_void_ptr_ulong64_void_ptr *param_3,
-          _func___cdecl_void_void_ptr_void_ptr *param_4,BucketAllocatorThreadParams param_5,
-          ushort *param_6,uint param_7,uint param_8)
+          (BucketAllocator *ba,void *customData,
+          _func___cdecl_void_ptr_ulong64_void_ptr *pageAllocator,
+          _func___cdecl_void_void_ptr_void_ptr *pageFree,BucketAllocatorThreadParams threadParams,
+          ushort *poolBlockSizes,uint numPools,uint numBytesPerPool)
 
 {
   ushort uVar1;
@@ -118,30 +117,30 @@ BucketAllocator_InitWithCustomPoolSizes
   ushort *puVar4;
   ushort *puVar5;
   
-  if (param_1 == (BucketAllocator *)0x0) {
+  if (ba == (BucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(ba)","%s");
   }
-  if (param_3 == (_func___cdecl_void_ptr_ulong64_void_ptr *)0x0) {
+  if (pageAllocator == (_func___cdecl_void_ptr_ulong64_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"(pageAllocator)","%s");
   }
-  if (0x31 < param_7) {
+  if (0x31 < numPools) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(numPools <= 49)","%s");
   }
-  param_1->SystemPageAllocator = param_3;
-  param_1->SystemPageFree = param_4;
-  param_1->systemTable = (SystemTable *)0x0;
-  param_1->poolInfoTable = (PoolInfoHeader *)0x0;
-  param_1->threadParams = param_5;
-  param_1->customData = param_2;
-  param_1->numPools = param_7;
-  param_1->numBytesPerPool = param_8;
-  if ((param_5.threadSafe != false) && (0x73 < param_5._4_4_)) {
+  ba->SystemPageAllocator = pageAllocator;
+  ba->SystemPageFree = pageFree;
+  ba->systemTable = (SystemTable *)0x0;
+  ba->poolInfoTable = (PoolInfoHeader *)0x0;
+  ba->threadParams = threadParams;
+  ba->customData = customData;
+  ba->numPools = numPools;
+  ba->numBytesPerPool = numBytesPerPool;
+  if ((threadParams.threadSafe != false) && (0x73 < threadParams._4_4_)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,
@@ -151,11 +150,11 @@ BucketAllocator_InitWithCustomPoolSizes
                       );
   }
   uVar3 = 0;
-  if (param_7 != 0) {
-    puVar4 = &param_1->poolTable[0].blockSize;
-    puVar5 = param_6;
+  if (numPools != 0) {
+    puVar4 = &ba->poolTable[0].blockSize;
+    puVar5 = poolBlockSizes;
     do {
-      if ((uVar3 != 0) && (*puVar5 <= param_6[uVar3 - 1])) {
+      if ((uVar3 != 0) && (*puVar5 <= poolBlockSizes[uVar3 - 1])) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",
                            0x72,ASSERT_TYPE_ASSERT,
@@ -163,7 +162,7 @@ BucketAllocator_InitWithCustomPoolSizes
                            "%s\n\tpool block size must be in ascending order (pool %d, block size %d)"
                           );
       }
-      if (param_8 < *puVar5) {
+      if (numBytesPerPool < *puVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",
                            0x73,ASSERT_TYPE_ASSERT,"( poolBlockSizes[pool] ) <= ( numBytesPerPool )"
@@ -173,7 +172,7 @@ BucketAllocator_InitWithCustomPoolSizes
       *(PoolInfo **)(puVar4 + -4) = (PoolInfo *)0x0;
       uVar1 = *puVar5;
       *puVar4 = uVar1;
-      uVar2 = (ulonglong)param_8 / (ulonglong)uVar1;
+      uVar2 = (ulonglong)numBytesPerPool / (ulonglong)uVar1;
       if (0xffff < (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -183,13 +182,13 @@ BucketAllocator_InitWithCustomPoolSizes
       puVar4 = puVar4 + 0xc;
       uVar3 = uVar3 + 1;
       puVar5 = puVar5 + 1;
-    } while (uVar3 < param_7);
+    } while (uVar3 < numPools);
   }
-  if (&param_1->allocatedPageMap != (RedBlackTree<void_*,void_*> *)0x0) {
-    (param_1->allocatedPageMap).AllocNodeCallback =
+  if (&ba->allocatedPageMap != (RedBlackTree<void_*,void_*> *)0x0) {
+    (ba->allocatedPageMap).AllocNodeCallback =
          (_func___cdecl_RedBlackTreeNode<void_ptr,void_ptr>_ptr_void_ptr *)0x0;
-    (param_1->allocatedPageMap).customData = (void *)0x0;
-    (param_1->allocatedPageMap).root = (RedBlackTreeNode<void_*,void_*> *)0x0;
+    (ba->allocatedPageMap).customData = (void *)0x0;
+    (ba->allocatedPageMap).root = (RedBlackTreeNode<void_*,void_*> *)0x0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -202,31 +201,31 @@ BucketAllocator_InitWithCustomPoolSizes
 
 void __cdecl
 RedBlackTree_RightRotate<void_*,void_*>
-          (RedBlackTree<void_*,void_*> *param_1,RedBlackTreeNode<void_*,void_*> *param_2)
+          (RedBlackTree<void_*,void_*> *tree,RedBlackTreeNode<void_*,void_*> *node)
 
 {
   RedBlackTreeNode<void_*,void_*> *pRVar1;
   RedBlackTreeNode<void_*,void_*> *pRVar2;
   
-  pRVar1 = param_2->parent;
-  pRVar2 = param_2->left;
+  pRVar1 = node->parent;
+  pRVar2 = node->left;
   if (pRVar1 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-    param_1->root = pRVar2;
+    tree->root = pRVar2;
   }
-  else if (pRVar1->left == param_2) {
+  else if (pRVar1->left == node) {
     pRVar1->left = pRVar2;
   }
   else {
     pRVar1->right = pRVar2;
   }
-  pRVar2->parent = param_2->parent;
-  param_2->parent = pRVar2;
+  pRVar2->parent = node->parent;
+  node->parent = pRVar2;
   pRVar1 = pRVar2->right;
-  param_2->left = pRVar1;
+  node->left = pRVar1;
   if (pRVar1 != (RedBlackTreeNode<void_*,void_*> *)0x0) {
-    pRVar1->parent = param_2;
+    pRVar1->parent = node;
   }
-  pRVar2->right = param_2;
+  pRVar2->right = node;
   return;
 }
 
@@ -235,18 +234,19 @@ RedBlackTree_RightRotate<void_*,void_*>
 
 void __cdecl
 RedBlackTree_Init<void_*,void_*>
-          (RedBlackTree<void_*,void_*> *param_1,
-          _func___cdecl_RedBlackTreeNode<void_ptr,void_ptr>_ptr_void_ptr *param_2,void *param_3)
+          (RedBlackTree<void_*,void_*> *tree,
+          _func___cdecl_RedBlackTreeNode<void_ptr,void_ptr>_ptr_void_ptr *AllocNodeCallback,
+          void *customData)
 
 {
-  if (param_1 == (RedBlackTree<void_*,void_*> *)0x0) {
+  if (tree == (RedBlackTree<void_*,void_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\redblacktree.h",0x7d,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  param_1->AllocNodeCallback = param_2;
-  param_1->customData = param_3;
-  param_1->root = (RedBlackTreeNode<void_*,void_*> *)0x0;
+  tree->AllocNodeCallback = AllocNodeCallback;
+  tree->customData = customData;
+  tree->root = (RedBlackTreeNode<void_*,void_*> *)0x0;
   return;
 }
 
@@ -259,8 +259,9 @@ RedBlackTree_Init<void_*,void_*>
 
 void __cdecl
 BucketAllocator_Init
-          (BucketAllocator *param_1,void *param_2,_func___cdecl_void_ptr_ulong64_void_ptr *param_3,
-          _func___cdecl_void_void_ptr_void_ptr *param_4,BucketAllocatorThreadParams param_5)
+          (BucketAllocator *ba,void *customData,
+          _func___cdecl_void_ptr_ulong64_void_ptr *pageAllocator,
+          _func___cdecl_void_void_ptr_void_ptr *pageFree,BucketAllocatorThreadParams threadParams)
 
 {
   uint uVar1;
@@ -271,12 +272,12 @@ BucketAllocator_Init
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (BucketAllocator *)0x0) {
+  if (ba == (BucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(ba)","%s");
   }
-  if (param_3 == (_func___cdecl_void_ptr_ulong64_void_ptr *)0x0) {
+  if (pageAllocator == (_func___cdecl_void_ptr_ulong64_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(pageAllocator)","%s");
@@ -295,7 +296,7 @@ BucketAllocator_Init
     puVar2 = puVar2 + 1;
   } while (uVar3 < 0x31);
   BucketAllocator_InitWithCustomPoolSizes
-            (param_1,param_2,param_3,param_4,param_5,local_a8,0x31,0x10000);
+            (ba,customData,pageAllocator,pageFree,threadParams,local_a8,0x31,0x10000);
   return;
 }
 
@@ -303,14 +304,14 @@ BucketAllocator_Init
 // 141803F20  RedBlackTree_FindKey<void_*,void_*>  (universal/redblacktree.h:135)
 
 RedBlackTreeNode<void_*,void_*> * __cdecl
-RedBlackTree_FindKey<void_*,void_*>(RedBlackTree<void_*,void_*> *param_1,void *param_2)
+RedBlackTree_FindKey<void_*,void_*>(RedBlackTree<void_*,void_*> *tree,void *key)
 
 {
   RedBlackTreeNode<void_*,void_*> *pRVar1;
   
-  pRVar1 = param_1->root;
-  while ((pRVar1 != (RedBlackTreeNode<void_*,void_*> *)0x0 && (pRVar1->key != param_2))) {
-    if (param_2 < pRVar1->key) {
+  pRVar1 = tree->root;
+  while ((pRVar1 != (RedBlackTreeNode<void_*,void_*> *)0x0 && (pRVar1->key != key))) {
+    if (key < pRVar1->key) {
       pRVar1 = pRVar1->left;
     }
     else {
@@ -325,38 +326,38 @@ RedBlackTree_FindKey<void_*,void_*>(RedBlackTree<void_*,void_*> *param_1,void *p
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BucketAllocator_Shutdown(BucketAllocator *param_1,bool param_2)
+void __cdecl BucketAllocator_Shutdown(BucketAllocator *ba,bool bWarnOnLeaks)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 == (BucketAllocator *)0x0) {
+  if (ba == (BucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(ba)","%s");
   }
-  if (param_2) {
-    if (param_1->systemTable != (SystemTable *)0x0) {
+  if (bWarnOnLeaks) {
+    if (ba->systemTable != (SystemTable *)0x0) {
       Com_PrintWarning(0x10,"Large allocation table in BucketAllocator leaking on shutdown\n");
     }
-    if (param_1->poolInfoTable != (PoolInfoHeader *)0x0) {
+    if (ba->poolInfoTable != (PoolInfoHeader *)0x0) {
       Com_PrintWarning(0x10,"Small allocation info table in BucketAllocator leaking on shutdown\n");
     }
-    if ((param_1->allocatedPageMap).root != (RedBlackTreeNode<void_*,void_*> *)0x0) {
+    if ((ba->allocatedPageMap).root != (RedBlackTreeNode<void_*,void_*> *)0x0) {
       Com_PrintWarning(0x10,"Red-black tree memory map in BucketAllocator leaking on shutdown\n");
     }
     uVar2 = 0;
-    if (param_1->numPools != 0) {
+    if (ba->numPools != 0) {
       do {
-        if ((param_1->poolTable[uVar2].exhaustedPool != (PoolInfo *)0x0) ||
-           (param_1->poolTable[uVar2].firstPool != (PoolInfo *)0x0)) {
+        if ((ba->poolTable[uVar2].exhaustedPool != (PoolInfo *)0x0) ||
+           (ba->poolTable[uVar2].firstPool != (PoolInfo *)0x0)) {
           Com_PrintWarning(0x10,
                            "Leak in small pool of size %d bytes in BucketAllocator on shutdown\n");
         }
         uVar1 = (int)uVar2 + 1;
         uVar2 = (ulonglong)uVar1;
-      } while (uVar1 < param_1->numPools);
+      } while (uVar1 < ba->numPools);
     }
   }
   return;
@@ -366,22 +367,21 @@ void __cdecl BucketAllocator_Shutdown(BucketAllocator *param_1,bool param_2)
 // 141803F50  RedBlackTree_FindKeyInRange<void_*,void_*>  (universal/redblacktree.h:149)
 
 RedBlackTreeNode<void_*,void_*> * __cdecl
-RedBlackTree_FindKeyInRange<void_*,void_*>
-          (RedBlackTree<void_*,void_*> *param_1,void *param_2,uint param_3)
+RedBlackTree_FindKeyInRange<void_*,void_*>(RedBlackTree<void_*,void_*> *tree,void *key,uint range)
 
 {
   RedBlackTreeNode<void_*,void_*> *pRVar1;
   
-  pRVar1 = param_1->root;
+  pRVar1 = tree->root;
   while( true ) {
     while( true ) {
       if (pRVar1 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
         return (RedBlackTreeNode<void_*,void_*> *)0x0;
       }
-      if (pRVar1->key <= param_2) break;
+      if (pRVar1->key <= key) break;
       pRVar1 = pRVar1->left;
     }
-    if (param_2 < (void *)((ulonglong)param_3 + (longlong)pRVar1->key)) break;
+    if (key < (void *)((ulonglong)range + (longlong)pRVar1->key)) break;
     pRVar1 = pRVar1->right;
   }
   return pRVar1;
@@ -392,7 +392,7 @@ RedBlackTree_FindKeyInRange<void_*,void_*>
 
 RedBlackTreeNode<void_*,void_*> * __cdecl
 RedBlackTree_InsertNode<void_*,void_*>
-          (RedBlackTree<void_*,void_*> *param_1,RedBlackTreeNode<void_*,void_*> *param_2)
+          (RedBlackTree<void_*,void_*> *tree,RedBlackTreeNode<void_*,void_*> *node)
 
 {
   RedBlackTreeNode<void_*,void_*> *pRVar1;
@@ -401,57 +401,57 @@ RedBlackTree_InsertNode<void_*,void_*>
   RedBlackTreeNode<void_*,void_*> *pRVar4;
   RedBlackTreeNode<void_*,void_*> *pRVar5;
   
-  if (param_2 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
+  if (node == (RedBlackTreeNode<void_*,void_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\redblacktree.h",0xa8,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  pRVar3 = param_1->root;
+  pRVar3 = tree->root;
   while (pRVar3 != (RedBlackTreeNode<void_*,void_*> *)0x0) {
-    if (pRVar3->key == param_2->key) {
+    if (pRVar3->key == node->key) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\redblacktree.h",0xac,
                          ASSERT_TYPE_ASSERT,"(RedBlackTree_FindKey( tree, node->key ) == 0)","%s");
     }
-    if (param_2->key < pRVar3->key) {
+    if (node->key < pRVar3->key) {
       pRVar3 = pRVar3->left;
     }
     else {
       pRVar3 = pRVar3->right;
     }
   }
-  param_2->parent = (RedBlackTreeNode<void_*,void_*> *)0x0;
-  param_2->left = (RedBlackTreeNode<void_*,void_*> *)0x0;
-  param_2->right = (RedBlackTreeNode<void_*,void_*> *)0x0;
-  if (param_1->root == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-    param_2->color = 1;
-    param_1->root = param_2;
+  node->parent = (RedBlackTreeNode<void_*,void_*> *)0x0;
+  node->left = (RedBlackTreeNode<void_*,void_*> *)0x0;
+  node->right = (RedBlackTreeNode<void_*,void_*> *)0x0;
+  if (tree->root == (RedBlackTreeNode<void_*,void_*> *)0x0) {
+    node->color = 1;
+    tree->root = node;
   }
   else {
-    param_2->color = 0;
-    if (param_1->root == (RedBlackTreeNode<void_*,void_*> *)0x0) {
+    node->color = 0;
+    if (tree->root == (RedBlackTreeNode<void_*,void_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\redblacktree.h",0xc4,
                          ASSERT_TYPE_ASSERT,"(parent)","%s");
     }
-    pRVar3 = param_1->root;
+    pRVar3 = tree->root;
     do {
       pRVar2 = pRVar3;
-      if (param_2->key < pRVar2->key) {
+      if (node->key < pRVar2->key) {
         pRVar3 = pRVar2->left;
       }
       else {
         pRVar3 = pRVar2->right;
       }
     } while (pRVar3 != (RedBlackTreeNode<void_*,void_*> *)0x0);
-    param_2->parent = pRVar2;
-    if (param_2->key < pRVar2->key) {
-      pRVar2->left = param_2;
+    node->parent = pRVar2;
+    if (node->key < pRVar2->key) {
+      pRVar2->left = node;
     }
     else {
-      pRVar2->right = param_2;
+      pRVar2->right = node;
     }
-    pRVar3 = param_2->parent;
+    pRVar3 = node->parent;
     while ((pRVar3 != (RedBlackTreeNode<void_*,void_*> *)0x0 && (pRVar3->color == 0))) {
       pRVar2 = pRVar3->parent;
       pRVar4 = pRVar2->left;
@@ -460,7 +460,7 @@ RedBlackTree_InsertNode<void_*,void_*>
         if ((pRVar2 == (RedBlackTreeNode<void_*,void_*> *)0x0) || (pRVar2->color != 0)) {
           pRVar2 = pRVar3->right;
           pRVar4 = pRVar3;
-          if (param_2 == pRVar2) {
+          if (node == pRVar2) {
             pRVar3->right = pRVar2->left;
             if (pRVar2->left != (RedBlackTreeNode<void_*,void_*> *)0x0) {
               pRVar2->left->parent = pRVar3;
@@ -468,7 +468,7 @@ RedBlackTree_InsertNode<void_*,void_*>
             pRVar2->parent = pRVar3->parent;
             pRVar4 = pRVar3->parent;
             if (pRVar4 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-              param_1->root = pRVar2;
+              tree->root = pRVar2;
             }
             else if (pRVar3 == pRVar4->left) {
               pRVar4->left = pRVar2;
@@ -479,15 +479,15 @@ RedBlackTree_InsertNode<void_*,void_*>
             pRVar2->left = pRVar3;
             pRVar3->parent = pRVar2;
             pRVar4 = pRVar2;
-            param_2 = pRVar3;
+            node = pRVar3;
           }
           pRVar4->color = 1;
-          param_2->parent->parent->color = 0;
-          pRVar3 = param_2->parent->parent;
+          node->parent->parent->color = 0;
+          pRVar3 = node->parent->parent;
           pRVar2 = pRVar3->parent;
           pRVar4 = pRVar3->left;
           if (pRVar2 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-            param_1->root = pRVar4;
+            tree->root = pRVar4;
           }
           else if (pRVar2->left == pRVar3) {
             pRVar2->left = pRVar4;
@@ -508,8 +508,8 @@ RedBlackTree_InsertNode<void_*,void_*>
           pRVar3->color = 1;
           pRVar2->color = 1;
 LAB_14180428f:
-          param_2->parent->parent->color = 0;
-          param_2 = param_2->parent->parent;
+          node->parent->parent->color = 0;
+          node = node->parent->parent;
         }
       }
       else {
@@ -520,9 +520,9 @@ LAB_14180428f:
         }
         pRVar1 = pRVar3->left;
         pRVar5 = pRVar3;
-        if (param_2 == pRVar1) {
+        if (node == pRVar1) {
           if (pRVar2 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-            param_1->root = pRVar1;
+            tree->root = pRVar1;
           }
           else if (pRVar4 == pRVar3) {
             pRVar2->left = pRVar1;
@@ -539,11 +539,11 @@ LAB_14180428f:
           }
           pRVar1->right = pRVar3;
           pRVar5 = pRVar3->parent;
-          param_2 = pRVar3;
+          node = pRVar3;
         }
         pRVar5->color = 1;
-        param_2->parent->parent->color = 0;
-        pRVar3 = param_2->parent->parent;
+        node->parent->parent->color = 0;
+        pRVar3 = node->parent->parent;
         pRVar2 = pRVar3->right;
         pRVar3->right = pRVar2->left;
         if (pRVar2->left != (RedBlackTreeNode<void_*,void_*> *)0x0) {
@@ -552,7 +552,7 @@ LAB_14180428f:
         pRVar2->parent = pRVar3->parent;
         pRVar4 = pRVar3->parent;
         if (pRVar4 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-          param_1->root = pRVar2;
+          tree->root = pRVar2;
         }
         else if (pRVar3 == pRVar4->left) {
           pRVar4->left = pRVar2;
@@ -563,11 +563,11 @@ LAB_14180428f:
         pRVar2->left = pRVar3;
         pRVar3->parent = pRVar2;
       }
-      pRVar3 = param_2->parent;
+      pRVar3 = node->parent;
     }
-    param_1->root->color = 1;
+    tree->root->color = 1;
   }
-  return param_2;
+  return node;
 }
 
 
@@ -575,7 +575,7 @@ LAB_14180428f:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl BucketAllocator_Alloc(ulong64 param_1,BucketAllocator *param_2)
+void * __cdecl BucketAllocator_Alloc(ulong64 size,BucketAllocator *ba)
 
 {
   PoolTable *pPVar1;
@@ -590,63 +590,62 @@ void * __cdecl BucketAllocator_Alloc(ulong64 param_1,BucketAllocator *param_2)
   SystemTable *pSVar10;
   int iVar11;
   
-  if (param_2 == (BucketAllocator *)0x0) {
+  if (ba == (BucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(ba)","%s");
   }
-  if (param_1 < 0x8000) {
-    if (param_2 == (BucketAllocator *)0x0) {
+  if (size < 0x8000) {
+    if (ba == (BucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x22
                          ,ASSERT_TYPE_ASSERT,"(ba)","%s");
     }
-    uVar6 = param_2->numPools;
+    uVar6 = ba->numPools;
     iVar11 = 0;
     uVar8 = 0;
     if (-1 < (int)uVar6) {
       do {
         uVar8 = (int)(uVar6 + iVar11) >> 1;
         uVar9 = (ulonglong)uVar8;
-        uVar3 = (ulonglong)param_2->poolTable[(int)uVar8].blockSize;
-        if (uVar3 < param_1) {
+        uVar3 = (ulonglong)ba->poolTable[(int)uVar8].blockSize;
+        if (uVar3 < size) {
           iVar11 = uVar8 + 1;
         }
         else {
-          if (uVar3 <= param_1) goto LAB_141804666;
+          if (uVar3 <= size) goto LAB_141804666;
           uVar6 = uVar8 - 1;
         }
       } while (iVar11 <= (int)uVar6);
     }
     uVar6 = uVar8 + 1;
-    if (param_1 <= param_2->poolTable[(int)uVar8].blockSize) {
+    if (size <= ba->poolTable[(int)uVar8].blockSize) {
       uVar6 = uVar8;
     }
     uVar9 = (ulonglong)(int)uVar6;
-    if (param_2->poolTable[uVar9].blockSize < param_1) {
+    if (ba->poolTable[uVar9].blockSize < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x35
                          ,ASSERT_TYPE_ASSERT,"(ba->poolTable[mid].blockSize >= size)","%s");
     }
 LAB_141804666:
-    pPVar1 = param_2->poolTable + (uVar9 & 0xffffffff);
-    Lock(param_2);
+    pPVar1 = ba->poolTable + (uVar9 & 0xffffffff);
+    Lock(ba);
     pPVar7 = pPVar1->firstPool;
     if (pPVar7 == (PoolInfo *)0x0) {
-      if ((param_2->poolInfoTable == (PoolInfoHeader *)0x0) ||
-         (param_2->poolInfoTable->numUsedInfos == 0x40)) {
-        pPVar4 = (*param_2->SystemPageAllocator)(0x1410,param_2->customData);
+      if ((ba->poolInfoTable == (PoolInfoHeader *)0x0) || (ba->poolInfoTable->numUsedInfos == 0x40))
+      {
+        pPVar4 = (*ba->SystemPageAllocator)(0x1410,ba->customData);
         if (pPVar4 == (PoolInfoHeader *)0x0) goto LAB_1418048e2;
         pPVar4->freeInfo = 0x40;
         pPVar4->infoTop = 0;
         pPVar4->numUsedInfos = 0;
-        pPVar4->next = param_2->poolInfoTable;
-        param_2->poolInfoTable = pPVar4;
+        pPVar4->next = ba->poolInfoTable;
+        ba->poolInfoTable = pPVar4;
       }
-      pcVar5 = (*param_2->SystemPageAllocator)
-                         ((ulong64)param_2->numBytesPerPool,param_2->customData);
+      pcVar5 = (*ba->SystemPageAllocator)((ulong64)ba->numBytesPerPool,ba->customData);
       if (pcVar5 == (char *)0x0) goto LAB_1418048e2;
-      pPVar4 = param_2->poolInfoTable;
+      pPVar4 = ba->poolInfoTable;
       if (pPVar4->freeInfo == 0x40) {
         if (0x3f < pPVar4->infoTop) {
                     /* WARNING: Subroutine does not return */
@@ -676,7 +675,7 @@ LAB_141804666:
       pPVar7->poolTableIndex = (ushort)uVar9;
       pPVar1->firstPool = pPVar7;
       pPVar7->next = (PoolInfo *)0x0;
-      RedBlackTree_InsertNode<void_*,void_*>(&param_2->allocatedPageMap,&pPVar7->rbnode);
+      RedBlackTree_InsertNode<void_*,void_*>(&ba->allocatedPageMap,&pPVar7->rbnode);
     }
     uVar2 = pPVar1->maxBlocks;
     if (pPVar7->freeMem == uVar2) {
@@ -707,18 +706,18 @@ LAB_141804666:
     }
   }
   else {
-    Lock(param_2);
-    pSVar10 = (*param_2->SystemPageAllocator)(param_1 + 0x10,param_2->customData);
+    Lock(ba);
+    pSVar10 = (*ba->SystemPageAllocator)(size + 0x10,ba->customData);
     if (pSVar10 == (SystemTable *)0x0) {
 LAB_1418048e2:
-      UnLock(param_2);
+      UnLock(ba);
       return (void *)0x0;
     }
-    pSVar10->next = param_2->systemTable;
-    param_2->systemTable = pSVar10;
+    pSVar10->next = ba->systemTable;
+    ba->systemTable = pSVar10;
     pSVar10 = pSVar10 + 1;
   }
-  UnLock(param_2);
+  UnLock(ba);
   return pSVar10;
 }
 
@@ -727,7 +726,7 @@ LAB_1418048e2:
 
 void __cdecl
 RedBlackTree_DeleteNode<void_*,void_*>
-          (RedBlackTree<void_*,void_*> *param_1,RedBlackTreeNode<void_*,void_*> *param_2)
+          (RedBlackTree<void_*,void_*> *tree,RedBlackTreeNode<void_*,void_*> *node)
 
 {
   RedBlackTreeNode<void_*,void_*> *pRVar1;
@@ -737,19 +736,19 @@ RedBlackTree_DeleteNode<void_*,void_*>
   RedBlackTreeNode<void_*,void_*> *pRVar5;
   ushort uVar6;
   
-  if (param_1 == (RedBlackTree<void_*,void_*> *)0x0) {
+  if (tree == (RedBlackTree<void_*,void_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\redblacktree.h",0x118,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_2 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
+  if (node == (RedBlackTreeNode<void_*,void_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\redblacktree.h",0x119,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  pRVar3 = param_2->left;
-  pRVar5 = param_2->parent;
-  pRVar2 = param_2->right;
+  pRVar3 = node->left;
+  pRVar5 = node->parent;
+  pRVar2 = node->right;
   pRVar4 = pRVar2;
   if ((pRVar3 != (RedBlackTreeNode<void_*,void_*> *)0x0) &&
      (pRVar4 = pRVar3, pRVar2 != (RedBlackTreeNode<void_*,void_*> *)0x0)) {
@@ -760,9 +759,9 @@ RedBlackTree_DeleteNode<void_*,void_*>
     }
   }
   if (pRVar5 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-    param_1->root = pRVar4;
+    tree->root = pRVar4;
   }
-  else if (pRVar5->left == param_2) {
+  else if (pRVar5->left == node) {
     pRVar5->left = pRVar4;
   }
   else {
@@ -770,12 +769,12 @@ RedBlackTree_DeleteNode<void_*,void_*>
   }
   if ((pRVar3 == (RedBlackTreeNode<void_*,void_*> *)0x0) ||
      (pRVar2 == (RedBlackTreeNode<void_*,void_*> *)0x0)) {
-    uVar6 = param_2->color;
+    uVar6 = node->color;
     pRVar3 = pRVar4;
   }
   else {
     uVar6 = pRVar4->color;
-    pRVar4->color = param_2->color;
+    pRVar4->color = node->color;
     pRVar4->left = pRVar3;
     pRVar3->parent = pRVar4;
     if (pRVar4 == pRVar2) {
@@ -785,7 +784,7 @@ RedBlackTree_DeleteNode<void_*,void_*>
     }
     else {
       pRVar5 = pRVar4->parent;
-      pRVar4->parent = param_2->parent;
+      pRVar4->parent = node->parent;
       pRVar3 = pRVar4->right;
       pRVar5->left = pRVar3;
       pRVar4->right = pRVar2;
@@ -798,7 +797,7 @@ RedBlackTree_DeleteNode<void_*,void_*>
   if (uVar6 != 0) {
     if ((pRVar3 == (RedBlackTreeNode<void_*,void_*> *)0x0) || (pRVar3->color != 0)) {
       pRVar2 = pRVar3;
-      if (pRVar3 != param_1->root) {
+      if (pRVar3 != tree->root) {
         do {
           pRVar3 = pRVar5;
           pRVar5 = pRVar3->left;
@@ -815,7 +814,7 @@ RedBlackTree_DeleteNode<void_*,void_*>
               pRVar5->parent = pRVar3->parent;
               pRVar2 = pRVar3->parent;
               if (pRVar2 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-                param_1->root = pRVar5;
+                tree->root = pRVar5;
               }
               else if (pRVar3 == pRVar2->left) {
                 pRVar2->left = pRVar5;
@@ -835,15 +834,15 @@ RedBlackTree_DeleteNode<void_*,void_*>
                  (pRVar5->right->color == 1)) {
                 pRVar2->color = 1;
                 pRVar5->color = 0;
-                RedBlackTree_RightRotate<void_*,void_*>(param_1,pRVar5);
+                RedBlackTree_RightRotate<void_*,void_*>(tree,pRVar5);
                 pRVar5 = pRVar3->right;
               }
               pRVar5->color = pRVar3->color;
               pRVar3->color = 1;
               pRVar5->right->color = 1;
-              RedBlackTree_LeftRotate<void_*,void_*>(param_1,pRVar3);
+              RedBlackTree_LeftRotate<void_*,void_*>(tree,pRVar3);
 LAB_141803e1b:
-              pRVar3 = param_1->root;
+              pRVar3 = tree->root;
               break;
             }
           }
@@ -854,7 +853,7 @@ LAB_141803e1b:
               pRVar2 = pRVar3->left;
               pRVar3->color = 0;
               if (pRVar5 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-                param_1->root = pRVar2;
+                tree->root = pRVar2;
               }
               else if (pRVar5->left == pRVar3) {
                 pRVar5->left = pRVar2;
@@ -879,7 +878,7 @@ LAB_141803e1b:
               if ((pRVar2 == (RedBlackTreeNode<void_*,void_*> *)0x0) || (pRVar2->color == 1)) {
                 pRVar5->right->color = 1;
                 pRVar5->color = 0;
-                RedBlackTree_LeftRotate<void_*,void_*>(param_1,pRVar5);
+                RedBlackTree_LeftRotate<void_*,void_*>(tree,pRVar5);
                 pRVar5 = pRVar3->left;
               }
               pRVar5->color = pRVar3->color;
@@ -888,7 +887,7 @@ LAB_141803e1b:
               pRVar5 = pRVar3->parent;
               pRVar2 = pRVar3->left;
               if (pRVar5 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
-                param_1->root = pRVar2;
+                tree->root = pRVar2;
               }
               else if (pRVar5->left == pRVar3) {
                 pRVar5->left = pRVar2;
@@ -909,7 +908,7 @@ LAB_141803e1b:
           }
           pRVar5->color = 0;
           if ((pRVar3->color != 1) ||
-             (pRVar2 = pRVar3, pRVar5 = pRVar3->parent, pRVar3 == param_1->root)) break;
+             (pRVar2 = pRVar3, pRVar5 = pRVar3->parent, pRVar3 == tree->root)) break;
         } while( true );
       }
       if (pRVar3 == (RedBlackTreeNode<void_*,void_*> *)0x0) {
@@ -926,7 +925,7 @@ LAB_141803e1b:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BucketAllocator_Free(void *param_1,BucketAllocator *param_2)
+void __cdecl BucketAllocator_Free(void *memptr,BucketAllocator *ba)
 
 {
   SystemTable *pSVar1;
@@ -945,34 +944,34 @@ void __cdecl BucketAllocator_Free(void *param_1,BucketAllocator *param_2)
   PoolInfo *pPVar14;
   ulonglong uVar15;
   
-  if (param_2 == (BucketAllocator *)0x0) {
+  if (ba == (BucketAllocator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp",0x141,
                        ASSERT_TYPE_ASSERT,"(ba)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (memptr == (void *)0x0) {
     return;
   }
-  Lock(param_2);
-  pRVar6 = (param_2->allocatedPageMap).root;
+  Lock(ba);
+  pRVar6 = (ba->allocatedPageMap).root;
   while (pRVar6 != (RedBlackTreeNode<void_*,void_*> *)0x0) {
-    if (param_1 < pRVar6->key) {
+    if (memptr < pRVar6->key) {
       pRVar6 = pRVar6->left;
     }
     else {
-      if (param_1 < (void *)((ulonglong)param_2->numBytesPerPool + (longlong)pRVar6->key)) {
+      if (memptr < (void *)((ulonglong)ba->numBytesPerPool + (longlong)pRVar6->key)) {
         if (pRVar6 != (RedBlackTreeNode<void_*,void_*> *)0x0) {
           pPVar7 = pRVar6->data;
           pPVar8 = (PoolInfo *)pPVar7->header;
-          pPVar4 = param_2->poolTable + pPVar7->poolTableIndex;
-          uVar15 = ((longlong)param_1 - (longlong)pPVar7->poolData) /
-                   (longlong)(ulonglong)param_2->poolTable[pPVar7->poolTableIndex].blockSize;
+          pPVar4 = ba->poolTable + pPVar7->poolTableIndex;
+          uVar15 = ((longlong)memptr - (longlong)pPVar7->poolData) /
+                   (longlong)(ulonglong)ba->poolTable[pPVar7->poolTableIndex].blockSize;
           if (pPVar4->maxBlocks <= uVar15) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bucketallocator.cpp"
                                ,0x14e,ASSERT_TYPE_ASSERT,"(block < table->maxBlocks)","%s");
           }
-          *(ushort *)param_1 = pPVar7->freeMem;
+          *(ushort *)memptr = pPVar7->freeMem;
           puVar2 = &pPVar7->blocksUsed;
           *puVar2 = *puVar2 - 1;
           pPVar7->freeMem = (ushort)uVar15;
@@ -991,8 +990,8 @@ void __cdecl BucketAllocator_Free(void *param_1,BucketAllocator *param_2)
       pRVar6 = pRVar6->right;
     }
   }
-  pSVar1 = (SystemTable *)((longlong)param_1 + -0x10);
-  pSVar13 = param_2->systemTable;
+  pSVar1 = (SystemTable *)((longlong)memptr + -0x10);
+  pSVar13 = ba->systemTable;
   pSVar10 = (SystemTable *)0x0;
   do {
     pSVar9 = pSVar13;
@@ -1005,15 +1004,15 @@ LAB_141804af4:
     if (pSVar9 == pSVar1) {
       if (pSVar9 != (SystemTable *)0x0) {
         if (pSVar10 == (SystemTable *)0x0) {
-          param_2->systemTable = pSVar9->next;
-          (*param_2->SystemPageFree)(pSVar1,param_2->customData);
+          ba->systemTable = pSVar9->next;
+          (*ba->SystemPageFree)(pSVar1,ba->customData);
         }
         else {
           pSVar10->next = pSVar9->next;
-          (*param_2->SystemPageFree)(pSVar1,param_2->customData);
+          (*ba->SystemPageFree)(pSVar1,ba->customData);
         }
 LAB_141804b25:
-        UnLock(param_2);
+        UnLock(ba);
         return;
       }
       goto LAB_141804af4;
@@ -1037,8 +1036,8 @@ LAB_141804bfe:
       else {
         pPVar12->next = pPVar11->next;
       }
-      RedBlackTree_DeleteNode<void_*,void_*>(&param_2->allocatedPageMap,&pPVar7->rbnode);
-      (*param_2->SystemPageFree)(pPVar7->poolData,param_2->customData);
+      RedBlackTree_DeleteNode<void_*,void_*>(&ba->allocatedPageMap,&pPVar7->rbnode);
+      (*ba->SystemPageFree)(pPVar7->poolData,ba->customData);
       uVar15 = (longlong)pPVar7 + (-0x10 - (longlong)pPVar8);
       if (0x13ff < uVar15) {
                     /* WARNING: Subroutine does not return */
@@ -1051,7 +1050,7 @@ LAB_141804bfe:
       sVar5 = *(short *)ppcVar3;
       *(short *)((longlong)&pPVar8->poolData + 2) = (short)(uVar15 / 0x50);
       if (sVar5 != 0) goto LAB_141804b25;
-      pPVar12 = (PoolInfo *)param_2->poolInfoTable;
+      pPVar12 = (PoolInfo *)ba->poolInfoTable;
       pPVar7 = (PoolInfo *)0x0;
       goto joined_r0x000141804cea;
     }
@@ -1071,12 +1070,12 @@ LAB_141804d03:
   if (pPVar14 == pPVar8) {
     if (pPVar14 != (PoolInfo *)0x0) {
       if (pPVar7 == (PoolInfo *)0x0) {
-        param_2->poolInfoTable = (PoolInfoHeader *)pPVar8->next;
+        ba->poolInfoTable = (PoolInfoHeader *)pPVar8->next;
       }
       else {
         pPVar7->next = pPVar8->next;
       }
-      (*param_2->SystemPageFree)(pPVar8,param_2->customData);
+      (*ba->SystemPageFree)(pPVar8,ba->customData);
       goto LAB_141804b25;
     }
     goto LAB_141804d03;
@@ -1118,7 +1117,7 @@ LAB_141804d97:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl BucketAllocator_GetStats(BucketAllocator *param_1,BucketAllocatorStats *param_2)
+void __cdecl BucketAllocator_GetStats(BucketAllocator *ba,BucketAllocatorStats *outStats)
 
 {
   uint *puVar1;
@@ -1130,20 +1129,20 @@ void __cdecl BucketAllocator_GetStats(BucketAllocator *param_1,BucketAllocatorSt
   uint uVar7;
   uint uVar8;
   
-  param_2->numPools = param_1->numPools;
-  param_2->subPoolSizeInBytes = param_1->numBytesPerPool;
+  outStats->numPools = ba->numPools;
+  outStats->subPoolSizeInBytes = ba->numBytesPerPool;
   uVar8 = 0;
-  param_2->numSubPools = 0;
-  if (param_1->numPools != 0) {
+  outStats->numSubPools = 0;
+  if (ba->numPools != 0) {
     do {
       uVar3 = 0;
-      param_2->poolStats[uVar8].blockSize = (uint)param_1->poolTable[uVar8].blockSize;
-      uVar2 = param_1->poolTable[uVar8].maxBlocks;
-      param_2->poolStats[uVar8].numAllocatedBlocks = 0;
-      param_2->poolStats[uVar8].numFreeBlocks = 0;
-      param_2->poolStats[uVar8].numUsedBlocks = 0;
-      param_2->poolStats[uVar8].numSubPools = 0;
-      pPVar4 = param_1->poolTable[uVar8].firstPool;
+      outStats->poolStats[uVar8].blockSize = (uint)ba->poolTable[uVar8].blockSize;
+      uVar2 = ba->poolTable[uVar8].maxBlocks;
+      outStats->poolStats[uVar8].numAllocatedBlocks = 0;
+      outStats->poolStats[uVar8].numFreeBlocks = 0;
+      outStats->poolStats[uVar8].numUsedBlocks = 0;
+      outStats->poolStats[uVar8].numSubPools = 0;
+      pPVar4 = ba->poolTable[uVar8].firstPool;
       if (pPVar4 != (PoolInfo *)0x0) {
         uVar5 = 0;
         uVar6 = 0;
@@ -1151,23 +1150,23 @@ void __cdecl BucketAllocator_GetStats(BucketAllocator *param_1,BucketAllocatorSt
         do {
           uVar3 = uVar3 + 1;
           uVar5 = uVar5 + uVar2;
-          param_2->poolStats[uVar8].numSubPools = uVar3;
-          param_2->poolStats[uVar8].numAllocatedBlocks = uVar5;
+          outStats->poolStats[uVar8].numSubPools = uVar3;
+          outStats->poolStats[uVar8].numAllocatedBlocks = uVar5;
           uVar7 = uVar7 + pPVar4->blocksUsed;
-          param_2->poolStats[uVar8].numUsedBlocks = uVar7;
+          outStats->poolStats[uVar8].numUsedBlocks = uVar7;
           uVar6 = uVar6 + ((uint)uVar2 - (uint)pPVar4->blocksUsed);
-          param_2->poolStats[uVar8].numFreeBlocks = uVar6;
+          outStats->poolStats[uVar8].numFreeBlocks = uVar6;
           pPVar4 = pPVar4->next;
         } while (pPVar4 != (PoolInfo *)0x0);
       }
-      pPVar4 = param_1->poolTable[uVar8].exhaustedPool;
+      pPVar4 = ba->poolTable[uVar8].exhaustedPool;
       if (pPVar4 != (PoolInfo *)0x0) {
         do {
-          puVar1 = &param_2->poolStats[uVar8].numSubPools;
+          puVar1 = &outStats->poolStats[uVar8].numSubPools;
           *puVar1 = *puVar1 + 1;
-          puVar1 = &param_2->poolStats[uVar8].numAllocatedBlocks;
+          puVar1 = &outStats->poolStats[uVar8].numAllocatedBlocks;
           *puVar1 = *puVar1 + (uint)uVar2;
-          puVar1 = &param_2->poolStats[uVar8].numUsedBlocks;
+          puVar1 = &outStats->poolStats[uVar8].numUsedBlocks;
           *puVar1 = *puVar1 + (uint)pPVar4->blocksUsed;
           if ((uint)pPVar4->blocksUsed != (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1177,13 +1176,13 @@ void __cdecl BucketAllocator_GetStats(BucketAllocator *param_1,BucketAllocatorSt
           }
           pPVar4 = pPVar4->next;
         } while (pPVar4 != (PoolInfo *)0x0);
-        uVar3 = param_2->poolStats[uVar8].numSubPools;
+        uVar3 = outStats->poolStats[uVar8].numSubPools;
       }
       uVar5 = uVar8 + 1;
-      param_2->poolStats[uVar8].memoryUsed = param_1->numBytesPerPool * uVar3;
-      param_2->numSubPools = param_2->numSubPools + uVar3;
+      outStats->poolStats[uVar8].memoryUsed = ba->numBytesPerPool * uVar3;
+      outStats->numSubPools = outStats->numSubPools + uVar3;
       uVar8 = uVar5;
-    } while (uVar5 < param_1->numPools);
+    } while (uVar5 < ba->numPools);
   }
   return;
 }

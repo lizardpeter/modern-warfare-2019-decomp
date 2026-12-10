@@ -85,14 +85,14 @@ bool __cdecl CL_PlayAgain_IsActive(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl CL_PlayAgain_Start(bool param_1)
+void __cdecl CL_PlayAgain_Start(bool keepParty)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  int iVar3;
-  PartyActiveClient PVar4;
-  LocalClientNum_t LVar5;
+  int originalControllerNum;
+  PartyActiveClient PVar3;
+  LocalClientNum_t localClientNum;
   int iStackX_14;
   
   Com_Printf(0x10,"CL_PlayAgain_Start -- Begin play again\n");
@@ -126,16 +126,16 @@ void __cdecl CL_PlayAgain_Start(bool param_1)
   Com_GameStart_SetRestarting();
   CL_Transients_OnPlayAgainRestart();
   OnlineMatchmakerOmniscient::ResetMatchmaking(&OnlineMatchmakerOmniscient::ms_instance);
-  iVar3 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  PVar4 = Party_GetMainActiveClient(&g_partyData,iVar3);
-  LVar5 = PVar4.localClientNum;
-  iStackX_14 = PVar4.localControllerIndex;
-  if ((g_partyData.inParty == 0) || (!param_1)) {
+  originalControllerNum = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  PVar3 = Party_GetMainActiveClient(&g_partyData,originalControllerNum);
+  localClientNum = PVar3.localClientNum;
+  iStackX_14 = PVar3.localControllerIndex;
+  if ((g_partyData.inParty == 0) || (!keepParty)) {
     Com_Printf(0x10,"CL_PlayAgain_Start -- Backing out without party\n");
-    Cbuf_ExecuteBufferInternal(LVar5,iStackX_14,"xstopprivateparty 1 0",false,false);
+    Cbuf_ExecuteBufferInternal(localClientNum,iStackX_14,"xstopprivateparty 1 0",false,false);
     Com_Shutdown("playagain");
     Com_AssetLoadUI();
-    Cbuf_ExecuteBufferInternal(LVar5,iStackX_14,"xstartprivateparty",false,false);
+    Cbuf_ExecuteBufferInternal(localClientNum,iStackX_14,"xstartprivateparty",false,false);
   }
   else {
     if (g_partyData.areWeHost == 0) {
@@ -148,14 +148,14 @@ void __cdecl CL_PlayAgain_Start(bool param_1)
     }
     Com_Printf(0x10,"CL_PlayAgain_Start -- Host backing out party\n");
     PartyHost_DemotePresentPartyMembers(&g_partyData,(msg_t *)0x0);
-    if (LOCAL_CLIENT_1 < LVar5) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if ((ClConnection::ms_connections[(int)LVar5] == (ClConnection *)0x0) &&
+    if ((ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) &&
        (ClConnection::ms_activeConnectionType != NONE)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6b,
@@ -163,16 +163,16 @@ void __cdecl CL_PlayAgain_Start(bool param_1)
                          "(ms_connections[localClientNum] || ms_activeConnectionType == GameModeType::NONE)"
                          ,"%s");
     }
-    if (ClConnection::ms_connections[(int)LVar5] == (ClConnection *)0x0) {
+    if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_api_inline.h",0xe,
                          ASSERT_TYPE_ASSERT,"(ClConnection::HasClientConnection( localClientNum ))",
                          "%s\n\tTrying to send a reliable command but we are not connected to a server"
                         );
     }
-    bVar2 = CL_Demo_IsPlayingServer(LVar5);
+    bVar2 = CL_Demo_IsPlayingServer(localClientNum);
     if (!bVar2) {
-      if ((uint)cl_maxLocalClients <= LVar5) {
+      if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x61,
                            ASSERT_TYPE_ASSERT,
@@ -185,13 +185,13 @@ void __cdecl CL_PlayAgain_Start(bool param_1)
                            ASSERT_TYPE_ASSERT,"(ms_activeConnectionType != GameModeType::NONE)","%s"
                           );
       }
-      if (ClConnection::ms_connections[(int)LVar5] == (ClConnection *)0x0) {
+      if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",99,
                            ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
       }
-      (**(code **)(ClConnection::ms_connections[(int)LVar5]->_padding_ + 0x10))
-                (ClConnection::ms_connections[(int)LVar5],"partyplayagain");
+      (**(code **)(ClConnection::ms_connections[(int)localClientNum]->_padding_ + 0x10))
+                (ClConnection::ms_connections[(int)localClientNum],"partyplayagain");
     }
     Com_Shutdown("playagain");
     Com_AssetLoadUI();
@@ -211,14 +211,14 @@ void __cdecl CL_PlayAgain_Start(bool param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_PlayAgain_Abort(bool param_1)
+void __cdecl CL_PlayAgain_Abort(bool keepParty)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  int iVar3;
-  PartyData *pPVar4;
-  PartyActiveClient PVar5;
+  int originalControllerNum;
+  PartyData *party;
+  PartyActiveClient PVar3;
   int iStackX_14;
   
   Com_Printf(0x10,"CL_PlayAgain_Abort -- Abort play again\n");
@@ -249,12 +249,12 @@ void __cdecl CL_PlayAgain_Abort(bool param_1)
   }
   Com_GameStart_ClearRestarting();
   OnlineMatchmakerOmniscient::ResetMatchmaking(&OnlineMatchmakerOmniscient::ms_instance);
-  pPVar4 = Lobby_GetPartyData();
-  Party_StopParty(pPVar4);
-  iVar3 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  PVar5 = Party_GetMainActiveClient(&g_partyData,iVar3);
-  iStackX_14 = PVar5.localControllerIndex;
-  if ((g_partyData.inParty != 0) && (param_1)) {
+  party = Lobby_GetPartyData();
+  Party_StopParty(party);
+  originalControllerNum = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  PVar3 = Party_GetMainActiveClient(&g_partyData,originalControllerNum);
+  iStackX_14 = PVar3.localControllerIndex;
+  if ((g_partyData.inParty != 0) && (keepParty)) {
     if (g_partyData.areWeHost != 0) {
       Com_Printf(0x10,"CL_PlayAgain_Abort -- Host abort with party\n");
       PartyHost_AskPartyMembersToBackOut(&g_partyData);
@@ -270,10 +270,10 @@ void __cdecl CL_PlayAgain_Abort(bool param_1)
     return;
   }
   Com_Printf(0x10,"CL_PlayAgain_Abort -- Abort without party\n");
-  Cbuf_ExecuteBufferInternal(PVar5.localClientNum,iStackX_14,"xstopprivateparty 1 0",false,false);
+  Cbuf_ExecuteBufferInternal(PVar3.localClientNum,iStackX_14,"xstopprivateparty 1 0",false,false);
   Com_Shutdown("playagain");
   Com_AssetLoadUI();
-  Cbuf_ExecuteBufferInternal(PVar5.localClientNum,iStackX_14,"xstartprivateparty",false,false);
+  Cbuf_ExecuteBufferInternal(PVar3.localClientNum,iStackX_14,"xstartprivateparty",false,false);
   return;
 }
 
@@ -304,8 +304,8 @@ void __cdecl CL_PlayAgain_Frame(void)
   LocalClientNum_t LVar5;
   PublisherVariableManager *this;
   PartyActiveClient PVar6;
-  scrContext_t *psVar7;
-  char *pcVar8;
+  scrContext_t *scrContext;
+  char *fmt;
   LocalClientNum_t local_res8 [2];
   
   if (s_playAgainState == IDLE) {
@@ -364,8 +364,8 @@ void __cdecl CL_PlayAgain_Frame(void)
         memcpy_noncrt(s_cmd_textArray[(int)LVar5].data + s_cmd_textArray[(int)LVar5].cmdsize,
                       "playagainabort 0",(longlong)(iVar3 + 1));
         s_cmd_textArray[(int)LVar5].cmdsize = s_cmd_textArray[(int)LVar5].cmdsize + iVar3;
-        psVar7 = ScriptContext_Server();
-        Scr_MonitorCommand(psVar7,"playagainabort 0");
+        scrContext = ScriptContext_Server();
+        Scr_MonitorCommand(scrContext,"playagainabort 0");
       }
       else {
         Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
@@ -388,7 +388,7 @@ void __cdecl CL_PlayAgain_Frame(void)
     Dvar_CheckFrontendServerThread(DVARINT_online_playagain_lobby_timeout);
     iVar3 = (pdVar1->current).integer;
     if ((iVar3 != 0) && (iVar4 = Sys_Milliseconds(), iVar3 < iVar4 - s_playAgainLobbyStartTime)) {
-      pcVar8 = "CL_PlayAgain_Frame -- aborting play again because matchmaking timed out.\n";
+      fmt = "CL_PlayAgain_Frame -- aborting play again because matchmaking timed out.\n";
       goto LAB_140445171;
     }
   }
@@ -396,7 +396,7 @@ void __cdecl CL_PlayAgain_Frame(void)
     this = PublisherVariableManager::GetInstance();
     bVar2 = PublisherVariableManager::HasPendingRetrieve(this);
     if (bVar2) {
-      pcVar8 = "CL_PlayAgain_Frame -- aborting play again because pub var fetch is pending.";
+      fmt = "CL_PlayAgain_Frame -- aborting play again because pub var fetch is pending.";
     }
     else {
       bVar2 = LiveStorage_GettingPlaylistInfo();
@@ -423,10 +423,10 @@ void __cdecl CL_PlayAgain_Frame(void)
         s_playAgainState = WAIT_FOR_GAME;
         return;
       }
-      pcVar8 = "CL_PlayAgain_Frame -- aborting play again because playlist is out of date.";
+      fmt = "CL_PlayAgain_Frame -- aborting play again because playlist is out of date.";
     }
 LAB_140445171:
-    Com_Printf(0x10,pcVar8);
+    Com_Printf(0x10,fmt);
     CL_PlayAgain_Abort(true);
     return;
   }

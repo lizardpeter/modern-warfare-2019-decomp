@@ -7,7 +7,7 @@
 
 multiplayer_search_handle_request * __thiscall
 xbox::services::multiplayer::multiplayer_search_handle_request::multiplayer_search_handle_request
-          (multiplayer_search_handle_request *this,multiplayer_session_reference *param_1)
+          (multiplayer_search_handle_request *this,multiplayer_session_reference *sessionReference)
 
 {
   undefined1 *puVar1;
@@ -36,42 +36,43 @@ xbox::services::multiplayer::multiplayer_search_handle_request::multiplayer_sear
   local_20 = __security_cookie ^ (ulonglong)auStack_68;
   *(undefined8 *)&(this->m_sessionReference).m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_sessionReference).m_serviceConfigurationId.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x8;
-  uVar3 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10;
-  uVar4 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18;
+  uVar2 = *(undefined8 *)&(sessionReference->m_serviceConfigurationId).field_0x8;
+  uVar3 = *(undefined8 *)&(sessionReference->m_serviceConfigurationId).field_0x10;
+  uVar4 = *(undefined8 *)&(sessionReference->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&(this->m_sessionReference).m_serviceConfigurationId =
-       *(undefined8 *)&param_1->m_serviceConfigurationId;
+       *(undefined8 *)&sessionReference->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_sessionReference).m_serviceConfigurationId.field_0x8 = uVar2;
   *(undefined8 *)&(this->m_sessionReference).m_serviceConfigurationId.field_0x10 = uVar3;
   *(undefined8 *)&(this->m_sessionReference).m_serviceConfigurationId.field_0x18 = uVar4;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_serviceConfigurationId = 0;
+  *(undefined8 *)&(sessionReference->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(sessionReference->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&sessionReference->m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_sessionReference).m_sessionTemplateName.field_0x10 = 0;
   *(undefined8 *)&(this->m_sessionReference).m_sessionTemplateName.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(param_1->m_sessionTemplateName).field_0x8;
-  uVar3 = *(undefined8 *)&(param_1->m_sessionTemplateName).field_0x10;
-  uVar4 = *(undefined8 *)&(param_1->m_sessionTemplateName).field_0x18;
+  uVar2 = *(undefined8 *)&(sessionReference->m_sessionTemplateName).field_0x8;
+  uVar3 = *(undefined8 *)&(sessionReference->m_sessionTemplateName).field_0x10;
+  uVar4 = *(undefined8 *)&(sessionReference->m_sessionTemplateName).field_0x18;
   *(undefined8 *)&(this->m_sessionReference).m_sessionTemplateName =
-       *(undefined8 *)&param_1->m_sessionTemplateName;
+       *(undefined8 *)&sessionReference->m_sessionTemplateName;
   *(undefined8 *)&(this->m_sessionReference).m_sessionTemplateName.field_0x8 = uVar2;
   *(undefined8 *)&(this->m_sessionReference).m_sessionTemplateName.field_0x10 = uVar3;
   *(undefined8 *)&(this->m_sessionReference).m_sessionTemplateName.field_0x18 = uVar4;
-  *(undefined8 *)&(param_1->m_sessionTemplateName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_sessionTemplateName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_sessionTemplateName = 0;
+  *(undefined8 *)&(sessionReference->m_sessionTemplateName).field_0x10 = 0;
+  *(undefined8 *)&(sessionReference->m_sessionTemplateName).field_0x18 = 7;
+  *(undefined2 *)&sessionReference->m_sessionTemplateName = 0;
   *(undefined8 *)&(this->m_sessionReference).m_sessionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_sessionReference).m_sessionName.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(param_1->m_sessionName).field_0x8;
-  uVar3 = *(undefined8 *)&(param_1->m_sessionName).field_0x10;
-  uVar4 = *(undefined8 *)&(param_1->m_sessionName).field_0x18;
-  *(undefined8 *)&(this->m_sessionReference).m_sessionName = *(undefined8 *)&param_1->m_sessionName;
+  uVar2 = *(undefined8 *)&(sessionReference->m_sessionName).field_0x8;
+  uVar3 = *(undefined8 *)&(sessionReference->m_sessionName).field_0x10;
+  uVar4 = *(undefined8 *)&(sessionReference->m_sessionName).field_0x18;
+  *(undefined8 *)&(this->m_sessionReference).m_sessionName =
+       *(undefined8 *)&sessionReference->m_sessionName;
   *(undefined8 *)&(this->m_sessionReference).m_sessionName.field_0x8 = uVar2;
   *(undefined8 *)&(this->m_sessionReference).m_sessionName.field_0x10 = uVar3;
   *(undefined8 *)&(this->m_sessionReference).m_sessionName.field_0x18 = uVar4;
-  *(undefined8 *)&(param_1->m_sessionName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_sessionName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_sessionName = 0;
+  *(undefined8 *)&(sessionReference->m_sessionName).field_0x10 = 0;
+  *(undefined8 *)&(sessionReference->m_sessionName).field_0x18 = 7;
+  *(undefined2 *)&sessionReference->m_sessionName = 0;
   *(undefined8 *)&this->m_tags = 0;
   *(undefined8 *)&(this->m_tags).field_0x8 = 0;
   *(undefined8 *)&(this->m_tags).field_0x10 = 0;
@@ -84,7 +85,7 @@ xbox::services::multiplayer::multiplayer_search_handle_request::multiplayer_sear
   local_40 = (unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,double,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>
               *)puVar1;
   local_30 = this;
-  local_28 = param_1;
+  local_28 = sessionReference;
   p_Var5 = std::
            _List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
@@ -127,7 +128,7 @@ xbox::services::multiplayer::multiplayer_search_handle_request::multiplayer_sear
   _Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,double,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>,0>_>
   ::_Init((_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,double,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>,0>_>
            *)this_01,8);
-  multiplayer_session_reference::~multiplayer_session_reference(param_1);
+  multiplayer_session_reference::~multiplayer_session_reference(sessionReference);
   return this;
 }
 
@@ -161,47 +162,47 @@ void __thiscall
 xbox::services::multiplayer::multiplayer_search_handle_request::set_tags
           (multiplayer_search_handle_request *this,
           vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-          *param_1)
+          *value)
 
 {
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   *this_00;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Last;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_First;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Last_00;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar3;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
-  ulonglong uVar5;
-  ulonglong uVar6;
-  ulonglong uVar7;
+  ulonglong _Count;
+  ulonglong uVar2;
+  ulonglong uVar3;
   
   this_00 = &this->m_tags;
-  if (this_00 != param_1) {
-    pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this_00;
-    pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-              &(this->m_tags).field_0x8;
-    pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
-    pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-              &param_1->field_0x8;
-    uVar6 = (longlong)pbVar1 - (longlong)pbVar4 >> 5;
-    uVar5 = *(longlong *)&(this->m_tags).field_0x10 - (longlong)pbVar4 >> 5;
-    uVar7 = (longlong)pbVar3 - (longlong)pbVar2 >> 5;
-    if (uVar5 < uVar7) {
-      if (0x7ffffffffffffff < uVar7) {
+  if (this_00 != value) {
+    pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)this_00;
+    _Last = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+             &(this->m_tags).field_0x8;
+    _First = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
+    _Last_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                &value->field_0x8;
+    uVar2 = (longlong)_Last - (longlong)pbVar1 >> 5;
+    _Count = *(longlong *)&(this->m_tags).field_0x10 - (longlong)pbVar1 >> 5;
+    uVar3 = (longlong)_Last_00 - (longlong)_First >> 5;
+    if (_Count < uVar3) {
+      if (0x7ffffffffffffff < uVar3) {
                     /* WARNING: Subroutine does not return */
         std::
         vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
         ::_Xlength();
       }
-      uVar6 = uVar7;
-      if ((uVar5 <= 0x7ffffffffffffff - (uVar5 >> 1)) &&
-         (uVar6 = (uVar5 >> 1) + uVar5, uVar6 < uVar7)) {
-        uVar6 = uVar7;
+      uVar2 = uVar3;
+      if ((_Count <= 0x7ffffffffffffff - (_Count >> 1)) &&
+         (uVar2 = (_Count >> 1) + _Count, uVar2 < uVar3)) {
+        uVar2 = uVar3;
       }
-      if (pbVar4 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)0x0)
+      if (pbVar1 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)0x0)
       {
         std::
         _Destroy_range<std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                  (pbVar4,pbVar1,
+                  (pbVar1,_Last,
                    (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                     *)this_00);
         std::
@@ -209,48 +210,48 @@ xbox::services::multiplayer::multiplayer_search_handle_request::set_tags
         deallocate((allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                     *)this_00,
                    *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    this_00,uVar5);
+                    this_00,_Count);
       }
       std::
       vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-      ::_Buy(this_00,uVar6);
-      pbVar4 = std::
+      ::_Buy(this_00,uVar2);
+      pbVar1 = std::
                vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
                ::
                _Ucopy<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_*>
-                         (this_00,pbVar2,pbVar3,
+                         (this_00,_First,_Last_00,
                           *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                             **)this_00);
       *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-       &(this->m_tags).field_0x8 = pbVar4;
+       &(this->m_tags).field_0x8 = pbVar1;
     }
-    else if (uVar6 < uVar7) {
+    else if (uVar2 < uVar3) {
       std::
       _Copy_unchecked<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_*,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_*>
-                (pbVar2,pbVar2 + uVar6,pbVar4);
-      pbVar4 = std::
+                (_First,_First + uVar2,pbVar1);
+      pbVar1 = std::
                vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
                ::
                _Ucopy<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_*>
-                         (this_00,pbVar2 + uVar6,pbVar3,
+                         (this_00,_First + uVar2,_Last_00,
                           *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                             **)&(this->m_tags).field_0x8);
       *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-       &(this->m_tags).field_0x8 = pbVar4;
+       &(this->m_tags).field_0x8 = pbVar1;
     }
     else {
       std::
       _Copy_unchecked<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_*,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_*>
-                (pbVar2,pbVar3,pbVar4);
+                (_First,_Last_00,pbVar1);
       std::
       _Destroy_range<std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                (pbVar4 + uVar7,
+                (pbVar1 + uVar3,
                  *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
                   &(this->m_tags).field_0x8,
                  (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                   *)this_00);
       *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-       &(this->m_tags).field_0x8 = pbVar4 + uVar7;
+       &(this->m_tags).field_0x8 = pbVar1 + uVar3;
     }
   }
   return;
@@ -275,24 +276,24 @@ void __thiscall
 xbox::services::multiplayer::multiplayer_search_handle_request::set_numbers_metadata
           (multiplayer_search_handle_request *this,
           unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,double,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>
-          *param_1)
+          *metadata)
 
 {
   undefined1 *puVar1;
   _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>_>
-  _Var2;
+  _Last;
   forward_iterator_tag local_res8;
   _List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>
   local_30;
   undefined1 local_20 [16];
   undefined8 local_10;
   
-  if (&this->m_numbersMetadata != param_1) {
+  if (&this->m_numbersMetadata != metadata) {
     local_30._Myhead =
          (_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>,void_*>
           *)0x0;
     local_30._Mysize = 0;
-    _Var2 = (_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>_>
+    _Last = (_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>_>
              )std::
               _List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>_>
               ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>_>
@@ -302,7 +303,7 @@ xbox::services::multiplayer::multiplayer_search_handle_request::set_numbers_meta
                                   *)0x0);
     local_30._Myhead =
          (_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>,void_*>
-          *)_Var2;
+          *)_Last;
     puVar1 = &(this->m_numbersMetadata).field_0x8;
     if ((_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>
          *)puVar1 != &local_30) {
@@ -313,7 +314,7 @@ xbox::services::multiplayer::multiplayer_search_handle_request::set_numbers_meta
                 ((list<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>
                   *)puVar1,
                  *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>_>
-                   *)_Var2,_Var2);
+                   *)_Last,_Last);
     }
     local_20 = (undefined1  [16])0x0;
     local_10 = 0;
@@ -334,7 +335,7 @@ xbox::services::multiplayer::multiplayer_search_handle_request::set_numbers_meta
     ::_Copy((_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,double,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>,0>_>
              *)&this->m_numbersMetadata,
             (_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,double,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>,0>_>
-             *)param_1);
+             *)metadata);
     std::
     list<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>
     ::clear((list<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,double>_>_>
@@ -363,28 +364,28 @@ void __thiscall
 xbox::services::multiplayer::multiplayer_search_handle_request::set_strings_metadata
           (multiplayer_search_handle_request *this,
           unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-          *param_1)
+          *metadata)
 
 {
   undefined1 *puVar1;
   _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
+  ptr;
+  _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
   _Var2;
   _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
-  _Var3;
-  _List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
-  _Var4;
+  _Last;
   forward_iterator_tag local_res8;
   _List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
   local_30;
   undefined1 local_20 [16];
   undefined8 local_10;
   
-  if (&this->m_stringsMetadata != param_1) {
+  if (&this->m_stringsMetadata != metadata) {
     local_30._Mypair._Myval2._Myhead =
          (_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
           *)0x0;
     local_30._Mypair._Myval2._Mysize = 0;
-    _Var4 = (_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
+    _Last = (_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
              )std::
               _List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
               ::_Buynode0(&local_30,
@@ -394,7 +395,7 @@ xbox::services::multiplayer::multiplayer_search_handle_request::set_strings_meta
     puVar1 = &(this->m_stringsMetadata).field_0x8;
     local_30._Mypair._Myval2._Myhead =
          (_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-          *)_Var4;
+          *)_Last;
     if ((_List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
          *)puVar1 != &local_30) {
       std::
@@ -404,7 +405,7 @@ xbox::services::multiplayer::multiplayer_search_handle_request::set_strings_meta
                 ((list<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
                   *)puVar1,
                  *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
-                   *)_Var4,_Var4);
+                   *)_Last,_Last);
     }
     local_20 = (undefined1  [16])0x0;
     local_10 = 0;
@@ -425,25 +426,25 @@ xbox::services::multiplayer::multiplayer_search_handle_request::set_strings_meta
     ::_Copy((_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
              *)&this->m_stringsMetadata,
             (_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-             *)param_1);
-    _Var2 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
-              *)_Var4;
+             *)metadata);
+    ptr = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
+            *)_Last;
     *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
-      *)_Var4 = _Var4;
+      *)_Last = _Last;
     *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
-      *)((longlong)_Var4 + 8) = _Var4;
-    while (_Var2 != _Var4) {
-      _Var3 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
-                *)_Var2;
+      *)((longlong)_Last + 8) = _Last;
+    while (ptr != _Last) {
+      _Var2 = *(_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
+                *)ptr;
       std::
       pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
       ::_scalar_deleting_destructor_
                 ((pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                  *)((longlong)_Var2 + 0x10),0);
-      ::operator_delete((void *)_Var2,0x50);
-      _Var2 = _Var3;
+                  *)((longlong)ptr + 0x10),0);
+      ::operator_delete((void *)ptr,0x50);
+      ptr = _Var2;
     }
-    ::operator_delete((void *)_Var4,0x50);
+    ::operator_delete((void *)_Last,0x50);
   }
   return;
 }
@@ -453,10 +454,10 @@ xbox::services::multiplayer::multiplayer_search_handle_request::set_strings_meta
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_search_handle_request::_Set_version
-          (multiplayer_search_handle_request *this,uint param_1)
+          (multiplayer_search_handle_request *this,uint version)
 
 {
-  this->m_version = param_1;
+  this->m_version = version;
   return;
 }
 

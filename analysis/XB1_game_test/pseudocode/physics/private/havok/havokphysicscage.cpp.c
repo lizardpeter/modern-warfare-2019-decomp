@@ -40,7 +40,7 @@ void __cdecl _dynamic_initializer_for__s_cages__(void)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-uint __cdecl HavokPhysicsCage_Create(Physics_WorldId param_1,PhysicsCage_Type param_2)
+uint __cdecl HavokPhysicsCage_Create(Physics_WorldId worldId,PhysicsCage_Type cageType)
 
 {
   undefined1 auVar1 [16];
@@ -49,14 +49,14 @@ uint __cdecl HavokPhysicsCage_Create(Physics_WorldId param_1,PhysicsCage_Type pa
   bool *pbVar4;
   uint uVar5;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0x56,ASSERT_TYPE_ASSERT,
                        "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                        "%s\n\tPhysicsCage_Create: Invalid world index: %d");
   }
-  if (param_2 != PhysicsCage_Midphase) {
+  if (cageType != PhysicsCage_Midphase) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0x57,ASSERT_TYPE_ASSERT,
@@ -68,7 +68,7 @@ uint __cdecl HavokPhysicsCage_Create(Physics_WorldId param_1,PhysicsCage_Type pa
   do {
     if (*pbVar4 == false) {
       if (uVar5 < 4) {
-        s_cages[(int)uVar5].worldId = param_1;
+        s_cages[(int)uVar5].worldId = worldId;
         s_cages[(int)uVar5].cageType = PhysicsCage_Midphase;
         s_cages[(int)uVar5].inUse = true;
         _Var3 = g_vectorfConstants[0x24];
@@ -115,15 +115,15 @@ uint __cdecl HavokPhysicsCage_Create(Physics_WorldId param_1,PhysicsCage_Type pa
 
 // 141B71F00  HavokPhysicsCage_Destroy  (physics/private/havok/havokphysicscage.cpp:114)
 
-void __cdecl HavokPhysicsCage_Destroy(uint param_1)
+void __cdecl HavokPhysicsCage_Destroy(uint cageId)
 
 {
-  if (3 < param_1 - 1) {
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0x73,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[(longlong)(int)param_1 * 0x65].v.m128_i8[0xf] = '\0';
+  (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[(longlong)(int)cageId * 0x65].v.m128_i8[0xf] = '\0';
   return;
 }
 
@@ -131,7 +131,7 @@ void __cdecl HavokPhysicsCage_Destroy(uint param_1)
 // 141B726A0  HavokPhysicsCage_Invalidate  (physics/private/havok/havokphysicscage.cpp:127)
 // global g_vectorfConstants 1486ed0c0 HighGlobal __m128 (16)
 
-void __cdecl HavokPhysicsCage_Invalidate(uint param_1)
+void __cdecl HavokPhysicsCage_Invalidate(uint cageId)
 
 {
   undefined1 auVar1 [16];
@@ -140,8 +140,8 @@ void __cdecl HavokPhysicsCage_Invalidate(uint param_1)
   longlong lVar4;
   
   _Var2 = g_vectorfConstants[0x24];
-  lVar3 = (longlong)(int)param_1;
-  if (3 < param_1 - 1) {
+  lVar3 = (longlong)(int)cageId;
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0x80,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
@@ -187,7 +187,7 @@ void __cdecl HavokPhysicsCage_Invalidate(uint param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-HavokPhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,hkAabb *param_3)
+HavokPhysicsCage_Update(uint cageId,HavokPhysics_IgnoreBodies *ignoreBodies,hkAabb *newAabb)
 
 {
   undefined1 *puVar1;
@@ -199,20 +199,20 @@ HavokPhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,hkAabb *
   undefined1 auVar7 [16];
   ulong64 uVar8;
   uint uVar9;
-  hknpBodyId hVar10;
+  hknpBodyId bodyId;
   HavokPhysics_CollisionQueryResult *this;
-  hknpShape *phVar11;
-  undefined1 (*pauVar12) [16];
+  hknpShape *phVar10;
+  undefined1 (*pauVar11) [16];
   hkMemoryAllocator *this_00;
-  undefined1 (*pauVar13) [16];
-  uint uVar14;
-  longlong lVar15;
-  longlong lVar16;
-  uint uVar17;
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
+  undefined1 (*pauVar12) [16];
+  uint hitId;
+  longlong lVar13;
+  longlong lVar14;
+  uint hitId_00;
+  undefined1 auVar15 [16];
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [64];
   undefined1 local_d8 [24];
   void *local_c0;
   undefined4 local_b8;
@@ -226,52 +226,52 @@ HavokPhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,hkAabb *
   undefined8 uStack_50;
   
   local_78 = 0xfffffffffffffffe;
-  lVar15 = (longlong)(int)param_1;
-  if (3 < param_1 - 1) {
+  lVar13 = (longlong)(int)cageId;
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0x94,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  lVar16 = lVar15 * 0x650;
-  if ((&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_i8[0xf] == '\0') {
+  lVar14 = lVar13 * 0x650;
+  if ((&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_i8[0xf] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0x97,ASSERT_TYPE_ASSERT,"(s_cages[midCageIndex].inUse)","%s");
   }
-  _Var3 = (param_3->m_min).m_quad;
+  _Var3 = (newAabb->m_min).m_quad;
   auVar5 = vcmpps_avx((undefined1  [16])_Var3,
-                      *(undefined1 (*) [16])(&DAT_150d5fa50 + lVar15 * 0x194),0);
-  _Var4 = (param_3->m_max).m_quad;
+                      *(undefined1 (*) [16])(&DAT_150d5fa50 + lVar13 * 0x194),0);
+  _Var4 = (newAabb->m_max).m_quad;
   auVar6 = vcmpps_avx((undefined1  [16])_Var4,
-                      *(undefined1 (*) [16])(&DAT_150d5fa60 + lVar15 * 0x194),0);
-  auVar19._0_4_ = auVar5._0_4_ & auVar6._0_4_;
-  auVar19._4_4_ = auVar5._4_4_ & auVar6._4_4_;
-  auVar19._8_4_ = auVar5._8_4_ & auVar6._8_4_;
-  auVar19._12_4_ = auVar5._12_4_ & auVar6._12_4_;
-  auVar21 = ZEXT1664((undefined1  [16])0x0);
+                      *(undefined1 (*) [16])(&DAT_150d5fa60 + lVar13 * 0x194),0);
+  auVar16._0_4_ = auVar5._0_4_ & auVar6._0_4_;
+  auVar16._4_4_ = auVar5._4_4_ & auVar6._4_4_;
+  auVar16._8_4_ = auVar5._8_4_ & auVar6._8_4_;
+  auVar16._12_4_ = auVar5._12_4_ & auVar6._12_4_;
+  auVar18 = ZEXT1664((undefined1  [16])0x0);
   auVar5 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
   auVar5 = vblendps_avx(ZEXT816(0) << 0x20,auVar5,7);
-  auVar6 = vpand_avx(auVar19,auVar5);
+  auVar6 = vpand_avx(auVar16,auVar5);
   if ((auVar5 & ~auVar6) != (undefined1  [16])0x0) {
-    auVar6 = vcmpps_avx(*(undefined1 (*) [16])(&DAT_150d5fa50 + lVar15 * 0x194),
+    auVar6 = vcmpps_avx(*(undefined1 (*) [16])(&DAT_150d5fa50 + lVar13 * 0x194),
                         (undefined1  [16])_Var3,2);
-    auVar19 = vcmpps_avx((undefined1  [16])_Var4,
-                         *(undefined1 (*) [16])(&DAT_150d5fa60 + lVar15 * 0x194),2);
-    auVar18._0_4_ = auVar6._0_4_ & auVar19._0_4_;
-    auVar18._4_4_ = auVar6._4_4_ & auVar19._4_4_;
-    auVar18._8_4_ = auVar6._8_4_ & auVar19._8_4_;
-    auVar18._12_4_ = auVar6._12_4_ & auVar19._12_4_;
-    auVar6 = vpand_avx(auVar18,auVar5);
+    auVar16 = vcmpps_avx((undefined1  [16])_Var4,
+                         *(undefined1 (*) [16])(&DAT_150d5fa60 + lVar13 * 0x194),2);
+    auVar15._0_4_ = auVar6._0_4_ & auVar16._0_4_;
+    auVar15._4_4_ = auVar6._4_4_ & auVar16._4_4_;
+    auVar15._8_4_ = auVar6._8_4_ & auVar16._8_4_;
+    auVar15._12_4_ = auVar6._12_4_ & auVar16._12_4_;
+    auVar6 = vpand_avx(auVar15,auVar5);
     if ((auVar5 & ~auVar6) != (undefined1  [16])0x0) {
       Sys_ProfBeginNamedEvent(0xffff6347,"HavokPhysicsCage_Update: BP");
-      uVar8 = (param_3->m_min).m_quad.m128_u64[1];
-      *(ulong64 *)(&DAT_150d5fa50 + lVar15 * 0x194) = (param_3->m_min).m_quad.m128_u64[0];
-      *(ulong64 *)(&DAT_150d5fa58 + lVar15 * 0x194) = uVar8;
-      *(__m128 *)(&DAT_150d5fa60 + lVar15 * 0x194) = (param_3->m_max).m_quad;
-      (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u64[0] = 0;
-      (&name)[lVar15 * 0xca] = (char *)0x0;
-      (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_i16[6] =
-           (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_i16[6] + 1;
+      uVar8 = (newAabb->m_min).m_quad.m128_u64[1];
+      *(ulong64 *)(&DAT_150d5fa50 + lVar13 * 0x194) = (newAabb->m_min).m_quad.m128_u64[0];
+      *(ulong64 *)(&DAT_150d5fa58 + lVar13 * 0x194) = uVar8;
+      *(__m128 *)(&DAT_150d5fa60 + lVar13 * 0x194) = (newAabb->m_max).m_quad;
+      (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u64[0] = 0;
+      (&name)[lVar13 * 0xca] = (char *)0x0;
+      (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_i16[6] =
+           (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_i16[6] + 1;
       local_90.phaseSelection = All;
       local_d8._8_8_ = (hkDefaultPropertyBag *)0x0;
       local_d8._16_2_ = 0xffff;
@@ -281,12 +281,12 @@ HavokPhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,hkAabb *
       local_b8 = 0;
       local_b4 = 0x80000000;
       local_90.contents = 0x2800311;
-      local_b0 = (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[2];
-      local_68.m128_u64[0] = *(undefined8 *)(&DAT_150d5fa50 + lVar15 * 0x194);
-      local_68.m128_u64[1] = *(undefined8 *)(&DAT_150d5fa58 + lVar15 * 0x194);
-      uStack_58 = *(undefined8 *)(&DAT_150d5fa60 + lVar15 * 0x194);
-      uStack_50 = *(undefined8 *)(lVar16 + 0x150d5fa68);
-      local_90.ignoreBodies = param_2;
+      local_b0 = (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[2];
+      local_68.m128_u64[0] = *(undefined8 *)(&DAT_150d5fa50 + lVar13 * 0x194);
+      local_68.m128_u64[1] = *(undefined8 *)(&DAT_150d5fa58 + lVar13 * 0x194);
+      uStack_58 = *(undefined8 *)(&DAT_150d5fa60 + lVar13 * 0x194);
+      uStack_50 = *(undefined8 *)(lVar14 + 0x150d5fa68);
+      local_90.ignoreBodies = ignoreBodies;
       HavokPhysics_AABBBroadphaseQuery
                 (local_b0,(hkAabb *)&local_68,&local_90,
                  (HavokPhysics_BroadphaseCollisionQueryResult *)local_d8);
@@ -296,28 +296,28 @@ HavokPhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,hkAabb *
       local_a8.collisionBuffer = 0.0;
       local_a8.phaseSelection = All;
       this = PhysicsQuery_GetAllResult
-                       ((&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[2]);
+                       ((&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[2]);
       Sys_ProfEndNamedEvent();
       Sys_ProfBeginNamedEvent(0xffff6347,"HavokPhysicsCage_Update: MP");
-      uVar17 = 0;
+      hitId_00 = 0;
       uVar9 = HavokPhysics_BroadphaseCollisionQueryResult::GetNumHits
                         ((HavokPhysics_BroadphaseCollisionQueryResult *)local_d8);
       if (uVar9 != 0) {
         do {
-          hVar10.m_serialAndIndex =
+          bodyId.m_serialAndIndex =
                HavokPhysics_BroadphaseCollisionQueryResult::GetHitBodyId
-                         ((HavokPhysics_BroadphaseCollisionQueryResult *)local_d8,uVar17);
-          if ((hVar10.m_serialAndIndex & 0xffffff) != 0xffffff) {
-            phVar11 = HavokPhysics_GetShape
-                                ((&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32
-                                 [2],hVar10);
-            if (phVar11 == (hknpShape *)0x0) {
+                         ((HavokPhysics_BroadphaseCollisionQueryResult *)local_d8,hitId_00);
+          if ((bodyId.m_serialAndIndex & 0xffffff) != 0xffffff) {
+            phVar10 = HavokPhysics_GetShape
+                                ((&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32
+                                 [2],bodyId);
+            if (phVar10 == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                                  ,0xbd,ASSERT_TYPE_ASSERT,"(shape)","%s");
             }
-            if ((phVar11->m_type).m_storage == '\t') {
-              if (7 < (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[2]) {
+            if ((phVar10->m_type).m_storage == '\t') {
+              if (7 < (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[2]) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                                    ,0x352,ASSERT_TYPE_ASSERT,
@@ -327,7 +327,7 @@ HavokPhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,hkAabb *
                                   );
               }
               if (g_havokPhysicsWorlds
-                  [(int)(&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[2]].world
+                  [(int)(&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[2]].world
                   == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
@@ -335,96 +335,96 @@ HavokPhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,hkAabb *
                                    "%s\n\tHavokPhysics Get rigid Body Transform %i: world is NULL");
               }
               puVar1 = &(g_havokPhysicsWorlds
-                         [(int)(&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[2]]
+                         [(int)(&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[2]]
                         .world)->field_0x20;
+              pauVar11 = (undefined1 (*) [16])
+                         (**(code **)(*(longlong *)puVar1 + 0x80))(puVar1,bodyId.m_serialAndIndex);
               pauVar12 = (undefined1 (*) [16])
-                         (**(code **)(*(longlong *)puVar1 + 0x80))(puVar1,hVar10.m_serialAndIndex);
-              pauVar13 = (undefined1 (*) [16])
                          (((ulonglong)
-                           (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[0] +
-                          0x14) * 0x40 + lVar16 + 0x150d5f430);
-              auVar5 = pauVar12[2];
-              auVar19 = vunpcklps_avx(*pauVar12,pauVar12[1]);
-              auVar6 = vunpckhps_avx(*pauVar12,pauVar12[1]);
+                           (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[0] +
+                          0x14) * 0x40 + lVar14 + 0x150d5f430);
+              auVar5 = pauVar11[2];
+              auVar16 = vunpcklps_avx(*pauVar11,pauVar11[1]);
+              auVar6 = vunpckhps_avx(*pauVar11,pauVar11[1]);
               auVar6 = vblendps_avx(auVar6,auVar5,0xc);
-              auVar18 = vmovlhps_avx(auVar19,auVar5);
-              auVar19 = vmovhlps_avx(auVar18,auVar19);
-              auVar19 = vshufps_avx(auVar19,auVar5,0xd4);
-              *pauVar13 = auVar18;
-              pauVar13[1] = auVar19;
-              pauVar13[2] = auVar6;
-              auVar5 = vpinsrw_avx(auVar21._0_16_,0x8000,1);
+              auVar15 = vmovlhps_avx(auVar16,auVar5);
+              auVar16 = vmovhlps_avx(auVar15,auVar16);
+              auVar16 = vshufps_avx(auVar16,auVar5,0xd4);
+              *pauVar12 = auVar15;
+              pauVar12[1] = auVar16;
+              pauVar12[2] = auVar6;
+              auVar5 = vpinsrw_avx(auVar18._0_16_,0x8000,1);
               auVar5 = vpshufd_avx(auVar5,0);
-              auVar20._0_4_ = auVar5._0_4_ ^ *(uint *)pauVar12[3];
-              auVar20._4_4_ = auVar5._4_4_ ^ *(uint *)(pauVar12[3] + 4);
-              auVar20._8_4_ = auVar5._8_4_ ^ *(uint *)(pauVar12[3] + 8);
-              auVar20._12_4_ = auVar5._12_4_ ^ *(uint *)(pauVar12[3] + 0xc);
-              auVar5 = vshufps_avx(auVar20,auVar20,0);
-              auVar7 = vshufps_avx(auVar20,auVar20,0x55);
-              auVar20 = vshufps_avx(auVar20,auVar20,0xaa);
-              *(float *)pauVar13[3] =
-                   auVar20._0_4_ * auVar6._0_4_ +
-                   auVar19._0_4_ * auVar7._0_4_ + auVar18._0_4_ * auVar5._0_4_;
-              *(float *)(pauVar13[3] + 4) =
-                   auVar20._4_4_ * auVar6._4_4_ +
-                   auVar19._4_4_ * auVar7._4_4_ + auVar18._4_4_ * auVar5._4_4_;
-              *(float *)(pauVar13[3] + 8) =
-                   auVar20._8_4_ * auVar6._8_4_ +
-                   auVar19._8_4_ * auVar7._8_4_ + auVar18._8_4_ * auVar5._8_4_;
-              *(float *)(pauVar13[3] + 0xc) =
-                   auVar20._12_4_ * auVar6._12_4_ +
-                   auVar19._12_4_ * auVar7._12_4_ + auVar18._12_4_ * auVar5._12_4_;
-              *(uint *)(lVar16 + 0x150d5fa30 +
+              auVar17._0_4_ = auVar5._0_4_ ^ *(uint *)pauVar11[3];
+              auVar17._4_4_ = auVar5._4_4_ ^ *(uint *)(pauVar11[3] + 4);
+              auVar17._8_4_ = auVar5._8_4_ ^ *(uint *)(pauVar11[3] + 8);
+              auVar17._12_4_ = auVar5._12_4_ ^ *(uint *)(pauVar11[3] + 0xc);
+              auVar5 = vshufps_avx(auVar17,auVar17,0);
+              auVar7 = vshufps_avx(auVar17,auVar17,0x55);
+              auVar17 = vshufps_avx(auVar17,auVar17,0xaa);
+              *(float *)pauVar12[3] =
+                   auVar17._0_4_ * auVar6._0_4_ +
+                   auVar16._0_4_ * auVar7._0_4_ + auVar15._0_4_ * auVar5._0_4_;
+              *(float *)(pauVar12[3] + 4) =
+                   auVar17._4_4_ * auVar6._4_4_ +
+                   auVar16._4_4_ * auVar7._4_4_ + auVar15._4_4_ * auVar5._4_4_;
+              *(float *)(pauVar12[3] + 8) =
+                   auVar17._8_4_ * auVar6._8_4_ +
+                   auVar16._8_4_ * auVar7._8_4_ + auVar15._8_4_ * auVar5._8_4_;
+              *(float *)(pauVar12[3] + 0xc) =
+                   auVar17._12_4_ * auVar6._12_4_ +
+                   auVar16._12_4_ * auVar7._12_4_ + auVar15._12_4_ * auVar5._12_4_;
+              *(uint *)(lVar14 + 0x150d5fa30 +
                        (ulonglong)
-                       (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[0] * 4) =
-                   hVar10.m_serialAndIndex;
+                       (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[0] * 4) =
+                   bodyId.m_serialAndIndex;
               HavokPhysics_CollisionQueryResult::Reset(this,true);
-              local_68.m128_u64[0] = *(undefined8 *)(&DAT_150d5fa50 + lVar15 * 0x194);
-              local_68.m128_u64[1] = *(undefined8 *)(&DAT_150d5fa58 + lVar15 * 0x194);
-              uStack_58 = *(undefined8 *)(&DAT_150d5fa60 + lVar15 * 0x194);
-              uStack_50 = *(undefined8 *)(lVar16 + 0x150d5fa68);
+              local_68.m128_u64[0] = *(undefined8 *)(&DAT_150d5fa50 + lVar13 * 0x194);
+              local_68.m128_u64[1] = *(undefined8 *)(&DAT_150d5fa58 + lVar13 * 0x194);
+              uStack_58 = *(undefined8 *)(&DAT_150d5fa60 + lVar13 * 0x194);
+              uStack_50 = *(undefined8 *)(lVar14 + 0x150d5fa68);
               HavokPhysics_AABBQuery
-                        ((&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[2],hVar10
+                        ((&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[2],bodyId
                          ,(hkAabb *)&local_68,&local_a8,this);
               *(undefined2 *)
                ((longlong)&name +
-               (ulonglong)(&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[0] * 2 +
-               lVar16) = 0;
-              uVar14 = 0;
+               (ulonglong)(&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[0] * 2 +
+               lVar14) = 0;
+              hitId = 0;
               uVar9 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
               if (uVar9 != 0) {
                 do {
-                  uVar9 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitShapeKey(this,uVar14);
+                  uVar9 = HavokPhysics_CollisionQueryResult::GetAABBQueryHitShapeKey(this,hitId);
                   if (uVar9 != 0xffffffff) {
-                    *(uint *)(lVar16 + 0x150d5f430 +
+                    *(uint *)(lVar14 + 0x150d5f430 +
                              (ulonglong)
-                             (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[1] *
+                             (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[1] *
                              4) = uVar9;
                     psVar2 = (short *)((longlong)&name +
                                       (ulonglong)
-                                      (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.
-                                      m128_u32[0] * 2 + lVar16);
+                                      (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.
+                                      m128_u32[0] * 2 + lVar14);
                     *psVar2 = *psVar2 + 1;
-                    (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_i32[1] =
-                         (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_i32[1] + 1;
-                    if (0x13f < (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[1]
+                    (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_i32[1] =
+                         (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_i32[1] + 1;
+                    if (0x13f < (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[1]
                        ) break;
                   }
-                  uVar14 = uVar14 + 1;
+                  hitId = hitId + 1;
                   uVar9 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-                } while (uVar14 < uVar9);
+                } while (hitId < uVar9);
               }
-              (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_i32[0] =
-                   (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_i32[0] + 1;
-              if ((3 < (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[0]) ||
-                 (0x13f < (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar15 * 0x65].v.m128_u32[1]))
+              (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_i32[0] =
+                   (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_i32[0] + 1;
+              if ((3 < (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[0]) ||
+                 (0x13f < (&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4)[lVar13 * 0x65].v.m128_u32[1]))
               break;
             }
           }
-          uVar17 = uVar17 + 1;
+          hitId_00 = hitId_00 + 1;
           uVar9 = HavokPhysics_BroadphaseCollisionQueryResult::GetNumHits
                             ((HavokPhysics_BroadphaseCollisionQueryResult *)local_d8);
-        } while (uVar17 < uVar9);
+        } while (hitId_00 < uVar9);
       }
       Sys_ProfEndNamedEvent();
       this_00 = hkMemHeapAllocator();
@@ -449,7 +449,7 @@ HavokPhysicsCage_Update(uint param_1,HavokPhysics_IgnoreBodies *param_2,hkAabb *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl HavokPhysicsCage_ClipPlanes(uint param_1,hkVector4f *param_2,uint param_3)
+void __cdecl HavokPhysicsCage_ClipPlanes(uint cageId,hkVector4f *planesWs,uint planeCount)
 
 {
   longlong lVar1;
@@ -466,27 +466,27 @@ void __cdecl HavokPhysicsCage_ClipPlanes(uint param_1,hkVector4f *param_2,uint p
   int iVar12;
   hknpShape *phVar13;
   hkTransformf *phVar14;
-  tmat33_t<vec3_t> *ptVar15;
-  __m128 *p_Var16;
-  ulonglong uVar17;
-  longlong lVar18;
-  ulonglong uVar19;
+  tmat33_t<vec3_t> *out;
+  __m128 *p_Var15;
+  ulonglong uVar16;
+  longlong lVar17;
+  ulonglong uVar18;
+  uint uVar19;
   uint uVar20;
-  uint uVar21;
-  longlong lVar22;
-  HavokPhysicsCage *pHVar23;
-  ulonglong uVar24;
-  float *pfVar25;
+  longlong lVar21;
+  HavokPhysicsCage *pHVar22;
+  ulonglong uVar23;
+  float *pfVar24;
+  undefined1 auVar25 [16];
   undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
-  float fVar28;
+  float fVar27;
+  undefined1 auVar28 [64];
   undefined1 auVar29 [64];
   undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
+  float fVar31;
   float fVar32;
   float fVar33;
   float fVar34;
-  float fVar35;
   undefined1 auStackY_eb8 [32];
   ushort local_e78;
   uint local_e74;
@@ -539,14 +539,14 @@ void __cdecl HavokPhysicsCage_ClipPlanes(uint param_1,hkVector4f *param_2,uint p
   
   local_e38 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_eb8;
-  local_e60 = param_3;
-  local_e48 = param_2;
-  if (3 < param_1 - 1) {
+  local_e60 = planeCount;
+  local_e48 = planesWs;
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0xf5,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  if (1 < param_3 - 1) {
+  if (1 < planeCount - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0xf6,ASSERT_TYPE_ASSERT,
@@ -554,147 +554,147 @@ void __cdecl HavokPhysicsCage_ClipPlanes(uint param_1,hkVector4f *param_2,uint p
                        "%s\n\tHavokPhysicsCage_ClipPlanes: Max number of allowed planes to clip is %d"
                       );
   }
-  lVar1 = (longlong)(int)param_1 + -1;
+  lVar1 = (longlong)(int)cageId + -1;
   local_e58 = lVar1;
   if (s_cages[lVar1].inUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0xf9,ASSERT_TYPE_ASSERT,"(s_cages[midCageIndex].inUse)","%s");
   }
-  pHVar23 = s_cages + lVar1;
+  pHVar22 = s_cages + lVar1;
   if (s_cages[lVar1].updateCount != 0) {
-    uVar20 = 0;
-    local_e40 = pHVar23;
-    if (param_3 != 0) {
-      ptVar15 = (tmat33_t<vec3_t> *)(s_midphaseCageClippedPlanes + lVar1);
-      p_Var16 = &param_2->m_quad;
+    uVar19 = 0;
+    local_e40 = pHVar22;
+    if (planeCount != 0) {
+      out = (tmat33_t<vec3_t> *)(s_midphaseCageClippedPlanes + lVar1);
+      p_Var15 = &planesWs->m_quad;
       do {
-        *(uint *)((longlong)ptVar15 + 0xa28) = uVar20;
-        local_e20._0_8_ = vmovlps_avx((undefined1  [16])*p_Var16);
-        local_e20.v[2] = (float)vextractps_avx((undefined1  [16])*p_Var16,2);
+        *(uint *)((longlong)out + 0xa28) = uVar19;
+        local_e20._0_8_ = vmovlps_avx((undefined1  [16])*p_Var15);
+        local_e20.v[2] = (float)vextractps_avx((undefined1  [16])*p_Var15,2);
         BG_AxisFromForward(&local_e20,identityMatrix33.m + 2,&local_d98);
-        MatrixTranspose(&local_d98,ptVar15);
-        *(undefined4 *)((longlong)ptVar15 + 0xa24) = 0;
-        uVar20 = uVar20 + 1;
-        ptVar15 = ptVar15 + 0xb3;
-        p_Var16 = p_Var16 + 1;
-      } while (uVar20 < param_3);
+        MatrixTranspose(&local_d98,out);
+        *(undefined4 *)((longlong)out + 0xa24) = 0;
+        uVar19 = uVar19 + 1;
+        out = out + 0xb3;
+        p_Var15 = p_Var15 + 1;
+      } while (uVar19 < planeCount);
     }
-    uVar17 = 0;
+    uVar16 = 0;
     local_e74 = 0;
     local_e70 = 0;
     if (s_cages[lVar1].shapeCount != 0) {
-      fVar28 = 32.0;
-      uVar24 = uVar17;
+      fVar27 = 32.0;
+      uVar23 = uVar16;
       do {
-        uVar20 = (uint)uVar24;
-        if (3 < uVar20) {
+        uVar19 = (uint)uVar23;
+        if (3 < uVar19) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                              ,0x2b,ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( MAX_CAGE_SHAPES )",
                              "index doesn\'t index MAX_CAGE_SHAPES\n\t%i not in [0, %i)");
         }
-        hVar4.m_serialAndIndex = pHVar23->bodyIds[uVar24].m_serialAndIndex;
-        local_e50 = uVar24;
+        hVar4.m_serialAndIndex = pHVar22->bodyIds[uVar23].m_serialAndIndex;
+        local_e50 = uVar23;
         if (((((hVar4.m_serialAndIndex & 0xffffff) == 0xffffff) ||
-             (bVar11 = HavokPhysics_IsRigidBodyValid(pHVar23->worldId,hVar4), !bVar11)) ||
+             (bVar11 = HavokPhysics_IsRigidBodyValid(pHVar22->worldId,hVar4), !bVar11)) ||
             (phVar13 = HavokPhysics_GetShape
-                                 (pHVar23->worldId,
-                                  (hknpBodyId)pHVar23->bodyIds[uVar24].m_serialAndIndex),
+                                 (pHVar22->worldId,
+                                  (hknpBodyId)pHVar22->bodyIds[uVar23].m_serialAndIndex),
             phVar13 == (hknpShape *)0x0)) || ((phVar13->m_type).m_storage != '\t')) {
-          local_e74 = (int)uVar17 + (uint)pHVar23->subshapeCount[uVar24];
-          uVar17 = (ulonglong)local_e74;
+          local_e74 = (int)uVar16 + (uint)pHVar22->subshapeCount[uVar23];
+          uVar16 = (ulonglong)local_e74;
         }
         else {
-          uVar19 = uVar24;
-          if (param_3 != 0) {
-            p_Var16 = local_118;
-            uVar17 = (ulonglong)param_3;
+          uVar18 = uVar23;
+          if (planeCount != 0) {
+            p_Var15 = local_118;
+            uVar16 = (ulonglong)planeCount;
             do {
               local_df8.m128_u64[0] =
-                   *(undefined8 *)(p_Var16->m128_i8 + ((longlong)param_2 - (longlong)local_118));
+                   *(undefined8 *)(p_Var15->m128_i8 + ((longlong)planesWs - (longlong)local_118));
               local_df8.m128_u64[1] =
                    *(ulong64 *)
-                    ((longlong)(p_Var16->m128_i8 + ((longlong)param_2 - (longlong)local_118)) + 8);
+                    ((longlong)(p_Var15->m128_i8 + ((longlong)planesWs - (longlong)local_118)) + 8);
               hkVector4f::setRotatedDir
-                        ((hkVector4f *)p_Var16,
-                         (hkMatrix3Impl<float> *)(pHVar23->worldToShape + uVar24),
+                        ((hkVector4f *)p_Var15,
+                         (hkMatrix3Impl<float> *)(pHVar22->worldToShape + uVar23),
                          (hkVector4f *)&local_df8);
-              auVar26._4_4_ = local_df8.m128_i32[3];
-              auVar26._0_4_ = local_df8._12_4_;
-              auVar26._8_4_ = local_df8.m128_i32[3];
-              auVar26._12_4_ = local_df8.m128_i32[3];
+              auVar25._4_4_ = local_df8.m128_i32[3];
+              auVar25._0_4_ = local_df8._12_4_;
+              auVar25._8_4_ = local_df8.m128_i32[3];
+              auVar25._12_4_ = local_df8.m128_i32[3];
               auVar7 = vdpps_avx((undefined1  [16])
-                                 ((hkMatrix3Impl<float> *)(pHVar23->worldToShape + uVar24))[1].
-                                 m_col0.m_quad,(undefined1  [16])*p_Var16,0x7f);
-              auVar7 = vsubps_avx(auVar26,auVar7);
-              _Var6.m128_f32 = (float  [4])vblendps_avx(*p_Var16,auVar7,8);
-              *p_Var16 = _Var6;
-              p_Var16 = p_Var16 + 1;
-              uVar17 = uVar17 - 1;
-            } while (uVar17 != 0);
-            uVar17 = (ulonglong)local_e74;
-            uVar24 = (ulonglong)local_e70;
-            uVar19 = local_e50;
+                                 ((hkMatrix3Impl<float> *)(pHVar22->worldToShape + uVar23))[1].
+                                 m_col0.m_quad,(undefined1  [16])*p_Var15,0x7f);
+              auVar7 = vsubps_avx(auVar25,auVar7);
+              _Var6.m128_f32 = (float  [4])vblendps_avx(*p_Var15,auVar7,8);
+              *p_Var15 = _Var6;
+              p_Var15 = p_Var15 + 1;
+              uVar16 = uVar16 - 1;
+            } while (uVar16 != 0);
+            uVar16 = (ulonglong)local_e74;
+            uVar23 = (ulonglong)local_e70;
+            uVar18 = local_e50;
           }
-          uVar20 = (uint)uVar24;
-          phVar14 = pHVar23->worldToShape + uVar19;
+          uVar19 = (uint)uVar23;
+          phVar14 = pHVar22->worldToShape + uVar18;
           auVar7 = *(undefined1 (*) [16])&(phVar14->m_rotation).field_0x10;
-          auVar26 = *(undefined1 (*) [16])&(phVar14->m_rotation).field_0x20;
+          auVar25 = *(undefined1 (*) [16])&(phVar14->m_rotation).field_0x20;
           auVar10 = vunpcklps_avx(*(undefined1 (*) [16])&phVar14->m_rotation,auVar7);
           auVar7 = vunpckhps_avx(*(undefined1 (*) [16])&phVar14->m_rotation,auVar7);
-          auVar7 = vblendps_avx(auVar7,auVar26,0xc);
-          auVar30 = ZEXT1664(auVar7);
-          auVar8 = vmovlhps_avx(auVar10,auVar26);
-          auVar29 = ZEXT1664(auVar8);
+          auVar7 = vblendps_avx(auVar7,auVar25,0xc);
+          auVar29 = ZEXT1664(auVar7);
+          auVar8 = vmovlhps_avx(auVar10,auVar25);
+          auVar28 = ZEXT1664(auVar8);
           auVar10 = vmovhlps_avx(auVar8,auVar10);
-          auVar10 = vshufps_avx(auVar10,auVar26,0xd4);
-          auVar31 = ZEXT1664(auVar10);
-          auVar26 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-          auVar26 = vpshufd_avx(auVar26,0);
-          auVar27._0_4_ = auVar26._0_4_ ^ (phVar14->m_translation).m_quad.m128_u32[0];
-          auVar27._4_4_ = auVar26._4_4_ ^ *(uint *)((phVar14->m_translation).m_quad.m128_i8 + 4);
-          auVar27._8_4_ = auVar26._8_4_ ^ *(uint *)((phVar14->m_translation).m_quad.m128_i8 + 8);
-          auVar27._12_4_ = auVar26._12_4_ ^ *(uint *)((phVar14->m_translation).m_quad.m128_i8 + 0xc)
+          auVar10 = vshufps_avx(auVar10,auVar25,0xd4);
+          auVar30 = ZEXT1664(auVar10);
+          auVar25 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+          auVar25 = vpshufd_avx(auVar25,0);
+          auVar26._0_4_ = auVar25._0_4_ ^ (phVar14->m_translation).m_quad.m128_u32[0];
+          auVar26._4_4_ = auVar25._4_4_ ^ *(uint *)((phVar14->m_translation).m_quad.m128_i8 + 4);
+          auVar26._8_4_ = auVar25._8_4_ ^ *(uint *)((phVar14->m_translation).m_quad.m128_i8 + 8);
+          auVar26._12_4_ = auVar25._12_4_ ^ *(uint *)((phVar14->m_translation).m_quad.m128_i8 + 0xc)
           ;
-          auVar26 = vshufps_avx(auVar27,auVar27,0);
-          auVar9 = vshufps_avx(auVar27,auVar27,0x55);
-          auVar27 = vshufps_avx(auVar27,auVar27,0xaa);
-          fVar32 = auVar9._0_4_ * auVar10._0_4_ + auVar26._0_4_ * auVar8._0_4_ +
-                   auVar27._0_4_ * auVar7._0_4_;
-          fVar33 = auVar9._4_4_ * auVar10._4_4_ + auVar26._4_4_ * auVar8._4_4_ +
-                   auVar27._4_4_ * auVar7._4_4_;
-          fVar34 = auVar9._8_4_ * auVar10._8_4_ + auVar26._8_4_ * auVar8._8_4_ +
-                   auVar27._8_4_ * auVar7._8_4_;
-          fVar35 = auVar9._12_4_ * auVar10._12_4_ + auVar26._12_4_ * auVar8._12_4_ +
-                   auVar27._12_4_ * auVar7._12_4_;
+          auVar25 = vshufps_avx(auVar26,auVar26,0);
+          auVar9 = vshufps_avx(auVar26,auVar26,0x55);
+          auVar26 = vshufps_avx(auVar26,auVar26,0xaa);
+          fVar31 = auVar9._0_4_ * auVar10._0_4_ + auVar25._0_4_ * auVar8._0_4_ +
+                   auVar26._0_4_ * auVar7._0_4_;
+          fVar32 = auVar9._4_4_ * auVar10._4_4_ + auVar25._4_4_ * auVar8._4_4_ +
+                   auVar26._4_4_ * auVar7._4_4_;
+          fVar33 = auVar9._8_4_ * auVar10._8_4_ + auVar25._8_4_ * auVar8._8_4_ +
+                   auVar26._8_4_ * auVar7._8_4_;
+          fVar34 = auVar9._12_4_ * auVar10._12_4_ + auVar25._12_4_ * auVar8._12_4_ +
+                   auVar26._12_4_ * auVar7._12_4_;
           local_e78 = 0;
-          if (pHVar23->subshapeCount[uVar19] != 0) {
+          if (pHVar22->subshapeCount[uVar18] != 0) {
             do {
-              uVar20 = (uint)uVar24;
-              uVar21 = (uint)uVar17;
-              param_2 = local_e48;
-              if (pHVar23->subshapeTotalCount <= uVar21) break;
-              uVar5 = pHVar23->shapeKeys[uVar17].m_value;
-              if (3 < uVar20) {
+              uVar19 = (uint)uVar23;
+              uVar20 = (uint)uVar16;
+              planesWs = local_e48;
+              if (pHVar22->subshapeTotalCount <= uVar20) break;
+              uVar5 = pHVar22->shapeKeys[uVar16].m_value;
+              if (3 < uVar19) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                                    ,0x2b,ASSERT_TYPE_ASSERT,
                                    "(unsigned)( index ) < (unsigned)( MAX_CAGE_SHAPES )",
                                    "index doesn\'t index MAX_CAGE_SHAPES\n\t%i not in [0, %i)");
               }
-              hVar4.m_serialAndIndex = pHVar23->bodyIds[uVar19].m_serialAndIndex;
+              hVar4.m_serialAndIndex = pHVar22->bodyIds[uVar18].m_serialAndIndex;
               if (((hVar4.m_serialAndIndex & 0xffffff) == 0xffffff) ||
-                 (bVar11 = HavokPhysics_IsRigidBodyValid(pHVar23->worldId,hVar4), !bVar11)) {
+                 (bVar11 = HavokPhysics_IsRigidBodyValid(pHVar22->worldId,hVar4), !bVar11)) {
                 phVar13 = (hknpShape *)0x0;
               }
               else {
                 phVar13 = HavokPhysics_GetShape
-                                    (pHVar23->worldId,
-                                     (hknpBodyId)pHVar23->bodyIds[uVar19].m_serialAndIndex);
+                                    (pHVar22->worldId,
+                                     (hknpBodyId)pHVar22->bodyIds[uVar18].m_serialAndIndex);
               }
-              uVar20 = 0;
+              uVar19 = 0;
               local_e68[0] = uVar5;
               if (phVar13 != (hknpShape *)0x0) {
                 local_be0 = (longlong *)0x0;
@@ -734,92 +734,92 @@ void __cdecl HavokPhysicsCage_ClipPlanes(uint param_1,hkVector4f *param_2,uint p
                     (**(code **)(*local_be0 + 8))(local_be0,0);
                     lVar1 = local_e58;
                   }
-                  for (; lVar18 = 0, uVar20 < param_3; uVar20 = uVar20 + 1) {
-                    uVar17 = (ulonglong)uVar20;
-                    lVar22 = uVar17 * 0x192c + lVar1 * 0x3258;
+                  for (; lVar17 = 0, uVar19 < planeCount; uVar19 = uVar19 + 1) {
+                    uVar16 = (ulonglong)uVar19;
+                    lVar21 = uVar16 * 0x192c + lVar1 * 0x3258;
                     local_de8 = g_vectorfConstants[0x26];
                     iVar12 = hkcdTriangleUtil::clipWithPlane
                                        ((hkVector4f *)&local_dd8,(hkVector4f *)&_Stack_dc8,
-                                        (hkVector4f *)local_db8,(hkVector4f *)(local_118 + uVar17),
+                                        (hkVector4f *)local_db8,(hkVector4f *)(local_118 + uVar16),
                                         (hkSimdFloat32 *)&local_de8,(hkVector4f *)local_f8);
                     if ((iVar12 != 0) &&
-                       (uVar21 = s_midphaseCageClippedPlanes[lVar1][uVar17].pointCount,
-                       uVar21 < 0x13f)) {
+                       (uVar20 = s_midphaseCageClippedPlanes[lVar1][uVar16].pointCount,
+                       uVar20 < 0x13f)) {
                       auVar10._4_4_ = local_f8._4_4_;
                       auVar10._0_4_ = local_f8._0_4_;
                       auVar10._8_4_ = afStack_f0[0];
                       auVar10._12_4_ = afStack_f0[1];
                       auVar7 = vshufps_avx(auVar10,auVar10,0x55);
-                      auVar26 = vshufps_avx(auVar10,auVar10,0);
+                      auVar25 = vshufps_avx(auVar10,auVar10,0);
                       auVar10 = vshufps_avx(auVar10,auVar10,0xaa);
                       local_f8._0_4_ =
-                           auVar7._0_4_ * auVar31._0_4_ + auVar26._0_4_ * auVar29._0_4_ +
-                           auVar10._0_4_ * auVar30._0_4_ + fVar32;
+                           auVar7._0_4_ * auVar30._0_4_ + auVar25._0_4_ * auVar28._0_4_ +
+                           auVar10._0_4_ * auVar29._0_4_ + fVar31;
                       local_f8._4_4_ =
-                           auVar7._4_4_ * auVar31._4_4_ + auVar26._4_4_ * auVar29._4_4_ +
-                           auVar10._4_4_ * auVar30._4_4_ + fVar33;
+                           auVar7._4_4_ * auVar30._4_4_ + auVar25._4_4_ * auVar28._4_4_ +
+                           auVar10._4_4_ * auVar29._4_4_ + fVar32;
                       afStack_f0[0] =
-                           auVar7._8_4_ * auVar31._8_4_ + auVar26._8_4_ * auVar29._8_4_ +
-                           auVar10._8_4_ * auVar30._8_4_ + fVar34;
+                           auVar7._8_4_ * auVar30._8_4_ + auVar25._8_4_ * auVar28._8_4_ +
+                           auVar10._8_4_ * auVar29._8_4_ + fVar33;
                       afStack_f0[1] =
-                           auVar7._12_4_ * auVar31._12_4_ + auVar26._12_4_ * auVar29._12_4_ +
-                           auVar10._12_4_ * auVar30._12_4_ + fVar35;
+                           auVar7._12_4_ * auVar30._12_4_ + auVar25._12_4_ * auVar28._12_4_ +
+                           auVar10._12_4_ * auVar29._12_4_ + fVar34;
                       auVar7 = vshufps_avx(local_e8,local_e8,0x55);
-                      auVar26 = vshufps_avx(local_e8,local_e8,0);
+                      auVar25 = vshufps_avx(local_e8,local_e8,0);
                       auVar10 = vshufps_avx(local_e8,local_e8,0xaa);
                       local_e8._0_4_ =
-                           auVar7._0_4_ * auVar31._0_4_ + auVar26._0_4_ * auVar29._0_4_ +
-                           auVar10._0_4_ * auVar30._0_4_ + fVar32;
+                           auVar7._0_4_ * auVar30._0_4_ + auVar25._0_4_ * auVar28._0_4_ +
+                           auVar10._0_4_ * auVar29._0_4_ + fVar31;
                       local_e8._4_4_ =
-                           auVar7._4_4_ * auVar31._4_4_ + auVar26._4_4_ * auVar29._4_4_ +
-                           auVar10._4_4_ * auVar30._4_4_ + fVar33;
+                           auVar7._4_4_ * auVar30._4_4_ + auVar25._4_4_ * auVar28._4_4_ +
+                           auVar10._4_4_ * auVar29._4_4_ + fVar32;
                       local_e8._8_4_ =
-                           auVar7._8_4_ * auVar31._8_4_ + auVar26._8_4_ * auVar29._8_4_ +
-                           auVar10._8_4_ * auVar30._8_4_ + fVar34;
+                           auVar7._8_4_ * auVar30._8_4_ + auVar25._8_4_ * auVar28._8_4_ +
+                           auVar10._8_4_ * auVar29._8_4_ + fVar33;
                       local_e8._12_4_ =
-                           auVar7._12_4_ * auVar31._12_4_ + auVar26._12_4_ * auVar29._12_4_ +
-                           auVar10._12_4_ * auVar30._12_4_ + fVar35;
-                      pfVar25 = afStack_f0;
+                           auVar7._12_4_ * auVar30._12_4_ + auVar25._12_4_ * auVar28._12_4_ +
+                           auVar10._12_4_ * auVar29._12_4_ + fVar34;
+                      pfVar24 = afStack_f0;
                       do {
-                        local_e30.v[0] = fVar28 * pfVar25[-2];
-                        local_e30.v[1] = fVar28 * pfVar25[-1];
-                        local_e30.v[2] = fVar28 * *pfVar25;
-                        lVar3 = lVar18 + (int)uVar21;
-                        AxisTransformVec3(&s_midphaseCageClippedPlanes[lVar1][uVar17].worldToPlane,
+                        local_e30.v[0] = fVar27 * pfVar24[-2];
+                        local_e30.v[1] = fVar27 * pfVar24[-1];
+                        local_e30.v[2] = fVar27 * *pfVar24;
+                        lVar3 = lVar17 + (int)uVar20;
+                        AxisTransformVec3(&s_midphaseCageClippedPlanes[lVar1][uVar16].worldToPlane,
                                           &local_e30,local_e10);
-                        *(undefined4 *)(lVar22 + 0x150d613e4 + lVar3 * 8) = local_e10[0].v[1];
-                        *(undefined4 *)(lVar22 + 0x150d613e8 + lVar3 * 8) = local_e10[0].v[2];
-                        lVar3 = (longlong)s_midphaseCageClippedPlanes[lVar1][uVar17].pointCount +
-                                0xd9 + lVar18;
+                        *(undefined4 *)(lVar21 + 0x150d613e4 + lVar3 * 8) = local_e10[0].v[1];
+                        *(undefined4 *)(lVar21 + 0x150d613e8 + lVar3 * 8) = local_e10[0].v[2];
+                        lVar3 = (longlong)s_midphaseCageClippedPlanes[lVar1][uVar16].pointCount +
+                                0xd9 + lVar17;
                         *(ulonglong *)
-                         ((longlong)&s_midphaseCageClippedPlanes[lVar1][uVar17].worldToPlane +
+                         ((longlong)&s_midphaseCageClippedPlanes[lVar1][uVar16].worldToPlane +
                          lVar3 * 0xc) = CONCAT44(local_e30.v[1],local_e30.v[0]);
-                        *(float *)(lVar22 + 0x150d613c8 + lVar3 * 0xc) = local_e30.v[2];
-                        lVar18 = lVar18 + 1;
-                        pfVar25 = pfVar25 + 4;
-                      } while (lVar18 < 2);
-                      piVar2 = &s_midphaseCageClippedPlanes[lVar1][uVar17].pointCount;
+                        *(float *)(lVar21 + 0x150d613c8 + lVar3 * 0xc) = local_e30.v[2];
+                        lVar17 = lVar17 + 1;
+                        pfVar24 = pfVar24 + 4;
+                      } while (lVar17 < 2);
+                      piVar2 = &s_midphaseCageClippedPlanes[lVar1][uVar16].pointCount;
                       *piVar2 = *piVar2 + 2;
-                      param_3 = local_e60;
+                      planeCount = local_e60;
                     }
                   }
-                  uVar24 = (ulonglong)local_e70;
-                  uVar19 = local_e50;
-                  pHVar23 = local_e40;
-                  uVar21 = local_e74;
+                  uVar23 = (ulonglong)local_e70;
+                  uVar18 = local_e50;
+                  pHVar22 = local_e40;
+                  uVar20 = local_e74;
                 }
               }
-              uVar20 = (uint)uVar24;
+              uVar19 = (uint)uVar23;
               local_e78 = local_e78 + 1;
-              local_e74 = uVar21 + 1;
-              uVar17 = (ulonglong)local_e74;
-              param_2 = local_e48;
-            } while (local_e78 < pHVar23->subshapeCount[uVar19]);
+              local_e74 = uVar20 + 1;
+              uVar16 = (ulonglong)local_e74;
+              planesWs = local_e48;
+            } while (local_e78 < pHVar22->subshapeCount[uVar18]);
           }
         }
-        local_e70 = uVar20 + 1;
-        uVar24 = (ulonglong)local_e70;
-      } while (local_e70 < pHVar23->shapeCount);
+        local_e70 = uVar19 + 1;
+        uVar23 = (ulonglong)local_e70;
+      } while (local_e70 < pHVar22->shapeCount);
     }
   }
   return;
@@ -833,7 +833,7 @@ void __cdecl HavokPhysicsCage_ClipPlanes(uint param_1,hkVector4f *param_2,uint p
 
 void __cdecl
 HavokPhysicsCage_Point3DWorldSpaceToPoint2DInPlane
-          (uint param_1,uint param_2,vec3_t *param_3,vec2_t *param_4)
+          (uint cageId,uint planeIndex,vec3_t *pointWs,vec2_t *outPoint)
 
 {
   undefined1 auStackY_78 [32];
@@ -841,20 +841,20 @@ HavokPhysicsCage_Point3DWorldSpaceToPoint2DInPlane
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (3 < param_1 - 1) {
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0x160,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  if (1 < param_2) {
+  if (1 < planeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0x161,ASSERT_TYPE_ASSERT,"(planeIndex < MAX_MIDCAGE_CLIPPLANES)","%s");
   }
-  AxisTransformVec3(&s_midphaseCageClippedPlanes[(int)(param_1 - 1)][param_2].worldToPlane,param_3,
-                    &local_48);
-  param_4->v[0] = local_48.v[1];
-  param_4->v[1] = local_48.v[2];
+  AxisTransformVec3(&s_midphaseCageClippedPlanes[(int)(cageId - 1)][planeIndex].worldToPlane,pointWs
+                    ,&local_48);
+  outPoint->v[0] = local_48.v[1];
+  outPoint->v[1] = local_48.v[2];
   return;
 }
 
@@ -868,7 +868,7 @@ HavokPhysicsCage_Point3DWorldSpaceToPoint2DInPlane
 
 bool __cdecl
 HavokPhysicsCage_SegmentCastInPlane
-          (uint param_1,vec3_t *param_2,vec3_t *param_3,uint param_4,float *param_5)
+          (uint cageId,vec3_t *startWs,vec3_t *endWs,uint planeIndex,float *outFrac)
 
 {
   dvar_t *pdVar1;
@@ -876,63 +876,63 @@ HavokPhysicsCage_SegmentCastInPlane
   bool bVar3;
   uint uVar4;
   longlong lVar5;
-  vec2_t *pvVar6;
-  ulonglong uVar7;
-  undefined1 auVar8 [16];
+  vec2_t *p3;
+  ulonglong uVar6;
+  undefined1 auVar7 [16];
   undefined1 auStackY_b8 [32];
   float local_78 [2];
   vec3_t local_70;
   vec2_t local_60;
   vec2_t local_58;
   ulonglong local_50;
-  undefined1 auVar9 [64];
+  undefined1 auVar8 [64];
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (3 < param_1 - 1) {
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0x16f,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  if (param_4 < 2) {
-    lVar5 = (longlong)(int)param_1 + -1;
+  if (planeIndex < 2) {
+    lVar5 = (longlong)(int)cageId + -1;
     if (s_cages[lVar5].inUse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                          ,0x173,ASSERT_TYPE_ASSERT,"(s_cages[midCageIndex].inUse)","%s");
     }
-    *param_5 = 1.0;
-    if (s_midphaseCageClippedPlanes[lVar5][param_4].pointCount < 1) {
+    *outFrac = 1.0;
+    if (s_midphaseCageClippedPlanes[lVar5][planeIndex].pointCount < 1) {
       bVar3 = false;
     }
     else {
-      AxisTransformVec3(&s_midphaseCageClippedPlanes[lVar5][param_4].worldToPlane,param_2,&local_70)
-      ;
+      AxisTransformVec3(&s_midphaseCageClippedPlanes[lVar5][planeIndex].worldToPlane,startWs,
+                        &local_70);
       local_58.v[0] = local_70.v[1];
       local_58.v[1] = local_70.v[2];
-      AxisTransformVec3(&s_midphaseCageClippedPlanes[lVar5][param_4].worldToPlane,param_3,&local_70)
-      ;
+      AxisTransformVec3(&s_midphaseCageClippedPlanes[lVar5][planeIndex].worldToPlane,endWs,&local_70
+                       );
       bVar3 = false;
-      auVar9 = ZEXT464(0x7f7fffff);
-      auVar8 = auVar9._0_16_;
-      pvVar6 = s_midphaseCageClippedPlanes[lVar5][param_4].points2D;
-      uVar4 = s_midphaseCageClippedPlanes[lVar5][param_4].pointCount / 2;
+      auVar8 = ZEXT464(0x7f7fffff);
+      auVar7 = auVar8._0_16_;
+      p3 = s_midphaseCageClippedPlanes[lVar5][planeIndex].points2D;
+      uVar4 = s_midphaseCageClippedPlanes[lVar5][planeIndex].pointCount / 2;
       local_60.v[0] = local_70.v[1];
       local_60.v[1] = local_70.v[2];
       if (0 < (int)uVar4) {
-        uVar7 = (ulonglong)uVar4;
+        uVar6 = (ulonglong)uVar4;
         do {
-          bVar2 = SegmentsIntersection(&local_58,&local_60,pvVar6,pvVar6 + 1,local_78);
-          if ((bVar2) && (local_78[0] < auVar9._0_4_)) {
-            auVar9 = ZEXT464((uint)local_78[0]);
+          bVar2 = SegmentsIntersection(&local_58,&local_60,p3,p3 + 1,local_78);
+          if ((bVar2) && (local_78[0] < auVar8._0_4_)) {
+            auVar8 = ZEXT464((uint)local_78[0]);
             bVar3 = true;
           }
-          auVar8 = auVar9._0_16_;
-          pvVar6 = pvVar6 + 2;
-          uVar7 = uVar7 - 1;
-        } while (uVar7 != 0);
+          auVar7 = auVar8._0_16_;
+          p3 = p3 + 2;
+          uVar6 = uVar6 - 1;
+        } while (uVar6 != 0);
       }
-      auVar8 = vminss_avx(ZEXT416((uint)*param_5),auVar8);
-      *param_5 = auVar8._0_4_;
+      auVar7 = vminss_avx(ZEXT416((uint)*outFrac),auVar7);
+      *outFrac = auVar7._0_4_;
       pdVar1 = DCONST_DVARBOOL_bg_vehicleDebugTreads;
       if (DCONST_DVARBOOL_bg_vehicleDebugTreads == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -942,8 +942,8 @@ HavokPhysicsCage_SegmentCastInPlane
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_vehicleDebugTreads);
       if ((pdVar1->current).enabled != false) {
-        CG_DebugSphere(param_2,0.2,&colorBlue,0,0);
-        CG_DebugLine(param_2,param_3,&colorGreen,0,0);
+        CG_DebugSphere(startWs,0.2,&colorBlue,0,0);
+        CG_DebugLine(startWs,endWs,&colorGreen,0,0);
       }
     }
     return bVar3;
@@ -977,10 +977,11 @@ void __cdecl HavokPhysicsCage_ResetAll(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl HavokPhysicsCage_DrawDebug(uint param_1,uint param_2)
+void __cdecl HavokPhysicsCage_DrawDebug(uint cageId,uint planesCount)
 
 {
-  hknpBodyId hVar1;
+  hknpBodyId bodyId;
+  float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
@@ -996,27 +997,26 @@ void __cdecl HavokPhysicsCage_DrawDebug(uint param_1,uint param_2)
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
+  undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  longlong lVar21;
-  bool bVar22;
-  uint uVar23;
-  hknpShape *phVar24;
-  ushort uVar25;
-  vec3_t *pvVar26;
-  ulonglong uVar27;
-  ulonglong uVar28;
-  longlong lVar29;
-  longlong lVar30;
-  HavokPhysicsCage *pHVar31;
+  longlong lVar20;
+  bool bVar21;
+  uint uVar22;
+  hknpShape *phVar23;
+  ushort uVar24;
+  vec3_t *start;
+  ulonglong uVar25;
+  ulonglong uVar26;
+  longlong lVar27;
+  longlong lVar28;
+  HavokPhysicsCage *pHVar29;
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
   undefined1 in_ZMM8 [64];
   undefined1 in_ZMM9 [64];
   undefined1 in_ZMM10 [64];
-  float fVar32;
+  float fVar30;
   undefined1 auStackY_dc8 [32];
   uint local_d88;
   longlong local_d80;
@@ -1068,44 +1068,44 @@ void __cdecl HavokPhysicsCage_DrawDebug(uint param_1,uint param_2)
   local_68 = in_ZMM9._0_16_;
   local_78 = in_ZMM10._0_16_;
   local_90 = __security_cookie ^ (ulonglong)auStackY_dc8;
-  if (3 < param_1 - 1) {
+  if (3 < cageId - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                        ,0x1bc,ASSERT_TYPE_ASSERT,"(cageId > 0 && cageId <= MAX_CAGE_COUNT)","%s");
   }
-  lVar30 = (longlong)(int)param_1 + -1;
-  local_d78 = lVar30;
-  if (s_cages[lVar30].inUse != false) {
-    pHVar31 = s_cages + lVar30;
-    if (s_cages[lVar30].updateCount != 0) {
-      uVar27 = 0;
+  lVar28 = (longlong)(int)cageId + -1;
+  local_d78 = lVar28;
+  if (s_cages[lVar28].inUse != false) {
+    pHVar29 = s_cages + lVar28;
+    if (s_cages[lVar28].updateCount != 0) {
+      uVar25 = 0;
       local_d88 = 0;
-      if (s_cages[lVar30].shapeCount != 0) {
-        lVar29 = 0;
+      if (s_cages[lVar28].shapeCount != 0) {
+        lVar27 = 0;
         local_d80 = 0;
-        fVar32 = 32.0;
-        local_d70 = pHVar31;
+        fVar30 = 32.0;
+        local_d70 = pHVar29;
         do {
-          if (3 < (uint)uVar27) {
+          if (3 < (uint)uVar25) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicscage.cpp"
                                ,0x2b,ASSERT_TYPE_ASSERT,
                                "(unsigned)( index ) < (unsigned)( MAX_CAGE_SHAPES )",
                                "index doesn\'t index MAX_CAGE_SHAPES\n\t%i not in [0, %i)");
           }
-          hVar1.m_serialAndIndex = pHVar31->bodyIds[uVar27].m_serialAndIndex;
-          if (((((hVar1.m_serialAndIndex & 0xffffff) != 0xffffff) &&
-               (bVar22 = HavokPhysics_IsRigidBodyValid(pHVar31->worldId,hVar1), bVar22)) &&
-              (phVar24 = HavokPhysics_GetShape
-                                   (pHVar31->worldId,
-                                    (hknpBodyId)pHVar31->bodyIds[uVar27].m_serialAndIndex),
-              phVar24 != (hknpShape *)0x0)) && ((phVar24->m_type).m_storage == '\t')) {
+          bodyId.m_serialAndIndex = pHVar29->bodyIds[uVar25].m_serialAndIndex;
+          if (((((bodyId.m_serialAndIndex & 0xffffff) != 0xffffff) &&
+               (bVar21 = HavokPhysics_IsRigidBodyValid(pHVar29->worldId,bodyId), bVar21)) &&
+              (phVar23 = HavokPhysics_GetShape
+                                   (pHVar29->worldId,
+                                    (hknpBodyId)pHVar29->bodyIds[uVar25].m_serialAndIndex),
+              phVar23 != (hknpShape *)0x0)) && ((phVar23->m_type).m_storage == '\t')) {
             if (drawTris != false) {
-              uVar25 = 0;
-              lVar21 = local_d80;
-              if (pHVar31->subshapeCount[uVar27] != 0) {
+              uVar24 = 0;
+              lVar20 = local_d80;
+              if (pHVar29->subshapeCount[uVar25] != 0) {
                 do {
-                  local_d80 = CONCAT44(local_d80._4_4_,pHVar31->shapeKeys[lVar29].m_value);
+                  local_d80 = CONCAT44(local_d80._4_4_,pHVar29->shapeKeys[lVar27].m_value);
                   local_b80 = (longlong *)0x0;
                   local_b78 = local_b68;
                   local_b70 = 0x800;
@@ -1124,132 +1124,132 @@ void __cdecl HavokPhysicsCage_DrawDebug(uint param_1,uint param_2)
                   uStack_cd0 = g_vectorfConstants[0x23]._8_8_;
                   local_ba8 = g_vectorfConstants[6];
                   local_d4 = 0xffff;
-                  (**(code **)(phVar24->_padding_ + 0xb0))(phVar24,&local_d80);
+                  (**(code **)(phVar23->_padding_ + 0xb0))(phVar23,&local_d80);
                   if (((uint)local_bb8 >> 4 & 1) == 0) {
                     local_b88 = hknpShapeBuffer::vftable;
                     if (local_b80 != (longlong *)0x0) {
                       (**(code **)(*local_b80 + 8))(local_b80,0);
                     }
-                    bVar22 = false;
+                    bVar21 = false;
                   }
                   else {
-                    auVar18 = vshufps_avx(local_368,local_368,0x55);
-                    fVar6 = (float)uStack_cf8;
-                    fVar9 = (float)((ulonglong)uStack_cf8 >> 0x20);
-                    fVar12 = (float)uStack_cf0;
-                    fVar15 = (float)((ulonglong)uStack_cf0 >> 0x20);
-                    auVar19 = vshufps_avx(local_368,local_368,0);
-                    fVar7 = (float)local_d08;
-                    fVar10 = (float)((ulonglong)local_d08 >> 0x20);
-                    fVar13 = (float)uStack_d00;
-                    fVar16 = (float)((ulonglong)uStack_d00 >> 0x20);
-                    auVar20 = vshufps_avx(local_368,local_368,0xaa);
-                    fVar8 = (float)local_ce8;
-                    fVar11 = (float)((ulonglong)local_ce8 >> 0x20);
-                    fVar14 = (float)uStack_ce0;
-                    fVar17 = (float)((ulonglong)uStack_ce0 >> 0x20);
-                    fVar2 = (float)uStack_cd8;
+                    auVar17 = vshufps_avx(local_368,local_368,0x55);
+                    fVar5 = (float)uStack_cf8;
+                    fVar8 = (float)((ulonglong)uStack_cf8 >> 0x20);
+                    fVar11 = (float)uStack_cf0;
+                    fVar14 = (float)((ulonglong)uStack_cf0 >> 0x20);
+                    auVar18 = vshufps_avx(local_368,local_368,0);
+                    fVar6 = (float)local_d08;
+                    fVar9 = (float)((ulonglong)local_d08 >> 0x20);
+                    fVar12 = (float)uStack_d00;
+                    fVar15 = (float)((ulonglong)uStack_d00 >> 0x20);
+                    auVar19 = vshufps_avx(local_368,local_368,0xaa);
+                    fVar7 = (float)local_ce8;
+                    fVar10 = (float)((ulonglong)local_ce8 >> 0x20);
+                    fVar13 = (float)uStack_ce0;
+                    fVar16 = (float)((ulonglong)uStack_ce0 >> 0x20);
+                    fVar1 = (float)uStack_cd8;
                     local_d48._0_4_ =
-                         auVar18._0_4_ * fVar6 + auVar19._0_4_ * fVar7 + auVar20._0_4_ * fVar8 +
-                         fVar2;
-                    fVar3 = (float)((ulonglong)uStack_cd8 >> 0x20);
+                         auVar17._0_4_ * fVar5 + auVar18._0_4_ * fVar6 + auVar19._0_4_ * fVar7 +
+                         fVar1;
+                    fVar2 = (float)((ulonglong)uStack_cd8 >> 0x20);
                     local_d48._4_4_ =
-                         auVar18._4_4_ * fVar9 + auVar19._4_4_ * fVar10 + auVar20._4_4_ * fVar11 +
-                         fVar3;
-                    fVar4 = (float)uStack_cd0;
-                    fStack_d40 = auVar18._8_4_ * fVar12 + auVar19._8_4_ * fVar13 +
-                                 auVar20._8_4_ * fVar14 + fVar4;
-                    fVar5 = (float)((ulonglong)uStack_cd0 >> 0x20);
-                    register0x0000148c =
-                         auVar18._12_4_ * fVar15 + auVar19._12_4_ * fVar16 + auVar20._12_4_ * fVar17
-                         + fVar5;
-                    auVar18 = vshufps_avx(local_358,local_358,0x55);
-                    auVar19 = vshufps_avx(local_358,local_358,0);
-                    auVar20 = vshufps_avx(local_358,local_358,0xaa);
-                    local_d38._0_4_ =
-                         auVar18._0_4_ * fVar6 + auVar19._0_4_ * fVar7 + auVar20._0_4_ * fVar8 +
+                         auVar17._4_4_ * fVar8 + auVar18._4_4_ * fVar9 + auVar19._4_4_ * fVar10 +
                          fVar2;
+                    fVar3 = (float)uStack_cd0;
+                    fStack_d40 = auVar17._8_4_ * fVar11 + auVar18._8_4_ * fVar12 +
+                                 auVar19._8_4_ * fVar13 + fVar3;
+                    fVar4 = (float)((ulonglong)uStack_cd0 >> 0x20);
+                    register0x0000148c =
+                         auVar17._12_4_ * fVar14 + auVar18._12_4_ * fVar15 + auVar19._12_4_ * fVar16
+                         + fVar4;
+                    auVar17 = vshufps_avx(local_358,local_358,0x55);
+                    auVar18 = vshufps_avx(local_358,local_358,0);
+                    auVar19 = vshufps_avx(local_358,local_358,0xaa);
+                    local_d38._0_4_ =
+                         auVar17._0_4_ * fVar5 + auVar18._0_4_ * fVar6 + auVar19._0_4_ * fVar7 +
+                         fVar1;
                     local_d38._4_4_ =
-                         auVar18._4_4_ * fVar9 + auVar19._4_4_ * fVar10 + auVar20._4_4_ * fVar11 +
-                         fVar3;
-                    fStack_d30 = auVar18._8_4_ * fVar12 + auVar19._8_4_ * fVar13 +
-                                 auVar20._8_4_ * fVar14 + fVar4;
+                         auVar17._4_4_ * fVar8 + auVar18._4_4_ * fVar9 + auVar19._4_4_ * fVar10 +
+                         fVar2;
+                    fStack_d30 = auVar17._8_4_ * fVar11 + auVar18._8_4_ * fVar12 +
+                                 auVar19._8_4_ * fVar13 + fVar3;
                     register0x0000134c =
-                         auVar18._12_4_ * fVar15 + auVar19._12_4_ * fVar16 + auVar20._12_4_ * fVar17
-                         + fVar5;
-                    auVar18 = vshufps_avx(local_348,local_348,0);
-                    auVar19 = vshufps_avx(local_348,local_348,0x55);
-                    auVar20 = vshufps_avx(local_348,local_348,0xaa);
+                         auVar17._12_4_ * fVar14 + auVar18._12_4_ * fVar15 + auVar19._12_4_ * fVar16
+                         + fVar4;
+                    auVar17 = vshufps_avx(local_348,local_348,0);
+                    auVar18 = vshufps_avx(local_348,local_348,0x55);
+                    auVar19 = vshufps_avx(local_348,local_348,0xaa);
                     local_d28._0_4_ =
-                         fVar2 + fVar8 * auVar20._0_4_ +
-                                 fVar6 * auVar19._0_4_ + fVar7 * auVar18._0_4_;
+                         fVar1 + fVar7 * auVar19._0_4_ +
+                                 fVar5 * auVar18._0_4_ + fVar6 * auVar17._0_4_;
                     local_d28._4_4_ =
-                         fVar3 + fVar11 * auVar20._4_4_ +
-                                 fVar9 * auVar19._4_4_ + fVar10 * auVar18._4_4_;
-                    fStack_d20 = fVar4 + fVar14 * auVar20._8_4_ +
-                                         fVar12 * auVar19._8_4_ + fVar13 * auVar18._8_4_;
+                         fVar2 + fVar10 * auVar19._4_4_ +
+                                 fVar8 * auVar18._4_4_ + fVar9 * auVar17._4_4_;
+                    fStack_d20 = fVar3 + fVar13 * auVar19._8_4_ +
+                                         fVar11 * auVar18._8_4_ + fVar12 * auVar17._8_4_;
                     register0x0000128c =
-                         fVar5 + fVar17 * auVar20._12_4_ +
-                                 fVar15 * auVar19._12_4_ + fVar16 * auVar18._12_4_;
+                         fVar4 + fVar16 * auVar19._12_4_ +
+                                 fVar14 * auVar18._12_4_ + fVar15 * auVar17._12_4_;
                     local_b88 = hknpShapeBuffer::vftable;
                     if (local_b80 != (longlong *)0x0) {
                       (**(code **)(*local_b80 + 8))(local_b80,0);
                     }
-                    bVar22 = true;
+                    bVar21 = true;
                   }
-                  if (bVar22) {
-                    local_b8.v[0] = fVar32 * (float)local_d48._0_4_;
-                    local_b8.v[1] = fVar32 * (float)local_d48._4_4_;
-                    local_b8.v[2] = fVar32 * fStack_d40;
-                    local_ac.v[0] = fVar32 * (float)local_d38._0_4_;
-                    local_ac.v[1] = fVar32 * (float)local_d38._4_4_;
-                    local_ac.v[2] = fVar32 * fStack_d30;
-                    local_a0.v[0] = fVar32 * (float)local_d28._0_4_;
-                    local_a0.v[1] = fVar32 * (float)local_d28._4_4_;
-                    local_a0.v[2] = fVar32 * fStack_d20;
+                  if (bVar21) {
+                    local_b8.v[0] = fVar30 * (float)local_d48._0_4_;
+                    local_b8.v[1] = fVar30 * (float)local_d48._4_4_;
+                    local_b8.v[2] = fVar30 * fStack_d40;
+                    local_ac.v[0] = fVar30 * (float)local_d38._0_4_;
+                    local_ac.v[1] = fVar30 * (float)local_d38._4_4_;
+                    local_ac.v[2] = fVar30 * fStack_d30;
+                    local_a0.v[0] = fVar30 * (float)local_d28._0_4_;
+                    local_a0.v[1] = fVar30 * (float)local_d28._4_4_;
+                    local_a0.v[2] = fVar30 * fStack_d20;
                     CG_DebugLine(&local_b8,&local_ac,&colorCyan,0,0);
                     CG_DebugLine(&local_b8,&local_a0,&colorCyan,0,0);
                     CG_DebugLine(&local_ac,&local_a0,&colorCyan,0,0);
                   }
-                  uVar25 = uVar25 + 1;
-                  lVar29 = lVar29 + 1;
-                  lVar30 = local_d78;
-                  lVar21 = lVar29;
-                } while (uVar25 < pHVar31->subshapeCount[uVar27]);
+                  uVar24 = uVar24 + 1;
+                  lVar27 = lVar27 + 1;
+                  lVar28 = local_d78;
+                  lVar20 = lVar27;
+                } while (uVar24 < pHVar29->subshapeCount[uVar25]);
               }
-              local_d80 = lVar21;
-              uVar27 = (ulonglong)local_d88;
+              local_d80 = lVar20;
+              uVar25 = (ulonglong)local_d88;
             }
-            uVar28 = (ulonglong)param_2;
-            if ((drawEdges != false) && (param_2 != 0)) {
-              lVar30 = lVar30 * 0x3258;
+            uVar26 = (ulonglong)planesCount;
+            if ((drawEdges != false) && (planesCount != 0)) {
+              lVar28 = lVar28 * 0x3258;
               do {
-                pvVar26 = (vec3_t *)
-                          ((longlong)s_midphaseCageClippedPlanes[0][0].debugPoints + lVar30);
-                uVar23 = *(int *)((longlong)s_midphaseCageClippedPlanes[0][0].debugPoints +
-                                 lVar30 + -8) / 2;
-                if (0 < (int)uVar23) {
-                  lVar29 = lVar30 - (longlong)pvVar26;
-                  uVar27 = (ulonglong)uVar23;
+                start = (vec3_t *)((longlong)s_midphaseCageClippedPlanes[0][0].debugPoints + lVar28)
+                ;
+                uVar22 = *(int *)((longlong)s_midphaseCageClippedPlanes[0][0].debugPoints +
+                                 lVar28 + -8) / 2;
+                if (0 < (int)uVar22) {
+                  lVar27 = lVar28 - (longlong)start;
+                  uVar25 = (ulonglong)uVar22;
                   do {
-                    CG_DebugLine(pvVar26,(vec3_t *)(lVar29 + 0x150d61df8 + (longlong)pvVar26),
-                                 &colorRed,0,0);
-                    pvVar26 = pvVar26 + 2;
-                    uVar27 = uVar27 - 1;
-                  } while (uVar27 != 0);
+                    CG_DebugLine(start,(vec3_t *)(lVar27 + 0x150d61df8 + (longlong)start),&colorRed,
+                                 0,0);
+                    start = start + 2;
+                    uVar25 = uVar25 - 1;
+                  } while (uVar25 != 0);
                 }
-                lVar30 = lVar30 + 0x192c;
-                uVar28 = uVar28 - 1;
-              } while (uVar28 != 0);
-              uVar27 = (ulonglong)local_d88;
-              lVar29 = local_d80;
-              lVar30 = local_d78;
-              pHVar31 = local_d70;
+                lVar28 = lVar28 + 0x192c;
+                uVar26 = uVar26 - 1;
+              } while (uVar26 != 0);
+              uVar25 = (ulonglong)local_d88;
+              lVar27 = local_d80;
+              lVar28 = local_d78;
+              pHVar29 = local_d70;
             }
           }
-          local_d88 = (int)uVar27 + 1;
-          uVar27 = (ulonglong)local_d88;
-        } while (local_d88 < pHVar31->shapeCount);
+          local_d88 = (int)uVar25 + 1;
+          uVar25 = (ulonglong)local_d88;
+        } while (local_d88 < pHVar29->shapeCount);
       }
     }
     return;

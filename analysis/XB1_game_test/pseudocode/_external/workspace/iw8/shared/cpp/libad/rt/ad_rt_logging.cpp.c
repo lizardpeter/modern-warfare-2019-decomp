@@ -5,10 +5,10 @@
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_SetLogLevel(AD_LogCategory param_1)
+void __cdecl AD_SetLogLevel(AD_LogCategory minCategory)
 
 {
-  s_logLevel = param_1;
+  s_logLevel = minCategory;
   return;
 }
 
@@ -19,10 +19,10 @@ void __cdecl AD_SetLogLevel(AD_LogCategory param_1)
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_LoggingInit(AD_RT_Options *param_1)
+void __cdecl AD_LoggingInit(AD_RT_Options *options)
 
 {
-  s_externalLogging = param_1->externalLogging;
+  s_externalLogging = options->externalLogging;
   s_logLevel = Info;
   return;
 }
@@ -59,14 +59,14 @@ void __cdecl AD_LoggingDestroy(void)
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_LogFunc(char *param_1,char *param_2,AD_LogCategory param_3,char *param_4)
+void __cdecl AD_LogFunc(char *file,char *line,AD_LogCategory category,char *string)
 
 {
   if ((s_externalLogging != (_func___cdecl_void_char_ptr_char_ptr_AD_LogCategory_char_ptr *)0x0) &&
-     ((param_3 == Always || (s_logLevel <= param_3)))) {
+     ((category == Always || (s_logLevel <= category)))) {
                     /* WARNING: Could not recover jumptable at 0x0001437d34db. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*s_externalLogging)(param_1,param_2,param_3,param_4);
+    (*s_externalLogging)(file,line,category,string);
     return;
   }
   return;
@@ -81,7 +81,7 @@ void __cdecl AD_LogFunc(char *param_1,char *param_2,AD_LogCategory param_3,char 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_LogFuncf(char *param_1,char *param_2,AD_LogCategory param_3,char *param_4)
+void __cdecl AD_LogFuncf(char *file,char *line,AD_LogCategory category,char *string)
 
 {
   ulong64 *puVar1;
@@ -94,13 +94,13 @@ void __cdecl AD_LogFuncf(char *param_1,char *param_2,AD_LogCategory param_3,char
   
   local_38 = __security_cookie ^ (ulonglong)auStack_478;
   if ((s_externalLogging != (_func___cdecl_void_char_ptr_char_ptr_AD_LogCategory_char_ptr *)0x0) &&
-     ((param_3 == Always || (s_logLevel <= param_3)))) {
+     ((category == Always || (s_logLevel <= category)))) {
     puVar1 = __local_stdio_printf_options();
     local_450 = 0;
-    local_458 = param_4;
+    local_458 = string;
     local_448 = &stack0x00000028;
     __stdio_common_vsnprintf_s(*puVar1,local_438,0x400);
-    (*s_externalLogging)(param_1,param_2,param_3,local_438);
+    (*s_externalLogging)(file,line,category,local_438);
   }
   return;
 }

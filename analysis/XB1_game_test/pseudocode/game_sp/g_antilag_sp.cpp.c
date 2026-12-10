@@ -112,19 +112,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_AntiLagSP_ShouldFixAim(gentity_s *param_1,int param_2)
+bool __cdecl G_AntiLagSP_ShouldFixAim(gentity_s *attacker,int gameTime)
 
 {
   bool bVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (attacker == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_antilag_sp.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"( attacker )","%s");
   }
-  if ((param_2 != level.time) && (param_1->client != (gclient_s *)0x0)) {
+  if ((gameTime != level.time) && (attacker->client != (gclient_s *)0x0)) {
     bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&(param_1->client->ps).eFlags,ACTIVE,0xb);
+            ::TestFlagInternal(&(attacker->client->ps).eFlags,ACTIVE,0xb);
     if (!bVar1) {
       return true;
     }
@@ -151,25 +151,25 @@ bool __cdecl G_AntiLagSP_ShouldFixAim(gentity_s *param_1,int param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GAntiLagSP::ShouldPerformBulletFireAntiLag(GAntiLagSP *this,int param_1,gentity_s *param_2)
+GAntiLagSP::ShouldPerformBulletFireAntiLag(GAntiLagSP *this,int gameTime,gentity_s *attacker)
 
 {
   bool bVar1;
   int iVar2;
-  playerState_s *ppVar3;
+  playerState_s *ps;
   
-  if (param_2->client == (gclient_s *)0x0) {
+  if (attacker->client == (gclient_s *)0x0) {
     return false;
   }
-  bVar1 = G_AntiLagSP_ShouldFixAim(param_2,param_1);
+  bVar1 = G_AntiLagSP_ShouldFixAim(attacker,gameTime);
   if (!bVar1) {
-    iVar2 = G_EntIsLinked(param_2);
+    iVar2 = G_EntIsLinked(attacker);
     if (iVar2 != 0) {
       return false;
     }
-    ppVar3 = G_GetEntityPlayerStateConst(param_2);
-    if ((ppVar3 != (playerState_s *)0x0) &&
-       (iVar2 = BGMovingPlatforms::IsOnMovingPlatform(ppVar3), iVar2 != 0)) {
+    ps = G_GetEntityPlayerStateConst(attacker);
+    if ((ps != (playerState_s *)0x0) &&
+       (iVar2 = BGMovingPlatforms::IsOnMovingPlatform(ps), iVar2 != 0)) {
       return false;
     }
   }
@@ -195,12 +195,12 @@ GAntiLagSP::ShouldPerformBulletFireAntiLag(GAntiLagSP *this,int param_1,gentity_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GAntiLagSP::ShouldPerformFireMeleeAntiLag(GAntiLagSP *this,int param_1,gentity_s *param_2)
+GAntiLagSP::ShouldPerformFireMeleeAntiLag(GAntiLagSP *this,int gameTime,gentity_s *attacker)
 
 {
   bool bVar1;
   
-  bVar1 = G_AntiLagSP_ShouldFixAim(param_2,param_1);
+  bVar1 = G_AntiLagSP_ShouldFixAim(attacker,gameTime);
   return bVar1;
 }
 
@@ -223,12 +223,12 @@ GAntiLagSP::ShouldPerformFireMeleeAntiLag(GAntiLagSP *this,int param_1,gentity_s
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GAntiLagSP::ShouldPerformMuzzlePointAntiLag(GAntiLagSP *this,int param_1,gentity_s *param_2)
+GAntiLagSP::ShouldPerformMuzzlePointAntiLag(GAntiLagSP *this,int gameTime,gentity_s *attacker)
 
 {
   bool bVar1;
   
-  bVar1 = G_AntiLagSP_ShouldFixAim(param_2,param_1);
+  bVar1 = G_AntiLagSP_ShouldFixAim(attacker,gameTime);
   return bVar1;
 }
 
@@ -252,11 +252,11 @@ GAntiLagSP::ShouldPerformMuzzlePointAntiLag(GAntiLagSP *this,int param_1,gentity
 
 void __thiscall
 GAntiLagSP::RewindPositions
-          (GAntiLagSP *this,int param_1,gentity_s *param_2,bool param_3,bool param_4,bool param_5,
-          char *param_6)
+          (GAntiLagSP *this,int gameTime,gentity_s *attacker,bool rewindMainPhysics,
+          bool rewindDetailPhysics,bool permitInvalidEntityRestore,char *debugId)
 
 {
-  if (param_2 == (gentity_s *)0x0) {
+  if (attacker == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_antilag_sp.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"( attacker != nullptr )","%s");
@@ -264,7 +264,8 @@ GAntiLagSP::RewindPositions
                     /* WARNING: Could not recover jumptable at 0x000142027b16. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(this->_padding_ + 8))
-            (this,param_1,(uint)param_5 * 0x2000 + 0x1c33,(int)(param_2->s).number);
+            (this,gameTime,(uint)permitInvalidEntityRestore * 0x2000 + 0x1c33,
+             (int)(attacker->s).number);
   return;
 }
 
@@ -286,12 +287,12 @@ GAntiLagSP::RewindPositions
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GAntiLagSP::RestorePositions(GAntiLagSP *this,gentity_s *param_1,char *param_2)
+void __thiscall GAntiLagSP::RestorePositions(GAntiLagSP *this,gentity_s *attacker,char *debugId)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142027a89. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->_padding_ + 0x10))(this,param_2,0);
+  (**(code **)(this->_padding_ + 0x10))(this,debugId,0);
   return;
 }
 
@@ -329,7 +330,7 @@ void __thiscall GAntiLagSP::RestorePositions(GAntiLagSP *this,gentity_s *param_1
 void __thiscall GAntiLagSP::ArchiveAntilagFrame(GAntiLagSP *this)
 
 {
-  GAntiLag::ArchiveScene((GAntiLag *)this,(bool *)0x0,level.time);
+  GAntiLag::ArchiveScene((GAntiLag *)this,(bool *)0x0,::level.time);
   return;
 }
 
@@ -351,7 +352,7 @@ SvAntilagArchiveInfo * __thiscall GAntiLagSP::GetAntilagTraceInfo(GAntiLagSP *th
 // global s_antilag_aab_Z 147f9eea0 HighGlobal uint (4)
 // global s_antilag_aab_X 147f9ee98 HighGlobal uint (4)
 
-void __thiscall GAntiLagSP::ArchiveSaveGame(GAntiLagSP *this,MemoryFile *param_1)
+void __thiscall GAntiLagSP::ArchiveSaveGame(GAntiLagSP *this,MemoryFile *memFile)
 
 {
   longlong *plVar1;
@@ -380,12 +381,12 @@ void __thiscall GAntiLagSP::ArchiveSaveGame(GAntiLagSP *this,MemoryFile *param_1
   uint local_58;
   
   local_68 = 0xfffffffffffffffe;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_antilag_sp.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  bVar2 = MemFile_IsWriting(param_1);
+  bVar2 = MemFile_IsWriting(memFile);
   if (bVar2) {
     uVar6 = 0;
     local_res20 = 0;
@@ -445,9 +446,9 @@ void __thiscall GAntiLagSP::ArchiveSaveGame(GAntiLagSP *this,MemoryFile *param_1
       } while (local_res20 < (uint)this->_padding_);
     }
   }
-  MemFile_ArchiveData(param_1,0x14ba40,this->m_antiLagHistoryFrames);
-  MemFile_ArchiveData(param_1,4,&this->_padding_);
-  MemFile_ArchiveData(param_1,4,(void *)((longlong)&this->_padding_ + 4));
+  MemFile_ArchiveData(memFile,0x14ba40,this->m_antiLagHistoryFrames);
+  MemFile_ArchiveData(memFile,4,&this->_padding_);
+  MemFile_ArchiveData(memFile,4,(void *)((longlong)&this->_padding_ + 4));
   plVar1 = &this->_padding_;
   if ((!bVar2) && (uVar6 = 0, (int)*plVar1 != 0)) {
     do {
@@ -560,23 +561,23 @@ LAB_1420275f2:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 BgAntiLagEntityHistory * __thiscall
-GAntiLagSP::ArchiveCharacter(GAntiLagSP *this,gentity_s *param_1,BgAntiLagFrameHistory *param_2)
+GAntiLagSP::ArchiveCharacter(GAntiLagSP *this,gentity_s *ent,BgAntiLagFrameHistory *frameHistory)
 
 {
   entityType_s eVar1;
   BgAntiLagEntityHistory *pBVar2;
   
-  eVar1 = (param_1->s).eType;
+  eVar1 = (ent->s).eType;
   if ((eVar1 != ET_PLAYER) && (eVar1 != ET_ACTOR)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_antilag_sp.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(ent->s.eType == ET_PLAYER || ent->s.eType == ET_ACTOR)",
                        "%s");
   }
-  if ((param_1->r).isInUse != '\0') {
-    pBVar2 = BgAntiLag::AllocateEntityData((BgAntiLag *)this,param_2,&param_1->s);
+  if ((ent->r).isInUse != '\0') {
+    pBVar2 = BgAntiLag::AllocateEntityData((BgAntiLag *)this,frameHistory,&ent->s);
     if (pBVar2 != (BgAntiLagEntityHistory *)0x0) {
-      (**(code **)(this->_padding_ + 0x80))(this,(int)(param_1->s).number,pBVar2,1);
+      (**(code **)(this->_padding_ + 0x80))(this,(int)(ent->s).number,pBVar2,1);
       return pBVar2;
     }
   }
@@ -588,8 +589,8 @@ GAntiLagSP::ArchiveCharacter(GAntiLagSP *this,gentity_s *param_1,BgAntiLagFrameH
 
 void __thiscall
 BgAntiLag::ConnectDataCommon<GAntiLagFrameHistorySP,BgAntiLagRewindScene>
-          (BgAntiLag *this,GAntiLagFrameHistorySP *param_1,uint param_2,
-          BgAntiLagRewindScene *param_3)
+          (BgAntiLag *this,GAntiLagFrameHistorySP *history,uint historyCount,
+          BgAntiLagRewindScene *rewind)
 
 {
   GAntiLagFrameHistorySP *_Dst;
@@ -601,22 +602,22 @@ BgAntiLag::ConnectDataCommon<GAntiLagFrameHistorySP,BgAntiLagRewindScene>
   uint uVar6;
   ulonglong uVar7;
   
-  if (param_2 < 0xc9) {
+  if (historyCount < 0xc9) {
     uVar7 = 0;
     this->m_sceneAntiLagRefCount = 0;
     this->m_sceneAntiLagContext = 0;
     this->m_sceneAntiLagTime = 0;
-    this->m_antiLagHistorySize = param_2;
-    if (param_2 != 0) {
+    this->m_antiLagHistorySize = historyCount;
+    if (historyCount != 0) {
       do {
-        _Dst = param_1 + uVar7;
+        _Dst = history + uVar7;
         memset(_Dst,0,0x10950);
         this->m_antiLagHistory[uVar7] = (BgAntiLagFrameHistory *)_Dst;
         pBVar3 = _Dst->m_entDataList;
         lVar5 = 300;
         lVar4 = 0;
         do {
-          lVar1 = (uVar7 * 0x10950 - (longlong)_Dst) + 0x3c + (longlong)param_1 + (longlong)pBVar3;
+          lVar1 = (uVar7 * 0x10950 - (longlong)_Dst) + 0x3c + (longlong)history + (longlong)pBVar3;
           *(BgAntiLagEntityHistory **)
            ((longlong)(this->m_antiLagHistory[uVar7]->entityDataStandard).m_data + lVar4) = pBVar3;
           pBVar3 = pBVar3 + 2;
@@ -632,7 +633,7 @@ BgAntiLag::ConnectDataCommon<GAntiLagFrameHistorySP,BgAntiLagRewindScene>
         ((*ppBVar2)->entityDataStandard).m_maxSize = 600;
       } while (uVar6 < this->m_antiLagHistorySize);
     }
-    this->m_rewindScene = param_3;
+    this->m_rewindScene = rewind;
     return;
   }
                     /* WARNING: Subroutine does not return */

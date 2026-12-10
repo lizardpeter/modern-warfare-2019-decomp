@@ -2,7 +2,7 @@
 
 // 1404825B0  NOWARN_UNUSED_VARIABLE<DB_AuthLoadReader_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<DB_AuthLoadReader_*>(DB_AuthLoadReader **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<DB_AuthLoadReader_*>(DB_AuthLoadReader **__formal)
 
 {
   return;
@@ -11,16 +11,16 @@ void __cdecl NOWARN_UNUSED_VARIABLE<DB_AuthLoadReader_*>(DB_AuthLoadReader **par
 
 // 140482900  DB_AuthLoad_OneTimeInit  (database/db_auth_load.cpp:381)
 
-void __cdecl DB_AuthLoad_OneTimeInit(DB_AuthLoadReader *param_1)
+void __cdecl DB_AuthLoad_OneTimeInit(DB_AuthLoadReader *reader)
 
 {
-  if (param_1 == (DB_AuthLoadReader *)0x0) {
+  if (reader == (DB_AuthLoadReader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_auth_load.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,"(reader)","%s");
   }
-  DB_CmpLoad_OneTimeInit(&param_1->state);
-  param_1->inInflate = false;
+  DB_CmpLoad_OneTimeInit(&reader->state);
+  reader->inInflate = false;
   return;
 }
 
@@ -29,85 +29,86 @@ void __cdecl DB_AuthLoad_OneTimeInit(DB_AuthLoadReader *param_1)
 
 void __cdecl
 DB_AuthLoad_InflateInit
-          (DB_AuthLoadReader *param_1,int param_2,char *param_3,EncryptionInfo *param_4)
+          (DB_AuthLoadReader *reader,int isSecure,char *filename,EncryptionInfo *keyserverEncryption
+          )
 
 {
-  if (param_1 == (DB_AuthLoadReader *)0x0) {
+  if (reader == (DB_AuthLoadReader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_auth_load.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(reader)","%s");
   }
-  if (param_1->inInflate != false) {
+  if (reader->inInflate != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_auth_load.cpp",399,
                        ASSERT_TYPE_ASSERT,"(!reader->inInflate)","%s");
   }
-  param_1->inInflate = true;
-  DB_CmpLoad_ResetForNewFile(&param_1->state,param_4);
-  if (param_2 != 0) {
+  reader->inInflate = true;
+  DB_CmpLoad_ResetForNewFile(&reader->state,keyserverEncryption);
+  if (isSecure != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_auth_load.cpp",0x1af,
                        ASSERT_TYPE_ASSERT,"(!isSecure)","%s");
   }
-  (param_1->state).stream.total_in = 0;
-  (param_1->state).stream.total_out = 0;
-  (param_1->state).stream.compressor = DB_COMPRESSOR_INVALID;
+  (reader->state).stream.total_in = 0;
+  (reader->state).stream.total_out = 0;
+  (reader->state).stream.compressor = DB_COMPRESSOR_INVALID;
   return;
 }
 
 
 // 1404826F0  DB_AuthLoad_InflateEnd  (database/db_auth_load.cpp:440)
 
-void __cdecl DB_AuthLoad_InflateEnd(DB_AuthLoadReader *param_1)
+void __cdecl DB_AuthLoad_InflateEnd(DB_AuthLoadReader *reader)
 
 {
-  if (param_1 == (DB_AuthLoadReader *)0x0) {
+  if (reader == (DB_AuthLoadReader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_auth_load.cpp",0x1b9,
                        ASSERT_TYPE_ASSERT,"(reader)","%s");
   }
-  if (param_1->inInflate == false) {
+  if (reader->inInflate == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_auth_load.cpp",0x1ba,
                        ASSERT_TYPE_ASSERT,"(reader->inInflate)","%s");
   }
-  param_1->inInflate = false;
+  reader->inInflate = false;
   return;
 }
 
 
 // 1404825C0  DB_AuthLoad_HasAvailIn  (database/db_auth_load.cpp:465)
 
-bool __cdecl DB_AuthLoad_HasAvailIn(DB_AuthLoadReader *param_1)
+bool __cdecl DB_AuthLoad_HasAvailIn(DB_AuthLoadReader *reader)
 
 {
-  return (param_1->state).stream.avail_in != 0;
+  return (reader->state).stream.avail_in != 0;
 }
 
 
 // 1404825D0  DB_AuthLoad_Inflate  (database/db_auth_load.cpp:483)
 
-DB_AuthLoad_Return __cdecl DB_AuthLoad_Inflate(DB_AuthLoadReader *param_1)
+DB_AuthLoad_Return __cdecl DB_AuthLoad_Inflate(DB_AuthLoadReader *reader)
 
 {
   bool bVar1;
   
-  if (param_1 == (DB_AuthLoadReader *)0x0) {
+  if (reader == (DB_AuthLoadReader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_auth_load.cpp",0x1e4,
                        ASSERT_TYPE_ASSERT,"(reader)","%s");
   }
-  if (param_1->inInflate == false) {
+  if (reader->inInflate == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_auth_load.cpp",0x1e5,
                        ASSERT_TYPE_ASSERT,"(reader->inInflate)","%s");
   }
-  if ((param_1->state).stream.avail_out == 0) {
+  if ((reader->state).stream.avail_out == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_auth_load.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,"(stream->avail_out)","%s");
   }
-  bVar1 = DB_CmpLoad_Decompress(&param_1->state);
+  bVar1 = DB_CmpLoad_Decompress(&reader->state);
   return (DB_AuthLoad_Return)!bVar1;
 }
 

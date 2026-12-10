@@ -39,7 +39,7 @@ bdRedeemCodeGrantedItem::bdRedeemCodeGrantedItem(bdRedeemCodeGrantedItem *this)
 
 bdRedeemCodeGrantedItem * __thiscall
 bdRedeemCodeGrantedItem::bdRedeemCodeGrantedItem
-          (bdRedeemCodeGrantedItem *this,bdRedeemCodeGrantedItem *param_1)
+          (bdRedeemCodeGrantedItem *this,bdRedeemCodeGrantedItem *copy)
 
 {
   int in_R8D;
@@ -53,7 +53,7 @@ bdRedeemCodeGrantedItem::bdRedeemCodeGrantedItem
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_itemName + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0xc)
        = &_vftable__for__bdReferencable__;
-  copyFrom(this,param_1);
+  copyFrom(this,copy);
   return this;
 }
 
@@ -61,11 +61,11 @@ bdRedeemCodeGrantedItem::bdRedeemCodeGrantedItem
 // 1436F5810  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeemcodegranteditem.cpp:27)
 
 bdRedeemCodeGrantedItem * __thiscall
-bdRedeemCodeGrantedItem::operator=(bdRedeemCodeGrantedItem *this,bdRedeemCodeGrantedItem *param_1)
+bdRedeemCodeGrantedItem::operator=(bdRedeemCodeGrantedItem *this,bdRedeemCodeGrantedItem *copy)
 
 {
-  if (this != param_1) {
-    copyFrom(this,param_1);
+  if (this != copy) {
+    copyFrom(this,copy);
   }
   return this;
 }
@@ -74,7 +74,7 @@ bdRedeemCodeGrantedItem::operator=(bdRedeemCodeGrantedItem *this,bdRedeemCodeGra
 // 1436F5D40  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeemcodegranteditem.cpp:36)
 
 bool __thiscall
-bdRedeemCodeGrantedItem::serialize(bdRedeemCodeGrantedItem *this,bdStructBufferSerializer *param_1)
+bdRedeemCodeGrantedItem::serialize(bdRedeemCodeGrantedItem *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -88,50 +88,52 @@ bdRedeemCodeGrantedItem::serialize(bdRedeemCodeGrantedItem *this,bdStructBufferS
 
 bool __thiscall
 bdRedeemCodeGrantedItem::deserialize
-          (bdRedeemCodeGrantedItem *this,bdStructBufferDeserializer *param_1)
+          (bdRedeemCodeGrantedItem *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,1,&this->m_itemId);
+  bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,1,&this->m_itemId);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readString(param_1,2,this->m_itemName,0x301);
+    bVar1 = bdStructBufferDeserializer::readString(deserializer,2,this->m_itemName,0x301);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readString(param_1,3,this->m_itemType,10);
+      bVar1 = bdStructBufferDeserializer::readString(deserializer,3,this->m_itemType,10);
       if (bVar1) {
-        bVar1 = bdStructBufferDeserializer::readString(param_1,4,this->m_itemSubtype,10);
+        bVar1 = bdStructBufferDeserializer::readString(deserializer,4,this->m_itemSubtype,10);
         if (bVar1) {
           bVar1 = bdStructBufferDeserializer::readBlob
-                            (param_1,5,this->m_itemData,0x40,&this->m_itemDataSize);
+                            (deserializer,5,this->m_itemData,0x40,&this->m_itemDataSize);
           if (bVar1) {
-            bVar1 = bdStructBufferDeserializer::readUInt32(param_1,6,&this->m_itemQuantity);
+            bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,6,&this->m_itemQuantity);
             if (bVar1) {
-              bVar1 = bdStructBufferDeserializer::readUInt32(param_1,7,&this->m_itemXp);
+              bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,7,&this->m_itemXp);
               if (bVar1) {
-                bVar1 = bdStructBufferDeserializer::readUInt32(param_1,8,&this->m_collisionField);
+                bVar1 = bdStructBufferDeserializer::readUInt32
+                                  (deserializer,8,&this->m_collisionField);
                 if (bVar1) {
-                  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,9,&this->m_expireDateTime);
+                  bVar1 = bdStructBufferDeserializer::readUInt32
+                                    (deserializer,9,&this->m_expireDateTime);
                   if (bVar1) {
                     bVar1 = bdStructBufferDeserializer::readInt64
-                                      (param_1,10,&this->m_expiryDuration);
+                                      (deserializer,10,&this->m_expiryDuration);
                     if (bVar1) {
                       bVar1 = bdStructBufferDeserializer::readUInt32
-                                        (param_1,0xb,&this->m_modDateTime);
+                                        (deserializer,0xb,&this->m_modDateTime);
                       if (bVar1) {
                         bVar1 = bdStructBufferDeserializer::readUInt32
-                                          (param_1,0xc,&this->m_usageExpiryTime);
+                                          (deserializer,0xc,&this->m_usageExpiryTime);
                         if (bVar1) {
                           bVar1 = bdStructBufferDeserializer::readUByte8
-                                            (param_1,0xd,&this->m_isEnabled);
+                                            (deserializer,0xd,&this->m_isEnabled);
                           if (bVar1) {
                             bVar1 = bdStructBufferDeserializer::readUByte8
-                                              (param_1,0xe,&this->m_isConsumable);
+                                              (deserializer,0xe,&this->m_isConsumable);
                             if (bVar1) {
                               bVar1 = bdStructBufferDeserializer::readUInt32
-                                                (param_1,0xf,&this->m_maxQuantity);
+                                                (deserializer,0xf,&this->m_maxQuantity);
                               if (bVar1) {
                                 bVar1 = bdStructBufferDeserializer::readUInt32
-                                                  (param_1,0x10,&this->m_maxUsageTime);
+                                                  (deserializer,0x10,&this->m_maxUsageTime);
                                 if (bVar1) {
                                   return true;
                                 }
@@ -180,26 +182,26 @@ void __thiscall bdRedeemCodeGrantedItem::reset(bdRedeemCodeGrantedItem *this)
 // 1436F58E0  copyFrom  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeemcodegranteditem.cpp:87)
 
 void __thiscall
-bdRedeemCodeGrantedItem::copyFrom(bdRedeemCodeGrantedItem *this,bdRedeemCodeGrantedItem *param_1)
+bdRedeemCodeGrantedItem::copyFrom(bdRedeemCodeGrantedItem *this,bdRedeemCodeGrantedItem *rhs)
 
 {
-  this->m_itemId = param_1->m_itemId;
-  bdStrlcpy(this->m_itemName,param_1->m_itemName,0x301);
-  bdStrlcpy(this->m_itemType,param_1->m_itemType,0x301);
-  bdStrlcpy(this->m_itemSubtype,param_1->m_itemSubtype,0x301);
-  memcpy(this->m_itemData,param_1->m_itemData,(ulonglong)param_1->m_itemDataSize);
-  this->m_itemDataSize = param_1->m_itemDataSize;
-  this->m_itemQuantity = param_1->m_itemQuantity;
-  this->m_itemXp = param_1->m_itemXp;
-  this->m_collisionField = param_1->m_collisionField;
-  this->m_expireDateTime = param_1->m_expireDateTime;
-  this->m_expiryDuration = param_1->m_expiryDuration;
-  this->m_modDateTime = param_1->m_modDateTime;
-  this->m_usageExpiryTime = param_1->m_usageExpiryTime;
-  this->m_isEnabled = param_1->m_isEnabled;
-  this->m_isConsumable = param_1->m_isConsumable;
-  this->m_maxQuantity = param_1->m_maxQuantity;
-  this->m_maxUsageTime = param_1->m_maxUsageTime;
+  this->m_itemId = rhs->m_itemId;
+  bdStrlcpy(this->m_itemName,rhs->m_itemName,0x301);
+  bdStrlcpy(this->m_itemType,rhs->m_itemType,0x301);
+  bdStrlcpy(this->m_itemSubtype,rhs->m_itemSubtype,0x301);
+  memcpy(this->m_itemData,rhs->m_itemData,(ulonglong)rhs->m_itemDataSize);
+  this->m_itemDataSize = rhs->m_itemDataSize;
+  this->m_itemQuantity = rhs->m_itemQuantity;
+  this->m_itemXp = rhs->m_itemXp;
+  this->m_collisionField = rhs->m_collisionField;
+  this->m_expireDateTime = rhs->m_expireDateTime;
+  this->m_expiryDuration = rhs->m_expiryDuration;
+  this->m_modDateTime = rhs->m_modDateTime;
+  this->m_usageExpiryTime = rhs->m_usageExpiryTime;
+  this->m_isEnabled = rhs->m_isEnabled;
+  this->m_isConsumable = rhs->m_isConsumable;
+  this->m_maxQuantity = rhs->m_maxQuantity;
+  this->m_maxUsageTime = rhs->m_maxUsageTime;
   return;
 }
 

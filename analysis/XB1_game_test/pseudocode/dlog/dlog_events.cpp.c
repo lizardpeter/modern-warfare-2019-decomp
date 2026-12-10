@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-DLogErrorCode __cdecl DLog_ErrorCode(errorParm_t param_1)
+DLogErrorCode __cdecl DLog_ErrorCode(errorParm_t errorParam)
 
 {
   undefined1 auStackY_48 [32];
@@ -20,13 +20,13 @@ DLogErrorCode __cdecl DLog_ErrorCode(errorParm_t param_1)
   local_18[4] = DLOG_ERROR_CODE_SCRIPT;
   local_18[5] = DLOG_ERROR_CODE_SCRIPT_DROP;
   local_18[6] = 4;
-  if (ERR_LOCALIZATION < param_1) {
+  if (ERR_LOCALIZATION < errorParam) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dlog\\dlog_events.cpp",0x22,
                        ASSERT_TYPE_ASSERT,
                        "(errorParam < ( sizeof( *array_counter( errorCodeLookup ) ) + 0 ))","%s");
   }
-  return local_18[(int)param_1];
+  return local_18[(int)errorParam];
 }
 
 
@@ -46,68 +46,68 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140990180  DLog_RecordErrorEvent  (dlog/dlog_events.cpp:74)
 
-void __cdecl DLog_RecordErrorEvent(DLogErrorCode param_1,char *param_2,char *param_3)
+void __cdecl DLog_RecordErrorEvent(DLogErrorCode code,char *message,char *stackTrace)
 
 {
   uint uVar1;
   int iVar2;
   uint uVar3;
   int iVar4;
+  ulonglong userId;
   ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  longlong lVar9;
+  uint uVar7;
+  longlong lVar8;
   
-  uVar6 = 0;
+  uVar5 = 0;
   iVar2 = BB_GetDemonwareActiveController();
-  uVar5 = uVar6;
+  userId = uVar5;
   if (-1 < iVar2) {
     iVar2 = BB_GetDemonwareActiveController();
-    uVar5 = DLog_GetUserId(iVar2);
+    userId = DLog_GetUserId(iVar2);
   }
-  uVar3 = DLog_HashString(param_2);
-  lVar9 = 0xffffffff;
-  uVar8 = 0x7fffffff;
-  uVar7 = uVar6;
+  uVar3 = DLog_HashString(message);
+  lVar8 = 0xffffffff;
+  uVar7 = 0x7fffffff;
+  uVar6 = uVar5;
   do {
-    iVar2 = (int)uVar7;
-    if (uVar3 == *(uint *)((longlong)&DAT_148dd09a0 + uVar6)) {
+    iVar2 = (int)uVar6;
+    if (uVar3 == *(uint *)((longlong)&DAT_148dd09a0 + uVar5)) {
       iVar4 = DLog_Milliseconds();
       (&DAT_148dd0c10)[iVar2] = iVar4;
-      if (param_1 != DLOG_ERROR_CODE_SYS_ERROR) {
+      if (code != DLOG_ERROR_CODE_SYS_ERROR) {
         return;
       }
       goto LAB_14099024e;
     }
-    uVar1 = *(uint *)((longlong)&DAT_148dd0c10 + uVar6);
+    uVar1 = *(uint *)((longlong)&DAT_148dd0c10 + uVar5);
     iVar4 = iVar2;
-    if (uVar8 <= uVar1) {
-      iVar4 = (int)lVar9;
+    if (uVar7 <= uVar1) {
+      iVar4 = (int)lVar8;
     }
-    uVar7 = (ulonglong)(iVar2 + 1U);
-    uVar6 = uVar6 + 4;
-    lVar9 = (longlong)iVar4;
-    if (uVar8 <= uVar1) {
-      uVar1 = uVar8;
+    uVar6 = (ulonglong)(iVar2 + 1U);
+    uVar5 = uVar5 + 4;
+    lVar8 = (longlong)iVar4;
+    if (uVar7 <= uVar1) {
+      uVar1 = uVar7;
     }
-    uVar8 = uVar1;
+    uVar7 = uVar1;
   } while (iVar2 + 1U < 0x80);
   if (-1 < iVar4) {
-    (&DAT_148dd09a0)[lVar9] = uVar3;
+    (&DAT_148dd09a0)[lVar8] = uVar3;
     iVar2 = DLog_Milliseconds();
-    (&DAT_148dd0c10)[lVar9] = iVar2;
+    (&DAT_148dd0c10)[lVar8] = iVar2;
   }
 LAB_14099024e:
   iVar2 = DS_GetCompassBuildId();
-  if (param_3 == (char *)0x0) {
-    param_3 = "";
+  if (stackTrace == (char *)0x0) {
+    stackTrace = "";
   }
-  if (param_2 == (char *)0x0) {
-    param_2 = "";
+  if (message == (char *)0x0) {
+    message = "";
   }
   DLog_RecordEvent<8192,char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-            (uVar5,"dlog_error_event","code",(uint)param_1,"message",param_2,"stack_trace",param_3,
+            (userId,"dlog_error_event","code",(uint)code,"message",message,"stack_trace",stackTrace,
              "compass_build_id",iVar2);
   return;
 }
@@ -121,8 +121,8 @@ LAB_14099024e:
 
 bool __cdecl
 DLog_RecordEvent<8192,char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,int param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,int param_10)
+          (ulong64 userId,char *name,char *<args_0>,int <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,char *<args_5>,char *<args_6>,int <args_7>)
 
 {
   bool bVar1;
@@ -135,16 +135,16 @@ DLog_RecordEvent<8192,char_const_*,int,char_const_*,char_const_*,char_const_*,ch
   
   uStack_48 = 0x14098ff47;
   local_58 = __security_cookie ^ (ulonglong)auStack_21e8;
-  local_21c8 = param_6;
+  local_21c8 = <args_3>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_21b8,param_1,local_2058,0x2000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_21b8,userId,local_2058,0x2000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_21b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_21b8,name);
     local_21b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(&local_21b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_String(&local_21b8,param_5,local_21c8,false), bVar1 &&
-         ((bVar1 = DLog_String(&local_21b8,param_7,param_8,false), bVar1 &&
-          (bVar1 = DLog_Int32(&local_21b8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_Int32(&local_21b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_String(&local_21b8,<args_2>,local_21c8,false), bVar1 &&
+         ((bVar1 = DLog_String(&local_21b8,<args_4>,<args_5>,false), bVar1 &&
+          (bVar1 = DLog_Int32(&local_21b8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_21b8), bVar1)) {
       return true;
     }
@@ -157,19 +157,19 @@ DLog_RecordEvent<8192,char_const_*,int,char_const_*,char_const_*,char_const_*,ch
 
 bool __cdecl
 DLog_Columns<int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,int param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,int param_9)
+          (DLogContext *context,char *name,int value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,int <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Int32(param_1,param_2,param_3);
+  bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -184,25 +184,25 @@ DLog_Columns<int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,int param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,int param_10)
+          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,char *<args_3>
+          ,char *<args_4>,char *<args_5>,char *<args_6>,int <args_7>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-       ((bVar1 = DLog_String(param_1,param_7,param_8,false), bVar1 &&
-        (bVar1 = DLog_Int32(param_1,param_9,param_10), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+       ((bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1 &&
+        (bVar1 = DLog_Int32(context,<args_6>,<args_7>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

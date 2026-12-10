@@ -21,7 +21,7 @@ void __cdecl SND_DeferredPlaybackInit(void)
 /* WARNING: Removing unreachable block (ram,0x0001427560fa) */
 /* WARNING: Removing unreachable block (ram,0x000142756061) */
 
-bool __cdecl SND_AddDeferredPlayback(SndPlayParams *param_1)
+bool __cdecl SND_AddDeferredPlayback(SndPlayParams *playParams)
 
 {
   undefined8 uVar1;
@@ -46,7 +46,7 @@ bool __cdecl SND_AddDeferredPlayback(SndPlayParams *param_1)
   uint uVar20;
   bool bVar21;
   
-  if ((param_1->aliasList == (SndAliasList *)0x0) && (param_1->aliasId == 0)) {
+  if ((playParams->aliasList == (SndAliasList *)0x0) && (playParams->aliasId == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_deferred_playback.cpp",0x23,
                        ASSERT_TYPE_ASSERT,
@@ -65,38 +65,38 @@ bool __cdecl SND_AddDeferredPlayback(SndPlayParams *param_1)
   } while (iVar19 == 1);
   bVar21 = (uint)s_numdeferredPlaybacks < 0x100;
   if (bVar21) {
-    uVar5 = param_1->aliasId;
-    SVar6 = param_1->playbackType;
-    fVar7 = param_1->volumeScale;
-    fVar8 = param_1->distanceScale;
-    fVar9 = param_1->pitch;
-    fVar10 = param_1->lfeScale;
+    uVar5 = playParams->aliasId;
+    SVar6 = playParams->playbackType;
+    fVar7 = playParams->volumeScale;
+    fVar8 = playParams->distanceScale;
+    fVar9 = playParams->pitch;
+    fVar10 = playParams->lfeScale;
     uVar20 = s_deferredPlaybackReadHead + s_numdeferredPlaybacks & 0xff;
     s_numdeferredPlaybacks = s_numdeferredPlaybacks + 1;
-    s_deferredPlaybacks[uVar20].playParams.aliasList = param_1->aliasList;
+    s_deferredPlaybacks[uVar20].playParams.aliasList = playParams->aliasList;
     s_deferredPlaybacks[uVar20].playParams.aliasId = uVar5;
     s_deferredPlaybacks[uVar20].playParams.playbackType = SVar6;
     s_deferredPlaybacks[uVar20].playParams.volumeScale = fVar7;
     s_deferredPlaybacks[uVar20].playParams.distanceScale = fVar8;
     s_deferredPlaybacks[uVar20].playParams.pitch = fVar9;
     s_deferredPlaybacks[uVar20].playParams.lfeScale = fVar10;
-    uVar1 = *(undefined8 *)&param_1->org;
-    uVar2 = *(undefined8 *)((longlong)&param_1->org + 8);
-    iVar19 = param_1->adsrIndex;
-    iVar11 = param_1->fadeTime;
-    s_deferredPlaybacks[uVar20].playParams.sndEnt = param_1->sndEnt;
+    uVar1 = *(undefined8 *)&playParams->org;
+    uVar2 = *(undefined8 *)((longlong)&playParams->org + 8);
+    iVar19 = playParams->adsrIndex;
+    iVar11 = playParams->fadeTime;
+    s_deferredPlaybacks[uVar20].playParams.sndEnt = playParams->sndEnt;
     *(undefined8 *)&s_deferredPlaybacks[uVar20].playParams.org = uVar1;
     *(undefined8 *)((longlong)&s_deferredPlaybacks[uVar20].playParams.org + 8) = uVar2;
     s_deferredPlaybacks[uVar20].playParams.adsrIndex = iVar19;
     s_deferredPlaybacks[uVar20].playParams.fadeTime = iVar11;
-    iVar19 = param_1->autoSimId;
-    lVar3 = param_1->autoSimTimeStamp;
-    SVar12 = param_1->autoSimShotCount;
-    bVar13 = param_1->startPaused;
-    uVar14 = *(undefined3 *)&param_1->field_0x55;
-    fVar7 = param_1->lpfCutoff;
-    fVar8 = param_1->hpfCutoff;
-    s_deferredPlaybacks[uVar20].playParams.system = param_1->system;
+    iVar19 = playParams->autoSimId;
+    lVar3 = playParams->autoSimTimeStamp;
+    SVar12 = playParams->autoSimShotCount;
+    bVar13 = playParams->startPaused;
+    uVar14 = *(undefined3 *)&playParams->field_0x55;
+    fVar7 = playParams->lpfCutoff;
+    fVar8 = playParams->hpfCutoff;
+    s_deferredPlaybacks[uVar20].playParams.system = playParams->system;
     s_deferredPlaybacks[uVar20].playParams.autoSimId = iVar19;
     s_deferredPlaybacks[uVar20].playParams.autoSimTimeStamp = lVar3;
     pSVar4 = s_deferredPlaybacks + uVar20;
@@ -105,15 +105,15 @@ bool __cdecl SND_AddDeferredPlayback(SndPlayParams *param_1)
     *(undefined3 *)&(pSVar4->playParams).field_0x55 = uVar14;
     s_deferredPlaybacks[uVar20].playParams.lpfCutoff = fVar7;
     s_deferredPlaybacks[uVar20].playParams.hpfCutoff = fVar8;
-    iVar19 = param_1->additionalStartDelayUs;
-    iVar11 = param_1->surfaceType;
-    iVar15 = param_1->contextIndex;
-    iVar16 = param_1->contextIndex2;
-    uVar5 = param_1->reflectionClass;
-    bVar13 = param_1->isADS;
-    bVar17 = param_1->preDelayed;
-    uVar18 = *(undefined6 *)&param_1->field_0x7a;
-    s_deferredPlaybacks[uVar20].playParams.startOffsetFraction = param_1->startOffsetFraction;
+    iVar19 = playParams->additionalStartDelayUs;
+    iVar11 = playParams->surfaceType;
+    iVar15 = playParams->contextIndex;
+    iVar16 = playParams->contextIndex2;
+    uVar5 = playParams->reflectionClass;
+    bVar13 = playParams->isADS;
+    bVar17 = playParams->preDelayed;
+    uVar18 = *(undefined6 *)&playParams->field_0x7a;
+    s_deferredPlaybacks[uVar20].playParams.startOffsetFraction = playParams->startOffsetFraction;
     s_deferredPlaybacks[uVar20].playParams.additionalStartDelayUs = iVar19;
     s_deferredPlaybacks[uVar20].playParams.surfaceType = iVar11;
     s_deferredPlaybacks[uVar20].playParams.contextIndex = iVar15;
@@ -142,7 +142,7 @@ bool __cdecl SND_AddDeferredPlayback(SndPlayParams *param_1)
 /* WARNING: Removing unreachable block (ram,0x0001427562ee) */
 /* WARNING: Removing unreachable block (ram,0x000142756261) */
 
-void __cdecl SND_DeferredPlaybackWorker(void *param_1)
+void __cdecl SND_DeferredPlaybackWorker(void *cmdInfo)
 
 {
   SndDeferredPlaybackEvent *pSVar1;

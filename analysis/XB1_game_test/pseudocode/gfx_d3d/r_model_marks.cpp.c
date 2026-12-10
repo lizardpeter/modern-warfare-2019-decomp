@@ -31,31 +31,32 @@ bool __cdecl R_ShouldDrawFxModelVerts(void)
 
 void __cdecl
 R_GenerateMarkVertsForDynamicModels
-          (FxMarksSystem *param_1,FxCamera *param_2,GfxSceneMarkDrawData *param_3,uint *param_4,
-          int param_5)
+          (FxMarksSystem *marksSystem,FxCamera *camera,GfxSceneMarkDrawData *drawData,
+          uint *indexCount,int viewmodelClientIndex)
 
 {
   ushort uVar1;
-  GfxPlacement *pGVar2;
-  int iVar3;
-  byte *pbVar4;
+  GfxPlacement *placement;
+  int iVar2;
+  byte *pbVar3;
   
-  pbVar4 = param_3->brushVisData;
-  if (pbVar4 != (byte *)0x0) {
-    iVar3 = 0;
-    if (param_3->brushCount != 0) {
-      pGVar2 = &scene.sceneBrush[0].placement;
+  pbVar3 = drawData->brushVisData;
+  if (pbVar3 != (byte *)0x0) {
+    iVar2 = 0;
+    if (drawData->brushCount != 0) {
+      placement = &scene.sceneBrush[0].placement;
       do {
-        if (((*pbVar4 & 1) != 0) &&
-           (uVar1 = *(ushort *)((longlong)&pGVar2[-1].quat + 0xc),
-           uVar1 < param_3->entnumOrdinaryEnd)) {
+        if (((*pbVar3 & 1) != 0) &&
+           (uVar1 = *(ushort *)((longlong)&placement[-1].quat + 0xc),
+           uVar1 < drawData->entnumOrdinaryEnd)) {
           FX_GenerateMarkVertsForEntBrush
-                    (param_1,param_2,param_3->dpvsLocalClientNum,(uint)uVar1,param_4,pGVar2);
+                    (marksSystem,camera,drawData->dpvsLocalClientNum,(uint)uVar1,indexCount,
+                     placement);
         }
-        iVar3 = iVar3 + 1;
-        pbVar4 = pbVar4 + 1;
-        pGVar2 = (GfxPlacement *)((longlong)&pGVar2[3].quat + 4);
-      } while (iVar3 != param_3->brushCount);
+        iVar2 = iVar2 + 1;
+        pbVar3 = pbVar3 + 1;
+        placement = (GfxPlacement *)((longlong)&placement[3].quat + 4);
+      } while (iVar2 != drawData->brushCount);
     }
     return;
   }

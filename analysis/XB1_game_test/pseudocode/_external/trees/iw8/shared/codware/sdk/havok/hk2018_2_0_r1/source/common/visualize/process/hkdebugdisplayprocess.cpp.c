@@ -5,7 +5,7 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hkDebugDisplayProcess::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hkDebugDisplayProcess::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;

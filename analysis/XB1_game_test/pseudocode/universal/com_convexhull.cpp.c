@@ -2,7 +2,7 @@
 
 // 141806A70  Com_InitialHull  (universal/com_convexhull.cpp:18)
 
-void __cdecl Com_InitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint *param_4)
+void __cdecl Com_InitialHull(vec2_t *points,uint *pointOrder,uint pointCount,uint *hullOrder)
 
 {
   uint uVar1;
@@ -17,17 +17,17 @@ void __cdecl Com_InitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint *pa
   
   uVar8 = 1;
   uVar4 = 0;
-  *param_2 = 0;
-  if (1 < param_3) {
+  *pointOrder = 0;
+  if (1 < pointCount) {
     uVar5 = uVar4;
-    if (3 < param_3 - 1) {
+    if (3 < pointCount - 1) {
       uVar2 = 3;
-      puVar3 = param_2 + 3;
-      pfVar7 = (float *)((longlong)param_1 + 0x14);
+      puVar3 = pointOrder + 3;
+      pfVar7 = (float *)((longlong)points + 0x14);
       do {
         puVar3[-2] = uVar8;
-        if (pfVar7[-2] < *(float *)((longlong)param_1 + uVar5 * 8 + 4)) {
-          if (pfVar7[-2] < *(float *)((longlong)param_1 + uVar4 * 8 + 4)) {
+        if (pfVar7[-2] < *(float *)((longlong)points + uVar5 * 8 + 4)) {
+          if (pfVar7[-2] < *(float *)((longlong)points + uVar4 * 8 + 4)) {
             uVar4 = (ulonglong)uVar8;
           }
         }
@@ -37,13 +37,13 @@ void __cdecl Com_InitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint *pa
         uVar1 = uVar2 - 1;
         uVar6 = (ulonglong)uVar1;
         puVar3[-1] = uVar1;
-        if ((*pfVar7 < *(float *)((longlong)param_1 + uVar5 * 8 + 4)) &&
-           (uVar6 = uVar5, *pfVar7 < *(float *)((longlong)param_1 + uVar4 * 8 + 4))) {
+        if ((*pfVar7 < *(float *)((longlong)points + uVar5 * 8 + 4)) &&
+           (uVar6 = uVar5, *pfVar7 < *(float *)((longlong)points + uVar4 * 8 + 4))) {
           uVar4 = (ulonglong)uVar1;
         }
         *puVar3 = uVar2;
-        if (pfVar7[2] < *(float *)((longlong)param_1 + uVar6 * 8 + 4)) {
-          if (pfVar7[2] < *(float *)((longlong)param_1 + uVar4 * 8 + 4)) {
+        if (pfVar7[2] < *(float *)((longlong)points + uVar6 * 8 + 4)) {
+          if (pfVar7[2] < *(float *)((longlong)points + uVar4 * 8 + 4)) {
             uVar4 = (ulonglong)uVar2;
           }
         }
@@ -53,24 +53,24 @@ void __cdecl Com_InitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint *pa
         uVar1 = uVar2 + 1;
         uVar5 = (ulonglong)uVar1;
         puVar3[1] = uVar1;
-        if ((pfVar7[4] < *(float *)((longlong)param_1 + uVar6 * 8 + 4)) &&
-           (uVar5 = uVar6, pfVar7[4] < *(float *)((longlong)param_1 + uVar4 * 8 + 4))) {
+        if ((pfVar7[4] < *(float *)((longlong)points + uVar6 * 8 + 4)) &&
+           (uVar5 = uVar6, pfVar7[4] < *(float *)((longlong)points + uVar4 * 8 + 4))) {
           uVar4 = (ulonglong)uVar1;
         }
         puVar3 = puVar3 + 4;
         pfVar7 = pfVar7 + 8;
         uVar8 = uVar8 + 4;
         uVar2 = uVar2 + 4;
-      } while (uVar8 < param_3 - 3);
+      } while (uVar8 < pointCount - 3);
     }
     uVar2 = (uint)uVar5;
-    if (uVar8 < param_3) {
-      puVar3 = param_2 + uVar8;
-      pfVar7 = (float *)((longlong)param_1 + (ulonglong)uVar8 * 8 + 4);
+    if (uVar8 < pointCount) {
+      puVar3 = pointOrder + uVar8;
+      pfVar7 = (float *)((longlong)points + (ulonglong)uVar8 * 8 + 4);
       do {
         *puVar3 = uVar8;
-        if (*pfVar7 < *(float *)((longlong)param_1 + uVar5 * 8 + 4)) {
-          if (*pfVar7 < *(float *)((longlong)param_1 + uVar4 * 8 + 4)) {
+        if (*pfVar7 < *(float *)((longlong)points + uVar5 * 8 + 4)) {
+          if (*pfVar7 < *(float *)((longlong)points + uVar4 * 8 + 4)) {
             uVar4 = (ulonglong)uVar8;
           }
         }
@@ -81,29 +81,29 @@ void __cdecl Com_InitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint *pa
         puVar3 = puVar3 + 1;
         pfVar7 = pfVar7 + 2;
         uVar8 = uVar8 + 1;
-      } while (uVar8 < param_3);
+      } while (uVar8 < pointCount);
     }
     uVar8 = (uint)uVar4;
     if (uVar8 != uVar2) {
-      uVar1 = param_3 - 1;
-      *param_4 = uVar8;
-      param_4[1] = uVar2;
-      uVar9 = param_3 - 2;
+      uVar1 = pointCount - 1;
+      *hullOrder = uVar8;
+      hullOrder[1] = uVar2;
+      uVar9 = pointCount - 2;
       if (uVar8 <= uVar2) {
-        uVar8 = param_2[uVar2];
-        param_2[uVar2] = param_2[uVar1];
-        param_2[uVar1] = uVar8;
-        uVar8 = param_2[uVar4];
-        param_2[uVar4] = param_2[uVar9];
-        param_2[uVar9] = uVar8;
+        uVar8 = pointOrder[uVar2];
+        pointOrder[uVar2] = pointOrder[uVar1];
+        pointOrder[uVar1] = uVar8;
+        uVar8 = pointOrder[uVar4];
+        pointOrder[uVar4] = pointOrder[uVar9];
+        pointOrder[uVar9] = uVar8;
         return;
       }
-      uVar8 = param_2[uVar4];
-      param_2[uVar4] = param_2[uVar1];
-      param_2[uVar1] = uVar8;
-      uVar8 = param_2[uVar2];
-      param_2[uVar2] = param_2[uVar9];
-      param_2[uVar9] = uVar8;
+      uVar8 = pointOrder[uVar4];
+      pointOrder[uVar4] = pointOrder[uVar1];
+      pointOrder[uVar1] = uVar8;
+      uVar8 = pointOrder[uVar2];
+      pointOrder[uVar2] = pointOrder[uVar9];
+      pointOrder[uVar9] = uVar8;
       return;
     }
   }
@@ -117,8 +117,8 @@ void __cdecl Com_InitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint *pa
 
 uint __cdecl
 Com_RecursivelyGrowHull
-          (vec2_t *param_1,uint *param_2,uint param_3,uint param_4,uint param_5,uint *param_6,
-          uint param_7)
+          (vec2_t *points,uint *pointOrder,uint pointCount,uint firstIndex,uint secondIndex,
+          uint *hullOrder,uint hullPointCount)
 
 {
   float fVar1;
@@ -138,41 +138,42 @@ Com_RecursivelyGrowHull
   undefined1 auVar16 [64];
   ulonglong uVar9;
   
-  if (param_3 == 0) {
+  if (pointCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(pointCount > 0)","%s");
   }
-  if ((param_5 != param_4 + 1) && ((param_4 != param_7 - 1 || (param_5 != 0)))) {
+  if ((secondIndex != firstIndex + 1) && ((firstIndex != hullPointCount - 1 || (secondIndex != 0))))
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,
                        "(secondIndex == firstIndex + 1 || (firstIndex == hullPointCount - 1 && secondIndex == 0))"
                        ,"%s");
   }
-  uVar5 = (ulonglong)param_6[param_4];
+  uVar5 = (ulonglong)hullOrder[firstIndex];
   uVar10 = 0;
-  uVar7 = param_3 - 1;
+  uVar7 = pointCount - 1;
   uVar9 = (ulonglong)uVar7;
   auVar16 = ZEXT464(0x3a83126f);
-  fVar1 = *(float *)((longlong)param_1 + uVar5 * 8 + 4);
-  fVar3 = param_1[param_6[param_5]].v[0] - param_1[uVar5].v[0];
-  fVar4 = fVar1 - *(float *)((longlong)param_1 + (ulonglong)param_6[param_5] * 8 + 4);
+  fVar1 = *(float *)((longlong)points + uVar5 * 8 + 4);
+  fVar3 = points[hullOrder[secondIndex]].v[0] - points[uVar5].v[0];
+  fVar4 = fVar1 - *(float *)((longlong)points + (ulonglong)hullOrder[secondIndex] * 8 + 4);
   auVar14 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar4 * fVar4));
   auVar15 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
   auVar15 = vblendvps_avx(auVar14,SUB6416(ZEXT464(0x3f800000),0),auVar15);
   fVar13 = 1.0 / auVar15._0_4_;
   fVar3 = fVar3 * fVar13;
   fVar4 = fVar4 * fVar13;
-  fVar1 = fVar4 * param_1[uVar5].v[0] + fVar3 * fVar1;
+  fVar1 = fVar4 * points[uVar5].v[0] + fVar3 * fVar1;
   uVar12 = 0xffffffff;
   if (-1 < (int)uVar7) {
     lVar6 = (longlong)(int)uVar7;
     lVar11 = 0;
     do {
       auVar15 = auVar16._0_16_;
-      fVar13 = fVar3 * *(float *)((longlong)param_1 + (ulonglong)param_2[lVar11] * 8 + 4) +
-               fVar4 * param_1[param_2[lVar11]].v[0];
+      fVar13 = fVar3 * *(float *)((longlong)points + (ulonglong)pointOrder[lVar11] * 8 + 4) +
+               fVar4 * points[pointOrder[lVar11]].v[0];
       uVar7 = uVar10;
       while (fVar13 = fVar13 - fVar1, 0.0 < fVar13) {
         uVar10 = uVar7;
@@ -186,16 +187,16 @@ Com_RecursivelyGrowHull
         if (lVar6 < lVar11) goto LAB_141806fce;
         auVar15 = vmaxss_avx(ZEXT416((uint)fVar13),auVar16._0_16_);
         auVar16 = ZEXT1664(auVar15);
-        fVar13 = fVar3 * *(float *)((longlong)param_1 + (ulonglong)param_2[lVar11] * 8 + 4) +
-                 fVar4 * param_1[param_2[lVar11]].v[0];
+        fVar13 = fVar3 * *(float *)((longlong)points + (ulonglong)pointOrder[lVar11] * 8 + 4) +
+                 fVar4 * points[pointOrder[lVar11]].v[0];
       }
       if ((int)uVar9 < (int)uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",
                            0x67,ASSERT_TYPE_SANITY,"( botIndex <= topIndex )","%s");
       }
-      fVar13 = fVar3 * *(float *)((longlong)param_1 + (ulonglong)param_2[lVar6] * 8 + 4) +
-               fVar4 * param_1[param_2[lVar6]].v[0];
+      fVar13 = fVar3 * *(float *)((longlong)points + (ulonglong)pointOrder[lVar6] * 8 + 4) +
+               fVar4 * points[pointOrder[lVar6]].v[0];
       while( true ) {
         fVar13 = fVar13 - fVar1;
         iVar8 = (int)uVar9;
@@ -204,8 +205,8 @@ Com_RecursivelyGrowHull
         lVar6 = lVar6 + -1;
         uVar10 = uVar7;
         if (lVar6 < lVar11) goto LAB_141806fce;
-        fVar13 = fVar3 * *(float *)((longlong)param_1 + (ulonglong)param_2[lVar6] * 8 + 4) +
-                 fVar4 * param_1[param_2[lVar6]].v[0];
+        fVar13 = fVar3 * *(float *)((longlong)points + (ulonglong)pointOrder[lVar6] * 8 + 4) +
+                 fVar4 * points[pointOrder[lVar6]].v[0];
       }
       uVar10 = uVar7;
       if (fVar13 <= auVar15._0_4_) {
@@ -222,9 +223,9 @@ Com_RecursivelyGrowHull
       lVar11 = lVar11 + 1;
       uVar10 = uVar7 + 1;
       lVar6 = lVar6 + -1;
-      uVar2 = param_2[uVar7];
-      param_2[uVar7] = param_2[uVar9];
-      param_2[uVar9] = uVar2;
+      uVar2 = pointOrder[uVar7];
+      pointOrder[uVar7] = pointOrder[uVar9];
+      pointOrder[uVar9] = uVar2;
       uVar9 = (ulonglong)(iVar8 - 1U);
     } while ((int)uVar10 <= (int)(iVar8 - 1U));
   }
@@ -237,30 +238,33 @@ LAB_141806fce:
   }
   if ((int)uVar12 <= (int)uVar7) {
     if (-1 < (int)uVar12) {
-      uVar10 = param_2[uVar12];
-      param_2[uVar12] = param_2[uVar9];
-      uVar12 = param_4 + 1;
-      param_2[uVar9] = uVar10;
-      uVar10 = param_2[(int)uVar7];
-      if (param_7 < uVar12) {
+      uVar10 = pointOrder[uVar12];
+      pointOrder[uVar12] = pointOrder[uVar9];
+      uVar12 = firstIndex + 1;
+      pointOrder[uVar9] = uVar10;
+      uVar10 = pointOrder[(int)uVar7];
+      if (hullPointCount < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",
                            0x3a,ASSERT_TYPE_ASSERT,"( newIndex ) <= ( hullPointCount )",
                            "newIndex not in [0, hullPointCount]\n\t%u not in [0, %u]");
       }
-      memmove(param_6 + (param_4 + 2),param_6 + uVar12,(ulonglong)(param_7 - uVar12) << 2);
-      param_7 = param_7 + 1;
-      param_6[uVar12] = uVar10;
+      memmove(hullOrder + (firstIndex + 2),hullOrder + uVar12,
+              (ulonglong)(hullPointCount - uVar12) << 2);
+      hullPointCount = hullPointCount + 1;
+      hullOrder[uVar12] = uVar10;
       if (uVar7 != 0) {
         uVar10 = 0;
-        if (param_5 != 0) {
-          uVar10 = param_4 + 2;
+        if (secondIndex != 0) {
+          uVar10 = firstIndex + 2;
         }
-        uVar10 = Com_RecursivelyGrowHull(param_1,param_2,uVar7,uVar12,uVar10,param_6,param_7);
-        param_7 = Com_RecursivelyGrowHull(param_1,param_2,uVar7,param_4,uVar12,param_6,uVar10);
+        uVar10 = Com_RecursivelyGrowHull
+                           (points,pointOrder,uVar7,uVar12,uVar10,hullOrder,hullPointCount);
+        hullPointCount =
+             Com_RecursivelyGrowHull(points,pointOrder,uVar7,firstIndex,uVar12,hullOrder,uVar10);
       }
     }
-    return param_7;
+    return hullPointCount;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",0x82,
@@ -270,7 +274,7 @@ LAB_141806fce:
 
 // 141806370  Com_GrowInitialHull  (universal/com_convexhull.cpp:156)
 
-uint __cdecl Com_GrowInitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint *param_4)
+uint __cdecl Com_GrowInitialHull(vec2_t *points,uint *pointOrder,uint pointCount,uint *hullOrder)
 
 {
   float fVar1;
@@ -294,19 +298,19 @@ uint __cdecl Com_GrowInitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint
   undefined1 auVar20 [64];
   ulonglong uVar15;
   
-  if (param_3 == 0) {
+  if (pointCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(pointCount >= 1)","%s");
   }
-  uVar9 = (ulonglong)*param_4;
-  uVar13 = param_3 - 1;
+  uVar9 = (ulonglong)*hullOrder;
+  uVar13 = pointCount - 1;
   uVar15 = (ulonglong)uVar13;
   uVar11 = 0;
   uVar8 = 0xffffffff;
-  fVar2 = *(float *)((longlong)param_1 + (ulonglong)param_4[1] * 8 + 4) -
-          *(float *)((longlong)param_1 + uVar9 * 8 + 4);
-  fVar3 = param_1[uVar9].v[0] - param_1[param_4[1]].v[0];
+  fVar2 = *(float *)((longlong)points + (ulonglong)hullOrder[1] * 8 + 4) -
+          *(float *)((longlong)points + uVar9 * 8 + 4);
+  fVar3 = points[uVar9].v[0] - points[hullOrder[1]].v[0];
   auVar20 = ZEXT464(0x3a83126f);
   auVar18 = ZEXT464(0xba83126f);
   auVar17 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2));
@@ -315,7 +319,7 @@ uint __cdecl Com_GrowInitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint
   fVar16 = 1.0 / auVar19._0_4_;
   fVar3 = fVar3 * fVar16;
   fVar2 = fVar2 * fVar16;
-  fVar16 = fVar2 * param_1[uVar9].v[0] + fVar3 * *(float *)((longlong)param_1 + uVar9 * 8 + 4);
+  fVar16 = fVar2 * points[uVar9].v[0] + fVar3 * *(float *)((longlong)points + uVar9 * 8 + 4);
   uVar7 = 0xffffffff;
   if (-1 < (int)uVar13) {
     lVar12 = (longlong)(int)uVar13;
@@ -323,8 +327,8 @@ uint __cdecl Com_GrowInitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint
     uVar7 = 0xffffffff;
     do {
       auVar19 = auVar20._0_16_;
-      fVar1 = fVar3 * *(float *)((longlong)param_1 + (ulonglong)param_2[lVar10] * 8 + 4) +
-              fVar2 * param_1[param_2[lVar10]].v[0];
+      fVar1 = fVar3 * *(float *)((longlong)points + (ulonglong)pointOrder[lVar10] * 8 + 4) +
+              fVar2 * points[pointOrder[lVar10]].v[0];
       uVar13 = uVar7;
       while( true ) {
         fVar1 = fVar1 - fVar16;
@@ -339,8 +343,8 @@ uint __cdecl Com_GrowInitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint
         if (lVar12 < lVar10) goto LAB_141806684;
         auVar19 = vmaxss_avx(ZEXT416((uint)fVar1),auVar20._0_16_);
         auVar20 = ZEXT1664(auVar19);
-        fVar1 = fVar3 * *(float *)((longlong)param_1 + (ulonglong)param_2[lVar10] * 8 + 4) +
-                fVar2 * param_1[param_2[lVar10]].v[0];
+        fVar1 = fVar3 * *(float *)((longlong)points + (ulonglong)pointOrder[lVar10] * 8 + 4) +
+                fVar2 * points[pointOrder[lVar10]].v[0];
         uVar13 = uVar7;
       }
       uVar9 = uVar11;
@@ -353,8 +357,8 @@ uint __cdecl Com_GrowInitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",
                            0xcb,ASSERT_TYPE_SANITY,"( botIndex <= topIndex )","%s");
       }
-      fVar1 = fVar3 * *(float *)((longlong)param_1 + (ulonglong)param_2[lVar12] * 8 + 4) +
-              fVar2 * param_1[param_2[lVar12]].v[0];
+      fVar1 = fVar3 * *(float *)((longlong)points + (ulonglong)pointOrder[lVar12] * 8 + 4) +
+              fVar2 * points[pointOrder[lVar12]].v[0];
       uVar5 = (uint)uVar9;
       while( true ) {
         fVar1 = fVar1 - fVar16;
@@ -371,8 +375,8 @@ uint __cdecl Com_GrowInitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint
         if (lVar12 < lVar10) goto LAB_141806684;
         uVar9 = (ulonglong)uVar8;
         auVar17 = vminss_avx(ZEXT416((uint)fVar1),auVar17);
-        fVar1 = fVar3 * *(float *)((longlong)param_1 + (ulonglong)param_2[lVar12] * 8 + 4) +
-                fVar2 * param_1[param_2[lVar12]].v[0];
+        fVar1 = fVar3 * *(float *)((longlong)points + (ulonglong)pointOrder[lVar12] * 8 + 4) +
+                fVar2 * points[pointOrder[lVar12]].v[0];
         uVar5 = uVar8;
       }
       uVar7 = uVar6;
@@ -386,11 +390,11 @@ uint __cdecl Com_GrowInitialHull(vec2_t *param_1,uint *param_2,uint param_3,uint
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",
                            0xe2,ASSERT_TYPE_SANITY,"( botIndex < topIndex )","%s");
       }
-      uVar13 = param_2[uVar11];
-      param_2[uVar11] = param_2[uVar15];
+      uVar13 = pointOrder[uVar11];
+      pointOrder[uVar11] = pointOrder[uVar15];
       lVar10 = lVar10 + 1;
       uVar11 = (ulonglong)(uVar6 + 1);
-      param_2[uVar15] = uVar13;
+      pointOrder[uVar15] = uVar13;
       uVar15 = (ulonglong)(uVar14 - 1);
       lVar12 = lVar12 + -1;
       if (uVar5 != uVar6) {
@@ -417,16 +421,16 @@ LAB_141806684:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",
                            0xf4,ASSERT_TYPE_SANITY,"( frontIndex <= topIndex )","%s");
       }
-      uVar6 = param_2[uVar7];
-      param_2[uVar7] = param_2[uVar15];
-      param_2[uVar15] = uVar6;
-      uVar7 = param_2[(int)uVar13];
-      memmove(param_4 + 3,param_4 + 2,0);
-      param_4[2] = uVar7;
+      uVar6 = pointOrder[uVar7];
+      pointOrder[uVar7] = pointOrder[uVar15];
+      pointOrder[uVar15] = uVar6;
+      uVar7 = pointOrder[(int)uVar13];
+      memmove(hullOrder + 3,hullOrder + 2,0);
+      hullOrder[2] = uVar7;
       uVar6 = 3;
       if (0 < (int)uVar13) {
-        uVar7 = Com_RecursivelyGrowHull(param_1,param_2,uVar13,2,0,param_4,3);
-        uVar6 = Com_RecursivelyGrowHull(param_1,param_2,uVar13,1,2,param_4,uVar7);
+        uVar7 = Com_RecursivelyGrowHull(points,pointOrder,uVar13,2,0,hullOrder,3);
+        uVar6 = Com_RecursivelyGrowHull(points,pointOrder,uVar13,1,2,hullOrder,uVar7);
       }
     }
     if (-1 < (int)uVar8) {
@@ -435,23 +439,23 @@ LAB_141806684:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",
                            0x102,ASSERT_TYPE_SANITY,"( backIndex >= botIndex )","%s");
       }
-      uVar7 = param_2[uVar8];
-      param_2[uVar8] = param_2[uVar11];
-      param_2[uVar11] = uVar7;
-      uVar7 = param_2[iVar4];
+      uVar7 = pointOrder[uVar8];
+      pointOrder[uVar8] = pointOrder[uVar11];
+      pointOrder[uVar11] = uVar7;
+      uVar7 = pointOrder[iVar4];
       if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",
                            0x3a,ASSERT_TYPE_ASSERT,"( newIndex ) <= ( hullPointCount )",
                            "newIndex not in [0, hullPointCount]\n\t%u not in [0, %u]");
       }
-      memmove(param_4 + 2,param_4 + 1,(ulonglong)(uVar6 - 1) << 2);
+      memmove(hullOrder + 2,hullOrder + 1,(ulonglong)(uVar6 - 1) << 2);
       uVar6 = uVar6 + 1;
-      param_4[1] = uVar7;
-      uVar7 = (param_3 - iVar4) - 1;
+      hullOrder[1] = uVar7;
+      uVar7 = (pointCount - iVar4) - 1;
       if (uVar7 != 0) {
-        uVar8 = Com_RecursivelyGrowHull(param_1,param_2 + (iVar4 + 1),uVar7,1,2,param_4,uVar6);
-        uVar6 = Com_RecursivelyGrowHull(param_1,param_2 + (iVar4 + 1),uVar7,0,1,param_4,uVar8);
+        uVar8 = Com_RecursivelyGrowHull(points,pointOrder + (iVar4 + 1),uVar7,1,2,hullOrder,uVar6);
+        uVar6 = Com_RecursivelyGrowHull(points,pointOrder + (iVar4 + 1),uVar7,0,1,hullOrder,uVar8);
       }
     }
   }
@@ -461,7 +465,7 @@ LAB_141806684:
 
 // 141807280  Com_TranslatePoints  (universal/com_convexhull.cpp:274)
 
-void __cdecl Com_TranslatePoints(vec2_t *param_1,uint param_2,vec2_t *param_3)
+void __cdecl Com_TranslatePoints(vec2_t *points,uint pointCount,vec2_t *offset)
 
 {
   uint uVar1;
@@ -470,30 +474,30 @@ void __cdecl Com_TranslatePoints(vec2_t *param_1,uint param_2,vec2_t *param_3)
   ulonglong uVar4;
   
   uVar3 = 0;
-  if (3 < param_2) {
-    uVar1 = (param_2 - 4 >> 2) + 1;
+  if (3 < pointCount) {
+    uVar1 = (pointCount - 4 >> 2) + 1;
     uVar4 = (ulonglong)uVar1;
     uVar3 = (ulonglong)(uVar1 * 4);
-    pvVar2 = param_1 + 1;
+    pvVar2 = points + 1;
     do {
-      pvVar2[-1].v[0] = pvVar2[-1].v[0] + param_3->v[0];
-      *(float *)((longlong)pvVar2 + -4) = *(float *)((longlong)pvVar2 + -4) + param_3->v[1];
-      pvVar2->v[0] = pvVar2->v[0] + param_3->v[0];
-      pvVar2->v[1] = param_3->v[1] + pvVar2->v[1];
-      pvVar2[1].v[0] = pvVar2[1].v[0] + param_3->v[0];
-      *(float *)((longlong)pvVar2 + 0xc) = param_3->v[1] + *(float *)((longlong)pvVar2 + 0xc);
-      pvVar2[2].v[0] = pvVar2[2].v[0] + param_3->v[0];
-      *(float *)((longlong)pvVar2 + 0x14) = param_3->v[1] + *(float *)((longlong)pvVar2 + 0x14);
+      pvVar2[-1].v[0] = pvVar2[-1].v[0] + offset->v[0];
+      *(float *)((longlong)pvVar2 + -4) = *(float *)((longlong)pvVar2 + -4) + offset->v[1];
+      pvVar2->v[0] = pvVar2->v[0] + offset->v[0];
+      pvVar2->v[1] = offset->v[1] + pvVar2->v[1];
+      pvVar2[1].v[0] = pvVar2[1].v[0] + offset->v[0];
+      *(float *)((longlong)pvVar2 + 0xc) = offset->v[1] + *(float *)((longlong)pvVar2 + 0xc);
+      pvVar2[2].v[0] = pvVar2[2].v[0] + offset->v[0];
+      *(float *)((longlong)pvVar2 + 0x14) = offset->v[1] + *(float *)((longlong)pvVar2 + 0x14);
       uVar4 = uVar4 - 1;
       pvVar2 = pvVar2 + 4;
     } while (uVar4 != 0);
   }
-  if ((uint)uVar3 < param_2) {
-    uVar4 = (ulonglong)(param_2 - (uint)uVar3);
-    pvVar2 = param_1 + uVar3;
+  if ((uint)uVar3 < pointCount) {
+    uVar4 = (ulonglong)(pointCount - (uint)uVar3);
+    pvVar2 = points + uVar3;
     do {
-      pvVar2->v[0] = pvVar2->v[0] + param_3->v[0];
-      pvVar2->v[1] = param_3->v[1] + pvVar2->v[1];
+      pvVar2->v[0] = pvVar2->v[0] + offset->v[0];
+      pvVar2->v[1] = offset->v[1] + pvVar2->v[1];
       uVar4 = uVar4 - 1;
       pvVar2 = pvVar2 + 1;
     } while (uVar4 != 0);
@@ -507,7 +511,7 @@ void __cdecl Com_TranslatePoints(vec2_t *param_1,uint param_2,vec2_t *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl Com_ConvexHull(vec2_t *param_1,uint param_2,vec2_t *param_3)
+uint __cdecl Com_ConvexHull(vec2_t *points,uint pointCount,vec2_t *hull)
 
 {
   uint uVar1;
@@ -529,53 +533,53 @@ uint __cdecl Com_ConvexHull(vec2_t *param_1,uint param_2,vec2_t *param_3)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (0x3d < param_2 - 3) {
+  if (0x3d < pointCount - 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",0x127,
                        ASSERT_TYPE_ASSERT,
                        "( 3 ) <= ( pointCount ) && ( pointCount ) <= ( ( sizeof( *array_counter( pointOrder ) ) + 0 ) )"
                        ,"pointCount not in [3, ARRAY_COUNT( pointOrder )]\n\t%i not in [%i, %i]");
   }
-  if (param_3 == param_1) {
+  if (hull == points) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",0x129,
                        ASSERT_TYPE_ASSERT,"(hull != points)","%s");
   }
-  if ((param_3 < param_1 + param_2) && (param_1 < param_3 + param_2)) {
+  if ((hull < points + pointCount) && (points < hull + pointCount)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_convexhull.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,
                        "(hull >= points + pointCount || points >= hull + pointCount)","%s");
   }
-  fVar11 = param_1->v[0];
-  fVar12 = param_1->v[1];
+  fVar11 = points->v[0];
+  fVar12 = points->v[1];
   fVar9 = -fVar11;
   fVar10 = -fVar12;
   local_278[0]._0_4_ = fVar9;
   local_278[0]._4_4_ = fVar10;
-  Com_TranslatePoints(param_1,param_2,local_278);
-  Com_InitialHull(param_1,local_168,param_2,local_268);
-  uVar2 = Com_GrowInitialHull(param_1,local_168,param_2 - 2,local_268);
+  Com_TranslatePoints(points,pointCount,local_278);
+  Com_InitialHull(points,local_168,pointCount,local_268);
+  uVar2 = Com_GrowInitialHull(points,local_168,pointCount - 2,local_268);
   uVar7 = 0;
   if (3 < uVar2) {
     uVar3 = (uVar2 - 4 >> 2) + 1;
     uVar8 = (ulonglong)uVar3;
     uVar7 = (ulonglong)(uVar3 * 4);
-    pfVar5 = (float *)((longlong)param_3 + 0x14);
+    pfVar5 = (float *)((longlong)hull + 0x14);
     puVar6 = local_268 + 1;
     do {
       uVar3 = puVar6[-1];
-      pfVar5[-5] = fVar11 + param_1[uVar3].v[0];
+      pfVar5[-5] = fVar11 + points[uVar3].v[0];
       uVar1 = *puVar6;
-      pfVar5[-4] = fVar12 + *(float *)((longlong)param_1 + (ulonglong)uVar3 * 8 + 4);
-      pfVar5[-3] = fVar11 + param_1[uVar1].v[0];
+      pfVar5[-4] = fVar12 + *(float *)((longlong)points + (ulonglong)uVar3 * 8 + 4);
+      pfVar5[-3] = fVar11 + points[uVar1].v[0];
       uVar3 = puVar6[1];
-      pfVar5[-2] = fVar12 + *(float *)((longlong)param_1 + (ulonglong)uVar1 * 8 + 4);
-      pfVar5[-1] = fVar11 + param_1[uVar3].v[0];
+      pfVar5[-2] = fVar12 + *(float *)((longlong)points + (ulonglong)uVar1 * 8 + 4);
+      pfVar5[-1] = fVar11 + points[uVar3].v[0];
       uVar1 = puVar6[2];
-      *pfVar5 = fVar12 + *(float *)((longlong)param_1 + (ulonglong)uVar3 * 8 + 4);
-      pfVar5[1] = fVar11 + param_1[uVar1].v[0];
-      pfVar5[2] = fVar12 + *(float *)((longlong)param_1 + (ulonglong)uVar1 * 8 + 4);
+      *pfVar5 = fVar12 + *(float *)((longlong)points + (ulonglong)uVar3 * 8 + 4);
+      pfVar5[1] = fVar11 + points[uVar1].v[0];
+      pfVar5[2] = fVar12 + *(float *)((longlong)points + (ulonglong)uVar1 * 8 + 4);
       uVar8 = uVar8 - 1;
       pfVar5 = pfVar5 + 8;
       puVar6 = puVar6 + 4;
@@ -584,12 +588,12 @@ uint __cdecl Com_ConvexHull(vec2_t *param_1,uint param_2,vec2_t *param_3)
   if ((uint)uVar7 < uVar2) {
     puVar6 = local_268 + uVar7;
     uVar8 = (ulonglong)(uVar2 - (uint)uVar7);
-    pvVar4 = param_3 + uVar7;
+    pvVar4 = hull + uVar7;
     do {
       uVar3 = *puVar6;
       puVar6 = puVar6 + 1;
-      pvVar4->v[0] = param_1[uVar3].v[0] - fVar9;
-      pvVar4->v[1] = *(float *)((longlong)param_1 + (ulonglong)uVar3 * 8 + 4) - fVar10;
+      pvVar4->v[0] = points[uVar3].v[0] - fVar9;
+      pvVar4->v[1] = *(float *)((longlong)points + (ulonglong)uVar3 * 8 + 4) - fVar10;
       uVar8 = uVar8 - 1;
       pvVar4 = pvVar4 + 1;
     } while (uVar8 != 0);
@@ -603,7 +607,7 @@ uint __cdecl Com_ConvexHull(vec2_t *param_1,uint param_2,vec2_t *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl Com_ConvexHullOrder(vec2_t *param_1,uint *param_2,uint param_3,uint *param_4)
+uint __cdecl Com_ConvexHullOrder(vec2_t *points,uint *pointOrder,uint pointCount,uint *hullOrder)
 
 {
   uint uVar1;
@@ -616,15 +620,15 @@ uint __cdecl Com_ConvexHullOrder(vec2_t *param_1,uint *param_2,uint param_3,uint
   local_30 = __security_cookie ^ (ulonglong)auStack_58;
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)param_1->v[0]),2);
+  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)points->v[0]),2);
   local_38.v[0] = -auVar2._0_4_;
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar3,ZEXT416((uint)param_1->v[1]),2);
+  auVar2 = vroundss_avx(auVar3,ZEXT416((uint)points->v[1]),2);
   local_38.v[1] = -auVar2._0_4_;
-  Com_TranslatePoints(param_1,param_3,&local_38);
-  Com_InitialHull(param_1,param_2,param_3,param_4);
-  uVar1 = Com_GrowInitialHull(param_1,param_2,param_3 - 2,param_4);
+  Com_TranslatePoints(points,pointCount,&local_38);
+  Com_InitialHull(points,pointOrder,pointCount,hullOrder);
+  uVar1 = Com_GrowInitialHull(points,pointOrder,pointCount - 2,hullOrder);
   return uVar1;
 }
 

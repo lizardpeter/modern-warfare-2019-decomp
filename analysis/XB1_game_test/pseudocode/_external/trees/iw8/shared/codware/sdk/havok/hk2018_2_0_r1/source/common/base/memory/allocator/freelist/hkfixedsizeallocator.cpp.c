@@ -4,18 +4,19 @@
 
 void __thiscall
 hkFixedSizeAllocator::init
-          (hkFixedSizeAllocator *this,ulong64 param_1,ulong64 param_2,ulong64 param_3,
-          hkMemoryAllocator *param_4)
+          (hkFixedSizeAllocator *this,ulong64 blockSize,ulong64 align,ulong64 allocatorBlockSize,
+          hkMemoryAllocator *allocator)
 
 {
-  hkFreeList::init(&this->m_freeList,param_1,param_2,param_3,param_4,(hkMemoryAllocator *)0x0);
+  hkFreeList::init(&this->m_freeList,blockSize,align,allocatorBlockSize,allocator,
+                   (hkMemoryAllocator *)0x0);
   return;
 }
 
 
 // 142C11D80  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfixedsizeallocator.cpp:24)
 
-void * __thiscall hkFixedSizeAllocator::blockAlloc(hkFixedSizeAllocator *this,int param_1)
+void * __thiscall hkFixedSizeAllocator::blockAlloc(hkFixedSizeAllocator *this,int numBytes)
 
 {
   ulong64 *puVar1;
@@ -44,23 +45,22 @@ void * __thiscall hkFixedSizeAllocator::blockAlloc(hkFixedSizeAllocator *this,in
 
 // 142C11ED0  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfixedsizeallocator.cpp:30)
 
-void __thiscall
-hkFixedSizeAllocator::blockFree(hkFixedSizeAllocator *this,void *param_1,int param_2)
+void __thiscall hkFixedSizeAllocator::blockFree(hkFixedSizeAllocator *this,void *p,int numBytes)
 
 {
   ulong64 *puVar1;
   
   puVar1 = &(this->m_freeList).m_numFreeElements;
   *puVar1 = *puVar1 + 1;
-  *(Element **)param_1 = (this->m_freeList).m_free;
-  (this->m_freeList).m_free = param_1;
+  *(Element **)p = (this->m_freeList).m_free;
+  (this->m_freeList).m_free = p;
   return;
 }
 
 
 // 142C11F60  bufAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfixedsizeallocator.cpp:36)
 
-void * __thiscall hkFixedSizeAllocator::bufAlloc(hkFixedSizeAllocator *this,int *param_1)
+void * __thiscall hkFixedSizeAllocator::bufAlloc(hkFixedSizeAllocator *this,int *reqNumBytesInOut)
 
 {
   ulong64 *puVar1;
@@ -89,15 +89,15 @@ void * __thiscall hkFixedSizeAllocator::bufAlloc(hkFixedSizeAllocator *this,int 
 
 // 142C11FB0  bufFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfixedsizeallocator.cpp:42)
 
-void __thiscall hkFixedSizeAllocator::bufFree(hkFixedSizeAllocator *this,void *param_1,int param_2)
+void __thiscall hkFixedSizeAllocator::bufFree(hkFixedSizeAllocator *this,void *p,int numBytes)
 
 {
   ulong64 *puVar1;
   
   puVar1 = &(this->m_freeList).m_numFreeElements;
   *puVar1 = *puVar1 + 1;
-  *(Element **)param_1 = (this->m_freeList).m_free;
-  (this->m_freeList).m_free = param_1;
+  *(Element **)p = (this->m_freeList).m_free;
+  (this->m_freeList).m_free = p;
   return;
 }
 
@@ -105,10 +105,11 @@ void __thiscall hkFixedSizeAllocator::bufFree(hkFixedSizeAllocator *this,void *p
 // 142C11FD0  bufRealloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfixedsizeallocator.cpp:48)
 
 void * __thiscall
-hkFixedSizeAllocator::bufRealloc(hkFixedSizeAllocator *this,void *param_1,int param_2,int *param_3)
+hkFixedSizeAllocator::bufRealloc
+          (hkFixedSizeAllocator *this,void *pold,int oldNumBytes,int *reqNumBytesInOut)
 
 {
-  return param_1;
+  return pold;
 }
 
 
@@ -116,7 +117,7 @@ hkFixedSizeAllocator::bufRealloc(hkFixedSizeAllocator *this,void *param_1,int pa
 
 void __thiscall
 hkFixedSizeAllocator::blockAllocBatch
-          (hkFixedSizeAllocator *this,void **param_1,int param_2,int param_3)
+          (hkFixedSizeAllocator *this,void **ptrsOut,int numPtrs,int blockSize)
 
 {
   hkFreeList *this_00;
@@ -130,8 +131,8 @@ hkFixedSizeAllocator::blockAllocBatch
   void **ppvVar8;
   
   this_00 = &this->m_freeList;
-  ppvVar2 = param_1 + param_2;
-  ppvVar7 = param_1;
+  ppvVar2 = ptrsOut + numPtrs;
+  ppvVar7 = ptrsOut;
   for (pEVar3 = this_00->m_free;
       (pEVar4 = pEVar3, ppvVar7 < ppvVar2 && (pEVar4 = (Element *)0x0, pEVar3 != (Element *)0x0));
       pEVar3 = pEVar3->m_next) {
@@ -140,7 +141,7 @@ hkFixedSizeAllocator::blockAllocBatch
   }
   this_00->m_free = pEVar4;
   puVar1 = &(this->m_freeList).m_numFreeElements;
-  *puVar1 = *puVar1 - ((longlong)ppvVar7 - (longlong)param_1 >> 3);
+  *puVar1 = *puVar1 - ((longlong)ppvVar7 - (longlong)ptrsOut >> 3);
   do {
     while( true ) {
       if (ppvVar2 <= ppvVar7) {
@@ -171,7 +172,7 @@ hkFixedSizeAllocator::blockAllocBatch
 
 void __thiscall
 hkFixedSizeAllocator::blockFreeBatch
-          (hkFixedSizeAllocator *this,void **param_1,int param_2,int param_3)
+          (hkFixedSizeAllocator *this,void **ptrsIn,int numPtrs,int blockSize)
 
 {
   ulong64 *puVar1;
@@ -179,11 +180,11 @@ hkFixedSizeAllocator::blockFreeBatch
   Element *pEVar3;
   
   puVar1 = &(this->m_freeList).m_numFreeElements;
-  *puVar1 = *puVar1 + (longlong)param_2;
+  *puVar1 = *puVar1 + (longlong)numPtrs;
   pEVar3 = (this->m_freeList).m_free;
-  while (param_2 = param_2 + -1, -1 < param_2) {
-    pEVar2 = *param_1;
-    param_1 = param_1 + 1;
+  while (numPtrs = numPtrs + -1, -1 < numPtrs) {
+    pEVar2 = *ptrsIn;
+    ptrsIn = ptrsIn + 1;
     if (pEVar2 == (Element *)0x0) {
       puVar1 = &(this->m_freeList).m_numFreeElements;
       *puVar1 = *puVar1 - 1;
@@ -201,10 +202,10 @@ hkFixedSizeAllocator::blockFreeBatch
 // 142C11FF0  getMemoryStatistics  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfixedsizeallocator.cpp:66)
 
 void __thiscall
-hkFixedSizeAllocator::getMemoryStatistics(hkFixedSizeAllocator *this,MemoryStatistics *param_1)
+hkFixedSizeAllocator::getMemoryStatistics(hkFixedSizeAllocator *this,MemoryStatistics *u)
 
 {
-  hkFreeList::getMemoryStatistics(&this->m_freeList,param_1);
+  hkFreeList::getMemoryStatistics(&this->m_freeList,u);
   return;
 }
 
@@ -212,7 +213,7 @@ hkFixedSizeAllocator::getMemoryStatistics(hkFixedSizeAllocator *this,MemoryStati
 // 142C11FE0  getAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/freelist/hkfixedsizeallocator.cpp:71)
 
 int __thiscall
-hkFixedSizeAllocator::getAllocatedSize(hkFixedSizeAllocator *this,void *param_1,int param_2)
+hkFixedSizeAllocator::getAllocatedSize(hkFixedSizeAllocator *this,void *obj,int nbytes)
 
 {
   return (int)(this->m_freeList).m_elementSize;

@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14182FF00  Com_GetMapPresenceContext  (universal/com_presence.cpp:182)
 
-bool __cdecl Com_GetMapPresenceContext(char *param_1,uint *param_2)
+bool __cdecl Com_GetMapPresenceContext(char *mapname,uint *outContext)
 
 {
   byte bVar1;
@@ -31,12 +31,12 @@ bool __cdecl Com_GetMapPresenceContext(char *param_1,uint *param_2)
   longlong lVar10;
   MapnameRichPresenceInfo *pMVar11;
   
-  if (param_1 == (char *)0x0) {
+  if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_presence.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(mapname)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (outContext == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_presence.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(outContext)","%s");
@@ -51,12 +51,12 @@ bool __cdecl Com_GetMapPresenceContext(char *param_1,uint *param_2)
   if (*pbVar6 == 0) {
 LAB_1418300aa:
     Com_Printf(0x10,"Unknown map!  We must add %s to %s!\n");
-    *param_2 = 0;
+    *outContext = 0;
     return true;
   }
   uVar8 = 0;
 LAB_14182ffc3:
-  if (param_1 == (char *)0x0) {
+  if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -66,7 +66,7 @@ LAB_14182ffc3:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar10 = (longlong)param_1 - (longlong)pbVar6;
+  lVar10 = (longlong)mapname - (longlong)pbVar6;
   lVar9 = 0x7fffffff;
   do {
     bVar1 = pbVar6[lVar10];
@@ -88,7 +88,7 @@ LAB_14182ffc3:
     lVar9 = lVar9 + -1;
     if (uVar4 == 0) {
 LAB_141830085:
-      *param_2 = pMVar11[uVar8].context;
+      *outContext = pMVar11[uVar8].context;
       return true;
     }
   } while( true );
@@ -102,7 +102,7 @@ LAB_141830085:
 
 // 14182FCC0  Com_GetGametypeContext  (universal/com_presence.cpp:230)
 
-bool __cdecl Com_GetGametypeContext(char *param_1,uint *param_2)
+bool __cdecl Com_GetGametypeContext(char *gametype,uint *outContext)
 
 {
   char *pcVar1;
@@ -113,12 +113,12 @@ bool __cdecl Com_GetGametypeContext(char *param_1,uint *param_2)
   longlong lVar6;
   longlong lVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (gametype == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_presence.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(gametype)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (outContext == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_presence.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(outContext)","%s");
@@ -127,7 +127,7 @@ bool __cdecl Com_GetGametypeContext(char *param_1,uint *param_2)
   pcVar5 = "dm";
   do {
     pcVar3 = &gametypeRichPresenceInfo + (longlong)iVar4 * 0x24;
-    if (param_1 == (char *)0x0) {
+    if (gametype == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -137,7 +137,7 @@ bool __cdecl Com_GetGametypeContext(char *param_1,uint *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar7 = (longlong)param_1 - (longlong)pcVar3;
+    lVar7 = (longlong)gametype - (longlong)pcVar3;
     lVar6 = 0x7fffffff;
     while( true ) {
       pcVar1 = pcVar3 + lVar7;
@@ -148,7 +148,7 @@ bool __cdecl Com_GetGametypeContext(char *param_1,uint *param_2)
       lVar6 = lVar6 + -1;
       if (*pcVar1 == '\0') {
 LAB_14182fe1f:
-        *param_2 = (&DAT_1441690d0)[(longlong)iVar4 * 9];
+        *outContext = (&DAT_1441690d0)[(longlong)iVar4 * 9];
         return true;
       }
     }
@@ -202,7 +202,7 @@ int __cdecl Live_GetGameTypeCount(void)
 
 // 141830170  Live_GetFirstMapForSource  (universal/com_presence.cpp:269)
 
-char * __cdecl Live_GetFirstMapForSource(int param_1,bool param_2)
+char * __cdecl Live_GetFirstMapForSource(int mapPack,bool isAliens)
 
 {
   bool bVar1;
@@ -219,7 +219,8 @@ char * __cdecl Live_GetFirstMapForSource(int param_1,bool param_2)
   }
   uVar3 = 0;
   pMVar2 = s_mapRichPresenceInfoMP;
-  while ((pMVar2->mapPack != param_1 || (bVar1 = Com_IsCpMap(pMVar2->mapname), bVar1 != param_2))) {
+  while ((pMVar2->mapPack != mapPack || (bVar1 = Com_IsCpMap(pMVar2->mapname), bVar1 != isAliens)))
+  {
     uVar3 = uVar3 + 1;
     pMVar2 = pMVar2 + 1;
     if (0x59 < uVar3) {
@@ -233,7 +234,7 @@ char * __cdecl Live_GetFirstMapForSource(int param_1,bool param_2)
 // 141830340  Live_GetMapIndex  (universal/com_presence.cpp:283)
 // global DVARBOOL_online_parties_in_main_menu_feature_enabled 150a516d0 HighGlobal dvar_t * (8)
 
-int __cdecl Live_GetMapIndex(char *param_1)
+int __cdecl Live_GetMapIndex(char *mapname)
 
 {
   byte bVar1;
@@ -268,7 +269,7 @@ int __cdecl Live_GetMapIndex(char *param_1)
   uVar8 = 0;
   uVar10 = uVar8;
 LAB_14183042b:
-  if (param_1 == (char *)0x0) {
+  if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -278,7 +279,7 @@ LAB_14183042b:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar12 = (longlong)param_1 - (longlong)pcVar7;
+  lVar12 = (longlong)mapname - (longlong)pcVar7;
   lVar11 = 0x7fffffff;
   do {
     bVar1 = pcVar7[lVar12];
@@ -320,7 +321,7 @@ LAB_14183042b:
 // global disableDLC 14f90df50 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14f90df50 40 1
 
-int __cdecl Live_GetMapSource(int param_1)
+int __cdecl Live_GetMapSource(int mapIndex)
 
 {
   dvar_t *pdVar1;
@@ -343,15 +344,15 @@ int __cdecl Live_GetMapSource(int param_1)
                          ,"%s");
     }
   }
-  if ((-1 < param_1) && ((disableDLC->current).enabled == false)) {
-    if (0x59 < param_1) {
+  if ((-1 < mapIndex) && ((disableDLC->current).enabled == false)) {
+    if (0x59 < mapIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_presence.cpp",0x14a,
                          ASSERT_TYPE_ASSERT,
                          "( ( mapIndex >= 0 && mapIndex < static_cast<int>( ( sizeof( *array_counter( s_mapRichPresenceInfoMP ) ) + 0 ) ) ) )"
                          ,"( mapIndex ) = %i");
     }
-    return s_mapRichPresenceInfoMP[param_1].mapPack;
+    return s_mapRichPresenceInfoMP[mapIndex].mapPack;
   }
   return 2;
 }

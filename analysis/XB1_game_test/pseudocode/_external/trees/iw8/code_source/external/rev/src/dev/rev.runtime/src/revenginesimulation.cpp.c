@@ -45,7 +45,7 @@ DrivingState * __thiscall CrankcaseAudio::DrivingState::DrivingState(DrivingStat
 
 void __thiscall
 CrankcaseAudio::DrivingState::Update
-          (DrivingState *this,EngineSimulationUpdateParams *param_1,float param_2)
+          (DrivingState *this,EngineSimulationUpdateParams *updateParams,float deltaTime)
 
 {
   longlong lVar1;
@@ -57,8 +57,8 @@ CrankcaseAudio::DrivingState::Update
   lVar1 = this->_padding_;
   if (*(char *)(lVar1 + 0x118) == '\0') {
     *(undefined4 *)(lVar1 + 0x18c) = 0x3f800000;
-    *(float *)(this->_padding_ + 0x184) = param_1->Rpm;
-    *(float *)(this->_padding_ + 0x188) = param_1->Throttle;
+    *(float *)(this->_padding_ + 0x184) = updateParams->Rpm;
+    *(float *)(this->_padding_ + 0x188) = updateParams->Throttle;
     this->mIdleElapsed = 0.0;
     this->mbIdling = false;
   }
@@ -68,23 +68,23 @@ CrankcaseAudio::DrivingState::Update
     }
     else {
       if (*(int *)(lVar1 + 0x128) <= *(int *)(lVar1 + 0x10c)) {
-        Clamp::Restrict((float *)(lVar1 + 0x188),param_1->Throttle,MAX_THROTTLE_PER_FRAME,
+        Clamp::Restrict((float *)(lVar1 + 0x188),updateParams->Throttle,MAX_THROTTLE_PER_FRAME,
                         -MAX_THROTTLE_PER_FRAME);
         *(undefined4 *)(this->_padding_ + 0x18c) = 0x3f800000;
-        *(float *)(this->_padding_ + 0x184) = param_1->Rpm;
-        if (0.3 <= param_1->Throttle) {
+        *(float *)(this->_padding_ + 0x184) = updateParams->Rpm;
+        if (0.3 <= updateParams->Throttle) {
           this->mThrottleOffElapsed = 0.0;
           fVar4 = 0.0;
         }
         else {
-          fVar4 = param_2 + this->mThrottleOffElapsed;
+          fVar4 = deltaTime + this->mThrottleOffElapsed;
           this->mThrottleOffElapsed = fVar4;
         }
         lVar1 = this->_padding_;
         fVar5 = 1.0;
         if ((0.05 <= *(float *)(lVar1 + 0x104)) || (fVar4 < 1.0)) {
           if ((this->mbIdling != false) &&
-             ((0.3 < param_1->Throttle && (*(char *)(lVar1 + 0x118) != '\0')))) {
+             ((0.3 < updateParams->Throttle && (*(char *)(lVar1 + 0x118) != '\0')))) {
             lVar2 = *(longlong *)(lVar1 + 0xa8);
             Interpolation::Init((Interpolation *)(lVar1 + 0xb0),*(float *)(lVar2 + 0x184),
                                 *(float *)(lVar2 + 0x170),*(float *)(lVar2 + 0x174),
@@ -99,7 +99,7 @@ CrankcaseAudio::DrivingState::Update
           bVar3 = false;
         }
         else {
-          this->mIdleElapsed = param_2 + this->mIdleElapsed;
+          this->mIdleElapsed = deltaTime + this->mIdleElapsed;
           bVar3 = true;
         }
         this->mbIdling = bVar3;
@@ -146,7 +146,7 @@ CrankcaseAudio::DrivingState::Update
 
 // 1434E1A60  GetShiftState  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revenginesimulation.cpp:112)
 
-bool __thiscall CrankcaseAudio::DrivingState::GetShiftState(DrivingState *this,bool *param_1)
+bool __thiscall CrankcaseAudio::DrivingState::GetShiftState(DrivingState *this,bool *upShift)
 
 {
   int iVar1;
@@ -155,11 +155,11 @@ bool __thiscall CrankcaseAudio::DrivingState::GetShiftState(DrivingState *this,b
   iVar2 = *(int *)(this->_padding_ + 0x10c);
   iVar1 = *(int *)(this->_padding_ + 0x128);
   if (iVar1 < iVar2) {
-    *param_1 = true;
+    *upShift = true;
     return true;
   }
   if (iVar2 < iVar1) {
-    *param_1 = false;
+    *upShift = false;
     return true;
   }
   return false;
@@ -185,14 +185,14 @@ ShiftingState * __thiscall CrankcaseAudio::ShiftingState::ShiftingState(Shifting
 
 // 1434E1B20  Init  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/revenginesimulation.cpp:139)
 
-void __thiscall CrankcaseAudio::ShiftingState::Init(ShiftingState *this,bool param_1)
+void __thiscall CrankcaseAudio::ShiftingState::Init(ShiftingState *this,bool upShift)
 
 {
   longlong lVar1;
   float fVar2;
   
   lVar1 = this->_padding_;
-  if (param_1) {
+  if (upShift) {
     this->meShiftingState = eUpShiftingFall;
     fVar2 = *(float *)(lVar1 + 0x104);
     Interpolation::Init(&this->mShiftingRPM,*(float *)(lVar1 + 0x184),fVar2,
@@ -224,69 +224,69 @@ void __thiscall CrankcaseAudio::ShiftingState::Init(ShiftingState *this,bool par
 
 void __thiscall
 CrankcaseAudio::ShiftingState::Update
-          (ShiftingState *this,EngineSimulationUpdateParams *param_1,float param_2)
+          (ShiftingState *this,EngineSimulationUpdateParams *updateParams,float deltaTime)
 
 {
   eShiftingState eVar1;
   longlong lVar2;
   bool bVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
+  float duration;
+  float end;
   
   eVar1 = this->meShiftingState;
   if (eVar1 == eUpShiftingFall) {
-    fVar4 = Interpolation::Update(&this->mShiftingRPM,param_2);
+    fVar4 = Interpolation::Update(&this->mShiftingRPM,deltaTime);
     *(float *)(this->_padding_ + 0x184) = fVar4;
-    fVar4 = Interpolation::Update(&this->mShiftingLoad,param_2);
+    fVar4 = Interpolation::Update(&this->mShiftingLoad,deltaTime);
     *(float *)(this->_padding_ + 0x188) = fVar4;
-    fVar4 = Interpolation::Update(&this->mShiftingVolume,param_2);
+    fVar4 = Interpolation::Update(&this->mShiftingVolume,deltaTime);
     *(float *)(this->_padding_ + 0x18c) = fVar4;
-    fVar4 = Interpolation::Update(&this->mShiftingVisualRPM,param_2,param_1->Rpm);
+    fVar4 = Interpolation::Update(&this->mShiftingVisualRPM,deltaTime,updateParams->Rpm);
     *(float *)(this->_padding_ + 0x194) = fVar4;
     bVar3 = Interpolation::IsFinished(&this->mShiftingRPM);
     if (bVar3) {
       lVar2 = this->_padding_;
       this->meShiftingState = eUpShiftingAttack;
-      fVar4 = param_1->Rpm;
-      if (param_1->Throttle <= 0.3) {
+      fVar4 = updateParams->Rpm;
+      if (updateParams->Throttle <= 0.3) {
         this->meShiftingState = eShiftingStateNone;
         *(undefined4 *)(lVar2 + 0xe0) = 0;
       }
       else {
-        fVar5 = *(float *)(lVar2 + 0x140);
-        fVar6 = 1.0;
+        duration = *(float *)(lVar2 + 0x140);
+        end = 1.0;
         Interpolation::Init(&this->mShiftingRPM,(1.0 - fVar4) * *(float *)(lVar2 + 0x148) + fVar4,
-                            fVar4,fVar5,CURVE_TYPE_LINEAR);
+                            fVar4,duration,CURVE_TYPE_LINEAR);
         fVar4 = 0.0;
         Interpolation::Init(&this->mShiftingLoad,0.0,*(float *)(this->_padding_ + 0x188),
                             *(float *)(this->_padding_ + 0x14c),CURVE_TYPE_LINEAR);
-        Interpolation::Init(&this->mShiftingVolume,*(float *)(this->_padding_ + 0x144),fVar6,fVar5,
+        Interpolation::Init(&this->mShiftingVolume,*(float *)(this->_padding_ + 0x144),end,duration,
                             CURVE_TYPE_LINEAR);
         lVar2 = this->_padding_;
         Oscillation::Init(&this->mWobbleVol,*(float *)(lVar2 + 0x160),*(float *)(lVar2 + 0x15c),
-                          *(float *)(lVar2 + 0x164),0.8,fVar6);
+                          *(float *)(lVar2 + 0x164),0.8,end);
         lVar2 = this->_padding_;
         Oscillation::Init(&this->mWobblePitch,*(float *)(lVar2 + 0x158),*(float *)(lVar2 + 0x154),
-                          *(float *)(lVar2 + 0x164),fVar4,fVar6);
+                          *(float *)(lVar2 + 0x164),fVar4,end);
       }
     }
   }
   else if (eVar1 == eUpShiftingAttack) {
-    fVar4 = Interpolation::Update(&this->mShiftingRPM,param_2,param_1->Rpm);
+    fVar4 = Interpolation::Update(&this->mShiftingRPM,deltaTime,updateParams->Rpm);
     *(float *)(this->_padding_ + 0x184) = fVar4;
-    fVar4 = Interpolation::Update(&this->mShiftingLoad,param_2,param_1->Throttle);
+    fVar4 = Interpolation::Update(&this->mShiftingLoad,deltaTime,updateParams->Throttle);
     *(float *)(this->_padding_ + 0x188) = fVar4;
-    fVar4 = Interpolation::Update(&this->mShiftingVolume,param_2);
+    fVar4 = Interpolation::Update(&this->mShiftingVolume,deltaTime);
     *(float *)(this->_padding_ + 0x18c) = fVar4;
-    fVar4 = Interpolation::Update(&this->mShiftingVisualRPM,param_2,param_1->Rpm);
+    fVar4 = Interpolation::Update(&this->mShiftingVisualRPM,deltaTime,updateParams->Rpm);
     *(float *)(this->_padding_ + 0x194) = fVar4;
     lVar2 = this->_padding_;
     if (*(char *)(lVar2 + 0x150) != '\0') {
-      fVar4 = Oscillation::Update(&this->mWobblePitch,param_2);
+      fVar4 = Oscillation::Update(&this->mWobblePitch,deltaTime);
       *(float *)(lVar2 + 0x184) = fVar4 * *(float *)(lVar2 + 0x184);
       lVar2 = this->_padding_;
-      fVar4 = Oscillation::Update(&this->mWobbleVol,param_2);
+      fVar4 = Oscillation::Update(&this->mWobbleVol,deltaTime);
       *(float *)(lVar2 + 0x18c) = fVar4 * *(float *)(lVar2 + 0x18c);
     }
     bVar3 = Interpolation::IsFinished(&this->mShiftingRPM);
@@ -299,28 +299,29 @@ CrankcaseAudio::ShiftingState::Update
     }
   }
   else if (eVar1 == eDownShiftRiseRev) {
-    fVar4 = Interpolation::Update(&this->mShiftingRPM,param_2);
+    fVar4 = Interpolation::Update(&this->mShiftingRPM,deltaTime);
     *(float *)(this->_padding_ + 0x184) = fVar4;
-    fVar4 = Interpolation::Update(&this->mShiftingLoad,param_2);
+    fVar4 = Interpolation::Update(&this->mShiftingLoad,deltaTime);
     *(float *)(this->_padding_ + 0x188) = fVar4;
-    fVar4 = Interpolation::Update(&this->mShiftingVolume,param_2);
+    fVar4 = Interpolation::Update(&this->mShiftingVolume,deltaTime);
     *(float *)(this->_padding_ + 0x18c) = fVar4;
     bVar3 = Interpolation::IsFinished(&this->mShiftingRPM);
     if (bVar3) {
       fVar4 = 0.5;
       this->meShiftingState = eDownShiftRiseRelease;
-      Interpolation::Init(&this->mShiftingRPM,*(float *)(this->_padding_ + 0x184),param_1->Rpm,
+      Interpolation::Init(&this->mShiftingRPM,*(float *)(this->_padding_ + 0x184),updateParams->Rpm,
                           *(float *)(this->_padding_ + 0x168) * 0.5,CURVE_TYPE_LINEAR);
-      Interpolation::Init(&this->mShiftingLoad,*(float *)(this->_padding_ + 0x188),param_1->Throttle
-                          ,fVar4 * *(float *)(this->_padding_ + 0x168),CURVE_TYPE_LINEAR);
+      Interpolation::Init(&this->mShiftingLoad,*(float *)(this->_padding_ + 0x188),
+                          updateParams->Throttle,fVar4 * *(float *)(this->_padding_ + 0x168),
+                          CURVE_TYPE_LINEAR);
     }
   }
   else if (eVar1 == eDownShiftRiseRelease) {
-    fVar4 = Interpolation::Update(&this->mShiftingRPM,param_2,param_1->Rpm);
+    fVar4 = Interpolation::Update(&this->mShiftingRPM,deltaTime,updateParams->Rpm);
     *(float *)(this->_padding_ + 0x184) = fVar4;
-    fVar4 = Interpolation::Update(&this->mShiftingLoad,param_2);
+    fVar4 = Interpolation::Update(&this->mShiftingLoad,deltaTime);
     *(float *)(this->_padding_ + 0x188) = fVar4;
-    fVar4 = Interpolation::Update(&this->mShiftingVolume,param_2);
+    fVar4 = Interpolation::Update(&this->mShiftingVolume,deltaTime);
     *(float *)(this->_padding_ + 0x18c) = fVar4;
     bVar3 = Interpolation::IsFinished(&this->mShiftingRPM);
     if (bVar3) {
@@ -366,41 +367,42 @@ void __thiscall CrankcaseAudio::FirstGearClutch::Init(FirstGearClutch *this)
 
 void __thiscall
 CrankcaseAudio::FirstGearClutch::Update
-          (FirstGearClutch *this,EngineSimulationUpdateParams *param_1,float param_2)
+          (FirstGearClutch *this,EngineSimulationUpdateParams *updateParams,float deltaTime)
 
 {
   bool bVar1;
   longlong lVar2;
   float fVar3;
-  float fVar4;
+  float duration;
   
   if (this->meClutchState == ClutchState_Rev) {
-    fVar3 = Interpolation::Update(&this->mClutchRPM,param_2);
+    fVar3 = Interpolation::Update(&this->mClutchRPM,deltaTime);
     *(float *)(this->_padding_ + 0x184) = fVar3;
-    fVar3 = Interpolation::Update(&this->mClutchLoad,param_2);
+    fVar3 = Interpolation::Update(&this->mClutchLoad,deltaTime);
     *(float *)(this->_padding_ + 0x188) = fVar3;
-    if (0.2 <= param_1->Throttle) {
+    if (0.2 <= updateParams->Throttle) {
       bVar1 = Interpolation::IsFinished(&this->mClutchRPM);
       if (!bVar1) {
         return;
       }
       lVar2 = this->_padding_;
       this->meClutchState = ClutchState_Merge;
-      fVar3 = param_1->Rpm;
-      fVar4 = *(float *)(lVar2 + 0x178);
+      fVar3 = updateParams->Rpm;
+      duration = *(float *)(lVar2 + 0x178);
     }
     else {
       lVar2 = this->_padding_;
       this->meClutchState = ClutchState_Merge;
-      fVar3 = param_1->Rpm;
-      fVar4 = ((*(float *)(lVar2 + 0x170) - fVar3) / *(float *)(lVar2 + 0x170)) *
-              *(float *)(lVar2 + 0x174);
+      fVar3 = updateParams->Rpm;
+      duration = ((*(float *)(lVar2 + 0x170) - fVar3) / *(float *)(lVar2 + 0x170)) *
+                 *(float *)(lVar2 + 0x174);
     }
-    Interpolation::Init(&this->mClutchRPM,*(float *)(lVar2 + 0x184),fVar3,fVar4,CURVE_TYPE_S_CURVE);
+    Interpolation::Init(&this->mClutchRPM,*(float *)(lVar2 + 0x184),fVar3,duration,
+                        CURVE_TYPE_S_CURVE);
   }
   else if (this->meClutchState == ClutchState_Merge) {
-    *(float *)(this->_padding_ + 0x188) = param_1->Throttle;
-    fVar3 = Interpolation::Update(&this->mClutchRPM,param_2,param_1->Rpm);
+    *(float *)(this->_padding_ + 0x188) = updateParams->Throttle;
+    fVar3 = Interpolation::Update(&this->mClutchRPM,deltaTime,updateParams->Rpm);
     *(float *)(this->_padding_ + 0x184) = fVar3;
     bVar1 = Interpolation::IsFinished(&this->mClutchRPM);
     if (bVar1) {
@@ -415,10 +417,10 @@ CrankcaseAudio::FirstGearClutch::Update
 
 void __thiscall
 CrankcaseAudio::AccelDecelModelSimulation::ChangeSimulationState
-          (AccelDecelModelSimulation *this,eSimulationState param_1)
+          (AccelDecelModelSimulation *this,eSimulationState state)
 
 {
-  this->meCurrentSimulationState = param_1;
+  this->meCurrentSimulationState = state;
   return;
 }
 
@@ -455,8 +457,8 @@ CrankcaseAudio::AccelDecelModelSimulation::Update
 
 void __thiscall
 CrankcaseAudio::AccelDecelModelSimulation::Update
-          (AccelDecelModelSimulation *this,EngineSimulationUpdateParams *param_1,
-          AccelDecelModelUpdateParams *param_2,float param_3)
+          (AccelDecelModelSimulation *this,EngineSimulationUpdateParams *updateParams,
+          AccelDecelModelUpdateParams *outputParams,float deltaTime)
 
 {
   Interpolation *this_00;
@@ -475,7 +477,7 @@ CrankcaseAudio::AccelDecelModelSimulation::Update
   fVar7 = (this->mUpdateParams).Pitch;
   bVar9 = (this->mUpdateParams).EnableShifting;
   uVar8 = *(undefined3 *)&(this->mUpdateParams).field_0x19;
-  this->mElapsedTime = param_3 + this->mElapsedTime;
+  this->mElapsedTime = deltaTime + this->mElapsedTime;
   fVar10 = (this->mUpdateParams).Rpm;
   fVar1 = (this->mUpdateParams).Throttle;
   iVar5 = (this->mUpdateParams).Gear;
@@ -487,35 +489,35 @@ CrankcaseAudio::AccelDecelModelSimulation::Update
   (this->mPreviousUpdateParams).Pitch = fVar7;
   (this->mPreviousUpdateParams).EnableShifting = bVar9;
   *(undefined3 *)&(this->mPreviousUpdateParams).field_0x19 = uVar8;
-  fVar10 = param_1->Rpm;
-  fVar1 = param_1->Throttle;
-  iVar5 = param_1->Gear;
-  (this->mUpdateParams).Volume = param_1->Volume;
+  fVar10 = updateParams->Rpm;
+  fVar1 = updateParams->Throttle;
+  iVar5 = updateParams->Gear;
+  (this->mUpdateParams).Volume = updateParams->Volume;
   (this->mUpdateParams).Rpm = fVar10;
   (this->mUpdateParams).Throttle = fVar1;
   (this->mUpdateParams).Gear = iVar5;
-  fVar10 = param_1->Pitch;
-  (this->mUpdateParams).Velocity = param_1->Velocity;
+  fVar10 = updateParams->Pitch;
+  (this->mUpdateParams).Velocity = updateParams->Velocity;
   (this->mUpdateParams).Pitch = fVar10;
-  uVar8 = *(undefined3 *)&param_1->field_0x19;
-  (this->mUpdateParams).EnableShifting = param_1->EnableShifting;
+  uVar8 = *(undefined3 *)&updateParams->field_0x19;
+  (this->mUpdateParams).EnableShifting = updateParams->EnableShifting;
   *(undefined3 *)&(this->mUpdateParams).field_0x19 = uVar8;
   (this->mSimulationOutputData).VisualRPM = (this->mSimulationOutputData).Rpm;
   eVar2 = this->meCurrentSimulationState;
   if (eVar2 == eSimulationStateDriving) {
-    DrivingState::Update((DrivingState *)this,&this->mUpdateParams,param_3);
+    DrivingState::Update((DrivingState *)this,&this->mUpdateParams,deltaTime);
   }
   else if (eVar2 == eSimulationStateShifting) {
-    ShiftingState::Update(&(this->mSimulationStates).mShiftingState,&this->mUpdateParams,param_3);
+    ShiftingState::Update(&(this->mSimulationStates).mShiftingState,&this->mUpdateParams,deltaTime);
   }
   else if (eVar2 == eSimulationStateClutchGear) {
     CVar3 = (this->mSimulationStates).mGearClutchState.meClutchState;
     if (CVar3 == ClutchState_Rev) {
-      fVar10 = Interpolation::Update(&(this->mSimulationStates).mGearClutchState.mClutchRPM,param_3)
-      ;
+      fVar10 = Interpolation::Update
+                         (&(this->mSimulationStates).mGearClutchState.mClutchRPM,deltaTime);
       *(float *)((this->mSimulationStates).mGearClutchState._padding_ + 0x184) = fVar10;
       fVar10 = Interpolation::Update
-                         (&(this->mSimulationStates).mGearClutchState.mClutchLoad,param_3);
+                         (&(this->mSimulationStates).mGearClutchState.mClutchLoad,deltaTime);
       this_00 = &(this->mSimulationStates).mGearClutchState.mClutchRPM;
       *(float *)((this->mSimulationStates).mGearClutchState._padding_ + 0x188) = fVar10;
       if (0.2 <= (this->mUpdateParams).Throttle) {
@@ -541,7 +543,7 @@ CrankcaseAudio::AccelDecelModelSimulation::Update
       *(float *)((this->mSimulationStates).mGearClutchState._padding_ + 0x188) =
            (this->mUpdateParams).Throttle;
       fVar10 = Interpolation::Update
-                         (&(this->mSimulationStates).mGearClutchState.mClutchRPM,param_3,
+                         (&(this->mSimulationStates).mGearClutchState.mClutchRPM,deltaTime,
                           (this->mUpdateParams).Rpm);
       *(float *)((this->mSimulationStates).mGearClutchState._padding_ + 0x184) = fVar10;
       bVar9 = Interpolation::IsFinished(&(this->mSimulationStates).mGearClutchState.mClutchRPM);
@@ -551,10 +553,10 @@ CrankcaseAudio::AccelDecelModelSimulation::Update
     }
   }
   fVar10 = (this->mSimulationOutputData).VolumeScale;
-  param_2->Volume = fVar10;
-  param_2->Volume = fVar10 * (this->mUpdateParams).Volume;
+  outputParams->Volume = fVar10;
+  outputParams->Volume = fVar10 * (this->mUpdateParams).Volume;
   fVar10 = (this->mSimulationOutputData).Load;
-  fVar1 = param_2->Load;
+  fVar1 = outputParams->Load;
   if (fVar10 - fVar1 <= 0.3) {
     if (fVar10 - fVar1 < -0.3) {
       fVar10 = fVar1 - 0.3;
@@ -563,21 +565,21 @@ CrankcaseAudio::AccelDecelModelSimulation::Update
   else {
     fVar10 = fVar1 + 0.3;
   }
-  param_2->Load = fVar10;
-  param_2->DisableSmoothness = (this->mSimulationOutputData).DisableSmoothness;
-  param_2->Pitch = (this->mUpdateParams).Pitch;
-  param_2->Frequency =
+  outputParams->Load = fVar10;
+  outputParams->DisableSmoothness = (this->mSimulationOutputData).DisableSmoothness;
+  outputParams->Pitch = (this->mUpdateParams).Pitch;
+  outputParams->Frequency =
        (this->mMaxFreq - this->mMinFreq) * (this->mSimulationOutputData).Rpm + this->mMinFreq;
-  this->mLastAudioFramesElapsed = param_3;
-  fVar10 = param_2->Load;
-  fVar1 = param_2->Volume;
-  fVar6 = param_2->Pitch;
-  (this->mAccelDecelUpdateParams).Frequency = param_2->Frequency;
+  this->mLastAudioFramesElapsed = deltaTime;
+  fVar10 = outputParams->Load;
+  fVar1 = outputParams->Volume;
+  fVar6 = outputParams->Pitch;
+  (this->mAccelDecelUpdateParams).Frequency = outputParams->Frequency;
   (this->mAccelDecelUpdateParams).Load = fVar10;
   (this->mAccelDecelUpdateParams).Volume = fVar1;
   (this->mAccelDecelUpdateParams).Pitch = fVar6;
-  uVar8 = *(undefined3 *)&param_2->field_0x11;
-  (this->mAccelDecelUpdateParams).DisableSmoothness = param_2->DisableSmoothness;
+  uVar8 = *(undefined3 *)&outputParams->field_0x11;
+  (this->mAccelDecelUpdateParams).DisableSmoothness = outputParams->DisableSmoothness;
   *(undefined3 *)&(this->mAccelDecelUpdateParams).field_0x11 = uVar8;
   return;
 }
@@ -587,12 +589,12 @@ CrankcaseAudio::AccelDecelModelSimulation::Update
 
 void __thiscall
 CrankcaseAudio::AccelDecelModelSimulation::States::SetSim
-          (States *this,AccelDecelModelSimulation *param_1)
+          (States *this,AccelDecelModelSimulation *pSim)
 
 {
-  (this->mDrivingState)._padding_ = (longlong)param_1;
-  (this->mShiftingState)._padding_ = (longlong)param_1;
-  (this->mGearClutchState)._padding_ = (longlong)param_1;
+  (this->mDrivingState)._padding_ = (longlong)pSim;
+  (this->mShiftingState)._padding_ = (longlong)pSim;
+  (this->mGearClutchState)._padding_ = (longlong)pSim;
   return;
 }
 
@@ -601,54 +603,55 @@ CrankcaseAudio::AccelDecelModelSimulation::States::SetSim
 
 void __thiscall
 CrankcaseAudio::AccelDecelModelSimulation::States::Update
-          (States *this,eSimulationState param_1,EngineSimulationUpdateParams *param_2,float param_3
-          )
+          (States *this,eSimulationState state,EngineSimulationUpdateParams *updateParams,
+          float deltaTime)
 
 {
   ClutchState CVar1;
   longlong lVar2;
   bool bVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
+  float start;
+  float duration;
   
-  if (param_1 == eSimulationStateDriving) {
-    DrivingState::Update(&this->mDrivingState,param_2,param_3);
+  if (state == eSimulationStateDriving) {
+    DrivingState::Update(&this->mDrivingState,updateParams,deltaTime);
     return;
   }
-  if (param_1 != eSimulationStateShifting) {
-    if (param_1 == eSimulationStateClutchGear) {
+  if (state != eSimulationStateShifting) {
+    if (state == eSimulationStateClutchGear) {
       CVar1 = (this->mGearClutchState).meClutchState;
       if (CVar1 == ClutchState_Rev) {
-        fVar4 = Interpolation::Update(&(this->mGearClutchState).mClutchRPM,param_3);
+        fVar4 = Interpolation::Update(&(this->mGearClutchState).mClutchRPM,deltaTime);
         *(float *)((this->mGearClutchState)._padding_ + 0x184) = fVar4;
-        fVar4 = Interpolation::Update(&(this->mGearClutchState).mClutchLoad,param_3);
+        fVar4 = Interpolation::Update(&(this->mGearClutchState).mClutchLoad,deltaTime);
         *(float *)((this->mGearClutchState)._padding_ + 0x188) = fVar4;
-        if (0.2 <= param_2->Throttle) {
+        if (0.2 <= updateParams->Throttle) {
           bVar3 = Interpolation::IsFinished(&(this->mGearClutchState).mClutchRPM);
           if (!bVar3) {
             return;
           }
           lVar2 = (this->mGearClutchState)._padding_;
           (this->mGearClutchState).meClutchState = ClutchState_Merge;
-          fVar4 = param_2->Rpm;
-          fVar6 = *(float *)(lVar2 + 0x178);
-          fVar5 = *(float *)(lVar2 + 0x184);
+          fVar4 = updateParams->Rpm;
+          duration = *(float *)(lVar2 + 0x178);
+          start = *(float *)(lVar2 + 0x184);
         }
         else {
           lVar2 = (this->mGearClutchState)._padding_;
           (this->mGearClutchState).meClutchState = ClutchState_Merge;
-          fVar4 = param_2->Rpm;
-          fVar5 = *(float *)(lVar2 + 0x184);
-          fVar6 = ((*(float *)(lVar2 + 0x170) - fVar4) / *(float *)(lVar2 + 0x170)) *
-                  *(float *)(lVar2 + 0x174);
+          fVar4 = updateParams->Rpm;
+          start = *(float *)(lVar2 + 0x184);
+          duration = ((*(float *)(lVar2 + 0x170) - fVar4) / *(float *)(lVar2 + 0x170)) *
+                     *(float *)(lVar2 + 0x174);
         }
-        Interpolation::Init(&(this->mGearClutchState).mClutchRPM,fVar5,fVar4,fVar6,
+        Interpolation::Init(&(this->mGearClutchState).mClutchRPM,start,fVar4,duration,
                             CURVE_TYPE_S_CURVE);
       }
       else if (CVar1 == ClutchState_Merge) {
-        *(float *)((this->mGearClutchState)._padding_ + 0x188) = param_2->Throttle;
-        fVar4 = Interpolation::Update(&(this->mGearClutchState).mClutchRPM,param_3,param_2->Rpm);
+        *(float *)((this->mGearClutchState)._padding_ + 0x188) = updateParams->Throttle;
+        fVar4 = Interpolation::Update
+                          (&(this->mGearClutchState).mClutchRPM,deltaTime,updateParams->Rpm);
         *(float *)((this->mGearClutchState)._padding_ + 0x184) = fVar4;
         bVar3 = Interpolation::IsFinished(&(this->mGearClutchState).mClutchRPM);
         if (bVar3) {
@@ -658,7 +661,7 @@ CrankcaseAudio::AccelDecelModelSimulation::States::Update
     }
     return;
   }
-  ShiftingState::Update(&this->mShiftingState,param_2,param_3);
+  ShiftingState::Update(&this->mShiftingState,updateParams,deltaTime);
   return;
 }
 
@@ -811,8 +814,8 @@ void __thiscall CrankcaseAudio::AccelDecelModelSimulation::Reset(AccelDecelModel
 
 void __thiscall
 CrankcaseAudio::AccelDecelModelSimulation::Initialize
-          (AccelDecelModelSimulation *this,EngineSimulationControlData *param_1,
-          AccelDecelModelFileHeader *param_2)
+          (AccelDecelModelSimulation *this,EngineSimulationControlData *controlData,
+          AccelDecelModelFileHeader *_pAccelDecelModelFileHeader)
 
 {
   uint uVar1;
@@ -830,16 +833,16 @@ CrankcaseAudio::AccelDecelModelSimulation::Initialize
   char *pcVar13;
   char *pcVar14;
   
-  uVar2 = param_1->SizeOf;
-  fVar3 = param_1->UpShiftDuration;
-  fVar4 = param_1->UpShiftAttackDuration;
-  fVar5 = param_1->UpShiftAttackVolumeSpike;
-  fVar6 = param_1->UpShiftAttackRPM;
-  fVar7 = param_1->UpShiftAttackThrottleTime;
-  bVar8 = param_1->UpShiftWobbleEnabled;
-  uVar9 = *(undefined3 *)&param_1->field_0x19;
-  fVar10 = param_1->UpShiftWobblePitchFreq;
-  (this->mEngineSimulationControlData).EndianStatus = param_1->EndianStatus;
+  uVar2 = controlData->SizeOf;
+  fVar3 = controlData->UpShiftDuration;
+  fVar4 = controlData->UpShiftAttackDuration;
+  fVar5 = controlData->UpShiftAttackVolumeSpike;
+  fVar6 = controlData->UpShiftAttackRPM;
+  fVar7 = controlData->UpShiftAttackThrottleTime;
+  bVar8 = controlData->UpShiftWobbleEnabled;
+  uVar9 = *(undefined3 *)&controlData->field_0x19;
+  fVar10 = controlData->UpShiftWobblePitchFreq;
+  (this->mEngineSimulationControlData).EndianStatus = controlData->EndianStatus;
   (this->mEngineSimulationControlData).SizeOf = uVar2;
   (this->mEngineSimulationControlData).UpShiftDuration = fVar3;
   (this->mEngineSimulationControlData).UpShiftAttackDuration = fVar4;
@@ -849,14 +852,14 @@ CrankcaseAudio::AccelDecelModelSimulation::Initialize
   (this->mEngineSimulationControlData).UpShiftWobbleEnabled = bVar8;
   *(undefined3 *)&(this->mEngineSimulationControlData).field_0x19 = uVar9;
   (this->mEngineSimulationControlData).UpShiftWobblePitchFreq = fVar10;
-  fVar3 = param_1->UpShiftWobbleVolFreq;
-  fVar4 = param_1->UpShiftWobbleVolAmp;
-  fVar5 = param_1->UpShiftWobbleDuration;
-  fVar6 = param_1->DownShiftDuration;
-  fVar7 = param_1->PopDuration;
-  fVar10 = param_1->ClutchRPMSpike;
-  fVar11 = param_1->ClutchRPMSpikeDuration;
-  (this->mEngineSimulationControlData).UpShiftWobblePitchAmp = param_1->UpShiftWobblePitchAmp;
+  fVar3 = controlData->UpShiftWobbleVolFreq;
+  fVar4 = controlData->UpShiftWobbleVolAmp;
+  fVar5 = controlData->UpShiftWobbleDuration;
+  fVar6 = controlData->DownShiftDuration;
+  fVar7 = controlData->PopDuration;
+  fVar10 = controlData->ClutchRPMSpike;
+  fVar11 = controlData->ClutchRPMSpikeDuration;
+  (this->mEngineSimulationControlData).UpShiftWobblePitchAmp = controlData->UpShiftWobblePitchAmp;
   (this->mEngineSimulationControlData).UpShiftWobbleVolFreq = fVar3;
   (this->mEngineSimulationControlData).UpShiftWobbleVolAmp = fVar4;
   (this->mEngineSimulationControlData).UpShiftWobbleDuration = fVar5;
@@ -865,24 +868,24 @@ CrankcaseAudio::AccelDecelModelSimulation::Initialize
   (this->mEngineSimulationControlData).ClutchRPMSpike = fVar10;
   (this->mEngineSimulationControlData).ClutchRPMSpikeDuration = fVar11;
   pcVar14 = (char *)0x0;
-  (this->mEngineSimulationControlData).ClutchRPMMergeTime = param_1->ClutchRPMMergeTime;
-  uVar1 = (param_2->AccelRamp).DataOffset;
+  (this->mEngineSimulationControlData).ClutchRPMMergeTime = controlData->ClutchRPMMergeTime;
+  uVar1 = (_pAccelDecelModelFileHeader->AccelRamp).DataOffset;
   pcVar12 = pcVar14;
   if (uVar1 != 0) {
-    pcVar12 = param_2->ID + uVar1;
+    pcVar12 = _pAccelDecelModelFileHeader->ID + uVar1;
   }
   pcVar13 = pcVar14;
   if (*(float *)(pcVar12 + 0x24) != 0.0) {
-    pcVar13 = param_2->ID + (uint)*(float *)(pcVar12 + 0x24);
+    pcVar13 = _pAccelDecelModelFileHeader->ID + (uint)*(float *)(pcVar12 + 0x24);
   }
   this->mMinFreq = *(float *)(pcVar13 + 0x1c);
-  uVar1 = (param_2->AccelRamp).DataOffset;
+  uVar1 = (_pAccelDecelModelFileHeader->AccelRamp).DataOffset;
   if (uVar1 != 0) {
-    pcVar14 = param_2->ID + uVar1;
+    pcVar14 = _pAccelDecelModelFileHeader->ID + uVar1;
   }
   if (*(float *)(pcVar14 + 0x24) != 0.0) {
     this->mMaxFreq =
-         *(float *)((longlong)(param_2->mVehiclePhysicsControlData).GearRatios +
+         *(float *)((longlong)(_pAccelDecelModelFileHeader->mVehiclePhysicsControlData).GearRatios +
                    ((ulonglong)(uint)*(float *)(pcVar14 + 0x24) - 8));
     return;
   }

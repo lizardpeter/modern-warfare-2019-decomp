@@ -2,7 +2,7 @@
 
 // 1437B7240  mp_copy  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_copy.c:21)
 
-int __cdecl mp_copy(mp_int *param_1,mp_int *param_2)
+int __cdecl mp_copy(mp_int *a,mp_int *b)
 
 {
   uint uVar1;
@@ -11,34 +11,34 @@ int __cdecl mp_copy(mp_int *param_1,mp_int *param_2)
   uint *puVar4;
   uint *puVar5;
   
-  if (param_1 != param_2) {
-    if ((param_2->alloc < param_1->used) && (iVar2 = mp_grow(param_2,param_1->used), iVar2 != 0)) {
+  if (a != b) {
+    if ((b->alloc < a->used) && (iVar2 = mp_grow(b,a->used), iVar2 != 0)) {
       return iVar2;
     }
-    iVar2 = param_1->used;
-    puVar5 = param_1->dp;
+    iVar2 = a->used;
+    puVar5 = a->dp;
     iVar3 = 0;
-    puVar4 = param_2->dp;
+    puVar4 = b->dp;
     if (0 < iVar2) {
       do {
         uVar1 = *puVar5;
         puVar5 = puVar5 + 1;
         *puVar4 = uVar1;
         iVar3 = iVar3 + 1;
-        iVar2 = param_1->used;
+        iVar2 = a->used;
         puVar4 = puVar4 + 1;
       } while (iVar3 < iVar2);
     }
-    if (iVar3 < param_2->used) {
+    if (iVar3 < b->used) {
       do {
         *puVar4 = 0;
         puVar4 = puVar4 + 1;
         iVar3 = iVar3 + 1;
-      } while (iVar3 < param_2->used);
-      iVar2 = param_1->used;
+      } while (iVar3 < b->used);
+      iVar2 = a->used;
     }
-    param_2->used = iVar2;
-    param_2->sign = param_1->sign;
+    b->used = iVar2;
+    b->sign = a->sign;
   }
   return 0;
 }

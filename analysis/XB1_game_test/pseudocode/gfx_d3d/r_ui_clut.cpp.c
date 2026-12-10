@@ -15,17 +15,17 @@ void __cdecl R_UiClut_Initialize(void)
   GfxPixelFormat GVar1;
   uint uVar2;
   ulonglong uVar3;
-  GfxImage *pGVar4;
-  R_ImageProgID RVar5;
-  int iVar6;
+  GfxImage *image;
+  R_ImageProgID imageProgType;
+  int iVar4;
   undefined4 uStack_8c;
   undefined4 uStack_6c;
   Image_SetupParams local_68;
-  ulonglong uVar7;
+  ulonglong uVar5;
   
-  uVar7 = 0;
+  uVar5 = 0;
   s_uiClut.clutCount = 2;
-  uVar3 = uVar7;
+  uVar3 = uVar5;
   do {
     uVar2 = (int)uVar3 + 1;
     s_uiClut.requiresUpdate[uVar3] = true;
@@ -34,20 +34,20 @@ void __cdecl R_UiClut_Initialize(void)
   } while (uVar2 < s_uiClut.clutCount);
   if (s_uiClut.clutCount != 0) {
     do {
-      iVar6 = (int)uVar7;
-      if (iVar6 == 0) {
-        RVar5 = IMAGE_PROG_UI_CLUT_GAMMA2;
+      iVar4 = (int)uVar5;
+      if (iVar4 == 0) {
+        imageProgType = IMAGE_PROG_UI_CLUT_GAMMA2;
       }
       else {
-        if (iVar6 != 1) {
+        if (iVar4 != 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_ui_clut.cpp",0x41,
                              ASSERT_TYPE_ASSERT,"","CLUT type not handled");
         }
-        RVar5 = IMAGE_PROG_UI_CLUT_SRGB;
+        imageProgType = IMAGE_PROG_UI_CLUT_SRGB;
       }
-      pGVar4 = Image_AllocProg(RVar5,IMG_CATEGORY_RAW,TS_FUNCTION);
-      if (pGVar4 == (GfxImage *)0x0) {
+      image = Image_AllocProg(imageProgType,IMG_CATEGORY_RAW,TS_FUNCTION);
+      if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_ui_clut.cpp",0x4d,
                            ASSERT_TYPE_SANITY,"( clutImage )","%s");
@@ -65,10 +65,10 @@ void __cdecl R_UiClut_Initialize(void)
       local_68.customAllocFunc = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
       local_68.customAllocUserData = (void *)0x0;
       local_68.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
-      Image_Setup(pGVar4,&local_68);
-      s_uiClut.clutImage[uVar7] = pGVar4;
-      uVar7 = (ulonglong)(iVar6 + 1U);
-    } while (iVar6 + 1U < s_uiClut.clutCount);
+      Image_Setup(image,&local_68);
+      s_uiClut.clutImage[uVar5] = image;
+      uVar5 = (ulonglong)(iVar4 + 1U);
+    } while (iVar4 + 1U < s_uiClut.clutCount);
   }
   return;
 }
@@ -140,7 +140,7 @@ void __cdecl R_UiClut_Shutdown(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_UiClut_Update(GfxCmdBufContext *param_1)
+void __cdecl RB_UiClut_Update(GfxCmdBufContext *gfxContext)
 
 {
   undefined4 uVar1;
@@ -183,7 +183,7 @@ void __cdecl RB_UiClut_Update(GfxCmdBufContext *param_1)
     fVar19 = 1.0;
     auVar20 = ZEXT1264(ZEXT812(0));
     uVar15 = uVar16;
-    local_aa8[0] = (GfxTexture *)param_1;
+    local_aa8[0] = (GfxTexture *)gfxContext;
     do {
       fStack_a6c = 0.0;
       fStack_a68 = 0.0;
@@ -342,12 +342,12 @@ void __cdecl RB_UiClut_Update(GfxCmdBufContext *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_UiClut_SetParameters(GfxCmdBufContext *param_1)
+void __cdecl RB_UiClut_SetParameters(GfxCmdBufContext *gfxContext)
 
 {
   GfxCmdBufSourceState *pGVar1;
   
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -359,7 +359,7 @@ void __cdecl RB_UiClut_SetParameters(GfxCmdBufContext *param_1)
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar1->input).codeImages[0x51] = s_uiClut.clutImage[0];
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -380,10 +380,10 @@ void __cdecl RB_UiClut_SetParameters(GfxCmdBufContext *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl RB_UiClut_GetVariant(GfxUiClutVariation param_1)
+GfxImage * __cdecl RB_UiClut_GetVariant(GfxUiClutVariation variant)
 
 {
-  if (SRGB < param_1) {
+  if (SRGB < variant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_ui_clut.cpp",0x123,
                        ASSERT_TYPE_ASSERT,
@@ -392,6 +392,6 @@ GfxImage * __cdecl RB_UiClut_GetVariant(GfxUiClutVariation param_1)
                        "static_cast<uint>( variant ) doesn\'t index ARRAY_COUNT(s_uiClut.clutImage)\n\t%i not in [0, %i)"
                       );
   }
-  return s_uiClut.clutImage[param_1];
+  return s_uiClut.clutImage[variant];
 }
 

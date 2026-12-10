@@ -27,17 +27,17 @@ SessionInfo * __thiscall hkNetLobby::SessionInfo::SessionInfo(SessionInfo *this)
 
 SessionInfo * __thiscall
 hkNetLobby::SessionInfo::SessionInfo
-          (SessionInfo *this,hkInetAddr *param_1,int param_2,char *param_3,uint param_4)
+          (SessionInfo *this,hkInetAddr *serverAddr,int serverID,char *sessionInfo,uint infoSize)
 
 {
   hkInetAddr hVar1;
   
-  hVar1 = *param_1;
-  this->m_serverID = param_2;
+  hVar1 = *serverAddr;
+  this->m_serverID = serverID;
   this->m_serverAddr = hVar1;
-  this->m_infoSize = param_4;
-  if (param_4 != 0) {
-    hkString::memCpy(this->m_sessionInfo,param_3,param_4);
+  this->m_infoSize = infoSize;
+  if (infoSize != 0) {
+    hkString::memCpy(this->m_sessionInfo,sessionInfo,infoSize);
   }
   return this;
 }
@@ -119,7 +119,8 @@ void __thiscall hkNetLobby::~hkNetLobby(hkNetLobby *this)
 
 // 1438D0880  advertiseSession  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hknetlobby.cpp:118)
 
-hkResult __thiscall hkNetLobby::advertiseSession(hkNetLobby *this,SessionInfo *param_1,int param_2)
+hkResult __thiscall
+hkNetLobby::advertiseSession(hkNetLobby *this,SessionInfo *sessionInfo,int discoveryPort)
 
 {
   undefined4 in_register_00000084;
@@ -127,8 +128,8 @@ hkResult __thiscall hkNetLobby::advertiseSession(hkNetLobby *this,SessionInfo *p
   hkInetAddr local_res10;
   
   hkInetAddr::hkInetAddr(&local_res10,0,in_R9W);
-  advertiseSession(this,param_1,(hkInetAddr *)CONCAT44(in_register_00000084,param_2));
-  return (hkResult)(int)param_1;
+  advertiseSession(this,sessionInfo,(hkInetAddr *)CONCAT44(in_register_00000084,discoveryPort));
+  return (hkResult)(int)sessionInfo;
 }
 
 
@@ -139,7 +140,7 @@ hkResult __thiscall hkNetLobby::advertiseSession(hkNetLobby *this,SessionInfo *p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __thiscall
-hkNetLobby::advertiseSession(hkNetLobby *this,SessionInfo *param_1,hkInetAddr *param_2)
+hkNetLobby::advertiseSession(hkNetLobby *this,SessionInfo *sessionInfo,hkInetAddr *addr)
 
 {
   int iVar1;
@@ -165,15 +166,15 @@ hkNetLobby::advertiseSession(hkNetLobby *this,SessionInfo *param_1,hkInetAddr *p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_4f8;
-  (param_1->m_serverAddr).m_ipAddress = 0;
-  SessionInfo::operator=(&this->m_sessionInfo,(SessionInfo *)param_2);
+  (sessionInfo->m_serverAddr).m_ipAddress = 0;
+  SessionInfo::operator=(&this->m_sessionInfo,(SessionInfo *)addr);
   if (((this->m_status).m_status & ~STATUS_DISCOVERY_FINISHED) == STATUS_INITIALIZED) {
     if (this->m_advertiseSocket == (hkSocket *)0x0) {
       phVar2 = (*hkSocket::create)();
       this->m_advertiseSocket = phVar2;
       piVar3 = (int *)(**(code **)(phVar2->_padding_ + 0x78))
                                 (phVar2,&local_4d8,*(undefined2 *)(in_R9 + 1),*in_R9);
-      (param_1->m_serverAddr).m_ipAddress = *piVar3;
+      (sessionInfo->m_serverAddr).m_ipAddress = *piVar3;
     }
     (this->m_status).m_status = STATUS_ADVERTISING_SERVICE;
     (this->m_status).m_stopwatch.m_ticks_at_start = 0;
@@ -219,14 +220,15 @@ hkNetLobby::advertiseSession(hkNetLobby *this,SessionInfo *param_1,hkInetAddr *p
   if (-1 < (int)local_4c8._12_4_) {
     hkMemoryAllocator::bufFree2(this_00,(void *)local_4c8._0_8_,4,local_4c8._12_4_ & 0x3fffffff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)sessionInfo;
 }
 
 
 // 1438D0B60  findSessions  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hknetlobby.cpp:156)
 
 hkResult __thiscall
-hkNetLobby::findSessions(hkNetLobby *this,int param_1,ushort param_2,float param_3)
+hkNetLobby::findSessions
+          (hkNetLobby *this,int serverID,ushort discoveryPort,float discoveryTimeoutSec)
 
 {
   undefined6 in_register_00000082;
@@ -234,9 +236,10 @@ hkNetLobby::findSessions(hkNetLobby *this,int param_1,ushort param_2,float param
   hkInetAddr local_res10;
   
   hkInetAddr::hkInetAddr(&local_res10,0,in_R9W);
-  findSessions(this,param_1,(hkInetAddr *)(CONCAT62(in_register_00000082,param_2) & 0xffffffff),
-               param_3);
-  return (hkResult)param_1;
+  findSessions(this,serverID,
+               (hkInetAddr *)(CONCAT62(in_register_00000082,discoveryPort) & 0xffffffff),
+               discoveryTimeoutSec);
+  return (hkResult)serverID;
 }
 
 
@@ -247,7 +250,8 @@ hkNetLobby::findSessions(hkNetLobby *this,int param_1,ushort param_2,float param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __thiscall
-hkNetLobby::findSessions(hkNetLobby *this,int param_1,hkInetAddr *param_2,float param_3)
+hkNetLobby::findSessions
+          (hkNetLobby *this,int serverID,hkInetAddr *broadcastAddr,float discoveryTimeoutMs)
 
 {
   int iVar1;
@@ -284,7 +288,7 @@ hkNetLobby::findSessions(hkNetLobby *this,int param_1,hkInetAddr *param_2,float 
   iVar6 = 0;
   iVar5 = 0;
   *(undefined4 *)&(this->m_results).field_0x8 = 0;
-  this->m_serverID = (int)param_2;
+  this->m_serverID = (int)broadcastAddr;
   if (this->m_discoverySocket == (hkSocket *)0x0) {
     phVar2 = (*hkSocket::create)();
     this->m_discoveryTimeoutMs = in_stack_00000028;
@@ -334,13 +338,13 @@ hkNetLobby::findSessions(hkNetLobby *this,int param_1,hkInetAddr *param_2,float 
   if (iVar5 < 0) {
     iVar6 = iVar5;
   }
-  *(int *)CONCAT44(in_register_00000014,param_1) = iVar6;
+  *(int *)CONCAT44(in_register_00000014,serverID) = iVar6;
   this_00 = hkMemHeapAllocator();
   local_4c0 = 0;
   if (-1 < (int)local_4bc) {
     hkMemoryAllocator::bufFree2(this_00,local_4c8,4,local_4bc & 0x3fffffff);
   }
-  return (hkResult)param_1;
+  return (hkResult)serverID;
 }
 
 
@@ -350,7 +354,7 @@ void __thiscall
 hkStructuredBinaryStreamWriter<hkStructuredBinaryStream::FixedWriterStream,`anonymous_namespace'::SessionInfoSerializer>
 ::writeData<hkNetLobby::SessionInfo>
           (hkStructuredBinaryStreamWriter<hkStructuredBinaryStream::FixedWriterStream,_anonymous_namespace_::SessionInfoSerializer>
-           *this,SessionInfo *param_1)
+           *this,SessionInfo *value)
 
 {
   char cVar1;
@@ -365,7 +369,7 @@ hkStructuredBinaryStreamWriter<hkStructuredBinaryStream::FixedWriterStream,`anon
   undefined1 uStackX_b;
   
   pFVar5 = this->m_stream;
-  iVar3 = (param_1->m_serverAddr).m_ipAddress;
+  iVar3 = (value->m_serverAddr).m_ipAddress;
   puVar7 = (undefined1 *)((longlong)pFVar5->m_used + (longlong)pFVar5->m_buffer);
   pFVar5->m_used = pFVar5->m_used + 4;
   uStackX_b = (undefined1)((uint)iVar3 >> 0x18);
@@ -375,7 +379,7 @@ hkStructuredBinaryStreamWriter<hkStructuredBinaryStream::FixedWriterStream,`anon
   uStackX_9 = (undefined1)((uint)iVar3 >> 8);
   puVar7[2] = uStackX_9;
   puVar7[3] = (char)iVar3;
-  uVar2 = (param_1->m_serverAddr).m_port;
+  uVar2 = (value->m_serverAddr).m_port;
   pFVar5 = this->m_stream;
   puVar7 = (undefined1 *)((longlong)pFVar5->m_used + (longlong)pFVar5->m_buffer);
   pFVar5->m_used = pFVar5->m_used + 2;
@@ -383,7 +387,7 @@ hkStructuredBinaryStreamWriter<hkStructuredBinaryStream::FixedWriterStream,`anon
   *puVar7 = uStackX_9;
   puVar7[1] = (char)uVar2;
   pFVar5 = this->m_stream;
-  iVar3 = param_1->m_serverID;
+  iVar3 = value->m_serverID;
   puVar7 = (undefined1 *)((longlong)pFVar5->m_used + (longlong)pFVar5->m_buffer);
   pFVar5->m_used = pFVar5->m_used + 4;
   uStackX_b = (undefined1)((uint)iVar3 >> 0x18);
@@ -394,7 +398,7 @@ hkStructuredBinaryStreamWriter<hkStructuredBinaryStream::FixedWriterStream,`anon
   puVar7[2] = uStackX_9;
   puVar7[3] = (char)iVar3;
   pFVar5 = this->m_stream;
-  uVar4 = param_1->m_infoSize;
+  uVar4 = value->m_infoSize;
   puVar7 = (undefined1 *)((longlong)pFVar5->m_used + (longlong)pFVar5->m_buffer);
   pFVar5->m_used = pFVar5->m_used + 4;
   uStackX_b = (undefined1)(uVar4 >> 0x18);
@@ -404,12 +408,12 @@ hkStructuredBinaryStreamWriter<hkStructuredBinaryStream::FixedWriterStream,`anon
   uStackX_9 = (undefined1)(uVar4 >> 8);
   puVar7[2] = uStackX_9;
   puVar7[3] = (char)uVar4;
-  uVar4 = param_1->m_infoSize;
+  uVar4 = value->m_infoSize;
   if (0 < (longlong)(int)uVar4) {
     lVar6 = 0;
     do {
       pFVar5 = this->m_stream;
-      cVar1 = param_1->m_sessionInfo[lVar6];
+      cVar1 = value->m_sessionInfo[lVar6];
       lVar6 = lVar6 + 1;
       iVar3 = pFVar5->m_used;
       pFVar5->m_used = iVar3 + 1;
@@ -712,11 +716,11 @@ void __thiscall hkNetLobby::clearResults(hkNetLobby *this)
 
 // 1438D0BE0  getSessionInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hknetlobby.cpp:289)
 
-void __thiscall hkNetLobby::getSessionInfo(hkNetLobby *this,SessionInfo *param_1,int param_2)
+void __thiscall hkNetLobby::getSessionInfo(hkNetLobby *this,SessionInfo *info,int index)
 
 {
   SessionInfo::operator=
-            (param_1,(SessionInfo *)((longlong)param_2 * 0x410 + *(longlong *)&this->m_results));
+            (info,(SessionInfo *)((longlong)index * 0x410 + *(longlong *)&this->m_results));
   return;
 }
 
@@ -760,7 +764,7 @@ StatusInfo __thiscall hkNetLobby::getStatusInfo(hkNetLobby *this)
 
 // 1438D0CC0  indexOfSessionInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hknetlobby.cpp:307)
 
-int __thiscall hkNetLobby::indexOfSessionInfo(hkNetLobby *this,hkInetAddr *param_1)
+int __thiscall hkNetLobby::indexOfSessionInfo(hkNetLobby *this,hkInetAddr *addr)
 
 {
   int iVar1;
@@ -771,7 +775,7 @@ int __thiscall hkNetLobby::indexOfSessionInfo(hkNetLobby *this,hkInetAddr *param
     do {
       iVar1 = hkInetAddr::operator==
                         ((hkInetAddr *)((longlong)iVar2 * 0x410 + *(longlong *)&this->m_results),
-                         param_1);
+                         addr);
       if (iVar1 != 0) {
         return iVar2;
       }
@@ -784,70 +788,70 @@ int __thiscall hkNetLobby::indexOfSessionInfo(hkNetLobby *this,hkInetAddr *param
 
 // 1438D04D0  addSessionInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hknetlobby.cpp:320)
 
-void __thiscall hkNetLobby::addSessionInfo(hkNetLobby *this,SessionInfo *param_1)
+void __thiscall hkNetLobby::addSessionInfo(hkNetLobby *this,SessionInfo *info)
 
 {
   hkInetAddr hVar1;
   int iVar2;
-  hkMemoryAllocator *phVar3;
-  longlong lVar4;
+  hkMemoryAllocator *mem;
+  longlong lVar3;
+  hkInetAddr *phVar4;
   hkInetAddr *phVar5;
-  hkInetAddr *phVar6;
-  uint uVar7;
-  SessionInfo *pSVar8;
+  uint uVar6;
+  SessionInfo *pSVar7;
   
-  iVar2 = indexOfSessionInfo(this,&param_1->m_serverAddr);
+  iVar2 = indexOfSessionInfo(this,&info->m_serverAddr);
   if (iVar2 != -1) {
     SessionInfo::operator=
-              ((SessionInfo *)((longlong)iVar2 * 0x410 + *(longlong *)&this->m_results),param_1);
+              ((SessionInfo *)((longlong)iVar2 * 0x410 + *(longlong *)&this->m_results),info);
     return;
   }
-  phVar3 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&(this->m_results).field_0x8;
-  if (uVar7 == (*(uint *)&(this->m_results).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,&this->m_results,0x410);
-    uVar7 = *(uint *)&(this->m_results).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar6 = *(uint *)&(this->m_results).field_0x8;
+  if (uVar6 == (*(uint *)&(this->m_results).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_results,0x410);
+    uVar6 = *(uint *)&(this->m_results).field_0x8;
   }
-  phVar5 = (hkInetAddr *)((longlong)(int)uVar7 * 0x410 + *(longlong *)&this->m_results);
-  if (phVar5 != (hkInetAddr *)0x0) {
-    lVar4 = 8;
+  phVar4 = (hkInetAddr *)((longlong)(int)uVar6 * 0x410 + *(longlong *)&this->m_results);
+  if (phVar4 != (hkInetAddr *)0x0) {
+    lVar3 = 8;
     do {
-      pSVar8 = param_1;
-      phVar6 = phVar5;
-      hVar1 = *(hkInetAddr *)&pSVar8->m_serverID;
-      *phVar6 = pSVar8->m_serverAddr;
-      phVar6[1] = hVar1;
-      hVar1 = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0xc);
-      phVar6[2] = *(hkInetAddr *)(pSVar8->m_sessionInfo + 4);
-      phVar6[3] = hVar1;
-      hVar1 = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x1c);
-      phVar6[4] = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x14);
-      phVar6[5] = hVar1;
-      hVar1 = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x2c);
-      phVar6[6] = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x24);
-      phVar6[7] = hVar1;
-      hVar1 = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x3c);
-      phVar6[8] = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x34);
-      phVar6[9] = hVar1;
-      hVar1 = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x4c);
-      phVar6[10] = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x44);
-      phVar6[0xb] = hVar1;
-      hVar1 = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x5c);
-      phVar6[0xc] = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x54);
-      phVar6[0xd] = hVar1;
-      hVar1 = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x6c);
-      phVar6[0xe] = *(hkInetAddr *)(pSVar8->m_sessionInfo + 100);
-      phVar6[0xf] = hVar1;
-      lVar4 = lVar4 + -1;
-      phVar5 = phVar6 + 0x10;
-      param_1 = (SessionInfo *)(pSVar8->m_sessionInfo + 0x74);
-    } while (lVar4 != 0);
-    hVar1 = *(hkInetAddr *)(pSVar8->m_sessionInfo + 0x7c);
-    phVar6[0x10] = ((SessionInfo *)(pSVar8->m_sessionInfo + 0x74))->m_serverAddr;
-    phVar6[0x11] = hVar1;
-    uVar7 = *(uint *)&(this->m_results).field_0x8;
+      pSVar7 = info;
+      phVar5 = phVar4;
+      hVar1 = *(hkInetAddr *)&pSVar7->m_serverID;
+      *phVar5 = pSVar7->m_serverAddr;
+      phVar5[1] = hVar1;
+      hVar1 = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0xc);
+      phVar5[2] = *(hkInetAddr *)(pSVar7->m_sessionInfo + 4);
+      phVar5[3] = hVar1;
+      hVar1 = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x1c);
+      phVar5[4] = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x14);
+      phVar5[5] = hVar1;
+      hVar1 = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x2c);
+      phVar5[6] = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x24);
+      phVar5[7] = hVar1;
+      hVar1 = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x3c);
+      phVar5[8] = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x34);
+      phVar5[9] = hVar1;
+      hVar1 = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x4c);
+      phVar5[10] = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x44);
+      phVar5[0xb] = hVar1;
+      hVar1 = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x5c);
+      phVar5[0xc] = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x54);
+      phVar5[0xd] = hVar1;
+      hVar1 = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x6c);
+      phVar5[0xe] = *(hkInetAddr *)(pSVar7->m_sessionInfo + 100);
+      phVar5[0xf] = hVar1;
+      lVar3 = lVar3 + -1;
+      phVar4 = phVar5 + 0x10;
+      info = (SessionInfo *)(pSVar7->m_sessionInfo + 0x74);
+    } while (lVar3 != 0);
+    hVar1 = *(hkInetAddr *)(pSVar7->m_sessionInfo + 0x7c);
+    phVar5[0x10] = ((SessionInfo *)(pSVar7->m_sessionInfo + 0x74))->m_serverAddr;
+    phVar5[0x11] = hVar1;
+    uVar6 = *(uint *)&(this->m_results).field_0x8;
   }
-  *(uint *)&(this->m_results).field_0x8 = uVar7 + 1;
+  *(uint *)&(this->m_results).field_0x8 = uVar6 + 1;
   return;
 }
 
@@ -858,7 +862,7 @@ void __thiscall
 hkStructuredBinaryStreamReader<`anonymous_namespace'::SessionInfoSerializer>::
 readData<hkNetLobby::SessionInfo>
           (hkStructuredBinaryStreamReader<_anonymous_namespace_::SessionInfoSerializer> *this,
-          SessionInfo *param_1)
+          SessionInfo *value)
 
 {
   int *piVar1;
@@ -867,36 +871,36 @@ readData<hkNetLobby::SessionInfo>
   uchar *puVar4;
   
   puVar4 = this->m_stream->m_buffer + this->m_stream->m_cursor;
-  *(uchar *)&(param_1->m_serverAddr).m_ipAddress = puVar4[3];
-  *(uchar *)((longlong)&(param_1->m_serverAddr).m_ipAddress + 1) = puVar4[2];
-  *(uchar *)((longlong)&(param_1->m_serverAddr).m_ipAddress + 2) = puVar4[1];
-  *(uchar *)((longlong)&(param_1->m_serverAddr).m_ipAddress + 3) = *puVar4;
+  *(uchar *)&(value->m_serverAddr).m_ipAddress = puVar4[3];
+  *(uchar *)((longlong)&(value->m_serverAddr).m_ipAddress + 1) = puVar4[2];
+  *(uchar *)((longlong)&(value->m_serverAddr).m_ipAddress + 2) = puVar4[1];
+  *(uchar *)((longlong)&(value->m_serverAddr).m_ipAddress + 3) = *puVar4;
   piVar1 = &this->m_stream->m_cursor;
   *piVar1 = *piVar1 + 4;
   puVar4 = this->m_stream->m_buffer + this->m_stream->m_cursor;
-  *(uchar *)&(param_1->m_serverAddr).m_port = puVar4[1];
-  *(uchar *)((longlong)&(param_1->m_serverAddr).m_port + 1) = *puVar4;
+  *(uchar *)&(value->m_serverAddr).m_port = puVar4[1];
+  *(uchar *)((longlong)&(value->m_serverAddr).m_port + 1) = *puVar4;
   piVar1 = &this->m_stream->m_cursor;
   *piVar1 = *piVar1 + 2;
   puVar4 = this->m_stream->m_buffer + this->m_stream->m_cursor;
-  *(uchar *)&param_1->m_serverID = puVar4[3];
-  *(uchar *)((longlong)&param_1->m_serverID + 1) = puVar4[2];
-  *(uchar *)((longlong)&param_1->m_serverID + 2) = puVar4[1];
-  *(uchar *)((longlong)&param_1->m_serverID + 3) = *puVar4;
+  *(uchar *)&value->m_serverID = puVar4[3];
+  *(uchar *)((longlong)&value->m_serverID + 1) = puVar4[2];
+  *(uchar *)((longlong)&value->m_serverID + 2) = puVar4[1];
+  *(uchar *)((longlong)&value->m_serverID + 3) = *puVar4;
   piVar1 = &this->m_stream->m_cursor;
   *piVar1 = *piVar1 + 4;
   puVar4 = this->m_stream->m_buffer + this->m_stream->m_cursor;
-  *(uchar *)&param_1->m_infoSize = puVar4[3];
-  *(uchar *)((longlong)&param_1->m_infoSize + 1) = puVar4[2];
-  *(uchar *)((longlong)&param_1->m_infoSize + 2) = puVar4[1];
-  *(uchar *)((longlong)&param_1->m_infoSize + 3) = *puVar4;
+  *(uchar *)&value->m_infoSize = puVar4[3];
+  *(uchar *)((longlong)&value->m_infoSize + 1) = puVar4[2];
+  *(uchar *)((longlong)&value->m_infoSize + 2) = puVar4[1];
+  *(uchar *)((longlong)&value->m_infoSize + 3) = *puVar4;
   piVar1 = &this->m_stream->m_cursor;
   *piVar1 = *piVar1 + 4;
-  uVar2 = param_1->m_infoSize;
+  uVar2 = value->m_infoSize;
   if (0 < (longlong)(int)uVar2) {
     lVar3 = 0;
     do {
-      param_1->m_sessionInfo[lVar3] = this->m_stream->m_buffer[this->m_stream->m_cursor];
+      value->m_sessionInfo[lVar3] = this->m_stream->m_buffer[this->m_stream->m_cursor];
       lVar3 = lVar3 + 1;
       piVar1 = &this->m_stream->m_cursor;
       *piVar1 = *piVar1 + 1;
@@ -1064,23 +1068,23 @@ void __thiscall hkNetLobby::pollClientAdvertiseSocket(hkNetLobby *this)
 
 // 1438D0360  operator=  (line unknown)
 
-SessionInfo * __thiscall hkNetLobby::SessionInfo::operator=(SessionInfo *this,SessionInfo *param_1)
+SessionInfo * __thiscall hkNetLobby::SessionInfo::operator=(SessionInfo *this,SessionInfo *__that)
 
 {
   char *pcVar1;
   longlong lVar2;
   
-  hkInetAddr::operator=(&this->m_serverAddr,&param_1->m_serverAddr);
-  this->m_serverID = param_1->m_serverID;
+  hkInetAddr::operator=(&this->m_serverAddr,&__that->m_serverAddr);
+  this->m_serverID = __that->m_serverID;
   pcVar1 = this->m_sessionInfo;
   lVar2 = 0x200;
   do {
-    *pcVar1 = pcVar1[(longlong)param_1 - (longlong)this];
-    pcVar1[1] = pcVar1[((longlong)param_1 - (longlong)this) + 1];
+    *pcVar1 = pcVar1[(longlong)__that - (longlong)this];
+    pcVar1[1] = pcVar1[((longlong)__that - (longlong)this) + 1];
     pcVar1 = pcVar1 + 2;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  this->m_infoSize = param_1->m_infoSize;
+  this->m_infoSize = __that->m_infoSize;
   return this;
 }
 
